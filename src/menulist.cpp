@@ -65,7 +65,7 @@ void cLeagueTracks::Begin(int p_a, const sVec2& p_pos, int p_b)
 	m_unk0xb0 = 0;
 	m_unk0xb4 = 0;
 	if (m_title) {
-		m_unk0xb0 = g_unk0x5544a8->GetMaxTrackNameWidth(-1, m_title);
+		m_unk0xb0 = gTheGameManager.m_pMenuManager->GetMaxTrackNameWidth(-1, m_title);
 		m_unk0xb0 = m_unk0xb0 * g_menuTextScale;
 		m_title->SetText((unsigned char*) g_menuWidthText, 4, 0);
 		m_unk0xb4 = m_title->m_width;
@@ -89,7 +89,7 @@ void cLeagueTracks::Begin(int p_a, const sVec2& p_pos, int p_b)
 		right.m_y = left.m_y;
 	}
 	SetTrackStrings();
-	cMouseControl* cursor = g_unk0x554470->m_cursor;
+	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_cursor;
 	if (cursor && cursor->m_enabled) {
 		cursor->GetCursorPosition(*((sVec2*) &m_mouse));
 		GetMouseActiveOption(m_hover, cursor);
@@ -139,7 +139,7 @@ int cLeagueTracks::Update(int& p_out, const sMenuInput& p_input)
 			sel = sel + 1;
 		}
 		pressed = 0;
-		cMouseControl* cursor = g_unk0x554470->m_cursor;
+		cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_cursor;
 		if (cursor && cursor->m_enabled) {
 			if (*(unsigned char*) &cursor->m_pressed & 1) {
 				pressed = 1;

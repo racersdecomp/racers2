@@ -39,7 +39,7 @@ void cSecondaryBackGroundManager::Initialise()
 void cSecondaryBackGroundManager::ShutDown()
 {
 	if (m_TexturesLoaded) {
-		g_unk0x554488->RemoveSecondaryBackGroundTextures();
+		gTheGameManager.m_pOverlayTextureManager->RemoveSecondaryBackGroundTextures();
 		m_TexturesLoaded = 0;
 	}
 }
@@ -51,7 +51,7 @@ void cSecondaryBackGroundManager::Update(float p_dt)
 		if (m_mode == 2) {
 			m_target = GetNextMenuBackGround();
 		}
-		cOverlayTextureManager* table = g_unk0x554488;
+		cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
 		if (m_target != m_current) {
 			m_previous = m_current;
 			m_current = m_target;
@@ -119,7 +119,7 @@ void cSecondaryBackGroundManager::Begin()
 {
 	if (m_TexturesLoaded == 0) {
 		m_TexturesLoaded = 1;
-		g_unk0x554488->LoadSecondaryBackGroundTextures();
+		gTheGameManager.m_pOverlayTextureManager->LoadSecondaryBackGroundTextures();
 		sOverlayProps desc;
 		*(sVec2*) &desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		*(sVec2*) &desc.m_rect[1] = sVec2(0.5f, 0.5f);
@@ -153,7 +153,7 @@ void cSecondaryBackGroundManager::End()
 			}
 		}
 		m_TexturesLoaded = 0;
-		g_unk0x554488->RemoveSecondaryBackGroundTextures();
+		gTheGameManager.m_pOverlayTextureManager->RemoveSecondaryBackGroundTextures();
 	}
 }
 
@@ -181,7 +181,7 @@ void cSecondaryBackGroundManager::ClearBackGround()
 // FUNCTION: LEGORACERS2 0x426c00
 int cSecondaryBackGroundManager::GetNextMenuBackGround()
 {
-	int state = g_unk0x5544a8->m_target;
+	int state = gTheGameManager.m_pMenuManager->m_target;
 	if (gpRaceData->m_unk0x00 != 1 || state == 1) {
 		if (gpRaceData->m_unk0x04 != 0) {
 			return 1;

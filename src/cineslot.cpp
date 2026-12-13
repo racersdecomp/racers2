@@ -10,9 +10,8 @@
 #include <math.h>
 #include "cinematicmanager.h"
 #include "cinematiccamera.h"
-#include "gmglobals.h"
-#include "reverb.h"
 #include "gamemanager.h"
+#include "reverb.h"
 
 // 0x45c490 (jmp thunk) / 0x45c4a0: dynamic initialiser of this unit's copy of DOUBLE_PI, from
 // maths.h. Not annotated. The jmp thunk + initialiser pairs that follow (0x45c4b0 ... 0x45c820)
@@ -176,7 +175,7 @@ int cCinematicOperator::TimeCondition(float p_dt)
 		m_unk0x90 = 0;
 		object->FUN_inline_Sub()->GetCameraMode();
 		object->m_unk0x348 = 2;
-		g_unk0x5544bc->ListenerHasCutToNewPosition();
+		gTheGameManager.m_pReverbAreaManager->ListenerHasCutToNewPosition();
 	}
 	m_unk0x04->StoreCamVel();
 	if (m_entry.m_unk0x00 == 3 || m_entry.m_unk0x50->CanFilmPosition(m_unk0x94) != 0 || m_unk0x78 <= 1.5f) {

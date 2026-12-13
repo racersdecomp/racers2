@@ -4,7 +4,7 @@
 #include "brickcreation.h"
 #include "carbuildercollision.h"
 #include "file.h"
-#include "gmglobals.h"
+#include "gamemanager.h"
 #include "maths.h"
 #include "mathmacros.h"
 #include "memmanager.h"
@@ -40,7 +40,7 @@ void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 	float range = FDIFF(m_unk0x27a00, m_unk0x279fc);
 	cLoadingScreensManager* progress = 0;
 	if (m_unk0x279fc >= 0.0f && m_unk0x27a00 >= 0.0f) {
-		progress = g_unk0x5544cc;
+		progress = gTheGameManager.m_pLoadingScreensManager;
 	}
 
 	for (int n = 0; n < m_count; n++) {

@@ -148,7 +148,7 @@ void cBonusGameManager::InitialiseObject()
 		m_pEndString = g_overlayManager.GetTextString(textDesc, -1);
 		sVec2 pos(0.5f, 0.5f);
 		m_pEndString->SetPosition(pos, -1);
-		m_pEndString->SetFont(*g_unk0x5544c4->m_pFonts[1]);
+		m_pEndString->SetFont(*gTheGameManager.m_pFontManager->m_pFonts[1]);
 
 		static sInitSoundEffect s_scoreDesc("BONUS_SCORE", "game data\\sounds\\common\\checkpt.vag", "noname");
 		static sInitSoundEffect s_guardDesc("BONUS_GUARD", "game data\\sounds\\weapons\\ststeal.vag", "noname");
@@ -209,7 +209,7 @@ int cBonusGameManager::UpdateObject(float p_time)
 // Inline wrapper: its float parameter stays on the FPU stack until the call.
 inline void FUN_inline_BonusHud(int p_a, float p_b)
 {
-	g_unk0x5544a0->m_pScreenFades->ScreenFade(p_a, p_b);
+	gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(p_a, p_b);
 }
 
 // FUNCTION: LEGORACERS2 0x496f00
@@ -225,7 +225,7 @@ void cBonusGameManager::Begin(int p_flag)
 	m_bBonusAwarded = 0;
 	m_timeGate = 0;
 	m_pRacer = (cLegoNormalRacer*) gpRaceData->m_players[0];
-	g_unk0x554480->GetHUDForRacer(m_pRacer);
+	gTheGameManager.m_pHUDManager->GetHUDForRacer(m_pRacer);
 	m_pRacer->m_unk0xa8->SetCameraActive();
 	m_pRacer->FreezePlayer(1);
 
@@ -251,7 +251,7 @@ void cBonusGameManager::Begin(int p_flag)
 		m_state = 0;
 	}
 	else {
-		g_unk0x554490->StartNPCText(tNPCType0, tNPCText4, -1.0f, 0);
+		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText4, -1.0f, 0);
 		m_state = 1;
 		m_pRacer->FreezePlayer(1);
 		m_debounced = 0;
@@ -263,8 +263,8 @@ void cBonusGameManager::Begin(int p_flag)
 // FUNCTION: LEGORACERS2 0x497090
 void cBonusGameManager::Restart()
 {
-	g_unk0x5543f8.StopMusic();
-	g_unk0x554480->ClearAllHUDs();
+	gTheGameManager.StopMusic();
+	gTheGameManager.m_pHUDManager->ClearAllHUDs();
 	FUN_inline_BonusHud(2, c_unk0x534558);
 	cSoundInterface::GetSoundSystem(1)->FlushCache(2);
 	m_timer = 0;
@@ -274,15 +274,15 @@ void cBonusGameManager::Restart()
 	m_bBonusAwarded = 0;
 	m_timeGate = 0;
 	m_pRacer = (cLegoNormalRacer*) gpRaceData->m_players[0];
-	g_unk0x554480->GetHUDForRacer(m_pRacer);
+	gTheGameManager.m_pHUDManager->GetHUDForRacer(m_pRacer);
 	m_pRacer->m_unk0xa8->SetCameraActive();
 	m_pRacer->FreezePlayer(1);
 	FUN_inline_GetFrameTimer()->ResetTimer(0);
-	g_unk0x5543f8.ReinitialiseObjectsAndManagers();
+	gTheGameManager.ReinitialiseObjectsAndManagers();
 	InitMapHUDItems();
 	InitScoreHUDItems();
 	InitCarriedHUDItems();
-	g_unk0x554490->StartNPCText(tNPCType0, tNPCText4, -1.0f, 0);
+	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText4, -1.0f, 0);
 	m_state = 1;
 	m_debounced = 0;
 	m_pRacer->FreezePlayer(1);
@@ -292,13 +292,13 @@ void cBonusGameManager::Restart()
 // FUNCTION: LEGORACERS2 0x4971d0
 void cBonusGameManager::QuitBonus(int p_a)
 {
-	g_unk0x5543f8.StopMusic();
-	g_unk0x554480->ClearAllHUDs();
-	g_unk0x5543f8.DestroyTrack();
+	gTheGameManager.StopMusic();
+	gTheGameManager.m_pHUDManager->ClearAllHUDs();
+	gTheGameManager.DestroyTrack();
 
 	if (gpRaceData->m_unk0x04 == 0 || (p_a != 0 && m_state == 7)) {
-		g_unk0x554450 = tGSDestroyWorld;
-		g_unk0x554454 = 0;
+		gTheGameManager.m_gameState = tGSDestroyWorld;
+		gTheGameManager.m_waiting = 0;
 		m_state = 8;
 		return;
 	}
@@ -306,9 +306,9 @@ void cBonusGameManager::QuitBonus(int p_a)
 	gpRaceData->m_unk0x08 = 7;
 	FUN_inline_Unk554470()->SetRaceData();
 	int pending = gpRaceData->m_unk0x0c;
-	g_unk0x554450 = tGSDestroyWorld;
-	g_unk0x554454 = 0;
-	g_unk0x554458 = pending;
+	gTheGameManager.m_gameState = tGSDestroyWorld;
+	gTheGameManager.m_waiting = 0;
+	gTheGameManager.m_nextWorld = pending;
 	m_state = 8;
 }
 
@@ -317,7 +317,7 @@ void cBonusGameManager::CheckForNewRecordTime()
 {
 	m_state = 6;
 	m_timer = 0;
-	g_unk0x554480->NotifyBonusHasBeenAwarded();
+	gTheGameManager.m_pHUDManager->NotifyBonusHasBeenAwarded();
 }
 
 // FUNCTION: LEGORACERS2 0x4972a0
@@ -327,7 +327,7 @@ int cBonusGameManager::StateIntro(float p_time)
 		m_state = 1;
 		m_debounced = 0;
 		m_pRacer->FreezePlayer(1);
-		g_unk0x554490->StartNPCText(tNPCType0, tNPCText4, -1.0f, 0);
+		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText4, -1.0f, 0);
 		return 1;
 	}
 	return 0;
@@ -359,11 +359,11 @@ int cBonusGameManager::StatePressWhenReady(float p_time)
 		}
 	}
 	else if (m_debounced != 0) {
-		((cGameManager*) &g_unk0x5543f8)->PlayMusic(3, 1);
+		gTheGameManager.PlayMusic(3, 1);
 		gpInputSystem->SwitchAllForceFeedback(1);
 		m_state = 2;
 		m_pRacer->FreezePlayer(0);
-		g_unk0x554490->RemoveNPCText();
+		gTheGameManager.m_pNPCTextManager->RemoveNPCText();
 		return 1;
 	}
 	return 0;
@@ -521,7 +521,7 @@ int cBonusGameManager::StateEndPause(float p_time)
 	m_pScript = 0;
 	if (gpRaceData->m_unk0x04 != 0) {
 		if (m_bSuccess != 0) {
-			m_bBonusAwarded = g_unk0x554484->NotifyBonusGameWon();
+			m_bBonusAwarded = gTheGameManager.m_pStoryManager->NotifyBonusGameWon();
 			if (m_bBonusAwarded != 0) {
 				m_pScript = cEventList::GetEventList("bonus_win");
 			}
@@ -601,7 +601,7 @@ void cBonusGameManager::SetUpHUD(sBonusGameHUDItems& p_items)
 // FUNCTION: LEGORACERS2 0x497b10
 void cBonusGameManager::InitMapHUDItems()
 {
-	cHUDPositions* config = &g_unk0x554480->m_positions;
+	cHUDPositions* config = &gTheGameManager.m_pHUDManager->m_positions;
 	*(sVec2*) &m_mapOrigin.m_x = *config->GetHUDPosition(0x41);
 	*(sVec2*) &m_mapSize.m_x = *config->GetHUDPosition(0x42);
 
@@ -617,7 +617,7 @@ void cBonusGameManager::InitMapHUDItems()
 // FUNCTION: LEGORACERS2 0x497be0
 void cBonusGameManager::InitScoreHUDItems()
 {
-	cHUDManager* hud = g_unk0x554480;
+	cHUDManager* hud = gTheGameManager.m_pHUDManager;
 	m_pScoreString->SetPosition(*hud->m_positions.GetHUDPosition(0x45), -1);
 	cFont* font = FUN_inline_FontHolder()->m_pFonts[3];
 	m_pScoreString->SetFont(*font);
@@ -638,7 +638,7 @@ struct sBonusSpriteStep {
 // FUNCTION: LEGORACERS2 0x497c80
 void cBonusGameManager::InitCarriedHUDItems()
 {
-	cHUDPositions* config = &g_unk0x554480->m_positions;
+	cHUDPositions* config = &gTheGameManager.m_pHUDManager->m_positions;
 	sBonusSpriteStep step;
 	*(sVec2*) step.m_pos = *config->GetHUDPosition(0x47);
 	*(sVec2*) step.m_size = *config->GetHUDPosition(0x48);

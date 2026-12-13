@@ -1,7 +1,7 @@
 #include "speedconv.h"
 #include "foyerhotspot.h"
 #include "foyer.h"
-#include "gmglobals.h"
+#include "gamemanager.h"
 
 // Static initialisers: 0x43c230/0x43c240 (2 pi, from maths.h), 0x43c250/0x43c260 (the factory).
 
@@ -12,14 +12,14 @@ cRegisterFoyerHotSpot g_foyerHotSpotFactory = cRegisterFoyerHotSpot("cFoyerHotSp
 void cFoyerHotSpot::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	g_unk0x55447c->RegisterHotSpot(this);
+	gTheGameManager.m_pFoyerManager->RegisterHotSpot(this);
 }
 
 // FUNCTION: LEGORACERS2 0x43c310
 void cFoyerHotSpot::ShutDownObject()
 {
-	if (g_unk0x55447c) {
-		g_unk0x55447c->UnregisterHotSpot(this);
+	if (gTheGameManager.m_pFoyerManager) {
+		gTheGameManager.m_pFoyerManager->UnregisterHotSpot(this);
 	}
 
 	cObject::ShutDownObject();

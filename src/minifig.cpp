@@ -107,7 +107,7 @@ cLegoSkeleton::cLegoSkeleton(sSkeletonDesc* p_desc) : cWalkerSkeleton(*p_desc), 
 // FUNCTION: LEGORACERS2 0x44ec50
 void cLegoMiniFig::InitialiseObject()
 {
-	cBodypartManager* db = g_unk0x554494;
+	cBodypartManager* db = gTheGameManager.m_pBodypartManager;
 	int created = 0;
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		created = 1;
@@ -245,7 +245,7 @@ void cLegoMiniFig::ShutDownObject()
 	}
 
 	gpRenderer->UnloadTexture(m_unk0xd8, 1);
-	cBodypartManager* db = g_unk0x554494;
+	cBodypartManager* db = gTheGameManager.m_pBodypartManager;
 	if (db) {
 		if (m_unk0x5c) {
 			int index = m_unk0x5c->m_unk0x58;
@@ -376,7 +376,7 @@ cLegoMiniFig::~cLegoMiniFig()
 // FUNCTION: LEGORACERS2 0x44f570
 void cLegoMiniFig::PickHead(int p_head)
 {
-	cBodypartManager* db = g_unk0x554494;
+	cBodypartManager* db = gTheGameManager.m_pBodypartManager;
 	if (!m_unk0x6c) {
 		m_unk0x6c = m_unk0x68->m_pRenderObject->m_pModel;
 	}
@@ -389,7 +389,7 @@ void cLegoMiniFig::PickHead(int p_head)
 // FUNCTION: LEGORACERS2 0x44f5d0
 void cLegoMiniFig::PickTorso(int p_torso, int p_variant)
 {
-	cBodypartManager* db = g_unk0x554494;
+	cBodypartManager* db = gTheGameManager.m_pBodypartManager;
 	int texture = db->GetTorsoTextureID(p_torso, p_variant);
 	cModel* model = m_unk0x64->m_pRenderObject->m_pModel;
 	model->ReplaceTexture(m_unk0x98, texture);
@@ -399,7 +399,7 @@ void cLegoMiniFig::PickTorso(int p_torso, int p_variant)
 // FUNCTION: LEGORACERS2 0x44f610
 void cLegoMiniFig::PickLegs(int p_legs)
 {
-	int texture = g_unk0x554494->GetLegTextureID(p_legs);
+	int texture = gTheGameManager.m_pBodypartManager->GetLegTextureID(p_legs);
 	m_unk0x64->m_pRenderObject->m_pModel->ReplaceTexture(m_unk0x9c, texture);
 	m_unk0x9c = texture;
 }
@@ -407,7 +407,7 @@ void cLegoMiniFig::PickLegs(int p_legs)
 // FUNCTION: LEGORACERS2 0x44f650
 void cLegoMiniFig::PickExpression(int p_expression)
 {
-	cBodypartManager* db = g_unk0x554494;
+	cBodypartManager* db = gTheGameManager.m_pBodypartManager;
 	int texture = db->GetFaceTextureID(m_unk0x90, p_expression);
 	cModel* model = m_unk0x68->m_pRenderObject->m_pModel;
 	model->ReplaceTexture(m_unk0xa0, texture);
@@ -417,7 +417,7 @@ void cLegoMiniFig::PickExpression(int p_expression)
 // FUNCTION: LEGORACERS2 0x44f690
 void cLegoMiniFig::PickFace(int p_face)
 {
-	int texture = g_unk0x554494->GetFaceTextureID(p_face, 0);
+	int texture = gTheGameManager.m_pBodypartManager->GetFaceTextureID(p_face, 0);
 	m_unk0x68->m_pRenderObject->m_pModel->ReplaceTexture(m_unk0xa0, texture);
 	m_unk0xa0 = texture;
 	m_unk0x90 = p_face;
@@ -956,7 +956,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 			if (dir.m_y > 0.25f) {
 				Vector pos = m_unk0x18c;
 				pos.m_y += 0.2f;
-				((sUnk0x55449cView*) g_unk0x55449c)->m_unk0x88->DropTrail(pos, dir, m_pPhysicsObject, 1);
+				((sUnk0x55449cView*) gTheGameManager.m_pEffectsManager)->m_unk0x88->DropTrail(pos, dir, m_pPhysicsObject, 1);
 			}
 		}
 		else {
@@ -1049,7 +1049,7 @@ void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 	m_unk0x64->HeadOverride(0);
 	if (cGameManager::GetGameState() == tGSFoyer) {
 		Vector target;
-		if (g_unk0x55447c->GetTargetPos(target)) {
+		if (gTheGameManager.m_pFoyerManager->GetTargetPos(target)) {
 			m_unk0x64->FUN_inline_SetHeadTarget(target);
 			m_unk0x64->HeadOverride(1);
 		}
@@ -1197,15 +1197,15 @@ void cLegoMiniFig::InitialiseShield()
 	m_unk0x178 = gpRenderer->LoadTexture("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
 	m_unk0x170 = 0.0f;
 	m_unk0x174 = 0.0f;
-	g_unk0x5543f8.AddToShieldAnimator(m_unk0x68->m_pRenderObject, 0);
-	g_unk0x5543f8.AddToShieldAnimator(m_unk0x64->m_pRenderObject, 0);
+	gTheGameManager.AddToShieldAnimator(m_unk0x68->m_pRenderObject, 0);
+	gTheGameManager.AddToShieldAnimator(m_unk0x64->m_pRenderObject, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4513f0
 void cLegoMiniFig::ShutdownShield()
 {
-	g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x64->m_pRenderObject);
-	g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x68->m_pRenderObject);
+	gTheGameManager.RemoveFromShieldAnimator(m_unk0x64->m_pRenderObject);
+	gTheGameManager.RemoveFromShieldAnimator(m_unk0x68->m_pRenderObject);
 	gpRenderer->UnloadTexture(m_unk0x178, 1);
 	gpRenderer->UnloadMaterial(m_unk0x17c);
 }
@@ -1229,8 +1229,8 @@ void cLegoMiniFig::UpdateShield()
 				}
 			}
 
-			g_unk0x5543f8.SetShieldAnimator(m_unk0x68->m_pRenderObject, alpha);
-			g_unk0x5543f8.SetShieldAnimator(m_unk0x64->m_pRenderObject, alpha);
+			gTheGameManager.SetShieldAnimator(m_unk0x68->m_pRenderObject, alpha);
+			gTheGameManager.SetShieldAnimator(m_unk0x64->m_pRenderObject, alpha);
 			m_unk0x170 = m_unk0x170 - cAtomPhysics::Physics30FPSRatio * 0.033333335f;
 			if (m_unk0x170 >= 0.0f) {
 				return;

@@ -98,7 +98,7 @@ cLegoRacer* cLegoRacer::CreateARacer(int p_player)
 	if (AT(int, slot, 0x10) != -1) {
 		player = FUN_inline_AIPlayers()[AT(int, slot, 0x10)];
 	}
-	sAIObjectDesc* desc = (sAIObjectDesc*) g_unk0x554508[AT(int, slot, 0)];
+	sAIObjectDesc* desc = (sAIObjectDesc*) ((sObjectDesc**) gTheGameManager.m_pRacerInitData)[AT(int, slot, 0)];
 	String24 objName(name);
 	((sObjectDesc*) desc)->m_name = objName;
 	desc->m_unk0x48 = player;
@@ -219,7 +219,7 @@ void cLegoRacer::InitialiseObject()
 				m_unk0x88 = (cAISupervisor*) cObject::GetcObject(String24("AI Supervisor Foyer"), 1, 0);
 			}
 		}
-		g_unk0x5543f8.AssignController(this);
+		gTheGameManager.AssignController(this);
 		cController* record = gpControlInterface->GetController(this, 0, 0, 1);
 		if (record) {
 			cInputDevice* device = record->GetRealDevice();
@@ -227,7 +227,7 @@ void cLegoRacer::InitialiseObject()
 				device->SwitchForceFeedBack(1);
 			}
 		}
-		if (g_unk0x5544b0->m_mode != 3) {
+		if (gTheGameManager.m_pNetControl->m_mode != 3) {
 			gpNetworkManager->RegisterController(m_unk0x5c, gpControlInterface->GetController(this, 0, 0, 1));
 		}
 		if (m_unk0x88 != 0) {
@@ -329,7 +329,7 @@ void cLegoRacer::InitialiseObject()
 		FreezePlayer(0);
 	}
 	sAIPlayerSetup::sRow* row = &setup->m_rows[setup->m_unk0x20];
-	g_unk0x554498->FindSeatPosition(row->m_unk0x0c, row->m_unk0x10, *(Vector*) setup->m_unk0x314, 0);
+	gTheGameManager.m_pUniqueBlocksManager->FindSeatPosition(row->m_unk0x0c, row->m_unk0x10, *(Vector*) setup->m_unk0x314, 0);
 	AF(Vector, 0x180) = FUN_inline_Vec3(0.0f, 200.0f, 0.0f);
 	m_unk0x1c0 = 0;
 	m_unk0x1bc = 1;
@@ -373,7 +373,7 @@ void cLegoRacer::ShutDownObject()
 			device->SwitchForceFeedBack(0);
 		}
 	}
-	g_unk0x5543f8.UnassignController(this);
+	gTheGameManager.UnassignController(this);
 	if (m_unk0x8c) {
 		delete m_unk0x8c;
 	}
@@ -618,7 +618,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 	// The car (m_currentMobile) is re-read at every use in the original.
 	if ((FUN_inline_AIView()->m_unk0x17c->m_unk0x178 & 0x400) != 0) {
 		Vector position = *((cGeneralMobile*) m_currentMobile)->GetPos();
-		cReverbAreaManager* reverb = g_unk0x5544bc;
+		cReverbAreaManager* reverb = gTheGameManager.m_pReverbAreaManager;
 		int blocked = (int) reverb->GetReverbArea(position);
 		int cond = (blocked == 0 && !(bool) (m_unk0xd8 & 4)) ? 1 : 0;
 		if (cond != m_unk0x1bc) {
@@ -886,12 +886,12 @@ void cLegoRacer::ProcessMessage(String24& p_name, void* p_data)
 	if (name->FUN_inline_Equals(&g_hitAGoldenBrick)) {
 		if (m_unk0x68 == 1) {
 			PlaySound(4);
-			g_unk0x554484->GoldenBrickCollected((cGoldenBrick*) p_data);
+			gTheGameManager.m_pStoryManager->GoldenBrickCollected((cGoldenBrick*) p_data);
 		}
 	}
 	if (name->FUN_inline_Equals(&g_hitABonusVortex)) {
 		if (m_unk0x68 == 1) {
-			g_unk0x554484->BonusVortexActivated((cBonusVortex*) p_data);
+			gTheGameManager.m_pStoryManager->BonusVortexActivated((cBonusVortex*) p_data);
 		}
 	}
 	if (name->FUN_inline_Equals(&g_hitByCorkScrew)) {
@@ -1262,7 +1262,7 @@ void cLegoRacer::UpdateShield()
 				m_unk0x1b0 = (limit - m_unk0x1a8) / limit;
 			}
 		}
-		g_unk0x5543f8.SetShieldAnimator(m_pRenderObject, m_unk0x1b0);
+		gTheGameManager.SetShieldAnimator(m_pRenderObject, m_unk0x1b0);
 		m_unk0x1a8 = m_unk0x1a8 - cAtomPhysics::PhysicsDeltaTime;
 		if (m_unk0x1a8 < 0.0f) {
 			m_unk0x1a8 = 0.0f;
@@ -1277,7 +1277,7 @@ void cLegoRacer::TriggerShield(float p_unused)
 {
 	if (m_unk0x1b4 != -1 && FUN_inline_AIGame()->m_unk0x04 != 0) {
 		if (m_unk0x64 != 2) {
-			cStoryManager* save = g_unk0x554484;
+			cStoryManager* save = gTheGameManager.m_pStoryManager;
 			if (save->m_medals.HasCarUpgrade(1) == 0) {
 				return;
 			}

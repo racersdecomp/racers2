@@ -61,7 +61,7 @@ int cAwardDisplay::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x4392d0
 int cAwardDisplay::IsAwardOn()
 {
-	cGoldenBrickAwards first = g_unk0x554484->m_unlocks;
+	cGoldenBrickAwards first = gTheGameManager.m_pStoryManager->m_unlocks;
 
 	switch (m_type) {
 	case 0:
@@ -80,8 +80,8 @@ int cAwardDisplay::IsAwardOn()
 	}
 
 	if (gpRaceData->m_unk0x0c == 4) {
-		return g_unk0x554484->m_unk0x1e00;
+		return gTheGameManager.m_pStoryManager->m_unk0x1e00;
 	}
 
-	return g_unk0x554484->m_medals.AwardCarUpgradeForWorld(gpRaceData->m_unk0x0c);
+	return gTheGameManager.m_pStoryManager->m_medals.AwardCarUpgradeForWorld(gpRaceData->m_unk0x0c);
 }

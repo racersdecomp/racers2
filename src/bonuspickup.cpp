@@ -67,7 +67,7 @@ sInitGeneralMobile myGenMobInit = sInitGeneralMobile(sInitCObject(cObjectControl
 void cBonusPickup::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		sFileName name(g_unk0x5544b4->m_pickupModel);
+		sFileName name(gTheGameManager.m_pBonusGameManager->m_pickupModel);
 		myGenMobInit.m_model = name;
 
 		cGeneralMobile* child = new cGeneralMobile(8, (sGeneralMobileDesc*) &myGenMobInit);
@@ -149,7 +149,7 @@ void cBonusPickup::StateInAir(float p_time)
 
 	if (m_unk0x188 > k_unk0x534488) {
 		SetState(0, 0, 0);
-		g_unk0x5543f8.FUN_00496120()->FUN_00496130()->InitiateHotFragments(*m_unk0x184->GetPos(), 0.75f, 3.0f, 0x50, 0xffff00, 1.0f);
+		gTheGameManager.FUN_00496120()->FUN_00496130()->InitiateHotFragments(*m_unk0x184->GetPos(), 0.75f, 3.0f, 0x50, 0xffff00, 1.0f);
 		return;
 	}
 
@@ -182,7 +182,7 @@ cUnk0x496130* cUnk0x496120::FUN_00496130()
 void cBonusPickup::Render()
 {
 	if (IsVisible()) {
-		g_unk0x5544a4->RenderBonusPickup(this);
+		gTheGameManager.m_pWeaponsManager->RenderBonusPickup(this);
 	}
 }
 

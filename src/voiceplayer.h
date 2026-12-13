@@ -1,7 +1,7 @@
 #ifndef VOICEPLAYER_H
 #define VOICEPLAYER_H
 
-#include "gmglobals.h"
+#include "gamemanager.h"
 #include "unk4337b0.h"
 #include "textbox.h"
 
@@ -12,12 +12,12 @@
 // A bubble created by the speech bubble system: the text box (textbox.h); m_active is non-zero while it exists.
 typedef cTextBox cUnk0x438fd0Bubble;
 
-// The speech bubble system: the Game Manager's "Text Box Manager" (m_unk0x94, g_unk0x55448c;
+// The speech bubble system: the Game Manager's "Text Box Manager" (m_unk0x94, gTheGameManager.m_pTextBoxManager;
 // 0x5c bytes, ctor 0x438e50).
 // It is textbox.h's cTextBoxManager (w/u16).
 typedef cTextBoxManager cUnk0x55448c;
 
-// The HUD manager g_unk0x554480 (cHUDManager, hud.h), the localisation g_unk0x55446c: gmglobals.h.
+// The HUD manager gTheGameManager.m_pHUDManager (cHUDManager, hud.h), the localisation gTheGameManager.m_pLocalisationStringsManager: gamemanager.h.
 
 // Tables of voice sample indices per speaker (data at 0x543c14 - 0x543d38).
 extern int SandyNPCs[];

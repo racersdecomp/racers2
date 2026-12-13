@@ -137,7 +137,7 @@ FE_SIZE_CHECK(chkSettings, sGameSettings, 0x7fbc);
 
 // The Game Manager members this unit reads (0x554470 cSecondaryManager, 0x554488, 0x5544b0, 0x5544c4, 0x554484,
 // 0x5544c0) and the settings / game state blocks at 0x554528 / 0x55c4e4 (manager +0x130 / +0x80ec, reached
-// through gpGameData / gpRaceData): gmglobals.h, gamemanager.h, terrain.h.
+// through gpGameData / gpRaceData): gamemanager.h, terrain.h.
 // 0x53ed54 - 0x53ef13 (the sound / car file / car range tables): gameflow.cpp (Secondaries.cpp .data, gtu1).
 
 // GLOBAL: LEGORACERS2 0x5302ac
@@ -208,9 +208,9 @@ void cMenuManager::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x41c500
 void cMenuManager::ModeInitialise(int p_flag)
 {
-	g_unk0x554488->LoadMenuTextures(p_flag);
+	gTheGameManager.m_pOverlayTextureManager->LoadMenuTextures(p_flag);
 	CreateMenuItems(p_flag);
-	g_unk0x554470->m_pMenuBoxManager->Begin((eMBMMode) ((p_flag != 0) + 1)); // tMBMModeSecondaries / tMBMModeRace
+	gTheGameManager.m_pSecondaryManager->m_pMenuBoxManager->Begin((eMBMMode) ((p_flag != 0) + 1)); // tMBMModeSecondaries / tMBMModeRace
 
 	sOverlayProps desc;
 	desc.m_clip[0] = sVec2(0.0f, 0.0f);
@@ -231,15 +231,15 @@ void cMenuManager::ModeShutDown(int p_flag)
 		m_sprite->Free();
 		m_sprite = 0;
 	}
-	g_unk0x554470->m_pMenuBoxManager->End();
+	gTheGameManager.m_pSecondaryManager->m_pMenuBoxManager->End();
 	DestroyMenuItems(p_flag);
-	g_unk0x554488->RemoveMenuTextures(p_flag);
+	gTheGameManager.m_pOverlayTextureManager->RemoveMenuTextures(p_flag);
 }
 
 // FUNCTION: LEGORACERS2 0x41c6d0
 void cMenuManager::FixUpFonts()
 {
-	cLegoFontManager* fonts = g_unk0x5544c4;
+	cLegoFontManager* fonts = gTheGameManager.m_pFontManager;
 	cFont* largeFont = fonts->m_pFonts[2];
 	cFont* smallFont = fonts->m_pFonts[1];
 	for (int i = 0; i < 14; i++) {
@@ -271,7 +271,7 @@ void cMenuManager::DestroyMenuItems(int p_flag)
 // FUNCTION: LEGORACERS2 0x41c750
 void cMenuManager::CreateUbiquitousMenuItems()
 {
-	cFont* font = g_unk0x5544c4->m_pFonts[2];
+	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[2];
 	cMenuItem* page;
 
 	page = new cDial;
@@ -311,7 +311,7 @@ void cMenuManager::DestroyUbiquitousMenuItems()
 // FUNCTION: LEGORACERS2 0x41c890
 void cMenuManager::CreateSecondaryOnlyMenuItems()
 {
-	cFont* font = g_unk0x5544c4->m_pFonts[2];
+	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[2];
 	cMenuItem* page;
 	int i;
 
@@ -405,14 +405,14 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 	if (p_extra != 0) {
 		rect.MergeControlData(*p_extra);
 	}
-	cMouseControl* mouse = g_unk0x554470->m_cursor;
+	cMouseControl* mouse = gTheGameManager.m_pSecondaryManager->m_cursor;
 	if (mouse != 0) {
 		mouse->SetCursorActive(0);
 	}
 	m_mouseActiveItem = -1;
 	if ((m_menuFlags & 2) != 0 && (rect.m_pressed != 0 || (mouse != 0 && mouse->m_enabled != 0 && mouse->m_pressed != 0))) {
 		SetWaitForKeyPress(0);
-		g_unk0x554470->m_pMessageBox->End();
+		gTheGameManager.m_pSecondaryManager->m_pMessageBox->End();
 		return 0;
 	}
 	if (m_deBounce != 0) {
@@ -450,7 +450,7 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 				break;
 			case 1:
 				if (m_lastYesNoMenuResult != 0) {
-					g_unk0x554484->StartLoadedAdventure();
+					gTheGameManager.m_pStoryManager->StartLoadedAdventure();
 					FinishMenu(1);
 					m_menuReturnVal = 4;
 				} else {
@@ -688,7 +688,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 	if (m_menuHasTab == 0) {
 		return;
 	}
-	cOverlayTextureManager* table = g_unk0x554488;
+	cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
 	if (p_a == 0) {
 		*(sVec2*) ((float*) &p_size) = sVec2(0.0f, 0.0f);
 	}
@@ -1121,7 +1121,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		gpRaceData->m_unk0x00 = -1;
 		gpRaceData->m_unk0x08 = -1;
 		SetActivePlayers(3);
-		g_unk0x5544c0->StartTimer();
+		gTheGameManager.m_pDemoManager->StartTimer();
 		break;
 	case 2:
 		m_menuTransparent = 1;
@@ -1196,7 +1196,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[1]->CatText((unsigned char*) "2", 1);
 		m_texts[5]->SetText(6, 0, 0);
 		m_texts[(GetParentMenuType() == 6 || GetParentMenuType() == 0x19) ? 8 : 7]->SetText(0xa8, 0, 0);
-		p_selected = g_unk0x554470->m_memoryCardSlot == 2;
+		p_selected = gTheGameManager.m_pSecondaryManager->m_memoryCardSlot == 2;
 		break;
 	}
 	case 8:
@@ -1255,7 +1255,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		slider = (cSlider*) GetMenuItem(3);
 		if (slider != 0) {
 			static String24 s_modeNames[50];
-			cSecondaryManager* flow = g_unk0x554470;
+			cSecondaryManager* flow = gTheGameManager.m_pSecondaryManager;
 			int count = flow->m_unk0x4bc;
 			if (count > 1) {
 				int modeIndex;
@@ -1515,7 +1515,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[1]->SetText(0x340, 0, 0);
 		m_texts[5]->SetText(6, 0, 0);
 		m_texts[8]->SetText(0xa8, 0, 0);
-		if (*(int*) &g_unk0x554484->m_backup != 1) {
+		if (*(int*) &gTheGameManager.m_pStoryManager->m_backup != 1) {
 			m_greyedOutOptions[1] = 1;
 		}
 		break;
@@ -1707,7 +1707,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		if (choice != 0) {
 			choice->Begin(0, *((sHudVec2*) &sVec2(0.5f, 0.3f)), 1.0f, 0, 1, 1);
 			choice->m_needsMenuBox = 1;
-			int* db = (int*) g_unk0x554494;
+			int* db = (int*) gTheGameManager.m_pBodypartManager;
 			int windowStart0 = db[0x458 / 4] - 8;
 			int windowStart1 = db[0x470 / 4] - 8;
 			int windowStart2 = db[0x460 / 4] - 8;
@@ -1765,7 +1765,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			blob->Begin(0, *((sHudVec2*) &sVec2(0.5f, 0.3f)), 1.0f, first, 1, 1);
 			blob->m_needsMenuBox = 1;
 			for (i = 0; i < 5; i++) {
-				int* model = (int*) ((char*) g_unk0x554470 + 0x180) + ids[i];
+				int* model = (int*) ((char*) gTheGameManager.m_pSecondaryManager + 0x180) + ids[i];
 				int n = counts[i];
 				if (n > 0) {
 					total += n;
@@ -1784,7 +1784,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 					rec += 0x2f4;
 				}
 				cCarLockData* flags = &gpGameData->m_trackFlags;
-				int* table = (int*) ((char*) g_unk0x554470 + 0x180);
+				int* table = (int*) ((char*) gTheGameManager.m_pSecondaryManager + 0x180);
 				for (i = 0; i < NumUnlockableCars; i++) {
 					int id = g_unk0x53ee5c[i];
 					if (flags->IsCarUnlocked(id) != 0) {
@@ -1868,7 +1868,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[2]->SetText(9, 0, 0);
 		m_texts[3]->SetText(0x19, 0, 0);
 		int id;
-		if (*(int*) ((char*) g_unk0x55447c + 0xe4) != 0) {
+		if (*(int*) ((char*) gTheGameManager.m_pFoyerManager + 0xe4) != 0) {
 			id = 0x247;
 		} else {
 			id = 0x23a;
@@ -1931,7 +1931,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			m_texts[6]->SetText(0x16, 0, 0);
 			switch (gpRaceData->m_unk0x08) {
 			case 7:
-				id = *(int*) ((char*) g_unk0x55447c + 0xe4) != 0 ? 0x247 : 0x23a;
+				id = *(int*) ((char*) gTheGameManager.m_pFoyerManager + 0xe4) != 0 ? 0x247 : 0x23a;
 				break;
 			case 3:
 				id = 0x33c;
@@ -2160,7 +2160,7 @@ void cMenuManager::RemoveMenu(int p_flag)
 	} else {
 		int screen = m_screen;
 		if (screen == 0xd || screen == 0xe || screen == 0x27 || screen == 0x26) {
-			g_unk0x554470->SetSoundSettings();
+			gTheGameManager.m_pSecondaryManager->SetSoundSettings();
 		}
 	}
 
@@ -2276,7 +2276,7 @@ int cMenuManager::SelectMenuItem()
 	}
 	int result = 1;
 	// 0x406cd0 is the folded `return 1`; the original calls it as the attract mode's own method (cDemoManager, attractmode.cpp).
-	cDemoManager* demos = (cDemoManager*) g_unk0x554470->m_pControls;
+	cDemoManager* demos = (cDemoManager*) gTheGameManager.m_pSecondaryManager->m_pControls;
 	int item = Selected(m_depth);
 	cNetworkControl* net;
 	sPlayerName buf;
@@ -2331,7 +2331,7 @@ int cMenuManager::SelectMenuItem()
 			result = 0;
 			break;
 		}
-		g_unk0x5544c0->Sleep();
+		gTheGameManager.m_pDemoManager->Sleep();
 		break;
 	case 2:
 		switch (item) {
@@ -2443,7 +2443,7 @@ int cMenuManager::SelectMenuItem()
 		switch (item) {
 		case 0:
 		case 1:
-			g_unk0x554470->SetScreenResolution(item + 1);
+			gTheGameManager.m_pSecondaryManager->SetScreenResolution(item + 1);
 			PushMenu(tMenuLoadSaveYesNo, tMenuControlSameAsParent, 0);
 			break;
 		case 5:
@@ -2705,7 +2705,7 @@ int cMenuManager::SelectMenuItem()
 	case 0x19:
 		switch (item) {
 		case 0:
-			g_unk0x554484->ResetStoryData();
+			gTheGameManager.m_pStoryManager->ResetStoryData();
 			PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 			break;
 		case 1:
@@ -3003,7 +3003,7 @@ int cMenuManager::SelectMenuItem()
 		if (item == 0) {
 			if (gpRaceData->m_unk0x08 == 4 && gpRaceData->m_unk0x0c == 0) {
 				*(sFeProfileCopy*) FE_PLAYERS(gpRaceData)[~(unsigned int) m_activePlayers & 1].m_unk0x20 =
-					*(sFeProfileCopy*) g_unk0x554470->m_pCarCreationData[0x2d]; // 0x234
+					*(sFeProfileCopy*) gTheGameManager.m_pSecondaryManager->m_pCarCreationData[0x2d]; // 0x234
 				PushMenu(tMenuConfirm, tMenuControlSameAsParent, 0);
 			} else {
 				PushMenu(tMenuChooseCar, tMenuControlSameAsParent, 0);
@@ -3193,9 +3193,9 @@ int cMenuManager::SelectMenuItem()
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
 				if (m_loadSaveState != 1 && m_loadSaveState != 2) {
-					g_unk0x554470->LoadGame();
+					gTheGameManager.m_pSecondaryManager->LoadGame();
 				} else {
-					g_unk0x554470->FUN_004293b0();
+					gTheGameManager.m_pSecondaryManager->FUN_004293b0();
 				}
 			} else {
 				PopMenu(1, 1);
@@ -3208,7 +3208,7 @@ int cMenuManager::SelectMenuItem()
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
 				m_loadSaveState = 1;
-				g_unk0x554470->FUN_004293b0();
+				gTheGameManager.m_pSecondaryManager->FUN_004293b0();
 			} else {
 				StartNewRootMenu(tMenuMainMenu);
 			}
@@ -3283,7 +3283,7 @@ int cMenuManager::SelectMenuItem()
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
 				m_loadSaveState = 4;
-				g_unk0x554470->LoadGame();
+				gTheGameManager.m_pSecondaryManager->LoadGame();
 			} else {
 				FinishMenu(1);
 				m_menuReturnVal = 4;
@@ -3309,7 +3309,7 @@ int cMenuManager::SelectMenuItem()
 				kind = 10;
 				break;
 			}
-			g_unk0x554484->SetTargetJumpPoint(kind);
+			gTheGameManager.m_pStoryManager->SetTargetJumpPoint(kind);
 			FinishMenu(1);
 			m_menuReturnVal = 4;
 		} else {
@@ -3318,7 +3318,7 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case 0x30:
 		if (item >= 0 && item <= 2) {
-			g_unk0x554484->AwardCarBonus(item);
+			gTheGameManager.m_pStoryManager->AwardCarBonus(item);
 			if (gpRaceData->m_players[0] != 0) {
 				gpRaceData->m_players[0]->PlaySound(5);
 			}
@@ -3380,7 +3380,7 @@ void cMenuManager::SaveMenuData()
 		int value = table[GetStringValue(0) * 2];
 		if (value != gpGameData->m_language) {
 			gpGameData->m_language = value;
-			g_unk0x554470->SetNewLanguage(value);
+			gTheGameManager.m_pSecondaryManager->SetNewLanguage(value);
 		}
 		break;
 	}
@@ -3399,16 +3399,16 @@ void cMenuManager::SaveMenuData()
 			gpGameData->m_unk0x214 = c;
 			gpRenderer->SetOptions(gpGameData->m_unk0x20c, gpGameData->m_unk0x210, gpGameData->m_unk0x214);
 		}
-		int count = g_unk0x554470->m_unk0x4bc;
+		int count = gTheGameManager.m_pSecondaryManager->m_unk0x4bc;
 		if (count > 1) {
 			int index = FloatToInt(GetSliderValue(3) * (count - 1));
-			sDisplayMode* entry = &g_unk0x554470->m_unk0x264[index];
+			sDisplayMode* entry = &gTheGameManager.m_pSecondaryManager->m_unk0x264[index];
 			sDisplayMode cur;
 			cur.m_width = gpDisplayChars->m_width;
 			cur.m_height = gpDisplayChars->m_height;
 			cur.m_bpp = gpDisplayChars->m_bpp;
 			if (entry->m_width != cur.m_width || entry->m_height != cur.m_height || entry->m_bpp != cur.m_bpp) {
-				if (g_unk0x554470->FUN_00429620(entry) != 0) {
+				if (gTheGameManager.m_pSecondaryManager->FUN_00429620(entry) != 0) {
 					changed = 1;
 				}
 			}
@@ -3430,8 +3430,8 @@ void cMenuManager::SaveMenuData()
 		int value = GetStringValue(0);
 		if (value != gpGameData->m_unk0xa0) {
 			gpGameData->m_unk0xa0 = value;
-			g_unk0x554470->SetSoundQuality();
-			g_unk0x5543f8.PlayMusic(0, 1);
+			gTheGameManager.m_pSecondaryManager->SetSoundQuality();
+			gTheGameManager.PlayMusic(0, 1);
 		}
 		break;
 	}
@@ -3709,7 +3709,7 @@ void cMenuManager::SetNextActivePlayers(int p_style)
 // FUNCTION: LEGORACERS2 0x423000
 void cMenuManager::PlayMenuSound(int p_index)
 {
-	g_unk0x554470->m_pSounds[p_index]->StartSound();
+	gTheGameManager.m_pSecondaryManager->m_pSounds[p_index]->StartSound();
 }
 
 // FUNCTION: LEGORACERS2 0x423020

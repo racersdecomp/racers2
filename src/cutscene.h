@@ -80,7 +80,7 @@ public:
 	cCutsceneNodeInner m_inner; // 0x58
 };
 
-// g_unk0x554490: cUnk0x554490 (bonusgame.h). g_unk0x55447c: cFoyerManager (foyerhotspot.h).
+// gTheGameManager.m_pNPCTextManager: cUnk0x554490 (bonusgame.h). gTheGameManager.m_pFoyerManager: cFoyerManager (foyerhotspot.h).
 
 // cScriptActor::m_Speed: camerarig.h.
 extern const float g_unk0x5332d8;
@@ -90,7 +90,7 @@ extern const float g_unk0x5332e4;
 extern const float g_unk0x533338;
 
 
-// g_unk0x5544a0: cSecondaryEffectsManager (sUnk0x5544a0, stubs_g6.h); its m_unk0x58 is the cEffectScreenFades.
+// gTheGameManager.m_pSecondaryEffectsManager: cSecondaryEffectsManager (sUnk0x5544a0, stubs_g6.h); its m_unk0x58 is the cEffectScreenFades.
 
 // Overlay object (0xc0 bytes) held at 0xa1c / 0xa20 (cSplineLinker, defined in cutscene.cpp).
 // Per-player data in the array at gpRaceData (0x344 bytes each; sEventPlayerRec, stubs_g6.h).
@@ -99,7 +99,7 @@ inline sUnk0x53e3c0Player* FUN_inline_Players() { return (sUnk0x53e3c0Player*) g
 
 // Flag helpers FUN_inline_SetFlag / FUN_inline_ClearFlag: objflags.h.
 
-// cUnk0x554480 (g_unk0x554480, the game manager): bonusgame.h.
+// cUnk0x554480 (gTheGameManager.m_pHUDManager, the game manager): bonusgame.h.
 
 // cUnk0x5544a8: unk5544a8.h.
 

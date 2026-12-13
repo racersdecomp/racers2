@@ -27,9 +27,9 @@ const sVec2 CursorActivePointOffset(3.0f / 512.0f, 1.0f / 192.0f);
 // FUNCTION: LEGORACERS2 0x423ec0
 void cMouseControl::Begin()
 {
-	m_enabled = g_unk0x554470->m_input->IsControllerActive(3) != 0;
+	m_enabled = gTheGameManager.m_pSecondaryManager->m_input->IsControllerActive(3) != 0;
 
-	cOverlayTextureManager* table = g_unk0x554488;
+	cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
 	sOverlayProps desc;
 	desc.m_rect[1] = desc.m_rect[0] = g_cursorStart;
 	desc.m_rect[1] += g_cursorSize;
@@ -102,7 +102,7 @@ void cMouseControl::GetCursorPosition(sVec2& p_pos) const
 void cMouseControl::SetCursorActive(int p_pressed)
 {
 	if (m_enabled) {
-		m_sprite->SetTextureRect(*g_unk0x554488->FUN_inline_Entry(p_pressed ? 0x10c : 0x10d));
+		m_sprite->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(p_pressed ? 0x10c : 0x10d));
 	}
 }
 

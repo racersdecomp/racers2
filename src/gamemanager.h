@@ -5,12 +5,60 @@
 #include "specialglyphs.h"
 
 #include "objectlist.h"
-#include "gmglobals.h"
 #include "carbuilderentry.h"
 #include "inputstate.h"
 #include "brickcreation.h"
 
-// Parts of the "Game Manager" object (g_unk0x5543f8, a cObject built at 0x406fa0 in the unit
+// The Game Manager (0x5543f8, size 0x9be0). The original has no separate variables inside it: what reads as a
+// global at 0x554450 - 0x55dfd4 is a member of gTheGameManager (same code: mov reg, [abs]). Never put a
+// // GLOBAL: annotation on an address inside 0x5543f8 - 0x55dfd8.
+// PS2 eGameStateType: what the Game Manager is doing (its member at +0x58).
+enum eGameStateType {
+	tGSSecondaries = 0,
+	tGSLoadWorld = 1,
+	tGSDestroyWorld = 2,
+	tGSFoyer = 3,
+	tGSRace = 4,
+	tGSBattle = 5,
+	tGSBonus = 6
+};
+
+class cGameManager;
+extern cGameManager gTheGameManager;
+
+class cLocalisationStringsManager;     // 0x74 the localisation object
+class cSecondaryManager;         // 0x78 the front-end / game flow manager (ctor 0x426f20; gameflow.h)
+typedef cSecondaryManager cHudResources;
+struct cRaceManager;     // 0x7c "Race Manager" (ctor 0x40b9c0)
+class cBattleManager;    // 0x80 "Battle Manager" (ctor 0x406040; battlemanager.h)
+typedef cBattleManager cUnk0x554478;
+class cFoyerManager;      // 0x84 "Foyer Manager" (ctor 0x43a2f0; foyer.h)
+class cStoryManager;         // 0x8c game progress / save data (ctor 0x410fc0; gameprogress.h)
+class cHUDManager;       // 0x88 "HUD Manager" (ctor 0x432e40; hud.h)
+class cOverlayTextureManager; // 0x90 PS2 pOverlayTextureManager (ctor 0x434240; hudgraphics.h)
+class cNPCTextManager;      // 0x98 "NPC Text Manager" (ctor 0x45f9e0; voiceplayer.h)
+class cTextBoxManager;   // 0x94 "Text Box Manager" (ctor 0x438e50; textbox.h)
+typedef cTextBoxManager cUnk0x55448c;
+class cBodypartManager;      // 0x9c "Bodypart Manager"
+class cEffectsManager;   // 0xa4 "Effects Manager" (ctor 0x470c80)
+class cSecondaryEffectsManager; // 0xa8 "SecondaryFX Manager" (ctor 0x478f30; secondaryfxmanager.h)
+class cWeaponsManager;    // 0xac "Weapons Manager" (ctor 0x48fdd0; pickupmanager.h)
+class cMenuManager;         // 0xb0 "Menu Manager" (ctor 0x41c310; frontend.h)
+class cNetworkControl;    // 0xb8 "Network App Layer" (ctor 0x4935b0; gamenet.h, PS2 pNetControl)
+class cBonusGameManager;        // 0xbc the current bonus game
+class cSpecialCharManager; // 0xb4 (specialglyphs.h)
+class cDemoManager;      // 0xc8 the attract mode (attractmode.h)
+class cReverbAreaManager;    // 0xc4 "ReverbManager" (ctor 0x43d720)
+class cLegoFontManager;  // 0xcc PS2 pFontManager (ctor 0x42ce60; fontset.h)
+class cLoadingScreensManager;      // 0xd4 loading progress display (ctor 0x4338c0; unk4337b0.h)
+class cLegoUniqueBlocks; // 0xa0 PS2 pUniqueBlocksManager (uniquebricks.h)
+class cAIWorld;          // 0xc0 (aicommon.h view)
+class cCollisionSFXManager;     // 0xd0 (legocar.h)
+struct sObjectDesc;
+class cScreenPrint;    // 0x9bdc "ScreenPrinter" (ctor 0x45f770; screenprinter.h)
+
+
+// Parts of the "Game Manager" object (gTheGameManager, a cObject built at 0x406fa0 in the unit
 // before this one) and of the structures it contains that the unit at 0x40a870 - 0x40b3e0
 // implements. None of the names are known; this header only holds what these functions touch.
 
@@ -239,7 +287,7 @@ class cLegoWorld;
 struct sGmPlayerRec;
 class cScreenPrint;
 class cCamera;
-// cHudResources (0x78): gmglobals.h typedef of cSecondaryManager.
+// cHudResources (0x78): gamemanager.h typedef of cSecondaryManager.
 class cUnk0x496120;
 class cLegoRacer;
 struct sViewport;
@@ -314,10 +362,16 @@ struct sGameData {
 	char m_checkSum[0x4];
 };
 
-// The Game Manager object (0x5543f8, gmglobals.h): a cObject (name "Game Manager", built from its
+// The Game Manager object (0x5543f8, gamemanager.h): a cObject (name "Game Manager", built from its
 // own description at 0x5542c0 by 0x406f40). Several units read its sub-object pointers 0x78 - 0xd4
-// as globals 0x554470 - 0x5544cc (gmglobals.h); 0x53e3bc / 0x53e3c0 point at +0x130 / +0x80ec.
+// as globals 0x554470 - 0x5544cc (gamemanager.h); 0x53e3bc / 0x53e3c0 point at +0x130 / +0x80ec.
 // Unit 0x406dd0 - 0x40a870 (gamemgr.cpp) and 0x40a870 - 0x40b3e0 (gamemanager.cpp).
+
+// PS2 sGameToolsRemovable.
+// SIZE 0x04
+struct sGameToolsRemovable {
+	cScreenPrint* m_pScreenPrinter; // 0x00
+};
 
 // SIZE 0x9be0
 // VTABLE: LEGORACERS2 0x52f528
@@ -326,7 +380,7 @@ public:
 	cGameManager(sInitCObject* p_desc); // 0x406fa0
 	// What the manager is doing (PS2 GameState), readable from any unit. The accessor's name is ours (no PS2
 	// symbol: MW inlines it). Static: a this-based getter leaves 0x444a00 too little inline budget use (sco10).
-	static eGameStateType GetGameState() { return g_unk0x5543f8.m_gameState; }
+	static eGameStateType GetGameState() { return gTheGameManager.m_gameState; }
 
 	virtual ~cGameManager();                 // 0x4071d0 (deleting), 0x407240
 	virtual void InitialiseObject();             // slot 4: 0x407250
@@ -423,10 +477,10 @@ public:
 	int m_loadedWorldID;               // 0xe0
 	cCamera* m_pCameras[3];       // 0xe4
 	cController* m_pControllers[8];   // 0xf0 PS2 cController*[8]
-	sGmPlayerRec* m_unk0x110[8]; // 0x110
+	sGmPlayerRec* m_pRacerInitData[8]; // 0x110
 	sGameData m_gameData;                   // 0x130 (the pointer at 0x53e3bc)
 	sRaceData m_raceData;                   // 0x80ec (the pointer at 0x53e3c0)
-	cScreenPrint* m_unk0x9bdc;              // 0x9bdc
+	sGameToolsRemovable m_tools;              // 0x9bdc PS2 Tools
 };
 
 // The settings part of the Game Manager (+0x130; the initialised pointer at 0x53e3bc, gamemgr.cpp).

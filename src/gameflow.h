@@ -6,9 +6,8 @@
 #include "carbrickdisplay.h"
 #include "minifigfactory.h"
 #include "objectlist.h"
-#include "gmglobals.h"
-#include "tipbox.h"
 #include "gamemanager.h"
+#include "tipbox.h"
 #include "terrain.h"
 #include "light.h"
 #include "uniquebricks.h"
@@ -82,8 +81,8 @@ struct sGfRace {
 	int m_unk0x1ac8[10];      // 0x1ac8
 };
 
-// gpGameData: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); sGfSettings is a view.
-// gpRaceData: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); sGfRace is a view.
+// gpGameData: a Game Manager member / pointer (gamemanager.h, terrain.h); sGfSettings is a view.
+// gpRaceData: a Game Manager member / pointer (gamemanager.h, terrain.h); sGfRace is a view.
 
 // One player record of the race set-up: 0x344 bytes, from 0x4c in sGfRace (= sGamePlayerSlot, terrain.h).
 struct sGfTable570e08 {
@@ -128,12 +127,12 @@ extern int DefaultNumberOfLapsPerTrack[25]; // gameflow.cpp, 0x53ee68
 extern sFileName g_uniqueBricksGeneric;
 struct sBrickFileList;
 extern sBrickFileList UniqueBrickNamesWorldSpecific;
-// g_unk0x5544e8: gmglobals.h.
+// gTheGameManager.m_pControllers: gamemanager.h.
 // 0x570e08 is declared as char[] in gamemanager.h.
 #define g_gfTable570e08 ((sGfTable570e08*) WheelData)
 int GetNumberOfRacers(int p_a);
 
-// g_unk0x554460: gmglobals.h.
+// gTheGameManager.m_bootVideosPlayed: gamemanager.h.
 extern int pNVRResource;
 
 struct sGfBlockA {
@@ -154,11 +153,11 @@ extern sGfSaveBuf LoadSaveDataBuffer; // the 0x9df0-byte GameSave file image
 #define g_unk0x569b18 (*(int*) ((char*) &LoadSaveDataBuffer + 0x7fb8))
 #define g_unk0x569b1c (*(sGfBlockB*) ((char*) &LoadSaveDataBuffer + 0x7fbc))
 #define g_unk0x56b94c (*(int*) ((char*) &LoadSaveDataBuffer + 0x9dec))
-// g_unk0x554488: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG554488 is a view.
+// gTheGameManager.m_pOverlayTextureManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG554488 is a view.
 extern const char* g_unk0x53eecc;
 extern const char* g_unk0x53eed0;
 
-// g_unk0x554484: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfProfile is a view.
+// gTheGameManager.m_pStoryManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfProfile is a view.
 
 int FUN_004b4a60(const char* p_switch);
 
@@ -208,14 +207,14 @@ typedef cRaceManager cGfG554474; // the Race Manager (racemanager.h)
 // The battle manager (0x554478) is battlemanager.h cBattleManager.
 // The foyer controller (0x55447c) is foyer.h cFoyerManager.
 
-// g_unk0x554474: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG554474 is a view.
-// g_unk0x554478: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG554478 is a view.
+// gTheGameManager.m_pRaceManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG554474 is a view.
+// gTheGameManager.m_pBattleManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG554478 is a view.
 inline cFoyerManager* GfFoyer()
 {
-	return g_unk0x55447c;
+	return gTheGameManager.m_pFoyerManager;
 }
-// g_unk0x5544b0: the Game Manager's cNetworkControl (gamenet.h; m_mode 3 = no network game).
-// g_unk0x5544b4: the cBonusGameManager (gmglobals.h); slot 0x58 Restart, 0x5c QuitBonus.
+// gTheGameManager.m_pNetControl: the Game Manager's cNetworkControl (gamenet.h; m_mode 3 = no network game).
+// gTheGameManager.m_pBonusGameManager: the cBonusGameManager (gamemanager.h); slot 0x58 Restart, 0x5c QuitBonus.
 
 void IQuiteEnjoyedThatSoLetsDoItAgain();
 void LetsGoNextRaceDriverTypePeople();
@@ -256,8 +255,8 @@ class cLegoMiniFig; // minifig.h
 class cMouseControl;
 typedef cMouseControl cGfObj7c;
 typedef cBodypartManager cGfG554494; // the object at 0x554494 (chardb.h)
-// g_unk0x554490: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG554490 is a view.
-// g_unk0x5544c0: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544c0 is a view.
+// gTheGameManager.m_pNPCTextManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG554490 is a view.
+// gTheGameManager.m_pDemoManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG5544c0 is a view.
 
 // 0x80 is backdrop.h cSecondaryBackGroundManager.
 class cSecondaryBackGroundManager;
@@ -287,24 +286,24 @@ class cMenuManager;
 typedef cMenuManager cGfMenuF;
 // The object at 0x5543f8 is the Game Manager (gamemanager.h).
 typedef cGameManager cGfSaveSystem;
-// g_unk0x5544a8: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfMenuF is a view.
+// gTheGameManager.m_pMenuManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfMenuF is a view.
 
-// g_unk0x5544cc: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544cc is a view.
-// g_unk0x5544bc: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544bc is a view.
+// gTheGameManager.m_pLoadingScreensManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG5544cc is a view.
+// gTheGameManager.m_pReverbAreaManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG5544bc is a view.
 // g_unk0x67a418: patch.h (an sInitCObject).
 
-// g_unk0x5544ac: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544ac is a view.
-// g_unk0x5544c4: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544c4 is a view.
+// gTheGameManager.m_pSpecialCharManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG5544ac is a view.
+// gTheGameManager.m_pFontManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG5544c4 is a view.
 // 0x67a500 is window.h g_unk0x67a4a0.m_destroyRequested.
-// g_unk0x554450: gmglobals.h.
-// g_unk0x554454: gmglobals.h.
+// gTheGameManager.m_gameState: gamemanager.h.
+// gTheGameManager.m_waiting: gamemanager.h.
 extern sFileName LocalisationFileRootName; // the text file name (gamemgr.cpp)
 // 10 front end sound files (0x53ed54), then 0x2e car builder model files (0x53ed7c; 0x4270a0).
 extern const char* g_unk0x53ed54[10]; // followed in memory by DefaultCarNames (gamemanager.h): the original indexes past 10
 extern char LocalisationFileExtensions[9][4];
 inline cGfSaveSystem* GfSave()
 {
-	return &g_unk0x5543f8;
+	return &gTheGameManager;
 }
 
 
@@ -318,8 +317,8 @@ inline unsigned int FUN_inline_NextRandom()
 
 struct sLegoControllerMappings; // PS2 type (hdr28)
 
-// The Game Manager's m_unk0x78 (g_unk0x554470, ctor 0x426f20); hudwidget.h and the other users
-// call it cHudResources (typedef in gmglobals.h).
+// The Game Manager's m_unk0x78 (gTheGameManager.m_pSecondaryManager, ctor 0x426f20); hudwidget.h and the other users
+// call it cHudResources (typedef in gamemanager.h).
 // SIZE 0x4f8
 // VTABLE: LEGORACERS2 0x5304e0
 class cSecondaryManager : public cObject {
@@ -449,6 +448,6 @@ public:
 };
 
 // cCarDisplay's default constructor takes the unique-brick table at 0x74 of this object.
-inline cCarDisplay::cCarDisplay() : m_unk0x04((char*) g_unk0x554470->m_pUniqueBlocksManager), m_count(0), m_newCar(0) {}
+inline cCarDisplay::cCarDisplay() : m_unk0x04((char*) gTheGameManager.m_pSecondaryManager->m_pUniqueBlocksManager), m_count(0), m_newCar(0) {}
 
 #endif // GAMEFLOW_H

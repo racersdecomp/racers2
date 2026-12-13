@@ -1,7 +1,7 @@
 #ifndef AICOMMON_H
 #define AICOMMON_H
 
-#include "gmglobals.h"
+#include "gamemanager.h"
 
 // Declarations shared by the AI units (0x4483b0 aisupervisor.cpp and 0x455ae0 carai.cpp).
 
@@ -41,8 +41,8 @@ struct sAIMode {
 
 struct cRaceManager;
 class cNetScreenA;
-inline sAIMode* FUN_inline_AIMode() { return (sAIMode*) g_unk0x554474; }
-inline sAIMode* FUN_inline_AIBattle() { return (sAIMode*) g_unk0x554478; } // the battle mode object (+0x58 is read)
+inline sAIMode* FUN_inline_AIMode() { return (sAIMode*) gTheGameManager.m_pRaceManager; }
+inline sAIMode* FUN_inline_AIBattle() { return (sAIMode*) gTheGameManager.m_pBattleManager; } // the battle mode object (+0x58 is read)
 
 // The view object at 0x554470: +0x17c points at a record whose +0x178 holds flags.
 struct sAIViewRecord {
@@ -53,8 +53,8 @@ struct sAIView {
 	char m_unk0x00[0x17c];
 	sAIViewRecord* m_unk0x17c; // 0x17c
 };
-// cHudResources: gmglobals.h (cSecondaryManager).
-inline sAIView* FUN_inline_AIView() { return (sAIView*) g_unk0x554470; }
+// cHudResources: gamemanager.h (cSecondaryManager).
+inline sAIView* FUN_inline_AIView() { return (sAIView*) gTheGameManager.m_pSecondaryManager; }
 
 // The object at 0x5544b0 is cNetworkControl (gamenet.h; m_mode).
 
@@ -70,7 +70,7 @@ public:
 
 class cWeaponsManager;
 // The weapons manager (Game Manager +0xac): the AI asks it which weapon a racer holds and sends it messages.
-inline cWeaponsManager* FUN_inline_AIEvents() { return g_unk0x5544a4; }
+inline cWeaponsManager* FUN_inline_AIEvents() { return gTheGameManager.m_pWeaponsManager; }
 #include "pickupmanager.h"
 
 

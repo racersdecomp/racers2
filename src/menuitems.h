@@ -14,7 +14,7 @@ struct sEdgeControlData;
 
 // sEdgeControlData: inputstate.h. sPoint2, cTextureRect, the sprite table cOverlayTextureManager and
 // cMouseControl: mousecursor.h. The globals 0x554470 (cHudResources, hudwidget.h), 0x554488 and
-// 0x5544a8 (cUnk0x5544a8, gameview.h) are Game Manager members: gmglobals.h.
+// 0x5544a8 (cUnk0x5544a8, gameview.h) are Game Manager members: gamemanager.h.
 // Colours of the front-end unit (frontend.cpp statics; sFeColour, frontend.h): 0x561714 selected, 0x561238.
 struct sFeColour;
 extern sFeColour NiceRedColour;

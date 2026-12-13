@@ -58,14 +58,14 @@ extern sIdleDemo Demos[];
 // The game objects at 0x554470 and 0x5544a8 (only the members used here).
 // The object at 0x554470 (state, timer, options): cHudResources (hudwidget.h).
 
-// The Menu Manager at 0x5544a8 is frontend.h cMenuManager (gmglobals.h).
+// The Menu Manager at 0x5544a8 is frontend.h cMenuManager (gamemanager.h).
 
 // The mode-4 object at 0x554474: cRaceManager (startlights.h).
 
 // The players (sGameState::m_players, PS2 sRaceData::pRacer) are aisupervisor.h cLegoRacer.
 
 // The mode objects at 0x55447c, 0x5544a0, 0x5544b0, 0x5544b4 and 0x5544bc (only the members used
-// here); 0x554478 is battlemanager.h cBattleManager (typedef cUnk0x554478 in gmglobals.h).
+// here); 0x554478 is battlemanager.h cBattleManager (typedef cUnk0x554478 in gamemanager.h).
 
 // cFoyerManager (0x55447c, state at 0x58): foyerhotspot.h.
 

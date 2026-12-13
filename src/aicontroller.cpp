@@ -18,11 +18,10 @@
 // (0x453370), MF_BuilderAnimBlend (0x4533a0), RS_PowerBias (0x4533d0), RS_PowerRate (0x453400) and the
 // factory (0x453430). The thunks are not annotated.
 
-// g_unk0x554450 (game mode, 4 = a race with the checkpoint supervisor), g_unk0x554474 (+0x64 is the
-// checkpoint supervisor) and g_unk0x5544a4 (the event sink, a cObject) are cGameManager members.
-#include "gmglobals.h"
-#include "checkpoint.h"
+// gTheGameManager.m_gameState (game mode, 4 = a race with the checkpoint supervisor), gTheGameManager.m_pRaceManager (+0x64 is the
+// checkpoint supervisor) and gTheGameManager.m_pWeaponsManager (the event sink, a cObject) are cGameManager members.
 #include "gamemanager.h"
+#include "checkpoint.h"
 
 
 // The unit's constants, in the order of the original's data (0x531ecc is the pi of maths.h, 0x531ed0 / 0x531ed4 the speedconv.h pair).
@@ -683,7 +682,7 @@ void cAIController::CheckpointTest(float p_time)
 		return;
 	}
 
-	cCheckPointSupervisor* race = ((sAIRaceView*) g_unk0x554474)->m_checkPoints;
+	cCheckPointSupervisor* race = ((sAIRaceView*) gTheGameManager.m_pRaceManager)->m_checkPoints;
 	if (race == 0) {
 		return;
 	}
@@ -728,7 +727,7 @@ void cAIController::CheckpointTest(float p_time)
 void cAIController::FUN_00454b00()
 {
 	if (cGameManager::GetGameState() == tGSRace) {
-		cCheckPointSupervisor* race = ((sAIRaceView*) g_unk0x554474)->m_checkPoints;
+		cCheckPointSupervisor* race = ((sAIRaceView*) gTheGameManager.m_pRaceManager)->m_checkPoints;
 		if (race != 0) {
 			cCheckPointObjectInfo* progress = race->FUN_inline_Find(m_car);
 			if (progress != 0 && progress->GetLap() > progress->GetNumLaps()) {
@@ -740,8 +739,8 @@ void cAIController::FUN_00454b00()
 	sAIEventData data;
 	data.m_a = ((sAICarView*) m_car)->m_unk0x39c;
 	data.m_b = 9;
-	((cObject*) g_unk0x5544a4)->ProcessMessage(LRMSG_PlayerDemandsWeapon, &data);
-	((cObject*) g_unk0x5544a4)->ProcessMessage(LRMSG_PlayerFiresWeapon, (void*) ((sAICarView*) m_car)->m_unk0x39c);
+	((cObject*) gTheGameManager.m_pWeaponsManager)->ProcessMessage(LRMSG_PlayerDemandsWeapon, &data);
+	((cObject*) gTheGameManager.m_pWeaponsManager)->ProcessMessage(LRMSG_PlayerFiresWeapon, (void*) ((sAICarView*) m_car)->m_unk0x39c);
 	m_unk0x2e0 = 0.0f;
 	m_unk0x2e4 = m_unk0x2e4 - 0.05f;
 	if (m_unk0x2e4 < 1.0f) {

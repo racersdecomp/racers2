@@ -3,7 +3,7 @@
 
 #include "objectlist.h"
 #include "overlay.h"
-#include "gmglobals.h"
+#include "gamemanager.h"
 #include "menutype.h"
 #include "menuitems.h"
 #include "nameentry.h"
@@ -11,13 +11,13 @@
 #include "hudiconselect.h" // cMiniFigSelect (0x42c410)
 
 // Unit 0x41c000 - 0x4239d0: the front-end menu manager (a cObject, vtable 0x5302fc, 0x2b4 bytes) = the
-// Game Manager's m_unk0xb0 "Menu Manager" (g_unk0x5544a8, gmglobals.h). It keeps a stack of screens (each
+// Game Manager's m_unk0xb0 "Menu Manager" (gTheGameManager.m_pMenuManager, gamemanager.h). It keeps a stack of screens (each
 // level a screen id and an item selection), 14 overlay texts, one overlay sprite and 18 menu pages (the
 // cMenuItem widgets of menuitems.h and others). The class name is a guess.
 //
-// The Game Manager members it reads: g_unk0x554470 cSecondaryManager (gameflow.h), g_unk0x554484 cStoryManager,
-// g_unk0x554488 cOverlayTextureManager (hudgraphics.h), g_unk0x5544b0 the network layer (cNetworkControl),
-// g_unk0x5544c0 cDemoManager, g_unk0x5544c4 cLegoFontManager; the settings gpGameData (sGameSettings,
+// The Game Manager members it reads: gTheGameManager.m_pSecondaryManager cSecondaryManager (gameflow.h), gTheGameManager.m_pStoryManager cStoryManager,
+// gTheGameManager.m_pOverlayTextureManager cOverlayTextureManager (hudgraphics.h), gTheGameManager.m_pNetControl the network layer (cNetworkControl),
+// gTheGameManager.m_pDemoManager cDemoManager, gTheGameManager.m_pFontManager cLegoFontManager; the settings gpGameData (sGameSettings,
 // manager +0x130 = 0x554528) and the game state gpRaceData (sGameState, manager +0x80ec = 0x55c4e4).
 
 // The two page classes of other units that are not decompiled yet (padded to the sizes the original
@@ -54,10 +54,10 @@ struct sFrontEndLevel {
 	int m_style;     // 0x10
 };
 
-// The network application layer (g_unk0x5544b0, the Game Manager's pNetControl) is cNetworkControl
+// The network application layer (gTheGameManager.m_pNetControl, the Game Manager's pNetControl) is cNetworkControl
 // (gamenet.h).
 class cNetworkControl;
-#define FE_NET g_unk0x5544b0
+#define FE_NET gTheGameManager.m_pNetControl
 
 // One player slot of the game state (terrain.h sGamePlayerSlot, stride 0x344) as the front-end reads it.
 struct sFePlayerRec {

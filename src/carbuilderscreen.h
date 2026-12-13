@@ -67,8 +67,8 @@ struct sCarBuilderItemDesc {
 };
 
 // Sub-objects of the screen: the icon set (m_menuA) and the scrolling menu (m_menuB) of
-// scrollingmenu.h. The resource tracker g_unk0x554470 is cHudResources (hudwidget.h), the object
-// g_unk0x554490 cNPCTextManager (voiceplayer.h): Game Manager members (gmglobals.h).
+// scrollingmenu.h. The resource tracker gTheGameManager.m_pSecondaryManager is cHudResources (hudwidget.h), the object
+// gTheGameManager.m_pNPCTextManager cNPCTextManager (voiceplayer.h): Game Manager members (gamemanager.h).
 
 
 

@@ -3,7 +3,7 @@
 
 #include "maths.h"
 #include "flarelist.h"
-#include "gmglobals.h"
+#include "gamemanager.h"
 #include "model.h"
 #include "waterfall.h"
 #include <string.h>
@@ -70,11 +70,11 @@ void cThrusterMobile::InitialiseObject()
 		Vector pos;
 		GetEffectPosition(pos, "THRUSTERPOS01");
 		flare.m_pos = pos;
-		g_unk0x55449c->m_pFXFlares->StartFlare(flare);
+		gTheGameManager.m_pEffectsManager->m_pFXFlares->StartFlare(flare);
 		((cSteamPoint*) m_unk0x184)->AttachToObject((cAtomPhysics*) (cMobilePhysics*) this, pos);
 		GetEffectPosition(pos, "THRUSTERPOS02");
 		flare.m_pos = pos;
-		g_unk0x55449c->m_pFXFlares->StartFlare(flare);
+		gTheGameManager.m_pEffectsManager->m_pFXFlares->StartFlare(flare);
 		((cSteamPoint*) m_unk0x188)->AttachToObject((cAtomPhysics*) (cMobilePhysics*) this, pos);
 		if (GetEffectPosition(pos, "FLAREPOS01")) {
 			flare.m_pos = pos;
@@ -85,7 +85,7 @@ void cThrusterMobile::InitialiseObject()
 			flare.m_color.m_bytes.m_a = engine[3];
 			flare.m_size = 6.0f;
 			flare.m_texture = m_unk0x198;
-			g_unk0x55449c->m_pFXFlares->StartFlare(flare);
+			gTheGameManager.m_pEffectsManager->m_pFXFlares->StartFlare(flare);
 		}
 	}
 }

@@ -18,7 +18,7 @@ class cSoundVoice;
 // HUD manager that creates one HUD per player ("HUD 0", "HUD 1") and the 3D arrow object. All class
 // names are guesses. The Game Manager members the HUD reads (gpRaceData sGameState, gpGameData
 // sGameSettings, 0x554474 Race Manager, 0x554484 cStoryManager, 0x554488 sprite table, 0x5544a4
-// cWeaponsManager, 0x5544b0 chat box, 0x5544b4 cBonusGameManager, 0x5544c4 font holder): gmglobals.h.
+// cWeaponsManager, 0x5544b0 chat box, 0x5544b4 cBonusGameManager, 0x5544c4 font holder): gamemanager.h.
 
 enum eHUDMode { HUDModeRace = 0, HUDModeBonusGame = 1, HUDModeNeitherRaceNorBonusGame = 2 };
 
@@ -228,7 +228,7 @@ struct sHudDesc {
 	cHUDManager* m_owner; // 0x34
 };
 
-// The HUD manager (the Game Manager's m_unk0x88 "HUD Manager" = g_unk0x554480, gmglobals.h), creates
+// The HUD manager (the Game Manager's m_unk0x88 "HUD Manager" = gTheGameManager.m_pHUDManager, gamemanager.h), creates
 // one cHUD per player ("HUD %d"); also holds the layout table and the map projection (mapmarker.cpp).
 // SIZE 0x3f4
 // VTABLE: LEGORACERS2 0x530940

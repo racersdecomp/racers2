@@ -3,7 +3,7 @@
 
 #include "effectsmanager.h"
 
-#include "gmglobals.h"
+#include "gamemanager.h"
 #include "particlepool.h"
 #include "objectfactory.h"
 
@@ -50,7 +50,7 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
 		char* desc = (char*) p_desc;
-		g_unk0x55449c->m_pGeysers->FUN_004780b0((const Vector*) (desc + 0x34), (const int*) (desc + 0x44), *(float*) (desc + 0x40)); // PS2? cRegisterGeyser::MakeGameObj
+		gTheGameManager.m_pEffectsManager->m_pGeysers->FUN_004780b0((const Vector*) (desc + 0x34), (const int*) (desc + 0x44), *(float*) (desc + 0x40)); // PS2? cRegisterGeyser::MakeGameObj
 		return (cObject*) 1;
 	}
 };

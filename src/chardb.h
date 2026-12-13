@@ -6,7 +6,7 @@
 
 class cModel;
 
-// Unit 0x44cc60 - 0x44e320: the character part database (g_unk0x554494). Eight text lists
+// Unit 0x44cc60 - 0x44e320: the character part database (gTheGameManager.m_pBodypartManager). Eight text lists
 // ("head model names", "torso texture names", ...) name the files of the minifig parts; the loader
 // (slot 4, 0x44cd00) builds an array of part records for each list.
 

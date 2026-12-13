@@ -66,10 +66,10 @@ static __forceinline int& GmPlayerInt(int p_index, int p_offset)
 
 // Initialised pointers into the manager (+0x130 settings, +0x80ec game state).
 // GLOBAL: LEGORACERS2 0x53e3bc
-sGameSettings* gpGameData = (sGameSettings*) ((char*) &g_unk0x5543f8 + 0x130);
+sGameSettings* gpGameData = (sGameSettings*) ((char*) &gTheGameManager + 0x130);
 
 // GLOBAL: LEGORACERS2 0x53e3c0
-sGameState* gpRaceData = (sGameState*) ((char*) &g_unk0x5543f8 + 0x80ec);
+sGameState* gpRaceData = (sGameState*) ((char*) &gTheGameManager + 0x80ec);
 
 // The unit's initialised data is laid out in declaration order (notes/vc6_data_order.md): the language file
 // extensions follow the two pointers, and the registry key / value names follow them as char arrays (two keys
@@ -109,7 +109,7 @@ sInitCObject g_unk0x5542c0 = FUN_inline_ManagerDesc(cObjectControl(1, 0, 0, 0, 0
 char g_unk0x5542f4[0x100];
 
 // GLOBAL: LEGORACERS2 0x5543f8
-cGameManager g_unk0x5543f8 = cGameManager(&g_unk0x5542c0);
+cGameManager gTheGameManager = cGameManager(&g_unk0x5542c0);
 
 // GLOBAL: LEGORACERS2 0x55dfe0
 sFileName LocalisationFileRootName = sFileName("Game Data\\Text\\Lego Strings");
@@ -300,7 +300,7 @@ void cGameManager::InitialiseObject()
 		m_pDemoManager->InitialiseObject();
 
 		// One record per player, copied out of the game data (0x344 bytes apart from 0x4c).
-		sGmPlayerRec** slot = m_unk0x110;
+		sGmPlayerRec** slot = m_pRacerInitData;
 		for (int offset = 0; offset < 0x1a20; offset += 0x344) {
 			*slot = new sGmPlayerRec(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("EMPTY"), &String24(g_unk0x553888)),
 				(const int*) ((char*) gpRaceData + offset + 0x4c));
@@ -311,9 +311,9 @@ void cGameManager::InitialiseObject()
 		m_pLoadingScreensManager->Initialise();
 
 		sInitCObject printerDesc = FUN_inline_ManagerDesc(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), String24("ScreenPrinter"), String24(g_unk0x553888));
-		m_unk0x9bdc = new cScreenPrint(*(sObjectDesc*) &printerDesc);
-		m_unk0x9bdc->m_flags.NoAutoDelete = 1;
-		m_unk0x9bdc->InitialiseObject();
+		m_tools.m_pScreenPrinter = new cScreenPrint(*(sObjectDesc*) &printerDesc);
+		m_tools.m_pScreenPrinter->m_flags.NoAutoDelete = 1;
+		m_tools.m_pScreenPrinter->InitialiseObject();
 
 		if (FUN_004b4a60("/overdraw")) {
 			cApplication::GetApp()->m_unk0x10 = 1;
@@ -349,10 +349,10 @@ void cGameManager::ShutDownObject()
 	}
 
 	UnregisterMaterialAnimators();
-	if (m_unk0x9bdc) {
-		m_unk0x9bdc->ShutDownObject();
-		delete m_unk0x9bdc;
-		m_unk0x9bdc = 0;
+	if (m_tools.m_pScreenPrinter) {
+		m_tools.m_pScreenPrinter->ShutDownObject();
+		delete m_tools.m_pScreenPrinter;
+		m_tools.m_pScreenPrinter = 0;
 	}
 
 	if (m_pLoadingScreensManager) {
@@ -361,7 +361,7 @@ void cGameManager::ShutDownObject()
 		m_pLoadingScreensManager = 0;
 	}
 
-	sGmPlayerRec** record = m_unk0x110;
+	sGmPlayerRec** record = m_pRacerInitData;
 	for (int i = 8; i != 0; i--) {
 		if (*record) {
 			delete *record;
@@ -577,7 +577,7 @@ int cGameManager::UpdateObject(float p_time)
 		if (m_waiting == 0) {
 			LoadFoyer();
 			FUN_inline_GetFrameTimer()->ResetTimer(0);
-			g_unk0x5543f8.SetCamerasActive();
+			gTheGameManager.SetCamerasActive();
 			m_pFoyerManager->Begin();
 			m_waiting = 1;
 		}
@@ -690,7 +690,7 @@ void cGameManager::LoadWorld()
 {
 	gpRenderer->SetVideoRAMScheme(gpGameData->m_unk0x218);
 	gpRenderer->SetLoadingState(0);
-	cLoadingScreensManager* progress = g_unk0x5544cc;
+	cLoadingScreensManager* progress = gTheGameManager.m_pLoadingScreensManager;
 	progress->Begin(0);
 	if (!gpRenderer->SetLoadingState(2)) {
 		cSecondaryManager::RequestExitGame();
@@ -838,7 +838,7 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 	m_pLoadingScreensManager->FUN_00502a10(span * 0.75f + p_start);
 	m_pLoadingScreensManager->Update(0);
 
-	cOverlayTextureManager* list = g_unk0x554488;
+	cOverlayTextureManager* list = gTheGameManager.m_pOverlayTextureManager;
 	for (int j = 0; j < g_gmData->m_unk0x18; j++) {
 		if (GmPlayerInt(j, 0x58) == 1) {
 			list->FUN_00435b40((int*) ((char*) gpRaceData + j * 0x344 + 0x370));
@@ -909,7 +909,7 @@ void cGameManager::DestroyInGameManagers()
 		m_pBonusGameManager = 0;
 	}
 
-	g_unk0x554488->RemovePlayerFaceTextures((sCharacterInfo*) &g_gmData->m_unk0x370);
+	gTheGameManager.m_pOverlayTextureManager->RemovePlayerFaceTextures((sCharacterInfo*) &g_gmData->m_unk0x370);
 	m_pNPCTextManager->DestroyNPCs(m_loadedWorldID);
 
 	if (m_pUniqueBlocksManager) {
@@ -1073,7 +1073,7 @@ void cGameManager::LoadFoyer()
 	effects->SwitchFireWorks((int) m_pStoryManager->ShouldFireworksBeOn());
 	m_pLoadingScreensManager->FUN_00502a10(1.0f);
 	m_pLoadingScreensManager->Update(0);
-	g_unk0x5544cc->End();
+	gTheGameManager.m_pLoadingScreensManager->End();
 	if (!gpRenderer->SetLoadingState(2)) {
 		cSecondaryManager::RequestExitGame();
 	}
@@ -1184,7 +1184,7 @@ void cGameManager::LoadTrack()
 		m_pRaceManager->m_unk0x64 = (cCheckPointSupervisor*) cp;
 		SetupCpSupervisor(cp, g_gmData->m_unk0x14, g_gmData->m_unk0x08 == 5);
 		if (g_gmData->m_unk0x08 == 6) {
-			g_unk0x554484->SetStoryRaceDifficulty();
+			gTheGameManager.m_pStoryManager->SetStoryRaceDifficulty();
 		}
 		else {
 			switch (g_gmData->m_unk0x0c) {
@@ -1238,7 +1238,7 @@ void cGameManager::LoadTrack()
 
 	m_pLoadingScreensManager->FUN_00502a10(1.0f);
 	m_pLoadingScreensManager->Update(0);
-	g_unk0x5544cc->End();
+	gTheGameManager.m_pLoadingScreensManager->End();
 	if (!gpRenderer->SetLoadingState(2)) {
 		cSecondaryManager::RequestExitGame();
 	}
@@ -1388,7 +1388,7 @@ void cGameManager::LoadEverPresentThings(int p_a)
 	FixUpFonts();
 	m_pSpecialCharManager->LoadTextures();
 	m_pSecondaryManager->LoadSounds(p_a);
-	g_unk0x554488->LoadTextBoxTextures();
+	gTheGameManager.m_pOverlayTextureManager->LoadTextBoxTextures();
 	m_pMenuManager->ModeInitialise(p_a == 0);
 }
 
@@ -1396,7 +1396,7 @@ void cGameManager::LoadEverPresentThings(int p_a)
 void cGameManager::DestroyEverPresentThings(int p_a)
 {
 	m_pMenuManager->ModeShutDown(p_a == 0);
-	g_unk0x554488->RemoveTextBoxTextures();
+	gTheGameManager.m_pOverlayTextureManager->RemoveTextBoxTextures();
 	m_pSecondaryManager->RemoveSounds();
 	m_pSpecialCharManager->UnloadTextures();
 	m_pFontManager->DestroyFonts((eLegoFontMode) (p_a != 0));
@@ -1406,7 +1406,7 @@ void cGameManager::DestroyEverPresentThings(int p_a)
 void cGameManager::FixUpFonts()
 {
 	m_pMenuManager->FixUpFonts();
-	m_unk0x9bdc->FixUpFonts();
+	m_tools.m_pScreenPrinter->FixUpFonts();
 }
 
 // FUNCTION: LEGORACERS2 0x40a250
@@ -1586,7 +1586,7 @@ int cGameManager::FUN_0040a6d0()
 	char* base;
 	int ok = 0;
 
-	if (g_unk0x5543f8.GetLR2DirectoryPath(&base, 1)) {
+	if (gTheGameManager.GetLR2DirectoryPath(&base, 1)) {
 		sFileName name;
 		sprintf(name.m_name, "%slanguage\\export.Swe", base);
 		cFileCat::GetFileCat()->FUN_004a2d80(1, 1);

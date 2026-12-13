@@ -93,7 +93,7 @@ cReverbArea::cReverbArea(sObjectDesc* p_desc)
 	  m_effect(((sReverbAreaParams*) &p_desc->m_placement)->m_effect),
 	  m_unk0x64(((sReverbAreaParams*) &p_desc->m_placement)->m_unk0x40), m_numGateways(0)
 {
-	cReverbAreaManager* manager = g_unk0x5544bc;
+	cReverbAreaManager* manager = gTheGameManager.m_pReverbAreaManager;
 	manager->m_areas[manager->m_numAreas] = this;
 	manager->m_numAreas++;
 }
@@ -473,8 +473,8 @@ cReverbArea* cReverbAreaManager::GetReverbArea(const Vector& p_pos)
 // FUNCTION: LEGORACERS2 0x43dcd0
 int cSoundInterface::GetReverbType()
 {
-	if (g_unk0x5544bc != 0) {
-		return g_unk0x5544bc->m_currentEffect;
+	if (gTheGameManager.m_pReverbAreaManager != 0) {
+		return gTheGameManager.m_pReverbAreaManager->m_currentEffect;
 	}
 
 	return gDefaultReverb;

@@ -182,7 +182,7 @@ int cGoldenBrickAwards::GetNumGoldenBricksHidden() const
 void cGoldenBrickAwards::AwardGoldenBrickRace(int p_world, int p_race)
 {
 	m_sets[0] |= 1 << (p_world * 4 + p_race - 1);
-	g_unk0x554484->SetNewUnlockedTracks();
+	gTheGameManager.m_pStoryManager->SetNewUnlockedTracks();
 }
 
 // FUNCTION: LEGORACERS2 0x410d70
@@ -199,7 +199,7 @@ int cGoldenBrickAwards::HasGoldenBrickRace(int p_world, int p_race) const
 void cGoldenBrickAwards::AwardGoldenBrickHidden(int p_world, int p_brick)
 {
 	m_sets[1] |= 1 << (p_world * 3 + p_brick);
-	g_unk0x554484->SetNewUnlockedTracks();
+	gTheGameManager.m_pStoryManager->SetNewUnlockedTracks();
 }
 
 // FUNCTION: LEGORACERS2 0x410dc0
@@ -245,7 +245,7 @@ void cCarUpgradeAwards::AwardAll()
 void cCarUpgradeAwards::AwardCarUpgrade(int p_world)
 {
 	m_bits |= 1 << (p_world * 5 + 4);
-	g_unk0x554484->SetNewUnlockedTracks();
+	gTheGameManager.m_pStoryManager->SetNewUnlockedTracks();
 }
 
 // FUNCTION: LEGORACERS2 0x410e70
@@ -433,10 +433,10 @@ int cStoryManager::FUN_004112b0(cBonusVortex* p_obj)
 			found = 1;
 		}
 		int flag;
-		if (g_unk0x55447c->m_state == 9) {
-			flag = g_unk0x55447c->m_unk0xe8;
+		if (gTheGameManager.m_pFoyerManager->m_state == 9) {
+			flag = gTheGameManager.m_pFoyerManager->m_unk0xe8;
 		} else {
-			flag = g_unk0x55447c->m_unk0xe4;
+			flag = gTheGameManager.m_pFoyerManager->m_unk0xe4;
 		}
 		if (flag) {
 			found = 1;
@@ -471,11 +471,11 @@ void cStoryManager::BonusVortexActivated(const cBonusVortex* p_obj)
 	}
 	int mode = gpRaceData->m_unk0x08;
 	if (mode == 7) {
-		if (g_unk0x55447c->m_state == 1) {
-			g_unk0x55447c->GoToBonus(flag, p_obj->m_unk0xb4);
+		if (gTheGameManager.m_pFoyerManager->m_state == 1) {
+			gTheGameManager.m_pFoyerManager->GoToBonus(flag, p_obj->m_unk0xb4);
 		}
 	} else if (mode == 6) {
-		g_unk0x554474->QuitRaceToBonus(flag);
+		gTheGameManager.m_pRaceManager->QuitRaceToBonus(flag);
 	}
 }
 
@@ -618,7 +618,7 @@ int cStoryManager::DoINeedToPlayTheCredits() const
 	if (cGameManager::GetGameState() != tGSRace) {
 		return 0;
 	}
-	sProgressUnk70* progress = g_unk0x554474->m_unk0x70;
+	sProgressUnk70* progress = gTheGameManager.m_pRaceManager->m_unk0x70;
 	if (!progress) {
 		return 0;
 	}
@@ -632,8 +632,8 @@ void cStoryManager::NotifySecondariesHaveFinished()
 	case 0:
 		m_unk0x1de8 = -1;
 		gpRaceData->m_unk0x08 = 7;
-		g_unk0x554450 = tGSLoadWorld;
-		g_unk0x554454 = 0;
+		gTheGameManager.m_gameState = tGSLoadWorld;
+		gTheGameManager.m_waiting = 0;
 		break;
 	case 1: {
 		for (int i = 0; i < m_numPlayers; i++) {
@@ -645,30 +645,30 @@ void cStoryManager::NotifySecondariesHaveFinished()
 		}
 		m_unk0x1de8 = -1;
 		gpRaceData->m_unk0x08 = 7;
-		g_unk0x554450 = tGSLoadWorld;
-		g_unk0x554454 = 0;
+		gTheGameManager.m_gameState = tGSLoadWorld;
+		gTheGameManager.m_waiting = 0;
 		break;
 	}
 	case 2:
 		m_unk0x1de8 = -1;
 		gpRaceData->m_unk0x08 = 7;
-		g_unk0x554450 = tGSLoadWorld;
-		g_unk0x554454 = 0;
+		gTheGameManager.m_gameState = tGSLoadWorld;
+		gTheGameManager.m_waiting = 0;
 		break;
 	case 3:
 		if (m_unk0x1de4 > 6 && gpRaceData->m_unk0x0c == 0) {
 			m_unk0x1de8 = 4;
-			g_unk0x554470->StartMenu(tMenuJumpPoint);
-			g_unk0x554490->StartNPCText(tNPCType0, 0x14f, -1.0f, 0);
+			gTheGameManager.m_pSecondaryManager->StartMenu(tMenuJumpPoint);
+			gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, 0x14f, -1.0f, 0);
 			return;
 		}
-		g_unk0x554490->RemoveNPCText(tNPCType0);
-		g_unk0x55447c->FreezePlayers(0);
+		gTheGameManager.m_pNPCTextManager->RemoveNPCText(tNPCType0);
+		gTheGameManager.m_pFoyerManager->FreezePlayers(0);
 		m_unk0x1de8 = -1;
 		break;
 	case 4:
-		g_unk0x554490->StartNPCText(tNPCType0, 0x150, 8.0f, 0);
-		g_unk0x55447c->FreezePlayers(0);
+		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, 0x150, 8.0f, 0);
+		gTheGameManager.m_pFoyerManager->FreezePlayers(0);
 		m_unk0x1de8 = -1;
 		break;
 	}
@@ -689,7 +689,7 @@ int cStoryManager::PlayStoryContinuationScript(int p_stage)
 		}
 		m_unk0x1de4 = p_stage + 1;
 		result = 1;
-		g_unk0x55447c->NotifyScriptHasStarted(p_stage);
+		gTheGameManager.m_pFoyerManager->NotifyScriptHasStarted(p_stage);
 		break;
 	case 3:
 	case 4:
@@ -699,7 +699,7 @@ int cStoryManager::PlayStoryContinuationScript(int p_stage)
 			break;
 		}
 		result = 1;
-		g_unk0x55447c->NotifyScriptHasStarted(p_stage);
+		gTheGameManager.m_pFoyerManager->NotifyScriptHasStarted(p_stage);
 		break;
 	}
 	return result;
@@ -711,7 +711,7 @@ int cStoryManager::GetJumpPointScript(int p_world)
 	if (!gpRaceData->m_unk0x04) {
 		return -1;
 	}
-	if (g_unk0x55447c->m_unk0xe4) {
+	if (gTheGameManager.m_pFoyerManager->m_unk0xe4) {
 		return -1;
 	}
 	int result = -1;
@@ -838,9 +838,9 @@ void cStoryManager::TeleportToWorld(int p_world)
 	m_unk0x1de0 = p_world;
 	if (p_world != 0) {
 		const char* movie = g_progressMovies[p_world];
-		g_unk0x554450 = tGSDestroyWorld;
-		g_unk0x554454 = 0;
-		g_unk0x554470->SetVideoToPlay(movie);
+		gTheGameManager.m_gameState = tGSDestroyWorld;
+		gTheGameManager.m_waiting = 0;
+		gTheGameManager.m_pSecondaryManager->SetVideoToPlay(movie);
 		if (m_raceBits.HasWorldBeenVisited(p_world)) {
 			m_unk0x1de8 = 2;
 		} else {
@@ -849,19 +849,19 @@ void cStoryManager::TeleportToWorld(int p_world)
 	} else {
 		m_unk0x1de8 = -1;
 		gpRaceData->m_unk0x08 = 7;
-		g_unk0x554450 = tGSDestroyWorld;
-		g_unk0x554454 = 0;
-		g_unk0x554458 = 0;
+		gTheGameManager.m_gameState = tGSDestroyWorld;
+		gTheGameManager.m_waiting = 0;
+		gTheGameManager.m_nextWorld = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x411e50
 void cStoryManager::AtJumpPointNotTeleporting()
 {
-	g_unk0x55447c->FreezePlayers(1);
+	gTheGameManager.m_pFoyerManager->FreezePlayers(1);
 	m_unk0x1de8 = 3;
-	g_unk0x554470->StartMenu(tMenuSparkySaveGame);
-	g_unk0x554490->StartNPCText(tNPCType0, 0x35, -1.0f, 0);
+	gTheGameManager.m_pSecondaryManager->StartMenu(tMenuSparkySaveGame);
+	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, 0x35, -1.0f, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x411e90
@@ -954,8 +954,8 @@ int cStoryManager::ActivateCheat(int p_i)
 	}
 	if (bMedals) {
 		m_medals.AwardAll();
-		if (g_unk0x554480) {
-			g_unk0x554480->NotifyBonusHasBeenAwarded();
+		if (gTheGameManager.m_pHUDManager) {
+			gTheGameManager.m_pHUDManager->NotifyBonusHasBeenAwarded();
 		}
 	}
 	if (bOne) {

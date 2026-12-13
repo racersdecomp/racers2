@@ -72,7 +72,7 @@ void cMenuItem::SetUpArrowOverlays(const sVec2& p_pos, float p_width, int p_laye
 		p_layer = 9;
 	}
 	p_width = p_width + 0.03f;
-	cOverlayTextureManager* table = g_unk0x554488;
+	cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
 
 	sOverlayProps desc;
 	float scaleX = p_scale;
@@ -141,7 +141,7 @@ int cMenuItem::UpdateArrows(const sEdgeControlData& p_input, int p_axis)
 		result = ((stick & 1) ? -2 : 0) + 1;
 	}
 	else {
-		cMouseControl* cursor = g_unk0x554470->m_cursor;
+		cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_cursor;
 		if (cursor && cursor->m_enabled) {
 			int hit = 0;
 			int dir = -1;
@@ -265,7 +265,7 @@ static inline float VolWidth(cTextString* p_text)
 // The sprite table (a cGameManager member, read through an inline accessor).
 static inline cOverlayTextureManager* FUN_inline_SpriteTable()
 {
-	return g_unk0x554488;
+	return gTheGameManager.m_pOverlayTextureManager;
 }
 
 // Creates the volume slider: the label, the four sprites of the bar (bar, knob and the end markers)
@@ -507,7 +507,7 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	m_dragging = 0;
 	m_labels = (char*) p_labels;
 
-	cOverlayTextureManager* table = g_unk0x554488;
+	cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
 	sOverlayProps desc;
 	desc.m_mode = 1;
 	int i;
@@ -604,7 +604,7 @@ int cSlider::Update(int& p_changed, const sEdgeControlData& p_input)
 {
 	p_changed = -1;
 	float value = m_value;
-	cMouseControl* cursor = g_unk0x554470->m_cursor;
+	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_cursor;
 	if (cursor && cursor->m_enabled) {
 		int any = 0;
 		int hits[4];
@@ -748,7 +748,7 @@ bounds:
 float cSlider::FindMouseSliderVal()
 {
 	sPoint2 mouse;
-	g_unk0x554470->m_cursor->GetCursorPosition(mouse);
+	gTheGameManager.m_pSecondaryManager->m_cursor->GetCursorPosition(mouse);
 	float width = m_width - SliderSize.m_x;
 	float left = m_pos.m_x - 0.5f * width;
 	float right = left + width;
@@ -1000,7 +1000,7 @@ void cYesNo::Begin(int p_id, const sVec2& p_pos, int p_selected, int p_text2, in
 	}
 
 	cBGRA color;
-	if (!(~g_unk0x5544a8->m_activePlayers & 1)) {
+	if (!(~gTheGameManager.m_pMenuManager->m_activePlayers & 1)) {
 		color = *(const cBGRA*) &NiceRedColour;
 	}
 	else {
@@ -1053,7 +1053,7 @@ void cYesNo::Begin(int p_id, const sVec2& p_pos, int p_selected, int p_text2, in
 	sVec2 center((right + left) * 0.5f, m_texts[0]->GetStringHeight() * 0.5f + min.m_y);
 	SetUpArrowOverlays(center, center.m_x - left, layer, 1.0f);
 
-	cMouseControl* cursor = g_unk0x554470->m_cursor;
+	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_cursor;
 	if (cursor && cursor->m_enabled) {
 		cursor->GetCursorPosition(m_mouse);
 		GetMouseActiveOption(m_hover, cursor);
@@ -1092,7 +1092,7 @@ int cYesNo::Update(int& p_changed, const sEdgeControlData& p_input)
 	else if (dir == 1) {
 		m_selected = 0;
 	}
-	cMouseControl* cursor = g_unk0x554470->m_cursor;
+	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_cursor;
 	if (cursor && cursor->m_enabled) {
 		int* hover = &m_hover;
 		GetMouseActiveOption(*hover, cursor);
@@ -1119,7 +1119,7 @@ int cYesNo::Update(int& p_changed, const sEdgeControlData& p_input)
 	if (m_selected != old) {
 		int index = m_selected ? 0 : 2;
 		cBGRA color;
-		if (!(~g_unk0x5544a8->m_activePlayers & 1)) {
+		if (!(~gTheGameManager.m_pMenuManager->m_activePlayers & 1)) {
 			color = *(const cBGRA*) &NiceRedColour;
 		}
 		else {

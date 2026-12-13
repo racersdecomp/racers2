@@ -4,7 +4,7 @@
 #include "overlay.h"
 
 // The font holder at 0x5544c4 (cLegoFontManager, fontset.h) and the localisation object at 0x55446c
-// are Game Manager members (gmglobals.h).
+// are Game Manager members (gamemanager.h).
 
 // Compilation unit 0x4239d0 - 0x423e10: two overlay texts that show one localised string, split
 // into two lines at a space near the middle when it is wider than a limit. No vtable.

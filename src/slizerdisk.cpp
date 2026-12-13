@@ -286,13 +286,13 @@ void cWeaponSlizer::DeactivateWeapon()
 	Vector* pos = GetPos();
 	if (pos->FUN_inline_DistanceSquared(*ownerPos) < 1000000.0f) {
 		Vector* at = &FUN_inline_MobileBody()->m_pos;
-		g_unk0x55449c->m_pExplosionManager->InitiateFireball(*at, 1.0f);
+		gTheGameManager.m_pEffectsManager->m_pExplosionManager->InitiateFireball(*at, 1.0f);
 		cBGRA colour;
 		colour.m_blue = 0x40;
 		colour.m_green = 0x40;
 		colour.m_red = 0xff;
 		colour.m_alpha = 0;
-		g_unk0x55449c->m_pExplosionManager->InitiateHotFragments(*at, 1.5f, 3.0f, 0x100, colour, 1.0f);
+		gTheGameManager.m_pEffectsManager->m_pExplosionManager->InitiateHotFragments(*at, 1.5f, 3.0f, 0x100, colour, 1.0f);
 		m_unk0x2cb4->StartSound();
 	}
 	m_flags.FUN_inline_SetFlagNotify(8);

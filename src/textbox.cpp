@@ -139,7 +139,7 @@ int cTextBox::UpdateObject(float p_dt)
 	if (!(m_timer < m_wait)) {
 		int next = (m_last + 1) % m_maxLines;
 		m_timer = m_timer - m_wait;
-		cFont* font = g_unk0x5544c4->m_pFonts[0];
+		cFont* font = gTheGameManager.m_pFontManager->m_pFonts[0];
 		float lineHeight = font->GetHeight() + g_unk0x530a00;
 
 		// Scroll the lines that are already shown.
@@ -207,7 +207,7 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 							eTextBoxJibberFlags p_mode, int p_maxLines, int p_player)
 {
 	sVec2 size = p_size;
-	cOverlayTextureManager* res = g_unk0x554488;
+	cOverlayTextureManager* res = gTheGameManager.m_pOverlayTextureManager;
 
 	m_speaker = p_speaker;
 	m_active = 1;
@@ -255,7 +255,7 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 
 	// The texts: the speaker's name and four lines.
 	sTextStringProps textDesc;
-	textDesc.m_font = g_unk0x5544c4->m_pFonts[0];
+	textDesc.m_font = gTheGameManager.m_pFontManager->m_pFonts[0];
 	textDesc.m_layer = 6;
 	if (m_text == 0) {
 		m_text = g_overlayManager.GetTextString(textDesc, -1);
@@ -311,7 +311,7 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 		sVec2 iconSize = TextBoxHeadSize;
 		sVec2 iconPos = p_pos;
 		iconPos += TextBoxHeadOffset;
-		m_sprites[9]->SetTextureRect(*g_unk0x554488->FUN_inline_Entry(icon));
+		m_sprites[9]->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(icon));
 		m_sprites[9]->SetPosition(iconPos);
 		m_sprites[9]->SetSize(iconSize);
 	}
@@ -401,7 +401,7 @@ float cTextBox::SplitUpText(wchar_t* p_text, const sVec2& p_width)
 	}
 
 	float maxWidth = ((*((float*) &p_width) - (g_unk0x56c2d0.m_x + g_unk0x56c2d0.m_x)) - TextBoxHeadOffset.m_x) - TextBoxHeadSize.m_x;
-	cFont* font = g_unk0x5544c4->m_pFonts[0];
+	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[0];
 	float lineHeight = font->GetHeight() + g_unk0x530a00;
 	float spaceWidth = font->GetSpaceWidth();
 
@@ -630,7 +630,7 @@ int cTextBox::CheckForButtonString(const wchar_t* p_text, wchar_t*& p_out)
 			}
 		}
 		if (match) {
-			cControllerConfig* cfg = (cControllerConfig*) g_unk0x554470;
+			cControllerConfig* cfg = (cControllerConfig*) gTheGameManager.m_pSecondaryManager;
 			p_out = (wchar_t*) cfg->FUN_00415570((sCtlConfig*) ((char*) gpGameData + m_player * 0xac + 0xb4), index);
 			return length;
 		}
@@ -763,7 +763,7 @@ cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int& p_last)
 
 	String24 name;
 	sprintf((char*) &name, "%s%d", g_textBoxVoices[set].m_key, p_last + 1);
-	cObject* owner = (cObject*) g_unk0x554490;
+	cObject* owner = (cObject*) gTheGameManager.m_pNPCTextManager;
 	return sound->SfxGetSound(owner, &name);
 }
 

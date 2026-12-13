@@ -385,7 +385,7 @@ void cLegoCar::InitialiseObject()
 	}
 	cCar::InitialiseObject();
 	if (created == 1 && m_unk0x1bc->CanHaveShield() == 1) {
-		g_unk0x5543f8.AddToShieldAnimator(m_pRenderObject, 0);
+		gTheGameManager.AddToShieldAnimator(m_pRenderObject, 0);
 	}
 	m_unk0x298->InitialiseObject();
 	// A NAMED local, not an argument temporary: an address-taken named aggregate interferes with every other
@@ -478,7 +478,7 @@ void cLegoCar::InitialiseObject()
 				w->m_pRenderObject->SetShadowable(1, 0, 1);
 			}
 			if (m_unk0x1bc->CanHaveShield() == 1) {
-				g_unk0x5543f8.AddToShieldAnimator(w->m_pRenderObject, 0);
+				gTheGameManager.AddToShieldAnimator(w->m_pRenderObject, 0);
 			}
 		}
 		w->m_physicsGroup = -4;
@@ -536,7 +536,7 @@ void cLegoCar::ShutDownObject()
 	for (i = 3; i >= 0; i--) {
 		cLegoWheel* wheel = m_wheels[i];
 		if (m_unk0x1bc->CanHaveShield() == 1) {
-			g_unk0x5543f8.RemoveFromShieldAnimator(wheel->m_pRenderObject);
+			gTheGameManager.RemoveFromShieldAnimator(wheel->m_pRenderObject);
 		}
 		if (*m_unk0x1d0 <= 8) {
 			if (gpRenderer->UsesShadowVolumes() == 1) {
@@ -547,7 +547,7 @@ void cLegoCar::ShutDownObject()
 	}
 	m_unk0x298->ShutDownObject();
 	if (m_unk0x1bc->CanHaveShield() == 1) {
-		g_unk0x5543f8.RemoveFromShieldAnimator(m_pRenderObject);
+		gTheGameManager.RemoveFromShieldAnimator(m_pRenderObject);
 	}
 	cGeneralMobile::ShutDownObject();
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
@@ -605,10 +605,10 @@ int cLegoCar::UpdateObject(float p_time)
 	// The timer at +0x224 spelled at each use (no `float&` local): through a reference c2 kept the
 	// compare after the +0x214 stores; the original hoists it above them (b349, 95.27 -> 95.66).
 	if (m_unk0x224 >= 4.0f || m_unk0x1bc->m_unk0x68 != 2
-		|| g_unk0x554474 == 0) {
+		|| gTheGameManager.m_pRaceManager == 0) {
 		m_unk0x224 = 5.0f;
 	}
-	else if (g_unk0x554474->m_state >= 2) {
+	else if (gTheGameManager.m_pRaceManager->m_state >= 2) {
 		m_unk0x224 = p_time + m_unk0x224;
 	}
 	cLegoRacer* params = m_unk0x1bc;
@@ -633,7 +633,7 @@ int cLegoCar::UpdateObject(float p_time)
 			m_pRenderObject->m_flags |= 0x20;
 			params = m_unk0x1bc;
 			if (params->m_unk0x1ac > 0.0f) {
-				g_unk0x5543f8.SetShieldAnimator(m_pRenderObject, params->FUN_inline_GetUnk0x1b0());
+				gTheGameManager.SetShieldAnimator(m_pRenderObject, params->FUN_inline_GetUnk0x1b0());
 			}
 		}
 		cLegoWheel** wheel = m_wheels;
@@ -665,7 +665,7 @@ int cLegoCar::UpdateObject(float p_time)
 				w->m_pRenderObject->m_flags |= 0x20;
 				params = m_unk0x1bc;
 				if (params->m_unk0x1ac > 0.0f) {
-					g_unk0x5543f8.SetShieldAnimator(w->m_pRenderObject, params->FUN_inline_GetUnk0x1b0());
+					gTheGameManager.SetShieldAnimator(w->m_pRenderObject, params->FUN_inline_GetUnk0x1b0());
 				}
 			}
 			wheel++;
@@ -1948,7 +1948,7 @@ void cLegoCar::SetFeedback(float p_feedback)
 				unsigned int last = m_unk0x290;
 				if (cAtomPhysics::UniqueFrameID - last > 3) {
 					float size = m_unk0x2c8;
-					g_unk0x5544c8->StartCollSFX(m_unk0x2cc, &m_pos, size);
+					gTheGameManager.m_pCollSFXManager->StartCollSFX(m_unk0x2cc, &m_pos, size);
 					last = cAtomPhysics::UniqueFrameID;
 				}
 				m_unk0x290 = last;
@@ -2017,10 +2017,10 @@ void cLegoCar::ManageTextureAnimation(int p_enable, cRenderObject* p_model)
 			sUnk0x4c06d0* material = gpRenderer->GetMaterial(*(short*) (entry + 4));
 			if (material && !strcmp((char*) material + 0x4c, tracks)) {
 				if (p_enable == 1) {
-					g_unk0x5543f8.AddToTankTrackAnimator((cRenderObject*) p_model, this ? (cMobilePhysics*) this : 0, *(short*) (entry + 0x20));
+					gTheGameManager.AddToTankTrackAnimator((cRenderObject*) p_model, this ? (cMobilePhysics*) this : 0, *(short*) (entry + 0x20));
 				}
 				else {
-					g_unk0x5543f8.RemoveFromTankTrackAnimator((cRenderObject*) p_model);
+					gTheGameManager.RemoveFromTankTrackAnimator((cRenderObject*) p_model);
 				}
 				return;
 			}

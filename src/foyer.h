@@ -15,9 +15,9 @@ class cFoyerHotSpot;
 class cEventList;
 
 // Pieces of other units: the game state gpRaceData (terrain.h sGameState), the saved game
-// g_unk0x554484 (gameprogress.h cStoryManager), the SecondaryFX manager g_unk0x5544a0 (gameview.h view;
-// its +0x58 is secondaryfxmanager.h cUnk0x478bc0) and the HUD manager g_unk0x554480 (hud.h cHUDManager)
-// are Game Manager members (gmglobals.h).
+// gTheGameManager.m_pStoryManager (gameprogress.h cStoryManager), the SecondaryFX manager gTheGameManager.m_pSecondaryEffectsManager (gameview.h view;
+// its +0x58 is secondaryfxmanager.h cUnk0x478bc0) and the HUD manager gTheGameManager.m_pHUDManager (hud.h cHUDManager)
+// are Game Manager members (gamemanager.h).
 
 // The object at +0x64 of the controller is the racer (aisupervisor.h cLegoRacer).
 class cLegoRacer;
@@ -171,6 +171,6 @@ public:
 	void FollowTheArrow(); // PS2 (no PC body; return type assumed)
 };
 
-// g_unk0x55447c (the Game Manager's m_unk0x84): gmglobals.h.
+// gTheGameManager.m_pFoyerManager (the Game Manager's m_unk0x84): gamemanager.h.
 
 #endif // FOYER_H

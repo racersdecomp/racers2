@@ -54,7 +54,7 @@ struct sBhQuad : public sBhQuadHead {
 // classes: cLegoRacer (aisupervisor.h), cCarAIPaths (g47 stubs), sShadowInfo (model.h)).
 // The weapon's owner and its targets are cLegoRacer (aisupervisor.h; IsStealthy 0x44b0a0).
 
-// g_unk0x55449c->m_unk0x64 (cExplosionManager): spawns an effect.
+// gTheGameManager.m_pEffectsManager->m_unk0x64 (cExplosionManager): spawns an effect.
 class cBhEffects {
 public:
 	void Initiate(Vector* p_pos, float p_scale, int p_type) { ((cExplosionManager*) this)->Initiate(*p_pos, p_scale, p_type); }

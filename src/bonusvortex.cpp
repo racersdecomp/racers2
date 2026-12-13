@@ -94,7 +94,7 @@ void cBonusVortex::InitialiseObject()
 
 	cGeneralStatic::InitialiseObject();
 
-	int r = ((cStoryManager*) g_unk0x554484)->FUN_004112b0(this);
+	int r = ((cStoryManager*) gTheGameManager.m_pStoryManager)->FUN_004112b0(this);
 	int active = r != -2;
 	m_unk0xb8 = r;
 

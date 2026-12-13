@@ -538,13 +538,13 @@ void cOverlayTextureManager::FUN_00435970(char* p_out, int p_idx)
 }
 
 // Which player face (entry 100 + n) goes with a position, from its offset to two fields of the character
-// database (g_unk0x554494, chardb.h; the real class, not a local placeholder).
+// database (gTheGameManager.m_pBodypartManager, chardb.h; the real class, not a local placeholder).
 // FUNCTION: LEGORACERS2 0x4359a0
 int cOverlayTextureManager::GetPlayerFaceIndex(int* p_pos)
 {
 	int table[8];
 	table[0] = 7;
-	cBodypartManager* db = g_unk0x554494;
+	cBodypartManager* db = gTheGameManager.m_pBodypartManager;
 	int x = (p_pos[0] - db->m_unk0x458) + 8;
 	table[1] = 6;
 	int y = (p_pos[1] - db->m_unk0x470) + 8;

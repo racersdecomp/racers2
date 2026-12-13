@@ -120,7 +120,7 @@ sCharDesc InitSparky(0, 6, 0, 0, 0, NoName);
 int cActorFactory::NewSparky()
 {
 	if (!m_obj1) {
-		cBodypartManager* table = g_unk0x554494;
+		cBodypartManager* table = gTheGameManager.m_pBodypartManager;
 		int local;
 		InitSparky.m_unk0x3c = table->GetHeadID("sparky", local);
 		InitSparky.m_unk0x40 = InitSparky.m_unk0x3c;
@@ -160,7 +160,7 @@ sCharDesc InitAlienQueen(0, 6, 0, 0, 0, NoName);
 int cActorFactory::NewAlienQueen()
 {
 	if (!m_obj3) {
-		cBodypartManager* table = g_unk0x554494;
+		cBodypartManager* table = gTheGameManager.m_pBodypartManager;
 		int local;
 		InitAlienQueen.m_unk0x3c = table->GetHeadID("rigel", local);
 		InitAlienQueen.m_unk0x44 = table->GetTorsoID("rigel", local);
@@ -182,7 +182,7 @@ sCharDesc InitRocketRacer(0, 6, 0, 0, 0, NoName);
 int cActorFactory::NewRocketRacer()
 {
 	if (!m_obj4) {
-		cBodypartManager* table = g_unk0x554494;
+		cBodypartManager* table = gTheGameManager.m_pBodypartManager;
 		int local;
 		InitRocketRacer.m_unk0x3c = table->GetHeadID("rocket racer", local);
 		InitRocketRacer.m_unk0x40 = InitRocketRacer.m_unk0x3c;
@@ -230,7 +230,7 @@ sCharDesc InitSanister(0, 6, 0, 0, 0, NoName);
 int cActorFactory::NewSanister()
 {
 	if (!m_obj6) {
-		cBodypartManager* table = g_unk0x554494;
+		cBodypartManager* table = gTheGameManager.m_pBodypartManager;
 		int local;
 		InitSanister.m_unk0x3c = table->GetHeadID("sam sanister", local);
 		InitSanister.m_unk0x40 = InitSanister.m_unk0x3c;

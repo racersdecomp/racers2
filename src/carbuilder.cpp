@@ -343,7 +343,7 @@ found:
 		m_heldBrick = m_currentBrick;
 		tBrickType category;
 		sFileName name = *m_uniqueBricks->GetName(p_brick, category);
-		int chassis = g_unk0x554470->m_pCarBuilder->GetChassisIndexFromChassisName(name);
+		int chassis = gTheGameManager.m_pSecondaryManager->m_pCarBuilder->GetChassisIndexFromChassisName(name);
 		sChassisInfo* info = (sChassisInfo*) WheelData + chassis;
 		Vector base = *(Vector*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
 
@@ -1139,7 +1139,7 @@ void cBrickManager::StoreOutCarCreationData(int p_save)
 	tBrickType category;
 	sBrickCreationInfo* lastBrick = FUN_inline_LastBrick(&m_saved);
 	sFileName name = *m_uniqueBricks->GetName(lastBrick->m_brick, category);
-	m_saved.m_chassis = g_unk0x554470->m_pCarBuilder->GetChassisIndexFromChassisName(name);
+	m_saved.m_chassis = gTheGameManager.m_pSecondaryManager->m_pCarBuilder->GetChassisIndexFromChassisName(name);
 	CalcCarBounds(&m_saved);
 	if (p_save != 0) {
 		cFile file("Game Data\\Car Builder\\saved.ccd", tFileWrite, 0);

@@ -185,7 +185,7 @@ static inline sVec2* FUN_inline_HUDPos(cHUDManager* p_manager, int p_id)
 void cHUD::UpdateMap()
 {
 	if (cGameManager::GetGameState() != tGSBattle) {
-		cCheckPointSupervisor* supervisor = g_unk0x554474->m_unk0x64;
+		cCheckPointSupervisor* supervisor = gTheGameManager.m_pRaceManager->m_unk0x64;
 		for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
 			cOverlay* dot = m_sprites[0x12 + i];
 			cRacerGhostCar* replay = ((cLegoRacer*) gpRaceData->m_players[i])->m_unk0x11c;

@@ -7,7 +7,7 @@
 
 #include <math.h>
 
-#include "gmglobals.h" // g_unk0x55dfd4
+#include "gamemanager.h" // gTheGameManager.m_tools.m_pScreenPrinter
 #include "screenprinter.h"
 #include "bonusai.h"
 #include "aisupervisor.h"
@@ -216,7 +216,7 @@ int cWalkerSkeleton::PreventCollisionImpulse(sContact* p_contact)
 	m_unk0x2ac = Vector(0.0f, 1.0f, 0.0f);
 	if (m_unk0x2a4) {
 		sSurface* record = &m_unk0x2a4->m_unk0xe4;
-		g_unk0x55dfd4->PrintSpec(0, g_unk0x553888);
+		gTheGameManager.m_tools.m_pScreenPrinter->PrintSpec(0, g_unk0x553888);
 		if (other == gpRaceData->m_unk0x48) {
 			Vector pos = *GetPos();
 			Vector out;

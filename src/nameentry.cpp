@@ -175,7 +175,7 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, wchar_t* p_name, int p_wrap
 			pos.m_x = pos.m_x + g_unk0x5619e8.m_x;
 		}
 
-		cOverlayTextureManager* table = g_unk0x554488;
+		cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
 		sOverlayProps spriteDesc;
 		spriteDesc.m_mode = 1;
 		spriteDesc.m_transparency = 7;
@@ -243,7 +243,7 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, wchar_t* p_name, int p_wrap
 		m_done = 0;
 		HighlightActiveChars(1);
 		HighlightUnderString(1);
-		cMouseControl* cursor = g_unk0x554470->m_cursor;
+		cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_cursor;
 		if (cursor != 0 && cursor->m_enabled != 0) {
 			cursor->GetCursorPosition(m_mouse);
 			GetMouseActiveChar(m_hoverRow, m_hoverCol, cursor);
@@ -324,7 +324,7 @@ void cNameEntry::HighlightActiveChars(int p_on)
 {
 	unsigned int colour = 0xffffffff;
 	if (p_on != 0) {
-		if ((~g_unk0x5544a8->m_activePlayers & 1) == 0) {
+		if ((~gTheGameManager.m_pMenuManager->m_activePlayers & 1) == 0) {
 			colour = *(unsigned int*) &NiceRedColour;
 		}
 		else {
@@ -349,7 +349,7 @@ void cNameEntry::HighlightUnderString(int p_on)
 {
 	unsigned int colour = 0xffffffff;
 	if (p_on != 0) {
-		if ((~g_unk0x5544a8->m_activePlayers & 1) == 0) {
+		if ((~gTheGameManager.m_pMenuManager->m_activePlayers & 1) == 0) {
 			colour = *(unsigned int*) &NiceRedColour;
 		}
 		else {
@@ -369,7 +369,7 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 	int row = m_row;
 	int click = 0;
 	int col = m_col;
-	cMouseControl* cursor = g_unk0x554470->m_cursor;
+	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_cursor;
 	int rightClick = 0;
 	if (cursor != 0 && cursor->m_enabled != 0) {
 		if (cursor->m_pressed & 1) {

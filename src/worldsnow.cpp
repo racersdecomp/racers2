@@ -171,7 +171,7 @@ int cWorldSnow::Update()
 		fade = 1;
 	}
 	else {
-		m_outside = g_unk0x5544bc->IsOutsideAllAreas(m_owner);
+		m_outside = gTheGameManager.m_pReverbAreaManager->IsOutsideAllAreas(m_owner);
 		if (m_outside != 1) {
 			fade = 1;
 		}
@@ -436,7 +436,7 @@ void cWorldSnow::SetupParticles()
 		m_outside = ((int*) cOcclusionDeterminer::pOcclusionDeter)[3] != 1;
 	}
 	if (m_outside == 1) {
-		m_outside = g_unk0x5544bc->IsOutsideAllAreas(m_owner);
+		m_outside = gTheGameManager.m_pReverbAreaManager->IsOutsideAllAreas(m_owner);
 	}
 	m_intensity = m_outside == 0 ? 0.0f : 1.0f;
 

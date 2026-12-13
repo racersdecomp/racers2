@@ -271,7 +271,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 
 	switch (m_state) {
 	case 3:
-		((cTBEffects*) g_unk0x55449c->m_pExplosionManager)->InitiateBlastRing(m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_blastColor0, m_blastColor1, 0);
+		((cTBEffects*) gTheGameManager.m_pEffectsManager->m_pExplosionManager)->InitiateBlastRing(m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_blastColor0, m_blastColor1, 0);
 		if (dev) {
 			dev->ApplyJolt(1.0f);
 		}

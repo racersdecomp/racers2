@@ -85,7 +85,7 @@ void cScriptActor::Initialise()
 	if (m_faceTexturesRequired) {
 		m_nextExpression = ((cLegoSkeleton*) m_owner)->m_unk0x39c;
 		int group = m_nextExpression->m_unk0x84;
-		cBodypartManager* db = g_unk0x554494;
+		cBodypartManager* db = gTheGameManager.m_pBodypartManager;
 		for (int i = 0; i < 8; i++) {
 			db->CacheFace(group, i, 1);
 		}
@@ -97,7 +97,7 @@ void cScriptActor::Shutdown()
 {
 	if (m_faceTexturesRequired) {
 		int faceId = m_nextExpression->m_unk0x84;
-		cBodypartManager* bodyParts = g_unk0x554494;
+		cBodypartManager* bodyParts = gTheGameManager.m_pBodypartManager;
 
 		if (bodyParts) {
 			for (int i = 7; i >= 0; i--) {

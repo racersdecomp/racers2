@@ -1,6 +1,6 @@
 #include "speedconv.h"
 #include "pickupmanager.h"
-#include "gmglobals.h"
+#include "gamemanager.h"
 #include "pickup.h"
 
 #include "descinit.h"
@@ -79,7 +79,7 @@ void cLegoWeapon::ActivateWeapon(cLegoRacer* p_a)
 	m_state = 2;
 	m_timer = g_unk0x533498;
 	m_unk0x190 = (cLegoRacer*) p_a;
-	g_unk0x5544a4->WeaponIsActive(this, (cObject*) p_a);
+	gTheGameManager.m_pWeaponsManager->WeaponIsActive(this, (cObject*) p_a);
 	m_flags.FUN_inline_ClearFlag(4);
 }
 
@@ -93,7 +93,7 @@ void cLegoWeapon::SelectWeapon()
 void cLegoWeapon::DeactivateWeapon()
 {
 	m_state = 0;
-	g_unk0x5544a4->WeaponIsInactive(this, (cLegoRacer*) m_unk0x190);
+	gTheGameManager.m_pWeaponsManager->WeaponIsInactive(this, (cLegoRacer*) m_unk0x190);
 	m_flags.FUN_inline_SetFlag(4);
 
 	SleepWeaponCollision();
@@ -107,7 +107,7 @@ int cLegoWeapon::StealWeapon()
 	}
 
 	m_state = 1;
-	g_unk0x5544a4->WeaponIsStolen(this, (cLegoRacer*) m_unk0x190);
+	gTheGameManager.m_pWeaponsManager->WeaponIsStolen(this, (cLegoRacer*) m_unk0x190);
 	return 1;
 }
 
@@ -117,7 +117,7 @@ void cLegoWeapon::StealWeaponFinish(cLegoRacer* p_a)
 	if (m_state == 1) {
 		m_state = 3;
 		m_unk0x190 = (cLegoRacer*) p_a;
-		g_unk0x5544a4->GiveRacerStolenWeapon(this, (cObject*) p_a);
+		gTheGameManager.m_pWeaponsManager->GiveRacerStolenWeapon(this, (cObject*) p_a);
 	}
 }
 

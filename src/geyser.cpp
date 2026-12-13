@@ -1,7 +1,7 @@
 #include "speedconv.h"
 #include "geyser.h"
 
-#include "flare.h" // g_unk0x55449c
+#include "flare.h" // gTheGameManager.m_pEffectsManager
 #include "dustpuffs.h"
 #include "maths.h"
 #include "model.h"
@@ -158,7 +158,7 @@ int cGeyserObject::Update()
 				p->m_ySize = sqrtf(lenSq) * 3.0f;
 
 				// The wind pushes the velocity.
-				cEffectWind* wind = g_unk0x55449c->m_pFXWind;
+				cEffectWind* wind = gTheGameManager.m_pEffectsManager->m_pFXWind;
 				Vector oldWind = wind->GetOldWindVel();
 				oldWind *= 30.0f;
 				Vector newWind = wind->GetWindVel();
@@ -169,7 +169,7 @@ int cGeyserObject::Update()
 				if (p->GetVelocity().m_y > 0.5f) {
 					if ((cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f) > 0x78) {
 						float size = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
-						g_unk0x55449c->m_pDustPuffs->MakeDustParticle(p->GetPosition(), cBGRA(0x40, 0x40, 0x40, 0), size + 1.0f, size);
+						gTheGameManager.m_pEffectsManager->m_pDustPuffs->MakeDustParticle(p->GetPosition(), cBGRA(0x40, 0x40, 0x40, 0), size + 1.0f, size);
 					}
 				}
 
@@ -198,7 +198,7 @@ int cGeyserObject::Update()
 
 			if ((i & 0xf) == 0) {
 				float size = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
-				g_unk0x55449c->m_pDustPuffs->MakeDustParticle(pos, cBGRA(0x40, 0x40, 0x40, 0), size + 2.0f, size);
+				gTheGameManager.m_pEffectsManager->m_pDustPuffs->MakeDustParticle(pos, cBGRA(0x40, 0x40, 0x40, 0), size + 2.0f, size);
 			}
 
 			p->GetVelocity() = up;

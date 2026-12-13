@@ -65,7 +65,7 @@ struct sCorkHit {
 // the slizer disk's cWeaponSensor (slizerdisk.h); 0x48d880 fills the 0x0c / 0x24 fields of a sCorkHit.
 typedef cWeaponSensor cCorkscrewSensor;
 
-// The effects manager's spark / smoke spawner (g_unk0x55449c->m_unk0x64, class cExplosionManager) and
+// The effects manager's spark / smoke spawner (gTheGameManager.m_pEffectsManager->m_unk0x64, class cExplosionManager) and
 // its trail list (m_unk0x70, class cUnk0x47a2d0): views with the functions the corkscrew calls.
 class cCorkSpawnerView {
 public:

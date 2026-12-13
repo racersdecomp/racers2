@@ -1311,7 +1311,7 @@ void cCarAIObject::PinkMe()
 		d *= radius;
 		position += d;
 	}
-	cAIWorld* world = g_unk0x5544b8;
+	cAIWorld* world = ((cAIWorld*) gTheGameManager.m_pKillSphereSupervisor);
 	if (world != 0 && world->TestPosition(&position) != 0) {
 		position = m_unk0x2f8;
 	}

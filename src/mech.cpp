@@ -120,7 +120,7 @@ void cLegoMechRacer::InitialiseObject()
 	m_unk0x1f4->InitialiseWalkingValues(this, 1);
 	cLegoRacer::InitialiseObject();
 	if (CanHaveShield() == 1) {
-		g_unk0x5543f8.AddToShieldAnimator(m_unk0x1f4->m_pRenderObject, 0);
+		gTheGameManager.AddToShieldAnimator(m_unk0x1f4->m_pRenderObject, 0);
 	}
 
 	m_unk0x1f4->m_pRenderObject->SetFading(0);
@@ -131,7 +131,7 @@ void cLegoMechRacer::InitialiseObject()
 void cLegoMechRacer::ShutDownObject()
 {
 	if (CanHaveShield() == 1) {
-		g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x1f4->m_pRenderObject);
+		gTheGameManager.RemoveFromShieldAnimator(m_unk0x1f4->m_pRenderObject);
 	}
 
 	cLegoRacer::ShutDownObject();
@@ -162,7 +162,7 @@ int cLegoMechRacer::UpdateObject(float p_time)
 		m_unk0x1f4->m_pRenderObject->m_flags |= 0x20;
 		if (m_unk0x1ac > 0.0f) {
 			float fade = m_unk0x1b0; // float local: the orig passes it with fld / fstp [esp] (X6)
-			g_unk0x5543f8.SetShieldAnimator(m_unk0x1f4->m_pRenderObject, fade);
+			gTheGameManager.SetShieldAnimator(m_unk0x1f4->m_pRenderObject, fade);
 		}
 	}
 

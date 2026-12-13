@@ -159,7 +159,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 	if (m_unk0x1f8->m_unk0x298 != 0) {
 		if (m_unk0xdc != 4 && m_unk0x88) {
 			cLegoAIObject* driver = (cLegoAIObject*) m_unk0x88->GetAIObject(GetCurrentMobile());
-			cAIWorld* world = g_unk0x5544b8;
+			cAIWorld* world = ((cAIWorld*) gTheGameManager.m_pKillSphereSupervisor);
 			if (world) {
 				Vector* pos = ((cGeneralMobile*) m_currentMobile)->GetPos();
 				if (world->TestPosition(pos)) {
@@ -504,7 +504,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 // FUNCTION: LEGORACERS2 0x448330
 void cLegoNormalRacer::SetWeaponFiredTimer()
 {
-	cLegoWeapon* weapon = g_unk0x5544a4->DoesRacerHaveAWeapon(this);
+	cLegoWeapon* weapon = gTheGameManager.m_pWeaponsManager->DoesRacerHaveAWeapon(this);
 	if (!weapon) {
 		m_unk0x1a0 = 0.0f;
 		return;

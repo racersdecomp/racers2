@@ -35,7 +35,7 @@ public:
 	cTextString* m_texts[6]; // 0x48
 };
 
-// The object at 0x5544a8 (cUnk0x5544a8, GetMaxTrackNameWidth): gameview.h / gmglobals.h.
+// The object at 0x5544a8 (cUnk0x5544a8, GetMaxTrackNameWidth): gameview.h / gamemanager.h.
 
 // A menu line of twelve texts and a sprite; m_state 0 - 2 picks the layout.
 // SIZE 0x88

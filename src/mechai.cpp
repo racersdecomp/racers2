@@ -17,9 +17,8 @@
 // (0x459830), RS_PowerBias (0x459860), RS_PowerRate (0x459890) and the factory (0x4598c0). The
 // thunks are not annotated.
 
-#include "gmglobals.h" // g_unk0x554450 (game mode), g_unk0x554474 (+0x64 the checkpoint supervisor)
+#include "gamemanager.h" // gTheGameManager.m_gameState (game mode), gTheGameManager.m_pRaceManager (+0x64 the checkpoint supervisor)
 #include "checkpoint.h"
-#include "gamemanager.h"
 
 
 // The unit's constants, in the order of the original's data (0x53220c is the pi of maths.h, 0x532210 / 0x532214 the speedconv.h pair).
@@ -722,7 +721,7 @@ void cMechAIObject::CheckpointTest(float p_time)
 		return;
 	}
 
-	cCheckPointSupervisor* race = ((sAIRaceView*) g_unk0x554474)->m_checkPoints;
+	cCheckPointSupervisor* race = ((sAIRaceView*) gTheGameManager.m_pRaceManager)->m_checkPoints;
 	if (race == 0) {
 		return;
 	}

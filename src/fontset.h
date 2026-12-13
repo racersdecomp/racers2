@@ -8,7 +8,7 @@ struct cFont;
 // from the table at 0x53fa20. The class name is a guess. The mode argument of the load / release
 // functions selects which fonts: 0 = all four, 2 = only the last (index 1), else the first two.
 // SIZE 0x20 (PS2 DWARF: m_pFonts cFont*[4], m_FontCharOrderIndex int[4]). The Game Manager holds it at +0xcc
-// (g_unk0x5544c4, PS2 pFontManager); index 0 is the screen printer's font, 1 the normal one, 2 the large one,
+// (gTheGameManager.m_pFontManager, PS2 pFontManager); index 0 is the screen printer's font, 1 the normal one, 2 the large one,
 // 3 the HUD's.
 
 // PS2 DWARF eLegoFontMode.

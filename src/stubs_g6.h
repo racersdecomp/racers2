@@ -7,7 +7,7 @@
 // are not decompiled yet (worker g6). Placeholder bodies are in stubs_g6.cpp. Fold into stubs.h when
 // integrating.
 
-#include "gmglobals.h"
+#include "gamemanager.h"
 #include "objectlist.h"
 #include "bonusgame.h"
 #include "camerarig.h"
@@ -22,7 +22,7 @@ inline cCinematicDirector* Instance() { return cCinematicDirector::Instance(); }
 typedef cCinematicSpline cEventBuffer;           // buffer allocated by cCinematicEvent::MakePath (0x30 bytes)
 typedef cScriptActor cEventActor;              // actors addressed by events
 typedef cEffectScreenFades cUnk0x478dd0;
-typedef cSecondaryEffectsManager sUnk0x5544a0;    // g_unk0x5544a0 (bonussupport.h)
+typedef cSecondaryEffectsManager sUnk0x5544a0;    // gTheGameManager.m_pSecondaryEffectsManager (bonussupport.h)
 
 // ---------------------------------------------------------------------------
 // Event system (0x47c000 - 0x480360, called from event.cpp)

@@ -51,7 +51,7 @@ void cScreenPrint::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x45f8a0
 int cScreenPrint::UpdateObject(float p_time)
 {
-	if (g_unk0x5544c4->m_pFonts[0] == 0) {
+	if (gTheGameManager.m_pFontManager->m_pFonts[0] == 0) {
 		for (int i = 0; i < 4; i++) {
 			ClearString(i);
 		}
@@ -63,7 +63,7 @@ int cScreenPrint::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x45f8d0
 void cScreenPrint::FixUpFonts()
 {
-	cFont* font = g_unk0x5544c4->m_pFonts[0];
+	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[0];
 	for (int i = 0; i < 4; i++) {
 		if (m_texts[i]) {
 			m_texts[i]->SetFont(*font);
@@ -74,7 +74,7 @@ void cScreenPrint::FixUpFonts()
 // FUNCTION: LEGORACERS2 0x45f900
 void cScreenPrint::SetStringText(char* p_text, int p_slot)
 {
-	if (g_unk0x5544c4->m_pFonts[0]) {
+	if (gTheGameManager.m_pFontManager->m_pFonts[0]) {
 		m_texts[p_slot]->SetText((unsigned char*) p_text, 0, 0);
 	}
 }

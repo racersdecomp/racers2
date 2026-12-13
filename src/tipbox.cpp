@@ -123,7 +123,7 @@ void cMenuBox::Begin(eMenuBoxMode p_kind, void* p_source)
 	case tMenuBoxModeMenuItem: {
 		cMenuItem* item = (cMenuItem*) p_source;
 		int flag = item->m_separateFromMenu;
-		cUnk0x5544a8* mgr = g_unk0x5544a8;
+		cUnk0x5544a8* mgr = gTheGameManager.m_pMenuManager;
 		if (flag == 0) {
 			m_NextMenuBoxType = 3;
 		}
@@ -284,7 +284,7 @@ void cMenuBox::Update(float p_time)
 	}
 	if (kind == tMenuBoxModeMenu) {
 		page = GetNextMenuType(m_NextMenuBoxType, m_NextTabActive);
-		if (page != m_currMenuType && g_unk0x5544a8->m_menuHasStarted != 0) {
+		if (page != m_currMenuType && gTheGameManager.m_pMenuManager->m_menuHasStarted != 0) {
 			m_currMenuType = page;
 			m_phase = tMenuBoxFadeModeShrinkTab;
 			m_timer = g_tipBoxOverallTime;
@@ -570,7 +570,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, const sPoint2& p_pos, const sPo
 	sVec2 shadow = p_size;
 	shadow.m_x = MenuBoxShadowOffsetMult.m_x * shadow.m_x;
 	shadow.m_y = MenuBoxShadowOffsetMult.m_y * shadow.m_y;
-	cOverlayTextureManager* mgr = g_unk0x554488;
+	cOverlayTextureManager* mgr = gTheGameManager.m_pOverlayTextureManager;
 	for (i = 0; i < 9; i++, mainp++, shadowp++) {
 		switch (i) {
 		case 1:
@@ -803,7 +803,7 @@ void cMenuBoxManager::Initialise()
 void cMenuBoxManager::ShutDown()
 {
 	if (m_Mode) {
-		g_unk0x554488->RemoveMenuBoxTextures(m_Mode);
+		gTheGameManager.m_pOverlayTextureManager->RemoveMenuBoxTextures(m_Mode);
 	}
 	cMenuBox** box = &m_boxes[5];
 	for (int i = 6; i; i--) {
@@ -823,7 +823,7 @@ void cMenuBoxManager::Begin(eMBMMode p_hud)
 {
 	if (m_Mode == tMBMModeOff && p_hud != tMBMModeOff) {
 		m_Mode = p_hud;
-		g_unk0x554488->LoadMenuBoxTextures(p_hud);
+		gTheGameManager.m_pOverlayTextureManager->LoadMenuBoxTextures(p_hud);
 		SwitchOnOff(1);
 	}
 }
@@ -832,7 +832,7 @@ void cMenuBoxManager::Begin(eMBMMode p_hud)
 void cMenuBoxManager::End()
 {
 	if (m_Mode) {
-		g_unk0x554488->RemoveMenuBoxTextures(m_Mode);
+		gTheGameManager.m_pOverlayTextureManager->RemoveMenuBoxTextures(m_Mode);
 		SwitchOnOff(0);
 		m_Mode = tMBMModeOff;
 	}
@@ -842,7 +842,7 @@ void cMenuBoxManager::End()
 void cMenuBoxManager::Update(float p_time)
 {
 	if (m_enabled && m_Mode) {
-		cUnk0x5544a8* menu = g_unk0x5544a8;
+		cUnk0x5544a8* menu = gTheGameManager.m_pMenuManager;
 		if (menu->m_screen != m_CurrMenuType) {
 			m_CurrMenuType = menu->m_screen;
 			int count = 3;
@@ -877,7 +877,7 @@ void cMenuBoxManager::Update(float p_time)
 		else if (box2->m_kind != tMenuBoxModeOff) {
 			box2->End();
 		}
-		cMessageBox* pair = g_unk0x554470->m_pMessageBox;
+		cMessageBox* pair = gTheGameManager.m_pSecondaryManager->m_pMessageBox;
 		cMenuBox* box1 = m_boxes[1];
 		eMenuBoxMode kind = box1->m_kind;
 		if (pair->m_texts[0] != 0) {
@@ -906,7 +906,7 @@ void cMenuBoxManager::SwitchOnOff(int p_enable)
 	if (m_Mode != tMBMModeOff || p_enable != 0) {
 		m_enabled = p_enable;
 		if (p_enable != 0) {
-			m_boxes[0]->Begin(tMenuBoxModeMenu, g_unk0x5544a8);
+			m_boxes[0]->Begin(tMenuBoxModeMenu, gTheGameManager.m_pMenuManager);
 			return;
 		}
 		cMenuBox** box = m_boxes;

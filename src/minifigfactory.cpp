@@ -80,7 +80,7 @@ sMiniFigDesc g_unk0x56cc30(0, 6, 0, 0, 0, NoName);
 cObject* cRegisterMiniFig::MakeGameObj(int p_unused, void* p_desc)
 {
 	int result;
-	cBodypartManager* db = g_unk0x554494;
+	cBodypartManager* db = gTheGameManager.m_pBodypartManager;
 	char* name = g_unk0x541f10[((sMiniFigParams*) &((sObjectDesc*) p_desc)->m_placement)->m_character];
 
 	g_unk0x56cc30.m_layer = (unsigned char) (((sObjectDesc*) p_desc)->m_flags >> 5);

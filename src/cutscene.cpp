@@ -243,7 +243,7 @@ int cEventList::UpdateObject(float p_time)
 	case 1:
 		Start();
 		m_state = 2;
-		g_unk0x5544a0->m_pScreenFades->ScreenFade(2, 0);
+		gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(2, 0);
 		return 1;
 	case 2:
 		return ProcessStateActive(p_time);
@@ -284,7 +284,7 @@ int cEventList::ProcessStateActive(float p_time)
 				node->m_flags.FUN_inline_SetFlag(2);
 			}
 
-			g_unk0x5544a0->m_pScreenFades->ScreenFade(1, 0);
+			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(1, 0);
 			m_state = 1;
 			return 1;
 		}
@@ -314,7 +314,7 @@ int cEventList::ProcessStateYesNo(float p_time)
 			DeActivate();
 		}
 
-		g_unk0x554490->SetTimerSpeed(1.0f);
+		gTheGameManager.m_pNPCTextManager->SetTimerSpeed(1.0f);
 	}
 
 	return 1;
@@ -464,7 +464,7 @@ cEventList* cEventList::GetEventList(const char* p_name)
 void cEventList::Activate(cLegoRacer* p_target, int p_a)
 {
 	if (m_unk0xadc != 0) {
-		g_unk0x55447c->ActivateJumpPointScript(m_unk0xadc);
+		gTheGameManager.m_pFoyerManager->ActivateJumpPointScript(m_unk0xadc);
 		return;
 	}
 
@@ -484,7 +484,7 @@ void cEventList::Activate(cLegoRacer* p_target, int p_a)
 		int viewport = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
 		m_unk0x5c = state->GetViewportState(viewport);
 		if (m_unk0x9e8 != 0) {
-			g_unk0x554480->SetHUDArrowEnabled(p_target, 0);
+			gTheGameManager.m_pHUDManager->SetHUDArrowEnabled(p_target, 0);
 			float startTime;
 			if (p_a != 0) {
 				startTime = g_unk0x533338;
@@ -504,8 +504,8 @@ void cEventList::Activate(cLegoRacer* p_target, int p_a)
 		}
 
 		cTriggerManager::Instance()->m_flags.FUN_inline_SetFlagNotify(8);
-		g_unk0x5544a8->FinishMenu(1);
-		g_unk0x554490->RemoveNPCText();
+		gTheGameManager.m_pMenuManager->FinishMenu(1);
+		gTheGameManager.m_pNPCTextManager->RemoveNPCText();
 		cEventList::m_bAnyScriptActive = 1;
 		m_flags.FUN_inline_ClearFlag(4);
 	}
@@ -517,7 +517,7 @@ void cEventList::DeActivate()
 	FlushPositionEvents();
 	int player = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
 	cCinematicDirector::Instance()->SetViewportState(player, m_unk0x5c);
-	g_unk0x554490->RemoveNPCText();
+	gTheGameManager.m_pNPCTextManager->RemoveNPCText();
 	End();
 	cUnk0x4d6b00** overlay = m_overlays;
 	for (int i = 2; i != 0; i--, overlay++) {
@@ -535,7 +535,7 @@ void cEventList::DeActivate()
 		m_unk0x60->FreezePlayer(0);
 		m_unk0x60->EndCutScene();
 		if (m_unk0xa3c == 1 || m_unk0xa3c == 3 || m_unk0x9cc != 0) {
-			g_unk0x5544a0->m_pScreenFades->ScreenFade(2, 0);
+			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(2, 0);
 		}
 
 		if (m_unk0x9ec != 0) {
@@ -554,7 +554,7 @@ void cEventList::DeActivate()
 		}
 	}
 
-	g_unk0x554480->SetHUDArrowEnabled(m_unk0x60, 1);
+	gTheGameManager.m_pHUDManager->SetHUDArrowEnabled(m_unk0x60, 1);
 	cTriggerManager::Instance()->SetFFEffectEnabled(0);
 	m_state = 0;
 	cTriggerManager::Instance()->m_flags.FUN_inline_ClearFlagNotify(8);
@@ -681,12 +681,12 @@ void cEventList::SetSpeed(float p_speed)
 	}
 
 	cTriggerManager::Instance()->SetFFSoundPitch(p_speed);
-	g_unk0x554490->SetTimerSpeed(p_speed);
+	gTheGameManager.m_pNPCTextManager->SetTimerSpeed(p_speed);
 	for (i = 0; i < 2; i++) {
 		m_overlays[i]->SetDistOffsetReal(m_unk0xa24[i] * m_unk0xa14);
 	}
 
-	g_unk0x5544a0->m_pScreenFades->m_speed = p_speed;
+	gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->m_speed = p_speed;
 }
 
 // FUNCTION: LEGORACERS2 0x480060
@@ -701,7 +701,7 @@ void cEventList::EnterYesNoState()
 	cTriggerManager::Instance()->SetFFEffectEnabled(0);
 	m_unk0xa10 = 0;
 	SetSpeed(1.0f);
-	g_unk0x554490->SetTimerSpeed(0.0f);
+	gTheGameManager.m_pNPCTextManager->SetTimerSpeed(0.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x4800f0
@@ -712,7 +712,7 @@ void cEventList::EnterSparkyMenuState()
 	cTriggerManager::Instance()->SetFFEffectEnabled(0);
 	m_unk0xa10 = 0;
 	SetSpeed(1.0f);
-	g_unk0x554490->SetTimerSpeed(0.0f);
+	gTheGameManager.m_pNPCTextManager->SetTimerSpeed(0.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x480140

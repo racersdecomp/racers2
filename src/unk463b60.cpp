@@ -224,7 +224,7 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		}
 	}
 
-	cMouseControl* cursor = g_unk0x554470->m_cursor;
+	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_cursor;
 	if (cursor) {
 		cursor->SetCursorActive(0);
 	}
@@ -285,7 +285,7 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 					menu->MoveUp();
 					InitScrollingState(3, cScrollingMenu::UP_DOWN_TIME);
 					m_unk0x00--;
-					g_unk0x554490->StartNPCText(tNPCType0, (eNPCTextType) idx, -1.0f, m_unk0x04);
+					gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, (eNPCTextType) idx, -1.0f, m_unk0x04);
 				}
 				else {
 					result = -1;
@@ -308,7 +308,7 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	}
 
 	if (idx != -1) {
-		cSoundVoice* sound = g_unk0x554470->m_pSounds[idx];
+		cSoundVoice* sound = gTheGameManager.m_pSecondaryManager->m_pSounds[idx];
 		if (sound) {
 			sound->StartSound();
 		}
@@ -336,7 +336,7 @@ void cCharacterBuilderManager::Begin(int p_player)
 {
 	m_unk0x00 = 0;
 	m_unk0x04 = p_player;
-	g_unk0x554490->StartNPCText(tNPCType0, tNPCText2, -1.0f, p_player);
+	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText2, -1.0f, p_player);
 	m_unk0x0c.Show();
 	SetUpCamera();
 	SetUpLights();
@@ -405,7 +405,7 @@ static const float k_unk0x532760 = 0.585f;
 void cCharacterBuilderManager::End()
 {
 	m_unk0x00 = -1;
-	cUnk0x554490* mgr = g_unk0x554490;
+	cUnk0x554490* mgr = gTheGameManager.m_pNPCTextManager;
 	if (!mgr->m_id) {
 		mgr->RemoveNPCText(tNPCType0);
 	}
@@ -471,7 +471,7 @@ void cCharacterBuilderManager::SetUpMiniFig()
 	if (m_unk0x2720 == -1) {
 		m_unk0x2720 = FUN_inline_Unk554470()->GetMiniFig(m_unk0x271c);
 	}
-	cBodypartManager* db = g_unk0x554494;
+	cBodypartManager* db = gTheGameManager.m_pBodypartManager;
 	m_unk0x2788 = db->m_unk0x460 - 8;
 	m_unk0x278c = db->m_unk0x468 - 8;
 	m_unk0x2790 = db->m_unk0x458 - 8;
@@ -769,7 +769,7 @@ int cCharacterBuilderManager::SelectBodyPart(sUnk0x4653b0Msg& p_msg)
 	}
 	m_unk0x00++;
 done:
-	g_unk0x554490->StartNPCText(tNPCType0, tNPCText2, -1.0f, m_unk0x04);
+	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText2, -1.0f, m_unk0x04);
 	return result;
 }
 

@@ -234,7 +234,7 @@ void cWeaponStealth::ProcessMessage(String24& p_event, void* p_data)
 		} while (i < 0x18);
 		{
 			if (m_unk0x188 == 1 && !m_unk0x1a4) {
-				cLegoWeapon* victim = g_unk0x5544a4->DoesRacerHaveAWeapon((cObject*) p_data);
+				cLegoWeapon* victim = gTheGameManager.m_pWeaponsManager->DoesRacerHaveAWeapon((cObject*) p_data);
 				if (victim && victim->StealWeapon()) {
 					m_unk0x1a4 = victim;
 					m_unk0x188 = 2;

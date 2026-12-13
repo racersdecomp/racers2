@@ -5,7 +5,7 @@
 
 #include "maths.h"
 #include "particlepool.h"
-#include "gmglobals.h"
+#include "gamemanager.h"
 #include "objectfactory.h"
 
 class cObject;
@@ -76,7 +76,7 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
 		char* desc = (char*) p_desc;
-		g_unk0x55449c->m_pFireWorks->MakeFireWork((Vector*) (desc + 0x34), *(float*) (desc + 0x40));
+		gTheGameManager.m_pEffectsManager->m_pFireWorks->MakeFireWork((Vector*) (desc + 0x34), *(float*) (desc + 0x40));
 		return (cObject*) 1;
 	}
 };

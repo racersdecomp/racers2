@@ -5,7 +5,7 @@
 #include "rgba.h"
 #include "light.h"
 #include "camera.h"
-#include "gmglobals.h"
+#include "gamemanager.h"
 #include "gameflow.h"
 
 
@@ -66,7 +66,7 @@ void cCarSelect::Initialise(cFont* p_font)
 void cCarSelect::ShutDown()
 {
 	if (m_cameraHandle != -1) {
-		g_unk0x554470->ReturnCamera3D(*((cObject**) &m_camera), m_cameraHandle);
+		gTheGameManager.m_pSecondaryManager->ReturnCamera3D(*((cObject**) &m_camera), m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 
@@ -84,7 +84,7 @@ void cCarSelect::Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p_fla
 	m_unk0x48 = p_flag;
 	m_count = 0;
 	m_current = 0;
-	m_cameraHandle = g_unk0x554470->GetCamera3D(*((cObject**) &m_camera));
+	m_cameraHandle = gTheGameManager.m_pSecondaryManager->GetCamera3D(*((cObject**) &m_camera));
 	m_size = CarSelectViewPortSize;
 	m_size *= p_scale;
 	float halfHeight = m_size.m_y * 0.5f;
@@ -94,7 +94,7 @@ void cCarSelect::Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p_fla
 		SetUpLights();
 	}
 
-	m_view->m_unk0x04 = (char*) g_unk0x554470->m_pUniqueBlocksManager;
+	m_view->m_unk0x04 = (char*) gTheGameManager.m_pSecondaryManager->m_pUniqueBlocksManager;
 	SetUpViewPort(m_pos, m_size);
 	if (!m_unk0x48) {
 		FindMenuItemBounds();
@@ -177,7 +177,7 @@ void cCarSelect::End()
 
 	cMenuItem::End();
 	if (m_cameraHandle != -1) {
-		g_unk0x554470->ReturnCamera3D(*((cObject**) &m_camera), m_cameraHandle);
+		gTheGameManager.m_pSecondaryManager->ReturnCamera3D(*((cObject**) &m_camera), m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 
@@ -249,12 +249,12 @@ int cCarSelect::GetCCData(sCarBrickData*& p_out)
 void cCarSelect::SetUpLights()
 {
 	if (m_sceneHandle == -1) {
-		m_sceneHandle = g_unk0x554470->GetAmbientLight(m_scene);
+		m_sceneHandle = gTheGameManager.m_pSecondaryManager->GetAmbientLight(m_scene);
 	}
 
 	for (int i = 0; i < 2; i++) {
 		if (m_lightHandles[i] == -1) {
-			cHudResources* res = g_unk0x554470;
+			cHudResources* res = gTheGameManager.m_pSecondaryManager;
 			m_lightHandles[i] = res->GetDirectionalLight(m_lights[i]);
 		}
 	}
@@ -279,13 +279,13 @@ void cCarSelect::SetUpLights()
 void cCarSelect::RemoveLights()
 {
 	if (m_sceneHandle != -1) {
-		g_unk0x554470->ReturnAmbientLight(m_scene, m_sceneHandle);
+		gTheGameManager.m_pSecondaryManager->ReturnAmbientLight(m_scene, m_sceneHandle);
 		m_sceneHandle = -1;
 	}
 
 	for (int i = 0; i < 2; i++) {
 		if (m_lightHandles[i] != -1) {
-			g_unk0x554470->ReturnDirectionalLight(m_lights[i], m_lightHandles[i]);
+			gTheGameManager.m_pSecondaryManager->ReturnDirectionalLight(m_lights[i], m_lightHandles[i]);
 			m_lightHandles[i] = -1;
 		}
 	}

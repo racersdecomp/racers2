@@ -204,7 +204,7 @@ void cTextBoxEvent::Initialise()
 	}
 
 	cLocalisationStringsManager* table = g_unk0x679b70;
-	float f = g_unk0x55448c->ResetTextBoxCharTime();
+	float f = gTheGameManager.m_pTextBoxManager->ResetTextBoxCharTime();
 	int out;
 	table->GetString(m_name, *(wchar_t**) &out);
 	f = mywcslen((wchar_t*) out) * f;
@@ -223,7 +223,7 @@ void cTextBoxEvent::Execute()
 		m_unk0x10 = 0x3d;
 	}
 
-	g_unk0x554490->StartNPCText((eNPCType) m_unk0x10, m_name, m_unk0x2c, 0);
+	gTheGameManager.m_pNPCTextManager->StartNPCText((eNPCType) m_unk0x10, m_name, m_unk0x2c, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4809e0
@@ -316,7 +316,7 @@ cScreenFadeEvent::cScreenFadeEvent(sEventDesc* p_desc) : cEvent(9, p_desc), m_un
 // FUNCTION: LEGORACERS2 0x480c80
 void cScreenFadeEvent::Execute()
 {
-	g_unk0x5544a0->m_pScreenFades->ScreenFade(m_unk0x10, 0);
+	gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(m_unk0x10, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x480ca0
@@ -327,7 +327,7 @@ cCameraShakeEvent::cCameraShakeEvent(sEventDesc& p_desc) : cEvent(10, &p_desc)
 // FUNCTION: LEGORACERS2 0x480cd0
 void cCameraShakeEvent::Execute()
 {
-	g_unk0x55449c->m_pCameraShaker->StartGlobalShake(1.0f, 10.0f, 0);
+	gTheGameManager.m_pEffectsManager->m_pCameraShaker->StartGlobalShake(1.0f, 10.0f, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x480cf0
@@ -387,7 +387,7 @@ cJibberEvent::cJibberEvent(sEventDesc* p_desc) : cEvent(17, p_desc), m_unk0x10(p
 // FUNCTION: LEGORACERS2 0x480e80
 void cJibberEvent::Execute()
 {
-	g_unk0x554490->m_unk0x6c = (eTextBoxJibberFlags) m_unk0x10;
+	gTheGameManager.m_pNPCTextManager->m_unk0x6c = (eTextBoxJibberFlags) m_unk0x10;
 }
 
 // FUNCTION: LEGORACERS2 0x480e90
@@ -422,7 +422,7 @@ cSmokeEvent::cSmokeEvent(sEventDesc* p_desc) : cEvent(11, p_desc), m_unk0x10((cE
 // FUNCTION: LEGORACERS2 0x480f70
 void cSmokeEvent::Execute()
 {
-	g_unk0x55449c->m_pFXCarSmoke->MakeSmokeCloud(m_unk0x10->m_pos);
+	gTheGameManager.m_pEffectsManager->m_pFXCarSmoke->MakeSmokeCloud(m_unk0x10->m_pos);
 }
 
 // FUNCTION: LEGORACERS2 0x480f90

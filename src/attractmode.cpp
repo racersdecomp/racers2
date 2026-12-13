@@ -75,13 +75,13 @@ int cDemoManager::StateActive(float p_dt)
 		return 0;
 	}
 
-	int active = g_unk0x554474->m_state == 3;
+	int active = gTheGameManager.m_pRaceManager->m_state == 3;
 	if (m_text == 0 && active) {
 		sTextStringProps desc;
 		desc.m_layer = 9;
 		desc.m_pos = sVec2(0.5f, 0.8f);
 		desc.m_scale = 0.5f;
-		desc.m_font = g_unk0x5544c4->m_pFonts[1];
+		desc.m_font = gTheGameManager.m_pFontManager->m_pFonts[1];
 		m_text = g_overlayManager.GetTextString(desc, -1);
 		m_text->SetText(0x2b, 9, 0);
 		m_text->SetVisibility(1);
@@ -108,8 +108,8 @@ void cDemoManager::StartDemoRace()
 	gpRaceData->m_unk0x10 = demo->m_unk0x04;
 	gpRaceData->m_unk0x08 = 8;
 	gpRaceData->m_unk0x00 = 0;
-	g_unk0x554470->StartTheRace(1);
-	g_unk0x5544a8->FinishMenu(1);
+	gTheGameManager.m_pSecondaryManager->StartTheRace(1);
+	gTheGameManager.m_pMenuManager->FinishMenu(1);
 	m_state = 2;
 	m_timer = 0;
 	m_demoIndex = (m_demoIndex + 1) % 5;

@@ -1,12 +1,12 @@
 #ifndef MINIFIG_H
 #define MINIFIG_H
 
-#include "gmglobals.h"
+#include "gamemanager.h"
 #include "objectlist.h"
 #include "skelmobile.h"
 #include "aisupervisor.h"
 
-// Character database (g_unk0x554494, a cGameManager member, gmglobals.h): chardb.h.
+// Character database (gTheGameManager.m_pBodypartManager, a cGameManager member, gamemanager.h): chardb.h.
 
 // A name stored without running String24's constructor (the original copies the bytes).
 struct sNameData {
@@ -135,7 +135,7 @@ public:
 
 extern cUnk0x5430f8* gpLegoCollisionEffects;
 
-// What g_unk0x55449c->m_unk0x88 points at (0x4766c0: spawn a spray at a position). Provisional.
+// What gTheGameManager.m_pEffectsManager->m_unk0x88 points at (0x4766c0: spawn a spray at a position). Provisional.
 class cEffectFlameTrails;
 typedef cEffectFlameTrails cUnk0x4766c0; // rageflame.h
 
@@ -196,9 +196,9 @@ public:
 	char m_unk0x00[0xf8]; // 0x00
 	int m_unk0xf8;        // 0xf8
 };
-inline cMiniFigGame* FUN_inline_MiniFigGame() { return (cMiniFigGame*) g_unk0x5544b4; }
+inline cMiniFigGame* FUN_inline_MiniFigGame() { return (cMiniFigGame*) gTheGameManager.m_pBonusGameManager; }
 
-// Provisional: the tracks table g_unk0x554474 points at (checkpoint positions per index).
+// Provisional: the tracks table gTheGameManager.m_pRaceManager points at (checkpoint positions per index).
 struct sUnk0x554474Entry {
 	char m_unk0x00[0x168]; // 0x00
 	Vector m_unk0x168;      // 0x168
@@ -216,7 +216,7 @@ public:
 	char m_unk0x00[0x64];       // 0x00
 	sUnk0x554474Inner* m_unk0x64; // 0x64
 };
-inline cMiniFigTracks* FUN_inline_MiniFigTracks() { return (cMiniFigTracks*) g_unk0x554474; }
+inline cMiniFigTracks* FUN_inline_MiniFigTracks() { return (cMiniFigTracks*) gTheGameManager.m_pRaceManager; }
 
 // Per-character table entry of the table gpRaceData points at (entries 0x344 bytes apart,
 // starting at 0x360). Provisional.
@@ -239,7 +239,7 @@ public:
 };
 inline cMiniFigTable* FUN_inline_MiniFigTable() { return (cMiniFigTable*) gpRaceData; }
 
-// Provisional: object the car links to (m_unk0x14 is an index into g_unk0x554474's table).
+// Provisional: object the car links to (m_unk0x14 is an index into gTheGameManager.m_pRaceManager's table).
 struct sCarLink {
 	char m_unk0x00[0x14]; // 0x00
 	int m_unk0x14;        // 0x14

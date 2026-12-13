@@ -85,7 +85,7 @@ struct sShockMaterial {
 	int m_unk0x5c;      // 0x5c
 };
 
-// The effect spawner at g_unk0x55449c->m_unk0x64 is effectsmanager.h cExplosionManager (effectspawner.cpp).
+// The effect spawner at gTheGameManager.m_pEffectsManager->m_unk0x64 is effectsmanager.h cExplosionManager (effectspawner.cpp).
 
 // The expanding rings. Slots: init, update, (queue: empty), draw, shut down.
 // SIZE 0xbc

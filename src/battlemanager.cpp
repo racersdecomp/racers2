@@ -63,13 +63,13 @@ int cBattleManager::UpdateObject(float p_dt)
 	switch (m_state) {
 	case 0:
 		FUN_inline_GetFrameTimer()->ResetTimer(0);
-		g_unk0x5543f8.ReinitialiseObjectsAndManagers();
+		gTheGameManager.ReinitialiseObjectsAndManagers();
 		if (gpRaceData->m_unk0x00 == 2) {
 			gpNetworkManager->SetBroadcastingControlData(1);
 		}
 
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-			g_unk0x5543f8.SetHumanInputRecorded(gpRaceData->m_players[i], 1);
+			gTheGameManager.SetHumanInputRecorded(gpRaceData->m_players[i], 1);
 			gpRaceData->FUN_inline_Racer(i)->FreezePlayer(1);
 			m_slots[i].m_score = 100.0f;
 			m_slots[i].m_out = 0;
@@ -79,16 +79,16 @@ int cBattleManager::UpdateObject(float p_dt)
 		m_nextScore = -1000.0f;
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			if (gpRaceData->FUN_inline_Racer(i)->m_unk0x68 == 1) {
-				g_unk0x554480->GetHUDForRacer(gpRaceData->m_players[i]);
+				gTheGameManager.m_pHUDManager->GetHUDForRacer(gpRaceData->m_players[i]);
 			}
 		}
 
 		cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
-		g_unk0x5543f8.SetCamerasActive();
+		gTheGameManager.SetCamerasActive();
 		m_state = 1;
 		m_time = 0.0f;
-		g_unk0x554470->m_pMessageBox->Begin(0x153, sVec2(0.5f, 0.5f), 0.8f);
-		g_unk0x5543f8.PlayMusic(1, 1);
+		gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x153, sVec2(0.5f, 0.5f), 0.8f);
+		gTheGameManager.PlayMusic(1, 1);
 		FUN_inline_GetFrameTimer()->ResetTimer(0);
 		break;
 	case 1:
@@ -98,10 +98,10 @@ int cBattleManager::UpdateObject(float p_dt)
 			m_state = 2;
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 				gpRaceData->FUN_inline_Racer(i)->FreezePlayer(0);
-				g_unk0x554470->m_pMessageBox->Begin(0x154, sVec2(0.5f, 0.5f), 0.8f);
+				gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x154, sVec2(0.5f, 0.5f), 0.8f);
 			}
 
-			g_unk0x5543f8.PlayMusic(1, 2);
+			gTheGameManager.PlayMusic(1, 2);
 			gpInputSystem->SwitchAllForceFeedback(1);
 		}
 
@@ -110,7 +110,7 @@ int cBattleManager::UpdateObject(float p_dt)
 		if (p_dt >= 1.0f) {
 			m_time = 0.0f;
 			m_state = 3;
-			g_unk0x554470->m_pMessageBox->End();
+			gTheGameManager.m_pSecondaryManager->m_pMessageBox->End();
 		}
 
 		// fall through
@@ -123,7 +123,7 @@ int cBattleManager::UpdateObject(float p_dt)
 					m_slots[i].m_score = m_nextScore;
 					m_nextScore = m_nextScore + 100.0f;
 					gpRaceData->FUN_inline_Racer(i)->SetRacerControl(2);
-					g_unk0x5543f8.SetHumanInputRecorded(gpRaceData->m_players[i], 0);
+					gTheGameManager.SetHumanInputRecorded(gpRaceData->m_players[i], 0);
 					if ((FUN_inline_Session()->m_serverState >= 7 && FUN_inline_Session()->m_serverState < 10) ||
 						(FUN_inline_Session()->m_clientState >= 9 && FUN_inline_Session()->m_clientState < 12)) {
 						FUN_inline_Session()->NetworkRacerFinished(FUN_inline_PlayerId(gpRaceData->FUN_inline_Racer(i)));
@@ -142,7 +142,7 @@ int cBattleManager::UpdateObject(float p_dt)
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 				if (m_slots[i].m_out == 0) {
 					gpRaceData->FUN_inline_Racer(i)->SetRacerControl(2);
-					g_unk0x5543f8.SetHumanInputRecorded(gpRaceData->m_players[i], 0);
+					gTheGameManager.SetHumanInputRecorded(gpRaceData->m_players[i], 0);
 				}
 			}
 
@@ -151,7 +151,7 @@ int cBattleManager::UpdateObject(float p_dt)
 				if (m_slots[0].m_out != 0) {
 					y = 0.75f;
 				}
-				g_unk0x554470->m_pMessageBox->Begin(0x210, sVec2(0.5f, y), 0.8f);
+				gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x210, sVec2(0.5f, y), 0.8f);
 				return 1;
 			}
 
@@ -163,10 +163,10 @@ int cBattleManager::UpdateObject(float p_dt)
 
 			FUN_inline_Session()->NetworkRacerFinished(FUN_inline_PlayerId(gpRaceData->FUN_inline_Racer(human)));
 			if (m_slots[human].m_out != 0) {
-				g_unk0x554470->m_pMessageBox->Begin(0x211, sVec2(0.5f, 0.5f), 0.8f);
+				gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x211, sVec2(0.5f, 0.5f), 0.8f);
 			}
 			else {
-				g_unk0x554470->m_pMessageBox->Begin(0x210, sVec2(0.5f, 0.5f), 0.8f);
+				gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x210, sVec2(0.5f, 0.5f), 0.8f);
 			}
 
 			if (FUN_inline_Session()->m_mode == 1) {
@@ -204,9 +204,9 @@ int cBattleManager::UpdateObject(float p_dt)
 		break;
 	case 6:
 		if (CheckHumanRacersForButtonPress(-1) != 0) {
-			g_unk0x554470->m_pMessageBox->End();
-			g_unk0x554480->ClearAllHUDs();
-			g_unk0x554470->StartMenu(tMenuPostRace);
+			gTheGameManager.m_pSecondaryManager->m_pMessageBox->End();
+			gTheGameManager.m_pHUDManager->ClearAllHUDs();
+			gTheGameManager.m_pSecondaryManager->StartMenu(tMenuPostRace);
 			m_state = 7;
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 				gpRaceData->FUN_inline_Racer(i)->FreezePlayer(1);
@@ -286,7 +286,7 @@ int cBattleManager::CheckHumanRacersForButtonPress(int p_mask)
 		}
 	}
 
-	return g_unk0x554470->GetButtonPressed(1);
+	return gTheGameManager.m_pSecondaryManager->GetButtonPressed(1);
 }
 
 // FUNCTION: LEGORACERS2 0x406880
@@ -294,8 +294,8 @@ void cBattleManager::EndBattle(int p_flag)
 {
 	int i;
 
-	g_unk0x554470->m_pMessageBox->End();
-	g_unk0x554480->ClearAllHUDs();
+	gTheGameManager.m_pSecondaryManager->m_pMessageBox->End();
+	gTheGameManager.m_pHUDManager->ClearAllHUDs();
 	if (gpRaceData->m_unk0x00 == 2) {
 		gpNetworkManager->SetBroadcastingControlData(0);
 	}
@@ -306,12 +306,12 @@ void cBattleManager::EndBattle(int p_flag)
 	}
 
 	m_state = 8;
-	g_unk0x5544a4->DeActivateAllWeapons();
+	gTheGameManager.m_pWeaponsManager->DeActivateAllWeapons();
 	if (p_flag != 0) {
-		g_unk0x5543f8.DestroyTrack();
+		gTheGameManager.DestroyTrack();
 	}
 
-	g_unk0x5543f8.StopMusic();
+	gTheGameManager.StopMusic();
 }
 
 // FUNCTION: LEGORACERS2 0x406930
@@ -326,8 +326,8 @@ void cBattleManager::RestartBattle()
 void cBattleManager::QuitBattle()
 {
 	EndBattle(1);
-	g_unk0x554450 = tGSDestroyWorld;
-	g_unk0x554454 = 0;
+	gTheGameManager.m_gameState = tGSDestroyWorld;
+	gTheGameManager.m_waiting = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x406980

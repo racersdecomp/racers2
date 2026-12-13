@@ -53,30 +53,7 @@ g_unk0x54baa8 0x54baa8
 g_unk0x54babc 0x54babc
 g_unk0x54bac0 0x54bac0
 g_unk0x553888 0x553888 [4]
-g_unk0x5543f8 0x5543f8
-g_unk0x554450 0x554450
-g_unk0x554454 0x554454
-g_unk0x554458 0x554458
-g_unk0x55446c 0x55446c  # Localisation used by the glyph table (0x55446c).
-g_unk0x554474 0x554474  # Start lights (g16). Provisional.
-g_unk0x554478 0x554478
-g_unk0x55447c 0x55447c
-g_unk0x554480 0x554480
-g_unk0x554484 0x554484
-g_unk0x554488 -  # The object at 0x554488 (the HUD resources). Unannotated: 0x554488 is inside the cGameManager.
-g_unk0x55448c 0x55448c
-g_unk0x554490 0x554490
-g_unk0x554494 0x554494
-g_unk0x55449c 0x55449c
-g_unk0x5544a0 0x5544a0
-g_unk0x5544a8 0x5544a8
-g_unk0x5544b0 0x5544b0
-g_unk0x5544b4 0x5544b4
-g_unk0x5544b8 -  # cGameManager members (0x5543f8 - 0x55dfd8): never annotated, see worktree_brief.md.
-g_unk0x5544bc 0x5544bc
-g_unk0x5544c4 0x5544c4
-g_unk0x5544c8 -  # cGameManager member (unannotated, see worktree_brief.md).
-g_unk0x5544dc 0x5544dc [16]  # Cinematics / the pits (sg5). Provisional.
+gTheGameManager 0x5543f8
 NiceBlueColour 0x561238
 NiceRedColour 0x561714
 g_unk0x56fa28 0x56fa28
@@ -113,10 +90,8 @@ sNetRec::sNetRec() -  # 0x409190 (the shared empty constructor) is annotated as 
 cCheckPointObjectInfo::~cCheckPointObjectInfo() -  # 0x479030 again (shared bare ret).
 sVec2::sVec2() 0x409190
 sVec3C::sVec3C() -  # 0x409190 (the shared empty constructor) is annotated as sVec2::sVec2.
-g_unk0x554508 - [8]
 CUnknown::NonDelegatingAddRef() 0x4a04d0
 CUnknown::NonDelegatingRelease() 0x4a04f0
-g_unk0x554470 0x554470
 ?FUN_004b0fc0@cSoundUnk0x34@@QAEXXZ 0x4b0fc0 keep  # cSoundUnk0x34::FUN_004b0fc0: not referenced by our code, but names a call target in the original
 ?Render@cRenderGroupCacheC@@UAEXXZ 0x4bd900 keep  # cRenderGroupCacheC::Render: not referenced by our code, but names a call target in the original
 cBonusAIObject::VTable0x54() -  # 0x41c3f0 is cMenuManager::GetObjectSize (frontend.cpp; this slot points at the same folded body): unannotated.

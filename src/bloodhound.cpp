@@ -225,7 +225,7 @@ void cWeaponBloodhound::UseWeapon()
 	m_matrix = m_rot;
 	SetPos(*m_unk0x190->GetPosition());
 	{
-		cEffectFlares* list = g_unk0x55449c->m_pFXFlares;
+		cEffectFlares* list = gTheGameManager.m_pEffectsManager->m_pFXFlares;
 		sFlareDesc flare;
 		flare.m_attach = this;
 		flare.m_pos = cWeaponBloodhound::m_FlareOffset;
@@ -247,7 +247,7 @@ void cWeaponBloodhound::DeactivateWeapon()
 	m_flags.FUN_inline_SetFlag(2);
 	m_unk0x4e8->StopSound();
 	if (m_unk0x1e8 != -1) {
-		g_unk0x55449c->m_pFXFlares->StopFlare(m_unk0x1e8);
+		gTheGameManager.m_pEffectsManager->m_pFXFlares->StopFlare(m_unk0x1e8);
 		m_unk0x1e8 = -1;
 	}
 	m_unk0x4cc = 0;
@@ -277,7 +277,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		SetRot(rot);
 		m_matrix = m_rot;
 		m_unk0x1d8 = cWeaponBloodhound::m_LaunchStartVel;
-		cAIObject* entity = g_unk0x554474->m_unk0x68->GetAIObject(FUN_inline_Mobile(m_unk0x190));
+		cAIObject* entity = gTheGameManager.m_pRaceManager->m_unk0x68->GetAIObject(FUN_inline_Mobile(m_unk0x190));
 		m_unk0x4c4 = entity->m_section;
 		m_unk0x4c8 = entity->m_quad;
 		m_unk0x188 = 2;
@@ -334,7 +334,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		}
 		break;
 	case 5:
-		((cBhEffects*) g_unk0x55449c->m_pExplosionManager)->Initiate(&m_pos, 1.5f, 3);
+		((cBhEffects*) gTheGameManager.m_pEffectsManager->m_pExplosionManager)->Initiate(&m_pos, 1.5f, 3);
 		m_unk0x4ec->StartSound();
 		DeactivateWeapon();
 	}
@@ -462,7 +462,7 @@ void cWeaponBloodhound::Render()
 		cb[0] = (unsigned char) (cb[0] * alpha >> 8);
 		cb[3] = (unsigned char) (cb[3] * alpha >> 8);
 		if (m_unk0x1e8 != -1) {
-			g_unk0x55449c->m_pFXFlares->SetBrightness(m_unk0x1e8, m_unk0x1f0);
+			gTheGameManager.m_pEffectsManager->m_pFXFlares->SetBrightness(m_unk0x1e8, m_unk0x1f0);
 		}
 
 		if (m_unk0x1ec > 0.0f) {
@@ -534,7 +534,7 @@ static inline void BhAddTwice(Vector& p_v, const Vector& p_d)
 // FUNCTION: LEGORACERS2 0x482de0
 int cWeaponBloodhound::TrackTarget()
 {
-	cAISupervisor* ai = g_unk0x554474->m_unk0x68;
+	cAISupervisor* ai = gTheGameManager.m_pRaceManager->m_unk0x68;
 	cGeneralMobile* target = 0;
 	if (m_unk0x4cc != 0) {
 		if (m_unk0x4cc->m_unk0xd8 & 0x80) {

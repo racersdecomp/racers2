@@ -124,7 +124,7 @@ inline void cLegoWheel::FUN_inline_FlameTrails(cLegoCar* car, cLegoRacer* params
 			mat = driver->m_pRenderObject->m_rot;
 			Vector dir = mat.FUN_inline_GetColumn(1);
 			if (dir.m_y > 0.25f) {
-				((cEffectFlameTrails*) g_unk0x55449c->m_pFlameTrails)->DropTrail(groundPoint, dir, (cAtomPhysics*) (cMobilePhysics*) this, fast);
+				((cEffectFlameTrails*) gTheGameManager.m_pEffectsManager->m_pFlameTrails)->DropTrail(groundPoint, dir, (cAtomPhysics*) (cMobilePhysics*) this, fast);
 			}
 		}
 	}
@@ -522,7 +522,7 @@ void cLegoTyreMarks::AddSkidding(const Vector& p_pos, const Vector& p_dir, const
 	unsigned int g = (base.m_g * alpha) >> 8;
 	unsigned int b = (base.m_b * alpha) >> 8;
 	unsigned int a = (base.m_a * alpha) >> 8;
-	cEffectSkidmarks* trails = (cEffectSkidmarks*) g_unk0x55449c->m_pSkidmarks;
+	cEffectSkidmarks* trails = (cEffectSkidmarks*) gTheGameManager.m_pEffectsManager->m_pSkidmarks;
 	if (m_unk0x00 == -1) {
 		m_unk0x00 = trails->StartSkidmark(m_unk0x0c, pos, p_dir, cBGRA(r, g, b, a));
 		return;
@@ -534,7 +534,7 @@ void cLegoTyreMarks::AddSkidding(const Vector& p_pos, const Vector& p_dir, const
 void cLegoTyreMarks::StopSkidding()
 {
 	if (m_unk0x00 != -1) {
-		((cEffectSkidmarks*) g_unk0x55449c->m_pSkidmarks)->CloseSkidmark(m_unk0x00);
+		((cEffectSkidmarks*) gTheGameManager.m_pEffectsManager->m_pSkidmarks)->CloseSkidmark(m_unk0x00);
 	}
 }
 
@@ -542,7 +542,7 @@ void cLegoTyreMarks::StopSkidding()
 void cLegoTyreMarks::StopIceCracks()
 {
 	if (m_unk0x04 != -1) {
-		((cEffectSkidmarks*) g_unk0x55449c->m_pIceCracks)->CloseSkidmark(m_unk0x04);
+		((cEffectSkidmarks*) gTheGameManager.m_pEffectsManager->m_pIceCracks)->CloseSkidmark(m_unk0x04);
 	}
 }
 
@@ -581,7 +581,7 @@ void cLegoTyreMarks::AddIceCracks(const Vector& p_pos, const Vector& p_dir)
 	float bits01 = cRandom::GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f;
 	float flicker = bits01 - 0.5f;
 	float life = m_unk0x08 - flicker * m_unk0x08 * 0.4f;
-	cEffectSkidmarks* trails = (cEffectSkidmarks*) g_unk0x55449c->m_pIceCracks;
+	cEffectSkidmarks* trails = (cEffectSkidmarks*) gTheGameManager.m_pEffectsManager->m_pIceCracks;
 	if (m_unk0x04 == -1) {
 		m_unk0x04 = trails->StartSkidmark(life, p_pos, p_dir, colour);
 		return;

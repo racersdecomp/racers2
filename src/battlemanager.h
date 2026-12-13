@@ -14,7 +14,7 @@ struct sBattleSlot {
 	int m_rank;    // 0x08 1 = best, -1 = not ranked yet
 };
 
-// The "Battle Manager" (g_unk0x554478, member 0x80 of the Game Manager): runs a battle mode round
+// The "Battle Manager" (gTheGameManager.m_pBattleManager, member 0x80 of the Game Manager): runs a battle mode round
 // (last car standing). It has no factory; the Game Manager creates it. The state machine:
 // 0 start the round, 1 intro (5 s), 2 wait 1 s, 3 play (until all but one are out), 4 show the
 // result (5 s), 5 wait for the network session, 6 wait for a button, 7 and 8 finished.

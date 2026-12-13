@@ -1,7 +1,7 @@
 #ifndef GAMENET_H
 #define GAMENET_H
 
-#include "gmglobals.h"
+#include "gamemanager.h"
 #include "chatbox.h"
 #include "objectlist.h"
 #include "terrain.h"
@@ -264,6 +264,6 @@ public:
 };
 
 // The Game Manager member at 0x5544b0 (pNetControl) is this session.
-inline cNetworkControl* FUN_inline_Session() { return g_unk0x5544b0; }
+inline cNetworkControl* FUN_inline_Session() { return gTheGameManager.m_pNetControl; }
 
 #endif // GAMENET_H

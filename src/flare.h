@@ -1,7 +1,7 @@
 #ifndef FLARE_H
 #define FLARE_H
 
-#include "gmglobals.h"
+#include "gamemanager.h"
 
 #include "effectsmanager.h"
 #include "flarelist.h"
@@ -61,7 +61,7 @@ public:
 			flare.m_color.m_bytes.m_b = params->m_b;
 			flare.m_color.m_bytes.m_a = params->m_a;
 			flare.m_texture = params->m_unk0x48;
-			cEffectFlares* list = g_unk0x55449c->m_pFXFlares;
+			cEffectFlares* list = gTheGameManager.m_pEffectsManager->m_pFXFlares;
 			m_handle = list->StartFlare(flare);
 		}
 
@@ -73,7 +73,7 @@ public:
 		cObject::ShutDownObject();
 
 		if (m_handle != -1) {
-			cUnk0x55449c* owner = g_unk0x55449c;
+			cUnk0x55449c* owner = gTheGameManager.m_pEffectsManager;
 			if (owner) {
 				cEffectFlares* list = owner->m_pFXFlares;
 				if (list) {
@@ -126,7 +126,7 @@ public:
 				flare.m_pos = desc->m_placement.m_pos;
 				flare.m_pos.m_x += cosf(angle) * params->m_radius;
 				flare.m_pos.m_z += sinf(angle) * params->m_radius;
-				cEffectFlares* list = g_unk0x55449c->m_pFXFlares;
+				cEffectFlares* list = gTheGameManager.m_pEffectsManager->m_pFXFlares;
 				m_handles[i] = list->StartFlare(flare);
 			}
 		}
@@ -138,9 +138,9 @@ public:
 	{
 		cObject::ShutDownObject();
 
-		if (m_handles[0] != -1 && g_unk0x55449c && g_unk0x55449c->m_pFXFlares) {
+		if (m_handles[0] != -1 && gTheGameManager.m_pEffectsManager && gTheGameManager.m_pEffectsManager->m_pFXFlares) {
 			for (int i = 0; i < m_count; i++) {
-				g_unk0x55449c->m_pFXFlares->StopFlare(m_handles[i]);
+				gTheGameManager.m_pEffectsManager->m_pFXFlares->StopFlare(m_handles[i]);
 				m_handles[i] = -1;
 			}
 		}

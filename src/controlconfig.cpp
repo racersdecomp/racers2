@@ -429,7 +429,7 @@ wchar_t* cControllerConfig::GetUnicodeStringFromMapping(eDeviceType p_type, cons
 		return result;
 	}
 
-	int language = ((sCtlResources*) g_unk0x554470)->m_language;
+	int language = ((sCtlResources*) gTheGameManager.m_pSecondaryManager)->m_language;
 	sKeyMap* map = g_keyMapsTable;
 	for (int i = 0; (int) map < (int) &g_keyMapsTable[28]; i++, map++) {
 		if (map->m_key == index) {
@@ -625,7 +625,7 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 		}
 
 		if (HasOtherPlayerAlreadyMappedThisButton(pressed, kind, type) != 0 || pressed >= count ||
-		    pressed == g_unk0x554470->m_pControls->GetPauseButton(type)) {
+		    pressed == gTheGameManager.m_pSecondaryManager->m_pControls->GetPauseButton(type)) {
 			if (input->m_buttons == 0 && input->m_nav == 0) {
 				return 0;
 			}
@@ -794,7 +794,7 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 				dev = m_index;
 			}
 
-			((cGameManager*) &g_unk0x5543f8)->SetDefaultControllerMappings((sControllerConfig*) &m_config, m_config.m_mode, dev);
+			gTheGameManager.SetDefaultControllerMappings((sControllerConfig*) &m_config, m_config.m_mode, dev);
 			SetUpOptions();
 			p_out = 0;
 			break;
@@ -1091,7 +1091,7 @@ void cControllerConfig::HighlightOption(int p_index, int p_on)
 	cTextString* text = m_texts[p_index];
 	cBGRA colour;
 	if (p_on != 0) {
-		if ((~((sCtlPlayerState*) g_unk0x5544a8)->m_flags & 1) == 0) {
+		if ((~((sCtlPlayerState*) gTheGameManager.m_pMenuManager)->m_flags & 1) == 0) {
 			colour = *(const cBGRA*) &NiceRedColour;
 		}
 		else {

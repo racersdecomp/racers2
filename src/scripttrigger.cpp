@@ -153,7 +153,7 @@ int cScriptTrigger::UpdateObject(float p_dt)
 // FUNCTION: LEGORACERS2 0x47ec70
 void cScriptTrigger::Activate()
 {
-	cStoryManager* checker = g_unk0x554484;
+	cStoryManager* checker = gTheGameManager.m_pStoryManager;
 	int arg = m_cutscene1->m_unk0xad8;
 	void* player = cTriggerManager::Instance()->m_unk0x5c;
 	if (arg != 0) {

@@ -37,7 +37,7 @@ struct sObjectDescMember {
 
 // Model cache: cModel, cModelCache, ModelTracker (model.h).
 
-// Particle spawner at g_unk0x55449c->m_unk0x64: cExplosionManager::InitiateVolanicBoulder (effectsmanager.h).
+// Particle spawner at gTheGameManager.m_pEffectsManager->m_unk0x64: cExplosionManager::InitiateVolanicBoulder (effectsmanager.h).
 
 
 // SIZE 0xc4

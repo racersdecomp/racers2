@@ -5,7 +5,6 @@
 
 #include "stubs.h"
 #include "objectfactory.h"
-#include "gmglobals.h"
 #include "gamemanager.h"
 
 extern cObjectFactory* g_unk0x543590; // cCarAIObject
@@ -46,7 +45,7 @@ extern cObjectFactory* g_unk0x5478f8; // cShootingStars
 // FUNCTION: LEGORACERS2 0x49a490
 void FUN_0049a490()
 {
-	g_unk0x5543f8.FUN_00479030();
+	gTheGameManager.FUN_00479030();
 	g_unk0x543590->GetVersionNum();
 	g_unk0x543578->GetVersionNum();
 	g_unk0x53fb90->GetVersionNum();

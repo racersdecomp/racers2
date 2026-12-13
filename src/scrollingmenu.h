@@ -128,7 +128,7 @@ enum {
 	ROW_LOOP = 0x1c    // the list wraps around
 };
 
-// The object that hands out the menu's camera is the Game Manager's cHudResources (g_unk0x554470,
+// The object that hands out the menu's camera is the Game Manager's cHudResources (gTheGameManager.m_pSecondaryManager,
 // hudwidget.h); the effects in m_unk0x1e60 are cCarDisplay (carbrickdisplay.h, 0x46a2e0 - 0x46a8e0).
 
 // Hide / show an object the way the menu does.

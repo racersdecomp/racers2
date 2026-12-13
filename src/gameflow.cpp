@@ -46,9 +46,9 @@
 #include "gamemanager.h"
 
 
-inline void IQuiteEnjoyedThatSoLetsDoItAgain() { g_unk0x5544b0->IQuiteEnjoyedThatSoLetsDoItAgain(); }
-inline void LetsGoNextRaceDriverTypePeople() { g_unk0x5544b0->LetsGoNextRaceDriverTypePeople(); }
-inline void ThatsItManGameOverManGameOver() { g_unk0x5544b0->ThatsItManGameOverManGameOver(); }
+inline void IQuiteEnjoyedThatSoLetsDoItAgain() { gTheGameManager.m_pNetControl->IQuiteEnjoyedThatSoLetsDoItAgain(); }
+inline void LetsGoNextRaceDriverTypePeople() { gTheGameManager.m_pNetControl->LetsGoNextRaceDriverTypePeople(); }
+inline void ThatsItManGameOverManGameOver() { gTheGameManager.m_pNetControl->ThatsItManGameOverManGameOver(); }
 
 
 // Compiler-generated static initialisers of this unit: 0x426d40/0x426d50 (2 pi, maths.h),
@@ -439,7 +439,7 @@ void cSecondaryManager::SetSoundQuality()
 // FUNCTION: LEGORACERS2 0x4279b0
 void cSecondaryManager::Begin()
 {
-	if (g_unk0x554460 == 0) {
+	if (gTheGameManager.m_bootVideosPlayed == 0) {
 		if (DoCDCheck(0)) {
 			GfSave()->PlayBootVideos();
 		}
@@ -467,7 +467,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 	m_pControls->ReadSecondaryControllerData(-1);
 	m_pMouseControl->Update(m_pControls->MouseControlData);
 	if (m_pControls->AnyControllerActivity()) {
-		g_unk0x5544c0->ResetTimer();
+		gTheGameManager.m_pDemoManager->ResetTimer();
 	}
 
 	switch (m_secState) {
@@ -477,7 +477,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 		}
 		else {
 			StartFrontEnd(-1);
-			if (g_unk0x5544b0->m_mode != 3) {
+			if (gTheGameManager.m_pNetControl->m_mode != 3) {
 				RestartMenu();
 			}
 			else {
@@ -523,7 +523,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 					RestartMenu();
 				}
 				else {
-					StartCarBuilder(~((cGfMenuF*) g_unk0x5544a8)->m_activePlayers & 1, ((sGfRace*) gpRaceData)->m_unk0x0c);
+					StartCarBuilder(~((cGfMenuF*) gTheGameManager.m_pMenuManager)->m_activePlayers & 1, ((sGfRace*) gpRaceData)->m_unk0x0c);
 				}
 			}
 			else {
@@ -538,7 +538,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 		if (answer == 1) {
 			m_pCarBuilder->End();
 			if (((sGfRace*) gpRaceData)->m_unk0x04) {
-				cGfMenuF* menu = ((cGfMenuF*) g_unk0x5544a8);
+				cGfMenuF* menu = ((cGfMenuF*) gTheGameManager.m_pMenuManager);
 				if (((sGfRace*) gpRaceData)->m_unk0x00 == 1 && (~menu->m_activePlayers & 1) == 0) {
 					if (((sGfRace*) gpRaceData)->m_unk0x0c == 0) {
 						menu->SetNextActivePlayers(2);
@@ -549,7 +549,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 					}
 				}
 				else {
-					g_unk0x554484->NotifySecondariesHaveFinished();
+					gTheGameManager.m_pStoryManager->NotifySecondariesHaveFinished();
 					menu->ClearMenuStack();
 					FinishFrontEnd(1);
 					m_secState = 9;
@@ -562,7 +562,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 		else if (answer == 2) {
 			m_pCarBuilder->End();
 			if (((sGfRace*) gpRaceData)->m_unk0x04) {
-				StartCharacterBuilder(~((cGfMenuF*) g_unk0x5544a8)->m_activePlayers & 1);
+				StartCharacterBuilder(~((cGfMenuF*) gTheGameManager.m_pMenuManager)->m_activePlayers & 1);
 			}
 			else {
 				RestartMenu();
@@ -582,12 +582,12 @@ int cSecondaryManager::UpdateObject(float p_time)
 		if (((sGfRace*) gpRaceData)->m_unk0x04) {
 			m_videoName.m_name[0] = 0;
 			int slot = ((sGfRace*) gpRaceData)->m_unk0x0c;
-			if (*(int*) g_unk0x554484->GetCarCreationData(0, slot) == 0) {
+			if (*(int*) gTheGameManager.m_pStoryManager->GetCarCreationData(0, slot) == 0) {
 				StartFrontEnd(((sGfRace*) gpRaceData)->m_unk0x0c);
 				StartCarBuilder(0, ((sGfRace*) gpRaceData)->m_unk0x0c);
 			}
 			else {
-				g_unk0x554484->NotifySecondariesHaveFinished();
+				gTheGameManager.m_pStoryManager->NotifySecondariesHaveFinished();
 				m_secState = 9;
 			}
 		}
@@ -608,7 +608,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 void cSecondaryManager::StartMenu(eMenuType p_menu)
 {
 	m_secState = 2;
-	((cGfMenuF*) g_unk0x5544a8)->StartMenu(p_menu, tMenuControlSecondaries);
+	((cGfMenuF*) gTheGameManager.m_pMenuManager)->StartMenu(p_menu, tMenuControlSecondaries);
 	m_pBackGroundManager->SetMode(2);
 	m_pMenuBoxManager->SwitchOnOff(1);
 	m_pCircularThing->SwitchOnOff(1);
@@ -619,7 +619,7 @@ void cSecondaryManager::StartMenu(eMenuType p_menu)
 void cSecondaryManager::RestartMenu()
 {
 	m_secState = 2;
-	((cGfMenuF*) g_unk0x5544a8)->RestartMenu(tMenuControlSecondaries, tMenuTypeInvalid);
+	((cGfMenuF*) gTheGameManager.m_pMenuManager)->RestartMenu(tMenuControlSecondaries, tMenuTypeInvalid);
 	m_pBackGroundManager->SetMode(2);
 	m_pMenuBoxManager->SwitchOnOff(1);
 	m_pCircularThing->SwitchOnOff(1);
@@ -629,20 +629,20 @@ void cSecondaryManager::RestartMenu()
 void cSecondaryManager::StartYesNoSubMenu(const sVec2& p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
 {
 	m_secState = 2;
-	((cGfMenuF*) g_unk0x5544a8)->StartYesNoSubMenu(p_a, p_b, p_c, p_d, p_e, p_f);
+	((cGfMenuF*) gTheGameManager.m_pMenuManager)->StartYesNoSubMenu(p_a, p_b, p_c, p_d, p_e, p_f);
 	m_pMenuBoxManager->SwitchOnOff(1);
 }
 
 // FUNCTION: LEGORACERS2 0x427e90
 int cSecondaryManager::IsYesNoSubMenuActive()
 {
-	return ((cGfMenuF*) g_unk0x5544a8)->m_yesNoSubMenuActive;
+	return ((cGfMenuF*) gTheGameManager.m_pMenuManager)->m_yesNoSubMenuActive;
 }
 
 // FUNCTION: LEGORACERS2 0x427ea0
 int cSecondaryManager::GetLastYesNoSubMenuResult()
 {
-	return ((cGfMenuF*) g_unk0x5544a8)->m_lastYesNoMenuResult;
+	return ((cGfMenuF*) gTheGameManager.m_pMenuManager)->m_lastYesNoMenuResult;
 }
 
 // FUNCTION: LEGORACERS2 0x427eb0
@@ -661,16 +661,16 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 	}
 
 	int idle = 0;
-	cGfMenuF* menu = (cGfMenuF*) g_unk0x5544a8;
+	cGfMenuF* menu = (cGfMenuF*) gTheGameManager.m_pMenuManager;
 	switch (menu->UpdateMenu(p_time, tMenuControlSecondaries, p_a, input)) {
 	case 1:
 		StartTheRace(0);
 		break;
 	case 2:
-		StartCharacterBuilder(~((cGfMenuF*) g_unk0x5544a8)->m_activePlayers & 1);
+		StartCharacterBuilder(~((cGfMenuF*) gTheGameManager.m_pMenuManager)->m_activePlayers & 1);
 		break;
 	case 3:
-		StartCarBuilder(~((cGfMenuF*) g_unk0x5544a8)->m_activePlayers & 1, ((sGfRace*) gpRaceData)->m_unk0x0c);
+		StartCarBuilder(~((cGfMenuF*) gTheGameManager.m_pMenuManager)->m_activePlayers & 1, ((sGfRace*) gpRaceData)->m_unk0x0c);
 		break;
 	case 4:
 		if (m_frontEndStarted) {
@@ -678,7 +678,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		}
 
 		m_secState = 9;
-		g_unk0x554484->NotifySecondariesHaveFinished();
+		gTheGameManager.m_pStoryManager->NotifySecondariesHaveFinished();
 		break;
 	case 5:
 		cSecondaryManager::RequestExitGame();
@@ -698,17 +698,17 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 			gPauseMode.UnpauseGame(0);
 		}
 
-		if (g_unk0x5544b0->m_mode != 3) {
+		if (gTheGameManager.m_pNetControl->m_mode != 3) {
 			IQuiteEnjoyedThatSoLetsDoItAgain();
 		}
 		else if (((sGfRace*) gpRaceData)->m_unk0x08 == 3) {
-			g_unk0x554478->RestartBattle();
+			gTheGameManager.m_pBattleManager->RestartBattle();
 		}
 		else if (((sGfRace*) gpRaceData)->m_unk0x08 == 4) {
-			g_unk0x5544b4->Restart();
+			gTheGameManager.m_pBonusGameManager->Restart();
 		}
 		else {
-			((cGfG554474*) g_unk0x554474)->RestartRace(0);
+			((cGfG554474*) gTheGameManager.m_pRaceManager)->RestartRace(0);
 		}
 
 		idle = 1;
@@ -720,20 +720,20 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 
 		if (((sGfRace*) gpRaceData)->m_unk0x04 != 0) {
 			if (cGameManager::GetGameState() == tGSRace) {
-				((cGfG554474*) g_unk0x554474)->QuitRace(0);
+				((cGfG554474*) gTheGameManager.m_pRaceManager)->QuitRace(0);
 			}
 			else if (cGameManager::GetGameState() == tGSBonus) {
-				g_unk0x5544b4->QuitBonus(0);
+				gTheGameManager.m_pBonusGameManager->QuitBonus(0);
 			}
 		}
 		else if (((sGfRace*) gpRaceData)->m_unk0x08 == 2) {
-			if (g_unk0x5544b0->m_mode != 3) {
+			if (gTheGameManager.m_pNetControl->m_mode != 3) {
 				LetsGoNextRaceDriverTypePeople();
 			}
 			else {
 				sGfRace* race = ((sGfRace*) gpRaceData);
 				int index = race->m_unk0x1a70;
-				((cGfG554474*) g_unk0x554474)->NextRace(race->m_unk0x1a78[index], race->m_unk0x1aa0[index],
+				((cGfG554474*) gTheGameManager.m_pRaceManager)->NextRace(race->m_unk0x1a78[index], race->m_unk0x1aa0[index],
 									race->m_unk0x1ac8[index]);
 			}
 		}
@@ -746,16 +746,16 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 			GfFoyer()->QuitFoyer();
 		}
 		else if (cGameManager::GetGameState() == tGSRace) {
-			((cGfG554474*) g_unk0x554474)->QuitRace(0);
+			((cGfG554474*) gTheGameManager.m_pRaceManager)->QuitRace(0);
 		}
 		else if (cGameManager::GetGameState() == tGSBonus) {
-			g_unk0x5544b4->QuitBonus(0);
+			gTheGameManager.m_pBonusGameManager->QuitBonus(0);
 		}
 
 		idle = 1;
 		break;
 	case 0xb:
-		g_unk0x5544b4->CheckForNewRecordTime();
+		gTheGameManager.m_pBonusGameManager->CheckForNewRecordTime();
 		idle = 1;
 		break;
 	case 0xc:
@@ -763,7 +763,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 			gPauseMode.UnpauseGame(0);
 		}
 
-		((cGfG554474*) g_unk0x554474)->RestartRace(1);
+		((cGfG554474*) gTheGameManager.m_pRaceManager)->RestartRace(1);
 		idle = 1;
 		break;
 	case 0xd: {
@@ -772,20 +772,20 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		}
 
 		eGameStateType mode = cGameManager::GetGameState();
-		if (g_unk0x5544b0->m_mode != 3) {
+		if (gTheGameManager.m_pNetControl->m_mode != 3) {
 			ThatsItManGameOverManGameOver();
 		}
 		else if (mode == tGSBattle) {
-			g_unk0x554478->QuitBattle();
+			gTheGameManager.m_pBattleManager->QuitBattle();
 		}
 		else if (mode == tGSRace) {
-			((cGfG554474*) g_unk0x554474)->QuitRace(1);
+			((cGfG554474*) gTheGameManager.m_pRaceManager)->QuitRace(1);
 		}
 		else if (mode == tGSFoyer) {
 			GfFoyer()->QuitFoyer();
 		}
 		else if (mode == tGSBonus) {
-			g_unk0x5544b4->QuitBonus(1);
+			gTheGameManager.m_pBonusGameManager->QuitBonus(1);
 		}
 
 		idle = 1;
@@ -836,7 +836,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 				if (m_loadSaveSuccess != 0) {
 					if (m_secState == 3) {
 						if (((sGfRace*) gpRaceData)->m_unk0x04 != 0) {
-							g_unk0x554484->StartLoadedAdventure();
+							gTheGameManager.m_pStoryManager->StartLoadedAdventure();
 						}
 						else {
 							SetUpStuffAfterLoadingGameData();
@@ -848,7 +848,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 					}
 				}
 
-				((cGfMenuF*) g_unk0x5544a8)->NotifyLoadSaveHasFinished(m_loadSaveSuccess);
+				((cGfMenuF*) gTheGameManager.m_pMenuManager)->NotifyLoadSaveHasFinished(m_loadSaveSuccess);
 				m_pMessageBox->End();
 				m_secState = 2;
 			}
@@ -892,7 +892,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 // FUNCTION: LEGORACERS2 0x428540
 void cSecondaryManager::FUN_00428540()
 {
-	char* save = (char*) g_unk0x554484;
+	char* save = (char*) gTheGameManager.m_pStoryManager;
 	*(sGfBlockA*) &LoadSaveDataBuffer = *(sGfBlockA*) ((sGfSettings*) gpGameData);
 	g_unk0x569b1c = *(sGfBlockB*) (save + 0x1e34);
 	g_unk0x569b18 = CalculateCheckSum((unsigned char*) &LoadSaveDataBuffer, 0x7fb8);
@@ -915,7 +915,7 @@ int cSecondaryManager::FUN_004285a0()
 		return 0;
 	}
 
-	return g_unk0x554484->NewStoryWorldAvailable((const sSaveData*) &g_unk0x569b1c);
+	return gTheGameManager.m_pStoryManager->NewStoryWorldAvailable((const sSaveData*) &g_unk0x569b1c);
 }
 
 // FUNCTION: LEGORACERS2 0x428620
@@ -1077,7 +1077,7 @@ void cSecondaryManager::SetRaceData()
 	for (i = 0; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
 		if (GfPlayer(i)->m_type == 1 && pad < 2) {
 			GfPlayer(i)->m_unk0x1c = gpGameData->m_unk0xa8[pad];
-			gpGameData->m_controllerMappings[pad].MapController((cControlSink*) g_unk0x5544e8[i]);
+			gpGameData->m_controllerMappings[pad].MapController((cControlSink*) gTheGameManager.m_pControllers[i]);
 			pad++;
 		}
 		else {
@@ -1106,7 +1106,7 @@ void cSecondaryManager::SetRaceData()
 		sGfPlayer* player = GfPlayer(i);
 		if (player->m_type == 1) {
 			if (((sGfRace*) gpRaceData)->m_unk0x04 != 0) {
-				cCarUpgradeAwards* sub = &g_unk0x554484->m_medals;
+				cCarUpgradeAwards* sub = &gTheGameManager.m_pStoryManager->m_medals;
 				player->m_unk0x334[1] = sub->GetUpgradeValue(0);
 				player->m_unk0x334[2] = sub->GetUpgradeValue(1);
 				player->m_unk0x334[3] = sub->GetUpgradeValue(2);
@@ -1203,13 +1203,13 @@ void cSecondaryManager::ChooseCars()
 			}
 			else {
 				if (((sGfRace*) gpRaceData)->m_unk0x04) {
-					cStoryManager* save = g_unk0x554484;
+					cStoryManager* save = gTheGameManager.m_pStoryManager;
 					player->m_color = *(sCharacterInfo*) save->GetCharacter(i != 0, *((int*) player->m_unk0x334));
 					if (((sGfRace*) gpRaceData)->m_unk0x08 == 4 && ((sGfRace*) gpRaceData)->m_unk0x0c == 0) {
 						player->m_car = *m_pCarCreationData[0x2d];
 					}
 					else {
-						player->m_car = *(sBrickCreationWrapper*) g_unk0x554484->GetCarCreationData(i != 0, ((sGfRace*) gpRaceData)->m_unk0x0c);
+						player->m_car = *(sBrickCreationWrapper*) gTheGameManager.m_pStoryManager->GetCarCreationData(i != 0, ((sGfRace*) gpRaceData)->m_unk0x0c);
 					}
 				}
 			}
@@ -1234,7 +1234,7 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 	// 0x53eef4 (PS2 XalaxRacerNPCs$)
 	static int XalaxRacerNPCs[8] = { 53, 54, 55, 56, 57, 58, 59, 60 };
 
-	cGfG554494* characters = (cGfG554494*) g_unk0x554494;
+	cGfG554494* characters = (cGfG554494*) gTheGameManager.m_pBodypartManager;
 	int base = FirstCarsPerWorld[((sGfRace*) gpRaceData)->m_unk0x0c];
 	int count = NumCarsPerWorld[((sGfRace*) gpRaceData)->m_unk0x0c];
 	int i;
@@ -1466,7 +1466,7 @@ void cSecondaryManager::LoadGame()
 	m_secState = 4;
 	m_loadSaveState = 1;
 	if (((sGfRace*) gpRaceData)->m_unk0x04) {
-		g_unk0x554484->FUN_00411740();
+		gTheGameManager.m_pStoryManager->FUN_00411740();
 	}
 
 	for (int i = 0; i < 0x277c; i++) {
@@ -1558,7 +1558,7 @@ int cSecondaryManager::FUN_00429620(const sDisplayMode* p_mode)
 
 	int unit = -1;
 	if (m_frontEndStarted) {
-		unit = g_unk0x554488->FUN_inline_Entry(0xb2)->m_page;
+		unit = gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(0xb2)->m_page;
 	}
 
 	cRenderer* display = gpRenderer;
@@ -1660,7 +1660,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	gpRenderer->SetVideoRAMScheme(((sGfSettings*) gpGameData)->m_unk0x21c);
 	gpRenderer->SetLoadingState(0);
 	g_overlayManager.SetNumLayersOnTop(2);
-	cLoadingScreensManager* progress = g_unk0x5544cc;
+	cLoadingScreensManager* progress = gTheGameManager.m_pLoadingScreensManager;
 	progress->Begin(1);
 	if (gpRenderer->SetLoadingState(2) == 0) {
 		cSecondaryManager::RequestExitGame();
@@ -1671,21 +1671,21 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	m_pCamera->SetCameraActive();
 	cSoundInterface::GetSoundSystem(1)->ListenerAdd((String24*) ((char*) m_pCamera + 0x10), m_pCamera);
 	cSoundInterface::GetSoundSystem(1)->MasterSetReverb(0.0f, 0.0f);
-	if (g_unk0x5544bc) {
-		g_unk0x5544bc->Reset();
+	if (gTheGameManager.m_pReverbAreaManager) {
+		gTheGameManager.m_pReverbAreaManager->Reset();
 	}
 
 	cMobilePhysics::ChangeGravity(0.0f);
 	GfSave()->LoadEverPresentThings(1);
 	progress->FUN_00502a10(0.05f);
 	progress->Update(0);
-	g_unk0x554488->LoadMouseCursorTextures();
+	gTheGameManager.m_pOverlayTextureManager->LoadMouseCursorTextures();
 	progress->FUN_00502a10(0.1f);
 	progress->Update(0);
-	((cGfG554494*) g_unk0x554494)->CacheAllTheThingsThatNeedCaching();
+	((cGfG554494*) gTheGameManager.m_pBodypartManager)->CacheAllTheThingsThatNeedCaching();
 	progress->FUN_00502a10(0.2f);
 	progress->Update(0);
-	g_unk0x554490->LoadNPCs(-1);
+	gTheGameManager.m_pNPCTextManager->LoadNPCs(-1);
 	progress->FUN_00502a10(0.3f);
 	progress->Update(0);
 
@@ -1770,14 +1770,14 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	m_pUniqueBlocksManager = new cLegoUniqueBlocks((sObjectDesc*) &bricks, (sUniqueBricksInit*) bricks.m_name0x60);
 	m_pUniqueBlocksManager->InitialiseObject();
 
-	m_pCarBuilder->Initialise(g_unk0x5544c4->m_pFonts[1], p_world);
+	m_pCarBuilder->Initialise(gTheGameManager.m_pFontManager->m_pFonts[1], p_world);
 	progress->FUN_00502a10(0.8f);
 	progress->Update(0);
 	if (p_world == -1) {
-		m_pCharacterBuilder->Initialise(g_unk0x5544c4->m_pFonts[1]);
+		m_pCharacterBuilder->Initialise(gTheGameManager.m_pFontManager->m_pFonts[1]);
 		progress->FUN_00502a10(0.9f);
 		progress->Update(0);
-		g_unk0x554488->FUN_00435b40(0);
+		gTheGameManager.m_pOverlayTextureManager->FUN_00435b40(0);
 		progress->FUN_00502a10(0.95f);
 		progress->Update(0);
 		m_pBackGroundManager->Begin();
@@ -1788,7 +1788,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	cSoundInterface::GetSoundSystem(1)->UpLoadAllSounds();
 	progress->FUN_00502a10(1.0f);
 	progress->Update(0);
-	g_unk0x5544cc->End();
+	gTheGameManager.m_pLoadingScreensManager->End();
 	if (gpRenderer->SetLoadingState(2) == 0) {
 		cSecondaryManager::RequestExitGame();
 	}
@@ -1842,7 +1842,7 @@ void cSecondaryManager::FinishFrontEnd(int p_a)
 			DestroyLanguageStrings();
 			m_pCircularThing->End();
 			m_pBackGroundManager->End();
-			g_unk0x554488->RemovePlayerFaceTextures(0);
+			gTheGameManager.m_pOverlayTextureManager->RemovePlayerFaceTextures(0);
 			m_pCharacterBuilder->Destroy();
 		}
 
@@ -1882,13 +1882,13 @@ void cSecondaryManager::FinishFrontEnd(int p_a)
 			}
 		}
 
-		g_unk0x554490->DestroyNPCs(-1);
-		((cGfG554494*) g_unk0x554494)->TrashAllTheThingsThatNeedTrashing();
-		g_unk0x554488->RemoveMouseCursorTextures();
+		gTheGameManager.m_pNPCTextManager->DestroyNPCs(-1);
+		((cGfG554494*) gTheGameManager.m_pBodypartManager)->TrashAllTheThingsThatNeedTrashing();
+		gTheGameManager.m_pOverlayTextureManager->RemoveMouseCursorTextures();
 		GfSave()->DestroyEverPresentThings(1);
 		cSoundInterface::GetSoundSystem(1)->ListenerRemove(m_pCamera);
 		m_pCamera->m_cameraIsActive = 0;
-		g_unk0x5544c0->Sleep();
+		gTheGameManager.m_pDemoManager->Sleep();
 		cSoundInterface::GetSoundSystem(1)->UpdateSoundSystem(-1);
 		cSoundInterface::GetSoundSystem(1)->FlushCache(0);
 	}
@@ -1954,8 +1954,8 @@ void cSecondaryManager::LoadStuffNeededForCDCheck()
 {
 	cRenderer* display = gpRenderer;
 	display->SetLoadingState(0);
-	g_unk0x5543f8.m_pFontManager->LoadFonts(tLegoFontModeBootCDCheck);
-	g_unk0x5544ac->LoadTextures();
+	gTheGameManager.m_pFontManager->LoadFonts(tLegoFontModeBootCDCheck);
+	gTheGameManager.m_pSpecialCharManager->LoadTextures();
 	m_pCamera->SetCameraActive();
 	display = gpRenderer;
 	if (display->SetLoadingState(2) == 0) {
@@ -1967,8 +1967,8 @@ void cSecondaryManager::LoadStuffNeededForCDCheck()
 void cSecondaryManager::DestroyStuffNeededForCDCheck()
 {
 	m_pCamera->m_cameraIsActive = 0;
-	g_unk0x5544ac->UnloadTextures();
-	g_unk0x5543f8.m_pFontManager->DestroyFonts(tLegoFontModeBootCDCheck);
+	gTheGameManager.m_pSpecialCharManager->UnloadTextures();
+	gTheGameManager.m_pFontManager->DestroyFonts(tLegoFontModeBootCDCheck);
 }
 
 // FUNCTION: LEGORACERS2 0x42a770
@@ -1981,8 +1981,8 @@ void cSecondaryManager::StartTheRace(int p_a)
 		SetRaceData();
 	}
 
-	g_unk0x554450 = tGSLoadWorld;
-	g_unk0x554454 = 0;
+	gTheGameManager.m_gameState = tGSLoadWorld;
+	gTheGameManager.m_waiting = 0;
 	m_secState = 9;
 	if (p_a) {
 		m_pBackGroundManager->SetMode(0);
@@ -2014,7 +2014,7 @@ sGfRaceCar* cSecondaryManager::InformRaceHasFinished()
 		((sGfRace*) gpRaceData)->m_unk0x1a70++;
 		break;
 	case 6:
-		g_unk0x554484->InformRaceResult((sUnk0x554474Sub0x70*) result);
+		gTheGameManager.m_pStoryManager->InformRaceResult((sUnk0x554474Sub0x70*) result);
 		return result;
 	}
 
@@ -2207,7 +2207,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 		}
 	}
 
-	int result = g_unk0x5543f8.FUN_0040a6d0();
+	int result = gTheGameManager.FUN_0040a6d0();
 	if (p_a) {
 		if (result) {
 			cTextString** texts = (cTextString**) m_numAvailableScreenReses;
@@ -2223,7 +2223,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 		else {
 			if (m_numAvailableScreenReses[0] == 0) {
 				sTextStringProps desc;
-				desc.m_font = g_unk0x5544c4->m_pFonts[1];
+				desc.m_font = gTheGameManager.m_pFontManager->m_pFonts[1];
 				desc.m_layer = 0xf;
 				m_numAvailableScreenReses[0] = (int) g_overlayManager.GetTextString(desc, -1);
 				m_numAvailableScreenReses[1] = (int) g_overlayManager.GetTextString(desc, -1);

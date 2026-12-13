@@ -2,8 +2,7 @@
 #define BONUSGAME_H
 
 #include "bonussupport.h"
-#include "gmglobals.h"
-#include "gamemanager.h" // sPlayerName, sGameSettings (the record table)
+#include "gamemanager.h"
 
 #include "objectlist.h"
 #include "unk554490.h"
@@ -15,14 +14,14 @@ class cSoundVoice;
 
 class cWalkerSkeleton; // skelmobile.h
 typedef cWalkerSkeleton cBonusPerson; // (bonussupport.h)
-// The object behind g_unk0x554490 is cNPCTextManager (voiceplayer.h).
+// The object behind gTheGameManager.m_pNPCTextManager is cNPCTextManager (voiceplayer.h).
 
 // Unit 0x4964d0 - 0x4982a0: the base class of the bonus games ("cBonusGame" is a guess; the name
 // of its vtable 0x534574 is unknown) and its shared HUD, state machine and pickup handling. The
 // derived games (0x495480 ..., 0x4985e0 ...) live in other units. The unit starts with the
 // maths.h 2 pi initialiser (0x4964d0 / 0x4964e0).
 
-// g_unk0x554490: cUnk0x554490 (unk554490.h).
+// gTheGameManager.m_pNPCTextManager: cUnk0x554490 (unk554490.h).
 
 // The racer the bonus games drive: cLegoNormalRacer (unk447190.h; PS2 cBonusGameManager::m_pRacer).
 class cLegoNormalRacer;
@@ -30,11 +29,11 @@ class cLegoNormalRacer;
 
 
 
-// g_unk0x554480 is the HUD manager cHUDManager (hud.h; m_positions at 0x64 is its cHUDPositions).
+// gTheGameManager.m_pHUDManager is the HUD manager cHUDManager (hud.h; m_positions at 0x64 is its cHUDPositions).
 
 
-// g_unk0x554470: cSecondaryManager (cutscene.h). g_unk0x554484: cUnk0x554484 (startlights.h).
-// g_unk0x5544a0: cSecondaryEffectsManager (its m_targetScore is the cEffectScreenFades). FUN_0047f990 returns the
+// gTheGameManager.m_pSecondaryManager: cSecondaryManager (cutscene.h). gTheGameManager.m_pStoryManager: cUnk0x554484 (startlights.h).
+// gTheGameManager.m_pSecondaryEffectsManager: cSecondaryEffectsManager (its m_targetScore is the cEffectScreenFades). FUN_0047f990 returns the
 // cEventList (cBonusSound, bonussupport.h).
 
 
@@ -169,7 +168,7 @@ public:
 
 int GetNumberOfRacers(int p_index);
 
-inline cLegoFontManager* FUN_inline_FontHolder() { return g_unk0x5544c4; }
+inline cLegoFontManager* FUN_inline_FontHolder() { return gTheGameManager.m_pFontManager; }
 struct sGameSettings; // gamesettings.h
 extern sGameSettings* gpGameData;
 extern float TimeGateValues[]; // warning times (bonusgame.cpp)

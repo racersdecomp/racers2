@@ -501,7 +501,7 @@ void cScrollingMenu::Hide()
 void cScrollingMenu::SetUpCamera()
 {
 	if (m_upCamera == -1) {
-		m_upCamera = g_unk0x554470->GetCamera3D(*((cObject**) &m_camera));
+		m_upCamera = gTheGameManager.m_pSecondaryManager->GetCamera3D(*((cObject**) &m_camera));
 	}
 
 	sDisplayOptions* options = gpDisplayChars;
@@ -529,7 +529,7 @@ void cScrollingMenu::SetUpCamera()
 void cScrollingMenu::ReturnCamera()
 {
 	if (m_upCamera != -1) {
-		g_unk0x554470->ReturnCamera3D(*((cObject**) &m_camera), m_upCamera);
+		gTheGameManager.m_pSecondaryManager->ReturnCamera3D(*((cObject**) &m_camera), m_upCamera);
 		m_camera = 0;
 		m_upCamera = -1;
 	}
@@ -857,7 +857,7 @@ void cScrollingMenu::MoveDown(int p_row)
 				break;
 			}
 
-			if (g_unk0x554470->m_state != 6 && p_row == -1) {
+			if (gTheGameManager.m_pSecondaryManager->m_state != 6 && p_row == -1) {
 				m_table[target][ROW_PARENT] = m_row;
 			}
 
@@ -1305,7 +1305,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				int index = p_item->m_unk0x48;
 				if (index != -1) {
 					sCarBuilderEntry* entry = &WheelData[index];
-					cCarBuilderManager* cb = g_unk0x554470->m_pCarBuilder; // first link of the chain loads before the argument (author habit A4)
+					cCarBuilderManager* cb = gTheGameManager.m_pSecondaryManager->m_pCarBuilder; // first link of the chain loads before the argument (author habit A4)
 					int wheel = cb->GetStoredWheelModel(entry->m_type);
 					if (wheel != 0) {
 						Quaternion flip;
@@ -1411,7 +1411,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 			if (p_item->m_values[dir] >= 0) {
 				if (m_texts[m_numTexts] == 0) {
 					sTextStringProps desc;
-					desc.m_font = g_unk0x5544c4->m_pFonts[1];
+					desc.m_font = gTheGameManager.m_pFontManager->m_pFonts[1];
 					desc.m_layer = 3;
 					m_texts[m_numTexts] = g_overlayManager.GetTextString(desc, -1);
 				}

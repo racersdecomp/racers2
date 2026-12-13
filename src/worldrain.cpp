@@ -284,7 +284,7 @@ int cWorldRain::Update()
 	}
 
 	if (m_outside == 1) {
-		m_outside = g_unk0x5544bc->IsOutsideAllAreas(m_owner);
+		m_outside = gTheGameManager.m_pReverbAreaManager->IsOutsideAllAreas(m_owner);
 	}
 	if (m_outside == 1) {
 		if (m_intensity < 1.0f) {
@@ -551,7 +551,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 	if (side.m_x * side.m_x + side.m_z * side.m_z == 0.0f) {
 		side = Vector(1.0f, 0.0f, 1.0f);
 	}
-	if (g_unk0x554470->m_pCheatDetector->m_active & 0x400) {
+	if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & 0x400) {
 		side = Vector(0.0f, -1.0f, 0.0f);
 	}
 	side.Normalise();
@@ -706,7 +706,7 @@ void cWorldRain::SetupRainDrops()
 		m_outside = ((int*) cOcclusionDeterminer::pOcclusionDeter)[3] != 1;
 	}
 	if (m_outside == 1) {
-		cReverbAreaManager* areas = g_unk0x5544bc;
+		cReverbAreaManager* areas = gTheGameManager.m_pReverbAreaManager;
 		cCamera* owner = m_owner;
 		m_outside = areas->IsOutsideAllAreas(owner);
 	}

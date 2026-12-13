@@ -4,7 +4,7 @@
 
 #include "engineconsts.h"
 #include "frontend.h"
-#include "gmglobals.h"
+#include "gamemanager.h"
 #include "mousecursor.h"
 #include "spritedescv.h"
 #include "hudgraphics.h"
@@ -81,7 +81,7 @@ const sVec2 CircularThingShadowOffsetMult(0.015f, 0.04f);
 
 inline cTextureRect* FUN_inline_Template(int p_index)
 {
-	return g_unk0x554488->FUN_inline_Entry(p_index);
+	return gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(p_index);
 }
 
 // FUNCTION: LEGORACERS2 0x4122d0
@@ -121,7 +121,7 @@ void cCircularThing::ShutDown()
 {
 	ReturnOverlays(1, 1, 1);
 	if (m_TexturesLoaded) {
-		g_unk0x554488->RemoveSecondaryCircularThingTextures();
+		gTheGameManager.m_pOverlayTextureManager->RemoveSecondaryCircularThingTextures();
 		m_TexturesLoaded = 0;
 	}
 }
@@ -131,7 +131,7 @@ void cCircularThing::Begin()
 {
 	if (!m_TexturesLoaded) {
 		m_TexturesLoaded = 1;
-		g_unk0x554488->LoadSecondaryCircularThingTextures();
+		gTheGameManager.m_pOverlayTextureManager->LoadSecondaryCircularThingTextures();
 	}
 }
 
@@ -141,7 +141,7 @@ void cCircularThing::End()
 	ReturnOverlays(1, 1, 1);
 	if (m_TexturesLoaded) {
 		m_TexturesLoaded = 0;
-		g_unk0x554488->RemoveSecondaryCircularThingTextures();
+		gTheGameManager.m_pOverlayTextureManager->RemoveSecondaryCircularThingTextures();
 	}
 }
 
@@ -150,7 +150,7 @@ void cCircularThing::End()
 // FUNCTION: LEGORACERS2 0x4123e0
 void cCircularThing::GrabOverlays(int p_fade)
 {
-	cOverlayTextureManager* entries = g_unk0x554488;
+	cOverlayTextureManager* entries = gTheGameManager.m_pOverlayTextureManager;
 	sOverlayProps desc;
 	desc.m_transparency = 7;
 	desc.m_mode = 1;
@@ -249,7 +249,7 @@ void cCircularThing::ReturnOverlays(int p_centre, int p_main, int p_fade)
 void cCircularThing::Update(float p_time)
 {
 	if (m_enabled && m_TexturesLoaded) {
-		cMenuManager* frontEnd = g_unk0x5544a8;
+		cMenuManager* frontEnd = gTheGameManager.m_pMenuManager;
 		eMenuType selection = frontEnd->m_target;
 		int entry = frontEnd->m_depth;
 		int idx;
@@ -565,7 +565,7 @@ int cCircularThing::SetUpIconsForMenu(eMenuType p_mode)
 
 	ReturnOverlays(0, 1, 0);
 	GrabOverlays(0);
-	cOverlayTextureManager* entries = g_unk0x554488;
+	cOverlayTextureManager* entries = gTheGameManager.m_pOverlayTextureManager;
 	for (i = 0; i < 6; i++) {
 		if (m_IconAngles[i] != -1.0f) {
 			if (m_icons[i]) {

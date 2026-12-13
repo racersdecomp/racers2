@@ -68,7 +68,7 @@ public:
 
 };
 
-// The effects manager's cExplosionManager (flare.h: g_unk0x55449c->m_unk0x64) with the spawner this unit calls.
+// The effects manager's cExplosionManager (flare.h: gTheGameManager.m_pEffectsManager->m_unk0x64) with the spawner this unit calls.
 class cTBEffects : public cExplosionManager {
 };
 

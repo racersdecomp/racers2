@@ -29,7 +29,7 @@ int cCinematicGameInterfaceLR2::GetNumViewports()
 // FUNCTION: LEGORACERS2 0x45c370
 int cCinematicGameInterfaceLR2::GetViewportCamera(int p_slot)
 {
-	return g_unk0x5544dc[p_slot];
+	return ((int*) gTheGameManager.m_pCameras)[p_slot];
 }
 
 // Fill p_entries with one candidate shot per player: the player's car is the followed object, the

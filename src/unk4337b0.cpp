@@ -63,7 +63,7 @@ void cLoadingScreensManager::Begin(int LoadingSecondaries)
 	else {
 		m_worldLoading = gpRaceData->m_unk0x0c;
 	}
-	((cUnk0x478bc0*) g_unk0x5544a0->m_pScreenFades)->ScreenFade(0, 0);
+	((cUnk0x478bc0*) gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades)->ScreenFade(0, 0);
 	m_loadProgress = 0;
 	m_time = 0;
 	int i = 5;
@@ -83,7 +83,7 @@ void cLoadingScreensManager::Begin(int LoadingSecondaries)
 		p[4] = 0;
 		i--;
 	} while (i != 0);
-	g_unk0x554488->LoadLoadingScreenTextures(m_worldLoading);
+	gTheGameManager.m_pOverlayTextureManager->LoadLoadingScreenTextures(m_worldLoading);
 	InitialiseOverlays();
 }
 
@@ -101,7 +101,7 @@ void cLoadingScreensManager::End()
 		p--;
 		i--;
 	} while (i != 0);
-	g_unk0x554488->RemoveLoadingScreenTextures(m_worldLoading);
+	gTheGameManager.m_pOverlayTextureManager->RemoveLoadingScreenTextures(m_worldLoading);
 }
 
 // FUNCTION: LEGORACERS2 0x4339e0
@@ -124,7 +124,7 @@ void cLoadingScreensManager::Update(int Begin)
 		UpdateBricks(DeltaTime);
 		SetOverlayPositions();
 		if (gpRenderer->BeginRendering() == 1) {
-			g_unk0x554470->m_pCamera->Use();
+			gTheGameManager.m_pSecondaryManager->m_pCamera->Use();
 			g_overlayManager.RenderOverlay(0);
 			gpRenderer->FinishRendering();
 			gpRenderer->DisplayBackSurface();
@@ -183,7 +183,7 @@ void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 // FUNCTION: LEGORACERS2 0x433c50
 void cLoadingScreensManager::InitialiseOverlays()
 {
-	cOverlayTextureManager* table = g_unk0x554488;
+	cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
 	cOverlay** ppOverlay;
 	sVec2 Pos;
 	sOverlayProps OverlayProps;

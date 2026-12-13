@@ -243,7 +243,7 @@ void cLegoCheatDetector::CheckForCheatsActivated()
 // FUNCTION: LEGORACERS2 0x4178a0
 void cLegoCheatDetector::ActivateCheat(int p_cheat)
 {
-	if (gpRaceData->m_unk0x04 != 0 && g_unk0x554484->ActivateCheat(p_cheat) != 0) {
+	if (gpRaceData->m_unk0x04 != 0 && gTheGameManager.m_pStoryManager->ActivateCheat(p_cheat) != 0) {
 		goto notify;
 	}
 	switch (p_cheat) {
@@ -295,7 +295,7 @@ void cLegoCheatDetector::ActivateCheat(int p_cheat)
 		return;
 	}
 notify:
-	cUnk0x554470Vtbl* ui = (cUnk0x554470Vtbl*) g_unk0x554470->m_pSounds[4]; // 0x164: a sound voice of the game flow
+	cUnk0x554470Vtbl* ui = (cUnk0x554470Vtbl*) gTheGameManager.m_pSecondaryManager->m_pSounds[4]; // 0x164: a sound voice of the game flow
 	ui->StopSound();
 	ui->StartSound();
 }

@@ -2,7 +2,7 @@
 #include "smokeparticles.h"
 
 #include "boulderspitter.h"
-#include "flare.h" // g_unk0x55449c
+#include "flare.h" // gTheGameManager.m_pEffectsManager
 #include "mathmacros.h"
 #include "random.h"
 
@@ -35,7 +35,7 @@ void cEffectCarSmoke::Shutdown()
 // FUNCTION: LEGORACERS2 0x470190
 int cEffectCarSmoke::Update()
 {
-	cEffectWind* camera = g_unk0x55449c->m_pFXWind;
+	cEffectWind* camera = gTheGameManager.m_pEffectsManager->m_pFXWind;
 	Vector oldPos = camera->GetOldWindVel();
 	Vector newPos = camera->GetWindVel();
 
@@ -151,7 +151,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector& p_pos, float p_life, unsigned in
 
 	node->m_texture = cTextureRect(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
-	cEffectsManager* effects = g_unk0x55449c;
+	cEffectsManager* effects = gTheGameManager.m_pEffectsManager;
 	Vector* offset = effects->m_pFXWind->GetGust(3.0f);
 	Vector v = *offset;
 	v.m_y = v.m_y + 0.01f;

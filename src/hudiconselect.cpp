@@ -57,12 +57,12 @@ cMiniFigSelect::cMiniFigSelect()
 void cMiniFigSelect::ShutDown()
 {
 	if (m_cameraHandle != -1) {
-		g_unk0x554470->ReturnCamera3D(*((cObject**) &m_camera), m_cameraHandle);
+		gTheGameManager.m_pSecondaryManager->ReturnCamera3D(*((cObject**) &m_camera), m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 
 	if (m_spriteHandle != -1) {
-		g_unk0x554470->ReturnMiniFig(m_sprite, m_spriteHandle);
+		gTheGameManager.m_pSecondaryManager->ReturnMiniFig(m_sprite, m_spriteHandle);
 		m_spriteHandle = -1;
 	}
 
@@ -78,9 +78,9 @@ void cMiniFigSelect::Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p
 	m_unk0x48 = p_flag;
 	m_count = 0;
 	m_current = 0;
-	cHudResources* figs = g_unk0x554470;
+	cHudResources* figs = gTheGameManager.m_pSecondaryManager;
 	m_spriteHandle = figs->GetMiniFig(m_sprite);
-	cHudResources* cams = g_unk0x554470;
+	cHudResources* cams = gTheGameManager.m_pSecondaryManager;
 	m_cameraHandle = cams->GetCamera3D(*((cObject**) &m_camera));
 	m_size = MiniFigViewPortSize;
 	m_size *= p_scale;
@@ -171,12 +171,12 @@ void cMiniFigSelect::End()
 
 	cMenuItem::End();
 	if (m_cameraHandle != -1) {
-		g_unk0x554470->ReturnCamera3D(*((cObject**) &m_camera), m_cameraHandle);
+		gTheGameManager.m_pSecondaryManager->ReturnCamera3D(*((cObject**) &m_camera), m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 
 	if (m_spriteHandle != -1) {
-		g_unk0x554470->ReturnMiniFig(m_sprite, m_spriteHandle);
+		gTheGameManager.m_pSecondaryManager->ReturnMiniFig(m_sprite, m_spriteHandle);
 		m_spriteHandle = -1;
 	}
 
@@ -257,12 +257,12 @@ int cMiniFigSelect::GetMiniFigInfo(sHudIconEntry& p_out)
 void cMiniFigSelect::SetUpLights()
 {
 	if (m_sceneHandle == -1) {
-		m_sceneHandle = g_unk0x554470->GetAmbientLight(m_scene);
+		m_sceneHandle = gTheGameManager.m_pSecondaryManager->GetAmbientLight(m_scene);
 	}
 
 	for (int i = 0; i < 2; i++) {
 		if (m_lightHandles[i] == -1) {
-			cHudResources* res = g_unk0x554470;
+			cHudResources* res = gTheGameManager.m_pSecondaryManager;
 			m_lightHandles[i] = res->GetDirectionalLight(m_lights[i]);
 		}
 	}
@@ -287,13 +287,13 @@ void cMiniFigSelect::SetUpLights()
 void cMiniFigSelect::RemoveLights()
 {
 	if (m_sceneHandle != -1) {
-		g_unk0x554470->ReturnAmbientLight(m_scene, m_sceneHandle);
+		gTheGameManager.m_pSecondaryManager->ReturnAmbientLight(m_scene, m_sceneHandle);
 		m_sceneHandle = -1;
 	}
 
 	for (int i = 0; i < 2; i++) {
 		if (m_lightHandles[i] != -1) {
-			g_unk0x554470->ReturnDirectionalLight(m_lights[i], m_lightHandles[i]);
+			gTheGameManager.m_pSecondaryManager->ReturnDirectionalLight(m_lights[i], m_lightHandles[i]);
 			m_lightHandles[i] = -1;
 		}
 	}

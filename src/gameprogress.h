@@ -99,7 +99,7 @@ typedef sSaveDataT<sSaveRecord> sSaveData;
 class cGoldenBrick;
 class cBonusVortex;
 
-// The other objects this unit uses are Game Manager members (gmglobals.h): 0x554470 cHudResources,
+// The other objects this unit uses are Game Manager members (gamemanager.h): 0x554470 cHudResources,
 // 0x554474 cRaceManager (startlights.h; +0x70 -> sUnk0x554474Sub0x70), 0x55447c cFoyerManager
 // (foyerhotspot.h), 0x554480 cHUDManager (hud.h), 0x554490 cNPCTextManager (voiceplayer.h). The game state
 // (0x53e3c0) is terrain.h sGameState: its player slots at 0x4c hold the record at +0x20, the colour
@@ -111,7 +111,7 @@ typedef sUnk0x554474Sub0x70 sProgressUnk70;
 enum eStoryScript { tStoryScriptNone = -1, tStoryScript0 = 0, tStoryScript1 = 1, tStoryScript2 = 2, tStoryScript3 = 3, tStoryScript4 = 4, tStoryScript5 = 5, tStoryScript6 = 6 };
 // UNSURE-ENUM (hsolve4): stages 1..6 (PlayStoryContinuationScript cases, GetFoyerTarget 1 <= stage <= 6), -1 none; 0 kept
 
-// The Game Manager's m_unk0x8c (g_unk0x554484).
+// The Game Manager's m_unk0x8c (gTheGameManager.m_pStoryManager).
 // The saved game. The block at 0x1e34 is the backup of the one at 0. SIZE 0x3c74
 class cStoryManager : public sSaveData {
 public:

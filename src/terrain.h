@@ -83,7 +83,7 @@ struct sGameState {
 
 typedef sGameState sUnk0x53e3c0;
 
-// The initialised pointer at 0x53e3c0 = &g_unk0x5543f8 + 0x80ec (inside the Game Manager,
+// The initialised pointer at 0x53e3c0 = &gTheGameManager + 0x80ec (inside the Game Manager,
 // gamemanager.h; defined in gamemgr.cpp).
 extern sGameState* gpRaceData;
 

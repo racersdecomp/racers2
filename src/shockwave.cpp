@@ -178,7 +178,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 			if (m_unk0x6a4 >= m_ShockBuildTime) {
 				m_unk0x188 = 3;
 				m_unk0x6a4 = 0;
-				g_unk0x55449c->m_pCameraShaker->StartGlobalShake(m_ShockFireTime, 10.0f, 0);
+				gTheGameManager.m_pEffectsManager->m_pCameraShaker->StartGlobalShake(m_ShockFireTime, 10.0f, 0);
 				cUnk0x48View* model = ((cUnk0x48View*) m_unk0x190->GetCurrentMobile()->m_pRenderObject);
 				// effectspawner.cpp types the 5th argument int (0x3c23d70a = 0.01f) and the last one int (a position).
 				cBGRA orange(0xffff4000);
@@ -187,9 +187,9 @@ int cWeaponShockwave::UpdateObject(float p_time)
 				up.m_x = 0;
 				up.m_y = 1.0f;
 				up.m_z = 0;
-				((cExplosionManager*) g_unk0x55449c->m_pExplosionManager)->InitiateBlastRing(*((Vector*) &up), 2.5f, 15.0f, 3.0f, 0.01f, yellow, orange, &model->m_pos);
+				((cExplosionManager*) gTheGameManager.m_pEffectsManager->m_pExplosionManager)->InitiateBlastRing(*((Vector*) &up), 2.5f, 15.0f, 3.0f, 0.01f, yellow, orange, &model->m_pos);
 				cBGRA spark(0xffffff00);
-				((cExplosionManager*) g_unk0x55449c->m_pExplosionManager)->InitiateScreenFlash(spark, (Vector*) &pos, 2.0f, 500.0f);
+				((cExplosionManager*) gTheGameManager.m_pEffectsManager->m_pExplosionManager)->InitiateScreenFlash(spark, (Vector*) &pos, 2.0f, 500.0f);
 				m_sparks.Shutdown();
 				m_unk0x6b4->StartSound();
 				break;

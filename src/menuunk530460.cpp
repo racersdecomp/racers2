@@ -258,7 +258,7 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 		n = session->m_unk0x27f4;
 		int rank = session->m_unk0x27f8;
 		if (n >= 0 && n < 5 && rank >= 1 && rank <= 5) {
-			m_sprite->SetTextureRect(*g_unk0x554488->FUN_inline_Entry(262 + n));
+			m_sprite->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(262 + n));
 			m_sprite->SetVisibility(1);
 			int base;
 			switch (n) {
@@ -361,7 +361,7 @@ void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sVec2& p_min, sVec2& p_max)
 		p_max.m_y = tmax.m_y;
 	}
 
-	float width = g_unk0x5544a8->GetMaxTrackNameWidth(-1, text) * k_unk0x530434;
+	float width = gTheGameManager.m_pMenuManager->GetMaxTrackNameWidth(-1, text) * k_unk0x530434;
 	tmin = *(sPoint2*) &text->m_desc.m_pos;
 	tmin.m_x -= width * 0.5f;
 	tmax = tmin;

@@ -3,7 +3,7 @@
 
 #include "aitrack.h"
 
-#include "gmglobals.h"
+#include "gamemanager.h"
 #include "textureblend.h"
 #include "aicommon.h"
 #include "aiinput.h"
@@ -71,7 +71,7 @@ struct sAIMessage {
 
 // 0x554484 is the cStoryManager (gameprogress.h, used directly); 0x5544b4 bonusgame.h's cBonusGameManager, viewed here.
 class cBonusGameManager;
-inline cAIOverlay* FUN_inline_AIOverlay() { return (cAIOverlay*) g_unk0x5544b4; }
+inline cAIOverlay* FUN_inline_AIOverlay() { return (cAIOverlay*) gTheGameManager.m_pBonusGameManager; }
 // 0x56ec44 / 0x56ec48 / 0x56ec4c: the strongest sound being played, its volume and the object
 
 
@@ -396,6 +396,6 @@ public:
 
 // The preallocated descriptions and the objects of the players.
 // 0x5544dc is cinematicmanager.h's int array.
-inline cObject** FUN_inline_AIPlayers() { return (cObject**) g_unk0x5544dc; }
+inline cObject** FUN_inline_AIPlayers() { return (cObject**) gTheGameManager.m_pCameras; }
 
 #endif // AISUPERVISOR_H

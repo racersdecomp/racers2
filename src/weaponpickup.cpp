@@ -5,7 +5,7 @@
 #include "descinit.h"
 #include "engineconsts.h"
 #include "eventnames.h"
-#include "gmglobals.h"
+#include "gamemanager.h"
 #include "terrain.h"
 #include "soundmanager.h"
 #include <math.h>
@@ -93,7 +93,7 @@ void cWeaponPickup::InitialiseObject()
 
 	cGeneralStatic::InitialiseObject();
 	cObject::m_radius = 1.0f;
-	g_unk0x5544a4->RegisterPickup(this);
+	gTheGameManager.m_pWeaponsManager->RegisterPickup(this);
 	m_flags.FUN_inline_SetBits((m_flags.FUN_inline_Bits() & 0xffe05fff) | 0x4000);
 	m_child->InitialiseObject();
 	FUN_004b9830((cCollisionObject*) *(int*) ((char*) m_child + 0x60));
@@ -258,7 +258,7 @@ void cWeaponPickup::UpdateFloatingBrick(float p_dt)
 void cWeaponPickup::Render()
 {
 	if (IsVisible() != 0) {
-		g_unk0x5544a4->RenderPickupBand(this);
+		gTheGameManager.m_pWeaponsManager->RenderPickupBand(this);
 	}
 }
 

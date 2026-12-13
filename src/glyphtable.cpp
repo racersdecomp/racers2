@@ -94,7 +94,7 @@ void cSpecialCharManager::Initialise()
 		} while (*src++ != 0);
 		wchar_t* text;
 		dst = str->m_text;
-		cLocalisationStringsManager* loc = g_unk0x55446c;
+		cLocalisationStringsManager* loc = gTheGameManager.m_pLocalisationStringsManager;
 		if (loc->GetString(sdef->m_string, text)) {
 			do {
 				*dst++ = *text;

@@ -337,7 +337,7 @@ void cNetworkControl::ProcessClient(float p_time)
 			}
 
 			SendPingResponse();
-			g_unk0x5544a8->PopMenu(1, 1);
+			gTheGameManager.m_pMenuManager->PopMenu(1, 1);
 			return;
 		}
 
@@ -376,14 +376,14 @@ void cNetworkControl::ProcessClient(float p_time)
 	case 10:
 		if (m_unk0x2a88 != 0) {
 			if (FUN_inline_NetSettings()->m_unk0x08 == 3) {
-				g_unk0x554478->QuitBattle();
+				gTheGameManager.m_pBattleManager->QuitBattle();
 			}
 			else {
-				g_unk0x554474->QuitRace(1);
+				gTheGameManager.m_pRaceManager->QuitRace(1);
 			}
 
 			SendPingResponse();
-			g_unk0x5544a8->PopMenu(1, 1);
+			gTheGameManager.m_pMenuManager->PopMenu(1, 1);
 			break;
 		}
 
@@ -577,7 +577,7 @@ void cNetworkControl::MaintainPlayerData(float p_time)
 					if (id == gpNetworkManager->GetHostPlayerGameID() && m_mode == 2) {
 						if (m_clientState == 4) {
 							SendPingResponse();
-							g_unk0x5544a8->PopMenu(1, 1);
+							gTheGameManager.m_pMenuManager->PopMenu(1, 1);
 							sVec2 pos(0.5f, 0.5f);
 							FUN_inline_Unk554470()->m_pMessageBox->Begin(0x10c, pos, 0.8f);
 							m_timer = 5.0f;

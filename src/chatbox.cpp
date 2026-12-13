@@ -144,12 +144,12 @@ void cChatHandler::AddMyLine()
 	} msg;
 	char reply[4];
 
-	g_unk0x5544b0->m_unk0x2a84 = 0;
+	gTheGameManager.m_pNetControl->m_unk0x2a84 = 0;
 
 	if (m_lines[0].m_text[0] != 0) {
 		msg.m_flag = 1;
 
-		cNetworkControl* state = g_unk0x5544b0;
+		cNetworkControl* state = gTheGameManager.m_pNetControl;
 		int found = state->FUN_inline_FindPlayer(m_playerId);
 		wchar_t* name = state->FUN_inline_GetPlayerName(found)->m_name;
 		int i;

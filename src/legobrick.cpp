@@ -139,7 +139,7 @@ void cCarBrickManager::InitialiseObject()
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		m_unk0x64 = (cLegoCarBrick**) mm->GetMemory(m_unk0x5c->m_count * 4, "array of GM ptrs for carbricks");
 		cLegoCarBrick** bricks = m_unk0x64;
-		cLegoUniqueBlocks* unique = g_unk0x554498;
+		cLegoUniqueBlocks* unique = gTheGameManager.m_pUniqueBlocksManager;
 		int count = m_unk0x5c->m_count;
 		if (count > 0) {
 			for (int n = 0; n < count; n++, bricks++) {
@@ -309,7 +309,7 @@ void cCarBrickManager::ShutDownObject()
 		}
 		m_unk0x58->m_unk0x29c = 0;
 		cLegoCarBrick** slot = &m_unk0x64[count - 1];
-		cLegoUniqueBlocks* unique = g_unk0x554498;
+		cLegoUniqueBlocks* unique = gTheGameManager.m_pUniqueBlocksManager;
 		if (last >= 0) {
 			int offset = last * 0x14;
 			int remaining = last + 1;
@@ -479,7 +479,7 @@ void cLegoCarBrick::InitialiseObject()
 	m_flags.FUN_inline_SetMask(0xffe03fff, 0x2000);
 	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		if (m_unk0x18c->m_unk0x58->m_unk0x1bc->CanHaveShield() == 1) {
-			g_unk0x5543f8.AddToShieldAnimator(m_pRenderObject, 0);
+			gTheGameManager.AddToShieldAnimator(m_pRenderObject, 0);
 		}
 	}
 }
@@ -488,7 +488,7 @@ void cLegoCarBrick::InitialiseObject()
 void cLegoCarBrick::ShutDownObject()
 {
 	if (m_unk0x18c->m_unk0x58->m_unk0x1bc->CanHaveShield() == 1) {
-		g_unk0x5543f8.RemoveFromShieldAnimator(m_pRenderObject);
+		gTheGameManager.RemoveFromShieldAnimator(m_pRenderObject);
 	}
 	cGeneralMobile::ShutDownObject();
 }
@@ -601,7 +601,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 					m_pRenderObject->SetForcedTexture(params->m_forcedTexture);
 					m_pRenderObject->m_flags |= 0x20;
 					if (*(float*) ((char*) params + 0x1ac) > 0.0f) {
-						g_unk0x5543f8.SetShieldAnimator(m_pRenderObject, params->FUN_inline_GetUnk0x1b0());
+						gTheGameManager.SetShieldAnimator(m_pRenderObject, params->FUN_inline_GetUnk0x1b0());
 					}
 				}
 			}
@@ -668,7 +668,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		rot = spin;
 		((cMobilePhysics*) ((char*) this + 0x58))->SetPos(pos);
 		((cMobilePhysics*) ((char*) this + 0x58))->SetRot(rot);
-		g_unk0x55449c->m_pFXSparkles->StartSparkle(pos);
+		gTheGameManager.m_pEffectsManager->m_pFXSparkles->StartSparkle(pos);
 	}
 end:
 	return 1;
@@ -810,7 +810,7 @@ void cUnk0x5430f8::FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigC
 		at.m_x += (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
 		at.m_z += (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
 		at.m_y = p_strength * 0.5f + at.m_y;
-		g_unk0x55449c->m_pDustPuffs->MakeDustParticle(at, *(const cBGRA*) p_colour.m_bytes, p_strength, 0.0f);
+		gTheGameManager.m_pEffectsManager->m_pDustPuffs->MakeDustParticle(at, *(const cBGRA*) p_colour.m_bytes, p_strength, 0.0f);
 	}
 }
 

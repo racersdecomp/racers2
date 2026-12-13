@@ -44,7 +44,7 @@ struct sHudVec2 {
 // The select screen's figure (0x429180 hands it out) is a cLegoMiniFig (minifig.h).
 
 // The manager at *0x554470 (the Game Manager's m_unk0x78; ctor 0x426f20, 0x4f8 bytes) is w/g38's
-// cSecondaryManager (gameflow.h, included at the end of this header); cHudResources is its typedef (gmglobals.h).
+// cSecondaryManager (gameflow.h, included at the end of this header); cHudResources is its typedef (gamemanager.h).
 
 // The object at +0x164 of the manager at 0x554470 (w/g11; slots 0x34 / 0x38 are called).
 class cUnk0x554470Vtbl {

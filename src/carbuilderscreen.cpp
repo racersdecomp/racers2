@@ -407,7 +407,7 @@ void cCarBuilderManager::LoadPreBuiltCars()
 	int last = NumCarsPerWorld[m_player] - 1 + first;
 	int n = 0;
 	if (first <= last) {
-		int* src = (int*) g_unk0x554470->m_pCarCreationData;
+		int* src = (int*) gTheGameManager.m_pSecondaryManager->m_pCarCreationData;
 		for (int i = first; i <= last; i++) {
 			m_list[n++] = (void*) src[i];
 			m_countA++;
@@ -577,7 +577,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 			i++;
 		} while (i <= 2);
 	}
-	cMouseControl* mouse = g_unk0x554470->m_pMouseControl;
+	cMouseControl* mouse = gTheGameManager.m_pSecondaryManager->m_pMouseControl;
 	if (mouse) {
 		mouse->SetCursorActive(0);
 	}
@@ -589,7 +589,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	case 0:
 		if (!(m_unk0x10 & 1)) {
 			m_unk0x10 |= 1;
-			g_unk0x554490->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
+			gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
 			m_unk0x18 = 0.0f;
 			break;
 		}
@@ -603,7 +603,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		m_unk0x18 = 0.0f;
 		m_state = 1;
 		m_menuB.Show(m_unk0x279c, 0);
-		g_unk0x554490->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
+		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
 		m_unk0x10 |= 0x10;
 		sound = 0;
 		break;
@@ -699,7 +699,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 						m_menuB.HideText();
 					}
 				}
-				g_unk0x554490->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
+				gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
 			}
 			else if (sel.m_row == 10) {
 				sound = 0;
@@ -723,14 +723,14 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				else {
 					m_state = 3;
 				}
-				g_unk0x554490->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
+				gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
 			}
 			else if (sel.m_row == 0xb) {
 				sound = 0;
 				FUN_00467f80(sel.m_id);
 				m_unk0x24->SetNewCar((sCarBrickData*) &gpGameData->m_garageCars[sel.m_id + m_player * 8], *(Vector*) &CarBuilderCarPosition, *(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f)), 0);
 				m_state = 3;
-				g_unk0x554490->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
+				gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
 			}
 			else {
 			if (sel.m_row == 3) {
@@ -739,7 +739,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				DisableMenuItems();
 				m_menuB.MoveUp();
 				((cBrickManager*) m_object)->DeselectCurrentBrick();
-				g_unk0x554490->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
+				gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
 			}
 			else {
 				sound = 7;
@@ -748,7 +748,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				m_state = 2;
 				m_menuB.HideText();
 			}
-			g_unk0x554490->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
+			gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
 			if (m_object->m_numActive == 1) {
 				m_unk0x10 |= 0x400;
 			}
@@ -763,7 +763,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		else {
 		sound = 5;
 		m_menuB.MoveDown(-1);
-		g_unk0x554490->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
+		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
 		switch (sel.m_unk0x04) {
 		case 1:
 			bSlot = 1;
@@ -807,7 +807,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 						DisableMenuItems();
 					}
 					m_menuB.MoveUp();
-					g_unk0x554490->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
+					gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
 					if (sel.m_row == 9 && (m_unk0x10 & 4) && m_object->m_numActive == 0x14) {
 						((cBrickManager*) m_object)->CycleThruActiveBricks(-1);
 						((cBrickManager*) m_object)->RemoveCurrentBrick();
@@ -827,7 +827,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 					m_state = 2;
 					m_menuB.HideText();
 				}
-				g_unk0x554490->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
+				gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
 			}
 		if (bSlot || bBack || bList) {
 			sMenuSelection sel2;
@@ -896,7 +896,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	case 3:
 		if (!(m_unk0x10 & 2)) {
 			m_unk0x10 |= 2;
-			g_unk0x554490->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
+			gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
 			m_menuB.HideText();
 			m_unk0x18 = 0.0f;
 		}
@@ -909,7 +909,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		break;
 	}
 	if (sound != -1) {
-		cUnk0x554470Vtbl* ui = (cUnk0x554470Vtbl*) g_unk0x554470->m_pSounds[sound];
+		cUnk0x554470Vtbl* ui = (cUnk0x554470Vtbl*) gTheGameManager.m_pSecondaryManager->m_pSounds[sound];
 		if (ui) {
 			ui->StartSound();
 		}
@@ -925,8 +925,8 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 void cCarBuilderManager::End()
 {
 	m_state = -1;
-	if (g_unk0x554490->m_id == 0) {
-		g_unk0x554490->RemoveNPCText(tNPCType0);
+	if (gTheGameManager.m_pNPCTextManager->m_id == 0) {
+		gTheGameManager.m_pNPCTextManager->RemoveNPCText(tNPCType0);
 	}
 	m_object->ClearBrickManager();
 	m_unk0x24->DestroyCar();
@@ -1019,7 +1019,7 @@ void cCarBuilderManager::BuildScrollingMenu()
 
 			int first = FirstCarsPerWorld[world];
 			int last = NumCarsPerWorld[world] - 1 + first;
-			sBrickCreationWrapper** ids = (sBrickCreationWrapper**) g_unk0x554470->m_pCarCreationData;
+			sBrickCreationWrapper** ids = (sBrickCreationWrapper**) gTheGameManager.m_pSecondaryManager->m_pCarCreationData;
 			for (i = first; i <= last; i++) {
 				MakePreBuiltCarMenuItem(i - first, i, ids[i], desc);
 				m_menuB.AddItem(*(sItemDesc*) &desc, mask);
@@ -1251,7 +1251,7 @@ void cCarBuilderManager::GoBackToScrollingMenu()
 	m_menuB.MakeSureCurrentItemIsEnabled();
 	m_object->DeselectCurrentBrick();
 	m_state = 1;
-	g_unk0x554490->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
+	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText3, -1.0f, m_unk0x0c);
 }
 
 // FUNCTION: LEGORACERS2 0x4696e0
@@ -1316,14 +1316,14 @@ struct sCbSliderRect {
 void cCarBuilderManager::SetUpMiniFig()
 {
 	if (m_unk0x27dc == -1) {
-		m_unk0x27dc = g_unk0x554470->GetMiniFig(m_unk0x27d8);
+		m_unk0x27dc = gTheGameManager.m_pSecondaryManager->GetMiniFig(m_unk0x27d8);
 	}
 	sCbSliderRect rect = *(sCbSliderRect*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x370);
 	int head = rect.m_v0;
 	int face = rect.m_v1;
 	int torso = rect.m_v2;
 	int legs = rect.m_v3;
-	char* limits = (char*) g_unk0x554494;
+	char* limits = (char*) gTheGameManager.m_pBodypartManager;
 	int lim0 = *(int*) (limits + 0x458);
 	int lim1 = *(int*) (limits + 0x470);
 	int lim2 = *(int*) (limits + 0x460);
@@ -1352,7 +1352,7 @@ void cCarBuilderManager::SetUpMiniFig()
 void cCarBuilderManager::ReturnMiniFig()
 {
 	if (m_unk0x27dc != -1) {
-		cHudResources* mgr = g_unk0x554470;
+		cHudResources* mgr = gTheGameManager.m_pSecondaryManager;
 		mgr->ReturnMiniFig(m_unk0x27d8, m_unk0x27dc);
 		m_unk0x27d8 = 0;
 		m_unk0x27dc = -1;
@@ -1363,7 +1363,7 @@ void cCarBuilderManager::ReturnMiniFig()
 void cCarBuilderManager::SetUpLights()
 {
 	if (m_unk0x27bc == -1) {
-		m_unk0x27bc = g_unk0x554470->GetAmbientLight(m_unk0x27b8);
+		m_unk0x27bc = gTheGameManager.m_pSecondaryManager->GetAmbientLight(m_unk0x27b8);
 	}
 	m_unk0x27b8->m_desc.m_colour = CarBuilderAmbLightCol;
 	m_unk0x27b8->SetLightInfo();
@@ -1372,7 +1372,7 @@ void cCarBuilderManager::SetUpLights()
 		sLightInit* lt = &CarBuilderDirLightInit[i];
 		cDirectionalLight** ptr = &m_ptrs3[i];
 		if (((int*) ptr)[3] == -1) {
-			((int*) ptr)[3] = g_unk0x554470->GetDirectionalLight(*ptr);
+			((int*) ptr)[3] = gTheGameManager.m_pSecondaryManager->GetDirectionalLight(*ptr);
 			lt->m_direction.Normalise();
 			cDirectionalLight* light = *ptr;
 			light->m_ambient = lt->m_ambient;
@@ -1390,14 +1390,14 @@ void cCarBuilderManager::ReturnLights()
 {
 	for (int i = 2; i >= 0; i--) {
 		if (m_handles3[i] != -1) {
-			cHudResources* mgr = g_unk0x554470;
+			cHudResources* mgr = gTheGameManager.m_pSecondaryManager;
 			mgr->ReturnDirectionalLight(m_ptrs3[i], m_handles3[i]);
 			m_handles3[i] = -1;
 			m_ptrs3[i] = 0;
 		}
 	}
 	if (m_unk0x27bc != -1) {
-		cHudResources* mgr = g_unk0x554470;
+		cHudResources* mgr = gTheGameManager.m_pSecondaryManager;
 		mgr->ReturnAmbientLight(m_unk0x27b8, m_unk0x27bc);
 		m_unk0x27bc = -1;
 		m_unk0x27b8 = 0;
@@ -1408,7 +1408,7 @@ void cCarBuilderManager::ReturnLights()
 void cCarBuilderManager::SetUpCameras()
 {
 	for (int i = 0; i < 2; i++) {
-		m_handles2[i] = g_unk0x554470->GetCamera3D(*((cObject**) &m_handles2[i + 2]));
+		m_handles2[i] = gTheGameManager.m_pSecondaryManager->GetCamera3D(*((cObject**) &m_handles2[i + 2]));
 	}
 	float width = (float) gpDisplayChars->m_width;
 	cCamera* camera = (cCamera*) m_ptrs2[0];
@@ -1440,7 +1440,7 @@ void cCarBuilderManager::ReturnCameras()
 {
 	for (int i = 1; i >= 0; i--) {
 		if (m_handles2[i] != -1) {
-			cHudResources* mgr = g_unk0x554470;
+			cHudResources* mgr = gTheGameManager.m_pSecondaryManager;
 			mgr->ReturnCamera3D(*((cObject**) &m_ptrs2[i]), m_handles2[i]);
 			m_handles2[i] = -1;
 			m_ptrs2[i] = 0;

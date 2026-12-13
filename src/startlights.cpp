@@ -12,7 +12,6 @@
 #include "soundmanager.h"
 #include "racemanager.h"
 #include "terrain.h"
-#include "gmglobals.h"
 #include "gameprogress.h"
 
 #include <math.h>
@@ -408,7 +407,7 @@ void cStartLightsManager::Begin(int p_a)
 		}
 	}
 	else {
-			sStartLightsCars* cars = (sStartLightsCars*) g_unk0x554474->m_unk0x64;
+			sStartLightsCars* cars = (sStartLightsCars*) gTheGameManager.m_pRaceManager->m_unk0x64;
 			m_unk0x58 = cars->m_cars[cars->m_index];
 
 			Matrix matrix = *m_unk0x58->m_pPhysicsObject->GetMatrix();
@@ -456,7 +455,7 @@ int cStartLightsManager::UpdateObject(float p_time)
 {
 	m_unk0xb4 = 1.0f;
 	if (m_unk0xa8 == 0) {
-		sStartLightsCars* cars = (sStartLightsCars*) g_unk0x554474->m_unk0x64;
+		sStartLightsCars* cars = (sStartLightsCars*) gTheGameManager.m_pRaceManager->m_unk0x64;
 		if (cars == 0) {
 			return 0;
 		}
@@ -678,9 +677,9 @@ int cStartOfRace::UpdateObject(float p_time)
 	case 1:
 		m_time = p_time + m_time;
 		if (m_time >= g_k0x52f7b8) {
-			g_unk0x5543f8.SetCamerasActive();
+			gTheGameManager.SetCamerasActive();
 			m_time = 0.0f;
-			if (g_unk0x554474->m_unk0x60 != 0) {
+			if (gTheGameManager.m_pRaceManager->m_unk0x60 != 0) {
 				m_state = 3;
 				RestartTimersAndObjects();
 			}
@@ -781,8 +780,8 @@ void cStartOfRace::End()
 // FUNCTION: LEGORACERS2 0x4107c0
 void cStartOfRace::RestartTimersAndObjects()
 {
-	g_unk0x5543f8.ReinitialiseObjectsAndManagers();
-	int v = g_unk0x554474->m_unk0x60;
+	gTheGameManager.ReinitialiseObjectsAndManagers();
+	int v = gTheGameManager.m_pRaceManager->m_unk0x60;
 	FUN_inline_GetFrameTimer()->ResetTimer(v);
 }
 
@@ -801,7 +800,7 @@ int cStartOfRace::GetStartOfRaceScript()
 		if (gpRaceData->m_unk0x10 == 5) {
 			// The save game is fetched before the argument is evaluated (a pointer value, as an accessor
 			// returns one): the game pointer is then live across the ecx load and cannot share it.
-			cStoryManager* save = g_unk0x554484;
+			cStoryManager* save = gTheGameManager.m_pStoryManager;
 			if (save->HasBossBeenDefeated(gpRaceData->m_unk0x0c) == 0) {
 				return (int) cEventList::GetEventList("boss_intro");
 			}

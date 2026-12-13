@@ -491,11 +491,11 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		if (m_unk0x19c > 5.0f || m_unk0x1a4) {
 			StopFurrow();
 			DeactivateWeapon();
-			((cExplosionManager*) g_unk0x55449c->m_pExplosionManager)->InitiateBlastRing(m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_unk0x1fc, m_unk0x200, 0);
-			((cCorkSpawnerView*) g_unk0x55449c->m_pExplosionManager)->InitiateFireball(&m_pos, 1.0f);
+			((cExplosionManager*) gTheGameManager.m_pEffectsManager->m_pExplosionManager)->InitiateBlastRing(m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_unk0x1fc, m_unk0x200, 0);
+			((cCorkSpawnerView*) gTheGameManager.m_pEffectsManager->m_pExplosionManager)->InitiateFireball(&m_pos, 1.0f);
 
 			if (m_unk0x1a4 && gpRenderer->m_detailLevel >= 4) {
-				((cCorkSpawnerView*) g_unk0x55449c->m_pExplosionManager)->Initiate(&Vector(m_pos.m_x, m_pos.m_y + 1.0f, m_pos.m_z), 1.0f, 0x10);
+				((cCorkSpawnerView*) gTheGameManager.m_pEffectsManager->m_pExplosionManager)->Initiate(&Vector(m_pos.m_x, m_pos.m_y + 1.0f, m_pos.m_z), 1.0f, 0x10);
 			}
 
 			m_unk0x5ac[2]->StartSound();
@@ -531,7 +531,7 @@ void cWeaponCorkScrew::Render()
 void cWeaponCorkScrew::AddFurrow(Vector* p_pos, int p_flag)
 {
 	Vector pos = *p_pos;
-	cCorkTrailView* trails = (cCorkTrailView*) g_unk0x55449c->m_pCorkFurrow;
+	cCorkTrailView* trails = (cCorkTrailView*) gTheGameManager.m_pEffectsManager->m_pCorkFurrow;
 
 	if (m_unk0x204 == -1) {
 		m_unk0x204 = trails->StartSkidmark(1.5f, &pos, &m_unk0x1dc, (unsigned int*) &cBGRA(0x10, 0x10, 0x10, 0x20));
@@ -547,7 +547,7 @@ void cWeaponCorkScrew::AddFurrow(Vector* p_pos, int p_flag)
 void cWeaponCorkScrew::StopFurrow()
 {
 	if (m_unk0x204 != -1) {
-		((cCorkTrailView*) g_unk0x55449c->m_pCorkFurrow)->CloseSkidmark(&m_unk0x204);
+		((cCorkTrailView*) gTheGameManager.m_pEffectsManager->m_pCorkFurrow)->CloseSkidmark(&m_unk0x204);
 		m_unk0x5ac[3]->StopSound();
 	}
 }
@@ -711,7 +711,7 @@ int cWeaponCorkScrew::UpdatePhysics()
 
 		Vector smoke = m_pos;
 		smoke.m_y = smoke.m_y - 0.5f;
-		g_unk0x55449c->m_pDustPuffs->MakeDustParticle(smoke, cBGRA(0x80, 0x80, 0x80, 0x80), 0.5f, jitter + 0.5f);
+		gTheGameManager.m_pEffectsManager->m_pDustPuffs->MakeDustParticle(smoke, cBGRA(0x80, 0x80, 0x80, 0x80), 0.5f, jitter + 0.5f);
 
 		Vector ahead = m_pos;
 		ahead.AddScaled(m_vel, cMobilePhysics::DeltaTime);

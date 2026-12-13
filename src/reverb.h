@@ -3,7 +3,7 @@
 
 #include "soundmanager.h"
 
-#include "gmglobals.h"
+#include "gamemanager.h"
 
 #include "hud.h"
 #include "objectlist.h"
@@ -133,15 +133,15 @@ public:
 	{
 		cObject::InitialiseObject();
 		sReverbInitParams* params = (sReverbInitParams*) m_desc;
-		g_unk0x5544bc->SetDefaultsAndInitialise(params->m_effect, params->m_unk0x50, params->m_unk0x54);
-		g_unk0x5544bc->LeaveArea(0, 1);
+		gTheGameManager.m_pReverbAreaManager->SetDefaultsAndInitialise(params->m_effect, params->m_unk0x50, params->m_unk0x54);
+		gTheGameManager.m_pReverbAreaManager->LeaveArea(0, 1);
 	}
 	// FUNCTION: LEGORACERS2 0x43dda0
 	void ShutDownObject()
 	{
 		cObject::ShutDownObject();
-		if (g_unk0x5544bc) {
-			g_unk0x5544bc->m_currentEffect = gDefaultReverb;
+		if (gTheGameManager.m_pReverbAreaManager) {
+			gTheGameManager.m_pReverbAreaManager->m_currentEffect = gDefaultReverb;
 		}
 
 		cSoundInterface::GetSoundSystem(1)->MasterSetReverb(0, 0);
@@ -150,12 +150,12 @@ public:
 
 inline cReverbArea::~cReverbArea()
 {
-	g_unk0x5544bc->Reset();
+	gTheGameManager.m_pReverbAreaManager->Reset();
 }
 
 inline cReverbGateway::~cReverbGateway()
 {
-	g_unk0x5544bc->Reset();
+	gTheGameManager.m_pReverbAreaManager->Reset();
 }
 
 

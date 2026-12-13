@@ -3,7 +3,7 @@
 
 #include "objectlist.h"
 
-// Unit 0x40b8c0 - 0x40eb60: the "Race Manager" (the Game Manager's member at +0x7c, g_unk0x554474;
+// Unit 0x40b8c0 - 0x40eb60: the "Race Manager" (the Game Manager's member at +0x7c, gTheGameManager.m_pRaceManager;
 // constructor 0x40b9c0, vtable 0x52f740, 0x7c bytes). It is the game mode object of the race
 // itself: it owns the checkpoint supervisor (0x64), the AI supervisor (0x68) and the start lights
 // (0x6c), and its per frame update (0x40bb20) walks the race through its states:

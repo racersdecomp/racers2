@@ -12,7 +12,6 @@
 #include "file.h"
 #include "filecat.h"
 #include "gamemanager.h"
-#include "gmglobals.h"
 #include "name.h"
 #include <string.h>
 #include <stdio.h>
@@ -464,7 +463,7 @@ void cLegoWorld::InitialiseGameObjects(float p_from, float p_to)
 	}
 
 	float pos = p_from;
-	cLoadingScreensManager* progress = g_unk0x5544cc;
+	cLoadingScreensManager* progress = gTheGameManager.m_pLoadingScreensManager;
 	sFrame* frame = m_frames;
 
 	for (int f = NumLayerMasksLoaded; f > 0; f--, frame++) {
@@ -568,7 +567,7 @@ void cLegoRacer2Application::LoadConfigFile()
 	cFileCat::GetFileCat()->FUN_004a2d80(1, 1);
 
 	sFileName path;
-	g_unk0x5543f8.FUN_0040a7d0(path.m_name, 0);
+	gTheGameManager.FUN_0040a7d0(path.m_name, 0);
 	strcat(path.m_name, "\\");
 	strcat(path.m_name, cLegoRacer2Application::m_pConfigFileDirName);
 	strcat(path.m_name, "\\");
@@ -599,7 +598,7 @@ void cLegoRacer2Application::SaveConfigFile()
 	cFileCat::GetFileCat()->FUN_004a2d80(1, 1);
 
 	sFileName path;
-	g_unk0x5543f8.FUN_0040a7d0(path.m_name, 0);
+	gTheGameManager.FUN_0040a7d0(path.m_name, 0);
 	strcat(path.m_name, "\\");
 	strcat(path.m_name, cLegoRacer2Application::m_pConfigFileDirName);
 	CreateDirectoryA(path.m_name, NULL);
