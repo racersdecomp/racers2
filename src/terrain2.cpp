@@ -89,14 +89,7 @@ inline void FUN_inline_Probe(const char* p_name, int* p_found)
 // the four-element loop). That needs about seven more inline call sites later in this function than the plain
 // clamps / min-max below give; the real sites are not identified (rep3 2026-12-08 removed the code-neutral
 // clamp / min-max helpers that stood in for them; the height-map pixels already go through the real
-// cTGABitmap::GetMipMapData(0), rep2).
-// match-only INLINE-PAD: the `!= 0` wrapper InitialiseObject was matched with (PS2 has only the virtual
-// cApplication::IsEditor; one more inline site here).
-static inline int FUN_inline_IsEditor()
-{
-	return cApplication::GetApp()->IsEditor() != 0;
-}
-
+// cTGABitmap::GetMipMapData(0), rep2; the IsEditor() tests are direct virtual calls as on PS2, ipad3).
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::InitialiseObject()
 {
@@ -110,7 +103,7 @@ void cTerrain2::InitialiseObject()
 		m_unk0x4a08->FUN_inline_SetMaterial(m_unk0x4a0c);
 
 		int load = 1;
-		if (FUN_inline_IsEditor()) {
+		if (cApplication::GetApp()->IsEditor()) {
 			load = 0;
 		}
 
@@ -1646,7 +1639,7 @@ void cTerrain2::ApplyOffsetHeights()
 		}
 	}
 	else {
-		if (FUN_inline_IsEditor() != 0) {
+		if (cApplication::GetApp()->IsEditor()) {
 			unsigned short* p = m_unk0x4a88;
 			int x = 0;
 			if (m_width > 0) {
@@ -1666,7 +1659,7 @@ void cTerrain2::ApplyOffsetHeights()
 		}
 	}
 
-	if (FUN_inline_IsEditor() == 0) {
+	if (!cApplication::GetApp()->IsEditor()) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->FreeMemory(m_unk0x4a88);
 		m_unk0x4a88 = 0;
