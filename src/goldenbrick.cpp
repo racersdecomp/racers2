@@ -184,7 +184,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 				cRandom* random = cRandom::GetRandomWrapper();
 				float twoPi = (g_pi * 2.0f);
 				float phi = (random->m_float1.rand() * twoPi); // match-only: one paren layer = T+1, flips the RNG imul operand order
-				float theta = cRandom::GetRandomWrapper()->m_float1.GetScaledRand(TWO_PI);
+				float theta = FUN_inline_NonCriticalScaled(TWO_PI);
 				float sinTheta = sinf(theta);
 
 				Vector offset;

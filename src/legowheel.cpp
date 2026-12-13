@@ -50,6 +50,24 @@ struct sWheelContact {
 	cMobilePhysics* m_b;            // 0x2c
 };
 
+// The suspension's own arithmetic (op64, runtime-verified: replacing these with Vector -= and Vector::Dot changes the
+// race from frame 954, rtgate / rt.sh bisect --state -> 0x44b3d0). The difference is returned by value, so its
+// components stay on the FPU unrounded, and the dot sums (x + z) + y: a distinct computation from Vector::Dot.
+// Names UNSURE.
+inline Vector WheelDelta(const Vector& p_a, const Vector& p_b)
+{
+	Vector r;
+	r.m_x = p_a.m_x - p_b.m_x;
+	r.m_y = p_a.m_y - p_b.m_y;
+	r.m_z = p_a.m_z - p_b.m_z;
+	return r;
+}
+
+inline float WheelDot(const Vector& p_a, const Vector& p_b)
+{
+	return ((p_a.m_x * p_b.m_x) + (p_a.m_z * p_b.m_z)) + (p_a.m_y * p_b.m_y);
+}
+
 // match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
 // sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
 // ipad3: UNKNOWN. 19 sites needed (63.40 without); 19 anywhere after the ground GetWorldPos block gives 92.23+,
@@ -203,9 +221,7 @@ int cLegoWheel::UpdatePhysics()
 	Vector v = p;
 	v += carPos;
 	float limit; // also the friction scale further down: the original reuses one variable (ilsolve merge)
-	Vector toGround = v;
-	toGround -= groundPoint;
-	float compression = toGround.Dot(axis);
+	float compression = WheelDot(WheelDelta(v, groundPoint), axis);
 	if (compression < 0.0f) {
 		compression = 0.0f;
 	}
@@ -223,9 +239,7 @@ int cLegoWheel::UpdatePhysics()
 	Vector groundVel;
 	ground->GetWorldVel(groundVel);
 
-	Vector relVel = v;
-	relVel -= groundVel;
-	float f = ((compression - m_unk0x228) * m_unk0x220) + (relVel.Dot(axis) * m_unk0x224);
+	float f = ((compression - m_unk0x228) * m_unk0x220) + (WheelDot(WheelDelta(v, groundVel), axis) * m_unk0x224);
 	if (f > 0.0f) {
 		if (f > g_unk0x531ae0) {
 			f = 25000.0f;
@@ -282,7 +296,7 @@ int cLegoWheel::UpdatePhysics()
 		sideForce.m_x = (limit = limit / slip) * rel.m_x;
 		sideForce.m_y = rel.m_y * limit;
 		sideForce.m_z = rel.m_z * limit;
-		torque = -(sideForce.Dot(spinAxis) * m_unk0x21c);
+		torque = -(WheelDot(sideForce, spinAxis) * m_unk0x21c);
 	}
 
 	ScaleContact(own);
