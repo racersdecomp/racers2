@@ -3,7 +3,6 @@
 #include "maths.h"
 #include "watersheet.h"
 #include "mathmacros.h"
-#include "engineconsts.h" // g_unk0x52f49c defined here (external)
 
 #include "camera.h"
 #include "memops.h"

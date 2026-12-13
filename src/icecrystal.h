@@ -137,4 +137,7 @@ public:
 
 // 0x576f98 is g_hitAnIceSpike (eventnames.h).
 
+struct sWeaponDescInit;
+extern sWeaponDescInit g_unk0x5740a8;
+
 #endif // ICECRYSTAL_H

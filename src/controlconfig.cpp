@@ -1,6 +1,5 @@
 #include "speedconv.h"
 #include "controlconfig.h"
-#include "engineconsts.h" // g_unk0x52fae0 defined here (external)
 #include "gamemanager.h"
 #include "gameview.h"
 #include "localisation.h"

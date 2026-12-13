@@ -6,5 +6,3 @@
 #include "maths.h"
 
 // Shared pool constant 0x52f2f0 (0.0f), not annotated (tools/shared_constants.txt); other units load it.
-extern const float g_unk0x52f2f0;
-const float g_unk0x52f2f0 = 0.0f;

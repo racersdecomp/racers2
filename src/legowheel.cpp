@@ -34,8 +34,6 @@ const float g_unk0x531ae0 = 25000.0f;
 // GLOBAL: LEGORACERS2 0x531ae4
 const float g_unk0x531ae4 = -0.0001f;
 
-// GLOBAL: LEGORACERS2 0x531ae8
-extern const float g_unk0x531ae8 = -0.001f;
 
 // 0.5 in .data (not const: the initialiser 0x44b2a0 divides by it in memory). Its owning unit is unknown;
 // defined here so the autostub does not make it 0.
@@ -631,10 +629,10 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 	float next = cMobilePhysics::DeltaTime * m_unk0x230 * p_torque + m_unk0x260;
 	if (m_unk0x260 >= 0.001f) {
 		if (next < 0.001f) {
-			next = g_unk0x531ae8;
+			next = -0.001f;
 		}
 	}
-	else if (m_unk0x260 <= g_unk0x531ae8 && next > g_unk0x531ae8) {
+	else if (m_unk0x260 <= -0.001f && next > -0.001f) {
 		next = 0.001f;
 	}
 	m_unk0x260 = next;

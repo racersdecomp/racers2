@@ -1,7 +1,6 @@
 #include "speedconv.h"
 #include "carbuilder.h"
 
-#include "engineconsts.h"
 #include "file.h"
 #include "maths.h"
 #include "carbuilderwheel.h"
@@ -15,6 +14,7 @@
 #include "model.h"
 #include "modelinstance.h"
 #include "soundmanager.h"
+#include "legocar.h"
 
 
 
@@ -71,7 +71,6 @@ inline char ToCellCoord(float p_v, float p_inv)
 unsigned char g_unk0x553640[0x1a4];
 
 // The 36 "peg" objects are plain static objects with the wheel models (legocar.cpp).
-extern sFileName g_wheelModels[];
 
 // WheelData: carbuilderentry.h (sCarBuilderEntry[41], the same 0x28-byte layout)
 

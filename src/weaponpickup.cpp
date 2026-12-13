@@ -3,7 +3,6 @@
 #include "generalmobile.h"
 #include "weaponpickup.h"
 #include "descinit.h"
-#include "engineconsts.h"
 #include "eventnames.h"
 #include "gamemanager.h"
 #include "terrain.h"
@@ -25,7 +24,6 @@ const float cWeaponPickup::m_WaitTime = 10.0f;
 
 // Defined further down, where the original has its initialiser 0x4899b0: its name string follows the
 // strings of the functions before it (D14).
-extern cRegisterWeaponPickup g_weaponPickupFactory;
 
 // GLOBAL: LEGORACERS2 0x575920
 sInitGeneralMobile MyInitSpinBrickGM = sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("PowerupBrick"), &String24(g_unk0x553888)),

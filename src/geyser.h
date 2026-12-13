@@ -63,4 +63,6 @@ public:
 	}
 };
 
+extern cObjectFactory* g_unk0x5477e0;
+
 #endif // GEYSER_H

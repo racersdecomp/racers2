@@ -171,4 +171,7 @@ public:
 	cAtomPhysics* m_attached;                 // 0x14c
 };
 
+class cObjectFactory;
+extern cObjectFactory* g_unk0x54aaa0;
+
 #endif // WATERFALL_H

@@ -62,17 +62,15 @@ void cLight::SwitchLight(int p_enable)
 	m_unk0x30 = p_enable;
 }
 
-// GLOBAL: LEGORACERS2 0x53590c
-extern const float g_unk0x53590c = 1.0f / 255.0f;
 
 // FUNCTION: LEGORACERS2 0x4bedb0
 void cAmbientLight::SetLightInfo()
 {
 	float colour[4];
-	colour[0] = m_desc.m_colour.m_r * g_unk0x53590c;
-	colour[1] = m_desc.m_colour.m_g * g_unk0x53590c;
-	colour[2] = m_desc.m_colour.m_b * g_unk0x53590c;
-	colour[3] = m_desc.m_colour.m_a * g_unk0x53590c;
+	colour[0] = m_desc.m_colour.m_r * (1.0f / 255.0f);
+	colour[1] = m_desc.m_colour.m_g * (1.0f / 255.0f);
+	colour[2] = m_desc.m_colour.m_b * (1.0f / 255.0f);
+	colour[3] = m_desc.m_colour.m_a * (1.0f / 255.0f);
 	GetDisplay()->FUN_004dfec0(colour);
 }
 

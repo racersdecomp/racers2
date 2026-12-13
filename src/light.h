@@ -246,4 +246,10 @@ public:
 	sInitAmbientLight m_desc; // 0x58
 };
 
+class cObjectFactory;
+extern cObjectFactory* g_unk0x54b9d8;
+extern cObjectFactory* g_unk0x54b9e0;
+extern cObjectFactory* g_unk0x54b9dc;
+extern cObjectFactory* g_unk0x54b9e4;
+
 #endif // LIGHT_H

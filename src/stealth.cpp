@@ -3,7 +3,6 @@
 #include "pickupmanager.h"
 #include "stealth.h"
 
-#include "engineconsts.h"
 #include "maths.h"
 #include "soundmanager.h" // sInitSoundEffect
 #include "aisupervisor.h"

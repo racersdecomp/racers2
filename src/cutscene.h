@@ -99,7 +99,6 @@ extern const float g_unk0x533338;
 
 // cUnk0x5544a8: unk5544a8.h.
 
-extern const float g_unk0x52f2f0;
 
 // The object a cutscene is attached to is the racer (aisupervisor.h cLegoRacer; PS2 cEventList::Activate(cLegoRacer*, int)).
 

@@ -83,4 +83,6 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cBonusVortex((sObjectDesc*) p_desc); }
 };
 
+extern cObjectFactory* pRegisterBonusVortex;
+
 #endif // BONUSVORTEX_H

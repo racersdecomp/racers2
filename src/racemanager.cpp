@@ -54,13 +54,9 @@ const float g_k0x52f79c = 1e+11f;
 const float g_k0x52f7a0 = 1.1f;
 // External linkage: slizerdisk.cpp's angle table reads this constant. A plain namespace-scope const is
 // file-local in C++, so that reference used to resolve to a zero autostub (eq1: 0x48be10 stored 0).
-extern const float g_k0x52f7a4;
-// GLOBAL: LEGORACERS2 0x52f7a4
-const float g_k0x52f7a4 = -0.25f;
 // GLOBAL: LEGORACERS2 0x52f7a8
 const float g_k0x52f7a8 = 99999.9f;
 
-extern cUnk0x67a090 gTheReplayChecker;
 
 inline cCheckPointObjectInfo* GetRaceState(int p_index)
 {
@@ -920,8 +916,8 @@ void cRaceManager::AdjustDynamicCatchup()
 			cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
 			cCheckPointObjectInfo* state = racer->m_unk0x120;
 			float diff = mid - ((float) state->GetLap() + state->m_progress);
-			if (diff < g_k0x52f7a4) {
-				diff = g_k0x52f7a4;
+			if (diff < -0.25f) {
+				diff = -0.25f;
 			}
 			else if (diff > 0.25f) {
 				diff = 0.25f;

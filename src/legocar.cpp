@@ -9,7 +9,6 @@
 #include <string.h>
 #include "camera.h"
 #include "unk447190.h"
-#include "engineconsts.h" // g_unk0x53156c defined here (external)
 #include "objflags.h"
 #include "descinit.h"
 #include "contactresponse.h"

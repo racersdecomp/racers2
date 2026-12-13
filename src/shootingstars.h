@@ -61,4 +61,8 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cShootingStars((sObjectDesc*) p_desc); }
 };
 
+extern cObjectFactory* g_unk0x5478f8;
+
+extern cRegisterShootingStars g_shootingStarsFactory;
+
 #endif // SHOOTINGSTARS_H

@@ -15,6 +15,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include "window.h"
 
 // 0x4af290 / 0x4af2a0: dynamic initialiser of this unit's copy of DOUBLE_PI (maths.h).
 
@@ -30,7 +31,6 @@ cPS2SoundInterface* g_soundManager;
 // GLOBAL: LEGORACERS2 0x549f50
 int g_unk0x549f50 = 1;
 
-HWND FUN_004ee6d0();
 int cSoundInterface::GetReverbType();
 
 // FloatToInt (rounds with the FPU mode): maths.h.
@@ -41,7 +41,6 @@ float Vector::FUN_004af2b0() const
 	return sqrt(m_x * m_x + m_y * m_y + m_z * m_z);
 }
 
-void FUN_004af360();
 
 // FUNCTION: LEGORACERS2 0x4af2e0
 void FUN_004af2e0()

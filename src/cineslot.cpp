@@ -17,7 +17,6 @@
 // maths.h. Not annotated. The jmp thunk + initialiser pairs that follow (0x45c4b0 ... 0x45c820)
 // initialise the globals below, in order.
 
-extern void* gpNULLCamera; // stubs_game.cpp
 
 // GLOBAL: LEGORACERS2 0x5324d0
 const float cCinematicOperator::MIN_ZOOM_FACTOR = 6.0f;

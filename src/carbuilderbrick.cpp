@@ -238,7 +238,3 @@ void cLegoBrickObject::EndFadingWireframeEffect()
 // ??_EcCarBuilderBrick@@WFI@AEPAXI@Z
 
 // Shared pool constants (not annotated, tools/shared_constants.txt): other units load them from memory.
-extern const float g_unk0x52f3bc;
-const float g_unk0x52f3bc = 0.01f;
-extern const float g_unk0x52f408;
-const float g_unk0x52f408 = 0.5f;

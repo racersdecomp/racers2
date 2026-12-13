@@ -84,4 +84,6 @@ public:
 	}
 };
 
+extern cObjectFactory* g_unk0x5475d0;
+
 #endif // FIREWORK_H

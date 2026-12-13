@@ -38,4 +38,7 @@ public:
 	static int RefCount; // 0x56f7c0
 };
 
+class cObjectFactory;
+extern cObjectFactory* g_unk0x543578;
+
 #endif // BONUSAI_H

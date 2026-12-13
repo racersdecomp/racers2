@@ -3,7 +3,6 @@
 #include "shockwave.h"
 #include "objflags.h"
 
-#include "engineconsts.h"
 #include "flare.h"
 #include "maths.h"
 #include "mathmacros.h"
@@ -374,7 +373,7 @@ void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_radius, float 
 				uv[1] += 0.5f;
 			}
 
-			uv[0] += g_unk0x52f49c;
+			uv[0] += 0.25f;
 			p_angle = (p_angle + 8) & 0xff;
 		}
 
@@ -482,7 +481,7 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 		colors[2] = cBGRA(0xffff5000);
 		colors[3] = cBGRA(0xffff6000);
 
-		float rise = p_total * g_unk0x52f49c;
+		float rise = p_total * 0.25f;
 		float fall = p_total * 0.9f;
 		float fade;
 		if (p_time < rise) {

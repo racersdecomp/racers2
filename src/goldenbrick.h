@@ -123,4 +123,6 @@ extern cRegisterGoldenBrick g_goldenBrickFactory; // 0x56cbd0
 class cUnk0x554484;
 
 
+extern cObjectFactory* g_unk0x541e68;
+
 #endif // GOLDENBRICK_H

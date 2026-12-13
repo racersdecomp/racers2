@@ -78,4 +78,6 @@ public:
 	int ConvertInitDataToNewFormat(void* p_aV, unsigned int& p_bV, int p_c, unsigned int p_dV);
 };
 
+extern cObjectFactory* g_unk0x54aca4;
+
 #endif // SPLINESKELETON_H

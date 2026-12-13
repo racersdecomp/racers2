@@ -58,4 +58,7 @@ public:
 	Vector m_unk0x1b8;     // 0x1b8
 };
 
+class cObjectFactory;
+extern cObjectFactory* g_unk0x549334;
+
 #endif // BONUSPICKUP_H

@@ -69,4 +69,8 @@ struct sObjectRecordHeader {
 	int m_unk0x1c;  // 0x1c
 };
 
+extern cObjectFactory* g_unk0x54af24;
+
+extern cRegisterLayerManager g_layerManagerFactory;
+
 #endif // LAYERMANAGER_H

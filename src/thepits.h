@@ -19,4 +19,7 @@ public:
 	virtual int PreventCollisionImpulse(sContact* p_contact);
 };
 
+class cObjectFactory;
+extern cObjectFactory* g_unk0x543508;
+
 #endif // THEPITS_H

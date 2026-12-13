@@ -138,4 +138,8 @@ public:
 	int m_unk0x10; // 0x10
 };
 
+extern cUnk0x67a090 gTheReplayChecker;
+
+extern cObjectFactory* g_unk0x54a430;
+
 #endif // GENERALMOBILE_H

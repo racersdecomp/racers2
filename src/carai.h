@@ -103,4 +103,7 @@ public:
 	void DumpAIStateToDebug(); // PS2 (no PC body; return type assumed)
 };
 
+class cObjectFactory;
+extern cObjectFactory* g_unk0x543590;
+
 #endif // CARAI_H

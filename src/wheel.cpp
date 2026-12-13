@@ -329,7 +329,6 @@ void cWheel::GetWheelDirection(Quaternion& p_out, int p_relative)
 	p_out = q;
 }
 
-extern const float g_unk0x531ae8;
 
 // FUNCTION: LEGORACERS2 0x4cd3e0
 void cWheel::MoveTheWheel(float p_compression, float p_torque)
@@ -356,9 +355,9 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 	m_unk0x260 = slip;
 	float next = cMobilePhysics::DeltaTime * m_unk0x230 * error + slip;
 	if (slip >= 0.001f && next < 0.001f) {
-		next = g_unk0x531ae8;
+		next = -0.001f;
 	}
-	if (slip <= g_unk0x531ae8 && next > g_unk0x531ae8) {
+	if (slip <= -0.001f && next > -0.001f) {
 		next = 0.001f;
 	}
 	m_unk0x260 = next;

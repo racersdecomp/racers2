@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "maths.h"
 #include "scrollingmenu.h"
+#include "unk4654c0.h"
 
 // Unit 0x4654b0 - 0x4658c0: the row and item tables of the car builder screen's scrolling menu (used by
 // carbuilderscreen.cpp). Data only; the code is the maths.h pi initialiser pair and the dynamic initialiser

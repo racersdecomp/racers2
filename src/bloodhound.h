@@ -148,4 +148,7 @@ public:
 	void FUN_00483460(sContact* p_contact, int p_unused);
 };
 
+struct sWeaponDescInit;
+extern sWeaponDescInit g_unk0x573580;
+
 #endif // BLOODHOUND_H

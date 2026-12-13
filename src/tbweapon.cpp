@@ -2,7 +2,6 @@
 #include "tbweapon.h"
 #include "objflags.h"
 
-#include "engineconsts.h"
 #include "maths.h"
 #include "cullingplanes.h"
 #include "inputdevice.h"
@@ -23,7 +22,6 @@
 // this-adjusting thunk for the destructor in the cMobilePhysics vtable.
 
 // Shared constant (0x530b9c, 1/16): not annotated, defined in stubs.cpp.
-extern const float g_u23_0x530b9c;
 
 // GLOBAL: LEGORACERS2 0x533e64
 const float cWeaponThunderBall::m_ThunderBuildTime = 4.5f;

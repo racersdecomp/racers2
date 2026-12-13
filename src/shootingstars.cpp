@@ -20,7 +20,6 @@
 
 // Defined further down, where the original has its initialiser 0x479b50: its name string follows the
 // strings of the functions before it (D14).
-extern cRegisterShootingStars g_shootingStarsFactory;
 
 // GLOBAL: LEGORACERS2 0x5478f8
 cObjectFactory* g_unk0x5478f8 = &g_shootingStarsFactory;

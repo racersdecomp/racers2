@@ -2,7 +2,6 @@
 #include "gamestatics.h"
 #include "startlights.h"
 #include "aicontroller.h"
-#include "engineconsts.h"
 
 #include "aitrack.h" // (u12's aisupervisor.h)
 #include "inputstate.h"

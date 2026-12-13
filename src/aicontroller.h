@@ -227,4 +227,6 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cAIController((sObjectDesc*) p_desc); }
 };
 
+extern cObjectFactory* g_unk0x543560;
+
 #endif // AICONTROLLER_H

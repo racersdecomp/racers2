@@ -10,6 +10,7 @@
 #include "gameprogress.h"
 #include "gameflow.h"
 #include "terrain.h"
+#include "window.h"
 
 // 0x417550 (jmp thunk) / 0x417560: dynamic initialiser of this unit's DOUBLE_PI (0x56115c), from
 // maths.h. Not annotated. 0x417570 / 0x4175a0 are the thunks of the initialisers 0x417580 and
@@ -90,7 +91,6 @@ const sComboStep* cLegoCheatDetector::m_pLegoCheatInits[16] = {
 // .data has the same adjacency; standalone build, notes/workers/sb1.md).
 // GLOBAL: LEGORACERS2 0x53ecc8
 char g_cheatSwitch[] = "fol";
-int FUN_004b4a60(const char* p_switch); // is a command line switch present
 
 // FUNCTION: LEGORACERS2 0x4175d0
 void cLegoCheatDetector::Initialise()

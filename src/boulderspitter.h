@@ -55,4 +55,8 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cBoulderSpitter((sObjectDesc*) p_desc); }
 };
 
+extern cObjectFactory* g_unk0x547358;
+
+extern cRegisterBoulderSpitter g_boulderSpitterFactory;
+
 #endif // BOULDERSPITTER_H

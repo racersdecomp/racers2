@@ -87,4 +87,13 @@ public:
 	void SetBuffer(cPrimitiveBuffer*); // PS2 (no PC body; return type assumed)
 };
 
+extern void* g_unk0x54baa4;
+extern void* g_unk0x54baa8;
+extern void* g_unk0x54babc;
+extern void* g_unk0x54bac0;
+extern int g_unk0x6fc160;
+extern int g_unk0x6fc164;
+extern int g_unk0x6fc178;
+extern int g_unk0x6fc17c;
+
 #endif // VIZSHAPES_H

@@ -3,7 +3,6 @@
 #include "aicontroller.h"
 #include "aitrack.h"
 #include "camera.h"
-#include "engineconsts.h"
 
 #include "d3dbuffer.h"
 #include "display.h"
@@ -11,6 +10,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include "spline.h"
 
 // Compilation unit 0x4b4ef0 - 0x4b7530. 0x4b4ef0 (jmp thunk) / 0x4b4f00: compiler-generated
 // maths.h 2 pi initialiser (not annotated); it is also this unit's DOUBLE_PI at 0x679c04.
@@ -18,10 +18,8 @@
 // The racers / other mobile objects live in these lists (objectlist.cpp).
 
 // Rotation shared with the unit at 0x4d0c10 (stubs_u12.cpp for now).
-extern Quaternion g_splineIdentity; // 0x67b700, identity rotation (spline.cpp)
 
 // Default offset, defined in globalvecs.cpp.
-extern Vector g_unk0x6e4e20;
 
 // Corners of the unit cube, the template of cKillBox's debug mesh. Constructed by the static
 // initialiser at 0x4b4f20 (thunk 0x4b4f10).
@@ -72,23 +70,18 @@ const float g_aiTurnDegrees = 45.0f;
 
 // Defined further down, where the original has its initialiser 0x4b6dd0: its name string follows the
 // strings of the functions before it (D14).
-extern cRegisterKillSphere g_killSphereFactory;
 
 // Defined further down, where the original has its initialiser 0x4b6e80: its name string follows the
 // strings of the functions before it (D14).
-extern cRegisterKillBox g_killBoxFactory;
 
 // Defined further down, where the original has its initialiser 0x4b6f50: its name string follows the
 // strings of the functions before it (D14).
-extern cRegisterKillSphereSupervisor g_killSphereSupervisorFactory;
 
 // Defined further down, where the original has its initialiser 0x4b6d00: its name string follows the
 // strings of the functions before it (D14).
-extern cRegisterAISection g_aiSectionFactory;
 
 // Defined further down, where the original has its initialiser 0x4b6c60: its name string follows the
 // strings of the functions before it (D14).
-extern cRegisterAISupervisor g_aiSupervisorFactory;
 
 // The development-build sphere / box volumes register with this by name.
 #define FIND_KILL_SUPERVISOR() ((cKillSphereSupervisor*) cObject::GetcObject(String24("KillSphereSupervisor"), 0, 0))
@@ -478,7 +471,6 @@ cAIQuad::~cAIQuad()
 
 // 10000.0f, the radius of the generated models (also spline.cpp); defined after its users so that
 // it is loaded, not folded, as in the original.
-extern const float g_unk0x535458;
 
 // FUNCTION: LEGORACERS2 0x4b5a60
 void cAIQuad::MakeModel()
@@ -530,7 +522,8 @@ void cAIQuad::MakeModel()
 	source.SetTextureCoord(3, sVec2(0.0f, 1.0f));
 
 	(m_model->m_groups[0].m_meshes[0].FUN_inline_GetVertices())->AddVertices(source, 0);
-	m_model->FUN_inline_SetRadius(g_unk0x535458);
+	static const float c_aiQuadRadius = 10000.0f;
+	m_model->FUN_inline_SetRadius(c_aiQuadRadius);
 
 	cRenderGroup* mesh2 = m_model->m_groups[0].m_meshes;
 	int numIndices = mesh2->GetNumIndices(tTriangleListPrimitive);
@@ -1182,7 +1175,7 @@ float cAIObject::ApproxCollisionPredict(Vector& p_target, float p_radius)
 // FUNCTION: LEGORACERS2 0x4b73d0
 int cAIObject::FindQuadrant(const Vector& p_pos, const Vector& p_dir, const Vector& p_axis)
 {
-	float angle = g_pi * g_unk0x530c58;
+	float angle = g_pi * 0.0055555557f;
 	angle *= g_aiTurnDegrees;
 	Vector direction = p_pos;
 	direction.Normalise();
@@ -1217,8 +1210,6 @@ int cAIObject::FindQuadrant(const Vector& p_pos, const Vector& p_dir, const Vect
 	return 4;
 }
 
-// GLOBAL: LEGORACERS2 0x535458
-const float g_unk0x535458 = 10000.0f;
 
 // Empty in the PC build. The linker kept one copy of this `ret 8` body for every identical function; that copy sits
 // in the weapon pickup unit (also cGeneralMobileReplayChecker::DoMobileReplayCheck and two ProcessMessage slots).

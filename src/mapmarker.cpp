@@ -8,7 +8,6 @@
 
 #include <math.h>
 #include <stdio.h>
-#include "engineconsts.h"
 #include "terrain2.h"
 #include "terrain.h"
 #include "gamemanager.h"

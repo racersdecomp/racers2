@@ -2,7 +2,6 @@
 #include "gamestatics.h"
 #include "slizerdisk.h"
 
-#include "engineconsts.h"
 #include "maths.h"
 #include "descinit.h"
 #include "aisupervisor.h"
@@ -231,7 +230,6 @@ void cWeaponSlizer::Launch()
 // (pooled constants, X2). The original loads both -0.25 factors from 0x52f7a4 (racemanager.cpp's
 // constant): the two diagonal angles are one and three quarter-pi steps, (pi * n) * k (a literal k
 // there would fold n * k; the parenthesised n also gives the load order for n = 1).
-extern const float g_k0x52f7a4; // -0.25 (racemanager.cpp)
 struct sSlizerAngles {
 	sSlizerAngles()
 	{
@@ -245,10 +243,10 @@ struct sSlizerAngles {
 		m_f[13] = 0.0f;
 		m_f[14] = 0.0f;
 		m_f[1] = g_pi * 0.5f;
-		m_f[4] = (g_pi * 1.0f) * g_k0x52f7a4; // UNSURE: * 1.0f mirrors m_f[8]'s * 3.0f
-		m_f[5] = g_unk0x52f49c * g_pi;
+		m_f[4] = (g_pi * 1.0f) * -0.25f; // UNSURE: * 1.0f mirrors m_f[8]'s * 3.0f
+		m_f[5] = 0.25f * g_pi;
 		m_f[7] = -g_pi;
-		m_f[8] = (g_pi * 3.0f) * g_k0x52f7a4;
+		m_f[8] = (g_pi * 3.0f) * -0.25f;
 		m_f[9] = m_f[8];
 	}
 	float m_f[15];

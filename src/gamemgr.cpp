@@ -32,6 +32,7 @@
 #include <string.h>
 #include <new.h>
 #include <windows.h>
+#include <shfolder.h>
 
 // ci-ui merge: gamemgr.h placeholders forward to the real classes (inline, so calls name the real functions).
 #include "gamenet.h"
@@ -1580,7 +1581,6 @@ void cGameManager::FUN_0040a760()
 
 // The original imports SHGetFolderPathA from SHFOLDER.dll (the shfolder.h redistributable). VC98's headers
 // predate it, so it is declared here; the import library is built from cmake/shfolder/.
-extern "C" __declspec(dllimport) HRESULT WINAPI SHGetFolderPathA(HWND, int, HANDLE, DWORD, LPSTR);
 
 // Writes "<My Documents>\Games\LEGO Racers 2" to p_path, creating the two directories when p_create
 // is set. 0x8005 is CSIDL_PERSONAL | CSIDL_FLAG_CREATE.

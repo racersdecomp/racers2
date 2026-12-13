@@ -223,4 +223,10 @@ inline cCheckPointObjectInfo::~cCheckPointObjectInfo()
 	((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::Render();
 }
 
+extern cObjectFactory* g_unk0x54a3e0;
+extern cObjectFactory* g_unk0x54a3dc;
+
+extern cRegisterCheckPointSupervisor g_checkPointSupervisorFactory;
+extern cRegisterCheckPoint g_checkPointFactory;
+
 #endif // CHECKPOINT_H

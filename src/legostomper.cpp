@@ -4,7 +4,6 @@
 
 #include "flare.h"
 #include "maths.h"
-#include "engineconsts.h"
 #include "soundmanager.h" // sInitSoundEffect
 #include "unk0x684.h"
 
@@ -16,7 +15,6 @@
 
 // Defined further down, where the original has its initialiser 0x4933d0: its name string follows the
 // strings of the functions before it (D14).
-extern cRegisterLegoStomperMech g_legoStomperMechFactory;
 
 // GLOBAL: LEGORACERS2 0x5490ec
 cObjectFactory* g_unk0x5490ec = &g_legoStomperMechFactory;

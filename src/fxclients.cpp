@@ -2,7 +2,6 @@
 #include "fxclients.h"
 #include "mathmacros.h"
 
-#include "engineconsts.h"
 #include "maths.h"
 
 #include "profile.h"

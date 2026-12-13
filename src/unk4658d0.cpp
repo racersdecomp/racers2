@@ -2,6 +2,7 @@
 #include "maths.h"
 #include "maths.h"
 #include "scrollingmenu.h"
+#include "unk4658d0.h"
 
 // Unit 0x4658c0 - 0x4663c0: the icon table of the car builder screen, whose last 18 entries are the nine-patch
 // frame pieces of the character builder ("TopDown0-8" and "ThreeD0-8"). The only code is the dynamic

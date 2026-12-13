@@ -7,7 +7,6 @@
 #include "maths.h"
 #include "descinit.h"
 
-#include "engineconsts.h"
 #include "collisiongrid.h"
 #include "random.h"
 #include "soundmanager.h" // sInitSoundEffect

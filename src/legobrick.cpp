@@ -10,7 +10,6 @@
 #include "legocar.h"
 #include "camera.h"
 #include "gamestatics.h"
-#include "engineconsts.h"
 #include "memmanager.h"
 #include "random.h"
 #include "minifig.h"
@@ -40,7 +39,6 @@ const float cDetachedBricksManager::m_FadeTime = 7.0f;
 // GLOBAL: LEGORACERS2 0x531568
 const float g_unk0x531568 = 0.6f;
 
-extern const float g_unk0x531174; // 0.05
 
 // The shell files of the car chassis models that get a shadow ("fly_shadow.tga").
 // GLOBAL: LEGORACERS2 0x5423ac
@@ -651,7 +649,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		Vector offset;
 		float rise = t * 1.5f;
 		offset.m_y = rise;
-		float angle = (g_pi * g_unk0x530c58) * (t * 360.0f);
+		float angle = (g_pi * 0.0055555557f) * (t * 360.0f);
 		offset.m_x = ((float) cos(angle) * 1.3f) * t;
 		offset.m_z = (sinf(angle) * 1.3f) * t;
 		float half = angle * t * 0.5f;

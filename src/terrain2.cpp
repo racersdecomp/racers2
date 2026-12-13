@@ -1,7 +1,6 @@
 #include "speedconv.h"
 #include "terrain2.h"
 
-#include "engineconsts.h"
 #include "file.h"
 #include "maths.h"
 #include "memmanager.h"

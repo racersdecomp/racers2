@@ -185,4 +185,8 @@ public:
 
 // Current reverb effect (the manager's, else the default); called by the sound manager.
 
+extern cObjectFactory* g_unk0x542260;
+extern cObjectFactory* g_unk0x542264;
+extern cObjectFactory* g_unk0x542268;
+
 #endif // REVERB_H

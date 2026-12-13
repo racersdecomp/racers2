@@ -1298,5 +1298,3 @@ int cLegoRacer::IsStealthy()
 }
 
 // 90.0f that bonusai.cpp reads from memory (0x531938, this unit's .rdata; defined after any use here).
-extern const float g_unk0x531938;
-const float g_unk0x531938 = 90.0f;

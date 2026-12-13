@@ -3,7 +3,6 @@
 #include "icecrystal.h"
 
 #include "maths.h"
-#include "engineconsts.h"
 #include "random.h"
 #include <math.h>
 #include "bergai.h"

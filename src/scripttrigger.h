@@ -109,4 +109,6 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cScriptTrigger((sScriptTriggerDesc*) p_desc); }
 };
 
+extern cObjectFactory* g_unk0x54868c;
+
 #endif // SCRIPTTRIGGER_H

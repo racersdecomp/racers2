@@ -103,4 +103,6 @@ public:
 
 extern cRegisterWorldSnow g_worldSnowFactory; // 0x571ba0
 
+extern cObjectFactory* g_unk0x54714c;
+
 #endif // WORLDSNOW_H

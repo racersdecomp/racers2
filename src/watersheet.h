@@ -184,4 +184,6 @@ public:
 	}
 };
 
+extern cObjectFactory* g_unk0x54b940;
+
 #endif // WATERSHEET_H

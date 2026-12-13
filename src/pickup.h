@@ -71,4 +71,7 @@ public:
 	cLegoRacer* m_unk0x190; // 0x190 the kart that owns / took it
 };
 
+struct sWeaponDescInit;
+extern sWeaponDescInit g_unk0x572fc0;
+
 #endif // PICKUP_H

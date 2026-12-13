@@ -1,6 +1,5 @@
 #include "vizshapes.h"
 #include "bgra.h"
-#include "engineconsts.h"
 #include "maths.h"
 #include "textureuv.h"
 #include "model.h"      // cRenderGroup / cDetailLevel: PS2 Visualization Objects Internal.cpp also held cVizGameObject (hsolve6)

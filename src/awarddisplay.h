@@ -57,4 +57,6 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cAwardDisplay((sObjectDesc*) p_desc); }
 };
 
+extern cObjectFactory* g_unk0x541b64;
+
 #endif // AWARDDISPLAY_H
