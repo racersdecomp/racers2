@@ -79,7 +79,8 @@ int cGeyserObject::Update()
 {
 	cParticle** part = pParticles;
 	float gust = cRandom::GetRandomWrapper()->FUN_inline_Scaled(0.3f) + 0.7f;
-	int rnd = cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f;
+	cRandomInt& intRand = cRandom::GetRandomWrapper()->m_int1; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	int rnd = intRand.FUN_inline_Next() & 0x7f;
 	Vector up;
 	up.m_x = 0.0f;
 	up.m_z = 0.0f;

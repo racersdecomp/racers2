@@ -65,22 +65,17 @@ struct cBitmap {
 		m_kind = -1;
 	}
 
-	// Bytes of pixel data over all mip levels at p_bytes per pixel.
-	int FUN_inline_DataSize(int p_bytes)
-	{
-		int size = 0;
-		for (int i = 0; i < m_levels; i++) {
-			size += (m_width >> (short) i) * (m_height >> (short) i) * p_bytes;
-		}
-		return size;
-	}
-	int FUN_inline_DataSize()
+	// Bytes of pixel data over all mip levels at p_bytes per pixel, 0 = from m_bpp (PS2 cBitmap::GetRequiredMemory(int),
+	// Textures.cpp multidef: levels read first, then the 0 test).
+	int GetRequiredMemory(int p_bytes)
 	{
 		int levels = m_levels;
-		int bytes = m_bpp >> 3;
+		if (p_bytes == 0) {
+			p_bytes = m_bpp >> 3;
+		}
 		int size = 0;
 		for (int i = 0; i < levels; i++) {
-			size += (m_width >> (short) i) * (m_height >> (short) i) * bytes;
+			size += (m_width >> (short) i) * (m_height >> (short) i) * p_bytes;
 		}
 		return size;
 	}
@@ -128,7 +123,6 @@ struct cBitmap {
 	};
 	int m_kind; // 0x10 pixel layout: 0 RGBA bytes, 1 BGRA bytes / true colour, 2 palettised
 	void ChangeTo4BitIfPossible(); // PS2 (no PC body; return type assumed)
-	int GetRequiredMemory(int); // PS2 (no PC body; return type assumed)
 };
 
 // A bitmap loaded from / saved to a .tga or .MIP file (PS2 cTGABitmap : cBitmap; PS2 cBitmap::cBitmap() and

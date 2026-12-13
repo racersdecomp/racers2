@@ -184,8 +184,9 @@ void cHUD::InitialiseObject()
 	sVec2 size = *FUN_inline_HudPos(m_manager, 7);
 	size.m_x *= 0.2f;
 	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 6);
-	desc.m_rect[1].m_x += size.m_x;
-	desc.m_rect[1].m_y += size.m_y;
+	sVec2& max = desc.m_rect[1]; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	max.m_x += size.m_x;
+	max.m_y += size.m_y;
 	desc.m_texture = *table->FUN_inline_Entry(21);
 	desc.m_transparency = 7;
 	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);

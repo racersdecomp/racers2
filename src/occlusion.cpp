@@ -153,7 +153,8 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 	}
 	m_unk0xec = p_terrain.m_tilesY - 1;
 	m_log2Height = Power2Shift(p_terrain.m_tilesY);
-	m_unk0xf4 = Power2Shift(p_terrain.m_tilesX) - Power2Shift(m_width);
+	int tilesX = p_terrain.m_tilesX;
+	m_unk0xf4 = Power2Shift(tilesX) - Power2Shift(m_width);
 
 	m_visibleList = 0;
 	m_invisible = 0;
@@ -1272,8 +1273,8 @@ int cOcclusionDeterminer::IsPolygonBackFacing(int p_quad, float* p_point)
 inline sVec3Cross* sVec3Cross::FUN_004d5be0(const Vector* p_a, const Vector* p_b)
 {
 	const Vector* b = p_b;
-	float x = (p_a->m_y * p_b->m_z) - (b->m_y * p_a->m_z);
-	float y = (p_b->m_x * p_a->m_z) - (p_a->m_x * b->m_z);
+	float x = (p_a->m_y * p_b->m_z) - (p_b->m_y * p_a->m_z);
+	float y = (b->m_x * p_a->m_z) - (p_a->m_x * b->m_z);
 	m_z = (p_a->m_x * b->m_y) - (b->m_x * p_a->m_y);
 	m_x = x;
 	m_y = y;
