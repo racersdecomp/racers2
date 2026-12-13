@@ -576,13 +576,14 @@ int scOBox::Intersect(scOBox& p_other)
 		float cx = oaxes[ia].m_y * n->m_x - oaxes[ia].m_x * n->m_y;
 		float cy = n->m_y * oaxes[ia].m_z - oaxes[ia].m_y * n->m_z;
 		float cz = oaxes[ia].m_x * n->m_z - oaxes[ia].m_z * n->m_x;
-		float denom = cy * axes[ib].m_x + ((cx * axes[ib].m_z) + cz * axes[ib].m_y);
+		float denom = axes[ib].m_x * cy + axes[ib].m_y * cz + axes[ib].m_z * cx;
 		if (FUN_inline_AbsBits(denom) < 1e-7f) {
 			return 0;
 		}
 		c->m_unk0x00 = pA;
-		// rt6: the original's grouping (z + y) + x on both sides
-		float t = (((((pB.m_z * cx) + pB.m_y * cz) + (pB.m_x * cy))) - ((((pA.m_z * cx) + pA.m_y * cz) + (pA.m_x * cy)))) / denom; // match-only DOUBLE-PAREN: likely PROJECT(p)
+		// op59: PS2 scOBox::Intersect: the dots are written out x, y, z with the point (and the axis) as the first
+		// operand, pB.c - pA.c then the divide; no Vector dot inline exists on PS2. cx/cy/cz = (n x o).z/.x/.y.
+		float t = ((pB.m_x * cy + pB.m_y * cz + pB.m_z * cx) - (pA.m_x * cy + pA.m_y * cz + pA.m_z * cx)) / denom;
 		c->m_unk0x00.AddScaled(axes[ib], t);
 		FUN_inline_CountContact(pCollisionManager);
 		return 1;

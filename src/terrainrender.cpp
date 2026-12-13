@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "terrainrender.h"
+#include "mathmacros.h"
 
 #include "app.h"
 #include "camera.h"
@@ -301,10 +302,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 	i = 0;
 	if (0 < p_terrain->m_tileCount) {
 		do {
-			float depth = (((((float*) cursor)[1]) * g_display.m_transforms.m_matrices[5].m_m[6] + // match-only DOUBLE-PAREN: likely DOT3 arguments
-							((float*) cursor)[0] * g_display.m_transforms.m_matrices[5].m_m[2]) +
-						   (((float*) cursor)[2]) * g_display.m_transforms.m_matrices[5].m_m[10]) + // match-only DOUBLE-PAREN: likely DOT3 arguments
-						  depthBias;
+			float depth = DOT3(((float*) cursor)[0], ((float*) cursor)[1], ((float*) cursor)[2], g_display.m_transforms.m_matrices[5].m_m[2], g_display.m_transforms.m_matrices[5].m_m[6], g_display.m_transforms.m_matrices[5].m_m[10]) + depthBias;
 
 			if (((*(unsigned int*) &depth & 0x80000000) == 0) &&
 				(grid->GetTerrainGridVisibility(i >> grid->m_log2Height, grid->m_unk0xec & i) & 7) == 0) {

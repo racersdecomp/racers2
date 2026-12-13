@@ -260,7 +260,8 @@ int cWorldSnow::Update()
 		float dx = delta.m_x;
 		float dy = delta.m_y;
 		float dz = delta.m_z;
-		// match-only DOUBLE-PAREN: likely a length macro. Each layer is one expression record; with the
+		// match-only DOUBLE-PAREN: likely a length macro. op59: PS2 has the same statement (delta in registers,
+		// x*x + y*y + z*z, sqrt); the +1 record's real source is not identified. Each layer is one expression record; with the
 		// (*flake)-> spellings above they put the function at the original's temp-pool count, which is what
 		// orders the length's square terms (x from memory first: SUM-POOL-WRAP, op55).
 		float speed = ((delta.GetLength()));
