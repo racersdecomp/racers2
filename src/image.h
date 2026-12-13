@@ -66,11 +66,11 @@ struct cBitmap {
 	}
 
 	// Bytes of pixel data over all mip levels at p_bytes per pixel, 0 = from m_bpp (PS2 cBitmap::GetRequiredMemory(int),
-	// Textures.cpp multidef: levels read first, size cleared, then the 0 test).
+	// Textures.cpp multidef: size cleared, levels read, then the 0 test).
 	int GetRequiredMemory(int p_bytes)
 	{
-		int levels = m_levels;
 		int size = 0;
+		int levels = m_levels;
 		if (p_bytes == 0) {
 			p_bytes = m_bpp >> 3;
 		}

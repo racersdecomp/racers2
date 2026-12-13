@@ -104,11 +104,9 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 				src -= entry;
 				dst -= 4;
 			} while (--n);
-			int i = 0;
-			do {
-				i += 4;
-				m_palette[i - 1] = 0xff;
-			} while (i < 0x400);
+			for (int i = 0; i < 0x100; i++) {
+				m_palette[i * 4 + 3] = 0xff;
+			}
 			if (*(unsigned int*) (m_palette + 0x3fc) == 0xff000000) {
 				m_palette[0x3ff] = 0;
 			}
