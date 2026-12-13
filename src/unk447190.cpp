@@ -166,7 +166,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 					driver->PinkMe();
 				}
 			}
-			cTerrain2* terrain = gpRaceData->m_unk0x48;
+			cTerrain2* terrain = gpRaceData->m_pBaseTerrain;
 			if (terrain) {
 				int xMin;
 				int zMin;

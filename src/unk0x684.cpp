@@ -65,8 +65,8 @@ void cEffectCameraShaker::Update(float p_time)
 	}
 
 	// Sum the push on each car.
-	for (i = 0; i < gpRaceData->m_count; i++) {
-		sUnk0x684Kart* kart = (sUnk0x684Kart*) gpRaceData->m_players[i];
+	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		sUnk0x684Kart* kart = (sUnk0x684Kart*) gpRaceData->m_pRacer[i];
 		if (kart) {
 			sUnk0x684Car* car = kart->m_unk0xa8;
 			if (car) {

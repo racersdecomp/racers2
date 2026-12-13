@@ -89,8 +89,8 @@ cMechAIObject::cMechAIObject(sObjectDesc* p_desc) : cLegoAIObject(p_desc)
 void cMechAIObject::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_unk0x240 = *(float*) &gpRaceData->m_unk0x20;
-	m_unk0x24c = *(float*) &gpRaceData->m_unk0x20;
+	m_unk0x240 = gpRaceData->m_currentDifficulty;
+	m_unk0x24c = gpRaceData->m_currentDifficulty;
 	m_unk0x244 = 0.3f;
 	m_unk0x250 = 1.0f;
 	m_unk0x248 = 1.0f;
@@ -107,7 +107,7 @@ void cMechAIObject::ResetObject()
 	}
 
 	float f = g_unk45 * 0.5f;
-	float scaled = f * *(float*) &gpRaceData->m_unk0x20;
+	float scaled = f * gpRaceData->m_currentDifficulty;
 	m_unk0x254 = scaled + f;
 	m_state = 0;
 	m_unk0x2a8 = 10000.0f;

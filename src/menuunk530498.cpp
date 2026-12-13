@@ -55,7 +55,7 @@ void cPostRaceInfo::Begin(int p_id, const sVec2& p_pos)
 		m_texts[0] = g_overlayManager.GetTextString(desc, -1);
 		m_texts[0]->SetScale(k_unk0x530494);
 		int id;
-		if (gpRaceData->m_unk0x1a70[0] < gpRaceData->m_unk0x1a6c) {
+		if (gpRaceData->m_currLeagueRace < gpRaceData->m_numLeagueRaces) {
 			id = 0x143;
 		}
 		else {
@@ -77,10 +77,10 @@ void cPostRaceInfo::Begin(int p_id, const sVec2& p_pos)
 			(*text)->SetScale(k_unk0x530494);
 			int n;
 			if (i == 0) {
-				n = gpRaceData->m_unk0x1a70[1];
+				n = gpRaceData->m_numLeagueWins;
 			}
 			else {
-				n = gpRaceData->m_unk0x1a70[0] - gpRaceData->m_unk0x1a70[1];
+				n = gpRaceData->m_currLeagueRace - gpRaceData->m_numLeagueWins;
 			}
 			sprintf(g_unk0x561a28, "%d", n);
 			(*text)->SetText((unsigned char*) g_unk0x561a28, 4, 0);

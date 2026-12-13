@@ -8,6 +8,7 @@
 #include "carbuilderentry.h"
 #include "inputstate.h"
 #include "brickcreation.h"
+#include "characterinfo.h"
 #include "renderer.h" // eVideoRAMScheme
 
 // The Game Manager (0x5543f8, size 0x9be0). The original has no separate variables inside it: what reads as a
@@ -268,32 +269,21 @@ struct cCarLockData {
 // The 40 garage cars at 0xa7c (PS2 sGameData::GarageCars, sBrickCreationWrapper[40]).
 typedef sBrickCreationWrapper sGmSlot;
 
-// Four ints cleared by an inline constructor (one in each sGmView at 0x324, two at 0x809c).
-// SIZE 0x10
-struct sGmInt4 {
-	sGmInt4()
-	{
-		m_unk0x00 = 0;
-		m_unk0x04 = 0;
-		m_unk0x08 = 0;
-		m_unk0x0c = 0;
-	}
-
-	int m_unk0x00; // 0x00
-	int m_unk0x04; // 0x04
-	int m_unk0x08; // 0x08
-	int m_unk0x0c; // 0x0c
-};
-
-// Eight records of 0x344 bytes at 0x8138 (the player slots of sGameState, terrain.h): PS2
-// sRaceData::RacerData, sInitRacerData[8] (ps2_types: same layout).
+// sRaceData::RacerData, PS2 sInitRacerData[8] (ps2_types: same layout and member names).
 // SIZE 0x344
-struct sGmView {
-	int m_unk0x00[8];                // 0x00 RacerID .. ForceFeedback
+struct sInitRacerData {
+	int m_racerID;                   // 0x00
+	int m_networkID;                 // 0x04
+	int m_racerType;                 // 0x08 kind of opponent (1..6)
+	int m_controlType;               // 0x0c 1 = human, 2 = computer, 4 = copy of another racer
+	int m_camera;                    // 0x10
+	int m_startGridPos;              // 0x14
+	int m_ghostMode;                 // 0x18
+	int m_forceFeedback;             // 0x1c
 	sBrickCreationWrapper m_bricks;  // 0x20
 	Vector m_seatPos;                // 0x314
-	void* m_wheelData;               // 0x320
-	sGmInt4 m_unk0x324;              // 0x324 Character (sCharacterInfo)
+	void* m_pWheelData;              // 0x320 sLegoWheelData*
+	sCharacterInfo m_character;      // 0x324
 	int m_male;                      // 0x334
 	float m_wheelUpgrade;            // 0x338
 	float m_shieldUpgrade;           // 0x33c
@@ -344,7 +334,7 @@ struct sWideSlots {
 };
 
 // The race set-up and the league state (PS2 sRaceData; member names from PS2, the PC copy is the PS2 one + 0x18).
-// cGameManager + 0x80ec; gpRaceData (0x53e3c0) points at it (other units read it through their own views).
+// cGameManager + 0x80ec; gpRaceData (0x53e3c0) points at it.
 // SIZE 0x1af0
 struct sRaceData {
 	eGameType m_gameType;          // 0x0000
@@ -357,16 +347,21 @@ struct sRaceData {
 	eViewportSetup m_viewportSetup; // 0x001c
 	float m_currentDifficulty;     // 0x0020
 	int m_catchUp;                 // 0x0024
-	int m_racers[8];               // 0x0028 cLegoRacer*
-	int m_baseTerrain;             // 0x0048 cLegoTerrain*
-	sGmView m_racerData[8];        // 0x004c sInitRacerData
+	class cLegoRacer* m_pRacer[8]; // 0x0028 the players: AI / driver objects (aisupervisor.h)
+	class cTerrain2* m_pBaseTerrain; // 0x0048 PS2 cLegoTerrain (registers itself)
+	sInitRacerData m_racerData[8]; // 0x004c
 	int m_numLeagueRaces;          // 0x1a6c
 	int m_currLeagueRace;          // 0x1a70
 	int m_numLeagueWins;           // 0x1a74
 	int m_leagueWorldIDs[10];      // 0x1a78
 	int m_leagueTrackIDs[10];      // 0x1aa0
 	int m_leagueNumLaps[10];       // 0x1ac8
+
+	class cLegoRacer* FUN_inline_Racer(int p_index) { return m_pRacer[p_index]; }
 };
+
+// The initialised pointer at 0x53e3c0 = &gTheGameManager.m_raceData (defined in gamemgr.cpp).
+extern sRaceData* gpRaceData;
 
 // The saved game / settings block (PS2 sGameData, 0x7fbc bytes; cGameManager + 0x130, the pointer at 0x53e3bc;
 // other units read it through their own views). Member names keep their cGameManager offsets.
@@ -393,7 +388,7 @@ struct sGameData {
 	cCarLockData m_carLockData;                 // 0x370
 	sWideSlots m_bestTimes;                  // 0x374
 	sGmSlot m_garageCars[0x28];               // 0xa7c
-	sGmInt4 m_storedCharacters[2];                 // 0x809c
+	sCharacterInfo m_storedCharacters[2];                 // 0x809c
 	int m_lastSelectedCharacter[2];                     // 0x80bc
 	int m_lastSelectedCar[2];                     // 0x80c4
 	int m_lastSelectedWorld;                        // 0x80cc
@@ -549,7 +544,7 @@ struct sGameSettings {
 	int m_unk0x7f8c[2];       // 0x7f8c (per player; frontend.cpp)
 	int m_unk0x7f94[2];       // 0x7f94
 	int m_unk0x7f9c;          // 0x7f9c
-	int m_unk0x7fa0[7];       // 0x7fa0 (the block ends at 0x7fbc = manager 0x80ec, where sGameState starts)
+	int m_unk0x7fa0[7];       // 0x7fa0 (the block ends at 0x7fbc = manager 0x80ec, where sRaceData starts)
 
 	// The table of 0x18-byte records at 0x244 (best times; hud.cpp, frontend.cpp).
 	cBestTimes* FUN_inline_Records() { return (cBestTimes*) m_unk0x244; }

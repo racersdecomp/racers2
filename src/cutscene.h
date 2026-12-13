@@ -18,7 +18,6 @@ class cGeneralMobile;
 class cEvent;
 class cScriptActor;
 class cUnk0x4d6b00;
-struct sEventPlayerRec;
 
 // Four ints cleared from the last to the first (0xa2c - 0xa38 of cEventList).
 struct sCutsceneZero4 {
@@ -93,9 +92,6 @@ extern const float g_unk0x533338;
 // gTheGameManager.m_pSecondaryEffectsManager: cSecondaryEffectsManager (sUnk0x5544a0, stubs_g6.h); its m_unk0x58 is the cEffectScreenFades.
 
 // Overlay object (0xc0 bytes) held at 0xa1c / 0xa20 (cSplineLinker, defined in cutscene.cpp).
-// Per-player data in the array at gpRaceData (0x344 bytes each; sEventPlayerRec, stubs_g6.h).
-typedef sEventPlayerRec sUnk0x53e3c0Player;
-inline sUnk0x53e3c0Player* FUN_inline_Players() { return (sUnk0x53e3c0Player*) gpRaceData; }
 
 // Flag helpers FUN_inline_SetFlag / FUN_inline_ClearFlag: objflags.h.
 

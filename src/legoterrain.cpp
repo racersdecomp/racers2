@@ -19,14 +19,14 @@ cLegoTerrain::cLegoTerrain(sObjectDesc* p_desc)
 void cLegoTerrain::InitialiseObject()
 {
 	cTerrain::InitialiseObject();
-	gpRaceData->m_unk0x48 = this;
+	gpRaceData->m_pBaseTerrain = this;
 }
 
 // FUNCTION: LEGORACERS2 0x44b1d0
 void cLegoTerrain::ShutDownObject()
 {
 	cTerrain::ShutDownObject();
-	gpRaceData->m_unk0x48 = 0;
+	gpRaceData->m_pBaseTerrain = 0;
 }
 
 // VTABLE: LEGORACERS2 0x531a14

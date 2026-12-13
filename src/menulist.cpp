@@ -131,7 +131,7 @@ int cLeagueTracks::Update(int& p_out, const sMenuInput& p_input)
 	}
 	int sel = m_selected;
 	if (active != 0) {
-		int rows = gpRaceData->m_unk0x1a6c;
+		int rows = gpRaceData->m_numLeagueRaces;
 		if (p_input.EdgeAxesBits & 4) {
 			sel = sel - 1;
 		}
@@ -227,7 +227,7 @@ inline char* FUN_inline_FormatNumber(char* p_text, int p_number)
 // FUNCTION: LEGORACERS2 0x417010
 void cLeagueTracks::SetTrackStrings()
 {
-	int rows = gpRaceData->m_unk0x1a6c;
+	int rows = gpRaceData->m_numLeagueRaces;
 	float halfName = m_unk0xb4 * 0.5f;
 	sPoint2 left = m_pos;
 	left.m_x = left.m_x - halfName;
@@ -245,8 +245,8 @@ void cLeagueTracks::SetTrackStrings()
 			value->SetText(-1, 0, 0);
 		}
 		else {
-			int id = gpRaceData->m_item[i] - 1;
-			switch (gpRaceData->m_kind[i]) {
+			int id = gpRaceData->m_leagueTrackIDs[i] - 1;
+			switch (gpRaceData->m_leagueWorldIDs[i]) {
 			case 0:
 				id += 0x92;
 				break;
@@ -267,7 +267,7 @@ void cLeagueTracks::SetTrackStrings()
 			}
 			label->SetText(id, 1, 0);
 			char text[4];
-			int number = gpRaceData->m_value[i];
+			int number = gpRaceData->m_leagueNumLaps[i];
 			value->SetText((unsigned char*) FUN_inline_FormatNumber(text, number), 4, 0);
 		}
 		label->SetScale(g_menuTextScale);
@@ -291,7 +291,7 @@ void cLeagueTracks::HighlightString(int p_row, int p_selected)
 		color.m_all = *(unsigned int*) &NiceRedColour;
 		pulse = 1;
 	}
-	else if (p_row >= gpRaceData->m_unk0x1a6c) {
+	else if (p_row >= gpRaceData->m_numLeagueRaces) {
 		sMenuColor grey;
 		grey.m_b = 0xff;
 		grey.m_a = 0xc8;

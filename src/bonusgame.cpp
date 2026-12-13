@@ -224,7 +224,7 @@ void cBonusGameManager::Begin(int p_flag)
 	m_difficulty = p_flag;
 	m_bBonusAwarded = 0;
 	m_timeGate = 0;
-	m_pRacer = (cLegoNormalRacer*) gpRaceData->m_players[0];
+	m_pRacer = (cLegoNormalRacer*) gpRaceData->m_pRacer[0];
 	gTheGameManager.m_pHUDManager->GetHUDForRacer(m_pRacer);
 	m_pRacer->m_unk0xa8->SetCameraActive();
 	m_pRacer->FreezePlayer(1);
@@ -273,7 +273,7 @@ void cBonusGameManager::Restart()
 	m_numCarriedItems = 0;
 	m_bBonusAwarded = 0;
 	m_timeGate = 0;
-	m_pRacer = (cLegoNormalRacer*) gpRaceData->m_players[0];
+	m_pRacer = (cLegoNormalRacer*) gpRaceData->m_pRacer[0];
 	gTheGameManager.m_pHUDManager->GetHUDForRacer(m_pRacer);
 	m_pRacer->m_unk0xa8->SetCameraActive();
 	m_pRacer->FreezePlayer(1);
@@ -606,7 +606,7 @@ void cBonusGameManager::InitMapHUDItems()
 	*(sVec2*) &m_mapSize.m_x = *config->GetHUDPosition(0x42);
 
 		cTerrain2* bounds;
-	bounds = gpRaceData->m_unk0x48;
+	bounds = gpRaceData->m_pBaseTerrain;
 	m_terrainMinx = bounds->GetPmin().m_x;
 	m_terrainMinz = bounds->GetPmin().m_z;
 	m_invTerrainSizex = 1.0f / (bounds->GetPmax().m_x - m_terrainMinx);

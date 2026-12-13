@@ -673,20 +673,18 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 						m_unk0x10 |= 8;
 						((cBrickManager*) m_object)->CreateEscapeList();
 						((cBrickManager*) m_object)->StoreOutCarCreationData(0);
-						*(sBrickCreationWrapper*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c) = *(sBrickCreationWrapper*) ((char*) m_object + 0x1a8);
-						m_unk0x24->SetNewCar((sCarBrickData*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c), *(Vector*) &CarBuilderCarPosition, *(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f)), 0);
+						gpRaceData->m_racerData[m_unk0x0c].m_bricks = *(sBrickCreationWrapper*) ((char*) m_object + 0x1a8);
+						m_unk0x24->SetNewCar((sCarBrickData*) &gpRaceData->m_racerData[m_unk0x0c].m_bricks, *(Vector*) &CarBuilderCarPosition, *(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f)), 0);
 						m_menuB.MoveDown(10);
 					}
 					else {
-						*(sBrickCreationWrapper*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c) = *(sBrickCreationWrapper*) m_list[m_selected];
+						gpRaceData->m_racerData[m_unk0x0c].m_bricks = *(sBrickCreationWrapper*) m_list[m_selected];
 						m_state = 3;
 					}
 					{
-						char* rec = (char*) gpRaceData + m_unk0x0c * 0x344;
-						int count = *(int*) (rec + 0x6c);
-						int* seat = (int*) (rec + count * 0x14 + 0x7c);
-						((cBrickManager*) m_object)->m_uniqueBricks->FindSeatPosition(seat[3], seat[4], *(Vector*) (rec + 0x360), 0);
-						*(void**) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x36c) = &WheelData[*(int*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x74)];
+						sBrickCreationInfo* brick = gpRaceData->m_racerData[m_unk0x0c].m_bricks.GetLastBrick();
+						((cBrickManager*) m_object)->m_uniqueBricks->FindSeatPosition(brick->m_brick, brick->m_rot, gpRaceData->m_racerData[m_unk0x0c].m_seatPos, 0);
+						gpRaceData->m_racerData[m_unk0x0c].m_pWheelData = &WheelData[gpRaceData->m_racerData[m_unk0x0c].m_bricks.m_chassis];
 					}
 				}
 				else {
@@ -1318,7 +1316,7 @@ void cCarBuilderManager::SetUpMiniFig()
 	if (m_unk0x27dc == -1) {
 		m_unk0x27dc = gTheGameManager.m_pSecondaryManager->GetMiniFig(m_unk0x27d8);
 	}
-	sCbSliderRect rect = *(sCbSliderRect*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x370);
+	sCbSliderRect rect = *(sCbSliderRect*) &gpRaceData->m_racerData[m_unk0x0c].m_character;
 	int head = rect.m_v0;
 	int face = rect.m_v1;
 	int torso = rect.m_v2;

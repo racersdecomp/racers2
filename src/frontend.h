@@ -18,7 +18,7 @@
 // The Game Manager members it reads: gTheGameManager.m_pSecondaryManager cSecondaryManager (gameflow.h), gTheGameManager.m_pStoryManager cStoryManager,
 // gTheGameManager.m_pOverlayTextureManager cOverlayTextureManager (hudgraphics.h), gTheGameManager.m_pNetControl the network layer (cNetworkControl),
 // gTheGameManager.m_pDemoManager cDemoManager, gTheGameManager.m_pFontManager cLegoFontManager; the settings gpGameData (sGameSettings,
-// manager +0x130 = 0x554528) and the game state gpRaceData (sGameState, manager +0x80ec = 0x55c4e4).
+// manager +0x130 = 0x554528) and the game state gpRaceData (sRaceData, manager +0x80ec = 0x55c4e4).
 
 // The two page classes of other units that are not decompiled yet (padded to the sizes the original
 // passes to operator new; stubs in stubs_ui.cpp).
@@ -59,18 +59,6 @@ struct sFrontEndLevel {
 class cNetworkControl;
 #define FE_NET gTheGameManager.m_pNetControl
 
-// One player slot of the game state (terrain.h sGamePlayerSlot, stride 0x344) as the front-end reads it.
-struct sFePlayerRec {
-	char m_unk0x00[0x20];
-	int m_unk0x20[0x2f4 / 4]; // 0x20 profile copy (0x2f4 bytes)
-	int m_unk0x314[4];
-	int m_unk0x324;           // 0x324 value of choice-number page
-	int m_unk0x328;           // 0x328
-	char m_unk0x32c[0x334 - 0x32c];
-	int m_unk0x334;           // 0x334
-	char m_unk0x338[0x344 - 0x338];
-};
-#define FE_PLAYERS(state) ((sFePlayerRec*) (state)->m_slots)
 
 // The object at 0x549fbc (controller.h cControllerSync), vtable slots 0x3c and 0x40 as the front-end
 // calls them.

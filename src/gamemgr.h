@@ -61,17 +61,17 @@ public:
 // values from the game data.
 // SIZE 0x5c
 struct sGmPlayerRec {
-	sGmPlayerRec(const sInitCObject& p_head, const int* p_src) : m_head(p_head)
+	sGmPlayerRec(const sInitCObject& p_head, const sInitRacerData& p_racer) : m_head(p_head)
 	{
-		m_unk0x34 = p_src[0];
-		m_unk0x3c = p_src[2];
-		m_unk0x40 = p_src[3];
-		m_unk0x44 = p_src[6];
+		m_unk0x34 = p_racer.m_racerID;
+		m_unk0x3c = p_racer.m_racerType;
+		m_unk0x40 = p_racer.m_controlType;
+		m_unk0x44 = p_racer.m_ghostMode;
 		m_unk0x48 = 0;
-		m_unk0x4c = p_src[7];
-		m_unk0x50 = p_src[0xce];
-		m_unk0x54 = p_src[0xcf];
-		m_unk0x58 = p_src[0xd0];
+		m_unk0x4c = p_racer.m_forceFeedback;
+		m_unk0x50 = p_racer.m_wheelUpgrade;
+		m_unk0x54 = p_racer.m_shieldUpgrade;
+		m_unk0x58 = p_racer.m_engineUpgrade;
 	}
 
 	sInitCObject m_head;    // 0x00
@@ -82,9 +82,9 @@ struct sGmPlayerRec {
 	int m_unk0x44;               // 0x44
 	int m_unk0x48;               // 0x48
 	int m_unk0x4c;               // 0x4c
-	int m_unk0x50;               // 0x50
-	int m_unk0x54;               // 0x54
-	int m_unk0x58;               // 0x58
+	float m_unk0x50;               // 0x50
+	float m_unk0x54;               // 0x54
+	float m_unk0x58;               // 0x58
 };
 
 // Typed windows on objects that are decompiled elsewhere (or not at all yet). Their methods and
@@ -92,7 +92,6 @@ struct sGmPlayerRec {
 // the sizes are those allocated by the Game Manager's init function (0x407250) and the pads keep
 // them. Classes derived from cObject get a placeholder constructor that only runs cObject's.
 
-class cGmPlayer;
 
 
 // The "Race Manager" (0x7c bytes, ctor 0x40b9c0) is racemanager.h cRaceManager (cGmObj0x7c is a typedef).
@@ -208,33 +207,8 @@ void Delete();
 
 // An object with a player index at 0x58 (a cObject subclass).
 
-// A player object (a cObject subclass; the pointer at 0x11c is an allocation of its own).
-class cGmPlayer : public cObject {
-public:
-	char m_unk0x58[0x11c - 0x58];
-	void* m_unk0x11c;            // 0x11c
-};
 
-// A view of sGameState (terrain.h) as far as this unit uses it.
-struct sGmGameData {
-	eGameType m_gameType;               // 0x00
-	int m_adventureMode;               // 0x04
-	eRaceType m_raceType;               // 0x08
-	int m_worldID;               // 0x0c
-	int m_trackID;               // 0x10
-	int m_numberOfLaps;               // 0x14
-	int m_unk0x18;               // 0x18 number of players
-	eViewportSetup m_viewportSetup;               // 0x1c
-	float m_unk0x20;             // 0x20
-	char m_unk0x24[0x04];
-	cGmPlayer* m_unk0x28[8]; // 0x28
-	char m_unk0x48[0x328];
-	unsigned int m_unk0x370; // 0x370
-	int m_unk0x374;              // 0x374
-};
 
-// The game state at gpRaceData (sGameState, terrain.h) through the fields this unit uses.
-#define g_gmData ((sGmGameData*) gpRaceData)
 
 // Bits of sCameraDesc::m_unk0x60 as this unit sets them.
 struct sGmCameraBits {

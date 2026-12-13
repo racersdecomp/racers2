@@ -445,7 +445,7 @@ void cHUD::SetUpHUD()
 		int place = m_pCPObjectInfo->GetRacePosition();
 		int placeText = place + 0x2b;
 		int message;
-		if (place > 3 || place == gpRaceData->m_numPlayers) {
+		if (place > 3 || place == gpRaceData->m_numberOfRacers) {
 			message = 0x24;
 		}
 		else if (place == 1) {
@@ -600,7 +600,7 @@ void cHUD::SetUpHUD()
 				m_sprites[17]->SetSize(m_manager->m_size);
 				m_sprites[17]->SetVisibility(1);
 				UpdateMap();
-				for (i = 0; i < gpRaceData->m_numPlayers; i++) {
+				for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 					m_sprites[18 + i]->SetAlpha(0);
 				}
 				if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
@@ -619,7 +619,7 @@ void cHUD::SetUpHUD()
 				m_sprites[17]->SetSize(m_manager->m_size);
 				m_sprites[17]->SetVisibility(1);
 				UpdateMap();
-				for (i = 0; i < gpRaceData->m_numPlayers; i++) {
+				for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 					m_sprites[18 + i]->SetVisibility(1);
 					m_sprites[18 + i]->SetAlpha(0);
 				}
@@ -853,7 +853,7 @@ int cHUD::UpdateObject(float p_time)
 		}
 		else if (cGameManager::GetGameState() == tGSBattle) {
 			if (gTheGameManager.m_pBattleManager->m_state < 4) {
-				if (gpRaceData->m_numPlayers == 2) {
+				if (gpRaceData->m_numberOfRacers == 2) {
 					UpdateCPArrow(p_time);
 				}
 				UpdateMap();
@@ -945,7 +945,7 @@ inline float FUN_inline_ClockSeconds(const sLapClock* p_clock)
 // FUNCTION: LEGORACERS2 0x4307a0
 void cHUD::UpdateNetworkRaceResultsText()
 {
-	int count = gpRaceData->m_numPlayers;
+	int count = gpRaceData->m_numberOfRacers;
 	sVec2 namePos = *m_manager->GetHUDPosition(0x35);
 	sVec2 timePos = *m_manager->GetHUDPosition(0x37);
 	cCheckPointSupervisor* table = gTheGameManager.m_pRaceManager->m_unk0x64;
@@ -956,7 +956,7 @@ void cHUD::UpdateNetworkRaceResultsText()
 	unsigned short* name;
 	for (int i = 0; i < count; i++) {
 		for (int n = 0; n < count; n++) {
-			cLegoRacer* car = gpRaceData->m_players[n];
+			cLegoRacer* car = gpRaceData->m_pRacer[n];
 			cGeneralMobile* mob = (cGeneralMobile*) car->GetCurrentMobile();
 			sHudRacer* racer = table->FUN_inline_Find(mob);
 			if (racer->GetRacePosition() == i + 1) {
@@ -1863,8 +1863,8 @@ void cHUD::UpdateStealWeaponIcons()
 			hide = 1;
 		}
 	}
-	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
-		cLegoRacer* car = gpRaceData->m_players[i];
+	for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		cLegoRacer* car = gpRaceData->m_pRacer[i];
 		if (car != m_pRacer) {
 			int show = 0;
 			cOverlay* sprite = m_sprites[26 + i];

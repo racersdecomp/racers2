@@ -42,7 +42,7 @@ struct sUnk0x684Car {
 
 class cInputDevice; // inputdevice.h
 
-// The racer objects in sGameState::m_players (cLegoRacer) as this unit uses them.
+// The racer objects in sRaceData::m_pRacer (cLegoRacer) as this unit uses them.
 struct sUnk0x684Kart {
 	char m_unk0x00[0x68];
 	int m_unk0x68;                 // 0x68 1: human player

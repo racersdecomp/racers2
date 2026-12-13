@@ -142,7 +142,7 @@ public:
 
 // sInitCObject: objectlist.h.
 
-// The global at 0x53e3c0 (game / mode settings): terrain.h's sGameState (sUnk0x53e3c0).
+// The global at 0x53e3c0 (game / mode settings): gamemanager.h's sRaceData.
 
 // The Race Manager at 0x554474 (cRaceManager) is racemanager.h.
 

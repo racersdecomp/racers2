@@ -106,10 +106,10 @@ void cLegoMiniFig::InitialiseObject()
 		created = 1;
 		if (m_unk0x5c) {
 			int idx = m_unk0x5c->m_unk0x58;
-			m_unk0x84 = FUN_inline_MiniFigTable()->m_entries[idx].m_unk0x10;
-			m_unk0x90 = FUN_inline_MiniFigTable()->m_entries[idx].m_unk0x14;
-			m_unk0x88 = FUN_inline_MiniFigTable()->m_entries[idx].m_unk0x18;
-			m_unk0x8c = FUN_inline_MiniFigTable()->m_entries[idx].m_unk0x1c;
+			m_unk0x84 = gpRaceData->m_racerData[idx].m_character.m_headID;
+			m_unk0x90 = gpRaceData->m_racerData[idx].m_character.m_faceID;
+			m_unk0x88 = gpRaceData->m_racerData[idx].m_character.m_torsoID;
+			m_unk0x8c = gpRaceData->m_racerData[idx].m_character.m_legsID;
 		}
 		else {
 			m_unk0x84 = m_unk0x70;
@@ -243,11 +243,11 @@ void cLegoMiniFig::ShutDownObject()
 		if (m_unk0x5c) {
 			int index = m_unk0x5c->m_unk0x58;
 			if (m_unk0x80 == 0) {
-				db->CacheFace(FUN_inline_MiniFigTable()->m_entries[index].m_unk0x14, 0, 0);
-				db->CacheLegs(FUN_inline_MiniFigTable()->m_entries[index].m_unk0x1c, 0);
+				db->CacheFace(gpRaceData->m_racerData[index].m_character.m_faceID, 0, 0);
+				db->CacheLegs(gpRaceData->m_racerData[index].m_character.m_legsID, 0);
 			}
 
-			db->CacheTorso(FUN_inline_MiniFigTable()->m_entries[index].m_unk0x18, m_unk0x80, 0);
+			db->CacheTorso(gpRaceData->m_racerData[index].m_character.m_torsoID, m_unk0x80, 0);
 		}
 		else {
 			if (m_unk0x80 == 0) {
@@ -467,8 +467,8 @@ void cLegoMiniFig::ForceMinifigPosition(const Vector& p_pos)
 void cLegoMiniFig::DoSeatPositionThing(Vector* p_pos)
 {
 	Quaternion rot = *m_unk0x5c->GetOrientation();
-	sUnk0x53e3c0Entry* entry = &FUN_inline_MiniFigTable()->m_entries[m_unk0x5c->m_unk0x58];
-	Vector pos = entry->m_unk0x00;
+	sInitRacerData* entry = &gpRaceData->m_racerData[m_unk0x5c->m_unk0x58];
+	Vector pos = entry->m_seatPos;
 	Vector off;
 	off.FUN_inline_Set(0.0f, 0.2f, -0.1f);
 	pos += off;
@@ -1018,9 +1018,8 @@ void cLegoMiniFig::ModeStanding(float p_time)
 {
 	PositionFigHead();
 	if (cGameManager::GetGameState() == tGSBonus) {
-		cMiniFigTable* manager = FUN_inline_MiniFigTable();
 		int value = FUN_inline_MiniFigGame()->m_unk0xf8;
-		if (manager->m_unk0x0c == 0 && m_unk0x5c == 0) {
+		if (gpRaceData->m_worldID == 0 && m_unk0x5c == 0) {
 			if (value == 1 || value == 2) {
 				m_unk0x64->MoveWalkerSkeleton(1.0f, 1);
 			}

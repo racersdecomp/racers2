@@ -72,7 +72,7 @@ void cHUDManager::CalcMapParameters()
 	b.m_z = 1.0f;
 	c.m_x = 2.0f;
 	c.m_z = 2.0f;
-	cTerrain2* bounds = gpRaceData->m_unk0x48;
+	cTerrain2* bounds = gpRaceData->m_pBaseTerrain;
 	if (bounds) {
 		a = bounds->GetPmin();
 		c = bounds->GetPmax();
@@ -179,9 +179,9 @@ void cHUD::UpdateMap()
 {
 	if (cGameManager::GetGameState() != tGSBattle) {
 		cCheckPointSupervisor* supervisor = gTheGameManager.m_pRaceManager->m_unk0x64;
-		for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
+		for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			cOverlay* dot = m_sprites[0x12 + i];
-			cRacerGhostCar* replay = ((cLegoRacer*) gpRaceData->m_players[i])->m_unk0x11c;
+			cRacerGhostCar* replay = ((cLegoRacer*) gpRaceData->m_pRacer[i])->m_unk0x11c;
 			if (replay && replay->m_unk0x46530 == 2 && replay->m_unk0x00 == 0) {
 				dot->SetVisibility(0);
 			}
@@ -205,13 +205,13 @@ void cHUD::UpdateMap()
 		}
 	}
 	else {
-		for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
-			Vector pos = *((cLegoRacer*) gpRaceData->m_players[i])->GetPosition();
+		for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+			Vector pos = *((cLegoRacer*) gpRaceData->m_pRacer[i])->GetPosition();
 			sVec2 screen;
 			m_manager->CalcMapPosition(pos, screen);
 			screen += *m_manager->GetHUDPosition(0x3a);
 			m_sprites[0x12 + i]->SetPosition(screen);
-			if (m_pRacer == gpRaceData->m_players[i]) {
+			if (m_pRacer == gpRaceData->m_pRacer[i]) {
 				m_sprites[0x12 + i]->SetColour(cBGRA(0xff, 0, 0, 0xff));
 			}
 			else {

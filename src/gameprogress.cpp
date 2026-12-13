@@ -348,11 +348,11 @@ void cStoryManager::SetStoryRaceDifficulty()
 		difficulty -= 0.2f;
 	}
 	if (difficulty > 1.0f) {
-		gpRaceData->m_unk0x20 = 1.0f;
+		gpRaceData->m_currentDifficulty = 1.0f;
 	} else if (difficulty < 0.03f) {
-		gpRaceData->m_unk0x20 = 0.03f;
+		gpRaceData->m_currentDifficulty = 0.03f;
 	} else {
-		gpRaceData->m_unk0x20 = difficulty;
+		gpRaceData->m_currentDifficulty = difficulty;
 	}
 }
 
@@ -482,7 +482,7 @@ void cStoryManager::BonusVortexActivated(const cBonusVortex* p_obj)
 // FUNCTION: LEGORACERS2 0x4114a0
 int cStoryManager::NotifyBonusGameWon()
 {
-	sGameState* state = gpRaceData;
+	sRaceData* state = gpRaceData;
 	if (!state->m_adventureMode) {
 		return 0;
 	}
@@ -639,9 +639,9 @@ void cStoryManager::NotifySecondariesHaveFinished()
 		for (int i = 0; i < m_numPlayers; i++) {
 			if (gpRaceData->m_worldID == 0) {
 				SetPlayerName(gpGameData->m_controls.m_names[i], i);
-				FUN_00410b80((const sSaveVec4*) &gpRaceData->m_slots[i].m_unk0x324, gpRaceData->m_slots[i].m_unk0x334, i);
+				FUN_00410b80((const sSaveVec4*) &gpRaceData->m_racerData[i].m_character, gpRaceData->m_racerData[i].m_male, i);
 			}
-			FUN_00410bc0((const sSaveRecord*) &gpRaceData->m_slots[i].m_unk0x20, i, gpRaceData->m_worldID);
+			FUN_00410bc0((const sSaveRecord*) &gpRaceData->m_racerData[i].m_bricks, i, gpRaceData->m_worldID);
 		}
 		m_unk0x1de8 = -1;
 		gpRaceData->m_raceType = tRaceTypeFoyer;

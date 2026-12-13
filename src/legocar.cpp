@@ -191,7 +191,7 @@ void cLegoCar::InitialiseObject()
 	), Vector(0.0f, 1.0f, 0.0f), Vector(1.0f, 0.0f, 0.0f));
 	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		created = 1;
-		m_unk0x1d0 = (int*) gpRaceData->m_slots[m_unk0x1bc->m_unk0x58].m_unk0x320;
+		m_unk0x1d0 = (int*) gpRaceData->m_racerData[m_unk0x1bc->m_unk0x58].m_pWheelData;
 		m_unk0x248 = 0;
 		for (unsigned int i = 0; i < 4; i++) {
 			switch (i) {
@@ -229,7 +229,7 @@ void cLegoCar::InitialiseObject()
 			int digit = m_unk0x1bc->m_unk0x58 + '0';
 			initWheel.m_head.m_head.m_name.m_name[4] = (char) digit;
 			initWheel.m_head.m_head.m_name.m_name[0xc] = (char) i + '0';
-			initWheel.m_head.m_model = g_wheelModels[*(int*) gpRaceData->m_slots[m_unk0x1bc->m_unk0x58].m_unk0x320];
+			initWheel.m_head.m_model = g_wheelModels[*(int*) gpRaceData->m_racerData[m_unk0x1bc->m_unk0x58].m_pWheelData];
 			m_wheels[i] = new cLegoWheel((sObjectDesc*) &initWheel);
 			if (*m_unk0x1d0 != 0 && *m_unk0x1d0 <= 8) {
 				m_unk0x24c[i] = operator new(0x14);
@@ -395,7 +395,7 @@ void cLegoCar::InitialiseObject()
 	SetPos(origin);
 	SetRot(rot);
 	FUN_inline_BodyOf(this)->m_physicsGroup = m_unk0x1bc->m_unk0x60;
-	m_unk0x1d0 = (int*) gpRaceData->m_slots[m_unk0x1bc->m_unk0x58].m_unk0x320;
+	m_unk0x1d0 = (int*) gpRaceData->m_racerData[m_unk0x1bc->m_unk0x58].m_pWheelData;
 	m_unk0x224 = 0.3f;
 	m_unk0x208 = ((sLcLayout*) m_unk0x1d0)->m_unk0x1c;
 	Vector pos;
@@ -994,7 +994,7 @@ cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vect
 	));
 	static scHandling DefaultHandling(2.4f, 2.4f, 0.7f);
 	static sLcFullDesc LegoCarInit(CarInit, p_params, 0, &DefaultHandling);
-	void* entry = &gpRaceData->m_slots[p_params->m_unk0x58].m_unk0x20;
+	void* entry = &gpRaceData->m_racerData[p_params->m_unk0x58].m_bricks;
 	CarInit.m_head.m_head.m_name = String24(p_name);
 	LegoCarInit.m_desc.m_head.m_head.m_name = String24(p_name);
 	CarInit.m_unk0xf0 = 10000.0f;
@@ -1220,12 +1220,12 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		if (params->m_unk0xd8 & 4) {
 			up = params->m_unk0xf8.m_unk0x0c;
 		}
-		else if (gpRaceData->m_unk0x48 != 0) {
+		else if (gpRaceData->m_pBaseTerrain != 0) {
 			Vector pos = *body->GetPos();
 			Vector hit;
 			char scratch[12];
 			// called on the terrain directly (the object is loaded before the arguments: scratch rotation, G4)
-			if (gpRaceData->m_unk0x48->GetSupportPoint(pos, *((Vector*) scratch), hit) != 0) {
+			if (gpRaceData->m_pBaseTerrain->GetSupportPoint(pos, *((Vector*) scratch), hit) != 0) {
 				up = hit;
 			}
 		}

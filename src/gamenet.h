@@ -65,27 +65,6 @@ struct sNetPlayer {
 	sNetRec m_recs[36];      // 0x64
 };
 
-// The settings record the pointer at 0x53e3c0 points at, as far as this unit uses it.
-struct sNetSettings {
-	char m_unk0x00[8];
-	eRaceType m_raceType;                // 0x08
-	int m_worldID;                // 0x0c
-	int m_trackID;                // 0x10
-	char m_unk0x14[4];
-	int m_numRacers;              // 0x18
-	char m_unk0x1c[0xc];
-	class cLegoRacer* m_racers[1]; // 0x28 (aisupervisor.h; m_unk0x5c is the network player id)
-	char m_unk0x2c[0x40];
-	sNetBlob m_blob;              // 0x6c
-	char m_unk0x360[0x10];
-	sNetVec4 m_unk0x370;          // 0x370
-	char m_unk0x380[0x16ec];
-	int m_unk0x1a6c;              // 0x1a6c
-	char m_unk0x1a70[8];
-	int m_unk0x1a78[10];          // 0x1a78
-	int m_unk0x1aa0[10];          // 0x1aa0
-	int m_unk0x1ac8[10];          // 0x1ac8
-};
 
 // The player profile record at 0x53e3bc: a wide-character name at +4 and a table of lap counts.
 struct sNetProfile {
@@ -149,10 +128,9 @@ struct sNetMessage16 {
 // Screen / menu objects the session pokes (globals at 0x554478 is battlemanager.h cBattleManager,
 // 0x554474, 0x5544a8).
 
-// 0x53e3c0 (sGameState, terrain.h) and 0x53e3bc (sGameSettings, gamemanager.h) as this unit sees them.
+// 0x53e3c0 (sRaceData, gamemanager.h) and 0x53e3bc (sGameSettings, gamemanager.h) as this unit sees them.
 struct sGameSettings; // gamesettings.h
 extern sGameSettings* gpGameData;
-inline sNetSettings* FUN_inline_NetSettings() { return (sNetSettings*) gpRaceData; }
 inline sNetProfile* FUN_inline_NetProfile() { return (sNetProfile*) gpGameData; }
 
 struct sPacket_CarData;     // PS2 packet types (hdr28)

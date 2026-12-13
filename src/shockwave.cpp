@@ -248,10 +248,10 @@ void cWeaponShockwave::Render()
 // FUNCTION: LEGORACERS2 0x48a730
 void cWeaponShockwave::ShockThemCars()
 {
-	int count = gpRaceData->m_count;
+	int count = gpRaceData->m_numberOfRacers;
 	if (count > 0) {
 		for (int i = 0; i < count; i++) {
-			cLegoRacer* kart = gpRaceData->m_players[i];
+			cLegoRacer* kart = gpRaceData->m_pRacer[i];
 			if (kart != m_unk0x190) {
 				kart->HitRacerWithWeapon(m_unk0x180, 0.0f, 0);
 			}

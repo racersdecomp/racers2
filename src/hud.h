@@ -8,7 +8,7 @@ class cSoundVoice;
 #include "overlay.h"
 
 
-// The global game state at 0x53e3c0 (sGameState): terrain.h.
+// The global game state at 0x53e3c0 (sRaceData): terrain.h.
 
 
 
@@ -16,7 +16,7 @@ class cSoundVoice;
 
 // In-race heads-up display (0x42dd50 - 0x4334a0): the HUD object (strings "HUD %d", "%d/%d"), the
 // HUD manager that creates one HUD per player ("HUD 0", "HUD 1") and the 3D arrow object. All class
-// names are guesses. The Game Manager members the HUD reads (gpRaceData sGameState, gpGameData
+// names are guesses. The Game Manager members the HUD reads (gpRaceData sRaceData, gpGameData
 // sGameSettings, 0x554474 Race Manager, 0x554484 cStoryManager, 0x554488 sprite table, 0x5544a4
 // cWeaponsManager, 0x5544b0 chat box, 0x5544b4 cBonusGameManager, 0x5544c4 font holder): gamemanager.h.
 

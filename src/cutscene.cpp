@@ -476,7 +476,7 @@ void cEventList::Activate(cLegoRacer* p_target, int p_a)
 		m_actors->SetSkeleton((cSkeleton*) model);
 		model->m_flags.FUN_inline_SetFlag(2);
 		cCinematicDirector* state = cCinematicDirector::Instance();
-		int viewport = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
+		int viewport = gpRaceData->m_racerData[m_unk0x60->m_unk0x58].m_camera;
 		m_unk0x5c = state->GetViewportState(viewport);
 		if (m_unk0x9e8 != 0) {
 			gTheGameManager.m_pHUDManager->SetHUDArrowEnabled(p_target, 0);
@@ -510,7 +510,7 @@ void cEventList::Activate(cLegoRacer* p_target, int p_a)
 void cEventList::DeActivate()
 {
 	FlushPositionEvents();
-	int player = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
+	int player = gpRaceData->m_racerData[m_unk0x60->m_unk0x58].m_camera;
 	cCinematicDirector::Instance()->SetViewportState(player, m_unk0x5c);
 	gTheGameManager.m_pNPCTextManager->RemoveNPCText();
 	End();
@@ -566,7 +566,7 @@ void cEventList::Start()
 		actor->StartScript();
 	}
 
-	int id = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
+	int id = gpRaceData->m_racerData[m_unk0x60->m_unk0x58].m_camera;
 	cCinematicDirector::Instance()->SetViewportState(id, 2);
 	for (i = 0; i < 2; i++) {
 		m_unk0xa24[i] = 0.0f;
@@ -668,7 +668,7 @@ void cEventList::SetSpeed(float p_speed)
 {
 	int i;
 	m_unk0xa14 = p_speed;
-	int id = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
+	int id = gpRaceData->m_racerData[m_unk0x60->m_unk0x58].m_camera;
 	cCinematicDirector::Instance()->SetViewportReplaySpeed(id, p_speed);
 	cScriptActor::m_Speed = p_speed;
 	for (i = 0; i < m_soundCount; i++) {

@@ -87,7 +87,7 @@ void cBonusPickup::InitialiseObject()
 	m_unk0x180 = 0;
 	cGeneralMobile::InitialiseObject();
 
-	cTerrain2* bounds = gpRaceData->m_unk0x48;
+	cTerrain2* bounds = gpRaceData->m_pBaseTerrain;
 	m_unk0x1ac = bounds->GetPmin();
 	m_unk0x1b8 = bounds->GetPmax();
 }

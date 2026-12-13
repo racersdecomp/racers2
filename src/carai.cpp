@@ -180,7 +180,7 @@ void cCarAIObject::ResetObject()
 	}
 	// Store order follows PS2 cCarAIObject::ResetObject; VC6 hoists the constant stores itself.
 	float f = k_unk0x5320a0 * 0.5f;
-	float scaled = f * FUN_inline_AIGame()->m_unk0x20; // named: c2 folds f * x + f into (x + 1) * f
+	float scaled = f * gpRaceData->m_currentDifficulty; // named: c2 folds f * x + f into (x + 1) * f
 	m_unk0x254 = scaled + f;
 	m_unk0x2c8 = 0;
 	m_unk0x2c0 = 10000.0f;
@@ -221,10 +221,10 @@ void cCarAIObject::ResetObject()
 	}
 	m_nearCount = 0;
 	int p = m_unk0x2a8;
-	m_unk0x240 = AIParam(p, 0) * FUN_inline_AIGame()->m_unk0x20;
+	m_unk0x240 = AIParam(p, 0) * gpRaceData->m_currentDifficulty;
 	m_unk0x244 = AIParam(p, 1);
 	F(float, 0x248) = AIParam(p, 2);
-	m_unk0x24c = AIParam(p, 3) * FUN_inline_AIGame()->m_unk0x20;
+	m_unk0x24c = AIParam(p, 3) * gpRaceData->m_currentDifficulty;
 	m_unk0x250 = AIParam(p, 4);
 	m_input.m_unk0x02 = 0;
 	m_input.m_unk0x03 = 0;
@@ -389,7 +389,7 @@ int cCarAIObject::UpdateObject(float p_time)
 			}
 		}
 	}
-	if (FUN_inline_AIGame()->m_raceType == tRaceTypeBattle || other) {
+	if (gpRaceData->m_raceType == tRaceTypeBattle || other) {
 		return 1;
 	}
 	if (F(int, 0x1f8) == 1) {
@@ -706,7 +706,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		speedScale = 1.0f - speedScale;
 		float low;
 		float high;
-		if (FUN_inline_AIGame()->m_worldID == 1) {
+		if (gpRaceData->m_worldID == 1) {
 			low = (k_unk0x5320a0 - k_unk0x532098) * speedScale + k_unk0x532098;
 			high = (k_unk0x5320a0 - k_unk0x53209c) * speedScale + k_unk0x53209c;
 		}
@@ -1269,12 +1269,12 @@ void cCarAIObject::IAmStuckHelpMe()
 // FUNCTION: LEGORACERS2 0x458680
 int cCarAIObject::IsTrackAIIsCrapAt()
 {
-	if (FUN_inline_AIGame()->m_raceType != tRaceTypeAdventureRace) {
+	if (gpRaceData->m_raceType != tRaceTypeAdventureRace) {
 		return 0;
 	}
 
-	if (FUN_inline_AIGame()->m_worldID == 2 || FUN_inline_AIGame()->m_worldID == 4) {
-		return FUN_inline_AIGame()->m_trackID == 5;
+	if (gpRaceData->m_worldID == 2 || gpRaceData->m_worldID == 4) {
+		return gpRaceData->m_trackID == 5;
 	}
 
 	return 0;
@@ -1638,12 +1638,12 @@ void cCarAIObject::StandardProjectileUsage()
 	up.m_z = matrix->FUN_inline_Get(7);
 
 	// The live cars in front of this one.
-	for (i = 0; i < FUN_inline_AIGame()->m_unk0x18; i++) {
-		cGeneralMobile* car = (cGeneralMobile*) AT(cObject*, FUN_inline_AIGame()->m_unk0x28[i], 0x1e8);
+	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		cGeneralMobile* car = (cGeneralMobile*) AT(cObject*, gpRaceData->m_pRacer[i], 0x1e8);
 		Vector position = *car->GetPos();
 		int blocked = FindQuadrant(forward, position, up);
 		int alive = 1;
-		cLegoRacer* player = FUN_inline_AIGame()->m_unk0x28[i];
+		cLegoRacer* player = gpRaceData->m_pRacer[i];
 		int type = AT(int, player, 0x64);
 		if (type != 4 && type != 2) {
 			alive = AT(int, player, 0x80);

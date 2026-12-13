@@ -188,7 +188,7 @@ int cLegoWheel::UpdatePhysics()
 	m_unk0x280 = m_ends[other].m_body->m_owner;
 
 	if (surface) {
-		cTerrain2* terrain = gpRaceData->m_unk0x48;
+		cTerrain2* terrain = gpRaceData->m_pBaseTerrain;
 		sSurface impulse;
 		if (terrain && m_unk0x280 == terrain && !(car->m_unk0x214 & 1)) {
 			car->m_unk0x214 |= 1;

@@ -72,7 +72,7 @@ void cBonusAIObject::ResetObject()
 	}
 	float delay = k_unk0x531fbc * 0.5f;
 	float randomised = delay;
-	randomised *= gpRaceData->m_unk0x20;
+	randomised *= gpRaceData->m_currentDifficulty;
 	delay = m_unk0x254 = randomised + delay;
 	m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	m_unk0x260 = 0;
@@ -345,7 +345,7 @@ static inline float DistanceSq(const Vector* p_a, Vector* p_b)
 void cBonusAIObject::ChaseStuff()
 {
 	if (cEventList::m_bAnyScriptActive == 0 && m_unk0x2b0 <= 0.0f) {
-		m_target = (cAtomPhysics*) gpRaceData->m_players[0]->GetCurrentMobile()->cObject::m_pPhysicsObject;
+		m_target = (cAtomPhysics*) gpRaceData->m_pRacer[0]->GetCurrentMobile()->cObject::m_pPhysicsObject;
 		Vector* target = m_target->GetPos();
 		Vector toTarget;
 		if (DistanceSq(m_car->GetPos(), target) <= m_radiusSq) {
