@@ -484,3 +484,4 @@
 0x437dc0	cTextBox::Begin	100.00	100*	w/sco11 2026-12-13	G10 (header declarations): effective match only (100%*)	PS2 enum declarations; no body change (notes/workers/sco11.md)
 0x4e0560	cDisplay::SetRenderPipeline	100.00	81.00%	w/sco11 2026-12-13	inline budget: the FUN_004e0d40 call in the tParticleRendering case is now inlined where the original calls it; edi/ebx swap (-> 81.0); no source lever found (UNVERIFIED)	PS2 cRenderer::LastRenderPipeState is eRenderPipeline; case values equal the old literals (notes/workers/sco11.md)
 0x4e2850	cMaterialList::FUN_004e2850	100.00	99.76%	w/sco11 2026-12-13	G10 register tie in a constant table (-> 99.76)	body unchanged (notes/workers/sco11.md)
+0x4e0d40	cDisplay::FUN_004e0d40	100	not compared (removed / stub)	w/sco11@810eb28f 2026-12-13	no longer emitted: its only out-of-line caller (0x4e0560) now inlines it	same source; see 0x4e0560
