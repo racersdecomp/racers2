@@ -112,12 +112,12 @@ inline cTimeBar* cTimeBar::GetTimeBar()
 }
 
 // FUNCTION: LEGORACERS2 0x4e71c0
-int TimeBar_Start(const String24& p_name)
+sTimeBarHandle* TimeBar_Start(const String24& p_name)
 {
 	cTimeBar* profiler = cTimeBar::GetTimeBar();
 
 	if (profiler) {
-		sProfileTimer* timer = NULL;
+		sTimeBarHandle* timer = NULL;
 		int i;
 
 		for (i = 0; i < 10; i++) {
@@ -139,12 +139,12 @@ int TimeBar_Start(const String24& p_name)
 		}
 
 		if (timer->m_label) {
-			timer->m_label->SetText(timer->m_name.m_name, 0, 0);
+			timer->m_label->SetText((unsigned char*) timer->m_name.m_name, 0, 0);
 		}
 
 		gpTimer()->GetTimeInMicroSeconds(&timer->m_sec, &timer->m_usec);
 		timer->m_running = 1;
-		return (int) timer;
+		return timer;
 	}
 
 	return 0;
@@ -208,12 +208,12 @@ cTimeBar::cTimeBar()
 }
 
 // FUNCTION: LEGORACERS2 0x4e77f0
-void TimeBar_Stop(int p_handle)
+void TimeBar_Stop(sTimeBarHandle* p_handle)
 {
 	cTimeBar* profiler = cTimeBar::GetTimeBar();
 
 	if (profiler) {
-		sProfileTimer* timer = (sProfileTimer*) p_handle;
+		sTimeBarHandle* timer = p_handle;
 		unsigned int sec;
 		unsigned int usec;
 

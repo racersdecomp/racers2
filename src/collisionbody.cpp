@@ -23,7 +23,7 @@ void cCollisionShell::ResetBoundingBox(const scOBox& p_box)
 	*m_unk0x04.m_unk0x0c = p_box;
 	Vector tmp1;
 	Vector tmp2;
-	m_bounds = sUnk0x4d7bc0Bounds(*m_unk0x04.GetPmin(&tmp2), *m_unk0x04.GetPmax(&tmp1));
+	m_bounds = sUnk0x4d7bc0Bounds(m_unk0x04.GetPmin(), m_unk0x04.GetPmax());
 }
 
 // FUNCTION: LEGORACERS2 0x4d7bc0
@@ -37,7 +37,7 @@ cCollisionShell::cCollisionShell(cTerrain2* p_source)
 {
 	Vector tmp1;
 	Vector tmp2;
-	m_bounds = sUnk0x4d7bc0Bounds(*m_unk0x04.GetPmin(&tmp2), *m_unk0x04.GetPmax(&tmp1));
+	m_bounds = sUnk0x4d7bc0Bounds(m_unk0x04.GetPmin(), m_unk0x04.GetPmax());
 	// match-only DEAD-DEBUG-PAD (cfs1, cfs2, rep11; accepted by the user 2026-12-08): the original's compiled-out collision
 	// debug code. It is written with the real debug hooks (PS2 scDebug Output.cpp pDebugStaticObject / pDebugMobileObject /
 	// pDebugStaticPhysics / pDebugMobilePhysics, set by scCollisionManager::Intersect): point the physics hooks at the part
@@ -284,7 +284,7 @@ void cCollisionObject::SetupAsRay(const Vector& p_pos, const Vector& p_axis, flo
 	FUN_inline_UpdatePriority();
 	Vector tmp1;
 	Vector tmp2;
-	m_model->m_bounds = sUnk0x4d7bc0Bounds(*m_model->m_unk0x04.GetPmin(&tmp2), *m_model->m_unk0x04.GetPmax(&tmp1));
+	m_model->m_bounds = sUnk0x4d7bc0Bounds(m_model->m_unk0x04.GetPmin(), m_model->m_unk0x04.GetPmax());
 
 	if (FUN_inline_IsLinked(this)) {
 		Disable();

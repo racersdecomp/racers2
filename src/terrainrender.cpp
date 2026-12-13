@@ -136,7 +136,7 @@ void FUN_004ea550(cTerrain2* p_terrain)
 							}
 						}
 
-						((sMapGrid*) (tile + 0x90 + lod * 0x20))->SetMipEdges(&flags);
+						((sMapGrid*) (tile + 0x90 + lod * 0x20))->SetMipEdges((signed char*) &flags);
 					}
 
 					rows = p_terrain->m_tilesY;

@@ -313,14 +313,14 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 
 	RemoveNPCText();
 	wchar_t* text = 0;
-	g_unk0x55446c->GetString(textId, &text);
+	g_unk0x55446c->GetString(textId, text);
 	m_time = p_time;
 	m_id = 0;
 	m_bubble = m_manager->StartTextBox(text, bubblePos, bubbleSize, tNPCType0, flag, 2, p_arg);
 }
 
 // FUNCTION: LEGORACERS2 0x45fe80
-int mywcslen(const short* p_text)
+int mywcslen(wchar_t* p_text)
 {
 	int n = 0;
 	while (*p_text++ != 0) {
@@ -337,12 +337,12 @@ void cNPCTextManager::StartNPCText(eNPCType p_id, const String24& p_key, float p
 	sVec2 bubbleSize = *(sVec2*) list->GetHUDPosition(11);
 	RemoveNPCText();
 	wchar_t* text = 0;
-	g_unk0x55446c->GetString(p_key, &text);
+	g_unk0x55446c->GetString(p_key, text);
 	m_time = p_time;
 	m_id = p_id;
 	m_bubble = m_manager->StartTextBox(text, bubblePos, bubbleSize, p_id, m_unk0x6c, 2, p_arg);
 	float speed = m_manager->ResetTextBoxCharTime();
-	int length = mywcslen((short*) text);
+	int length = mywcslen((wchar_t*) text);
 	if ((float) length * speed > p_time - 0.5f) {
 		m_manager->OverrideTextBoxCharTime((p_time - 0.5f) / (float) length);
 	}
@@ -356,7 +356,7 @@ void cNPCTextManager::StartNPCText(eNPCType p_id, int p_textId, float p_time, in
 	sVec2 bubbleSize = *(sVec2*) list->GetHUDPosition(11);
 	RemoveNPCText();
 	wchar_t* text = 0;
-	g_unk0x55446c->GetString(p_textId, &text);
+	g_unk0x55446c->GetString(p_textId, text);
 	m_time = p_time;
 	m_id = p_id;
 	m_bubble = m_manager->StartTextBox(text, bubblePos, bubbleSize, p_id, m_unk0x6c, 2, p_arg);

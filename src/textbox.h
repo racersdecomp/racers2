@@ -45,7 +45,7 @@ struct sFeColour; // frontend.h
 extern sFeColour NiceRedColour; // text colour
 
 // Speaker of a text box / NPC text. PS2 names the type; the enumerators are ours.
-enum eNPCType { tNPCTypeNone = -1, tNPCType0 = 0 };
+enum eNPCType { tNPCTypeNone = -1, tNPCType0 = 0 }; // UNSURE-ENUM: count guessed
 
 // Voice mode of a text box (PS2 Text Box.h).
 enum eTextBoxJibberFlags {
@@ -75,7 +75,7 @@ public:
 	void End();                                                      // hide (not in this unit's scope)
 	float SplitUpText(wchar_t* p_text, const sVec2& p_width);                // lay out; returns the height
 	void CopyOverText(wchar_t* p_text, wchar_t* p_out, int p_max, int& p_consumed, int& p_copied);
-	int CheckForButtonString(const wchar_t* p_text, const wchar_t** p_out);           // "~~ACC" etc: control text
+	int CheckForButtonString(const wchar_t* p_text, wchar_t*& p_out);           // "~~ACC" etc: control text
 	void SetTextSpeed(float p_speed);
 	int CheckForDownPress();                                                       // a local human player is pressing a button
 	void StartJibber();                                                      // start the voice

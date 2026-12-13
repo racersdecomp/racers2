@@ -37,7 +37,7 @@ void cObjectList::MoveAllObjects(float p_time)
 	{
 		// Its own block: the original keeps `contacts` in the dead parameter's stack slot.
 		scCollisionManager* contacts;
-		int count = RespondToCollisions(&contacts);
+		int count = RespondToCollisions(contacts);
 		g_forceList.ClearAll();
 		g_forceList.AddContacts((sContact*) contacts, count);
 	}
@@ -159,14 +159,14 @@ inline void FUN_inline_BodyRecord(sUnk0x4fc050Body* p_r, Vector* p_lin, Vector* 
 
 
 // FUNCTION: LEGORACERS2 0x4e6ad0
-int cObjectList::RespondToCollisions(scCollisionManager** p_out)
+int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 {
 	if (!pCollisionSystem) {
 		return 0;
 	}
 
 	int count = pCollisionSystem->FindCollision(p_out);
-	sContact* contacts = (sContact*) *p_out;
+	sContact* contacts = (sContact*) *&p_out;
 	int i;
 	if (count > 0) {
 		for (i = count; i != 0; i--, contacts++) {
@@ -191,7 +191,7 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 	unsigned int pass;
 	for (pass = 0; pass < 2; pass++) {
 		int changed = 0;
-		contacts = (sContact*) *p_out;
+		contacts = (sContact*) *&p_out;
 		if (count <= 0) {
 			break;
 		}
@@ -248,8 +248,8 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 							FUN_004fc580((cUnk0x4fc580Body*) a, (cUnk0x4fc580Body*) b, (sUnk0x4fc580Contact*) c);
 							FUN_inline_BodyRecord(&bodyB, &b->m_p, &b->m_l, b->m_invMass, &b->m_invI, b->m_coR);
 							FUN_004fc1f0(&bodyA, &bodyB, (sUnk0x4fc050Contact*) c);
-							a->CollisionCallBack((int) c, (int) &bodyA);
-							b->CollisionCallBack((int) c, (int) &bodyB);
+							a->CollisionCallBack((cCollisionInfo*) c, *(cPhysicsCollInfo*) &bodyA);
+							b->CollisionCallBack((cCollisionInfo*) c, *(cPhysicsCollInfo*) &bodyB);
 							b->m_p += bodyB.m_unk0x14;
 							b->m_l.m_x = bodyB.m_unk0x20.m_x + b->m_l.m_x;
 							b->m_l.m_y = bodyB.m_unk0x20.m_y + b->m_l.m_y;
@@ -260,15 +260,15 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 							FUN_004fc680((cUnk0x4fc580Body*) a, (sUnk0x4fc580Contact*) c);
 							FUN_inline_BodyRecord(&bodyC, &b->m_p, &b->m_l, b->m_invMass, &b->m_invI, b->m_coR);
 							FUN_004fc1f0(&bodyA, &bodyC, (sUnk0x4fc050Contact*) c);
-							a->CollisionCallBack((int) c, (int) &bodyA);
-							b->CollisionCallBack((int) c, (int) &bodyC);
+							a->CollisionCallBack((cCollisionInfo*) c, *(cPhysicsCollInfo*) &bodyA);
+							b->CollisionCallBack((cCollisionInfo*) c, *(cPhysicsCollInfo*) &bodyC);
 						}
 					}
 					else {
 						FUN_004fc680((cUnk0x4fc580Body*) a, (sUnk0x4fc580Contact*) c);
 						bodyA.m_unk0x10 *= b->m_coR;
 						FUN_004fc050(&bodyA, (sUnk0x4fc050Contact*) c);
-						a->CollisionCallBack((int) c, (int) &bodyA);
+						a->CollisionCallBack((cCollisionInfo*) c, *(cPhysicsCollInfo*) &bodyA);
 					}
 
 					a->m_p.m_x = bodyA.m_unk0x14.m_x + a->m_p.m_x;

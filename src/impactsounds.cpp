@@ -89,3 +89,9 @@ float cCollisionSFXManager::CalculateImpactVolume(float p_speed)
 // The 0.05 of the 0x531174 pool (legobrick.cpp loads it), not annotated.
 extern const float g_unk0x531174;
 const float g_unk0x531174 = 0.05f;
+
+// FUNCTION: LEGORACERS2 0x4047a0 FOLDED
+int cCollisionSFXManager::UpdateObject(float p_time)
+{
+	return 0;
+}

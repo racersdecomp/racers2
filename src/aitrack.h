@@ -294,8 +294,7 @@ public:
 
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14: 0x403910
-	// FUNCTION: LEGORACERS2 0x403900 FOLDED
-	int UpdateObject(float p_time) { return 0; } // VTable0x18: 0x4047a0
+	virtual int UpdateObject(float p_time); // out of line (PS2)
 
 	// FUNCTION: LEGORACERS2 0x4b6050
 	virtual int GetObjectSize() { return sizeof(*this); }

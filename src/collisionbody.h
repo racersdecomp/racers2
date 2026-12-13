@@ -27,7 +27,7 @@ public:
 	scOBox(const Vector& p_centre, const Vector& p_half, const Matrix& p_axes); // PS2, unreferenced (no PC code)
 
 	void FUN_00505370(float* p_dir, float* p_out);        // support point: centre + sign-selected half-axes
-	void FindMax(float* p_dir, float* p_out) const;        // the opposite corner
+	void FindMax(const Vector& p_dir, Vector* p_out) const;        // the opposite corner
 	int Intersect(scSphere& p_sphere, int p_flag);        // box vs sphere (x, y, z, radius, radius^2): adds a contact
 	int Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float* p_depths) const; // box vs box SAT, 15 axes
 	int FindMinBoxOverlap(const scOBox& p_other, Vector& p_rel, Vector& p_axis, float& p_depth, int& p_index) const;
@@ -134,8 +134,8 @@ public:
 	int ByteAlloc();         // PS2, unreferenced (no PC code)
 
 	void Reset();
-	Vector* GetPmin(Vector* p_out) const; // minimum corner
-	Vector* GetPmax(Vector* p_out) const; // maximum corner
+	Vector GetPmin() const; // minimum corner
+	Vector GetPmax() const; // maximum corner
 	void Allocate(int p_a, int p_b, int p_c, int p_d);
 	int Intersect(scShape* p_other);                          // contacts with another model
 	int Intersect(scSphere& p_sphere);                              // contacts with a sphere (in this model's frame)

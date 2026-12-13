@@ -46,6 +46,7 @@ public:
 // VTABLE: LEGORACERS2 0x536b2c
 class cSpinner : public cObject {
 public:
+	virtual void ShutDownObject(); // out of line (PS2)
 	cSpinner(sObjectDesc* p_desc);
 
 	void InitialiseObject();         // vtable+0x10

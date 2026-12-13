@@ -113,12 +113,12 @@ void cSkeleton::InitialiseObject()
 
 		const short* entry = (const short*) ((char*) header + header->m_boneOffset);
 		for (int i = m_unk0x190; i > 0; i--) {
-			bones->Initialise(entry, this);
+			bones->Initialise((sInitBone*) entry, this);
 			bones++;
 			entry += 0x10;
 		}
 
-		m_unk0x1e4 = new cAnimMaster((sAnimOwner*) this, header);
+		m_unk0x1e4 = new cAnimMaster(this, (unsigned char*) header);
 		m_unk0x1e4->InitialiseObject();
 		sObjectFlags* flags = &m_unk0x1e4->m_flags;
 		flags->FUN_inline_Or(0x400000);
@@ -257,7 +257,7 @@ int cSkeleton::UpdatePhysics()
 	pos.m_x += vel.m_x;
 	pos.m_y += vel.m_y;
 	pos.m_z += vel.m_z;
-	cObject::m_pPhysicsObject->SetPos(&pos);
+	cObject::m_pPhysicsObject->SetPos(pos);
 	return 1;
 }
 

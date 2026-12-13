@@ -386,15 +386,15 @@ void cBonusAIObject::PinkMe()
 	rot = m_savedRot;
 	cLegoCar* car = (cLegoCar*) m_car;
 	if ((char) (car->m_flags.FUN_inline_Bits() >> 13) != 3) {
-		m_car->FUN_inline_MobileBody()->SetPos(&pos);
-		m_car->FUN_inline_MobileBody()->SetRot(&rot);
+		m_car->FUN_inline_MobileBody()->SetPos(pos);
+		m_car->FUN_inline_MobileBody()->SetRot(rot);
 		m_car->FUN_inline_MobileBody()->ZeroKineticEnergy();
 	}
 	else {
-		car->m_unk0x1bc->SetPosition(&pos, 0);
-		car->m_unk0x1bc->SetOrientation(&rot, 0);
-		car->FUN_inline_MobileBody()->SetPos(&pos);
-		car->FUN_inline_MobileBody()->SetRot(&rot);
+		car->m_unk0x1bc->SetPosition(pos, 0);
+		car->m_unk0x1bc->SetOrientation(rot, 0);
+		car->FUN_inline_MobileBody()->SetPos(pos);
+		car->FUN_inline_MobileBody()->SetRot(rot);
 		car->DamageChassis(cAtomPhysics::PhysicsDeltaTime * 4.0f);
 	}
 

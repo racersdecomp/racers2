@@ -195,13 +195,13 @@ void cLobbyDetailsDisplay::End()
 }
 
 // FUNCTION: LEGORACERS2 0x425dc0
-int cLobbyDetailsDisplay::Update(int* p_changed, sEdgeControlData* p_input)
+int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input)
 {
 	int i;
 	int k;
 	int n;
 	cTextString* last;
-	*p_changed = -1;
+	p_changed = -1;
 	cNetworkControl* session = FUN_inline_Session();
 	i = 0;
 	k = 0;
@@ -215,7 +215,7 @@ int cLobbyDetailsDisplay::Update(int* p_changed, sEdgeControlData* p_input)
 		return 0;
 	case 1:
 		wchar_t* chat;
-		chat = (wchar_t*) session->m_chat.GetEditLine((unsigned int*) &n);
+		chat = (wchar_t*) session->m_chat.GetEditLine(*(int*) &n);
 		m_texts[0]->SetText(chat, 8, 0);
 		if (n != 0 && (FUN_inline_Session()->m_serverState == 2 || FUN_inline_Session()->m_clientState == 4) &&
 			FUN_inline_Session()->m_unk0x2a84 != 0) {
@@ -237,7 +237,7 @@ int cLobbyDetailsDisplay::Update(int* p_changed, sEdgeControlData* p_input)
 			}
 
 			line->SetPosition(pos, -1);
-			m_texts[1]->SetText("-", 0x48, 0);
+			m_texts[1]->SetText((unsigned char*) "-", 0x48, 0);
 			return 0;
 		}
 
@@ -250,7 +250,7 @@ int cLobbyDetailsDisplay::Update(int* p_changed, sEdgeControlData* p_input)
 				m_texts[i++]->SetText((wchar_t*) name, 1, 0);
 			}
 			else {
-				m_texts[i++]->SetText("---", 1, 0);
+				m_texts[i++]->SetText((unsigned char*) "---", 1, 0);
 			}
 		}
 
@@ -403,4 +403,15 @@ void cLobbyDetailsDisplay::FindMenuItemBounds()
 		FindRaceDetailsTabBounds(*((sVec2*) &m_menuItemTabBoundMin), *((sVec2*) &m_menuItemTabBoundMax));
 		break;
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLobbyDetailsDisplay::ShutDown()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cLobbyDetailsDisplay::Initialise(cFont* p_font)
+{
+	m_font = p_font;
 }

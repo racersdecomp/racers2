@@ -51,7 +51,7 @@ class cUnk0x54a330Ext {
 public:
 	void ReadController(cTriggerPlayer* p_player, void* p_out, int p_a, int p_b) // (controller.h)
 	{
-		((cControlInterface*) this)->ReadController(p_player, *((sRawInput*) p_out), p_a, p_b);
+		((cControlInterface*) this)->ReadController((cObject*) p_player, *((sRawInput*) p_out), p_a, p_b);
 	}
 };
 

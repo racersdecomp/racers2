@@ -135,8 +135,8 @@ struct scMesh {
 	int Intersect(scOBox& p_box, const sTriCell& p_cell, scColl& p_coll);
 	int Intersect(scSphere& p_sphere, scColl& p_coll);
 	int Intersect(scOBox& p_box, scColl& p_coll); // PS2 Intersect(scOBox&, scColl&)
-	int RayIntersect(const Vector& p_a, const Vector& p_b, void* p_c, const sTriCell& p_cell);
-	int RayIntersect(const Vector& p_a, const Vector& p_b, void* p_c);
+	int RayIntersect(const Vector& p_a, const Vector& p_b, sUnk0x4d81b0& p_c, const sTriCell& p_cell);
+	int RayIntersect(const Vector& p_a, const Vector& p_b, sUnk0x4d81b0& p_c);
 	void ResetTriangleIndices(sHullVertex* p_old);
 	char* Read(char* p_base);
 	char* Write(char* p_dst, int& p_size, int p_arg);
@@ -158,20 +158,18 @@ struct scTerrain {
 		m_unk0x00 = 0;
 	}
 	~scTerrain(); // 0x4fae20
-	int Intersect(scSphere& p_sphere);
+	int Intersect(const scSphere& p_sphere);
 	int Intersect(scSphere& p_sphere, scColl& p_coll);
 	int Intersect(scOBox& p_box, scColl& p_coll);
 	void Build(cTerrain2* p_owner);
-	int FUN_004faf20(int p_a);
-	int FUN_004faf40(int p_a);
-	int RayIntersect(float* p_a, float* p_b, sRayHit& p_c);
+	Vector GetPmin() const; // 0x4faf20
+	Vector GetPmax() const; // 0x4faf40
+	int RayIntersect(const Vector& p_a, const Vector& p_b, sUnk0x4d81b0& p_c);
 	char* FUN_004fad30(char* p_base);
 	char* FUN_004fade0(char* p_dst, int& p_size, int p_arg);
 
 	cTerrain2* m_unk0x00; // 0x00
 	scMesh m_mesh;          // 0x04
-	int GetPmax() const; // PS2 (no PC body; return type assumed)
-	int GetPmin() const; // PS2 (no PC body; return type assumed)
 };
 
 // SIZE 0x100

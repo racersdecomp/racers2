@@ -215,9 +215,9 @@ void cWeaponBloodhound::UseWeapon()
 	m_unk0x1dc.m_z = matrix->FUN_inline_Get(7);
 	float speed = sqrtf(m_vel.GetLengthSquared());
 	m_unk0x4dc = speed;
-	SetRot(kart->GetRot());
+	SetRot(*kart->GetRot());
 	m_matrix = m_rot;
-	SetPos(m_unk0x190->GetPosition());
+	SetPos(*m_unk0x190->GetPosition());
 	{
 		cEffectFlares* list = g_unk0x55449c->m_pFXFlares;
 		sFlareDesc flare;
@@ -267,8 +267,8 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		pos.m_x = pos.m_x + m_unk0x1dc.m_x;
 		pos.m_y = pos.m_y + m_unk0x1dc.m_y;
 		pos.m_z = pos.m_z + m_unk0x1dc.m_z;
-		SetPos(&pos);
-		SetRot(&rot);
+		SetPos(pos);
+		SetRot(rot);
 		m_matrix = m_rot;
 		m_unk0x1d8 = cWeaponBloodhound::m_LaunchStartVel;
 		cAIObject* entity = g_unk0x554474->m_unk0x68->GetAIObject(FUN_inline_Mobile(m_unk0x190));
@@ -292,7 +292,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		} else {
 			m_unk0x1d8 = cWeaponBloodhound::m_LaunchVelStep * p_time + m_unk0x1d8;
 		}
-		SetRot(FUN_inline_Mobile(m_unk0x190)->GetRot());
+		SetRot(*FUN_inline_Mobile(m_unk0x190)->GetRot());
 		m_matrix = m_rot;
 		m_unk0x1d4 = p_time + m_unk0x1d4;
 		if (m_unk0x1d4 > m_LaunchTime) {
@@ -581,7 +581,7 @@ int cWeaponBloodhound::AttackTarget()
 	float distSq = toAim.GetLengthSquared();
 	if (distSq < 3.0f) {
 		m_unk0x188 = 5;
-		m_unk0x4cc->ProcessMessage(&LRMSG_HitByBloodhound, this);
+		m_unk0x4cc->ProcessMessage(LRMSG_HitByBloodhound, this);
 	}
 	return 0;
 }
@@ -623,7 +623,7 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector& p_target, int p_mode)
 	Quaternion ori;
 	Vector up(0.0f, 1.0f, 0.0f);
 	ori.CreateLineOfSightOri(dir, Vector(0.0f, 0.0f, 0.0f), up, 0);
-	SetRot(&ori);
+	SetRot(ori);
 	m_matrix = m_rot;
 	float lowLimit = 0.7f;
 	float highLimit = 0.85f;
@@ -657,7 +657,7 @@ void cBloodhoundBody::FUN_00483460(sContact* p_contact, int p_unused)
 	}
 	if (other == gpRaceData->m_unk0x48 || other->m_pPhysicsObject->GetPhysicsGroup() == 0 || other->m_pPhysicsObject->GetPhysicsGroup() >= 0x400) {
 		MISSILE->m_unk0x188 = 5;
-		other->ProcessMessage(&LRMSG_HitByBloodhound, MISSILE);
+		other->ProcessMessage(LRMSG_HitByBloodhound, MISSILE);
 	}
 #undef MISSILE
 }
@@ -678,7 +678,7 @@ int cWeaponBloodhound::GetWeaponTarget(cLegoRacer*& p_target)
 	return 1;
 }
 
-void cWeaponBloodhound::CollisionCallBack(int p_a, int p_b)
+void cWeaponBloodhound::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys)
 {
-	((cBloodhoundBody*) FUN_inline_MobileBody())->FUN_00483460((sContact*) p_a, p_b);
+	((cBloodhoundBody*) FUN_inline_MobileBody())->FUN_00483460((sContact*) (int) p_info, (int) &p_phys);
 }

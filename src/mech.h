@@ -20,7 +20,7 @@ class cMechBody : public cWalkerSkeleton {
 public:
 	cMechBody(sSkeletonDesc* p_desc); // 0x445ec0
 
-	virtual void ProcessMessage(const String24* p_name, void* p_data); // 0x4466c0 (cObject slot 15)
+	virtual void ProcessMessage(String24& p_name, void* p_data); // 0x4466c0 (cObject slot 15)
 	virtual int SpecialCameraControl(cCamera* p_camera, int& p_result);                     // VTable0x44: 0x446350
 	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); }            // VTable0x50: 0x445ee0 (folded with cLegoSkeleton's)

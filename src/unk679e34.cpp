@@ -95,14 +95,14 @@ void FUN_004b9850(cCollisionObject* p_a)
 void FUN_004b9870(cCollisionObject*& p_a)
 {
 	InitCollisionSystem();
-	pCollisionSystem->DeleteInternal(&p_a);
+	pCollisionSystem->DeleteInternal(p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9890
 int FUN_004b9890(cUnk0x4fa8f0** p_buffer)
 {
 	InitCollisionSystem();
-	return pCollisionSystem->FreeMemoryInternal(p_buffer);
+	return pCollisionSystem->FreeMemoryInternal(*p_buffer);
 }
 
 // FUNCTION: LEGORACERS2 0x4b98b0

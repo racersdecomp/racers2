@@ -498,7 +498,7 @@ void cScrollingMenu::Hide()
 void cScrollingMenu::SetUpCamera()
 {
 	if (m_upCamera == -1) {
-		m_upCamera = g_unk0x554470->GetCamera3D((cObject**) &m_camera);
+		m_upCamera = g_unk0x554470->GetCamera3D(*((cObject**) &m_camera));
 	}
 
 	sDisplayOptions* options = gpDisplayChars;
@@ -526,7 +526,7 @@ void cScrollingMenu::SetUpCamera()
 void cScrollingMenu::ReturnCamera()
 {
 	if (m_upCamera != -1) {
-		g_unk0x554470->ReturnCamera3D((cObject**) &m_camera, m_upCamera);
+		g_unk0x554470->ReturnCamera3D(*((cObject**) &m_camera), m_upCamera);
 		m_camera = 0;
 		m_upCamera = -1;
 	}
@@ -1293,10 +1293,10 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_y = pos.m_y + p_item->m_offset[1];
 				pos.m_z = pos.m_z + p_item->m_offset[2];
 				cAtomPhysics* body = (cAtomPhysics*) ((char*) obj + 0x58);
-				body->SetPos(&pos);
+				body->SetPos(pos);
 				Quaternion quat;
 				CalculateRotationQuat(quat, p_item->m_unk0x50);
-				body->SetRot(&quat);
+				body->SetRot(quat);
 				FUN_inline_ShowObject(obj);
 
 				int index = p_item->m_unk0x48;
@@ -1360,9 +1360,9 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 							wv.m_y = wv.m_y + pos.m_y;
 							wv.m_z = wv.m_z + pos.m_z;
 							cAtomPhysics* wbody = (cAtomPhysics*) ((char*) obj + 0x58);
-							wbody->SetPos(&wv);
-							if (i & 1) wbody->SetRot(&quat);
-							else wbody->SetRot(&flip);
+							wbody->SetPos(wv);
+							if (i & 1) wbody->SetRot(quat);
+							else wbody->SetRot(flip);
 							if (entry->m_type <= 8) {
 								FUN_inline_ShowObject(obj);
 							}
@@ -1421,7 +1421,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				tpos.m_x = x;
 				tpos.m_y = y - 0.04f;
 				text->SetPosition(tpos, -1);
-				text->SetText((char*) &name, 9, 0);
+				text->SetText((unsigned char*) (char*) &name, 9, 0);
 			}
 		}
 		float limit = 1.1f - step;
@@ -1798,7 +1798,7 @@ void cScrollingTextString::SetText(int p_id, int p_flags, float p_speed)
 	else {
 		cLocalisationStringsManager* localisation = g_unk0x679b70;
 
-		if (!localisation->GetString(p_id, (wchar_t**) &p_id)) {
+		if (!localisation->GetString(p_id, *((wchar_t**) &p_id))) {
 			return;
 		}
 

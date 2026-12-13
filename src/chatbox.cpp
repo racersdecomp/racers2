@@ -129,9 +129,9 @@ sChatLine* cChatHandler::GetChatLine(int p_offset)
 }
 
 // FUNCTION: LEGORACERS2 0x495130
-cChatHandler* cChatHandler::GetEditLine(unsigned int* p_canAdd)
+cChatHandler* cChatHandler::GetEditLine(int& p_canAdd)
 {
-	*p_canAdd = (unsigned int) (m_lines[0].m_length < 0x12);
+	p_canAdd = m_lines[0].m_length < 0x12;
 	return this;
 }
 

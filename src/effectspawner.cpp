@@ -397,11 +397,11 @@ void cExplosionManager::InitiateHotFragments(const Vector& p_pos, float p_a, flo
 }
 
 // FUNCTION: LEGORACERS2 0x474010
-void cExplosionManager::InitiateBlastRing(const Vector& p_pos, float p_a, float p_b, float p_c, float p_d, cBGRA p_colour1, cBGRA p_colour2, int p_e)
+void cExplosionManager::InitiateBlastRing(const Vector& p_pos, float p_a, float p_b, float p_c, float p_d, cBGRA p_colour1, cBGRA p_colour2, const Vector* p_e)
 {
 	cExplosionBlastRing* trail = (cExplosionBlastRing*) GetElement(&m_explosionBlastRings);
 	if (trail != 0) {
-		trail->Initiate(p_pos, p_a * 50.0f, p_b, (float) (int) cAtomPhysics::PhysicsFPS * p_c, p_d, 60.0f, 0x10, (int) m_blastRingTextures, *(unsigned int*) &p_colour1, *(unsigned int*) &p_colour2, (Vector*) p_e);
+		trail->Initiate(p_pos, p_a * 50.0f, p_b, (float) (int) cAtomPhysics::PhysicsFPS * p_c, p_d, 60.0f, 0x10, m_blastRingTextures, p_colour1, p_colour2, (Vector*) p_e);
 	}
 }
 

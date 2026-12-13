@@ -406,8 +406,8 @@ void cSandyBonusGame::PutThePassengerInTheTaxi()
 	seat.m_x = seat.m_x + pos->m_x;
 	seat.m_y = seat.m_y + pos->m_y;
 	seat.m_z = seat.m_z + pos->m_z;
-	person->SetPos(&seat);
-	person->SetRot(rot);
+	person->SetPos(seat);
+	person->SetRot(*rot);
 	person->SetForwardDirFromQuat(*rot);
 	person->m_unk0x2e8 = 0;
 	cMobilePhysics* body = (cMobilePhysics*) ((char*) person + 0x58);
@@ -469,8 +469,8 @@ void cSandyBonusGame::PutThePassengerByTheStopSign()
 
 	cBonusPerson* person = (cBonusPerson*) m_pickups[m_unk0x1f8];
 
-	person->SetPos(&v);
-	person->SetRot(target->GetRot());
+	person->SetPos(v);
+	person->SetRot(*target->GetRot());
 	person->SetForwardDirFromQuat(*target->GetRot());
 }
 
@@ -482,7 +482,7 @@ void cSandyBonusGame::RemoveMinifigAndUpdateScore()
 	origin.m_x = 0;
 	origin.m_y = 0;
 	origin.m_z = 0;
-	m_pickups[m_unk0x1f8]->SetPos(&origin);
+	m_pickups[m_unk0x1f8]->SetPos(origin);
 	m_unk0x1f8 = -1;
 	m_numCarriedItems = 0;
 	m_score++;
@@ -525,7 +525,7 @@ void cSandyBonusGame::PingThePassengerOutOfTheTaxi()
 	Vector w = *body->GetPos();
 
 	w += t;
-	body->SetPos(&w);
+	body->SetPos(w);
 	loops->InitAnimIntoSlot("INAIR_LOOP", 0);
 	loops->InitAnimIntoSlot("INAIR_LOOP", 1);
 }

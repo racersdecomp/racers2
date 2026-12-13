@@ -65,7 +65,7 @@ void cLeagueTracks::Begin(int p_a, const sVec2& p_pos, int p_b)
 	if (m_title) {
 		m_unk0xb0 = g_unk0x5544a8->GetMaxTrackNameWidth(-1, m_title);
 		m_unk0xb0 = m_unk0xb0 * g_menuTextScale;
-		m_title->SetText(g_menuWidthText, 4, 0);
+		m_title->SetText((unsigned char*) g_menuWidthText, 4, 0);
 		m_unk0xb4 = m_title->m_width;
 		m_unk0xb4 = m_unk0xb4 * g_menuTextScale;
 		m_title->Free();
@@ -112,15 +112,15 @@ void cLeagueTracks::End()
 }
 
 // FUNCTION: LEGORACERS2 0x416df0
-int cLeagueTracks::Update(int* p_out, sMenuInput* p_input)
+int cLeagueTracks::Update(int& p_out, const sMenuInput& p_input)
 {
-	*p_out = -1;
+	p_out = -1;
 	int active = m_active;
 	int pressed;
 	int result;
 	result = 0;
 	if (m_controlsActive != 0) {
-		if (p_input->m_pressed == 0) {
+		if (p_input.m_pressed == 0) {
 			m_controlsActive = 0;
 		}
 		else {
@@ -130,10 +130,10 @@ int cLeagueTracks::Update(int* p_out, sMenuInput* p_input)
 	int sel = m_selected;
 	if (active != 0) {
 		int rows = gpRaceData->m_unk0x1a6c;
-		if (p_input->EdgeAxesBits & 4) {
+		if (p_input.EdgeAxesBits & 4) {
 			sel = sel - 1;
 		}
-		else if (p_input->EdgeAxesBits & 8) {
+		else if (p_input.EdgeAxesBits & 8) {
 			sel = sel + 1;
 		}
 		pressed = 0;
@@ -175,21 +175,21 @@ int cLeagueTracks::Update(int* p_out, sMenuInput* p_input)
 				sel = rows - 1;
 			}
 		}
-		if ((p_input->m_pressed & 1) != 0 || (pressed && m_hover == sel)) {
+		if ((p_input.m_pressed & 1) != 0 || (pressed && m_hover == sel)) {
 			SetControlsActive(0);
 			result = 2;
-			*p_out = 0;
+			p_out = 0;
 		}
-		else if ((p_input->m_pressed & 0x202) != 0) {
+		else if ((p_input.m_pressed & 0x202) != 0) {
 			SetControlsActive(0);
 			sel = -1;
-			*p_out = 1;
+			p_out = 1;
 		}
 	}
 	if (sel != m_selected) {
 		m_selected = sel;
 		if (sel != -1) {
-			*p_out = 3;
+			p_out = 3;
 		}
 		SetTrackStrings();
 		return result;
@@ -239,7 +239,7 @@ void cLeagueTracks::SetTrackStrings()
 		cTextString* label = m_labels[i];
 		cTextString* value = m_values[i];
 		if (i >= rows) {
-			label->SetText("-------", 1, 0);
+			label->SetText((unsigned char*) "-------", 1, 0);
 			value->SetText(-1, 0, 0);
 		}
 		else {
@@ -266,7 +266,7 @@ void cLeagueTracks::SetTrackStrings()
 			label->SetText(id, 1, 0);
 			char text[4];
 			int number = gpRaceData->m_value[i];
-			value->SetText(FUN_inline_FormatNumber(text, number), 4, 0);
+			value->SetText((unsigned char*) FUN_inline_FormatNumber(text, number), 4, 0);
 		}
 		label->SetScale(g_menuTextScale);
 		value->SetScale(g_menuTextScale);
@@ -312,15 +312,15 @@ void cLeagueTracks::HighlightString(int p_row, int p_selected)
 }
 
 // FUNCTION: LEGORACERS2 0x417300
-void cLeagueTracks::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
+void cLeagueTracks::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 {
 	cMenuBase::SetClipWindow(p_min, p_max);
 	for (int i = 0; i < 10; i++) {
 		if (m_labels[i]) {
-			m_labels[i]->SetClipWindow(*p_min, *p_max);
+			m_labels[i]->SetClipWindow(p_min, p_max);
 		}
 		if (m_values[i]) {
-			m_values[i]->SetClipWindow(*p_min, *p_max);
+			m_values[i]->SetClipWindow(p_min, p_max);
 		}
 	}
 }
@@ -380,4 +380,9 @@ void cLeagueTracks::SetNewPosition(const sVec2& p_pos)
 	}
 	SetTrackStrings();
 	FindMenuItemBounds();
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLeagueTracks::ShutDown()
+{
 }

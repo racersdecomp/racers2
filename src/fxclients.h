@@ -17,6 +17,9 @@
 
 #include "bgra.h"
 
+class cCollisionInfo;
+class cPhysicsCollInfo;
+
 
 // Common base of the clients in this unit (PS2 cExplosionRenderer).
 // VTABLE: LEGORACERS2 0x532db0
@@ -129,13 +132,12 @@ public:
 	void Render();                    // 0x471c30
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void RenderDirectly(void* p_a) {}
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void Shutdown() {}
+	virtual void Shutdown(); // out of line empty (PS2)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void Reinitialise() {}
 
-	void Initiate(const Vector& p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
-					  unsigned int p_col1, unsigned int p_col2, const Vector* p_follow);
+	void Initiate(const Vector& p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int* p_g,
+					  cBGRA p_col1, cBGRA p_col2, const Vector* p_follow);
 
 	sFxTrailQuad m_quads[24];             // 0x08
 	char m_unk0xa88[0xc];                 // 0xa88
@@ -188,9 +190,9 @@ public:
 	// A contact with something that refuses (body slot 0x3c). In the class body: the original
 	// emits it in the inline flush after the constructor, before ??_G (b274).
 	// FUNCTION: LEGORACERS2 0x473ae0
-	void CollisionCallBack(int p_a, int p_b)
+	void CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys)
 	{
-		sContact* contact = (sContact*) p_a;
+		sContact* contact = (sContact*) p_info;
 		void* self = (void*) cObject::m_pPhysicsObject;
 		void* other;
 		if (contact->m_shapeA == self) {
@@ -220,7 +222,7 @@ public:
 	void Initialise();                    // 0x472110
 	int Update();                     // 0x4721b0
 	void Render();                    // 0x472490
-	void RenderDirectly(void* p_a);             // 0x4724d0
+	void RenderDirectly(void* p_info);             // 0x4724d0
 	void Shutdown();                    // 0x4725a0
 	void Reinitialise();                    // 0x472120
 

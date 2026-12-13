@@ -415,3 +415,6 @@
 0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	95.08	89.90	w/vtn2 2026-12-12	tie flip from the same header shift	renames only
 0x4e0db0	cDisplay::RenderPolygon	99.87	99.62	w/vtn2 2026-12-12	static-local pairing order shifted after the renames	renames only
 0x4297d0	cSecondaryManager::StartFrontEnd	100	effective match only (100%*, no longer exact)	w/vtn2@e2b02a59 2026-12-12	tie (G10 header shift): effective match only	renames only, no call-shape change
+0x4297d0	cSecondaryManager::StartFrontEnd	cSecondaryManager::StartFrontEnd	effective match only (100%*, no longer exact)	w/ps2a7@e873f12f 2026-12-12	100	effective match only (100%*) w/ps2a7 2026-12-12 G10 header shift (tie) PS2 by-value GetPmin/GetPmax; same bytes modulo symbol names
+0x4f91f0	scShape::GetPmin	scShape::GetPmin	99.10%	w/ps2a7@e873f12f 2026-12-12	100	99.10 w/ps2a7 2026-12-12 return temporary gets its own stack slot (orig reuses `corner`) PS2 Vector scShape::GetPmin() const; 3 shapes tried
+0x4f9340	scShape::GetPmax	scShape::GetPmax	99.10%	w/ps2a7@e873f12f 2026-12-12	100	99.10 w/ps2a7 2026-12-12 same as GetPmin PS2 Vector scShape::GetPmax() const

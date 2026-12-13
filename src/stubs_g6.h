@@ -139,6 +139,6 @@ public:
 class cTextBoxManager; // textbox.h
 typedef cTextBoxManager cUnk0x55448c;
 
-int mywcslen(const short* p_text); // voiceplayer.cpp
+int mywcslen(wchar_t* p_text); // voiceplayer.cpp
 
 #endif // STUBS_G6_H

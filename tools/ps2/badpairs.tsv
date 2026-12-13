@@ -1,0 +1,18 @@
+# PC<->PS2 pairs ps2match gets wrong (ps2a6/ps2a7, hand-checked). PC address<TAB>reason. Read by ps2match.py and hdrfaith.py.
+0x467f80	different class (ICF / call-graph)
+0x406cd0	different class
+0x49a6a0	different class
+0x4038f0	folded trivial body
+0x49a640	different class
+0x4403f0	different class
+0x445240	different class
+0x4b4a60	command-line switch test, not a track reset
+0x4b4a80	free function, not the racer getter
+0x410c40	count getter vs award setter
+0x4780b0	different class
+0x435970	different function
+0x502a10	different class
+0x50ba00	different signature/body
+0x5078c0	different class
+0x403900	folded return 0 body (ICF)
+0x473f00	PS2 cExplosionList::GetElement() takes no parameters; PC takes the pool (ret 4)

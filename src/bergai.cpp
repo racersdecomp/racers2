@@ -120,8 +120,8 @@ int cLegoBergRacer::UpdateObject(float p_time)
 	}
 	m_body->SteerWalkerSkeletonByAngle(turn);
 	m_body->MoveWalkerSkeleton(3.5f, 0);
-	SetPosition(((cUnk0x58Part*) ((char*) m_body + 0x58))->GetPos(), 1);
-	SetOrientation(((cUnk0x58Part*) ((char*) m_body + 0x58))->GetRot(), 1);
+	SetPosition(*(((cUnk0x58Part*) ((char*) m_body + 0x58))->GetPos()), 1);
+	SetOrientation(*(((cUnk0x58Part*) ((char*) m_body + 0x58))->GetRot()), 1);
 	return result;
 }
 
@@ -214,9 +214,9 @@ void cLegoBergRacer::ModeRunning(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x43e710 FOLDED
-void cLegoBergRacer::SetOrientation(Quaternion* p_rot, int p_update)
+void cLegoBergRacer::SetOrientation(const Quaternion& p_rot, int p_update)
 {
-	((cUnk0x58Part*) ((char*) m_body + 0x58))->SetRot(p_rot);
+	((cUnk0x58Part*) ((char*) m_body + 0x58))->SetRot((Quaternion*) &p_rot);
 	if (p_update) {
 		(Quaternion&) m_orientation = *((cUnk0x58Part*) ((char*) m_body + 0x58))->GetRot();
 		m_orientation *= m_tilt;
@@ -269,9 +269,9 @@ void* cLegoBergRacer::GetSurfaceNormal()
 }
 
 // FUNCTION: LEGORACERS2 0x446640 FOLDED
-void cLegoBergRacer::SetPosition(Vector* p_pos, int p_flag)
+void cLegoBergRacer::SetPosition(const Vector& p_pos, int p_flag)
 {
-	((cUnk0x58Part*) ((char*) m_body + 0x58))->SetPos(p_pos);
+	((cUnk0x58Part*) ((char*) m_body + 0x58))->SetPos((Vector*) &p_pos);
 	if (p_flag) {
 		Vector* dst = &m_position;
 		Vector* pos = ((cUnk0x58Part*) ((char*) m_body + 0x58))->GetPos();
@@ -280,4 +280,24 @@ void cLegoBergRacer::SetPosition(Vector* p_pos, int p_flag)
 		dst->m_y = m_unk0x130.m_y + dst->m_y;
 		dst->m_z = m_unk0x130.m_z + dst->m_z;
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x489970 FOLDED
+void cBergBody::ProcessMessage(String24& p_event, void* p_data)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cLegoBergRacer::TurboBoost(float p_a)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cLegoBergRacer::StopPlayerMoving(int p_flag)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLegoBergRacer::KillPlayerMotion()
+{
 }

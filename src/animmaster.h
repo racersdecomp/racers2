@@ -17,6 +17,7 @@ struct sAnimBone {
 	char m_unk0x2c[0x1c]; // 0x2c
 };
 
+class cSkeleton;
 class cAnimMaster;
 
 // The animated object that owns an animation master (not decompiled; only the fields used here).
@@ -37,7 +38,7 @@ struct sAnimOwner {
 // VTABLE: LEGORACERS2 0x536604
 class cAnimMaster : public cObject {
 public:
-	cAnimMaster(sAnimOwner* p_owner, void* p_animList);
+	cAnimMaster(cSkeleton* p_owner, unsigned char* p_animList);
 	~cAnimMaster();
 
 	void InitialiseObject();        // vtable+0x10: allocate and load

@@ -169,8 +169,8 @@ int cSplineSkeleton::UpdateObject(float p_time)
 		m_target->m_p = Vector(0.0f, 0.0f, 0.0f);
 	}
 
-	m_target->SetPos(&point);
-	m_target->SetRot(&rot);
+	m_target->SetPos(point);
+	m_target->SetRot(rot);
 	return 1;
 }
 

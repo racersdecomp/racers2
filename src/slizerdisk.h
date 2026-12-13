@@ -13,6 +13,9 @@
 #include "eventnames.h"
 #include "flare.h"
 
+class cCollisionInfo;
+class cPhysicsCollInfo;
+
 // g_unk0x55449c (flare.h) is the cEffectsManager; its m_unk0x64 (cExplosionManager) spawns the effects.
 // sContact: collisiongrid.h (m_shapeA/m_shapeB->m_owner = the two objects); Vector: camera.h.
 
@@ -54,8 +57,7 @@ struct sSlizerVertex : public sSlizerVertexHead {
 // VTABLE: LEGORACERS2 0x533ca4 cMobilePhysics
 class cWeaponSensor : public cGeneralMobile {
 public:
-	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	int UpdatePhysics() { return 0; }
+	virtual int UpdatePhysics(); // out of line (PS2)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int PreparePhysics() { return 0; }
 	void Render() {}
@@ -104,13 +106,15 @@ struct sSlizerTrail {
 // VTABLE: LEGORACERS2 0x533be4 cMobilePhysics
 class cWeaponSlizer : public cWeapon {
 public:
+	// FUNCTION: LEGORACERS2 0x485d30 FOLDED
+	virtual float GetVersionNumber() const { return 1.0f; }
 	static int m_ParticleTextureIndex; // PS2 cWeaponSlizer::m_ParticleTextureIndex (0x548c80)
 	static int m_PolygonTextureIndex; // PS2 cWeaponSlizer::m_PolygonTextureIndex (0x548c84)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
 	cWeaponSlizer(sGeneralMobileDesc* p_desc);
 	virtual int PreventCollisionImpulse(sContact* p_contact); // cMobilePhysics slot 0x34 (0x48c8f0, this = body): PS2 PreventCollisionImpulse
-	virtual void CollisionCallBack(int p_a, int p_b);     // cMobilePhysics slot 0x3c (0x48c880, this = body): PS2 CollisionCallBack
+	virtual void CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys);     // cMobilePhysics slot 0x3c (0x48c880, this = body): PS2 CollisionCallBack
 
 	void InitialiseObject();
 	int UpdateObject(float p_time); // VTable0x18

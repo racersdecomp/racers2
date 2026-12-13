@@ -66,6 +66,7 @@ extern sBodyDescInit BergInitSkel;
 // VTABLE: LEGORACERS2 0x531320 cMobilePhysics
 class cBergBody : public cWalkerSkeleton {
 public:
+	virtual void ProcessMessage(String24& p_event, void* p_data); // out of line empty (PS2)
 	cBergBody(sSkeletonDesc* p_desc);                         // 0x43e0c0
 	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); }        // VTable0x50: 0x445ee0
@@ -96,7 +97,7 @@ public:
 	Vector* GetPosition() { return &m_position; }
 	// FUNCTION: LEGORACERS2 0x445f20 FOLDED
 	Quaternion* GetOrientation() { return &m_orientation; }
-	void SetOrientation(Quaternion* p_rot, int p_update);   // slot 24 (0x43e710)
+	void SetOrientation(const Quaternion& p_rot, int p_update);   // slot 24 (0x43e710)
 	void SetDefaultMode();                             // slot 28 (0x43e4a0)
 
 	void ChangeBergMode(int p_state);
@@ -109,17 +110,14 @@ public:
 	void* GetLastGroundContact();
 	void* GetSurfaceNormal();
 	// cLegoRacer's other slots (not decompiled for this class; empty here).
-	void SetPosition(Vector* p_pos, int p_flag); // 0x446640 (the original shares cLegoMechRacer's function)
+	void SetPosition(const Vector& p_pos, int p_flag); // 0x446640 (the original shares cLegoMechRacer's function)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void RepairRacer() {}
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void HitThePits(float p_a) {}
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void TurboBoost(float p_a) {}
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void StopPlayerMoving(int p_flag) {}
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void KillPlayerMotion() {}
+	virtual void TurboBoost(float p_a); // out of line empty (PS2)
+	virtual void StopPlayerMoving(int p_flag); // out of line empty (PS2)
+	virtual void KillPlayerMotion(); // out of line empty (PS2)
 	void SetIgnorePlayerInputs(int p_flag) { SetIgnoreControllerInputs(p_flag); } // VTable0x7c: 0x446630 (shared with cLegoMechRacer)
 	// FUNCTION: LEGORACERS2 0x4aefe0 FOLDED
 	void HitRacerWithWeapon(int p_a, float p_b, void* p_c) {}

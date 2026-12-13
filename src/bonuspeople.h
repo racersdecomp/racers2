@@ -16,7 +16,7 @@ public:
 	virtual void Restart();            // 0x4986b0
 	virtual void LoadTextures();            // 0x498720
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void ProcessPickup(cBonusPickup* p_pickup) {} // 0x403930
+	virtual void ProcessPickup(void* p_pickup) {} // 0x403930
 	virtual void DropAllPickups();            // 0x499410
 	virtual int StateActive(float p_time); // 0x498770
 	virtual void UpdateMapHUDItems();            // 0x498e70

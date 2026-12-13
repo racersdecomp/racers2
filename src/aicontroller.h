@@ -139,7 +139,7 @@ public:
 	virtual void StartSequenceInitiated() {}                 // slot 23 (VTable0x5c)
 	virtual void PinkMe() = 0;                               // slot 24 (VTable0x60): put the car back on the track
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
-	virtual void BeginCutScene(Vector* p_a, Vector* p_b) {}  // slot 25 (VTable0x64)
+	virtual void BeginCutScene(Vector& p_a, Vector& p_b) {}  // slot 25 (VTable0x64)
 	// FUNCTION: LEGORACERS2 0x4534b0 FOLDED
 	virtual void EndCutScene()
 	{

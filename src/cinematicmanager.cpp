@@ -209,7 +209,7 @@ cCinematicCamera* cCinematicDirectorImp::FindCameraForShot(sCineEntry* p_entry)
 	for (int i = 0; i < m_cameraCount; i++) {
 		Vector pos = *target->GetPos();
 		cCinematicCamera* camera = m_cameras[i];
-		if (!camera->CanFilmPosition(&pos)) {
+		if (!camera->CanFilmPosition(pos)) {
 			continue;
 		}
 		Vector ahead;
@@ -220,7 +220,7 @@ cCinematicCamera* cCinematicDirectorImp::FindCameraForShot(sCineEntry* p_entry)
 			ahead.m_x = ((float*) target)[0x30] * 1.5f + ahead.m_x;
 			ahead.m_y = ((float*) target)[0x31] * 1.5f + ahead.m_y;
 			ahead.m_z = ((float*) target)[0x32] * 1.5f + ahead.m_z;
-			if (!camera->CanFilmPosition(&ahead)) {
+			if (!camera->CanFilmPosition(ahead)) {
 				continue;
 			}
 		}

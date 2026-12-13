@@ -70,7 +70,7 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, Vector* p_out)
 		sMapGrid* mip = &tile->m_mip[0];
 		p_x = p_x - tile->m_originX;
 		p_z = p_z - tile->m_originY;
-		mip->SetMipEdges(&g_unk0x67a688);
+		mip->SetMipEdges((signed char*) &g_unk0x67a688);
 		corners[0] = FUN_inline_MipPoint(mip, p_x, p_z);
 		corners[1] = FUN_inline_MipPoint(mip, p_x, p_z + 1);
 		corners[2] = FUN_inline_MipPoint(mip, p_x + 1, p_z);
@@ -97,30 +97,24 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, Vector* p_out)
 
 // The terrain's lowest corner.
 // FUNCTION: LEGORACERS2 0x4c4140
-Vector* cTerrain2::GetPmin(Vector* p_out) const
+Vector cTerrain2::GetPmin() const
 {
 	cTerrain2* terrain = (cTerrain2*) this;
 	float z = (float) -((terrain->m_height + 1) / 2) * terrain->m_scaleZ;
 	float y = (float) terrain->m_unk0x16c * terrain->m_scaleY;
 	float x = (float) -((terrain->m_width + 1) / 2) * terrain->m_scaleX;
-	p_out->m_x = x;
-	p_out->m_y = y;
-	p_out->m_z = z;
-	return p_out;
+	return Vector(x, y, z);
 }
 
 // The terrain's highest corner.
 // FUNCTION: LEGORACERS2 0x4c41a0
-Vector* cTerrain2::GetPmax(Vector* p_out) const
+Vector cTerrain2::GetPmax() const
 {
 	cTerrain2* terrain = (cTerrain2*) this;
 	float z = (float) ((terrain->m_height + 1) / 2) * terrain->m_scaleZ;
 	float y = (float) terrain->m_unk0x170 * terrain->m_scaleY;
 	float x = (float) ((terrain->m_width + 1) / 2) * terrain->m_scaleX;
-	p_out->m_x = x;
-	p_out->m_y = y;
-	p_out->m_z = z;
-	return p_out;
+	return Vector(x, y, z);
 }
 
 // The terrain surface under a point: p_a gets the point moved onto the surface, p_b the surface
@@ -273,7 +267,7 @@ int cTerrain2::BuildCollisionVertices(scTerrain& p_hull, int p_x0, int p_z0, int
 			if (tile == 0) {
 				tile = GetHeightMapGrid(x, z);
 				mip = &tile->m_mip[0];
-				mip->SetMipEdges(&g_unk0x67a68c);
+				mip->SetMipEdges((signed char*) &g_unk0x67a68c);
 			}
 
 			sTerrainPoint* pt = mip->m_data + ((z - tile->m_originY) * mip->m_width - tile->m_originX + x);

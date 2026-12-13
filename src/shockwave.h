@@ -102,7 +102,7 @@ public:
 
 	// Builds the ring strip; the original passes this in ecx and does not use it.
 	void FillRingVertexBuffer(cShockVB* p_vb, float p_a, float p_b, int p_c, int p_d);
-	void Render(float p_a, float p_b, float p_c, int p_d, const Vector* p_pos);
+	void Render(float p_a, float p_b, float p_c, int p_d, const Vector& p_pos);
 
 	cRenderGroup* m_mesh;             // 0x04
 	int m_tex;                      // 0x08
@@ -129,7 +129,7 @@ public:
 
 	void Initialise(float p_a, float p_b);  // create the sparks
 	int Update(float p_t, float p_total); // update them
-	void Render(const Vector* p_pos);
+	void Render(Vector& p_pos);
 
 	cParticle* m_nodes[250];  // 0x004
 	int m_count;               // 0x3ec

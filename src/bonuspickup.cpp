@@ -64,7 +64,6 @@ sInitGeneralMobile myGenMobInit = sInitGeneralMobile(sInitCObject(sObjectFlags(2
 // FUNCTION: LEGORACERS2 0x495d30
 void cBonusPickup::InitialiseObject()
 {
-	Vector tmp;
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		sFileName name(g_unk0x5544b4->m_pickupModel);
 		myGenMobInit.m_model = name;
@@ -73,9 +72,9 @@ void cBonusPickup::InitialiseObject()
 		m_unk0x184 = child;
 		child->m_flags.m_bit22 = 1;
 
-		tmp = *GetPos();
+		Vector tmp = *GetPos();
 		tmp.m_y += 0.5f;
-		SetPos(&tmp);
+		SetPos(tmp);
 	}
 
 	m_unk0x184->InitialiseObject();
@@ -87,8 +86,8 @@ void cBonusPickup::InitialiseObject()
 	cGeneralMobile::InitialiseObject();
 
 	cTerrain2* bounds = gpRaceData->m_unk0x48;
-	m_unk0x1ac = *bounds->GetPmin(&tmp);
-	m_unk0x1b8 = *bounds->GetPmax(&tmp);
+	m_unk0x1ac = bounds->GetPmin();
+	m_unk0x1b8 = bounds->GetPmax();
 }
 
 // FUNCTION: LEGORACERS2 0x495e80
@@ -138,7 +137,7 @@ void cBonusPickup::StateActive(float p_time)
 
 	Vector pos = m_pos;
 	pos.m_y = sinf(((g_unk0x5781f0 * g_pi) * m_unk0x18c) * 2.0f) * k_unk0x534484 + pos.m_y;
-	m_unk0x184->SetPos(&pos);
+	m_unk0x184->SetPos(pos);
 }
 
 // FUNCTION: LEGORACERS2 0x495ff0
@@ -160,7 +159,7 @@ void cBonusPickup::StateInAir(float p_time)
 	vel.m_z = vel.m_z * t;
 	vel.m_y = sinf(t * g_pi) * k_unk0x53448c + vel.m_y;
 	pos += vel;
-	m_unk0x184->SetPos(&pos);
+	m_unk0x184->SetPos(pos);
 }
 
 // Inline, defined after its one caller (0x495ff0), so that caller keeps the call and the body is a
@@ -194,7 +193,7 @@ int cBonusPickup::PreventCollisionImpulse(sContact* p_contact)
 	}
 
 	if (other->m_pPhysicsObject->IsMobile(0)) {
-		other->ProcessMessage(&g_hitABonusPickup, this);
+		other->ProcessMessage(g_hitABonusPickup, this);
 		return 1;
 	}
 

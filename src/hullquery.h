@@ -13,6 +13,6 @@ struct sUnk0x50b380 {
 	int m_unk0x94;         // 0x94 axis mask: bit 0 z, bit 1 y, bit 2 x; 0 or 7 all
 };
 
-int RayCubeIntersect(float* p_origin, float* p_dir, float& p_tmax, float* p_centre, float* p_half);
+int RayCubeIntersect(const Vector& p_origin, const Vector& p_dir, float& p_tmax, const Vector& p_centre, const Vector& p_half);
 
 #endif // HULLQUERY_H

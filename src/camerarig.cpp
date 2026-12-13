@@ -265,8 +265,8 @@ void cScriptActor::Update(float p_dt)
 		v *= m;
 		const Vector* pos = m_target->FUN_GetPos();
 		v += *pos;
-		m_owner->SetPos(&v);
-		m_owner->SetRot(rot);
+		m_owner->SetPos(v);
+		m_owner->SetRot(*rot);
 	}
 }
 
@@ -334,13 +334,13 @@ void cScriptActor::SetPosition(const Vector& p_pos)
 {
 	m_following = 0;
 	StopMotion();
-	m_owner->SetPos(&p_pos);
+	m_owner->SetPos(p_pos);
 }
 
 // FUNCTION: LEGORACERS2 0x47c970
 void cScriptActor::SetOrientation(const Quaternion& p_rot)
 {
-	m_owner->SetRot(&p_rot);
+	m_owner->SetRot(p_rot);
 
 	Vector forward;
 	forward.m_x = 0.0f;

@@ -311,8 +311,8 @@ void cLegoRacer::InitialiseObject()
 		if (m_unk0x64 == 2) {
 			position.m_y = position.m_y + 10.0f;
 		}
-		SetPosition(&position, 1);
-		SetOrientation((Quaternion*) ((char*) start + 100), 1);
+		SetPosition(position, 1);
+		SetOrientation(*((Quaternion*) ((char*) start + 100)), 1);
 		if (mode == 4) {
 			cGeneralMobile* driver = (cGeneralMobile*) m_currentMobile;
 			m_unk0x120 = FUN_inline_AIMode()->m_unk0x64->RegisterObject(driver, 1);
@@ -422,8 +422,8 @@ int cLegoRacer::UpdateObject(float p_time)
 			if (replay->m_unk0x46530 == 2) {
 				if (replay->m_unk0x00 == 1) {
 					replay->OverlayGhostDataForFrame((sAIReplayTarget*) this);
-					SetPosition(&m_unk0x11c->m_unk0x46514, 1);
-					SetOrientation(&m_unk0x11c->m_unk0x46520, 1);
+					SetPosition(m_unk0x11c->m_unk0x46514, 1);
+					SetOrientation(m_unk0x11c->m_unk0x46520, 1);
 				}
 			}
 			else {
@@ -677,7 +677,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 				target += AF(Vector, 0x180);
 			}
 			cMobilePhysics* body = (cMobilePhysics*) ((char*) p_camera + 0x58);
-			body->SetPos(&target);
+			body->SetPos(target);
 			Vector* prev = &AF(Vector, 0x180);
 			*prev = target;
 			*prev = *body->GetPos();
@@ -857,15 +857,15 @@ void cLegoRacer::CheckRage(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x44a280
-void cLegoRacer::ProcessMessage(const String24* p_name, void* p_data)
+void cLegoRacer::ProcessMessage(String24& p_name, void* p_data)
 {
-	const String24* name = p_name;
+	const String24* name = &p_name;
 	if (name->FUN_inline_Equals(&g_hitAPickup)) {
 		if (m_unk0x11c == 0 || m_unk0x11c->m_unk0x46530 != 2) {
 			sAIMessage message;
 			message.m_unk0x00 = this;
 			message.m_unk0x04 = (void*) p_data;
-			FUN_inline_AIEvents()->ProcessMessage(&LRMSG_PlayerWantsWeapon, &message);
+			FUN_inline_AIEvents()->ProcessMessage(LRMSG_PlayerWantsWeapon, &message);
 		}
 	}
 	if (name->FUN_inline_Equals(&LRMSG_HitRacer)) {
@@ -877,7 +877,7 @@ void cLegoRacer::ProcessMessage(const String24* p_name, void* p_data)
 		if (entity == 0) {
 			return;
 		}
-		entity->ProcessMessage(&LRMSG_HitRacer, (void*) p_data);
+		entity->ProcessMessage(LRMSG_HitRacer, (void*) p_data);
 		return;
 	}
 	if (name->FUN_inline_Equals(&g_hitAGoldenBrick)) {

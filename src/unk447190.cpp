@@ -59,7 +59,7 @@ int cLegoNormalRacer::GetObjectSize()
 void cLegoNormalRacer::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		sMiniFigDesc desc((int) this, 1, 0, 0, 0, NoName);
+		sMiniFigDesc desc((cLegoRacer*) this, 1, 0, 0, 0, NoName);
 		m_unk0x1f4 = new cLegoMiniFig(desc);
 		char name[24];
 		strcpy(name, m_name.m_name);
@@ -188,7 +188,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 					UpdateRage(0.2f);
 				}
 				if (GetEdgeControlData(0)->m_unk0x04 & 8) {
-					FUN_inline_AIEvents()->ProcessMessage(&LRMSG_PlayerFiresWeapon, this);
+					FUN_inline_AIEvents()->ProcessMessage(LRMSG_PlayerFiresWeapon, this);
 					SetWeaponFiredTimer();
 				}
 				if (GetControlData(0)->m_flags & 0x10) {
@@ -221,7 +221,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 			pos.m_y = 0.0f;
 			pos.m_z = 3.0f;
 			aim *= m;
-			m_unk0x204->SetDirection(&aim);
+			m_unk0x204->SetDirection(aim);
 			pos *= m;
 			Vector* base = GetPosition();
 			pos.m_x = pos.m_x + base->m_x;
@@ -275,10 +275,10 @@ void cLegoNormalRacer::SetModeStanding()
 }
 
 // FUNCTION: LEGORACERS2 0x447a40
-void cLegoNormalRacer::SetPosition(Vector* p_pos, int p_b)
+void cLegoNormalRacer::SetPosition(const Vector& p_pos, int p_b)
 {
 	m_unk0x1f8->SetPos(p_pos);
-	m_unk0x1f4->ForceMinifigPosition(*p_pos);
+	m_unk0x1f4->ForceMinifigPosition(p_pos);
 	if (p_b) {
 		Vector* dst = &m_position;
 		Vector* pos = m_unk0x1f8->GetPos();
@@ -290,7 +290,7 @@ void cLegoNormalRacer::SetPosition(Vector* p_pos, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x447ac0
-void cLegoNormalRacer::SetOrientation(Quaternion* p_rot, int p_b)
+void cLegoNormalRacer::SetOrientation(const Quaternion& p_rot, int p_b)
 {
 	m_unk0x1f8->SetRot(p_rot);
 	if (p_b) {

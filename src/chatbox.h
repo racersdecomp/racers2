@@ -38,7 +38,7 @@ public:
 	void ClearLines();                 // clear the history
 	void Shutdown();                 // advance the history ring and clear its new line
 	sChatLine* GetChatLine(int p_offset);
-	cChatHandler* GetEditLine(unsigned int* p_canAdd);
+	cChatHandler* GetEditLine(int& p_canAdd);
 	void AddMyLine();                 // enter pressed: add to history, send
 	void Update();                 // process queued keys
 

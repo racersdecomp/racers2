@@ -24,11 +24,11 @@ public:
 	cMiniFigSelect();                                            // 0x42c410
 
 	virtual void FindMenuItemBounds();                                 // 0x42c910 slot 0
-	virtual void Initialise(cFont* p_font) { m_font = p_font; }      // 0x416b80 slot 1 (inline)
+	virtual void Initialise(cFont* p_font); // slot 1: out of line (PS2)
 	virtual void ShutDown();                                 // 0x42c4b0 slot 2
 	virtual void End();                                 // 0x42c7a0 slot 3
-	virtual int Update(int* p_out, sEdgeControlData* p_a);               // 0x42c6d0 slot 4
-	virtual void SetClipWindow(const sVec2* p_min, const sVec2* p_max);           // 0x42c880 slot 5
+	virtual int Update(int& p_out, const sEdgeControlData& p_a);               // 0x42c6d0 slot 4
+	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);           // 0x42c880 slot 5
 
 	void Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
 	void AddMiniFig(const sHudIconEntry& p_entry);

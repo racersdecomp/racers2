@@ -98,7 +98,7 @@ public:
 	static const float m_ShardVelMax; // PS2 cWeaponIcespikes::m_ShardVelMax (0x533758)
 	static const float m_ShardMaxRot; // PS2 cWeaponIcespikes::m_ShardMaxRot (0x53375c)
 	static const float m_ShardBaseRadius; // PS2 cWeaponIcespikes::m_ShardBaseRadius (0x533760)
-	int PreparePhysics() { return 0; }
+	virtual int PreparePhysics(); // out of line (PS2)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
 	cWeaponIcespikes(sGeneralMobileDesc* p_desc); // 0x485c90
@@ -111,7 +111,7 @@ public:
 	void Render();             // slot 12: 0x4864c0
 	// FUNCTION: LEGORACERS2 0x485d20
 	virtual int GetObjectSize() { return sizeof(*this); }
-	// FUNCTION: LEGORACERS2 0x485d30
+	// FUNCTION: LEGORACERS2 0x485d30 FOLDED
 	virtual float GetVersionNumber() const { return 1.0f; }
 	virtual void ActivateWeapon(cLegoRacer* p_a); // 0x488b00 (not in this unit)
 	virtual void UseWeapon();     // 0x485fb0

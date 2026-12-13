@@ -60,7 +60,7 @@ void cCarSelect::Initialise(cFont* p_font)
 void cCarSelect::ShutDown()
 {
 	if (m_cameraHandle != -1) {
-		g_unk0x554470->ReturnCamera3D((cObject**) &m_camera, m_cameraHandle);
+		g_unk0x554470->ReturnCamera3D(*((cObject**) &m_camera), m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 
@@ -78,7 +78,7 @@ void cCarSelect::Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p_fla
 	m_unk0x48 = p_flag;
 	m_count = 0;
 	m_current = 0;
-	m_cameraHandle = g_unk0x554470->GetCamera3D((cObject**) &m_camera);
+	m_cameraHandle = g_unk0x554470->GetCamera3D(*((cObject**) &m_camera));
 	m_size = CarSelectViewPortSize;
 	m_size *= p_scale;
 	float halfHeight = m_size.m_y * 0.5f;
@@ -119,11 +119,11 @@ void cCarSelect::SetCurrCar(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x42b990
-int cCarSelect::Update(int* p_out, sEdgeControlData* p_input)
+int cCarSelect::Update(int& p_out, const sEdgeControlData& p_input)
 {
-	*p_out = -1;
+	p_out = -1;
 	if (!m_unk0x48) {
-		int step = UpdateArrows(*p_input, 1);
+		int step = UpdateArrows(p_input, 1);
 		if (step) {
 			int cur = m_current;
 			int start = cur;
@@ -154,7 +154,7 @@ int cCarSelect::Update(int* p_out, sEdgeControlData* p_input)
 				(Vector&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 				rot.m_w = 1.0f;
 				m_view->SetNewCar(m_models[m_current], *(Vector*) &CarSelectPos, rot, 1);
-				*p_out = 3;
+				p_out = 3;
 			}
 		}
 	}
@@ -171,7 +171,7 @@ void cCarSelect::End()
 
 	cMenuItem::End();
 	if (m_cameraHandle != -1) {
-		g_unk0x554470->ReturnCamera3D((cObject**) &m_camera, m_cameraHandle);
+		g_unk0x554470->ReturnCamera3D(*((cObject**) &m_camera), m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 
@@ -180,10 +180,10 @@ void cCarSelect::End()
 }
 
 // FUNCTION: LEGORACERS2 0x42bb00
-void cCarSelect::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
+void cCarSelect::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 {
-	float* min = (float*) p_min;
-	float* max = (float*) p_max;
+	float* min = (float*) &p_min;
+	float* max = (float*) &p_max;
 	cMenuItem::SetClipWindow(p_min, p_max);
 	sHudVec2 size = *(sHudVec2*) max;
 	size.m_x = size.m_x - min[0];
@@ -233,9 +233,9 @@ void cCarSelect::FindMenuItemBounds()
 }
 
 // FUNCTION: LEGORACERS2 0x42bc90
-int cCarSelect::GetCCData(sCarBrickData** p_out)
+int cCarSelect::GetCCData(sCarBrickData*& p_out)
 {
-	*p_out = m_models[m_current];
+	p_out = m_models[m_current];
 	return m_current;
 }
 

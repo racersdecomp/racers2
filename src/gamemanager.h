@@ -463,7 +463,7 @@ class cUnk0x679b74Names {
 public:
 	void SetPlayerName(const sPlayerName* p_name, int p_index)
 	{
-		((cSpecialCharManager*) this)->SetPlayerName((const wchar_t*) p_name, p_index);
+		((cSpecialCharManager*) this)->SetPlayerName(*p_name, p_index);
 	}
 };
 

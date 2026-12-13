@@ -136,3 +136,9 @@ cRegisterSpinner g_unk0x67bb40;
 // GLOBAL: LEGORACERS2 0x54accc
 cObjectFactory* g_unk0x54accc = &g_unk0x67bb40;
 
+
+// FUNCTION: LEGORACERS2 0x4ba270 FOLDED
+void cSpinner::ShutDownObject()
+{
+	cObject::ShutDownObject();
+}

@@ -49,7 +49,7 @@ public:
 	virtual void InitialiseObject();                      // slot 4: 0x44bdc0
 	virtual int UpdatePhysics();                         // slot 8: 0x44b3d0 (+ thunk 0x44ca10 for cMobilePhysics slot 0x2c)
 	virtual int PreparePhysics();                         // slot 9: 0x44c050 (+ thunk 0x44ca20 for slot 0x30)
-	virtual void ProcessMessage(const String24* p_name, void* p_data); // slot 15: 0x44c100
+	virtual void ProcessMessage(String24& p_name, void* p_data); // slot 15: 0x44c100
 	// FUNCTION: LEGORACERS2 0x44b350
 	virtual int GetObjectSize() { return sizeof(*this); } // slot 20
 	virtual void CollisionEffectCallBack(sContact* p_contact_arg);       // cMobilePhysics slot 0x10: 0x44c630 (dust when a wheel hits)

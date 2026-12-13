@@ -131,7 +131,7 @@ struct sUnk0x554474Sub0x70;
 typedef sUnk0x554474Sub0x70 sProgressUnk70;
 
 // PS2 names the type; the enumerators are ours.
-enum eStoryScript { tStoryScriptNone = -1, tStoryScript0 = 0 };
+enum eStoryScript { tStoryScriptNone = -1, tStoryScript0 = 0 }; // UNSURE-ENUM: count guessed
 
 // The Game Manager's m_unk0x8c (g_unk0x554484).
 // The saved game. The block at 0x1e34 is the backup of the one at 0. SIZE 0x3c74

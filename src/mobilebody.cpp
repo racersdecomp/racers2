@@ -159,18 +159,18 @@ void cMobilePhysics::InitMobilePhysics(cObject* p_owner)
 }
 
 // FUNCTION: LEGORACERS2 0x4a63b0
-void cAtomPhysics::SetPos(const Vector* p_pos)
+void cAtomPhysics::SetPos(const Vector& p_pos)
 {
-	m_pos = *p_pos;
+	m_pos = p_pos;
 	if (m_owner->m_pRenderObject) {
 		m_owner->StoreSubFrameState(m_pos, m_rot);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a63f0
-void cAtomPhysics::SetRot(const Quaternion* p_rot)
+void cAtomPhysics::SetRot(const Quaternion& p_rot)
 {
-	m_rot = *p_rot;
+	m_rot = p_rot;
 	m_matrix = m_rot;
 	if (m_owner->m_pRenderObject) {
 		m_owner->StoreSubFrameState(m_pos, m_rot);
@@ -234,11 +234,13 @@ void cMobilePhysics::UpdateVelAndw()
 
 // An attached body is moved by its parent: these do nothing (PS2 Rigid Physics.cpp names). Their
 // `return 0` bodies fold with the shared 0x473140 in the original's link.
+// FUNCTION: LEGORACERS2 0x473140 FOLDED
 int cMobilePhysics::AttachedPreparePhysics()
 {
 	return 0;
 }
 
+// FUNCTION: LEGORACERS2 0x473140 FOLDED
 int cMobilePhysics::AttachedUpdatePhysics()
 {
 	return 0;

@@ -294,7 +294,7 @@ int scPartitionerMobile::GetMobilesInArea(scPartitionerInfo* p_box, sCollisionSh
 }
 
 // FUNCTION: LEGORACERS2 0x507e60
-int scPartitionerMobile::RayIntersect(scPartitionerInfo* p_box, const void* p_start, const void* p_end, void* p_hit)
+int scPartitionerMobile::RayIntersect(scPartitionerInfo* p_box, const Vector& p_start, const Vector& p_end, sUnk0x4d81b0& p_hit)
 {
 	int result;
 	int count;
@@ -306,7 +306,7 @@ int scPartitionerMobile::RayIntersect(scPartitionerInfo* p_box, const void* p_st
 
 	if (count > 0) {
 		for (int i = 0; i < count; i++) {
-			if (shapes[i]->m_unk0x08->RayIntersect(*((const Vector*) p_start), *((const Vector*) p_end), *((sUnk0x4d81b0*) p_hit))) {
+			if (shapes[i]->m_unk0x08->RayIntersect(p_start, p_end, p_hit)) {
 				result = 1;
 			}
 		}
@@ -464,9 +464,9 @@ scNodePtr* scXSpanList::Add(scPartitionerInfo* p_entry)
 {
 	scNodePtr* node;
 	if (!m_head) {
-		node = m_head = p_entry->m_nodeX = m_pool->New((int) p_entry, m_head);
+		node = m_head = p_entry->m_nodeX = m_pool->New(p_entry, m_head);
 	} else {
-		m_head = m_pool->New((int) p_entry, m_head);
+		m_head = m_pool->New(p_entry, m_head);
 		p_entry->m_nodeX = m_head;
 
 		node = m_head;
@@ -493,9 +493,9 @@ scNodePtr* scZSpanList::Add(scPartitionerInfo* p_entry)
 {
 	scNodePtr* node;
 	if (!m_head) {
-		node = m_head = p_entry->m_nodeZ = m_pool->New((int) p_entry, m_head);
+		node = m_head = p_entry->m_nodeZ = m_pool->New(p_entry, m_head);
 	} else {
-		m_head = m_pool->New((int) p_entry, m_head);
+		m_head = m_pool->New(p_entry, m_head);
 		p_entry->m_nodeZ = m_head;
 
 		node = m_head;

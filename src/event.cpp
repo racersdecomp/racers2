@@ -201,8 +201,8 @@ void cTextBoxEvent::Initialise()
 	cLocalisationStringsManager* table = g_unk0x679b70;
 	float f = g_unk0x55448c->ResetTextBoxCharTime();
 	int out;
-	table->GetString(m_name, (wchar_t**) &out);
-	f = mywcslen((const short*) out) * f;
+	table->GetString(m_name, *(wchar_t**) &out);
+	f = mywcslen((wchar_t*) out) * f;
 	if (m_unk0x2c - 0.5f < f) {
 		f = f + 0.5f;
 		m_list->PushEvents(m_unk0x2c + m_time, f - m_unk0x2c);
@@ -364,8 +364,8 @@ cMobilePositionEvent::cMobilePositionEvent(sEventDesc* p_desc) : cEvent(13, p_de
 // FUNCTION: LEGORACERS2 0x480e00
 void cMobilePositionEvent::Execute()
 {
-	m_unk0x10->SetPos(&m_unk0x14->m_pos);
-	m_unk0x10->SetRot((Quaternion*) ((char*) m_unk0x14 + 0x64));
+	m_unk0x10->SetPos(m_unk0x14->m_pos);
+	m_unk0x10->SetRot(*((Quaternion*) ((char*) m_unk0x14 + 0x64)));
 	sObjectFlags& flags = m_unk0x10->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	if ((flags.FUN_inline_Bits() & 2) != 2) {
 		flags.FUN_inline_Or(2);

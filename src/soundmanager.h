@@ -229,7 +229,7 @@ public:
 	virtual void MasterSetReverb(float p_a, float p_b) = 0;
 	virtual void MasterPauseSounds(int p_flag) = 0;
 	virtual void MasterStopSounds(int, int) = 0;
-	virtual void SfxAddSound(sInitSoundEffect* p_desc, cObject* p_owner, unsigned int p_unused) = 0;
+	virtual void SfxAddSound(sInitSoundEffect* p_desc, void* p_owner, unsigned int p_unused) = 0;
 	virtual void UpLoadAllSounds() = 0;
 	virtual void SfxRemoveSound(cSoundVoice* p_voice) = 0;
 	virtual void SfxRemoveAllFromObj(cObject* p_owner) = 0;
@@ -288,7 +288,7 @@ public:
 	void MasterPauseSounds(int p_flag);                                          // vtable+0x2c
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	void MasterStopSounds(int, int) {}                                          // vtable+0x30
-	void SfxAddSound(sInitSoundEffect* p_desc, cObject* p_owner, unsigned int p_unused);  // vtable+0x34 play
+	void SfxAddSound(sInitSoundEffect* p_desc, void* p_owner, unsigned int p_unused);  // vtable+0x34 play
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void UpLoadAllSounds() {}                                                  // vtable+0x38
 	void SfxRemoveSound(cSoundVoice* p_voice);                                // vtable+0x3c

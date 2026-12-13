@@ -89,7 +89,7 @@ static inline int FindFirstColumn(const cBitmap& p_surf, unsigned char* p_data, 
 }
 
 // FUNCTION: LEGORACERS2 0x4c3540
-int cFont::Load(int p_id, char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode)
+int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidth, int p_caseMode)
 {
 	int maxCell = 0;
 	int numGlyphs = 0;
@@ -135,7 +135,7 @@ int cFont::Load(int p_id, char* p_file, const char* p_charset, int p_cellWidth, 
 		} while (j < 0x31);
 	}
 	else {
-		int length = strlen(p_charset);
+		int length = strlen((char*) p_charset);
 		unsigned char index = 0;
 		for (i = 0; i < length; i++, index++) {
 			charmap[(unsigned char) p_charset[i]] = index;

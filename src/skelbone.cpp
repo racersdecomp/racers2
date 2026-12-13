@@ -8,19 +8,19 @@
 // original builds the identity as a vector temporary copied into the quaternion).
 
 // FUNCTION: LEGORACERS2 0x4f60f0
-void cBone::Initialise(const short* p_entry, cSkeleton* p_owner)
+void cBone::Initialise(sInitBone* p_entry, cSkeleton* p_owner)
 {
 	m_owner = p_owner;
-	m_index = p_entry[0];
-	m_parentIndex = p_entry[1];
+	m_index = p_entry->m_index;
+	m_parentIndex = p_entry->m_parentIndex;
 	if (m_parentIndex >= 0) {
 		m_parent = this + (m_parentIndex - m_index);
 	}
 	else {
 		m_parent = 0;
 	}
-	m_offset = *(Vector*) (p_entry + 10);
-	m_rot = *(Quaternion*) (p_entry + 2);
+	m_offset = p_entry->m_offset;
+	m_rot = p_entry->m_rot;
 	m_worldRot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 }
 

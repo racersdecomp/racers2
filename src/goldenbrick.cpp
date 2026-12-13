@@ -360,7 +360,7 @@ int cGoldenBrick::PreventCollisionImpulse(sContact* p_contact)
 			other = p_contact->m_shapeB->m_owner;
 		}
 
-		other->ProcessMessage(&g_hitAGoldenBrick, this);
+		other->ProcessMessage(g_hitAGoldenBrick, this);
 	}
 
 	return 1;

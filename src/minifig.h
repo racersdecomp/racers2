@@ -33,7 +33,7 @@ inline const sNameData& FUN_inline_NameData(const String24& p_name)
 // SIZE 0x64 (0x4297d0 frame: the description ends where the next stack object starts; the .bss copies are
 // 8-byte aligned, 0x68 apart; an original variable sits at 0x56cc94 = g_unk0x56cc30 + 0x64)
 struct sMiniFigDesc {
-	sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const String24& p_name);
+	sMiniFigDesc(cLegoRacer* p_a, int p_b, int p_c, int p_d, int p_e, const String24& p_name);
 
 	union {
 		unsigned int m_flags; // 0x00, 2 in the constructor
@@ -184,7 +184,7 @@ public:
 	sMiniFigFlags* FUN_inline_Flags() { return (sMiniFigFlags*) &m_flags; }
 
 	virtual int UpdatePhysics();                         // 0x4518d0 (and 0x451a80, the thunk for the body's slot)
-	virtual void ProcessMessage(const String24* p_name, void* p_value); // 0x451960 (cObject slot 15)
+	virtual void ProcessMessage(String24& p_name, void* p_value); // 0x451960 (cObject slot 15)
 	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50: 0x445ee0
 

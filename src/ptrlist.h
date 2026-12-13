@@ -49,9 +49,9 @@ class scNodeBuffer {
 public:
 	scNodeBuffer(int p_capacity);                                      // 0x5073a0
 	void Reset();                                                   // 0x507410
-	scNodePtr* New(int p_data, scNodePtr* p_next);        // 0x507420
-	int Remove(int p_data, scNodePtr** p_head);                   // 0x507470
-	int Free(scNodePtr** p_node);                                   // 0x5074b0
+	scNodePtr* New(void* p_data, scNodePtr* p_next);      // 0x507420
+	int Remove(void* p_data, scNodePtr*& p_head);                   // 0x507470
+	int Free(scNodePtr*& p_node);                                   // 0x5074b0
 	int IndexOf(scNodePtr* p_node);                                 // 0x5074f0
 	scNodePtr* GetNode(int p_index);                                // 0x507510
 	int GetData(int p_index);                                     // 0x507520
@@ -80,7 +80,7 @@ class scListPtr {
 public:
 	scListPtr(scNodeBuffer* p_pool, tListCompare p_compare); // 0x5075a0
 	void Init();                                         // 0x5075d0
-	virtual scNodePtr* Add(int p_data);             // 0x5075e0
+	virtual scNodePtr* Add(void* p_data);             // 0x5075e0
 	virtual void Update(scNodePtr* p_node);              // 0x507670
 	int Remove(int p_data);                            // 0x507720
 	int RemoveNode(scNodePtr* p_node);                   // 0x507740

@@ -522,7 +522,7 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 	case 0: {
 		sContact* rec = p_coll.AddPlaneCollision(this);
 		if (rec != 0) {
-			p_box.FindMax((float*) &axis, (float*) rec);
+			p_box.FindMax(*(const Vector*) &axis, (Vector*) rec);
 			rec->m_unk0x24 = depth;
 			rec->m_unk0x0c = axis;
 			rec->m_unk0x18 = axis;
@@ -576,7 +576,7 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 		sContact* rec = FUN_inline_AddEdgeOf(&p_coll, vb, va, this);
 		if (rec != 0) {
 			Vector corner;
-			p_box.FindMax((float*) &axis, (float*) &corner);
+			p_box.FindMax(*(const Vector*) &axis, (Vector*) &corner);
 			Vector cr;
 			cr.FUN_inline_Cross(axis, p_box.m_axis[axisIdx]);
 			// The sums keep the (x + y) + z association (FUN_inline_Dot); reassociated as z, y, x the race diverged by

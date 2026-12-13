@@ -12,6 +12,9 @@
 #include "skidmark.h"
 #include "eventnames.h"
 
+class cCollisionInfo;
+class cPhysicsCollInfo;
+
 // Unit 0x483530 - 0x485a10: the corkscrew weapon (kind 4 at +0x180; models
 // "corkscrew_drill.md2" and "corkscrew_rocket.md2", sounds "csfire.vag", "CSfly.vag",
 // "bhhit.vag", "CSDrill.vag", textures "corkscrew_trail_01..04.tga"). A cWeapon subclass of 0x5bc
@@ -71,7 +74,7 @@ class cCorkSpawnerView {
 public:
 	cExplosionManager* FUN_inline_Real() { return (cExplosionManager*) this; }
 	void InitiateFireball(Vector* p_pos, float p_scale) { FUN_inline_Real()->InitiateFireball(*p_pos, p_scale); }
-	void InitiateBlastRing(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, cBGRA p_colour1, cBGRA p_colour2, int p_e)
+	void InitiateBlastRing(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, cBGRA p_colour1, cBGRA p_colour2, const Vector* p_e)
 	{
 		FUN_inline_Real()->InitiateBlastRing(*p_pos, p_a, p_b, p_c, p_d, p_colour1, p_colour2, p_e);
 	}
@@ -127,7 +130,7 @@ public:
 	int PreparePhysics();                // slot 9: 0x485520 (and the body's slot 0x30)
 	void Render();             // slot 12: 0x485110
 	int PreventCollisionImpulse(sContact* p_contact);  // body slot 0x34: 0x485990
-	void CollisionCallBack(int p_a, int p_b);      // body slot 0x3c: 0x485980 (mobilebody.h names it apart from cObject's)
+	void CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys);      // body slot 0x3c: 0x485980 (mobilebody.h names it apart from cObject's)
 	// FUNCTION: LEGORACERS2 0x483ac0
 	virtual int GetObjectSize() { return sizeof(*this); }
 	// FUNCTION: LEGORACERS2 0x483ad0

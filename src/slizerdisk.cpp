@@ -209,7 +209,7 @@ void cWeaponSlizer::Launch()
 	ownerMat = *m_unk0x190->GetOrientation();
 	offset *= ownerMat;
 	m_pos += offset;
-	FUN_inline_BodyOf(this)->SetRot(m_unk0x190->GetOrientation());
+	FUN_inline_BodyOf(this)->SetRot(*m_unk0x190->GetOrientation());
 	m_unk0x1cc = m_unk0x1b0;
 	m_flags.FUN_inline_ClearFlagNotify(8);
 	m_flags.FUN_inline_ClearFlag(2);
@@ -350,7 +350,7 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		Quaternion rot;
 		rot = mat;
 		cMobilePhysics* body = (cMobilePhysics*) ((char*) this + 0x58);
-		body->SetRot(&rot);
+		body->SetRot(rot);
 		UpdateTrail(p_time);
 		m_unk0x194f = p_time + m_unk0x194f;
 		if (m_unk0x194f > g_unk0x533bdc) {
@@ -474,15 +474,15 @@ int cWeaponSlizer::UpdatePhysics()
 }
 
 // FUNCTION: LEGORACERS2 0x48c880
-void cWeaponSlizer::CollisionCallBack(int p_a, int p_b)
+void cWeaponSlizer::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys)
 {
-	sContact* contact = (sContact*) p_a;
+	sContact* contact = (sContact*) (int) p_info;
 	if (m_unk0x184 == 4) {
 		cObject* other = contact->m_shapeA->m_owner;
 		if (other == this) {
 			other = contact->m_shapeB->m_owner;
 		}
-		other->ProcessMessage(&g_hitBySlizer, this);
+		other->ProcessMessage(g_hitBySlizer, this);
 	}
 	if (m_unk0x184 == 4) {
 		if (++m_unk0x1d8 == 0x32) {
@@ -790,3 +790,9 @@ int cWeaponSensor::PreventCollisionImpulse(sContact* p_contact)
 	return ((cDiskSensorBody*) FUN_inline_MobileBody())->cDiskSensorBody::PreventCollisionImpulse(p_contact);
 }
 
+
+// FUNCTION: LEGORACERS2 0x473140 FOLDED
+int cWeaponSensor::UpdatePhysics()
+{
+	return 0;
+}

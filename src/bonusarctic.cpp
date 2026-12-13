@@ -88,17 +88,17 @@ void cArcticBonusGame::LoadTextures()
 }
 
 // FUNCTION: LEGORACERS2 0x4957d0
-void cArcticBonusGame::ProcessPickup(cBonusPickup* p_pickup)
+void cArcticBonusGame::ProcessPickup(void* p_pickup)
 {
-	if (m_numCarriedItems < m_maxCarriedItems && p_pickup->m_unk0x180 == 1) {
-		if (!p_pickup->IgnoreRacerCollision()) {
+	if (m_numCarriedItems < m_maxCarriedItems && ((cBonusPickup*) p_pickup)->m_unk0x180 == 1) {
+		if (!((cBonusPickup*) p_pickup)->IgnoreRacerCollision()) {
 			m_numCarriedItems++;
 			if (m_numCarriedItems == m_maxCarriedItems) {
 				m_unk0x160 = 0;
 				m_unk0x164 = 0;
 			}
 
-			p_pickup->SetState(2, 0, 0);
+			((cBonusPickup*) p_pickup)->SetState(2, 0, 0);
 			m_pScoreSound->StartSound();
 		}
 	}

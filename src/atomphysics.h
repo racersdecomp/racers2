@@ -6,6 +6,9 @@
 
 #include "maths.h"
 
+class cCollisionInfo;
+class cPhysicsCollInfo;
+
 class cObject;
 class cCollisionObject;
 struct sSurface; // surfacemanager.h
@@ -88,8 +91,8 @@ public:
 	virtual Matrix* GetMatrix() const { return (Matrix*) &m_matrix; } // 0x18: 0x403950
 	// FUNCTION: LEGORACERS2 0x403960
 	virtual Quaternion* GetRot() const { return (Quaternion*) &m_rot; }       // 0x1c: 0x403960
-	virtual void SetPos(const Vector* p_pos);         // 0x20: 0x4a63b0
-	virtual void SetRot(const Quaternion* p_rot);         // 0x24: 0x4a63f0
+	virtual void SetPos(const Vector& p_pos);         // 0x20: 0x4a63b0
+	virtual void SetRot(const Quaternion& p_rot);         // 0x24: 0x4a63f0
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int GetpParentPhysics() { return 0; }           // 0x28: 0x403910 (cMobilePhysics: the parent body)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -101,7 +104,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void StoreSpecialContact(sContact*) {}                  // VTable0x38: 0x38: 0x403930
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
-	virtual void CollisionCallBack(int, int) {}               // 0x3c: 0x4038e0
+	virtual void CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys) {}               // 0x3c: 0x4038e0
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void StoreOldPQ() {}                   // 0x40: 0x4038d0 (cMobilePhysics: store the current state)
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED

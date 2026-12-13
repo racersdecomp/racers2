@@ -4,6 +4,8 @@
 #include "cinematiccamera.h"
 #include "camera.h"
 
+struct sCineEntry;
+
 // Abstract interface the manager uses to ask the game about the cinematic slots (PS2:
 // cCinematicGameInterface, destructor in CinematicDirector.cpp). Slots 1 to 5 are pure (_purecall).
 // VTABLE: LEGORACERS2 0x5324a0
@@ -15,7 +17,7 @@ public:
 	virtual void ShutdownGameInterface() = 0; // VTable0x08
 	virtual int GetNumViewports() = 0;
 	virtual int GetViewportCamera(int p_slot) = 0;
-	virtual int BuildShotList(int p_slot, int p_count, void* p_entries) = 0;
+	virtual int BuildShotList(int p_slot, int p_count, sCineEntry* p_entries) = 0;
 };
 
 // The game's implementation (unit 0x45c230, see cinecontroller.cpp; PS2 cCinematicGameInterfaceLR2).
@@ -29,7 +31,7 @@ public:
 	virtual void ShutdownGameInterface(); // VTable0x08: 0x479030 (shared)
 	virtual int GetNumViewports();
 	virtual int GetViewportCamera(int p_slot);
-	virtual int BuildShotList(int p_slot, int p_count, void* p_entries);
+	virtual int BuildShotList(int p_slot, int p_count, sCineEntry* p_entries);
 
 	int m_unk0x04; // 0x04
 };

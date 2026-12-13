@@ -231,6 +231,7 @@ int cLegoUniqueBlocks::ParseUniqueBricksLine(char** p_cursor, char* p_end, sBric
 
 // 0x4047a0, the shared "return 0" function; annotated as the stub ciCollisionSystem::FUN_004047a0
 // (collision.cpp calls it).
+// FUNCTION: LEGORACERS2 0x4047a0 FOLDED
 int cLegoUniqueBlocks::UpdateObject(float p_time)
 {
 	return 0;

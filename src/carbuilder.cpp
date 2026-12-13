@@ -400,12 +400,12 @@ found:
 				pos.m_z = base.m_z + pos.m_z;
 				cLegoBrickObject* peg = m_pegs[info->m_row][j];
 				cAtomPhysics* pegBase = (cAtomPhysics*) ((char*) peg + 0x58);
-				pegBase->SetPos(&pos);
+				pegBase->SetPos(pos);
 				if (j & 1) {
-					pegBase->SetRot(&identity);
+					pegBase->SetRot(identity);
 				}
 				else {
-					pegBase->SetRot(&flipped);
+					pegBase->SetRot(flipped);
 				}
 				peg->m_flags.FUN_inline_ClearFlagNotify(8);
 			}
@@ -728,7 +728,7 @@ void cBrickManager::PositionCurrentBrickInBestPos(const Vector& p_pos, int p_fla
 void cBrickManager::FlagCoveredBricks(int p_brick, int p_rot, const sBrickCell& p_cell, int p_add)
 {
 	int step = (p_add != 0) ? 1 : -1;
-	int box[6];
+	sBrickBounds box;
 	GetBrickBounds(p_brick, p_rot, p_cell, box);
 	cLegoBrickObject** bricks = m_bricks;
 	int i = 0;
@@ -741,9 +741,9 @@ void cBrickManager::FlagCoveredBricks(int p_brick, int p_rot, const sBrickCell& 
 					int id;
 					id = other->m_unk0xcc;
 					int rot = other->m_unk0xd0;
-					int box2[6];
+					sBrickBounds box2;
 					GetBrickBounds(id, rot, *cell, box2);
-					if (box2[0] <= box[3] && box2[3] >= box[0] && box2[2] <= box[5] && box2[5] >= box[2]) {
+					if (box2.m_minX <= box.m_maxX && box2.m_maxX >= box.m_minX && box2.m_minZ <= box.m_maxZ && box2.m_maxZ >= box.m_minZ) {
 						if (BricksCoincideInXZ(p_brick, p_rot, p_cell, id, rot, *cell) != 0) {
 							other->m_unk0xdc += step;
 						}
@@ -767,31 +767,31 @@ int cBrickManager::BricksCoincideInXZ(int p_brickA, int p_rotA, const sBrickCell
 		((int*) g_unk0x553640)[n] = 0;
 	}
 
-	int box[6];
+	sBrickBounds box;
 	GetBrickBounds(p_brickA, p_rotA, *p_cellA, box);
 	sBrickCell* size = (sBrickCell*) &p_cellA;
-	size->m_x = (char) box[3] - (char) box[0] + 1;
-	size->m_y = (char) box[4] - (char) box[1] + 1;
-	size->m_z = (char) box[5] - (char) box[2] + 1;
+	size->m_x = (char) box.m_maxX - (char) box.m_minX + 1;
+	size->m_y = (char) box.m_maxY - (char) box.m_minY + 1;
+	size->m_z = (char) box.m_maxZ - (char) box.m_minZ + 1;
 	sBrickCell cell;
 	for (cell.m_y = 0; cell.m_y < size->m_y; cell.m_y++) {
 		for (cell.m_z = 0; cell.m_z < size->m_z; cell.m_z++) {
 			for (cell.m_x = 0; cell.m_x < size->m_x; cell.m_x++) {
 				if (collision->GetVoxelFlags(p_brickA, p_rotA, cell) != 0) {
-					g_unk0x553640[(cell.m_z + box[2]) * 14 + box[0] + cell.m_x] = 1;
+					g_unk0x553640[(cell.m_z + box.m_minZ) * 14 + box.m_minX + cell.m_x] = 1;
 				}
 			}
 		}
 	}
 
 	GetBrickBounds(p_brickB, p_rotB, p_cellB, box);
-	size->m_x = (char) box[3] - (char) box[0] + 1;
-	size->m_y = (char) box[4] - (char) box[1] + 1;
-	size->m_z = (char) box[5] - (char) box[2] + 1;
+	size->m_x = (char) box.m_maxX - (char) box.m_minX + 1;
+	size->m_y = (char) box.m_maxY - (char) box.m_minY + 1;
+	size->m_z = (char) box.m_maxZ - (char) box.m_minZ + 1;
 	for (cell.m_y = 0; cell.m_y < size->m_y; cell.m_y++) {
 		for (cell.m_z = 0; cell.m_z < size->m_z; cell.m_z++) {
 			for (cell.m_x = 0; cell.m_x < size->m_x; cell.m_x++) {
-				if (collision->GetVoxelFlags(p_brickB, p_rotB, cell) != 0 && g_unk0x553640[(cell.m_z + box[2]) * 14 + box[0] + cell.m_x] != 0) {
+				if (collision->GetVoxelFlags(p_brickB, p_rotB, cell) != 0 && g_unk0x553640[(cell.m_z + box.m_minZ) * 14 + box.m_minX + cell.m_x] != 0) {
 					return 1;
 				}
 			}
@@ -802,19 +802,19 @@ int cBrickManager::BricksCoincideInXZ(int p_brickA, int p_rotA, const sBrickCell
 }
 
 // FUNCTION: LEGORACERS2 0x402680
-void cBrickManager::GetBrickBounds(int p_brick, int p_rot, const sBrickCell& p_cell, int* p_out)
+void cBrickManager::GetBrickBounds(int p_brick, int p_rot, const sBrickCell& p_cell, sBrickBounds& p_out)
 {
 	sBrickCollisionHeader* header = m_uniqueBricks->m_collision->m_headers[p_brick];
 	sBrickCell origin;
 	FUN_inline_RotateCell(&origin, &header->m_origin, p_rot);
 	sBrickCell size;
 	FUN_inline_RotateCell(&size, &header->m_size, p_rot);
-	p_out[0] = p_cell.m_x - origin.m_x;
-	p_out[1] = p_cell.m_y - origin.m_y;
-	p_out[2] = p_cell.m_z - origin.m_z;
-	p_out[3] = (size.m_x - 1) + p_out[0];
-	p_out[4] = (size.m_y - 1) + p_out[1];
-	p_out[5] = (size.m_z - 1) + p_out[2];
+	p_out.m_minX = p_cell.m_x - origin.m_x;
+	p_out.m_minY = p_cell.m_y - origin.m_y;
+	p_out.m_minZ = p_cell.m_z - origin.m_z;
+	p_out.m_maxX = (size.m_x - 1) + p_out.m_minX;
+	p_out.m_maxY = (size.m_y - 1) + p_out.m_minY;
+	p_out.m_maxZ = (size.m_z - 1) + p_out.m_minZ;
 }
 
 // FUNCTION: LEGORACERS2 0x402770
@@ -847,14 +847,14 @@ void cBrickManager::GetWorldPosFromGridPos(Vector& p_pos, const sBrickCell& p_ce
 // FUNCTION: LEGORACERS2 0x4028b0
 void cBrickManager::AddBrickToGrid(int p_brick, int p_rot, const sBrickCell& p_cell)
 {
-	int box[6];
+	sBrickBounds box;
 	GetBrickBounds(p_brick, p_rot, p_cell, box);
 	sBrickCell size;
-	size.m_x = (char) box[3] - (char) box[0] + 1;
-	size.m_y = (char) box[4] - (char) box[1] + 1;
-	size.m_z = (char) box[5] - (char) box[2] + 1;
+	size.m_x = (char) box.m_maxX - (char) box.m_minX + 1;
+	size.m_y = (char) box.m_maxY - (char) box.m_minY + 1;
+	size.m_z = (char) box.m_maxZ - (char) box.m_minZ + 1;
 	cBrickCollisionData* collision = m_uniqueBricks->m_collision;
-	unsigned char* voxel = m_voxels + ((m_dims.m_z * box[1] + box[2]) * m_dims.m_x) + box[0];
+	unsigned char* voxel = m_voxels + ((m_dims.m_z * box.m_minY + box.m_minZ) * m_dims.m_x) + box.m_minX;
 	sBrickCell cell;
 	cell.m_x = 0;
 	cell.m_z = 0;
@@ -887,14 +887,14 @@ void cBrickManager::AddBrickToGrid(int p_brick, int p_rot, const sBrickCell& p_c
 // FUNCTION: LEGORACERS2 0x402a10
 void cBrickManager::RemoveBrickFromGrid(int p_brick, int p_rot, const sBrickCell& p_cell)
 {
-	int box[6];
+	sBrickBounds box;
 	GetBrickBounds(p_brick, p_rot, p_cell, box);
 	sBrickCell size;
-	size.m_x = (char) box[3] - (char) box[0] + 1;
-	size.m_y = (char) box[4] - (char) box[1] + 1;
-	size.m_z = (char) box[5] - (char) box[2] + 1;
+	size.m_x = (char) box.m_maxX - (char) box.m_minX + 1;
+	size.m_y = (char) box.m_maxY - (char) box.m_minY + 1;
+	size.m_z = (char) box.m_maxZ - (char) box.m_minZ + 1;
 	cBrickCollisionData* collision = m_uniqueBricks->m_collision;
-	unsigned char* voxel = m_voxels + ((m_dims.m_z * box[1] + box[2]) * m_dims.m_x) + box[0];
+	unsigned char* voxel = m_voxels + ((m_dims.m_z * box.m_minY + box.m_minZ) * m_dims.m_x) + box.m_minX;
 	sBrickCell cell;
 	cell.m_x = 0;
 	cell.m_z = 0;
@@ -931,23 +931,23 @@ void cBrickManager::RemoveBrickFromGrid(int p_brick, int p_rot, const sBrickCell
 int cBrickManager::CheckBrickCollision(int p_brick, int p_rot, const sBrickCell& p_cell)
 {
 	int result = 4;
-	int box[6];
+	sBrickBounds box;
 	GetBrickBounds(p_brick, p_rot, p_cell, box);
-	if (box[0] < 0 || box[1] < 0 || box[2] < 0 || box[3] >= m_dims.m_x || box[5] >= m_dims.m_z) {
+	if (box.m_minX < 0 || box.m_minY < 0 || box.m_minZ < 0 || box.m_maxX >= m_dims.m_x || box.m_maxZ >= m_dims.m_z) {
 		return 0;
 	}
 
-	if (box[4] >= m_dims.m_y) {
+	if (box.m_maxY >= m_dims.m_y) {
 		result = 2;
-		box[4] = m_dims.m_y - 1;
+		box.m_maxY = m_dims.m_y - 1;
 	}
 
 	sBrickCell size;
-	size.m_x = (char) box[3] - (char) box[0] + 1;
-	size.m_y = (char) box[4] - (char) box[1] + 1;
-	size.m_z = (char) box[5] - (char) box[2] + 1;
+	size.m_x = (char) box.m_maxX - (char) box.m_minX + 1;
+	size.m_y = (char) box.m_maxY - (char) box.m_minY + 1;
+	size.m_z = (char) box.m_maxZ - (char) box.m_minZ + 1;
 	cBrickCollisionData* collision = m_uniqueBricks->m_collision;
-	unsigned char* voxel = m_voxels + ((m_dims.m_z * box[1] + box[2]) * m_dims.m_x) + box[0];
+	unsigned char* voxel = m_voxels + ((m_dims.m_z * box.m_minY + box.m_minZ) * m_dims.m_x) + box.m_minX;
 	sBrickCell cell;
 	cell.m_x = 0;
 	cell.m_z = 0;
@@ -1054,11 +1054,11 @@ int cBrickManager::FindBestGridPos(int p_brick, int p_rot, sBrickCell& p_cell, i
 int cBrickManager::CheckBrickPins(int p_brick, int p_rot, const sBrickCell& p_cell)
 {
 	sBrickCollisionHeader* header = m_uniqueBricks->m_collision->m_headers[p_brick];
-	int box[6];
+	sBrickBounds box;
 	GetBrickBounds(p_brick, p_rot, p_cell, box);
-	if (box[1] >= 0) {
+	if (box.m_minY >= 0) {
 		unsigned char first = 0;
-		if (box[1] == 0) {
+		if (box.m_minY == 0) {
 			first = 1;
 		}
 		unsigned char* voxels = m_voxels;
@@ -1079,7 +1079,7 @@ int cBrickManager::CheckBrickPins(int p_brick, int p_rot, const sBrickCell& p_ce
 		int count = 0;
 		int layer = m_dims.m_z * m_dims.m_x;
 		sBrickCell cell;
-		unsigned char* column = voxels + box[0] + (first + box[1] - 1) * layer + m_dims.m_x * box[2];
+		unsigned char* column = voxels + box.m_minX + (first + box.m_minY - 1) * layer + m_dims.m_x * box.m_minZ;
 		for (; cell.m_z < size.m_z; cell.m_z++) {
 			for (cell.m_x = 0; cell.m_x < size.m_x; cell.m_x++) {
 				unsigned char* voxel = column;

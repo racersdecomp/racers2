@@ -53,7 +53,7 @@ void cSpotLightLinker::FollowSpline(cUnk0x4d1d90* p_curve, cSpotLight* p_light, 
 
 	if ((position -= m_unk0x74->m_position).GetLengthSquared() > 0.0f) {
 		position.Normalise();
-		m_unk0x74->SetDirection(&position);
+		m_unk0x74->SetDirection(position);
 		m_unk0x74->SetLightInfo();
 	}
 }

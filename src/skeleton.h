@@ -44,11 +44,19 @@ struct sSkelFileHeader {
 
 class cSkeleton;
 
+// One bone entry of a skeleton file (PS2 name).
+struct sInitBone {
+	short m_index;
+	short m_parentIndex;
+	Quaternion m_rot;
+	Vector m_offset;
+};
+
 // A bone (0x48 bytes). The constructor is empty and out of line (0x460680, shared with other
 // classes by the linker).
 struct cBone {
 	cBone(); // the shared empty constructor 0x409190 (skeleton.cpp)
-	void Initialise(const short* p_entry, cSkeleton* p_owner); // init from a file entry
+	void Initialise(sInitBone* p_entry, cSkeleton* p_owner); // init from a file entry
 	void CalcBonePos();                                          // compute the world rotation / position
 
 	cSkeleton* m_owner;   // 0x00

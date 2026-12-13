@@ -15,6 +15,9 @@
 #include "terrain.h"
 #include "legobrick.h"
 
+class cCollisionInfo;
+class cPhysicsCollInfo;
+
 // Unit 0x440610 - 0x445bd0: cLegoCar (factory name "cLegoCar"), a cCar (car.h) with four wheel
 // objects and a sub-object; the static wheel model names; and the car shell manager.
 
@@ -154,7 +157,7 @@ public:
 	// cMobilePhysics-only slots (vtable 0x5315b4): `this` is the body at +0x58, adjusted inside.
 	virtual void CollisionEffectCallBack(sContact* p_a);            // slot 4: 0x445990, contact response
 	virtual int PreventCollisionImpulse(sContact* p_contact); // slot 13: 0x444d30
-	virtual void CollisionCallBack(int p_a, int p_b);     // slot 15: 0x444a00, collision callback
+	virtual void CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys);     // slot 15: 0x444a00, collision callback
 	virtual void ZeroKineticEnergy();                   // slot 19: 0x4449a0
 	void DamageChassis(float p_value);   // 0x4449e0
 	int GetObjectSize(); // 0x440950
@@ -162,7 +165,7 @@ public:
 	void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot); // slot 1: 0x4436e0
 	void ShutDownObject(); // slot 7: 0x4425a0
 	int UpdatePhysics(); // slot 8: 0x4431a0
-	void ProcessMessage(const String24* p_name, void* p_data); // slot 15: 0x4439f0 (cObject's event slot)
+	void ProcessMessage(String24& p_name, void* p_data); // slot 15: 0x4439f0 (cObject's event slot)
 	void ManageTextureAnimation(int p_a, cRenderObject* p_model);
 	void PutWheelsBackOn(); // slot 0x34 of the object at 0x284 (original 0x4447d0)
 	void PlayDetatchBrickSound(); // slot 0x34 of the object at 0x288 (original 0x4447e0)

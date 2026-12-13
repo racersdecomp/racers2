@@ -191,9 +191,9 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_targ
 
 	FUN_inline_LinkAim(body, p_target->GetVel(), pos, p_time);
 
-	body->SetPos(&pos);
+	body->SetPos(pos);
 	if (m_unk0x9c & 4) {
-		body->SetRot(&rot);
+		body->SetRot(rot);
 	}
 }
 

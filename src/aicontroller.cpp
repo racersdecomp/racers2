@@ -657,8 +657,8 @@ void cAIController::PinkMe()
 		}
 	}
 
-	m_car->FUN_inline_MobileBody()->SetPos(&pos);
-	m_car->FUN_inline_MobileBody()->SetRot(&rot);
+	m_car->FUN_inline_MobileBody()->SetPos(pos);
+	m_car->FUN_inline_MobileBody()->SetRot(rot);
 	m_car->FUN_inline_MobileBody()->ZeroKineticEnergy();
 	m_state = 1;
 	m_unk0x26c = 0;
@@ -738,8 +738,8 @@ void cAIController::FUN_00454b00()
 	sAIEventData data;
 	data.m_a = ((sAICarView*) m_car)->m_unk0x39c;
 	data.m_b = 9;
-	((cObject*) g_unk0x5544a4)->ProcessMessage(&LRMSG_PlayerDemandsWeapon, &data);
-	((cObject*) g_unk0x5544a4)->ProcessMessage(&LRMSG_PlayerFiresWeapon, (void*) ((sAICarView*) m_car)->m_unk0x39c);
+	((cObject*) g_unk0x5544a4)->ProcessMessage(LRMSG_PlayerDemandsWeapon, &data);
+	((cObject*) g_unk0x5544a4)->ProcessMessage(LRMSG_PlayerFiresWeapon, (void*) ((sAICarView*) m_car)->m_unk0x39c);
 	m_unk0x2e0 = 0.0f;
 	m_unk0x2e4 = m_unk0x2e4 - 0.05f;
 	if (m_unk0x2e4 < 1.0f) {

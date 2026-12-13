@@ -168,6 +168,7 @@ struct sPacket_NameData;
 // SIZE 0x2b0c
 class cNetworkControl : public cObject {
 public:
+	virtual void ShutDownObject(); // out of line (PS2)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
 	cNetworkControl(sObjectDesc* p_desc);

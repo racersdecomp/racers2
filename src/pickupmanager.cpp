@@ -141,9 +141,9 @@ int cWeaponsManager::UpdateObject(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x48ffb0
-void cWeaponsManager::ProcessMessage(const String24* p_name, void* p_data)
+void cWeaponsManager::ProcessMessage(String24& p_name, void* p_data)
 {
-	String24* name = (String24*) p_name;
+	String24* name = (String24*) &p_name;
 	int* data = (int*) p_data;
 	if (name->FUN_inline_Equals(&LRMSG_PlayerWantsWeapon)) {
 		if (GiveRacerAWeapon((cObject*) data[0]) == 1 && data[1]) {
@@ -365,9 +365,9 @@ void cWeaponsManager::DestroyAllWeaponsForThisGame()
 // FUNCTION: LEGORACERS2 0x4905a0
 int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 {
-	float weights[7];
+	sLegoWeaponProbSpread weights;
 	cLegoWeapon* found;
-	FindProbabilitySpread(weights, (sPickupRacer*) p_racer);
+	FindProbabilitySpread(weights, (cLegoRacer*) p_racer);
 	cRandom* random = cRandom::GetRandomWrapper();
 	float roll;
 	if (random->m_unk0x48 == 0) {
@@ -386,7 +386,7 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 	int type = 0;
 	found = 0;
 	for (int tries = 0; tries <= 20; tries++) {
-		if (roll < weights[type] && weights[type] != 0.0f) {
+		if (roll < weights.m_prob[type] && weights.m_prob[type] != 0.0f) {
 			int wanted = type + 1;
 			for (int i = 0; i < m_count; i++) {
 				cLegoWeapon* item = m_items[i];
@@ -397,7 +397,7 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 			}
 		}
 
-		roll -= weights[type];
+		roll -= weights.m_prob[type];
 		if (found) {
 			found->ActivateWeapon((cLegoRacer*) p_racer);
 			return 1;
@@ -425,50 +425,50 @@ void cWeaponsManager::WeaponInstantAllocator(cObject* p_racer, int p_type)
 }
 
 // FUNCTION: LEGORACERS2 0x4906f0
-void cWeaponsManager::FindProbabilitySpread(float* p_out, sPickupRacer* p_racer)
+void cWeaponsManager::FindProbabilitySpread(sLegoWeaponProbSpread& p_out, cLegoRacer* p_racer)
 {
 	int i;
-	// The pointer loop has two value-numbering temps more than `p_out[i]`, which puts `p_out + 12` at
-	// an id that makes c2 load p_out[3] first in the += below (vc6_numbering 10).
-	float* out = p_out;
+	// The pointer loop has two value-numbering temps more than `p_out.m_prob[i]`, which puts `p_out + 12` at
+	// an id that makes c2 load p_out.m_prob[3] first in the += below (vc6_numbering 10).
+	float* out = p_out.m_prob;
 	for (i = 0; i < 7; i++) {
 		*out++ = 0.0f;
 	}
 
 	switch (gpRaceData->m_unk0x08) {
 	case 3:
-		p_out[0] = 20.0f;
-		p_out[1] = 0.0f;
-		p_out[4] = 30.0f;
-		p_out[5] = 15.0f;
-		p_out[3] = 25.0f;
-		p_out[2] = 0.0f;
-		p_out[6] = 10.0f;
+		p_out.m_prob[0] = 20.0f;
+		p_out.m_prob[1] = 0.0f;
+		p_out.m_prob[4] = 30.0f;
+		p_out.m_prob[5] = 15.0f;
+		p_out.m_prob[3] = 25.0f;
+		p_out.m_prob[2] = 0.0f;
+		p_out.m_prob[6] = 10.0f;
 		break;
 	case 5:
-		p_out[3] = 100.0f;
-		p_out[0] = 0.0f;
-		p_out[1] = 0.0f;
-		p_out[4] = 0.0f;
-		p_out[5] = 0.0f;
-		p_out[2] = 0.0f;
-		p_out[6] = 0.0f;
+		p_out.m_prob[3] = 100.0f;
+		p_out.m_prob[0] = 0.0f;
+		p_out.m_prob[1] = 0.0f;
+		p_out.m_prob[4] = 0.0f;
+		p_out.m_prob[5] = 0.0f;
+		p_out.m_prob[2] = 0.0f;
+		p_out.m_prob[6] = 0.0f;
 		break;
 	default: {
-		int place = p_racer->m_progress->GetRacePosition() - 1;
+		int place = ((sPickupRacer*) p_racer)->m_progress->GetRacePosition() - 1;
 		for (i = 0; i < 7; i++) {
 			if (gpRaceData->m_numPlayers <= 4) {
-				p_out[i] = gWeaponPercentagesFourRacers[place][i];
+				p_out.m_prob[i] = gWeaponPercentagesFourRacers[place][i];
 			} else if (gpRaceData->m_numPlayers <= 6) {
-				p_out[i] = gWeaponPercentagesSixRacers[place][i];
+				p_out.m_prob[i] = gWeaponPercentagesSixRacers[place][i];
 			} else {
-				p_out[i] = gWeaponPercentages[place][i];
+				p_out.m_prob[i] = gWeaponPercentages[place][i];
 			}
 		}
 
-		if (p_racer->m_unk0x68 == 2) {
-			p_out[3] += p_out[1];
-			p_out[1] = 0.0f;
+		if (((sPickupRacer*) p_racer)->m_unk0x68 == 2) {
+			p_out.m_prob[3] += p_out.m_prob[1];
+			p_out.m_prob[1] = 0.0f;
 		}
 	}
 	}
@@ -584,7 +584,7 @@ void cWeaponPickupBandRenderer::Initialise()
 	m_unk0x70 = cRenderer::Instance()->LoadMaterial(material, 0);
 	m_unk0xc0 = cRenderer::Instance()->GetMaterial(m_unk0x70);
 	m_unk0x74 = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
-	cRenderer::Instance()->MakeSphere(&m_unk0xbc, m_unk0x70, m_unk0x74, (((cRenderer::Instance()->m_detailLevel >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
+	cRenderer::Instance()->MakeSphere(m_unk0xbc, m_unk0x70, m_unk0x74, (((cRenderer::Instance()->m_detailLevel >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
 	Update();
 }
 
@@ -690,7 +690,7 @@ void cBonusPickupRenderer::Initialise()
 	m_unk0x04 = gpRenderer->LoadMaterial(material, 0);
 	m_unk0x78 = gpRenderer->GetMaterial(m_unk0x04);
 	m_unk0x08 = gpRenderer->LoadTexture("game data\\common\\textures\\bonus game pickup.tga", 0, -1, 1, 1);
-	gpRenderer->MakeSphere(&m_unk0x74, m_unk0x04, m_unk0x08, gpRenderer->m_detailLevel < 5 ? 6 : 8, 1.34f, 2.5f);
+	gpRenderer->MakeSphere(m_unk0x74, m_unk0x04, m_unk0x08, gpRenderer->m_detailLevel < 5 ? 6 : 8, 1.34f, 2.5f);
 	cVertexBuffer* vertices = m_unk0x74->m_pVertexBuffer;
 	if (vertices->Open(0, 0, 0, 0) == 1) {
 		vertices->SetVertex(0);

@@ -213,7 +213,7 @@ int cKillBox::UpdateObject(float p_time)
 			vizSetOutline(0);
 			sColour colour(0x80, 0xc8, 0xff, 0x80);
 			vizSetColour(colour);
-			FUN_004e8900((int) m_verts, (int) pIndices, 8, 12);
+			FUN_004e8900((Vector*) m_verts, (unsigned short*) pIndices, 8, 12);
 		}
 	}
 
@@ -1292,4 +1292,10 @@ const float g_unk0x535458 = 10000.0f;
 // FUNCTION: LEGORACERS2 0x489970 FOLDED
 void cAISupervisor::SetAIObjectSleeping(cGeneralMobile*, int)
 {
+}
+
+// FUNCTION: LEGORACERS2 0x4047a0 FOLDED
+int cAISupervisor::UpdateObject(float p_time)
+{
+	return 0;
 }

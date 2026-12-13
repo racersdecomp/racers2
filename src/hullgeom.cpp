@@ -99,7 +99,7 @@ void FUN_004f91b0(float* p_max, float* p_point)
 }
 
 // FUNCTION: LEGORACERS2 0x4f91f0
-Vector* scShape::GetPmin(Vector* p_out) const
+Vector scShape::GetPmin() const
 {
 	Vector min;
 	min.m_x = 1e8f;
@@ -125,14 +125,13 @@ Vector* scShape::GetPmin(Vector* p_out) const
 		FUN_004f9170((float*) &min, (float*) &corner);
 	}
 	if (m_unk0x04) {
-		FUN_004f9170((float*) &min, (float*) m_unk0x04->FUN_004faf20((int) &corner));
+		FUN_004f9170((float*) &min, (float*) &m_unk0x04->GetPmin());
 	}
-	*p_out = min;
-	return p_out;
+	return min;
 }
 
 // FUNCTION: LEGORACERS2 0x4f9340
-Vector* scShape::GetPmax(Vector* p_out) const
+Vector scShape::GetPmax() const
 {
 	Vector max;
 	max.m_x = -1e8f;
@@ -158,10 +157,9 @@ Vector* scShape::GetPmax(Vector* p_out) const
 		FUN_004f91b0((float*) &max, (float*) &corner);
 	}
 	if (m_unk0x04) {
-		FUN_004f91b0((float*) &max, (float*) m_unk0x04->FUN_004faf40((int) &corner));
+		FUN_004f91b0((float*) &max, (float*) &m_unk0x04->GetPmax());
 	}
-	*p_out = max;
-	return p_out;
+	return max;
 }
 
 // Allocates the parts: p_a spheres, p_b boxes, p_c a hull, p_d an owner instance.
@@ -555,7 +553,7 @@ int scShape::RayIntersect(const Vector& p_start, const Vector& p_dir, sUnk0x4d81
 			childHit = m_unk0x00->RayIntersect(p_start, p_dir, *((sUnk0x50b380*) &p_out));
 		}
 		else {
-			childHit = m_unk0x04->RayIntersect((float*) &p_start, (float*) &p_dir, *((sRayHit*) &p_out));
+			childHit = m_unk0x04->RayIntersect(p_start, p_dir, p_out);
 		}
 		if (childHit) {
 			return 1;
@@ -622,7 +620,7 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 		hi.m_x += ex;
 		hi.m_y += ey;
 		hi.m_z += ez;
-		if (m_unk0x00->Intersect(lo, hi) && m_unk0x00->m_mesh.RayIntersect(*(const Vector*) box, sweep, &p_out, TriList)) {
+		if (m_unk0x00->Intersect(lo, hi) && m_unk0x00->m_mesh.RayIntersect(*(const Vector*) box, sweep, *(sUnk0x4d81b0*) &p_out, TriList)) {
 			hit = 1;
 		}
 	}
@@ -630,7 +628,7 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 	if (m_unk0x04 != 0) {
 		scSphere probe;
 		FUN_inline_SweepSphere(&probe, &p_box.m_centre, dir, &p_box);
-		if (m_unk0x04->Intersect(probe) && m_unk0x04->m_mesh.RayIntersect(*(const Vector*) box, sweep, &p_out)) {
+		if (m_unk0x04->Intersect(probe) && m_unk0x04->m_mesh.RayIntersect(*(const Vector*) box, sweep, *(sUnk0x4d81b0*) &p_out)) {
 			return 1;
 		}
 	}

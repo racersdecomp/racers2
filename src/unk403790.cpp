@@ -32,12 +32,12 @@ void cLegoBrickObject::MoveThisBrick(Vector& p_delta)
 	cAtomPhysics* base = (cAtomPhysics*) ((char*) this + 0x58);
 	Vector target = *base->GetPos();
 	target += p_delta;
-	base->SetPos(&target);
+	base->SetPos(target);
 }
 
 // FUNCTION: LEGORACERS2 0x403850
 void cLegoBrickObject::FUN_00403850(const Vector* p_pos)
 {
 	cAtomPhysics* base = (cAtomPhysics*) ((char*) this + 0x58);
-	base->SetPos((Vector*) p_pos);
+	base->SetPos(*((Vector*) p_pos));
 }
