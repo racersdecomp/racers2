@@ -541,3 +541,11 @@
 0x4f68f0	cAnimPlayer::UpdateAnim	100	99.51%	w/op65@62cc4dcf 2026-12-13	AnimAccum -> Vector::AddScaled (same body; helper identity / budget)	same arithmetic
 0x4fc050	FUN_004fc050	100	81.56%	w/op65@62cc4dcf 2026-12-13	inline budget: sImpulseVec in-place cross -> Vector::Cross (identical body)	same arithmetic
 0x50bfd0	scTriangle::RayIntersect	100	73.00%	w/op65@62cc4dcf 2026-12-13	inline budget: Vector::Cross returns *this (0x4d5be0 does mov eax,ecx), larger IL moves the unit's cuts	same arithmetic
+0x48bf10	cWeaponSlizer::DeactivateWeapon	100	81.13	w/sco16 2026-12-13	inline budget: one guarded setter where the mask read+Or were two calls; Vector::Dot now expanded	flags through cObjectControl members
+0x487e20	cWeaponNemesis::PreparePhysics	100	86.38	w/sco16 2026-12-13	G10 symbol-count tie	header edits (cObjectControl members, type renames)
+0x4e6ad0	cObjectList::RespondToCollisions	98.04	95.35	w/sco16 2026-12-13	bitfield form / G10	flags through cObjectControl members
+0x4577b0	cCarAIObject::ExaminePerception	100	98.25	w/sco16 2026-12-13	G10 imul operand swap	header edits
+0x48f850	cWeaponThunderBall::GenerateVertices	100	98.57	w/sco16 2026-12-13	G10 imul operand swap	header edits
+0x446790	cLegoMechRacer::SetupFootsteps	100	99.05	w/sco16 2026-12-13	G10 tie (mech)	header edits
+0x428650	cSecondaryManager::SetRaceData	99.24	98.22	w/sco16 2026-12-13	G10 register tie	header edits
+0x4c5bb0	cModel::ProduceShadowInfo	98.90	98.77	w/sco16 2026-12-13	G10	header edits
