@@ -135,11 +135,11 @@ public:
 	// The selected item of level p_i. The original addresses it as ((p_i + 4) * 0x14) from this.
 	int& Selected(int p_i) { return *(int*) ((char*) this + (p_i + 4) * 0x14); }
 
-	void ModeInitialise(int p_flag);
-	void ModeShutDown(int p_flag);
+	void ModeInitialise(eMenuMode p_flag);
+	void ModeShutDown(eMenuMode p_flag);
 	void FixUpFonts();
-	void CreateMenuItems(int p_flag);
-	void DestroyMenuItems(int p_flag);
+	void CreateMenuItems(eMenuMode p_flag);
+	void DestroyMenuItems(eMenuMode p_flag);
 	void CreateUbiquitousMenuItems();
 	void DestroyUbiquitousMenuItems();
 	void CreateSecondaryOnlyMenuItems();

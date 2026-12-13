@@ -1107,9 +1107,9 @@ void cSecondaryManager::SetRaceData()
 		if (player->m_controlType == 1) {
 			if (gpRaceData->m_adventureMode != 0) {
 				cCarUpgradeAwards* sub = &gTheGameManager.m_pStoryManager->m_medals;
-				player->m_wheelUpgrade = sub->GetUpgradeValue(0);
-				player->m_shieldUpgrade = sub->GetUpgradeValue(1);
-				player->m_engineUpgrade = sub->GetUpgradeValue(2);
+				player->m_wheelUpgrade = sub->GetUpgradeValue(tCarUpgradeWheels);
+				player->m_shieldUpgrade = sub->GetUpgradeValue(tCarUpgradeShield);
+				player->m_engineUpgrade = sub->GetUpgradeValue(tCarUpgradeEngine);
 			}
 			else if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
 				player->m_wheelUpgrade = 0.4f;
@@ -1122,7 +1122,7 @@ void cSecondaryManager::SetRaceData()
 				player->m_engineUpgrade = 0.0f;
 			}
 
-			if (m_pCheatDetector->m_active & 0x2000) {
+			if (m_pCheatDetector->m_active & (1 << tLegoCheatSuperSpeed)) {
 				player->m_engineUpgrade = 1.0f;
 				player->m_wheelUpgrade = 1.0f;
 			}
@@ -1288,7 +1288,7 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 		}
 	}
 
-	if (gpRaceData->m_worldID != 3 || !(m_pCheatDetector->m_active & 0x200)) {
+	if (gpRaceData->m_worldID != 3 || !(m_pCheatDetector->m_active & (1 << tLegoCheatBeMartian))) {
 		return 0;
 	}
 
@@ -1786,7 +1786,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	((sGfSettings*) gpGameData)->m_vRAMSchemeSecondaries = gpRenderer->GetVideoRAMScheme();
 	m_pMouseControl->Begin();
 	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
-	GfSave()->PlayMusic(0, 1);
+	GfSave()->PlayMusic(tMusicMenu, 1);
 	FUN_inline_GetFrameTimer()->ResetTimer(0);
 }
 

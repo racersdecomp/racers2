@@ -539,7 +539,7 @@ int cGameManager::UpdateObject(float p_time)
 
 		m_waiting = 0;
 		LoadWorld();
-		unsigned int option = (m_pSecondaryManager->m_pCheatDetector->m_active >> 11) & 1;
+		unsigned int option = (m_pSecondaryManager->m_pCheatDetector->m_active >> tLegoCheatMirrorMode) & 1;
 		gpRenderer->SetMirrored(option);
 		gpControlInterface->m_unk0x68 = option;
 		break;
@@ -1382,13 +1382,13 @@ void cGameManager::LoadEverPresentThings(int p_a)
 	m_pSpecialCharManager->LoadTextures();
 	m_pSecondaryManager->LoadSounds(p_a);
 	gTheGameManager.m_pOverlayTextureManager->LoadTextBoxTextures();
-	m_pMenuManager->ModeInitialise(p_a == 0);
+	m_pMenuManager->ModeInitialise((eMenuMode) (p_a == 0));
 }
 
 // FUNCTION: LEGORACERS2 0x40a1d0
 void cGameManager::DestroyEverPresentThings(int p_a)
 {
-	m_pMenuManager->ModeShutDown(p_a == 0);
+	m_pMenuManager->ModeShutDown((eMenuMode) (p_a == 0));
 	gTheGameManager.m_pOverlayTextureManager->RemoveTextBoxTextures();
 	m_pSecondaryManager->RemoveSounds();
 	m_pSpecialCharManager->UnloadTextures();
@@ -1414,7 +1414,7 @@ void cGameManager::CachePlayerExpressions(int p_player)
 }
 
 // FUNCTION: LEGORACERS2 0x40a290
-void cGameManager::PlayMusic(int p_track, int p_fade)
+void cGameManager::PlayMusic(eMusicType p_track, int p_fade)
 {
 	if (!FUN_004b4a60("/nomusic")) {
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
@@ -1424,8 +1424,8 @@ void cGameManager::PlayMusic(int p_track, int p_fade)
 
 		const char* track;
 		switch (p_track) {
-		case 1:
-		case 4:
+		case tMusicWorld:
+		case tMusicWorld2:
 			switch (gpRaceData->m_worldID) {
 			case 1:
 				track = "arctic";
@@ -1443,7 +1443,7 @@ void cGameManager::PlayMusic(int p_track, int p_fade)
 				track = "sandybay";
 			}
 			break;
-		case 3:
+		case tMusicBonus:
 			track = "bonus";
 			break;
 		default:

@@ -678,7 +678,7 @@ void cHUD::SetUpCarUpgrades()
 				break;
 			}
 			char buffer[16];
-			sprintf(buffer, "%d", count.GetNumCarBonuses(key));
+			sprintf(buffer, "%d", count.GetNumCarBonuses((eCarUpgradeType) key));
 			m_texts[index]->SetText((unsigned char*) buffer, 4, 0);
 		}
 		cHUDManager* m1 = m_manager;
@@ -717,7 +717,7 @@ void cHUD::SetUpCarUpgrades()
 				key = 0;
 				break;
 			}
-			if (count.HasCarUpgrade(key) == 0) {
+			if (count.HasCarUpgrade((eCarUpgradeType) key) == 0) {
 				rect++;
 			}
 			m_sprites[sprite]->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(rect));
@@ -1222,7 +1222,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	Matrix camMatrix;
 	Vector* pos;
 	Vector camPos;
-	if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & 0x400) {
+	if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & (1 << tLegoCheatTopDown)) {
 		camMatrix = *FUN_inline_BodyOf(m_pRacer->GetCurrentMobile())->GetMatrix();
 		camPos = *FUN_inline_BodyOf(m_pRacer->GetCurrentMobile())->GetPos();
 	}
@@ -1285,7 +1285,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	if (cGameManager::GetGameState() == tGSRace && gTheGameManager.m_pRaceManager->m_state != 2) {
 		wanted = 0;
 	}
-	else if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & 0x400) {
+	else if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & (1 << tLegoCheatTopDown)) {
 		wanted = 0;
 	}
 	else if (dist > 100.0f) {
@@ -1346,7 +1346,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	if (state == 0) {
 		bobSize = g_unk0x53074c;
 		ChaseOffset(&arrowPos, gpRaceData->m_viewportSetup);
-		if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & 0x400) {
+		if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & (1 << tLegoCheatTopDown)) {
 			arrowPos.Set(camMatrix.m_m[0][2], 0.0f, camMatrix.m_m[2][2]);
 			if (gpRaceData->m_gameType == tGameTypeSplitScreen) {
 				arrowPos.m_x = arrowPos.m_x * 12.0f;
@@ -1367,7 +1367,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		arrowPos.m_z = camPos.m_z + arrowPos.m_z;
 
-		if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & 0x400) {
+		if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & (1 << tLegoCheatTopDown)) {
 			up = Vector(0.0f, 1.0f, 0.0f);
 		}
 		else {
@@ -1947,7 +1947,7 @@ int cHUD::CalcScreenPosOfObject(cObject* p_object, sVec2& p_screen, float& p_dis
 		local *= transposed;
 		if (fabs(local.m_z) >= g_unk0x530938) {
 			float inverse = 1.0f / local.m_z;
-			float x = (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & 0x800) ? local.m_x * -1.0f : local.m_x;
+			float x = (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & (1 << tLegoCheatMirrorMode)) ? local.m_x * -1.0f : local.m_x;
 			p_screen.m_x = x * m_screenProjectionScaleX * inverse + 0.5f;
 			p_screen.m_y = 0.5f - local.m_y * m_screenProjectionScaleY * inverse;
 			float dist = delta.GetLength();

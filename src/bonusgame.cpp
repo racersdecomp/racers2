@@ -360,7 +360,7 @@ int cBonusGameManager::StatePressWhenReady(float p_time)
 		}
 	}
 	else if (m_debounced != 0) {
-		gTheGameManager.PlayMusic(3, 1);
+		gTheGameManager.PlayMusic(tMusicBonus, 1);
 		gpInputSystem->SwitchAllForceFeedback(1);
 		m_state = 2;
 		m_pRacer->FreezePlayer(0);

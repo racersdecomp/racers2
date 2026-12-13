@@ -249,7 +249,7 @@ void cCarUpgradeAwards::AwardCarUpgrade(int p_world)
 }
 
 // FUNCTION: LEGORACERS2 0x410e70
-int cCarUpgradeAwards::HasCarUpgrade(int p_world) const
+int cCarUpgradeAwards::HasCarUpgrade(eCarUpgradeType p_world) const
 {
 	char bits = m_bits >> (p_world * 5 + 4);
 	if (bits & 1) {
@@ -271,7 +271,7 @@ int cCarUpgradeAwards::AwardCarUpgradeForWorld(int p_id)
 	if (i == -1) {
 		return 0;
 	}
-	return HasCarUpgrade(i);
+	return HasCarUpgrade((eCarUpgradeType) i);
 }
 
 // FUNCTION: LEGORACERS2 0x410ee0
@@ -279,7 +279,7 @@ int cCarUpgradeAwards::GetNumCarUpgrades()
 {
 	int n = 0;
 	for (int i = 0; i < 3; i++) {
-		if (HasCarUpgrade(i)) {
+		if (HasCarUpgrade((eCarUpgradeType) i)) {
 			n++;
 		}
 	}
@@ -289,7 +289,7 @@ int cCarUpgradeAwards::GetNumCarUpgrades()
 // FUNCTION: LEGORACERS2 0x410f10
 void cCarUpgradeAwards::FUN_00410f10(int p_world)
 {
-	int count = GetNumCarBonuses(p_world);
+	int count = GetNumCarBonuses((eCarUpgradeType) p_world);
 	if (count < 10) {
 		int shift = p_world * 5;
 		m_bits = (m_bits & ~(0xf << shift)) | (((count + 1) & 0xf) << shift);
@@ -297,7 +297,7 @@ void cCarUpgradeAwards::FUN_00410f10(int p_world)
 }
 
 // FUNCTION: LEGORACERS2 0x410f50
-int cCarUpgradeAwards::GetNumCarBonuses(int p_world) const
+int cCarUpgradeAwards::GetNumCarBonuses(eCarUpgradeType p_world) const
 {
 	return (m_bits >> (p_world * 5)) & 0xf;
 }
@@ -305,13 +305,13 @@ int cCarUpgradeAwards::GetNumCarBonuses(int p_world) const
 // GLOBAL: LEGORACERS2 0x52fa0c
 const float c_medalCountScale = 0.08f;
 // FUNCTION: LEGORACERS2 0x410f70
-float cCarUpgradeAwards::GetUpgradeValue(int p_world) const
+float cCarUpgradeAwards::GetUpgradeValue(eCarUpgradeType p_world) const
 {
 	float bonus = 0.0f;
-	if (HasCarUpgrade(p_world)) {
+	if (HasCarUpgrade((eCarUpgradeType) p_world)) {
 		bonus = 0.2f;
 	}
-	int count = GetNumCarBonuses(p_world);
+	int count = GetNumCarBonuses((eCarUpgradeType) p_world);
 	return count * c_medalCountScale + bonus;
 }
 
@@ -498,7 +498,7 @@ int cStoryManager::NotifyBonusGameWon()
 void cStoryManager::AwardCarBonus(int p_world)
 {
 	cCarUpgradeAwards* medals = &m_medals;
-	if (medals->GetNumCarBonuses(p_world) < 10) {
+	if (medals->GetNumCarBonuses((eCarUpgradeType) p_world) < 10) {
 		medals->FUN_00410f10(p_world);
 	}
 }

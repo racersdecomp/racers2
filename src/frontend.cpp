@@ -206,7 +206,7 @@ void cMenuManager::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x41c500
-void cMenuManager::ModeInitialise(int p_flag)
+void cMenuManager::ModeInitialise(eMenuMode p_flag)
 {
 	gTheGameManager.m_pOverlayTextureManager->LoadMenuTextures(p_flag);
 	CreateMenuItems(p_flag);
@@ -225,7 +225,7 @@ void cMenuManager::ModeInitialise(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x41c680
-void cMenuManager::ModeShutDown(int p_flag)
+void cMenuManager::ModeShutDown(eMenuMode p_flag)
 {
 	if (m_sprite) {
 		m_sprite->Free();
@@ -251,18 +251,18 @@ void cMenuManager::FixUpFonts()
 }
 
 // FUNCTION: LEGORACERS2 0x41c710
-void cMenuManager::CreateMenuItems(int p_flag)
+void cMenuManager::CreateMenuItems(eMenuMode p_flag)
 {
 	CreateUbiquitousMenuItems();
-	if (p_flag == 0) {
+	if (p_flag == tMenuModeSecondaries) {
 		CreateSecondaryOnlyMenuItems();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x41c730
-void cMenuManager::DestroyMenuItems(int p_flag)
+void cMenuManager::DestroyMenuItems(eMenuMode p_flag)
 {
-	if (p_flag == 0) {
+	if (p_flag == tMenuModeSecondaries) {
 		DestroySecondaryOnlyMenuItems();
 	}
 	DestroyUbiquitousMenuItems();
@@ -3320,7 +3320,7 @@ int cMenuManager::SelectMenuItem()
 		if (item >= 0 && item <= 2) {
 			gTheGameManager.m_pStoryManager->AwardCarBonus(item);
 			if (gpRaceData->m_pRacer[0] != 0) {
-				gpRaceData->m_pRacer[0]->PlaySound(5);
+				gpRaceData->m_pRacer[0]->PlaySound(cLegoRacer::tSoundCarBonus);
 			}
 			result = 0;
 			FinishMenu(1);
@@ -3431,7 +3431,7 @@ void cMenuManager::SaveMenuData()
 		if (value != gpGameData->m_unk0xa0) {
 			gpGameData->m_unk0xa0 = value;
 			gTheGameManager.m_pSecondaryManager->SetSoundQuality();
-			gTheGameManager.PlayMusic(0, 1);
+			gTheGameManager.PlayMusic(tMusicMenu, 1);
 		}
 		break;
 	}

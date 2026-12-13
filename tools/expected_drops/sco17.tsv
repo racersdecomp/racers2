@@ -1,0 +1,3 @@
+# address	function	old	new	mechanism
+0x4297d0	cSecondaryManager::StartFrontEnd	100	99.85	G10 tie: sco17 state enums in headers
+0x446790	cLegoMechRacer::SetupFootsteps	100	99.05	G10 tie: sco17 state enums in headers

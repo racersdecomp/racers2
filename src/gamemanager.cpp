@@ -97,7 +97,7 @@ void cGameManager::InitialiseGameData()
 		m_gameData.m_storedCharacters[n].m_headID = -1;
 	}
 
-	PlayMusic(0, -1);
+	PlayMusic(tMusicMenu, -1);
 	m_pSecondaryManager->SetSoundSettings();
 	m_pSecondaryManager->SetSoundQuality();
 	cSoundInterface::GetSoundSystem(1)->MasterSetReverb(0, 0);

@@ -178,7 +178,7 @@ int cRaceManager::UpdateObject(float p_time)
 		}
 
 		cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
-		gTheGameManager.PlayMusic(1, (gpRaceData->m_trackID != 5 ? -2 : 0) + 3);
+		gTheGameManager.PlayMusic(tMusicWorld, (gpRaceData->m_trackID != 5 ? -2 : 0) + 3);
 		cStartOfRace* lights = m_unk0x6c;
 		lights->m_state = 0;
 		lights->m_time = 0;
@@ -199,7 +199,7 @@ int cRaceManager::UpdateObject(float p_time)
 			m_unk0x64->StartTimers();
 			m_state = (gpRaceData->m_raceType == tRaceTypeDemo) + 2;
 			m_time = 0;
-			gTheGameManager.PlayMusic(1, (gpRaceData->m_trackID != 5 ? -2 : 0) + 4);
+			gTheGameManager.PlayMusic(tMusicWorld, (gpRaceData->m_trackID != 5 ? -2 : 0) + 4);
 			return 1;
 		}
 		break;

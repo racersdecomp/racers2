@@ -507,10 +507,10 @@ int cLegoRacer::UpdateObject(float p_time)
 		if (m_unk0x68 != 1) {
 			if (m_unk0x6c == 1 && m_unk0x120->GetLap() > m_unk0x120->GetNumLaps() && bit2 != 0) {
 				if (m_unk0x120->GetRacePosition() == 1) {
-					sound = 2;
+					sound = cLegoRacer::tSoundWin;
 				}
 				else {
-					sound = 3;
+					sound = cLegoRacer::tSoundLose;
 				}
 			}
 		}
@@ -518,23 +518,23 @@ int cLegoRacer::UpdateObject(float p_time)
 			if (bit2 != 0) {
 				cCheckPointObjectInfo* progress = m_unk0x120;
 				if (progress->GetLap() == progress->GetNumLaps()) {
-					sound = 1;
+					sound = cLegoRacer::tSoundFinalLap;
 				}
 				else if (m_unk0x120->GetLap() > m_unk0x120->GetNumLaps()) {
 					if (m_unk0x120->GetRacePosition() == 1) {
-						sound = 2;
+						sound = cLegoRacer::tSoundWin;
 					}
 					else {
-						sound = 3;
+						sound = cLegoRacer::tSoundLose;
 					}
 				}
 			}
 			if (sound == -1 && (m_unk0x120->GetStateFlags() & 2) == 0) {
-				sound = 0;
+				sound = cLegoRacer::tSoundCheckpoint;
 			}
 		}
 		if (sound != -1) {
-			PlaySound(sound);
+			PlaySound((eRacerSounds) sound);
 		}
 	}
 	return 1;
@@ -859,7 +859,7 @@ void cLegoRacer::ProcessMessage(String24& p_name, void* p_data)
 	}
 	if (name->FUN_inline_Equals(&g_hitAGoldenBrick)) {
 		if (m_unk0x68 == 1) {
-			PlaySound(4);
+			PlaySound(tSoundGold);
 			gTheGameManager.m_pStoryManager->GoldenBrickCollected((cGoldenBrick*) p_data);
 		}
 	}
@@ -1114,7 +1114,7 @@ void cLegoRacer::RemoveSounds()
 }
 
 // FUNCTION: LEGORACERS2 0x44abd0
-void cLegoRacer::PlaySound(int p_index) const
+void cLegoRacer::PlaySound(eRacerSounds p_index) const
 {
 	cSoundVoice* voice = m_unk0x1d0[p_index];
 	if (voice != 0) {
@@ -1122,19 +1122,19 @@ void cLegoRacer::PlaySound(int p_index) const
 	}
 	float level;
 	switch (p_index) {
-	case 2:
+	case tSoundWin:
 		level = k_unk0x53195c;
 		break;
-	case 3:
+	case tSoundLose:
 		level = k_unk0x531958;
 		break;
-	case 1:
+	case tSoundFinalLap:
 		level = k_unk0x531954;
 		break;
-	case 4:
+	case tSoundGold:
 		level = 5.0f;
 		break;
-	case 5:
+	case tSoundCarBonus:
 		level = k_unk0x531950;
 		break;
 	default:
@@ -1252,7 +1252,7 @@ void cLegoRacer::TriggerShield(float p_unused)
 	if (m_unk0x1b4 != -1 && gpRaceData->m_adventureMode != 0) {
 		if (m_unk0x64 != 2) {
 			cStoryManager* save = gTheGameManager.m_pStoryManager;
-			if (save->m_medals.HasCarUpgrade(1) == 0) {
+			if (save->m_medals.HasCarUpgrade(tCarUpgradeShield) == 0) {
 				return;
 			}
 		}

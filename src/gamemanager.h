@@ -409,6 +409,10 @@ struct sGameToolsRemovable {
 	cScreenPrint* m_pScreenPrinter; // 0x00
 };
 
+// PS2 names the type; UNSURE-NAME: the enumerators are ours, from the music directory PlayMusic picks and its callers
+// (2 and 0 both give "menu"; 1 and 4 the current world's).
+enum eMusicType { tMusicMenu = 0, tMusicWorld = 1, tMusicFoyer = 2, tMusicBonus = 3, tMusicWorld2 = 4 };
+
 // SIZE 0x9be0
 // VTABLE: LEGORACERS2 0x52f528
 class cGameManager : public cObject {
@@ -454,7 +458,7 @@ public:
 	void DestroyWorld();
 	char* GetWorldName(int p_level);
 	void SetDefaultControllerMappings(sControllerConfig* p_config, eDeviceType p_mode, int p_index);
-	void PlayMusic(int p_a, int p_b);
+	void PlayMusic(eMusicType p_track, int p_fade);
 	void PlayBootVideos();
 	int FUN_0040a540(int p_set, int* p_language);
 	int GetLR2DirectoryPath(char** p_path, int p_cd);
