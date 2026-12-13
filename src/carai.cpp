@@ -1041,12 +1041,6 @@ int cCarAIObject::DoObstacleAvoid()
 	return 1;
 }
 
-// The other car's collision shape (+0x48 -> +8): +8 is its radius.
-struct sCarAIShapeRadius {
-	int m_unk0x00[2];
-	float m_radius; // 0x08
-};
-
 // FUNCTION: LEGORACERS2 0x457dd0
 int cCarAIObject::DoCarInteraction()
 {
@@ -1057,7 +1051,7 @@ int cCarAIObject::DoCarInteraction()
 		return 0;
 	}
 	Vector other = *m_target->GetPos();
-	float r = ((sCarAIShapeRadius*) AT(void*, m_target->m_owner->m_pRenderObject, 8))->m_radius;
+	float r = m_target->m_owner->m_pRenderObject->m_pModel->m_radius;
 	r = ApproxCollisionPredict(other, r);
 	Vector* velocity = &m_car->GetVel();
 	m_unk0x2ec = *velocity;
@@ -1149,7 +1143,7 @@ int cCarAIObject::DoCheckpointInteraction()
 		back.m_z = -toTarget.m_z;
 		if (FindQuadrant(right2, back, up) == 0) {
 			Vector other = *m_target->GetPos();
-			float distance = ((sCarAIShapeRadius*) AT(void*, m_target->m_owner->m_pRenderObject, 8))->m_radius;
+			float distance = m_target->m_owner->m_pRenderObject->m_pModel->m_radius;
 			distance = ApproxCollisionPredict(other, distance);
 			if (distance <= 1.0f && distance < 0.8f) {
 				return 0;

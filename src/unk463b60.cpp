@@ -476,12 +476,12 @@ void cCharacterBuilderManager::SetUpMiniFig()
 	m_unk0x278c = db->m_unk0x468 - 8;
 	m_unk0x2790 = db->m_unk0x458 - 8;
 	m_unk0x2794 = db->m_unk0x470 - 8;
-	sUnk0x53e3bcEntry* sel = (sUnk0x53e3bcEntry*) &gpGameData->m_storedCharacters[m_unk0x04];
-	sUnk0x53e3bcEntry entry = *sel;
-	int head = entry.m_unk0x00 - m_unk0x2790;
-	int face = entry.m_unk0x04 - m_unk0x2794;
-	int selection2 = entry.m_unk0x08 - m_unk0x2788;
-	int selection3 = entry.m_unk0x0c - m_unk0x278c;
+	sCharacterInfo* sel = (sCharacterInfo*) &gpGameData->m_storedCharacters[m_unk0x04];
+	sCharacterInfo entry = *sel;
+	int head = entry.m_headID - m_unk0x2790;
+	int face = entry.m_faceID - m_unk0x2794;
+	int selection2 = entry.m_torsoID - m_unk0x2788;
+	int selection3 = entry.m_legsID - m_unk0x278c;
 	if (head < 0 || head >= 8) {
 		head = 0;
 	}

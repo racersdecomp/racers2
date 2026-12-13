@@ -22,36 +22,7 @@
 
 // Defined in objectlist.cpp.
 
-// Physical part of an object (cAtomPhysics in stubs.h), with the slot types used here.
-class cUnk0x54View {
-public:
-	virtual void IsMobile() = 0;
-	virtual void GetPhysicsGroup() = 0;
-	virtual void CanBePutToSleep() = 0;
-	virtual void GetSurfacePropsAtPos() = 0;
-	virtual void CollisionEffectCallBack() = 0;
-	virtual Vector* GetPos() = 0; // position
-	virtual void GetMatrix() = 0;
-	virtual Quaternion* GetRot() = 0; // rotation
-	virtual void SetPos() = 0;
-	virtual void SetRot() = 0;
-	virtual void GetpParentPhysics() = 0;
-	virtual void UpdatePhysics() = 0;
-	virtual void PreparePhysics() = 0;
-	virtual void PreventCollisionImpulse() = 0;
-	virtual void StoreSpecialContact() = 0;
-	virtual void CollisionCallBack() = 0;
-	virtual void StoreOldPQ() = 0;
-	virtual void GetOldPQ(Vector* p_pos, Quaternion* p_rot) = 0; // previous position and rotation
-};
-
 // cOcclusionDeterminer, cOcclusionDeterminer::pOcclusionDeter: camera.h.
-
-// Category 3 objects (racers?) have this field.
-struct sUnk0x1cc {
-	char m_unk0x00[0x1cc]; // 0x00
-	int m_unk0x1cc;        // 0x1cc
-};
 
 // FUNCTION: LEGORACERS2 0x4aa410
 void cObject::CreateRenderObject(const sFileName& p_a, const Vector* p_b, const Quaternion* p_c, int p_d)
@@ -152,7 +123,7 @@ void cObjectList::MoveRenderObjectsToSubFrame(float p_dt)
 
 	for (unsigned int i = 0; i < count; i++, list++) {
 		cObject* object = *list;
-		cUnk0x54View* phys = (cUnk0x54View*) object->m_pPhysicsObject;
+		cAtomPhysics* phys = object->m_pPhysicsObject;
 
 		if (phys && !(((object->m_flags.FUN_inline_Bits() >> 1) & 8) | (object->m_flags.FUN_inline_Bits() & 8))) {
 			phys->GetOldPQ(&pos, &rot);
@@ -418,7 +389,7 @@ int cObjectList::GetNumWorldCameras()
 			break;
 		}
 
-		if (!(object->m_flags.FUN_inline_Bits() & 1) && ((sUnk0x1cc*) object)->m_unk0x1cc) {
+		if (!(object->m_flags.FUN_inline_Bits() & 1) && ((cCamera*) object)->m_bViewObjects) {
 			n++;
 		}
 	}
@@ -441,7 +412,7 @@ cObject* cObjectList::GetWorldCamera(int p_index)
 			break;
 		}
 
-		if (!(object->m_flags.FUN_inline_Bits() & 1) && ((sUnk0x1cc*) object)->m_unk0x1cc) {
+		if (!(object->m_flags.FUN_inline_Bits() & 1) && ((cCamera*) object)->m_bViewObjects) {
 			if (n == p_index) {
 				return object;
 			}

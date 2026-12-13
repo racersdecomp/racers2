@@ -17,7 +17,7 @@ class cSpline;
 class cGeneralMobile;
 class cEvent;
 class cScriptActor;
-class cUnk0x4d6b00;
+class cSplineLinker;
 
 // Four ints cleared from the last to the first (0xa2c - 0xa38 of cEventList).
 struct sCutsceneZero4 {
@@ -214,7 +214,7 @@ public:
 	int m_unk0xa10;                   // 0xa10
 	float m_unk0xa14;                 // 0xa14
 	float m_unk0xa18;                 // 0xa18
-	cUnk0x4d6b00* m_overlays[2];      // 0xa1c
+	cSplineLinker* m_overlays[2];      // 0xa1c
 	float m_unk0xa24[2];              // 0xa24
 	sCutsceneZero4 m_unk0xa2c;        // 0xa2c
 	int m_unk0xa3c;                   // 0xa3c

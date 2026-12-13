@@ -190,7 +190,7 @@ public:
 	int GetYesNoValue(int p_id);
 	int GetNumberValue(int p_id);
 	int GetStringValue(int p_id);
-	int GetMiniFigInfo(int p_id, sHudIconEntry& p_value);
+	int GetMiniFigInfo(int p_id, sCharacterInfo& p_value);
 	int GetCCData(int p_id, sBrickCreationWrapper& p_out);
 	int GetNameEntryString(int p_id, wchar_t*& p_out);
 	int GetControllerConfigMapping(int p_id, sCtlConfig& p_value);

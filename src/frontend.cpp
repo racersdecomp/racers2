@@ -1711,10 +1711,10 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				rec[1] = windowStart1 + j;
 				rec[2] = windowStart2 + j;
 				rec[3] = windowStart3 + j;
-				choice->AddMiniFig(*((sHudIconEntry*) rec));
+				choice->AddMiniFig(*((sCharacterInfo*) rec));
 			}
 			for (int k = 0; k < 2; k++) {
-				choice->AddMiniFig(*(sHudIconEntry*) &gpGameData->m_storedCharacters[k]);
+				choice->AddMiniFig(*(sCharacterInfo*) &gpGameData->m_storedCharacters[k]);
 			}
 			choice->SetCurrMiniFig(gpGameData->m_lastSelectedCharacter[~m_activePlayers & 1]);
 		}
@@ -1810,7 +1810,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			at.m_x = at.m_x + 0.125f;
 			at.m_y = at.m_y + 0.09f;
 			choice->Begin(-1, *((sHudVec2*) &at), 0.5f, 1, 0, 1);
-			choice->AddMiniFig(*((sHudIconEntry*) &player->m_character));
+			choice->AddMiniFig(*((sCharacterInfo*) &player->m_character));
 			choice->SetCurrMiniFig(0);
 			choice->m_needsMenuBox = 1;
 		}
@@ -3440,7 +3440,7 @@ void cMenuManager::SaveMenuData()
 	case 0x20: {
 		unsigned int player = ~(unsigned int) m_activePlayers & 1;
 		sInitRacerData* rec = &gpRaceData->m_racerData[player];
-		gpGameData->m_lastSelectedCharacter[player] = GetMiniFigInfo(0, *(sHudIconEntry*) &rec->m_character);
+		gpGameData->m_lastSelectedCharacter[player] = GetMiniFigInfo(0, *(sCharacterInfo*) &rec->m_character);
 		if (rec->m_character.m_faceID < 5) {
 			rec->m_male = 1;
 		} else {
@@ -4062,7 +4062,7 @@ int cMenuManager::GetStringValue(int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x4238a0
-int cMenuManager::GetMiniFigInfo(int p_id, sHudIconEntry& p_value)
+int cMenuManager::GetMiniFigInfo(int p_id, sCharacterInfo& p_value)
 {
 	int result = -1;
 	for (int i = 10; i < 11; i++) {

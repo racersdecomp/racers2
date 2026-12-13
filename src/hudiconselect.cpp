@@ -106,7 +106,7 @@ void cMiniFigSelect::Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p
 }
 
 // FUNCTION: LEGORACERS2 0x42c670
-void cMiniFigSelect::AddMiniFig(const sHudIconEntry& p_entry)
+void cMiniFigSelect::AddMiniFig(const sCharacterInfo& p_entry)
 {
 	m_entries[m_count] = p_entry;
 	m_count = m_count + 1;
@@ -128,7 +128,7 @@ int cMiniFigSelect::Update(int& p_out, const sEdgeControlData& p_input)
 		if (step) {
 			int cur = m_current;
 			int start = cur;
-			sHudIconEntry* entry;
+			sCharacterInfo* entry;
 			do {
 				m_current = cur + step;
 				cur = m_current;
@@ -150,7 +150,7 @@ int cMiniFigSelect::Update(int& p_out, const sEdgeControlData& p_input)
 				}
 				cur = m_current;
 				entry = &m_entries[cur];
-			} while ((entry->m_unk0x00 < 0 || entry->m_unk0x04 < 0 || entry->m_unk0x08 < 0 || entry->m_unk0x0c < 0) && cur != start);
+			} while ((entry->m_headID < 0 || entry->m_faceID < 0 || entry->m_torsoID < 0 || entry->m_legsID < 0) && cur != start);
 
 			if (m_current != start) {
 				FUN_0042c810(m_current);
@@ -186,11 +186,11 @@ void cMiniFigSelect::End()
 // FUNCTION: LEGORACERS2 0x42c810
 void cMiniFigSelect::FUN_0042c810(int p_index)
 {
-	m_sprite->PickHead(m_entries[p_index].m_unk0x00);
-	m_sprite->PickFace(m_entries[p_index].m_unk0x04);
+	m_sprite->PickHead(m_entries[p_index].m_headID);
+	m_sprite->PickFace(m_entries[p_index].m_faceID);
 	m_sprite->PickExpression(0);
-	m_sprite->PickTorso(m_entries[p_index].m_unk0x08, 0);
-	m_sprite->PickLegs(m_entries[p_index].m_unk0x0c);
+	m_sprite->PickTorso(m_entries[p_index].m_torsoID, 0);
+	m_sprite->PickLegs(m_entries[p_index].m_legsID);
 }
 
 // FUNCTION: LEGORACERS2 0x42c880
@@ -247,7 +247,7 @@ void cMiniFigSelect::FindMenuItemBounds()
 }
 
 // FUNCTION: LEGORACERS2 0x42ca10
-int cMiniFigSelect::GetMiniFigInfo(sHudIconEntry& p_out)
+int cMiniFigSelect::GetMiniFigInfo(sCharacterInfo& p_out)
 {
 	p_out = m_entries[m_current];
 	return m_current;

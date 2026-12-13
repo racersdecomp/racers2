@@ -4,20 +4,10 @@
 class cAmbientLight;
 class cDirectionalLight;
 
+#include "characterinfo.h"
 #include "hudwidget.h"
 
 class cLegoMiniFig; // minifig.h
-
-// One entry of cMiniFigSelect: four values, copied by value.
-// SIZE 0x10
-struct sHudIconEntry {
-	sHudIconEntry() : m_unk0x00(0), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0) {}
-
-	int m_unk0x00; // 0x00
-	int m_unk0x04; // 0x04
-	int m_unk0x08; // 0x08
-	int m_unk0x0c; // 0x0c
-};
 
 // Widget (0x12c bytes) that shows one of up to 10 entries through a sprite and its own small 3D
 // view, like cCarSelect (hudmodelselect.h). The name is a guess.
@@ -34,16 +24,16 @@ public:
 	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);           // 0x42c880 slot 5
 
 	void Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
-	void AddMiniFig(const sHudIconEntry& p_entry);
+	void AddMiniFig(const sCharacterInfo& p_entry);
 	void SetCurrMiniFig(int p_index);
 	void FUN_0042c810(int p_index);
-	int GetMiniFigInfo(sHudIconEntry& p_out);
+	int GetMiniFigInfo(sCharacterInfo& p_out);
 	void SetUpLights();
 	void RemoveLights();
 	void SetUpViewPort(const sHudVec2& p_pos, const sHudVec2& p_size);
 
 	int m_unk0x48;                    // 0x48
-	sHudIconEntry m_entries[10];      // 0x4c
+	sCharacterInfo m_entries[10];      // 0x4c
 	int m_count;                      // 0xec
 	int m_current;                    // 0xf0
 	cCamera* m_camera;      // 0xf4

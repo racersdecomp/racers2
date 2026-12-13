@@ -15,19 +15,6 @@
 #include "splinelinker.h"
 #include "carbuilderwheel.h"
 
-// Overlay object (0xc0 bytes) held at 0xa1c / 0xa20; constructed from a static description.
-class cUnk0x4d6b00 : public cObject {
-public:
-	cUnk0x4d6b00(sObjectDesc* p_desc);
-	// = cSplineLinker (splinelinker.h, engine)
-	void SetDistOffsetReal(float p_a) { ((cSplineLinker*) this)->SetDistOffsetReal(p_a); }
-	void StartMotion(cSpline* p_a, cGeneralMobile* p_b, int p_c, float p_d)
-	{
-		((cSplineLinker*) this)->StartMotion((cSplineObject*) p_a, (cGeneralMobile*) p_b, p_c, p_d);
-	}
-	void StopMotion() { ((cSplineLinker*) this)->StopMotion(); }
-};
-
 #include <string.h>
 
 // ci-ui merge: views of other units forward inline to the real classes.
@@ -151,7 +138,7 @@ void cEventList::InitialiseObject()
 
 		int i;
 		for (i = 0; i < 2; i++) {
-			m_overlays[i] = (cUnk0x4d6b00*) new cSplineLinker((sSplineLinkerDesc*) &s_desc);
+			m_overlays[i] = new cSplineLinker((sSplineLinkerDesc*) &s_desc);
 			m_overlays[i]->InitialiseObject();
 			m_overlays[i]->m_flags.FUN_inline_SetFlag(4);
 		}
@@ -493,7 +480,7 @@ void cEventList::DeActivate()
 	cCinematicDirector::Instance()->SetViewportState(player, m_unk0x5c);
 	gTheGameManager.m_pNPCTextManager->RemoveNPCText();
 	End();
-	cUnk0x4d6b00** overlay = m_overlays;
+	cSplineLinker** overlay = m_overlays;
 	for (int i = 2; i != 0; i--, overlay++) {
 		(*overlay)->StopMotion();
 	}
@@ -694,7 +681,7 @@ void cEventList::StartSplineLinker(int p_index, cGeneralMobile* p_a, cSpline* p_
 {
 	if (p_duration != 0.0f) {
 		m_unk0xa24[p_index] = p_duration;
-		m_overlays[p_index]->StartMotion(p_b, p_a, p_c, p_duration * m_unk0xa14);
+		m_overlays[p_index]->StartMotion((cSplineObject*) p_b, p_a, p_c, p_duration * m_unk0xa14);
 	}
 	else {
 		m_overlays[p_index]->StopMotion();

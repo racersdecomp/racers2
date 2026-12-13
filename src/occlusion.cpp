@@ -24,20 +24,7 @@
 #define TERRAIN_INT(p_terrain, p_offset) (*(int*) ((char*) (p_terrain) + (p_offset)))
 #define TERRAIN_FLOAT(p_terrain, p_offset) (*(float*) ((char*) (p_terrain) + (p_offset)))
 // The tile type byte: 0xe and 0xf are grids that are not drawn.
-#define TERRAIN_PART(p_terrain) (*(cOcclusionPart**) ((char*) (p_terrain) + 0x54))
 #define TILE_TYPE(p_tile) (((unsigned char*) (p_tile))[0x11e])
-
-// The cAtomPhysics part of the terrain: slots 5 and 6 give its position and rotation matrix.
-class cOcclusionPart {
-public:
-	virtual void S00() = 0;
-	virtual void S04() = 0;
-	virtual void S08() = 0;
-	virtual void S0c() = 0;
-	virtual void S10() = 0;
-	virtual Vector* S14() = 0;
-	virtual Matrix* S18() = 0;
-};
 
 typedef void (__cdecl* tAppPrint)(cApplication* p_app, const char* p_format, ...);
 #define APP_PRINT(app) ((tAppPrint) (*(void***) (app))[0x10 / 4])
@@ -107,9 +94,9 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 	m_unk0xc8 = 5.0f;
 
 	// The terrain's position and rotation (slots 5 and 6 of its cAtomPhysics part).
-	Vector* pos = TERRAIN_PART(&p_terrain)->S14();
+	Vector* pos = p_terrain.m_pPhysicsObject->GetPos();
 	m_origin = *pos;
-	Matrix* rot = TERRAIN_PART(&p_terrain)->S18();
+	Matrix* rot = p_terrain.m_pPhysicsObject->GetMatrix();
 	m_rot = *rot;
 
 	m_width = p_terrain.m_tilesX;
