@@ -2104,11 +2104,11 @@ inline void cDisplay::FUN_inline_SetStageTexture(int p_stage, int p_index)
 	}
 }
 
-// TEMP-HEADER-PAD: bss-order ($S guard bucket of VTable0x140's statics; see tools/header_pads.tsv)
+// TEMP-HEADER-PAD: bss-order ($S guard bucket of VTable0x140's statics; see tools/header_pads.tsv). 2 since hsolve2's
+// cAtomPhysics::RewindFrameID supplies the third.
 struct sTempHeaderPadGuard {
 	static int m_pad0;
 	static int m_pad1;
-	static int m_pad2;
 };
 
 // FUNCTION: LEGORACERS2 0x4e0db0
