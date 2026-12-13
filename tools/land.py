@@ -5,6 +5,8 @@
 
 --expect-drops FILE (hdr1): FILE is committed on the branch (tools/expected_drops.py has the format); check e drops of the
 listed addresses become INFO, unlisted drops still fail; accepted drops go to tools/repair_ledger.tsv in the land commit.
+sco13: a land with accepted drops also runs equiv.py on every listed score drop from 100 (DIFFERENT fails) and needs a hooked
+race PASS when physics / collision code is involved (tools/race_units.tsv); tools/gate_waivers.tsv rows are never drops.
 shp2: every tools/expected_drops/*.tsv the branch adds or changes vs the integration base is read too (with or without
 the flag): a branch's own <tag>.tsv and the lists of the branches it carries.
 
@@ -598,6 +600,19 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
             full['runtime'] = rt_lines
             problems.append('runtime smoke (hooked race, tools/rtgate.sh) FAIL: ' + ' / '.join(
                 l.strip()[2:] for l in rt_lines if l.startswith('  - '))[:400])
+    # sco13 (plan 12-13 S0): accepted drops are only trustworthy when verified -- equiv on every score drop from 100 and,
+    # for physics / collision code, a real hooked-race PASS. Skipped when the land already fails (the tree is reset anyway).
+    drop_note = ''
+    if exp_lines and not problems and not nobuild and not os.environ.get('LR2_LAND_NOEQUIV'):
+        import expected_drops
+        with PH('expected drops: equiv'):
+            eq_problems, eq_note = expected_drops.equiv_drops(wt, exp_lines)
+        changed = git(wt, 'diff', '--name-only', orig, 'HEAD').splitlines()
+        race_problems, race_note = expected_drops.race_verdict(wt, [c for c in changed if c != GEN], exp_lines, rt_word)
+        problems += eq_problems + race_problems
+        drop_note = '; '.join(x for x in (eq_note, race_note) if x)
+        if drop_note:
+            print('  ' + drop_note, flush=True)
     if problems:
         sh(['git', 'reset', '--hard', orig], wt)
         print('land FAILED, tree reset to %s (nothing kept):' % orig[:7])
@@ -649,7 +664,7 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
     if not nobuild:
         with PH('fixledger'):
             record_fixes(wt, orig, git(wt, 'rev-parse', 'HEAD'), name or branch)
-    extra = '; '.join(x for x in (order_note, equiv_note, rt_note, g10_note) if x)
+    extra = '; '.join(x for x in (order_note, equiv_note, rt_note, drop_note, g10_note) if x)
     if order_detail:
         print('ordercheck WARNs (advisory: a load/store crossed a call differently from the original; read the original order):')
         print(chr(10).join('  ' + x for x in order_detail))

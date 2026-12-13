@@ -58,6 +58,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lr2ann   # noqa: E402
 import reccmp_noise   # noqa: E402  known false drops (immediate equal to one of our function addresses)
+import expected_drops   # noqa: E402
 
 ROOT = os.getcwd()
 SHARED = os.environ.get('LR2_SHARED', ROOT)
@@ -718,8 +719,9 @@ def load_funcs(path):
 	"""{address: (name, matching)}. Exact 100% only: an entry reccmp flags `effective` (the `100%*` of the dashboard) is
 	capped below 1.0, so every regression check treats exact -> effective as a drop (lg1, 2026-11-21)."""
 	out = {}
+	waived = expected_drops.waived(ROOT)   # tools/gate_waivers.tsv
 	for e in reccmp_noise.normalize(json.load(open(path))['data']):
-		if e.get('type') == 1 and not e.get('stub') and not e.get('library'):
+		if e.get('type') == 1 and not e.get('stub') and not e.get('library') and int(e['address'], 16) not in waived:
 			m = e.get('matching', 0.0)
 			if e.get('effective'):   # any 100%* counts at the effective level (raw ratio may be < 1, e.g. 0x422710 98.86%)
 				m = EFFECTIVE_CAP

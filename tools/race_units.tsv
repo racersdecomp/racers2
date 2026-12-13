@@ -1,0 +1,42 @@
+# Physics / collision units (sco13, plan_1213 S0). A land with expected drops that changes one of these files, or drops a
+# function defined in one, must get a real PASS from the hooked race divergence check (tools/expected_drops.py
+# verify; tools/rtgate.sh --race-div): equiv does not execute callees and cannot see a behaviour change in them (op64 wheel).
+# One fnmatch pattern per line, matched against the file name under src/.
+maths.h
+mathmacros.h
+vec2.h
+collision*
+contactresponse*
+constraint*
+hull*
+broadphaseitem*
+obb.cpp
+sphere*
+mobilebody*
+skelmobile*
+generalmobile*
+thrustermobile*
+forcespring*
+legowheel*
+wheel*
+legocar*
+car.cpp
+car.h
+carai*
+mech.cpp
+mech.h
+atomphysics.h
+physglobals.cpp
+objectlist*
+terrain.h
+terrain2*
+terrainquery*
+legoterrain*
+gridtrace*
+surfacemanager*
+checkpoint*
+racemanager*
+aicontroller*
+aitrack*
+aisupervisor*
+random*

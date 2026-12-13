@@ -31,6 +31,12 @@ target_include_directories(lr2hook PRIVATE "${LR2_ROOT}/src" "${DX8SDK_DIR}/incl
 # Per-source options and the third-party sources come from the main build's cmake/lr2_libs.cmake, so this DLL
 # compiles the library code (sources, edited SDK copies, per-source compiler / back end) that tools/cmp.sh scores.
 include("${LR2_ROOT}/cmake/lr2_libs.cmake")
+# Game units see the same Win32 headers as the matching build (Platform SDK July 2000 before VC98's; sco13). Only the
+# src/ units: hookmain.cpp and the third-party sources keep VC98's, as in the top-level CMakeLists.txt.
+lr2_psdk_headers("${LR2_ROOT}" "${DX8SDK_DIR}" "${CMAKE_BINARY_DIR}")
+if(LR2_PSDK_INCLUDE)
+  set_property(SOURCE ${LR2_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "/I${LR2_PSDK_INCLUDE}")
+endif()
 target_link_directories(lr2hook PRIVATE "${DX8SDK_DIR}/lib")
 target_link_libraries(lr2hook PRIVATE strmiids dsound d3d8 kernel32 user32)
 lr2_shfolder_import(lr2hook "${LR2_ROOT}" "${CMAKE_BINARY_DIR}")

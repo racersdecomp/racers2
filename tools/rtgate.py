@@ -3,6 +3,7 @@
 must still behave as the original does.
 
   tools/rtgate.sh [--no-build] [--update] [--ship] [--refresh-ref] [--skip menu,race,builder,ours,ours-menu,ours-race]
+                  [--race-div]   (only the hooked race and its divergence check: skips menu, builder, adventure, ours)
                   [--headless (default) | --real-display]
 
 (nd1) Display: by default every launch runs HEADLESS (null Direct3D 8, hook/nulld3d8.cpp; env RT_HEADLESS): no display
@@ -299,6 +300,8 @@ def gate(a):
     for i, x in enumerate(a):
         if x == "--skip" and i + 1 < len(a):
             skip |= set(a[i + 1].split(","))
+    if "--race-div" in a:   # (sco13) the physics / collision check of an accept-drops change
+        skip |= {"menu", "builder", "adventure", "ours"}
     stale_exe = None
     if "ours" not in skip and not skip >= {"ours-menu", "ours-race"}:
         stale_exe = exe_for_tree("--no-build" in a)  # (rep8) the standalone exe must be THIS tree's build

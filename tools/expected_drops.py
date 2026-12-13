@@ -16,12 +16,21 @@ land.py check e then reports listed drops as INFO and FAILS only on unlisted one
 accepted drop is appended to tools/repair_ledger.tsv (address, function, old, new, landing, mechanism, evidence) in the land
 commit. precheck.py --expect-drops FILE does the same split locally.
 
+Accepted drops must also pass verification at land time (sco13): equiv.py on every listed score drop from 100, and a real
+PASS of the hooked race divergence check when a physics / collision unit (tools/race_units.tsv) is involved.
+tools/gate_waivers.tsv holds the rows that are never a regression (library pairing artefacts).
+
   python tools/expected_drops.py FILE        validate a file (exit 1 on a bad row)
+  python tools/expected_drops.py --verify FILE   equiv on FILE's addresses + which physics units it touches (needs a
+                                             cmp.sh build; what land.py will run)
   python tools/expected_drops.py --dedupe    dedupe tools/repair_ledger.tsv (key: address + mechanism); appends dedupe too
   python tools/expected_drops.py --selftest
 """
+import fnmatch
+import json
 import os
 import re
+import subprocess
 import sys
 
 FOLD_HINT_PREFIX = 'fold group survivor changed'
@@ -125,6 +134,98 @@ def dedupe_file(root):
     return len(lines), len(keep)
 
 
+WAIVERS = os.path.join('tools', 'gate_waivers.tsv')
+RACE_UNITS = os.path.join('tools', 'race_units.tsv')
+_SCORE_DROP = re.compile(r':\s+100%\s+->\s+[\d.]+%$')
+_MARK = re.compile(r'//\s*(?:FUNCTION|STUB|SYNTHETIC|TEMPLATE):\s*\w+\s+(0x[0-9a-fA-F]+)')
+
+
+def _rows(path):
+    """first tab/space column of every non-comment line"""
+    try:
+        lines = open(path, errors='replace').read().splitlines()
+    except OSError:
+        return []
+    return [l.split()[0] for l in lines if l.strip() and not l.lstrip().startswith('#')]
+
+
+def waived(root):
+    """{address}: tools/gate_waivers.tsv, never counted as a regression (precheck check e, ship.py)"""
+    return {int(t, 16) for t in _rows(os.path.join(root, WAIVERS))}
+
+
+def units_of(root, addrs):
+    """{file name under src/} that annotates one of the addresses"""
+    out, src = set(), os.path.join(root, 'src')
+    for f in os.listdir(src):
+        if f.endswith(('.cpp', '.h')) and f != 'stubs_auto.cpp':
+            text = open(os.path.join(src, f), errors='replace').read()
+            if any(int(m.group(1), 16) in addrs for m in _MARK.finditer(text)):
+                out.add(f)
+    return out
+
+
+def race_hits(root, changed, drop_addrs):
+    """the changed files / dropped functions' units that tools/race_units.tsv lists as physics / collision"""
+    pats = _rows(os.path.join(root, RACE_UNITS))
+    names = {c[4:] for c in changed if c.startswith('src/')} | units_of(root, drop_addrs)
+    return sorted(n for n in names if any(fnmatch.fnmatch(n, p) for p in pats))
+
+
+def equiv_drops(root, exp_lines, build='build', timeout=None):
+    """tools/equiv.py on every listed function that dropped from 100 in score -> (problems, note). DIFFERENT fails unless
+    the class is hand-judged in tools/equiv_known.txt; anything equiv cannot decide is reported, not failed."""
+    addrs = sorted({drop_addr(d) for d in exp_lines if _SCORE_DROP.search(d.strip()) and not d.startswith('vtable')})
+    if not addrs:
+        return [], ''
+    out = os.path.join(root, build, 'drop_equiv.json')
+    if os.path.exists(out):
+        os.remove(out)
+    cmd = [sys.executable, os.path.join(root, 'tools', 'equiv.py'), '--build', os.path.join(root, build),
+           '--json', out] + ['0x%x' % a for a in addrs]
+    timeout = timeout or float(os.environ.get('LR2_LAND_EQUIV_TIMEOUT', '3600'))
+    try:
+        subprocess.run(cmd, cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        pass
+    if not os.path.exists(out):
+        return ['equiv on %d expected drops produced no result (run: python tools/equiv.py %s)' % (
+            len(addrs), ' '.join('0x%x' % a for a in addrs[:8]))], 'drop-equiv NO-RESULT'
+    res = json.load(open(out))
+    res = res['results'] if isinstance(res, dict) else res
+    import equiv_class
+    known = equiv_class.load_known(os.path.join(root, 'tools', 'equiv_known.txt'))
+    bad, counts = [], {}
+    for r in res:
+        v = r.get('verdict', '?')
+        counts[v] = counts.get(v, 0) + 1
+        desc = r.get('description', r.get('reason', ''))
+        if v == 'DIFFERENT' and (r.get('class') or equiv_class.diff_class(desc)) not in known.get(str(r.get('address')).lower(), ()):
+            bad.append('%s %s: %s' % (r.get('address'), r.get('name', ''), desc))
+        elif v != 'EQUIVALENT':
+            print('  drop-equiv %s %s: %s %s' % (r.get('address'), r.get('name', ''), v, desc[:200]), flush=True)
+    note = 'drop-equiv %d: %s' % (len(addrs), ', '.join('%s %d' % kv for kv in sorted(counts.items())))
+    if bad:
+        return ['equiv DIFFERENT on expected drop(s) (read each; an artefact goes into tools/equiv_known.txt): '
+                + ' / '.join(bad)[:900]], note
+    return [], note
+
+
+def race_verdict(root, changed, exp_lines, word):
+    """word: the hooked race verdict of this land (PASS / FAIL / NO-VERDICT / None) -> (problems, note). A physics /
+    collision change with accepted drops needs a real PASS (a plain land lets NO-VERDICT through)."""
+    hits = race_hits(root, changed, {drop_addr(d) for d in exp_lines})
+    if not exp_lines or not hits:
+        return [], ''
+    note = 'race-div needed (%s): %s' % (', '.join(hits[:4]) + (', ...' if len(hits) > 4 else ''), word or 'not run')
+    if word == 'PASS' or word == 'FAIL':   # FAIL is already a land problem
+        return [], note
+    if word is None and os.environ.get('LR2_LAND_RTSMOKE') == '0':
+        return [], note + ' (LR2_LAND_RTSMOKE=0)'
+    return ['expected drops in physics / collision code (%s) need a hooked race divergence PASS, got %s '
+            '(tools/rtgate.sh --race-div)' % (', '.join(hits[:6]), word or 'no run')], note
+
+
 def selftest():
     fails = []
     rows, errs = parse_text('# c\n0x401000\t100\tG10 symbol count\tPS2 header\n'
@@ -152,6 +253,20 @@ def selftest():
     append_ledger(d, r1)
     if len(open(os.path.join(d, LEDGER)).read().splitlines()) != 3:   # header + 2 distinct
         fails.append('append dedupe')
+    os.makedirs(os.path.join(d, 'src'))
+    with open(os.path.join(d, 'src', 'legowheel.cpp'), 'w') as f:
+        f.write('// FUNCTION: LEGORACERS2 0x44b3d0\n')
+    with open(os.path.join(d, 'tools', 'race_units.tsv'), 'w') as f:
+        f.write('# c\nlegowheel*\nmaths.h\n')
+    with open(os.path.join(d, 'tools', 'gate_waivers.tsv'), 'w') as f:
+        f.write('# c\n0x527486\treason\n')
+    if waived(d) != {0x527486}:
+        fails.append('waivers')
+    drop = ['0x44b3d0 X::f: 100% -> 96.00%']
+    if race_hits(d, ['src/hud.cpp'], {0x44b3d0}) != ['legowheel.cpp'] or race_hits(d, ['src/maths.h'], set()) != ['maths.h']:
+        fails.append('race hits')
+    if not race_verdict(d, [], drop, 'NO-VERDICT')[0] or race_verdict(d, [], drop, 'PASS')[0] or race_verdict(d, ['src/hud.cpp'], [], None)[0]:
+        fails.append('race verdict')
     print('expected_drops selftest: %s' % ('ok' if not fails else 'FAIL ' + '; '.join(fails)))
     return 1 if fails else 0
 
@@ -164,6 +279,19 @@ def main():
         b, n = dedupe_file(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         print('repair_ledger: %d -> %d lines' % (b, n))
         return 0
+    if len(a) == 2 and a[0] == '--verify':
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        rows, errs = load(a[1])
+        lines = ['0x%x x: 100%% -> 0.00%%' % x for x in sorted(rows)]
+        problems, note = equiv_drops(root, lines)
+        changed = subprocess.run(['git', 'diff', '--name-only', 'integration...HEAD'], cwd=root, capture_output=True,
+                                 text=True).stdout.splitlines()
+        hits = race_hits(root, changed, set(rows))
+        print(note)
+        print('race-div needed (tools/rtgate.sh --race-div): %s' % (', '.join(hits) or 'no'))
+        for p in errs + problems:
+            print('expected_drops: ' + p)
+        return 1 if errs or problems else 0
     if len(a) != 1:
         print(__doc__)
         return 2
