@@ -15,3 +15,4 @@
 0x50ba00	different signature/body
 0x5078c0	different class
 0x403900	folded return 0 body (ICF)
+0x473f00	PS2 cExplosionList::GetElement() takes no parameters; PC takes the pool (ret 4)
