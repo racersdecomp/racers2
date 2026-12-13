@@ -190,7 +190,7 @@ void cStartLights::SetupLights()
 	ofs.m_z = -2.6f;
 
 	int tex = m_owner->m_unk0xb0;
-	sUnk0x53e3c0* game = gpRaceData;
+	sRaceData* game = gpRaceData;
 	if (game->m_worldID == 3 && game->m_trackID == 5) {
 		ofs = Vector(0.0f, 2.4f, -1.3f);
 	}
@@ -652,8 +652,8 @@ int cStartOfRace::UpdateObject(float p_time)
 
 	switch (m_state) {
 	case 0:
-		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-			cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
+		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+			cLegoRacer* player = (cLegoRacer*) gpRaceData->m_pRacer[i];
 			player->SetIgnorePlayerInputs(0);
 			player->StopPlayerMoving(1);
 		}
@@ -674,7 +674,7 @@ int cStartOfRace::UpdateObject(float p_time)
 			else {
 				m_unk0x64 = (void*) GetStartOfRaceScript();
 				if (m_unk0x64 != 0) {
-					((cEventList*) m_unk0x64)->Activate((cLegoRacer*) gpRaceData->m_players[0], 1);
+					((cEventList*) m_unk0x64)->Activate((cLegoRacer*) gpRaceData->m_pRacer[0], 1);
 					m_state = 2;
 				}
 				else {
@@ -688,8 +688,8 @@ int cStartOfRace::UpdateObject(float p_time)
 		break;
 	case 2:
 		if (((cEventList*) m_unk0x64)->IsRunning() == 0) {
-			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
+			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+				cLegoRacer* player = (cLegoRacer*) gpRaceData->m_pRacer[i];
 				if (player->m_unk0xa8) {
 					player->m_unk0xac = 1;
 				}
@@ -706,16 +706,16 @@ int cStartOfRace::UpdateObject(float p_time)
 			m_lights->Begin(1);
 			m_state = 4;
 			m_time = 0.0f;
-			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				((cLegoRacer*) gpRaceData->m_players[i])->StartSequenceInitiated();
+			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+				((cLegoRacer*) gpRaceData->m_pRacer[i])->StartSequenceInitiated();
 			}
 
 			break;
 		}
 		break;
 	case 4:
-		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-			cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
+		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+			cLegoRacer* player = (cLegoRacer*) gpRaceData->m_pRacer[i];
 			float* boostTime = (float*) ((char*) player + 0x124);
 			if (*boostTime == 0.0f) {
 				if (player->GetControlData(0)->m_flags & 1) {
@@ -730,9 +730,9 @@ int cStartOfRace::UpdateObject(float p_time)
 		}
 
 		if (m_lights->m_unk0x98 >= 4) {
-			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				((cLegoRacer*) gpRaceData->m_players[i])->FreezePlayer(0);
-				cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
+			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+				((cLegoRacer*) gpRaceData->m_pRacer[i])->FreezePlayer(0);
+				cLegoRacer* player = (cLegoRacer*) gpRaceData->m_pRacer[i];
 				float boostTime = *(float*) ((char*) player + 0x124);
 				if (boostTime > 0.0f) {
 					player->TurboBoost(boostTime);

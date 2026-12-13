@@ -39,10 +39,10 @@ public:
 
 class cLegoMiniFig; // minifig.h (the skeleton's figure, 0x39c)
 
-// The players (sGameState::m_players) are unk447190.h cLegoNormalRacer.
+// The players (sRaceData::m_pRacer) are unk447190.h cLegoNormalRacer.
 
-// Game parameters (pointer at 0x53e3c0): sGameState (terrain.h) has the list of players.
-typedef sGameState sCamParams;
+// Game parameters (pointer at 0x53e3c0): sRaceData (gamemanager.h) has the list of players.
+typedef sRaceData sCamParams;
 
 // The character cache 0x47b590 / 0x47b670: cActorFactory (sharedchars.h).
 

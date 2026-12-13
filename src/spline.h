@@ -108,9 +108,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4d0b90
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		if ((((sObjectDesc*) p_desc)->m_flags & 4) != 4) {
-			((sObjectDesc*) p_desc)->m_flags |= 4;
-		}
+		((sObjectDesc*) p_desc)->m_flags.FUN_inline_SetFlag(4);
 
 		return new cSpline((sObjectDesc*) p_desc);
 	}

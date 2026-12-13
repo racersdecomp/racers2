@@ -182,7 +182,7 @@ public:
 	{
 		if (p_c < 2) {
 			sObjectDesc* desc = (sObjectDesc*) p_buffer;
-			sprintf(desc->m_name.m_name, "CP Supervisor %i", (desc->m_flags >> 5) & 0xff);
+			sprintf(desc->m_name.m_name, "CP Supervisor %i", desc->m_flags.LayerNumber);
 			return 1;
 		}
 

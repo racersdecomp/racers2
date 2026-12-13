@@ -387,9 +387,9 @@ int cWeaponNemesis::PreparePhysics()
 	pPhysObs[0] = 0x80;
 	float range2 = range * range;
 	int i;
-	for (i = 0; i < gpRaceData->m_count; i++) {
+	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 		sTorForce force;
-		cLegoRacer* racer = (cLegoRacer*) gpRaceData->m_players[i];
+		cLegoRacer* racer = (cLegoRacer*) gpRaceData->m_pRacer[i];
 		if (racer != (cLegoRacer*) m_unk0x190) {
 			cGeneralMobile* kart = (cGeneralMobile*) racer->GetCurrentMobile();
 			Vector d = *kart->GetPos();

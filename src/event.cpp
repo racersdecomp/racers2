@@ -64,7 +64,7 @@ cCinematicEvent::cCinematicEvent(sEventDesc& p_desc)
 void cCinematicEvent::Execute()
 {
 	cCinematicDirector* camera = Instance();
-	int v = ((sEventPlayerRec*) gpRaceData)[m_list->m_unk0x60->m_unk0x58].m_unk0x5c;
+	int v = gpRaceData->m_racerData[m_list->m_unk0x60->m_unk0x58].m_camera;
 	if (m_unk0x6c < 0xc) {
 		cEventObject* o = (cEventObject*) m_list->GetActorSkeleton(m_unk0x6c);
 		m_shot.m_unk0x14 = o ? &o->m_pos : 0;

@@ -45,8 +45,7 @@ typedef cFont sHudFont;
 
 // The font holder at 0x5544c4 is cLegoFontManager (fontset.h).
 
-// sInt4 and sGamePlayerSlot (the player slots of the game data): terrain.h.
-// The game data at 0x53e3c0 (players at 0x28, the eight sGamePlayerSlot at 0x4c): terrain.h sGameState.
+// The game data at 0x53e3c0 (players at 0x28, the eight sInitRacerData at 0x4c): gamemanager.h sRaceData.
 // One entry of the idle demo table at 0x53e390 (five entries).
 struct sIdleDemo {
 	int m_unk0x00; // 0x00 goes to sGameData::m_unk0x0c
@@ -62,7 +61,7 @@ extern sIdleDemo Demos[];
 
 // The mode-4 object at 0x554474: cRaceManager (startlights.h).
 
-// The players (sGameState::m_players, PS2 sRaceData::pRacer) are aisupervisor.h cLegoRacer.
+// The players (sRaceData::m_pRacer, PS2 sRaceData::pRacer) are aisupervisor.h cLegoRacer.
 
 // The mode objects at 0x55447c, 0x5544a0, 0x5544b0, 0x5544b4 and 0x5544bc (only the members used
 // here); 0x554478 is battlemanager.h cBattleManager (typedef cUnk0x554478 in gamemanager.h).

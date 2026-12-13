@@ -48,9 +48,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x40ecb0
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		if ((((sObjectDesc*) p_desc)->m_flags & 4) != 4) {
-			((sObjectDesc*) p_desc)->m_flags |= 4;
-		}
+		((sObjectDesc*) p_desc)->m_flags.FUN_inline_SetFlag(4);
 
 		return new cRaceStartPos((sObjectDesc*) p_desc);
 	}
@@ -144,7 +142,7 @@ public:
 
 // sInitCObject: objectlist.h.
 
-// The global at 0x53e3c0 (game / mode settings): terrain.h's sGameState (sUnk0x53e3c0).
+// The global at 0x53e3c0 (game / mode settings): gamemanager.h's sRaceData.
 
 // The Race Manager at 0x554474 (cRaceManager) is racemanager.h.
 

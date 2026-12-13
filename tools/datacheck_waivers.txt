@@ -29,3 +29,5 @@
 0x491ab0:0x577ddc cLegoStomperMech: same .bss static order (b342)
 0x491ab0:0x577f10 cLegoStomperMech: same .bss static order (b342)
 0x491ab0:0x578028 cLegoStomperMech: same .bss static order (b342)
+# LAYOUT between two separate function-local statics of the unit (VC6 places them by its symbol order; no runtime effect); the function became raw-100 and so visible to this check, its body is unchanged
+0x446790:0x56e920 cLegoMechRacer::SetupFootsteps statics, orig +0x24 from 0x56e8fc vs ours +0x1c (sco12; same note as op64)

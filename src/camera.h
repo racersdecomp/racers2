@@ -58,7 +58,7 @@ struct sQuatC : public Quaternion {
 // Description of a camera as read from a world file (the factory casts sObjectDesc to it).
 // SIZE 0x68
 struct sCameraDesc {
-	unsigned int m_flags;   // 0x00
+	cObjectControl m_flags;   // 0x00
 	String24 m_name;         // 0x04
 	String24 m_parentName;   // 0x1c
 	sViewport m_viewport;   // 0x34

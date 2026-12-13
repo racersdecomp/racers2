@@ -21,7 +21,7 @@ inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	InitQuad(p_desc);
 
 	if (p_desc->m_parentName.m_name[0]) {
-		unsigned char group = p_desc->m_flags >> 5;
+		unsigned char group = p_desc->m_flags.LayerNumber;
 		cReverbArea* area = (cReverbArea*) cObject::GetcObject(p_desc->m_parentName, 1, &cLayerMask(group));
 		area->m_gateways[area->m_numGateways] = this;
 		area->m_numGateways++;
@@ -70,9 +70,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x43cf40
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		if ((((sObjectDesc*) p_desc)->m_flags & 4) != 4) {
-			((sObjectDesc*) p_desc)->m_flags |= 4;
-		}
+		((sObjectDesc*) p_desc)->m_flags.FUN_inline_SetFlag(4);
 
 		return new cReverbGateway((sObjectDesc*) p_desc);
 	}
@@ -443,7 +441,7 @@ void cReverbAreaManager::ListenerHasCutToNewPosition()
 cReverbArea* cReverbAreaManager::GetReverbArea(const Vector& p_pos)
 {
 	int flag;
-	cTerrain2* partition = gpRaceData->m_unk0x48;
+	cTerrain2* partition = gpRaceData->m_pBaseTerrain;
 	if (partition) {
 		Vector support;
 		Vector normal;

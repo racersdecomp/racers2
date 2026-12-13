@@ -133,7 +133,7 @@ int cRaceManager::UpdateObject(float p_time)
 		float fade = g_k0x52f73c;
 		gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(2, fade);
 		cCheckPointSupervisor* cps = m_unk0x64;
-		sGameState* gs = gpRaceData;
+		sRaceData* gs = gpRaceData;
 		int loop = gs->m_raceType == tRaceTypeTimeAttack;
 		cps->m_laps = gs->m_numberOfLaps;
 		cps->m_loop = loop;
@@ -166,14 +166,14 @@ int cRaceManager::UpdateObject(float p_time)
 			gpNetworkManager->SetBroadcastingControlData(1);
 		}
 
-		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-			gTheGameManager.SetHumanInputRecorded(gpRaceData->m_players[i], m_unk0x60 == 0);
+		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+			gTheGameManager.SetHumanInputRecorded(gpRaceData->m_pRacer[i], m_unk0x60 == 0);
 			gpRaceData->FUN_inline_Racer(i)->SetIgnoreControllerInputs(0);
 		}
 
-		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
+		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			if (gpRaceData->FUN_inline_Racer(i)->m_unk0x68 == 1) {
-				gTheGameManager.m_pHUDManager->GetHUDForRacer(gpRaceData->m_players[i]);
+				gTheGameManager.m_pHUDManager->GetHUDForRacer(gpRaceData->m_pRacer[i]);
 			}
 		}
 
@@ -205,7 +205,7 @@ int cRaceManager::UpdateObject(float p_time)
 		break;
 	case 2: {
 		AdjustDynamicCatchup();
-		sGameState* gs = gpRaceData;
+		sRaceData* gs = gpRaceData;
 		if (gs->m_raceType == tRaceTypeTimeAttack && (GetRaceState(0)->GetStateFlags() & 4) != 0) {
 			float time = GetRaceTime(0);
 			sTableEntry* entry = gpGameData->FUN_inline_Records()->GetBestLapTime(gs->m_worldID, gs->m_trackID);
@@ -220,7 +220,7 @@ int cRaceManager::UpdateObject(float p_time)
 		}
 
 		count = 0;
-		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
+		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
 			if (racer->m_unk0x68 == 1 || racer->m_unk0x68 == 3) {
 				cCheckPointObjectInfo* state = racer->m_unk0x120;
@@ -261,8 +261,8 @@ int cRaceManager::UpdateObject(float p_time)
 		SetCinematicsEnabled(1);
 		cInputManager* input = gpInputSystem;
 		input->SwitchAllForceFeedback(0);
-		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-			gTheGameManager.SetHumanInputRecorded(gpRaceData->m_players[i], 0);
+		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+			gTheGameManager.SetHumanInputRecorded(gpRaceData->m_pRacer[i], 0);
 		}
 
 		if (FUN_004b4a60("/savecontroldata")) {
@@ -281,7 +281,7 @@ int cRaceManager::UpdateObject(float p_time)
 		}
 
 		if (gpRaceData->m_gameType == tGameTypeNetwork) {
-			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
+			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 				gpRaceData->FUN_inline_Racer(i)->SetRacerControl(2);
 				if (FUN_inline_Session()->m_mode == 1) {
 					m_state = 5;
@@ -371,7 +371,7 @@ int cRaceManager::UpdateObject(float p_time)
 			gTheGameManager.m_pHUDManager->ClearAllHUDs();
 			if (m_unk0x74 != 0) {
 				StopRacersAndWeapons();
-				m_unk0x74->Activate((cLegoRacer*) gpRaceData->m_players[0], 1);
+				m_unk0x74->Activate((cLegoRacer*) gpRaceData->m_pRacer[0], 1);
 				m_state = 7;
 				return 1;
 			}
@@ -386,7 +386,7 @@ int cRaceManager::UpdateObject(float p_time)
 	case 7:
 		if (m_unk0x74->IsRunning() == 0) {
 			gTheGameManager.m_pHUDManager->ClearAllHUDs();
-			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
+			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 				cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
 				racer->FreezePlayer(1);
 				racer->SetIgnoreControllerInputs(1);
@@ -843,12 +843,12 @@ void cRaceManager::AdjustDynamicDifficulty()
 	float highSum = 0.0f;
 	int sets = 0;
 	int bestPlayer = -1;
-	int count = gpRaceData->m_numPlayers;
-	sGamePlayerSlot* slot = gpRaceData->m_slots;
+	int count = gpRaceData->m_numberOfRacers;
+	sInitRacerData* slot = gpRaceData->m_racerData;
 	int i;
 	for (i = 0; i < count; i++, slot++) {
 		cLapTimer* record = GetRaceState(i)->m_timer;
-		if (slot->m_unk0x0c == 1) {
+		if (slot->m_controlType == 1) {
 			if (record->m_total.m_frac + record->m_total.m_sec < best) {
 				// the time is read again through the new best player (rule CSE-2: the sum is evaluated twice)
 				bestPlayer = i;
@@ -906,8 +906,8 @@ void cRaceManager::AdjustDynamicDifficulty()
 // FUNCTION: LEGORACERS2 0x40e640
 void cRaceManager::AdjustDynamicCatchup()
 {
-	if (gpRaceData->m_unk0x24 != 0) {
-		int count = gpRaceData->m_numPlayers;
+	if (gpRaceData->m_catchUp != 0) {
+		int count = gpRaceData->m_numberOfRacers;
 		float high = -1.0f;
 		float low = g_k0x52f7a8;
 		int i;
@@ -924,7 +924,7 @@ void cRaceManager::AdjustDynamicCatchup()
 		}
 
 		float mid = (low + high) * 0.5f;
-		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
+		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
 			cCheckPointObjectInfo* state = racer->m_unk0x120;
 			float diff = mid - ((float) state->GetLap() + state->m_progress);
@@ -965,7 +965,7 @@ void cRaceManager::EndRace(int p_flag)
 		gpNetworkManager->SetBroadcastingControlData(0);
 	}
 
-	for (i = 0; i < gpRaceData->m_numPlayers; i++) {
+	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 		cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
 		racer->SetDefaultMode();
 		gpRaceData->FUN_inline_Racer(i)->FreezePlayer(1);
@@ -1064,7 +1064,7 @@ cEventList* cRaceManager::GetEndOfRaceScript(int p_won)
 // FUNCTION: LEGORACERS2 0x40ea20
 int cRaceManager::PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRaceScripts()
 {
-	sGameState* gs = gpRaceData;
+	sRaceData* gs = gpRaceData;
 	cStoryManager* save = gTheGameManager.m_pStoryManager;
 	if (gs->m_adventureMode != 0) {
 		if (gs->m_worldID == 0) {
@@ -1086,7 +1086,7 @@ int cRaceManager::PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRa
 void cRaceManager::StopRacersAndWeapons()
 {
 	gTheGameManager.m_pWeaponsManager->DeActivateAllWeapons();
-	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
+	for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 		cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
 		racer->RepairRacer();
 		racer->FreezePlayer(1);
@@ -1121,9 +1121,9 @@ void cRaceManager::RemoveSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrr
 // FUNCTION: LEGORACERS2 0x406810 FOLDED
 int cRaceManager::CheckHumanRacersForButtonPress(int p_mask)
 {
-	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
-		if (gpRaceData->m_slots[i].m_unk0x0c == 1) {
-			sAIInput* input = ((cLegoRacer*) gpRaceData->m_players[i])->GetControlData(1);
+	for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		if (gpRaceData->m_racerData[i].m_controlType == 1) {
+			sAIInput* input = ((cLegoRacer*) gpRaceData->m_pRacer[i])->GetControlData(1);
 			if (p_mask & ((input->m_unk0x00 << 8) | input->m_flags)) {
 				return 1;
 			}

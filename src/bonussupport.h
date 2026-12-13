@@ -36,7 +36,7 @@ struct sBonusListener {
 // Per-player slot of the structure at 0x53e3c0, 0x344 bytes.
 
 
-// gpRaceData: sGameState (terrain.h; m_count, m_players, m_unk0x360).
+// gpRaceData: sRaceData (terrain.h; m_count, m_players, m_unk0x360).
 
 
 #endif // BONUSSUPPORT_H

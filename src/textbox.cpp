@@ -301,7 +301,7 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 	// The speaker's icon.
 	int icon;
 	if (p_speaker == 0x3d || p_speaker == 0x3e) {
-		icon = res->GetPlayerFaceIndex((int*) ((char*) gpRaceData + p_speaker * 0x344 - 0xc3c4));
+		icon = res->GetPlayerFaceIndex((int*) &gpRaceData->m_racerData[p_speaker - 0x3d].m_character);
 	} else {
 		icon = g_textBoxSpeakers[p_speaker].m_icon;
 	}
@@ -674,9 +674,9 @@ void cTextBox::SetTextSpeed(float p_speed)
 int cTextBox::CheckForDownPress()
 {
 	if (cGameManager::GetGameState() != tGSSecondaries) {
-		for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
-			if (gpRaceData->m_slots[i].m_unk0x0c == 1) {
-				unsigned char* info = (unsigned char*) ((cLegoRacer*) gpRaceData->m_players[i])->GetEdgeControlData(0);
+		for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+			if (gpRaceData->m_racerData[i].m_controlType == 1) {
+				unsigned char* info = (unsigned char*) ((cLegoRacer*) gpRaceData->m_pRacer[i])->GetEdgeControlData(0);
 				if ((info[8] & 8) != 0) {
 					return 1;
 				}
@@ -743,7 +743,7 @@ cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int& p_last)
 	if (m_mode == tTextBoxJibberFlagAngry) {
 		set = 5;
 	} else if (p_speaker == 0x3d || p_speaker == 0x3e) {
-		set = (*(int*) ((char*) gpRaceData + p_speaker * 0x344 - 0xc3b4) != 0) + 1;
+		set = (gpRaceData->m_racerData[p_speaker - 0x3d].m_male != 0) + 1;
 	} else {
 		set = g_textBoxSpeakers[p_speaker].m_voiceSet;
 	}

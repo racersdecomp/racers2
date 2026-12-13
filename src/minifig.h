@@ -183,7 +183,7 @@ public:
 };
 
 // The objects at 0x554470 (unk554470.h cSecondaryManager; its m_unk0x6c is the cCarBuilderManager), 0x5544b4
-// (bonusgame.h cBonusGameManager), 0x554474 (startlights.h cRaceManager) and 0x53e3c0 (terrain.h sGameState)
+// (bonusgame.h cBonusGameManager), 0x554474 (startlights.h cRaceManager) and 0x53e3c0 (gamemanager.h sRaceData)
 // seen from the character code.
 
 
@@ -215,26 +215,6 @@ public:
 };
 inline cMiniFigTracks* FUN_inline_MiniFigTracks() { return (cMiniFigTracks*) gTheGameManager.m_pRaceManager; }
 
-// Per-character table entry of the table gpRaceData points at (entries 0x344 bytes apart,
-// starting at 0x360). Provisional.
-struct sUnk0x53e3c0Entry {
-	Vector m_unk0x00;      // 0x00 (0x360 in the table object)
-	int m_unk0x0c;        // 0x0c
-	int m_unk0x10;        // 0x10
-	int m_unk0x14;        // 0x14
-	int m_unk0x18;        // 0x18
-	int m_unk0x1c;        // 0x1c
-	char m_unk0x20[0x344 - 0x20];
-};
-
-class cMiniFigTable {
-public:
-	char m_unk0x00[0x0c];                 // 0x00
-	int m_unk0x0c;                        // 0x0c
-	char m_unk0x10[0x360 - 0x10];         // 0x10
-	sUnk0x53e3c0Entry m_entries[1];       // 0x360
-};
-inline cMiniFigTable* FUN_inline_MiniFigTable() { return (cMiniFigTable*) gpRaceData; }
 
 // Provisional: object the car links to (m_unk0x14 is an index into gTheGameManager.m_pRaceManager's table).
 struct sCarLink {

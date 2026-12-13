@@ -200,13 +200,13 @@ void cWeaponThunderBall::UseWeapon()
 	m_unk0x184 = 5;
 	m_flags.FUN_inline_ClearFlagNotify(8);
 	int i = 0;
-	if (0 < gpRaceData->m_count) {
+	if (0 < gpRaceData->m_numberOfRacers) {
 		int* p = &m_hit[0];
 		do {
 			*p = 0;
 			i++;
 			p++;
-		} while (i < gpRaceData->m_count);
+		} while (i < gpRaceData->m_numberOfRacers);
 	}
 	m_time = 0.0f;
 	m_state = 2;
@@ -362,9 +362,9 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 int cWeaponThunderBall::RadiusCollisionCheck(int p_state, int p_value)
 {
 	int result = 0;
-	int count = gpRaceData->m_count;
+	int count = gpRaceData->m_numberOfRacers;
 	for (int i = 0; i < count; i++) {
-		cLegoRacer* other = (cLegoRacer*) gpRaceData->m_players[i];
+		cLegoRacer* other = (cLegoRacer*) gpRaceData->m_pRacer[i];
 		if (other && other != (cLegoRacer*) m_unk0x190) {
 			Vector d = m_pos;
 			d -= *((cGeneralMobile*) other->GetCurrentMobile())->GetPos();

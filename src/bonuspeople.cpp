@@ -394,8 +394,8 @@ void cSandyBonusGame::PutThePassengerInTheTaxi()
 {
 	cBonusPerson* person = (cBonusPerson*) m_pickups[m_unk0x1f8];
 	Quaternion* rot = ((cBonusPerson*) m_pRacer->m_unk0x1f8)->GetRot();
-	sBonusPlayerSlot* slot = gpRaceData->FUN_inline_BonusSlot(m_pRacer->m_unk0x58);
-	Vector seat = slot->m_unk0x00;
+	sInitRacerData* slot = &gpRaceData->m_racerData[m_pRacer->m_unk0x58];
+	Vector seat = slot->m_seatPos;
 	Matrix m;
 
 	seat.m_x = seat.m_x + 1.2f;

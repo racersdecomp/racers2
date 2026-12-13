@@ -126,11 +126,11 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 			m_unk0x188 = 2;
 		}
 
-		int count = gpRaceData->m_count;
+		int count = gpRaceData->m_numberOfRacers;
 		if (count > 0) {
 			int i;
 			for (i = 0; i < count; i++) {
-				cLegoRacer* kart = gpRaceData->m_players[i];
+				cLegoRacer* kart = gpRaceData->m_pRacer[i];
 				cLegoRacer* owner = (cLegoRacer*) m_unk0x190;
 				if (kart->m_unk0xdc == 1 && kart != owner) {
 					cGeneralMobile* mobile = (cGeneralMobile*) kart->GetCurrentMobile();
@@ -175,11 +175,11 @@ int cWeaponOilslick::DropASplat()
 		return 0;
 	}
 
-	if (!gpRaceData->m_unk0x48) {
+	if (!gpRaceData->m_pBaseTerrain) {
 		return 0;
 	}
 
-	gpRaceData->m_unk0x48->GetSupportPoint(from, hit, n);
+	gpRaceData->m_pBaseTerrain->GetSupportPoint(from, hit, n);
 
 	Vector* pos = &m_unk0x208;
 	*pos = n;

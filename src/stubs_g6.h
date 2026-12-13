@@ -87,12 +87,6 @@ public:
 	float m_unk0x64;     // 0x64
 };
 
-// Record of the table at 0x53e3c0, 0x344 bytes each (cf. sGameState::m_unk0x360).
-struct sEventPlayerRec {
-	char m_unk0x00[0x5c];
-	int m_unk0x5c;
-	char m_unk0x60[0x344 - 0x60];
-};
 
 // The event list the parser fills ("cEventList" in the script source): the cutscene (cutscene.h).
 class cEventList;

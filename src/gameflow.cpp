@@ -518,12 +518,12 @@ int cSecondaryManager::UpdateObject(float p_time)
 		int answer = m_pCharacterBuilder->Update(p_time, (cSecondaryControls*) m_pControls);
 		if (answer) {
 			m_pCharacterBuilder->End();
-			if (((sGfRace*) gpRaceData)->m_adventureMode) {
+			if (gpRaceData->m_adventureMode) {
 				if (answer == -1) {
 					RestartMenu();
 				}
 				else {
-					StartCarBuilder(~((cGfMenuF*) gTheGameManager.m_pMenuManager)->m_activePlayers & 1, ((sGfRace*) gpRaceData)->m_worldID);
+					StartCarBuilder(~((cGfMenuF*) gTheGameManager.m_pMenuManager)->m_activePlayers & 1, gpRaceData->m_worldID);
 				}
 			}
 			else {
@@ -537,15 +537,15 @@ int cSecondaryManager::UpdateObject(float p_time)
 		int answer = screen->Update(p_time, m_pControls);
 		if (answer == 1) {
 			m_pCarBuilder->End();
-			if (((sGfRace*) gpRaceData)->m_adventureMode) {
+			if (gpRaceData->m_adventureMode) {
 				cGfMenuF* menu = ((cGfMenuF*) gTheGameManager.m_pMenuManager);
-				if (((sGfRace*) gpRaceData)->m_gameType == tGameTypeSplitScreen && (~menu->m_activePlayers & 1) == 0) {
-					if (((sGfRace*) gpRaceData)->m_worldID == 0) {
+				if (gpRaceData->m_gameType == tGameTypeSplitScreen && (~menu->m_activePlayers & 1) == 0) {
+					if (gpRaceData->m_worldID == 0) {
 						menu->SetNextActivePlayers(2);
 						StartMenu(tMenuEnterName);
 					}
 					else {
-						StartCarBuilder(1, ((sGfRace*) gpRaceData)->m_worldID);
+						StartCarBuilder(1, gpRaceData->m_worldID);
 					}
 				}
 				else {
@@ -561,7 +561,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 		}
 		else if (answer == 2) {
 			m_pCarBuilder->End();
-			if (((sGfRace*) gpRaceData)->m_adventureMode) {
+			if (gpRaceData->m_adventureMode) {
 				StartCharacterBuilder(~((cGfMenuF*) gTheGameManager.m_pMenuManager)->m_activePlayers & 1);
 			}
 			else {
@@ -579,12 +579,12 @@ int cSecondaryManager::UpdateObject(float p_time)
 		GetVideoPlayer()->PlayVideo(m_videoName.m_name, 1);
 		sound->Restore();
 		FUN_inline_GetFrameTimer()->ResetTimer(0);
-		if (((sGfRace*) gpRaceData)->m_adventureMode) {
+		if (gpRaceData->m_adventureMode) {
 			m_videoName.m_name[0] = 0;
-			int slot = ((sGfRace*) gpRaceData)->m_worldID;
+			int slot = gpRaceData->m_worldID;
 			if (*(int*) gTheGameManager.m_pStoryManager->GetCarCreationData(0, slot) == 0) {
-				StartFrontEnd(((sGfRace*) gpRaceData)->m_worldID);
-				StartCarBuilder(0, ((sGfRace*) gpRaceData)->m_worldID);
+				StartFrontEnd(gpRaceData->m_worldID);
+				StartCarBuilder(0, gpRaceData->m_worldID);
 			}
 			else {
 				gTheGameManager.m_pStoryManager->NotifySecondariesHaveFinished();
@@ -670,7 +670,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		StartCharacterBuilder(~((cGfMenuF*) gTheGameManager.m_pMenuManager)->m_activePlayers & 1);
 		break;
 	case tMenuReturnCarBuilder:
-		StartCarBuilder(~((cGfMenuF*) gTheGameManager.m_pMenuManager)->m_activePlayers & 1, ((sGfRace*) gpRaceData)->m_worldID);
+		StartCarBuilder(~((cGfMenuF*) gTheGameManager.m_pMenuManager)->m_activePlayers & 1, gpRaceData->m_worldID);
 		break;
 	case tMenuReturnAdventure:
 		if (m_frontEndStarted) {
@@ -701,10 +701,10 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		if (gTheGameManager.m_pNetControl->m_mode != 3) {
 			IQuiteEnjoyedThatSoLetsDoItAgain();
 		}
-		else if (((sGfRace*) gpRaceData)->m_raceType == tRaceTypeBattle) {
+		else if (gpRaceData->m_raceType == tRaceTypeBattle) {
 			gTheGameManager.m_pBattleManager->RestartBattle();
 		}
-		else if (((sGfRace*) gpRaceData)->m_raceType == tRaceTypeBonusGame) {
+		else if (gpRaceData->m_raceType == tRaceTypeBonusGame) {
 			gTheGameManager.m_pBonusGameManager->Restart();
 		}
 		else {
@@ -718,7 +718,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 			gPauseMode.UnpauseGame(0);
 		}
 
-		if (((sGfRace*) gpRaceData)->m_adventureMode != 0) {
+		if (gpRaceData->m_adventureMode != 0) {
 			if (cGameManager::GetGameState() == tGSRace) {
 				((cGfG554474*) gTheGameManager.m_pRaceManager)->QuitRace(0);
 			}
@@ -726,15 +726,15 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 				gTheGameManager.m_pBonusGameManager->QuitBonus(0);
 			}
 		}
-		else if (((sGfRace*) gpRaceData)->m_raceType == tRaceTypeLeague) {
+		else if (gpRaceData->m_raceType == tRaceTypeLeague) {
 			if (gTheGameManager.m_pNetControl->m_mode != 3) {
 				LetsGoNextRaceDriverTypePeople();
 			}
 			else {
-				sGfRace* race = ((sGfRace*) gpRaceData);
-				int index = race->m_unk0x1a70;
-				((cGfG554474*) gTheGameManager.m_pRaceManager)->NextRace(race->m_unk0x1a78[index], race->m_unk0x1aa0[index],
-									race->m_unk0x1ac8[index]);
+				sRaceData* race = gpRaceData;
+				int index = race->m_currLeagueRace;
+				((cGfG554474*) gTheGameManager.m_pRaceManager)->NextRace(race->m_leagueWorldIDs[index], race->m_leagueTrackIDs[index],
+									race->m_leagueNumLaps[index]);
 			}
 		}
 
@@ -835,7 +835,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 			if (m_loadSaveAborted != 0 || m_pControls->AnyControllerActivity()) {
 				if (m_loadSaveSuccess != 0) {
 					if (m_secState == tSSLoad) {
-						if (((sGfRace*) gpRaceData)->m_adventureMode != 0) {
+						if (gpRaceData->m_adventureMode != 0) {
 							gTheGameManager.m_pStoryManager->StartLoadedAdventure();
 						}
 						else {
@@ -937,119 +937,119 @@ void cSecondaryManager::SetRaceData()
 	int humans;
 	int i;
 	if (FUN_004b4a60("/foyer")) {
-		((sGfRace*) gpRaceData)->m_raceType = tRaceTypeFoyer;
+		gpRaceData->m_raceType = tRaceTypeFoyer;
 		GfFoyer()->m_unk0xe8 = 0;
 	}
 
 	if (FUN_004b4a60("/explore")) {
-		((sGfRace*) gpRaceData)->m_raceType = tRaceTypeFoyer;
+		gpRaceData->m_raceType = tRaceTypeFoyer;
 		GfFoyer()->m_unk0xe8 = 1;
 	}
 
-	if (((sGfRace*) gpRaceData)->m_gameType == tGameTypeSplitScreen) {
-		((sGfRace*) gpRaceData)->m_unk0x18 = 2;
+	if (gpRaceData->m_gameType == tGameTypeSplitScreen) {
+		gpRaceData->m_numberOfRacers = 2;
 		humans = 2;
 	}
 	else {
-		switch (((sGfRace*) gpRaceData)->m_raceType) {
+		switch (gpRaceData->m_raceType) {
 		case tRaceTypeBonusGame:
 			humans = 1;
-			((sGfRace*) gpRaceData)->m_unk0x18 = GetNumberOfRacers(((sGfRace*) gpRaceData)->m_worldID);
+			gpRaceData->m_numberOfRacers = GetNumberOfRacers(gpRaceData->m_worldID);
 			break;
 		case tRaceTypeFoyer:
-			((sGfRace*) gpRaceData)->m_unk0x18 = 1;
+			gpRaceData->m_numberOfRacers = 1;
 			humans = 1;
 			break;
 		case tRaceTypeAdventureRace:
-			if (((sGfRace*) gpRaceData)->m_worldID != 0 && ((sGfRace*) gpRaceData)->m_trackID != 5) {
-				((sGfRace*) gpRaceData)->m_unk0x18 = FUN_00428bf0();
+			if (gpRaceData->m_worldID != 0 && gpRaceData->m_trackID != 5) {
+				gpRaceData->m_numberOfRacers = FUN_00428bf0();
 				humans = 1;
 				break;
 			}
 			// fall through
 		case tRaceTypeTimeAttack:
-			((sGfRace*) gpRaceData)->m_unk0x18 = 2;
+			gpRaceData->m_numberOfRacers = 2;
 			humans = 1;
 			break;
 		case tRaceTypeDemo:
-			((sGfRace*) gpRaceData)->m_unk0x18 = 8;
+			gpRaceData->m_numberOfRacers = 8;
 			humans = 0;
 			break;
 		default:
-			if (((sGfRace*) gpRaceData)->m_gameType != tGameTypeNetwork) {
-				((sGfRace*) gpRaceData)->m_unk0x18 = FUN_00428bf0();
+			if (gpRaceData->m_gameType != tGameTypeNetwork) {
+				gpRaceData->m_numberOfRacers = FUN_00428bf0();
 			}
 
 			humans = 1;
 			if (FUN_004b4a60("/racers")) {
-				((sGfRace*) gpRaceData)->m_unk0x18 = FUN_004b4b30("/racers");
+				gpRaceData->m_numberOfRacers = FUN_004b4b30("/racers");
 			}
 		}
 	}
 
-	if (((sGfRace*) gpRaceData)->m_gameType != tGameTypeNetwork) {
-		switch (((sGfRace*) gpRaceData)->m_raceType) {
+	if (gpRaceData->m_gameType != tGameTypeNetwork) {
+		switch (gpRaceData->m_raceType) {
 		case tRaceTypeTimeAttack:
-			((sGfRace*) gpRaceData)->m_numberOfLaps = 999;
+			gpRaceData->m_numberOfLaps = 999;
 			break;
 		case tRaceTypeDemo:
-			((sGfRace*) gpRaceData)->m_numberOfLaps = 1;
+			gpRaceData->m_numberOfLaps = 1;
 			break;
 		case tRaceTypeAdventureRace:
-			((sGfRace*) gpRaceData)->m_numberOfLaps = DefaultNumberOfLapsPerTrack[((sGfRace*) gpRaceData)->m_worldID * 5 + ((sGfRace*) gpRaceData)->m_trackID - 1];
+			gpRaceData->m_numberOfLaps = DefaultNumberOfLapsPerTrack[gpRaceData->m_worldID * 5 + gpRaceData->m_trackID - 1];
 			break;
 		case tRaceTypeArcade:
 		case tRaceTypeQuickRace:
-			((sGfRace*) gpRaceData)->m_numberOfLaps =
-				*(int*) ((char*) ((sGfSettings*) gpGameData) + ((((sGfRace*) gpRaceData)->m_worldID + 2) * 5 + ((sGfRace*) gpRaceData)->m_trackID) * 4);
+			gpRaceData->m_numberOfLaps =
+				*(int*) ((char*) ((sGfSettings*) gpGameData) + ((gpRaceData->m_worldID + 2) * 5 + gpRaceData->m_trackID) * 4);
 			break;
 		case tRaceTypeLeague:
-			((sGfRace*) gpRaceData)->m_numberOfLaps = ((sGfRace*) gpRaceData)->m_unk0x1ac8[((sGfRace*) gpRaceData)->m_unk0x1a70];
+			gpRaceData->m_numberOfLaps = gpRaceData->m_leagueNumLaps[gpRaceData->m_currLeagueRace];
 			break;
 		}
 	}
 
-	if (((sGfRace*) gpRaceData)->m_gameType != tGameTypeNetwork) {
-		switch (((sGfRace*) gpRaceData)->m_raceType) {
+	if (gpRaceData->m_gameType != tGameTypeNetwork) {
+		switch (gpRaceData->m_raceType) {
 		case tRaceTypeBattle:
 		case tRaceTypeBonusGame:
 		case tRaceTypeTimeAttack:
 		case tRaceTypeFoyer:
-			((sGfRace*) gpRaceData)->m_catchUp = 0;
+			gpRaceData->m_catchUp = 0;
 			break;
 		default:
-			((sGfRace*) gpRaceData)->m_catchUp = ((sGfSettings*) gpGameData)->m_unk0xa4;
+			gpRaceData->m_catchUp = ((sGfSettings*) gpGameData)->m_unk0xa4;
 		}
 	}
 
-	if (((sGfRace*) gpRaceData)->m_gameType != tGameTypeNetwork) {
+	if (gpRaceData->m_gameType != tGameTypeNetwork) {
 		for (i = 0; i < humans; i++) {
-			GfPlayer(i)->m_type = 1;
-			GfPlayer(i)->m_unk0x08 = 1;
-			GfPlayer(i)->m_unk0x18 = 0;
-			if (((sGfRace*) gpRaceData)->m_raceType == tRaceTypeTimeAttack) {
-				GfPlayer(i)->m_unk0x18 = 9;
+			gpRaceData->m_racerData[i].m_controlType = 1;
+			gpRaceData->m_racerData[i].m_racerType = 1;
+			gpRaceData->m_racerData[i].m_ghostMode = 0;
+			if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
+				gpRaceData->m_racerData[i].m_ghostMode = 9;
 			}
 		}
 
-		for (; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
-			if (((sGfRace*) gpRaceData)->m_raceType == tRaceTypeTimeAttack) {
-				GfPlayer(i)->m_type = 4;
-				GfPlayer(i)->m_unk0x18 = 0x10;
+		for (; i < gpRaceData->m_numberOfRacers; i++) {
+			if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
+				gpRaceData->m_racerData[i].m_controlType = 4;
+				gpRaceData->m_racerData[i].m_ghostMode = 0x10;
 			}
 			else {
-				GfPlayer(i)->m_type = 2;
-				GfPlayer(i)->m_unk0x18 = 0;
+				gpRaceData->m_racerData[i].m_controlType = 2;
+				gpRaceData->m_racerData[i].m_ghostMode = 0;
 			}
 
-			switch (((sGfRace*) gpRaceData)->m_raceType) {
+			switch (gpRaceData->m_raceType) {
 			case tRaceTypeBonusGame:
-				GfPlayer(i)->m_unk0x08 = 3;
+				gpRaceData->m_racerData[i].m_racerType = 3;
 				break;
 			case tRaceTypeAdventureRace: {
 				int kind = 1;
-				if (((sGfRace*) gpRaceData)->m_trackID == 5) {
-					switch (((sGfRace*) gpRaceData)->m_worldID) {
+				if (gpRaceData->m_trackID == 5) {
+					switch (gpRaceData->m_worldID) {
 					case 1:
 						kind = 4;
 						break;
@@ -1064,95 +1064,95 @@ void cSecondaryManager::SetRaceData()
 						break;
 					}
 				}
-				GfPlayer(i)->m_unk0x08 = kind;
+				gpRaceData->m_racerData[i].m_racerType = kind;
 				break;
 			}
 			default:
-				GfPlayer(i)->m_unk0x08 = 1;
+				gpRaceData->m_racerData[i].m_racerType = 1;
 			}
 		}
 	}
 
 	int pad = 0;
-	for (i = 0; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
-		if (GfPlayer(i)->m_type == 1 && pad < 2) {
-			GfPlayer(i)->m_unk0x1c = gpGameData->m_unk0xa8[pad];
+	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		if (gpRaceData->m_racerData[i].m_controlType == 1 && pad < 2) {
+			gpRaceData->m_racerData[i].m_forceFeedback = gpGameData->m_unk0xa8[pad];
 			gpGameData->m_controllerMappings[pad].MapController((cControlSink*) gTheGameManager.m_pControllers[i]);
 			pad++;
 		}
 		else {
-			GfPlayer(i)->m_unk0x1c = 0;
+			gpRaceData->m_racerData[i].m_forceFeedback = 0;
 		}
 	}
 
-	if (((sGfRace*) gpRaceData)->m_gameType == tGameTypeSplitScreen) {
-		((sGfRace*) gpRaceData)->m_viewportSetup = ((sGfSettings*) gpGameData)->m_viewportSetup;
+	if (gpRaceData->m_gameType == tGameTypeSplitScreen) {
+		gpRaceData->m_viewportSetup = ((sGfSettings*) gpGameData)->m_viewportSetup;
 	}
 	else {
-		((sGfRace*) gpRaceData)->m_viewportSetup = tViewportSingle;
+		gpRaceData->m_viewportSetup = tViewportSingle;
 	}
 
 	ChooseCars();
-	for (i = 0; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
-		int index = GfPlayer(i)->m_car.m_chassis;
-		if (GfPlayer(i)->m_car.m_version < 3) {
+	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		int index = gpRaceData->m_racerData[i].m_bricks.m_chassis;
+		if (gpRaceData->m_racerData[i].m_bricks.m_version < 3) {
 			index = 0;
 		}
 
-		GfPlayer(i)->m_unk0x320 = &g_gfTable570e08[index];
+		gpRaceData->m_racerData[i].m_pWheelData = &g_gfTable570e08[index];
 	}
 
-	for (i = 0; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
-		sGfPlayer* player = GfPlayer(i);
-		if (player->m_type == 1) {
-			if (((sGfRace*) gpRaceData)->m_adventureMode != 0) {
+	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		sInitRacerData* player = &gpRaceData->m_racerData[i];
+		if (player->m_controlType == 1) {
+			if (gpRaceData->m_adventureMode != 0) {
 				cCarUpgradeAwards* sub = &gTheGameManager.m_pStoryManager->m_medals;
-				player->m_unk0x334[1] = sub->GetUpgradeValue(0);
-				player->m_unk0x334[2] = sub->GetUpgradeValue(1);
-				player->m_unk0x334[3] = sub->GetUpgradeValue(2);
+				player->m_wheelUpgrade = sub->GetUpgradeValue(0);
+				player->m_shieldUpgrade = sub->GetUpgradeValue(1);
+				player->m_engineUpgrade = sub->GetUpgradeValue(2);
 			}
-			else if (((sGfRace*) gpRaceData)->m_raceType == tRaceTypeTimeAttack) {
-				player->m_unk0x334[1] = 0.4f;
-				player->m_unk0x334[2] = 0.0f;
-				player->m_unk0x334[3] = 0.4f;
+			else if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
+				player->m_wheelUpgrade = 0.4f;
+				player->m_shieldUpgrade = 0.0f;
+				player->m_engineUpgrade = 0.4f;
 			}
 			else {
-				player->m_unk0x334[1] = 0.0f;
-				player->m_unk0x334[2] = 0.0f;
-				player->m_unk0x334[3] = 0.0f;
+				player->m_wheelUpgrade = 0.0f;
+				player->m_shieldUpgrade = 0.0f;
+				player->m_engineUpgrade = 0.0f;
 			}
 
 			if (m_pCheatDetector->m_active & 0x2000) {
-				player->m_unk0x334[3] = 1.0f;
-				player->m_unk0x334[1] = 1.0f;
+				player->m_engineUpgrade = 1.0f;
+				player->m_wheelUpgrade = 1.0f;
 			}
 		}
 		else {
-			switch (player->m_unk0x08) {
+			switch (player->m_racerType) {
 			case 5:
-				player->m_unk0x334[1] = 1.0f;
-				player->m_unk0x334[2] = 0.0f;
-				player->m_unk0x334[3] = 0.1f;
+				player->m_wheelUpgrade = 1.0f;
+				player->m_shieldUpgrade = 0.0f;
+				player->m_engineUpgrade = 0.1f;
 				break;
 			case 6:
-				player->m_unk0x334[1] = 1.0f;
-				player->m_unk0x334[2] = 0.5f;
-				player->m_unk0x334[3] = 0.6f;
+				player->m_wheelUpgrade = 1.0f;
+				player->m_shieldUpgrade = 0.5f;
+				player->m_engineUpgrade = 0.6f;
 				break;
 			default:
-				player->m_unk0x334[1] = 0.0f;
-				player->m_unk0x334[2] = 0.0f;
-				player->m_unk0x334[3] = 0.0f;
+				player->m_wheelUpgrade = 0.0f;
+				player->m_shieldUpgrade = 0.0f;
+				player->m_engineUpgrade = 0.0f;
 			}
 		}
 	}
 
-	for (i = 0; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
-		if (GfPlayer(i)->m_unk0x08 == 2 && GfPlayer(i)->m_type != 1) {
-			GfPlayer(i)->m_unk0x14 = 6;
+	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		if (gpRaceData->m_racerData[i].m_racerType == 2 && gpRaceData->m_racerData[i].m_controlType != 1) {
+			gpRaceData->m_racerData[i].m_startGridPos = 6;
 		}
 		else {
-			GfPlayer(i)->m_unk0x14 = i + 1;
+			gpRaceData->m_racerData[i].m_startGridPos = i + 1;
 		}
 	}
 }
@@ -1184,44 +1184,36 @@ void cSecondaryManager::ChooseCars()
 	sCharacterInfo colors[8];
 	int models[8];
 	int i;
-	for (i = 0; i < 8; i++) {
-		sCharacterInfo* info = &colors[i];
-		info->m_headID = 0;
-		info->m_faceID = 0;
-		info->m_torsoID = 0;
-		info->m_legsID = 0;
-	}
-
 	int forced = ChooseAIPlayers(colors, models);
-	for (i = 0; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
-		sGfPlayer* player = GfPlayer(i);
-		int type = player->m_type;
+	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		sInitRacerData* player = &gpRaceData->m_racerData[i];
+		int type = player->m_controlType;
 		if (type == 1) {
 			if (forced) {
-				player->m_car = *m_pCarCreationData[models[i]];
-				player->m_color = colors[i];
+				player->m_bricks = *m_pCarCreationData[models[i]];
+				player->m_character = colors[i];
 			}
 			else {
-				if (((sGfRace*) gpRaceData)->m_adventureMode) {
+				if (gpRaceData->m_adventureMode) {
 					cStoryManager* save = gTheGameManager.m_pStoryManager;
-					player->m_color = *(sCharacterInfo*) save->GetCharacter(i != 0, *((int*) player->m_unk0x334));
-					if (((sGfRace*) gpRaceData)->m_raceType == tRaceTypeBonusGame && ((sGfRace*) gpRaceData)->m_worldID == 0) {
-						player->m_car = *m_pCarCreationData[0x2d];
+					player->m_character = *(sCharacterInfo*) save->GetCharacter(i != 0, player->m_male);
+					if (gpRaceData->m_raceType == tRaceTypeBonusGame && gpRaceData->m_worldID == 0) {
+						player->m_bricks = *m_pCarCreationData[0x2d];
 					}
 					else {
-						player->m_car = *(sBrickCreationWrapper*) gTheGameManager.m_pStoryManager->GetCarCreationData(i != 0, ((sGfRace*) gpRaceData)->m_worldID);
+						player->m_bricks = *(sBrickCreationWrapper*) gTheGameManager.m_pStoryManager->GetCarCreationData(i != 0, gpRaceData->m_worldID);
 					}
 				}
 			}
 		}
 		else if (type == 2) {
-			player->m_car = *m_pCarCreationData[models[i]];
-			player->m_color = colors[i];
+			player->m_bricks = *m_pCarCreationData[models[i]];
+			player->m_character = colors[i];
 		}
 		else if (type == 4) {
-			int src = player->m_unk0x18 & 3;
-			player->m_car = GfPlayer(src)->m_car;
-			player->m_color = GfPlayer(src)->m_color;
+			int src = player->m_ghostMode & 3;
+			player->m_bricks = gpRaceData->m_racerData[src].m_bricks;
+			player->m_character = gpRaceData->m_racerData[src].m_character;
 		}
 	}
 }
@@ -1235,17 +1227,17 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 	static int XalaxRacerNPCs[8] = { 53, 54, 55, 56, 57, 58, 59, 60 };
 
 	cGfG554494* characters = (cGfG554494*) gTheGameManager.m_pBodypartManager;
-	int base = FirstCarsPerWorld[((sGfRace*) gpRaceData)->m_worldID];
-	int count = NumCarsPerWorld[((sGfRace*) gpRaceData)->m_worldID];
+	int base = FirstCarsPerWorld[gpRaceData->m_worldID];
+	int count = NumCarsPerWorld[gpRaceData->m_worldID];
 	int i;
-	for (i = 0; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
-		if (GfPlayer(i)->m_type == 2) {
+	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		if (gpRaceData->m_racerData[i].m_controlType == 2) {
 			sCharacterInfo* pc = &p_characters[i];
 			int* pm = &p_models[i];
 			int index;
-			switch (((sGfRace*) gpRaceData)->m_worldID) {
+			switch (gpRaceData->m_worldID) {
 			case 2:
-				if (((sGfRace*) gpRaceData)->m_raceType == tRaceTypeAdventureRace && ((sGfRace*) gpRaceData)->m_trackID == 5) {
+				if (gpRaceData->m_raceType == tRaceTypeAdventureRace && gpRaceData->m_trackID == 5) {
 					index = 0x1f;
 				}
 				else {
@@ -1253,7 +1245,7 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 				}
 				break;
 			case 4:
-				if (((sGfRace*) gpRaceData)->m_raceType == tRaceTypeAdventureRace && ((sGfRace*) gpRaceData)->m_trackID == 5) {
+				if (gpRaceData->m_raceType == tRaceTypeAdventureRace && gpRaceData->m_trackID == 5) {
 					index = 0x35;
 				}
 				else {
@@ -1261,8 +1253,8 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 				}
 				break;
 			default:
-				if (((sGfRace*) gpRaceData)->m_raceType == tRaceTypeAdventureRace) {
-					switch (((sGfRace*) gpRaceData)->m_trackID) {
+				if (gpRaceData->m_raceType == tRaceTypeAdventureRace) {
+					switch (gpRaceData->m_trackID) {
 					default:
 						index = 8;
 						break;
@@ -1296,17 +1288,14 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 		}
 	}
 
-	if (((sGfRace*) gpRaceData)->m_worldID != 3 || !(m_pCheatDetector->m_active & 0x200)) {
+	if (gpRaceData->m_worldID != 3 || !(m_pCheatDetector->m_active & 0x200)) {
 		return 0;
 	}
 
 	sCharacterInfo color;
-	color.m_headID = 0;
-	color.m_faceID = 0;
-	color.m_legsID = color.m_torsoID = 0;
 	characters->GetCharacterInfo(g_unk0x543734[5].m_name, color);
-	for (i = 0; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
-		if (GfPlayer(i)->m_type == 1) {
+	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
+		if (gpRaceData->m_racerData[i].m_controlType == 1) {
 			p_characters[i] = color;
 			p_models[i] = 0x1a;
 		}
@@ -1465,7 +1454,7 @@ void cSecondaryManager::LoadGame()
 {
 	m_secState = tSSSave;
 	m_loadSaveState = tSecLSBegin;
-	if (((sGfRace*) gpRaceData)->m_adventureMode) {
+	if (gpRaceData->m_adventureMode) {
 		gTheGameManager.m_pStoryManager->FUN_00411740();
 	}
 
@@ -1600,7 +1589,7 @@ void cSecondaryManager::StartCharacterBuilder(int p_player)
 void cSecondaryManager::StartCarBuilder(int p_player, int p_b)
 {
 	int flag = 1;
-	if (((sGfRace*) gpRaceData)->m_adventureMode && p_b) {
+	if (gpRaceData->m_adventureMode && p_b) {
 		flag = 0;
 	}
 
@@ -1994,11 +1983,11 @@ void cSecondaryManager::StartTheRace(int p_a)
 // FUNCTION: LEGORACERS2 0x42a7e0
 sGfRaceCar* cSecondaryManager::InformRaceHasFinished()
 {
-	sGfRace* race = ((sGfRace*) gpRaceData);
+	sRaceData* race = gpRaceData;
 	sGfRaceCar* result = 0;
 	int i;
-	for (i = 0; i < race->m_unk0x18; i++) {
-		sGfRaceCar* car = race->m_unk0x28[i];
+	for (i = 0; i < race->m_numberOfRacers; i++) {
+		sGfRaceCar* car = (sGfRaceCar*) race->m_pRacer[i];
 		if (car->m_unk0x120->m_unk0x3c == 1) {
 			result = car;
 			break;
@@ -2007,11 +1996,11 @@ sGfRaceCar* cSecondaryManager::InformRaceHasFinished()
 
 	switch (race->m_raceType) {
 	case tRaceTypeLeague:
-		if (race->m_gameType != tGameTypeNetwork && result == race->m_unk0x28[0]) {
-			race->m_unk0x1a74 = race->m_unk0x1a74 + 1;
+		if (race->m_gameType != tGameTypeNetwork && result == (sGfRaceCar*) race->m_pRacer[0]) {
+			race->m_numLeagueWins = race->m_numLeagueWins + 1;
 		}
 
-		((sGfRace*) gpRaceData)->m_unk0x1a70++;
+		gpRaceData->m_currLeagueRace++;
 		break;
 	case tRaceTypeAdventureRace:
 		gTheGameManager.m_pStoryManager->InformRaceResult((sUnk0x554474Sub0x70*) result);

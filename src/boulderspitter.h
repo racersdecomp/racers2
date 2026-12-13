@@ -16,21 +16,12 @@ extern char g_unk0x553888[]; // 4 bytes, empty name
 // an inline Set - its `this` is computed before the temporaries and held across their constructors
 // (0x46f740: `lea ebp,[ebx+0x58]` before the first String24 call; b103).
 // SIZE 0x60
-struct sObjectDescMember {
-	void Set(unsigned int p_flags, const String24& p_name, const String24& p_parentName)
+struct sObjectDescMember : public sInitCObject {
+	sObjectDescMember(const cObjectControl& p_state, const char* p_name, const char* p_parentName)
+		: sInitCObject(p_state, &String24(p_name), &String24(p_parentName))
 	{
-		m_flags = p_flags;
-		*(String24*) m_name = p_name;
-		*(String24*) m_parentName = p_parentName;
-	}
-	sObjectDescMember(unsigned int p_flags, const char* p_name, const char* p_parentName)
-	{
-		Set(p_flags, String24(p_name), String24(p_parentName));
 	}
 
-	unsigned int m_flags;       // 0x00
-	char m_name[0x18];          // 0x04
-	char m_parentName[0x18];    // 0x1c
 	sPlacementDesc m_placement; // 0x34
 	char m_unk0x5c[4];          // 0x5c
 };

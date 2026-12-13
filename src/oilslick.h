@@ -5,7 +5,7 @@
 #include "quadprim.h"
 
 // What the oil slick's owner (the racer that dropped it) looks like from here. Provisional.
-// 0x4c4200 is cTerrain2::GetSupportPoint (the race terrain, gpRaceData->m_unk0x48).
+// 0x4c4200 is cTerrain2::GetSupportPoint (the race terrain, gpRaceData->m_pBaseTerrain).
 
 class cOilOwnerPart {
 public:

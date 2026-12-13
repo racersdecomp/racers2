@@ -59,9 +59,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x451c60
 	virtual cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		if ((((sObjectDesc*) p_desc)->m_flags & 4) != 4) {
-			((sObjectDesc*) p_desc)->m_flags |= 4;
-		}
+		((sObjectDesc*) p_desc)->m_flags.FUN_inline_SetFlag(4);
 
 		return new cThePits((sObjectDesc*) p_desc);
 	}

@@ -453,7 +453,7 @@ void cFoyerManager::DoScreenFade(int p_nextState)
 // FUNCTION: LEGORACERS2 0x43aba0
 void cFoyerManager::FreezePlayers(int p_freeze)
 {
-	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
+	for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 		m_unk0x64->FreezePlayer(p_freeze);
 	}
 

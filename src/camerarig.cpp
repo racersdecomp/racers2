@@ -366,10 +366,10 @@ void cScriptActor::SetupPodiumActor()
 {
 	sCamParams* params = gpRaceData;
 	int want = (m_mode != 7) + 2;
-	int count = params->m_count;
+	int count = params->m_numberOfRacers;
 
 	for (int i = 0; i < count; i++) {
-		cLegoNormalRacer* player = (cLegoNormalRacer*) params->m_players[i];
+		cLegoNormalRacer* player = (cLegoNormalRacer*) params->m_pRacer[i];
 
 		if (player->m_unk0x120->GetRacePosition() == want) {
 			m_owner = player->m_unk0x1f4->m_unk0x64;

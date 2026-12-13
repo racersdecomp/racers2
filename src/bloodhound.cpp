@@ -344,7 +344,7 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 {
 	if (m_unk0x4cc == 0) {
 		p_direction = 1;
-	} else if (p_direction == 0 && gpRaceData->m_count <= 2) {
+	} else if (p_direction == 0 && gpRaceData->m_numberOfRacers <= 2) {
 		return;
 	}
 	unsigned int flags = m_unk0x190->GetEdgeControlData(0)->m_unk0x04;
@@ -362,19 +362,19 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 	} else {
 		index = m_unk0x190->m_unk0x120->GetRacePosition();
 	}
-	sGameState* state = gpRaceData;
-	int remaining = state->m_count;
+	sRaceData* state = gpRaceData;
+	int remaining = state->m_numberOfRacers;
 	int steps = remaining;
 	do {
 		index += p_direction;
 		if (index < 1) {
-			index = state->m_count;
-		} else if (index > state->m_count) {
+			index = state->m_numberOfRacers;
+		} else if (index > state->m_numberOfRacers) {
 			index = 1;
 		}
 		steps--;
-		for (int i = 0; i < state->m_count; i++) {
-			cLegoRacer* racer = state->m_players[i];
+		for (int i = 0; i < state->m_numberOfRacers; i++) {
+			cLegoRacer* racer = state->m_pRacer[i];
 			if (racer->m_unk0x120->GetRacePosition() == index) {
 				if (racer != m_unk0x190 && racer->m_unk0xdc == 1) {
 					if (racer->IsStealthy() == 0) {
@@ -655,7 +655,7 @@ void cBloodhoundBody::FUN_00483460(sContact* p_contact, int p_unused)
 	if (MISSILE == other) {
 		other = p_contact->m_shapeB->m_owner;
 	}
-	if (other == gpRaceData->m_unk0x48 || other->m_pPhysicsObject->GetPhysicsGroup() == 0 || other->m_pPhysicsObject->GetPhysicsGroup() >= 0x400) {
+	if (other == gpRaceData->m_pBaseTerrain || other->m_pPhysicsObject->GetPhysicsGroup() == 0 || other->m_pPhysicsObject->GetPhysicsGroup() >= 0x400) {
 		MISSILE->m_unk0x188 = 5;
 		other->ProcessMessage(LRMSG_HitByBloodhound, MISSILE);
 	}

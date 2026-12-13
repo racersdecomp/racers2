@@ -91,10 +91,10 @@ void cGameManager::InitialiseGameData()
 	}
 
 	for (int n = 0; n < 2; n++) {
-		m_gameData.m_storedCharacters[n].m_unk0x0c = -1;
-		m_gameData.m_storedCharacters[n].m_unk0x08 = -1;
-		m_gameData.m_storedCharacters[n].m_unk0x04 = -1;
-		m_gameData.m_storedCharacters[n].m_unk0x00 = -1;
+		m_gameData.m_storedCharacters[n].m_legsID = -1;
+		m_gameData.m_storedCharacters[n].m_torsoID = -1;
+		m_gameData.m_storedCharacters[n].m_faceID = -1;
+		m_gameData.m_storedCharacters[n].m_headID = -1;
 	}
 
 	PlayMusic(0, -1);
@@ -115,10 +115,10 @@ void cGameManager::InitialiseRaceData()
 	m_raceData.m_currentDifficulty = 1.0f;
 	m_raceData.m_catchUp = 0;
 	for (int i = 0; i < 8; i++) {
-		m_raceData.m_racers[i] = 0;
+		m_raceData.m_pRacer[i] = 0;
 	}
 
-	m_raceData.m_baseTerrain = 0;
+	m_raceData.m_pBaseTerrain = 0;
 	m_raceData.m_viewportSetup = tViewportSingle;
 	m_raceData.m_numLeagueRaces = 0;
 	m_raceData.m_currLeagueRace = 0;
@@ -128,35 +128,34 @@ void cGameManager::InitialiseRaceData()
 void cGameManager::InitialiseInitRaceData()
 {
 	for (int i = 0; i < 8; i++) {
-		sGamePlayerSlot* slot = &gpRaceData->m_slots[i];
-		slot->m_unk0x00 = i;
-		slot->m_unk0x04 = -1;
-		slot->m_unk0x08 = 1;
-		slot->m_unk0x0c = 2;
-		slot->m_unk0x10 = -1;
-		slot->m_unk0x14 = i + 1;
-		slot->m_unk0x18 = 0;
-		slot->m_unk0x1c = 0;
+		sInitRacerData* slot = &gpRaceData->m_racerData[i];
+		slot->m_racerID = i;
+		slot->m_networkID = -1;
+		slot->m_racerType = 1;
+		slot->m_controlType = 2;
+		slot->m_camera = -1;
+		slot->m_startGridPos = i + 1;
+		slot->m_ghostMode = 0;
+		slot->m_forceFeedback = 0;
 		if (i == 0) {
-			slot->m_unk0x18 = 9;
+			slot->m_ghostMode = 9;
 		}
 
-		cBrickManager::LoadInCarCreationData(sFileName(DefaultCarNames[i]), &slot->m_unk0x20);
-		slot->m_unk0x314 = FUN_inline_Vec3(0.0f, 0.1f, -0.4f); // SeatPos
-		slot->m_unk0x320 = &WheelData;
+		cBrickManager::LoadInCarCreationData(sFileName(DefaultCarNames[i]), &slot->m_bricks);
+		slot->m_seatPos = FUN_inline_Vec3(0.0f, 0.1f, -0.4f);
+		slot->m_pWheelData = &WheelData;
 		// Character: a cleared local copied in (the original's `lea eax,[esi+0x324]; mov ecx,eax` struct-copy
 		// destination; PS2 store order). op50.
-		sInt4 character;
-		character.FUN_inline_Clear();
-		slot->m_unk0x324 = character;
-		slot->m_unk0x334 = 1;
-		slot->m_unk0x338 = 0.0f;
-		slot->m_unk0x33c = 0.0f;
-		slot->m_unk0x340 = 0.0f;
+		sCharacterInfo character;
+		slot->m_character = character;
+		slot->m_male = 1;
+		slot->m_wheelUpgrade = 0.0f;
+		slot->m_shieldUpgrade = 0.0f;
+		slot->m_engineUpgrade = 0.0f;
 	}
 
-	gpRaceData->m_slots[0].m_unk0x0c = 1;
-	gpRaceData->m_slots[0].m_unk0x10 = 0;
+	gpRaceData->m_racerData[0].m_controlType = 1;
+	gpRaceData->m_racerData[0].m_camera = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x40ad30

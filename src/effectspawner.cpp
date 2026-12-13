@@ -384,7 +384,7 @@ void cExplosionManager::InitiateSmokingDebris(const Vector& p_pos, float p_a, in
 
 	if (cRandom::GetRandomWrapper()->m_unk0x48 != 0) {
 		if (m_rockMapped == 0) {
-			cTerrain2* terrain = gpRaceData->m_unk0x48;
+			cTerrain2* terrain = gpRaceData->m_pBaseTerrain;
 			m_rockMapped = 1;
 			if (terrain != 0) {
 				int id = terrain->m_unk0x4a58;

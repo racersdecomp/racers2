@@ -297,12 +297,12 @@ void cLegoWorld::InitialiseObject()
 		next += descSize;
 
 		int drop = !strcmp(header->m_name.m_name, "cAIQuad") ||
-			((((sObjectDesc*) dst)->m_flags & 0xc000000) && gpRenderer->m_detailLevel <= 1);
+			(((sObjectDesc*) dst)->m_flags.EyeCandyness && gpRenderer->m_detailLevel <= 1);
 		if (drop) {
-			((sObjectDesc*) dst)->m_flags |= 0x1000000;
+			((sObjectDesc*) dst)->m_flags.StripInGame = 1;
 		}
 		else {
-			((sObjectDesc*) dst)->m_flags &= ~0x1000000;
+			((sObjectDesc*) dst)->m_flags.StripInGame = 0;
 			keptSize += descSize + sizeof(sObjectRecordHeader) + sizeof(int);
 		}
 	}
@@ -318,7 +318,7 @@ void cLegoWorld::InitialiseObject()
 		sObjectDesc* desc = (sObjectDesc*) next;
 		next += descSize;
 
-		if (desc->m_flags & 0x1000000) {
+		if (desc->m_flags.StripInGame) {
 			skippedSize += descSize + sizeof(sObjectRecordHeader) + sizeof(int);
 			continue;
 		}
@@ -391,7 +391,7 @@ void cLegoWorld::LoadLayerMask(const String24& p_name, int p_a)
 	for (int i = 0; i < m_numRecords; i++) {
 		sObjectDesc* desc = &m_records[i]->m_desc;
 
-		unsigned char layer = desc->m_flags >> 5;
+		unsigned char layer = desc->m_flags.LayerNumber;
 		if (mask.IsLayerOn(layer)) {
 			const String24& name = m_records[i]->m_header.m_name;
 			m_objects[m_numObjects] = g_objectFactoryList.ObjectFactory(

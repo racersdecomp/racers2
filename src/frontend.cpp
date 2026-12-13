@@ -459,11 +459,11 @@ eMenuReturnType cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sE
 				break;
 			case tYesNoSubMenuTaskLeagueConfirm:
 				if (m_lastYesNoMenuResult != 0) {
-					gpRaceData->m_unk0x1a70[0] = 0;
-					gpRaceData->m_unk0x1a70[1] = 0;
-					gpRaceData->m_worldID = gpRaceData->m_kind[0];
-					gpRaceData->m_trackID = gpRaceData->m_item[0];
-					gpRaceData->m_numberOfLaps = gpRaceData->m_value[0];
+					gpRaceData->m_currLeagueRace = 0;
+					gpRaceData->m_numLeagueWins = 0;
+					gpRaceData->m_worldID = gpRaceData->m_leagueWorldIDs[0];
+					gpRaceData->m_trackID = gpRaceData->m_leagueTrackIDs[0];
+					gpRaceData->m_numberOfLaps = gpRaceData->m_leagueNumLaps[0];
 					FinishMenu(1);
 					m_menuReturnVal = tMenuReturnRace;
 				} else {
@@ -728,10 +728,10 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 		title->SetText(id, 9, 0);
 		title->SetScale(g_unk0x5302ac);
 		title->SetPosition(*((sVec2*) &at), -1);
-		sGameState* state = gpRaceData;
+		sRaceData* state = gpRaceData;
 		int index = state->m_worldID;
 		if (state->m_raceType == tRaceTypeLeague) {
-			index = state->m_kind[state->m_unk0x1a70[0]];
+			index = state->m_leagueWorldIDs[state->m_currLeagueRace];
 		}
 		tex = *table->FUN_inline_Entry(0x106 + index);
 		ext = sVec2(0.125f, 0.16666667f);
@@ -768,7 +768,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 		break;
 	}
 	case 0x1e: {
-		sGameState* state = gpRaceData;
+		sRaceData* state = gpRaceData;
 		tex = *table->FUN_inline_Entry(0x106 + state->m_worldID);
 		ext = sVec2(0.125f, 0.16666667f);
 		yoff = 0.0f;
@@ -1531,12 +1531,12 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[4]->SetText(0x11c, 0, 0);
 		m_texts[5]->SetText(6, 0, 0);
 		m_texts[8]->SetText(0xa8, 0, 0);
-		if (gpRaceData->m_unk0x1a6c == 0) {
+		if (gpRaceData->m_numLeagueRaces == 0) {
 			m_greyedOutOptions[0] = 1;
 			m_greyedOutOptions[2] = 1;
 			m_greyedOutOptions[3] = 1;
 			p_selected = 1;
-		} else if (gpRaceData->m_unk0x1a6c >= 10) {
+		} else if (gpRaceData->m_numLeagueRaces >= 10) {
 			m_greyedOutOptions[1] = 1;
 			m_greyedOutOptions[4] = 1;
 			p_selected = 0;
@@ -1607,7 +1607,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_menuHasTab = 1;
 		int car = gpRaceData->m_worldID;
 		if (gpRaceData->m_raceType == tRaceTypeLeague) {
-			car = gpRaceData->m_kind[gpRaceData->m_unk0x1a70[0]];
+			car = gpRaceData->m_leagueWorldIDs[gpRaceData->m_currLeagueRace];
 		}
 		int count = 5;
 		int base;
@@ -1659,10 +1659,10 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		if (number != 0) {
 			int car;
 			int level;
-			sGameState* state = gpRaceData;
+			sRaceData* state = gpRaceData;
 			if (state->m_raceType == tRaceTypeLeague) {
-				car = state->m_kind[state->m_unk0x1a70[0]];
-				level = state->m_item[state->m_unk0x1a70[0]];
+				car = state->m_leagueWorldIDs[state->m_currLeagueRace];
+				level = state->m_leagueTrackIDs[state->m_currLeagueRace];
 			} else {
 				car = state->m_worldID;
 				level = state->m_trackID;
@@ -1809,14 +1809,14 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		unsigned int who = ~m_activePlayers & 1;
 		m_texts[0]->SetText((wchar_t*) ((char*) gpGameData + who * 0x14 + 4), 0, 0);
 		m_texts[8]->SetText(0xb7, 0, 0);
-		sFePlayerRec* player = &FE_PLAYERS(gpRaceData)[who];
+		sInitRacerData* player = &gpRaceData->m_racerData[who];
 		cMiniFigSelect* choice = (cMiniFigSelect*) GetMenuItem(10);
 		if (choice != 0) {
 			sVec2 at = m_menuPos;
 			at.m_x = at.m_x + 0.125f;
 			at.m_y = at.m_y + 0.09f;
 			choice->Begin(-1, *((sHudVec2*) &at), 0.5f, 1, 0, 1);
-			choice->AddMiniFig(*((sHudIconEntry*) &player->m_unk0x324));
+			choice->AddMiniFig(*((sHudIconEntry*) &player->m_character));
 			choice->SetCurrMiniFig(0);
 			choice->m_needsMenuBox = 1;
 		}
@@ -1826,7 +1826,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			at.m_x = at.m_x - 0.1f;
 			at.m_y = at.m_y - 0.06f;
 			blob->Begin(-1, *((sHudVec2*) &at), 0.5f, 1, 1, 1);
-			blob->AddCar((sCarBrickData*) player->m_unk0x20);
+			blob->AddCar((sCarBrickData*) &player->m_bricks);
 			blob->SetCurrCar(0);
 			blob->m_needsMenuBox = 1;
 		}
@@ -2027,7 +2027,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			}
 		}
 		if (gpRaceData->m_raceType == tRaceTypeLeague) {
-			if (gpRaceData->m_unk0x1a70[0] < gpRaceData->m_unk0x1a6c) {
+			if (gpRaceData->m_currLeagueRace < gpRaceData->m_numLeagueRaces) {
 				m_texts[0]->SetText(0x13f, 0, 0);
 			}
 			cPostRaceInfo* page = (cPostRaceInfo*) GetMenuItem(2);
@@ -2559,8 +2559,8 @@ int cMenuManager::SelectMenuItem()
 				gpRaceData->m_raceType = tRaceTypeLeague;
 				m_nextActivePlayers = 1;
 				PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
-				gpRaceData->m_unk0x1a6c = 0;
-				gpRaceData->m_unk0x1a70[0] = 0;
+				gpRaceData->m_numLeagueRaces = 0;
+				gpRaceData->m_currLeagueRace = 0;
 			} else {
 				result = 0;
 				PlayMenuSound(2);
@@ -2732,21 +2732,21 @@ int cMenuManager::SelectMenuItem()
 			}
 			break;
 		case 1:
-			if (gpRaceData->m_unk0x1a6c < 10) {
-				gpRaceData->m_unk0x1a70[0] = gpRaceData->m_unk0x1a6c;
+			if (gpRaceData->m_numLeagueRaces < 10) {
+				gpRaceData->m_currLeagueRace = gpRaceData->m_numLeagueRaces;
 				PushMenu(tMenuChooseWorld, tMenuControlSecondaries, 0);
 			}
 			break;
 		case 2:
-			if (gpRaceData->m_unk0x1a6c > 0) {
+			if (gpRaceData->m_numLeagueRaces > 0) {
 				cLeagueTracks* list = (cLeagueTracks*) pMenuItems[17];
 				if ((m_menuFlags & 1) != 0) {
 					int slot = list->m_selected;
-					gpRaceData->m_unk0x1a6c = gpRaceData->m_unk0x1a6c - 1;
-					while (slot < gpRaceData->m_unk0x1a6c) {
-						gpRaceData->m_kind[slot] = gpRaceData->m_kind[slot + 1];
-						gpRaceData->m_item[slot] = gpRaceData->m_item[slot + 1];
-						gpRaceData->m_value[slot] = gpRaceData->m_value[slot + 1];
+					gpRaceData->m_numLeagueRaces = gpRaceData->m_numLeagueRaces - 1;
+					while (slot < gpRaceData->m_numLeagueRaces) {
+						gpRaceData->m_leagueWorldIDs[slot] = gpRaceData->m_leagueWorldIDs[slot + 1];
+						gpRaceData->m_leagueTrackIDs[slot] = gpRaceData->m_leagueTrackIDs[slot + 1];
+						gpRaceData->m_leagueNumLaps[slot] = gpRaceData->m_leagueNumLaps[slot + 1];
 						slot++;
 					}
 					int changed;
@@ -2756,7 +2756,7 @@ int cMenuManager::SelectMenuItem()
 					SetControlsActive(0);
 				}
 			}
-			if (gpRaceData->m_unk0x1a6c == 0) {
+			if (gpRaceData->m_numLeagueRaces == 0) {
 				Selected(m_depth) = 1;
 				HighlightItem(2, 0);
 				HighlightItem(1, 1);
@@ -2774,10 +2774,10 @@ int cMenuManager::SelectMenuItem()
 			}
 			break;
 		case 3:
-			if (gpRaceData->m_unk0x1a6c > 0) {
+			if (gpRaceData->m_numLeagueRaces > 0) {
 				cLeagueTracks* list = (cLeagueTracks*) pMenuItems[17];
 				if ((m_menuFlags & 1) != 0) {
-					gpRaceData->m_unk0x1a70[0] = list->m_selected;
+					gpRaceData->m_currLeagueRace = list->m_selected;
 					PushMenu(tMenuChooseWorld, tMenuControlSecondaries, 0);
 				} else {
 					list->SetControlsActive(1);
@@ -2787,7 +2787,7 @@ int cMenuManager::SelectMenuItem()
 			}
 			// falls through (as in the original)
 		case 4:
-			if (gpRaceData->m_unk0x1a6c < 10) {
+			if (gpRaceData->m_numLeagueRaces < 10) {
 				int roll[2] = {0, 0};
 				int devices[5] = {0, 0, 0, 0, 0};
 				int i;
@@ -2811,15 +2811,15 @@ int cMenuManager::SelectMenuItem()
 					rng->m_seed = rng->m_seed * rng->m_mul + rng->m_add;
 					roll[i] = ((int) ((((int) rng->m_seed >> 8) & 0xffffff) * n)) >> 24;
 				}
-				gpRaceData->m_kind[gpRaceData->m_unk0x1a6c] = devices[roll[0]];
-				gpRaceData->m_item[gpRaceData->m_unk0x1a6c] = roll[1] + 1;
-				gpRaceData->m_value[gpRaceData->m_unk0x1a6c] =
-					DefaultNumberOfLapsPerTrack[gpRaceData->m_kind[gpRaceData->m_unk0x1a6c] * 5 + gpRaceData->m_item[gpRaceData->m_unk0x1a6c] - 1];
-				gpRaceData->m_unk0x1a6c = gpRaceData->m_unk0x1a6c + 1;
+				gpRaceData->m_leagueWorldIDs[gpRaceData->m_numLeagueRaces] = devices[roll[0]];
+				gpRaceData->m_leagueTrackIDs[gpRaceData->m_numLeagueRaces] = roll[1] + 1;
+				gpRaceData->m_leagueNumLaps[gpRaceData->m_numLeagueRaces] =
+					DefaultNumberOfLapsPerTrack[gpRaceData->m_leagueWorldIDs[gpRaceData->m_numLeagueRaces] * 5 + gpRaceData->m_leagueTrackIDs[gpRaceData->m_numLeagueRaces] - 1];
+				gpRaceData->m_numLeagueRaces = gpRaceData->m_numLeagueRaces + 1;
 				int changed2;
 				((cLeagueTracks*) pMenuItems[17])->Update(changed2, sFeInputClear());
 			}
-			if (gpRaceData->m_unk0x1a6c >= 10) {
+			if (gpRaceData->m_numLeagueRaces >= 10) {
 				Selected(m_depth) = 0;
 				HighlightItem(4, 0);
 				HighlightItem(0, 1);
@@ -2874,7 +2874,7 @@ int cMenuManager::SelectMenuItem()
 				break;
 			}
 			if (gpRaceData->m_raceType == tRaceTypeLeague) {
-				gpRaceData->m_kind[gpRaceData->m_unk0x1a70[0]] = kind;
+				gpRaceData->m_leagueWorldIDs[gpRaceData->m_currLeagueRace] = kind;
 			} else {
 				gpRaceData->m_worldID = kind;
 			}
@@ -2918,8 +2918,8 @@ int cMenuManager::SelectMenuItem()
 			}
 			item = item + 1;
 			if (gpRaceData->m_raceType == tRaceTypeLeague) {
-				kind = gpRaceData->m_kind[gpRaceData->m_unk0x1a70[0]];
-				gpRaceData->m_item[gpRaceData->m_unk0x1a70[0]] = item;
+				kind = gpRaceData->m_leagueWorldIDs[gpRaceData->m_currLeagueRace];
+				gpRaceData->m_leagueTrackIDs[gpRaceData->m_currLeagueRace] = item;
 			} else {
 				kind = gpRaceData->m_worldID;
 				gpRaceData->m_trackID = item;
@@ -2944,9 +2944,9 @@ int cMenuManager::SelectMenuItem()
 		if (item == 0) {
 			if (gpRaceData->m_raceType == tRaceTypeLeague) {
 				SaveMenuData();
-				gpRaceData->m_unk0x1a70[0] = gpRaceData->m_unk0x1a70[0] + 1;
-				if (gpRaceData->m_unk0x1a70[0] > gpRaceData->m_unk0x1a6c) {
-					gpRaceData->m_unk0x1a6c = gpRaceData->m_unk0x1a70[0];
+				gpRaceData->m_currLeagueRace = gpRaceData->m_currLeagueRace + 1;
+				if (gpRaceData->m_currLeagueRace > gpRaceData->m_numLeagueRaces) {
+					gpRaceData->m_numLeagueRaces = gpRaceData->m_currLeagueRace;
 				}
 				RestartMenu(tMenuControlSecondaries, tMenuLeague);
 			} else if (demos->StateMenu(1) != 0) {
@@ -3002,7 +3002,7 @@ int cMenuManager::SelectMenuItem()
 	case 0x20:
 		if (item == 0) {
 			if (gpRaceData->m_raceType == tRaceTypeBonusGame && gpRaceData->m_worldID == 0) {
-				*(sFeProfileCopy*) FE_PLAYERS(gpRaceData)[~(unsigned int) m_activePlayers & 1].m_unk0x20 =
+				*(sFeProfileCopy*) &gpRaceData->m_racerData[~(unsigned int) m_activePlayers & 1].m_bricks =
 					*(sFeProfileCopy*) gTheGameManager.m_pSecondaryManager->m_pCarCreationData[0x2d]; // 0x234
 				PushMenu(tMenuConfirm, tMenuControlSameAsParent, 0);
 			} else {
@@ -3319,8 +3319,8 @@ int cMenuManager::SelectMenuItem()
 	case 0x30:
 		if (item >= 0 && item <= 2) {
 			gTheGameManager.m_pStoryManager->AwardCarBonus(item);
-			if (gpRaceData->m_players[0] != 0) {
-				gpRaceData->m_players[0]->PlaySound(5);
+			if (gpRaceData->m_pRacer[0] != 0) {
+				gpRaceData->m_pRacer[0]->PlaySound(5);
 			}
 			result = 0;
 			FinishMenu(1);
@@ -3443,7 +3443,7 @@ void cMenuManager::SaveMenuData()
 	case 0x1d: {
 		int value = GetNumberValue(0);
 		if (gpRaceData->m_raceType == tRaceTypeLeague) {
-			gpRaceData->m_value[gpRaceData->m_unk0x1a70[0]] = value;
+			gpRaceData->m_leagueNumLaps[gpRaceData->m_currLeagueRace] = value;
 		} else {
 			((int*) gpGameData)[(gpRaceData->m_worldID + 2) * 5 + gpRaceData->m_trackID] = value;
 		}
@@ -3451,19 +3451,19 @@ void cMenuManager::SaveMenuData()
 	}
 	case 0x20: {
 		unsigned int player = ~(unsigned int) m_activePlayers & 1;
-		sFePlayerRec* rec = &FE_PLAYERS(gpRaceData)[player];
-		gpGameData->m_unk0x7f8c[player] = GetMiniFigInfo(0, *(sHudIconEntry*) &rec->m_unk0x324);
-		if (rec->m_unk0x328 < 5) {
-			rec->m_unk0x334 = 1;
+		sInitRacerData* rec = &gpRaceData->m_racerData[player];
+		gpGameData->m_unk0x7f8c[player] = GetMiniFigInfo(0, *(sHudIconEntry*) &rec->m_character);
+		if (rec->m_character.m_faceID < 5) {
+			rec->m_male = 1;
 		} else {
-			rec->m_unk0x334 = 0;
+			rec->m_male = 0;
 		}
 		break;
 	}
 	case 0x21: {
 		unsigned int player = ~(unsigned int) m_activePlayers & 1;
-		sFePlayerRec* rec = &FE_PLAYERS(gpRaceData)[player];
-		int value = GetCCData(0, *(sFrontEndBlob*) rec->m_unk0x20);
+		sInitRacerData* rec = &gpRaceData->m_racerData[player];
+		int value = GetCCData(0, *(sFrontEndBlob*) &rec->m_bricks);
 		if (gpRaceData->m_raceType != tRaceTypeBonusGame || gpRaceData->m_worldID != 0) {
 			gpGameData->m_unk0x7f94[player] = value;
 		}

@@ -84,7 +84,7 @@ class cBonusGameManager;
 inline cUnk0x5544b4* FUN_inline_CarGame() { return (cUnk0x5544b4*) gTheGameManager.m_pBonusGameManager; }
 struct cRaceManager;
 extern char g_unk0x553888[];
-// gpRaceData (terrain.h sGameState) is read as the car type table (0x344-byte entries).
+// gpRaceData (gamemanager.h sRaceData) is read as the car type table (0x344-byte entries).
 
 // Sub-object at cLegoRacer + 0xf8 (unk44ca50.h).
 typedef sUnk0x44cb90 cUnk0x44cb90;

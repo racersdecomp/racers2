@@ -461,9 +461,9 @@ void cWeaponsManager::FindProbabilitySpread(sLegoWeaponProbSpread& p_out, cLegoR
 	default: {
 		int place = ((sPickupRacer*) p_racer)->m_progress->GetRacePosition() - 1;
 		for (i = 0; i < 7; i++) {
-			if (gpRaceData->m_numPlayers <= 4) {
+			if (gpRaceData->m_numberOfRacers <= 4) {
 				p_out.m_prob[i] = gWeaponPercentagesFourRacers[place][i];
-			} else if (gpRaceData->m_numPlayers <= 6) {
+			} else if (gpRaceData->m_numberOfRacers <= 6) {
 				p_out.m_prob[i] = gWeaponPercentagesSixRacers[place][i];
 			} else {
 				p_out.m_prob[i] = gWeaponPercentages[place][i];
