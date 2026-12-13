@@ -262,7 +262,7 @@ public:
 		p.m_x = p_x;
 		p.m_y = p_z;
 		p -= m_origin;
-		// match-only DOUBLE-PAREN: product layers reproduce the original's x87 sum-term order (0x42d5f0)
+		// Every product bracketed once (natural style, op53/op59: not a device; was mis-tagged DOUBLE-PAREN).
 		p_out->m_x = (p.m_x * m_cosTheta) + (p.m_y * m_sinTheta);
 		p_out->m_y = (p.m_x * m_sinTheta) - (p.m_y * m_cosTheta);
 	}

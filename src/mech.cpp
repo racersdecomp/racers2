@@ -15,10 +15,11 @@ static const float c_mechTau = c_mechPi * 2.0f;
 #include "eventnames.h"
 #include "maths.h"
 
-// match-only GUARD-PAD (rule D37): 3 class-static declarations advance the unit's $S counter from 84 to 87, which
-// puts SetupFootsteps' guard where the original has it (between NoName and BlueSound1, 0x56e918). neo1: trimmed
+// match-only GUARD-PAD (rule D35 / D37). It only places SetupFootsteps' once-guard (between NoName and BlueSound1,
+// 0x56e918; valid n include 87, 93, 98, 103, 146, 147, ...; sco9: no G10 score dependence left). neo1: trimmed
 // 33 extraneous $S statics from aisupervisor.h (cinematicmanager.h), mech.h (unk447190.h/minifig.h), and
-// terrain2.h (occlusion.h), shrinking the pad from 29 -> 3. TEMP-HEADER-PAD row in tools/header_pads.tsv.
+// terrain2.h (occlusion.h), moving the unpadded guard from $S117 -> $S84 and shrinking the pad from 29 -> 3
+// ($S84 + 3 = $S87). Remaining 3 statics still unidentified; TEMP-HEADER-PAD row in tools/header_pads.tsv.
 struct sMechGuardPad {
 	static int s_pad00, s_pad01, s_pad02;
 };

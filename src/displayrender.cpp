@@ -101,6 +101,8 @@ sDisplayStats g_unk0x67bc78;
 // end compares of VTable0x140's vertex loops name 0x67bd58).
 // Four bytes at 0x67bd54 that nothing in the exe references: the last static array ends at 0x67bd54 and the
 // next global is at 0x67bd58, so the original declared one more (dead) variable here. DEAD-DEBUG-PAD.
+// sco9: real storage, not a code pad (the original unit's .bss has these bytes). An unused global, or one only
+// compiled-out debug code used; no code refers to it, so its name and type cannot be recovered.
 // GLOBAL: LEGORACERS2 0x67bd54
 int g_unk0x67bd54 = 0;
 
