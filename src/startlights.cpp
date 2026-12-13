@@ -11,6 +11,11 @@
 
 #include <math.h>
 
+// TEMP-HEADER-PAD: 21 static data members raise the unit's $S counter by 21 so LoadStartSounds' guard keeps the
+// original .bss layout (class F at S = -2 / +23 after hsolve3's real cinematicmanager.h + hullmodel.h statics, +2;
+// tools/header_pads.tsv). Shrinks when real declarations reach this unit.
+struct sSlGuardPad { static int s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19, s20; };
+
 // Static initialisers: 0x40eb70 (2 pi, from maths.h), 0x40eb90, 0x40ebc0, 0x40ebf0, 0x40ec10,
 // 0x40ec40 and 0x40ec70 (the cRaceStartPos factory).
 

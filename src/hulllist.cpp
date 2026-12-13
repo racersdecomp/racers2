@@ -11,13 +11,10 @@
 // initialiser of TriList (calls the constructor, then registers the destructor with atexit
 // via 0x508e00). Not annotated.
 
-// Set by the destructor so that it frees the list only once.
-// GLOBAL: LEGORACERS2 0x6fdff4
-unsigned char g_unk0x6fdff4;
-
-// The triangle cell list (a pool of u16 pairs); hullquery.cpp fills and walks it.
+// The triangle cell list (a pool of u16 pairs); hullquery.cpp fills and walks it. A class static (PS2
+// scAABBtree::TriList): VC6 guards a class static's atexit destructor with a once-flag ($S, 0x6fdff4).
 // GLOBAL: LEGORACERS2 0x6fdfd8
-sTriCell TriList;
+sTriCell scAABBtree::TriList;
 
 // Inline: these are the bodies of the dynamic initialiser (0x508da0) and the atexit function
 // (0x508e10), so neither is annotated.
@@ -34,13 +31,9 @@ inline sTriCell::sTriCell()
 
 inline sTriCell::~sTriCell()
 {
-	if (!(g_unk0x6fdff4 & 1)) {
-		g_unk0x6fdff4 |= 1;
-
-		if (m_pool) {
-			cMemorySystem* mm = cMemorySystem::GetMemorySys();
-			mm->FreeMemory(m_pool);
-		}
+	if (m_pool) {
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
+		mm->FreeMemory(m_pool);
 	}
 }
 

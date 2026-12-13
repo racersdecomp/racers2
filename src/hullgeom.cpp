@@ -625,7 +625,7 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 		hi.m_x += ex;
 		hi.m_y += ey;
 		hi.m_z += ez;
-		if (m_unk0x00->Intersect(lo, hi) && m_unk0x00->m_mesh.RayIntersect(*(const Vector*) box, sweep, *(sUnk0x4d81b0*) &p_out, TriList)) {
+		if (m_unk0x00->Intersect(lo, hi) && m_unk0x00->m_mesh.RayIntersect(*(const Vector*) box, sweep, *(sUnk0x4d81b0*) &p_out, scAABBtree::TriList)) {
 			hit = 1;
 		}
 	}
