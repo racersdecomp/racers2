@@ -824,7 +824,7 @@ void FUN_004dddc0(const Vector* p_angles, float* p_out)
 	p_out[2] = sy;
 	p_out[4] = (sysx * cz) + (sz * cx);
 	p_out[5] = (cz * cx) - (sysx * sz);
-	p_out[6] = -(cy * c);
+	p_out[6] = (((-(cy * c)))); // UNSURE-PAREN: macro-like paren layers (x87 pseudo count) keep the store order
 	p_out[8] = (sz * c) - (sycx * cz);
 	p_out[9] = (sycx * sz) + (cz * c);
 	p_out[10] = cy * cx;
@@ -2104,6 +2104,13 @@ inline void cDisplay::FUN_inline_SetStageTexture(int p_stage, int p_index)
 	}
 }
 
+// TEMP-HEADER-PAD: bss-order ($S guard bucket of VTable0x140's statics; see tools/header_pads.tsv)
+struct sTempHeaderPadGuard {
+	static int m_pad0;
+	static int m_pad1;
+	static int m_pad2;
+};
+
 // FUNCTION: LEGORACERS2 0x4e0db0
 void cDisplay::RenderPolygon(sPrimitive* p_prim)
 {
@@ -2172,7 +2179,7 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 		}
 		break;
 	case 4: {
-		static sScreenVertex tlVerts[3];
+		static sScreenVertex flatVerts[3];
 		if (p_prim->m_flags & 0x80) {
 			FUN_inline_SetStageTexture(0, p_prim->m_texture);
 		}
@@ -2183,15 +2190,15 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 		FUN_inline_SetFormat(0, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
 		for (i = 0; i < 3; i++) {
 			sPrimVertex* in = &p_prim->m_vertices[i];
-			tlVerts[i].m_x = in->m_x;
-			tlVerts[i].m_y = in->m_y;
-			tlVerts[i].m_z = (1.0f - m_transforms.m_unk0x240 / in->m_z) * m_transforms.m_matrices[3].m_m[10];
-			tlVerts[i].m_rhw = 1.0f / in->m_z;
-			tlVerts[i].m_colour = in->m_colour;
-			tlVerts[i].m_u = in->m_u;
-			tlVerts[i].m_v = in->m_v;
+			flatVerts[i].m_x = in->m_x;
+			flatVerts[i].m_y = in->m_y;
+			flatVerts[i].m_z = (1.0f - m_transforms.m_unk0x240 / in->m_z) * m_transforms.m_matrices[3].m_m[10];
+			flatVerts[i].m_rhw = 1.0f / in->m_z;
+			flatVerts[i].m_colour = in->m_colour;
+			flatVerts[i].m_u = in->m_u;
+			flatVerts[i].m_v = in->m_v;
 		}
-		m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, tlVerts, sizeof(sScreenVertex));
+		m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, flatVerts, sizeof(sScreenVertex));
 		return;
 	}
 	case 5: {

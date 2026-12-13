@@ -231,7 +231,7 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `g10budget.py` - BEFORE a header edit: which symbol-count changes are free and which functions a given change puts at risk.
 - `g10hdr.py` - before landing a HEADER change: which functions in other units it disturbs.
 - `g10predict.py` - file-context ties (rule G10) measured, predicted and solved for one unit.
-- `hdrfaith.py` - header faithfulness against the PS2 symbols (class member sets); `--sigs` diffs compiled signatures (our PDB) with PS2 params / const.
+- `hdrfaith.py` - header faithfulness against the PS2 symbols (class member sets); `--sigs` diffs compiled signatures (our PDB) with PS2 params / const. `--files` lists placement and header-vs-.cpp differences.
 - `g10solve.py` - G10 edit search with per-gap symbol numbers; `--system` hands the header system to `g10system.py`.
 - `g10system.py` - the G10 headers as a SYSTEM: classes, observed table, and what a planned header change does (`--plan`, `--diff`).
 - `g10watch.py` - state of the G10 / S watch list between two reccmp JSONs.
