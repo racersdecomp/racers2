@@ -64,7 +64,6 @@ sInitGeneralMobile myGenMobInit = sInitGeneralMobile(sInitCObject(sObjectFlags(2
 // FUNCTION: LEGORACERS2 0x495d30
 void cBonusPickup::InitialiseObject()
 {
-	Vector tmp;
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		sFileName name(g_unk0x5544b4->m_pickupModel);
 		myGenMobInit.m_model = name;
@@ -73,7 +72,7 @@ void cBonusPickup::InitialiseObject()
 		m_unk0x184 = child;
 		child->m_flags.m_bit22 = 1;
 
-		tmp = *GetPos();
+		Vector tmp = *GetPos();
 		tmp.m_y += 0.5f;
 		SetPos(tmp);
 	}
@@ -87,8 +86,8 @@ void cBonusPickup::InitialiseObject()
 	cGeneralMobile::InitialiseObject();
 
 	cTerrain2* bounds = gpRaceData->m_unk0x48;
-	m_unk0x1ac = *bounds->GetPmin(&tmp);
-	m_unk0x1b8 = *bounds->GetPmax(&tmp);
+	m_unk0x1ac = bounds->GetPmin();
+	m_unk0x1b8 = bounds->GetPmax();
 }
 
 // FUNCTION: LEGORACERS2 0x495e80

@@ -597,13 +597,12 @@ void cBonusGameManager::InitMapHUDItems()
 	*(sVec2*) &m_mapOrigin.m_x = *config->GetHUDPosition(0x41);
 	*(sVec2*) &m_mapSize.m_x = *config->GetHUDPosition(0x42);
 
-	Vector extent;
-	cTerrain2* bounds;
+		cTerrain2* bounds;
 	bounds = gpRaceData->m_unk0x48;
-	m_terrainMinx = bounds->GetPmin(&extent)->m_x;
-	m_terrainMinz = bounds->GetPmin(&extent)->m_z;
-	m_invTerrainSizex = 1.0f / (bounds->GetPmax(&extent)->m_x - m_terrainMinx);
-	m_invTerrainSizez = 1.0f / (bounds->GetPmax(&extent)->m_z - m_terrainMinz);
+	m_terrainMinx = bounds->GetPmin().m_x;
+	m_terrainMinz = bounds->GetPmin().m_z;
+	m_invTerrainSizex = 1.0f / (bounds->GetPmax().m_x - m_terrainMinx);
+	m_invTerrainSizez = 1.0f / (bounds->GetPmax().m_z - m_terrainMinz);
 	LoadPickups();
 }
 

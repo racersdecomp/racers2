@@ -97,30 +97,24 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, Vector* p_out)
 
 // The terrain's lowest corner.
 // FUNCTION: LEGORACERS2 0x4c4140
-Vector* cTerrain2::GetPmin(Vector* p_out) const
+Vector cTerrain2::GetPmin() const
 {
 	cTerrain2* terrain = (cTerrain2*) this;
 	float z = (float) -((terrain->m_height + 1) / 2) * terrain->m_scaleZ;
 	float y = (float) terrain->m_unk0x16c * terrain->m_scaleY;
 	float x = (float) -((terrain->m_width + 1) / 2) * terrain->m_scaleX;
-	p_out->m_x = x;
-	p_out->m_y = y;
-	p_out->m_z = z;
-	return p_out;
+	return Vector(x, y, z);
 }
 
 // The terrain's highest corner.
 // FUNCTION: LEGORACERS2 0x4c41a0
-Vector* cTerrain2::GetPmax(Vector* p_out) const
+Vector cTerrain2::GetPmax() const
 {
 	cTerrain2* terrain = (cTerrain2*) this;
 	float z = (float) ((terrain->m_height + 1) / 2) * terrain->m_scaleZ;
 	float y = (float) terrain->m_unk0x170 * terrain->m_scaleY;
 	float x = (float) ((terrain->m_width + 1) / 2) * terrain->m_scaleX;
-	p_out->m_x = x;
-	p_out->m_y = y;
-	p_out->m_z = z;
-	return p_out;
+	return Vector(x, y, z);
 }
 
 // The terrain surface under a point: p_a gets the point moved onto the surface, p_b the surface

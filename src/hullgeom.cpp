@@ -99,7 +99,7 @@ void FUN_004f91b0(float* p_max, float* p_point)
 }
 
 // FUNCTION: LEGORACERS2 0x4f91f0
-Vector* scShape::GetPmin(Vector* p_out) const
+Vector scShape::GetPmin() const
 {
 	Vector min;
 	min.m_x = 1e8f;
@@ -125,14 +125,13 @@ Vector* scShape::GetPmin(Vector* p_out) const
 		FUN_004f9170((float*) &min, (float*) &corner);
 	}
 	if (m_unk0x04) {
-		FUN_004f9170((float*) &min, (float*) m_unk0x04->FUN_004faf20((int) &corner));
+		FUN_004f9170((float*) &min, (float*) &m_unk0x04->GetPmin());
 	}
-	*p_out = min;
-	return p_out;
+	return min;
 }
 
 // FUNCTION: LEGORACERS2 0x4f9340
-Vector* scShape::GetPmax(Vector* p_out) const
+Vector scShape::GetPmax() const
 {
 	Vector max;
 	max.m_x = -1e8f;
@@ -158,10 +157,9 @@ Vector* scShape::GetPmax(Vector* p_out) const
 		FUN_004f91b0((float*) &max, (float*) &corner);
 	}
 	if (m_unk0x04) {
-		FUN_004f91b0((float*) &max, (float*) m_unk0x04->FUN_004faf40((int) &corner));
+		FUN_004f91b0((float*) &max, (float*) &m_unk0x04->GetPmax());
 	}
-	*p_out = max;
-	return p_out;
+	return max;
 }
 
 // Allocates the parts: p_a spheres, p_b boxes, p_c a hull, p_d an owner instance.

@@ -134,8 +134,8 @@ public:
 	int ByteAlloc();         // PS2, unreferenced (no PC code)
 
 	void Reset();
-	Vector* GetPmin(Vector* p_out) const; // minimum corner
-	Vector* GetPmax(Vector* p_out) const; // maximum corner
+	Vector GetPmin() const; // minimum corner
+	Vector GetPmax() const; // maximum corner
 	void Allocate(int p_a, int p_b, int p_c, int p_d);
 	int Intersect(scShape* p_other);                          // contacts with another model
 	int Intersect(scSphere& p_sphere);                              // contacts with a sphere (in this model's frame)

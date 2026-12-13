@@ -53,17 +53,15 @@ void scTerrain::Build(cTerrain2* p_owner)
 }
 
 // FUNCTION: LEGORACERS2 0x4faf20
-int scTerrain::FUN_004faf20(int p_out)
+Vector scTerrain::GetPmin() const
 {
-	m_unk0x00->GetPmin((Vector*) p_out);
-	return p_out;
+	return m_unk0x00->GetPmin();
 }
 
 // FUNCTION: LEGORACERS2 0x4faf40
-int scTerrain::FUN_004faf40(int p_out)
+Vector scTerrain::GetPmax() const
 {
-	m_unk0x00->GetPmax((Vector*) p_out);
-	return p_out;
+	return m_unk0x00->GetPmax();
 }
 
 // FUNCTION: LEGORACERS2 0x4faf60

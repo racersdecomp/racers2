@@ -170,8 +170,8 @@ public:
 	virtual int GetObjectSize() { return 0; }
 
 	int GetCornerPoints(int p_x, int p_z, Vector* p_out);             // the four corners of a cell
-	Vector* GetPmin(Vector* p_out) const;  // 0x4c4140 bounds minimum (terrainquery.cpp)
-	Vector* GetPmax(Vector* p_out) const;  // 0x4c41a0 bounds maximum
+	Vector GetPmin() const;            // 0x4c4140 bounds minimum (terrainquery.cpp)
+	Vector GetPmax() const;            // 0x4c41a0 bounds maximum
 	int GetSupportPoint(const Vector& p_pos, Vector& p_a, Vector& p_b); // 0x4c4200 the terrain surface under a point
 	void BuildCollisionTerrain(scTerrain& p_hull, const Vector& p_centre, float p_radius);  // 0x4c4cb0
 	int RayOccluded(const Vector& p_a, const Vector& p_end, float& p_t, Vector& p_out1, Vector& p_out2); // 0x4d6160 (occlusion.cpp)
