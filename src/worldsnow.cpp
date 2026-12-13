@@ -17,13 +17,6 @@
 
 
 
-// Vector sum with the first operand copied by value (the original copies it into a temporary first).
-inline Vector FUN_inline_SnowAdd(Vector p_a, const Vector& p_b)
-{
-	p_a += p_b;
-	return p_a;
-}
-
 
 // A flake colour: one intensity byte as alpha and grey (the original stores the alpha byte first, PS2 too).
 inline cBGRA FUN_inline_FlakeColour(unsigned char p_value)
@@ -32,18 +25,6 @@ inline cBGRA FUN_inline_FlakeColour(unsigned char p_value)
 	colour.m_alpha = p_value;
 	colour.m_red = colour.m_green = colour.m_blue = p_value;
 	return colour;
-}
-
-// cOverlay::SetAngle stores one 4-byte value (here a rotation in radians).
-inline void FUN_inline_SetSpriteSpin(cOverlay* p_sprite, float p_spin)
-{
-	p_sprite->SetAngle(p_spin);
-}
-
-// The spin currently stored in a sprite.
-inline float FUN_inline_GetSpriteSpin(cOverlay* p_sprite)
-{
-	return p_sprite->m_desc.m_angle;
 }
 
 
@@ -82,7 +63,7 @@ void sSnowSlot::FUN_0046d880(float p_aspect)
 	m_sprite->SetPosition(sVec2(x, y));
 	m_sprite->SetSize(sVec2(size, size * p_aspect));
 
-	FUN_inline_SetSpriteSpin(m_sprite, FUN_inline_NonCriticalScaled(g_pi + g_pi));
+	m_sprite->SetAngle(FUN_inline_NonCriticalScaled(g_pi + g_pi));
 
 	m_life = FloatToInt(cRandom::GetRandomWrapper()->m_float1.FUN_inline_Range(150.0f, 250.0f));
 	float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
@@ -304,8 +285,8 @@ slots:
 
 			sVec2 move(0.0f, (float) s->m_cur * 0.000125f);
 			s->m_sprite->MovePosition(move);
-			FUN_inline_SetSpriteSpin(s->m_sprite,
-									 (0.00390625f * (float) s->m_cur) * s->m_spin + FUN_inline_GetSpriteSpin(s->m_sprite));
+			s->m_sprite->SetAngle(
+									 (0.00390625f * (float) s->m_cur) * s->m_spin + s->m_sprite->GetAngle());
 
 			s->m_life--;
 			if (s->m_life <= 0) {
@@ -353,7 +334,8 @@ void cWorldSnow::RenderDirectly(void* p_a)
 		Matrix* matrix = m_owner->GetMatrix();
 		Vector ahead(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		ahead *= 25.0f;
-		Vector center = FUN_inline_SnowAdd(*m_owner->GetPos(), ahead);
+		Vector center = *m_owner->GetPos();
+		center += ahead;
 		Vector moved = m_pos;
 		m_pos = center;
 		moved -= center;

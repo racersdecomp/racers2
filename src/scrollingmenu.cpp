@@ -1684,34 +1684,15 @@ void cScrollingMenu::ShutDownArrows()
 }
 
 
-// Vector * scalar by value (PS2 Vector operator*(float)). The result is a named Vector that is
-// returned: the 0 * s of the x and z parts is one folded value, stored once to x and kept in a
-// temporary for z (the original's `fld 0.0; fst [t]; fstp [q.x]`).
-inline Vector FUN_inline_MenuScaled(const Vector& p_v, float p_s)
-{
-	Vector r;
-	r.m_x = p_v.m_x * p_s;
-	r.m_y = p_v.m_y * p_s;
-	r.m_z = p_v.m_z * p_s;
-	return r;
-}
-
-// Rotation of p_angle (already halved) about p_axis: PS2 Quaternion::Quaternion(const Vector&, float).
-inline void FUN_inline_MenuAxisAngle(Quaternion& p_q, const Vector& p_axis, float p_angle)
-{
-	float s = sinf(p_angle);
-	(Vector&) p_q = FUN_inline_MenuScaled(p_axis, s);
-	p_q.m_w = cosf(p_angle);
-}
-
 // FUNCTION: LEGORACERS2 0x4637f0
 void cScrollingMenu::CalculateRotationQuat(Quaternion& p_out, int p_degrees)
 {
 	float turns = (float) (p_degrees % 360);
 	turns = turns * c_unk0x5326f4;
 	float angle = turns * (g_pi + g_pi) * 0.5f;
-	Quaternion rot;
-	FUN_inline_MenuAxisAngle(rot, Vector(0.0f, 1.0f, 0.0f), angle);
+	Vector axis(0.0f, 1.0f, 0.0f);
+	axis *= sinf(angle);
+	Quaternion rot(axis, cosf(angle));
 	p_out = rot;
 }
 

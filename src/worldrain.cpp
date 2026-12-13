@@ -488,17 +488,6 @@ struct sRainColor {
 	float m_a;
 };
 
-// Moves one coordinate of a corner (an inline call: the two steps of a corner are not merged).
-inline void FUN_inline_RainSub(float& p_v, float p_d)
-{
-	p_v -= p_d;
-}
-
-inline void FUN_inline_RainAdd(float& p_v, float p_d)
-{
-	p_v += p_d;
-}
-
 // FUNCTION: LEGORACERS2 0x46cba0
 void cWorldRain::RenderDirectly(void* p_a)
 {
@@ -604,12 +593,12 @@ void cWorldRain::RenderDirectly(void* p_a)
 					*v = q;
 					out += stride;
 
-					FUN_inline_RainAdd(p.m_z, 0.03f);
+					p.m_z += 0.03f;
 					v = (Vector*) out;
 					*v = p;
 					out += stride;
 
-					FUN_inline_RainAdd(q.m_x, 0.03f);
+					q.m_x += 0.03f;
 					v = (Vector*) out;
 					*v = q;
 					out += stride;

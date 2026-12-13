@@ -65,13 +65,6 @@ inline char FUN_inline_ToCell(float p_v, float p_inv)
 	return (char) FloatToInt(p_v * p_inv);
 }
 
-inline void FUN_inline_Negate(Vector* p_v)
-{
-	p_v->m_x *= -1.0f;
-	p_v->m_y *= -1.0f;
-	p_v->m_z *= -1.0f;
-}
-
 // The footprint scratch map of the collision test (14 x 30 bytes).
 // GLOBAL: LEGORACERS2 0x553640
 unsigned char g_unk0x553640[0x1a4];
@@ -307,7 +300,7 @@ int cBrickManager::ChangeBrickToNewUniqueBlock(int p_brick, int p_rot)
 	brick->ChangeBrickModel(p_brick, p_rot, model);
 	Vector* offset = &brick->m_offset;
 	Vector undo = *offset;
-	FUN_inline_Negate(&undo);
+	undo *= -1.0f;
 	brick->MoveThisBrick(undo);
 	undo = *(Vector*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
 	brick->MoveThisBrick(undo);

@@ -160,20 +160,6 @@ int cWaterFall::UpdateObject(float p_time)
 	return 0;
 }
 
-// Reads the vertices of the model of the target: the lowest ones form the top edge of the fall,
-// they are sorted into a path (greedy nearest neighbour) and the length, the bounding sphere and
-// the particle counts are derived from it.
-// Squared length of three by-value floats, (x*x + z*z) + y*y.
-inline float FUN_inline_WfLenSq(float p_x, float p_y, float p_z)
-{
-	return (p_x * p_x + p_z * p_z) + p_y * p_y;
-}
-
-inline float FUN_inline_WfLenSqXyz(float p_x, float p_y, float p_z)
-{
-	return (p_x * p_x + p_y * p_y) + p_z * p_z;
-}
-
 
 // FUNCTION: LEGORACERS2 0x4ce7a0
 void cWaterFall::FindWaterfallEdges(int p_unused)
@@ -251,7 +237,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 
 			// The point farthest from the origin goes first.
 			for (i = 0; i < m_numPoints; i++) {
-				float d = FUN_inline_WfLenSq(points[i].m_pos.m_x, points[i].m_pos.m_y, points[i].m_pos.m_z);
+				float d = points[i].m_pos.GetLengthSquared();
 				if (bestLength < d) {
 					bestLength = d;
 					bestIndex = i;
@@ -269,7 +255,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 				for (int j = i + 1; j < m_numPoints; j++) {
 					Vector prev = points[i].m_pos;
 					prev -= points[j].m_pos;
-					float d = FUN_inline_WfLenSqXyz(prev.m_x, prev.m_y, prev.m_z);
+					float d = prev.GetLengthSquared();
 					if (bestLength > d) {
 						bestLength = d;
 						bestIndex = j;

@@ -534,12 +534,6 @@ float cCheckPointSupervisor::CalculateLapLinePos(int p_from, int p_to, float p_d
 	return progress;
 }
 
-// The position accessor as a value: the original copies the returned Vector (block copy at the call site).
-inline Vector FUN_inline_GetPosValue(cAtomPhysics& p_body)
-{
-	return *((cUnk0x54Pos&) p_body).GetPos();
-}
-
 // FUNCTION: LEGORACERS2 0x4bc860
 void cCheckPointSupervisor::VisualiseCPLinks()
 {
@@ -555,13 +549,13 @@ void cCheckPointSupervisor::VisualiseCPLinks()
 
 		for (int i = 1; i <= m_count; i++) {
 			cCheckPoint* cp = m_checkPoints[i - 1];
-			Vector from = FUN_inline_GetPosValue(*cp->cObject::m_pPhysicsObject);
+			Vector from = *cp->cObject::m_pPhysicsObject->GetPos();
 			from += Vector(0.0f, 3.0f, 0.0f);
 
 			int* next = cp->m_next;
 			for (int j = 4; j != 0; j--, next++) {
 				if (*next && *next <= m_count) {
-					Vector to = FUN_inline_GetPosValue(*m_checkPoints[*next - 1]->cObject::m_pPhysicsObject);
+					Vector to = *m_checkPoints[*next - 1]->cObject::m_pPhysicsObject->GetPos();
 					to += Vector(0.0f, 3.0f, 0.0f);
 
 					Vector a = from;

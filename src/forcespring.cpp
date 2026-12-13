@@ -34,12 +34,6 @@ int cForceContact::PreparePhysics()
 	return 0;
 }
 
-// Squared length of three components passed by value (the original loads all three onto the FPU first).
-inline float FUN_inline_FsLengthSq(float p_x, float p_y, float p_z)
-{
-	return ((p_x * p_x) + (p_y * p_y)) + (p_z * p_z);
-}
-
 // FUNCTION: LEGORACERS2 0x4fbab0
 int cForceContact::UpdatePhysics()
 {
@@ -117,10 +111,10 @@ int cForceContact::UpdatePhysics()
 		mass0 = mass;
 	}
 
-	float lengthSq = (rel.m_z * rel.m_z + rel.m_y * rel.m_y) + rel.m_x * rel.m_x;
+	float lengthSq = rel.GetLengthSquared();
 	if (lengthSq >= 0.001f) {
 		// FP-A1: scale is defined inside its first use (fld st(0); fmul [rel.x])
-		rel.m_x *= (scale = sqrtf(FUN_inline_FsLengthSq(impulse->m_x, impulse->m_y, impulse->m_z) / lengthSq) * mass0);
+		rel.m_x *= (scale = sqrtf(impulse->GetLengthSquared() / lengthSq) * mass0);
 		rel.m_y *= scale;
 		rel.m_z *= scale;
 		*impulse -= rel;

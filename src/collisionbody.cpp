@@ -255,11 +255,6 @@ inline void FUN_inline_SetFixed(cCollisionObject* p_body)
 	p_body->m_unk0x88 |= 0x80000000;
 }
 
-inline float FUN_inline_MatAt(const Matrix& p_m, int p_row, int p_col)
-{
-	return p_m.m_m[p_row][p_col];
-}
-
 // Place the body: the box gets the rotation that takes the x axis to p_axis, the centre p_pos and
 // half extents (p_scale, 0, 0); the model bounds are recomputed and the body re-inserted.
 // FUNCTION: LEGORACERS2 0x4d8460
@@ -269,15 +264,15 @@ void cCollisionObject::SetupAsRay(const Vector& p_pos, const Vector& p_axis, flo
 	Matrix rot;
 	rot.CreateReorientationMatrix(Vector(1.0f, 0.0f, 0.0f), p_axis);
 
-	box->m_axis[0].m_x = FUN_inline_MatAt(rot, 0, 0);
-	box->m_axis[0].m_y = FUN_inline_MatAt(rot, 1, 0);
-	box->m_axis[0].m_z = FUN_inline_MatAt(rot, 2, 0);
-	box->m_axis[1].m_x = FUN_inline_MatAt(rot, 0, 1);
-	box->m_axis[1].m_y = FUN_inline_MatAt(rot, 1, 1);
-	box->m_axis[1].m_z = FUN_inline_MatAt(rot, 2, 1);
-	box->m_axis[2].m_x = FUN_inline_MatAt(rot, 0, 2);
-	box->m_axis[2].m_y = FUN_inline_MatAt(rot, 1, 2);
-	box->m_axis[2].m_z = FUN_inline_MatAt(rot, 2, 2);
+	box->m_axis[0].m_x = rot.m_m[0][0];
+	box->m_axis[0].m_y = rot.m_m[1][0];
+	box->m_axis[0].m_z = rot.m_m[2][0];
+	box->m_axis[1].m_x = rot.m_m[0][1];
+	box->m_axis[1].m_y = rot.m_m[1][1];
+	box->m_axis[1].m_z = rot.m_m[2][1];
+	box->m_axis[2].m_x = rot.m_m[0][2];
+	box->m_axis[2].m_y = rot.m_m[1][2];
+	box->m_axis[2].m_z = rot.m_m[2][2];
 	box->m_centre = p_pos;
 	box->m_half = Vector(p_scale, 0.0f, 0.0f);
 

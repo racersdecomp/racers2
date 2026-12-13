@@ -367,12 +367,6 @@ void cEffectFlameTrails::DropTrail(Vector& p_pos, Vector& p_dir, cAtomPhysics* p
 	StartANewTrail(p_pos, p_dir, p_owner, p_flag, 0);
 }
 
-// Halves a value in place (by reference: the original reloads the member it has just stored).
-inline void FUN_inline_FlameHalve(float& p_f)
-{
-	p_f = p_f * 0.5f;
-}
-
 
 // Starts a new trail, continuing prev if there is one.
 // FUNCTION: LEGORACERS2 0x4767c0
@@ -409,7 +403,7 @@ void cEffectFlameTrails::StartANewTrail(Vector& p_pos, Vector& p_dir, cAtomPhysi
 	point->m_pos = p_pos;
 	point->m_life = cEffectFlameTrails::m_MaxSectionTime;
 	if (p_flag != 0) {
-		FUN_inline_FlameHalve(point->m_life);
+		point->m_life *= 0.5f;
 	}
 
 	if (p_prev) {
@@ -472,7 +466,7 @@ void cEffectFlameTrails::ExtendTrail(Vector& p_pos, Vector& p_dir, int p_flag, s
 			second->m_dist = len;
 			second->m_life = cEffectFlameTrails::m_MaxSectionTime;
 			if (p_flag != 0) {
-				FUN_inline_FlameHalve(second->m_life);
+				second->m_life *= 0.5f;
 			}
 
 			UpdateFlamePoint(p_dir, p_trail);
@@ -490,7 +484,7 @@ void cEffectFlameTrails::ExtendTrail(Vector& p_pos, Vector& p_dir, int p_flag, s
 	next->m_pos = p_pos;
 	next->m_life = cEffectFlameTrails::m_MaxSectionTime;
 	if (p_flag != 0) {
-		FUN_inline_FlameHalve(next->m_life);
+		next->m_life *= 0.5f;
 	}
 
 	float len = delta.GetLength();

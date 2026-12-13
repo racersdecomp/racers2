@@ -79,11 +79,6 @@ float g_unk0x55e650 = g_pi * 1.5f;
 // GLOBAL: LEGORACERS2 0x55e620
 const sVec2 CircularThingShadowOffsetMult(0.015f, 0.04f);
 
-inline cTextureRect* FUN_inline_Template(int p_index)
-{
-	return gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(p_index);
-}
-
 // FUNCTION: LEGORACERS2 0x4122d0
 cCircularThing::cCircularThing()
 {

@@ -59,13 +59,6 @@ void cTriggerManager::Delete()
 	}
 }
 
-// Sets the two floats at 0x38 of a pool node through one pointer.
-inline void FUN_inline_FlashNodeSize(cParticle* p_node, float p_w, float p_h)
-{
-	p_node->m_xSize = p_w;
-	p_node->m_ySize = p_h;
-}
-
 // FUNCTION: LEGORACERS2 0x47e3e0
 void cTriggerManager::InitialiseObject()
 {
@@ -100,7 +93,7 @@ void cTriggerManager::InitialiseObject()
 		m_node->m_colour.m_alpha = 0xff;
 		cTextureRect tex;
 		m_node->m_angle = 0;
-		FUN_inline_FlashNodeSize(m_node, 1.0f, 1.0f);
+		m_node->FUN_inline_SetSize(1.0f, 1.0f);
 		tex.m_uv[0].Set(0.0f, 1.0f);
 		tex.m_uv[1].Set(1.0f, 0.0f);
 		m_node->m_transparency = tNotTransparent;

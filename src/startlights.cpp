@@ -618,11 +618,6 @@ cStartOfRace::~cStartOfRace()
 {
 }
 
-inline cStartLightsManager* FUN_inline_NewStartLights(sInitCObject p_desc)
-{
-	return new cStartLightsManager((sObjectDesc*) &p_desc);
-}
-
 // FUNCTION: LEGORACERS2 0x4103c0
 void cStartOfRace::InitialiseObject()
 {

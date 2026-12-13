@@ -347,17 +347,6 @@ void cDisplay::FUN_004e1fa0()
 	SetTextureStageState(1, (D3DTEXTURESTAGESTATETYPE) 4, 1);
 }
 
-// The body of cTextureBlends::FUN_004dede0 (displayrender.cpp), which the original expands inline here.
-inline cTextureBlend* FUN_inline_FindEntry(cTextureBlends* p_set, int p_id)
-{
-	for (short i = 0; i < p_set->m_numEffects; i++) {
-		if (p_set->m_blends[i].m_effect == p_id) {
-			return &p_set->m_blends[i];
-		}
-	}
-	return 0;
-}
-
 // Opaque white with the given alpha (inferred helper: the expression is written three times below; no PS2 pair).
 inline int AlphaColour(int p_alpha) { return p_alpha << 24 | 0xffffff; }
 
@@ -429,7 +418,7 @@ int sRenderPass::FUN_004e2160(cTextureBlends* p_tex)
 		int* cache = (int*) &g_display.m_stageTextures[stage];
 		do {
 			if (*slot != -1) {
-				cTextureBlend* entry = FUN_inline_FindEntry(p_tex, *slot);
+				cTextureBlend* entry = p_tex->FUN_004dede0(*slot);
 				unsigned int texcoord = (((int) entry->m_coordIndex & 0xfffffff0U) << 12) | ((int) entry->m_coordIndex & 0xf);
 				int texture = g_display.m_unk0x22cdc[entry->m_textureIndex];
 				if (*cache != texture) {

@@ -79,16 +79,6 @@ inline sTerrainPoint* FUN_inline_Point(cTerrain2* p_t, int p_x, int p_y)
 	return &p_t->m_points[p_y * p_t->m_width + p_x];
 }
 
-inline int FUN_inline_LoadTexture(const char* p_name)
-{
-	return gpRenderer->LoadTexture(p_name, 0, -1, 1, 1);
-}
-
-inline void FUN_inline_Probe(const char* p_name, int* p_found)
-{
-	cFile(p_name, tFileRead, p_found);
-}
-
 // The original stops expanding the nested cTextureBlend constructor inside `new cRenderGroup` (it calls 0x43b860 in
 // the four-element loop). That needs about seven more inline call sites later in this function than the plain
 // clamps / min-max below give; the real sites are not identified (rep3 2026-12-08 removed the code-neutral
@@ -123,7 +113,7 @@ void cTerrain2::InitialiseObject()
 			while (1) {
 				sprintf(name, "Texture%i.tga", m_unk0x134 + 1);
 				m_dir.GetFileName(path, name);
-				FUN_inline_Probe(path.m_name, &found);
+				cFile(path.m_name, tFileRead, &found);
 
 				if (found == 0) {
 					break;
@@ -131,7 +121,7 @@ void cTerrain2::InitialiseObject()
 
 				sprintf(name, "Alpha%i.tga", m_unk0x134 + 1);
 				m_dir.GetFileName(path, name);
-				FUN_inline_Probe(path.m_name, &found);
+				cFile(path.m_name, tFileRead, &found);
 
 				if (found == 0) {
 					break;
@@ -146,12 +136,12 @@ void cTerrain2::InitialiseObject()
 		}
 
 		m_dir.GetFileName(path, "DRILLER_ROCK.TGA");
-		m_unk0x4a58 = FUN_inline_LoadTexture(path.m_name);
+		m_unk0x4a58 = gpRenderer->LoadTexture(path.m_name, 0, -1, 1, 1);
 
 		for (int i = 0; i < m_unk0x134; i++) {
 			sprintf(name, "Texture%i.tga", i + 1);
 			m_dir.GetFileName(path, name);
-			m_layerIds[i] = FUN_inline_LoadTexture(path.m_name);
+			m_layerIds[i] = gpRenderer->LoadTexture(path.m_name, 0, -1, 1, 1);
 		}
 
 		m_unk0x4a08->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_layerIds[0], 0, 0);

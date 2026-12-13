@@ -258,13 +258,6 @@ void cExplosionHotFragments::RenderDirectly(void* p_a)
 	gpRenderer->SetRenderPipeline(tUndoParticleRendering);
 }
 
-inline void FUN_inline_FxAdd(Vector& p_v, float p_x, float p_y, float p_z)
-{
-	p_v.m_x += p_x;
-	p_v.m_y += p_y;
-	p_v.m_z += p_z;
-}
-
 // FUNCTION: LEGORACERS2 0x4718c0
 void cExplosionHotFragments::Shutdown()
 {
@@ -712,13 +705,6 @@ inline void FUN_inline_FxSetSpin(cMobilePhysics* p_body, const Vector& p_spin)
 	p_body->UpdateVelAndw();
 }
 
-// A random offset: x and y drawn by the caller, z drawn last from a generator fetched before both (as the last
-// argument the getter call comes first; the original's order: getter, draw y, draw x, draw z).
-inline Vector FUN_inline_FxRandOff(float p_x, float p_y, cRandom* p_rnd, float p_mul, float p_sub)
-{
-	return Vector(p_x, p_y, p_rnd->m_float1.FUN_inline_ScaledSub(p_mul, p_sub));
-}
-
 // Launches a hosted object: the given velocity and a random spin of up to p_spin about each axis.
 inline void FUN_inline_FxLaunch(cExplosionSmokingDebris* p_fx, const Vector& p_vel, float p_spin)
 {
@@ -815,16 +801,15 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 
 	m_nodes[i] = node;
 	Vector off;
-	cRandom* rnd;
 	if (m_newParticle != 0) {
-		off = FUN_inline_FxRandOff((rnd = cRandom::GetRandomWrapper())->m_float1.rand() * 0.8f - 0.4f,
-								   (rnd = cRandom::GetRandomWrapper())->m_float1.rand() * 0.8f - 0.4f, cRandom::GetRandomWrapper(), 0.8f, 0.4f);
+		off = Vector(cRandom::GetRandomWrapper()->m_float1.FUN_inline_ScaledSub(0.8f, 0.4f), cRandom::GetRandomWrapper()->m_float1.FUN_inline_ScaledSub(0.8f, 0.4f),
+					 cRandom::GetRandomWrapper()->m_float1.FUN_inline_ScaledSub(0.8f, 0.4f));
 		node->m_xSize = 1.0f;
 		node->m_ySize = 1.0f;
 	}
 	else {
-		off = FUN_inline_FxRandOff((rnd = cRandom::GetRandomWrapper())->m_float1.rand() * 0.6f - 0.3f,
-								   (rnd = cRandom::GetRandomWrapper())->m_float1.rand() * 0.6f - 0.3f, cRandom::GetRandomWrapper(), 0.6f, 0.3f);
+		off = Vector(cRandom::GetRandomWrapper()->m_float1.FUN_inline_ScaledSub(0.6f, 0.3f), cRandom::GetRandomWrapper()->m_float1.FUN_inline_ScaledSub(0.6f, 0.3f),
+					 cRandom::GetRandomWrapper()->m_float1.FUN_inline_ScaledSub(0.6f, 0.3f));
 		node->m_xSize = 0.25f;
 		node->m_ySize = 0.25f;
 	}

@@ -206,16 +206,10 @@ int cBonusGameManager::UpdateObject(float p_time)
 	return 0;
 }
 
-// Inline wrapper: its float parameter stays on the FPU stack until the call.
-inline void FUN_inline_BonusHud(int p_a, float p_b)
-{
-	gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(p_a, p_b);
-}
-
 // FUNCTION: LEGORACERS2 0x496f00
 void cBonusGameManager::Begin(int p_flag)
 {
-	FUN_inline_BonusHud(2, c_unk0x534558);
+	gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(2, c_unk0x534558);
 	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 	m_timer = 0;
 	m_dropTimer = 0;
@@ -265,7 +259,7 @@ void cBonusGameManager::Restart()
 {
 	gTheGameManager.StopMusic();
 	gTheGameManager.m_pHUDManager->ClearAllHUDs();
-	FUN_inline_BonusHud(2, c_unk0x534558);
+	gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(2, c_unk0x534558);
 	cSoundInterface::GetSoundSystem(1)->FlushCache(2);
 	m_timer = 0;
 	m_dropTimer = 0;

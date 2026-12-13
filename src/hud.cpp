@@ -35,12 +35,6 @@
 #include "gameflow.h"
 
 
-// The lap timer of a racer as the HUD reads it (sHudStats is a view of cLapTimer, laptimes.h).
-inline sHudStats* FUN_inline_Stats(cCheckPointObjectInfo* p_racer)
-{
-	return (sHudStats*) p_racer->m_timer;
-}
-
 // 0x42dd50 / 0x42dd60: DOUBLE_PI initialiser from maths.h. The other compiler-generated initialiser
 // thunks of this unit (0x42dd70 ... 0x42df70, each a 5-byte jmp followed by the initialiser) build
 // the globals below in the order they are declared.
@@ -486,7 +480,7 @@ void cHUD::SetUpHUD()
 			if (gpRaceData->m_gameType != tGameTypeSplitScreen) {
 				scale = 1.0f;
 			}
-			sHudStats* stats = FUN_inline_Stats(m_pCPObjectInfo);
+			sHudStats* stats = ((sHudStats*) m_pCPObjectInfo->m_timer);
 			cTimerText time(stats->m_unk0x60 + stats->m_unk0x5c, 0x3a);
 			m_texts[5]->SetFont(*font);
 			m_texts[5]->SetScale(scale);
@@ -1028,7 +1022,7 @@ int cHUD::UpdateLap()
 // FUNCTION: LEGORACERS2 0x430ad0
 void cHUD::UpdateRaceTimes()
 {
-	sHudStats* stats = FUN_inline_Stats(m_pCPObjectInfo);
+	sHudStats* stats = ((sHudStats*) m_pCPObjectInfo->m_timer);
 	cTimerText time(0.0f, 0x3a);
 	m_manager->m_positions.GetHUDPosition(0x1e);
 	for (int i = 0; i < 3; i++) {
@@ -1076,7 +1070,7 @@ void cHUD::UpdateRecordLapDisplay(float p_time)
 			sHudRacer* racer = m_pRacer->m_unk0x120;
 			unsigned int flags = racer->GetStateFlags();
 			if ((flags & 4) && (flags & 8)) {
-				float best = FUN_inline_Stats(racer)->m_unk0x6c;
+				float best = ((sHudStats*) racer->m_timer)->m_unk0x6c;
 				if (m_recordTime < 0.0f || best < m_recordTime) {
 					m_recordTime = best;
 					m_newRecordTimer = g_unk0x53075c;

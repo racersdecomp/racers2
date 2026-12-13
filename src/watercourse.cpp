@@ -460,12 +460,6 @@ void cWaterCourse::GetBezierPoint(sWaterCourseDesc& p_desc, Vector& p_pos, float
 	}
 }
 
-// Difference of two points, returned by value (the original builds it in a temporary and copies it).
-inline Vector FUN_inline_WaterSub(const Vector& p_a, const Vector& p_b)
-{
-	return Vector(p_a.m_x - p_b.m_x, p_a.m_y - p_b.m_y, p_a.m_z - p_b.m_z);
-}
-
 // Left and right edge of the ribbon at p_t: p_edges[0] and p_edges[1].
 // FUNCTION: LEGORACERS2 0x501580
 void cWaterCourse::GetCurveNormal(float p_t, Vector* p_edges)
@@ -488,21 +482,26 @@ void cWaterCourse::GetCurveNormal(float p_t, Vector* p_edges)
 		// start of the curve: forward difference
 		GetBezierPoint(m_desc, pts[0], width, p_t);
 		GetBezierPoint(m_desc, pts[1], unused, p_t + 0.01f);
-		dir = FUN_inline_WaterSub(pts[1], pts[0]);
+		dir = pts[1];
+		dir -= pts[0];
 	}
 	else if (p_t > 0.99f) {
 		// end of the curve: backward difference
 		GetBezierPoint(m_desc, pts[0], width, p_t);
 		GetBezierPoint(m_desc, pts[1], unused, p_t - 0.01f);
-		dir = FUN_inline_WaterSub(pts[0], pts[1]);
+		dir = pts[0];
+		dir -= pts[1];
 	}
 	else {
 		// middle: central difference
 		GetBezierPoint(m_desc, pts[0], width, p_t);
 		GetBezierPoint(m_desc, pts[1], unused, p_t - 0.01f);
 		GetBezierPoint(m_desc, pts[2], unused, p_t + 0.01f);
-		dir = FUN_inline_WaterSub(pts[0], pts[1]);
-		dir += FUN_inline_WaterSub(pts[2], pts[0]);
+		dir = pts[0];
+		dir -= pts[1];
+		Vector ahead = pts[2];
+		ahead -= pts[0];
+		dir += ahead;
 	}
 
 	dir.Normalise();

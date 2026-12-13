@@ -467,11 +467,6 @@ void cGameManager::RemoveFromTankTrackAnimator(cRenderObject* p_model)
 
 // PORTAL helper: a colour set from a temporary.
 
-inline void FUN_inline_FxSetColour(sMaterialColourValue* p_dst, float p_r, float p_g, float p_b, float p_a)
-{
-	*p_dst = sMaterialColourValue(p_r, p_g, p_b, p_a);
-}
-
 // PORTAL: on use, re-maps the texture coordinates of every mesh that uses a material called
 // "PORTAL" in the instance being drawn (fitted to the mesh's extent, rotated and zoomed over
 // time); mode 1 animates the angles; mode 2 sets the material defaults.
@@ -571,10 +566,10 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		return 1;
 	}
 	if (p_mode == 2) {
-		FUN_inline_FxSetColour(&p_material->m_diffuse, 0.0f, 0.0f, 0.0f, 0.0f);
-		FUN_inline_FxSetColour(&p_material->m_ambient, 0.0f, 0.0f, 0.0f, 0.0f);
-		FUN_inline_FxSetColour(&p_material->m_specular, 0.0f, 0.0f, 0.0f, 0.0f);
-		FUN_inline_FxSetColour(&p_material->m_emissive, 0.7f, 0.7f, 0.7f, 0.7f);
+		p_material->m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+		p_material->m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+		p_material->m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+		p_material->m_emissive = sMaterialColourValue(0.7f, 0.7f, 0.7f, 0.7f);
 		p_material->m_transparency = 0.4f;
 		p_material->m_transparencyType = tAdditiveAlpha;
 	}

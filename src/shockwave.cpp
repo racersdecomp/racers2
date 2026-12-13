@@ -44,15 +44,6 @@ cWeaponShockwave::cWeaponShockwave(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 	m_unk0x180 = 2;
 }
 
-// Plays the fire sound / sets up the voice with the usual parameters.
-inline void FUN_inline_SetupVoice(cSoundVoice*& p_voice)
-{
-	p_voice->SetVol(1.0f, 1.0f);
-	p_voice->SetPitch(1.0f);
-	p_voice->SetFlags(0x140);
-	p_voice->StopSound();
-}
-
 // FUNCTION: LEGORACERS2 0x489b60
 void cWeaponShockwave::InitialiseObject()
 {

@@ -908,28 +908,16 @@ void cAISupervisor::GetAverageCurve(cAISection** p_section, int* p_quad, const V
 	p_out = sum;
 }
 
-// Squared length with the three components kept on the FPU stack (double parameters).
-inline float FUN_inline_AITrackLenSq(float p_z, float p_y, float p_x)
-{
-	return (p_z * p_z + p_y * p_y) + p_x * p_x;
-}
-
-inline float FUN_inline_AITrackDistSq(Vector p_a, const Vector& p_b)
-{
-	p_a -= p_b;
-	return FUN_inline_AITrackLenSq(p_a.m_z, p_a.m_y, p_a.m_x);
-}
-
 // FUNCTION: LEGORACERS2 0x4b6930
 void cAISupervisor::FindWhereIAm(cAISection** p_section, int* p_quad, const Vector& p_pos)
 {
 	cAISection* section = *p_section;
 	int quad = *p_quad;
-	float bestDistSq = FUN_inline_AITrackDistSq(p_pos, section->m_quads[quad].m_pos);
+	float bestDistSq = p_pos.FUN_inline_DistanceSquared(section->m_quads[quad].m_pos);
 	for (int i = 0; i < m_count; i++) {
 		cAISection* candidate = m_sections[i];
 		for (int j = 0; j < 8; j++) {
-			float distSq = FUN_inline_AITrackDistSq(p_pos, candidate->m_quads[j].m_pos);
+			float distSq = p_pos.FUN_inline_DistanceSquared(candidate->m_quads[j].m_pos);
 			if (distSq < bestDistSq) {
 				bestDistSq = distSq;
 				quad = j;

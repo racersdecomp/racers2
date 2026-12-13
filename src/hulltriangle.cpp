@@ -10,13 +10,6 @@
 // 0x6ff01c ...). A found feature is a contact record whose bits 2.. of m_unk0x4a hold the triangle's
 // index in the mesh (pTrianglesArray is the mesh's triangle array).
 
-// A float's absolute value by masking the sign bit through an unsigned copy.
-inline float FUN_inline_Abs(float p_value)
-{
-	*(int*) &p_value &= 0x7fffffff;
-	return p_value;
-}
-
 // Cross product helper 0x4d5be0 (this = a x b), defined in occlusion.cpp.
 struct sVec3Cross : public Vector {
 	sVec3Cross* FUN_004d5be0(const Vector* p_a, const Vector* p_b);
@@ -466,25 +459,6 @@ inline sContact* FUN_inline_AddEdgeOf(scColl* p_h, sHullVertex* p_a, sHullVertex
 	return &p_h->m_recsC[idx];
 }
 
-inline float FUN_inline_AbsRef(const float& p_x)
-{
-	int bits = *(int*) &p_x;
-	bits &= 0x7fffffff;
-	return *(float*) &bits;
-}
-
-inline float FUN_inline_AbsVal(float p_x)
-{
-	int bits = *(int*) &p_x;
-	bits &= 0x7fffffff;
-	return *(float*) &bits;
-}
-
-inline void FUN_inline_Between(sHullVertex* p_out, sHullVertex* p_a, sHullVertex* p_b, float p_t)
-{
-	p_out->FUN_0050c9b0(p_a, p_b, p_t);
-}
-
 // PS2 scColl::AddPlaneCollision(const scTriangle*) (multidef in scTriangle.cpp = inline): a new face feature for p_tri,
 // 0 when the face list is full or a feature face is coplanar. The corner features it covers are dropped first.
 inline sContact* scColl::AddPlaneCollision(const scTriangle* p_tri)
@@ -587,7 +561,7 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 			// One variable for the denominator and then the fraction (rep8): the original keeps both in the same
 			// memory home (the dead p_coll slot) and pushes t from it with integer moves.
 			float t = d.Dot(cr);
-			if (FUN_inline_AbsVal(t) < 0.0000001f) {
+			if (FUN_inline_AbsBits(t) < 0.0000001f) {
 				p_coll.FreeEdgeCollision(rec);
 				return 0;
 			}
@@ -734,11 +708,6 @@ int scTriangle::FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p
 
 	p_axis = axes[p_index].m_axis;
 	return 1;
-}
-
-inline void FUN_inline_AbsRef(float& p_x)
-{
-	*(int*) &p_x &= 0x7fffffff;
 }
 
 // match-only: the original expands the inline body of 0x50d770 at six edge axes of 0x50cdb0 and a similar body
@@ -888,8 +857,8 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	// The nine edge axes: the box's axes crossed with the triangle's edges. The edges are used through
 	// copies from here on (the original copies both into new slots before the first cross product).
 
-	FUN_inline_AbsRef(e01a1);
-	FUN_inline_AbsRef(nx);
+	e01a1 = FUN_inline_AbsBits(e01a1);
+	nx = FUN_inline_AbsBits(nx);
 	Vector f01;
 	Vector f02;
 	f01.m_x = e01x;
@@ -903,8 +872,8 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	}
 	p_out++;
 
-	FUN_inline_AbsRef(e02a1);
-	FUN_inline_AbsRef(d);
+	e02a1 = FUN_inline_AbsBits(e02a1);
+	d = FUN_inline_AbsBits(d);
 	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f02, (e02a1 * p_box.m_half.m_z) + (d * p_box.m_half.m_y), &rel, &f01)) {
 		return 0;
 	}
@@ -921,8 +890,8 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	}
 	p_out++;
 
-	FUN_inline_AbsRef(e01a0);
-	FUN_inline_AbsRef(e02a0);
+	e01a0 = FUN_inline_AbsBits(e01a0);
+	e02a0 = FUN_inline_AbsBits(e02a0);
 	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f01, (e01a0 * p_box.m_half.m_z) + (nx * p_box.m_half.m_x), &rel, &f02)) {
 		return 0;
 	}

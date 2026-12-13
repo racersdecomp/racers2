@@ -23,26 +23,6 @@ float cModel::MipScreenSize = 0.2f;
 // GLOBAL: LEGORACERS2 0x58a170
 int cModel::NoMipping;
 
-inline int FUN_inline_IsVisible(float p_radius, const Vector* p_pos)
-{
-	cCamera* camera = gpCurrentCamera;
-	return camera->m_transCullingPlanes.IsSphereClipped(p_pos, p_radius);
-}
-
-inline int FUN_inline_Light(float p_value)
-{
-	return cRenderer::Instance()->GetZOrder(p_value);
-}
-
-inline Vector FUN_inline_Add(const Vector* p_a, const Vector* p_b)
-{
-	Vector result;
-	result.m_x = p_a->m_x + p_b->m_x;
-	result.m_y = p_b->m_y + p_a->m_y;
-	result.m_z = p_b->m_z + p_a->m_z;
-	return result;
-}
-
 static inline void DrawMesh(cRenderer* p_renderer, cRenderObject* p_inst, cRenderGroup* p_mesh, int p_light)
 {
 	p_renderer->m_caches[0]->Add(tRenderGroup, p_inst, p_mesh, p_light);
@@ -53,14 +33,14 @@ void cModel::Render(cRenderObject& p_inst)
 {
 	Vector pos;
 	cUnk0x48View* inst = (cUnk0x48View*) &p_inst;
-	inst->m_unk0xb4.m_visible = FUN_inline_IsVisible(m_radius, &inst->m_pos);
+	inst->m_unk0xb4.m_visible = gpCurrentCamera->m_transCullingPlanes.IsSphereClipped(&inst->m_pos, m_radius);
 
 	int unk;
 	if (inst->m_unk0xd0) {
 		unk = gpRenderer->GetZOrder(p_inst.GetCentreOffset());
 	}
 	else {
-		unk = FUN_inline_Light(inst->m_unk0xb8);
+		unk = cRenderer::Instance()->GetZOrder(inst->m_unk0xb8);
 	}
 
 	inst->m_unk0x04->VTable0x2c();
@@ -134,16 +114,10 @@ int cCullingPlanes::IsSphereClipped(const Vector* p_pos, float p_radius)
 	return 0;
 }
 
-// The radius goes through a by-value float parameter (X6): the original copies it through a stack slot.
-inline void FUN_inline_Bounds(cRenderObject* p_inst, float p_radius, int p_unk, cActiveLights& p_result)
-{
-	gpRenderer->SetupLights(p_inst->GetCentreOffset(), p_radius, p_unk, p_result);
-}
-
 // FUNCTION: LEGORACERS2 0x4a7510
 void cModel::RenderDirectly(cRenderObject& p_obj) const
 {
-	int visible = FUN_inline_IsVisible(m_radius, &p_obj.m_pos);
+	int visible = gpCurrentCamera->m_transCullingPlanes.IsSphereClipped(&p_obj.m_pos, m_radius);
 
 	p_obj.m_owner->PreRenderFunc();
 
@@ -161,7 +135,7 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 	gpRenderer->SetWorldMatrix(&p_obj.m_rot, &p_obj.m_pos);
 
 	if (p_obj.m_bounds) {
-		FUN_inline_Bounds(&p_obj, m_bounds->m_radius, m_globalLight, p_obj.m_lights);
+		gpRenderer->SetupLights(p_obj.GetCentreOffset(), m_bounds->m_radius, m_globalLight, p_obj.m_lights);
 	}
 	else {
 		gpRenderer->SetupLights(&p_obj.m_pos, p_obj.m_pModel->m_radius, m_globalLight, p_obj.m_lights);

@@ -178,14 +178,6 @@ struct sAIButtonState {
 	short m_c;
 };
 
-inline void FUN_inline_SetQuat(Quaternion* p_quat, Vector p_v, float p_w)
-{
-	p_quat->m_x = p_v.m_x;
-	p_quat->m_y = p_v.m_y;
-	p_quat->m_z = p_v.m_z;
-	p_quat->m_w = p_w;
-}
-
 // The 16-byte record at +0xb4 / +0xc8 with its clear as a member: through the record's own `this` the four
 // stores schedule as the original's in 0x448980; written flat they do not. File-local (not on sAIAnalog in
 // the header) because the header form cost three unrelated 100% functions their exact match (cx19).

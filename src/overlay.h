@@ -35,6 +35,7 @@ struct cOverlay {
 	void SetColour(const cBGRA& p_color);
 	void SetAlpha(unsigned char p_alpha);
 	void SetAngle(float p_unk);
+	float GetAngle() const { return m_desc.m_angle; } // op64 (worldsnow.cpp). UNSURE-NAME
 	void SetLayer(int p_layer);
 	void SetClipWindow(const sVec2& p_min, const sVec2& p_max);           // clip rectangle
 

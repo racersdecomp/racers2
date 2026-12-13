@@ -17,13 +17,6 @@
 // geometry into the shared contact buffer; the lists they gather from the hull queries are kept in
 // a big stack object, scColl below (names are guesses).
 
-// Absolute value through the sign bit.
-inline float FUN_inline_Abs(float p_value)
-{
-	*(int*) &p_value &= 0x7fffffff;
-	return p_value;
-}
-
 void FUN_004f9170(float* p_min, float* p_v);
 void FUN_004f91b0(float* p_max, float* p_v);
 

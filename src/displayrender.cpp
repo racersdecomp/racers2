@@ -67,13 +67,6 @@
 		__asm p_label##_done:                                                                      \
 	}
 
-// By-value float parameters of an inlined call stay on the FPU stack, which gives the original's
-// fld / fstp copies.
-inline void FUN_inline_SetFloat(float* p_dst, float p_value)
-{
-	*p_dst = p_value;
-}
-
 // GLOBAL: LEGORACERS2 0x54add0
 float g_unk0x54add0[16] = {1.0f, 0, 0, 0, 0, -1.0f, 0, 0, 0, 0, 1.0f, 0, 0, 0, 0, 1.0f};
 
@@ -881,15 +874,15 @@ void cDisplay::SetWorldMatrix(const Quaternion* p_rot, const Vector* p_pos)
 void cDisplay::SetWorldMatrix(const Matrix* p_rot, const Vector* p_pos)
 {
 	float* world = m_transforms.m_matrices[1].m_m;
-	FUN_inline_SetFloat(&world[0], p_rot->m_m[0][0]);
-	FUN_inline_SetFloat(&world[1], p_rot->m_m[1][0]);
-	FUN_inline_SetFloat(&world[2], p_rot->m_m[2][0]);
-	FUN_inline_SetFloat(&world[4], p_rot->m_m[0][1]);
-	FUN_inline_SetFloat(&world[5], p_rot->m_m[1][1]);
-	FUN_inline_SetFloat(&world[6], p_rot->m_m[2][1]);
-	FUN_inline_SetFloat(&world[8], p_rot->m_m[0][2]);
-	FUN_inline_SetFloat(&world[9], p_rot->m_m[1][2]);
-	FUN_inline_SetFloat(&world[10], p_rot->m_m[2][2]);
+	world[0] = p_rot->m_m[0][0];
+	world[1] = p_rot->m_m[1][0];
+	world[2] = p_rot->m_m[2][0];
+	world[4] = p_rot->m_m[0][1];
+	world[5] = p_rot->m_m[1][1];
+	world[6] = p_rot->m_m[2][1];
+	world[8] = p_rot->m_m[0][2];
+	world[9] = p_rot->m_m[1][2];
+	world[10] = p_rot->m_m[2][2];
 	world[12] = p_pos->m_x;
 	world[13] = p_pos->m_y;
 	world[14] = p_pos->m_z;
@@ -929,15 +922,15 @@ void cDisplay::SetViewMatrix(const Matrix* p_rot, const Vector* p_pos)
 	position.m_z = -p_pos->m_z;
 	position *= transposed;
 	float* view = m_transforms.m_matrices[2].m_m;
-	FUN_inline_SetFloat(&view[0], transposed.m_m[0][0]);
-	FUN_inline_SetFloat(&view[1], transposed.m_m[1][0]);
-	FUN_inline_SetFloat(&view[2], transposed.m_m[2][0]);
-	FUN_inline_SetFloat(&view[4], transposed.m_m[0][1]);
-	FUN_inline_SetFloat(&view[5], transposed.m_m[1][1]);
-	FUN_inline_SetFloat(&view[6], transposed.m_m[2][1]);
-	FUN_inline_SetFloat(&view[8], transposed.m_m[0][2]);
-	FUN_inline_SetFloat(&view[9], transposed.m_m[1][2]);
-	FUN_inline_SetFloat(&view[10], transposed.m_m[2][2]);
+	view[0] = transposed.m_m[0][0];
+	view[1] = transposed.m_m[1][0];
+	view[2] = transposed.m_m[2][0];
+	view[4] = transposed.m_m[0][1];
+	view[5] = transposed.m_m[1][1];
+	view[6] = transposed.m_m[2][1];
+	view[8] = transposed.m_m[0][2];
+	view[9] = transposed.m_m[1][2];
+	view[10] = transposed.m_m[2][2];
 	view[12] = position.m_x;
 	view[13] = position.m_y;
 	view[14] = position.m_z;
@@ -949,15 +942,15 @@ void cDisplay::SetViewMatrix(const Matrix* p_rot, const Vector* p_pos)
 	float* world = m_transforms.m_matrices[0].m_m;
 	Vector angles(0.0f, 0.0f, 0.0f);
 	position = angles; // the world matrix is built at the origin
-	FUN_inline_SetFloat(&world[0], p_rot->m_m[0][0]);
-	FUN_inline_SetFloat(&world[1], p_rot->m_m[1][0]);
-	FUN_inline_SetFloat(&world[2], p_rot->m_m[2][0]);
-	FUN_inline_SetFloat(&world[4], p_rot->m_m[0][1]);
-	FUN_inline_SetFloat(&world[5], p_rot->m_m[1][1]);
-	FUN_inline_SetFloat(&world[6], p_rot->m_m[2][1]);
-	FUN_inline_SetFloat(&world[8], p_rot->m_m[0][2]);
-	FUN_inline_SetFloat(&world[9], p_rot->m_m[1][2]);
-	FUN_inline_SetFloat(&world[10], p_rot->m_m[2][2]);
+	world[0] = p_rot->m_m[0][0];
+	world[1] = p_rot->m_m[1][0];
+	world[2] = p_rot->m_m[2][0];
+	world[4] = p_rot->m_m[0][1];
+	world[5] = p_rot->m_m[1][1];
+	world[6] = p_rot->m_m[2][1];
+	world[8] = p_rot->m_m[0][2];
+	world[9] = p_rot->m_m[1][2];
+	world[10] = p_rot->m_m[2][2];
 	world[12] = 0.0f;
 	world[13] = 0.0f;
 	world[14] = 0.0f;
@@ -1005,17 +998,6 @@ void cDisplay::SetProjectionMatrix(float p_scale, float p_fovX, float p_fovY, fl
 	m_device->SetTransform(D3DTS_PROJECTION, (D3DMATRIX*) projection);
 }
 
-// Counts read through 16-bit accessors where the original widens with `and eax, 0xffff` (the
-// direct member reads use the xor form).
-inline unsigned short FUN_inline_BumpVerts(cRenderGroup* p_call)
-{
-	return p_call->m_numVertices;
-}
-inline unsigned short FUN_inline_BumpFaces(cRenderGroup* p_call)
-{
-	return p_call->m_numFaces;
-}
-
 // FUNCTION: LEGORACERS2 0x4de460
 void cDisplay::CreateBumpMapDirections(cRenderGroup& p_group)
 {
@@ -1046,15 +1028,15 @@ void cDisplay::CreateBumpMapDirections(cRenderGroup& p_group)
 	if (indices->m_primitiveType != tTriangleListPrimitive || p_group.m_pBumpData != 0) {
 		return;
 	}
-	p_group.m_pBumpData = cMemorySystem::GetMemorySys()->GetMemory(FUN_inline_BumpVerts(&p_group) * 0x18, "Bump map vectors");
-	float* faces = (float*) cMemorySystem::GetMemorySys()->GetMemoryHigh(FUN_inline_BumpFaces(&p_group) * 0x18, "FaceDirections");
+	p_group.m_pBumpData = cMemorySystem::GetMemorySys()->GetMemory(p_group.FUN_inline_GetNumVertices() * 0x18, "Bump map vectors");
+	float* faces = (float*) cMemorySystem::GetMemorySys()->GetMemoryHigh(p_group.FUN_inline_GetNumPrims() * 0x18, "FaceDirections");
 	unsigned short* index = indices->m_vertexIndices;
 	Vector t;
 	Vector b;
 	Vector* tangent = (Vector*) faces;
 	Vector* binormal = (Vector*) faces + p_group.m_numFaces;
 	unsigned int n;
-	if (source->Open(0, FUN_inline_BumpVerts(&p_group), 0, 0) == 1) {
+	if (source->Open(0, p_group.FUN_inline_GetNumVertices(), 0, 0) == 1) {
 		for (n = 0; n < p_group.m_numFaces; n++) {
 			Vector* p0 = source->GetVector(*index);
 			float* uv0 = source->GetTextureCoord(*index++, 0);
@@ -1237,7 +1219,7 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 		dir.Normalise();
 		g_unk0x67bd64 += 0.002f;
 		dir *= world;
-		if (source->Open(0, FUN_inline_BumpVerts(p_call), 0, 0) == 1) {
+		if (source->Open(0, p_call->FUN_inline_GetNumVertices(), 0, 0) == 1) {
 			source->SetVertex(0);
 			for (unsigned int v = 0; v < p_call->m_numVertices; v++) {
 				float* a = vectors;
@@ -2266,15 +2248,15 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 void cDisplay::SetMapTypeTransform(int p_index, const Matrix* p_rot, const Vector* p_pos)
 {
 	sMatrixSlot* slot = &m_unk0xc70a4[p_index];
-	FUN_inline_SetFloat(&slot->m_m[0], p_rot->m_m[0][0]);
-	FUN_inline_SetFloat(&slot->m_m[1], p_rot->m_m[1][0]);
-	FUN_inline_SetFloat(&slot->m_m[2], p_rot->m_m[2][0]);
-	FUN_inline_SetFloat(&slot->m_m[4], p_rot->m_m[0][1]);
-	FUN_inline_SetFloat(&slot->m_m[5], p_rot->m_m[1][1]);
-	FUN_inline_SetFloat(&slot->m_m[6], p_rot->m_m[2][1]);
-	FUN_inline_SetFloat(&slot->m_m[8], p_rot->m_m[0][2]);
-	FUN_inline_SetFloat(&slot->m_m[9], p_rot->m_m[1][2]);
-	FUN_inline_SetFloat(&slot->m_m[10], p_rot->m_m[2][2]);
+	slot->m_m[0] = p_rot->m_m[0][0];
+	slot->m_m[1] = p_rot->m_m[1][0];
+	slot->m_m[2] = p_rot->m_m[2][0];
+	slot->m_m[4] = p_rot->m_m[0][1];
+	slot->m_m[5] = p_rot->m_m[1][1];
+	slot->m_m[6] = p_rot->m_m[2][1];
+	slot->m_m[8] = p_rot->m_m[0][2];
+	slot->m_m[9] = p_rot->m_m[1][2];
+	slot->m_m[10] = p_rot->m_m[2][2];
 	slot->m_m[12] = p_pos->m_x;
 	slot->m_m[13] = p_pos->m_y;
 	slot->m_m[14] = p_pos->m_z;

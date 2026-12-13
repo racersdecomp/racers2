@@ -21,17 +21,6 @@ const float cWeaponPickup::m_SpawnTime = 2.0f;
 // GLOBAL: LEGORACERS2 0x5339e4
 const float cWeaponPickup::m_WaitTime = 10.0f;
 
-// Show/hide flag handling used on the pickup and on its child object.
-inline void FUN_inline_SetShown(cObjectControl* p_flags)
-{
-	p_flags->FUN_inline_SetFlagNotify(8);
-}
-
-inline void FUN_inline_SetHidden(cObjectControl* p_flags)
-{
-	p_flags->FUN_inline_ClearFlagNotify(8);
-}
-
 // 0x577078: g_hitAPickup (eventnames.cpp).
 
 // Defined further down, where the original has its initialiser 0x4899b0: its name string follows the
@@ -164,20 +153,20 @@ void cWeaponPickup::SetStatus(int p_state)
 	default:
 		m_state = 0;
 		m_timer = 0.0f;
-		FUN_inline_SetShown(&m_flags);
-		FUN_inline_SetShown(&m_child->m_flags);
+		m_flags.FUN_inline_SetFlagNotify(8);
+		m_child->m_flags.FUN_inline_SetFlagNotify(8);
 		FUN_004b9830((cCollisionObject*) handle);
 		return;
 	case 3:
-		FUN_inline_SetShown(&m_flags);
-		FUN_inline_SetShown(&m_child->m_flags);
+		m_flags.FUN_inline_SetFlagNotify(8);
+		m_child->m_flags.FUN_inline_SetFlagNotify(8);
 		m_timer = cWeaponPickup::m_WaitTime;
 		m_state = 3;
 		FUN_004b9830((cCollisionObject*) handle);
 		return;
 	case 2:
-		FUN_inline_SetHidden(&m_flags);
-		FUN_inline_SetHidden(&m_child->m_flags);
+		m_flags.FUN_inline_ClearFlagNotify(8);
+		m_child->m_flags.FUN_inline_ClearFlagNotify(8);
 		m_timer = 0.0f;
 		m_state = 2;
 		FUN_004b9850(handle);

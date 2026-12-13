@@ -182,20 +182,12 @@ void cWeaponSlizer::UseWeapon()
 }
 
 
-// Column p_c of a matrix (file-local inline; 0x48bb00).
-inline void FUN_inline_SdColumn(Vector& p_out, const Matrix* p_m, int p_c)
-{
-	p_out.m_x = p_m->FUN_inline_Get(p_c);
-	p_out.m_y = p_m->FUN_inline_Get(p_c + 3);
-	p_out.m_z = p_m->FUN_inline_Get(p_c + 6);
-}
-
 // FUNCTION: LEGORACERS2 0x48bb00
 void cWeaponSlizer::Launch()
 {
 	Matrix* kartMat = m_unk0x190->GetCurrentMobile()->GetMatrix();
-	FUN_inline_SdColumn(m_unk0x1a4, kartMat, 2);
-	FUN_inline_SdColumn(m_unk0x1b0, kartMat, 1);
+	m_unk0x1a4 = kartMat->FUN_inline_GetColumn(2);
+	m_unk0x1b0 = kartMat->FUN_inline_GetColumn(1);
 	m_vel = m_unk0x1a4;
 	float angle = GetLaunchRotation();
 	if (angle != 0.0f) {
@@ -308,26 +300,6 @@ void cWeaponSlizer::DeactivateWeapon()
 	m_unk0x2cac->StopSound();
 }
 
-// a x b by value; z is computed first.
-inline Vector FUN_inline_SdCross(const Vector& p_a, const Vector& p_b)
-{
-	Vector r;
-	r.m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
-	r.m_x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
-	r.m_y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
-	return r;
-}
-
-
-// Sets the three columns; called with the cross product as an argument temporary, so it is evaluated before
-// the column stores (XT1, op51). Fully bracketed products here and in the update give the scheduler entries
-// that put the 81-entry window cut where the original's is (SCHED-WINDOW-81 natural form, op52).
-inline void FUN_inline_SdSetColumns(Matrix& p_m, const Vector& p_a, const Vector& p_b, const Vector& p_c)
-{
-	p_m.FUN_inline_SetColumn(0, p_a.m_x, p_a.m_y, p_a.m_z);
-	p_m.FUN_inline_SetColumn(1, p_b.m_x, p_b.m_y, p_b.m_z);
-	p_m.FUN_inline_SetColumn(2, p_c);
-}
 
 // FUNCTION: LEGORACERS2 0x48c060
 int cWeaponSlizer::UpdateObject(float p_time)
@@ -359,7 +331,11 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		w.m_y = (s * dir->m_z) - (c * dir->m_x);
 		w.Normalise();
 		Matrix mat;
-		FUN_inline_SdSetColumns(mat, w, *dir, FUN_inline_SdCross(w, *dir));
+		Vector side;
+		side.FUN_inline_Cross(w, *dir);
+		mat.FUN_inline_SetColumn(0, w);
+		mat.FUN_inline_SetColumn(1, *dir);
+		mat.FUN_inline_SetColumn(2, side);
 		Quaternion rot;
 		rot = mat;
 		cMobilePhysics* body = (cMobilePhysics*) ((char*) this + 0x58);
@@ -709,15 +685,6 @@ void cWeaponSensor::InitialiseObject()
 	m_flags.FUN_inline_SetBits((m_flags.FUN_inline_Bits() & 0xffe03fff) | 0x2000);
 }
 
-inline void FUN_inline_Conjugate(Quaternion* p_out, const Quaternion& p_in)
-{
-	*p_out = p_in;
-	p_out->m_x = -p_in.m_x;
-	p_out->m_y = -p_in.m_y;
-	p_out->m_z = -p_in.m_z;
-	p_out->m_w = p_in.m_w;
-}
-
 // FUNCTION: LEGORACERS2 0x48d6c0
 int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 {
@@ -728,7 +695,7 @@ int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 				m_unk0x128++;
 				Vector dir = *(Vector*) p_contact;
 				Quaternion inv;
-				FUN_inline_Conjugate(&inv, m_rot);
+				inv.SetConjugate(m_rot);
 				Matrix rot;
 				rot = inv;
 				dir *= rot;
