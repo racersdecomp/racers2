@@ -18,18 +18,13 @@
 // Compiler-generated: the maths.h 2 pi initialiser (0x46b300 / 0x46b2f0, DOUBLE_PI at 0x571a10).
 
 
-// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
-// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
-// ipad3: UNKNOWN. Exactly 6 sites, anywhere after the delta = owner position line through the end of Update
-// (90.19 without). The PS2 inline callees there are in the out-of-line spawn helper 0x46b310 on PC.
-static inline void FUN_inline_PadDot() {}
 
 // FUNCTION: LEGORACERS2 0x46b310
 void sRainSplash::FUN_0046b310(float p_aspect)
 {
-	float x = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.01f;
+	float x = (gRandom()->m_float1.FUN_inline_Next() - 1.0f) * 0.01f;
 	x += 0.015f;
-	sVec2 pos(((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) - 0.1f) * 1.2f, ((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) - 0.1f) * 1.2f);
+	sVec2 pos(((gRandom()->m_float1.FUN_inline_Next() - 1.0f) - 0.1f) * 1.2f, ((gRandom()->m_float1.FUN_inline_Next() - 1.0f) - 0.1f) * 1.2f);
 	m_a->SetPosition(pos);
 
 	{
@@ -40,7 +35,7 @@ void sRainSplash::FUN_0046b310(float p_aspect)
 	m_b->SetPosition(pos);
 	m_b->SetSize(sVec2(x, x * p_aspect));
 
-	m_life = FloatToInt(((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 100.0f) + 100.0f);
+	m_life = FloatToInt(((gRandom()->m_float1.FUN_inline_Next() - 1.0f) * 100.0f) + 100.0f);
 	m_cur = 0;
 	m_age = 0;
 	m_target = 0;
@@ -309,9 +304,9 @@ int cWorldRain::Update()
 	lo -= Vector(10.0f, 10.0f, 10.0f);
 
 	if (m_gustTimer == -300) {
-		float r = cRandom::GetRandomWrapper()->FUN_inline_RandNext();
+		float r = gRandom()->FUN_inline_RandNext();
 		if (r - 1.0f > 0.995f) {
-			m_gust = Vector(((cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) - 0.5f) * 0.15f, -0.3f, ((cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) - 0.5f) * 0.15f);
+			m_gust = Vector(((gRandom()->FUN_inline_RandNext() - 1.0f) - 0.5f) * 0.15f, -0.3f, ((gRandom()->FUN_inline_RandNext() - 1.0f) - 0.5f) * 0.15f);
 			m_gust -= m_vel;
 			m_gustTimer = 400;
 			m_gust *= 0.0025f;
@@ -357,19 +352,18 @@ int cWorldRain::Update()
 		delta -= m_prevPos;
 		m_prevPos = *FUN_inline_BodyOf(m_owner)->GetPos();
 		m_speed = delta.GetLength();
-		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x6 (acs1: the splash cOverlay::GetPosition read replaced 1; dot1: the two forward-column dots m.GetColumn(2).Dot(..) replaced 4; pad3: the cBGRA colour local replaced 1; fpu4/pad2: gRandom() belongs to the out-of-line spawn helper 0x46b310 on PS2, not here; real sites not found)
 		Matrix m = *FUN_inline_BodyOf(m_owner)->GetMatrix();
 
 		if (m_speed > 0.005f) {
 			if (m.FUN_inline_GetColumn(2).Dot(delta) > 0.0f) {
-				float r = cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f;
+				float r = gRandom()->FUN_inline_RandNext() - 1.0f;
 				if (r > 1.0f - (m_speed < 1.0f ? m_speed : 1.0f) * 0.5f) {
 					spawn = 1;
 				}
 			}
 		}
 		else if (m.FUN_inline_GetColumn(2).Dot(m_vel) < 0.0f &&
-				 cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f > 0.95f) {
+				 gRandom()->FUN_inline_RandNext() - 1.0f > 0.95f) {
 			spawn = 1;
 		}
 	}
@@ -378,7 +372,7 @@ int cWorldRain::Update()
 		sRainSplash* s = &m_splash[i];
 		if (s->m_active == 1) {
 			if (s->m_age++ >= 30) {
-				s->m_target = FloatToInt((cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) * 8.0f) + 2;
+				s->m_target = FloatToInt((gRandom()->FUN_inline_RandNext() - 1.0f) * 8.0f) + 2;
 				m_splash[i].m_age = 0;
 			}
 			if (s->m_cur < s->m_target) {
@@ -421,14 +415,14 @@ int cWorldRain::Update()
 
 	// Thunder.
 	if (--m_thunderTimer < -0x78 && m_outside == 1) {
-		m_thunderTimer = FloatToInt(((cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f) * (float) (int) cAtomPhysics::PhysicsFPS) * 30.0f);
+		m_thunderTimer = FloatToInt(((gRandom()->FUN_inline_RandNext() - 1.0f) * (float) (int) cAtomPhysics::PhysicsFPS) * 30.0f);
 	}
 
 	if (m_thunderTimer == 0) {
-		m_flashing = FloatToInt(cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f);
+		m_flashing = FloatToInt(gRandom()->FUN_inline_RandNext() - 1.0f);
 		m_sounds[m_flashing]->StartSound();
 		if (m_flashing == 1) {
-			float r = cRandom::GetRandomWrapper()->FUN_inline_RandNext();
+			float r = gRandom()->FUN_inline_RandNext();
 			if ((r - 1.0f) * 4.0f <= 2.5f) {
 				m_flashing = 0;
 			}
@@ -718,8 +712,8 @@ void cWorldRain::SetupRainDrops()
 
 	Vector* drop = m_drops;
 	for (i = 0; i < m_numDrops; i++, drop++) {
-		Vector offset((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f, (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f,
-			(cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f);
+		Vector offset((gRandom()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f, (gRandom()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f,
+			(gRandom()->m_float1.FUN_inline_Next() - 1.0f - 0.5f) * 20.0f);
 		*drop = m_pos;
 		*drop += offset;
 	}

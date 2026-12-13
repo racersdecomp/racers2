@@ -35,6 +35,7 @@
 // VTABLE: LEGORACERS2 0x532d98
 class cFxIdleA : public cFxClient {
 public:
+	cFxIdleA() {} // PS2 multidef cExplosionCampFire::cExplosionCampFire()
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void Initialise() {}
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -54,6 +55,7 @@ public:
 // VTABLE: LEGORACERS2 0x532d68
 class cFxIdleB : public cFxClient {
 public:
+	cFxIdleB() {} // PS2 multidef cExplosionSparks::cExplosionSparks()
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void Initialise() {}
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -92,28 +94,22 @@ void cExplosionManager::ReinitialiseElements(int p_count, sFxPool* p_pool)
 // other five directly (fx44: HotFragments direct gives the original's `mov ecx,[stride]; imul ecx,esi` operand order,
 // 99.35 -> 99.67; IdleA direct puts its `lea` after the `new` as the original, -> 99.84; BlastRing direct 99.10).
 // p_data is a cExplosionRenderer* as PS2 cExplosionList::pList.
-// match-only INLINE-PAD: stands in for a missing real inline (x3 in FUN_inline_InitPool). Not identified (ipad3):
-// PS2 has no callee for it (MW leaves no trace of an inline whose body is empty or was expanded). Exactly three
-// are needed (0..6 measured: 72.74 73.29 75.21 99.43 83.32 64.22 58.54); arguments make each one charge more IL
-// than a no-argument call (IPAD-ARG-PADS), so the original helper held code-free IL we do not have. The five
-// trailing pads that used to sit after the boulder loop were the static description's inline cObjectControl
-// ctor (PS2 multidef).
-static inline void FUN_inline_PadPool(sFxPool* p_pool, cFxClient* p_data, int p_stride, int p_count)
-{
-}
-
 static inline void FUN_inline_InitPool(sFxPool* p_pool, cFxClient* p_data, int p_stride, int p_count)
 {
 	p_pool->m_data = p_data;
 	p_pool->m_stride = p_stride;
 	p_pool->m_count = p_count;
 	p_pool->m_used = 0;
-	FUN_inline_PadPool(p_pool, p_data, p_stride, p_count); // match-only INLINE-PAD (x3)
-	FUN_inline_PadPool(p_pool, p_data, p_stride, p_count);
-	FUN_inline_PadPool(p_pool, p_data, p_stride, p_count);
 	for (int i = 0; i < p_pool->m_count; i++) {
 		p_pool->FUN_00473b30(i)->Initialise();
 	}
+}
+
+// Clear/set the in-use flag of an explosion client (PS2 cExplosionRenderer::InUse; neo1: replaces the 3 former
+// FUN_inline_PadPool pads together with cRenderer::Instance() x4 below and cFxIdleA/B ctors).
+static inline void FUN_inline_SetInUse(cFxClient* p_item, int p_inUse)
+{
+	p_item->m_unk0x04 = p_inUse;
 }
 
 // The boulder's host object, read through an inline accessor at every use in the boulder loop and the tail: each
@@ -180,16 +176,16 @@ void cExplosionManager::Initialise()
 
 		FUN_inline_InitPool(&m_explosionSparks, new cFxIdleB[8], 8, 8);
 
-		// Direct cRenderer calls, as PS2 (cRenderer::LoadTexture): the gpRenderer load comes after the arguments, so
-		// the ring loop's path `lea` gets the original register (fx42: 90.34 -> 98.04 with the sites below; the
-		// effect-view inline put the load first). The cast stands in for gpRenderer's type (HEADER LANE: cRenderer*).
-		m_fireballTexture = gpRenderer->LoadTexture("game data\\common\\textures\\explosion2\\combined.tga", 0, -1, 1, 1);
-		m_firetrailTexture = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\fireball\\combined.tga", 0, -1, 1, 1);
-		m_hotFragmentsTexture = gpRenderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
+		// cRenderer::Instance()->LoadTexture (same accessor as Shutdown's UnloadTexture calls; neo1: supplies 4
+		// of the 5 inline sites after the pools that replace the 3 former FUN_inline_PadPool pads and restore
+		// cExplosionScreenFlash's inline ctor -> 100%).
+		m_fireballTexture = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\explosion2\\combined.tga", 0, -1, 1, 1);
+		m_firetrailTexture = cRenderer::Instance()->LoadTexture("game data\\common\\effects\\common\\textures\\fireball\\combined.tga", 0, -1, 1, 1);
+		m_hotFragmentsTexture = cRenderer::Instance()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 
 		for (i = 0; i < 0x10; i++) {
 			sprintf(path, "game data\\common\\effects\\explosions\\textures\\ring%02d.tga", i + 1);
-			m_blastRingTextures[i] = gpRenderer->LoadTexture(path, 0, -1, 1, 1);
+			m_blastRingTextures[i] = cRenderer::Instance()->LoadTexture(path, 0, -1, 1, 1);
 		}
 
 		static String24 SoundName("Lava Fire");
@@ -232,7 +228,7 @@ void cExplosionManager::Initialise()
 			do {
 				// The pool is read before the item store, as in Update (fx38: 84.99 -> 85.32).
 				pool = cur->m_pool;
-				cur->m_item->m_unk0x04 = 0;
+				FUN_inline_SetInUse(cur->m_item, 0);
 				pool->m_used--;
 				if (cur < end - 1) {
 					*cur = *last;
@@ -258,7 +254,7 @@ int cExplosionManager::Update()
 		do {
 			if (cur->m_item->Update() == 0) {
 				sFxPool* pool = cur->m_pool;
-				cur->m_item->m_unk0x04 = 0;
+				FUN_inline_SetInUse(cur->m_item, 0);
 				pool->m_used--;
 				if (cur < end - 1) {
 					*cur = *last;
