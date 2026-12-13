@@ -72,7 +72,7 @@ void cWeaponThunderBall::InitialiseObject()
 {
 	if (!(m_flags.GetMemAlloced())) {
 		sMaterialInfo material;
-		m_unk0x180 = 6;
+		m_unk0x180 = tWeaponThunderBall;
 		m_mesh = new cRenderGroup;
 
 		m_pos = *GetPos();

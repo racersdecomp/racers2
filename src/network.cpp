@@ -138,7 +138,7 @@ HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 		}
 		break;
 	case DPN_MSGID_TERMINATE_SESSION:
-		m_state = 0;
+		m_state = tSessionNone;
 		return 0;
 
 	case DPN_MSGID_INDICATE_CONNECT:
@@ -200,7 +200,7 @@ HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 	case DPN_MSGID_CONNECT_COMPLETE: {
 		DPNMSG_CONNECT_COMPLETE* message = (DPNMSG_CONNECT_COMPLETE*) p_event->m_message;
 		m_connectHandle = 0;
-		m_state = (message->hResultCode != 0) ? 0 : 2;
+		m_state = (message->hResultCode != 0) ? tSessionNone : tSessionHosting;
 		return 0;
 	}
 	case DPN_MSGID_SEND_COMPLETE: {
@@ -278,7 +278,7 @@ int cNetwork::FUN_004f3670(void* p_data, int p_size, unsigned char p_flags, int 
 	char* packet;
 	DPNHANDLE* handle;
 
-	if (m_state != 2) {
+	if (m_state != tSessionHosting) {
 		return 3;
 	}
 
@@ -517,7 +517,7 @@ void cNetPacketPool::FUN_004f3a90(short p_id, int p_unused)
 // FUNCTION: LEGORACERS2 0x4f3b00
 void sNetSendEntry::FUN_004f3b00(IDirectPlay8Peer* p_peer)
 {
-	if (m_state == 1) {
+	if (m_state == tSendPending) {
 		p_peer->CancelAsyncOperation(m_handle, 0);
 	}
 }
@@ -527,7 +527,7 @@ void sNetSendEntry::FUN_004f3b20(short p_id)
 {
 	m_id = p_id;
 	m_time = timeGetTime();
-	m_state = 1;
+	m_state = tSendPending;
 }
 
 // FUNCTION: LEGORACERS2 0x4f3b40
@@ -546,11 +546,11 @@ void cNetSendTable::FUN_004f3ba0(IDirectPlay8Peer* p_peer)
 	} while ((unsigned int) 1 == m_lock);
 	m_lock = 1; long i; entry = m_entries;
 	{ i = 0; if (i < m_count) do {
-		if (entry->m_state != (short) 0) {
+		if (entry->m_state != (short) tSendFree) {
 			entry->FUN_004f3b00(p_peer);
 			entry->m_id = 0;
 			entry->m_handle = 0;
-			entry->m_state = 0;
+			entry->m_state = tSendFree;
 		}
 		i += 1; entry += 1; } while (i < m_count); }
 
@@ -573,7 +573,7 @@ sNetSendEntry* cNetSendTable::FUN_004f3c20(short p_id)
 
 	sNetSendEntry* entry = m_entries;
 	for (int i = 0; i < m_count; i++, entry++) {
-		if (entry->m_state == 0) {
+		if (entry->m_state == tSendFree) {
 			m_used++;
 			entry->FUN_004f3b20(p_id);
 			result = entry;
@@ -641,7 +641,7 @@ void cNetSendTable::FUN_004f3d60(short p_id)
 			m_used--;
 			entry->m_id = 0;
 			entry->m_handle = 0;
-			entry->m_state = 0;
+			entry->m_state = tSendFree;
 			break;
 		}
 	}
@@ -668,7 +668,7 @@ void cNetSendTable::FUN_004f3dd0()
 				break;
 			}
 			do {
-				if (entry->m_state != 0 && oldestAge < now - entry->m_time) {
+				if (entry->m_state != tSendFree && oldestAge < now - entry->m_time) {
 					oldestAge = now - entry->m_time;
 					oldest = i;
 				}
@@ -682,7 +682,7 @@ void cNetSendTable::FUN_004f3dd0()
 			entry = &m_entries[oldest];
 			entry->m_id = 0;
 			entry->m_handle = 0;
-			entry->m_state = 0;
+			entry->m_state = tSendFree;
 			if (m_used <= m_limit) {
 				m_lock = 0;
 				return;

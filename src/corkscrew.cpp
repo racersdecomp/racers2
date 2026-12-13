@@ -63,7 +63,7 @@ sInitGeneralMobile g_unk0x573fb0 = sWeaponDescInit(sInitGeneralMobile(sInitCObje
 // FUNCTION: LEGORACERS2 0x483a50
 cWeaponCorkScrew::cWeaponCorkScrew(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
-	m_unk0x180 = 4;
+	m_unk0x180 = tWeaponCorkscrew;
 	m_unk0x218[0] = -1;
 }
 

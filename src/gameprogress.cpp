@@ -344,7 +344,7 @@ void cStoryManager::SetStoryRaceDifficulty()
 		difficulty = 0.15f;
 	}
 	difficulty += m_unk0x1e28;
-	if (gpRaceData->m_worldID == 2 && gpRaceData->m_trackID == 5) {
+	if (gpRaceData->m_worldID == tWorldDino && gpRaceData->m_trackID == 5) {
 		difficulty -= 0.2f;
 	}
 	if (difficulty > 1.0f) {
@@ -554,7 +554,7 @@ void cStoryManager::SetNewUnlockedTracks()
 void cStoryManager::ResetStoryData()
 {
 	StartAdventure();
-	gpRaceData->m_worldID = 0;
+	gpRaceData->m_worldID = tWorldSandyBay;
 }
 
 // FUNCTION: LEGORACERS2 0x411690
@@ -609,7 +609,7 @@ int cStoryManager::DoINeedToPlayTheCredits() const
 	if (!gpRaceData->m_adventureMode) {
 		return 0;
 	}
-	if (gpRaceData->m_worldID != 4) {
+	if (gpRaceData->m_worldID != tWorldXalax) {
 		return 0;
 	}
 	if (gpRaceData->m_trackID != 5) {
@@ -637,7 +637,7 @@ void cStoryManager::NotifySecondariesHaveFinished()
 		break;
 	case 1: {
 		for (int i = 0; i < m_numPlayers; i++) {
-			if (gpRaceData->m_worldID == 0) {
+			if (gpRaceData->m_worldID == tWorldSandyBay) {
 				SetPlayerName(gpGameData->m_controls.m_names[i], i);
 				FUN_00410b80((const sSaveVec4*) &gpRaceData->m_racerData[i].m_character, gpRaceData->m_racerData[i].m_male, i);
 			}
@@ -656,7 +656,7 @@ void cStoryManager::NotifySecondariesHaveFinished()
 		gTheGameManager.m_waiting = 0;
 		break;
 	case 3:
-		if (m_unk0x1de4 > 6 && gpRaceData->m_worldID == 0) {
+		if (m_unk0x1de4 > 6 && gpRaceData->m_worldID == tWorldSandyBay) {
 			m_unk0x1de8 = 4;
 			gTheGameManager.m_pSecondaryManager->StartMenu(tMenuJumpPoint);
 			gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, 0x14f, -1.0f, 0);
@@ -740,7 +740,7 @@ void cStoryManager::InformRaceResult(sProgressUnk70* p_obj)
 {
 	if (p_obj->m_unk0x6c == 1) {
 		if (gpRaceData->m_trackID == 5) {
-			if (gpRaceData->m_worldID == 4) {
+			if (gpRaceData->m_worldID == tWorldXalax) {
 				m_unk0x1e00 = 1;
 			} else {
 				if (!m_medals.AwardCarUpgradeForWorld(gpRaceData->m_worldID)) {
@@ -758,9 +758,9 @@ void cStoryManager::InformRaceResult(sProgressUnk70* p_obj)
 					}
 				}
 				int v;
-				if (gpRaceData->m_worldID == 2) {
+				if (gpRaceData->m_worldID == tWorldDino) {
 					v = 0xf;
-				} else if (gpRaceData->m_worldID == 4) {
+				} else if (gpRaceData->m_worldID == tWorldXalax) {
 					v = 0x25;
 				} else {
 					goto done;
@@ -774,7 +774,7 @@ void cStoryManager::InformRaceResult(sProgressUnk70* p_obj)
 			}
 		}
 	done:
-		if (gpRaceData->m_worldID == 0) {
+		if (gpRaceData->m_worldID == tWorldSandyBay) {
 			int stage = m_unk0x1de4;
 			if (stage >= 3 && stage <= 6 && gpRaceData->m_trackID == stage - 2) {
 				m_unk0x1de4 = stage + 1;
@@ -817,7 +817,7 @@ int cStoryManager::GetStartOfFoyerScript(int p_world)
 // FUNCTION: LEGORACERS2 0x411d40
 void cStoryManager::GetFoyerTarget(eStoryScript& p_stage, int& p_b)
 {
-	if (gpRaceData->m_worldID == 0) {
+	if (gpRaceData->m_worldID == tWorldSandyBay) {
 		int stage = m_unk0x1de4;
 		if (stage >= 1 && stage <= 6) {
 			p_stage = (eStoryScript) stage;

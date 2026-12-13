@@ -1019,7 +1019,7 @@ void cLegoMiniFig::ModeStanding(float p_time)
 	PositionFigHead();
 	if (cGameManager::GetGameState() == tGSBonus) {
 		int value = FUN_inline_MiniFigGame()->m_unk0xf8;
-		if (gpRaceData->m_worldID == 0 && m_unk0x5c == 0) {
+		if (gpRaceData->m_worldID == tWorldSandyBay && m_unk0x5c == 0) {
 			if (value == 1 || value == 2) {
 				m_unk0x64->MoveWalkerSkeleton(1.0f, 1);
 			}

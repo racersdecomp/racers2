@@ -333,6 +333,9 @@ struct sWideSlots {
 	sWideSlot m_unk0x4b0[25]; // 0x4b0
 };
 
+// UNSURE-NAME: values of sRaceData::m_worldID (an int in PS2), from the track directory names "sandybay", "arctic", "dino", "mars", "xalax".
+enum eWorldID { tWorldSandyBay = 0, tWorldArctic = 1, tWorldDino = 2, tWorldMars = 3, tWorldXalax = 4 };
+
 // The race set-up and the league state (PS2 sRaceData; member names from PS2, the PC copy is the PS2 one + 0x18).
 // cGameManager + 0x80ec; gpRaceData (0x53e3c0) points at it.
 // SIZE 0x1af0

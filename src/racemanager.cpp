@@ -1048,7 +1048,7 @@ void cRaceManager::QuitRaceToBonus(int p_bonus)
 cEventList* cRaceManager::GetEndOfRaceScript(int p_won)
 {
 	if (gpRaceData->m_raceType == tRaceTypeAdventureRace) {
-		if (gpRaceData->m_worldID == 0 || gpRaceData->m_trackID == 5) {
+		if (gpRaceData->m_worldID == tWorldSandyBay || gpRaceData->m_trackID == 5) {
 			if (m_endOfRaceScript != 0) {
 				return cEventList::GetEventList(p_won ? "boss_win" : "boss_lose");
 			}
@@ -1067,12 +1067,12 @@ int cRaceManager::PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRa
 	sRaceData* gs = gpRaceData;
 	cStoryManager* save = gTheGameManager.m_pStoryManager;
 	if (gs->m_adventureMode != 0) {
-		if (gs->m_worldID == 0) {
+		if (gs->m_worldID == tWorldSandyBay) {
 			return save->m_unlocks.HasGoldenBrickRace(0, gs->m_trackID) == 0;
 		}
 
 		if (gs->m_trackID == 5) {
-			if (save->HasBossBeenDefeated(gs->m_worldID) != 0 && gpRaceData->m_worldID != 4) {
+			if (save->HasBossBeenDefeated(gs->m_worldID) != 0 && gpRaceData->m_worldID != tWorldXalax) {
 				return 0;
 			}
 		}

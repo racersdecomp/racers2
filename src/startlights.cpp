@@ -191,7 +191,7 @@ void cStartLights::SetupLights()
 
 	int tex = m_owner->m_unk0xb0;
 	sRaceData* game = gpRaceData;
-	if (game->m_worldID == 3 && game->m_trackID == 5) {
+	if (game->m_worldID == tWorldMars && game->m_trackID == 5) {
 		ofs = Vector(0.0f, 2.4f, -1.3f);
 	}
 

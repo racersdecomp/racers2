@@ -230,7 +230,7 @@ int cFoyerManager::UpdateObject(float p_time)
 		gTheGameManager.PlayMusic(tMusicFoyer, 1);
 		gpInputSystem->SwitchAllForceFeedback(1);
 		SetBossGate();
-		if (gpRaceData->m_worldID == 0) {
+		if (gpRaceData->m_worldID == tWorldSandyBay) {
 			SetChallengePositions(gTheGameManager.m_pStoryManager->m_unk0x1de4);
 		}
 
@@ -326,7 +326,7 @@ int cFoyerManager::UpdateObject(float p_time)
 		default:
 			m_state = tFoyerStateIdle;
 			SetTargetPos(1);
-			if (gpRaceData->m_worldID == 0) {
+			if (gpRaceData->m_worldID == tWorldSandyBay) {
 				SetChallengePositions(m_unk0x154 + 1);
 			}
 		}
@@ -612,7 +612,7 @@ void cFoyerManager::ActivateJumpPointScript(int p_world)
 // FUNCTION: LEGORACERS2 0x43b070
 void cFoyerManager::SetBossGate()
 {
-	if (gpRaceData->m_worldID != 0 && m_unk0xe4 == 0) {
+	if (gpRaceData->m_worldID != tWorldSandyBay && m_unk0xe4 == 0) {
 		cStoryManager* save = gTheGameManager.m_pStoryManager;
 		cObject* barrier = cObject::GetcObject(String24("boss_barrier"), 0, 0);
 		cObject* barrier2 = cObject::GetcObject(String24("boss_barrier2"), 0, 0);

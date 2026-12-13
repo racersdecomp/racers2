@@ -251,16 +251,16 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 		case 0:
 			if (gpRaceData->m_adventureMode != 0) {
 				switch (gpRaceData->m_worldID) {
-				case 1:
+				case tWorldArctic:
 					textId = 0x214;
 					break;
-				case 2:
+				case tWorldDino:
 					textId = 0x212;
 					break;
-				case 3:
+				case tWorldMars:
 					textId = 0x213;
 					break;
-				case 4:
+				case tWorldXalax:
 					textId = 0x215;
 					break;
 				default:

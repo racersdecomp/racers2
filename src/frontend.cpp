@@ -850,16 +850,16 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 				id = (gpRaceData->m_trackID != 1) + 0xad;
 			} else {
 				switch (gpRaceData->m_worldID) {
-				case 1:
+				case tWorldArctic:
 					id = 0x8d;
 					break;
-				case 2:
+				case tWorldDino:
 					id = 0x97;
 					break;
-				case 3:
+				case tWorldMars:
 					id = 0x9c;
 					break;
-				case 4:
+				case tWorldXalax:
 					id = 0xa1;
 					break;
 				default:
@@ -1746,7 +1746,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			counts[2] = 0;
 			counts[3] = 0;
 			counts[4] = 0;
-			if (gpRaceData->m_raceType == tRaceTypeBonusGame && gpRaceData->m_worldID == 0) {
+			if (gpRaceData->m_raceType == tRaceTypeBonusGame && gpRaceData->m_worldID == tWorldSandyBay) {
 				ids[0] = 0x2d;
 				counts[0] = 1;
 				withExtras = 0;
@@ -2023,7 +2023,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[6]->SetText(title, 0, 0);
 		if (gpRaceData->m_adventureMode != 0) {
 			m_texts[0]->SetText(0x14c, 0, 0);
-			if (gpRaceData->m_worldID != 0) {
+			if (gpRaceData->m_worldID != tWorldSandyBay) {
 				m_texts[3]->SetText(0x23b, 0, 0);
 			}
 		}
@@ -3002,7 +3002,7 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuChooseRacer:
 		if (item == 0) {
-			if (gpRaceData->m_raceType == tRaceTypeBonusGame && gpRaceData->m_worldID == 0) {
+			if (gpRaceData->m_raceType == tRaceTypeBonusGame && gpRaceData->m_worldID == tWorldSandyBay) {
 				*(sFeProfileCopy*) &gpRaceData->m_racerData[~(unsigned int) m_activePlayers & 1].m_bricks =
 					*(sFeProfileCopy*) gTheGameManager.m_pSecondaryManager->m_pCarCreationData[0x2d]; // 0x234
 				PushMenu(tMenuConfirm, tMenuControlSameAsParent, 0);
@@ -3465,7 +3465,7 @@ void cMenuManager::SaveMenuData()
 		unsigned int player = ~(unsigned int) m_activePlayers & 1;
 		sInitRacerData* rec = &gpRaceData->m_racerData[player];
 		int value = GetCCData(0, *(sFrontEndBlob*) &rec->m_bricks);
-		if (gpRaceData->m_raceType != tRaceTypeBonusGame || gpRaceData->m_worldID != 0) {
+		if (gpRaceData->m_raceType != tRaceTypeBonusGame || gpRaceData->m_worldID != tWorldSandyBay) {
 			gpGameData->m_unk0x7f94[player] = value;
 		}
 		break;

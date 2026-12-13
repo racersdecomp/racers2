@@ -41,7 +41,7 @@ float cWeaponShockwave::m_NextShockTime = cWeaponShockwave::m_ShockFireTime * 0.
 // FUNCTION: LEGORACERS2 0x489ae0
 cWeaponShockwave::cWeaponShockwave(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
-	m_unk0x180 = 2;
+	m_unk0x180 = tWeaponShockwave;
 }
 
 // FUNCTION: LEGORACERS2 0x489b60

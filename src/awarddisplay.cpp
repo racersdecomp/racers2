@@ -79,7 +79,7 @@ int cAwardDisplay::IsAwardOn()
 		return 0;
 	}
 
-	if (gpRaceData->m_worldID == 4) {
+	if (gpRaceData->m_worldID == tWorldXalax) {
 		return gTheGameManager.m_pStoryManager->m_unk0x1e00;
 	}
 

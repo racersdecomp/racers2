@@ -1851,7 +1851,7 @@ void cHUD::UpdateStealWeaponIcons()
 		hide = 1;
 	}
 	else {
-		if (me->m_unk0x180 != 7) {
+		if (me->m_unk0x180 != tWeaponStealth) {
 			hide = 1;
 		}
 		if (me->m_unk0x184 != 5 || me->m_unk0x188 != 1) {

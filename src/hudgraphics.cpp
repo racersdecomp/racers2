@@ -165,16 +165,16 @@ void cOverlayTextureManager::LoadHUDTextures(int p_owner)
 		if (gpRaceData->m_raceType != tRaceTypeBattle) {
 			const char* name;
 			switch (gpRaceData->m_worldID) {
-			case 1:
+			case tWorldArctic:
 				name = "arctic";
 				break;
-			case 2:
+			case tWorldDino:
 				name = "adventure";
 				break;
-			case 3:
+			case tWorldMars:
 				name = "mars";
 				break;
-			case 4:
+			case tWorldXalax:
 				name = "carcraze";
 				break;
 			default:

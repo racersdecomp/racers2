@@ -82,7 +82,7 @@ float cWeaponBloodhound::m_FastAngleRemainder;
 // FUNCTION: LEGORACERS2 0x481910
 cWeaponBloodhound::cWeaponBloodhound(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
-	m_unk0x180 = 3;
+	m_unk0x180 = tWeaponBloodhound;
 	float radian = g_pi * 0.0055555557f;
 	cWeaponBloodhound::m_BestAngleDot = cosf(radian * 4.0f);
 	cWeaponBloodhound::m_BestAngleRemainder = sqrtf(1.0f - cWeaponBloodhound::m_BestAngleDot * cWeaponBloodhound::m_BestAngleDot);
@@ -190,7 +190,7 @@ void cWeaponBloodhound::ActivateWeapon(cLegoRacer* p_a)
 	cWeapon::ActivateWeapon(p_a);
 	m_physicsGroup = m_unk0x190->m_unk0x60;
 	m_unk0x4cc = 0;
-	m_unk0x188 = 1;
+	m_unk0x188 = tBloodhoundLaunch;
 	CheckForTargettingChange(1);
 	m_unk0x1e8 = -1;
 }
@@ -261,7 +261,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		return 1;
 	}
 	switch (m_unk0x188) {
-	case 1: {
+	case tBloodhoundLaunch: {
 		Vector pos = *m_unk0x190->GetCurrentMobile()->GetPos();
 		Quaternion rot = *m_unk0x190->GetCurrentMobile()->GetRot();
 		pos.m_x = pos.m_x + m_unk0x1dc.m_x;
@@ -274,9 +274,9 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		cAIObject* entity = gTheGameManager.m_pRaceManager->m_unk0x68->GetAIObject(m_unk0x190->GetCurrentMobile());
 		m_unk0x4c4 = entity->m_section;
 		m_unk0x4c8 = entity->m_quad;
-		m_unk0x188 = 2;
+		m_unk0x188 = tBloodhoundClimb;
 	}
-	case 2:
+	case tBloodhoundClimb:
 		if (m_unk0x1d4 > cWeaponBloodhound::m_FlareStartTime) {
 			m_unk0x1ec = p_time + m_unk0x1ec;
 			if (m_unk0x1ec > cWeaponBloodhound::m_MaxEngineFlare) {
@@ -304,30 +304,30 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 			m_vel = zero;
 			m_unk0x1d8 = 0;
 			m_unk0x1d4 = 0;
-			m_unk0x188 = 3;
+			m_unk0x188 = tBloodhoundSeek;
 		}
 		break;
-	case 3: {
+	case tBloodhoundSeek: {
 		int closeEnough = TrackTarget();
 		if (m_unk0x1d4 > cWeaponBloodhound::m_MinFlyTime && closeEnough) {
-			m_unk0x188 = 4;
+			m_unk0x188 = tBloodhoundApproach;
 		}
 		m_unk0x1d4 = p_time + m_unk0x1d4;
 		if (m_unk0x1d4 > cWeaponBloodhound::m_MaxFlyTime) {
-			m_unk0x188 = 5;
+			m_unk0x188 = tBloodhoundExplode;
 		}
 		break;
 	}
-	case 4:
+	case tBloodhoundApproach:
 		if (AttackTarget()) {
-			m_unk0x188 = 5;
+			m_unk0x188 = tBloodhoundExplode;
 		}
 		m_unk0x1d4 = p_time + m_unk0x1d4;
 		if (m_unk0x1d4 > cWeaponBloodhound::m_MaxFlyTime) {
-			m_unk0x188 = 5;
+			m_unk0x188 = tBloodhoundExplode;
 		}
 		break;
-	case 5:
+	case tBloodhoundExplode:
 		((cBhEffects*) gTheGameManager.m_pEffectsManager->m_pExplosionManager)->Initiate(&m_pos, 1.5f, 3);
 		m_unk0x4ec->StartSound();
 		DeactivateWeapon();
@@ -393,7 +393,7 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 // FUNCTION: LEGORACERS2 0x4828f0
 int cWeaponBloodhound::PreparePhysics()
 {
-	if (m_unk0x188 < 3) {
+	if (m_unk0x188 < tBloodhoundSeek) {
 		m_f = MakeVector(0.0f, 0.0f, 0.0f);
 		return 0;
 	}
@@ -413,7 +413,7 @@ int cWeaponBloodhound::UpdatePhysics()
 {
 	if (m_unk0x184 >= 4) {
 		switch (m_unk0x188) {
-		case 2:
+		case tBloodhoundClimb:
 			float step = m_unk0x1d8;
 			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->GetCurrentMobile();
 			Vector* pos = &m_vel;
@@ -434,7 +434,7 @@ int cWeaponBloodhound::UpdatePhysics()
 // FUNCTION: LEGORACERS2 0x482b00
 void cWeaponBloodhound::Render()
 {
-	if (m_unk0x184 >= 4 && m_unk0x188 > 1) {
+	if (m_unk0x184 >= 4 && m_unk0x188 > tBloodhoundLaunch) {
 		cObject::Render();
 		sUnk0x48Placement* placement = (sUnk0x48Placement*) m_pRenderObject;
 		Vector pos = placement->m_pos;
@@ -572,7 +572,7 @@ int cWeaponBloodhound::AttackTarget()
 	toAim -= m_pos;
 	float distSq = toAim.GetLengthSquared();
 	if (distSq < 3.0f) {
-		m_unk0x188 = 5;
+		m_unk0x188 = tBloodhoundExplode;
 		m_unk0x4cc->ProcessMessage(LRMSG_HitByBloodhound, this);
 	}
 	return 0;
@@ -648,7 +648,7 @@ void cBloodhoundBody::FUN_00483460(sContact* p_contact, int p_unused)
 		other = p_contact->m_shapeB->m_owner;
 	}
 	if (other == gpRaceData->m_pBaseTerrain || other->m_pPhysicsObject->GetPhysicsGroup() == 0 || other->m_pPhysicsObject->GetPhysicsGroup() >= 0x400) {
-		MISSILE->m_unk0x188 = 5;
+		MISSILE->m_unk0x188 = tBloodhoundExplode;
 		other->ProcessMessage(LRMSG_HitByBloodhound, MISSILE);
 	}
 #undef MISSILE

@@ -623,7 +623,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 			Vector target = position;
 			Vector* vel = &((cGeneralMobile*) m_currentMobile)->GetVel();
 			p_distance = ((vel->GetLength() * g_mpsToMph) * 0.4f) + 24.0f;
-			if (gpRaceData->m_worldID == 2 && p_distance > 32.0f) {
+			if (gpRaceData->m_worldID == tWorldDino && p_distance > 32.0f) {
 				p_distance = 32.0f;
 			}
 			target.m_y = target.m_y + p_distance;
@@ -1038,7 +1038,7 @@ void cRacerGhostCar::GhostLapChecker(int p_save)
 int cLegoRacer::GetCinematicInterestRating()
 {
 	cLegoWeapon* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(this);
-	if (entity != 0 && entity->m_unk0x180 == 7) {
+	if (entity != 0 && entity->m_unk0x180 == tWeaponStealth) {
 		return 0;
 	}
 	if (m_unk0x19c > 0.0f) {
@@ -1292,7 +1292,7 @@ int cLegoRacer::IsStealthy()
 	if (entity == 0) {
 		return 0;
 	}
-	if (entity->m_unk0x180 != 7) {
+	if (entity->m_unk0x180 != tWeaponStealth) {
 		return 0;
 	}
 	return entity->m_unk0x184 == 5;

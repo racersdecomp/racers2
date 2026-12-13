@@ -59,6 +59,9 @@ public:
 	short m_unk0x2a;          // 0x2a
 };
 
+// UNSURE-NAME: sNetSendEntry::m_state.
+enum eNetSendState { tSendFree = 0, tSendPending = 1, tSendDone = 2, tSendFailed = 3 };
+
 // SIZE 0x10: one outstanding send.
 struct sNetSendEntry {
 	sNetSendEntry()
@@ -285,6 +288,9 @@ typedef void(__cdecl* tNetPlayerGone)(int p_id, unsigned int p_lastSeq);
 
 HRESULT WINAPI FUN_004f2fd0(PVOID p_context, DWORD p_type, PVOID p_message);
 HRESULT WINAPI FUN_004f2ff0(PVOID p_context, DWORD p_type, PVOID p_message);
+
+// UNSURE-NAME: the session state at +0x20 of the network class.
+enum eNetSessionState { tSessionNone = 0, tSessionJoining = 1, tSessionHosting = 2 };
 
 // The members of cNetwork live in this non-virtual base: the original's dynamic initialiser of
 // g_network (0x4b1410) stores the vftable after every member (core_brief A6). The offsets in the

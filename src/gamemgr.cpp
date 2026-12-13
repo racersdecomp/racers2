@@ -1181,10 +1181,10 @@ void cGameManager::LoadTrack()
 		}
 		else {
 			switch (gpRaceData->m_worldID) {
-			case 0:
+			case tWorldSandyBay:
 				gpRaceData->m_currentDifficulty = 0.35f;
 				break;
-			case 2:
+			case tWorldDino:
 				gpRaceData->m_currentDifficulty = 0.5f;
 				break;
 			default:
@@ -1427,16 +1427,16 @@ void cGameManager::PlayMusic(eMusicType p_track, int p_fade)
 		case tMusicWorld:
 		case tMusicWorld2:
 			switch (gpRaceData->m_worldID) {
-			case 1:
+			case tWorldArctic:
 				track = "arctic";
 				break;
-			case 2:
+			case tWorldDino:
 				track = "dino";
 				break;
-			case 3:
+			case tWorldMars:
 				track = "mars";
 				break;
-			case 4:
+			case tWorldXalax:
 				track = "xalax";
 				break;
 			default:
