@@ -61,22 +61,6 @@ struct sSaveVec4 {
 	int m_w; // 0x0c
 };
 
-// TEMP-HEADER-PAD: G10 symbol count. Dropping sSaveCell / sSaveBackupRecord moved ties in 0x446790 and
-// 0x450e70; +52 declarations (mod 64) restores both. Never referenced.
-extern int g_padGameProgress00, g_padGameProgress01, g_padGameProgress02, g_padGameProgress03,
-	g_padGameProgress04, g_padGameProgress05, g_padGameProgress06, g_padGameProgress07,
-	g_padGameProgress08, g_padGameProgress09, g_padGameProgress10, g_padGameProgress11,
-	g_padGameProgress12, g_padGameProgress13, g_padGameProgress14, g_padGameProgress15,
-	g_padGameProgress16, g_padGameProgress17, g_padGameProgress18, g_padGameProgress19,
-	g_padGameProgress20, g_padGameProgress21, g_padGameProgress22, g_padGameProgress23,
-	g_padGameProgress24, g_padGameProgress25, g_padGameProgress26, g_padGameProgress27,
-	g_padGameProgress28, g_padGameProgress29, g_padGameProgress30, g_padGameProgress31,
-	g_padGameProgress32, g_padGameProgress33, g_padGameProgress34, g_padGameProgress35,
-	g_padGameProgress36, g_padGameProgress37, g_padGameProgress38, g_padGameProgress39,
-	g_padGameProgress40, g_padGameProgress41, g_padGameProgress42, g_padGameProgress43,
-	g_padGameProgress44, g_padGameProgress45, g_padGameProgress46, g_padGameProgress47,
-	g_padGameProgress48, g_padGameProgress49, g_padGameProgress50, g_padGameProgress51;
-
 // match-only INLINE-PAD: stands in for a missing real inline
 inline void FUN_inline_PadSaveRecord() {}
 

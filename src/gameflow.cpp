@@ -26,10 +26,6 @@
 #include "memmanager.h"
 #include <new>
 
-// TEMP-HEADER-PAD: 30 symbols; the constant-id tie (G10) of SetRaceData 0x428650's last loop (1/2 in ebx/edi;
-// any count +22..+38 gives it, 0x4297d0 unaffected) (tools/header_pads.tsv)
-extern int g_tempGameflowPad0, g_tempGameflowPad1, g_tempGameflowPad2, g_tempGameflowPad3, g_tempGameflowPad4, g_tempGameflowPad5, g_tempGameflowPad6, g_tempGameflowPad7, g_tempGameflowPad8, g_tempGameflowPad9, g_tempGameflowPad10, g_tempGameflowPad11, g_tempGameflowPad12, g_tempGameflowPad13, g_tempGameflowPad14, g_tempGameflowPad15, g_tempGameflowPad16, g_tempGameflowPad17, g_tempGameflowPad18, g_tempGameflowPad19, g_tempGameflowPad20, g_tempGameflowPad21, g_tempGameflowPad22, g_tempGameflowPad23, g_tempGameflowPad24, g_tempGameflowPad25, g_tempGameflowPad26, g_tempGameflowPad27, g_tempGameflowPad28, g_tempGameflowPad29;
-
 // ci-ui merge: gameflow.h views of other units' objects forward inline to the real classes.
 #include "patch.h"
 #include "unk463b60.h"
