@@ -8,7 +8,7 @@
 // The unit starts with the maths.h initialiser (0x4d7890 thunk, 0x4d78a0).
 
 // FUNCTION: LEGORACERS2 0x4d78b0
-cCollisionShell::cCollisionShell(scOBox& p_box)
+cCollisionShell::cCollisionShell(const scOBox& p_box)
 	: m_unk0x00(0x82), m_unk0x4c(0)
 {
 	m_unk0x04.Reset();
@@ -112,7 +112,7 @@ cCollisionObject::~cCollisionObject()
 {
 	if (m_children) {
 		for (int i = m_numChildren - 1; i >= 0; i--) {
-			FUN_004b9870((int*) &m_children[i]);
+			FUN_004b9870(m_children[i]);
 		}
 
 		delete m_children;
@@ -182,7 +182,7 @@ int cCollisionObject::RayIntersect(const Vector& p_start, const Vector& p_dir, s
 	Vector start = p_start;
 	Vector dir = p_dir;
 	inv.FUN_inline_Transform(start);
-	dir.FUN_004a4e00(inv.m_rot);
+	dir *= inv.m_rot;
 
 	int result;
 
@@ -191,7 +191,7 @@ int cCollisionObject::RayIntersect(const Vector& p_start, const Vector& p_dir, s
 	}
 	else {
 		m_placement.FUN_inline_Transform(p_out.m_pos);
-		p_out.m_normal.FUN_004a4e00(m_placement.m_rot);
+		p_out.m_normal *= m_placement.m_rot;
 		p_out.m_unk0x28 = m_owner;
 		p_out.m_unk0x2c = m_owner;
 		result = 1;
@@ -208,7 +208,7 @@ void cCollisionObject::UpdateBox(int p_index, const Vector& p_pos, const Quatern
 }
 
 // FUNCTION: LEGORACERS2 0x4d8330
-void cCollisionObject::GetOBox(scOBox& p_box)
+void cCollisionObject::GetOBox(scOBox& p_box) const
 {
 	cCollisionShell* model = m_model;
 	if (!model) {
@@ -237,11 +237,11 @@ void cCollisionObject::GetOBox(scOBox& p_box)
 		}
 	}
 
-	p_box.m_centre.FUN_004a4e00(m_placement.m_rot);
+	p_box.m_centre *= m_placement.m_rot;
 	p_box.m_centre += m_placement.m_pos;
-	p_box.m_axis[0].FUN_004a4e00(m_placement.m_rot);
-	p_box.m_axis[1].FUN_004a4e00(m_placement.m_rot);
-	p_box.m_axis[2].FUN_004a4e00(m_placement.m_rot);
+	p_box.m_axis[0] *= m_placement.m_rot;
+	p_box.m_axis[1] *= m_placement.m_rot;
+	p_box.m_axis[2] *= m_placement.m_rot;
 }
 
 

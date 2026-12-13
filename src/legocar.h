@@ -118,14 +118,15 @@ public:
 	void SetShellSize();
 
 	int m_count;           // 0x00 number of entries in m_items
-	int* m_items;          // 0x04
-	int m_unk0x08;         // 0x08
-	int m_unk0x0c;         // 0x0c
-	int m_unk0x10;         // 0x10
+	cCollisionObject** m_items; // 0x04
+	cCollisionObject* m_unk0x08; // 0x08
+	cCollisionShell* m_unk0x0c; // 0x0c
+	cCollisionObject* m_unk0x10; // 0x10
 	cUnk0x4fa8f0* m_unk0x14; // 0x14
 	Vector m_unk0x18;       // 0x18
 	Vector m_unk0x24;       // 0x24
 	float m_unk0x30;       // 0x30
+	void SetBricks(cLegoCarBrick**, int); // PS2 (no PC body; return type assumed)
 };
 
 // 0x443360 (816 bytes, static-initialiser heavy like 0x4409a0; its calling convention is not known).
@@ -231,6 +232,8 @@ public:
 	float m_unk0x2c4;         // 0x2c4 impact this frame, mass-weighted (0x445990)
 	float m_unk0x2c8;         // 0x2c8 impact this frame
 	int m_unk0x2cc;           // 0x2cc impact sound id (0x445990)
+	void PlayAttatchBrickSound(); // PS2 (no PC body; return type assumed)
+	void RemoveTheWheels(); // PS2 (no PC body; return type assumed)
 };
 
 // FUNCTION: LEGORACERS2 0x440830

@@ -139,7 +139,7 @@ void cStartLights::Render()
 			}
 
 			cRenderer* renderer = gpRenderer;
-			renderer->m_caches[0]->VTable0x00(4, 0, this, dist);
+			renderer->m_caches[0]->Add(4, 0, this, dist);
 		}
 	}
 }
@@ -150,16 +150,16 @@ void cStartLights::RenderDirectly(void* p_unused)
 	cParticle** node = m_nodes;
 
 	if (*node) {
-		gpRenderer->VTable0x124(5);
-		gpRenderer->VTable0x144((*node)->m_texture.m_page, (*node)->m_transparency, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
+		gpRenderer->SetRenderPipeline(5);
+		gpRenderer->SetupParticleRendering((*node)->m_texture.m_page, (*node)->m_transparency, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 
 		for (int i = 0; i < m_count; i++, node++) {
 			if (*node) {
-				gpRenderer->VTable0x148(**node);
+				gpRenderer->RenderParticle(**node);
 			}
 		}
 
-		gpRenderer->VTable0x124(6);
+		gpRenderer->SetRenderPipeline(6);
 	}
 }
 
@@ -219,7 +219,7 @@ void cStartLights::SetupLights()
 			pos.m_x = pos.m_x + 2.0f;
 		}
 
-		pos.FUN_004a4e00(matrix);
+		pos *= matrix;
 		pos.m_x = carPos.m_x + pos.m_x;
 		pos.m_y = carPos.m_y + pos.m_y;
 		pos.m_z = carPos.m_z + pos.m_z;
@@ -352,8 +352,8 @@ void cStartLightsManager::LoadStartSounds()
 		static sInitSoundEffect EffectGo(nameGo, FilenameGo, m_name, 0);
 		sound->SfxAddSound(&Effect321, this, 0);
 		sound->SfxAddSound(&EffectGo, this, 0);
-		m_unk0xa0 = sound->VTable0x44(this, &name321);
-		m_unk0xa4 = sound->VTable0x44(this, &nameGo);
+		m_unk0xa0 = sound->SfxGetSound(this, &name321);
+		m_unk0xa4 = sound->SfxGetSound(this, &nameGo);
 	}
 }
 
@@ -363,12 +363,12 @@ void cStartLightsManager::RemoveStartSounds()
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 
 	if (m_unk0xa4) {
-		sound->VTable0x3c((cSoundVoice*) m_unk0xa4);
+		sound->SfxRemoveSound((cSoundVoice*) m_unk0xa4);
 		m_unk0xa4 = 0;
 	}
 
 	if (m_unk0xa0) {
-		sound->VTable0x3c((cSoundVoice*) m_unk0xa0);
+		sound->SfxRemoveSound((cSoundVoice*) m_unk0xa0);
 		m_unk0xa0 = 0;
 	}
 }
@@ -410,7 +410,7 @@ void cStartLightsManager::Begin(int p_a)
 			offset.m_x = 0.0f;
 			offset.m_y = 0.1f;
 			offset.m_z = -2.0f;
-			offset.FUN_004a4e00(matrix);
+			offset *= matrix;
 
 			Vector* carPos = &m_unk0x58->m_unk0x168;
 			offset.m_x = offset.m_x + carPos->m_x;
@@ -504,7 +504,7 @@ int cStartLightsManager::UpdateObject(float p_time)
 			break;
 		}
 		if (voice) {
-			voice->VTable0x34();
+			voice->StartSound();
 		}
 	}
 	else if (state == 5) {
@@ -531,8 +531,8 @@ void cStartLightsManager::FUN_00410040()
 	FUN_00410090(1, 0);
 	FUN_00410090(2, 0);
 	m_lights.Shutdown();
-	m_unk0xa0->VTable0x38();
-	m_unk0xa4->VTable0x38();
+	m_unk0xa0->StopSound();
+	m_unk0xa4->StopSound();
 }
 
 

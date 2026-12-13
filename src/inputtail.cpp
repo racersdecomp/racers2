@@ -64,7 +64,7 @@ int FUN_004aed00(LPDIRECTINPUTDEVICE8 p_device, HRESULT p_result, const char* p_
 // to the device list and set up in exclusive-free "foreground / non-exclusive" mode), enumerate the
 // joysticks (cJoystick objects are added by the enumeration callback) and acquire everything.
 // FUNCTION: LEGORACERS2 0x4aed30
-int cInputManager::VTable0x04()
+int cInputManager::Initialise()
 {
 	SetActiveWindow(g_unk0x67a4a0.m_hwnd);
 	g_unk0x653114 = DirectInput8Create(g_unk0x67a4a0.m_hInstance, DIRECTINPUT_VERSION, IID_IDirectInput8A, (void**) &m_directInput, NULL);
@@ -102,11 +102,11 @@ int cInputManager::VTable0x04()
 	m_mouse->m_active = 1;
 
 	int i = 0;
-	cInputDevice* pad = gpInputSystem->VTable0x10(0, tJoystick);
+	cInputDevice* pad = gpInputSystem->GetNextDevice(0, tJoystick);
 	while (pad != 0) {
 		pad->m_active = 1;
 		i++;
-		pad = gpInputSystem->VTable0x10(i, tJoystick);
+		pad = gpInputSystem->GetNextDevice(i, tJoystick);
 	}
 
 	FUN_004af130();
@@ -114,11 +114,11 @@ int cInputManager::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x4af000
-int cInputManager::VTable0x00(int p_time)
+int cInputManager::SwitchAllForceFeedback(int p_time)
 {
 	for (int i = 0; i < m_numDevices; i++) {
-		if (m_devices[i]->VTable0x24()) {
-			m_devices[i]->VTable0x18(p_time);
+		if (m_devices[i]->IsAForceFeedbackDevice()) {
+			m_devices[i]->SwitchForceFeedBack(p_time);
 		}
 	}
 
@@ -126,10 +126,10 @@ int cInputManager::VTable0x00(int p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4af050
-void cInputManager::VTable0x08()
+void cInputManager::Shutdown()
 {
 	for (unsigned int i = 0; i < m_numDevices; i++) {
-		m_devices[i]->VTable0x20();
+		m_devices[i]->Shutdown();
 		delete m_devices[i];
 	}
 
@@ -184,17 +184,17 @@ void cInputManager::FUN_004af130()
 }
 
 // FUNCTION: LEGORACERS2 0x4af170
-void cInputManager::VTable0x0c()
+void cInputManager::Update()
 {
 	for (unsigned int i = 0; i < m_numDevices; i++) {
 		if (m_devices[i]->m_active) {
-			m_devices[i]->VTable0x00(1);
+			m_devices[i]->UpdateFromHardware(1);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4af1a0
-cInputDevice* cInputManager::VTable0x10(int p_index, eDeviceType p_type)
+cInputDevice* cInputManager::GetNextDevice(int p_index, eDeviceType p_type)
 {
 	int n = 0;
 	for (unsigned int i = 0; i < m_numDevices; i++) {

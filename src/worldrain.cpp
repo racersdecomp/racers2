@@ -131,7 +131,7 @@ void cWorldRain::Initialise()
 	m_lines = new cRenderGroup;
 	m_lines->FUN_inline_SetNumPrims(m_numDrops);
 	m_lines->FUN_inline_SetNumVertices(m_numDrops * 2);
-	m_lines->FUN_inline_SetVertices(gpRenderer->VTable0x44(9, m_numDrops * 6, 1, 1));
+	m_lines->FUN_inline_SetVertices(gpRenderer->CreateVertexBuffer(9, m_numDrops * 6, 1, 1));
 	m_lines->FUN_inline_SetMaterial(m_material);
 	m_lines->FUN_inline_SetFlag(0x20);
 	m_lines->FUN_inline_GetLayers()->FUN_inline_Reset(1);
@@ -170,7 +170,7 @@ void cWorldRain::Initialise()
 	}
 
 	if (m_lineMode == 1) {
-		m_lines->FUN_inline_SetIndices(gpRenderer->VTable0x100(tLineListPrimitive, m_numDrops * 2));
+		m_lines->FUN_inline_SetIndices(gpRenderer->CreatePrimitiveBuffer(tLineListPrimitive, m_numDrops * 2));
 		ib = m_lines->FUN_inline_GetIndices();
 		if (ib->Open(0, 0, 1) == 1) {
 			unsigned short* index = ib->m_vertexIndices;
@@ -183,7 +183,7 @@ void cWorldRain::Initialise()
 		}
 	}
 
-	gpRenderer->VTable0x48(*m_lines);
+	gpRenderer->FinaliseRenderGroup(*m_lines);
 
 	if (m_detail) {
 		// The quad mesh shares the vertex buffer: four more vertices per drop.
@@ -191,7 +191,7 @@ void cWorldRain::Initialise()
 		m_quads->FUN_inline_SetNumPrims(m_numDrops * 4);
 		m_quads->FUN_inline_SetNumVertices(m_numDrops * 6);
 		m_quads->FUN_inline_SetVertices(vb);
-		m_quads->FUN_inline_SetIndices(gpRenderer->VTable0x100(tTriangleListPrimitive, m_numDrops * 12));
+		m_quads->FUN_inline_SetIndices(gpRenderer->CreatePrimitiveBuffer(tTriangleListPrimitive, m_numDrops * 12));
 		m_quads->FUN_inline_SetMaterial(m_material);
 		m_quads->FUN_inline_SetFlag(0x20);
 		m_quads->FUN_inline_GetLayers()->FUN_inline_Reset(1);
@@ -217,7 +217,7 @@ void cWorldRain::Initialise()
 			}
 			ib->Close(1, 1);
 		}
-		gpRenderer->VTable0x48(*m_quads);
+		gpRenderer->FinaliseRenderGroup(*m_quads);
 	}
 
 	m_texDrop1 = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\raindrop1.tga", 0, -1, 1, 1);
@@ -265,9 +265,9 @@ void cWorldRain::Initialise()
 	String24* names = &s_names.m_a;
 	for (i = 0; i < 3; i++) {
 		sound->SfxAddSound(&descs[i], (cObject*) (void*) this, 0);
-		cSoundVoice* voice = sound->VTable0x44((cObject*) (void*) this, &names[i]);
+		cSoundVoice* voice = sound->SfxGetSound((cObject*) (void*) this, &names[i]);
 		m_sounds[i] = voice;
-		voice->VTable0x08(0x100);
+		voice->SetFlags(0x100);
 	}
 }
 
@@ -424,7 +424,7 @@ int cWorldRain::Update()
 
 	if (m_thunderTimer == 0) {
 		m_flashing = FloatToInt(cRandom::GetRandomWrapper()->FUN_inline_RandNext() - 1.0f);
-		m_sounds[m_flashing]->VTable0x34();
+		m_sounds[m_flashing]->StartSound();
 		if (m_flashing == 1) {
 			float r = cRandom::GetRandomWrapper()->FUN_inline_RandNext();
 			if ((r - 1.0f) * 4.0f <= 2.5f) {
@@ -434,7 +434,7 @@ int cWorldRain::Update()
 	}
 
 	if (m_thunderTimer == -0x78) {
-		m_sounds[2]->VTable0x34();
+		m_sounds[2]->StartSound();
 	}
 
 	return 1;
@@ -456,7 +456,7 @@ void cWorldRain::Render()
 			m_splash[i].m_b->SetVisibility(m_splash[i].m_active);
 		}
 		cRenderer* view2 = cRenderer::Instance();
-		view2->m_caches[0]->VTable0x00(4, 0, this, 1);
+		view2->m_caches[0]->Add(4, 0, this, 1);
 	}
 
 	int t = m_thunderTimer;
@@ -540,10 +540,10 @@ void cWorldRain::RenderDirectly(void* p_a)
 	*(Vector*) &identity = Vector(0.0f, 0.0f, 0.0f);
 	identity.m_w = 1.0f;
 	Vector zero(0.0f, 0.0f, 0.0f);
-	gpRenderer->VTable0x2c(&identity, &zero);
+	gpRenderer->SetWorldMatrix(&identity, &zero);
 
 	lights.m_lightMask = 0;
-	gpRenderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, lights);
+	gpRenderer->SetupLights(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, lights);
 
 	// Horizontal direction from the point ahead to the camera.
 	side = cpos;
@@ -639,7 +639,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 			sRainColor c = color;
 			c *= f;
 			*(sRainColor*) ((char*) material + 0x30) = c;
-			gpRenderer->VTable0x4c(*m_lines);
+			gpRenderer->ProcessAndRenderGeometry(*m_lines);
 		}
 
 		if (m_detail) {
@@ -655,7 +655,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 			sRainColor c = color;
 			c *= f;
 			*(sRainColor*) ((char*) material + 0x30) = c;
-			gpRenderer->VTable0x4c(*m_quads);
+			gpRenderer->ProcessAndRenderGeometry(*m_quads);
 		}
 	}
 }
@@ -665,7 +665,7 @@ void cWorldRain::Shutdown()
 {
 	int i;
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-	sound->VTable0x40((cObject*) (void*) this);
+	sound->SfxRemoveAllFromObj((cObject*) (void*) this);
 
 	m_flash->Free();
 	for (i = 0; i < 32; i++) {

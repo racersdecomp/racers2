@@ -40,40 +40,40 @@ struct String24;
 // The object gpNetworkManager points at, as this unit uses it (network / replay?).
 class cControllerSync {
 public:
-	virtual void VTable0x00();
-	virtual void VTable0x04(void (*p_callback)(int, int));                       // game session callback
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();                                                   // network: join
-	virtual void VTable0x20();
-	virtual void VTable0x24(void* p_sessions, int* p_count);                     // list sessions
-	virtual int VTable0x28(String24* p_name);                                     // create session
-	virtual void VTable0x2c(int p_index);                                        // join session
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c(int p_flag);
-	virtual void VTable0x40();
-	virtual int VTable0x44();                                                        // session state (gamenet.cpp)
-	virtual int VTable0x48(void* p_msg, int p_size, int p_type, int p_player, void* p_out); // send a message (chat box, gamenet.cpp)
-	virtual int VTable0x4c(int p_handle);
-	virtual void VTable0x50(int p_handle);
-	virtual void VTable0x54();
-	virtual void VTable0x58(const char* p_name);                                 // set the local player name
-	virtual void VTable0x5c();
-	virtual int VTable0x60();                                                    // local player id
-	virtual int VTable0x64();
-	virtual void VTable0x68(int* p_ids, int* p_count);
-	virtual void VTable0x6c(int p_a, cController* p_record);
-	virtual void VTable0x70(cController* p_record, sRawInput* p_state, unsigned int p_frame);
-	virtual void VTable0x74();
-	virtual int VTable0x78(cController* p_record, unsigned int p_frame);
-	virtual void VTable0x7c(cController* p_record, unsigned int p_frame);
-	virtual int VTable0x80();
-	virtual void VTable0x84(int p_a);                                            // 1: network race running (racemanager.cpp)
+	virtual void Initialise();
+	virtual void SetDeadPlayerCallback(void (*p_callback)(int, unsigned int));                       // game session callback
+	virtual void Shutdown();
+	virtual void EnumerateDevices();
+	virtual void GetDevices();
+	virtual void GetServiceProviders();
+	virtual void SelectServiceProvider();
+	virtual void EnumerateSessions();                                                   // network: join
+	virtual void CancelSessionEnumeration();
+	virtual void GetSessions(void* p_sessions, int* p_count);                     // list sessions
+	virtual int CreateSession(String24* p_name);                                     // create session
+	virtual void ConnectToSession(int p_index);                                        // join session
+	virtual void CloseSession();
+	virtual void CloseClient();
+	virtual void CloseServer();
+	virtual void ServerIsReady(int p_flag);
+	virtual void IsServerReady();
+	virtual int GetConnectionStatus();                                                        // session state (gamenet.cpp)
+	virtual int TransmitMessage(void* p_msg, int p_size, int p_type, int p_player, void* p_out); // send a message (chat box, gamenet.cpp)
+	virtual int GetMessageStatus(int p_handle);
+	virtual void FreeMessage(int p_handle);
+	virtual void Update();
+	virtual void SetPlayerInfo(const char* p_name);                                 // set the local player name
+	virtual void GetStatistics();
+	virtual int GetLocalPlayerGameID();                                                    // local player id
+	virtual int GetHostPlayerGameID();
+	virtual void GetActiveGameIDs(int* p_ids, int* p_count);
+	virtual void RegisterController(int p_a, cController* p_record);
+	virtual void BroadcastControlData(cController* p_record, sRawInput* p_state, unsigned int p_frame);
+	virtual void RequestControlData();
+	virtual int IsFrameAvailable(cController* p_record, unsigned int p_frame);
+	virtual void StopForData(cController* p_record, unsigned int p_frame);
+	virtual int AreWeBroadcastingControlData();
+	virtual void SetBroadcastingControlData(int p_a);                                            // 1: network race running (racemanager.cpp)
 };
 
 extern cControllerSync* gpNetworkManager;
@@ -88,7 +88,7 @@ public:
 	void AssignObject(void* p_owner, int p_device, int p_unused);    // set owner
 	void AddNewMapping(const sControllerBinding& p_binding);           // add binding
 	cInputDevice* GetRealDevice();                           // device of the first binding
-	sControllerBinding* GetMapping(int p_index);                     // binding
+	sControllerBinding* GetMapping(unsigned int p_index);                     // binding
 	sRawInput* GetData(unsigned int p_frame);              // recorded state
 	sRawInput* GetLastUsedData();                                  // latest state
 	void AddNewData(const sRawInput* p_state, unsigned int p_from, unsigned int p_to); // record
@@ -210,10 +210,10 @@ struct sUnk0x54a330Data {
 class cControlInterface : public sUnk0x54a330Data {
 public:
 	int ReplayAllowed(); // (w/g36 frontend.cpp)
-	virtual int VTable0x00();              // 0x4b9500 start
-	virtual void VTable0x04();             // 0x4b9560 stop
-	virtual HANDLE VTable0x08();           // 0x4b94c0 lock, returns the poll mutex or 0
-	virtual void VTable0x0c(HANDLE p_mutex); // 0x4b94e0 unlock
+	virtual int InitialiseThread();              // 0x4b9500 start
+	virtual void ShutdownThread();             // 0x4b9560 stop
+	virtual HANDLE LockControlInterface();           // 0x4b94c0 lock, returns the poll mutex or 0
+	virtual void UnlockControlInterface(HANDLE p_mutex); // 0x4b94e0 unlock
 
 	void Initialise(unsigned int p_rate, unsigned int p_ticksPerFrame);
 	int Restart(int p_keep);
@@ -230,11 +230,13 @@ public:
 	void FUN_004b8f40(int p_paused); // pause / resume the game clock (not in this unit)
 	void StartRetry();                                  // restart the interval timer (not in this unit)
 	void GetRetryTime(unsigned int* p_sec, unsigned int* p_usec); // interval timer elapsed (not in this unit)
-	int PollInputDevice(cController* p_record, int p_frames);
+	int PollInputDevice(cController* p_record, unsigned int p_frames);
 	void LoadController(int p_a, const char* p_name); // load the control data file (racemanager.cpp)
 	void SaveController(int p_a, const char* p_name); // save it
 	void ChangeMapping(cObject* p_object, int p_a, int p_b, const cControllerMapper& p_mapper); // PS2, unreferenced (no PC code) (hdr28)
 	void GetRealTimePhysicsFrame(unsigned int& p_a, unsigned int& p_b, unsigned int& p_c); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
+	void SetPaused(int); // PS2 (no PC body; return type assumed)
+	void Shutdown(); // PS2 (no PC body; return type assumed)
 };
 
 extern cControlInterface* gpControlInterface;

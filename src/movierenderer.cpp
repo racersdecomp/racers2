@@ -457,8 +457,8 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 		}
 
 		if (device->BeginScene() == 0) {
-			g_display.VTable0x98(0);
-			g_display.VTable0xc8(0);
+			g_display.SetZBuffer(0);
+			g_display.SetTransparency(0);
 
 			g_display.SetRenderState(D3DRS_ALPHATESTENABLE, 0);
 
@@ -536,7 +536,7 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 		}
 
 		device->EndScene();
-		gpRenderer->VTable0x24();
+		gpRenderer->DisplayBackSurface();
 
 		for (int n = 0; n < m_numTextures; n++) {
 			device->UpdateTexture(sysTextures[n], sysTextures[n + 8]);

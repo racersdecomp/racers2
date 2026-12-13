@@ -158,7 +158,7 @@ static inline float FUN_inline_RandScaled(float p_max, cRandom* p_rnd)
 int cGoldenBrick::UpdateObject(float p_time)
 {
 	if (m_state) {
-		m_rot.FUN_004a5500(m_step);
+		m_rot *= m_step;
 		m_counter++;
 		if (m_counter >= 0x2000) {
 			m_rot.Normalise();
@@ -267,8 +267,8 @@ void cGoldenBrick::Render()
 			Vector offset(0.0f, 0.0f, cGoldenBrick::m_ShardRadius);
 
 			Matrix matrix;
-			matrix.FUN_004a4d30(m_rot);
-			offset.FUN_004a4e00(matrix);
+			matrix = m_rot;
+			offset *= matrix;
 
 			Quaternion q = m_rot;
 			float angle = m_angle;
@@ -280,22 +280,22 @@ void cGoldenBrick::Render()
 				shardPos.m_y = sinf(angle) * cGoldenBrick::m_ShardBounceSize + shardPos.m_y;
 
 				Quaternion shardRot = q;
-				shardRot.FUN_004a5500(m_tilt);
+				shardRot *= m_tilt;
 				RenderShard(shardPos, shardRot, m_shards[i & 1]);
 
 				if (i == 5) {
 					break;
 				}
 
-				matrix.FUN_004a4d30(m_spin);
-				offset.FUN_004a4e00(matrix);
-				q.FUN_004a5500(m_spin);
+				matrix = m_spin;
+				offset *= matrix;
+				q *= m_spin;
 				angle = cGoldenBrick::m_ShardBounceDeltaAng + angle;
 				i++;
 			} while (i < m_NumShards);
 
 			int group = gpRenderer->GetZOrder(GetPos());
-			cRenderer::Instance()->m_caches[0]->VTable0x00(5, 0, this, group);
+			cRenderer::Instance()->m_caches[0]->Add(5, 0, this, group);
 		}
 	}
 }
@@ -303,13 +303,13 @@ void cGoldenBrick::Render()
 // FUNCTION: LEGORACERS2 0x43bee0
 void cGoldenBrick::RenderDirectly(void* p_a)
 {
-	cRenderer::Instance()->VTable0x124(5);
+	cRenderer::Instance()->SetRenderPipeline(5);
 
 	cParticle** p = m_nodes;
 	int i = 0;
 	for (; i < m_count; i++, p++) {
 		if (*p) {
-			gpRenderer->VTable0x144((*p)->m_texture.m_page, (*p)->m_transparency, (*p)->FUN_inline_GetXSize(), (*p)->FUN_inline_GetMaxSize());
+			gpRenderer->SetupParticleRendering((*p)->m_texture.m_page, (*p)->m_transparency, (*p)->FUN_inline_GetXSize(), (*p)->FUN_inline_GetMaxSize());
 			break;
 		}
 	}
@@ -323,12 +323,12 @@ void cGoldenBrick::RenderDirectly(void* p_a)
 				unsigned int alpha = FUN_inline_ClampByte(FloatToInt(SineLookup(index) * 255.0f));
 				color.FUN_inline_Scale(alpha);
 				(*p)->m_colour = color;
-				cRenderer::Instance()->VTable0x148(**p);
+				cRenderer::Instance()->RenderParticle(**p);
 			}
 		}
 	}
 
-	cRenderer::Instance()->VTable0x124(6);
+	cRenderer::Instance()->SetRenderPipeline(6);
 }
 
 // FUNCTION: LEGORACERS2 0x43c060

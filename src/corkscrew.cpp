@@ -102,29 +102,29 @@ void cWeaponCorkScrew::InitialiseObject()
 		sound->SfxAddSound(&s_hitDesc, this, 0);
 		sound->SfxAddSound(&s_drillDesc, this, 0);
 
-		m_unk0x5ac[0] = sound->VTable0x44(this, &launch);
-		m_unk0x5ac[0]->VTable0x18(1.0f, 1.0f);
-		m_unk0x5ac[0]->VTable0x1c(1.0f);
-		m_unk0x5ac[0]->VTable0x08(0x1c0);
-		m_unk0x5ac[0]->VTable0x38();
+		m_unk0x5ac[0] = sound->SfxGetSound(this, &launch);
+		m_unk0x5ac[0]->SetVol(1.0f, 1.0f);
+		m_unk0x5ac[0]->SetPitch(1.0f);
+		m_unk0x5ac[0]->SetFlags(0x1c0);
+		m_unk0x5ac[0]->StopSound();
 
-		m_unk0x5ac[1] = sound->VTable0x44(this, &flyLoop);
-		m_unk0x5ac[1]->VTable0x18(1.0f, 1.0f);
-		m_unk0x5ac[1]->VTable0x1c(1.0f);
-		m_unk0x5ac[1]->VTable0x08(0x5c0);
-		m_unk0x5ac[1]->VTable0x38();
+		m_unk0x5ac[1] = sound->SfxGetSound(this, &flyLoop);
+		m_unk0x5ac[1]->SetVol(1.0f, 1.0f);
+		m_unk0x5ac[1]->SetPitch(1.0f);
+		m_unk0x5ac[1]->SetFlags(0x5c0);
+		m_unk0x5ac[1]->StopSound();
 
-		m_unk0x5ac[2] = sound->VTable0x44(this, &explode);
-		m_unk0x5ac[2]->VTable0x18(1.0f, 1.0f);
-		m_unk0x5ac[2]->VTable0x1c(1.0f);
-		m_unk0x5ac[2]->VTable0x08(0x1c0);
-		m_unk0x5ac[2]->VTable0x38();
+		m_unk0x5ac[2] = sound->SfxGetSound(this, &explode);
+		m_unk0x5ac[2]->SetVol(1.0f, 1.0f);
+		m_unk0x5ac[2]->SetPitch(1.0f);
+		m_unk0x5ac[2]->SetFlags(0x1c0);
+		m_unk0x5ac[2]->StopSound();
 
-		m_unk0x5ac[3] = sound->VTable0x44(this, &drill);
-		m_unk0x5ac[3]->VTable0x18(1.0f, 1.0f);
-		m_unk0x5ac[3]->VTable0x1c(1.0f);
-		m_unk0x5ac[3]->VTable0x08(0x5c0);
-		m_unk0x5ac[3]->VTable0x38();
+		m_unk0x5ac[3] = sound->SfxGetSound(this, &drill);
+		m_unk0x5ac[3]->SetVol(1.0f, 1.0f);
+		m_unk0x5ac[3]->SetPitch(1.0f);
+		m_unk0x5ac[3]->SetFlags(0x5c0);
+		m_unk0x5ac[3]->StopSound();
 
 		m_unk0x1f4 = new cGeneralMobile(12, (sGeneralMobileDesc*) &g_unk0x573eb8);
 		m_unk0x1f4->m_flags.m_bit22 = 1;
@@ -230,10 +230,10 @@ void cWeaponCorkScrew::ShutDownObject()
 	}
 
 	cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-	sound->VTable0x3c(m_unk0x5ac[3]);
-	sound->VTable0x3c(m_unk0x5ac[2]);
-	sound->VTable0x3c(m_unk0x5ac[1]);
-	sound->VTable0x3c(m_unk0x5ac[0]);
+	sound->SfxRemoveSound(m_unk0x5ac[3]);
+	sound->SfxRemoveSound(m_unk0x5ac[2]);
+	sound->SfxRemoveSound(m_unk0x5ac[1]);
+	sound->SfxRemoveSound(m_unk0x5ac[0]);
 }
 
 // FUNCTION: LEGORACERS2 0x4846c0
@@ -278,7 +278,7 @@ void cWeaponCorkScrew::UseWeapon()
 	m_unk0x1d0.m_y = 2.0f;
 
 	Matrix mat;
-	mat.FUN_004a4d30(*m_unk0x190->GetOrientation());
+	mat = *m_unk0x190->GetOrientation();
 	// rt7, REAL BUG: the original reads columns 1 and 2 (mat + 4 / + 0x10 / + 0x1c and + 8 / + 0x14 / + 0x20);
 	// we read columns 0 and 1 (the demo's first divergence on Mars, frame 6544)
 	m_unk0x1ac.FUN_inline_Set(mat.m_m[0][1], mat.m_m[1][1], mat.m_m[2][1]);
@@ -294,9 +294,9 @@ void cWeaponCorkScrew::UseWeapon()
 	FUN_004b9850(m_unk0x208->GetCollisionObject());
 	m_unk0x1f0 = 0;
 	m_unk0x1b8 = m_unk0x1ac;
-	m_unk0x5ac[0]->VTable0x34();
-	m_unk0x5ac[1]->VTable0x34();
-	m_unk0x5ac[1]->VTable0x18(0.0f, 0.0f);
+	m_unk0x5ac[0]->StartSound();
+	m_unk0x5ac[1]->StartSound();
+	m_unk0x5ac[1]->SetVol(0.0f, 0.0f);
 	m_unk0x228 = 0;
 	m_unk0x1a8 = 0;
 }
@@ -340,8 +340,8 @@ void cWeaponCorkScrew::DeactivateWeapon()
 	}
 
 	cWeapon::DeactivateWeapon();
-	m_unk0x5ac[1]->VTable0x38();
-	m_unk0x5ac[3]->VTable0x38();
+	m_unk0x5ac[1]->StopSound();
+	m_unk0x5ac[3]->StopSound();
 	m_unk0x1a0 = 0;
 }
 
@@ -365,7 +365,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 			if (!device) {
 				device = 0;
 			} else {
-				device = device->VTable0x24() ? device : 0;
+				device = device->IsAForceFeedbackDevice() ? device : 0;
 			}
 		}
 	}
@@ -373,11 +373,11 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 	m_unk0x19c = p_time + m_unk0x19c;
 	if (m_unk0x19c <= 0.5f) {
 		float t = m_unk0x19c + 0.5f;
-		m_unk0x5ac[1]->VTable0x18(t, t);
-		m_unk0x5ac[1]->VTable0x1c(1.5f - m_unk0x19c);
+		m_unk0x5ac[1]->SetVol(t, t);
+		m_unk0x5ac[1]->SetPitch(1.5f - m_unk0x19c);
 	} else {
-		m_unk0x5ac[1]->VTable0x18(1.0f, 1.0f);
-		m_unk0x5ac[1]->VTable0x1c(1.0f);
+		m_unk0x5ac[1]->SetVol(1.0f, 1.0f);
+		m_unk0x5ac[1]->SetPitch(1.0f);
 	}
 
 	switch (m_unk0x1a0) {
@@ -385,7 +385,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		CS_BODY.SetRot(m_unk0x190->GetOrientation());
 		m_unk0x1a0 = 2;
 		if (device) {
-			device->VTable0x34(1.0f);
+			device->ApplyJolt(1.0f);
 		}
 		*(int*) ((char*) m_unk0x208 + 0xf4) = m_unk0x190->m_unk0x60;
 		// fall through
@@ -393,8 +393,8 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		Vector* pos = &m_pos;
 		*pos = m_unk0x1d0;
 
-		ownerMat.FUN_004a4d30(*m_unk0x190->GetOrientation());
-		pos->FUN_004a4e00(ownerMat);
+		ownerMat = *m_unk0x190->GetOrientation();
+		*pos *= ownerMat;
 
 		Vector* ownerPos = m_unk0x190->GetPosition();
 		pos->m_x = pos->m_x + ownerPos->m_x;
@@ -407,7 +407,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		}
 
 		if (device) {
-			device->VTable0x34(0.5f);
+			device->ApplyJolt(0.5f);
 		}
 
 		CS_F32(0x100) = p_time * m_unk0x1c4.m_x + CS_F32(0x100);
@@ -441,7 +441,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		Matrix mat = *CS_BODY.GetMatrix();
 		dir->TransposedMatMul(mat);
 		dir->m_x = 0.0f;
-		dir->FUN_004a4e00(mat);
+		*dir *= mat;
 		dir->Normalise();
 
 		Vector col(mat.m_m[0][2], mat.m_m[1][2], mat.m_m[2][2]);
@@ -467,7 +467,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 				back.m_x = 0.0f;
 				back.m_y = 0.0f;
 				back.m_z = -2.0f;
-				back.FUN_004a4e00(mat);
+				back *= mat;
 
 				Vector* pos = CS_BODY.GetPos();
 				back.m_x = back.m_x + pos->m_x;
@@ -493,7 +493,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 				((cCorkSpawnerView*) g_unk0x55449c->m_pExplosionManager)->Initiate(&Vector(m_pos.m_x, m_pos.m_y + 1.0f, m_pos.m_z), 1.0f, 0x10);
 			}
 
-			m_unk0x5ac[2]->VTable0x34();
+			m_unk0x5ac[2]->StartSound();
 		}
 
 		float capped = m_unk0x19c < 4.0f ? m_unk0x19c : 4.0f;
@@ -516,7 +516,7 @@ void cWeaponCorkScrew::Render()
 
 		for (int i = 8; i != 0; i--) {
 			int key = gpRenderer->GetZOrder(&quad->m_verts[0].m_unk0x00);
-			gpRenderer->m_caches[0]->VTable0x00(3, 0, quad, key);
+			gpRenderer->m_caches[0]->Add(3, 0, quad, key);
 			quad++;
 		}
 	}
@@ -535,7 +535,7 @@ void cWeaponCorkScrew::AddFurrow(Vector* p_pos, int p_flag)
 		// one ternary of two colour temporaries: orig dark in the dead p_pos slot, grey in the p_flag slot (F8)
 		trails->AddSkidmark(m_unk0x204, &pos, &m_unk0x1dc, p_flag ? (unsigned int*) &cBGRA(0x10, 0x10, 0x10, 0x20) : (unsigned int*) &cBGRA(0x80, 0x80, 0x80, 0xff));
 	}
-	m_unk0x5ac[3]->VTable0x34();
+	m_unk0x5ac[3]->StartSound();
 }
 
 // FUNCTION: LEGORACERS2 0x485240
@@ -543,7 +543,7 @@ void cWeaponCorkScrew::StopFurrow()
 {
 	if (m_unk0x204 != -1) {
 		((cCorkTrailView*) g_unk0x55449c->m_pCorkFurrow)->CloseSkidmark(&m_unk0x204);
-		m_unk0x5ac[3]->VTable0x38();
+		m_unk0x5ac[3]->StopSound();
 	}
 }
 
@@ -596,7 +596,7 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 		corner.m_x = -half;
 		corner.m_y = half;
 		corner.m_z = depth;
-		corner.FUN_004a4e00(mat);
+		corner *= mat;
 		corner.m_x = corner.m_x + m_pos.m_x;
 		corner.m_y = corner.m_y + m_pos.m_y;
 		corner.m_z = corner.m_z + m_pos.m_z;
@@ -605,7 +605,7 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 		corner.m_x = half;
 		corner.m_y = half;
 		corner.m_z = depth;
-		corner.FUN_004a4e00(mat);
+		corner *= mat;
 		corner.m_x = corner.m_x + m_pos.m_x;
 		corner.m_y = corner.m_y + m_pos.m_y;
 		corner.m_z = corner.m_z + m_pos.m_z;
@@ -614,7 +614,7 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 		corner.m_x = -half;
 		corner.m_y = -half;
 		corner.m_z = depth;
-		corner.FUN_004a4e00(mat);
+		corner *= mat;
 		corner.m_x = corner.m_x + m_pos.m_x;
 		corner.m_y = corner.m_y + m_pos.m_y;
 		corner.m_z = corner.m_z + m_pos.m_z;
@@ -623,7 +623,7 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 		corner.m_x = half;
 		corner.m_y = -half;
 		corner.m_z = depth;
-		corner.FUN_004a4e00(mat);
+		corner *= mat;
 		corner.m_x = corner.m_x + m_pos.m_x;
 		corner.m_y = corner.m_y + m_pos.m_y;
 		corner.m_z = corner.m_z + m_pos.m_z;

@@ -99,7 +99,7 @@ void cArcticBonusGame::ProcessPickup(cBonusPickup* p_pickup)
 			}
 
 			p_pickup->SetState(2, 0, 0);
-			m_pScoreSound->VTable0x34();
+			m_pScoreSound->StartSound();
 		}
 	}
 }
@@ -148,7 +148,7 @@ int cArcticBonusGame::StateActive(float p_time)
 			if (m_unk0x160 > 1.0f) {
 				m_unk0x164 = 1;
 				cNPCTextManager* voice = g_unk0x554490;
-				voice->StartNPCText(0, (const char*) &String24("BONUS_ARC1"), 7.5f, 0);
+				voice->StartNPCText(tNPCType0, String24("BONUS_ARC1"), 7.5f, 0);
 				return 1;
 			}
 			break;
@@ -156,7 +156,7 @@ int cArcticBonusGame::StateActive(float p_time)
 			if (m_unk0x160 > k_unk0x53446c) {
 				DropAllPickups();
 				cMobilePhysics::ChangeGravity(m_unk0x15c);
-				g_unk0x554490->RemoveNPCText(0);
+				g_unk0x554490->RemoveNPCText(tNPCType0);
 				m_unk0x164 = 2;
 				return 1;
 			}

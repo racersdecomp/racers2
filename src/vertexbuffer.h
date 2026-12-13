@@ -7,7 +7,7 @@ class cSourceVertexBuffer; // d3dbuffer.h
 
 // The renderer's vertex buffer: an abstract interface (PS2 DWARF: cVertexBuffer, size 8 = vptr +
 // Modifiable; all 37 slots pure, slot names and order from the PS2 vtable). The renderer creates the
-// platform buffer (cRenderer::VTable0x44); the PC one is d3dbuffer.h cD3DVertexBuffer (PS2
+// platform buffer (cRenderer::CreateVertexBuffer); the PC one is d3dbuffer.h cD3DVertexBuffer (PS2
 // cPS2VertexBuffer). No vtable of this class survives in the PC exe: the platform constructor
 // 0x4abde0 stores only its own vptr (rpt1 probe).
 // Overloads are declared in the PS2 order; MSVC groups an overload set in reverse declaration order,

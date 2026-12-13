@@ -199,7 +199,7 @@ static inline int FUN_inline_GridSize(sMapGrid* p_grid)
 // Draws the visible tiles of the terrain: chooses a level of detail for each tile, then batches the tiles
 // that share a texture layer into the vertex and index buffers and draws them once per layer.
 // FUNCTION: LEGORACERS2 0x4ea690
-void cDisplay::VTable0xf8(cTerrain2* p_terrain)
+void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 {
 	sFloat4 saved = *(sFloat4*) m_unk0x24578;
 	cActiveLights light;
@@ -215,11 +215,11 @@ void cDisplay::VTable0xf8(cTerrain2* p_terrain)
 
 	Vector* pos = p_terrain->cObject::m_pPhysicsObject->GetPos();
 	Matrix* rot = p_terrain->cObject::m_pPhysicsObject->GetMatrix();
-	VTable0x30(rot, pos);
-	VTable0x68();
+	SetWorldMatrix(rot, pos);
+	CalculateMatrices();
 	FUN_004dd0b0(m_unk0xc7ed8);
 	FUN_004dfec0(diffuse);
-	VTable0x98(1);
+	SetZBuffer(1);
 	SetRenderState((D3DRENDERSTATETYPE) 0x93, 1);
 	SetRenderState((D3DRENDERSTATETYPE) 0x91, 1);
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 1);
@@ -236,9 +236,9 @@ void cDisplay::VTable0xf8(cTerrain2* p_terrain)
 
 	cCamera* camera = gpCurrentCamera;
 	Vector* eye = camera->GetPos();
-	VTable0x3c(eye, 1000.0f, 0, light);
+	SetupLights(eye, 1000.0f, 0, light);
 
-	if (IsHardwareTnL() == 0) {
+	if (UsingHardwareTransformation() == 0) {
 		float intensity = FUN_004bf860();
 		sFloat4 material;
 
@@ -312,7 +312,7 @@ void cDisplay::VTable0xf8(cTerrain2* p_terrain)
 				lod = maxLod;
 				float* f = thresholds;
 
-				VTable0x5c((float*) cursor, distance);
+				TransformVector((float*) cursor, distance);
 				float distSq = (distance[2] * distance[2] + distance[1] * distance[1]) + distance[0] * distance[0]; // X1: orig squares [1] first
 
 				while (distSq < *f) {
@@ -419,7 +419,7 @@ void cDisplay::VTable0xf8(cTerrain2* p_terrain)
 								sTerrainPoint* point;
 								int shift;
 
-								if (IsHardwareTnL() == 1) {
+								if (UsingHardwareTransformation() == 1) {
 									SetRenderState((D3DRENDERSTATETYPE) 0x1b, 0);
 									m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
 									SetRenderState((D3DRENDERSTATETYPE) 0x1b, 1);
@@ -508,17 +508,17 @@ void cDisplay::VTable0xf8(cTerrain2* p_terrain)
 									// Yellow as one dword (the original pushes it from a register; a byte-wise
 									// sColour4 local costs a frame slot it does not have).
 									unsigned int wire = 0xff00ffff;
-									VTable0xc0(*(sColour4*) &wire);
+									SetMaterialColourOverride(*(sColour4*) &wire);
 									FUN_004dd0b0(m_unk0xc7ed8);
 									SetRenderState((D3DRENDERSTATETYPE) 0x1b, 0);
 									FUN_inline_BindTexture(this, m_unk0x22cd8);
-									VTable0x9c(2);
+									SetZBufferBias(2);
 									m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
-									VTable0x9c(0);
-									VTable0xc4();
+									SetZBufferBias(0);
+									RemoveMaterialColourOverride();
 									FUN_004dd0b0(m_unk0xc7ed8);
 									SetRenderState((D3DRENDERSTATETYPE) 0x8d, 1);
-									VTable0x98(1);
+									SetZBuffer(1);
 									SetRenderState((D3DRENDERSTATETYPE) 8, m_fillMode);
 								}
 							}
@@ -545,7 +545,7 @@ void cDisplay::VTable0xf8(cTerrain2* p_terrain)
 		}
 	}
 
-	VTable0xc8(0);
+	SetTransparency(0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x93, 0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x91, 0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
@@ -686,7 +686,7 @@ void cDisplay::FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* 
 	int row;
 	int col;
 
-	if (IsHardwareTnL() == 1) {
+	if (UsingHardwareTransformation() == 1) {
 		for (row = 0; row < rows; row += step) {
 			FUN_inline_TerrainRow(&rowVertex, row);
 
@@ -862,7 +862,7 @@ static inline void FUN_inline_TerrainLocal(cTerrain2* p_terrain, Vector& p_v)
 		Vector* pos = p_terrain->cObject::m_pPhysicsObject->GetPos();
 
 		p_v -= *pos;
-		p_v.FUN_004a4e00(p_terrain->m_matrix);
+		p_v *= p_terrain->m_matrix;
 	}
 
 	p_v -= p_terrain->m_origin;
@@ -908,7 +908,7 @@ static inline void FUN_inline_SubOffsetXZ(Vector& p_v, const Vector& p_offset)
 }
 
 // FUNCTION: LEGORACERS2 0x4eb9d0
-void cDisplay::VTable0xfc(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, cRenderGroup& p_group, int p_mode)
+void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, cRenderGroup& p_group, int p_mode)
 {
 	int vertexCount = 0;
 	int halfWidth = p_terrain->m_width >> 1;
@@ -1283,11 +1283,11 @@ void cDisplay::FUN_004ec2c0(int p_value)
 		params.m_specular.m_g = black;
 		params.m_specular.m_r = black;
 		params.m_opacity = 0.0f;
-		params.m_blend = (IsHardwareTnL() == 1) ? 4 : 3;
+		params.m_blend = (UsingHardwareTransformation() == 1) ? 4 : 3;
 		material.Convert(params);
 		m_unk0xc7ed8 = LoadMaterial(material, 0);
 		m_numVertices = 0x2420;
-		m_unk0xc7ee8 = VTable0x100(tTriangleStripPrimitive, 0x4a60);
+		m_unk0xc7ee8 = CreatePrimitiveBuffer(tTriangleStripPrimitive, 0x4a60);
 		m_unk0xc7ee8->SetDirectAccess(1);
 	}
 	else {

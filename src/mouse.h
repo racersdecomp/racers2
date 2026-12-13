@@ -12,9 +12,9 @@ public:
 	cMouseDevice() { m_type = tMouse; }
 
 	int FUN_004ec3f0(const DIDEVICEOBJECTINSTANCE* p_object); // EnumObjects callback body: axis range
-	int VTable0x00(int p_flag);                                // poll
-	int VTable0x04(unsigned int p_button);                     // button down
-	float VTable0x0c(int p_axis);                              // axis, -1 to 1
+	int UpdateFromHardware(int p_flag);                                // poll
+	int IsButtonDown(unsigned int p_button);                     // button down
+	float GetAxisPosition(int p_axis);                              // axis, -1 to 1
 
 	DIMOUSESTATE m_state; // 0xbc
 };

@@ -86,7 +86,7 @@ cObject::~cObject()
 	if (cMemorySystem::GetMemorySys()->m_engineShutDown == 0) {
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(0);
 		if (sound) {
-			sound->VTable0x40(this);
+			sound->SfxRemoveAllFromObj(this);
 		}
 	}
 
@@ -114,7 +114,7 @@ void cObject::InitialiseObject()
 	cModel* inner;
 	if (m_pRenderObject && m_pPhysicsObject && (inner = m_pRenderObject->m_pModel) != 0) {
 		if (first) {
-			int handle = FUN_004b9810((int) inner->m_pCollData, m_pPhysicsObject);
+			cCollisionObject* handle = FUN_004b9810((cCollisionShell*) inner->m_pCollData, m_pPhysicsObject);
 			m_pPhysicsObject->m_pCollObject = handle;
 		}
 
@@ -139,9 +139,9 @@ void cObject::InitialiseObject()
 void cObject::ShutDownObject()
 {
 	if (m_pRenderObject && m_pPhysicsObject && m_pRenderObject->m_pModel) {
-		int handle = m_pPhysicsObject->GetCollisionObject();
+		cCollisionObject* handle = m_pPhysicsObject->GetCollisionObject();
 		if (handle) {
-			FUN_004b9870(&handle);
+			FUN_004b9870(handle);
 		}
 	}
 }
@@ -209,13 +209,13 @@ unsigned int sObjectDesc::GetEditorSleepAll()
 // FUNCTION: LEGORACERS2 0x4a3150
 void sObjectDesc::FlipEditorSleepAll()
 {
-	if (!cApplication::GetApp()->VTable0x14()) {
+	if (!cApplication::GetApp()->IsEditor()) {
 		m_flags &= ~0x10;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a3170
-void cObjectList::ReallocList(unsigned int p_capacity)
+void cObjectList::ReallocList(int p_capacity)
 {
 	if (!StaticBuff) {
 		if (!p_capacity) {
@@ -520,7 +520,7 @@ int cGameLoopTimeController::UpdateNewFrame(float& p_dt)
 
 	gpControlInterface->GetCompletelyRealTimePhysicsFrame(&sec, &usec, &ticks);
 
-	if (cApplication::GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->IsEditor()) {
 		g_unk0x578c10 ^= 1;
 		p_dt = 0.0f;
 		return g_unk0x578c10;
@@ -592,7 +592,7 @@ void AppMainLoop()
 	cObjectList* list = cObjectList::GetpObjList();
 	time = cAtomPhysics::PhysicsDeltaTime;
 
-	if (g_unk0x5499c0 || cApplication::GetApp()->VTable0x14()) {
+	if (g_unk0x5499c0 || cApplication::GetApp()->IsEditor()) {
 		list->InitialiseAllObjects();
 		list = cObjectList::GetpObjList();
 	}
@@ -616,7 +616,7 @@ void AppMainLoop()
 		handle = TimeBar_Start(String24("Update All Time"));
 		list->UpdateAllObjects(time);
 
-		if (cApplication::GetApp()->VTable0x14()) {
+		if (cApplication::GetApp()->IsEditor()) {
 			list->InitialiseAllObjects();
 		}
 
@@ -625,7 +625,7 @@ void AppMainLoop()
 	}
 
 	int handle = TimeBar_Start(String24("Update Sound Time"));
-	cSoundInterface::GetSoundSystem(1)->VTable0x1c(frameTimer->m_ticks);
+	cSoundInterface::GetSoundSystem(1)->UpdateSoundSystem(frameTimer->m_ticks);
 	TimeBar_Stop(handle);
 	gPauseMode.UpdatePauseMode();
 

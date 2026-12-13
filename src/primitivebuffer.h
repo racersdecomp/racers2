@@ -16,7 +16,7 @@ enum ePrimitiveType {
 
 // The renderer's index buffer (PS2 DWARF: cPrimitiveBuffer, size 0x18 = vptr + five members; slot names and
 // order from the PS2 vtable: Delete is the only slot with a body, the other six are pure). The renderer creates
-// the platform buffer (cRenderer::VTable0x100, PS2 CreatePrimitiveBuffer); the PC one is d3dbuffer.h
+// the platform buffer (cRenderer::CreatePrimitiveBuffer, PS2 CreatePrimitiveBuffer); the PC one is d3dbuffer.h
 // cD3DPrimitiveBuffer (PS2 cPS2PrimitiveBuffer), whose destructor and Delete run this class's release of owned
 // index memory (0x4ab560); its constructor 0x4abe30 clears m_managedIndices first.
 // VTABLE: LEGORACERS2 0x53551c

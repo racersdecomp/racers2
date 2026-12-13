@@ -9,17 +9,17 @@
 // uses it. Slots and fields are named by offset; the meanings are guesses from the maths.
 class cUnk0x54RigidView {
 public:
-	virtual int VTable0x00(int);              // nonzero: the body moves (is simulated)
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual Vector* VTable0x14();              // position
-	virtual Matrix* VTable0x18();          // orientation
-	virtual Quaternion* VTable0x1c();             // rotation
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual cUnk0x54RigidView* VTable0x28(); // body this one is attached to, or 0
+	virtual int IsMobile(int);              // nonzero: the body moves (is simulated)
+	virtual void GetPhysicsGroup();
+	virtual void CanBePutToSleep();
+	virtual void GetSurfacePropsAtPos();
+	virtual void CollisionEffectCallBack();
+	virtual Vector* GetPos();              // position
+	virtual Matrix* GetMatrix();          // orientation
+	virtual Quaternion* GetRot();             // rotation
+	virtual void SetPos();
+	virtual void SetRot();
+	virtual cUnk0x54RigidView* GetpParentPhysics(); // body this one is attached to, or 0
 
 	// Bits 1 and 4 of the owner's flags: the body is frozen (not integrated).
 	bool FUN_inline_IsFrozen()
@@ -68,8 +68,8 @@ struct sUnk0x4cdd70Attach {
 struct cMaterialPoint {
 	cMaterialPoint() : m_body(0), m_local(0, 0, 0), m_static(1) {}
 
-	void InitialiseWR(const sUnk0x4cdd70Attach* p_attach, int p_static); // set
-	void Initialise(const sUnk0x4cdd70Attach* p_attach);               // set, world point if static
+	void InitialiseWR(sUnk0x4cdd70Attach* p_attach, int p_static); // set
+	void Initialise(sUnk0x4cdd70Attach* p_attach);               // set, world point if static
 	void GetWorldPos(Vector& p_out);                                     // world position of the point
 	void CacheWorldRelPos();                                                 // update m_unk0x1c
 	void GetWorldVel(Vector& p_out);                                     // velocity of the point
@@ -107,7 +107,7 @@ public:
 	void GetWorldPositionDiff(Vector& p_out);      // separation of the two points
 	void GetWorldVelocityDiff(Vector& p_out);      // relative velocity
 	void ApplyForce(int p_reverse);     // apply m_force as an impulse
-	void SetupContactPoints(const sUnk0x4cdb00Desc* p_desc);
+	void SetupContactPoints(sUnk0x4cdb00Desc* p_desc);
 
 	static const float m_MaxContactDepth;       // 0x5368d8
 	static const float m_MaxContactNormalSpeed; // 0x5368dc
@@ -134,6 +134,7 @@ public:
 	Matrix m_unk0x8c;  // 0x8c inverse of m_unk0x68
 	char m_unk0xb0[0x0c]; // 0xb0
 	int m_unk0xbc;        // 0xbc set to 1 by PreparePhysics
+	int GetWorldForceToProduceAcceleration(Vector&, Vector&); // PS2 (no PC body; return type assumed)
 };
 
 #endif // CONSTRAINT_H

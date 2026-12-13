@@ -84,33 +84,33 @@ public:
 	void FUN_004ee660(int p_flag);
 	LPDIRECTINPUTDEVICE8 GetDevice() { return m_device; }
 
-	virtual int VTable0x00(int p_flag);
-	virtual int VTable0x04(unsigned int p_button);
-	virtual float VTable0x08(int p_button);
-	virtual float VTable0x0c(int p_axis);
+	virtual int UpdateFromHardware(int p_flag);
+	virtual int IsButtonDown(unsigned int p_button);
+	virtual float GetButton(int p_button);
+	virtual float GetAxisPosition(int p_axis);
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x10() { return 0; }
-	virtual int VTable0x14();
-	virtual void VTable0x18(int p_enable);
+	virtual int GetButtonsNum() { return 0; }
+	virtual int GetAxesNum();
+	virtual void SwitchForceFeedBack(int p_enable);
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x1c() { return 0; }
-	virtual void VTable0x20();
-	virtual int VTable0x24();
-	virtual void VTable0x28(int p_motor, float p_value);
-	virtual void VTable0x2c(float p_a);
-	virtual void VTable0x30(float p_a);
-	virtual void VTable0x34(float p_a);
-	virtual void VTable0x38(float p_a, float p_b);
-	virtual void VTable0x3c(float p_a, float p_b, float p_c);
-	virtual void VTable0x40(float p_a, float p_b, float p_c);
-	virtual void VTable0x44();
-	virtual void VTable0x48();
-	virtual void VTable0x4c();
-	virtual void VTable0x50();
-	virtual void VTable0x54();
-	virtual void VTable0x58();
-	virtual void VTable0x5c();
-	virtual void VTable0x60();
+	virtual int IsDeviceConnected() { return 0; }
+	virtual void Shutdown();
+	virtual int IsAForceFeedbackDevice();
+	virtual void ApplyConstantForce(int p_motor, float p_value);
+	virtual void ApplySpring(float p_a);
+	virtual void ApplyFriction(float p_a);
+	virtual void ApplyJolt(float p_a);
+	virtual void ApplySinePeriodic(float p_a, float p_b);
+	virtual void ApplySquarePeriodic(float p_a, float p_b, float p_c);
+	virtual void ApplyRumble(float p_a, float p_b, float p_c);
+	virtual void RemoveAllForces();
+	virtual void RemoveConstantForce();
+	virtual void RemoveSpring();
+	virtual void RemoveFriction();
+	virtual void RemoveSinePeriodic();
+	virtual void RemoveSquarePeriodic();
+	virtual void RemoveJolt();
+	virtual void RemoveRumble();
 
 	cForceEffect m_effects[0x20];  // 0xbc
 	cJoystickAxis m_axes[0x20];    // 0x1d3c

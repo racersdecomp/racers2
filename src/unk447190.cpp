@@ -135,7 +135,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 		Quaternion* dstRot = &m_orientation;
 		Quaternion* rot = mover->GetRot();
 		*dstRot = *rot;
-		dstRot->FUN_004a5500(m_tilt);
+		*dstRot *= m_tilt;
 		break;
 	}
 	default: {
@@ -150,7 +150,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 		Quaternion* dstRot = &m_orientation;
 		Quaternion* rot = mover->GetRot();
 		*dstRot = *rot;
-		dstRot->FUN_004a5500(m_tilt);
+		*dstRot *= m_tilt;
 		break;
 	}
 	}
@@ -211,7 +211,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 		}
 		if (m_unk0x204) {
 			Matrix m;
-			m.FUN_004a4d30(*GetOrientation());
+			m = *GetOrientation();
 			Vector aim;
 			aim.m_x = 0.0f;
 			aim.m_y = -0.39f;
@@ -220,9 +220,9 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 			pos.m_x = 0.0f;
 			pos.m_y = 0.0f;
 			pos.m_z = 3.0f;
-			aim.FUN_004a4e00(m);
+			aim *= m;
 			m_unk0x204->SetDirection(&aim);
-			pos.FUN_004a4e00(m);
+			pos *= m;
 			Vector* base = GetPosition();
 			pos.m_x = pos.m_x + base->m_x;
 			pos.m_y = pos.m_y + base->m_y;
@@ -297,7 +297,7 @@ void cLegoNormalRacer::SetOrientation(Quaternion* p_rot, int p_b)
 		Quaternion* dst = &m_orientation;
 		Quaternion* rot = m_unk0x1f8->GetRot();
 		*dst = *rot;
-		dst->FUN_004a5500(m_tilt);
+		*dst *= m_tilt;
 	}
 }
 
@@ -375,7 +375,7 @@ void cLegoNormalRacer::UpdateWheelie(float p_dt)
 {
 	cLegoCar* car = m_unk0x1f8;
 	Vector offset = car->m_unk0x208;
-	offset.FUN_004a4e00(*car->GetMatrix());
+	offset *= *car->GetMatrix();
 	(Vector&) m_unk0x130 = offset;
 	if (m_unk0x200 != 0.0f || m_unk0x1fc != 0.0f) {
 		float amount = cLegoNormalRacer::m_WheelieInvUpTime * p_dt;
@@ -441,7 +441,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 		case 4:
 		case 6:
 			if (m_unk0x1ec.m_device) {
-				m_unk0x1ec.m_device->VTable0x40(80.0f, 1.0f, 1.0f);
+				m_unk0x1ec.m_device->ApplyRumble(80.0f, 1.0f, 1.0f);
 			}
 			if (m_currentMobile == m_unk0x1f8) {
 				cLegoCar* car = m_unk0x1f8;

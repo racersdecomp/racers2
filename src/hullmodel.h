@@ -44,10 +44,10 @@ struct sHullVertex {
 struct scTriangle {
 	scTriangle() {}
 	void ResetIndices(sHullVertex* p_new, sHullVertex* p_old);
-	int Intersect(const scSphere& p_sphere, float p_dist, scColl& p_coll); // PS2 Intersect(const scSphere&, float, scColl&) const
-	int Intersect(const scOBox& p_box, scColl& p_coll); // PS2 Intersect(const scOBox&, scColl&) const
-	int RayIntersect(const Vector& p_origin, const Vector& p_dir, sContact& p_out);
-	sHullVertex* FUN_0050c390(float* p_dir); // PS2 FindMin(const Vector&) const: the corner with the smallest dot product
+	int Intersect(const scSphere& p_sphere, float p_dist, scColl& p_coll) const; // PS2 Intersect(const scSphere&, float, scColl&) const
+	int Intersect(const scOBox& p_box, scColl& p_coll) const; // PS2 Intersect(const scOBox&, scColl&) const
+	int RayIntersect(const Vector& p_origin, const Vector& p_dir, sContact& p_out) const;
+	sHullVertex* FUN_0050c390(float* p_dir) const; // PS2 FindMin(const Vector&) const: the corner with the smallest dot product
 	int FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p_depth, int& p_index) const; // least penetration axis
 	int FastOverlap(const scOBox& p_box, sSatAxis* p_out) const; // PS2 FastOverlap(const scOBox&, sTriBoxOverlapData*) const                  // the 13 axis box vs triangle test
 	void Draw(const scPhysics* p_physics) const {} // PS2 scDebug Output.cpp; compiled out (see scOBox::Draw)
@@ -61,6 +61,7 @@ struct scTriangle {
 	sHullVertex* m_verts[3]; // 0x00
 	Vector m_normal;          // 0x0c
 	float m_d;               // 0x18
+	int FindMin(const Vector&) const; // PS2 (no PC body; return type assumed)
 };
 
 // Ring list of u16 (triangle index, next offset) pairs used to visit the triangles of one cell.
@@ -130,15 +131,15 @@ struct scMesh {
 	void Reset();
 	void Delete(); // 0x4fb050 (PS2 name)
 	void Allocate(int p_numVerts, int p_numTris);
-	int Intersect(float* p_sphere, const sTriCell& p_cell, int p_arg);
-	int Intersect(void* p_a, const sTriCell& p_cell, int p_arg);
-	int Intersect(float* p_sphere, int p_arg);
+	int Intersect(scSphere& p_sphere, const sTriCell& p_cell, scColl& p_coll);
+	int Intersect(scOBox& p_box, const sTriCell& p_cell, scColl& p_coll);
+	int Intersect(scSphere& p_sphere, scColl& p_coll);
 	int Intersect(scOBox& p_box, scColl& p_coll); // PS2 Intersect(scOBox&, scColl&)
-	int RayIntersect(void* p_a, void* p_b, void* p_c, sTriCell& p_cell);
-	int RayIntersect(void* p_a, void* p_b, void* p_c);
+	int RayIntersect(const Vector& p_a, const Vector& p_b, void* p_c, const sTriCell& p_cell);
+	int RayIntersect(const Vector& p_a, const Vector& p_b, void* p_c);
 	void ResetTriangleIndices(sHullVertex* p_old);
-	int Read(int p_base);
-	int Write(int p_dst, int* p_size, int p_arg);
+	char* Read(char* p_base);
+	char* Write(char* p_dst, int& p_size, int p_arg);
 	Vector GetPmin() const; // PS2, unreferenced (no PC code)
 	Vector GetPmax() const; // PS2, unreferenced (no PC code)
 
@@ -157,18 +158,20 @@ struct scTerrain {
 		m_unk0x00 = 0;
 	}
 	~scTerrain(); // 0x4fae20
-	int Intersect(void* p_a);
-	int Intersect(float* p_sphere, int p_b);
+	int Intersect(scSphere& p_sphere);
+	int Intersect(scSphere& p_sphere, scColl& p_coll);
 	int Intersect(scOBox& p_box, scColl& p_coll);
 	void Build(cTerrain2* p_owner);
 	int FUN_004faf20(int p_a);
 	int FUN_004faf40(int p_a);
 	int RayIntersect(float* p_a, float* p_b, sRayHit& p_c);
-	int FUN_004fad30(int p_base);
-	int FUN_004fade0(int p_dst, int* p_size, int p_arg);
+	char* FUN_004fad30(char* p_base);
+	char* FUN_004fade0(char* p_dst, int& p_size, int p_arg);
 
 	cTerrain2* m_unk0x00; // 0x00
 	scMesh m_mesh;          // 0x04
+	int GetPmax() const; // PS2 (no PC body; return type assumed)
+	int GetPmin() const; // PS2 (no PC body; return type assumed)
 };
 
 // SIZE 0x100
@@ -187,7 +190,7 @@ struct scAABBtree {
 		}
 		Reset();
 	}
-	int Read(int p_base);
+	char* Read(char* p_base);
 	void GetSubdivisionInfo();
 	~scAABBtree(); // 0x508ec0: Delete, then the member ~scMesh
 	void Delete(); // 0x508e50 (PS2 name; PS2 inlines it into ~scAABBtree): release the list and the mesh, Reset
@@ -206,16 +209,16 @@ struct scAABBtree {
 		m_unk0x94[6] = 0;
 		m_unk0x94[7] = 0;
 	}
-	int Write(int p_dst, int* p_size, int p_arg);
-	int Intersect(scOBox& p_box, void* p_out);          // box vs the hull cells (0x5095e0 unit)
-	int Intersect(float* p_sphere, void* p_out);              // sphere vs the hull cells
-	int Intersect(float* p_min, float* p_max);                // bounds overlap test
-	int FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2); // two long axes
-	int FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz); // three long axes
-	unsigned int FUN_0050ab60(float* p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1);
-	void Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue); // one long axis: expand an entry
-	int RayIntersect(void* p_a, void* p_b, sUnk0x50b380& p_c); // hullquery.cpp
-	void Intersect(void* p_a, void* p_b, sUnk0x50b380& p_c); // hullquery.cpp (stub)
+	char* Write(char* p_dst, int& p_size, int p_arg);
+	int Intersect(scOBox& p_box, scColl& p_coll);        // box vs the hull cells (0x5095e0 unit)
+	int Intersect(scSphere& p_sphere, scColl& p_coll);        // sphere vs the hull cells
+	int Intersect(const Vector& p_min, const Vector& p_max) const; // bounds overlap test
+	int FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2) const; // two long axes
+	int FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz) const; // three long axes
+	unsigned int FUN_0050ab60(float* p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1) const;
+	void Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue) const; // one long axis: expand an entry
+	int RayIntersect(const Vector& p_a, const Vector& p_b, sUnk0x50b380& p_c); // hullquery.cpp
+	void Intersect(const Vector& p_a, const Vector& p_b, sUnk0x50b380& p_c); // hullquery.cpp (stub)
 	void FindBranchScale(float p_scale, Vector& p_out) const; // 0x50b380 (PS2 name): half extents of a child at p_scale
 	void SubdivideBox(const scAABBox& p_box, scAABBox* p_out) const; // PS2, unreferenced (no PC code)
 	// PS2 scDebug Output.cpp scAABBtree::DrawBranch(const scBranch*, const scPhysics*) const (scBranch = sNodeEntry):

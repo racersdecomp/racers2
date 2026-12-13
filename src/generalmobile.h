@@ -11,18 +11,18 @@
 // vtable: return &m_pos). Fold into cAtomPhysics when merging.
 class cUnk0x54Pos {
 public:
-	virtual int VTable0x00(int);
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual Vector* VTable0x14(); // position
+	virtual int IsMobile(int);
+	virtual void GetPhysicsGroup();
+	virtual void CanBePutToSleep();
+	virtual void GetSurfacePropsAtPos();
+	virtual void CollisionEffectCallBack();
+	virtual Vector* GetPos(); // position
 };
 
 // Taking a reference (not a pointer) keeps the derived-to-base conversion free of a null check.
 inline Vector* FUN_inline_GetPos(cAtomPhysics& p_body)
 {
-	return ((cUnk0x54Pos&) p_body).VTable0x14();
+	return ((cUnk0x54Pos&) p_body).GetPos();
 }
 
 // The physical part of a cGeneralMobile, at +0x58: cMobilePhysics (mobilebody.h).

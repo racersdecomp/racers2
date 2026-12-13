@@ -98,8 +98,8 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 {
 	Vector v = m_unk0x1f8;
 	Matrix mat;
-	mat.FUN_004a4d30(*GetRot());
-	v.FUN_004a4e00(mat);
+	mat = *GetRot();
+	v *= mat;
 	m_unk0x2a8 &= 0xfffffff7;
 	if (v.Dot(v) < 0.001f) {
 		m_unk0x2a8 |= 8;
@@ -169,7 +169,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 void cWalkerSkeleton::SetForwardDirFromQuat(const Quaternion& p_rot)
 {
 	Matrix matrix;
-	matrix.FUN_004a4d30(p_rot);
+	matrix = p_rot;
 	float x = matrix.m_m[0][2];
 	m_unk0x2b8.m_x = x;
 	float y = matrix.m_m[1][2];
@@ -192,8 +192,8 @@ void cWalkerSkeleton::SteerWalkerSkeletonByAngle(float p_time)
 	(Vector&) q = v;
 	q.m_w = c;
 	Matrix m;
-	m.FUN_004a4d30(q);
-	m_unk0x2b8.FUN_004a4e00(m);
+	m = q;
+	m_unk0x2b8 *= m;
 }
 
 
@@ -360,7 +360,7 @@ void cWalkerSkeleton::ProcessFootsteps(int p_index)
 			if (m_unk0x2fc != 0) {
 				int voice = entry->m_unk0x08;
 				if (voice >= 0) {
-					m_footsteps.m_voices[voice]->VTable0x34();
+					m_footsteps.m_voices[voice]->StartSound();
 				}
 			}
 		}

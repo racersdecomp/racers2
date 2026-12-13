@@ -7,6 +7,7 @@
 #include "maths.h"
 
 class cObject;
+class cCollisionObject;
 struct sSurface; // surfacemanager.h
 struct sContact;
 
@@ -66,7 +67,7 @@ public:
 	{
 		m_unk0x0c &= ~2;
 		m_rot.Normalise();
-		m_matrix.FUN_004a4d30(m_rot);
+		m_matrix = m_rot;
 	}
 	// Slot order from the vtables at 0x531c3c (cAtomPhysics) and 0x52f318 / 0x53529c. The inline
 	// bodies are the trivial functions the original linker folded (0x4038d0 - 0x403960).
@@ -82,11 +83,11 @@ public:
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void CollisionEffectCallBack(sContact*) {}                  // 0x10: 0x403930
 	// FUNCTION: LEGORACERS2 0x403940
-	virtual Vector* GetPos() { return &m_pos; }       // 0x14: 0x403940
+	virtual Vector* GetPos() const { return (Vector*) &m_pos; }       // 0x14: 0x403940
 	// FUNCTION: LEGORACERS2 0x403950
-	virtual Matrix* GetMatrix() { return &m_matrix; } // 0x18: 0x403950
+	virtual Matrix* GetMatrix() const { return (Matrix*) &m_matrix; } // 0x18: 0x403950
 	// FUNCTION: LEGORACERS2 0x403960
-	virtual Quaternion* GetRot() { return &m_rot; }       // 0x1c: 0x403960
+	virtual Quaternion* GetRot() const { return (Quaternion*) &m_rot; }       // 0x1c: 0x403960
 	virtual void SetPos(const Vector* p_pos);         // 0x20: 0x4a63b0
 	virtual void SetRot(const Quaternion* p_rot);         // 0x24: 0x4a63f0
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -110,7 +111,7 @@ public:
 	virtual void ZeroKineticEnergy() {}                     // 0x4c: 0x4038d0
 
 	cObject* m_owner;                   // 0x04
-	int m_pCollObject;                      // 0x08
+	cCollisionObject* m_pCollObject;                      // 0x08
 	union {
 		unsigned int m_unk0x0c;         // 0x0c bit 0: fixed (infinite mass), bit 1: may fall asleep
 		sUnk0x54Flags m_unk0x0cBits;    // 0x0c the same bits as bit fields
@@ -132,7 +133,7 @@ public:
 	static unsigned int UniqueFrameID;   // frame counter
 
 	// PS2 cAtomPhysics::pCollObject (cCollisionObject*); inline everywhere on PS2, so the accessor name is ours
-	int GetCollisionObject() { return m_pCollObject; }
+	cCollisionObject* GetCollisionObject() { return m_pCollObject; }
 	// PS2 cAtomPhysics inline accessors (multidef in Terrain Generic.cpp): forward to the virtuals.
 	Vector* GetPosition() { return GetPos(); }
 	Quaternion* GetQuaternion() { return GetRot(); }

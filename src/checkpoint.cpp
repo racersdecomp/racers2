@@ -216,7 +216,7 @@ cCheckPointSupervisor::~cCheckPointSupervisor()
 // FUNCTION: LEGORACERS2 0x4bc050
 void cCheckPointSupervisor::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000) && !cApplication::GetApp()->VTable0x14()) {
+	if (!(m_flags.FUN_inline_Bits() & 0x800000) && !cApplication::GetApp()->IsEditor()) {
 		sInitCObject desc(sObjectFlags(0), &String24("Lap Timer Manager"), &String24(g_unk0x553888));
 		m_lapTimer = new cLapTimerManager((sObjectDesc*) &desc);
 		m_lapTimer->m_flags.m_bit22 = 1;
@@ -224,7 +224,7 @@ void cCheckPointSupervisor::InitialiseObject()
 
 	cObject::InitialiseObject();
 
-	if (!cApplication::GetApp()->VTable0x14()) {
+	if (!cApplication::GetApp()->IsEditor()) {
 		m_lapTimer->InitialiseObject();
 	}
 }
@@ -232,13 +232,13 @@ void cCheckPointSupervisor::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4bc110
 void cCheckPointSupervisor::ShutDownObject()
 {
-	if (!cApplication::GetApp()->VTable0x14()) {
+	if (!cApplication::GetApp()->IsEditor()) {
 		m_lapTimer->ShutDownObject();
 	}
 
 	cObject::ShutDownObject();
 
-	if (!cApplication::GetApp()->VTable0x14()) {
+	if (!cApplication::GetApp()->IsEditor()) {
 		delete m_lapTimer;
 	}
 }
@@ -278,7 +278,7 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 		int i;
 
 		for (i = 0; i < m_racerCount; i++, racer++) {
-			racer->m_flags = 0;
+			racer->FUN_inline_ResetFlags(); // inline setter: keeps the store before the lap load
 
 			int lap = racer->GetLap();
 			if (lap > racer->GetNumLaps()) {
@@ -540,13 +540,13 @@ float cCheckPointSupervisor::CalculateLapLinePos(int p_from, int p_to, float p_d
 // The position accessor as a value: the original copies the returned Vector (block copy at the call site).
 inline Vector FUN_inline_GetPosValue(cAtomPhysics& p_body)
 {
-	return *((cUnk0x54Pos&) p_body).VTable0x14();
+	return *((cUnk0x54Pos&) p_body).GetPos();
 }
 
 // FUNCTION: LEGORACERS2 0x4bc860
 void cCheckPointSupervisor::VisualiseCPLinks()
 {
-	if (m_count && cApplication::GetApp()->VTable0x14()) {
+	if (m_count && cApplication::GetApp()->IsEditor()) {
 		{
 			sColour colour;
 			colour.m_b = 0;

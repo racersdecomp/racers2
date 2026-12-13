@@ -31,9 +31,9 @@ int cDisplay::FUN_004e9420(int p_flags, int p_count, int p_texCount, int p_dynam
 }
 
 // FUNCTION: LEGORACERS2 0x4e94b0
-cVertexBuffer* cDisplay::VTable0x44(int p_flags, int p_count, int p_texCount, int p_dynamic)
+cVertexBuffer* cDisplay::CreateVertexBuffer(int p_flags, int p_count, int p_texCount, int p_dynamic)
 {
-	if (cApplication::GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->IsEditor()) {
 		p_dynamic = 1;
 	}
 
@@ -346,17 +346,17 @@ void cD3DVertexBuffer::SetDirectAccess(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4e9db0
-void cDisplay::VTable0x48(cRenderGroup& p_group)
+void cDisplay::FinaliseRenderGroup(cRenderGroup& p_group)
 {
 	if (p_group.m_layers.m_effects & 8) {
-		VTable0x84(p_group);
+		CreateBumpMapDirections(p_group);
 	}
 
 	if (p_group.m_pVertexBuffer->GetFlags() & 4) {
 		((sRenderEffects&) p_group.m_flags).m_vertexColour = 1;
 	}
 
-	VTable0x80(p_group);
+	CreateRenderSetup(p_group);
 }
 
 // FUNCTION: LEGORACERS2 0x4e9df0
@@ -377,7 +377,7 @@ static inline void FUN_inline_SetIndexData(cPrimitiveBuffer* p_buffer, ePrimitiv
 }
 
 // FUNCTION: LEGORACERS2 0x4e9e10
-cPrimitiveBuffer* cDisplay::VTable0x100(ePrimitiveType p_type, int p_count)
+cPrimitiveBuffer* cDisplay::CreatePrimitiveBuffer(ePrimitiveType p_type, int p_count)
 {
 	int bytes = p_count * 2;
 	void* allocation;

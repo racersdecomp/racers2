@@ -124,12 +124,12 @@ inline int FUN_inline_LevelBytes(int p_width, int p_height, char p_level)
 }
 
 // FUNCTION: LEGORACERS2 0x4d2cb0
-cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2& p_terrain, int p_maxSize, int p_generate)
+cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, int p_maxSize, int p_generate)
 {
 	m_mesh = 0;
 	m_vbA = 0;
 	m_vbB = 0;
-	if (cApplication::GetApp()->VTable0x14() == 0) {
+	if (cApplication::GetApp()->IsEditor() == 0) {
 		cOcclusionDeterminer::pOcclusionDeter = this;
 	}
 	m_unk0xcc = 10.0f;
@@ -143,18 +143,13 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2& p_terr
 	Matrix* rot = TERRAIN_PART(&p_terrain)->S18();
 	m_rot = *rot;
 
-	int tilesX = p_terrain.m_tilesX;
-	m_width = tilesX;
-	int tilesY = p_terrain.m_tilesY;
-	m_height = tilesY;
-	int big = tilesY;
-	if (tilesX > tilesY) {
-		big = tilesX;
-	}
+	m_width = p_terrain.m_tilesX;
+	m_height = p_terrain.m_tilesY;
+	int big = m_width > m_height ? m_width : m_height;
 	if (big > p_maxSize) {
 		int excess = big - p_maxSize;
-		m_width = tilesX - excess;
-		m_height = m_height - excess;
+		m_width -= excess;
+		m_height -= excess;
 	}
 	m_unk0xec = p_terrain.m_tilesY - 1;
 	m_log2Height = Power2Shift(p_terrain.m_tilesY);
@@ -166,7 +161,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2& p_terr
 	m_visibleCount = 0;
 	int i;
 	for (int tile = 0; tile < p_terrain.m_tileCount; tile++) {
-		if ((p_terrain.m_tiles[tile].m_flags & 0xfe) != 0xe) {
+		if (p_terrain.m_tiles[tile].m_level != 7) {
 			m_invisibleCount++;
 		}
 	}
@@ -180,7 +175,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2& p_terr
 		for (; y < p_terrain.m_tilesY; y++) {
 			int x;
 			for (x = 0; x < p_terrain.m_tilesX; x++) {
-				if ((p_terrain.GetGridInfo(x, y)->m_flags & 0xfe) != 0xe) {
+				if (p_terrain.GetGridInfo(x, y)->m_level != 7) {
 					m_invisible[count].m_x = x >> m_unk0xf4;
 					m_invisible[count].m_y = y >> m_unk0xf4;
 					count++;
@@ -232,12 +227,15 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2& p_terr
 		m_invSizeZ = 1.0f / m_cellSizeZ;
 
 		Matrix matrix;
-		matrix.FUN_004a4d30(m_rot);
+		// UNSURE-REF (op41): the original reads the identity test through the pointer it passed to
+		// FUN_004a4d30 (`fld [edi+0xc]` with edi = &m_rot); a this-relative read gives `[esi+0x40]`.
+		const Quaternion& rot = m_rot;
+		matrix = rot;
 		m_matrix.Transpose(matrix);
 		int identity;
-		float w = m_rot.m_w;
-		if (w == 1.0f && FUN_inline_AbsBits(-m_rot.m_x) <= 0.0001f && FUN_inline_AbsBits(-m_rot.m_y) <= 0.0001f &&
-			FUN_inline_AbsBits(-m_rot.m_z) <= 0.0001f) {
+		float w = rot.m_w;
+		if (w == 1.0f && FUN_inline_AbsBits(-rot.m_x) <= 0.0001f && FUN_inline_AbsBits(-rot.m_y) <= 0.0001f &&
+			FUN_inline_AbsBits(-rot.m_z) <= 0.0001f) {
 			identity = 1;
 		}
 		else {
@@ -312,8 +310,8 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2& p_terr
 		}
 
 		m_mesh = new cRenderGroup;
-		m_mesh->m_pVertexBuffer = gpRenderer->VTable0x44(1, 0x10, 0, 1);
-		m_mesh->m_pPrimitiveBuffer = gpRenderer->VTable0x100(tTriangleListPrimitive, 0x60);
+		m_mesh->m_pVertexBuffer = gpRenderer->CreateVertexBuffer(1, 0x10, 0, 1);
+		m_mesh->m_pPrimitiveBuffer = gpRenderer->CreatePrimitiveBuffer(tTriangleListPrimitive, 0x60);
 	}
 }
 
@@ -480,7 +478,7 @@ int cOcclusionDeterminer::SetViewpoint(cCamera& p_camera)
 	Vector pos = p_camera.m_pos;
 	if (m_rotated == 1) {
 		pos -= m_origin;
-		pos.FUN_004a4e00(m_matrix);
+		pos *= m_matrix;
 	}
 	pos -= m_offset;
 	int cellX = FloatToInt(pos.m_x * m_invSizeX - 0.5f);
@@ -503,7 +501,7 @@ int cOcclusionDeterminer::SetViewpoint(cCamera& p_camera)
 			(vertices)->Open(0, 0, 1, 0);
 			indices->Open(0, 0, 1);
 			float ray[3];
-			gpRenderer->VTable0xfc(m_terrain, ray, (const float*) &p_camera.m_pos, 1, *m_mesh, 1);
+			gpRenderer->GetTerrainGeometry(m_terrain, ray, (const float*) &p_camera.m_pos, 1, *m_mesh, 1);
 			if ((unsigned short) m_mesh->m_numFaces > 1) {
 				unsigned short* index = indices->m_vertexIndices;
 				for (int i = 0; i < (unsigned short) m_mesh->m_numFaces; i++, index += 3) {
@@ -628,7 +626,7 @@ int cOcclusionDeterminer::GetOcclusionLink(const Vector& p_pos, float p_radius, 
 		Vector pos = p_pos;
 		if (m_rotated == 1) {
 			pos -= m_origin;
-			pos.FUN_004a4e00(m_matrix);
+			pos *= m_matrix;
 		}
 
 		pos -= m_offset;
@@ -803,9 +801,9 @@ int cOcclusionDeterminer::CreateViewingFrustumInformation(cCamera& p_camera)
 	cOcclusionGridInfo* cell = FUN_inline_Cell(level, 0, 0);
 	Vector pos = p_camera.m_pos;
 	Matrix camera;
-	camera.FUN_004a4d30(p_camera.m_rot);
+	camera = p_camera.m_rot;
 	pos -= m_origin;
-	pos.FUN_004a4e00(m_matrix);
+	pos *= m_matrix;
 	Matrix product;
 	product.GetMatMul(camera, m_matrix);
 
@@ -815,8 +813,8 @@ int cOcclusionDeterminer::CreateViewingFrustumInformation(cCamera& p_camera)
 	for (int i = 0; i < dst->m_count; i++) {
 		Vector normal = src->m_normals[i];
 		Vector point = src->m_points[i];
-		normal.FUN_004a4e00(product);
-		point.FUN_004a4e00(product);
+		normal *= product;
+		point *= product;
 		point += pos;
 		dst->m_normals[i] = normal;
 		dst->m_points[i] = point;
@@ -1291,8 +1289,8 @@ int cOcclusionDeterminer::GetWorldGridCoordinates(int p_x, int p_y, Vector* p_ou
 	int i;
 	for (i = 0; i < 8; i++) {
 		Matrix matrix;
-		matrix.FUN_004a4d30(m_rot);
-		p_out[i].FUN_004a4e00(matrix);
+		matrix = m_rot;
+		p_out[i] *= matrix;
 		p_out[i].m_x = p_out[i].m_x + m_origin.m_x;
 		p_out[i].m_y = p_out[i].m_y + m_origin.m_y;
 		p_out[i].m_z = p_out[i].m_z + m_origin.m_z;
@@ -1330,10 +1328,10 @@ void cOcclusionGridInfo::SetupCornersWithIncrement(Vector* p_out, float p_extraH
 
 // Saves the map: version 3, the size, the visibility data and the boxes of every level.
 // FUNCTION: LEGORACERS2 0x4d5e50
-void cOcclusionDeterminer::SaveInformation(const char* p_file)
+void cOcclusionDeterminer::SaveInformation(char* p_file)
 {
 	int result;
-	cFile file(p_file, 1, &result);
+	cFile file(p_file, tFileWrite, &result);
 	int width = m_width;
 	int height = m_height;
 	int version = 3;
@@ -1351,10 +1349,10 @@ void cOcclusionDeterminer::SaveInformation(const char* p_file)
 
 // Loads the map; returns 0 if the file is missing or does not match.
 // FUNCTION: LEGORACERS2 0x4d5f30
-int cOcclusionDeterminer::LoadInformation(const char* p_file)
+int cOcclusionDeterminer::LoadInformation(char* p_file)
 {
 	int result;
-	cFile file(p_file, 0, &result);
+	cFile file(p_file, tFileRead, &result);
 	int version;
 	int width;
 	int height;

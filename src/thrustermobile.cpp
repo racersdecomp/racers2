@@ -103,7 +103,7 @@ void cThrusterMobile::ShutDownObject()
 // Finds the mesh of the model whose material texture has the base name p_name and returns the
 // average of its vertices in p_out (0 when there is no such mesh).
 // FUNCTION: LEGORACERS2 0x452110
-int cThrusterMobile::GetEffectPosition(Vector& p_out, const char* p_name)
+int cThrusterMobile::GetEffectPosition(Vector& p_out, char* p_name)
 {
 	Vector zero;
 	zero.m_x = 0.0f;

@@ -49,7 +49,7 @@ public:
 
 	// Start the effect at p_pos: it lasts about p_time seconds and runs through its p_frames
 	// frames p_speed times a second.
-	void Initiate(Vector& p_pos, float p_speed, int p_frames, int p_tex);
+	void Initiate(const Vector& p_pos, float p_speed, int p_frames, int p_tex);
 
 	cParticle* m_node; // 0x08
 	Vector m_pos;              // 0x0c
@@ -75,7 +75,7 @@ public:
 	void Reinitialise();                    // 0x471480
 
 	// STUB, 675 bytes: starts the burst (called from 0x474xxx with a position, a size, a count...).
-	void Initiate(Vector& p_pos, float p_a, float p_b, int p_tex, int p_d, cBGRA p_colour, float p_f);
+	void Initiate(const Vector& p_pos, float p_a, float p_b, int p_tex, int p_d, cBGRA p_colour, float p_f);
 
 	cParticle* m_nodes[1000]; // 0x008
 	int m_count;                     // 0xfa8
@@ -134,7 +134,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void Reinitialise() {}
 
-	void Initiate(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
+	void Initiate(const Vector& p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
 					  unsigned int p_col1, unsigned int p_col2, const Vector* p_follow);
 
 	sFxTrailQuad m_quads[24];             // 0x08
@@ -160,18 +160,18 @@ class cSoundVoice;
 
 class cFxHostPart {
 public:
-	virtual void VTable0x00() {}
-	virtual void VTable0x04() {}
-	virtual void VTable0x08() {}
-	virtual void VTable0x0c() {}
-	virtual void VTable0x10() {}
-	virtual Vector* VTable0x14() { return 0; }
+	virtual void IsMobile() {}
+	virtual void GetPhysicsGroup() {}
+	virtual void CanBePutToSleep() {}
+	virtual void GetSurfacePropsAtPos() {}
+	virtual void CollisionEffectCallBack() {}
+	virtual Vector* GetPos() { return 0; }
 };
 
 // The collision shape's slot 0, as the boulder asks it.
 class cFxShapeView {
 public:
-	virtual int VTable0x00(int p_a) = 0;
+	virtual int IsMobile(int p_a) = 0;
 };
 
 // The explosion boulder / rock hosted effects hang off (vtables 0x532e48 and 0x532df8, size 0x188):
@@ -199,12 +199,12 @@ public:
 			other = contact->m_shapeA;
 		}
 
-		if (((cFxShapeView*) other)->VTable0x00(0) == 0) {
+		if (((cFxShapeView*) other)->IsMobile(0) == 0) {
 			m_unk0x180 = 1;
 		}
 	}
 
-	Vector* FUN_inline_GetPos() { return ((cFxHostPart*) ((char*) this + 0x58))->VTable0x14(); } // the cMobilePhysics at 0x58
+	Vector* FUN_inline_GetPos() { return ((cFxHostPart*) ((char*) this + 0x58))->GetPos(); } // the cMobilePhysics at 0x58
 
 	int m_unk0x180;        // 0x180
 	int m_unk0x184;        // 0x184

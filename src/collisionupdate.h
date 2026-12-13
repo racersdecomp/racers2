@@ -17,13 +17,13 @@ inline unsigned int FUN_inline_ObjectFrozen(const sObjectFlags* p_flags)
 // m_unk0x08 as int).
 class cUnk0x54CollisionView {
 public:
-	virtual int VTable0x00(int p_a);
-	virtual int VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual int VTable0x14();
-	virtual int VTable0x18();
+	virtual int IsMobile(int p_a);
+	virtual int GetPhysicsGroup();
+	virtual void CanBePutToSleep();
+	virtual void GetSurfacePropsAtPos();
+	virtual void CollisionEffectCallBack();
+	virtual int GetPos();
+	virtual int GetMatrix();
 
 	cObject* m_owner;           // 0x04
 	cCollisionObject* m_body;       // 0x08

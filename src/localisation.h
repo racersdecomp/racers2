@@ -27,7 +27,7 @@ public:
 	void Destroy();                                                               // Release
 	void LoadLocalisationFile(int p_language, void* p_data, int p_recordSize);                  // Load
 	int GetString(int p_index, wchar_t** p_string);                                 // GetString by index
-	int GetString(const char* p_key, wchar_t** p_string);                           // GetString by key
+	int GetString(const String24& p_key, wchar_t** p_string);                           // GetString by key
 	void SetFileExtension(int p_language);                                                 // set m_fileName's extension
 	void SetUpOrderLookupTable();                                                               // build m_lookup
 

@@ -344,8 +344,8 @@ void cOverlayManager::RenderOverlay(int p_front)
 	state.m_blends[0].m_tilingInfo = 0;
 	state.m_effects = 1;
 
-	cRenderer::Instance()->VTable0x124(9);
-	cRenderer::Instance()->VTable0x98(0);
+	cRenderer::Instance()->SetRenderPipeline(9);
+	cRenderer::Instance()->SetZBuffer(0);
 
 	for (int layer = first; layer <= last; layer++) {
 		sOverlaySpriteNode* spriteNode = m_spriteLayers[layer];
@@ -378,7 +378,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 			state.m_blends[0].m_textureIndex = sprite->m_desc.m_texture.m_page;
 
 			if (sprite->m_desc.m_mode != 2) {
-				cRenderer::Instance()->VTable0xf4(&sprite->m_desc, state);
+				cRenderer::Instance()->RenderOverlay(&sprite->m_desc, state);
 				continue;
 			}
 
@@ -393,7 +393,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 				for (pos.m_y = sprite->m_desc.m_rect[0].m_y; pos.m_y < endY; pos.m_y += quad.m_tile.m_y) {
 					quad.m_rect[0] = pos;
 					quad.m_rect[1] = sVec2(pos.m_x + quad.m_tile.m_x, pos.m_y + quad.m_tile.m_y);
-					cRenderer::Instance()->VTable0xf4(&quad, state);
+					cRenderer::Instance()->RenderOverlay(&quad, state);
 				}
 			}
 		}
@@ -417,8 +417,8 @@ void cOverlayManager::RenderOverlay(int p_front)
 		}
 	}
 
-	cRenderer::Instance()->VTable0x124(10);
-	cRenderer::Instance()->VTable0x98(1);
+	cRenderer::Instance()->SetRenderPipeline(10);
+	cRenderer::Instance()->SetZBuffer(1);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3880
@@ -470,9 +470,9 @@ void cTextString::SetVisibility(int p_visible)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3980
-void cTextString::SetText(const wchar_t* p_text, unsigned int p_flags, float p_speed)
+void cTextString::SetText(wchar_t* p_text, int p_flags, float p_speed)
 {
-	const wchar_t* src = p_text;
+	wchar_t* src = p_text;
 	int done = 0;
 	unsigned int oldFlags = m_desc.m_flags;
 	wchar_t* dst = m_text;
@@ -536,23 +536,23 @@ void cTextString::SetText(const wchar_t* p_text, unsigned int p_flags, float p_s
 }
 
 // FUNCTION: LEGORACERS2 0x4b3b10
-void cTextString::SetText(int p_id, unsigned int p_flags, float p_speed)
+void cTextString::SetText(int p_id, int p_flags, float p_speed)
 {
 	// The parameter's stack slot doubles as the empty string and as the string pointer.
 	if (p_id == -1) {
 		p_id = 0;
-		SetText((const wchar_t*) &p_id, p_flags, p_speed);
+		SetText((wchar_t*) &p_id, p_flags, p_speed);
 		return;
 	}
 
 	cLocalisationStringsManager* localisation = g_unk0x679b70;
 	if (localisation->GetString(p_id, (wchar_t**) &p_id)) {
-		SetText((const wchar_t*) p_id, p_flags, p_speed);
+		SetText((wchar_t*) p_id, p_flags, p_speed);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b3b70
-void cTextString::SetText(const char* p_text, unsigned int p_flags, float p_speed)
+void cTextString::SetText(char* p_text, int p_flags, float p_speed)
 {
 	wchar_t* dst = g_unk0x654e20;
 	do {
@@ -564,7 +564,7 @@ void cTextString::SetText(const char* p_text, unsigned int p_flags, float p_spee
 }
 
 // FUNCTION: LEGORACERS2 0x4b3bb0
-void cTextString::CatText(const wchar_t* p_text, int p_space)
+void cTextString::CatText(wchar_t* p_text, int p_space)
 {
 	wchar_t* src = m_text;
 	wchar_t* dst = g_unk0x655020;
@@ -617,12 +617,12 @@ void cTextString::CatText(const int p_id, int p_space)
 {
 	cLocalisationStringsManager* localisation;
 	if (p_id != -1 && (localisation = g_unk0x679b70)->GetString(p_id, (wchar_t**) &p_id)) {
-		CatText((const wchar_t*) p_id, p_space);
+		CatText((wchar_t*) p_id, p_space);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b3d00
-void cTextString::CatText(const char* p_text, int p_space)
+void cTextString::CatText(char* p_text, int p_space)
 {
 	wchar_t* dst = g_unk0x654c20;
 	do {
@@ -768,7 +768,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 	float digitWidth = font->GetNumberWidth();
 	int next = -1;
 	sVec2 pen = m_desc.m_pos;
-	const wchar_t* text = m_text;
+	wchar_t* text = m_text;
 	int index = 0;
 	int marker = 0;
 	float xScale = 1.0f;
@@ -879,7 +879,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 
 				if (quad.IsInClipWindow()) {
 					p_blends.m_blends[0].m_textureIndex = (short) quad.m_texture.m_page;
-					cRenderer::Instance()->VTable0xf4(&quad, p_blends);
+					cRenderer::Instance()->RenderOverlay(&quad, p_blends);
 				}
 			}
 			break;
@@ -921,7 +921,7 @@ void cTextString::Update(float p_dt)
 // FUNCTION: LEGORACERS2 0x4b44e0
 float cTextString::CalcStringWidth()
 {
-	const wchar_t* text = m_text;
+	wchar_t* text = m_text;
 	cSpecialCharManager* glyphs = g_unk0x679b74;
 	int next = -1;
 	int marker = 0;

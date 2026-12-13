@@ -22,16 +22,16 @@ struct sSpinnerDesc {
 // position / rotation accessors typed and velocities at 0xc0 / 0xcc. Slots are named by offset.
 class cSpinnerBodyView {
 public:
-	virtual int VTable0x00(int);
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual Vector* VTable0x14(); // position
-	virtual void VTable0x18();
-	virtual Quaternion* VTable0x1c(); // rotation
-	virtual void VTable0x20(const Vector* p_pos);
-	virtual void VTable0x24(const Quaternion* p_rot);
+	virtual int IsMobile(int);
+	virtual void GetPhysicsGroup();
+	virtual void CanBePutToSleep();
+	virtual void GetSurfacePropsAtPos();
+	virtual void CollisionEffectCallBack();
+	virtual Vector* GetPos(); // position
+	virtual void GetMatrix();
+	virtual Quaternion* GetRot(); // rotation
+	virtual void SetPos(const Vector* p_pos);
+	virtual void SetRot(const Quaternion* p_rot);
 
 	cObject* m_owner;        // 0x04
 	int m_unk0x08;           // 0x08

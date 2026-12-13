@@ -36,8 +36,8 @@ class cUnk0x535fc0 {
 public:
 	virtual ~cUnk0x535fc0() {} // 0x4b96d0 (scalar deleting destructor)
 	virtual int FindCollision(scCollisionManager** p_out) = 0;
-	virtual int GetClosestMobiles(Vector* p_centre, float p_radius, int p_a) = 0;
-	virtual int RayIntersect(Vector* p_start, Vector* p_end, sUnk0x4f53e0* p_result) = 0;
+	virtual int GetClosestMobiles(const Vector& p_centre, float p_radius, void* p_a) = 0;
+	virtual int RayIntersect(const Vector* p_start, const Vector* p_end, sUnk0x4f53e0* p_result) = 0;
 	virtual void UpdatePosition(cCollisionObject* p_body, const Vector& p_pos, const Matrix& p_rot, int p_c) = 0;
 	virtual void UpdateBox(cCollisionObject* p_body, int p_index, const Vector& p_pos, const Quaternion& p_rot) = 0;
 	virtual void ClearAll() = 0;
@@ -61,12 +61,12 @@ public:
 	void EnableObjectInternal(cCollisionObject* p_body);
 	int FreeMemoryInternal(cUnk0x4fa8f0** p_buffer);                // free
 	int FindCollision(scCollisionManager** p_out);
-	int GetClosestMobiles(Vector* p_centre, float p_radius, int p_a);
-	int RayIntersect(Vector* p_start, Vector* p_end, sUnk0x4f53e0* p_result);
+	int GetClosestMobiles(const Vector& p_centre, float p_radius, void* p_a);
+	int RayIntersect(const Vector* p_start, const Vector* p_end, sUnk0x4f53e0* p_result);
 	float RestObject(sUnk0x4f4eb0* p_object, Vector* p_dir, float p_epsilon);
-	void GenerateBoundingBoxInternal(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_c, int p_d); // "Creating a new Bounding box shell."
+	void GenerateBoundingBoxInternal(cCollisionShell*& p_shell, cCollisionObject** p_a, int p_b, const Vector* p_c, const Vector* p_d); // "Creating a new Bounding box shell."
 
-	int* ChangeShell(int* p_out, int p_value); // 0x4b9900 (unk679e34.cpp); ignores this
+	cCollisionObject* ChangeShell(cCollisionObject* p_out, cCollisionShell* p_value); // 0x4b9900 (unk679e34.cpp); ignores this
 	int FUN_004047a0(sUnk0x4f4eb0* p_object); // shared "return 0" function in the game code
 	void Interfer(cCollisionObject* p_object); // PS2, unreferenced (no PC code) (hdr28)
 	void VisualiseInternal(cCollisionObject* p_object); // PS2, unreferenced (no PC code) (hdr28)

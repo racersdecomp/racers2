@@ -134,8 +134,8 @@ void cWaterCourse::InitialiseObject()
 	m_pathMesh = new cRenderGroup;
 	int segCount = m_desc.m_numPoints - 1;
 	int numIndices = segCount * 3;
-	cVertexBuffer* pathVertices = gpRenderer->VTable0x44(0xb, m_desc.m_numPoints, 1, 1);
-	cPrimitiveBuffer* pathIndices = gpRenderer->VTable0x100(tTriangleListPrimitive, numIndices);
+	cVertexBuffer* pathVertices = gpRenderer->CreateVertexBuffer(0xb, m_desc.m_numPoints, 1, 1);
+	cPrimitiveBuffer* pathIndices = gpRenderer->CreatePrimitiveBuffer(tTriangleListPrimitive, numIndices);
 	m_pathMesh->FUN_inline_SetVertices(pathVertices);
 	m_pathMesh->FUN_inline_SetIndices(pathIndices);
 	m_pathMesh->FUN_inline_SetNumPrims(segCount);
@@ -176,7 +176,7 @@ void cWaterCourse::InitialiseObject()
 	m_pathMesh->FUN_inline_SetFlag(4);
 	m_pathMesh->FUN_inline_SetFlag(2);
 	m_pathMesh->FUN_inline_SetFlag(0x20);
-	gpRenderer->VTable0x48(*m_pathMesh);
+	gpRenderer->FinaliseRenderGroup(*m_pathMesh);
 
 	// The mesh every segment is drawn through: it shares one index buffer for the grid, the
 	// vertex buffer is replaced by the segment's at draw time.
@@ -185,7 +185,7 @@ void cWaterCourse::InitialiseObject()
 	int indexCount = (grid * 2 + 1) * (grid - 1);
 	int vertexCount = grid * grid;
 	int primCount = indexCount - 2;
-	cPrimitiveBuffer* gridIndices = gpRenderer->VTable0x100(tTriangleStripPrimitive, indexCount);
+	cPrimitiveBuffer* gridIndices = gpRenderer->CreatePrimitiveBuffer(tTriangleStripPrimitive, indexCount);
 	if (gridIndices->Open(0, 0, 1) == 1) {
 		gridIndices->SetRectangleStripIndices(m_grid, m_grid);
 		gridIndices->Close(1, 1);
@@ -208,7 +208,7 @@ void cWaterCourse::InitialiseObject()
 		cWaterCourseGrid* seg = &m_segments[i];
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		FUN_inline_SetHeights(seg, (float*) mm->GetMemory(m_grid * 4, "Water course grid heights"));
-		cVertexBuffer* vb = gpRenderer->VTable0x44(0xb, vertexCount, 2, 1);
+		cVertexBuffer* vb = gpRenderer->CreateVertexBuffer(0xb, vertexCount, 2, 1);
 		FUN_inline_SetVertices(seg, vb);
 		FUN_inline_SetOrigin(seg, uv);
 		FUN_inline_SetExtent(seg, sVec2(0.0f, m_desc.m_points[i].m_length));
@@ -247,7 +247,7 @@ void cWaterCourse::InitialiseObject()
 	}
 
 	m_gridMesh->FUN_inline_SetVertices(m_segments[0].m_vertices);
-	gpRenderer->VTable0x48(*m_gridMesh);
+	gpRenderer->FinaliseRenderGroup(*m_gridMesh);
 }
 
 // FUNCTION: LEGORACERS2 0x500d20
@@ -413,7 +413,7 @@ void cWaterCourse::Render()
 
 	cRenderGroupCache* sub = gpRenderer->m_caches[0];
 	cRenderer* renderer = gpRenderer;
-	renderer->m_caches[0]->VTable0x00(5, 0, this, (sub->m_tableSize - 2) << sub->m_shift);
+	renderer->m_caches[0]->Add(5, 0, this, (sub->m_tableSize - 2) << sub->m_shift);
 }
 
 // Quaternion from a vector part and w (the original builds the identity rotation from a zero vector).
@@ -455,20 +455,20 @@ void cWaterCourse::RenderDirectly(void* p_unused)
 			zero.m_y = 0.0f;
 			zero.m_x = 0.0f;
 			Quaternion rot(zero, 1.0f);
-			gpRenderer->VTable0x2c(&rot, &seg->m_centre);
-			gpRenderer->VTable0x4c(*m_gridMesh);
+			gpRenderer->SetWorldMatrix(&rot, &seg->m_centre);
+			gpRenderer->ProcessAndRenderGeometry(*m_gridMesh);
 		}
 	}
 
 	m_gridMesh->FUN_inline_SetVertices(0);
-	if (cApplication::GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->IsEditor()) {
 		Vector zero;
 		zero.m_z = 0.0f;
 		zero.m_y = 0.0f;
 		zero.m_x = 0.0f;
 		Quaternion rot(zero, 1.0f);
-		gpRenderer->VTable0x2c(&rot, &m_desc.m_origin);
-		gpRenderer->VTable0x4c(*m_pathMesh);
+		gpRenderer->SetWorldMatrix(&rot, &m_desc.m_origin);
+		gpRenderer->ProcessAndRenderGeometry(*m_pathMesh);
 	}
 }
 
@@ -557,7 +557,7 @@ void cWaterCourse::GetCurveNormal(float p_t, Vector* p_edges)
 
 // Centres the grid's vertices on their bounding box, keeps the heights and the bounding sphere.
 // FUNCTION: LEGORACERS2 0x501880
-void cWaterCourseGrid::CentreGeometry(const Vector& p_offset)
+void cWaterCourseGrid::CentreGeometry(Vector& p_offset)
 {
 	Vector min;
 	Vector max;

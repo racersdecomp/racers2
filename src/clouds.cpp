@@ -155,7 +155,7 @@ void cClouds::Render()
 	pos.m_y = 0.0f;
 	pos.m_z = 0.0f;
 	float k = -(1.0f / (span * 15.0f));
-	gpRenderer->VTable0x2c(&rot, &pos);
+	gpRenderer->SetWorldMatrix(&rot, &pos);
 	int i = 0;
 	sCloud* cloud = m_clouds;
 	for (; i < m_total; i++, cloud++) {
@@ -202,7 +202,7 @@ void cClouds::Render()
 
 				int light = gpRenderer->GetZOrder(&cloud->m_pos);
 				cRenderGroupCache* cloudRenderer = gpRenderer->m_caches[0];
-				cloudRenderer->VTable0x00(3, 0, &cloud->m_mesh, light);
+				cloudRenderer->Add(3, 0, &cloud->m_mesh, light);
 			}
 		}
 	}

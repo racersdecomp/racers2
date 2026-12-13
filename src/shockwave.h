@@ -27,27 +27,27 @@ struct sShockRingEntry {
 // Vertex buffer of the ring mesh, with the slots this unit uses (renderer object).
 class cShockVB {
 public:
-	virtual void VTable0x00();
-	virtual int VTable0x04(int p_a, int p_b, int p_c, int p_d); // lock
-	virtual void VTable0x08(int p_a);                           // unlock
+	virtual void Delete();
+	virtual int Open(int p_a, int p_b, int p_c, int p_d); // lock
+	virtual void Close(int p_a);                           // unlock
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c(int p_a);
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c();
-	virtual void VTable0x40();
-	virtual void VTable0x44();
-	virtual void VTable0x48();
-	virtual void VTable0x4c(int p_a);        // seek
-	virtual void VTable0x50();               // next vertex
+	virtual void Copy();
+	virtual void SetModifiable();
+	virtual void SetDirectAccess(int p_a);
+	virtual void Optimise();
+	virtual void GetHardwareBuffer();
+	virtual void GetFlags();
+	virtual void GetVertexSize();
+	virtual void GetNumVertices();
+	virtual void GetNumTextureCoords();
+	virtual void GetVertexOffset();
+	virtual void GetVectorOffset();
+	virtual void GetNormalOffset();
+	virtual void GetColourOffset();
+	virtual void GetTextureCoordsOffset();
+	virtual void SetVertex(int p_a);        // seek
+	virtual void SetNextVertex();               // next vertex
 	virtual void VTable0x54();
 	virtual void VTable0x58();
 	virtual void VTable0x5c();
@@ -57,13 +57,13 @@ public:
 	virtual void VTable0x6c();
 	virtual void VTable0x70();
 	virtual void VTable0x74();
-	virtual void VTable0x78(const Vector* p_pos);          // set position
+	virtual void SetVector(const Vector* p_pos);          // set position
 	virtual void VTable0x7c();
 	virtual void VTable0x80();
 	virtual void VTable0x84();
 	virtual void VTable0x88();
 	virtual void VTable0x8c();
-	virtual void VTable0x90(int p_a, const float* p_uv);  // set texture coordinates
+	virtual void SetTextureCoord(int p_a, const float* p_uv);  // set texture coordinates
 };
 
 // Material description handed to the renderer's LoadMaterial (0x60 bytes; the fields the ring
@@ -101,8 +101,8 @@ public:
 	void Shutdown();         // 0x48ab40 shut down
 
 	// Builds the ring strip; the original passes this in ecx and does not use it.
-	void FillRingVertexBuffer(cShockVB* p_vb, float p_a, float p_b, int p_c, unsigned int p_d);
-	void Render(float p_a, float p_b, float p_c, unsigned int p_d, const Vector* p_pos);
+	void FillRingVertexBuffer(cShockVB* p_vb, float p_a, float p_b, int p_c, int p_d);
+	void Render(float p_a, float p_b, float p_c, int p_d, const Vector* p_pos);
 
 	cRenderGroup* m_mesh;             // 0x04
 	int m_tex;                      // 0x08
@@ -156,7 +156,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x489b40
 	virtual int GetObjectSize() { return sizeof(cWeaponShockwave); }
 	// FUNCTION: LEGORACERS2 0x489b50
-	virtual float GetVersionNumber()
+	virtual float GetVersionNumber() const
 	{
 		float r = m_ShockFireTime;
 		r += m_ShockBuildTime;

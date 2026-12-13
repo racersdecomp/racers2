@@ -117,6 +117,8 @@ public:
 	cLapTimer* m_timers[8]; // 0x58
 	float* m_pool;          // 0x78
 	int m_poolUsed;         // 0x7c
+	void FreeLapTimer(cLapTimer*); // PS2 (no PC body; return type assumed)
+	void FreeLapTimesMemStore(cLapTimer*); // PS2 (no PC body; return type assumed)
 };
 
 #endif // LAPTIMES_H

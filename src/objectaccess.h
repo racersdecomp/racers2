@@ -10,6 +10,6 @@ int FUN_004f11c0(cObject* p_object);                                     // has 
 void FUN_004f11e0(cObject* p_object, Vector* p_out);                      // position (zero if no part)
 void FUN_004f1240(cObject* p_object, Vector* p_out);                      // vector at +0xc0 of the part
 void FUN_004f1270(cObject* p_object, Vector* p_x, Vector* p_y, Vector* p_z); // matrix columns
-float FUN_004f12e0();                                                    // 1.0 / cApplication::VTable0x70()
+float FUN_004f12e0();                                                    // 1.0 / cApplication::GetPhysicsFPS()
 
 #endif // OBJECTACCESS_H

@@ -62,7 +62,7 @@ int cCamera::GetTargetCameraMode()
 }
 
 // FUNCTION: LEGORACERS2 0x4ba130 FOLDED
-float cCamera::GetTargetInterpolant()
+float cCamera::GetTargetInterpolant() const
 {
 	return 0.0f;
 }
@@ -76,7 +76,7 @@ float cCamera::GetTargetInterpolant()
 cCamera::~cCamera()
 {
 	if (!(m_flags.FUN_inline_Bits() & 1)) {
-		cRenderer::Instance()->VTable0xbc(m_viewport);
+		cRenderer::Instance()->DeleteViewport(m_viewport);
 	}
 
 	if (gpCurrentCamera == this) {
@@ -95,7 +95,7 @@ void cCamera::InitialiseObject()
 			m_windowCoords.m_height = gpDisplayChars->m_height;
 		}
 
-		m_viewport = cRenderer::Instance()->VTable0xb0(m_windowCoords);
+		m_viewport = cRenderer::Instance()->CreateViewport(m_windowCoords);
 	}
 
 	cObject::InitialiseObject();
@@ -119,9 +119,9 @@ void cCamera::Use()
 	SetCameraActive();
 
 	Matrix matrix;
-	matrix.FUN_004a4d30(m_rot);
+	matrix = m_rot;
 	Vector pos = m_pos;
-	cRenderer::Instance()->VTable0x38(&matrix, &pos);
+	cRenderer::Instance()->SetViewMatrix(&matrix, &pos);
 
 	float fov;
 	if (m_perspective) {
@@ -131,7 +131,7 @@ void cCamera::Use()
 		fov = m_orthogonalZoom;
 	}
 
-	cRenderer::Instance()->VTable0x28(fov, m_horizFOV, m_vertFOV, m_near, m_far, m_perspective);
+	cRenderer::Instance()->SetProjectionMatrix(fov, m_horizFOV, m_vertFOV, m_near, m_far, m_perspective);
 
 	if (m_bViewObjects) {
 		if (cOcclusionDeterminer::pOcclusionDeter) {
@@ -175,10 +175,10 @@ void cCamera::SetCameraActive()
 
 	float halfX = m_horizFOV * 0.5f;
 	float halfY = m_vertFOV * 0.5f;
-	cRenderer::Instance()->VTable0xb8(m_viewport);
+	cRenderer::Instance()->SetCurrentViewport(m_viewport);
 
 	Matrix unused;
-	unused.FUN_004a4d30(m_rot);
+	unused = m_rot;
 
 	int i;
 	if (m_perspective) {
@@ -213,13 +213,13 @@ void cCamera::SetCameraActive()
 	world->m_count = 5;
 
 	Matrix matrix;
-	matrix.FUN_004a4d30(m_rot);
+	matrix = m_rot;
 
 	for (i = 0; i < world->m_count; i++) {
 		Vector normal = local->m_normals[i];
 		Vector point = local->m_points[i];
-		normal.FUN_004a4e00(matrix);
-		point.FUN_004a4e00(matrix);
+		normal *= matrix;
+		point *= matrix;
 		point.m_x += m_pos.m_x;
 		point.m_y += m_pos.m_y;
 		point.m_z += m_pos.m_z;
@@ -231,7 +231,7 @@ void cCamera::SetCameraActive()
 // FUNCTION: LEGORACERS2 0x4ba810
 void cCamera::SetDimensions(sViewport p_viewport)
 {
-	cRenderer::Instance()->VTable0xb4(m_viewport, p_viewport);
+	cRenderer::Instance()->SetViewport(m_viewport, p_viewport);
 	m_windowCoords = p_viewport;
 }
 
@@ -245,7 +245,7 @@ void cCamera::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 	pos.m_z += m_shakeDelta.m_z;
 
 	Matrix matrix;
-	matrix.FUN_004a4d30(*rot);
+	matrix = *rot;
 	m_rot = *rot;
 	m_pos = pos;
 	FUN_inline_Set(m_zDirection, matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
@@ -373,7 +373,8 @@ int cCamera::CameraBackAbove(cMobilePhysics* p_target)
 
 	Vector look = *p_target->GetPos();
 	look.m_y += 0.8f;
-	Quaternion rot = *GetRot();
+	const Quaternion& current = *GetRot(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+	Quaternion rot = current;
 	rot.CreateLineOfSightOri(look, *GetPos(), Vector(0.0f, 1.0f, 0.0f), 0);
 	SetRot(&rot);
 	return 1;
@@ -436,8 +437,8 @@ int cCamera::PointAtObjectFromHost(cMobilePhysics* p_other, cMobilePhysics* p_ta
 	if (p_other != (cMobilePhysics*) this) {
 		Vector offset = m_hostOffset;
 		Matrix matrix;
-		matrix.FUN_004a4d30(*p_other->GetRot());
-		offset.FUN_004a4e00(matrix);
+		matrix = *p_other->GetRot();
+		offset *= matrix;
 		pos.m_x = pos.m_x + offset.m_x;
 		pos.m_y += offset.m_y;
 		pos.m_z += offset.m_z;

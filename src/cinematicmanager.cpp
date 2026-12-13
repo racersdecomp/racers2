@@ -207,7 +207,7 @@ cCinematicCamera* cCinematicDirectorImp::FindCameraForShot(sCineEntry* p_entry)
 	cCineTarget* target = p_entry->m_unk0x34;
 
 	for (int i = 0; i < m_cameraCount; i++) {
-		Vector pos = *target->VTable0x14();
+		Vector pos = *target->GetPos();
 		cCinematicCamera* camera = m_cameras[i];
 		if (!camera->CanFilmPosition(&pos)) {
 			continue;
@@ -216,7 +216,7 @@ cCinematicCamera* cCinematicDirectorImp::FindCameraForShot(sCineEntry* p_entry)
 		ahead.m_x = pos.m_x;
 		ahead.m_y = pos.m_y;
 		ahead.m_z = pos.m_z;
-		if (target->VTable0x00(0)) {
+		if (target->IsMobile(0)) {
 			ahead.m_x = ((float*) target)[0x30] * 1.5f + ahead.m_x;
 			ahead.m_y = ((float*) target)[0x31] * 1.5f + ahead.m_y;
 			ahead.m_z = ((float*) target)[0x32] * 1.5f + ahead.m_z;

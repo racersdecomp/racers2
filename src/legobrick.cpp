@@ -145,8 +145,8 @@ void cCarBrickManager::InitialiseObject()
 				if (entry == &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
 					// the car body: show the shell model on the car and give it a shadow
 					cModel* model = unique->GetUniqueModel(entry->m_brickId, 0);
-					int category;
-					sFileName* name = unique->GetName(entry->m_brickId, &category);
+					tBrickType category;
+					sFileName* name = unique->GetName(entry->m_brickId, category);
 					cRenderObject* inst = m_unk0x58->m_pRenderObject;
 					int length = strlen(name->m_name);
 					char* shadow = 0;
@@ -216,7 +216,7 @@ void cCarBrickManager::InitialiseObject()
 					int brickId = entry->m_brickId;
 					cModel* model = unique->GetUniqueModel(brickId, 0);
 					brick->m_pRenderObject->m_pModel = model;
-					if (gpRenderer->VTable0x190() == 1) {
+					if (gpRenderer->UsesShadowVolumes() == 1) {
 						model->SetShadowable(1, 0, 1);
 					}
 					brick->ManageTextureAnimation(1, m_unk0x58);
@@ -286,12 +286,12 @@ void cCarBrickManager::ShutDownObject()
 			cRenderObject* inst = brick->m_pRenderObject;
 			cModel* model = inst->m_pModel;
 			brick->ManageTextureAnimation(0, m_unk0x58);
-			if (gpRenderer->VTable0x190() == 1) {
+			if (gpRenderer->UsesShadowVolumes() == 1) {
 				model->SetShadowable(0, 0, 1);
 			}
-			int handle = *(int*) ((char*) brick->cObject::m_pPhysicsObject + 8);
+			cCollisionObject* handle = *(cCollisionObject**) ((char*) brick->cObject::m_pPhysicsObject + 8);
 			if (handle) {
-				FUN_004b9870(&handle);
+				FUN_004b9870(handle);
 			}
 			inst->m_pModel = 0;
 			brick->ShutDownObject();
@@ -587,7 +587,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		Vector base = *body->GetPos();
 		base += params->m_unk0x130;
 		Quaternion rot = *body->GetRot();
-		rot.FUN_004a5500(params->FUN_inline_GetTilt());
+		rot *= params->FUN_inline_GetTilt();
 		params = m_unk0x18c->m_unk0x58->m_unk0x1bc;
 		if (m_unk0x1b0 & 1) {
 			if (params != 0) {
@@ -630,13 +630,13 @@ int cLegoCarBrick::UpdateObject(float p_time)
 
 		Vector pos = m_initPosition->m_pos;
 		Matrix matrix;
-		matrix.FUN_004a4d30(rot);
-		pos.FUN_004a4e00(matrix);
+		matrix = rot;
+		pos *= matrix;
 		pos.m_x = base.m_x + pos.m_x;
 		pos.m_y = base.m_y + pos.m_y;
 		pos.m_z = base.m_z + pos.m_z;
 		if (m_initPosition->m_rot != 0) {
-			rot.FUN_004a5500(s_rotations.m_q[m_initPosition->m_rot]);
+			rot *= s_rotations.m_q[m_initPosition->m_rot];
 		}
 		if (m_unk0x1b0 & 1) {
 			((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&pos);
@@ -662,7 +662,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		pos.m_x = px + offset.m_x;
 		pos.m_y = py + offset.m_y;
 		pos.m_z = pz + offset.m_z;
-		spin.FUN_004a5500(rot);
+		spin *= rot;
 		rot = spin;
 		((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&pos);
 		((cMobilePhysics*) ((char*) this + 0x58))->SetRot(&rot);

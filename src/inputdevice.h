@@ -22,59 +22,59 @@ enum eDeviceType {
 class cInputDevice {
 public:
 	cInputDevice() : m_active(0) {}
-	virtual int VTable0x00(int p_flag) = 0;                      // poll
-	virtual int VTable0x04(unsigned int p_button) = 0;           // button down
-	virtual float VTable0x08(int p_button)                       // 0x4ee050 (folded with the joystick's)
+	virtual int UpdateFromHardware(int p_flag) = 0;                      // poll
+	virtual int IsButtonDown(unsigned int p_button) = 0;           // button down
+	virtual float GetButton(int p_button)                       // 0x4ee050 (folded with the joystick's)
 	{
-		if (VTable0x04(p_button) == 1) {
+		if (IsButtonDown(p_button) == 1) {
 			return 1.0f;
 		}
 		return 0.0f;
 	}
-	virtual float VTable0x0c(int p_axis) { return 0.0f; }        // 0x4aeff0
+	virtual float GetAxisPosition(int p_axis) { return 0.0f; }        // 0x4aeff0
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x10() { return 0; }                       // 0x403910 PS2 GetButtonsNum
+	virtual int GetButtonsNum() { return 0; }                       // 0x403910 PS2 GetButtonsNum
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x14() { return 0; }                       // 0x403910 PS2 GetAxesNum
+	virtual int GetAxesNum() { return 0; }                       // 0x403910 PS2 GetAxesNum
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void VTable0x18(int p_time) {}                       // 0x403930 PS2 SwitchForceFeedBack
+	virtual void SwitchForceFeedBack(int p_time) {}                       // 0x403930 PS2 SwitchForceFeedBack
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x1c() { return 0; }                       // 0x403910 PS2 IsDeviceConnected
+	virtual int IsDeviceConnected() { return 0; }                       // 0x403910 PS2 IsDeviceConnected
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x20() {}                                 // 0x4038d0 PS2 Shutdown
+	virtual void Shutdown() {}                                 // 0x4038d0 PS2 Shutdown
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x24() { return 0; }                       // 0x403910 PS2 IsAForceFeedbackDevice
+	virtual int IsAForceFeedbackDevice() { return 0; }                       // 0x403910 PS2 IsAForceFeedbackDevice
 	// Force feedback slots; only the joystick implements them.
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
-	virtual void VTable0x28(int p_motor, float p_value) {}       // 0x4038e0 PS2 ApplyConstantForce
+	virtual void ApplyConstantForce(int p_motor, float p_value) {}       // 0x4038e0 PS2 ApplyConstantForce
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void VTable0x2c(float p_a) {}                        // 0x403930 PS2 ApplySpring
+	virtual void ApplySpring(float p_a) {}                        // 0x403930 PS2 ApplySpring
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void VTable0x30(float p_a) {}                        // 0x403930 PS2 ApplyFriction
+	virtual void ApplyFriction(float p_a) {}                        // 0x403930 PS2 ApplyFriction
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void VTable0x34(float p_a) {}                        // 0x403930 PS2 ApplyJolt
+	virtual void ApplyJolt(float p_a) {}                        // 0x403930 PS2 ApplyJolt
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
-	virtual void VTable0x38(float p_a, float p_b) {}             // 0x4038e0 PS2 ApplySinePeriodic
+	virtual void ApplySinePeriodic(float p_a, float p_b) {}             // 0x4038e0 PS2 ApplySinePeriodic
 	// FUNCTION: LEGORACERS2 0x4aefe0 FOLDED
-	virtual void VTable0x3c(float p_a, float p_b, float p_c) {}  // 0x4aefe0 PS2 ApplySquarePeriodic
+	virtual void ApplySquarePeriodic(float p_a, float p_b, float p_c) {}  // 0x4aefe0 PS2 ApplySquarePeriodic
 	// FUNCTION: LEGORACERS2 0x4aefe0 FOLDED
-	virtual void VTable0x40(float p_a, float p_b, float p_c) {}  // 0x4aefe0 PS2 ApplyRumble
+	virtual void ApplyRumble(float p_a, float p_b, float p_c) {}  // 0x4aefe0 PS2 ApplyRumble
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x44() {}                                 // 0x4038d0 PS2 RemoveAllForces
+	virtual void RemoveAllForces() {}                                 // 0x4038d0 PS2 RemoveAllForces
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x48() {} // PS2 RemoveConstantForce
+	virtual void RemoveConstantForce() {} // PS2 RemoveConstantForce
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x4c() {} // PS2 RemoveSpring
+	virtual void RemoveSpring() {} // PS2 RemoveSpring
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x50() {} // PS2 RemoveFriction
+	virtual void RemoveFriction() {} // PS2 RemoveFriction
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x54() {} // PS2 RemoveSinePeriodic
+	virtual void RemoveSinePeriodic() {} // PS2 RemoveSinePeriodic
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x58() {} // PS2 RemoveSquarePeriodic
+	virtual void RemoveSquarePeriodic() {} // PS2 RemoveSquarePeriodic
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x5c() {} // PS2 RemoveJolt
+	virtual void RemoveJolt() {} // PS2 RemoveJolt
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x60() {} // PS2 RemoveRumble
+	virtual void RemoveRumble() {} // PS2 RemoveRumble
 
 	void FUN_004af1e0(); // read the product name
 
@@ -91,11 +91,11 @@ class cInputManager {
 public:
 	cInputManager() : m_directInput(0), m_numDevices(0) {}
 
-	virtual int VTable0x00(int p_time);                       // vtable+0x00 0x4af000
-	virtual int VTable0x04();                                 // vtable+0x04 0x4aed30 init
-	virtual void VTable0x08();                                // vtable+0x08 0x4af050 shut down
-	virtual void VTable0x0c();                                // vtable+0x0c 0x4af170
-	virtual cInputDevice* VTable0x10(int p_index, eDeviceType p_type); // vtable+0x10 0x4af1a0
+	virtual int SwitchAllForceFeedback(int p_time);                       // vtable+0x00 0x4af000
+	virtual int Initialise();                                 // vtable+0x04 0x4aed30 init
+	virtual void Shutdown();                                // vtable+0x08 0x4af050 shut down
+	virtual void Update();                                // vtable+0x0c 0x4af170
+	virtual cInputDevice* GetNextDevice(int p_index, eDeviceType p_type); // vtable+0x10 0x4af1a0
 
 	void FUN_004af090(cInputDevice* p_device); // add a device
 	void FUN_004af130();                       // acquire the active devices

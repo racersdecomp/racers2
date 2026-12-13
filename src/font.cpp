@@ -89,7 +89,7 @@ static inline int FindFirstColumn(const cBitmap& p_surf, unsigned char* p_data, 
 }
 
 // FUNCTION: LEGORACERS2 0x4c3540
-int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode)
+int cFont::Load(int p_id, char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode)
 {
 	int maxCell = 0;
 	int numGlyphs = 0;
@@ -239,11 +239,11 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 			cursorX = 0;
 		}
 		if (cellH + cursorY > TextureSize) {
-			ok = gpRenderer->VTable0xd4(surf.GetKind(), tex, surf.GetWidth(), surf.GetHeight(), 1, &outId, 0);
+			ok = gpRenderer->CreateTexture(surf.GetKind(), tex, surf.GetWidth(), surf.GetHeight(), 1, &outId, 0);
 			if (!ok) {
 				return 0;
 			}
-			gpRenderer->GetTexture(tex)->FUN_004da540(surf); // slot 0x24: upload the pixels
+			gpRenderer->GetTexture(tex)->UploadBitmap(surf); // slot 0x24: upload the pixels
 			MemSet(bitmap, 0, TextureSize * TextureSize * bytes);
 			tex = gpRenderer->LoadTexture(g_unk0x553888, 0, 0, 0, 1);
 			cursorY = 0;
@@ -276,11 +276,11 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 			} while (height < cellH + cursorY);
 		}
 		surf.SetHeight((short) height);
-		ok = gpRenderer->VTable0xd4(surf.GetKind(), tex, surf.GetWidth(), surf.GetHeight(), 1, &outId, 0);
+		ok = gpRenderer->CreateTexture(surf.GetKind(), tex, surf.GetWidth(), surf.GetHeight(), 1, &outId, 0);
 		if (!ok) {
 			return 0;
 		}
-		gpRenderer->GetTexture(tex)->FUN_004da540(surf); // slot 0x24: upload the pixels
+		gpRenderer->GetTexture(tex)->UploadBitmap(surf); // slot 0x24: upload the pixels
 	}
 
 	cMemorySystem::GetMemorySys()->FreeMemory(bitmap);
@@ -351,7 +351,7 @@ int cFont::GetCharacter(wchar_t p_char, sOverlayProps& p_quad, float& p_width)
 
 // Width of the character (or special glyph) at p_text; the length of a glyph name goes to p_length.
 // FUNCTION: LEGORACERS2 0x4c3e30
-int cFont::GetCharacterWidth(const wchar_t* p_text, int& p_length, float& p_width)
+int cFont::GetCharacterWidth(wchar_t* p_text, int& p_length, float& p_width)
 {
 	if (*p_text == ' ') {
 		float w = GetSpaceWidth();

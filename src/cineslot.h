@@ -32,13 +32,13 @@ struct sCineTargetP {
 
 class cCineTarget {
 public:
-	virtual int VTable0x00(int p_flag); // nonzero when the object moves (velocity at 0xc0)
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual Vector* VTable0x14();      // position
-	virtual Matrix* VTable0x18();  // rotation
+	virtual int IsMobile(int p_flag); // nonzero when the object moves (velocity at 0xc0)
+	virtual void GetPhysicsGroup();
+	virtual void CanBePutToSleep();
+	virtual void GetSurfacePropsAtPos();
+	virtual void CollisionEffectCallBack();
+	virtual Vector* GetPos();      // position
+	virtual Matrix* GetMatrix();  // rotation
 
 	cObject* m_unk0x04;        // 0x04
 	sCineTargetP** m_unk0x08;  // 0x08

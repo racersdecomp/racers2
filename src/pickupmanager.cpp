@@ -529,8 +529,8 @@ void cWeaponPickupBandRenderer::Initialise()
 	n <<= 1;
 	m_unk0x54->FUN_inline_SetNumPrims(n - 2);
 	m_unk0x54->FUN_inline_SetNumVertices(n);
-	m_unk0x54->FUN_inline_SetVertices(cRenderer::Instance()->VTable0x44(0xb, n, 1, 0));
-	m_unk0x54->FUN_inline_SetIndices(cRenderer::Instance()->VTable0x100(tTriangleStripPrimitive, n));
+	m_unk0x54->FUN_inline_SetVertices(cRenderer::Instance()->CreateVertexBuffer(0xb, n, 1, 0));
+	m_unk0x54->FUN_inline_SetIndices(cRenderer::Instance()->CreatePrimitiveBuffer(tTriangleStripPrimitive, n));
 	m_unk0x54->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	m_unk0x54->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0x0c, 0, 3);
 
@@ -579,7 +579,7 @@ void cWeaponPickupBandRenderer::Initialise()
 		indices->Close(1, 1);
 	}
 
-	cRenderer::Instance()->VTable0x48(*m_unk0x54);
+	cRenderer::Instance()->FinaliseRenderGroup(*m_unk0x54);
 	material.m_transparencyType = 2;
 	m_unk0x70 = cRenderer::Instance()->LoadMaterial(material, 0);
 	m_unk0xc0 = cRenderer::Instance()->GetMaterial(m_unk0x70);
@@ -651,15 +651,15 @@ void cWeaponPickupBandRenderer::RenderDirectly(void* p_object)
 	sMaterialColourValue colour = m_unk0xc4;
 	colour *= intensity * m_unk0xd4;
 	m_unk0xc0->m_emissive = colour;
-	gpRenderer->VTable0x30(&m_unk0x98, mobile.GetPos());
-	gpRenderer->VTable0x4c(*m_unk0xbc);
+	gpRenderer->SetWorldMatrix(&m_unk0x98, mobile.GetPos());
+	gpRenderer->ProcessAndRenderGeometry(*m_unk0xbc);
 	colour = m_unk0x5c;
 	colour *= intensity * m_unk0x6c;
 	m_unk0xc0->m_emissive = colour;
-	gpRenderer->VTable0x30(&m_unk0x30, mobile.GetPos());
-	gpRenderer->VTable0x4c(*m_unk0xbc);
+	gpRenderer->SetWorldMatrix(&m_unk0x30, mobile.GetPos());
+	gpRenderer->ProcessAndRenderGeometry(*m_unk0xbc);
 	m_unk0x58->m_transparency = fade;
-	gpRenderer->VTable0x4c(*m_unk0x54);
+	gpRenderer->ProcessAndRenderGeometry(*m_unk0x54);
 }
 
 // FUNCTION: LEGORACERS2 0x4911e0
@@ -667,7 +667,7 @@ void cWeaponsManager::RenderPickupBand(cObject* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
 	int light = gpRenderer->GetZOrder(mobile.GetPos());
-	gpRenderer->m_caches[0]->VTable0x00(4, p_object, &m_fxA, light);
+	gpRenderer->m_caches[0]->Add(4, p_object, &m_fxA, light);
 }
 
 
@@ -705,7 +705,7 @@ void cBonusPickupRenderer::Initialise()
 		vertices->Close(1);
 	}
 
-	gpRenderer->VTable0x48(*m_unk0x74);
+	gpRenderer->FinaliseRenderGroup(*m_unk0x74);
 	Update();
 }
 
@@ -763,13 +763,13 @@ void cBonusPickupRenderer::RenderDirectly(void* p_object)
 	colour *= intensity;
 	*(sMaterialColourValue*) &m_unk0x78->m_emissive = colour;
 	cMobilePhysics& body = *(cMobilePhysics*) ((char*) p_object + 0x58);
-	gpRenderer->VTable0x30(&m_matrixA, body.GetPos());
-	gpRenderer->VTable0x4c(*m_unk0x74);
+	gpRenderer->SetWorldMatrix(&m_matrixA, body.GetPos());
+	gpRenderer->ProcessAndRenderGeometry(*m_unk0x74);
 	colour = *(sMaterialColourValue*) &m_colourB;
 	colour *= intensity;
 	*(sMaterialColourValue*) &m_unk0x78->m_emissive = colour;
-	gpRenderer->VTable0x30(&m_matrixB, body.GetPos());
-	gpRenderer->VTable0x4c(*m_unk0x74);
+	gpRenderer->SetWorldMatrix(&m_matrixB, body.GetPos());
+	gpRenderer->ProcessAndRenderGeometry(*m_unk0x74);
 }
 
 // FUNCTION: LEGORACERS2 0x4917c0
@@ -777,5 +777,5 @@ void cWeaponsManager::RenderBonusPickup(cObject* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
 	int light = gpRenderer->GetZOrder(mobile.GetPos());
-	gpRenderer->m_caches[0]->VTable0x00(4, p_object, &m_fxB, light);
+	gpRenderer->m_caches[0]->Add(4, p_object, &m_fxB, light);
 }

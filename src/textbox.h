@@ -44,6 +44,9 @@ extern sTextBoxVoiceSet g_textBoxVoices[];
 struct sFeColour; // frontend.h
 extern sFeColour NiceRedColour; // text colour
 
+// Speaker of a text box / NPC text. PS2 names the type; the enumerators are ours.
+enum eNPCType { tNPCTypeNone = -1, tNPCType0 = 0 };
+
 // Voice mode of a text box (PS2 Text Box.h).
 enum eTextBoxJibberFlags {
 	tTextBoxJibberFlagNormal = 0,
@@ -67,11 +70,11 @@ public:
 	// FUNCTION: LEGORACERS2 0x4379f0
 	virtual int GetObjectSize() { return sizeof(*this); }
 
-	void Begin(const wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, int p_speaker, eTextBoxJibberFlags p_mode,
+	void Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, int p_speaker, eTextBoxJibberFlags p_mode,
 					  int p_maxLines, int p_player);                          // show a text
 	void End();                                                      // hide (not in this unit's scope)
-	float SplitUpText(const wchar_t* p_text, const sVec2& p_width);                // lay out; returns the height
-	void CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, int& p_consumed, int& p_copied);
+	float SplitUpText(wchar_t* p_text, const sVec2& p_width);                // lay out; returns the height
+	void CopyOverText(wchar_t* p_text, wchar_t* p_out, int p_max, int& p_consumed, int& p_copied);
 	int CheckForButtonString(const wchar_t* p_text, const wchar_t** p_out);           // "~~ACC" etc: control text
 	void SetTextSpeed(float p_speed);
 	int CheckForDownPress();                                                       // a local human player is pressing a button
@@ -115,13 +118,14 @@ public:
 	virtual int GetObjectSize() { return sizeof(*this); }
 
 	// The speech bubble calls of the voice player (voiceplayer.cpp; stubs in stubs_ui.cpp).
-	cTextBox* StartTextBox(const wchar_t* p_text, const sVec2& p_a, const sVec2& p_b, int p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg);
+	cTextBox* StartTextBox(wchar_t* p_text, const sVec2& p_a, const sVec2& p_b, eNPCType p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg);
 	void FUN_00439030(); // PS2? cTextBoxManager::GetDefaultTextBoxCharTime
 	void FUN_00439040(float p_speed);
 	void OverrideTextBoxCharTime(float p_speed);
 	float ResetTextBoxCharTime();
 
 	cTextBox* m_boxes[1]; // 0x58
+	void EndAllTextBoxes(); // PS2 (no PC body; return type assumed)
 };
 
 #endif // TEXTBOX_H

@@ -10,7 +10,7 @@
 cSkyBox::cSkyBox(sObjectDesc* p_desc) : cObject(2, p_desc, 0), m_unk0x58(-1)
 {
 	if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
-		gpRenderer->VTable0xa4(1);
+		gpRenderer->SetSkyBoxClearsZBuffer(1);
 	}
 
 	Quaternion rot(Vector(0, 0, 0), 1.0f);
@@ -24,7 +24,7 @@ cSkyBox::cSkyBox(sObjectDesc* p_desc) : cObject(2, p_desc, 0), m_unk0x58(-1)
 cSkyBox::~cSkyBox()
 {
 	if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
-		gpRenderer->VTable0xa4(0);
+		gpRenderer->SetSkyBoxClearsZBuffer(0);
 	}
 
 	DeleteRenderObject();

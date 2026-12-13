@@ -14,12 +14,12 @@
 // The camera position object at gpCurrentCamera + 0x58 (slot 5 returns the position).
 class cSunFlareCameraPos {
 public:
-	virtual void VTable0x00() = 0;
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
-	virtual Vector* VTable0x14() = 0;
+	virtual void IsMobile() = 0;
+	virtual void GetPhysicsGroup() = 0;
+	virtual void CanBePutToSleep() = 0;
+	virtual void GetSurfacePropsAtPos() = 0;
+	virtual void CollisionEffectCallBack() = 0;
+	virtual Vector* GetPos() = 0;
 };
 
 // Static initialisers: 0x46ebb0 (2 pi, from maths.h), 0x46f6d0 (the factory).
@@ -199,21 +199,21 @@ void cSunFlare::Render()
 			m_sprite[i]->SetVisibility(0);
 		}
 
-		gpRenderer->VTable0x34();
-		gpRenderer->VTable0x68();
+		gpRenderer->SetNoWorldMatrix();
+		gpRenderer->CalculateMatrices();
 		{
 			// The matrix lives in its own block: the original's frame has it below every other local.
 			Matrix matrix;
-			matrix.FUN_004a4d30(m_rot);
-			dir.FUN_004a4e00(matrix);
+			matrix = m_rot;
+			dir *= matrix;
 		}
 		m_visible = 0;
 
-		if (gpRenderer->VTable0x60(&dir, screen) > 0.0f) {
+		if (gpRenderer->TransformAndProject(&dir, screen) > 0.0f) {
 			// windows.h max(): the original evaluates each abs twice (compare, then the chosen side).
 			float edge = 1.0f - max(FUN_inline_AbsBits(screen[0]), FUN_inline_AbsBits(screen[1])) * 0.5f;
 			if (edge > 0.0f) {
-				if (gpRenderer->VTable0xac(screen[0], screen[1], &m_visible) == 0) {
+				if (gpRenderer->SunIsVisibleAt(screen[0], screen[1], &m_visible) == 0) {
 					Vector* camPos = gpCurrentCamera->GetPos();
 					m_visible = pCollisionSystem->RayIntersect(camPos, &dir, &hit) != 1;
 				}

@@ -79,7 +79,7 @@ cNameEntry::cNameEntry()
 }
 
 // FUNCTION: LEGORACERS2 0x424430
-void cNameEntry::Begin(int p_id, const sVec2& p_pos, const wchar_t* p_name, int p_wrap)
+void cNameEntry::Begin(int p_id, const sVec2& p_pos, wchar_t* p_name, int p_wrap)
 {
 	// pos at function scope (the description's clip temporaries then share the letter cursor's slot,
 	// not pos's) and the row loop addressing through `index` (one induction variable for the keys and
@@ -545,14 +545,14 @@ int cNameEntry::Update(int* p_out, sEdgeControlData* p_input)
 // FUNCTION: LEGORACERS2 0x4251e0
 void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 {
-	cInputDevice* pad = gpInputSystem->VTable0x10(0, tKeyboard);
+	cInputDevice* pad = gpInputSystem->GetNextDevice(0, tKeyboard);
 	if (pad == 0) {
 		return;
 	}
 
 	int key = -1;
 	for (int i = 0; i < 0x100; i++) {
-		if (pad->VTable0x04(i)) {
+		if (pad->IsButtonDown(i)) {
 			key = i;
 			break;
 		}

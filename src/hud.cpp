@@ -348,7 +348,7 @@ void cHUD::InitialiseObject()
 	static sInitSoundEffect s_desc(sample, s_file, m_name, 0);
 
 	sound->SfxAddSound(&s_desc, this, 0);
-	m_pSFXPowerSpin = sound->VTable0x44(this, &sample);
+	m_pSFXPowerSpin = sound->SfxGetSound(this, &sample);
 }
 
 // 0x42f3a0: scalar deleting destructor of cUnk0x5308d0 (the inline destructor is part of it).
@@ -358,7 +358,7 @@ void cHUD::ShutDownObject()
 {
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	if (m_pSFXPowerSpin) {
-		sound->VTable0x3c(m_pSFXPowerSpin);
+		sound->SfxRemoveSound(m_pSFXPowerSpin);
 		m_pSFXPowerSpin = 0;
 	}
 	cOverlay** sprite = &m_sprites[0x3a];
@@ -967,7 +967,7 @@ void cHUD::UpdateNetworkRaceResultsText()
 			}
 		}
 		m_texts[3 + i]->SetFont(*font);
-		m_texts[3 + i]->SetText((const wchar_t*) name, 1, 0);
+		m_texts[3 + i]->SetText((wchar_t*) name, 1, 0);
 		m_texts[3 + i]->SetPosition(namePos, -1);
 		m_texts[3 + i]->SetLayer(4);
 		namePos.m_y += 0.05f;
@@ -1127,7 +1127,7 @@ void cHUD::SetRecordText()
 		sHudRecord record = *(sHudRecord*) gpGameData->FUN_inline_Records()->GetBestLapTime(gpRaceData->m_unk0x0c, gpRaceData->m_unk0x10);
 		cTimerText time(record.m_unk0x14, 0x3a);
 		m_texts[13]->SetText(time.m_text, 0xc, 0);
-		m_texts[12]->SetText((const wchar_t*) &record, 8, 0);
+		m_texts[12]->SetText((wchar_t*) &record, 8, 0);
 		float width = m_texts[12]->m_width;
 		float available = (end.m_x - start.m_x) - 0.01f;
 		if (width > available) {
@@ -1136,7 +1136,7 @@ void cHUD::SetRecordText()
 		m_texts[12]->SetScale(scale);
 		m_texts[12]->SetText(-1, 0, 0);
 		if (!(record.m_unk0x14 < 0.0f)) {
-			m_texts[12]->SetText((const wchar_t*) &record, 8, 0);
+			m_texts[12]->SetText((wchar_t*) &record, 8, 0);
 		}
 	}
 }
@@ -1367,7 +1367,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			arrowPos.m_y = camPos.m_y;
 		}
 		else {
-			arrowPos.FUN_004a4e00(camMatrix);
+			arrowPos *= camMatrix;
 			arrowPos.m_x = camPos.m_x + arrowPos.m_x;
 			arrowPos.m_y = camPos.m_y + arrowPos.m_y;
 		}
@@ -1407,7 +1407,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		else {
 			arrowPos = g_unk0x56bbc0;
-			arrowPos.FUN_004a4e00(targetMatrix);
+			arrowPos *= targetMatrix;
 			arrowPos.m_x = targetPos.m_x + arrowPos.m_x;
 			arrowPos.m_y = targetPos.m_y + arrowPos.m_y;
 			arrowPos.m_z = targetPos.m_z + arrowPos.m_z;
@@ -1433,12 +1433,12 @@ void cHUD::UpdateCPArrow(float p_time)
 			else {
 				view = g_unk0x56bbc0;
 			}
-			view.FUN_004a4e00(targetMatrix);
+			view *= targetMatrix;
 			view += goal;
 		}
 		else {
 			FUN_inline_ChaseOffset(&view, gpRaceData->m_splitMode);
-			view.FUN_004a4e00(camMatrix);
+			view *= camMatrix;
 			view.m_x = view.m_x + camPos.m_x;
 			view.m_y = camPos.m_y + view.m_y;
 			view.m_z = camPos.m_z + view.m_z;
@@ -1494,8 +1494,8 @@ void cHUD::UpdateCPArrow(float p_time)
 		m_arrowTimer = g_unk0x530748 * p_time + m_arrowTimer;
 		offset.m_z = sinf(m_arrowTimer) * bobSize;
 		Matrix bobMatrix;
-		bobMatrix.FUN_004a4d30(rotation);
-		offset.FUN_004a4e00(bobMatrix);
+		bobMatrix = rotation;
+		offset *= bobMatrix;
 		arrowPos.m_x = offset.m_x + arrowPos.m_x;
 		arrowPos.m_y = offset.m_y + arrowPos.m_y;
 		arrowPos.m_z = offset.m_z + arrowPos.m_z;
@@ -1704,8 +1704,8 @@ void cHUD::UpdateWeaponIcon(float p_time)
 				alphaA = 0.0f;
 				p_time = 0.0f;
 				if (m_pSFXPowerSpin) {
-					m_pSFXPowerSpin->VTable0x38();
-					m_pSFXPowerSpin->VTable0x34();
+					m_pSFXPowerSpin->StopSound();
+					m_pSFXPowerSpin->StartSound();
 				}
 			}
 			else {
@@ -1945,13 +1945,13 @@ int cHUD::CalcScreenPosOfObject(cObject* p_object, sVec2& p_screen, float& p_dis
 {
 	m_pCamera->Use();
 	if (p_object->IsVisible() != 0 && p_object->m_pPhysicsObject != 0) {
-		Vector delta = *((cUnk0x54Pos&) *p_object->m_pPhysicsObject).VTable0x14();
+		Vector delta = *((cUnk0x54Pos&) *p_object->m_pPhysicsObject).GetPos();
 		Vector* camPos = (*m_pCamera).GetPos();
 		delta -= *camPos;
 		Matrix transposed;
 		transposed.Transpose(*(*m_pCamera).GetMatrix());
 		Vector local = delta;
-		local.FUN_004a4e00(transposed);
+		local *= transposed;
 		if (fabs(local.m_z) >= g_unk0x530938) {
 			float inverse = 1.0f / local.m_z;
 			float x = (g_unk0x554470->m_pCheatDetector->m_active & 0x800) ? local.m_x * -1.0f : local.m_x;
@@ -2141,7 +2141,7 @@ void cGreenHudArrowThing::Render()
 				Vector* centre = &m_pRenderObject->m_bounds->m_centre;
 				Vector saved = *centre;
 				Matrix matrix;
-				matrix.FUN_004a4d30(gpCurrentCamera->m_rot);
+				matrix = gpCurrentCamera->m_rot;
 				Vector dir = Vector(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
 				Vector pos = gpCurrentCamera->m_pos;
 				pos += dir;

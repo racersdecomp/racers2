@@ -165,21 +165,21 @@ void cEventList::InitialiseObject()
 class cUnk0x4af2f0Cutscene {
 public:
 	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c(cSoundVoice* p_sound);
+	virtual void Suspend();
+	virtual void IsSuspended();
+	virtual void Restore();
+	virtual void GetQuality();
+	virtual void SetQuality();
+	virtual void CreateSoundSample();
+	virtual void UpdateSoundSystem();
+	virtual void MasterSetVolume();
+	virtual void MasterGetVolume();
+	virtual void MasterSetReverb();
+	virtual void MasterPauseSounds();
+	virtual void MasterStopSounds();
+	virtual void SfxAddSound();
+	virtual void UpLoadAllSounds();
+	virtual void SfxRemoveSound(cSoundVoice* p_sound);
 };
 
 // FUNCTION: LEGORACERS2 0x47f330
@@ -203,7 +203,7 @@ void cEventList::ShutDownObject()
 
 	cUnk0x4af2f0Cutscene* sound = (cUnk0x4af2f0Cutscene*) cSoundInterface::GetSoundSystem(1);
 	for (i = m_soundCount - 1; i >= 0; i--) {
-		sound->VTable0x3c(m_sounds[i].m_sound);
+		sound->SfxRemoveSound(m_sounds[i].m_sound);
 	}
 
 	for (i = 1; i >= 0; i--) {
@@ -257,8 +257,8 @@ int cEventList::ProcessStateActive(float p_time)
 				}
 
 				cCutsceneNode* node = (cCutsceneNode*) m_unk0x60->GetCurrentMobile();
-				node->m_inner.VTable0x20(&m_unk0x9e4->m_pos);
-				node->m_inner.VTable0x24(&m_unk0x9e4->m_rot);
+				node->m_inner.SetPos(&m_unk0x9e4->m_pos);
+				node->m_inner.SetRot(&m_unk0x9e4->m_rot);
 				node->m_flags.FUN_inline_SetFlag(2);
 			}
 
@@ -389,19 +389,19 @@ static inline int FUN_inline_NameEq(const char* p_a, const char* p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x47f820
-cEventList* cEventList::Create(const char* p_name)
+cEventList* cEventList::Create(sFileName& p_name)
 {
-	if (*p_name == '\0') {
+	if (p_name.m_name[0] == '\0') {
 		return 0;
 	}
 
 	for (int i = 0; i < cEventList::m_numLoaded; i++) {
-		if (FUN_inline_NameEq(p_name, cEventList::m_pEventTable[i]->m_name.m_name)) {
+		if (FUN_inline_NameEq(p_name.m_name, cEventList::m_pEventTable[i]->m_name.m_name)) {
 			return cEventList::m_pEventTable[i];
 		}
 	}
 
-	cEventList* scene = new cEventList(*(sFileName*) p_name);
+	cEventList* scene = new cEventList(p_name);
 	scene->m_flags.FUN_inline_Or(0x400000);
 	scene->InitialiseObject();
 	scene->m_flags.FUN_inline_SetFlag(4);
@@ -412,11 +412,11 @@ cEventList* cEventList::Create(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x47f910
-void cEventList::Destroy(const char* p_name)
+void cEventList::Destroy(sFileName& p_name)
 {
-	if (*p_name != '\0') {
+	if (p_name.m_name[0] != '\0') {
 		cEventList* scene = cEventList::m_pEventTable[cEventList::m_numLoaded - 1];
-		if (!FUN_inline_NameEq(p_name, scene->m_name.m_name) && cMemorySystem::GetMemorySys()->m_engineShutDown == 0) {
+		if (!FUN_inline_NameEq(p_name.m_name, scene->m_name.m_name) && cMemorySystem::GetMemorySys()->m_engineShutDown == 0) {
 			return;
 		}
 
@@ -585,7 +585,7 @@ void cEventList::UpdateActors(float p_time)
 // FUNCTION: LEGORACERS2 0x47fe40
 void cEventList::StartSound(int p_slot) const
 {
-	m_sounds[p_slot].m_sound->VTable0x34();
+	m_sounds[p_slot].m_sound->StartSound();
 }
 
 // FUNCTION: LEGORACERS2 0x47fe60
@@ -655,7 +655,7 @@ void cEventList::SetSpeed(float p_speed)
 	cCinematicDirector::Instance()->SetViewportReplaySpeed(id, p_speed);
 	cScriptActor::m_Speed = p_speed;
 	for (i = 0; i < m_soundCount; i++) {
-		m_sounds[i].m_sound->VTable0x1c(p_speed);
+		m_sounds[i].m_sound->SetPitch(p_speed);
 	}
 
 	cTriggerManager::Instance()->SetFFSoundPitch(p_speed);

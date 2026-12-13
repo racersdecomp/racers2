@@ -38,7 +38,7 @@ void InitCollisionSystem()
 	}
 }
 // FUNCTION: LEGORACERS2 0x4b96f0
-void sContact::SwapObjects(const Vector* p_offset, cMobilePhysics* p_a, cMobilePhysics* p_b)
+void sContact::SwapObjects(Vector* p_offset, cMobilePhysics* p_a, cMobilePhysics* p_b)
 {
 	Vector offset;
 	if (!p_offset) {
@@ -72,10 +72,10 @@ cUnk0x4fa8f0* FUN_004b97f0(cUnk0x4fa8f0* p_buffer)
 }
 
 // FUNCTION: LEGORACERS2 0x4b9810
-int FUN_004b9810(int p_a, cAtomPhysics* p_b)
+cCollisionObject* FUN_004b9810(cCollisionShell* p_a, cAtomPhysics* p_b)
 {
 	InitCollisionSystem();
-	return (int) pCollisionSystem->AddInternal((cCollisionShell*) p_a, p_b);
+	return pCollisionSystem->AddInternal(p_a, p_b);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9830
@@ -86,16 +86,16 @@ void FUN_004b9830(cCollisionObject* p_body)
 }
 
 // FUNCTION: LEGORACERS2 0x4b9850
-void FUN_004b9850(int p_a)
+void FUN_004b9850(cCollisionObject* p_a)
 {
-	pCollisionSystem->EnableObjectInternal((cCollisionObject*) p_a);
+	pCollisionSystem->EnableObjectInternal(p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9870
-void FUN_004b9870(int* p_a)
+void FUN_004b9870(cCollisionObject*& p_a)
 {
 	InitCollisionSystem();
-	pCollisionSystem->DeleteInternal((cCollisionObject**) p_a);
+	pCollisionSystem->DeleteInternal(&p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9890
@@ -113,7 +113,7 @@ cUnk0x4fa8f0* FUN_004b98b0(int p_source)
 }
 
 // FUNCTION: LEGORACERS2 0x4b98d0
-void FUN_004b98d0(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_c, int p_d)
+void FUN_004b98d0(cCollisionShell*& p_shell, cCollisionObject** p_a, int p_b, const Vector* p_c, const Vector* p_d)
 {
 	InitCollisionSystem();
 	pCollisionSystem->GenerateBoundingBoxInternal(p_shell, p_a, p_b, p_c, p_d);
@@ -121,13 +121,13 @@ void FUN_004b98d0(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_c, int p_d)
 
 // A thiscall method of ciCollisionSystem that ignores this (callers load pCollisionSystem into ecx).
 // FUNCTION: LEGORACERS2 0x4b9900
-int* ciCollisionSystem::ChangeShell(int* p_out, int p_value)
+cCollisionObject* ciCollisionSystem::ChangeShell(cCollisionObject* p_out, cCollisionShell* p_value)
 {
 	// The original's early exit keeps its own `ret 8` (the `return 0` block existed when the jump optimiser ran,
 	// see notes/vc6_layout.md C): the function returns the pointer. Callers ignore the value.
 	if (!p_out) {
 		return 0;
 	}
-	*p_out = p_value;
+	*(cCollisionShell**) p_out = p_value;
 	return p_out;
 }

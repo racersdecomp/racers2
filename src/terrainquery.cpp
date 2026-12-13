@@ -129,9 +129,9 @@ Vector* cTerrain2::GetPmax(Vector* p_out) const
 // Back from the terrain's local frame: rotate the point and the normal, move the point.
 static inline void FUN_inline_ToWorld(cTerrain2* terrain, Vector* p_a, Vector* p_b)
 {
-	p_a->FUN_004a4e00(*terrain->cObject::m_pPhysicsObject->GetMatrix());
+	*p_a *= *terrain->cObject::m_pPhysicsObject->GetMatrix();
 	*p_a += *terrain->cObject::m_pPhysicsObject->GetPos();
-	p_b->FUN_004a4e00(*terrain->cObject::m_pPhysicsObject->GetMatrix());
+	*p_b *= *terrain->cObject::m_pPhysicsObject->GetMatrix();
 }
 
 
@@ -179,8 +179,10 @@ int cTerrain2::GetSupportPoint(const Vector& p_pos, Vector& p_a, Vector& p_b)
 		return 0;
 	}
 
-	if (pos.m_x - verts[0].m_x <= 0.0001f
-		|| (pos.m_z - verts[0].m_z) / (pos.m_x - verts[0].m_x)
+	float dx = pos.m_x - verts[0].m_x;
+	float dz = pos.m_z - verts[0].m_z;
+	if (dx <= 0.0001f
+		|| dz / dx
 			<= (verts[3].m_z - verts[0].m_z) / (verts[3].m_x - verts[0].m_x)) {
 		verts[1] = verts[3];
 	}
@@ -411,13 +413,13 @@ void cTerrain2::BuildCollisionMesh(scTerrain& p_hull, int p_x0, int p_z0, int p_
 	BuildCollisionTriangles(p_hull, nx, nz, p_minY);
 }
 
-// Builds the terrain triangles under a sphere (centre p_a, radius in p_b's bits) into the hull.
+// Builds the terrain triangles under a sphere (p_centre, p_radius) into the hull.
 // FUNCTION: LEGORACERS2 0x4c4cb0
-void cTerrain2::BuildCollisionTerrain(scTerrain& p_hull, void* p_centre, int p_radiusBits)
+void cTerrain2::BuildCollisionTerrain(scTerrain& p_hull, const Vector& p_centre, float p_radius)
 {
 	cTerrain2* terrain = this;
-	const Vector* pos = (const Vector*) p_centre;
-	float radius = *(float*) &p_radiusBits;
+	const Vector* pos = &p_centre;
+	float radius = p_radius;
 	int xMin;
 	int zMin;
 	int xMax;

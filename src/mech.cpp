@@ -331,7 +331,7 @@ void cLegoMechRacer::SetOrientation(Quaternion* p_rot, int p_flag)
 		Quaternion* dst = &m_orientation;
 		Quaternion* rot = m_unk0x1f4->GetRot();
 		*dst = *rot;
-		dst->FUN_004a5500(m_tilt);
+		*dst *= m_tilt;
 	}
 }
 
@@ -383,18 +383,18 @@ void cLegoMechRacer::SetupFootsteps()
 	sound->SfxAddSound(&BlueSound4, m_unk0x1f4, 0);
 	sound->SfxAddSound(&BlueSound5, m_unk0x1f4, 0);
 	sound->SfxAddSound(&BlueSound6, m_unk0x1f4, 0);
-	steps->m_voices[0] = sound->VTable0x44(m_unk0x1f4, &String24("Thud"));
-	steps->m_voices[1] = sound->VTable0x44(m_unk0x1f4, &String24("Piston"));
-	steps->m_voices[2] = sound->VTable0x44(m_unk0x1f4, &String24("Swivel"));
-	steps->m_voices[3] = sound->VTable0x44(m_unk0x1f4, &String24("Thud2"));
-	steps->m_voices[4] = sound->VTable0x44(m_unk0x1f4, &String24("Piston2"));
-	steps->m_voices[5] = sound->VTable0x44(m_unk0x1f4, &String24("Swivel2"));
+	steps->m_voices[0] = sound->SfxGetSound(m_unk0x1f4, &String24("Thud"));
+	steps->m_voices[1] = sound->SfxGetSound(m_unk0x1f4, &String24("Piston"));
+	steps->m_voices[2] = sound->SfxGetSound(m_unk0x1f4, &String24("Swivel"));
+	steps->m_voices[3] = sound->SfxGetSound(m_unk0x1f4, &String24("Thud2"));
+	steps->m_voices[4] = sound->SfxGetSound(m_unk0x1f4, &String24("Piston2"));
+	steps->m_voices[5] = sound->SfxGetSound(m_unk0x1f4, &String24("Swivel2"));
 	steps->m_numVoices = numVoices;
 	for (int i = 0; i < 6; i++) {
-		steps->m_voices[i]->VTable0x18(volume, volume);
-		steps->m_voices[i]->VTable0x1c(1.0f);
-		steps->m_voices[i]->VTable0x08(0x80);
-		steps->m_voices[i]->VTable0x38();
+		steps->m_voices[i]->SetVol(volume, volume);
+		steps->m_voices[i]->SetPitch(1.0f);
+		steps->m_voices[i]->SetFlags(0x80);
+		steps->m_voices[i]->StopSound();
 	}
 
 	steps->m_numSteps = 6;
@@ -424,12 +424,12 @@ void cLegoMechRacer::ShutdownFootsteps()
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	cMechBody* body = m_unk0x1f4;
 	sSkelFootsteps* steps = &body->m_footsteps;
-	sound->VTable0x3c(steps->m_voices[5]);
-	sound->VTable0x3c(steps->m_voices[4]);
-	sound->VTable0x3c(steps->m_voices[3]);
-	sound->VTable0x3c(steps->m_voices[2]);
-	sound->VTable0x3c(steps->m_voices[1]);
-	sound->VTable0x3c(steps->m_voices[0]);
+	sound->SfxRemoveSound(steps->m_voices[5]);
+	sound->SfxRemoveSound(steps->m_voices[4]);
+	sound->SfxRemoveSound(steps->m_voices[3]);
+	sound->SfxRemoveSound(steps->m_voices[2]);
+	sound->SfxRemoveSound(steps->m_voices[1]);
+	sound->SfxRemoveSound(steps->m_voices[0]);
 }
 
 // Empty on PC (PS2 has a body); the linker shared it with the other empty `ret 4` functions.

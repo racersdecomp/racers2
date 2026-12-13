@@ -220,9 +220,9 @@ int cFoyerManager::UpdateObject(float p_time)
 			m_state = 1;
 		}
 
-		cSoundInterface::GetSoundSystem(1)->VTable0x2c(0);
+		cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 		g_unk0x5543f8.PlayMusic(2, 1);
-		gpInputSystem->VTable0x00(1);
+		gpInputSystem->SwitchAllForceFeedback(1);
 		SetBossGate();
 		if (gpRaceData->m_unk0x0c == 0) {
 			SetChallengePositions(g_unk0x554484->m_unk0x1de4);
@@ -394,7 +394,7 @@ int cFoyerManager::UpdateObject(float p_time)
 void cFoyerManager::EndFoyer()
 {
 	g_unk0x5543f8.StopMusic();
-	gpInputSystem->VTable0x00(0);
+	gpInputSystem->SwitchAllForceFeedback(0);
 	m_unk0x64->FreezePlayer(1);
 	g_unk0x554480->ClearAllHUDs();
 	g_unk0x5543f8.DestroyFoyer();
@@ -472,7 +472,7 @@ void cFoyerManager::SetTargetPos(int p_a)
 	if (gpRaceData->m_unk0x04 != 0 && m_unk0xe4 == 0) {
 		if (p_a != 0) {
 			m_hasPos = 1;
-			g_unk0x554484->GetFoyerTarget(&p_a, other);
+			g_unk0x554484->GetFoyerTarget(*(eStoryScript*) &p_a, other);
 			if (p_a != -1) {
 				SetFoyerTargetTrigger(p_a);
 				return;
@@ -531,7 +531,7 @@ void cFoyerManager::LoadJumpPointScripts(int p_set)
 
 			for (int j = 0; j < jumpCount; j++) {
 				GetJumpPointScriptFileName(name, p_set, i, j);
-				m_jumps[i][j] = cEventList::Create(name.m_name);
+				m_jumps[i][j] = cEventList::Create(name);
 			}
 		}
 	}
@@ -547,7 +547,7 @@ void cFoyerManager::DestroyJumpPointScripts(int p_set)
 			for (int j = 4; j >= 0; j--) {
 				if (m_jumps[i][j]) {
 					GetJumpPointScriptFileName(name, p_set, i, j);
-					cEventList::Destroy(name.m_name);
+					cEventList::Destroy(name);
 					m_jumps[i][j] = 0;
 				}
 			}
@@ -652,10 +652,10 @@ void cFoyerManager::SetChallengePositions(int p_state)
 			// table after its float and crashed on a garbage name when a saved game with progress was continued.
 			String24 name(g_unk0x530c7c[slot + i * 2 - 1]);
 			cPosRotObject* spot = (cPosRotObject*) cObject::GetcObject(name, 1, 0);
-			character->m_inner.VTable0x20(&spot->m_pos);
-			character->m_inner.VTable0x24(&spot->m_rot);
+			character->m_inner.SetPos(&spot->m_pos);
+			character->m_inner.SetRot(&spot->m_rot);
 		} else {
-			character->m_inner.VTable0x20(&g_unk0x56cb80);
+			character->m_inner.SetPos(&g_unk0x56cb80);
 		}
 
 		unsigned int hidden = entry[i * 2 + 1] == 0;
@@ -670,8 +670,8 @@ void cFoyerManager::SetChallengePositions(int p_state)
 			cEventList* scene = (cEventList*) cEventList::GetEventList("intro");
 			cFoyerNode* node = (cFoyerNode*) scene->GetActorSkeleton(1);
 			cPosRotObject* spot = (cPosRotObject*) cObject::GetcObject(String24("intro2_sparkypos"), 1, 0);
-			node->m_inner.VTable0x20(&spot->m_pos);
-			node->m_inner.VTable0x24(&spot->m_rot);
+			node->m_inner.SetPos(&spot->m_pos);
+			node->m_inner.SetRot(&spot->m_rot);
 		}
 	}
 }

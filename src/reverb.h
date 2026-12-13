@@ -49,6 +49,7 @@ public:
 	Vector m_normal;      // 0x94
 	int m_unk0xa0;       // 0xa0 1 = never crossed, 2 = always inside
 	float m_radiusSq;    // 0xa4 squared radius around the centre outside of which the quad is not tested
+	int IsCrossed(const Vector&, const Vector&, const Vector&, float&); // PS2 (no PC body; return type assumed)
 };
 
 // A reverb region with the gateways that bound it (0x8c bytes).
@@ -73,12 +74,12 @@ public:
 // The position source embedded at +0x58 of the objects in the object list (its vtable slot 5 returns the position).
 class sPosSource {
 public:
-	virtual void VTable0x00() = 0;
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
-	virtual const Vector* VTable0x14() = 0;
+	virtual void IsMobile() = 0;
+	virtual void GetPhysicsGroup() = 0;
+	virtual void CanBePutToSleep() = 0;
+	virtual void GetSurfacePropsAtPos() = 0;
+	virtual void CollisionEffectCallBack() = 0;
+	virtual const Vector* GetPos() = 0;
 };
 
 // Keeps track of the reverb areas and which one each listener is in (the object at 0x5544bc).
@@ -141,7 +142,7 @@ public:
 			g_unk0x5544bc->m_currentEffect = gDefaultReverb;
 		}
 
-		cSoundInterface::GetSoundSystem(1)->VTable0x28(0, 0);
+		cSoundInterface::GetSoundSystem(1)->MasterSetReverb(0, 0);
 	}
 };
 

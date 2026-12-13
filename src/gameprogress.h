@@ -130,6 +130,9 @@ class cBonusVortex;
 struct sUnk0x554474Sub0x70;
 typedef sUnk0x554474Sub0x70 sProgressUnk70;
 
+// PS2 names the type; the enumerators are ours.
+enum eStoryScript { tStoryScriptNone = -1, tStoryScript0 = 0 };
+
 // The Game Manager's m_unk0x8c (g_unk0x554484).
 // The saved game. The block at 0x1e34 is the backup of the one at 0. SIZE 0x3c74
 class cStoryManager : public sSaveData {
@@ -158,7 +161,7 @@ public:
 	void StartLoadedAdventure();                          // restore the backup
 	int NewStoryWorldAvailable(const sSaveData* p_data);    // load a block
 	void FUN_00411740();                          // back up
-	int ShouldFireworksBeOn();
+	int ShouldFireworksBeOn() const;
 	int DoINeedToPlayTheCredits() const;
 	void NotifySecondariesHaveFinished();
 	int PlayStoryContinuationScript(int p_i);
@@ -166,7 +169,7 @@ public:
 	void InformRaceResult(sProgressUnk70* p_obj);
 	int HasBossBeenDefeated(int p_i);
 	int GetStartOfFoyerScript(int p_i);
-	void GetFoyerTarget(int* p_a, int& p_b);
+	void GetFoyerTarget(eStoryScript& p_a, int& p_b);
 	void TeleportToWorld(int p_i);
 	void AtJumpPointNotTeleporting();
 	void SetTargetJumpPoint(int p_i);
@@ -174,6 +177,7 @@ public:
 
 	sSaveDataT<sSaveBackupRecord> m_backup; // 0x1e34
 	cGoldenBrick* m_tracked[3];       // 0x3c68
+	int IsBonusVortexActive(const cBonusVortex*); // PS2 (no PC body; return type assumed)
 };
 
 // 0x53eb08: the five movies of the career.

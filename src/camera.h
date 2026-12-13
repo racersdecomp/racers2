@@ -106,7 +106,7 @@ public:
 
 	virtual int GetObjectSize();                                // 0x50: sizeof(cCamera)
 	virtual int GetTargetCameraMode();                                // 0x54: mode, from m_pTarget
-	virtual float GetTargetInterpolant();                              // 0x58
+	virtual float GetTargetInterpolant() const;                              // 0x58
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual Quaternion* GetRequiredQuat() { return 0; }                // 0x5c: 0x403910
 	virtual float GetRequiredQuatInterpolant() { return 0.0f; }              // 0x60: folded with 0x4ba130
@@ -170,7 +170,7 @@ public:
 		static int CamInited = 0;
 		sCameraDesc* desc = (sCameraDesc*) p_desc;
 
-		if (!cApplication::GetApp()->VTable0x14()) {
+		if (!cApplication::GetApp()->IsEditor()) {
 			if (CamInited) {
 				return 0;
 			}

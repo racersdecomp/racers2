@@ -46,7 +46,7 @@ struct sTgaRgba;
 // SIZE 0x14
 struct cBitmap {
 	// Inline. 0x4c3d70 (emitted in the font unit) is an out-of-line copy of it or of the (implicit) cTGABitmap
-	// constructor, called only in cFont::Load and cDisplay::VTable0xd8 / 0xdc; every other cTGABitmap local
+	// constructor, called only in cFont::Load and cDisplay::CreateMipMaps / 0xdc; every other cTGABitmap local
 	// (texture.cpp, terrain2.cpp) expands it. The nested share inside cTGABitmap() running out (I2; this body is
 	// 101..111 IL, inl3): 0x4db650 calls it again with its real height-sampler sites; 0x4da5e0 / cFont::Load still
 	// need ~20 / ~28 more candidate sites after the local (TGA-CTOR-SHARE).
@@ -100,7 +100,7 @@ struct cBitmap {
 	}
 
 	// Field accessors (names not attested; inline, used by the font loader and the mip builder: inl3/fnt1 - their call
-	// sites are what makes the original call 0x4c3d70 in cFont::Load and cDisplay::VTable0xd8, TGA-CTOR-SHARE).
+	// sites are what makes the original call 0x4c3d70 in cFont::Load and cDisplay::CreateMipMaps, TGA-CTOR-SHARE).
 	unsigned char* GetPalette() const { return m_palette; }
 	unsigned char* GetData() const { return m_data; }
 	int GetWidth() const { return m_width; }
@@ -127,6 +127,8 @@ struct cBitmap {
 		unsigned short m_flagBits; // 0x0e bit 11 (0x800; byte 0x0f bit 3): has alpha
 	};
 	int m_kind; // 0x10 pixel layout: 0 RGBA bytes, 1 BGRA bytes / true colour, 2 palettised
+	void ChangeTo4BitIfPossible(); // PS2 (no PC body; return type assumed)
+	int GetRequiredMemory(int); // PS2 (no PC body; return type assumed)
 };
 
 // A bitmap loaded from / saved to a .tga or .MIP file (PS2 cTGABitmap : cBitmap; PS2 cBitmap::cBitmap() and

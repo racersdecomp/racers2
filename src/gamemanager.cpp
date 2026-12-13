@@ -50,7 +50,7 @@ void cGameManager::InitialiseGameData()
 	m_gameData.m_graphicsCompression = 3;
 
 	int speed = gpTimer()->GetCPURating();
-	if (cRenderer::Instance()->IsHardwareTnL() == 1) {
+	if (cRenderer::Instance()->UsingHardwareTransformation() == 1) {
 		speed += 10;
 	}
 
@@ -96,7 +96,7 @@ void cGameManager::InitialiseGameData()
 	PlayMusic(0, -1);
 	m_pSecondaryManager->SetSoundSettings();
 	m_pSecondaryManager->SetSoundQuality();
-	cSoundInterface::GetSoundSystem(1)->VTable0x28(0, 0);
+	cSoundInterface::GetSoundSystem(1)->MasterSetReverb(0, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x40abc0
@@ -353,7 +353,7 @@ int cTrackLockData::GetWorldUnlockOrder(int p_id) const
 }
 
 // FUNCTION: LEGORACERS2 0x40b0a0
-void cTrackLockData::UnlockWorld(unsigned int p_id)
+void cTrackLockData::UnlockWorld(int p_id)
 {
 	m_trackLockData |= 1 << p_id;
 	int i = 0;
@@ -384,7 +384,7 @@ void cTrackLockData::SetWorldVisited(unsigned int p_bit)
 }
 
 // FUNCTION: LEGORACERS2 0x40b140
-int cTrackLockData::HasWorldBeenVisited(unsigned int p_bit) const
+int cTrackLockData::HasWorldBeenVisited(int p_bit) const
 {
 	return (m_visitedWorlds & (1 << p_bit)) != 0;
 }

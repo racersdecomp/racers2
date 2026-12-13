@@ -35,10 +35,10 @@ public:
 	cBrickCollisionData(cLegoUniqueBlocks* p_bricks);
 	~cBrickCollisionData();
 
-	static void FUN_00403530(sBrickCell* p_size, sBrickCell* p_out, sBrickCell* p_in, int p_rot);
+	static void FUN_00403530(sBrickCell* p_size, sBrickCell* p_out, const sBrickCell* p_in, int p_rot);
 	void ReadBrickCollisionData();
-	unsigned char* FUN_004036d0(int p_brick, int p_rot, sBrickCell* p_cell);
-	unsigned char GetVoxelFlags(int p_brick, int p_rot, sBrickCell& p_cell);
+	unsigned char* FUN_004036d0(int p_brick, int p_rot, const sBrickCell* p_cell);
+	unsigned char GetVoxelFlags(int p_brick, int p_rot, const sBrickCell& p_cell);
 
 	cLegoUniqueBlocks* m_bricks;                  // 0x00
 	char* m_buffer;                           // 0x04
@@ -50,6 +50,8 @@ public:
 	void GetGridPosFromModelPos(int p_brick, int p_rot, const Vector& p_pos, sBrickCell& p_cell); // PS2, unreferenced (no PC code) (hdr29)
 	void ClearVoxelFlags(int p_brick, int p_rot, const sBrickCell& p_cell); // PS2, unreferenced (no PC code) (hdr29)
 	void SetVoxelFlags(int p_brick, int p_rot, const sBrickCell& p_cell, unsigned char p_flags); // PS2, unreferenced (no PC code) (hdr29)
+	int FindVoxelFlags(int, int, const sBrickCell&); // PS2 (no PC body; return type assumed)
+	void RotateGridCoords(const sBrickCell&, sBrickCell&, const sBrickCell&, int); // PS2 (no PC body; return type assumed)
 };
 
 #endif // CARBUILDERCOLLISION_H

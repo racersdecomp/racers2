@@ -42,6 +42,7 @@ public:
 	Vector m_translation;  // 0x00
 	Matrix m_rotation; // 0x0c
 	Vector m_scale;        // 0x30
+	void Transform(Vector&, Vector&); // PS2 (no PC body; return type assumed)
 };
 
 // Vertices or triangle indices waiting to be copied into a buffer. The vertex and index batches
@@ -64,6 +65,10 @@ public:
 	int Overflow(int p_count);
 
 	cVertexBuffer* FUN_inline_Buffer() { return (cVertexBuffer*) m_buffer; }
+	int CheckIfReset(); // PS2 (no PC body; return type assumed)
+	int GetVertex(int); // PS2 (no PC body; return type assumed)
+	void Reset(int, Vector*, int); // PS2 (no PC body; return type assumed)
+	void SetBuffer(cVertexBuffer*); // PS2 (no PC body; return type assumed)
 };
 
 class vzTrianglePack : public cVizBatch {
@@ -72,6 +77,10 @@ public:
 	int Overflow(int p_count);
 
 	cPrimitiveBuffer* FUN_inline_Buffer() { return (cPrimitiveBuffer*) m_buffer; }
+	int CheckIfReset(); // PS2 (no PC body; return type assumed)
+	int GetIndex(int, int); // PS2 (no PC body; return type assumed)
+	void Reset(int, unsigned short*, int); // PS2 (no PC body; return type assumed)
+	void SetBuffer(cPrimitiveBuffer*); // PS2 (no PC body; return type assumed)
 };
 
 #endif // VIZSHAPES_H

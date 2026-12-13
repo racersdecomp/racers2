@@ -164,7 +164,7 @@ struct cFont {
 	// The original's constructors are inline and call out-of-line initialisers: 0x4c3540 returns
 	// 1 / 0 (ignored by every caller) and 0x4c3ed0 returns nothing, so neither is a real
 	// constructor (a constructor would return this in eax; the callers keep the new result in ebx).
-	cFont(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode)
+	cFont(int p_id, char* p_file, char* p_charset, int p_cellWidth, int p_caseMode)
 	{
 		Load(p_id, p_file, p_charset, p_cellWidth, p_caseMode);
 	}
@@ -173,11 +173,11 @@ struct cFont {
 	// destructor is inline (defined in fontset.cpp, its only user).
 	inline ~cFont();
 
-	int Load(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode);
+	int Load(int p_id, char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode);
 	void FUN_004c3ed0(int p_id, cFont* p_parent); // derived font
 
 	int GetCharacter(wchar_t p_char, sOverlayProps& p_quad, float& p_width);
-	int GetCharacterWidth(const wchar_t* p_text, int& p_length, float& p_width);
+	int GetCharacterWidth(wchar_t* p_text, int& p_length, float& p_width);
 
 	// Scaled metrics: the same products are written at every text layout site (text string, text box,
 	// HUD, special glyphs), i.e. one accessor each.
@@ -220,12 +220,12 @@ public:
 	void ReInitialise(int p_id, const sTextStringProps& p_desc); // init
 	void Free();                                         // free
 	void SetVisibility(int p_visible);
-	void SetText(const wchar_t* p_text, unsigned int p_flags, float p_speed);
-	void SetText(int p_id, unsigned int p_flags, float p_speed);
-	void SetText(const char* p_text, unsigned int p_flags, float p_speed);
-	void CatText(const wchar_t* p_text, int p_space);       // append
+	void SetText(wchar_t* p_text, int p_flags, float p_speed);
+	void SetText(int p_id, int p_flags, float p_speed);
+	void SetText(char* p_text, int p_flags, float p_speed);
+	void CatText(wchar_t* p_text, int p_space);       // append
 	void CatText(const int p_id, int p_space);
-	void CatText(const char* p_text, int p_space);
+	void CatText(char* p_text, int p_space);
 	void SetPosition(const sVec2& p_pos, int p_align);          // align -1: keep
 	void MovePosition(const sVec2& p_delta);
 	void SetColour(const cBGRA& p_color);

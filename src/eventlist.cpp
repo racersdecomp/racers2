@@ -29,7 +29,7 @@ void cEventList::__NewEvent(cEvent* p_event)
 // FUNCTION: LEGORACERS2 0x47cd00
 void cEventList::Build()
 {
-	cFile file(m_name.m_name, 0, 0);
+	cFile file(m_name.m_name, tFileRead, 0);
 	int size = file.Size();
 	cEventList::m_pBuffer = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size, "cEventList::Build - temp mem buffer");
 	file.Read(cEventList::m_pBuffer, size, 1);
@@ -340,7 +340,7 @@ void cEventList::KeywordGlobal()
 			m_unk0x9e8 = 1;
 			m_unk0x9d4 = (sCutscenePlaced*) GetObject(1);
 			Matrix matrix;
-			matrix.FUN_004a4d30(m_unk0x9d4->m_rot);
+			matrix = m_unk0x9d4->m_rot;
 			float x = matrix.m_m[0][2];
 			m_unk0x9d8.m_x = x;
 			float y = matrix.m_m[1][2];
@@ -435,7 +435,7 @@ void cEventList::KeywordSetSound()
 	desc.m_unk0xd8 = entry->m_hasObj;
 	desc.m_unk0xf0 = entry->m_looped;
 	sound->SfxAddSound(&desc, entry->m_obj, 0);
-	entry->m_sound = sound->VTable0x44(entry->m_obj, &entry->m_name);
+	entry->m_sound = sound->SfxGetSound(entry->m_obj, &entry->m_name);
 }
 
 // FUNCTION: LEGORACERS2 0x47db60

@@ -27,7 +27,7 @@ inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
 {
 	Matrix m;
-	m.FUN_004a4d30(p_desc->m_placement.m_rot);
+	m = p_desc->m_placement.m_rot;
 
 	Vector c0;
 	c0.FUN_inline_Set(m.FUN_inline_Get(0), m.FUN_inline_Get(3), m.FUN_inline_Get(6));
@@ -180,7 +180,8 @@ int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, con
 						b -= q;
 						Vector cross;
 						cross.FUN_inline_Cross(a, b);
-						if (m_normal.Dot(cross) < 0.0f) {
+						float side = cross.Dot(m_normal);
+						if (side < 0.0f) {
 							return 0;
 						}
 					}
@@ -333,7 +334,7 @@ int cReverbAreaManager::UpdateObject(float p_time)
 	int count = cObjectList::GetpObjList()->GetNumWorldCameras();
 	for (int i = 0; i < count; i++) {
 		cObject* listener = cObjectList::GetpObjList()->GetWorldCamera(i);
-		const Vector* src = ((sPosSource*) ((char*) listener + 0x58))->VTable0x14();
+		const Vector* src = ((sPosSource*) ((char*) listener + 0x58))->GetPos();
 		Vector pos = *src;
 		if (m_unk0xb4 == 0 && FUN_0043d870(i, *src) == 0) {
 			Vector movement = pos;
@@ -380,7 +381,7 @@ void cReverbAreaManager::EnterArea(int p_index, cReverbArea* p_area)
 
 		if (p_index == 0 && gpRaceData->m_unk0x00 != 1) {
 			m_currentEffect = p_area->m_effect;
-			cSoundInterface::GetSoundSystem(1)->VTable0x28(m_current[0]->m_unk0x58, m_current[0]->m_unk0x5c);
+			cSoundInterface::GetSoundSystem(1)->MasterSetReverb(m_current[0]->m_unk0x58, m_current[0]->m_unk0x5c);
 		}
 	}
 }
@@ -393,7 +394,7 @@ void cReverbAreaManager::LeaveArea(int p_index, int p_flag)
 
 		if (p_flag != 0 || (p_index == 0 && gpRaceData->m_unk0x00 != 1)) {
 			m_currentEffect = m_defaultEffect;
-			cSoundInterface::GetSoundSystem(1)->VTable0x28(m_unk0x7c, m_unk0x80);
+			cSoundInterface::GetSoundSystem(1)->MasterSetReverb(m_unk0x7c, m_unk0x80);
 		}
 	}
 }
@@ -402,7 +403,7 @@ void cReverbAreaManager::LeaveArea(int p_index, int p_flag)
 void cReverbAreaManager::EnterPauseMode()
 {
 	m_currentEffect = 1;
-	cSoundInterface::GetSoundSystem(1)->VTable0x28(0, 0);
+	cSoundInterface::GetSoundSystem(1)->MasterSetReverb(0, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x43dbc0

@@ -59,7 +59,7 @@ static inline cTextureBlend* FUN_inline_FindLayerM(cRenderGroup* p_mesh, int p_i
 
 static inline void FUN_inline_Draw(cRenderer* p_renderer, cRenderObject* p_inst, cRenderGroup* p_mesh, int p_light)
 {
-	p_renderer->m_caches[0]->VTable0x00(0, p_inst, p_mesh, p_light);
+	p_renderer->m_caches[0]->Add(0, p_inst, p_mesh, p_light);
 }
 
 // FUNCTION: LEGORACERS2 0x4a7250
@@ -126,7 +126,7 @@ void cModel::Render(cRenderObject& p_inst)
 				if (!layer || (texture = layer->m_textureIndex) == -1) {
 					texture = 0;
 				}
-				gpRenderer->m_caches[1]->VTable0x00(0, &p_inst, mesh, texture);
+				gpRenderer->m_caches[1]->Add(0, &p_inst, mesh, texture);
 			}
 		}
 	}
@@ -151,7 +151,7 @@ int cCullingPlanes::IsSphereClipped(const Vector* p_pos, float p_radius)
 // The radius goes through a by-value float parameter (X6): the original copies it through a stack slot.
 inline void FUN_inline_Bounds(cRenderObject* p_inst, float p_radius, int p_unk, cActiveLights& p_result)
 {
-	gpRenderer->VTable0x3c(p_inst->GetCentreOffset(), p_radius, p_unk, p_result);
+	gpRenderer->SetupLights(p_inst->GetCentreOffset(), p_radius, p_unk, p_result);
 }
 
 // Sets the hidden bit of a mesh's flags word through its own pointer, so the store stays ordered against the
@@ -179,13 +179,13 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 	sModelGroup* group = &m_groups[index];
 	gpRenderer->m_pLastRenderObject = &p_obj;
 
-	gpRenderer->VTable0x2c(&p_obj.m_rot, &p_obj.m_pos);
+	gpRenderer->SetWorldMatrix(&p_obj.m_rot, &p_obj.m_pos);
 
 	if (p_obj.m_bounds) {
 		FUN_inline_Bounds(&p_obj, m_bounds->m_radius, m_globalLight, p_obj.m_lights);
 	}
 	else {
-		gpRenderer->VTable0x3c(&p_obj.m_pos, p_obj.m_pModel->m_radius, m_globalLight, p_obj.m_lights);
+		gpRenderer->SetupLights(&p_obj.m_pos, p_obj.m_pModel->m_radius, m_globalLight, p_obj.m_lights);
 	}
 
 	cRenderGroup* mesh;
@@ -212,7 +212,7 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 			}
 
 			material->m_transparency = alpha;
-			gpRenderer->VTable0x4c(*mesh);
+			gpRenderer->ProcessAndRenderGeometry(*mesh);
 			material->m_transparency = opacity;
 			material->m_transparencyType = blended;
 		}
@@ -225,11 +225,11 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 			FUN_inline_SetMeshHidden(mesh, !visible);
 
 			if (!p_obj.m_bit4) {
-				gpRenderer->VTable0x4c(*mesh);
+				gpRenderer->ProcessAndRenderGeometry(*mesh);
 			}
 			else {
 				if (p_obj.m_bit5 == 1) {
-					gpRenderer->VTable0x4c(*mesh);
+					gpRenderer->ProcessAndRenderGeometry(*mesh);
 				}
 
 				cTextureBlends saved;
@@ -246,10 +246,10 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 					mesh->FUN_inline_GetLayers()->m_numEffects = 0;
 					mesh->FUN_inline_GetLayers()->m_numCoords = 1;
 					mesh->FUN_inline_GetLayers()->FUN_inline_Add(p_obj.m_textureBlend);
-					gpRenderer->VTable0x80(*mesh);
+					gpRenderer->CreateRenderSetup(*mesh);
 				}
 
-				gpRenderer->VTable0x4c(*mesh);
+				gpRenderer->ProcessAndRenderGeometry(*mesh);
 
 				if (p_obj.HasLayer()) {
 					*mesh->FUN_inline_GetLayers() = saved;
@@ -266,7 +266,7 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 // FUNCTION: LEGORACERS2 0x4a7900
 int sModelCacheEntry::IsModelSame(const char* p_name)
 {
-	if (!cApplication::GetApp()->VTable0x14()) {
+	if (!cApplication::GetApp()->IsEditor()) {
 		return stricmp(p_name, m_name) == 0;
 	}
 
@@ -392,7 +392,7 @@ cModel::~cModel()
 		delete m_groups;
 	}
 
-	cRenderer::Instance()->VTable0x160(this);
+	cRenderer::Instance()->DeletePlatformSpecificGeometry(this);
 	m_resources.Shutdown();
 
 	if (m_bounds) {
@@ -461,7 +461,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 	model = new cModel;
 
 	int result;
-	cFile file(p_name, 0, &result);
+	cFile file(p_name, tFileRead, &result);
 	if (!result) {
 		return 0;
 	}
@@ -564,7 +564,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 }
 
 // FUNCTION: LEGORACERS2 0x4a80c0
-int cModel::ReadCollisionData(cFile& p_file, int p_tag, unsigned int p_size)
+int cModel::ReadCollisionData(cFile& p_file, unsigned int p_tag, int p_size)
 {
 	ResetCollData(0, 0);
 	if (p_tag != 0x444c4f43) {
@@ -635,7 +635,7 @@ inline void sModelBounds::FUN_inline_Set(const Vector& p_min, const Vector& p_ma
 	m_corners[7] = Vector(p_max.m_x, p_min.m_y, p_max.m_z);
 
 	for (int i = 0; i < 8; i++) {
-		m_corners[i].FUN_004a4e00(p_matrix);
+		m_corners[i] *= p_matrix;
 		m_corners[i] += p_translation;
 	}
 
@@ -755,7 +755,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 
 	for (bitmapIndex = 0; bitmapIndex < numBitmaps; bitmapIndex++) {
 		cRenderer* renderer = gpRenderer;
-		if (renderer->VTable0x78(bitmaps[bitmapIndex].m_type) == 1) {
+		if (renderer->IsEffectAvailable(bitmaps[bitmapIndex].m_type) == 1) {
 			if (bitmaps[bitmapIndex].m_shared == bitmapIndex) {
 				indices[bitmapIndex] = gpRenderer->LoadTexture(bitmaps[bitmapIndex].m_name, bitmaps[bitmapIndex].m_type, -1, 1, 1);
 			}
@@ -802,7 +802,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 		geoTag = 0x304f4547;
 	}
 	if (geoTag == 0x30473250) {
-		if (gpRenderer->VTable0x15c(file, this, 0x30473250, chunkSize, p_unique, p_unk) != 0) {
+		if (gpRenderer->InitialisePlatformSpecificGeometry(file, this, 0x30473250, chunkSize, p_unique, p_unk) != 0) {
 			streamed = 1;
 			file->Read(&geoTag, 4, 1);
 			file->Read(&chunkSize, 4, 1);
@@ -858,7 +858,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 				for (j = 0; j < mesh->m_layers.m_numEffects; j++) {
 					cTextureBlend* layer = &mesh->m_layers.m_blends[j];
 					int id = layer->m_effect;
-					if (gpRenderer->VTable0x74(id) == 1) {
+					if (gpRenderer->DoesMapTypeModifyVertices(id) == 1) {
 						usesLayers = 1;
 					}
 					if (layer->m_textureIndex != -1) {
@@ -873,7 +873,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 
 				for (j = 0; j < mesh->m_layers.m_numEffects; j++) {
 					int id = mesh->m_layers.m_blends[j].m_effect;
-					if (gpRenderer->VTable0x70(id) == 0) {
+					if (gpRenderer->DoesMapTypeHaveCoordSet(id) == 0) {
 						mesh->m_layers.m_blends[j].m_coordIndex = 0xf;
 					}
 				}
@@ -891,7 +891,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 				for (j = 0; j < mesh->m_layers.m_numEffects; j++) {
 					cTextureBlend* layer = &mesh->m_layers.m_blends[j];
 					int value = 0;
-					if (gpRenderer->VTable0x70(layer->m_effect) == 1) {
+					if (gpRenderer->DoesMapTypeHaveCoordSet(layer->m_effect) == 1) {
 						value = layer->m_coordIndex & 0xf;
 						if (value == 0xf) {
 							value = FUN_inline_FreeChannel(&mesh->m_layers);
@@ -918,10 +918,10 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 					header.m_unk0x1c = 0;
 					file->Read(header.m_data, header.m_count * header.m_stride, 1);
 					unsigned int mask = mesh->m_layers.m_effects;
-					unsigned int format = gpRenderer->VTable0x110(mask);
+					unsigned int format = gpRenderer->GetAdditionalVertexFlags(mask);
 					sModelVertexHeader* vh = &header;
 					local84 += vh->m_count;
-					mesh->m_pVertexBuffer = gpRenderer->VTable0x44(header.m_flags | format, header.m_count, (signed char) mesh->m_layers.m_numCoords, unique);
+					mesh->m_pVertexBuffer = gpRenderer->CreateVertexBuffer(header.m_flags | format, header.m_count, (signed char) mesh->m_layers.m_numCoords, unique);
 					FUN_inline_FillVertices(mesh->m_pVertexBuffer, &header);
 					mm = cMemorySystem::GetMemorySys();
 					mm->FreeMemory(header.m_data);
@@ -979,14 +979,14 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 				}
 
 				if (streamed == 1) {
-					int handle = gpRenderer->VTable0x164(m_pPlatformSpecificGeometry, group, meshIndex);
+					int handle = gpRenderer->GetPlatformSpecificGeometry(m_pPlatformSpecificGeometry, group, meshIndex);
 					file->SeekCurrent(numIndices * 2);
-					cPrimitiveBuffer* indexBuffer = gpRenderer->VTable0x100(tPlatformSpecificPrimitive, 0);
+					cPrimitiveBuffer* indexBuffer = gpRenderer->CreatePrimitiveBuffer(tPlatformSpecificPrimitive, 0);
 					mesh->m_pPrimitiveBuffer = indexBuffer;
 					indexBuffer->m_vertexIndices = (unsigned short*) handle;
 				}
 				else {
-					cPrimitiveBuffer* indexBuffer = gpRenderer->VTable0x100(type, numIndices);
+					cPrimitiveBuffer* indexBuffer = gpRenderer->CreatePrimitiveBuffer(type, numIndices);
 					mesh->m_pPrimitiveBuffer = indexBuffer;
 					if (indexBuffer->Open(0, numIndices, 1) == 1) {
 						indexBuffer->AddIndicesFromFile(*file, numIndices);
@@ -994,7 +994,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 					}
 				}
 
-				gpRenderer->VTable0x48(*mesh);
+				gpRenderer->FinaliseRenderGroup(*mesh);
 				if (mesh->m_layers.m_effects & 8) {
 					m_globalLight = 1;
 				}
@@ -1028,14 +1028,14 @@ void cModel::FinaliseRenderGroups()
 		cRenderGroup* mesh = m_groups[i].m_meshes;
 		int count = m_groups[i].m_numMeshes;
 		for (int j = 0; j < count; j++) {
-			gpRenderer->VTable0x48(*mesh);
+			gpRenderer->FinaliseRenderGroup(*mesh);
 			mesh++;
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a9070
-cModel& cModel::FUN_004a9070(const cModel& p_other)
+cModel& cModel::operator=(const cModel& p_other)
 {
 	FUN_inline_Memcpy(this, &p_other, 0x48);
 
@@ -1066,7 +1066,7 @@ cModel& cModel::FUN_004a9070(const cModel& p_other)
 
 	if (m_shadow) {
 		m_shadow = new sShadowInfo;
-		m_shadow->FUN_004c6d60(*p_other.m_shadow);
+		*m_shadow = *p_other.m_shadow;
 	}
 
 	if (m_pCollData && m_collDataLen > 0) {
@@ -1087,13 +1087,13 @@ cModel& cModel::FUN_004a9070(const cModel& p_other)
 // earlier read of m_unk0x0c is not reused and each call site loads it afresh (LOAD-REMAT, lrm1).
 static inline cVertexBuffer* NewVertexBufferLike(cRenderGroup* p_group, int p_unique)
 {
-	return gpRenderer->VTable0x44(p_group->m_pVertexBuffer->GetFlags(), p_group->m_pVertexBuffer->GetNumVertices(), p_group->m_pVertexBuffer->GetNumTextureCoords(), p_unique);
+	return gpRenderer->CreateVertexBuffer(p_group->m_pVertexBuffer->GetFlags(), p_group->m_pVertexBuffer->GetNumVertices(), p_group->m_pVertexBuffer->GetNumTextureCoords(), p_unique);
 }
 
 // The same, keeping the buffer's own m_unk0x04.
 static inline cVertexBuffer* CloneVertexBuffer(cRenderGroup* p_group)
 {
-	return gpRenderer->VTable0x44(
+	return gpRenderer->CreateVertexBuffer(
 		p_group->m_pVertexBuffer->GetFlags(), p_group->m_pVertexBuffer->GetNumVertices(), p_group->m_pVertexBuffer->GetNumTextureCoords(),
 		p_group->m_pVertexBuffer->m_modifiable
 	);
@@ -1134,7 +1134,7 @@ cRenderGroup& cRenderGroup::CopyWithOffset(const cRenderGroup& p_other, const Ve
 	if (m_pPrimitiveBuffer) {
 		int count = p_other.m_pPrimitiveBuffer->m_maxIndices;
 		ePrimitiveType fmt = p_other.m_pPrimitiveBuffer->m_primitiveType; // named before the call (ilsolve name, b367)
-		m_pPrimitiveBuffer = gpRenderer->VTable0x100(fmt, count);
+		m_pPrimitiveBuffer = gpRenderer->CreatePrimitiveBuffer(fmt, count);
 		if (m_pPrimitiveBuffer->Open(0, p_other.m_pPrimitiveBuffer->m_currentIndices - p_other.m_pPrimitiveBuffer->m_vertexIndices, 1) == 1) {
 			m_pPrimitiveBuffer->FUN_inline_AddIndices(p_other.m_pPrimitiveBuffer->m_vertexIndices, p_other.m_pPrimitiveBuffer->m_currentIndices - p_other.m_pPrimitiveBuffer->m_vertexIndices);
 			m_pPrimitiveBuffer->Close(1, 1);
@@ -1145,7 +1145,7 @@ cRenderGroup& cRenderGroup::CopyWithOffset(const cRenderGroup& p_other, const Ve
 		m_pBumpData = 0;
 	}
 
-	gpRenderer->VTable0x48(*this);
+	gpRenderer->FinaliseRenderGroup(*this);
 	return *this;
 }
 
@@ -1180,7 +1180,7 @@ void cModel::ReplaceTexture(int p_old, int p_new)
 void cModel::SetShadowable(int p_a, const char* p_b, int p_c)
 {
 	if (p_a) {
-		if (!gpRenderer->VTable0x190()) {
+		if (!gpRenderer->UsesShadowVolumes()) {
 			p_c = 0;
 		}
 		ProduceShadowInfo(p_c, p_b);
@@ -1199,7 +1199,7 @@ void cModel::RenderShadowVolume(cRenderObject& p_instance) const
 	if (m_shadow) {
 		if (gpCurrentCamera->m_transCullingPlanes.IsSphereInside(&p_instance.m_pos, m_radius + 50.0f)) {
 			cRenderer* renderer = gpRenderer;
-			renderer->m_caches[2]->VTable0x00(1, &p_instance, 0, 0);
+			renderer->m_caches[2]->Add(1, &p_instance, 0, 0);
 		}
 	}
 }
@@ -1251,7 +1251,7 @@ void cModelResources::Reset()
 }
 
 // FUNCTION: LEGORACERS2 0x4a97e0
-int cModelResources::GetTexture(int p_index)
+int cModelResources::GetTexture(int p_index) const
 {
 	return m_ids[p_index];
 }

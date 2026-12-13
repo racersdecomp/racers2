@@ -17,12 +17,12 @@
 // FUNCTION: LEGORACERS2 0x4eec30
 void cPS2SoundInterface::FUN_004eec30()
 {
-	VTable0x60();
+	CdStopTrack();
 	FUN_004ef5c0();
 }
 
 // FUNCTION: LEGORACERS2 0x4eec50
-void cPS2SoundInterface::VTable0x5c(int p_track)
+void cPS2SoundInterface::CdPlayTrack(int p_track)
 {
 	if (m_disabled || m_suspended) {
 		return;
@@ -67,7 +67,7 @@ void cPS2SoundInterface::VTable0x5c(int p_track)
 }
 
 // FUNCTION: LEGORACERS2 0x4eed90
-void cPS2SoundInterface::VTable0x60()
+void cPS2SoundInterface::CdStopTrack()
 {
 	if (m_disabled || m_suspended) {
 		return;
@@ -84,7 +84,7 @@ void cPS2SoundInterface::VTable0x60()
 }
 
 // FUNCTION: LEGORACERS2 0x4eedf0
-void cPS2SoundInterface::VTable0x68(float p_left, float p_right)
+void cPS2SoundInterface::CdSetVol(float p_left, float p_right)
 {
 	if (m_disabled || m_suspended) {
 		return;
@@ -162,7 +162,7 @@ void cPS2SoundInterface::VTable0x68(float p_left, float p_right)
 }
 
 // FUNCTION: LEGORACERS2 0x4ef060
-void cPS2SoundInterface::VTable0x6c(float* p_left, float* p_right)
+void cPS2SoundInterface::CdGetVol(float* p_left, float* p_right)
 {
 	if (m_disabled || m_suspended) {
 		return;
@@ -232,7 +232,7 @@ void cPS2SoundInterface::VTable0x6c(float* p_left, float* p_right)
 }
 
 // FUNCTION: LEGORACERS2 0x4ef2a0
-void cPS2SoundInterface::VTable0x64(int p_pause)
+void cPS2SoundInterface::CdPauseTrack(int p_pause)
 {
 	if (m_disabled || m_suspended) {
 		return;
@@ -260,7 +260,7 @@ void cPS2SoundInterface::VTable0x64(int p_pause)
 }
 
 // FUNCTION: LEGORACERS2 0x4ef360
-void cPS2SoundInterface::VTable0x58(const char* p_path, int p_unused)
+void cPS2SoundInterface::CdSetStreamingMusic(const char* p_path, int p_unused)
 {
 	if (m_disabled || m_suspended) {
 		return;

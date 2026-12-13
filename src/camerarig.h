@@ -28,13 +28,13 @@ inline sCamInfo* FUN_inline_TrackInfo(cAnimPlayer* p_track)
 // The thing the camera follows: slot 5 returns its position, slot 7 its rotation.
 class cCamTarget {
 public:
-	virtual void VTable0x00() {}
-	virtual void VTable0x04() {}
-	virtual void VTable0x08() {}
-	virtual void VTable0x0c() {}
-	virtual void VTable0x10() {}
+	virtual void IsMobile() {}
+	virtual void GetPhysicsGroup() {}
+	virtual void CanBePutToSleep() {}
+	virtual void GetSurfacePropsAtPos() {}
+	virtual void CollisionEffectCallBack() {}
 	virtual const Vector* FUN_GetPos() { return 0; } // 0x14
-	virtual void VTable0x18() {}
+	virtual void GetMatrix() {}
 	virtual Quaternion* FUN_GetRot() { return 0; }       // 0x1c
 };
 

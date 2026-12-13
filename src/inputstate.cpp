@@ -34,13 +34,13 @@ void cSecondaryControls::Initialise()
 	cHudResources* game = g_unk0x554470;
 	int device;
 
-	if (gpInputSystem->VTable0x10(0, tJoystick)) {
+	if (gpInputSystem->GetNextDevice(0, tJoystick)) {
 		SetControllerActive(0);
 	}
-	if (gpInputSystem->VTable0x10(1, tJoystick)) {
+	if (gpInputSystem->GetNextDevice(1, tJoystick)) {
 		SetControllerActive(1);
 	}
-	if (gpInputSystem->VTable0x10(0, tKeyboard)) {
+	if (gpInputSystem->GetNextDevice(0, tKeyboard)) {
 		SetControllerActive(2);
 	}
 

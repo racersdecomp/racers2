@@ -85,7 +85,7 @@ cSpline::cSpline(sObjectDesc* p_desc)
 	}
 
 	CalculateSplineLength();
-	if (cApplication::GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->IsEditor()) {
 		if (m_count < 2) {
 			Fatal("Not enough control points");
 		}
@@ -121,7 +121,7 @@ void cSpline::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4d0ee0
 cSpline::~cSpline()
 {
-	if (cApplication::GetApp()->VTable0x14() && m_pRenderObject) {
+	if (cApplication::GetApp()->IsEditor() && m_pRenderObject) {
 		m_pRenderObject->ShutDown();
 		DeleteRenderObject();
 		gpRenderer->UnloadMaterial(MaterialIndex);
@@ -217,7 +217,7 @@ void cSpline::GetDirection(Vector& p_out, int p_index, float p_t) const
 }
 
 // FUNCTION: LEGORACERS2 0x4d1390
-void cSpline::GetNormal(Vector& p_out, int p_index, float p_t)
+void cSpline::GetNormal(Vector& p_out, int p_index, float p_t) const
 {
 	int next = GetNextIndex(p_index);
 
@@ -391,7 +391,7 @@ void FUN_004d18c0(short* p_material, short* p_texture)
 }
 
 // FUNCTION: LEGORACERS2 0x4d1980
-void cSpline::MakeSectionVertices(int& p_cursor, int p_index)
+void cSpline::MakeSectionVertices(int& p_cursor, int p_index) const
 {
 	for (int i = 1; i <= 8; i++) {
 		float t = (float) i * 0.125f;
@@ -794,7 +794,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	}
 
 	cRenderGroup* mesh = FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model));
-	mesh->FUN_inline_SetVertices(gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 1));
+	mesh->FUN_inline_SetVertices(gpRenderer->CreateVertexBuffer(0xb, mesh->FUN_inline_GetNumVertices(), 1, 1));
 	unsigned short k; // one counter for the three index / vertex loops (one slot in the original)
 	int cursor = 0;
 	if (m_closed == 0) {
@@ -812,7 +812,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 
 	mesh = FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model));
 	int numIndices = mesh->GetNumIndices(tTriangleListPrimitive);
-	mesh->FUN_inline_SetIndices(gpRenderer->VTable0x100(tTriangleListPrimitive, numIndices));
+	mesh->FUN_inline_SetIndices(gpRenderer->CreatePrimitiveBuffer(tTriangleListPrimitive, numIndices));
 	if (FUN_inline_LockIndices(&FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0], FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].GetNumIndices(tTriangleListPrimitive), 1) == 1) {
 		int total = segments * 8;
 		if (m_closed != 0) {
@@ -864,7 +864,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, -1, 0, 3);
 	mesh->FUN_inline_SetNumPrims(m_count);
 	mesh->FUN_inline_SetNumVertices(m_count * 2);
-	cVertexBuffer* vertices = gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
+	cVertexBuffer* vertices = gpRenderer->CreateVertexBuffer(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
 	mesh->m_pVertexBuffer = vertices;
 	if (vertices->Open(0, 0, 1, 0) == 1) {
 		(mesh->FUN_inline_GetVertices())->SetVertex(0);
@@ -891,7 +891,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 		(mesh->FUN_inline_GetVertices())->Close(1);
 	}
 
-	cPrimitiveBuffer* lines = gpRenderer->VTable0x100(tLineListPrimitive, mesh->GetNumIndices(tLineListPrimitive));
+	cPrimitiveBuffer* lines = gpRenderer->CreatePrimitiveBuffer(tLineListPrimitive, mesh->GetNumIndices(tLineListPrimitive));
 	mesh->m_pPrimitiveBuffer = lines;
 	if (lines->Open(0, 0, 1) == 1) {
 		for (k = 0; k < m_count; k++) {

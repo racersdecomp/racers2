@@ -134,7 +134,7 @@ void FUN_004bb210()
 	}
 
 	if (found) {
-		cFile file(path, 1, &found);
+		cFile file(path, tFileWrite, &found);
 		if (found) {
 			file.Write(&fileHeader, sizeof(fileHeader));
 			file.Write(&infoHeader, sizeof(infoHeader));

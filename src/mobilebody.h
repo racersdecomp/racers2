@@ -63,9 +63,9 @@ public:
 	static void BumpMobilePhysicsValue();        // 0x4a61b0 (PS2 inline; PC out of line, called by InitMobilePhysics)
 
 	// 0x14 - 0x24: inline, defined after the class (0x42f2b0 - 0x42f350)
-	virtual Vector* GetPos();
-	virtual Matrix* GetMatrix();
-	virtual Quaternion* GetRot();
+	virtual Vector* GetPos() const;
+	virtual Matrix* GetMatrix() const;
+	virtual Quaternion* GetRot() const;
 	virtual void SetPos(const Vector* p_pos);
 	virtual void SetRot(const Quaternion* p_rot);
 	// Inline: the original's slot is 0x496120, the folded copy of `return m_pParentPhys` shared with
@@ -125,7 +125,7 @@ public:
 	void FUN_004a6710();                   // sleep test
 	int AttachedUpdatePhysics();                    // attached body: nothing to do, returns 0 (PS2 name; folded `return 0` 0x473140)
 	int StandardUpdatePhysics();                    // integrate one step; returns 1 if the body moved
-	void GetOffsetFromParentVelWS(const Vector& p_rel, Vector& p_out); // velocity of the point p_rel (in this body's frame) of the parent
+	void GetOffsetFromParentVelWS(Vector& p_rel, Vector& p_out); // velocity of the point p_rel (in this body's frame) of the parent
 	Vector* GetAttachedPos() const;                 // world position of an attached body (static result)
 	Matrix* GetAttachedMat() const;             // world matrix of an attached body (static result)
 	Quaternion* GetAttachedQ() const;                 // world rotation of an attached body (static result)
@@ -168,28 +168,28 @@ public:
 // bodies (0x42f190, 0x42f1d0, 0x42f210, 0x42f230, 0x42f240) in hud's flush, and the camera constructor
 // expands them.
 // FUNCTION: LEGORACERS2 0x42f2b0
-inline Vector* cMobilePhysics::GetPos()
+inline Vector* cMobilePhysics::GetPos() const
 {
 	if (!m_pParentPhys) {
-		return &m_pos;
+		return (Vector*) &m_pos;
 	}
 	return GetAttachedPos();
 }
 
 // FUNCTION: LEGORACERS2 0x42f2d0
-inline Matrix* cMobilePhysics::GetMatrix()
+inline Matrix* cMobilePhysics::GetMatrix() const
 {
 	if (!m_pParentPhys) {
-		return &m_matrix;
+		return (Matrix*) &m_matrix;
 	}
 	return GetAttachedMat();
 }
 
 // FUNCTION: LEGORACERS2 0x42f2f0
-inline Quaternion* cMobilePhysics::GetRot()
+inline Quaternion* cMobilePhysics::GetRot() const
 {
 	if (!m_pParentPhys) {
-		return &m_rot;
+		return (Quaternion*) &m_rot;
 	}
 	return GetAttachedQ();
 }
@@ -210,7 +210,7 @@ inline void cMobilePhysics::SetRot(const Quaternion* p_rot)
 {
 	if (!m_pParentPhys) {
 		m_rot = *p_rot;
-		m_matrix.FUN_004a4d30(m_rot);
+		m_matrix = m_rot;
 	}
 	else {
 		SetAttachedQ(*p_rot);

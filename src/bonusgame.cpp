@@ -153,9 +153,9 @@ void cBonusGameManager::InitialiseObject()
 		sound->SfxAddSound(&s_scoreDesc, this, 0);
 		sound->SfxAddSound(&s_guardDesc, this, 0);
 		sound->SfxAddSound(&s_timerDesc, this, 0);
-		m_pScoreSound = sound->VTable0x44(this, &String24("BONUS_SCORE"));
-		m_pGuardSound = sound->VTable0x44(this, &String24("BONUS_GUARD"));
-		m_pTimerSound = sound->VTable0x44(this, &String24("TIMER_WARN"));
+		m_pScoreSound = sound->SfxGetSound(this, &String24("BONUS_SCORE"));
+		m_pGuardSound = sound->SfxGetSound(this, &String24("BONUS_GUARD"));
+		m_pTimerSound = sound->SfxGetSound(this, &String24("TIMER_WARN"));
 	}
 
 	cObject::InitialiseObject();
@@ -167,9 +167,9 @@ void cBonusGameManager::ShutDownObject()
 {
 	cObject::ShutDownObject();
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-	sound->VTable0x3c(m_pTimerSound);
-	sound->VTable0x3c(m_pGuardSound);
-	sound->VTable0x3c(m_pScoreSound);
+	sound->SfxRemoveSound(m_pTimerSound);
+	sound->SfxRemoveSound(m_pGuardSound);
+	sound->SfxRemoveSound(m_pScoreSound);
 	m_pEndString->Free();
 	FreeTextures();
 }
@@ -208,7 +208,7 @@ inline void FUN_inline_BonusHud(int p_a, float p_b)
 void cBonusGameManager::Begin(int p_flag)
 {
 	FUN_inline_BonusHud(2, c_unk0x534558);
-	cSoundInterface::GetSoundSystem(1)->VTable0x2c(0);
+	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 	m_timer = 0;
 	m_dropTimer = 0;
 	m_score = 0;
@@ -243,7 +243,7 @@ void cBonusGameManager::Begin(int p_flag)
 		m_state = 0;
 	}
 	else {
-		g_unk0x554490->StartNPCText(0u, 4, -1.0f, 0);
+		g_unk0x554490->StartNPCText(tNPCType0, tNPCText4, -1.0f, 0);
 		m_state = 1;
 		m_pRacer->FreezePlayer(1);
 		m_debounced = 0;
@@ -258,7 +258,7 @@ void cBonusGameManager::Restart()
 	g_unk0x5543f8.StopMusic();
 	g_unk0x554480->ClearAllHUDs();
 	FUN_inline_BonusHud(2, c_unk0x534558);
-	cSoundInterface::GetSoundSystem(1)->VTable0x50(2);
+	cSoundInterface::GetSoundSystem(1)->FlushCache(2);
 	m_timer = 0;
 	m_dropTimer = 0;
 	m_score = 0;
@@ -274,11 +274,11 @@ void cBonusGameManager::Restart()
 	InitMapHUDItems();
 	InitScoreHUDItems();
 	InitCarriedHUDItems();
-	g_unk0x554490->StartNPCText(0u, 4, -1.0f, 0);
+	g_unk0x554490->StartNPCText(tNPCType0, tNPCText4, -1.0f, 0);
 	m_state = 1;
 	m_debounced = 0;
 	m_pRacer->FreezePlayer(1);
-	cSoundInterface::GetSoundSystem(1)->VTable0x2c(0);
+	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 }
 
 // FUNCTION: LEGORACERS2 0x4971d0
@@ -319,7 +319,7 @@ int cBonusGameManager::StateIntro(float p_time)
 		m_state = 1;
 		m_debounced = 0;
 		m_pRacer->FreezePlayer(1);
-		g_unk0x554490->StartNPCText(0u, 4, -1.0f, 0);
+		g_unk0x554490->StartNPCText(tNPCType0, tNPCText4, -1.0f, 0);
 		return 1;
 	}
 	return 0;
@@ -352,7 +352,7 @@ int cBonusGameManager::StatePressWhenReady(float p_time)
 	}
 	else if (m_debounced != 0) {
 		((cGameManager*) &g_unk0x5543f8)->PlayMusic(3, 1);
-		gpInputSystem->VTable0x00(1);
+		gpInputSystem->SwitchAllForceFeedback(1);
 		m_state = 2;
 		m_pRacer->FreezePlayer(0);
 		g_unk0x554490->RemoveNPCText();
@@ -366,8 +366,8 @@ int cBonusGameManager::StateActive(float p_time)
 {
 	m_gameTimer = m_gameTimer - p_time;
 	if (m_gameTimer < TimeGateValues[m_timeGate]) {
-		m_pTimerSound->VTable0x1c(2.0f);
-		m_pTimerSound->VTable0x34();
+		m_pTimerSound->SetPitch(2.0f);
+		m_pTimerSound->StartSound();
 		m_timeGate++;
 	}
 
@@ -414,7 +414,7 @@ void cBonusGameManager::DropPickup()
 	return;
 
 found:
-	m_pScoreSound->VTable0x34();
+	m_pScoreSound->StartSound();
 	Vector from = *m_pRacer->GetPosition();
 	Vector to = m_vTargetPos;
 	from.m_y = from.m_y + 2.0f;
@@ -427,7 +427,7 @@ found:
 // FUNCTION: LEGORACERS2 0x4975b0
 void cBonusGameManager::DropAllPickups()
 {
-	m_pGuardSound->VTable0x34();
+	m_pGuardSound->StartSound();
 
 	cGeneralMobile** pickups = m_pickups;
 	int i = 0;
@@ -438,8 +438,8 @@ void cBonusGameManager::DropAllPickups()
 				Vector spawn = *m_pRacer->GetPosition();
 				Vector up(0.0f, 1.0f, 0.0f);
 				Matrix m;
-				m.FUN_004a4d30(*(((cBonusPerson*) m_pRacer->m_unk0x1f8)->GetRot()));
-				up.FUN_004a4e00(m);
+				m = *(((cBonusPerson*) m_pRacer->m_unk0x1f8)->GetRot());
+				up *= m;
 				spawn.m_x += up.m_x;
 				spawn.m_y += up.m_y;
 				spawn.m_z += up.m_z;
@@ -496,7 +496,7 @@ void cBonusGameManager::PrepareEndState(int p_a)
 	m_timer = 0;
 	m_pRacer->SetIgnoreControllerInputs(1);
 	m_pRacer->StopPlayerMoving(1);
-	gpInputSystem->VTable0x00(0);
+	gpInputSystem->SwitchAllForceFeedback(0);
 }
 
 // FUNCTION: LEGORACERS2 0x4978b0
@@ -679,7 +679,7 @@ void cBonusGameManager::UpdateMapHUDItems()
 	}
 
 	GetMapDotPosition(*((sVec2*) screen), *m_pRacer->GetPosition());
-	m.FUN_004a4d30(*m_pRacer->GetOrientation());
+	m = *m_pRacer->GetOrientation();
 	m_pPlayerOverlay->SetAngle((float) atan2(m.m_m[0][2], -m.m_m[2][2]) - g_pi * 0.5f);
 	m_pPlayerOverlay->SetPosition(*((sVec2*) screen));
 	m_pPlayerOverlay->SetVisibility(1);

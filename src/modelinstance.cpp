@@ -127,7 +127,7 @@ void cRenderObject::Initialise()
 			model->SetShadowable(1, 0, 1);
 		}
 
-		if (!model->m_allowFading || cApplication::GetApp()->VTable0x14()) {
+		if (!model->m_allowFading || cApplication::GetApp()->IsEditor()) {
 			m_fadeScalar = 0;
 			m_near = 8192.0f;
 			m_far = 8192.0f;
@@ -139,11 +139,11 @@ void cRenderObject::Initialise()
 			sModelBounds* src = model->m_bounds;
 			Vector* corner = bounds->m_corners;
 			const Vector* from = src->m_corners;
-			matrix.FUN_004a4d30(m_rot);
+			matrix = m_rot;
 
 			for (int i = 0; i < 8; i++, corner++, from++) {
 				*corner = *from;
-				corner->FUN_004a4e00(matrix);
+				*corner *= matrix;
 				AddPos(corner, &m_pos);
 			}
 
@@ -199,10 +199,10 @@ void cRenderObject::Render()
 		if (m_bounds) {
 			float radius = m_bounds->m_radius;
 			int modelValue = model->m_globalLight;
-			gpRenderer->VTable0x3c(GetCentreOffset(), radius, modelValue, m_lights);
+			gpRenderer->SetupLights(GetCentreOffset(), radius, modelValue, m_lights);
 		}
 		else {
-			gpRenderer->VTable0x3c(&m_pos, FUN_inline_ModelRadius(model), model->m_globalLight, m_lights);
+			gpRenderer->SetupLights(&m_pos, FUN_inline_ModelRadius(model), model->m_globalLight, m_lights);
 		}
 
 		if (m_bit1 == 1 && m_projectedRadius > 0.026666667f) {
@@ -254,11 +254,11 @@ inline void cRenderObject::FUN_inline_UpdateBounds(sModelBounds* p_bounds, const
 {
 	Vector* corner = p_bounds->m_corners;
 	Matrix matrix;
-	matrix.FUN_004a4d30(m_rot);
+	matrix = m_rot;
 	const Vector* from = p_src->m_corners;
 	for (int i = 0; i < 8; i++, corner++, from++) {
 		*corner = *from;
-		corner->FUN_004a4e00(matrix);
+		*corner *= matrix;
 		FUN_inline_AddToBounds(corner, &m_pos);
 	}
 
@@ -309,7 +309,7 @@ void cRenderObject::SetShadowable(int p_a, char* p_b, int p_c)
 void cRenderObject::SetForcedTexture(cTextureBlend& p_texture)
 {
 	m_textureBlend = p_texture;
-	gpRenderer->VTable0x120(&m_textureBlend, 0);
+	gpRenderer->SetTextureCoordModifier(&m_textureBlend, 0);
 
 	if (m_materialIndex == -1 && m_textureBlend.m_effect == -1) {
 		m_flags &= ~0x10;

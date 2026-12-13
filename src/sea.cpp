@@ -109,9 +109,9 @@ void cSea::InitialiseObject()
 	m_unk0x1bc->FUN_inline_SetNumPrims(0);
 	m_unk0x1bc->FUN_inline_SetNumVertices(0);
 	renderer = gpRenderer;
-	m_unk0x1bc->FUN_inline_SetVertices(renderer->VTable0x44(0xd, m_unk0x218, 1, 1));
+	m_unk0x1bc->FUN_inline_SetVertices(renderer->CreateVertexBuffer(0xd, m_unk0x218, 1, 1));
 	renderer = gpRenderer;
-	m_unk0x1bc->FUN_inline_SetIndices(renderer->VTable0x100(tTriangleStripPrimitive, m_unk0x220));
+	m_unk0x1bc->FUN_inline_SetIndices(renderer->CreatePrimitiveBuffer(tTriangleStripPrimitive, m_unk0x220));
 	m_unk0x1bc->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	m_unk0x1bc->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0x1dc, 0, 3);
 	if (m_unk0x1e0 != -1) {
@@ -120,24 +120,24 @@ void cSea::InitialiseObject()
 
 	m_unk0x1bc->FUN_inline_SetFlag(0x40);
 	renderer = gpRenderer;
-	renderer->VTable0x48(*m_unk0x1bc);
+	renderer->FinaliseRenderGroup(*m_unk0x1bc);
 	m_unk0x1c0 = (cSeaVertexBuffer*) m_unk0x1bc->FUN_inline_GetVertices();
 	m_unk0x1c4 = (cSeaIndexBuffer*) m_unk0x1bc->FUN_inline_GetIndices();
 	cSeaVertexBuffer* vb = m_unk0x1c0;
-	int colourEnd = vb->VTable0x44();
-	int start = vb->VTable0x3c();
+	int colourEnd = vb->GetColourOffset();
+	int start = vb->GetVectorOffset();
 	vb = m_unk0x1c0;
 	m_unk0x250 = colourEnd - start;
-	int uvEnd = vb->VTable0x48();
-	start = vb->VTable0x3c();
+	int uvEnd = vb->GetTextureCoordsOffset();
+	start = vb->GetVectorOffset();
 	m_unk0x254 = uvEnd - start;
-	m_unk0x258 = m_unk0x1c0->VTable0x2c();
-	if (m_unk0x1c0->VTable0x04(0, 1, 0, 0) == 1) {
-		m_unk0x1c0->VTable0x4c(0);
-		m_unk0x1c0->VTable0x88(&m_unk0x240);
-		int* colour = m_unk0x1c0->VTable0x68();
+	m_unk0x258 = m_unk0x1c0->GetVertexSize();
+	if (m_unk0x1c0->Open(0, 1, 0, 0) == 1) {
+		m_unk0x1c0->SetVertex(0);
+		m_unk0x1c0->SetColour(&m_unk0x240);
+		int* colour = m_unk0x1c0->GetColour();
 		*(int*) &m_unk0x240 = *colour;
-		m_unk0x1c0->VTable0x08(0);
+		m_unk0x1c0->Close(0);
 	}
 
 	UpdateObject(0.0f);
@@ -187,7 +187,7 @@ void cSea::Render()
 	if (m_unk0x248) {
 		cRenderGroupCache* sub = gpRenderer->m_caches[0];
 		cRenderer* renderer = gpRenderer;
-		renderer->m_caches[0]->VTable0x00(5, 0, this, (sub->m_tableSize - 3) << sub->m_shift);
+		renderer->m_caches[0]->Add(5, 0, this, (sub->m_tableSize - 3) << sub->m_shift);
 	}
 }
 
@@ -198,12 +198,12 @@ void cSea::RenderDirectly(void* p_a)
 	sTerrainFreed* shell = terrain->m_unk0x4a84;
 	m_unk0x214 = 0;
 	m_unk0x21c = 0;
-	m_unk0x1c0->VTable0x1c(1);
-	m_unk0x1c4->VTable0x10(1);
-	m_unk0x1c0->VTable0x04(0, 0, 1, 0);
-	m_unk0x1c4->VTable0x04(0, 0, 1);
+	m_unk0x1c0->SetDirectAccess(1);
+	m_unk0x1c4->SetDirectAccess(1);
+	m_unk0x1c0->Open(0, 0, 1, 0);
+	m_unk0x1c4->Open(0, 0, 1);
 	cSeaVertexBuffer* vb = m_unk0x1c0;
-	m_unk0x25c = vb->VTable0x38(0) + vb->VTable0x3c();
+	m_unk0x25c = vb->GetVertexOffset(0) + vb->GetVectorOffset();
 	m_unk0x244 = m_unk0x1c4->m_unk0x10;
 	if (shell) {
 		sSeaCell* cell;
@@ -233,30 +233,30 @@ void cSea::RenderDirectly(void* p_a)
 	}
 
 	FlushVertexBatch();
-	m_unk0x1c4->VTable0x08(1, 0);
-	m_unk0x1c0->VTable0x08(1);
-	m_unk0x1c4->VTable0x10(0);
-	m_unk0x1c0->VTable0x1c(0);
+	m_unk0x1c4->Close(1, 0);
+	m_unk0x1c0->Close(1);
+	m_unk0x1c4->SetDirectAccess(0);
+	m_unk0x1c0->SetDirectAccess(0);
 }
 
 // FUNCTION: LEGORACERS2 0x4fe600
 void cSea::FlushVertexBatch()
 {
 	if (m_unk0x21c > 0) {
-		m_unk0x1c4->VTable0x08(1, 0);
-		m_unk0x1c0->VTable0x08(1);
+		m_unk0x1c4->Close(1, 0);
+		m_unk0x1c0->Close(1);
 		m_unk0x1bc->FUN_inline_SetNumVertices(m_unk0x214);
 		m_unk0x1bc->FUN_inline_SetNumPrims(m_unk0x21c - 3);
 		Matrix* matrix = m_unk0x248->cObject::m_pPhysicsObject->GetMatrix();
-		gpRenderer->VTable0x30(matrix, m_unk0x248->GetPos());
-		gpRenderer->VTable0x4c(*m_unk0x1bc);
-		m_unk0x1c0->VTable0x04(0, 0, 1, 0);
-		m_unk0x1c4->VTable0x04(0, 0, 1);
+		gpRenderer->SetWorldMatrix(matrix, m_unk0x248->GetPos());
+		gpRenderer->ProcessAndRenderGeometry(*m_unk0x1bc);
+		m_unk0x1c0->Open(0, 0, 1, 0);
+		m_unk0x1c4->Open(0, 0, 1);
 	}
 
 	m_unk0x214 = 0;
 	m_unk0x21c = 0;
-	m_unk0x25c = m_unk0x1c0->VTable0x38(0) + m_unk0x1c0->VTable0x3c();
+	m_unk0x25c = m_unk0x1c0->GetVertexOffset(0) + m_unk0x1c0->GetVectorOffset();
 	m_unk0x244 = m_unk0x1c4->m_unk0x10;
 }
 
@@ -424,6 +424,15 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 	m_unk0x214 += addVertices;
 	m_unk0x21c += addIndices;
 }
+
+// TEMP-HEADER-PAD: bss-order (D10/D35). Two in-class static data member declarations advance the unit's $S counter by
+// 2, so the guard of CreateRequiredGrids' static `corners` is $S52 (bucket 0x0c4, between corners 0x02e and
+// g_seaFactory 0x18e) and sits after corners as in the original (0x6f9ab8). The header pass replaces this with the real
+// declarations that shifted the counter (bss8, 2026-12-12: $S49 -> $S50). tools/header_pads.tsv.
+struct sTempHeaderPadSea {
+	static const int m_pad0;
+	static const int m_pad1;
+};
 
 // FUNCTION: LEGORACERS2 0x4fed90
 void cSea::CreateRequiredGrids()

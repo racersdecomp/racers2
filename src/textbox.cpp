@@ -199,7 +199,7 @@ static inline float FUN_inline_Span(float p_size, float p_piece)
 }
 
 // FUNCTION: LEGORACERS2 0x437dc0
-void cTextBox::Begin(const wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, int p_speaker,
+void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, int p_speaker,
 							eTextBoxJibberFlags p_mode, int p_maxLines, int p_player)
 {
 	sVec2 size = p_size;
@@ -390,7 +390,7 @@ void cTextBox::End()
 }
 
 // FUNCTION: LEGORACERS2 0x4385c0
-float cTextBox::SplitUpText(const wchar_t* p_text, const sVec2& p_width)
+float cTextBox::SplitUpText(wchar_t* p_text, const sVec2& p_width)
 {
 	if (p_text == 0) {
 		return 0.0f;
@@ -407,7 +407,7 @@ float cTextBox::SplitUpText(const wchar_t* p_text, const sVec2& p_width)
 
 	int numWords = 0;
 	m_numLines = 0;
-	const wchar_t* next = p_text + consumed;
+	wchar_t* next = p_text + consumed;
 	wchar_t* line = m_lines[0];
 	wchar_t* word = g_unk0x56bfd8;
 	wchar_t* src = g_unk0x56c030;
@@ -529,9 +529,9 @@ float cTextBox::SplitUpText(const wchar_t* p_text, const sVec2& p_width)
 }
 
 // FUNCTION: LEGORACERS2 0x438940
-void cTextBox::CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, int& p_consumed, int& p_copied)
+void cTextBox::CopyOverText(wchar_t* p_text, wchar_t* p_out, int p_max, int& p_consumed, int& p_copied)
 {
-	const wchar_t* src = p_text;
+	wchar_t* src = p_text;
 	wchar_t* out = p_out;
 	int limit = p_max - (p_max >> 2);
 	int hardLimit = limit + 0x10;
@@ -539,7 +539,7 @@ void cTextBox::CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, in
 		hardLimit = p_max - 1;
 	}
 
-	const wchar_t* saved;
+	wchar_t* saved;
 	wchar_t* expanded;
 	int remaining = 0;
 	int length;
@@ -646,7 +646,7 @@ void cTextBox::SetTextSpeed(float p_speed)
 		} else {
 			pitch = p_speed;
 		}
-		m_voice->VTable0x1c(pitch);
+		m_voice->SetPitch(pitch);
 	}
 
 	cTextString** text = &m_lineTexts[0];
@@ -688,8 +688,8 @@ void cTextBox::StartJibber()
 	EndJibber();
 	if (m_mode != tTextBoxJibberFlagNoJibber && m_speaker > -1 && g_textBoxSpeakers[m_speaker].m_voiceSet != -1) {
 		m_voice = GetRandomJibber(m_speaker, m_variant);
-		m_voice->VTable0x1c(m_speed);
-		m_voice->VTable0x34();
+		m_voice->SetPitch(m_speed);
+		m_voice->StartSound();
 	}
 }
 
@@ -697,7 +697,7 @@ void cTextBox::StartJibber()
 void cTextBox::EndJibber()
 {
 	if (m_voice != 0) {
-		m_voice->VTable0x38();
+		m_voice->StopSound();
 		m_voice = 0;
 	}
 	m_voiceTime = 0;
@@ -717,8 +717,8 @@ void cTextBox::UpdateJibber(float p_dt)
 			return;
 		}
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-		int id = m_voice->VTable0x30();
-		if (sound->VTable0x48(id) != 0) {
+		int id = m_voice->GetSoundIndex();
+		if (sound->GetSoundStatus(id) != 0) {
 			return;
 		}
 		EndJibber();
@@ -726,8 +726,8 @@ void cTextBox::UpdateJibber(float p_dt)
 
 	if (m_done == 0) {
 		m_voice = GetRandomJibber(m_speaker, m_variant);
-		m_voice->VTable0x1c(m_speed);
-		m_voice->VTable0x34();
+		m_voice->SetPitch(m_speed);
+		m_voice->StartSound();
 	}
 }
 
@@ -760,7 +760,7 @@ cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int& p_last)
 	String24 name;
 	sprintf((char*) &name, "%s%d", g_textBoxVoices[set].m_key, p_last + 1);
 	cObject* owner = (cObject*) g_unk0x554490;
-	return sound->VTable0x44(owner, &name);
+	return sound->SfxGetSound(owner, &name);
 }
 
 // FUNCTION: LEGORACERS2 0x438e50
@@ -809,7 +809,7 @@ void cTextBoxManager::ShutDownObject()
 
 // Show a text in the first free box; returns the box, or 0 when all are in use.
 // FUNCTION: LEGORACERS2 0x438fd0
-cTextBox* cTextBoxManager::StartTextBox(const wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, int p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg)
+cTextBox* cTextBoxManager::StartTextBox(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, eNPCType p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg)
 {
 	for (int i = 0; i < 1; i++) {
 		if (m_boxes[i]->m_active == 0) {

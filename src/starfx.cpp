@@ -73,7 +73,7 @@ int cEffectSparkles::Update()
 void cEffectSparkles::Render()
 {
 	if (m_count > 0) {
-		gpRenderer->m_caches[0]->VTable0x00(4, 0, this, 0);
+		gpRenderer->m_caches[0]->Add(4, 0, this, 0);
 	}
 }
 
@@ -81,17 +81,17 @@ void cEffectSparkles::Render()
 void cEffectSparkles::RenderDirectly(void*)
 {
 	cParticle** slot = m_nodes;
-	gpRenderer->VTable0x124(5);
+	gpRenderer->SetRenderPipeline(5);
 	cParticle* node = *slot;
-	gpRenderer->VTable0x144(node->m_texture.m_page, node->m_transparency, node->FUN_inline_GetXSize(), node->FUN_inline_GetMaxSize());
+	gpRenderer->SetupParticleRendering(node->m_texture.m_page, node->m_transparency, node->FUN_inline_GetXSize(), node->FUN_inline_GetMaxSize());
 	for (int i = m_count; i > 0; i--, slot++) {
-		gpRenderer->VTable0x148(**slot);
+		gpRenderer->RenderParticle(**slot);
 	}
-	gpRenderer->VTable0x124(6);
+	gpRenderer->SetRenderPipeline(6);
 }
 
 // FUNCTION: LEGORACERS2 0x47ac40
-void cEffectSparkles::StartSparkle(const Vector& p_pos)
+void cEffectSparkles::StartSparkle(Vector& p_pos)
 {
 	if (gpRenderer->m_detailLevel > 3 && m_count != 500) {
 		cParticle* node = gParticleManager.GetParticle();

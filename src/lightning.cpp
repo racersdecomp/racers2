@@ -84,9 +84,9 @@ void cLightningThread::Initialise(sLightningDesc& p_desc, int p_material, int p_
 	m_unk0x7c8->FUN_inline_SetNumVertices(m_unk0x7d0);
 
 	renderer = gpRenderer;
-	m_unk0x7c8->FUN_inline_SetVertices(renderer->VTable0x44(9, m_unk0x7d0, 1, 1));
+	m_unk0x7c8->FUN_inline_SetVertices(renderer->CreateVertexBuffer(9, m_unk0x7d0, 1, 1));
 	renderer = gpRenderer;
-	m_unk0x7c8->FUN_inline_SetIndices(renderer->VTable0x100(tTriangleListPrimitive, indexCount));
+	m_unk0x7c8->FUN_inline_SetIndices(renderer->CreatePrimitiveBuffer(tTriangleListPrimitive, indexCount));
 	m_unk0x7c8->FUN_inline_SetFlag(0x20);
 	m_unk0x7c8->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	m_unk0x7c8->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, p_texture, 0, 3);
@@ -119,29 +119,29 @@ void cLightningThread::Initialise(sLightningDesc& p_desc, int p_material, int p_
 
 	i = 0;
 	cLightningVertexBuffer* vertices = (cLightningVertexBuffer*) m_unk0x7c8->FUN_inline_GetVertices();
-	if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
-		vertices->VTable0x4c(0);
+	if (vertices->Open(0, 0, 1, 0) == 1) {
+		vertices->SetVertex(0);
 		for (i = 0; i < (m_unk0x7d0 >> 2); i++) {
 			sVec2 uv0(0.0f, 0.0f);
-			vertices->VTable0x90(0, &uv0);
-			vertices->VTable0x50();
+			vertices->SetTextureCoord(0, &uv0);
+			vertices->SetNextVertex();
 			sVec2 uv1(1.0f, 0.0f);
-			vertices->VTable0x90(0, &uv1);
-			vertices->VTable0x50();
+			vertices->SetTextureCoord(0, &uv1);
+			vertices->SetNextVertex();
 			sVec2 uv2(0.0f, 1.0f);
-			vertices->VTable0x90(0, &uv2);
-			vertices->VTable0x50();
+			vertices->SetTextureCoord(0, &uv2);
+			vertices->SetNextVertex();
 			sVec2 uv3(1.0f, 1.0f);
-			vertices->VTable0x90(0, &uv3);
-			vertices->VTable0x50();
+			vertices->SetTextureCoord(0, &uv3);
+			vertices->SetNextVertex();
 		}
 
-		vertices->VTable0x08(1);
+		vertices->Close(1);
 		i = 0;
 	}
 
 	renderer = gpRenderer;
-	renderer->VTable0x48(*m_unk0x7c8);
+	renderer->FinaliseRenderGroup(*m_unk0x7c8);
 	m_unk0x7c4 = i;
 	m_unk0x604 = FloatToInt((float) (int) cAtomPhysics::PhysicsFPS * m_desc->m_unk0x60);
 	m_unk0x608 = i;
@@ -290,7 +290,7 @@ int cLightningThread::Update()
 			offset.m_x = (base.m_x + m_unk0x300[i].m_x) * wave;
 			offset.m_y = (base.m_y + m_unk0x300[i].m_y) * wave;
 			offset.m_z = (base.m_z + m_unk0x300[i].m_z) * wave;
-			offset.FUN_004a4e00(m_unk0x7d4);
+			offset *= m_unk0x7d4;
 			Vector& pt = m_unk0x610[i]; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			pt.m_x += offset.m_x;
 			pt.m_y += offset.m_y;
@@ -321,9 +321,9 @@ void cLightningThread::UpdateVertexBuffer()
 		cLightningVertexBuffer* vertices = (cLightningVertexBuffer*) m_unk0x7c8->m_pVertexBuffer;
 		m_unk0x790 *= m_desc->m_unk0x54;
 		m_unk0x79c *= m_desc->m_unk0x54;
-		if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
-			char* out = (char*) vertices->VTable0x38(0) + vertices->VTable0x3c();
-			int stride = vertices->VTable0x2c();
+		if (vertices->Open(0, 0, 1, 0) == 1) {
+			char* out = (char*) vertices->GetVertexOffset(0) + vertices->GetVectorOffset();
+			int stride = vertices->GetVertexSize();
 			int n = m_desc->m_numPoints;
 			Vector* point = m_unk0x610;
 			if (0 < n) {
@@ -349,7 +349,7 @@ void cLightningThread::UpdateVertexBuffer()
 				} while (n != 0);
 			}
 
-			vertices->VTable0x08(1);
+			vertices->Close(1);
 		}
 
 		m_unk0x7c4 = 1;
@@ -362,7 +362,7 @@ void cLightningThread::Render()
 	if (gpCurrentCamera->m_transCullingPlanes.IsSphereInside(&m_unk0x7a8, m_unk0x7b4)) {
 		UpdateVertexBuffer();
 		cRenderer* renderer = gpRenderer;
-		renderer->VTable0x4c(*m_unk0x7c8);
+		renderer->ProcessAndRenderGeometry(*m_unk0x7c8);
 	}
 }
 
@@ -466,7 +466,7 @@ void cLightning::Render()
 			cRenderer* renderer = gpRenderer;
 			int dist = gpRenderer->GetZOrder(&m_desc.m_start);
 			renderer = gpRenderer;
-			renderer->m_caches[0]->VTable0x00(5, 0, this, dist);
+			renderer->m_caches[0]->Add(5, 0, this, dist);
 		}
 
 		// A second test of the same particle (not nested in the first): the start address is
@@ -475,14 +475,14 @@ void cLightning::Render()
 			cRenderer* renderer = gpRenderer;
 			int dist = gpRenderer->GetZOrder(&m_desc.m_start);
 			renderer = gpRenderer;
-			renderer->m_caches[0]->VTable0x00(2, 0, m_unk0x20b8[0], dist);
+			renderer->m_caches[0]->Add(2, 0, m_unk0x20b8[0], dist);
 		}
 
 		if (m_unk0x20b8[1]) {
 			cRenderer* renderer = gpRenderer;
 			int dist = gpRenderer->GetZOrder(&m_desc.m_end);
 			renderer = gpRenderer;
-			renderer->m_caches[0]->VTable0x00(2, 0, m_unk0x20b8[1], dist);
+			renderer->m_caches[0]->Add(2, 0, m_unk0x20b8[1], dist);
 		}
 	}
 }
@@ -491,7 +491,7 @@ void cLightning::Render()
 void cLightning::RenderDirectly(void* p_a)
 {
 	cRenderer* renderer = gpRenderer;
-	renderer->VTable0x34();
+	renderer->SetNoWorldMatrix();
 	int i = 0;
 	if (0 < m_desc.m_numBolts) {
 		do {

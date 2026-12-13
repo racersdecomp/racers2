@@ -94,19 +94,19 @@ struct sChassisInfo {
 class cBuilderSound {
 public:
 	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34(); // plays the sound
+	virtual void SetPriority();
+	virtual void SetFlags();
+	virtual void SetOffTimes();
+	virtual void SetOnTimes();
+	virtual void SetFadeTimes();
+	virtual void SetVol();
+	virtual void SetPitch();
+	virtual void SetPosition();
+	virtual void SetVelocity();
+	virtual void SetDirection();
+	virtual void SetObjectDistances();
+	virtual void GetSoundIndex();
+	virtual void StartSound(); // plays the sound
 };
 
 // A rotation from a vector part and w.
@@ -269,7 +269,7 @@ void cBrickManager::Update(float p_time, sBrickInput& p_input)
 
 	cBuilderSound* sound = (cBuilderSound*) FUN_inline_Unk554470()->m_pSounds[result];
 	if (sound) {
-		sound->VTable0x34();
+		sound->StartSound();
 	}
 }
 
@@ -331,8 +331,8 @@ found:
 	if (m_uniqueBricks->m_bricks[p_brick].m_category == 0) {
 		m_held = m_current;
 		m_heldBrick = m_currentBrick;
-		int category;
-		sFileName name = *m_uniqueBricks->GetName(p_brick, &category);
+		tBrickType category;
+		sFileName name = *m_uniqueBricks->GetName(p_brick, category);
 		int chassis = g_unk0x554470->m_pCarBuilder->GetChassisIndexFromChassisName(name);
 		sChassisInfo* info = (sChassisInfo*) WheelData + chassis;
 		Vector base = *(Vector*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
@@ -725,7 +725,7 @@ void cBrickManager::PositionCurrentBrickInBestPos(const Vector& p_pos, int p_fla
 }
 
 // FUNCTION: LEGORACERS2 0x402350
-void cBrickManager::FlagCoveredBricks(int p_brick, int p_rot, sBrickCell& p_cell, int p_add)
+void cBrickManager::FlagCoveredBricks(int p_brick, int p_rot, const sBrickCell& p_cell, int p_add)
 {
 	int step = (p_add != 0) ? 1 : -1;
 	int box[6];
@@ -759,9 +759,9 @@ void cBrickManager::FlagCoveredBricks(int p_brick, int p_rot, sBrickCell& p_cell
 }
 
 // FUNCTION: LEGORACERS2 0x402470
-int cBrickManager::BricksCoincideInXZ(int p_brickA, int p_rotA, sBrickCell& p_cellARef, int p_brickB, int p_rotB, sBrickCell& p_cellB)
+int cBrickManager::BricksCoincideInXZ(int p_brickA, int p_rotA, const sBrickCell& p_cellARef, int p_brickB, int p_rotB, const sBrickCell& p_cellB)
 {
-	sBrickCell* p_cellA = &p_cellARef;
+	const sBrickCell* p_cellA = &p_cellARef;
 	cBrickCollisionData* collision = m_uniqueBricks->m_collision;
 	for (int n = 0; n < 0x69; n++) {
 		((int*) g_unk0x553640)[n] = 0;
@@ -1126,13 +1126,13 @@ void cBrickManager::StoreOutCarCreationData(int p_save)
 		saved->m_rot = brick->m_unk0xd0;
 	}
 
-	int category;
+	tBrickType category;
 	sBrickCreationInfo* lastBrick = FUN_inline_LastBrick(&m_saved);
-	sFileName name = *m_uniqueBricks->GetName(lastBrick->m_brick, &category);
+	sFileName name = *m_uniqueBricks->GetName(lastBrick->m_brick, category);
 	m_saved.m_chassis = g_unk0x554470->m_pCarBuilder->GetChassisIndexFromChassisName(name);
 	CalcCarBounds(&m_saved);
 	if (p_save != 0) {
-		cFile file("Game Data\\Car Builder\\saved.ccd", 1, 0);
+		cFile file("Game Data\\Car Builder\\saved.ccd", tFileWrite, 0);
 		file.Write(&m_saved, 0x2f4);
 		file.CloseFile();
 	}
@@ -1188,7 +1188,7 @@ void cBrickManager::CalcCarBounds(sBrickCreationWrapper* p_car)
 // FUNCTION: LEGORACERS2 0x403380
 void cBrickManager::LoadInCarCreationData(const sFileName& p_file, sBrickCreationWrapper* p_data)
 {
-	cFile file(p_file.m_name, 0, 0);
+	cFile file(p_file.m_name, tFileRead, 0);
 	file.Read(p_data, 0x2f4, 1);
 	file.CloseFile();
 }

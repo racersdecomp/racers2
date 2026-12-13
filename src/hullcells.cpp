@@ -2,6 +2,7 @@
 #include "maths.h"
 #include "hullcells.h"
 #include "collisionbody.h"
+#include "sphere.h"
 
 // Compilation unit 0x509a70 - 0x50ad00: queries of a hull's cell tree (the packed tree scAABBtree
 // ::m_unk0x00 holds) with a box or a sphere's bounds. It opens with the maths.h initialiser
@@ -20,7 +21,7 @@ sNodeQueue g_unk0x700560;
 sNodeQueue g_unk0x701580;
 
 // FUNCTION: LEGORACERS2 0x509a90
-int scAABBtree::Intersect(scOBox& p_box, void* p_out)
+int scAABBtree::Intersect(scOBox& p_box, scColl& p_coll)
 {
 	float ex = FUN_inline_AbsBits(p_box.m_axis[0].m_x) * p_box.m_half.m_x + FUN_inline_AbsBits(p_box.m_axis[1].m_x) * p_box.m_half.m_y + FUN_inline_AbsBits(p_box.m_axis[2].m_x) * p_box.m_half.m_z;
 	float ey = FUN_inline_AbsBits(p_box.m_axis[0].m_y) * p_box.m_half.m_x + FUN_inline_AbsBits(p_box.m_axis[1].m_y) * p_box.m_half.m_y + FUN_inline_AbsBits(p_box.m_axis[2].m_y) * p_box.m_half.m_z;
@@ -35,61 +36,61 @@ int scAABBtree::Intersect(scOBox& p_box, void* p_out)
 	hi.m_y += ey;
 	hi.m_z += ez;
 
-	if (!Intersect((float*) &lo, (float*) &hi)) {
+	if (!Intersect(lo, hi)) {
 		return 0;
 	}
 
-	return m_mesh.Intersect(&p_box, TriList, (int) p_out);
+	return m_mesh.Intersect(p_box, TriList, p_coll);
 }
 
 // FUNCTION: LEGORACERS2 0x509c40
-int scAABBtree::Intersect(float* p_sphere, void* p_out)
+int scAABBtree::Intersect(scSphere& p_sphere, scColl& p_coll)
 {
-	Vector hi = *(Vector*) p_sphere;
-	Vector lo = *(Vector*) p_sphere;
-	lo.m_x -= p_sphere[3];
-	lo.m_y -= p_sphere[3];
-	lo.m_z -= p_sphere[3];
-	hi.m_x += p_sphere[3];
-	hi.m_y += p_sphere[3];
-	hi.m_z += p_sphere[3];
+	Vector hi = p_sphere.m_centre;
+	Vector lo = p_sphere.m_centre;
+	lo.m_x -= p_sphere.m_radius;
+	lo.m_y -= p_sphere.m_radius;
+	lo.m_z -= p_sphere.m_radius;
+	hi.m_x += p_sphere.m_radius;
+	hi.m_y += p_sphere.m_radius;
+	hi.m_z += p_sphere.m_radius;
 
-	if (!Intersect((float*) &lo, (float*) &hi)) {
+	if (!Intersect(lo, hi)) {
 		return 0;
 	}
 
-	return m_mesh.Intersect(p_sphere, TriList, (int) p_out);
+	return m_mesh.Intersect(p_sphere, TriList, p_coll);
 }
 
 // The bounds p_min .. p_max against the cells: fills TriList with the triangle ids of the
 // cells they reach and returns 1, or returns 0 when they miss the box.
 // FUNCTION: LEGORACERS2 0x509d00
-int scAABBtree::Intersect(float* p_min, float* p_max)
+int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 {
 	TriList.m_unk0x0c = 0;
 	TriList.m_first = 0xffff;
 
-	float minX = p_min[0];
+	float minX = p_min.m_x;
 	if (minX > m_unk0xa8.m_x) {
 		return 0;
 	}
-	float maxX = p_max[0];
+	float maxX = p_max.m_x;
 	if (m_unk0x9c.m_x > maxX) {
 		return 0;
 	}
-	float minY = p_min[1];
+	float minY = p_min.m_y;
 	if (minY > m_unk0xa8.m_y) {
 		return 0;
 	}
-	float maxY = p_max[1];
+	float maxY = p_max.m_y;
 	if (m_unk0x9c.m_y > maxY) {
 		return 0;
 	}
-	float minZ = p_min[2];
+	float minZ = p_min.m_z;
 	if (minZ > m_unk0xa8.m_z) {
 		return 0;
 	}
-	float maxZ = p_max[2];
+	float maxZ = p_max.m_z;
 	if (m_unk0x9c.m_z > maxZ) {
 		return 0;
 	}
@@ -97,8 +98,8 @@ int scAABBtree::Intersect(float* p_min, float* p_max)
 	switch (m_unk0x94_mask) {
 	case 4: {
 		float c = m_unk0x18.m_x;
-		float hi = p_max[0];
-		float lo = p_min[0];
+		float hi = p_max.m_x;
+		float lo = p_min.m_x;
 		if (*m_unk0x00 == 0) {
 			TriList.InsertSortedArray(m_unk0x00 + 2, m_unk0x00[1]);
 			return 1;
@@ -120,8 +121,8 @@ int scAABBtree::Intersect(float* p_min, float* p_max)
 	}
 	case 2: {
 		float c = m_unk0x18.m_y;
-		float hi = p_max[1];
-		float lo = p_min[1];
+		float hi = p_max.m_y;
+		float lo = p_min.m_y;
 		if (*m_unk0x00 == 0) {
 			TriList.InsertSortedArray(m_unk0x00 + 2, m_unk0x00[1]);
 			return 1;
@@ -144,8 +145,8 @@ int scAABBtree::Intersect(float* p_min, float* p_max)
 	case 1: {
 		float c = m_unk0x18.m_y;
 		// UNSURE-INIT (KILLED-DEF-KEY)
-		float lo = 0.0f, hi = p_max[2];
-		lo = p_min[2];
+		float lo = 0.0f, hi = p_max.m_z;
+		lo = p_min.m_z;
 		if (*m_unk0x00 == 0) {
 			FUN_0050a300(m_unk0x00 + 1, &TriList);
 			return 1;
@@ -446,7 +447,7 @@ static inline int FUN_inline_Mask2D(const Vector& p_pos, float p_min1, float p_m
 // Two long axes: the same walk as Intersect with entries that carry two coordinates. p_c1 and
 // p_c2 are the root node's position.
 // FUNCTION: LEGORACERS2 0x50a470
-int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2)
+int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2) const
 {
 	if (*m_unk0x00 == 0) {
 		TriList.InsertSortedArray(m_unk0x00 + 2, m_unk0x00[1]);
@@ -473,7 +474,7 @@ int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_m
 			unsigned int hit = bits;
 			unsigned int visit = mask & hit;
 			if (visit != 0) {
-				float* off = m_unk0xb4[0];
+				const float* off = m_unk0xb4[0];
 				int scale = e->m_scale << 1;
 				sNodeEntry* out = g_unk0x700560.m_next;
 				unsigned short* child = &tree[node + 1];
@@ -603,7 +604,7 @@ static inline void FUN_inline_HcAddScaled(Vector* p_out, const Vector* p_off, fl
 // Three long axes: the same walk with entries that carry all three coordinates (the child offsets
 // are m_unk0x30, the box corners).
 // FUNCTION: LEGORACERS2 0x50a8b0
-int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz)
+int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz) const
 {
 	unsigned short* root = m_unk0x00;
 	if (*root == 0) {
@@ -630,7 +631,7 @@ int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_m
 			unsigned int both = hit & mask;
 			if (both != 0) {
 				int bit = 1;
-				Vector* off = m_unk0x30;
+				const Vector* off = m_unk0x30;
 				unsigned short* child = &m_unk0x00[e8->m_node + 1];
 				sNodeEntry* out = g_unk0x6ff540.m_next;
 				int scale = e8->m_scale << 1;
@@ -662,7 +663,7 @@ int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_m
 // Which children of a node at p_pos can reach the box p_x0 .. p_x1 etc.: a mask of the eight
 // octants (bit 0 = the low side on every axis).
 // FUNCTION: LEGORACERS2 0x50ab60
-unsigned int scAABBtree::FUN_0050ab60(float* p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1)
+unsigned int scAABBtree::FUN_0050ab60(float* p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1) const
 {
 	unsigned int mask = 0x1ff;
 	if (p_pos[0] < p_x0) {
@@ -685,7 +686,7 @@ unsigned int scAABBtree::FUN_0050ab60(float* p_pos, float p_x0, float p_x1, floa
 
 // One long axis: queues the children of the entry that reach p_lo .. p_hi.
 // FUNCTION: LEGORACERS2 0x50abf0
-void scAABBtree::Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue)
+void scAABBtree::Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue) const
 {
 	unsigned int mask = 7;
 	float x = p_entry->m_pos.m_x;
@@ -701,7 +702,7 @@ void scAABBtree::Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQ
 	if (mask != 0) {
 		int scale = p_entry->m_scale << 1;
 		unsigned short* child = &tree[p_entry->m_node + 1];
-		float* off = m_unk0xd4;
+		const float* off = m_unk0xd4;
 		float factor = 1.0f / (float) scale;
 		int bit = 1;
 		int k = 2;

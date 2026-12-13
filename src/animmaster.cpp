@@ -99,7 +99,7 @@ void cAnimMaster::SetupAllAnimsInSkeleton()
 {
 	char* list;
 	if (!m_animList) {
-		cFile file(m_owner->m_animFile, 0, 0);
+		cFile file(m_owner->m_animFile, tFileRead, 0);
 		int size = file.Size();
 		list = (char*) cMemorySystem::GetMemorySys()->GetMemory(size, "ANIMMASTER buffer");
 		file.Read(list, size, 1);
@@ -155,7 +155,7 @@ void cAnimMaster::FreeAllAnims()
 }
 
 // FUNCTION: LEGORACERS2 0x4c5560
-int cAnimMaster::FindAnimationID(const char* p_name, int p_unused)
+int cAnimMaster::FindAnimationID(char* p_name, int p_unused)
 {
 	String24 name(p_name);
 
@@ -169,7 +169,7 @@ int cAnimMaster::FindAnimationID(const char* p_name, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x4c55f0
-void cAnimMaster::InitAnimIntoSlot(const char* p_name, int p_track)
+void cAnimMaster::InitAnimIntoSlot(char* p_name, int p_track)
 {
 	cAnimPlayer* track = m_tracks[p_track];
 	int anim = FindAnimationID(p_name, 1);

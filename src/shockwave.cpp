@@ -29,8 +29,6 @@ const float cWeaponShockwave::m_ShockBuildTime = 3.0f;
 const float cWeaponShockwave::m_ShockFireTime = 4.0f;
 // GLOBAL: LEGORACERS2 0x533ab4
 const int cWeaponShockwave::m_TotalShocks = 8;
-// GLOBAL: LEGORACERS2 0x533b98
-const float g_unk0x533b98 = 1.01f;
 // (0x533b9c is annotated in contactresponse.cpp)
 const float g_unk0x533b9c = 0.06666667f;
 
@@ -46,10 +44,10 @@ cWeaponShockwave::cWeaponShockwave(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 // Plays the fire sound / sets up the voice with the usual parameters.
 inline void FUN_inline_SetupVoice(cSoundVoice*& p_voice)
 {
-	p_voice->VTable0x18(1.0f, 1.0f);
-	p_voice->VTable0x1c(1.0f);
-	p_voice->VTable0x08(0x140);
-	p_voice->VTable0x38();
+	p_voice->SetVol(1.0f, 1.0f);
+	p_voice->SetPitch(1.0f);
+	p_voice->SetFlags(0x140);
+	p_voice->StopSound();
 }
 
 // The texture member is passed by reference, so the sparks copy re-reads it after the store (REF-1 / CRP-1).
@@ -78,21 +76,21 @@ void cWeaponShockwave::InitialiseObject()
 		sm->SfxAddSound((sInitSoundEffect*) &SFXCharge, this, 0);
 		sm->SfxAddSound((sInitSoundEffect*) &SFXFire, this, 0);
 		sm->SfxAddSound((sInitSoundEffect*) &SFXRumble, this, 0);
-		m_unk0x6b0 = sm->VTable0x44(this, &SFXName1);
-		m_unk0x6b4 = sm->VTable0x44(this, &SFXName2);
-		m_unk0x6b8 = sm->VTable0x44(this, &SFXName3);
-		m_unk0x6b0->VTable0x18(1.0f, 1.0f);
-		m_unk0x6b0->VTable0x1c(1.0f);
-		m_unk0x6b0->VTable0x08(0x140);
-		m_unk0x6b0->VTable0x38();
-		m_unk0x6b4->VTable0x18(1.0f, 1.0f);
-		m_unk0x6b4->VTable0x1c(1.0f);
-		m_unk0x6b4->VTable0x08(0x140);
-		m_unk0x6b4->VTable0x38();
-		m_unk0x6b8->VTable0x18(1.0f, 1.0f);
-		m_unk0x6b8->VTable0x1c(1.0f);
-		m_unk0x6b8->VTable0x08(0x140);
-		m_unk0x6b8->VTable0x38();
+		m_unk0x6b0 = sm->SfxGetSound(this, &SFXName1);
+		m_unk0x6b4 = sm->SfxGetSound(this, &SFXName2);
+		m_unk0x6b8 = sm->SfxGetSound(this, &SFXName3);
+		m_unk0x6b0->SetVol(1.0f, 1.0f);
+		m_unk0x6b0->SetPitch(1.0f);
+		m_unk0x6b0->SetFlags(0x140);
+		m_unk0x6b0->StopSound();
+		m_unk0x6b4->SetVol(1.0f, 1.0f);
+		m_unk0x6b4->SetPitch(1.0f);
+		m_unk0x6b4->SetFlags(0x140);
+		m_unk0x6b4->StopSound();
+		m_unk0x6b8->SetVol(1.0f, 1.0f);
+		m_unk0x6b8->SetPitch(1.0f);
+		m_unk0x6b8->SetFlags(0x140);
+		m_unk0x6b8->StopSound();
 	}
 
 	cWeapon::InitialiseObject();
@@ -108,9 +106,9 @@ void cWeaponShockwave::ShutDownObject()
 {
 	cWeapon::ShutDownObject();
 	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
-	sm->VTable0x3c(m_unk0x6b8);
-	sm->VTable0x3c(m_unk0x6b4);
-	sm->VTable0x3c(m_unk0x6b0);
+	sm->SfxRemoveSound(m_unk0x6b8);
+	sm->SfxRemoveSound(m_unk0x6b4);
+	sm->SfxRemoveSound(m_unk0x6b0);
 	gpRenderer->UnloadTexture(m_unk0x5b0, 1);
 	m_ring.Shutdown();
 	m_sparks.Shutdown();
@@ -126,7 +124,7 @@ void cWeaponShockwave::UseWeapon()
 	m_unk0x6a4 = 0;
 	m_unk0x6a8 = 0;
 	m_unk0x6ac = 0;
-	m_unk0x6b0->VTable0x34();
+	m_unk0x6b0->StartSound();
 }
 
 // FUNCTION: LEGORACERS2 0x48a2b0
@@ -172,8 +170,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 				}
 			}
 
-			float shrink = m_unk0x6a0;
-			m_unk0x6a0 = shrink * g_unk0x533b98;
+			m_unk0x6a0 *= 1.01f;
 			m_sparks.Update(m_unk0x6a4, m_ShockBuildTime);
 			if (m_unk0x6a4 >= m_ShockBuildTime) {
 				m_unk0x188 = 3;
@@ -191,7 +188,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 				cBGRA spark(0xffffff00);
 				((cExplosionManager*) g_unk0x55449c->m_pExplosionManager)->InitiateScreenFlash(spark, (Vector*) &pos, 2.0f, 500.0f);
 				m_sparks.Shutdown();
-				m_unk0x6b4->VTable0x34();
+				m_unk0x6b4->StartSound();
 				break;
 			}
 
@@ -205,11 +202,10 @@ int cWeaponShockwave::UpdateObject(float p_time)
 				}
 			}
 
-			float shrink = m_unk0x6a0;
-			m_unk0x6a0 = shrink * g_unk0x533b98;
+			m_unk0x6a0 *= 1.01f;
 			if (m_unk0x6ac < m_TotalShocks) {
 				if (m_unk0x6ac == 2) {
-					m_unk0x6b8->VTable0x34();
+					m_unk0x6b8->StartSound();
 				}
 
 				m_unk0x6a8 = p_time + m_unk0x6a8;
@@ -293,8 +289,8 @@ void cShockwaveRing::Initialise()
 	m_mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_tex, 0, 3);
 
-	m_mesh->FUN_inline_SetVertices(cRenderer::Instance()->VTable0x44(9, 0x63, 1, 1));
-	m_mesh->FUN_inline_SetIndices(cRenderer::Instance()->VTable0x100(tTriangleListPrimitive, 0x180));
+	m_mesh->FUN_inline_SetVertices(cRenderer::Instance()->CreateVertexBuffer(9, 0x63, 1, 1));
+	m_mesh->FUN_inline_SetIndices(cRenderer::Instance()->CreatePrimitiveBuffer(tTriangleListPrimitive, 0x180));
 	FillRingVertexBuffer((cShockVB*) m_mesh->FUN_inline_GetVertices(), 1.0f, 1.0f, 0, 0);
 	if (m_mesh->FUN_inline_GetIndices()->Open(0, 0, 1) == 1) {
 		int base = 0;
@@ -316,7 +312,7 @@ void cShockwaveRing::Initialise()
 		m_mesh->FUN_inline_GetIndices()->Close(1, 1);
 	}
 
-	cRenderer::Instance()->VTable0x48(*m_mesh);
+	cRenderer::Instance()->FinaliseRenderGroup(*m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x48aa00
@@ -339,9 +335,9 @@ void cShockwaveRing::RenderDirectly(void* p_a)
 	float level = entry->m_unk0x10;
 	gpRenderer->GetMaterial(m_material)->m_emissive = sMaterialColourValue(level, level, 0.0f, level);
 
-	gpRenderer->VTable0x2c(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), &entry->m_unk0x00);
-	gpRenderer->VTable0x3c(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, lights);
-	gpRenderer->VTable0x4c(*m_mesh);
+	gpRenderer->SetWorldMatrix(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), &entry->m_unk0x00);
+	gpRenderer->SetupLights(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, lights);
+	gpRenderer->ProcessAndRenderGeometry(*m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x48ab40
@@ -359,15 +355,15 @@ void cShockwaveRing::Shutdown()
 
 // Builds the ring's strip of 33 columns of 3 vertices, each column displaced by the noise table.
 // FUNCTION: LEGORACERS2 0x48ab80
-void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_radius, float p_height, int p_lockFlags, unsigned int p_angle)
+void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_radius, float p_height, int p_lockFlags, int p_angle)
 {
 	float half = p_height * 0.5f;
 	p_height = half;
 	float step = -((half + half) * 0.5f);
 	p_angle &= 0xff;
-	p_vb->VTable0x1c(p_lockFlags);
-	if (p_vb->VTable0x04(0, 0, 1, 0) == 1) {
-		p_vb->VTable0x4c(0);
+	p_vb->SetDirectAccess(p_lockFlags);
+	if (p_vb->Open(0, 0, 1, 0) == 1) {
+		p_vb->SetVertex(0);
 		float uv[2];
 		uv[0] = 0.0f;
 		for (int i = 0x21; i != 0; i--) {
@@ -383,9 +379,9 @@ void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_radius, float 
 			float y = p_height;
 			for (int layer = 3; layer != 0; layer--) {
 				pos.m_y = y;
-				p_vb->VTable0x78(&pos);
-				p_vb->VTable0x90(0, uv);
-				p_vb->VTable0x50();
+				p_vb->SetVector(&pos);
+				p_vb->SetTextureCoord(0, uv);
+				p_vb->SetNextVertex();
 				y += step;
 				uv[1] += 0.5f;
 			}
@@ -394,14 +390,14 @@ void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_radius, float 
 			p_angle = (p_angle + 8) & 0xff;
 		}
 
-		p_vb->VTable0x08(1);
+		p_vb->Close(1);
 	}
 
-	p_vb->VTable0x1c(0);
+	p_vb->SetDirectAccess(0);
 }
 
 // FUNCTION: LEGORACERS2 0x48ad00
-void cShockwaveRing::Render(float p_radius, float p_height, float p_size, unsigned int p_angle, const Vector* p_pos)
+void cShockwaveRing::Render(float p_radius, float p_height, float p_size, int p_angle, const Vector* p_pos)
 {
 	float size = p_size * 0.5f;
 	sShockRingEntry* entry = &m_entries[m_count];
@@ -415,7 +411,7 @@ void cShockwaveRing::Render(float p_radius, float p_height, float p_size, unsign
 	entry->m_unk0x00 = *p_pos;
 	entry->m_unk0x18 = p_height;
 	int depth = gpRenderer->GetZOrder((Vector*) p_pos);
-	gpRenderer->m_caches[0]->VTable0x00(4, entry, this, depth);
+	gpRenderer->m_caches[0]->Add(4, entry, this, depth);
 	m_count++;
 }
 
@@ -545,7 +541,7 @@ void cShockwaveParticles::Render(const Vector* p_pos)
 	m_unk0x400 = *p_pos;
 	int z = gpRenderer->GetZOrder(&m_unk0x400);
 	cRenderer* view = gpRenderer;
-	view->m_caches[0]->VTable0x00(4, 0, this, z);
+	view->m_caches[0]->Add(4, 0, this, z);
 }
 
 // The node offset update of 0x48b330.
@@ -563,14 +559,14 @@ void cShockwaveParticles::RenderDirectly(void* p_a)
 	cParticle** node = m_nodes;
 	delta -= m_unk0x40c;
 	if (m_count > 0) {
-		gpRenderer->VTable0x124(5);
-		gpRenderer->VTable0x144(m_tex, (*node)->m_transparency, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
+		gpRenderer->SetRenderPipeline(5);
+		gpRenderer->SetupParticleRendering(m_tex, (*node)->m_transparency, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 		for (int i = 0; i < m_count; i++, node++) {
 			FUN_inline_SparkMove(&(*node)->m_position, delta);
-			gpRenderer->VTable0x148(**node);
+			gpRenderer->RenderParticle(**node);
 		}
 
-		gpRenderer->VTable0x124(6);
+		gpRenderer->SetRenderPipeline(6);
 	}
 
 	m_unk0x40c = delta;

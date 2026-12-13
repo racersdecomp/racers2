@@ -52,6 +52,9 @@ struct sTextBoxSpeaker;
 extern sTextBoxSpeaker g_textBoxSpeakers[];
 #define g_unk0x543730 ((int*) ((char*) g_textBoxSpeakers + 8))
 
+// Kind of prompt for the first StartNPCText. PS2 names the type; the enumerators are ours.
+enum eNPCTextType { tNPCText0 = 0, tNPCText1 = 1, tNPCText2 = 2, tNPCText3 = 3, tNPCText4 = 4 };
+
 // SIZE 0x70
 // VTABLE: LEGORACERS2 0x532628
 class cNPCTextManager : public cObject {
@@ -64,15 +67,10 @@ public:
 	int UpdateObject(float p_time);                      // VTable0x18: slot 6 (0x45fa80)
 
 	void SetTimerSpeed(float p_speed);
-	void StartNPCText(unsigned int p_flags, int p_kind, float p_time, int p_arg);
-	void StartNPCText(int p_id, const char* p_key, float p_time, int p_arg);
-	// The bonus games pass the key as a name (its characters are at offset 0).
-	void StartNPCText(int p_id, const String24& p_key, float p_time, int p_arg)
-	{
-		StartNPCText(p_id, (const char*) &p_key, p_time, p_arg);
-	}
-	void StartNPCText(int p_id, int p_textId, float p_time, int p_arg);
-	void RemoveNPCText(int p_id);
+	void StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p_time, int p_arg);
+	void StartNPCText(eNPCType p_id, const String24& p_key, float p_time, int p_arg);
+	void StartNPCText(eNPCType p_id, int p_textId, float p_time, int p_arg);
+	void RemoveNPCText(eNPCType p_id);
 	void RemoveNPCText();
 	int* GetNPCList(int p_speaker, int& p_count);       // does not use this
 	unsigned int GetJibberMask(int p_speaker);             // does not use this

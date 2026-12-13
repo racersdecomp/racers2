@@ -470,7 +470,7 @@ void cLegoMiniFig::ForceMinifigPosition(const Vector& p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x44f820
-void cLegoMiniFig::DoSeatPositionThing(const Vector* p_pos)
+void cLegoMiniFig::DoSeatPositionThing(Vector* p_pos)
 {
 	Quaternion rot = *m_unk0x5c->GetOrientation();
 	sUnk0x53e3c0Entry* entry = &FUN_inline_MiniFigTable()->m_entries[m_unk0x5c->m_unk0x58];
@@ -479,8 +479,8 @@ void cLegoMiniFig::DoSeatPositionThing(const Vector* p_pos)
 	off.FUN_inline_Set(0.0f, 0.2f, -0.1f);
 	pos += off;
 	Matrix matrix;
-	matrix.FUN_004a4d30(rot);
-	pos.FUN_004a4e00(matrix);
+	matrix = rot;
+	pos *= matrix;
 	if (!p_pos) {
 		p_pos = m_unk0x5c->GetPosition();
 	}
@@ -646,7 +646,7 @@ void cLegoMiniFig::ModeDriving(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x44fe60
-void cLegoMiniFig::TellMiniFigAboutCarHit(const Vector* p_vec)
+void cLegoMiniFig::TellMiniFigAboutCarHit(Vector* p_vec)
 {
 	Vector dir = *p_vec;
 	if (dir.m_z > 0.0f) {
@@ -711,7 +711,7 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 		anim->SetManualBlend(weight);
 	}
 	else if (m_unk0x138 < m_unk0x13c) {
-		const char* name = m_unk0x140;
+		char* name = m_unk0x140;
 		if (name) {
 			m_unk0x140 = 0;
 			SetNextBuilderAnim(name, 1.0f, 0);
@@ -755,7 +755,7 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x450300
-void cLegoMiniFig::SetNextBuilderAnim(const char* p_name, float p_speed, int p_headMode)
+void cLegoMiniFig::SetNextBuilderAnim(char* p_name, float p_speed, int p_headMode)
 {
 	if (m_unk0x138 <= MF_BuilderAnimTime) {
 		m_unk0x140 = p_name;
@@ -833,7 +833,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 	m_unk0x64->FUN_inline_Body()->SetPos(&pos);
 	Quaternion rot = *m_unk0x5c->GetOrientation();
 	Matrix matrix;
-	matrix.FUN_004a4d30(rot);
+	matrix = rot;
 	Vector dir;
 	dir.FUN_inline_Set(matrix.m_m[0][2], 0.0f, matrix.m_m[2][2]);
 	if (dir.m_x == 0.0f && dir.m_z == 0.0f) {
@@ -941,7 +941,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 			}
 
 			Matrix matrix;
-			matrix.FUN_004a4d30(m_unk0x64->m_pRenderObject->m_rot);
+			matrix = m_unk0x64->m_pRenderObject->m_rot;
 			Vector dir;
 			dir.FUN_inline_Set(matrix.m_m[0][1], matrix.m_m[1][1], matrix.m_m[2][1]);
 			if (dir.m_y > 0.25f) {
@@ -1082,16 +1082,16 @@ void cLegoMiniFig::SetupLegodudeFootsteps()
 	static sInitSoundEffect Step2("MFStep2", "game data\\sounds\\footstep\\grass05.vag", *owner);
 	sound->SfxAddSound(&Step1, m_unk0x64, 0);
 	sound->SfxAddSound(&Step2, m_unk0x64, 0);
-	steps->m_voices[0] = sound->VTable0x44(m_unk0x64, &String24("MFStep1"));
-	steps->m_voices[1] = sound->VTable0x44(m_unk0x64, &String24("MFStep2"));
-	steps->m_voices[0]->VTable0x18(volume, volume);
-	steps->m_voices[0]->VTable0x1c(1.0f);
-	steps->m_voices[0]->VTable0x08(0x80);
-	steps->m_voices[0]->VTable0x38();
-	steps->m_voices[1]->VTable0x18(volume, volume);
-	steps->m_voices[1]->VTable0x1c(1.0f);
-	steps->m_voices[1]->VTable0x08(0x80);
-	steps->m_voices[1]->VTable0x38();
+	steps->m_voices[0] = sound->SfxGetSound(m_unk0x64, &String24("MFStep1"));
+	steps->m_voices[1] = sound->SfxGetSound(m_unk0x64, &String24("MFStep2"));
+	steps->m_voices[0]->SetVol(volume, volume);
+	steps->m_voices[0]->SetPitch(1.0f);
+	steps->m_voices[0]->SetFlags(0x80);
+	steps->m_voices[0]->StopSound();
+	steps->m_voices[1]->SetVol(volume, volume);
+	steps->m_voices[1]->SetPitch(1.0f);
+	steps->m_voices[1]->SetFlags(0x80);
+	steps->m_voices[1]->StopSound();
 	steps->m_numVoices = 2;
 	steps->m_numSteps = 2;
 	steps->m_steps[0].m_unk0x00 = 6.0f;
@@ -1107,8 +1107,8 @@ void cLegoMiniFig::ShutdownFootsteps()
 {
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	sSkelFootsteps* steps = &m_unk0x64->m_footsteps;
-	sound->VTable0x3c(steps->m_voices[1]);
-	sound->VTable0x3c(steps->m_voices[0]);
+	sound->SfxRemoveSound(steps->m_voices[1]);
+	sound->SfxRemoveSound(steps->m_voices[0]);
 }
 
 // FUNCTION: LEGORACERS2 0x451250
@@ -1313,20 +1313,20 @@ void cLegoSkeleton::FUN_00451800(float p_speed)
 			cController* record = gpControlInterface->GetController(car, 0, 0, 1);
 			if (record) {
 				cInputDevice* device = record->GetRealDevice();
-				if (device && device->VTable0x24()) {
-					device->VTable0x2c(0.5f);
-					device->VTable0x30(0.0f);
+				if (device && device->IsAForceFeedbackDevice()) {
+					device->ApplySpring(0.5f);
+					device->ApplyFriction(0.0f);
 					cLegoRacer* owner = m_unk0x39c->m_unk0x5c;
 					cInputDevice* effect = owner->m_unk0x1ec.m_device;
 					if (effect) {
 						if (owner->m_unk0x194 <= 0.0f) {
-							effect->VTable0x54();
+							effect->RemoveSinePeriodic();
 							owner->m_unk0x1ec.m_sinePlaying = 0;
 							return;
 						}
 
 						if (!owner->m_unk0x1ec.m_sinePlaying) {
-							effect->VTable0x38(100.0f, 0.5f);
+							effect->ApplySinePeriodic(100.0f, 0.5f);
 							owner->m_unk0x1ec.m_sinePlaying = 1;
 						}
 					}

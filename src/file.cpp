@@ -18,7 +18,7 @@ BOOL cFile::OpenFileForReading(const char* p_name)
 {
 	const char* name = p_name;
 
-	if (g_unk0x549b58 && !cApplication::GetApp()->VTable0x14() && !stricmp("GameData.dat", p_name)) {
+	if (g_unk0x549b58 && !cApplication::GetApp()->IsEditor() && !stricmp("GameData.dat", p_name)) {
 		m_compressed = TRUE;
 		name = "GameData.gtc";
 		g_unk0x549b58 = 0;
@@ -121,7 +121,7 @@ cCompressedChunkCache::cCompressedChunkCache()
 	m_buffer = NULL;
 
 	if (cFile::UserFunc_GetFileSysMode() >= 2) {
-		cFile file(gCompressInfName, 0, 0);
+		cFile file(gCompressInfName, tFileRead, 0);
 		m_numChunks = file.Size() / sizeof(sCompressedChunkInfo);
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		m_chunks = (sCompressedChunkInfo*) mm->GetMemory(file.Size(), "sCompressedChunkInfo array");

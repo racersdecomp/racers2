@@ -14,7 +14,7 @@
 cCollisionObject* g_unk0x6fd5bc46[0x80];
 
 // GLOBAL: LEGORACERS2 0x6fd7bc
-Vector* g_unk0x6fd7bcnz;
+const Vector* g_unk0x6fd7bcnz;
 
 // GLOBAL: LEGORACERS2 0x6fd7c0
 int g_unk0x6fd7c00a;
@@ -24,7 +24,7 @@ int g_unk0x6fd7c00a;
 int g_unk0x6fd7c40w[0x200];
 
 // GLOBAL: LEGORACERS2 0x6fdfc4
-Vector* g_unk0x6fdfc49y;
+const Vector* g_unk0x6fdfc49y;
 
 // GLOBAL: LEGORACERS2 0x6fdfcc
 void* g_unk0x6fdfcc0;
@@ -203,7 +203,7 @@ void scPartitionerStatic::Intersect(scPartitionerMobile* p_broadPhase)
 }
 
 // FUNCTION: LEGORACERS2 0x5088f0
-int scPartitionerStatic::RayIntersect(scPartitionerInfo* p_unused, Vector* p_from, Vector* p_to, void* p_c)
+int scPartitionerStatic::RayIntersect(scPartitionerInfo* p_unused, const Vector* p_from, const Vector* p_to, void* p_c)
 {
 	g_unk0x6fdfd00v = this;
 	g_unk0x6fdfc49y = p_from;
@@ -343,9 +343,9 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 		sContact* contact = &m_contacts[i];
 		contact->m_shapeA = m_a->FUN_inline_GetShape();
 		contact->m_shapeB = m_b->FUN_inline_GetShape();
-		contact->m_unk0x0c.FUN_004a4e00(m_a->m_placement.m_rot);
-		contact->m_unk0x18.FUN_004a4e00(m_a->m_placement.m_rot);
-		contact->m_unk0x00.FUN_004a4e00(m_a->m_placement.m_rot);
+		contact->m_unk0x0c *= m_a->m_placement.m_rot;
+		contact->m_unk0x18 *= m_a->m_placement.m_rot;
+		contact->m_unk0x00 *= m_a->m_placement.m_rot;
 	}
 
 	return 1;
@@ -363,13 +363,13 @@ int scCollisionManager::ShapeBoxRayIntersect(scShape* p_shape, scOBox* p_templat
 	scOBox box = *p_template;
 	scPhysics* xf = &buffer->m_rel;
 
-	box.m_centre.FUN_004a4e00(xf->m_rot);
+	box.m_centre *= xf->m_rot;
 	box.m_centre.m_x += xf->m_pos.m_x;
 	box.m_centre.m_y += xf->m_pos.m_y;
 	box.m_centre.m_z += xf->m_pos.m_z;
-	box.m_axis[0].FUN_004a4e00(xf->m_rot);
-	box.m_axis[1].FUN_004a4e00(xf->m_rot);
-	box.m_axis[2].FUN_004a4e00(xf->m_rot);
+	box.m_axis[0] *= xf->m_rot;
+	box.m_axis[1] *= xf->m_rot;
+	box.m_axis[2] *= xf->m_rot;
 
 	if (!p_shape->ShapeBoxRayIntersect(box, *out)) {
 		return 0;

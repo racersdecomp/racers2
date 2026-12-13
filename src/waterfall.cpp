@@ -73,7 +73,7 @@ void cWaterFall::InitialiseObject()
 	}
 
 	FindWaterfallEdges(m_desc.m_mode);
-	m_unk0x4d8 = cApplication::GetApp()->VTable0x14();
+	m_unk0x4d8 = cApplication::GetApp()->IsEditor();
 }
 
 // FUNCTION: LEGORACERS2 0x4ce5f0
@@ -189,11 +189,11 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 		int bestIndex = 0;
 		cWaterFallVertices* vertices = (cWaterFallVertices*) model->m_groups->m_meshes->m_pVertexBuffer;
 		Matrix matrix;
-		matrix.FUN_004a4d30(m_target->m_pRenderObject->m_rot);
+		matrix = m_target->m_pRenderObject->m_rot;
 		float bestLength = 0.0f;
 		cObject* target = m_target;
 		Vector offset = target->m_pRenderObject->m_pos;
-		int count = vertices->VTable0x30();
+		int count = vertices->GetNumVertices();
 		m_numPoints = 0;
 		m_minY = 2147483648.0f;
 
@@ -207,10 +207,10 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 			}
 		}
 
-		if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
+		if (vertices->Open(0, 0, 1, 0) == 1) {
 			sWaterFallPoint* points = m_points;
 			for (i = 0; i < count; i++) {
-				float y = vertices->VTable0x54(i)[1];
+				float y = vertices->GetVector(i)[1];
 				if (y < m_minY) {
 					m_minY = y;
 				}
@@ -218,10 +218,10 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 
 			for (i = 0; i < count; i++) {
 				if (m_numPoints < 0x10) {
-					if (FUN_inline_AbsBits(m_minY - vertices->VTable0x54(i)[1]) < 0.05f) {
+					if (FUN_inline_AbsBits(m_minY - vertices->GetVector(i)[1]) < 0.05f) {
 						int j;
 						for (j = 0; j < m_numPoints; j++) {
-							float* w = vertices->VTable0x54(i);
+							float* w = vertices->GetVector(i);
 							if (FUN_inline_AbsBits(w[0] - points[j].m_pos.m_x) <= 0.0001f &&
 								FUN_inline_AbsBits(w[1] - points[j].m_pos.m_y) <= 0.0001f &&
 								FUN_inline_AbsBits(w[2] - points[j].m_pos.m_z) <= 0.0001f) {
@@ -230,8 +230,8 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 						}
 
 						if (j == m_numPoints) {
-							points[m_numPoints].m_pos = *(Vector*) vertices->VTable0x54(i);
-							dir = *(Vector*) vertices->VTable0x5c(i);
+							points[m_numPoints].m_pos = *(Vector*) vertices->GetVector(i);
+							dir = *(Vector*) vertices->GetNormal(i);
 							dir.m_y = 0.0f;
 							if (dir.m_z * dir.m_z + dir.m_x * dir.m_x > 0.01f) {
 								dir.Normalise();
@@ -288,8 +288,8 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 			max.m_z = -2147483648.0f;
 			for (i = 0; i < m_numPoints; i++) {
 				sWaterFallPoint* point = &points[i];
-				point->m_pos.FUN_004a4e00(matrix);
-				point->m_dir.FUN_004a4e00(matrix);
+				point->m_pos *= matrix;
+				point->m_dir *= matrix;
 				point->m_pos.m_x = offset.m_x + point->m_pos.m_x;
 				point->m_pos.m_y = offset.m_y + point->m_pos.m_y;
 				point->m_pos.m_z = offset.m_z + point->m_pos.m_z;
@@ -329,7 +329,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 			ext += Vector(2.0f, 4.0f, 2.0f);
 			m_radius = ext.GetLength();
 			m_centre += max;
-			vertices->VTable0x08(0);
+			vertices->Close(0);
 		}
 
 		float length = FMAX(FMIN(m_length, 50.0f), 10.0f);
@@ -371,33 +371,33 @@ void cWaterFall::UpdateModel()
 	case 0:
 		deltaU = m_desc.m_scroll[0];
 		deltaV = m_desc.m_scroll[1];
-		offset = vertices->VTable0x48();
+		offset = vertices->GetTextureCoordsOffset();
 		break;
 	case 1:
 		deltaU = m_desc.m_scroll[0];
 		deltaV = m_desc.m_scroll[1];
-		offset = vertices->VTable0x48() + 4;
+		offset = vertices->GetTextureCoordsOffset() + 4;
 		break;
 	case 2:
 		deltaU = -m_desc.m_scroll[0];
 		deltaV = -m_desc.m_scroll[1];
-		offset = vertices->VTable0x48();
+		offset = vertices->GetTextureCoordsOffset();
 		break;
 	case 3:
 		deltaU = -m_desc.m_scroll[0];
 		deltaV = -m_desc.m_scroll[1];
-		offset = vertices->VTable0x48() + 4;
+		offset = vertices->GetTextureCoordsOffset() + 4;
 		break;
 	}
 
 	FUN_inline_WfWrap(m_scrollU, deltaU);
 	FUN_inline_WfWrap(m_scrollV, deltaV);
 
-	if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
-		float* data = (float*) (vertices->VTable0x38(0) + offset);
-		int stride = vertices->VTable0x2c();
-		if (vertices->VTable0x34() > 1) {
-			int n = vertices->VTable0x30();
+	if (vertices->Open(0, 0, 1, 0) == 1) {
+		float* data = (float*) (vertices->GetVertexOffset(0) + offset);
+		int stride = vertices->GetVertexSize();
+		if (vertices->GetNumTextureCoords() > 1) {
+			int n = vertices->GetNumVertices();
 			for (int i = 0; i < n; i++) {
 				data[0] = data[0] + deltaU;
 				data[2] = data[2] + deltaV;
@@ -405,14 +405,14 @@ void cWaterFall::UpdateModel()
 			}
 		}
 		else {
-			int n = vertices->VTable0x30();
+			int n = vertices->GetNumVertices();
 			for (int i = 0; i < n; i++) {
 				data[0] = data[0] + deltaU;
 				data = (float*) ((char*) data + stride);
 			}
 		}
 
-		vertices->VTable0x08(1);
+		vertices->Close(1);
 	}
 }
 
@@ -700,7 +700,7 @@ void cWaterFall::Render()
 			}
 
 			cRenderer* renderer = gpRenderer;
-			renderer->m_caches[0]->VTable0x00(5, 0, this, detail);
+			renderer->m_caches[0]->Add(5, 0, this, detail);
 		}
 	}
 }
@@ -708,33 +708,33 @@ void cWaterFall::Render()
 // FUNCTION: LEGORACERS2 0x4cfcf0
 void cWaterFall::RenderDirectly(void* p_a)
 {
-	gpRenderer->VTable0x124(5);
-	gpRenderer->VTable0x144(m_texSmoke, 2, 1.0f, 1.0f);
+	gpRenderer->SetRenderPipeline(5);
+	gpRenderer->SetupParticleRendering(m_texSmoke, 2, 1.0f, 1.0f);
 
 	int i;
 	cParticle** particle = m_drops;
 	for (i = 0; i < m_numDrops; i++, particle++) {
 		if (*particle) {
-			gpRenderer->VTable0x148(**particle);
+			gpRenderer->RenderParticle(**particle);
 		}
 	}
 
 	particle = m_spray;
 	for (i = 0; i < m_numSpray; i++, particle++) {
 		if (*particle) {
-			gpRenderer->VTable0x148(**particle);
+			gpRenderer->RenderParticle(**particle);
 		}
 	}
 
-	gpRenderer->VTable0x144(m_texDrop, 2, 1.0f, 1.0f);
+	gpRenderer->SetupParticleRendering(m_texDrop, 2, 1.0f, 1.0f);
 	particle = m_splash;
 	for (i = 0; i < m_numSplash; i++, particle++) {
 		if (*particle) {
-			gpRenderer->VTable0x148(**particle);
+			gpRenderer->RenderParticle(**particle);
 		}
 	}
 
-	gpRenderer->VTable0x124(6);
+	gpRenderer->SetRenderPipeline(6);
 }
 
 // VTABLE: LEGORACERS2 0x536958
@@ -793,7 +793,7 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 		}
 
 		Matrix matrix;
-		matrix.FUN_004a4d30(*rot);
+		matrix = *rot;
 		// The emission direction is the rotation's z axis (column 2).
 		m_velocity.FUN_inline_Set(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
 		m_velocity *= m_desc.m_unk0x6c;
@@ -976,21 +976,21 @@ void cSteamPoint::Render()
 
 		int detail = gpRenderer->GetZOrder(&m_desc.m_pos);
 		cRenderer* renderer = gpRenderer;
-		renderer->m_caches[0]->VTable0x00(5, 0, this, detail);
+		renderer->m_caches[0]->Add(5, 0, this, detail);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4d0940
 void cSteamPoint::RenderDirectly(void* p_a)
 {
-	gpRenderer->VTable0x124(5);
-	gpRenderer->VTable0x144(m_texture, 2, 1.0f, 1.0f);
+	gpRenderer->SetRenderPipeline(5);
+	gpRenderer->SetupParticleRendering(m_texture, 2, 1.0f, 1.0f);
 	cParticle** particle = m_particles;
 	int i = 0;
 	if (0 < m_numParticles) {
 		do {
 			if (*particle) {
-				gpRenderer->VTable0x148(**particle);
+				gpRenderer->RenderParticle(**particle);
 			}
 
 			i++;
@@ -998,12 +998,12 @@ void cSteamPoint::RenderDirectly(void* p_a)
 		} while (i < m_numParticles);
 	}
 
-	gpRenderer->VTable0x124(6);
+	gpRenderer->SetRenderPipeline(6);
 }
 
 // Attaches the point to the physics part of another object, at an offset.
 // FUNCTION: LEGORACERS2 0x4d09d0
-void cSteamPoint::AttachToObject(cAtomPhysics* p_object, const Vector& p_offset)
+void cSteamPoint::AttachToObject(cAtomPhysics* p_object, Vector& p_offset)
 {
 	m_attached = p_object;
 	m_desc.m_offset = p_offset;
@@ -1017,8 +1017,8 @@ void cSteamPoint::UpdatePosAndOri()
 	Quaternion* rot = m_attached->GetRot();
 	*pos = m_desc.m_offset;
 	Matrix matrix;
-	matrix.FUN_004a4d30(*rot);
-	pos->FUN_004a4e00(matrix);
+	matrix = *rot;
+	*pos *= matrix;
 	Vector* attachedPos = m_attached->GetPos();
 	pos->m_x = attachedPos->m_x + pos->m_x;
 	pos->m_y = attachedPos->m_y + pos->m_y;
@@ -1026,8 +1026,8 @@ void cSteamPoint::UpdatePosAndOri()
 	m_centre = *pos;
 	Vector* velocity = &m_velocity;
 	*velocity = m_velocity2;
-	matrix.FUN_004a4d30(*rot);
-	velocity->FUN_004a4e00(matrix);
+	matrix = *rot;
+	*velocity *= matrix;
 	*velocity *= m_desc.m_unk0x6c;
 }
 

@@ -28,7 +28,7 @@ public:
 	int UpdateObject(float p_time); // VTable0x18
 	// FUNCTION: LEGORACERS2 0x48db80
 	int GetObjectSize() { return sizeof(cWeaponStealth); }
-	float GetVersionNumber();
+	float GetVersionNumber() const;
 	void ActivateWeapon(cLegoRacer* p_a);
 	void UseWeapon();
 	void DeactivateWeapon();

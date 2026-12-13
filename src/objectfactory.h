@@ -30,7 +30,7 @@ public:
 
 	void Register(cObjectFactory* p_factory);                   // add
 	cObjectFactory* GetClassRegistration(const char* p_name);               // find
-	cObject* ObjectFactory(const char* p_name, int p_a, sObjectDesc* p_desc, int p_fatal); // create
+	cObject* ObjectFactory(const String24& p_name, int p_a, sObjectDesc* p_desc, int p_fatal); // create
 
 	static cObjectFactory* s_factories[80];
 	static unsigned int s_count;

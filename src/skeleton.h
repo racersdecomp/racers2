@@ -28,7 +28,7 @@ public:
 class cUnk0x4f5d60 {
 public:
 	virtual void VTable0x00();
-	virtual int VTable0x04(cUnk0x284* p_object);
+	virtual int SkeletalPreRender(cUnk0x284* p_object);
 
 	static cUnk0x4f5d60* GetPlatformSpecificAccelerator();
 };
@@ -97,7 +97,7 @@ public:
 
 	void SetSkeletonDisplayOff(int p_on);
 	void RefreshSkeletonForNewFrame();
-	void SetExternalForce(const Vector& p_vec);
+	void SetExternalForce(Vector& p_vec);
 	void FUN_004c2770(float p_angle);
 	void HeadOverride(int p_a);
 	void GetHeadPosAndOrient(Vector& p_pos, Quaternion& p_rot);

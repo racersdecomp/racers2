@@ -52,8 +52,8 @@ void cPauseMode::ProcessPause()
 	}
 
 	gpControlInterface->FUN_004b8f40(1);
-	cSoundInterface::GetSoundSystem(1)->VTable0x2c(1);
-	gpInputSystem->VTable0x00(0);
+	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(1);
+	gpInputSystem->SwitchAllForceFeedback(0);
 	m_paused = 1;
 }
 
@@ -69,8 +69,8 @@ void cPauseMode::ProcessUnpause()
 	gpControlInterface->FUN_004b8f40(0);
 
 	if (m_unpauseArg) {
-		cSoundInterface::GetSoundSystem(1)->VTable0x2c(0);
-		gpInputSystem->VTable0x00(1);
+		cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
+		gpInputSystem->SwitchAllForceFeedback(1);
 	}
 
 	m_paused = 0;
@@ -95,10 +95,10 @@ void cPauseMode::UpdatePauseMode()
 		m_time = now;
 
 		if (m_listener) {
-			m_listener->VTable0x10(dt);
+			m_listener->UpdatePauseMode(dt);
 		}
 
-		cSoundInterface::GetSoundSystem(1)->VTable0x1c(FUN_inline_GetFrameTimer()->m_ticks);
+		cSoundInterface::GetSoundSystem(1)->UpdateSoundSystem(FUN_inline_GetFrameTimer()->m_ticks);
 	}
 }
 
@@ -137,19 +137,19 @@ void cPauseMode::CleanupPossiblePauseLock()
 }
 
 // FUNCTION: LEGORACERS2 0x4bb980
-void cPauseModeController::FUN_004bb980()
+void cPauseModeController::Initialise()
 {
 	gPauseMode.RegisterPMController(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4bb990
-void cPauseModeController::FUN_004bb990()
+void cPauseModeController::ShutDown()
 {
 	gPauseMode.UnregisterPMController(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4bb9a0
-void cPauseModeController::FUN_004bb9a0(cObject* p_a)
+void cPauseModeController::BeginPauseMode(cObject* p_a)
 {
 	m_unk0x04 = p_a;
 }

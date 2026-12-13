@@ -99,7 +99,7 @@ void FUN_004f91b0(float* p_max, float* p_point)
 }
 
 // FUNCTION: LEGORACERS2 0x4f91f0
-Vector* scShape::GetPmin(Vector* p_out)
+Vector* scShape::GetPmin(Vector* p_out) const
 {
 	Vector min;
 	min.m_x = 1e8f;
@@ -132,7 +132,7 @@ Vector* scShape::GetPmin(Vector* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4f9340
-Vector* scShape::GetPmax(Vector* p_out)
+Vector* scShape::GetPmax(Vector* p_out) const
 {
 	Vector max;
 	max.m_x = -1e8f;
@@ -256,13 +256,13 @@ int scShape::Intersect(scShape* p_other)
 			do {
 				scPhysics* rel = &pCollisionManager->m_rel;
 				local = *box;
-				local.m_centre.FUN_004a4e00(rel->m_rot);
+				local.m_centre *= rel->m_rot;
 				local.m_centre.m_x += rel->m_pos.m_x;
 				local.m_centre.m_y += rel->m_pos.m_y;
 				local.m_centre.m_z += rel->m_pos.m_z;
-				local.m_axis[0].FUN_004a4e00(rel->m_rot);
-				local.m_axis[1].FUN_004a4e00(rel->m_rot);
-				local.m_axis[2].FUN_004a4e00(rel->m_rot);
+				local.m_axis[0] *= rel->m_rot;
+				local.m_axis[1] *= rel->m_rot;
+				local.m_axis[2] *= rel->m_rot;
 				if (Intersect(local)) {
 					result = 1;
 				}
@@ -330,7 +330,7 @@ int scShape::Intersect(scSphere& p_sphere)
 		scOBox* b = m_unk0x0c;
 		scOBox* end = b + m_unk0x14;
 		for (; b != end; b++) {
-			if (b->Intersect((float*) &p_sphere, 0)) {
+			if (b->Intersect(p_sphere, 0)) {
 				result = 1;
 			}
 		}
@@ -344,7 +344,7 @@ int scShape::Intersect(scSphere& p_sphere)
 		hits.m_unk0x2c0[0] = -1;
 		hits.m_unk0x2c0[1] = -1;
 		hits.m_unk0x2c0[2] = -1;
-		if (m_unk0x00 ? m_unk0x00->Intersect((float*) &p_sphere, &hits) : m_unk0x04->Intersect((float*) &p_sphere, (int) &hits)) {
+		if (m_unk0x00 ? m_unk0x00->Intersect(p_sphere, hits) : m_unk0x04->Intersect(p_sphere, hits)) {
 			result = 1;
 			int* count = &pCollisionManager->m_count;
 			scCollisionManager* buf = pCollisionManager;
@@ -449,7 +449,7 @@ int scShape::Intersect(scOBox& p_box)
 		sUnk0x14* s = m_unk0x08;
 		sUnk0x14* end = s + m_unk0x10;
 		for (; s != end; s++) {
-			if (p_box.Intersect((float*) s, 1)) {
+			if (p_box.Intersect(*(scSphere*) s, 1)) {
 				result = 1;
 			}
 		}
@@ -473,7 +473,7 @@ int scShape::Intersect(scOBox& p_box)
 		hits.m_unk0x2c0[0] = -1;
 		hits.m_unk0x2c0[1] = -1;
 		hits.m_unk0x2c0[2] = -1;
-		if (m_unk0x00 ? m_unk0x00->Intersect(p_box, &hits) : m_unk0x04->Intersect(p_box, hits)) {
+		if (m_unk0x00 ? m_unk0x00->Intersect(p_box, hits) : m_unk0x04->Intersect(p_box, hits)) {
 			result = 1;
 			int* count = &pCollisionManager->m_count;
 			scCollisionManager* buf = pCollisionManager;
@@ -536,7 +536,7 @@ int scShape::Intersect(scOBox& p_box)
 
 // Ray test against the spheres and the hull.
 // FUNCTION: LEGORACERS2 0x4fa210
-int scShape::RayIntersect(Vector& p_start, Vector& p_dir, sUnk0x4d81b0& p_out)
+int scShape::RayIntersect(const Vector& p_start, const Vector& p_dir, sUnk0x4d81b0& p_out)
 {
 	int hit = 0;
 	int i = 0;
@@ -552,7 +552,7 @@ int scShape::RayIntersect(Vector& p_start, Vector& p_dir, sUnk0x4d81b0& p_out)
 	if (m_unk0x00 != 0 || m_unk0x04 != 0) {
 		int childHit;
 		if (m_unk0x00) {
-			childHit = m_unk0x00->RayIntersect(&p_start, &p_dir, *((sUnk0x50b380*) &p_out));
+			childHit = m_unk0x00->RayIntersect(p_start, p_dir, *((sUnk0x50b380*) &p_out));
 		}
 		else {
 			childHit = m_unk0x04->RayIntersect((float*) &p_start, (float*) &p_dir, *((sRayHit*) &p_out));
@@ -622,7 +622,7 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 		hi.m_x += ex;
 		hi.m_y += ey;
 		hi.m_z += ez;
-		if (m_unk0x00->Intersect((float*) &lo, (float*) &hi) && m_unk0x00->m_mesh.RayIntersect(box, &sweep, &p_out, TriList)) {
+		if (m_unk0x00->Intersect(lo, hi) && m_unk0x00->m_mesh.RayIntersect(*(const Vector*) box, sweep, &p_out, TriList)) {
 			hit = 1;
 		}
 	}
@@ -630,7 +630,7 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 	if (m_unk0x04 != 0) {
 		scSphere probe;
 		FUN_inline_SweepSphere(&probe, &p_box.m_centre, dir, &p_box);
-		if (m_unk0x04->Intersect(&probe) && m_unk0x04->m_mesh.RayIntersect(box, &sweep, &p_out)) {
+		if (m_unk0x04->Intersect(probe) && m_unk0x04->m_mesh.RayIntersect(*(const Vector*) box, sweep, &p_out)) {
 			return 1;
 		}
 	}

@@ -24,12 +24,12 @@ struct sUnk0x684Item {
 // (virtual 0x14), +0x330 receives the summed push.
 class cUnk0x684PosSource {
 public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual Vector* VTable0x14(); // position
+	virtual void IsMobile();
+	virtual void GetPhysicsGroup();
+	virtual void CanBePutToSleep();
+	virtual void GetSurfacePropsAtPos();
+	virtual void CollisionEffectCallBack();
+	virtual Vector* GetPos(); // position
 };
 
 struct sUnk0x684Car {
@@ -62,7 +62,7 @@ public:
 
 	void Update(float p_time); // update (not decompiled)
 	void StartGlobalShake(float p_a, float p_b, float p_c);
-	void MakeAShake(int p_kind, const Vector& p_pos, float p_a, float p_b, float p_c, float p_d);
+	void MakeAShake(int p_kind, Vector& p_pos, float p_a, float p_b, float p_c, float p_d);
 	sUnk0x684Item* GetNextShake();   // allocate an entry, NULL when full
 	void StopAShake(int p_index);  // remove an entry (the last one takes its place)
 

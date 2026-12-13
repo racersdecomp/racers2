@@ -74,7 +74,7 @@ void cEffectCameraShaker::Update(float p_time)
 					Vector push;
 					if (item->m_kind >= 3 && item->m_kind <= 4) {
 						Vector d = item->m_pos;
-						Vector* pos = car->m_unk0x58.VTable0x14();
+						Vector* pos = car->m_unk0x58.GetPos();
 						d -= *pos;
 						float dist = ((const sShakerVec&) d).LengthSqZyx();
 						dist = (float) sqrt(dist);
@@ -100,7 +100,7 @@ void cEffectCameraShaker::Update(float p_time)
 						cController* record = gpControlInterface->GetController(kart, 0, 0, 1);
 						if (record) {
 							cInputDevice* device = record->GetRealDevice();
-							if (device && device->VTable0x24()) {
+							if (device && device->IsAForceFeedbackDevice()) {
 								if (p_time + item->m_unk0x14 == item->m_unk0x10) {
 									cInputDevice* rumble = kart->m_unk0x1f0;
 									float life = item->m_unk0x10;
@@ -115,7 +115,7 @@ void cEffectCameraShaker::Update(float p_time)
 												t = 1.0f;
 											}
 
-											rumble->VTable0x40(FSUB(80.0f, t * 40.0f), t, life);
+											rumble->ApplyRumble(FSUB(80.0f, t * 40.0f), t, life);
 										}
 									}
 								}
@@ -148,7 +148,7 @@ void cEffectCameraShaker::StartGlobalShake(float p_a, float p_b, float p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x470000
-void cEffectCameraShaker::MakeAShake(int p_kind, const Vector& p_pos, float p_a, float p_b, float p_c, float p_d)
+void cEffectCameraShaker::MakeAShake(int p_kind, Vector& p_pos, float p_a, float p_b, float p_c, float p_d)
 {
 	sUnk0x684Item* item = GetNextShake();
 	if (item) {

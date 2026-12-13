@@ -111,7 +111,7 @@ void cMemorySystem::SetEngineShutDown()
 }
 
 // FUNCTION: LEGORACERS2 0x4a4050
-void* cMemorySystem::GetMemory(size_t p_size, const char* p_tag)
+void* cMemorySystem::GetMemory(size_t p_size, char* p_tag)
 {
 	if (m_useCrt) {
 		return malloc(p_size);
@@ -122,7 +122,7 @@ void* cMemorySystem::GetMemory(size_t p_size, const char* p_tag)
 	size_t size = (p_size + 15) & ~15;
 	void* ptr = InternalMalloc(size, 1);
 
-	if (cApplication::GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->IsEditor()) {
 		if (!ptr) {
 			Fatal("Out of memory");
 		}
@@ -137,7 +137,7 @@ void* cMemorySystem::GetMemory(size_t p_size, const char* p_tag)
 }
 
 // FUNCTION: LEGORACERS2 0x4a40d0
-void* cMemorySystem::GetMemoryHigh(size_t p_size, const char* p_tag)
+void* cMemorySystem::GetMemoryHigh(size_t p_size, char* p_tag)
 {
 	if (m_useCrt) {
 		return malloc(p_size);
@@ -148,7 +148,7 @@ void* cMemorySystem::GetMemoryHigh(size_t p_size, const char* p_tag)
 	size_t size = (p_size + 15) & ~15;
 	void* ptr = InternalMalloc(size, 0);
 
-	if (cApplication::GetApp()->VTable0x14()) {
+	if (cApplication::GetApp()->IsEditor()) {
 		if (!ptr) {
 			Fatal("Out of memory");
 		}
@@ -188,7 +188,7 @@ void operator delete(void* p_ptr)
 }
 
 // FUNCTION: LEGORACERS2 0x4a41d0
-void* cMemorySystem::InternalMalloc(unsigned int p_size, int p_front)
+void* cMemorySystem::InternalMalloc(unsigned int p_size, unsigned int p_front)
 {
 	unsigned int units = ((p_size + 15) >> 4) + 1;
 	sMemBlock* block;

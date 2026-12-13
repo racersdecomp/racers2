@@ -364,11 +364,11 @@ int cDial::Update(int* p_changed, sEdgeControlData* p_input)
 		SetDotPosition();
 		if (m_flags & 1) {
 			cMenuSound* sound = (cMenuSound*) cSoundInterface::GetSoundSystem(1);
-			sound->VTable0x68(m_value, m_value);
+			sound->CdSetVol(m_value, m_value);
 		}
 		if (m_flags & 2) {
 			cMenuSound* sound = (cMenuSound*) cSoundInterface::GetSoundSystem(1);
-			sound->VTable0x20(m_value, m_value);
+			sound->MasterSetVolume(m_value, m_value);
 		}
 		*p_changed = 3;
 	}
@@ -503,7 +503,7 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	m_shown = p_value;
 	m_speed = (1.0f / c_sliderSpeedDiv) * p_step;
 	m_dragging = 0;
-	m_labels = (const char*) p_labels;
+	m_labels = (char*) p_labels;
 
 	cOverlayTextureManager* table = g_unk0x554488;
 	sOverlayProps desc;

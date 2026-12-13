@@ -82,7 +82,7 @@ inline int FUN_inline_LoadTexture(const char* p_name)
 
 inline void FUN_inline_Probe(const char* p_name, int* p_found)
 {
-	cFile(p_name, 0, p_found);
+	cFile(p_name, tFileRead, p_found);
 }
 
 // The original stops expanding the nested cTextureBlend constructor inside `new cRenderGroup` (it calls 0x43b860 in
@@ -90,6 +90,13 @@ inline void FUN_inline_Probe(const char* p_name, int* p_found)
 // clamps / min-max below give; the real sites are not identified (rep3 2026-12-08 removed the code-neutral
 // clamp / min-max helpers that stood in for them; the height-map pixels already go through the real
 // cTGABitmap::GetMipMapData(0), rep2).
+// match-only INLINE-PAD: the `!= 0` wrapper InitialiseObject was matched with (PS2 has only the virtual
+// cApplication::IsEditor; one more inline site here).
+static inline int FUN_inline_IsEditor()
+{
+	return cApplication::GetApp()->IsEditor() != 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::InitialiseObject()
 {
@@ -103,7 +110,7 @@ void cTerrain2::InitialiseObject()
 		m_unk0x4a08->FUN_inline_SetMaterial(m_unk0x4a0c);
 
 		int load = 1;
-		if (cApplication::GetApp()->IsEditor()) {
+		if (FUN_inline_IsEditor()) {
 			load = 0;
 		}
 
@@ -157,7 +164,7 @@ void cTerrain2::InitialiseObject()
 			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
 			body = cObject::m_pPhysicsObject;
 			m_unk0x4a80 = shell;
-			body->m_pCollObject = FUN_004b9810((int) shell, body);
+			body->m_pCollObject = FUN_004b9810((cCollisionShell*) shell, body);
 			cObject::UpdateCollObjectPosition();
 
 			sFileName occName;
@@ -272,7 +279,7 @@ void cTerrain2::InitialiseObject()
 			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
 			body = cObject::m_pPhysicsObject;
 			m_unk0x4a80 = shell;
-			body->m_pCollObject = FUN_004b9810((int) shell, body);
+			body->m_pCollObject = FUN_004b9810((cCollisionShell*) shell, body);
 			cObject::UpdateCollObjectPosition();
 
 			sFileName occName;
@@ -343,7 +350,7 @@ void cTerrain2::ShutDownObject()
 			Fatal("Terrain should have a collision shell.");
 		}
 
-		FUN_004b9870(&cObject::m_pPhysicsObject->m_pCollObject);
+		FUN_004b9870(cObject::m_pPhysicsObject->m_pCollObject);
 		FUN_004b9890(&m_unk0x4a80);
 		int* link = (int*) &m_meshes[1].m_mesh.m_pPrimitiveBuffer;
 		int i = 0xff;
@@ -440,7 +447,7 @@ cTerrain2::~cTerrain2()
 }
 
 // FUNCTION: LEGORACERS2 0x4c9260
-void cTerrain2::CalcSurfaceNormal(Vector& p_out, unsigned int p_x, int p_y)
+void cTerrain2::CalcSurfaceNormal(Vector& p_out, int p_x, int p_y)
 {
 	sTerrainPoint* point = m_points + (m_width * p_y + p_x);
 	unsigned int centre = point->m_height;
@@ -811,32 +818,32 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	int rows = ((m_height / 16) / 8) + 1;
 	sTerrainMeshSlot* slot = m_meshes;
 	int indexCount = (cols * 2 + 1) * (rows - 1) - 1;
-	cPrimitiveBuffer* ib = gpRenderer->VTable0x100(tTriangleStripPrimitive, indexCount);
+	cPrimitiveBuffer* ib = gpRenderer->CreatePrimitiveBuffer(tTriangleStripPrimitive, indexCount);
 	unsigned short* indices = (unsigned short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(indexCount * 2, "Temp Mip4Accel PrimBuffer");
 
 	int written = 0;
 	unsigned short* p = indices;
-	int lo = 0;
-	int hi = cols;
+	int v0 = 0;
+	int v1 = cols;
 	for (a = rows >> 1; a > 0; a--) {
 		for (int i = 0; i < cols; i++) {
-			*p++ = (short) lo;
-			lo++;
-			*p++ = (short) hi;
-			hi++;
+			*p++ = (short) v0;
+			v0++;
+			*p++ = (short) v1;
+			v1++;
 			written += 2;
 		}
 
 		*p = p[-1];
 		p++;
 		written++;
-		hi = (hi - 1) & 0xffff;
-		lo = (cols + hi) & 0xffff;
+		v0 = (unsigned short) (v1 - 1);
+		v1 = (unsigned short) (v0 + cols);
 		for (int j = 0; j < cols; j++) {
-			*p++ = (short) hi;
-			hi--;
-			*p++ = (short) lo;
-			lo--;
+			*p++ = (short) v0;
+			v0--;
+			*p++ = (short) v1;
+			v1--;
 			written += 2;
 		}
 
@@ -846,8 +853,8 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 			written++;
 		}
 
-		lo = (lo + 1) & 0xffff;
-		hi = (cols + lo) & 0xffff;
+		v0 = (unsigned short) (v1 + 1);
+		v1 = (unsigned short) (v0 + cols);
 	}
 
 	if (written != indexCount) {
@@ -894,7 +901,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		int material = m_unk0x4a10;
 		slot->m_mesh.m_material = material;
 		cRenderGroup* mesh = &slot->m_mesh;
-		mesh->m_pVertexBuffer = gpRenderer->VTable0x44(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
+		mesh->m_pVertexBuffer = gpRenderer->CreateVertexBuffer(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0);
 		mesh->m_pPrimitiveBuffer = ib;
 		mesh->FUN_inline_GetLayers()->m_effects = 0;
 		mesh->FUN_inline_GetLayers()->m_numEffects = 0;
@@ -976,7 +983,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		}
 
 		vb->Close(1);
-		gpRenderer->VTable0x48(*mesh);
+		gpRenderer->FinaliseRenderGroup(*mesh);
 		slot++;
 	}
 
@@ -1411,7 +1418,7 @@ const float g_terrain2Base = 68.0f;
 // FUNCTION: LEGORACERS2 0x4cb530
 void cTerrain2::SetupDynamicMipDists()
 {
-	float size = gpRenderer->VTable0x58(max(m_scaleX, m_scaleZ), 1.0f);
+	float size = gpRenderer->GetProjectedSize(max(m_scaleX, m_scaleZ), 1.0f);
 	int detail = gpRenderer->m_detailLevel;
 	float scale;
 	if (detail >= 8) {
@@ -1616,7 +1623,7 @@ void cTerrain2::ApplyOffsetHeights()
 	int size = m_width * m_height * 2;
 	m_unk0x4a88 = (unsigned short*) cMemorySystem::GetMemorySys()->GetMemory(size, "Terrain Mod Data");
 	int result = 1;
-	cFile file(path.m_name, 0, &result);
+	cFile file(path.m_name, tFileRead, &result);
 	if (result != 0) {
 		file.Read(m_unk0x4a88, size, 1);
 		int x = 0;
@@ -1638,7 +1645,7 @@ void cTerrain2::ApplyOffsetHeights()
 		}
 	}
 	else {
-		if (cApplication::GetApp()->VTable0x14() != 0) {
+		if (FUN_inline_IsEditor() != 0) {
 			unsigned short* p = m_unk0x4a88;
 			int x = 0;
 			if (m_width > 0) {
@@ -1658,7 +1665,7 @@ void cTerrain2::ApplyOffsetHeights()
 		}
 	}
 
-	if (cApplication::GetApp()->VTable0x14() == 0) {
+	if (FUN_inline_IsEditor() == 0) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->FreeMemory(m_unk0x4a88);
 		m_unk0x4a88 = 0;
@@ -1753,7 +1760,7 @@ void cTerrain2::WriteTerrainData()
 	int levelData[4];
 	sFileName path;
 	m_dir.GetFileName(path, "TerrData.tdf");
-	cFile file(path.m_name, 1, 0);
+	cFile file(path.m_name, tFileWrite, 0);
 
 	int magic = 0x31464454;
 	file.Write(&magic, 4);
@@ -1858,7 +1865,7 @@ void cTerrain2::ReadTerrainData()
 	}
 	sFileName path;
 	m_dir.GetFileName(path, "TerrData.tdf");
-	cFile file(path.m_name, 0, 0);
+	cFile file(path.m_name, tFileRead, 0);
 
 	int magic = 0;
 	file.Read(&magic, 4, 1);

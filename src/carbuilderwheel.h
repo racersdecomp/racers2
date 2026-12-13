@@ -53,6 +53,7 @@ extern char g_unk0x553888[];
 class cLegoBrickUtils {
 public:
 	static cLegoBrickObject* CreateALegoBrick(); // 0x403fd0 (PS2 cLegoBrickUtils::CreateALegoBrick)
+	void DestroyALegoBrick(cLegoBrickObject*); // PS2 (no PC body; return type assumed)
 };
 
 

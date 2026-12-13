@@ -477,7 +477,7 @@ void vzPhysics::Transform(Vector& p_vector, Matrix& p_matrix)
 	p_vector.m_x = m_scale.m_x * p_vector.m_x;
 	p_vector.m_y = m_scale.m_y * p_vector.m_y;
 	p_vector.m_z = m_scale.m_z * p_vector.m_z;
-	p_vector.FUN_004a4e00(m_rotation);
+	p_vector *= m_rotation;
 	p_vector.m_x = p_vector.m_x + m_translation.m_x;
 	p_vector.m_y = m_translation.m_y + p_vector.m_y;
 	p_vector.m_z = m_translation.m_z + p_vector.m_z;
@@ -503,7 +503,7 @@ void vzPhysics::Transform(Vector* p_vector)
 	p_vector->m_x = m_scale.m_x * p_vector->m_x;
 	p_vector->m_y = m_scale.m_y * p_vector->m_y;
 	p_vector->m_z = m_scale.m_z * p_vector->m_z;
-	p_vector->FUN_004a4e00(m_rotation);
+	*p_vector *= m_rotation;
 	p_vector->m_x = p_vector->m_x + m_translation.m_x;
 	p_vector->m_y = m_translation.m_y + p_vector->m_y;
 	p_vector->m_z = m_translation.m_z + p_vector->m_z;

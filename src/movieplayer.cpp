@@ -27,12 +27,12 @@ cGmMoviePlayer* GetVideoPlayer()
 // Play the movie: clear the buffers, switch the memory manager to the C runtime allocator while the
 // graph runs, play, switch back and clear the buffers again.
 // FUNCTION: LEGORACERS2 0x49a3e0
-void cGmMoviePlayer::VTable0x00(const char* p_name, int p_loop)
+void cGmMoviePlayer::PlayVideo(const char* p_name, int p_loop)
 {
 	int i;
 	for (i = 4; i > 0; i--) {
-		gpRenderer->VTable0x20(7);
-		gpRenderer->VTable0x24();
+		gpRenderer->EraseBackSurface(7);
+		gpRenderer->DisplayBackSurface();
 	}
 
 	g_display.FUN_004e1e60(-1);
@@ -42,7 +42,7 @@ void cGmMoviePlayer::VTable0x00(const char* p_name, int p_loop)
 	cMemorySystem::GetMemorySys()->m_useCrt = 0;
 
 	for (i = 4; i > 0; i--) {
-		gpRenderer->VTable0x20(7);
-		gpRenderer->VTable0x24();
+		gpRenderer->EraseBackSurface(7);
+		gpRenderer->DisplayBackSurface();
 	}
 }

@@ -313,10 +313,10 @@ public:
 	void PickLegs(int p_a);
 	void PickExpression(int p_a);
 	void PickFace(int p_a);
-	void SetNextBuilderAnim(const char* p_name, float p_a, int p_b);
+	void SetNextBuilderAnim(char* p_name, float p_a, int p_b);
 	void ChangeMiniFigMode(int p_state);
 	void ForceMinifigPosition(const Vector& p_pos);
-	void DoSeatPositionThing(const Vector* p_pos);
+	void DoSeatPositionThing(Vector* p_pos);
 	void PositionFigHead();
 	void ModeInitDriving();
 	void ModeDriving(float p_time);
@@ -326,7 +326,7 @@ public:
 	void ModeInitCarBuilder();
 	void ModeInitOnFoot();
 	void ModeInitStanding();
-	void TellMiniFigAboutCarHit(const Vector* p_vec);
+	void TellMiniFigAboutCarHit(Vector* p_vec);
 	void ModeInitNoAnimation();
 	void ModeStanding(float p_time);
 	void MakeTheMiniFigLookSomewhereInteresting();
@@ -388,7 +388,7 @@ public:
 	char m_unk0x130[0x138 - 0x130]; // 0x130
 	float m_unk0x138;             // 0x138
 	float m_unk0x13c;             // 0x13c
-	const char* m_unk0x140;       // 0x140
+	char* m_unk0x140;             // 0x140
 	int m_unk0x144;               // 0x144
 	int m_unk0x148;               // 0x148
 	int m_unk0x14c;               // 0x14c
@@ -405,6 +405,8 @@ public:
 	cTextureBlend m_unk0x180;          // 0x180
 	int m_unk0x188;               // 0x188
 	Vector m_unk0x18c;             // 0x18c
+	void SetForcedMaterial(int); // PS2 (no PC body; return type assumed)
+	void SetForcedTexture(cTextureBlend&); // PS2 (no PC body; return type assumed)
 };
 
 #endif // MINIFIG_H

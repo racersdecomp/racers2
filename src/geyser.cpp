@@ -251,7 +251,7 @@ void cGeyserObject::Render()
 {
 	if (pParticles[0] != 0) {
 		int distance = gpRenderer->GetZOrder(&m_pos);
-		cRenderer::Instance()->m_caches[0]->VTable0x00(4, 0, this, distance);
+		cRenderer::Instance()->m_caches[0]->Add(4, 0, this, distance);
 	}
 }
 
@@ -261,20 +261,20 @@ void cGeyserObject::RenderDirectly(void* p_a)
 	int first = 0;
 
 	if (pParticles[0] != 0) {
-		cRenderer::Instance()->VTable0x124(5);
+		cRenderer::Instance()->SetRenderPipeline(5);
 		for (int i = 0; i < 0x80; i++) {
 			cParticle* node = pParticles[i];
 			if (node != 0 && node->m_userFloats[1] > 0.0f) {
 				if (!first) {
-					cRenderer::Instance()->VTable0x14c(*node);
+					cRenderer::Instance()->RenderParticleSetup(*node);
 					first = 1;
 				}
 				else {
-					cRenderer::Instance()->VTable0x148(*node);
+					cRenderer::Instance()->RenderParticle(*node);
 				}
 			}
 		}
-		cRenderer::Instance()->VTable0x124(6);
+		cRenderer::Instance()->SetRenderPipeline(6);
 	}
 }
 

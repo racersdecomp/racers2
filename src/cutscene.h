@@ -67,16 +67,16 @@ struct sCutscenePlaced {
 // slot 0x24 the rotation.
 class cCutsceneNodeInner {
 public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20(Vector* p_pos);
-	virtual void VTable0x24(Quaternion* p_rot);
+	virtual void IsMobile();
+	virtual void GetPhysicsGroup();
+	virtual void CanBePutToSleep();
+	virtual void GetSurfacePropsAtPos();
+	virtual void CollisionEffectCallBack();
+	virtual void GetPos();
+	virtual void GetMatrix();
+	virtual void GetRot();
+	virtual void SetPos(Vector* p_pos);
+	virtual void SetRot(Quaternion* p_rot);
 };
 
 class cCutsceneNode : public cObject {
@@ -130,8 +130,8 @@ extern const float g_unk0x52f2f0;
 class cEventList : public cObject {
 public:
 	static cEventList* GetEventList(const char* p_name); // 0x47f990 (PS2 cEventList::GetEventList)
-	static void Destroy(const char* p_name); // 0x47f910 (PS2 cEventList::Destroy)
-	static cEventList* Create(const char* p_name); // 0x47f820 (PS2 cEventList::Create)
+	static void Destroy(sFileName& p_name); // 0x47f910 (PS2 cEventList::Destroy)
+	static cEventList* Create(sFileName& p_name); // 0x47f820 (PS2 cEventList::Create)
 	static char m_Keyword[0x40]; // PS2 cEventList::m_Keyword (0x572f28)
 	// PS2 cEventList::m_pListsLoaded (0x572e1c). The PC identifier is UNVERIFIED: the VC6 .bss walk
 	// hashes the decorated name, and ?m_pListsLoaded@cEventList@@2PAPAV1@A gives bucket 0x327, which
@@ -244,6 +244,8 @@ public:
 	String24 m_unk0xac0;               // 0xac0
 	int m_unk0xad8;                   // 0xad8
 	int m_unk0xadc;                   // 0xadc
+	void Barf(); // PS2 (no PC body; return type assumed)
+	int GetSecondaryKeyword(); // PS2 (no PC body; return type assumed)
 };
 
 

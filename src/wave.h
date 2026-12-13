@@ -30,8 +30,8 @@ public:
 	}
 	virtual ~cWave() {} // 0x47aed0, shared by all the subclasses
 
-	virtual float VTable0x04(float p_time) = 0;   // value at p_time (stores the phase)
-	virtual float VTable0x08(float p_offset) = 0; // value at the stored phase + p_offset
+	virtual float Evaluate(float p_time) = 0;   // value at p_time (stores the phase)
+	virtual float PhaseEvaluate(float p_offset) = 0; // value at the stored phase + p_offset
 
 	// Stores and returns frac(p_time * m_frequency + m_phase).
 	float FUN_inline_SetPhase(float p_time)
@@ -52,40 +52,40 @@ public:
 class cWaveSine : public cWave {
 public:
 	cWaveSine(const sWaveDesc* p_desc) : cWave(p_desc) {}
-	float VTable0x04(float p_time);
-	float VTable0x08(float p_offset);
+	float Evaluate(float p_time);
+	float PhaseEvaluate(float p_offset);
 };
 
 // VTABLE: LEGORACERS2 0x533168
 class cWaveTriangle : public cWave {
 public:
 	cWaveTriangle(const sWaveDesc* p_desc) : cWave(p_desc) {}
-	float VTable0x04(float p_time);
-	float VTable0x08(float p_offset);
+	float Evaluate(float p_time);
+	float PhaseEvaluate(float p_offset);
 };
 
 // VTABLE: LEGORACERS2 0x53315c
 class cWaveSquare : public cWave {
 public:
 	cWaveSquare(const sWaveDesc* p_desc) : cWave(p_desc) {}
-	float VTable0x04(float p_time);
-	float VTable0x08(float p_offset);
+	float Evaluate(float p_time);
+	float PhaseEvaluate(float p_offset);
 };
 
 // VTABLE: LEGORACERS2 0x533150
 class cWaveSawUp : public cWave {
 public:
 	cWaveSawUp(const sWaveDesc* p_desc) : cWave(p_desc) {}
-	float VTable0x04(float p_time);
-	float VTable0x08(float p_offset);
+	float Evaluate(float p_time);
+	float PhaseEvaluate(float p_offset);
 };
 
 // VTABLE: LEGORACERS2 0x533144
 class cWaveSawDown : public cWave {
 public:
 	cWaveSawDown(const sWaveDesc* p_desc) : cWave(p_desc) {}
-	float VTable0x04(float p_time);
-	float VTable0x08(float p_offset);
+	float Evaluate(float p_time);
+	float PhaseEvaluate(float p_offset);
 };
 
 // Sine scaled by a random value in [0, 1).
@@ -93,8 +93,8 @@ public:
 class cWaveNoisySine : public cWave {
 public:
 	cWaveNoisySine(const sWaveDesc* p_desc) : cWave(p_desc) {}
-	float VTable0x04(float p_time);
-	float VTable0x08(float p_offset);
+	float Evaluate(float p_time);
+	float PhaseEvaluate(float p_offset);
 };
 
 cWave* FUN_0047ad80(const sWaveDesc* p_desc);

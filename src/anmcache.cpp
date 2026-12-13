@@ -58,7 +58,7 @@ cAnimHandler::~cAnimHandler()
 }
 
 // FUNCTION: LEGORACERS2 0x4f64d0
-int cAnimHandler::SetupAnimation(const char* p_path, const String24* p_name, int p_load)
+int cAnimHandler::SetupAnimation(char* p_path, String24* p_name, int p_load)
 {
 	int i;
 	sAnmEntry* entry = m_entries;
@@ -110,7 +110,7 @@ void cAnimHandler::ActivateAnim(int p_index)
 	strcpy(fileName + strlen(fileName), entry->m_name.m_name);
 	strcpy(fileName + strlen(fileName), ".bsa");
 
-	cFile file(fileName, 0, 0);
+	cFile file(fileName, tFileRead, 0);
 	int size = file.Size();
 
 	sAnmHeader* header = (sAnmHeader*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0x20, "ANM Header");

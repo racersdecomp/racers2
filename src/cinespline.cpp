@@ -24,8 +24,8 @@ Vector* cCinematicSpline::GetPoint(float p_t)
 void cCinematicSpline::SetLastCPPosition()
 {
 	int n = m_unk0x00->m_count;
-	Matrix m = *m_unk0x20->VTable0x18();
-	Vector pos = *m_unk0x20->VTable0x14();
+	Matrix m = *m_unk0x20->GetMatrix();
+	Vector pos = *m_unk0x20->GetPos();
 	sCineSpline* spline = m_unk0x00;
 	int last = n - 1;
 	pos.m_y += 2.0f;

@@ -62,25 +62,25 @@ cApplication* cApplication::GetApp()
 // 0x49a7a0: compiler-generated destructor thunk for GameApp, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x49a7b0
-int cLegoRacer2Application::memGetMaxMallocs()
+int cLegoRacer2Application::memGetMaxMallocs() const
 {
 	return 0x6d60;
 }
 
 // FUNCTION: LEGORACERS2 0x49a7c0
-int cLegoRacer2Application::GetMaxcObjects()
+int cLegoRacer2Application::GetMaxcObjects() const
 {
 	return 1500;
 }
 
 // FUNCTION: LEGORACERS2 0x49a7d0
-const char* cLegoRacer2Application::GetAppName()
+const char* cLegoRacer2Application::GetAppName() const
 {
 	return "LEGO Racers 2";
 }
 
 // FUNCTION: LEGORACERS2 0x49a7e0
-int cLegoRacer2Application::memGetHeapSize()
+int cLegoRacer2Application::memGetHeapSize() const
 {
 	return 0x1900000;
 }
@@ -225,7 +225,7 @@ int cFile::UserFunc_GetFileSysMode()
 }
 
 // FUNCTION: LEGORACERS2 0x49adb0
-float cLegoRacer2Application::GetVersionNumber()
+float cLegoRacer2Application::GetVersionNumber() const
 {
 	return 0.901f;
 }
@@ -245,8 +245,8 @@ void TimeBar_UserFunc_SetParams(float& p_size, int& p_unk, sFileName& p_name)
 
 
 // FUNCTION: LEGORACERS2 0x49ae10
-cLegoWorld::cLegoWorld(const char* p_name)
-	: cWorld(*(const sFileName*) p_name), m_numRecords(0), pLayerManager(NULL), m_numObjects(0),
+cLegoWorld::cLegoWorld(sFileName& p_name)
+	: cWorld(p_name), m_numRecords(0), pLayerManager(NULL), m_numObjects(0),
 	  NumLayerMasksLoaded(0)
 {
 }
@@ -274,7 +274,7 @@ void cLegoWorld::InitialiseObject()
 	sGmWorldRecord* layerRecord;
 	int layerDescSize;
 
-	cFile file(m_fileName.m_name, 0, 0);
+	cFile file(m_fileName.m_name, tFileRead, 0);
 	int fileSize = file.Size();
 
 	sprintf(s_tag, "Loading world %s", m_fileName.m_name);
@@ -341,7 +341,7 @@ void cLegoWorld::InitialiseObject()
 	cMemorySystem::GetMemorySys()->FreeMemory(data);
 
 	pLayerManager = (cLayerManager*) g_objectFactoryList.ObjectFactory(
-		layerRecord->m_header.m_name.m_name,
+		layerRecord->m_header.m_name,
 		layerDescSize,
 		layerDesc,
 		1
@@ -383,7 +383,7 @@ void cLegoWorld::LoadLayerMask(const String24& p_name, int p_a)
 		mask.m_bits[j] = 0;
 	}
 
-	pLayerManager->GetLayerMask(p_name.m_name, mask);
+	pLayerManager->GetLayerMask(p_name, mask);
 
 	if (mask.IsLayerOn(0xfd) != p_a) {
 		mask.FlipLayer(0xfd);
@@ -394,7 +394,7 @@ void cLegoWorld::LoadLayerMask(const String24& p_name, int p_a)
 
 		unsigned char layer = desc->m_flags >> 5;
 		if (mask.IsLayerOn(layer)) {
-			const char* name = m_records[i]->m_header.m_name.m_name;
+			const String24& name = m_records[i]->m_header.m_name;
 			m_objects[m_numObjects] = g_objectFactoryList.ObjectFactory(
 				name,
 				m_records[i]->m_descSize,
@@ -473,7 +473,7 @@ void cLegoWorld::InitialiseGameObjects(float p_from, float p_to)
 			mask.m_bits[j] = 0;
 		}
 
-		pLayerManager->GetLayerMask(frame->m_name.m_name, mask);
+		pLayerManager->GetLayerMask(frame->m_name, mask);
 
 		if (mask.IsLayerOn(0xfd) != frame->m_unk0x20) {
 			mask.FlipLayer(0xfd);
@@ -506,7 +506,7 @@ void cLegoWorld::ShutdownGameObjects()
 			mask.m_bits[j] = 0;
 		}
 
-		pLayerManager->GetLayerMask(frame->m_name.m_name, mask);
+		pLayerManager->GetLayerMask(frame->m_name, mask);
 
 		if (mask.IsLayerOn(0xfd) != frame->m_unk0x20) {
 			mask.FlipLayer(0xfd);
@@ -575,7 +575,7 @@ void cLegoRacer2Application::LoadConfigFile()
 	strcat(path.m_name, cLegoRacer2Application::m_pConfigFileName);
 
 	if (cFile::FileExists(path.m_name)) {
-		cFile file(path.m_name, 0, 0);
+		cFile file(path.m_name, tFileRead, 0);
 
 		int size = file.Size();
 		if (size == 0x10) {
@@ -610,7 +610,7 @@ void cLegoRacer2Application::SaveConfigFile()
 	s_record.m_magic = m_ConfigMagicNumber;
 	s_record.m_mode = m_mode;
 
-	cFile file(path.m_name, 1, 0);
+	cFile file(path.m_name, tFileWrite, 0);
 	file.Write(&s_record, 0x10);
 	file.CloseFile();
 
