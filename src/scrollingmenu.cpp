@@ -182,7 +182,7 @@ void cStaticOverlayManager::Build(sIconDesc* p_descs, int p_count)
 		sVec2 size(p_descs->m_unk0x0c, p_descs->m_unk0x10);
 		sVec2 tile(p_descs->m_unk0x14, p_descs->m_unk0x18);
 		desc.m_angle = p_descs->m_unk0x34;
-		desc.m_transparency = p_descs->m_unk0x38;
+		desc.m_transparency = (eTransparencyType) p_descs->m_unk0x38;
 		desc.m_rect[0] = pos;
 		desc.m_rect[1] = size;
 		desc.m_tile = tile;
@@ -1179,12 +1179,12 @@ void cScrollingMenu::InitIconOverlays()
 	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0xff);
 	desc.m_texture.m_page = -1;
 	desc.m_angle = 0;
-	desc.m_viewport = 0;
+	desc.m_viewport = tOverlayCameraFull;
 	desc.m_layer = 0;
 	desc.m_mode = 1;
 	desc.m_texture.m_uv[0] = sVec2(0.0f, 1.0f);
 	desc.m_texture.m_uv[1] = sVec2(1.0f, 0.0f);
-	desc.m_transparency = 7;
+	desc.m_transparency = tAdditiveAlphaOptimised;
 
 	cOverlay** sprite = m_sprites;
 
@@ -1749,7 +1749,7 @@ void cScrollingTextString::Initialise()
 	desc.m_layer = 0;
 	desc.m_scale = 1.0f;
 	desc.m_speed = 0.0f;
-	desc.m_viewport = 0;
+	desc.m_viewport = tOverlayCameraFull;
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 
 	m_text = g_overlayManager.GetTextString(desc, -1);

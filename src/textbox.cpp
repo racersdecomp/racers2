@@ -226,7 +226,7 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 	sOverlayProps desc;
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
 	desc.m_rect[1] = g_unk0x56c028;
-	desc.m_transparency = 7;
+	desc.m_transparency = tAdditiveAlphaOptimised;
 
 	cOverlay** sprite = &m_sprites[0];
 	const cTextureRect* tpl = res->FUN_inline_Entry(40);

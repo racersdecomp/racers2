@@ -193,7 +193,7 @@ void cCharacterBuilderManager::Initialise(cFont* p_font)
 	// oa1: the original stores m_mode and m_unk0x44 after the other constructor zeros: they are set again here
 	// (c2 drops the constructor's dead stores).
 	spriteDesc.m_mode = 0;
-	spriteDesc.m_transparency = 0;
+	spriteDesc.m_transparency = tNotTransparent;
 	spriteDesc.m_texture.m_page = -1;
 	spriteDesc.m_rect[1] = sVec2(0.25f, CB_TILE_HEIGHT);
 	m_unk0x275c = CbCreateSprite(&spriteDesc);

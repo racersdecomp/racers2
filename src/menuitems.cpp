@@ -290,7 +290,7 @@ void cDial::Begin(int p_id, const sVec2& p_pos, float p_value, int p_flags, floa
 	textDesc.m_flags = 0;
 	textDesc.m_scale = 1.0f;
 	textDesc.m_speed = 0;
-	textDesc.m_viewport = 0;
+	textDesc.m_viewport = tOverlayCameraFull;
 	textDesc.m_clip[0] = sVec2(0.0f, 0.0f);
 	textDesc.m_clip[1] = sVec2(1.0f, 1.0f);
 	textDesc.m_font = m_font;
@@ -537,7 +537,7 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 	sTextStringProps textDesc;
 	textDesc.m_flags = 0;
 	textDesc.m_speed = 0;
-	textDesc.m_viewport = 0;
+	textDesc.m_viewport = tOverlayCameraFull;
 	textDesc.m_clip[0] = sVec2(0.0f, 0.0f);
 	textDesc.m_color = 0xffffffff;
 	textDesc.m_scale = 1.0f;
@@ -815,7 +815,7 @@ void cOnOff::Begin(int p_id, const sVec2& p_pos, int p_state, int p_noCentre, in
 	desc.m_flags = 0;
 	desc.m_scale = 1.0f;
 	desc.m_speed = 0;
-	desc.m_viewport = 0;
+	desc.m_viewport = tOverlayCameraFull;
 	desc.m_clip[0] = sVec2(0.0f, 0.0f);
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_font = m_font;
@@ -956,7 +956,7 @@ void cYesNo::Begin(int p_id, const sVec2& p_pos, int p_selected, int p_text2, in
 	sTextStringProps desc;
 	desc.m_flags = 0;
 	desc.m_speed = 0;
-	desc.m_viewport = 0;
+	desc.m_viewport = tOverlayCameraFull;
 	desc.m_clip[0] = sVec2(0.0f, 0.0f);
 	desc.m_color = 0xffffffff;
 	desc.m_scale = 1.0f;
@@ -1228,7 +1228,7 @@ void cNumberSelect::Begin(int p_id, const sVec2& p_pos, int p_value, int p_min, 
 	desc.m_flags = 0;
 	desc.m_scale = 1.0f;
 	desc.m_speed = 0;
-	desc.m_viewport = 0;
+	desc.m_viewport = tOverlayCameraFull;
 	desc.m_clip[0] = sVec2(0.0f, 0.0f);
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_font = m_font;
@@ -1375,7 +1375,7 @@ void cStringSelect::Begin(int p_id, const sVec2& p_pos, int* p_labels, int p_cou
 	desc.m_flags = 0;
 	desc.m_scale = 1.0f;
 	desc.m_speed = 0;
-	desc.m_viewport = 0;
+	desc.m_viewport = tOverlayCameraFull;
 	desc.m_clip[0] = sVec2(0.0f, 0.0f);
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_font = m_font;

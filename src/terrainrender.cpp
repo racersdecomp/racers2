@@ -543,7 +543,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 		}
 	}
 
-	SetTransparency(0);
+	SetTransparency(tNotTransparent);
 	SetRenderState((D3DRENDERSTATETYPE) 0x93, 0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x91, 0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
@@ -1281,7 +1281,7 @@ void cDisplay::FUN_004ec2c0(int p_value)
 		params.m_specular.m_g = black;
 		params.m_specular.m_r = black;
 		params.m_opacity = 0.0f;
-		params.m_blend = (UsingHardwareTransformation() == 1) ? 4 : 3;
+		params.m_blend = (UsingHardwareTransformation() == 1) ? tSaturativeColour : tSaturativeAlpha;
 		material.Convert(params);
 		m_unk0xc7ed8 = LoadMaterial(material, 0);
 		m_numVertices = 0x2420;

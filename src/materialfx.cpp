@@ -576,7 +576,7 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		FUN_inline_FxSetColour(&p_material->m_specular, 0.0f, 0.0f, 0.0f, 0.0f);
 		FUN_inline_FxSetColour(&p_material->m_emissive, 0.7f, 0.7f, 0.7f, 0.7f);
 		p_material->m_transparency = 0.4f;
-		p_material->m_transparencyType = 1;
+		p_material->m_transparencyType = tAdditiveAlpha;
 	}
 	return 1;
 }

@@ -154,7 +154,7 @@ void cHUD::InitialiseObject()
 	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 0);
 	desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 1);
 	desc.m_texture = *table->FUN_inline_Entry(1);
-	desc.m_transparency = 7;
+	desc.m_transparency = tAdditiveAlphaOptimised;
 	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 	desc.m_angle = 0;
 	desc.m_mode = 0;
@@ -165,7 +165,7 @@ void cHUD::InitialiseObject()
 	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 2);
 	desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 3);
 	desc.m_texture = *table->FUN_inline_Entry(3);
-	desc.m_transparency = 7;
+	desc.m_transparency = tAdditiveAlphaOptimised;
 	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 	desc.m_angle = 0;
 	desc.m_mode = 0;
@@ -176,7 +176,7 @@ void cHUD::InitialiseObject()
 	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 4);
 	desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 5);
 	desc.m_texture = *table->FUN_inline_Entry(5);
-	desc.m_transparency = 7;
+	desc.m_transparency = tAdditiveAlphaOptimised;
 	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 	desc.m_angle = 0;
 	desc.m_mode = 0;
@@ -192,7 +192,7 @@ void cHUD::InitialiseObject()
 	max.m_x += size.m_x;
 	max.m_y += size.m_y;
 	desc.m_texture = *table->FUN_inline_Entry(21);
-	desc.m_transparency = 7;
+	desc.m_transparency = tAdditiveAlphaOptimised;
 	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 	desc.m_angle = 0;
 	desc.m_mode = 0;
@@ -227,7 +227,7 @@ void cHUD::InitialiseObject()
 		desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 8);
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 9);
 		desc.m_texture = *table->FUN_inline_Entry(6);
-		desc.m_transparency = 7;
+		desc.m_transparency = tAdditiveAlphaOptimised;
 		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 		desc.m_angle = 0;
 		desc.m_mode = 0;
@@ -248,7 +248,7 @@ void cHUD::InitialiseObject()
 		desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 0xc);
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0xd);
 		desc.m_texture = *table->FUN_inline_Entry(7);
-		desc.m_transparency = 7;
+		desc.m_transparency = tAdditiveAlphaOptimised;
 		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 		desc.m_angle = 0;
 		desc.m_mode = 1;
@@ -262,7 +262,7 @@ void cHUD::InitialiseObject()
 		desc.m_rect[1] = desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x11);
 		desc.m_texture = *table->FUN_inline_Entry(27);
-		desc.m_transparency = 7;
+		desc.m_transparency = tAdditiveAlphaOptimised;
 		desc.m_mode = 1;
 		m_sprites[16] = g_overlayManager.GetOverlay(desc);
 		m_sprites[16]->SetVisibility(0);
@@ -278,7 +278,7 @@ void cHUD::InitialiseObject()
 		}
 		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 		desc.m_texture = *table->FUN_inline_Entry(28);
-		desc.m_transparency = 7;
+		desc.m_transparency = tAdditiveAlphaOptimised;
 		desc.m_angle = 0;
 		desc.m_mode = 1;
 		m_sprites[17] = g_overlayManager.GetOverlay(desc);
@@ -288,7 +288,7 @@ void cHUD::InitialiseObject()
 		desc.m_rect[1] = desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x10);
 		desc.m_texture = *table->FUN_inline_Entry(29);
-		desc.m_transparency = 7;
+		desc.m_transparency = tAdditiveAlphaOptimised;
 		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 		desc.m_angle = 0;
 		desc.m_mode = 1;
@@ -297,7 +297,7 @@ void cHUD::InitialiseObject()
 			m_sprites[18 + i]->SetVisibility(0);
 			m_sprites[18 + i]->SetLayer(3);
 		}
-		desc.m_transparency = 7;
+		desc.m_transparency = tAdditiveAlphaOptimised;
 		desc.m_mode = 1;
 		for (i = 0; i < 8; i++) {
 			m_sprites[26 + i] = g_overlayManager.GetOverlay(desc);
@@ -318,11 +318,11 @@ void cHUD::InitialiseObject()
 		map.m_texture.m_uv[1].m_y = 0.0f;
 		int texture = gpRenderer->LoadTexture(g_unk0x53fc4c, 0, -1, 1, 1);
 		map.m_texture.m_page = texture;
-		map.m_transparency = 7;
+		map.m_transparency = tAdditiveAlphaOptimised;
 		map.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 		bonus.m_pMapOverlay = m_sprites[34] = g_overlayManager.GetOverlay(map);
 		m_sprites[34]->SetVisibility(0);
-		map.m_transparency = 0;
+		map.m_transparency = tNotTransparent;
 		map.m_color = 0xffffffff;
 		for (i = 0; i < 0x18; i++) {
 			m_sprites[35 + i] = g_overlayManager.GetOverlay(map);
@@ -745,12 +745,12 @@ void cHUD::SetOverlayCameraType(int p_value)
 	int i;
 	for (i = 0; i < 0x3b; i++) {
 		if (m_sprites[i]) {
-			m_sprites[i]->m_desc.m_viewport = p_value;
+			m_sprites[i]->m_desc.m_viewport = (eOverlayCamera) p_value;
 		}
 	}
 	for (i = 0; i < 0x11; i++) {
 		if (m_texts[i]) {
-			m_texts[i]->m_desc.m_viewport = p_value;
+			m_texts[i]->m_desc.m_viewport = (eOverlayCamera) p_value;
 		}
 	}
 }
@@ -2126,7 +2126,7 @@ void cGreenHudArrowThing::InitialiseObject()
 	material.m_emissive = sMaterialColourValue(0.75f, 0.75f, 0.75f, 0.75f);
 	material.m_power = 10.0f;
 	material.m_transparency = 0.0f;
-	material.m_transparencyType = 7;
+	material.m_transparencyType = tAdditiveAlphaOptimised;
 	m_materialIndex = gpRenderer->LoadMaterial(material, 1);
 }
 

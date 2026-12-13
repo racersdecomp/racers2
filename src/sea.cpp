@@ -189,7 +189,7 @@ void cSea::Render()
 	if (m_unk0x248) {
 		cRenderGroupCache* sub = gpRenderer->m_caches[0];
 		cRenderer* renderer = gpRenderer;
-		renderer->m_caches[0]->Add(5, 0, this, (sub->m_tableSize - 3) << sub->m_shift);
+		renderer->m_caches[0]->Add(tGenericObject, 0, this, (sub->m_tableSize - 3) << sub->m_shift);
 	}
 }
 

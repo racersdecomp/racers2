@@ -515,7 +515,7 @@ void cWeaponBloodhound::Render()
 
 			for (i = 0; i < 8; i++) {
 				cRenderer* view = cRenderer::Instance();
-				view->m_caches[0]->Add(3, 0, &m_unk0x1f8[i], 100);
+				view->m_caches[0]->Add(tPolygon, 0, &m_unk0x1f8[i], 100);
 			}
 		}
 

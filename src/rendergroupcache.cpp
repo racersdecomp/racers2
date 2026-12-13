@@ -61,7 +61,7 @@ void cRenderGroupCache::Clear()
 }
 
 // FUNCTION: LEGORACERS2 0x4bd770
-void cRenderGroupCacheA::Add(int p_type, void* p_transform, void* p_data, int p_key)
+void cRenderGroupCacheA::Add(eRenderType p_type, void* p_transform, void* p_data, int p_key)
 {
 	sRenderGroupEntry* entry = &m_entries[m_count];
 	m_count++;
@@ -74,7 +74,7 @@ void cRenderGroupCacheA::Add(int p_type, void* p_transform, void* p_data, int p_
 }
 
 // FUNCTION: LEGORACERS2 0x4bd7c0
-void cRenderGroupCacheB::Add(int p_type, void* p_transform, void* p_data, int p_key)
+void cRenderGroupCacheB::Add(eRenderType p_type, void* p_transform, void* p_data, int p_key)
 {
 	if (m_count >= m_capacity) {
 		Render();
@@ -99,7 +99,7 @@ void cRenderGroupCacheB::Add(int p_type, void* p_transform, void* p_data, int p_
 }
 
 // FUNCTION: LEGORACERS2 0x4bd830
-void cRenderGroupCacheC::Add(int p_type, void* p_transform, void* p_data, int p_key)
+void cRenderGroupCacheC::Add(eRenderType p_type, void* p_transform, void* p_data, int p_key)
 {
 	sRenderGroupEntry* entry = &m_entries[m_count];
 	m_count++;
@@ -168,7 +168,7 @@ void cRenderGroupCacheC::Render()
 				head++;
 			}
 
-			gpRenderer->SetRenderPipeline(3);
+			gpRenderer->SetRenderPipeline(tShadowVolumeRendering);
 			head = m_order;
 			while (*head) {
 				entry = *head;
@@ -185,7 +185,7 @@ void cRenderGroupCacheC::Render()
 			}
 
 			gpRenderer->RenderShadow();
-			gpRenderer->SetRenderPipeline(4);
+			gpRenderer->SetRenderPipeline(tUndoShadowVolumeRendering);
 			return;
 		}
 
@@ -200,11 +200,11 @@ void cRenderGroupCacheC::Render()
 
 // Selects the render pipeline: leaving the current one (0xe), then entering the new one
 // unless it is the default (0). PS2: cPS2Renderer::SetRenderPipeline.
-static inline void SetRenderPipeline(cRenderer* p_renderer, int p_mode)
+static inline void SetRenderPipeline(cRenderer* p_renderer, eRenderPipeline p_mode)
 {
 	if (p_renderer->m_lastRenderPipeState != p_mode) {
 		p_renderer->m_lastRenderPipeState = p_mode;
-		p_renderer->SetRenderPipeline(0xe);
+		p_renderer->SetRenderPipeline(tUndoLastPipelineState);
 		if (p_mode != 0) {
 			p_renderer->SetRenderPipeline(p_mode);
 		}
@@ -220,16 +220,16 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 	cRenderObject* inst;
 	cRenderGroup* mesh;
 	sUnk0x4c06d0* material;
-	int oldBlend;
+	eTransparencyType oldBlend;
 	float oldOpacity;
 	int savedMaterial;
 	void* data; // the link's render data (PS2 cRenderLink::pRenderData)
 
-	if (p_entry.m_type == 0) {
+	if (p_entry.m_type == tRenderGroup) {
 		inst = (cRenderObject*) p_entry.m_transform;
 		mesh = (cRenderGroup*) p_entry.m_data;
 		((sRenderEffects*) &mesh->m_flags)->m_noClipping = ~(inst->m_flags >> 3) & 1;
-		::SetRenderPipeline(this, 0);
+		::SetRenderPipeline(this, tGenericRendering);
 
 		if (m_pLastRenderObject != inst) {
 			m_pLastRenderObject = inst;
@@ -247,11 +247,11 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 
 			int matIndex = mesh->FUN_inline_GetMaterial();
 			sUnk0x4c06d0* material = GetMaterial(matIndex);
-			int oldBlend = material->m_transparencyType;
+			eTransparencyType oldBlend = material->m_transparencyType;
 			float oldOpacity = material->m_transparency;
-			material->m_transparencyType = 1;
+			material->m_transparencyType = tAdditiveAlpha;
 			float opacity = inst->m_fade;
-			if (oldBlend == 1) {
+			if (oldBlend == tAdditiveAlpha) {
 				opacity = 1.0f - (1.0f - oldOpacity) * (1.0f - opacity);
 			}
 
@@ -270,11 +270,11 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 				material = GetMaterial(mesh->FUN_inline_GetMaterial());
 				oldBlend = material->m_transparencyType;
 				oldOpacity = material->m_transparency;
-				material->m_transparencyType = 1;
+				material->m_transparencyType = tAdditiveAlpha;
 				// Own if / else here (the else arm is one more block while c2 colours; deep10: 70.45 -> 92.92). The
 				// same form in the early-return copy above costs 1.5 points, so the two copies stay different.
 				float opacity;
-				if (oldBlend == 1) {
+				if (oldBlend == tAdditiveAlpha) {
 					// FOLD-LATE: read the fade back through opacity (orig `fld [fade]; fsubr 1.0`, load shared by both arms)
 					opacity = inst->m_fade;
 					opacity = 1.0f - (1.0f - oldOpacity) * (1.0f - opacity);
@@ -320,46 +320,46 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 	}
 	else {
 		switch (p_entry.m_type) {
-		case 1: {
+		case tRenderObject: {
 			inst = (cRenderObject*) p_entry.m_transform;
 			cModel* model = inst->m_pModel;
 			float dist = inst->m_dist;
 			float radius = model->m_radius;
 			inst->m_projectedRadius = GetProjectedSize(radius, dist);
-			::SetRenderPipeline(this, 0);
+			::SetRenderPipeline(this, tGenericRendering);
 
 			model->RenderDirectly(*inst);
 			m_pLastRenderObject = inst;
 			break;
 		}
-		case 2: {
+		case tParticle: {
 			data = p_entry.m_data;
-			::SetRenderPipeline(this, 5);
+			::SetRenderPipeline(this, tParticleRendering);
 
 			m_pLastRenderObject = 0;
 			RenderParticleSetup(*(cParticle*) data);
 			break;
 		}
-		case 4: {
+		case tEffectRenderer: {
 			data = p_entry.m_data;
-			::SetRenderPipeline(this, 0);
+			::SetRenderPipeline(this, tGenericRendering);
 
 			m_pLastRenderObject = 0;
 			((cEffectRenderer*) data)->RenderDirectly(p_entry.m_transform);
-			m_lastRenderPipeState = 0;
+			m_lastRenderPipeState = tGenericRendering;
 			break;
 		}
-		case 3: {
+		case tPolygon: {
 			data = p_entry.m_data;
-			::SetRenderPipeline(this, 7);
+			::SetRenderPipeline(this, tPolygonRendering);
 
 			m_pLastRenderObject = 0;
 			RenderPolygon((sPrimitive*) data);
 			break;
 		}
-		case 5: {
+		case tGenericObject: {
 			data = p_entry.m_data;
-			::SetRenderPipeline(this, 0);
+			::SetRenderPipeline(this, tGenericRendering);
 
 			m_pLastRenderObject = 0;
 			((cObject*) data)->RenderDirectly(p_entry.m_transform);
@@ -529,7 +529,7 @@ int cRenderer::InitialiseGeneric()
 // FUNCTION: LEGORACERS2 0x4be320
 sMaterialInfo* sMaterialInfo::FUN_004be320()
 {
-	m_transparencyType = 0;
+	m_transparencyType = tNotTransparent;
 	m_pCallback = 0;
 	m_animName = 0;
 	return this;
@@ -698,7 +698,7 @@ void cRenderer::InitialiseProjectedShadows()
 		desc.m_emissive = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		desc.m_power = 0.0f;
 		desc.m_transparency = 0.5f;
-		desc.m_transparencyType = 6;
+		desc.m_transparencyType = tSubtractiveColour;
 		m_shadowMaterialIndex = LoadMaterial(desc, 0);
 		m_shadowTextureIndex = LoadTexture("game data\\common\\effects\\shadow\\shadow.tga", 0, -1, 1, 1);
 

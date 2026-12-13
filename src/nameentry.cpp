@@ -55,7 +55,7 @@ struct sNameTextDesc : sTextStringProps {
 		m_flags = 0;
 		m_scale = 1.0f;
 		m_speed = 0;
-		m_viewport = 0;
+		m_viewport = tOverlayCameraFull;
 		m_clip[0] = sVec2(0.0f, 0.0f);
 		m_clip[1] = sVec2(1.0f, 1.0f);
 	}
@@ -178,7 +178,7 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, wchar_t* p_name, int p_wrap
 		cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
 		sOverlayProps spriteDesc;
 		spriteDesc.m_mode = 1;
-		spriteDesc.m_transparency = 7;
+		spriteDesc.m_transparency = tAdditiveAlphaOptimised;
 		for (i = 0; i < 3; i++) {
 			cOverlay* sprite = g_overlayManager.GetOverlay(spriteDesc);
 			m_sprites[i] = sprite;

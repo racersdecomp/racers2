@@ -523,7 +523,7 @@ void cWeaponPickupBandRenderer::Initialise()
 	material.m_emissive = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_power = 0.0f;
 	material.m_transparency = 0.0f;
-	material.m_transparencyType = 1;
+	material.m_transparencyType = tAdditiveAlpha;
 	m_unk0x08 = gpRenderer->LoadMaterial(material, 0);
 	m_unk0x58 = gpRenderer->GetMaterial(m_unk0x08);
 	m_unk0x0c = gpRenderer->LoadTexture("game data\\common\\textures\\pickup band.tga", 0, -1, 1, 1);
@@ -584,7 +584,7 @@ void cWeaponPickupBandRenderer::Initialise()
 	}
 
 	cRenderer::Instance()->FinaliseRenderGroup(*m_unk0x54);
-	material.m_transparencyType = 2;
+	material.m_transparencyType = tAdditiveColour;
 	m_unk0x70 = cRenderer::Instance()->LoadMaterial(material, 0);
 	m_unk0xc0 = cRenderer::Instance()->GetMaterial(m_unk0x70);
 	m_unk0x74 = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
@@ -671,7 +671,7 @@ void cWeaponsManager::RenderPickupBand(cObject* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
 	int light = gpRenderer->GetZOrder(mobile.GetPos());
-	gpRenderer->m_caches[0]->Add(4, p_object, &m_fxA, light);
+	gpRenderer->m_caches[0]->Add(tEffectRenderer, p_object, &m_fxA, light);
 }
 
 
@@ -690,7 +690,7 @@ void cBonusPickupRenderer::Initialise()
 	material.m_emissive = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_power = 0.0f;
 	material.m_transparency = 0.5f;
-	material.m_transparencyType = 2;
+	material.m_transparencyType = tAdditiveColour;
 	m_unk0x04 = gpRenderer->LoadMaterial(material, 0);
 	m_unk0x78 = gpRenderer->GetMaterial(m_unk0x04);
 	m_unk0x08 = gpRenderer->LoadTexture("game data\\common\\textures\\bonus game pickup.tga", 0, -1, 1, 1);
@@ -781,5 +781,5 @@ void cWeaponsManager::RenderBonusPickup(cObject* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
 	int light = gpRenderer->GetZOrder(mobile.GetPos());
-	gpRenderer->m_caches[0]->Add(4, p_object, &m_fxB, light);
+	gpRenderer->m_caches[0]->Add(tEffectRenderer, p_object, &m_fxB, light);
 }

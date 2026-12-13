@@ -124,7 +124,7 @@ IDirect3DSurface8* g_unk0x67bd68 = 0;
 sViewportRecord* g_unk0x67bd6c = 0;
 
 // GLOBAL: LEGORACERS2 0x67bd70
-int g_unk0x67bd70 = 0; // last VTable0x124 mode
+eRenderPipeline g_unk0x67bd70 = tGenericRendering; // last VTable0x124 mode
 
 // GLOBAL: LEGORACERS2 0x67bd74
 int g_unk0x67bd74 = 0; // stencil reference of VTable0x124 modes 11 / 12
@@ -251,7 +251,7 @@ int cDisplay::EraseBackSurface(int p_flags)
 		D3DSURFACE_DESC desc;
 		m_device->GetRenderTarget(&target);
 		target->GetDesc(&desc);
-		SetRenderPipeline(7);
+		SetRenderPipeline(tPolygonRendering);
 		SetZBuffer(0);
 		SetRenderState(D3DRS_ZWRITEENABLE, ((unsigned int) p_flags >> 1) & 1);
 		if ((p_flags & 4) && m_stencilBufferPresent == 1) {
@@ -279,7 +279,7 @@ int cDisplay::EraseBackSurface(int p_flags)
 		PrimVertex(prim, 3).m_x = size[0];
 		PrimVertex(prim, 2).m_y = size[1];
 		PrimVertex(prim, 3).m_y = size[1];
-		prim.m_blend = 0;
+		prim.m_blend = tNotTransparent;
 		PrimVertex(prim, 0).m_x = 0.0f;
 		PrimVertex(prim, 2).m_x = 0.0f;
 		PrimVertex(prim, 0).m_y = 0.0f;
@@ -295,7 +295,7 @@ int cDisplay::EraseBackSurface(int p_flags)
 		PrimVertex(prim, 3).m_v = 0.0f;
 		RenderPolygon(&prim);
 		SetZBuffer(1);
-		SetRenderPipeline(8);
+		SetRenderPipeline(tUndoPolygonRendering);
 	}
 	else {
 		DWORD flags = 0;
@@ -324,40 +324,40 @@ int cDisplay::EraseBackSurface(int p_flags)
 }
 
 // FUNCTION: LEGORACERS2 0x4dccc0
-void cDisplay::SetTransparency(int p_mode)
+void cDisplay::SetTransparency(eTransparencyType p_mode)
 {
 	if (m_unk0xc6288 == 1) {
 		p_mode = m_unk0xc628c;
 	}
-	if (p_mode == 0) {
+	if (p_mode == tNotTransparent) {
 		SetRenderState(D3DRS_ALPHABLENDENABLE, 0);
 		SetRenderState(D3DRS_ALPHATESTENABLE, 1);
 		SetRenderState(D3DRS_ZWRITEENABLE, 1);
 		return;
 	}
 	switch (p_mode) {
-	case 1:
-	case 7:
+	case tAdditiveAlpha:
+	case tAdditiveAlphaOptimised:
 		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
 		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
 		break;
-	case 3:
+	case tSaturativeAlpha:
 		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
 		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_ONE);
 		break;
-	case 2:
+	case tAdditiveColour:
 		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ONE);
 		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCCOLOR);
 		break;
-	case 4:
+	case tSaturativeColour:
 		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ONE);
 		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_ONE);
 		break;
-	case 6:
+	case tSubtractiveColour:
 		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ZERO);
 		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCCOLOR);
 		break;
-	case 5:
+	case tSubtractiveAlpha:
 		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ZERO);
 		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
 		break;
@@ -1398,7 +1398,7 @@ void cDisplay::RemoveMaterialColourOverride()
 }
 
 // FUNCTION: LEGORACERS2 0x4df230
-void cDisplay::SetTransparencyOverride(int p_value)
+void cDisplay::SetTransparencyOverride(eTransparencyType p_value)
 {
 	m_unk0xc6288 = 1;
 	m_unk0xc628c = p_value;
@@ -1425,9 +1425,9 @@ void cDisplay::RenderOverlay(sOverlayProps* p_sprite, cTextureBlends& p_blends)
 		}
 		sprite = &clipped;
 	}
-	int blend = sprite->m_transparency;
-	if (blend == 7 && sprite->m_color.m_alpha == 0xff) {
-		blend = 0;
+	eTransparencyType blend = sprite->m_transparency;
+	if (blend == tAdditiveAlphaOptimised && sprite->m_color.m_alpha == 0xff) {
+		blend = tNotTransparent;
 	}
 	SetTransparency(blend);
 	SetRenderState(D3DRS_ZWRITEENABLE, 0);
@@ -1497,7 +1497,7 @@ void cDisplay::RenderOverlay(sOverlayProps* p_sprite, cTextureBlends& p_blends)
 }
 
 // FUNCTION: LEGORACERS2 0x4df6b0
-void cDisplay::SetupParticleRendering(int p_a, int p_b, float, float)
+void cDisplay::SetupParticleRendering(int p_a, eTransparencyType p_b, float, float)
 {
 	FUN_004df760();
 	SetTransparency(p_b);
@@ -1920,39 +1920,39 @@ void cDisplay::RenderTriangleList(const void* p_vertices, int p_count)
 	m_device->SetMaterial((D3DMATERIAL8*) m_unk0x24528);
 	SetRenderState((D3DRENDERSTATETYPE) 0x1d, 0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
-	SetTransparency(0);
+	SetTransparency(tNotTransparent);
 	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, p_count / 3, p_vertices, 0x18);
 }
 
 // FUNCTION: LEGORACERS2 0x4e0560
-void cDisplay::SetRenderPipeline(int p_mode)
+void cDisplay::SetRenderPipeline(eRenderPipeline p_mode)
 {
 	// Render-pass state switch. Odd modes begin a pass, the following even mode ends it (mode 14
 	// ends whichever pass was begun last): 1/2 unlit flat, 3/4 stencil shadow volumes, 5/6 the
 	// sprite batch, 7/8 unlit double-sided, 9/10 no depth, 11-13 stencil masking.
-	if (p_mode == 14) {
+	if (p_mode == tUndoLastPipelineState) {
 		switch (g_unk0x67bd70) {
-		case 1:
-			p_mode = 2;
+		case tShadowMapRendering:
+			p_mode = tUndoShadowMapRendering;
 			break;
-		case 3:
-			p_mode = 4;
+		case tShadowVolumeRendering:
+			p_mode = tUndoShadowVolumeRendering;
 			break;
-		case 5:
-			p_mode = 6;
+		case tParticleRendering:
+			p_mode = tUndoParticleRendering;
 			break;
-		case 7:
-			p_mode = 8;
+		case tPolygonRendering:
+			p_mode = tUndoPolygonRendering;
 			break;
-		case 9:
-			p_mode = 10;
+		case tOverlayRendering:
+			p_mode = tUndoOverlayRendering;
 			break;
 		default:
 			return;
 		}
 	}
 	switch (p_mode) {
-	case 1:
+	case tShadowMapRendering:
 		SetZBuffer(0);
 		if (m_unk0xc7ec8 == 0) {
 			SetStencilWrites(0);
@@ -1962,11 +1962,11 @@ void cDisplay::SetRenderPipeline(int p_mode)
 		SetRenderState(D3DRS_LIGHTING, 0);
 		FUN_004e1e60(-1);
 		break;
-	case 2:
+	case tUndoShadowMapRendering:
 		SetRenderState(D3DRS_LIGHTING, 1);
 		SetZBuffer(1);
 		break;
-	case 3: {
+	case tShadowVolumeRendering: {
 		cD3DVertexBuffer* source = (cD3DVertexBuffer*) m_pShadowBuffer;
 		int fvf = source->m_entry->m_fvf;
 		int stride = source->GetVertexSize();
@@ -1991,7 +1991,7 @@ void cDisplay::SetRenderPipeline(int p_mode)
 		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_ONE);
 		break;
 	}
-	case 4:
+	case tUndoShadowVolumeRendering:
 		if (m_unk0xc7ec8 == 0) {
 			SetRenderState(D3DRS_STENCILENABLE, 0);
 			SetRenderState(D3DRS_STENCILFUNC, D3DCMP_ALWAYS);
@@ -2001,7 +2001,7 @@ void cDisplay::SetRenderPipeline(int p_mode)
 		}
 		SetRenderState(D3DRS_LIGHTING, 1);
 		break;
-	case 5: {
+	case tParticleRendering: {
 		SetNoWorldMatrix();
 		SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
 		SetRenderState(D3DRS_SPECULARENABLE, 0);
@@ -2013,33 +2013,33 @@ void cDisplay::SetRenderPipeline(int p_mode)
 		m_unk0xc7ef8->Lock(0, 0x10000, &m_unk0xc7f00, D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
 		break;
 	}
-	case 6:
+	case tUndoParticleRendering:
 		FUN_004df760();
 		m_unk0xc7ef8->Unlock();
 		SetRenderState(D3DRS_LIGHTING, 1);
 		SetRenderState(D3DRS_CULLMODE, m_mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
 		break;
-	case 7:
+	case tPolygonRendering:
 		SetRenderState(D3DRS_SPECULARENABLE, 0);
 		SetRenderState(D3DRS_LIGHTING, 0);
 		SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
 		SetNoWorldMatrix();
 		FUN_004e1e60(-1);
 		break;
-	case 8:
+	case tUndoPolygonRendering:
 		SetRenderState(D3DRS_CULLMODE, m_mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
 		SetRenderState(D3DRS_LIGHTING, 1);
 		m_unk0xc7a24 = -1;
 		break;
-	case 9:
+	case tOverlayRendering:
 		SetZBuffer(0);
 		SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
 		break;
-	case 10:
+	case tUndoOverlayRendering:
 		SetRenderState(D3DRS_CULLMODE, m_mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
 		SetZBuffer(1);
 		break;
-	case 11:
+	case tContourRendering:
 		m_unk0xc7ec8 = 1;
 		g_unk0x67bd74 = 0;
 		SetRenderState(D3DRS_STENCILENABLE, 1);
@@ -2050,11 +2050,11 @@ void cDisplay::SetRenderPipeline(int p_mode)
 		SetRenderState(D3DRS_STENCILPASS, D3DSTENCILOP_KEEP);
 		SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
 		break;
-	case 12:
+	case tNextContourRendering:
 		g_unk0x67bd74++;
 		SetRenderState(D3DRS_STENCILREF, g_unk0x67bd74);
 		break;
-	case 13:
+	case tUndoContourRendering:
 		SetRenderState(D3DRS_CULLMODE, m_mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
 		SetRenderState(D3DRS_STENCILFUNC, D3DCMP_ALWAYS);
 		break;

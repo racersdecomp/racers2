@@ -144,7 +144,7 @@ void cStartLights::Render()
 			}
 
 			cRenderer* renderer = gpRenderer;
-			renderer->m_caches[0]->Add(4, 0, this, dist);
+			renderer->m_caches[0]->Add(tEffectRenderer, 0, this, dist);
 		}
 	}
 }
@@ -155,7 +155,7 @@ void cStartLights::RenderDirectly(void* p_unused)
 	cParticle** node = m_nodes;
 
 	if (*node) {
-		gpRenderer->SetRenderPipeline(5);
+		gpRenderer->SetRenderPipeline(tParticleRendering);
 		gpRenderer->SetupParticleRendering((*node)->m_texture.m_page, (*node)->m_transparency, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 
 		for (int i = 0; i < m_count; i++, node++) {
@@ -164,7 +164,7 @@ void cStartLights::RenderDirectly(void* p_unused)
 			}
 		}
 
-		gpRenderer->SetRenderPipeline(6);
+		gpRenderer->SetRenderPipeline(tUndoParticleRendering);
 	}
 }
 
@@ -234,7 +234,7 @@ void cStartLights::SetupLights()
 			(*node)->m_position = pos;
 			FUN_inline_SlSize(*node, 1.2f);
 			(*node)->m_texture = cTextureRect(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-			(*node)->m_transparency = 4;
+			(*node)->m_transparency = tSaturativeColour;
 			(*node)->m_zBias = -0.001f;
 		}
 	}

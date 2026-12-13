@@ -1,6 +1,7 @@
 #ifndef PARTICLE_H
 #define PARTICLE_H
 
+#include "renderer.h" // eTransparencyType
 #include "maths.h"
 #include "overlayprops.h" // cTextureRect
 #include "bgra.h"         // cBGRA (cParticle Colour / ColourStore)
@@ -39,7 +40,7 @@ public:
 	float m_ySize;               // 0x3c
 	int m_angle;                 // 0x40
 	float m_zBias;               // 0x44 PS2 ZBias (depth bias)
-	int m_transparency;          // 0x48
+	eTransparencyType m_transparency; // 0x48
 	// PS2 DWARF: an anonymous union of five per-effect user slots (PS2 UserFloats / UserInts); each effect
 	// gives them its own meaning (age, life, state, size, ...).
 	union {

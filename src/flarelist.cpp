@@ -75,7 +75,7 @@ void cEffectFlares::Render()
 				cRenderer* view = cRenderer::Instance();
 				int depth = view->GetZOrder(&node->GetPosition());
 				cRenderer* view2 = cRenderer::Instance();
-				view2->m_caches[0]->Add(2, 0, node, depth);
+				view2->m_caches[0]->Add(tParticle, 0, node, depth);
 				i++;
 			}
 		}
@@ -141,7 +141,7 @@ int cEffectFlares::StartFlare(sFlareDesc& p_desc)
 
 	FUN_inline_SetFlareNodeColor(node, *(cBGRA*) &p_desc.m_color);
 	entry->m_color = p_desc.m_color.m_value;
-	node->m_transparency = 2;
+	node->m_transparency = tAdditiveColour;
 	node->FUN_inline_SetSize(p_desc.m_size, p_desc.m_size); // orig: fld size; fld size; fstp 0x38; fstp 0x3c
 	node->m_maxSize = 1.0f;
 	node->m_texture = cTextureRect(m_textures[p_desc.m_texture], sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));

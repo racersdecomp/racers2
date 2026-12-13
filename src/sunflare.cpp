@@ -86,7 +86,7 @@ void cSunFlare::InitialiseObject()
 		desc.m_rect[1] = sVec2(0.0f, 0.0f);
 		desc.m_color = cBGRA(0, 0, 0, 0);
 		desc.m_mode = 1;
-		desc.m_transparency = 4;
+		desc.m_transparency = tSaturativeColour;
 		desc.m_texture.m_page = m_texture[c_sunFlareTexture[i]];
 		desc.m_texture.m_uv[0] = sVec2(0.0f, 0.0f);
 		desc.m_texture.m_uv[1] = sVec2(1.0f, 1.0f);
@@ -99,7 +99,7 @@ void cSunFlare::InitialiseObject()
 	desc.m_color = cBGRA(0, 0, 0, 0);
 	desc.m_angle = 0.0f;
 	desc.m_mode = 0;
-	desc.m_transparency = 2;
+	desc.m_transparency = tAdditiveColour;
 	desc.m_texture.m_page = -1;
 	desc.m_texture.m_uv[0] = sVec2(0.0f, 0.0f);
 	desc.m_texture.m_uv[1] = sVec2(1.0f, 1.0f);

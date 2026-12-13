@@ -206,7 +206,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 				node->GetPosition() = offset;
 				node->m_maxSize = 0.5f;
 				node->m_colourStore = cBGRA(0xffffff00);
-				node->m_transparency = 4;
+				node->m_transparency = tSaturativeColour;
 				node->m_texture = cTextureRect(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 				node->m_userInts[0] = 0x800000;
 				int life = FloatToInt(cAtomPhysics::Physics30FPSRatio * 50.0f);
@@ -297,7 +297,7 @@ void cGoldenBrick::Render()
 			} while (i < m_NumShards);
 
 			int group = gpRenderer->GetZOrder(GetPos());
-			cRenderer::Instance()->m_caches[0]->Add(5, 0, this, group);
+			cRenderer::Instance()->m_caches[0]->Add(tGenericObject, 0, this, group);
 		}
 	}
 }
@@ -305,7 +305,7 @@ void cGoldenBrick::Render()
 // FUNCTION: LEGORACERS2 0x43bee0
 void cGoldenBrick::RenderDirectly(void* p_a)
 {
-	cRenderer::Instance()->SetRenderPipeline(5);
+	cRenderer::Instance()->SetRenderPipeline(tParticleRendering);
 
 	cParticle** p = m_nodes;
 	int i = 0;
@@ -330,7 +330,7 @@ void cGoldenBrick::RenderDirectly(void* p_a)
 		}
 	}
 
-	cRenderer::Instance()->SetRenderPipeline(6);
+	cRenderer::Instance()->SetRenderPipeline(tUndoParticleRendering);
 }
 
 // FUNCTION: LEGORACERS2 0x43c060

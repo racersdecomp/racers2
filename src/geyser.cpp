@@ -239,7 +239,7 @@ void cGeyserObject::GetParticles(const Vector& p_pos, cBGRA p_color, float p_str
 		node->m_userFloats[2] = 0.0f;
 		node->m_userFloats[3] = 0.0f;
 		node->m_userFloats[4] = 0.0f;
-		node->m_transparency = 2;
+		node->m_transparency = tAdditiveColour;
 		node->m_maxSize = 5.0f;
 		// The colour passes through a value of its own (as a by-value setter would give): it is then not a
 		// one-use temporary and takes no step of the scratch rotation.
@@ -253,7 +253,7 @@ void cGeyserObject::Render()
 {
 	if (pParticles[0] != 0) {
 		int distance = gpRenderer->GetZOrder(&m_pos);
-		cRenderer::Instance()->m_caches[0]->Add(4, 0, this, distance);
+		cRenderer::Instance()->m_caches[0]->Add(tEffectRenderer, 0, this, distance);
 	}
 }
 
@@ -263,7 +263,7 @@ void cGeyserObject::RenderDirectly(void* p_a)
 	int first = 0;
 
 	if (pParticles[0] != 0) {
-		cRenderer::Instance()->SetRenderPipeline(5);
+		cRenderer::Instance()->SetRenderPipeline(tParticleRendering);
 		for (int i = 0; i < 0x80; i++) {
 			cParticle* node = pParticles[i];
 			if (node != 0 && node->m_userFloats[1] > 0.0f) {
@@ -276,7 +276,7 @@ void cGeyserObject::RenderDirectly(void* p_a)
 				}
 			}
 		}
-		cRenderer::Instance()->SetRenderPipeline(6);
+		cRenderer::Instance()->SetRenderPipeline(tUndoParticleRendering);
 	}
 }
 

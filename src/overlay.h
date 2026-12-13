@@ -52,7 +52,7 @@ struct sTextStringProps {
 		m_layer = 0;
 		m_scale = 1.0f;
 		m_speed = 0;
-		m_viewport = 0;
+		m_viewport = tOverlayCameraFull;
 		m_clip[0] = sVec2(0.0f, 0.0f);
 		m_clip[1] = sVec2(1.0f, 1.0f);
 	}
@@ -66,7 +66,7 @@ struct sTextStringProps {
 	int m_layer;           // 0x24
 	float m_scale;         // 0x28
 	float m_speed;         // 0x2c
-	int m_viewport;        // 0x30
+	eOverlayCamera m_viewport; // 0x30
 };
 
 // One glyph of a font: its place in a font texture. The u / v / du / dv values are texture

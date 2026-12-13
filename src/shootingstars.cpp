@@ -48,7 +48,7 @@ void cShootingStars::InitialiseObject()
 	material.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_emissive = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_power = 0.0f;
-	material.m_transparencyType = 1;
+	material.m_transparencyType = tAdditiveAlpha;
 	m_material = gpRenderer->LoadMaterial(material, 1);
 
 	m_mesh = new cRenderGroup;
@@ -232,7 +232,7 @@ void cShootingStars::Render()
 	// cache pointer through a local copy of gpRenderer (0x479a90: that keeps the original's two cache registers).
 	cRenderGroupCache* queue = cRenderer::Instance()->m_caches[0];
 	cRenderer* view = cRenderer::Instance();
-	view->m_caches[0]->Add(5, 0, this, (queue->m_tableSize - 1) << queue->m_shift);
+	view->m_caches[0]->Add(tGenericObject, 0, this, (queue->m_tableSize - 1) << queue->m_shift);
 }
 
 // FUNCTION: LEGORACERS2 0x479ac0

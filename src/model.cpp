@@ -61,7 +61,7 @@ static inline cTextureBlend* FUN_inline_FindLayerM(cRenderGroup* p_mesh, int p_i
 
 static inline void FUN_inline_Draw(cRenderer* p_renderer, cRenderObject* p_inst, cRenderGroup* p_mesh, int p_light)
 {
-	p_renderer->m_caches[0]->Add(0, p_inst, p_mesh, p_light);
+	p_renderer->m_caches[0]->Add(tRenderGroup, p_inst, p_mesh, p_light);
 }
 
 // FUNCTION: LEGORACERS2 0x4a7250
@@ -128,7 +128,7 @@ void cModel::Render(cRenderObject& p_inst)
 				if (!layer || (texture = layer->m_textureIndex) == -1) {
 					texture = 0;
 				}
-				gpRenderer->m_caches[1]->Add(0, &p_inst, mesh, texture);
+				gpRenderer->m_caches[1]->Add(tRenderGroup, &p_inst, mesh, texture);
 			}
 		}
 	}
@@ -204,9 +204,9 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 			FUN_inline_SetMeshHidden(mesh, !visible);
 
 			sUnk0x4c06d0* material = gpRenderer->GetMaterial(mesh->m_material);
-			int blended = material->m_transparencyType;
+			eTransparencyType blended = material->m_transparencyType;
 			float opacity = material->m_transparency;
-			material->m_transparencyType = 1;
+			material->m_transparencyType = tAdditiveAlpha;
 
 			float alpha = p_obj.m_fade;
 			if (blended == 1) {
@@ -1208,7 +1208,7 @@ void cModel::RenderShadowVolume(cRenderObject& p_instance) const
 	if (m_shadow) {
 		if (gpCurrentCamera->m_transCullingPlanes.IsSphereInside(&p_instance.m_pos, m_radius + 50.0f)) {
 			cRenderer* renderer = gpRenderer;
-			renderer->m_caches[2]->Add(1, &p_instance, 0, 0);
+			renderer->m_caches[2]->Add(tRenderObject, &p_instance, 0, 0);
 		}
 	}
 }

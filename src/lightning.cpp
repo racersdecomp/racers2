@@ -400,7 +400,7 @@ void cLightning::InitialiseObject()
 	material.m_emissive = sMaterialColourValue(1.0f, 1.0f, 1.0f, 1.0f);
 	material.m_power = 0.0f;
 	material.m_transparency = 0.0f;
-	material.m_transparencyType = 4;
+	material.m_transparencyType = tSaturativeColour;
 	m_unk0x20b4 = 1;
 	m_unk0x20a8 = gpRenderer->LoadMaterial(material, 0);
 	m_unk0x20ac = gpRenderer
@@ -426,7 +426,7 @@ void cLightning::InitialiseObject()
 			}
 			m_unk0x20b8[i]->m_texture = cTextureRect(m_unk0x20b0, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 			m_unk0x20b8[i]->FUN_inline_SetSize(m_desc.m_unk0x6c, m_desc.m_unk0x6c);
-			m_unk0x20b8[i]->m_transparency = 4;
+			m_unk0x20b8[i]->m_transparency = tSaturativeColour;
 			m_unk0x20b8[i]->m_zBias = -0.01f;
 		}
 	}
@@ -468,7 +468,7 @@ void cLightning::Render()
 			cRenderer* renderer = gpRenderer;
 			int dist = gpRenderer->GetZOrder(&m_desc.m_start);
 			renderer = gpRenderer;
-			renderer->m_caches[0]->Add(5, 0, this, dist);
+			renderer->m_caches[0]->Add(tGenericObject, 0, this, dist);
 		}
 
 		// A second test of the same particle (not nested in the first): the start address is
@@ -477,14 +477,14 @@ void cLightning::Render()
 			cRenderer* renderer = gpRenderer;
 			int dist = gpRenderer->GetZOrder(&m_desc.m_start);
 			renderer = gpRenderer;
-			renderer->m_caches[0]->Add(2, 0, m_unk0x20b8[0], dist);
+			renderer->m_caches[0]->Add(tParticle, 0, m_unk0x20b8[0], dist);
 		}
 
 		if (m_unk0x20b8[1]) {
 			cRenderer* renderer = gpRenderer;
 			int dist = gpRenderer->GetZOrder(&m_desc.m_end);
 			renderer = gpRenderer;
-			renderer->m_caches[0]->Add(2, 0, m_unk0x20b8[1], dist);
+			renderer->m_caches[0]->Add(tParticle, 0, m_unk0x20b8[1], dist);
 		}
 	}
 }

@@ -63,23 +63,23 @@ int cParticleManager::UpdateObject(float p_time)
 void cParticleManager::Render()
 {
 	cRenderer* renderer = gpRenderer;
-	renderer->SetRenderPipeline(0);
-	renderer->m_lastRenderPipeState = 0;
+	renderer->SetRenderPipeline(tGenericRendering);
+	renderer->m_lastRenderPipeState = tGenericRendering;
 	renderer->m_pLastRenderObject = 0;
 	cRenderGroupCache*& r2 = renderer->m_caches[1]; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	r2->Render();
 	if (renderer->m_lastRenderPipeState) {
-		renderer->SetRenderPipeline(0xe);
+		renderer->SetRenderPipeline(tUndoLastPipelineState);
 	}
 
-	gpRenderer->SetRenderPipeline(5);
+	gpRenderer->SetRenderPipeline(tParticleRendering);
 
 	cEffectRenderer** p = m_clients;
 	for (int i = 0; i < m_count; i++, p++) {
 		(*p)->Render();
 	}
 
-	gpRenderer->SetRenderPipeline(6);
+	gpRenderer->SetRenderPipeline(tUndoParticleRendering);
 }
 
 // FUNCTION: LEGORACERS2 0x4bd480
@@ -125,7 +125,7 @@ cParticle* cParticleManager::GetParticle()
 	node->m_ySize = 1.0f;
 	node->m_maxSize = 1.0f;
 	Vector zero(0.0f, 0.0f, 0.0f);
-	node->m_transparency = 0;
+	node->m_transparency = tNotTransparent;
 	node->m_zBias = 0;
 	node->m_angle = 0;
 	node->GetVelocity() = zero;

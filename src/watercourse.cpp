@@ -47,7 +47,7 @@ sWaterCourseDesc::sWaterCourseDesc()
 	em = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	m_material.m_power = 10.0f;
 	m_material.m_transparency = 0.0f;
-	m_material.m_transparencyType = 0;
+	m_material.m_transparencyType = tNotTransparent;
 	sFileName& tex = m_texture0; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	tex.m_name[0] = 0;
 	m_scrollSpeed0 = 1.0f;
@@ -406,14 +406,14 @@ void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, floa
 // FUNCTION: LEGORACERS2 0x501230
 void cWaterCourse::Render()
 {
-	if (m_desc.m_material.m_transparencyType == 0) {
+	if (m_desc.m_material.m_transparencyType == tNotTransparent) {
 		RenderDirectly(0);
 		return;
 	}
 
 	cRenderGroupCache* sub = gpRenderer->m_caches[0];
 	cRenderer* renderer = gpRenderer;
-	renderer->m_caches[0]->Add(5, 0, this, (sub->m_tableSize - 2) << sub->m_shift);
+	renderer->m_caches[0]->Add(tGenericObject, 0, this, (sub->m_tableSize - 2) << sub->m_shift);
 }
 
 // Quaternion from a vector part and w (the original builds the identity rotation from a zero vector).

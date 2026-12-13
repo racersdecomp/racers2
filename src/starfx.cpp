@@ -74,7 +74,7 @@ int cEffectSparkles::Update()
 void cEffectSparkles::Render()
 {
 	if (m_count > 0) {
-		gpRenderer->m_caches[0]->Add(4, 0, this, 0);
+		gpRenderer->m_caches[0]->Add(tEffectRenderer, 0, this, 0);
 	}
 }
 
@@ -82,13 +82,13 @@ void cEffectSparkles::Render()
 void cEffectSparkles::RenderDirectly(void*)
 {
 	cParticle** slot = m_nodes;
-	gpRenderer->SetRenderPipeline(5);
+	gpRenderer->SetRenderPipeline(tParticleRendering);
 	cParticle* node = *slot;
 	gpRenderer->SetupParticleRendering(node->m_texture.m_page, node->m_transparency, node->FUN_inline_GetXSize(), node->FUN_inline_GetMaxSize());
 	for (int i = m_count; i > 0; i--, slot++) {
 		gpRenderer->RenderParticle(**slot);
 	}
-	gpRenderer->SetRenderPipeline(6);
+	gpRenderer->SetRenderPipeline(tUndoParticleRendering);
 }
 
 // FUNCTION: LEGORACERS2 0x47ac40
@@ -100,7 +100,7 @@ void cEffectSparkles::StartSparkle(Vector& p_pos)
 			m_nodes[m_count] = node;
 			m_count++;
 			node->m_colour = cBGRA(0xfffae01e);
-			node->m_transparency = 2;
+			node->m_transparency = tAdditiveColour;
 			node->GetPosition() = p_pos;
 			node->m_maxSize = 0.1f;
 			node->GetVelocity() = FUN_inline_Vec3(0.0f, 0.01f, 0.0f);

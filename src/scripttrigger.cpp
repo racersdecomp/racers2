@@ -192,7 +192,7 @@ void cScriptTrigger::Render()
 			cRenderer* renderer = gpRenderer;
 			int light = renderer->GetZOrder(&pos);
 			renderer = gpRenderer;
-			renderer->m_caches[1]->Add(2, 0, node, light);
+			renderer->m_caches[1]->Add(tParticle, 0, node, light);
 		}
 	}
 }

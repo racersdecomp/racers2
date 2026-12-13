@@ -1191,7 +1191,7 @@ void cLegoMiniFig::InitialiseShield()
 	desc.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	desc.m_power = 0.0f;
 	desc.m_transparency = 0.5f;
-	desc.m_transparencyType = 1;
+	desc.m_transparencyType = tAdditiveAlpha;
 	desc.SetAnimName("SHIELD");
 	m_unk0x17c = gpRenderer->LoadMaterial(desc, 1);
 	m_unk0x178 = gpRenderer->LoadTexture("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);

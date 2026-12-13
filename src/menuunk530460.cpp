@@ -76,7 +76,7 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2& p_pos, int p_state)
 	textDesc.m_color = 0xffffffff;
 	textDesc.m_flags = 0;
 	textDesc.m_speed = 0;
-	textDesc.m_viewport = 0;
+	textDesc.m_viewport = tOverlayCameraFull;
 	textDesc.m_clip[0] = sVec2(0.0f, 0.0f);
 	textDesc.m_scale = 1.0f;
 	textDesc.m_clip[1] = sVec2(1.0f, 1.0f);

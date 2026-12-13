@@ -44,7 +44,7 @@ void cPostRaceInfo::Begin(int p_id, const sVec2& p_pos)
 	desc.m_flags = 0;
 	desc.m_scale = 1.0f;
 	desc.m_speed = 0;
-	desc.m_viewport = 0;
+	desc.m_viewport = tOverlayCameraFull;
 	desc.m_clip[0] = sVec2(0.0f, 0.0f);
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_font = m_font;

@@ -1197,9 +1197,9 @@ int cDisplay::SetScreenResolution(int p_width, int p_height, int p_bpp, int p_re
 			for (int k = 0; k < 4; k++) {
 				EraseBackSurface(7);
 				if (m_loadingTexture != -1) {
-					SetRenderPipeline(9);
+					SetRenderPipeline(tOverlayRendering);
 					RenderOverlay(&desc, state);
-					SetRenderPipeline(10);
+					SetRenderPipeline(tUndoOverlayRendering);
 				}
 				DisplayBackSurface();
 			}
@@ -1335,11 +1335,11 @@ void cDisplay::ResetStates()
 
 		FUN_004dc590(1);
 		SetZBuffer(1);
-		SetTransparency(0);
+		SetTransparency(tNotTransparent);
 	}
 
 	ResetTextureStages();
-	SetRenderPipeline(0);
+	SetRenderPipeline(tGenericRendering);
 }
 
 // FUNCTION: LEGORACERS2 0x4ae010

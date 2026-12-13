@@ -185,12 +185,12 @@ void cObjectList::MoveRenderObjectsToSubFrame(float p_dt)
 static inline void FUN_inline_FlushCache(int p_index)
 {
 	cRenderer* display = gpRenderer;
-	display->SetRenderPipeline(0);
-	display->m_lastRenderPipeState = 0;
+	display->SetRenderPipeline(tGenericRendering);
+	display->m_lastRenderPipeState = tGenericRendering;
 	display->m_pLastRenderObject = 0;
 	display->m_caches[p_index]->Render();
-	if (display->m_lastRenderPipeState != 0) {
-		display->SetRenderPipeline(0xe);
+	if (display->m_lastRenderPipeState != tGenericRendering) {
+		display->SetRenderPipeline(tUndoLastPipelineState);
 	}
 }
 
@@ -350,7 +350,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 				state.FUN_inline_Reset(1);
 				state.FUN_inline_AddLayer(0, -1, 0, 0);
 				quad.m_texture = cTextureRect(-1, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
-				quad.m_transparency = 0;
+				quad.m_transparency = tNotTransparent;
 				quad.m_color = 0xffffffff;
 
 				gpRenderer->SetZBuffer(0);
@@ -365,14 +365,14 @@ void cObjectList::RenderAllObjects(float p_dt)
 
 				quad.m_rect[0] = sVec2(0.0f, 0.0f);
 				quad.m_rect[1] = sVec2(1.0f, 1.0f);
-				gpRenderer->SetRenderPipeline(0xb);
+				gpRenderer->SetRenderPipeline(tContourRendering);
 				for (j = 0; j < 32; j++) {
 					quad.m_color = gpRenderer->ConvertHSVToBGR((j + 18) * 8 % 360, 0x3ff, 0x3ff);
 					gpRenderer->RenderOverlay(&quad, state);
-					gpRenderer->SetRenderPipeline(0xc);
+					gpRenderer->SetRenderPipeline(tNextContourRendering);
 				}
 
-				gpRenderer->SetRenderPipeline(0xd);
+				gpRenderer->SetRenderPipeline(tUndoContourRendering);
 				gpRenderer->SetZBuffer(1);
 			}
 		}

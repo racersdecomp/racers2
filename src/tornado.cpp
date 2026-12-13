@@ -587,7 +587,7 @@ void cWeaponNemesis::Render()
 				q->m_v[3].m_pos = WhorlPoints.m_p[k + 1][next];
 				q->m_texture = m_unk0x32dc[(m_unk0x1b0 + j) % 16];
 				cRenderer* view = cRenderer::Instance();
-				view->m_caches[0]->Add(3, 0, quad, 100);
+				view->m_caches[0]->Add(tPolygon, 0, quad, 100);
 			}
 		}
 		for (k = 0; k < 7; k++) {
@@ -600,7 +600,7 @@ void cWeaponNemesis::Render()
 				q->m_v[2].m_pos = b[1];
 				q->m_v[3].m_pos = b[3];
 				cRenderer* view = cRenderer::Instance();
-				view->m_caches[0]->Add(3, 0, quad, 100);
+				view->m_caches[0]->Add(tPolygon, 0, quad, 100);
 				quad++;
 				b += 2;
 			}

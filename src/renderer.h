@@ -12,6 +12,38 @@
 #include "bgra.h" // cBGRA (SetBGRA, ConvertHSVToBGR)
 #include "viewport.h" // sViewport (CreateViewport / SetViewport)
 
+// PS2 eTransparencyType (cRenderer::SetTransparency).
+enum eTransparencyType {
+	tNotTransparent = 0,
+	tAdditiveAlpha = 1,
+	tAdditiveColour = 2,
+	tSaturativeAlpha = 3,
+	tSaturativeColour = 4,
+	tSubtractiveAlpha = 5,
+	tSubtractiveColour = 6,
+	tAdditiveAlphaOptimised = 7,
+	tNumTransparencyModes = 8
+};
+
+// PS2 eRenderPipeline (cRenderer::LastRenderPipeState).
+enum eRenderPipeline {
+	tGenericRendering = 0,
+	tShadowMapRendering = 1,
+	tUndoShadowMapRendering = 2,
+	tShadowVolumeRendering = 3,
+	tUndoShadowVolumeRendering = 4,
+	tParticleRendering = 5,
+	tUndoParticleRendering = 6,
+	tPolygonRendering = 7,
+	tUndoPolygonRendering = 8,
+	tOverlayRendering = 9,
+	tUndoOverlayRendering = 10,
+	tContourRendering = 11,
+	tNextContourRendering = 12,
+	tUndoContourRendering = 13,
+	tUndoLastPipelineState = 14
+};
+
 // PS2 eVideoRAMScheme (cRenderer::SetVideoRAMScheme).
 enum eVideoRAMScheme {
 	tVRAMHighQuality = 0,
@@ -97,9 +129,9 @@ struct sMaterialColour {
 struct sMaterialParams {
 	// Clears the blend flag (the model loader's record before reading it, 0x4c81e0; cTerrain2's material among its
 	// member initialisers).
-	sMaterialParams() { m_blend = 0; }
+	sMaterialParams() { m_blend = tNotTransparent; }
 
-	int m_blend;                // 0x00
+	eTransparencyType m_blend;  // 0x00
 	sMaterialColour m_diffuse;  // 0x04
 	sMaterialColour m_ambient;  // 0x08
 	sMaterialColour m_specular; // 0x0c
@@ -146,7 +178,7 @@ inline void SetBGRA(sMaterialColourValue& p_dst, const cBGRA& p_c)
 struct sMaterialInfo {
 	sMaterialInfo()
 	{
-		m_transparencyType = 0;
+		m_transparencyType = tNotTransparent;
 		m_pCallback = 0;
 		m_animName = 0;
 	}
@@ -176,7 +208,7 @@ struct sMaterialInfo {
 	sMaterialColourValue m_emissive; // 0x30
 	float m_power;                   // 0x40
 	float m_transparency;            // 0x44 opacity
-	int m_transparencyType;          // 0x48 nonzero = blended
+	eTransparencyType m_transparencyType; // 0x48 nonzero = blended
 	char m_animName;                 // 0x4c name (8 bytes); nonzero = in the list at 0xa0
 	char m_unk0x4d[7];
 	tMaterialCallback m_pCallback;   // 0x54 callback
@@ -319,8 +351,8 @@ public:
 	virtual void DeleteViewport(int) = 0; // 0x0bc
 	virtual void SetMaterialColourOverride(sColour4 p_colour) = 0; // 0x0c0
 	virtual void RemoveMaterialColourOverride() = 0; // 0x0c4
-	virtual void SetTransparency(int) = 0; // 0x0c8
-	virtual void SetTransparencyOverride(int) = 0; // 0x0cc
+	virtual void SetTransparency(eTransparencyType) = 0; // 0x0c8
+	virtual void SetTransparencyOverride(eTransparencyType) = 0; // 0x0cc
 	virtual void RemoveTransparencyOverride() = 0; // 0x0d0
 	virtual int CreateTexture(int p_mode, int p_id, unsigned int p_width, unsigned int p_height, unsigned int p_levels, int* p_out, unsigned int p_flag) = 0; // 0x0d4
 	virtual int CreateMipMaps(const char* p_name, const char* p_ext, cTGABitmap* p_image) = 0; // 0x0d8
@@ -342,7 +374,7 @@ public:
 	virtual cTextureObject* CreateAVIVideoFile(char* p_name, int p_load) = 0; // 0x118
 	virtual void SetupTextureRedirection(int p_index, int p_value) = 0; // 0x11c
 	virtual int SetTextureCoordModifier(cTextureBlend* p_blend, int p_modifier) = 0; // 0x120 PS2 SetTextureCoordModifier(cTextureBlend*, eTextureModifier)
-	virtual void SetRenderPipeline(int p_mode) = 0; // 0x124
+	virtual void SetRenderPipeline(eRenderPipeline p_mode) = 0; // 0x124
 	virtual float GetCustomAlpha() = 0; // 0x128
 	virtual void SetCustomAlpha(float p_value) = 0; // 0x12c
 	virtual void GetPerformanceStats(sDisplayStats* p_out) = 0; // 0x130
@@ -350,7 +382,7 @@ public:
 	virtual void RenderLineList(const void*, int) = 0; // 0x138
 	virtual void RenderTriangleList(const void*, int) = 0; // 0x13c
 	virtual void RenderPolygon(sPrimitive* p_prim) = 0; // 0x140
-	virtual void SetupParticleRendering(int, int, float, float) = 0; // 0x144
+	virtual void SetupParticleRendering(int, eTransparencyType, float, float) = 0; // 0x144
 	virtual void RenderParticle(cParticle& p_particle) = 0; // 0x148 PS2 RenderParticle
 	virtual void RenderParticleSetup(cParticle& p_particle) = 0; // 0x14c PS2 RenderParticleSetup
 	virtual void RenderShadowVolume(int) = 0; // 0x150
@@ -427,7 +459,7 @@ public:
 	int m_shadowTextureIndex;                  // 0x4bc its texture
 	int m_numProjectedShadows;                 // 0x4c0 reference count
 	sSimpleList* m_pShadowTerrains;            // 0x4c4 list of objects
-	int m_lastRenderPipeState;                 // 0x4c8 current draw mode
+	eRenderPipeline m_lastRenderPipeState;     // 0x4c8 current draw mode
 	cRenderObject* m_pLastRenderObject;        // 0x4cc instance being drawn
 	int m_detailLevel;                         // 0x4d0 detail level
 	int m_qualityLevel;                        // 0x4d4

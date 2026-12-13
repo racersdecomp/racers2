@@ -123,7 +123,7 @@ void cSecondaryBackGroundManager::Begin()
 		sOverlayProps desc;
 		*(sVec2*) &desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		*(sVec2*) &desc.m_rect[1] = sVec2(0.5f, 0.5f);
-		desc.m_transparency = 7;
+		desc.m_transparency = tAdditiveAlphaOptimised;
 		desc.m_layer = 0;
 		for (int i = 0; i < 8; i++) {
 			m_sprites[i] = g_overlayManager.GetOverlay(desc);

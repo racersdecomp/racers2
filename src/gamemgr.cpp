@@ -938,27 +938,27 @@ void cGameManager::CreateCameras()
 	case tViewportSingle: {
 		int fullHeight = gpDisplayChars->m_height;
 		int fullWidth = gpDisplayChars->m_width;
-		CreateCamera(0, sViewport(0, 0, fullWidth, fullHeight), 0, 1);
+		CreateCamera(0, sViewport(0, 0, fullWidth, fullHeight), tOverlayCameraFull, 1);
 		break;
 	}
 	case tViewportHorizontal: {
 		int width = gpDisplayChars->m_width;
 		int half = (unsigned int) gpDisplayChars->m_height >> 1;
-		CreateCamera(0, sViewport(0, 0, width, half), 1, 1);
-		CreateCamera(1, sViewport(0, half, width, half), 2, 1);
+		CreateCamera(0, sViewport(0, 0, width, half), tOverlayCameraSplitscreen1, 1);
+		CreateCamera(1, sViewport(0, half, width, half), tOverlayCameraSplitscreen2, 1);
 		int fullHeight = gpDisplayChars->m_height;
 		int fullWidth = gpDisplayChars->m_width;
-		CreateCamera(2, sViewport(0, 0, fullWidth, fullHeight), 0, 0);
+		CreateCamera(2, sViewport(0, 0, fullWidth, fullHeight), tOverlayCameraFull, 0);
 		break;
 	}
 	case tGSDestroyWorld: {
 		int half = (unsigned int) gpDisplayChars->m_width >> 1;
 		int height = gpDisplayChars->m_height;
-		CreateCamera(0, sViewport(0, 0, half, height), 1, 1);
-		CreateCamera(1, sViewport(half, 0, half, height), 2, 1);
+		CreateCamera(0, sViewport(0, 0, half, height), tOverlayCameraSplitscreen1, 1);
+		CreateCamera(1, sViewport(half, 0, half, height), tOverlayCameraSplitscreen2, 1);
 		int fullHeight = gpDisplayChars->m_height;
 		int fullWidth = gpDisplayChars->m_width;
-		CreateCamera(2, sViewport(0, 0, fullWidth, fullHeight), 0, 0);
+		CreateCamera(2, sViewport(0, 0, fullWidth, fullHeight), tOverlayCameraFull, 0);
 		break;
 	}
 	}

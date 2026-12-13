@@ -58,7 +58,7 @@ cTerrain2::cTerrain2(sObjectDesc* p_desc)
 	*(sTerrainInt4*) m_unk0x49f8 = *(sTerrainInt4*) desc->m_unk0xf4;
 	m_dir = desc->m_dir;
 	m_material = desc->m_material;
-	m_material.m_blend = (m_material.m_opacity != 0.0f);
+	m_material.m_blend = (eTransparencyType) (m_material.m_opacity != 0.0f);
 	m_unk0x4adc = desc->m_flags & 1;
 	m_unk0x4ae0 = (desc->m_flags >> 2) & 1;
 	for (int i = 0; i < 16; i++) {
@@ -868,7 +868,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	cMemorySystem::GetMemorySys()->FreeMemory(indices);
 
 	sMaterialParams params;
-	params.m_blend = 0;
+	params.m_blend = tNotTransparent;
 	params.m_diffuse = FUN_inline_MaterialColour(0, 0, 0, 0);
 	params.m_ambient = FUN_inline_MaterialColour(0x70, 0x70, 0x70, 0x70);
 	params.m_specular = FUN_inline_MaterialColour(0, 0, 0, 0);

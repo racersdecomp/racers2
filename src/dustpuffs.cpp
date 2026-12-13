@@ -125,13 +125,13 @@ int cEffectDustPuffs::UpdateParticle(cParticle* p_node)
 // FUNCTION: LEGORACERS2 0x4709e0
 void cEffectDustPuffs::Render()
 {
-	cRenderer::Instance()->m_caches[0]->Add(4, 0, this, 0);
+	cRenderer::Instance()->m_caches[0]->Add(tEffectRenderer, 0, this, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x470a00
 void cEffectDustPuffs::RenderDirectly(void* p_a)
 {
-	cRenderer::Instance()->SetRenderPipeline(5);
+	cRenderer::Instance()->SetRenderPipeline(tParticleRendering);
 
 	unsigned int end = FUN_inline_End();
 	unsigned int i = m_head;
@@ -151,7 +151,7 @@ void cEffectDustPuffs::RenderDirectly(void* p_a)
 		}
 	}
 
-	cRenderer::Instance()->SetRenderPipeline(6);
+	cRenderer::Instance()->SetRenderPipeline(tUndoParticleRendering);
 }
 
 // Colour setters taking the cBGRA by value (no user copy constructor: the temporary binds without a copy).
@@ -177,7 +177,7 @@ void cEffectDustPuffs::MakeDustParticle(const Vector& p_pos, const cBGRA& p_colo
 			node->m_maxSize = 0.25f;
 			node->GetPosition() = p_pos;
 			node->m_userInts[0] = 0;
-			node->m_transparency = 2;
+			node->m_transparency = tAdditiveColour;
 			node->m_texture = cTextureRect(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 		}
 	}

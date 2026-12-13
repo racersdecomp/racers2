@@ -80,7 +80,7 @@ void cExplosionFireball::Render()
 {
 	if (m_node != 0) {
 		int key = gpRenderer->GetZOrder(&m_pos);
-		gpRenderer->m_caches[0]->Add(2, 0, m_node, key);
+		gpRenderer->m_caches[0]->Add(tParticle, 0, m_node, key);
 	}
 }
 
@@ -115,7 +115,7 @@ void cExplosionFireball::Initiate(const Vector& p_pos, float p_speed, int p_fram
 		m_node->m_colour = col;
 		m_node->GetPosition() = m_pos;
 		m_node->m_texture = cTextureRect(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-		m_node->m_transparency = 4;
+		m_node->m_transparency = tSaturativeColour;
 		m_node->GetVelocity() = Vector(0.0f, 0.0f, 0.0f);
 		m_node->m_zBias = -0.005f;
 		Update();
@@ -194,7 +194,7 @@ void cExplosionHotFragments::Render()
 		}
 
 		int key = gpRenderer->GetZOrder(&m_pos);
-		gpRenderer->m_caches[0]->Add(4, 0, this, key);
+		gpRenderer->m_caches[0]->Add(tEffectRenderer, 0, this, key);
 	}
 }
 
@@ -246,7 +246,7 @@ void cExplosionHotFragments::RenderDirectly(void* p_a)
 		phase = (g_pi + g_pi) * 0.0625f + phase;
 	}
 
-	gpRenderer->SetRenderPipeline(5);
+	gpRenderer->SetRenderPipeline(tParticleRendering);
 	cParticle** node = m_nodes;
 	gpRenderer->SetupParticleRendering((*node)->m_texture.m_page, (*node)->m_transparency, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 	for (int idx = 0; idx < m_count; idx++) {
@@ -255,7 +255,7 @@ void cExplosionHotFragments::RenderDirectly(void* p_a)
 		gpRenderer->RenderParticle(*m_nodes[idx]);
 	}
 
-	gpRenderer->SetRenderPipeline(6);
+	gpRenderer->SetRenderPipeline(tUndoParticleRendering);
 }
 
 inline void FUN_inline_FxAdd(Vector& p_v, float p_x, float p_y, float p_z)
@@ -305,7 +305,7 @@ void cExplosionHotFragments::Initiate(const Vector& p_pos, float p_a, float p_b,
 		m_nodes[i]->m_maxSize = 0.05f;
 		m_nodes[i]->GetPosition() = m_pos;
 		m_nodes[i]->m_texture = cTextureRect(p_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-		m_nodes[i]->m_transparency = 4;
+		m_nodes[i]->m_transparency = tSaturativeColour;
 		float t1 = FUN_inline_NonCriticalScaled(g_pi + g_pi);
 		float t2 = FUN_inline_NonCriticalScaled(g_pi + g_pi);
 		Vector dir; // PS2 calls sinf(t2) twice: no shared local (op47)
@@ -446,7 +446,7 @@ void cExplosionBlastRing::Render()
 		}
 
 		int key = gpRenderer->GetZOrder(&quad->m_v[0].m_pos);
-		gpRenderer->m_caches[0]->Add(3, 0, quad, key);
+		gpRenderer->m_caches[0]->Add(tPolygon, 0, quad, key);
 	}
 }
 
@@ -644,13 +644,13 @@ int cExplosionSmokingDebris::Update()
 void cExplosionSmokingDebris::Render()
 {
 	int key = gpRenderer->GetZOrder(m_host->FUN_inline_GetPos());
-	gpRenderer->m_caches[0]->Add(4, 0, this, key);
+	gpRenderer->m_caches[0]->Add(tEffectRenderer, 0, this, key);
 }
 
 // FUNCTION: LEGORACERS2 0x4724d0
 void cExplosionSmokingDebris::RenderDirectly(void* p_a)
 {
-	gpRenderer->SetRenderPipeline(5);
+	gpRenderer->SetRenderPipeline(tParticleRendering);
 	int i = 0;
 	cParticle** node = m_nodes;
 	while (i < 110) {
@@ -689,7 +689,7 @@ void cExplosionSmokingDebris::RenderDirectly(void* p_a)
 		} while (left != 0);
 	}
 
-	gpRenderer->SetRenderPipeline(6);
+	gpRenderer->SetRenderPipeline(tUndoParticleRendering);
 }
 
 // FUNCTION: LEGORACERS2 0x4725a0
@@ -833,7 +833,7 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	node->m_colour = cBGRA(0, 0, 0, 0);
 	node->GetPosition() = off;
 	node->m_maxSize = 0.5f;
-	node->m_transparency = 4;
+	node->m_transparency = tSaturativeColour;
 	cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 	float random = rf->FUN_inline_Next();
 	node->GetVelocity() = Vector(0.0f, -((random - 1.0f) * 0.03f), 0.0f);
@@ -933,7 +933,7 @@ void cBoulderObject::Render()
 			RenderDirectly(0);
 		} else {
 			int key = gpRenderer->GetZOrder(FUN_inline_GetPos());
-			gpRenderer->m_caches[0]->Add(5, 0, this, key);
+			gpRenderer->m_caches[0]->Add(tGenericObject, 0, this, key);
 		}
 	}
 }
@@ -950,11 +950,11 @@ void cExplosionScreenFlash::Initialise()
 	sOverlayProps desc;
 	desc.m_color = 0xffff8000;
 	desc.m_mode = 0;
-	desc.m_viewport = 3;
+	desc.m_viewport = tOverlayCameraWorldView;
 	desc.m_texture = cTextureRect(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
 	desc.m_rect[1] = sVec2(1.0f, 1.0f);
-	desc.m_transparency = 3;
+	desc.m_transparency = tSaturativeAlpha;
 	m_sprite = g_overlayManager.GetOverlay(desc);
 	m_sprite->SetVisibility(0);
 }

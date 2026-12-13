@@ -702,7 +702,7 @@ void cWaterFall::Render()
 			}
 
 			cRenderer* renderer = gpRenderer;
-			renderer->m_caches[0]->Add(5, 0, this, detail);
+			renderer->m_caches[0]->Add(tGenericObject, 0, this, detail);
 		}
 	}
 }
@@ -710,8 +710,8 @@ void cWaterFall::Render()
 // FUNCTION: LEGORACERS2 0x4cfcf0
 void cWaterFall::RenderDirectly(void* p_a)
 {
-	gpRenderer->SetRenderPipeline(5);
-	gpRenderer->SetupParticleRendering(m_texSmoke, 2, 1.0f, 1.0f);
+	gpRenderer->SetRenderPipeline(tParticleRendering);
+	gpRenderer->SetupParticleRendering(m_texSmoke, tAdditiveColour, 1.0f, 1.0f);
 
 	int i;
 	cParticle** particle = m_drops;
@@ -728,7 +728,7 @@ void cWaterFall::RenderDirectly(void* p_a)
 		}
 	}
 
-	gpRenderer->SetupParticleRendering(m_texDrop, 2, 1.0f, 1.0f);
+	gpRenderer->SetupParticleRendering(m_texDrop, tAdditiveColour, 1.0f, 1.0f);
 	particle = m_splash;
 	for (i = 0; i < m_numSplash; i++, particle++) {
 		if (*particle) {
@@ -736,7 +736,7 @@ void cWaterFall::RenderDirectly(void* p_a)
 		}
 	}
 
-	gpRenderer->SetRenderPipeline(6);
+	gpRenderer->SetRenderPipeline(tUndoParticleRendering);
 }
 
 // VTABLE: LEGORACERS2 0x536958
@@ -978,15 +978,15 @@ void cSteamPoint::Render()
 
 		int detail = gpRenderer->GetZOrder(&m_desc.m_pos);
 		cRenderer* renderer = gpRenderer;
-		renderer->m_caches[0]->Add(5, 0, this, detail);
+		renderer->m_caches[0]->Add(tGenericObject, 0, this, detail);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4d0940
 void cSteamPoint::RenderDirectly(void* p_a)
 {
-	gpRenderer->SetRenderPipeline(5);
-	gpRenderer->SetupParticleRendering(m_texture, 2, 1.0f, 1.0f);
+	gpRenderer->SetRenderPipeline(tParticleRendering);
+	gpRenderer->SetupParticleRendering(m_texture, tAdditiveColour, 1.0f, 1.0f);
 	cParticle** particle = m_particles;
 	int i = 0;
 	if (0 < m_numParticles) {
@@ -1000,7 +1000,7 @@ void cSteamPoint::RenderDirectly(void* p_a)
 		} while (i < m_numParticles);
 	}
 
-	gpRenderer->SetRenderPipeline(6);
+	gpRenderer->SetRenderPipeline(tUndoParticleRendering);
 }
 
 // Attaches the point to the physics part of another object, at an offset.

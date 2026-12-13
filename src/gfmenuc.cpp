@@ -152,7 +152,7 @@ void cCircularThing::GrabOverlays(int p_fade)
 {
 	cOverlayTextureManager* entries = gTheGameManager.m_pOverlayTextureManager;
 	sOverlayProps desc;
-	desc.m_transparency = 7;
+	desc.m_transparency = tAdditiveAlphaOptimised;
 	desc.m_mode = 1;
 
 	int created = 0;
@@ -181,7 +181,7 @@ void cCircularThing::GrabOverlays(int p_fade)
 	}
 
 	if (p_fade == 0 && created > 0) {
-		desc.m_transparency = 1;
+		desc.m_transparency = tAdditiveAlpha;
 		if (m_icons[6] == 0) {
 			m_icons[6] = g_overlayManager.GetOverlay(desc);
 			m_icons[6]->SetLayer(2);

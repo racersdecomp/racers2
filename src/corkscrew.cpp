@@ -521,7 +521,7 @@ void cWeaponCorkScrew::Render()
 
 		for (int i = 8; i != 0; i--) {
 			int key = gpRenderer->GetZOrder(&quad->m_verts[0].m_unk0x00);
-			gpRenderer->m_caches[0]->Add(3, 0, quad, key);
+			gpRenderer->m_caches[0]->Add(tPolygon, 0, quad, key);
 			quad++;
 		}
 	}

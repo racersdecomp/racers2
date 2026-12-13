@@ -98,7 +98,7 @@ void cWaterSheet::InitialiseObject()
 
 	m_unk0xb8 = (sWaterSheetSample*) operator new(m_unk0x74 << 3);
 	MemSet(m_unk0xb8, 0, m_unk0x74 << 3);
-	m_desc.m_material.m_transparencyType = m_desc.m_material.m_transparency < 0.01f ? 0 : 1;
+	m_desc.m_material.m_transparencyType = m_desc.m_material.m_transparency < 0.01f ? tNotTransparent : tAdditiveAlpha;
 	m_unk0xa8 = gpRenderer->LoadMaterial(m_desc.m_material, 1);
 	m_unk0xd0 = new cRenderGroup;
 	m_unk0xb0 = -1;
@@ -394,12 +394,12 @@ void cWaterSheet::Render()
 			m_unk0xd0->FUN_inline_SetIndices(m_unk0xbc[m_unk0xa4]);
 		}
 
-		if (m_desc.m_material.m_transparencyType == 0) {
+		if (m_desc.m_material.m_transparencyType == tNotTransparent) {
 			RenderDirectly(0);
 		}
 		else {
 			int key = GetZOrder();
-			gpRenderer->m_caches[0]->Add(5, 0, this, key);
+			gpRenderer->m_caches[0]->Add(tGenericObject, 0, this, key);
 		}
 	}
 }

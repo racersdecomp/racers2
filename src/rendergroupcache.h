@@ -8,9 +8,20 @@
 // method 0x4bda20 are in it); this file holds the whole unit (0x4bd5d0 - 0x4becc0): the caches, the renderer's
 // per-entry draw (0x4bda20) and the renderer's init / shutdown / shadow quad methods.
 
+// PS2 eRenderType (cRenderLink::Type).
+enum eRenderType {
+	tRenderTypeUnknown = -1,
+	tRenderGroup = 0,
+	tRenderObject = 1,
+	tParticle = 2,
+	tPolygon = 3,
+	tEffectRenderer = 4,
+	tGenericObject = 5
+};
+
 // SIZE 0x10
 struct sRenderGroupEntry {
-	int m_type;                // 0x00 render type (PS2 cRenderLink::Type)
+	eRenderType m_type;        // 0x00 render type (PS2 cRenderLink::Type)
 	sRenderGroupEntry* m_next; // 0x04
 	void* m_data;              // 0x08 PS2 pRenderData
 	void* m_transform;         // 0x0c PS2 pTransformData
@@ -47,7 +58,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4abdb0
 	cRenderGroupCache() : m_lookup(0), m_order(0), m_entries(0), m_capacity(0), m_tableSize(0) {}
 
-	virtual void Add(int p_type, void* p_transform, void* p_data, int p_key) = 0; // add
+	virtual void Add(eRenderType p_type, void* p_transform, void* p_data, int p_key) = 0; // add
 	virtual void Render() = 0;                                         // flush
 
 	void Initialise(int p_tableSize, int p_capacity, int p_shift, int p_unk0x10);
@@ -69,7 +80,7 @@ public:
 // VTABLE: LEGORACERS2 0x5358d4
 class cRenderGroupCacheA : public cRenderGroupCache {
 public:
-	void Add(int p_type, void* p_transform, void* p_data, int p_key); // 0x4bd770
+	void Add(eRenderType p_type, void* p_transform, void* p_data, int p_key); // 0x4bd770
 	void Render();                                           // 0x4bd870
 };
 
@@ -78,7 +89,7 @@ public:
 // VTABLE: LEGORACERS2 0x5358cc
 class cRenderGroupCacheB : public cRenderGroupCache {
 public:
-	void Add(int p_type, void* p_transform, void* p_data, int p_key); // 0x4bd7c0
+	void Add(eRenderType p_type, void* p_transform, void* p_data, int p_key); // 0x4bd7c0
 	void Render();                                           // 0x4bd8c0
 };
 
@@ -86,7 +97,7 @@ public:
 // VTABLE: LEGORACERS2 0x5358c4
 class cRenderGroupCacheC : public cRenderGroupCache {
 public:
-	void Add(int p_type, void* p_transform, void* p_data, int p_key); // 0x4bd830
+	void Add(eRenderType p_type, void* p_transform, void* p_data, int p_key); // 0x4bd830
 	void Render();                                           // 0x4bd900, not decompiled yet
 };
 

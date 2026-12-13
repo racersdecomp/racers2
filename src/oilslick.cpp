@@ -163,7 +163,7 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 void cWeaponOilslick::Render()
 {
 	if (m_state == 4 && m_unk0x188 != 1) {
-		gpRenderer->m_caches[0]->Add(3, 0, &m_quad, 100);
+		gpRenderer->m_caches[0]->Add(tPolygon, 0, &m_quad, 100);
 	}
 }
 

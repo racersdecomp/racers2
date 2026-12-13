@@ -168,7 +168,7 @@ cTimeBar::cTimeBar()
 	sOverlayProps spriteDesc;
 	spriteDesc.m_color = cBGRA(0xff, 0x80, 0x80, 0x10);
 	spriteDesc.m_texture.m_page = -1;
-	spriteDesc.m_transparency = 2;
+	spriteDesc.m_transparency = tAdditiveColour;
 
 	sTextStringProps textDesc;
 	textDesc.m_font = m_font;

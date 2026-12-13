@@ -825,8 +825,8 @@ void sMaterialInfo::Convert(sMaterialParams p_params)
 	if (IsBlack(m_specular)) {
 		m_power = 0.0f;
 	}
-	if (p_params.m_opacity == 0.0f && p_params.m_blend == 1) {
-		m_transparencyType = 0;
+	if (p_params.m_opacity == 0.0f && p_params.m_blend == tAdditiveAlpha) {
+		m_transparencyType = tNotTransparent;
 	}
 	m_animName = 0;
 	m_pCallback = 0;

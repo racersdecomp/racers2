@@ -498,7 +498,7 @@ void cFireWork::Render()
 {
 	if (m_particles[0]) {
 		int h = cRenderer::Instance()->GetZOrder(&m_pos);
-		cRenderer::Instance()->m_caches[0]->Add(4, 0, this, h);
+		cRenderer::Instance()->m_caches[0]->Add(tEffectRenderer, 0, this, h);
 	}
 }
 
@@ -506,7 +506,7 @@ void cFireWork::Render()
 void cFireWork::RenderDirectly(void* p_a)
 {
 	cParticle** slot = m_particles;
-	cRenderer::Instance()->SetRenderPipeline(5);
+	cRenderer::Instance()->SetRenderPipeline(tParticleRendering);
 	int i;
 	for (i = 0; i < 0x100; i++, slot++) {
 		if (*slot && (*slot)->m_userInts[1] != 0) {
@@ -521,7 +521,7 @@ void cFireWork::RenderDirectly(void* p_a)
 		}
 	}
 
-	cRenderer::Instance()->SetRenderPipeline(6);
+	cRenderer::Instance()->SetRenderPipeline(tUndoParticleRendering);
 }
 
 // FUNCTION: LEGORACERS2 0x4759a0
@@ -543,7 +543,7 @@ void cFireWork::GetParticles(const Vector& p_pos)
 				node->m_userFloats[2] = 0.0f;
 				node->m_userInts[3] = 0;
 				node->m_userInts[4] = 0;
-				node->m_transparency = 4;
+				node->m_transparency = tSaturativeColour;
 				node->m_maxSize = 1.0f;
 				node->m_texture = m_tex;
 			}

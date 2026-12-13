@@ -345,7 +345,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 	state.m_blends[0].m_tilingInfo = 0;
 	state.m_effects = 1;
 
-	cRenderer::Instance()->SetRenderPipeline(9);
+	cRenderer::Instance()->SetRenderPipeline(tOverlayRendering);
 	cRenderer::Instance()->SetZBuffer(0);
 
 	for (int layer = first; layer <= last; layer++) {
@@ -354,7 +354,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 			cOverlay* sprite = spriteNode->m_item;
 
 			// viewport 3 = every viewport, when the camera enables it; the original branches here, no 0/1 value
-			if (sprite->m_desc.m_viewport == 3) {
+			if (sprite->m_desc.m_viewport == tOverlayCameraWorldView) {
 				if (!gpCurrentCamera->m_bViewObjects) {
 					continue;
 				}
@@ -403,7 +403,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 		for (int j = 0; j < 200 && textNode; j++, textNode = textNode->m_next) {
 			cTextString* text = textNode->m_item;
 
-			if (text->m_desc.m_viewport == 3) {
+			if (text->m_desc.m_viewport == tOverlayCameraWorldView) {
 				if (!gpCurrentCamera->m_bViewObjects) {
 					continue;
 				}
@@ -418,7 +418,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 		}
 	}
 
-	cRenderer::Instance()->SetRenderPipeline(10);
+	cRenderer::Instance()->SetRenderPipeline(tUndoOverlayRendering);
 	cRenderer::Instance()->SetZBuffer(1);
 }
 
@@ -783,7 +783,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 		xScale = yScale = m_desc.m_scale;
 	}
 
-	if (m_desc.m_viewport != 0) {
+	if (m_desc.m_viewport != tOverlayCameraFull) {
 		if (g_unk0x679b6c != 0) {
 			yScale = yScale + yScale;
 			scaled = 1;
@@ -811,7 +811,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 		color.m_alpha = (unsigned char) FloatToInt(v);
 	}
 
-	quad.m_transparency = 7;
+	quad.m_transparency = tAdditiveAlphaOptimised;
 
 	while (*text) {
 		wchar_t c = *text;

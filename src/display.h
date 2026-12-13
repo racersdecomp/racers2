@@ -190,7 +190,7 @@ struct sPrimitive {
 	sPrimitive() : m_type(2), m_flags(0) {}
 
 	int m_type;                  // 0x00
-	int m_blend;                 // 0x04 VTable0xc8 mode
+	eTransparencyType m_blend;                 // 0x04 VTable0xc8 mode
 	unsigned short m_flags;      // 0x08 bit 7: m_texture is a raw texture slot
 	short m_unk0x0a;             // 0x0a
 	int m_texture;               // 0x0c
@@ -201,7 +201,7 @@ struct sPrimitive {
 // SIZE 0x94
 struct sPrimitive2 {
 	int m_type;                  // 0x00
-	int m_blend;                 // 0x04
+	eTransparencyType m_blend;                 // 0x04
 	unsigned short m_flags;      // 0x08
 	short m_unk0x0a;             // 0x0a
 	short m_texture0;            // 0x0c
@@ -562,8 +562,8 @@ public:
 	virtual void DeleteViewport(int);                                      // 0x0bc: 0x4ae5a0
 	virtual void SetMaterialColourOverride(sColour4 p_colour);                                         // 0x0c0: 0x4df190
 	virtual void RemoveMaterialColourOverride();                                         // 0x0c4: 0x4df220
-	virtual void SetTransparency(int);                                      // 0x0c8: 0x4dccc0
-	virtual void SetTransparencyOverride(int);                                         // 0x0cc: 0x4df230
+	virtual void SetTransparency(eTransparencyType);                                      // 0x0c8: 0x4dccc0
+	virtual void SetTransparencyOverride(eTransparencyType);                                         // 0x0cc: 0x4df230
 	virtual void RemoveTransparencyOverride();                                         // 0x0d0: 0x4df250
 	virtual int CreateTexture(int p_mode, int p_id, unsigned int p_width, unsigned int p_height, unsigned int p_levels, int* p_out, unsigned int p_flag); // 0x0d4: 0x4d9f20
 	virtual int CreateMipMaps(const char* p_name, const char* p_ext, cTGABitmap* p_image); // 0x0d8: 0x4da5e0 build and save the mip chain
@@ -585,7 +585,7 @@ public:
 	virtual cTextureObject* CreateAVIVideoFile(char* p_name, int p_load);        // 0x118: 0x4ea460 find or create one of the 4 named textures (.AVI)
 	virtual void SetupTextureRedirection(int p_index, int p_value);                  // 0x11c: 0x4db900
 	virtual int SetTextureCoordModifier(cTextureBlend* p_blend, int p_modifier);                                         // 0x120: 0x4dfd10
-	virtual void SetRenderPipeline(int p_mode);                               // 0x124: 0x4e0560 render-pass states
+	virtual void SetRenderPipeline(eRenderPipeline p_mode);                               // 0x124: 0x4e0560 render-pass states
 	virtual float GetCustomAlpha();                                      // 0x128: 0x4ac060
 	virtual void SetCustomAlpha(float p_value);                          // 0x12c: 0x4ac070
 	virtual void GetPerformanceStats(sDisplayStats* p_out);                     // 0x130: 0x4ac080
@@ -593,7 +593,7 @@ public:
 	virtual void RenderLineList(const void*, int);                                         // 0x138: 0x4e02d0
 	virtual void RenderTriangleList(const void*, int);                                         // 0x13c: 0x4e03d0
 	virtual void RenderPolygon(sPrimitive* p_prim);                       // 0x140: 0x4e0db0
-	virtual void SetupParticleRendering(int, int, float, float);                                         // 0x144: 0x4df6b0
+	virtual void SetupParticleRendering(int, eTransparencyType, float, float);                                         // 0x144: 0x4df6b0
 	virtual void RenderParticle(cParticle& p_particle);                                // 0x148: 0x4df7d0 PS2 RenderParticle
 	virtual void RenderParticleSetup(cParticle& p_particle);                                // 0x14c: 0x4df6e0 PS2 RenderParticleSetup
 	virtual void RenderShadowVolume(int);                                         // 0x150: 0x4dffb0
@@ -751,7 +751,7 @@ public:
 	int m_unk0xc6274;                             // 0xc6274
 	float m_unk0xc6278[4];                        // 0xc6278
 	int m_unk0xc6288;                             // 0xc6288
-	int m_unk0xc628c;                             // 0xc628c
+	eTransparencyType m_unk0xc628c;                             // 0xc628c
 	sLightSlot m_lights[32];                      // 0xc6290
 	int m_numLights;                              // 0xc7090 highest used slot + 1
 	sDisplayLightDir m_lightDir;                  // 0xc7094 direction the lighting comes from (VTable0x3c)

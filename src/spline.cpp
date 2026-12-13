@@ -385,7 +385,7 @@ void FUN_004d18c0(short* p_material, short* p_texture)
 	*(unsigned int*) &desc.m_specular = *(unsigned int*) &sSplineColour(0xff);
 	desc.m_power = 0.2f;
 	desc.m_opacity = 0.0f;
-	desc.m_blend = 0;
+	desc.m_blend = tNotTransparent;
 	*p_material = gpRenderer->LoadMaterial(desc, 1);
 	sFileName unused;
 	*p_texture = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\Arrow.tga", 0, -1, 1, 1);

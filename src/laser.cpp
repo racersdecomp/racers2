@@ -177,7 +177,7 @@ void cQuadRing::Render()
 	sLaserQuad* quad = Quad(0);
 	for (int i = 0; i < 8; i++, quad++) {
 		int handle = gpRenderer->GetZOrder(&quad->m_verts[0].m_pos);
-		gpRenderer->m_caches[0]->Add(3, 0, quad, handle);
+		gpRenderer->m_caches[0]->Add(tPolygon, 0, quad, handle);
 	}
 }
 

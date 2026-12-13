@@ -439,7 +439,7 @@ void cCredits::InitText()
 	red.m_scale = 1.3f;
 	red.m_speed = 1.0f;
 	red.m_layer = 0;
-	red.m_viewport = 0;
+	red.m_viewport = tOverlayCameraFull;
 
 	sTextStringProps blue;
 	blue.m_clip[0] = sVec2(0.0f, 0.0f);
@@ -451,7 +451,7 @@ void cCredits::InitText()
 	blue.m_scale = 1.0f;
 	blue.m_speed = 1.0f;
 	blue.m_layer = 0;
-	blue.m_viewport = 0;
+	blue.m_viewport = tOverlayCameraFull;
 
 	sTextStringProps orange;
 	orange.m_clip[0] = sVec2(0.0f, 0.0f);
@@ -462,7 +462,7 @@ void cCredits::InitText()
 	orange.m_flags = 9;
 	orange.m_scale = 1.2f;
 	orange.m_layer = 0;
-	orange.m_viewport = 0;
+	orange.m_viewport = tOverlayCameraFull;
 
 	sGmTextSlot* slot = (sGmTextSlot*) &m_items[0];
 	slot->FUN_0040e360(0x248, &red, m_unk0x2d4, 1);

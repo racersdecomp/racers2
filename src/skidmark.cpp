@@ -405,7 +405,7 @@ void cEffectSkidmarks::Render()
 		int n = drawer2->m_tableSize - 1;
 		int sh = drawer->m_shift;
 		cRenderer* renderer = gpRenderer;
-		renderer->m_caches[0]->Add(4, 0, this, n << sh);
+		renderer->m_caches[0]->Add(tEffectRenderer, 0, this, n << sh);
 	}
 }
 

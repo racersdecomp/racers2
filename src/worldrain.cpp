@@ -226,19 +226,19 @@ void cWorldRain::Initialise()
 	// The splash sprites, hidden until a splash starts.
 	desc.m_color = 0xffffffff;
 	desc.m_mode = 0;
-	desc.m_viewport = 3;
+	desc.m_viewport = tOverlayCameraWorldView;
 	desc.m_texture = cTextureRect(m_texDrop1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	desc.m_angle = 0.0f;
 	for (i = 0; i < 32; i++) {
 		desc.m_rect[0] = desc.m_rect[1] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
 		desc.m_texture.m_page = m_texDrop2;
-		desc.m_transparency = 2;
+		desc.m_transparency = tAdditiveColour;
 		m_splash[i].m_a = g_overlayManager.GetOverlay(desc);
 		m_splash[i].m_a->SetVisibility(0);
 
 		desc.m_texture.m_page = m_texDrop1;
-		desc.m_transparency = 6;
+		desc.m_transparency = tSubtractiveColour;
 		m_splash[i].m_b = g_overlayManager.GetOverlay(desc);
 		m_splash[i].m_b->SetVisibility(0);
 		m_splash[i].m_active = 0;
@@ -247,10 +247,10 @@ void cWorldRain::Initialise()
 	// The lightning flash covers the whole screen.
 	desc.m_color = cBGRA(0xc0, 0xc0, 0xff, 0);
 	desc.m_texture.m_page = -1;
-	desc.m_viewport = 3;
+	desc.m_viewport = tOverlayCameraWorldView;
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
 	desc.m_rect[1] = sVec2(1.0f, 1.0f);
-	desc.m_transparency = 3;
+	desc.m_transparency = tSaturativeAlpha;
 	m_flash = g_overlayManager.GetOverlay(desc);
 	m_flash->SetVisibility(0);
 
@@ -455,7 +455,7 @@ void cWorldRain::Render()
 			m_splash[i].m_b->SetVisibility(m_splash[i].m_active);
 		}
 		cRenderer* view2 = cRenderer::Instance();
-		view2->m_caches[0]->Add(4, 0, this, 1);
+		view2->m_caches[0]->Add(tEffectRenderer, 0, this, 1);
 	}
 
 	int t = m_thunderTimer;

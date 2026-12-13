@@ -187,7 +187,7 @@ void cMenuManager::InitialiseObject()
 	corner.m_y = 1.0f;
 	desc.m_scale = 1.0f;
 	desc.m_speed = 0;
-	desc.m_viewport = 0;
+	desc.m_viewport = tOverlayCameraFull;
 	desc.m_clip[1] = corner;
 	desc.m_font = 0;
 	desc.m_layer = 9;

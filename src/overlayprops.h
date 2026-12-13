@@ -1,6 +1,7 @@
 #ifndef OVERLAYPROPS_H
 #define OVERLAYPROPS_H
 
+#include "renderer.h" // eTransparencyType
 #include <string.h>
 
 #include "vec2.h" // sVec2
@@ -26,6 +27,14 @@ struct cTextureRect {
 	sVec2 m_uv[2];  // 0x04 PS2 Coords
 };
 
+// PS2 eOverlayCamera (sOverlayProps / sTextStringProps::OverlayCamera).
+enum eOverlayCamera {
+	tOverlayCameraFull = 0,
+	tOverlayCameraSplitscreen1 = 1,
+	tOverlayCameraSplitscreen2 = 2,
+	tOverlayCameraWorldView = 3
+};
+
 // Description of a sprite; also the quad passed to the renderer (PS2 sOverlayProps, size 0x54). PS2 has the
 // constructor out of line in Overlay.cpp (192 bytes): member constructors (Positions / ClipWindow sPoint loops,
 // Colour white, Texture), then Angle .. Layer zeroed, Positions[0] = Positions[1] = (0, 0), ClipWindow (0, 0) -
@@ -35,9 +44,9 @@ struct sOverlayProps {
 	sOverlayProps() : m_color(0xffffffffu)
 	{
 		m_angle = 0;
-		m_transparency = 0;
+		m_transparency = tNotTransparent;
 		m_mode = 0;
-		m_viewport = 0;
+		m_viewport = tOverlayCameraFull;
 		m_layer = 0;
 		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
 		m_clip[0] = sVec2(0.0f, 0.0f);
@@ -74,9 +83,9 @@ struct sOverlayProps {
 	cBGRA m_color;          // 0x28 PS2 Colour: white from the packed word (PS2 ctor: one store of -1)
 	cTextureRect m_texture; // 0x2c PS2 Texture
 	float m_angle;          // 0x40 PS2 Angle
-	int m_transparency;     // 0x44 PS2 Transparency
+	eTransparencyType m_transparency; // 0x44 PS2 Transparency
 	int m_mode;             // 0x48 PS2 OverlayFlags: bit 0 position is the centre; 2: tiled
-	int m_viewport;         // 0x4c PS2 OverlayCamera: 3 = all viewports
+	eOverlayCamera m_viewport; // 0x4c PS2 OverlayCamera: 3 = all viewports
 	int m_layer;            // 0x50 PS2 Layer: 0 - 15
 };
 

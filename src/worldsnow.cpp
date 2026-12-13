@@ -139,8 +139,8 @@ void cWorldSnow::Initialise()
 	// The lens sprites, hidden until a flake lands.
 	desc.m_color = 0xffffffff;
 	desc.m_mode = 0;
-	desc.m_transparency = 2;
-	desc.m_viewport = 3;
+	desc.m_transparency = tAdditiveColour;
+	desc.m_viewport = tOverlayCameraWorldView;
 	desc.m_texture = cTextureRect(m_tex1, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 	for (i = 0; i < 15; i++) {
 		desc.m_rect[0] = desc.m_rect[1] = sVec2(0.0f, 0.0f);
@@ -341,7 +341,7 @@ void cWorldSnow::Render()
 			m_slots[i].m_sprite->SetVisibility(m_slots[i].m_active);
 		}
 		cRenderer* view2 = cRenderer::Instance();
-		view2->m_caches[0]->Add(4, 0, this, 1);
+		view2->m_caches[0]->Add(tEffectRenderer, 0, this, 1);
 	}
 }
 
@@ -368,7 +368,7 @@ void cWorldSnow::RenderDirectly(void* p_a)
 			gpRenderer->SetWorldMatrix(&identity, &Vector(0.0f, 0.0f, 0.0f));
 
 			cParticle** flake = m_flakes;
-			cRenderer::Instance()->SetRenderPipeline(5);
+			cRenderer::Instance()->SetRenderPipeline(tParticleRendering);
 			for (i = 0; i < 2; i++) {
 				int tex;
 				if (i == 0) {
@@ -384,7 +384,7 @@ void cWorldSnow::RenderDirectly(void* p_a)
 					cRenderer::Instance()->RenderParticle(**flake);
 				}
 			}
-			cRenderer::Instance()->SetRenderPipeline(6);
+			cRenderer::Instance()->SetRenderPipeline(tUndoParticleRendering);
 		}
 	}
 }
@@ -455,7 +455,7 @@ void cWorldSnow::SetupParticles()
 				cParticle* node = *flake;
 				FUN_0046e650(&node->GetVelocity());
 				(*flake)->m_colour = color;
-				(*flake)->m_transparency = 2;
+				(*flake)->m_transparency = tAdditiveColour;
 				float z = FUN_0046d9e0();
 				float y = FUN_0046d9e0();
 				float x = FUN_0046d9e0();

@@ -74,7 +74,7 @@ void cTriggerManager::InitialiseObject()
 		sOverlayProps desc;
 		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0x20);
 		desc.m_mode = 0;
-		desc.m_transparency = 1;
+		desc.m_transparency = tAdditiveAlpha;
 		desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] = sVec2(1.0f, 0.1f);
 		desc.m_texture.m_uv[0] = sVec2(0.0f, 1.0f);
@@ -103,7 +103,7 @@ void cTriggerManager::InitialiseObject()
 		FUN_inline_FlashNodeSize(m_node, 1.0f, 1.0f);
 		tex.m_uv[0].Set(0.0f, 1.0f);
 		tex.m_uv[1].Set(1.0f, 0.0f);
-		m_node->m_transparency = 0;
+		m_node->m_transparency = tNotTransparent;
 		tex.m_page = gpRenderer->LoadTexture(g_unk0x548624, 0, -1, 1, 1);
 		m_texture = tex.m_page;
 		m_node->m_texture = tex;

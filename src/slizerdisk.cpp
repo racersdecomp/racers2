@@ -395,7 +395,7 @@ void cWeaponSlizer::Render()
 		cParticle* node = *slot;
 		if (node && node->m_userInts[3]) {
 			int key = gpRenderer->GetZOrder(&node->GetPosition());
-			gpRenderer->m_caches[0]->Add(2, 0, node, key);
+			gpRenderer->m_caches[0]->Add(tParticle, 0, node, key);
 		}
 	}
 	sSlizerVertex* vert = m_unk0x10a4;
@@ -435,7 +435,7 @@ void cWeaponSlizer::Render()
 				pair[3].m_unk0x0c = colour2;
 			}
 			int key = gpRenderer->GetZOrder(&pair[0].m_unk0x00);
-			gpRenderer->m_caches[0]->Add(3, 0, vert, key);
+			gpRenderer->m_caches[0]->Add(tPolygon, 0, vert, key);
 		}
 	}
 }
@@ -521,7 +521,7 @@ void cWeaponSlizer::InitTrailParticles()
 		cParticle* node = gParticleManager.GetParticle();
 		if (node) {
 			node->m_colourStore = cBGRA(SLIZER_PARTICLE_COLOUR);
-			node->m_transparency = 2;
+			node->m_transparency = tAdditiveColour;
 			node->FUN_inline_SetSize(g_unk0x533bb4, g_unk0x533bb4);
 			node->m_texture = tex;
 			node->m_userInts[3] = 0;

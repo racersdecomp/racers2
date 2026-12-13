@@ -557,6 +557,6 @@ void cSandyBonusGame::Render()
 		listener->m_unk0x10 = pos;
 		int h = gpRenderer->GetZOrder(&pos);
 
-		gpRenderer->m_caches[1]->Add(2, 0, listener, h);
+		gpRenderer->m_caches[1]->Add(tParticle, 0, listener, h);
 	}
 }

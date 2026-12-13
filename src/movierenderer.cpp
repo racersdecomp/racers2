@@ -458,7 +458,7 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 
 		if (device->BeginScene() == 0) {
 			g_display.SetZBuffer(0);
-			g_display.SetTransparency(0);
+			g_display.SetTransparency(tNotTransparent);
 
 			g_display.SetRenderState(D3DRS_ALPHATESTENABLE, 0);
 

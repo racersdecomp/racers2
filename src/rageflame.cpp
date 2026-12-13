@@ -78,7 +78,7 @@ void cEffectFlameTrails::Initialise()
 	material.m_emissive = sMaterialColourValue(1.0f, 1.0f, 1.0f, 1.0f);
 	material.m_power = 0.0f;
 	material.m_transparency = 0.0f;
-	material.m_transparencyType = 4;
+	material.m_transparencyType = tSaturativeColour;
 	m_material = gpRenderer->LoadMaterial(material, 0);
 	for (; i < 8; i++) {
 		name[37] = (char) ('1' + i);
@@ -228,7 +228,7 @@ void cEffectFlameTrails::Render()
 		cRenderGroupCache* sub = gpRenderer->m_caches[0];
 		int mask = ((sub->m_tableSize - 1) << sub->m_shift) - 1;
 		cRenderer* renderer = gpRenderer;
-		renderer->m_caches[0]->Add(4, 0, this, mask);
+		renderer->m_caches[0]->Add(tEffectRenderer, 0, this, mask);
 	}
 }
 

@@ -279,7 +279,7 @@ void cShockwaveRing::Initialise()
 	mat.m_emissive = sMaterialColourValue(1.0f, 1.0f, 1.0f, 1.0f);
 	mat.m_power = 0.0f;
 	mat.m_transparency = 0.0f;
-	mat.m_transparencyType = 4;
+	mat.m_transparencyType = tSaturativeColour;
 
 	m_count = 0;
 	m_material = gpRenderer->LoadMaterial(mat, 0);
@@ -414,7 +414,7 @@ void cShockwaveRing::Render(float p_radius, float p_height, float p_size, int p_
 	entry->m_unk0x00 = p_pos;
 	entry->m_unk0x18 = p_height;
 	int depth = gpRenderer->GetZOrder((Vector*) &p_pos);
-	gpRenderer->m_caches[0]->Add(4, entry, this, depth);
+	gpRenderer->m_caches[0]->Add(tEffectRenderer, entry, this, depth);
 	m_count++;
 }
 
@@ -471,7 +471,7 @@ void cShockwaveParticles::Initialise(float p_a, float p_b)
 		*(Vector*) node->m_userFloats = v;
 		node->FUN_0048b0c0(0xffff8000);
 		node->FUN_inline_SetSize(0.25f, 0.25f);
-		node->m_transparency = 4;
+		node->m_transparency = tSaturativeColour;
 		node->m_texture = tex;
 
 		Vector unit;
@@ -544,7 +544,7 @@ void cShockwaveParticles::Render(Vector& p_pos)
 	m_unk0x400 = p_pos;
 	int z = gpRenderer->GetZOrder(&m_unk0x400);
 	cRenderer* view = gpRenderer;
-	view->m_caches[0]->Add(4, 0, this, z);
+	view->m_caches[0]->Add(tEffectRenderer, 0, this, z);
 }
 
 // The node offset update of 0x48b330.
@@ -562,14 +562,14 @@ void cShockwaveParticles::RenderDirectly(void* p_a)
 	cParticle** node = m_nodes;
 	delta -= m_unk0x40c;
 	if (m_count > 0) {
-		gpRenderer->SetRenderPipeline(5);
+		gpRenderer->SetRenderPipeline(tParticleRendering);
 		gpRenderer->SetupParticleRendering(m_tex, (*node)->m_transparency, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 		for (int i = 0; i < m_count; i++, node++) {
 			FUN_inline_SparkMove(&(*node)->m_position, delta);
 			gpRenderer->RenderParticle(**node);
 		}
 
-		gpRenderer->SetRenderPipeline(6);
+		gpRenderer->SetRenderPipeline(tUndoParticleRendering);
 	}
 
 	m_unk0x40c = delta;
