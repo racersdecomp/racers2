@@ -303,11 +303,10 @@ void cExplosionHotFragments::Initiate(const Vector& p_pos, float p_a, float p_b,
 		m_nodes[i]->m_transparency = 4;
 		float t1 = FUN_inline_NonCriticalScaled(g_pi + g_pi);
 		float t2 = FUN_inline_NonCriticalScaled(g_pi + g_pi);
-		float s2 = sinf(t2);
-		Vector dir;
-		dir.m_x = sinf(t1) * s2 * p_a;
-		dir.m_y = -(cosf(t2) * p_a);
-		dir.m_z = cosf(t1) * s2 * p_a;
+		Vector dir; // PS2 calls sinf(t2) twice: no shared local (op47)
+		dir.m_x = sinf(t1) * sinf(t2) * p_a;
+		dir.m_y = -cosf(t2) * p_a;
+		dir.m_z = cosf(t1) * sinf(t2) * p_a;
 		dir += vel;
 		// match-only REF-LOCAL: the velocity getter read directly is one inline site over the loop's budget
 		// (its first NonCritical goes out of line, 89.45); through a named reference the original's cut holds

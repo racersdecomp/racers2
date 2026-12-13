@@ -18,6 +18,13 @@ Signals (each a LEAD, not proof; read the PS2 listing `python tools/ps2/ps2dis.p
        into an if-block; < 0: we return early where the author nested.
   CD   PS2 forward conditional branches minus our condition atoms (inlined helpers on either side add noise).
   CO   call order: 1 when our build's direct-call sequence differs from the PC original's (same multiset or not).
+  SW   PS2 jump tables (jr through a table) minus our source's `switch` statements. > 0: the author wrote a switch
+       where we have an if / || chain (op42); < 0 is weak (MW compiles small switches as compare chains).
+  DC   duplicate calls (op47, rule EI1): callees named in our source that PS2 calls at MORE sites than our source
+       names them, any callee (TM covers only those the PC calls out of line). PS2 `if (A) F(); else if (B) F();`
+       keeps two copies that VC6 merged into one (0x4fe700). Calls made inside other inlines add noise.
+  --rows TSV   only the addresses in TSV's first column (e.g. notes/residue_tally.tsv), in address order, with a
+       verdict column SAME-CFG / DIFF-CFG(signals) for a sweep log.
   pc   PC original forward conds minus ours (a structural diff the PC itself shows).
 score = unmatched bytes x (1 + 3*max(LG,0) + 3*min(TM,2) + 2*min(max(RT,0),3) + 0.5*|CD| + CO + |pc|) (EX is info only: MW if/else joins at the end branch into the epilogue too); band LOW pairs are halved.
 Derived facts only: the PS2 bytes never go into the repository.
@@ -35,6 +42,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 
 import ps2dis  # noqa: E402
+from ps2dis import dossier  # noqa: E402
 
 LANES = {
     'ng41': ['clouds', 'tornado', 'occlusion', 'worldsnow', 'tipbox', 'skelmobile', 'shootingstars', 'oilslick',
@@ -198,6 +206,41 @@ def lane_of(path):
     return ''
 
 
+def dup_runs(keys, win=8, minlen=10):
+    """DUP (op47): code the PS2 build carries TWICE - runs of >= minlen instructions whose register-blind shape
+    repeats elsewhere in the function. MW never cross-jumps, so an inline or statement the author wrote at two sites
+    (else-if arms, two cases) stays doubled on PS2 while VC6 may merge it. Returns [(first, second, length)]."""
+    seen = {}
+    hits = []
+    for i in range(len(keys) - win + 1):
+        k = tuple(keys[i:i + win])
+        if k in seen and seen[k] + win <= i:
+            hits.append((seen[k], i))
+        else:
+            seen.setdefault(k, i)
+    runs = []
+    for s, t in hits:
+        if runs and runs[-1][0] + runs[-1][2] - win + 1 == s and runs[-1][1] + runs[-1][2] - win + 1 == t:
+            runs[-1] = (runs[-1][0], runs[-1][1], runs[-1][2] + 1)
+        else:
+            runs.append((s, t, win))
+    return [r for r in runs if r[2] >= minlen]
+
+
+def mips_keys(code, lo=0):
+    import struct as _st
+    n = len(code) // 4
+    out = []
+    adr = []
+    for j, w in enumerate(_st.unpack("<%dI" % n, code[:n * 4])):
+        if w == 0:
+            continue
+        op = w >> 26
+        out.append((op, w & 0x3f) if op == 0 else (op, w & 0xffff) if op not in (2, 3) else (op, w & 0x3ffffff))
+        adr.append(lo + 4 * j)
+    return out, adr
+
+
 def analyse(ctx, src_idx, a, score, name):
     p = ctx.db.pc2ps.get(a)
     if not p:
@@ -213,6 +256,16 @@ def analyse(ctx, src_idx, a, score, name):
     unm = int(round(size * (1 - (score or 0))))
     r = dict(addr=a, name=name, ps2=f['name'], band=p['band'], file=os.path.relpath(path, ROOT) if path else '',
              size=size, score=100 * (score or 0), unm=unm, s2=s2, so=so, su=su, ss=ss, lane=lane_of(path))
+    keys, adr = mips_keys(ctx.ps2_code(f), f['addr'])
+    r['dup'] = ['%x+%d=%x' % (adr[s], ln, adr[t]) for s, t, ln in dup_runs(keys)]
+    # the PC original's own doubled code (register-blind x86, shorter runs: x86 does more per instruction). A PS2
+    # double with no PC double is the EI1 / cross-jump candidate; both doubled = the source already has two sites.
+    fo = ctx.db.C.get(a)
+    ins = ps2dis._cut(dossier.x86_insns(dossier.pe_read(ctx.db.exe, ctx.db.secs, a, (fo or {}).get('size') or 0x4000), a),
+                      fo is None)
+    xk = [(i.mnemonic, re.sub(r'\b(e?[abcd]x|e?[sd]i|e?[sb]p|[abcd][lh]|st\(\d\))\b', 'R', i.op_str)) for i in ins]
+    r['pcdup'] = len(dup_runs(xk, win=6, minlen=6))
+    r['DUP'] = len(r['dup']) - r['pcdup']
     rt = s2['nretest'] - (len(ss['rep']) if ss else 0)
     ex = s2['exits'] - (ss['early'] if ss else 0)
     cd = s2['cond'] - (ss['atoms'] if ss else 0)
@@ -234,7 +287,14 @@ def analyse(ctx, src_idx, a, score, name):
     have = {k: max(n, src_sites(k)) for k, n in pcn.items()}
     tm = sum(max(0, psn[k] - have[k]) for k in pcn)
     r['tmlist'] = ['%s x%d/%d src %d' % (ctx.pn.get(k, '%#x' % k).split('(')[0], psn[k], n, have[k]) for k, n in pcn.items() if psn[k] > have[k]]
-    r.update(RT=rt, EX=ex, CD=cd, CO=co, pc=pcd, LG=lg, TM=tm)
+    sw = s2.get('jtab', 0) - (len(re.findall(r'\bswitch\s*\(', body)) if body else 0)
+    dcl = []
+    for k, n2 in collections.Counter(s2.get('ctgt', [])).items():
+        nsrc = src_sites(k)
+        if nsrc and n2 > nsrc and k not in pcn:
+            dcl.append('%s x%d src %d' % (ctx.pn.get(k, '%#x' % k).split('(')[0], n2, nsrc))
+    r['dclist'] = dcl
+    r.update(RT=rt, EX=ex, CD=cd, CO=co, pc=pcd, LG=lg, TM=tm, SW=sw, DC=len(dcl))
     w = 1 + 3 * max(lg, 0) + 3 * min(tm, 2) + 2 * min(max(rt, 0), 3) + 0.5 * min(abs(cd), 6) + co + abs(pcd)   # EX is info only: MW if/else joins at the function end also branch into the epilogue
     if p['band'] == 'LOW':
         w /= 2
@@ -254,7 +314,15 @@ def main():
     ap.add_argument('--fn')
     ap.add_argument('--md')
     ap.add_argument('--top', type=int, default=400)
+    ap.add_argument('--rows', help='TSV whose first column lists the addresses to sweep (verdict table)')
     a = ap.parse_args()
+    only = None
+    if a.rows:
+        only = set()
+        for ln in open(a.rows, encoding='utf-8'):
+            t = ln.split('\t')[0].strip()
+            if t.startswith('0x'):
+                only.add(int(t, 16))
     ctx = ps2dis.Ctx()
     src_idx = index_sources(ROOT)
     rc = json.load(open(os.path.join(ROOT, 'build', 'reccmp.json')))['data']
@@ -265,7 +333,9 @@ def main():
         ad = int(e['address'], 16)
         if want is not None and ad != want:
             continue
-        if want is None and (m is None or m >= 1 or e.get('type', 1) != 1):
+        if only is not None and ad not in only:
+            continue
+        if want is None and only is None and (m is None or m >= 1 or e.get('type', 1) != 1):
             continue
         try:
             r = analyse(ctx, src_idx, ad, m, e.get('name', ''))
@@ -289,11 +359,33 @@ def main():
                 ss['conds'], ss['atoms'], ss['early'], ss['elseif'], ss['tern'], ss['loops'], ss['rep']))
         print('source loop guards %d' % r['ss']['lguard'])
         print('tail-merge candidates (PS2 sites/PC sites): %s' % (', '.join(r['tmlist']) or '-'))
+        print('switch: PS2 jump tables %d, PC orig %d, ours %d; SW %+d' % (
+            r['s2'].get('jtab', 0), r['so'].get('jtab', 0), r['su'].get('jtab', 0) if r['su'] else -1, r['SW']))
+        print('duplicate calls (PS2 sites > source names): %s' % (', '.join(r['dclist']) or '-'))
+        print('DUP doubled PS2 code (first PS2 addr+instructions=second addr): %s' % (' '.join(r['dup']) or '-'))
         print('signals TM %d LG %+d RT %+d EX %+d CD %+d CO %d pc %+d' % (r['TM'], r['LG'], r['RT'], r['EX'], r['CD'], r['CO'], r['pc']))
         print('PS2 calls: ' + ' | '.join(r['s2']['calls']))
         print('PC  calls: ' + ' | '.join(r['so']['calls']))
         if r['su'] and r['su']['calls'] != r['so']['calls']:
             print('our calls: ' + ' | '.join(r['su']['calls']))
+        return
+    if only is not None:
+        rows.sort(key=lambda r: r['addr'])
+        print('| addr | name | % | verdict | LG | TM | RT | SW | DC | EX | CD | details |')
+        print('|---|---|---|---|---|---|---|---|---|---|---|---|')
+        for r in rows:
+            sig = [x for x, v in (('LG', r['LG'] > 0), ('TM', r['TM'] > 0), ('RT', r['RT'] > 0), ('SW', r['SW'] > 0),
+                                  ('DC', r['DC'] > 0), ('DUP', r['DUP'] > 0), ('EX', r['EX'] < 0)) if v]
+            rt = '; '.join('%s x%d' % (ps2dis._k(k)[:50], len(s)) for k, s, lp in r['s2']['retest'] if not lp)
+            det = ' / '.join(x for x in (rt, 'TM: ' + ', '.join(r['tmlist']) if r['tmlist'] else '',
+                                         'DC: ' + ', '.join(r['dclist']) if r['dclist'] else '',
+                                         'DUP: %s (PC doubles %d)' % (' '.join(r['dup']), r['pcdup']) if r['dup'] else '') if x)
+            print('| %#x | %s | %.2f | %s | %+d | %d | %+d | %+d | %d | %+d | %+d | %s |' % (
+                r['addr'], r['name'][:40], r['score'], 'DIFF-CFG(%s)' % ','.join(sig) if sig else 'SAME-CFG',
+                r['LG'], r['TM'], r['RT'], r['SW'], r['DC'], r['EX'], r['CD'], det[:220]))
+        missing = sorted(only - {r['addr'] for r in rows})
+        if missing:
+            print('\nno PS2 pair: ' + ' '.join('%#x' % x for x in missing))
         return
     rows.sort(key=lambda r: -r['rank'])
     hdr = ('| addr | name | file | band | % | unm B | LG | TM | RT | EX | CD | CO | pc | lane | PS2 repeated tests |\n'
