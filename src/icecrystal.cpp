@@ -3,13 +3,8 @@
 #include "icecrystal.h"
 
 #include "maths.h"
-#include "engineconsts.h"
 #include "random.h"
 #include <math.h>
-
-extern char g_unk0x553888[];
-
-// ci-ui merge: views of other units forward inline to the real classes.
 #include "bergai.h"
 #include "descinit.h"
 #include "objflags.h"
@@ -69,7 +64,7 @@ sWeaponDescInit g_unk0x5740a8 = sWeaponDescInit(sInitGeneralMobile(sInitCObject(
 // FUNCTION: LEGORACERS2 0x485c90
 cWeaponIcespikes::cWeaponIcespikes(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
-	m_unk0x180 = 9;
+	m_unk0x180 = tWeaponIceCrystal;
 	cWeaponIcespikes::m_PositionsSet = 0;
 }
 

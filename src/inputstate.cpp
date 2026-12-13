@@ -2,7 +2,6 @@
 #include "inputstate.h"
 
 #include "maths.h"
-#include "stubs.h"
 #include "gamemanager.h"
 #include "gameview.h"
 #include "inputstate.h"

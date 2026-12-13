@@ -30,6 +30,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include "window.h"
 
 // 0x4964d0 / 0x4964e0: the maths.h 2 pi initialiser of this unit (DOUBLE_PI copy at 0x5784b0).
 
@@ -97,7 +98,7 @@ sInitCObject g_unk0x578218(BONUS_DESC_ARGS);
 
 // FUNCTION: LEGORACERS2 0x496700
 cBonusGameManager::cBonusGameManager()
-	: cObject(9, (sObjectDesc*) &g_unk0x578218, 0), m_bTexturesAreLoaded(0)
+	: cObject(tGeneral, (sObjectDesc*) &g_unk0x578218, 0), m_bTexturesAreLoaded(0)
 {
 }
 
@@ -167,7 +168,7 @@ void cBonusGameManager::InitialiseObject()
 	}
 
 	cObject::InitialiseObject();
-	m_state = 8;
+	m_state = tBonusStateQuit;
 }
 
 // FUNCTION: LEGORACERS2 0x496e10
@@ -186,37 +187,30 @@ void cBonusGameManager::ShutDownObject()
 int cBonusGameManager::UpdateObject(float p_time)
 {
 	switch (m_state) {
-	case 0:
+	case tBonusStateIntro:
 		return StateIntro(p_time);
-	case 1:
+	case tBonusStatePressWhenReady:
 		return StatePressWhenReady(p_time);
-	case 2:
+	case tBonusStateActive:
 		return StateActive(p_time);
-	case 3:
+	case tBonusStateEndPause:
 		return StateEndPause(p_time);
-	case 4:
+	case tBonusStateOutro:
 		return StateOutro(p_time);
-	case 5:
+	case tBonusStateBonusAwardMenu:
 		break;
-	case 6:
+	case tBonusStatePostAwardMenu:
 		return StatePostAwardMenu(p_time);
-	case 7:
+	case tBonusStatePostRaceMenu:
 		return 0;
 	}
 	return 0;
 }
 
-// Starts a screen fade. An inline helper in the original: its by-value float parameter is the fld / fstp copy at
-// both call sites (a direct call pushes the constant). op64: restored with a real name (UNSURE-NAME).
-inline void FadeScreen(int p_mode, float p_time)
-{
-	gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(p_mode, p_time);
-}
-
 // FUNCTION: LEGORACERS2 0x496f00
 void cBonusGameManager::Begin(int p_flag)
 {
-	FadeScreen(2, c_unk0x534558);
+	gTheGameManager.m_pSecondaryEffectsManager->FadeScreen(2, c_unk0x534558);
 	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 	m_timer = 0;
 	m_dropTimer = 0;
@@ -249,11 +243,11 @@ void cBonusGameManager::Begin(int p_flag)
 
 	if (m_pScript != 0) {
 		m_pScript->Activate(m_pRacer, 1);
-		m_state = 0;
+		m_state = tBonusStateIntro;
 	}
 	else {
 		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText4, -1.0f, 0);
-		m_state = 1;
+		m_state = tBonusStatePressWhenReady;
 		m_pRacer->FreezePlayer(1);
 		m_debounced = 0;
 	}
@@ -266,7 +260,7 @@ void cBonusGameManager::Restart()
 {
 	gTheGameManager.StopMusic();
 	gTheGameManager.m_pHUDManager->ClearAllHUDs();
-	FadeScreen(2, c_unk0x534558);
+	gTheGameManager.m_pSecondaryEffectsManager->FadeScreen(2, c_unk0x534558);
 	cSoundInterface::GetSoundSystem(1)->FlushCache(2);
 	m_timer = 0;
 	m_dropTimer = 0;
@@ -284,7 +278,7 @@ void cBonusGameManager::Restart()
 	InitScoreHUDItems();
 	InitCarriedHUDItems();
 	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText4, -1.0f, 0);
-	m_state = 1;
+	m_state = tBonusStatePressWhenReady;
 	m_debounced = 0;
 	m_pRacer->FreezePlayer(1);
 	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
@@ -297,10 +291,10 @@ void cBonusGameManager::QuitBonus(int p_a)
 	gTheGameManager.m_pHUDManager->ClearAllHUDs();
 	gTheGameManager.DestroyTrack();
 
-	if (gpRaceData->m_adventureMode == 0 || (p_a != 0 && m_state == 7)) {
+	if (gpRaceData->m_adventureMode == 0 || (p_a != 0 && m_state == tBonusStatePostRaceMenu)) {
 		gTheGameManager.m_gameState = tGSDestroyWorld;
 		gTheGameManager.m_waiting = 0;
-		m_state = 8;
+		m_state = tBonusStateQuit;
 		return;
 	}
 
@@ -310,13 +304,13 @@ void cBonusGameManager::QuitBonus(int p_a)
 	gTheGameManager.m_gameState = tGSDestroyWorld;
 	gTheGameManager.m_waiting = 0;
 	gTheGameManager.m_nextWorld = pending;
-	m_state = 8;
+	m_state = tBonusStateQuit;
 }
 
 // FUNCTION: LEGORACERS2 0x497280
 void cBonusGameManager::CheckForNewRecordTime()
 {
-	m_state = 6;
+	m_state = tBonusStatePostAwardMenu;
 	m_timer = 0;
 	gTheGameManager.m_pHUDManager->NotifyBonusHasBeenAwarded();
 }
@@ -325,7 +319,7 @@ void cBonusGameManager::CheckForNewRecordTime()
 int cBonusGameManager::StateIntro(float p_time)
 {
 	if (m_pScript->IsRunning() == 0) {
-		m_state = 1;
+		m_state = tBonusStatePressWhenReady;
 		m_debounced = 0;
 		m_pRacer->FreezePlayer(1);
 		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText4, -1.0f, 0);
@@ -360,9 +354,9 @@ int cBonusGameManager::StatePressWhenReady(float p_time)
 		}
 	}
 	else if (m_debounced != 0) {
-		gTheGameManager.PlayMusic(3, 1);
+		gTheGameManager.PlayMusic(tMusicBonus, 1);
 		gpInputSystem->SwitchAllForceFeedback(1);
-		m_state = 2;
+		m_state = tBonusStateActive;
 		m_pRacer->FreezePlayer(0);
 		gTheGameManager.m_pNPCTextManager->RemoveNPCText();
 		return 1;
@@ -476,17 +470,15 @@ void cBonusGameManager::DropAllPickups()
 int cBonusGameManager::UpdateScoreHUDItems()
 {
 	int result = 0;
-	sBonusRecord* record = (sBonusRecord*) gpGameData->FUN_inline_Records()->GetBestBonusTime(gpRaceData->m_worldID, m_difficulty);
-	int bits = *(int*) &record->m_unk0x14;
+	sBestTime* record = gpGameData->m_bestTimes.GetBestBonusTime(gpRaceData->m_worldID, m_difficulty);
+	int bits = *(int*) &record->m_time;
 	float time = *(float*) &bits;
 	float limit = m_startTime - m_gameTimer;
 
 	if (time < 0.0f || limit < time) {
-		sBonusRecord copy;
 		result = 1;
-		copy.m_name = gpGameData->m_controls.m_names[0];
-		copy.m_unk0x14 = limit;
-		gpGameData->FUN_inline_Records()->SetBestRaceTime(gpRaceData->m_worldID, m_difficulty, (const sTableEntry*) &copy);
+		sBestTime copy(gpGameData->m_playerName[0], limit);
+		gpGameData->m_bestTimes.SetBestBonusTime(gpRaceData->m_worldID, m_difficulty, copy);
 	}
 	return result;
 }
@@ -498,7 +490,7 @@ void cBonusGameManager::PrepareEndState(int p_a)
 		UpdateScoreHUDItems();
 	}
 
-	m_state = 3;
+	m_state = tBonusStateEndPause;
 	m_pEndString->SetText(p_a, 1, 0);
 	sVec2 pos(0.5f, 0.5f);
 	m_pEndString->SetPosition(pos, -1);
@@ -534,15 +526,15 @@ int cBonusGameManager::StateEndPause(float p_time)
 
 	if (m_pScript != 0) {
 		m_pScript->Activate(m_pRacer, 1);
-		m_state = 4;
+		m_state = tBonusStateOutro;
 	}
 	else {
 		if (m_bSuccess == 0 || m_bBonusAwarded == 0) {
 			FUN_inline_Unk554470()->StartMenu(tMenuPostRace);
-			m_state = 7;
+			m_state = tBonusStatePostRaceMenu;
 		}
 		else {
-			m_state = 5;
+			m_state = tBonusStateBonusAwardMenu;
 			FUN_inline_Unk554470()->StartMenu(tMenuBonusAward);
 			m_pRacer->SetIgnoreControllerInputs(1);
 			m_pRacer->StopPlayerMoving(1);
@@ -560,10 +552,10 @@ int cBonusGameManager::StateOutro(float p_time)
 		m_pRacer->StopPlayerMoving(1);
 		if (m_bSuccess == 0 || m_bBonusAwarded == 0) {
 			FUN_inline_Unk554470()->StartMenu(tMenuPostRace);
-			m_state = 7;
+			m_state = tBonusStatePostRaceMenu;
 			return 1;
 		}
-		m_state = 5;
+		m_state = tBonusStateBonusAwardMenu;
 		FUN_inline_Unk554470()->StartMenu(tMenuBonusAward);
 		return 1;
 	}
@@ -577,7 +569,7 @@ int cBonusGameManager::StatePostAwardMenu(float p_time)
 	m_timer = p_time;
 	if (p_time > c_unk0x534560) {
 		FUN_inline_Unk554470()->StartMenu(tMenuPostRace);
-		m_state = 7;
+		m_state = tBonusStatePostRaceMenu;
 	}
 	return 1;
 }

@@ -2,6 +2,7 @@
 #include "screenprinter.h"
 #include "fontset.h"
 #include "maths.h"
+#include "debug.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -10,7 +11,7 @@
 // Static initialisers of this unit: 0x45f750/0x45f760 (2 pi, from maths.h).
 
 // FUNCTION: LEGORACERS2 0x45f770
-cScreenPrint::cScreenPrint(sObjectDesc& p_desc) : cObject(9, &p_desc, 0)
+cScreenPrint::cScreenPrint(sObjectDesc& p_desc) : cObject(tGeneral, &p_desc, 0)
 {
 }
 

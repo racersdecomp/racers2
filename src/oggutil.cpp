@@ -2,9 +2,9 @@
 #include "maths.h"
 #include "sounddevice.h"
 #include "soundmanager.h"
-#include "stubs.h"
 
 #include "asmmem.h"
+#include "debug.h"
 #include <math.h>
 #include <stdarg.h>
 #include <stdio.h>

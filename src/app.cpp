@@ -15,8 +15,6 @@
 #include "name.h"
 #include <string.h>
 #include <stdio.h>
-
-#include "stubs.h"
 #include "window.h"
 
 // cLegoWorld (formerly gmworld.cpp; the same unit in the original, PS2 Load World.cpp)
@@ -25,6 +23,7 @@
 #include "memmanager.h"
 #include "objectfactory.h"
 #include "vizshapes.h"
+#include "profile.h"
 
 // 0x49a5f0, 0x49a600: dynamic initialiser for maths.h's DOUBLE_PI (compiler-generated).
 

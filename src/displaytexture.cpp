@@ -1,3 +1,4 @@
+#include "bgra.h"
 #include "display.h"
 #include "app.h"
 #include "maths.h"
@@ -20,6 +21,7 @@
 #include <string.h>
 #include "memops.h"
 #include "asmmem.h"
+#include "name.h"
 
 // Options of a bitmap read from its .BIF file by FUN_004da9f0 (private to this unit).
 // SIZE 0x14
@@ -48,14 +50,6 @@ int FUN_004da9f0(const char* p_name, sMipOptions* p_options);
 #pragma comment(lib, "d3dx8.lib")
 
 int FUN_004dabe0(const char* p_haystack, const char* p_needle, int* p_out);
-// A palette entry / averaged colour of the mip builder (bytes b, g, r, a).
-struct sMipColour {
-	unsigned char m_b; // 0x00
-	unsigned char m_g; // 0x01
-	unsigned char m_r; // 0x02
-	unsigned char m_a; // 0x03
-};
-
 // GLOBAL: LEGORACERS2 0x54acdc
 D3DCUBEMAP_FACES g_unk0x54acdc[6] = {
 	D3DCUBEMAP_FACE_POSITIVE_X, D3DCUBEMAP_FACE_NEGATIVE_X, D3DCUBEMAP_FACE_POSITIVE_Y,
@@ -1493,17 +1487,17 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 			src += (y << 1) * srcWidth;
 			unsigned char* lvl = p_image->GetBitmapData(p_level);
 			unsigned char* dst = lvl + y * width;
-			const sMipColour* palette = (const sMipColour*) p_image->GetPalette();
+			const cBGRA* palette = (const cBGRA*) p_image->GetPalette();
 			for (x = width; x > 0; x--) {
-				sMipColour c0 = palette[src[0]];
-				sMipColour c1 = palette[src[1]];
-				sMipColour c2 = palette[src[srcWidth]];
-				sMipColour c3 = palette[src[srcWidth + 1]];
-				sMipColour colour;
-				colour.m_r = (unsigned int) (c0.m_r + c1.m_r + c2.m_r + c3.m_r) >> 2;
-				colour.m_g = (unsigned int) (c0.m_g + c1.m_g + c2.m_g + c3.m_g) >> 2;
-				colour.m_b = (unsigned int) (c0.m_b + c1.m_b + c2.m_b + c3.m_b) >> 2;
-				colour.m_a = (unsigned int) (c0.m_a + c1.m_a + c2.m_a + c3.m_a) >> 2;
+				cBGRA c0 = palette[src[0]];
+				cBGRA c1 = palette[src[1]];
+				cBGRA c2 = palette[src[srcWidth]];
+				cBGRA c3 = palette[src[srcWidth + 1]];
+				cBGRA colour;
+				colour.m_red = (unsigned int) (c0.m_red + c1.m_red + c2.m_red + c3.m_red) >> 2;
+				colour.m_green = (unsigned int) (c0.m_green + c1.m_green + c2.m_green + c3.m_green) >> 2;
+				colour.m_blue = (unsigned int) (c0.m_blue + c1.m_blue + c2.m_blue + c3.m_blue) >> 2;
+				colour.m_alpha = (unsigned int) (c0.m_alpha + c1.m_alpha + c2.m_alpha + c3.m_alpha) >> 2;
 				*dst++ = FUN_004db5c0((const unsigned char*) palette, colour);
 				src += 2;
 			}
@@ -1568,16 +1562,16 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 // has 256 four-byte entries. The alpha byte of the colour and the best index are kept in the
 // parameter slots (best lands in the dead p_palette home slot).
 // FUNCTION: LEGORACERS2 0x4db5c0
-unsigned char cDisplay::FUN_004db5c0(const unsigned char* p_palette, sMipColour p_colour)
+unsigned char cDisplay::FUN_004db5c0(const unsigned char* p_palette, cBGRA p_colour)
 {
 	unsigned int bestDistance = 0xffffffff;
 	int best;
-	p_colour.m_a = (p_colour.m_a & 0x80) ? 0xff : 0;
+	p_colour.m_alpha = (p_colour.m_alpha & 0x80) ? 0xff : 0;
 	for (unsigned int i = 0; i < 0x100; i++, p_palette += 4) {
-		if (p_colour.m_a == p_palette[3]) {
-			unsigned int distance = (p_colour.m_r - p_palette[2]) * (p_colour.m_r - p_palette[2]) +
-									(p_colour.m_g - p_palette[1]) * (p_colour.m_g - p_palette[1]) +
-									(p_colour.m_b - p_palette[0]) * (p_colour.m_b - p_palette[0]);
+		if (p_colour.m_alpha == p_palette[3]) {
+			unsigned int distance = (p_colour.m_red - p_palette[2]) * (p_colour.m_red - p_palette[2]) +
+									(p_colour.m_green - p_palette[1]) * (p_colour.m_green - p_palette[1]) +
+									(p_colour.m_blue - p_palette[0]) * (p_colour.m_blue - p_palette[0]);
 			if (bestDistance > distance) {
 				bestDistance = distance;
 				best = i;

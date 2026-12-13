@@ -3,6 +3,9 @@
 #include "soundmanager.h"
 
 #include <math.h>
+#include "overlay.h"
+#include "particlepool.h"
+#include "renderer.h"
 
 // Static initialisers: 0x47e140 (2 pi, maths.h), 0x47e160 (g_unk0x572bf0), 0x47e290 (g_unk0x572bb8).
 
@@ -23,7 +26,7 @@ sSoundDescInline g_unk0x572bf0 = sSoundDescInline("FFSND", g_unk0x548620, "nonam
 cTriggerManager* cTriggerManager::m_pInstance;
 
 // FUNCTION: LEGORACERS2 0x47e2f0
-cTriggerManager::cTriggerManager() : cObject(9, (sObjectDesc*) &g_unk0x572bb8, 0), m_active(0), m_time(0), m_phase(0)
+cTriggerManager::cTriggerManager() : cObject(tGeneral, (sObjectDesc*) &g_unk0x572bb8, 0), m_active(0), m_time(0), m_phase(0)
 {
 }
 
@@ -137,7 +140,7 @@ int cTriggerManager::UpdateObject(float p_dt)
 		float t = m_phase;
 		cOverlay** sprite = m_sprites;
 		for (int i = 3; i != 0; i--) {
-			sPoint2 pos;
+			sVec2 pos;
 			pos.m_x = 0.0f;
 			*(int*) &pos.m_y = *(int*) &t;
 			(*sprite)->SetPosition(*((sVec2*) &pos));

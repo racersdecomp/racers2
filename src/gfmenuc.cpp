@@ -2,7 +2,6 @@
 #include "maths.h"
 #include "gfmenuc.h"
 
-#include "engineconsts.h"
 #include "frontend.h"
 #include "gamemanager.h"
 #include "mousecursor.h"
@@ -16,7 +15,6 @@
 // unit's DOUBLE_PI (0x55e638); the other dynamic initialisers below each build one of the layout
 // constants of the ring (a pair of floats as an sVec2, or one float).
 
-extern const float g_unk0x52f3bc; // 0.01 (shared pool, defined in stubs.cpp)
 
 // 0x52fa20 is this unit's pi (maths.h), 0x52fa24 and 0x52fa28 are speedconv.h's 2.2374146 and 3.6.
 // GLOBAL: LEGORACERS2 0x52fa2c

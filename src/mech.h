@@ -27,4 +27,7 @@ public:
 	cLegoMechRacer* m_unk0x39c;      // 0x39c
 };
 
+struct sBodyDescInit;
+extern sBodyDescInit g_unk0x56e2a0;
+
 #endif // MECH_H

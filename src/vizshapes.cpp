@@ -1,10 +1,10 @@
 #include "vizshapes.h"
 #include "bgra.h"
-#include "engineconsts.h"
 #include "maths.h"
 #include "textureuv.h"
 #include "model.h"      // cRenderGroup / cDetailLevel: PS2 Visualization Objects Internal.cpp also held cVizGameObject (hsolve6)
 #include "objectlist.h" // cObject / cObjectControl: the same (cVizGameObject has no PC pair in ps2_names.md)
+#include "debug.h"
 
 #include <math.h>
 #include <string.h>

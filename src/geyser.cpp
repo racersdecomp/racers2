@@ -7,6 +7,7 @@
 #include "model.h"
 #include "random.h"
 #include "mobilebody.h"
+#include "debug.h"
 
 #include <math.h>
 
@@ -57,7 +58,7 @@ void cGeyserObject::Initialise()
 	for (int i = 0; i < 0x80; i++) {
 		part[i] = 0;
 	}
-	m_state = 0;
+	m_state = tGeyserStateIdle;
 	gParticleManager.RegisterRenderer(this);
 }
 
@@ -95,16 +96,16 @@ int cGeyserObject::Update()
 	g_geyserTick++;
 
 	switch (m_state) {
-	case 3:
+	case tGeyserStateDying:
 		if (m_ramp > 0.0f) {
 			m_ramp = m_ramp - 0.005f;
 		}
 		else {
-			m_state = 0;
+			m_state = tGeyserStateIdle;
 			m_ramp = 0.0f;
 		}
 		break;
-	case 2:
+	case tGeyserStateFull:
 		m_timer = m_timer - cMobilePhysics::DeltaTime;
 		if (rnd > 0x78) {
 			m_ramp = m_ramp > gust ? gust : m_ramp;
@@ -112,22 +113,22 @@ int cGeyserObject::Update()
 		if (m_timer <= 0.0f) {
 			m_timer = 30.0f;
 			WaitingTime = 10.0f;
-			m_state = 3;
+			m_state = tGeyserStateDying;
 			break;
 		}
-	case 1:
+	case tGeyserStateRising:
 		if (m_ramp < 1.0f) {
 			m_ramp = m_ramp + 0.01f;
 		}
 		else {
-			m_state = 2;
+			m_state = tGeyserStateFull;
 			m_ramp = 1.0f;
 		}
 		break;
 	default:
 		WaitingTime -= cMobilePhysics::DeltaTime;
 		if (WaitingTime <= 0.0f) {
-			m_state = 1;
+			m_state = tGeyserStateRising;
 		}
 		break;
 	}
@@ -173,7 +174,7 @@ int cGeyserObject::Update()
 					}
 				}
 
-				if (p->GetVelocity().m_y < (m_state != 3 ? p->m_userFloats[4] : 1.0f) * 0.8f) {
+				if (p->GetVelocity().m_y < (m_state != tGeyserStateDying ? p->m_userFloats[4] : 1.0f) * 0.8f) {
 					if (p->m_userFloats[1] <= 1.0f) {
 						p->m_userFloats[1] = p->m_userFloats[1] + 0.05f;
 					}
@@ -187,7 +188,7 @@ int cGeyserObject::Update()
 				p->m_userFloats[1] = 0.0f;
 			}
 		}
-		else if (!spawned && m_state != 0) {
+		else if (!spawned && m_state != tGeyserStateIdle) {
 			Vector pos = m_pos;
 			pos.m_y = pos.m_y - p->m_userFloats[3];
 			p->GetPosition() = pos;
@@ -223,7 +224,7 @@ void cGeyserObject::GetParticles(const Vector& p_pos, cBGRA p_color, float p_str
 	m_pos = p_pos;
 	m_color = p_color;
 	m_strength = p_strength;
-	m_state = 1;
+	m_state = tGeyserStateRising;
 	m_ramp = 0.0f;
 	m_timer = 30.0f;
 	WaitingTime = 10.0f;

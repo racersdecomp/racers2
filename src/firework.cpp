@@ -106,7 +106,7 @@ void cFireWork::Initialise()
 		m_particles[i] = 0;
 	}
 
-	m_state = 0;
+	m_state = tFireworkIdle;
 }
 
 // FUNCTION: LEGORACERS2 0x474d20
@@ -183,7 +183,7 @@ int cFireWork::Update()
 
 	int state = m_state;
 	switch (state) {
-	case 1:
+	case tFireworkWaiting:
 		if (m_delay > 0.0f) {
 			m_delay -= cMobilePhysics::DeltaTime;
 			return 0;
@@ -218,14 +218,14 @@ int cFireWork::Update()
 		m_rocketVel = vel;
 		m_state++;
 		// fall through
-	case 2:
-	case 3:
-		if (m_state == 2) {
+	case tFireworkRising:
+	case tFireworkRising2:
+		if (m_state == tFireworkRising) {
 			if (m_rocketVel.m_y < g_fwMaxRise) {
 				m_rocketVel.m_y += 0.045f;
 			}
 			else {
-				m_state = 3;
+				m_state = tFireworkRising2;
 			}
 		}
 
@@ -235,7 +235,7 @@ int cFireWork::Update()
 
 		m_state++;
 		// fall through
-	case 4: {
+	case tFireworkExploding: {
 		int burst = 0;
 		switch (m_stage) {
 		case 0:
@@ -249,7 +249,7 @@ int cFireWork::Update()
 			m_voices[3]->StartSound();
 			m_stage = 2;
 			gTheGameManager.m_pEffectsManager->m_pExplosionManager->InitiateHotFragments(m_rocketPos, 4.0f, 12.0f, 0x200, m_colour, 3.0f);
-			m_state = 1;
+			m_state = tFireworkWaiting;
 			break;
 		case 2:
 			m_voices[3]->StartSound();
@@ -294,7 +294,7 @@ int cFireWork::Update()
 		}
 	}
 		// fall through
-	case 5: {
+	case tFireworkSettling: {
 		cParticle** scan = m_particles;
 		i = 0;
 		while (i < 0x100 && (*scan)->m_userInts[1] == 0) {
@@ -303,12 +303,12 @@ int cFireWork::Update()
 		}
 
 		if (i == 0x100) {
-			m_state = 1;
+			m_state = tFireworkWaiting;
 		}
 	}
 	}
 
-	if (m_state != 0 && m_state < 4) {
+	if (m_state != tFireworkIdle && m_state < tFireworkExploding) {
 		m_rocketVel.m_y -= 0.025f;
 		Vector* rp = &m_rocketPos;
 		w = *rp;
@@ -527,7 +527,7 @@ void cFireWork::RenderDirectly(void* p_a)
 // FUNCTION: LEGORACERS2 0x4759a0
 void cFireWork::GetParticles(const Vector& p_pos)
 {
-	m_state = 0;
+	m_state = tFireworkIdle;
 	m_pos = p_pos;
 	m_stage = 0;
 	m_next = 0;
@@ -616,7 +616,7 @@ void cFireWorkManager::MakeFireWork(Vector* p_pos, float p_delay)
 {
 	cFireWork** p = m_FireWorkSubManagers;
 	for (int i = 0; i < 4; i++, p++) {
-		if ((*p)->m_state == 0) {
+		if ((*p)->m_state == tFireworkIdle) {
 			(*p)->m_delay = p_delay;
 			(*p)->GetParticles(*p_pos);
 			return;

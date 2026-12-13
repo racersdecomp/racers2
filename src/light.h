@@ -66,7 +66,7 @@ void FUN_004beef0(_D3DLIGHT8* p_light, cLight* p_data); // fills a light from th
 class cDirectionalLight : public cObject, public cLight {
 public:
 	cDirectionalLight(sObjectDesc* p_desc)
-		: cObject(9, p_desc, 0), cLight((sLightDesc*) p_desc), m_direction(((sLightDesc*) p_desc)->m_unk0x64)
+		: cObject(tGeneral, p_desc, 0), cLight((sLightDesc*) p_desc), m_direction(((sLightDesc*) p_desc)->m_unk0x64)
 	{
 		m_direction.Normalise();
 	}
@@ -106,7 +106,7 @@ inline cLight::cLight(const sLightInit* p_init)
 }
 
 inline cDirectionalLight::cDirectionalLight(sObjectDesc* p_desc, const sLightInit* p_init)
-	: cObject(9, p_desc, 0), cLight(p_init), m_direction(p_init->m_direction)
+	: cObject(tGeneral, p_desc, 0), cLight(p_init), m_direction(p_init->m_direction)
 {
 	m_direction.Normalise();
 }
@@ -115,7 +115,7 @@ inline cDirectionalLight::cDirectionalLight(sObjectDesc* p_desc, const sLightIni
 class cPointLight : public cObject, public cLight {
 public:
 	cPointLight(sObjectDesc* p_desc)
-		: cObject(9, p_desc, 0), cLight((sLightDesc*) p_desc), m_position(((sLightDesc*) p_desc)->m_unk0x64),
+		: cObject(tGeneral, p_desc, 0), cLight((sLightDesc*) p_desc), m_position(((sLightDesc*) p_desc)->m_unk0x64),
 		  m_unk0xa0(((sLightDesc*) p_desc)->m_unk0x70)
 	{
 	}
@@ -131,7 +131,7 @@ public:
 class cSpotLight : public cObject, public cLight {
 public:
 	cSpotLight(sObjectDesc* p_desc)
-		: cObject(9, p_desc, 0), cLight((sLightDesc*) p_desc), m_position(((sLightDesc*) p_desc)->m_unk0x64),
+		: cObject(tGeneral, p_desc, 0), cLight((sLightDesc*) p_desc), m_position(((sLightDesc*) p_desc)->m_unk0x64),
 		  m_direction(((sLightDesc*) p_desc)->m_unk0x80), m_unk0xac(((sLightDesc*) p_desc)->m_unk0x70),
 		  m_unk0xbc(((sLightDesc*) p_desc)->m_unk0x8c)
 	{
@@ -237,7 +237,7 @@ class cAmbientLight : public cObject {
 public:
 	void SetLightInfo(); // 0x4bedb0: the display's ambient colour from m_desc.m_colour
 	cAmbientLight(sObjectDesc* p_desc)
-		: cObject(9, p_desc, 0), m_desc(*(sInitAmbientLight*) p_desc)
+		: cObject(tGeneral, p_desc, 0), m_desc(*(sInitAmbientLight*) p_desc)
 	{
 	}
 
@@ -246,6 +246,10 @@ public:
 	sInitAmbientLight m_desc; // 0x58
 };
 
-extern char g_unk0x553888[]; // ""
+class cObjectFactory;
+extern cObjectFactory* g_unk0x54b9d8;
+extern cObjectFactory* g_unk0x54b9e0;
+extern cObjectFactory* g_unk0x54b9dc;
+extern cObjectFactory* g_unk0x54b9e4;
 
 #endif // LIGHT_H

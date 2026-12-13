@@ -2,8 +2,8 @@
 #include "memmanager.h"
 #include "sounddevice.h"
 #include "soundmanager.h"
-#include "stubs.h"
 #include "wavstream.h"
+#include "debug.h"
 
 #include <stdlib.h>
 #include <string.h>

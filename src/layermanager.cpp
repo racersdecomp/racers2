@@ -12,7 +12,6 @@
 
 // Defined further down, where the original has its initialiser 0x4e64f0: its name string follows the
 // strings of the functions before it (D14).
-extern cRegisterLayerManager g_layerManagerFactory;
 
 // GLOBAL: LEGORACERS2 0x54af24
 cObjectFactory* g_unk0x54af24 = &g_layerManagerFactory;
@@ -21,7 +20,7 @@ cObjectFactory* g_unk0x54af24 = &g_layerManagerFactory;
 cRegisterLayerManager g_layerManagerFactory;
 
 // FUNCTION: LEGORACERS2 0x4e6540
-cLayerManager::cLayerManager(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cLayerManager::cLayerManager(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
 {
 	sLayerManagerDesc* desc = (sLayerManagerDesc*) p_desc;
 	for (int i = 0; i < 10; i++) {

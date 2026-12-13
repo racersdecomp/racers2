@@ -13,6 +13,7 @@
 #include "occlusion.h"
 #include "d3dbuffer.h"
 #include "textureuv.h"
+#include "globalvecs.h"
 
 // Static initialisers of this unit: 0x4d0b40/0x4d0b50 (2 pi, from maths.h), 0x4d0b60/0x4d0b70 (the factory),
 // 0x4d0bd0/0x4d0be0 (g_splineBasis), 0x4d0c00/0x4d0c10 (g_splineIdentity), 0x4d0c60/0x4d0c70 (the
@@ -31,8 +32,6 @@ struct sSplineColour {
 	unsigned char m_c[4];
 };
 
-extern Vector g_unk0x6e4e20;
-extern Vector g_unk0x6e4e58nx;
 
 // The spline points as the constructor allocates them: new[] of an inline default constructor (the orig's
 // null test + `xor eax, eax` arm and the `i <= count - 1` loop are the vector-new expansion).
@@ -69,7 +68,7 @@ sFileName g_splineModelName = sFileName("Game Data\\Editor Only\\Control Point\\
 
 // FUNCTION: LEGORACERS2 0x4d0c80
 cSpline::cSpline(sObjectDesc* p_desc)
-	: cObject(7, p_desc, 0), m_points(0), m_closed(((sSplineDescView*) p_desc)->m_closed),
+	: cObject(tGeneralM2, p_desc, 0), m_points(0), m_closed(((sSplineDescView*) p_desc)->m_closed),
 	  m_count(((sSplineDescView*) p_desc)->m_count), m_tension(((sSplineDescView*) p_desc)->m_tension),
 	  m_model(0)
 {
@@ -708,7 +707,6 @@ void cSpline::AddVerticesForCrossSection(int& p_cursor, const Vector& p_pos, con
 }
 
 // 10000.0f, the radius of the generated models (defined in aitrack.cpp); loaded, not folded, in the original.
-extern const float g_unk0x535458;
 
 // FUNCTION: LEGORACERS2 0x4d2670
 void cSpline::FUN_004d2670(cModel* p_model)
@@ -848,7 +846,8 @@ void cSpline::FUN_004d2670(cModel* p_model)
 		mesh->m_pPrimitiveBuffer->Close(1, 1);
 	}
 
-	p_model->FUN_inline_SetRadius(g_unk0x535458);
+	static const float c_splineRadius = 10000.0f;
+	p_model->FUN_inline_SetRadius(c_splineRadius);
 }
 
 // FUNCTION: LEGORACERS2 0x4ba270 FOLDED

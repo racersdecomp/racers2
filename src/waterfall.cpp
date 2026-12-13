@@ -21,7 +21,7 @@
 // The shared sine table the original builds on first use (g_sineTable 0x578cc0, guard 0x5790c0; maths.cpp).
 
 // FUNCTION: LEGORACERS2 0x4ce3c0
-cWaterFall::cWaterFall(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cWaterFall::cWaterFall(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
 {
 	m_desc = *(sWaterFallDesc*) p_desc;
 	m_target = 0;
@@ -733,7 +733,7 @@ cRegisterWaterFall g_waterFallFactory = cRegisterWaterFall("cWaterFall");
 cObjectFactory* g_unk0x54aaa0 = &g_waterFallFactory;
 
 // FUNCTION: LEGORACERS2 0x4cfe60
-cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
 {
 	m_desc = *(sSteamPointDesc*) p_desc;
 	m_color.FUN_inline_SetRGBA(m_desc.m_color);

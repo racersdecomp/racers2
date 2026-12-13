@@ -117,4 +117,8 @@ public:
 void FUN_004d1800(Vector* p_tangent, Vector* p_up); // makes p_up perpendicular to p_tangent (keeps it if degenerate), normalised
 void FUN_004d18c0(short* p_material, short* p_texture);
 
+extern Quaternion g_splineIdentity;
+
+extern cObjectFactory* g_unk0x54ab28;
+
 #endif // SPLINE_H

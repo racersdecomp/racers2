@@ -8,6 +8,7 @@
 #include "visualise.h"
 
 #include <stdio.h>
+#include "globalvecs.h"
 
 class cModel;
 
@@ -58,7 +59,7 @@ struct sKillBoxDesc {
 class cKillSphere : public cObject {
 public:
 	cKillSphere(sKillSphereDesc* p_desc)
-		: cObject(9, (sObjectDesc*) p_desc, 0)
+		: cObject(tGeneral, (sObjectDesc*) p_desc, 0)
 	{
 		m_pos = p_desc->m_pos;
 		float r = p_desc->m_radius;
@@ -86,7 +87,7 @@ public:
 class cKillBox : public cObject {
 public:
 	cKillBox(sKillBoxDesc* p_desc)
-		: cObject(9, (sObjectDesc*) p_desc, 0), m_verts(0)
+		: cObject(tGeneral, (sObjectDesc*) p_desc, 0), m_verts(0)
 	{
 		m_pos = p_desc->m_pos;
 		m_size = p_desc->m_size;
@@ -236,7 +237,6 @@ public:
 
 // A cAIQuad corner: an Vector whose default constructor copies the default offset g_unk0x6e4e20 (globalvecs.cpp).
 // The original builds m_corners with the member-array construction loop BEFORE the vptr store.
-extern Vector g_unk0x6e4e20;
 struct sAIQuadCorner : public Vector {
 	sAIQuadCorner() { *(Vector*) this = g_unk0x6e4e20; }
 };
@@ -383,5 +383,11 @@ public:
 		return new cAIQuad((sObjectDesc*) p_desc);
 	}
 };
+
+extern cRegisterKillSphere g_killSphereFactory;
+extern cRegisterKillBox g_killBoxFactory;
+extern cRegisterKillSphereSupervisor g_killSphereSupervisorFactory;
+extern cRegisterAISection g_aiSectionFactory;
+extern cRegisterAISupervisor g_aiSupervisorFactory;
 
 #endif // AITRACK_H

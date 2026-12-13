@@ -34,21 +34,9 @@ const float g_unk0x531ae0 = 25000.0f;
 // GLOBAL: LEGORACERS2 0x531ae4
 const float g_unk0x531ae4 = -0.0001f;
 
-// GLOBAL: LEGORACERS2 0x531ae8
-extern const float g_unk0x531ae8 = -0.001f;
 
 // 0.5 in .data (not const: the initialiser 0x44b2a0 divides by it in memory). Its owning unit is unknown;
 // defined here so the autostub does not make it 0.
-
-// The contact record the body's slot 0x10 gets.
-struct sWheelContact {
-	Vector m_pos;                 // 0x00
-	Vector m_normal;              // 0x0c
-	char m_unk0x18[0x24 - 0x18]; // 0x18
-	float m_depth;               // 0x24
-	cMobilePhysics* m_a;            // 0x28
-	cMobilePhysics* m_b;            // 0x2c
-};
 
 // The suspension's dot products sum (x + z) + y (op64, rtgate-verified: Vector::Dot's sum changes the race from
 // frame 954). That is not Vector::Dot's order, so the sums are written out at their sites (plan 12-13 decision 2;
@@ -586,18 +574,18 @@ void cLegoWheel::CollisionEffectCallBack(sContact* p_contact_arg)
 {
 	Vector vel;
 	if (m_unk0x238 == 0x40 || m_unk0x238 == 0x80) {
-		sWheelContact* contact = (sWheelContact*) p_contact_arg;
-		cMobilePhysics* body = contact->m_a;
-		Vector worldPos = contact->m_pos;
+		sContact* contact = p_contact_arg;
+		cMobilePhysics* body = (cMobilePhysics*) contact->m_shapeA;
+		Vector worldPos = contact->m_unk0x00;
 		Vector* pos = body->GetPos();
 		worldPos.m_x = worldPos.m_x + pos->m_x;
 		worldPos.m_y = worldPos.m_y + pos->m_y;
 		worldPos.m_z = worldPos.m_z + pos->m_z;
-		if ((cAtomPhysics*) contact->m_b == cObject::m_pPhysicsObject) {
-			float depth = contact->m_depth;
-			worldPos.m_x = depth * contact->m_normal.m_x + worldPos.m_x;
-			worldPos.m_y = depth * contact->m_normal.m_y + worldPos.m_y;
-			worldPos.m_z = depth * contact->m_normal.m_z + worldPos.m_z;
+		if ((cAtomPhysics*) contact->m_shapeB == cObject::m_pPhysicsObject) {
+			float depth = contact->m_unk0x24;
+			worldPos.m_x = depth * contact->m_unk0x0c.m_x + worldPos.m_x;
+			worldPos.m_y = depth * contact->m_unk0x0c.m_y + worldPos.m_y;
+			worldPos.m_z = depth * contact->m_unk0x0c.m_z + worldPos.m_z;
 		}
 
 		cLegoCar* car = (cLegoCar*) m_parent;
@@ -642,10 +630,10 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 	float next = cMobilePhysics::DeltaTime * m_unk0x230 * p_torque + m_unk0x260;
 	if (m_unk0x260 >= 0.001f) {
 		if (next < 0.001f) {
-			next = g_unk0x531ae8;
+			next = -0.001f;
 		}
 	}
-	else if (m_unk0x260 <= g_unk0x531ae8 && next > g_unk0x531ae8) {
+	else if (m_unk0x260 <= -0.001f && next > -0.001f) {
 		next = 0.001f;
 	}
 	m_unk0x260 = next;

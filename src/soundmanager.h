@@ -407,8 +407,6 @@ void FUN_00503390(void* p_dst, const void* p_src, int p_size);
 void FUN_005033c0(void* p_dst, int p_size);
 float FUN_00503340(float p_volume);
 
-extern char g_unk0x553888[];
-
-// Copies a file name and gives it the extension "aif" in lower case (stdcall, 0x4b09b0).
+void FUN_004af360();
 
 #endif // SOUNDMANAGER_H

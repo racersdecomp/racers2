@@ -18,7 +18,7 @@
 //
 // The Game Manager members it reads: gTheGameManager.m_pSecondaryManager cSecondaryManager (gameflow.h), gTheGameManager.m_pStoryManager cStoryManager,
 // gTheGameManager.m_pOverlayTextureManager cOverlayTextureManager (hudgraphics.h), gTheGameManager.m_pNetControl the network layer (cNetworkControl),
-// gTheGameManager.m_pDemoManager cDemoManager, gTheGameManager.m_pFontManager cLegoFontManager; the settings gpGameData (sGameSettings,
+// gTheGameManager.m_pDemoManager cDemoManager, gTheGameManager.m_pFontManager cLegoFontManager; the settings gpGameData (sGameData,
 // manager +0x130 = 0x554528) and the game state gpRaceData (sRaceData, manager +0x80ec = 0x55c4e4).
 
 // The two page classes of other units that are not decompiled yet (padded to the sizes the original
@@ -101,13 +101,10 @@ extern sVec2 MenuTabOffset; // offset added to the positions of the menu texts
 extern sFeColour NiceRedColour; // selected item colour (menuitems.cpp g_menuSelectedColor)
 extern sFeColour NiceBlueColour;
 
-extern int g_unk0x53ee5c[2]; // gameflow.cpp (PS2 UnlockableCars, Secondaries.cpp)
-extern int NumUnlockableCars; // gameflow.cpp, 0x53ee64
-extern int DefaultNumberOfLapsPerTrack[25]; // gameflow.cpp, 0x53ee68
 extern const float g_unk0x5302ac;
 
-struct sCtlConfig;
-struct sFrontEndBlob;
+struct sLegoControllerMappings;
+struct sBrickCreationWrapper;
 
 // PS2 sInitMenuManager (cMenuManager::cMenuManager(sInitMenuManager*)): the description is an sInitCObject head built as a temporary and copied in
 // (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
@@ -133,11 +130,11 @@ public:
 	// The selected item of level p_i. The original addresses it as ((p_i + 4) * 0x14) from this.
 	int& Selected(int p_i) { return *(int*) ((char*) this + (p_i + 4) * 0x14); }
 
-	void ModeInitialise(int p_flag);
-	void ModeShutDown(int p_flag);
+	void ModeInitialise(eMenuMode p_flag);
+	void ModeShutDown(eMenuMode p_flag);
 	void FixUpFonts();
-	void CreateMenuItems(int p_flag);
-	void DestroyMenuItems(int p_flag);
+	void CreateMenuItems(eMenuMode p_flag);
+	void DestroyMenuItems(eMenuMode p_flag);
 	void CreateUbiquitousMenuItems();
 	void DestroyUbiquitousMenuItems();
 	void CreateSecondaryOnlyMenuItems();
@@ -188,10 +185,10 @@ public:
 	int GetYesNoValue(int p_id);
 	int GetNumberValue(int p_id);
 	int GetStringValue(int p_id);
-	int GetMiniFigInfo(int p_id, sHudIconEntry& p_value);
-	int GetCCData(int p_id, sFrontEndBlob& p_out);
+	int GetMiniFigInfo(int p_id, sCharacterInfo& p_value);
+	int GetCCData(int p_id, sBrickCreationWrapper& p_out);
 	int GetNameEntryString(int p_id, wchar_t*& p_out);
-	int GetControllerConfigMapping(int p_id, sCtlConfig& p_value);
+	int GetControllerConfigMapping(int p_id, sLegoControllerMappings& p_value);
 
 	sFrontEndLevel m_stack[16];   // 0x58 screen stack, see Level()
 	int m_depth;                  // 0x198 number of levels

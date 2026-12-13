@@ -45,7 +45,7 @@ struct sFlareCircleParams {
 // VTABLE: LEGORACERS2 0x531054
 class cFlare : public cObject {
 public:
-	cFlare(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_handle(-1) {}
+	cFlare(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0), m_handle(-1) {}
 
 	// FUNCTION: LEGORACERS2 0x43c650
 	void InitialiseObject()
@@ -93,7 +93,7 @@ public:
 // VTABLE: LEGORACERS2 0x5310b4
 class cFlareCircle : public cObject {
 public:
-	cFlareCircle(sObjectDesc* p_desc) : cObject(9, p_desc, 0) 
+	cFlareCircle(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0) 
 	{
 		for (int i = 0; i < 0x80; i++) {
 			m_handles[i] = -1;
@@ -167,5 +167,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x43c750
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cFlareCircle((sObjectDesc*) p_desc); }
 };
+
+extern cObjectFactory* g_unk0x54220c;
+extern cObjectFactory* g_unk0x542210;
 
 #endif // FLARE_H

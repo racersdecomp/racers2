@@ -14,4 +14,8 @@ public:
 	void ShutDownObject(); // 0x4bcef0 in the original vtable, not in this file
 };
 
+class cObjectFactory;
+extern cObjectFactory* g_unk0x549a74;
+extern cObjectFactory* g_unk0x549a78;
+
 #endif // GENERALSTATIC_H

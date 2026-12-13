@@ -2,6 +2,7 @@
 #include "skidmark.h"
 #include "mathmacros.h"
 #include "rgba.h"
+#include "debug.h"
 #include <new.h>
 #include <math.h>
 

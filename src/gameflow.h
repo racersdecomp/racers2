@@ -32,39 +32,8 @@ class cSoundVoice;
 // Placeholder declarations for the classes the flow object points at. Only the members the
 // decompiled functions use are listed; the bodies are in gameflow_stubs.cpp.
 
-// Object at 0x53e3bc: the player settings (sound volumes, track / lap options, ...).
-struct sGfSettings {
-	char m_unk0x00[0x04];
-	char m_unk0x04[0x90]; // 0x04 two records of 0x14 bytes (controller set-up)
-	eViewportSetup m_viewportSetup;        // 0x94
-	void SetPlayerName(const void* p_record, int p_index); // 0x40ad30: copy a record in
-	float m_unk0x98;      // 0x98 volume
-	float m_unk0x9c;      // 0x9c volume
-	int m_unk0xa0;        // 0xa0
-	int m_unk0xa4;        // 0xa4
-	int m_unk0xa8;        // 0xa8
-	int m_unk0xac;        // 0xac
-	eLanguageType m_language;        // 0xb0
-	char m_unk0xb4[0x158];
-	int m_unk0x20c;       // 0x20c
-	int m_unk0x210;       // 0x210
-	int m_unk0x214;       // 0x214
-	eVideoRAMScheme m_vRAMSchemeGame; // 0x218
-	eVideoRAMScheme m_vRAMSchemeSecondaries;          // 0x21c
-};
 
-struct sGfRaceCarInfo {
-	char m_unk0x00[0x3c];
-	int m_unk0x3c; // 0x3c
-};
-
-struct sGfRaceCar {
-	char m_unk0x00[0x120];
-	sGfRaceCarInfo* m_unk0x120; // 0x120
-};
-
-
-// gpGameData: a Game Manager member / pointer (gamemanager.h, terrain.h); sGfSettings is a view.
+// gpGameData: sGameData, gamemanager.h.
 
 struct sGfTable570e08 {
 	int m_d[10];
@@ -77,7 +46,6 @@ struct sGfCharacter {
 	int m_unk0x08[3];
 };
 struct sTextBoxSpeaker;
-extern sTextBoxSpeaker g_textBoxSpeakers[];
 // 0x543734 is +0x0c of the speaker table at 0x543728 (textbox.h g_textBoxSpeakers, 0x14-byte entries): each
 // character entry is a speaker's name and voice set followed by the next speaker's ids.
 #define g_unk0x543734 ((sGfCharacter*) ((char*) g_textBoxSpeakers + 0xc))
@@ -87,13 +55,10 @@ extern int NumUnlockableCars; // gameflow.cpp, 0x53ee64
 extern int DefaultNumberOfLapsPerTrack[25]; // gameflow.cpp, 0x53ee68
 #define g_unk0x5538c8 UniqueBrickNamesFile // uniquebricks.cpp
 // 0x5537e8 / 0x553140 are carbuilder.cpp g_uniqueBricksGeneric / UniqueBrickNamesWorldSpecific (read as file names).
-extern sFileName g_uniqueBricksGeneric;
 struct sBrickFileList;
-extern sBrickFileList UniqueBrickNamesWorldSpecific;
 // gTheGameManager.m_pControllers: gamemanager.h.
 // 0x570e08 is declared as char[] in gamemanager.h.
 #define g_gfTable570e08 ((sGfTable570e08*) WheelData)
-int GetNumberOfRacers(int p_a);
 
 // gTheGameManager.m_bootVideosPlayed: gamemanager.h.
 extern int pNVRResource;
@@ -122,7 +87,6 @@ extern const char* g_unk0x53eed0;
 
 // gTheGameManager.m_pStoryManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfProfile is a view.
 
-int FUN_004b4a60(const char* p_switch);
 
 // The application object through the two slots 0x428270 uses with one argument (cApplication's own
 // declarations of 0x80 / 0x84 take other arguments).
@@ -198,7 +162,6 @@ public:
 };
 cGmMoviePlayer* GetVideoPlayer();
 
-int FUN_004b4b30(const char* p_switch);
 // 0x427e90 / 0x427ea0: cSecondaryManager methods (they ignore this; callers pass the flow object).
 int FUN_0042af30();
 
@@ -260,10 +223,8 @@ typedef cGameManager cGfSaveSystem;
 // 0x67a500 is window.h g_unk0x67a4a0.m_destroyRequested.
 // gTheGameManager.m_gameState: gamemanager.h.
 // gTheGameManager.m_waiting: gamemanager.h.
-extern sFileName LocalisationFileRootName; // the text file name (gamemgr.cpp)
 // 10 front end sound files (0x53ed54), then 0x2e car builder model files (0x53ed7c; 0x4270a0).
 extern const char* g_unk0x53ed54[10]; // followed in memory by DefaultCarNames (gamemanager.h): the original indexes past 10
-extern char LocalisationFileExtensions[9][4];
 inline cGfSaveSystem* GfSave()
 {
 	return &gTheGameManager;
@@ -335,7 +296,7 @@ public:
 	int IsYesNoSubMenuActive();
 	int GetLastYesNoSubMenuResult();
 	int FUN_00428bf0();                // ignores this
-	struct sGfRaceCar* InformRaceHasFinished(); // ignores this
+	class cLegoRacer* InformRaceHasFinished(); // ignores this
 	~cSecondaryManager();
 
 	void InitialiseObject();
@@ -449,5 +410,8 @@ public:
 
 // cCarDisplay's default constructor takes the unique-brick table at 0x74 of this object.
 inline cCarDisplay::cCarDisplay() : m_unk0x04((char*) gTheGameManager.m_pSecondaryManager->m_pUniqueBlocksManager), m_count(0), m_newCar(0) {}
+
+extern int g_unk0x53ee5c[2];
+extern const char* DefaultCarNames[46];
 
 #endif // GAMEFLOW_H

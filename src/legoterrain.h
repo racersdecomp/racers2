@@ -14,4 +14,7 @@ public:
 	virtual void ShutDownObject();
 };
 
+class cObjectFactory;
+extern cObjectFactory* g_unk0x542ee0;
+
 #endif // LEGOTERRAIN_H

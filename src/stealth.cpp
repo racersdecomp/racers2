@@ -3,7 +3,6 @@
 #include "pickupmanager.h"
 #include "stealth.h"
 
-#include "engineconsts.h"
 #include "maths.h"
 #include "soundmanager.h" // sInitSoundEffect
 #include "aisupervisor.h"
@@ -46,7 +45,7 @@ float cWeaponStealth::m_FadeUpTimeInv = 1.0f / g_unk0x533d60[0].m_value;
 // FUNCTION: LEGORACERS2 0x48db50
 cWeaponStealth::cWeaponStealth(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
-	m_unk0x180 = 7;
+	m_unk0x180 = tWeaponStealth;
 }
 
 // FUNCTION: LEGORACERS2 0x48db90

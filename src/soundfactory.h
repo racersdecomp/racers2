@@ -27,4 +27,6 @@ public:
 	}
 };
 
+extern cObjectFactory* g_unk0x54b9cc;
+
 #endif // SOUNDFACTORY_H

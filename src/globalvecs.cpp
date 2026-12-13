@@ -11,6 +11,7 @@ static const float c_gvTau = c_pi * 2.0f;
 
 #include "speedconv.h"
 #include "maths.h"
+#include "globalvecs.h"
 
 // Compilation unit 0x4f4910 - 0x4f4a00. It holds no functions, only compiler-generated dynamic
 // initialisers (not annotated):

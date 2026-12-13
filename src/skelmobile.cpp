@@ -17,11 +17,6 @@
 #include "terrain2.h"
 #include "terrain.h"
 #include "soundmanager.h"
-
-extern char g_unk0x553888[];
-
-
-// Compilation unit 0x452360 - 0x453320. It starts with the maths.h 2 pi initialiser
 // (0x452360 / 0x452370).
 
 static const float k_unk0x52f2d0 = 1.0f;

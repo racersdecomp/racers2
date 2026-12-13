@@ -28,9 +28,9 @@
 #include "random.h"
 #include "secondaryfxmanager.h"
 #include "soundmanager.h"
-#include "stubs.h"
 #include "terrain.h"
 #include "laptimes.h"
+#include "window.h"
 
 // Static initialisers: 0x40b8d0 (2 pi, from maths.h), 0x40b8f0, 0x40b920, 0x40b950 (the "noname"
 // name), 0x40b970 and 0x40b9a0 (constants derived from the unit's own values).
@@ -55,13 +55,9 @@ const float g_k0x52f79c = 1e+11f;
 const float g_k0x52f7a0 = 1.1f;
 // External linkage: slizerdisk.cpp's angle table reads this constant. A plain namespace-scope const is
 // file-local in C++, so that reference used to resolve to a zero autostub (eq1: 0x48be10 stored 0).
-extern const float g_k0x52f7a4;
-// GLOBAL: LEGORACERS2 0x52f7a4
-const float g_k0x52f7a4 = -0.25f;
 // GLOBAL: LEGORACERS2 0x52f7a8
 const float g_k0x52f7a8 = 99999.9f;
 
-extern cUnk0x67a090 gTheReplayChecker;
 
 inline cCheckPointObjectInfo* GetRaceState(int p_index)
 {
@@ -77,7 +73,7 @@ inline float GetRaceTime(int p_index)
 
 // FUNCTION: LEGORACERS2 0x40b9c0
 cRaceManager::cRaceManager(sInitCObject* p_desc)
-	: cObject(9, (sObjectDesc*) p_desc, 0), m_time(0), m_unk0x60(0), m_unk0x64(0), m_unk0x6c(0), m_state(10)
+	: cObject(tGeneral, (sObjectDesc*) p_desc, 0), m_time(0), m_unk0x60(0), m_unk0x64(0), m_unk0x6c(0), m_state(10)
 {
 }
 
@@ -116,10 +112,6 @@ void cRaceManager::ShutDownObject()
 }
 
 // The first five dwords of a record (the name).
-struct sRmName20 {
-	int m_v[5];
-};
-
 // FUNCTION: LEGORACERS2 0x40bb20
 int cRaceManager::UpdateObject(float p_time)
 {
@@ -178,9 +170,9 @@ int cRaceManager::UpdateObject(float p_time)
 		}
 
 		cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
-		gTheGameManager.PlayMusic(1, (gpRaceData->m_trackID != 5 ? -2 : 0) + 3);
+		gTheGameManager.PlayMusic(tMusicWorld, (gpRaceData->m_trackID != 5 ? -2 : 0) + 3);
 		cStartOfRace* lights = m_unk0x6c;
-		lights->m_state = 0;
+		lights->m_state = tStartOfRaceStateBegin;
 		lights->m_time = 0;
 		m_state = 1;
 		m_time = 0;
@@ -190,7 +182,7 @@ int cRaceManager::UpdateObject(float p_time)
 		return 1;
 	}
 	case 1:
-		if (m_unk0x6c->m_state == 5) {
+		if (m_unk0x6c->m_state == tStartOfRaceStateGo) {
 			if (m_unk0x60 == 0 && gpRaceData->m_raceType != tRaceTypeDemo) {
 				gpInputSystem->SwitchAllForceFeedback(1);
 			}
@@ -199,7 +191,7 @@ int cRaceManager::UpdateObject(float p_time)
 			m_unk0x64->StartTimers();
 			m_state = (gpRaceData->m_raceType == tRaceTypeDemo) + 2;
 			m_time = 0;
-			gTheGameManager.PlayMusic(1, (gpRaceData->m_trackID != 5 ? -2 : 0) + 4);
+			gTheGameManager.PlayMusic(tMusicWorld, (gpRaceData->m_trackID != 5 ? -2 : 0) + 4);
 			return 1;
 		}
 		break;
@@ -208,14 +200,11 @@ int cRaceManager::UpdateObject(float p_time)
 		sRaceData* gs = gpRaceData;
 		if (gs->m_raceType == tRaceTypeTimeAttack && (GetRaceState(0)->GetStateFlags() & 4) != 0) {
 			float time = GetRaceTime(0);
-			sTableEntry* entry = gpGameData->FUN_inline_Records()->GetBestLapTime(gs->m_worldID, gs->m_trackID);
-			float best = ((float*) entry)[5];
+			sBestTime* entry = gpGameData->m_bestTimes.GetBestLapTime(gs->m_worldID, gs->m_trackID);
+			float best = entry->m_time;
 			if (best < 0.0f || time < best) {
-				sTableEntry copy;
-				*(sRmName20*) copy.m_unk0x00 = *(sRmName20*) ((char*) gpGameData + 4);
-
-				*(float*) &copy.m_unk0x00[5] = time;
-				gpGameData->FUN_inline_Records()->SetBestLapTime(gpRaceData->m_worldID, gpRaceData->m_trackID, copy);
+				sBestTime copy(gpGameData->m_playerName[0], time);
+				gpGameData->m_bestTimes.SetBestLapTime(gpRaceData->m_worldID, gpRaceData->m_trackID, copy);
 			}
 		}
 
@@ -277,7 +266,7 @@ int cRaceManager::UpdateObject(float p_time)
 		else {
 			m_time = 0;
 			m_endOfRaceScript = PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRaceScripts();
-			m_unk0x70 = (sUnk0x554474Sub0x70*) gTheGameManager.m_pSecondaryManager->InformRaceHasFinished();
+			m_unk0x70 = gTheGameManager.m_pSecondaryManager->InformRaceHasFinished();
 		}
 
 		if (gpRaceData->m_gameType == tGameTypeNetwork) {
@@ -928,8 +917,8 @@ void cRaceManager::AdjustDynamicCatchup()
 			cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
 			cCheckPointObjectInfo* state = racer->m_unk0x120;
 			float diff = mid - ((float) state->GetLap() + state->m_progress);
-			if (diff < g_k0x52f7a4) {
-				diff = g_k0x52f7a4;
+			if (diff < -0.25f) {
+				diff = -0.25f;
 			}
 			else if (diff > 0.25f) {
 				diff = 0.25f;
@@ -1048,7 +1037,7 @@ void cRaceManager::QuitRaceToBonus(int p_bonus)
 cEventList* cRaceManager::GetEndOfRaceScript(int p_won)
 {
 	if (gpRaceData->m_raceType == tRaceTypeAdventureRace) {
-		if (gpRaceData->m_worldID == 0 || gpRaceData->m_trackID == 5) {
+		if (gpRaceData->m_worldID == tWorldSandyBay || gpRaceData->m_trackID == 5) {
 			if (m_endOfRaceScript != 0) {
 				return cEventList::GetEventList(p_won ? "boss_win" : "boss_lose");
 			}
@@ -1067,12 +1056,12 @@ int cRaceManager::PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRa
 	sRaceData* gs = gpRaceData;
 	cStoryManager* save = gTheGameManager.m_pStoryManager;
 	if (gs->m_adventureMode != 0) {
-		if (gs->m_worldID == 0) {
+		if (gs->m_worldID == tWorldSandyBay) {
 			return save->m_unlocks.HasGoldenBrickRace(0, gs->m_trackID) == 0;
 		}
 
 		if (gs->m_trackID == 5) {
-			if (save->HasBossBeenDefeated(gs->m_worldID) != 0 && gpRaceData->m_worldID != 4) {
+			if (save->HasBossBeenDefeated(gs->m_worldID) != 0 && gpRaceData->m_worldID != tWorldXalax) {
 				return 0;
 			}
 		}

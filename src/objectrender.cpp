@@ -11,7 +11,6 @@
 #include "overlay.h"
 #include "profile.h"
 #include "skybox.h"
-#include "stubs.h"
 #include "visualise.h"
 #include "objflags.h"
 #include "bgra.h"
@@ -22,36 +21,7 @@
 
 // Defined in objectlist.cpp.
 
-// Physical part of an object (cAtomPhysics in stubs.h), with the slot types used here.
-class cUnk0x54View {
-public:
-	virtual void IsMobile() = 0;
-	virtual void GetPhysicsGroup() = 0;
-	virtual void CanBePutToSleep() = 0;
-	virtual void GetSurfacePropsAtPos() = 0;
-	virtual void CollisionEffectCallBack() = 0;
-	virtual Vector* GetPos() = 0; // position
-	virtual void GetMatrix() = 0;
-	virtual Quaternion* GetRot() = 0; // rotation
-	virtual void SetPos() = 0;
-	virtual void SetRot() = 0;
-	virtual void GetpParentPhysics() = 0;
-	virtual void UpdatePhysics() = 0;
-	virtual void PreparePhysics() = 0;
-	virtual void PreventCollisionImpulse() = 0;
-	virtual void StoreSpecialContact() = 0;
-	virtual void CollisionCallBack() = 0;
-	virtual void StoreOldPQ() = 0;
-	virtual void GetOldPQ(Vector* p_pos, Quaternion* p_rot) = 0; // previous position and rotation
-};
-
 // cOcclusionDeterminer, cOcclusionDeterminer::pOcclusionDeter: camera.h.
-
-// Category 3 objects (racers?) have this field.
-struct sUnk0x1cc {
-	char m_unk0x00[0x1cc]; // 0x00
-	int m_unk0x1cc;        // 0x1cc
-};
 
 // FUNCTION: LEGORACERS2 0x4aa410
 void cObject::CreateRenderObject(const sFileName& p_a, const Vector* p_b, const Quaternion* p_c, int p_d)
@@ -152,7 +122,7 @@ void cObjectList::MoveRenderObjectsToSubFrame(float p_dt)
 
 	for (unsigned int i = 0; i < count; i++, list++) {
 		cObject* object = *list;
-		cUnk0x54View* phys = (cUnk0x54View*) object->m_pPhysicsObject;
+		cAtomPhysics* phys = object->m_pPhysicsObject;
 
 		if (phys && !(object->m_flags.EditorSleepAll | object->m_flags.GetRenderSleep())) {
 			phys->GetOldPQ(&pos, &rot);
@@ -235,12 +205,12 @@ void cObjectList::RenderAllObjects(float p_dt)
 	if (canRender == 1) {
 		first = -1;
 		for (idx = 0; idx < NumOfWorldObjects; idx++) {
-			if ((int) (MainpObjectList[idx]->m_type.m_id & 0xffffff00) < 0x300) {
+			if ((int) (MainpObjectList[idx]->m_type.m_id & 0xffffff00) < (tCamera << 8)) {
 				continue;
 			}
 
 			cObject* object = MainpObjectList[idx];
-			if ((object->m_type.m_id & 0xffffff00) != 0x300) {
+			if ((object->m_type.m_id & 0xffffff00) != (tCamera << 8)) {
 				break;
 			}
 
@@ -267,11 +237,11 @@ void cObjectList::RenderAllObjects(float p_dt)
 
 				for (j = 0; j < NumOfWorldObjects; j++) {
 					int category = (int) MainpObjectList[j]->m_type.m_id >> 8;
-					if (category > 2) {
+					if (category > tSkyBox) {
 						break;
 					}
 
-					if (category == 2) {
+					if (category == tSkyBox) {
 						((cSkyBox*) MainpObjectList[j])->SetPosition(camera->m_pos);
 					}
 				}
@@ -374,7 +344,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 
 		for (idx = first; idx < NumOfWorldObjects; idx++) {
 			cObject* object = MainpObjectList[idx];
-			if ((object->m_type.m_id & 0xffffff00) != 0x300) {
+			if ((object->m_type.m_id & 0xffffff00) != (tCamera << 8)) {
 				break;
 			}
 
@@ -409,16 +379,16 @@ int cObjectList::GetNumWorldCameras()
 	int n = 0;
 
 	for (unsigned int i = 0; i < NumOfWorldObjects; i++) {
-		if ((int) (MainpObjectList[i]->m_type.m_id & 0xffffff00) < 0x300) {
+		if ((int) (MainpObjectList[i]->m_type.m_id & 0xffffff00) < (tCamera << 8)) {
 			continue;
 		}
 
 		cObject* object = MainpObjectList[i];
-		if ((object->m_type.m_id & 0xffffff00) != 0x300) {
+		if ((object->m_type.m_id & 0xffffff00) != (tCamera << 8)) {
 			break;
 		}
 
-		if (!(object->m_flags.GetNeedsIniting()) && ((sUnk0x1cc*) object)->m_unk0x1cc) {
+		if (!(object->m_flags.GetNeedsIniting()) && ((cCamera*) object)->m_bViewObjects) {
 			n++;
 		}
 	}
@@ -432,16 +402,16 @@ cObject* cObjectList::GetWorldCamera(int p_index)
 	int n = 0;
 
 	for (unsigned int i = 0; i < NumOfWorldObjects; i++) {
-		if ((int) (MainpObjectList[i]->m_type.m_id & 0xffffff00) < 0x300) {
+		if ((int) (MainpObjectList[i]->m_type.m_id & 0xffffff00) < (tCamera << 8)) {
 			continue;
 		}
 
 		cObject* object = MainpObjectList[i];
-		if ((object->m_type.m_id & 0xffffff00) != 0x300) {
+		if ((object->m_type.m_id & 0xffffff00) != (tCamera << 8)) {
 			break;
 		}
 
-		if (!(object->m_flags.GetNeedsIniting()) && ((sUnk0x1cc*) object)->m_unk0x1cc) {
+		if (!(object->m_flags.GetNeedsIniting()) && ((cCamera*) object)->m_bViewObjects) {
 			if (n == p_index) {
 				return object;
 			}

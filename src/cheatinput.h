@@ -29,6 +29,27 @@ struct sComboPattern {
 	const sComboStep* m_last;  // 0x04 the terminating record
 };
 
+// PS2 names the type; UNSURE-NAME: the enumerators are ours, after the sequence arrays m_pLegoCheatInits lists in
+// this order (those array names are PS2's).
+enum eLegoCheats {
+	tLegoCheatAwardEverything = 0,
+	tLegoCheatUnlockAllTracks = 1,
+	tLegoCheatUnlockBonusGames = 2,
+	tLegoCheatAwardCarUpgrades = 3,
+	tLegoCheatFindAllHiddenGoldenBricks = 4,
+	tLegoCheatUnlockArctic = 5,
+	tLegoCheatUnlockDino = 6,
+	tLegoCheatUnlockMars = 7,
+	tLegoCheatUnlockXalax = 8,
+	tLegoCheatBeMartian = 9,
+	tLegoCheatTopDown = 10,
+	tLegoCheatMirrorMode = 11,
+	tLegoCheatWideAngleCam = 12,
+	tLegoCheatSuperSpeed = 13,
+	tLegoCheatEnableStreamReplay = 14,
+	tLegoCheatEnableStreamStore = 15
+};
+
 // Keeps a ring of the last 20 button presses and compares it with the 16 cheat sequences. The
 // name and the whole interpretation are guesses (no strings).
 // SIZE 0x17c
@@ -48,7 +69,7 @@ public:
 	void Update(cSecondaryControls* p_input);
 	void StoreButtonPress(int p_key, int p_stick); // add a press
 	void CheckForCheatsActivated();                    // look for a sequence
-	void ActivateCheat(int p_cheat);         // apply a cheat
+	void ActivateCheat(eLegoCheats p_cheat);         // apply a cheat
 
 	sInputHistoryEntry m_history[20]; // 0x00
 	int m_head;                       // 0xf0
@@ -57,5 +78,7 @@ public:
 	unsigned int m_active;            // 0x178 bit mask of active cheats
 	void ShutDown(); // PS2 (no PC body; return type assumed)
 };
+
+extern char g_cheatSwitch[];
 
 #endif // CHEATINPUT_H

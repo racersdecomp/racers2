@@ -8,7 +8,6 @@
 #include "pickup.h"
 
 // -2.0f: a pooled literal the original placed in corkscrew.cpp (0x533728), named there.
-extern const float g_unk0x533728;
 #include "weaponpickup.h"
 #include "tornado.h"
 #include "shockwave.h"
@@ -77,7 +76,7 @@ struct sPickupColour : public sMaterialColourValue {
 };
 
 // FUNCTION: LEGORACERS2 0x48fdd0
-cWeaponsManager::cWeaponsManager(sObjectDesc* p_desc) : cObject(7, p_desc, 0), m_count(0), m_pairCount(0), m_unk0x394(0)
+cWeaponsManager::cWeaponsManager(sObjectDesc* p_desc) : cObject(tGeneralM2, p_desc, 0), m_count(0), m_pairCount(0), m_unk0x394(0)
 {
 }
 
@@ -264,11 +263,6 @@ void cWeaponsManager::GiveRacerStolenWeapon(cLegoWeapon* p_item, cObject* p_race
 
 // The descriptions the pickups are created from (their definitions are in the weapons' units).
 // All have the layout of sGeneralMobileDesc up to 0xf0 (descinit.h).
-extern sWeaponDescInit g_unk0x572fc0;
-extern sInitGeneralMobile g_unk0x573fb0;
-extern sWeaponDescInit g_unk0x573580;
-extern sInitGeneralMobile g_unk0x576490;
-extern sWeaponDescInit g_unk0x5740a8;
 
 // FUNCTION: LEGORACERS2 0x490290
 void cWeaponsManager::CreateAllWeaponsForThisGame()
@@ -491,7 +485,7 @@ void cWeaponPickupBandRenderer::Initialise()
 	m_unk0x18 = Vector(0.0f, 0.0f, 0.0f);
 	sMaterialInfo material;
 	m_unk0x14 = 0x1680000 / (int) (cAtomPhysics::PhysicsFPS * 5);
-	m_unk0x24 = Vector(g_pi, g_unk0x533728 * g_pi, 0.0f);
+	m_unk0x24 = Vector(g_pi, -2.0f * g_pi, 0.0f);
 	m_unk0x24 *= 1.0f / ((float) (int) cAtomPhysics::PhysicsFPS + (float) (int) cAtomPhysics::PhysicsFPS);
 	m_unk0x04 = 0x20;
 	m_unk0x80 = Vector(0.0f, 0.0f, 0.0f);
@@ -526,7 +520,7 @@ void cWeaponPickupBandRenderer::Initialise()
 		float angle = 0.0f;
 		float v = 1.0f;
 		float angleStep = (g_pi + g_pi) / (float) m_unk0x04;
-		float vStep = g_unk0x533728 / (float) m_unk0x04;
+		float vStep = -2.0f / (float) m_unk0x04;
 		vertices->SetVertex(0);
 		int i = 0;
 		if (m_unk0x04 > 0) {

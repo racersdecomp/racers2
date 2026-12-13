@@ -15,6 +15,9 @@
 #include "soundmanager.h"
 #include "controller.h"
 #include "timer.h"
+#include "debug.h"
+#include "unk679e34.h"
+#include "profile.h"
 
 // GLOBAL: LEGORACERS2 0x578b68
 cObject* StaticObjList[0x20];
@@ -366,7 +369,7 @@ void cObjectList::ValidatePhysicalAndCollidables()
 		}
 
 		int category = (int) object->m_type.m_id >> 8;
-		if (physical || category == 3 || category == 4 || category == 5 || category == 6 || category == 14) {
+		if (physical || category == tCamera || category == tForcePoint || category == tForceUniJoint || category == tForceSpring || category == tForceContactControl) {
 			MainpPhysicalList[NumPhysicalObjects] = object;
 			NumPhysicalObjects++;
 		}
@@ -514,7 +517,7 @@ int cGameLoopTimeController::UpdateNewFrame(float& p_dt)
 	int late = 0;
 	int behind = 0;
 
-	if (g_unk0x679fe0) {
+	if (gPauseMode.m_paused) {
 		p_dt = 0.0f;
 		return 0;
 	}

@@ -4,7 +4,6 @@
 
 #include "file.h"
 #include "platform.h"
-#include "stubs.h"
 #include "app.h"
 
 #include <stdarg.h>

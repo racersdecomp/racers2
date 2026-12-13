@@ -107,4 +107,7 @@ public:
 	virtual int GetSize() { return 0xb58; }
 };
 
+class cObjectFactory;
+extern cObjectFactory* g_unk0x54af40;
+
 #endif // SURFACEMANAGER_H

@@ -4,6 +4,7 @@
 #include "gameprogress.h"
 #include "scripttrigger.h"
 #include "cutscene.h"
+#include "event.h"
 #include "unk554470.h"
 #include "gameflow.h"
 
@@ -18,8 +19,8 @@ const float g_unk0x53325c = 3.0f;
 
 // FUNCTION: LEGORACERS2 0x47e8d0
 cScriptTrigger::cScriptTrigger(sScriptTriggerDesc* p_desc)
-	: cObject(11, (sObjectDesc*) p_desc, 0), m_pos(p_desc->m_pos), m_radiusSq(p_desc->m_radius * p_desc->m_radius),
-	  m_name1(p_desc->m_name1), m_name2(p_desc->m_name2), m_active(0), m_state(0), m_unk0x178(p_desc->m_unk0x144),
+	: cObject(tGeneralP2, (sObjectDesc*) p_desc, 0), m_pos(p_desc->m_pos), m_radiusSq(p_desc->m_radius * p_desc->m_radius),
+	  m_name1(p_desc->m_name1), m_name2(p_desc->m_name2), m_active(0), m_state(tTriggerStateWaiting), m_unk0x178(p_desc->m_unk0x144),
 	  m_unk0x17c(0)
 {
 	sFlagBits* flags = (sFlagBits*) &m_flags;
@@ -109,7 +110,7 @@ int cScriptTrigger::UpdateObject(float p_dt)
 
 		cObject* target;
 		switch (m_state) {
-		case 0:
+		case tTriggerStateWaiting:
 			m_unk0x17c = 0;
 			target = (cObject*) m_cutscene1->GetTriggerObject();
 			if (inside != 0 && target->IsVisible() != 0) {
@@ -128,18 +129,18 @@ int cScriptTrigger::UpdateObject(float p_dt)
 			}
 
 			break;
-		case 1:
+		case tTriggerStateRunning:
 			if (m_active->IsRunning() == 0) {
-				m_state = 2;
+				m_state = tTriggerStateCoolingDown;
 				result = 1;
 				m_timer = 0;
 			}
 
 			break;
-		case 2:
+		case tTriggerStateCoolingDown:
 			m_timer = *(float*) &p_dt + m_timer;
 			if (m_timer > g_unk0x533258) {
-				m_state = 0;
+				m_state = tTriggerStateWaiting;
 			}
 
 			result = 1;
@@ -159,20 +160,20 @@ void cScriptTrigger::Activate()
 	if (arg != 0) {
 		if (checker->PlayStoryContinuationScript(arg) != 0) {
 			m_cutscene1->Activate((cLegoRacer*) player, 1);
-			m_state = 1;
+			m_state = tTriggerStateRunning;
 			m_active = m_cutscene1;
 			return;
 		}
 
 		if (m_cutscene2 != 0) {
 			m_cutscene2->Activate((cLegoRacer*) player, 1);
-			m_state = 1;
+			m_state = tTriggerStateRunning;
 			m_active = m_cutscene2;
 			return;
 		}
 	} else {
 		m_cutscene1->Activate((cLegoRacer*) player, 1);
-		m_state = 1;
+		m_state = tTriggerStateRunning;
 		m_active = m_cutscene1;
 	}
 }

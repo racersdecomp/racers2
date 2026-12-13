@@ -18,6 +18,9 @@ class cSoundVoice;
 // "Squeal", "Explode1", "Explode2", "Crackle"). The effects manager (cEffectsManager::m_unk0x80)
 // owns four of them in a cFireWorkSet (0x475a50).
 
+// UNSURE-NAME: states of a firework (m_state stays int: it is stepped with ++).
+enum eFireworkState { tFireworkIdle = 0, tFireworkWaiting = 1, tFireworkRising = 2, tFireworkRising2 = 3, tFireworkExploding = 4, tFireworkSettling = 5 };
+
 // SIZE 0x470
 // VTABLE: LEGORACERS2 0x532ee4
 class cFireWork : public cEffectRenderer {
@@ -80,5 +83,7 @@ public:
 		return (cObject*) 1;
 	}
 };
+
+extern cObjectFactory* g_unk0x5475d0;
 
 #endif // FIREWORK_H

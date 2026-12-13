@@ -5,7 +5,6 @@
 
 #include "aisupervisor.h"
 #include "maths.h"
-#include "engineconsts.h"
 #include <math.h>
 #include "legocar.h"
 #include "tornado.h"
@@ -700,7 +699,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		speedScale = 1.0f - speedScale;
 		float low;
 		float high;
-		if (gpRaceData->m_worldID == 1) {
+		if (gpRaceData->m_worldID == tWorldArctic) {
 			low = (k_unk0x5320a0 - k_unk0x532098) * speedScale + k_unk0x532098;
 			high = (k_unk0x5320a0 - k_unk0x53209c) * speedScale + k_unk0x53209c;
 		}
@@ -1041,12 +1040,6 @@ int cCarAIObject::DoObstacleAvoid()
 	return 1;
 }
 
-// The other car's collision shape (+0x48 -> +8): +8 is its radius.
-struct sCarAIShapeRadius {
-	int m_unk0x00[2];
-	float m_radius; // 0x08
-};
-
 // FUNCTION: LEGORACERS2 0x457dd0
 int cCarAIObject::DoCarInteraction()
 {
@@ -1057,7 +1050,7 @@ int cCarAIObject::DoCarInteraction()
 		return 0;
 	}
 	Vector other = *m_target->GetPos();
-	float r = ((sCarAIShapeRadius*) AT(void*, m_target->m_owner->m_pRenderObject, 8))->m_radius;
+	float r = m_target->m_owner->m_pRenderObject->m_pModel->m_radius;
 	r = ApproxCollisionPredict(other, r);
 	Vector* velocity = &m_car->GetVel();
 	m_unk0x2ec = *velocity;
@@ -1149,7 +1142,7 @@ int cCarAIObject::DoCheckpointInteraction()
 		back.m_z = -toTarget.m_z;
 		if (FindQuadrant(right2, back, up) == 0) {
 			Vector other = *m_target->GetPos();
-			float distance = ((sCarAIShapeRadius*) AT(void*, m_target->m_owner->m_pRenderObject, 8))->m_radius;
+			float distance = m_target->m_owner->m_pRenderObject->m_pModel->m_radius;
 			distance = ApproxCollisionPredict(other, distance);
 			if (distance <= 1.0f && distance < 0.8f) {
 				return 0;
@@ -1259,7 +1252,7 @@ int cCarAIObject::IsTrackAIIsCrapAt()
 		return 0;
 	}
 
-	if (gpRaceData->m_worldID == 2 || gpRaceData->m_worldID == 4) {
+	if (gpRaceData->m_worldID == tWorldDino || gpRaceData->m_worldID == tWorldXalax) {
 		return gpRaceData->m_trackID == 5;
 	}
 

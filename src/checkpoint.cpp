@@ -15,6 +15,7 @@ static const float c_twoPi = c_pi * 2.0f;
 #include "app.h"
 #include "visualise.h"
 #include "laptimes.h"
+#include "unk679e34.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -25,14 +26,12 @@ static const float c_twoPi = c_pi * 2.0f;
 
 // Defined further down, where the original has its initialiser 0x4bcc20: its name string follows the
 // strings of the functions before it (D14).
-extern cRegisterCheckPointSupervisor g_checkPointSupervisorFactory;
 
 // GLOBAL: LEGORACERS2 0x54a3dc
 cObjectFactory* g_unk0x54a3dc = &g_checkPointSupervisorFactory;
 
 // Defined further down, where the original has its initialiser 0x4bccc0: its name string follows the
 // strings of the functions before it (D14).
-extern cRegisterCheckPoint g_checkPointFactory;
 
 // GLOBAL: LEGORACERS2 0x54a3e0
 cObjectFactory* g_unk0x54a3e0 = &g_checkPointFactory;
@@ -182,7 +181,7 @@ int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p
 
 // FUNCTION: LEGORACERS2 0x4bbf60
 cCheckPointSupervisor::cCheckPointSupervisor(sObjectDesc& p_desc)
-	: cObject(9, &p_desc, 0), m_lapTimer(0), m_reset(1), m_laps(1), m_loop(0),
+	: cObject(tGeneral, &p_desc, 0), m_lapTimer(0), m_reset(1), m_laps(1), m_loop(0),
 	  m_count(*(int*) &p_desc.m_placement.m_pos.m_y), m_start(*(int*) &p_desc.m_placement.m_pos.m_x),
 	  m_racerCount(0), m_humanCount(0), m_finished(0), m_unk0x364(0)
 {

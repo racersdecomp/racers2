@@ -9,6 +9,7 @@
 #include "inputstate.h"
 #include "brickcreation.h"
 #include "characterinfo.h"
+#include "objflags.h"
 #include "renderer.h" // eVideoRAMScheme
 
 // The Game Manager (0x5543f8, size 0x9be0). The original has no separate variables inside it: what reads as a
@@ -108,41 +109,22 @@ class cScreenPrint;    // 0x9bdc "ScreenPrinter" (ctor 0x45f770; screenprinter.h
 // "1UP" and "2UP").
 // SIZE 0x14
 struct sPlayerName {
-	sPlayerName* FUN_0040aef0();                    // fill with eight '-'
-	sPlayerName* FUN_0040af10(const char* p_name);  // widen p_name into this // PS2? sPlayerName::sPlayerName
-	sPlayerName* FUN_0040af30(const wchar_t* p_name);
+	sPlayerName();                          // 0x40aef0: fill with eight '-'
+	sPlayerName(const char* p_name);        // 0x40af10: widen p_name into this
+	sPlayerName(const wchar_t* p_name);     // 0x40af30
 
-	wchar_t m_chars[10]; // 0x00
+	wchar_t m_chars[10]; // 0x00 (PS2 String)
 };
 
-// A wide name followed by a value; the Game Manager has 25 of them at 0x374.
+// One best time (PS2 sBestTime).
 // SIZE 0x18
-struct sWideSlot {
+struct sBestTime {
 	// FUNCTION: LEGORACERS2 0x4071a0
-	sWideSlot()
-	{
-		m_name.FUN_0040aef0();
-		m_unk0x14 = -1.0f;
-	}
+	sBestTime() : m_time(-1.0f) {}
+	sBestTime(const sPlayerName& p_playerName, float p_time) : m_playerName(p_playerName), m_time(p_time) {}
 
-	sPlayerName m_name; // 0x00
-	float m_unk0x14;  // 0x14 (g46: -1.0f in the constructor)
-};
-
-// The player setup at 0x130: a float and the two player names.
-// SIZE 0x2c
-struct sControlSetup {
-	void SetPlayerName(const sPlayerName& p_name, int p_index); // store a player name
-
-	sControlSetup()
-	{
-		for (int i = 0; i < 2; i++) {
-			m_names[i].FUN_0040aef0();
-		}
-	}
-
-	float m_unk0x00;        // 0x00
-	sPlayerName m_names[2];   // 0x04
+	sPlayerName m_playerName; // 0x00
+	float m_time;             // 0x14
 };
 
 // The thing a controller configuration is applied to (the vtable-less object at 0x4b7da0).
@@ -179,36 +161,45 @@ public:
 	int m_unk0x14; // 0x14
 };
 
-// One player's controller configuration, 0xac bytes; the Game Manager has two at 0x1e4.
+// { kind, value } of one binding (PS2 sMapping): kind 0 is a button (value: its number), 1 and 2 are the
+// negative and positive direction of an axis (value: the axis).
+// SIZE 0x08
+struct sMapping {
+	sMapping() : m_kind(0), m_value(0) {}
+
+	int m_kind;  // 0x00
+	int m_value; // 0x04
+};
+
+// One player's controller configuration (PS2 sLegoControllerMappings), 0xac bytes; sGameData has two.
 // SIZE 0xac
-struct sControllerConfig {
-	sControllerConfig(); // 0x4071f0
+struct sLegoControllerMappings {
+	// FUNCTION: LEGORACERS2 0x4071f0
+	sLegoControllerMappings() {}
 	void MapController(cControlSink* p_sink); // send the configuration to the sink
 
-	int m_joystickDeviceIndex;           // 0x00
-	eDeviceType m_mode;      // 0x04 chosen device: keyboard or joystick
-	int m_analog;           // 0x08
-	int m_keyboardAxisMappings[2][2];     // 0x0c two pairs { kind, value }
-	int m_keyboardButtonMappings[9][2];     // 0x1c nine pairs, used when m_mode is tKeyboard
-	int m_joystickButtonMappings[9][2];     // 0x64 nine pairs, used otherwise
+	int m_joystickDeviceIndex;                // 0x00
+	eDeviceType m_chosenDevice;               // 0x04 keyboard or joystick
+	int m_analog;                             // 0x08
+	sMapping m_keyboardAxisMappings[2];       // 0x0c
+	sMapping m_keyboardButtonMappings[9];     // 0x1c used when m_chosenDevice is tKeyboard
+	sMapping m_joystickButtonMappings[9];     // 0x64 used otherwise
 };
 
-// One 0x18 byte entry of the table that gpRaceData->m_unk0x0c points to.
-// SIZE 0x18
-struct sTableEntry {
-	int m_unk0x00[6];
-};
-
-// A table of sTableEntry: a first block indexed [a * 5 + b - 1] (b from 1 to 5) and, from
-// entry 50 on, a second block indexed [50 + a * 2 + b]. The table object itself starts with
-// the entries (the -1 puts entry 0 at the object's address).
+// The best times at +0x244 of sGameData (PS2 cBestTimes), indexed [world * 5 + track - 1] and, for the bonus
+// games, [world * 2 + difficulty].
+// SIZE 0x708
 class cBestTimes {
 public:
-	void SetBestLapTime(int p_a, int p_b, const sTableEntry& p_entry);
-	void SetBestRaceTime(int p_a, int p_b, const sTableEntry* p_entry);
-	void SetBestBonusTime(int p_a, int p_b, const sTableEntry* p_entry); // PS2 Game Data.cpp; no PC caller found
-	sTableEntry* GetBestLapTime(int p_a, int p_b);
-	sTableEntry* GetBestBonusTime(int p_a, int p_b);
+	void SetBestLapTime(int p_world, int p_track, const sBestTime& p_entry);
+	void SetBestRaceTime(int p_world, int p_track, const sBestTime& p_entry); // PS2 name (no PC body)
+	void SetBestBonusTime(int p_world, int p_difficulty, const sBestTime& p_entry);
+	sBestTime* GetBestLapTime(int p_world, int p_track);
+	sBestTime* GetBestBonusTime(int p_world, int p_difficulty);
+
+	sBestTime m_bestLapTimes[25];   // 0x000
+	sBestTime m_bestRaceTimes[25];  // 0x258
+	sBestTime m_bestBonusTimes[25]; // 0x4b0
 };
 
 // Set of unlocked things, 0x20 bytes, at 0x350 of the Game Manager: two bit masks and a list of
@@ -266,9 +257,6 @@ struct cCarLockData {
 };
 
 
-// The 40 garage cars at 0xa7c (PS2 sGameData::GarageCars, sBrickCreationWrapper[40]).
-typedef sBrickCreationWrapper sGmSlot;
-
 // sRaceData::RacerData, PS2 sInitRacerData[8] (ps2_types: same layout and member names).
 // SIZE 0x344
 struct sInitRacerData {
@@ -282,12 +270,41 @@ struct sInitRacerData {
 	int m_forceFeedback;             // 0x1c
 	sBrickCreationWrapper m_bricks;  // 0x20
 	Vector m_seatPos;                // 0x314
-	void* m_pWheelData;              // 0x320 sLegoWheelData*
+	sCarBuilderEntry* m_pWheelData;  // 0x320 PS2 sLegoWheelData*
 	sCharacterInfo m_character;      // 0x324
 	int m_male;                      // 0x334
 	float m_wheelUpgrade;            // 0x338
 	float m_shieldUpgrade;           // 0x33c
 	float m_engineUpgrade;           // 0x340
+};
+
+// The description a racer is made from (PS2 sInitLegoRacer): one per player, at cGameManager + 0x110. The
+// racer values are copies of that player's sInitRacerData.
+// SIZE 0x5c
+struct sInitLegoRacer : public sInitCObject {
+	sInitLegoRacer(const sInitCObject& p_head, const sInitRacerData& p_racer) : sInitCObject(p_head)
+	{
+		m_racerID = p_racer.m_racerID;
+		m_racerType = p_racer.m_racerType;
+		m_controlType = p_racer.m_controlType;
+		m_ghostMode = p_racer.m_ghostMode;
+		m_pCamera = 0;
+		m_forceFeedback = p_racer.m_forceFeedback;
+		m_wheelUpgrade = p_racer.m_wheelUpgrade;
+		m_shieldUpgrade = p_racer.m_shieldUpgrade;
+		m_engineUpgrade = p_racer.m_engineUpgrade;
+	}
+
+	int m_racerID;         // 0x34
+	int m_networkID;       // 0x38 (not set by the constructor)
+	int m_racerType;       // 0x3c
+	int m_controlType;     // 0x40
+	int m_ghostMode;       // 0x44
+	void* m_pCamera;       // 0x48
+	int m_forceFeedback;   // 0x4c
+	float m_wheelUpgrade;  // 0x50
+	float m_shieldUpgrade; // 0x54
+	float m_engineUpgrade; // 0x58
 };
 
 // Pointer members typed with the names of branch w/g46's gamemgr.h (the superset of this header,
@@ -315,7 +332,7 @@ class cLegoFontManager;
 class cLoadingScreensManager;
 class cCredits;
 class cLegoWorld;
-struct sGmPlayerRec;
+struct sInitLegoRacer;
 class cScreenPrint;
 class cCamera;
 // cHudResources (0x78): gamemanager.h typedef of cSecondaryManager.
@@ -323,15 +340,8 @@ class cUnk0x496120;
 class cLegoRacer;
 struct cRect;
 
-// The best times at 0x374 (PS2 cBestTimes: BestLapTimes, BestRaceTimes, BestBonusTimes, sBestTime[25]
-// each). Its implicit constructor builds the arrays: the first inline (the element ctor expanded in a
-// loop), the other two through the vector constructor iterator (inline budget, vc6_inlining.md p6/p8).
-// SIZE 0x708
-struct sWideSlots {
-	sWideSlot m_unk0x000[25]; // 0x000
-	sWideSlot m_unk0x258[25]; // 0x258
-	sWideSlot m_unk0x4b0[25]; // 0x4b0
-};
+// UNSURE-NAME: values of sRaceData::m_worldID (an int in PS2), from the track directory names "sandybay", "arctic", "dino", "mars", "xalax".
+enum eWorldID { tWorldSandyBay = 0, tWorldArctic = 1, tWorldDino = 2, tWorldMars = 3, tWorldXalax = 4 };
 
 // The race set-up and the league state (PS2 sRaceData; member names from PS2, the PC copy is the PS2 one + 0x18).
 // cGameManager + 0x80ec; gpRaceData (0x53e3c0) points at it.
@@ -363,39 +373,40 @@ struct sRaceData {
 // The initialised pointer at 0x53e3c0 = &gTheGameManager.m_raceData (defined in gamemgr.cpp).
 extern sRaceData* gpRaceData;
 
-// The saved game / settings block (PS2 sGameData, 0x7fbc bytes; cGameManager + 0x130, the pointer at 0x53e3bc;
-// other units read it through their own views). Member names keep their cGameManager offsets.
+// The saved game / settings block (PS2 sGameData, 0x7fbc bytes; cGameManager + 0x130, the pointer at 0x53e3bc).
 // SIZE 0x7fbc
 struct sGameData {
-	sControlSetup m_version;               // 0x130
-	int m_numberOfLapsPerTrack[25];                     // 0x15c
-	int m_numberOfRacers;                         // 0x1c0
-	eViewportSetup m_viewportSetup;              // 0x1c4
-	float m_musicVolume;                       // 0x1c8
-	float m_sFXVolume;                       // 0x1cc
-	int m_soundQuality;                         // 0x1d0
-	int m_catchUp;                         // 0x1d4
-	int m_rumbleOn;                         // 0x1d8
-	int m_unk0x1dc;                         // 0x1dc
-	eLanguageType m_language;                // 0x1e0
-	sControllerConfig m_controllerMappings[2];        // 0x1e4
-	int m_detailLevel;                         // 0x33c
-	int m_imageQuality;                         // 0x340
-	int m_graphicsCompression;                         // 0x344
-	eVideoRAMScheme m_vRAMSchemeGame;            // 0x348
-	eVideoRAMScheme m_vRAMSchemeSecondaries;     // 0x34c
-	cTrackLockData m_trackLockData;                  // 0x350
-	cCarLockData m_carLockData;                 // 0x370
-	sWideSlots m_bestTimes;                  // 0x374
-	sGmSlot m_garageCars[0x28];               // 0xa7c
-	sCharacterInfo m_storedCharacters[2];                 // 0x809c
-	int m_lastSelectedCharacter[2];                     // 0x80bc
-	int m_lastSelectedCar[2];                     // 0x80c4
-	int m_lastSelectedWorld;                        // 0x80cc
+	void SetPlayerName(const sPlayerName& p_name, int p_index); // 0x40ad30
+
+	float m_version;                                   // 0x0000
+	sPlayerName m_playerName[2];                       // 0x0004
+	int m_numberOfLapsPerTrack[25];                    // 0x002c [world * 5 + track - 1]
+	int m_numberOfRacers;                              // 0x0090
+	eViewportSetup m_viewportSetup;                    // 0x0094
+	float m_musicVolume;                               // 0x0098
+	float m_sFXVolume;                                 // 0x009c
+	int m_soundQuality;                                // 0x00a0
+	int m_catchUp;                                     // 0x00a4
+	int m_rumbleOn[2];                                 // 0x00a8
+	eLanguageType m_language;                          // 0x00b0
+	sLegoControllerMappings m_controllerMappings[2];         // 0x00b4
+	int m_detailLevel;                                 // 0x020c
+	int m_imageQuality;                                // 0x0210
+	int m_graphicsCompression;                         // 0x0214
+	eVideoRAMScheme m_vRAMSchemeGame;                  // 0x0218
+	eVideoRAMScheme m_vRAMSchemeSecondaries;           // 0x021c
+	cTrackLockData m_trackLockData;                    // 0x0220
+	cCarLockData m_carLockData;                        // 0x0240
+	cBestTimes m_bestTimes;                            // 0x0244
+	sBrickCreationWrapper m_garageCars[40];            // 0x094c 8 saved cars per world
+	sCharacterInfo m_storedCharacters[2];              // 0x7f6c
+	int m_lastSelectedCharacter[2];                    // 0x7f8c
+	int m_lastSelectedCar[2];                          // 0x7f94
+	int m_lastSelectedWorld;                           // 0x7f9c
 	enum { c_flagCount0x80d0 = 5 };
-	int m_lastSelectedTrack[c_flagCount0x80d0];     // 0x80d0 flags, all set to 1 by InitialiseGameData (one loop)
-	unsigned int m_magicNumber;               // 0x80e4
-	char m_checkSum[0x4];
+	int m_lastSelectedTrack[c_flagCount0x80d0];        // 0x7fa0 flags, all set to 1 by InitialiseGameData (one loop)
+	unsigned int m_magicNumber;                        // 0x7fb4
+	int m_checkSum;                                    // 0x7fb8
 };
 
 // The Game Manager object (0x5543f8, gamemanager.h): a cObject (name "Game Manager", built from its
@@ -414,6 +425,10 @@ struct sGameToolsRemovable {
 struct sInitGameManager : public sInitCObject {
 	sInitGameManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };
+
+// PS2 names the type; UNSURE-NAME: the enumerators are ours, from the music directory PlayMusic picks and its callers
+// (2 and 0 both give "menu"; 1 and 4 the current world's).
+enum eMusicType { tMusicMenu = 0, tMusicWorld = 1, tMusicFoyer = 2, tMusicBonus = 3, tMusicWorld2 = 4 };
 
 // SIZE 0x9be0
 // VTABLE: LEGORACERS2 0x52f528
@@ -459,8 +474,8 @@ public:
 	void LoadWorld();
 	void DestroyWorld();
 	char* GetWorldName(int p_level);
-	void SetDefaultControllerMappings(sControllerConfig* p_config, eDeviceType p_mode, int p_index);
-	void PlayMusic(int p_a, int p_b);
+	void SetDefaultControllerMappings(sLegoControllerMappings* p_config, eDeviceType p_mode, int p_index);
+	void PlayMusic(eMusicType p_track, int p_fade);
 	void PlayBootVideos();
 	int FUN_0040a540(int p_set, int* p_language);
 	int GetLR2DirectoryPath(char** p_path, int p_cd);
@@ -519,59 +534,14 @@ public:
 	int m_loadedWorldID;               // 0xe0
 	cCamera* m_pCameras[3];       // 0xe4
 	cController* m_pControllers[8];   // 0xf0 PS2 cController*[8]
-	sGmPlayerRec* m_pRacerInitData[8]; // 0x110
+	sInitLegoRacer* m_pRacerInitData[8]; // 0x110
 	sGameData m_gameData;                   // 0x130 (the pointer at 0x53e3bc)
 	sRaceData m_raceData;                   // 0x80ec (the pointer at 0x53e3c0)
 	sGameToolsRemovable m_tools;              // 0x9bdc PS2 Tools
 };
 
-// The settings part of the Game Manager (+0x130; the initialised pointer at 0x53e3bc, gamemgr.cpp).
-// Offsets here are relative to +0x130 (0x98 = manager 0x1c8, 0x220 = manager 0x350).
-struct sGameSettings {
-	sControlSetup m_controls; // 0x00 (manager 0x130; m_names: menuunk530498.cpp)
-	char m_unk0x2c[0x98 - 0x2c];
-	float m_musicVolume;      // 0x98
-	float m_unk0x9c;          // 0x9c (effects volume; frontend.cpp)
-	int m_unk0xa0;            // 0xa0
-	int m_unk0xa4;            // 0xa4
-	int m_unk0xa8[2];         // 0xa8 (per player)
-	eLanguageType m_language; // 0xb0
-	sControllerConfig m_controllerMappings[2]; // 0xb4 (PS2 ControllerMappings)
-	int m_unk0x20c;           // 0x20c display mode (width, height, depth; frontend.cpp)
-	int m_unk0x210;           // 0x210
-	int m_unk0x214;           // 0x214
-	eVideoRAMScheme m_vRAMSchemeGame;           // 0x218
-	eVideoRAMScheme m_vRAMSchemeSecondaries;           // 0x21c
-	cTrackLockData m_unlocks;     // 0x220 (manager 0x350; w/g11 called it the input manager)
-	cCarLockData m_trackFlags; // 0x240 (manager 0x370)
-	char m_unk0x244[0x94c - 0x244]; // 0x244 (manager 0x374) the record table, see FUN_inline_Records (PS2 BestTimes)
-	sBrickCreationWrapper m_garageCars[40]; // 0x94c PS2 GarageCars: 8 saved cars per world
-	char m_unk0x7f6c[0x7f8c - 0x7f6c]; // 0x7f6c (PS2 StoredCharacters)
-	int m_unk0x7f8c[2];       // 0x7f8c (per player; frontend.cpp)
-	int m_unk0x7f94[2];       // 0x7f94
-	int m_unk0x7f9c;          // 0x7f9c
-	int m_unk0x7fa0[7];       // 0x7fa0 (the block ends at 0x7fbc = manager 0x80ec, where sRaceData starts)
+extern sGameData* gpGameData;
 
-	// The table of 0x18-byte records at 0x244 (best times; hud.cpp, frontend.cpp).
-	cBestTimes* FUN_inline_Records() { return (cBestTimes*) m_unk0x244; }
-};
-
-extern sGameSettings* gpGameData;
-
-// A view of the glyph / name table g_unk0x679b74 (cSpecialCharManager, specialglyphs.h) as far as the player
-// names use it.
-class cUnk0x679b74Names {
-public:
-	void SetPlayerName(const sPlayerName* p_name, int p_index)
-	{
-		((cSpecialCharManager*) this)->SetPlayerName(*p_name, p_index);
-	}
-};
-
-extern int NumUnlockableCars; // gameflow.cpp, 0x53ee64
-extern int DefaultNumberOfLapsPerTrack[25]; // gameflow.cpp, 0x53ee68 (default values of the table at 0x15c)
-extern const char* DefaultCarNames[46];    // car file names (the first eight: the default players)
-extern sCarBuilderEntry WheelData[41];  // wheel placement table (carbuilderscreen.cpp); the address is stored in a player slot
 
 
 

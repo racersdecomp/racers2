@@ -11,7 +11,6 @@
 #include "modelinstance.h"
 #include "overlay.h"
 #include "profile.h"
-#include "stubs.h"
 #include "window.h"
 #include "secondaryfxmanager.h"
 #include "textureuv.h"
@@ -71,7 +70,6 @@ static inline void MultiplyMatrices(float* p_dst, const float* p_a, const float*
 }
 
 // The one-over-255 factor of 0x4ae5c0, shared with lightdata.cpp.
-extern const float g_unk0x53590c;
 
 // The thunk and the 2 pi initialiser at 0x4ab430 are compiler-generated (maths.h). 0x4ab440 /
 // 0x4ab450 / 0x4ab460 are the static initialiser and atexit registration of the display instance at
@@ -1416,7 +1414,7 @@ void cDisplay::SetBackgroundColour(sColour4 p_colour)
 	D3DMATERIAL8* material = (D3DMATERIAL8*) ((char*) this + 0x245a0);
 	memset(material, 0, sizeof(D3DMATERIAL8));
 
-	material->Ambient.r = material->Diffuse.r = material->Specular.r = (float) p_colour.m_r * g_unk0x53590c;
+	material->Ambient.r = material->Diffuse.r = material->Specular.r = (float) p_colour.m_r * (1.0f / 255.0f);
 	material->Specular.a = 1.0f;
 	material->Diffuse.a = 1.0f;
 	material->Ambient.a = 1.0f;
@@ -1425,8 +1423,8 @@ void cDisplay::SetBackgroundColour(sColour4 p_colour)
 	material->Emissive.b = 1.0f;
 	material->Emissive.a = 1.0f;
 	material->Power = 5.0f;
-	material->Ambient.g = material->Diffuse.g = material->Specular.g = (float) p_colour.m_g * g_unk0x53590c;
-	material->Ambient.b = material->Diffuse.b = material->Specular.b = (float) p_colour.m_b * g_unk0x53590c;
+	material->Ambient.g = material->Diffuse.g = material->Specular.g = (float) p_colour.m_g * (1.0f / 255.0f);
+	material->Ambient.b = material->Diffuse.b = material->Specular.b = (float) p_colour.m_b * (1.0f / 255.0f);
 }
 
 // Fills the channel description of a texture format: the shifts and widths of the red, green, blue

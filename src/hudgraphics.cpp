@@ -20,8 +20,6 @@ extern int g_tempHudPad0, g_tempHudPad1, g_tempHudPad2, g_tempHudPad3, g_tempHud
 // below, in this order.
 
 // The two divisors are defined after their uses so that the initialisers divide at run time.
-extern float MF_IntoRunTime;
-extern const float MF_BuilderAnimTime;
 
 // GLOBAL: LEGORACERS2 0x56be90
 char g_unk0x56be90[0x100];
@@ -165,16 +163,16 @@ void cOverlayTextureManager::LoadHUDTextures(int p_owner)
 		if (gpRaceData->m_raceType != tRaceTypeBattle) {
 			const char* name;
 			switch (gpRaceData->m_worldID) {
-			case 1:
+			case tWorldArctic:
 				name = "arctic";
 				break;
-			case 2:
+			case tWorldDino:
 				name = "adventure";
 				break;
-			case 3:
+			case tWorldMars:
 				name = "mars";
 				break;
-			case 4:
+			case tWorldXalax:
 				name = "carcraze";
 				break;
 			default:

@@ -1,7 +1,6 @@
 #include "speedconv.h"
 #include "rageflame.h"
 #include "mathmacros.h"
-#include "engineconsts.h"
 
 #include "flare.h"
 #include "maths.h"

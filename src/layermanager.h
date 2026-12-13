@@ -54,7 +54,7 @@ public:
 class cWorld : public cObject {
 public:
 	// Inlined into cLegoWorld's constructor (0x49ae10): type category 1, no description.
-	cWorld(const sFileName& p_fileName) : cObject(1, 0, 0), m_fileName(p_fileName) {}
+	cWorld(const sFileName& p_fileName) : cObject(tWorld, 0, 0), m_fileName(p_fileName) {}
 
 	void InitialiseObject(); // vtable+0x10, 0x4e63b0 here
 
@@ -68,5 +68,9 @@ struct sObjectRecordHeader {
 	String24 m_name; // 0x04 class name
 	int m_unk0x1c;  // 0x1c
 };
+
+extern cObjectFactory* g_unk0x54af24;
+
+extern cRegisterLayerManager g_layerManagerFactory;
 
 #endif // LAYERMANAGER_H

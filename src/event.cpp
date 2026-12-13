@@ -9,6 +9,9 @@
 #include "effectsmanager.h"
 #include "unk679e34.h"
 #include "unk0x684.h"
+#include "gamemanager.h"
+#include "secondaryfxmanager.h"
+#include "voiceplayer.h"
 
 // Static initialisers: 0x480370 (2 pi, maths.h), 0x480390 / 0x4803b0 / 0x4803e0 (gamestatics.h).
 
@@ -63,7 +66,7 @@ cCinematicEvent::cCinematicEvent(sEventDesc& p_desc)
 // FUNCTION: LEGORACERS2 0x480540
 void cCinematicEvent::Execute()
 {
-	cCinematicDirector* camera = Instance();
+	cCinematicDirector* camera = cCinematicDirector::Instance();
 	int v = gpRaceData->m_racerData[m_list->m_unk0x60->m_unk0x58].m_camera;
 	if (m_unk0x6c < 0xc) {
 		cEventObject* o = (cEventObject*) m_list->GetActorSkeleton(m_unk0x6c);

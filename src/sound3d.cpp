@@ -3,7 +3,7 @@
 #include "maths.h"
 #include "objectaccess.h"
 #include "soundmanager.h"
-#include "stubs.h"
+#include "debug.h"
 
 #include <dsound.h>
 #include <string.h>

@@ -24,14 +24,13 @@ struct sBoulderSpitterParams {
 
 // Defined further down, where the original has its initialiser 0x46fa60: its name string follows the
 // strings of the functions before it (D14).
-extern cRegisterBoulderSpitter g_boulderSpitterFactory;
 
 // GLOBAL: LEGORACERS2 0x547358
 cObjectFactory* g_unk0x547358 = &g_boulderSpitterFactory;
 
 // FUNCTION: LEGORACERS2 0x46f740
 cBoulderSpitter::cBoulderSpitter(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_desc2(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), "NoName", g_unk0x553888)
+	: cObject(tGeneral, p_desc, 0), m_desc2(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), "NoName", g_unk0x553888)
 {
 	m_desc2 = *(sObjectDescMember*) p_desc;
 }

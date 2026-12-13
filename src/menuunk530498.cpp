@@ -69,7 +69,7 @@ void cPostRaceInfo::Begin(int p_id, const sVec2& p_pos)
 			pos.m_x = p_pos.m_x - k_unk0x53048c;
 			*text = g_overlayManager.GetTextString(desc, -1);
 			(*text)->SetScale(k_unk0x530494);
-			(*text)->SetText(gpGameData->m_controls.m_names[i].m_chars, 1, 0);
+			(*text)->SetText(gpGameData->m_playerName[i].m_chars, 1, 0);
 			(*text)->SetPosition(pos, -1);
 			pos.m_x = k_unk0x530490 + p_pos.m_x;
 			text++;

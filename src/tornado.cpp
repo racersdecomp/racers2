@@ -4,7 +4,6 @@
 #include "flare.h"
 #include "terrain.h"
 #include "collision.h"
-#include "stubs.h"
 
 #include <math.h>
 
@@ -74,7 +73,7 @@ struct sWhorlCircles {
 // FUNCTION: LEGORACERS2 0x486b90
 cWeaponNemesis::cWeaponNemesis(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
-	m_unk0x180 = 1;
+	m_unk0x180 = tWeaponTornado;
 }
 
 // FUNCTION: LEGORACERS2 0x486c60
@@ -225,7 +224,7 @@ void cWeaponNemesis::UseWeapon()
 	m_unk0x184 = 5;
 	m_flags.SetRenderSleep(0);
 	m_flags.SetPhysicsSleep(0);
-	m_unk0x188 = 1;
+	m_unk0x188 = tTornadoLaunch;
 	m_unk0x194 = 0.0f;
 	m_unk0x198 = *m_unk0x190->GetPosition();
 	m_unk0x1a4 = 0.0f;
@@ -305,7 +304,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 			w--;
 		} while (n >= 0);
 		switch (m_unk0x188) {
-		case 3:
+		case tTornadoLoop:
 			m_unk0x194 = p_time + m_unk0x194;
 			if (m_unk0x194 > m_ReleaseTime) {
 				sTorForce force;
@@ -313,17 +312,17 @@ int cWeaponNemesis::UpdateObject(float p_time)
 				force.m_mag = 15.0f;
 				*(Vector*) &force.m_x = Vector(0.0f, 0.0f, 0.0f);
 				m_unk0x190->HitRacerWithWeapon(m_unk0x180, 0, &force);
-				m_unk0x188 = 5;
+				m_unk0x188 = tTornadoFade;
 				m_unk0x194 = 0.0f;
 				m_unk0x1a8 = m_unk0x1a4 / m_FadeTime;
 			}
 			if (!(((unsigned char*) m_unk0x190->GetControlData(0))[1] & 8)) {
-				m_unk0x188 = 4;
+				m_unk0x188 = tTornadoDrop;
 				m_unk0x4594 &= ~1;
 				m_unk0x45a4->StartSound();
 			}
 			break;
-		case 4:
+		case tTornadoDrop:
 			m_unk0x194 = p_time + m_unk0x194;
 			if (m_unk0x1a4 < cWeaponNemesis::m_WhorlMaxSizeAttached) {
 				m_unk0x1a4 = p_time * m_unk0x1a8 + m_unk0x1a4;
@@ -332,12 +331,12 @@ int cWeaponNemesis::UpdateObject(float p_time)
 				}
 			}
 			if (m_unk0x194 > m_ReleaseTime) {
-				m_unk0x188 = 5;
+				m_unk0x188 = tTornadoFade;
 				m_unk0x194 = 0.0f;
 				m_unk0x1a8 = m_unk0x1a4 / m_FadeTime;
 			}
 			break;
-		case 5:
+		case tTornadoFade:
 			if (m_unk0x194 == 0.0f) {
 				m_unk0x45a0->StartSound();
 			}
@@ -348,12 +347,12 @@ int cWeaponNemesis::UpdateObject(float p_time)
 			}
 			break;
 		default:
-			m_unk0x188 = 2;
-		case 2:
+			m_unk0x188 = tTornadoGrow;
+		case tTornadoGrow:
 			m_unk0x194 = p_time + m_unk0x194;
 			m_unk0x1a4 = p_time * m_unk0x1a8 + m_unk0x1a4;
 			if (m_unk0x194 > m_GrowTime) {
-				m_unk0x188 = 3;
+				m_unk0x188 = tTornadoLoop;
 				m_unk0x194 = 0.0f;
 			}
 		}
@@ -483,7 +482,7 @@ int cWeaponNemesis::PreparePhysics()
 // FUNCTION: LEGORACERS2 0x4882e0
 void cWeaponNemesis::Render()
 {
-	if (m_unk0x184 == 5 && m_unk0x188 != 1) {
+	if (m_unk0x184 == 5 && m_unk0x188 != tTornadoLaunch) {
 		Vector pos;
 		if (m_unk0x4594 & 1) {
 			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->GetCurrentMobile();

@@ -114,6 +114,21 @@ struct sInitFoyerManager : public sInitCObject {
 	sInitFoyerManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };
 
+// PS2 names the type (cFoyerManager::DoScreenFade(eFoyerStateType)); UNSURE-NAME: the enumerators are ours, from
+// what UpdateObject does in each state.
+enum eFoyerStateType {
+	tFoyerStateStart = 0,
+	tFoyerStateIdle = 1,
+	tFoyerStateScript = 2,
+	tFoyerStateFade = 3,
+	tFoyerStateStartRace = 4,
+	tFoyerStateTeleport = 5,
+	tFoyerStateStartBonus = 6,
+	tFoyerStatePrompt = 7,
+	tFoyerStateQuit = 8,
+	tFoyerStateNone = 9
+};
+
 // The foyer controller: the Game Manager's "Foyer Manager" (m_unk0x84, ctor 0x43a2f0; a small state machine; m_state values: 1 idle, 2 playing a jump cutscene,
 // 3 waiting for the camera, 4/5 walking to a spot, 6, 9 shut down).
 // SIZE 0x15c
@@ -142,7 +157,7 @@ public:
 	void GoToWorld(int p_a);
 	void GoToRace(int p_a);
 	void GoToBonus(int p_a, int p_b);
-	void DoScreenFade(int p_a);
+	void DoScreenFade(eFoyerStateType p_nextState);
 	void FreezePlayers(int p_a);
 	int GetTargetPos(Vector& p_out);
 	void SetTargetPos(int p_a);
@@ -156,8 +171,8 @@ public:
 	void SetBossGate();
 	void SetChallengePositions(int p_a);
 
-	int m_state;                 // 0x58
-	int m_nextState;             // 0x5c
+	eFoyerStateType m_state;                 // 0x58
+	eFoyerStateType m_nextState;             // 0x5c
 	int m_unk0x60;               // 0x60
 	cLegoRacer* m_unk0x64;      // 0x64
 	cFoyerHotSpot* m_hotSpots[13]; // 0x68

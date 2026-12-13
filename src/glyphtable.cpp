@@ -63,37 +63,37 @@ int g_unk0x53fed8 = 10;
 void cSpecialCharManager::Initialise()
 {
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_glyphStore = (sSpecialGlyph*) mm->GetMemory(NumInitSpecialCharIcons * sizeof(sSpecialGlyph), "Special Char Icons");
+	m_glyphStore = (sSpecialCharIcon*) mm->GetMemory(NumInitSpecialCharIcons * sizeof(sSpecialCharIcon), "Special Char Icons");
 	mm = cMemorySystem::GetMemorySys();
-	m_stringStore = (sSpecialString*) mm->GetMemory(g_unk0x53fed8 * sizeof(sSpecialString), "Special Char Strings");
+	m_stringStore = (sSpecialCharString*) mm->GetMemory(g_unk0x53fed8 * sizeof(sSpecialCharString), "Special Char Strings");
 
 	int i;
 	const unsigned char* src;
 	wchar_t* dst;
-	sSpecialGlyph* glyph = m_glyphStore;
+	sSpecialCharIcon* glyph = m_glyphStore;
 	const sGlyphDef* gdef = InitSpecialCharIcons;
 	for (i = 0; i < NumInitSpecialCharIcons; i++, gdef++, glyph++) {
 		src = (const unsigned char*) gdef->m_name;
-		dst = glyph->m_name;
+		dst = glyph->m_code;
 		do {
 			*dst++ = *src;
 		} while (*src++ != 0);
 		glyph->m_texture.m_page = -1;
-		glyph->m_aspect = gdef->m_aspect * 0.75f;
-		glyph->m_size = gdef->m_size;
+		glyph->m_aspectRatio = gdef->m_aspect * 0.75f;
+		glyph->m_scale = gdef->m_size;
 		AddSpecialCharIcon(glyph);
 	}
 
-	sSpecialString* str = m_stringStore;
+	sSpecialCharString* str = m_stringStore;
 	const sStringDef* sdef = InitSpecialCharStrings;
 	for (i = 0; i < g_unk0x53fed8; i++, sdef++, str++) {
 		src = (const unsigned char*) sdef->m_name;
-		dst = str->m_name;
+		dst = str->m_code;
 		do {
 			*dst++ = *src;
 		} while (*src++ != 0);
 		wchar_t* text;
-		dst = str->m_text;
+		dst = str->m_string;
 		cLocalisationStringsManager* loc = gTheGameManager.m_pLocalisationStringsManager;
 		if (loc->GetString(sdef->m_string, text)) {
 			do {
@@ -104,7 +104,7 @@ void cSpecialCharManager::Initialise()
 	}
 
 	for (i = 0; i < 2; i++) {
-		SetPlayerName(*(sPlayerName*) gpGameData->m_controls.m_names[i].m_chars, i);
+		SetPlayerName(gpGameData->m_playerName[i], i);
 	}
 	g_overlayManager.RegisterSpecialCharManager(this);
 }
@@ -114,8 +114,8 @@ void cSpecialCharManager::ShutDown()
 {
 	cMemorySystem* mm;
 
-	m_numStrings = 0;
-	m_numGlyphs = 0;
+	m_numSpecialCharStrings = 0;
+	m_numSpecialCharIcons = 0;
 	mm = cMemorySystem::GetMemorySys();
 	mm->FreeMemory(m_stringStore);
 	mm = cMemorySystem::GetMemorySys();
@@ -155,8 +155,8 @@ void cSpecialCharManager::UnloadTextures()
 // FUNCTION: LEGORACERS2 0x433750
 void cSpecialCharManager::SetPlayerName(const sPlayerName& p_name, int p_index)
 {
-	sSpecialString* str = m_stringStore + p_index;
-	wchar_t* dst = str->m_text;
+	sSpecialCharString* str = m_stringStore + p_index;
+	wchar_t* dst = str->m_string;
 	const wchar_t* src = (const wchar_t*) &p_name;
 	do {
 		*dst++ = *src;

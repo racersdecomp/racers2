@@ -15,8 +15,6 @@
 
 // The voice sample indices per speaker (index 0 of each list is the "no sample" entry) and their counts.
 // Owned by this unit by address (between materialfx.cpp and 0x543c14); textbox.cpp is the other reader.
-extern char g_unk0x553888[];
-// The speaker table (0x543728) and the voice sets (0x5436e0).
 // The voice sets come first: the original ends this table at the speaker table (0x543728).
 // GLOBAL: LEGORACERS2 0x5436e0
 sTextBoxVoiceSet g_textBoxVoices[6] = {
@@ -133,7 +131,7 @@ int g_unk0x543d38 = 1;
 
 // FUNCTION: LEGORACERS2 0x45f9e0
 cNPCTextManager::cNPCTextManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_manager(0), m_id(-1), m_unk0x6c(tTextBoxJibberFlagNormal)
+	: cObject(tGeneral, p_desc, 0), m_manager(0), m_id(-1), m_unk0x6c(tTextBoxJibberFlagNormal)
 {
 }
 
@@ -251,16 +249,16 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 		case 0:
 			if (gpRaceData->m_adventureMode != 0) {
 				switch (gpRaceData->m_worldID) {
-				case 1:
+				case tWorldArctic:
 					textId = 0x214;
 					break;
-				case 2:
+				case tWorldDino:
 					textId = 0x212;
 					break;
-				case 3:
+				case tWorldMars:
 					textId = 0x213;
 					break;
-				case 4:
+				case tWorldXalax:
 					textId = 0x215;
 					break;
 				default:

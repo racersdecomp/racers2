@@ -1,5 +1,4 @@
 #include "hullmodel.h"
-#include "stubs.h"
 
 #include "asmmem.h"
 #include "maths.h"

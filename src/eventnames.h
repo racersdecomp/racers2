@@ -1,7 +1,7 @@
 #ifndef EVENTNAMES_H
 #define EVENTNAMES_H
 
-#include "stubs.h"
+#include "name.h"
 
 // Event names, defined in eventnames.cpp (unit 0x491800).
 extern String24 g_pitSurfaceContact;

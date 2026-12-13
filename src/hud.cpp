@@ -75,7 +75,7 @@ const float g_unk0x53076c = 0.3f;
 
 // FUNCTION: LEGORACERS2 0x42dfa0
 cHUD::cHUD(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_hudState(HUDStateInactive), m_timer(0), m_manager(*(cHUDManager**) &p_desc->m_placement),
+	: cObject(tGeneral, p_desc, 0), m_hudState(HUDStateInactive), m_timer(0), m_manager(*(cHUDManager**) &p_desc->m_placement),
 	  m_pRacer(0), m_pCPObjectInfo(0), m_pCamera(0), pCPArrow(0), m_arrowTimer(0), m_arrowMode(0), m_arrowCPIndex(0),
 	  m_rageValue(0), m_weaponTimer(0), m_weaponCountDownTimer(0), m_weaponTimerCount(0), m_pSFXPowerSpin(0), m_weaponMode(-1)
 {
@@ -411,8 +411,8 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 	m_arrowTimer = 0;
 	m_arrowMode = 0;
 	if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
-		sHudRecord* record = (sHudRecord*) gpGameData->FUN_inline_Records()->GetBestLapTime(gpRaceData->m_worldID, gpRaceData->m_trackID);
-		m_recordTime = record->m_unk0x14;
+		sBestTime* record = gpGameData->m_bestTimes.GetBestLapTime(gpRaceData->m_worldID, gpRaceData->m_trackID);
+		m_recordTime = record->m_time;
 		m_newRecordTimer = -1.0f;
 	}
 	m_weaponMode = -1;
@@ -679,7 +679,7 @@ void cHUD::SetUpCarUpgrades()
 				break;
 			}
 			char buffer[16];
-			sprintf(buffer, "%d", count.GetNumCarBonuses(key));
+			sprintf(buffer, "%d", count.GetNumCarBonuses((eCarUpgradeType) key));
 			m_texts[index]->SetText((unsigned char*) buffer, 4, 0);
 		}
 		cHUDManager* m1 = m_manager;
@@ -718,7 +718,7 @@ void cHUD::SetUpCarUpgrades()
 				key = 0;
 				break;
 			}
-			if (count.HasCarUpgrade(key) == 0) {
+			if (count.HasCarUpgrade((eCarUpgradeType) key) == 0) {
 				rect++;
 			}
 			m_sprites[sprite]->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(rect));
@@ -956,7 +956,7 @@ void cHUD::UpdateNetworkRaceResultsText()
 			sHudRacer* racer = table->FUN_inline_Find(mob);
 			if (racer->GetRacePosition() == i + 1) {
 				finisher = racer;
-				name = gTheGameManager.m_pNetControl->FUN_inline_GetPlayerName(gTheGameManager.m_pNetControl->FUN_inline_FindPlayer(car->m_unk0x5c))->m_name;
+				name = gTheGameManager.m_pNetControl->FUN_inline_GetPlayerName(gTheGameManager.m_pNetControl->FUN_inline_FindPlayer(car->m_unk0x5c))->m_chars;
 			}
 		}
 		m_texts[3 + i]->SetFont(*font);
@@ -1117,10 +1117,10 @@ void cHUD::SetRecordText()
 		float scale = m3->m_positions.GetHUDPosition(0x1e)->m_x;
 		m_texts[12]->SetScale(scale);
 		m_texts[13]->SetScale(scale);
-		sHudRecord record = *(sHudRecord*) gpGameData->FUN_inline_Records()->GetBestLapTime(gpRaceData->m_worldID, gpRaceData->m_trackID);
-		cTimerText time(record.m_unk0x14, 0x3a);
+		sBestTime record = *gpGameData->m_bestTimes.GetBestLapTime(gpRaceData->m_worldID, gpRaceData->m_trackID);
+		cTimerText time(record.m_time, 0x3a);
 		m_texts[13]->SetText((unsigned char*) time.m_text, 0xc, 0);
-		m_texts[12]->SetText((wchar_t*) &record, 8, 0);
+		m_texts[12]->SetText(record.m_playerName.m_chars, 8, 0);
 		float width = m_texts[12]->StringWidth;
 		float available = (end.m_x - start.m_x) - 0.01f;
 		if (width > available) {
@@ -1128,8 +1128,8 @@ void cHUD::SetRecordText()
 		}
 		m_texts[12]->SetScale(scale);
 		m_texts[12]->SetText(-1, 0, 0);
-		if (!(record.m_unk0x14 < 0.0f)) {
-			m_texts[12]->SetText((wchar_t*) &record, 8, 0);
+		if (!(record.m_time < 0.0f)) {
+			m_texts[12]->SetText(record.m_playerName.m_chars, 8, 0);
 		}
 	}
 }
@@ -1223,7 +1223,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	Matrix camMatrix;
 	Vector* pos;
 	Vector camPos;
-	if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & 0x400) {
+	if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & (1 << tLegoCheatTopDown)) {
 		camMatrix = *FUN_inline_BodyOf(m_pRacer->GetCurrentMobile())->GetMatrix();
 		camPos = *FUN_inline_BodyOf(m_pRacer->GetCurrentMobile())->GetPos();
 	}
@@ -1286,7 +1286,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	if (cGameManager::GetGameState() == tGSRace && gTheGameManager.m_pRaceManager->m_state != 2) {
 		wanted = 0;
 	}
-	else if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & 0x400) {
+	else if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & (1 << tLegoCheatTopDown)) {
 		wanted = 0;
 	}
 	else if (dist > 100.0f) {
@@ -1347,7 +1347,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	if (state == 0) {
 		bobSize = g_unk0x53074c;
 		ChaseOffset(&arrowPos, gpRaceData->m_viewportSetup);
-		if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & 0x400) {
+		if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & (1 << tLegoCheatTopDown)) {
 			arrowPos.Set(camMatrix.m_m[0][2], 0.0f, camMatrix.m_m[2][2]);
 			if (gpRaceData->m_gameType == tGameTypeSplitScreen) {
 				arrowPos.m_x = arrowPos.m_x * 12.0f;
@@ -1368,7 +1368,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		arrowPos.m_z = camPos.m_z + arrowPos.m_z;
 
-		if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & 0x400) {
+		if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & (1 << tLegoCheatTopDown)) {
 			up = Vector(0.0f, 1.0f, 0.0f);
 		}
 		else {
@@ -1851,7 +1851,7 @@ void cHUD::UpdateStealWeaponIcons()
 		hide = 1;
 	}
 	else {
-		if (me->m_unk0x180 != 7) {
+		if (me->m_unk0x180 != tWeaponStealth) {
 			hide = 1;
 		}
 		if (me->m_unk0x184 != 5 || me->m_unk0x188 != 1) {
@@ -1948,7 +1948,7 @@ int cHUD::CalcScreenPosOfObject(cObject* p_object, sVec2& p_screen, float& p_dis
 		local *= transposed;
 		if (fabs(local.m_z) >= g_unk0x530938) {
 			float inverse = 1.0f / local.m_z;
-			float x = (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & 0x800) ? local.m_x * -1.0f : local.m_x;
+			float x = (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & (1 << tLegoCheatMirrorMode)) ? local.m_x * -1.0f : local.m_x;
 			p_screen.m_x = x * m_screenProjectionScaleX * inverse + 0.5f;
 			p_screen.m_y = 0.5f - local.m_y * m_screenProjectionScaleY * inverse;
 			float dist = delta.GetLength();
@@ -1999,7 +1999,7 @@ int cHUD::GetSTNDTHTextID(int p_place)
 
 // FUNCTION: LEGORACERS2 0x432e40
 cHUDManager::cHUDManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), HUDMode(*(eHUDMode*) &p_desc->m_placement)
+	: cObject(tGeneral, p_desc, 0), HUDMode(*(eHUDMode*) &p_desc->m_placement)
 {
 	for (int i = 0; i < 2; i++) {
 		pHUDs[i] = 0;

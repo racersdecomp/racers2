@@ -23,7 +23,6 @@ inline void sAIAnalog::CalculateEdgeValues(const sAIInput* p_state) { ((sEdgeCon
 #include "reverb.h"
 #include "model.h"
 #include "window.h"
-#include "stubs.h"
 #include "unk447190.h"
 
 #include "gameprogress.h"
@@ -66,11 +65,11 @@ cLegoRacer* cLegoRacer::m_CDMuteLastRacer;
 
 // FUNCTION: LEGORACERS2 0x4484b0
 cLegoRacer::cLegoRacer(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_unk0x58(((sAIObjectDesc*) p_desc)->m_unk0x34), m_unk0x5c(((sAIObjectDesc*) p_desc)->m_unk0x38),
-	  m_unk0x64(((sAIObjectDesc*) p_desc)->m_unk0x3c), m_unk0x68(((sAIObjectDesc*) p_desc)->m_unk0x40),
-	  m_unk0x6c(((sAIObjectDesc*) p_desc)->m_unk0x40), m_unk0x70(0), m_unk0x74(((sAIObjectDesc*) p_desc)->m_unk0x50),
-	  m_unk0x78(((sAIObjectDesc*) p_desc)->m_unk0x54), m_unk0x7c(((sAIObjectDesc*) p_desc)->m_unk0x58), m_unk0x80(1),
-	  m_unk0x84(0), m_unk0x88(0), m_unk0x8c(0), m_unk0xa8((cCamera*) ((sAIObjectDesc*) p_desc)->m_unk0x48), m_unk0xac(0),
+	: cObject(tGeneral, p_desc, 0), m_unk0x58(((sInitLegoRacer*) p_desc)->m_racerID), m_unk0x5c(((sInitLegoRacer*) p_desc)->m_networkID),
+	  m_unk0x64(((sInitLegoRacer*) p_desc)->m_racerType), m_unk0x68(((sInitLegoRacer*) p_desc)->m_controlType),
+	  m_unk0x6c(((sInitLegoRacer*) p_desc)->m_controlType), m_unk0x70(0), m_unk0x74(((sInitLegoRacer*) p_desc)->m_wheelUpgrade),
+	  m_unk0x78(((sInitLegoRacer*) p_desc)->m_shieldUpgrade), m_unk0x7c(((sInitLegoRacer*) p_desc)->m_engineUpgrade), m_unk0x80(1),
+	  m_unk0x84(0), m_unk0x88(0), m_unk0x8c(0), m_unk0xa8((cCamera*) ((sInitLegoRacer*) p_desc)->m_pCamera), m_unk0xac(0),
 	  m_unk0xd8(0), m_unk0x110(0), m_unk0x120(0), m_unk0x124(0), m_unk0x128(1.0f), m_unk0x130(0.0f, 0.0f, 0.0f),
 	  m_tilt(Vector(0.0f, 0.0f, 0.0f), 1.0f), m_position(0.0f, 0.0f, 0.0f), m_orientation(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 	  m_unk0x190(0.0f), m_unk0x194(0.0f), m_unk0x198(0.0f), m_unk0x1b4(-1), m_unk0x1bc(1), m_unk0x1c0(0)
@@ -98,21 +97,21 @@ cLegoRacer* cLegoRacer::CreateARacer(int p_player)
 	if (slot->m_camera != -1) {
 		player = FUN_inline_AIPlayers()[slot->m_camera];
 	}
-	sAIObjectDesc* desc = (sAIObjectDesc*) ((sObjectDesc**) gTheGameManager.m_pRacerInitData)[slot->m_racerID];
+	sInitLegoRacer* desc = gTheGameManager.m_pRacerInitData[slot->m_racerID];
 	String24 objName(name);
-	((sObjectDesc*) desc)->m_name = objName;
-	desc->m_unk0x48 = player;
-	desc->m_unk0x40 = slot->m_controlType;
-	desc->m_unk0x3c = slot->m_racerType;
-	desc->m_unk0x34 = slot->m_racerID;
-	desc->m_unk0x38 = slot->m_networkID;
-	desc->m_unk0x44 = slot->m_ghostMode;
-	desc->m_unk0x4c = slot->m_forceFeedback;
-	desc->m_unk0x50 = slot->m_wheelUpgrade;
-	desc->m_unk0x54 = slot->m_shieldUpgrade;
-	desc->m_unk0x58 = slot->m_engineUpgrade;
+	desc->m_name = objName;
+	desc->m_pCamera = player;
+	desc->m_controlType = slot->m_controlType;
+	desc->m_racerType = slot->m_racerType;
+	desc->m_racerID = slot->m_racerID;
+	desc->m_networkID = slot->m_networkID;
+	desc->m_ghostMode = slot->m_ghostMode;
+	desc->m_forceFeedback = slot->m_forceFeedback;
+	desc->m_wheelUpgrade = slot->m_wheelUpgrade;
+	desc->m_shieldUpgrade = slot->m_shieldUpgrade;
+	desc->m_engineUpgrade = slot->m_engineUpgrade;
 	cLegoRacer* object;
-	switch (desc->m_unk0x3c) {
+	switch (desc->m_racerType) {
 	case 1:
 	case 3:
 	case 5:
@@ -130,14 +129,14 @@ cLegoRacer* cLegoRacer::CreateARacer(int p_player)
 		break;
 	}
 	object->m_unk0x11c = 0;
-	if (desc->m_unk0x44 != 0) {
-		cRacerGhostCar* replay = new cRacerGhostCar(desc->m_unk0x44);
+	if (desc->m_ghostMode != 0) {
+		cRacerGhostCar* replay = new cRacerGhostCar(desc->m_ghostMode);
 		object->m_unk0x11c = replay;
 		if (replay != 0) {
 			AT(int, object, 0x114) = replay->m_unk0x46534;
 			AT(int, object, 0x118) = replay->m_unk0x46530;
-			if ((desc->m_unk0x44 & 0x18) == 0x10) {
-				int value = AT(int, gpRaceData->m_pRacer[desc->m_unk0x44 & 3], 0x60);
+			if ((desc->m_ghostMode & 0x18) == 0x10) {
+				int value = AT(int, gpRaceData->m_pRacer[desc->m_ghostMode & 3], 0x60);
 				AT(int, object, 0x60) = value;
 				AT(float, object, 0x70) = 1.0f;
 			}
@@ -507,10 +506,10 @@ int cLegoRacer::UpdateObject(float p_time)
 		if (m_unk0x68 != 1) {
 			if (m_unk0x6c == 1 && m_unk0x120->GetLap() > m_unk0x120->GetNumLaps() && bit2 != 0) {
 				if (m_unk0x120->GetRacePosition() == 1) {
-					sound = 2;
+					sound = cLegoRacer::tSoundWin;
 				}
 				else {
-					sound = 3;
+					sound = cLegoRacer::tSoundLose;
 				}
 			}
 		}
@@ -518,23 +517,23 @@ int cLegoRacer::UpdateObject(float p_time)
 			if (bit2 != 0) {
 				cCheckPointObjectInfo* progress = m_unk0x120;
 				if (progress->GetLap() == progress->GetNumLaps()) {
-					sound = 1;
+					sound = cLegoRacer::tSoundFinalLap;
 				}
 				else if (m_unk0x120->GetLap() > m_unk0x120->GetNumLaps()) {
 					if (m_unk0x120->GetRacePosition() == 1) {
-						sound = 2;
+						sound = cLegoRacer::tSoundWin;
 					}
 					else {
-						sound = 3;
+						sound = cLegoRacer::tSoundLose;
 					}
 				}
 			}
 			if (sound == -1 && (m_unk0x120->GetStateFlags() & 2) == 0) {
-				sound = 0;
+				sound = cLegoRacer::tSoundCheckpoint;
 			}
 		}
 		if (sound != -1) {
-			PlaySound(sound);
+			PlaySound((eRacerSounds) sound);
 		}
 	}
 	return 1;
@@ -623,7 +622,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 			Vector target = position;
 			Vector* vel = &((cGeneralMobile*) m_currentMobile)->GetVel();
 			p_distance = ((vel->GetLength() * g_mpsToMph) * 0.4f) + 24.0f;
-			if (gpRaceData->m_worldID == 2 && p_distance > 32.0f) {
+			if (gpRaceData->m_worldID == tWorldDino && p_distance > 32.0f) {
 				p_distance = 32.0f;
 			}
 			target.m_y = target.m_y + p_distance;
@@ -859,7 +858,7 @@ void cLegoRacer::ProcessMessage(String24& p_name, void* p_data)
 	}
 	if (name->FUN_inline_Equals(&g_hitAGoldenBrick)) {
 		if (m_unk0x68 == 1) {
-			PlaySound(4);
+			PlaySound(tSoundGold);
 			gTheGameManager.m_pStoryManager->GoldenBrickCollected((cGoldenBrick*) p_data);
 		}
 	}
@@ -1038,7 +1037,7 @@ void cRacerGhostCar::GhostLapChecker(int p_save)
 int cLegoRacer::GetCinematicInterestRating()
 {
 	cLegoWeapon* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(this);
-	if (entity != 0 && entity->m_unk0x180 == 7) {
+	if (entity != 0 && entity->m_unk0x180 == tWeaponStealth) {
 		return 0;
 	}
 	if (m_unk0x19c > 0.0f) {
@@ -1114,7 +1113,7 @@ void cLegoRacer::RemoveSounds()
 }
 
 // FUNCTION: LEGORACERS2 0x44abd0
-void cLegoRacer::PlaySound(int p_index) const
+void cLegoRacer::PlaySound(eRacerSounds p_index) const
 {
 	cSoundVoice* voice = m_unk0x1d0[p_index];
 	if (voice != 0) {
@@ -1122,19 +1121,19 @@ void cLegoRacer::PlaySound(int p_index) const
 	}
 	float level;
 	switch (p_index) {
-	case 2:
+	case tSoundWin:
 		level = k_unk0x53195c;
 		break;
-	case 3:
+	case tSoundLose:
 		level = k_unk0x531958;
 		break;
-	case 1:
+	case tSoundFinalLap:
 		level = k_unk0x531954;
 		break;
-	case 4:
+	case tSoundGold:
 		level = 5.0f;
 		break;
-	case 5:
+	case tSoundCarBonus:
 		level = k_unk0x531950;
 		break;
 	default:
@@ -1252,7 +1251,7 @@ void cLegoRacer::TriggerShield(float p_unused)
 	if (m_unk0x1b4 != -1 && gpRaceData->m_adventureMode != 0) {
 		if (m_unk0x64 != 2) {
 			cStoryManager* save = gTheGameManager.m_pStoryManager;
-			if (save->m_medals.HasCarUpgrade(1) == 0) {
+			if (save->m_medals.HasCarUpgrade(tCarUpgradeShield) == 0) {
 				return;
 			}
 		}
@@ -1292,12 +1291,10 @@ int cLegoRacer::IsStealthy()
 	if (entity == 0) {
 		return 0;
 	}
-	if (entity->m_unk0x180 != 7) {
+	if (entity->m_unk0x180 != tWeaponStealth) {
 		return 0;
 	}
 	return entity->m_unk0x184 == 5;
 }
 
 // 90.0f that bonusai.cpp reads from memory (0x531938, this unit's .rdata; defined after any use here).
-extern const float g_unk0x531938;
-const float g_unk0x531938 = 90.0f;

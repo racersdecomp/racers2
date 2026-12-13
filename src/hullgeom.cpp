@@ -278,17 +278,11 @@ int scShape::Intersect(scShape* p_other)
 	return result;
 }
 
-// The side bit of a contact's flags word (bit 0 of m_unk0x4a): the original assigns it as a 1-bit
-// field (xor / and 1 / xor), not with a mask.
-struct sContactSide {
-	unsigned short Side : 1;
-};
-
 static inline void StoreContact(scCollisionManager* p_buf, int& p_count, const sContact* p_src, const float* p_pos)
 {
 	p_buf->m_contacts[p_count] = *p_src;
 	sContact* c = &p_buf->m_contacts[p_count];
-	((sContactSide*) &c->m_unk0x4a)->Side =
+	c->Side =
 		((const Vector*) p_pos)->Dot(c->m_unk0x0c) > c->m_unk0x00.Dot(c->m_unk0x0c);
 }
 

@@ -16,7 +16,7 @@ const float g_minImpactSpeed = 5.0f;
 const float g_maxImpactSpeed = 40.0f;
 
 // FUNCTION: LEGORACERS2 0x43c9d0
-cCollisionSFXManager::cCollisionSFXManager(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_count(0)
+cCollisionSFXManager::cCollisionSFXManager(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0), m_count(0)
 {
 }
 
@@ -88,8 +88,6 @@ float cCollisionSFXManager::CalculateImpactVolume(float p_speed)
 }
 
 // The 0.05 of the 0x531174 pool (legobrick.cpp loads it), not annotated.
-extern const float g_unk0x531174;
-const float g_unk0x531174 = 0.05f;
 
 // FUNCTION: LEGORACERS2 0x4047a0 FOLDED
 int cCollisionSFXManager::UpdateObject(float p_time)

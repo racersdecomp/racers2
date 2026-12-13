@@ -19,12 +19,11 @@
 // FUNCTION: LEGORACERS2 0x40a970
 void cGameManager::InitialiseGameData()
 {
-	m_gameData.m_version.m_unk0x00 = cApplication::GetApp()->GetVersionNumber();
+	m_gameData.m_version = cApplication::GetApp()->GetVersionNumber();
 	m_gameData.m_magicNumber = 0xf00cf00c;
 
-	sPlayerName name;
-	m_gameData.m_version.SetPlayerName(*name.FUN_0040af10("1UP"), 0);
-	m_gameData.m_version.SetPlayerName(*name.FUN_0040af10("2UP"), 1);
+	m_gameData.SetPlayerName(sPlayerName("1UP"), 0);
+	m_gameData.SetPlayerName(sPlayerName("2UP"), 1);
 
 	for (int i = 0; i < 25; i++) {
 		m_gameData.m_numberOfLapsPerTrack[i] = DefaultNumberOfLapsPerTrack[i];
@@ -36,15 +35,15 @@ void cGameManager::InitialiseGameData()
 	m_gameData.m_sFXVolume = 0.8f;
 	m_gameData.m_soundQuality = 1;
 	m_gameData.m_catchUp = 1;
-	m_gameData.m_rumbleOn = 0;
-	m_gameData.m_unk0x1dc = 0;
+	m_gameData.m_rumbleOn[0] = 0;
+	m_gameData.m_rumbleOn[1] = 0;
 	m_gameData.m_language = tLanguageEnglish;
 	if (cApplication::GetApp()->IsNTSCBuild()) {
 		m_gameData.m_language = tLanguageAmerican;
 	}
 
-	m_gameData.m_rumbleOn = 1;
-	m_gameData.m_unk0x1dc = 1;
+	m_gameData.m_rumbleOn[0] = 1;
+	m_gameData.m_rumbleOn[1] = 1;
 	int mode;
 	if (FUN_0040a540(0, &mode)) {
 		m_gameData.m_language = (eLanguageType) mode;
@@ -97,7 +96,7 @@ void cGameManager::InitialiseGameData()
 		m_gameData.m_storedCharacters[n].m_headID = -1;
 	}
 
-	PlayMusic(0, -1);
+	PlayMusic(tMusicMenu, -1);
 	m_pSecondaryManager->SetSoundSettings();
 	m_pSecondaryManager->SetSoundQuality();
 	cSoundInterface::GetSoundSystem(1)->MasterSetReverb(0, 0);
@@ -111,7 +110,7 @@ void cGameManager::InitialiseRaceData()
 	m_raceData.m_numberOfLaps = 1;
 	m_raceData.m_numberOfRacers = 1;
 	m_raceData.m_raceType = tRaceTypeArcade;
-	m_raceData.m_worldID = 0;
+	m_raceData.m_worldID = tWorldSandyBay;
 	m_raceData.m_currentDifficulty = 1.0f;
 	m_raceData.m_catchUp = 0;
 	for (int i = 0; i < 8; i++) {
@@ -143,7 +142,7 @@ void cGameManager::InitialiseInitRaceData()
 
 		cBrickManager::LoadInCarCreationData(sFileName(DefaultCarNames[i]), &slot->m_bricks);
 		slot->m_seatPos = MakeVector(0.0f, 0.1f, -0.4f);
-		slot->m_pWheelData = &WheelData;
+		slot->m_pWheelData = WheelData;
 		// Character: a cleared local copied in (the original's `lea eax,[esi+0x324]; mov ecx,eax` struct-copy
 		// destination; PS2 store order). op50.
 		sCharacterInfo character;
@@ -159,23 +158,23 @@ void cGameManager::InitialiseInitRaceData()
 }
 
 // FUNCTION: LEGORACERS2 0x40ad30
-void sControlSetup::SetPlayerName(const sPlayerName& p_name, int p_index)
+void sGameData::SetPlayerName(const sPlayerName& p_name, int p_index)
 {
-	m_names[p_index] = p_name;
+	m_playerName[p_index] = p_name;
 	if (g_unk0x679b74 != 0) {
-		((cUnk0x679b74Names*) g_unk0x679b74)->SetPlayerName(&p_name, p_index);
+		g_unk0x679b74->SetPlayerName(p_name, p_index);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x40ad60
-void sControllerConfig::MapController(cControlSink* p_sink)
+void sLegoControllerMappings::MapController(cControlSink* p_sink)
 {
 	sInputEvent event;
 	p_sink->m_unk0x14 = 0;
-	event.FUN_inline_Init(m_mode, m_joystickDeviceIndex);
+	event.FUN_inline_Init(m_chosenDevice, m_joystickDeviceIndex);
 	int i = 0;
 
-	if (m_mode == tJoystick) {
+	if (m_chosenDevice == tJoystick) {
 		event.m_destControlType = tDestControlAxis;
 		event.m_unk0x04 = 0;
 		event.m_sourceControlType = m_analog ? tSourceControlAnalogAxis : tSourceControlDigitalAxis;
@@ -183,11 +182,10 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 		p_sink->AddNewMapping(&event);
 	}
 	else {
-		int* pair = &m_keyboardAxisMappings[0][1];
 		do {
 			event.m_destControlType = (i & 1) ? tDestControlAxisPositive : tDestControlAxisNegative;
 			event.m_unk0x04 = ((unsigned int) i >> 1) & 1;
-			switch (pair[-1]) {
+			switch (m_keyboardAxisMappings[i].m_kind) {
 			case 1:
 				event.m_sourceControlType = (eSourceControlType) ((m_analog ? 3 : 0) + 2);
 				break;
@@ -199,24 +197,23 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 				break;
 			}
 
-			event.m_unk0x14 = *pair;
+			event.m_unk0x14 = m_keyboardAxisMappings[i].m_value;
 			p_sink->AddNewMapping(&event);
 			i++;
-			pair += 2;
 		} while (i < 2);
 		i = 0;
 	}
 
-	int* pair = &m_keyboardButtonMappings[0][0];
-	if (m_mode != tKeyboard) {
-		pair = &m_joystickButtonMappings[0][0];
+	sMapping* pair = m_keyboardButtonMappings;
+	if (m_chosenDevice != tKeyboard) {
+		pair = m_joystickButtonMappings;
 	}
 
 	event.m_destControlType = tDestControlDigitalButton;
 	do {
 		event.m_unk0x04 = i;
-		event.m_unk0x14 = pair[1];
-		switch (*pair) {
+		event.m_unk0x14 = pair->m_value;
+		switch (pair->m_kind) {
 		case 1:
 			event.m_sourceControlType = (eSourceControlType) ((m_analog ? 3 : 0) + 2);
 			break;
@@ -230,14 +227,14 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 
 		p_sink->AddNewMapping(&event);
 		i++;
-		pair += 2;
+		pair++;
 	} while (i < 9);
 
 	unsigned char value;
-	if (m_mode == tKeyboard) {
+	if (m_chosenDevice == tKeyboard) {
 		value = 1;
 	}
-	else if (m_mode == tJoystick) {
+	else if (m_chosenDevice == tJoystick) {
 		value = 8;
 	}
 
@@ -255,56 +252,53 @@ inline void FillDwords(unsigned int* p_dst, unsigned int p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x40aef0
-sPlayerName* sPlayerName::FUN_0040aef0()
+sPlayerName::sPlayerName()
 {
 	FillDwords((unsigned int*) this, 0x2d002d);
 	m_chars[8] = 0;
-	return this;
 }
 
 // FUNCTION: LEGORACERS2 0x40af10
-sPlayerName* sPlayerName::FUN_0040af10(const char* p_name)
+sPlayerName::sPlayerName(const char* p_name)
 {
 	wchar_t* dst = m_chars;
 	do {
 		*dst = *p_name;
 		dst++;
 	} while (*p_name++ != 0);
-	return this;
 }
 
 // FUNCTION: LEGORACERS2 0x40af30
-sPlayerName* sPlayerName::FUN_0040af30(const wchar_t* p_name)
+sPlayerName::sPlayerName(const wchar_t* p_name)
 {
 	int diff = (char*) this - (char*) p_name;
 	do {
 		*(wchar_t*) ((char*) p_name + diff) = *p_name;
 	} while (*p_name++ != 0);
-	return this;
 }
 
 // FUNCTION: LEGORACERS2 0x40af60
-void cBestTimes::SetBestLapTime(int p_world, int p_race, const sTableEntry& p_entry)
+void cBestTimes::SetBestLapTime(int p_world, int p_track, const sBestTime& p_entry)
 {
-	((sTableEntry*) this)[p_race + p_world * 5 - 1] = p_entry;
+	m_bestLapTimes[p_track + p_world * 5 - 1] = p_entry;
 }
 
 // FUNCTION: LEGORACERS2 0x40af90
-void cBestTimes::SetBestRaceTime(int p_world, int p_index, const sTableEntry* p_entry)
+void cBestTimes::SetBestBonusTime(int p_world, int p_difficulty, const sBestTime& p_entry)
 {
-	((sTableEntry*) this)[p_index + 0x32 + p_world * 2] = *p_entry;
+	m_bestBonusTimes[p_difficulty + p_world * 2] = p_entry;
 }
 
 // FUNCTION: LEGORACERS2 0x40afc0
-sTableEntry* cBestTimes::GetBestLapTime(int p_world, int p_race)
+sBestTime* cBestTimes::GetBestLapTime(int p_world, int p_track)
 {
-	return &((sTableEntry*) this)[p_race + p_world * 5 - 1];
+	return &m_bestLapTimes[p_track + p_world * 5 - 1];
 }
 
 // FUNCTION: LEGORACERS2 0x40afe0
-sTableEntry* cBestTimes::GetBestBonusTime(int p_world, int p_index)
+sBestTime* cBestTimes::GetBestBonusTime(int p_world, int p_difficulty)
 {
-	return &((sTableEntry*) this)[p_index + 0x32 + p_world * 2];
+	return &m_bestBonusTimes[p_difficulty + p_world * 2];
 }
 
 // FUNCTION: LEGORACERS2 0x40b000

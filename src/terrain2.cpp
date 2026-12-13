@@ -1,7 +1,6 @@
 #include "speedconv.h"
 #include "terrain2.h"
 
-#include "engineconsts.h"
 #include "file.h"
 #include "maths.h"
 #include "memmanager.h"
@@ -20,6 +19,8 @@
 #include "surfacemanager.h"
 #include "image.h"
 #include "d3dbuffer.h"
+#include "debug.h"
+#include "platform.h"
 
 // Unit 0x4c8160 - 0x4cc800: the static initialisers are the 2 pi pair (0x4c8160 / 0x4c8170) and the
 // factory (0x4c8180 / 0x4c8190). The shared trivial virtuals are folded in the original.
@@ -40,7 +41,7 @@ struct sTerrainInt4 {
 
 // FUNCTION: LEGORACERS2 0x4c81e0
 cTerrain2::cTerrain2(sObjectDesc* p_desc)
-	: cObject(9, p_desc, this), cAtomPhysics(this, &p_desc->m_placement), m_unk0x16c(-1), m_unk0x170(-1), m_unk0x1d8(-1),
+	: cObject(tGeneral, p_desc, this), cAtomPhysics(this, &p_desc->m_placement), m_unk0x16c(-1), m_unk0x170(-1), m_unk0x1d8(-1),
 	  m_unk0x4a08(0), m_unk0x4a0c(-1), m_unk0x4a10(-1), m_unk0x4a14(-1), m_unk0x4a58(-1), m_unk0x4a80(0), m_unk0x4a84(0),
 	  m_unk0x4a88(0), m_unk0x4a8c(0), m_unk0x4ad0(0), m_unk0x4ad4(0), m_unk0x4ad8(0)
 {

@@ -55,8 +55,8 @@ public:
 	int m_unk0x348;   // 0x348
 };
 
-// Passing the value through a float parameter makes the copy use the FPU.
-inline void FUN_inline_SetUnk0x1a4(cCineSlotObject* p_object, float p_value)
+// Passing the value through a float parameter makes the copy use the FPU (shared with cineslot.cpp). UNSURE-NAME
+inline void SetCameraFov(cCineSlotObject* p_object, float p_value)
 {
 	p_object->m_unk0x1a4 = p_value;
 }

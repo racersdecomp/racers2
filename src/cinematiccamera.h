@@ -93,4 +93,10 @@ public:
 	virtual int HasTrackSpline() { return 0; }                    // 0x403910
 };
 
+extern void* gpNULLCamera;
+
+class cObjectFactory;
+extern cObjectFactory* g_unk0x5435bc;
+extern cObjectFactory* g_unk0x5435c0;
+
 #endif // CINEMATICCAMERA_H

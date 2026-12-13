@@ -117,4 +117,6 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cClouds((sObjectDesc*) p_desc); }
 };
 
+extern cObjectFactory* g_unk0x546fb8;
+
 #endif // CLOUDS_H

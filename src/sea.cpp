@@ -23,12 +23,6 @@
 // Appends one vertex at the write pointer of the batch.
 // 95.0f below is a float literal folded by the linker with overlay.cpp's pulse constant (0x535d04, rule G92).
 
-// One sample of a terrain tile's height grid, 8 bytes; only the height is read here.
-struct sSeaHeight {
-	unsigned short m_height; // 0x00
-	char m_unk0x02[6];       // 0x02
-};
-
 // Texture coordinates of a sea vertex (copied as a pair).
 // Appends one vertex at the write cursor: position, colour, texture coordinates (struct copies).
 static inline void AddVertex(cSea* p_sea, const Vector& p_pos, const cTextureUV& p_uv)
@@ -41,7 +35,7 @@ static inline void AddVertex(cSea* p_sea, const Vector& p_pos, const cTextureUV&
 
 // FUNCTION: LEGORACERS2 0x4fdd30
 cSea::cSea(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0)
+	: cObject(tGeneral, p_desc, 0)
 {
 	m_desc = *(sSeaDesc*) p_desc;
 	m_unk0x1b4 = 0;
@@ -304,16 +298,16 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 			int halfRows = grid->m_rows >> 1;
 			int stride = m_unk0x248->GetGridInfo(0, 0)->m_mip[2].m_width;
 			for (int pass = 0; pass < 2; pass++) {
-				sSeaHeight* heights[2];
+				sTerrainPoint* heights[2];
 				sMapGrid* mip = &m_unk0x248->GetGridInfo(tileX, tileY + pass)->m_mip[2];
-				heights[0] = (sSeaHeight*) mip->m_data;
+				heights[0] = (sTerrainPoint*) mip->m_data;
 				mip = &m_unk0x248->GetGridInfo(tileX + 1, tileY + pass)->m_mip[2];
-				heights[1] = (sSeaHeight*) mip->m_data;
+				heights[1] = (sTerrainPoint*) mip->m_data;
 				for (row = 0; row < halfRows; row++) {
 					pos.m_x = p_cell->m_pos.m_x;
 					uv.m_u = cellUv.m_u;
 					for (int half = 0; half < 2; half++, halfColumns++) {
-						sSeaHeight* line = &heights[half][row * stride];
+						sTerrainPoint* line = &heights[half][row * stride];
 						for (column = 0; column < halfColumns; column++) {
 							float depth = pos.m_y - (float) line[column].m_height * m_unk0x228;
 							if (((unsigned int&) depth & 0x80000000) != 0) {
@@ -425,14 +419,6 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 	m_unk0x214 += addVertices;
 	m_unk0x21c += addIndices;
 }
-
-// TEMP-HEADER-PAD: bss-order (D10/D35). One in-class static data member declaration (hsolve2: was two; cAtomPhysics::RewindFrameID now supplies
-// the other) advances the unit's $S counter, so the guard of CreateRequiredGrids' static `corners` is $S52 (bucket 0x0c4, between corners 0x02e and
-// g_seaFactory 0x18e) and sits after corners as in the original (0x6f9ab8). The header pass replaces this with the real
-// declarations that shifted the counter (bss8, 2026-12-12: $S49 -> $S50). tools/header_pads.tsv.
-struct sTempHeaderPadSea {
-	static const int m_pad0;
-};
 
 // FUNCTION: LEGORACERS2 0x4fed90
 void cSea::CreateRequiredGrids()

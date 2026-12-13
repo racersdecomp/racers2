@@ -33,4 +33,7 @@ public:
 	unsigned int m_unk0x198; // 0x198
 };
 
+class cObjectFactory;
+extern cObjectFactory* g_unk0x543518;
+
 #endif // THRUSTERMOBILE_H

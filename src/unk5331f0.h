@@ -1,7 +1,9 @@
 #ifndef UNK5331F0_H
 #define UNK5331F0_H
 
-#include "stubs_g6.h"
+#include "objectlist.h"
+struct cOverlay;
+class cParticle;
 
 class cSoundVoice;
 

@@ -53,4 +53,6 @@ struct sUnk0x67a4a0 {
 
 extern sUnk0x67a4a0 g_unk0x67a4a0;
 
+HWND FUN_004ee6d0();
+
 #endif // WINDOW_H

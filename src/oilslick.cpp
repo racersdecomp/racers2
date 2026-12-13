@@ -36,7 +36,7 @@ void cWeaponOilslick::ShutDownObject()
 cWeaponOilslick::cWeaponOilslick(sGeneralMobileDesc* p_desc)
 	: cLegoWeapon(p_desc)
 {
-	m_unk0x180 = 8;
+	m_unk0x180 = tWeaponOilSlick;
 }
 
 // FUNCTION: LEGORACERS2 0x4889f0

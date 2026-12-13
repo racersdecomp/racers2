@@ -15,19 +15,6 @@
 #include "splinelinker.h"
 #include "carbuilderwheel.h"
 
-// Overlay object (0xc0 bytes) held at 0xa1c / 0xa20; constructed from a static description.
-class cUnk0x4d6b00 : public cObject {
-public:
-	cUnk0x4d6b00(sObjectDesc* p_desc);
-	// = cSplineLinker (splinelinker.h, engine)
-	void SetDistOffsetReal(float p_a) { ((cSplineLinker*) this)->SetDistOffsetReal(p_a); }
-	void StartMotion(cSpline* p_a, cGeneralMobile* p_b, int p_c, float p_d)
-	{
-		((cSplineLinker*) this)->StartMotion((cSplineObject*) p_a, (cGeneralMobile*) p_b, p_c, p_d);
-	}
-	void StopMotion() { ((cSplineLinker*) this)->StopMotion(); }
-};
-
 #include <string.h>
 
 // ci-ui merge: views of other units forward inline to the real classes.
@@ -36,6 +23,7 @@ public:
 #include "memmanager.h"
 #include "soundmanager.h"
 #include "gamemanager.h"
+#include "secondaryfxmanager.h"
 
 
 
@@ -93,7 +81,7 @@ int cEventList::m_bAnyScriptActive = 0;
 
 // FUNCTION: LEGORACERS2 0x47efa0
 cEventList::cEventList(sFileName& p_name)
-	: cObject(7, (sObjectDesc*) &g_unk0x572de0, 0), m_state(0), m_validTriggerObject(0), m_actorCount(0), m_soundCount(0),
+	: cObject(tGeneralM2, (sObjectDesc*) &g_unk0x572de0, 0), m_state(0), m_validTriggerObject(0), m_actorCount(0), m_soundCount(0),
 	  m_numEvents(0), m_endTime(0), m_unk0x9c8(1), m_unk0x9cc(1), m_unk0x9e8(0), m_unk0x9ec(0), m_unk0x9f0(0),
 	  m_unk0xa2c(), m_name(p_name), m_unk0xac0("noname"), m_unk0xad8(0), m_unk0xadc(0)
 {
@@ -151,7 +139,7 @@ void cEventList::InitialiseObject()
 
 		int i;
 		for (i = 0; i < 2; i++) {
-			m_overlays[i] = (cUnk0x4d6b00*) new cSplineLinker((sSplineLinkerDesc*) &s_desc);
+			m_overlays[i] = new cSplineLinker((sSplineLinkerDesc*) &s_desc);
 			m_overlays[i]->InitialiseObject();
 			m_overlays[i]->m_flags.SetUpdateSleep(1);
 		}
@@ -183,27 +171,6 @@ void cEventList::InitialiseObject()
 	cObject::InitialiseObject();
 }
 
-// The sound manager (FUN_004af2f0(1)); slot 0x3c releases a slot's handle.
-class cUnk0x4af2f0Cutscene {
-public:
-	virtual void VTable0x00();
-	virtual void Suspend();
-	virtual void IsSuspended();
-	virtual void Restore();
-	virtual void GetQuality();
-	virtual void SetQuality();
-	virtual void CreateSoundSample();
-	virtual void UpdateSoundSystem();
-	virtual void MasterSetVolume();
-	virtual void MasterGetVolume();
-	virtual void MasterSetReverb();
-	virtual void MasterPauseSounds();
-	virtual void MasterStopSounds();
-	virtual void SfxAddSound();
-	virtual void UpLoadAllSounds();
-	virtual void SfxRemoveSound(cSoundVoice* p_sound);
-};
-
 // FUNCTION: LEGORACERS2 0x47f330
 void cEventList::ShutDownObject()
 {
@@ -223,7 +190,7 @@ void cEventList::ShutDownObject()
 		delete m_events[i];
 	}
 
-	cUnk0x4af2f0Cutscene* sound = (cUnk0x4af2f0Cutscene*) cSoundInterface::GetSoundSystem(1);
+	cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	for (i = m_soundCount - 1; i >= 0; i--) {
 		sound->SfxRemoveSound(m_sounds[i].m_sound);
 	}
@@ -514,7 +481,7 @@ void cEventList::DeActivate()
 	cCinematicDirector::Instance()->SetViewportState(player, m_unk0x5c);
 	gTheGameManager.m_pNPCTextManager->RemoveNPCText();
 	End();
-	cUnk0x4d6b00** overlay = m_overlays;
+	cSplineLinker** overlay = m_overlays;
 	for (int i = 2; i != 0; i--, overlay++) {
 		(*overlay)->StopMotion();
 	}
@@ -715,7 +682,7 @@ void cEventList::StartSplineLinker(int p_index, cGeneralMobile* p_a, cSpline* p_
 {
 	if (p_duration != 0.0f) {
 		m_unk0xa24[p_index] = p_duration;
-		m_overlays[p_index]->StartMotion(p_b, p_a, p_c, p_duration * m_unk0xa14);
+		m_overlays[p_index]->StartMotion((cSplineObject*) p_b, p_a, p_c, p_duration * m_unk0xa14);
 	}
 	else {
 		m_overlays[p_index]->StopMotion();

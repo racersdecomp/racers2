@@ -71,7 +71,7 @@ struct sAIEventData {
 // (0x455d10) reads 0x2a4; cBonusAIObject (0x2b4) owns 0x2a8 - 0x2b0, so cLegoAIObject ends at 0x2a8.
 class cAIObject : public cObject {
 public:
-	cAIObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0) {}
+	cAIObject(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0) {}
 
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int ReInitialisable() { return 1; } // VTable0x14: slot 5, 0x403920 (shared, not annotated)
@@ -226,5 +226,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x453450
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cAIController((sObjectDesc*) p_desc); }
 };
+
+extern cObjectFactory* g_unk0x543560;
 
 #endif // AICONTROLLER_H

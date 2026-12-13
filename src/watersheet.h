@@ -7,8 +7,6 @@
 #include "objflags.h"
 #include "objectfactory.h"
 
-extern char g_unk0x553888[]; // 0x80 bytes, empty name
-
 // Unit 0x4f6f50 - 0x4f8450. A grid of water drawn as one mesh; the heights are simulated on the
 // CPU (FUN_004f7c90 is the wave equation step). The names are guesses from the factory string
 // "cWaterSheet" at 0x54b944 and the behaviour.
@@ -185,5 +183,7 @@ public:
 		return 1;
 	}
 };
+
+extern cObjectFactory* g_unk0x54b940;
 
 #endif // WATERSHEET_H

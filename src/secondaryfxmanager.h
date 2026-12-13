@@ -28,6 +28,8 @@ public:
 	int UpdateObject(float p_time);  // VTable0x18: vtable+0x18
 	void ShutDownObject();         // vtable+0x1c
 	void Render();         // vtable+0x30
+	// Starts a screen fade (shared by foyer.cpp and bonusgame.cpp; by-value float gives the original fld/fstp). UNSURE-NAME
+	void FadeScreen(int p_mode, float p_time) { m_pScreenFades->ScreenFade(p_mode, p_time); }
 
 	cUnk0x478bc0* m_pScreenFades; // 0x58
 };

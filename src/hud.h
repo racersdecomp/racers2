@@ -18,7 +18,7 @@ class cSoundVoice;
 // In-race heads-up display (0x42dd50 - 0x4334a0): the HUD object (strings "HUD %d", "%d/%d"), the
 // HUD manager that creates one HUD per player ("HUD 0", "HUD 1") and the 3D arrow object. All class
 // names are guesses. The Game Manager members the HUD reads (gpRaceData sRaceData, gpGameData
-// sGameSettings, 0x554474 Race Manager, 0x554484 cStoryManager, 0x554488 sprite table, 0x5544a4
+// sGameData, 0x554474 Race Manager, 0x554484 cStoryManager, 0x554488 sprite table, 0x5544a4
 // cWeaponsManager, 0x5544b0 chat box, 0x5544b4 cBonusGameManager, 0x5544c4 font holder): gamemanager.h.
 
 enum eHUDMode { HUDModeRace = 0, HUDModeBonusGame = 1, HUDModeNeitherRaceNorBonusGame = 2 };
@@ -67,14 +67,6 @@ class cLegoRacer;
 class cLegoWeapon;
 
 // A screen position as plain floats (sVec2's default constructor is a call).
-// A record of the table at +0x244 of the settings (sGameSettings::m_records, a cBestTimes of
-// 0x18-byte sTableEntry) as the HUD reads it.
-// SIZE 0x18
-struct sHudRecord {
-	wchar_t m_name[0x0a]; // 0x00 (a text)
-	float m_unk0x14;      // 0x14
-};
-
 // FloatToInt (fistp with the current rounding mode): maths.h.
 
 // A float passed through a by-value float parameter of an inlined function.

@@ -6,7 +6,6 @@
 #include "maths.h"
 #include "objflags.h"
 #include "random.h"
-#include "stubs.h"
 #include "unk679e34.h"
 #include "descinit.h"
 #include "controller.h"
@@ -37,9 +36,6 @@ const float cWeaponCorkScrew::m_CorkBuildTime = 4.5f;
 const float cWeaponCorkScrew::m_CorkFireTime = 0.0f;
 
 // External linkage: pickupmanager.cpp reads the same pooled -2.0 (0x533728).
-extern const float g_unk0x533728;
-// GLOBAL: LEGORACERS2 0x533728
-const float g_unk0x533728 = -2.0f;
 
 // Static description of the spinner that rides along (0x573a80).
 // GLOBAL: LEGORACERS2 0x573a80
@@ -63,7 +59,7 @@ sInitGeneralMobile g_unk0x573fb0 = sWeaponDescInit(sInitGeneralMobile(sInitCObje
 // FUNCTION: LEGORACERS2 0x483a50
 cWeaponCorkScrew::cWeaponCorkScrew(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
-	m_unk0x180 = 4;
+	m_unk0x180 = tWeaponCorkscrew;
 	m_unk0x218[0] = -1;
 }
 
@@ -571,13 +567,16 @@ void cWeaponCorkScrew::InitEngineEffect()
 	}
 }
 
+// File-local constant: VC6 emits fld/fst (linked/folded with pickupmanager.cpp's -2.0f literal at 0x533728).
+static const float c_corkDepth = -2.0f;
+
 // FUNCTION: LEGORACERS2 0x4852e0
 void cWeaponCorkScrew::UpdateEngineEffect()
 {
 	Matrix mat = *CS_BODY.GetMatrix();
 	int random = rand();
 	float half = 0.75f;
-	float depth = g_unk0x533728;
+	float depth = c_corkDepth;
 	float step = (float) ((random & 0x1f) + 0x10) * 0.00390625f;
 	sCorkQuad* quad = m_unk0x22c;
 

@@ -220,14 +220,10 @@ inline void cApplication::SetDisplayMode(const sDisplayMode* p_mode, int p_save)
 	m_mode = *p_mode;
 }
 
-void TimeBar_UserFunc_SetParams(float& p_size, int& p_unk, sFileName& p_name);
 
 // Not in this unit (placeholders in stubs.cpp).
 
 // Rendering options, read and written by the dialog at 0x49a820 under
 // HKLM\Software\Attention To Detail\Rendering Options (sDisplayOptions, display.h).
 struct sDisplayOptions;
-extern sDisplayOptions* gpDisplayChars;
-extern char g_unk0x553888[];
-
 #endif // APP_H

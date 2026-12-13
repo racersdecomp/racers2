@@ -28,6 +28,9 @@
 #include "textbox.h"
 #include "voiceplayer.h"
 #include "camera.h"
+#include "legocar.h"
+#include "unk4654c0.h"
+#include "unk4658d0.h"
 
 
 
@@ -281,15 +284,9 @@ sLightInit CarBuilderDirLightInit[3] = {
 };
 
 // The rows and items of the menu and their counts (unk4654c0.cpp).
-extern sRowDesc CarBuilderMenuTiers[12];
-extern int g_unk0x545c30;
-extern sItemDesc g_unk0x545c50[13];
-extern int g_unk0x545fc4;
 
 // The icons of the car builder screen and their count (unk4658d0.cpp: the table is filled by that unit's
 // dynamic initialiser).
-extern sIconDesc g_unk0x5461b8[26];
-extern int g_unk0x5468a0;
 
 // FUNCTION: LEGORACERS2 0x467af0
 cCarBuilderManager::cCarBuilderManager() : m_unk0x00(0), m_player(-1), m_state(-1), m_unk0x14(0), m_menuB(800)
@@ -316,9 +313,7 @@ cCarBuilderManager::~cCarBuilderManager()
 {
 }
 
-extern sFileName g_wheelModels[14]; // 0x56d998 (legocar.cpp)
 #define g_unk0x56d998 ((char (*)[0x80]) g_wheelModels)
-extern const int CarDisplayInfo[]; // pairs of floats (copied as raw dwords)
 
 // FUNCTION: LEGORACERS2 0x467ba0
 void cCarBuilderManager::Initialise(cFont* p_font, int p_player)
@@ -395,8 +390,6 @@ int cCarBuilderManager::GetStoredWheelModel(int p_index)
 	return (int) m_wheelModels[p_index];
 }
 
-extern int NumCarsPerWorld[];
-extern int FirstCarsPerWorld[];
 
 // FUNCTION: LEGORACERS2 0x467eb0
 void cCarBuilderManager::LoadPreBuiltCars()
@@ -1303,24 +1296,17 @@ void cCarBuilderManager::DisableMenuItems()
 	} while (i < 9);
 }
 
-struct sCbSliderRect {
-	int m_v0;
-	int m_v1;
-	int m_v2;
-	int m_v3;
-};
-
 // FUNCTION: LEGORACERS2 0x4697a0
 void cCarBuilderManager::SetUpMiniFig()
 {
 	if (m_unk0x27dc == -1) {
 		m_unk0x27dc = gTheGameManager.m_pSecondaryManager->GetMiniFig(m_unk0x27d8);
 	}
-	sCbSliderRect rect = *(sCbSliderRect*) &gpRaceData->m_racerData[m_unk0x0c].m_character;
-	int head = rect.m_v0;
-	int face = rect.m_v1;
-	int torso = rect.m_v2;
-	int legs = rect.m_v3;
+	sCharacterInfo rect = gpRaceData->m_racerData[m_unk0x0c].m_character;
+	int head = rect.m_headID;
+	int face = rect.m_faceID;
+	int torso = rect.m_torsoID;
+	int legs = rect.m_legsID;
 	char* limits = (char*) gTheGameManager.m_pBodypartManager;
 	int lim0 = *(int*) (limits + 0x458);
 	int lim1 = *(int*) (limits + 0x470);

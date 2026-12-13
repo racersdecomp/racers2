@@ -49,7 +49,7 @@ struct sCharDbName {
 // refused by the inline budget otherwise (nested share inside cGmObj0x9c's constructor, vc6_inlining.md). hdr5
 class __declspec(novtable) cBodypartManager : public cObject {
 public:
-	cBodypartManager(sObjectDesc* p_desc, const sFileName* p_files) : cObject(9, p_desc, 0)
+	cBodypartManager(sObjectDesc* p_desc, const sFileName* p_files) : cObject(tGeneral, p_desc, 0)
 	{
 		*(sFileName*) &m_names[0] = p_files[0];
 		*(sFileName*) &m_names[1] = p_files[1];

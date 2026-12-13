@@ -1,7 +1,7 @@
 #ifndef UNK44CA50_H
 #define UNK44CA50_H
 
-#include "stubs.h"
+#include "maths.h"
 
 // Small helper types whose methods live in the unit 0x44ca50 - 0x44cc60. They are used by the
 // vehicle code in the units before it; their real names are unknown.

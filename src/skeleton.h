@@ -175,4 +175,8 @@ public:
 	}
 };
 
+extern cObjectFactory* g_unk0x54a620;
+
+extern cRegisterSkeleton g_skeletonFactory;
+
 #endif // SKELETON_H

@@ -3,7 +3,6 @@
 #include "startlights.h"
 #include "mechai.h"
 #include "mathmacros.h"
-#include "engineconsts.h"
 #include <new.h>
 
 #include "aitrack.h" // (u12's aisupervisor.h)

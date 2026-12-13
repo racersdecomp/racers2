@@ -117,4 +117,6 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWorldRainManager((sObjectDesc*) p_desc); }
 };
 
+extern cObjectFactory* g_unk0x546fc4;
+
 #endif // WORLDRAIN_H

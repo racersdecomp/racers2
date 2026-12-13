@@ -19,12 +19,7 @@ class cAISupervisor;
 class cEventList;
 struct sInitCObject;
 
-// The record at cRaceManager + 0x70: the local player's car (the first with kind 1).
-// SIZE 0x70
-struct sUnk0x554474Sub0x70 {
-	char m_unk0x00[0x6c];
-	int m_unk0x6c; // 0x6c
-};
+class cLegoRacer;
 
 // PS2 sInitRaceManager (cRaceManager::cRaceManager(sInitRaceManager*)): the description is an sInitCObject head built as a temporary and copied in
 // (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
@@ -67,7 +62,7 @@ struct cRaceManager : public cObject {
 	cCheckPointSupervisor* m_unk0x64;        // 0x64 the "CP Supervisor"
 	cAISupervisor* m_unk0x68;                // 0x68 the "AI Supervisor"
 	cStartOfRace* m_unk0x6c;          // 0x6c "Start of Race Manager"
-	sUnk0x554474Sub0x70* m_unk0x70;          // 0x70
+	cLegoRacer* m_unk0x70;          // 0x70
 	cEventList* m_unk0x74;                    // 0x74
 	int m_endOfRaceScript;                           // 0x78
 };

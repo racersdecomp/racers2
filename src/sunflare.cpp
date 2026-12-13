@@ -40,13 +40,12 @@ const int c_sunFlareTexture[21] = {0, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 1, 
 
 // Defined further down, where the original has its initialiser 0x46f6d0: its name string follows the
 // strings of the functions before it (D14).
-extern cRegisterSunFlare g_sunFlareFactory;
 
 // GLOBAL: LEGORACERS2 0x547248
 cObjectFactory* g_unk0x547248 = &g_sunFlareFactory;
 
 // FUNCTION: LEGORACERS2 0x46ebc0
-cSunFlare::cSunFlare(sObjectDesc* p_desc) : cObject(0xd, p_desc, 0)
+cSunFlare::cSunFlare(sObjectDesc* p_desc) : cObject(tGeneralP4, p_desc, 0)
 {
 	const Quaternion* q = (const Quaternion*) &p_desc->m_placement;
 	m_rot = *q;

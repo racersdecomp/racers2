@@ -69,6 +69,9 @@ enum eMenuType {
 };
 
 // PS2 enums of cMenuManager.
+// PS2 names the type; UNSURE-NAME: the enumerators are ours (0 loads the front-end set, 1 the in-race pause set).
+enum eMenuMode { tMenuModeSecondaries = 0, tMenuModeRace = 1 };
+
 enum eMenuFadeMode {
 	tMenuFadeModeNormal = 0,
 	tMenuFadeModeFadeOut = 1,

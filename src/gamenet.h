@@ -13,64 +13,23 @@
 // slots 0x04 - 0x68 typed there). The name cNetworkControl is a guess from the strings ("TEST SERVER",
 // "xxx's Game", "TESTNAME", "Server thinks there are %d laps").
 
-// Player name, wide characters (filled with '-' by the constructor at 0x40aef0).
-// SIZE 0x14
-struct sNetName {
-	inline sNetName(); // = gamemanager.h sPlayerName::FUN_0040aef0 (inline in gamenet.cpp)
-
-	wchar_t m_name[10]; // 0x00
-};
-
-// 4 dwords, cleared by the constructor.
-// SIZE 0x10
-struct sNetVec4 {
-	sNetVec4() : m_a(0), m_b(0), m_c(0), m_d(0) {}
-
-	int m_a; // 0x00
-	int m_b; // 0x04
-	int m_c; // 0x08
-	int m_d; // 0x0c
-};
-
-// 0x14 bytes with an empty out-of-line constructor (shared with sVec2, 0x409190).
-// SIZE 0x14
-struct sNetRec {
-	// FUNCTION: LEGORACERS2 0x409190 FOLDED
-	sNetRec() {} // 0x409190, folded with every empty constructor
-
-	int m_data[5]; // 0x00
-};
-
-// The settings copied between a settings record and a player slot (0xbd dwords).
-// SIZE 0x2f4
-struct sNetBlob {
-	int m_data[0xbd]; // 0x00
-};
-
 // One player slot. m_id is the network id, -1 for an empty slot.
 // SIZE 0x334
 struct sNetPlayer {
 	sNetPlayer() {}
 
 	int m_id;                // 0x00
-	sNetName m_name;         // 0x04
+	sPlayerName m_name;         // 0x04
 	int m_unk0x18;           // 0x18
 	int m_unk0x1c;           // 0x1c
 	unsigned int m_flags;    // 0x20 bits 0, 1, 2: ready flags
 	float m_unk0x24;         // 0x24
 	int m_unk0x28;           // 0x28
 	unsigned int m_unk0x2c;  // 0x2c deadline (frame)
-	sNetVec4 m_unk0x30;      // 0x30
-	int m_unk0x40[9];        // 0x40 first part of the blob
-	sNetRec m_recs[36];      // 0x64
+	sCharacterInfo m_character;     // 0x30
+	sBrickCreationWrapper m_bricks; // 0x40
 };
 
-
-// The player profile record at 0x53e3bc: a wide-character name at +4 and a table of lap counts.
-struct sNetProfile {
-	int m_unk0x00;      // 0x00
-	sNetName m_name;    // 0x04
-};
 
 // Network messages built by the session.
 struct sNetMessage19 {
@@ -87,7 +46,7 @@ struct sNetMessage29 {
 struct sNetMessage4 {
 	sNetMessage4() : m_type(4) {}
 	int m_type;      // 0x00 4
-	sNetName m_name; // 0x04
+	sPlayerName m_name; // 0x04
 	int m_flag;      // 0x18
 };
 
@@ -95,13 +54,13 @@ struct sNetMessage3 {
 	sNetMessage3() : m_type(3) {}
 
 	int m_type;      // 0x00 3
-	sNetVec4 m_vec;  // 0x04
+	sCharacterInfo m_vec;  // 0x04
 	int m_flag;      // 0x14
 };
 
 struct sNetMessage2 {
 	int m_type;      // 0x00 2
-	sNetBlob m_blob; // 0x04
+	sBrickCreationWrapper m_blob; // 0x04
 	int m_flag;      // 0x2f8
 };
 
@@ -128,10 +87,8 @@ struct sNetMessage16 {
 // Screen / menu objects the session pokes (globals at 0x554478 is battlemanager.h cBattleManager,
 // 0x554474, 0x5544a8).
 
-// 0x53e3c0 (sRaceData, gamemanager.h) and 0x53e3bc (sGameSettings, gamemanager.h) as this unit sees them.
-struct sGameSettings; // gamesettings.h
-extern sGameSettings* gpGameData;
-inline sNetProfile* FUN_inline_NetProfile() { return (sNetProfile*) gpGameData; }
+// 0x53e3c0 (sRaceData, gamemanager.h) and 0x53e3bc (sGameData, gamemanager.h) as this unit sees them.
+struct sGameData; // gamesettings.h
 
 struct sPacket_CarData;     // PS2 packet types (hdr28)
 struct sPacket_MinifigData;
@@ -185,7 +142,7 @@ public:
 	void LoadingComplete();
 	void BroadcastSyncPulse();
 	void GetMyDataFromGameManager();
-	sNetName* GetPlayerName(int p_index);
+	sPlayerName* GetPlayerName(int p_index);
 	void NetworkRacerFinished(int p_id);
 	int CanEndRace();
 	void ThatsItManGameOverManGameOver();
@@ -205,7 +162,7 @@ public:
 
 	// Inline in the chat box and the network results (no out-of-line copy; 0x494cd0 GetPlayerName also tests the
 	// ready flag and the player count).
-	sNetName* FUN_inline_GetPlayerName(int p_index)
+	sPlayerName* FUN_inline_GetPlayerName(int p_index)
 	{
 		if (p_index == -1) {
 			return 0;

@@ -114,14 +114,6 @@ int vizDefaultOutline;
 int vizDefaultCulling;
 
 // Vertex and index tables for the shapes drawn below (defined elsewhere).
-extern void* g_unk0x54baa4;
-extern void* g_unk0x54baa8;
-extern void* g_unk0x54babc;
-extern void* g_unk0x54bac0;
-extern int g_unk0x6fc160;
-extern int g_unk0x6fc164;
-extern int g_unk0x6fc178;
-extern int g_unk0x6fc17c;
 
 // FUNCTION: LEGORACERS2 0x4e86b0
 int vizEnabled()

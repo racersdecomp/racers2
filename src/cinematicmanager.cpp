@@ -18,10 +18,6 @@ cCinematicOperator::~cCinematicOperator()
 
 // GLOBAL: LEGORACERS2 0x53246c
 const float g_unk0x53246c = 0.85f;
-
-extern char g_unk0x553888[];
-
-// Description the director is constructed with (built by the initialiser 0x45b8c0, same form as
 // cutscene.cpp's 0x572de0).
 // GLOBAL: LEGORACERS2 0x56f950
 sInitCObject g_unk0x56f950 = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
@@ -35,7 +31,7 @@ cCinematicGameInterfaceLR2* cCinematicOperator::m_pGame;
 
 // FUNCTION: LEGORACERS2 0x45b920
 cCinematicDirector::cCinematicDirector()
-	: cObject(9, (sObjectDesc*) &g_unk0x56f950, 0)
+	: cObject(tGeneral, (sObjectDesc*) &g_unk0x56f950, 0)
 {
 	m_viewportState = new cCinematicDirectorImp;
 	m_viewportState->m_unk0x000 = 0;
@@ -128,7 +124,7 @@ void cCinematicDirector::SetViewportState(int p_slot, int p_mode)
 		if (!p_mode) {
 			cObjectControl& flags = slot->m_unk0x04->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			flags.SetUpdateSleep(0);
-			FUN_inline_SetUnk0x1a4(slot->m_unk0x04, slot->m_unk0x0c);
+			SetCameraFov(slot->m_unk0x04, slot->m_unk0x0c);
 		}
 		else {
 			cObjectControl& flags = slot->m_unk0x04->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified

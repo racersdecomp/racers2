@@ -44,4 +44,6 @@ public:
 	}
 };
 
+extern cObjectFactory* g_unk0x53fb90;
+
 #endif // MAPMARKER_H

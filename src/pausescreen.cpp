@@ -9,8 +9,6 @@
 #include "battlemanager.h"
 
 #include "inputstate.h"
-
-#include "stubs.h"
 #include "aisupervisor.h"
 #include "cutscene.h"
 #include "racemanager.h"
@@ -30,7 +28,7 @@ int cPauseDetector::UpdateObject(float p_dt)
 		return 0;
 	}
 
-	if (g_unk0x679fe0 != 0) {
+	if (gPauseMode.m_paused != 0) {
 		return 0;
 	}
 
@@ -177,7 +175,7 @@ void cLegoPauseController::EndPauseMode()
 		m_sprite = 0;
 	}
 	gPauseMode.FUN_004bb8f0(0.3f);
-	unsigned int bit = (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active >> 0xb) & 1;
+	unsigned int bit = (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active >> tLegoCheatMirrorMode) & 1;
 	cRenderer::Instance()->SetMirrored(bit);
 	gpControlInterface->m_unk0x68 = bit;
 	((scListPtr*) this)->Init(); // 0x5075d0 (m_unk0x04 = 0), folded with scListPtr::Init

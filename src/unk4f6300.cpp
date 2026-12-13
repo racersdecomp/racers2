@@ -4,10 +4,9 @@
 #include "app.h"
 #include "memmanager.h"
 #include "objectlist.h"
-#include "stubs.h"
 #include "initengine.h"
+#include "soundmanager.h"
 
-void FUN_004af360(); // sound manager shutdown (soundmanager.cpp)
 
 // Unit 0x4f6300: only the start-up check below (called from WinMain, winmain.cpp).
 

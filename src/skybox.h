@@ -30,4 +30,6 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSkyBox((sObjectDesc*) p_desc); }
 };
 
+extern cObjectFactory* g_unk0x54aff4;
+
 #endif // SKYBOX_H

@@ -233,6 +233,12 @@ public:
 
 extern cOverlayManager g_overlayManager;
 
+// Shared overlay creation wrapper (was CbCreateSprite in unk463b60.cpp and ProfCreate in profile.cpp). UNSURE-NAME
+inline cOverlay* CreateOverlay(const sOverlayProps* p_desc)
+{
+	return g_overlayManager.GetOverlay(*p_desc);
+}
+
 // ---------------------------------------------------------------------------
 // Not decompiled yet; provisional declarations for this unit.
 // ---------------------------------------------------------------------------

@@ -2,6 +2,7 @@
 #include "startlights.h"
 #include "gamestatics.h"
 #include "gameprogress.h"
+#include "aisupervisor.h"
 
 #include "maths.h"
 #include "hudwidget.h"
@@ -50,7 +51,7 @@ void cStoryManager::SetDefaultValues()
 	m_numPlayers = gpRaceData->m_gameType == tGameTypeSplitScreen ? 2 : 1;
 	int i;
 	for (i = 0; i < m_numPlayers; i++) {
-		SetPlayerName(gpGameData->m_controls.m_names[i], i);
+		SetPlayerName(gpGameData->m_playerName[i], i);
 	}
 	for (i = 0; i < m_numPlayers; i++) {
 		sSaveVec4 colour; // by-value temporary per iteration: gives the original's three zero registers (V1)
@@ -249,7 +250,7 @@ void cCarUpgradeAwards::AwardCarUpgrade(int p_world)
 }
 
 // FUNCTION: LEGORACERS2 0x410e70
-int cCarUpgradeAwards::HasCarUpgrade(int p_world) const
+int cCarUpgradeAwards::HasCarUpgrade(eCarUpgradeType p_world) const
 {
 	char bits = m_bits >> (p_world * 5 + 4);
 	if (bits & 1) {
@@ -271,7 +272,7 @@ int cCarUpgradeAwards::AwardCarUpgradeForWorld(int p_id)
 	if (i == -1) {
 		return 0;
 	}
-	return HasCarUpgrade(i);
+	return HasCarUpgrade((eCarUpgradeType) i);
 }
 
 // FUNCTION: LEGORACERS2 0x410ee0
@@ -279,7 +280,7 @@ int cCarUpgradeAwards::GetNumCarUpgrades()
 {
 	int n = 0;
 	for (int i = 0; i < 3; i++) {
-		if (HasCarUpgrade(i)) {
+		if (HasCarUpgrade((eCarUpgradeType) i)) {
 			n++;
 		}
 	}
@@ -289,7 +290,7 @@ int cCarUpgradeAwards::GetNumCarUpgrades()
 // FUNCTION: LEGORACERS2 0x410f10
 void cCarUpgradeAwards::FUN_00410f10(int p_world)
 {
-	int count = GetNumCarBonuses(p_world);
+	int count = GetNumCarBonuses((eCarUpgradeType) p_world);
 	if (count < 10) {
 		int shift = p_world * 5;
 		m_bits = (m_bits & ~(0xf << shift)) | (((count + 1) & 0xf) << shift);
@@ -297,7 +298,7 @@ void cCarUpgradeAwards::FUN_00410f10(int p_world)
 }
 
 // FUNCTION: LEGORACERS2 0x410f50
-int cCarUpgradeAwards::GetNumCarBonuses(int p_world) const
+int cCarUpgradeAwards::GetNumCarBonuses(eCarUpgradeType p_world) const
 {
 	return (m_bits >> (p_world * 5)) & 0xf;
 }
@@ -305,13 +306,13 @@ int cCarUpgradeAwards::GetNumCarBonuses(int p_world) const
 // GLOBAL: LEGORACERS2 0x52fa0c
 const float c_medalCountScale = 0.08f;
 // FUNCTION: LEGORACERS2 0x410f70
-float cCarUpgradeAwards::GetUpgradeValue(int p_world) const
+float cCarUpgradeAwards::GetUpgradeValue(eCarUpgradeType p_world) const
 {
 	float bonus = 0.0f;
-	if (HasCarUpgrade(p_world)) {
+	if (HasCarUpgrade((eCarUpgradeType) p_world)) {
 		bonus = 0.2f;
 	}
-	int count = GetNumCarBonuses(p_world);
+	int count = GetNumCarBonuses((eCarUpgradeType) p_world);
 	return count * c_medalCountScale + bonus;
 }
 
@@ -344,7 +345,7 @@ void cStoryManager::SetStoryRaceDifficulty()
 		difficulty = 0.15f;
 	}
 	difficulty += m_unk0x1e28;
-	if (gpRaceData->m_worldID == 2 && gpRaceData->m_trackID == 5) {
+	if (gpRaceData->m_worldID == tWorldDino && gpRaceData->m_trackID == 5) {
 		difficulty -= 0.2f;
 	}
 	if (difficulty > 1.0f) {
@@ -466,8 +467,8 @@ void cStoryManager::BonusVortexActivated(const cBonusVortex* p_obj)
 	int flag = p_obj->m_unk0xb8 == 1;
 	if (!m_raceBits.IsBonusUnlocked(gpRaceData->m_worldID, flag)) {
 		m_raceBits.UnlockBonus(gpRaceData->m_worldID, flag, p_obj->m_unk0xb4);
-		gpGameData->m_unlocks.Merge(m_raceBits);
-		gpGameData->m_unlocks.UnlockAllTracksForUnlockedWorlds(1, 0);
+		gpGameData->m_trackLockData.Merge(m_raceBits);
+		gpGameData->m_trackLockData.UnlockAllTracksForUnlockedWorlds(1, 0);
 	}
 	eRaceType mode = gpRaceData->m_raceType;
 	if (mode == tRaceTypeFoyer) {
@@ -498,7 +499,7 @@ int cStoryManager::NotifyBonusGameWon()
 void cStoryManager::AwardCarBonus(int p_world)
 {
 	cCarUpgradeAwards* medals = &m_medals;
-	if (medals->GetNumCarBonuses(p_world) < 10) {
+	if (medals->GetNumCarBonuses((eCarUpgradeType) p_world) < 10) {
 		medals->FUN_00410f10(p_world);
 	}
 }
@@ -546,15 +547,15 @@ void cStoryManager::SetNewUnlockedTracks()
 			m_raceBits.UnlockTrack(i, j);
 		}
 	}
-	gpGameData->m_unlocks.Merge(m_raceBits);
-	gpGameData->m_unlocks.UnlockAllTracksForUnlockedWorlds(1, 0);
+	gpGameData->m_trackLockData.Merge(m_raceBits);
+	gpGameData->m_trackLockData.UnlockAllTracksForUnlockedWorlds(1, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x411670
 void cStoryManager::ResetStoryData()
 {
 	StartAdventure();
-	gpRaceData->m_worldID = 0;
+	gpRaceData->m_worldID = tWorldSandyBay;
 }
 
 // FUNCTION: LEGORACERS2 0x411690
@@ -562,7 +563,7 @@ void cStoryManager::StartLoadedAdventure()
 {
 	*(sSaveData*) this = (sSaveData&) m_backup;
 	for (int i = 0; i < m_numPlayers; i++) {
-		gpGameData->m_controls.SetPlayerName(m_names[i], i);
+		gpGameData->SetPlayerName(m_names[i], i);
 	}
 	gpRaceData->m_worldID = m_unk0x1de0;
 	gpRaceData->m_raceType = tRaceTypeFoyer;
@@ -609,7 +610,7 @@ int cStoryManager::DoINeedToPlayTheCredits() const
 	if (!gpRaceData->m_adventureMode) {
 		return 0;
 	}
-	if (gpRaceData->m_worldID != 4) {
+	if (gpRaceData->m_worldID != tWorldXalax) {
 		return 0;
 	}
 	if (gpRaceData->m_trackID != 5) {
@@ -618,7 +619,7 @@ int cStoryManager::DoINeedToPlayTheCredits() const
 	if (cGameManager::GetGameState() != tGSRace) {
 		return 0;
 	}
-	sProgressUnk70* progress = gTheGameManager.m_pRaceManager->m_unk0x70;
+	cLegoRacer* progress = gTheGameManager.m_pRaceManager->m_unk0x70;
 	if (!progress) {
 		return 0;
 	}
@@ -637,8 +638,8 @@ void cStoryManager::NotifySecondariesHaveFinished()
 		break;
 	case 1: {
 		for (int i = 0; i < m_numPlayers; i++) {
-			if (gpRaceData->m_worldID == 0) {
-				SetPlayerName(gpGameData->m_controls.m_names[i], i);
+			if (gpRaceData->m_worldID == tWorldSandyBay) {
+				SetPlayerName(gpGameData->m_playerName[i], i);
 				FUN_00410b80((const sSaveVec4*) &gpRaceData->m_racerData[i].m_character, gpRaceData->m_racerData[i].m_male, i);
 			}
 			FUN_00410bc0((const sSaveRecord*) &gpRaceData->m_racerData[i].m_bricks, i, gpRaceData->m_worldID);
@@ -656,7 +657,7 @@ void cStoryManager::NotifySecondariesHaveFinished()
 		gTheGameManager.m_waiting = 0;
 		break;
 	case 3:
-		if (m_unk0x1de4 > 6 && gpRaceData->m_worldID == 0) {
+		if (m_unk0x1de4 > 6 && gpRaceData->m_worldID == tWorldSandyBay) {
 			m_unk0x1de8 = 4;
 			gTheGameManager.m_pSecondaryManager->StartMenu(tMenuJumpPoint);
 			gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, 0x14f, -1.0f, 0);
@@ -736,11 +737,11 @@ int cStoryManager::GetJumpPointScript(int p_world)
 }
 
 // FUNCTION: LEGORACERS2 0x411b10
-void cStoryManager::InformRaceResult(sProgressUnk70* p_obj)
+void cStoryManager::InformRaceResult(cLegoRacer* p_obj)
 {
 	if (p_obj->m_unk0x6c == 1) {
 		if (gpRaceData->m_trackID == 5) {
-			if (gpRaceData->m_worldID == 4) {
+			if (gpRaceData->m_worldID == tWorldXalax) {
 				m_unk0x1e00 = 1;
 			} else {
 				if (!m_medals.AwardCarUpgradeForWorld(gpRaceData->m_worldID)) {
@@ -758,15 +759,15 @@ void cStoryManager::InformRaceResult(sProgressUnk70* p_obj)
 					}
 				}
 				int v;
-				if (gpRaceData->m_worldID == 2) {
+				if (gpRaceData->m_worldID == tWorldDino) {
 					v = 0xf;
-				} else if (gpRaceData->m_worldID == 4) {
+				} else if (gpRaceData->m_worldID == tWorldXalax) {
 					v = 0x25;
 				} else {
 					goto done;
 				}
 				m_unk0x1e24.UnlockCar(v);
-				gpGameData->m_trackFlags.Merge(*(const cCarLockData*) &m_unk0x1e24.m_flags);
+				gpGameData->m_carLockData.Merge(*(const cCarLockData*) &m_unk0x1e24.m_flags);
 			}
 		} else {
 			if (!m_unlocks.HasGoldenBrickRace(gpRaceData->m_worldID, gpRaceData->m_trackID)) {
@@ -774,7 +775,7 @@ void cStoryManager::InformRaceResult(sProgressUnk70* p_obj)
 			}
 		}
 	done:
-		if (gpRaceData->m_worldID == 0) {
+		if (gpRaceData->m_worldID == tWorldSandyBay) {
 			int stage = m_unk0x1de4;
 			if (stage >= 3 && stage <= 6 && gpRaceData->m_trackID == stage - 2) {
 				m_unk0x1de4 = stage + 1;
@@ -817,7 +818,7 @@ int cStoryManager::GetStartOfFoyerScript(int p_world)
 // FUNCTION: LEGORACERS2 0x411d40
 void cStoryManager::GetFoyerTarget(eStoryScript& p_stage, int& p_b)
 {
-	if (gpRaceData->m_worldID == 0) {
+	if (gpRaceData->m_worldID == tWorldSandyBay) {
 		int stage = m_unk0x1de4;
 		if (stage >= 1 && stage <= 6) {
 			p_stage = (eStoryScript) stage;
@@ -936,7 +937,7 @@ int cStoryManager::ActivateCheat(int p_i)
 	}
 	if (bRace) {
 		m_raceBits.UnlockAllBonuses();
-		gpGameData->m_unlocks.Merge(m_raceBits);
+		gpGameData->m_trackLockData.Merge(m_raceBits);
 	}
 	if (bFlags) {
 		m_unk0x1e24.UnlockAll();

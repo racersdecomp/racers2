@@ -1,7 +1,6 @@
 #include "maths.h"
 #include "controller.h"
 #include "mmtimer.h"
-#include "stubs.h"
 
 // Compilation unit 0x4b93b0 - 0x4b95c0: the controller manager instance and its polling thread.
 // Not annotated (compiler-generated): 0x4b93b0 (jmp thunk) / 0x4b93c0, the maths.h 2 pi

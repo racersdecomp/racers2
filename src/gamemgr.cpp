@@ -32,6 +32,7 @@
 #include <string.h>
 #include <new.h>
 #include <windows.h>
+#include <shfolder.h>
 
 // ci-ui merge: gamemgr.h placeholders forward to the real classes (inline, so calls name the real functions).
 #include "gamenet.h"
@@ -49,6 +50,7 @@
 #include "specialglyphs.h"
 #include "gameflow.h"
 #include "unk679e34.h"
+#include "window.h"
 
 
 
@@ -59,7 +61,7 @@
 
 // Initialised pointers into the manager (+0x130 settings, +0x80ec game state).
 // GLOBAL: LEGORACERS2 0x53e3bc
-sGameSettings* gpGameData = (sGameSettings*) ((char*) &gTheGameManager + 0x130);
+sGameData* gpGameData = (sGameData*) ((char*) &gTheGameManager + 0x130);
 
 // GLOBAL: LEGORACERS2 0x53e3c0
 sRaceData* gpRaceData = (sRaceData*) ((char*) &gTheGameManager + 0x80ec);
@@ -101,7 +103,7 @@ sFileName LocalisationFileRootName = sFileName("Game Data\\Text\\Lego Strings");
 
 // FUNCTION: LEGORACERS2 0x406fa0
 cGameManager::cGameManager(sInitCObject* p_desc)
-	: cObject(9, (sObjectDesc*) p_desc, 0), m_gameState(tGSSecondaries), m_waiting(0), m_nextWorld(-1), m_initialisedOK(0), m_bootVideosPlayed(0), m_pPauseDetector(0),
+	: cObject(tGeneral, (sObjectDesc*) p_desc, 0), m_gameState(tGSSecondaries), m_waiting(0), m_nextWorld(-1), m_initialisedOK(0), m_bootVideosPlayed(0), m_pPauseDetector(0),
 	  m_pPauseController(0), m_pLocalisationStringsManager(0), m_pSecondaryManager(0), m_pRaceManager(0), m_pBattleManager(0), m_pFoyerManager(0), m_pHUDManager(0),
 	  m_pStoryManager(0), m_pOverlayTextureManager(0), m_pTextBoxManager(0), m_pNPCTextManager(0), m_pBodypartManager(0), m_pUniqueBlocksManager(0), m_pEffectsManager(0),
 	  m_pWeaponsManager(0), m_pMenuManager(0), m_pSpecialCharManager(0), m_pNetControl(0), m_pBonusGameManager(0), m_pKillSphereSupervisor(0), m_pReverbAreaManager(0),
@@ -112,34 +114,9 @@ cGameManager::cGameManager(sInitCObject* p_desc)
 	}
 }
 
-// 0x4071a0 is sWideSlot::sWideSlot (inline, gamemgr.h).
+// 0x4071a0 is sBestTime::sBestTime (inline, gamemanager.h).
 
 // 0x4071d0: scalar deleting destructor (compiler-generated).
-
-// FUNCTION: LEGORACERS2 0x4071f0
-sControllerConfig::sControllerConfig()
-{
-	int* pair = &m_keyboardAxisMappings[0][0];
-	for (int i = 0; i < 2; i++) {
-		pair[0] = 0;
-		pair[1] = 0;
-		pair += 2;
-	}
-
-	pair = &m_keyboardButtonMappings[0][0];
-	for (int j = 0; j < 9; j++) {
-		pair[0] = 0;
-		pair[1] = 0;
-		pair += 2;
-	}
-
-	pair = &m_joystickButtonMappings[0][0];
-	for (int k = 0; k < 9; k++) {
-		pair[0] = 0;
-		pair[1] = 0;
-		pair += 2;
-	}
-}
 
 // SYNTHETIC: LEGORACERS2 0x4071d0
 // cGameManager::`scalar deleting destructor'
@@ -285,9 +262,9 @@ void cGameManager::InitialiseObject()
 		m_pDemoManager->InitialiseObject();
 
 		// One record per player, copied out of the game data (0x344 bytes apart from 0x4c).
-		sGmPlayerRec** slot = m_pRacerInitData;
+		sInitLegoRacer** slot = m_pRacerInitData;
 		for (int offset = 0; offset < 0x1a20; offset += 0x344) {
-			*slot = new sGmPlayerRec(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("EMPTY"), &String24(g_unk0x553888)),
+			*slot = new sInitLegoRacer(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("EMPTY"), &String24(g_unk0x553888)),
 				*(sInitRacerData*) ((char*) gpRaceData->m_racerData + offset));
 			slot++;
 		}
@@ -313,7 +290,7 @@ void cGameManager::InitialiseObject()
 
 // FUNCTION: LEGORACERS2 0x407f00
 cPauseModeDetector::cPauseModeDetector(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0)
+	: cObject(tGeneral, p_desc, 0)
 {
 }
 
@@ -346,7 +323,7 @@ void cGameManager::ShutDownObject()
 		m_pLoadingScreensManager = 0;
 	}
 
-	sGmPlayerRec** record = m_pRacerInitData;
+	sInitLegoRacer** record = m_pRacerInitData;
 	for (int i = 8; i != 0; i--) {
 		if (*record) {
 			delete *record;
@@ -531,7 +508,7 @@ int cGameManager::UpdateObject(float p_time)
 
 		m_waiting = 0;
 		LoadWorld();
-		unsigned int option = (m_pSecondaryManager->m_pCheatDetector->m_active >> 11) & 1;
+		unsigned int option = (m_pSecondaryManager->m_pCheatDetector->m_active >> tLegoCheatMirrorMode) & 1;
 		gpRenderer->SetMirrored(option);
 		gpControlInterface->m_unk0x68 = option;
 		break;
@@ -1173,10 +1150,10 @@ void cGameManager::LoadTrack()
 		}
 		else {
 			switch (gpRaceData->m_worldID) {
-			case 0:
+			case tWorldSandyBay:
 				gpRaceData->m_currentDifficulty = 0.35f;
 				break;
-			case 2:
+			case tWorldDino:
 				gpRaceData->m_currentDifficulty = 0.5f;
 				break;
 			default:
@@ -1302,58 +1279,58 @@ void cGameManager::UnassignController(cLegoRacer* p_racer)
 }
 
 // FUNCTION: LEGORACERS2 0x40a000
-void cGameManager::SetDefaultControllerMappings(sControllerConfig* p_config, eDeviceType p_mode, int p_index)
+void cGameManager::SetDefaultControllerMappings(sLegoControllerMappings* p_config, eDeviceType p_mode, int p_index)
 {
 	p_config->m_joystickDeviceIndex = p_index;
-	p_config->m_mode = p_mode;
+	p_config->m_chosenDevice = p_mode;
 	p_config->m_analog = 1;
 
 	for (int i = 0; i < 9; i++) {
-		p_config->m_joystickButtonMappings[i][0] = 0;
-		p_config->m_keyboardButtonMappings[i][0] = 0;
+		p_config->m_joystickButtonMappings[i].m_kind = 0;
+		p_config->m_keyboardButtonMappings[i].m_kind = 0;
 	}
 
 	for (int j = 0; j < 2; j++) {
-		p_config->m_keyboardAxisMappings[j][0] = 0;
+		p_config->m_keyboardAxisMappings[j].m_kind = 0;
 	}
 
-	p_config->m_joystickButtonMappings[5][1] = 1;
-	p_config->m_joystickButtonMappings[7][1] = 1;
-	p_config->m_joystickButtonMappings[8][1] = 1;
-	p_config->m_joystickButtonMappings[0][1] = 0;
-	p_config->m_joystickButtonMappings[1][1] = 3;
-	p_config->m_joystickButtonMappings[2][1] = 4;
-	p_config->m_joystickButtonMappings[8][0] = 1;
-	p_config->m_joystickButtonMappings[3][1] = 6;
-	p_config->m_joystickButtonMappings[4][1] = 7;
-	p_config->m_joystickButtonMappings[6][1] = 2;
-	p_config->m_joystickButtonMappings[7][0] = 2;
+	p_config->m_joystickButtonMappings[5].m_value = 1;
+	p_config->m_joystickButtonMappings[7].m_value = 1;
+	p_config->m_joystickButtonMappings[8].m_value = 1;
+	p_config->m_joystickButtonMappings[0].m_value = 0;
+	p_config->m_joystickButtonMappings[1].m_value = 3;
+	p_config->m_joystickButtonMappings[2].m_value = 4;
+	p_config->m_joystickButtonMappings[8].m_kind = 1;
+	p_config->m_joystickButtonMappings[3].m_value = 6;
+	p_config->m_joystickButtonMappings[4].m_value = 7;
+	p_config->m_joystickButtonMappings[6].m_value = 2;
+	p_config->m_joystickButtonMappings[7].m_kind = 2;
 
 	if (p_index == 0) {
-		p_config->m_keyboardAxisMappings[0][1] = 0xcb;
-		p_config->m_keyboardAxisMappings[1][1] = 0xcd;
-		p_config->m_keyboardButtonMappings[0][1] = 0xc8;
-		p_config->m_keyboardButtonMappings[1][1] = 0x39;
-		p_config->m_keyboardButtonMappings[2][1] = 0xd0;
-		p_config->m_keyboardButtonMappings[3][1] = 2;
-		p_config->m_keyboardButtonMappings[4][1] = 3;
-		p_config->m_keyboardButtonMappings[5][1] = 4;
-		p_config->m_keyboardButtonMappings[6][1] = 5;
-		p_config->m_keyboardButtonMappings[7][1] = 6;
-		p_config->m_keyboardButtonMappings[8][1] = 7;
+		p_config->m_keyboardAxisMappings[0].m_value = 0xcb;
+		p_config->m_keyboardAxisMappings[1].m_value = 0xcd;
+		p_config->m_keyboardButtonMappings[0].m_value = 0xc8;
+		p_config->m_keyboardButtonMappings[1].m_value = 0x39;
+		p_config->m_keyboardButtonMappings[2].m_value = 0xd0;
+		p_config->m_keyboardButtonMappings[3].m_value = 2;
+		p_config->m_keyboardButtonMappings[4].m_value = 3;
+		p_config->m_keyboardButtonMappings[5].m_value = 4;
+		p_config->m_keyboardButtonMappings[6].m_value = 5;
+		p_config->m_keyboardButtonMappings[7].m_value = 6;
+		p_config->m_keyboardButtonMappings[8].m_value = 7;
 	}
 	else {
-		p_config->m_keyboardAxisMappings[0][1] = 0x4b;
-		p_config->m_keyboardAxisMappings[1][1] = 0x4d;
-		p_config->m_keyboardButtonMappings[0][1] = 0x48;
-		p_config->m_keyboardButtonMappings[1][1] = 0x4c;
-		p_config->m_keyboardButtonMappings[2][1] = 0x50;
-		p_config->m_keyboardButtonMappings[3][1] = 0xd2;
-		p_config->m_keyboardButtonMappings[4][1] = 0xc7;
-		p_config->m_keyboardButtonMappings[5][1] = 0xc9;
-		p_config->m_keyboardButtonMappings[6][1] = 0xd3;
-		p_config->m_keyboardButtonMappings[7][1] = 0xcf;
-		p_config->m_keyboardButtonMappings[8][1] = 0xd1;
+		p_config->m_keyboardAxisMappings[0].m_value = 0x4b;
+		p_config->m_keyboardAxisMappings[1].m_value = 0x4d;
+		p_config->m_keyboardButtonMappings[0].m_value = 0x48;
+		p_config->m_keyboardButtonMappings[1].m_value = 0x4c;
+		p_config->m_keyboardButtonMappings[2].m_value = 0x50;
+		p_config->m_keyboardButtonMappings[3].m_value = 0xd2;
+		p_config->m_keyboardButtonMappings[4].m_value = 0xc7;
+		p_config->m_keyboardButtonMappings[5].m_value = 0xc9;
+		p_config->m_keyboardButtonMappings[6].m_value = 0xd3;
+		p_config->m_keyboardButtonMappings[7].m_value = 0xcf;
+		p_config->m_keyboardButtonMappings[8].m_value = 0xd1;
 	}
 }
 
@@ -1374,13 +1351,13 @@ void cGameManager::LoadEverPresentThings(int p_a)
 	m_pSpecialCharManager->LoadTextures();
 	m_pSecondaryManager->LoadSounds(p_a);
 	gTheGameManager.m_pOverlayTextureManager->LoadTextBoxTextures();
-	m_pMenuManager->ModeInitialise(p_a == 0);
+	m_pMenuManager->ModeInitialise((eMenuMode) (p_a == 0));
 }
 
 // FUNCTION: LEGORACERS2 0x40a1d0
 void cGameManager::DestroyEverPresentThings(int p_a)
 {
-	m_pMenuManager->ModeShutDown(p_a == 0);
+	m_pMenuManager->ModeShutDown((eMenuMode) (p_a == 0));
 	gTheGameManager.m_pOverlayTextureManager->RemoveTextBoxTextures();
 	m_pSecondaryManager->RemoveSounds();
 	m_pSpecialCharManager->UnloadTextures();
@@ -1406,7 +1383,7 @@ void cGameManager::CachePlayerExpressions(int p_player)
 }
 
 // FUNCTION: LEGORACERS2 0x40a290
-void cGameManager::PlayMusic(int p_track, int p_fade)
+void cGameManager::PlayMusic(eMusicType p_track, int p_fade)
 {
 	if (!FUN_004b4a60("/nomusic")) {
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
@@ -1416,26 +1393,26 @@ void cGameManager::PlayMusic(int p_track, int p_fade)
 
 		const char* track;
 		switch (p_track) {
-		case 1:
-		case 4:
+		case tMusicWorld:
+		case tMusicWorld2:
 			switch (gpRaceData->m_worldID) {
-			case 1:
+			case tWorldArctic:
 				track = "arctic";
 				break;
-			case 2:
+			case tWorldDino:
 				track = "dino";
 				break;
-			case 3:
+			case tWorldMars:
 				track = "mars";
 				break;
-			case 4:
+			case tWorldXalax:
 				track = "xalax";
 				break;
 			default:
 				track = "sandybay";
 			}
 			break;
-		case 3:
+		case tMusicBonus:
 			track = "bonus";
 			break;
 		default:
@@ -1464,12 +1441,11 @@ void cGameManager::StopMusic()
 void cGameManager::SetDefaultPlayerNames()
 {
 	wchar_t* text;
-	sPlayerName name;
 
 	m_pLocalisationStringsManager->GetString(0x391, text);
-	m_gameData.m_version.SetPlayerName(*name.FUN_0040af30(text), 0);
+	m_gameData.SetPlayerName(sPlayerName(text), 0);
 	m_pLocalisationStringsManager->GetString(0x392, text);
-	m_gameData.m_version.SetPlayerName(*name.FUN_0040af30(text), 1);
+	m_gameData.SetPlayerName(sPlayerName(text), 1);
 }
 
 // FUNCTION: LEGORACERS2 0x40a440
@@ -1598,7 +1574,6 @@ void cGameManager::FUN_0040a760()
 
 // The original imports SHGetFolderPathA from SHFOLDER.dll (the shfolder.h redistributable). VC98's headers
 // predate it, so it is declared here; the import library is built from cmake/shfolder/.
-extern "C" __declspec(dllimport) HRESULT WINAPI SHGetFolderPathA(HWND, int, HANDLE, DWORD, LPSTR);
 
 // Writes "<My Documents>\Games\LEGO Racers 2" to p_path, creating the two directories when p_create
 // is set. 0x8005 is CSIDL_PERSONAL | CSIDL_FLAG_CREATE.

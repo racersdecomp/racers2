@@ -1,7 +1,7 @@
 #ifndef RANDOM_H
 #define RANDOM_H
 
-#include "stubs.h"
+#include "maths.h"
 
 // Unit 0x4b9920 - 0x4b9a10: linear congruential random number generators (multiplier 0x19660d,
 // increment 0x3c6ef35f), seeded from gpControlInterface->GetRealTimeInputFrame(). The names are guesses from

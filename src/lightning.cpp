@@ -372,7 +372,7 @@ void cLightningThread::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x4fd630
-cLightning::cLightning(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cLightning::cLightning(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
 {
 	m_desc = *(sLightningDesc*) p_desc;
 }

@@ -146,8 +146,6 @@ public:
 
 // The Race Manager at 0x554474 (cRaceManager) is racemanager.h.
 
-int FUN_004b4a60(const char* p_switch);
-int GetForceFeedbackDevice(const char* p_switch, char* p_value, int p_size);
 class cEventList;
 // The global at 0x554484 is the saved game cStoryManager (gameprogress.h; awarddisplay.cpp reads its
 // unlock sets at +0x1df4 / +0x1dfc).
@@ -159,6 +157,17 @@ class cEventList;
 // racemanager.cpp by hdrsys2: its own class's header.)
 struct sStartLightsManagerDesc : public sInitCObject {
 	sStartLightsManagerDesc(const sInitCObject& p_head) : sInitCObject(p_head) {}
+};
+
+// UNSURE-NAME: states of cStartOfRace::m_state, named after what the code does in each.
+enum eStartOfRaceState {
+	tStartOfRaceStateBegin = 0,
+	tStartOfRaceStateFlyover = 1,
+	tStartOfRaceStateScript = 2,
+	tStartOfRaceStateDelay = 3,
+	tStartOfRaceStateCountdown = 4,
+	tStartOfRaceStateGo = 5,
+	tStartOfRaceStateDone = 6
 };
 
 // Runs the countdown of the race start ("Start Lights Manager"); owns the cStartLightsManager.
@@ -179,7 +188,7 @@ public:
 	void End();
 	void RestartTimersAndObjects();           // shows the race timer (ignores this)
 
-	int m_state;           // 0x58
+	eStartOfRaceState m_state;           // 0x58
 	float m_time;          // 0x5c
 	cStartLightsManager* m_lights; // 0x60
 	void* m_unk0x64;        // 0x64 script started by GetStartOfRaceScript

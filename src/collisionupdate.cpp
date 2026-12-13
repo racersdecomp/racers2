@@ -16,7 +16,6 @@
 #include "mobilebody.h"
 #include "objflags.h"
 
-extern cUnk0x67a090 gTheReplayChecker;
 
 // GLOBAL: LEGORACERS2 0x67dd40
 cContactForceController g_forceList;

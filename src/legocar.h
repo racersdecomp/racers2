@@ -83,8 +83,6 @@ public:
 class cBonusGameManager;
 inline cUnk0x5544b4* FUN_inline_CarGame() { return (cUnk0x5544b4*) gTheGameManager.m_pBonusGameManager; }
 struct cRaceManager;
-extern char g_unk0x553888[];
-// gpRaceData (gamemanager.h sRaceData) is read as the car type table (0x344-byte entries).
 
 // Sub-object at cLegoRacer + 0xf8 (unk44ca50.h).
 typedef sUnk0x44cb90 cUnk0x44cb90;
@@ -186,7 +184,7 @@ public:
 	char m_unk0x1b8[4];       // 0x1b8
 	cLegoRacer* m_unk0x1bc; // 0x1bc parameter block from the description
 	cLegoWheel* m_wheels[4];  // 0x1c0
-	int* m_unk0x1d0;          // 0x1d0
+	sCarBuilderEntry* m_unk0x1d0; // 0x1d0 the chassis entry of WheelData
 	sSurface* m_unk0x1d4;     // 0x1d4 the racer's surface record (&m_unk0x1bc->m_unk0xe4, set by InitialiseObject)
 	int m_unk0x1d8;           // 0x1d8 wheels touching the ground (0x443cd0)
 	int m_unk0x1dc;           // 0x1dc upright state: -1 unset, 0 recovering, 1 upright (0x443cd0)
@@ -242,5 +240,7 @@ inline cObject* cRegisterLegoCar::MakeGameObj(int p_unused, void* p_desc)
 	desc->m_unk0xf0.m_unk0xf8 = 0.5f;
 	return new cLegoCar(desc);
 }
+
+extern sFileName g_wheelModels[14];
 
 #endif // LEGOCAR_H

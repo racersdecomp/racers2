@@ -203,4 +203,6 @@ public:
 	}
 };
 
+extern cObjectFactory* g_unk0x54b9ac;
+
 #endif // SEA_H

@@ -2,7 +2,7 @@
 #define GAMEPROGRESS_H
 
 #include "brickcreation.h" // sBrickCreationWrapper, Vector
-#include "gamemanager.h" // sPlayerName, cTrackLockData, cCarLockData, sGameSettings (0x53e3bc)
+#include "gamemanager.h" // sPlayerName, cTrackLockData, cCarLockData, sGameData (0x53e3bc)
 
 // Saved game progress (0x4108b0 - 0x4120c0): the object behind the pointer at 0x554484 holds the
 // per-player records, the unlock bit sets and the career state, with a backup copy of the whole
@@ -25,6 +25,9 @@ struct cGoldenBrickAwards {
 	int m_sets[2]; // 0x00 set A, 0x04 set B
 };
 
+// PS2 names the type; UNSURE-NAME: the enumerators are ours, from the car members SetupRacers fills from each.
+enum eCarUpgradeType { tCarUpgradeWheels = 0, tCarUpgradeShield = 1, tCarUpgradeEngine = 2 };
+
 // Three 5-bit fields (a count 0-10 in the low four bits, a flag in bit 4) at 0x1dfc. SIZE 0x04
 struct cCarUpgradeAwards {
 	int GetCarUpgradeFromWorld(int p_world) const; // PS2 name (no PC body; return type not attested)
@@ -34,13 +37,13 @@ struct cCarUpgradeAwards {
 	int FUN_00410de0(int p_id);   // maps 1, 2, 3 to field 0, 2, 1; anything else gives -1
 	void AwardAll();          // set every flag and bump every count ten times
 	void AwardCarUpgrade(int p_i);   // set flag i
-	int HasCarUpgrade(int p_i) const;    // test flag i
+	int HasCarUpgrade(eCarUpgradeType p_i) const;    // test flag i
 	void AwardCarBonus(int p_id);  // set flag of FUN_00410de0(p_id)
 	int AwardCarUpgradeForWorld(int p_id);   // test flag of FUN_00410de0(p_id), 0 for an unknown id
 	int GetNumCarUpgrades();           // number of flags set
 	void FUN_00410f10(int p_i);   // count i = min(count + 1, 10)
-	int GetNumCarBonuses(int p_i) const;    // count i
-	float GetUpgradeValue(int p_i) const;  // count * 0.08 plus 0.2 when the flag is set
+	int GetNumCarBonuses(eCarUpgradeType p_i) const;    // count i
+	float GetUpgradeValue(eCarUpgradeType p_i) const;  // count * 0.08 plus 0.2 when the flag is set
 
 	int m_bits; // 0x00
 };
@@ -64,17 +67,12 @@ struct sSaveVec4 {
 // arrays run the vector constructor iterator. The brick array member is what two former INLINE-PADs stood for.
 typedef sBrickCreationWrapper sSaveRecord;
 
-// Player name that fills itself with '-' on construction.
-struct sSaveNameInit : sSaveName {
-	sSaveNameInit() { FUN_0040aef0(); }
-};
-
 // The block copied to and from the backup. SIZE 0x1e34
 template <class R>
 struct sSaveDataT {
 	int m_valid;              // 0x0000
 	int m_numPlayers;         // 0x0004
-	sSaveNameInit m_names[2]; // 0x0008
+	sSaveName m_names[2];   // 0x0008
 	sSaveVec4 m_colours[2];   // 0x0030
 	int m_values[2];          // 0x0050
 	R m_records[10];          // 0x0058
@@ -100,12 +98,11 @@ class cGoldenBrick;
 class cBonusVortex;
 
 // The other objects this unit uses are Game Manager members (gamemanager.h): 0x554470 cHudResources,
-// 0x554474 cRaceManager (startlights.h; +0x70 -> sUnk0x554474Sub0x70), 0x55447c cFoyerManager
+// 0x554474 cRaceManager (startlights.h; +0x70 -> cLegoRacer), 0x55447c cFoyerManager
 // (foyerhotspot.h), 0x554480 cHUDManager (hud.h), 0x554490 cNPCTextManager (voiceplayer.h). The game state
 // (0x53e3c0) is gamemanager.h sRaceData: its player slots at 0x4c hold the record at +0x20, the colour
-// at +0x324 and the value at +0x334. The settings (0x53e3bc) are gamemanager.h sGameSettings.
-struct sUnk0x554474Sub0x70;
-typedef sUnk0x554474Sub0x70 sProgressUnk70;
+// at +0x324 and the value at +0x334. The settings (0x53e3bc) are gamemanager.h sGameData.
+class cLegoRacer;
 
 // PS2 names the type; the enumerators are ours.
 enum eStoryScript { tStoryScriptNone = -1, tStoryScript0 = 0, tStoryScript1 = 1, tStoryScript2 = 2, tStoryScript3 = 3, tStoryScript4 = 4, tStoryScript5 = 5, tStoryScript6 = 6 };
@@ -144,7 +141,7 @@ public:
 	void NotifySecondariesHaveFinished();
 	int PlayStoryContinuationScript(int p_i);
 	int GetJumpPointScript(int p_i);
-	void InformRaceResult(sProgressUnk70* p_obj);
+	void InformRaceResult(cLegoRacer* p_obj);
 	int HasBossBeenDefeated(int p_i);
 	int GetStartOfFoyerScript(int p_i);
 	void GetFoyerTarget(eStoryScript& p_a, int& p_b);

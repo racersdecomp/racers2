@@ -1,8 +1,6 @@
 #include "speedconv.h"
 #include "overlay.h"
 #include "model.h" // cRenderer (gpRenderer)
-extern char g_unk0x553888[];
-
 #include "localisation.h"
 #include "profile.h"
 #include "specialglyphs.h"
@@ -178,7 +176,7 @@ void cOverlay::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 
 // FUNCTION: LEGORACERS2 0x4b30c0
 cOverlayManager::cOverlayManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_numFrontLayers(0), m_bSplitScreenHorizontal(1), m_pLocalisationManager(0), m_pSpecialCharManager(0)
+	: cObject(tGeneral, p_desc, 0), m_numFrontLayers(0), m_bSplitScreenHorizontal(1), m_pLocalisationManager(0), m_pSpecialCharManager(0)
 {
 	int i;
 
@@ -584,7 +582,7 @@ void cTextString::CatText(wchar_t* p_text, int p_space)
 			marker++;
 			next = marker < m_numMarkers ? m_markers[marker] : -1;
 
-			const wchar_t* name = glyphs->GetSpecialCharIconCode(*src - 0xd903)->m_name;
+			const wchar_t* name = glyphs->GetSpecialCharIconCode(*src - 0xd903)->m_code;
 			while (*name) {
 				*dst = *name;
 				name++;

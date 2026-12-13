@@ -151,7 +151,7 @@ void cChatHandler::AddMyLine()
 
 		cNetworkControl* state = gTheGameManager.m_pNetControl;
 		int found = state->FUN_inline_FindPlayer(m_playerId);
-		wchar_t* name = state->FUN_inline_GetPlayerName(found)->m_name;
+		wchar_t* name = state->FUN_inline_GetPlayerName(found)->m_chars;
 		int i;
 
 		Shutdown();

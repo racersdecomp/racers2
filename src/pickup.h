@@ -15,6 +15,19 @@ class cWeaponsManager; // pickupmanager.h
 
 class cLegoRacer; // aisupervisor.h
 
+// UNSURE-NAME: cLegoWeapon::m_unk0x180, one value per weapon class (each constructor stores its own).
+enum eWeaponKind {
+	tWeaponTornado = 1,
+	tWeaponShockwave = 2,
+	tWeaponBloodhound = 3,
+	tWeaponCorkscrew = 4,
+	tWeaponSlizerDisk = 5,
+	tWeaponThunderBall = 6,
+	tWeaponStealth = 7,
+	tWeaponOilSlick = 8,
+	tWeaponIceCrystal = 9
+};
+
 // States: 0 = waiting, 1 = taken, 2 = counting down, 3 = ready. Also the base of the weapons
 // (cWeapon, weapon.h: cWeaponSlizer, cWeaponStealth, cWeaponIcespikes ...) and of cWeaponOilslick.
 // SIZE 0x194
@@ -44,7 +57,7 @@ public:
 	int StealWeapon();
 	void StealWeaponFinish(cLegoRacer* p_a);
 
-	int m_unk0x180;   // 0x180 kind (5 slizer disk, 7 stealth, 9 ice crystal)
+	eWeaponKind m_unk0x180; // 0x180 kind
 	union {
 		int m_state;     // 0x184
 		int m_unk0x184;  // (weapon units' name)
@@ -57,5 +70,8 @@ public:
 	};
 	cLegoRacer* m_unk0x190; // 0x190 the kart that owns / took it
 };
+
+struct sWeaponDescInit;
+extern sWeaponDescInit g_unk0x572fc0;
 
 #endif // PICKUP_H

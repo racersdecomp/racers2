@@ -163,4 +163,7 @@ public:
 	cSoundVoice* m_unk0x2cb4;      // 0x2cb4 "SL_EXPLODE"
 };
 
+struct sInitGeneralMobile;
+extern sInitGeneralMobile g_unk0x576490;
+
 #endif // SLIZERDISK_H

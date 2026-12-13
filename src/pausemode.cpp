@@ -4,9 +4,6 @@
 #include "inputdevice.h"
 #include "soundmanager.h"
 #include "overlay.h"
-extern char g_unk0x553888[];
-
-// Static initialisers: 0x4bb640/0x4bb650 (2 pi, from maths.h); 0x4bb660 constructs
 // gPauseMode (0x4bb670) and registers its destructor (0x4bb6d0 / 0x4bb6e0, which only calls
 // cObject::~cObject).
 
@@ -15,7 +12,7 @@ cPauseMode gPauseMode = cPauseMode(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0,
 
 // FUNCTION: LEGORACERS2 0x4bb6f0
 cPauseMode::cPauseMode(const sInitCObject& p_desc)
-	: cObject(9, (sObjectDesc*) &p_desc, 0), m_paused(0), m_pauseRequested(0), m_unpauseRequested(0), m_pauseArg(0),
+	: cObject(tGeneral, (sObjectDesc*) &p_desc, 0), m_paused(0), m_pauseRequested(0), m_unpauseRequested(0), m_pauseArg(0),
 	  m_unpauseArg(0), m_time(0), m_timerEnd(-1.0f), m_listener(0)
 {
 }

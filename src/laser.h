@@ -128,4 +128,6 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc);
 };
 
+extern cObjectFactory* g_unk0x5478ec;
+
 #endif // LASER_H

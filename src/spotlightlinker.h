@@ -36,4 +36,7 @@ public:
 	unsigned int m_unk0x88;    // 0x88
 };
 
+class cObjectFactory;
+extern cObjectFactory* g_unk0x54ba8c;
+
 #endif // SPOTLIGHTLINKER_H

@@ -2,7 +2,6 @@
 #include "skeleton.h"
 #include "unk5370a4.h"
 #include "animmaster.h"
-#include "engineconsts.h"
 #include "file.h"
 #include "memmanager.h"
 
@@ -21,7 +20,6 @@
 
 // Defined further down, where the original has its initialiser 0x4c2d70: its name string follows the
 // strings of the functions before it (D14).
-extern cRegisterSkeleton g_skeletonFactory;
 
 // GLOBAL: LEGORACERS2 0x54a620
 cObjectFactory* g_unk0x54a620 = &g_skeletonFactory;

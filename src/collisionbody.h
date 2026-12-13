@@ -96,10 +96,6 @@ public:
 // Debug-draw hooks (PS2 scDebug Output.cpp .sbss, in this order): the pair scCollisionManager::Intersect is testing
 // (defined in collisiongrid.cpp). Types from the PS2 stores: the objects, and &object->m_placement (scPhysics). Only
 // the compiled-out debug drawing reads them.
-extern scPhysics* pDebugStaticPhysics;
-extern scPhysics* pDebugMobilePhysics;
-extern cCollisionObject* pDebugStaticObject;
-extern cCollisionObject* pDebugMobileObject;
 
 // Result of a ray test (RayIntersect). PS2 cCollisionInfo.
 struct sUnk0x4d81b0 {
@@ -325,7 +321,13 @@ public:
 	scPartitionerInfo m_unk0x3c;      // 0x3c
 	sUnk0x70 m_unk0x70;             // 0x70
 	cCollisionObject* m_parent;         // 0x84
-	unsigned int m_unk0x88;         // 0x88 bit 31: priority fixed; low bits: index in the parent
+	union {
+		unsigned int m_unk0x88;     // 0x88 bit 31: priority fixed; low bits: index in the parent
+		struct {                    // the same word as the constructor writes it
+			unsigned int m_index : 31;
+			unsigned int m_fixed : 1;
+		};
+	};
 	cCollisionObject** m_children;      // 0x8c
 	int m_numChildren;              // 0x90
 	int m_priority;                 // 0x94

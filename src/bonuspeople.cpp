@@ -9,6 +9,8 @@
 #include "model.h"
 #include "soundmanager.h"
 #include "cutscene.h"
+#include "gamemanager.h"
+#include "secondaryfxmanager.h"
 
 #include <float.h>
 #include <math.h>

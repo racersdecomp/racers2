@@ -1,4 +1,6 @@
 #include "objectfactory.h"
+#include "maths.h"
+#include "debug.h"
 
 #include <string.h>
 
@@ -61,7 +63,7 @@ cObject* cObjectFactoryList::ObjectFactory(const String24& p_name, int p_a, void
 {
 	cObjectFactory* factory = g_objectFactoryList.GetClassRegistration(p_name.m_name);
 	if (factory) {
-		return factory->MakeGameObj(p_a, (sObjectDesc*) p_desc);
+		return factory->MakeGameObj(p_a, p_desc);
 	}
 
 	if (p_fatal) {

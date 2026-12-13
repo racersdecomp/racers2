@@ -14,13 +14,6 @@
 #include "secondaryfxmanager.h"
 
 #include "unk679e34.h"
-
-// Starts a screen fade (inline: the by-value float parameter is the original's fld / fstp copy). op64: was the
-// static member FUN_inline_SetMode; UNSURE-NAME, possibly one header inline shared with bonusgame.cpp.
-inline void FadeScreen(int p_mode, float p_time)
-{
-	((cUnk0x478bc0*) gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades)->ScreenFade(p_mode, p_time);
-}
 #include "window.h"
 #include "objflags.h"
 #include "gameprogress.h"
@@ -108,7 +101,7 @@ void cFoyerStartPos::ShutDownObject()
 
 // FUNCTION: LEGORACERS2 0x43a2f0
 cFoyerManager::cFoyerManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_state(9), m_nextState(9), m_unk0x60(-1), m_unk0x64(0), m_hasPos(0),
+	: cObject(tGeneral, p_desc, 0), m_state(tFoyerStateNone), m_nextState(tFoyerStateNone), m_unk0x60(-1), m_unk0x64(0), m_hasPos(0),
 	  m_unk0xe0(-1), m_unk0xe4(0), m_unk0xe8(0), m_unk0x150(0), m_unk0x154(-1)
 {
 	int i;
@@ -143,10 +136,10 @@ void cFoyerManager::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x43a3d0
 void cFoyerManager::Begin()
 {
-	m_state = 0;
+	m_state = tFoyerStateStart;
 	m_unk0xe4 = m_unk0xe8;
 	m_unk0xe8 = 0;
-	FadeScreen(2, c_unk0x530c78);
+	gTheGameManager.m_pSecondaryEffectsManager->FadeScreen(2, c_unk0x530c78);
 }
 
 // FUNCTION: LEGORACERS2 0x43a410
@@ -183,7 +176,7 @@ void cFoyerManager::UnregisterStartPos(const cFoyerStartPos* p_pos)
 int cFoyerManager::UpdateObject(float p_time)
 {
 	switch (m_state) {
-	case 0: {
+	case tFoyerStateStart: {
 		m_unk0x60 = -1;
 		int slot;
 		if (gpRaceData->m_adventureMode != 0 && m_unk0xe4 == 0) {
@@ -214,7 +207,7 @@ int cFoyerManager::UpdateObject(float p_time)
 			}
 			if (m_unk0x150) {
 				m_unk0x150->Activate(m_unk0x64, 1);
-				m_state = 2;
+				m_state = tFoyerStateScript;
 				SetTargetPos(0);
 			}
 			else {
@@ -223,21 +216,21 @@ int cFoyerManager::UpdateObject(float p_time)
 		}
 
 		if (m_unk0x150 == 0) {
-			m_state = 1;
+			m_state = tFoyerStateIdle;
 		}
 
 		cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
-		gTheGameManager.PlayMusic(2, 1);
+		gTheGameManager.PlayMusic(tMusicFoyer, 1);
 		gpInputSystem->SwitchAllForceFeedback(1);
 		SetBossGate();
-		if (gpRaceData->m_worldID == 0) {
+		if (gpRaceData->m_worldID == tWorldSandyBay) {
 			SetChallengePositions(gTheGameManager.m_pStoryManager->m_unk0x1de4);
 		}
 
 		FUN_inline_GetFrameTimer()->ResetTimer(0);
 		return 1;
 	}
-	case 1: {
+	case tFoyerStateIdle: {
 		int spot = -1;
 		for (int i = 0; i < 13; i++) {
 			if (m_hotSpots[i]) {
@@ -274,7 +267,7 @@ int cFoyerManager::UpdateObject(float p_time)
 					scene->Activate(m_unk0x64, 1);
 					m_unk0x154 = index;
 					m_unk0x150 = scene;
-					m_state = 2;
+					m_state = tFoyerStateScript;
 					SetTargetPos(0);
 				}
 				break;
@@ -287,7 +280,7 @@ int cFoyerManager::UpdateObject(float p_time)
 		m_unk0x60 = spot;
 		return 1;
 	}
-	case 2: {
+	case tFoyerStateScript: {
 		if (m_unk0x150->IsRunning()) {
 			break;
 		}
@@ -309,11 +302,11 @@ int cFoyerManager::UpdateObject(float p_time)
 			}
 			else if (result == 3) {
 				gTheGameManager.m_pStoryManager->AtJumpPointNotTeleporting();
-				m_state = 1;
+				m_state = tFoyerStateIdle;
 			}
 			else {
 				SetTargetPos(1);
-				m_state = 1;
+				m_state = tFoyerStateIdle;
 			}
 			break;
 		}
@@ -321,12 +314,12 @@ int cFoyerManager::UpdateObject(float p_time)
 		case 10:
 		case 11:
 			gTheGameManager.m_pStoryManager->AtJumpPointNotTeleporting();
-			m_state = 1;
+			m_state = tFoyerStateIdle;
 			break;
 		default:
-			m_state = 1;
+			m_state = tFoyerStateIdle;
 			SetTargetPos(1);
-			if (gpRaceData->m_worldID == 0) {
+			if (gpRaceData->m_worldID == tWorldSandyBay) {
 				SetChallengePositions(m_unk0x154 + 1);
 			}
 		}
@@ -337,14 +330,14 @@ int cFoyerManager::UpdateObject(float p_time)
 		}
 		break;
 	}
-	case 3:
+	case tFoyerStateFade:
 		if (*(int*) gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades == 0) {
 			m_state = m_nextState;
-			m_nextState = 9;
+			m_nextState = tFoyerStateNone;
 			return 1;
 		}
 		break;
-	case 4: {
+	case tFoyerStateStartRace: {
 		EndFoyer();
 		gpRaceData->m_raceType = tRaceTypeAdventureRace;
 		FUN_inline_Unk554470()->SetRaceData();
@@ -354,12 +347,12 @@ int cFoyerManager::UpdateObject(float p_time)
 		gTheGameManager.m_nextWorld = next;
 		return 1;
 	}
-	case 5:
+	case tFoyerStateTeleport:
 		EndFoyer();
 		gTheGameManager.m_pStoryManager->TeleportToWorld(m_unk0xe0);
 		m_unk0xe0 = -1;
 		return 1;
-	case 6: {
+	case tFoyerStateStartBonus: {
 		EndFoyer();
 		gpRaceData->m_raceType = tRaceTypeBonusGame;
 		FUN_inline_Unk554470()->SetRaceData();
@@ -369,17 +362,17 @@ int cFoyerManager::UpdateObject(float p_time)
 		gTheGameManager.m_nextWorld = next;
 		return 1;
 	}
-	case 7: {
+	case tFoyerStatePrompt: {
 		unsigned int buttons = FUN_inline_Unk554470()->m_pControls->ReadButtons() & 0x202;
 		m_unk0x158 = m_unk0x158 - p_time;
 		if (m_unk0x158 < 0.0f || buttons != 0) {
 			gTheGameManager.m_pNPCTextManager->RemoveNPCText();
 			FreezePlayers(0);
-			m_state = 1;
+			m_state = tFoyerStateIdle;
 		}
 		break;
 	}
-	case 8:
+	case tFoyerStateQuit:
 		EndFoyer();
 		if (m_unk0xe4 == 0 && m_unk0xe8 == 0) {
 			gTheGameManager.m_gameState = tGSDestroyWorld;
@@ -404,19 +397,19 @@ void cFoyerManager::EndFoyer()
 	m_unk0x64->FreezePlayer(1);
 	gTheGameManager.m_pHUDManager->ClearAllHUDs();
 	gTheGameManager.DestroyFoyer();
-	m_state = 9;
+	m_state = tFoyerStateNone;
 }
 
 // FUNCTION: LEGORACERS2 0x43aab0
 void cFoyerManager::QuitFoyer()
 {
-	DoScreenFade(8);
+	DoScreenFade(tFoyerStateQuit);
 }
 
 // FUNCTION: LEGORACERS2 0x43aac0
 void cFoyerManager::GoToWorld(int p_a)
 {
-	m_state = 5;
+	m_state = tFoyerStateTeleport;
 	m_unk0xe0 = p_a;
 	gTheGameManager.m_pStoryManager->m_unk0x1df0 = gpRaceData->m_worldID + 8;
 }
@@ -426,10 +419,10 @@ void cFoyerManager::GoToRace(int p_raceNumber)
 {
 	gpRaceData->m_trackID = p_raceNumber;
 	if (gpRaceData->m_worldID) {
-		DoScreenFade(4);
+		DoScreenFade(tFoyerStateStartRace);
 		gTheGameManager.m_pStoryManager->m_unk0x1df0 = p_raceNumber - 1;
 	} else {
-		m_state = 4;
+		m_state = tFoyerStateStartRace;
 		gTheGameManager.m_pStoryManager->m_unk0x1df0 = p_raceNumber - 1;
 	}
 }
@@ -438,16 +431,16 @@ void cFoyerManager::GoToRace(int p_raceNumber)
 void cFoyerManager::GoToBonus(int p_a, int p_b)
 {
 	gpRaceData->m_trackID = p_a + 1;
-	DoScreenFade(6);
+	DoScreenFade(tFoyerStateStartBonus);
 	gTheGameManager.m_pStoryManager->m_unk0x1df0 = p_b + 5;
 }
 
 // FUNCTION: LEGORACERS2 0x43ab70
-void cFoyerManager::DoScreenFade(int p_nextState)
+void cFoyerManager::DoScreenFade(eFoyerStateType p_nextState)
 {
-	m_state = 3;
+	m_state = tFoyerStateFade;
 	m_nextState = p_nextState;
-	FadeScreen(3, c_unk0x530c78);
+	gTheGameManager.m_pSecondaryEffectsManager->FadeScreen(3, c_unk0x530c78);
 }
 
 // FUNCTION: LEGORACERS2 0x43aba0
@@ -586,7 +579,7 @@ void cFoyerManager::NotifyScriptHasStarted(int p_trigger)
 		m_unk0x150 = (cEventList*) cEventList::GetEventList(g_progressScriptNames[p_trigger].m_name);
 		if (m_unk0x150) {
 			m_unk0x154 = p_trigger;
-			m_state = 2;
+			m_state = tFoyerStateScript;
 			SetTargetPos(0);
 		}
 	}
@@ -602,7 +595,7 @@ void cFoyerManager::ActivateJumpPointScript(int p_world)
 			cutscene->Activate(m_unk0x64, 1);
 			m_unk0x154 = trigger;
 			m_unk0x150 = cutscene;
-			m_state = 2;
+			m_state = tFoyerStateScript;
 			SetTargetPos(0);
 			m_unk0x60 = p_world + 8;
 		}
@@ -612,7 +605,7 @@ void cFoyerManager::ActivateJumpPointScript(int p_world)
 // FUNCTION: LEGORACERS2 0x43b070
 void cFoyerManager::SetBossGate()
 {
-	if (gpRaceData->m_worldID != 0 && m_unk0xe4 == 0) {
+	if (gpRaceData->m_worldID != tWorldSandyBay && m_unk0xe4 == 0) {
 		cStoryManager* save = gTheGameManager.m_pStoryManager;
 		cObject* barrier = cObject::GetcObject(String24("boss_barrier"), 0, 0);
 		cObject* barrier2 = cObject::GetcObject(String24("boss_barrier2"), 0, 0);

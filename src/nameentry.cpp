@@ -639,7 +639,7 @@ void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 		}
 	}
 	else {
-		sCtlPair pair;
+		sMapping pair;
 		pair.m_kind = 0;
 		pair.m_value = key;
 		const wchar_t* text = cControllerConfig::GetUnicodeStringFromMapping(tKeyboard, pair);
