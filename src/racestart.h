@@ -14,5 +14,9 @@ const float RS_PowerWindowTime = 0.8f;
 const float RS_PowerBias = RS_PowerWindowTime * 3.0f - RS_PowerWindowTime;
 const float RS_PowerStepTime = 0.25f;
 const float RS_PowerRate = 1.0f / RS_PowerStepTime;
+// PS2 name: an unreferenced local data symbol in exactly the 38 original files that include this header (LR2.MAP;
+// hsolve4: of all our headers only this one's includers match that file set, 36/39, none extra). Never read on
+// either platform; type and initial value are not attested, position in the header UNSURE.
+static int StartLightRenderGroupIndex;
 
 #endif // RACESTART_H

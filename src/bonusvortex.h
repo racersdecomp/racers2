@@ -38,6 +38,7 @@ struct sVortexColour {
 class cBonusVortex : public cGeneralStatic {
 public:
 	static float m_WhorlCircleAngle; // PS2 cBonusVortex::m_WhorlCircleAngle (0x56c340)
+	static const float m_WhorlMaxSize; // PS2 cBonusVortex::m_WhorlMaxSize: dead data in Bonus Vortex.cpp (LR2.MAP); PC value / pairing unattested (0x530b98 LOW), declared only (hsolve4)
 	static sVortexColour VortexColourUndetermined; // PS2 cBonusVortex::VortexColourUndetermined (0x56c33c)
 	static sVortexColour VortexColourEasy; // PS2 cBonusVortex::VortexColourEasy (0x56c310)
 	static sVortexColour VortexColourHard; // PS2 cBonusVortex::VortexColourHard (0x56cb70)

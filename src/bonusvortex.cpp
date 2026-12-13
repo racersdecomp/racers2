@@ -46,9 +46,9 @@ cRegisterBonusVortex RegisterBonusVortex = cRegisterBonusVortex("cBonusVortex");
 // GLOBAL: LEGORACERS2 0x541b78
 cObjectFactory* pRegisterBonusVortex = &RegisterBonusVortex;
 
-// TEMP-HEADER-PAD: 22 static data members raise the unit's $S counter so Render's guard sorts between
+// TEMP-HEADER-PAD: 14 (hsolve4: cBonusVortex::m_WhorlMaxSize supplies 1 of 15) static data members raise the unit's $S counter so Render's guard sorts between
 // WhorlPoints and CirclePoints in .bss (original order).
-struct sBvPad { static int s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14; };
+struct sBvPad { static int s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13; };
 
 // Scratch geometry of FUN_00439bd0: function-local statics there (PS2: WhorlCentreLevels, WhorlPoints,
 // CirclePoints, each with its own init guard): the six points of the centre line, the six rings of

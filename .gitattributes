@@ -2,6 +2,7 @@
 src/stubs_auto.cpp merge=union
 tools/stub_addresses.txt merge=union
 tools/header_pads.tsv merge=union
+tools/repair_ledger.tsv merge=union
 src/stubs_auto.cpp text eol=lf
 *.obj binary
 *.lib binary

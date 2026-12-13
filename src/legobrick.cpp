@@ -762,7 +762,7 @@ void cLegoCarBrick::CollisionEffectCallBack(sContact* p_contact)
 	}
 	sSurface params;
 	other->GetSurfacePropsAtPos(params, point, 1.0f);
-	g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0(), sMiniFigColour(params.m_colour), params.m_unk0x08);
+	gpLegoCollisionEffects->FUN_004403f0(&point, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0(), sMiniFigColour(params.m_colour), params.m_unk0x08);
 }
 
 // FUNCTION: LEGORACERS2 0x4403d0

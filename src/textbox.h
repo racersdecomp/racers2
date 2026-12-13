@@ -45,7 +45,9 @@ struct sFeColour; // frontend.h
 extern sFeColour NiceRedColour; // text colour
 
 // Speaker of a text box / NPC text. PS2 names the type; the enumerators are ours.
-enum eNPCType { tNPCTypeNone = -1, tNPCType0 = 0 }; // UNSURE-ENUM: count guessed
+enum eNPCType { tNPCTypeNone = -1, tNPCType0 = 0, tNPCType1 = 1, tNPCType2 = 2, tNPCType3 = 3, tNPCType4 = 4, tNPCType5 = 5, tNPCType6 = 6, tNPCType7 = 7, tNPCType8 = 8, tNPCType9 = 9, tNPCType10 = 10, tNPCType11 = 11, tNPCType12 = 12, tNPCType13 = 13, tNPCType14 = 14, tNPCType15 = 15, tNPCType16 = 16, tNPCType17 = 17, tNPCType18 = 18, tNPCType19 = 19, tNPCType20 = 20, tNPCType21 = 21, tNPCType22 = 22, tNPCType23 = 23, tNPCType24 = 24, tNPCType25 = 25, tNPCType26 = 26, tNPCType27 = 27, tNPCType28 = 28, tNPCType29 = 29, tNPCType30 = 30, tNPCType31 = 31, tNPCType32 = 32, tNPCType33 = 33, tNPCType34 = 34, tNPCType35 = 35, tNPCType36 = 36, tNPCType37 = 37, tNPCType38 = 38, tNPCType39 = 39, tNPCType40 = 40, tNPCType41 = 41, tNPCType42 = 42, tNPCType43 = 43, tNPCType44 = 44, tNPCType45 = 45, tNPCType46 = 46, tNPCType47 = 47, tNPCType48 = 48, tNPCType49 = 49, tNPCType50 = 50, tNPCType51 = 51, tNPCType52 = 52, tNPCType53 = 53, tNPCType54 = 54, tNPCType55 = 55, tNPCType56 = 56, tNPCType57 = 57, tNPCType58 = 58, tNPCType59 = 59, tNPCType60 = 60, tNPCTypePlayer1 = 61, tNPCTypePlayer2 = 62 };
+// UNSURE-ENUM (hsolve4): count from the 63-entry speaker table g_textBoxSpeakers (0..0x3c named speakers,
+// 0x3d / 0x3e = player 1 / 2 in cTextBox::Begin) and the -1 default of cTalkEvent; a trailing count enumerator unattested
 
 // Voice mode of a text box (PS2 Text Box.h).
 enum eTextBoxJibberFlags {

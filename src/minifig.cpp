@@ -20,8 +20,9 @@
 #include "surfacemanager.h"
 
 // TEMP-HEADER-PAD: G10 symbol count; restores the push-order tie of SetupLegodudeFootsteps 0x450e70 after
-// gameprogress.h lost declarations (sSaveCell / sSaveBackupRecord). Never referenced (tools/header_pads.tsv).
-extern int g_tempMiniFigPad0, g_tempMiniFigPad1, g_tempMiniFigPad2, g_tempMiniFigPad3, g_tempMiniFigPad4, g_tempMiniFigPad5, g_tempMiniFigPad6, g_tempMiniFigPad7, g_tempMiniFigPad8, g_tempMiniFigPad9, g_tempMiniFigPad10, g_tempMiniFigPad11;
+// gameprogress.h lost declarations (sSaveCell / sSaveBackupRecord). Never referenced (tools/header_pads.tsv). 11 since
+// hsolve4: racestart.h StartLightRenderGroupIndex (PS2 header static) supplies 1 of the 12.
+extern int g_tempMiniFigPad0, g_tempMiniFigPad1, g_tempMiniFigPad2, g_tempMiniFigPad3, g_tempMiniFigPad4, g_tempMiniFigPad5, g_tempMiniFigPad6, g_tempMiniFigPad7, g_tempMiniFigPad8, g_tempMiniFigPad9, g_tempMiniFigPad10;
 
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
@@ -1260,14 +1261,15 @@ void cLegoMiniFig::FUN_00451540(float p_duration)
 // SYNTHETIC: LEGORACERS2 0x451600
 // cAtomPhysics::`scalar deleting destructor'
 
-// The default cAtomPhysics. The original has the initialiser 0x4515c0 (call 0x4515d0, then atexit
+// PS2 gLegoCollisionEffects (Minifigs.cpp .bss, 0x5c bytes, with a destructor) and gpLegoCollisionEffects (hsolve4);
+// its PS2 class is cLegoCollisionEffects (our cAtomPhysics stand-in). The original has the initialiser 0x4515c0 (call 0x4515d0, then atexit
 // through 0x451620 with 0x451630 as the destructor); our build inlines the constructor, so those
 // four are not matched.
 // GLOBAL: LEGORACERS2 0x56f638
-cAtomPhysics g_unk0x56f638;
+cAtomPhysics gLegoCollisionEffects;
 
 // GLOBAL: LEGORACERS2 0x5430f8
-cUnk0x5430f8* g_unk0x5430f8 = (cUnk0x5430f8*) &g_unk0x56f638;
+cUnk0x5430f8* gpLegoCollisionEffects = (cUnk0x5430f8*) &gLegoCollisionEffects;
 
 // FUNCTION: LEGORACERS2 0x451640
 void cLegoSkeleton::CollisionEffectCallBack(sContact* p_contact_arg)
@@ -1289,7 +1291,7 @@ void cLegoSkeleton::CollisionEffectCallBack(sContact* p_contact_arg)
 		point.m_z = point.m_z + pos->m_z;
 		other->GetSurfacePropsAtPos(params, point, 1.0f);
 		Vector* normal = &contact->m_unk0x30;
-		g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) normal)->FUN_004403a0(), sMiniFigColour(params.m_colour), params.m_unk0x08);
+		gpLegoCollisionEffects->FUN_004403f0(&point, ((cUnk0x4403a0*) normal)->FUN_004403a0(), sMiniFigColour(params.m_colour), params.m_unk0x08);
 		if (m_unk0x39c) {
 			if (other->IsMobile(0)
 				&& normal->m_z * contact->m_unk0x0c.m_z + normal->m_y * contact->m_unk0x0c.m_y + contact->m_unk0x0c.m_x * normal->m_x
