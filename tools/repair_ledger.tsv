@@ -549,3 +549,4 @@
 0x446790	cLegoMechRacer::SetupFootsteps	100	99.05	w/sco16 2026-12-13	G10 tie (mech)	header edits
 0x428650	cSecondaryManager::SetRaceData	99.24	98.22	w/sco16 2026-12-13	G10 register tie	header edits
 0x4c5bb0	cModel::ProduceShadowInfo	98.90	98.77	w/sco16 2026-12-13	G10	header edits
+0x45e2d0	CrystalMaterialAnimator2	100	100	w/sco16 2026-12-13	static layout only: PS2 type name cMaterial in the statics mangled names moves their order (datacheck LAYOUT 0x570388, waived)	S6 names / Phase R
