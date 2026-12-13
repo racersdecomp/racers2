@@ -535,11 +535,6 @@ int cDisplay::FUN_004d9050(cTexture* p_texture, int p_flag)
 	return 1;
 }
 
-static inline D3DFORMAT FUN_inline_ModeFormat(cDisplay* p_d)
-{
-	return p_d->m_mode.Format;
-}
-
 // FUNCTION: LEGORACERS2 0x4d9160
 int cDisplay::FUN_004d9160(cTexture* p_texture)
 {
@@ -547,11 +542,11 @@ int cDisplay::FUN_004d9160(cTexture* p_texture)
 		if (p_texture->m_d3d.m_bit2 == 1) {
 			int result;
 			if (p_texture->m_d3d.m_cube == 1) {
-				result = m_device->CreateCubeTexture(p_texture->m_width, p_texture->m_shared >> 9, D3DUSAGE_RENDERTARGET, FUN_inline_ModeFormat(this), D3DPOOL_DEFAULT,
+				result = m_device->CreateCubeTexture(p_texture->m_width, p_texture->m_shared >> 9, D3DUSAGE_RENDERTARGET, GetModeFormat(), D3DPOOL_DEFAULT,
 												   (IDirect3DCubeTexture8**) &p_texture->m_d3dTextures[1]);
 			}
 			else {
-				result = m_device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_shared >> 9, D3DUSAGE_RENDERTARGET, FUN_inline_ModeFormat(this),
+				result = m_device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_shared >> 9, D3DUSAGE_RENDERTARGET, GetModeFormat(),
 											   D3DPOOL_DEFAULT, (IDirect3DTexture8**) &p_texture->m_d3dTextures[1]);
 			}
 			if (result != 0) {
@@ -2036,16 +2031,6 @@ int cDisplay::FUN_004dc210(D3DFORMAT p_format)
 	return m_d3d->CheckDeviceFormat(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, m_mode.Format, 0, D3DRTYPE_TEXTURE, p_format) == 0;
 }
 
-// Stores a display mode into the options (aspect = height / width); also in display.cpp.
-static inline void FUN_inline_SetOptionsMode(sDisplayOptions* p_options, int p_width, int p_height, int p_bpp, int p_fullscreen)
-{
-	p_options->m_width = p_width;
-	p_options->m_height = p_height;
-	p_options->m_bpp = p_bpp;
-	p_options->m_fullscreen = p_fullscreen;
-	p_options->m_aspect = (float) p_height / p_options->m_width;
-}
-
 // FUNCTION: LEGORACERS2 0x4dc250
 int cDisplay::DegradeVideoRAMScheme()
 {
@@ -2097,7 +2082,7 @@ int cDisplay::DegradeVideoRAMScheme()
 							m_presentParams.BackBufferHeight = m_mode.Height;
 							m_presentParams.BackBufferFormat = m_mode.Format;
 							FUN_004aebb0();
-							FUN_inline_SetOptionsMode(gpDisplayChars, m_mode.Width, m_mode.Height, m_bpp, gpDisplayChars->m_fullscreen);
+							gpDisplayChars->SetMode(m_mode.Width, m_mode.Height, m_bpp, gpDisplayChars->m_fullscreen);
 							sViewport rect(0, 0, m_mode.Width, m_mode.Height);
 							SetViewport(m_unk0x24520, rect);
 							return 1;

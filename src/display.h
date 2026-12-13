@@ -40,6 +40,17 @@ struct sDisplayOptions {
 	{
 	}
 
+	// Stores a display mode (aspect = height / width). op63: was a file-local copy in display.cpp and
+	// displaytexture.cpp; no PS2 symbol (PC-only D3D options). UNSURE-NAME
+	void SetMode(int p_width, int p_height, int p_bpp, int p_fullscreen)
+	{
+		m_width = p_width;
+		m_height = p_height;
+		m_bpp = p_bpp;
+		m_fullscreen = p_fullscreen;
+		m_aspect = (float) p_height / m_width;
+	}
+
 	int m_width;        // 0x00
 	int m_height;       // 0x04
 	int m_bpp;          // 0x08
@@ -400,6 +411,9 @@ struct sLightSlot {
 
 	void FUN_004bf680(int p_enable);
 	void FUN_inline_SwitchOn(); // defined with the code that uses it (lightdata.cpp)
+	// op63: were file-local in display.cpp (the constructor's numbering loop) and lightdata.cpp. UNSURE-NAME
+	void SetId(int p_id) { m_id = p_id; }
+	void SetFlags(unsigned short p_flags) { m_flags = p_flags; }
 
 	unsigned short m_flags; // 0x00
 	unsigned short m_id;    // 0x02 index passed to SetLight / LightEnable
@@ -705,6 +719,7 @@ public:
 	DWORD m_behaviorFlags;                        // 0x07f0 D3DCREATE_*
 	int m_fullscreen;                             // 0x07f4
 	D3DDISPLAYMODE m_mode;                        // 0x07f8
+	D3DFORMAT GetModeFormat() { return m_mode.Format; } // op63 (displaytexture.cpp's file-local copy). UNSURE-NAME
 	int m_bpp;                                    // 0x0808
 	int m_mirrored;                               // 0x080c
 	int m_loadingTexture;                               // 0x0810 texture index or -1

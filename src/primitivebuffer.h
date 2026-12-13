@@ -42,6 +42,14 @@ public:
 	void StackTriangles(unsigned short* p_indices, int p_count, int p_base, int p_stride, int p_flip);
 	// Appends p_count indices at the write cursor (inline; the copying sibling of AddIndicesFromFile).
 	void FUN_inline_AddIndices(const unsigned short* p_src, int p_count);
+	// Points the buffer at caller memory (op63: d3dbuffer.cpp's file-local copy; no PS2 symbol). UNSURE-NAME
+	void SetIndexData(ePrimitiveType p_type, int p_count, unsigned short* p_data)
+	{
+		m_primitiveType = p_type;
+		m_maxIndices = p_count;
+		m_currentIndices = p_data;
+		m_vertexIndices = p_data;
+	}
 
 	int m_maxIndices;                  // 0x04 PS2 MaxIndices
 	int m_managedIndices;              // 0x08 PS2 ManagedIndices: 1 = m_vertexIndices is heap memory owned here
