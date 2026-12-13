@@ -16,7 +16,7 @@ const float g_minImpactSpeed = 5.0f;
 const float g_maxImpactSpeed = 40.0f;
 
 // FUNCTION: LEGORACERS2 0x43c9d0
-cCollisionSFXManager::cCollisionSFXManager(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0), m_count(0)
+cCollisionSFXManager::cCollisionSFXManager(sInitCObject* p_desc) : cObject(tGeneral, (sObjectDesc*) p_desc, 0), m_count(0)
 {
 }
 

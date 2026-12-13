@@ -120,7 +120,7 @@ int cLapTimer::NewLap()
 }
 
 // FUNCTION: LEGORACERS2 0x4c1a10
-cLapTimerManager::cLapTimerManager(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
+cLapTimerManager::cLapTimerManager(sInitCObject* p_desc) : cObject(tGeneral, (sObjectDesc*) p_desc, 0)
 {
 	m_pool = 0;
 	m_poolUsed = 0;

@@ -118,7 +118,7 @@ class cMenuManager : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cMenuManager(sObjectDesc* p_desc);
+	cMenuManager(sInitMenuManager* p_desc);
 	virtual ~cMenuManager();
 	void InitialiseObject();
 	void ShutDownObject();

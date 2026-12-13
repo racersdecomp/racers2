@@ -135,7 +135,7 @@ enum eFoyerStateType {
 // VTABLE: LEGORACERS2 0x530e54
 class cFoyerManager : public cObject {
 public:
-	cFoyerManager(sObjectDesc* p_desc);
+	cFoyerManager(sInitFoyerManager* p_desc);
 	virtual ~cFoyerManager();
 
 	void InitialiseObject();

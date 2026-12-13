@@ -290,7 +290,7 @@ public:
 	static void RequestExitGame(); // 0x42a860 (PS2 cSecondaryManager::RequestExitGame)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cSecondaryManager(sObjectDesc* p_desc);
+	cSecondaryManager(sInitSecondaryManager* p_desc);
 	void CheckGameIsNotRunningStraightOffCDCosThatWouldBeVeryNaughtyAccordingToLego(); // PS2 name (no PC body; return type not attested)
 	void SetMemoryCardSlot(int p_slot); // PS2 name (no PC body; return type not attested)
 	int IsYesNoSubMenuActive();

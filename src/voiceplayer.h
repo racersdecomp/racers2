@@ -61,7 +61,7 @@ struct sInitNPCTextManager : public sInitCObject {
 // VTABLE: LEGORACERS2 0x532628
 class cNPCTextManager : public cObject {
 public:
-	cNPCTextManager(sObjectDesc* p_desc);                 // 0x45f9e0, out of line
+	cNPCTextManager(sInitNPCTextManager* p_desc);                 // 0x45f9e0, out of line
 	~cNPCTextManager();                                   // 0x45fa50 (deleting destructor 0x45fa30)
 	// FUNCTION: LEGORACERS2 0x45fa20 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); } // slot 0x50, 0x45fa20 (PS2 GetObjectSize multidef)

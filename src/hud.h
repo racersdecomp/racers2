@@ -24,6 +24,7 @@ class cSoundVoice;
 enum eHUDMode { HUDModeRace = 0, HUDModeBonusGame = 1, HUDModeNeitherRaceNorBonusGame = 2 };
 
 class cGreenHudArrowThing;
+struct sInitHUDManager;
 class cHUDManager;
 
 // HUD element layout read from "HUD Positions<split><language>.txt". Embedded in cHUDManager at 0x64.
@@ -229,7 +230,7 @@ struct sHudDesc {
 // VTABLE: LEGORACERS2 0x530940
 class cHUDManager : public cObject {
 public:
-	cHUDManager(sObjectDesc* p_desc); // 0x432e40 (the int at +0x34 of the description goes to 0x3d0)
+	cHUDManager(sInitHUDManager* p_desc); // 0x432e40 (the int at +0x34 of the description goes to 0x3d0)
 	~cHUDManager();                   // 0x432eb0, deleting destructor 0x432e90
 
 	void InitialiseObject(); // 0x432ec0: create the HUDs

@@ -98,11 +98,12 @@ public:
 	float* m_best;     // 0x88 sorted, fastest first
 };
 
+struct sInitCObject;
 // SIZE 0x80
 // VTABLE: LEGORACERS2 0x53642c
 class cLapTimerManager : public cObject {
 public:
-	cLapTimerManager(sObjectDesc* p_desc);
+	cLapTimerManager(sInitCObject* p_desc);
 
 	void InitialiseObject();           // vtable+0x10: create the timers on first use
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED

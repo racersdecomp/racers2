@@ -59,8 +59,8 @@ int cLegoRacer2Application::WindowProcessor(HWND p_hwnd, UINT p_msg, WPARAM p_wP
 static float TotalTime;
 
 // FUNCTION: LEGORACERS2 0x4935b0
-cNetworkControl::cNetworkControl(sObjectDesc* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_state(0), m_mode(3), m_serverState(0xb), m_clientState(0xd),
+cNetworkControl::cNetworkControl(sInitNetworkControl* p_desc)
+	: cObject(tGeneral, (sObjectDesc*) p_desc, 0), m_state(0), m_mode(3), m_serverState(0xb), m_clientState(0xd),
 	  m_gameName("TEST SERVER"), m_countdown(0), m_unk0x27f0(-1), m_unk0x27f4(-1), m_unk0x27f8(-1), m_unk0x2a84(0)
 {
 	m_state = 1;

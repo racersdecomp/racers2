@@ -7,7 +7,7 @@
 #include <string.h>
 
 // Object description of a cLayerManager.
-struct sLayerManagerDesc : public sObjectDesc {
+struct sInitLayerManager : public sObjectDesc {
 	char m_unk0x60[0x298];    // 0x060
 	cLayerMask m_masks[10];      // 0x2f8
 	String24 m_layerNames[10]; // 0x438
@@ -21,13 +21,14 @@ struct sLayerMasks {
 	cLayerMask m_masks[10]; // 0x00
 };
 
+struct sInitLayerManager;
 // Named object-category masks ("layers"). The world (vtable 0x534ac8) finds its layer manager by
 // the class name "ceLayerManager" (0x49b06c) and asks it for masks with GetLayerMask.
 // SIZE 0x288
 // VTABLE: LEGORACERS2 0x536bf0
 class cLayerManager : public cObject {
 public:
-	cLayerManager(sObjectDesc* p_desc);
+	cLayerManager(sInitLayerManager* p_desc);
 
 	// FUNCTION: LEGORACERS2 0x4e6600
 	virtual int GetObjectSize() { return sizeof(cLayerManager); }
@@ -45,7 +46,7 @@ public:
 	cRegisterLayerManager() : cObjectFactory("cLayerManager") {}
 
 	// FUNCTION: LEGORACERS2 0x4e6510
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cLayerManager((sObjectDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cLayerManager((sInitLayerManager*) p_desc); }
 };
 
 // Base of the world object (vtable 0x534ac8, constructor inlined at 0x49ae00): an object that loads

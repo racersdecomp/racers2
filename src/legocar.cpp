@@ -137,8 +137,8 @@ struct sInitWheel {
 // Description of the car's brick sub-object (cCarBrickManager, legobrick.cpp), 0x3c bytes. The original passes a
 // header it does not use (two name temporaries are built and dropped, 0x440e39) and builds its own.
 // SIZE 0x3c
-struct sLcBricksDesc {
-	sLcBricksDesc(const sInitCObject& p_unused, int p_layout, cLegoCar* p_car)
+struct sInitCarBrickManager {
+	sInitCarBrickManager(const sInitCObject& p_unused, int p_layout, cLegoCar* p_car)
 		: m_head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_layout(p_layout),
 		  m_car(p_car)
 	{
@@ -250,8 +250,8 @@ void cLegoCar::InitialiseObject()
 			}
 		}
 		// the brick sub-object (m_unk0x298)
-		sLcBricksDesc bricksDesc(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_unk0x294, this);
-		m_unk0x298 = new cCarBrickManager((sObjectDesc*) &bricksDesc);
+		sInitCarBrickManager bricksDesc(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_unk0x294, this);
+		m_unk0x298 = new cCarBrickManager(&bricksDesc);
 		m_unk0x298->m_flags.SetNoAutoDelete(1);
 		// sounds
 		cPS2SoundInterface* snd = cSoundInterface::GetSoundSystem(1);

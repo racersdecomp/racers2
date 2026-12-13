@@ -113,7 +113,7 @@ struct sInitTextBoxManager : public sInitCObject {
 // VTABLE: LEGORACERS2 0x530a68
 class cTextBoxManager : public cObject {
 public:
-	cTextBoxManager(sObjectDesc* p_desc);   // 0x438e50 (another unit's)
+	cTextBoxManager(sInitTextBoxManager* p_desc);   // 0x438e50 (another unit's)
 	virtual ~cTextBoxManager();
 	void InitialiseObject();                    // slot 4: create the box
 	void ShutDownObject();                    // slot 7: destroy it

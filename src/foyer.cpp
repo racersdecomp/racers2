@@ -100,8 +100,8 @@ void cFoyerStartPos::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x43a2f0
-cFoyerManager::cFoyerManager(sObjectDesc* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_state(tFoyerStateNone), m_nextState(tFoyerStateNone), m_unk0x60(-1), m_unk0x64(0), m_hasPos(0),
+cFoyerManager::cFoyerManager(sInitFoyerManager* p_desc)
+	: cObject(tGeneral, (sObjectDesc*) p_desc, 0), m_state(tFoyerStateNone), m_nextState(tFoyerStateNone), m_unk0x60(-1), m_unk0x64(0), m_hasPos(0),
 	  m_unk0xe0(-1), m_unk0xe4(0), m_unk0xe8(0), m_unk0x150(0), m_unk0x154(-1)
 {
 	int i;

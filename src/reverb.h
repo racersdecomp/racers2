@@ -84,13 +84,14 @@ public:
 	virtual const Vector* GetPos() = 0;
 };
 
+struct sInitCObject;
 // Keeps track of the reverb areas and which one each listener is in (the object at 0x5544bc).
 // The name is a guess.
 // SIZE 0xbc
 // VTABLE: LEGORACERS2 0x531248
 class cReverbAreaManager : public cObject {
 public:
-	cReverbAreaManager(sObjectDesc* p_desc);
+	cReverbAreaManager(sInitCObject* p_desc);
 
 	void Reset();
 	void SetDefaultsAndInitialise(int p_effect, float p_a, float p_b);

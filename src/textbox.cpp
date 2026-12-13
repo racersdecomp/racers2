@@ -769,7 +769,7 @@ cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int& p_last)
 }
 
 // FUNCTION: LEGORACERS2 0x438e50
-cTextBoxManager::cTextBoxManager(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
+cTextBoxManager::cTextBoxManager(sInitTextBoxManager* p_desc) : cObject(tGeneral, (sObjectDesc*) p_desc, 0)
 {
 	m_boxes[0] = 0;
 }

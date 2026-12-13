@@ -18,7 +18,7 @@
 
 
 // (A macro only so that reccmp's GLOBAL parser sees the variable name last on the line.)
-#define OVERLAY_MANAGER_DESC (sObjectDesc*) &sInitCObject(cObjectControl(1, 1, 0, 1, 0, 0, 0, 0, 0, 0), &String24("Global Overlay Manager"), &String24(g_emptyName))
+#define OVERLAY_MANAGER_DESC &sInitCObject(cObjectControl(1, 1, 0, 1, 0, 0, 0, 0, 0, 0), &String24("Global Overlay Manager"), &String24(g_emptyName))
 
 // GLOBAL: LEGORACERS2 0x655228
 cOverlayManager g_overlayManager(OVERLAY_MANAGER_DESC);
@@ -175,8 +175,8 @@ void cOverlay::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x4b30c0
-cOverlayManager::cOverlayManager(sObjectDesc* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_numFrontLayers(0), m_bSplitScreenHorizontal(1), m_pLocalisationManager(0), m_pSpecialCharManager(0)
+cOverlayManager::cOverlayManager(sInitCObject* p_desc)
+	: cObject(tGeneral, (sObjectDesc*) p_desc, 0), m_numFrontLayers(0), m_bSplitScreenHorizontal(1), m_pLocalisationManager(0), m_pSpecialCharManager(0)
 {
 	int i;
 

@@ -434,7 +434,7 @@ enum eMusicType { tMusicMenu = 0, tMusicWorld = 1, tMusicFoyer = 2, tMusicBonus 
 // VTABLE: LEGORACERS2 0x52f528
 class cGameManager : public cObject {
 public:
-	cGameManager(sInitCObject* p_desc); // 0x406fa0
+	cGameManager(sInitGameManager* p_desc); // 0x406fa0
 	// What the manager is doing (PS2 GameState), readable from any unit. The accessor's name is ours (no PS2
 	// symbol: MW inlines it). Static: a this-based getter leaves 0x444a00 too little inline budget use (sco10).
 	static eGameStateType GetGameState() { return gTheGameManager.m_gameState; }

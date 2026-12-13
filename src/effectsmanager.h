@@ -179,7 +179,7 @@ struct sInitEffectsManager : public sInitCObject {
 // VTABLE: LEGORACERS2 0x532c88
 class cEffectsManager : public cObject {
 public:
-	cEffectsManager(sObjectDesc* p_desc);
+	cEffectsManager(sInitEffectsManager* p_desc);
 	~cEffectsManager();
 
 	void InitialiseObject();         // vtable+0x10

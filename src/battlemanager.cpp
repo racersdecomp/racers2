@@ -26,7 +26,7 @@
 // 0x52f4xx block are written as literals.
 
 // FUNCTION: LEGORACERS2 0x406040
-cBattleManager::cBattleManager(sInitCObject* p_desc) : cObject(tGeneral, (sObjectDesc*) p_desc, 0), m_state(8)
+cBattleManager::cBattleManager(sInitBattleManager* p_desc) : cObject(tGeneral, (sObjectDesc*) p_desc, 0), m_state(8)
 {
 }
 

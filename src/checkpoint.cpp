@@ -203,7 +203,7 @@ void cCheckPointSupervisor::InitialiseObject()
 {
 	if (!(m_flags.GetMemAlloced()) && !cApplication::GetApp()->IsEditor()) {
 		sInitCObject desc(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Lap Timer Manager"), &String24(g_emptyName));
-		m_lapTimer = new cLapTimerManager((sObjectDesc*) &desc);
+		m_lapTimer = new cLapTimerManager(&desc);
 		m_lapTimer->m_flags.SetNoAutoDelete(1);
 	}
 

@@ -196,11 +196,12 @@ struct sOverlayTextNode {
 };
 
 class cSpecialCharManager; // special glyph table: specialglyphs.h (moved above cOverlayManager, hdr28)
+struct sInitCObject;
 // SIZE 0x24950
 // VTABLE: LEGORACERS2 0x535cac
 class cOverlayManager : public cObject {
 public:
-	cOverlayManager(sObjectDesc* p_desc);
+	cOverlayManager(sInitCObject* p_desc);
 
 	int UpdateObject(float p_time); // VTable0x18: update the texts
 	// FUNCTION: LEGORACERS2 0x4b3320

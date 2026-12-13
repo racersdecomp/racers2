@@ -12,7 +12,7 @@ class cTextString;
 
 // The font holder gTheGameManager.m_pFontManager (cLegoFontManager, fontset.h) is a Game Manager member (gamemanager.h).
 
-// PS2 sInitScreenPrint (cScreenPrint::cScreenPrint(sInitScreenPrint*)): the description is an sInitCObject head built as a temporary and copied in
+// PS2 sInitScreenPrint (cScreenPrint::cScreenPrint(sInitScreenPrint&)): the description is an sInitCObject head built as a temporary and copied in
 // (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
 struct sInitScreenPrint : public sInitCObject {
 	sInitScreenPrint(const sInitCObject& p_head) : sInitCObject(p_head) {}
@@ -24,7 +24,7 @@ class cScreenPrint : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cScreenPrint(sObjectDesc& p_desc); // 0x45f770, out of line
+	cScreenPrint(sInitScreenPrint& p_desc); // 0x45f770, out of line
 	void InitialiseObject();                 // slot 4 (0x45f7a0): create the texts
 	int UpdateObject(float p_time);        // VTable0x18: slot 6 (0x45f8a0): clear the texts
 	void ShutDownObject();                 // slot 7 (0x45f870): free the texts

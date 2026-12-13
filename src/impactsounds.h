@@ -6,6 +6,7 @@
 class cSoundVoice;
 
 
+struct sInitCObject;
 // Plays the collision sounds "Game Data\Sounds\impacts\Col01.vag" - "Col14.vag". Created with new
 // by 0x409130 (not through a factory); the pointer is at 0x5544c8 (used by 0x4457bb). The name
 // is a guess.
@@ -13,7 +14,7 @@ class cSoundVoice;
 // VTABLE: LEGORACERS2 0x531120
 class cCollisionSFXManager : public cObject {
 public:
-	cCollisionSFXManager(sObjectDesc* p_desc);
+	cCollisionSFXManager(sInitCObject* p_desc);
 
 	void InitialiseObject();
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED

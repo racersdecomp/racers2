@@ -143,8 +143,8 @@ extern const float g_unk0x5302ac = 0.5f;
 // 0x530384 (0.18666667) is a literal in 0x41d360 (memory operand of fadd).
 
 // FUNCTION: LEGORACERS2 0x41c310
-cMenuManager::cMenuManager(sObjectDesc* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_depth(0), m_screen(tMenuTypeInvalid), m_target(tMenuTypeInvalid), m_menuHasStarted(0), m_fadeMode(tMenuFadeModeNormal), m_menuReturnVal(tMenuReturnNoAction),
+cMenuManager::cMenuManager(sInitMenuManager* p_desc)
+	: cObject(tGeneral, (sObjectDesc*) p_desc, 0), m_depth(0), m_screen(tMenuTypeInvalid), m_target(tMenuTypeInvalid), m_menuHasStarted(0), m_fadeMode(tMenuFadeModeNormal), m_menuReturnVal(tMenuReturnNoAction),
 	  m_menuHasTab(0), m_menuFlags(0), m_menuCancellable(0), m_menuTransparent(0), m_loadSaveState(tMenuLoadSaveInactive), m_yesNoSubMenuActive(0), m_pYesNoSubItem(0),
 	  m_lastYesNoMenuResult(0), m_yesNoSubMenuCurrTask(tYesNoSubMenuTaskNone), m_activePlayers(3), m_nextActivePlayers(0), m_mousePosition(-1.0f, -1.0f),
 	  m_mouseActiveItem(-1), m_numTexts(0), m_sprite(0)

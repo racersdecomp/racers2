@@ -103,7 +103,7 @@ cGameManager gTheGameManager = cGameManager(&GameManagerInit);
 sFileName LocalisationFileRootName = sFileName("Game Data\\Text\\Lego Strings");
 
 // FUNCTION: LEGORACERS2 0x406fa0
-cGameManager::cGameManager(sInitCObject* p_desc)
+cGameManager::cGameManager(sInitGameManager* p_desc)
 	: cObject(tGeneral, (sObjectDesc*) p_desc, 0), m_gameState(tGSSecondaries), m_waiting(0), m_nextWorld(-1), m_initialisedOK(0), m_bootVideosPlayed(0), m_pPauseDetector(0),
 	  m_pPauseController(0), m_pLocalisationStringsManager(0), m_pSecondaryManager(0), m_pRaceManager(0), m_pBattleManager(0), m_pFoyerManager(0), m_pHUDManager(0),
 	  m_pStoryManager(0), m_pOverlayTextureManager(0), m_pTextBoxManager(0), m_pNPCTextManager(0), m_pBodypartManager(0), m_pUniqueBlocksManager(0), m_pEffectsManager(0),
@@ -206,7 +206,7 @@ void cGameManager::InitialiseObject()
 		m_pStoryManager->Initialise();
 
 		sInitSecondaryManager secondaryDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Secondary Manager"), &String24(g_emptyName)));
-		m_pSecondaryManager = new cHudResources((sObjectDesc*) &secondaryDesc);
+		m_pSecondaryManager = new cHudResources(&secondaryDesc);
 		m_pSecondaryManager->m_flags.SetNoAutoDelete(1);
 		m_pSecondaryManager->InitialiseObject();
 
@@ -216,7 +216,7 @@ void cGameManager::InitialiseObject()
 		m_pKillSphereSupervisor->InitialiseObject();
 
 		sInitCObject reverbDesc(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("ReverbManager"), &String24(g_emptyName));
-		m_pReverbAreaManager = new cReverbAreaManager((sObjectDesc*) &reverbDesc);
+		m_pReverbAreaManager = new cReverbAreaManager(&reverbDesc);
 		m_pReverbAreaManager->m_flags.SetNoAutoDelete(1);
 		m_pReverbAreaManager->InitialiseObject();
 
@@ -226,27 +226,27 @@ void cGameManager::InitialiseObject()
 		m_pBattleManager->InitialiseObject();
 
 		sInitFoyerManager foyerDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Foyer Manager"), &String24(g_emptyName)));
-		m_pFoyerManager = new cFoyerManager((sObjectDesc*) &foyerDesc);
+		m_pFoyerManager = new cFoyerManager(&foyerDesc);
 		m_pFoyerManager->m_flags.SetNoAutoDelete(1);
 		m_pFoyerManager->InitialiseObject();
 
 		sInitTextBoxManager textBoxDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Text Box Manager"), &String24(g_emptyName)));
-		m_pTextBoxManager = new cUnk0x55448c((sObjectDesc*) &textBoxDesc);
+		m_pTextBoxManager = new cUnk0x55448c(&textBoxDesc);
 		m_pTextBoxManager->m_flags.SetNoAutoDelete(1);
 		m_pTextBoxManager->InitialiseObject();
 
 		sInitNPCTextManager npcDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NPC Text Manager"), &String24(g_emptyName)));
-		m_pNPCTextManager = new cNPCTextManager((sObjectDesc*) &npcDesc);
+		m_pNPCTextManager = new cNPCTextManager(&npcDesc);
 		m_pNPCTextManager->m_flags.SetNoAutoDelete(1);
 		m_pNPCTextManager->InitialiseObject();
 
 		sInitSecondaryEffectsManager fxDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("SecondaryFX Manager"), &String24(g_emptyName)));
-		m_pSecondaryEffectsManager = new cSecondaryEffectsManager((sObjectDesc*) &fxDesc);
+		m_pSecondaryEffectsManager = new cSecondaryEffectsManager(&fxDesc);
 		m_pSecondaryEffectsManager->m_flags.SetNoAutoDelete(1);
 		m_pSecondaryEffectsManager->InitialiseObject();
 
 		sInitMenuManager menuDesc(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Menu Manager"), &String24(g_emptyName)));
-		m_pMenuManager = new cMenuManager((sObjectDesc*) &menuDesc);
+		m_pMenuManager = new cMenuManager(&menuDesc);
 		m_pMenuManager->m_flags.SetNoAutoDelete(1);
 		m_pMenuManager->InitialiseObject();
 
@@ -254,7 +254,7 @@ void cGameManager::InitialiseObject()
 		m_pSpecialCharManager->Initialise();
 
 		sInitNetworkControl networkDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Network App Layer"), &String24(g_emptyName)));
-		m_pNetControl = new cNetworkControl((sObjectDesc*) &networkDesc);
+		m_pNetControl = new cNetworkControl(&networkDesc);
 		m_pNetControl->m_flags.SetNoAutoDelete(1);
 		m_pNetControl->InitialiseObject();
 
@@ -274,7 +274,7 @@ void cGameManager::InitialiseObject()
 		m_pLoadingScreensManager->Initialise();
 
 		sInitScreenPrint printerDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("ScreenPrinter"), &String24(g_emptyName)));
-		m_tools.m_pScreenPrinter = new cScreenPrint(*(sObjectDesc*) &printerDesc);
+		m_tools.m_pScreenPrinter = new cScreenPrint(printerDesc);
 		m_tools.m_pScreenPrinter->m_flags.SetNoAutoDelete(1);
 		m_tools.m_pScreenPrinter->InitialiseObject();
 
@@ -770,14 +770,14 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 	float span = p_end - p_start;
 
 	sInitEffectsManager effectsDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Effects Manager"), &String24(g_emptyName)));
-	m_pEffectsManager = new cEffectsManager((sObjectDesc*) &effectsDesc);
+	m_pEffectsManager = new cEffectsManager(&effectsDesc);
 	m_pEffectsManager->m_flags.SetNoAutoDelete(1);
 	m_pEffectsManager->InitialiseObject();
 	m_pLoadingScreensManager->SetLoadingProgress(span * 0.1f + p_start);
 	m_pLoadingScreensManager->Update(0);
 
 	sInitWeaponsManager weaponsDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Weapons Manager"), &String24(g_emptyName)));
-	m_pWeaponsManager = new cWeaponsManager((sObjectDesc*) &weaponsDesc);
+	m_pWeaponsManager = new cWeaponsManager(&weaponsDesc);
 	m_pWeaponsManager->m_flags.SetNoAutoDelete(1);
 	m_pWeaponsManager->InitialiseObject();
 	float second = span * 0.2f + p_start;
@@ -815,7 +815,7 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 	m_pLoadingScreensManager->Update(0);
 
 	sInitCObject collDesc(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("CollSFX Manager"), &String24(g_emptyName));
-	m_pCollSFXManager = new cCollisionSFXManager((sObjectDesc*) &collDesc);
+	m_pCollSFXManager = new cCollisionSFXManager(&collDesc);
 	m_pCollSFXManager->InitialiseObject();
 	m_pLoadingScreensManager->SetLoadingProgress(span + p_start);
 	m_pLoadingScreensManager->Update(0);
@@ -1008,8 +1008,8 @@ void cGameManager::LoadFoyer()
 	m_pLoadingScreensManager->Update(0);
 	m_pWorld->InitialiseGameObjects(0.25f, 0.8f);
 
-	sGmHudDesc hudDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("HUD Manager"), &String24(g_emptyName)), 2);
-	m_pHUDManager = new cHUDManager((sObjectDesc*) &hudDesc);
+	sInitHUDManager hudDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("HUD Manager"), &String24(g_emptyName)), 2);
+	m_pHUDManager = new cHUDManager(&hudDesc);
 	m_pHUDManager->InitialiseObject();
 	cObjectControl* hudFlags = &m_pHUDManager->m_flags;
 	hudFlags->SetNoAutoDelete(1);
@@ -1117,11 +1117,11 @@ void cGameManager::LoadTrack()
 	m_pLoadingScreensManager->Update(0);
 	m_pWorld->InitialiseGameObjects(0.25f, 0.85f);
 
-	sGmHudDesc hudDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("HUD Manager"), &String24(g_emptyName)), 0);
+	sInitHUDManager hudDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("HUD Manager"), &String24(g_emptyName)), 0);
 	if (m_gameState == tGSBonus) {
 		hudDesc.m_mode = 1;
 	}
-	m_pHUDManager = new cHUDManager((sObjectDesc*) &hudDesc);
+	m_pHUDManager = new cHUDManager(&hudDesc);
 	m_pHUDManager->InitialiseObject();
 	cObjectControl* hudFlags = &m_pHUDManager->m_flags;
 	hudFlags->SetNoAutoDelete(1);

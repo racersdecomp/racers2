@@ -33,7 +33,7 @@ struct cRaceManager : public cObject {
 	int CheckHumanRacersForButtonPress(int p_mask); // same body as cBattleManager's (FOLDED 0x406810)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cRaceManager(sInitCObject* p_desc); // 0x40b9c0
+	cRaceManager(sInitRaceManager* p_desc); // 0x40b9c0
 	~cRaceManager();                         // 0x40ba30 (deleting destructor 0x40ba10)
 
 	void InitialiseObject();           // 0x40ba40: create the start lights manager

@@ -10,6 +10,7 @@
 
 class cLegoCar;
 class cLegoCarBrick;
+struct sInitCarBrickManager;
 class cCarBrickManager;
 
 // One brick of a car layout.
@@ -113,7 +114,7 @@ public:
 // VTABLE: LEGORACERS2 0x531460
 class cCarBrickManager : public cObject {
 public:
-	cCarBrickManager(sObjectDesc* p_desc); // 0x43eb40, out of line
+	cCarBrickManager(sInitCarBrickManager* p_desc); // 0x43eb40, out of line
 
 	void InitialiseObject();               // slot 4: 0x43eb90, build the bricks
 	int UpdateObject(float p_time);      // VTable0x18: slot 6: 0x43f430, count down the returning bricks

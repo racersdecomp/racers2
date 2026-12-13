@@ -119,7 +119,7 @@ struct sInitWeaponsManager : public sInitCObject {
 // VTABLE: LEGORACERS2 0x534150
 class cWeaponsManager : public cObject {
 public:
-	cWeaponsManager(sObjectDesc* p_desc);
+	cWeaponsManager(sInitWeaponsManager* p_desc);
 	virtual ~cWeaponsManager();
 
 	void InitialiseObject();

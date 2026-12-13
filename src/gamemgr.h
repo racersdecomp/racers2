@@ -93,14 +93,14 @@ public:
 
 
 // The "HUD Manager" (0x3f4 bytes, ctor 0x432e40), built from a description with one more field.
-struct sGmHudDesc {
-	sGmHudDesc(const sInitCObject& p_head, int p_mode) : m_head(p_head), m_mode(p_mode) {}
+struct sInitHUDManager {
+	sInitHUDManager(const sInitCObject& p_head, int p_mode) : m_head(p_head), m_mode(p_mode) {}
 
 	sInitCObject m_head; // 0x00
 	int m_mode;               // 0x34
 };
 
-// The HUD Manager (0x88) is hud.h cHUDManager (SIZE 0x3f4, ctor 0x432e40 takes sGmHudDesc as sObjectDesc).
+// The HUD Manager (0x88) is hud.h cHUDManager (SIZE 0x3f4, ctor 0x432e40 takes sInitHUDManager as sObjectDesc).
 
 // The "CP Supervisor" (an object found by name).
 class cGmCpSupervisor : public cObject {
