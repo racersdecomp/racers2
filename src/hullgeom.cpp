@@ -105,24 +105,28 @@ Vector scShape::GetPmin() const
 	min.m_x = 1e8f;
 	min.m_y = 1e8f;
 	min.m_z = 1e8f;
-	Vector corner;
 	int i;
 
-	for (i = 0; i < m_unk0x10; i++) {
-		float* sphere = (float*) ((char*) m_unk0x08 + i * 0x14);
-		Vector extent;
-		extent.FUN_inline_Set(sphere[0] - sphere[3], sphere[1] - sphere[3], sphere[2] - sphere[3]);
-		FUN_004f9170((float*) &min, (float*) &extent);
-	}
-	for (i = 0; i < m_unk0x14; i++) {
-		FUN_004f9170((float*) &min, (float*) m_unk0x0c[i].FUN_00506a30(&corner));
-	}
-	scAABBtree* hull = m_unk0x00;
-	if (hull) {
-		Vector extent = hull->m_unk0x18;
-		extent -= hull->m_unk0x24;
-		corner = extent;
-		FUN_004f9170((float*) &min, (float*) &corner);
+	// UNSURE-SCOPE: the block ends corner's lifetime before the terrain query, so that call's
+	// temporary reuses corner's stack slot as in the original.
+	{
+		Vector corner;
+		for (i = 0; i < m_unk0x10; i++) {
+			float* sphere = (float*) ((char*) m_unk0x08 + i * 0x14);
+			Vector extent;
+			extent.FUN_inline_Set(sphere[0] - sphere[3], sphere[1] - sphere[3], sphere[2] - sphere[3]);
+			FUN_004f9170((float*) &min, (float*) &extent);
+		}
+		for (i = 0; i < m_unk0x14; i++) {
+			FUN_004f9170((float*) &min, (float*) m_unk0x0c[i].FUN_00506a30(&corner));
+		}
+		scAABBtree* hull = m_unk0x00;
+		if (hull) {
+			Vector extent = hull->m_unk0x18;
+			extent -= hull->m_unk0x24;
+			corner = extent;
+			FUN_004f9170((float*) &min, (float*) &corner);
+		}
 	}
 	if (m_unk0x04) {
 		FUN_004f9170((float*) &min, (float*) &m_unk0x04->GetPmin());
@@ -137,24 +141,28 @@ Vector scShape::GetPmax() const
 	max.m_x = -1e8f;
 	max.m_y = -1e8f;
 	max.m_z = -1e8f;
-	Vector corner;
 	int i;
 
-	for (i = 0; i < m_unk0x10; i++) {
-		float* sphere = (float*) &m_unk0x08[i];
-		Vector extent;
-		extent.FUN_inline_Set(sphere[0] + sphere[3], sphere[1] + sphere[3], sphere[2] + sphere[3]);
-		FUN_004f91b0((float*) &max, (float*) &extent);
-	}
-	for (i = 0; i < m_unk0x14; i++) {
-		FUN_004f91b0((float*) &max, (float*) m_unk0x0c[i].FUN_00506b90(&corner));
-	}
-	scAABBtree* hull = m_unk0x00;
-	if (hull) {
-		Vector extent = hull->m_unk0x18;
-		extent += hull->m_unk0x24;
-		corner = extent;
-		FUN_004f91b0((float*) &max, (float*) &corner);
+	// UNSURE-SCOPE: the block ends corner's lifetime before the terrain query, so that call's
+	// temporary reuses corner's stack slot as in the original.
+	{
+		Vector corner;
+		for (i = 0; i < m_unk0x10; i++) {
+			float* sphere = (float*) &m_unk0x08[i];
+			Vector extent;
+			extent.FUN_inline_Set(sphere[0] + sphere[3], sphere[1] + sphere[3], sphere[2] + sphere[3]);
+			FUN_004f91b0((float*) &max, (float*) &extent);
+		}
+		for (i = 0; i < m_unk0x14; i++) {
+			FUN_004f91b0((float*) &max, (float*) m_unk0x0c[i].FUN_00506b90(&corner));
+		}
+		scAABBtree* hull = m_unk0x00;
+		if (hull) {
+			Vector extent = hull->m_unk0x18;
+			extent += hull->m_unk0x24;
+			corner = extent;
+			FUN_004f91b0((float*) &max, (float*) &corner);
+		}
 	}
 	if (m_unk0x04) {
 		FUN_004f91b0((float*) &max, (float*) &m_unk0x04->GetPmax());
