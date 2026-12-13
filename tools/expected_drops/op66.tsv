@@ -9,11 +9,8 @@
 0x440980	100	GONE: ~cUnk0x5308d0 out-of-line copy no longer emitted (same)	same
 0x445bc0	100	GONE: adjustor thunk of the same cLegoCar SDD (same)	same
 0x4a8140	100	inline cut: cRenderGroup() one inline ctor (LR2_MODEL_UNIT removed)	same code
-0x4a9070	100	inline cut: same (cModel::operator= expands cRenderGroup())	same code
-0x4be0a0	100	inline cut: cMultiFrameTexture() no longer under inline_depth(0); base ctor 0x4be2f0 expanded	same code
-0x4be2f0	100	GONE: cTextureObject ctor copy no longer emitted (same)	same
-0x4f97f0	97.74	inline cut: hullgeom StoreContactCall (DOT-CUT) merged into StoreContact	identical arithmetic
-0x4f9d50	97.75	inline cut: same	identical arithmetic
+0x4f97f0	97.74	inline cut: hullgeom StoreContactCall (DOT-CUT) merged into StoreContact; INLINE-PAD x8 (census k 8) gives 83.59	identical arithmetic
+0x4f9d50	97.75	inline cut: same; INLINE-PAD x8 gives 85.01	identical arithmetic
 0x509d00	37.41	inline cut: hullcells twins -> real inline scStack members / FUN_0050a300; ours expands what the original calls	same code
 0x50a280	100	GONE: inline member, every caller expands it (original calls it from 0x509d00)	PS2: scStack member never emitted out of line
 0x50a2e0	100	GONE: same	same

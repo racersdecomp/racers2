@@ -543,3 +543,24 @@
 0x50bfd0	scTriangle::RayIntersect	100	73.00%	w/op65@62cc4dcf 2026-12-13	inline budget: Vector::Cross returns *this (0x4d5be0 does mov eax,ecx), larger IL moves the unit's cuts	same arithmetic
 0x450e70	cLegoMiniFig::SetupLegodudeFootsteps	100	100*	w/op66 2026-12-13	G10 symbol count: 13 PS2 sInitXxx manager description structs in manager headers	PS2 ctor signatures (ps2_names); repair in Phase R4 header solve
 0x49ae80	cLegoWorld::InitialiseObject	100	100*	w/op66 2026-12-13	G10 symbol count: same change	same
+0x407250	-	100	see drops	w/op66 2026-12-13	inline cut: cBodypartManager ctor no longer __forceinline; ours refuses it, the original expands it (no k restores; pads only add refusals)	same code; device removed (decision 3)
+0x440960	-	100	see drops	w/op66 2026-12-13	GONE: cLegoCar SDD folds once ~cUnk0x5308d0 is one inline dtor (LR2_DTOR_5308D0_OUTOFLINE removed)	one definition of the dtor
+0x440980	-	100	see drops	w/op66 2026-12-13	GONE: ~cUnk0x5308d0 out-of-line copy no longer emitted (same)	same
+0x445bc0	-	100	see drops	w/op66 2026-12-13	GONE: adjustor thunk of the same cLegoCar SDD (same)	same
+0x4a8140	-	100	see drops	w/op66 2026-12-13	inline cut: cRenderGroup() one inline ctor (LR2_MODEL_UNIT removed)	same code
+0x4f97f0	-	97.74	see drops	w/op66 2026-12-13	inline cut: hullgeom StoreContactCall (DOT-CUT) merged into StoreContact; INLINE-PAD x8 (census k 8) gives 83.59	identical arithmetic
+0x4f9d50	-	97.75	see drops	w/op66 2026-12-13	inline cut: same; INLINE-PAD x8 gives 85.01	identical arithmetic
+0x509d00	-	37.41	see drops	w/op66 2026-12-13	inline cut: hullcells twins -> real inline scStack members / FUN_0050a300; ours expands what the original calls	same code
+0x50a280	-	100	see drops	w/op66 2026-12-13	GONE: inline member, every caller expands it (original calls it from 0x509d00)	PS2: scStack member never emitted out of line
+0x50a2e0	-	100	see drops	w/op66 2026-12-13	GONE: same	same
+0x50a300	-	63.12	see drops	w/op66 2026-12-13	GONE: same (leaf insert wrapper)	same
+0x50a890	-	100	see drops	w/op66 2026-12-13	GONE: same	same
+0x50a470	-	84.39	see drops	w/op66 2026-12-13	inline cut: hullcells twins removed (nested cuts; sco14: no top-level k at base)	same code
+0x50a8b0	-	86.25	see drops	w/op66 2026-12-13	inline cut: same	same code
+0x50b090	-	92.84	see drops	w/op66 2026-12-13	inline cut: same (hullquery.cpp)	same code
+0x50b4a0	-	78.14	see drops	w/op66 2026-12-13	inline cut: DOT-CUT sites -> plain Dot (hulltriangle)	identical arithmetic
+0x50bc70	-	100	see drops	w/op66 2026-12-13	inline cut: same	identical arithmetic
+0x50c410	-	98.05	see drops	w/op66 2026-12-13	inline cut: NESTED-WRAPPER FreeEdgeCollision removed, direct FUN_0050bc30 call	same call
+0x50cdb0	-	41.42	see drops	w/op66 2026-12-13	inline cut: DOT-CUT sites (0.1 points)	identical arithmetic
+0x5315b4	-	100	see drops	w/op66 2026-12-13	cLegoCar vtable slot of the folded SDD (LR2_DTOR removal)	same
+0x531604	-	100	see drops	w/op66 2026-12-13	same	same

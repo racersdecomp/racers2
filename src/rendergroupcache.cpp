@@ -478,6 +478,10 @@ struct sMaterialEntryInit {
 	char m_pad[0x5c];
 };
 
+// match-only INLINE-PAD: stands in for missing real inline sites (op66, plan 12-13 decision 3: replaces the texture.h inline_depth(0)
+// device; the count at each use is the measured census window k).
+static inline void FUN_inline_PadSites() {}
+
 // FUNCTION: LEGORACERS2 0x4be0a0
 int cRenderer::InitialiseGeneric()
 {
@@ -500,6 +504,7 @@ int cRenderer::InitialiseGeneric()
 	m_pMaterialAnimators = (sMaterialHook*) cMemorySystem::GetMemorySys()->GetMemory(0x180, "Material animators");
 	m_numMaterialAnimators = 0;
 	m_numAnimatedMaterials = 0;
+	FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x6 (census k 6..12 here: 85.89 -> 100)
 	m_numAnimatedTextures = 0;
 	m_numBaseTextures = 0;
 
