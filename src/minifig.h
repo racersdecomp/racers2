@@ -144,7 +144,7 @@ public:
 	void FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigColour p_colour, float p_scale); // 0x4403f0 (legobrick.cpp): a spark // PS2? cLegoCarBrick::CollisionEffectCallBack
 };
 
-extern cUnk0x5430f8* g_unk0x5430f8;
+extern cUnk0x5430f8* gpLegoCollisionEffects;
 
 // What g_unk0x55449c->m_unk0x88 points at (0x4766c0: spawn a spray at a position). Provisional.
 class cEffectFlameTrails;

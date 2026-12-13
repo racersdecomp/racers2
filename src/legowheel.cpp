@@ -614,7 +614,7 @@ void cLegoWheel::CollisionEffectCallBack(sContact* p_contact_arg)
 			else {
 				vel = m_vel;
 			}
-			g_unk0x5430f8->FUN_004403f0(&worldPos, ((cUnk0x4403a0*) &vel)->FUN_004403a0(), sMiniFigColour(surface->m_colour), surface->m_unk0x08);
+			gpLegoCollisionEffects->FUN_004403f0(&worldPos, ((cUnk0x4403a0*) &vel)->FUN_004403a0(), sMiniFigColour(surface->m_colour), surface->m_unk0x08);
 		}
 	}
 }
