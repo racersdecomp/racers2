@@ -172,6 +172,11 @@ struct sMaterialInfo {
 // A material slot of the renderer (0x7d of them at cRenderer::m_unk0x88).
 // SIZE 0x5c
 struct sUnk0x4c06d0 : public sMaterialInfo {
+	sUnk0x4c06d0* AddRef() // op63: was a file-local copy in texture.cpp. UNSURE-NAME
+	{
+		m_unk0x5a++;
+		return this;
+	}
 	void FUN_004fb7f0(void* p_out); // copies the material into a D3DMATERIAL8
 	void FUN_004c0510(const sMaterialInfo* p_desc, unsigned char p_shared);
 	int FUN_004c05e0(const sMaterialInfo* p_desc);

@@ -87,6 +87,30 @@ struct cTextureBlends {
 	// The entry with that effect, or 0. A header inline (op63): model.cpp's cModel::Render expands it through the
 	// layers pointer, cRenderGroup's FindLayer delegates to it; 0x4dede0 is the out-of-line copy displayrender.cpp keeps.
 	// FUNCTION: LEGORACERS2 0x4dede0
+	// The lowest channel (0..3) no layer uses; raises the channel count to cover it (op63: was model.cpp's file-local
+	// copy). UNSURE-NAME
+	int GetFreeCoordIndex()
+	{
+		int n = m_numEffects;
+		int value = 0;
+		do {
+			int k;
+			for (k = 0; k < n; k++) {
+				if ((m_blends[k].m_coordIndex & 0xf) == value) {
+					break;
+				}
+			}
+			if (k == n) {
+				break;
+			}
+			value++;
+		} while (value < 4);
+
+		if (value >= (signed char) m_numCoords) {
+			m_numCoords = (unsigned char) (value + 1);
+		}
+		return value;
+	}
 	cTextureBlend* FUN_004dede0(int p_id)
 	{
 		for (short i = 0; i < m_numEffects; i++) {

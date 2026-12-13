@@ -139,14 +139,6 @@ inline unsigned int FUN_inline_SignBit(float p_value)
 	return *(unsigned int*) &p_value & 0x80000000;
 }
 
-// Keeps the contact just written to the buffer (the count saturates at 0xff).
-static inline void FUN_inline_CountContact(scCollisionManager* p_manager)
-{
-	if (p_manager->m_count < 0xff) {
-		p_manager->m_count++;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x505630
 int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 {
@@ -226,7 +218,7 @@ int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 			n0->m_z = n0->m_z * -1.0f;
 			c->m_unk0x18 = c->m_unk0x0c;
 		}
-		FUN_inline_CountContact(pCollisionManager); // PS2: each case counts its own contact (two inline copies, op47)
+		pCollisionManager->CountContact(); // PS2: each case counts its own contact (two inline copies, op47)
 		return 1;
 	}
 	case 3:
@@ -286,7 +278,7 @@ int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 			n0->m_z = n0->m_z * -1.0f;
 			c->m_unk0x18 = c->m_unk0x0c;
 		}
-		FUN_inline_CountContact(pCollisionManager);
+		pCollisionManager->CountContact();
 		return 1;
 	}
 	default:
@@ -533,7 +525,7 @@ int scOBox::Intersect(scOBox& p_other)
 		c->m_unk0x24 = depth;
 		float back = -depth;
 		c->m_unk0x00.AddScaled(c->m_unk0x0c, back); // PS2: AddScaled through the stored normal
-		FUN_inline_CountContact(pCollisionManager); // PS2: each case counts its own contact (three inline copies, op47)
+		pCollisionManager->CountContact(); // PS2: each case counts its own contact (three inline copies, op47)
 		break;
 	}
 	case 3:
@@ -544,7 +536,7 @@ int scOBox::Intersect(scOBox& p_other)
 		c->m_unk0x0c = axis;
 		c->m_unk0x18 = axis;
 		c->m_unk0x24 = depth;
-		FUN_inline_CountContact(pCollisionManager);
+		pCollisionManager->CountContact();
 		break;
 	case 6:
 	case 7:
@@ -585,7 +577,7 @@ int scOBox::Intersect(scOBox& p_other)
 		// operand, pB.c - pA.c then the divide; no Vector dot inline exists on PS2. cx/cy/cz = (n x o).z/.x/.y.
 		float t = ((pB.m_x * cy + pB.m_y * cz + pB.m_z * cx) - (pA.m_x * cy + pA.m_y * cz + pA.m_z * cx)) / denom;
 		c->m_unk0x00.AddScaled(axes[ib], t);
-		FUN_inline_CountContact(pCollisionManager);
+		pCollisionManager->CountContact();
 		return 1;
 	}
 	default:

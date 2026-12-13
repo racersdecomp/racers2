@@ -23,11 +23,6 @@ sTerrainEdgeFlags g_unk0x67a688;
 // GLOBAL: LEGORACERS2 0x67a68c
 sTerrainEdgeFlags g_unk0x67a68c;
 
-static inline sTerrainPoint* FUN_inline_MipPoint(sMapGrid* p_grid, int p_x, int p_z)
-{
-	return &p_grid->m_data[p_z * p_grid->m_width + p_x];
-}
-
 // FUNCTION: LEGORACERS2 0x4c3f40
 int cTerrain2::GetCornerPoints(int p_x, int p_z, Vector* p_out)
 {
@@ -71,10 +66,10 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, Vector* p_out)
 		p_x = p_x - tile->m_originX;
 		p_z = p_z - tile->m_originY;
 		mip->SetMipEdges((signed char*) &g_unk0x67a688);
-		corners[0] = FUN_inline_MipPoint(mip, p_x, p_z);
-		corners[1] = FUN_inline_MipPoint(mip, p_x, p_z + 1);
-		corners[2] = FUN_inline_MipPoint(mip, p_x + 1, p_z);
-		corners[3] = FUN_inline_MipPoint(mip, p_x + 1, p_z + 1);
+		corners[0] = mip->GetPoint(p_x, p_z);
+		corners[1] = mip->GetPoint(p_x, p_z + 1);
+		corners[2] = mip->GetPoint(p_x + 1, p_z);
+		corners[3] = mip->GetPoint(p_x + 1, p_z + 1);
 	}
 
 	p_out->m_x = x0;

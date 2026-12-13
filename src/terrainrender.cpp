@@ -190,13 +190,6 @@ inline void cDisplay::FUN_inline_SetSource(int p_buffer, int p_stride, int p_sha
 	}
 }
 
-// The point count of one mip grid. The original reads the height through the full address and the width
-// through the materialised grid pointer (`lea` + [+4]): the inline parameter (rule AM1).
-static inline int FUN_inline_GridSize(sMapGrid* p_grid)
-{
-	return p_grid->m_height * p_grid->m_width;
-}
-
 // Draws the visible tiles of the terrain: chooses a level of detail for each tile, then batches the tiles
 // that share a texture layer into the vertex and index buffers and draws them once per layer.
 // FUNCTION: LEGORACERS2 0x4ea690
@@ -533,7 +526,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 				add:
 					batch[count] = cursor;
 					count++;
-					vertexCount += FUN_inline_GridSize((sMapGrid*) (cursor + TILE_LOD(cursor) * 0x20 + 0x90));
+					vertexCount += ((sMapGrid*) (cursor + TILE_LOD(cursor) * 0x20 + 0x90))->GetNumPoints();
 
 				next:
 					i++;
@@ -892,12 +885,6 @@ static inline void FUN_inline_Max(float& p_max, float p_v)
 	}
 }
 
-// The height point (x, z) of a mip level.
-static inline sTerrainPoint* FUN_inline_GridPoint(sMapGrid* p_mip, int p_x, int p_z)
-{
-	return p_mip->m_data + (p_mip->m_width * p_z + p_x);
-}
-
 // Moves a point into the terrain's grid space (x and z only).
 static inline void FUN_inline_SubOffsetXZ(Vector& p_v, const Vector& p_offset)
 {
@@ -1082,7 +1069,7 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, float* p_out, const floa
 					int z;
 
 					for (z = cz0; z <= cz1; z++) {
-						point = FUN_inline_GridPoint(mip, cx0, z);
+						point = mip->GetPoint(cx0, z);
 						int t;
 
 						// original hand-written asm: one row of vertices (x, height + lift, z).
@@ -1126,7 +1113,7 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, float* p_out, const floa
 							int b = w + a;
 							int zn = z + 1;
 
-							sTerrainPoint* next = FUN_inline_GridPoint(mip, cx0, zn) + 1;
+							sTerrainPoint* next = mip->GetPoint(cx0, zn) + 1;
 
 							if (cx0 < cx1) {
 								int a1 = a + 1;
@@ -1236,7 +1223,7 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, float* p_out, const floa
 			cz0 = lastZ;
 		}
 
-		point = FUN_inline_GridPoint(&tile->m_mip[0], cx0, cz0);
+		point = tile->m_mip[0].GetPoint(cx0, cz0);
 
 		// original hand-written asm: the same vertex code for the one centre point.
 		__asm {

@@ -275,14 +275,6 @@ void cLegoMiniFig::ShutDownObject()
 	}
 }
 
-// Hands a part over to a camera (0x44f250 does it for both parts; as a helper the stores of 0
-// share the compare's zero register and the parts are not loaded ahead of the branch, b138).
-static inline void FUN_inline_SetCamera(cLegoSkeleton* p_part, cCamera* p_camera)
-{
-	p_part->m_pRenderCam = p_camera;
-	p_part->m_renderInAllCameras = 0;
-}
-
 // FUNCTION: LEGORACERS2 0x44f250
 int cLegoMiniFig::UpdateObject(float p_time)
 {
@@ -329,8 +321,8 @@ int cLegoMiniFig::UpdateObject(float p_time)
 		m_unk0x64->m_renderInAllCameras = 1;
 	}
 	else {
-		FUN_inline_SetCamera(m_unk0x68, (cCamera*) camera);
-		FUN_inline_SetCamera(m_unk0x64, (cCamera*) camera);
+		m_unk0x68->SetRenderCamera((cCamera*) camera);
+		m_unk0x64->SetRenderCamera((cCamera*) camera);
 	}
 
 	switch (m_state) {

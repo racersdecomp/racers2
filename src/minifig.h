@@ -166,6 +166,11 @@ struct sMiniFigBodyDesc : public sSkeletonDesc {
 // VTABLE: LEGORACERS2 0x531b40 cMobilePhysics
 class cLegoSkeleton : public cWalkerSkeleton {
 public:
+	void SetRenderCamera(cCamera* p_camera) // op63: was a file-local copy in minifig.cpp. UNSURE-NAME
+	{
+		m_pRenderCam = p_camera;
+		m_renderInAllCameras = 0;
+	}
 	cLegoSkeleton(sSkeletonDesc* p_desc); // 0x44ec20
 
 	cAtomPhysics* FUN_inline_Body() { return (cAtomPhysics*) ((char*) this + 0x58); }

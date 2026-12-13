@@ -643,29 +643,6 @@ static inline void FUN_inline_FillVertices(cVertexBuffer* const& p_buffer, sMode
 	p_buffer->AddVertices(*(cSourceVertexBuffer*) p_header, 0); // sModelVertexHeader: a view of PS2 cSourceVertexBuffer
 }
 
-static inline int FUN_inline_FreeChannel(cTextureBlends* p_layers)
-{
-	int n = p_layers->m_numEffects;
-	int value = 0;
-	do {
-		int k;
-		for (k = 0; k < n; k++) {
-			if ((p_layers->m_blends[k].m_coordIndex & 0xf) == value) {
-				break;
-			}
-		}
-		if (k == n) {
-			break;
-		}
-		value++;
-	} while (value < 4);
-
-	if (value >= (signed char) p_layers->m_numCoords) {
-		p_layers->m_numCoords = (unsigned char) (value + 1);
-	}
-	return value;
-}
-
 // Reads the model (MDL0 / MDL1 / MDL2) from the file: header, bounds, the bitmap and material
 // tables, then the geometry groups with their meshes (vertex and index buffers).
 // FUNCTION: LEGORACERS2 0x4a8140
@@ -862,7 +839,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 					if (gpRenderer->DoesMapTypeHaveCoordSet(layer->m_effect) == 1) {
 						value = layer->m_coordIndex & 0xf;
 						if (value == 0xf) {
-							value = FUN_inline_FreeChannel(&mesh->m_layers);
+							value = mesh->m_layers.GetFreeCoordIndex();
 						}
 					}
 					layer->m_coordIndex = (unsigned char) value;

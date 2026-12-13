@@ -1115,11 +1115,6 @@ int cBrickManager::CheckBrickPins(int p_brick, int p_rot, const sBrickCell& p_ce
 	return 0;
 }
 
-static inline sBrickCreationInfo* FUN_inline_LastBrick(sBrickCreationWrapper* p_car)
-{
-	return &p_car->m_bricks[p_car->m_count - 1];
-}
-
 // FUNCTION: LEGORACERS2 0x403060
 void cBrickManager::StoreOutCarCreationData(int p_save)
 {
@@ -1137,7 +1132,7 @@ void cBrickManager::StoreOutCarCreationData(int p_save)
 	}
 
 	tBrickType category;
-	sBrickCreationInfo* lastBrick = FUN_inline_LastBrick(&m_saved);
+	sBrickCreationInfo* lastBrick = m_saved.GetLastBrick();
 	sFileName name = *m_uniqueBricks->GetName(lastBrick->m_brick, category);
 	m_saved.m_chassis = g_unk0x554470->m_pCarBuilder->GetChassisIndexFromChassisName(name);
 	CalcCarBounds(&m_saved);

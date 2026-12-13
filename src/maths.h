@@ -174,6 +174,25 @@ struct Quaternion : public Vector {
 	void CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_flag);
 	void CreateReorientationQuat(const Vector& p_a, const Vector& p_b);                  // rotation from a to b
 
+	// op63: were file-local in mobilebody.cpp. Scale scales all four parts (Vector's *= only x, y, z); SetConjugate
+	// writes the conjugate of p_in (0x4a7130 passes *this: the two references are not known to be one object, so
+	// the copy of w onto itself stays, as in the original). UNSURE-NAME
+	void Scale(float p_s)
+	{
+		m_x *= p_s;
+		m_y *= p_s;
+		m_z *= p_s;
+		m_w *= p_s;
+	}
+	Quaternion& SetConjugate(const Quaternion& p_in)
+	{
+		m_x = -p_in.m_x;
+		m_y = -p_in.m_y;
+		m_z = -p_in.m_z;
+		m_w = p_in.m_w;
+		return *this;
+	}
+
 	float m_w; // 0x0c
 };
 

@@ -67,11 +67,6 @@ void cObject::DeleteRenderObject()
 	}
 }
 
-static inline float FUN_inline_Radius(const cObject* p_object)
-{
-	return p_object->m_radius;
-}
-
 
 // FUNCTION: LEGORACERS2 0x4aa540
 int cObject::IsVisible()
@@ -79,16 +74,16 @@ int cObject::IsVisible()
 	float dist = gpCurrentCamera->GetZOrder(&m_pRenderObject->m_pos);
 	m_pRenderObject->m_dist = dist;
 
-	if (FUN_inline_Radius(this) + dist <= 0.1f) {
+	if (GetRadius() + dist <= 0.1f) {
 		return 0;
 	}
 
-	float d = dist - FUN_inline_Radius(this);
+	float d = dist - GetRadius();
 	if (!(d < m_pRenderObject->GetFadeBack())) {
 		return 0;
 	}
 
-	if (!gpCurrentCamera->FUN_inline_SphereVisible(&m_pRenderObject->m_pos, FUN_inline_Radius(this))) {
+	if (!gpCurrentCamera->FUN_inline_SphereVisible(&m_pRenderObject->m_pos, GetRadius())) {
 		return 0;
 	}
 

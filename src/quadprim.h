@@ -37,6 +37,13 @@ struct sOilQuadHead {
 
 // The primitive handed to the renderer sink (cBonusSink::VTable0x00(3, 0, &quad, 100)), 0x70 bytes.
 struct sOilQuad : public sOilQuadHead {
+	void SetColour(sOilColour p_col) // op63: was a file-local copy in oilslick.cpp. UNSURE-NAME
+	{
+		m_v[0].m_colour = p_col;
+		m_v[1].m_colour = p_col;
+		m_v[2].m_colour = p_col;
+		m_v[3].m_colour = p_col;
+	}
 	sOilQuad() : sOilQuadHead(2), m_unk0x08(0) {}
 
 	short m_unk0x08;   // 0x08

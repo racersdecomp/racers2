@@ -77,19 +77,6 @@ cWeaponNemesis::cWeaponNemesis(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 	m_unk0x180 = 1;
 }
 
-// Unit texture coordinates of a quad (the name is unknown).
-static inline void FUN_inline_QuadUV(sTornadoQuad* p_q)
-{
-	p_q->m_v[0].m_u = 0.0f;
-	p_q->m_v[1].m_u = 1.0f;
-	p_q->m_v[2].m_u = 0.0f;
-	p_q->m_v[3].m_u = 1.0f;
-	p_q->m_v[0].m_v = 0.0f;
-	p_q->m_v[1].m_v = 0.0f;
-	p_q->m_v[2].m_v = 1.0f;
-	p_q->m_v[3].m_v = 1.0f;
-}
-
 // FUNCTION: LEGORACERS2 0x486c60
 void cWeaponNemesis::InitialiseObject()
 {
@@ -172,7 +159,7 @@ void cWeaponNemesis::InitialiseObject()
 		for (j = 0; j < 16; j++) {
 			sTornadoQuad* q = &m_unk0x1dc[i * 16 + j];
 			q->m_texture = m_unk0x32dc[0];
-			FUN_inline_QuadUV(q);
+			q->SetUnitUVs();
 			q->m_unk0x04 = 2;
 			q->m_v[0].m_col = *(unsigned int*) &funnelCol;
 			q->m_v[1].m_col = *(unsigned int*) &funnelCol;
@@ -195,7 +182,7 @@ void cWeaponNemesis::InitialiseObject()
 		sTornadoQuad* w = row;
 		for (j = 0; j < 6; j++, w++) {
 			w->m_texture = m_unk0x457c[j];
-			FUN_inline_QuadUV(w);
+			w->SetUnitUVs();
 			w->m_unk0x04 = 2;
 			w->m_v[0].m_col = *(unsigned int*) &whispCol;
 			w->m_v[1].m_col = *(unsigned int*) &whispCol;

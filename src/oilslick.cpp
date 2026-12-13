@@ -102,15 +102,6 @@ void cWeaponOilslick::DeactivateWeapon()
 	m_flags.FUN_inline_SetFlagNotify(8);
 }
 
-// Colours the four corners of the slick's quad (through the quad's own pointer, Q6).
-static inline void FUN_inline_SetQuadColour(sOilQuad* p_quad, sOilColour p_col)
-{
-	p_quad->m_v[0].m_colour = p_col;
-	p_quad->m_v[1].m_colour = p_col;
-	p_quad->m_v[2].m_colour = p_col;
-	p_quad->m_v[3].m_colour = p_col;
-}
-
 // FUNCTION: LEGORACERS2 0x488bb0
 int cWeaponOilslick::UpdateObject(float p_dt)
 {
@@ -124,7 +115,7 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 				sOilColour col;
 				float fade = 1.0f - (1.0f / cWeaponOilslick::m_MaxOilTime) * (p_dt - cWeaponOilslick::m_FadeDownTime);
 				col.m_r = col.m_g = col.m_b = col.m_a = FloatToInt(fade * 255.0f);
-				FUN_inline_SetQuadColour(&m_quad, col);
+				m_quad.SetColour(col);
 				if (m_timer >= cWeaponOilslick::m_MaxOilTime) {
 					DeactivateWeapon();
 				}

@@ -27,6 +27,7 @@ class cPhysicsCollInfo;
 // VTABLE: LEGORACERS2 0x532db0
 class cFxClient : public cEffectRenderer {
 public:
+	void SetInUse(int p_inUse) { m_unk0x04 = p_inUse; } // PS2 field cExplosionRenderer::InUse; op63: was a file-local copy in effectspawner.cpp. UNSURE-NAME
 	// FUNCTION: LEGORACERS2 0x473aa0
 	cFxClient() : m_unk0x04(0) {} // out of line where it is not inlined
 	virtual void Initialise() = 0;        // init
@@ -218,6 +219,7 @@ public:
 // VTABLE: LEGORACERS2 0x532eb0
 class cExplosionSmokingDebris : public cFxClient {
 public:
+	cBoulderObject* GetHost() { return m_host; } // op63: was a file-local copy in effectspawner.cpp. UNSURE-NAME
 	// FUNCTION: LEGORACERS2 0x473be0
 	cExplosionSmokingDebris() {} // out of line in cExplosionManager::Initialise
 

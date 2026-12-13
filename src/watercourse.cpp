@@ -385,12 +385,6 @@ void cWaterCourse::Render()
 
 // Quaternion from a vector part and w (the original builds the identity rotation from a zero vector).
 
-static inline int FUN_inline_IsSegmentOccluded(cOcclusionDeterminer* p_map, unsigned char* p_link)
-{
-	int cell = (signed char) p_link[0];
-	return cell >= 0 && ((p_map->m_unk0xb0[cell].m_cells[*(short*) (p_link + 2)] >> p_link[1]) & 3) == 2;
-}
-
 // FUNCTION: LEGORACERS2 0x501270
 void cWaterCourse::RenderDirectly(void* p_unused)
 {
@@ -410,7 +404,7 @@ void cWaterCourse::RenderDirectly(void* p_unused)
 			continue;
 		}
 
-		if (map && FUN_inline_IsSegmentOccluded(map, (unsigned char*) &seg->m_cell)) {
+		if (map && map->IsLinkOccluded((unsigned char*) &seg->m_cell)) {
 			continue;
 		}
 
