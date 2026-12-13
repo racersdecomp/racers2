@@ -22,6 +22,7 @@ struct sBrickCreationInfo {
 // SIZE 0x2f4
 struct sBrickCreationWrapper {
 	// PS2 sBrickCreationWrapper::sBrickCreationWrapper() (Game Control.cpp): a user-declared default ctor.
+	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sBrickCreationWrapper() {}
 
 	int m_count;               // 0x00 number of bricks
