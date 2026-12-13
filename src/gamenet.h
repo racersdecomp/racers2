@@ -137,6 +137,12 @@ struct sPacket_CarData;     // PS2 packet types (hdr28)
 struct sPacket_MinifigData;
 struct sPacket_NameData;
 
+// PS2 sInitNetworkControl (cNetworkControl::cNetworkControl(sInitNetworkControl*)): the description is an sInitCObject head built as a temporary and copied in
+// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+struct sInitNetworkControl : public sInitCObject {
+	sInitNetworkControl(const sInitCObject& p_head) : sInitCObject(p_head) {}
+};
+
 // VTABLE: LEGORACERS2 0x5342bc
 // SIZE 0x2b0c
 class cNetworkControl : public cObject {

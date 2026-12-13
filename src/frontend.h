@@ -117,6 +117,12 @@ extern const float g_unk0x5302ac;
 struct sCtlConfig;
 struct sFrontEndBlob;
 
+// PS2 sInitMenuManager (cMenuManager::cMenuManager(sInitMenuManager*)): the description is an sInitCObject head built as a temporary and copied in
+// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+struct sInitMenuManager : public sInitCObject {
+	sInitMenuManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
+};
+
 // SIZE 0x2b4
 // VTABLE: LEGORACERS2 0x5302fc
 class cMenuManager : public cObject {

@@ -106,6 +106,12 @@ public:
 	float m_baseSpeed;                   // 0x18dc seconds per character
 };
 
+// PS2 sInitTextBoxManager (cTextBoxManager::cTextBoxManager(sInitTextBoxManager*)): the description is an sInitCObject head built as a temporary and copied in
+// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+struct sInitTextBoxManager : public sInitCObject {
+	sInitTextBoxManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
+};
+
 // SIZE 0x5c
 // VTABLE: LEGORACERS2 0x530a68
 class cTextBoxManager : public cObject {

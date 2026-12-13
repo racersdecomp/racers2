@@ -1,0 +1,5 @@
+# address	old	mechanism	evidence of correctness
+# op66 2026-12-13 (plan 12-13 S2): PS2 sInitXxx description types replace the invented ManagerDesc helper (13 sites, 13 headers);
+# accessor / inline-dialect work listed below as it lands.
+0x450e70	100	G10 header count (13 sInitXxx structs added to manager headers; 100 -> 100*)	PS2 ctors take sInitEffectsManager* / sInitWeaponsManager* / ... (ps2_names); 0x408bf0 97.76 -> 100 with the PS2 form
+0x49ae80	100	G10 header count (same change; 100 -> 100*)	same

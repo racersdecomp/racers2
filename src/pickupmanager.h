@@ -109,6 +109,12 @@ struct sPickupPair {
 	cObject* m_owner;     // 0x04
 };
 
+// PS2 sInitWeaponsManager (cWeaponsManager::cWeaponsManager(sInitWeaponsManager*)): the description is an sInitCObject head built as a temporary and copied in
+// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+struct sInitWeaponsManager : public sInitCObject {
+	sInitWeaponsManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
+};
+
 // SIZE 0x498
 // VTABLE: LEGORACERS2 0x534150
 class cWeaponsManager : public cObject {

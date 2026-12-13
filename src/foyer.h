@@ -108,6 +108,12 @@ public:
 	}
 };
 
+// PS2 sInitFoyerManager (cFoyerManager::cFoyerManager(sInitFoyerManager*)): the description is an sInitCObject head built as a temporary and copied in
+// (op66, plan S2: these ctor heads were the invented ManagerDesc helper). UNSURE-NAME (no PS2 cFoyerManager ctor in the map; named like its siblings)
+struct sInitFoyerManager : public sInitCObject {
+	sInitFoyerManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
+};
+
 // The foyer controller: the Game Manager's "Foyer Manager" (m_unk0x84, ctor 0x43a2f0; a small state machine; m_state values: 1 idle, 2 playing a jump cutscene,
 // 3 waiting for the camera, 4/5 walking to a spot, 6, 9 shut down).
 // SIZE 0x15c

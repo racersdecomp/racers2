@@ -51,6 +51,12 @@ extern sTextBoxSpeaker g_textBoxSpeakers[];
 // Kind of prompt for the first StartNPCText. PS2 names the type; the enumerators are ours.
 enum eNPCTextType { tNPCText0 = 0, tNPCText1 = 1, tNPCText2 = 2, tNPCText3 = 3, tNPCText4 = 4 }; // UNSURE-ENUM: count guessed
 
+// PS2 sInitNPCTextManager (cNPCTextManager::cNPCTextManager(sInitNPCTextManager*)): the description is an sInitCObject head built as a temporary and copied in
+// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+struct sInitNPCTextManager : public sInitCObject {
+	sInitNPCTextManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
+};
+
 // SIZE 0x70
 // VTABLE: LEGORACERS2 0x532628
 class cNPCTextManager : public cObject {

@@ -7,6 +7,12 @@
 // Unit 0x478bc0: the screen fade (fade.h), owned by cSecondaryEffectsManager. Constructed inline.
 typedef cEffectScreenFades cUnk0x478bc0;
 
+// PS2 sInitSecondaryEffectsManager (cSecondaryEffectsManager::cSecondaryEffectsManager(sInitSecondaryEffectsManager*)): the description is an sInitCObject head built as a temporary and copied in
+// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+struct sInitSecondaryEffectsManager : public sInitCObject {
+	sInitSecondaryEffectsManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
+};
+
 // Unit 0x478f10 - 0x479040: the "SecondaryFX Manager" object (FUN_00407250 creates it under that
 // name). The class name follows the object name.
 // SIZE 0x5c

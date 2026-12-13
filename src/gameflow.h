@@ -316,6 +316,12 @@ enum eSecLoadSaveState {
 	tSecLSFinish = 10
 };
 
+// PS2 sInitSecondaryManager (cSecondaryManager::cSecondaryManager(sInitSecondaryManager*)): the description is an sInitCObject head built as a temporary and copied in
+// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+struct sInitSecondaryManager : public sInitCObject {
+	sInitSecondaryManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
+};
+
 // VTABLE: LEGORACERS2 0x5304e0
 class cSecondaryManager : public cObject {
 public:

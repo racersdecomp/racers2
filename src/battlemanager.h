@@ -14,6 +14,12 @@ struct sBattleSlot {
 	int m_rank;    // 0x08 1 = best, -1 = not ranked yet
 };
 
+// PS2 sInitBattleManager (cBattleManager::cBattleManager(sInitBattleManager*)): the description is an sInitCObject head built as a temporary and copied in
+// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+struct sInitBattleManager : public sInitCObject {
+	sInitBattleManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
+};
+
 // The "Battle Manager" (gTheGameManager.m_pBattleManager, member 0x80 of the Game Manager): runs a battle mode round
 // (last car standing). It has no factory; the Game Manager creates it. The state machine:
 // 0 start the round, 1 intro (5 s), 2 wait 1 s, 3 play (until all but one are out), 4 show the

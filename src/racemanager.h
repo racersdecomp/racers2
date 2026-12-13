@@ -26,6 +26,12 @@ struct sUnk0x554474Sub0x70 {
 	int m_unk0x6c; // 0x6c
 };
 
+// PS2 sInitRaceManager (cRaceManager::cRaceManager(sInitRaceManager*)): the description is an sInitCObject head built as a temporary and copied in
+// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+struct sInitRaceManager : public sInitCObject {
+	sInitRaceManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
+};
+
 // SIZE 0x7c
 // VTABLE: LEGORACERS2 0x52f740
 struct cRaceManager : public cObject {

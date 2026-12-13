@@ -409,6 +409,12 @@ struct sGameToolsRemovable {
 	cScreenPrint* m_pScreenPrinter; // 0x00
 };
 
+// PS2 sInitGameManager (cGameManager::cGameManager(sInitGameManager*)): the description is an sInitCObject head built as a temporary and copied in
+// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+struct sInitGameManager : public sInitCObject {
+	sInitGameManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
+};
+
 // SIZE 0x9be0
 // VTABLE: LEGORACERS2 0x52f528
 class cGameManager : public cObject {

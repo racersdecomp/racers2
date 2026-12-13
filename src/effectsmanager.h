@@ -165,6 +165,12 @@ typedef cEffectFlameTrails cUnk0x475c90;
 class cEffectDustPuffs;
 class cEffectFlares;
 
+// PS2 sInitEffectsManager (cEffectsManager::cEffectsManager(sInitEffectsManager*)): the description is an sInitCObject head built as a temporary and copied in
+// (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
+struct sInitEffectsManager : public sInitCObject {
+	sInitEffectsManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
+};
+
 // Unit 0x470c60 - 0x471160: the "Effects Manager" object (CreateInGameManagers creates it under that
 // name). It owns the particle effects, creates
 // them in its init, updates them (VTable0x18) and queues them for drawing (VTable0x30). The
