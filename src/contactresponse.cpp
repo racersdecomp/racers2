@@ -44,7 +44,7 @@ struct sImpulseVec : public Vector {
 	}
 };
 
-static inline sImpulseVec FUN_inline_CrossZxy(const Vector& p_a, const Vector& p_b)
+static inline sImpulseVec CrossZxy(const Vector& p_a, const Vector& p_b)
 {
 	sImpulseVec r;
 	// original: the result is cleared in member order before the z, x, y products; the dead stores number its
@@ -60,7 +60,7 @@ static inline sImpulseVec FUN_inline_CrossZxy(const Vector& p_a, const Vector& p
 
 // The same product written into a caller's vector (0x4fc1f0 keeps ONE such vector and ONE copy of it for
 // both bodies: both share stack slots with nothing else of their kind, which fixes the frame order).
-static inline void FUN_inline_CrossZxy(sImpulseVec& p_out, const Vector& p_a, const Vector& p_b)
+static inline void CrossZxy(sImpulseVec& p_out, const Vector& p_a, const Vector& p_b)
 {
 	p_out.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
 	p_out.m_x = p_a.m_y * p_b.m_z - p_a.m_z * p_b.m_y;
@@ -83,9 +83,9 @@ void FUN_004fc050(sUnk0x4fc050Body* p_body, sUnk0x4fc050Contact* p_contact)
 	float dot = ((sImpulseVec*) &c->m_unk0x30)->FUN_inline_Dot(c->m_unk0x0c);
 	if (dot < 0.0f) {
 		float t = -((p_body->m_unk0x10 + 1.0f) * dot);
-		sImpulseVec u = FUN_inline_CrossZxy(c->m_unk0x00, c->m_unk0x0c);
+		sImpulseVec u = CrossZxy(c->m_unk0x00, c->m_unk0x0c);
 		u *= *p_body->m_unk0x0c;
-		float k = t / (FUN_inline_CrossZxy(u, c->m_unk0x00).FUN_inline_Dot(c->m_unk0x0c) + p_body->m_unk0x08);
+		float k = t / (CrossZxy(u, c->m_unk0x00).FUN_inline_Dot(c->m_unk0x0c) + p_body->m_unk0x08);
 		*lin = c->m_unk0x0c;
 		p_body->m_unk0x14 *= k;
 		((sImpulseVec*) ang)->FUN_inline_Cross(&c->m_unk0x00, lin);
@@ -117,18 +117,18 @@ void FUN_004fc1f0(sUnk0x4fc050Body* p_a, sUnk0x4fc050Body* p_b, sUnk0x4fc050Cont
 
 		float termA;
 		{
-			FUN_inline_CrossZxy(r, c->m_unk0x00, c->m_unk0x0c);
+			CrossZxy(r, c->m_unk0x00, c->m_unk0x0c);
 			u = r;
 			u *= *p_a->m_unk0x0c;
-			termA = FUN_inline_CrossZxy(u, c->m_unk0x00).FUN_inline_Dot(c->m_unk0x0c) + p_a->m_unk0x08;
+			termA = CrossZxy(u, c->m_unk0x00).FUN_inline_Dot(c->m_unk0x0c) + p_a->m_unk0x08;
 		}
 		Vector* rb = &c->m_unk0x3c;
 		float k;
 		{
-			FUN_inline_CrossZxy(r, *rb, c->m_unk0x0c);
+			CrossZxy(r, *rb, c->m_unk0x0c);
 			u = r;
 			u *= *p_b->m_unk0x0c;
-			float termB = FUN_inline_CrossZxy(u, *rb).FUN_inline_Dot(c->m_unk0x0c) + p_b->m_unk0x08;
+			float termB = CrossZxy(u, *rb).FUN_inline_Dot(c->m_unk0x0c) + p_b->m_unk0x08;
 			k = t / (termA + termB);
 		}
 
@@ -197,7 +197,7 @@ void FUN_004fc580(cUnk0x4fc580Body* p_bodyA, cUnk0x4fc580Body* p_bodyB, sUnk0x4f
 
 // Dot product summed z, y, x. Through a helper the products keep p_a as the loaded operand
 // (written out, VC6 orders each product's operands canonically).
-static inline float FUN_inline_DotZyx(const Vector& p_a, const Vector& p_b)
+static inline float DotZyx(const Vector& p_a, const Vector& p_b)
 {
 	return p_a.m_z * p_b.m_z + p_a.m_y * p_b.m_y + p_a.m_x * p_b.m_x;
 }
@@ -205,8 +205,8 @@ static inline float FUN_inline_DotZyx(const Vector& p_a, const Vector& p_b)
 // FUNCTION: LEGORACERS2 0x4fc680
 void FUN_004fc680(cUnk0x4fc580Body* p_body, sUnk0x4fc580Contact* p_contact)
 {
-	if (!(p_contact->m_flags & 2) && FUN_inline_DotZyx(p_contact->m_normal, p_contact->m_unk0x0c) >= 0.0f) {
-		float bounce = -FUN_inline_DotZyx(p_contact->m_normal, p_contact->m_unk0x30);
+	if (!(p_contact->m_flags & 2) && DotZyx(p_contact->m_normal, p_contact->m_unk0x0c) >= 0.0f) {
+		float bounce = -DotZyx(p_contact->m_normal, p_contact->m_unk0x30);
 		bounce = FUN_004fc4e0(bounce);
 		Vector move = *p_body->GetPos();
 		float push = bounce * p_contact->m_unk0x24;

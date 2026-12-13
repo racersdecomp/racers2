@@ -197,7 +197,7 @@ int cTextBox::UpdateObject(float p_dt)
 }
 
 // The part of a frame side between its two corner pieces.
-static inline float FUN_inline_Span(float p_size, float p_piece)
+static inline float FrameSpan(float p_size, float p_piece)
 {
 	return p_size - p_piece;
 }
@@ -319,9 +319,9 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 	// The frame: corners 0 - 3, top 4, right 5, bottom 6, left 7, centre 8.
 	sVec2 pos = p_pos;
 	m_sprites[0]->SetPosition(pos);
-	pos.m_x = FUN_inline_Span(size.m_x, g_unk0x56c028.m_x) + pos.m_x;
+	pos.m_x = FrameSpan(size.m_x, g_unk0x56c028.m_x) + pos.m_x;
 	m_sprites[1]->SetPosition(pos);
-	pos.m_y = FUN_inline_Span(size.m_y, g_unk0x56c028.m_y) + pos.m_y;
+	pos.m_y = FrameSpan(size.m_y, g_unk0x56c028.m_y) + pos.m_y;
 	m_sprites[2]->SetPosition(pos);
 	pos.m_x = p_pos.m_x;
 	m_sprites[3]->SetPosition(pos);
@@ -333,7 +333,7 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 	pos.m_x = pos.m_x + g_unk0x56c028.m_x;
 	m_sprites[4]->SetPosition(pos);
 	m_sprites[4]->SetSize(edge);
-	pos.m_y = FUN_inline_Span(size.m_y, g_unk0x56c028.m_y) + pos.m_y;
+	pos.m_y = FrameSpan(size.m_y, g_unk0x56c028.m_y) + pos.m_y;
 	m_sprites[6]->SetPosition(pos);
 	m_sprites[6]->SetSize(edge);
 
@@ -343,7 +343,7 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 	pos.m_y = pos.m_y + g_unk0x56c028.m_y;
 	m_sprites[7]->SetPosition(pos);
 	m_sprites[7]->SetSize(edge);
-	pos.m_x = FUN_inline_Span(size.m_x, g_unk0x56c028.m_x) + pos.m_x;
+	pos.m_x = FrameSpan(size.m_x, g_unk0x56c028.m_x) + pos.m_x;
 	m_sprites[5]->SetPosition(pos);
 	m_sprites[5]->SetSize(edge);
 

@@ -188,7 +188,7 @@ static inline int FindFitAndPos(cBrickManager* p_mgr, int p_brick, int p_rot, sB
 }
 
 // Per-axis difference of two grid cells.
-static inline void FUN_inline_CellDelta(const sBrickCell& p_a, const sBrickCell& p_b, int& p_x, int& p_y, int& p_z)
+static inline void CellDelta(const sBrickCell& p_a, const sBrickCell& p_b, int& p_x, int& p_y, int& p_z)
 {
 	p_x = p_a.m_x - p_b.m_x;
 	p_y = p_a.m_y - p_b.m_y;
@@ -254,7 +254,7 @@ void cBrickManager::Update(float p_time, sBrickInput& p_input)
 	if (FindBestGridPos(kind, turned, cand, 0) >= 2) {
 		// the requested step becomes the step actually taken (one variable per meaning, A3)
 		int dy;
-		FUN_inline_CellDelta(cand, cur, dx, dy, dz);
+		CellDelta(cand, cur, dx, dy, dz);
 		MoveSelectedBrick(dx, dy, dz);
 		if (rot != 0) {
 			result = 1;

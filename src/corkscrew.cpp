@@ -647,13 +647,6 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 
 
 
-static inline void FUN_inline_CorkScale(float p_s, Vector& p_out, const Vector& p_v)
-{
-	p_out.m_x = p_s * p_v.m_x;
-	p_out.m_y = p_s * p_v.m_y;
-	p_out.m_z = p_s * p_v.m_z;
-}
-
 // FUNCTION: LEGORACERS2 0x485520
 int cWeaponCorkScrew::PreparePhysics()
 {
@@ -673,7 +666,7 @@ int cWeaponCorkScrew::PreparePhysics()
 			target -= m_pos;
 			target.Normalise();
 
-			FUN_inline_CorkScale(m_unk0x1e8, m_unk0x20c, target);
+			m_unk0x20c.FUN_inline_SetScaled(target, m_unk0x1e8);
 
 			Vector trail = *((cMobilePhysics*) ((char*) m_unk0x208 + 0x58))->GetPos();
 			trail.AddScaled(*(Vector*) ((char*) m_unk0x208 + 0x194), -hit.m_unk0x24);

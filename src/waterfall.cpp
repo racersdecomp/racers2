@@ -344,7 +344,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 }
 
 // Adds a scroll step to an accumulated offset and keeps the offset within +-8.
-static inline void FUN_inline_WfWrap(float& p_total, float& p_step)
+static inline void WfWrap(float& p_total, float& p_step)
 {
 	float limit = 8.0f;
 	float sum = p_step + p_total;
@@ -392,8 +392,8 @@ void cWaterFall::UpdateModel()
 		break;
 	}
 
-	FUN_inline_WfWrap(m_scrollU, deltaU);
-	FUN_inline_WfWrap(m_scrollV, deltaV);
+	WfWrap(m_scrollU, deltaU);
+	WfWrap(m_scrollV, deltaV);
 
 	if (vertices->Open(0, 0, 1, 0) == 1) {
 		float* data = (float*) (vertices->GetVertexOffset(0) + offset);

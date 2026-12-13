@@ -293,27 +293,27 @@ struct sContactSide {
 
 // Copies one hit contact into the contact buffer and marks on which side of the contact's plane the
 // tested point is. The buffer slot is re-indexed after the copy (the original reloads the count).
-static inline float FUN_inline_ContactDot(const Vector& p_a, const Vector& p_b)
+static inline float ContactDot(const Vector& p_a, const Vector& p_b)
 {
 	return (p_a.m_z * p_b.m_z + p_a.m_y * p_b.m_y) + p_a.m_x * p_b.m_x;
 }
-static inline void FUN_inline_StoreContact(scCollisionManager* p_buf, int& p_count, const sContact* p_src, const float* p_pos)
+static inline void StoreContact(scCollisionManager* p_buf, int& p_count, const sContact* p_src, const float* p_pos)
 {
 	p_buf->m_contacts[p_count] = *p_src;
 	sContact* c = &p_buf->m_contacts[p_count];
 	((sContactSide*) &c->m_unk0x4a)->Side =
-		FUN_inline_ContactDot(*(const Vector*) p_pos, c->m_unk0x0c) > FUN_inline_ContactDot(c->m_unk0x00, c->m_unk0x0c);
+		ContactDot(*(const Vector*) p_pos, c->m_unk0x0c) > ContactDot(c->m_unk0x00, c->m_unk0x0c);
 }
 
 // The same for the edge contacts, where the original's inline budget has run out and the contact's own
 // plane distance is the out-of-line dot product 0x431ef0 ((x + y) + z).
 // match-only DOT-CUT (dotrep1): stands in for the original's inline budget cut. The body is defined under
 // inline_depth(0) (collisionbody.h), so its one Dot site is always the out-of-line 0x431ef0.
-static inline void FUN_inline_StoreContactCall(scCollisionManager* p_buf, int& p_count, const sContact* p_src, const float* p_pos)
+static inline void StoreContactCall(scCollisionManager* p_buf, int& p_count, const sContact* p_src, const float* p_pos)
 {
 	p_buf->m_contacts[p_count] = *p_src;
 	sContact* c = &p_buf->m_contacts[p_count];
-	float d = FUN_inline_ContactDot(*(const Vector*) p_pos, c->m_unk0x0c);
+	float d = ContactDot(*(const Vector*) p_pos, c->m_unk0x0c);
 	((sContactSide*) &p_buf->m_contacts[p_count].m_unk0x4a)->Side = d > FUN_inline_DotCut(c->m_unk0x00, c->m_unk0x0c);
 }
 
@@ -372,7 +372,7 @@ int scShape::Intersect(scSphere& p_sphere)
 								break;
 							}
 							if ((int) hits.m_tris[i] > 0x10) {
-								FUN_inline_StoreContact(buf, *count, &hits.m_recsA[i], (const float*) &p_sphere);
+								StoreContact(buf, *count, &hits.m_recsA[i], (const float*) &p_sphere);
 								(*count)++;
 								added++;
 							}
@@ -384,7 +384,7 @@ int scShape::Intersect(scSphere& p_sphere)
 								break;
 							}
 							if ((int) hits.m_verts[i] > 0x20) {
-								FUN_inline_StoreContact(buf, *count, &hits.m_recsB[i], (const float*) &p_sphere);
+								StoreContact(buf, *count, &hits.m_recsB[i], (const float*) &p_sphere);
 								(*count)++;
 								added++;
 							}
@@ -397,7 +397,7 @@ int scShape::Intersect(scSphere& p_sphere)
 							}
 							if ((int) hits.m_edges[i].m_a > 0x20) {
 								if (hits.m_edges[i].ComputeDepthAndNormal(hits.m_box, &hits.m_recsC[i])) {
-									FUN_inline_StoreContactCall(buf, *count, &hits.m_recsC[i], (const float*) &p_sphere);
+									StoreContactCall(buf, *count, &hits.m_recsC[i], (const float*) &p_sphere);
 									(*count)++;
 								}
 								added++;
@@ -418,7 +418,7 @@ int scShape::Intersect(scSphere& p_sphere)
 
 // Removes the contacts that start on the "in front" side (bit 0 set) and have another contact
 // behind them whose normal opposes theirs.
-static inline float FUN_inline_NormalDot(const Vector& p_a, const Vector& p_b)
+static inline float NormalDot(const Vector& p_a, const Vector& p_b)
 {
 	return (p_a.m_z * p_b.m_z + p_b.m_x * p_a.m_x) + p_a.m_y * p_b.m_y;
 }
@@ -433,7 +433,7 @@ void scColl::RemoveSpuriousCollisions(sContact* p_contacts, int& p_count)
 			int n = p_count;
 			for (int j = 0; j < n; j++) {
 				if (!(p_contacts[j].m_unk0x4a & 1)) {
-					float dot = FUN_inline_NormalDot(normal, p_contacts[j].m_unk0x0c);
+					float dot = NormalDot(normal, p_contacts[j].m_unk0x0c);
 					if (dot < 0.0f) {
 						for (int k = i; k < p_count - 1; k++) {
 							p_contacts[k] = p_contacts[k + 1];
@@ -501,7 +501,7 @@ int scShape::Intersect(scOBox& p_box)
 								break;
 							}
 							if ((int) hits.m_tris[i] > 0x10) {
-								FUN_inline_StoreContact(buf, *count, &hits.m_recsA[i], (const float*) &p_box);
+								StoreContact(buf, *count, &hits.m_recsA[i], (const float*) &p_box);
 								(*count)++;
 								added++;
 							}
@@ -513,7 +513,7 @@ int scShape::Intersect(scOBox& p_box)
 								break;
 							}
 							if ((int) hits.m_verts[i] > 0x20) {
-								FUN_inline_StoreContact(buf, *count, &hits.m_recsB[i], (const float*) &p_box);
+								StoreContact(buf, *count, &hits.m_recsB[i], (const float*) &p_box);
 								(*count)++;
 								added++;
 							}
@@ -526,7 +526,7 @@ int scShape::Intersect(scOBox& p_box)
 							}
 							if ((int) hits.m_edges[i].m_a > 0x20) {
 								if (hits.m_edges[i].ComputeDepthAndNormal(hits.m_box, &hits.m_recsC[i])) {
-									FUN_inline_StoreContactCall(buf, *count, &hits.m_recsC[i], (const float*) &p_box);
+									StoreContactCall(buf, *count, &hits.m_recsC[i], (const float*) &p_box);
 									(*count)++;
 								}
 								added++;
@@ -576,7 +576,7 @@ int scShape::RayIntersect(const Vector& p_start, const Vector& p_dir, sUnk0x4d81
 }
 
 // The sphere around a segment that starts at p_start and runs p_length along p_dir.
-static inline void FUN_inline_SweepSphere(scSphere* p_sphere, const Vector* p_start, const Vector* p_dir, const scOBox* p_box)
+static inline void SweepSphere(scSphere* p_sphere, const Vector* p_start, const Vector* p_dir, const scOBox* p_box)
 {
 	p_sphere->m_centre = *p_start;
 	p_sphere->m_radius = p_box->m_half.m_x * 0.5f;
@@ -642,7 +642,7 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 
 	if (m_unk0x04 != 0) {
 		scSphere probe;
-		FUN_inline_SweepSphere(&probe, &p_box.m_centre, dir, &p_box);
+		SweepSphere(&probe, &p_box.m_centre, dir, &p_box);
 		if (m_unk0x04->Intersect(probe) && m_unk0x04->m_mesh.RayIntersect(*(const Vector*) box, sweep, *(sUnk0x4d81b0*) &p_out)) {
 			return 1;
 		}

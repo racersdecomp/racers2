@@ -108,14 +108,10 @@ inline void sFxPool::Init(cFxClient* p_data, int p_stride, int p_count)
 
 // The boulder's name buffer is read through an accessor too (fx35): more candidate sites after the pools move the
 // pools' nested inline shares (I7).
-static inline char* FUN_inline_Str(String24& p_s)
-{
-	return p_s.m_name;
-}
 
 // The voice is passed by reference (crp1): the virtual call then goes through a copy of the call result in ecx while
 // the member store reads eax (CRP-1, notes/workers/crp1.md).
-static inline void FUN_inline_SetVoice(cSoundVoice* const& p_voice, int p_value)
+static inline void SetVoiceFlags(cSoundVoice* const& p_voice, int p_value)
 {
 	p_voice->SetFlags(p_value);
 }
@@ -180,7 +176,7 @@ void cExplosionManager::Initialise()
 		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 		for (i = 0; i < 0x20; i++) {
 			cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_explosionSmokingDebris.FUN_00473b30(i);
-			sprintf(FUN_inline_Str(ExplosionObjectGM.m_head.m_name), "Explosion Boulder %d", i);
+			sprintf(ExplosionObjectGM.m_head.m_name.GetString(), "Explosion Boulder %d", i);
 			item->m_host = new cBoulderObject(8, (sGeneralMobileDesc*) &ExplosionObjectGM);
 			item->GetHost()->InitialiseObject();
 			cObjectControl& flags = item->GetHost()->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
@@ -190,7 +186,7 @@ void cExplosionManager::Initialise()
 			sInitSoundEffect sound(SoundName, SoundFileName, ExplosionObjectGM.m_head.m_name);
 			sm->SfxAddSound((sInitSoundEffect*) &sound, item->GetHost(), 0);
 			item->m_sound = sm->SfxGetSound(item->GetHost(), &SoundName);
-			FUN_inline_SetVoice(item->m_sound, 0x180);
+			SetVoiceFlags(item->m_sound, 0x180);
 			item->m_sound->SetObjectDistances(150.0f, 250.0f);
 		}
 

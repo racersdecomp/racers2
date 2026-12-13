@@ -24,7 +24,7 @@ cRegisterMapMarker g_mapMarkerFactory = cRegisterMapMarker("cMapMarker");
 cObjectFactory* g_unk0x53fb90 = &g_mapMarkerFactory;
 
 // Distance between two points (the callers have already dropped the heights: ground-plane distance).
-static inline float FUN_inline_Distance(const Vector& p_a, const Vector& p_b)
+static inline float GroundDistance(const Vector& p_a, const Vector& p_b)
 {
 	Vector d = p_a;
 	d -= p_b;
@@ -33,7 +33,7 @@ static inline float FUN_inline_Distance(const Vector& p_a, const Vector& p_b)
 }
 
 // Whether all four marker slots are filled.
-static inline int FUN_inline_AllFound(cMapMarker** p_markers)
+static inline int AllFound(cMapMarker** p_markers)
 {
 	for (int i = 0; i < 4; i++) {
 		if (p_markers[i] == 0) {
@@ -61,7 +61,7 @@ void cHUDManager::CalcMapParameters()
 			markers[marker->m_index - 1] = marker;
 		}
 
-	} while (n < 20 && !FUN_inline_AllFound(markers));
+	} while (n < 20 && !AllFound(markers));
 
 	Vector a;
 	Vector b;
@@ -97,8 +97,8 @@ void cHUDManager::CalcMapParameters()
 	c.m_y = 0.0f;
 	m_origin.m_x = a.m_x;
 	m_origin.m_y = a.m_z;
-	float lenBC = FUN_inline_Distance(c, b);
-	float lenAB = FUN_inline_Distance(a, b);
+	float lenBC = GroundDistance(c, b);
+	float lenAB = GroundDistance(a, b);
 	float dx = c.m_x - a.m_x;
 	float dz = c.m_z - a.m_z;
 	float inv = 1.0f / (dz * dz + dx * dx);

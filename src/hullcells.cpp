@@ -194,8 +194,8 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 }
 
 // Twins of 0x50a810 / 0x50a710 that 0x50a110 expands (match-only: file-local copies, the
-// out-of-line members stay; FUN_inline_InsertSortedArray expands them).
-static inline void FUN_inline_TriAppend(sTriCell* p_cell, unsigned short* p_src, int p_count, sTriNode** p_cursor)
+// out-of-line members stay; InsertSortedArrayBody expands them).
+static inline void TriAppend(sTriCell* p_cell, unsigned short* p_src, int p_count, sTriNode** p_cursor)
 {
 	unsigned int oldNext = (*p_cursor)->m_next;
 	(*p_cursor)->m_next = (unsigned short) p_cell->m_unk0x0c;
@@ -217,7 +217,7 @@ static inline void FUN_inline_TriAppend(sTriCell* p_cell, unsigned short* p_src,
 	p_cell->m_unk0x0c++;
 }
 
-static inline int FUN_inline_TriInsert(sTriCell* p_cell, int p_id, sTriNode** p_cursor)
+static inline int TriInsert(sTriCell* p_cell, int p_id, sTriNode** p_cursor)
 {
 	if (p_cell->m_unk0x0c == 0) {
 		if (p_cell->m_unk0x10 <= 0) {
@@ -270,7 +270,7 @@ static inline int FUN_inline_TriInsert(sTriCell* p_cell, int p_id, sTriNode** p_
 // is a set (m_unk0x14). `last` in the insert is uninitialised when a search reaches the end of the
 // list at once (HAZARD of the original, kept). The body of sTriCell::InsertSortedArray, expanded by it (0x50a110)
 // and by the 0x50a300 wrapper (the one caller that inlines it in the original).
-static inline void FUN_inline_InsertSortedArray(sTriCell* p_cell, unsigned short* p_items, int p_count)
+static inline void InsertSortedArrayBody(sTriCell* p_cell, unsigned short* p_items, int p_count)
 {
 	if (p_cell->m_unk0x0c + p_count > p_cell->m_unk0x10) {
 		p_count = p_cell->m_unk0x10 - p_cell->m_unk0x0c;
@@ -286,13 +286,13 @@ static inline void FUN_inline_InsertSortedArray(sTriCell* p_cell, unsigned short
 	sTriNode* cursor;
 	if (p_cell->m_unk0x0c == 0) {
 		cursor = (sTriNode*) p_cell;
-		FUN_inline_TriAppend(p_cell, p_items, p_count, &cursor);
+		TriAppend(p_cell, p_items, p_count, &cursor);
 	}
 	else {
 		cursor = (sTriNode*) p_cell;
 		unsigned short* items = p_items;
 		for (int remaining = p_count; remaining > 0; remaining--) {
-			FUN_inline_TriInsert(p_cell, *items, &cursor);
+			TriInsert(p_cell, *items, &cursor);
 			items++;
 		}
 	}
@@ -301,7 +301,7 @@ static inline void FUN_inline_InsertSortedArray(sTriCell* p_cell, unsigned short
 // FUNCTION: LEGORACERS2 0x50a110
 void sTriCell::InsertSortedArray(unsigned short* p_items, int p_count)
 {
-	FUN_inline_InsertSortedArray(this, p_items, p_count);
+	InsertSortedArrayBody(this, p_items, p_count);
 }
 
 // Resets the queue and pushes the root node (node 0, scale 1) at p_a, p_b, p_c.
@@ -331,11 +331,11 @@ sNodeEntry* sNodeQueue::FUN_0050a2e0()
 // FUNCTION: LEGORACERS2 0x50a300
 void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell)
 {
-	FUN_inline_InsertSortedArray(p_cell, p_items + 1, *p_items);
+	InsertSortedArrayBody(p_cell, p_items + 1, *p_items);
 }
 
 // Which children of a node at p_pos can reach the box: the two-axis twin of FUN_0050ab60.
-static inline int FUN_inline_Mask2D(const Vector& p_pos, float p_min1, float p_min2, float p_max1, float p_max2)
+static inline int ChildMask2D(const Vector& p_pos, float p_min1, float p_min2, float p_max1, float p_max2)
 {
 	int mask = 0x1f;
 	if (p_pos.m_x < p_min1) {
@@ -379,7 +379,7 @@ int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_m
 				return 1;
 			}
 
-			unsigned int mask = FUN_inline_Mask2D(e->m_pos, p_min1, p_min2, p_max1, p_max2);
+			unsigned int mask = ChildMask2D(e->m_pos, p_min1, p_min2, p_max1, p_max2);
 
 			unsigned int hit = bits;
 			unsigned int visit = mask & hit;
@@ -504,7 +504,7 @@ sNodeEntry* sNodeQueue::FUN_0050a890()
 }
 
 // Child cell origin: base + k * offset.
-static inline void FUN_inline_HcAddScaled(Vector* p_out, const Vector* p_off, float p_k, const float* p_base)
+static inline void HcAddScaled(Vector* p_out, const Vector* p_off, float p_k, const float* p_base)
 {
 	p_out->m_x = p_k * p_off->m_x + p_base[0];
 	p_out->m_y = p_k * p_off->m_y + p_base[1];
@@ -549,7 +549,7 @@ int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_m
 				for (int k = 8; k != 0; k--) {
 					if (hit & bit) {
 						if (both & bit) {
-							FUN_inline_HcAddScaled(&out->m_pos, off, factor, pos);
+							HcAddScaled(&out->m_pos, off, factor, pos);
 							out->m_scale = (unsigned short) scale;
 							out->m_node = *child + e8->m_node;
 							out = FUN_inline_Advance(&g_unk0x6ff540);

@@ -10,6 +10,7 @@ struct String24 {
 	String24();                   // 0x4a2170: clear
 	String24(const char* p_name); // 0x4a2130: clear and copy
 
+	char* GetString() { return m_name; } // op63: was effectspawner.cpp's file-local accessor. UNSURE-NAME
 	int FUN_inline_Equals(const String24* p_other) const
 	{
 		for (int i = 0; i < 0x18; i++) {

@@ -30,7 +30,7 @@ scOBox::scOBox()
 	m_half = zeroB;
 }
 
-static inline float FUN_inline_BoxDot(const Vector& p_a, const Vector& p_b)
+static inline float BoxDot(const Vector& p_a, const Vector& p_b)
 {
 	return p_a.m_x * p_b.m_x + p_a.m_y * p_b.m_y + p_a.m_z * p_b.m_z;
 }
@@ -39,9 +39,9 @@ static inline float FUN_inline_BoxDot(const Vector& p_a, const Vector& p_b)
 void scOBox::FUN_00505370(float* p_dir, float* p_out)
 {
 	Vector* dir = (Vector*) p_dir;
-	float proj0 = FUN_inline_BoxDot(*dir, m_axis[0]);
-	float proj1 = FUN_inline_BoxDot(*dir, m_axis[1]);
-	float proj2 = FUN_inline_BoxDot(*dir, m_axis[2]);
+	float proj0 = BoxDot(*dir, m_axis[0]);
+	float proj1 = BoxDot(*dir, m_axis[1]);
+	float proj2 = BoxDot(*dir, m_axis[2]);
 
 	if (proj0 < -0.05f) {
 		proj0 = m_half.m_x;
@@ -88,9 +88,9 @@ void scOBox::FUN_00505370(float* p_dir, float* p_out)
 void scOBox::FindMax(const Vector& p_dir, Vector* p_out) const
 {
 	const Vector* dir = &p_dir;
-	float proj0 = FUN_inline_BoxDot(*dir, m_axis[0]);
-	float proj1 = FUN_inline_BoxDot(*dir, m_axis[1]);
-	float proj2 = FUN_inline_BoxDot(*dir, m_axis[2]);
+	float proj0 = BoxDot(*dir, m_axis[0]);
+	float proj1 = BoxDot(*dir, m_axis[1]);
+	float proj2 = BoxDot(*dir, m_axis[2]);
 
 	if (proj0 < -0.05f) {
 		proj0 = -m_half.m_x;

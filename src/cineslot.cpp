@@ -484,7 +484,7 @@ void cCinematicOperator::UpdateCamTargetPosition(float p_dt)
 }
 
 // Nonzero when the offset is not (near) zero.
-static inline int FUN_inline_CineMoving(const Vector& p_v)
+static inline int CineMoving(const Vector& p_v)
 {
 	if (FUN_inline_AbsBits(-p_v.m_x) <= 0.0001f) {
 		if (FUN_inline_AbsBits(-p_v.m_y) <= 0.0001f) {
@@ -502,12 +502,12 @@ void cCinematicOperator::InitializeCamTargetPosition()
 	if (m_entry.m_unk0x34 != 0) {
 		m_unk0xa0 = *m_entry.m_unk0x34->GetPos();
 		m_unk0xb8 = m_entry.m_unk0x38;
-		m_unk0xbc = FUN_inline_CineMoving(m_entry.m_unk0x3c);
+		m_unk0xbc = CineMoving(m_entry.m_unk0x3c);
 	}
 }
 
 // out = fwd * z + up * y + side * x, accumulated in that order (the original's x87 grouping).
-static inline void FUN_inline_CineBasis(Vector& p_out, const Vector& p_side, const Vector& p_up, const Vector& p_fwd, float p_x, float p_y, float p_z)
+static inline void CineBasis(Vector& p_out, const Vector& p_side, const Vector& p_up, const Vector& p_fwd, float p_x, float p_y, float p_z)
 {
 	p_out.m_x = p_z * p_fwd.m_x;
 	p_out.m_y = p_z * p_fwd.m_y;
@@ -557,7 +557,7 @@ void cCinematicOperator::GetObjectBoundCameraPosition(Vector& p_out, float p_dt)
 		Vector t;
 		Vector side(m->m_m[0][0], m->m_m[1][0], m->m_m[2][0]);
 		Vector up(m->m_m[0][1], m->m_m[1][1], m->m_m[2][1]);
-		FUN_inline_CineBasis(t, side, up, *v, m_unk0xc0.m_x, m_unk0xc0.m_y, m_unk0xc0.m_z);
+		CineBasis(t, side, up, *v, m_unk0xc0.m_x, m_unk0xc0.m_y, m_unk0xc0.m_z);
 		p_out.m_x = t.m_x + p_out.m_x;
 		p_out.m_y = t.m_y + p_out.m_y;
 		p_out.m_z = t.m_z + p_out.m_z;

@@ -1492,7 +1492,7 @@ int FUN_004dabe0(const char* p_haystack, const char* p_needle, int* p_out)
 
 // Pixels of mip level p_level (0x4dac90's eight level lookups: each expansion has its own `offset`,
 // which is what gives the original's slot order; written out by hand they were one 4 x 8-reference group).
-static inline unsigned char* FUN_inline_TgaLevel(const cTGABitmap* p_image, int p_level)
+static inline unsigned char* TgaLevel(const cTGABitmap* p_image, int p_level)
 {
 	int bytes = p_image->GetBitsPerPixel() >> 3;
 	unsigned char* data;
@@ -1523,9 +1523,9 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 	switch (depth) {
 	case 8:
 		for (y = 0; y < height; y++) {
-			unsigned char* src = FUN_inline_TgaLevel(p_image, p_level - 1);
+			unsigned char* src = TgaLevel(p_image, p_level - 1);
 			src += (y << 1) * srcWidth;
-			unsigned char* lvl = FUN_inline_TgaLevel(p_image, p_level);
+			unsigned char* lvl = TgaLevel(p_image, p_level);
 			unsigned char* dst = lvl + y * width;
 			const sMipColour* palette = (const sMipColour*) p_image->GetPalette();
 			for (x = width; x > 0; x--) {
@@ -1545,8 +1545,8 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 		break;
 	case 16:
 		for (y = 0; y < height; y++) {
-			unsigned short* src = (unsigned short*) (FUN_inline_TgaLevel(p_image, p_level - 1) + y * srcWidth * 4);
-			unsigned short* dst = (unsigned short*) (FUN_inline_TgaLevel(p_image, p_level) + y * width * 2);
+			unsigned short* src = (unsigned short*) (TgaLevel(p_image, p_level - 1) + y * srcWidth * 4);
+			unsigned short* dst = (unsigned short*) (TgaLevel(p_image, p_level) + y * width * 2);
 			for (x = width; x > 0; x--) {
 				unsigned short c0 = src[0];
 				unsigned short c1 = src[1];
@@ -1562,8 +1562,8 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 		break;
 	case 24:
 		for (y = 0; y < height; y++) {
-			unsigned char* src = FUN_inline_TgaLevel(p_image, p_level - 1) + y * srcWidth * 6;
-			unsigned char* dst = FUN_inline_TgaLevel(p_image, p_level) + y * width * 3;
+			unsigned char* src = TgaLevel(p_image, p_level - 1) + y * srcWidth * 6;
+			unsigned char* dst = TgaLevel(p_image, p_level) + y * width * 3;
 			for (x = width; x > 0; x--) {
 				unsigned int c0 = *(unsigned int*) src;
 				unsigned int c1 = *(unsigned int*) (src + 3);
@@ -1578,8 +1578,8 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 		break;
 	case 32:
 		for (y = 0; y < height; y++) {
-			unsigned int* src = (unsigned int*) (FUN_inline_TgaLevel(p_image, p_level - 1) + y * srcWidth * 8);
-			unsigned int* dst = (unsigned int*) (FUN_inline_TgaLevel(p_image, p_level) + y * width * 4);
+			unsigned int* src = (unsigned int*) (TgaLevel(p_image, p_level - 1) + y * srcWidth * 8);
+			unsigned int* dst = (unsigned int*) (TgaLevel(p_image, p_level) + y * width * 4);
 			for (x = width; x > 0; x--) {
 				unsigned int c0 = src[0];
 				unsigned int c1 = src[1];
@@ -1622,13 +1622,13 @@ unsigned char cDisplay::FUN_004db5c0(const unsigned char* p_palette, sMipColour 
 }
 
 // Height of a palettised pixel for the normal map: its brightness, 0..1.
-static inline float FUN_inline_PaletteHeight(const unsigned char* p_palette, unsigned int p_index)
+static inline float PaletteHeight(const unsigned char* p_palette, unsigned int p_index)
 {
 	return (float) (p_palette[p_index * 4 + 2] + p_palette[p_index * 4 + 1] + p_palette[p_index * 4]) * 0.0013071897f;
 }
 
 // Height of a 32-bit pixel for the normal map: its alpha, 0..1.
-static inline float FUN_inline_AlphaHeight(const unsigned char* p_pixel)
+static inline float AlphaHeight(const unsigned char* p_pixel)
 {
 	return (float) p_pixel[3] * 0.003921569f;
 }
@@ -1661,17 +1661,17 @@ int cDisplay::CreateNormalMap(const char* p_name, cTGABitmap* p_image)
 			if (p_image->GetBitsPerPixel() == 8) {
 				const unsigned char* pixels = p_image->GetMipMapData(0);
 				unsigned int c = pixels[y * width + x];
-				h = FUN_inline_PaletteHeight(palette, c);
+				h = PaletteHeight(palette, c);
 				c = pixels[y * width + x + 1];
-				right = FUN_inline_PaletteHeight(palette, c);
+				right = PaletteHeight(palette, c);
 				c = (p_image->GetData() + ((y + 1) % height) * width)[x];
-				down = FUN_inline_PaletteHeight(palette, c);
+				down = PaletteHeight(palette, c);
 			}
 			else if (p_image->GetBitsPerPixel() == 32) {
 				const unsigned char* pixels = p_image->GetMipMapData(0);
-				h = FUN_inline_AlphaHeight(&pixels[(y * width + x) * 4]);
-				right = FUN_inline_AlphaHeight(&pixels[((x + 1) % width + y * width) * 4]);
-				down = FUN_inline_AlphaHeight(&p_image->m_data[(((y + 1) % height) * width + x) * 4]);
+				h = AlphaHeight(&pixels[(y * width + x) * 4]);
+				right = AlphaHeight(&pixels[((x + 1) % width + y * width) * 4]);
+				down = AlphaHeight(&p_image->m_data[(((y + 1) % height) * width + x) * 4]);
 			}
 
 			// The height gradient and the normal are small aggregates in the original: their frame

@@ -1207,7 +1207,7 @@ const float g_unk0x530750 = 0.2f;
 
 
 // The chase offset of the arrow in front of the camera for the three camera settings.
-static inline void FUN_inline_ChaseOffset(Vector* p_offset, int p_setting)
+static inline void ChaseOffset(Vector* p_offset, int p_setting)
 {
 	switch (p_setting) {
 	case 2:
@@ -1351,7 +1351,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	int state = m_arrowMode;
 	if (state == 0) {
 		bobSize = g_unk0x53074c;
-		FUN_inline_ChaseOffset(&arrowPos, gpRaceData->m_splitMode);
+		ChaseOffset(&arrowPos, gpRaceData->m_splitMode);
 		if (g_unk0x554470->m_pCheatDetector->m_active & 0x400) {
 			arrowPos.FUN_inline_Set(camMatrix.m_m[0][2], 0.0f, camMatrix.m_m[2][2]);
 			if (gpRaceData->m_unk0x00 == 1) {
@@ -1435,7 +1435,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			view += goal;
 		}
 		else {
-			FUN_inline_ChaseOffset(&view, gpRaceData->m_splitMode);
+			ChaseOffset(&view, gpRaceData->m_splitMode);
 			view *= camMatrix;
 			float vx0 = view.m_x;
 			view.m_x = camPos.m_x + vx0;

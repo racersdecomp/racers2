@@ -332,7 +332,7 @@ void cBonusAIObject::Following(float p_time)
 
 // The first point is copied into a local inside the helper (the original loads its three words before
 // storing them; a by-value parameter interleaves the loads and stores).
-static inline float FUN_inline_DistSq(const Vector* p_a, Vector* p_b)
+static inline float DistanceSq(const Vector* p_a, Vector* p_b)
 {
 	Vector a = *p_a;
 	float dx = a.m_x - p_b->m_x;
@@ -348,7 +348,7 @@ void cBonusAIObject::ChaseStuff()
 		m_target = (cAtomPhysics*) gpRaceData->m_players[0]->GetCurrentMobile()->cObject::m_pPhysicsObject;
 		Vector* target = m_target->GetPos();
 		Vector toTarget;
-		if (FUN_inline_DistSq(m_car->GetPos(), target) <= m_radiusSq) {
+		if (DistanceSq(m_car->GetPos(), target) <= m_radiusSq) {
 			Matrix* matrix = m_car->GetMatrix();
 			Vector fwd;
 			float fx = matrix->m_m[0][2];

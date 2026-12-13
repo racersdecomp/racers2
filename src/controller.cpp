@@ -462,7 +462,7 @@ int cControlInterface::PollInputDevices(int p_force)
 }
 
 // Key ramp on an axis towards +1 / -1.
-static inline void FUN_inline_RampUp(float* p_axis, float p_step)
+static inline void RampUp(float* p_axis, float p_step)
 {
 	float v = p_step + *p_axis;
 	if (v >= 1.0f) {
@@ -471,7 +471,7 @@ static inline void FUN_inline_RampUp(float* p_axis, float p_step)
 	*p_axis = v;
 }
 
-static inline void FUN_inline_RampDown(float* p_axis, float p_step)
+static inline void RampDown(float* p_axis, float p_step)
 {
 	float v = *p_axis - p_step;
 	if (v <= -1.0f) {
@@ -584,7 +584,7 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 						value[binding->m_targetIndex] = 1.0f;
 					}
 					else {
-						FUN_inline_RampUp(&value[binding->m_targetIndex], rampStep);
+						RampUp(&value[binding->m_targetIndex], rampStep);
 					}
 				}
 				else if (v <= -0.5f) {
@@ -593,7 +593,7 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 						value[binding->m_targetIndex] = -1.0f;
 					}
 					else {
-						FUN_inline_RampDown(&value[binding->m_targetIndex], rampStep);
+						RampDown(&value[binding->m_targetIndex], rampStep);
 					}
 				}
 				break;
@@ -625,7 +625,7 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 						value[binding->m_targetIndex] = -1.0f;
 					}
 					else {
-						FUN_inline_RampDown(&value[binding->m_targetIndex], rampStep);
+						RampDown(&value[binding->m_targetIndex], rampStep);
 					}
 				}
 			}
@@ -648,7 +648,7 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 						value[binding->m_targetIndex] = 1.0f;
 					}
 					else {
-						FUN_inline_RampUp(&value[binding->m_targetIndex], rampStep);
+						RampUp(&value[binding->m_targetIndex], rampStep);
 					}
 				}
 			}
@@ -665,7 +665,7 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 						value[binding->m_targetIndex] = -1.0f;
 					}
 					else {
-						FUN_inline_RampDown(&value[binding->m_targetIndex], rampStep);
+						RampDown(&value[binding->m_targetIndex], rampStep);
 					}
 				}
 				break;
@@ -677,7 +677,7 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 						value[binding->m_targetIndex] = 1.0f;
 					}
 					else {
-						FUN_inline_RampUp(&value[binding->m_targetIndex], rampStep);
+						RampUp(&value[binding->m_targetIndex], rampStep);
 					}
 				}
 				break;

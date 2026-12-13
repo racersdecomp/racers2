@@ -21,7 +21,7 @@
 // initialiser pairs of the globals below (compiler-generated, not annotated).
 
 // Sets the fade level: p_value counts up for slot 1 and down for the other slot.
-static inline void FUN_inline_SetFade(cUnk0x4c55f0* p_display, float p_value, int p_slot)
+static inline void SetRigFade(cUnk0x4c55f0* p_display, float p_value, int p_slot)
 {
 	p_display->SetManualBlend(p_slot == 1 ? p_value : 1.0f - p_value);
 }
@@ -197,7 +197,7 @@ void cScriptActor::Update(float p_dt)
 	m_elapsed = p_dt + m_elapsed;
 
 	if (m_elapsed < g_unk0x5331b8) {
-		FUN_inline_SetFade(display, g_unk0x572b30 * m_elapsed, m_slot);
+		SetRigFade(display, g_unk0x572b30 * m_elapsed, m_slot);
 	} else if (m_elapsed < m_duration) {
 		display->StopAnim(m_slot);
 

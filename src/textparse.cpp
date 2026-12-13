@@ -85,7 +85,7 @@ int IsWhiteSpace(char p_c)
 
 // The trim loop's blank test goes through an inline wrapper: the original copies the character into
 // the wrapper's parameter slot and pushes that dword.
-static inline int FUN_inline_IsBlank(char p_c)
+static inline int IsBlankChar(char p_c)
 {
 	return IsWhiteSpace(p_c);
 }
@@ -157,7 +157,7 @@ void cAsciiParser::GetNextString(char*& p_pos, char* p_end, char* p_out, int p_k
 
 	p_out[n] = 0;
 	if (p_trim) {
-		while (n > 0 && FUN_inline_IsBlank(p_out[n - 1])) {
+		while (n > 0 && IsBlankChar(p_out[n - 1])) {
 			n--;
 			p_out[n] = 0;
 		}

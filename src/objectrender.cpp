@@ -177,7 +177,7 @@ void cObjectList::MoveRenderObjectsToSubFrame(float p_dt)
 
 
 // Resets the draw state, flushes one of the render group caches and restores the state.
-static inline void FUN_inline_FlushCache(int p_index)
+static inline void FlushCache(int p_index)
 {
 	cRenderer* display = gpRenderer;
 	display->SetRenderPipeline(0);
@@ -190,7 +190,7 @@ static inline void FUN_inline_FlushCache(int p_index)
 }
 
 // Sets the same sampler mode on texture stages 2, 1 and 0.
-static inline void FUN_inline_SetSamplers(int p_mode, int p_value)
+static inline void SetSamplers(int p_mode, int p_value)
 {
 	gpRenderer->SetStencilWriteOp(2, p_mode, p_value);
 	gpRenderer->SetStencilWriteOp(1, p_mode, p_value);
@@ -292,7 +292,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 					gpRenderer->SetStencilTestOp(7);
 					gpRenderer->SetStencilWriteOp(2, 1, 0);
 					firstObject->Render();
-					FUN_inline_FlushCache(1);
+					FlushCache(1);
 					gpRenderer->SetStencilBuffer(0);
 					gpRenderer->SetZBuffer(1);
 					drawn++;
@@ -316,11 +316,11 @@ void cObjectList::RenderAllObjects(float p_dt)
 					list++;
 				} while (list != end);
 
-				FUN_inline_FlushCache(1);
+				FlushCache(1);
 				gpRenderer->SyncDraw();
-				FUN_inline_FlushCache(2);
+				FlushCache(2);
 				gpRenderer->SyncDraw();
-				FUN_inline_FlushCache(0);
+				FlushCache(0);
 			}
 			else {
 				if (cApplication::GetApp()->DrawOverdrawMap()) {
@@ -352,11 +352,11 @@ void cObjectList::RenderAllObjects(float p_dt)
 				for (i = 0; i < 32; i++) {
 					quad.m_rect[0] = sVec2(0.0f, (float) i * 0.03125f);
 					quad.m_rect[1] = sVec2(0.02349624f, (float) (i + 1) * 0.03125f);
-					FUN_inline_SetSamplers(2, i);
+					SetSamplers(2, i);
 					gpRenderer->RenderOverlay(&quad, state);
 				}
 
-				FUN_inline_SetSamplers(0, i);
+				SetSamplers(0, i);
 
 				quad.m_rect[0] = sVec2(0.0f, 0.0f);
 				quad.m_rect[1] = sVec2(1.0f, 1.0f);

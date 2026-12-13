@@ -575,7 +575,7 @@ inline HRESULT cDisplay::FUN_inline_DrawGroup(cRenderGroup* p_call, cPrimitiveBu
 
 // A material's emissive colour and opacity as a byte colour (the wireframe overlay's colour override,
 // PS2 SetMaterialColourOverride(cRGBA)).
-static inline sColour4 FUN_inline_EmissiveColour(sUnk0x4c06d0* p_material)
+static inline sColour4 EmissiveColour(sUnk0x4c06d0* p_material)
 {
 	sMaterialColourValue emissive = p_material->m_emissive;
 	sColour4 colour;
@@ -617,7 +617,7 @@ void cDisplay::ProcessAndRenderGeometry(cRenderGroup& p_group)
 	if (p_group.GetEffects().m_wireframe) {
 		// Wireframe overlay in the material's emissive colour.
 		sUnk0x4c06d0* material = GetMaterial(p_group.m_material);
-		SetMaterialColourOverride(FUN_inline_EmissiveColour(material));
+		SetMaterialColourOverride(EmissiveColour(material));
 		SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
 		FUN_004dcf30(p_group);
 		FUN_004e1e60(-1);
@@ -1525,7 +1525,7 @@ static inline int FloatBits(float p_f)
 // parameters stay x87 variables in the caller (left, top and right on the FPU, bottom homed): that only happens with
 // computed arguments (a named local argument is folded, FR-13) and with this parameter order (bound last to first:
 // left, right, top, bottom are loaded in that order in the original). UNSURE: parameter order taken from the code.
-static inline void FUN_inline_SetQuadCorners(sBatchVertex* p_v, float p_bottom, float p_top, float p_right, float p_left)
+static inline void SetQuadCorners(sBatchVertex* p_v, float p_bottom, float p_top, float p_right, float p_left)
 {
 	p_v[0].m_x = p_left;
 	p_v[0].m_y = p_top;
@@ -1647,7 +1647,7 @@ void cDisplay::RenderParticle(cParticle& p_particle)
 	sBatchVertex* v = (sBatchVertex*) FUN_004df720();
 	int angle = p_particle.m_angle;
 	if (angle == 0) {
-		FUN_inline_SetQuadCorners(v, halfH + screen.m_y, screen.m_y - halfH, halfW + screen.m_x, screen.m_x - halfW);
+		SetQuadCorners(v, halfH + screen.m_y, screen.m_y - halfH, halfW + screen.m_x, screen.m_x - halfW);
 	}
 	else {
 		float sn = SineLookup(angle);

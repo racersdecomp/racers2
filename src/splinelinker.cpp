@@ -30,7 +30,7 @@ cSplineLinker::cSplineLinker(sSplineLinkerDesc* p_desc)
 }
 
 // Whether a name is set (differs from the empty name).
-static inline int FUN_inline_IsNamed(const String24* p_name)
+static inline int IsNameSet(const String24* p_name)
 {
 	String24 empty(g_unk0x553888);
 	return !p_name->FUN_inline_Equals(&empty);
@@ -43,7 +43,7 @@ void cSplineLinker::InitialiseObject()
 	m_name = *(String24*) &m_desc->m_placement;
 	m_targetName = *(String24*) ((char*) m_desc + 0x4c);
 	{
-		if (FUN_inline_IsNamed(&m_name)) {
+		if (IsNameSet(&m_name)) {
 			m_spline = (cSplineObject*) cObject::GetcObject(m_name, 1, 0);
 		} else {
 			m_unk0x9c |= 0x80;
@@ -51,7 +51,7 @@ void cSplineLinker::InitialiseObject()
 	}
 
 	{
-		if (FUN_inline_IsNamed(&m_targetName)) {
+		if (IsNameSet(&m_targetName)) {
 			cObject* target = cObject::GetcObject(m_targetName, 1, 0);
 			m_target = (cGeneralMobile*) target;
 			FUN_inline_SyncBody(target->m_pPhysicsObject);

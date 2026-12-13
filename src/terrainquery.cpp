@@ -116,7 +116,7 @@ Vector cTerrain2::GetPmax() const
 // normal (both in world space); returns 1, or 0 (p_a the point itself, p_b up) off the terrain or
 // over a hole.
 // Back from the terrain's local frame: rotate the point and the normal, move the point.
-static inline void FUN_inline_ToWorld(cTerrain2* terrain, Vector* p_a, Vector* p_b)
+static inline void TerrainToWorld(cTerrain2* terrain, Vector* p_a, Vector* p_b)
 {
 	*p_a *= *terrain->cObject::m_pPhysicsObject->GetMatrix();
 	*p_a += *terrain->cObject::m_pPhysicsObject->GetPos();
@@ -140,7 +140,7 @@ int cTerrain2::GetSupportPoint(const Vector& p_pos, Vector& p_a, Vector& p_b)
 	if (!terrain->GetTerrainCoverage(pos, 0.0f, xMin, zMin, xMax, zMax)) {
 		p_a = pos;
 		p_b = Vector(0.0f, 1.0f, 0.0f);
-		FUN_inline_ToWorld(terrain, &p_a, &p_b);
+		TerrainToWorld(terrain, &p_a, &p_b);
 		return 0;
 	}
 
@@ -164,7 +164,7 @@ int cTerrain2::GetSupportPoint(const Vector& p_pos, Vector& p_a, Vector& p_b)
 	if (points[3]->m_flags & 1) {
 		p_a = pos;
 		p_b = Vector(0.0f, 1.0f, 0.0f);
-		FUN_inline_ToWorld(terrain, &p_a, &p_b);
+		TerrainToWorld(terrain, &p_a, &p_b);
 		return 0;
 	}
 
@@ -196,7 +196,7 @@ int cTerrain2::GetSupportPoint(const Vector& p_pos, Vector& p_a, Vector& p_b)
 	p_a.AddScaled(up, (n.Dot(verts[0]) - pos.Dot(n)) / ny);
 	n.Normalise();
 	p_b = n;
-	FUN_inline_ToWorld(terrain, &p_a, &p_b);
+	TerrainToWorld(terrain, &p_a, &p_b);
 	return 1;
 }
 

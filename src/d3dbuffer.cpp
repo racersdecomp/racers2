@@ -446,7 +446,7 @@ void cD3DPrimitiveBuffer::FUN_004e9f20()
 }
 
 // Locks the first p_count 16-bit indices of a Direct3D index buffer.
-static inline int FUN_inline_LockIndices(IDirect3DIndexBuffer8* p_buffer, int p_count, unsigned char** p_data)
+static inline int LockIndexBuffer(IDirect3DIndexBuffer8* p_buffer, int p_count, unsigned char** p_data)
 {
 	return p_buffer->Lock(0, p_count * 2, p_data, 0);
 }
@@ -456,7 +456,7 @@ void cD3DPrimitiveBuffer::FUN_004e9f40()
 {
 	unsigned char* data;
 
-	if (!FUN_inline_LockIndices(m_buffer, m_maxIndices, &data)) {
+	if (!LockIndexBuffer(m_buffer, m_maxIndices, &data)) {
 		const void* src = m_vertexIndices;
 		MemCopy(data, src, m_maxIndices * 2);
 		m_buffer->Unlock();

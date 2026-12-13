@@ -43,7 +43,7 @@ inline Vector FUN_inline_Add(const Vector* p_a, const Vector* p_b)
 	return result;
 }
 
-static inline void FUN_inline_Draw(cRenderer* p_renderer, cRenderObject* p_inst, cRenderGroup* p_mesh, int p_light)
+static inline void DrawMesh(cRenderer* p_renderer, cRenderObject* p_inst, cRenderGroup* p_mesh, int p_light)
 {
 	p_renderer->m_caches[0]->Add(0, p_inst, p_mesh, p_light);
 }
@@ -89,12 +89,12 @@ void cModel::Render(cRenderObject& p_inst)
 			for (; mesh < end; mesh++, offset++) {
 				pos = inst->FUN_inline_Offset(offset);
 				int light = gpRenderer->GetZOrder(gpCurrentCamera->GetZOrder(&pos));
-				FUN_inline_Draw(gpRenderer, &p_inst, mesh, light);
+				DrawMesh(gpRenderer, &p_inst, mesh, light);
 			}
 		}
 		else {
 			for (; mesh < end; mesh++) {
-				FUN_inline_Draw(gpRenderer, &p_inst, mesh, unk);
+				DrawMesh(gpRenderer, &p_inst, mesh, unk);
 			}
 		}
 	}
@@ -104,7 +104,7 @@ void cModel::Render(cRenderObject& p_inst)
 
 		for (; mesh < end; mesh++) {
 			if (gpRenderer->GetMaterial(mesh->m_material)->m_transparencyType) {
-				FUN_inline_Draw(gpRenderer, &p_inst, mesh, unk);
+				DrawMesh(gpRenderer, &p_inst, mesh, unk);
 			}
 			else {
 				cTextureBlend* layer = mesh->FUN_inline_GetLayers()->FUN_004dede0(0);
@@ -638,7 +638,7 @@ inline void cModel::FUN_inline_SetBounds(const sModelBoundsRecord& p_box, float 
 // The lowest channel (0..3) no layer uses; raises the channel count to cover it.
 // The vertex buffer is passed by reference (crp1): the virtual call then goes through a copy of the call result in
 // ecx while the member store reads eax (CRP-1, notes/workers/crp1.md).
-static inline void FUN_inline_FillVertices(cVertexBuffer* const& p_buffer, sModelVertexHeader* p_header)
+static inline void FillVertices(cVertexBuffer* const& p_buffer, sModelVertexHeader* p_header)
 {
 	p_buffer->AddVertices(*(cSourceVertexBuffer*) p_header, 0); // sModelVertexHeader: a view of PS2 cSourceVertexBuffer
 }
@@ -867,7 +867,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 					sModelVertexHeader* vh = &header;
 					local84 += vh->m_count;
 					mesh->m_pVertexBuffer = gpRenderer->CreateVertexBuffer(header.m_flags | format, header.m_count, (signed char) mesh->m_layers.m_numCoords, unique);
-					FUN_inline_FillVertices(mesh->m_pVertexBuffer, &header);
+					FillVertices(mesh->m_pVertexBuffer, &header);
 					mm = cMemorySystem::GetMemorySys();
 					mm->FreeMemory(header.m_data);
 				}

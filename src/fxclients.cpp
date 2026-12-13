@@ -451,7 +451,7 @@ void cExplosionBlastRing::Render()
 }
 
 // The zero colour as a packed value: one by-value temporary per use (the orig builds it twice, in p_a's slot).
-static inline unsigned int FUN_inline_FxZeroColor()
+static inline unsigned int FxZeroColor()
 {
 	cRGBA c(0, 0, 0, 0);
 	return *(unsigned int*) &c;
@@ -484,7 +484,7 @@ void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, fl
 	m_unk0xab0 = step;
 	m_unk0xab4 = p_f << 16;
 	m_unk0xab8 = (int) p_g;
-	if (*(unsigned int*) &p_col1 == FUN_inline_FxZeroColor() && *(unsigned int*) &p_col2 == FUN_inline_FxZeroColor()) {
+	if (*(unsigned int*) &p_col1 == FxZeroColor() && *(unsigned int*) &p_col2 == FxZeroColor()) {
 		cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 		int n = FloatToInt((rf->FUN_inline_Next() - 1.0f) * 4.0f);
 		switch (n) {

@@ -542,7 +542,7 @@ void cShockwaveParticles::Render(Vector& p_pos)
 }
 
 // The node offset update of 0x48b330.
-static inline void FUN_inline_SparkMove(Vector* p_v, const Vector& p_d)
+static inline void SparkMove(Vector* p_v, const Vector& p_d)
 {
 	p_v->m_x = p_d.m_x + p_v->m_x;
 	p_v->m_y = p_d.m_y + p_v->m_y;
@@ -559,7 +559,7 @@ void cShockwaveParticles::RenderDirectly(void* p_a)
 		gpRenderer->SetRenderPipeline(5);
 		gpRenderer->SetupParticleRendering(m_tex, (*node)->m_transparency, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 		for (int i = 0; i < m_count; i++, node++) {
-			FUN_inline_SparkMove(&(*node)->m_position, delta);
+			SparkMove(&(*node)->m_position, delta);
 			gpRenderer->RenderParticle(**node);
 		}
 
