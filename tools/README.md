@@ -219,7 +219,8 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `x87why.py` - one verdict per x87 residue site: which settled rule explains it and what the lever is.
 
 
-### layout / frame / statics  (7)
+### layout / frame / statics  (8)
+- `foldpins.py` - pin identical-code fold groups to a stable alias name (`--write`); `--check` (precheck "foldpins") fails on a pin whose symbol is gone or moved.
 - `foldsyms.py` - annotate ICF-folded library bodies from the link's PDB.
 - `framescan.py` - list non-exact functions whose stack FRAME differs from the original's.
 - `initpairs.py` - pair compiler-generated functions with no source line (same hook, after `staticpairs`).
@@ -414,7 +415,6 @@ to `tools/attic/`. Data files that went with them are at the end.
 - `fanout.py` - find x87 fan-out copies the original has and ours lacks. - notes: workers/shp16.md
 - `fetch_toolchain.py` - install the build toolchain under `tools/` from its original public sources. - notes: queue.md; state_of_the_art.md; scratch_keep/al1/scratch-al1/sota_head.md
 - `fixhistory.py` - mine git history for small source edits that produced a byte-matching function. - notes: INDEX.md; match_cookbook.md; queue.md
-- `foldpins.py` - pin identical-code fold groups to a stable alias name. - notes: layout_plan.md; layout_rules.md; queue.md
 - `fpfold.py` - list functions whose float CONSTANT arithmetic differs from the original's. - notes: research_cycle.md; state_of_the_art.md; x87_census.md
 - `fpforce.py` - x87 residency what-if: force the residency test to reject/accept the K-th candidate, then score. - notes: state_of_the_art.md; x87_census.md; classes/cWaterFall.md
 - `fporder.py` - x87 expression audit: does our function compute the same FP expressions, in the same association, as the original? - notes: big_brief.md; core_brief.md; leads.md
@@ -532,4 +532,4 @@ to `tools/attic/`. Data files that went with them are at the end.
 - `x16ids.py` - X16-PUSH-FORM census: resident-first vs memory-first order of a commutative x87 op. - notes: research_cycle.md; state_of_the_art.md; qhints/hdv1.md
 - `x16scan.py` - list X16-PUSH-FORM sites in every non-exact function. - notes: research_cycle.md; state_of_the_art.md; qhints/x16b.md
 
-Data files in the attic: `block_network.ps1`, `foldpins_exclude.txt`, `rename_hold.txt`, `schedalias_probe.cpp`, `stylecensus_tested.tsv`.
+Data files in the attic: `block_network.ps1`, `rename_hold.txt`, `schedalias_probe.cpp`, `stylecensus_tested.tsv`.

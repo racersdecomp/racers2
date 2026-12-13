@@ -28,6 +28,8 @@ Checks (each prints PASS / FAIL / INFO with file:line details; the exit code is 
      in an included header: labelled `tie-flip candidate`, appended to <shared>/notes/tieflips.tsv (see tools/tieflip.py)
   f  functions below 70% that this branch annotates (lines added since the base; --all-low: all)
      and that have no CLOSE-REVIEWED / REVIEWED-OK mark in the --notes file (INFO without --notes)
+  foldpins  (needs a build) tools/foldpins.py --check: every fold pin of third_party/strmbase/library_folds.txt still
+     names a symbol of the build, at the body the original's vtable slots pair with
   lint  reccmp-decomplint error count (total and per kind) must not exceed tools/lint_baseline.txt (tools/lintgate.py)
   spec  when docs/spec/ (or tools/speclint.py) changed since the base or in the working tree: tools/speclint.py
      must pass (no addresses, placeholder identifiers, C/asm code fences, code vocabulary or links out of the
@@ -1081,6 +1083,16 @@ def check_spec(base_ref):
 		lines[:-1] if r.returncode else ())
 
 
+def check_foldpins(bdir):
+	"""foldpins: every pin of third_party/strmbase/library_folds.txt names a symbol of the current build (op66, sco18)."""
+	r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'foldpins.py'), '--check', '--build', bdir],
+	                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True, errors='replace')
+	lines = [ln for ln in r.stdout.splitlines() if ln.strip()]
+	summary = lines[-1] if lines else 'foldpins.py produced no output'
+	report('foldpins', 'FAIL' if r.returncode else 'PASS', summary + (
+		' (fix: tools/foldpins.py --write after tools/cmp.sh)' if r.returncode else ''), lines[:-1] if r.returncode else ())
+
+
 def check_lint():
 	"""lint: reccmp-decomplint error count must not rise above tools/lint_baseline.txt (its exit status is always 1:
 	the function_out_of_order errors are deliberate placements). Lower the baseline with tools/lintgate.py --update."""
@@ -1215,7 +1227,7 @@ def main():
 					scope = None
 					print('[INFO] quick  %d header(s) changed (%s): full regression check against the base JSON (all units)' % (
 						len(hdr), ', '.join(hdr[:5])))
-				if not cpp and not hdr:
+				if not cpp and not hdr and not git('diff', '--name-only', base_sha, '--', 'third_party/strmbase/library_folds.txt', check=False):
 					report('e', 'PASS', 'quick: no .cpp unit changed since base %s' % base_sha[:10])
 					raise StopIteration
 				if not hdr_full:
@@ -1231,6 +1243,8 @@ def main():
 			if hbase and not args.no_build and stub_text() != stub_before:
 				# the build regenerated src/stubs_auto.cpp: check the regenerated file
 				check_h(lr2ann.scan(src), hbase, os.path.join(ROOT, 'src'))
+			with stage('fold pins'):
+				check_foldpins(bdir)
 			cur_json = os.path.join(bdir, 'precheck_cur.json')
 			if os.path.exists(cur_json):
 				os.remove(cur_json)
