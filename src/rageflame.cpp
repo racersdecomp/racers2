@@ -319,9 +319,9 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 			vb->SetTextureCoord(0, uvB);
 			vb->SetNextVertex();
 
-			uvA[0] = sRageFlameTrail::TextureScalar * point[1].m_dist + uvA[0];
-			uvB[0] = uvA[0];
 			point++;
+			uvA[0] = sRageFlameTrail::TextureScalar * point->m_dist + uvA[0];
+			uvB[0] = uvA[0];
 			if (k > 0) {
 				a = sRageFlameTrail::IntensityScalar1 * point->m_dist + a;
 				b = b - sRageFlameTrail::IntensityScalar2 * point->m_dist;
