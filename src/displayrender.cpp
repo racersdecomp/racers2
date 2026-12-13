@@ -1155,6 +1155,9 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 	if (FUN_004e6380() == 1) {
 		// Colour each vertex by its normal turned by a slowly rotating frame (normal map light).
 		cVertexBuffer* source = p_call->m_pVertexBuffer;
+		// Alpha never set: c2 packs this local into p_call's dead parameter slot, so the original's colour keeps
+		// p_call's high byte there (op45: replaces the old &p_call byte-pointer device, 89.63 -> 93.15).
+		cBGRA colour;
 		int count = source->GetNumVertices();
 		Matrix world;
 		world.FUN_inline_SetColumn(0, m_transforms.m_matrices[1].m_m[0], m_transforms.m_matrices[1].m_m[1], m_transforms.m_matrices[1].m_m[2]);
@@ -1177,13 +1180,10 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 			for (; count > 0; count--) {
 				Vector n = *source->GetNormal();
 				n *= m;
-				// The colour is built in the parameter's stack slot; its top byte keeps whatever
-				// was there (the high byte of p_call).
-				unsigned char* colour = (unsigned char*) &p_call;
-				colour[2] = FloatToInt(n.m_x * 127.0f + 128.0f);
-				colour[1] = FloatToInt(n.m_z * 127.0f + 128.0f);
-				colour[0] = FloatToInt(n.m_y * 127.0f + 128.0f);
-				source->SetColour(*(cBGRA*) &p_call);
+				colour.m_red = FloatToInt(n.m_x * 127.0f + 128.0f);
+				colour.m_green = FloatToInt(n.m_z * 127.0f + 128.0f);
+				colour.m_blue = FloatToInt(n.m_y * 127.0f + 128.0f);
+				source->SetColour(colour);
 				source->SetNextVertex();
 			}
 			source->Close(1);
@@ -1224,10 +1224,10 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 			world.FUN_inline_SetColumn(1, m_transforms.m_matrices[1].m_m[1], m_transforms.m_matrices[1].m_m[5], m_transforms.m_matrices[1].m_m[9]);
 			world.FUN_inline_SetColumn(2, m_transforms.m_matrices[1].m_m[2], m_transforms.m_matrices[1].m_m[6], m_transforms.m_matrices[1].m_m[10]);
 		}
+		cVertexBuffer* source = p_call->m_pVertexBuffer;
 		if (baseSet == 0xf || set == 0xf || vectors == 0) {
 			return;
 		}
-		cVertexBuffer* source = p_call->m_pVertexBuffer;
 		stage = p_call->m_layers.FUN_004dede0(3);
 		int index;
 		if (stage != 0) {
@@ -1262,7 +1262,7 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 				source->SetTextureCoord(set, &uv.m_u);
 				source->SetNextVertex();
 			}
-			source->Close(1);
+			p_call->m_pVertexBuffer->Close(1);
 		}
 	}
 }
