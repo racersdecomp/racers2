@@ -253,7 +253,7 @@ int cDisplay::EraseBackSurface(int p_flags)
 		SetRenderPipeline(7);
 		SetZBuffer(0);
 		SetRenderState(D3DRS_ZWRITEENABLE, ((unsigned int) p_flags >> 1) & 1);
-		if ((p_flags & 4) && m_unk0x24570 == 1) {
+		if ((p_flags & 4) && m_stencilBufferPresent == 1) {
 			SetRenderState(D3DRS_STENCILENABLE, 1);
 			SetRenderState(D3DRS_STENCILFUNC, D3DCMP_ALWAYS);
 			SetRenderState(D3DRS_STENCILPASS, D3DSTENCILOP_ZERO);
@@ -304,7 +304,7 @@ int cDisplay::EraseBackSurface(int p_flags)
 		if (p_flags & 2) {
 			flags |= D3DCLEAR_ZBUFFER;
 		}
-		if ((p_flags & 4) && m_unk0x24570 == 1) {
+		if ((p_flags & 4) && m_stencilBufferPresent == 1) {
 			flags |= D3DCLEAR_STENCIL;
 		}
 		if (flags) {
@@ -438,7 +438,7 @@ int cDisplay::BeginRendering()
 				}
 				if (m_device->BeginScene() == 0) {
 					int value;
-					if (m_detailLevel <= 3 && IsHardwareTnL() != 1) {
+					if (m_detailLevel <= 3 && UsingHardwareTransformation() != 1) {
 						value = 0;
 					}
 					else {
@@ -627,7 +627,7 @@ void cDisplay::ProcessAndRenderGeometry(cRenderGroup& p_group)
 	}
 	if (m_unk0xc7a28 != 0) {
 		if (m_unk0xc7a28 & 0x20) {
-			SetRenderState(D3DRS_CULLMODE, m_unk0x80c != 0 ? D3DCULL_CW : D3DCULL_CCW);
+			SetRenderState(D3DRS_CULLMODE, m_mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
 		}
 		if (m_unk0xc7a28 & 0x40) {
 			SetRenderState(D3DRS_LIGHTING, 1);
@@ -699,7 +699,7 @@ float cDisplay::GetProjectedSize(float p_size, float p_depth)
 		p_depth = m_transforms.m_unk0x240;
 	}
 	float focal = m_transforms.m_matrices[3].m_m[0];
-	if (m_unk0x80c == 1) {
+	if (m_mirrored == 1) {
 		focal = -focal;
 	}
 	return focal / p_depth * p_size;
@@ -935,7 +935,7 @@ void cDisplay::SetViewMatrix(const Matrix* p_rot, const Vector* p_pos)
 	position.m_x = -p_pos->m_x;
 	position.m_y = -p_pos->m_y;
 	position.m_z = -p_pos->m_z;
-	position.FUN_004a4e00(transposed);
+	position *= transposed;
 	float* view = m_transforms.m_matrices[2].m_m;
 	FUN_inline_SetFloat(&view[0], transposed.m_m[0][0]);
 	FUN_inline_SetFloat(&view[1], transposed.m_m[1][0]);
@@ -1005,9 +1005,9 @@ void cDisplay::SetProjectionMatrix(float p_scale, float p_fovX, float p_fovY, fl
 		m_transforms.m_matrices[3].m_m[15] = 1.0f;
 		projection[0] = aspect * p_scale;
 	}
-	SetRenderState(D3DRS_CULLMODE, m_unk0x80c ? 2 : 3);
+	SetRenderState(D3DRS_CULLMODE, m_mirrored ? 2 : 3);
 	m_transforms.m_unk0x248 = (((float) (unsigned int) gpDisplayChars->m_width * 0.0015625f) * g_unk0x536bc4) * projection[0];
-	if (m_unk0x80c == 1) {
+	if (m_mirrored == 1) {
 		projection[0] = projection[0] * -1.0f;
 	}
 	m_device->SetTransform(D3DTS_PROJECTION, (D3DMATRIX*) projection);
@@ -1178,7 +1178,7 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 			source->SetVertex(0);
 			for (; count > 0; count--) {
 				Vector n = *source->GetNormal();
-				n.FUN_004a4e00(m);
+				n *= m;
 				// The colour is built in the parameter's stack slot; its top byte keeps whatever
 				// was there (the high byte of p_call).
 				unsigned char* colour = (unsigned char*) &p_call;
@@ -1247,7 +1247,7 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 		dir.m_z = (float) cos(g_unk0x67bd64);
 		dir.Normalise();
 		g_unk0x67bd64 += 0.002f;
-		dir.FUN_004a4e00(world);
+		dir *= world;
 		if (source->Open(0, FUN_inline_BumpVerts(p_call), 0, 0) == 1) {
 			source->SetVertex(0);
 			for (unsigned int v = 0; v < p_call->m_numVertices; v++) {
@@ -1283,7 +1283,7 @@ cTextureBlend* cTextureBlends::FUN_004dede0(int p_id)
 // FUNCTION: LEGORACERS2 0x4dee20
 void cDisplay::SetStencilBuffer(int p_value)
 {
-	if (p_value == 1 && m_unk0x24570 == 1) {
+	if (p_value == 1 && m_stencilBufferPresent == 1) {
 		SetRenderState((D3DRENDERSTATETYPE) 0x34, 1);
 	}
 	else {
@@ -1294,7 +1294,7 @@ void cDisplay::SetStencilBuffer(int p_value)
 // FUNCTION: LEGORACERS2 0x4dee90
 void cDisplay::SetStencilWrites(int)
 {
-	if (m_unk0x24570 == 1) {
+	if (m_stencilBufferPresent == 1) {
 		SetStencilWriteOp(0, 0, 0);
 		SetStencilWriteOp(1, 0, 0);
 		SetStencilWriteOp(2, 0, 0);
@@ -1304,7 +1304,7 @@ void cDisplay::SetStencilWrites(int)
 // FUNCTION: LEGORACERS2 0x4deed0
 void cDisplay::SetStencilTestOp(unsigned int p_func)
 {
-	if (m_unk0x24570 == 1) {
+	if (m_stencilBufferPresent == 1) {
 		switch (p_func) {
 		case 0:
 			SetRenderState((D3DRENDERSTATETYPE) 0x38, 1);
@@ -1337,7 +1337,7 @@ void cDisplay::SetStencilTestOp(unsigned int p_func)
 // FUNCTION: LEGORACERS2 0x4deff0
 void cDisplay::SetStencilWriteOp(int p_which, unsigned int p_op, int p_ref)
 {
-	if (m_unk0x24570 == 1) {
+	if (m_stencilBufferPresent == 1) {
 		// original: listing 0x4df029 reloads p_which because the switch has no default case and VC6
 		// coalesces unassigned `state` with the switch temporary (rule LS7, inventory verdict original).
 		int state;
@@ -1825,14 +1825,14 @@ unsigned int cDisplay::FUN_004dffa0()
 // FUNCTION: LEGORACERS2 0x4dffb0
 void cDisplay::RenderShadowVolume(int p_count)
 {
-	if (m_unk0x24570 == 1) {
+	if (m_stencilBufferPresent == 1) {
 		g_unk0x67bd58 = m_device->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, p_count, 0, p_count >> 1);
-		SetRenderState(D3DRS_CULLMODE, (m_unk0x80c != 0) + 2);
+		SetRenderState(D3DRS_CULLMODE, (m_mirrored != 0) + 2);
 		if (m_unk0xc7ec8 == 0) {
 			SetRenderState((D3DRENDERSTATETYPE) 0x37, 8);
 		}
 		g_unk0x67bd58 = m_device->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, p_count, 0, p_count >> 1);
-		SetRenderState(D3DRS_CULLMODE, m_unk0x80c ? 2 : 3);
+		SetRenderState(D3DRS_CULLMODE, m_mirrored ? 2 : 3);
 		if (m_unk0xc7ec8 == 0) {
 			SetRenderState((D3DRENDERSTATETYPE) 0x37, 7);
 		}
@@ -1844,7 +1844,7 @@ void cDisplay::RenderShadow()
 {
 	// With a stencil buffer: shade the whole viewport with translucent white where the stencil
 	// value is at least 1 (the shadow volume pass).
-	if (m_unk0x24570 != 1) {
+	if (m_stencilBufferPresent != 1) {
 		return;
 	}
 	sShadeVertex verts[4];
@@ -1968,7 +1968,7 @@ void cDisplay::SetRenderPipeline(int p_mode)
 		SetZBuffer(1);
 		break;
 	case 3: {
-		cD3DVertexBuffer* source = (cD3DVertexBuffer*) m_unk0xc7eec;
+		cD3DVertexBuffer* source = (cD3DVertexBuffer*) m_pShadowBuffer;
 		int fvf = source->m_entry->m_fvf;
 		int stride = source->GetVertexSize();
 		int buffer = (int) source->GetHardwareBuffer();
@@ -2018,7 +2018,7 @@ void cDisplay::SetRenderPipeline(int p_mode)
 		FUN_004df760();
 		m_unk0xc7ef8->Unlock();
 		SetRenderState(D3DRS_LIGHTING, 1);
-		SetRenderState(D3DRS_CULLMODE, m_unk0x80c != 0 ? D3DCULL_CW : D3DCULL_CCW);
+		SetRenderState(D3DRS_CULLMODE, m_mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
 		break;
 	case 7:
 		SetRenderState(D3DRS_SPECULARENABLE, 0);
@@ -2028,7 +2028,7 @@ void cDisplay::SetRenderPipeline(int p_mode)
 		FUN_004e1e60(-1);
 		break;
 	case 8:
-		SetRenderState(D3DRS_CULLMODE, m_unk0x80c != 0 ? D3DCULL_CW : D3DCULL_CCW);
+		SetRenderState(D3DRS_CULLMODE, m_mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
 		SetRenderState(D3DRS_LIGHTING, 1);
 		m_unk0xc7a24 = -1;
 		break;
@@ -2037,7 +2037,7 @@ void cDisplay::SetRenderPipeline(int p_mode)
 		SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
 		break;
 	case 10:
-		SetRenderState(D3DRS_CULLMODE, m_unk0x80c != 0 ? D3DCULL_CW : D3DCULL_CCW);
+		SetRenderState(D3DRS_CULLMODE, m_mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
 		SetZBuffer(1);
 		break;
 	case 11:
@@ -2056,7 +2056,7 @@ void cDisplay::SetRenderPipeline(int p_mode)
 		SetRenderState(D3DRS_STENCILREF, g_unk0x67bd74);
 		break;
 	case 13:
-		SetRenderState(D3DRS_CULLMODE, m_unk0x80c != 0 ? D3DCULL_CW : D3DCULL_CCW);
+		SetRenderState(D3DRS_CULLMODE, m_mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
 		SetRenderState(D3DRS_STENCILFUNC, D3DCMP_ALWAYS);
 		break;
 	}

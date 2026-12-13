@@ -216,7 +216,7 @@ void cWeaponBloodhound::UseWeapon()
 	float speed = sqrtf(m_vel.GetLengthSquared());
 	m_unk0x4dc = speed;
 	SetRot(*kart->GetRot());
-	m_matrix.FUN_004a4d30(m_rot);
+	m_matrix = m_rot;
 	SetPos(*m_unk0x190->GetPosition());
 	{
 		cEffectFlares* list = g_unk0x55449c->m_pFXFlares;
@@ -269,7 +269,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		pos.m_z = pos.m_z + m_unk0x1dc.m_z;
 		SetPos(pos);
 		SetRot(rot);
-		m_matrix.FUN_004a4d30(m_rot);
+		m_matrix = m_rot;
 		m_unk0x1d8 = cWeaponBloodhound::m_LaunchStartVel;
 		cAIObject* entity = g_unk0x554474->m_unk0x68->GetAIObject(FUN_inline_Mobile(m_unk0x190));
 		m_unk0x4c4 = entity->m_section;
@@ -293,7 +293,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 			m_unk0x1d8 = cWeaponBloodhound::m_LaunchVelStep * p_time + m_unk0x1d8;
 		}
 		SetRot(*FUN_inline_Mobile(m_unk0x190)->GetRot());
-		m_matrix.FUN_004a4d30(m_rot);
+		m_matrix = m_rot;
 		m_unk0x1d4 = p_time + m_unk0x1d4;
 		if (m_unk0x1d4 > m_LaunchTime) {
 			cWeapon::WakeWeaponCollision();
@@ -476,13 +476,13 @@ void cWeaponBloodhound::Render()
 				base.m_z -= m_unk0x1f0 * 3.0f;
 				{
 					Matrix rotA;
-					rotA.FUN_004a4d30(rot);
-					top.FUN_004a4e00(rotA);
+					rotA = rot;
+					top *= rotA;
 				}
 				{
 					Matrix rotB;
-					rotB.FUN_004a4d30(rot);
-					base.FUN_004a4e00(rotB);
+					rotB = rot;
+					base *= rotB;
 				}
 				top += pos;
 				quad->m_v[0].m_col = colour;
@@ -624,7 +624,7 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector& p_target, int p_mode)
 	Vector up(0.0f, 1.0f, 0.0f);
 	ori.CreateLineOfSightOri(dir, Vector(0.0f, 0.0f, 0.0f), up, 0);
 	SetRot(ori);
-	m_matrix.FUN_004a4d30(m_rot);
+	m_matrix = m_rot;
 	float lowLimit = 0.7f;
 	float highLimit = 0.85f;
 	if (p_mode != 0) {

@@ -278,7 +278,7 @@ void cWeaponCorkScrew::UseWeapon()
 	m_unk0x1d0.m_y = 2.0f;
 
 	Matrix mat;
-	mat.FUN_004a4d30(*m_unk0x190->GetOrientation());
+	mat = *m_unk0x190->GetOrientation();
 	// rt7, REAL BUG: the original reads columns 1 and 2 (mat + 4 / + 0x10 / + 0x1c and + 8 / + 0x14 / + 0x20);
 	// we read columns 0 and 1 (the demo's first divergence on Mars, frame 6544)
 	m_unk0x1ac.FUN_inline_Set(mat.m_m[0][1], mat.m_m[1][1], mat.m_m[2][1]);
@@ -393,8 +393,8 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		Vector* pos = &m_pos;
 		*pos = m_unk0x1d0;
 
-		ownerMat.FUN_004a4d30(*m_unk0x190->GetOrientation());
-		pos->FUN_004a4e00(ownerMat);
+		ownerMat = *m_unk0x190->GetOrientation();
+		*pos *= ownerMat;
 
 		Vector* ownerPos = m_unk0x190->GetPosition();
 		pos->m_x = pos->m_x + ownerPos->m_x;
@@ -441,7 +441,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		Matrix mat = *CS_BODY.GetMatrix();
 		dir->TransposedMatMul(mat);
 		dir->m_x = 0.0f;
-		dir->FUN_004a4e00(mat);
+		*dir *= mat;
 		dir->Normalise();
 
 		Vector col(mat.m_m[0][2], mat.m_m[1][2], mat.m_m[2][2]);
@@ -467,7 +467,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 				back.m_x = 0.0f;
 				back.m_y = 0.0f;
 				back.m_z = -2.0f;
-				back.FUN_004a4e00(mat);
+				back *= mat;
 
 				Vector* pos = CS_BODY.GetPos();
 				back.m_x = back.m_x + pos->m_x;
@@ -596,7 +596,7 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 		corner.m_x = -half;
 		corner.m_y = half;
 		corner.m_z = depth;
-		corner.FUN_004a4e00(mat);
+		corner *= mat;
 		corner.m_x = corner.m_x + m_pos.m_x;
 		corner.m_y = corner.m_y + m_pos.m_y;
 		corner.m_z = corner.m_z + m_pos.m_z;
@@ -605,7 +605,7 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 		corner.m_x = half;
 		corner.m_y = half;
 		corner.m_z = depth;
-		corner.FUN_004a4e00(mat);
+		corner *= mat;
 		corner.m_x = corner.m_x + m_pos.m_x;
 		corner.m_y = corner.m_y + m_pos.m_y;
 		corner.m_z = corner.m_z + m_pos.m_z;
@@ -614,7 +614,7 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 		corner.m_x = -half;
 		corner.m_y = -half;
 		corner.m_z = depth;
-		corner.FUN_004a4e00(mat);
+		corner *= mat;
 		corner.m_x = corner.m_x + m_pos.m_x;
 		corner.m_y = corner.m_y + m_pos.m_y;
 		corner.m_z = corner.m_z + m_pos.m_z;
@@ -623,7 +623,7 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 		corner.m_x = half;
 		corner.m_y = -half;
 		corner.m_z = depth;
-		corner.FUN_004a4e00(mat);
+		corner *= mat;
 		corner.m_x = corner.m_x + m_pos.m_x;
 		corner.m_y = corner.m_y + m_pos.m_y;
 		corner.m_z = corner.m_z + m_pos.m_z;

@@ -185,8 +185,8 @@ void cEffectFlares::PositionFlareAtParent(sFlareEntry* p_entry)
 {
 	Vector pos = p_entry->m_offset;
 	Matrix matrix;
-	matrix.FUN_004a4d30(*(&((sUnk0x48Placement*) p_entry->m_attach->m_pRenderObject)->m_rot));
-	pos.FUN_004a4e00(matrix);
+	matrix = *(&((sUnk0x48Placement*) p_entry->m_attach->m_pRenderObject)->m_rot);
+	pos *= matrix;
 
 	cParticle* node = p_entry->m_node;
 	sUnk0x48Placement* placement = (sUnk0x48Placement*) p_entry->m_attach->m_pRenderObject;

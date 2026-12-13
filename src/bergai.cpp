@@ -219,7 +219,7 @@ void cLegoBergRacer::SetOrientation(const Quaternion& p_rot, int p_update)
 	((cUnk0x58Part*) ((char*) m_body + 0x58))->SetRot((Quaternion*) &p_rot);
 	if (p_update) {
 		(Quaternion&) m_orientation = *((cUnk0x58Part*) ((char*) m_body + 0x58))->GetRot();
-		m_orientation.FUN_004a5500(m_tilt);
+		m_orientation *= m_tilt;
 	}
 }
 

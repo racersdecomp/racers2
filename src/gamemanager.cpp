@@ -50,7 +50,7 @@ void cGameManager::InitialiseGameData()
 	m_gameData.m_graphicsCompression = 3;
 
 	int speed = gpTimer()->GetCPURating();
-	if (cRenderer::Instance()->IsHardwareTnL() == 1) {
+	if (cRenderer::Instance()->UsingHardwareTransformation() == 1) {
 		speed += 10;
 	}
 

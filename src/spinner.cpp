@@ -90,7 +90,7 @@ int cSpinner::UpdateObject(float p_dt)
 		if (body) {
 			{
 				Quaternion rot = *body->GetRot();
-				rot.FUN_004a5500(m_rot);
+				rot *= m_rot;
 				rot.Normalise();
 				body->SetRot(&rot);
 			}

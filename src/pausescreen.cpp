@@ -100,7 +100,7 @@ done:
 // FUNCTION: LEGORACERS2 0x40b670
 void cLegoPauseController::Initialise()
 {
-	FUN_004bb980();
+	cPauseModeController::Initialise();
 }
 
 // FUNCTION: LEGORACERS2 0x40b680
@@ -110,7 +110,7 @@ void cLegoPauseController::ShutDown()
 		m_sprite->Free();
 		m_sprite = 0;
 	}
-	FUN_004bb990();
+	cPauseModeController::ShutDown();
 }
 
 // The secondary manager is in one of the load / save states.
@@ -139,7 +139,7 @@ void cLegoPauseController::UpdatePauseMode(float p_dt)
 // FUNCTION: LEGORACERS2 0x40b6f0
 void cLegoPauseController::BeginPauseMode(cObject* p_a)
 {
-	FUN_004bb9a0(p_a);
+	cPauseModeController::BeginPauseMode(p_a);
 	m_unk0x14 = 0;
 	m_unk0x10 = 0;
 	m_unk0x0c = 0;
@@ -173,7 +173,7 @@ void cLegoPauseController::EndPauseMode()
 	}
 	gPauseMode.FUN_004bb8f0(0.3f);
 	unsigned int bit = (g_unk0x554470->m_pCheatDetector->m_active >> 0xb) & 1;
-	cRenderer::Instance()->SetUnk0x80c(bit);
+	cRenderer::Instance()->SetMirrored(bit);
 	gpControlInterface->m_unk0x68 = bit;
 	((scListPtr*) this)->Init(); // 0x5075d0 (m_unk0x04 = 0), folded with scListPtr::Init
 }

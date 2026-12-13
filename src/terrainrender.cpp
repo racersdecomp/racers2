@@ -238,7 +238,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 	Vector* eye = camera->GetPos();
 	SetupLights(eye, 1000.0f, 0, light);
 
-	if (IsHardwareTnL() == 0) {
+	if (UsingHardwareTransformation() == 0) {
 		float intensity = FUN_004bf860();
 		sFloat4 material;
 
@@ -419,7 +419,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 								sTerrainPoint* point;
 								int shift;
 
-								if (IsHardwareTnL() == 1) {
+								if (UsingHardwareTransformation() == 1) {
 									SetRenderState((D3DRENDERSTATETYPE) 0x1b, 0);
 									m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
 									SetRenderState((D3DRENDERSTATETYPE) 0x1b, 1);
@@ -686,7 +686,7 @@ void cDisplay::FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* 
 	int row;
 	int col;
 
-	if (IsHardwareTnL() == 1) {
+	if (UsingHardwareTransformation() == 1) {
 		for (row = 0; row < rows; row += step) {
 			FUN_inline_TerrainRow(&rowVertex, row);
 
@@ -862,7 +862,7 @@ static inline void FUN_inline_TerrainLocal(cTerrain2* p_terrain, Vector& p_v)
 		Vector* pos = p_terrain->cObject::m_pPhysicsObject->GetPos();
 
 		p_v -= *pos;
-		p_v.FUN_004a4e00(p_terrain->m_matrix);
+		p_v *= p_terrain->m_matrix;
 	}
 
 	p_v -= p_terrain->m_origin;
@@ -1283,7 +1283,7 @@ void cDisplay::FUN_004ec2c0(int p_value)
 		params.m_specular.m_g = black;
 		params.m_specular.m_r = black;
 		params.m_opacity = 0.0f;
-		params.m_blend = (IsHardwareTnL() == 1) ? 4 : 3;
+		params.m_blend = (UsingHardwareTransformation() == 1) ? 4 : 3;
 		material.Convert(params);
 		m_unk0xc7ed8 = LoadMaterial(material, 0);
 		m_numVertices = 0x2420;

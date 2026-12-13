@@ -302,8 +302,8 @@ int cWeaponNemesis::UpdateObject(float p_time)
 			off.m_z = -3.0f;
 			Matrix mat;
 			const Quaternion& rot = *m_unk0x190->GetOrientation();
-			mat.FUN_004a4d30(rot);
-			off.FUN_004a4e00(mat);
+			mat = rot;
+			off *= mat;
 			base += off;
 			m_unk0x198 = base;
 		}
@@ -502,8 +502,8 @@ void cWeaponNemesis::Render()
 			off.m_z = -3.0f;
 			Matrix mat;
 			const Quaternion& rot = *m_unk0x190->GetOrientation();
-			mat.FUN_004a4d30(rot);
-			off.FUN_004a4e00(mat);
+			mat = rot;
+			off *= mat;
 			base.m_x = off.m_x + base.m_x;
 			base.m_y = base.m_y + off.m_y;
 			base.m_z = base.m_z + off.m_z;

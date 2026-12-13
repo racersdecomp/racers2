@@ -340,7 +340,7 @@ void cEventList::KeywordGlobal()
 			m_unk0x9e8 = 1;
 			m_unk0x9d4 = (sCutscenePlaced*) GetObject(1);
 			Matrix matrix;
-			matrix.FUN_004a4d30(m_unk0x9d4->m_rot);
+			matrix = m_unk0x9d4->m_rot;
 			float x = matrix.m_m[0][2];
 			m_unk0x9d8.m_x = x;
 			float y = matrix.m_m[1][2];

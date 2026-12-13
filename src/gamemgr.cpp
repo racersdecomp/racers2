@@ -536,7 +536,7 @@ int cGameManager::UpdateObject(float p_time)
 		m_waiting = 0;
 		LoadWorld();
 		unsigned int option = (m_pSecondaryManager->m_pCheatDetector->m_active >> 11) & 1;
-		gpRenderer->SetUnk0x80c(option);
+		gpRenderer->SetMirrored(option);
 		gpControlInterface->m_unk0x68 = option;
 		break;
 	}
@@ -556,7 +556,7 @@ int cGameManager::UpdateObject(float p_time)
 		else {
 			m_gameState = 0;
 			m_waiting = 0;
-			gpRenderer->SetUnk0x80c(0);
+			gpRenderer->SetMirrored(0);
 			gpControlInterface->m_unk0x68 = 0;
 		}
 
@@ -1068,7 +1068,7 @@ void cGameManager::LoadFoyer()
 	}
 
 	ResetCameraViewports();
-	gpGameData->m_unk0x218 = gpRenderer->GetUnk0x7ec();
+	gpGameData->m_unk0x218 = gpRenderer->GetVideoRAMScheme();
 	cSoundInterface::GetSoundSystem(1)->UpLoadAllSounds();
 	cMemorySystem::GetMemorySys()->FreeSpaceRemaining();
 }
@@ -1233,7 +1233,7 @@ void cGameManager::LoadTrack()
 	}
 
 	ResetCameraViewports();
-	gpGameData->m_unk0x218 = gpRenderer->GetUnk0x7ec();
+	gpGameData->m_unk0x218 = gpRenderer->GetVideoRAMScheme();
 	if (m_gameState == 4) {
 		m_pRaceManager->LoadSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr();
 	}

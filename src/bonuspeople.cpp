@@ -370,7 +370,7 @@ void cSandyBonusGame::UpdateMapHUDItems()
 	}
 
 	GetMapDotPosition(*pos, *m_pRacer->GetPosition());
-	rot.FUN_004a4d30(*m_pRacer->GetOrientation());
+	rot = *m_pRacer->GetOrientation();
 	m_pPlayerOverlay->SetAngle((float) (atan2(rot.m_m[0][2], -rot.m_m[2][2]) - g_pi * 0.5f));
 	m_pPlayerOverlay->SetPosition(*pos);
 	m_pPlayerOverlay->SetVisibility(1);
@@ -399,8 +399,8 @@ void cSandyBonusGame::PutThePassengerInTheTaxi()
 	seat.m_x = seat.m_x + 1.2f;
 	seat.m_y = seat.m_y + 0.2f;
 	seat.m_z = seat.m_z - 0.1f;
-	m.FUN_004a4d30(*rot);
-	seat.FUN_004a4e00(m);
+	m = *rot;
+	seat *= m;
 
 	Vector* pos = ((cBonusPerson*) m_pRacer->m_unk0x1f8)->GetPos();
 	seat.m_x = seat.m_x + pos->m_x;
@@ -459,8 +459,8 @@ void cSandyBonusGame::PutThePassengerByTheStopSign()
 	v.m_x = 0.5f;
 	v.m_y = -0.2f;
 	v.m_z = 1.5f;
-	rot.FUN_004a4d30(*target->GetRot());
-	v.FUN_004a4e00(rot);
+	rot = *target->GetRot();
+	v *= rot;
 
 	Vector* pos = target->GetPos();
 	v.m_x = v.m_x + pos->m_x;

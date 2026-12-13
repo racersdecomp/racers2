@@ -356,9 +356,9 @@ public:
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void SetAnimationFrame(unsigned int) {} // VTable0x14
 	virtual int UsesDefaultSkyBox(); // VTable0x18: 0x4abe80
-	virtual int FUN_004da490(void** p_bits, int p_unused, int* p_pitch); // 0x1c
-	virtual void FUN_004da500(int p_unused);                             // 0x20
-	virtual void FUN_004da540(cBitmap& p_bitmap);                               // 0x24
+	virtual int Lock(void** p_bits, int p_unused, int* p_pitch); // 0x1c
+	virtual void Unlock(int p_unused);                             // 0x20
+	virtual void UploadBitmap(cBitmap& p_bitmap);                               // 0x24
 
 	int FUN_004bf920(char* p_name, cTGABitmap* p_image); // load "<name>_NM.MIP", making it if needed // PS2? cTexture::Load
 	int LoadMIPFile(const char* p_name, cTGABitmap& p_image); // load "<name>.MIP", making it if needed (PS2 signature)
@@ -522,7 +522,7 @@ class cDisplay : public cRenderer {
 public:
 	cDisplay();           // 0x4ab9e0
 	float GetAmbientAlpha() { return m_unk0x24538[3]; } // material ambient alpha (used by renderstate.cpp)
-	float GetFade() { return m_unk0xc7a2c; }                // (used by renderstate.cpp)
+	float GetFade() { return m_customAlpha; }                // (used by renderstate.cpp)
 	// No destructor of its own: the compiler's teardown of g_display (0x4ab470, registered with atexit
 	// by 0x4ab460) runs the member arrays' destructors (d3dbuffer.h, defined in display.cpp).
 
@@ -556,7 +556,7 @@ public:
 	virtual int DoesMapTypeHaveCoordSet(int p_value);                              // 0x070: 0x4e1f50
 	virtual int DoesMapTypeModifyVertices(int p_value);                              // 0x074: 0x4e1f80
 	virtual int IsEffectAvailable(int p_a);                                   // 0x078: 0x406cd0 (out of line, folds with cDemoManager's `return 1`, ret 4)
-	virtual int GetUnk0x24570();                                        // 0x07c: 0x4ac030
+	virtual int IsStencilBufferPresent();                                        // 0x07c: 0x4ac030
 	virtual void CreateRenderSetup(cRenderGroup& p_group);                   // 0x080: 0x4e24f0 (apply the mesh's layers)
 	virtual void CreateBumpMapDirections(cRenderGroup& p_group);                   // 0x084: 0x4de460 build bump map vectors
 	virtual void SetStencilBuffer(int);                                         // 0x088: 0x4dee20
@@ -599,8 +599,8 @@ public:
 	virtual void SetupTextureRedirection(int p_index, int p_value);                  // 0x11c: 0x4db900
 	virtual int SetTextureCoordModifier(cTextureBlend* p_blend, int p_modifier);                                         // 0x120: 0x4dfd10
 	virtual void SetRenderPipeline(int p_mode);                               // 0x124: 0x4e0560 render-pass states
-	virtual float GetUnk0xc7a2c();                                      // 0x128: 0x4ac060
-	virtual void SetUnk0xc7a2c(float p_value);                          // 0x12c: 0x4ac070
+	virtual float GetCustomAlpha();                                      // 0x128: 0x4ac060
+	virtual void SetCustomAlpha(float p_value);                          // 0x12c: 0x4ac070
 	virtual void GetPerformanceStats(sDisplayStats* p_out);                     // 0x130: 0x4ac080
 	virtual UINT GetMaxTextureSize();                                   // 0x134: 0x4ac0a0
 	virtual void RenderLineList(const void*, int);                                         // 0x138: 0x4e02d0
@@ -611,24 +611,24 @@ public:
 	virtual void RenderParticleSetup(cParticle& p_particle);                                // 0x14c: 0x4df6e0 PS2 RenderParticleSetup
 	virtual void RenderShadowVolume(int);                                         // 0x150: 0x4dffb0
 	virtual void RenderShadow();                                         // 0x154: 0x4e00d0
-	virtual cVertexBuffer* GetUnk0xc7eec();                              // 0x158: 0x4ac0d0
+	virtual cVertexBuffer* GetShadowBuffer();                              // 0x158: 0x4ac0d0
 	virtual int InitialisePlatformSpecificGeometry(cFile*, cModel*, int, int, int, int);              // 0x15c: 0x4ac0e0
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void DeletePlatformSpecificGeometry(cModel*) {}                                  // 0x160: 0x403930 (folded `ret 4`)
 	virtual int GetPlatformSpecificGeometry(int, int, int);                             // 0x164: 0x4abdd0
 	virtual void SetMapTypeTransform(int, const Matrix*, const Vector*);                                         // 0x168: 0x4e18a0
-	virtual UINT GetModeCount();                                        // 0x16c: 0x4ad5a0
-	virtual void GetMode(UINT p_mode, int* p_width, int* p_height, int* p_bpp, int* p_refresh); // 0x170: 0x4ad5c0
-	virtual int SetMode(int p_width, int p_height, int p_bpp, int p_refresh); // 0x174: 0x4ad640
+	virtual UINT GetNumScreenResolutions();                                        // 0x16c: 0x4ad5a0
+	virtual void GetScreenResolution(UINT p_mode, int* p_width, int* p_height, int* p_bpp, int* p_refresh); // 0x170: 0x4ad5c0
+	virtual int SetScreenResolution(int p_width, int p_height, int p_bpp, int p_refresh); // 0x174: 0x4ad640
 	virtual int UseHighResolutionTextures();                                          // 0x178: 0x4dc4c0
-	virtual void SetUnk0x80c(int p_value);                              // 0x17c: 0x4ac0f0
-	virtual void SetUnk0x810(int p_value);                              // 0x180: 0x4ac100
-	virtual int GetUnk0x7ec();                                          // 0x184: 0x4ac110
+	virtual void SetMirrored(int p_value);                              // 0x17c: 0x4ac0f0
+	virtual void SetLoadingTexture(int p_value);                              // 0x180: 0x4ac100
+	virtual int GetVideoRAMScheme();                                          // 0x184: 0x4ac110
 	virtual void SetVideoRAMScheme(int p_value);                              // 0x188: 0x4dc510
 	virtual int DegradeVideoRAMScheme();                                          // 0x18c: 0x4dc250
 	virtual int UsesShadowVolumes();                                          // 0x190: 0x4aeb70
 	virtual int GetTextureMemory();                                          // 0x194: 0x4aec60 (texture memory in MB)
-	virtual int IsHardwareTnL();                                        // 0x198: 0x4ac120
+	virtual int UsingHardwareTransformation();                                        // 0x198: 0x4ac120
 
 	cTextureBlends* FUN_inline_TexSet() { return &m_unk0xc7f04; }
 
@@ -714,13 +714,13 @@ public:
 	IDirect3DDevice8* m_device;                   // 0x07b0
 	int m_adapter;                                // 0x07b4 -1 = not chosen
 	D3DPRESENT_PARAMETERS m_presentParams;        // 0x07b8
-	int m_unk0x7ec;                               // 0x07ec
+	int m_videoRAMScheme;                               // 0x07ec
 	DWORD m_behaviorFlags;                        // 0x07f0 D3DCREATE_*
 	int m_fullscreen;                             // 0x07f4
 	D3DDISPLAYMODE m_mode;                        // 0x07f8
 	int m_bpp;                                    // 0x0808
-	int m_unk0x80c;                               // 0x080c
-	int m_unk0x810;                               // 0x0810 texture index or -1
+	int m_mirrored;                               // 0x080c
+	int m_loadingTexture;                               // 0x0810 texture index or -1
 	UINT m_textureMem;                            // 0x0814
 	int m_unk0x818;                               // 0x0818
 	DWORD m_totalPhys;                            // 0x081c
@@ -742,7 +742,7 @@ public:
 	float m_unk0x24558[4];                        // 0x24558 Emissive
 	int m_unk0x24568;                             // 0x24568 Power
 	DWORD m_vbUsage;                              // 0x2456c 0 or D3DUSAGE_WRITEONLY
-	int m_unk0x24570;                             // 0x24570
+	int m_stencilBufferPresent;                             // 0x24570
 	int m_unk0x24574;                             // 0x24574
 	float m_unk0x24578[4];                        // 0x24578
 	char m_unk0x24588[0x24598 - 0x24588];         // 0x24588
@@ -778,7 +778,7 @@ public:
 	int m_unk0xc7a24;                             // 0xc7a24 vertex format of the last VTable0x140 primitive
 	unsigned short m_unk0xc7a28;                  // 0xc7a28 flags of the draw call VTable0x4c is drawing
 	char m_unk0xc7a2a[0xc7a2c - 0xc7a2a];         // 0xc7a2a
-	float m_unk0xc7a2c;                           // 0xc7a2c
+	float m_customAlpha;                           // 0xc7a2c
 	cDisplayMovieTexture m_unk0xc7a30[4];         // 0xc7a30
 	int m_unk0xc7ec0;                             // 0xc7ec0
 	int m_nvidia;                                 // 0xc7ec4 NVIDIA chip with a known device id
@@ -791,7 +791,7 @@ public:
 	IDirect3DVertexBuffer8* m_unk0xc7ee0;         // 0xc7ee0
 	IDirect3DVertexBuffer8* m_unk0xc7ee4;         // 0xc7ee4
 	cPrimitiveBuffer* m_unk0xc7ee8;                // 0xc7ee8 index buffer of the terrain
-	cVertexBuffer* m_unk0xc7eec;                  // 0xc7eec shadow volume vertices (PS2 GetShadowBuffer)
+	cVertexBuffer* m_pShadowBuffer;                  // 0xc7eec shadow volume vertices (PS2 GetShadowBuffer)
 	cPrimitiveBuffer* m_unk0xc7ef0;                // 0xc7ef0 index buffer of quads (3000 quads)
 	int m_unk0xc7ef4;                             // 0xc7ef4
 	IDirect3DVertexBuffer8* m_unk0xc7ef8;         // 0xc7ef8

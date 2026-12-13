@@ -139,11 +139,11 @@ void cRenderObject::Initialise()
 			sModelBounds* src = model->m_bounds;
 			Vector* corner = bounds->m_corners;
 			const Vector* from = src->m_corners;
-			matrix.FUN_004a4d30(m_rot);
+			matrix = m_rot;
 
 			for (int i = 0; i < 8; i++, corner++, from++) {
 				*corner = *from;
-				corner->FUN_004a4e00(matrix);
+				*corner *= matrix;
 				AddPos(corner, &m_pos);
 			}
 
@@ -254,11 +254,11 @@ inline void cRenderObject::FUN_inline_UpdateBounds(sModelBounds* p_bounds, const
 {
 	Vector* corner = p_bounds->m_corners;
 	Matrix matrix;
-	matrix.FUN_004a4d30(m_rot);
+	matrix = m_rot;
 	const Vector* from = p_src->m_corners;
 	for (int i = 0; i < 8; i++, corner++, from++) {
 		*corner = *from;
-		corner->FUN_004a4e00(matrix);
+		*corner *= matrix;
 		FUN_inline_AddToBounds(corner, &m_pos);
 	}
 

@@ -173,7 +173,7 @@ int cWheel::UpdatePhysics()
 
 	cUnk0x54RigidView* body = (cUnk0x54RigidView*) m_parent->m_pPhysicsObject;
 	Vector axis = m_unk0x204;
-	axis.FUN_004a4e00(*body->GetMatrix());
+	axis *= *body->GetMatrix();
 	int other = 0;
 	if (m_ends[0].m_body == body) {
 		other = 1;
@@ -184,7 +184,7 @@ int cWheel::UpdatePhysics()
 	m_ends[other].GetWorldPos(groundPoint);
 
 	Vector p = m_unk0x268;
-	p.FUN_004a4e00(*body->GetMatrix());
+	p *= *body->GetMatrix();
 	p += *body->GetPos();
 	p -= groundPoint;
 
@@ -224,9 +224,9 @@ int cWheel::UpdatePhysics()
 	float friction = m_unk0x22c;
 	Quaternion q;
 	GetWheelDirection(q, 0);
-	q.FUN_004a5500(*body->GetRot());
+	q *= *body->GetRot();
 	Matrix m;
-	m.FUN_004a4d30(q);
+	m = q;
 
 	Vector rel;
 	GetWorldVelocityDiff(rel);
@@ -234,7 +234,7 @@ int cWheel::UpdatePhysics()
 
 	Vector spinAxis;
 	spinAxis.FUN_inline_Cross(m_unk0x210, m_unk0x204);
-	spinAxis.FUN_004a4e00(m);
+	spinAxis *= m;
 	m_unk0x288 = spinAxis;
 	m_unk0x288 *= m_unk0x260 * m_unk0x21c;
 	Vector sideForce;
@@ -390,7 +390,7 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 
 	Quaternion q;
 	GetWheelDirection(q, 1);
-	q.FUN_004a5500(spinQuat);
+	q *= spinQuat;
 	m_offsetOri = q;
 }
 

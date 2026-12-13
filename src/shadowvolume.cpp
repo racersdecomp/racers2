@@ -402,12 +402,12 @@ void cModel::BuildShadowVolume(cRenderObject& p_inst) const
 {
 	Matrix matrix;
 	Quaternion* rot = &p_inst.m_rot;
-	matrix.FUN_004a4d30(*rot);
+	matrix = *rot;
 	Vector light = p_inst.m_lights.m_globalDirection;
 	if (gpRenderer->UsesShadowVolumes() != 0 && (m_shadow != 0 ? m_shadow->m_pNormals != 0 : 0) && m_shadow->m_visible != 0) {
 		Matrix transposed;
 		transposed.Transpose(matrix);
-		light.FUN_004a4e00(transposed);
+		light *= transposed;
 		Vector ext = light;
 		ext *= 50.0f;
 
@@ -422,7 +422,7 @@ void cModel::BuildShadowVolume(cRenderObject& p_inst) const
 		}
 
 		sShadowOutEdge* end = (sShadowOutEdge*) m_shadow->m_pEdges + m_shadow->m_numEdges;
-		cVertexBuffer* vb = gpRenderer->GetUnk0xc7eec();
+		cVertexBuffer* vb = gpRenderer->GetShadowBuffer();
 		int count = 0;
 		if (vb != 0 && vb->Open(0, 0, 1, 1) == 1) {
 			char* dst = vb->GetVertexOffset(0) + vb->GetVectorOffset();
@@ -524,7 +524,7 @@ void cModel::DeleteShadowInfo()
 // Makes this shadow data a user of the other model's: the counts and the texture are copied, the
 // edge and face lists are duplicated.
 // FUNCTION: LEGORACERS2 0x4c6d60
-sShadowInfo* sShadowInfo::FUN_004c6d60(const sShadowInfo& p_other)
+sShadowInfo* sShadowInfo::operator=(const sShadowInfo& p_other)
 {
 	m_numEdges = p_other.m_numEdges;
 	m_numNormals = p_other.m_numNormals;
@@ -601,13 +601,13 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 			texture = m_shadowTextureIndex;
 		}
 
-		ShadowMaterialIndex->FUN_inline_GetLayers()->m_blends[0].m_textureIndex = (short) texture;
-		cVertexBuffer* vb = ShadowMaterialIndex->m_pVertexBuffer;
-		cPrimitiveBuffer* ib = ShadowMaterialIndex->m_pPrimitiveBuffer;
+		m_pShadowRenderGroup->FUN_inline_GetLayers()->m_blends[0].m_textureIndex = (short) texture;
+		cVertexBuffer* vb = m_pShadowRenderGroup->m_pVertexBuffer;
+		cPrimitiveBuffer* ib = m_pShadowRenderGroup->m_pPrimitiveBuffer;
 		float uv[2];
 		Matrix matrix;
 		Matrix objectMatrix;
-		matrix.FUN_004a4d30(p_inst.m_rot);
+		matrix = p_inst.m_rot;
 		Vector up;
 		up.FUN_inline_Set(matrix.FUN_inline_Get(1), matrix.FUN_inline_Get(4), matrix.FUN_inline_Get(7));
 		Vector pos = p_inst.m_pos;
@@ -674,12 +674,12 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 					Vector* ilp = object->m_pPhysicsObject->GetPos();
 					ox = *ilp;
 					objectMatrix = *object->m_pPhysicsObject->GetMatrix();
-					ShadowMaterialIndex->m_numFaces = 0;
+					m_pShadowRenderGroup->m_numFaces = 0;
 					if (vb->Open(0, 0, 0, 0) == 1) {
 						if (ib->Open(0, 0, 1) == 1) {
-							GetTerrainGeometry((cTerrain2*) object, (float*) &q, (const float*) corners, 4, *ShadowMaterialIndex, 0);
-							int n = (unsigned short) ShadowMaterialIndex->m_numVertices;
-							q.FUN_004a4e00(objectMatrix);
+							GetTerrainGeometry((cTerrain2*) object, (float*) &q, (const float*) corners, 4, *m_pShadowRenderGroup, 0);
+							int n = (unsigned short) m_pShadowRenderGroup->m_numVertices;
+							q *= objectMatrix;
 							// X87-FIRST-REF (xfr1): q and ox are first plainly referenced here (the corner loop
 							// uses its own `flat`, ox is zeroed through Set), left operand numbered first; the
 							// later-numbered piece loads first: ox for x / y, q for z as in the original
@@ -711,7 +711,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 								vb->SetVertex(0);
 								do {
 									r = *vb->GetVector();
-									r.FUN_004a4e00(objectMatrix);
+									r *= objectMatrix;
 									r.m_x = r.m_x + ox.m_x;
 									r.m_y = r.m_y + ox.m_y;
 									r.m_z = r.m_z + ox.m_z;
@@ -724,7 +724,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 								} while (n != 0);
 							}
 							else {
-								ShadowMaterialIndex->m_numFaces = 0;
+								m_pShadowRenderGroup->m_numFaces = 0;
 							}
 
 							ib->Close(1, 0);
@@ -733,11 +733,11 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 						vb->Close(1);
 					}
 
-					if ((unsigned short) ShadowMaterialIndex->m_numFaces > 0) {
+					if ((unsigned short) m_pShadowRenderGroup->m_numFaces > 0) {
 						Vector* objectPos = object->m_pPhysicsObject->GetPos();
 						Matrix* objectMat = object->m_pPhysicsObject->GetMatrix();
 						SetWorldMatrix(objectMat, objectPos);
-						ProcessAndRenderGeometry(*ShadowMaterialIndex);
+						ProcessAndRenderGeometry(*m_pShadowRenderGroup);
 					}
 
 					list = m_pShadowTerrains;

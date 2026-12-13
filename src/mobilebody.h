@@ -210,7 +210,7 @@ inline void cMobilePhysics::SetRot(const Quaternion& p_rot)
 {
 	if (!m_pParentPhys) {
 		m_rot = p_rot;
-		m_matrix.FUN_004a4d30(m_rot);
+		m_matrix = m_rot;
 	}
 	else {
 		SetAttachedQ(p_rot);

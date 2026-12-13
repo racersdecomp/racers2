@@ -1002,7 +1002,7 @@ void cLegoCar::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 	Vector offset = params->m_unk0x130;
 	pos += offset;
 	Quaternion rot = p_rot;
-	rot.FUN_004a5500(params->FUN_inline_GetTilt());
+	rot *= params->FUN_inline_GetTilt();
 	cObject::StoreSubFrameState(pos, rot);
 }
 
@@ -1049,10 +1049,10 @@ void cLegoCar::CalcWheeliePosOffset(Vector& p_out, Quaternion& p_rot)
 	Matrix rotMat;
 	Matrix bodyMat;
 	GetBackWheelOffset(&offset);
-	rotMat.FUN_004a4d30(p_rot);
-	offset.FUN_004a4e00(rotMat);
-	bodyMat.FUN_004a4d30(*(FUN_inline_BodyOf(this)->GetRot()));
-	offset.FUN_004a4e00(bodyMat);
+	rotMat = p_rot;
+	offset *= rotMat;
+	bodyMat = *(FUN_inline_BodyOf(this)->GetRot());
+	offset *= bodyMat;
 	GetBackWheelPos(&mid);
 	mid -= *FUN_inline_BodyOf(this)->GetPos();
 	mid -= offset;
@@ -1756,7 +1756,7 @@ void cCarShellManager::FUN_00445240(cLegoShellBrick** p_bricks, int p_count)
 	m_items[p_count] = m_unk0x10;
 	for (int i = 0; i < p_count; i++) {
 		Matrix rotMat;
-		rotMat.FUN_004a4d30(*p_bricks[i]->FUN_00440070());
+		rotMat = *p_bricks[i]->FUN_00440070();
 		cLegoShellBrick* brick = p_bricks[i];
 		pCollisionSystem->UpdatePosition(*(cCollisionObject**) ((char*) brick + 0x60), *(const Vector*) brick->GetInitPosition(), rotMat, 1);
 		m_items[i] = *(cCollisionObject**) ((char*) p_bricks[i] + 0x60);
@@ -1824,7 +1824,7 @@ void cCarShellManager::AttachBrick(int p_index, cLegoShellBrick* p_brick)
 	m_items[p_index] = *(cCollisionObject**) ((char*) p_brick + 0x60);
 	Matrix rotMat;
 	Quaternion* rot = p_brick->FUN_00440070();
-	rotMat.FUN_004a4d30(*rot);
+	rotMat = *rot;
 	pCollisionSystem->UpdatePosition(m_items[p_index], *(const Vector*) p_brick->GetInitPosition(), rotMat, 1);
 	FUN_004b98d0(m_unk0x14, m_items, m_count, &m_unk0x18, &m_unk0x24);
 	SetShellSize();

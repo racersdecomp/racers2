@@ -315,7 +315,7 @@ int vizCameraInCylinder(const Vector& p_pos, const Vector& p_dir, float p_radius
 		rot.Normalise();
 
 		Matrix rotMatrix;
-		rotMatrix.FUN_004a4d30(rot);
+		rotMatrix = rot;
 		vizPhysics.Transform(pos, rotMatrix);
 
 		Vector local = vizCameraPos;

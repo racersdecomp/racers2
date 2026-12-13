@@ -1308,7 +1308,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 						Quaternion flip;
 						*(Vector*) &flip = Vector(0.0f, 1.0f, 0.0f);
 						flip.m_w = 0.0f;
-						flip.FUN_004a5500(quat);
+						flip *= quat;
 						for (int i = 0; i < 4; i++) {
 							obj = m_objects[m_numObjects];
 							m_numObjects++;
@@ -1354,8 +1354,8 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 							}
 							wv.m_y = entry->m_a.m_y;
 							Matrix matrix;
-							matrix.FUN_004a4d30(quat);
-							wv.FUN_004a4e00(matrix);
+							matrix = quat;
+							wv *= matrix;
 							wv.m_x = wv.m_x + pos.m_x;
 							wv.m_y = wv.m_y + pos.m_y;
 							wv.m_z = wv.m_z + pos.m_z;

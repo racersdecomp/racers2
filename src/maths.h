@@ -53,7 +53,7 @@ public:
 	float Normalise();                                             // normalise, returns the old length
 	float FUN_004af2b0() const;                                       // length, in the sound manager unit // PS2? cPS2SoundEffect::StopSound
 	void LinearInterpolation(const Vector& p_a, const Vector& p_b, float p_t); // this = a * t + b * (1 - t)
-	Vector& FUN_004a4e00(const Matrix& p_m);                        // this = m * this
+	Vector& operator*=(const Matrix& p_m);                        // this = m * this
 	Vector& TransposedMatMul(const Matrix& p_m);                        // this = transpose(m) * this
 
 	// Inline helpers. Their exact shapes are what reproduces the original's FPU code (an inlined
@@ -148,7 +148,7 @@ inline Vector FUN_inline_Vec3(float p_x, float p_y, float p_z)
 }
 
 // The vector part is an Vector: LinearInterpolatation calls Vector::LinearInterpolation on this and on its
-// arguments, and FUN_004a5500 copies the xyz parts as a unit.
+// arguments, and operator*= copies the xyz parts as a unit.
 // SIZE 0x10
 struct Quaternion : public Vector {
 	// PS2 multidef: Quaternion(const Vector&, float) (Explosion Manager.cpp). The default ctor is
@@ -166,8 +166,8 @@ struct Quaternion : public Vector {
 		return *this;
 	}
 	float Normalise();                                                   // normalise, returns the old length
-	Quaternion& FUN_004a5440(const sPackedQuat& p_packed);                       // unpack
-	Quaternion& FUN_004a5500(const Quaternion& p_other);                              // multiply
+	Quaternion& operator=(const sPackedQuat& p_packed);                       // unpack
+	Quaternion& operator*=(const Quaternion& p_other);                              // multiply
 	Quaternion& operator=(const Matrix& p_m);                    // from rotation matrix
 	void LinearInterpolatation(const Quaternion& p_a, const Quaternion& p_b, float p_t);       // normalised lerp
 	void CreateLineOfSightOri(const Vector& p_from, const Vector& p_to, const Vector& p_up, int p_flag);
@@ -180,7 +180,7 @@ struct Quaternion : public Vector {
 // Quaternion packed into 32 bits: x, y, z as signed 10-bit fractions of 511, sign of w.
 // SIZE 0x04
 struct sPackedQuat {
-	sPackedQuat& FUN_004a5380(const Quaternion& p_quat); // pack
+	sPackedQuat& operator=(const Quaternion& p_quat); // pack
 
 	int m_x : 10;
 	int m_y : 10;
@@ -188,16 +188,16 @@ struct sPackedQuat {
 	int m_negW : 2;
 };
 
-// Row-major 3x3 matrix; vectors are columns (v' = M v, see FUN_004a4e00).
+// Row-major 3x3 matrix; vectors are columns (v' = M v, see Vector::operator*=).
 // SIZE 0x24
 struct Matrix {
-	Matrix& FUN_004a4d30(const Quaternion& p_rot);                            // from quaternion
+	Matrix& operator=(const Quaternion& p_rot);                            // from quaternion
 	Matrix& GetMatMul(const Matrix& p_a, const Matrix& p_b);  // this = a * b
 	Matrix& GetMatMulTransposedFirst(const Matrix& p_a, const Matrix& p_b);  // this = transpose(a) * b
 	Matrix& RotAnglesToMatrix(const Vector& p_angles);                         // from Euler angles (x, y, z)
 	Matrix& Transpose(const Matrix& p_m);                          // this = transpose(m)
 	Matrix& CreateSkewSymTransSquared(const Vector& p_v);                              // -[v]x^2 (point inertia)
-	Matrix& FUN_004a5110(const Matrix& p_m);                          // this += m // PS2? Matrix::operator +=
+	Matrix& operator+=(const Matrix& p_m);                          // this += m // PS2? Matrix::operator +=
 	Matrix& Invert(Matrix& p_m);                          // this = inverse(m)
 	float Determinant();                                             // determinant
 	void CreateReorientationMatrix(const Vector& p_a, const Vector& p_b);                  // rotation from a to b

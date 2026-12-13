@@ -993,14 +993,14 @@ void cRacerGhostCar::OverlayGhostDataForFrame(sAIReplayTarget* p_object)
 		if (m_unk0x08 % step == 0) {
 			Vector* position = (Vector*) ((char*) this + count * 16 + 0x14);
 			m_unk0x46514 = *position;
-			m_unk0x46520.FUN_004a5440(*(sPackedQuat*) ((char*) this + (count + 2) * 16));
+			m_unk0x46520 = *(sPackedQuat*) ((char*) this + (count + 2) * 16);
 			m_unk0x0c = m_unk0x0c + 1;
 		}
 		else {
 			Quaternion current;
-			current.FUN_004a5440(m_unk0x14[count].m_rot);
+			current = m_unk0x14[count].m_rot;
 			Quaternion previous;
-			previous.FUN_004a5440(m_unk0x14[m_unk0x0c - 1].m_rot);
+			previous = m_unk0x14[m_unk0x0c - 1].m_rot;
 			float t = (float) (int) (m_unk0x08 % step) / (float) (int) step;
 			m_unk0x46514.LinearInterpolation(m_unk0x14[m_unk0x0c].m_pos, m_unk0x14[m_unk0x0c - 1].m_pos, t);
 			m_unk0x46520.LinearInterpolatation(current, previous, t);
@@ -1018,7 +1018,7 @@ void cRacerGhostCar::GenerateGhostDataForFrame()
 			m_unk0x14[m_unk0x0c].m_pos = m_unk0x46514;
 			sPackedQuat* packed = &m_unk0x14[m_unk0x0c].m_rot;
 			m_unk0x0c = m_unk0x0c + 1;
-			packed->FUN_004a5380(m_unk0x46520);
+			*packed = m_unk0x46520;
 		}
 		m_unk0x08 = m_unk0x08 + 1;
 	}
@@ -1039,7 +1039,7 @@ void cRacerGhostCar::GhostLapChecker(int p_save)
 			m_unk0x04 = m_unk0x0c;
 			m_unk0x14[m_unk0x0c].m_pos = m_unk0x46514;
 			sPackedQuat* packed = &m_unk0x14[m_unk0x0c].m_rot;
-			packed->FUN_004a5380(m_unk0x46520);
+			*packed = m_unk0x46520;
 			if (p_save == 1) {
 				p_save = (int) &m_unk0x14;
 				copyDestination = (char*) &target->m_unk0x14;

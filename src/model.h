@@ -284,7 +284,7 @@ public:
 	virtual int DoesMapTypeHaveCoordSet(int p_value) = 0; // 0x070
 	virtual int DoesMapTypeModifyVertices(int p_value) = 0; // 0x074
 	virtual int IsEffectAvailable(int) = 0; // 0x078
-	virtual int GetUnk0x24570() { return 0; } // 0x07c
+	virtual int IsStencilBufferPresent() { return 0; } // 0x07c
 	virtual void CreateRenderSetup(cRenderGroup& p_group) = 0; // 0x080 PS2 CreateRenderSetup
 	virtual void CreateBumpMapDirections(cRenderGroup& p_group) = 0; // 0x084 PS2 CreateBumpMapDirections
 	virtual void SetStencilBuffer(int) = 0; // 0x088
@@ -327,8 +327,8 @@ public:
 	virtual void SetupTextureRedirection(int p_index, int p_value) = 0; // 0x11c
 	virtual int SetTextureCoordModifier(cTextureBlend* p_blend, int p_modifier) = 0; // 0x120 PS2 SetTextureCoordModifier(cTextureBlend*, eTextureModifier)
 	virtual void SetRenderPipeline(int p_mode) = 0; // 0x124
-	virtual float GetUnk0xc7a2c() = 0; // 0x128
-	virtual void SetUnk0xc7a2c(float p_value) = 0; // 0x12c
+	virtual float GetCustomAlpha() = 0; // 0x128
+	virtual void SetCustomAlpha(float p_value) = 0; // 0x12c
 	virtual void GetPerformanceStats(sDisplayStats* p_out) = 0; // 0x130
 	virtual unsigned int GetMaxTextureSize() = 0; // 0x134
 	virtual void RenderLineList(const void*, int) = 0; // 0x138
@@ -339,23 +339,23 @@ public:
 	virtual void RenderParticleSetup(cParticle& p_particle) = 0; // 0x14c PS2 RenderParticleSetup
 	virtual void RenderShadowVolume(int) = 0; // 0x150
 	virtual void RenderShadow() = 0; // 0x154
-	virtual cVertexBuffer* GetUnk0xc7eec() = 0; // 0x158 PS2 GetShadowBuffer
+	virtual cVertexBuffer* GetShadowBuffer() = 0; // 0x158 PS2 GetShadowBuffer
 	virtual int InitialisePlatformSpecificGeometry(cFile* p_file, cModel* p_model, int p_tag, int p_size, int p_unique, int p_unk) = 0; // 0x15c load a model chunk (P2G0) in the renderer's format
 	virtual void DeletePlatformSpecificGeometry(cModel* p_model) = 0; // 0x160 forget a model that is being destroyed
 	virtual int GetPlatformSpecificGeometry(int, int, int) = 0; // 0x164
 	virtual void SetMapTypeTransform(int, const Matrix*, const Vector*) = 0; // 0x168
-	virtual unsigned int GetModeCount() = 0; // 0x16c
-	virtual void GetMode(unsigned int p_mode, int* p_width, int* p_height, int* p_bpp, int* p_refresh) = 0; // 0x170
-	virtual int SetMode(int p_width, int p_height, int p_bpp, int p_refresh) = 0; // 0x174
+	virtual unsigned int GetNumScreenResolutions() = 0; // 0x16c
+	virtual void GetScreenResolution(unsigned int p_mode, int* p_width, int* p_height, int* p_bpp, int* p_refresh) = 0; // 0x170
+	virtual int SetScreenResolution(int p_width, int p_height, int p_bpp, int p_refresh) = 0; // 0x174
 	virtual int UseHighResolutionTextures() { return 0; } // 0x178
-	virtual void SetUnk0x80c(int) {} // 0x17c
-	virtual void SetUnk0x810(int) {} // 0x180
-	virtual int GetUnk0x7ec() { return 1; } // 0x184
+	virtual void SetMirrored(int) {} // 0x17c
+	virtual void SetLoadingTexture(int) {} // 0x180
+	virtual int GetVideoRAMScheme() { return 1; } // 0x184
 	virtual void SetVideoRAMScheme(int) {} // 0x188
 	virtual int DegradeVideoRAMScheme() { return 0; } // 0x18c
 	virtual int UsesShadowVolumes() { return 0; } // 0x190
 	virtual int GetTextureMemory() { return 0; } // 0x194
-	virtual int IsHardwareTnL() { return 0; } // 0x198
+	virtual int UsingHardwareTransformation() { return 0; } // 0x198
 
 	float FUN_inline_Size(float p_dist, float p_radius) { return GetProjectedSize(p_radius, p_dist); }
 
@@ -406,7 +406,7 @@ public:
 	int m_numMaterialAnimators;              // 0xac count
 	int m_delayedTextureLoading;              // 0xb0 1: defer loading textures
 	cTextureObject* m_pHashTable[0x100]; // 0xb4 last texture created per name hash
-	cRenderGroup* ShadowMaterialIndex;     // 0x4b4 shadow quad mesh
+	cRenderGroup* m_pShadowRenderGroup;     // 0x4b4 shadow quad mesh
 	int m_shadowMaterialIndex;             // 0x4b8 its material
 	int m_shadowTextureIndex;             // 0x4bc its texture
 	int m_numProjectedShadows;             // 0x4c0 reference count
@@ -619,7 +619,7 @@ public:
 	{
 	}
 
-	sShadowInfo* FUN_004c6d60(const sShadowInfo& p_other); // copy, shadow unit
+	sShadowInfo* operator=(const sShadowInfo& p_other); // copy, shadow unit
 	void SetDimensions(sModelBounds& p_bounds, float p_a, float p_b); // fit the projected shadow to the bounds
 	void SetNoOffset();                                            // clear the centre
 	void GetCorners(Vector* p_out);                                // the four corners of the projected shadow
@@ -811,7 +811,7 @@ public:
 	void ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_unk);
 	inline void FUN_inline_SetBounds(const struct sModelBoundsRecord& p_box, float p_angle);
 	void FinaliseRenderGroups();
-	cModel& FUN_004a9070(const cModel& p_other);
+	cModel& operator=(const cModel& p_other);
 	void ReplaceTexture(int p_old, int p_new);
 	void SetShadowable(int p_a, const char* p_b, int p_c);
 	void RenderShadowVolume(cRenderObject& p_instance) const;

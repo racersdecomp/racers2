@@ -68,7 +68,7 @@ void cRenderSkin::ProcessBlendVertices()
 	Matrix* rot = rots;
 	Vector* tr = trans;
 	for (int b = 0; b < numBones; b++, bone++, rot++, tr++) {
-		rot->FUN_004a4d30(bone->m_rot);
+		*rot = bone->m_rot;
 		*tr = bone->m_pos;
 	}
 

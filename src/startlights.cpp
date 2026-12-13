@@ -219,7 +219,7 @@ void cStartLights::SetupLights()
 			pos.m_x = pos.m_x + 2.0f;
 		}
 
-		pos.FUN_004a4e00(matrix);
+		pos *= matrix;
 		pos.m_x = carPos.m_x + pos.m_x;
 		pos.m_y = carPos.m_y + pos.m_y;
 		pos.m_z = carPos.m_z + pos.m_z;
@@ -410,7 +410,7 @@ void cStartLightsManager::Begin(int p_a)
 			offset.m_x = 0.0f;
 			offset.m_y = 0.1f;
 			offset.m_z = -2.0f;
-			offset.FUN_004a4e00(matrix);
+			offset *= matrix;
 
 			Vector* carPos = &m_unk0x58->m_unk0x168;
 			offset.m_x = offset.m_x + carPos->m_x;

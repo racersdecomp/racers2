@@ -290,7 +290,7 @@ int cLightningThread::Update()
 			offset.m_x = (base.m_x + m_unk0x300[i].m_x) * wave;
 			offset.m_y = (base.m_y + m_unk0x300[i].m_y) * wave;
 			offset.m_z = (base.m_z + m_unk0x300[i].m_z) * wave;
-			offset.FUN_004a4e00(m_unk0x7d4);
+			offset *= m_unk0x7d4;
 			Vector& pt = m_unk0x610[i]; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			pt.m_x += offset.m_x;
 			pt.m_y += offset.m_y;

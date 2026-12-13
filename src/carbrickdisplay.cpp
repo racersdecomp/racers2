@@ -93,8 +93,8 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, const Vector& p_pos, const Qua
 		brick->ChangeBrickModel(entry->m_brick, entry->m_rot, ((cLegoUniqueBlocks*) m_unk0x04)->GetUniqueModel(entry->m_brick, entry->m_rot));
 		Vector pos = entry->m_pos;
 		Matrix matrix;
-		matrix.FUN_004a4d30(p_rot);
-		pos.FUN_004a4e00(matrix);
+		matrix = p_rot;
+		pos *= matrix;
 		pos.m_x += off.m_x;
 		pos.m_y += off.m_y;
 		pos.m_z += off.m_z;
@@ -122,7 +122,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, const Vector& p_pos, const Qua
 		pos.FUN_inline_Set(0.0f, 1.0f, 0.0f);
 		*(Vector*) &flipped = pos;
 		flipped.m_w = 0.0f;
-		flipped.FUN_004a5500(p_rot);
+		flipped *= p_rot;
 		for (int j = 0; j < 4; j++) {
 			if (info->m_type >= 2 && info->m_type <= 8) {
 				switch (j) {
@@ -167,8 +167,8 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, const Vector& p_pos, const Qua
 
 			pos.m_y = info->m_a.m_y;
 			Matrix matrix;
-			matrix.FUN_004a4d30(p_rot);
-			pos.FUN_004a4e00(matrix);
+			matrix = p_rot;
+			pos *= matrix;
 			pos.m_x += off.m_x;
 			pos.m_y += off.m_y;
 			pos.m_z += off.m_z;
