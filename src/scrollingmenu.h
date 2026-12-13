@@ -235,7 +235,7 @@ public:
 	void SetItemEnabled(int p_row, int p_id, int p_set, int p_dir);
 	int CheckMouseActivation(class cMouseControl* p_in);
 	int Update(float p_dt);
-	__forceinline void FUN_inline_HideUnused()  // hide everything not drawn this frame
+	inline void FUN_inline_HideUnused()  // hide everything not drawn this frame
 	{
 		int i;
 		for (i = m_numSprites; i < 0x20; i++) {

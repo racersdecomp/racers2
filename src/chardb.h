@@ -43,13 +43,13 @@ struct sCharDbName {
 // The object is constructed in 0x407250 as gamemgr.h cGmObj0x9c (which carries the VTABLE annotation);
 // the overrides live here so that slot 4 really is the loader (an object built with a plain cObject-derived
 // placeholder never loaded the lists, found by tools/rt.sh: torso arrays null -> crash in 0x44e060).
-// match-only: __declspec(novtable) and the __forceinline constructor. The original stores the vptr once, AFTER
+// match-only: __declspec(novtable) (op66: the __forceinline is gone, plan 12-13 decision 3). The original stores the vptr once, AFTER
 // the eight name copies (0x407250): the copies are this constructor's (as the PS2 class has them) and the vptr
 // store is the derived gamemgr.h cGmObj0x9c's, so this class must not store one of its own; the constructor is
 // refused by the inline budget otherwise (nested share inside cGmObj0x9c's constructor, vc6_inlining.md). hdr5
 class __declspec(novtable) cBodypartManager : public cObject {
 public:
-	__forceinline cBodypartManager(sObjectDesc* p_desc, const sFileName* p_files) : cObject(9, p_desc, 0)
+	cBodypartManager(sObjectDesc* p_desc, const sFileName* p_files) : cObject(9, p_desc, 0)
 	{
 		*(sFileName*) &m_names[0] = p_files[0];
 		*(sFileName*) &m_names[1] = p_files[1];

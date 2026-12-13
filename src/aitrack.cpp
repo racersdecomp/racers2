@@ -1,4 +1,3 @@
-#define LR2_MODEL_UNIT // match-only: the original calls the cRenderGroup constructor out of line from array new (see model.cpp)
 #include "speedconv.h"
 #include "aicontroller.h"
 #include "aitrack.h"

@@ -108,7 +108,7 @@ void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, sUnk0x50b380& p
 		return;
 	}
 
-	FUN_inline_Reset(&g_unk0x6fe000, m_unk0x18.m_x, m_unk0x18.m_y, m_unk0x18.m_z);
+	g_unk0x6fe000.FUN_0050a280(m_unk0x18.m_x, m_unk0x18.m_y, m_unk0x18.m_z);
 
 	// e follows the queue's current entry (carried round the loop from the pop); the body also
 	// reads the entry through the queue itself (fx47: that split is what gives the original's slots).
@@ -117,7 +117,7 @@ void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, sUnk0x50b380& p
 		sNodeEntry* cur = g_unk0x6fe000.m_cur;
 		unsigned short node = cur->m_node;
 		if (m_unk0x00[g_unk0x6fe000.m_cur->m_node] == 0) {
-			FUN_inline_AddLeaf(&m_unk0x00[node + 1], &TriList);
+			FUN_0050a300(&m_unk0x00[node + 1], &TriList);
 		}
 		else {
 			if ((g_unk0x6fe000.m_tail - g_unk0x6fe000.m_head) + 8 > 0x100) {
@@ -144,7 +144,7 @@ void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, sUnk0x50b380& p
 					if (RayCubeIntersect(p_a, p_b, tmax, *o, half)) {
 						out->m_scale = (unsigned short) scale;
 						out->m_node = *child + e->m_node;
-						out = FUN_inline_Advance(&g_unk0x6fe000);
+						out = g_unk0x6fe000.FUN_0050a890();
 					}
 
 					child++;
@@ -155,7 +155,7 @@ void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, sUnk0x50b380& p
 			}
 		}
 
-		e = FUN_inline_Pop(&g_unk0x6fe000);
+		e = g_unk0x6fe000.FUN_0050a2e0();
 	}
 }
 

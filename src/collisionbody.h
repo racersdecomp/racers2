@@ -189,12 +189,6 @@ struct sUnk0x1c {
 	Vector m_max;    // 0x10
 };
 
-// match-only DOT-CUT (dotrep1): stands in for the original's inline budget cuts in hullgeom.cpp / hulltriangle.cpp.
-// Defined under inline_depth(0): its one Dot site is always the out-of-line 0x431ef0.
-#pragma inline_depth(0)
-inline float FUN_inline_DotCut(const Vector& p_a, const Vector& p_b) { return p_a.Dot(p_b); }
-#pragma inline_depth()
-
 // scBoundingVolume (PS2: inline ctor scBoundingVolume(const Vector& min, const Vector& max), out-of-line copy kept by
 // scInterface Implementation.cpp; ResetBoundingBox and cCollisionShell(cTerrain2*) inline it).
 struct sUnk0x4d7bc0Bounds : public sUnk0x1c {

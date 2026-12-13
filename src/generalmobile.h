@@ -87,13 +87,10 @@ public:
 
 	// The original inlines this empty destructor everywhere (0x42f3a0 is the folded scalar deleting destructor of
 	// the classes without their own) except in the cLegoCar unit, where it is out of line (0x440980) and
-	// cLegoCar's scalar deleting destructor (0x440960) calls it. legocar.cpp reproduces that by defining
-	// LR2_DTOR_5308D0_OUTOFLINE before its includes. match-only: one definition seen two ways (VC6 accepts it).
-#ifdef LR2_DTOR_5308D0_OUTOFLINE
-	~cUnk0x5308d0();
-#else
+	// cLegoCar's scalar deleting destructor (0x440960) calls it (op66: one definition now; the per-unit
+	// LR2_DTOR_5308D0_OUTOFLINE device is gone, plan 12-13 decision 3; the call is an unexplained inline cut).
+	// FUNCTION: LEGORACERS2 0x440980
 	~cUnk0x5308d0() {}
-#endif
 	void Render();
 
 	float m_fadeValue; // 0x180 fade

@@ -292,17 +292,9 @@ static inline void StoreContact(scCollisionManager* p_buf, int& p_count, const s
 		((const Vector*) p_pos)->Dot(c->m_unk0x0c) > c->m_unk0x00.Dot(c->m_unk0x0c);
 }
 
-// The same for the edge contacts, where the original's inline budget has run out and the contact's own
-// plane distance is the out-of-line dot product 0x431ef0 ((x + y) + z).
-// match-only DOT-CUT (dotrep1): stands in for the original's inline budget cut. The body is defined under
-// inline_depth(0) (collisionbody.h), so its one Dot site is always the out-of-line 0x431ef0.
-static inline void StoreContactCall(scCollisionManager* p_buf, int& p_count, const sContact* p_src, const float* p_pos)
-{
-	p_buf->m_contacts[p_count] = *p_src;
-	sContact* c = &p_buf->m_contacts[p_count];
-	float d = ((const Vector*) p_pos)->Dot(c->m_unk0x0c);
-	((sContactSide*) &p_buf->m_contacts[p_count].m_unk0x4a)->Side = d > FUN_inline_DotCut(c->m_unk0x00, c->m_unk0x0c);
-}
+// At the edge contacts the original's inline budget has run out and the contact's own plane distance is the
+// out-of-line dot product 0x431ef0 (op66: the DOT-CUT twin of this helper is gone, plan 12-13 decision 3; the cut
+// is an unexplained inline-budget difference, listed in tools/expected_drops/op66.tsv).
 
 // original: the explicit `!= 0` tests are the authors' spelling here: INLINER-BUDGET (budget = 2 x the body's
 // front-end IL) needs the few extra IL they cost so the third sContact array constructor in scColl still inlines,
@@ -384,7 +376,7 @@ int scShape::Intersect(scSphere& p_sphere)
 							}
 							if ((int) hits.m_edges[i].m_a > 0x20) {
 								if (hits.m_edges[i].ComputeDepthAndNormal(hits.m_box, &hits.m_recsC[i])) {
-									StoreContactCall(buf, *count, &hits.m_recsC[i], (const float*) &p_sphere);
+									StoreContact(buf, *count, &hits.m_recsC[i], (const float*) &p_sphere);
 									(*count)++;
 								}
 								added++;
@@ -506,7 +498,7 @@ int scShape::Intersect(scOBox& p_box)
 							}
 							if ((int) hits.m_edges[i].m_a > 0x20) {
 								if (hits.m_edges[i].ComputeDepthAndNormal(hits.m_box, &hits.m_recsC[i])) {
-									StoreContactCall(buf, *count, &hits.m_recsC[i], (const float*) &p_box);
+									StoreContact(buf, *count, &hits.m_recsC[i], (const float*) &p_box);
 									(*count)++;
 								}
 								added++;

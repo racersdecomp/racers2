@@ -1,4 +1,3 @@
-#define LR2_MODEL_UNIT
 #include "speedconv.h"
 #include "app.h"
 #include "model.h"
@@ -936,11 +935,6 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 	m_pSortedDetail = FUN_inline_FindGroup(3);
 }
 
-// FUNCTION: LEGORACERS2 0x4a8e70
-cRenderGroup::cRenderGroup()
-	: m_numFaces(0), m_numVertices(0), m_material(0), m_pBumpData(0), m_pVertexBuffer(0), m_pPrimitiveBuffer(0)
-{
-}
 
 // FUNCTION: LEGORACERS2 0x4a8ec0
 sModelGroup::sModelGroup() : m_numMeshes(0), m_pPositions(0), m_meshes(0)

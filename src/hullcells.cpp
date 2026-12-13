@@ -193,36 +193,6 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 	return 1;
 }
 
-// Resets the queue and pushes the root node (node 0, scale 1) at p_a, p_b, p_c.
-// FUNCTION: LEGORACERS2 0x50a280
-void sNodeQueue::FUN_0050a280(float p_x, float p_y, float p_z)
-{
-	m_tail = 0;
-	m_head = 0;
-	m_unk0x1010 = 0;
-	m_next = m_ring;
-	m_cur = m_ring;
-	sNodeEntry* entry = m_next;
-	entry->m_node = 0;
-	entry->m_pos.m_x = p_x;
-	entry->m_pos.m_y = p_y;
-	entry->m_pos.m_z = p_z;
-	entry->m_scale = 1;
-	FUN_inline_Advance(this);
-}
-
-// FUNCTION: LEGORACERS2 0x50a2e0
-sNodeEntry* sNodeQueue::FUN_0050a2e0()
-{
-	return FUN_inline_Pop(this);
-}
-
-// FUNCTION: LEGORACERS2 0x50a300
-void FUN_0050a300(unsigned short* p_items, scList16* p_cell)
-{
-	p_cell->InsertSortedArray(p_items + 1, *p_items);
-}
-
 // Which children of a node at p_pos can reach the box: the two-axis twin of FUN_0050ab60.
 static inline int ChildMask2D(const Vector& p_pos, float p_min1, float p_min2, float p_max1, float p_max2)
 {
@@ -253,7 +223,7 @@ int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_m
 		return 1;
 	}
 
-	FUN_inline_Reset(&g_unk0x700560, p_c1, p_c2, 0.0f);
+	g_unk0x700560.FUN_0050a280(p_c1, p_c2, 0.0f);
 
 	sNodeEntry* e = g_unk0x700560.m_cur;
 	while (g_unk0x700560.m_head != g_unk0x700560.m_tail) {
@@ -261,7 +231,7 @@ int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_m
 		unsigned int node = e->m_node;
 		unsigned short bits = tree[node];
 		if (bits == 0) {
-			FUN_inline_AddLeaf(&tree[node + 1], &TriList);
+			FUN_0050a300(&tree[node + 1], &TriList);
 		}
 		else {
 			if ((g_unk0x700560.m_tail - g_unk0x700560.m_head) + 8 > 0x100) {
@@ -299,16 +269,10 @@ int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_m
 			}
 		}
 
-		e = FUN_inline_Pop(&g_unk0x700560);
+		e = g_unk0x700560.FUN_0050a2e0();
 	}
 
 	return 1;
-}
-
-// FUNCTION: LEGORACERS2 0x50a890
-sNodeEntry* sNodeQueue::FUN_0050a890()
-{
-	return FUN_inline_Advance(this);
 }
 
 // Three long axes: the same walk with entries that carry all three coordinates (the child offsets
@@ -322,13 +286,13 @@ int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_m
 		return 1;
 	}
 
-	FUN_inline_Reset(&g_unk0x6ff540, m_unk0x18.m_x, m_unk0x18.m_y, m_unk0x18.m_z);
+	g_unk0x6ff540.FUN_0050a280(m_unk0x18.m_x, m_unk0x18.m_y, m_unk0x18.m_z);
 
 	sNodeEntry* e8;
 	e8 = g_unk0x6ff540.m_cur;
 	while (g_unk0x6ff540.m_head != g_unk0x6ff540.m_tail) {
 		if (m_unk0x00[e8->m_node] == 0) {
-			FUN_inline_AddLeaf(&m_unk0x00[e8->m_node + 1], &TriList);
+			FUN_0050a300(&m_unk0x00[e8->m_node + 1], &TriList);
 		}
 		else {
 			if ((g_unk0x6ff540.m_tail - g_unk0x6ff540.m_head) + 8 > 0x100) {
@@ -355,7 +319,7 @@ int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_m
 							out->m_pos.m_z = factor * off->m_z + pos[2];
 							out->m_scale = (unsigned short) scale;
 							out->m_node = *child + e8->m_node;
-							out = FUN_inline_Advance(&g_unk0x6ff540);
+							out = g_unk0x6ff540.FUN_0050a890();
 						}
 
 						child++;
@@ -367,7 +331,7 @@ int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_m
 			}
 		}
 
-		e8 = FUN_inline_Pop(&g_unk0x6ff540);
+		e8 = g_unk0x6ff540.FUN_0050a2e0();
 	}
 
 	return 1;

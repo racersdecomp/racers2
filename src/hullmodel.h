@@ -81,7 +81,7 @@ struct scList16 {
 	int m_unk0x10;                 // 0x10 capacity
 	int m_unk0x14;                 // 0x14
 };
-void FUN_0050a300(unsigned short* p_items, scList16* p_cell); // as scList16::InsertSortedArray, the count is the first word
+inline void FUN_0050a300(unsigned short* p_items, scList16* p_cell); // as scList16::InsertSortedArray, the count is the first word (hullcells.h)
 
 // One entry of the node queues the hull cell search walks: a node offset into the packed tree, the
 // size of the node (2 per level), and the node's position on up to three axes. SIZE 0x10
@@ -94,9 +94,9 @@ struct sNodeEntry {
 // Ring queue of 256 entries (0x1014 bytes); the search keeps three of them: one axis (0x701580),
 // two axes (0x700560) and three axes (0x6ff540).
 struct sNodeQueue {
-	void FUN_0050a280(float p_a, float p_b, float p_c); // reset and push the root entry
-	sNodeEntry* FUN_0050a2e0();                         // pop: the next entry becomes the current one (returned)
-	sNodeEntry* FUN_0050a890();                         // the entry just written is complete: advance (returns m_next)
+	inline void FUN_0050a280(float p_a, float p_b, float p_c); // reset and push the root entry (hullcells.h; PS2 scStack, always inlined there)
+	inline sNodeEntry* FUN_0050a2e0();                  // pop: the next entry becomes the current one (returned)
+	inline sNodeEntry* FUN_0050a890();                  // the entry just written is complete: advance (returns m_next)
 
 	sNodeEntry m_ring[256]; // 0x0000
 	sNodeEntry* m_cur;      // 0x1000 entry being expanded

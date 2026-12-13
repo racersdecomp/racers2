@@ -57,7 +57,7 @@ typedef char cDisplaySizeCheck[sizeof(cDisplay) == 0xc7f2c ? 1 : -1];
 typedef char cDisplayMaterialListCheck[offsetof(cDisplay, m_materialList) == 0x25148 ? 1 : -1];
 typedef char cDisplayBindingCheck[offsetof(cDisplay, m_unk0xc7f04) == 0xc7f04 ? 1 : -1];
 // dst = a * b for 4x4 matrices, in the operation order of 0x4abf00.
-static __forceinline void MultiplyMatrices(float* p_dst, const float* p_a, const float* p_b)
+static inline void MultiplyMatrices(float* p_dst, const float* p_a, const float* p_b)
 {
 	for (int r = 0; r < 4; r++) {
 		for (int c = 0; c < 4; c++) {

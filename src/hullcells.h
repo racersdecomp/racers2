@@ -136,67 +136,47 @@ inline void scList16::InsertSortedArray(const unsigned short* p_items, int p_cou
 	}
 }
 
-// match-only: 0x50a300 as the searches (0x50a470, 0x50a8b0, 0x50b090) expand it: the original's
-// inliner expanded 0x50a300 there and the two list helpers inside it stayed calls of 0x50a810 /
-// 0x50a710 (nested share). Our build would expand everything, so the cut is written by hand.
-inline void FUN_inline_AddLeaf(unsigned short* p_items, scList16* p_cell)
+// The search helpers (PS2: scStack members and the leaf insert, never emitted out of line there = inline). The
+// original expands them in some searches and calls the out-of-line copies in others (0x509d00 calls all four).
+// op66 (plan 12-13 decision 3): these replace the hand-expanded match-only twins FUN_inline_AddLeaf / Pop / Advance /
+// Reset; where our inliner now expands what the original calls, the difference is an unexplained inline cut
+// (tools/expected_drops/op66.tsv).
+// FUNCTION: LEGORACERS2 0x50a300
+inline void FUN_0050a300(unsigned short* p_items, scList16* p_cell)
 {
-	int count = *p_items;
-	unsigned short* items = p_items + 1;
-	if (p_cell->m_unk0x0c + count > p_cell->m_unk0x10) {
-		count = p_cell->m_unk0x10 - p_cell->m_unk0x0c;
-		if (count <= 0) {
-			return;
-		}
-	}
-
-	if (count == 0) {
-		return;
-	}
-
-	unsigned short* cursor;
-	if (p_cell->m_unk0x0c == 0) {
-		p_cell->FUN_0050a810(items, count, (unsigned short**) &sTriCursor(p_cell));
-	}
-	else {
-		cursor = (unsigned short*) p_cell;
-		for (; count > 0; count--) {
-			p_cell->FUN_0050a710(*items, &cursor);
-			items++;
-		}
-	}
+	p_cell->InsertSortedArray(p_items + 1, *p_items);
 }
 
-// match-only: 0x50a2e0 / 0x50a890 where the original expands them (the loops of 0x50a470,
-// 0x50a8b0, 0x50b090, and 0x50a280); elsewhere it calls the out-of-line copies.
-inline sNodeEntry* FUN_inline_Pop(sNodeQueue* p_queue)
+// FUNCTION: LEGORACERS2 0x50a2e0
+inline sNodeEntry* sNodeQueue::FUN_0050a2e0()
 {
-	p_queue->m_head++;
-	return p_queue->m_cur = &p_queue->m_ring[p_queue->m_head & 0xff];
+	m_head++;
+	return m_cur = &m_ring[m_head & 0xff];
 }
 
-inline sNodeEntry* FUN_inline_Advance(sNodeQueue* p_queue)
+// FUNCTION: LEGORACERS2 0x50a890
+inline sNodeEntry* sNodeQueue::FUN_0050a890()
 {
-	p_queue->m_tail++;
-	return p_queue->m_next = &p_queue->m_ring[p_queue->m_tail & 0xff];
+	m_tail++;
+	return m_next = &m_ring[m_tail & 0xff];
 }
 
-// match-only: 0x50a280 (reset the queue and push the root entry) as the searches expand it: the
-// advance inside it stayed a call of 0x50a890 there (nested share), which keeps the m_next store.
-inline void FUN_inline_Reset(sNodeQueue* p_queue, float p_a, float p_b, float p_c)
+// Resets the queue and pushes the root node (node 0, scale 1) at p_x, p_y, p_z.
+// FUNCTION: LEGORACERS2 0x50a280
+inline void sNodeQueue::FUN_0050a280(float p_x, float p_y, float p_z)
 {
-	p_queue->m_tail = 0;
-	p_queue->m_head = 0;
-	p_queue->m_unk0x1010 = 0;
-	p_queue->m_next = p_queue->m_ring;
-	p_queue->m_cur = p_queue->m_ring;
-	sNodeEntry* e = p_queue->m_next;
-	e->m_node = 0;
-	e->m_pos.m_x = p_a;
-	e->m_pos.m_y = p_b;
-	e->m_pos.m_z = p_c;
-	e->m_scale = 1;
-	p_queue->FUN_0050a890();
+	m_tail = 0;
+	m_head = 0;
+	m_unk0x1010 = 0;
+	m_next = m_ring;
+	m_cur = m_ring;
+	sNodeEntry* entry = m_next;
+	entry->m_node = 0;
+	entry->m_pos.m_x = p_x;
+	entry->m_pos.m_y = p_y;
+	entry->m_pos.m_z = p_z;
+	entry->m_scale = 1;
+	FUN_0050a890();
 }
 
 #endif // HULLCELLS_H

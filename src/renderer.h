@@ -511,12 +511,8 @@ struct sRenderEffects {
 
 // SIZE 0x3c
 struct cRenderGroup {
-#ifdef LR2_MODEL_UNIT
-	cRenderGroup();
-#else
-	// match-only: the original inlines this constructor in every unit except model.cpp (see model.cpp)
+	// FUNCTION: LEGORACERS2 0x4a8e70
 	cRenderGroup() : m_numFaces(0), m_numVertices(0), m_material(0), m_pBumpData(0), m_pVertexBuffer(0), m_pPrimitiveBuffer(0) {}
-#endif
 	~cRenderGroup();
 	cRenderGroup& CopyWithOffset(const cRenderGroup& p_other, const Vector& p_offset);
 	cRenderGroup& operator=(const cRenderGroup& p_other);

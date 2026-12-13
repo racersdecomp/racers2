@@ -41,13 +41,10 @@ public:
 	unsigned int m_length;   // 0x190
 };
 
-// match-only: defined under inline_depth(0) (I4) so its base constructor call stays a call (0x4be2f0) while this
-// body is expanded in 0x4be0a0; the base constructor is inline because the display constructor expands it (no
-// natural nested-share cut found).
-#pragma inline_depth(0)
+// The original expands this body in 0x4be0a0 but calls the base constructor (0x4be2f0) there: an inline-budget cut
+// (op66: the inline_depth(0) device that forced it is gone, plan 12-13 decision 3).
 inline cMultiFrameTexture::cMultiFrameTexture() : cTextureObject(1), NumFrames(0), m_pos(0), m_length(0)
 {
 }
-#pragma inline_depth()
 
 #endif

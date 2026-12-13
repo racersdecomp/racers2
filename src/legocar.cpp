@@ -1,5 +1,3 @@
-// Out-of-line ~cUnk0x5308d0 in this unit only (0x440980; generalmobile.h).
-#define LR2_DTOR_5308D0_OUTOFLINE
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "startlights.h"
@@ -89,10 +87,6 @@ int cLegoCar::GetObjectSize()
 // SYNTHETIC: LEGORACERS2 0x42f3a0
 // cUnk0x5308d0::`scalar deleting destructor'
 
-// FUNCTION: LEGORACERS2 0x440980
-cUnk0x5308d0::~cUnk0x5308d0()
-{
-}
 
 
 // The cMobilePhysics at +0x58 of an object, without the null check of a pointer conversion.

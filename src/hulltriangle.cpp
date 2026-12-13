@@ -84,10 +84,10 @@ int scTriangle::Intersect(const scSphere& p_sphere, float p_dist, scColl& p_coll
 			float proj = dotSq * inv;
 			if (proj > lenSq) {
 				rel -= edge;
-				float r2 = FUN_inline_DotCut(rel, rel); // match-only DOT-CUT
+				float r2 = rel.Dot(rel);
 				return AddCornerContact(this, p_sphere, rel, r2, m_verts[i], p_coll);
 			}
-			float r2 = FUN_inline_DotCut(rel, rel); // match-only DOT-CUT
+			float r2 = rel.Dot(rel);
 			if (r2 - proj > p_sphere.m_radiusSq) {
 				return 0;
 			}
@@ -194,17 +194,6 @@ inline void scColl::FUN_0050bc30(int p_i)
 	m_numC--;
 }
 
-// Frees the edge feature that owns the contact record p_rec. The original refuses FreeEdge (0x50bc30) in 0x50c410
-// while inlining the later vertex constructors: only a nested share does that (vc6_inlining ibud2 rule 4; rep7 grid:
-// with the call at top level no site / size combination reproduces the call list), so the call sits in this inline.
-// match-only NESTED-WRAPPER (rep8): the nesting is compiler-required (rep8: no zero-vector ctor is <= 40 IL, so the
-// vertex temp needs more remaining budget than FreeEdge's ~80 IL - impossible at one level), but PS2 has no symbol for
-// FreeEdge or any wrapper (MW inlined both), so this name and shape are unbacked. Replace when the real inline is known.
-inline void scColl::FreeEdgeCollision(sContact* p_rec)
-{
-	FUN_0050bc30(p_rec - m_recsC);
-}
-
 // Takes an edge feature slot for the edge a - b and returns its contact record, or 0 when the
 // edge is already known, is an edge of a feature triangle or the list is full (the original tests
 // the returned address for 0, so this was a function returning the record).
@@ -268,7 +257,7 @@ int FUN_0050bc70(const scTriangle* p_tri, float* p_sphere, sHullVertex* p_v0, sH
 	rec->m_unk0x00 = hit.m_unk0x00;
 	rec->m_unk0x0c = hit.m_unk0x0c;
 
-	float lenSq = FUN_inline_DotCut(rec->m_unk0x0c, rec->m_unk0x0c); // match-only DOT-CUT
+	float lenSq = rec->m_unk0x0c.Dot(rec->m_unk0x0c);
 	if (lenSq < 0.00001f) {
 		return 0;
 	}
@@ -555,7 +544,10 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 			// memory home (the dead p_coll slot) and pushes t from it with integer moves.
 			float t = d.Dot(cr);
 			if (AbsBits(t) < 0.0000001f) {
-				p_coll.FreeEdgeCollision(rec);
+				// The original calls FreeEdge (0x50bc30) here while inlining the later vertex constructors; rep7/rep8 found no
+				// top-level site / size combination for that (a nested share would). op66 (plan 12-13 decision 3): the
+				// unbacked NESTED-WRAPPER that reproduced it is gone; the cut is listed in tools/expected_drops/op66.tsv.
+				p_coll.FUN_0050bc30(rec - p_coll.m_recsC);
 				return 0;
 			}
 
@@ -702,8 +694,7 @@ int scTriangle::FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p
 // and cut by the inline budget (axes 1-3: dot inline, test called; axes 4-6: cross called, first dot inline,
 // second dot and test called; axes 7-9: all called; axes 10-12: 0x50d770 called). Our caller is ~1400 IL units
 // bigger at axis 4 than that cut allows (notes/workers/b23.md), so the cut is written out by hand here.
-// match-only DOT-CUT (dotrep1): stands in for the original's inline budget cut (the wrapper is defined under
-// inline_depth(0) in collisionbody.h, so its one site is always the out-of-line 0x431ef0)
+// (op66: the DOT-CUT wrapper that forced the out-of-line dot here is gone, plan 12-13 decision 3.)
 
 struct sHullSatAxis : public sSatAxis {
 	// the dot 0x431ef0 where the original inlines it (p_p first, z + y first)
@@ -732,7 +723,7 @@ struct sHullSatAxis : public sSatAxis {
 		m_axis.Cross(*p_a, *p_b);
 		m_radius = p_radius;
 		float s = FUN_inline_Dot(*p_p, m_axis);
-		float sign = FUN_inline_DotCut(*p_q, m_axis);
+		float sign = p_q->Dot(m_axis);
 		float sum = sign + s;
 		if ((*(unsigned int*) &sign) & 0x80000000) {
 			m_max = s;
@@ -748,8 +739,8 @@ struct sHullSatAxis : public sSatAxis {
 	{
 		m_axis.Cross(*p_a, *p_b);
 		m_radius = p_radius;
-		float s = FUN_inline_DotCut(*p_p, m_axis);
-		float sign = FUN_inline_DotCut(*p_q, m_axis);
+		float s = p_p->Dot(m_axis);
+		float sign = p_q->Dot(m_axis);
 		float sum = sign + s;
 		if ((*(unsigned int*) &sign) & 0x80000000) {
 			m_max = s;
