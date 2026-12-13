@@ -606,7 +606,7 @@ void cStartLightsManager::Render()
 
 // FUNCTION: LEGORACERS2 0x410340
 cStartOfRace::cStartOfRace(sObjectDesc* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_state(6), m_time(0), m_lights(0)
+	: cObject(tGeneral, p_desc, 0), m_state(tStartOfRaceStateDone), m_time(0), m_lights(0)
 {
 }
 
@@ -651,7 +651,7 @@ int cStartOfRace::UpdateObject(float p_time)
 	int i;
 
 	switch (m_state) {
-	case 0:
+	case tStartOfRaceStateBegin:
 		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			cLegoRacer* player = (cLegoRacer*) gpRaceData->m_pRacer[i];
 			player->SetIgnorePlayerInputs(0);
@@ -659,26 +659,26 @@ int cStartOfRace::UpdateObject(float p_time)
 		}
 
 		m_lights->Begin(0);
-		m_state = 1;
+		m_state = tStartOfRaceStateFlyover;
 		m_time = 0.0f;
 		break;
-	case 1:
+	case tStartOfRaceStateFlyover:
 		m_time = p_time + m_time;
 		if (m_time >= g_k0x52f7b8) {
 			gTheGameManager.SetCamerasActive();
 			m_time = 0.0f;
 			if (gTheGameManager.m_pRaceManager->m_unk0x60 != 0) {
-				m_state = 3;
+				m_state = tStartOfRaceStateDelay;
 				RestartTimersAndObjects();
 			}
 			else {
 				m_unk0x64 = (void*) GetStartOfRaceScript();
 				if (m_unk0x64 != 0) {
 					((cEventList*) m_unk0x64)->Activate((cLegoRacer*) gpRaceData->m_pRacer[0], 1);
-					m_state = 2;
+					m_state = tStartOfRaceStateScript;
 				}
 				else {
-					m_state = 3;
+					m_state = tStartOfRaceStateDelay;
 					RestartTimersAndObjects();
 				}
 			}
@@ -686,7 +686,7 @@ int cStartOfRace::UpdateObject(float p_time)
 			break;
 		}
 		break;
-	case 2:
+	case tStartOfRaceStateScript:
 		if (((cEventList*) m_unk0x64)->IsRunning() == 0) {
 			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 				cLegoRacer* player = (cLegoRacer*) gpRaceData->m_pRacer[i];
@@ -695,16 +695,16 @@ int cStartOfRace::UpdateObject(float p_time)
 				}
 			}
 
-			m_state = 3;
+			m_state = tStartOfRaceStateDelay;
 			RestartTimersAndObjects();
 			break;
 		}
 		break;
-	case 3:
+	case tStartOfRaceStateDelay:
 		m_time = p_time + m_time;
 		if (m_time >= g_k0x52f7bc) {
 			m_lights->Begin(1);
-			m_state = 4;
+			m_state = tStartOfRaceStateCountdown;
 			m_time = 0.0f;
 			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 				((cLegoRacer*) gpRaceData->m_pRacer[i])->StartSequenceInitiated();
@@ -713,7 +713,7 @@ int cStartOfRace::UpdateObject(float p_time)
 			break;
 		}
 		break;
-	case 4:
+	case tStartOfRaceStateCountdown:
 		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			cLegoRacer* player = (cLegoRacer*) gpRaceData->m_pRacer[i];
 			float* boostTime = (float*) ((char*) player + 0x124);
@@ -740,18 +740,18 @@ int cStartOfRace::UpdateObject(float p_time)
 			}
 
 			m_time = 0.0f;
-			m_state = 5;
+			m_state = tStartOfRaceStateGo;
 			break;
 		}
 		break;
-	case 5:
+	case tStartOfRaceStateGo:
 		m_time = p_time + m_time;
 		if (m_time > g_k0x52f7cc) {
-			m_state = 6;
+			m_state = tStartOfRaceStateDone;
 			break;
 		}
 		break;
-	case 6:
+	case tStartOfRaceStateDone:
 		result = 0;
 	}
 
@@ -761,7 +761,7 @@ int cStartOfRace::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x4107b0
 void cStartOfRace::End()
 {
-	m_state = 6;
+	m_state = tStartOfRaceStateDone;
 	m_lights->FUN_00410040();
 }
 

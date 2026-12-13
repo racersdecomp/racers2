@@ -72,6 +72,14 @@ public:
 class cTBEffects : public cExplosionManager {
 };
 
+// UNSURE-NAME: states of cWeaponThunderBall::m_state, named after what the code does in each.
+enum eThunderBallState {
+	tThunderBallStateReady = 0,
+	tThunderBallStateCharging = 2,
+	tThunderBallStateBlast = 3,
+	tThunderBallStateFading = 4
+};
+
 // SIZE 0x258
 // VTABLE: LEGORACERS2 0x533ed8 cObject
 // VTABLE: LEGORACERS2 0x533e88 cMobilePhysics
@@ -115,7 +123,7 @@ public:
 	int m_unk0x1a4;               // 0x1a4
 	float m_radiusSpeed;          // 0x1a8
 	float m_fade;                 // 0x1ac 0 - 1
-	int m_state;                  // 0x1b0 2 charging / flying, 3 blast, 4 fading
+	eThunderBallState m_state;                  // 0x1b0 2 charging / flying, 3 blast, 4 fading
 	int m_phase;                  // 0x1b4 0 waiting, 1 released, 2 charging
 	int m_wavePhase;              // 0x1b8 0 - 16, rotates the wobble
 	int m_hit[8];                 // 0x1bc per racer: already hit

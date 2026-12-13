@@ -180,7 +180,7 @@ int cRaceManager::UpdateObject(float p_time)
 		cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 		gTheGameManager.PlayMusic(tMusicWorld, (gpRaceData->m_trackID != 5 ? -2 : 0) + 3);
 		cStartOfRace* lights = m_unk0x6c;
-		lights->m_state = 0;
+		lights->m_state = tStartOfRaceStateBegin;
 		lights->m_time = 0;
 		m_state = 1;
 		m_time = 0;
@@ -190,7 +190,7 @@ int cRaceManager::UpdateObject(float p_time)
 		return 1;
 	}
 	case 1:
-		if (m_unk0x6c->m_state == 5) {
+		if (m_unk0x6c->m_state == tStartOfRaceStateGo) {
 			if (m_unk0x60 == 0 && gpRaceData->m_raceType != tRaceTypeDemo) {
 				gpInputSystem->SwitchAllForceFeedback(1);
 			}

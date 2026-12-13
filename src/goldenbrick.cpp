@@ -62,7 +62,7 @@ cObjectFactory* g_unk0x541e68 = &g_goldenBrickFactory;
 
 // FUNCTION: LEGORACERS2 0x43b4e0
 cGoldenBrick::cGoldenBrick(sObjectDesc* p_desc)
-	: cGeneralStatic(9, p_desc), m_state(0), m_fade(0.0f), m_inst(0), m_angle(0.0f), m_counter(0)
+	: cGeneralStatic(9, p_desc), m_state(tBrickStateIdle), m_fade(0.0f), m_inst(0), m_angle(0.0f), m_counter(0)
 {
 	for (int i = 0; i < 2; i++) {
 		m_shards[i] = 0;
@@ -216,19 +216,19 @@ int cGoldenBrick::UpdateObject(float p_time)
 		}
 
 		switch (m_state) { // LS9: sub/dec chain, case 3 body laid out first
-		case 3:
+		case tBrickStateFadingIn:
 			m_fade = g_unk0x56cbf8 * p_time + m_fade;
 			if (m_fade > 1.0f) {
-				m_state = 0;
+				m_state = tBrickStateIdle;
 				m_fade = 1.0f;
 				SwitchVisOnOff(0);
 				return 0;
 			}
 			break;
-		case 2:
+		case tBrickStateFadingOut:
 			m_fade -= g_unk0x56cbf8 * p_time;
 			if (m_fade < 0.0f) {
-				m_state = 1;
+				m_state = tBrickStateCollected;
 				m_fade = 0.0f;
 			}
 			break;
@@ -349,7 +349,7 @@ void cGoldenBrick::RenderShard(const Vector& p_pos, const Quaternion& p_rot, cMo
 // FUNCTION: LEGORACERS2 0x43c100
 int cGoldenBrick::PreventCollisionImpulse(sContact* p_contact)
 {
-	if (m_state == 1) {
+	if (m_state == tBrickStateCollected) {
 		cObject* other = p_contact->m_shapeA->m_owner;
 		if (this == other) {
 			other = p_contact->m_shapeB->m_owner;
@@ -366,11 +366,11 @@ void cGoldenBrick::FUN_0043c140(int p_collected)
 {
 	if (p_collected != 0) {
 		SwitchVisOnOff(1);
-		m_state = 2;
+		m_state = tBrickStateFadingOut;
 		m_fade = 1.0f;
 	}
 	else {
-		m_state = 3;
+		m_state = tBrickStateFadingIn;
 		m_fade = 0.0f;
 	}
 }

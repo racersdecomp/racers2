@@ -59,6 +59,19 @@ struct sBonusGameHUDItems {
 	int m_mapTexture;               // 0x1c
 };
 
+// UNSURE-NAME: states of cBonusGameManager::m_state, named after what the code does in each. The member stays int: PS2 cBonusGameManager::m_State is int.
+enum eBonusGameState {
+	tBonusStateIntro = 0,
+	tBonusStatePressWhenReady = 1,
+	tBonusStateActive = 2,
+	tBonusStateEndPause = 3,
+	tBonusStateOutro = 4,
+	tBonusStateBonusAwardMenu = 5,
+	tBonusStatePostAwardMenu = 6,
+	tBonusStatePostRaceMenu = 7,
+	tBonusStateQuit = 8
+};
+
 // Base of the bonus-game objects (vtable 0x534574, constructor 0x496700). The name is a guess.
 // Derived classes: 0x495480 (cAdventurersBonusGame), 0x495680 (cArcticBonusGame), 0x4985e0 (cSandyBonusGame),
 // 0x498420 and 0x4982c0. SIZE 0x15c.
