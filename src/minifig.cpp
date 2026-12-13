@@ -20,8 +20,9 @@
 #include "surfacemanager.h"
 
 // TEMP-HEADER-PAD: G10 symbol count; restores the push-order tie of SetupLegodudeFootsteps 0x450e70 after
-// gameprogress.h lost declarations (sSaveCell / sSaveBackupRecord). Never referenced (tools/header_pads.tsv).
-extern int g_tempMiniFigPad0, g_tempMiniFigPad1, g_tempMiniFigPad2, g_tempMiniFigPad3, g_tempMiniFigPad4, g_tempMiniFigPad5, g_tempMiniFigPad6, g_tempMiniFigPad7, g_tempMiniFigPad8, g_tempMiniFigPad9, g_tempMiniFigPad10, g_tempMiniFigPad11;
+// gameprogress.h lost declarations (sSaveCell / sSaveBackupRecord). Never referenced (tools/header_pads.tsv). 11 since
+// hsolve4: racestart.h StartLightRenderGroupIndex (PS2 header static) supplies 1 of the 12.
+extern int g_tempMiniFigPad0, g_tempMiniFigPad1, g_tempMiniFigPad2, g_tempMiniFigPad3, g_tempMiniFigPad4, g_tempMiniFigPad5, g_tempMiniFigPad6, g_tempMiniFigPad7, g_tempMiniFigPad8, g_tempMiniFigPad9, g_tempMiniFigPad10;
 
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
