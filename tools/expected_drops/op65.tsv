@@ -5,7 +5,7 @@
 0x44bda0	100	missing: cRGBA::cRGBA out-of-line copy no longer emitted (legowheel budget, same cause as 0x44b3d0)	header inline; callers expand it
 0x50bfd0	100	inline budget: Vector::Cross returns *this (0x4d5be0 does mov eax,ecx), larger IL moves the unit's cuts	same arithmetic
 0x50cdb0	75.05	inline budget: original calls Vector::Cross / Dot out of line here; the sat-axis Cross was a declared call to 0x4d5be0, now an inline the budget expands	same arithmetic
-0x4fc050	90.78	inline budget: sImpulseVec in-place cross -> Vector::Cross (identical body)	same arithmetic
+0x4fc050	100	inline budget: sImpulseVec in-place cross -> Vector::Cross (identical body)	same arithmetic
 0x4fc1f0	93.42	inline budget: same	same arithmetic
 0x4bbb70	98.28	site helpers sGateVec / GateSub / GateCross written out (copy then -=, (x + y) + z sums, Vector::Cross into a local)	same arithmetic; Vector::operator- 77.96 and Vector::Dot measured lower
 0x4f68f0	100	AnimAccum -> Vector::AddScaled (same body; helper identity / budget)	same arithmetic
