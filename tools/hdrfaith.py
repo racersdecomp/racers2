@@ -1,6 +1,7 @@
 """Header faithfulness against the PS2 symbols (worker b230).
 
   python tools/hdrfaith.py [--top N] [--class NAME] [--all-trust] [--tsv OUT] [--order-check]
+  python tools/hdrfaith.py --files [--tsv OUT]  file placement and header-vs-.cpp binding vs PS2 (ps2a7)
   python tools/hdrfaith.py --sigs [--class NAME] [--tsv OUT]   param types / const / ref-vs-ptr of every PS2-paired
                                                                function, from our built PDB (worker ps2a1)
 
@@ -524,6 +525,43 @@ def sig_report(a, dbdir):
                                                        100 * r["score"]))
 
 
+def file_report(a, dbdir):
+    """File placement / binding of every HIGH/MEDIUM paired function against the PS2 build:
+      FILE    a non-inline PS2 function lives in a different .cpp from the rest of our file's functions
+      HEADER  we define it in a header, PS2 defines it out of line (global/local) in a .cpp
+      CPP     we define it in a .cpp, PS2 has it multidef (a header inline)
+    The PS2 file of one of our files = the majority PS2 .cpp of its non-inline pairs."""
+    db = json.load(open(os.path.join(dbdir, "ps2db.json")))
+    mt = json.load(open(os.path.join(dbdir, "matches.json")))
+    ps = {f["addr"]: f for f in db["funcs"]}
+    ann = annotated(SRC)
+    bad = ps2match.bad_pairs()
+    rows = [(p, ps[p["ps2"]], ann[p["pc"]]) for p in mt["pairs"]
+            if p["band"] in ("HIGH", "MEDIUM") and p["pc"] not in bad and p["ps2"] in ps and p["pc"] in ann
+            and not ps[p["ps2"]]["name"].startswith("__")]
+    home = collections.defaultdict(collections.Counter)
+    for p, f, (name, unit) in rows:
+        if unit.endswith(".cpp") and f["bind"] != "multidef":
+            home[unit][f["file"]] += 1
+    out = open(a.tsv, "w", encoding="utf-8") if a.tsv else sys.stdout
+    cnt = collections.Counter()
+    for p, f, (name, unit) in sorted(rows, key=lambda r: (r[2][1], r[0]["pc"])):
+        multi = f["bind"] == "multidef"
+        kind = None
+        if unit.endswith(".h") and not multi:
+            kind = "HEADER"
+        elif unit.endswith(".cpp") and multi:
+            kind = "CPP"
+        elif unit.endswith(".cpp") and home[unit] and f["file"] != home[unit].most_common(1)[0][0]:
+            kind = "FILE"
+        if not kind:
+            continue
+        cnt[kind] += 1
+        out.write("0x%x\t%s\t%s\t%s\t%s\t%s\t%d\t%s\n" % (p["pc"], p["band"], kind, unit, name, f["file"], f["size"],
+                                                            f["name"]))
+    print("placement differences: %s" % dict(cnt))
+
+
 def main():
     if len(sys.argv) == 4 and sys.argv[1] == "--diff":
         return score_diff(sys.argv[2], sys.argv[3])
@@ -535,8 +573,11 @@ def main():
     ap.add_argument("--order-check", action="store_true")
     ap.add_argument("--db")
     ap.add_argument("--sigs", action="store_true", help="compiled signatures (our PDB) vs PS2 signatures")
+    ap.add_argument("--files", action="store_true", help="file placement / header-vs-cpp binding vs PS2")
     a = ap.parse_args()
     dbdir = dossier.find_db(a.db)
+    if a.files:
+        return file_report(a, dbdir)
     if a.sigs:
         return sig_report(a, dbdir)
     db = json.load(open(os.path.join(dbdir, "ps2db.json")))
