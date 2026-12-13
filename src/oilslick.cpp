@@ -165,6 +165,17 @@ void cWeaponOilslick::Render()
 	}
 }
 
+// r = a x b as a file-local function (not the Vector member): with the member form the second cross keeps the
+// splat frame in another order (obo20, 96.08 -> 97.06). UNSURE: the original helper spelling is unknown.
+static inline void FUN_inline_OilCross(Vector& p_out, const Vector& p_a, const Vector& p_b)
+{
+	float x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
+	float y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
+	p_out.m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
+	p_out.m_x = x;
+	p_out.m_y = y;
+}
+
 // FUNCTION: LEGORACERS2 0x488d90
 int cWeaponOilslick::DropASplat()
 {
@@ -201,8 +212,8 @@ int cWeaponOilslick::DropASplat()
 		w.m_z = 0.0f;
 	}
 
-	u.FUN_inline_Cross(w, n);
-	w.FUN_inline_Cross(n, u);
+	FUN_inline_OilCross(u, w, n);
+	FUN_inline_OilCross(w, n, u);
 	w *= cWeaponOilslick::m_SplatSize;
 	u *= cWeaponOilslick::m_SplatSize;
 	m_quad.m_v[3].m_pos = w;
