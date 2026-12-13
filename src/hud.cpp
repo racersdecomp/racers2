@@ -410,8 +410,8 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 	m_arrowTimer = 0;
 	m_arrowMode = 0;
 	if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
-		sHudRecord* record = (sHudRecord*) gpGameData->FUN_inline_Records()->GetBestLapTime(gpRaceData->m_worldID, gpRaceData->m_trackID);
-		m_recordTime = record->m_unk0x14;
+		sBestTime* record = gpGameData->m_bestTimes.GetBestLapTime(gpRaceData->m_worldID, gpRaceData->m_trackID);
+		m_recordTime = record->m_time;
 		m_newRecordTimer = -1.0f;
 	}
 	m_weaponMode = -1;
@@ -955,7 +955,7 @@ void cHUD::UpdateNetworkRaceResultsText()
 			sHudRacer* racer = table->FUN_inline_Find(mob);
 			if (racer->GetRacePosition() == i + 1) {
 				finisher = racer;
-				name = gTheGameManager.m_pNetControl->FUN_inline_GetPlayerName(gTheGameManager.m_pNetControl->FUN_inline_FindPlayer(car->m_unk0x5c))->m_name;
+				name = gTheGameManager.m_pNetControl->FUN_inline_GetPlayerName(gTheGameManager.m_pNetControl->FUN_inline_FindPlayer(car->m_unk0x5c))->m_chars;
 			}
 		}
 		m_texts[3 + i]->SetFont(*font);
@@ -1116,10 +1116,10 @@ void cHUD::SetRecordText()
 		float scale = m3->m_positions.GetHUDPosition(0x1e)->m_x;
 		m_texts[12]->SetScale(scale);
 		m_texts[13]->SetScale(scale);
-		sHudRecord record = *(sHudRecord*) gpGameData->FUN_inline_Records()->GetBestLapTime(gpRaceData->m_worldID, gpRaceData->m_trackID);
-		cTimerText time(record.m_unk0x14, 0x3a);
+		sBestTime record = *gpGameData->m_bestTimes.GetBestLapTime(gpRaceData->m_worldID, gpRaceData->m_trackID);
+		cTimerText time(record.m_time, 0x3a);
 		m_texts[13]->SetText((unsigned char*) time.m_text, 0xc, 0);
-		m_texts[12]->SetText((wchar_t*) &record, 8, 0);
+		m_texts[12]->SetText(record.m_playerName.m_chars, 8, 0);
 		float width = m_texts[12]->m_width;
 		float available = (end.m_x - start.m_x) - 0.01f;
 		if (width > available) {
@@ -1127,8 +1127,8 @@ void cHUD::SetRecordText()
 		}
 		m_texts[12]->SetScale(scale);
 		m_texts[12]->SetText(-1, 0, 0);
-		if (!(record.m_unk0x14 < 0.0f)) {
-			m_texts[12]->SetText((wchar_t*) &record, 8, 0);
+		if (!(record.m_time < 0.0f)) {
+			m_texts[12]->SetText(record.m_playerName.m_chars, 8, 0);
 		}
 	}
 }

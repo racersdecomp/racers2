@@ -17,7 +17,7 @@
 //
 // The Game Manager members it reads: gTheGameManager.m_pSecondaryManager cSecondaryManager (gameflow.h), gTheGameManager.m_pStoryManager cStoryManager,
 // gTheGameManager.m_pOverlayTextureManager cOverlayTextureManager (hudgraphics.h), gTheGameManager.m_pNetControl the network layer (cNetworkControl),
-// gTheGameManager.m_pDemoManager cDemoManager, gTheGameManager.m_pFontManager cLegoFontManager; the settings gpGameData (sGameSettings,
+// gTheGameManager.m_pDemoManager cDemoManager, gTheGameManager.m_pFontManager cLegoFontManager; the settings gpGameData (sGameData,
 // manager +0x130 = 0x554528) and the game state gpRaceData (sRaceData, manager +0x80ec = 0x55c4e4).
 
 // The two page classes of other units that are not decompiled yet (padded to the sizes the original

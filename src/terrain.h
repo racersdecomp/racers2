@@ -12,6 +12,6 @@ typedef cTerrain2 cTerrain;
 
 
 
-// sGameSettings (the pointer at 0x53e3bc): gamemanager.h.
+// sGameData (the pointer at 0x53e3bc): gamemanager.h.
 
 #endif // TERRAIN_H

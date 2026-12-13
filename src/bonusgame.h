@@ -37,12 +37,6 @@ class cLegoNormalRacer;
 // cEventList (cBonusSound, bonussupport.h).
 
 
-// One record of the table behind gpGameData + 0x244: five ints and a time.
-struct sBonusRecord {
-	sPlayerName m_name; // 0x00 the player's name (sGameSettings::m_controls.m_names[0])
-	float m_unk0x14;  // 0x14 best time
-};
-
 class cBonusPickup; // bonuspickup.h
 
 // The HUD items the HUD hands to cBonusGameManager::SetUpHUD (PS2 sBonusGameHUDItems, passed by reference; built by
@@ -169,8 +163,8 @@ public:
 int GetNumberOfRacers(int p_index);
 
 inline cLegoFontManager* FUN_inline_FontHolder() { return gTheGameManager.m_pFontManager; }
-struct sGameSettings; // gamesettings.h
-extern sGameSettings* gpGameData;
+struct sGameData; // gamesettings.h
+extern sGameData* gpGameData;
 extern float TimeGateValues[]; // warning times (bonusgame.cpp)
 
 #endif // BONUSGAME_H

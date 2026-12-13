@@ -104,7 +104,7 @@ void cSpecialCharManager::Initialise()
 	}
 
 	for (i = 0; i < 2; i++) {
-		SetPlayerName(*(sPlayerName*) gpGameData->m_controls.m_names[i].m_chars, i);
+		SetPlayerName(gpGameData->m_playerName[i], i);
 	}
 	g_overlayManager.RegisterSpecialCharManager(this);
 }

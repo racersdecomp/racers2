@@ -476,17 +476,15 @@ void cBonusGameManager::DropAllPickups()
 int cBonusGameManager::UpdateScoreHUDItems()
 {
 	int result = 0;
-	sBonusRecord* record = (sBonusRecord*) gpGameData->FUN_inline_Records()->GetBestBonusTime(gpRaceData->m_worldID, m_difficulty);
-	int bits = *(int*) &record->m_unk0x14;
+	sBestTime* record = gpGameData->m_bestTimes.GetBestBonusTime(gpRaceData->m_worldID, m_difficulty);
+	int bits = *(int*) &record->m_time;
 	float time = *(float*) &bits;
 	float limit = m_startTime - m_gameTimer;
 
 	if (time < 0.0f || limit < time) {
-		sBonusRecord copy;
 		result = 1;
-		copy.m_name = gpGameData->m_controls.m_names[0];
-		copy.m_unk0x14 = limit;
-		gpGameData->FUN_inline_Records()->SetBestRaceTime(gpRaceData->m_worldID, m_difficulty, (const sTableEntry*) &copy);
+		sBestTime copy(gpGameData->m_playerName[0], limit);
+		gpGameData->m_bestTimes.SetBestBonusTime(gpRaceData->m_worldID, m_difficulty, copy);
 	}
 	return result;
 }

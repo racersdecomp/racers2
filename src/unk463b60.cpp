@@ -302,8 +302,8 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 			player->m_character = *choice;
 			player->m_male = m_unk0x27a8;
 			int who = m_unk0x04;
-			*((sCharacterInfo*) ((char*) gpGameData + 0x7f6c) + who) = *choice;
-			*(int*) ((char*) gpGameData + m_unk0x04 * 4 + 0x7f8c) = who + 8;
+			gpGameData->m_storedCharacters[who] = *choice;
+			gpGameData->m_lastSelectedCharacter[m_unk0x04] = who + 8;
 		}
 	}
 
@@ -380,7 +380,7 @@ void cCharacterBuilderManager::Begin(int p_player)
 	pos.m_x = k_unk0x532738 + k_unk0x532730;
 	pos.m_y = k_unk0x53272c + k_unk0x532738;
 	m_unk0x2780->SetPosition(pos, -1);
-	m_unk0x2784->SetText((wchar_t*) ((char*) gpGameData + m_unk0x04 * 0x14 + 4), 9, 0);
+	m_unk0x2784->SetText(gpGameData->m_playerName[m_unk0x04].m_chars, 9, 0);
 	m_unk0x27ac = 1;
 }
 
@@ -476,7 +476,7 @@ void cCharacterBuilderManager::SetUpMiniFig()
 	m_unk0x278c = db->m_unk0x468 - 8;
 	m_unk0x2790 = db->m_unk0x458 - 8;
 	m_unk0x2794 = db->m_unk0x470 - 8;
-	sUnk0x53e3bcEntry* sel = (sUnk0x53e3bcEntry*) ((char*) gpGameData + 0x7f6c) + m_unk0x04;
+	sUnk0x53e3bcEntry* sel = (sUnk0x53e3bcEntry*) &gpGameData->m_storedCharacters[m_unk0x04];
 	sUnk0x53e3bcEntry entry = *sel;
 	int head = entry.m_unk0x00 - m_unk0x2790;
 	int face = entry.m_unk0x04 - m_unk0x2794;

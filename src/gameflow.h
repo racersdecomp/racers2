@@ -31,27 +31,6 @@ class cSoundVoice;
 // Placeholder declarations for the classes the flow object points at. Only the members the
 // decompiled functions use are listed; the bodies are in gameflow_stubs.cpp.
 
-// Object at 0x53e3bc: the player settings (sound volumes, track / lap options, ...).
-struct sGfSettings {
-	char m_unk0x00[0x04];
-	char m_unk0x04[0x90]; // 0x04 two records of 0x14 bytes (controller set-up)
-	eViewportSetup m_viewportSetup;        // 0x94
-	void SetPlayerName(const void* p_record, int p_index); // 0x40ad30: copy a record in
-	float m_unk0x98;      // 0x98 volume
-	float m_unk0x9c;      // 0x9c volume
-	int m_unk0xa0;        // 0xa0
-	int m_unk0xa4;        // 0xa4
-	int m_unk0xa8;        // 0xa8
-	int m_unk0xac;        // 0xac
-	eLanguageType m_language;        // 0xb0
-	char m_unk0xb4[0x158];
-	int m_unk0x20c;       // 0x20c
-	int m_unk0x210;       // 0x210
-	int m_unk0x214;       // 0x214
-	eVideoRAMScheme m_vRAMSchemeGame; // 0x218
-	eVideoRAMScheme m_vRAMSchemeSecondaries;          // 0x21c
-};
-
 struct sGfRaceCarInfo {
 	char m_unk0x00[0x3c];
 	int m_unk0x3c; // 0x3c
@@ -63,7 +42,7 @@ struct sGfRaceCar {
 };
 
 
-// gpGameData: a Game Manager member / pointer (gamemanager.h, terrain.h); sGfSettings is a view.
+// gpGameData: sGameData, gamemanager.h.
 
 struct sGfTable570e08 {
 	int m_d[10];

@@ -2,7 +2,7 @@
 #define GAMEPROGRESS_H
 
 #include "brickcreation.h" // sBrickCreationWrapper, Vector
-#include "gamemanager.h" // sPlayerName, cTrackLockData, cCarLockData, sGameSettings (0x53e3bc)
+#include "gamemanager.h" // sPlayerName, cTrackLockData, cCarLockData, sGameData (0x53e3bc)
 
 // Saved game progress (0x4108b0 - 0x4120c0): the object behind the pointer at 0x554484 holds the
 // per-player records, the unlock bit sets and the career state, with a backup copy of the whole
@@ -64,17 +64,12 @@ struct sSaveVec4 {
 // arrays run the vector constructor iterator. The brick array member is what two former INLINE-PADs stood for.
 typedef sBrickCreationWrapper sSaveRecord;
 
-// Player name that fills itself with '-' on construction.
-struct sSaveNameInit : sSaveName {
-	sSaveNameInit() { FUN_0040aef0(); }
-};
-
 // The block copied to and from the backup. SIZE 0x1e34
 template <class R>
 struct sSaveDataT {
 	int m_valid;              // 0x0000
 	int m_numPlayers;         // 0x0004
-	sSaveNameInit m_names[2]; // 0x0008
+	sSaveName m_names[2];   // 0x0008
 	sSaveVec4 m_colours[2];   // 0x0030
 	int m_values[2];          // 0x0050
 	R m_records[10];          // 0x0058
@@ -103,7 +98,7 @@ class cBonusVortex;
 // 0x554474 cRaceManager (startlights.h; +0x70 -> sUnk0x554474Sub0x70), 0x55447c cFoyerManager
 // (foyerhotspot.h), 0x554480 cHUDManager (hud.h), 0x554490 cNPCTextManager (voiceplayer.h). The game state
 // (0x53e3c0) is gamemanager.h sRaceData: its player slots at 0x4c hold the record at +0x20, the colour
-// at +0x324 and the value at +0x334. The settings (0x53e3bc) are gamemanager.h sGameSettings.
+// at +0x324 and the value at +0x334. The settings (0x53e3bc) are gamemanager.h sGameData.
 struct sUnk0x554474Sub0x70;
 typedef sUnk0x554474Sub0x70 sProgressUnk70;
 

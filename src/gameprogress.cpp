@@ -50,7 +50,7 @@ void cStoryManager::SetDefaultValues()
 	m_numPlayers = gpRaceData->m_gameType == tGameTypeSplitScreen ? 2 : 1;
 	int i;
 	for (i = 0; i < m_numPlayers; i++) {
-		SetPlayerName(gpGameData->m_controls.m_names[i], i);
+		SetPlayerName(gpGameData->m_playerName[i], i);
 	}
 	for (i = 0; i < m_numPlayers; i++) {
 		sSaveVec4 colour; // by-value temporary per iteration: gives the original's three zero registers (V1)
@@ -466,8 +466,8 @@ void cStoryManager::BonusVortexActivated(const cBonusVortex* p_obj)
 	int flag = p_obj->m_unk0xb8 == 1;
 	if (!m_raceBits.IsBonusUnlocked(gpRaceData->m_worldID, flag)) {
 		m_raceBits.UnlockBonus(gpRaceData->m_worldID, flag, p_obj->m_unk0xb4);
-		gpGameData->m_unlocks.Merge(m_raceBits);
-		gpGameData->m_unlocks.UnlockAllTracksForUnlockedWorlds(1, 0);
+		gpGameData->m_trackLockData.Merge(m_raceBits);
+		gpGameData->m_trackLockData.UnlockAllTracksForUnlockedWorlds(1, 0);
 	}
 	eRaceType mode = gpRaceData->m_raceType;
 	if (mode == tRaceTypeFoyer) {
@@ -546,8 +546,8 @@ void cStoryManager::SetNewUnlockedTracks()
 			m_raceBits.UnlockTrack(i, j);
 		}
 	}
-	gpGameData->m_unlocks.Merge(m_raceBits);
-	gpGameData->m_unlocks.UnlockAllTracksForUnlockedWorlds(1, 0);
+	gpGameData->m_trackLockData.Merge(m_raceBits);
+	gpGameData->m_trackLockData.UnlockAllTracksForUnlockedWorlds(1, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x411670
@@ -562,7 +562,7 @@ void cStoryManager::StartLoadedAdventure()
 {
 	*(sSaveData*) this = (sSaveData&) m_backup;
 	for (int i = 0; i < m_numPlayers; i++) {
-		gpGameData->m_controls.SetPlayerName(m_names[i], i);
+		gpGameData->SetPlayerName(m_names[i], i);
 	}
 	gpRaceData->m_worldID = m_unk0x1de0;
 	gpRaceData->m_raceType = tRaceTypeFoyer;
@@ -638,7 +638,7 @@ void cStoryManager::NotifySecondariesHaveFinished()
 	case 1: {
 		for (int i = 0; i < m_numPlayers; i++) {
 			if (gpRaceData->m_worldID == 0) {
-				SetPlayerName(gpGameData->m_controls.m_names[i], i);
+				SetPlayerName(gpGameData->m_playerName[i], i);
 				FUN_00410b80((const sSaveVec4*) &gpRaceData->m_racerData[i].m_character, gpRaceData->m_racerData[i].m_male, i);
 			}
 			FUN_00410bc0((const sSaveRecord*) &gpRaceData->m_racerData[i].m_bricks, i, gpRaceData->m_worldID);
@@ -766,7 +766,7 @@ void cStoryManager::InformRaceResult(sProgressUnk70* p_obj)
 					goto done;
 				}
 				m_unk0x1e24.UnlockCar(v);
-				gpGameData->m_trackFlags.Merge(*(const cCarLockData*) &m_unk0x1e24.m_flags);
+				gpGameData->m_carLockData.Merge(*(const cCarLockData*) &m_unk0x1e24.m_flags);
 			}
 		} else {
 			if (!m_unlocks.HasGoldenBrickRace(gpRaceData->m_worldID, gpRaceData->m_trackID)) {
@@ -936,7 +936,7 @@ int cStoryManager::ActivateCheat(int p_i)
 	}
 	if (bRace) {
 		m_raceBits.UnlockAllBonuses();
-		gpGameData->m_unlocks.Merge(m_raceBits);
+		gpGameData->m_trackLockData.Merge(m_raceBits);
 	}
 	if (bFlags) {
 		m_unk0x1e24.UnlockAll();

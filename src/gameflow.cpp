@@ -416,18 +416,18 @@ void cSecondaryManager::RemoveSounds()
 void cSecondaryManager::SetSoundSettings()
 {
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-	float volume = ((sGfSettings*) gpGameData)->m_unk0x9c;
+	float volume = gpGameData->m_sFXVolume;
 	sound->MasterSetVolume(volume, volume);
 
 	sound = cSoundInterface::GetSoundSystem(1);
-	float cdVolume = ((sGfSettings*) gpGameData)->m_unk0x98;
+	float cdVolume = gpGameData->m_musicVolume;
 	sound->CdSetVol(cdVolume, cdVolume);
 }
 
 // FUNCTION: LEGORACERS2 0x427970
 void cSecondaryManager::SetSoundQuality()
 {
-	int mode = ((sGfSettings*) gpGameData)->m_unk0xa0;
+	int mode = gpGameData->m_soundQuality;
 	if (FUN_004b4a60("/nosfx")) {
 		mode = 3;
 	}
@@ -843,7 +843,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 						}
 					}
 					else {
-						int value = ((sGfSettings*) gpGameData)->m_language;
+						int value = gpGameData->m_language;
 						GfSave()->FUN_0040a540(1, &value);
 					}
 				}
@@ -893,7 +893,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 void cSecondaryManager::FUN_00428540()
 {
 	char* save = (char*) gTheGameManager.m_pStoryManager;
-	*(sGfBlockA*) &LoadSaveDataBuffer = *(sGfBlockA*) ((sGfSettings*) gpGameData);
+	*(sGfBlockA*) &LoadSaveDataBuffer = *(sGfBlockA*) gpGameData;
 	g_unk0x569b1c = *(sGfBlockB*) (save + 0x1e34);
 	g_unk0x569b18 = CalculateCheckSum((unsigned char*) &LoadSaveDataBuffer, 0x7fb8);
 	g_unk0x56b94c = CalculateCheckSum((unsigned char*) &g_unk0x569b1c, 0x1e30);
@@ -910,7 +910,7 @@ int cSecondaryManager::FUN_004285a0()
 		return 0;
 	}
 
-	*(sGfBlockA*) ((sGfSettings*) gpGameData) = *(sGfBlockA*) &LoadSaveDataBuffer;
+	*(sGfBlockA*) gpGameData = *(sGfBlockA*) &LoadSaveDataBuffer;
 	if (g_unk0x56b94c != CalculateCheckSum((unsigned char*) &g_unk0x569b1c, 0x1e30)) {
 		return 0;
 	}
@@ -1001,7 +1001,7 @@ void cSecondaryManager::SetRaceData()
 		case tRaceTypeArcade:
 		case tRaceTypeQuickRace:
 			gpRaceData->m_numberOfLaps =
-				*(int*) ((char*) ((sGfSettings*) gpGameData) + ((gpRaceData->m_worldID + 2) * 5 + gpRaceData->m_trackID) * 4);
+				gpGameData->m_numberOfLapsPerTrack[gpRaceData->m_worldID * 5 + gpRaceData->m_trackID - 1];
 			break;
 		case tRaceTypeLeague:
 			gpRaceData->m_numberOfLaps = gpRaceData->m_leagueNumLaps[gpRaceData->m_currLeagueRace];
@@ -1018,7 +1018,7 @@ void cSecondaryManager::SetRaceData()
 			gpRaceData->m_catchUp = 0;
 			break;
 		default:
-			gpRaceData->m_catchUp = ((sGfSettings*) gpGameData)->m_unk0xa4;
+			gpRaceData->m_catchUp = gpGameData->m_catchUp;
 		}
 	}
 
@@ -1076,7 +1076,7 @@ void cSecondaryManager::SetRaceData()
 	int pad = 0;
 	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 		if (gpRaceData->m_racerData[i].m_controlType == 1 && pad < 2) {
-			gpRaceData->m_racerData[i].m_forceFeedback = gpGameData->m_unk0xa8[pad];
+			gpRaceData->m_racerData[i].m_forceFeedback = gpGameData->m_rumbleOn[pad];
 			gpGameData->m_controllerMappings[pad].MapController((cControlSink*) gTheGameManager.m_pControllers[i]);
 			pad++;
 		}
@@ -1086,7 +1086,7 @@ void cSecondaryManager::SetRaceData()
 	}
 
 	if (gpRaceData->m_gameType == tGameTypeSplitScreen) {
-		gpRaceData->m_viewportSetup = ((sGfSettings*) gpGameData)->m_viewportSetup;
+		gpRaceData->m_viewportSetup = gpGameData->m_viewportSetup;
 	}
 	else {
 		gpRaceData->m_viewportSetup = tViewportSingle;
@@ -1161,10 +1161,10 @@ void cSecondaryManager::SetRaceData()
 int cSecondaryManager::FUN_00428bf0()
 {
 	int result = 8;
-	if (((sGfSettings*) gpGameData)->m_unk0x20c <= 2) {
+	if (gpGameData->m_detailLevel <= 2) {
 		result = 4;
 	}
-	else if (((sGfSettings*) gpGameData)->m_unk0x20c <= 4) {
+	else if (gpGameData->m_detailLevel <= 4) {
 		result = 6;
 	}
 
@@ -1523,19 +1523,19 @@ int cSecondaryManager::FUN_00429400()
 void cSecondaryManager::SetUpStuffAfterLoadingGameData()
 {
 	for (int i = 0; i < 2; i++) {
-		((sControlSetup*) gpGameData)->SetPlayerName(*((const sPlayerName*) (((sGfSettings*) gpGameData)->m_unk0x04 + i * 0x14)), i);
+		gpGameData->SetPlayerName(gpGameData->m_playerName[i], i);
 	}
 
 	SetSoundSettings();
 	SetSoundQuality();
-	gpRenderer->SetOptions(((sGfSettings*) gpGameData)->m_unk0x20c, ((sGfSettings*) gpGameData)->m_unk0x210, ((sGfSettings*) gpGameData)->m_unk0x214);
+	gpRenderer->SetOptions(gpGameData->m_detailLevel, gpGameData->m_imageQuality, gpGameData->m_graphicsCompression);
 
 	int value;
 	if (GfSave()->FUN_0040a540(0, &value)) {
-		((sGfSettings*) gpGameData)->m_language = (eLanguageType) value;
+		gpGameData->m_language = (eLanguageType) value;
 	}
 
-	SetNewLanguage(((sGfSettings*) gpGameData)->m_language);
+	SetNewLanguage(gpGameData->m_language);
 }
 
 // FUNCTION: LEGORACERS2 0x429620
@@ -1646,7 +1646,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 
 	m_frontEndStarted = 1;
 	m_minimalFrontEndWorldID = p_world;
-	gpRenderer->SetVideoRAMScheme(((sGfSettings*) gpGameData)->m_vRAMSchemeSecondaries);
+	gpRenderer->SetVideoRAMScheme(gpGameData->m_vRAMSchemeSecondaries);
 	gpRenderer->SetLoadingState(0);
 	g_overlayManager.SetNumLayersOnTop(2);
 	cLoadingScreensManager* progress = gTheGameManager.m_pLoadingScreensManager;
@@ -1739,7 +1739,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	for (i = 0; i < 5; i++) {
 		if (i == p_world || p_world == -1) {
 			for (int slot = 0; slot < 8; slot++) {
-				list[total++] = (sBrickCreationWrapper*) ((char*) gpGameData + 0x94c + i * 0x17a0 + slot * 0x2f4);
+				list[total++] = &gpGameData->m_garageCars[i * 8 + slot];
 			}
 		}
 	}
@@ -1783,7 +1783,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	}
 
 	ResetCameraViewport();
-	((sGfSettings*) gpGameData)->m_vRAMSchemeSecondaries = gpRenderer->GetVideoRAMScheme();
+	gpGameData->m_vRAMSchemeSecondaries = gpRenderer->GetVideoRAMScheme();
 	m_pMouseControl->Begin();
 	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 	GfSave()->PlayMusic(0, 1);

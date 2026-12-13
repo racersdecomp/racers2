@@ -116,10 +116,6 @@ void cRaceManager::ShutDownObject()
 }
 
 // The first five dwords of a record (the name).
-struct sRmName20 {
-	int m_v[5];
-};
-
 // FUNCTION: LEGORACERS2 0x40bb20
 int cRaceManager::UpdateObject(float p_time)
 {
@@ -208,14 +204,11 @@ int cRaceManager::UpdateObject(float p_time)
 		sRaceData* gs = gpRaceData;
 		if (gs->m_raceType == tRaceTypeTimeAttack && (GetRaceState(0)->GetStateFlags() & 4) != 0) {
 			float time = GetRaceTime(0);
-			sTableEntry* entry = gpGameData->FUN_inline_Records()->GetBestLapTime(gs->m_worldID, gs->m_trackID);
-			float best = ((float*) entry)[5];
+			sBestTime* entry = gpGameData->m_bestTimes.GetBestLapTime(gs->m_worldID, gs->m_trackID);
+			float best = entry->m_time;
 			if (best < 0.0f || time < best) {
-				sTableEntry copy;
-				*(sRmName20*) copy.m_unk0x00 = *(sRmName20*) ((char*) gpGameData + 4);
-
-				*(float*) &copy.m_unk0x00[5] = time;
-				gpGameData->FUN_inline_Records()->SetBestLapTime(gpRaceData->m_worldID, gpRaceData->m_trackID, copy);
+				sBestTime copy(gpGameData->m_playerName[0], time);
+				gpGameData->m_bestTimes.SetBestLapTime(gpRaceData->m_worldID, gpRaceData->m_trackID, copy);
 			}
 		}
 

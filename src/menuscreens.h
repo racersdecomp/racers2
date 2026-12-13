@@ -13,7 +13,7 @@ class cTextString;
 // g21's cMenuItem (same layout, same virtual slots) and delete src/menuitem_base_stub.cpp.
 
 // cMenuItem, sPoint2, sTextStringProps, sEdgeControlData: menuitems.h / mousecursor.h / inputstate.h.
-// The table at settings +4 (0x53e3bc) is sGameSettings::m_controls.m_names (gamemanager.h).
+// The table at settings +4 (0x53e3bc) is sGameData::m_playerName (gamemanager.h).
 
 // Two arrow texts and a number text per side (six overlay texts).
 // SIZE 0x60

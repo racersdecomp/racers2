@@ -5,11 +5,6 @@
 #include "battlemanager.h"
 #include "gamemanager.h"
 
-inline sNetName::sNetName()
-{
-	((sPlayerName*) this)->FUN_0040aef0();
-}
-
 #include "factoryrefs.h"
 #include "maths.h"
 
@@ -109,9 +104,9 @@ int cNetworkControl::StartServer()
 {
 	gpNetworkManager->ServerIsReady(0);
 	m_gameName = String24("xxx's Game");
-	m_gameName.m_name[0] = ((char*) FUN_inline_NetProfile()->m_name.m_name)[0];
-	m_gameName.m_name[1] = ((char*) FUN_inline_NetProfile()->m_name.m_name)[2];
-	m_gameName.m_name[2] = ((char*) FUN_inline_NetProfile()->m_name.m_name)[4];
+	m_gameName.m_name[0] = ((char*) gpGameData->m_playerName[0].m_chars)[0];
+	m_gameName.m_name[1] = ((char*) gpGameData->m_playerName[0].m_chars)[2];
+	m_gameName.m_name[2] = ((char*) gpGameData->m_playerName[0].m_chars)[4];
 	int result = gpNetworkManager->CreateSession(&m_gameName);
 	if (result != 0) {
 		m_serverState = 1;
@@ -697,12 +692,12 @@ void cNetworkControl::GetMyDataFromGameManager()
 	int index = FUN_inline_FindPlayer(gpNetworkManager->GetLocalPlayerGameID());
 	m_players[index].m_unk0x30 = *(sNetVec4*) &gpRaceData->m_racerData[0].m_character;
 	*(sNetBlob*) &m_players[index].m_unk0x40 = *(sNetBlob*) &gpRaceData->m_racerData[0].m_bricks;
-	m_players[index].m_name = FUN_inline_NetProfile()->m_name;
+	m_players[index].m_name = gpGameData->m_playerName[0];
 	if (m_mode == 1) {
 		m_unk0x27f0 = gpRaceData->m_raceType;
 		m_unk0x27f8 = gpRaceData->m_trackID;
 		m_unk0x27f4 = gpRaceData->m_worldID;
-		m_laps = ((int*) FUN_inline_NetProfile())[(gpRaceData->m_worldID + 2) * 5 + gpRaceData->m_trackID];
+		m_laps = gpGameData->m_numberOfLapsPerTrack[gpRaceData->m_worldID * 5 + gpRaceData->m_trackID - 1];
 		MyPrintf("Server thinks there are %d laps", m_laps);
 		if (m_unk0x27f0 == 2) {
 			m_numRecs = gpRaceData->m_numLeagueRaces;
@@ -720,7 +715,7 @@ void cNetworkControl::GetMyDataFromGameManager()
 }
 
 // FUNCTION: LEGORACERS2 0x494cd0
-sNetName* cNetworkControl::GetPlayerName(int p_index)
+sPlayerName* cNetworkControl::GetPlayerName(int p_index)
 {
 	if ((m_players[p_index].m_flags & 1) == 0 || p_index >= m_numPlayers) {
 		return 0;

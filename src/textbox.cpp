@@ -428,7 +428,7 @@ float cTextBox::SplitUpText(wchar_t* p_text, const sVec2& p_width)
 			// "XXX": the player's name.
 			saved = src + 3;
 			inMacro = 1;
-			src = gpGameData->m_controls.m_names[m_player].m_chars;
+			src = gpGameData->m_playerName[m_player].m_chars;
 			continue;
 		}
 

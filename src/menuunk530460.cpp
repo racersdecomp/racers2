@@ -246,7 +246,7 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 		break;
 	case 0: {
 		for (k = 0; k < 8; k++) {
-			sNetName* name = session->GetPlayerName(k);
+			sPlayerName* name = session->GetPlayerName(k);
 			if (name) {
 				m_texts[i++]->SetText((wchar_t*) name, 1, 0);
 			}

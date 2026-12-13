@@ -59,7 +59,7 @@
 
 // Initialised pointers into the manager (+0x130 settings, +0x80ec game state).
 // GLOBAL: LEGORACERS2 0x53e3bc
-sGameSettings* gpGameData = (sGameSettings*) ((char*) &gTheGameManager + 0x130);
+sGameData* gpGameData = (sGameData*) ((char*) &gTheGameManager + 0x130);
 
 // GLOBAL: LEGORACERS2 0x53e3c0
 sRaceData* gpRaceData = (sRaceData*) ((char*) &gTheGameManager + 0x80ec);
@@ -120,7 +120,7 @@ cGameManager::cGameManager(sInitCObject* p_desc)
 	}
 }
 
-// 0x4071a0 is sWideSlot::sWideSlot (inline, gamemgr.h).
+// 0x4071a0 is sBestTime::sBestTime (inline, gamemanager.h).
 
 // 0x4071d0: scalar deleting destructor (compiler-generated).
 
@@ -1472,12 +1472,11 @@ void cGameManager::StopMusic()
 void cGameManager::SetDefaultPlayerNames()
 {
 	wchar_t* text;
-	sPlayerName name;
 
 	m_pLocalisationStringsManager->GetString(0x391, text);
-	m_gameData.m_version.SetPlayerName(*name.FUN_0040af30(text), 0);
+	m_gameData.SetPlayerName(sPlayerName(text), 0);
 	m_pLocalisationStringsManager->GetString(0x392, text);
-	m_gameData.m_version.SetPlayerName(*name.FUN_0040af30(text), 1);
+	m_gameData.SetPlayerName(sPlayerName(text), 1);
 }
 
 // FUNCTION: LEGORACERS2 0x40a440
