@@ -215,7 +215,7 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 		return 0;
 	case 1:
 		wchar_t* chat;
-		chat = (wchar_t*) session->m_chat.GetEditLine((unsigned int*) &n);
+		chat = (wchar_t*) session->m_chat.GetEditLine(*(int*) &n);
 		m_texts[0]->SetText(chat, 8, 0);
 		if (n != 0 && (FUN_inline_Session()->m_serverState == 2 || FUN_inline_Session()->m_clientState == 4) &&
 			FUN_inline_Session()->m_unk0x2a84 != 0) {

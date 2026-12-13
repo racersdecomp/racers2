@@ -131,7 +131,7 @@ int scPartitioner::RayIntersect(const Vector& p_start, const Vector& p_end, sUnk
 	dir.m_y -= p_start.m_y;
 	dir.m_z -= p_start.m_z;
 	p_result.m_unk0x24 = 1.0f;
-	int hitMobile = m_unk0x04->RayIntersect(&volume, &p_start, &dir, &p_result);
+	int hitMobile = m_unk0x04->RayIntersect(&volume, p_start, dir, *(sUnk0x4d81b0*) &p_result);
 	int hitStatic = m_unk0x00->RayIntersect(&volume, &p_start, &dir, &p_result);
 	return hitMobile | hitStatic;
 }

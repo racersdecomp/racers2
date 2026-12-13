@@ -59,7 +59,7 @@ int cLegoNormalRacer::GetObjectSize()
 void cLegoNormalRacer::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		sMiniFigDesc desc((int) this, 1, 0, 0, 0, NoName);
+		sMiniFigDesc desc((cLegoRacer*) this, 1, 0, 0, 0, NoName);
 		m_unk0x1f4 = new cLegoMiniFig(desc);
 		char name[24];
 		strcpy(name, m_name.m_name);

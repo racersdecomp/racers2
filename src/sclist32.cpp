@@ -294,7 +294,7 @@ int scPartitionerMobile::GetMobilesInArea(scPartitionerInfo* p_box, sCollisionSh
 }
 
 // FUNCTION: LEGORACERS2 0x507e60
-int scPartitionerMobile::RayIntersect(scPartitionerInfo* p_box, const void* p_start, const void* p_end, void* p_hit)
+int scPartitionerMobile::RayIntersect(scPartitionerInfo* p_box, const Vector& p_start, const Vector& p_end, sUnk0x4d81b0& p_hit)
 {
 	int result;
 	int count;
@@ -306,7 +306,7 @@ int scPartitionerMobile::RayIntersect(scPartitionerInfo* p_box, const void* p_st
 
 	if (count > 0) {
 		for (int i = 0; i < count; i++) {
-			if (shapes[i]->m_unk0x08->RayIntersect(*((const Vector*) p_start), *((const Vector*) p_end), *((sUnk0x4d81b0*) p_hit))) {
+			if (shapes[i]->m_unk0x08->RayIntersect(p_start, p_end, p_hit)) {
 				result = 1;
 			}
 		}

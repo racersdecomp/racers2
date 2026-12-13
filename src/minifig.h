@@ -33,7 +33,7 @@ inline const sNameData& FUN_inline_NameData(const String24& p_name)
 // SIZE 0x64 (0x4297d0 frame: the description ends where the next stack object starts; the .bss copies are
 // 8-byte aligned, 0x68 apart; an original variable sits at 0x56cc94 = g_unk0x56cc30 + 0x64)
 struct sMiniFigDesc {
-	sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const String24& p_name);
+	sMiniFigDesc(cLegoRacer* p_a, int p_b, int p_c, int p_d, int p_e, const String24& p_name);
 
 	union {
 		unsigned int m_flags; // 0x00, 2 in the constructor

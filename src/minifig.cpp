@@ -43,10 +43,10 @@ inline void FUN_inline_InitHead(sMiniFigDesc* p_desc, const String24& p_name, co
 }
 
 // FUNCTION: LEGORACERS2 0x44e420
-sMiniFigDesc::sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const String24& p_name)
+sMiniFigDesc::sMiniFigDesc(cLegoRacer* p_a, int p_b, int p_c, int p_d, int p_e, const String24& p_name)
 {
 	FUN_inline_InitHead(this, String24("NoName"), String24(g_unk0x553888));
-	m_unk0x34 = p_a;
+	m_unk0x34 = (int) p_a;
 	m_unk0x38 = p_b;
 	m_unk0x3c = p_c;
 	m_unk0x40 = 0;

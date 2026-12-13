@@ -27,6 +27,7 @@ struct sSpecialString {
 	wchar_t m_text[16]; // 0x20 the replacement
 };
 
+struct sPlayerName;
 // VTABLE: LEGORACERS2 0x52f57c
 // SIZE 0xa4
 class cSpecialCharManager {
@@ -38,7 +39,7 @@ public:
 	virtual void ShutDown();                                               // reset and free
 	void LoadTextures();                                               // load the glyph textures
 	void UnloadTextures();                                               // release the glyph textures
-	void SetPlayerName(const wchar_t* p_text, int p_index);             // set string p_index's replacement
+	void SetPlayerName(const sPlayerName& p_name, int p_index);             // set string p_index's replacement
 	void AddSpecialCharIcon(sSpecialGlyph* p_glyph);                         // add a glyph
 	void SetNewSpecialCharIconTexture(int p_glyph, cTextureRect& p_texture);    // set its texture
 	int GetSpecialCharIconTextureIndex(int p_glyph);                                     // its texture

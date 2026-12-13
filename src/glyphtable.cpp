@@ -104,7 +104,7 @@ void cSpecialCharManager::Initialise()
 	}
 
 	for (i = 0; i < 2; i++) {
-		SetPlayerName(gpGameData->m_controls.m_names[i].m_chars, i);
+		SetPlayerName(*(sPlayerName*) gpGameData->m_controls.m_names[i].m_chars, i);
 	}
 	g_overlayManager.RegisterSpecialCharManager(this);
 }
@@ -153,11 +153,11 @@ void cSpecialCharManager::UnloadTextures()
 }
 
 // FUNCTION: LEGORACERS2 0x433750
-void cSpecialCharManager::SetPlayerName(const wchar_t* p_text, int p_index)
+void cSpecialCharManager::SetPlayerName(const sPlayerName& p_name, int p_index)
 {
 	sSpecialString* str = m_stringStore + p_index;
 	wchar_t* dst = str->m_text;
-	const wchar_t* src = p_text;
+	const wchar_t* src = (const wchar_t*) &p_name;
 	do {
 		*dst++ = *src;
 	} while (*src++ != 0);
