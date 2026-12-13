@@ -1025,3 +1025,8 @@ void cExplosionScreenFlash::Initiate(cBGRA p_color, float p_alpha, float p_fade,
 		m_hasPos = 0;
 	}
 }
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cExplosionBlastRing::Shutdown()
+{
+}

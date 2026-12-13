@@ -98,7 +98,7 @@ public:
 	static const float m_ShardVelMax; // PS2 cWeaponIcespikes::m_ShardVelMax (0x533758)
 	static const float m_ShardMaxRot; // PS2 cWeaponIcespikes::m_ShardMaxRot (0x53375c)
 	static const float m_ShardBaseRadius; // PS2 cWeaponIcespikes::m_ShardBaseRadius (0x533760)
-	int PreparePhysics() { return 0; }
+	virtual int PreparePhysics(); // out of line (PS2)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
 	cWeaponIcespikes(sGeneralMobileDesc* p_desc); // 0x485c90

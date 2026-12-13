@@ -790,3 +790,9 @@ int cWeaponSensor::PreventCollisionImpulse(sContact* p_contact)
 	return ((cDiskSensorBody*) FUN_inline_MobileBody())->cDiskSensorBody::PreventCollisionImpulse(p_contact);
 }
 
+
+// FUNCTION: LEGORACERS2 0x473140 FOLDED
+int cWeaponSensor::UpdatePhysics()
+{
+	return 0;
+}

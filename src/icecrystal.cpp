@@ -455,3 +455,9 @@ int cWeaponIcespikes::PreventCollisionImpulse(sContact* p_contact)
 {
 	return ((cIceCrystalBody*) FUN_inline_MobileBody())->PreventCollisionImpulse((sIceContact*) p_contact);
 }
+
+// FUNCTION: LEGORACERS2 0x473140 FOLDED
+int cWeaponIcespikes::PreparePhysics()
+{
+	return 0;
+}

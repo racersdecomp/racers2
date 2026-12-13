@@ -132,8 +132,7 @@ public:
 	void Render();                    // 0x471c30
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void RenderDirectly(void* p_a) {}
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void Shutdown() {}
+	virtual void Shutdown(); // out of line empty (PS2)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void Reinitialise() {}
 

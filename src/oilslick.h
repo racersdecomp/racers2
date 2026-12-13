@@ -60,6 +60,8 @@ public:
 // VTABLE: LEGORACERS2 0x53391c cMobilePhysics
 class cWeaponOilslick : public cLegoWeapon {
 public:
+	// FUNCTION: LEGORACERS2 0x485d30 FOLDED
+	virtual float GetVersionNumber() const { return 1.0f; }
 	static const float m_MaxOilTime; // PS2 cWeaponOilslick::m_MaxOilTime (0x533910)
 	static const float m_FadeDownTime; // PS2 cWeaponOilslick::m_FadeDownTime (0x533914)
 	static float m_SplatSize; // PS2 cWeaponOilslick::m_SplatSize (0x533918)
