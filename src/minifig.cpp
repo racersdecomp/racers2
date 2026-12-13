@@ -25,6 +25,7 @@
 #include "unk679e34.h"
 #include "gameflow.h"
 #include "soundmanager.h"
+#include "gamemanager.h"
 
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
@@ -1031,7 +1032,7 @@ void cLegoMiniFig::ModeInitStanding()
 void cLegoMiniFig::ModeStanding(float p_time)
 {
 	PositionFigHead();
-	if (g_unk0x554450 == 6) {
+	if (cGameManager::GetGameState() == tGSBonus) {
 		cMiniFigTable* manager = FUN_inline_MiniFigTable();
 		int value = FUN_inline_MiniFigGame()->m_unk0xf8;
 		if (manager->m_unk0x0c == 0 && m_unk0x5c == 0) {
@@ -1046,14 +1047,14 @@ void cLegoMiniFig::ModeStanding(float p_time)
 void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 {
 	m_unk0x64->HeadOverride(0);
-	if (g_unk0x554450 == 3) {
+	if (cGameManager::GetGameState() == tGSFoyer) {
 		Vector target;
 		if (g_unk0x55447c->GetTargetPos(target)) {
 			m_unk0x64->FUN_inline_SetHeadTarget(target);
 			m_unk0x64->HeadOverride(1);
 		}
 	}
-	else if (g_unk0x554450 == 4) {
+	else if (cGameManager::GetGameState() == tGSRace) {
 		sCarLink* link = (sCarLink*) m_unk0x5c->m_unk0x120;
 		if (link) {
 			int index = link->m_unk0x14;

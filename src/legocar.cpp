@@ -63,10 +63,6 @@ sFileName g_wheelModels[14] = {
 // GLOBAL: LEGORACERS2 0x56d6b8
 cRegisterLegoCar g_legoCarFactory = cRegisterLegoCar("cLegoCar");
 
-// The game mode as a by-value inline read. Stands where 6 INLINE-PADs were: the read sites are what
-// refuse speed's nested Vector::Dot inline in CollisionCallBack (sco10; PS2 reads the plain global, which MW's
-// inlining would leave the same way). PS2 name unknown; the accessor itself is inferred, not attested.
-static inline int FUN_inline_GetGameMode() { return g_unk0x554450; }
 
 // FUNCTION: LEGORACERS2 0x4408a0
 cLegoCar::cLegoCar(sLegoCarDesc* p_desc)
@@ -874,7 +870,7 @@ int cLegoCar::PreparePhysics()
 		m_f.m_y = (1.0f - normalShare) * weight + m_f.m_y;
 		return 0;
 	}
-	if (FUN_inline_GetGameMode() == 6 && params->m_unk0x58 == 0) {
+	if (cGameManager::GetGameState() == tGSBonus && params->m_unk0x58 == 0) {
 		float drag = cMobilePhysics::PhysicsDampingConst;
 		torque->m_x = drag * angular->m_x;
 		torque->m_y = drag * angular->m_y;
@@ -1550,7 +1546,7 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 	}
 	p_contact->m_a->GetPos();
 	((cAtomPhysics*) other)->GetSurfaceProps(); // mobilebody.cpp
-	if ((FUN_inline_GetGameMode() == 6 || speed >= cLegoCar::m_MinCollisionVelThreshold) && FUN_inline_GetGameMode() != 3 && m_unk0x22c == 0.0f) {
+	if ((cGameManager::GetGameState() == tGSBonus || speed >= cLegoCar::m_MinCollisionVelThreshold) && cGameManager::GetGameState() != tGSFoyer && m_unk0x22c == 0.0f) {
 		Vector normal = p_contact->m_normal;
 		Vector vel = FUN_inline_MobileBody()->GetVel();
 		// PS2: Vector::GetLength / dot inlined (sqrt.s of x*x + y*y + z*z; normal.x * vel.x first). The original's
@@ -1569,12 +1565,12 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 				speed = value;
 			}
 			else {
-				if (FUN_inline_GetGameMode() != 6 && speed < 30.0f) {
+				if (cGameManager::GetGameState() != tGSBonus && speed < 30.0f) {
 					return;
 				}
 				touching = 1;
 			}
-			if (FUN_inline_GetGameMode() == 6 && m_unk0x1bc->m_unk0x68 == 1) {
+			if (cGameManager::GetGameState() == tGSBonus && m_unk0x1bc->m_unk0x68 == 1) {
 				if (touching) {
 					other->m_owner->ProcessMessage(LRMSG_HitRacer, 0);
 				}
@@ -1583,20 +1579,23 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 				}
 				return;
 			}
-			// A switch: an `if` here is merged with the test above, which the original does not do.
-			switch (FUN_inline_GetGameMode()) {
-			case 6:
-				return;
-			}
-			int type = gpRaceData->m_unk0x08;
-			if (type != 5) {
-				float f = (1.0f / cLegoCar::m_MinCollisionVelThreshold) * speed;
-				if (type == 6 || type == 7) {
-					f = (1.0f - m_unk0x220 * 0.9f) * f;
+			// No stun in the bonus game. A switch: an `if` here is merged with the test above, which the original
+			// does not do.
+			switch (cGameManager::GetGameState()) {
+			case tGSBonus:
+				break;
+			default: {
+				int type = gpRaceData->m_unk0x08;
+				if (type != 5) {
+					float f = (1.0f / cLegoCar::m_MinCollisionVelThreshold) * speed;
+					if (type == 6 || type == 7) {
+						f = (1.0f - m_unk0x220 * 0.9f) * f;
+					}
+					m_unk0x230 = f;
+					m_unk0x22c = 0.2f;
+					m_unk0x234 = p_contact->m_normal;
 				}
-				m_unk0x230 = f;
-				m_unk0x22c = 0.2f;
-				m_unk0x234 = p_contact->m_normal;
+			}
 			}
 		}
 	}

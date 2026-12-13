@@ -12,6 +12,17 @@
 // Types: the name the existing users gave the object (one class per object; where a real class
 // lands, its name replaces the placeholder here).
 
+// PS2 eGameStateType: what the Game Manager is doing (its member at +0x58).
+enum eGameStateType {
+	tGSSecondaries = 0,
+	tGSLoadWorld = 1,
+	tGSDestroyWorld = 2,
+	tGSFoyer = 3,
+	tGSRace = 4,
+	tGSBattle = 5,
+	tGSBonus = 6
+};
+
 class cGameManager;
 extern cGameManager g_unk0x5543f8;
 
@@ -48,9 +59,9 @@ class cCollisionSFXManager;     // 0xd0 (legocar.h)
 struct sObjectDesc;
 class cScreenPrint;    // 0x9bdc "ScreenPrinter" (ctor 0x45f770; screenprinter.h)
 
-// Plain fields read as globals: 0x554450 = +0x58 (the game mode), 0x5544dc = +0xe4 (cameras then
+// Plain fields read as globals: 0x554450 = +0x58 (the game state), 0x5544dc = +0xe4 (cameras then
 // cars, read as an int array).
-#define g_unk0x554450 LR2_GM_MEMBER(int, 0x58)
+#define g_unk0x554450 LR2_GM_MEMBER(eGameStateType, 0x58)
 #define g_unk0x554454 LR2_GM_MEMBER(int, 0x5c)
 #define g_unk0x554460 LR2_GM_MEMBER(int, 0x68)
 #define g_unk0x554458 LR2_GM_MEMBER(int, 0x60)

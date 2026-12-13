@@ -324,6 +324,10 @@ struct sGameData {
 class cGameManager : public cObject {
 public:
 	cGameManager(sInitCObject* p_desc); // 0x406fa0
+	// What the manager is doing (PS2 GameState), readable from any unit. The accessor's name is ours (no PS2
+	// symbol: MW inlines it). Static: a this-based getter leaves 0x444a00 too little inline budget use (sco10).
+	static eGameStateType GetGameState() { return g_unk0x5543f8.m_gameState; }
+
 	virtual ~cGameManager();                 // 0x4071d0 (deleting), 0x407240
 	virtual void InitialiseObject();             // slot 4: 0x407250
 	virtual int UpdateObject(float p_time);    // VTable0x18: slot 6: 0x4082a0
@@ -382,7 +386,7 @@ public:
 	void SetShieldAnimator(class cRenderObject* p_model, float p_a);
 	void AddToShieldAnimator(class cRenderObject* p_model, float p_a);
 
-	int m_gameState;               // 0x58
+	eGameStateType m_gameState;    // 0x58 PS2 GameState
 	int m_waiting;               // 0x5c
 	int m_nextWorld;               // 0x60
 	int m_initialisedOK;               // 0x64

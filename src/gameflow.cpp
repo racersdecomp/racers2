@@ -43,6 +43,7 @@
 #include "reverb.h"
 #include "localisation.h"
 #include "gfmenuc.h"
+#include "gamemanager.h"
 
 
 inline void IQuiteEnjoyedThatSoLetsDoItAgain() { g_unk0x5544b0->IQuiteEnjoyedThatSoLetsDoItAgain(); }
@@ -718,10 +719,10 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		}
 
 		if (((sGfRace*) gpRaceData)->m_unk0x04 != 0) {
-			if (g_unk0x554450 == 4) {
+			if (cGameManager::GetGameState() == tGSRace) {
 				((cGfG554474*) g_unk0x554474)->QuitRace(0);
 			}
-			else if (g_unk0x554450 == 6) {
+			else if (cGameManager::GetGameState() == tGSBonus) {
 				g_unk0x5544b4->QuitBonus(0);
 			}
 		}
@@ -741,13 +742,13 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		break;
 	case 10:
 		GfFoyer()->m_unk0xe8 = 1;
-		if (g_unk0x554450 == 3) {
+		if (cGameManager::GetGameState() == tGSFoyer) {
 			GfFoyer()->QuitFoyer();
 		}
-		else if (g_unk0x554450 == 4) {
+		else if (cGameManager::GetGameState() == tGSRace) {
 			((cGfG554474*) g_unk0x554474)->QuitRace(0);
 		}
-		else if (g_unk0x554450 == 6) {
+		else if (cGameManager::GetGameState() == tGSBonus) {
 			g_unk0x5544b4->QuitBonus(0);
 		}
 
@@ -770,20 +771,20 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 			gPauseMode.UnpauseGame(0);
 		}
 
-		int mode = g_unk0x554450;
+		eGameStateType mode = cGameManager::GetGameState();
 		if (g_unk0x5544b0->m_mode != 3) {
 			ThatsItManGameOverManGameOver();
 		}
-		else if (mode == 5) {
+		else if (mode == tGSBattle) {
 			g_unk0x554478->QuitBattle();
 		}
-		else if (mode == 4) {
+		else if (mode == tGSRace) {
 			((cGfG554474*) g_unk0x554474)->QuitRace(1);
 		}
-		else if (mode == 3) {
+		else if (mode == tGSFoyer) {
 			GfFoyer()->QuitFoyer();
 		}
-		else if (mode == 6) {
+		else if (mode == tGSBonus) {
 			g_unk0x5544b4->QuitBonus(1);
 		}
 
@@ -1980,7 +1981,7 @@ void cSecondaryManager::StartTheRace(int p_a)
 		SetRaceData();
 	}
 
-	g_unk0x554450 = 1;
+	g_unk0x554450 = tGSLoadWorld;
 	g_unk0x554454 = 0;
 	m_secState = 9;
 	if (p_a) {

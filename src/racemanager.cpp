@@ -1006,7 +1006,7 @@ void cRaceManager::NextRace(int p_world, int p_race, int p_c)
 	gpRaceData->m_unk0x0c = p_world;
 	gpRaceData->m_unk0x10 = p_race;
 	g_unk0x554458 = p_world;
-	g_unk0x554450 = 2;
+	g_unk0x554450 = tGSDestroyWorld;
 	g_unk0x554454 = 0;
 }
 
@@ -1017,18 +1017,18 @@ void cRaceManager::QuitRace(int p_a)
 	EndRace(1);
 	if (gpRaceData->m_unk0x08 == 6) {
 		if (eight && p_a != 0) {
-			g_unk0x554450 = 2;
+			g_unk0x554450 = tGSDestroyWorld;
 			g_unk0x554454 = 0;
 			return;
 		}
 		gpRaceData->m_unk0x08 = 7;
 		int world = gpRaceData->m_unk0x0c;
-		g_unk0x554450 = 2;
+		g_unk0x554450 = tGSDestroyWorld;
 		g_unk0x554454 = 0;
 		g_unk0x554458 = world;
 		return;
 	}
-	g_unk0x554450 = 2;
+	g_unk0x554450 = tGSDestroyWorld;
 	g_unk0x554454 = 0;
 }
 
@@ -1039,7 +1039,7 @@ void cRaceManager::QuitRaceToBonus(int p_bonus)
 	gpRaceData->m_unk0x10 = p_bonus + 1;
 	gpRaceData->m_unk0x08 = 4;
 	int world = gpRaceData->m_unk0x0c;
-	g_unk0x554450 = 2;
+	g_unk0x554450 = tGSDestroyWorld;
 	g_unk0x554454 = 0;
 	g_unk0x554458 = world;
 }

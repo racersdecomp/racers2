@@ -204,16 +204,16 @@ void cLegoRacer::InitialiseObject()
 {
 	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		m_unk0x88 = 0;
-		if (g_unk0x554450 == 4) {
+		if (cGameManager::GetGameState() == tGSRace) {
 			m_unk0x88 = FUN_inline_AIMode()->m_unk0x68;
 		}
-		else if (g_unk0x554450 == 5) {
+		else if (cGameManager::GetGameState() == tGSBattle) {
 			m_unk0x88 = (cAISupervisor*) cObject::GetcObject(String24("AI Supervisor Battle"), 1, 0);
 		}
-		else if (g_unk0x554450 == 6) {
+		else if (cGameManager::GetGameState() == tGSBonus) {
 			m_unk0x88 = (cAISupervisor*) cObject::GetcObject(String24("AI Supervisor Bonus"), 1, 0);
 		}
-		else if (g_unk0x554450 == 3) {
+		else if (cGameManager::GetGameState() == tGSFoyer) {
 			m_unk0x88 = (cAISupervisor*) cObject::GetcObject(String24("AI Supervisor Explore"), 0, 0);
 			if (m_unk0x88 == 0) {
 				m_unk0x88 = (cAISupervisor*) cObject::GetcObject(String24("AI Supervisor Foyer"), 1, 0);
@@ -288,16 +288,16 @@ void cLegoRacer::InitialiseObject()
 	AF(sAIAnalogC, 0xc8).FUN_inline_Clear();
 	AF(Vector, 0x130) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	(Quaternion&) m_tilt = sAIQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
-	int mode = g_unk0x554450;
-	if (mode == 4) {
+	eGameStateType mode = cGameManager::GetGameState();
+	if (mode == tGSRace) {
 		FreezePlayer(1);
 	}
-	if (mode != 3) {
+	if (mode != tGSFoyer) {
 		char name[24];
-		if (g_unk0x554450 == 4) {
+		if (cGameManager::GetGameState() == tGSRace) {
 			sprintf(name, "Track %d Pos %d", FUN_inline_AIGame()->m_unk0x10, setup->m_unk0x14);
 		}
-		else if (g_unk0x554450 == 5) {
+		else if (cGameManager::GetGameState() == tGSBattle) {
 			sprintf(name, "Battle Pos %d", setup->m_unk0x14);
 		}
 		else if (m_unk0x58 == 0) {
@@ -316,7 +316,7 @@ void cLegoRacer::InitialiseObject()
 		}
 		SetPosition(position, 1);
 		SetOrientation(*((Quaternion*) ((char*) start + 100)), 1);
-		if (mode == 4) {
+		if (mode == tGSRace) {
 			cGeneralMobile* driver = (cGeneralMobile*) m_currentMobile;
 			m_unk0x120 = FUN_inline_AIMode()->m_unk0x64->RegisterObject(driver, 1);
 		}
@@ -574,7 +574,7 @@ void cLegoRacer::SetRacerControl(int p_mode)
 		driver->SwitchingToAIControl();
 	}
 	m_unk0x68 = p_mode;
-	if (g_unk0x554450 != 3) {
+	if (cGameManager::GetGameState() != tGSFoyer) {
 		m_unk0x88->SetAIObjectSleeping((cGeneralMobile*) m_currentMobile, 0);
 	}
 }
@@ -592,9 +592,9 @@ void cLegoRacer::FreezePlayer(int p_flag)
 // FUNCTION: LEGORACERS2 0x4496d0
 void cLegoRacer::ChangeCurrentMobile(cGeneralMobile* p_a, cGeneralMobile* p_b)
 {
-	if (g_unk0x554450 != 3) {
+	if (cGameManager::GetGameState() != tGSFoyer) {
 		m_unk0x88->ChangeRegisteredObject(p_a, p_b);
-		if (g_unk0x554450 == 4) {
+		if (cGameManager::GetGameState() == tGSRace) {
 			FUN_inline_AIMode()->m_unk0x64->ChangeRegisteredObject(p_a, p_b);
 		}
 	}
@@ -694,14 +694,14 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 	if (FUN_inline_AIGame()->m_unk0x00 == 1) {
 		p_height = p_height * 0.7f;
 	}
-	switch (g_unk0x554450) {
-	case 4:
+	switch (cGameManager::GetGameState()) {
+	case tGSRace:
 		if (FUN_inline_AIMode()->m_unk0x58 < 2) {
 			p_distance = p_distance * 1.5f;
 			p_height = 0.0f;
 		}
 		break;
-	case 5:
+	case tGSBattle:
 		if (FUN_inline_AIBattle()->m_unk0x58 < 3) {
 			p_distance = p_distance * 1.5f;
 			p_height = 0.0f;
@@ -872,7 +872,7 @@ void cLegoRacer::ProcessMessage(String24& p_name, void* p_data)
 		}
 	}
 	if (name->FUN_inline_Equals(&LRMSG_HitRacer)) {
-		if (g_unk0x554450 == 6) {
+		if (cGameManager::GetGameState() == tGSBonus) {
 			FUN_inline_AIOverlay()->VTable0x6c();
 			return;
 		}
@@ -955,7 +955,7 @@ void cLegoRacer::SetIgnoreControllerInputs(int p_flag)
 	else {
 		m_unk0xd8 = m_unk0xd8 & 0xfffffffe;
 	}
-	if (g_unk0x554450 != 3) {
+	if (cGameManager::GetGameState() != tGSFoyer) {
 		m_unk0x88->SetAIObjectSleeping((cGeneralMobile*) m_currentMobile, p_flag);
 	}
 }

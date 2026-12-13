@@ -12,6 +12,7 @@
 #include "cinematiccamera.h"
 #include "gmglobals.h"
 #include "reverb.h"
+#include "gamemanager.h"
 
 // 0x45c490 (jmp thunk) / 0x45c4a0: dynamic initialiser of this unit's copy of DOUBLE_PI, from
 // maths.h. Not annotated. The jmp thunk + initialiser pairs that follow (0x45c4b0 ... 0x45c820)
@@ -540,7 +541,7 @@ void cCinematicOperator::GetObjectBoundCameraPosition(Vector& p_out, float p_dt)
 	m_unk0xc0.m_x = p_dt * ((m_unk0xcc.m_x - m_unk0xc0.m_x) * m_unk0xd8) + m_unk0xc0.m_x;
 	m_unk0xc0.m_y = p_dt * ((m_unk0xcc.m_y - m_unk0xc0.m_y) * m_unk0xd8) + m_unk0xc0.m_y;
 	m_unk0xc0.m_z = p_dt * ((m_unk0xcc.m_z - m_unk0xc0.m_z) * m_unk0xd8) + m_unk0xc0.m_z;
-	if (g_unk0x554450 != 6) {
+	if (cGameManager::GetGameState() != tGSBonus) {
 		Vector t;
 		Vector side(m_unk0xdc.m_z, 0.0f, -v->m_x);
 		t.m_x = m_unk0xc0.m_z * v->m_x;

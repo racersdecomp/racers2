@@ -8,6 +8,7 @@
 #include "timer.h"
 #include "terrain.h"
 #include "gameflow.h"
+#include "gamemanager.h"
 
 // The unit starts with maths.h's DOUBLE_PI initialiser (0x4069c0 jmp -> 0x4069d0, not annotated),
 // followed by compiler-generated initialisers of derived constants (0x4069e0 / 0x4069f0,
@@ -70,7 +71,7 @@ int cDemoManager::StateCountdown(float p_dt)
 // FUNCTION: LEGORACERS2 0x406bb0
 int cDemoManager::StateActive(float p_dt)
 {
-	if (g_unk0x554450 != 4) {
+	if (cGameManager::GetGameState() != tGSRace) {
 		return 0;
 	}
 
