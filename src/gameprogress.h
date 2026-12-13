@@ -64,27 +64,11 @@ struct sSaveVec4 {
 // match-only INLINE-PAD: stands in for a missing real inline
 inline void FUN_inline_PadSaveRecord() {}
 
-// One race record of the live block: the car saved for that race (sBrickCreationWrapper's layout; only the brick
-// count is read here). The constructor is empty and inline, and c2 leaves this one site out of line: the original
-// calls the shared empty constructor 0x409190 on each of the ten records. It needs four nested inline sites to
-// be refused; the two Vectors are two of them. The bricks stay raw: an array of sBrickCreationInfo would make the
-// constructor run the vector constructor iterator, which the original does only for the backup block.
-// SIZE 0x2f4
-struct sSaveRecord {
-	// FUNCTION: LEGORACERS2 0x409190 FOLDED
-	sSaveRecord()
-	{
-		FUN_inline_PadSaveRecord(); // match-only INLINE-PAD: stands in for a missing real inline
-		FUN_inline_PadSaveRecord(); // match-only INLINE-PAD: stands in for a missing real inline
-	}
-
-	int m_count;           // 0x00 number of bricks
-	int m_version;         // 0x04
-	int m_chassis;         // 0x08
-	Vector m_min;          // 0x0c
-	Vector m_max;          // 0x18
-	char m_bricks[0x2d0]; // 0x24
-};
+// One race record of the live block: the car saved for that race. It is the car record itself (PS2
+// sBrickCreationWrapper: same layout, BrickData = sBrickCreationInfo[36]). Its empty constructor is left out of
+// line at the live block's ten records (the shared 0x409190) and expanded for the backup block, whose brick
+// arrays run the vector constructor iterator. The brick array member is what two former INLINE-PADs stood for.
+typedef sBrickCreationWrapper sSaveRecord;
 
 // Player name that fills itself with '-' on construction.
 struct sSaveNameInit : sSaveName {
