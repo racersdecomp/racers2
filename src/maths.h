@@ -56,6 +56,7 @@ public:
 	void LinearInterpolation(const Vector& p_a, const Vector& p_b, float p_t); // this = a * t + b * (1 - t)
 	Vector& operator*=(const Matrix& p_m);                        // this = m * this
 	Vector& TransposedMatMul(const Matrix& p_m);                        // this = transpose(m) * this
+	Vector& FUN_004f88c0(float p_scale, const Vector* p_other); // this += p_scale * *p_other (gridtrace.cpp)
 
 	// Inline helpers. Their exact shapes are what reproduces the original's FPU code (an inlined
 	// call keeps its by-value float parameters on the FPU stack, and the cross product stores z
