@@ -1639,16 +1639,14 @@ struct sGfLightDesc {
 
 // The ambient light's description (sAmbientLightDesc layout), flags from an sObjectFlags temporary
 // and a 4-byte colour built byte by byte.
-struct sGfAmbientLightDesc {
-	sGfAmbientLightDesc(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parentName, cRGBA p_colour)
-		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName), m_colour(p_colour)
+struct sGfAmbientLightDesc : public sInitCObject {
+	sGfAmbientLightDesc(cRGBA p_colour)
+		: sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+		  m_colour(p_colour)
 	{
 	}
 
-	sObjectFlags m_flags; // 0x00
-	String24 m_name;       // 0x04
-	String24 m_parentName; // 0x1c
-	cRGBA m_colour;      // 0x34
+	cRGBA m_colour; // 0x34
 };
 
 // FUNCTION: LEGORACERS2 0x4297d0
@@ -1715,8 +1713,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	progress->Update(0);
 
 	// The ambient light.
-	sGfAmbientLightDesc ambient(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888),
-		cRGBA(0x96, 0x96, 0x96, 0xff));
+	sGfAmbientLightDesc ambient(cRGBA(0x96, 0x96, 0x96, 0xff));
 	m_pAmbLight = new cAmbientLight((sObjectDesc*) &ambient);
 	m_pAmbLight->InitialiseObject();
 
