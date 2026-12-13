@@ -79,7 +79,8 @@ int cGeyserObject::Update()
 {
 	cParticle** part = pParticles;
 	float gust = cRandom::GetRandomWrapper()->FUN_inline_Scaled(0.3f) + 0.7f;
-	int rnd = cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f;
+	cRandomInt& intRand = cRandom::GetRandomWrapper()->m_int1; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	int rnd = intRand.FUN_inline_Next() & 0x7f;
 	Vector up;
 	up.m_x = 0.0f;
 	up.m_z = 0.0f;
@@ -150,8 +151,8 @@ int cGeyserObject::Update()
 
 				Vector oldPos = p->GetPosition();
 				Vector& pos = p->GetPosition() += p->GetVelocity(); // UNSURE-REF: reference local reproduces original order; author intent unverified
-				p->GetPosition() = pos;
 				float lenSq = p->GetPosition().FUN_inline_DistanceSquared(oldPos);
+				p->GetPosition() = pos;
 				p->m_xSize = (4.0f - p->m_userFloats[0]) * 0.2857143f;
 				p->m_ySize = sqrtf(lenSq) * 3.0f;
 
