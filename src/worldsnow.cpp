@@ -262,7 +262,7 @@ int cWorldSnow::Update()
 		float dx = delta.m_x;
 		float dy = delta.m_y;
 		float dz = delta.m_z;
-		float speed = delta.GetLength();
+		float speed = (delta.GetLength()); // PAREN: SUMWALK temp layer (x87 term order of the length)
 		Matrix m = *m_owner->GetMatrix();
 		Vector fwd = m.FUN_inline_GetColumn(2);
 
