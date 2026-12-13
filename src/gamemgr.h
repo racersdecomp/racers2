@@ -57,36 +57,6 @@ public:
 	int m_active;                // 0x2ec
 };
 
-// One of the eight records at 0x110 (0x5c bytes): a description header and copies of per-player
-// values from the game data.
-// SIZE 0x5c
-struct sGmPlayerRec {
-	sGmPlayerRec(const sInitCObject& p_head, const sInitRacerData& p_racer) : m_head(p_head)
-	{
-		m_unk0x34 = p_racer.m_racerID;
-		m_unk0x3c = p_racer.m_racerType;
-		m_unk0x40 = p_racer.m_controlType;
-		m_unk0x44 = p_racer.m_ghostMode;
-		m_unk0x48 = 0;
-		m_unk0x4c = p_racer.m_forceFeedback;
-		m_unk0x50 = p_racer.m_wheelUpgrade;
-		m_unk0x54 = p_racer.m_shieldUpgrade;
-		m_unk0x58 = p_racer.m_engineUpgrade;
-	}
-
-	sInitCObject m_head;    // 0x00
-	int m_unk0x34;               // 0x34
-	int m_unk0x38;               // 0x38 (not set)
-	int m_unk0x3c;               // 0x3c
-	int m_unk0x40;               // 0x40
-	int m_unk0x44;               // 0x44
-	int m_unk0x48;               // 0x48
-	int m_unk0x4c;               // 0x4c
-	float m_unk0x50;               // 0x50
-	float m_unk0x54;               // 0x54
-	float m_unk0x58;               // 0x58
-};
-
 // Typed windows on objects that are decompiled elsewhere (or not at all yet). Their methods and
 // constructors are placeholders in stubs.cpp (// STUB:) and go when the owning units are merged;
 // the sizes are those allocated by the Game Manager's init function (0x407250) and the pads keep

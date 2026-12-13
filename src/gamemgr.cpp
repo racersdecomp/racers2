@@ -293,9 +293,9 @@ void cGameManager::InitialiseObject()
 		m_pDemoManager->InitialiseObject();
 
 		// One record per player, copied out of the game data (0x344 bytes apart from 0x4c).
-		sGmPlayerRec** slot = m_pRacerInitData;
+		sInitLegoRacer** slot = m_pRacerInitData;
 		for (int offset = 0; offset < 0x1a20; offset += 0x344) {
-			*slot = new sGmPlayerRec(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("EMPTY"), &String24(g_unk0x553888)),
+			*slot = new sInitLegoRacer(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("EMPTY"), &String24(g_unk0x553888)),
 				*(sInitRacerData*) ((char*) gpRaceData->m_racerData + offset));
 			slot++;
 		}
@@ -354,7 +354,7 @@ void cGameManager::ShutDownObject()
 		m_pLoadingScreensManager = 0;
 	}
 
-	sGmPlayerRec** record = m_pRacerInitData;
+	sInitLegoRacer** record = m_pRacerInitData;
 	for (int i = 8; i != 0; i--) {
 		if (*record) {
 			delete *record;

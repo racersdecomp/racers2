@@ -145,21 +145,6 @@ struct sAIShieldDesc {
 	int m_unk[27]; // 0x6c bytes; the name is copied to +0x4c (sMaterialInfo)
 };
 
-// The data in the description a driver is made from (the sObjectDesc head is 0x34 bytes).
-struct sAIObjectDesc {
-	char m_unk0x00[0x34];
-	int m_unk0x34;   // 0x34 player index
-	int m_unk0x38;   // 0x38
-	int m_unk0x3c;   // 0x3c kind
-	int m_unk0x40;   // 0x40 mode
-	int m_unk0x44;   // 0x44 replay flags
-	void* m_unk0x48; // 0x48 the object of the player
-	int m_unk0x4c;   // 0x4c
-	float m_unk0x50; // 0x50
-	float m_unk0x54; // 0x54
-	float m_unk0x58; // 0x58
-};
-
 // (0x45ba20 is cCinematicDirector::Instance, the singleton accessor)
 
 

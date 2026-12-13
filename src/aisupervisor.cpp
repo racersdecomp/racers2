@@ -66,11 +66,11 @@ cLegoRacer* cLegoRacer::m_CDMuteLastRacer;
 
 // FUNCTION: LEGORACERS2 0x4484b0
 cLegoRacer::cLegoRacer(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_unk0x58(((sAIObjectDesc*) p_desc)->m_unk0x34), m_unk0x5c(((sAIObjectDesc*) p_desc)->m_unk0x38),
-	  m_unk0x64(((sAIObjectDesc*) p_desc)->m_unk0x3c), m_unk0x68(((sAIObjectDesc*) p_desc)->m_unk0x40),
-	  m_unk0x6c(((sAIObjectDesc*) p_desc)->m_unk0x40), m_unk0x70(0), m_unk0x74(((sAIObjectDesc*) p_desc)->m_unk0x50),
-	  m_unk0x78(((sAIObjectDesc*) p_desc)->m_unk0x54), m_unk0x7c(((sAIObjectDesc*) p_desc)->m_unk0x58), m_unk0x80(1),
-	  m_unk0x84(0), m_unk0x88(0), m_unk0x8c(0), m_unk0xa8((cCamera*) ((sAIObjectDesc*) p_desc)->m_unk0x48), m_unk0xac(0),
+	: cObject(9, p_desc, 0), m_unk0x58(((sInitLegoRacer*) p_desc)->m_racerID), m_unk0x5c(((sInitLegoRacer*) p_desc)->m_networkID),
+	  m_unk0x64(((sInitLegoRacer*) p_desc)->m_racerType), m_unk0x68(((sInitLegoRacer*) p_desc)->m_controlType),
+	  m_unk0x6c(((sInitLegoRacer*) p_desc)->m_controlType), m_unk0x70(0), m_unk0x74(((sInitLegoRacer*) p_desc)->m_wheelUpgrade),
+	  m_unk0x78(((sInitLegoRacer*) p_desc)->m_shieldUpgrade), m_unk0x7c(((sInitLegoRacer*) p_desc)->m_engineUpgrade), m_unk0x80(1),
+	  m_unk0x84(0), m_unk0x88(0), m_unk0x8c(0), m_unk0xa8((cCamera*) ((sInitLegoRacer*) p_desc)->m_pCamera), m_unk0xac(0),
 	  m_unk0xd8(0), m_unk0x110(0), m_unk0x120(0), m_unk0x124(0), m_unk0x128(1.0f), m_unk0x130(0.0f, 0.0f, 0.0f),
 	  m_tilt(Vector(0.0f, 0.0f, 0.0f), 1.0f), m_position(0.0f, 0.0f, 0.0f), m_orientation(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 	  m_unk0x190(0.0f), m_unk0x194(0.0f), m_unk0x198(0.0f), m_unk0x1b4(-1), m_unk0x1bc(1), m_unk0x1c0(0)
@@ -98,21 +98,21 @@ cLegoRacer* cLegoRacer::CreateARacer(int p_player)
 	if (slot->m_camera != -1) {
 		player = FUN_inline_AIPlayers()[slot->m_camera];
 	}
-	sAIObjectDesc* desc = (sAIObjectDesc*) ((sObjectDesc**) gTheGameManager.m_pRacerInitData)[slot->m_racerID];
+	sInitLegoRacer* desc = gTheGameManager.m_pRacerInitData[slot->m_racerID];
 	String24 objName(name);
-	((sObjectDesc*) desc)->m_name = objName;
-	desc->m_unk0x48 = player;
-	desc->m_unk0x40 = slot->m_controlType;
-	desc->m_unk0x3c = slot->m_racerType;
-	desc->m_unk0x34 = slot->m_racerID;
-	desc->m_unk0x38 = slot->m_networkID;
-	desc->m_unk0x44 = slot->m_ghostMode;
-	desc->m_unk0x4c = slot->m_forceFeedback;
-	desc->m_unk0x50 = slot->m_wheelUpgrade;
-	desc->m_unk0x54 = slot->m_shieldUpgrade;
-	desc->m_unk0x58 = slot->m_engineUpgrade;
+	desc->m_name = objName;
+	desc->m_pCamera = player;
+	desc->m_controlType = slot->m_controlType;
+	desc->m_racerType = slot->m_racerType;
+	desc->m_racerID = slot->m_racerID;
+	desc->m_networkID = slot->m_networkID;
+	desc->m_ghostMode = slot->m_ghostMode;
+	desc->m_forceFeedback = slot->m_forceFeedback;
+	desc->m_wheelUpgrade = slot->m_wheelUpgrade;
+	desc->m_shieldUpgrade = slot->m_shieldUpgrade;
+	desc->m_engineUpgrade = slot->m_engineUpgrade;
 	cLegoRacer* object;
-	switch (desc->m_unk0x3c) {
+	switch (desc->m_racerType) {
 	case 1:
 	case 3:
 	case 5:
@@ -130,14 +130,14 @@ cLegoRacer* cLegoRacer::CreateARacer(int p_player)
 		break;
 	}
 	object->m_unk0x11c = 0;
-	if (desc->m_unk0x44 != 0) {
-		cRacerGhostCar* replay = new cRacerGhostCar(desc->m_unk0x44);
+	if (desc->m_ghostMode != 0) {
+		cRacerGhostCar* replay = new cRacerGhostCar(desc->m_ghostMode);
 		object->m_unk0x11c = replay;
 		if (replay != 0) {
 			AT(int, object, 0x114) = replay->m_unk0x46534;
 			AT(int, object, 0x118) = replay->m_unk0x46530;
-			if ((desc->m_unk0x44 & 0x18) == 0x10) {
-				int value = AT(int, gpRaceData->m_pRacer[desc->m_unk0x44 & 3], 0x60);
+			if ((desc->m_ghostMode & 0x18) == 0x10) {
+				int value = AT(int, gpRaceData->m_pRacer[desc->m_ghostMode & 3], 0x60);
 				AT(int, object, 0x60) = value;
 				AT(float, object, 0x70) = 1.0f;
 			}

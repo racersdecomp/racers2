@@ -9,6 +9,7 @@
 #include "inputstate.h"
 #include "brickcreation.h"
 #include "characterinfo.h"
+#include "objflags.h"
 #include "renderer.h" // eVideoRAMScheme
 
 // The Game Manager (0x5543f8, size 0x9be0). The original has no separate variables inside it: what reads as a
@@ -266,6 +267,35 @@ struct sInitRacerData {
 	float m_engineUpgrade;           // 0x340
 };
 
+// The description a racer is made from (PS2 sInitLegoRacer): one per player, at cGameManager + 0x110. The
+// racer values are copies of that player's sInitRacerData.
+// SIZE 0x5c
+struct sInitLegoRacer : public sInitCObject {
+	sInitLegoRacer(const sInitCObject& p_head, const sInitRacerData& p_racer) : sInitCObject(p_head)
+	{
+		m_racerID = p_racer.m_racerID;
+		m_racerType = p_racer.m_racerType;
+		m_controlType = p_racer.m_controlType;
+		m_ghostMode = p_racer.m_ghostMode;
+		m_pCamera = 0;
+		m_forceFeedback = p_racer.m_forceFeedback;
+		m_wheelUpgrade = p_racer.m_wheelUpgrade;
+		m_shieldUpgrade = p_racer.m_shieldUpgrade;
+		m_engineUpgrade = p_racer.m_engineUpgrade;
+	}
+
+	int m_racerID;         // 0x34
+	int m_networkID;       // 0x38 (not set by the constructor)
+	int m_racerType;       // 0x3c
+	int m_controlType;     // 0x40
+	int m_ghostMode;       // 0x44
+	void* m_pCamera;       // 0x48
+	int m_forceFeedback;   // 0x4c
+	float m_wheelUpgrade;  // 0x50
+	float m_shieldUpgrade; // 0x54
+	float m_engineUpgrade; // 0x58
+};
+
 // Pointer members typed with the names of branch w/g46's gamemgr.h (the superset of this header,
 // to be merged into it): forward declarations only.
 class cPauseDetector;
@@ -291,7 +321,7 @@ class cLegoFontManager;
 class cLoadingScreensManager;
 class cCredits;
 class cLegoWorld;
-struct sGmPlayerRec;
+struct sInitLegoRacer;
 class cScreenPrint;
 class cCamera;
 // cHudResources (0x78): gamemanager.h typedef of cSecondaryManager.
@@ -480,7 +510,7 @@ public:
 	int m_loadedWorldID;               // 0xe0
 	cCamera* m_pCameras[3];       // 0xe4
 	cController* m_pControllers[8];   // 0xf0 PS2 cController*[8]
-	sGmPlayerRec* m_pRacerInitData[8]; // 0x110
+	sInitLegoRacer* m_pRacerInitData[8]; // 0x110
 	sGameData m_gameData;                   // 0x130 (the pointer at 0x53e3bc)
 	sRaceData m_raceData;                   // 0x80ec (the pointer at 0x53e3c0)
 	sGameToolsRemovable m_tools;              // 0x9bdc PS2 Tools
