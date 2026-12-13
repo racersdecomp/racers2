@@ -187,7 +187,9 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `wtclean.py` - remove finished worktrees under `../lr2-wt` (dry run by default).
 
 
-### back end (c2) replay  (9)
+### back end (c2) replay  (11)
+- `aliaswhy.py` - c2 may-alias queries per local / pointer index (`--summary UNIT 0xADDR`; `--diff UNIT 0xADDR SPEC VAR` shows a SCOPE edit moving a pointer's accesses to an index whose list holds the escaped local). Revived op49 (hit caps hid later functions).
+- `escwhy.py` - which c2 fixpoint entry escapes an address-taken local (02 -> 06); locals passed by address to a call are 06 without it.
 - `c2forcepop.py` - global-colouring what-ifs on a c2replay set.
 - `c2hits.py` - which c2.dll functions run a different number of times for two source variants.
 - `c2replay.py` - run the VC6 back end (c2.dll) on its own on saved front-end output (`notes/c2replay.md`).
@@ -384,7 +386,6 @@ to `tools/attic/`. Data files that went with them are at the end.
 
 - `addrremat.py` - the same member address `lea r, [base + K]` evaluated more often on one side. - notes: state_of_the_art.md; qhints/mo3.md; research/REGISTRY.md [mo3]
 - `aliasfield.py` - dump c2's per-base alias FIELD triples for one function and flag field-31 collisions. - notes: workers/xr34.md; workers/xr35.md
-- `aliaswhy.py` - which c2 may-alias queries answer yes for a unit / function, and why. - notes: state_of_the_art.md; vc6_scheduling.md; research/dossier_sched.md
 - `audit/history_scan.py` - Scan every blob reachable from origin for copyright-risk content. Usage: python scan.py blobs.txt repo out.tsv - notes: history_audit.md
 - `audit/sdk_overlap.py` - Count lines in pushed blobs that appear verbatim in Microsoft SDK / CRT / MFC sources. - notes: history_audit.md; workers/sdk1.md
 - `benpredict.py` - which source sites can bring a split piece's BENEFIT to a wanted value. - notes: census_cen4.md; research_cycle.md; vc6_register_allocation.md
@@ -410,7 +411,6 @@ to `tools/attic/`. Data files that went with them are at the end.
 - `duparm.py` - DUP-ARM variants: write the else arm of `if (A && B) {T} else {E}` twice. - notes: state_of_the_art.md; vc6_register_allocation.md [fr4]; qhints/fr8.md
 - `dupscan.py` - duplicated-block scan: non-exact functions where tail duplication may be the lever. - notes: queue.md; state_of_the_art.md; scratch_keep/al1/scratch-al1/sota_head.md
 - `equiv_harness/0x50d890.py` - ARENA = 0x3F000000 - notes: equiv_differences.md; workers/fp2.md
-- `escwhy.py` - why does an address-taken local escape in c2? - notes: state_of_the_art.md; vc6_scheduling.md; research/dossier_sched.md
 - `fanout.py` - find x87 fan-out copies the original has and ours lacks. - notes: workers/shp16.md
 - `fetch_toolchain.py` - install the build toolchain under `tools/` from its original public sources. - notes: queue.md; state_of_the_art.md; scratch_keep/al1/scratch-al1/sota_head.md
 - `fixhistory.py` - mine git history for small source edits that produced a byte-matching function. - notes: INDEX.md; match_cookbook.md; queue.md
