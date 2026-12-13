@@ -293,7 +293,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 				point->m_pos.m_x = offset.m_x + point->m_pos.m_x;
 				point->m_pos.m_y = offset.m_y + point->m_pos.m_y;
 				point->m_pos.m_z = offset.m_z + point->m_pos.m_z;
-				point->m_dist = 0.0f;
+				points[i].m_dist = 0.0f;
 				if (0 < i) {
 					Vector p = point->m_pos;
 					p -= point[-1].m_pos;
