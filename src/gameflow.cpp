@@ -1657,16 +1657,16 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 
 	cMobilePhysics::ChangeGravity(0.0f);
 	GfSave()->LoadEverPresentThings(1);
-	progress->FUN_00502a10(0.05f);
+	progress->SetLoadingProgress(0.05f);
 	progress->Update(0);
 	gTheGameManager.m_pOverlayTextureManager->LoadMouseCursorTextures();
-	progress->FUN_00502a10(0.1f);
+	progress->SetLoadingProgress(0.1f);
 	progress->Update(0);
 	((cGfG554494*) gTheGameManager.m_pBodypartManager)->CacheAllTheThingsThatNeedCaching();
-	progress->FUN_00502a10(0.2f);
+	progress->SetLoadingProgress(0.2f);
 	progress->Update(0);
 	gTheGameManager.m_pNPCTextManager->LoadNPCs(-1);
-	progress->FUN_00502a10(0.3f);
+	progress->SetLoadingProgress(0.3f);
 	progress->Update(0);
 
 	// The three cameras.
@@ -1683,14 +1683,14 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 		m_pCamera3D[i]->m_far = 128.0f;
 	}
 
-	progress->FUN_00502a10(0.32f);
+	progress->SetLoadingProgress(0.32f);
 	progress->Update(0);
 
 	// The character.
 	sMiniFigDesc figure(0, 5, 0, 0, 0, NoName);
 	m_pMiniFig = new cLegoMiniFig(figure);
 	m_pMiniFig->InitialiseObject();
-	progress->FUN_00502a10(0.33f);
+	progress->SetLoadingProgress(0.33f);
 	progress->Update(0);
 
 	// The ambient light.
@@ -1710,7 +1710,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 		m_pDirLight[i]->SwitchLight(0);
 	}
 
-	progress->FUN_00502a10(0.34f);
+	progress->SetLoadingProgress(0.34f);
 	progress->Update(0);
 
 	// The car builder's brick list.
@@ -1751,14 +1751,14 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	m_pUniqueBlocksManager->InitialiseObject();
 
 	m_pCarBuilder->Initialise(gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle], p_world);
-	progress->FUN_00502a10(0.8f);
+	progress->SetLoadingProgress(0.8f);
 	progress->Update(0);
 	if (p_world == -1) {
 		m_pCharacterBuilder->Initialise(gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle]);
-		progress->FUN_00502a10(0.9f);
+		progress->SetLoadingProgress(0.9f);
 		progress->Update(0);
 		gTheGameManager.m_pOverlayTextureManager->FUN_00435b40(0);
-		progress->FUN_00502a10(0.95f);
+		progress->SetLoadingProgress(0.95f);
 		progress->Update(0);
 		m_pBackGroundManager->Begin();
 		m_pCircularThing->Begin();
@@ -1766,7 +1766,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	}
 
 	cSoundInterface::GetSoundSystem(1)->UpLoadAllSounds();
-	progress->FUN_00502a10(1.0f);
+	progress->SetLoadingProgress(1.0f);
 	progress->Update(0);
 	gTheGameManager.m_pLoadingScreensManager->End();
 	if (gpRenderer->SetLoadingState(2) == 0) {

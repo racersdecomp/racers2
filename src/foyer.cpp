@@ -612,22 +612,22 @@ void cFoyerManager::SetBossGate()
 		if (save->m_raceBits.IsTrackUnlocked(gpRaceData->m_worldID, 5)) {
 			if (barrier) {
 				barrier->m_flags.SetRenderSleep(1);
-				FUN_004b9830((cCollisionObject*) barrier->m_pPhysicsObject->GetCollisionObject());
+				cCollisionSystem::DisableCollisions((cCollisionObject*) barrier->m_pPhysicsObject->GetCollisionObject());
 			}
 
 			if (barrier2) {
 				barrier2->m_flags.SetRenderSleep(0);
-				FUN_004b9850(barrier2->m_pPhysicsObject->GetCollisionObject());
+				cCollisionSystem::EnableCollisions(barrier2->m_pPhysicsObject->GetCollisionObject());
 			}
 		} else {
 			if (barrier2) {
 				barrier2->m_flags.SetRenderSleep(1);
-				FUN_004b9830((cCollisionObject*) barrier2->m_pPhysicsObject->GetCollisionObject());
+				cCollisionSystem::DisableCollisions((cCollisionObject*) barrier2->m_pPhysicsObject->GetCollisionObject());
 			}
 
 			if (barrier) {
 				barrier->m_flags.SetRenderSleep(0);
-				FUN_004b9850(barrier->m_pPhysicsObject->GetCollisionObject());
+				cCollisionSystem::EnableCollisions(barrier->m_pPhysicsObject->GetCollisionObject());
 			}
 		}
 	}

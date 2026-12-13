@@ -201,7 +201,7 @@ int cKillBox::UpdateObject(float p_time)
 			vizSetOutline(0);
 			cRGBA colour(0x80, 0xc8, 0xff, 0x80);
 			vizSetColour(colour);
-			FUN_004e8900((Vector*) m_verts, (unsigned short*) pIndices, 8, 12);
+			vizAddMesh((Vector*) m_verts, (unsigned short*) pIndices, 8, 12);
 		}
 	}
 

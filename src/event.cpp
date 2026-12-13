@@ -377,7 +377,7 @@ void cMobilePositionEvent::Execute()
 	cObjectControl& flags = m_unk0x10->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags.SetPhysicsSleep(1);
 
-	FUN_004b9830((cCollisionObject*) m_unk0x10->GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x10->GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x480e50

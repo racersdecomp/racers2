@@ -484,7 +484,7 @@ void cLegoWorld::InitialiseGameObjects(float p_from, float p_to)
 			if (mask.IsLayerOn(object->m_flags.LayerNumber)) {
 				object->InitialiseObject();
 				pos += step;
-				progress->FUN_00502a10(pos);
+				progress->SetLoadingProgress(pos);
 				progress->Update(0);
 			}
 		}

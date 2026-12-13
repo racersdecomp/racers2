@@ -44,7 +44,7 @@ void cLegoWeapon::InitialiseObject()
 void cLegoWeapon::SleepWeaponCollision()
 {
 	if (m_pCollObject) {
-		FUN_004b9830((cCollisionObject*) GetCollisionObject());
+		cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
 	}
 }
 
@@ -52,7 +52,7 @@ void cLegoWeapon::SleepWeaponCollision()
 void cLegoWeapon::WakeWeaponCollision()
 {
 	if (m_pCollObject) {
-		FUN_004b9850(GetCollisionObject());
+		cCollisionSystem::EnableCollisions(GetCollisionObject());
 	}
 }
 

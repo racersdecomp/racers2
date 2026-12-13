@@ -106,7 +106,7 @@ void cLegoMechRacer::InitialiseObject()
 
 	cObjectControl& flags = m_unk0x1f4->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags.SetAIData(6);
-	FUN_004b9850(m_unk0x1f4->cMobilePhysics::GetCollisionObject());
+	cCollisionSystem::EnableCollisions(m_unk0x1f4->cMobilePhysics::GetCollisionObject());
 	m_unk0x90 = g_unk0x542af0;
 	m_unk0x1f8 = m_unk0x1f4->m_unk0x1e4;
 	m_unk0x1f8->m_mode = 1;

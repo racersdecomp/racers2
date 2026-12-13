@@ -662,19 +662,19 @@ void cGameManager::LoadWorld()
 	progress->Update(1);
 	gpRenderer->SetLoadingState(1);
 	LoadEverPresentThings(0);
-	progress->FUN_00502a10(0.05f);
+	progress->SetLoadingProgress(0.05f);
 	progress->Update(0);
 	CreateCameras();
-	progress->FUN_00502a10(0.06f);
+	progress->SetLoadingProgress(0.06f);
 	progress->Update(0);
 	CreateInGameManagers(0.06f, 0.2f);
 	cCinematicDirector::Instance();
 	cTriggerManager::Instance();
-	progress->FUN_00502a10(0.21f);
+	progress->SetLoadingProgress(0.21f);
 	progress->Update(0);
 	m_pWorld = new cLegoWorld(*(sFileName*) GetWorldName(gpRaceData->m_worldID));
 	m_pWorld->InitialiseObject();
-	progress->FUN_00502a10(0.22f);
+	progress->SetLoadingProgress(0.22f);
 	progress->Update(0);
 	m_loadedWorldID = gpRaceData->m_worldID;
 }
@@ -773,7 +773,7 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 	m_pEffectsManager = new cEffectsManager((sObjectDesc*) &effectsDesc);
 	m_pEffectsManager->m_flags.SetNoAutoDelete(1);
 	m_pEffectsManager->InitialiseObject();
-	m_pLoadingScreensManager->FUN_00502a10(span * 0.1f + p_start);
+	m_pLoadingScreensManager->SetLoadingProgress(span * 0.1f + p_start);
 	m_pLoadingScreensManager->Update(0);
 
 	sInitWeaponsManager weaponsDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Weapons Manager"), &String24(g_emptyName)));
@@ -781,7 +781,7 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 	m_pWeaponsManager->m_flags.SetNoAutoDelete(1);
 	m_pWeaponsManager->InitialiseObject();
 	float second = span * 0.2f + p_start;
-	m_pLoadingScreensManager->FUN_00502a10(second);
+	m_pLoadingScreensManager->SetLoadingProgress(second);
 	m_pLoadingScreensManager->Update(0);
 
 	// original: the address of this STACK array is stored in the object (m_gameData.m_unk0x1e0); nothing in the
@@ -798,7 +798,7 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 	m_pUniqueBlocksManager = new cLegoUniqueBlocks((sObjectDesc*) &bricks, (sUniqueBricksInit*) bricks.m_name0x60);
 	m_pUniqueBlocksManager->InitialiseObject();
 	m_pNPCTextManager->LoadNPCs(gpRaceData->m_worldID);
-	m_pLoadingScreensManager->FUN_00502a10(span * 0.75f + p_start);
+	m_pLoadingScreensManager->SetLoadingProgress(span * 0.75f + p_start);
 	m_pLoadingScreensManager->Update(0);
 
 	cOverlayTextureManager* list = gTheGameManager.m_pOverlayTextureManager;
@@ -808,16 +808,16 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 		}
 	}
 
-	m_pLoadingScreensManager->FUN_00502a10(span * 0.8f + p_start);
+	m_pLoadingScreensManager->SetLoadingProgress(span * 0.8f + p_start);
 	m_pLoadingScreensManager->Update(0);
 	m_pBonusGameManager = cBonusGameManager::Build(gpRaceData->m_worldID);
-	m_pLoadingScreensManager->FUN_00502a10(span * 0.9f + p_start);
+	m_pLoadingScreensManager->SetLoadingProgress(span * 0.9f + p_start);
 	m_pLoadingScreensManager->Update(0);
 
 	sInitCObject collDesc(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("CollSFX Manager"), &String24(g_emptyName));
 	m_pCollSFXManager = new cCollisionSFXManager((sObjectDesc*) &collDesc);
 	m_pCollSFXManager->InitialiseObject();
-	m_pLoadingScreensManager->FUN_00502a10(span + p_start);
+	m_pLoadingScreensManager->SetLoadingProgress(span + p_start);
 	m_pLoadingScreensManager->Update(0);
 }
 
@@ -1004,7 +1004,7 @@ void cGameManager::LoadFoyer()
 	else {
 		m_pWorld->LoadLayerMask(String24("Foyer"), 1);
 	}
-	m_pLoadingScreensManager->FUN_00502a10(0.25f);
+	m_pLoadingScreensManager->SetLoadingProgress(0.25f);
 	m_pLoadingScreensManager->Update(0);
 	m_pWorld->InitialiseGameObjects(0.25f, 0.8f);
 
@@ -1013,15 +1013,15 @@ void cGameManager::LoadFoyer()
 	m_pHUDManager->InitialiseObject();
 	cObjectControl* hudFlags = &m_pHUDManager->m_flags;
 	hudFlags->SetNoAutoDelete(1);
-	m_pLoadingScreensManager->FUN_00502a10(0.9f);
+	m_pLoadingScreensManager->SetLoadingProgress(0.9f);
 	m_pLoadingScreensManager->Update(0);
 	gpRaceData->m_racerData[0].m_camera = 0;
 	gpRaceData->m_pRacer[0] = cLegoRacer::CreateARacer(0);
 	m_pFoyerManager->m_unk0x64 = (cLegoRacer*) gpRaceData->m_pRacer[0];
-	m_pLoadingScreensManager->FUN_00502a10(0.95f);
+	m_pLoadingScreensManager->SetLoadingProgress(0.95f);
 	m_pLoadingScreensManager->Update(0);
 	CachePlayerExpressions(1);
-	m_pLoadingScreensManager->FUN_00502a10(0.97f);
+	m_pLoadingScreensManager->SetLoadingProgress(0.97f);
 	m_pLoadingScreensManager->Update(0);
 	if (!m_pFoyerManager->m_unk0xe8) {
 		m_pFoyerManager->LoadJumpPointScripts(m_loadedWorldID);
@@ -1030,11 +1030,11 @@ void cGameManager::LoadFoyer()
 	cGmObj0x47e360* mode = (cGmObj0x47e360*) cTriggerManager::Instance();
 	mode->m_unk0x58 = 1;
 	mode->m_unk0x5c = gpRaceData->m_pRacer[0];
-	m_pLoadingScreensManager->FUN_00502a10(0.99f);
+	m_pLoadingScreensManager->SetLoadingProgress(0.99f);
 	m_pLoadingScreensManager->Update(0);
 	cFireWorkManager* effects = m_pEffectsManager->m_pFireWorks;
 	effects->SwitchFireWorks((int) m_pStoryManager->ShouldFireworksBeOn());
-	m_pLoadingScreensManager->FUN_00502a10(1.0f);
+	m_pLoadingScreensManager->SetLoadingProgress(1.0f);
 	m_pLoadingScreensManager->Update(0);
 	gTheGameManager.m_pLoadingScreensManager->End();
 	if (!gpRenderer->SetLoadingState(2)) {
@@ -1095,10 +1095,10 @@ void cGameManager::LoadTrack()
 		m_pRaceManager->InitialiseObject();
 	}
 
-	m_pLoadingScreensManager->FUN_00502a10(0.23f);
+	m_pLoadingScreensManager->SetLoadingProgress(0.23f);
 	m_pLoadingScreensManager->Update(0);
 	m_pWorld->LoadLayerMask(String24("Static"), 1);
-	m_pLoadingScreensManager->FUN_00502a10(0.24f);
+	m_pLoadingScreensManager->SetLoadingProgress(0.24f);
 	m_pLoadingScreensManager->Update(0);
 
 	char name[0x14]; // not cleared, as in the original (set for modes 4, 5 and 6)
@@ -1113,7 +1113,7 @@ void cGameManager::LoadTrack()
 	}
 
 	m_pWorld->LoadLayerMask(String24(name), 0);
-	m_pLoadingScreensManager->FUN_00502a10(0.25f);
+	m_pLoadingScreensManager->SetLoadingProgress(0.25f);
 	m_pLoadingScreensManager->Update(0);
 	m_pWorld->InitialiseGameObjects(0.25f, 0.85f);
 
@@ -1125,7 +1125,7 @@ void cGameManager::LoadTrack()
 	m_pHUDManager->InitialiseObject();
 	cObjectControl* hudFlags = &m_pHUDManager->m_flags;
 	hudFlags->SetNoAutoDelete(1);
-	m_pLoadingScreensManager->FUN_00502a10(0.9f);
+	m_pLoadingScreensManager->SetLoadingProgress(0.9f);
 	m_pLoadingScreensManager->Update(0);
 
 	if (m_gameState != tGSBattle) {
@@ -1179,10 +1179,10 @@ void cGameManager::LoadTrack()
 		}
 	}
 
-	m_pLoadingScreensManager->FUN_00502a10(0.95f);
+	m_pLoadingScreensManager->SetLoadingProgress(0.95f);
 	m_pLoadingScreensManager->Update(0);
 	CachePlayerExpressions(1);
-	m_pLoadingScreensManager->FUN_00502a10(0.98f);
+	m_pLoadingScreensManager->SetLoadingProgress(0.98f);
 	m_pLoadingScreensManager->Update(0);
 	cGmObj0x47e360* mode = (cGmObj0x47e360*) cTriggerManager::Instance();
 	if (gpRaceData->m_adventureMode != 0) {
@@ -1199,7 +1199,7 @@ void cGameManager::LoadTrack()
 		m_pNetControl->LoadingComplete();
 	}
 
-	m_pLoadingScreensManager->FUN_00502a10(1.0f);
+	m_pLoadingScreensManager->SetLoadingProgress(1.0f);
 	m_pLoadingScreensManager->Update(0);
 	gTheGameManager.m_pLoadingScreensManager->End();
 	if (!gpRenderer->SetLoadingState(2)) {

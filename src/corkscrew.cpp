@@ -153,8 +153,8 @@ void cWeaponCorkScrew::InitialiseObject()
 
 	m_flags.SetPhysicsSleep(1);
 
-	FUN_004b9830((cCollisionObject*) GetCollisionObject());
-	FUN_004b9830((cCollisionObject*) m_unk0x208->GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x208->GetCollisionObject());
 	cObjectControl& flags = m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags.SetAIData(4);
 	m_unk0x1f4->InitialiseObject();
@@ -199,8 +199,8 @@ void cWeaponCorkScrew::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4845b0
 void cWeaponCorkScrew::ShutDownObject()
 {
-	FUN_004b9830((cCollisionObject*) GetCollisionObject());
-	FUN_004b9830((cCollisionObject*) m_unk0x208->GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x208->GetCollisionObject());
 	m_unk0x1f8->ShutDownObject();
 	m_unk0x1f4->ShutDownObject();
 	m_unk0x208->ShutDownObject();
@@ -234,9 +234,9 @@ void cWeaponCorkScrew::ActivateWeapon(cLegoRacer* p_owner)
 {
 	cWeapon::ActivateWeapon(p_owner);
 	cMobilePhysics::m_physicsGroup = m_unk0x190->m_unk0x60;
-	FUN_004b9830((cCollisionObject*) GetCollisionObject());
-	FUN_004b9830((cCollisionObject*) m_unk0x1f4->GetCollisionObject());
-	FUN_004b9830((cCollisionObject*) m_unk0x208->GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x1f4->GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x208->GetCollisionObject());
 	cBGRA colour;
 	colour.m_blue = 0xff;
 	colour.m_green = 0xff;
@@ -283,8 +283,8 @@ void cWeaponCorkScrew::UseWeapon()
 	*kartVel *= m_mass;
 	FUN_inline_MobileBody()->m_p = *kartVel;
 
-	FUN_004b9850(GetCollisionObject());
-	FUN_004b9850(m_unk0x208->GetCollisionObject());
+	cCollisionSystem::EnableCollisions(GetCollisionObject());
+	cCollisionSystem::EnableCollisions(m_unk0x208->GetCollisionObject());
 	m_unk0x1f0 = 0;
 	m_unk0x1b8 = m_unk0x1ac;
 	m_unk0x5ac[0]->StartSound();
@@ -297,8 +297,8 @@ void cWeaponCorkScrew::UseWeapon()
 // FUNCTION: LEGORACERS2 0x484960
 void cWeaponCorkScrew::DeactivateWeapon()
 {
-	FUN_004b9830((cCollisionObject*) GetCollisionObject());
-	FUN_004b9830((cCollisionObject*) m_unk0x208->GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x208->GetCollisionObject());
 
 	m_flags.SetRenderSleep(1);
 

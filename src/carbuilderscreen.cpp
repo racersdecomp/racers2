@@ -361,7 +361,7 @@ void cCarBuilderManager::LoadWheelModels()
 	char* name = g_unk0x56d998[0];
 	do {
 		if (*name) {
-			cModel* model = cModel::FUN_004a7d40(name, 0, 0, 0);
+			cModel* model = cModel::Read(name, 0, 0, 0);
 			*(cModel**) ((char*) m_wheelModels + offset) = model;
 		}
 		else {

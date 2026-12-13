@@ -39,7 +39,7 @@ cBoulderSpitter::cBoulderSpitter(sObjectDesc* p_desc)
 void cBoulderSpitter::InitialiseObject()
 {
 	if (!m_flags.GetMemAlloced()) {
-		m_model = cModel::FUN_004a7d40("game data\\common\\effects\\explosions\\models\\rock2.md2", 1, 0, 0);
+		m_model = cModel::Read("game data\\common\\effects\\explosions\\models\\rock2.md2", 1, 0, 0);
 		cRenderer* renderer = gpRenderer;
 		if (renderer->m_detailLevel < 5) {
 			sBoulderSpitterParams* params = (sBoulderSpitterParams*) &m_desc2.m_placement.m_rot;

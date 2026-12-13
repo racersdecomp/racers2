@@ -22,7 +22,7 @@ void cRenderObject::Initialise()
 	Matrix matrix;
 
 	if (m_pModel == 0 && m_name.m_name[0]) {
-		cModel* model = cModel::FUN_004a7d40(m_name.m_name, 1, m_flags & 1, 0);
+		cModel* model = cModel::Read(m_name.m_name, 1, m_flags & 1, 0);
 		m_pModel = model;
 
 		if (model->m_shadow) {

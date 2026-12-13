@@ -120,12 +120,12 @@ void cObject::InitialiseObject()
 	cModel* inner;
 	if (m_pRenderObject && m_pPhysicsObject && (inner = m_pRenderObject->m_pModel) != 0) {
 		if (first) {
-			cCollisionObject* handle = FUN_004b9810((cCollisionShell*) inner->m_pCollData, m_pPhysicsObject);
+			cCollisionObject* handle = cCollisionSystem::Add((cCollisionShell*) inner->m_pCollData, m_pPhysicsObject);
 			m_pPhysicsObject->m_pCollObject = handle;
 		}
 
 		if (inner->m_pCollData) {
-			FUN_004b9850(m_pPhysicsObject->GetCollisionObject());
+			cCollisionSystem::EnableCollisions(m_pPhysicsObject->GetCollisionObject());
 			UpdateCollObjectPosition();
 		}
 	}
@@ -147,7 +147,7 @@ void cObject::ShutDownObject()
 	if (m_pRenderObject && m_pPhysicsObject && m_pRenderObject->m_pModel) {
 		cCollisionObject* handle = m_pPhysicsObject->GetCollisionObject();
 		if (handle) {
-			FUN_004b9870(handle);
+			cCollisionSystem::Delete(handle);
 		}
 	}
 }

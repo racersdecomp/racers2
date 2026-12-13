@@ -522,7 +522,7 @@ void cLegoMiniFig::ModeInitDriving()
 	m_unk0xf4 = 1;
 	m_unk0xf0 = 1;
 	m_unk0x64->m_physicsGroup = m_unk0x5c->m_unk0x60;
-	FUN_004b9830((cCollisionObject*) m_unk0x64->GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x64->GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x44fac0
@@ -685,7 +685,7 @@ void cLegoMiniFig::ModeInitBuilder()
 	target.m_z = 1.0f;
 	m_unk0x64->FUN_inline_SetHeadTarget(target);
 	cCollisionObject* collision = (cCollisionObject*) m_unk0x64->GetCollisionObject();
-	FUN_004b9830(collision);
+	cCollisionSystem::DisableCollisions(collision);
 }
 
 // FUNCTION: LEGORACERS2 0x450070
@@ -791,7 +791,7 @@ void cLegoMiniFig::ModeInitCarBuilder()
 	pos.m_z = 0.0f;
 	m_unk0x64->FUN_inline_Body()->SetPos(pos);
 	PositionFigHead();
-	FUN_004b9830((cCollisionObject*) m_unk0x64->GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x64->GetCollisionObject());
 }
 
 // GLOBAL: LEGORACERS2 0x531c8c
@@ -844,7 +844,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 	m_unk0x64->SetExternalForce(up);
 	m_unk0x64->GetVel() = MakeVector(0.0f, 0.0f, 0.0f);
 	m_unk0x64->m_p = MakeVector(0.0f, 0.0f, 0.0f);
-	FUN_004b9850(m_unk0x64->GetCollisionObject());
+	cCollisionSystem::EnableCollisions(m_unk0x64->GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x450720
@@ -986,7 +986,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 void cLegoMiniFig::ModeInitNoAnimation()
 {
 	m_state = 5;
-	FUN_004b9830((cCollisionObject*) m_unk0x64->GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x64->GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x450c30
@@ -1001,7 +1001,7 @@ void cLegoMiniFig::ModeInitStanding()
 	anim->SetManualParameters(0, 1.0f, 0.0f, 0);
 	anim->SetManualParameters(1, 1.0f, 1.0f, 0);
 	anim->SetManualBlend(1.0f);
-	FUN_004b9850(m_unk0x64->GetCollisionObject());
+	cCollisionSystem::EnableCollisions(m_unk0x64->GetCollisionObject());
 	cAtomPhysics* body = m_unk0x64->FUN_inline_Body();
 	int ok = 1;
 	if (!body->IsMobile(0)) {

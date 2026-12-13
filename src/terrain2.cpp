@@ -147,7 +147,7 @@ void cTerrain2::InitialiseObject()
 			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
 			body = cObject::m_pPhysicsObject;
 			m_unk0x4a80 = shell;
-			body->m_pCollObject = FUN_004b9810((cCollisionShell*) shell, body);
+			body->m_pCollObject = cCollisionSystem::Add((cCollisionShell*) shell, body);
 			cObject::UpdateCollObjectPosition();
 
 			sFileName occName;
@@ -262,7 +262,7 @@ void cTerrain2::InitialiseObject()
 			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
 			body = cObject::m_pPhysicsObject;
 			m_unk0x4a80 = shell;
-			body->m_pCollObject = FUN_004b9810((cCollisionShell*) shell, body);
+			body->m_pCollObject = cCollisionSystem::Add((cCollisionShell*) shell, body);
 			cObject::UpdateCollObjectPosition();
 
 			sFileName occName;
@@ -296,7 +296,7 @@ void cTerrain2::InitialiseObject()
 	}
 
 	cObject::InitialiseObject();
-	FUN_004b9850(GetCollisionObject());
+	cCollisionSystem::EnableCollisions(GetCollisionObject());
 	m_unk0x16c = 10000000;
 	m_unk0x170 = 0xff676980;
 	int x;
@@ -333,7 +333,7 @@ void cTerrain2::ShutDownObject()
 			Fatal("Terrain should have a collision shell.");
 		}
 
-		FUN_004b9870(cObject::m_pPhysicsObject->m_pCollObject);
+		cCollisionSystem::Delete(cObject::m_pPhysicsObject->m_pCollObject);
 		FUN_004b9890(&m_unk0x4a80);
 		int* link = (int*) &m_meshes[1].m_mesh.m_pPrimitiveBuffer;
 		int i = 0xff;

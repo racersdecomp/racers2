@@ -168,8 +168,8 @@ void cWeaponSlizer::ShutDownObject()
 void cWeaponSlizer::ActivateWeapon(cLegoRacer* p_a)
 {
 	cWeapon::ActivateWeapon(p_a);
-	FUN_004b9830((cCollisionObject*) GetCollisionObject());
-	FUN_004b9830((cCollisionObject*) m_unk0x1dc->GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x1dc->GetCollisionObject());
 	InitTrailParticles();
 	InitTrailPolys();
 }
@@ -216,8 +216,8 @@ void cWeaponSlizer::Launch()
 	sensorFlags.SetPhysicsSleep(0);
 	m_unk0x1a0 = 1;
 	m_unk0x184 = 4;
-	FUN_004b9850(FUN_inline_BodyOf(this)->GetCollisionObject());
-	FUN_004b9850(m_unk0x1dc->cMobilePhysics::GetCollisionObject());
+	cCollisionSystem::EnableCollisions(FUN_inline_BodyOf(this)->GetCollisionObject());
+	cCollisionSystem::EnableCollisions(m_unk0x1dc->cMobilePhysics::GetCollisionObject());
 	int& group = m_physicsGroup; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	group = m_unk0x190->m_unk0x60;
 	m_unk0x1dc->m_physicsGroup = m_unk0x190->m_unk0x60;
@@ -291,8 +291,8 @@ void cWeaponSlizer::DeactivateWeapon()
 	m_flags.SetPhysicsSleep(1);
 	cObjectControl& sensorFlags = m_unk0x1dc->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	sensorFlags.SetPhysicsSleep(1);
-	FUN_004b9830((cCollisionObject*) GetCollisionObject());
-	FUN_004b9830((cCollisionObject*) m_unk0x1dc->GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x1dc->GetCollisionObject());
 	cWeapon::DeactivateWeapon();
 	FreeTrailParticles();
 	m_unk0x2cac->StopSound();
@@ -676,7 +676,7 @@ void cWeaponSensor::InitialiseObject()
 	m_flags.SetPhysicsSleep(1);
 	m_flags.SetRenderSleep(1);
 	m_flags.SetUpdateSleep(1);
-	FUN_004b9830((cCollisionObject*) GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
 	Vector up(0.0f, -1.0f, 0.0f);
 	Vector zero(0.0f, 0.0f, 0.0f);
 	((cCollisionObject*) GetCollisionObject())->SetupAsRay(zero, up, g_unk0x533bd0);

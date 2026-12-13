@@ -83,7 +83,7 @@ void cWeaponPickup::InitialiseObject()
 	gTheGameManager.m_pWeaponsManager->RegisterPickup(this);
 	m_flags.SetAIData(2);
 	m_child->InitialiseObject();
-	FUN_004b9830((cCollisionObject*) *(int*) ((char*) m_child + 0x60));
+	cCollisionSystem::DisableCollisions((cCollisionObject*) *(int*) ((char*) m_child + 0x60));
 	m_unk0xbc = zero;
 	m_unk0xc4 = (float) zero;
 	m_unk0xc8 = (float) zero;
@@ -98,7 +98,7 @@ void cWeaponPickup::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4895b0
 void cWeaponPickup::ShutDownObject()
 {
-	FUN_004b9830((cCollisionObject*) GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
 	m_child->ShutDownObject();
 	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
 	cSoundInterface::GetSoundSystem(1)->SfxRemoveSound(m_sound);
@@ -153,21 +153,21 @@ void cWeaponPickup::SetStatus(int p_state)
 		m_timer = 0.0f;
 		m_flags.SetRenderSleep(1);
 		m_child->m_flags.SetRenderSleep(1);
-		FUN_004b9830((cCollisionObject*) handle);
+		cCollisionSystem::DisableCollisions((cCollisionObject*) handle);
 		return;
 	case 3:
 		m_flags.SetRenderSleep(1);
 		m_child->m_flags.SetRenderSleep(1);
 		m_timer = cWeaponPickup::m_WaitTime;
 		m_state = 3;
-		FUN_004b9830((cCollisionObject*) handle);
+		cCollisionSystem::DisableCollisions((cCollisionObject*) handle);
 		return;
 	case 2:
 		m_flags.SetRenderSleep(0);
 		m_child->m_flags.SetRenderSleep(0);
 		m_timer = 0.0f;
 		m_state = 2;
-		FUN_004b9850(handle);
+		cCollisionSystem::EnableCollisions(handle);
 		UpdateFloatingBrick(0.0f);
 		return;
 	case 1:

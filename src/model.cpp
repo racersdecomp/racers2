@@ -410,7 +410,7 @@ inline int ReadChunkHeader(cFile* p_file, int* p_tag, unsigned int* p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x4a7d40
-cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, int p_unk)
+cModel* cModel::Read(const char* p_name, int p_collision, int p_unique, int p_unk)
 {
 	cModel* model;
 	if (!p_unique && (model = ModelTracker.GetLoadedModelPointer(p_name)) != 0) {

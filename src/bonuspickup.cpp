@@ -82,7 +82,7 @@ void cBonusPickup::InitialiseObject()
 	}
 
 	m_unk0x184->InitialiseObject();
-	FUN_004b9830((cCollisionObject*) m_unk0x184->GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x184->GetCollisionObject());
 	m_unk0x188 = 0;
 	m_unk0x190 = 0;
 	m_unk0x18c = 0;
@@ -242,13 +242,13 @@ void cBonusPickup::SetState(int p_mode, Vector* p_a, Vector* p_b)
 	case 2:
 		m_flags.SetRenderSleep(1);
 		m_flags.SetPhysicsSleep(1);
-		FUN_004b9830((cCollisionObject*) GetCollisionObject());
+		cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
 		m_unk0x184->m_flags.SetRenderSleep(1);
 		break;
 	case 1:
 		m_flags.SetRenderSleep(0);
 		m_flags.SetPhysicsSleep(0);
-		FUN_004b9850(GetCollisionObject());
+		cCollisionSystem::EnableCollisions(GetCollisionObject());
 		m_unk0x184->m_flags.SetRenderSleep(0);
 		break;
 	case 3:
@@ -257,13 +257,13 @@ void cBonusPickup::SetState(int p_mode, Vector* p_a, Vector* p_b)
 		m_unk0x1a0 -= m_unk0x194;
 		m_flags.SetRenderSleep(1);
 		m_flags.SetPhysicsSleep(1);
-		FUN_004b9830((cCollisionObject*) GetCollisionObject());
+		cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
 		m_unk0x184->m_flags.SetRenderSleep(0);
 		break;
 	case 4:
 		m_flags.SetRenderSleep(1);
 		m_flags.SetPhysicsSleep(0);
-		FUN_004b9850(GetCollisionObject());
+		cCollisionSystem::EnableCollisions(GetCollisionObject());
 		m_unk0x184->m_flags.SetRenderSleep(0);
 		m_unk0x190 = 2.0f;
 		break;

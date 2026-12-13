@@ -12,13 +12,18 @@
 void InitCollisionSystem(); // create the singletons
 
 cUnk0x4fa8f0* FUN_004b97f0(cUnk0x4fa8f0* p_buffer);
-cCollisionObject* FUN_004b9810(cCollisionShell* p_a, cAtomPhysics* p_b);
-void FUN_004b9830(cCollisionObject* p_body);
-void FUN_004b9850(cCollisionObject* p_a);
-void FUN_004b9870(cCollisionObject*& p_a);
+// PS2 cCollisionSystem (scInterface.cpp): the static wrappers around pCollisionSystem.
+class cCollisionSystem {
+public:
+	static cCollisionObject* Add(cCollisionShell* p_a, cAtomPhysics* p_b);
+	static void DisableCollisions(cCollisionObject* p_body);
+	static void EnableCollisions(cCollisionObject* p_a);
+	static void Delete(cCollisionObject*& p_a);
+	static void GenerateBoundingBox(cCollisionShell*& p_shell, cCollisionObject** p_a, int p_b, const Vector* p_c, const Vector* p_d);
+};
+
 int FUN_004b9890(cUnk0x4fa8f0** p_buffer);
 cUnk0x4fa8f0* FUN_004b98b0(int p_source);
-void FUN_004b98d0(cCollisionShell*& p_shell, cCollisionObject** p_a, int p_b, const Vector* p_c, const Vector* p_d);
 // ChangeShell: ciCollisionSystem::ChangeShell (collision.h)
 
 #endif // UNK679E34_H

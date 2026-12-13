@@ -93,7 +93,7 @@ void cCheckPoint::InitialiseObject()
 	cModel* model = m_pRenderObject->m_pModel;
 	m_model = model;
 	m_activeModel = model;
-	FUN_004b9850(GetCollisionObject());
+	cCollisionSystem::EnableCollisions(GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x4bbb50

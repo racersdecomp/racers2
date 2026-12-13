@@ -856,7 +856,7 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 		m_host->m_flags.SetUpdateSleep(0);
 		m_host->m_flags.SetPhysicsSleep(0);
 
-		FUN_004b9850(id);
+		cCollisionSystem::EnableCollisions(id);
 		host = m_host;
 		host->m_unk0x180 = 0;
 		host->m_unk0x184 = 0;
@@ -867,7 +867,7 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 	m_host->m_flags.SetUpdateSleep(1);
 	m_host->m_flags.SetPhysicsSleep(1);
 
-	FUN_004b9830(id);
+	cCollisionSystem::DisableCollisions(id);
 }
 
 // FUNCTION: LEGORACERS2 0x472d60

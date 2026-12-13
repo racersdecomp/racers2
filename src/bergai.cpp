@@ -67,7 +67,7 @@ void cLegoBergRacer::InitialiseObject()
 	*(int*) ((char*) m_body + 0xf4) = m_unk0x60;
 	cObjectControl* flags = &m_body->m_flags;
 	flags->SetAIData(6);
-	FUN_004b9850(m_body->GetCollisionObject());
+	cCollisionSystem::EnableCollisions(m_body->GetCollisionObject());
 	{
 		String24 name(g_unk0x542298);
 		m_unk0x90 = name;

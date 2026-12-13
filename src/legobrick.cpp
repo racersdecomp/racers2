@@ -291,7 +291,7 @@ void cCarBrickManager::ShutDownObject()
 			}
 			cCollisionObject* handle = *(cCollisionObject**) ((char*) brick->cObject::m_pPhysicsObject + 8);
 			if (handle) {
-				FUN_004b9870(handle);
+				cCollisionSystem::Delete(handle);
 			}
 			inst->m_pModel = 0;
 			brick->ShutDownObject();
@@ -413,7 +413,7 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	cLegoCarBrick* brick = m_unk0x64[p_index];
 	brick->m_unk0x1b0 = (brick->m_unk0x1b0 & ~1) | 4;
 	brick->m_unk0x1b4 = 0.0f;
-	FUN_004b9850(brick->GetCollisionObject());
+	cCollisionSystem::EnableCollisions(brick->GetCollisionObject());
 	void* p = m_unk0x58->m_unk0x1bc;
 	int t = *(int*) ((char*) p + 0x60);
 	brick->m_physicsGroup = t + 2;
@@ -437,7 +437,7 @@ void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 {
 	cLegoCarBrick* brick = m_unk0x64[p_index];
 	gDetachedBricksManager.FUN_0043eb10(brick);
-	FUN_004b9830((cCollisionObject*) brick->GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) brick->GetCollisionObject());
 	brick->m_physicsGroup = *(int*) ((char*) m_unk0x58->m_unk0x1bc + 0x60);
 	ClearBrickDone(brick->m_unk0x1b0);
 	brick->m_flags.SetPhysicsSleep(0);
@@ -550,7 +550,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		if (m_unk0x1b4 < cDetachedBricksManager::m_SleepTime && fading) {
 			m_unk0x1b4 = cDetachedBricksManager::m_SleepTime;
 		}
-		FUN_004b9830((cCollisionObject*) GetCollisionObject());
+		cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
 		{
 			p_time = (m_unk0x1b4 - cDetachedBricksManager::m_SleepTime) / (cDetachedBricksManager::m_FadeTime - cDetachedBricksManager::m_SleepTime);
 			SetFading(0);
@@ -570,7 +570,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			m_flags.SetUpdateSleep(1);
 			SetFading(1);
 			*((char*) cObject::m_pPhysicsObject + 0xa0) = 0;
-			FUN_004b9830((cCollisionObject*) GetCollisionObject());
+			cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
 		}
 		goto end;
 	}

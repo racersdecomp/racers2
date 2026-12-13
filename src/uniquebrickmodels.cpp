@@ -69,7 +69,7 @@ void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 	float step = 0.8f / (float) count;
 	for (i = 0; i < m_count; i++) {
 		if (progress) {
-			progress->FUN_00502a10((float) (i + 1) * step * range + m_unk0x279fc);
+			progress->SetLoadingProgress((float) (i + 1) * step * range + m_unk0x279fc);
 			progress->Update(0);
 		}
 		sUniqueBrick* brick = &m_bricks[i];
@@ -84,7 +84,7 @@ void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 
 		tBrickType category;
 		brick->m_unk0x00 = 1;
-		brick->GetVariants()[0].m_model = cModel::FUN_004a7d40((const char*) GetName(i, category), 1, 0, 1);
+		brick->GetVariants()[0].m_model = cModel::Read((const char*) GetName(i, category), 1, 0, 1);
 		brick->m_unk0x84 = i;
 		CentreUniqueModel(brick);
 		cModel* model = brick->GetVariants()[0].m_model;
@@ -106,14 +106,14 @@ void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 	}
 
 	if (progress) {
-		progress->FUN_00502a10(range * 0.9f + m_unk0x279fc);
+		progress->SetLoadingProgress(range * 0.9f + m_unk0x279fc);
 		progress->Update(0);
 	}
 	if (m_useCollision) {
 		m_collision->ReadBrickCollisionData();
 	}
 	if (progress) {
-		progress->FUN_00502a10(range + m_unk0x279fc);
+		progress->SetLoadingProgress(range + m_unk0x279fc);
 		progress->Update(0);
 	}
 }

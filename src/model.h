@@ -291,7 +291,7 @@ public:
 	void Render(cRenderObject& p_inst);
 	void RenderDirectly(cRenderObject& p_obj) const; // PS2 RenderDirectly(cRenderObject&) const
 	void ResetCollData(cUnk0x4fa8f0* p_data, unsigned int p_size);
-	static cModel* FUN_004a7d40(const char* p_name, int p_collision, int p_unique, int p_unk); // PS2? cModel::Read
+	static cModel* Read(const char* p_name, int p_collision, int p_unique, int p_unk); // PS2? cModel::Read
 
 	// Mip selection (PS2 cModel statics, LR2.MAP Models.cpp; set by cRenderer::SetOptions). PS2 MAX_RADIUS is
 	// declared as there; PC code takes 25.0 from the shared constant pool, so no definition here.

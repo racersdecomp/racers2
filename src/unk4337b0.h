@@ -32,8 +32,8 @@ public:
 	float GetCurrentTimeInSeconds() { return ((cPauseMode*) this)->GetCurrentTimeInSeconds(); }
 	void SetOverlayPositions();     // position the sprites
 	void SetBrickPositionAndSize(int p_bar, float p_level);
-	// 0x502a10 (store a value; folded with cVizBatch::FUN_00502a10, vizshapes.h, which is annotated). // PS2? cLoadingScreensManager::SetLoadingProgress
-	void FUN_00502a10(float p_a); // PS2? cLoadingScreensManager::SetLoadingProgress
+	// 0x502a10 (store a value; folded with cVizBatch::FUN_00502a10, vizshapes.h, which is annotated).
+	void SetLoadingProgress(float p_a); // PS2 name
 
 	int m_active;            // 0x00
 	int m_worldLoading;           // 0x04 -1 or an id
@@ -47,9 +47,9 @@ public:
 };
 
 // The "set value" is folded with cVizBatch::FUN_00502a10 (annotated there): every caller goes
-// through this inline so that none binds to an empty generated stub of cLoadingScreensManager::FUN_00502a10.
+// through this inline so that none binds to an empty generated stub of cLoadingScreensManager::SetLoadingProgress.
 typedef void (cLoadingScreensManager::*tUnk0x4338c0SetFloat)(float);
-inline void cLoadingScreensManager::FUN_00502a10(float p_a)
+inline void cLoadingScreensManager::SetLoadingProgress(float p_a)
 {
 	void (cVizBatch::*set)(void*) = &cVizBatch::FUN_00502a10;
 	(this->*(*(tUnk0x4338c0SetFloat*) &set))(p_a);

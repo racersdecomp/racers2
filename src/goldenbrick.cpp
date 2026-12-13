@@ -87,7 +87,7 @@ void cGoldenBrick::InitialiseObject()
 			for (int i = 0; i < 2; i++) {
 				name[40] = (char) ((i + 1) / 10) + '0';
 				name[41] = (char) ((i + 1) % 10) + '0';
-				m_shards[i] = cModel::FUN_004a7d40(name, 0, 0, 0);
+				m_shards[i] = cModel::Read(name, 0, 0, 0);
 			}
 
 			m_rot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);

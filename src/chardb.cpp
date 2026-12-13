@@ -271,7 +271,7 @@ void cBodypartManager::CacheAllHeadsThatNeedIt()
 {
 	for (int i = 0; i < m_unk0x458; i++) {
 		if (m_unk0x45c[i].m_flags & 1) {
-			m_unk0x45c[i].m_model = cModel::FUN_004a7d40(m_unk0x45c[i].m_name.m_name, 0, 1, 0);
+			m_unk0x45c[i].m_model = cModel::Read(m_unk0x45c[i].m_name.m_name, 0, 1, 0);
 			m_unk0x45c[i].m_flags |= 2;
 		}
 	}

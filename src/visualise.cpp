@@ -209,7 +209,7 @@ void FUN_004e8890(const Vector* p_pos, const Matrix* p_rot, const Vector* p_scal
 }
 
 // FUNCTION: LEGORACERS2 0x4e8900
-void FUN_004e8900(Vector* p_dataA, unsigned short* p_dataB, int p_sizeA, int p_sizeB)
+void vizAddMesh(Vector* p_dataA, unsigned short* p_dataB, int p_sizeA, int p_sizeB)
 {
 	vizShutDown((int) p_dataA, p_sizeA, 0xc);
 	vizStartup((int) p_dataB, p_sizeB, 6);

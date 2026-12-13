@@ -415,7 +415,7 @@ void cSandyBonusGame::PutThePassengerInTheTaxi()
 	person->SetForwardDirFromQuat(*rot);
 	person->m_unk0x2e8 = 0;
 	cMobilePhysics* body = (cMobilePhysics*) ((char*) person + 0x58);
-	FUN_004b9830((cCollisionObject*) body->GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) body->GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x499100
@@ -444,7 +444,7 @@ void cSandyBonusGame::MakeThePassengerStandUpAgain()
 	}
 
 	body->m_unk0x0cBits.m_bit0 = on;
-	FUN_004b9850(person->cMobilePhysics::GetCollisionObject());
+	cCollisionSystem::EnableCollisions(person->cMobilePhysics::GetCollisionObject());
 
 	cBonusLoops* loops = person->m_unk0x1e4;
 
@@ -498,7 +498,7 @@ void cSandyBonusGame::PingThePassengerOutOfTheTaxi()
 	cBonusPerson* person = (cBonusPerson*) m_pickups[m_unk0x1f8];
 	cBonusLoops* loops = person->m_unk0x1e4;
 
-	FUN_004b9850(person->cMobilePhysics::GetCollisionObject());
+	cCollisionSystem::EnableCollisions(person->cMobilePhysics::GetCollisionObject());
 
 	person->m_flags.SetPhysicsSleep(0);
 

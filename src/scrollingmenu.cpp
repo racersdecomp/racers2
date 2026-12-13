@@ -334,7 +334,7 @@ void cScrollingMenu::AddItem(sItemDesc& p_desc, int p_mask)
 	}
 
 	if (p_desc.m_model != 0) {
-		item->m_model = cModel::FUN_004a7d40(p_desc.m_model, 0, 0, 1);
+		item->m_model = cModel::Read(p_desc.m_model, 0, 0, 1);
 		FindModelParams(item->m_model, item);
 
 		float scale = 1.0f;

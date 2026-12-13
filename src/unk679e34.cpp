@@ -72,27 +72,27 @@ cUnk0x4fa8f0* FUN_004b97f0(cUnk0x4fa8f0* p_buffer)
 }
 
 // FUNCTION: LEGORACERS2 0x4b9810
-cCollisionObject* FUN_004b9810(cCollisionShell* p_a, cAtomPhysics* p_b)
+cCollisionObject* cCollisionSystem::Add(cCollisionShell* p_a, cAtomPhysics* p_b)
 {
 	InitCollisionSystem();
 	return pCollisionSystem->AddInternal(p_a, p_b);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9830
-void FUN_004b9830(cCollisionObject* p_body)
+void cCollisionSystem::DisableCollisions(cCollisionObject* p_body)
 {
 	InitCollisionSystem();
 	pCollisionSystem->DisableObjectInternal(p_body);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9850
-void FUN_004b9850(cCollisionObject* p_a)
+void cCollisionSystem::EnableCollisions(cCollisionObject* p_a)
 {
 	pCollisionSystem->EnableObjectInternal(p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9870
-void FUN_004b9870(cCollisionObject*& p_a)
+void cCollisionSystem::Delete(cCollisionObject*& p_a)
 {
 	InitCollisionSystem();
 	pCollisionSystem->DeleteInternal(p_a);
@@ -113,7 +113,7 @@ cUnk0x4fa8f0* FUN_004b98b0(int p_source)
 }
 
 // FUNCTION: LEGORACERS2 0x4b98d0
-void FUN_004b98d0(cCollisionShell*& p_shell, cCollisionObject** p_a, int p_b, const Vector* p_c, const Vector* p_d)
+void cCollisionSystem::GenerateBoundingBox(cCollisionShell*& p_shell, cCollisionObject** p_a, int p_b, const Vector* p_c, const Vector* p_d)
 {
 	InitCollisionSystem();
 	pCollisionSystem->GenerateBoundingBoxInternal(p_shell, p_a, p_b, p_c, p_d);
