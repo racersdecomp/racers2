@@ -485,3 +485,6 @@
 0x4e0560	cDisplay::SetRenderPipeline	100.00	81.00%	w/sco11 2026-12-13	inline budget: the FUN_004e0d40 call in the tParticleRendering case is now inlined where the original calls it; edi/ebx swap (-> 81.0); no source lever found (UNVERIFIED)	PS2 cRenderer::LastRenderPipeState is eRenderPipeline; case values equal the old literals (notes/workers/sco11.md)
 0x4e2850	cMaterialList::FUN_004e2850	100.00	99.76%	w/sco11 2026-12-13	G10 register tie in a constant table (-> 99.76)	body unchanged (notes/workers/sco11.md)
 0x4e0d40	cDisplay::FUN_004e0d40	100	not compared (removed / stub)	w/sco11@810eb28f 2026-12-13	no longer emitted: its only out-of-line caller (0x4e0560) now inlines it	same source; see 0x4e0560
+0x43cf40	cRegisterReverbGateway::MakeGameObj	98.97	93.64%	w/sco12 2026-12-13	inline budget: Vector::FUN_inline_Set out of line	cObjectControl description heads (notes/workers/sco12.md)
+0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	93.73	90.10%	w/sco12 2026-12-13	G10 constant-store register shuffle	body unchanged (notes/workers/sco12.md)
+0x428650	cSecondaryManager::SetRaceData	99.24	98.22%	w/sco12 2026-12-13	G10 register tie	sRaceData header change (notes/workers/sco12.md)
