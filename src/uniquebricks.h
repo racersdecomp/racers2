@@ -107,7 +107,9 @@ struct sInitLegoUniqueBlocks {
 };
 
 // PS2 names the type; the enumerators are ours.
-enum tBrickType { tBrickTypeChassis = 0 }; // UNSURE-ENUM: count guessed
+enum tBrickType { tBrickTypeChassis = 0, tBrickTypeSquare = 1, tBrickTypeSloped = 2, tBrickTypeWeird = 3, tBrickTypeWindow = 4, tBrickTypeTrim = 5 };
+// UNSURE-ENUM (hsolve4): the six categories = the brick directory names in g_brickCategories (category < 6 loops in
+// uniquebricks.cpp / carbuilderscreen.cpp); a -1 / count enumerator unattested
 
 // The list of LEGO bricks the car builder can use ("game data\objects\bricks\UniqueBricks.txt",
 // "invalid name ID in uniqueblocknames"). Its constructor is inlined at 0x408ec2 and 0x42a11d.
