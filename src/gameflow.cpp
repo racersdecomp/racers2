@@ -200,7 +200,7 @@ cSecondaryManager::cSecondaryManager(sObjectDesc* p_desc)
 
 	m_videoName.m_name[0] = 0;
 	for (i = 0; i < 3; i++) {
-		m_memCardCheckOK[i] = 0;
+		m_MCWarnString[i] = 0;
 	}
 
 	for (i = 0; i < 2; i++) {
@@ -816,10 +816,10 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 	switch (m_loadSaveState) {
 	case tSecLSFinish: {
 		for (int i = 0; i < 3; i++) {
-			cTextString* text = (cTextString*) m_memCardCheckOK[i];
+			cTextString* text = m_MCWarnString[i];
 			if (text) {
 				text->Free();
-				m_memCardCheckOK[i] = 0;
+				m_MCWarnString[i] = 0;
 			}
 		}
 
@@ -2199,11 +2199,10 @@ int cSecondaryManager::DoCDCheck(int p_a)
 	int result = gTheGameManager.FUN_0040a6d0();
 	if (p_a) {
 		if (result) {
-			cTextString** texts = (cTextString**) m_pCDCheckStrings;
 			for (int i = 0; i < 2; i++) {
-				if (texts[i]) {
-					texts[i]->Free();
-					texts[i] = 0;
+				if (m_pCDCheckStrings[i]) {
+					m_pCDCheckStrings[i]->Free();
+					m_pCDCheckStrings[i] = 0;
 				}
 			}
 
@@ -2214,32 +2213,32 @@ int cSecondaryManager::DoCDCheck(int p_a)
 				sTextStringProps desc;
 				desc.m_font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle];
 				desc.m_layer = 0xf;
-				m_pCDCheckStrings[0] = (int) g_overlayManager.GetTextString(desc, -1);
-				m_pCDCheckStrings[1] = (int) g_overlayManager.GetTextString(desc, -1);
+				m_pCDCheckStrings[0] = g_overlayManager.GetTextString(desc, -1);
+				m_pCDCheckStrings[1] = g_overlayManager.GetTextString(desc, -1);
 
 				float scale = 0.5f;
-				((cTextString*) m_pCDCheckStrings[0])->SetScale(scale);
-				((cTextString*) m_pCDCheckStrings[0])->SetText(0x39f, 9, 0);
-				float width0 = ((cTextString*) m_pCDCheckStrings[0])->m_width;
+				m_pCDCheckStrings[0]->SetScale(scale);
+				m_pCDCheckStrings[0]->SetText(0x39f, 9, 0);
+				float width0 = m_pCDCheckStrings[0]->m_width;
 				if (width0 > 0.8f) {
 					scale = (0.8f / width0) * 0.5f;
 				}
 
-				((cTextString*) m_pCDCheckStrings[0])->SetScale(scale);
-				((cTextString*) m_pCDCheckStrings[0])->SetPosition(sVec2(0.5f, 0.45f), -1);
-				((cTextString*) m_pCDCheckStrings[0])->SetText(0x39f, 9, 0);
+				m_pCDCheckStrings[0]->SetScale(scale);
+				m_pCDCheckStrings[0]->SetPosition(sVec2(0.5f, 0.45f), -1);
+				m_pCDCheckStrings[0]->SetText(0x39f, 9, 0);
 
 				scale = 0.5f;
-				((cTextString*) m_pCDCheckStrings[1])->SetScale(scale);
-				((cTextString*) m_pCDCheckStrings[1])->SetText(0x2b, 9, 0);
-				float width1 = ((cTextString*) m_pCDCheckStrings[1])->m_width;
+				m_pCDCheckStrings[1]->SetScale(scale);
+				m_pCDCheckStrings[1]->SetText(0x2b, 9, 0);
+				float width1 = m_pCDCheckStrings[1]->m_width;
 				if (width1 > 0.8f) {
 					scale = (0.8f / width1) * 0.5f;
 				}
 
-				((cTextString*) m_pCDCheckStrings[1])->SetScale(scale);
-				((cTextString*) m_pCDCheckStrings[1])->SetPosition(sVec2(0.5f, 0.52f), -1);
-				((cTextString*) m_pCDCheckStrings[1])->SetText(0x2b, 9, 0);
+				m_pCDCheckStrings[1]->SetScale(scale);
+				m_pCDCheckStrings[1]->SetPosition(sVec2(0.5f, 0.52f), -1);
+				m_pCDCheckStrings[1]->SetText(0x2b, 9, 0);
 			}
 
 			m_cdCheckActive = 1;
