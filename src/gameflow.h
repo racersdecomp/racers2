@@ -31,16 +31,6 @@ class cSoundVoice;
 // Placeholder declarations for the classes the flow object points at. Only the members the
 // decompiled functions use are listed; the bodies are in gameflow_stubs.cpp.
 
-struct sGfRaceCarInfo {
-	char m_unk0x00[0x3c];
-	int m_unk0x3c; // 0x3c
-};
-
-struct sGfRaceCar {
-	char m_unk0x00[0x120];
-	sGfRaceCarInfo* m_unk0x120; // 0x120
-};
-
 
 // gpGameData: sGameData, gamemanager.h.
 
@@ -307,7 +297,7 @@ public:
 	int IsYesNoSubMenuActive();
 	int GetLastYesNoSubMenuResult();
 	int FUN_00428bf0();                // ignores this
-	struct sGfRaceCar* InformRaceHasFinished(); // ignores this
+	class cLegoRacer* InformRaceHasFinished(); // ignores this
 	~cSecondaryManager();
 
 	void InitialiseObject();

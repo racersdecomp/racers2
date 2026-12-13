@@ -270,7 +270,7 @@ int cRaceManager::UpdateObject(float p_time)
 		else {
 			m_time = 0;
 			m_endOfRaceScript = PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRaceScripts();
-			m_unk0x70 = (sUnk0x554474Sub0x70*) gTheGameManager.m_pSecondaryManager->InformRaceHasFinished();
+			m_unk0x70 = gTheGameManager.m_pSecondaryManager->InformRaceHasFinished();
 		}
 
 		if (gpRaceData->m_gameType == tGameTypeNetwork) {

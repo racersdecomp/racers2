@@ -13,6 +13,8 @@
 #include "cheatinput.h"
 #include "carbuilderscreen.h"
 #include "gameflow.h"
+#include "aisupervisor.h"
+#include "checkpoint.h"
 #include "fontset.h"
 #include "battlemanager.h"
 
@@ -1981,14 +1983,14 @@ void cSecondaryManager::StartTheRace(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x42a7e0
-sGfRaceCar* cSecondaryManager::InformRaceHasFinished()
+cLegoRacer* cSecondaryManager::InformRaceHasFinished()
 {
 	sRaceData* race = gpRaceData;
-	sGfRaceCar* result = 0;
+	cLegoRacer* result = 0;
 	int i;
 	for (i = 0; i < race->m_numberOfRacers; i++) {
-		sGfRaceCar* car = (sGfRaceCar*) race->m_pRacer[i];
-		if (car->m_unk0x120->m_unk0x3c == 1) {
+		cLegoRacer* car = race->m_pRacer[i];
+		if (car->m_unk0x120->GetRacePosition() == 1) {
 			result = car;
 			break;
 		}
@@ -1996,14 +1998,14 @@ sGfRaceCar* cSecondaryManager::InformRaceHasFinished()
 
 	switch (race->m_raceType) {
 	case tRaceTypeLeague:
-		if (race->m_gameType != tGameTypeNetwork && result == (sGfRaceCar*) race->m_pRacer[0]) {
+		if (race->m_gameType != tGameTypeNetwork && result == race->m_pRacer[0]) {
 			race->m_numLeagueWins = race->m_numLeagueWins + 1;
 		}
 
 		gpRaceData->m_currLeagueRace++;
 		break;
 	case tRaceTypeAdventureRace:
-		gTheGameManager.m_pStoryManager->InformRaceResult((sUnk0x554474Sub0x70*) result);
+		gTheGameManager.m_pStoryManager->InformRaceResult(result);
 		return result;
 	}
 

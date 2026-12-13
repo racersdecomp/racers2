@@ -95,12 +95,11 @@ class cGoldenBrick;
 class cBonusVortex;
 
 // The other objects this unit uses are Game Manager members (gamemanager.h): 0x554470 cHudResources,
-// 0x554474 cRaceManager (startlights.h; +0x70 -> sUnk0x554474Sub0x70), 0x55447c cFoyerManager
+// 0x554474 cRaceManager (startlights.h; +0x70 -> cLegoRacer), 0x55447c cFoyerManager
 // (foyerhotspot.h), 0x554480 cHUDManager (hud.h), 0x554490 cNPCTextManager (voiceplayer.h). The game state
 // (0x53e3c0) is gamemanager.h sRaceData: its player slots at 0x4c hold the record at +0x20, the colour
 // at +0x324 and the value at +0x334. The settings (0x53e3bc) are gamemanager.h sGameData.
-struct sUnk0x554474Sub0x70;
-typedef sUnk0x554474Sub0x70 sProgressUnk70;
+class cLegoRacer;
 
 // PS2 names the type; the enumerators are ours.
 enum eStoryScript { tStoryScriptNone = -1, tStoryScript0 = 0, tStoryScript1 = 1, tStoryScript2 = 2, tStoryScript3 = 3, tStoryScript4 = 4, tStoryScript5 = 5, tStoryScript6 = 6 };
@@ -139,7 +138,7 @@ public:
 	void NotifySecondariesHaveFinished();
 	int PlayStoryContinuationScript(int p_i);
 	int GetJumpPointScript(int p_i);
-	void InformRaceResult(sProgressUnk70* p_obj);
+	void InformRaceResult(cLegoRacer* p_obj);
 	int HasBossBeenDefeated(int p_i);
 	int GetStartOfFoyerScript(int p_i);
 	void GetFoyerTarget(eStoryScript& p_a, int& p_b);

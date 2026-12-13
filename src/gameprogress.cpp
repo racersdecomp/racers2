@@ -2,6 +2,7 @@
 #include "startlights.h"
 #include "gamestatics.h"
 #include "gameprogress.h"
+#include "aisupervisor.h"
 
 #include "maths.h"
 #include "hudwidget.h"
@@ -618,7 +619,7 @@ int cStoryManager::DoINeedToPlayTheCredits() const
 	if (cGameManager::GetGameState() != tGSRace) {
 		return 0;
 	}
-	sProgressUnk70* progress = gTheGameManager.m_pRaceManager->m_unk0x70;
+	cLegoRacer* progress = gTheGameManager.m_pRaceManager->m_unk0x70;
 	if (!progress) {
 		return 0;
 	}
@@ -736,7 +737,7 @@ int cStoryManager::GetJumpPointScript(int p_world)
 }
 
 // FUNCTION: LEGORACERS2 0x411b10
-void cStoryManager::InformRaceResult(sProgressUnk70* p_obj)
+void cStoryManager::InformRaceResult(cLegoRacer* p_obj)
 {
 	if (p_obj->m_unk0x6c == 1) {
 		if (gpRaceData->m_trackID == 5) {
