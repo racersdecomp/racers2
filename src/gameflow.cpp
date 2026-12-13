@@ -1796,7 +1796,7 @@ void cDirectionalLight::InitialiseObject()
 void cAmbientLight::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	if (((sObjectDesc*) &m_flags)->GetEditorSleepAll() == 0) {
+	if (m_flags.GetEditorSleepAll() == 0) {
 		SetLightInfo();
 	}
 }

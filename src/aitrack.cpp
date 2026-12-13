@@ -132,7 +132,7 @@ void cKillSphere::ShutDownObject()
 int cKillSphere::UpdateObject(float p_time)
 {
 	if (cApplication::GetApp()->IsEditor()) {
-		if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
+		if (!m_flags.GetEditorSleepAll()) {
 			vizSetOutline(0);
 			cRGBA colour(0x80, 0xc8, 0xff, 0x80);
 			vizSetColour(colour);
@@ -205,7 +205,7 @@ void cKillBox::ShutDownObject()
 int cKillBox::UpdateObject(float p_time)
 {
 	if (cApplication::GetApp()->IsEditor()) {
-		if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
+		if (!m_flags.GetEditorSleepAll()) {
 			vizSetOutline(0);
 			cRGBA colour(0x80, 0xc8, 0xff, 0x80);
 			vizSetColour(colour);

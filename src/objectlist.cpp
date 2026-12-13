@@ -72,7 +72,7 @@ cObject::cObject(cTypeId p_type, sObjectDesc* p_desc, cAtomPhysics* p_unk0x54)
 {
 	if (p_desc) {
 		m_desc = p_desc;
-		p_desc->FlipEditorSleepAll();
+		p_desc->m_flags.FlipEditorSleepAll();
 		m_flags = p_desc->m_flags;
 		m_name = p_desc->m_name;
 		m_parentName = p_desc->m_parentName;
@@ -204,16 +204,16 @@ void cObject::SetFading(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4a3140
-unsigned int sObjectDesc::GetEditorSleepAll()
+unsigned int cObjectControl::GetEditorSleepAll()
 {
-	return m_flags.EditorSleepAll;
+	return EditorSleepAll;
 }
 
 // FUNCTION: LEGORACERS2 0x4a3150
-void sObjectDesc::FlipEditorSleepAll()
+void cObjectControl::FlipEditorSleepAll()
 {
 	if (!cApplication::GetApp()->IsEditor()) {
-		m_flags.EditorSleepAll = 0;
+		EditorSleepAll = 0;
 	}
 }
 
