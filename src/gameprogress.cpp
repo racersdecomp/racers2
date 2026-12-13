@@ -47,7 +47,7 @@ void cStoryManager::SetDefaultValues()
 {
 	m_valid = 1;
 	m_magic = 0xb00bface;
-	m_numPlayers = gpRaceData->m_unk0x00 == 1 ? 2 : 1;
+	m_numPlayers = gpRaceData->m_gameType == tGameTypeSplitScreen ? 2 : 1;
 	int i;
 	for (i = 0; i < m_numPlayers; i++) {
 		SetPlayerName(gpGameData->m_controls.m_names[i], i);
@@ -338,13 +338,13 @@ void cStoryManager::StartAdventure()
 // FUNCTION: LEGORACERS2 0x411110
 void cStoryManager::SetStoryRaceDifficulty()
 {
-	int n = m_raceBits.GetWorldUnlockOrder(gpRaceData->m_unk0x0c);
+	int n = m_raceBits.GetWorldUnlockOrder(gpRaceData->m_worldID);
 	float difficulty = n * 0.14f + 0.3f;
-	if (n == 0 && gpRaceData->m_unk0x10 == 1) {
+	if (n == 0 && gpRaceData->m_trackID == 1) {
 		difficulty = 0.15f;
 	}
 	difficulty += m_unk0x1e28;
-	if (gpRaceData->m_unk0x0c == 2 && gpRaceData->m_unk0x10 == 5) {
+	if (gpRaceData->m_worldID == 2 && gpRaceData->m_trackID == 5) {
 		difficulty -= 0.2f;
 	}
 	if (difficulty > 1.0f) {
@@ -359,7 +359,7 @@ void cStoryManager::SetStoryRaceDifficulty()
 // FUNCTION: LEGORACERS2 0x4111b0
 int cStoryManager::RegisterGoldenBrick(cGoldenBrick* p_obj)
 {
-	if (!gpRaceData->m_unk0x04) {
+	if (!gpRaceData->m_adventureMode) {
 		return 0;
 	}
 	const char* end = p_obj->m_name.m_name;
@@ -376,7 +376,7 @@ int cStoryManager::RegisterGoldenBrick(cGoldenBrick* p_obj)
 	if (i < 0) {
 		return 0;
 	}
-	int unlocked = m_unlocks.HasGoldenBrickHidden(gpRaceData->m_unk0x0c, i);
+	int unlocked = m_unlocks.HasGoldenBrickHidden(gpRaceData->m_worldID, i);
 	if (!unlocked) {
 		m_tracked[i] = p_obj;
 	}
@@ -404,7 +404,7 @@ void cStoryManager::GoldenBrickCollected(cGoldenBrick* p_obj)
 		}
 	}
 	if (i < 3) {
-		m_unlocks.AwardGoldenBrickHidden(gpRaceData->m_unk0x0c, i);
+		m_unlocks.AwardGoldenBrickHidden(gpRaceData->m_worldID, i);
 		p_obj->GoldenBrickCollected();
 	}
 }
@@ -412,23 +412,23 @@ void cStoryManager::GoldenBrickCollected(cGoldenBrick* p_obj)
 // FUNCTION: LEGORACERS2 0x4112b0
 int cStoryManager::FUN_004112b0(cBonusVortex* p_obj)
 {
-	if (!gpRaceData->m_unk0x04) {
+	if (!gpRaceData->m_adventureMode) {
 		return -2;
 	}
 	int obj = p_obj->m_unk0xb4;
 	cTrackLockData bits = m_raceBits;
 	int bonus = -1;
-	int bonus0 = bits.IsBonusUnlocked(gpRaceData->m_unk0x0c, 0);
-	int bonus1 = bits.IsBonusUnlocked(gpRaceData->m_unk0x0c, 1);
+	int bonus0 = bits.IsBonusUnlocked(gpRaceData->m_worldID, 0);
+	int bonus1 = bits.IsBonusUnlocked(gpRaceData->m_worldID, 1);
 	if (bonus0 || bonus1) {
-		bonus = bits.GetBonusUnlockOrder(gpRaceData->m_unk0x0c);
+		bonus = bits.GetBonusUnlockOrder(gpRaceData->m_worldID);
 	}
 	int found = 0;
 	int unlocked = 0;
-	if (gpRaceData->m_unk0x08 == 6) {
+	if (gpRaceData->m_raceType == tRaceTypeAdventureRace) {
 		found = 1;
-	} else if (gpRaceData->m_unk0x08 == 7) {
-		int world = gpRaceData->m_unk0x0c;
+	} else if (gpRaceData->m_raceType == tRaceTypeFoyer) {
+		int world = gpRaceData->m_worldID;
 		if (!world) {
 			found = 1;
 		}
@@ -464,12 +464,12 @@ int cStoryManager::FUN_004112b0(cBonusVortex* p_obj)
 void cStoryManager::BonusVortexActivated(const cBonusVortex* p_obj)
 {
 	int flag = p_obj->m_unk0xb8 == 1;
-	if (!m_raceBits.IsBonusUnlocked(gpRaceData->m_unk0x0c, flag)) {
-		m_raceBits.UnlockBonus(gpRaceData->m_unk0x0c, flag, p_obj->m_unk0xb4);
+	if (!m_raceBits.IsBonusUnlocked(gpRaceData->m_worldID, flag)) {
+		m_raceBits.UnlockBonus(gpRaceData->m_worldID, flag, p_obj->m_unk0xb4);
 		gpGameData->m_unlocks.Merge(m_raceBits);
 		gpGameData->m_unlocks.UnlockAllTracksForUnlockedWorlds(1, 0);
 	}
-	int mode = gpRaceData->m_unk0x08;
+	int mode = gpRaceData->m_raceType;
 	if (mode == 7) {
 		if (gTheGameManager.m_pFoyerManager->m_state == 1) {
 			gTheGameManager.m_pFoyerManager->GoToBonus(flag, p_obj->m_unk0xb4);
@@ -483,14 +483,14 @@ void cStoryManager::BonusVortexActivated(const cBonusVortex* p_obj)
 int cStoryManager::NotifyBonusGameWon()
 {
 	sGameState* state = gpRaceData;
-	if (!state->m_unk0x04) {
+	if (!state->m_adventureMode) {
 		return 0;
 	}
-	int bit = state->m_unk0x10 - 1;
-	if (m_raceBits.IsBonusCompleted(state->m_unk0x0c, bit)) {
+	int bit = state->m_trackID - 1;
+	if (m_raceBits.IsBonusCompleted(state->m_worldID, bit)) {
 		return 0;
 	}
-	m_raceBits.SetBonusCompleted(gpRaceData->m_unk0x0c, bit);
+	m_raceBits.SetBonusCompleted(gpRaceData->m_worldID, bit);
 	return 1;
 }
 
@@ -506,7 +506,7 @@ void cStoryManager::AwardCarBonus(int p_world)
 // FUNCTION: LEGORACERS2 0x411520
 void cStoryManager::SetNewUnlockedTracks()
 {
-	if (!gpRaceData->m_unk0x04) {
+	if (!gpRaceData->m_adventureMode) {
 		return;
 	}
 	cGoldenBrickAwards* awards = &m_unlocks;
@@ -554,7 +554,7 @@ void cStoryManager::SetNewUnlockedTracks()
 void cStoryManager::ResetStoryData()
 {
 	StartAdventure();
-	gpRaceData->m_unk0x0c = 0;
+	gpRaceData->m_worldID = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x411690
@@ -564,8 +564,8 @@ void cStoryManager::StartLoadedAdventure()
 	for (int i = 0; i < m_numPlayers; i++) {
 		gpGameData->m_controls.SetPlayerName(m_names[i], i);
 	}
-	gpRaceData->m_unk0x0c = m_unk0x1de0;
-	gpRaceData->m_unk0x08 = 7;
+	gpRaceData->m_worldID = m_unk0x1de0;
+	gpRaceData->m_raceType = tRaceTypeFoyer;
 	m_unk0x1de8 = 0;
 }
 
@@ -591,10 +591,10 @@ void cStoryManager::FUN_00411740()
 // FUNCTION: LEGORACERS2 0x411760
 int cStoryManager::ShouldFireworksBeOn() const
 {
-	if (!gpRaceData->m_unk0x04) {
+	if (!gpRaceData->m_adventureMode) {
 		return 0;
 	}
-	if (gpRaceData->m_unk0x0c) {
+	if (gpRaceData->m_worldID) {
 		return 0;
 	}
 	if (!m_unk0x1e00) {
@@ -606,13 +606,13 @@ int cStoryManager::ShouldFireworksBeOn() const
 // FUNCTION: LEGORACERS2 0x4117a0
 int cStoryManager::DoINeedToPlayTheCredits() const
 {
-	if (!gpRaceData->m_unk0x04) {
+	if (!gpRaceData->m_adventureMode) {
 		return 0;
 	}
-	if (gpRaceData->m_unk0x0c != 4) {
+	if (gpRaceData->m_worldID != 4) {
 		return 0;
 	}
-	if (gpRaceData->m_unk0x10 != 5) {
+	if (gpRaceData->m_trackID != 5) {
 		return 0;
 	}
 	if (cGameManager::GetGameState() != tGSRace) {
@@ -631,32 +631,32 @@ void cStoryManager::NotifySecondariesHaveFinished()
 	switch (m_unk0x1de8) {
 	case 0:
 		m_unk0x1de8 = -1;
-		gpRaceData->m_unk0x08 = 7;
+		gpRaceData->m_raceType = tRaceTypeFoyer;
 		gTheGameManager.m_gameState = tGSLoadWorld;
 		gTheGameManager.m_waiting = 0;
 		break;
 	case 1: {
 		for (int i = 0; i < m_numPlayers; i++) {
-			if (gpRaceData->m_unk0x0c == 0) {
+			if (gpRaceData->m_worldID == 0) {
 				SetPlayerName(gpGameData->m_controls.m_names[i], i);
 				FUN_00410b80((const sSaveVec4*) &gpRaceData->m_slots[i].m_unk0x324, gpRaceData->m_slots[i].m_unk0x334, i);
 			}
-			FUN_00410bc0((const sSaveRecord*) &gpRaceData->m_slots[i].m_unk0x20, i, gpRaceData->m_unk0x0c);
+			FUN_00410bc0((const sSaveRecord*) &gpRaceData->m_slots[i].m_unk0x20, i, gpRaceData->m_worldID);
 		}
 		m_unk0x1de8 = -1;
-		gpRaceData->m_unk0x08 = 7;
+		gpRaceData->m_raceType = tRaceTypeFoyer;
 		gTheGameManager.m_gameState = tGSLoadWorld;
 		gTheGameManager.m_waiting = 0;
 		break;
 	}
 	case 2:
 		m_unk0x1de8 = -1;
-		gpRaceData->m_unk0x08 = 7;
+		gpRaceData->m_raceType = tRaceTypeFoyer;
 		gTheGameManager.m_gameState = tGSLoadWorld;
 		gTheGameManager.m_waiting = 0;
 		break;
 	case 3:
-		if (m_unk0x1de4 > 6 && gpRaceData->m_unk0x0c == 0) {
+		if (m_unk0x1de4 > 6 && gpRaceData->m_worldID == 0) {
 			m_unk0x1de8 = 4;
 			gTheGameManager.m_pSecondaryManager->StartMenu(tMenuJumpPoint);
 			gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, 0x14f, -1.0f, 0);
@@ -677,7 +677,7 @@ void cStoryManager::NotifySecondariesHaveFinished()
 // FUNCTION: LEGORACERS2 0x4119b0
 int cStoryManager::PlayStoryContinuationScript(int p_stage)
 {
-	if (!gpRaceData->m_unk0x04) {
+	if (!gpRaceData->m_adventureMode) {
 		return 0;
 	}
 	int result = 0;
@@ -708,7 +708,7 @@ int cStoryManager::PlayStoryContinuationScript(int p_stage)
 // FUNCTION: LEGORACERS2 0x411a30
 int cStoryManager::GetJumpPointScript(int p_world)
 {
-	if (!gpRaceData->m_unk0x04) {
+	if (!gpRaceData->m_adventureMode) {
 		return -1;
 	}
 	if (gTheGameManager.m_pFoyerManager->m_unk0xe4) {
@@ -739,12 +739,12 @@ int cStoryManager::GetJumpPointScript(int p_world)
 void cStoryManager::InformRaceResult(sProgressUnk70* p_obj)
 {
 	if (p_obj->m_unk0x6c == 1) {
-		if (gpRaceData->m_unk0x10 == 5) {
-			if (gpRaceData->m_unk0x0c == 4) {
+		if (gpRaceData->m_trackID == 5) {
+			if (gpRaceData->m_worldID == 4) {
 				m_unk0x1e00 = 1;
 			} else {
-				if (!m_medals.AwardCarUpgradeForWorld(gpRaceData->m_unk0x0c)) {
-					m_medals.AwardCarBonus(gpRaceData->m_unk0x0c);
+				if (!m_medals.AwardCarUpgradeForWorld(gpRaceData->m_worldID)) {
+					m_medals.AwardCarBonus(gpRaceData->m_worldID);
 					int best = 999999;
 					int bestIdx = -1;
 					for (int j = 1; j < 5; j++) {
@@ -758,9 +758,9 @@ void cStoryManager::InformRaceResult(sProgressUnk70* p_obj)
 					}
 				}
 				int v;
-				if (gpRaceData->m_unk0x0c == 2) {
+				if (gpRaceData->m_worldID == 2) {
 					v = 0xf;
-				} else if (gpRaceData->m_unk0x0c == 4) {
+				} else if (gpRaceData->m_worldID == 4) {
 					v = 0x25;
 				} else {
 					goto done;
@@ -769,16 +769,16 @@ void cStoryManager::InformRaceResult(sProgressUnk70* p_obj)
 				gpGameData->m_trackFlags.Merge(*(const cCarLockData*) &m_unk0x1e24.m_flags);
 			}
 		} else {
-			if (!m_unlocks.HasGoldenBrickRace(gpRaceData->m_unk0x0c, gpRaceData->m_unk0x10)) {
-				m_unlocks.AwardGoldenBrickRace(gpRaceData->m_unk0x0c, gpRaceData->m_unk0x10);
+			if (!m_unlocks.HasGoldenBrickRace(gpRaceData->m_worldID, gpRaceData->m_trackID)) {
+				m_unlocks.AwardGoldenBrickRace(gpRaceData->m_worldID, gpRaceData->m_trackID);
 			}
 		}
 	done:
-		if (gpRaceData->m_unk0x0c == 0) {
+		if (gpRaceData->m_worldID == 0) {
 			int stage = m_unk0x1de4;
-			if (stage >= 3 && stage <= 6 && gpRaceData->m_unk0x10 == stage - 2) {
+			if (stage >= 3 && stage <= 6 && gpRaceData->m_trackID == stage - 2) {
 				m_unk0x1de4 = stage + 1;
-				if (gpRaceData->m_unk0x10 == 4) {
+				if (gpRaceData->m_trackID == 4) {
 					m_unk0x1dec = 10;
 				}
 			}
@@ -817,7 +817,7 @@ int cStoryManager::GetStartOfFoyerScript(int p_world)
 // FUNCTION: LEGORACERS2 0x411d40
 void cStoryManager::GetFoyerTarget(eStoryScript& p_stage, int& p_b)
 {
-	if (gpRaceData->m_unk0x0c == 0) {
+	if (gpRaceData->m_worldID == 0) {
 		int stage = m_unk0x1de4;
 		if (stage >= 1 && stage <= 6) {
 			p_stage = (eStoryScript) stage;
@@ -834,7 +834,7 @@ void cStoryManager::GetFoyerTarget(eStoryScript& p_stage, int& p_b)
 // FUNCTION: LEGORACERS2 0x411db0
 void cStoryManager::TeleportToWorld(int p_world)
 {
-	gpRaceData->m_unk0x0c = p_world;
+	gpRaceData->m_worldID = p_world;
 	m_unk0x1de0 = p_world;
 	if (p_world != 0) {
 		const char* movie = g_progressMovies[p_world];
@@ -848,7 +848,7 @@ void cStoryManager::TeleportToWorld(int p_world)
 		}
 	} else {
 		m_unk0x1de8 = -1;
-		gpRaceData->m_unk0x08 = 7;
+		gpRaceData->m_raceType = tRaceTypeFoyer;
 		gTheGameManager.m_gameState = tGSDestroyWorld;
 		gTheGameManager.m_waiting = 0;
 		gTheGameManager.m_nextWorld = 0;

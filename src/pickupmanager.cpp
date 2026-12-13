@@ -439,8 +439,8 @@ void cWeaponsManager::FindProbabilitySpread(sLegoWeaponProbSpread& p_out, cLegoR
 		*out++ = 0.0f;
 	}
 
-	switch (gpRaceData->m_unk0x08) {
-	case 3:
+	switch (gpRaceData->m_raceType) {
+	case tRaceTypeBattle:
 		p_out.m_prob[0] = 20.0f;
 		p_out.m_prob[1] = 0.0f;
 		p_out.m_prob[4] = 30.0f;
@@ -449,7 +449,7 @@ void cWeaponsManager::FindProbabilitySpread(sLegoWeaponProbSpread& p_out, cLegoR
 		p_out.m_prob[2] = 0.0f;
 		p_out.m_prob[6] = 10.0f;
 		break;
-	case 5:
+	case tRaceTypeTimeAttack:
 		p_out.m_prob[3] = 100.0f;
 		p_out.m_prob[0] = 0.0f;
 		p_out.m_prob[1] = 0.0f;

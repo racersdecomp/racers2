@@ -820,7 +820,7 @@ chosen:
 	if (levels >= (unsigned int) FUN_004d9030(width, height)) {
 		levels = FUN_004d9030(width, height);
 	}
-	if ((GetVideoRAMScheme() >= 7 || m_compressionLevel >= 8) && levels > 4) {
+	if ((GetVideoRAMScheme() >= tVRAMLowerMIPLevel || m_compressionLevel >= 8) && levels > 4) {
 		width >>= 1;
 		height >>= 1;
 		levels--;
@@ -975,14 +975,14 @@ int cDisplay::UploadTexture(int p_id, cTGABitmap& p_source, int p_type, char* p_
 	}
 	texture->FUN_004db920(&p_source, m_totalPhys);
 	unsigned int bits;
-	if (GetVideoRAMScheme() < 5 && m_compressionLevel < 6) {
+	if (GetVideoRAMScheme() < tVRAMCompressAll && m_compressionLevel < 6) {
 		bits = (p_source.m_flagBits >> 9) & 1;
 	}
 	else {
 		bits = (p_source.m_flagBits >> 10) & 1;
 	}
 	if (m_compressionLevel == 1) {
-		if (GetVideoRAMScheme() <= 1) {
+		if (GetVideoRAMScheme() <= tVRAMNormalQuality) {
 			bits = 0;
 		}
 	}
@@ -1021,14 +1021,14 @@ int cDisplay::UploadCubeTexture(int p_id, cTGABitmap& p_source, char* p_name, in
 		}
 		texture->FUN_004db920(&p_source, m_totalPhys);
 		unsigned int bits;
-		if (GetVideoRAMScheme() < 5 && m_compressionLevel < 6) {
+		if (GetVideoRAMScheme() < tVRAMCompressAll && m_compressionLevel < 6) {
 			bits = (p_source.m_flagBits >> 9) & 1;
 		}
 		else {
 			bits = (p_source.m_flagBits >> 10) & 1;
 		}
 			if (m_compressionLevel == 1) {
-			if (GetVideoRAMScheme() <= 1) {
+			if (GetVideoRAMScheme() <= tVRAMNormalQuality) {
 				bits = 0;
 			}
 		}
@@ -2054,24 +2054,24 @@ int cDisplay::DegradeVideoRAMScheme()
 	// 3 a single back buffer, 4 compressed / 16-bit texture formats, 6 a smaller display mode,
 	// 7 halve all textures.
 	switch (m_videoRAMScheme) {
-	case 0:
-		m_videoRAMScheme = 1;
-	case 1:
-		m_videoRAMScheme = 2;
-	case 2:
+	case tVRAMHighQuality:
+		m_videoRAMScheme = tVRAMNormalQuality;
+	case tVRAMNormalQuality:
+		m_videoRAMScheme = tVRAMNoAntiAliasing;
+	case tVRAMNoAntiAliasing:
 		if (m_presentParams.MultiSampleType != D3DMULTISAMPLE_NONE) {
 			m_presentParams.MultiSampleType = D3DMULTISAMPLE_NONE;
 			return 1;
 		}
-		m_videoRAMScheme = 3;
-	case 3:
+		m_videoRAMScheme = tVRAMLowerSurfaces;
+	case tVRAMLowerSurfaces:
 		if (m_presentParams.BackBufferCount > 1) {
 			m_presentParams.BackBufferCount = 1;
 			return 1;
 		}
-		m_videoRAMScheme = 4;
-	case 4: {
-		m_videoRAMScheme = 5;
+		m_videoRAMScheme = tVRAMCompressAppropriate;
+	case tVRAMCompressAppropriate: {
+		m_videoRAMScheme = tVRAMCompressAll;
 		for (int i = 0; i < 8; i++) {
 			int index = FUN_004da240(i, 1, 0);
 			sTextureEntry* entry = &m_entries[index];
@@ -2081,9 +2081,9 @@ int cDisplay::DegradeVideoRAMScheme()
 		}
 		return 0;
 	}
-	case 5:
-		m_videoRAMScheme = 6;
-	case 6:
+	case tVRAMCompressAll:
+		m_videoRAMScheme = tVRAMLowerScreenResolution;
+	case tVRAMLowerScreenResolution:
 		if (gpDisplayChars->m_fullscreen == 1) {
 			int bpp = m_bpp;
 			int refresh = m_mode.RefreshRate;
@@ -2114,7 +2114,7 @@ int cDisplay::DegradeVideoRAMScheme()
 			}
 		}
 	halve: {
-		m_videoRAMScheme = 7;
+		m_videoRAMScheme = tVRAMLowerMIPLevel;
 		cTexture* texture = m_textures;
 		for (int n = 800; n != 0; n--, texture++) {
 			if (texture->m_unk0x06 & 1) {
@@ -2123,8 +2123,8 @@ int cDisplay::DegradeVideoRAMScheme()
 		}
 		return 0;
 	}
-	case 7:
-		m_videoRAMScheme = 8;
+	case tVRAMLowerMIPLevel:
+		m_videoRAMScheme = tVRAMInsufficient;
 	default:
 		return 0;
 	}
@@ -2146,7 +2146,7 @@ int cDisplay::UseHighResolutionTextures()
 }
 
 // FUNCTION: LEGORACERS2 0x4dc510
-void cDisplay::SetVideoRAMScheme(int p_value)
+void cDisplay::SetVideoRAMScheme(eVideoRAMScheme p_value)
 {
 	m_videoRAMScheme = p_value;
 	for (int i = 0; i < 8; i++) {

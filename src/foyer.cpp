@@ -183,7 +183,7 @@ int cFoyerManager::UpdateObject(float p_time)
 	case 0: {
 		m_unk0x60 = -1;
 		int slot;
-		if (gpRaceData->m_unk0x04 != 0 && m_unk0xe4 == 0) {
+		if (gpRaceData->m_adventureMode != 0 && m_unk0xe4 == 0) {
 			slot = gTheGameManager.m_pStoryManager->m_unk0x1df0;
 		}
 		else {
@@ -197,7 +197,7 @@ int cFoyerManager::UpdateObject(float p_time)
 		SetTargetPos(1);
 		m_unk0x150 = 0;
 		cStoryManager* save = gTheGameManager.m_pStoryManager;
-		int scene = save->GetJumpPointScript(gpRaceData->m_unk0x0c);
+		int scene = save->GetJumpPointScript(gpRaceData->m_worldID);
 		m_unk0x154 = scene;
 		if (scene != -1) {
 			if (scene == 0xc) {
@@ -227,7 +227,7 @@ int cFoyerManager::UpdateObject(float p_time)
 		gTheGameManager.PlayMusic(2, 1);
 		gpInputSystem->SwitchAllForceFeedback(1);
 		SetBossGate();
-		if (gpRaceData->m_unk0x0c == 0) {
+		if (gpRaceData->m_worldID == 0) {
 			SetChallengePositions(gTheGameManager.m_pStoryManager->m_unk0x1de4);
 		}
 
@@ -253,7 +253,7 @@ int cFoyerManager::UpdateObject(float p_time)
 			case 3:
 			case 4: {
 				cTrackLockData bits = gTheGameManager.m_pStoryManager->m_raceBits;
-				if (bits.IsTrackUnlocked(gpRaceData->m_unk0x0c, spot + 1) || gpRaceData->m_unk0x04 == 0) {
+				if (bits.IsTrackUnlocked(gpRaceData->m_worldID, spot + 1) || gpRaceData->m_adventureMode == 0) {
 					GoToRace(spot + 1);
 				}
 				break;
@@ -323,7 +323,7 @@ int cFoyerManager::UpdateObject(float p_time)
 		default:
 			m_state = 1;
 			SetTargetPos(1);
-			if (gpRaceData->m_unk0x0c == 0) {
+			if (gpRaceData->m_worldID == 0) {
 				SetChallengePositions(m_unk0x154 + 1);
 			}
 		}
@@ -343,9 +343,9 @@ int cFoyerManager::UpdateObject(float p_time)
 		break;
 	case 4: {
 		EndFoyer();
-		gpRaceData->m_unk0x08 = 6;
+		gpRaceData->m_raceType = tRaceTypeAdventureRace;
 		FUN_inline_Unk554470()->SetRaceData();
-		int next = gpRaceData->m_unk0x0c;
+		int next = gpRaceData->m_worldID;
 		gTheGameManager.m_gameState = tGSDestroyWorld;
 		gTheGameManager.m_waiting = 0;
 		gTheGameManager.m_nextWorld = next;
@@ -358,9 +358,9 @@ int cFoyerManager::UpdateObject(float p_time)
 		return 1;
 	case 6: {
 		EndFoyer();
-		gpRaceData->m_unk0x08 = 4;
+		gpRaceData->m_raceType = tRaceTypeBonusGame;
 		FUN_inline_Unk554470()->SetRaceData();
-		int next = gpRaceData->m_unk0x0c;
+		int next = gpRaceData->m_worldID;
 		gTheGameManager.m_gameState = tGSDestroyWorld;
 		gTheGameManager.m_waiting = 0;
 		gTheGameManager.m_nextWorld = next;
@@ -384,7 +384,7 @@ int cFoyerManager::UpdateObject(float p_time)
 			return 1;
 		}
 
-		int next = gpRaceData->m_unk0x0c;
+		int next = gpRaceData->m_worldID;
 		gTheGameManager.m_gameState = tGSDestroyWorld;
 		gTheGameManager.m_waiting = 0;
 		gTheGameManager.m_nextWorld = next;
@@ -415,14 +415,14 @@ void cFoyerManager::GoToWorld(int p_a)
 {
 	m_state = 5;
 	m_unk0xe0 = p_a;
-	gTheGameManager.m_pStoryManager->m_unk0x1df0 = gpRaceData->m_unk0x0c + 8;
+	gTheGameManager.m_pStoryManager->m_unk0x1df0 = gpRaceData->m_worldID + 8;
 }
 
 // FUNCTION: LEGORACERS2 0x43aaf0
 void cFoyerManager::GoToRace(int p_raceNumber)
 {
-	gpRaceData->m_unk0x10 = p_raceNumber;
-	if (gpRaceData->m_unk0x0c) {
+	gpRaceData->m_trackID = p_raceNumber;
+	if (gpRaceData->m_worldID) {
 		DoScreenFade(4);
 		gTheGameManager.m_pStoryManager->m_unk0x1df0 = p_raceNumber - 1;
 	} else {
@@ -434,7 +434,7 @@ void cFoyerManager::GoToRace(int p_raceNumber)
 // FUNCTION: LEGORACERS2 0x43ab40
 void cFoyerManager::GoToBonus(int p_a, int p_b)
 {
-	gpRaceData->m_unk0x10 = p_a + 1;
+	gpRaceData->m_trackID = p_a + 1;
 	DoScreenFade(6);
 	gTheGameManager.m_pStoryManager->m_unk0x1df0 = p_b + 5;
 }
@@ -472,7 +472,7 @@ int cFoyerManager::GetTargetPos(Vector& p_out)
 void cFoyerManager::SetTargetPos(int p_a)
 {
 	int other;
-	if (gpRaceData->m_unk0x04 != 0 && m_unk0xe4 == 0) {
+	if (gpRaceData->m_adventureMode != 0 && m_unk0xe4 == 0) {
 		if (p_a != 0) {
 			m_hasPos = 1;
 			gTheGameManager.m_pStoryManager->GetFoyerTarget(*(eStoryScript*) &p_a, other);
@@ -609,11 +609,11 @@ void cFoyerManager::ActivateJumpPointScript(int p_world)
 // FUNCTION: LEGORACERS2 0x43b070
 void cFoyerManager::SetBossGate()
 {
-	if (gpRaceData->m_unk0x0c != 0 && m_unk0xe4 == 0) {
+	if (gpRaceData->m_worldID != 0 && m_unk0xe4 == 0) {
 		cStoryManager* save = gTheGameManager.m_pStoryManager;
 		cObject* barrier = cObject::GetcObject(String24("boss_barrier"), 0, 0);
 		cObject* barrier2 = cObject::GetcObject(String24("boss_barrier2"), 0, 0);
-		if (save->m_raceBits.IsTrackUnlocked(gpRaceData->m_unk0x0c, 5)) {
+		if (save->m_raceBits.IsTrackUnlocked(gpRaceData->m_worldID, 5)) {
 			if (barrier) {
 				barrier->m_flags.FUN_inline_SetFlagNotify(8);
 				FUN_004b9830((cCollisionObject*) barrier->m_pPhysicsObject->GetCollisionObject());

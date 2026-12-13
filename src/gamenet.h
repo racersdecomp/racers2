@@ -68,9 +68,9 @@ struct sNetPlayer {
 // The settings record the pointer at 0x53e3c0 points at, as far as this unit uses it.
 struct sNetSettings {
 	char m_unk0x00[8];
-	int m_unk0x08;                // 0x08
-	int m_unk0x0c;                // 0x0c
-	int m_unk0x10;                // 0x10
+	eRaceType m_raceType;                // 0x08
+	int m_worldID;                // 0x0c
+	int m_trackID;                // 0x10
 	char m_unk0x14[4];
 	int m_numRacers;              // 0x18
 	char m_unk0x1c[0xc];

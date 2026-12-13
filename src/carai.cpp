@@ -389,7 +389,7 @@ int cCarAIObject::UpdateObject(float p_time)
 			}
 		}
 	}
-	if (FUN_inline_AIGame()->m_unk0x08 == 3 || other) {
+	if (FUN_inline_AIGame()->m_raceType == tRaceTypeBattle || other) {
 		return 1;
 	}
 	if (F(int, 0x1f8) == 1) {
@@ -706,7 +706,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		speedScale = 1.0f - speedScale;
 		float low;
 		float high;
-		if (FUN_inline_AIGame()->m_unk0x0c == 1) {
+		if (FUN_inline_AIGame()->m_worldID == 1) {
 			low = (k_unk0x5320a0 - k_unk0x532098) * speedScale + k_unk0x532098;
 			high = (k_unk0x5320a0 - k_unk0x53209c) * speedScale + k_unk0x53209c;
 		}
@@ -1269,12 +1269,12 @@ void cCarAIObject::IAmStuckHelpMe()
 // FUNCTION: LEGORACERS2 0x458680
 int cCarAIObject::IsTrackAIIsCrapAt()
 {
-	if (FUN_inline_AIGame()->m_unk0x08 != 6) {
+	if (FUN_inline_AIGame()->m_raceType != tRaceTypeAdventureRace) {
 		return 0;
 	}
 
-	if (FUN_inline_AIGame()->m_unk0x0c == 2 || FUN_inline_AIGame()->m_unk0x0c == 4) {
-		return FUN_inline_AIGame()->m_unk0x10 == 5;
+	if (FUN_inline_AIGame()->m_worldID == 2 || FUN_inline_AIGame()->m_worldID == 4) {
+		return FUN_inline_AIGame()->m_trackID == 5;
 	}
 
 	return 0;

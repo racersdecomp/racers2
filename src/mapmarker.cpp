@@ -57,7 +57,7 @@ void cHUDManager::CalcMapParameters()
 		n++;
 		sprintf(name, "cMapMarker%d", n);
 		cMapMarker* marker = (cMapMarker*) cObject::GetcObject(String24(name), 0, 0);
-		if (marker && marker->m_unk0x64 == gpRaceData->m_unk0x10) {
+		if (marker && marker->m_unk0x64 == gpRaceData->m_trackID) {
 			markers[marker->m_index - 1] = marker;
 		}
 
@@ -118,10 +118,10 @@ void cHUDManager::CalcMapParameters()
 
 	float shape = m_size.m_y / m_size.m_x;
 	float aspect = 0.75f;
-	if (gpRaceData->m_splitMode == 1) {
+	if (gpRaceData->m_viewportSetup == tViewportHorizontal) {
 		aspect = 0.375f;
 	}
-	else if (gpRaceData->m_splitMode == 2) {
+	else if (gpRaceData->m_viewportSetup == tViewportVertical) {
 		aspect = 1.5f;
 	}
 

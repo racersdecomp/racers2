@@ -1585,7 +1585,7 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 			case tGSBonus:
 				break;
 			default: {
-				int type = gpRaceData->m_unk0x08;
+				int type = gpRaceData->m_raceType;
 				if (type != 5) {
 					float f = (1.0f / cLegoCar::m_MinCollisionVelThreshold) * speed;
 					if (type == 6 || type == 7) {

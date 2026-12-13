@@ -156,7 +156,7 @@ void cEventList::InitialiseObject()
 			m_overlays[i]->m_flags.FUN_inline_SetFlag(4);
 		}
 
-		if (gpRaceData->m_unk0x04 != 0 || cGameManager::GetGameState() == tGSBonus) {
+		if (gpRaceData->m_adventureMode != 0 || cGameManager::GetGameState() == tGSBonus) {
 			Build();
 		}
 

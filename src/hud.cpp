@@ -223,7 +223,7 @@ void cHUD::InitialiseObject()
 		desc.m_rect[1].m_x += size3.m_x;
 	}
 
-	if (gpRaceData->m_unk0x04) {
+	if (gpRaceData->m_adventureMode) {
 		desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 8);
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 9);
 		desc.m_texture = *table->FUN_inline_Entry(6);
@@ -237,7 +237,7 @@ void cHUD::InitialiseObject()
 	}
 
 	if (m_manager->HUDMode == HUDModeRace) {
-		int position = gpRaceData->m_unk0x08 != 3 ? 0x14 : 0x3b;
+		int position = gpRaceData->m_raceType != tRaceTypeBattle ? 0x14 : 0x3b;
 		desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, position);
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x15);
 		desc.m_texture = *table->FUN_inline_Entry(31);
@@ -268,7 +268,7 @@ void cHUD::InitialiseObject()
 		m_sprites[16]->SetVisibility(0);
 		m_sprites[16]->SetLayer(2);
 
-		if (gpRaceData->m_unk0x08 != 3) {
+		if (gpRaceData->m_raceType != tRaceTypeBattle) {
 			desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 0xe);
 			desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0xf);
 		}
@@ -422,8 +422,8 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 	m_rageValue = height;
 	m_arrowTimer = 0;
 	m_arrowMode = 0;
-	if (gpRaceData->m_unk0x08 == 5) {
-		sHudRecord* record = (sHudRecord*) gpGameData->FUN_inline_Records()->GetBestLapTime(gpRaceData->m_unk0x0c, gpRaceData->m_unk0x10);
+	if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
+		sHudRecord* record = (sHudRecord*) gpGameData->FUN_inline_Records()->GetBestLapTime(gpRaceData->m_worldID, gpRaceData->m_trackID);
 		m_recordTime = record->m_unk0x14;
 		m_newRecordTimer = -1.0f;
 	}
@@ -480,7 +480,7 @@ void cHUD::SetUpHUD()
 			m_texts[1]->SetPosition(*FUN_inline_HudPos(m_manager, 0x33), -1);
 			m_texts[1]->SetLayer(4);
 		}
-		if (gpRaceData->m_unk0x00 != 2) {
+		if (gpRaceData->m_gameType != tGameTypeNetwork) {
 			m_texts[3]->SetFont(*font);
 			m_texts[3]->SetText(0x25, 1, 0);
 			m_texts[3]->SetPosition(*FUN_inline_HudPos(m_manager, 0x34), -1);
@@ -490,7 +490,7 @@ void cHUD::SetUpHUD()
 			m_texts[4]->SetPosition(*FUN_inline_HudPos(m_manager, 0x36), -1);
 			m_texts[4]->SetLayer(4);
 			scale = 0.8f;
-			if (gpRaceData->m_unk0x00 != 1) {
+			if (gpRaceData->m_gameType != tGameTypeSplitScreen) {
 				scale = 1.0f;
 			}
 			sHudStats* stats = FUN_inline_Stats(m_pCPObjectInfo);
@@ -507,7 +507,7 @@ void cHUD::SetUpHUD()
 			}
 			sVec2 pos = *FUN_inline_HudPos(m_manager, 0x37);
 			float step = 0.055f;
-			if (gpRaceData->m_unk0x00 != 1) {
+			if (gpRaceData->m_gameType != tGameTypeSplitScreen) {
 				step = 0.04f;
 			}
 			for (i = 0; i < laps; i++) {
@@ -540,13 +540,13 @@ void cHUD::SetUpHUD()
 			m_texts[2]->SetScale(scale);
 			m_texts[3]->SetScale(scale);
 			SetUpCarUpgrades();
-			if (m_manager->HUDMode != HUDModeBonusGame && gpRaceData->m_unk0x08 != 5) {
+			if (m_manager->HUDMode != HUDModeBonusGame && gpRaceData->m_raceType != tRaceTypeTimeAttack) {
 				for (i = 0; i < 5; i++) {
 					m_sprites[3 + i]->SetVisibility(1);
 				}
 				UpdateRageGauge(0);
 			}
-			if (gpRaceData->m_unk0x04) {
+			if (gpRaceData->m_adventureMode) {
 				m_sprites[9]->SetVisibility(1);
 				m_texts[16]->SetFont(*font);
 				m_texts[16]->SetLayer(4);
@@ -610,7 +610,7 @@ void cHUD::SetUpHUD()
 				for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 					m_sprites[18 + i]->SetAlpha(0);
 				}
-				if (gpRaceData->m_unk0x08 == 5) {
+				if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
 					return;
 				}
 				m_sprites[14]->SetVisibility(1);
@@ -663,7 +663,7 @@ void cHUD::SetUpHUD()
 // FUNCTION: LEGORACERS2 0x430090
 void cHUD::SetUpCarUpgrades()
 {
-	if (gpRaceData->m_unk0x04) {
+	if (gpRaceData->m_adventureMode) {
 		cCarUpgradeAwards count = gTheGameManager.m_pStoryManager->m_medals;
 		cFont* font = gTheGameManager.m_pFontManager->m_pFonts[3];
 		m_texts[1]->SetFont(*font);
@@ -838,7 +838,7 @@ int cHUD::UpdateObject(float p_time)
 		m_timer = p_time + m_timer;
 		if (m_manager->HUDMode == HUDModeRace && cGameManager::GetGameState() == tGSRace) {
 			int place = UpdateLap();
-			if (place <= gpRaceData->m_unk0x14) {
+			if (place <= gpRaceData->m_numberOfLaps) {
 				UpdateRaceTimes();
 				UpdateRacePosition();
 				UpdateSpeedo();
@@ -892,7 +892,7 @@ int cHUD::UpdateObject(float p_time)
 		if (m_manager->HUDMode != HUDModeRace) {
 			break;
 		}
-		if (m_pCPObjectInfo->GetLap() <= gpRaceData->m_unk0x14) {
+		if (m_pCPObjectInfo->GetLap() <= gpRaceData->m_numberOfLaps) {
 			break;
 		}
 		ClearHUD();
@@ -910,7 +910,7 @@ int cHUD::UpdateObject(float p_time)
 		m_timer = p_time + m_timer;
 		if (m_manager->HUDMode == HUDModeRace) {
 			int done;
-			if (gpRaceData->m_unk0x00 == 2 && cGameManager::GetGameState() == tGSRace) {
+			if (gpRaceData->m_gameType == tGameTypeNetwork && cGameManager::GetGameState() == tGSRace) {
 				UpdateNetworkRaceResultsText();
 			}
 			if (cGameManager::GetGameState() == tGSRace) {
@@ -994,7 +994,7 @@ int cHUD::UpdateLap()
 	int place = m_pCPObjectInfo->GetLap();
 	char* out = g_unk0x56bd24;
 	int count = 2;
-	if (gpRaceData->m_unk0x08 == 5) {
+	if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
 		count = 1;
 	}
 	for (int part = 0; part < count; part++) {
@@ -1006,7 +1006,7 @@ int cHUD::UpdateLap()
 			value = place;
 		}
 		else {
-			value = gpRaceData->m_unk0x14;
+			value = gpRaceData->m_numberOfLaps;
 		}
 		int digits[3];
 		digits[0] = 0;
@@ -1078,7 +1078,7 @@ void cHUD::UpdateBonusTimer()
 // FUNCTION: LEGORACERS2 0x430bf0
 void cHUD::UpdateRecordLapDisplay(float p_time)
 {
-	if (gpRaceData->m_unk0x08 == 5) {
+	if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
 		if (m_newRecordTimer < 0.0f) {
 			sHudRacer* racer = m_pRacer->m_unk0x120;
 			unsigned int flags = racer->GetStateFlags();
@@ -1113,7 +1113,7 @@ void cHUD::UpdateRecordLapDisplay(float p_time)
 // FUNCTION: LEGORACERS2 0x430d20
 void cHUD::SetRecordText()
 {
-	if (gpRaceData->m_unk0x08 == 5) {
+	if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
 		cFont* font = gTheGameManager.m_pFontManager->m_pFonts[3];
 		m_texts[12]->SetFont(*font);
 		m_texts[13]->SetFont(*font);
@@ -1129,7 +1129,7 @@ void cHUD::SetRecordText()
 		float scale = m3->m_positions.GetHUDPosition(0x1e)->m_x;
 		m_texts[12]->SetScale(scale);
 		m_texts[13]->SetScale(scale);
-		sHudRecord record = *(sHudRecord*) gpGameData->FUN_inline_Records()->GetBestLapTime(gpRaceData->m_unk0x0c, gpRaceData->m_unk0x10);
+		sHudRecord record = *(sHudRecord*) gpGameData->FUN_inline_Records()->GetBestLapTime(gpRaceData->m_worldID, gpRaceData->m_trackID);
 		cTimerText time(record.m_unk0x14, 0x3a);
 		m_texts[13]->SetText((unsigned char*) time.m_text, 0xc, 0);
 		m_texts[12]->SetText((wchar_t*) &record, 8, 0);
@@ -1149,9 +1149,9 @@ void cHUD::SetRecordText()
 // FUNCTION: LEGORACERS2 0x430ee0
 void cHUD::UpdateRacePosition()
 {
-	if (gpRaceData->m_unk0x08 != 5) {
+	if (gpRaceData->m_raceType != tRaceTypeTimeAttack) {
 		int index;
-		if (gpRaceData->m_unk0x08 == 3) {
+		if (gpRaceData->m_raceType == tRaceTypeBattle) {
 			cBattleManager* bm = gTheGameManager.m_pBattleManager;
 			index = bm->GetFightPosition(m_pRacer);
 		}
@@ -1252,8 +1252,8 @@ void cHUD::UpdateCPArrow(float p_time)
 	int targetIndex;
 	float threshold;
 	cFoyerManager* foyer;
-	switch (gpRaceData->m_unk0x08) {
-	case 7:
+	switch (gpRaceData->m_raceType) {
+	case tRaceTypeFoyer:
 		foyer = gTheGameManager.m_pFoyerManager;
 		if (foyer->GetTargetPos(targetPos)) {
 			delta = targetPos;
@@ -1267,7 +1267,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		FUN_inline_SetHidden(pCPArrow, 0);
 		return;
-	case 3: {
+	case tRaceTypeBattle: {
 		cLegoRacer* target = gTheGameManager.m_pBattleManager->GetOpponent(m_pRacer);
 		delta = *FUN_inline_BodyOf(target->GetCurrentMobile())->GetPos();
 		delta -= *FUN_inline_BodyOf(m_pRacer->GetCurrentMobile())->GetPos();
@@ -1358,10 +1358,10 @@ void cHUD::UpdateCPArrow(float p_time)
 	int state = m_arrowMode;
 	if (state == 0) {
 		bobSize = g_unk0x53074c;
-		FUN_inline_ChaseOffset(&arrowPos, gpRaceData->m_splitMode);
+		FUN_inline_ChaseOffset(&arrowPos, gpRaceData->m_viewportSetup);
 		if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & 0x400) {
 			arrowPos.FUN_inline_Set(camMatrix.m_m[0][2], 0.0f, camMatrix.m_m[2][2]);
-			if (gpRaceData->m_unk0x00 == 1) {
+			if (gpRaceData->m_gameType == tGameTypeSplitScreen) {
 				arrowPos.m_x = arrowPos.m_x * 12.0f;
 				arrowPos.m_z = arrowPos.m_z * 12.0f;
 			}
@@ -1442,7 +1442,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			view += goal;
 		}
 		else {
-			FUN_inline_ChaseOffset(&view, gpRaceData->m_splitMode);
+			FUN_inline_ChaseOffset(&view, gpRaceData->m_viewportSetup);
 			view *= camMatrix;
 			float vx0 = view.m_x;
 			view.m_x = camPos.m_x + vx0;
@@ -1517,7 +1517,7 @@ const float g_unk0x530754 = 1.0f;
 // FUNCTION: LEGORACERS2 0x431f10
 void cHUD::UpdateRageGauge(float p_time)
 {
-	if (gpRaceData->m_unk0x08 != 5) {
+	if (gpRaceData->m_raceType != tRaceTypeTimeAttack) {
 		float target = m_pRacer->m_unk0x190;
 		if (target > m_rageValue) {
 			float value = g_unk0x530754 * p_time + m_rageValue;
@@ -1580,7 +1580,7 @@ void cHUD::UpdateRageGauge(float p_time)
 // FUNCTION: LEGORACERS2 0x4321f0
 void cHUD::UpdateGoldenBrick()
 {
-	if (gpRaceData->m_unk0x04) {
+	if (gpRaceData->m_adventureMode) {
 		cGoldenBrickAwards pair = gTheGameManager.m_pStoryManager->m_unlocks;
 		int count = pair.GetNumGoldenBricks();
 		String24 buffer;
@@ -1633,7 +1633,7 @@ const float g_unk0x530774 = 1.1f;
 // FUNCTION: LEGORACERS2 0x432310
 void cHUD::UpdateWeaponIcon(float p_time)
 {
-	if (gpRaceData->m_unk0x08 == 5) {
+	if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
 		return;
 	}
 	cWeaponsManager* table = gTheGameManager.m_pWeaponsManager;
@@ -2038,7 +2038,7 @@ void cHUDManager::InitialiseObject()
 
 	sInitCObject head(cObjectControl(1, 0, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
 	sHudDesc desc(head, this);
-	if (gpRaceData->m_unk0x00 == 1) {
+	if (gpRaceData->m_gameType == tGameTypeSplitScreen) {
 		m_count = 2;
 	}
 	else {

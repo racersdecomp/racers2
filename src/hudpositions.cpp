@@ -45,32 +45,32 @@ void cHUDPositions::GetHUDPosFileName(sFileName& p_name)
 	g_unk0x56bb58[0] = 0;
 	g_unk0x56bb68[0] = 0;
 
-	switch (gpRaceData->m_splitMode) {
-	case 1:
+	switch (gpRaceData->m_viewportSetup) {
+	case tViewportHorizontal:
 		strcpy(g_unk0x56bb58, " SplitH");
 		break;
 	}
 
 	switch (gpGameData->m_language) {
-	case 0:
+	case tLanguageDanish:
 		strcpy(g_unk0x56bb68, " Danish");
 		break;
-	case 1:
+	case tLanguageDutch:
 		strcpy(g_unk0x56bb68, " Dutch");
 		break;
-	case 4:
+	case tLanguageFrench:
 		strcpy(g_unk0x56bb68, " French");
 		break;
-	case 5:
+	case tLanguageGerman:
 		strcpy(g_unk0x56bb68, " German");
 		break;
-	case 6:
+	case tLanguageItalian:
 		strcpy(g_unk0x56bb68, " Italian");
 		break;
-	case 7:
+	case tLanguageSpanish:
 		strcpy(g_unk0x56bb68, " Spanish");
 		break;
-	case 8:
+	case tLanguageSwedish:
 		strcpy(g_unk0x56bb68, " Swedish");
 		break;
 	}

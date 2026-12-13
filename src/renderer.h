@@ -12,6 +12,19 @@
 #include "bgra.h" // cBGRA (SetBGRA, ConvertHSVToBGR)
 #include "viewport.h" // sViewport (CreateViewport / SetViewport)
 
+// PS2 eVideoRAMScheme (cRenderer::SetVideoRAMScheme).
+enum eVideoRAMScheme {
+	tVRAMHighQuality = 0,
+	tVRAMNormalQuality = 1,
+	tVRAMNoAntiAliasing = 2,
+	tVRAMLowerSurfaces = 3,
+	tVRAMCompressAppropriate = 4,
+	tVRAMCompressAll = 5,
+	tVRAMLowerScreenResolution = 6,
+	tVRAMLowerMIPLevel = 7,
+	tVRAMInsufficient = 8
+};
+
 class cFile;
 class cModel;
 class cObject;
@@ -353,8 +366,8 @@ public:
 	virtual int UseHighResolutionTextures() { return 0; } // 0x178
 	virtual void SetMirrored(int) {} // 0x17c
 	virtual void SetLoadingTexture(int) {} // 0x180
-	virtual int GetVideoRAMScheme() { return 1; } // 0x184
-	virtual void SetVideoRAMScheme(int) {} // 0x188
+	virtual eVideoRAMScheme GetVideoRAMScheme() { return tVRAMNormalQuality; } // 0x184
+	virtual void SetVideoRAMScheme(eVideoRAMScheme) {} // 0x188
 	virtual int DegradeVideoRAMScheme() { return 0; } // 0x18c
 	virtual int UsesShadowVolumes() { return 0; } // 0x190
 	virtual int GetTextureMemory() { return 0; } // 0x194

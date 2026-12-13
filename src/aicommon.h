@@ -10,11 +10,11 @@ class cLegoRacer;
 class cAISupervisor;
 
 struct sAIGame {
-	int m_unk0x00;  // 0x00
-	int m_unk0x04;  // 0x04
-	int m_unk0x08;  // 0x08
-	int m_unk0x0c;  // 0x0c
-	int m_unk0x10;  // 0x10
+	eGameType m_gameType;  // 0x00
+	int m_adventureMode;  // 0x04
+	eRaceType m_raceType;  // 0x08
+	int m_worldID;  // 0x0c
+	int m_trackID;  // 0x10
 	char m_unk0x14[0x18 - 0x14];
 	int m_unk0x18;           // 0x18 number of players
 	char m_unk0x1c[0x20 - 0x1c];

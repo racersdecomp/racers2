@@ -49,8 +49,8 @@ void cPostRaceInfo::Begin(int p_id, const sVec2& p_pos)
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_font = m_font;
 	desc.m_layer = 9;
-	switch (gpRaceData->m_unk0x08) {
-	case 2: {
+	switch (gpRaceData->m_raceType) {
+	case tRaceTypeLeague: {
 		sVec2 pos = p_pos;
 		m_texts[0] = g_overlayManager.GetTextString(desc, -1);
 		m_texts[0]->SetScale(k_unk0x530494);

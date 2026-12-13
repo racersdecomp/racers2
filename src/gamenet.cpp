@@ -375,7 +375,7 @@ void cNetworkControl::ProcessClient(float p_time)
 		break;
 	case 10:
 		if (m_unk0x2a88 != 0) {
-			if (FUN_inline_NetSettings()->m_unk0x08 == 3) {
+			if (FUN_inline_NetSettings()->m_raceType == tRaceTypeBattle) {
 				gTheGameManager.m_pBattleManager->QuitBattle();
 			}
 			else {
@@ -394,7 +394,7 @@ void cNetworkControl::ProcessClient(float p_time)
 			}
 		}
 
-		if ((FUN_inline_NetSettings()->m_unk0x08 == 3 && count == m_numPlayers - 1) || count == m_numPlayers) {
+		if ((FUN_inline_NetSettings()->m_raceType == tRaceTypeBattle && count == m_numPlayers - 1) || count == m_numPlayers) {
 			msg.m_type = 0xe;
 			msg.m_value = 0;
 			gpNetworkManager->TransmitMessage(&msg, 8, 0x13, 0, m_pool.GetTracker());
@@ -699,10 +699,10 @@ void cNetworkControl::GetMyDataFromGameManager()
 	*(sNetBlob*) &m_players[index].m_unk0x40 = FUN_inline_NetSettings()->m_blob;
 	m_players[index].m_name = FUN_inline_NetProfile()->m_name;
 	if (m_mode == 1) {
-		m_unk0x27f0 = FUN_inline_NetSettings()->m_unk0x08;
-		m_unk0x27f8 = FUN_inline_NetSettings()->m_unk0x10;
-		m_unk0x27f4 = FUN_inline_NetSettings()->m_unk0x0c;
-		m_laps = ((int*) FUN_inline_NetProfile())[(FUN_inline_NetSettings()->m_unk0x0c + 2) * 5 + FUN_inline_NetSettings()->m_unk0x10];
+		m_unk0x27f0 = FUN_inline_NetSettings()->m_raceType;
+		m_unk0x27f8 = FUN_inline_NetSettings()->m_trackID;
+		m_unk0x27f4 = FUN_inline_NetSettings()->m_worldID;
+		m_laps = ((int*) FUN_inline_NetProfile())[(FUN_inline_NetSettings()->m_worldID + 2) * 5 + FUN_inline_NetSettings()->m_trackID];
 		MyPrintf("Server thinks there are %d laps", m_laps);
 		if (m_unk0x27f0 == 2) {
 			m_numRecs = FUN_inline_NetSettings()->m_unk0x1a6c;

@@ -134,8 +134,8 @@ int cRaceManager::UpdateObject(float p_time)
 		gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(2, fade);
 		cCheckPointSupervisor* cps = m_unk0x64;
 		sGameState* gs = gpRaceData;
-		int loop = gs->m_unk0x08 == 5;
-		cps->m_laps = gs->m_unk0x14;
+		int loop = gs->m_raceType == tRaceTypeTimeAttack;
+		cps->m_laps = gs->m_numberOfLaps;
 		cps->m_loop = loop;
 		m_unk0x70 = 0;
 		// The mode as an if/else local (a global-pass web, LP5 / fx15): `(m_unk0x60 != 0) + 1` in the
@@ -153,16 +153,16 @@ int cRaceManager::UpdateObject(float p_time)
 			m_unk0x60 = 1;
 		}
 
-		if (m_unk0x60 == 0 && gpRaceData->m_unk0x08 == 6) {
+		if (m_unk0x60 == 0 && gpRaceData->m_raceType == tRaceTypeAdventureRace) {
 			gTheGameManager.m_pStoryManager->SetStoryRaceDifficulty();
 		}
 
 		int v = m_unk0x60;
 		FUN_inline_GetFrameTimer()->ResetTimer(v);
 		gTheGameManager.ReinitialiseObjectsAndManagers();
-		SetCinematicsEnabled(m_unk0x60 != 0 || gpRaceData->m_unk0x08 == 8);
+		SetCinematicsEnabled(m_unk0x60 != 0 || gpRaceData->m_raceType == tRaceTypeDemo);
 
-		if (gpRaceData->m_unk0x00 == 2) {
+		if (gpRaceData->m_gameType == tGameTypeNetwork) {
 			gpNetworkManager->SetBroadcastingControlData(1);
 		}
 
@@ -178,7 +178,7 @@ int cRaceManager::UpdateObject(float p_time)
 		}
 
 		cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
-		gTheGameManager.PlayMusic(1, (gpRaceData->m_unk0x10 != 5 ? -2 : 0) + 3);
+		gTheGameManager.PlayMusic(1, (gpRaceData->m_trackID != 5 ? -2 : 0) + 3);
 		cStartOfRace* lights = m_unk0x6c;
 		lights->m_state = 0;
 		lights->m_time = 0;
@@ -191,31 +191,31 @@ int cRaceManager::UpdateObject(float p_time)
 	}
 	case 1:
 		if (m_unk0x6c->m_state == 5) {
-			if (m_unk0x60 == 0 && gpRaceData->m_unk0x08 != 8) {
+			if (m_unk0x60 == 0 && gpRaceData->m_raceType != tRaceTypeDemo) {
 				gpInputSystem->SwitchAllForceFeedback(1);
 			}
 
 			m_unk0x64->ResetTimers();
 			m_unk0x64->StartTimers();
-			m_state = (gpRaceData->m_unk0x08 == 8) + 2;
+			m_state = (gpRaceData->m_raceType == tRaceTypeDemo) + 2;
 			m_time = 0;
-			gTheGameManager.PlayMusic(1, (gpRaceData->m_unk0x10 != 5 ? -2 : 0) + 4);
+			gTheGameManager.PlayMusic(1, (gpRaceData->m_trackID != 5 ? -2 : 0) + 4);
 			return 1;
 		}
 		break;
 	case 2: {
 		AdjustDynamicCatchup();
 		sGameState* gs = gpRaceData;
-		if (gs->m_unk0x08 == 5 && (FUN_inline_RaceState(0)->GetStateFlags() & 4) != 0) {
+		if (gs->m_raceType == tRaceTypeTimeAttack && (FUN_inline_RaceState(0)->GetStateFlags() & 4) != 0) {
 			float time = FUN_inline_RaceTime(0);
-			sTableEntry* entry = gpGameData->FUN_inline_Records()->GetBestLapTime(gs->m_unk0x0c, gs->m_unk0x10);
+			sTableEntry* entry = gpGameData->FUN_inline_Records()->GetBestLapTime(gs->m_worldID, gs->m_trackID);
 			float best = ((float*) entry)[5];
 			if (best < 0.0f || time < best) {
 				sTableEntry copy;
 				*(sRmName20*) copy.m_unk0x00 = *(sRmName20*) ((char*) gpGameData + 4);
 
 				*(float*) &copy.m_unk0x00[5] = time;
-				gpGameData->FUN_inline_Records()->SetBestLapTime(gpRaceData->m_unk0x0c, gpRaceData->m_unk0x10, copy);
+				gpGameData->FUN_inline_Records()->SetBestLapTime(gpRaceData->m_worldID, gpRaceData->m_trackID, copy);
 			}
 		}
 
@@ -280,7 +280,7 @@ int cRaceManager::UpdateObject(float p_time)
 			m_unk0x70 = (sUnk0x554474Sub0x70*) gTheGameManager.m_pSecondaryManager->InformRaceHasFinished();
 		}
 
-		if (gpRaceData->m_unk0x00 == 2) {
+		if (gpRaceData->m_gameType == tGameTypeNetwork) {
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 				gpRaceData->FUN_inline_Racer(i)->SetRacerControl(2);
 				if (FUN_inline_Session()->m_mode == 1) {
@@ -341,7 +341,7 @@ int cRaceManager::UpdateObject(float p_time)
 	case 4:
 		AdjustDynamicCatchup();
 		if (m_time >= g_k0x52f72c) {
-			if (gpRaceData->m_unk0x00 == 2 && FUN_inline_Session()->m_mode == 2) {
+			if (gpRaceData->m_gameType == tGameTypeNetwork && FUN_inline_Session()->m_mode == 2) {
 				m_state = 8;
 				m_unk0x60 = 0;
 				m_time = 0;
@@ -961,7 +961,7 @@ void cRaceManager::EndRace(int p_flag)
 	gTheGameManager.m_pHUDManager->ClearAllHUDs();
 	m_unk0x64->ResetCheckPointSystem();
 	m_unk0x6c->End();
-	if (gpRaceData->m_unk0x00 == 2) {
+	if (gpRaceData->m_gameType == tGameTypeNetwork) {
 		gpNetworkManager->SetBroadcastingControlData(0);
 	}
 
@@ -994,17 +994,17 @@ void cRaceManager::RestartRace(int p_a)
 void cRaceManager::NextRace(int p_world, int p_race, int p_c)
 {
 	if (p_c != -1) {
-		gpRaceData->m_unk0x14 = p_c;
+		gpRaceData->m_numberOfLaps = p_c;
 	}
 
-	if (p_world == gpRaceData->m_unk0x0c && p_race == gpRaceData->m_unk0x10) {
+	if (p_world == gpRaceData->m_worldID && p_race == gpRaceData->m_trackID) {
 		RestartRace(0);
 		return;
 	}
 
 	EndRace(1);
-	gpRaceData->m_unk0x0c = p_world;
-	gpRaceData->m_unk0x10 = p_race;
+	gpRaceData->m_worldID = p_world;
+	gpRaceData->m_trackID = p_race;
 	gTheGameManager.m_nextWorld = p_world;
 	gTheGameManager.m_gameState = tGSDestroyWorld;
 	gTheGameManager.m_waiting = 0;
@@ -1015,14 +1015,14 @@ void cRaceManager::QuitRace(int p_a)
 {
 	int eight = m_state == 8;
 	EndRace(1);
-	if (gpRaceData->m_unk0x08 == 6) {
+	if (gpRaceData->m_raceType == tRaceTypeAdventureRace) {
 		if (eight && p_a != 0) {
 			gTheGameManager.m_gameState = tGSDestroyWorld;
 			gTheGameManager.m_waiting = 0;
 			return;
 		}
-		gpRaceData->m_unk0x08 = 7;
-		int world = gpRaceData->m_unk0x0c;
+		gpRaceData->m_raceType = tRaceTypeFoyer;
+		int world = gpRaceData->m_worldID;
 		gTheGameManager.m_gameState = tGSDestroyWorld;
 		gTheGameManager.m_waiting = 0;
 		gTheGameManager.m_nextWorld = world;
@@ -1036,9 +1036,9 @@ void cRaceManager::QuitRace(int p_a)
 void cRaceManager::QuitRaceToBonus(int p_bonus)
 {
 	EndRace(1);
-	gpRaceData->m_unk0x10 = p_bonus + 1;
-	gpRaceData->m_unk0x08 = 4;
-	int world = gpRaceData->m_unk0x0c;
+	gpRaceData->m_trackID = p_bonus + 1;
+	gpRaceData->m_raceType = tRaceTypeBonusGame;
+	int world = gpRaceData->m_worldID;
 	gTheGameManager.m_gameState = tGSDestroyWorld;
 	gTheGameManager.m_waiting = 0;
 	gTheGameManager.m_nextWorld = world;
@@ -1047,8 +1047,8 @@ void cRaceManager::QuitRaceToBonus(int p_bonus)
 // FUNCTION: LEGORACERS2 0x40e9c0
 cEventList* cRaceManager::GetEndOfRaceScript(int p_won)
 {
-	if (gpRaceData->m_unk0x08 == 6) {
-		if (gpRaceData->m_unk0x0c == 0 || gpRaceData->m_unk0x10 == 5) {
+	if (gpRaceData->m_raceType == tRaceTypeAdventureRace) {
+		if (gpRaceData->m_worldID == 0 || gpRaceData->m_trackID == 5) {
 			if (m_endOfRaceScript != 0) {
 				return cEventList::GetEventList(p_won ? "boss_win" : "boss_lose");
 			}
@@ -1066,13 +1066,13 @@ int cRaceManager::PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRa
 {
 	sGameState* gs = gpRaceData;
 	cStoryManager* save = gTheGameManager.m_pStoryManager;
-	if (gs->m_unk0x04 != 0) {
-		if (gs->m_unk0x0c == 0) {
-			return save->m_unlocks.HasGoldenBrickRace(0, gs->m_unk0x10) == 0;
+	if (gs->m_adventureMode != 0) {
+		if (gs->m_worldID == 0) {
+			return save->m_unlocks.HasGoldenBrickRace(0, gs->m_trackID) == 0;
 		}
 
-		if (gs->m_unk0x10 == 5) {
-			if (save->HasBossBeenDefeated(gs->m_unk0x0c) != 0 && gpRaceData->m_unk0x0c != 4) {
+		if (gs->m_trackID == 5) {
+			if (save->HasBossBeenDefeated(gs->m_worldID) != 0 && gpRaceData->m_worldID != 4) {
 				return 0;
 			}
 		}
@@ -1100,7 +1100,7 @@ void cRaceManager::SetCinematicsEnabled(int p_enabled)
 	int on = p_enabled != 0;
 	cCinematicDirector* cine = cCinematicDirector::Instance();
 	cine->SetViewportState(0, on);
-	if (gpRaceData->m_unk0x00 == 1) {
+	if (gpRaceData->m_gameType == tGameTypeSplitScreen) {
 		cine->SetViewportState(1, on);
 	}
 }

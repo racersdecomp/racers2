@@ -522,18 +522,18 @@ int cGameManager::UpdateObject(float p_time)
 		}
 		else {
 			if (FUN_004b4a60("/track")) {
-				g_gmData->m_unk0x10 = FUN_004b4b30("/track");
+				g_gmData->m_trackID = FUN_004b4b30("/track");
 			}
 
 			eGameStateType mode;
-			switch (g_gmData->m_unk0x08) {
-			case 7:
+			switch (g_gmData->m_raceType) {
+			case tRaceTypeFoyer:
 				mode = tGSFoyer;
 				break;
-			case 4:
+			case tRaceTypeBonusGame:
 				mode = tGSBonus;
 				break;
-			case 3:
+			case tRaceTypeBattle:
 				mode = tGSBattle;
 				break;
 			default:
@@ -559,7 +559,7 @@ int cGameManager::UpdateObject(float p_time)
 		DestroyWorld();
 		int next = m_nextWorld;
 		if (next >= 0 && next < 5) {
-			g_gmData->m_unk0x0c = next;
+			g_gmData->m_worldID = next;
 			m_nextWorld = -1;
 			m_gameState = tGSLoadWorld;
 			m_waiting = 0;
@@ -650,7 +650,7 @@ int cGameManager::UpdateObject(float p_time)
 		if (m_waiting == 0) {
 			LoadTrack();
 			FUN_inline_GetFrameTimer()->ResetTimer(0);
-			m_pBonusGameManager->Begin(g_gmData->m_unk0x10 - 1);
+			m_pBonusGameManager->Begin(g_gmData->m_trackID - 1);
 			m_waiting = 1;
 		}
 
@@ -688,7 +688,7 @@ void cGameManager::ReinitialiseObjectsAndManagers()
 // FUNCTION: LEGORACERS2 0x408710
 void cGameManager::LoadWorld()
 {
-	gpRenderer->SetVideoRAMScheme(gpGameData->m_unk0x218);
+	gpRenderer->SetVideoRAMScheme(gpGameData->m_vRAMSchemeGame);
 	gpRenderer->SetLoadingState(0);
 	cLoadingScreensManager* progress = gTheGameManager.m_pLoadingScreensManager;
 	progress->Begin(0);
@@ -709,11 +709,11 @@ void cGameManager::LoadWorld()
 	cTriggerManager::Instance();
 	progress->FUN_00502a10(0.21f);
 	progress->Update(0);
-	m_pWorld = new cLegoWorld(*(sFileName*) GetWorldName(g_gmData->m_unk0x0c));
+	m_pWorld = new cLegoWorld(*(sFileName*) GetWorldName(g_gmData->m_worldID));
 	m_pWorld->InitialiseObject();
 	progress->FUN_00502a10(0.22f);
 	progress->Update(0);
-	m_loadedWorldID = g_gmData->m_unk0x0c;
+	m_loadedWorldID = g_gmData->m_worldID;
 }
 
 // FUNCTION: LEGORACERS2 0x408850
@@ -834,7 +834,7 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 		UniqueBrickNamesFile, sFileName(g_unk0x553888), sFileName(g_unk0x553888));
 	m_pUniqueBlocksManager = new cLegoUniqueBlocks((sObjectDesc*) &bricks, (sUniqueBricksInit*) bricks.m_name0x60);
 	m_pUniqueBlocksManager->InitialiseObject();
-	m_pNPCTextManager->LoadNPCs(g_gmData->m_unk0x0c);
+	m_pNPCTextManager->LoadNPCs(g_gmData->m_worldID);
 	m_pLoadingScreensManager->FUN_00502a10(span * 0.75f + p_start);
 	m_pLoadingScreensManager->Update(0);
 
@@ -847,7 +847,7 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 
 	m_pLoadingScreensManager->FUN_00502a10(span * 0.8f + p_start);
 	m_pLoadingScreensManager->Update(0);
-	m_pBonusGameManager = cBonusGameManager::Build(g_gmData->m_unk0x0c);
+	m_pBonusGameManager = cBonusGameManager::Build(g_gmData->m_worldID);
 	m_pLoadingScreensManager->FUN_00502a10(span * 0.9f + p_start);
 	m_pLoadingScreensManager->Update(0);
 
@@ -934,14 +934,14 @@ void cGameManager::DestroyInGameManagers()
 // FUNCTION: LEGORACERS2 0x4092d0
 void cGameManager::CreateCameras()
 {
-	switch (g_gmData->m_unk0x1c) {
-	case 0: {
+	switch (g_gmData->m_viewportSetup) {
+	case tViewportSingle: {
 		int fullHeight = gpDisplayChars->m_height;
 		int fullWidth = gpDisplayChars->m_width;
 		CreateCamera(0, sViewport(0, 0, fullWidth, fullHeight), 0, 1);
 		break;
 	}
-	case 1: {
+	case tViewportHorizontal: {
 		int width = gpDisplayChars->m_width;
 		int half = (unsigned int) gpDisplayChars->m_height >> 1;
 		CreateCamera(0, sViewport(0, 0, width, half), 1, 1);
@@ -967,14 +967,14 @@ void cGameManager::CreateCameras()
 // FUNCTION: LEGORACERS2 0x409440
 void cGameManager::ResetCameraViewports()
 {
-	switch (g_gmData->m_unk0x1c) {
-	case 0: {
+	switch (g_gmData->m_viewportSetup) {
+	case tViewportSingle: {
 		int fullHeight = gpDisplayChars->m_height;
 		int fullWidth = gpDisplayChars->m_width;
 		m_pCameras[0]->SetDimensions(sViewport(0, 0, fullWidth, fullHeight));
 		break;
 	}
-	case 1: {
+	case tViewportHorizontal: {
 		int width = gpDisplayChars->m_width;
 		int half = (unsigned int) gpDisplayChars->m_height >> 1;
 		m_pCameras[0]->SetDimensions(sViewport(0, 0, width, half));
@@ -1079,7 +1079,7 @@ void cGameManager::LoadFoyer()
 	}
 
 	ResetCameraViewports();
-	gpGameData->m_unk0x218 = gpRenderer->GetVideoRAMScheme();
+	gpGameData->m_vRAMSchemeGame = gpRenderer->GetVideoRAMScheme();
 	cSoundInterface::GetSoundSystem(1)->UpLoadAllSounds();
 	cMemorySystem::GetMemorySys()->FreeSpaceRemaining();
 }
@@ -1140,7 +1140,7 @@ void cGameManager::LoadTrack()
 
 	char name[0x14]; // not cleared, as in the original (set for modes 4, 5 and 6)
 	if (m_gameState == tGSRace) {
-		sprintf(name, "Track %d", g_gmData->m_unk0x10);
+		sprintf(name, "Track %d", g_gmData->m_trackID);
 	}
 	else if (m_gameState == tGSBattle) {
 		sprintf(name, "Battle");
@@ -1168,7 +1168,7 @@ void cGameManager::LoadTrack()
 	if (m_gameState != tGSBattle) {
 		String24 aiName("AI Supervisor Bonus");
 		if (m_gameState == tGSRace) {
-			sprintf(aiName.m_name, "AI Supervisor Track %d", g_gmData->m_unk0x10);
+			sprintf(aiName.m_name, "AI Supervisor Track %d", g_gmData->m_trackID);
 		}
 
 		cObject* supervisor = cObject::GetcObject(aiName, 1, 0);
@@ -1179,15 +1179,15 @@ void cGameManager::LoadTrack()
 
 	if (m_gameState == tGSRace) {
 		String24 cpName;
-		sprintf(cpName.m_name, "CP Supervisor Track %d", g_gmData->m_unk0x10);
+		sprintf(cpName.m_name, "CP Supervisor Track %d", g_gmData->m_trackID);
 		cGmCpSupervisor* cp = (cGmCpSupervisor*) cObject::GetcObject(cpName, 1, 0);
 		m_pRaceManager->m_unk0x64 = (cCheckPointSupervisor*) cp;
-		SetupCpSupervisor(cp, g_gmData->m_unk0x14, g_gmData->m_unk0x08 == 5);
-		if (g_gmData->m_unk0x08 == 6) {
+		SetupCpSupervisor(cp, g_gmData->m_numberOfLaps, g_gmData->m_raceType == tRaceTypeTimeAttack);
+		if (g_gmData->m_raceType == tRaceTypeAdventureRace) {
 			gTheGameManager.m_pStoryManager->SetStoryRaceDifficulty();
 		}
 		else {
-			switch (g_gmData->m_unk0x0c) {
+			switch (g_gmData->m_worldID) {
 			case 0:
 				g_gmData->m_unk0x20 = 0.35f;
 				break;
@@ -1222,7 +1222,7 @@ void cGameManager::LoadTrack()
 	m_pLoadingScreensManager->FUN_00502a10(0.98f);
 	m_pLoadingScreensManager->Update(0);
 	cGmObj0x47e360* mode = (cGmObj0x47e360*) cTriggerManager::Instance();
-	if (g_gmData->m_unk0x04 != 0) {
+	if (g_gmData->m_adventureMode != 0) {
 		mode->m_unk0x58 = 1;
 		mode->m_unk0x5c = g_gmData->m_unk0x28[0];
 	}
@@ -1244,7 +1244,7 @@ void cGameManager::LoadTrack()
 	}
 
 	ResetCameraViewports();
-	gpGameData->m_unk0x218 = gpRenderer->GetVideoRAMScheme();
+	gpGameData->m_vRAMSchemeGame = gpRenderer->GetVideoRAMScheme();
 	if (m_gameState == tGSRace) {
 		m_pRaceManager->LoadSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr();
 	}
@@ -1282,7 +1282,7 @@ void cGameManager::DestroyTrack()
 	m_pWorld->ShutdownGameObjects();
 
 	if (m_gameState == tGSRace) {
-		sprintf(name, "Track %d", g_gmData->m_unk0x10);
+		sprintf(name, "Track %d", g_gmData->m_trackID);
 	}
 	else if (m_gameState == tGSBattle) {
 		sprintf(name, "Battle");
@@ -1433,7 +1433,7 @@ void cGameManager::PlayMusic(int p_track, int p_fade)
 		switch (p_track) {
 		case 1:
 		case 4:
-			switch (g_gmData->m_unk0x0c) {
+			switch (g_gmData->m_worldID) {
 			case 1:
 				track = "arctic";
 				break;

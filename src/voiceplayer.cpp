@@ -249,8 +249,8 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 		cGfScreen6c* screen = gTheGameManager.m_pSecondaryManager->m_pCarBuilder;
 		switch (screen->GetState(*((int*) &p_type))) {
 		case 0:
-			if (gpRaceData->m_unk0x04 != 0) {
-				switch (gpRaceData->m_unk0x0c) {
+			if (gpRaceData->m_adventureMode != 0) {
+				switch (gpRaceData->m_worldID) {
 				case 1:
 					textId = 0x214;
 					break;

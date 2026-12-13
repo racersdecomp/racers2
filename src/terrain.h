@@ -1,6 +1,7 @@
 #ifndef TERRAIN_H
 #define TERRAIN_H
 
+#include "gamemanager.h"
 #include "maths.h"
 #include "brickcreation.h"
 
@@ -52,17 +53,17 @@ struct sBonusPlayerSlot {
 };
 
 struct sGameState {
-	int m_unk0x00;                // 0x00 (1: cinecontroller.cpp)
-	int m_unk0x04;                // 0x04
-	int m_unk0x08;                // 0x08
-	int m_unk0x0c;                // 0x0c
-	int m_unk0x10;                // 0x10 (id of the map marker owner: mapmarker.cpp)
-	int m_unk0x14;                // 0x14
+	eGameType m_gameType;                // 0x00 (1: cinecontroller.cpp)
+	int m_adventureMode;                // 0x04
+	eRaceType m_raceType;                // 0x08
+	int m_worldID;                // 0x0c
+	int m_trackID;                // 0x10 (id of the map marker owner: mapmarker.cpp)
+	int m_numberOfLaps;                // 0x14
 	union {
 		int m_numPlayers;         // 0x18
 		int m_count;              // 0x18 number of players (camerarig.cpp)
 	};
-	int m_splitMode;              // 0x1c 1 = horizontal split, 2 = ... (hudpositions.cpp)
+	eViewportSetup m_viewportSetup;              // 0x1c 1 = horizontal split, 2 = ... (hudpositions.cpp)
 	float m_unk0x20;              // 0x20 (a time scale: bonusai.cpp)
 	int m_unk0x24;                // 0x24
 	class cLegoRacer* m_players[8]; // 0x28 PS2 pRacer (aisupervisor.h)

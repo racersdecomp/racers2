@@ -35,7 +35,7 @@ class cSoundVoice;
 struct sGfSettings {
 	char m_unk0x00[0x04];
 	char m_unk0x04[0x90]; // 0x04 two records of 0x14 bytes (controller set-up)
-	int m_unk0x94;        // 0x94
+	eViewportSetup m_viewportSetup;        // 0x94
 	void SetPlayerName(const void* p_record, int p_index); // 0x40ad30: copy a record in
 	float m_unk0x98;      // 0x98 volume
 	float m_unk0x9c;      // 0x9c volume
@@ -43,13 +43,13 @@ struct sGfSettings {
 	int m_unk0xa4;        // 0xa4
 	int m_unk0xa8;        // 0xa8
 	int m_unk0xac;        // 0xac
-	int m_unk0xb0;        // 0xb0
+	eLanguageType m_language;        // 0xb0
 	char m_unk0xb4[0x158];
 	int m_unk0x20c;       // 0x20c
 	int m_unk0x210;       // 0x210
 	int m_unk0x214;       // 0x214
-	unsigned int m_unk0x218; // 0x218
-	int m_unk0x21c;          // 0x21c
+	eVideoRAMScheme m_vRAMSchemeGame; // 0x218
+	eVideoRAMScheme m_vRAMSchemeSecondaries;          // 0x21c
 };
 
 struct sGfRaceCarInfo {
@@ -64,14 +64,16 @@ struct sGfRaceCar {
 
 // Object at 0x53e3c0: the race set-up.
 struct sGfRace {
-	int m_unk0x00;
-	int m_unk0x04;
-	int m_unk0x08;
-	int m_unk0x0c;
-	int m_unk0x10;
-	int m_unk0x14;
+	eGameType m_gameType;
+	int m_adventureMode;
+	eRaceType m_raceType;
+	int m_worldID;
+	int m_trackID;
+	int m_numberOfLaps;
 	int m_unk0x18; // number of players
-	int m_unk0x1c[3];
+	eViewportSetup m_viewportSetup;
+	float m_currentDifficulty;
+	int m_catchUp;
 	sGfRaceCar* m_unk0x28[4]; // 0x28
 	char m_unk0x38[0x1a70 - 0x38];
 	int m_unk0x1a70;          // 0x1a70

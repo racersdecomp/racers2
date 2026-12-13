@@ -8,6 +8,7 @@
 #include "carbuilderentry.h"
 #include "inputstate.h"
 #include "brickcreation.h"
+#include "renderer.h" // eVideoRAMScheme
 
 // The Game Manager (0x5543f8, size 0x9be0). The original has no separate variables inside it: what reads as a
 // global at 0x554450 - 0x55dfd4 is a member of gTheGameManager (same code: mov reg, [abs]). Never put a
@@ -21,6 +22,46 @@ enum eGameStateType {
 	tGSRace = 4,
 	tGSBattle = 5,
 	tGSBonus = 6
+};
+
+// PS2 enums of the race set-up (sRaceData) and the saved game (sGameData).
+enum eGameType {
+	tGameTypeInvalid = -1,
+	tGameTypeOnePlayer = 0,
+	tGameTypeSplitScreen = 1,
+	tGameTypeNetwork = 2
+};
+
+enum eRaceType {
+	tRaceTypeInvalid = -1,
+	tRaceTypeArcade = 0,
+	tRaceTypeQuickRace = 1,
+	tRaceTypeLeague = 2,
+	tRaceTypeBattle = 3,
+	tRaceTypeBonusGame = 4,
+	tRaceTypeTimeAttack = 5,
+	tRaceTypeAdventureRace = 6,
+	tRaceTypeFoyer = 7,
+	tRaceTypeDemo = 8
+};
+
+enum eViewportSetup {
+	tViewportSingle = 0,
+	tViewportHorizontal = 1,
+	tViewportVertical = 2
+};
+
+enum eLanguageType {
+	tLanguageDanish = 0,
+	tLanguageDutch = 1,
+	tLanguageEnglish = 2,
+	tLanguageAmerican = 3,
+	tLanguageFrench = 4,
+	tLanguageGerman = 5,
+	tLanguageItalian = 6,
+	tLanguageSpanish = 7,
+	tLanguageSwedish = 8,
+	NumLanguages = 9
 };
 
 class cGameManager;
@@ -306,14 +347,14 @@ struct sWideSlots {
 // cGameManager + 0x80ec; gpRaceData (0x53e3c0) points at it (other units read it through their own views).
 // SIZE 0x1af0
 struct sRaceData {
-	int m_gameType;                // 0x0000
+	eGameType m_gameType;          // 0x0000
 	int m_adventureMode;           // 0x0004
-	int m_raceType;                // 0x0008
+	eRaceType m_raceType;          // 0x0008
 	int m_worldID;                 // 0x000c
 	int m_trackID;                 // 0x0010
 	int m_numberOfLaps;            // 0x0014
 	int m_numberOfRacers;          // 0x0018
-	int m_viewportSetup;           // 0x001c
+	eViewportSetup m_viewportSetup; // 0x001c
 	float m_currentDifficulty;     // 0x0020
 	int m_catchUp;                 // 0x0024
 	int m_racers[8];               // 0x0028 cLegoRacer*
@@ -334,20 +375,20 @@ struct sGameData {
 	sControlSetup m_version;               // 0x130
 	int m_numberOfLapsPerTrack[25];                     // 0x15c
 	int m_numberOfRacers;                         // 0x1c0
-	int m_viewportSetup;                         // 0x1c4
+	eViewportSetup m_viewportSetup;              // 0x1c4
 	float m_musicVolume;                       // 0x1c8
 	float m_sFXVolume;                       // 0x1cc
 	int m_soundQuality;                         // 0x1d0
 	int m_catchUp;                         // 0x1d4
 	int m_rumbleOn;                         // 0x1d8
 	int m_unk0x1dc;                         // 0x1dc
-	int m_language;                         // 0x1e0
+	eLanguageType m_language;                // 0x1e0
 	sControllerConfig m_controllerMappings[2];        // 0x1e4
 	int m_detailLevel;                         // 0x33c
 	int m_imageQuality;                         // 0x340
 	int m_graphicsCompression;                         // 0x344
-	int m_vRAMSchemeGame;                         // 0x348
-	int m_vRAMSchemeSecondaries;                         // 0x34c
+	eVideoRAMScheme m_vRAMSchemeGame;            // 0x348
+	eVideoRAMScheme m_vRAMSchemeSecondaries;     // 0x34c
 	cTrackLockData m_trackLockData;                  // 0x350
 	cCarLockData m_carLockData;                 // 0x370
 	sWideSlots m_bestTimes;                  // 0x374
@@ -493,13 +534,13 @@ struct sGameSettings {
 	int m_unk0xa0;            // 0xa0
 	int m_unk0xa4;            // 0xa4
 	int m_unk0xa8[2];         // 0xa8 (per player)
-	int m_language;           // 0xb0
+	eLanguageType m_language; // 0xb0
 	sControllerConfig m_controllerMappings[2]; // 0xb4 (PS2 ControllerMappings)
 	int m_unk0x20c;           // 0x20c display mode (width, height, depth; frontend.cpp)
 	int m_unk0x210;           // 0x210
 	int m_unk0x214;           // 0x214
-	int m_unk0x218;           // 0x218
-	int m_unk0x21c;           // 0x21c
+	eVideoRAMScheme m_vRAMSchemeGame;           // 0x218
+	eVideoRAMScheme m_vRAMSchemeSecondaries;           // 0x21c
 	cTrackLockData m_unlocks;     // 0x220 (manager 0x350; w/g11 called it the input manager)
 	cCarLockData m_trackFlags; // 0x240 (manager 0x370)
 	char m_unk0x244[0x94c - 0x244]; // 0x244 (manager 0x374) the record table, see FUN_inline_Records (PS2 BestTimes)

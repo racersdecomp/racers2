@@ -68,20 +68,20 @@ int cAwardDisplay::IsAwardOn()
 	case 1:
 	case 2:
 	case 3:
-		return first.HasGoldenBrickRace(gpRaceData->m_unk0x0c, m_type + 1);
+		return first.HasGoldenBrickRace(gpRaceData->m_worldID, m_type + 1);
 	case 4:
 	case 5:
 	case 6:
-		return first.HasGoldenBrickHidden(gpRaceData->m_unk0x0c, m_type - 4);
+		return first.HasGoldenBrickHidden(gpRaceData->m_worldID, m_type - 4);
 	case 7:
 		break;
 	default:
 		return 0;
 	}
 
-	if (gpRaceData->m_unk0x0c == 4) {
+	if (gpRaceData->m_worldID == 4) {
 		return gTheGameManager.m_pStoryManager->m_unk0x1e00;
 	}
 
-	return gTheGameManager.m_pStoryManager->m_medals.AwardCarUpgradeForWorld(gpRaceData->m_unk0x0c);
+	return gTheGameManager.m_pStoryManager->m_medals.AwardCarUpgradeForWorld(gpRaceData->m_worldID);
 }

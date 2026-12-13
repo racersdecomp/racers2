@@ -64,7 +64,7 @@ int cBattleManager::UpdateObject(float p_dt)
 	case 0:
 		FUN_inline_GetFrameTimer()->ResetTimer(0);
 		gTheGameManager.ReinitialiseObjectsAndManagers();
-		if (gpRaceData->m_unk0x00 == 2) {
+		if (gpRaceData->m_gameType == tGameTypeNetwork) {
 			gpNetworkManager->SetBroadcastingControlData(1);
 		}
 
@@ -146,7 +146,7 @@ int cBattleManager::UpdateObject(float p_dt)
 				}
 			}
 
-			if (gpRaceData->m_unk0x00 != 2) {
+			if (gpRaceData->m_gameType != tGameTypeNetwork) {
 				float y = 0.25f;
 				if (m_slots[0].m_out != 0) {
 					y = 0.75f;
@@ -185,7 +185,7 @@ int cBattleManager::UpdateObject(float p_dt)
 		break;
 	case 4:
 		if (p_dt >= 5.0f) {
-			if (gpRaceData->m_unk0x00 == 2) {
+			if (gpRaceData->m_gameType == tGameTypeNetwork) {
 				if (FUN_inline_Session()->m_mode == 2) {
 					m_state = 7;
 					m_time = 0.0f;
@@ -296,7 +296,7 @@ void cBattleManager::EndBattle(int p_flag)
 
 	gTheGameManager.m_pSecondaryManager->m_pMessageBox->End();
 	gTheGameManager.m_pHUDManager->ClearAllHUDs();
-	if (gpRaceData->m_unk0x00 == 2) {
+	if (gpRaceData->m_gameType == tGameTypeNetwork) {
 		gpNetworkManager->SetBroadcastingControlData(0);
 	}
 

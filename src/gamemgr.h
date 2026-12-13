@@ -217,14 +217,14 @@ public:
 
 // A view of sGameState (terrain.h) as far as this unit uses it.
 struct sGmGameData {
-	int m_unk0x00;               // 0x00
-	int m_unk0x04;               // 0x04
-	int m_unk0x08;               // 0x08
-	int m_unk0x0c;               // 0x0c
-	int m_unk0x10;               // 0x10
-	int m_unk0x14;               // 0x14
+	eGameType m_gameType;               // 0x00
+	int m_adventureMode;               // 0x04
+	eRaceType m_raceType;               // 0x08
+	int m_worldID;               // 0x0c
+	int m_trackID;               // 0x10
+	int m_numberOfLaps;               // 0x14
 	int m_unk0x18;               // 0x18 number of players
-	int m_unk0x1c;               // 0x1c
+	eViewportSetup m_viewportSetup;               // 0x1c
 	float m_unk0x20;             // 0x20
 	char m_unk0x24[0x04];
 	cGmPlayer* m_unk0x28[8]; // 0x28

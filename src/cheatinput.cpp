@@ -243,7 +243,7 @@ void cLegoCheatDetector::CheckForCheatsActivated()
 // FUNCTION: LEGORACERS2 0x4178a0
 void cLegoCheatDetector::ActivateCheat(int p_cheat)
 {
-	if (gpRaceData->m_unk0x04 != 0 && gTheGameManager.m_pStoryManager->ActivateCheat(p_cheat) != 0) {
+	if (gpRaceData->m_adventureMode != 0 && gTheGameManager.m_pStoryManager->ActivateCheat(p_cheat) != 0) {
 		goto notify;
 	}
 	switch (p_cheat) {

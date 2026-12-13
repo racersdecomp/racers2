@@ -162,9 +162,9 @@ void cOverlayTextureManager::LoadHUDTextures(int p_owner)
 		TextureInfo[20].m_page = tex;
 		TextureInfo[20].FUN_00434b00();
 
-		if (gpRaceData->m_unk0x08 != 3) {
+		if (gpRaceData->m_raceType != tRaceTypeBattle) {
 			const char* name;
-			switch (gpRaceData->m_unk0x0c) {
+			switch (gpRaceData->m_worldID) {
 			case 1:
 				name = "arctic";
 				break;
@@ -182,7 +182,7 @@ void cOverlayTextureManager::LoadHUDTextures(int p_owner)
 			}
 
 			strcpy(g_unk0x56bfb0, name);
-			sprintf(g_unk0x56be90, "Game Data\\HUD\\Maps\\%s%d.tga", g_unk0x56bfb0, gpRaceData->m_unk0x10);
+			sprintf(g_unk0x56be90, "Game Data\\HUD\\Maps\\%s%d.tga", g_unk0x56bfb0, gpRaceData->m_trackID);
 		}
 		else {
 			sprintf(g_unk0x56be90, "Game Data\\HUD\\Bonus Games\\Map.tga");
@@ -687,28 +687,28 @@ void cOverlayTextureManager::LoadMenuTextures(int p_a)
 			SetTextureUVs(177, 0.0f, 1.0f, 1.0f, 0.0f);
 			const char* lang;
 			switch (gpGameData->m_language) {
-			case 0:
+			case tLanguageDanish:
 				lang = "Danish";
 				break;
-			case 1:
+			case tLanguageDutch:
 				lang = "Dutch";
 				break;
 			default:
 				lang = "English";
 				break;
-			case 4:
+			case tLanguageFrench:
 				lang = "French";
 				break;
-			case 5:
+			case tLanguageGerman:
 				lang = "German";
 				break;
-			case 6:
+			case tLanguageItalian:
 				lang = "Italian";
 				break;
-			case 7:
+			case tLanguageSpanish:
 				lang = "Spanish";
 				break;
-			case 8:
+			case tLanguageSwedish:
 				lang = "Swedish";
 			}
 			sFileName name;
@@ -1152,28 +1152,28 @@ void cOverlayTextureManager::LoadLoadingScreenTextures(int p_world)
 
 		const char* lang;
 		switch (gpGameData->m_language) {
-		case 0:
+		case tLanguageDanish:
 			lang = "Danish";
 			break;
-		case 1:
+		case tLanguageDutch:
 			lang = "Dutch";
 			break;
 		default:
 			lang = "English";
 			break;
-		case 4:
+		case tLanguageFrench:
 			lang = "French";
 			break;
-		case 5:
+		case tLanguageGerman:
 			lang = "German";
 			break;
-		case 6:
+		case tLanguageItalian:
 			lang = "Italian";
 			break;
-		case 7:
+		case tLanguageSpanish:
 			lang = "Spanish";
 			break;
-		case 8:
+		case tLanguageSwedish:
 			lang = "Swedish";
 		}
 		sprintf(name.m_name, "Game Data\\Frontend\\Frontend bits\\Loading Screens\\Loading languages\\Loading word %s.tga", lang);

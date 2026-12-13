@@ -381,7 +381,7 @@ void cReverbAreaManager::EnterArea(int p_index, cReverbArea* p_area)
 	if (m_current[p_index] != p_area) {
 		m_current[p_index] = p_area;
 
-		if (p_index == 0 && gpRaceData->m_unk0x00 != 1) {
+		if (p_index == 0 && gpRaceData->m_gameType != tGameTypeSplitScreen) {
 			m_currentEffect = p_area->m_effect;
 			cSoundInterface::GetSoundSystem(1)->MasterSetReverb(m_current[0]->m_unk0x58, m_current[0]->m_unk0x5c);
 		}
@@ -394,7 +394,7 @@ void cReverbAreaManager::LeaveArea(int p_index, int p_flag)
 	if (p_flag != 0 || m_current[p_index] != 0) {
 		m_current[p_index] = 0;
 
-		if (p_flag != 0 || (p_index == 0 && gpRaceData->m_unk0x00 != 1)) {
+		if (p_flag != 0 || (p_index == 0 && gpRaceData->m_gameType != tGameTypeSplitScreen)) {
 			m_currentEffect = m_defaultEffect;
 			cSoundInterface::GetSoundSystem(1)->MasterSetReverb(m_unk0x7c, m_unk0x80);
 		}

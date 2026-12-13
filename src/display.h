@@ -610,8 +610,8 @@ public:
 	virtual int UseHighResolutionTextures();                                          // 0x178: 0x4dc4c0
 	virtual void SetMirrored(int p_value);                              // 0x17c: 0x4ac0f0
 	virtual void SetLoadingTexture(int p_value);                              // 0x180: 0x4ac100
-	virtual int GetVideoRAMScheme();                                          // 0x184: 0x4ac110
-	virtual void SetVideoRAMScheme(int p_value);                              // 0x188: 0x4dc510
+	virtual eVideoRAMScheme GetVideoRAMScheme();                                          // 0x184: 0x4ac110
+	virtual void SetVideoRAMScheme(eVideoRAMScheme p_value);                              // 0x188: 0x4dc510
 	virtual int DegradeVideoRAMScheme();                                          // 0x18c: 0x4dc250
 	virtual int UsesShadowVolumes();                                          // 0x190: 0x4aeb70
 	virtual int GetTextureMemory();                                          // 0x194: 0x4aec60 (texture memory in MB)
@@ -701,7 +701,7 @@ public:
 	IDirect3DDevice8* m_device;                   // 0x07b0
 	int m_adapter;                                // 0x07b4 -1 = not chosen
 	D3DPRESENT_PARAMETERS m_presentParams;        // 0x07b8
-	int m_videoRAMScheme;                               // 0x07ec
+	eVideoRAMScheme m_videoRAMScheme;                   // 0x07ec
 	DWORD m_behaviorFlags;                        // 0x07f0 D3DCREATE_*
 	int m_fullscreen;                             // 0x07f4
 	D3DDISPLAYMODE m_mode;                        // 0x07f8

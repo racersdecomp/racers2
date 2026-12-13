@@ -31,23 +31,23 @@ void cGameManager::InitialiseGameData()
 	}
 
 	m_gameData.m_numberOfRacers = 1;
-	m_gameData.m_viewportSetup = 1;
+	m_gameData.m_viewportSetup = tViewportHorizontal;
 	m_gameData.m_musicVolume = 0.8f;
 	m_gameData.m_sFXVolume = 0.8f;
 	m_gameData.m_soundQuality = 1;
 	m_gameData.m_catchUp = 1;
 	m_gameData.m_rumbleOn = 0;
 	m_gameData.m_unk0x1dc = 0;
-	m_gameData.m_language = 2;
+	m_gameData.m_language = tLanguageEnglish;
 	if (cApplication::GetApp()->IsNTSCBuild()) {
-		m_gameData.m_language = 3;
+		m_gameData.m_language = tLanguageAmerican;
 	}
 
 	m_gameData.m_rumbleOn = 1;
 	m_gameData.m_unk0x1dc = 1;
 	int mode;
 	if (FUN_0040a540(0, &mode)) {
-		m_gameData.m_language = mode;
+		m_gameData.m_language = (eLanguageType) mode;
 	}
 
 	m_gameData.m_imageQuality = 8;
@@ -65,8 +65,8 @@ void cGameManager::InitialiseGameData()
 		speed = 0x2e;
 	}
 
-	m_gameData.m_vRAMSchemeGame = 0;
-	m_gameData.m_vRAMSchemeSecondaries = 0;
+	m_gameData.m_vRAMSchemeGame = tVRAMHighQuality;
+	m_gameData.m_vRAMSchemeSecondaries = tVRAMHighQuality;
 	m_gameData.m_detailLevel = ((speed - 10) / 4) + 1;
 
 	for (int j = 0; j < 2; j++) {
@@ -106,11 +106,11 @@ void cGameManager::InitialiseGameData()
 // FUNCTION: LEGORACERS2 0x40abc0
 void cGameManager::InitialiseRaceData()
 {
-	m_raceData.m_gameType = 0;
+	m_raceData.m_gameType = tGameTypeOnePlayer;
 	m_raceData.m_trackID = 1;
 	m_raceData.m_numberOfLaps = 1;
 	m_raceData.m_numberOfRacers = 1;
-	m_raceData.m_raceType = 0;
+	m_raceData.m_raceType = tRaceTypeArcade;
 	m_raceData.m_worldID = 0;
 	m_raceData.m_currentDifficulty = 1.0f;
 	m_raceData.m_catchUp = 0;
@@ -119,7 +119,7 @@ void cGameManager::InitialiseRaceData()
 	}
 
 	m_raceData.m_baseTerrain = 0;
-	m_raceData.m_viewportSetup = 0;
+	m_raceData.m_viewportSetup = tViewportSingle;
 	m_raceData.m_numLeagueRaces = 0;
 	m_raceData.m_currLeagueRace = 0;
 }

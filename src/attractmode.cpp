@@ -104,10 +104,10 @@ int cDemoManager::StateMenu(int p_a)
 void cDemoManager::StartDemoRace()
 {
 	sIdleDemo* demo = &Demos[m_demoIndex];
-	gpRaceData->m_unk0x0c = demo->m_unk0x00;
-	gpRaceData->m_unk0x10 = demo->m_unk0x04;
-	gpRaceData->m_unk0x08 = 8;
-	gpRaceData->m_unk0x00 = 0;
+	gpRaceData->m_worldID = demo->m_unk0x00;
+	gpRaceData->m_trackID = demo->m_unk0x04;
+	gpRaceData->m_raceType = tRaceTypeDemo;
+	gpRaceData->m_gameType = tGameTypeOnePlayer;
 	gTheGameManager.m_pSecondaryManager->StartTheRace(1);
 	gTheGameManager.m_pMenuManager->FinishMenu(1);
 	m_state = 2;

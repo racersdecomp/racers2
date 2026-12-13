@@ -26,7 +26,7 @@
 // FUNCTION: LEGORACERS2 0x40b4e0
 int cPauseDetector::UpdateObject(float p_dt)
 {
-	if (gpRaceData->m_unk0x00 == 2) {
+	if (gpRaceData->m_gameType == tGameTypeNetwork) {
 		return 0;
 	}
 
@@ -43,7 +43,7 @@ int cPauseDetector::UpdateObject(float p_dt)
 	switch (cGameManager::GetGameState()) {
 	case tGSRace:
 		if (gTheGameManager.m_pRaceManager->m_unk0x60 == 0 && gTheGameManager.m_pRaceManager->m_state >= 1 && gTheGameManager.m_pRaceManager->m_state <= 2 &&
-			gpRaceData->m_unk0x08 != 8) {
+			gpRaceData->m_raceType != tRaceTypeDemo) {
 			pause = 1;
 		}
 		break;

@@ -229,7 +229,7 @@ void cBonusGameManager::Begin(int p_flag)
 	m_pRacer->m_unk0xa8->SetCameraActive();
 	m_pRacer->FreezePlayer(1);
 
-	if (gpRaceData->m_unk0x04 != 0) {
+	if (gpRaceData->m_adventureMode != 0) {
 		const char* name = "bonus_intro_2";
 		if (p_flag == 0) {
 			name = "bonus_intro_1";
@@ -296,16 +296,16 @@ void cBonusGameManager::QuitBonus(int p_a)
 	gTheGameManager.m_pHUDManager->ClearAllHUDs();
 	gTheGameManager.DestroyTrack();
 
-	if (gpRaceData->m_unk0x04 == 0 || (p_a != 0 && m_state == 7)) {
+	if (gpRaceData->m_adventureMode == 0 || (p_a != 0 && m_state == 7)) {
 		gTheGameManager.m_gameState = tGSDestroyWorld;
 		gTheGameManager.m_waiting = 0;
 		m_state = 8;
 		return;
 	}
 
-	gpRaceData->m_unk0x08 = 7;
+	gpRaceData->m_raceType = tRaceTypeFoyer;
 	FUN_inline_Unk554470()->SetRaceData();
-	int pending = gpRaceData->m_unk0x0c;
+	int pending = gpRaceData->m_worldID;
 	gTheGameManager.m_gameState = tGSDestroyWorld;
 	gTheGameManager.m_waiting = 0;
 	gTheGameManager.m_nextWorld = pending;
@@ -475,7 +475,7 @@ void cBonusGameManager::DropAllPickups()
 int cBonusGameManager::UpdateScoreHUDItems()
 {
 	int result = 0;
-	sBonusRecord* record = (sBonusRecord*) gpGameData->FUN_inline_Records()->GetBestBonusTime(gpRaceData->m_unk0x0c, m_difficulty);
+	sBonusRecord* record = (sBonusRecord*) gpGameData->FUN_inline_Records()->GetBestBonusTime(gpRaceData->m_worldID, m_difficulty);
 	int bits = *(int*) &record->m_unk0x14;
 	float time = *(float*) &bits;
 	float limit = m_startTime - m_gameTimer;
@@ -485,7 +485,7 @@ int cBonusGameManager::UpdateScoreHUDItems()
 		result = 1;
 		copy.m_name = gpGameData->m_controls.m_names[0];
 		copy.m_unk0x14 = limit;
-		gpGameData->FUN_inline_Records()->SetBestRaceTime(gpRaceData->m_unk0x0c, m_difficulty, (const sTableEntry*) &copy);
+		gpGameData->FUN_inline_Records()->SetBestRaceTime(gpRaceData->m_worldID, m_difficulty, (const sTableEntry*) &copy);
 	}
 	return result;
 }
@@ -519,7 +519,7 @@ int cBonusGameManager::StateEndPause(float p_time)
 	}
 
 	m_pScript = 0;
-	if (gpRaceData->m_unk0x04 != 0) {
+	if (gpRaceData->m_adventureMode != 0) {
 		if (m_bSuccess != 0) {
 			m_bBonusAwarded = gTheGameManager.m_pStoryManager->NotifyBonusGameWon();
 			if (m_bBonusAwarded != 0) {

@@ -100,7 +100,7 @@ void cWeaponPickup::InitialiseObject()
 	m_unk0xbc = zero;
 	m_unk0xc4 = (float) zero;
 	m_unk0xc8 = (float) zero;
-	if (gpRaceData->m_unk0x08 == 5) {
+	if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
 		SetStatus(zero);
 	}
 	else {

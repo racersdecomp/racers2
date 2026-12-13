@@ -182,8 +182,8 @@ void cSecondaryBackGroundManager::ClearBackGround()
 int cSecondaryBackGroundManager::GetNextMenuBackGround()
 {
 	int state = gTheGameManager.m_pMenuManager->m_target;
-	if (gpRaceData->m_unk0x00 != 1 || state == 1) {
-		if (gpRaceData->m_unk0x04 != 0) {
+	if (gpRaceData->m_gameType != tGameTypeSplitScreen || state == 1) {
+		if (gpRaceData->m_adventureMode != 0) {
 			return 1;
 		}
 	} else {
@@ -256,15 +256,15 @@ int cSecondaryBackGroundManager::GetNextMenuBackGround()
 	case 32:
 	case 33:
 	case 34:
-		switch (gpRaceData->m_unk0x08) {
-		case 0:
-		case 2:
+		switch (gpRaceData->m_raceType) {
+		case tRaceTypeArcade:
+		case tRaceTypeLeague:
 			return 0;
-		case 5:
-		case -1:
+		case tRaceTypeTimeAttack:
+		case tRaceTypeInvalid:
 			return 2;
-		case 4:
-		case 3:
+		case tRaceTypeBonusGame:
+		case tRaceTypeBattle:
 			return 3;
 		}
 		return -1;

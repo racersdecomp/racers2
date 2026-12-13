@@ -198,7 +198,7 @@ void cStartLights::SetupLights()
 
 	int tex = m_owner->m_unk0xb0;
 	sUnk0x53e3c0* game = gpRaceData;
-	if (game->m_unk0x0c == 3 && game->m_unk0x10 == 5) {
+	if (game->m_worldID == 3 && game->m_trackID == 5) {
 		ofs = Vector(0.0f, 2.4f, -1.3f);
 	}
 
@@ -795,13 +795,13 @@ int cStartOfRace::GetStartOfRaceScript()
 		return (int) cEventList::GetEventList(buf);
 	}
 
-	switch (gpRaceData->m_unk0x08) {
-	case 6:
-		if (gpRaceData->m_unk0x10 == 5) {
+	switch (gpRaceData->m_raceType) {
+	case tRaceTypeAdventureRace:
+		if (gpRaceData->m_trackID == 5) {
 			// The save game is fetched before the argument is evaluated (a pointer value, as an accessor
 			// returns one): the game pointer is then live across the ecx load and cannot share it.
 			cStoryManager* save = gTheGameManager.m_pStoryManager;
-			if (save->HasBossBeenDefeated(gpRaceData->m_unk0x0c) == 0) {
+			if (save->HasBossBeenDefeated(gpRaceData->m_worldID) == 0) {
 				return (int) cEventList::GetEventList("boss_intro");
 			}
 		}
@@ -809,7 +809,7 @@ int cStartOfRace::GetStartOfRaceScript()
 			return (int) cEventList::GetEventList("standard_intro");
 		}
 		break;
-	case 8:
+	case tRaceTypeDemo:
 		return (int) cEventList::GetEventList("demo_intro");
 	}
 

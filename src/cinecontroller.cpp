@@ -23,7 +23,7 @@ cCinematicGameInterfaceLR2::cCinematicGameInterfaceLR2()
 // FUNCTION: LEGORACERS2 0x45c360
 int cCinematicGameInterfaceLR2::GetNumViewports()
 {
-	return gpRaceData->m_unk0x00 == 1 ? 2 : 1;
+	return gpRaceData->m_gameType == tGameTypeSplitScreen ? 2 : 1;
 }
 
 // FUNCTION: LEGORACERS2 0x45c370
