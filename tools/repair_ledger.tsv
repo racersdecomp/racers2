@@ -423,3 +423,4 @@
 0x4e2850	cMaterialList::FUN_004e2850	97.40	100	w/hsolve2 2026-12-12	G10 repair: RewindFrameID +2 on atomphysics.h + renderstate TEMP-HEADER-PAD 4 = D 6 (class E)	full cmp.sh vs d5dffcc5
 0x486c60	cWeaponNemesis::InitialiseObject	98.88	96.65	w/hsolve2 2026-12-12	$S counter +5 in tornado.cpp (RewindFrameID + 4 replay-checker statics); .bss guard order (D35/D10)	repair: observe tornado at other S (s10system --observe), no tornado pad exists
 0x4882e0	cWeaponNemesis::Render	94.12	92.89	w/hsolve2 2026-12-12	same $S +5 shift	same
+0x4d5720	cOcclusionDeterminer::IsPolygonBackFacing	100	100*	w/obo19 2026-12-12	inline sVec3Cross body now exact for 0x4d5be0; one commutative product flips in the inlined copies	384+ paren/name/decl-order forms of both bodies: none has both exact
