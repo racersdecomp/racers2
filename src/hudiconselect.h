@@ -24,7 +24,7 @@ public:
 	cMiniFigSelect();                                            // 0x42c410
 
 	virtual void FindMenuItemBounds();                                 // 0x42c910 slot 0
-	virtual void Initialise(cFont* p_font) { m_font = p_font; }      // 0x416b80 slot 1 (inline)
+	virtual void Initialise(cFont* p_font); // slot 1: out of line (PS2)
 	virtual void ShutDown();                                 // 0x42c4b0 slot 2
 	virtual void End();                                 // 0x42c7a0 slot 3
 	virtual int Update(int& p_out, const sEdgeControlData& p_a);               // 0x42c6d0 slot 4

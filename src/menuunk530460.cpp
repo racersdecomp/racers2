@@ -404,3 +404,14 @@ void cLobbyDetailsDisplay::FindMenuItemBounds()
 		break;
 	}
 }
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLobbyDetailsDisplay::ShutDown()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cLobbyDetailsDisplay::Initialise(cFont* p_font)
+{
+	m_font = p_font;
+}

@@ -152,3 +152,14 @@ void cPostRaceInfo::FindMenuItemBounds()
 		i--;
 	} while (i);
 }
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cPostRaceInfo::ShutDown()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cPostRaceInfo::Initialise(cFont* p_font)
+{
+	m_font = p_font;
+}

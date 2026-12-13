@@ -25,9 +25,8 @@ public:
 	void GetMouseActiveChar(int& p_row, int& p_col, const cMouseControl* p_cursor);                  // key under the pointer
 
 	virtual void FindMenuItemBounds();                                              // 0x425610: bounds
-	virtual void Initialise(cFont* p_font) { m_font = p_font; }             // 0x416b80
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void ShutDown() {}                                            // 0x479030
+	virtual void Initialise(cFont* p_font); // slot 1: out of line (PS2)
+	virtual void ShutDown(); // slot 2: out of line empty (PS2)
 	virtual void End();                                              // 0x424b10: shut down
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input);   // 0x424d70
 	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);       // 0x425560: clip

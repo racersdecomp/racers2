@@ -850,3 +850,14 @@ void cNameEntry::FindMenuItemBounds()
 		}
 	}
 }
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cNameEntry::ShutDown()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cNameEntry::Initialise(cFont* p_font)
+{
+	m_font = p_font;
+}

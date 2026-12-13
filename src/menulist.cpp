@@ -381,3 +381,8 @@ void cLeagueTracks::SetNewPosition(const sVec2& p_pos)
 	SetTrackStrings();
 	FindMenuItemBounds();
 }
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLeagueTracks::ShutDown()
+{
+}

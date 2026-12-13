@@ -1524,3 +1524,33 @@ void cStringSelect::Initialise(cFont* p_font)
 {
 	m_font = p_font;
 }
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cStringSelect::ShutDown()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cDial::ShutDown()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cSlider::ShutDown()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cYesNo::ShutDown()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cNumberSelect::ShutDown()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cOnOff::ShutDown()
+{
+}

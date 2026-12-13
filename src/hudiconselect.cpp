@@ -330,3 +330,9 @@ void cMiniFigSelect::SetUpViewPort(const sHudVec2& p_pos, const sHudVec2& p_size
 		}
 	}
 }
+
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cMiniFigSelect::Initialise(cFont* p_font)
+{
+	m_font = p_font;
+}

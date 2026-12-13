@@ -104,8 +104,7 @@ public:
 
 	virtual void FindMenuItemBounds();                                   // 0x41a170
 	virtual void Initialise(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void ShutDown() {}                                 // 0x479030
+	virtual void ShutDown(); // slot 2: out of line empty (PS2)
 	virtual void End();                                   // 0x419fa0
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x419ff0
 	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);     // 0x41a120
@@ -134,8 +133,7 @@ public:
 
 	virtual void FindMenuItemBounds();                                   // 0x41aab0
 	virtual void Initialise(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void ShutDown() {}                                 // 0x479030
+	virtual void ShutDown(); // slot 2: out of line empty (PS2)
 	virtual void End();                                   // 0x41a760
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x41a810
 	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);     // 0x41aa50
@@ -163,8 +161,7 @@ public:
 
 	virtual void FindMenuItemBounds();                                   // 0x41b000
 	virtual void Initialise(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void ShutDown() {}                                 // 0x479030
+	virtual void ShutDown(); // slot 2: out of line empty (PS2)
 	virtual void End();                                   // 0x41ae40
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x41ae70
 	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);     // 0x41afd0
@@ -187,8 +184,7 @@ public:
 
 	virtual void FindMenuItemBounds();                                   // 0x41b780
 	virtual void Initialise(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void ShutDown() {}                                 // 0x479030
+	virtual void ShutDown(); // slot 2: out of line empty (PS2)
 	virtual void End();                                   // 0x41b510
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x41b550
 	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);     // 0x41b740
@@ -210,8 +206,7 @@ public:
 
 	virtual void FindMenuItemBounds();                                   // 0x41bae0
 	virtual void Initialise(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void ShutDown() {}                                 // 0x479030
+	virtual void ShutDown(); // slot 2: out of line empty (PS2)
 	virtual void End();                                   // 0x41ba00
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x41ba30
 	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);     // 0x41bab0
@@ -236,8 +231,7 @@ public:
 
 	virtual void FindMenuItemBounds();                                   // 0x41bef0
 	virtual void Initialise(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void ShutDown() {}                                 // 0x479030
+	virtual void ShutDown(); // slot 2: out of line empty (PS2)
 	virtual void End();                                   // 0x41be00
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x41be30
 	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);     // 0x41bec0

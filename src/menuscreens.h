@@ -25,9 +25,8 @@ public:
 	void Begin(int p_id, const sVec2& p_pos);
 
 	virtual void FindMenuItemBounds();                                   // 0x4266d0: bounds
-	virtual void Initialise(cFont* p_font) { m_font = p_font; }  // 0x416b80
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void ShutDown() {}                                 // 0x479030
+	virtual void Initialise(cFont* p_font); // slot 1: out of line (PS2)
+	virtual void ShutDown(); // slot 2: out of line empty (PS2)
 	virtual void End();                                   // 0x426660: shut down
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input) { return 0; } // 0x4038f0
@@ -49,9 +48,8 @@ public:
 	void FindRaceDetailsTabBounds(sVec2& p_min, sVec2& p_max);                // bounds of the texts
 
 	virtual void FindMenuItemBounds();                                   // 0x426330: bounds
-	virtual void Initialise(cFont* p_font) { m_font = p_font; }  // 0x416b80
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void ShutDown() {}                                 // 0x479030
+	virtual void Initialise(cFont* p_font); // slot 1: out of line (PS2)
+	virtual void ShutDown(); // slot 2: out of line empty (PS2)
 	virtual void End();                                   // 0x425d70: shut down
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x425dc0
 
