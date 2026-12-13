@@ -20,14 +20,14 @@ static const float c_mechTau = c_mechPi * 2.0f;
 // header declarations move the counter.
 // FRAGILE: the pad size also decides a symbol-count tie (G10) in 0x446790 (100 vs 100*), so it must be re-picked
 // when the headers mech.cpp includes change: size = n - 105 with n in 146 147 152 153 187 193 (guard bucket), then
-// keep one that gives exact 100 (32 now; the PS2 class statics added by bss8 replaced 5 pads, hsolve2's 5 more:
+// keep one that gives exact 100 (30 now, hsolve3: INV_INTERPOLATE_TIME + scAABBtree::TriList replaced 2; the PS2 class statics added by bss8 replaced 5 pads, hsolve2's 5 more:
 // RewindFrameID and the 4 cGeneralMobileReplayChecker statics). TEMP-HEADER-PAD row in
 // tools/header_pads.tsv.
 struct sMechGuardPad {
 	static int s_pad00, s_pad01, s_pad02, s_pad03, s_pad04, s_pad05, s_pad06, s_pad07;
 	static int s_pad08, s_pad09, s_pad10, s_pad11, s_pad12, s_pad13, s_pad14, s_pad15;
 	static int s_pad16, s_pad17, s_pad18, s_pad19, s_pad20, s_pad21, s_pad22, s_pad23;
-	static int s_pad24, s_pad25, s_pad26, s_pad27, s_pad28, s_pad29, s_pad30, s_pad31;
+	static int s_pad24, s_pad25, s_pad26, s_pad27, s_pad28, s_pad29;
 };
 
 // The mech's movement modes (m_unk0xdc; ChangeMechMode, PS2).
