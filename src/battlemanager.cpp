@@ -326,7 +326,7 @@ void cBattleManager::RestartBattle()
 void cBattleManager::QuitBattle()
 {
 	EndBattle(1);
-	g_unk0x554450 = 2;
+	g_unk0x554450 = tGSDestroyWorld;
 	g_unk0x554454 = 0;
 }
 

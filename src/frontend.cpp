@@ -1982,7 +1982,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		m_texts[0]->SetText(id, 0, 0);
 		int row;
-		if (g_unk0x554450 != 0) {
+		if (g_unk0x554450 != tGSSecondaries) {
 			row = 7;
 		} else {
 			row = 8;

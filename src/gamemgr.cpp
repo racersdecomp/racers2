@@ -116,7 +116,7 @@ sFileName LocalisationFileRootName = sFileName("Game Data\\Text\\Lego Strings");
 
 // FUNCTION: LEGORACERS2 0x406fa0
 cGameManager::cGameManager(sInitCObject* p_desc)
-	: cObject(9, (sObjectDesc*) p_desc, 0), m_gameState(0), m_waiting(0), m_nextWorld(-1), m_initialisedOK(0), m_bootVideosPlayed(0), m_pPauseDetector(0),
+	: cObject(9, (sObjectDesc*) p_desc, 0), m_gameState(tGSSecondaries), m_waiting(0), m_nextWorld(-1), m_initialisedOK(0), m_bootVideosPlayed(0), m_pPauseDetector(0),
 	  m_pPauseController(0), m_pLocalisationStringsManager(0), m_pSecondaryManager(0), m_pRaceManager(0), m_pBattleManager(0), m_pFoyerManager(0), m_pHUDManager(0),
 	  m_pStoryManager(0), m_pOverlayTextureManager(0), m_pTextBoxManager(0), m_pNPCTextManager(0), m_pBodypartManager(0), m_pUniqueBlocksManager(0), m_pEffectsManager(0),
 	  m_pWeaponsManager(0), m_pMenuManager(0), m_pSpecialCharManager(0), m_pNetControl(0), m_pBonusGameManager(0), m_pKillSphereSupervisor(0), m_pReverbAreaManager(0),
@@ -494,7 +494,7 @@ int cGameManager::UpdateObject(float p_time)
 	}
 
 	switch (m_gameState) {
-	case 0:
+	case tGSSecondaries:
 		if (m_waiting == 0) {
 			m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(0, 0);
 			m_pSecondaryManager->Begin();
@@ -502,7 +502,7 @@ int cGameManager::UpdateObject(float p_time)
 		}
 
 		break;
-	case 1: {
+	case tGSLoadWorld: {
 		int ok = 1;
 		if (m_pSecondaryManager->m_frontEndStarted) {
 			ok = m_pSecondaryManager->DoCDCheck(1);
@@ -518,26 +518,26 @@ int cGameManager::UpdateObject(float p_time)
 
 		m_pSecondaryManager->SetRaceData();
 		if (FUN_004b4a60("/foyer")) {
-			m_gameState = 3;
+			m_gameState = tGSFoyer;
 		}
 		else {
 			if (FUN_004b4a60("/track")) {
 				g_gmData->m_unk0x10 = FUN_004b4b30("/track");
 			}
 
-			int mode;
+			eGameStateType mode;
 			switch (g_gmData->m_unk0x08) {
 			case 7:
-				mode = 3;
+				mode = tGSFoyer;
 				break;
 			case 4:
-				mode = 6;
+				mode = tGSBonus;
 				break;
 			case 3:
-				mode = 5;
+				mode = tGSBattle;
 				break;
 			default:
-				mode = 4;
+				mode = tGSRace;
 				break;
 			}
 
@@ -551,7 +551,7 @@ int cGameManager::UpdateObject(float p_time)
 		gpControlInterface->m_unk0x68 = option;
 		break;
 	}
-	case 2: {
+	case tGSDestroyWorld: {
 		if (!m_pSecondaryManager->DoCDCheck(1)) {
 			break;
 		}
@@ -561,11 +561,11 @@ int cGameManager::UpdateObject(float p_time)
 		if (next >= 0 && next < 5) {
 			g_gmData->m_unk0x0c = next;
 			m_nextWorld = -1;
-			m_gameState = 1;
+			m_gameState = tGSLoadWorld;
 			m_waiting = 0;
 		}
 		else {
-			m_gameState = 0;
+			m_gameState = tGSSecondaries;
 			m_waiting = 0;
 			gpRenderer->SetMirrored(0);
 			gpControlInterface->m_unk0x68 = 0;
@@ -951,7 +951,7 @@ void cGameManager::CreateCameras()
 		CreateCamera(2, sViewport(0, 0, fullWidth, fullHeight), 0, 0);
 		break;
 	}
-	case 2: {
+	case tGSDestroyWorld: {
 		int half = (unsigned int) gpDisplayChars->m_width >> 1;
 		int height = gpDisplayChars->m_height;
 		CreateCamera(0, sViewport(0, 0, half, height), 1, 1);
@@ -984,7 +984,7 @@ void cGameManager::ResetCameraViewports()
 		m_pCameras[2]->SetDimensions(sViewport(0, 0, fullWidth, fullHeight));
 		break;
 	}
-	case 2: {
+	case tGSDestroyWorld: {
 		int half = (unsigned int) gpDisplayChars->m_width >> 1;
 		int height = gpDisplayChars->m_height;
 		m_pCameras[0]->SetDimensions(sViewport(0, 0, half, height));
@@ -1125,7 +1125,7 @@ void cGameManager::LoadTrack()
 	random->m_unk0x44 = intGen.m_seed;
 	random->m_unk0x48 = 0;
 
-	if (m_gameState == 4) {
+	if (m_gameState == tGSRace) {
 		sInitCObject raceDesc = FUN_inline_ManagerDesc(2, String24("Race Manager"), String24(g_unk0x553888));
 		m_pRaceManager = new cGmObj0x7c(&raceDesc);
 		m_pRaceManager->m_flags.m_bit22 = 1;
@@ -1139,13 +1139,13 @@ void cGameManager::LoadTrack()
 	m_pLoadingScreensManager->Update(0);
 
 	char name[0x14]; // not cleared, as in the original (set for modes 4, 5 and 6)
-	if (m_gameState == 4) {
+	if (m_gameState == tGSRace) {
 		sprintf(name, "Track %d", g_gmData->m_unk0x10);
 	}
-	else if (m_gameState == 5) {
+	else if (m_gameState == tGSBattle) {
 		sprintf(name, "Battle");
 	}
-	else if (m_gameState == 6) {
+	else if (m_gameState == tGSBonus) {
 		sprintf(name, "Bonus");
 	}
 
@@ -1155,7 +1155,7 @@ void cGameManager::LoadTrack()
 	m_pWorld->InitialiseGameObjects(0.25f, 0.85f);
 
 	sGmHudDesc hudDesc(sInitCObject(sObjectFlags(2), &String24("HUD Manager"), &String24(g_unk0x553888)), 0);
-	if (m_gameState == 6) {
+	if (m_gameState == tGSBonus) {
 		hudDesc.m_mode = 1;
 	}
 	m_pHUDManager = new cHUDManager((sObjectDesc*) &hudDesc);
@@ -1165,9 +1165,9 @@ void cGameManager::LoadTrack()
 	m_pLoadingScreensManager->FUN_00502a10(0.9f);
 	m_pLoadingScreensManager->Update(0);
 
-	if (m_gameState != 5) {
+	if (m_gameState != tGSBattle) {
 		String24 aiName("AI Supervisor Bonus");
-		if (m_gameState == 4) {
+		if (m_gameState == tGSRace) {
 			sprintf(aiName.m_name, "AI Supervisor Track %d", g_gmData->m_unk0x10);
 		}
 
@@ -1177,7 +1177,7 @@ void cGameManager::LoadTrack()
 		}
 	}
 
-	if (m_gameState == 4) {
+	if (m_gameState == tGSRace) {
 		String24 cpName;
 		sprintf(cpName.m_name, "CP Supervisor Track %d", g_gmData->m_unk0x10);
 		cGmCpSupervisor* cp = (cGmCpSupervisor*) cObject::GetcObject(cpName, 1, 0);
@@ -1245,7 +1245,7 @@ void cGameManager::LoadTrack()
 
 	ResetCameraViewports();
 	gpGameData->m_unk0x218 = gpRenderer->GetVideoRAMScheme();
-	if (m_gameState == 4) {
+	if (m_gameState == tGSRace) {
 		m_pRaceManager->LoadSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr();
 	}
 
@@ -1281,10 +1281,10 @@ void cGameManager::DestroyTrack()
 	m_pHUDManager = 0;
 	m_pWorld->ShutdownGameObjects();
 
-	if (m_gameState == 4) {
+	if (m_gameState == tGSRace) {
 		sprintf(name, "Track %d", g_gmData->m_unk0x10);
 	}
-	else if (m_gameState == 5) {
+	else if (m_gameState == tGSBattle) {
 		sprintf(name, "Battle");
 	}
 	else {

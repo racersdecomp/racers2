@@ -346,7 +346,7 @@ int cFoyerManager::UpdateObject(float p_time)
 		gpRaceData->m_unk0x08 = 6;
 		FUN_inline_Unk554470()->SetRaceData();
 		int next = gpRaceData->m_unk0x0c;
-		g_unk0x554450 = 2;
+		g_unk0x554450 = tGSDestroyWorld;
 		g_unk0x554454 = 0;
 		g_unk0x554458 = next;
 		return 1;
@@ -361,7 +361,7 @@ int cFoyerManager::UpdateObject(float p_time)
 		gpRaceData->m_unk0x08 = 4;
 		FUN_inline_Unk554470()->SetRaceData();
 		int next = gpRaceData->m_unk0x0c;
-		g_unk0x554450 = 2;
+		g_unk0x554450 = tGSDestroyWorld;
 		g_unk0x554454 = 0;
 		g_unk0x554458 = next;
 		return 1;
@@ -379,13 +379,13 @@ int cFoyerManager::UpdateObject(float p_time)
 	case 8:
 		EndFoyer();
 		if (m_unk0xe4 == 0 && m_unk0xe8 == 0) {
-			g_unk0x554450 = 2;
+			g_unk0x554450 = tGSDestroyWorld;
 			g_unk0x554454 = 0;
 			return 1;
 		}
 
 		int next = gpRaceData->m_unk0x0c;
-		g_unk0x554450 = 2;
+		g_unk0x554450 = tGSDestroyWorld;
 		g_unk0x554454 = 0;
 		g_unk0x554458 = next;
 	}

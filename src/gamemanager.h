@@ -382,7 +382,7 @@ public:
 	void SetShieldAnimator(class cRenderObject* p_model, float p_a);
 	void AddToShieldAnimator(class cRenderObject* p_model, float p_a);
 
-	int m_gameState;               // 0x58
+	eGameStateType m_gameState;    // 0x58 PS2 GameState
 	int m_waiting;               // 0x5c
 	int m_nextWorld;               // 0x60
 	int m_initialisedOK;               // 0x64

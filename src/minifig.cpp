@@ -1031,7 +1031,7 @@ void cLegoMiniFig::ModeInitStanding()
 void cLegoMiniFig::ModeStanding(float p_time)
 {
 	PositionFigHead();
-	if (g_unk0x554450 == 6) {
+	if (g_unk0x554450 == tGSBonus) {
 		cMiniFigTable* manager = FUN_inline_MiniFigTable();
 		int value = FUN_inline_MiniFigGame()->m_unk0xf8;
 		if (manager->m_unk0x0c == 0 && m_unk0x5c == 0) {
@@ -1046,14 +1046,14 @@ void cLegoMiniFig::ModeStanding(float p_time)
 void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 {
 	m_unk0x64->HeadOverride(0);
-	if (g_unk0x554450 == 3) {
+	if (g_unk0x554450 == tGSFoyer) {
 		Vector target;
 		if (g_unk0x55447c->GetTargetPos(target)) {
 			m_unk0x64->FUN_inline_SetHeadTarget(target);
 			m_unk0x64->HeadOverride(1);
 		}
 	}
-	else if (g_unk0x554450 == 4) {
+	else if (g_unk0x554450 == tGSRace) {
 		sCarLink* link = (sCarLink*) m_unk0x5c->m_unk0x120;
 		if (link) {
 			int index = link->m_unk0x14;

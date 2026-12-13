@@ -614,7 +614,7 @@ int cStoryManager::DoINeedToPlayTheCredits() const
 	if (gpRaceData->m_unk0x10 != 5) {
 		return 0;
 	}
-	if (g_unk0x554450 != 4) {
+	if (g_unk0x554450 != tGSRace) {
 		return 0;
 	}
 	sProgressUnk70* progress = g_unk0x554474->m_unk0x70;
@@ -631,7 +631,7 @@ void cStoryManager::NotifySecondariesHaveFinished()
 	case 0:
 		m_unk0x1de8 = -1;
 		gpRaceData->m_unk0x08 = 7;
-		g_unk0x554450 = 1;
+		g_unk0x554450 = tGSLoadWorld;
 		g_unk0x554454 = 0;
 		break;
 	case 1: {
@@ -644,14 +644,14 @@ void cStoryManager::NotifySecondariesHaveFinished()
 		}
 		m_unk0x1de8 = -1;
 		gpRaceData->m_unk0x08 = 7;
-		g_unk0x554450 = 1;
+		g_unk0x554450 = tGSLoadWorld;
 		g_unk0x554454 = 0;
 		break;
 	}
 	case 2:
 		m_unk0x1de8 = -1;
 		gpRaceData->m_unk0x08 = 7;
-		g_unk0x554450 = 1;
+		g_unk0x554450 = tGSLoadWorld;
 		g_unk0x554454 = 0;
 		break;
 	case 3:
@@ -837,7 +837,7 @@ void cStoryManager::TeleportToWorld(int p_world)
 	m_unk0x1de0 = p_world;
 	if (p_world != 0) {
 		const char* movie = g_progressMovies[p_world];
-		g_unk0x554450 = 2;
+		g_unk0x554450 = tGSDestroyWorld;
 		g_unk0x554454 = 0;
 		g_unk0x554470->SetVideoToPlay(movie);
 		if (m_raceBits.HasWorldBeenVisited(p_world)) {
@@ -848,7 +848,7 @@ void cStoryManager::TeleportToWorld(int p_world)
 	} else {
 		m_unk0x1de8 = -1;
 		gpRaceData->m_unk0x08 = 7;
-		g_unk0x554450 = 2;
+		g_unk0x554450 = tGSDestroyWorld;
 		g_unk0x554454 = 0;
 		g_unk0x554458 = 0;
 	}

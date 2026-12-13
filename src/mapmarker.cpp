@@ -106,7 +106,7 @@ void cHUDManager::CalcMapParameters()
 	float ratio = lenAB / lenBC;
 
 	sVec2* size;
-	if (g_unk0x554450 != 5) {
+	if (g_unk0x554450 != tGSBattle) {
 		size = m_positions.GetHUDPosition(0xf);
 	}
 	else {
@@ -183,7 +183,7 @@ static inline sVec2* FUN_inline_HUDPos(cHUDManager* p_manager, int p_id)
 // FUNCTION: LEGORACERS2 0x42d6e0
 void cHUD::UpdateMap()
 {
-	if (g_unk0x554450 != 5) {
+	if (g_unk0x554450 != tGSBattle) {
 		cCheckPointSupervisor* supervisor = g_unk0x554474->m_unk0x64;
 		for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
 			cOverlay* dot = m_sprites[0x12 + i];

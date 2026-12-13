@@ -70,7 +70,7 @@ int cDemoManager::StateCountdown(float p_dt)
 // FUNCTION: LEGORACERS2 0x406bb0
 int cDemoManager::StateActive(float p_dt)
 {
-	if (g_unk0x554450 != 4) {
+	if (g_unk0x554450 != tGSRace) {
 		return 0;
 	}
 

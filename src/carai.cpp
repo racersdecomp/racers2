@@ -315,7 +315,7 @@ int cCarAIObject::UpdateObject(float p_time)
 			flags = AT(unsigned int, ((cLegoCar*) m_car)->m_unk0x1bc, 0xd8) & 4;
 		}
 		if (mode == 4 && !flags) {
-			if (g_unk0x554450 != 4) {
+			if (g_unk0x554450 != tGSRace) {
 				Matrix* matrix = m_car->GetMatrix();
 				// Matrix column 1, element by element (like `facing` below).
 				Vector up;
@@ -395,7 +395,7 @@ int cCarAIObject::UpdateObject(float p_time)
 		PerceiveEnvironment();
 	}
 	if (F(int, 0x1f8) == 9) {
-		if (g_unk0x554450 == 4) {
+		if (g_unk0x554450 == tGSRace) {
 			CheckpointTest(m_unk0x2d4);
 		}
 		m_unk0x2d4 = 0.0f;
@@ -532,7 +532,7 @@ int cCarAIObject::UpdateObject(float p_time)
 	else {
 		m_input.SetBit3(0);
 	}
-	if (g_unk0x554450 == 4 && FUN_inline_AIMode()->m_unk0x64 != 0) {
+	if (g_unk0x554450 == tGSRace && FUN_inline_AIMode()->m_unk0x64 != 0) {
 		char* record = FUN_inline_CarRecord((char*) FUN_inline_AIMode()->m_unk0x64, m_car);
 		if (record != 0 && AT(int, record, 0x2c) > AT(int, record, 0x30)) {
 			F(int, 0x218) = 0;
@@ -1239,7 +1239,7 @@ int cCarAIObject::DoPowerupCollect()
 void cCarAIObject::IAmStuckHelpMe()
 {
 	int mode = FUN_inline_AIMode()->m_unk0x58;
-	if (g_unk0x554450 == 4 && m_supervisor->m_count > 0 && m_section != 0 && mode >= 2 && mode <= 6) {
+	if (g_unk0x554450 == tGSRace && m_supervisor->m_count > 0 && m_section != 0 && mode >= 2 && mode <= 6) {
 		sAIQuadRec* node = &m_section->m_quads[m_quad];
 		m_savedPos = node->m_pos;
 		m_savedPos.m_y += 2.0f;
@@ -1284,7 +1284,7 @@ void cCarAIObject::PinkMe()
 {
 	Vector position;
 	Quaternion rotation;
-	if (g_unk0x554450 == 4 && m_unk0x318 == 0) {
+	if (g_unk0x554450 == tGSRace && m_unk0x318 == 0) {
 		if (F(int, 0x218) != 0) {
 			position = F(Vector, 0x21c);
 			rotation = F(Quaternion, 0x228);
@@ -1338,7 +1338,7 @@ void cCarAIObject::PinkMe()
 		car->DamageChassis(cAtomPhysics::PhysicsDeltaTime * 4.0f);
 		car->PinkEffectRepair();
 	}
-	if (g_unk0x554450 == 4 && 0 < m_supervisor->m_count) {
+	if (g_unk0x554450 == tGSRace && 0 < m_supervisor->m_count) {
 		if (m_section != 0) {
 			m_lastQuad = m_quad;
 			m_lastSection = m_section;

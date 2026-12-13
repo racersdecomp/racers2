@@ -297,7 +297,7 @@ void cBonusGameManager::QuitBonus(int p_a)
 	g_unk0x5543f8.DestroyTrack();
 
 	if (gpRaceData->m_unk0x04 == 0 || (p_a != 0 && m_state == 7)) {
-		g_unk0x554450 = 2;
+		g_unk0x554450 = tGSDestroyWorld;
 		g_unk0x554454 = 0;
 		m_state = 8;
 		return;
@@ -306,7 +306,7 @@ void cBonusGameManager::QuitBonus(int p_a)
 	gpRaceData->m_unk0x08 = 7;
 	FUN_inline_Unk554470()->SetRaceData();
 	int pending = gpRaceData->m_unk0x0c;
-	g_unk0x554450 = 2;
+	g_unk0x554450 = tGSDestroyWorld;
 	g_unk0x554454 = 0;
 	g_unk0x554458 = pending;
 	m_state = 8;
