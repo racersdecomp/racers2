@@ -167,14 +167,14 @@ void sGameData::SetPlayerName(const sPlayerName& p_name, int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x40ad60
-void sControllerConfig::MapController(cControlSink* p_sink)
+void sLegoControllerMappings::MapController(cControlSink* p_sink)
 {
 	sInputEvent event;
 	p_sink->m_unk0x14 = 0;
-	event.FUN_inline_Init(m_mode, m_joystickDeviceIndex);
+	event.FUN_inline_Init(m_chosenDevice, m_joystickDeviceIndex);
 	int i = 0;
 
-	if (m_mode == tJoystick) {
+	if (m_chosenDevice == tJoystick) {
 		event.m_destControlType = tDestControlAxis;
 		event.m_unk0x04 = 0;
 		event.m_sourceControlType = m_analog ? tSourceControlAnalogAxis : tSourceControlDigitalAxis;
@@ -182,11 +182,10 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 		p_sink->AddNewMapping(&event);
 	}
 	else {
-		int* pair = &m_keyboardAxisMappings[0][1];
 		do {
 			event.m_destControlType = (i & 1) ? tDestControlAxisPositive : tDestControlAxisNegative;
 			event.m_unk0x04 = ((unsigned int) i >> 1) & 1;
-			switch (pair[-1]) {
+			switch (m_keyboardAxisMappings[i].m_kind) {
 			case 1:
 				event.m_sourceControlType = (eSourceControlType) ((m_analog ? 3 : 0) + 2);
 				break;
@@ -198,24 +197,23 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 				break;
 			}
 
-			event.m_unk0x14 = *pair;
+			event.m_unk0x14 = m_keyboardAxisMappings[i].m_value;
 			p_sink->AddNewMapping(&event);
 			i++;
-			pair += 2;
 		} while (i < 2);
 		i = 0;
 	}
 
-	int* pair = &m_keyboardButtonMappings[0][0];
-	if (m_mode != tKeyboard) {
-		pair = &m_joystickButtonMappings[0][0];
+	sMapping* pair = m_keyboardButtonMappings;
+	if (m_chosenDevice != tKeyboard) {
+		pair = m_joystickButtonMappings;
 	}
 
 	event.m_destControlType = tDestControlDigitalButton;
 	do {
 		event.m_unk0x04 = i;
-		event.m_unk0x14 = pair[1];
-		switch (*pair) {
+		event.m_unk0x14 = pair->m_value;
+		switch (pair->m_kind) {
 		case 1:
 			event.m_sourceControlType = (eSourceControlType) ((m_analog ? 3 : 0) + 2);
 			break;
@@ -229,14 +227,14 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 
 		p_sink->AddNewMapping(&event);
 		i++;
-		pair += 2;
+		pair++;
 	} while (i < 9);
 
 	unsigned char value;
-	if (m_mode == tKeyboard) {
+	if (m_chosenDevice == tKeyboard) {
 		value = 1;
 	}
-	else if (m_mode == tJoystick) {
+	else if (m_chosenDevice == tJoystick) {
 		value = 8;
 	}
 

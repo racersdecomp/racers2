@@ -79,27 +79,6 @@ struct sKeyMap {
 	sKeyChar m_chars[9]; // 0x04
 };
 
-// { kind, value } of one binding: kind 0 is a button (value: its number), 1 and 2 are the
-// negative and positive direction of an axis (value: the axis).
-// SIZE 0x08
-struct sCtlPair {
-	sCtlPair() : m_kind(0), m_value(0) {}
-
-	int m_kind;  // 0x00
-	int m_value; // 0x04
-};
-
-// One player's controller configuration; the same layout as sControllerConfig (gamemanager.h)
-// with constructed pairs. SIZE 0xac
-struct sCtlConfig {
-	int m_device;           // 0x00
-	eDeviceType m_mode;     // 0x04 chosen device: keyboard or joystick
-	int m_unk0x08;          // 0x08
-	sCtlPair m_pairs0[2];   // 0x0c
-	sCtlPair m_pairs1[9];   // 0x1c used when m_mode is tKeyboard
-	sCtlPair m_pairs2[9];   // 0x64 used otherwise
-};
-
 // The input state the widget is given (a few members of what gpInputSystem / the controller
 // units produce).
 struct sCtlInput {
@@ -131,7 +110,7 @@ typedef cStringSelect cHudChoiceList; // = menuitems.h cStringSelect (w/g21)
 // VTABLE: LEGORACERS2 0x52fae4
 class cControllerConfig : public cHudWidget {
 public:
-	static wchar_t* GetUnicodeStringFromMapping(eDeviceType p_type, const sCtlPair& p_binding); // 0x4155b0 (PS2 cControllerConfig::GetUnicodeStringFromMapping)
+	static wchar_t* GetUnicodeStringFromMapping(eDeviceType p_type, const sMapping& p_binding); // 0x4155b0 (PS2 cControllerConfig::GetUnicodeStringFromMapping)
 	cControllerConfig();                                                     // 0x415760
 
 	virtual void FindMenuItemBounds();                                          // 0x416130 slot 0
@@ -142,22 +121,22 @@ public:
 	virtual void SetClipWindow(const sVec2& p_a, const sVec2& p_b);                    // 0x416090 slot 5
 
 	// PS2: a member that ignores this; called on the Game Manager's +0x78 object (0x438ac0).
-	const wchar_t* FUN_00415570(sCtlConfig* p_config, int p_index); // 0x415570
-	void Begin(int p_id, const sHudVec2& p_pos, int p_index, const sCtlConfig& p_config, const sCtlConfig* p_other,
+	const wchar_t* FUN_00415570(sLegoControllerMappings* p_config, int p_index); // 0x415570
+	void Begin(int p_id, const sHudVec2& p_pos, int p_index, const sLegoControllerMappings& p_config, const sLegoControllerMappings* p_other,
 	                  int p_wrap);
 	void SetUpOptions();
 	void HighlightOption(int p_index, int p_on);
 	float GetMaxOptionStringWidth();
 	float GetMaxButtonStringWidth();
-	void FUN_00416a80(sCtlConfig* p_out);
+	void FUN_00416a80(sLegoControllerMappings* p_out);
 	int HasOtherPlayerAlreadyMappedThisButton(int p_value, int p_kind, eDeviceType p_type) const;
 
 	float m_posX;                 // 0x48
 	float m_posY;                 // 0x4c
 	float m_extentL;              // 0x50
 	float m_extentR;              // 0x54
-	sCtlConfig m_config;          // 0x58
-	const sCtlConfig* m_other;    // 0x104 the other player's configuration
+	sLegoControllerMappings m_config;          // 0x58
+	const sLegoControllerMappings* m_other;    // 0x104 the other player's configuration
 	int m_index;                  // 0x108 player index
 	cTextString* m_texts[15];    // 0x10c
 	int m_selected;               // 0x148 selected row

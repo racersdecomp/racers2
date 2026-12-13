@@ -114,7 +114,7 @@ extern int NumUnlockableCars; // gameflow.cpp, 0x53ee64
 extern int DefaultNumberOfLapsPerTrack[25]; // gameflow.cpp, 0x53ee68
 extern const float g_unk0x5302ac;
 
-struct sCtlConfig;
+struct sLegoControllerMappings;
 struct sBrickCreationWrapper;
 
 // SIZE 0x2b4
@@ -193,7 +193,7 @@ public:
 	int GetMiniFigInfo(int p_id, sCharacterInfo& p_value);
 	int GetCCData(int p_id, sBrickCreationWrapper& p_out);
 	int GetNameEntryString(int p_id, wchar_t*& p_out);
-	int GetControllerConfigMapping(int p_id, sCtlConfig& p_value);
+	int GetControllerConfigMapping(int p_id, sLegoControllerMappings& p_value);
 
 	sFrontEndLevel m_stack[16];   // 0x58 screen stack, see Level()
 	int m_depth;                  // 0x198 number of levels

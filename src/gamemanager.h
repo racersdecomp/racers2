@@ -161,18 +161,29 @@ public:
 	int m_unk0x14; // 0x14
 };
 
-// One player's controller configuration, 0xac bytes; the Game Manager has two at 0x1e4.
+// { kind, value } of one binding (PS2 sMapping): kind 0 is a button (value: its number), 1 and 2 are the
+// negative and positive direction of an axis (value: the axis).
+// SIZE 0x08
+struct sMapping {
+	sMapping() : m_kind(0), m_value(0) {}
+
+	int m_kind;  // 0x00
+	int m_value; // 0x04
+};
+
+// One player's controller configuration (PS2 sLegoControllerMappings), 0xac bytes; sGameData has two.
 // SIZE 0xac
-struct sControllerConfig {
-	sControllerConfig(); // 0x4071f0
+struct sLegoControllerMappings {
+	// FUNCTION: LEGORACERS2 0x4071f0
+	sLegoControllerMappings() {}
 	void MapController(cControlSink* p_sink); // send the configuration to the sink
 
-	int m_joystickDeviceIndex;           // 0x00
-	eDeviceType m_mode;      // 0x04 chosen device: keyboard or joystick
-	int m_analog;           // 0x08
-	int m_keyboardAxisMappings[2][2];     // 0x0c two pairs { kind, value }
-	int m_keyboardButtonMappings[9][2];     // 0x1c nine pairs, used when m_mode is tKeyboard
-	int m_joystickButtonMappings[9][2];     // 0x64 nine pairs, used otherwise
+	int m_joystickDeviceIndex;                // 0x00
+	eDeviceType m_chosenDevice;               // 0x04 keyboard or joystick
+	int m_analog;                             // 0x08
+	sMapping m_keyboardAxisMappings[2];       // 0x0c
+	sMapping m_keyboardButtonMappings[9];     // 0x1c used when m_chosenDevice is tKeyboard
+	sMapping m_joystickButtonMappings[9];     // 0x64 used otherwise
 };
 
 // The best times at +0x244 of sGameData (PS2 cBestTimes), indexed [world * 5 + track - 1] and, for the bonus
@@ -375,7 +386,7 @@ struct sGameData {
 	int m_catchUp;                                     // 0x00a4
 	int m_rumbleOn[2];                                 // 0x00a8
 	eLanguageType m_language;                          // 0x00b0
-	sControllerConfig m_controllerMappings[2];         // 0x00b4
+	sLegoControllerMappings m_controllerMappings[2];         // 0x00b4
 	int m_detailLevel;                                 // 0x020c
 	int m_imageQuality;                                // 0x0210
 	int m_graphicsCompression;                         // 0x0214
@@ -450,7 +461,7 @@ public:
 	void LoadWorld();
 	void DestroyWorld();
 	char* GetWorldName(int p_level);
-	void SetDefaultControllerMappings(sControllerConfig* p_config, eDeviceType p_mode, int p_index);
+	void SetDefaultControllerMappings(sLegoControllerMappings* p_config, eDeviceType p_mode, int p_index);
 	void PlayMusic(int p_a, int p_b);
 	void PlayBootVideos();
 	int FUN_0040a540(int p_set, int* p_language);

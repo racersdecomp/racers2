@@ -358,15 +358,15 @@ float g_ccLineGap = g_unk0x52fa80 * 0.05f;
 // sKeyChar::`default constructor closure'
 
 // FUNCTION: LEGORACERS2 0x415570
-const wchar_t* cControllerConfig::FUN_00415570(sCtlConfig* p_config, int p_index)
+const wchar_t* cControllerConfig::FUN_00415570(sLegoControllerMappings* p_config, int p_index)
 {
-	sCtlPair* pairs;
-	if (p_config->m_mode == tJoystick) {
-		pairs = p_config->m_pairs2;
+	sMapping* pairs;
+	if (p_config->m_chosenDevice == tJoystick) {
+		pairs = p_config->m_joystickButtonMappings;
 	} else {
-		pairs = p_config->m_pairs1;
+		pairs = p_config->m_keyboardButtonMappings;
 	}
-	return cControllerConfig::GetUnicodeStringFromMapping(p_config->m_mode, *(pairs + p_index));
+	return cControllerConfig::GetUnicodeStringFromMapping(p_config->m_chosenDevice, *(pairs + p_index));
 }
 
 // The text of entry p_index of a key-name table: the entry's own text, or its localised string;
@@ -411,7 +411,7 @@ inline wchar_t* GetKeyName(sMenuString* p_entry, int p_index, int p_type)
 }
 
 // FUNCTION: LEGORACERS2 0x4155b0
-wchar_t* cControllerConfig::GetUnicodeStringFromMapping(eDeviceType p_type, const sCtlPair& p_binding)
+wchar_t* cControllerConfig::GetUnicodeStringFromMapping(eDeviceType p_type, const sMapping& p_binding)
 {
 	sMenuString* table = (p_type == tJoystick) ? JoypadLookupTable : KeyboardLookupTable;
 
@@ -480,8 +480,8 @@ void cControllerConfig::ShutDown()
 }
 
 // FUNCTION: LEGORACERS2 0x415930
-void cControllerConfig::Begin(int p_id, const sHudVec2& p_pos, int p_index, const sCtlConfig& p_config,
-                                  const sCtlConfig* p_other, int p_wrap)
+void cControllerConfig::Begin(int p_id, const sHudVec2& p_pos, int p_index, const sLegoControllerMappings& p_config,
+                                  const sLegoControllerMappings* p_other, int p_wrap)
 {
 	cMenuItem::Begin();
 	m_id = p_id;
@@ -547,7 +547,7 @@ void cControllerConfig::End()
 }
 
 // Two mappings are the same binding when both the input and its kind agree.
-static inline int SamePair(const sCtlPair& p_a, const sCtlPair& p_b)
+static inline int SamePair(const sMapping& p_a, const sMapping& p_b)
 {
 	return p_a.m_value == p_b.m_value && p_a.m_kind == p_b.m_kind;
 }
@@ -567,7 +567,7 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 	}
 
 	if (m_editing > -1) {
-		eDeviceType type = m_config.m_mode;
+		eDeviceType type = m_config.m_chosenDevice;
 		int count;
 		sMenuString* table;
 		if (type == tKeyboard) {
@@ -575,7 +575,7 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 			table = KeyboardLookupTable;
 		}
 		else {
-			device = m_config.m_device;
+			device = m_config.m_joystickDeviceIndex;
 			count = 0x10;
 			table = JoypadLookupTable;
 		}
@@ -636,28 +636,28 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 
 		{
 			int slot = m_editing;
-			sCtlPair* base;
+			sMapping* base;
 			int row;
 			if (type == tKeyboard) {
 				row = 0;
 				if (slot < 2) {
-					base = m_config.m_pairs0;
+					base = m_config.m_keyboardAxisMappings;
 				}
 				else {
-					base = m_config.m_pairs1;
+					base = m_config.m_keyboardButtonMappings;
 					slot -= 2;
 				}
 			}
 			else {
-				base = m_config.m_pairs2;
+				base = m_config.m_joystickButtonMappings;
 				row = 2;
 				slot -= 2;
 			}
 
-			sCtlPair replacement;
+			sMapping replacement;
 			replacement.m_kind = kind;
 			replacement.m_value = pressed;
-			sCtlPair old = base[slot];
+			sMapping old = base[slot];
 			wchar_t* name = cControllerConfig::GetUnicodeStringFromMapping(type, replacement);
 			if (name == 0 || *name == 0) {
 				return 0;
@@ -668,14 +668,14 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 					// op34 (SR-WALKER-BASE): y = the pairs1/pairs2 row, the pairs0 slot written as y + 2 (= row). c2's IV
 					// merge keeps the walker with more copy uses, ties go to row*8; a y-family default gives the
 					// original's (row-2)*8 walker with y still eliminated. UNSURE-IVMERGE: author form unverified.
-					sCtlPair* other;
+					sMapping* other;
 					int y = row - 2;
 					int other_slot = y + 2;
 					if (type == tKeyboard && row < 2) {
-						other = m_config.m_pairs0;
+						other = m_config.m_keyboardAxisMappings;
 					}
 					else {
-						other = type == tKeyboard ? m_config.m_pairs1 : m_config.m_pairs2;
+						other = type == tKeyboard ? m_config.m_keyboardButtonMappings : m_config.m_joystickButtonMappings;
 						other_slot = y;
 					}
 
@@ -711,20 +711,20 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 			for (int k = 0; k < 3; k++) {
 				switch (k) {
 				case 0:
-					if (m_other->m_mode != tJoystick || m_other->m_device != 0) {
+					if (m_other->m_chosenDevice != tJoystick || m_other->m_joystickDeviceIndex != 0) {
 						if (selected == j) {
-							m_config.m_mode = tJoystick;
-							m_config.m_device = 0;
+							m_config.m_chosenDevice = tJoystick;
+							m_config.m_joystickDeviceIndex = 0;
 						}
 
 						j++;
 					}
 					break;
 				case 1:
-					if (m_other->m_mode != tJoystick || m_other->m_device != 1) {
+					if (m_other->m_chosenDevice != tJoystick || m_other->m_joystickDeviceIndex != 1) {
 						if (selected == j) {
-							m_config.m_mode = tJoystick;
-							m_config.m_device = 1;
+							m_config.m_chosenDevice = tJoystick;
+							m_config.m_joystickDeviceIndex = 1;
 						}
 
 						j++;
@@ -732,8 +732,8 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 					break;
 				case 2:
 					if (selected == j) {
-						m_config.m_mode = tKeyboard;
-						m_config.m_device = 0;
+						m_config.m_chosenDevice = tKeyboard;
+						m_config.m_joystickDeviceIndex = 0;
 					}
 
 					j++;
@@ -749,7 +749,7 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 	if (m_selected == 1) {
 		m_list2->Update(p_out, p_input);
 		if (p_out != -1) {
-			m_config.m_unk0x08 = m_list2->m_selected == 0;
+			m_config.m_analog = m_list2->m_selected == 0;
 		}
 	}
 
@@ -787,14 +787,14 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 			break;
 		case 0xd: {
 			int dev;
-			if (m_config.m_mode == tJoystick) {
-				dev = m_config.m_device;
+			if (m_config.m_chosenDevice == tJoystick) {
+				dev = m_config.m_joystickDeviceIndex;
 			}
 			else {
 				dev = m_index;
 			}
 
-			gTheGameManager.SetDefaultControllerMappings((sControllerConfig*) &m_config, m_config.m_mode, dev);
+			gTheGameManager.SetDefaultControllerMappings((sLegoControllerMappings*) &m_config, m_config.m_chosenDevice, dev);
 			SetUpOptions();
 			p_out = 0;
 			break;
@@ -805,11 +805,11 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 		default:
 			if (m_selected >= 2 && m_selected <= 0xc) {
 				int dev = 0;
-				if (m_config.m_mode == tJoystick) {
-					dev = m_config.m_device;
+				if (m_config.m_chosenDevice == tJoystick) {
+					dev = m_config.m_joystickDeviceIndex;
 				}
 
-				if (gpInputSystem->GetNextDevice(dev, m_config.m_mode)) {
+				if (gpInputSystem->GetNextDevice(dev, m_config.m_chosenDevice)) {
 					m_editing = m_selected - 2;
 					m_binds[m_editing]->SetText(-1, 0, 0);
 					m_waiting = 1;
@@ -880,7 +880,7 @@ void cControllerConfig::FindMenuItemBounds()
 // FUNCTION: LEGORACERS2 0x416210
 void cControllerConfig::SetUpOptions()
 {
-	eDeviceType type = m_config.m_mode;
+	eDeviceType type = m_config.m_chosenDevice;
 	for (int i = 0; i < 15; i++) {
 		m_texts[i]->SetText(-1, 0, 0);
 	}
@@ -909,8 +909,8 @@ void cControllerConfig::SetUpOptions()
 	for (int list = 0; list < 3; list++) {
 		switch (list) {
 		case 0:
-			if (m_other->m_mode != tJoystick || m_other->m_device != 0) {
-				if (m_config.m_mode == tJoystick && m_config.m_device == 0) {
+			if (m_other->m_chosenDevice != tJoystick || m_other->m_joystickDeviceIndex != 0) {
+				if (m_config.m_chosenDevice == tJoystick && m_config.m_joystickDeviceIndex == 0) {
 					selected = count;
 				}
 
@@ -920,8 +920,8 @@ void cControllerConfig::SetUpOptions()
 			}
 			break;
 		case 1:
-			if (m_other->m_mode != tJoystick || m_other->m_device != 1) {
-				if (m_config.m_mode == tJoystick && m_config.m_device == 1) {
+			if (m_other->m_chosenDevice != tJoystick || m_other->m_joystickDeviceIndex != 1) {
+				if (m_config.m_chosenDevice == tJoystick && m_config.m_joystickDeviceIndex == 1) {
 					selected = count;
 				}
 
@@ -931,7 +931,7 @@ void cControllerConfig::SetUpOptions()
 			}
 			break;
 		case 2:
-			if (m_config.m_mode == tKeyboard) {
+			if (m_config.m_chosenDevice == tKeyboard) {
 				selected = count;
 			}
 
@@ -951,7 +951,7 @@ void cControllerConfig::SetUpOptions()
 		m_list2->End();
 	}
 
-	sCtlPair* pairs;
+	sMapping* pairs;
 	int row;
 	if (type == tJoystick) {
 		cTextString* text = m_texts[1];
@@ -963,7 +963,7 @@ void cControllerConfig::SetUpOptions()
 		ids2[0] = 0xe6;
 		ids2[1] = 0xe7;
 		pos.m_x = right;
-		m_list2->Begin(-1, *((sVec2*) &pos), ids2, 2, m_config.m_unk0x08 == 0, 0, 1, g_unk0x52fa80, m_unk0x184, 1);
+		m_list2->Begin(-1, *((sVec2*) &pos), ids2, 2, m_config.m_analog == 0, 0, 1, g_unk0x52fa80, m_unk0x184, 1);
 	}
 	else if (type == tKeyboard) {
 		for (row = 0; row < 2; row++) {
@@ -986,7 +986,7 @@ void cControllerConfig::SetUpOptions()
 			pos.m_y = g_ccLineGap + pos.m_y;
 			pos.m_x = left;
 			text->SetPosition(*((sVec2*) &pos), -1);
-			wchar_t* name = cControllerConfig::GetUnicodeStringFromMapping(tKeyboard, m_config.m_pairs0[row]);
+			wchar_t* name = cControllerConfig::GetUnicodeStringFromMapping(tKeyboard, m_config.m_keyboardAxisMappings[row]);
 			cTextString* bind = m_binds[bindIndex];
 			if (name != 0) {
 				bind->SetText(name, 9, 0);
@@ -999,14 +999,14 @@ void cControllerConfig::SetUpOptions()
 	}
 
 	if (type == tKeyboard) {
-		pairs = m_config.m_pairs1;
+		pairs = m_config.m_keyboardButtonMappings;
 	}
 	else {
-		pairs = m_config.m_pairs2;
+		pairs = m_config.m_joystickButtonMappings;
 	}
 
 	for (row = 0; row < 9; row++) {
-		sCtlPair* pair = &pairs[row];
+		sMapping* pair = &pairs[row];
 		int label;
 		switch (row) {
 		case 0:
@@ -1135,7 +1135,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 	float widest = 0.0f;
 	int i;
 	for (i = 0; i < 16; i++) {
-		wchar_t* text = GetKeyName(&JoypadLookupTable[i], i, m_config.m_mode);
+		wchar_t* text = GetKeyName(&JoypadLookupTable[i], i, m_config.m_chosenDevice);
 		if (*text != 0) {
 			measure->SetText(text, 0xc, 0);
 			float textWidth = measure->m_width;
@@ -1192,7 +1192,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 }
 
 // FUNCTION: LEGORACERS2 0x416a80
-void cControllerConfig::FUN_00416a80(sCtlConfig* p_out)
+void cControllerConfig::FUN_00416a80(sLegoControllerMappings* p_out)
 {
 	*p_out = m_config;
 }
@@ -1203,12 +1203,12 @@ int cControllerConfig::HasOtherPlayerAlreadyMappedThisButton(int p_value, int p_
 	if (p_type != tJoystick) {
 		int i;
 		for (i = 0; i < 2; i++) {
-			if (m_other->m_pairs0[i].m_value == p_value && m_other->m_pairs0[i].m_kind == p_kind) {
+			if (m_other->m_keyboardAxisMappings[i].m_value == p_value && m_other->m_keyboardAxisMappings[i].m_kind == p_kind) {
 				return 1;
 			}
 		}
 		for (i = 0; i < 9; i++) {
-			if (m_other->m_pairs0[i + 2].m_value == p_value && m_other->m_pairs0[i].m_kind == p_kind) {
+			if (m_other->m_keyboardAxisMappings[i + 2].m_value == p_value && m_other->m_keyboardAxisMappings[i].m_kind == p_kind) {
 				return 1;
 			}
 		}

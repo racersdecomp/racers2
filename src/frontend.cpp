@@ -1390,7 +1390,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			sVec2 at = m_menuPos;
 			unsigned int player = ~(unsigned int) m_activePlayers & 1;
 			at.m_y = at.m_y - 0.11f;
-			mode->Begin(0, *((sHudVec2*) &at), player, *(sCtlConfig*) &gpGameData->m_controllerMappings[player], (sCtlConfig*) &gpGameData->m_controllerMappings[1 - player], 1);
+			mode->Begin(0, *((sHudVec2*) &at), player, gpGameData->m_controllerMappings[player], &gpGameData->m_controllerMappings[1 - player], 1);
 		}
 		break;
 	}
@@ -2526,7 +2526,7 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case 0x11:
 		if (item == 0
-			&& GetControllerConfigMapping(0, *(sCtlConfig*) &gpGameData->m_controllerMappings[~(unsigned int) m_activePlayers & 1]) != 0) {
+			&& GetControllerConfigMapping(0, gpGameData->m_controllerMappings[~(unsigned int) m_activePlayers & 1]) != 0) {
 			PopMenu(1, 1);
 		} else {
 			result = 0;
@@ -4108,7 +4108,7 @@ int cMenuManager::GetNameEntryString(int p_id, wchar_t*& p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x423980
-int cMenuManager::GetControllerConfigMapping(int p_id, sCtlConfig& p_value)
+int cMenuManager::GetControllerConfigMapping(int p_id, sLegoControllerMappings& p_value)
 {
 	for (int i = 13; i < 14; i++) {
 		cMenuItem* item = pMenuItems[i];

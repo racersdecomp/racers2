@@ -631,7 +631,7 @@ int cTextBox::CheckForButtonString(const wchar_t* p_text, wchar_t*& p_out)
 		}
 		if (match) {
 			cControllerConfig* cfg = (cControllerConfig*) gTheGameManager.m_pSecondaryManager;
-			p_out = (wchar_t*) cfg->FUN_00415570((sCtlConfig*) ((char*) gpGameData + m_player * 0xac + 0xb4), index);
+			p_out = (wchar_t*) cfg->FUN_00415570((sLegoControllerMappings*) ((char*) gpGameData + m_player * 0xac + 0xb4), index);
 			return length;
 		}
 		index++;
