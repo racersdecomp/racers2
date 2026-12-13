@@ -1003,62 +1003,65 @@ void cSecondaryManager::SetRaceData()
 	}
 
 	if (((sGfRace*) gpRaceData)->m_unk0x00 != 2) {
-		int mode = ((sGfRace*) gpRaceData)->m_unk0x08;
-		if (mode >= 3 && (mode <= 5 || mode == 7)) {
+		switch (((sGfRace*) gpRaceData)->m_unk0x08) {
+		case 3:
+		case 4:
+		case 5:
+		case 7:
 			((sGfRace*) gpRaceData)->m_unk0x1c[2] = 0;
-		}
-		else {
+			break;
+		default:
 			((sGfRace*) gpRaceData)->m_unk0x1c[2] = ((sGfSettings*) gpGameData)->m_unk0xa4;
 		}
+	}
 
-		if (((sGfRace*) gpRaceData)->m_unk0x00 != 2) {
-			for (i = 0; i < humans; i++) {
-				GfPlayer(i)->m_type = 1;
-				GfPlayer(i)->m_unk0x08 = 1;
+	if (((sGfRace*) gpRaceData)->m_unk0x00 != 2) {
+		for (i = 0; i < humans; i++) {
+			GfPlayer(i)->m_type = 1;
+			GfPlayer(i)->m_unk0x08 = 1;
+			GfPlayer(i)->m_unk0x18 = 0;
+			if (((sGfRace*) gpRaceData)->m_unk0x08 == 5) {
+				GfPlayer(i)->m_unk0x18 = 9;
+			}
+		}
+
+		for (; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
+			if (((sGfRace*) gpRaceData)->m_unk0x08 == 5) {
+				GfPlayer(i)->m_type = 4;
+				GfPlayer(i)->m_unk0x18 = 0x10;
+			}
+			else {
+				GfPlayer(i)->m_type = 2;
 				GfPlayer(i)->m_unk0x18 = 0;
-				if (((sGfRace*) gpRaceData)->m_unk0x08 == 5) {
-					GfPlayer(i)->m_unk0x18 = 9;
-				}
 			}
 
-			for (; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
-				if (((sGfRace*) gpRaceData)->m_unk0x08 == 5) {
-					GfPlayer(i)->m_type = 4;
-					GfPlayer(i)->m_unk0x18 = 0x10;
-				}
-				else {
-					GfPlayer(i)->m_type = 2;
-					GfPlayer(i)->m_unk0x18 = 0;
-				}
-
-				switch (((sGfRace*) gpRaceData)->m_unk0x08) {
-				case 4:
-					GfPlayer(i)->m_unk0x08 = 3;
-					break;
-				case 6: {
-					int kind = 1;
-					if (((sGfRace*) gpRaceData)->m_unk0x10 == 5) {
-						switch (((sGfRace*) gpRaceData)->m_unk0x0c) {
-						case 1:
-							kind = 4;
-							break;
-						case 2:
-							kind = 5;
-							break;
-						case 3:
-							kind = 2;
-							break;
-						case 4:
-							kind = 6;
-							break;
-						}
+			switch (((sGfRace*) gpRaceData)->m_unk0x08) {
+			case 4:
+				GfPlayer(i)->m_unk0x08 = 3;
+				break;
+			case 6: {
+				int kind = 1;
+				if (((sGfRace*) gpRaceData)->m_unk0x10 == 5) {
+					switch (((sGfRace*) gpRaceData)->m_unk0x0c) {
+					case 1:
+						kind = 4;
+						break;
+					case 2:
+						kind = 5;
+						break;
+					case 3:
+						kind = 2;
+						break;
+					case 4:
+						kind = 6;
+						break;
 					}
-					GfPlayer(i)->m_unk0x08 = kind;
-					break;
 				}
-				default:
-					GfPlayer(i)->m_unk0x08 = 1;
-				}
+				GfPlayer(i)->m_unk0x08 = kind;
+				break;
+			}
+			default:
+				GfPlayer(i)->m_unk0x08 = 1;
 			}
 		}
 	}
