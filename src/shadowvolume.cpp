@@ -207,7 +207,10 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 							}
 
 							if (a == 3) {
-								if (faces[i].m_normal.Dot(faces[j].m_normal) > 0.0f) {
+								// UNSURE-REF: reference local reproduces original order; author intent unverified
+								const Vector& ni = faces[i].m_normal;
+								const Vector& nj = faces[j].m_normal;
+								if (ni.m_x * nj.m_x + ni.m_y * nj.m_y + ni.m_z * nj.m_z > 0.0f) {
 									faces[j].m_flag = 0;
 								}
 							}

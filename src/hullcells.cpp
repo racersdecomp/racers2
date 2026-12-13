@@ -194,7 +194,7 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 }
 
 // Twins of 0x50a810 / 0x50a710 that 0x50a110 expands (match-only: file-local copies, the
-// out-of-line members stay; see the 0x50a300 note).
+// out-of-line members stay; FUN_inline_InsertSortedArray expands them).
 static inline void FUN_inline_TriAppend(sTriCell* p_cell, unsigned short* p_src, int p_count, sTriNode** p_cursor)
 {
 	unsigned int oldNext = (*p_cursor)->m_next;
@@ -268,12 +268,12 @@ static inline int FUN_inline_TriInsert(sTriCell* p_cell, int p_id, sTriNode** p_
 
 // Sorted insert of p_count ids into the list; ids that are already in it are skipped when the list
 // is a set (m_unk0x14). `last` in the insert is uninitialised when a search reaches the end of the
-// list at once (HAZARD of the original, kept).
-// FUNCTION: LEGORACERS2 0x50a110
-void sTriCell::InsertSortedArray(unsigned short* p_items, int p_count)
+// list at once (HAZARD of the original, kept). The body of sTriCell::InsertSortedArray, expanded by it (0x50a110)
+// and by the 0x50a300 wrapper (the one caller that inlines it in the original).
+static inline void FUN_inline_InsertSortedArray(sTriCell* p_cell, unsigned short* p_items, int p_count)
 {
-	if (m_unk0x0c + p_count > m_unk0x10) {
-		p_count = m_unk0x10 - m_unk0x0c;
+	if (p_cell->m_unk0x0c + p_count > p_cell->m_unk0x10) {
+		p_count = p_cell->m_unk0x10 - p_cell->m_unk0x0c;
 		if (p_count <= 0) {
 			return;
 		}
@@ -284,18 +284,24 @@ void sTriCell::InsertSortedArray(unsigned short* p_items, int p_count)
 	}
 
 	sTriNode* cursor;
-	if (m_unk0x0c == 0) {
-		cursor = (sTriNode*) this;
-		FUN_inline_TriAppend(this, p_items, p_count, &cursor);
+	if (p_cell->m_unk0x0c == 0) {
+		cursor = (sTriNode*) p_cell;
+		FUN_inline_TriAppend(p_cell, p_items, p_count, &cursor);
 	}
 	else {
-		cursor = (sTriNode*) this;
+		cursor = (sTriNode*) p_cell;
 		unsigned short* items = p_items;
 		for (int remaining = p_count; remaining > 0; remaining--) {
-			FUN_inline_TriInsert(this, *items, &cursor);
+			FUN_inline_TriInsert(p_cell, *items, &cursor);
 			items++;
 		}
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x50a110
+void sTriCell::InsertSortedArray(unsigned short* p_items, int p_count)
+{
+	FUN_inline_InsertSortedArray(this, p_items, p_count);
 }
 
 // Resets the queue and pushes the root node (node 0, scale 1) at p_a, p_b, p_c.
@@ -322,106 +328,10 @@ sNodeEntry* sNodeQueue::FUN_0050a2e0()
 	return FUN_inline_Pop(this);
 }
 
-// The body of sTriCell::InsertSortedArray as 0x50a300 expands it (0x50a300 is a wrapper: the list's first word is the
-// count). The ids go through p_items in the fast path and a second cursor in the search loop. `last` is
-// uninitialised in the original and lands in the wrapper's dead p_cell slot, so it starts as that pointer value;
-// written as an initialiser here (same value; HAZARD of the original, kept).
-// match-only: an inline twin; the annotated out-of-line 0x50a110 stays (I8).
-static inline void FUN_inline_InsertMany(sTriCell* p_cell, unsigned short* p_items, int p_count)
-{
-	int count = p_count;
-	int used = p_cell->m_unk0x0c;
-	int last = (int) p_cell;
-	if (used + count > p_cell->m_unk0x10) {
-		count = p_cell->m_unk0x10 - used;
-		if (count <= 0) {
-			return;
-		}
-	}
-
-	if (count == 0) {
-		return;
-	}
-
-	if (used == 0) {
-		unsigned short oldFirst = p_cell->m_first;
-		p_cell->m_first = (unsigned short) p_cell->m_unk0x0c;
-		sTriNode* node = (sTriNode*) p_cell->m_pool;
-		if (count > 1) {
-			count--;
-			do {
-				p_cell->m_unk0x0c++;
-				node->m_id = *p_items;
-				node->m_next = (unsigned short) p_cell->m_unk0x0c;
-				node++;
-				p_items++;
-				count--;
-			} while (count != 0);
-		}
-
-		node->m_id = *p_items;
-		unsigned short& nextNode = node->m_next; // UNSURE-REF: reference local reproduces original order; author intent unverified (second alias base for the store pair)
-		nextNode = (unsigned short) oldFirst;
-		p_cell->m_unk0x0c++;
-		return;
-	}
-
-	sTriNode* cur = (sTriNode*) p_cell;
-	unsigned short* list = p_items;
-	for (int k = count; k > 0; k--) {
-		int item = *list;
-		if (p_cell->m_unk0x0c == 0) {
-			if (p_cell->m_unk0x10 <= 0) {
-				goto next;
-			}
-
-			unsigned int oldFirst = p_cell->m_first;
-			p_cell->m_first = (unsigned short) p_cell->m_unk0x0c;
-			((sTriNode*) p_cell->m_pool)->m_next = (unsigned short) oldFirst;
-		}
-		else {
-			sTriNode* pool = (sTriNode*) p_cell->m_pool;
-			sTriNode* end = (sTriNode*) p_cell->m_end;
-			sTriNode* node = &pool[cur->m_next];
-			if (node != end) {
-				while (1) {
-					last = node->m_id;
-					if (last >= item) {
-						break;
-					}
-
-					cur = &pool[cur->m_next];
-					node = &pool[node->m_next];
-					if (node == end) {
-						break;
-					}
-				}
-			}
-
-			if (last == item && p_cell->m_unk0x14) {
-				goto next;
-			}
-
-			if (p_cell->m_unk0x0c >= p_cell->m_unk0x10) {
-				goto next;
-			}
-
-			unsigned int oldNext = cur->m_next;
-			cur->m_next = (unsigned short) p_cell->m_unk0x0c;
-			((sTriNode*) p_cell->m_pool)[p_cell->m_unk0x0c].m_next = (unsigned short) oldNext;
-		}
-
-		((sTriNode*) p_cell->m_pool)[p_cell->m_unk0x0c].m_id = (unsigned short) item;
-		p_cell->m_unk0x0c++;
-	next:
-		list++;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x50a300
 void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell)
 {
-	FUN_inline_InsertMany(p_cell, p_items + 1, *p_items);
+	FUN_inline_InsertSortedArray(p_cell, p_items + 1, *p_items);
 }
 
 // Which children of a node at p_pos can reach the box: the two-axis twin of FUN_0050ab60.

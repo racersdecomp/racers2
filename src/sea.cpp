@@ -275,17 +275,20 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 		grid = &m_unk0x1e4[0];
 	}
 
-	if (m_unk0x214 + grid->m_vertices > m_unk0x218 || m_unk0x21c + 2 + grid->m_indices > m_unk0x220) {
+	if (m_unk0x214 + grid->m_vertices > m_unk0x218) {
+		FlushVertexBatch();
+	}
+	else if (m_unk0x21c + 2 + grid->m_indices > m_unk0x220) {
 		FlushVertexBatch();
 	}
 
 	Vector pos;
-	pos.m_y = m_unk0x230 + m_desc.m_level;
-	pos.m_z = p_cell->m_pos.m_z;
+	Vector step;
 	int addVertices = grid->m_vertices;
 	int addIndices = grid->m_indices;
+	pos.m_y = m_unk0x230 + m_desc.m_level;
+	pos.m_z = p_cell->m_pos.m_z;
 	sSeaUv cellUv = *(sSeaUv*) &p_cell->m_u;
-	Vector step;
 	step.m_x = p_cell->m_size.m_x * grid->m_step.m_x;
 	int columns = grid->m_columns;
 	step.m_y = p_cell->m_size.m_z * grid->m_step.m_y;
@@ -297,10 +300,10 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 	duv.m_v = step.m_y * m_unk0x224;
 	if (type < 2) {
 		if (p_cell->m_flags & 0x10) {
-			int tileY = p_cell->m_tileY;
 			int tileX = p_cell->m_tileX;
-			int halfRows = grid->m_rows >> 1;
+			int tileY = p_cell->m_tileY;
 			int halfColumns = columns >> 1;
+			int halfRows = grid->m_rows >> 1;
 			int stride = m_unk0x248->GetGridInfo(0, 0)->m_mip[2].m_width;
 			for (int pass = 0; pass < 2; pass++) {
 				sSeaHeight* heights[2];

@@ -23,7 +23,7 @@ int sSkidQuad::SetQuad(cRenderGroup* p_mesh)
 
 	const Vector* pos = m_pos;
 	const sSkidUV* uv = m_uv;
-	const unsigned int* color = m_color;
+	const sSkidColor* color = m_color;
 	for (int i = 4; i != 0; i--) {
 		vb->SetVector(pos);
 		vb->SetColour(color);
@@ -130,10 +130,10 @@ int cWheelTrack::GenerateStrip(sSkidQuad& p_quad, const Vector& p_pos, const Vec
 	p_quad.m_pos[3] = p_pos;
 	p_quad.m_pos[2] -= side;
 	p_quad.m_pos[3] += side;
-	p_quad.m_color[0] = *(unsigned int*) &m_color;
-	p_quad.m_color[1] = *(unsigned int*) &m_color;
-	p_quad.m_color[2] = *((const unsigned int*) &p_color);
-	p_quad.m_color[3] = *((const unsigned int*) &p_color);
+	p_quad.m_color[0] = m_color;
+	p_quad.m_color[1] = m_color;
+	p_quad.m_color[2] = *(const sSkidColor*) &p_color;
+	p_quad.m_color[3] = *(const sSkidColor*) &p_color;
 	p_quad.m_uv[0] = sSkidUVC(0.0f, m_age);
 	p_quad.m_uv[1] = sSkidUVC(1.0f, m_age);
 	p_quad.m_uv[2] = sSkidUVC(0.0f, t);
@@ -141,7 +141,7 @@ int cWheelTrack::GenerateStrip(sSkidQuad& p_quad, const Vector& p_pos, const Vec
 	if ((p_skid->m_flags & 3) == 0) {
 		m_b = p_quad.m_pos[3];
 		m_a = p_quad.m_pos[2];
-		*(unsigned int*) &m_color = p_quad.m_color[2];
+		m_color = p_quad.m_color[2];
 		m_age = t;
 		m_index = p_skid->GetNewQuadIndex();
 		return 1;
@@ -214,7 +214,7 @@ void cEffectSkidmarks::Reset()
 			color.m_g = 0;
 			color.m_r = 0;
 			color.m_a = 0;
-			vb->SetColour((const unsigned int*) &color);
+			vb->SetColour(&color);
 			sSkidUV uv;
 			uv.m_u = 0;
 			uv.m_v = 0;

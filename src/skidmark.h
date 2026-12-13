@@ -38,7 +38,7 @@ struct sSkidQuad {
 
 	int m_id;               // 0x00 first vertex index
 	Vector m_pos[4];         // 0x04
-	unsigned int m_color[4]; // 0x34
+	sSkidColor m_color[4];   // 0x34
 	sSkidUV m_uv[4];        // 0x44
 };
 
@@ -79,7 +79,7 @@ public:
 	virtual void VTable0x7c();
 	virtual void VTable0x80();
 	virtual void VTable0x84();
-	virtual void SetColour(const unsigned int* p_color); // 0x88
+	virtual void SetColour(const sSkidColor* p_color); // 0x88
 	virtual void VTable0x8c();
 	virtual void SetTextureCoord(int p_a, const sSkidUV* p_uv); // 0x90
 };

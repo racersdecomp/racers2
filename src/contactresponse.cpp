@@ -111,7 +111,7 @@ void FUN_004fc1f0(sUnk0x4fc050Body* p_a, sUnk0x4fc050Body* p_b, sUnk0x4fc050Cont
 	sUnk0x4fc050Contact* c = p_contact;
 	float dot = ((sImpulseVec*) &c->m_unk0x30)->FUN_inline_Dot(c->m_unk0x0c);
 	if (dot < 0.0f) {
-		float t = -((p_a->m_unk0x10 * p_b->m_unk0x10 + 1.0f) * (dot)); // match-only DOUBLE-PAREN: PAREN-KEEP
+		float t = -((p_a->m_unk0x10 * p_b->m_unk0x10 + 1.0f) * dot);
 		sImpulseVec r;
 		sImpulseVec u;
 

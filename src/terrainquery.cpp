@@ -325,6 +325,9 @@ void cTerrain2::BuildCollisionTriangles(scTerrain& p_hull, int p_nx, int p_nz, f
 				float x0 = v00->m_unk0x00.m_x;
 				float y0 = v00->m_unk0x00.m_y;
 				float z0 = v00->m_unk0x00.m_z;
+				// Both triangles bracket every product (cross and plane distance): each bracket around a computed float
+				// is one scheduler entry, and these 2 x 9 put the 81-entry window cuts where the original's are (the
+				// second tri++ is issued last; SCHED-WINDOW-81 natural form, op52).
 				float ax = v10->m_unk0x00.m_x - x0;
 				float ay = v10->m_unk0x00.m_y - y0;
 				float az = v10->m_unk0x00.m_z - z0;
@@ -342,14 +345,14 @@ void cTerrain2::BuildCollisionTriangles(scTerrain& p_hull, int p_nx, int p_nz, f
 				tri->m_verts[0] = v00;
 				tri->m_verts[1] = v01;
 				tri->m_verts[2] = v11;
-				nx = cz * by - cy * bz;
-				ny = cx * bz - cz * bx;
-				nz = cy * bx - cx * by;
+				nx = (cz * by) - (cy * bz);
+				ny = (cx * bz) - (cz * bx);
+				nz = (cy * bx) - (cx * by);
 				inv = 1.0f / sqrtf((nz * nz + ny * ny) + nx * nx);
 				nx = inv * nx;
 				ny = inv * ny;
 				nz = inv * nz;
-				tri->m_d = (nz * z0 + ny * y0) + nx * x0;
+				tri->m_d = ((nz * z0) + (ny * y0)) + (nx * x0);
 				tri->m_normal.m_x = nx;
 				tri->m_normal.m_y = ny;
 				tri->m_normal.m_z = nz;
@@ -358,14 +361,14 @@ void cTerrain2::BuildCollisionTriangles(scTerrain& p_hull, int p_nx, int p_nz, f
 				tri->m_verts[0] = v00;
 				tri->m_verts[1] = v11;
 				tri->m_verts[2] = v10;
-				nx = cy * az - cz * ay;
-				ny = cz * ax - cx * az;
-				nz = cx * ay - cy * ax;
+				nx = (cy * az) - (cz * ay);
+				ny = (cz * ax) - (cx * az);
+				nz = (cx * ay) - (cy * ax);
 				inv = 1.0f / sqrtf((nz * nz + ny * ny) + nx * nx);
 				nx = inv * nx;
 				ny = inv * ny;
 				nz = inv * nz;
-				tri->m_d = (nz * z0 + ny * y0) + nx * x0;
+				tri->m_d = ((nz * z0) + (ny * y0)) + (nx * x0);
 				tri->m_normal.m_x = nx;
 				tri->m_normal.m_y = ny;
 				tri->m_normal.m_z = nz;

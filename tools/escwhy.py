@@ -8,9 +8,9 @@ import os, sys, collections
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
 import schedlog as sl, tiepredict as tp
 
-BPS = ('1071a37f 40 edx+0:8 edi+0:64 [edx+0]+0:16\n'
-       '1071adc2 4000 eax+0:32 [eax+0]+0:16\n'
-       '1071addf 4000\n')
+BPS = ('1071a37f 1000000 edx+0:8 edi+0:64 [edx+0]+0:16\n'
+       '1071adc2 1000000 eax+0:32 [eax+0]+0:16\n'
+       '1071addf 1000000\n')
 
 def symdesc(s, rec):
     d = 'sym%d cls=%x flags=%02x' % (s[7], s[1] & 0xff, (s[1] >> 8) & 0xff)
@@ -21,6 +21,7 @@ def main():
     unit, fn = sys.argv[1], sys.argv[2]
     var = (sys.argv[3], sys.argv[4]) if len(sys.argv) > 4 else None
     tmp = sl.compile_unit(unit, var, BPS)
+    import aliaswhy; aliaswhy.capcheck(tmp, BPS)
     print('log', tmp)
     seen = 0; cur = None; last = None; marks = collections.defaultdict(set); esc = []
     for line in open(os.path.join(tmp, 'log.txt'), encoding='latin-1'):
@@ -39,7 +40,7 @@ def main():
             i = int(regs['esi'], 16) // 0x14
             esc.append((symdesc(ds[0], ds[2] if len(ds) > 2 else None), i))
     print("function hits: %d" % seen)
-    if not esc: print("no escapes in", fn)
+    if not esc: print("no escapes in", fn, "set by the c2 fixpoint (1071a37f); a local whose address is passed to an out-of-line call is 06 from the argument path - see aliaswhy --summary flags")
     for s, i in esc:
         print('ESCAPE %s via entry %d marked by: %s' % (s, i, '; '.join(sorted(x or '?' for x in marks.get(i, ()))) or 'none logged'))
 

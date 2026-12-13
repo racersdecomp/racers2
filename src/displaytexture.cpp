@@ -20,6 +20,23 @@
 #include "memops.h"
 #include "asmmem.h"
 
+// Options of a bitmap read from its .BIF file by FUN_004da9f0 (private to this unit).
+// SIZE 0x14
+struct sMipOptions {
+	int m_magic;     // 0x00 "AIF1"
+	int m_maxLevel;  // 0x04 MIP_MAPS (100: no limit)
+	int m_recommend; // 0x08 RECOMMEND_COMPRESSION
+	int m_allow;     // 0x0c ALLOW_COMPRESSION
+	int m_alpha;     // 0x10 ALPHA_CHANNEL
+
+	int GetRecommend() const { return m_recommend; }
+	int GetAllow() const { return m_allow; }
+	int GetAlpha() const { return m_alpha; }
+};
+
+int FUN_004da9f0(const char* p_name, sMipOptions* p_options);
+
+
 // Zero fill with the destination in a block local (the sequence display.cpp uses as well).
 #define ZERO_MEMORY(p_dst, p_size, p_label)                                                       	{                                                                                              		void* zeroDst = (p_dst);                                                                   		__asm mov edx, p_size __asm mov eax, 0 __asm mov ecx, edx __asm mov edi, zeroDst          		__asm shr ecx, 2 __asm jecxz p_label##_bytes __asm rep stosd __asm p_label##_bytes:        		__asm mov ecx, edx __asm and ecx, 3 __asm je p_label##_done __asm rep stosb                		__asm p_label##_done:                                                                      	}
 
@@ -1328,12 +1345,11 @@ int cDisplay::CreateMipMaps(const char* p_name, const char* p_ext, cTGABitmap* p
 		image.SetLevels(maxLevel + 1);
 	}
 flags:
-	// Through a pointer: each bit is its own read-modify-write of the word, as in the original
-	// (direct member stores are merged into one).
-	sTgaImageFlags* flags = &image.m_flags;
-	flags->m_bit10 = options.m_allow;
-	flags->m_bit9 = options.m_recommend;
-	flags->m_bit11 = options.m_alpha;
+	// The bits go in through cImage's setters fed by the options getters: dword loads and one
+	// read-modify-write of the word per bit (BF1).
+	image.SetFlag10(options.GetAllow());
+	image.SetFlag9(options.GetRecommend());
+	image.SetFlag11(options.GetAlpha());
 	if (p_image->GetPalette() == 0) {
 		image.SetPalette(0);
 	}

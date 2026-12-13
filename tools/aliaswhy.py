@@ -25,14 +25,14 @@ import os, re, sys, collections
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
 import schedlog as sl, tiepredict as tp
 
-BPS = ('10702e19 20000 [ecx+8]+0:32 abs+0x1079d658:4 abs+0x1079d670:4\n'
-       '10704011 20000 [eax+4]+0:32\n'
-       '10703fd2 20000 [edx+4]+0:32\n'
-       '10703fe1 20000 [eax+4]+0:32\n'
-       '10704042 20000\n'
-       '10703fbc 20000\n'
-       '10703ff2 20000\n'
-       '1070401c 20000\n')
+BPS = ('10702e19 1000000 [ecx+8]+0:32 abs+0x1079d658:4 abs+0x1079d670:4\n'
+       '10704011 1000000 [eax+4]+0:32\n'
+       '10703fd2 1000000 [edx+4]+0:32\n'
+       '10703fe1 1000000 [eax+4]+0:32\n'
+       '10704042 1000000\n'
+       '10703fbc 1000000\n'
+       '10703ff2 1000000\n'
+       '1070401c 1000000\n')
 
 SUM_BPS = ('%x esi+0:12 edi+0:16 [edi+0x18]+0:10 esp+0:40\n'
            '%x esi+0:12 edi+0:12 [[edi+0]+0x18]+0:10 esp+0:40\n' % (tp.SYM_MADE, tp.PIECE_MADE))
@@ -58,14 +58,35 @@ def resolve(unit, fn):
     return fn
 
 
+def capcheck(tmp, bps):
+    """op49: warn when a breakpoint reached its max-hit count (the log stops silently there; with the old 20000 caps
+    every function after the first ~20000 alias queries of a unit - 0x415ae0 in controlconfig.cpp - logged nothing)."""
+    caps = {}
+    for l in bps.strip().split('\n'):
+        t = l.split()
+        if len(t) > 1 and t[1].isdigit(): caps[int(t[0], 16)] = int(t[1])
+    seen = collections.Counter()
+    for line in open(os.path.join(tmp, 'log.txt'), encoding='latin-1'):
+        if line.startswith('BP '):
+            seen[int(line.split()[1], 16)] += 1
+    for a, c in caps.items():
+        if seen[a] >= c:
+            print('WARNING: breakpoint %x hit its cap %d: the log is truncated, later functions are missing' % (a, c))
+
+
 def summary(argv):
     var = None
     if '--var' in argv:
         k = argv.index('--var'); var = (argv[k + 1], argv[k + 2]); argv = argv[:k] + argv[k + 3:]
     unit, fns = argv[0], argv[1:]
     names = [(f, resolve(unit, f)) for f in fns]
+    report(names, collect(unit, names, var))
+
+
+def collect(unit, names, var):
     tmp = sl.compile_unit(unit, var, BPS + SUM_BPS)
     print('log', tmp)
+    capcheck(tmp, BPS)
 
     def nm(ws):
         t = tp.dstr(ws) if ws else ''
@@ -115,6 +136,45 @@ def summary(argv):
         elif a in (0x10703fbc, 0x10703ff2, 0x1070401c):
             flush('no')
     flush('?')
+    return per
+
+
+def verdicts(per, f):
+    """{symbol name: {index: 'A<alias queries>/n<no queries>'}} for the escaped / address-taken symbols of function arg F."""
+    out = {}
+    for c, v in per.items():
+        if f not in v['arg']: continue
+        for sid, r in v['q'].items():
+            if not (r['f'] & 2): continue
+            name = v['name'].get(sid, 'sym%d' % sid)
+            d = out.setdefault('%s/f%02x' % (name, r['f']), {})
+            for i in set(r['idx']) | set(r['miss']):
+                d[i] = 'A%d/n%d' % (r['idx'][i], r['miss'][i])
+    return out
+
+
+def diff(argv):
+    """--diff UNIT FN SPEC A [B]: verdict changes per (local, pointer index) between variant A and B (default: the
+    unit as is).  The SCOPE lever (SCHEDALIAS-SCOPE / ALIAS-ORIG-SCOPE) shows as an index moving no -> ALIAS for an
+    escaped local: the block now encloses that pointer's definition.  Usually the verdict per index does not change
+    but the COUNTS do: the pointer's accesses move from a list without the local (index 3 'no') to one with it
+    (index 4 'ALIAS'), e.g. 0x415ae0 `old`: late block 4:A10/n0 3:A0/n31 -> fixed 4:A24/n0 3:A0/n3.  Low indexes (3 = entry memory, 4 = first
+    catch-all) are stable between variants; higher per-pointer indexes can renumber when the IL changes."""
+    unit, fn, spec, a = argv[:4]
+    b = argv[4] if len(argv) > 4 else None
+    names = [(fn, resolve(unit, fn))]
+    va = verdicts(collect(unit, names, (spec, a)), fn)
+    vb = verdicts(collect(unit, names, (spec, b) if b else None), fn)
+    la, lb = a, b or 'unit'
+    print('DIFF %s: %s -> %s (index:verdict; only changed symbols)' % (fn, la, lb))
+    for s in sorted(set(va) | set(vb)):
+        x, y = va.get(s, {}), vb.get(s, {})
+        ch = ['%d:%s->%s' % (i, x.get(i, '-'), y.get(i, '-')) for i in sorted(set(x) | set(y)) if x.get(i) != y.get(i)]
+        if ch:
+            print('  %-28s %s' % (s[:28], ' '.join(ch)))
+
+
+def report(names, per):
     for f, n in names:
         got = [(c, v) for c, v in per.items() if f in v['arg']]
         if not got:
@@ -140,9 +200,12 @@ def summary(argv):
 def main():
     if sys.argv[1] == '--summary':
         return summary(sys.argv[2:])
+    if sys.argv[1] == "--diff":
+        return diff(sys.argv[2:])
     unit, fn = sys.argv[1], sys.argv[2]
     var = (sys.argv[3], sys.argv[4]) if len(sys.argv) > 4 else None
     tmp = sl.compile_unit(unit, var, BPS)
+    capcheck(tmp, BPS)
     print('log', tmp)
     cur = None; q = None; out = collections.Counter(); lim = None
     def flush(v):

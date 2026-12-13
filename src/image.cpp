@@ -61,7 +61,7 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 	m_width = header.m_width;
 	m_height = header.m_height;
 	m_bpp = header.m_bpp;
-	m_flagBits = ((((unsigned char*) &header.m_mapLength)[0] | ((unsigned char*) &header.m_mapLength)[1] << 8) & 0x1ff) ^ (m_flagBits & 0xfe00);
+	SetPaletteSize(((unsigned char*) &header.m_mapLength)[0] | ((unsigned char*) &header.m_mapLength)[1] << 8);
 
 	if (cApplication::GetApp()->IsEditor() && header.m_idLength > sizeof(id)) {
 		Fatal("ID field too large in TGA");
@@ -76,20 +76,19 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 			info = &open.m_defaults;
 		}
 	}
-	int bits = (((((info->m_flag11 & 1) << 1) | (info->m_flag10 & 1)) << 1 | (info->m_flag9 & 1)) << 9);
-	m_flagBits = bits | (m_flagBits & 0xf1ff);
+	SetFlag9(info->m_flag9);
+	SetFlag10(info->m_flag10);
+	SetFlag11(info->m_flag11);
 	int levels = info->m_levels;
 	m_levels = levels;
 
 	if (header.m_bpp == 8) {
 		m_kind = 2;
-		// UNSURE-REF: reference local reproduces original order; author intent unverified
-		unsigned short& fb = m_flagBits;
-		fb = (fb & 0xfe00) ^ 0x100;
+		SetPaletteSize(0x100);
 		m_palette = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0x400, "Palette Data TGA::LoadFile");
 		m_data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(GetRequiredMemory(0), "BitMap Data TGA::LoadFile");
-		file.Read(m_palette, (m_flagBits & 0x1ff) * (header.m_mapEntrySize >> 3), 1);
-		remaining -= (m_flagBits & 0x1ff) * (header.m_mapEntrySize >> 3);
+		file.Read(m_palette, m_flags.m_unk0 * (header.m_mapEntrySize >> 3), 1);
+		remaining -= m_flags.m_unk0 * (header.m_mapEntrySize >> 3);
 		switch (header.m_mapEntrySize) {
 		case 0x18: {
 			// Expand the 3-byte entries to 4 bytes in place, last first.
@@ -105,11 +104,9 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 				src -= entry;
 				dst -= 4;
 			} while (--n);
-			int i = 0;
-			do {
-				i += 4;
-				m_palette[i - 1] = 0xff;
-			} while (i < 0x400);
+			for (int i = 0; i < 0x100; i++) {
+				m_palette[i * 4 + 3] = 0xff;
+			}
 			if (*(unsigned int*) (m_palette + 0x3fc) == 0xff000000) {
 				m_palette[0x3ff] = 0;
 			}
@@ -126,8 +123,8 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 		file.Read(GetMipMapData(0), min(remaining, GetRequiredMemory(0)), 1);
 	}
 	else {
-		m_flagBits &= 0xfe00;
 		m_kind = 1;
+		SetPaletteSize(0);
 		m_palette = 0;
 		data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(GetRequiredMemory(4), "BitMap Data TGA::LoadFile");
 		m_data = data;

@@ -226,7 +226,8 @@ int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 			n0->m_z = n0->m_z * -1.0f;
 			c->m_unk0x18 = c->m_unk0x0c;
 		}
-		break;
+		FUN_inline_CountContact(pCollisionManager); // PS2: each case counts its own contact (two inline copies, op47)
+		return 1;
 	}
 	case 3:
 	case 5:
@@ -285,13 +286,13 @@ int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 			n0->m_z = n0->m_z * -1.0f;
 			c->m_unk0x18 = c->m_unk0x0c;
 		}
-		break;
+		FUN_inline_CountContact(pCollisionManager);
+		return 1;
 	}
 	default:
 		return 0;
 	}
 
-	FUN_inline_CountContact(pCollisionManager);
 	return 1;
 }
 
@@ -520,16 +521,19 @@ int scOBox::Intersect(scOBox& p_other)
 	case 0:
 	case 1:
 	case 2: {
-		p_other.FindMax(*(const Vector*) &axis, (Vector*) c);
+		// op54 ID-SHIFT (G111 realised as named locals): point / dir / back are 3 user symbols first referenced before
+		// `n`, giving n id&7 = 0 - the X16 tie with the cross product's index-address temp then loads oaxes[ia] first
+		// as the original (98.08 -> 98.85; same score as 3 dead pads at the top).
+		Vector* point = (Vector*) c;
+		const Vector* dir = &axis;
+		p_other.FindMax(*dir, point);
 		c->m_unk0x4a &= 0xfffd;
-		n = &c->m_unk0x0c;
-		*n = axis;
+		c->m_unk0x0c = axis;
 		c->m_unk0x18 = axis;
 		c->m_unk0x24 = depth;
-		float d = -depth;
-		c->m_unk0x00.m_x = d * n->m_x + c->m_unk0x00.m_x;
-		c->m_unk0x00.m_y = d * n->m_y + c->m_unk0x00.m_y;
-		c->m_unk0x00.m_z = d * n->m_z + c->m_unk0x00.m_z;
+		float back = -depth;
+		c->m_unk0x00.AddScaled(c->m_unk0x0c, back); // PS2: AddScaled through the stored normal
+		FUN_inline_CountContact(pCollisionManager); // PS2: each case counts its own contact (three inline copies, op47)
 		break;
 	}
 	case 3:
@@ -540,6 +544,7 @@ int scOBox::Intersect(scOBox& p_other)
 		c->m_unk0x0c = axis;
 		c->m_unk0x18 = axis;
 		c->m_unk0x24 = depth;
+		FUN_inline_CountContact(pCollisionManager);
 		break;
 	case 6:
 	case 7:
@@ -585,7 +590,6 @@ int scOBox::Intersect(scOBox& p_other)
 	default:
 		return 1;
 	}
-	FUN_inline_CountContact(pCollisionManager);
 	return 1;
 }
 

@@ -903,16 +903,15 @@ void cCarAIObject::ExaminePerception()
 	for (int j = 0; j < 6;) {
 		found = 0;
 		for (int i = 0; i < m_nearCount;) {
-			m_target = m_near[i].m_body;
-			int type = (char) (m_target->m_owner->m_flags.FUN_inline_Bits() >> 13);
+			cAtomPhysics* body = m_near[i].m_body;
+			char type = (char) (body->m_owner->m_flags.FUN_inline_Bits() >> 13);
+			m_target = body;
 			if (type == PerceptPriority[j]) {
 				switch (type) {
-				case 4: {
-					float r = FUN_inline_ScaledRandFloat(1.0f);
-					if (r >= m_unk0x250) {
+				case 4:
+					if (FUN_inline_ScaledRandFloat(1.0f) >= m_unk0x250) {
 						break;
 					}
-				}
 				case 0:
 					if (m_radiusSq * 0.5f > m_near[i].m_dist) {
 						found = DoObstacleAvoid();
@@ -1396,6 +1395,11 @@ void cCarAIObject::CheckpointTest(float p_time)
 	}
 }
 
+static inline float FUN_inline_RacerUnk190(const cLegoRacer* p_racer)
+{
+	return p_racer->m_unk0x190;
+}
+
 // FUNCTION: LEGORACERS2 0x458be0
 void cCarAIObject::DoRageUsage()
 {
@@ -1416,7 +1420,7 @@ void cCarAIObject::DoRageUsage()
 	else {
 		float scaled = k_unk0x532084 * m_unk0x244;
 		if (scaled + k_unk0x532084 * 0.5f < m_unk0x2e0
-			&& ((((cLegoCar*) m_car)->m_unk0x1bc->m_unk0x190)) > m_unk0x24c * 0.5f) { // match-only DOUBLE-PAREN: macro unknown
+			&& FUN_inline_RacerUnk190(((cLegoCar*) m_car)->m_unk0x1bc) > m_unk0x24c * 0.5f) {
 			m_unk0x2bc = 1;
 		}
 	}

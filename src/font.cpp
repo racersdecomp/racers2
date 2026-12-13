@@ -79,13 +79,17 @@ int FindFirstPixelInCharacter(int p_bpp, unsigned char* p_data, int p_rowStep, i
 // -width from the bottom row) and first used pixel column of a glyph cell (p_dir 1 from its left edge, -1 from its
 // right edge). Names not attested (PS2 shows only the FindFirstPixelInCharacter calls, which MW would also show for
 // an inlined helper); measured (fnt2): with the int field getters the inline layer is worth +4 points (74.44 -> 78.48).
-static inline int FindFirstRow(const cBitmap& p_surf, unsigned char* p_data, int p_step, int p_rows, int p_width)
+// They take the bit depth as an int (op45): the original loads it first at every scan, and the inline's argument
+// order gives that; it also leaves `src` in a register at the first column scan only, so `src` is reloaded there and
+// takes p_file's slot as in the original (77.77 -> 92.24). Load has no width local: the original re-reads the image
+// width after the first scan (PS2 too).
+static inline int FindFirstRow(int p_bpp, unsigned char* p_data, int p_step, int p_rows, int p_width)
 {
-	return FindFirstPixelInCharacter(p_surf.GetBitsPerPixel(), p_data, p_step, p_rows, 1, p_width);
+	return FindFirstPixelInCharacter(p_bpp, p_data, p_step, p_rows, 1, p_width);
 }
-static inline int FindFirstColumn(const cBitmap& p_surf, unsigned char* p_data, int p_dir, int p_cellWidth, int p_width, int p_height)
+static inline int FindFirstColumn(int p_bpp, unsigned char* p_data, int p_dir, int p_cellWidth, int p_width, int p_height)
 {
-	return FindFirstPixelInCharacter(p_surf.GetBitsPerPixel(), p_data, p_dir, p_cellWidth - 1, p_width, p_height - 1);
+	return FindFirstPixelInCharacter(p_bpp, p_data, p_dir, p_cellWidth - 1, p_width, p_height - 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4c3540
@@ -204,18 +208,17 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 	surf.SetPalette(image.GetPalette());
 	surf.SetKind(image.GetKind());
 	surf.SetBitsPerPixel(image.GetBitsPerPixel());
-	surf.m_flags.m_unk0 = image.m_flags.m_unk0;
+	surf.SetPaletteSize(image.m_flags.m_unk0);
 	surf.SetData(bitmap);
 	int ts = TextureSize;
 	surf.SetWidth(ts);
 	surf.SetHeight(ts);
-	int width = image.GetWidth();
-	m_numGlyphs = width / p_cellWidth;
 	surf.SetLevels(1);
+	m_numGlyphs = image.GetWidth() / p_cellWidth;
 
 	unsigned char* src = image.GetMipMapData(0);
-	int top = FindFirstRow(surf, src, width, image.GetHeight() - 1, width);
-	int bottom = FindFirstRow(surf, src + (image.GetHeight() - 1) * width * bytes, -width, image.GetHeight() - 1, width);
+	int top = FindFirstRow(surf.GetBitsPerPixel(), src, image.GetWidth(), image.GetHeight() - 1, image.GetWidth());
+	int bottom = FindFirstRow(surf.GetBitsPerPixel(), src + (image.GetHeight() - 1) * image.GetWidth() * bytes, -image.GetWidth(), image.GetHeight() - 1, image.GetWidth());
 	int lastRow = image.GetHeight() - bottom - 1;
 	int rowSpan = lastRow - top;
 	int cellH = rowSpan + 3;
@@ -224,11 +227,11 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 	for (n = 0, glyph = m_glyphs; n < m_numGlyphs; n++, glyph++) {
 		// Indexed: the original's column offset is VC6's strength-reduced n * cell width * bytes (LS1).
 		src = image.GetMipMapData(0) + n * p_cellWidth * bytes;
-		int first = FindFirstColumn(surf, src, 1, p_cellWidth, image.GetWidth(), image.GetHeight());
+		int first = FindFirstColumn(surf.GetBitsPerPixel(), src, 1, p_cellWidth, image.GetWidth(), image.GetHeight());
 		if (first == -1) {
 			break;
 		}
-		int last = FindFirstColumn(surf, src + (p_cellWidth - 1) * bytes, -1, p_cellWidth, image.GetWidth(), image.GetHeight());
+		int last = FindFirstColumn(surf.GetBitsPerPixel(), src + (p_cellWidth - 1) * bytes, -1, p_cellWidth, image.GetWidth(), image.GetHeight());
 		int size = p_cellWidth - last - 1 - first;
 		int cellW = size + 3;
 		if (maxCell < cellW) {
@@ -255,7 +258,7 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 		int h2 = cellH - 2;
 		for (int k = 0; k < h2; k++) {
 			unsigned char* from = src + (image.GetWidth() * (lastRow - k) + first) * bytes;
-			unsigned char* to = surf.GetData() + (((cursorY + 1 + k) * TextureSize + cursorX + 1) * bytes);
+			unsigned char* to = bitmap + (((cursorY + 1 + k) * TextureSize + cursorX + 1) * bytes);
 			MemCopy(to, from, (cellW - 2) * bytes);
 		}
 

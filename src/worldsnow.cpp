@@ -222,35 +222,33 @@ int cWorldSnow::Update()
 	if (m_intensity > 0.0f) {
 		cParticle** flake = m_flakes;
 		for (i = 0; i < m_numFlakes; i++, flake++) {
-			cParticle* node = *flake;
-			if (node->GetPosition().m_x > hi.m_x) {
-				node->GetPosition().m_x = node->GetPosition().m_x - 50.0f;
+			// (*flake)-> at every use (the original reloads the pointer after each store); the velocity
+			// update goes through a local because the original does not reload between -= and +=.
+			if ((*flake)->GetPosition().m_x > hi.m_x) {
+				(*flake)->GetPosition().m_x = (*flake)->GetPosition().m_x - 50.0f;
 			}
-			else if (node->GetPosition().m_x < lo.m_x) {
-				node->GetPosition().m_x = node->GetPosition().m_x + 50.0f;
+			else if ((*flake)->GetPosition().m_x < lo.m_x) {
+				(*flake)->GetPosition().m_x = (*flake)->GetPosition().m_x + 50.0f;
 			}
-			node = *flake;
-			if (node->GetPosition().m_y > hi.m_y) {
-				node->GetPosition().m_y = node->GetPosition().m_y - 50.0f;
+			if ((*flake)->GetPosition().m_y > hi.m_y) {
+				(*flake)->GetPosition().m_y = (*flake)->GetPosition().m_y - 50.0f;
 			}
-			else if (node->GetPosition().m_y < lo.m_y) {
-				node->GetPosition().m_y = node->GetPosition().m_y + 50.0f;
+			else if ((*flake)->GetPosition().m_y < lo.m_y) {
+				(*flake)->GetPosition().m_y = (*flake)->GetPosition().m_y + 50.0f;
 			}
-			node = *flake;
-			if (node->GetPosition().m_z > hi.m_z) {
-				node->GetPosition().m_z = node->GetPosition().m_z - 50.0f;
+			if ((*flake)->GetPosition().m_z > hi.m_z) {
+				(*flake)->GetPosition().m_z = (*flake)->GetPosition().m_z - 50.0f;
 			}
-			else if (node->GetPosition().m_z < lo.m_z) {
-				node->GetPosition().m_z = node->GetPosition().m_z + 50.0f;
+			else if ((*flake)->GetPosition().m_z < lo.m_z) {
+				(*flake)->GetPosition().m_z = (*flake)->GetPosition().m_z + 50.0f;
 			}
 
 			// Replace the old wind in the flake's velocity with the new one, then move it.
-			node = *flake;
+			cParticle* node = *flake;
 			node->GetVelocity() -= oldVel;
 			node->GetVelocity() += m_vel;
-			node = *flake;
-			Vector& vel = node->GetVelocity(); // UNSURE-REF: reference local reproduces original order; author intent unverified
-			node->GetPosition() += vel;
+			Vector& vel = (*flake)->GetVelocity(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+			(*flake)->GetPosition() += vel;
 			(*flake)->m_colour = color;
 		}
 	}
@@ -262,7 +260,10 @@ int cWorldSnow::Update()
 		float dx = delta.m_x;
 		float dy = delta.m_y;
 		float dz = delta.m_z;
-		float speed = delta.GetLength();
+		// match-only DOUBLE-PAREN: likely a length macro. Each layer is one expression record; with the
+		// (*flake)-> spellings above they put the function at the original's temp-pool count, which is what
+		// orders the length's square terms (x from memory first: SUM-POOL-WRAP, op55).
+		float speed = ((delta.GetLength()));
 		Matrix m = *m_owner->GetMatrix();
 		Vector fwd = m.FUN_inline_GetColumn(2);
 

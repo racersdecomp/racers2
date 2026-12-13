@@ -18,6 +18,8 @@ functions/bytes, 10 largest examples) plus the cheap-win list (naming-only at >=
 With --all, the markdown also gets a final section listing every function below 100% (address, orig size,
 score %, unmatched bytes = size * (100 - score) / 100, classes, name), ranked by unmatched bytes descending.
 Without --all the markdown output is unchanged.
+The TSV's last column, bucket, is the hand-assigned mechanism of the FIRST divergence (census), read from
+--buckets (default notes/research/census_buckets.tsv: address, bucket, lever, evidence); blank = not classified yet.
 Sole blocker = the function has exactly one class after ignoring 'naming' (names need annotation work, not codegen) and
 after collapsing umbrella classes into their mechanism class (see PARENT).
 """
@@ -412,6 +414,7 @@ def main():
     ap.add_argument('--out-tsv', default=os.path.join(shared, 'notes', 'residue_tally.tsv'))
     ap.add_argument('--workers', default=os.path.join(shared, 'notes', 'workers'))
     ap.add_argument('--lib', default=os.path.join(shared, 'notes', 'library_functions.csv'))
+    ap.add_argument('--buckets', default=os.path.join(shared, 'notes', 'research', 'census_buckets.tsv'))
     ap.add_argument('--all', action='store_true',
                     help='append a section listing every function below 100%%, ranked by unmatched bytes')
     a = ap.parse_args()
@@ -456,13 +459,21 @@ def tbl(rows, key):
     return out
 
 
+def load_buckets(path):
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding='utf-8') as fh:
+        return {int(r['address'], 16): r['bucket'] for r in csv.DictReader(fh, delimiter='\t')}
+
+
 def write(rows, a, d):
+    buckets = load_buckets(a.buckets)
     with open(a.out_tsv, 'w', encoding='utf-8', newline='') as fh:
-        fh.write('address\tsize\tscore\tclasses\tsole_class\tname\teffective\tagent_classes\n')
+        fh.write('address\tsize\tscore\tclasses\tsole_class\tname\teffective\tagent_classes\tbucket\n')
         for r in sorted(rows, key=lambda r: int(r['addr'], 16)):
             cl = ';'.join(c + ('[A]' if s == 'agent' else '[T]' if s == 'triage' else '') for c, s in sorted(r['cls'].items()))
             fh.write('\t'.join([r['addr'], str(r['size']), '%.4f' % r['score'], cl, r['sole'], r['name'],
-                                'eff' if r['eff'] else '', ';'.join(r['agent'])]) + '\n')
+                                'eff' if r['eff'] else '', ';'.join(r['agent']), buckets.get(int(r['addr'], 16), '')]) + '\n')
     T = tbl(rows, 'cls')
     tot = sum(r['size'] for r in rows)
     solef = [r for r in rows if r['sole']]

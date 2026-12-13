@@ -87,18 +87,14 @@ void cRenderSkin::ProcessBlendVertices()
 			for (int k = vertex->m_count - 1; k > 0; k--) {
 				inf++;
 				Matrix& cr = rots[inf->m_bone];
-				Vector v;
-				v.m_x = (((cr.m_m[0][1] * inf->m_y)) + cr.m_m[0][2] * inf->m_z) + cr.m_m[0][0] * inf->m_x; // match-only DOUBLE-PAREN: likely DOT3 term
-				v.m_y = (cr.m_m[1][1] * inf->m_y + cr.m_m[1][0] * inf->m_x) + cr.m_m[1][2] * inf->m_z;
-				v.m_z = (cr.m_m[2][1] * inf->m_y + cr.m_m[2][0] * inf->m_x) + cr.m_m[2][2] * inf->m_z;
 				Vector& ct = trans[inf->m_bone];
-				v += ct;
+				Vector v;
+				v.m_x = ((cr.m_m[0][1] * inf->m_y)) + cr.m_m[0][2] * inf->m_z + cr.m_m[0][0] * inf->m_x + ct.m_x; // match-only DOUBLE-PAREN: SUMWALK temp ids (r01*y loads first)
+				v.m_y = (cr.m_m[1][1] * inf->m_y + cr.m_m[1][0] * inf->m_x) + cr.m_m[1][2] * inf->m_z + ct.m_y;
+				v.m_z = (cr.m_m[2][0] * inf->m_x) + (cr.m_m[2][1] * inf->m_y) + (cr.m_m[2][2] * inf->m_z) + ct.m_z;
 
 				w = (float) inf->m_weight * 0.00390625f;
-				// match-only: SHAPE (accumulated z, y, x: statement order decides the x87 store order; x, y, z = 89.08)
-				out.m_z = v.m_z * w + out.m_z;
-				out.m_y = v.m_y * w + out.m_y;
-				out.m_x = v.m_x * w + out.m_x;
+				out.AddScaled(v, w);
 			}
 		}
 		*(Vector*) vertex->m_out = out;
