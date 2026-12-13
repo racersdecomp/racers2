@@ -281,3 +281,8 @@ void cLegoBergRacer::SetPosition(const Vector& p_pos, int p_flag)
 		dst->m_z = m_unk0x130.m_z + dst->m_z;
 	}
 }
+
+// FUNCTION: LEGORACERS2 0x489970 FOLDED
+void cBergBody::ProcessMessage(String24& p_event, void* p_data)
+{
+}

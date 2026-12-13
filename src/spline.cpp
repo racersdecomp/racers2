@@ -906,3 +906,9 @@ void cSpline::FUN_004d2670(cModel* p_model)
 
 	p_model->FUN_inline_SetRadius(g_unk0x535458);
 }
+
+// FUNCTION: LEGORACERS2 0x4ba270 FOLDED
+void cSpline::ShutDownObject()
+{
+	cObject::ShutDownObject();
+}

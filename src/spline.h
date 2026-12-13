@@ -54,6 +54,7 @@ struct sSplineDescView {
 // VTABLE: LEGORACERS2 0x5369e8
 class cSpline : public cObject {
 public:
+	virtual void ShutDownObject(); // out of line (PS2)
 	static short BitMapNum;     // PS2 cSpline::BitMapNum (0x67b7c4): the arrow texture
 	static short MaterialIndex; // PS2 cSpline::MaterialIndex (0x67b798): the material of the path model
 

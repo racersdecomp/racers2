@@ -66,6 +66,7 @@ extern sBodyDescInit BergInitSkel;
 // VTABLE: LEGORACERS2 0x531320 cMobilePhysics
 class cBergBody : public cWalkerSkeleton {
 public:
+	virtual void ProcessMessage(String24& p_event, void* p_data); // out of line empty (PS2)
 	cBergBody(sSkeletonDesc* p_desc);                         // 0x43e0c0
 	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); }        // VTable0x50: 0x445ee0

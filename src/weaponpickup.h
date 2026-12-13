@@ -37,6 +37,7 @@ struct sHitInfo {
 // VTABLE: LEGORACERS2 0x5339e8 cAtomPhysics
 class cWeaponPickup : public cGeneralStatic {
 public:
+	virtual void ProcessMessage(String24& p_event, void* p_data); // out of line empty (PS2)
 	static const float m_SpawnTime; // PS2 cWeaponPickup::m_SpawnTime (0x5339e0)
 	static const float m_WaitTime; // PS2 cWeaponPickup::m_WaitTime (0x5339e4)
 	cWeaponPickup(sObjectDesc* p_desc);
