@@ -53,6 +53,8 @@ cRegisterLegoCar g_legoCarFactory = cRegisterLegoCar("cLegoCar");
 
 // match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
 // sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
+// ipad3: UNKNOWN. Exactly 6 sites, anywhere after the speed GetLength through the end of CollisionCallBack
+// (82.97 without). PS2 shows no debug code and no unused inline there (car3); an empty inline leaves no trace.
 static inline void FUN_inline_PadDot() {}
 
 // FUNCTION: LEGORACERS2 0x4408a0

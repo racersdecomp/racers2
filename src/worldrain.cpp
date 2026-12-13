@@ -20,6 +20,8 @@
 
 // match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
 // sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
+// ipad3: UNKNOWN. Exactly 6 sites, anywhere after the delta = owner position line through the end of Update
+// (90.19 without). The PS2 inline callees there are in the out-of-line spawn helper 0x46b310 on PC.
 static inline void FUN_inline_PadDot() {}
 
 // FUNCTION: LEGORACERS2 0x46b310
