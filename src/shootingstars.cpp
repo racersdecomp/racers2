@@ -119,6 +119,9 @@ int cShootingStars::UpdateObject(float p_time)
 	cV4VertexBuffer* vb = (cV4VertexBuffer*) m_mesh->m_pVertexBuffer;
 	int vertices = 0;
 	sShootingStar* freeStar = 0;
+	Vector out;
+	Vector p;
+	Vector side;
 
 	// uv after the first call, i before star: the original stores them through the zero register (esc1).
 	sVec2 uv(0.0f, 0.0f);
@@ -143,11 +146,10 @@ int cShootingStars::UpdateObject(float p_time)
 				else {
 					((unsigned char*) &m_color)[3] = (unsigned char) FloatToInt((star->m_time < 250.0f ? 0.5f : (1250.0f - star->m_time) * 0.0005f) * 255.0f);
 
-					Vector out = star->m_pos;
+					out = star->m_pos;
 					out *= -1.0f;
-					Vector p = star->m_end;
+					p = star->m_end;
 					p -= star->m_pos;
-					Vector side;
 					side.FUN_inline_Cross(p, out);
 					side.Normalise();
 					side *= 5.0f;
