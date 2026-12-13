@@ -140,7 +140,12 @@ public:
 	void PositionCurrentBrickInBestPos(const Vector& p_pos, int p_flag);
 	void FlagCoveredBricks(int p_brick, int p_rot, const sBrickCell& p_cell, int p_add);
 	int BricksCoincideInXZ(int p_brickA, int p_rotA, const sBrickCell& p_cellA, int p_brickB, int p_rotB, const sBrickCell& p_cellB);
-	void GetBrickBounds(int p_brick, int p_rot, const sBrickCell& p_cell, int* p_out);
+	// PS2 cBrickManager::sBrickBounds: cell box of a placed brick (member names ours)
+	struct sBrickBounds {
+		int m_minX, m_minY, m_minZ;
+		int m_maxX, m_maxY, m_maxZ;
+	};
+	void GetBrickBounds(int p_brick, int p_rot, const sBrickCell& p_cell, sBrickBounds& p_out);
 	void GetGridPosFromWorldPos(const Vector& p_pos, sBrickCell& p_cell);
 	void GetWorldPosFromGridPos(Vector& p_pos, const sBrickCell& p_cell);
 	void AddBrickToGrid(int p_brick, int p_rot, const sBrickCell& p_cell);
