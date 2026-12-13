@@ -11,3 +11,5 @@
 0x4fdd30	100.00	call-shape: the inline ten-argument sObjectFlags (PS2 cObjectControl) ctor is now expanded here; the original calls 0x404150 (-> 45.76)	PS2 multidef ctor; its out-of-line copy still matches 0x404150 at 100 (notes/workers/oc1.md, ipad3.md)
 0x526ce3	100.00	reccmp library pairing artefact: D3DX BltBox2D_A8P8 loses its pairing when the recomp layout shifts (-> unpaired)	library code, untouched
 0x527486	100.00	reccmp library pairing artefact: its call to BltBox2D_P8 is shown unresolved for the same reason (-> 98.98)	library code, untouched
+0x446790	100.00	bss/G10 count: footstep row is pad-balanced (mech TEMP-HEADER-PAD); the ipad3 header changes after hsolve4 shift the count (-> 100*)	correct-code drop (user 2026-12-13); pads re-solved in hsolve5
+0x450e70	100.00	bss/G10 count: footstep row is pad-balanced (minifig TEMP-HEADER-PAD); the ipad3 header changes after hsolve4 shift the count (-> 100*)	correct-code drop (user 2026-12-13); pads re-solved in hsolve5
