@@ -149,9 +149,9 @@ extern const float g_unk0x5302ac = 0.5f;
 
 // FUNCTION: LEGORACERS2 0x41c310
 cMenuManager::cMenuManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_depth(0), m_screen(tMenuTypeInvalid), m_target(tMenuTypeInvalid), m_menuHasStarted(0), m_state(0), m_menuReturnVal(0),
-	  m_menuHasTab(0), m_menuFlags(0), m_menuCancellable(0), m_menuTransparent(0), m_loadSaveState(0), m_yesNoSubMenuActive(0), m_pYesNoSubItem(0),
-	  m_lastYesNoMenuResult(0), m_yesNoSubMenuCurrTask(-1), m_activePlayers(3), m_nextActivePlayers(0), m_mousePosition(-1.0f, -1.0f),
+	: cObject(9, p_desc, 0), m_depth(0), m_screen(tMenuTypeInvalid), m_target(tMenuTypeInvalid), m_menuHasStarted(0), m_fadeMode(tMenuFadeModeNormal), m_menuReturnVal(tMenuReturnNoAction),
+	  m_menuHasTab(0), m_menuFlags(0), m_menuCancellable(0), m_menuTransparent(0), m_loadSaveState(tMenuLoadSaveInactive), m_yesNoSubMenuActive(0), m_pYesNoSubItem(0),
+	  m_lastYesNoMenuResult(0), m_yesNoSubMenuCurrTask(tYesNoSubMenuTaskNone), m_activePlayers(3), m_nextActivePlayers(0), m_mousePosition(-1.0f, -1.0f),
 	  m_mouseActiveItem(-1), m_numTexts(0), m_sprite(0)
 {
 	int i;
@@ -375,14 +375,14 @@ void cMenuManager::DestroySecondaryOnlyMenuItems()
 const float g_unk0x530284 = 0.5f;
 
 // FUNCTION: LEGORACERS2 0x41caf0
-unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdgeControlData* p_extra, cSecondaryControls* p_input)
+eMenuReturnType cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdgeControlData* p_extra, cSecondaryControls* p_input)
 {
 	int depth = m_depth;
 	if (depth > 0 && p_item != Level(depth).m_item) {
-		return 0;
+		return tMenuReturnNoAction;
 	}
 	m_menuHasStarted = 1;
-	unsigned int result;
+	eMenuReturnType result;
 	int active = 1;
 	if (depth == 0 && m_yesNoSubMenuActive == 0) {
 		active = 0;
@@ -390,7 +390,7 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 	if ((m_menuFlags & 1) != 0) {
 		active = 0;
 	}
-	if (m_state != 0) {
+	if (m_fadeMode != tMenuFadeModeNormal) {
 		active = 0;
 	}
 	sEdgeControlData rect;
@@ -413,7 +413,7 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 	if ((m_menuFlags & 2) != 0 && (rect.m_pressed != 0 || (mouse != 0 && mouse->m_enabled != 0 && mouse->m_pressed != 0))) {
 		SetWaitForKeyPress(0);
 		gTheGameManager.m_pSecondaryManager->m_pMessageBox->End();
-		return 0;
+		return tMenuReturnNoAction;
 	}
 	if (m_deBounce != 0) {
 		if (rect.m_pressed == 0) {
@@ -425,7 +425,7 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 	if (m_yesNoSubMenuActive != 0 && active != 0) {
 		// A pop-up choice page is open: it takes the input.
 		int choice = -1;
-		result = 0;
+		result = tMenuReturnNoAction;
 		int r = m_pYesNoSubItem->Update(choice, rect);
 		bool accept = (rect.m_pressed & 1) != 0 || r == 2;
 		if (accept || (rect.m_pressed & 0x202) != 0) {
@@ -437,27 +437,27 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 				choice = 1;
 			}
 			m_pYesNoSubItem->End();
-			int mode = m_yesNoSubMenuCurrTask;
+			eYesNoSubMenuTasks mode = m_yesNoSubMenuCurrTask;
 			m_yesNoSubMenuActive = 0;
-			m_yesNoSubMenuCurrTask = -1;
+			m_yesNoSubMenuCurrTask = tYesNoSubMenuTaskNone;
 			switch (mode) {
-			case 0:
+			case tYesNoSubMenuTaskQuitGame:
 				if (m_lastYesNoMenuResult != 0) {
-					result = 5;
+					result = tMenuReturnExitGame;
 				} else {
-					result = 0;
+					result = tMenuReturnNoAction;
 				}
 				break;
-			case 1:
+			case tYesNoSubMenuTaskContinueAdventure:
 				if (m_lastYesNoMenuResult != 0) {
 					gTheGameManager.m_pStoryManager->StartLoadedAdventure();
 					FinishMenu(1);
-					m_menuReturnVal = 4;
+					m_menuReturnVal = tMenuReturnAdventure;
 				} else {
-					result = 0;
+					result = tMenuReturnNoAction;
 				}
 				break;
-			case 2:
+			case tYesNoSubMenuTaskLeagueConfirm:
 				if (m_lastYesNoMenuResult != 0) {
 					gpRaceData->m_unk0x1a70[0] = 0;
 					gpRaceData->m_unk0x1a70[1] = 0;
@@ -465,13 +465,13 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 					gpRaceData->m_trackID = gpRaceData->m_item[0];
 					gpRaceData->m_numberOfLaps = gpRaceData->m_value[0];
 					FinishMenu(1);
-					m_menuReturnVal = 1;
+					m_menuReturnVal = tMenuReturnRace;
 				} else {
-					result = 0;
+					result = tMenuReturnNoAction;
 				}
 				break;
 			default:
-				result = 0xe;
+				result = tMenuReturnFinished;
 				break;
 			}
 		}
@@ -480,8 +480,8 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 		}
 		return result;
 	}
-	if (m_numTexts == 0 && m_state == 0) {
-		return 0;
+	if (m_numTexts == 0 && m_fadeMode == tMenuFadeModeNormal) {
+		return tMenuReturnNoAction;
 	}
 	int clickLeft;
 	int clickRight;
@@ -578,7 +578,7 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 			if ((rect.m_pressed & 0x42) != 0) {
 				PopMenu(0, 1);
 				PlayMenuSound(1);
-				m_menuReturnVal = 7;
+				m_menuReturnVal = tMenuReturnResume;
 			}
 		}
 		else if (m_screen == 1) {
@@ -600,8 +600,8 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 	}
 finish:
 	UpdateDynamicMenuOptions(rect);
-	result = 0;
-	if (m_state != 0) {
+	result = tMenuReturnNoAction;
+	if (m_fadeMode != tMenuFadeModeNormal) {
 		result = UpdateMenuFade(p_dt);
 	}
 	else if (mouse != 0 && m_mouseActiveItem != -1) {
@@ -611,28 +611,28 @@ finish:
 }
 
 // FUNCTION: LEGORACERS2 0x41d100
-int cMenuManager::UpdateMenuFade(float p_dt)
+eMenuReturnType cMenuManager::UpdateMenuFade(float p_dt)
 {
-	int result = 0;
+	eMenuReturnType result = tMenuReturnNoAction;
 	p_dt = p_dt + m_timer;
 	m_timer = p_dt;
-	if (m_state == 1 && p_dt >= g_unk0x530284 * 0.5f) {
+	if (m_fadeMode == tMenuFadeModeFadeOut && p_dt >= g_unk0x530284 * 0.5f) {
 		RemoveMenu(0);
 		if (m_depth > 0) {
 			m_screen = m_target;
-			if (m_target != -1) {
+			if (m_target != tMenuTypeInvalid) {
 				CreateMenu(m_target, Selected(m_depth));
 			}
 		}
-		m_state = 2;
+		m_fadeMode = tMenuFadeModeFadeIn;
 		m_timer = m_timer - g_unk0x530284 * 0.5f;
 	}
 
-	if (m_state == 2 && g_unk0x530284 * 0.5f <= m_timer) {
+	if (m_fadeMode == tMenuFadeModeFadeIn && g_unk0x530284 * 0.5f <= m_timer) {
 		result = m_menuReturnVal;
-		m_state = 0;
+		m_fadeMode = tMenuFadeModeNormal;
 		m_timer = 0;
-		m_menuReturnVal = 0;
+		m_menuReturnVal = tMenuReturnNoAction;
 	}
 	return result;
 }
@@ -951,7 +951,7 @@ void cMenuManager::PushMenu(eMenuType p_screen, eMenuControllers p_item, int p_t
 	} else {
 		Level(m_depth + 1).m_style = m_activePlayers;
 	}
-	m_state = 1;
+	m_fadeMode = tMenuFadeModeFadeOut;
 	m_timer = 0;
 	m_depth++;
 	m_target = p_screen;
@@ -965,7 +965,7 @@ void cMenuManager::PopMenu(int p_flag, int p_count)
 		if (p_flag) {
 			SaveMenuData();
 		}
-		m_state = 1;
+		m_fadeMode = tMenuFadeModeFadeOut;
 		m_depth -= p_count;
 		m_timer = 0;
 		if (m_depth > 0 && Level(m_depth + 1).m_transient == 0) {
@@ -1022,7 +1022,7 @@ void cMenuManager::RestartMenu(eMenuControllers p_flag, eMenuType p_screen)
 		}
 		m_depth = depth;
 	}
-	m_state = 1;
+	m_fadeMode = tMenuFadeModeFadeOut;
 	m_timer = 0;
 	if (m_depth > 0) {
 		eMenuType screen = Level(m_depth).m_screen;
@@ -1050,7 +1050,7 @@ void cMenuManager::FinishMenu(int p_flag)
 	if (p_flag) {
 		ClearMenuStack();
 	}
-	m_state = 1;
+	m_fadeMode = tMenuFadeModeFadeOut;
 	m_timer = 0;
 	m_target = tMenuTypeInvalid;
 	gPauseMode.CleanupPossiblePauseLock();
@@ -1189,7 +1189,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	case 7: {
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
-		m_texts[6]->SetText((m_loadSaveState == 1 || m_loadSaveState == 2) ? 0x83 : 0x19, 0, 0);
+		m_texts[6]->SetText((m_loadSaveState == tMenuLoadSaveLoadingOptions || m_loadSaveState == tMenuLoadSaveLoadingAdventure) ? 0x83 : 0x19, 0, 0);
 		m_texts[0]->SetText(0x31e, 0, 0);
 		m_texts[0]->CatText((unsigned char*) "1", 1);
 		m_texts[1]->SetText(0x31e, 0, 0);
@@ -1975,10 +1975,10 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			m_menuPos = sVec2(0.5f, 0.45f);
 		}
 		int id;
-		if (m_loadSaveState == 2) {
+		if (m_loadSaveState == tMenuLoadSaveLoadingAdventure) {
 			id = 0x340;
 		} else {
-			id = m_loadSaveState != 1 ? 0x19 : 0x83;
+			id = m_loadSaveState != tMenuLoadSaveLoadingOptions ? 0x19 : 0x83;
 		}
 		m_texts[0]->SetText(id, 0, 0);
 		int row;
@@ -2324,7 +2324,7 @@ int cMenuManager::SelectMenuItem()
 			PushMenu(tMenuLoadSave, tMenuControlSameAsParent, 0);
 			break;
 		case 5:
-			m_yesNoSubMenuCurrTask = 0;
+			m_yesNoSubMenuCurrTask = tYesNoSubMenuTaskQuitGame;
 			StartYesNoSubMenu(sVec2(0.5f, 0.5f), 0, -1, -1, 0x348, 0x1b);
 			break;
 		default:
@@ -2383,7 +2383,7 @@ int cMenuManager::SelectMenuItem()
 		switch (item) {
 		case 0:
 			FinishMenu(0);
-			m_menuReturnVal = 2;
+			m_menuReturnVal = tMenuReturnCharacterBuilder;
 			break;
 		case 1:
 			PushMenu(tMenuChooseWorld, tMenuControlSameAsParent, 0);
@@ -2424,11 +2424,11 @@ int cMenuManager::SelectMenuItem()
 	case 6:
 		switch (item) {
 		case 0:
-			m_loadSaveState = 1;
+			m_loadSaveState = tMenuLoadSaveLoadingOptions;
 			PushMenu(tMenuLoadSaveYesNo, tMenuControlSameAsParent, 0);
 			break;
 		case 1:
-			m_loadSaveState = 3;
+			m_loadSaveState = tMenuLoadSaveSavingOptions;
 			PushMenu(tMenuLoadSaveYesNo, tMenuControlSameAsParent, 0);
 			break;
 		case 5:
@@ -2709,7 +2709,7 @@ int cMenuManager::SelectMenuItem()
 			PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 			break;
 		case 1:
-			m_yesNoSubMenuCurrTask = 1;
+			m_yesNoSubMenuCurrTask = tYesNoSubMenuTaskContinueAdventure;
 			StartYesNoSubMenu(sVec2(0.5f, 0.55f), 0, -1, -1, 0x1b, -1);
 			break;
 		case 5:
@@ -2724,7 +2724,7 @@ int cMenuManager::SelectMenuItem()
 		switch (item) {
 		case 0:
 			if (demos->StateMenu(3) != 0) {
-				m_yesNoSubMenuCurrTask = 2;
+				m_yesNoSubMenuCurrTask = tYesNoSubMenuTaskLeagueConfirm;
 				StartYesNoSubMenu(sVec2(0.5f, 0.5f), 1, -1, -1, 0x1b, -1);
 			} else {
 				result = 0;
@@ -2891,7 +2891,7 @@ int cMenuManager::SelectMenuItem()
 				PushMenu(tMenuChooseBonusGame, tMenuControlSameAsParent, 0);
 			} else if (GetParentMenuType() == 4) {
 				FinishMenu(0);
-				m_menuReturnVal = 3;
+				m_menuReturnVal = tMenuReturnCarBuilder;
 			} else {
 				PushMenu(tMenuChooseTrack, tMenuControlSameAsParent, 0);
 			}
@@ -2992,7 +2992,7 @@ int cMenuManager::SelectMenuItem()
 				);
 				if (gpRaceData->m_adventureMode != 0) {
 					FinishMenu(0);
-					m_menuReturnVal = 2;
+					m_menuReturnVal = tMenuReturnCharacterBuilder;
 				} else {
 					PushMenu(tMenuChooseRacer, tMenuControlSameAsParent, 0);
 				}
@@ -3060,7 +3060,7 @@ int cMenuManager::SelectMenuItem()
 					if (demos->StateMenu(m_activePlayers | 1) != 0) {
 						m_activePlayers = m_activePlayers | 1;
 						FinishMenu(1);
-						m_menuReturnVal = 1;
+						m_menuReturnVal = tMenuReturnRace;
 					} else {
 						result = 0;
 						PlayMenuSound(2);
@@ -3080,7 +3080,7 @@ int cMenuManager::SelectMenuItem()
 		case 0:
 			if (demos->StateMenu(m_activePlayers) != 0) {
 				PopMenu(1, 1);
-				m_menuReturnVal = 7;
+				m_menuReturnVal = tMenuReturnResume;
 			} else {
 				result = 0;
 				PlayMenuSound(2);
@@ -3097,9 +3097,9 @@ int cMenuManager::SelectMenuItem()
 			break;
 		case 4:
 			if (gpRaceData->m_adventureMode != 0) {
-				m_loadSaveState = 4;
+				m_loadSaveState = tMenuLoadSaveSavingAdventure;
 			} else {
-				m_loadSaveState = 3;
+				m_loadSaveState = tMenuLoadSaveSavingOptions;
 			}
 			PushMenu(tMenuLoadSaveYesNo, tMenuControlSameAsParent, 0);
 			break;
@@ -3116,7 +3116,7 @@ int cMenuManager::SelectMenuItem()
 		case 0:
 			if (demos->StateMenu(m_activePlayers) != 0) {
 				PopMenu(1, 1);
-				m_menuReturnVal = 7;
+				m_menuReturnVal = tMenuReturnResume;
 			} else {
 				result = 0;
 				PlayMenuSound(2);
@@ -3130,9 +3130,9 @@ int cMenuManager::SelectMenuItem()
 			break;
 		case 3:
 			if (gpRaceData->m_adventureMode != 0) {
-				m_loadSaveState = 4;
+				m_loadSaveState = tMenuLoadSaveSavingAdventure;
 			} else {
-				m_loadSaveState = 3;
+				m_loadSaveState = tMenuLoadSaveSavingOptions;
 			}
 			PushMenu(tMenuLoadSaveYesNo, tMenuControlSameAsParent, 0);
 			break;
@@ -3149,7 +3149,7 @@ int cMenuManager::SelectMenuItem()
 			if (GetYesNoValue(0) != 0) {
 				if (demos->StateMenu(m_activePlayers) != 0) {
 					FinishMenu(1);
-					m_menuReturnVal = 8;
+					m_menuReturnVal = tMenuReturnRestart;
 				} else {
 					result = 0;
 					PlayMenuSound(2);
@@ -3181,7 +3181,7 @@ int cMenuManager::SelectMenuItem()
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
 				FinishMenu(1);
-				m_menuReturnVal = 0xd;
+				m_menuReturnVal = tMenuReturnQuit;
 			} else {
 				PopMenu(1, 1);
 			}
@@ -3192,7 +3192,7 @@ int cMenuManager::SelectMenuItem()
 	case 0x2a:
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
-				if (m_loadSaveState != 1 && m_loadSaveState != 2) {
+				if (m_loadSaveState != tMenuLoadSaveLoadingOptions && m_loadSaveState != tMenuLoadSaveLoadingAdventure) {
 					gTheGameManager.m_pSecondaryManager->LoadGame();
 				} else {
 					gTheGameManager.m_pSecondaryManager->FUN_004293b0();
@@ -3207,7 +3207,7 @@ int cMenuManager::SelectMenuItem()
 	case 0x2b:
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
-				m_loadSaveState = 1;
+				m_loadSaveState = tMenuLoadSaveLoadingOptions;
 				gTheGameManager.m_pSecondaryManager->FUN_004293b0();
 			} else {
 				StartNewRootMenu(tMenuMainMenu);
@@ -3221,7 +3221,7 @@ int cMenuManager::SelectMenuItem()
 		case 1:
 			if (demos->StateMenu(m_activePlayers) != 0) {
 				PopMenu(1, 1);
-				m_menuReturnVal = 8;
+				m_menuReturnVal = tMenuReturnRestart;
 			} else {
 				result = 0;
 				PlayMenuSound(2);
@@ -3230,7 +3230,7 @@ int cMenuManager::SelectMenuItem()
 		case 0:
 			if (demos->StateMenu(m_activePlayers) != 0) {
 				PopMenu(1, 1);
-				m_menuReturnVal = 9;
+				m_menuReturnVal = tMenuReturnNextRace;
 			} else {
 				result = 0;
 				PlayMenuSound(2);
@@ -3238,18 +3238,18 @@ int cMenuManager::SelectMenuItem()
 			break;
 		case 2:
 			PopMenu(1, 1);
-			m_menuReturnVal = 0xc;
+			m_menuReturnVal = tMenuReturnReplay;
 			break;
 		case 3:
 			PopMenu(1, 1);
-			m_menuReturnVal = 10;
+			m_menuReturnVal = tMenuReturnExplore;
 			break;
 		case 5:
 			if (gpRaceData->m_adventureMode != 0) {
 				PushMenu(tMenuPauseQuitYesNo, tMenuControlSameAsParent, 0);
 			} else {
 				FinishMenu(1);
-				m_menuReturnVal = 0xd;
+				m_menuReturnVal = tMenuReturnQuit;
 			}
 			break;
 		default:
@@ -3264,15 +3264,15 @@ int cMenuManager::SelectMenuItem()
 		switch (item) {
 		case 0:
 			PopMenu(1, 1);
-			m_menuReturnVal = 7;
+			m_menuReturnVal = tMenuReturnResume;
 			break;
 		case 1:
-			m_loadSaveState = 4;
+			m_loadSaveState = tMenuLoadSaveSavingAdventure;
 			PushMenu(tMenuLoadSaveYesNo, tMenuControlSameAsParent, 0);
 			break;
 		case 2:
 			PopMenu(1, 1);
-			m_menuReturnVal = 10;
+			m_menuReturnVal = tMenuReturnExplore;
 			break;
 		default:
 			result = 0;
@@ -3282,11 +3282,11 @@ int cMenuManager::SelectMenuItem()
 	case 0x2e:
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
-				m_loadSaveState = 4;
+				m_loadSaveState = tMenuLoadSaveSavingAdventure;
 				gTheGameManager.m_pSecondaryManager->LoadGame();
 			} else {
 				FinishMenu(1);
-				m_menuReturnVal = 4;
+				m_menuReturnVal = tMenuReturnAdventure;
 			}
 		} else {
 			result = 0;
@@ -3311,7 +3311,7 @@ int cMenuManager::SelectMenuItem()
 			}
 			gTheGameManager.m_pStoryManager->SetTargetJumpPoint(kind);
 			FinishMenu(1);
-			m_menuReturnVal = 4;
+			m_menuReturnVal = tMenuReturnAdventure;
 		} else {
 			result = 0;
 		}
@@ -3324,7 +3324,7 @@ int cMenuManager::SelectMenuItem()
 			}
 			result = 0;
 			FinishMenu(1);
-			m_menuReturnVal = 0xb;
+			m_menuReturnVal = tMenuReturnBonusAwarded;
 		} else {
 			result = 0;
 		}
@@ -3339,22 +3339,22 @@ void cMenuManager::NotifyLoadSaveHasFinished(int p_flag)
 	switch (Level(m_depth).m_screen) {
 	case 0x2a:
 		switch (m_loadSaveState) {
-		case 1:
-		case 3:
-		case 4:
+		case tMenuLoadSaveLoadingOptions:
+		case tMenuLoadSaveSavingOptions:
+		case tMenuLoadSaveSavingAdventure:
 			if (GetGrannyMenuType() == 0x2e && p_flag) {
 				FinishMenu(1);
-				m_menuReturnVal = 4;
+				m_menuReturnVal = tMenuReturnAdventure;
 			} else if (GetRootMenuType() == 0x2b && p_flag) {
 				StartNewRootMenu(tMenuMainMenu);
 			} else {
 				PopMenu(1, 1);
 			}
 			break;
-		case 2:
+		case tMenuLoadSaveLoadingAdventure:
 			if (p_flag != 0) {
 				FinishMenu(1);
-				m_menuReturnVal = 4;
+				m_menuReturnVal = tMenuReturnAdventure;
 			} else {
 				RestartMenu(tMenuControlSecondaries, tMenuAdventure);
 			}
@@ -3365,10 +3365,10 @@ void cMenuManager::NotifyLoadSaveHasFinished(int p_flag)
 		break;
 	case 0x2e:
 		FinishMenu(1);
-		m_menuReturnVal = 4;
+		m_menuReturnVal = tMenuReturnAdventure;
 		break;
 	}
-	m_loadSaveState = 0;
+	m_loadSaveState = tMenuLoadSaveInactive;
 }
 
 // FUNCTION: LEGORACERS2 0x422710
@@ -3530,7 +3530,7 @@ int cMenuManager::UpdateLeftRightMenuItems(const sEdgeControlData& p_rect, int& 
 // FUNCTION: LEGORACERS2 0x422c60
 void cMenuManager::UpdateDynamicMenuOptions(const sEdgeControlData& p_input)
 {
-	if (m_depth != 0 && m_state == 0) {
+	if (m_depth != 0 && m_fadeMode == tMenuFadeModeNormal) {
 		switch (m_screen) {
 		case 0x1a: {
 			cMenuItem* item = pMenuItems[17];
@@ -3736,7 +3736,7 @@ void cMenuManager::FindNumMenuOptions()
 // FUNCTION: LEGORACERS2 0x423090
 int cMenuManager::FindMenuMaxStringWidth(float* p_pos, float* p_size)
 {
-	if (m_state == 1) {
+	if (m_fadeMode == tMenuFadeModeFadeOut) {
 		return 0;
 	}
 	p_pos[0] = m_menuBoundMin.m_x;

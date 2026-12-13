@@ -68,4 +68,47 @@ enum eMenuType {
 	MaxMenus = 49
 };
 
+// PS2 enums of cMenuManager.
+enum eMenuFadeMode {
+	tMenuFadeModeNormal = 0,
+	tMenuFadeModeFadeOut = 1,
+	tMenuFadeModeFadeIn = 2
+};
+
+enum eMenuReturnType {
+	tMenuReturnNoAction = 0,
+	tMenuReturnRace = 1,
+	tMenuReturnCharacterBuilder = 2,
+	tMenuReturnCarBuilder = 3,
+	tMenuReturnAdventure = 4,
+	tMenuReturnExitGame = 5,
+	tMenuReturnChosenLanguage = 6,
+	tMenuReturnResume = 7,
+	tMenuReturnRestart = 8,
+	tMenuReturnNextRace = 9,
+	tMenuReturnExplore = 10,
+	tMenuReturnBonusAwarded = 11,
+	tMenuReturnReplay = 12,
+	tMenuReturnQuit = 13,
+	tMenuReturnFinished = 14,
+	tMenuReturnYes = 15,
+	tMenuReturnNo = 16,
+	NumMenuReturnTypes = 17
+};
+
+enum eMenuLoadSaveState {
+	tMenuLoadSaveInactive = 0,
+	tMenuLoadSaveLoadingOptions = 1,
+	tMenuLoadSaveLoadingAdventure = 2,
+	tMenuLoadSaveSavingOptions = 3,
+	tMenuLoadSaveSavingAdventure = 4
+};
+
+enum eYesNoSubMenuTasks {
+	tYesNoSubMenuTaskNone = -1,
+	tYesNoSubMenuTaskQuitGame = 0,
+	tYesNoSubMenuTaskContinueAdventure = 1,
+	tYesNoSubMenuTaskLeagueConfirm = 2
+};
+
 #endif // MENUTYPE_H

@@ -322,6 +322,40 @@ struct sLegoControllerMappings; // PS2 type (hdr28)
 // The Game Manager's m_unk0x78 (gTheGameManager.m_pSecondaryManager, ctor 0x426f20); hudwidget.h and the other users
 // call it cHudResources (typedef in gamemanager.h).
 // SIZE 0x4f8
+// PS2 enums of cSecondaryManager.
+enum eSecStateType {
+	tSSInit = 0,
+	tSSBoot = 1,
+	tSSMenu = 2,
+	tSSLoad = 3,
+	tSSSave = 4,
+	tSSCheckSpace = 5,
+	tSSCharacterBuilder = 6,
+	tSSCarBuilder = 7,
+	tSSVideo = 8,
+	tSSSleep = 9
+};
+
+enum eSecBootState {
+	tSecBSInactive = -1,
+	tSecBSPS2Init = 0,
+	tSecBSFinished = 1
+};
+
+enum eSecLoadSaveState {
+	tSecLSInactive = 0,
+	tSecLSBegin = 1,
+	tSecLSInterrogating = 2,
+	tSecLSAskToStartGame = 3,
+	tSecLSAskToOverwriteGame = 4,
+	tSecLSAskToFormat = 5,
+	tSecLSFormatting = 6,
+	tSecLSOpening = 7,
+	tSecLSAccessing = 8,
+	tSecLSClosing = 9,
+	tSecLSFinish = 10
+};
+
 // VTABLE: LEGORACERS2 0x5304e0
 class cSecondaryManager : public cObject {
 public:
@@ -394,12 +428,9 @@ public:
 	int DoCDCheck(int p_a);
 	void LoadStuffNeededForCDCheck();
 
-	union {
-		int m_secState;                // 0x58 state
-		int m_state;
-	};
-	int m_loadSaveState;                    // 0x5c
-	int m_bootState;                    // 0x60
+	eSecStateType m_secState;          // 0x58 PS2 SecState
+	eSecLoadSaveState m_loadSaveState;      // 0x5c
+	eSecBootState m_bootState;          // 0x60
 	int m_frontEndStarted;                    // 0x64
 	int m_minimalFrontEndWorldID;                    // 0x68
 	cGfScreen6c* m_pCarBuilder;          // 0x6c

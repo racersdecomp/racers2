@@ -174,7 +174,7 @@ int pNVRResource;
 
 // FUNCTION: LEGORACERS2 0x426f20
 cSecondaryManager::cSecondaryManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_secState(9), m_loadSaveState(0), m_bootState(-1), m_frontEndStarted(0), m_pUniqueBlocksManager(0),
+	: cObject(9, p_desc, 0), m_secState(tSSSleep), m_loadSaveState(tSecLSInactive), m_bootState(tSecBSInactive), m_frontEndStarted(0), m_pUniqueBlocksManager(0),
 	  m_pControls(0), m_pMouseControl(0), m_miniFigKey(-1), m_ambLightKey(-1), m_pMiniFig(0), m_pAmbLight(0),
 	  m_pCheatDetector(0), m_loadSaveAborted(0), m_memoryCardSlot(1), m_formatAskCounter(0), m_interrogateCounter(0), m_newFileCreated(0),
 	  m_memCard1NotPresent(0), m_unk0x4bc(0), m_unk0x4c0(0), m_pCDCheckStrings(2), m_unk0x4d0(0)
@@ -444,22 +444,22 @@ void cSecondaryManager::Begin()
 			GfSave()->PlayBootVideos();
 		}
 		else {
-			m_secState = 1;
+			m_secState = tSSBoot;
 			LoadStuffNeededForCDCheck();
 			return;
 		}
 	}
 
-	m_secState = 0;
-	if (m_bootState == -1) {
-		m_bootState = 0;
+	m_secState = tSSInit;
+	if (m_bootState == tSecBSInactive) {
+		m_bootState = tSecBSPS2Init;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x427a00
 int cSecondaryManager::UpdateObject(float p_time)
 {
-	if (m_secState == 9) {
+	if (m_secState == tSSSleep) {
 		return 0;
 	}
 
@@ -471,9 +471,9 @@ int cSecondaryManager::UpdateObject(float p_time)
 	}
 
 	switch (m_secState) {
-	case 0:
+	case tSSInit:
 		if (m_videoName.m_name[0] != 0) {
-			m_secState = 8;
+			m_secState = tSSVideo;
 		}
 		else {
 			StartFrontEnd(-1);
@@ -482,13 +482,13 @@ int cSecondaryManager::UpdateObject(float p_time)
 			}
 			else {
 				eMenuType message = tMenuMainMenu;
-				if (m_bootState == 0) {
+				if (m_bootState == tSecBSPS2Init) {
 					int unused;
 					if (cApplication::GetApp()->IsNTSCBuild() == 0 && GfSave()->FUN_0040a540(0, &unused) == 0) {
 						message = tMenuLanguage;
 					}
 
-					m_bootState = 1;
+					m_bootState = tSecBSFinished;
 				}
 
 				StartMenu(message);
@@ -498,23 +498,23 @@ int cSecondaryManager::UpdateObject(float p_time)
 			}
 		}
 		break;
-	case 1:
+	case tSSBoot:
 		if (DoCDCheck(1)) {
 			GfSave()->PlayBootVideos();
 			DestroyStuffNeededForCDCheck();
-			m_secState = 9;
+			m_secState = tSSSleep;
 			Begin();
 		}
 		break;
-	case 2:
+	case tSSMenu:
 		UpdateMenu(0, p_time);
 		break;
-	case 3:
-	case 4:
-	case 5:
+	case tSSLoad:
+	case tSSSave:
+	case tSSCheckSpace:
 		UpdateLoadSave(p_time);
 		break;
-	case 6: {
+	case tSSCharacterBuilder: {
 		int answer = m_pCharacterBuilder->Update(p_time, (cSecondaryControls*) m_pControls);
 		if (answer) {
 			m_pCharacterBuilder->End();
@@ -532,7 +532,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 		}
 		break;
 	}
-	case 7: {
+	case tSSCarBuilder: {
 		cGfScreen6c* screen = m_pCarBuilder;
 		int answer = screen->Update(p_time, m_pControls);
 		if (answer == 1) {
@@ -552,7 +552,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 					gTheGameManager.m_pStoryManager->NotifySecondariesHaveFinished();
 					menu->ClearMenuStack();
 					FinishFrontEnd(1);
-					m_secState = 9;
+					m_secState = tSSSleep;
 				}
 			}
 			else {
@@ -570,7 +570,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 		}
 		break;
 	}
-	case 8: {
+	case tSSVideo: {
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		if (sound->IsSuspended() == 0) {
 			sound->Suspend();
@@ -588,12 +588,12 @@ int cSecondaryManager::UpdateObject(float p_time)
 			}
 			else {
 				gTheGameManager.m_pStoryManager->NotifySecondariesHaveFinished();
-				m_secState = 9;
+				m_secState = tSSSleep;
 			}
 		}
 		break;
 	}
-	case 9:
+	case tSSSleep:
 		result = 0;
 		break;
 	default:
@@ -607,7 +607,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x427d90
 void cSecondaryManager::StartMenu(eMenuType p_menu)
 {
-	m_secState = 2;
+	m_secState = tSSMenu;
 	((cGfMenuF*) gTheGameManager.m_pMenuManager)->StartMenu(p_menu, tMenuControlSecondaries);
 	m_pBackGroundManager->SetMode(2);
 	m_pMenuBoxManager->SwitchOnOff(1);
@@ -618,7 +618,7 @@ void cSecondaryManager::StartMenu(eMenuType p_menu)
 // FUNCTION: LEGORACERS2 0x427df0
 void cSecondaryManager::RestartMenu()
 {
-	m_secState = 2;
+	m_secState = tSSMenu;
 	((cGfMenuF*) gTheGameManager.m_pMenuManager)->RestartMenu(tMenuControlSecondaries, tMenuTypeInvalid);
 	m_pBackGroundManager->SetMode(2);
 	m_pMenuBoxManager->SwitchOnOff(1);
@@ -628,7 +628,7 @@ void cSecondaryManager::RestartMenu()
 // FUNCTION: LEGORACERS2 0x427e40
 void cSecondaryManager::StartYesNoSubMenu(const sVec2& p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
 {
-	m_secState = 2;
+	m_secState = tSSMenu;
 	((cGfMenuF*) gTheGameManager.m_pMenuManager)->StartYesNoSubMenu(p_a, p_b, p_c, p_d, p_e, p_f);
 	m_pMenuBoxManager->SwitchOnOff(1);
 }
@@ -663,37 +663,37 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 	int idle = 0;
 	cGfMenuF* menu = (cGfMenuF*) gTheGameManager.m_pMenuManager;
 	switch (menu->UpdateMenu(p_time, tMenuControlSecondaries, p_a, input)) {
-	case 1:
+	case tMenuReturnRace:
 		StartTheRace(0);
 		break;
-	case 2:
+	case tMenuReturnCharacterBuilder:
 		StartCharacterBuilder(~((cGfMenuF*) gTheGameManager.m_pMenuManager)->m_activePlayers & 1);
 		break;
-	case 3:
+	case tMenuReturnCarBuilder:
 		StartCarBuilder(~((cGfMenuF*) gTheGameManager.m_pMenuManager)->m_activePlayers & 1, ((sGfRace*) gpRaceData)->m_worldID);
 		break;
-	case 4:
+	case tMenuReturnAdventure:
 		if (m_frontEndStarted) {
 			FinishFrontEnd(1);
 		}
 
-		m_secState = 9;
+		m_secState = tSSSleep;
 		gTheGameManager.m_pStoryManager->NotifySecondariesHaveFinished();
 		break;
-	case 5:
+	case tMenuReturnExitGame:
 		cSecondaryManager::RequestExitGame();
 		break;
-	case 6:
+	case tMenuReturnChosenLanguage:
 		CheckMemCardSpace();
 		break;
-	case 7:
+	case tMenuReturnResume:
 		if (g_unk0x679fe0) {
 			gPauseMode.UnpauseGame(1);
 		}
 
 		idle = 1;
 		break;
-	case 8:
+	case tMenuReturnRestart:
 		if (g_unk0x679fe0) {
 			gPauseMode.UnpauseGame(0);
 		}
@@ -713,7 +713,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 
 		idle = 1;
 		break;
-	case 9:
+	case tMenuReturnNextRace:
 		if (g_unk0x679fe0) {
 			gPauseMode.UnpauseGame(0);
 		}
@@ -740,7 +740,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 
 		idle = 1;
 		break;
-	case 10:
+	case tMenuReturnExplore:
 		GfFoyer()->m_unk0xe8 = 1;
 		if (cGameManager::GetGameState() == tGSFoyer) {
 			GfFoyer()->QuitFoyer();
@@ -754,11 +754,11 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 
 		idle = 1;
 		break;
-	case 0xb:
+	case tMenuReturnBonusAwarded:
 		gTheGameManager.m_pBonusGameManager->CheckForNewRecordTime();
 		idle = 1;
 		break;
-	case 0xc:
+	case tMenuReturnReplay:
 		if (g_unk0x679fe0) {
 			gPauseMode.UnpauseGame(0);
 		}
@@ -766,7 +766,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		((cGfG554474*) gTheGameManager.m_pRaceManager)->RestartRace(1);
 		idle = 1;
 		break;
-	case 0xd: {
+	case tMenuReturnQuit: {
 		if (g_unk0x679fe0) {
 			gPauseMode.UnpauseGame(0);
 		}
@@ -791,16 +791,16 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		idle = 1;
 		break;
 	}
-	case 0xe:
+	case tMenuReturnFinished:
 		idle = 1;
 		break;
 	}
 
 	if (idle) {
-		m_secState = 9;
+		m_secState = tSSSleep;
 	}
 
-	if (m_secState != 2 && m_secState != 3 && m_secState != 4 && m_secState != 5) {
+	if (m_secState != tSSMenu && m_secState != tSSLoad && m_secState != tSSSave && m_secState != tSSCheckSpace) {
 		m_pBackGroundManager->SetMode(0);
 		m_pMenuBoxManager->SwitchOnOff(0);
 		m_pCircularThing->SwitchOnOff(0);
@@ -814,7 +814,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 void cSecondaryManager::UpdateLoadSave(float p_time)
 {
 	switch (m_loadSaveState) {
-	case 10: {
+	case tSecLSFinish: {
 		for (int i = 0; i < 3; i++) {
 			cTextString* text = (cTextString*) m_memCardCheckOK[i];
 			if (text) {
@@ -823,7 +823,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 			}
 		}
 
-		if (m_secState == 5) {
+		if (m_secState == tSSCheckSpace) {
 			m_pMessageBox->End();
 			StartMenu(tMenuMainMenu);
 		}
@@ -834,7 +834,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 
 			if (m_loadSaveAborted != 0 || m_pControls->AnyControllerActivity()) {
 				if (m_loadSaveSuccess != 0) {
-					if (m_secState == 3) {
+					if (m_secState == tSSLoad) {
 						if (((sGfRace*) gpRaceData)->m_adventureMode != 0) {
 							gTheGameManager.m_pStoryManager->StartLoadedAdventure();
 						}
@@ -850,16 +850,16 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 
 				((cGfMenuF*) gTheGameManager.m_pMenuManager)->NotifyLoadSaveHasFinished(m_loadSaveSuccess);
 				m_pMessageBox->End();
-				m_secState = 2;
+				m_secState = tSSMenu;
 			}
 		}
 		break;
 	}
-	case 1: {
+	case tSecLSBegin: {
 		int message;
-		if (m_secState == 3) {
+		if (m_secState == tSSLoad) {
 			m_loadSaveSuccess = FUN_00429400();
-			m_loadSaveState = 10;
+			m_loadSaveState = tSecLSFinish;
 			message = m_loadSaveSuccess ? 0x115 : 0x116;
 		}
 		else {
@@ -877,7 +877,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 			cGfAppView* app = (cGfAppView*) cApplication::GetApp();
 			cGfAppView* app2 = (cGfAppView*) cApplication::GetApp();
 			app2->SetDisplayMode(app->GetDisplayMode(1));
-			m_loadSaveState = 10;
+			m_loadSaveState = tSecLSFinish;
 			message = m_loadSaveSuccess ? 0x118 : 0x119;
 		}
 
@@ -1463,8 +1463,8 @@ void cSecondaryManager::ReturnDirectionalLight(cDirectionalLight*& p_out, int p_
 // FUNCTION: LEGORACERS2 0x429370
 void cSecondaryManager::LoadGame()
 {
-	m_secState = 4;
-	m_loadSaveState = 1;
+	m_secState = tSSSave;
+	m_loadSaveState = tSecLSBegin;
 	if (((sGfRace*) gpRaceData)->m_adventureMode) {
 		gTheGameManager.m_pStoryManager->FUN_00411740();
 	}
@@ -1477,8 +1477,8 @@ void cSecondaryManager::LoadGame()
 // FUNCTION: LEGORACERS2 0x4293b0
 void cSecondaryManager::FUN_004293b0()
 {
-	m_secState = 3;
-	m_loadSaveState = 1;
+	m_secState = tSSLoad;
+	m_loadSaveState = tSecLSBegin;
 	for (int i = 0; i < 0x277c; i++) {
 		LoadSaveDataBuffer.m_d[i] = 0;
 	}
@@ -1487,8 +1487,8 @@ void cSecondaryManager::FUN_004293b0()
 // FUNCTION: LEGORACERS2 0x4293d0
 void cSecondaryManager::CheckMemCardSpace()
 {
-	m_secState = 5;
-	m_loadSaveState = 1;
+	m_secState = tSSCheckSpace;
+	m_loadSaveState = tSecLSBegin;
 	m_memCard1NotPresent = 0;
 }
 
@@ -1593,7 +1593,7 @@ int cSecondaryManager::FUN_00429620(const sDisplayMode* p_mode)
 void cSecondaryManager::StartCharacterBuilder(int p_player)
 {
 	m_pCharacterBuilder->Begin(p_player);
-	m_secState = 6;
+	m_secState = tSSCharacterBuilder;
 }
 
 // FUNCTION: LEGORACERS2 0x429750
@@ -1605,7 +1605,7 @@ void cSecondaryManager::StartCarBuilder(int p_player, int p_b)
 	}
 
 	m_pCarBuilder->Begin(p_player, p_b, flag);
-	m_secState = 7;
+	m_secState = tSSCarBuilder;
 }
 
 // FUNCTION: LEGORACERS2 0x429790
@@ -1983,7 +1983,7 @@ void cSecondaryManager::StartTheRace(int p_a)
 
 	gTheGameManager.m_gameState = tGSLoadWorld;
 	gTheGameManager.m_waiting = 0;
-	m_secState = 9;
+	m_secState = tSSSleep;
 	if (p_a) {
 		m_pBackGroundManager->SetMode(0);
 		m_pMenuBoxManager->SwitchOnOff(0);
@@ -2198,7 +2198,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 	}
 
 	if (m_unk0x4c0 != 0) {
-		if (m_secState == 9) {
+		if (m_secState == tSSSleep) {
 			m_pControls->ReadSecondaryControllerData(-1);
 		}
 

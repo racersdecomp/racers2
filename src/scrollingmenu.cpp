@@ -857,7 +857,7 @@ void cScrollingMenu::MoveDown(int p_row)
 				break;
 			}
 
-			if (gTheGameManager.m_pSecondaryManager->m_state != 6 && p_row == -1) {
+			if (gTheGameManager.m_pSecondaryManager->m_secState != tSSCharacterBuilder && p_row == -1) {
 				m_table[target][ROW_PARENT] = m_row;
 			}
 

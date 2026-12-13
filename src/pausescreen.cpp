@@ -58,7 +58,7 @@ int cPauseDetector::UpdateObject(float p_dt)
 		}
 		break;
 	case tGSFoyer:
-		if (gTheGameManager.m_pFoyerManager->m_state == 1 && gTheGameManager.m_pSecondaryManager->m_state != 2) {
+		if (gTheGameManager.m_pFoyerManager->m_state == 1 && gTheGameManager.m_pSecondaryManager->m_secState != tSSMenu) {
 			pause = 1;
 		}
 		break;
@@ -71,7 +71,7 @@ int cPauseDetector::UpdateObject(float p_dt)
 		pause = 0;
 	}
 
-	if (gTheGameManager.m_pSecondaryManager->m_state == 9 && pause) {
+	if (gTheGameManager.m_pSecondaryManager->m_secState == tSSSleep && pause) {
 		int found = 0;
 		cLegoRacer* player = 0;
 		pause = 0;
@@ -121,7 +121,7 @@ void cLegoPauseController::ShutDown()
 // The secondary manager is in one of the load / save states.
 static inline int IsLoadSaveState(cSecondaryManager* p_mgr)
 {
-	return p_mgr->m_state == 3 || p_mgr->m_state == 4;
+	return p_mgr->m_secState == tSSLoad || p_mgr->m_secState == tSSSave;
 }
 
 // FUNCTION: LEGORACERS2 0x40b6a0
