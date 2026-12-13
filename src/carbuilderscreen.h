@@ -2,14 +2,10 @@
 #define CARBUILDERSCREEN_H
 
 #include "model.h"
-#include "carbuilderentry.h"
-#include "objectlist.h"
 #include "overlay.h"
 #include "uniquebricks.h"
-#include "gmglobals.h"
 
 class cLegoMiniFig; // minifig.h
-#include "hudwidget.h"
 #include "voiceplayer.h"
 #include "scrollingmenu.h"
 

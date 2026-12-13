@@ -6,6 +6,8 @@
 #include "app.h"
 #include "atomphysics.h"
 #include "memmanager.h"
+#include "display.h"
+#include "image.h"
 
 #include <stdlib.h>
 #include <string.h>

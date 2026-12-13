@@ -1,7 +1,6 @@
 #ifndef FOYERHOTSPOT_H
 #define FOYERHOTSPOT_H
 
-#include "gmglobals.h"
 
 #include "posobject.h"
 #include "foyer.h"

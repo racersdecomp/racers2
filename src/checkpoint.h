@@ -6,7 +6,6 @@
 #include "generalstatic.h"
 #include "laptimes.h"
 #include "maths.h"
-#include "visualise.h"
 #include "objectfactory.h"
 
 #include <stdio.h>

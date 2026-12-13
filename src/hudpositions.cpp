@@ -2,6 +2,9 @@
 #include "file.h"
 #include "hud.h"
 #include "memmanager.h"
+#include "gamemanager.h"
+#include "terrain.h"
+#include "textparse.h"
 
 #include <stdio.h>
 #include <string.h>

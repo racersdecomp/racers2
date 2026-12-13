@@ -2,12 +2,6 @@
 #define UNK4337B0_H
 
 #include "overlay.h"
-#include "random.h"
-#include "gmglobals.h"
-#include "gameview.h"
-#include "mousecursor.h"
-#include "secondaryfxmanager.h"
-#include "terrain.h"
 #include "menulist.h" // FUN_inline_AbsBits
 #include "pausemode.h" // cPauseMode::GetCurrentTimeInSeconds
 #include "vizshapes.h" // cVizBatch::FUN_00502a10

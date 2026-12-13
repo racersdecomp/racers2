@@ -2,7 +2,6 @@
 #define WORLDSNOW_H
 
 #include "effectsmanager.h"
-#include "mobilebody.h"
 #include "overlay.h"
 #include "particlepool.h"
 #include "objectfactory.h"

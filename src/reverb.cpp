@@ -3,6 +3,8 @@
 #include "gamestatics.h"
 #include "checkpoint.h"
 #include "terrain2.h"
+#include "soundmanager.h"
+#include "terrain.h"
 
 // The quad set-up is an inline member (author-model helper: one named operation; the body written straight
 // into the constructor scores 74.63 against 83.84, cr8). The original inlines the normal's Set and calls its

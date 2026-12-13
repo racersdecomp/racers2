@@ -2,7 +2,6 @@
 #define DESCINIT_H
 
 #include "name.h"
-#include "objectlist.h"
 #include "mobilebody.h"
 
 // Static object descriptions built the way the original builds them: every part is a by-value temporary

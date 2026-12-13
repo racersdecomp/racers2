@@ -2,11 +2,7 @@
 #define BONUSGAME_H
 
 #include "bonussupport.h"
-#include "camera.h"
-#include "controller.h"
-#include "factoryrefs.h"
 #include "generalmobile.h"
-#include "hullmodel.h"
 #include "overlay.h"
 #include "gmglobals.h"
 #include "gamemanager.h" // sPlayerName, sGameSettings (the record table)
@@ -14,11 +10,9 @@
 #include "objectlist.h"
 #include "soundmanager.h"
 #include "unk554490.h"
-#include "window.h" // FUN_004b4a60 / GetForceFeedbackDevice (command-line switches)
 
 class cWalkerSkeleton; // skelmobile.h
 typedef cWalkerSkeleton cBonusPerson; // (bonussupport.h)
-#include "weapon.h"
 // The object behind g_unk0x554490 is cNPCTextManager (voiceplayer.h).
 
 // Unit 0x4964d0 - 0x4982a0: the base class of the bonus games ("cBonusGame" is a guess; the name

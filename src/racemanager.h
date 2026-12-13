@@ -1,9 +1,7 @@
 #ifndef RACEMANAGER_H
 #define RACEMANAGER_H
 
-#include "gmglobals.h"
 #include "objectlist.h"
-#include "name.h"
 
 // Unit 0x40b8c0 - 0x40eb60: the "Race Manager" (the Game Manager's member at +0x7c, g_unk0x554474;
 // constructor 0x40b9c0, vtable 0x52f740, 0x7c bytes). It is the game mode object of the race

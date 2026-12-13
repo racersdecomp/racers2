@@ -6,7 +6,6 @@ class cPauseMode;
 #include "modelinstance.h"
 
 #include "objectlist.h"
-#include "overlay.h"
 
 // Unit 0x4bb640 - 0x4bb9c0: the "Global Pause Mode" object gPauseMode and the base of the
 // objects that listen to it.

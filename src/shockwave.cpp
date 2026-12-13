@@ -11,6 +11,7 @@
 #include "model.h"
 #include "terrain.h"
 #include "objflags.h"
+#include "aisupervisor.h"
 
 #include <math.h>
 

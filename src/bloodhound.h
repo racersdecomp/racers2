@@ -3,14 +3,9 @@
 
 #include "weapon.h"
 #include "effectsmanager.h"
-#include "eventnames.h"
-#include "flarelist.h"
 #include "maths.h"
-#include "overlay.h"
-#include "random.h"
 #include "soundmanager.h" // sInitSoundEffect
 #include "aisupervisor.h"
-#include "carai.h"
 
 class cCollisionInfo;
 class cPhysicsCollInfo;

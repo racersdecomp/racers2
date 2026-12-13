@@ -2,11 +2,6 @@
 #define FOYER_H
 
 #include "posobject.h"
-#include "gmglobals.h"
-#include "gamemanager.h"
-#include "terrain.h"
-#include "gameprogress.h"
-#include "secondaryfxmanager.h"
 #include "hud.h"
 #include "objectfactory.h"
 

@@ -9,6 +9,7 @@
 #include <string.h>
 #include "occlusion.h"
 #include "inputstate.h"
+#include "controller.h"
 
 // 0x4b9a20 / 0x4b9a30: DOUBLE_PI initialiser from maths.h (compiler-generated).
 // 0x4b9a40 / 0x4b9a50: initialiser of g_cameraFactory (compiler-generated).

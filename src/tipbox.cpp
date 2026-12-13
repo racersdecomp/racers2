@@ -8,6 +8,7 @@
 #include "textpair.h"
 #include "gameflow.h"
 #include "frontend.h"
+#include "hudgraphics.h"
 
 // 0x417a00 (jmp thunk) / 0x417a10: dynamic initialiser of this unit's DOUBLE_PI (0x5611c0, maths.h).
 // Not annotated. The initialisers of the globals below (0x417a30 - 0x417cf0, each behind a jmp

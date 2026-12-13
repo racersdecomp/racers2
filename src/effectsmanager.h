@@ -3,13 +3,9 @@
 
 #include "model.h"
 #include "objectlist.h"
-#include "particlepool.h"
-#include "random.h"
-#include "secondaryfxmanager.h"
 #include "unk0x684.h"
 #include "skidmark.h"
 #include "starfx.h"
-#include "visualise.h"
 class cFireWorkManager; // firework.h
 
 // ---------------------------------------------------------------------------

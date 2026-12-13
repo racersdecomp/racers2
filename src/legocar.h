@@ -4,15 +4,9 @@
 #include "gmglobals.h"
 #include "car.h"
 #include "legowheel.h"
-#include "factoryrefs.h"
-#include "impactsounds.h"
-#include "random.h"
 #include "model.h"
 #include "soundmanager.h"
-#include "unk679e34.h"
 #include "aisupervisor.h"
-#include "eventnames.h"
-#include "terrain.h"
 #include "legobrick.h"
 
 class cCollisionInfo;

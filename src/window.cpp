@@ -3,6 +3,7 @@
 #include "maths.h"
 #include "display.h"
 #include "stubs.h"
+#include "app.h"
 
 #include <stdlib.h>
 #include <string.h>

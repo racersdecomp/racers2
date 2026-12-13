@@ -5,6 +5,8 @@
 
 #include "objectlist.h"
 #include "stubs.h"
+#include "app.h"
+#include "controller.h"
 
 #include <windows.h>
 

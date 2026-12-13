@@ -7,6 +7,8 @@
 #include "uniquebricks.h"
 #include "file.h"
 #include "camera.h"
+#include "carbuilderwheel.h"
+#include "memmanager.h"
 
 // Static initialisers (not reproduced): 0x46a240/0x46a250 (2 pi, from maths.h), 0x46a260/0x46a270
 // (a "noname" String24 global at 0x571628), 0x46a280 - 0x46a2c0 (float globals computed at start-up,

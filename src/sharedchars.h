@@ -1,7 +1,6 @@
 #ifndef SHAREDCHARS_H
 #define SHAREDCHARS_H
 
-#include "objectlist.h"
 #include "minifigfactory.h"
 #include "skeleton.h"
 

@@ -1,13 +1,9 @@
 #ifndef BERGAI_H
 #define BERGAI_H
 
-#include "generalmobile.h"
-#include "minifig.h"
 #include "animmaster.h"
 #include "skelmobile.h"
-#include "model.h"
 #include "soundmanager.h"
-#include "aiinput.h"
 #include "aisupervisor.h"
 
 // Unit 0x43ddd0 - 0x43e9f0: "The Berg" (theberg.skn / .bsb / .md2, "BIG BERG RACER"), a character that

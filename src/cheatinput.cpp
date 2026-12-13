@@ -7,6 +7,7 @@
 #include "gameview.h"
 #include "inputstate.h"
 #include "mousecursor.h"
+#include "gameprogress.h"
 
 // 0x417550 (jmp thunk) / 0x417560: dynamic initialiser of this unit's DOUBLE_PI (0x56115c), from
 // maths.h. Not annotated. 0x417570 / 0x4175a0 are the thunks of the initialisers 0x417580 and

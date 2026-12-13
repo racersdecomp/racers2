@@ -1,8 +1,9 @@
 #ifndef WORLDRAIN_H
 #define WORLDRAIN_H
 
+class cSoundVoice;
+
 #include "effectsmanager.h"
-#include "mobilebody.h"
 #include "overlay.h"
 #include "objectfactory.h"
 

@@ -3,7 +3,6 @@
 
 #include "model.h"
 #include "objectlist.h"
-#include "camera.h" // Vector
 #include "objectfactory.h"
 
 // Unit 0x500280 - 0x501b20: cWaterCourse, a ribbon of water that follows a Bezier curve. The

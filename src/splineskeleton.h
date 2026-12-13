@@ -1,7 +1,6 @@
 #ifndef SPLINESKELETON_H
 #define SPLINESKELETON_H
 
-#include "animmaster.h"
 #include "objectlist.h"
 #include "maths.h"
 #include "spline.h"

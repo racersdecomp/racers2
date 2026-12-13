@@ -2,7 +2,6 @@
 #define SPLINE_H
 
 #include "maths.h"
-#include "name.h"
 #include "objectlist.h"
 #include "objectfactory.h"
 

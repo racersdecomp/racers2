@@ -4,14 +4,8 @@
 #include "weapon.h"
 #include "soundmanager.h" // sInitSoundEffect
 #include "particlepool.h"
-#include "collision.h"
-#include "unk679e34.h"
 
-#include "camera.h"
 #include "collisiongrid.h"
-#include "effectsmanager.h"
-#include "eventnames.h"
-#include "flare.h"
 
 class cCollisionInfo;
 class cPhysicsCollInfo;

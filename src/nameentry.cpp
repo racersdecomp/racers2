@@ -7,6 +7,7 @@
 #include "localisation.h"
 #include "maths.h"
 #include "mousecursor.h"
+#include "hudgraphics.h"
 
 // Compilation unit 0x4242b0 - 0x425820. It starts with the maths.h 2 pi initialiser (0x4242a0 /
 // 0x4242b0); the dynamic initialisers behind the thunks 0x4242c0 - 0x424380 set the globals below

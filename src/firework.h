@@ -2,11 +2,9 @@
 #define FIREWORK_H
 
 #include "maths.h"
-#include "visualise.h"
 #include "objectlist.h"
 #include "particlepool.h"
 #include "soundmanager.h"
-#include "stubs.h"
 #include "effectsmanager.h"
 #include "gmglobals.h"
 #include "objectfactory.h"

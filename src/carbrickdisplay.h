@@ -2,9 +2,6 @@
 #define CARBRICKDISPLAY_H
 
 #include "carbuilderbrick.h"
-#include "carbuilderwheel.h"
-#include "memmanager.h"
-#include "objflags.h"
 #include "maths.h"
 
 // Unit 0x46a240 - 0x46a920: the "lego brick array in Car Display in car builder" (string at

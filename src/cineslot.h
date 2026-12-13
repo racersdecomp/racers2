@@ -4,7 +4,6 @@
 #include "objectlist.h"
 #include "cinematicmanager.h" // cCinematicDirector, cCinematicCamera, sCineEntry, cCinematicOperator, cCineSlotObject
 #include "spotlightlinker.h"  // cUnk0x4d1d90 (the spline)
-#include "gmglobals.h"        // g_unk0x554450, g_unk0x5544bc (cReverbAreaManager)
 #include "reverb.h"
 
 // One slot of the cinematic camera manager (0x45c490 - 0x45daf0): a camera shot that follows or

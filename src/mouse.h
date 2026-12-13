@@ -1,6 +1,8 @@
 #ifndef MOUSE_H
 #define MOUSE_H
 
+#include "inputdevice.h"
+
 #include "inputtail.h"
 
 // Mouse device (0xcc bytes). Unit 0x4ec3d0 - 0x4ec570; the constructor and the rest are in the

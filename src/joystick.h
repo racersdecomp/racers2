@@ -1,13 +1,14 @@
 #ifndef JOYSTICK_H
 #define JOYSTICK_H
 
+#include "inputdevice.h"
+
 #include "inputtail.h"
 
 // Joystick (vtable 0x536e70, 0x2124 bytes, type 3) with force feedback, in the DirectInput unit
 // 0x4ec650 - 0x4ee6b0. All names are guesses.
 
 extern HRESULT g_unk0x6e4634;
-#include "window.h" // g_unk0x67a4a0
 class cJoystick;
 extern cJoystick* g_unk0x6e47d0;
 

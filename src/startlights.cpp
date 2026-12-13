@@ -13,6 +13,7 @@
 #include "racemanager.h"
 #include "terrain.h"
 #include "gmglobals.h"
+#include "gameprogress.h"
 
 #include <math.h>
 

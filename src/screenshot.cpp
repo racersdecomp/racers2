@@ -3,6 +3,7 @@
 #include "display.h"
 #include "filecat.h"
 #include "maths.h"
+#include "window.h"
 
 #include <stdio.h>
 #include <stdlib.h>

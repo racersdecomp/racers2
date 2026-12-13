@@ -1,11 +1,7 @@
 #ifndef VOICEPLAYER_H
 #define VOICEPLAYER_H
 
-#include "localisation.h"
-#include "overlay.h"
 #include "gmglobals.h"
-#include "hud.h"
-#include "soundmanager.h"
 #include "unk4337b0.h"
 #include "textbox.h"
 

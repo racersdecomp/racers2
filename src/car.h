@@ -1,7 +1,6 @@
 #ifndef CAR_H
 #define CAR_H
 
-#include "controller.h"
 #include "generalmobile.h"
 #include "objectfactory.h"
 

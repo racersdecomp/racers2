@@ -7,6 +7,7 @@
 #include "objflags.h"
 #include "flare.h" // FloatToInt
 #include "terrain2.h"
+#include "terrain.h"
 
 // Unit 0x4888a0-0x489060. 0x4888a0/0x4888b0 are the maths.h initialiser; 0x4888c0 (NoName),
 // 0x4888e0, 0x488910 and 0x488940 are further dynamic initialisers.

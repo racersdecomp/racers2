@@ -1,10 +1,8 @@
 #ifndef LIGHTNING_H
 #define LIGHTNING_H
 
-#include "camera.h"
 #include "model.h"
 #include "objectlist.h"
-#include "overlay.h"
 #include "particlepool.h"
 #include "objectfactory.h"
 

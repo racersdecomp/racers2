@@ -1,13 +1,8 @@
 #ifndef HUDWIDGET_H
 #define HUDWIDGET_H
 
-#include "gmglobals.h"
 #include "menuitems.h"
 
-#include "camera.h"
-#include "display.h"
-#include "light.h"
-#include "stubs.h"
 
 // Base class of the widgets drawn by the two selector classes at 0x42b3a0 and 0x42c0a0
 // (hudmodelselect.h, hudiconselect.h), and the engine pieces those units call. The class
@@ -73,7 +68,6 @@ public:
 
 
 // The 0xa0-byte scene that places a car's bricks (0x46a2e0 ...) is cCarDisplay.
-#include "carbrickdisplay.h"
 
 
 // The widget base class (vtable 0x530200) is w/g21's cMenuItem (menuitems.h). This is the view the

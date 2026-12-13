@@ -1,10 +1,8 @@
 #ifndef MENUSCREENS_H
 #define MENUSCREENS_H
 
-#include "gamemanager.h"
 #include "gameview.h"
 #include "menuitems.h"
-#include "terrain.h"
 #include "overlay.h"
 
 // Menu widget classes of units 0x425820 and 0x426410 (g22). They derive from the menu item base

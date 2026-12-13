@@ -12,6 +12,8 @@ static const float c_twoPi = c_pi * 2.0f;
 #include "checkpoint.h"
 #include "generalmobile.h"
 #include "objflags.h"
+#include "app.h"
+#include "visualise.h"
 
 #include <math.h>
 #include <stdio.h>

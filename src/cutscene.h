@@ -1,12 +1,8 @@
 #ifndef CUTSCENE_H
 #define CUTSCENE_H
 
-#include "gmglobals.h"
 #include "objectlist.h"
 #include "terrain.h"
-#include "memmanager.h"
-#include "overlay.h"
-#include "objflags.h"
 #include "soundmanager.h"
 
 // Unit 0x47ee30 - 0x480360: a game object (type category 7, 0xae0 bytes) that owns a time line of

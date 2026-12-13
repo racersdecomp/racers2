@@ -7,6 +7,7 @@
 #include "gmglobals.h"
 #include "mousecursor.h"
 #include "spritedescv.h"
+#include "hudgraphics.h"
 
 #include <math.h>
 

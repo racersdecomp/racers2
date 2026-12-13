@@ -2,8 +2,6 @@
 #define AICOMMON_H
 
 #include "gmglobals.h"
-#include "objectlist.h"
-#include "eventnames.h"
 
 // Declarations shared by the AI units (0x4483b0 aisupervisor.cpp and 0x455ae0 carai.cpp).
 
@@ -73,7 +71,6 @@ public:
 class cWeaponsManager;
 // The weapons manager (Game Manager +0xac): the AI asks it which weapon a racer holds and sends it messages.
 inline cWeaponsManager* FUN_inline_AIEvents() { return g_unk0x5544a4; }
-#include "bonuspickup.h"
 #include "pickupmanager.h"
 
 

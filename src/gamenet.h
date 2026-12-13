@@ -3,12 +3,8 @@
 
 #include "gmglobals.h"
 #include "chatbox.h"
-#include "factoryrefs.h"
 #include "objectlist.h"
-#include "overlay.h"
-#include "random.h"
 #include "terrain.h"
-#include "unk554470.h"
 #include "unk5544a8.h"
 
 // Game-side network session / lobby object (unit 0x493450 - 0x494ea0). The object is created

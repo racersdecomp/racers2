@@ -1,13 +1,9 @@
 #ifndef BONUSPICKUP_H
 #define BONUSPICKUP_H
 
-#include "gmglobals.h"
 
-#include "factoryrefs.h"
 #include "generalmobile.h"
 #include "hullmodel.h"
-#include "terrain.h"
-#include "visualise.h"
 #include "effectsmanager.h"
 
 // The explosion colour is a cBGRA passed by value (bgra.h; 0xffff00 converts through cBGRA(int), 0x474280).

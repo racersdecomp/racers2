@@ -25,6 +25,10 @@ extern const float g_unk0x533728;
 #include <math.h>
 #include <string.h>
 #include "bgra.h"
+#include "eventnames.h"
+#include "random.h"
+#include "terrain.h"
+#include "memmanager.h"
 
 
 // Static initialisers: 0x48fd40 (2 pi, from maths.h), 0x48fd60 (NoName), 0x48fd80 / 0x48fdb0

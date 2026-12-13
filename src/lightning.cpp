@@ -16,6 +16,8 @@ static const float c_twoPi = c_pi * 2.0f;
 #include "mathmacros.h"
 #include "memmanager.h"
 #include "random.h"
+#include "camera.h"
+#include "cullingplanes.h"
 #include <math.h>
 
 

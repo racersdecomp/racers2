@@ -1,7 +1,6 @@
 #ifndef OILSLICK_H
 #define OILSLICK_H
 
-#include "overlay.h" // sVec2
 #include "pickup.h"
 #include "bonussupport.h"
 #include "quadprim.h"

@@ -22,6 +22,8 @@
 #include <string.h>
 
 #include "carbrickdisplay.h"
+#include "display.h"
+#include "profile.h"
 
 // 0x4604c0 / 0x4604d0: compiler-generated dynamic initialiser (pi + pi, from maths.h).
 

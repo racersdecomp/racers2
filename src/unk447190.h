@@ -2,8 +2,6 @@
 #define UNK447190_H
 
 #include "objectlist.h"
-#include "bonuspickup.h"
-#include "camerarig.h"
 #include "light.h"
 #include "aisupervisor.h"
 #include "legocar.h"

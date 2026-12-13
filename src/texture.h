@@ -6,8 +6,6 @@
 // through cRenderer (model.h); the functions at 0x4bfb50 and 0x4c06d0 - 0x4c1540 that use its
 // fields are its methods. Class names below are guesses.
 
-#include "display.h"
-#include "image.h"
 #include "model.h"
 
 

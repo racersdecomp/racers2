@@ -2,7 +2,6 @@
 #define THEPITS_H
 
 #include "collisiongrid.h"
-#include "eventnames.h"
 #include "generalstatic.h"
 
 // Pit stop scenery ("cThePits"), 0xb4 bytes: a cGeneralStatic with no extra data.

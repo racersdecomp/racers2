@@ -2,7 +2,6 @@
 #define HULLMODEL_H
 
 #include "collisionbody.h"
-#include "stubs.h"
 #include "unk679e34.h"
 
 // Collision geometry that is loaded from a packed, relocatable block ("pack" at 0x4fab00 writes

@@ -1,6 +1,8 @@
 #ifndef KEYBOARD_H
 #define KEYBOARD_H
 
+#include "inputdevice.h"
+
 #include "inputtail.h"
 
 // Keyboard device (0x1bc bytes, vtable 0x53598c). Unit 0x4ec570 - 0x4ec650 (starts with the maths.h

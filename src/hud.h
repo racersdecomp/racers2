@@ -1,25 +1,19 @@
 #ifndef HUD_H
 #define HUD_H
 
-#include "posobject.h"
+class cSoundVoice;
+
 #include "bonuspickup.h"
-#include "terrain.h"
-#include "gamesettings.h"
 #include "generalmobile.h"
 #include "objectlist.h"
-#include "modelinstance.h"
-#include "model.h"
 #include "overlay.h"
-#include "gmglobals.h"
 
 
 // The global game state at 0x53e3c0 (sGameState): terrain.h.
 
-#include "gamemanager.h" // sGameSettings (0x53e3bc)
 
 
 // Text scanning helpers (unit 0x45dc90).
-#include "textparse.h"
 
 // In-race heads-up display (0x42dd50 - 0x4334a0): the HUD object (strings "HUD %d", "%d/%d"), the
 // HUD manager that creates one HUD per player ("HUD 0", "HUD 1") and the 3D arrow object. All class

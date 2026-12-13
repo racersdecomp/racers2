@@ -1,11 +1,7 @@
 #ifndef WEAPON_H
 #define WEAPON_H
 
-#include "generalmobile.h"
-#include "soundmanager.h"
-#include "thepits.h"
 #include "pickup.h"
-#include "aisupervisor.h"
 
 // Object at kart+0x1f8: a float at 0x22c.
 struct sWeaponKartExtra {

@@ -1,7 +1,6 @@
 #ifndef CAMERARIG_H
 #define CAMERARIG_H
 
-#include "stubs.h"
 #include "minifigfactory.h" // cBodypartManager (g_unk0x554494)
 #include "terrain.h"
 #include "animmaster.h"

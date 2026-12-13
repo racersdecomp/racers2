@@ -1,20 +1,14 @@
 #ifndef FRONTEND_H
 #define FRONTEND_H
 
-#include "controller.h"
 #include "objectlist.h"
 #include "overlay.h"
-#include "pausemode.h"
-#include "profile.h"
-#include "random.h"
 #include "gmglobals.h"
 #include "menutype.h"
 #include "menuitems.h"
 #include "nameentry.h"
-#include "menuscreens.h"  // cPostRaceInfo (0x426430), cLobbyDetailsDisplay (0x4258d0)
 #include "menulist.h"     // cLeagueTracks (0x416b20)
 #include "hudiconselect.h" // cMiniFigSelect (0x42c410)
-#include "hudmodelselect.h" // cCarSelect (0x42b690)
 
 // Unit 0x41c000 - 0x4239d0: the front-end menu manager (a cObject, vtable 0x5302fc, 0x2b4 bytes) = the
 // Game Manager's m_unk0xb0 "Menu Manager" (g_unk0x5544a8, gmglobals.h). It keeps a stack of screens (each

@@ -7,6 +7,8 @@
 #include "random.h"
 #include "terrain.h"
 #include "mobilebody.h"
+#include "controller.h"
+#include "inputdevice.h"
 #include <math.h>
 
 #define AT(T, p, off) (*(T*) ((char*) (p) + (off)))

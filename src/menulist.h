@@ -1,7 +1,6 @@
 #ifndef MENULIST_H
 #define MENULIST_H
 
-#include "gamemanager.h"
 #include "gameview.h"
 #include "inputstate.h"
 #include "mousecursor.h"

@@ -38,6 +38,10 @@
 #include "descinit.h"
 #include "carbuilder.h"
 #include "racemanager.h"
+#include "gameprogress.h"
+#include "hudgraphics.h"
+#include "reverb.h"
+#include "localisation.h"
 
 
 inline void IQuiteEnjoyedThatSoLetsDoItAgain() { g_unk0x5544b0->IQuiteEnjoyedThatSoLetsDoItAgain(); }

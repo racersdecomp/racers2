@@ -4,6 +4,8 @@
 
 
 #include "gamestatics.h"
+#include "localisation.h"
+#include "smokeparticles.h"
 
 // Static initialisers: 0x480370 (2 pi, maths.h), 0x480390 / 0x4803b0 / 0x4803e0 (gamestatics.h).
 

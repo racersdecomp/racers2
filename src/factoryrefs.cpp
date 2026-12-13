@@ -5,6 +5,8 @@
 
 #include "stubs.h"
 #include "objectfactory.h"
+#include "gmglobals.h"
+#include "gamemanager.h"
 
 extern cObjectFactory* g_unk0x543590; // cCarAIObject
 extern cObjectFactory* g_unk0x543578; // cBonusAIObject

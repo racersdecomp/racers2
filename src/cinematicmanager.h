@@ -216,6 +216,5 @@ public:
 	cCinematicDirectorImp* m_viewportState; // 0x58
 };
 
-#include "gmglobals.h" // g_unk0x5544dc
 
 #endif // CINEMATICMANAGER_H

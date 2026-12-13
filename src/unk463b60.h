@@ -1,22 +1,13 @@
 #ifndef UNK463B60_H
 #define UNK463B60_H
 
-#include "factoryrefs.h"
-#include "display.h"
 #include "maths.h"
 #include "overlay.h"
-#include "profile.h"
-#include "unk447190.h"
 #include "camera.h"
 #include "light.h"
-#include "minifigfactory.h"
-#include "model.h"
-#include "unk554470.h"
-#include "unk554490.h"
 #include "scrollingmenu.h"
 #include "gameflow.h"
 #include "inputstate.h"
-#include "mousecursor.h"
 #include "voiceplayer.h"
 
 // Unit 0x463b60 - 0x4654b0: the front-end character builder ("Game Data\Frontend\Ch Builder Bits",

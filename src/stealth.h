@@ -1,9 +1,9 @@
 #ifndef STEALTH_H
 #define STEALTH_H
 
+class cSoundVoice;
+
 #include "weapon.h"
-#include "eventnames.h"
-#include "bonuspickup.h"
 
 
 // Object at 0x5544a4 (a pointer): bonuspickup.h.

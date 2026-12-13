@@ -13,6 +13,8 @@
 #include "watercourse.h"
 #include "bgra.h"
 #include "particlepool.h" // cEffectRenderer (render links of type 4)
+#include "camera.h"
+#include "display.h"
 
 // The unit starts with the maths.h 2 pi initialiser (0x4bd5d0/0x4bd5e0, DOUBLE_PI at 0x67a3cc).
 

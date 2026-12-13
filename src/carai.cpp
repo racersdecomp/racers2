@@ -13,6 +13,9 @@
 #include "inputstate.h"
 #include "cutscene.h"
 #include "pickup.h"
+#include "mathmacros.h"
+#include "random.h"
+#include "eventnames.h"
 
 
 

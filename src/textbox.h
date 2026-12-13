@@ -1,15 +1,11 @@
 #ifndef TEXTBOX_H
 #define TEXTBOX_H
 
-#include "gmglobals.h"
 #include <stddef.h>
-#include "gamemanager.h"
-#include "hudgraphics.h"
 #include "hudwidget.h"
 #include "objectlist.h"
 #include "overlay.h"
 #include "soundmanager.h"
-#include "terrain.h"
 
 // Speech bubbles (0x4377c0 - 0x439070): a text box object (cTextBox, vtable 0x530a10) that shows a
 // speaker's text a line at a time inside a nine-patch frame with the speaker's icon and plays the

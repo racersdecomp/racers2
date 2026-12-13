@@ -2,13 +2,8 @@
 #define SCROLLINGMENU_H
 
 #include "overlay.h"
-#include "profile.h" // sOverlayProps, sTextStringProps, cRGBA
 #include "model.h"
-#include "stubs.h"
-#include "display.h" // gpDisplayChars
-#include "gmglobals.h"
 #include "hudwidget.h" // cHudResources, cCarDisplay
-#include "gamemanager.h" // cGameManager::FUN_00479030
 
 // The scrolling menu of the car builder front-end (0x4604c0 - 0x463b20). A scrolling menu is a
 // table of up to 64 rows; each row is a doubly linked list of items for each of five directions

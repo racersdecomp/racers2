@@ -2,15 +2,11 @@
 #define CORKSCREW_H
 
 #include "collisiongrid.h"
-#include "dustpuffs.h"
 #include "effectsmanager.h"
-#include "flare.h"
-#include "model.h"
 #include "spinner.h"
 #include "weapon.h"
 #include "slizerdisk.h"
 #include "skidmark.h"
-#include "eventnames.h"
 
 class cCollisionInfo;
 class cPhysicsCollInfo;

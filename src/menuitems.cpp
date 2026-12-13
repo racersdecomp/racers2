@@ -9,6 +9,7 @@
 #include "mathmacros.h"
 #include "name.h"
 #include "soundmanager.h"
+#include "hudgraphics.h"
 
 #include <math.h>
 

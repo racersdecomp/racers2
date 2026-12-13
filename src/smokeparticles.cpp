@@ -3,6 +3,8 @@
 
 #include "boulderspitter.h"
 #include "flare.h" // g_unk0x55449c
+#include "mathmacros.h"
+#include "random.h"
 
 #include <math.h>
 

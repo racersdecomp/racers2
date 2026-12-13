@@ -8,6 +8,8 @@ static const float c_twoPi = c_pi * 2.0f;
 
 #include "speedconv.h"
 #include "wave.h"
+#include "mathmacros.h"
+#include "random.h"
 
 #include <math.h>
 

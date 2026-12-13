@@ -2,8 +2,6 @@
 #define BONUSAI_H
 
 #include "objectlist.h"
-#include "terrain.h"
-#include "camera.h"
 #include "gameview.h"
 #include "aicontroller.h"
 

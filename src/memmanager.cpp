@@ -2,6 +2,7 @@
 #include "platform.h"
 
 #include "stubs.h"
+#include "app.h"
 
 #include <stdlib.h>
 

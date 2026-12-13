@@ -13,6 +13,7 @@ extern char g_unk0x553888[];
 #include "bergai.h"
 #include "descinit.h"
 #include "objflags.h"
+#include "eventnames.h"
 
 
 // Unit 0x485a10 - 0x486a90. 0x485a10 / 0x485a20 is the 2 pi initialiser pair (maths.h); the jmp

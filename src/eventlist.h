@@ -3,9 +3,6 @@
 
 #include "objectlist.h"
 #include "event.h"
-#include "factoryrefs.h"
-#include "soundmanager.h"
-#include "model.h"
 #include "cutscene.h"
 
 // Units 0x47ca60 - 0x47cc30 (the keyword lookup ValueForKey) and 0x47cc30 - 0x47e130 (the rest):
@@ -16,7 +13,6 @@
 class cEventList;
 
 // Tokenizer (0x45de20, not in these units): reads the next token at *p_cursor into p_out.
-#include "textparse.h" // cAsciiParser::GetNextString
 
 // Reader state, shared by the functions of both units.
 

@@ -5,6 +5,9 @@
 #include "engineconsts.h"
 #include "maths.h"
 #include "descinit.h"
+#include "aisupervisor.h"
+#include "unk679e34.h"
+#include "eventnames.h"
 
 #include <math.h>
 

@@ -2,7 +2,6 @@
 #define CONTROLCONFIG_H
 
 #include "menuitems.h"
-#include "controller.h"
 #include "hudwidget.h"
 #include "overlay.h"
 

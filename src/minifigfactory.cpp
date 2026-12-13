@@ -2,6 +2,7 @@
 #include "minifigfactory.h"
 
 #include "gamestatics.h"
+#include "chardb.h"
 
 // Static initialisers: 0x43c3a0/0x43c3b0 (2 pi, maths.h), 0x43c3c0/0x43c3d0, 0x43c3e0/0x43c3f0,
 // 0x43c410/0x43c420 (gamestatics.h), 0x43c440/0x43c450 (g_unk0x56cc30), 0x43c580/0x43c590 (factory).

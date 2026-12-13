@@ -2,9 +2,7 @@
 #define UNK5331F0_H
 
 #include "stubs_g6.h"
-#include "profile.h"
 
-#include "mousecursor.h" // sPoint2
 
 #include "soundmanager.h"
 

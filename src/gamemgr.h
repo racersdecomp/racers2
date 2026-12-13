@@ -1,30 +1,12 @@
 #ifndef GAMEMGR_H
 #define GAMEMGR_H
 
-#include "gamemanager.h"
-#include "battlemanager.h"
-#include "hudwidget.h"
 #include "terrain.h"
-#include "mousecursor.h"
 
 #include "objectlist.h"
-#include "chardb.h" // cBodypartManager, the base of cGmObj0x9c (Bodypart Manager)
 #include "layermanager.h" // cWorld, the base of cLegoWorld
-#include "pausemode.h" // sInitCObject
-#include "pausescreen.h" // cPauseModeDetector, cPauseDetector
-#include "random.h"
-#include "camera.h"
-#include "localisation.h"
 #include "overlay.h"
-#include "impactsounds.h"
-#include "voiceplayer.h"   // cNPCTextManager (0x98), cUnk0x55448c (0x94)
-#include "screenprinter.h" // cScreenPrint (0x9bdc)
 #include "unk4337b0.h"     // cLoadingScreensManager (0xd4)
-#include "gameprogress.h"   // cStoryManager (0x8c)
-#include "foyer.h"          // cFoyerManager (0x84, Foyer Manager)
-#include "pickupmanager.h"  // cWeaponsManager (0xac, Weapons Manager)
-#include "specialglyphs.h"  // cSpecialCharManager (0xb4)
-#include "fontset.h"        // cLegoFontManager (0xcc)
 
 // Unit 0x406dd0 - 0x40a870: the "Game Manager" object (g_unk0x5543f8, a cObject built at 0x406fa0)
 // and the helpers that set up and tear down a race. This header holds only the parts of the

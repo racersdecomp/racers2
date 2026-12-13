@@ -3,7 +3,6 @@
 
 #include "model.h"
 #include "particlepool.h"
-#include "objectlist.h"
 
 
 // Unit 0x475bb0 - 0x476f10: the rage flame effect (texture "rageflame_01.tga" .. "08"). A

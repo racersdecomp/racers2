@@ -6,26 +6,13 @@
 // integrating.
 
 #include "gmglobals.h"
-#include "stubs.h"
 #include "objectlist.h"
 #include "bonusgame.h"
-#include "bonuspickup.h"
 #include "camerarig.h"
 #include "cinematiccamera.h"
 #include "cinematicmanager.h"
-#include "effectsmanager.h"
-#include "smokeparticles.h"
-#include "flare.h"
-#include "generalmobile.h"
-#include "localisation.h"
-#include "overlay.h"
-#include "particlepool.h"
 #include "secondaryfxmanager.h"
-#include "terrain.h"
-#include "unk679e34.h"
 #include "spinner.h"
-#include "controller.h"
-#include "model.h"
 
 // Real classes behind g6's provisional names.
 inline cCinematicDirector* Instance() { return cCinematicDirector::Instance(); }

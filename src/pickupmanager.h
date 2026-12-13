@@ -2,10 +2,6 @@
 #define PICKUPMANAGER_H
 
 #include "foyer.h"
-#include "generalmobile.h"
-#include "model.h"
-#include "random.h"
-#include "eventnames.h"
 #include "particlepool.h"
 
 // Unit 0x48fd30 - 0x491800: the pickup manager (category 7 object, 0x498 bytes, vtable 0x534150).

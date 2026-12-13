@@ -4,6 +4,7 @@
 
 #include "gameview.h"
 #include "maths.h"
+#include "localisation.h"
 
 // Compilation unit 0x4239d0 - 0x423e10. It starts with the maths.h 2 pi initialiser
 // (0x4239d0 / 0x4239e0).

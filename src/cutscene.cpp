@@ -33,6 +33,7 @@ public:
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "inputstate.h"
 #include "gameflow.h"
+#include "memmanager.h"
 
 
 

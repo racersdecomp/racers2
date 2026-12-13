@@ -29,6 +29,7 @@ inline void sAIAnalog::CalculateEdgeValues(const sAIInput* p_state) { ((sEdgeCon
 #include "gameprogress.h"
 #include "gamemanager.h"
 #include "pickup.h"
+#include "eventnames.h"
 
 // The concrete class made for kinds 1, 3, 5, 6 (constructor 0x4472c0).
 typedef cLegoNormalRacer cAIObject0x4472c0;

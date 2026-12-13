@@ -9,6 +9,7 @@
 #include "mathmacros.h"
 #include "random.h"
 #include "v4renderer.h"
+#include "rgba.h"
 
 #include <math.h>
 

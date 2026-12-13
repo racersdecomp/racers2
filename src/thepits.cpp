@@ -4,6 +4,7 @@
 #include "generalmobile.h"
 
 #include "maths.h"
+#include "eventnames.h"
 
 // Unit 0x451a90 - 0x451cb0. Static initialisers in order: 2 pi (0x451a90/0x451aa0), NoName
 // (0x451ab0/0x451ac0), MF_IntoRunBlend (0x451ad0/0x451ae0), MF_BuilderAnimBlend (0x451b00/0x451b10) and

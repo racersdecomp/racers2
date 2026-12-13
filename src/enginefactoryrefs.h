@@ -1,7 +1,6 @@
 #ifndef ENGINEFACTORYREFS_H
 #define ENGINEFACTORYREFS_H
 
-#include "stubs.h"
 #include "objectfactory.h"
 
 // Pointers to the engine's object factories (each defined in its factory's unit).

@@ -5,8 +5,6 @@
 #include "generalmobile.h"
 #include "soundmanager.h"
 #include "objectfactory.h"
-#include "bonuspickup.h"
-#include "eventnames.h"
 #include "unk679e34.h"
 
 // Unit 0x489060 - 0x489a10: cWeaponPickup, the floating weapon brick ("PowerupBrick").

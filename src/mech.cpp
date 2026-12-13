@@ -14,6 +14,8 @@ static const float c_mechTau = c_mechPi * 2.0f;
 
 #include "eventnames.h"
 #include "maths.h"
+#include "gamemanager.h"
+#include "pickup.h"
 
 // match-only GUARD-PAD (rule D35 / D37). It only places SetupFootsteps' once-guard (between NoName and BlueSound1,
 // 0x56e918; valid n include 87, 93, 98, 103, 146, 147, ...; sco9: no G10 score dependence left). neo1: trimmed

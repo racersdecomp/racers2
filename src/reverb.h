@@ -1,6 +1,8 @@
 #ifndef REVERB_H
 #define REVERB_H
 
+#include "soundmanager.h"
+
 #include "gmglobals.h"
 
 #include "hud.h"

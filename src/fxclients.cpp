@@ -12,6 +12,8 @@
 #include "objflags.h"
 #include "camera.h"
 #include "rgba.h"
+#include "soundmanager.h"
+#include "unk679e34.h"
 
 
 // Own-unit constants.

@@ -10,9 +10,6 @@ class cObject;
 // Names (String24, sFileName) are decompiled: see name.h.
 #include "name.h"
 
-// Application object (cApplication, cLegoRacer2Application, GetApp, UserFunc_GetFileSysMode): decompiled, see app.h.
-#include "app.h"
-
 // Error / log output.
 void Fatal(const char* p_format, ...); // Fatal (debug.h)
 void MyPrintf(const char* p_format, ...); // MyPrintf (debug.h)
@@ -34,21 +31,16 @@ public:
 };
 
 // Placement description, physics flags and the physical part of an object (PS2 cAtomPhysics): atomphysics.h.
-#include "atomphysics.h"
+class cAtomPhysics;
 
 // The model instance (cObject::m_unk0x48): decompiled, see modelinstance.h.
 class cRenderObject;
 
-// The sound manager (FUN_004af2f0): decompiled, see soundmanager.h.
-#include "soundmanager.h"
-
-#include "controller.h" // cControlInterface (controller manager), decompiled in controller.cpp
-
-class cRenderer; // model.h
+class cControlInterface; // controller.h
+class cRenderer; // renderer.h
 
 // The pause mode object gPauseMode: decompiled, see pausemode.h.
 class cPauseMode;
-#include "timer.h" // cMDTimer, gpTimer (decompiled in timer.cpp)
 class cCollisionObject;
 class cCollisionShell;
 cCollisionObject* FUN_004b9810(cCollisionShell* p_a, cAtomPhysics* p_b);
@@ -65,6 +57,7 @@ class ciCollisionSystem;
 extern ciCollisionSystem* pCollisionSystem; // the collision interface (collision.h)
 extern cRenderer* gpRenderer; // PS2 cRenderer* gpRenderer (display.cpp: the display g_display)
 extern cPauseMode gPauseMode;
+extern char g_unk0x553888[];
 // 0x679fe0 is not a separate global: it is gPauseMode's m_paused (0x58), the "game is paused" flag
 // (pausemode.h). It used to be a generated zero stub, so nothing ever saw the game paused (bug2).
 #ifndef G_UNK0x679FE0_DEFINED

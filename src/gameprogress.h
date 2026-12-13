@@ -1,11 +1,8 @@
 #ifndef GAMEPROGRESS_H
 #define GAMEPROGRESS_H
 
-#include "stubs.h"
 #include "brickcreation.h" // sBrickCreationWrapper, Vector
-#include "gmglobals.h"
 #include "gamemanager.h" // sPlayerName, cTrackLockData, cCarLockData, sGameSettings (0x53e3bc)
-#include "terrain.h"     // sGameState (0x53e3c0)
 
 // Saved game progress (0x4108b0 - 0x4120c0): the object behind the pointer at 0x554484 holds the
 // per-player records, the unlock bit sets and the career state, with a backup copy of the whole

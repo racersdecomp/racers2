@@ -2,6 +2,7 @@
 #define OBJECTLIST_H
 
 #include "stubs.h"
+#include "atomphysics.h"
 #include "objflags.h"
 class cCamera;
 struct sFileName;

@@ -1,6 +1,8 @@
 #ifndef MAPMARKER_H
 #define MAPMARKER_H
 
+#include "posobject.h"
+
 #include "hud.h"
 #include "objectfactory.h"
 

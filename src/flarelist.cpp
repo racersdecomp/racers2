@@ -2,6 +2,8 @@
 #include "flarelist.h"
 
 #include "maths.h"
+#include "mathmacros.h"
+#include "random.h"
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x476f10/0x476f20).
 

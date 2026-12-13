@@ -10,6 +10,7 @@
 #include "soundmanager.h"
 #include "camera.h"
 #include "objectlist.h"
+#include "controller.h"
 
 // Static initialisers: 0x4c77b0/0x4c77c0 (2 pi, from maths.h); 0x4c77d0/0x4c77e0 build the factory.
 

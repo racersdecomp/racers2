@@ -1,9 +1,7 @@
 #ifndef SPECIALGLYPHS_H
 #define SPECIALGLYPHS_H
 
-#include "gmglobals.h"
 #include "overlay.h"
-#include "gamesettings.h"
 
 #include <stddef.h>
 

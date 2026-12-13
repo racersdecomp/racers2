@@ -1,10 +1,7 @@
 #ifndef CHATBOX_H
 #define CHATBOX_H
 
-#include "gmglobals.h"
 
-#include "controller.h" // gpNetworkManager (cControllerSync): VTable0x48 sends a message
-#include "stubs.h"
 
 
 

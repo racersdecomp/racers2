@@ -2,8 +2,6 @@
 #define ICECRYSTAL_H
 
 #include "weapon.h"
-#include "model.h" // gpRenderer
-#include "eventnames.h"
 
 // Unit 0x485a10 - 0x486a90: the ice crystal weapon (texture "game data\arctic\textures\icecrystal.tga",
 // kind 9 at +0x180). It is built like the slizer disk: created by hand (not through a factory),

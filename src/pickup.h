@@ -1,7 +1,6 @@
 #ifndef PICKUP_H
 #define PICKUP_H
 
-#include "bonuspickup.h"
 #include "generalmobile.h"
 #include "thepits.h"
 

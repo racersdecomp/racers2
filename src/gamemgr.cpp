@@ -39,6 +39,14 @@
 #include "minifig.h"
 #include "unk5331f0.h" // (also stubs_g6.h: Instance)
 #include "racemanager.h"
+#include "localisation.h"
+#include "screenprinter.h"
+#include "fontset.h"
+#include "gameprogress.h"
+#include "hudgraphics.h"
+#include "battlemanager.h"
+#include "impactsounds.h"
+#include "specialglyphs.h"
 
 
 

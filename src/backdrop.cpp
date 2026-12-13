@@ -6,6 +6,7 @@
 #include "gameview.h"
 #include "inputstate.h"
 #include "mousecursor.h"
+#include "hudgraphics.h"
 
 // 0x4267a0 (jmp thunk) / 0x4267b0: dynamic initialiser of this unit's DOUBLE_PI (0x561a34), from
 // maths.h. Not annotated.

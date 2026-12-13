@@ -14,6 +14,7 @@
 #include "random.h"
 #include "rageflame.h"
 #include "skidmark.h"
+#include "terrain.h"
 
 #include <math.h>
 

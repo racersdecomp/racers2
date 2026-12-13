@@ -5,6 +5,7 @@
 #include "maths.h"
 #include "frontend.h"
 #include "racemanager.h"
+#include "timer.h"
 
 // The unit starts with maths.h's DOUBLE_PI initialiser (0x4069c0 jmp -> 0x4069d0, not annotated),
 // followed by compiler-generated initialisers of derived constants (0x4069e0 / 0x4069f0,

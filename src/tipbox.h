@@ -3,7 +3,6 @@
 
 #include "overlay.h"
 #include "mousecursor.h"
-#include "gmglobals.h"
 #include "menutype.h"
 
 // Compilation unit 0x417a00 - 0x4196d0: the pop-up "tip boxes" of the front end. Each box is a nine

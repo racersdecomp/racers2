@@ -7,6 +7,7 @@
 #include "file.h"
 #include "gamestatics.h"
 #include "memmanager.h"
+#include "textparse.h"
 
 // Unit 0x44cc60 - 0x44e320. Static initialisers: 2 pi (0x44cc60/0x44cc70, maths.h) and the
 // statics of gamestatics.h (0x44cc80 - 0x44cce0).

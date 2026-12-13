@@ -2,10 +2,7 @@
 #define CARAI_H
 
 #include "objectlist.h"
-#include "random.h"
-#include "aiinput.h"
 #include "aicommon.h"
-#include "aitrack.h"
 #include "aicontroller.h"
 
 // Unit 0x455ae0 - 0x4597b0: an AI-controlled car (the factory name is "cCarAIObject"). PS2 Car AI.cpp: a

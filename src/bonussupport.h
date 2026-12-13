@@ -1,13 +1,8 @@
 #ifndef BONUSSUPPORT_H
 #define BONUSSUPPORT_H
 
-#include "gmglobals.h"
-#include "objectlist.h"
 #include "animmaster.h"
-#include "secondaryfxmanager.h"
 #include "skelmobile.h"
-#include "terrain.h"
-#include "aisupervisor.h"
 
 struct cOverlay;
 struct sVec2;

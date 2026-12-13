@@ -7,6 +7,7 @@
 #include "memmanager.h"
 #include "texture.h"
 #include "watersheet.h"
+#include "random.h"
 
 #include <math.h>
 

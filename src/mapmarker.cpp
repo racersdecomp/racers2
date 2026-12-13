@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include "engineconsts.h"
 #include "terrain2.h"
+#include "terrain.h"
 
 // Static initialisers: 0x42d0b0/0x42d0c0 (2 pi, from maths.h), 0x42d0d0/0x42d0e0, 0x42d0f0/0x42d100,
 // 0x42d120/0x42d130 (gamestatics.h), 0x42d150/0x42d160, 0x42d180/0x42d190 (the two values

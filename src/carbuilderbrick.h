@@ -3,7 +3,6 @@
 
 #include "generalstatic.h"
 #include "model.h"
-#include "modelinstance.h"
 
 // A brick (or wheel, see CreateALegoBrick) shown in the car builder. It can be hidden, highlighted and
 // animated up and down between two heights (StartFadingWireframeEffect / SetNewWireframeEffectPos). The methods at

@@ -1,11 +1,14 @@
 #ifndef CAMERA_H
 #define CAMERA_H
 
+#include "app.h"
 #include "objectlist.h"
 #include "mobilebody.h"
 #include "objectfactory.h"
 #include "cullingplanes.h"
 #include "viewport.h"
+
+#include <string.h>
 
 // Camera game object ("cCamera", 0x4b9a20 - 0x4bb1a8). World files (RC2W) carry cCamera records
 // named "Camera 1" .. "Camera 4"; the factory renames the old names "Camera", "Camera (2)" ..

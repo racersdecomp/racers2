@@ -13,6 +13,7 @@
 #include "stubs.h"
 #include "terrain2.h"
 #include "timer.h"
+#include "vec2.h"
 
 // Static initialisers: 0x4d2c90/0x4d2ca0 (2 pi, from maths.h). 0x4d60c0/0x4d60d0 is a thunk to an
 // empty static initialiser (not reproduced). The unit ends with the next unit's 2 pi pair

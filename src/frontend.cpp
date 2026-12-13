@@ -37,6 +37,8 @@ extern cPauseMode gPauseMode;
 // ci-ui merge: views forward inline to the real classes (gamenet.h cNetworkControl, controlconfig.h cControllerConfig).
 #include "gamenet.h"
 #include "controlconfig.h"
+#include "hudgraphics.h"
+#include "hudmodelselect.h"
 
 
 

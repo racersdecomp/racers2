@@ -2,8 +2,6 @@
 #define BOULDERSPITTER_H
 
 #include "objectlist.h"
-#include "random.h"
-#include "smokeparticles.h"
 #include "model.h"
 #include "objectfactory.h"
 

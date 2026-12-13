@@ -19,6 +19,7 @@ inline void cFoyerManager::FUN_inline_SetMode(int p_mode, float p_time)
 #include "unk679e34.h"
 #include "window.h"
 #include "objflags.h"
+#include "gameprogress.h"
 
 #include <stdio.h>
 #include <string.h>

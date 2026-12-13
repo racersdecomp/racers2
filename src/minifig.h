@@ -2,20 +2,9 @@
 #define MINIFIG_H
 
 #include "gmglobals.h"
-#include "modelinstance.h"
 #include "objectlist.h"
-#include "factoryrefs.h"
-#include "controller.h"
-#include "foyerhotspot.h"
-#include "random.h"
-#include "soundmanager.h"
-#include "unk679e34.h"
-#include "generalmobile.h"
-#include "animmaster.h"
 #include "skelmobile.h"
 #include "aisupervisor.h"
-#include "bonussupport.h"
-#include "chardb.h"
 
 // Character database (g_unk0x554494, a cGameManager member, gmglobals.h): chardb.h.
 

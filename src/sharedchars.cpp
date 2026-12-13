@@ -4,6 +4,7 @@
 #include "sharedchars.h"
 #include "descinit.h"
 #include "minifig.h"
+#include "chardb.h"
 
 
 

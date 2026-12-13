@@ -1,7 +1,6 @@
 #ifndef EVENT_H
 #define EVENT_H
 
-#include "stubs.h"
 #include "stubs_g6.h"
 
 // Unit 0x480360 - 0x481020: the event classes of the cinematic / animation script ("$shot", "$sound",

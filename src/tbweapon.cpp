@@ -4,6 +4,14 @@
 
 #include "engineconsts.h"
 #include "maths.h"
+#include "cullingplanes.h"
+#include "inputdevice.h"
+#include "memmanager.h"
+#include "terrain.h"
+#include "aisupervisor.h"
+#include "controller.h"
+#include "camera.h"
+#include "random.h"
 
 #include <math.h>
 

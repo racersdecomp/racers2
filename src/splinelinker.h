@@ -1,7 +1,6 @@
 #ifndef SPLINELINKER_H
 #define SPLINELINKER_H
 
-#include "generalstatic.h"
 #include "generalmobile.h"
 #include "splineskeleton.h"
 #include "objectfactory.h"

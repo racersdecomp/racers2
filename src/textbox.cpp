@@ -8,6 +8,7 @@
 
 #include "random.h"
 #include "specialglyphs.h"
+#include "hudgraphics.h"
 
 #include <stdio.h>
 #include <string.h>

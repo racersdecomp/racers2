@@ -8,6 +8,7 @@
 #include "model.h"
 #include "mousecursor.h"
 #include "spritedescv.h"
+#include "hudgraphics.h"
 
 // Compilation unit 0x425820 - 0x426410. It starts with the maths.h 2 pi initialiser
 // (0x425820 / 0x425830). The three dynamic initialisers 0x425850 / 0x425880 / 0x4258b0 set the

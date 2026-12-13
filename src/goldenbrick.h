@@ -1,9 +1,7 @@
 #ifndef GOLDENBRICK_H
 #define GOLDENBRICK_H
 
-#include "gmglobals.h"
 #include "collisiongrid.h"
-#include "effectsmanager.h"
 #include "generalstatic.h"
 #include "model.h"
 #include "modelinstance.h"

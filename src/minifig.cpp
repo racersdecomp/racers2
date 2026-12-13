@@ -18,6 +18,7 @@
 #include "unk554470.h"
 #include "cutscene.h"
 #include "surfacemanager.h"
+#include "eventnames.h"
 
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),

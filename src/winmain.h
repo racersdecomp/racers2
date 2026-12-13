@@ -1,7 +1,8 @@
 #ifndef WINMAIN_H
 #define WINMAIN_H
 
-#include "window.h"
+#include <windows.h>
+
 
 // Unit 0x4c2fc0 - 0x4c3440: WinMain, the window procedure and the main-window state.
 

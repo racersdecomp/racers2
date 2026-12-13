@@ -2,9 +2,7 @@
 #define SMOKEPARTICLES_H
 
 #include "effectsmanager.h"
-#include "engineconsts.h"
 #include "particlepool.h"
-#include "random.h"
 
 // Unit 0x4700f0 - 0x4706f0: a set of up to 256 particles from the pool gParticleManager that are
 // drawn with "game data\common\effects\common\textures\smoke1.tga" (dust / smoke puffs). The

@@ -9,6 +9,9 @@
 #include "stubs.h"
 #include "unk679e34.h"
 #include "descinit.h"
+#include "controller.h"
+#include "dustpuffs.h"
+#include "eventnames.h"
 
 #include <stdlib.h>
 #include <string.h>

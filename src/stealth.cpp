@@ -6,6 +6,8 @@
 #include "engineconsts.h"
 #include "maths.h"
 #include "soundmanager.h" // sInitSoundEffect
+#include "aisupervisor.h"
+#include "eventnames.h"
 
 #include <math.h>
 

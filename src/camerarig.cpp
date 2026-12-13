@@ -14,6 +14,7 @@
 #include "random.h"
 #include "sharedchars.h"
 #include "checkpoint.h"
+#include "chardb.h"
 
 // Unit 0x47bf90 - 0x47ca60. 0x47bf90 / 0x47bfa0 is the 2 pi initialiser pair; 0x47bfb0 / 0x47bfc0,
 // 0x47bfd0 / 0x47bfe0, 0x47c000 / 0x47c010 and 0x47c030 / 0x47c040 are the jmp thunk + dynamic

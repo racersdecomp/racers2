@@ -2,8 +2,6 @@
 #define MENUITEMS_H
 
 #include "overlay.h"
-#include "profile.h"
-#include "gmglobals.h"
 #include "inputstate.h"
 #include "mousecursor.h"
 

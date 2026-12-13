@@ -2,7 +2,6 @@
 #define UNK679E34_H
 
 #include "collision.h"
-#include "stubs.h"
 
 // Tail (0x4b97f0 - 0x4b9911) of the unit that starts at 0x4b95c0 (maths.h 2 pi initialiser at
 // 0x4b95c0/0x4b95d0). InitCollisionSystem (not in this file) creates the unit's three singletons

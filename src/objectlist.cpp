@@ -11,6 +11,10 @@
 #include "model.h"
 #include "occlusion.h"
 #include "mobilebody.h"
+#include "app.h"
+#include "soundmanager.h"
+#include "controller.h"
+#include "timer.h"
 
 // GLOBAL: LEGORACERS2 0x578b68
 cObject* StaticObjList[0x20];

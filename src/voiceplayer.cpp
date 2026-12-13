@@ -5,6 +5,8 @@
 #include "carbuilderscreen.h"
 #include "terrain.h"
 #include "textbox.h"
+#include "localisation.h"
+#include "hudgraphics.h"
 
 #include <stdio.h>
 

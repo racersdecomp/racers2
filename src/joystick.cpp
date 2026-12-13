@@ -1,5 +1,6 @@
 #include "asmmem.h" // LR2_DEAD_DEBUG_ASM
 #include "joystick.h"
+#include "window.h"
 #include "maths.h"
 #include <math.h>
 #include <string.h>

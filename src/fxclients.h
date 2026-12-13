@@ -4,7 +4,6 @@
 #include "maths.h"
 #include "model.h"
 #include "particlepool.h"
-#include "unk679e34.h"
 #include "overlay.h"
 #include "generalmobile.h"
 #include "collisiongrid.h"

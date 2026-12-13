@@ -2,8 +2,6 @@
 #define WAVE_H
 
 #include "maths.h"
-#include "random.h"
-#include "stubs.h"
 
 // Unit 0x47ad60 - 0x47b210: periodic wave generators (no strings; names from behaviour). A wave
 // maps a time to m_offset + m_amplitude * shape(frac(time * m_frequency + m_phase)). Created by

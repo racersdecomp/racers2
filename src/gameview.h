@@ -1,17 +1,9 @@
 #ifndef GAMEVIEW_H
 #define GAMEVIEW_H
 
-#include "gmglobals.h"
 
-#include "objectlist.h"
 #include "overlay.h"
-#include "profile.h"
-#include "terrain.h"
-#include "hudwidget.h"
-#include "reverb.h"
-#include "chatbox.h"
 #include "bonusgame.h"
-#include "foyerhotspot.h"
 
 // Provisional views of the engine and game objects that the game-mode units (0x4069c0 -
 // 0x40b8c0) use. Every class here is a typed window on an object that is decompiled elsewhere

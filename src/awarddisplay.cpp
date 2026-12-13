@@ -3,6 +3,7 @@
 #include "awarddisplay.h"
 #include "generalmobile.h"
 #include "gameprogress.h"
+#include "terrain.h"
 
 // Static initialisers: 0x439070/0x439080 (2 pi, from maths.h), 0x439090/0x4390a0 and
 // 0x4390c0/0x4390d0 (the two values below), 0x4390f0/0x439100 (the factory).

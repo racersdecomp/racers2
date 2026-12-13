@@ -1,7 +1,6 @@
 #ifndef RANDOM_H
 #define RANDOM_H
 
-#include "controller.h"
 #include "stubs.h"
 
 // Unit 0x4b9920 - 0x4b9a10: linear congruential random number generators (multiplier 0x19660d,

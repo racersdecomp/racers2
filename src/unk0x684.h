@@ -1,7 +1,6 @@
 #ifndef UNK0X684_H
 #define UNK0X684_H
 
-#include "stubs.h"
 #include "secondaryfxmanager.h"
 
 // One entry of cEffectCameraShaker (0x34 bytes). Layout from the three writers (0x46ff90, 0x470000) and the

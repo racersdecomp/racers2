@@ -3,16 +3,7 @@
 
 #include "weapon.h"
 #include "soundmanager.h" // sInitSoundEffect
-#include "model.h"
 #include "effectsmanager.h"
-#include "camera.h"
-#include "carai.h"
-#include "controller.h"
-#include "flare.h"
-#include "terrain.h"
-#include "random.h"
-#include "memmanager.h"
-#include "model.h"
 
 // Unit 0x48e470 - 0x48fd30: a weapon whose sounds are "tbfire.vag", "tbdrop.vag" and
 // "loops\tbcharge.vag" (the class name is a guess: "TB" is all the strings give). It charges, then

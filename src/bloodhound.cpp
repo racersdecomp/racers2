@@ -11,6 +11,9 @@
 #include "objflags.h"
 #include "racemanager.h"
 #include "terrain2.h"
+#include "aicontroller.h"
+#include "random.h"
+#include "eventnames.h"
 
 #include <math.h>
 

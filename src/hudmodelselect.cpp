@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "hudmodelselect.h"
 #include "carbrickdisplay.h"
+#include "display.h"
 
 
 // 0x42b3a0 (jmp thunk) / 0x42b3b0: compiler-generated dynamic initialiser of this unit's copy of

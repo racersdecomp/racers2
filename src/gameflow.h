@@ -1,16 +1,12 @@
 #ifndef GAMEFLOW_H
 #define GAMEFLOW_H
 
+#include "app.h"
+
 #include "camera.h"
 #include "carbrickdisplay.h"
-#include "file.h"
 #include "gfmenuc.h"
-#include "memmanager.h"
 #include "minifigfactory.h"
-#include "localisation.h"
-#include "overlay.h"
-#include "controller.h"
-#include "factoryrefs.h"
 #include "objectlist.h"
 #include "gmglobals.h"
 #include "tipbox.h"
@@ -23,9 +19,6 @@
 
 #include "random.h"
 #include "soundmanager.h"
-#include "pausemode.h"
-#include "worldproperties.h"
-#include "foyerhotspot.h"
 #include "objectlist.h"
 
 // Unit 0x426d40 - 0x42af50: the object that runs the game's top level flow (front end screens,
