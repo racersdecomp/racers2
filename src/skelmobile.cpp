@@ -101,7 +101,8 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 	mat = *GetRot();
 	v *= mat;
 	m_unk0x2a8 &= 0xfffffff7;
-	if (v.Dot(v) < 0.001f) {
+	const Vector& self = v; // UNSURE-REF: reference local reproduces the original x87 term order (100); author intent unverified
+	if (v.Dot(self) < 0.001f) {
 		m_unk0x2a8 |= 8;
 	}
 
