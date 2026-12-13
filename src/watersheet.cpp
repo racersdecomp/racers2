@@ -1,3 +1,4 @@
+#include "bgra.h"
 #include "speedconv.h"
 #include "maths.h"
 #include "watersheet.h"
@@ -278,14 +279,6 @@ int cWaterSheet::UpdateObject(float p_time)
 	return 0;
 }
 
-// Vertex colour of the sheet as the vertex buffer stores it.
-struct sWaterSheetColour {
-	unsigned char m_b;
-	unsigned char m_g;
-	unsigned char m_r;
-	unsigned char m_a;
-};
-
 // FUNCTION: LEGORACERS2 0x4f7d10
 void cWaterSheet::UpdateVertexBuffer()
 {
@@ -306,14 +299,14 @@ void cWaterSheet::UpdateVertexBuffer()
 		int normalOff = m_unk0xcc->GetNormalOffset();
 		int colourOff = m_unk0xcc->GetColourOffset();
 		int uvOff = m_unk0xcc->GetTextureCoordsOffset(); int vOff = uvOff + 4;
-		sWaterSheetColour colour;
-		colour.m_r = FloatToInt(
+		cBGRA colour;
+		colour.m_red = FloatToInt(
 			(m_desc.m_material.m_ambient.m_r > 1.0f ? 1.0f : m_desc.m_material.m_ambient.m_r) * 255.0f
 		);
-		colour.m_g = FloatToInt(
+		colour.m_green = FloatToInt(
 			(m_desc.m_material.m_ambient.m_g > 1.0f ? 1.0f : m_desc.m_material.m_ambient.m_g) * 255.0f
 		);
-		colour.m_b = FloatToInt(
+		colour.m_blue = FloatToInt(
 			(m_desc.m_material.m_ambient.m_b > 1.0f ? 1.0f : m_desc.m_material.m_ambient.m_b) * 255.0f
 		);
 		Vector pos;
@@ -336,10 +329,10 @@ void cWaterSheet::UpdateVertexBuffer()
 				normal.m_x = inv * gx;
 				normal.m_y = inv;
 				normal.m_z = inv * normal.m_z;
-				colour.m_a = m_unk0x2a8[FloatToInt(inv * 255.0f)];
+				colour.m_alpha = m_unk0x2a8[FloatToInt(inv * 255.0f)];
 				*(Vector*) vertex = pos;
 				*(Vector*) (vertex + normalOff) = normal;
-				*(sWaterSheetColour*) (vertex + colourOff) = colour;
+				*(cBGRA*) (vertex + colourOff) = colour;
 				float du = normal.m_x * -0.05f;
 				*(float*) (vertex + uvOff) = du + u;
 				float dv = normal.m_z * -0.05f;
