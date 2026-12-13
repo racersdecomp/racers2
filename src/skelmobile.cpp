@@ -87,7 +87,7 @@ void cWalkerSkeleton::InitialiseWalkingValues(cLegoRacer* p_owner, int p_a)
 }
 
 // Scales by the negated reciprocal of a length.
-static inline void FUN_inline_ScaleNeg(Vector& p_v, float p_len)
+static inline void ScaleNeg(Vector& p_v, float p_len)
 {
 	p_v *= -1.0f / p_len;
 }
@@ -141,7 +141,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 	c.FUN_inline_Cross(b, a);
 	float len = c.GetLength();
 	if (len != 0.0f) {
-		FUN_inline_ScaleNeg(c, len);
+		ScaleNeg(c, len);
 		Vector n;
 		n.FUN_inline_Cross(b, c);
 		float nlen = n.GetLengthSquared(); // one level, so Dot inlines here (the GetLength sites above call it)

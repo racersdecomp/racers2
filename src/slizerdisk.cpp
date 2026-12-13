@@ -767,7 +767,7 @@ int cWeaponSensor::GetSensorInfo(sContact* p_out)
 }
 
 // v * s by value (orig 0x48d8d0: x and y to stack temporaries, z kept on the FPU for the -=).
-static inline Vector FUN_inline_DiskScaled(const Vector& p_v, float p_s)
+static inline Vector DiskScaled(const Vector& p_v, float p_s)
 {
 	Vector r;
 	r.m_x = p_s * p_v.m_x;
@@ -790,7 +790,7 @@ void cWeaponSensor::SetSensorPosition(const Vector& p_pos, const Vector& p_dir, 
 	side.Normalise();
 	float facing = VDOT(p_dir, side); // PS2 operand order
 	m_unk0x194 = p_dir;
-	m_unk0x194 -= FUN_inline_DiskScaled(side, facing);
+	m_unk0x194 -= DiskScaled(side, facing);
 	m_unk0x194.Normalise();
 	m_pos = p_pos;
 	m_pos.AddScaled(m_unk0x194, 2.0f); // the file's add-scaled (PS2: scalar first)

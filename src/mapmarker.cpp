@@ -24,7 +24,7 @@ cRegisterMapMarker g_mapMarkerFactory = cRegisterMapMarker("cMapMarker");
 cObjectFactory* g_unk0x53fb90 = &g_mapMarkerFactory;
 
 // Distance between two points (the callers have already dropped the heights: ground-plane distance).
-static inline float FUN_inline_Distance(const Vector& p_a, const Vector& p_b)
+static inline float GroundDistance(const Vector& p_a, const Vector& p_b)
 {
 	Vector d = p_a;
 	d -= p_b;
@@ -33,7 +33,7 @@ static inline float FUN_inline_Distance(const Vector& p_a, const Vector& p_b)
 }
 
 // Whether all four marker slots are filled.
-static inline int FUN_inline_AllFound(cMapMarker** p_markers)
+static inline int AllFound(cMapMarker** p_markers)
 {
 	for (int i = 0; i < 4; i++) {
 		if (p_markers[i] == 0) {
@@ -61,7 +61,7 @@ void cHUDManager::CalcMapParameters()
 			markers[marker->m_index - 1] = marker;
 		}
 
-	} while (n < 20 && !FUN_inline_AllFound(markers));
+	} while (n < 20 && !AllFound(markers));
 
 	Vector a;
 	Vector b;
@@ -97,8 +97,8 @@ void cHUDManager::CalcMapParameters()
 	c.m_y = 0.0f;
 	m_origin.m_x = a.m_x;
 	m_origin.m_y = a.m_z;
-	float lenBC = FUN_inline_Distance(c, b);
-	float lenAB = FUN_inline_Distance(a, b);
+	float lenBC = GroundDistance(c, b);
+	float lenAB = GroundDistance(a, b);
 	float dx = c.m_x - a.m_x;
 	float dz = c.m_z - a.m_z;
 	float inv = 1.0f / (dz * dz + dx * dx);
@@ -174,13 +174,6 @@ struct sDotColour {
 	unsigned char m_a;
 };
 
-// The map dots of the players: one overlay sprite per player (m_sprites[18 + i]), placed at the
-// player's map position and coloured by whether it is this HUD's player.
-static inline sVec2* FUN_inline_HUDPos(cHUDManager* p_manager, int p_id)
-{
-	return p_manager->m_positions.GetHUDPosition(p_id);
-}
-
 // FUNCTION: LEGORACERS2 0x42d6e0
 void cHUD::UpdateMap()
 {
@@ -199,7 +192,7 @@ void cHUD::UpdateMap()
 					Vector pos = *racer->m_racer->GetPos();
 					sVec2 screen;
 					m_manager->CalcMapPosition(pos, screen);
-					screen += *FUN_inline_HUDPos(m_manager, 0xe);
+					screen += *m_manager->GetHUDPosition(0xe);
 					dot->SetPosition(screen);
 					if (racer == m_pCPObjectInfo) {
 						dot->SetColour(cBGRA(0, 0, 0xff, 0xff));
@@ -216,7 +209,7 @@ void cHUD::UpdateMap()
 			Vector pos = *((cLegoRacer*) gpRaceData->m_players[i])->GetPosition();
 			sVec2 screen;
 			m_manager->CalcMapPosition(pos, screen);
-			screen += *FUN_inline_HUDPos(m_manager, 0x3a);
+			screen += *m_manager->GetHUDPosition(0x3a);
 			m_sprites[0x12 + i]->SetPosition(screen);
 			if (m_pRacer == gpRaceData->m_players[i]) {
 				m_sprites[0x12 + i]->SetColour(cBGRA(0xff, 0, 0, 0xff));

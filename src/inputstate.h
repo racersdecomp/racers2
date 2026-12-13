@@ -24,6 +24,27 @@ struct sRawInput {
 	// 0x408850 / 0x42b220 / 0x4f4600 to calls; ReadController's static NullData stays at 100 without it).
 
 	void SetAxis(int p_index, float p_value);
+	// Button p_index on when p_value >= 0.5 (bits 0 - 7 in m_buttons[1], 8 - 15 in m_buttons[0]); op63: was
+	// controller.cpp's file-local copy beside the SetAxis copy. UNSURE-NAME
+	void SetButton(int p_index, float p_value)
+	{
+		if (p_index <= 7) {
+			if (p_value < 0.5f) {
+				m_buttons[1] &= ~(unsigned char) (1 << p_index);
+			}
+			else {
+				m_buttons[1] |= (unsigned char) (1 << p_index);
+			}
+		}
+		else {
+			if (p_value < 0.5f) {
+				m_buttons[0] &= ~(unsigned char) (1 << (p_index - 8));
+			}
+			else {
+				m_buttons[0] |= (unsigned char) (1 << (p_index - 8));
+			}
+		}
+	}
 	// Axis as a float in [-1, 1] and one bit of the low button byte (cln2). PS2 FlyCamera scales the axis in two
 	// steps (* 1/127, then * 1/64: the axis read, then the turn rate); VC6 folds the pair into the PC's single
 	// 1/8128 constant. In FlyCamera these 4 calls are the inline sites after its record that make it call SetAxis

@@ -44,17 +44,10 @@ const float cLegoMiniFig::m_FigRunSpeedHighest = 4.0f;
 // GLOBAL: LEGORACERS2 0x531b3c
 const float g_unk0x531b3c = 1.75f;
 
-inline void FUN_inline_InitHead(sMiniFigDesc* p_desc, const String24& p_name, const String24& p_parent)
-{
-	p_desc->m_flags = 2;
-	p_desc->m_name = FUN_inline_NameData(p_name);
-	p_desc->m_parentName = FUN_inline_NameData(p_parent);
-}
-
 // FUNCTION: LEGORACERS2 0x44e420
 sMiniFigDesc::sMiniFigDesc(cLegoRacer* p_a, int p_b, int p_c, int p_d, int p_e, const String24& p_name)
+	: sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888))
 {
-	FUN_inline_InitHead(this, String24("NoName"), String24(g_unk0x553888));
 	m_unk0x34 = (int) p_a;
 	m_unk0x38 = p_b;
 	m_unk0x3c = p_c;
@@ -275,14 +268,6 @@ void cLegoMiniFig::ShutDownObject()
 	}
 }
 
-// Hands a part over to a camera (0x44f250 does it for both parts; as a helper the stores of 0
-// share the compare's zero register and the parts are not loaded ahead of the branch, b138).
-static inline void FUN_inline_SetCamera(cLegoSkeleton* p_part, cCamera* p_camera)
-{
-	p_part->m_pRenderCam = p_camera;
-	p_part->m_renderInAllCameras = 0;
-}
-
 // FUNCTION: LEGORACERS2 0x44f250
 int cLegoMiniFig::UpdateObject(float p_time)
 {
@@ -329,8 +314,8 @@ int cLegoMiniFig::UpdateObject(float p_time)
 		m_unk0x64->m_renderInAllCameras = 1;
 	}
 	else {
-		FUN_inline_SetCamera(m_unk0x68, (cCamera*) camera);
-		FUN_inline_SetCamera(m_unk0x64, (cCamera*) camera);
+		m_unk0x68->SetRenderCamera((cCamera*) camera);
+		m_unk0x64->SetRenderCamera((cCamera*) camera);
 	}
 
 	switch (m_state) {

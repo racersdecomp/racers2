@@ -575,7 +575,7 @@ inline HRESULT cDisplay::FUN_inline_DrawGroup(cRenderGroup* p_call, cPrimitiveBu
 
 // A material's emissive colour and opacity as a byte colour (the wireframe overlay's colour override,
 // PS2 SetMaterialColourOverride(cRGBA)).
-static inline sColour4 FUN_inline_EmissiveColour(sUnk0x4c06d0* p_material)
+static inline sColour4 EmissiveColour(sUnk0x4c06d0* p_material)
 {
 	sMaterialColourValue emissive = p_material->m_emissive;
 	sColour4 colour;
@@ -617,7 +617,7 @@ void cDisplay::ProcessAndRenderGeometry(cRenderGroup& p_group)
 	if (p_group.GetEffects().m_wireframe) {
 		// Wireframe overlay in the material's emissive colour.
 		sUnk0x4c06d0* material = GetMaterial(p_group.m_material);
-		SetMaterialColourOverride(FUN_inline_EmissiveColour(material));
+		SetMaterialColourOverride(EmissiveColour(material));
 		SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
 		FUN_004dcf30(p_group);
 		FUN_004e1e60(-1);
@@ -650,16 +650,6 @@ void cDisplay::ProcessAndRenderGeometry(cRenderGroup& p_group)
 	SetRenderState(D3DRS_CLIPPING, 1);
 }
 
-static inline unsigned short FUN_inline_PrimCount(const cRenderGroup* p_call)
-{
-	return p_call->m_numFaces;
-}
-
-static inline unsigned short FUN_inline_VertCount(const cRenderGroup* p_call)
-{
-	return p_call->m_numVertices;
-}
-
 // FUNCTION: LEGORACERS2 0x4dd900
 void cDisplay::ProcessAndRenderGeometryNoSetup(cRenderGroup& p_group)
 {
@@ -667,7 +657,7 @@ void cDisplay::ProcessAndRenderGeometryNoSetup(cRenderGroup& p_group)
 	cPrimitiveBuffer* indices = p_group.m_pPrimitiveBuffer;
 	FUN_inline_SetGeometry(source, indices);
 	D3DPRIMITIVETYPE type = (D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_primitiveType];
-	g_unk0x67bd58 = m_device->DrawIndexedPrimitive(type, 0, FUN_inline_VertCount(&p_group), 0, FUN_inline_PrimCount(&p_group));
+	g_unk0x67bd58 = m_device->DrawIndexedPrimitive(type, 0, p_group.FUN_inline_GetNumVertices(), 0, p_group.FUN_inline_GetNumPrims());
 }
 
 // FUNCTION: LEGORACERS2 0x4dd9f0
@@ -1268,17 +1258,6 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x4dede0
-cTextureBlend* cTextureBlends::FUN_004dede0(int p_id)
-{
-	for (short i = 0; i < m_numEffects; i++) {
-		if (m_blends[i].m_effect == p_id) {
-			return &m_blends[i];
-		}
-	}
-	return 0;
-}
-
 // FUNCTION: LEGORACERS2 0x4dee20
 void cDisplay::SetStencilBuffer(int p_value)
 {
@@ -1546,7 +1525,7 @@ static inline int FloatBits(float p_f)
 // parameters stay x87 variables in the caller (left, top and right on the FPU, bottom homed): that only happens with
 // computed arguments (a named local argument is folded, FR-13) and with this parameter order (bound last to first:
 // left, right, top, bottom are loaded in that order in the original). UNSURE: parameter order taken from the code.
-static inline void FUN_inline_SetQuadCorners(sBatchVertex* p_v, float p_bottom, float p_top, float p_right, float p_left)
+static inline void SetQuadCorners(sBatchVertex* p_v, float p_bottom, float p_top, float p_right, float p_left)
 {
 	p_v[0].m_x = p_left;
 	p_v[0].m_y = p_top;
@@ -1668,7 +1647,7 @@ void cDisplay::RenderParticle(cParticle& p_particle)
 	sBatchVertex* v = (sBatchVertex*) FUN_004df720();
 	int angle = p_particle.m_angle;
 	if (angle == 0) {
-		FUN_inline_SetQuadCorners(v, halfH + screen.m_y, screen.m_y - halfH, halfW + screen.m_x, screen.m_x - halfW);
+		SetQuadCorners(v, halfH + screen.m_y, screen.m_y - halfH, halfW + screen.m_x, screen.m_x - halfW);
 	}
 	else {
 		float sn = SineLookup(angle);

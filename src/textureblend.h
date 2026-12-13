@@ -84,7 +84,42 @@ struct cTextureBlends {
 
 	inline void FUN_004e2750(unsigned int p_id);           // remove the entry with this effect and clear its bit (renderstate.cpp)
 	inline void FUN_inline_KeepKinds(unsigned int p_mask); // remove every entry whose effect is not in the mask (renderstate.cpp)
-	cTextureBlend* FUN_004dede0(int p_id);                 // entry with that effect, or 0 (displayrender.cpp)
+	// The lowest channel (0..3) no layer uses; raises the channel count to cover it (op63: was model.cpp's file-local
+	// copy). UNSURE-NAME
+	int GetFreeCoordIndex()
+	{
+		int n = m_numEffects;
+		int value = 0;
+		do {
+			int k;
+			for (k = 0; k < n; k++) {
+				if ((m_blends[k].m_coordIndex & 0xf) == value) {
+					break;
+				}
+			}
+			if (k == n) {
+				break;
+			}
+			value++;
+		} while (value < 4);
+
+		if (value >= (signed char) m_numCoords) {
+			m_numCoords = (unsigned char) (value + 1);
+		}
+		return value;
+	}
+	// The entry with that effect, or 0. A header inline (op63): model.cpp's cModel::Render expands it through the
+	// layers pointer, cRenderGroup's FindLayer delegates to it; 0x4dede0 is the out-of-line copy displayrender.cpp keeps.
+	// FUNCTION: LEGORACERS2 0x4dede0
+	cTextureBlend* FUN_004dede0(int p_id)
+	{
+		for (short i = 0; i < m_numEffects; i++) {
+			if (m_blends[i].m_effect == p_id) {
+				return &m_blends[i];
+			}
+		}
+		return 0;
+	}
 
 	unsigned int m_effects;    // 0x00 PS2 Effects (int)
 	short m_numEffects;        // 0x04 number of used m_blends entries

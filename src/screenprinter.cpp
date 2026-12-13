@@ -14,12 +14,6 @@ cScreenPrint::cScreenPrint(sObjectDesc& p_desc) : cObject(9, &p_desc, 0)
 {
 }
 
-// Sets a text description's position (a file-local inline helper).
-static inline void FUN_inline_SetPos(sTextStringProps& p_desc, float p_x, float p_y)
-{
-	p_desc.m_pos = sVec2(p_x, p_y);
-}
-
 // FUNCTION: LEGORACERS2 0x45f7a0
 void cScreenPrint::InitialiseObject()
 {
@@ -30,7 +24,7 @@ void cScreenPrint::InitialiseObject()
 	desc.m_layer = 14;
 	float y = 0;
 	for (int i = 0; i < 4; i++) {
-		FUN_inline_SetPos(desc, 0.1f, y + 0.7f);
+		desc.SetPosition(0.1f, y + 0.7f);
 		m_texts[i] = g_overlayManager.GetTextString(desc, -1);
 		y = y + 0.04f;
 	}

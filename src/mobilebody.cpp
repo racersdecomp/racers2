@@ -276,14 +276,6 @@ void cMobilePhysics::FUN_004a6710()
 }
 
 
-// A quaternion from its vector part and w, and its scaling (file-local inlines of 0x4a67b0).
-static inline void FUN_inline_QuatScale(Quaternion& p_q, float p_s)
-{
-	p_q.m_x *= p_s;
-	p_q.m_y *= p_s;
-	p_q.m_z *= p_s;
-	p_q.m_w *= p_s;
-}
 
 // FUNCTION: LEGORACERS2 0x4a67b0
 int cMobilePhysics::StandardUpdatePhysics()
@@ -308,7 +300,7 @@ int cMobilePhysics::StandardUpdatePhysics()
 	Quaternion spinQuat(m_w, 0.0f);
 	spinQuat *= m_rot;
 	float half = DeltaTime * 0.5f;
-	FUN_inline_QuatScale(spinQuat, half);
+	spinQuat.Scale(half);
 
 	float halfSq = DeltaTime * DeltaTime * 0.5f;
 	m_pos.AddScaled(m_f, halfSq * m_invMass);
@@ -318,7 +310,7 @@ int cMobilePhysics::StandardUpdatePhysics()
 	Quaternion torqueQuat(torque, 0.0f);
 	torqueQuat *= m_rot;
 	halfSq = halfSq * 0.5f;
-	FUN_inline_QuatScale(torqueQuat, halfSq);
+	torqueQuat.Scale(halfSq);
 
 	m_rot.FUN_inline_Add(torqueQuat);
 	m_rot.FUN_inline_Add(spinQuat);
@@ -483,22 +475,11 @@ void cMobilePhysics::SetAttachedPos(const Vector& p_pos)
 	pos->TransposedMatMul(parentMatrix);
 }
 
-// Conjugate of p_in written to p_out, returning p_out. 0x4a7130 passes the same quaternion as both: the two
-// references are not known to be one object, so the copy of w onto itself stays in the code as in the original.
-static inline Quaternion& FUN_inline_Conjugate(Quaternion& p_out, const Quaternion& p_in)
-{
-	p_out.m_x = -p_in.m_x;
-	p_out.m_y = -p_in.m_y;
-	p_out.m_z = -p_in.m_z;
-	p_out.m_w = p_in.m_w;
-	return p_out;
-}
-
 // FUNCTION: LEGORACERS2 0x4a7130
 void cMobilePhysics::SetAttachedQ(const Quaternion& p_rot)
 {
 	m_offsetOri = *m_pParentPhys->GetRot();
-	FUN_inline_Conjugate(m_offsetOri, m_offsetOri) *= p_rot;
+	m_offsetOri.SetConjugate(m_offsetOri) *= p_rot;
 }
 
 // cWorldProperties and its factory (formerly worldproperties.cpp): the original keeps them at the end of this unit

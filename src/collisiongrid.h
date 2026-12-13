@@ -71,6 +71,13 @@ struct sContact {
 // Contact buffer (0x4c70 bytes); the instance is at *pCollisionManager, created by 0x4b95e0.
 class scCollisionManager {
 public:
+	// Keeps the contact just written (the count saturates at 0xff; op63: was obb.cpp's file-local copy). UNSURE-NAME
+	void CountContact()
+	{
+		if (m_count < 0xff) {
+			m_count++;
+		}
+	}
 	scCollisionManager()
 	{
 		m_count = 0;

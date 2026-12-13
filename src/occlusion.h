@@ -56,6 +56,13 @@ struct sOcclusionGrid {
 // SIZE 0x1b4
 class cOcclusionDeterminer {
 public:
+	// Whether a link's grid cell is marked occluded (2) in the viewer's rows (op63: was watercourse.cpp's file-local
+	// copy). UNSURE-NAME
+	int IsLinkOccluded(unsigned char* p_link)
+	{
+		int cell = (signed char) p_link[0];
+		return cell >= 0 && ((m_unk0xb0[cell].m_cells[*(short*) (p_link + 2)] >> p_link[1]) & 3) == 2;
+	}
 	static cOcclusionDeterminer* pOcclusionDeter; // PS2 cOcclusionDeterminer::pOcclusionDeter (0x67bafc)
 	cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, int p_maxSize, int p_generate); // 0x4d2cb0
 	~cOcclusionDeterminer();                                                                      // 0x4d34d0

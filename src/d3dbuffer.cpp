@@ -367,15 +367,6 @@ void cD3DVertexBuffer::SetModifiable(int p_a)
 	}
 }
 
-// Points an index buffer's data at caller memory.
-static inline void FUN_inline_SetIndexData(cPrimitiveBuffer* p_buffer, ePrimitiveType p_type, int p_count, unsigned short* p_data)
-{
-	p_buffer->m_primitiveType = p_type;
-	p_buffer->m_maxIndices = p_count;
-	p_buffer->m_currentIndices = p_data;
-	p_buffer->m_vertexIndices = p_data;
-}
-
 // FUNCTION: LEGORACERS2 0x4e9e10
 cPrimitiveBuffer* cDisplay::CreatePrimitiveBuffer(ePrimitiveType p_type, int p_count)
 {
@@ -415,7 +406,7 @@ cPrimitiveBuffer* cDisplay::CreatePrimitiveBuffer(ePrimitiveType p_type, int p_c
 	for (; i < 0x1388; i++, slot++) {
 		if ((~*(unsigned int*) &slot->m_flags & 1) == 1) {
 			cD3DPrimitiveBuffer* buffer = slot;
-			FUN_inline_SetIndexData(slot, p_type, p_count, (unsigned short*) allocation);
+			slot->SetIndexData(p_type, p_count, (unsigned short*) allocation);
 			buffer->m_buffer = 0;
 			buffer->m_alloc = alloc;
 			buffer->m_flags.m_bit1 = 0;
@@ -455,7 +446,7 @@ void cD3DPrimitiveBuffer::FUN_004e9f20()
 }
 
 // Locks the first p_count 16-bit indices of a Direct3D index buffer.
-static inline int FUN_inline_LockIndices(IDirect3DIndexBuffer8* p_buffer, int p_count, unsigned char** p_data)
+static inline int LockIndexBuffer(IDirect3DIndexBuffer8* p_buffer, int p_count, unsigned char** p_data)
 {
 	return p_buffer->Lock(0, p_count * 2, p_data, 0);
 }
@@ -465,7 +456,7 @@ void cD3DPrimitiveBuffer::FUN_004e9f40()
 {
 	unsigned char* data;
 
-	if (!FUN_inline_LockIndices(m_buffer, m_maxIndices, &data)) {
+	if (!LockIndexBuffer(m_buffer, m_maxIndices, &data)) {
 		const void* src = m_vertexIndices;
 		MemCopy(data, src, m_maxIndices * 2);
 		m_buffer->Unlock();

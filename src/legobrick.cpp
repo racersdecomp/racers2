@@ -397,12 +397,12 @@ int cCarBrickManager::AttatchNextBrick(float p_a)
 
 // m_unk0x1b0 state updates. The original writes them through a reference parameter: the store then stays
 // above the loads that follow it (REF-1; a direct member update lets c2 hoist those loads above it).
-static inline void FUN_inline_SetBrickLoose(unsigned int& p_state)
+static inline void SetBrickLoose(unsigned int& p_state)
 {
 	p_state = (p_state & ~1) | 4;
 }
 
-static inline void FUN_inline_ClearBrickDone(unsigned int& p_state)
+static inline void ClearBrickDone(unsigned int& p_state)
 {
 	p_state = p_state & ~8;
 }
@@ -441,7 +441,7 @@ void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 	gDetachedBricksManager.FUN_0043eb10(brick);
 	FUN_004b9830((cCollisionObject*) brick->GetCollisionObject());
 	brick->m_physicsGroup = *(int*) ((char*) m_unk0x58->m_unk0x1bc + 0x60);
-	FUN_inline_ClearBrickDone(brick->m_unk0x1b0);
+	ClearBrickDone(brick->m_unk0x1b0);
 	brick->m_flags.FUN_inline_ClearFlag(2);
 	brick->m_flags.FUN_inline_ClearFlagNotify(8);
 	brick->m_flags.FUN_inline_ClearFlag(4);

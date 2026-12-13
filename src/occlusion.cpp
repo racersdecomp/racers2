@@ -90,31 +90,14 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 // Source vertex buffer constructor in another unit (0x4b5f10) and its use here.
 // The constructor (0x4b5f10) is in stubs_u2.cpp.
 
-// A vertex buffer that allocates its own data (the allocation is part of the inlined constructor:
-// the original does it inside the new-expression's non-null arm).
-class cOwnedVertexBuffer : public cSourceVertexBuffer {
-public:
-	cOwnedVertexBuffer(unsigned short p_flags, short p_count) : cSourceVertexBuffer(p_flags, p_count, 0, 4)
-	{
-		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		m_data = (char*) mm->GetMemory(m_numVertices * m_stride, "cSourceVertexBuffer");
-		m_owned = 1;
-	}
-};
-
 inline cSourceVertexBuffer* FUN_inline_NewVertexBuffer(unsigned short p_flags, short p_count)
 {
-	return new cOwnedVertexBuffer(p_flags, p_count);
+	return new cSourceVertexBuffer(p_flags, p_count, 0, 4); // allocates its data in the constructor (d3dbuffer.h)
 }
 
 inline void FUN_inline_DeleteVertexBuffer(cSourceVertexBuffer* p_buffer)
 {
-	if (p_buffer) {
-		if (p_buffer->m_owned && p_buffer->m_data) {
-			{ cMemorySystem* mm = cMemorySystem::GetMemorySys(); mm->FreeMemory(p_buffer->m_data); }
-		}
-		delete p_buffer;
-	}
+	delete p_buffer; // ~cSourceVertexBuffer frees the owned data
 }
 
 // Bytes of 2-bit values for one level of the tree (the log2 of the level's width is computed and not used).

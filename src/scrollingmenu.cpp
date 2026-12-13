@@ -816,21 +816,6 @@ void cScrollingMenu::MoveUp()
 	}
 }
 
-// The row a move goes to: the given one, or the current item's link (0x4618d0).
-static inline int FUN_inline_TargetRow(const sMenuItem* p_current, int p_row)
-{
-	int target;
-
-	if (p_row == -1) {
-		target = p_current->m_unk0x40;
-	}
-	else {
-		target = p_row;
-	}
-
-	return target;
-}
-
 // FUNCTION: LEGORACERS2 0x4618d0
 void cScrollingMenu::MoveDown(int p_row)
 {
@@ -851,7 +836,7 @@ void cScrollingMenu::MoveDown(int p_row)
 		((int*) this)[ROW_CUR + m_table[row][ROW_DIR] + row * 0x1d] = (int) m_current;
 
 		do {
-			target = FUN_inline_TargetRow(m_current, p_row);
+			target = m_current->GetTargetRow(p_row);
 
 			if (target == -1) {
 				break;

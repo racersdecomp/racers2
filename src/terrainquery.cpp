@@ -23,11 +23,6 @@ sTerrainEdgeFlags g_unk0x67a688;
 // GLOBAL: LEGORACERS2 0x67a68c
 sTerrainEdgeFlags g_unk0x67a68c;
 
-static inline sTerrainPoint* FUN_inline_MipPoint(sMapGrid* p_grid, int p_x, int p_z)
-{
-	return &p_grid->m_data[p_z * p_grid->m_width + p_x];
-}
-
 // FUNCTION: LEGORACERS2 0x4c3f40
 int cTerrain2::GetCornerPoints(int p_x, int p_z, Vector* p_out)
 {
@@ -71,10 +66,10 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, Vector* p_out)
 		p_x = p_x - tile->m_originX;
 		p_z = p_z - tile->m_originY;
 		mip->SetMipEdges((signed char*) &g_unk0x67a688);
-		corners[0] = FUN_inline_MipPoint(mip, p_x, p_z);
-		corners[1] = FUN_inline_MipPoint(mip, p_x, p_z + 1);
-		corners[2] = FUN_inline_MipPoint(mip, p_x + 1, p_z);
-		corners[3] = FUN_inline_MipPoint(mip, p_x + 1, p_z + 1);
+		corners[0] = mip->GetPoint(p_x, p_z);
+		corners[1] = mip->GetPoint(p_x, p_z + 1);
+		corners[2] = mip->GetPoint(p_x + 1, p_z);
+		corners[3] = mip->GetPoint(p_x + 1, p_z + 1);
 	}
 
 	p_out->m_x = x0;
@@ -121,7 +116,7 @@ Vector cTerrain2::GetPmax() const
 // normal (both in world space); returns 1, or 0 (p_a the point itself, p_b up) off the terrain or
 // over a hole.
 // Back from the terrain's local frame: rotate the point and the normal, move the point.
-static inline void FUN_inline_ToWorld(cTerrain2* terrain, Vector* p_a, Vector* p_b)
+static inline void TerrainToWorld(cTerrain2* terrain, Vector* p_a, Vector* p_b)
 {
 	*p_a *= *terrain->cObject::m_pPhysicsObject->GetMatrix();
 	*p_a += *terrain->cObject::m_pPhysicsObject->GetPos();
@@ -145,7 +140,7 @@ int cTerrain2::GetSupportPoint(const Vector& p_pos, Vector& p_a, Vector& p_b)
 	if (!terrain->GetTerrainCoverage(pos, 0.0f, xMin, zMin, xMax, zMax)) {
 		p_a = pos;
 		p_b = Vector(0.0f, 1.0f, 0.0f);
-		FUN_inline_ToWorld(terrain, &p_a, &p_b);
+		TerrainToWorld(terrain, &p_a, &p_b);
 		return 0;
 	}
 
@@ -169,7 +164,7 @@ int cTerrain2::GetSupportPoint(const Vector& p_pos, Vector& p_a, Vector& p_b)
 	if (points[3]->m_flags & 1) {
 		p_a = pos;
 		p_b = Vector(0.0f, 1.0f, 0.0f);
-		FUN_inline_ToWorld(terrain, &p_a, &p_b);
+		TerrainToWorld(terrain, &p_a, &p_b);
 		return 0;
 	}
 
@@ -201,7 +196,7 @@ int cTerrain2::GetSupportPoint(const Vector& p_pos, Vector& p_a, Vector& p_b)
 	p_a.AddScaled(up, (n.Dot(verts[0]) - pos.Dot(n)) / ny);
 	n.Normalise();
 	p_b = n;
-	FUN_inline_ToWorld(terrain, &p_a, &p_b);
+	TerrainToWorld(terrain, &p_a, &p_b);
 	return 1;
 }
 

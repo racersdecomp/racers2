@@ -26,17 +26,6 @@
 // (not reproduced), and the "noname" name initialiser 0x405fc0 / 0x405fd0. Float constants in the
 // 0x52f4xx block are written as literals.
 
-// The player's id in the network session (0x5c) and its mode (0x6c; 1 = local winner marker).
-static inline int FUN_inline_PlayerId(cLegoRacer* p_player)
-{
-	return *(int*) ((char*) p_player + 0x5c);
-}
-
-static inline int FUN_inline_PlayerKind(cLegoRacer* p_player)
-{
-	return *(int*) ((char*) p_player + 0x6c);
-}
-
 // FUNCTION: LEGORACERS2 0x406040
 cBattleManager::cBattleManager(sInitCObject* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0), m_state(8)
 {
@@ -126,7 +115,7 @@ int cBattleManager::UpdateObject(float p_dt)
 					gTheGameManager.SetHumanInputRecorded(gpRaceData->m_players[i], 0);
 					if ((FUN_inline_Session()->m_serverState >= 7 && FUN_inline_Session()->m_serverState < 10) ||
 						(FUN_inline_Session()->m_clientState >= 9 && FUN_inline_Session()->m_clientState < 12)) {
-						FUN_inline_Session()->NetworkRacerFinished(FUN_inline_PlayerId(gpRaceData->FUN_inline_Racer(i)));
+						FUN_inline_Session()->NetworkRacerFinished(gpRaceData->FUN_inline_Racer(i)->GetPlayerId());
 					}
 				}
 
@@ -156,12 +145,12 @@ int cBattleManager::UpdateObject(float p_dt)
 			}
 
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				if (FUN_inline_PlayerKind(gpRaceData->FUN_inline_Racer(i)) == 1) {
+				if (gpRaceData->FUN_inline_Racer(i)->GetPlayerKind() == 1) {
 					human = i;
 				}
 			}
 
-			FUN_inline_Session()->NetworkRacerFinished(FUN_inline_PlayerId(gpRaceData->FUN_inline_Racer(human)));
+			FUN_inline_Session()->NetworkRacerFinished(gpRaceData->FUN_inline_Racer(human)->GetPlayerId());
 			if (m_slots[human].m_out != 0) {
 				gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x211, sVec2(0.5f, 0.5f), 0.8f);
 			}

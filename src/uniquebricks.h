@@ -30,6 +30,7 @@ struct sUniqueBrickUnk0x28 {
 // One brick of the list.
 // SIZE 0x13c
 struct sUniqueBrick {
+	struct sUniqueBrickVariant* GetVariants() { return (struct sUniqueBrickVariant*) m_unk0x8c; } // op63: was a file-local copy in uniquebrickmodels.cpp. UNSURE-NAME
 	int m_unk0x00;                       // 0x00 cleared by AddName; nonzero when the brick is in use?
 	sFileName m_name;                    // 0x04
 	int m_unk0x84;                       // 0x84

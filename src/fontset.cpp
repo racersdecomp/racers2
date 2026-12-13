@@ -82,13 +82,6 @@ void cLegoFontManager::ShutDown()
 	}
 }
 
-// The glyph size from a scale in 640 x 480 screen units.
-static inline void FUN_inline_SetSize(cUnk0x4c3540* p_font, float p_x, float p_y)
-{
-	p_font->m_xScale = p_x * 0.0015625f;
-	p_font->m_yScale = p_y * 0.0020833334f;
-}
-
 // FUNCTION: LEGORACERS2 0x42cef0
 void cLegoFontManager::LoadFonts(eLegoFontMode FontMode)
 {
@@ -107,7 +100,7 @@ void cLegoFontManager::LoadFonts(eLegoFontMode FontMode)
 				m_FontCharOrderIndex[i] = g_unk0x53fa20[def->m_parent].m_kind;
 			}
 			cUnk0x4c3540* font = m_pFonts[i];
-			FUN_inline_SetSize(font, def->m_scale, def->m_scale);
+			font->SetSize(def->m_scale, def->m_scale);
 			float unk = def->m_unk0x14;
 			m_pFonts[i]->m_pixelsBetweenCharacters = unk;
 		}

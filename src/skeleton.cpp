@@ -215,7 +215,7 @@ void cSkeleton::SetExternalForce(Vector& p_vec)
 }
 
 // The sum of two vectors as a new vector (Vector operator+).
-static inline Vector FUN_inline_Sum(const Vector& p_a, const Vector& p_b)
+static inline Vector VectorSum(const Vector& p_a, const Vector& p_b)
 {
 	Vector sum = p_a;
 	sum += p_b;
@@ -232,7 +232,7 @@ int cSkeleton::UpdatePhysics()
 		}
 
 		if (m_skeletonDisplayOff & 0x20000) {
-			FUN_inline_GetForce() = FUN_inline_Sum(FUN_inline_GetForce(), m_unk0x288);
+			FUN_inline_GetForce() = VectorSum(FUN_inline_GetForce(), m_unk0x288);
 			m_skeletonDisplayOff &= ~0x20000;
 		}
 

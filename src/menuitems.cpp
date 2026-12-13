@@ -263,7 +263,7 @@ static inline float VolWidth(cTextString* p_text)
 }
 
 // The sprite table (a cGameManager member, read through an inline accessor).
-static inline cOverlayTextureManager* FUN_inline_SpriteTable()
+static inline cOverlayTextureManager* SpriteTable()
 {
 	return gTheGameManager.m_pOverlayTextureManager;
 }
@@ -304,7 +304,7 @@ void cDial::Begin(int p_id, const sVec2& p_pos, float p_value, int p_flags, floa
 	sOverlayProps desc;
 	desc.m_layer = 9;
 	desc.m_mode = 1;
-	cOverlayTextureManager* table = FUN_inline_SpriteTable();
+	cOverlayTextureManager* table = SpriteTable();
 	int i = 0;
 	do {
 		m_sprites[i] = g_overlayManager.GetOverlay(desc);

@@ -217,6 +217,11 @@ struct sMaterialInfo {
 // A material slot of the renderer (0x7d of them at cRenderer::m_unk0x88).
 // SIZE 0x5c
 struct sUnk0x4c06d0 : public sMaterialInfo {
+	sUnk0x4c06d0* AddRef() // op63: was a file-local copy in texture.cpp. UNSURE-NAME
+	{
+		m_unk0x5a++;
+		return this;
+	}
 	void FUN_004fb7f0(void* p_out); // copies the material into a D3DMATERIAL8
 	void FUN_004c0510(const sMaterialInfo* p_desc, unsigned char p_shared);
 	int FUN_004c05e0(const sMaterialInfo* p_desc);
@@ -516,16 +521,7 @@ struct cRenderGroup {
 	cRenderGroup& CopyWithOffset(const cRenderGroup& p_other, const Vector& p_offset);
 	cRenderGroup& operator=(const cRenderGroup& p_other);
 
-	cTextureBlend* FUN_inline_FindLayer(int p_id)
-	{
-		for (short i = 0; i < m_layers.m_numEffects; i++) {
-			if (m_layers.m_blends[i].m_effect == p_id) {
-				return &m_layers.m_blends[i];
-			}
-		}
-
-		return 0;
-	}
+	cTextureBlend* FUN_inline_FindLayer(int p_id) { return m_layers.FUN_004dede0(p_id); } // op63: delegates (model.cpp's form)
 
 	// Field accessors (the original reloads the mesh pointer for every field and narrows the int arguments at
 	// the store).
@@ -537,7 +533,12 @@ struct cRenderGroup {
 	void FUN_inline_SetNumVertices(int p_count) { m_numVertices = (short) p_count; }
 	void FUN_inline_SetMaterial(int p_material) { m_material = (short) p_material; }
 	int FUN_inline_GetMaterial() { return m_material; }
-	int FUN_inline_GetNumPrims() { return m_numFaces; }                     // aitrack.cpp, spline.cpp
+	unsigned short FUN_inline_GetNumPrims() const { return m_numFaces; }    // aitrack.cpp, spline.cpp, displayrender.cpp (the draw widens it: unsigned short)
+	// Opens the group's index buffer for p_count indices (op63: was a file-local copy in aitrack.cpp and spline.cpp;
+	// no PS2 symbol, inlined everywhere). UNSURE-NAME.
+	int OpenIndices(int p_count, int p_flag) { return FUN_inline_GetIndices()->Open(0, p_count, p_flag); }
+	// The PS2 Effects NoClipping bit of the flag word (op63: was model.cpp's file-local SetMeshHidden). UNSURE-NAME.
+	void SetNoClipping(int p_value) { ((sRenderEffects*) &m_flags)->m_noClipping = p_value; }
 	cTextureBlends* FUN_inline_GetLayers() { return &m_layers; }         // pickupmanager.cpp
 	void FUN_inline_SetFlag(int p_flag) { m_flags.m_word |= p_flag; }
 	// The flag word as the PS2 Effects bits, by value (the renderer's draw re-reads the whole word at each test).

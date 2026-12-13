@@ -131,6 +131,28 @@ public:
 
 // SIZE 0x08
 struct sControllerTimeVal {
+	// Microsecond-normalised subtract / add (op63: were file-local in controller.cpp; no PS2 symbol). UNSURE-NAME
+	void Subtract(const sControllerTimeVal& p_other)
+	{
+		m_usec -= p_other.m_usec;
+		while (m_usec & 0x80000000) {
+			m_usec += 1000000;
+			m_sec--;
+		}
+
+		m_sec -= p_other.m_sec;
+	}
+	void Add(const sControllerTimeVal& p_other)
+	{
+		m_usec += p_other.m_usec;
+		while (m_usec >= 1000000) {
+			m_usec -= 1000000;
+			m_sec++;
+		}
+
+		m_sec += p_other.m_sec;
+	}
+
 	unsigned int m_sec;  // 0x00
 	unsigned int m_usec; // 0x04
 };
@@ -192,6 +214,7 @@ struct sUnk0x54a330Data {
 	}
 
 	volatile unsigned int m_frame;       // 0x04 last sampled frame, -1 for none
+	unsigned int GetFrame() { return m_frame; } // op63 (controller.cpp's file-local copy). UNSURE-NAME
 	unsigned int m_rate;                 // 0x08 ticks per second
 	unsigned int m_ticksPerFrame;        // 0x0c
 	int m_numRecords;                    // 0x10

@@ -47,6 +47,9 @@ typedef cEffectSparkles cUnk0x532d14;
 // SIZE 0x10
 class cFxClient;
 struct sFxPool {
+	// Fills the pool and starts every item: an inline member defined with the code that uses it (effectspawner.cpp;
+	// op63, was a file-local copy there). UNSURE-NAME
+	inline void Init(cFxClient* p_data, int p_stride, int p_count);
 	sFxPool() : m_data(0) {}
 
 	// item p_index, or 0 (0x473b30 where the compiler does not inline it)

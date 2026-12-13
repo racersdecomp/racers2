@@ -43,23 +43,7 @@ inline Vector FUN_inline_Add(const Vector* p_a, const Vector* p_b)
 	return result;
 }
 
-static inline cTextureBlend* FUN_inline_FindLayer0(cTextureBlends* p_layers, int p_id)
-{
-	for (short i = 0; i < p_layers->m_numEffects; i++) {
-		if (p_layers->m_blends[i].m_effect == p_id) {
-			return &p_layers->m_blends[i];
-		}
-	}
-
-	return 0;
-}
-
-static inline cTextureBlend* FUN_inline_FindLayerM(cRenderGroup* p_mesh, int p_id)
-{
-	return FUN_inline_FindLayer0(p_mesh->FUN_inline_GetLayers(), p_id);
-}
-
-static inline void FUN_inline_Draw(cRenderer* p_renderer, cRenderObject* p_inst, cRenderGroup* p_mesh, int p_light)
+static inline void DrawMesh(cRenderer* p_renderer, cRenderObject* p_inst, cRenderGroup* p_mesh, int p_light)
 {
 	p_renderer->m_caches[0]->Add(tRenderGroup, p_inst, p_mesh, p_light);
 }
@@ -105,12 +89,12 @@ void cModel::Render(cRenderObject& p_inst)
 			for (; mesh < end; mesh++, offset++) {
 				pos = inst->FUN_inline_Offset(offset);
 				int light = gpRenderer->GetZOrder(gpCurrentCamera->GetZOrder(&pos));
-				FUN_inline_Draw(gpRenderer, &p_inst, mesh, light);
+				DrawMesh(gpRenderer, &p_inst, mesh, light);
 			}
 		}
 		else {
 			for (; mesh < end; mesh++) {
-				FUN_inline_Draw(gpRenderer, &p_inst, mesh, unk);
+				DrawMesh(gpRenderer, &p_inst, mesh, unk);
 			}
 		}
 	}
@@ -120,10 +104,10 @@ void cModel::Render(cRenderObject& p_inst)
 
 		for (; mesh < end; mesh++) {
 			if (gpRenderer->GetMaterial(mesh->m_material)->m_transparencyType) {
-				FUN_inline_Draw(gpRenderer, &p_inst, mesh, unk);
+				DrawMesh(gpRenderer, &p_inst, mesh, unk);
 			}
 			else {
-				cTextureBlend* layer = FUN_inline_FindLayerM(mesh, 0);
+				cTextureBlend* layer = mesh->FUN_inline_GetLayers()->FUN_004dede0(0);
 				int texture;
 				if (!layer || (texture = layer->m_textureIndex) == -1) {
 					texture = 0;
@@ -154,13 +138,6 @@ int cCullingPlanes::IsSphereClipped(const Vector* p_pos, float p_radius)
 inline void FUN_inline_Bounds(cRenderObject* p_inst, float p_radius, int p_unk, cActiveLights& p_result)
 {
 	gpRenderer->SetupLights(p_inst->GetCentreOffset(), p_radius, p_unk, p_result);
-}
-
-// Sets the hidden bit of a mesh's flags word through its own pointer, so the store stays ordered against the
-// mesh's other fields (Q6).
-static inline void FUN_inline_SetMeshHidden(cRenderGroup* p_mesh, int p_hidden)
-{
-	((sRenderEffects*) &p_mesh->m_flags)->m_noClipping = p_hidden;
 }
 
 // FUNCTION: LEGORACERS2 0x4a7510
@@ -201,7 +178,7 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 		end = mesh + group->m_numMeshes;
 
 		for (; mesh < end; mesh++) {
-			FUN_inline_SetMeshHidden(mesh, !visible);
+			mesh->SetNoClipping(!visible);
 
 			sUnk0x4c06d0* material = gpRenderer->GetMaterial(mesh->m_material);
 			eTransparencyType blended = material->m_transparencyType;
@@ -224,7 +201,7 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 		end = mesh + group->m_numMeshes;
 
 		for (; mesh < end; mesh++) {
-			FUN_inline_SetMeshHidden(mesh, !visible);
+			mesh->SetNoClipping(!visible);
 
 			if (!p_obj.m_bit4) {
 				gpRenderer->ProcessAndRenderGeometry(*mesh);
@@ -661,43 +638,9 @@ inline void cModel::FUN_inline_SetBounds(const sModelBoundsRecord& p_box, float 
 // The lowest channel (0..3) no layer uses; raises the channel count to cover it.
 // The vertex buffer is passed by reference (crp1): the virtual call then goes through a copy of the call result in
 // ecx while the member store reads eax (CRP-1, notes/workers/crp1.md).
-static inline void FUN_inline_FillVertices(cVertexBuffer* const& p_buffer, sModelVertexHeader* p_header)
+static inline void FillVertices(cVertexBuffer* const& p_buffer, sModelVertexHeader* p_header)
 {
 	p_buffer->AddVertices(*(cSourceVertexBuffer*) p_header, 0); // sModelVertexHeader: a view of PS2 cSourceVertexBuffer
-}
-
-static inline int FUN_inline_FreeChannel(cTextureBlends* p_layers)
-{
-	int n = p_layers->m_numEffects;
-	int value = 0;
-	do {
-		int k;
-		for (k = 0; k < n; k++) {
-			if ((p_layers->m_blends[k].m_coordIndex & 0xf) == value) {
-				break;
-			}
-		}
-		if (k == n) {
-			break;
-		}
-		value++;
-	} while (value < 4);
-
-	if (value >= (signed char) p_layers->m_numCoords) {
-		p_layers->m_numCoords = (unsigned char) (value + 1);
-	}
-	return value;
-}
-
-// The group with the given type (0 if none). model.h's FUN_inline_FindGroup has a null test the loader's tail lacks.
-static inline sModelGroup* FUN_inline_GroupOfType(cModel* p_model, int p_type)
-{
-	for (int i = 0; i < p_model->m_numGroups; i++) {
-		if (p_model->m_groups[i].m_type == p_type) {
-			return &p_model->m_groups[i];
-		}
-	}
-	return 0;
 }
 
 // Reads the model (MDL0 / MDL1 / MDL2) from the file: header, bounds, the bitmap and material
@@ -896,7 +839,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 					if (gpRenderer->DoesMapTypeHaveCoordSet(layer->m_effect) == 1) {
 						value = layer->m_coordIndex & 0xf;
 						if (value == 0xf) {
-							value = FUN_inline_FreeChannel(&mesh->m_layers);
+							value = mesh->m_layers.GetFreeCoordIndex();
 						}
 					}
 					layer->m_coordIndex = (unsigned char) value;
@@ -924,7 +867,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 					sModelVertexHeader* vh = &header;
 					local84 += vh->m_count;
 					mesh->m_pVertexBuffer = gpRenderer->CreateVertexBuffer(header.m_flags | format, header.m_count, (signed char) mesh->m_layers.m_numCoords, unique);
-					FUN_inline_FillVertices(mesh->m_pVertexBuffer, &header);
+					FillVertices(mesh->m_pVertexBuffer, &header);
 					mm = cMemorySystem::GetMemorySys();
 					mm->FreeMemory(header.m_data);
 				}
@@ -1009,7 +952,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 		}
 	}
 
-	m_pSortedDetail = FUN_inline_GroupOfType(this, 3);
+	m_pSortedDetail = FUN_inline_FindGroup(3);
 }
 
 // FUNCTION: LEGORACERS2 0x4a8e70

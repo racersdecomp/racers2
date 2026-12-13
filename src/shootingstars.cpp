@@ -108,7 +108,7 @@ void cShootingStars::ShutDownObject()
 
 // The drop of the sky dome at a distance (k * d^2). The named result is a rounding point: without it c2 folds
 // `a + d*d*-k` into `fsubp` with +k (esc1).
-static inline float FUN_inline_StarDrop(float p_d)
+static inline float StarDrop(float p_d)
 {
 	float drop = p_d * p_d * -8.138021e-06f;
 	return drop;
@@ -156,7 +156,7 @@ int cShootingStars::UpdateObject(float p_time)
 					side *= 5.0f;
 
 					p = star->m_pos;
-					p.m_y = FSUM(FUN_inline_StarDrop(p.m_x), FUN_inline_StarDrop(p.m_z)) + p.m_y;
+					p.m_y = FSUM(StarDrop(p.m_x), StarDrop(p.m_z)) + p.m_y;
 					p.m_x = p.m_x - side.m_x;
 					p.m_y = p.m_y - side.m_y;
 					p.m_z = p.m_z - side.m_z;
@@ -166,7 +166,7 @@ int cShootingStars::UpdateObject(float p_time)
 					vb->SetNextVertex();
 
 					p = star->m_pos;
-					p.m_y = FSUM(FUN_inline_StarDrop(p.m_x), FUN_inline_StarDrop(p.m_z)) + p.m_y;
+					p.m_y = FSUM(StarDrop(p.m_x), StarDrop(p.m_z)) + p.m_y;
 					p.m_x = side.m_x + p.m_x;
 					p.m_y = side.m_y + p.m_y;
 					p.m_z = side.m_z + p.m_z;
@@ -176,7 +176,7 @@ int cShootingStars::UpdateObject(float p_time)
 					vb->SetNextVertex();
 
 					p = star->m_end;
-					p.m_y = FSUM(FUN_inline_StarDrop(p.m_x), FUN_inline_StarDrop(p.m_z)) + p.m_y;
+					p.m_y = FSUM(StarDrop(p.m_x), StarDrop(p.m_z)) + p.m_y;
 					p.m_x = p.m_x - side.m_x;
 					p.m_y = p.m_y - side.m_y;
 					p.m_z = p.m_z - side.m_z;
@@ -186,7 +186,7 @@ int cShootingStars::UpdateObject(float p_time)
 					vb->SetNextVertex();
 
 					p = star->m_end;
-					p.m_y = FSUM(FUN_inline_StarDrop(p.m_x), FUN_inline_StarDrop(p.m_z)) + p.m_y;
+					p.m_y = FSUM(StarDrop(p.m_x), StarDrop(p.m_z)) + p.m_y;
 					p.m_x = side.m_x + p.m_x;
 					p.m_y = side.m_y + p.m_y;
 					p.m_z = side.m_z + p.m_z;

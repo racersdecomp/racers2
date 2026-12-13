@@ -21,6 +21,7 @@ struct sBrickCreationInfo {
 
 // SIZE 0x2f4
 struct sBrickCreationWrapper {
+	sBrickCreationInfo* GetLastBrick() { return &m_bricks[m_count - 1]; } // op63: was a file-local copy in carbuilder.cpp. UNSURE-NAME
 	// PS2 sBrickCreationWrapper::sBrickCreationWrapper() (Game Control.cpp): a user-declared default ctor.
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sBrickCreationWrapper() {}

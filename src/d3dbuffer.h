@@ -4,6 +4,9 @@
 #include <d3d8.h>
 #include "vertexbuffer.h"
 #include "primitivebuffer.h"
+#include "memmanager.h"
+#include "maths.h" // Vector (the per-vertex writers; op63)
+#include "vec2.h"
 
 struct sSurfaceInfo; // display.h
 
@@ -116,10 +119,23 @@ struct sVertexBufferObjectFlags {
 class cSourceVertexBuffer {
 public:
 	cSourceVertexBuffer() {}
-	// The cross-section builders construct it with the layout (0x4d1fc0 matches only through this constructor).
+	// Lays out the vertex and allocates owned data for p_count vertices (op63: every PC site that built one with a
+	// layout allocated right after it - aitrack.cpp, spline.cpp, occlusion.cpp's new-expression arm).
 	cSourceVertexBuffer(unsigned short p_flags, short p_count, int p_texCount, int p_align)
 	{
 		Setup(p_flags, p_count, p_texCount, p_align);
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
+		m_data = (char*) mm->GetMemory(m_numVertices * m_stride, "cSourceVertexBuffer");
+		m_owned = 1;
+	}
+	// PS2 cSourceVertexBuffer::~cSourceVertexBuffer() (multidef in AI System / Models / Splines / Terrain Oclusion):
+	// frees owned data (was sVertexBufferData's destructor and file-local copies, op63).
+	~cSourceVertexBuffer()
+	{
+		if (m_owned && m_data) {
+			cMemorySystem* mm = cMemorySystem::GetMemorySys();
+			mm->FreeMemory(m_data);
+		}
 	}
 
 	// FUNCTION: LEGORACERS2 0x4b5f10
@@ -166,6 +182,11 @@ public:
 
 	char* GetTextureCoords() { return m_cursor + m_texCoordOffset; }
 	char* GetTextureCoords(int p_index) { return m_data + m_stride * p_index + m_texCoordOffset; }
+	// Per-vertex writers (op63). No PS2 symbol (inlined at every site); names and signatures from the sibling
+	// cPS2VertexBuffer interface (SetVector / SetNormal / SetTextureCoord(int, ...)). UNSURE-NAME.
+	void SetVector(int p_index, const Vector& p_v) { *(Vector*) (m_data + m_stride * p_index + m_positionOffset) = p_v; }
+	void SetNormal(int p_index, const Vector& p_v) { *(Vector*) (m_data + m_stride * p_index + m_normalOffset) = p_v; }
+	void SetTextureCoord(int p_index, const sVec2& p_uv) { *(sVec2*) (m_data + m_stride * p_index + m_texCoordOffset) = p_uv; }
 
 	int m_positionOffset;       // 0x00
 	int m_normalOffset;         // 0x04
@@ -198,7 +219,6 @@ struct sVertexBufferData : public cSourceVertexBuffer {
 		m_stride = 0x20;
 		m_data = 0;
 	}
-	~sVertexBufferData(); // inline in display.cpp
 };
 
 // The PC vertex buffer, 0x50 bytes: the platform implementation of the abstract cVertexBuffer

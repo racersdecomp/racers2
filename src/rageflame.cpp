@@ -536,7 +536,7 @@ int cEffectFlameTrails::IsFlameVertical(Vector p_dir)
 // 0x476dd0; carai.cpp has the same helper for 0x458340). With the constant up axis as second operand the
 // products fold away, but the original still stores the unused y of the first operand: the sign that
 // it read whole vectors here.
-static inline void FUN_inline_FlameCross(Vector& p_t, const Vector& p_a, const Vector& p_b)
+static inline void FlameCross(Vector& p_t, const Vector& p_a, const Vector& p_b)
 {
 	float x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
 	p_t.m_y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
@@ -553,7 +553,7 @@ void cEffectFlameTrails::UpdateFlamePoint(Vector& p_dir, sRageFlameTrail* p_trai
 		float inv = 1.0f / point->m_dist;
 		delta *= inv;
 		Vector* dir = &point->m_dir;
-		FUN_inline_FlameCross(*dir, delta, Vector(0.0f, 1.0f, 0.0f));
+		FlameCross(*dir, delta, Vector(0.0f, 1.0f, 0.0f));
 		point->m_dir.m_y = 0.0f;
 		*dir *= dir->GetLength() * cEffectFlameTrails::m_SegWidth;
 		if (p_trail->m_count == 2) {

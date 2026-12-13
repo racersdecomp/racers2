@@ -488,13 +488,6 @@ void cWeaponsManager::DeActivateAllWeapons()
 	}
 }
 
-// Appends p_count 16-bit indices at the index buffer's write cursor.
-static inline void FUN_inline_PickupWriteIndices(cPrimitiveBuffer* p_ib, const void* p_src, int p_count)
-{
-	FUN_inline_Memcpy(p_ib->m_currentIndices, p_src, p_count * 2);
-	p_ib->m_currentIndices += p_count;
-}
-
 // match-only: the three helpers below are stand-ins. The original calls the mesh's layer-list constructor
 // (0x479490) out of line, which under the inliner's nested share needs 12 more inline call sites after
 // `new cRenderGroup` than plain statements give (measured: 11 give the vector constructor iterator). Seven are the
@@ -578,7 +571,7 @@ void cWeaponPickupBandRenderer::Initialise()
 			p++;
 		}
 
-		FUN_inline_PickupWriteIndices(indices, temp, n);
+		indices->FUN_inline_AddIndices(temp, n);
 		cMemorySystem::GetMemorySys()->FreeMemory(temp);
 		indices->Close(1, 1);
 	}

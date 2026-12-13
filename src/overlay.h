@@ -46,6 +46,7 @@ struct cOverlay {
 // Description of a text (PS2 sTextStringProps, size 0x34; no out-of-line constructor in the PS2 build).
 // SIZE 0x34
 struct sTextStringProps {
+	void SetPosition(float p_x, float p_y) { m_pos = sVec2(p_x, p_y); } // op63: was a file-local copy in screenprinter.cpp. UNSURE-NAME
 	sTextStringProps() : m_font(0), m_color(0xffffffffu)
 	{
 		m_flags = 0;
@@ -86,6 +87,12 @@ struct sFontGlyph {
 // strip of glyph cells that is repacked into one or more power-of-two textures.
 // SIZE 0x1d54
 struct cFont {
+	// The glyph size from a scale in 640 x 480 screen units (op63: was fontset.cpp's file-local copy). UNSURE-NAME
+	void SetSize(float p_x, float p_y)
+	{
+		m_xScale = p_x * 0.0015625f;
+		m_yScale = p_y * 0.0020833334f;
+	}
 	// The original's constructors are inline and call out-of-line initialisers: 0x4c3540 returns
 	// 1 / 0 (ignored by every caller) and 0x4c3ed0 returns nothing, so neither is a real
 	// constructor (a constructor would return this in eax; the callers keep the new result in ebx).

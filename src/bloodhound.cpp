@@ -25,12 +25,6 @@
 // atexit destructors of the static sound descriptions in InitialiseObject. 0x483510 and 0x483520 are
 // the compiler's this-adjusting thunks for slots 11 and 12 of the cMobilePhysics vtable.
 
-// The mobile body of a racer (cLegoRacer::m_unk0x1e8 is typed cObject*).
-static inline cGeneralMobile* FUN_inline_Mobile(cLegoRacer* p_racer)
-{
-	return (cGeneralMobile*) p_racer->GetCurrentMobile();
-}
-
 // GLOBAL: LEGORACERS2 0x53356c
 const float cWeaponBloodhound::m_LaunchTime = 1.2f; // PS2 name
 // GLOBAL: LEGORACERS2 0x533570
@@ -268,8 +262,8 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 	}
 	switch (m_unk0x188) {
 	case 1: {
-		Vector pos = *FUN_inline_Mobile(m_unk0x190)->GetPos();
-		Quaternion rot = *FUN_inline_Mobile(m_unk0x190)->GetRot();
+		Vector pos = *m_unk0x190->GetCurrentMobile()->GetPos();
+		Quaternion rot = *m_unk0x190->GetCurrentMobile()->GetRot();
 		pos.m_x = pos.m_x + m_unk0x1dc.m_x;
 		pos.m_y = pos.m_y + m_unk0x1dc.m_y;
 		pos.m_z = pos.m_z + m_unk0x1dc.m_z;
@@ -277,7 +271,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		SetRot(rot);
 		m_matrix = m_rot;
 		m_unk0x1d8 = cWeaponBloodhound::m_LaunchStartVel;
-		cAIObject* entity = gTheGameManager.m_pRaceManager->m_unk0x68->GetAIObject(FUN_inline_Mobile(m_unk0x190));
+		cAIObject* entity = gTheGameManager.m_pRaceManager->m_unk0x68->GetAIObject(m_unk0x190->GetCurrentMobile());
 		m_unk0x4c4 = entity->m_section;
 		m_unk0x4c8 = entity->m_quad;
 		m_unk0x188 = 2;
@@ -298,7 +292,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		} else {
 			m_unk0x1d8 = cWeaponBloodhound::m_LaunchVelStep * p_time + m_unk0x1d8;
 		}
-		SetRot(*FUN_inline_Mobile(m_unk0x190)->GetRot());
+		SetRot(*m_unk0x190->GetCurrentMobile()->GetRot());
 		m_matrix = m_rot;
 		m_unk0x1d4 = p_time + m_unk0x1d4;
 		if (m_unk0x1d4 > m_LaunchTime) {

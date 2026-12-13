@@ -667,7 +667,7 @@ inline void scColl::DeletePlaneLinks(const scTriangle* p_tri)
 }
 
 // The dot product in x, z, y order (file-local inline; 0x50cba0's face test).
-static inline float FUN_inline_DotXZY(const Vector& p_a, const Vector& p_b)
+static inline float DotXZY(const Vector& p_a, const Vector& p_b)
 {
 	return (p_a.m_x * p_b.m_x + p_a.m_z * p_b.m_z) + p_a.m_y * p_b.m_y;
 }
@@ -689,7 +689,7 @@ int scTriangle::FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p
 	for (i = 0; i < 4; i++, axis++) {
 		float sum = axis->m_max + axis->m_radius;
 		float diff = axis->m_radius - axis->m_min;
-		if (FUN_inline_DotXZY(axis->m_axis, m_normal) > 0.0f) {
+		if (DotXZY(axis->m_axis, m_normal) > 0.0f) {
 			if (sum < p_depth - 0.01f) {
 				p_index = i;
 				p_depth = sum;

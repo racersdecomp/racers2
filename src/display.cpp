@@ -343,14 +343,9 @@ void cD3DPrimitiveBuffer::SetModifiable(int p_modifiable)
 // The display's constructor. The abstract base (its three render group caches) and the members are built by
 // their own constructors (init list and member types, in declaration order); the body numbers the lights and the
 // texture slots and sets the default render modes.
-// Sets a light slot's device index. Its call site in the constructor body is one more inline candidate
-// site after the member constructors, which is what keeps cUnk0x245e8's second array on the vector constructor
-// iterator (nested inline share, notes/vc6_inlining.md; inl2). Probably an inline member of the light slot in the
-// original (header lane: sLightSlot::FUN_inline_SetId gives the same bytes).
-static inline void FUN_inline_SetLightId(sLightSlot* p_slot, int p_id)
-{
-	p_slot->m_id = p_id;
-}
+// The light numbering goes through sLightSlot::SetId (display.h; op63, was a file-local helper here): its call site in
+// the constructor body is one more inline candidate site after the member constructors, which is what keeps
+// cUnk0x245e8's second array on the vector constructor iterator (nested inline share, notes/vc6_inlining.md; inl2).
 
 // FUNCTION: LEGORACERS2 0x4ab9e0
 cDisplay::cDisplay()
@@ -364,7 +359,7 @@ cDisplay::cDisplay()
 	int i;
 
 	for (i = 0; i < 0x20; i++) {
-		FUN_inline_SetLightId(&m_lights[i], i);
+		m_lights[i].SetId(i);
 	}
 	for (i = 0; i < 800; i++) {
 		m_unk0x22cdc[i] = i;
@@ -548,37 +543,6 @@ int cDisplay::UsingHardwareTransformation()
 	return !(m_behaviorFlags & D3DCREATE_SOFTWARE_VERTEXPROCESSING);
 }
 
-// Stores a display mode into the options (aspect = height / width).
-static inline void FUN_inline_SetOptionsMode(sDisplayOptions* p_options, int p_width, int p_height, int p_bpp, int p_fullscreen)
-{
-	p_options->m_width = p_width;
-	p_options->m_height = p_height;
-	p_options->m_bpp = p_bpp;
-	p_options->m_fullscreen = p_fullscreen;
-	p_options->m_aspect = (float) p_height / p_options->m_width;
-}
-
-// The layer header reset (mask, count, flag 7) of a mesh's layers.
-static inline void FUN_inline_ResetLayers(cTextureBlends* p_layers, unsigned char p_flag)
-{
-	p_layers->m_effects = 0;
-	p_layers->m_numEffects = 0;
-	p_layers->m_numCoords = p_flag;
-}
-
-// Appends one layer (the fields as arguments; the mask bit is the layer id).
-static inline void FUN_inline_AddLayer(cTextureBlends* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
-{
-	if (p_layers->m_numEffects < 4) {
-		cTextureBlend& layer = p_layers->m_blends[p_layers->m_numEffects++]; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		layer.m_effect = p_id;
-		layer.m_textureIndex = (short) p_texture;
-		layer.m_coordIndex = p_a;
-		layer.m_tilingInfo = p_b;
-		p_layers->m_effects |= 1 << p_id;
-	}
-}
-
 // Creates Direct3D and the device. Parses the command-line switches through 0x4b4a60 (switch
 // present) / 0x4b4b30 (integer value): "/width", "/height", "/bpp", "/hz", "/device",
 // "/wireframe" (m_fillMode = D3DFILL_WIREFRAME), "/windowed", "/options" (cApplication slot 0x90).
@@ -638,7 +602,7 @@ int cDisplay::Init()
 		windowed = FUN_004b4a60("/windowed");
 	}
 
-	FUN_inline_SetOptionsMode(gpDisplayChars, width, height, bpp, windowed == 0);
+	gpDisplayChars->SetMode(width, height, bpp, windowed == 0);
 	gpDisplayChars->m_device = m_adapter;
 
 	if (FUN_004b4a60("/options")) {
@@ -695,7 +659,7 @@ int cDisplay::Init()
 			m_mode.Width = clientRect.right;
 			m_mode.Height = clientRect.bottom;
 			if (!cApplication::GetApp()->IsEditor()) {
-				FUN_inline_SetOptionsMode(gpDisplayChars, clientRect.right, clientRect.bottom, bpp, 0);
+				gpDisplayChars->SetMode(clientRect.right, clientRect.bottom, bpp, 0);
 			}
 			m_curAdapter->m_adapter = 0;
 		}
@@ -793,7 +757,7 @@ int cDisplay::Init()
 				}
 			}
 
-			FUN_inline_SetOptionsMode(gpDisplayChars, m_mode.Width, m_mode.Height, bpp, windowed == 0);
+			gpDisplayChars->SetMode(m_mode.Width, m_mode.Height, bpp, windowed == 0);
 		}
 
 		m_textureMem = m_device->GetAvailableTextureMem();
@@ -881,13 +845,13 @@ int cDisplay::Init()
 
 		FUN_004ec2c0(1);
 
-		FUN_inline_ResetLayers(&m_unk0xc7f04, 2);
-		FUN_inline_AddLayer(&m_unk0xc7f04, 0, -1, 0, 0);
-		FUN_inline_AddLayer(&m_unk0xc7f04, 4, -1, 1, 0);
+		m_unk0xc7f04.FUN_inline_Reset(2);
+		m_unk0xc7f04.FUN_inline_AddLayer(0, -1, 0, 0);
+		m_unk0xc7f04.FUN_inline_AddLayer(4, -1, 1, 0);
 
 		cRenderGroup mesh;
-		FUN_inline_ResetLayers(mesh.FUN_inline_GetLayers(), 1);
-		FUN_inline_AddLayer(mesh.FUN_inline_GetLayers(), 0, 0, 0, 0);
+		mesh.FUN_inline_GetLayers()->FUN_inline_Reset(1);
+		mesh.FUN_inline_GetLayers()->FUN_inline_AddLayer(0, 0, 0, 0);
 		CreateRenderSetup(mesh);
 
 		if (m_unk0xc7ed4 == 1) {
@@ -1158,7 +1122,7 @@ int cDisplay::SetScreenResolution(int p_width, int p_height, int p_bpp, int p_re
 			m_presentParams.BackBufferFormat = m_mode.Format;
 			FUN_004aebb0();
 
-			FUN_inline_SetOptionsMode(gpDisplayChars, m_mode.Width, m_mode.Height, m_bpp, gpDisplayChars->m_fullscreen);
+			gpDisplayChars->SetMode(m_mode.Width, m_mode.Height, m_bpp, gpDisplayChars->m_fullscreen);
 
 			sViewport rect(0, 0, m_mode.Width, m_mode.Height);
 			SetViewport(m_unk0x24520, rect);
@@ -1186,8 +1150,8 @@ int cDisplay::SetScreenResolution(int p_width, int p_height, int p_bpp, int p_re
 			desc.m_texture = texture;
 			desc.m_rect[0] = sVec2(0.375f, 0.47f);
 			desc.m_rect[1] = sVec2(0.625f, 0.53f);
-			FUN_inline_ResetLayers(&state, 1);
-			FUN_inline_AddLayer(&state, 0, tex, 0, 0);
+			state.FUN_inline_Reset(1);
+			state.FUN_inline_AddLayer(0, tex, 0, 0);
 
 			if (m_loadingTexture != -1 && (m_textures[m_loadingTexture].m_unk0x06 & 1)) {
 				FUN_004d9160(&m_textures[m_loadingTexture]);
@@ -1797,13 +1761,6 @@ inline cD3DVertexBuffer::~cD3DVertexBuffer()
 	Delete();
 }
 
-inline sVertexBufferData::~sVertexBufferData()
-{
-	if (m_owned && m_data) {
-		cMemorySystem* manager = cMemorySystem::GetMemorySys();
-		manager->FreeMemory(m_data);
-	}
-}
 
 // The destructor of m_unk0x245e8: empty, the linker shares it with the other empty functions (0x479030).
 // FUNCTION: LEGORACERS2 0x479030 FOLDED

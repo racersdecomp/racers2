@@ -431,11 +431,6 @@ found:
 
 // Returns the id of the new (or, with p_shared == 1, an identical shared) material; 0 when all
 // 0x7d slots are in use.
-static inline sUnk0x4c06d0* FUN_inline_MatAddRef(sUnk0x4c06d0* p_material)
-{
-	p_material->m_unk0x5a++;
-	return p_material;
-}
 
 // FUNCTION: LEGORACERS2 0x4c0770
 int cRenderer::LoadMaterial(const sMaterialInfo& p_desc, int p_shared)
@@ -445,7 +440,7 @@ int cRenderer::LoadMaterial(const sMaterialInfo& p_desc, int p_shared)
 	if (p_shared == 1) {
 		for (i = 0; i < 0x7d; i++) {
 			if (m_pMaterials[i].FUN_004c05e0(&p_desc) != 0) {
-				FUN_inline_MatAddRef(&m_pMaterials[i]);
+				m_pMaterials[i].AddRef();
 				return i;
 			}
 		}
@@ -453,7 +448,7 @@ int cRenderer::LoadMaterial(const sMaterialInfo& p_desc, int p_shared)
 	for (i = 0; i < 0x7d; i++) {
 		if (m_pMaterials[i].m_unk0x58 == 0) {
 			m_pMaterials[i].FUN_004c0510(&p_desc, p_shared);
-			FUN_inline_MatAddRef(&m_pMaterials[i]);
+			m_pMaterials[i].AddRef();
 			if (p_desc.m_animName != 0) {
 				m_pAnimatedMaterials[m_numAnimatedMaterials] = &m_pMaterials[i];
 				m_numAnimatedMaterials++;

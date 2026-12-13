@@ -114,7 +114,7 @@ struct sGateVec : public Vector {
 	}
 };
 
-static inline sGateVec FUN_inline_GateSub(const Vector& p_a, const Vector& p_b)
+static inline sGateVec GateSub(const Vector& p_a, const Vector& p_b)
 {
 	sGateVec r;
 	*(Vector*) &r = p_a;
@@ -122,7 +122,7 @@ static inline sGateVec FUN_inline_GateSub(const Vector& p_a, const Vector& p_b)
 	return r;
 }
 
-static inline sGateVec FUN_inline_GateCross(const Vector& p_a, const Vector& p_b)
+static inline sGateVec GateCross(const Vector& p_a, const Vector& p_b)
 {
 	sGateVec r;
 	r.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
@@ -149,8 +149,8 @@ int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p
 	Vector p = p_racer->GetLastPos();
 	const Vector& pos = *FUN_inline_GetPos(*racer->cObject::m_pPhysicsObject); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	Vector cur = pos;
-	float da = FUN_inline_GateSub(GetGateCentre(), p).FUN_inline_Dot3(GetGateNormal());
-	sGateVec db_v = FUN_inline_GateSub(m_gate.m_centre, cur);
+	float da = GateSub(GetGateCentre(), p).FUN_inline_Dot3(GetGateNormal());
+	sGateVec db_v = GateSub(m_gate.m_centre, cur);
 	float db = db_v.FUN_inline_Dot3(m_gate.m_normal);
 
 	Vector hit;
@@ -171,7 +171,7 @@ int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p
 	}
 	else {
 		if ((da < 0.0f && db > 0.0f) || (da > 0.0f && db < 0.0f)) {
-			sGateVec dir = FUN_inline_GateSub(pos, p);
+			sGateVec dir = GateSub(pos, p);
 			hit = p;
 			float t = da / dir.FUN_inline_Dot3(m_gate.m_normal);
 			hit.AddScaled(dir, t);
@@ -185,9 +185,9 @@ int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p
 	Vector* vert = m_gate.m_verts;
 	Vector* prev = &vert[count - 1];
 	for (int i = 0; i < count; i++, vert++) {
-		Vector u = FUN_inline_GateSub(*prev, hit);
-		Vector v = FUN_inline_GateSub(*vert, hit);
-		if (FUN_inline_GateCross(u, v).FUN_inline_Dot3(m_gate.m_normal) < 0.0f) {
+		Vector u = GateSub(*prev, hit);
+		Vector v = GateSub(*vert, hit);
+		if (GateCross(u, v).FUN_inline_Dot3(m_gate.m_normal) < 0.0f) {
 			return 0;
 		}
 
@@ -255,12 +255,6 @@ void cCheckPointSupervisor::ResetCheckPointSystem()
 
 	m_finished = 0;
 	m_reset = 1;
-}
-
-// Laps plus the fraction of the current lap (file-local).
-static inline float FUN_inline_Total(cCheckPointObjectInfo* p_racer)
-{
-	return (float) p_racer->GetLap() + p_racer->m_progress;
 }
 
 // FUNCTION: LEGORACERS2 0x4bc1c0
@@ -365,7 +359,7 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 
 				int b = g_unk0x67a048[i + 1];
 				int a = g_unk0x67a048[i];
-				if (FUN_inline_Total(&m_racers[b]) > FUN_inline_Total(&m_racers[a])) {
+				if (m_racers[b].GetTotal() > m_racers[a].GetTotal()) {
 					g_unk0x67a048[i] = b;
 					g_unk0x67a048[i + 1] = a;
 				}

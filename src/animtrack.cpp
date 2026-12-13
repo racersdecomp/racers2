@@ -44,7 +44,7 @@ void cAnimPlayer::Activate(sAnmEntry* p_anim, float p_speed, float p_weight)
 // new frame: the position, the root motion velocity (when the animation stores velocities rather
 // than positions) and, when p_flag is set, the bone rotations, blended between the two frames
 // around the current time.
-static inline void FUN_inline_AnimAccum(Vector& p_io, const float* p_v, float p_s)
+static inline void AnimAccum(Vector& p_io, const float* p_v, float p_s)
 {
 	p_io.m_x = p_s * p_v[0] + p_io.m_x;
 	p_io.m_y = p_s * p_v[1] + p_io.m_y;
@@ -140,7 +140,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 								span = left;
 							}
 
-							FUN_inline_AnimAccum(sum, (float*) (base + index * stride + 0xc), span);
+							AnimAccum(sum, (float*) (base + index * stride + 0xc), span);
 							t = span + t;
 							if (t >= frames) {
 								t -= frames;

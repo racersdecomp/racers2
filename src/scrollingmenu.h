@@ -97,6 +97,20 @@ public:
 
 // One item of a row; linked in each of the five directions. SIZE 0x74
 struct sMenuItem {
+	// The row a move goes to: the given one, or this item's link (op63: was scrollingmenu.cpp's file-local copy). UNSURE-NAME
+	int GetTargetRow(int p_row) const
+	{
+		int target;
+
+		if (p_row == -1) {
+			target = m_unk0x40;
+		}
+		else {
+			target = p_row;
+		}
+
+		return target;
+	}
 	sMenuItem* m_prev[5]; // 0x00
 	sMenuItem* m_next[5]; // 0x14
 	int m_unk0x28;        // 0x28 colour / texture

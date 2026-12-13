@@ -95,42 +95,23 @@ void cExplosionManager::ReinitialiseElements(int p_count, sFxPool* p_pool)
 // other five directly (fx44: HotFragments direct gives the original's `mov ecx,[stride]; imul ecx,esi` operand order,
 // 99.35 -> 99.67; IdleA direct puts its `lea` after the `new` as the original, -> 99.84; BlastRing direct 99.10).
 // p_data is a cExplosionRenderer* as PS2 cExplosionList::pList.
-static inline void FUN_inline_InitPool(sFxPool* p_pool, cFxClient* p_data, int p_stride, int p_count)
+inline void sFxPool::Init(cFxClient* p_data, int p_stride, int p_count)
 {
-	p_pool->m_data = p_data;
-	p_pool->m_stride = p_stride;
-	p_pool->m_count = p_count;
-	p_pool->m_used = 0;
-	for (int i = 0; i < p_pool->m_count; i++) {
-		p_pool->FUN_00473b30(i)->Initialise();
+	m_data = p_data;
+	m_stride = p_stride;
+	m_count = p_count;
+	m_used = 0;
+	for (int i = 0; i < m_count; i++) {
+		FUN_00473b30(i)->Initialise();
 	}
-}
-
-// Clear/set the in-use flag of an explosion client (PS2 cExplosionRenderer::InUse; neo1: replaces the 3 former
-// FUN_inline_PadPool pads together with cRenderer::Instance() x4 below and cFxIdleA/B ctors).
-static inline void FUN_inline_SetInUse(cFxClient* p_item, int p_inUse)
-{
-	p_item->m_unk0x04 = p_inUse;
-}
-
-// The boulder's host object, read through an inline accessor at every use in the boulder loop and the tail: each
-// read is one more inline candidate site after the pools, which moves the pools' nested inline shares (I7; fx33:
-// 75.02 -> 75.52; 3 more such sites flip the global register knot, see notes/workers/fx33.md).
-static inline cBoulderObject* FUN_inline_Host(cExplosionSmokingDebris* p_item)
-{
-	return p_item->m_host;
 }
 
 // The boulder's name buffer is read through an accessor too (fx35): more candidate sites after the pools move the
 // pools' nested inline shares (I7).
-static inline char* FUN_inline_Str(String24& p_s)
-{
-	return p_s.m_name;
-}
 
 // The voice is passed by reference (crp1): the virtual call then goes through a copy of the call result in ecx while
 // the member store reads eax (CRP-1, notes/workers/crp1.md).
-static inline void FUN_inline_SetVoice(cSoundVoice* const& p_voice, int p_value)
+static inline void SetVoiceFlags(cSoundVoice* const& p_voice, int p_value)
 {
 	p_voice->SetFlags(p_value);
 }
@@ -161,21 +142,21 @@ void cExplosionManager::Initialise()
 		m_pElements = new sFxActive[m_maxElements];
 
 		pool = &m_explosionFireballs;
-		FUN_inline_InitPool(pool, new cExplosionFireball[0x20], 0x30, 0x20);
+		pool->Init(new cExplosionFireball[0x20], 0x30, 0x20);
 
-		FUN_inline_InitPool(&m_explosionHotFragments, new cExplosionHotFragments[8], 0xfcc, 8);
+		m_explosionHotFragments.Init(new cExplosionHotFragments[8], 0xfcc, 8);
 
 		pool = &m_explosionBlastRings;
-		FUN_inline_InitPool(pool, new cExplosionBlastRing[8], 0xac8, 8);
+		pool->Init(new cExplosionBlastRing[8], 0xac8, 8);
 
-		FUN_inline_InitPool(&m_explosionCampFires, new cFxIdleA[0x10], 8, 0x10);
+		m_explosionCampFires.Init(new cFxIdleA[0x10], 8, 0x10);
 
-		FUN_inline_InitPool(&m_explosionSmokingDebris, new cExplosionSmokingDebris[0x20], 0x1fc, 0x20);
+		m_explosionSmokingDebris.Init(new cExplosionSmokingDebris[0x20], 0x1fc, 0x20);
 
 		// One flash, new[1] as on PS2 (with SD called, the flash ctor gets the original cut: inline, base called).
-		FUN_inline_InitPool(&m_explosionScreenFlash, new cExplosionScreenFlash[1], 0x28, 1);
+		m_explosionScreenFlash.Init(new cExplosionScreenFlash[1], 0x28, 1);
 
-		FUN_inline_InitPool(&m_explosionSparks, new cFxIdleB[8], 8, 8);
+		m_explosionSparks.Init(new cFxIdleB[8], 8, 8);
 
 		// cRenderer::Instance()->LoadTexture (same accessor as Shutdown's UnloadTexture calls; neo1: supplies 4
 		// of the 5 inline sites after the pools that replace the 3 former FUN_inline_PadPool pads and restore
@@ -195,22 +176,22 @@ void cExplosionManager::Initialise()
 		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 		for (i = 0; i < 0x20; i++) {
 			cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_explosionSmokingDebris.FUN_00473b30(i);
-			sprintf(FUN_inline_Str(ExplosionObjectGM.m_head.m_name), "Explosion Boulder %d", i);
+			sprintf(ExplosionObjectGM.m_head.m_name.GetString(), "Explosion Boulder %d", i);
 			item->m_host = new cBoulderObject(8, (sGeneralMobileDesc*) &ExplosionObjectGM);
-			FUN_inline_Host(item)->InitialiseObject();
-			cObjectControl& flags = FUN_inline_Host(item)->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+			item->GetHost()->InitialiseObject();
+			cObjectControl& flags = item->GetHost()->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			flags.FUN_inline_Or(0x400000);
 			item->ToggleDebrisObject(0);
 
 			sInitSoundEffect sound(SoundName, SoundFileName, ExplosionObjectGM.m_head.m_name);
-			sm->SfxAddSound((sInitSoundEffect*) &sound, FUN_inline_Host(item), 0);
-			item->m_sound = sm->SfxGetSound(FUN_inline_Host(item), &SoundName);
-			FUN_inline_SetVoice(item->m_sound, 0x180);
+			sm->SfxAddSound((sInitSoundEffect*) &sound, item->GetHost(), 0);
+			item->m_sound = sm->SfxGetSound(item->GetHost(), &SoundName);
+			SetVoiceFlags(item->m_sound, 0x180);
 			item->m_sound->SetObjectDistances(150.0f, 250.0f);
 		}
 
 		cExplosionSmokingDebris* first = (cExplosionSmokingDebris*) m_explosionSmokingDebris.FUN_00473b30(0);
-		m_pRockModel = FUN_inline_Host(first)->m_pRenderObject->m_pModel;
+		m_pRockModel = first->GetHost()->m_pRenderObject->m_pModel;
 	}
 	else {
 		// Already built: shut every client down again and clear the active list.
@@ -229,7 +210,7 @@ void cExplosionManager::Initialise()
 			do {
 				// The pool is read before the item store, as in Update (fx38: 84.99 -> 85.32).
 				pool = cur->m_pool;
-				FUN_inline_SetInUse(cur->m_item, 0);
+				cur->m_item->SetInUse(0);
 				pool->m_used--;
 				if (cur < end - 1) {
 					*cur = *last;
@@ -255,7 +236,7 @@ int cExplosionManager::Update()
 		do {
 			if (cur->m_item->Update() == 0) {
 				sFxPool* pool = cur->m_pool;
-				FUN_inline_SetInUse(cur->m_item, 0);
+				cur->m_item->SetInUse(0);
 				pool->m_used--;
 				if (cur < end - 1) {
 					*cur = *last;

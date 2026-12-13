@@ -344,7 +344,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 }
 
 // Adds a scroll step to an accumulated offset and keeps the offset within +-8.
-static inline void FUN_inline_WfWrap(float& p_total, float& p_step)
+static inline void WfWrap(float& p_total, float& p_step)
 {
 	float limit = 8.0f;
 	float sum = p_step + p_total;
@@ -392,8 +392,8 @@ void cWaterFall::UpdateModel()
 		break;
 	}
 
-	FUN_inline_WfWrap(m_scrollU, deltaU);
-	FUN_inline_WfWrap(m_scrollV, deltaV);
+	WfWrap(m_scrollU, deltaU);
+	WfWrap(m_scrollV, deltaV);
 
 	if (vertices->Open(0, 0, 1, 0) == 1) {
 		float* data = (float*) (vertices->GetVertexOffset(0) + offset);
@@ -444,13 +444,6 @@ void cWaterFall::GetEdgePosition(float p_distance, int& p_segment, float& p_frac
 
 	p_segment = 0;
 	p_fraction = 0.0f;
-}
-
-// The colour setter takes the cBGRA by value (no user copy constructor: VC6 loads m_color into eax
-// without advancing the local-pass round-robin cursor).
-static inline void FUN_inline_SetWaterFallNodeColor(cParticle* p_node, cBGRA p_color)
-{
-	p_node->m_colour = p_color;
 }
 
 // Creates the particles that are missing: spray and droplets along the top edge of the fall.
@@ -523,7 +516,7 @@ void cWaterFall::CreateWaterSplashes()
 				pos += m_points[segment].m_pos;
 				node->m_texture = cTextureRect(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 				node->GetPosition() = pos;
-				FUN_inline_SetWaterFallNodeColor(node, m_color);
+				node->FUN_0048b0c0(m_color);
 				cRandom* rnd = cRandom::GetRandomWrapper();
 				cRandomFloat* gen = &rnd->m_float1;
 				float value = (gen->FUN_inline_Next() - 1.0f) * 65536.0f;
@@ -631,7 +624,7 @@ void cWaterFall::CreateWaterDrops()
 					node->m_texture = cTextureRect(m_texDrop, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 					node->GetPosition() = pos;
 					node->GetVelocity() = vel;
-					FUN_inline_SetWaterFallNodeColor(node, m_color);
+					node->FUN_0048b0c0(m_color);
 					node->m_maxSize = 0.005f;
 					node->m_xSize = 0.1f;
 					node->m_ySize = 0.1f;

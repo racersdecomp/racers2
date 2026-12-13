@@ -35,6 +35,18 @@ struct sTornadoQuadHead {
 // One quad of the funnel / the whisps (0x70 bytes), queued to the renderer as a primitive.
 // SIZE 0x70
 struct sTornadoQuad : public sTornadoQuadHead {
+	// Unit texture coordinates (op63: was tornado.cpp's file-local copy). UNSURE-NAME
+	void SetUnitUVs()
+	{
+		m_v[0].m_u = 0.0f;
+		m_v[1].m_u = 1.0f;
+		m_v[2].m_u = 0.0f;
+		m_v[3].m_u = 1.0f;
+		m_v[0].m_v = 0.0f;
+		m_v[1].m_v = 0.0f;
+		m_v[2].m_v = 1.0f;
+		m_v[3].m_v = 1.0f;
+	}
 	sTornadoQuad() : sTornadoQuadHead(2), m_unk0x08(0) {}
 
 	short m_unk0x08;         // 0x08

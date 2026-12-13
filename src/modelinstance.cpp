@@ -21,7 +21,7 @@ inline void FUN_inline_AddTo(Vector* p_this, const Vector* p_other)
 	p_this->m_z += p_other->m_z;
 }
 
-static inline void FUN_inline_AddToBounds(Vector* p_this, const Vector* p_other)
+static inline void AddToBounds(Vector* p_this, const Vector* p_other)
 {
 	float x = p_this->m_x;
 	p_this->m_x = x + p_other->m_x;
@@ -183,11 +183,6 @@ void cRenderObject::ShutDown()
 	}
 }
 
-static inline float FUN_inline_ModelRadius(cModel* p_model)
-{
-	return p_model->m_radius;
-}
-
 // FUNCTION: LEGORACERS2 0x4a9bd0
 void cRenderObject::Render()
 {
@@ -203,7 +198,7 @@ void cRenderObject::Render()
 			gpRenderer->SetupLights(GetCentreOffset(), radius, modelValue, m_lights);
 		}
 		else {
-			gpRenderer->SetupLights(&m_pos, FUN_inline_ModelRadius(model), model->m_globalLight, m_lights);
+			gpRenderer->SetupLights(&m_pos, model->GetRadius(), model->m_globalLight, m_lights);
 		}
 
 		if (m_bit1 == 1 && m_projectedRadius > 0.026666667f) {
@@ -260,7 +255,7 @@ inline void cRenderObject::FUN_inline_UpdateBounds(sModelBounds* p_bounds, const
 	for (int i = 0; i < 8; i++, corner++, from++) {
 		*corner = *from;
 		*corner *= matrix;
-		FUN_inline_AddToBounds(corner, &m_pos);
+		AddToBounds(corner, &m_pos);
 	}
 
 	p_bounds->m_centre = p_bounds->m_corners[6];

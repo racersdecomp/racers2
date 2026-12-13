@@ -4,6 +4,7 @@
 #include "model.h"
 #include "objectlist.h"
 #include "objectfactory.h"
+#include "vec2.h" // the segment set-up accessors (op63)
 
 // Unit 0x500280 - 0x501b20: cWaterCourse, a ribbon of water that follows a Bezier curve. The
 // curve's control points are in the description; the ribbon is built as one grid per curve
@@ -50,6 +51,21 @@ struct cWaterCourseGrid {
 	cWaterCourseGrid();                                                        // 0x500d20 (out of line: new[] calls it in a loop)
 	void UpdateUVCoords(int p_mode, int p_index, int p_frame, float p_amplitude); // mode 1: texture coordinates, else heights and scroll
 	void CentreGeometry(Vector& p_offset);                         // centre the grid on its bounds
+	// Set-up accessors (op63: were file-local in watercourse.cpp; no PS2 symbols, inlined everywhere). UNSURE-NAME
+	void SetHeights(float* p_heights) { m_heights = p_heights; }
+	void SetVertices(cVertexBuffer* p_vertices) { m_vertices = p_vertices; }
+	void SetOrigin(const sVec2& p_uv)
+	{
+		*(sVec2*) &m_u1 = p_uv;
+		*(sVec2*) &m_u0 = p_uv;
+	}
+	void SetExtent(const sVec2& p_extent) { *(sVec2*) &m_extentU = p_extent; }
+	const sVec2& GetExtent() const { return *(const sVec2*) &m_extentU; }
+	void SetGrid(int p_grid)
+	{
+		m_grid = p_grid;
+		m_built = 0;
+	}
 
 	cVertexBuffer* m_vertices; // 0x00
 	float* m_heights;               // 0x04 one per row ("Water course grid heights")
