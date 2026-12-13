@@ -30,6 +30,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include "window.h"
 
 // 0x4964d0 / 0x4964e0: the maths.h 2 pi initialiser of this unit (DOUBLE_PI copy at 0x5784b0).
 

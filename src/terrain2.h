@@ -15,7 +15,6 @@ class cCollisionShell;
 typedef cCollisionShell cUnk0x4fa8f0;
 class cOcclusionDeterminer;
 class cSourceVertexBuffer;
-void FUN_004e7b50(const char* p_message);
 struct scTerrain;
 
 // The 0x4a84 member's class is the occlusion map (occlusion.h), destroyed with delete.

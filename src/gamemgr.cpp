@@ -50,6 +50,7 @@
 #include "specialglyphs.h"
 #include "gameflow.h"
 #include "unk679e34.h"
+#include "window.h"
 
 
 

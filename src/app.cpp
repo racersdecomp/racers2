@@ -23,6 +23,7 @@
 #include "memmanager.h"
 #include "objectfactory.h"
 #include "vizshapes.h"
+#include "profile.h"
 
 // 0x49a5f0, 0x49a600: dynamic initialiser for maths.h's DOUBLE_PI (compiler-generated).
 

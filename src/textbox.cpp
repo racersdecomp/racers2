@@ -15,6 +15,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include "frontend.h"
 
 // Static initialisers: 0x4377b0 / 0x4377c0 (2 pi, from maths.h), then the globals below in order
 // (0x4377d0 - 0x437950, one jmp thunk and one initialiser each).

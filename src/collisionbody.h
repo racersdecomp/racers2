@@ -96,10 +96,6 @@ public:
 // Debug-draw hooks (PS2 scDebug Output.cpp .sbss, in this order): the pair scCollisionManager::Intersect is testing
 // (defined in collisiongrid.cpp). Types from the PS2 stores: the objects, and &object->m_placement (scPhysics). Only
 // the compiled-out debug drawing reads them.
-extern scPhysics* pDebugStaticPhysics;
-extern scPhysics* pDebugMobilePhysics;
-extern cCollisionObject* pDebugStaticObject;
-extern cCollisionObject* pDebugMobileObject;
 
 // Result of a ray test (RayIntersect). PS2 cCollisionInfo.
 struct sUnk0x4d81b0 {

@@ -14,7 +14,6 @@ typedef cModel sUnk0x48Inner;
 class cLegoBrickObject;
 class cLegoUniqueBlocks;
 
-void DestroyALegoBrick(cObject* p_object); // free a brick (carbuilderwheel.h)
 
 // The lists of bricks that make up one world's brick set ("UniqueBricks<World>.txt"), one file name
 // per world. The static initialiser at 0x4010f0 builds the five normal lists (consecutive in
@@ -190,5 +189,9 @@ public:
 	unsigned char* m_voxels;                   // 0x54c
 	int GetCurrentChassisUniqueID(); // PS2 (no PC body; return type assumed)
 };
+
+struct sBrickFileList;
+extern sFileName g_uniqueBricksGeneric;
+extern sBrickFileList UniqueBrickNamesWorldSpecific;
 
 #endif // CARBUILDER_H

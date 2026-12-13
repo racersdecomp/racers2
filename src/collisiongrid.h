@@ -120,4 +120,9 @@ void FUN_004f8da0(
 	int (*p_callback)(int, int)
 );
 
+extern scPhysics* pDebugStaticPhysics;
+extern scPhysics* pDebugMobilePhysics;
+extern cCollisionObject* pDebugStaticObject;
+extern cCollisionObject* pDebugMobileObject;
+
 #endif // COLLISIONGRID_H

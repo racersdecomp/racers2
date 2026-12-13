@@ -9,8 +9,6 @@
 
 // Unit 0x4994e0 - 0x49a370: the game's DirectShow video renderer (see movierenderer.cpp).
 
-int FUN_004b4a60(const char* p_switch);
-extern char g_cheatSwitch[]; // 0x53ecc8, "fol"
 
 // One corner of a tile's screen-space quad (FVF 0x1c4: XYZRHW | DIFFUSE | SPECULAR | TEX1).
 // SIZE 0x20

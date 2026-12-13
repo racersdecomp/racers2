@@ -5,6 +5,7 @@
 #include "descinit.h"
 #include "minifig.h"
 #include "chardb.h"
+#include "mech.h"
 
 
 

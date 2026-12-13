@@ -89,7 +89,6 @@ struct sNetMessage16 {
 
 // 0x53e3c0 (sRaceData, gamemanager.h) and 0x53e3bc (sGameData, gamemanager.h) as this unit sees them.
 struct sGameData; // gamesettings.h
-extern sGameData* gpGameData;
 
 struct sPacket_CarData;     // PS2 packet types (hdr28)
 struct sPacket_MinifigData;

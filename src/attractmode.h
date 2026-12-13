@@ -35,4 +35,7 @@ public:
 	int m_unk0x68;          // 0x68 not used by this unit (the original allocates 0x6c bytes: 0x407250)
 };
 
+struct sIdleDemo;
+extern sIdleDemo Demos[];
+
 #endif // ATTRACTMODE_H

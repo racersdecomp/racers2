@@ -20,6 +20,8 @@
 #include "model.h"
 
 #include <stdlib.h>
+#include "cheatinput.h"
+#include "window.h"
 
 #pragma comment(lib, "ole32.lib")
 

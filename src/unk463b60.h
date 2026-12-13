@@ -42,7 +42,6 @@ struct sUnk0x4653b0Msg {
 // Character database behind 0x554494: cBodypartManager (minifigfactory.h).
 // Pointer at 0x53e3bc; the builder reads 4 ints at +0x7f6c + 0x10 * (character index).
 struct sGameData; // gamesettings.h
-extern sGameData* gpGameData;
 // Resource manager behind 0x554470: cSecondaryManager (unk554470.h).
 
 // Object behind 0x554490: cUnk0x554490 (unk554490.h; +0x5c: an int).

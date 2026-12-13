@@ -119,7 +119,6 @@ public:
 };
 
 // FUN_0047e360 is unk5331f0.h's (returns cTriggerManager*, viewed as cGmObj0x47e360).
-int FUN_0042af30();
 
 
 
@@ -220,7 +219,8 @@ struct sGmCameraDesc {
 int FUN_004a4bc0(const char* p_path); // file.cpp
 
 extern char g_unk0x5542f4[0x100];
-extern sFileName UniqueBrickNamesFile; // 0x5538c8 (uniquebricks.cpp)
 extern char LocalisationFileExtensions[9][4];
+
+extern sFileName LocalisationFileRootName;
 
 #endif // GAMEMGR_H

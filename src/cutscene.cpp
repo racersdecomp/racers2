@@ -23,6 +23,7 @@
 #include "memmanager.h"
 #include "soundmanager.h"
 #include "gamemanager.h"
+#include "secondaryfxmanager.h"
 
 
 

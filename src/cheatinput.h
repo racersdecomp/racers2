@@ -79,4 +79,6 @@ public:
 	void ShutDown(); // PS2 (no PC body; return type assumed)
 };
 
+extern char g_cheatSwitch[];
+
 #endif // CHEATINPUT_H

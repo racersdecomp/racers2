@@ -4,6 +4,7 @@
 #include "gameprogress.h"
 #include "scripttrigger.h"
 #include "cutscene.h"
+#include "event.h"
 #include "unk554470.h"
 #include "gameflow.h"
 

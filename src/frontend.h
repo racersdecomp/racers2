@@ -101,9 +101,6 @@ extern sVec2 MenuTabOffset; // offset added to the positions of the menu texts
 extern sFeColour NiceRedColour; // selected item colour (menuitems.cpp g_menuSelectedColor)
 extern sFeColour NiceBlueColour;
 
-extern int g_unk0x53ee5c[2]; // gameflow.cpp (PS2 UnlockableCars, Secondaries.cpp)
-extern int NumUnlockableCars; // gameflow.cpp, 0x53ee64
-extern int DefaultNumberOfLapsPerTrack[25]; // gameflow.cpp, 0x53ee68
 extern const float g_unk0x5302ac;
 
 struct sLegoControllerMappings;

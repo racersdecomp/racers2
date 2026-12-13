@@ -177,7 +177,6 @@ int GetNumberOfRacers(int p_index);
 
 inline cLegoFontManager* FUN_inline_FontHolder() { return gTheGameManager.m_pFontManager; }
 struct sGameData; // gamesettings.h
-extern sGameData* gpGameData;
 extern float TimeGateValues[]; // warning times (bonusgame.cpp)
 
 #endif // BONUSGAME_H
