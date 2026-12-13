@@ -30,15 +30,15 @@ void cWorld::InitialiseObject()
 	while (file.Read(&header, 0x20, 0)) {
 		file.Read(&size, 4, 1);
 
-		static sObjectDesc* s_buffer = (sObjectDesc*) cMemorySystem::GetMemorySys()->GetMemory(
+		static sObjectDesc* pTempBuffer = (sObjectDesc*) cMemorySystem::GetMemorySys()->GetMemory(
 			0x20000,
 			"Load Temp Buffer this memory can be reclaimed with double ended memory system"
 		);
 
-		file.Read(s_buffer, size, 1);
+		file.Read(pTempBuffer, size, 1);
 
-		if ((unsigned char) s_buffer->m_flags.LayerNumber != 0xff) {
-			g_objectFactoryList.ObjectFactory(header.m_name, size, s_buffer, 1);
+		if ((unsigned char) pTempBuffer->m_flags.LayerNumber != 0xff) {
+			g_objectFactoryList.ObjectFactory(header.m_name, size, pTempBuffer, 1);
 		}
 	}
 }

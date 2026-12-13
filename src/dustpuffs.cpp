@@ -96,9 +96,9 @@ int cEffectDustPuffs::UpdateParticle(cParticle* p_node)
 	// is +0x8 from s_fadeOut as in the original (tools/staticorder.py names); renaming the function or the
 	// class means re-choosing them.
 
-	static float s_fadeInFactor = Reciprocal(5.0f);
+	static float FadeUpReciprocal = Reciprocal(5.0f);
 
-	static float s_fadeOutFactor = Reciprocal(10.0f);
+	static float LifeTimeReciprocal = Reciprocal(10.0f);
 
 	int age = p_node->m_userInts[0];
 	if (age >= 15) {
@@ -107,10 +107,10 @@ int cEffectDustPuffs::UpdateParticle(cParticle* p_node)
 
 	float fade;
 	if (age < 5) {
-		fade = age * s_fadeInFactor;
+		fade = age * FadeUpReciprocal;
 	}
 	else {
-		fade = 1.0f - (age - 5) * s_fadeOutFactor;
+		fade = 1.0f - (age - 5) * LifeTimeReciprocal;
 	}
 
 	fade *= 255.0f;

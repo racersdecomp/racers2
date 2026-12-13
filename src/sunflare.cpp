@@ -59,7 +59,7 @@ void cSunFlare::InitialiseObject()
 
 	cObjectList* list = cObjectList::GetpObjList();
 
-	static cBGRA colors[21] = {
+	static cBGRA FlareColours[21] = {
 		cBGRA(0xffffff80), cBGRA(0xffd08040), cBGRA(0xffa08040),
 		cBGRA(0, 0, 0, 0), cBGRA(0xffffffb0), cBGRA(0xffc08040),
 		cBGRA(0xff808020), cBGRA(0xff808020), cBGRA(0xffc08040),
@@ -78,7 +78,7 @@ void cSunFlare::InitialiseObject()
 
 	for (i = 0; i < 21; i++) {
 		*(sVec2*) m_size[i] = sVec2(c_sunFlareSize[i], c_sunFlareSize[i]);
-		m_color[i] = *(unsigned int*) &colors[i];
+		m_color[i] = *(unsigned int*) &FlareColours[i];
 
 		desc.m_angle = 0.0f;
 		desc.m_rect[0] = sVec2(0.0f, 0.0f);

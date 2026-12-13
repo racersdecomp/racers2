@@ -156,17 +156,17 @@ void cBonusGameManager::InitialiseObject()
 		m_pEndString->SetPosition(pos, -1);
 		m_pEndString->SetFont(*gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle]);
 
-		static sInitSoundEffect s_scoreDesc("BONUS_SCORE", "game data\\sounds\\common\\checkpt.vag", "noname");
-		static sInitSoundEffect s_guardDesc("BONUS_GUARD", "game data\\sounds\\weapons\\ststeal.vag", "noname");
-		static sInitSoundEffect s_timerDesc("TIMER_WARN", "game data\\sounds\\common\\timeout.vag", "noname");
-		s_scoreDesc.m_unk0xd8 = 0;
-		s_guardDesc.m_unk0xd8 = 0;
-		s_timerDesc.m_unk0xd8 = 0;
+		static sInitSoundEffect ScoreInit("BONUS_SCORE", "game data\\sounds\\common\\checkpt.vag", "noname");
+		static sInitSoundEffect GuardInit("BONUS_GUARD", "game data\\sounds\\weapons\\ststeal.vag", "noname");
+		static sInitSoundEffect TimerWarn("TIMER_WARN", "game data\\sounds\\common\\timeout.vag", "noname");
+		ScoreInit.m_unk0xd8 = 0;
+		GuardInit.m_unk0xd8 = 0;
+		TimerWarn.m_unk0xd8 = 0;
 
 		cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-		sound->SfxAddSound(&s_scoreDesc, this, 0);
-		sound->SfxAddSound(&s_guardDesc, this, 0);
-		sound->SfxAddSound(&s_timerDesc, this, 0);
+		sound->SfxAddSound(&ScoreInit, this, 0);
+		sound->SfxAddSound(&GuardInit, this, 0);
+		sound->SfxAddSound(&TimerWarn, this, 0);
 		m_pScoreSound = sound->SfxGetSound(this, &String24("BONUS_SCORE"));
 		m_pGuardSound = sound->SfxGetSound(this, &String24("BONUS_GUARD"));
 		m_pTimerSound = sound->SfxGetSound(this, &String24("TIMER_WARN"));

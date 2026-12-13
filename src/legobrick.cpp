@@ -128,7 +128,7 @@ void cCarBrickManager::InitialiseObject()
 {
 	gDetachedBricksManager.FUN_0043eac0();
 
-	static sBrickDesc s_desc(
+	static sBrickDesc DefaultBrick(
 		sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("LegoBrick"), &String24(g_emptyName)), sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0), 10.0f, MatDiag(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
 		this);
 
@@ -206,11 +206,11 @@ void cCarBrickManager::InitialiseObject()
 				}
 				else {
 					char name[0x18]; // orig: 24 bytes, it shares the quaternion temporary's slot (frame 0x264)
-					s_desc.m_entry = entry;
-					s_desc.m_owner = this;
+					DefaultBrick.m_entry = entry;
+					DefaultBrick.m_owner = this;
 					sprintf(name, "LegoBrick%d", BrickID++);
-					strcpy(s_desc.m_head.m_head.m_name.m_name, name);
-					cLegoCarBrick* brick = new cLegoCarBrick(*((sGeneralMobileDesc*) &s_desc));
+					strcpy(DefaultBrick.m_head.m_head.m_name.m_name, name);
+					cLegoCarBrick* brick = new cLegoCarBrick(*((sGeneralMobileDesc*) &DefaultBrick));
 					*bricks = brick;
 					brick->m_flags.SetNoAutoDelete(1);
 					int brickId = entry->m_brickId;
@@ -271,7 +271,7 @@ void sVec3Ext::FUN_0043f200(const Vector& p_other)
 	}
 }
 
-// 0x43f240 is the empty destructor registered for s_desc of 0x43eb90 (compiler-generated).
+// 0x43f240 is the empty destructor registered for DefaultBrick of 0x43eb90 (compiler-generated).
 
 // FUNCTION: LEGORACERS2 0x43f250
 void cCarBrickManager::ShutDownObject()
@@ -580,7 +580,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		if ((state & 8) != 0) {
 			return 1;
 		}
-		static sBrickRotations2 s_rotations;
+		static sBrickRotations2 BrickRots;
 		cLegoCar* car = m_unk0x18c->m_unk0x58;
 		cLegoRacer* params = car->m_unk0x1bc;
 		cMobilePhysics* body = (cMobilePhysics*) ((char*) car + 0x58);
@@ -636,7 +636,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		pos.m_y = base.m_y + pos.m_y;
 		pos.m_z = base.m_z + pos.m_z;
 		if (m_initPosition->m_rot != 0) {
-			rot *= s_rotations.m_q[m_initPosition->m_rot];
+			rot *= BrickRots.m_q[m_initPosition->m_rot];
 		}
 		if (m_unk0x1b0 & 1) {
 			((cMobilePhysics*) ((char*) this + 0x58))->SetPos(pos);
@@ -683,7 +683,7 @@ void cRenderObject::FUN_0043ff70()
 	}
 }
 
-// 0x43ffb0 is the empty destructor registered for s_rotations of 0x43f9b0 (compiler-generated).
+// 0x43ffb0 is the empty destructor registered for BrickRots of 0x43f9b0 (compiler-generated).
 
 // FUNCTION: LEGORACERS2 0x43ffc0
 int cLegoCarBrick::PreparePhysics()
@@ -711,15 +711,15 @@ int cLegoCarBrick::GetInitPosition() const
 // FUNCTION: LEGORACERS2 0x440070
 Quaternion* cLegoCarBrick::FUN_00440070()
 {
-	static sBrickRotations2 s_rotations;
+	static sBrickRotations2 BrickRots;
 	int index = m_initPosition->m_rot;
 	if (index < 0 || index >= 4) {
-		return &s_rotations.m_q[0];
+		return &BrickRots.m_q[0];
 	}
-	return &s_rotations.m_q[index];
+	return &BrickRots.m_q[index];
 }
 
-// 0x4401d0 is the empty destructor registered for s_rotations of 0x440070 (compiler-generated).
+// 0x4401d0 is the empty destructor registered for BrickRots of 0x440070 (compiler-generated).
 
 // FUNCTION: LEGORACERS2 0x4401e0
 int cLegoCarBrick::UpdatePhysics()

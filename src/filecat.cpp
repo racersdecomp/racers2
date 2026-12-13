@@ -191,8 +191,8 @@ void sFileName::GetFileName(sFileName& p_out, const char* p_name)
 cFileCat* cFileCat::GetFileCat()
 {
 	if (!g_fileCat) {
-		static cFileCat g_fileCatInstance;
-		g_fileCat = &g_fileCatInstance;
+		static cFileCat FileCat;
+		g_fileCat = &FileCat;
 	}
 
 	return g_fileCat;

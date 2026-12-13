@@ -72,12 +72,12 @@ void cWeaponStealth::InitialiseObject()
 		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 		String24 loopName("Stealth Loop");
 		String24 stealName("Stealth Steal");
-		static sFileName loopFile("Game Data\\sounds\\weapons\\loops\\Stealth.vag");
-		static sFileName stealFile("Game Data\\sounds\\weapons\\Ststeal.vag");
-		static sInitSoundEffect loopDesc(loopName, loopFile, m_name);
-		static sInitSoundEffect stealDesc(stealName, stealFile, m_name);
-		sm->SfxAddSound((sInitSoundEffect*) &loopDesc, this, 0);
-		sm->SfxAddSound((sInitSoundEffect*) &stealDesc, this, 0);
+		static sFileName SFXFileLoop("Game Data\\sounds\\weapons\\loops\\Stealth.vag");
+		static sFileName SFXFileSteal("Game Data\\sounds\\weapons\\Ststeal.vag");
+		static sInitSoundEffect SFXLoop(loopName, SFXFileLoop, m_name);
+		static sInitSoundEffect SFXSteal(stealName, SFXFileSteal, m_name);
+		sm->SfxAddSound((sInitSoundEffect*) &SFXLoop, this, 0);
+		sm->SfxAddSound((sInitSoundEffect*) &SFXSteal, this, 0);
 		m_unk0x1a8 = sm->SfxGetSound(this, &loopName);
 		m_unk0x1ac = sm->SfxGetSound(this, &stealName);
 		m_unk0x1a8->SetVol(0.85f, 0.85f);

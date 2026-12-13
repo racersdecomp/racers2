@@ -89,19 +89,19 @@ void cWeaponCorkScrew::InitialiseObject()
 		String24 explode("Explode");
 		String24 drill("Drill");
 
-		static sFileName s_launchFile("Game Data\\sounds\\weapons\\csfire.vag");
-		static sFileName s_flyFile("Game Data\\sounds\\weapons\\loops\\CSfly.vag");
-		static sFileName s_hitFile("Game Data\\sounds\\weapons\\bhhit.vag");
-		static sFileName s_drillFile("Game Data\\sounds\\weapons\\loops\\CSDrill.vag");
-		static sInitSoundEffect s_launchDesc(launch, s_launchFile, m_name);
-		static sInitSoundEffect s_flyDesc(flyLoop, s_flyFile, m_name);
-		static sInitSoundEffect s_hitDesc(explode, s_hitFile, m_name);
-		static sInitSoundEffect s_drillDesc(drill, s_drillFile, m_name);
+		static sFileName SFXFile1("Game Data\\sounds\\weapons\\csfire.vag");
+		static sFileName SFXFile2("Game Data\\sounds\\weapons\\loops\\CSfly.vag");
+		static sFileName SFXFile3("Game Data\\sounds\\weapons\\bhhit.vag");
+		static sFileName SFXFile4("Game Data\\sounds\\weapons\\loops\\CSDrill.vag");
+		static sInitSoundEffect SFXLaunch(launch, SFXFile1, m_name);
+		static sInitSoundEffect SFXFire(flyLoop, SFXFile2, m_name);
+		static sInitSoundEffect SFXExplode(explode, SFXFile3, m_name);
+		static sInitSoundEffect SFXDrill(drill, SFXFile4, m_name);
 
-		sound->SfxAddSound(&s_launchDesc, this, 0);
-		sound->SfxAddSound(&s_flyDesc, this, 0);
-		sound->SfxAddSound(&s_hitDesc, this, 0);
-		sound->SfxAddSound(&s_drillDesc, this, 0);
+		sound->SfxAddSound(&SFXLaunch, this, 0);
+		sound->SfxAddSound(&SFXFire, this, 0);
+		sound->SfxAddSound(&SFXExplode, this, 0);
+		sound->SfxAddSound(&SFXDrill, this, 0);
 
 		m_unk0x5ac[0] = sound->SfxGetSound(this, &launch);
 		m_unk0x5ac[0]->SetVol(1.0f, 1.0f);

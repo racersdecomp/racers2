@@ -141,20 +141,20 @@ float g_unk0x543640 = 1.0f;
 // FUNCTION: LEGORACERS2 0x45e090
 int CrystalMaterialAnimator(cMaterial* p_material, int p_mode)
 {
-	static sFxMatrix s_matrix;
-	static sFxVec3 s_offset;
-	static sFxVec3 s_angles;
+	static sFxMatrix RotationMatrix;
+	static sFxVec3 Translation;
+	static sFxVec3 Rotation;
 
 	if (p_mode == 0) {
-		gpRenderer->SetMapTypeTransform(1, &s_matrix, &s_offset);
-		gpRenderer->SetMapTypeTransform(9, &s_matrix, &s_offset);
+		gpRenderer->SetMapTypeTransform(1, &RotationMatrix, &Translation);
+		gpRenderer->SetMapTypeTransform(9, &RotationMatrix, &Translation);
 		return 1;
 	}
 	if (p_mode == 1) {
-		s_angles.m_x += c_unk0x53259c;
-		s_angles.m_y = s_angles.m_y + 0.0025f;
-		s_angles.m_z += c_unk0x532594;
-		s_matrix.RotAnglesToMatrix(s_angles);
+		Rotation.m_x += c_unk0x53259c;
+		Rotation.m_y = Rotation.m_y + 0.0025f;
+		Rotation.m_z += c_unk0x532594;
+		RotationMatrix.RotAnglesToMatrix(Rotation);
 		g_crystalPhase = (g_pi + g_pi) / (int) (cAtomPhysics::PhysicsFPS * 8) + g_crystalPhase;
 		float wave = sinf(g_crystalPhase);
 		float dark = wave * 0.15f + c_unk0x532590;
@@ -186,20 +186,20 @@ int FUN_0045e2b0(cMaterial* p_material, int p_mode)
 // FUNCTION: LEGORACERS2 0x45e2d0
 int CrystalMaterialAnimator2(cMaterial* p_material, int p_mode)
 {
-	static sFxMatrix s_matrix;
-	static sFxVec3 s_offset;
-	static sFxVec3 s_angles;
+	static sFxMatrix RotationMatrix;
+	static sFxVec3 Translation;
+	static sFxVec3 Rotation;
 
 	if (p_mode == 0) {
-		gpRenderer->SetMapTypeTransform(1, &s_matrix, &s_offset);
-		gpRenderer->SetMapTypeTransform(9, &s_matrix, &s_offset);
+		gpRenderer->SetMapTypeTransform(1, &RotationMatrix, &Translation);
+		gpRenderer->SetMapTypeTransform(9, &RotationMatrix, &Translation);
 		return 1;
 	}
 	if (p_mode == 1) {
-		s_angles.m_x += c_unk0x53259c;
-		s_angles.m_y = s_angles.m_y + 0.0025f;
-		s_angles.m_z += c_unk0x532594;
-		s_matrix.RotAnglesToMatrix(s_angles);
+		Rotation.m_x += c_unk0x53259c;
+		Rotation.m_y = Rotation.m_y + 0.0025f;
+		Rotation.m_z += c_unk0x532594;
+		RotationMatrix.RotAnglesToMatrix(Rotation);
 		g_crystalPhase2 = (g_pi + g_pi) / (int) (cAtomPhysics::PhysicsFPS << 4) + g_crystalPhase2;
 		float wave = sinf(g_crystalPhase2);
 		float dark = wave * 0.15f + c_unk0x532590;
@@ -247,15 +247,15 @@ static inline float FxFadeValue(const sFxFade* p_e)
 // FUNCTION: LEGORACERS2 0x45e520
 int ShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 {
-	static sFxMatrix s_matrix;
-	static sFxVec3 s_offset;
-	static sFxVec3 s_angles;
-	static int s_hueStep = 0x1680000 / (int) (cAtomPhysics::PhysicsFPS * 5);
+	static sFxMatrix RotationMatrix;
+	static sFxVec3 Translation;
+	static sFxVec3 Rotation;
+	static int ShieldColourDelta = 0x1680000 / (int) (cAtomPhysics::PhysicsFPS * 5);
 
 	if (p_mode == 0) {
 		cRenderer* renderer = gpRenderer;
 		cRenderObject* instance = renderer->m_pLastRenderObject;
-		renderer->SetMapTypeTransform(1, &s_matrix, &s_offset);
+		renderer->SetMapTypeTransform(1, &RotationMatrix, &Translation);
 		int i;
 		sFxFade* fade = ShieldLinks;
 		for (i = 0; i < NumShieldLinks; i++, fade++) {
@@ -266,11 +266,11 @@ int ShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 		}
 	}
 	else if (p_mode == 1) {
-		s_angles.m_x = s_angles.m_x + 0.03f;
-		s_angles.m_y = s_angles.m_y + 0.05f;
-		s_angles.m_z = s_angles.m_z + 0.02f;
-		s_matrix.RotAnglesToMatrix(s_angles);
-		g_shieldHue = g_shieldHue + s_hueStep;
+		Rotation.m_x = Rotation.m_x + 0.03f;
+		Rotation.m_y = Rotation.m_y + 0.05f;
+		Rotation.m_z = Rotation.m_z + 0.02f;
+		RotationMatrix.RotAnglesToMatrix(Rotation);
+		g_shieldHue = g_shieldHue + ShieldColourDelta;
 		sFxRgba colour;
 		FxSetRgba(&colour, gpRenderer->ConvertHSVToBGR((int) (g_shieldHue >> 16) % 360, 0x3ff, 0x3ff));
 		sMaterialColourValue* em = &p_material->m_emissive;
@@ -354,18 +354,18 @@ void cGameManager::SetShieldAnimator(cRenderObject* p_model, float p_value)
 // FUNCTION: LEGORACERS2 0x45e9e0
 int ShaftsMaterialAnimator(cMaterial* p_material, int p_mode)
 {
-	static float s_step = (g_pi * 0.5f) / ((float) (int) cAtomPhysics::PhysicsFPS + (float) (int) cAtomPhysics::PhysicsFPS);
-	static sMatFxColour s_colour;
+	static float AngleDelta = (g_pi * 0.5f) / ((float) (int) cAtomPhysics::PhysicsFPS + (float) (int) cAtomPhysics::PhysicsFPS);
+	static sMatFxColour Emissive;
 
 	if (p_mode == 0) {
 		p_material->m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		p_material->m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-		p_material->m_emissive = s_colour;
+		p_material->m_emissive = Emissive;
 		return 1;
 	}
 	if (p_mode == 1) {
 		float phase = g_shaftsPhase;
-		g_shaftsPhase = phase + s_step;
+		g_shaftsPhase = phase + AngleDelta;
 		if (g_shaftsPhase > g_pi + g_pi) {
 			g_shaftsPhase = g_shaftsPhase - (g_pi + g_pi);
 			cRandom* rnd = cRandom::GetRandomWrapper();
@@ -378,7 +378,7 @@ int ShaftsMaterialAnimator(cMaterial* p_material, int p_mode)
 			}
 		}
 		float level = sinf(g_shaftsPhase) * g_unk0x54363c + 0.5f;
-		s_colour = sMaterialColourValue(level, level, 0.0f, 0.0f);
+		Emissive = sMaterialColourValue(level, level, 0.0f, 0.0f);
 	}
 	return 1;
 }
@@ -482,12 +482,12 @@ void cGameManager::RemoveFromTankTrackAnimator(cRenderObject* p_model)
 // FUNCTION: LEGORACERS2 0x45ee90
 int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 {
-	static sFxMatrix s_matrix0;
-	static sFxMatrix s_matrix1;
-	static sFxVec3 s_offset;
-	static sFxVec3 s_angles;
-	static sFxVec3Raw s_axis0;
-	static sFxVec3Raw s_axis1;
+	static sFxMatrix RotationMatrix;
+	static sFxMatrix RotationMatrix2;
+	static sFxVec3 Translation;
+	static sFxVec3 Rotation;
+	static sFxVec3Raw Up;
+	static sFxVec3Raw Right;
 	float uv[2];
 
 	if (p_mode == 0) {
@@ -542,8 +542,8 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 										float t[2];
 										t[0] = (((vb->GetVector()->m_x - min.m_x) * max.m_x - 0.5f) + g_portalOffsetU) * g_unk0x543640;
 										t[1] = (((vb->GetVector()->m_y - min.m_y) * max.m_y - 0.5f) + g_portalOffsetV) * g_unk0x543640;
-										uv[0] = s_axis0.m_x * t[0] + t[1] * s_axis0.m_y + 0.5f;
-										uv[1] = s_axis1.m_x * t[0] + t[1] * s_axis1.m_y + 0.5f;
+										uv[0] = Up.m_x * t[0] + t[1] * Up.m_y + 0.5f;
+										uv[1] = Right.m_x * t[0] + t[1] * Right.m_y + 0.5f;
 										vb->SetTextureCoord(0, uv);
 										vb->SetNextVertex();
 								}
@@ -553,17 +553,17 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 				mesh++;
 			}
 		}
-		gpRenderer->SetMapTypeTransform(1, &s_matrix0, &s_offset);
-		gpRenderer->SetMapTypeTransform(9, &s_matrix0, &s_offset);
+		gpRenderer->SetMapTypeTransform(1, &RotationMatrix, &Translation);
+		gpRenderer->SetMapTypeTransform(9, &RotationMatrix, &Translation);
 		return 1;
 	}
 	if (p_mode == 1) {
-		s_angles.m_z += c_unk0x532594;
-		s_matrix0.RotAnglesToMatrix(s_angles);
-		float spin = s_angles.m_z;
-		s_matrix1.RotAnglesToMatrix(Vector(0.0f, 0.0f, spin * c_unk0x5325a8));
-		s_axis0.Set(s_matrix1.m_m[0][0], s_matrix1.m_m[1][0], s_matrix1.m_m[2][0]);
-		s_axis1.Set(s_matrix1.m_m[0][1], s_matrix1.m_m[1][1], s_matrix1.m_m[2][1]);
+		Rotation.m_z += c_unk0x532594;
+		RotationMatrix.RotAnglesToMatrix(Rotation);
+		float spin = Rotation.m_z;
+		RotationMatrix2.RotAnglesToMatrix(Vector(0.0f, 0.0f, spin * c_unk0x5325a8));
+		Up.Set(RotationMatrix2.m_m[0][0], RotationMatrix2.m_m[1][0], RotationMatrix2.m_m[2][0]);
+		Right.Set(RotationMatrix2.m_m[0][1], RotationMatrix2.m_m[1][1], RotationMatrix2.m_m[2][1]);
 		float twoPi = g_pi + g_pi;
 		g_portalScalePhase = twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 8) + g_portalScalePhase;
 		g_portalScrollPhaseX = twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 10) + g_portalScrollPhaseX;

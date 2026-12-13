@@ -241,6 +241,6 @@ inline cObject* cRegisterLegoCar::MakeGameObj(int p_unused, void* p_desc)
 	return new cLegoCar(desc);
 }
 
-extern sFileName g_wheelModels[14];
+extern sFileName gLegoWheelModelFileNames[14];
 
 #endif // LEGOCAR_H

@@ -107,7 +107,7 @@ int vzConeInum;
 // FUNCTION: LEGORACERS2 0x501e70
 int VizCubeGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short* p_indices, int& p_indexCount)
 {
-	static sVizVertex s_vertices[8] = {
+	static sVizVertex V[8] = {
 		sVizVertex(-1.0f, -1.0f, -1.0f),
 		sVizVertex(1.0f, -1.0f, -1.0f),
 		sVizVertex(1.0f, -1.0f, 1.0f),
@@ -126,7 +126,7 @@ int VizCubeGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short* p
 	p_indexCount = 0x24;
 	p_vertexCount = 8;
 	for (i = 0; i < p_vertexCount; i++) {
-		p_vertices[i] = s_vertices[i];
+		p_vertices[i] = V[i];
 	}
 
 	// hand-written dword copy (the count goes through a local in a dead parameter slot)

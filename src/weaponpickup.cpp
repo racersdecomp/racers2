@@ -60,11 +60,11 @@ void cWeaponPickup::InitialiseObject()
 		m_child = new cGeneralMobile(8, (sGeneralMobileDesc*) &MyInitSpinBrickGM);
 		m_child->m_flags.SetNoAutoDelete(1);
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-		static String24 s_name = String24("Rev");
-		static sFileName s_file = sFileName("Game Data\\sounds\\common\\weppick.vag");
-		sInitSoundEffect desc(s_name, s_file, m_name);
+		static String24 String1 = String24("Rev");
+		static sFileName Filename1 = sFileName("Game Data\\sounds\\common\\weppick.vag");
+		sInitSoundEffect desc(String1, Filename1, m_name);
 		sound->SfxAddSound(&desc, this, zero);
-		m_sound = sound->SfxGetSound(this, &s_name);
+		m_sound = sound->SfxGetSound(this, &String1);
 		m_sound->SetVol(1.0f, 1.0f);
 		m_sound->SetPitch(1.0f);
 		m_sound->SetFlags(0x80);

@@ -33,8 +33,8 @@ cRandom* cRandom::GetRandomWrapper()
 	if (!pRandomWrap) {
 		// The name sets the .bss order (D9): the original has the guard $S4 before the object;
 		// renaming this function or the type reorders them again (tools/staticorder.py).
-		static cRandom s_rng;
-		pRandomWrap = &s_rng;
+		static cRandom RandomWrap;
+		pRandomWrap = &RandomWrap;
 	}
 
 	return pRandomWrap;

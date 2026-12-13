@@ -34,14 +34,14 @@ cMemorySystem* g_memManager;
 cMemorySystem* cMemorySystem::GetMemorySys()
 {
 	if (!g_memManager) {
-		static cMemorySystem s_memManager;
-		g_memManager = &s_memManager;
+		static cMemorySystem MemSys;
+		g_memManager = &MemSys;
 	}
 
 	return g_memManager;
 }
 
-// 0x4a3f20: compiler-generated destructor thunk for s_memManager, registered with atexit.
+// 0x4a3f20: compiler-generated destructor thunk for MemSys, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x4a3f30
 void cMemorySystem::EnterFunction()

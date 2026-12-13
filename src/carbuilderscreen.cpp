@@ -129,7 +129,7 @@ inline sCarBuilderEntry::sCarBuilderEntry(int p_type, const Vector& p_a, const V
 }
 
 // 0x466470: the dynamic initialiser of the wheel placement table, one entry per chassis of
-// g_unk0x546b94 (41): the wheel model index (g_wheelModels), the wheel offset (m_a: x, y, z) and the
+// g_unk0x546b94 (41): the wheel model index (gLegoWheelModelFileNames), the wheel offset (m_a: x, y, z) and the
 // half extents of the wheel box (m_b.x, m_b.z). The last entry keeps the default constructor.
 // GLOBAL: LEGORACERS2 0x570e08
 sCarBuilderEntry WheelData[41] = {
@@ -316,7 +316,7 @@ cCarBuilderManager::~cCarBuilderManager()
 {
 }
 
-#define g_unk0x56d998 ((char (*)[0x80]) g_wheelModels)
+#define g_unk0x56d998 ((char (*)[0x80]) gLegoWheelModelFileNames)
 
 // FUNCTION: LEGORACERS2 0x467ba0
 void cCarBuilderManager::Initialise(cFont* p_font, int p_player)

@@ -42,7 +42,7 @@ const float cLegoCar::m_TurboCamDist = 8.0f;
 const float cLegoCar::m_cMaxPitTimer = 0.3f;
 
 // GLOBAL: LEGORACERS2 0x56d998
-sFileName g_wheelModels[14] = {
+sFileName gLegoWheelModelFileNames[14] = {
 	sFileName("Game Data\\Arctic\\Cars\\Models\\buggy_wheel.MD2"),
 	sFileName("Game Data\\objects\\bricks\\adventures\\wheel jeep.MD2"),
 	sFileName("Game Data\\objects\\bricks\\car_craze\\wheels\\chill_wheel.MD2"),
@@ -151,7 +151,7 @@ struct sLcBricksDesc {
 
 // The sound file names of 0x4409a0 are function-local statics whose type has an (empty) destructor: each one
 // registers an atexit thunk that is a plain `ret` (0x442500 - 0x442580). sFileName itself has none (the
-// g_wheelModels array registers nothing), so this is a separate type in the original.
+// gLegoWheelModelFileNames array registers nothing), so this is a separate type in the original.
 // match-only: the original's type is unknown; a derived type with an empty destructor gives the atexit registrations.
 // SIZE 0x80
 struct sLcFileName : public sFileName {
@@ -165,11 +165,11 @@ struct sLcFileName : public sFileName {
 void cLegoCar::InitialiseObject()
 {
 	int created = 0;
-	static sInitWheel initWheel(sInitGeneralMobile(
+	static sInitWheel WheelIniter(sInitGeneralMobile(
 		sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0), 10.0f,
 					 MatDiag(1.0f, 1.0f, 1.0f)),
-		g_wheelModels[0]
+		gLegoWheelModelFileNames[0]
 	), Vector(0.0f, 1.0f, 0.0f), Vector(1.0f, 0.0f, 0.0f));
 	if (!m_flags.GetMemAlloced()) {
 		created = 1;
@@ -178,41 +178,41 @@ void cLegoCar::InitialiseObject()
 		for (unsigned int i = 0; i < 4; i++) {
 			switch (i) {
 			case 1:
-				initWheel.m_unk0x130 = 0x20;
+				WheelIniter.m_unk0x130 = 0x20;
 				break;
 			case 2:
-				initWheel.m_unk0x130 = 0x40;
+				WheelIniter.m_unk0x130 = 0x40;
 				break;
 			case 3:
-				initWheel.m_unk0x130 = 0x80;
+				WheelIniter.m_unk0x130 = 0x80;
 				break;
 			default:
-				initWheel.m_unk0x130 = 0x10;
+				WheelIniter.m_unk0x130 = 0x10;
 				break;
 			}
 			if (i < 2) {
-				initWheel.m_unk0xf0.m_z = 4.0f;
-				initWheel.m_unk0xf0.m_x = 1.0f;
-				initWheel.m_unk0xf0.m_y = 1.0f;
+				WheelIniter.m_unk0xf0.m_z = 4.0f;
+				WheelIniter.m_unk0xf0.m_x = 1.0f;
+				WheelIniter.m_unk0xf0.m_y = 1.0f;
 			}
 			else {
-				initWheel.m_unk0xf0.m_y = 4.0f;
-				initWheel.m_unk0xf0.m_x = 0.0f;
-				initWheel.m_unk0xf0.m_z = 6.0f;
+				WheelIniter.m_unk0xf0.m_y = 4.0f;
+				WheelIniter.m_unk0xf0.m_x = 0.0f;
+				WheelIniter.m_unk0xf0.m_z = 6.0f;
 			}
-			initWheel.m_unk0x128 = 2.4f;
-			initWheel.m_unk0x12c = 0.02f;
-			initWheel.m_unk0x124 = 0.15f;
-			initWheel.m_unk0x118 = 30000.0f;
-			initWheel.m_unk0x11c = 4000.0f;
-			initWheel.m_unk0x120 = 0.6f;
-			initWheel.m_unk0x114 = 0.45f;
-			initWheel.m_head.m_head.m_name = String24("Car x Wheel x");
+			WheelIniter.m_unk0x128 = 2.4f;
+			WheelIniter.m_unk0x12c = 0.02f;
+			WheelIniter.m_unk0x124 = 0.15f;
+			WheelIniter.m_unk0x118 = 30000.0f;
+			WheelIniter.m_unk0x11c = 4000.0f;
+			WheelIniter.m_unk0x120 = 0.6f;
+			WheelIniter.m_unk0x114 = 0.45f;
+			WheelIniter.m_head.m_head.m_name = String24("Car x Wheel x");
 			int digit = m_unk0x1bc->m_unk0x58 + '0';
-			initWheel.m_head.m_head.m_name.m_name[4] = (char) digit;
-			initWheel.m_head.m_head.m_name.m_name[0xc] = (char) i + '0';
-			initWheel.m_head.m_model = g_wheelModels[gpRaceData->m_racerData[m_unk0x1bc->m_unk0x58].m_pWheelData->m_type];
-			m_wheels[i] = new cLegoWheel((sObjectDesc*) &initWheel);
+			WheelIniter.m_head.m_head.m_name.m_name[4] = (char) digit;
+			WheelIniter.m_head.m_head.m_name.m_name[0xc] = (char) i + '0';
+			WheelIniter.m_head.m_model = gLegoWheelModelFileNames[gpRaceData->m_racerData[m_unk0x1bc->m_unk0x58].m_pWheelData->m_type];
+			m_wheels[i] = new cLegoWheel((sObjectDesc*) &WheelIniter);
 			if (m_unk0x1d0->m_type != 0 && m_unk0x1d0->m_type <= 8) {
 				m_unk0x24c[i] = operator new(0x14);
 				m_unk0x248 = 1;
@@ -264,54 +264,54 @@ void cLegoCar::InitialiseObject()
 		String24 namePitAdd("PitAddBrick");
 		String24 nameLost("BrickLost");
 		String24 nameBroken("ChassisBroken");
-		static sLcFileName s_fileRev;
-		static sLcFileName s_fileIdle;
+		static sLcFileName Filename1;
+		static sLcFileName Filename2;
 		switch (m_unk0x228) {
 		case 0:
-			s_fileRev = sFileName("Game Data\\sounds\\engines\\looped\\2strrev.vag");
-			s_fileIdle = sFileName("Game Data\\sounds\\engines\\looped\\2stidle.vag");
+			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\2strrev.vag");
+			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\2stidle.vag");
 			break;
 		case 1:
-			s_fileRev = sFileName("Game Data\\sounds\\engines\\looped\\smaldrev.vag");
-			s_fileIdle = sFileName("Game Data\\sounds\\engines\\looped\\smaldidl.vag");
+			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\smaldrev.vag");
+			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\smaldidl.vag");
 			break;
 		case 3:
-			s_fileRev = sFileName("Game Data\\sounds\\engines\\looped\\revpet1.vag");
-			s_fileIdle = sFileName("Game Data\\sounds\\engines\\looped\\idlepet2.vag");
+			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\revpet1.vag");
+			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\idlepet2.vag");
 			break;
 		case 4:
-			s_fileRev = sFileName("Game Data\\sounds\\engines\\looped\\revpet2.vag");
-			s_fileIdle = sFileName("Game Data\\sounds\\engines\\looped\\idlepet2.vag");
+			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\revpet2.vag");
+			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\idlepet2.vag");
 			break;
 		case 5:
-			s_fileRev = sFileName("Game Data\\sounds\\mars\\ufo02.vag");
-			s_fileIdle = sFileName("Game Data\\sounds\\mars\\blueeng.vag");
+			Filename1 = sFileName("Game Data\\sounds\\mars\\ufo02.vag");
+			Filename2 = sFileName("Game Data\\sounds\\mars\\blueeng.vag");
 			break;
 		case 6:
-			s_fileRev = sFileName("Game Data\\sounds\\engines\\looped\\landyat.vag");
-			s_fileIdle = sFileName("Game Data\\sounds\\car effects\\looped\\gravel.vag");
+			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\landyat.vag");
+			Filename2 = sFileName("Game Data\\sounds\\car effects\\looped\\gravel.vag");
 			break;
 		default:
-			s_fileRev = sFileName("Game Data\\sounds\\engines\\looped\\bigdrev.vag");
-			s_fileIdle = sFileName("Game Data\\sounds\\engines\\looped\\bigdidle.vag");
+			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\bigdrev.vag");
+			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\bigdidle.vag");
 			break;
 		}
-		static sLcFileName s_fileGravel("Game Data\\sounds\\car effects\\looped\\gravel.vag");
-		static sLcFileName s_fileRageLoop("Game Data\\sounds\\engines\\looped\\rageloop.vag");
-		static sLcFileName s_fileRageBoom("Game Data\\sounds\\engines\\looped\\rageboom.vag");
-		static sLcFileName s_filePitsHum("Game Data\\sounds\\common\\pitshum.vag");
-		static sLcFileName s_fileNewBrick("Game Data\\sounds\\front end\\newbrick.vag");
-		static sLcFileName s_fileLostBrick("Game Data\\sounds\\front end\\newbrick.vag");
-		static sLcFileName s_fileDelete("Game Data\\sounds\\front end\\delete.vag");
-		sInitSoundEffect descRev(nameRev, s_fileRev, m_name);
-		sInitSoundEffect descIdle(nameIdle, s_fileIdle, m_name);
-		sInitSoundEffect descSkid(nameSkid, s_fileGravel, m_name);
-		sInitSoundEffect descWhoosh(nameWhoosh, s_fileRageLoop, m_name);
-		sInitSoundEffect descBoom(nameBoom, s_fileRageBoom, m_name);
-		sInitSoundEffect descPitHum(namePitHum, s_filePitsHum, m_name);
-		sInitSoundEffect descPitAdd(namePitAdd, s_fileNewBrick, m_name);
-		sInitSoundEffect descLost(nameLost, s_fileLostBrick, m_name);
-		sInitSoundEffect descBroken(nameBroken, s_fileDelete, m_name);
+		static sLcFileName Filename3("Game Data\\sounds\\car effects\\looped\\gravel.vag");
+		static sLcFileName Filename4("Game Data\\sounds\\engines\\looped\\rageloop.vag");
+		static sLcFileName Filename5("Game Data\\sounds\\engines\\looped\\rageboom.vag");
+		static sLcFileName Filename6("Game Data\\sounds\\common\\pitshum.vag");
+		static sLcFileName Filename7("Game Data\\sounds\\front end\\newbrick.vag");
+		static sLcFileName Filename8("Game Data\\sounds\\front end\\newbrick.vag");
+		static sLcFileName Filename9("Game Data\\sounds\\front end\\delete.vag");
+		sInitSoundEffect descRev(nameRev, Filename1, m_name);
+		sInitSoundEffect descIdle(nameIdle, Filename2, m_name);
+		sInitSoundEffect descSkid(nameSkid, Filename3, m_name);
+		sInitSoundEffect descWhoosh(nameWhoosh, Filename4, m_name);
+		sInitSoundEffect descBoom(nameBoom, Filename5, m_name);
+		sInitSoundEffect descPitHum(namePitHum, Filename6, m_name);
+		sInitSoundEffect descPitAdd(namePitAdd, Filename7, m_name);
+		sInitSoundEffect descLost(nameLost, Filename8, m_name);
+		sInitSoundEffect descBroken(nameBroken, Filename9, m_name);
 		snd->SfxAddSound(&descRev, this, 0);
 		snd->SfxAddSound(&descIdle, this, 0);
 		snd->SfxAddSound(&descSkid, this, 0);
@@ -442,7 +442,7 @@ void cLegoCar::InitialiseObject()
 		}
 		w->m_unk0x2a0 = dir;
 		w->m_unk0x294 = pos;
-		initWheel.m_head.m_body.m_placement.m_pos = dir;
+		WheelIniter.m_head.m_body.m_placement.m_pos = dir;
 		w->InitialiseObject();
 		w->LinkToParent(this, 0);
 		if (m_unk0x248 != 0) {
