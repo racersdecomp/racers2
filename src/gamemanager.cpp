@@ -177,26 +177,26 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 	int i = 0;
 
 	if (m_mode == tJoystick) {
-		event.m_unk0x00 = 0;
+		event.m_destControlType = tDestControlAxis;
 		event.m_unk0x04 = 0;
-		event.m_unk0x10 = m_analog ? 3 : 0;
+		event.m_sourceControlType = m_analog ? tSourceControlAnalogAxis : tSourceControlDigitalAxis;
 		event.m_unk0x14 = 0;
 		p_sink->AddNewMapping(&event);
 	}
 	else {
 		int* pair = &m_keyboardAxisMappings[0][1];
 		do {
-			event.m_unk0x00 = (i & 1) ? 2 : 1;
+			event.m_destControlType = (i & 1) ? tDestControlAxisPositive : tDestControlAxisNegative;
 			event.m_unk0x04 = ((unsigned int) i >> 1) & 1;
 			switch (pair[-1]) {
 			case 1:
-				event.m_unk0x10 = (m_analog ? 3 : 0) + 2;
+				event.m_sourceControlType = (eSourceControlType) ((m_analog ? 3 : 0) + 2);
 				break;
 			case 2:
-				event.m_unk0x10 = (m_analog ? 3 : 0) + 1;
+				event.m_sourceControlType = (eSourceControlType) ((m_analog ? 3 : 0) + 1);
 				break;
 			default:
-				event.m_unk0x10 = 6;
+				event.m_sourceControlType = tSourceControlDigitalButton;
 				break;
 			}
 
@@ -213,19 +213,19 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 		pair = &m_joystickButtonMappings[0][0];
 	}
 
-	event.m_unk0x00 = 3;
+	event.m_destControlType = tDestControlDigitalButton;
 	do {
 		event.m_unk0x04 = i;
 		event.m_unk0x14 = pair[1];
 		switch (*pair) {
 		case 1:
-			event.m_unk0x10 = (m_analog ? 3 : 0) + 2;
+			event.m_sourceControlType = (eSourceControlType) ((m_analog ? 3 : 0) + 2);
 			break;
 		case 2:
-			event.m_unk0x10 = (m_analog ? 3 : 0) + 1;
+			event.m_sourceControlType = (eSourceControlType) ((m_analog ? 3 : 0) + 1);
 			break;
 		default:
-			event.m_unk0x10 = 6;
+			event.m_sourceControlType = tSourceControlDigitalButton;
 			break;
 		}
 
@@ -244,8 +244,8 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 
 	event.m_unk0x04 = 9;
 	event.m_unk0x14 = value;
-	event.m_unk0x00 = 3;
-	event.m_unk0x10 = 6;
+	event.m_destControlType = tDestControlDigitalButton;
+	event.m_sourceControlType = tSourceControlDigitalButton;
 	p_sink->AddNewMapping(&event);
 }
 

@@ -63,15 +63,15 @@ void cSecondaryControls::Initialise()
 				binding.m_deviceId = device;
 				for (int j = 0; j < 11; j++) {
 					if (j < 2) {
-						binding.m_target = 0;
+						binding.m_destControlType = tDestControlAxis;
 						binding.m_targetIndex = j & 1;
-						binding.m_inputType = 0;
+						binding.m_sourceControlType = tSourceControlDigitalAxis;
 						binding.m_inputIndex = j & 1;
 					}
 					else {
-						binding.m_target = 3;
+						binding.m_destControlType = tDestControlDigitalButton;
 						binding.m_targetIndex = j - 2;
-						binding.m_inputType = 6;
+						binding.m_sourceControlType = tSourceControlDigitalButton;
 						binding.m_inputIndex = g_inputKeysB[j - 2];
 					}
 					gpControlInterface->AddNewMapping(game, device, binding);
@@ -82,21 +82,21 @@ void cSecondaryControls::Initialise()
 				sControllerBinding binding;
 				binding.m_deviceType = tKeyboard;
 				binding.m_deviceId = 0;
-				binding.m_inputType = 6;
+				binding.m_sourceControlType = tSourceControlDigitalButton;
 				for (int j = 0; j < 11; j++) {
 					if (j < 4) {
-						binding.m_target = (j & 1) ? 2 : 1;
+						binding.m_destControlType = (j & 1) ? tDestControlAxisPositive : tDestControlAxisNegative;
 						binding.m_targetIndex = ((unsigned int) j >> 1) & 1;
 						binding.m_inputIndex = SecKeyboardMappings[j];
 					}
 					else {
-						binding.m_target = 3;
+						binding.m_destControlType = tDestControlDigitalButton;
 						binding.m_targetIndex = j - 4;
 						binding.m_inputIndex = SecKeyboardMappings[j];
 					}
 					gpControlInterface->AddNewMapping(game, 2, binding);
 				}
-				binding.m_target = 3;
+				binding.m_destControlType = tDestControlDigitalButton;
 				binding.m_targetIndex = 9;
 				binding.m_inputIndex = 1;
 				gpControlInterface->AddNewMapping(game, 2, binding);
@@ -108,15 +108,15 @@ void cSecondaryControls::Initialise()
 				binding.m_deviceId = 0;
 				for (int j = 0; j < 14; j++) {
 					if (j < 2) {
-						binding.m_target = 0;
+						binding.m_destControlType = tDestControlAxis;
 						binding.m_targetIndex = j;
-						binding.m_inputType = 3;
+						binding.m_sourceControlType = tSourceControlAnalogAxis;
 						binding.m_inputIndex = j;
 					}
 					else {
-						binding.m_target = 3;
+						binding.m_destControlType = tDestControlDigitalButton;
 						binding.m_targetIndex = j - 2;
-						binding.m_inputType = 6;
+						binding.m_sourceControlType = tSourceControlDigitalButton;
 						binding.m_inputIndex = j - 2;
 					}
 					gpControlInterface->AddNewMapping(game, 3, binding);

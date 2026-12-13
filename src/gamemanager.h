@@ -158,11 +158,11 @@ struct sInputEvent {
 		}
 	}
 
-	int m_unk0x00; // 0x00
+	eDestControlType m_destControlType;     // 0x00
 	int m_unk0x04; // 0x04
 	int m_unk0x08; // 0x08
 	int m_unk0x0c; // 0x0c
-	int m_unk0x10; // 0x10
+	eSourceControlType m_sourceControlType; // 0x10
 	int m_unk0x14; // 0x14
 };
 

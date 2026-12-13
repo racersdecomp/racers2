@@ -11,24 +11,44 @@
 // clock. The class names are guesses; the manager's vtable (0x535f84) and its virtual functions
 // are in the next unit ("ATDControlInterfacePollMutex").
 
+// PS2 enums of a mapping (cControllerMapper::DestControlType / SourceControlType).
+enum eDestControlType {
+	tDestControlAxis = 0,
+	tDestControlAxisNegative = 1,
+	tDestControlAxisPositive = 2,
+	tDestControlDigitalButton = 3,
+	tDestControlAnalogButton = 4
+};
+
+enum eSourceControlType {
+	tSourceControlDigitalAxis = 0,
+	tSourceControlDigitalAxisNegative = 1,
+	tSourceControlDigitalAxisPositive = 2,
+	tSourceControlAnalogAxis = 3,
+	tSourceControlAnalogAxisNegative = 4,
+	tSourceControlAnalogAxisPositive = 5,
+	tSourceControlDigitalButton = 6,
+	tSourceControlAnalogButton = 7
+};
+
 // Maps one device input onto one controller axis or button.
 // SIZE 0x18
 struct sControllerBinding {
 	sControllerBinding()
 	{
-		m_target = 3;
+		m_destControlType = tDestControlDigitalButton;
 		m_targetIndex = 0;
 		m_deviceType = tKeyboard;
 		m_deviceId = 0;
-		m_inputType = 6;
+		m_sourceControlType = tSourceControlDigitalButton;
 		m_inputIndex = 0;
 	}
 
-	int m_target;      // 0x00 0: axis, 1: axis (negative key), 2: axis (positive key), 3/4: button
+	eDestControlType m_destControlType;     // 0x00 PS2 DestControlType
 	int m_targetIndex; // 0x04 axis or button number
 	eDeviceType m_deviceType; // 0x08 keyboard: manager device 0x5c, mouse: 0x60, joystick: input manager device
 	int m_deviceId;    // 0x0c
-	int m_inputType;   // 0x10 0 - 5: analogue (device vtable +0x0c), 6 - 7: digital (vtable +0x08)
+	eSourceControlType m_sourceControlType; // 0x10 analogue: device vtable +0x0c; digital: vtable +0x08
 	int m_inputIndex;  // 0x14
 };
 

@@ -230,20 +230,20 @@ void cControlInterface::AssignControls(cObject* p_owner, int p_device, int p_rec
 
 		if (gpInputSystem->GetNextDevice(p_device, tJoystick)) {
 			for (i = 0; i < 2; i++) {
-				axes[i].m_target = 0;
+				axes[i].m_destControlType = tDestControlAxis;
 				axes[i].m_targetIndex = i & 1;
 				axes[i].m_deviceType = tJoystick;
 				axes[i].m_deviceId = p_device;
-				axes[i].m_inputType = 0;
+				axes[i].m_sourceControlType = tSourceControlDigitalAxis;
 				axes[i].m_inputIndex = i & 1;
 			}
 
 			for (i = 0; i < 12; i++) {
-				buttons[i].m_target = 3;
+				buttons[i].m_destControlType = tDestControlDigitalButton;
 				buttons[i].m_targetIndex = i;
 				buttons[i].m_deviceType = tJoystick;
 				buttons[i].m_deviceId = p_device;
-				buttons[i].m_inputType = 6;
+				buttons[i].m_sourceControlType = tSourceControlDigitalButton;
 				buttons[i].m_inputIndex = i;
 			}
 		}
@@ -252,20 +252,20 @@ void cControlInterface::AssignControls(cObject* p_owner, int p_device, int p_rec
 			unsigned char buttonKeys[12] = {0x27, 0x28, 0x34, 2, 3, 4};
 
 			for (i = 0; i < 2; i++) {
-				axes[i].m_target = (i & 1) ? 2 : 1;
+				axes[i].m_destControlType = (i & 1) ? tDestControlAxisPositive : tDestControlAxisNegative;
 				axes[i].m_targetIndex = 0;
 				axes[i].m_deviceType = tKeyboard;
 				axes[i].m_deviceId = 0;
-				axes[i].m_inputType = 6;
+				axes[i].m_sourceControlType = tSourceControlDigitalButton;
 				axes[i].m_inputIndex = axisKeys[i];
 			}
 
 			for (i = 0; i < 12; i++) {
-				buttons[i].m_target = 3;
+				buttons[i].m_destControlType = tDestControlDigitalButton;
 				buttons[i].m_targetIndex = i;
 				buttons[i].m_deviceType = tKeyboard;
 				buttons[i].m_deviceId = 0;
-				buttons[i].m_inputType = 6;
+				buttons[i].m_sourceControlType = tSourceControlDigitalButton;
 				buttons[i].m_inputIndex = buttonKeys[i];
 			}
 		}
@@ -488,7 +488,7 @@ int cControlInterface::PollInputDevices(int p_force)
 // (GetLastUsedData, * 1/127), uses m_unk0x20 * p_frames as the key ramp step and m_unk0x24 * p_frames
 // as the return step, snaps instead of ramping when the record is live (m_unk0x174) or
 // gpControlInterface->m_paused is set. For each binding it finds the device (m_unk0x168, else by
-// m_deviceType) and switches on m_inputType: 0 - 5 read the analogue value (device vtable +0x0c;
+// m_deviceType) and switches on m_sourceControlType: 0 - 5 read the analogue value (device vtable +0x0c;
 // 1 / 2 are the negative / positive halves, 3 - 5 variants with abs / sign checks), 6 - 7 the
 // digital value (vtable +0x08). Target 0 writes the axis directly (clamped to -1..1), targets 1 / 2
 // ramp the axis towards -1 / +1, targets 3 / 4 set or clear button bit m_targetIndex (bits 0 - 7 in
@@ -606,11 +606,11 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 			}
 		}
 
-		switch (binding->m_inputType) {
-		case 3: {
+		switch (binding->m_sourceControlType) {
+		case tSourceControlAnalogAxis: {
 			float v = device->GetAxisPosition(binding->m_inputIndex);
-			if (binding->m_target != 0) {
-				if (binding->m_target > 2 && binding->m_target <= 4) {
+			if (binding->m_destControlType != tDestControlAxis) {
+				if (binding->m_destControlType > tDestControlAxisPositive && binding->m_destControlType <= tDestControlAnalogButton) {
 					FUN_inline_SetButton(p_record, binding->m_targetIndex, v * 0.5f + 1.0f);
 				}
 			}
@@ -619,11 +619,11 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 			}
 			break;
 		}
-		case 4: {
+		case tSourceControlAnalogAxisNegative: {
 			float v = device->GetAxisPosition(binding->m_inputIndex);
 			if (v < 0.0f) {
-				if (binding->m_target != 0) {
-					if (binding->m_target > 2 && binding->m_target <= 4) {
+				if (binding->m_destControlType != tDestControlAxis) {
+					if (binding->m_destControlType > tDestControlAxisPositive && binding->m_destControlType <= tDestControlAnalogButton) {
 						FUN_inline_SetButton(p_record, binding->m_targetIndex, v * -1.0f);
 					}
 				}
@@ -633,11 +633,11 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 			}
 			break;
 		}
-		case 5: {
+		case tSourceControlAnalogAxisPositive: {
 			float v = device->GetAxisPosition(binding->m_inputIndex);
 			if (!(v < 0.0f)) {
-				if (binding->m_target != 0) {
-					if (binding->m_target > 2 && binding->m_target <= 4) {
+				if (binding->m_destControlType != tDestControlAxis) {
+					if (binding->m_destControlType > tDestControlAxisPositive && binding->m_destControlType <= tDestControlAnalogButton) {
 						FUN_inline_SetButton(p_record, binding->m_targetIndex, v);
 					}
 				}
@@ -647,10 +647,10 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 			}
 			break;
 		}
-		case 0: {
+		case tSourceControlDigitalAxis: {
 			float v = device->GetAxisPosition(binding->m_inputIndex);
-			switch (binding->m_target) {
-			case 0:
+			switch (binding->m_destControlType) {
+			case tDestControlAxis:
 				flags[binding->m_targetIndex] |= 1;
 				if (v >= 0.5f) {
 					flags[binding->m_targetIndex] |= 2;
@@ -671,21 +671,21 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 					}
 				}
 				break;
-			case 4:
+			case tDestControlAnalogButton:
 				v = FUN_inline_AbsBits(v);
 				FUN_inline_SetButton(p_record, binding->m_targetIndex, v);
 				break;
-			case 3:
+			case tDestControlDigitalButton:
 				v = FUN_inline_AbsBits(v);
 				FUN_inline_SetButton(p_record, binding->m_targetIndex, v >= 0.5f ? 1.0f : 0.0f);
 				break;
 			}
 			break;
 		}
-		case 1: {
+		case tSourceControlDigitalAxisNegative: {
 			float v = device->GetAxisPosition(binding->m_inputIndex);
-			if (binding->m_target != 0) {
-				if (binding->m_target > 2 && binding->m_target <= 4) {
+			if (binding->m_destControlType != tDestControlAxis) {
+				if (binding->m_destControlType > tDestControlAxisPositive && binding->m_destControlType <= tDestControlAnalogButton) {
 					if (v <= -0.5f) {
 						FUN_inline_SetButton(p_record, binding->m_targetIndex, -v);
 					}
@@ -705,10 +705,10 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 			}
 			break;
 		}
-		case 2: {
+		case tSourceControlDigitalAxisPositive: {
 			float v = device->GetAxisPosition(binding->m_inputIndex);
-			if (binding->m_target != 0) {
-				if (binding->m_target > 2 && binding->m_target <= 4) {
+			if (binding->m_destControlType != tDestControlAxis) {
+				if (binding->m_destControlType > tDestControlAxisPositive && binding->m_destControlType <= tDestControlAnalogButton) {
 					if (v >= 0.5f) {
 						FUN_inline_SetButton(p_record, binding->m_targetIndex, 1.0f);
 					}
@@ -728,10 +728,10 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 			}
 			break;
 		}
-		case 6: {
+		case tSourceControlDigitalButton: {
 			float v = device->GetButton(binding->m_inputIndex);
-			switch (binding->m_target) {
-			case 1:
+			switch (binding->m_destControlType) {
+			case tDestControlAxisNegative:
 				flags[binding->m_targetIndex] |= 1;
 				if (v >= 0.5f) {
 					flags[binding->m_targetIndex] |= 2;
@@ -743,7 +743,7 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 					}
 				}
 				break;
-			case 2:
+			case tDestControlAxisPositive:
 				flags[binding->m_targetIndex] |= 1;
 				if (v >= 0.5f) {
 					flags[binding->m_targetIndex] |= 2;
@@ -755,24 +755,24 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 					}
 				}
 				break;
-			case 3:
-			case 4:
+			case tDestControlDigitalButton:
+			case tDestControlAnalogButton:
 				FUN_inline_SetButton(p_record, binding->m_targetIndex, v);
 				break;
 			}
 			break;
 		}
-		case 7: {
+		case tSourceControlAnalogButton: {
 			float v = device->GetButton(binding->m_inputIndex);
-			switch (binding->m_target) {
-			case 1:
+			switch (binding->m_destControlType) {
+			case tDestControlAxisNegative:
 				FUN_inline_SetAxis(p_record, binding->m_targetIndex, v * -1.0f);
 				break;
-			case 2:
+			case tDestControlAxisPositive:
 				FUN_inline_SetAxis(p_record, binding->m_targetIndex, v);
 				break;
-			case 3:
-			case 4:
+			case tDestControlDigitalButton:
+			case tDestControlAnalogButton:
 				FUN_inline_SetButton(p_record, binding->m_targetIndex, v);
 				break;
 			}
