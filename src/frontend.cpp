@@ -3783,7 +3783,7 @@ float cMenuManager::GetMaxTrackNameWidth(int p_group, cTextString* p_text)
 			}
 			for (int i = 0; i < count; i++) {
 				p_text->SetText(i + base, 0, 0);
-				float width = p_text->m_width;
+				float width = p_text->StringWidth;
 				if (width > widest) {
 					widest = width;
 				}
@@ -3927,7 +3927,7 @@ float cMenuManager::FUN_00423540(float p_scaleX, float p_scaleY)
 	for (int i = 0; i <= 7; i++) {
 		cTextString* text = m_texts[i];
 		if (text->m_text[0] != 0) {
-			float width = text->m_width;
+			float width = text->StringWidth;
 			if (i == 6) {
 				width = width * p_scaleX;
 			} else if (i == 7) {

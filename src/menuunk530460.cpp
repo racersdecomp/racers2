@@ -230,7 +230,7 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 			cTextString* line = m_texts[1];
 			sVec2 cur = line->m_desc.m_pos;
 			sVec2 pos = m_texts[0]->m_desc.m_pos;
-			float width = m_texts[0]->m_width;
+			float width = m_texts[0]->StringWidth;
 			pos.m_x = width + pos.m_x;
 			if (line->m_text[0] == (wchar_t) (unsigned char) "-"[0] && AbsBits(cur.m_x - pos.m_x) <= 0.0001f &&
 				AbsBits(cur.m_y - pos.m_y) <= 0.0001f) {

@@ -579,7 +579,7 @@ void cHUD::SetUpHUD()
 				cTextString* last = m_texts[6];
 				float gap = placeScale * (font->m_spaceWidth * font->m_xScale); // plain: the accessor adds an inline site the original lacks (99.08)
 				sVec2 pos = last->m_desc.m_pos;
-				float lastWidth = last->m_width;
+				float lastWidth = last->StringWidth;
 				pos.m_x = (gap + gap) + (lastWidth + pos.m_x);
 				m_texts[10]->SetFont(*font);
 				m_texts[10]->SetLayer(4);
@@ -1121,7 +1121,7 @@ void cHUD::SetRecordText()
 		cTimerText time(record.m_unk0x14, 0x3a);
 		m_texts[13]->SetText((unsigned char*) time.m_text, 0xc, 0);
 		m_texts[12]->SetText((wchar_t*) &record, 8, 0);
-		float width = m_texts[12]->m_width;
+		float width = m_texts[12]->StringWidth;
 		float available = (end.m_x - start.m_x) - 0.01f;
 		if (width > available) {
 			scale = (available / width) * scale;

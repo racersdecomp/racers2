@@ -1789,7 +1789,7 @@ void cScrollingTextString::RepeatString(wchar_t* p_text, int p_flags, float p_sp
 	m_text->SetScale(m_scale);
 
 	int count = 0;
-	float width = m_text->m_width;
+	float width = m_text->StringWidth;
 	m_width = width;
 	if (width > 0.0001f) {
 		count = FloatToInt(1.0f / width + c_unk0x5326f8);

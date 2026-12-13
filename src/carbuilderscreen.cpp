@@ -527,8 +527,8 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 		}
 	}
 
-	float width0 = m_texts[0]->m_width;
-	float width2 = m_texts[2]->m_width;
+	float width0 = m_texts[0]->StringWidth;
+	float width2 = m_texts[2]->StringWidth;
 	size = (g_unk0x532908 - width2) + width0 * 0.5f;
 	if (size > g_unk0x571480) {
 		size = g_unk0x571480;

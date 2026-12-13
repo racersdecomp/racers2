@@ -2219,7 +2219,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 				float scale = 0.5f;
 				m_pCDCheckStrings[0]->SetScale(scale);
 				m_pCDCheckStrings[0]->SetText(0x39f, 9, 0);
-				float width0 = m_pCDCheckStrings[0]->m_width;
+				float width0 = m_pCDCheckStrings[0]->StringWidth;
 				if (width0 > 0.8f) {
 					scale = (0.8f / width0) * 0.5f;
 				}
@@ -2231,7 +2231,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 				scale = 0.5f;
 				m_pCDCheckStrings[1]->SetScale(scale);
 				m_pCDCheckStrings[1]->SetText(0x2b, 9, 0);
-				float width1 = m_pCDCheckStrings[1]->m_width;
+				float width1 = m_pCDCheckStrings[1]->StringWidth;
 				if (width1 > 0.8f) {
 					scale = (0.8f / width1) * 0.5f;
 				}

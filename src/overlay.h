@@ -140,7 +140,7 @@ struct cFont {
 // VTABLE: LEGORACERS2 0x535ca0
 class cTextString {
 public:
-	cTextString() : m_flags(0), m_width(0)
+	cTextString() : m_flags(0), StringWidth(0)
 	{
 		m_text[0] = 0;
 	}
@@ -178,8 +178,8 @@ public:
 	unsigned char m_markers[8];     // 0x23c positions of the special glyphs in m_text
 	int m_numMarkers;               // 0x244
 	float m_time;                   // 0x248
-	int StringWidth;                    // 0x24c typewriter position
-	float m_width;                  // 0x250
+	int Counter;                        // 0x24c PS2 Counter: typewriter position
+	float StringWidth;              // 0x250 PS2 StringWidth
 	void GetClipWindow(sVec2& p_min, sVec2& p_max); // PS2, unreferenced (no PC code) (hdr28)
 };
 

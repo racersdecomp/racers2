@@ -354,8 +354,8 @@ void cCharacterBuilderManager::Begin(int p_player)
 	m_unk0x2778->SetText(0x396, 10, 0);
 	m_unk0x277c->SetText(0x397, 10, 0);
 	m_unk0x2780->SetText(0x397, 10, 0);
-	float firstWidth = m_unk0x2774->m_width;
-	float secondWidth = m_unk0x277c->m_width;
+	float firstWidth = m_unk0x2774->StringWidth;
+	float secondWidth = m_unk0x277c->StringWidth;
 	float x = firstWidth * 0.5f + (k_unk0x532730 - secondWidth);
 	if (x > g_unk0x570d80) {
 		x = g_unk0x570d80;

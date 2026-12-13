@@ -828,7 +828,7 @@ inline float sGmTextSlot::FUN_0040e430()
 inline void sGmTextSlot::FitToScreenWidth()
 {
 	if (m_text != 0) {
-		float width = m_text->m_width;
+		float width = m_text->StringWidth;
 		if (width > 0.9f) {
 			m_text->SetScale((m_text->GetScale() / width) * 0.9f);
 		}

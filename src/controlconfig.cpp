@@ -1120,7 +1120,7 @@ float cControllerConfig::GetMaxOptionStringWidth()
 			text->CatText((unsigned char*) "1", 1);
 		}
 
-		float itemWidth = text->m_width;
+		float itemWidth = text->StringWidth;
 		if (itemWidth > width) {
 			width = itemWidth;
 		}
@@ -1139,7 +1139,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 		wchar_t* text = GetKeyName(&JoypadLookupTable[i], i, m_config.m_mode);
 		if (*text != 0) {
 			measure->SetText(text, 0xc, 0);
-			float textWidth = measure->m_width;
+			float textWidth = measure->StringWidth;
 			if (textWidth > widest) {
 				widest = textWidth;
 			}
@@ -1152,7 +1152,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 			wchar_t* text = GetKeyName(&keys[i], i, 0);
 			if (*text != 0) {
 				measure->SetText(text, 8, 0);
-				float textWidth = measure->m_width;
+				float textWidth = measure->StringWidth;
 				if (textWidth > widest) {
 					widest = textWidth;
 				}
@@ -1164,7 +1164,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 		wchar_t* text = GetKeyName(&g_axisLookupNames[i], i, 0);
 		if (*text != 0) {
 			measure->SetText(text, 0xc, 0);
-			float textWidth = measure->m_width;
+			float textWidth = measure->StringWidth;
 			if (textWidth > widest) {
 				widest = textWidth;
 			}
@@ -1178,7 +1178,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 			measure->CatText((unsigned char*) "1", 1);
 		}
 
-		float textWidth = measure->m_width;
+		float textWidth = measure->StringWidth;
 		if (textWidth > m_unk0x184) {
 			m_unk0x184 = textWidth;
 		}
