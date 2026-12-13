@@ -58,7 +58,7 @@ const float cLegoMechRacer::m_IdleToRunFade = 1.2f;
 // The description of the body: sMiniFigBodyDesc (skn, bsb, md2) with the object's name.
 // GLOBAL: LEGORACERS2 0x56e2a0
 sBodyDescInit g_unk0x56e2a0 = sBodyDescInit(
-	sInitGeneralMobile(sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("BIG STOMPY MECH RACER"), &String24(g_unk0x553888)),
+	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("BIG STOMPY MECH RACER"), &String24(g_unk0x553888)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 2000.0f, MatDiag(0.005f, 0.005f, 0.005f)),
 		sDescFileName("game data\\animation\\bluemech\\bluemech.md2"), 1),
@@ -88,7 +88,7 @@ void cLegoMechRacer::InitialiseObject()
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		created = 1;
 		m_unk0x1f4 = new cMechBody((sSkeletonDesc*) &g_unk0x56e2a0);
-		m_unk0x1f4->m_flags.m_bit22 = 1;
+		m_unk0x1f4->m_flags.NoAutoDelete = 1;
 		m_unk0x1f4->m_unk0x39c = this;
 		SetupFootsteps();
 	}
@@ -102,7 +102,7 @@ void cLegoMechRacer::InitialiseObject()
 		model->m_shadow->SetNoOffset();
 	}
 
-	sObjectFlags& flags = m_unk0x1f4->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cObjectControl& flags = m_unk0x1f4->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags.FUN_inline_SetMask(0xffe0dfff, 0xc000);
 	FUN_004b9850(m_unk0x1f4->cMobilePhysics::GetCollisionObject());
 	m_unk0x90 = g_unk0x542af0;

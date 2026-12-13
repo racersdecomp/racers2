@@ -528,7 +528,7 @@ void cExplosionSmokingDebris::Reinitialise()
 		m_nodes[i] = 0;
 	}
 
-	sObjectFlags* flags = &m_host->m_flags;
+	cObjectControl* flags = &m_host->m_flags;
 	if ((flags->FUN_inline_Bits() & 1) != 1) {
 		flags->FUN_inline_SetBits((flags->FUN_inline_Bits() & 0xfffffffe) ^ 1);
 	}
@@ -881,7 +881,7 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 	if (p_on == 1) {
 		host->m_flags.FUN_inline_ClearFlagNotify(8);
 
-		sObjectFlags* ptr = &m_host->m_flags;
+		cObjectControl* ptr = &m_host->m_flags;
 		flags = ptr->FUN_inline_Bits();
 		if ((flags & 4) != 0) {
 			ptr->FUN_inline_SetBits(flags & 0xfffffffb);
@@ -902,7 +902,7 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 
 	host->m_flags.FUN_inline_SetFlagNotify(8);
 
-	sObjectFlags* ptr = &m_host->m_flags;
+	cObjectControl* ptr = &m_host->m_flags;
 	flags = ptr->FUN_inline_Bits();
 	if ((flags & 4) != 4) {
 		ptr->FUN_inline_SetBits(flags | 4);

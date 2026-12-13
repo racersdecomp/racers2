@@ -120,7 +120,7 @@ void cSkeleton::InitialiseObject()
 
 		m_unk0x1e4 = new cAnimMaster(this, (unsigned char*) header);
 		m_unk0x1e4->InitialiseObject();
-		sObjectFlags* flags = &m_unk0x1e4->m_flags;
+		cObjectControl* flags = &m_unk0x1e4->m_flags;
 		flags->FUN_inline_Or(0x400000);
 
 		cMemorySystem::GetMemorySys()->FreeMemory(header);

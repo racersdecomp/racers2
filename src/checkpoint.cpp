@@ -220,9 +220,9 @@ cCheckPointSupervisor::~cCheckPointSupervisor()
 void cCheckPointSupervisor::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000) && !cApplication::GetApp()->IsEditor()) {
-		sInitCObject desc(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Lap Timer Manager"), &String24(g_unk0x553888));
+		sInitCObject desc(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Lap Timer Manager"), &String24(g_unk0x553888));
 		m_lapTimer = new cLapTimerManager((sObjectDesc*) &desc);
-		m_lapTimer->m_flags.m_bit22 = 1;
+		m_lapTimer->m_flags.NoAutoDelete = 1;
 	}
 
 	cObject::InitialiseObject();

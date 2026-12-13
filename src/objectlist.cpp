@@ -136,7 +136,7 @@ void cObject::InitialiseObject()
 		LinkToParent(parent, 0);
 	}
 
-	m_flags.m_bit23 = 1;
+	m_flags.MemAlloced = 1;
 	m_flags.FUN_inline_ClearFlag(1);
 }
 
@@ -410,7 +410,7 @@ void cObjectList::ReInitialiseAllObjects()
 	for (i = 0; i < NumOfWorldObjects; i++) {
 		cObject* object = MainpObjectList[i];
 		if (object->ReInitialisable()) {
-			sObjectFlags& flags = object->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+			cObjectControl& flags = object->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			int ok = 1;
 			if (flags.FUN_inline_Bits() & 1) {
 				ok = 0;
@@ -481,7 +481,7 @@ cObject* cObjectList::GetcObject(const String24* p_name, int p_unused, cLayerMas
 		cObject* object = MainpObjectList[i];
 
 		if (object->m_name.FUN_inline_Equals(p_name)) {
-			if (!p_mask || p_mask->IsLayerOn(object->m_flags.m_bits5)) {
+			if (!p_mask || p_mask->IsLayerOn(object->m_flags.LayerNumber)) {
 				result = object;
 				break;
 			}

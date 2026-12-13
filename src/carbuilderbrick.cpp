@@ -158,8 +158,8 @@ void cLegoBrickObject::Activate()
 	m_unk0xdc = 0;
 	m_state |= 0x30;
 	m_flags.FUN_inline_ClearFlagNotify(8);
-	if (m_flags.m_bit2) {
-		m_flags.m_bit2 = 0;
+	if (m_flags.UpdateSleep) {
+		m_flags.UpdateSleep = 0;
 	}
 }
 

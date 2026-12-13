@@ -28,7 +28,7 @@ static int g_waterOctaves[4] = {65536, 32768, 16384, 50000};
 
 // FUNCTION: LEGORACERS2 0x500290
 sWaterCourseDesc::sWaterCourseDesc()
-	: m_head(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)), m_origin(0.0f, 0.0f, 0.0f)
+	: m_head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)), m_origin(0.0f, 0.0f, 0.0f)
 {
 	m_numPoints = 8;
 

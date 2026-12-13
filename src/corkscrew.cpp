@@ -43,19 +43,19 @@ const float g_unk0x533728 = -2.0f;
 
 // Static description of the spinner that rides along (0x573a80).
 // GLOBAL: LEGORACERS2 0x573a80
-sSpinnerDescInit g_unk0x573a80 = sSpinnerDescInit(sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+sSpinnerDescInit g_unk0x573a80 = sSpinnerDescInit(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
 	Vector(0.0f, 0.0f, 1.0f), 600.0f, Vector(0.0f, 0.0f, 0.0f), 0.0f, 0.0f, 0.0f);
 
 // Static description of the drill model (0x573eb8).
 // GLOBAL: LEGORACERS2 0x573eb8
-sInitGeneralMobile g_unk0x573eb8 = sInitGeneralMobile(sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+sInitGeneralMobile g_unk0x573eb8 = sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 2.67f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.0f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sDescFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_drill.md2"), 0, 0, 0);
 
 // The description the weapon pool creates the corkscrews from (0x573fb0).
 // GLOBAL: LEGORACERS2 0x573fb0
-sInitGeneralMobile g_unk0x573fb0 = sWeaponDescInit(sInitGeneralMobile(sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+sInitGeneralMobile g_unk0x573fb0 = sWeaponDescInit(sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.0f, 1.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_rocket.md2"), 0), "Weapon slizer");
@@ -132,10 +132,10 @@ void cWeaponCorkScrew::InitialiseObject()
 		m_unk0x5ac[3]->StopSound();
 
 		m_unk0x1f4 = new cGeneralMobile(12, (sGeneralMobileDesc*) &g_unk0x573eb8);
-		m_unk0x1f4->m_flags.m_bit22 = 1;
+		m_unk0x1f4->m_flags.NoAutoDelete = 1;
 
 		m_unk0x1f8 = new cSpinner((sObjectDesc*) &g_unk0x573a80);
-		m_unk0x1f8->m_flags.m_bit22 = 1;
+		m_unk0x1f8->m_flags.NoAutoDelete = 1;
 
 		if (m_unk0x218[0] == -1) {
 			m_unk0x218[0] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_01.tga", 0, -1, 1, 1);
@@ -145,7 +145,7 @@ void cWeaponCorkScrew::InitialiseObject()
 		}
 
 		m_unk0x208 = new cCorkscrewSensor;
-		m_unk0x208->m_flags.m_bit22 = 1;
+		m_unk0x208->m_flags.NoAutoDelete = 1;
 	}
 
 	cWeapon::InitialiseObject();
@@ -159,13 +159,13 @@ void cWeaponCorkScrew::InitialiseObject()
 
 	FUN_004b9830((cCollisionObject*) GetCollisionObject());
 	FUN_004b9830((cCollisionObject*) m_unk0x208->GetCollisionObject());
-	sObjectFlags& flags = m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cObjectControl& flags = m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags.FUN_inline_SetMask(0xffe09fff, 0x8000);
 	m_unk0x1f4->InitialiseObject();
 	m_unk0x1f8->InitialiseObject();
 
 	{
-		sObjectFlags& flags = m_unk0x1f4->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+		cObjectControl& flags = m_unk0x1f4->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		if ((flags.FUN_inline_Bits() & 8) != 8) {
 			flags.FUN_inline_Or(8);
 
@@ -175,25 +175,25 @@ void cWeaponCorkScrew::InitialiseObject()
 		}
 	}
 	{
-		sObjectFlags& flags = m_unk0x1f4->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+		cObjectControl& flags = m_unk0x1f4->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		if ((flags.FUN_inline_Bits() & 4) != 4) {
 			flags.FUN_inline_Or(4);
 		}
 	}
 	{
-		sObjectFlags& flags = m_unk0x1f4->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+		cObjectControl& flags = m_unk0x1f4->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		if ((flags.FUN_inline_Bits() & 2) != 2) {
 			flags.FUN_inline_Or(2);
 		}
 	}
 	{
-		sObjectFlags& flags = m_unk0x208->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+		cObjectControl& flags = m_unk0x208->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		if ((flags.FUN_inline_Bits() & 2) != 2) {
 			flags.FUN_inline_Or(2);
 		}
 	}
 	{
-		sObjectFlags& flags = m_unk0x208->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+		cObjectControl& flags = m_unk0x208->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		if ((flags.FUN_inline_Bits() & 4) != 4) {
 			flags.FUN_inline_Or(4);
 		}
@@ -316,7 +316,7 @@ void cWeaponCorkScrew::DeactivateWeapon()
 
 	m_flags.FUN_inline_SetFlag(2);
 
-	sObjectFlags* drillFlags = &m_unk0x1f4->m_flags;
+	cObjectControl* drillFlags = &m_unk0x1f4->m_flags;
 	if ((drillFlags->FUN_inline_Bits() & 8) != 8) {
 		drillFlags->FUN_inline_Or(8);
 
@@ -330,7 +330,7 @@ void cWeaponCorkScrew::DeactivateWeapon()
 		drillFlags->FUN_inline_Or(2);
 	}
 
-	sObjectFlags* sensorFlags = &m_unk0x208->m_flags;
+	cObjectControl* sensorFlags = &m_unk0x208->m_flags;
 	if ((sensorFlags->FUN_inline_Bits() & 8) != 8) {
 		sensorFlags->FUN_inline_Or(8);
 

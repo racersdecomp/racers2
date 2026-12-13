@@ -61,7 +61,7 @@ extern char g_unk0x553888[]; // 0x80 bytes, empty name
 // Description of the disk object ("Weapon slizer", model "slizer disk.md2"), 0xf0 bytes; built by
 // 0x48b540 (descinit.h). The same shape as the pickup descs except for the two placement floats.
 // GLOBAL: LEGORACERS2 0x576490
-sInitGeneralMobile g_unk0x576490 = sWeaponDescInit(sInitGeneralMobile(sInitCObject(sObjectFlags(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+sInitGeneralMobile g_unk0x576490 = sWeaponDescInit(sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.0f, 1.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\slizer disk\\slizer disk.md2"), 0), "Weapon slizer");
@@ -113,7 +113,7 @@ void cWeaponSlizer::InitialiseObject()
 		LoadSounds();
 		cWeaponSensor* sensor = new cWeaponSensor;
 		m_unk0x1dc = sensor;
-		sensor->m_flags.m_bit22 = 1;
+		sensor->m_flags.NoAutoDelete = 1;
 	}
 	cWeapon::InitialiseObject();
 	m_unk0x1dc->InitialiseObject();
@@ -218,7 +218,7 @@ void cWeaponSlizer::Launch()
 	m_unk0x1cc = m_unk0x1b0;
 	m_flags.FUN_inline_ClearFlagNotify(8);
 	m_flags.FUN_inline_ClearFlag(2);
-	sObjectFlags& sensorFlags = m_unk0x1dc->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cObjectControl& sensorFlags = m_unk0x1dc->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	if (sensorFlags.FUN_inline_Bits() & 2) {
 		sensorFlags.FUN_inline_SetMask(~2, 0);
 	}
@@ -297,7 +297,7 @@ void cWeaponSlizer::DeactivateWeapon()
 	}
 	m_flags.FUN_inline_SetFlagNotify(8);
 	m_flags.FUN_inline_SetFlag(2);
-	sObjectFlags& sensorFlags = m_unk0x1dc->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cObjectControl& sensorFlags = m_unk0x1dc->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	if ((sensorFlags.FUN_inline_Bits() & 2) != 2) {
 		sensorFlags.FUN_inline_Or(2);
 	}
@@ -677,7 +677,7 @@ void cWeaponSlizer::FreeSounds()
 // Description of the sensor object ("disk sensor.md2"), built by 0x48d410: a mobile description stored
 // straight into the global (descinit.h), plain sFileName model (built after the names), no name override.
 // GLOBAL: LEGORACERS2 0x576000
-sInitGeneralMobile DefaultSensorInit = sInitGeneralMobile(sInitCObject(sObjectFlags(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+sInitGeneralMobile DefaultSensorInit = sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\slizer disk\\disk sensor.md2"), 0, 0, 0);

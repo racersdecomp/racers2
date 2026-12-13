@@ -45,7 +45,7 @@ public:
 // Description the object is constructed with. (A macro only so that reccmp's GLOBAL parser sees
 // the variable name last on the line.)
 // GLOBAL: LEGORACERS2 0x572de0
-sInitCObject g_unk0x572de0 = sInitCObject(sObjectFlags(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
+sInitCObject g_unk0x572de0 = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
 
 // GLOBAL: LEGORACERS2 0x5332d8
 extern const float g_unk0x5332d8 = 0.5f;
@@ -145,7 +145,7 @@ void cEventList::InitialiseObject()
 
 		// static local at 0x572d58 (not a reccmp GLOBAL: D8)
 		// ?s_desc@?4??InitialiseObject@cEventList@@UAEXXZ@4UsCutsceneOverlayDesc@@A
-		static sCutsceneOverlayDesc s_desc(sInitCObject(sObjectFlags(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+		static sCutsceneOverlayDesc s_desc(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
 										   String24(g_unk0x553888), String24(g_unk0x553888));
 
 		int i;

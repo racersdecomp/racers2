@@ -250,7 +250,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 			}
 
 			cCamera* camera = (cCamera*) object;
-			if (camera->m_cameraIsActive == 0 || camera->m_flags.m_bit0) {
+			if (camera->m_cameraIsActive == 0 || camera->m_flags.NeedsIniting) {
 				continue;
 			}
 
@@ -384,7 +384,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 			}
 
 			cCamera* camera = (cCamera*) object;
-			if (camera->m_cameraIsActive != 0 && !camera->m_flags.m_bit0) {
+			if (camera->m_cameraIsActive != 0 && !camera->m_flags.NeedsIniting) {
 				camera->Use();
 				if (camera->m_viewOverlaysType != -1) {
 					g_overlayManager.RenderOverlay(1);

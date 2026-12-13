@@ -49,7 +49,7 @@ void cObjectList::MoveAllObjects(float p_time)
 			cMobilePhysics* body = (cMobilePhysics*) object->m_pPhysicsObject;
 			if (body && body->IsMobile(0)) {
 				if (body->m_delayedSleep) {
-					sObjectFlags* flags = &body->m_owner->m_flags;
+					cObjectControl* flags = &body->m_owner->m_flags;
 					if ((flags->FUN_inline_Bits() & 2) != 2) {
 						flags->FUN_inline_Or(2);
 					}
@@ -59,7 +59,7 @@ void cObjectList::MoveAllObjects(float p_time)
 					continue;
 				}
 				if (body->m_delayedWakeup) {
-					sObjectFlags* flags = &body->m_owner->m_flags;
+					cObjectControl* flags = &body->m_owner->m_flags;
 					if (flags->FUN_inline_Bits() & 2) {
 						flags->FUN_inline_SetMask(~2, 0);
 					}

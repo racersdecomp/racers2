@@ -17,7 +17,7 @@ char g_unk0x542298[] = "cBergAIObject";
 
 // GLOBAL: LEGORACERS2 0x56cdb8
 sBodyDescInit BergInitSkel = sBodyDescInit(
-	sInitGeneralMobile(sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("BIG BERG RACER"), &String24(g_unk0x553888)),
+	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("BIG BERG RACER"), &String24(g_unk0x553888)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.8f, 0.1f, 0), 1000.0f, MatDiag(0.005f, 0.005f, 0.005f)),
 		sDescFileName("game data\\animation\\theberg\\theberg.md2"), 1),
@@ -50,7 +50,7 @@ void cLegoBergRacer::InitialiseObject()
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		created = 1;
 		m_body = new cBergBody((sSkeletonDesc*) &BergInitSkel);
-		m_body->m_flags.m_bit22 = 1;
+		m_body->m_flags.NoAutoDelete = 1;
 		m_body->m_ai = this;
 		SetupFootsteps();
 	}
@@ -64,7 +64,7 @@ void cLegoBergRacer::InitialiseObject()
 		model->m_shadow->SetNoOffset();
 	}
 	*(int*) ((char*) m_body + 0xf4) = m_unk0x60;
-	sObjectFlags* flags = &m_body->m_flags;
+	cObjectControl* flags = &m_body->m_flags;
 	flags->FUN_inline_SetMask(0xffe0dfff, 0xc000);
 	FUN_004b9850(m_body->GetCollisionObject());
 	{

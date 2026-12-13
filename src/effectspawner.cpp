@@ -144,7 +144,7 @@ void cExplosionManager::Initialise()
 
 	m_rockMapped = 0;
 	if (m_pElements == 0) {
-		static sInitGeneralMobile ExplosionObjectGM(sInitCObject(sObjectFlags(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Explosion Object"), &String24(g_unk0x553888)),
+		static sInitGeneralMobile ExplosionObjectGM(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Explosion Object"), &String24(g_unk0x553888)),
 			sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 2.0f, 0.8f, 0),
 				1000.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 			"game data\\common\\effects\\explosions\\models\\rock.md2", 0, 0, 0);
@@ -198,7 +198,7 @@ void cExplosionManager::Initialise()
 			sprintf(FUN_inline_Str(ExplosionObjectGM.m_head.m_name), "Explosion Boulder %d", i);
 			item->m_host = new cBoulderObject(8, (sGeneralMobileDesc*) &ExplosionObjectGM);
 			FUN_inline_Host(item)->InitialiseObject();
-			sObjectFlags& flags = FUN_inline_Host(item)->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+			cObjectControl& flags = FUN_inline_Host(item)->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			flags.FUN_inline_Or(0x400000);
 			item->ToggleDebrisObject(0);
 

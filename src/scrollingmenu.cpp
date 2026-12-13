@@ -1206,7 +1206,7 @@ void cScrollingMenu::InitIconObjects()
 {
 	if (m_hasObjects) {
 		sPlacementDesc placement(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0);
-		sInitGeneralStatic desc(sInitCObject(sObjectFlags(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)), placement,
+		sInitGeneralStatic desc(sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)), placement,
 			sFileName("Game Data\\Objects\\bricks\\square\\1X1 red.MD2"));
 
 		cObject** object = m_objects;
@@ -1214,7 +1214,7 @@ void cScrollingMenu::InitIconObjects()
 		for (i = 0x32; i != 0; i--) {
 			*object = new cGeneralStatic(9, (sObjectDesc*) &desc);
 			(*object)->InitialiseObject();
-			sObjectFlags& flags = (*object)->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+			cObjectControl& flags = (*object)->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			flags.FUN_inline_Or(0x400000);
 			object++;
 		}

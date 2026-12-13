@@ -8,7 +8,7 @@
 
 // Flags 2 / 0x10 of cObject::m_flags, as tested here and in 0x4e67c0 (an inline cObject accessor
 // in the original, judging by the address arithmetic).
-inline unsigned int FUN_inline_ObjectFrozen(const sObjectFlags* p_flags)
+inline unsigned int FUN_inline_ObjectFrozen(const cObjectControl* p_flags)
 {
 	return ((p_flags->FUN_inline_Bits() >> 3) & 2) | (p_flags->FUN_inline_Bits() & 2);
 }

@@ -12,8 +12,10 @@
 // It is an inline header ctor (PS2 multidef): called out of line from 0x403fd0 0x4297d0 0x4409a0 0x451d80
 // 0x46a940 0x47c090 0x4ce3c0 0x4cfe60 0x4f6f70 0x4fdd30 in the original, expanded elsewhere. Several of those
 // callers expand it in our build because their own later inline sites are still missing (ipad3 expected drops).
+// The ten-argument ctor is its only constructor (PS2: one out-of-line copy, 94 call sites, all passing the ten
+// constants); every object description head builds its flags with it (op61). Member set and names: PS2 DWARF.
 // SIZE 0x04
-struct sObjectFlags {
+struct cObjectControl {
 	unsigned int FUN_inline_Bits() const { return *(const unsigned int*) this; } // the whole word (clouds.h)
 	unsigned int& FUN_inline_BitsRef() { return *(unsigned int*) this; } // the word as an lvalue (raw RMW code)
 	void FUN_inline_SetBits(unsigned int p_bits) { *(unsigned int*) this = p_bits; }
@@ -57,41 +59,41 @@ struct sObjectFlags {
 			}
 		}
 	}
-	sObjectFlags(int p_a, int p_b, int p_c, int p_d, unsigned char p_e, int p_f, unsigned char p_g, int p_h, int p_i, int p_j);
+	cObjectControl(int p_PhysicsSleep, int p_RenderSleep, int p_UpdateSleep, int p_NeedsIniting, unsigned char p_LayerNumber, int p_EditorSleepAll, unsigned char p_AIData, int p_NoAutoDelete, int p_MemAlloced, int p_NoRenderInterp);
 
-	unsigned int m_bit0 : 1;
-	unsigned int m_bit1 : 1;
-	unsigned int m_bit2 : 1;
-	unsigned int m_bit3 : 1; // visible
-	unsigned int m_bit4 : 1;
-	unsigned int m_bits5 : 8;
-	unsigned int m_bits13 : 8;
-	unsigned int m_bit21 : 1;
-	unsigned int m_bit22 : 1;
-	unsigned int m_bit23 : 1;
-	unsigned int m_bit24 : 1;
-	unsigned int m_bit25 : 1;
-	unsigned int m_bits26 : 2; // PS2 EyeCandyness
-	unsigned int m_bits28 : 4; // PS2 Padding
+	unsigned int NeedsIniting : 1;
+	unsigned int PhysicsSleep : 1;
+	unsigned int UpdateSleep : 1;
+	unsigned int RenderSleep : 1; // visible
+	unsigned int EditorSleepAll : 1;
+	unsigned int LayerNumber : 8;
+	unsigned int AIData : 8;
+	unsigned int FixedToTerrain : 1;
+	unsigned int NoAutoDelete : 1;
+	unsigned int MemAlloced : 1;
+	unsigned int StripInGame : 1;
+	unsigned int NoRenderInterp : 1;
+	unsigned int EyeCandyness : 2;
+	unsigned int Padding : 4;
 };
 
 // FUNCTION: LEGORACERS2 0x404150
-inline sObjectFlags::sObjectFlags(int p_a, int p_b, int p_c, int p_d, unsigned char p_e, int p_f, unsigned char p_g, int p_h, int p_i, int p_j)
+inline cObjectControl::cObjectControl(int p_PhysicsSleep, int p_RenderSleep, int p_UpdateSleep, int p_NeedsIniting, unsigned char p_LayerNumber, int p_EditorSleepAll, unsigned char p_AIData, int p_NoAutoDelete, int p_MemAlloced, int p_NoRenderInterp)
 {
-	m_bit0 = p_d;
-	m_bit1 = p_a;
-	m_bit2 = p_c;
-	m_bit3 = p_b;
-	m_bit4 = p_f;
-	m_bits5 = p_e;
-	m_bits13 = p_g;
-	m_bit21 = 0;
-	m_bit22 = p_h;
-	m_bit23 = p_i;
-	m_bit24 = 0;
-	m_bit25 = p_j;
-	m_bits26 = 0;
-	m_bits28 = 0;
+	NeedsIniting = p_NeedsIniting;
+	PhysicsSleep = p_PhysicsSleep;
+	UpdateSleep = p_UpdateSleep;
+	RenderSleep = p_RenderSleep;
+	EditorSleepAll = p_EditorSleepAll;
+	LayerNumber = p_LayerNumber;
+	AIData = p_AIData;
+	FixedToTerrain = 0;
+	NoAutoDelete = p_NoAutoDelete;
+	MemAlloced = p_MemAlloced;
+	StripInGame = 0;
+	NoRenderInterp = p_NoRenderInterp;
+	EyeCandyness = 0;
+	Padding = 0;
 }
 
 // PS2 sInitCObject (multidef = inline; out-of-line PS2 copy in Weapon Slizer.cpp): the head of an object
@@ -99,12 +101,12 @@ inline sObjectFlags::sObjectFlags(int p_a, int p_b, int p_c, int p_d, unsigned c
 // SIZE 0x34
 struct sInitCObject {
 	// FUNCTION: LEGORACERS2 0x4041e0
-	sInitCObject(const sObjectFlags& p_state, const String24* p_name, const String24* p_parentName)
+	sInitCObject(const cObjectControl& p_state, const String24* p_name, const String24* p_parentName)
 		: m_flags(p_state), m_name(*p_name), m_parentName(*p_parentName)
 	{
 	}
 
-	sObjectFlags m_flags;   // 0x00 State
+	cObjectControl m_flags;   // 0x00 State
 	String24 m_name;         // 0x04 ObjName
 	String24 m_parentName;   // 0x1c ParentName
 };

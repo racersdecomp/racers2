@@ -13,7 +13,7 @@ class cLegoBrickObject;
 // IMPLICIT-BYVAL-CTOR, notes/workers/fxi1.md). So their out-of-line copies are emitted in this unit,
 // right after CreateALegoBrick (0x404100 - 0x404260), and other units call them too.
 
-// sObjectDesc::m_flags: sObjectFlags (objflags.h; constructor 0x404150 in carbuilderwheel.cpp).
+// sObjectDesc::m_flags: cObjectControl (objflags.h; constructor 0x404150 in carbuilderwheel.cpp).
 
 // The first 0x34 bytes of an sObjectDesc.
 // SIZE 0x34

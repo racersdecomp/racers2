@@ -784,7 +784,7 @@ cTextBoxManager::~cTextBoxManager()
 void cTextBoxManager::InitialiseObject()
 {
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
-		sInitCObject tmp(sObjectFlags(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
+		sInitCObject tmp(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
 		sInitCObject desc = tmp;
 		{
 			char buffer[0x18];
@@ -793,8 +793,8 @@ void cTextBoxManager::InitialiseObject()
 		}
 		m_boxes[0] = new cTextBox((sObjectDesc*) &desc);
 		m_boxes[0]->InitialiseObject();
-		sObjectFlags* boxFlags = &m_boxes[0]->m_flags;
-		boxFlags->m_bit22 = 1;
+		cObjectControl* boxFlags = &m_boxes[0]->m_flags;
+		boxFlags->NoAutoDelete = 1;
 	}
 	cObject::InitialiseObject();
 }

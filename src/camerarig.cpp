@@ -46,7 +46,7 @@ cScriptActor::cScriptActor() : m_owner(0), m_mode(0), m_nameA(), m_faceTexturesR
 
 struct sRigCameraDesc : public sInitCObject {
 	sRigCameraDesc()
-		: sInitCObject(sObjectFlags(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+		: sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
 		  m_splineName(g_unk0x553888), m_targetName(g_unk0x553888)
 	{
 	}
@@ -72,7 +72,7 @@ void cScriptActor::Initialise()
 	cSplineSkeleton* camera = new cSplineSkeleton((sSplineSkeletonDesc*) &desc);
 	m_camera = (cUnk0x4d62b0*) camera;
 	camera->InitialiseObject();
-	camera->m_flags.m_bit22 = 1;
+	camera->m_flags.NoAutoDelete = 1;
 	// Through a pointer to the field: the original reloads m_flags after this store (may-alias edge).
 	unsigned int* state = &((cUnk0x4d62b0*) camera)->m_unk0x9c;
 	*state &= ~2;

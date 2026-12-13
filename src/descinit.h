@@ -32,7 +32,7 @@ struct sDescQuat : public Quaternion {
 // the scale vector at 0x60.
 // SIZE 0x38
 
-// The mobile flags word (description + 0xec), like sObjectFlags: a bit-field constructor and a whole-word one.
+// The mobile flags word (description + 0xec), like cObjectControl: a bit-field constructor and a whole-word one.
 // A description built with the bit form gets the read-modify-write sequence of the original (0x44e6b0:
 // `and al,0xfe; xor eax,1; and al,0xfd; and eax,3`; 0x489090 the same without the xor); the word form is one
 // store (0x44e4c0 `mov [desc+0xec], 1`, the body / weapon / brick / wheel descriptions).

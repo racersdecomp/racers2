@@ -333,7 +333,7 @@ void cCarBuilderManager::Initialise(cFont* p_font, int p_player)
 	LoadWheelModels();
 
 	// A named head (top-level &String24 arguments are built right to left: parent first; lint3).
-	sInitCObject head(sObjectFlags(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
+	sInitCObject head(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
 	sCarBuilderDesc desc(
 		head,
 		m_unk0x00, *(Vector*) &CarBuilderCarPosition, *(sBrickCell*) &CarBuilderGridSize, *(sBrickCell*) &CarBuilderGridCentre

@@ -17,7 +17,7 @@ extern char g_unk0x553888[]; // 0x80 bytes, empty name
 // SIZE 0x1d4
 struct sWaterSheetDesc : public sInitCObject {
 	sWaterSheetDesc()
-		: sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888))
+		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888))
 	{
 	}
 

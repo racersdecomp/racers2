@@ -136,7 +136,7 @@ void cLapTimerManager::InitialiseObject()
 		char name[16];
 		m_pool = (float*) cMemorySystem::GetMemorySys()->GetMemory(0x1e0, "LapTimesMemStore");
 
-		sInitCObject header(sObjectFlags(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24(g_unk0x553888), &m_name);
+		sInitCObject header(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24(g_unk0x553888), &m_name);
 		sLapTimerDesc desc(header);
 		desc.m_maxLaps = 0;
 		desc.m_maxBest = 0;
@@ -145,7 +145,7 @@ void cLapTimerManager::InitialiseObject()
 			sprintf(name, "Lap Timer %d", i);
 			desc.m_header.m_name = String24(name);
 			m_timers[i] = new cLapTimer((sObjectDesc*) &desc);
-			m_timers[i]->m_flags.m_bit22 = 1;
+			m_timers[i]->m_flags.NoAutoDelete = 1;
 		}
 	}
 

@@ -16,7 +16,7 @@ extern char g_unk0x553888[];
 // SIZE 0x7c
 struct sWaterFallDesc : public sInitCObject {
 	sWaterFallDesc()
-		: sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888))
+		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888))
 	{
 	}
 
@@ -117,7 +117,7 @@ public:
 // SIZE 0xa0
 struct sSteamPointDesc : public sInitCObject {
 	sSteamPointDesc()
-		: sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888))
+		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888))
 	{
 	}
 

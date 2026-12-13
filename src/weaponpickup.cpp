@@ -22,12 +22,12 @@ const float cWeaponPickup::m_SpawnTime = 2.0f;
 const float cWeaponPickup::m_WaitTime = 10.0f;
 
 // Show/hide flag handling used on the pickup and on its child object.
-inline void FUN_inline_SetShown(sObjectFlags* p_flags)
+inline void FUN_inline_SetShown(cObjectControl* p_flags)
 {
 	p_flags->FUN_inline_SetFlagNotify(8);
 }
 
-inline void FUN_inline_SetHidden(sObjectFlags* p_flags)
+inline void FUN_inline_SetHidden(cObjectControl* p_flags)
 {
 	p_flags->FUN_inline_ClearFlagNotify(8);
 }
@@ -39,7 +39,7 @@ inline void FUN_inline_SetHidden(sObjectFlags* p_flags)
 extern cRegisterWeaponPickup g_weaponPickupFactory;
 
 // GLOBAL: LEGORACERS2 0x575920
-sInitGeneralMobile MyInitSpinBrickGM = sInitGeneralMobile(sInitCObject(sObjectFlags(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("PowerupBrick"), &String24(g_unk0x553888)),
+sInitGeneralMobile MyInitSpinBrickGM = sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("PowerupBrick"), &String24(g_unk0x553888)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sDescFileName("game data\\common\\models\\pickups\\yellow_brick.md2"), 0, 0, 0);
@@ -71,7 +71,7 @@ void cWeaponPickup::InitialiseObject()
 	int zero = 0;
 	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
 		m_child = new cGeneralMobile(8, (sGeneralMobileDesc*) &MyInitSpinBrickGM);
-		m_child->m_flags.m_bit22 = 1;
+		m_child->m_flags.NoAutoDelete = 1;
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		static String24 s_name = String24("Rev");
 		static sFileName s_file = sFileName("Game Data\\sounds\\common\\weppick.vag");

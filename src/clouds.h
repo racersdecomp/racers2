@@ -10,7 +10,7 @@
 // Unit 0x46a920 - 0x46b2f0: the sky clouds object, registered with the object factory as
 // "cClouds" (string at 0x546fbc).
 
-// The description's flag word: sObjectFlags (objflags.h; constructor 0x404150).
+// The description's flag word: cObjectControl (objflags.h; constructor 0x404150).
 
 // One vertex of a cloud quad: position, colour and one texture coordinate pair (the pair sits in
 // a one-element array, which is why the constructor goes through the vector constructor iterator).
@@ -70,7 +70,7 @@ struct sCloud {
 // SIZE 0x180
 struct sCloudsDesc : public sInitCObject {
 	sCloudsDesc()
-		: sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888))
+		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888))
 	{
 	}
 

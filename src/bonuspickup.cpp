@@ -58,7 +58,7 @@ cBonusPickup::~cBonusPickup()
 }
 
 // GLOBAL: LEGORACERS2 0x5780e0
-sInitGeneralMobile myGenMobInit = sInitGeneralMobile(sInitCObject(sObjectFlags(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+sInitGeneralMobile myGenMobInit = sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sDescFileName(g_unk0x553888), 0, 0, 0);
@@ -72,7 +72,7 @@ void cBonusPickup::InitialiseObject()
 
 		cGeneralMobile* child = new cGeneralMobile(8, (sGeneralMobileDesc*) &myGenMobInit);
 		m_unk0x184 = child;
-		child->m_flags.m_bit22 = 1;
+		child->m_flags.NoAutoDelete = 1;
 
 		Vector tmp = *GetPos();
 		tmp.m_y += 0.5f;

@@ -241,12 +241,12 @@ void cSecondaryManager::InitialiseObject()
 	m_pMouseControl = new cGfObj7c;
 	m_pMouseControl->Initialise();
 
-	sInitCObject camHead(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
+	sInitCObject camHead(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
 	sGmCameraDesc desc(camHead, sViewport(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
 	m_pCamera = new cCamera((sCameraDesc*) &desc);
 	m_pCamera->InitialiseObject();
-	sObjectFlags* flags = &m_pCamera->m_flags;
-	flags->m_bit22 = 1;
+	cObjectControl* flags = &m_pCamera->m_flags;
+	flags->NoAutoDelete = 1;
 	m_pCamera->m_bViewObjects = 0;
 
 	for (int i = 0; i < 0x2e; i++) {
@@ -1637,11 +1637,11 @@ struct sGfLightDesc {
 	Vector m_direction;        // 0x64
 };
 
-// The ambient light's description (sAmbientLightDesc layout), flags from an sObjectFlags temporary
+// The ambient light's description (sAmbientLightDesc layout), flags from an cObjectControl temporary
 // and a 4-byte colour built byte by byte.
 struct sGfAmbientLightDesc : public sInitCObject {
 	sGfAmbientLightDesc(cRGBA p_colour)
-		: sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
 		  m_colour(p_colour)
 	{
 	}
@@ -1689,13 +1689,13 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	progress->Update(0);
 
 	// The three cameras.
-	sInitCObject camHead(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
+	sInitCObject camHead(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
 	sGmCameraDesc desc(camHead, sViewport(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
 	for (i = 0; i < 3; i++) {
 		m_pCamera3D[i] = new cCamera((sCameraDesc*) &desc);
 		m_pCamera3D[i]->InitialiseObject();
-		sObjectFlags& flags = m_pCamera3D[i]->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		flags.m_bit22 = 1;
+		cObjectControl& flags = m_pCamera3D[i]->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+		flags.NoAutoDelete = 1;
 		m_pCamera3D[i]->m_viewOverlaysType = -1;
 		m_pCamera3D[i]->m_cameraIsActive = 0;
 		m_pCamera3D[i]->m_variableAspect = 0;
@@ -1754,7 +1754,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 		}
 	}
 
-	sInitLegoUniqueBlocks bricks(sInitCObject(sObjectFlags(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)));
+	sInitLegoUniqueBlocks bricks(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)));
 	*(sFileName*) bricks.m_name0x60 = UniqueBrickNamesFile;
 	*(sFileName*) bricks.m_name0xe0 = *nameC;
 	*(sFileName*) bricks.m_name0x160 = *nameD;

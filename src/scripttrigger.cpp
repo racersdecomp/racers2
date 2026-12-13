@@ -27,7 +27,7 @@ cScriptTrigger::cScriptTrigger(sScriptTriggerDesc* p_desc)
 	if (flags->m_bit3 != off) {
 		flags->m_bit3 = off;
 		if (!flags->m_bit3) {
-			m_flags.m_bit25 = 1;
+			m_flags.NoRenderInterp = 1;
 		}
 	}
 
@@ -63,7 +63,7 @@ void cScriptTrigger::InitialiseObject()
 	if (flags->m_bit3 != off) {
 		flags->m_bit3 = off;
 		if (!flags->m_bit3) {
-			m_flags.m_bit25 = 1;
+			m_flags.NoRenderInterp = 1;
 		}
 	}
 

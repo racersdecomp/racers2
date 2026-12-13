@@ -483,7 +483,7 @@ void cLegoWorld::InitialiseGameObjects(float p_from, float p_to)
 		for (int n = m_numObjects; n > 0; n--, objects++) {
 			cObject* object = *objects;
 
-			if (mask.IsLayerOn(object->m_flags.m_bits5)) {
+			if (mask.IsLayerOn(object->m_flags.LayerNumber)) {
 				object->InitialiseObject();
 				pos += step;
 				progress->FUN_00502a10(pos);
@@ -516,7 +516,7 @@ void cLegoWorld::ShutdownGameObjects()
 		for (int n = m_numObjects; n > 0; n--, objects--) {
 			cObject* object = *objects;
 
-			if (mask.IsLayerOn(object->m_flags.m_bits5)) {
+			if (mask.IsLayerOn(object->m_flags.LayerNumber)) {
 				object->ShutDownObject();
 			}
 		}
