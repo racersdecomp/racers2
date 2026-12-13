@@ -266,7 +266,8 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 					}
 					else {
 						FUN_004fc680((cUnk0x4fc580Body*) a, (sUnk0x4fc580Contact*) c);
-						bodyA.m_unk0x10 *= b->m_coR;
+						float coR = b->m_coR;
+						bodyA.m_unk0x10 *= coR;
 						FUN_004fc050(&bodyA, (sUnk0x4fc050Contact*) c);
 						a->CollisionCallBack((cCollisionInfo*) c, *(cPhysicsCollInfo*) &bodyA);
 					}
