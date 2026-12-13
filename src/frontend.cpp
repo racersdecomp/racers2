@@ -1256,7 +1256,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		if (slider != 0) {
 			static String24 s_modeNames[50];
 			cSecondaryManager* flow = gTheGameManager.m_pSecondaryManager;
-			int count = flow->m_unk0x4bc;
+			int count = flow->m_numAvailableScreenReses;
 			if (count > 1) {
 				int modeIndex;
 				for (modeIndex = 0; modeIndex < count; modeIndex++) {
@@ -3399,7 +3399,7 @@ void cMenuManager::SaveMenuData()
 			gpGameData->m_unk0x214 = c;
 			gpRenderer->SetOptions(gpGameData->m_unk0x20c, gpGameData->m_unk0x210, gpGameData->m_unk0x214);
 		}
-		int count = gTheGameManager.m_pSecondaryManager->m_unk0x4bc;
+		int count = gTheGameManager.m_pSecondaryManager->m_numAvailableScreenReses;
 		if (count > 1) {
 			int index = FloatToInt(GetSliderValue(3) * (count - 1));
 			sDisplayMode* entry = &gTheGameManager.m_pSecondaryManager->m_unk0x264[index];

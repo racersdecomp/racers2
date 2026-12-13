@@ -330,7 +330,7 @@ int cEventList::ProcessStateSparkyMenu(float p_time)
 {
 	UpdateActors(p_time);
 	cSecondaryManager* manager = FUN_inline_Unk554470();
-	if (manager->m_secState != 2 && manager->m_secState != 3 && manager->m_secState != 4) {
+	if (manager->m_secState != tSSMenu && manager->m_secState != tSSLoad && manager->m_secState != tSSSave) {
 		m_state = 2;
 	}
 

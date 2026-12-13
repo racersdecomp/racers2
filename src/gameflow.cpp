@@ -177,7 +177,7 @@ cSecondaryManager::cSecondaryManager(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_secState(tSSSleep), m_loadSaveState(tSecLSInactive), m_bootState(tSecBSInactive), m_frontEndStarted(0), m_pUniqueBlocksManager(0),
 	  m_pControls(0), m_pMouseControl(0), m_miniFigKey(-1), m_ambLightKey(-1), m_pMiniFig(0), m_pAmbLight(0),
 	  m_pCheatDetector(0), m_loadSaveAborted(0), m_memoryCardSlot(1), m_formatAskCounter(0), m_interrogateCounter(0), m_newFileCreated(0),
-	  m_memCard1NotPresent(0), m_unk0x4bc(0), m_unk0x4c0(0), m_pCDCheckStrings(2), m_unk0x4d0(0)
+	  m_memCard1NotPresent(0), m_numAvailableScreenReses(0), m_cdCheckActive(0), m_keyboardLayoutLanguage(tLanguageEnglish), m_pLanguageStringsBuffer(0)
 {
 	int i;
 	for (i = 0; i < 0x2e; i++) {
@@ -204,11 +204,11 @@ cSecondaryManager::cSecondaryManager(sObjectDesc* p_desc)
 	}
 
 	for (i = 0; i < 2; i++) {
-		m_numAvailableScreenReses[i] = 0;
+		m_pCDCheckStrings[i] = 0;
 	}
 
 	for (i = 0; i < 9; i++) {
-		m_keyboardLayoutLanguage[i] = 0;
+		m_pLanguageStrings[i] = 0;
 	}
 }
 
@@ -1897,18 +1897,18 @@ void cSecondaryManager::FinishFrontEnd(int p_a)
 // FUNCTION: LEGORACERS2 0x42a550
 void cSecondaryManager::LoadLanguageStrings()
 {
-	if (m_unk0x4d0 == 0) {
+	if (m_pLanguageStringsBuffer == 0) {
 		sFileName path;
-		m_unk0x4d0 = cMemorySystem::GetMemorySys()->GetMemory(960000, "Language strings store");
+		m_pLanguageStringsBuffer = cMemorySystem::GetMemorySys()->GetMemory(960000, "Language strings store");
 		unsigned int mask = 8;
 		if (cApplication::GetApp()->IsNTSCBuild() == 0) {
 			mask = 0xfffffff7;
 		}
 
-		char* data = (char*) m_unk0x4d0;
+		char* data = (char*) m_pLanguageStringsBuffer;
 		for (int i = 0; i < 9; i++) {
 			if (!(mask & (1 << i))) {
-				m_keyboardLayoutLanguage[i] = 0;
+				m_pLanguageStrings[i] = 0;
 			}
 			else {
 				sprintf(path.m_name, "%s.%s", (const char*) &LocalisationFileRootName, LocalisationFileExtensions[i]);
@@ -1916,7 +1916,7 @@ void cSecondaryManager::LoadLanguageStrings()
 				int size = file.Size();
 				file.Read(data, size, 1);
 				file.CloseFile();
-				m_keyboardLayoutLanguage[i] = data;
+				m_pLanguageStrings[i] = data;
 				data += 120000;
 			}
 		}
@@ -1926,15 +1926,15 @@ void cSecondaryManager::LoadLanguageStrings()
 // FUNCTION: LEGORACERS2 0x42a660
 void cSecondaryManager::DestroyLanguageStrings()
 {
-	if (m_unk0x4d0) {
+	if (m_pLanguageStringsBuffer) {
 		for (int i = 8; i >= 0; i--) {
-			m_keyboardLayoutLanguage[i] = 0;
+			m_pLanguageStrings[i] = 0;
 		}
 
-		if (m_unk0x4d0) {
+		if (m_pLanguageStringsBuffer) {
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
-			mm->FreeMemory(m_unk0x4d0);
-			m_unk0x4d0 = 0;
+			mm->FreeMemory(m_pLanguageStringsBuffer);
+			m_pLanguageStringsBuffer = 0;
 		}
 	}
 }
@@ -1943,7 +1943,7 @@ void cSecondaryManager::DestroyLanguageStrings()
 void cSecondaryManager::SetNewLanguage(int p_index)
 {
 	void* data = 0;
-	if (m_frontEndStarted == 0 || (data = m_keyboardLayoutLanguage[p_index]) != 0) {
+	if (m_frontEndStarted == 0 || (data = m_pLanguageStrings[p_index]) != 0) {
 		g_unk0x679b70->LoadLocalisationFile(p_index, data, 0x10);
 		GfSave()->SetDefaultPlayerNames();
 	}
@@ -2030,7 +2030,7 @@ void cSecondaryManager::RequestExitGame()
 // FUNCTION: LEGORACERS2 0x42a870
 void cSecondaryManager::FindAndStoreAvailableScreenReses()
 {
-	m_unk0x4bc = 0;
+	m_numAvailableScreenReses = 0;
 	int count = gpRenderer->GetNumScreenResolutions();
 	for (int index = 0; index < count; index++) {
 		sDisplayMode mode;
@@ -2051,13 +2051,13 @@ void cSecondaryManager::FindAndStoreAvailableScreenReses()
 			(mode.m_width == 0x400 && mode.m_height == 0x300) ||
 			(!slow && ((mode.m_width == 0x500 && mode.m_height == 0x400) || (mode.m_width == 0x640 && mode.m_height == 0x4b0)))) {
 			int after = 1;
-			if (m_unk0x4bc >= 0x32 && m_unk0x264[0].m_width < 0x280) {
+			if (m_numAvailableScreenReses >= 0x32 && m_unk0x264[0].m_width < 0x280) {
 				after = 0;
 			}
 
 			int found = 0;
 			int j;
-			for (j = 0; j < m_unk0x4bc; j++) {
+			for (j = 0; j < m_numAvailableScreenReses; j++) {
 				sDisplayMode* entry = &m_unk0x264[j];
 				if (mode.m_width == entry->m_width && mode.m_height == entry->m_height && mode.m_bpp == entry->m_bpp) {
 					found = 1;
@@ -2085,7 +2085,7 @@ void cSecondaryManager::FindAndStoreAvailableScreenReses()
 				int step;
 				int moves;
 				if (after) {
-					int n = m_unk0x4bc;
+					int n = m_numAvailableScreenReses;
 					if (n >= 0x32) {
 						n = 0x31;
 					}
@@ -2109,8 +2109,8 @@ void cSecondaryManager::FindAndStoreAvailableScreenReses()
 				}
 
 				m_unk0x264[j] = mode;
-				if (++m_unk0x4bc > 0x32) {
-					m_unk0x4bc = 0x32;
+				if (++m_numAvailableScreenReses > 0x32) {
+					m_numAvailableScreenReses = 0x32;
 				}
 			}
 		}
@@ -2129,7 +2129,7 @@ void cSecondaryManager::FindKeyboardLayoutType()
 {
 	CHAR name[12];
 
-	m_pCDCheckStrings = 2;
+	m_keyboardLayoutLanguage = tLanguageEnglish;
 	if (GetKeyboardLayoutNameA(name)) {
 		unsigned int value = 0;
 		char* cursor = name;
@@ -2157,34 +2157,34 @@ void cSecondaryManager::FindKeyboardLayoutType()
 
 		switch (value & 0x3ff) {
 		case 9:
-			m_pCDCheckStrings = ((value & 0xfc00) != 0x400) ? 2 : 3;
+			m_keyboardLayoutLanguage = ((value & 0xfc00) != 0x400) ? tLanguageEnglish : tLanguageAmerican;
 			return;
 		case 6:
-			m_pCDCheckStrings = 0;
+			m_keyboardLayoutLanguage = tLanguageDanish;
 			return;
 		case 0x13:
-			m_pCDCheckStrings = 1;
+			m_keyboardLayoutLanguage = tLanguageDutch;
 			return;
 		case 0xc:
-			m_pCDCheckStrings = 4;
+			m_keyboardLayoutLanguage = tLanguageFrench;
 			return;
 		case 7:
 		case 8:
-			m_pCDCheckStrings = 5;
+			m_keyboardLayoutLanguage = tLanguageGerman;
 			return;
 		case 0x10:
-			m_pCDCheckStrings = 6;
+			m_keyboardLayoutLanguage = tLanguageItalian;
 			return;
 		case 3:
 		case 10:
 		case 0x2d:
-			m_pCDCheckStrings = 7;
+			m_keyboardLayoutLanguage = tLanguageSpanish;
 			return;
 		case 0x1d:
-			m_pCDCheckStrings = 8;
+			m_keyboardLayoutLanguage = tLanguageSwedish;
 			return;
 		default:
-			m_pCDCheckStrings = 2;
+			m_keyboardLayoutLanguage = tLanguageEnglish;
 			break;
 		}
 	}
@@ -2197,7 +2197,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 		return 1;
 	}
 
-	if (m_unk0x4c0 != 0) {
+	if (m_cdCheckActive != 0) {
 		if (m_secState == tSSSleep) {
 			m_pControls->ReadSecondaryControllerData(-1);
 		}
@@ -2210,7 +2210,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 	int result = gTheGameManager.FUN_0040a6d0();
 	if (p_a) {
 		if (result) {
-			cTextString** texts = (cTextString**) m_numAvailableScreenReses;
+			cTextString** texts = (cTextString**) m_pCDCheckStrings;
 			for (int i = 0; i < 2; i++) {
 				if (texts[i]) {
 					texts[i]->Free();
@@ -2218,42 +2218,42 @@ int cSecondaryManager::DoCDCheck(int p_a)
 				}
 			}
 
-			m_unk0x4c0 = 0;
+			m_cdCheckActive = 0;
 		}
 		else {
-			if (m_numAvailableScreenReses[0] == 0) {
+			if (m_pCDCheckStrings[0] == 0) {
 				sTextStringProps desc;
 				desc.m_font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle];
 				desc.m_layer = 0xf;
-				m_numAvailableScreenReses[0] = (int) g_overlayManager.GetTextString(desc, -1);
-				m_numAvailableScreenReses[1] = (int) g_overlayManager.GetTextString(desc, -1);
+				m_pCDCheckStrings[0] = (int) g_overlayManager.GetTextString(desc, -1);
+				m_pCDCheckStrings[1] = (int) g_overlayManager.GetTextString(desc, -1);
 
 				float scale = 0.5f;
-				((cTextString*) m_numAvailableScreenReses[0])->SetScale(scale);
-				((cTextString*) m_numAvailableScreenReses[0])->SetText(0x39f, 9, 0);
-				float width0 = ((cTextString*) m_numAvailableScreenReses[0])->m_width;
+				((cTextString*) m_pCDCheckStrings[0])->SetScale(scale);
+				((cTextString*) m_pCDCheckStrings[0])->SetText(0x39f, 9, 0);
+				float width0 = ((cTextString*) m_pCDCheckStrings[0])->m_width;
 				if (width0 > 0.8f) {
 					scale = (0.8f / width0) * 0.5f;
 				}
 
-				((cTextString*) m_numAvailableScreenReses[0])->SetScale(scale);
-				((cTextString*) m_numAvailableScreenReses[0])->SetPosition(sVec2(0.5f, 0.45f), -1);
-				((cTextString*) m_numAvailableScreenReses[0])->SetText(0x39f, 9, 0);
+				((cTextString*) m_pCDCheckStrings[0])->SetScale(scale);
+				((cTextString*) m_pCDCheckStrings[0])->SetPosition(sVec2(0.5f, 0.45f), -1);
+				((cTextString*) m_pCDCheckStrings[0])->SetText(0x39f, 9, 0);
 
 				scale = 0.5f;
-				((cTextString*) m_numAvailableScreenReses[1])->SetScale(scale);
-				((cTextString*) m_numAvailableScreenReses[1])->SetText(0x2b, 9, 0);
-				float width1 = ((cTextString*) m_numAvailableScreenReses[1])->m_width;
+				((cTextString*) m_pCDCheckStrings[1])->SetScale(scale);
+				((cTextString*) m_pCDCheckStrings[1])->SetText(0x2b, 9, 0);
+				float width1 = ((cTextString*) m_pCDCheckStrings[1])->m_width;
 				if (width1 > 0.8f) {
 					scale = (0.8f / width1) * 0.5f;
 				}
 
-				((cTextString*) m_numAvailableScreenReses[1])->SetScale(scale);
-				((cTextString*) m_numAvailableScreenReses[1])->SetPosition(sVec2(0.5f, 0.52f), -1);
-				((cTextString*) m_numAvailableScreenReses[1])->SetText(0x2b, 9, 0);
+				((cTextString*) m_pCDCheckStrings[1])->SetScale(scale);
+				((cTextString*) m_pCDCheckStrings[1])->SetPosition(sVec2(0.5f, 0.52f), -1);
+				((cTextString*) m_pCDCheckStrings[1])->SetText(0x2b, 9, 0);
 			}
 
-			m_unk0x4c0 = 1;
+			m_cdCheckActive = 1;
 		}
 	}
 

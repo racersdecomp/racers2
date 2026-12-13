@@ -469,12 +469,12 @@ void cStoryManager::BonusVortexActivated(const cBonusVortex* p_obj)
 		gpGameData->m_unlocks.Merge(m_raceBits);
 		gpGameData->m_unlocks.UnlockAllTracksForUnlockedWorlds(1, 0);
 	}
-	int mode = gpRaceData->m_raceType;
-	if (mode == 7) {
+	eRaceType mode = gpRaceData->m_raceType;
+	if (mode == tRaceTypeFoyer) {
 		if (gTheGameManager.m_pFoyerManager->m_state == 1) {
 			gTheGameManager.m_pFoyerManager->GoToBonus(flag, p_obj->m_unk0xb4);
 		}
-	} else if (mode == 6) {
+	} else if (mode == tRaceTypeAdventureRace) {
 		gTheGameManager.m_pRaceManager->QuitRaceToBonus(flag);
 	}
 }

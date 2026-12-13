@@ -86,7 +86,7 @@ int cScriptTrigger::UpdateObject(float p_dt)
 {
 	int result = 0;
 	cTriggerManager* marker = cTriggerManager::Instance();
-	if (marker->m_unk0x58 != 0 && cEventList::m_bAnyScriptActive == 0 && FUN_inline_Unk554470()->m_secState == 9) {
+	if (marker->m_unk0x58 != 0 && cEventList::m_bAnyScriptActive == 0 && FUN_inline_Unk554470()->m_secState == tSSSleep) {
 		cTriggerPlayer* player = (cTriggerPlayer*) marker->m_unk0x5c;
 		int inside = 1;
 		if (player->m_unk0x68 != 1) {

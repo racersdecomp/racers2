@@ -2,6 +2,7 @@
 #define CONTROLCONFIG_H
 
 #include "inputdevice.h"
+#include "gamemanager.h" // eLanguageType
 
 #include "menuitems.h"
 #include "hudwidget.h"
@@ -112,7 +113,7 @@ struct sCtlInput {
 // View of the object at *0x554470 (cHudResources) members used here.
 struct sCtlResources {
 	char m_unk0x00[0x4cc];
-	int m_language; // 0x4cc
+	eLanguageType m_language; // 0x4cc PS2 m_KeyboardLayoutLanguage
 };
 
 // View of the object at *0x5544a8.

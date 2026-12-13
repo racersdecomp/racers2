@@ -471,12 +471,12 @@ public:
 	int m_memCardFull;                   // 0x254
 	int m_memCardCheckOK[3];                // 0x258
 	sDisplayMode m_unk0x264[0x32];    // 0x264
-	int m_unk0x4bc;                   // 0x4bc
-	int m_unk0x4c0;                   // 0x4c0
-	int m_numAvailableScreenReses[2];                // 0x4c4
-	int m_pCDCheckStrings;                   // 0x4cc
-	void* m_unk0x4d0;                 // 0x4d0
-	void* m_keyboardLayoutLanguage[9];              // 0x4d4
+	int m_numAvailableScreenReses;                   // 0x4bc
+	int m_cdCheckActive;                   // 0x4c0
+	int m_pCDCheckStrings[2];                // 0x4c4
+	eLanguageType m_keyboardLayoutLanguage; // 0x4cc PS2 m_KeyboardLayoutLanguage
+	void* m_pLanguageStringsBuffer;   // 0x4d0
+	void* m_pLanguageStrings[9];      // 0x4d4
 	const wchar_t* GetButtonString(const sLegoControllerMappings& p_mappings, int p_button); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
 };
 
