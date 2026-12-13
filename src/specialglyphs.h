@@ -12,17 +12,17 @@
 // class name follows the main checkout's overlay.h; the struct names are guesses.
 
 // SIZE 0x3c
-struct sSpecialGlyph {
-	wchar_t m_name[16];      // 0x00 the text that selects this glyph
+struct sSpecialCharIcon {
+	wchar_t m_code[16];      // 0x00 the text that selects this glyph
 	cTextureRect m_texture; // 0x20
-	float m_aspect;          // 0x34 width relative to the height
-	float m_size;            // 0x38 height relative to the font height
+	float m_aspectRatio;     // 0x34 width relative to the height
+	float m_scale;           // 0x38 height relative to the font height
 };
 
 // SIZE 0x40
-struct sSpecialString {
-	wchar_t m_name[16]; // 0x00 the text that is replaced
-	wchar_t m_text[16]; // 0x20 the replacement
+struct sSpecialCharString {
+	wchar_t m_code[16];   // 0x00 the text that is replaced
+	wchar_t m_string[16]; // 0x20 the replacement
 };
 
 struct sPlayerName;
@@ -31,39 +31,39 @@ struct sPlayerName;
 class cSpecialCharManager {
 public:
 	// Inline in 0x407250 (the Game Manager news it): the four fields are stored before the vptr.
-	cSpecialCharManager() : m_numGlyphs(0), m_numStrings(0), m_glyphStore(0), m_stringStore(0) {}
+	cSpecialCharManager() : m_numSpecialCharIcons(0), m_numSpecialCharStrings(0), m_glyphStore(0), m_stringStore(0) {}
 
 	virtual void Initialise();                                               // fill from the tables at 0x53fcf0 / 0x53fe10 (glyphtable.cpp)
 	virtual void ShutDown();                                               // reset and free
 	void LoadTextures();                                               // load the glyph textures
 	void UnloadTextures();                                               // release the glyph textures
 	void SetPlayerName(const sPlayerName& p_name, int p_index);             // set string p_index's replacement
-	void AddSpecialCharIcon(sSpecialGlyph* p_glyph);                         // add a glyph
+	void AddSpecialCharIcon(sSpecialCharIcon* p_glyph);                         // add a glyph
 	void SetNewSpecialCharIconTexture(int p_glyph, cTextureRect& p_texture);    // set its texture
 	int GetSpecialCharIconTextureIndex(int p_glyph);                                     // its texture
-	void AddSpecialCharString(sSpecialString* p_string);                       // add a string
-	void SetNewSpecialCharString(int p_index, sSpecialString* p_string);          // replace a string
+	void AddSpecialCharString(sSpecialCharString* p_string);                       // add a string
+	void SetNewSpecialCharString(int p_index, sSpecialCharString* p_string);          // replace a string
 	int FUN_004c4f30(const wchar_t* p_name, const wchar_t* p_text, int* p_length); // p_text starts with p_name
 	int IsCharASpecialCharIcon(wchar_t* p_text, int& p_length);            // any glyph at p_text
 	void SetSpecialCharOverlayInfo(int p_glyph, cTextString* p_text, sOverlayProps& p_quad, float& p_width);
 	float GetSpecialCharIconWidth(wchar_t* p_text, int& p_length, cFont* p_font); // width of the glyph at p_text
 	float GetSpecialCharIconWidth(int p_glyph, cFont* p_font);                    // glyph width
 	int GetSpecialCharIconIndex(wchar_t* p_text, int& p_length);            // glyph index or -1
-	sSpecialGlyph* GetSpecialCharIconCode(int p_glyph);
+	sSpecialCharIcon* GetSpecialCharIconCode(int p_glyph);
 	int IsCharASpecialCharString(wchar_t* p_text, int& p_length, wchar_t*& p_out); // expand a string
 
-	float FUN_inline_GlyphWidth(sSpecialGlyph* p_glyph, cFont* p_font)
+	float FUN_inline_GlyphWidth(sSpecialCharIcon* p_glyph, cFont* p_font)
 	{
-		return ((p_font->m_maxHeight * p_font->m_yScale) * p_glyph->m_size) * p_glyph->m_aspect;
+		return ((p_font->m_maxHeight * p_font->m_yScale) * p_glyph->m_scale) * p_glyph->m_aspectRatio;
 	}
 
 	// 0x00 vtable pointer
-	sSpecialGlyph* m_glyphs[20];    // 0x04
-	int m_numGlyphs;                // 0x54
-	sSpecialString* m_strings[16];  // 0x58
-	int m_numStrings;               // 0x98
-	sSpecialGlyph* m_glyphStore;    // 0x9c storage allocated by Initialise
-	sSpecialString* m_stringStore;  // 0xa0
+	sSpecialCharIcon* m_pSpecialCharIcons[20];    // 0x04
+	int m_numSpecialCharIcons;                // 0x54
+	sSpecialCharString* m_pSpecialCharStrings[16];  // 0x58
+	int m_numSpecialCharStrings;               // 0x98
+	sSpecialCharIcon* m_glyphStore;    // 0x9c storage allocated by Initialise
+	sSpecialCharString* m_stringStore;  // 0xa0
 	void CompareCodeWithString(unsigned short*, unsigned short*, int&); // PS2 (no PC body; return type assumed)
 	int IsCharASpecialCharIcon(unsigned short*, int&, cTextString*, sOverlayProps&, float&); // PS2 (no PC body; return type assumed)
 };
