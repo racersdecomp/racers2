@@ -16,7 +16,7 @@
 
 // FUNCTION: LEGORACERS2 0x4d73f0
 cSpinner::cSpinner(sObjectDesc* p_desc)
-	: cObject(13, p_desc, 0), m_axis(((sSpinnerDesc*) p_desc)->m_axis), m_speed(((sSpinnerDesc*) p_desc)->m_speed),
+	: cObject(tGeneralP4, p_desc, 0), m_axis(((sSpinnerDesc*) p_desc)->m_axis), m_speed(((sSpinnerDesc*) p_desc)->m_speed),
 	  m_direction(1), m_offset(0), m_basePos(0, 0, 0)
 {
 }

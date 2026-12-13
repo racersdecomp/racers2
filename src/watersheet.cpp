@@ -16,7 +16,7 @@
 // 0x4f8270 is the static initialiser of g_waterSheetFactory.
 
 // FUNCTION: LEGORACERS2 0x4f6f70
-cWaterSheet::cWaterSheet(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cWaterSheet::cWaterSheet(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
 {
 	m_desc = *(sWaterSheetDesc*) p_desc;
 	int detail = gpRenderer->m_detailLevel;

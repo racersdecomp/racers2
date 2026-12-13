@@ -13,12 +13,22 @@ class cModel;
 class cCollisionShell;
 typedef cCollisionShell cUnk0x4fa8f0;
 
+// PS2 eGeometryDetail (cDetailLevel::Type).
+enum eGeometryDetail {
+	tGeometryFirstLevel = 0,
+	tGeometrySubdivisionDetail = 0,
+	tGeometryNormalDetail = 1,
+	tGeometryReducedDetail = 2,
+	tGeometrySortedDetail = 3,
+	tGeometryNumLevels = 4
+};
+
 // SIZE 0x14
 struct sModelGroup {
 	sModelGroup();
 	void Delete();
 
-	int m_type;        // 0x00
+	eGeometryDetail m_type; // 0x00 PS2 cDetailLevel::Type
 	int m_maxEdgeLength;        // 0x04
 	int m_numMeshes;      // 0x08
 	Vector* m_pPositions;     // 0x0c per-mesh offsets
@@ -320,7 +330,7 @@ public:
 	{
 		m_numGroups = p_count;
 		m_groups = new sModelGroup[p_count];
-		m_groups[0].m_type = 1;
+		m_groups[0].m_type = tGeometryNormalDetail;
 	}
 	sModelGroup* GetGroups() { return m_groups; } // op63 (spline.cpp's file-local copy). UNSURE-NAME
 
@@ -387,15 +397,5 @@ public:
 
 extern cModelCache ModelTracker;
 
-
-// PS2 eGeometryDetail (cDetailLevel::Type).
-enum eGeometryDetail {
-	tGeometryFirstLevel = 0,
-	tGeometrySubdivisionDetail = 0,
-	tGeometryNormalDetail = 1,
-	tGeometryReducedDetail = 2,
-	tGeometrySortedDetail = 3,
-	tGeometryNumLevels = 4
-};
 
 #endif // MODEL_H

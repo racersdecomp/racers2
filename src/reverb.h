@@ -126,7 +126,7 @@ extern int gDefaultReverb; // reverb.cpp (PS2 name)
 // VTABLE: LEGORACERS2 0x5312a8
 class cReverbInit : public cObject {
 public:
-	cReverbInit(sObjectDesc* p_desc) : cObject(10, p_desc, 0) {}
+	cReverbInit(sObjectDesc* p_desc) : cObject(tGeneralP1, p_desc, 0) {}
 
 	// FUNCTION: LEGORACERS2 0x43dd60
 	void InitialiseObject()

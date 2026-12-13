@@ -23,7 +23,7 @@ sSoundDescInline g_unk0x572bf0 = sSoundDescInline("FFSND", g_unk0x548620, "nonam
 cTriggerManager* cTriggerManager::m_pInstance;
 
 // FUNCTION: LEGORACERS2 0x47e2f0
-cTriggerManager::cTriggerManager() : cObject(9, (sObjectDesc*) &g_unk0x572bb8, 0), m_active(0), m_time(0), m_phase(0)
+cTriggerManager::cTriggerManager() : cObject(tGeneral, (sObjectDesc*) &g_unk0x572bb8, 0), m_active(0), m_time(0), m_phase(0)
 {
 }
 

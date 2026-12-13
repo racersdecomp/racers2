@@ -46,7 +46,7 @@ extern cRegisterSunFlare g_sunFlareFactory;
 cObjectFactory* g_unk0x547248 = &g_sunFlareFactory;
 
 // FUNCTION: LEGORACERS2 0x46ebc0
-cSunFlare::cSunFlare(sObjectDesc* p_desc) : cObject(0xd, p_desc, 0)
+cSunFlare::cSunFlare(sObjectDesc* p_desc) : cObject(tGeneralP4, p_desc, 0)
 {
 	const Quaternion* q = (const Quaternion*) &p_desc->m_placement;
 	m_rot = *q;

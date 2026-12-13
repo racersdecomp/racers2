@@ -112,7 +112,7 @@ class cBrickManager : public cObject {
 public:
 	// INLINE (the only construction is in cCarBuilderManager::Initialise)
 	cBrickManager(sObjectDesc* p_desc)
-		: cObject(9, p_desc, 0), m_cellSize(0.4f), m_cellHeight(0.16f), m_worlds(((sCarBuilderDesc*) p_desc)->m_worlds),
+		: cObject(tGeneral, p_desc, 0), m_cellSize(0.4f), m_cellHeight(0.16f), m_worlds(((sCarBuilderDesc*) p_desc)->m_worlds),
 		  m_hasCar(0), m_origin(((sCarBuilderDesc*) p_desc)->m_origin), m_originCell(((sCarBuilderDesc*) p_desc)->m_cell),
 		  m_dims(((sCarBuilderDesc*) p_desc)->m_dims)
 	{

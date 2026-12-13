@@ -53,7 +53,7 @@ static const char* g_unk0x541b1c[3] = {"~~ACC", "~~BRK", "~~REV"};
 
 // FUNCTION: LEGORACERS2 0x437970
 cTextBox::cTextBox(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_active(0), m_speaker(-1), m_done(0), m_player(0), m_speed(1.0f), m_voice(0),
+	: cObject(tGeneral, p_desc, 0), m_active(0), m_speaker(-1), m_done(0), m_player(0), m_speed(1.0f), m_voice(0),
 	  m_variant(-1), m_voiceTime(0), m_text(0)
 {
 	for (int line = 0; line < 4; line++) {
@@ -768,7 +768,7 @@ cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int& p_last)
 }
 
 // FUNCTION: LEGORACERS2 0x438e50
-cTextBoxManager::cTextBoxManager(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cTextBoxManager::cTextBoxManager(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
 {
 	m_boxes[0] = 0;
 }

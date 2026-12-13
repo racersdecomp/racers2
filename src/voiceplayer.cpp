@@ -133,7 +133,7 @@ int g_unk0x543d38 = 1;
 
 // FUNCTION: LEGORACERS2 0x45f9e0
 cNPCTextManager::cNPCTextManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_manager(0), m_id(-1), m_unk0x6c(tTextBoxJibberFlagNormal)
+	: cObject(tGeneral, p_desc, 0), m_manager(0), m_id(-1), m_unk0x6c(tTextBoxJibberFlagNormal)
 {
 }
 

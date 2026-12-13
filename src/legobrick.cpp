@@ -121,7 +121,7 @@ void cDetachedBricksManager::FUN_0043eb10(cLegoCarBrick* p_brick)
 
 // FUNCTION: LEGORACERS2 0x43eb40
 cCarBrickManager::cCarBrickManager(sObjectDesc* p_desc)
-	: cObject(10, p_desc, 0), m_unk0x58(*(cLegoCar**) ((char*) p_desc + 0x38)), m_unk0x5c(*(sBrickList**) ((char*) p_desc + 0x34)), m_unk0x68(0), m_unk0x6c(0)
+	: cObject(tGeneralP1, p_desc, 0), m_unk0x58(*(cLegoCar**) ((char*) p_desc + 0x38)), m_unk0x5c(*(sBrickList**) ((char*) p_desc + 0x34)), m_unk0x68(0), m_unk0x6c(0)
 {
 }
 

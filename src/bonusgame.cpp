@@ -97,7 +97,7 @@ sInitCObject g_unk0x578218(BONUS_DESC_ARGS);
 
 // FUNCTION: LEGORACERS2 0x496700
 cBonusGameManager::cBonusGameManager()
-	: cObject(9, (sObjectDesc*) &g_unk0x578218, 0), m_bTexturesAreLoaded(0)
+	: cObject(tGeneral, (sObjectDesc*) &g_unk0x578218, 0), m_bTexturesAreLoaded(0)
 {
 }
 

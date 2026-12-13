@@ -746,7 +746,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 		int numGroups = m_numGroups;
 		m_groups = new sModelGroup[numGroups];
 		for (i = 0; i < numGroups; i++) {
-			m_groups[i].m_type = i + 1;
+			m_groups[i].m_type = (eGeometryDetail) (i + 1);
 		}
 
 		int group;
@@ -976,7 +976,7 @@ cModel& cModel::operator=(const cModel& p_other)
 	int count = m_numGroups;
 	m_groups = new sModelGroup[count];
 	for (i = 0; i < count; i++) {
-		m_groups[i].m_type = i + 1;
+		m_groups[i].m_type = (eGeometryDetail) (i + 1);
 	}
 
 	for (i = 0; i < m_numGroups; i++) {

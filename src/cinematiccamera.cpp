@@ -48,7 +48,7 @@ cObjectFactory* g_unk0x5435c0 = &g_cinematicTargetFactory;
 
 // FUNCTION: LEGORACERS2 0x45b2b0
 cCinematicCamera::cCinematicCamera(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_spline(0), m_trackSpline(0), m_unk0xa0(*(int*) &p_desc->m_placement.m_coF)
+	: cObject(tGeneral, p_desc, 0), m_spline(0), m_trackSpline(0), m_unk0xa0(*(int*) &p_desc->m_placement.m_coF)
 {
 	Matrix matrix;
 	const Quaternion& rot = p_desc->m_placement.m_rot; // UNSURE-REF: reference local reproduces original order; author intent unverified
@@ -160,7 +160,7 @@ float cCinematicCamera::GetTrackPosition(const Vector* p_pos)
 
 // FUNCTION: LEGORACERS2 0x45b6f0
 cCinematicTarget::cCinematicTarget(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_trackPosition(p_desc->m_placement.m_pos)
+	: cObject(tGeneral, p_desc, 0), m_trackPosition(p_desc->m_placement.m_pos)
 {
 	m_flags.FUN_inline_SetFlag(4);
 	m_flags.FUN_inline_SetFlagNotify(8);

@@ -66,7 +66,7 @@ cLegoRacer* cLegoRacer::m_CDMuteLastRacer;
 
 // FUNCTION: LEGORACERS2 0x4484b0
 cLegoRacer::cLegoRacer(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_unk0x58(((sAIObjectDesc*) p_desc)->m_unk0x34), m_unk0x5c(((sAIObjectDesc*) p_desc)->m_unk0x38),
+	: cObject(tGeneral, p_desc, 0), m_unk0x58(((sAIObjectDesc*) p_desc)->m_unk0x34), m_unk0x5c(((sAIObjectDesc*) p_desc)->m_unk0x38),
 	  m_unk0x64(((sAIObjectDesc*) p_desc)->m_unk0x3c), m_unk0x68(((sAIObjectDesc*) p_desc)->m_unk0x40),
 	  m_unk0x6c(((sAIObjectDesc*) p_desc)->m_unk0x40), m_unk0x70(0), m_unk0x74(((sAIObjectDesc*) p_desc)->m_unk0x50),
 	  m_unk0x78(((sAIObjectDesc*) p_desc)->m_unk0x54), m_unk0x7c(((sAIObjectDesc*) p_desc)->m_unk0x58), m_unk0x80(1),

@@ -74,7 +74,7 @@ const float g_unk0x53076c = 0.3f;
 
 // FUNCTION: LEGORACERS2 0x42dfa0
 cHUD::cHUD(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_hudState(HUDStateInactive), m_timer(0), m_manager(*(cHUDManager**) &p_desc->m_placement),
+	: cObject(tGeneral, p_desc, 0), m_hudState(HUDStateInactive), m_timer(0), m_manager(*(cHUDManager**) &p_desc->m_placement),
 	  m_pRacer(0), m_pCPObjectInfo(0), m_pCamera(0), pCPArrow(0), m_arrowTimer(0), m_arrowMode(0), m_arrowCPIndex(0),
 	  m_rageValue(0), m_weaponTimer(0), m_weaponCountDownTimer(0), m_weaponTimerCount(0), m_pSFXPowerSpin(0), m_weaponMode(-1)
 {
@@ -1998,7 +1998,7 @@ int cHUD::GetSTNDTHTextID(int p_place)
 
 // FUNCTION: LEGORACERS2 0x432e40
 cHUDManager::cHUDManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), HUDMode(*(eHUDMode*) &p_desc->m_placement)
+	: cObject(tGeneral, p_desc, 0), HUDMode(*(eHUDMode*) &p_desc->m_placement)
 {
 	for (int i = 0; i < 2; i++) {
 		pHUDs[i] = 0;

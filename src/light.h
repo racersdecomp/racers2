@@ -66,7 +66,7 @@ void FUN_004beef0(_D3DLIGHT8* p_light, cLightData* p_data); // fills a light fro
 class cDirectionalLight : public cObject, public cLightData {
 public:
 	cDirectionalLight(sObjectDesc* p_desc)
-		: cObject(9, p_desc, 0), cLightData((sLightDesc*) p_desc), m_direction(((sLightDesc*) p_desc)->m_unk0x64)
+		: cObject(tGeneral, p_desc, 0), cLightData((sLightDesc*) p_desc), m_direction(((sLightDesc*) p_desc)->m_unk0x64)
 	{
 		m_direction.Normalise();
 	}
@@ -106,7 +106,7 @@ inline cLightData::cLightData(const sLightInit* p_init)
 }
 
 inline cDirectionalLight::cDirectionalLight(sObjectDesc* p_desc, const sLightInit* p_init)
-	: cObject(9, p_desc, 0), cLightData(p_init), m_direction(p_init->m_direction)
+	: cObject(tGeneral, p_desc, 0), cLightData(p_init), m_direction(p_init->m_direction)
 {
 	m_direction.Normalise();
 }
@@ -115,7 +115,7 @@ inline cDirectionalLight::cDirectionalLight(sObjectDesc* p_desc, const sLightIni
 class cPointLight : public cObject, public cLightData {
 public:
 	cPointLight(sObjectDesc* p_desc)
-		: cObject(9, p_desc, 0), cLightData((sLightDesc*) p_desc), m_position(((sLightDesc*) p_desc)->m_unk0x64),
+		: cObject(tGeneral, p_desc, 0), cLightData((sLightDesc*) p_desc), m_position(((sLightDesc*) p_desc)->m_unk0x64),
 		  m_unk0xa0(((sLightDesc*) p_desc)->m_unk0x70)
 	{
 	}
@@ -131,7 +131,7 @@ public:
 class cSpotLight : public cObject, public cLightData {
 public:
 	cSpotLight(sObjectDesc* p_desc)
-		: cObject(9, p_desc, 0), cLightData((sLightDesc*) p_desc), m_position(((sLightDesc*) p_desc)->m_unk0x64),
+		: cObject(tGeneral, p_desc, 0), cLightData((sLightDesc*) p_desc), m_position(((sLightDesc*) p_desc)->m_unk0x64),
 		  m_direction(((sLightDesc*) p_desc)->m_unk0x80), m_unk0xac(((sLightDesc*) p_desc)->m_unk0x70),
 		  m_unk0xbc(((sLightDesc*) p_desc)->m_unk0x8c)
 	{
@@ -239,7 +239,7 @@ class cAmbientLight : public cObject {
 public:
 	void SetLightInfo(); // 0x4bedb0: the display's ambient colour from m_desc.m_colour
 	cAmbientLight(sObjectDesc* p_desc)
-		: cObject(9, p_desc, 0), m_desc(*(sAmbientLightDesc*) p_desc)
+		: cObject(tGeneral, p_desc, 0), m_desc(*(sAmbientLightDesc*) p_desc)
 	{
 	}
 

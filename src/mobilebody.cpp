@@ -485,7 +485,7 @@ void cMobilePhysics::SetAttachedQ(const Quaternion& p_rot)
 // cWorldProperties and its factory (formerly worldproperties.cpp): the original keeps them at the end of this unit
 // (0x4a7190..0x4a7200, .data 0x549bc0 after this unit's 0x549bb4; PS2 Rigid Physics).
 // FUNCTION: LEGORACERS2 0x4a7190
-cWorldProperties::cWorldProperties(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cWorldProperties::cWorldProperties(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
 {
 	cMobilePhysics::ChangeGravity(((sWorldPropertiesDesc*) p_desc)->m_gravity);
 }

@@ -344,7 +344,7 @@ int cLegoMiniFig::UpdateObject(float p_time)
 
 // FUNCTION: LEGORACERS2 0x44f450
 cLegoMiniFig::cLegoMiniFig(sMiniFigDesc& p_desc)
-	: cObject(10, (sObjectDesc*) &p_desc, 0), m_state(p_desc.m_unk0x38), m_unk0x5c((cLegoRacer*) p_desc.m_unk0x34),
+	: cObject(tGeneralP1, (sObjectDesc*) &p_desc, 0), m_state(p_desc.m_unk0x38), m_unk0x5c((cLegoRacer*) p_desc.m_unk0x34),
 	  m_unk0x70(p_desc.m_unk0x3c), m_unk0x74(p_desc.m_unk0x40), m_unk0x78(p_desc.m_unk0x44),
 	  m_unk0x7c(p_desc.m_unk0x48), m_unk0xa4(p_desc.m_unk0x4c)
 {

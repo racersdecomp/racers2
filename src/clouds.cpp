@@ -13,7 +13,7 @@
 
 // FUNCTION: LEGORACERS2 0x46a940
 cClouds::cClouds(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_clouds(0), m_tex0(-1), m_tex1(-1)
+	: cObject(tGeneral, p_desc, 0), m_clouds(0), m_tex0(-1), m_tex1(-1)
 {
 	float scale = 1.0f;
 	m_desc = *(sCloudsDesc*) p_desc;

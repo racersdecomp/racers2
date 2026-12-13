@@ -7,7 +7,7 @@
 
 // FUNCTION: LEGORACERS2 0x478110
 cLaserEffect::cLaserEffect(sLaserDesc* p_desc)
-	: cObject(9, p_desc, 0),
+	: cObject(tGeneral, p_desc, 0),
 	  m_start(p_desc->m_placement.m_pos),
 	  m_end(p_desc->m_placement.m_rot),
 	  m_unk0x8c(p_desc->m_placement.m_rot.m_w),

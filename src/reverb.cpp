@@ -14,7 +14,7 @@
 // pad4.md). notes/vc6_inlining.md.
 
 inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_pos(p_desc->m_placement.m_pos),
+	: cObject(tGeneral, p_desc, 0), m_pos(p_desc->m_placement.m_pos),
 	  m_unk0xa0(*(int*) &p_desc->m_placement.m_surfaceIndex),
 	  m_radiusSq(-1.0f)
 {
@@ -86,7 +86,7 @@ int gDefaultReverb = 1; // the default reverb effect
 
 // FUNCTION: LEGORACERS2 0x43ce00
 cReverbArea::cReverbArea(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_unk0x58(((sReverbAreaParams*) &p_desc->m_placement)->m_unk0x34),
+	: cObject(tGeneral, p_desc, 0), m_unk0x58(((sReverbAreaParams*) &p_desc->m_placement)->m_unk0x34),
 	  m_unk0x5c(((sReverbAreaParams*) &p_desc->m_placement)->m_unk0x38),
 	  m_effect(((sReverbAreaParams*) &p_desc->m_placement)->m_effect),
 	  m_unk0x64(((sReverbAreaParams*) &p_desc->m_placement)->m_unk0x40), m_numGateways(0)
@@ -244,7 +244,7 @@ int cReverbArea::IsCrossed(const Vector* p_start, const Vector* p_dir, const Vec
 }
 
 // FUNCTION: LEGORACERS2 0x43d720
-cReverbAreaManager::cReverbAreaManager(sObjectDesc* p_desc) : cObject(0xd, p_desc, 0)
+cReverbAreaManager::cReverbAreaManager(sObjectDesc* p_desc) : cObject(tGeneralP4, p_desc, 0)
 {
 	Reset();
 }

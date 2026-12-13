@@ -10,7 +10,7 @@
 // 0x4c5190 / 0x4c51a0: maths.h initialiser thunk (not annotated).
 
 // FUNCTION: LEGORACERS2 0x4c51b0
-cAnimMaster::cAnimMaster(cSkeleton* p_owner, unsigned char* p_animList) : cObject(7, 0, 0)
+cAnimMaster::cAnimMaster(cSkeleton* p_owner, unsigned char* p_animList) : cObject(tGeneralM2, 0, 0)
 {
 	m_owner = (sAnimOwner*) p_owner;
 	((sAnimOwner*) p_owner)->m_animMaster = this;

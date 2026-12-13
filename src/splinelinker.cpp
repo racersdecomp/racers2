@@ -6,7 +6,7 @@
 
 // FUNCTION: LEGORACERS2 0x4d6b00
 cSplineLinker::cSplineLinker(sSplineLinkerDesc* p_desc)
-	: cObject(9, p_desc, 0), m_spline(0), m_target(0), m_distOffsetReal(p_desc->m_unk0x64), m_unk0xa0(p_desc->m_unk0x6c),
+	: cObject(tGeneral, p_desc, 0), m_spline(0), m_target(0), m_distOffsetReal(p_desc->m_unk0x64), m_unk0xa0(p_desc->m_unk0x6c),
 	  m_unk0xa4(p_desc->m_unk0x70), m_unk0xa8(p_desc->m_unk0x74), m_unk0xac(p_desc->m_unk0x78),
 	  m_unk0xb0(p_desc->m_unk0x7c)
 {

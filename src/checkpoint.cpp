@@ -182,7 +182,7 @@ int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p
 
 // FUNCTION: LEGORACERS2 0x4bbf60
 cCheckPointSupervisor::cCheckPointSupervisor(sObjectDesc& p_desc)
-	: cObject(9, &p_desc, 0), m_lapTimer(0), m_reset(1), m_laps(1), m_loop(0),
+	: cObject(tGeneral, &p_desc, 0), m_lapTimer(0), m_reset(1), m_laps(1), m_loop(0),
 	  m_count(*(int*) &p_desc.m_placement.m_pos.m_y), m_start(*(int*) &p_desc.m_placement.m_pos.m_x),
 	  m_racerCount(0), m_humanCount(0), m_finished(0), m_unk0x364(0)
 {

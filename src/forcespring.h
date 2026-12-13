@@ -56,7 +56,7 @@ public:
 	// Inline: the original has no out-of-line constructor. 0x4e66c0 is g_forceList's compiler-generated
 	// dynamic initialiser (this constructor inlined, absolute this = 0x67dd40), which the CRT calls with
 	// no this; a thiscall constructor annotated there made the hook harness construct at ecx garbage.
-	cContactForceController() : cObject(14, 0, 0), m_count(0) {}
+	cContactForceController() : cObject(tForceContactControl, 0, 0), m_count(0) {}
 	// FUNCTION: LEGORACERS2 0x4e6730
 	virtual int GetObjectSize() { return sizeof(cContactForceController); }
 	void ClearAll();                                           // empty the list

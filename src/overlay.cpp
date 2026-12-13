@@ -178,7 +178,7 @@ void cOverlay::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 
 // FUNCTION: LEGORACERS2 0x4b30c0
 cOverlayManager::cOverlayManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_numFrontLayers(0), m_bSplitScreenHorizontal(1), m_pLocalisationManager(0), m_pSpecialCharManager(0)
+	: cObject(tGeneral, p_desc, 0), m_numFrontLayers(0), m_bSplitScreenHorizontal(1), m_pLocalisationManager(0), m_pSpecialCharManager(0)
 {
 	int i;
 

@@ -237,7 +237,7 @@ void cStartLights::SetupLights()
 
 // FUNCTION: LEGORACERS2 0x40f320
 cStartLightsManager::cStartLightsManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_unk0x58(0), m_lights(this), m_unk0x98(-1), m_unk0xa0(0), m_unk0xa4(0),
+	: cObject(tGeneral, p_desc, 0), m_unk0x58(0), m_lights(this), m_unk0x98(-1), m_unk0xa0(0), m_unk0xa4(0),
 	  m_unk0xa8(0)
 {
 }
@@ -606,7 +606,7 @@ void cStartLightsManager::Render()
 
 // FUNCTION: LEGORACERS2 0x410340
 cStartOfRace::cStartOfRace(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_state(6), m_time(0), m_lights(0)
+	: cObject(tGeneral, p_desc, 0), m_state(6), m_time(0), m_lights(0)
 {
 }
 

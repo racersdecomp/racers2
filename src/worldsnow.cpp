@@ -458,7 +458,7 @@ void cWorldSnow::SetupParticles()
 
 // FUNCTION: LEGORACERS2 0x46e920
 cWorldSnowManager::cWorldSnowManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_count(0)
+	: cObject(tGeneral, p_desc, 0), m_count(0)
 {
 	m_desc = *(sWorldSnowDesc*) p_desc;
 }

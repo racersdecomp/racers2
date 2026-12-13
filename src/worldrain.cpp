@@ -713,7 +713,7 @@ void cWorldRain::SetupRainDrops()
 
 // FUNCTION: LEGORACERS2 0x46d540
 cWorldRainManager::cWorldRainManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_count(0)
+	: cObject(tGeneral, p_desc, 0), m_count(0)
 {
 	m_desc = *(sWorldRainDesc*) p_desc;
 }
