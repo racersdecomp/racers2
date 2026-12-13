@@ -561,3 +561,6 @@
 0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	96.16	89.64	w/sco15 2026-12-13	G10 symbol count	tie-flip candidate, body unchanged
 0x450e70	cLegoMiniFig::SetupLegodudeFootsteps	100	effective match only (100%*, no longer exact)	w/sco15@37b825d4 2026-12-13	G10 header symbol count (-> effective, 100*)	body unchanged; equiv
 0x4e2850	cMaterialList::FUN_004e2850	100	97.59%	w/sco15@37b825d4 2026-12-13	G10 header symbol count: constants 5 / 6 swap registers (-> 97.59)	renderstate.cpp unchanged; equiv
+0x42cef0	cLegoFontManager::LoadFonts	100	98.02%	w/neo3 2026-12-13	reccmp static-pairing label diff only (100% byte-identical code: <OFFSET1> vs g_unk0x53fa20[0].m_kind)	fontset.cpp body unchanged; duplicate extern g_unk0x553888 removed
+0x4852e0	cWeaponCorkScrew::UpdateEngineEffect	100	99.35%	w/neo3 2026-12-13	reccmp symbol-name diff only (100% byte-identical code: fld [s_533728] vs fld [c_corkDepth])	removed bogus cross-TU extern/GLOBAL on linker-folded -2.0f (also restored 0x490830 79.06 -> 100.00%)
+0x4ae5c0	cDisplay::SetBackgroundColour	86.05	83.72%	w/neo3 2026-12-13	instruction scheduling around float literal (1.0f / 255.0f) replacing cross-TU extern g_unk0x53590c	0x53590c is a linker-folded 1/255 literal shared between display.cpp and lightdata.cpp (0x4bedb0 stays 100%)
