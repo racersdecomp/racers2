@@ -559,3 +559,5 @@
 0x4e2850	cMaterialList::FUN_004e2850	100	97.59	w/sco15 2026-12-13	G10 symbol count	constant register choice only
 0x450e70	cLegoMiniFig::SetupLegodudeFootsteps	100	99.9*	w/sco15 2026-12-13	G10 symbol count	effective match
 0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	96.16	89.64	w/sco15 2026-12-13	G10 symbol count	tie-flip candidate, body unchanged
+0x450e70	cLegoMiniFig::SetupLegodudeFootsteps	100	effective match only (100%*, no longer exact)	w/sco15@37b825d4 2026-12-13	G10 header symbol count (-> effective, 100*)	body unchanged; equiv
+0x4e2850	cMaterialList::FUN_004e2850	100	97.59%	w/sco15@37b825d4 2026-12-13	G10 header symbol count: constants 5 / 6 swap registers (-> 97.59)	renderstate.cpp unchanged; equiv
