@@ -37,6 +37,14 @@ cFireWork::cFireWork()
 {
 }
 
+// TEMP-HEADER-PAD: bss-order (D10/D35). Five in-class static data member declarations advance the unit's $S counter so
+// Initialise's two guards are $S53 / $S62: the same .bss order as $S47 / $S56 (first guard before SFXFile3, second
+// between SFXExplode1 and SFXFile5, as in the original). Needed since cAtomPhysics::RewindFrameID (+1, hsolve2);
+// tools/header_pads.tsv.
+struct sTempHeaderPadFireWork {
+	static const int m_pad0, m_pad1, m_pad2, m_pad3, m_pad4;
+};
+
 // FUNCTION: LEGORACERS2 0x474350
 void cFireWork::Initialise()
 {

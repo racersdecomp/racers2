@@ -10,3 +10,4 @@ address	unit	file_line	symbols_added	cause	allowed_residues	worker
 -	voiceplayer.h	src/voiceplayer.h:56	5 enumerators (eNPCTextType)	enum-count	free	ps2a6
 0x446790	mech.cpp	src/mech.cpp:24	0 (S counter +32: sMechGuardPad, 32 static data member declarations = 64 G10 symbols)	bss-order + G10	guard $S n in 146 147 152 153 187 193 (n = 105 + pad + real statics); pad size also picks the G10 class of 0x446790	bss8 (as GUARD-PAD), hsolve2 (listed)
 0x4e2850	renderstate.cpp	src/renderstate.cpp:22	4 symbols	G10	D after the includes in 6,7,15,17,21,22,31,42-45,48,50 relative to integration d5dffcc5 (now 2 real + 4 pad = 6)	hsolve2
+0x474350	firework.cpp	src/firework.cpp:40	0 (S counter +5: five in-class static data member declarations)	bss-order	guards $S47/$S56 or $S53/$S62 (shift 0 or +6 vs d5dffcc5; fwbuckets.py in build/scratch-hsolve2)	hsolve2
