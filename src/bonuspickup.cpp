@@ -66,13 +66,13 @@ sInitGeneralMobile myGenMobInit = sInitGeneralMobile(sInitCObject(cObjectControl
 // FUNCTION: LEGORACERS2 0x495d30
 void cBonusPickup::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		sFileName name(gTheGameManager.m_pBonusGameManager->m_pickupModel);
 		myGenMobInit.m_model = name;
 
 		cGeneralMobile* child = new cGeneralMobile(8, (sGeneralMobileDesc*) &myGenMobInit);
 		m_unk0x184 = child;
-		child->m_flags.NoAutoDelete = 1;
+		child->m_flags.SetNoAutoDelete(1);
 
 		Vector tmp = *GetPos();
 		tmp.m_y += 0.5f;
@@ -238,31 +238,31 @@ void cBonusPickup::SetState(int p_mode, Vector* p_a, Vector* p_b)
 	switch (p_mode) {
 	case 0:
 	case 2:
-		m_flags.FUN_inline_SetFlagNotify(8);
-		m_flags.FUN_inline_SetFlag(2);
+		m_flags.SetRenderSleep(1);
+		m_flags.SetPhysicsSleep(1);
 		FUN_004b9830((cCollisionObject*) GetCollisionObject());
-		m_unk0x184->m_flags.FUN_inline_SetFlagNotify(8);
+		m_unk0x184->m_flags.SetRenderSleep(1);
 		break;
 	case 1:
-		m_flags.FUN_inline_ClearFlagNotify(8);
-		m_flags.FUN_inline_ClearFlag(2);
+		m_flags.SetRenderSleep(0);
+		m_flags.SetPhysicsSleep(0);
 		FUN_004b9850(GetCollisionObject());
-		m_unk0x184->m_flags.FUN_inline_ClearFlagNotify(8);
+		m_unk0x184->m_flags.SetRenderSleep(0);
 		break;
 	case 3:
 		m_unk0x194 = *p_a;
 		m_unk0x1a0 = *p_b;
 		m_unk0x1a0 -= m_unk0x194;
-		m_flags.FUN_inline_SetFlagNotify(8);
-		m_flags.FUN_inline_SetFlag(2);
+		m_flags.SetRenderSleep(1);
+		m_flags.SetPhysicsSleep(1);
 		FUN_004b9830((cCollisionObject*) GetCollisionObject());
-		m_unk0x184->m_flags.FUN_inline_ClearFlagNotify(8);
+		m_unk0x184->m_flags.SetRenderSleep(0);
 		break;
 	case 4:
-		m_flags.FUN_inline_SetFlagNotify(8);
-		m_flags.FUN_inline_ClearFlag(2);
+		m_flags.SetRenderSleep(1);
+		m_flags.SetPhysicsSleep(0);
 		FUN_004b9850(GetCollisionObject());
-		m_unk0x184->m_flags.FUN_inline_ClearFlagNotify(8);
+		m_unk0x184->m_flags.SetRenderSleep(0);
 		m_unk0x190 = 2.0f;
 		break;
 	}

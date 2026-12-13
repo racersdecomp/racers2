@@ -83,7 +83,7 @@ sIceShardHead::sIceShardHead(int p_a)
 // FUNCTION: LEGORACERS2 0x485d40
 void cWeaponIcespikes::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		m_unk0x194 = gpRenderer->LoadTexture("game data\\arctic\\textures\\icecrystal.tga", 0, -1, 1, 1);
 
 		// opaque white vertex colour (255 in every byte)
@@ -141,11 +141,11 @@ void cWeaponIcespikes::InitialiseObject()
 
 	cWeapon::InitialiseObject();
 
-	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.SetRenderSleep(1);
 
-	m_flags.FUN_inline_SetFlag(4);
+	m_flags.SetUpdateSleep(1);
 
-	m_flags.FUN_inline_SetFlag(2);
+	m_flags.SetPhysicsSleep(1);
 }
 
 // FUNCTION: LEGORACERS2 0x485f90 FOLDED
@@ -167,11 +167,11 @@ void cWeaponIcespikes::UseWeapon()
 
 	m_unk0x188 = 1;
 
-	m_flags.FUN_inline_ClearFlag(4);
+	m_flags.SetUpdateSleep(0);
 
-	m_flags.FUN_inline_ClearFlagNotify(8);
+	m_flags.SetRenderSleep(0);
 
-	m_flags.FUN_inline_ClearFlag(2);
+	m_flags.SetPhysicsSleep(0);
 
 	*(int*) ((char*) this + 0xf4) = *(int*) ((char*) m_unk0x190 + 0x60);
 	WakeWeaponCollision();
@@ -182,11 +182,11 @@ void cWeaponIcespikes::DeactivateWeapon()
 {
 	cWeapon::DeactivateWeapon();
 
-	m_flags.FUN_inline_SetFlag(4);
+	m_flags.SetUpdateSleep(1);
 
-	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.SetRenderSleep(1);
 
-	m_flags.FUN_inline_SetFlag(2);
+	m_flags.SetPhysicsSleep(1);
 }
 
 // FUNCTION: LEGORACERS2 0x486080

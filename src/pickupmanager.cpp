@@ -29,6 +29,7 @@ extern const float g_unk0x533728;
 #include "random.h"
 #include "terrain.h"
 #include "memmanager.h"
+#include "textureuv.h"
 
 
 // Static initialisers: 0x48fd40 (2 pi, from maths.h), 0x48fd60 (NoName), 0x48fd80 / 0x48fdb0
@@ -75,17 +76,6 @@ struct sPickupColour : public sMaterialColourValue {
 	}
 };
 
-struct sPickupUv {
-	sPickupUv(float p_u, float p_v)
-	{
-		m_u = p_u;
-		m_v = p_v;
-	}
-
-	float m_u;
-	float m_v;
-};
-
 // FUNCTION: LEGORACERS2 0x48fdd0
 cWeaponsManager::cWeaponsManager(sObjectDesc* p_desc) : cObject(tGeneralM2, p_desc, 0), m_count(0), m_pairCount(0), m_unk0x394(0)
 {
@@ -103,7 +93,7 @@ cWeaponsManager::~cWeaponsManager()
 void cWeaponsManager::InitialiseObject()
 {
 	int i;
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		m_fxA.Initialise();
 		m_fxB.Initialise();
 		m_count = 0;
@@ -287,21 +277,21 @@ void cWeaponsManager::CreateAllWeaponsForThisGame()
 	cObject* object;
 	for (i = 2; i != 0; i--) {
 		object = new cWeaponNemesis((sGeneralMobileDesc*) &g_unk0x572fc0);
-		object->m_flags.NoAutoDelete = 1;
+		object->m_flags.SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 2; i != 0; i--) {
 		object = new cWeaponShockwave((sGeneralMobileDesc*) &g_unk0x572fc0);
-		object->m_flags.NoAutoDelete = 1;
+		object->m_flags.SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 4; i != 0; i--) {
 		object = new cWeaponThunderBall((sGeneralMobileDesc*) &g_unk0x572fc0);
-		object->m_flags.NoAutoDelete = 1;
+		object->m_flags.SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
@@ -313,7 +303,7 @@ void cWeaponsManager::CreateAllWeaponsForThisGame()
 		strcpy((char*) &g_unk0x573fb0.m_head.m_name, "CorkScrew");
 		strcat((char*) &g_unk0x573fb0.m_head.m_name, *suffix);
 		object = new cWeaponCorkScrew((sGeneralMobileDesc*) &g_unk0x573fb0);
-		object->m_flags.NoAutoDelete = 1;
+		object->m_flags.SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		n--;
 		m_count++;
@@ -322,35 +312,35 @@ void cWeaponsManager::CreateAllWeaponsForThisGame()
 
 	for (i = 8; i != 0; i--) {
 		object = new cWeaponSlizer((sGeneralMobileDesc*) &g_unk0x576490);
-		object->m_flags.NoAutoDelete = 1;
+		object->m_flags.SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 4; i != 0; i--) {
 		object = new cWeaponBloodhound((sGeneralMobileDesc*) &g_unk0x573580);
-		object->m_flags.NoAutoDelete = 1;
+		object->m_flags.SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 4; i != 0; i--) {
 		object = new cWeaponStealth((sGeneralMobileDesc*) &g_unk0x572fc0);
-		object->m_flags.NoAutoDelete = 1;
+		object->m_flags.SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 8; i != 0; i--) {
 		object = new cWeaponOilslick((sGeneralMobileDesc*) &g_unk0x572fc0);
-		object->m_flags.NoAutoDelete = 1;
+		object->m_flags.SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 8; i != 0; i--) {
 		object = new cWeaponIcespikes((sGeneralMobileDesc*) &g_unk0x5740a8);
-		object->m_flags.NoAutoDelete = 1;
+		object->m_flags.SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
@@ -377,7 +367,7 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 	if (random->m_unk0x48 == 0) {
 		roll = 0.0f;
 	} else {
-		cRandomFloat* generator = &random->m_float0;
+		cRandqfloat* generator = &random->m_float0;
 		generator->m_seed = generator->m_mul * generator->m_seed + generator->m_add;
 		union {
 			unsigned int u;
@@ -546,11 +536,11 @@ void cWeaponPickupBandRenderer::Initialise()
 				normal = Vector(-c, 0.0f, (float) sin(angle));
 				vertices->SetVector(Vector(c * -0.95f, 0.15f, (float) sin(angle) * 0.95f));
 				vertices->SetNormal(normal);
-				vertices->SetTextureCoord(0, (float*) &sPickupUv(0.0f, v));
+				vertices->SetTextureCoord(0, (float*) &cTextureUV(0.0f, v));
 				vertices->SetNextVertex();
 				vertices->SetVector(Vector(c * -0.95f, -0.15f, (float) sin(angle) * 0.95f));
 				vertices->SetNormal(normal);
-				vertices->SetTextureCoord(0, (float*) &sPickupUv(1.0f, v));
+				vertices->SetTextureCoord(0, (float*) &cTextureUV(1.0f, v));
 				vertices->SetNextVertex();
 				v = vStep + v;
 				angle = angleStep + angle;

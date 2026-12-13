@@ -37,7 +37,7 @@ int cWheel::GetObjectSize()
 void cWheel::InitialiseObject()
 {
 	cGeneralMobile::InitialiseObject();
-	m_flags.FUN_inline_SetMask(0xffe03fff, 0x2000);
+	m_flags.SetAIData(1);
 	m_unk0x240 = Vector(0, 0, 0);
 	m_unk0x23c = 0;
 	m_unk0x258 = 0;

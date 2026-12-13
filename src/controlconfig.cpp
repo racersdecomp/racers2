@@ -9,6 +9,7 @@
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "inputstate.h"
 #include "gameflow.h"
+#include "vec2.h"
 
 // 0x4131b0 (jmp thunk) / 0x4131c0: compiler-generated dynamic initialiser of this unit's copy of
 // DOUBLE_PI (0x55ed48), from maths.h. Not annotated. The thunks at 0x4131d0 - 0x415730 and the
@@ -480,7 +481,7 @@ void cControllerConfig::ShutDown()
 }
 
 // FUNCTION: LEGORACERS2 0x415930
-void cControllerConfig::Begin(int p_id, const sHudVec2& p_pos, int p_index, const sCtlConfig& p_config,
+void cControllerConfig::Begin(int p_id, const sVec2& p_pos, int p_index, const sCtlConfig& p_config,
                                   const sCtlConfig* p_other, int p_wrap)
 {
 	cMenuItem::Begin();
@@ -895,7 +896,7 @@ void cControllerConfig::SetUpOptions()
 	number[0] = m_index + 0x31;
 	number[1] = 0;
 	cTextString* title = m_texts[0];
-	sHudVec2 pos(left, m_posY);
+	sVec2 pos(left, m_posY);
 	pos.m_y = (g_unk0x52fa84 + pos.m_y) + g_ccLineGap;
 	title->SetText(0xa9, 0xd, 0);
 	title->CatText(number, 1);
@@ -1119,7 +1120,7 @@ float cControllerConfig::GetMaxOptionStringWidth()
 			text->CatText((unsigned char*) "1", 1);
 		}
 
-		float itemWidth = text->m_width;
+		float itemWidth = text->StringWidth;
 		if (itemWidth > width) {
 			width = itemWidth;
 		}
@@ -1138,7 +1139,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 		wchar_t* text = GetKeyName(&JoypadLookupTable[i], i, m_config.m_mode);
 		if (*text != 0) {
 			measure->SetText(text, 0xc, 0);
-			float textWidth = measure->m_width;
+			float textWidth = measure->StringWidth;
 			if (textWidth > widest) {
 				widest = textWidth;
 			}
@@ -1151,7 +1152,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 			wchar_t* text = GetKeyName(&keys[i], i, 0);
 			if (*text != 0) {
 				measure->SetText(text, 8, 0);
-				float textWidth = measure->m_width;
+				float textWidth = measure->StringWidth;
 				if (textWidth > widest) {
 					widest = textWidth;
 				}
@@ -1163,7 +1164,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 		wchar_t* text = GetKeyName(&g_axisLookupNames[i], i, 0);
 		if (*text != 0) {
 			measure->SetText(text, 0xc, 0);
-			float textWidth = measure->m_width;
+			float textWidth = measure->StringWidth;
 			if (textWidth > widest) {
 				widest = textWidth;
 			}
@@ -1177,7 +1178,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 			measure->CatText((unsigned char*) "1", 1);
 		}
 
-		float textWidth = measure->m_width;
+		float textWidth = measure->StringWidth;
 		if (textWidth > m_unk0x184) {
 			m_unk0x184 = textWidth;
 		}

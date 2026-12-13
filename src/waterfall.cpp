@@ -504,7 +504,7 @@ void cWaterFall::CreateWaterSplashes()
 				node->GetPosition() = pos;
 				node->FUN_0048b0c0(m_color);
 				cRandom* rnd = cRandom::GetRandomWrapper();
-				cRandomFloat* gen = &rnd->m_float1;
+				cRandqfloat* gen = &rnd->m_float1;
 				float value = (gen->FUN_inline_Next() - 1.0f) * 65536.0f;
 				node->m_userInts[0] = FloatToInt(value);
 				rate = (1000.0f / cAtomPhysics::PhysicsDeltaMS) * 0.0025f;
@@ -602,7 +602,7 @@ void cWaterFall::CreateWaterDrops()
 					r = rnd->m_float1.rand();
 					vel.m_y = r * 0.25f + 0.2f;
 					rnd = cRandom::GetRandomWrapper();
-					cRandomFloat* rf = &rnd->m_float1;
+					cRandqfloat* rf = &rnd->m_float1;
 					r = rf->FUN_inline_Next01();
 					float jz = r * 0.05f;
 					vel.m_z = (jz - 0.025f) + m_points[segment].m_dir.m_z * 0.15f;
@@ -888,7 +888,7 @@ int cSteamPoint::UpdateObject(float p_time)
 					node->GetVelocity() = m_velocity;
 					node->FUN_0048b0c0(0);
 					float rate = (1000.0f / cAtomPhysics::PhysicsDeltaMS) * 0.001f;
-					cRandomFloat* rng2 = &cRandom::GetRandomWrapper()->m_float1;
+					cRandqfloat* rng2 = &cRandom::GetRandomWrapper()->m_float1;
 					node->m_userFloats[1] = (((rng2->FUN_inline_Next() - 1.0f) * rate) * 0.25f) + rate;
 					node->m_userFloats[0] = 0.0f;
 					cRandom* random3 = cRandom::GetRandomWrapper();

@@ -4,6 +4,7 @@
 
 #include "overlay.h"
 #include "bonusgame.h"
+#include "vec2.h"
 
 // Provisional views of the engine and game objects that the game-mode units (0x4069c0 -
 // 0x40b8c0) use. Every class here is a typed window on an object that is decompiled elsewhere
@@ -15,7 +16,7 @@
 // 2D overlay (the real declarations are overlay.h's in the integrated tree)
 // ---------------------------------------------------------------------------
 
-// sHudVec2: hudwidget.h.
+// sVec2: hudwidget.h.
 
 // 4-byte colour.
 struct sHudColor {

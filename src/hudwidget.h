@@ -2,6 +2,7 @@
 #define HUDWIDGET_H
 
 #include "menuitems.h"
+#include "vec2.h"
 
 
 // Base class of the widgets drawn by the two selector classes at 0x42b3a0 and 0x42c0a0
@@ -11,35 +12,13 @@
 
 // 2D / 3D / 4D float vectors and the packed colour. None of them has an out-of-line constructor;
 // the inline value constructors give the stores of the dynamic initialisers of the globals.
-// SIZE 0x08
-struct sHudVec2 {
-	sHudVec2() {}
-	sHudVec2(float p_x, float p_y) : m_x(p_x), m_y(p_y) {}
-
-	sHudVec2& operator+=(const sHudVec2& p_other)
-	{
-		m_x += p_other.m_x;
-		m_y += p_other.m_y;
-		return *this;
-	}
-	sHudVec2& operator*=(float p_s)
-	{
-		m_x *= p_s;
-		m_y *= p_s;
-		return *this;
-	}
-
-	float m_x; // 0x00
-	float m_y; // 0x04
-};
-
-// The pixel rectangle passed by value to the camera is camera.h sViewport (PS2 cRect).
+// The pixel rectangle passed by value to the camera is camera.h cRect (PS2 cRect).
 
 // ---------------------------------------------------------------------------
 // Not decompiled yet.
 // ---------------------------------------------------------------------------
 
-// The camera resource at 0x4290b0 is a cCamera (camera.h); its rectangle is cCamera::SetDimensions(sViewport).
+// The camera resource at 0x4290b0 is a cCamera (camera.h); its rectangle is cCamera::SetDimensions(cRect).
 
 // The select screen's figure (0x429180 hands it out) is a cLegoMiniFig (minifig.h).
 
@@ -72,13 +51,13 @@ public:
 
 // The widget base class (vtable 0x530200) is w/g21's cMenuItem (menuitems.h). This is the view the
 // HUD selectors (w/g3) were written against: no members or virtuals of its own, the bounds as
-// sHudVec2.
+// sVec2.
 class __declspec(novtable) cHudWidget : public cMenuItem {
 public:
 	cHudWidget(int p_id) : cMenuItem(p_id) {}
 
-	sHudVec2& HudMin() { return *(sHudVec2*) &m_boundsMin; } // 0x28
-	sHudVec2& HudMax() { return *(sHudVec2*) &m_boundsMax; } // 0x30
+	sVec2& HudMin() { return *(sVec2*) &m_boundsMin; } // 0x28
+	sVec2& HudMax() { return *(sVec2*) &m_boundsMax; } // 0x30
 };
 
 

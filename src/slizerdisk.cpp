@@ -103,7 +103,7 @@ cWeaponSlizer::cWeaponSlizer(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 // FUNCTION: LEGORACERS2 0x48b8d0
 void cWeaponSlizer::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		if (cWeaponSlizer::m_ParticleTextureIndex == -1) {
 			cWeaponSlizer::m_ParticleTextureIndex = gpRenderer->LoadTexture(g_unk0x548c78, 0, -1, 1, 1);
 		}
@@ -113,14 +113,14 @@ void cWeaponSlizer::InitialiseObject()
 		LoadSounds();
 		cWeaponSensor* sensor = new cWeaponSensor;
 		m_unk0x1dc = sensor;
-		sensor->m_flags.NoAutoDelete = 1;
+		sensor->m_flags.SetNoAutoDelete(1);
 	}
 	cWeapon::InitialiseObject();
 	m_unk0x1dc->InitialiseObject();
-	m_flags.FUN_inline_SetFlagNotify(8);
-	m_flags.FUN_inline_SetFlag(4);
-	m_flags.FUN_inline_SetFlag(2);
-	m_flags.FUN_inline_SetBits((m_flags.FUN_inline_Bits() & 0xffe09fff) | 0x8000);
+	m_flags.SetRenderSleep(1);
+	m_flags.SetUpdateSleep(1);
+	m_flags.SetPhysicsSleep(1);
+	m_flags.SetAIData(4);
 	sSlizerVertex* vert = m_unk0x10a4;
 	int handle = cWeaponSlizer::m_PolygonTextureIndex;
 	int i;
@@ -208,12 +208,10 @@ void cWeaponSlizer::Launch()
 	m_pos += offset;
 	FUN_inline_BodyOf(this)->SetRot(*m_unk0x190->GetOrientation());
 	m_unk0x1cc = m_unk0x1b0;
-	m_flags.FUN_inline_ClearFlagNotify(8);
-	m_flags.FUN_inline_ClearFlag(2);
+	m_flags.SetRenderSleep(0);
+	m_flags.SetPhysicsSleep(0);
 	cObjectControl& sensorFlags = m_unk0x1dc->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	if (sensorFlags.FUN_inline_Bits() & 2) {
-		sensorFlags.FUN_inline_SetMask(~2, 0);
-	}
+	sensorFlags.SetPhysicsSleep(0);
 	m_unk0x1a0 = 1;
 	m_unk0x184 = 4;
 	FUN_004b9850(FUN_inline_BodyOf(this)->GetCollisionObject());
@@ -287,12 +285,10 @@ void cWeaponSlizer::DeactivateWeapon()
 		gTheGameManager.m_pEffectsManager->m_pExplosionManager->InitiateHotFragments(*at, 1.5f, 3.0f, 0x100, colour, 1.0f);
 		m_unk0x2cb4->StartSound();
 	}
-	m_flags.FUN_inline_SetFlagNotify(8);
-	m_flags.FUN_inline_SetFlag(2);
+	m_flags.SetRenderSleep(1);
+	m_flags.SetPhysicsSleep(1);
 	cObjectControl& sensorFlags = m_unk0x1dc->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	if ((sensorFlags.FUN_inline_Bits() & 2) != 2) {
-		sensorFlags.FUN_inline_Or(2);
-	}
+	sensorFlags.SetPhysicsSleep(1);
 	FUN_004b9830((cCollisionObject*) GetCollisionObject());
 	FUN_004b9830((cCollisionObject*) m_unk0x1dc->GetCollisionObject());
 	cWeapon::DeactivateWeapon();
@@ -675,14 +671,14 @@ cWeaponSensor::~cWeaponSensor()
 void cWeaponSensor::InitialiseObject()
 {
 	cGeneralMobile::InitialiseObject();
-	m_flags.FUN_inline_SetFlag(2);
-	m_flags.FUN_inline_SetFlagNotify(8);
-	m_flags.FUN_inline_SetFlag(4);
+	m_flags.SetPhysicsSleep(1);
+	m_flags.SetRenderSleep(1);
+	m_flags.SetUpdateSleep(1);
 	FUN_004b9830((cCollisionObject*) GetCollisionObject());
 	Vector up(0.0f, -1.0f, 0.0f);
 	Vector zero(0.0f, 0.0f, 0.0f);
 	((cCollisionObject*) GetCollisionObject())->SetupAsRay(zero, up, g_unk0x533bd0);
-	m_flags.FUN_inline_SetBits((m_flags.FUN_inline_Bits() & 0xffe03fff) | 0x2000);
+	m_flags.SetAIData(1);
 }
 
 // FUNCTION: LEGORACERS2 0x48d6c0

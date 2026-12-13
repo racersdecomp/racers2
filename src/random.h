@@ -8,9 +8,9 @@
 // behaviour.
 
 // SIZE 0x14
-class cRandomFloat {
+class cRandqfloat {
 public:
-	cRandomFloat();
+	cRandqfloat();
 	float rand(); // next value in [0, 1)
 
 	// Next value in [1, 2): random mantissa bits under m_scale's exponent.
@@ -130,7 +130,7 @@ public:
 	// A value in [1, 2) from the cosmetic stream, stepped through a named generator pointer (worldrain).
 	float FUN_inline_RandNext()
 	{
-		cRandomFloat* r = &m_float1;
+		cRandqfloat* r = &m_float1;
 		return r->FUN_inline_Next();
 	}
 
@@ -152,8 +152,8 @@ public:
 		return (v - 1.0f) * p_mul - p_sub;
 	}
 
-	cRandomFloat m_float0; // 0x00
-	cRandomFloat m_float1; // 0x14
+	cRandqfloat m_float0; // 0x00
+	cRandqfloat m_float1; // 0x14
 	cRandomInt m_int0;     // 0x28
 	cRandomInt m_int1;     // 0x34
 	int m_unk0x40;         // 0x40

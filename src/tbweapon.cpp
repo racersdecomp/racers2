@@ -13,6 +13,7 @@
 #include "camera.h"
 #include "random.h"
 #include "soundmanager.h"
+#include "textureuv.h"
 
 #include <math.h>
 
@@ -69,7 +70,7 @@ cWeaponThunderBall::~cWeaponThunderBall()
 // FUNCTION: LEGORACERS2 0x48e570
 void cWeaponThunderBall::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		sMaterialInfo material;
 		m_unk0x180 = 6;
 		m_mesh = new cRenderGroup;
@@ -159,10 +160,10 @@ void cWeaponThunderBall::InitialiseObject()
 		m_charge->SetFlags(0x5c0);
 		m_charge->StopSound();
 	}
-	m_flags.FUN_inline_SetFlagNotify(8);
-	m_flags.FUN_inline_SetFlag(4);
+	m_flags.SetRenderSleep(1);
+	m_flags.SetUpdateSleep(1);
 	cWeapon::InitialiseObject();
-	m_flags.FUN_inline_SetMask(~0x1fe000, 0);
+	m_flags.SetAIData(0);
 }
 
 // FUNCTION: LEGORACERS2 0x48efc0
@@ -198,7 +199,7 @@ void cWeaponThunderBall::ActivateWeapon(cLegoRacer* p_a)
 void cWeaponThunderBall::UseWeapon()
 {
 	m_unk0x184 = 5;
-	m_flags.FUN_inline_ClearFlagNotify(8);
+	m_flags.SetRenderSleep(0);
 	int i = 0;
 	if (0 < gpRaceData->m_numberOfRacers) {
 		int* p = &m_hit[0];
@@ -221,7 +222,7 @@ void cWeaponThunderBall::UseWeapon()
 // FUNCTION: LEGORACERS2 0x48f190
 void cWeaponThunderBall::DeactivateWeapon()
 {
-	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.SetRenderSleep(1);
 	cWeapon::DeactivateWeapon();
 	m_state = tThunderBallStateReady;
 }
@@ -420,7 +421,7 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 				vb->SetVector(&pos);
 				pos.Normalise();
 				vb->SetNormal(&pos);
-				sTBUV uv;
+				cTextureUV uv;
 				uv.m_u = u;
 				uv.m_v = v;
 				vb->SetTextureCoord(0, &uv);

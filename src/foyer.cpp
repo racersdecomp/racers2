@@ -618,22 +618,22 @@ void cFoyerManager::SetBossGate()
 		cObject* barrier2 = cObject::GetcObject(String24("boss_barrier2"), 0, 0);
 		if (save->m_raceBits.IsTrackUnlocked(gpRaceData->m_worldID, 5)) {
 			if (barrier) {
-				barrier->m_flags.FUN_inline_SetFlagNotify(8);
+				barrier->m_flags.SetRenderSleep(1);
 				FUN_004b9830((cCollisionObject*) barrier->m_pPhysicsObject->GetCollisionObject());
 			}
 
 			if (barrier2) {
-				barrier2->m_flags.FUN_inline_ClearFlagNotify(8);
+				barrier2->m_flags.SetRenderSleep(0);
 				FUN_004b9850(barrier2->m_pPhysicsObject->GetCollisionObject());
 			}
 		} else {
 			if (barrier2) {
-				barrier2->m_flags.FUN_inline_SetFlagNotify(8);
+				barrier2->m_flags.SetRenderSleep(1);
 				FUN_004b9830((cCollisionObject*) barrier2->m_pPhysicsObject->GetCollisionObject());
 			}
 
 			if (barrier) {
-				barrier->m_flags.FUN_inline_ClearFlagNotify(8);
+				barrier->m_flags.SetRenderSleep(0);
 				FUN_004b9850(barrier->m_pPhysicsObject->GetCollisionObject());
 			}
 		}
@@ -665,9 +665,7 @@ void cFoyerManager::SetChallengePositions(int p_state)
 		}
 
 		unsigned int hidden = entry[i * 2 + 1] == 0;
-		if (((challenge->m_flags.FUN_inline_Bits() >> 2) & 1) != hidden) {
-			challenge->m_flags.FUN_inline_SetBits(((hidden & 1) << 2) | (challenge->m_flags.FUN_inline_Bits() & ~4u));
-		}
+		challenge->m_flags.SetUpdateSleep(hidden);
 	}
 
 	if (p_state == 1) {

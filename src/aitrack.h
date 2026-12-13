@@ -142,7 +142,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b6df0
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sObjectDesc*) p_desc)->m_flags.FUN_inline_SetFlag(4);
+		((sObjectDesc*) p_desc)->m_flags.SetUpdateSleep(1);
 
 		return new cKillSphere((sKillSphereDesc*) p_desc);
 	}
@@ -156,7 +156,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b6ea0
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sObjectDesc*) p_desc)->m_flags.FUN_inline_SetFlag(4);
+		((sObjectDesc*) p_desc)->m_flags.SetUpdateSleep(1);
 
 		return new cKillBox((sKillBoxDesc*) p_desc);
 	}
@@ -268,9 +268,9 @@ public:
 // (model.h, field names from m1).
 struct sRendererMaterialDesc {
 	int m_blend;        // 0x00
-	sColour m_diffuse;  // 0x04
-	sColour m_ambient;  // 0x08
-	sColour m_specular; // 0x0c
+	cRGBA m_diffuse;  // 0x04
+	cRGBA m_ambient;  // 0x08
+	cRGBA m_specular; // 0x0c
 	float m_emissive;   // 0x10
 	float m_power;      // 0x14
 	float m_opacity;    // 0x18
@@ -366,7 +366,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b6d20
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sObjectDesc*) p_desc)->m_flags.FUN_inline_SetFlag(4);
+		((sObjectDesc*) p_desc)->m_flags.SetUpdateSleep(1);
 
 		return new cAISection((sObjectDesc*) p_desc);
 	}

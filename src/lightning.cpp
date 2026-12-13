@@ -61,7 +61,7 @@ void cLightningThread::Initialise(sLightningDesc& p_desc, int p_material, int p_
 	m_unk0x7bc = c_pi * 0.016666668f;
 
 	random = cRandom::GetRandomWrapper();
-	cRandomFloat& generator = random->m_float1; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cRandqfloat& generator = random->m_float1; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	generator.m_seed = generator.m_seed * generator.m_mul + generator.m_add;
 	unsigned int bits = (generator.m_seed & generator.m_mask) | *(unsigned int*) &generator.m_scale;
 	float random01 = *(float*) &bits - 1.0f;

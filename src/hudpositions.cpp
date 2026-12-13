@@ -5,6 +5,7 @@
 #include "gamemanager.h"
 #include "terrain.h"
 #include "textparse.h"
+#include "vec2.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -17,14 +18,7 @@ static const float g_unkMargin = 0.925f;
 // GLOBAL: LEGORACERS2 0x56bb50
 static float g_unkHalfMargin = (1.0f - g_unkMargin) * 0.5f;
 
-struct sHudMargin {
-	sHudMargin(float p_v) : m_x(p_v), m_y(p_v) {}
-
-	float m_x;
-	float m_y;
-};
-
-static sHudMargin g_unkMargins(g_unkHalfMargin);
+static sVec2 g_unkMargins(g_unkHalfMargin, g_unkHalfMargin);
 
 // GLOBAL: LEGORACERS2 0x56bb58
 char g_unk0x56bb58[16];

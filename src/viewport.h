@@ -3,9 +3,9 @@
 
 // Viewport rectangle (x, y, width, height); the camera initialises it to -1.
 // SIZE 0x10
-struct sViewport {
-	sViewport() : m_x(-1), m_y(-1), m_width(-1), m_height(-1) {}
-	sViewport(int p_x, int p_y, int p_width, int p_height)
+struct cRect {
+	cRect() : m_x(-1), m_y(-1), m_width(-1), m_height(-1) {}
+	cRect(int p_x, int p_y, int p_width, int p_height)
 		: m_x(p_x), m_y(p_y), m_width(p_width), m_height(p_height)
 	{
 	}

@@ -68,7 +68,7 @@ void cLeagueTracks::Begin(int p_a, const sVec2& p_pos, int p_b)
 		m_unk0xb0 = gTheGameManager.m_pMenuManager->GetMaxTrackNameWidth(-1, m_title);
 		m_unk0xb0 = m_unk0xb0 * g_menuTextScale;
 		m_title->SetText((unsigned char*) g_menuWidthText, 4, 0);
-		m_unk0xb4 = m_title->m_width;
+		m_unk0xb4 = m_title->StringWidth;
 		m_unk0xb4 = m_unk0xb4 * g_menuTextScale;
 		m_title->Free();
 	}

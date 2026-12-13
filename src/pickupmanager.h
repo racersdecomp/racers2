@@ -59,7 +59,7 @@ public:
 	Vector m_unk0x24;                       // 0x24 their speed
 	Matrix m_unk0x30;                   // 0x30
 	cRenderGroup* m_unk0x54;                 // 0x54
-	sUnk0x4c06d0* m_unk0x58;               // 0x58 the band's material
+	cMaterial* m_unk0x58;               // 0x58 the band's material
 	sMaterialColourValue m_unk0x5c;        // 0x5c colour of the band
 	float m_unk0x6c;                       // 0x6c brightness of the band's colour
 	int m_unk0x70;                         // 0x70 shell material
@@ -70,7 +70,7 @@ public:
 	Vector m_unk0x8c;                       // 0x8c their speed
 	Matrix m_unk0x98;                   // 0x98
 	cRenderGroup* m_unk0xbc;                 // 0xbc
-	sUnk0x4c06d0* m_unk0xc0;               // 0xc0 the shell's material
+	cMaterial* m_unk0xc0;               // 0xc0 the shell's material
 	sMaterialColourValue m_unk0xc4;        // 0xc4 colour of the shell
 	float m_unk0xd4;                       // 0xd4 brightness of the shell
 };
@@ -98,7 +98,7 @@ public:
 	Matrix m_matrixA;                   // 0x2c
 	Matrix m_matrixB;                   // 0x50
 	cRenderGroup* m_unk0x74;                 // 0x74
-	sUnk0x4c06d0* m_unk0x78;               // 0x78 material
+	cMaterial* m_unk0x78;               // 0x78 material
 	sMaterialColourValue m_colourA;                 // 0x7c
 	sMaterialColourValue m_colourB;                 // 0x8c
 };

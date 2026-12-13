@@ -83,7 +83,7 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 					if (AbsBits(den) >= 0.00001f) {
 						float f = num / den;
 						p_hit = p_start;
-						((sGridVec3&) p_hit).FUN_004f88c0(f, (const sGridVec3*) &p_dir);
+						p_hit.FUN_004f88c0(f, &p_dir);
 						p_t = f / p_t;
 						return 1;
 					}
@@ -96,7 +96,7 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 }
 
 // FUNCTION: LEGORACERS2 0x4f88c0
-sGridVec3& sGridVec3::FUN_004f88c0(float p_scale, const sGridVec3* p_other)
+Vector& Vector::FUN_004f88c0(float p_scale, const Vector* p_other)
 {
 	m_x += p_scale * p_other->m_x;
 	m_y += p_scale * p_other->m_y;

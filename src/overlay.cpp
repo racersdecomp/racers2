@@ -480,7 +480,7 @@ void cTextString::SetText(wchar_t* p_text, int p_flags, float p_speed)
 	m_desc.m_speed = p_speed;
 	m_desc.m_flags = p_flags;
 	m_time = 0;
-	StringWidth = 0;
+	Counter = 0;
 	m_numMarkers = 0;
 	m_flags |= 2;
 
@@ -527,10 +527,10 @@ void cTextString::SetText(wchar_t* p_text, int p_flags, float p_speed)
 
 	sVec2 pos = m_desc.m_pos; // copied as two dwords
 	if (oldFlags & 1) {
-		pos.m_x += m_width * 0.5f;
+		pos.m_x += StringWidth * 0.5f;
 	}
 	else if (oldFlags & 2) {
-		pos.m_x += m_width;
+		pos.m_x += StringWidth;
 	}
 
 	SetPosition(pos, p_flags);
@@ -645,7 +645,7 @@ void cTextString::SetPosition(const sVec2& p_pos, int p_align)
 	}
 
 	float width = CalcStringWidth();
-	m_width = width;
+	StringWidth = width;
 	if (m_desc.m_flags & 1) {
 		m_desc.m_pos.m_x -= width * 0.5f;
 	}
@@ -698,7 +698,7 @@ void cTextString::SetScale(float p_scale)
 		m_desc.m_flags |= 8;
 	}
 
-	m_width = CalcStringWidth();
+	StringWidth = CalcStringWidth();
 }
 
 // FUNCTION: LEGORACERS2 0x4b3ea0
@@ -751,7 +751,7 @@ void cTextString::GetStringBounds(sVec2& p_min, sVec2& p_max) const
 	p_min.m_y = m_desc.m_pos.m_y;
 	p_max.m_x = m_desc.m_pos.m_x;
 	p_max.m_y = m_desc.m_pos.m_y;
-	p_max.m_x = m_width + p_max.m_x;
+	p_max.m_x = StringWidth + p_max.m_x;
 	p_max.m_y += GetStringHeight();
 }
 
@@ -900,22 +900,22 @@ void cTextString::Update(float p_dt)
 	}
 
 	m_time += p_dt;
-	if (!(m_desc.m_flags & 0x10) || !m_text[StringWidth + 1]) {
+	if (!(m_desc.m_flags & 0x10) || !m_text[Counter + 1]) {
 		return;
 	}
 
-	while (m_time > m_desc.m_speed && m_text[StringWidth + 1]) {
+	while (m_time > m_desc.m_speed && m_text[Counter + 1]) {
 		m_time -= m_desc.m_speed;
-		m_text[StringWidth] = m_text[StringWidth + 1];
-		StringWidth++;
+		m_text[Counter] = m_text[Counter + 1];
+		Counter++;
 
 		for (int i = 0; i < m_numMarkers; i++) {
-			if (m_markers[i] == StringWidth) {
+			if (m_markers[i] == Counter) {
 				m_markers[i]--;
 			}
 		}
 
-		m_text[StringWidth] = 0;
+		m_text[Counter] = 0;
 	}
 }
 

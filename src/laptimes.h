@@ -29,8 +29,8 @@ struct sLapTimerDesc {
 
 // Running time split into whole seconds and the fraction of the current second.
 // SIZE 0x08
-struct sLapClock {
-	sLapClock(float p_sec, float p_frac) : m_sec(p_sec), m_frac(p_frac) {}
+struct sLapTime {
+	sLapTime(float p_sec, float p_frac) : m_sec(p_sec), m_frac(p_frac) {}
 	void Clear() // stores through the clock's own this: the reset keeps the paused-flag load below them
 	{
 		m_frac = 0;
@@ -86,8 +86,8 @@ public:
 	}
 
 	int m_paused;      // 0x58
-	sLapClock m_total; // 0x5c race time
-	sLapClock m_lap;   // 0x64 time of the current lap
+	sLapTime m_total; // 0x5c race time
+	sLapTime m_lap;   // 0x64 time of the current lap
 	float m_lastLap;   // 0x6c
 	int m_splitTime;     // 0x70
 	int m_maxLaps;     // 0x74

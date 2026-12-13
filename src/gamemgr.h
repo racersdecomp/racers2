@@ -223,11 +223,11 @@ struct sGmCameraBits {
 // takes the head, the viewport (cRect), rotation and position BY VALUE and the five bit fields and the float (inp2).
 // SIZE 0x68
 struct sGmCameraDesc {
-	sGmCameraDesc(const sInitCObject& p_head, sViewport p_view, Quaternion p_rot, Vector p_pos, unsigned int p_camera,
+	sGmCameraDesc(const sInitCObject& p_head, cRect p_view, Quaternion p_rot, Vector p_pos, unsigned int p_camera,
 		int p_b3, int p_b4, unsigned char p_b56, int p_b7, float p_f)
 	{
 		*(sInitCObject*) m_head = p_head;
-		*(sViewport*) m_viewport = p_view;
+		*(cRect*) m_viewport = p_view;
 		m_rot = p_rot;
 		m_pos = p_pos;
 		m_bits.m_camera = p_camera;

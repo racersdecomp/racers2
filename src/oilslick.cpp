@@ -42,7 +42,7 @@ cWeaponOilslick::cWeaponOilslick(sGeneralMobileDesc* p_desc)
 // FUNCTION: LEGORACERS2 0x4889f0
 void cWeaponOilslick::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		m_unk0x194 = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\oilslick.tga", 0, -1, 1, 1);
 	}
 
@@ -65,11 +65,11 @@ void cWeaponOilslick::InitialiseObject()
 	q.m_v[2].m_colour = col;
 	q.m_v[3].m_colour = col;
 
-	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.SetRenderSleep(1);
 
-	m_flags.FUN_inline_SetFlag(4);
+	m_flags.SetUpdateSleep(1);
 
-	m_flags.FUN_inline_SetFlag(2);
+	m_flags.SetPhysicsSleep(1);
 }
 
 // FUNCTION: LEGORACERS2 0x488b00 FOLDED
@@ -84,9 +84,9 @@ void cWeaponOilslick::UseWeapon()
 {
 	m_state = 4;
 	m_unk0x188 = 1;
-	m_flags.FUN_inline_ClearFlag(4);
+	m_flags.SetUpdateSleep(0);
 
-	m_flags.FUN_inline_ClearFlagNotify(8);
+	m_flags.SetRenderSleep(0);
 
 	if (!DropASplat()) {
 		DeactivateWeapon();
@@ -97,9 +97,9 @@ void cWeaponOilslick::UseWeapon()
 void cWeaponOilslick::DeactivateWeapon()
 {
 	cLegoWeapon::DeactivateWeapon();
-	m_flags.FUN_inline_SetFlag(4);
+	m_flags.SetUpdateSleep(1);
 
-	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.SetRenderSleep(1);
 }
 
 // FUNCTION: LEGORACERS2 0x488bb0

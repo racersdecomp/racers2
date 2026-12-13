@@ -478,7 +478,7 @@ void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, fl
 	m_unk0xab4 = p_f << 16;
 	m_unk0xab8 = (int) p_g;
 	if (*(unsigned int*) &p_col1 == FxZeroColor() && *(unsigned int*) &p_col2 == FxZeroColor()) {
-		cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
+		cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 		int n = FloatToInt((rf->FUN_inline_Next() - 1.0f) * 4.0f);
 		switch (n) {
 		case 0:
@@ -522,16 +522,14 @@ void cExplosionSmokingDebris::Reinitialise()
 	}
 
 	cObjectControl* flags = &m_host->m_flags;
-	if ((flags->FUN_inline_Bits() & 1) != 1) {
-		flags->FUN_inline_SetBits((flags->FUN_inline_Bits() & 0xfffffffe) ^ 1);
-	}
+	flags->SetNeedsIniting(1);
 
 	m_host->InitialiseObject();
 	cBoulderObject* host = m_host;
 	host->m_unk0x180 = 0;
 	host->m_unk0x184 = 0;
 	flags = &m_host->m_flags;
-	flags->FUN_inline_SetBits(flags->FUN_inline_Bits() | 0x400000);
+	flags->SetNoAutoDelete(1);
 	ToggleDebrisObject(0);
 }
 
@@ -819,7 +817,7 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	node->GetPosition() = off;
 	node->m_maxSize = 0.5f;
 	node->m_transparency = tSaturativeColour;
-	cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
+	cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 	float random = rf->FUN_inline_Next();
 	node->GetVelocity() = Vector(0.0f, -((random - 1.0f) * 0.03f), 0.0f);
 	node->m_userInts[0] = 0;
@@ -862,21 +860,10 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 {
 	cBoulderObject* host = m_host;
 	cCollisionObject* id = host->GetCollisionObject();
-	unsigned int flags = host->m_flags.FUN_inline_Bits();
 	if (p_on == 1) {
-		host->m_flags.FUN_inline_ClearFlagNotify(8);
-
-		cObjectControl* ptr = &m_host->m_flags;
-		flags = ptr->FUN_inline_Bits();
-		if ((flags & 4) != 0) {
-			ptr->FUN_inline_SetBits(flags & 0xfffffffb);
-		}
-
-		ptr = &m_host->m_flags;
-		flags = ptr->FUN_inline_Bits();
-		if ((flags & 2) != 0) {
-			ptr->FUN_inline_SetBits(flags & 0xfffffffd);
-		}
+		host->m_flags.SetRenderSleep(0);
+		m_host->m_flags.SetUpdateSleep(0);
+		m_host->m_flags.SetPhysicsSleep(0);
 
 		FUN_004b9850(id);
 		host = m_host;
@@ -885,19 +872,9 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 		return;
 	}
 
-	host->m_flags.FUN_inline_SetFlagNotify(8);
-
-	cObjectControl* ptr = &m_host->m_flags;
-	flags = ptr->FUN_inline_Bits();
-	if ((flags & 4) != 4) {
-		ptr->FUN_inline_SetBits(flags | 4);
-	}
-
-	ptr = &m_host->m_flags;
-	flags = ptr->FUN_inline_Bits();
-	if ((flags & 2) != 2) {
-		ptr->FUN_inline_SetBits(flags | 2);
-	}
+	host->m_flags.SetRenderSleep(1);
+	m_host->m_flags.SetUpdateSleep(1);
+	m_host->m_flags.SetPhysicsSleep(1);
 
 	FUN_004b9830(id);
 }

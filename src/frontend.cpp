@@ -43,10 +43,11 @@ extern cPauseMode gPauseMode;
 #include "gameflow.h"
 #include "tipbox.h"
 #include "soundmanager.h"
+#include "vec2.h"
 
 
 
-// sFeCtorPoint (a pair of floats with a constructor): frontend.h.
+// sVec2 (a pair of floats with a constructor): frontend.h.
 
 // sFeColour (a colour with a byte-wise constructor): frontend.h.
 
@@ -68,10 +69,10 @@ struct sFeColourPair {
 };
 
 // GLOBAL: LEGORACERS2 0x561750
-const sFeCtorPoint g_unk0x561750(0.7f, 0.5f);
+const sVec2 g_unk0x561750(0.7f, 0.5f);
 
 // GLOBAL: LEGORACERS2 0x561708
-const sFeCtorPoint g_unk0x561708(0.5f, 0.45f);
+const sVec2 g_unk0x561708(0.5f, 0.45f);
 
 // GLOBAL: LEGORACERS2 0x530294
 const float g_unk0x530294 = 0.06f;
@@ -98,10 +99,10 @@ const float g_unk0x5302a8 = 0.7f;
 float g_unk0x56123c = -(g_unk0x530298 * 0.5f + g_unk0x530294 * 2.5f);
 
 // GLOBAL: LEGORACERS2 0x561728
-const sFeCtorPoint g_unk0x561728(0.5f, 0.95f);
+const sVec2 g_unk0x561728(0.5f, 0.95f);
 
 // GLOBAL: LEGORACERS2 0x561758
-sFeCtorPoint MenuTabOffset(0.04f, 0.02f);
+sVec2 MenuTabOffset(0.04f, 0.02f);
 
 // GLOBAL: LEGORACERS2 0x561714
 sFeColour NiceRedColour(0x62, 0x6a, 0xff, 0xff);
@@ -116,7 +117,7 @@ sFeColour GreyedOutColour(0xff, 0xff, 0xff, 0x80);
 const sFeColourPair g_unk0x561748;
 
 // GLOBAL: LEGORACERS2 0x561720
-const sFeCtorPoint g_unk0x561720(0.3f, 0.5f);
+const sVec2 g_unk0x561720(0.3f, 0.5f);
 
 // The page placeholders are allocated by the front-end with the sizes the original passes to operator new.
 #define FE_SIZE_CHECK(name, cls, size) typedef char name[(sizeof(cls) == (size)) ? 1 : -1]
@@ -1396,7 +1397,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			sVec2 at = m_menuPos;
 			unsigned int player = ~(unsigned int) m_activePlayers & 1;
 			at.m_y = at.m_y - 0.11f;
-			mode->Begin(0, *((sHudVec2*) &at), player, *((sCtlConfig*) ((char*) gpGameData + player * 0xac + 0xb4)), (sCtlConfig*) ((char*) gpGameData + 0x160 - player * 0xac), 1);
+			mode->Begin(0, *((sVec2*) &at), player, *((sCtlConfig*) ((char*) gpGameData + player * 0xac + 0xb4)), (sCtlConfig*) ((char*) gpGameData + 0x160 - player * 0xac), 1);
 		}
 		break;
 	}
@@ -1705,7 +1706,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[8]->SetText(0xb2, 0, 0);
 		cMiniFigSelect* choice = (cMiniFigSelect*) GetMenuItem(10);
 		if (choice != 0) {
-			choice->Begin(0, *((sHudVec2*) &sVec2(0.5f, 0.3f)), 1.0f, 0, 1, 1);
+			choice->Begin(0, *((sVec2*) &sVec2(0.5f, 0.3f)), 1.0f, 0, 1, 1);
 			choice->m_needsMenuBox = 1;
 			int* db = (int*) gTheGameManager.m_pBodypartManager;
 			int windowStart0 = db[0x458 / 4] - 8;
@@ -1762,7 +1763,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				ids[4] = FirstCarsPerWorld[4];
 				counts[4] = NumCarsPerWorld[4];
 			}
-			blob->Begin(0, *((sHudVec2*) &sVec2(0.5f, 0.3f)), 1.0f, first, 1, 1);
+			blob->Begin(0, *((sVec2*) &sVec2(0.5f, 0.3f)), 1.0f, first, 1, 1);
 			blob->m_needsMenuBox = 1;
 			for (i = 0; i < 5; i++) {
 				int* model = (int*) ((char*) gTheGameManager.m_pSecondaryManager + 0x180) + ids[i];
@@ -1815,7 +1816,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			sVec2 at = m_menuPos;
 			at.m_x = at.m_x + 0.125f;
 			at.m_y = at.m_y + 0.09f;
-			choice->Begin(-1, *((sHudVec2*) &at), 0.5f, 1, 0, 1);
+			choice->Begin(-1, *((sVec2*) &at), 0.5f, 1, 0, 1);
 			choice->AddMiniFig(*((sHudIconEntry*) &player->m_character));
 			choice->SetCurrMiniFig(0);
 			choice->m_needsMenuBox = 1;
@@ -1825,7 +1826,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			sVec2 at = m_menuPos;
 			at.m_x = at.m_x - 0.1f;
 			at.m_y = at.m_y - 0.06f;
-			blob->Begin(-1, *((sHudVec2*) &at), 0.5f, 1, 1, 1);
+			blob->Begin(-1, *((sVec2*) &at), 0.5f, 1, 1, 1);
 			blob->AddCar((sCarBrickData*) &player->m_bricks);
 			blob->SetCurrCar(0);
 			blob->m_needsMenuBox = 1;
@@ -3782,7 +3783,7 @@ float cMenuManager::GetMaxTrackNameWidth(int p_group, cTextString* p_text)
 			}
 			for (int i = 0; i < count; i++) {
 				p_text->SetText(i + base, 0, 0);
-				float width = p_text->m_width;
+				float width = p_text->StringWidth;
 				if (width > widest) {
 					widest = width;
 				}
@@ -3926,7 +3927,7 @@ float cMenuManager::FUN_00423540(float p_scaleX, float p_scaleY)
 	for (int i = 0; i <= 7; i++) {
 		cTextString* text = m_texts[i];
 		if (text->m_text[0] != 0) {
-			float width = text->m_width;
+			float width = text->StringWidth;
 			if (i == 6) {
 				width = width * p_scaleX;
 			} else if (i == 7) {

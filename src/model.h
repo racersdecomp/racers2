@@ -40,8 +40,8 @@ struct sModelGroup {
 
 // Bounding box: the 8 corners, their centre and radius. The name is a guess.
 // SIZE 0x74
-struct sModelBounds {
-	sModelBounds() : m_unk0x60(1), m_radius(0) {}
+struct cBoundingBox {
+	cBoundingBox() : m_unk0x60(1), m_radius(0) {}
 	// No PS2 symbol (a one-line getter is inlined everywhere); the radius is copied box to box through the FPU.
 	float GetRadius() const { return m_radius; }
 	int IsCircular() const { return m_unk0x60; } // PS2 cBoundingBox::Circular
@@ -111,7 +111,7 @@ public:
 	}
 
 	sShadowInfo* operator=(const sShadowInfo& p_other); // copy, shadow unit
-	void SetDimensions(sModelBounds& p_bounds, float p_a, float p_b); // fit the projected shadow to the bounds
+	void SetDimensions(cBoundingBox& p_bounds, float p_a, float p_b); // fit the projected shadow to the bounds
 	void SetNoOffset();                                            // clear the centre
 	void GetCorners(Vector* p_out);                                // the four corners of the projected shadow
 
@@ -339,7 +339,7 @@ public:
 	float m_radius;              // 0x08
 	sModelGroup* m_groups;       // 0x0c
 	sModelGroup* m_pSortedDetail;      // 0x10 replaces m_groups when drawing translucent
-	sModelBounds* m_bounds;      // 0x14
+	cBoundingBox* m_bounds;      // 0x14
 	cRenderSkin* m_pRenderSkin;     // 0x18
 	int m_pPlatformSpecificGeometry;               // 0x1c
 	int m_numGroups;             // 0x20

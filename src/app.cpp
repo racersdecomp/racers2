@@ -261,7 +261,7 @@ static char s_tag[MAX_PATH];
 // FUNCTION: LEGORACERS2 0x49ae80
 void cLegoWorld::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		int size = cApplication::GetApp()->GetMaxcObjects() * sizeof(cObject*);
 		m_objects = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(size, "cObject Pointer List");
 		ppSortedObjects = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(size, "cObject Pointer sorted List");

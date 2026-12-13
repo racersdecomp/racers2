@@ -31,7 +31,7 @@ cScriptTrigger::cScriptTrigger(sScriptTriggerDesc* p_desc)
 		}
 	}
 
-	m_flags.FUN_inline_SetFlag(2);
+	m_flags.SetPhysicsSleep(1);
 
 	if (m_radiusSq < 0.1f) {
 		m_unk0x178 = 0;
@@ -46,7 +46,7 @@ cScriptTrigger::cScriptTrigger(sScriptTriggerDesc* p_desc)
 // FUNCTION: LEGORACERS2 0x47e9d0
 void cScriptTrigger::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		m_cutscene1 = cEventList::Create(m_name1);
 		if (!m_cutscene1->HasValidTriggerObject()) {
 			m_unk0x178 = 0;
@@ -56,7 +56,7 @@ void cScriptTrigger::InitialiseObject()
 	}
 
 	cObject::InitialiseObject();
-	m_flags.FUN_inline_SetFlag(2);
+	m_flags.SetPhysicsSleep(1);
 
 	sFlagBits* flags = (sFlagBits*) &m_flags;
 	unsigned int off = 0;

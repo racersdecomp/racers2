@@ -180,7 +180,7 @@ void cExplosionManager::Initialise()
 			item->m_host = new cBoulderObject(8, (sGeneralMobileDesc*) &ExplosionObjectGM);
 			item->GetHost()->InitialiseObject();
 			cObjectControl& flags = item->GetHost()->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-			flags.FUN_inline_Or(0x400000);
+			flags.SetNoAutoDelete(1);
 			item->ToggleDebrisObject(0);
 
 			sInitSoundEffect sound(SoundName, SoundFileName, ExplosionObjectGM.m_head.m_name);

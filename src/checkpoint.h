@@ -21,7 +21,7 @@ class cCheckPointSupervisor;
 
 // Lap timers (cLapTimer, cLapTimerManager = "Lap Timer Manager"): laptimes.h.
 
-// Debug line drawing (sColour, vizSetColour set colour, vizAddCylinder draw an arrow): visualise.h.
+// Debug line drawing (cRGBA, vizSetColour set colour, vizAddCylinder draw an arrow): visualise.h.
 
 // Vector with the constructor cCheckPointObjectInfo's initialiser list needs (maths.h's Vector has none).
 

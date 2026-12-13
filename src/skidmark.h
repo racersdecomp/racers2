@@ -3,6 +3,7 @@
 
 #include "particlepool.h"
 #include "model.h"
+#include "textureuv.h"
 
 // Unit 0x479ba0 - 0x47a9c0: the skidmark effect ("MaxQuads in Skidmark should be power of 2.").
 // A skidmark is a ribbon of quads laid behind a wheel; each quad is uploaded to a vertex buffer
@@ -25,11 +26,6 @@ struct sSkidColor {
 	unsigned char m_a; // 0x03
 };
 
-struct sSkidUV {
-	float m_u; // 0x00
-	float m_v; // 0x04
-};
-
 // One quad as uploaded to the vertex buffer.
 // SIZE 0x64
 struct sSkidQuad {
@@ -38,7 +34,7 @@ struct sSkidQuad {
 	int m_id;               // 0x00 first vertex index
 	Vector m_pos[4];         // 0x04
 	sSkidColor m_color[4];   // 0x34
-	sSkidUV m_uv[4];        // 0x44
+	cTextureUV m_uv[4];        // 0x44
 };
 
 // The vertex buffer wrapper held by the skidmark mesh (created by the renderer, slot 0x44).
@@ -80,7 +76,7 @@ public:
 	virtual void VTable0x84();
 	virtual void SetColour(const sSkidColor* p_color); // 0x88
 	virtual void VTable0x8c();
-	virtual void SetTextureCoord(int p_a, const sSkidUV* p_uv); // 0x90
+	virtual void SetTextureCoord(int p_a, const cTextureUV* p_uv); // 0x90
 };
 
 class cEffectSkidmarks;

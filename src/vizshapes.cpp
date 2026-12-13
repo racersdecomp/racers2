@@ -2,6 +2,7 @@
 #include "bgra.h"
 #include "engineconsts.h"
 #include "maths.h"
+#include "textureuv.h"
 #include "model.h"      // cRenderGroup / cDetailLevel: PS2 Visualization Objects Internal.cpp also held cVizGameObject (hsolve6)
 #include "objectlist.h" // cObject / cObjectControl: the same (cVizGameObject has no PC pair in ps2_names.md)
 
@@ -399,7 +400,7 @@ void vzVertexPack::Build(int p_a, cRGBA p_colour, vzPhysics* p_transform, vzPhys
 			p_transform->Transform(&position);
 			FUN_inline_Buffer()->SetVector(position);
 			FUN_inline_Buffer()->SetColour(colour);
-			sVizUV uv = {0, 0};
+			cTextureUV uv(0.0f, 0.0f);
 			FUN_inline_Buffer()->SetTextureCoord(0, (const float*) &uv);
 			FUN_inline_Buffer()->SetNextVertex();
 			data += m_stride;
