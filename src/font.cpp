@@ -204,7 +204,7 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 	surf.SetPalette(image.GetPalette());
 	surf.SetKind(image.GetKind());
 	surf.SetBitsPerPixel(image.GetBitsPerPixel());
-	surf.m_flags.m_unk0 = image.m_flags.m_unk0;
+	surf.SetPaletteSize(image.m_flags.m_unk0);
 	surf.SetData(bitmap);
 	int ts = TextureSize;
 	surf.SetWidth(ts);
@@ -255,7 +255,7 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 		int h2 = cellH - 2;
 		for (int k = 0; k < h2; k++) {
 			unsigned char* from = src + (image.GetWidth() * (lastRow - k) + first) * bytes;
-			unsigned char* to = surf.GetData() + (((cursorY + 1 + k) * TextureSize + cursorX + 1) * bytes);
+			unsigned char* to = bitmap + (((cursorY + 1 + k) * TextureSize + cursorX + 1) * bytes);
 			MemCopy(to, from, (cellW - 2) * bytes);
 		}
 
