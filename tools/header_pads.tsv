@@ -14,3 +14,4 @@ address	unit	file_line	symbols_added	cause	allowed_residues	worker
 0x474350	firework.cpp	src/firework.cpp:40	0 (S counter +5: five in-class static data member declarations)	bss-order	guards $S47/$S56 or $S53/$S62 (shift 0 or +6 vs d5dffcc5; fwbuckets.py in build/scratch-hsolve2)	hsolve2
 0x49ae80	app.cpp	src/app.cpp:32	1 symbol	G10	+1..+13 after the includes (g10predict --scan after hsolve3: class B 100 at +1..13, +16..57, +63)	hsolve3
 0x40f7e0	startlights.cpp	src/startlights.cpp	0 (S counter +21: sSlGuardPad, 21 static data member declarations)	bss-order	datacheck layout class F at S = -20, -8, -2 (= before hsolve3), +23, +29 (s10system --scan; hsolve3 real statics made it +2)	hsolve3
+0x446790	gameprogress.h	src/gameprogress.h:64	52 symbols	G10	mod 64; 8..20 and 52, 56 restore 0x450e70 (g10solve --system --plan, obo26); also covers 0x450e70	obo26

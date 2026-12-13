@@ -2,6 +2,7 @@
 #define GAMEPROGRESS_H
 
 #include "stubs.h"
+#include "brickcreation.h" // sBrickCreationWrapper, Vector
 #include "gmglobals.h"
 #include "gamemanager.h" // sPlayerName, cTrackLockData, cCarLockData, sGameSettings (0x53e3bc)
 #include "terrain.h"     // sGameState (0x53e3c0)
@@ -60,31 +61,45 @@ struct sSaveVec4 {
 	int m_w; // 0x0c
 };
 
-// The shared empty constructor 0x409190 (a generated stub, folded). SIZE 0x14
-struct sSaveCell {
-	sSaveCell(); // the shared empty constructor 0x409190 (gameprogress.cpp)
-	int m_unk0x00;     // 0x00
-	int m_unk0x04;     // 0x04
-	char m_pad[0x0c];
-};
+// TEMP-HEADER-PAD: G10 symbol count. Dropping sSaveCell / sSaveBackupRecord moved ties in 0x446790 and
+// 0x450e70; +52 declarations (mod 64) restores both. Never referenced.
+extern int g_padGameProgress00, g_padGameProgress01, g_padGameProgress02, g_padGameProgress03,
+	g_padGameProgress04, g_padGameProgress05, g_padGameProgress06, g_padGameProgress07,
+	g_padGameProgress08, g_padGameProgress09, g_padGameProgress10, g_padGameProgress11,
+	g_padGameProgress12, g_padGameProgress13, g_padGameProgress14, g_padGameProgress15,
+	g_padGameProgress16, g_padGameProgress17, g_padGameProgress18, g_padGameProgress19,
+	g_padGameProgress20, g_padGameProgress21, g_padGameProgress22, g_padGameProgress23,
+	g_padGameProgress24, g_padGameProgress25, g_padGameProgress26, g_padGameProgress27,
+	g_padGameProgress28, g_padGameProgress29, g_padGameProgress30, g_padGameProgress31,
+	g_padGameProgress32, g_padGameProgress33, g_padGameProgress34, g_padGameProgress35,
+	g_padGameProgress36, g_padGameProgress37, g_padGameProgress38, g_padGameProgress39,
+	g_padGameProgress40, g_padGameProgress41, g_padGameProgress42, g_padGameProgress43,
+	g_padGameProgress44, g_padGameProgress45, g_padGameProgress46, g_padGameProgress47,
+	g_padGameProgress48, g_padGameProgress49, g_padGameProgress50, g_padGameProgress51;
 
-// One race record. SIZE 0x2f4. The first block's records start with a cell.
-struct sSaveRecord : sSaveCell {
-	char m_rest[0x2e0]; // 0x14
-};
+// match-only INLINE-PAD: stands in for a missing real inline
+inline void FUN_inline_PadSaveRecord() {}
 
-// The backup block's records: a 0x24 byte head and 0x24 cells (built by the vector constructor iterator). SIZE 0x2f4
-struct sSaveBackupRecord {
-	int m_unk0x00;
-	int m_unk0x04;
-	int m_unk0x08;
-	int m_unk0x0c;
-	int m_unk0x10;
-	int m_unk0x14;
-	int m_unk0x18;
-	int m_unk0x1c;
-	int m_unk0x20;
-	sSaveCell m_cells[0x24];
+// One race record of the live block: the car saved for that race (sBrickCreationWrapper's layout; only the brick
+// count is read here). The constructor is empty and inline, and c2 leaves this one site out of line: the original
+// calls the shared empty constructor 0x409190 on each of the ten records. It needs four nested inline sites to
+// be refused; the two Vectors are two of them. The bricks stay raw: an array of sBrickCreationInfo would make the
+// constructor run the vector constructor iterator, which the original does only for the backup block.
+// SIZE 0x2f4
+struct sSaveRecord {
+	// FUNCTION: LEGORACERS2 0x409190 FOLDED
+	sSaveRecord()
+	{
+		FUN_inline_PadSaveRecord(); // match-only INLINE-PAD: stands in for a missing real inline
+		FUN_inline_PadSaveRecord(); // match-only INLINE-PAD: stands in for a missing real inline
+	}
+
+	int m_count;           // 0x00 number of bricks
+	int m_version;         // 0x04
+	int m_chassis;         // 0x08
+	Vector m_min;          // 0x0c
+	Vector m_max;          // 0x18
+	char m_bricks[0x2d0]; // 0x24
 };
 
 // Player name that fills itself with '-' on construction.
@@ -175,7 +190,7 @@ public:
 	void SetTargetJumpPoint(int p_i);
 	int ActivateCheat(int p_i);
 
-	sSaveDataT<sSaveBackupRecord> m_backup; // 0x1e34
+	sSaveDataT<sBrickCreationWrapper> m_backup; // 0x1e34
 	cGoldenBrick* m_tracked[3];       // 0x3c68
 	int IsBonusVortexActive(const cBonusVortex*); // PS2 (no PC body; return type assumed)
 };

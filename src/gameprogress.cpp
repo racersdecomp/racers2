@@ -59,7 +59,7 @@ void cStoryManager::SetDefaultValues()
 		m_values[i] = 1;
 	}
 	for (i = 0; i < m_numPlayers * 5; i++) {
-		m_records[i].m_unk0x00 = 0;
+		m_records[i].m_count = 0;
 	}
 	m_unk0x1de0 = 0;
 	m_unk0x1de4 = -1;
@@ -310,8 +310,8 @@ float cCarUpgradeAwards::GetUpgradeValue(int p_world) const
 	return count * c_medalCountScale + bonus;
 }
 
-// The empty constructors of the 0x2f4 byte records (the shared 0x409190) and the constructors of
-// the bit sets (inline, 0x40b000 / 0x40b340) are omitted or implicit: they have no effect here.
+// Both blocks' constructors are the implicit inline ones: the records' and bit sets' constructors are expanded
+// except sSaveRecord's (called, the shared 0x409190).
 // FUNCTION: LEGORACERS2 0x410fc0
 cStoryManager::cStoryManager()
 {
@@ -972,14 +972,6 @@ int cStoryManager::ActivateCheat(int p_i)
 		}
 	}
 	return 1;
-}
-
-// Out of line and not annotated: the original's copy is folded into the shared function named in the comment
-// (an inline body folds into a different shared group in our link).
-// The shared empty constructor 0x409190.
-// FUNCTION: LEGORACERS2 0x460680 FOLDED
-sSaveCell::sSaveCell()
-{
 }
 
 // Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
