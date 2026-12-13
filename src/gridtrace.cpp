@@ -34,10 +34,10 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 	edge1 -= p_v1;
 
 	p_normal.FUN_inline_Cross(edge0, edge1);
-	// named start distance: one more x87 entry before the scheduling window cut, so the p_dir / p_t loads stay
-	// with the second dot (vc6_scheduling 8.4 WINDOW-CUT)
-	float startDist = p_start.Dot(p_normal);
-	float lo = startDist;
+	// op59: PS2 RayTriangleIntersect stores lo = start.n directly (no separate start-distance copy); the named copy
+	// and the 3 DOUBLE-PAREN layers on s / lo were window-entry devices (98.90 -> 98.35 without them; open: one
+	// window entry before the plane-test cut, see notes/workers/op59.md)
+	float lo = p_start.Dot(p_normal);
 	float hi = p_dir.Dot(p_normal);
 	hi *= p_t;
 	hi += lo;
@@ -50,8 +50,8 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 	if (inPlane) {
 		Vector axis;
 		axis.FUN_inline_Cross(p_dir, edge0);
-		float s = (p_start.Dot(axis)); // match-only DOUBLE-PAREN: SUMWALK temp ids (3 layers on s + lo keep the third dot's term order)
-		lo = ((p_v0.Dot(axis)));
+		float s = p_start.Dot(axis);
+		lo = p_v0.Dot(axis);
 		hi = p_v2.Dot(axis);
 		if (lo > hi) {
 			SWAP_BITS(lo, hi);

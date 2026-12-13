@@ -64,7 +64,7 @@ static inline void FUN_inline_CrossZxy(sImpulseVec& p_out, const Vector& p_a, co
 {
 	p_out.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
 	p_out.m_x = p_a.m_y * p_b.m_z - p_a.m_z * p_b.m_y;
-	p_out.m_y = (((p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z))); // match-only DOUBLE-PAREN: PAREN-KEEP scheduling entries
+	p_out.m_y = (((p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z))); // match-only DOUBLE-PAREN: PAREN-KEEP scheduling entries. op59: real form not identified; PS2 ObjectCollisionImpulse keeps ONE cross vector (cross, *= invI in place, no copy) where PC copies a by-value temp: suspect a by-value operator^ returning a named Vector
 }
 
 // Normal impulse against a fixed body: same as 0x4fc1f0 without the second body's terms
@@ -128,7 +128,8 @@ void FUN_004fc1f0(sUnk0x4fc050Body* p_a, sUnk0x4fc050Body* p_b, sUnk0x4fc050Cont
 			FUN_inline_CrossZxy(r, *rb, c->m_unk0x0c);
 			u = r;
 			u *= *p_b->m_unk0x0c;
-			k = t / (((FUN_inline_CrossZxy(u, *rb).FUN_inline_Dot(c->m_unk0x0c) + p_b->m_unk0x08)) + termA); // match-only DOUBLE-PAREN: PAREN-KEEP
+			float termB = FUN_inline_CrossZxy(u, *rb).FUN_inline_Dot(c->m_unk0x0c) + p_b->m_unk0x08;
+			k = t / (termA + termB);
 		}
 
 		Vector j = c->m_unk0x0c;
