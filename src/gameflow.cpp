@@ -1101,7 +1101,7 @@ void cSecondaryManager::SetRaceData()
 			index = 0;
 		}
 
-		gpRaceData->m_racerData[i].m_pWheelData = &g_gfTable570e08[index];
+		gpRaceData->m_racerData[i].m_pWheelData = (sCarBuilderEntry*) &g_gfTable570e08[index];
 	}
 
 	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {

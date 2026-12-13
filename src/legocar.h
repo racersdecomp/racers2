@@ -186,7 +186,7 @@ public:
 	char m_unk0x1b8[4];       // 0x1b8
 	cLegoRacer* m_unk0x1bc; // 0x1bc parameter block from the description
 	cLegoWheel* m_wheels[4];  // 0x1c0
-	int* m_unk0x1d0;          // 0x1d0
+	sCarBuilderEntry* m_unk0x1d0; // 0x1d0 the chassis entry of WheelData
 	sSurface* m_unk0x1d4;     // 0x1d4 the racer's surface record (&m_unk0x1bc->m_unk0xe4, set by InitialiseObject)
 	int m_unk0x1d8;           // 0x1d8 wheels touching the ground (0x443cd0)
 	int m_unk0x1dc;           // 0x1dc upright state: -1 unset, 0 recovering, 1 upright (0x443cd0)

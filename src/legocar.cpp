@@ -167,18 +167,6 @@ struct sLcFileName : public sFileName {
 	~sLcFileName() {}
 };
 
-// Layout entry of the car (gpRaceData table, m_unk0x1d0), as far as 0x4409a0 reads it.
-struct sLcLayout {
-	int m_type;          // 0x00
-	float m_x;           // 0x04
-	float m_y;           // 0x08
-	float m_z;           // 0x0c
-	float m_halfWidth;   // 0x10
-	float m_unk0x14;     // 0x14
-	float m_halfLength;  // 0x18
-	Vector m_unk0x1c;     // 0x1c
-};
-
 // FUNCTION: LEGORACERS2 0x4409a0
 void cLegoCar::InitialiseObject()
 {
@@ -191,7 +179,7 @@ void cLegoCar::InitialiseObject()
 	), Vector(0.0f, 1.0f, 0.0f), Vector(1.0f, 0.0f, 0.0f));
 	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
 		created = 1;
-		m_unk0x1d0 = (int*) gpRaceData->m_racerData[m_unk0x1bc->m_unk0x58].m_pWheelData;
+		m_unk0x1d0 = gpRaceData->m_racerData[m_unk0x1bc->m_unk0x58].m_pWheelData;
 		m_unk0x248 = 0;
 		for (unsigned int i = 0; i < 4; i++) {
 			switch (i) {
@@ -229,14 +217,14 @@ void cLegoCar::InitialiseObject()
 			int digit = m_unk0x1bc->m_unk0x58 + '0';
 			initWheel.m_head.m_head.m_name.m_name[4] = (char) digit;
 			initWheel.m_head.m_head.m_name.m_name[0xc] = (char) i + '0';
-			initWheel.m_head.m_model = g_wheelModels[*(int*) gpRaceData->m_racerData[m_unk0x1bc->m_unk0x58].m_pWheelData];
+			initWheel.m_head.m_model = g_wheelModels[gpRaceData->m_racerData[m_unk0x1bc->m_unk0x58].m_pWheelData->m_type];
 			m_wheels[i] = new cLegoWheel((sObjectDesc*) &initWheel);
-			if (*m_unk0x1d0 != 0 && *m_unk0x1d0 <= 8) {
+			if (m_unk0x1d0->m_type != 0 && m_unk0x1d0->m_type <= 8) {
 				m_unk0x24c[i] = operator new(0x14);
 				m_unk0x248 = 1;
 			}
 			if (i == 0) {
-				switch (*m_unk0x1d0) {
+				switch (m_unk0x1d0->m_type) {
 				case 1:
 					m_unk0x228 = 4;
 					break;
@@ -395,54 +383,54 @@ void cLegoCar::InitialiseObject()
 	SetPos(origin);
 	SetRot(rot);
 	FUN_inline_BodyOf(this)->m_physicsGroup = m_unk0x1bc->m_unk0x60;
-	m_unk0x1d0 = (int*) gpRaceData->m_racerData[m_unk0x1bc->m_unk0x58].m_pWheelData;
+	m_unk0x1d0 = gpRaceData->m_racerData[m_unk0x1bc->m_unk0x58].m_pWheelData;
 	m_unk0x224 = 0.3f;
-	m_unk0x208 = ((sLcLayout*) m_unk0x1d0)->m_unk0x1c;
+	m_unk0x208 = m_unk0x1d0->m_c;
 	Vector pos;
 	for (unsigned int i = 0; i < 4; i++) {
 		cLegoWheel* w = m_wheels[i];
-		sLcLayout* layout = (sLcLayout*) m_unk0x1d0;
+		sCarBuilderEntry* layout = m_unk0x1d0;
 		if (layout->m_type >= 2 && layout->m_type <= 8) {
 			switch (i) {
 			case 0:
-				pos.m_x = layout->m_x + layout->m_halfWidth;
-				pos.m_z = layout->m_z + layout->m_halfLength;
+				pos.m_x = layout->m_a.m_x + layout->m_b.m_x;
+				pos.m_z = layout->m_a.m_z + layout->m_b.m_z;
 				break;
 			case 2:
-				pos.m_x = layout->m_x + layout->m_halfWidth;
-				pos.m_z = layout->m_z - layout->m_halfLength;
+				pos.m_x = layout->m_a.m_x + layout->m_b.m_x;
+				pos.m_z = layout->m_a.m_z - layout->m_b.m_z;
 				break;
 			case 3:
-				pos.m_x = layout->m_x - layout->m_halfWidth;
-				pos.m_z = layout->m_z - layout->m_halfLength;
+				pos.m_x = layout->m_a.m_x - layout->m_b.m_x;
+				pos.m_z = layout->m_a.m_z - layout->m_b.m_z;
 				break;
 			default:
-				pos.m_x = layout->m_x - layout->m_halfWidth;
-				pos.m_z = layout->m_z + layout->m_halfLength;
+				pos.m_x = layout->m_a.m_x - layout->m_b.m_x;
+				pos.m_z = layout->m_a.m_z + layout->m_b.m_z;
 				break;
 			}
 		}
 		else {
 			switch (i) {
 			case 1:
-				pos.m_x = layout->m_x + layout->m_halfWidth;
-				pos.m_z = layout->m_z + layout->m_halfLength;
+				pos.m_x = layout->m_a.m_x + layout->m_b.m_x;
+				pos.m_z = layout->m_a.m_z + layout->m_b.m_z;
 				break;
 			case 2:
-				pos.m_x = layout->m_x - layout->m_halfWidth;
-				pos.m_z = layout->m_z - layout->m_halfLength;
+				pos.m_x = layout->m_a.m_x - layout->m_b.m_x;
+				pos.m_z = layout->m_a.m_z - layout->m_b.m_z;
 				break;
 			case 3:
-				pos.m_x = layout->m_x + layout->m_halfWidth;
-				pos.m_z = layout->m_z - layout->m_halfLength;
+				pos.m_x = layout->m_a.m_x + layout->m_b.m_x;
+				pos.m_z = layout->m_a.m_z - layout->m_b.m_z;
 				break;
 			default:
-				pos.m_x = layout->m_x - layout->m_halfWidth;
-				pos.m_z = layout->m_z + layout->m_halfLength;
+				pos.m_x = layout->m_a.m_x - layout->m_b.m_x;
+				pos.m_z = layout->m_a.m_z + layout->m_b.m_z;
 				break;
 			}
 		}
-		pos.m_y = layout->m_y;
+		pos.m_y = layout->m_a.m_y;
 		Vector dir;
 		switch (i) {
 		case 1:
@@ -474,7 +462,7 @@ void cLegoCar::InitialiseObject()
 			shell->m_unk0x04.m_unk0x08->m_unk0x10 = 0.2f;
 		}
 		if (created == 1) {
-			if (*m_unk0x1d0 <= 8 && gpRenderer->UsesShadowVolumes() == 1) {
+			if (m_unk0x1d0->m_type <= 8 && gpRenderer->UsesShadowVolumes() == 1) {
 				w->m_pRenderObject->SetShadowable(1, 0, 1);
 			}
 			if (m_unk0x1bc->CanHaveShield() == 1) {
@@ -482,7 +470,7 @@ void cLegoCar::InitialiseObject()
 			}
 		}
 		w->m_physicsGroup = -4;
-		if (*m_unk0x1d0 <= 8) {
+		if (m_unk0x1d0->m_type <= 8) {
 			w->m_flags.FUN_inline_ClearFlagNotify(8);
 		}
 		else {
@@ -538,7 +526,7 @@ void cLegoCar::ShutDownObject()
 		if (m_unk0x1bc->CanHaveShield() == 1) {
 			gTheGameManager.RemoveFromShieldAnimator(wheel->m_pRenderObject);
 		}
-		if (*m_unk0x1d0 <= 8) {
+		if (m_unk0x1d0->m_type <= 8) {
 			if (gpRenderer->UsesShadowVolumes() == 1) {
 				wheel->m_pRenderObject->SetShadowable(0, 0, 1);
 			}
@@ -1328,7 +1316,7 @@ void cLegoCar::EnableCar()
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
 		cLegoWheel* thisWheel = *wheel;
-		if (*m_unk0x1d0 <= 8) {
+		if (m_unk0x1d0->m_type <= 8) {
 			thisWheel->m_flags.FUN_inline_ClearFlagNotify(8);
 		}
 		thisWheel->m_flags.FUN_inline_ClearFlag(2);
@@ -1660,7 +1648,7 @@ void cLegoCar::ProcessSounds()
 	m_voices[1]->SetVol(engineVolume1, engineVolume1);
 	m_voices[0]->StartSound();
 	m_voices[1]->StartSound();
-	if (*m_unk0x1d0 != 0xd) {
+	if (m_unk0x1d0->m_type != 0xd) {
 		if (slip >= 3.0f) {
 			if (fade < 0.6f) {
 				fade = fade + 0.1f;

@@ -142,7 +142,7 @@ void cGameManager::InitialiseInitRaceData()
 
 		cBrickManager::LoadInCarCreationData(sFileName(DefaultCarNames[i]), &slot->m_bricks);
 		slot->m_seatPos = MakeVector(0.0f, 0.1f, -0.4f);
-		slot->m_pWheelData = &WheelData;
+		slot->m_pWheelData = WheelData;
 		// Character: a cleared local copied in (the original's `lea eax,[esi+0x324]; mov ecx,eax` struct-copy
 		// destination; PS2 store order). op50.
 		sCharacterInfo character;

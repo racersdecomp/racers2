@@ -270,7 +270,7 @@ struct sInitRacerData {
 	int m_forceFeedback;             // 0x1c
 	sBrickCreationWrapper m_bricks;  // 0x20
 	Vector m_seatPos;                // 0x314
-	void* m_pWheelData;              // 0x320 sLegoWheelData*
+	sCarBuilderEntry* m_pWheelData;  // 0x320 PS2 sLegoWheelData*
 	sCharacterInfo m_character;      // 0x324
 	int m_male;                      // 0x334
 	float m_wheelUpgrade;            // 0x338
