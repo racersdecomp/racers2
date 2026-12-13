@@ -14,6 +14,24 @@
 #include "terrain.h"
 #include "objectfactory.h"
 
+// The race-start (start line power) constants. This is the original's Race Start header (PS2 Race Start.cpp pairs
+// startlights.cpp): StartLightRenderGroupIndex is a header static whose per-file copies sit in exactly the 38 PS2
+// files that are the 38 units with the RS_* start-up initialisers on PC (hsolve4 fingerprint, hsolve5 include graph:
+// notes/research/include_graph.md). Every including unit gets its own copies: the two plain consts in .rdata and,
+// for the two derived values, a start-up initialiser each (in this order) and a .bss copy.
+// - Readers: cStartLightsManager::CalcCurrPossStartLinePower reads the derived pair (x * k - bias, then * rate);
+//   cCarAIObject::StartSequenceInitiated and the Berg / Mech AI overrides read the plain pair.
+// - The PS2 build folded the four RS_* values (no symbols), so their names are UNVERIFIED. The derived values' names
+//   put them where the original units have them in .bss (rule D10): RS_PowerRate before MF_IntoRunBlend,
+//   RS_PowerBias between MF_IntoRunBlend and MF_BuilderAnimBlend (gamestatics.h).
+const float RS_PowerWindowTime = 0.8f;
+const float RS_PowerBias = RS_PowerWindowTime * 3.0f - RS_PowerWindowTime;
+const float RS_PowerStepTime = 0.25f;
+const float RS_PowerRate = 1.0f / RS_PowerStepTime;
+// PS2 name: an unreferenced local data symbol in exactly the 38 original files that include this header (LR2.MAP).
+// Never read on either platform; type and initial value are not attested, position in the header UNSURE.
+static int StartLightRenderGroupIndex;
+
 // Race start position (a position and a rotation). The description's rotation is copied inline.
 // SIZE 0x74
 // VTABLE: LEGORACERS2 0x52f7f4

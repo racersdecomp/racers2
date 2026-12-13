@@ -17,7 +17,6 @@
 #include "battlemanager.h"
 
 #include "gamestatics.h"
-#include "racestart.h"
 #include "startlights.h"
 #include <stdio.h>
 #include "display.h"

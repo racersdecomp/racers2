@@ -1,7 +1,6 @@
 #include "speedconv.h"
 #include "mapmarker.h"
 #include "gamestatics.h"
-#include "racestart.h"
 #include "startlights.h"
 #include "aisupervisor.h" // cLegoRacer
 #include "racemanager.h"

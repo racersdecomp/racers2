@@ -1,11 +1,10 @@
 #include "speedconv.h"
-#include "racestart.h"
+#include "startlights.h"
 #include "gamestatics.h"
 #include "gameprogress.h"
 
 #include "maths.h"
 #include "hudwidget.h"
-#include "startlights.h"
 #include "foyerhotspot.h"
 #include "hud.h"
 #include "voiceplayer.h"

@@ -1,6 +1,5 @@
 #include "speedconv.h"
 #include "gamestatics.h"
-#include "racestart.h"
 #include "hud.h"
 #include "fontset.h"
 

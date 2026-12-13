@@ -2,7 +2,6 @@
 #define LR2_DTOR_5308D0_OUTOFLINE
 #include "speedconv.h"
 #include "gamestatics.h"
-#include "racestart.h"
 #include "startlights.h"
 #include "legocar.h"
 #include "mathmacros.h"

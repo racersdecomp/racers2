@@ -8,7 +8,6 @@ static const float c_mechTau = c_mechPi * 2.0f;
 #define LR2_UNIT_TWOPI c_mechTau
 #include "speedconv.h"
 #include "gamestatics.h"
-#include "racestart.h"
 #include "startlights.h"
 #include "mech.h"
 #include "descinit.h"
@@ -21,7 +20,7 @@ static const float c_mechTau = c_mechPi * 2.0f;
 // header declarations move the counter.
 // FRAGILE: the pad size also decides a symbol-count tie (G10) in 0x446790 (100 vs 100*), so it must be re-picked
 // when the headers mech.cpp includes change: size = n - 105 with n in 146 147 152 153 187 193 (guard bucket), then
-// keep one that gives exact 100 (29 now: hsolve4 racestart.h StartLightRenderGroupIndex +1 G10 -> one pad static fewer; hsolve3: INV_INTERPOLATE_TIME + scAABBtree::TriList replaced 2; the PS2 class statics added by bss8 replaced 5 pads, hsolve2's 5 more:
+// keep one that gives exact 100 (29 now: hsolve4 StartLightRenderGroupIndex (startlights.h since hsolve5) +1 G10 -> one pad static fewer; hsolve3: INV_INTERPOLATE_TIME + scAABBtree::TriList replaced 2; the PS2 class statics added by bss8 replaced 5 pads, hsolve2's 5 more:
 // RewindFrameID and the 4 cGeneralMobileReplayChecker statics). TEMP-HEADER-PAD row in
 // tools/header_pads.tsv.
 struct sMechGuardPad {

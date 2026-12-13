@@ -31,7 +31,6 @@ extern cPauseMode gPauseMode;
 // three pairs of gamestatics.h (noname, 1 / 0.5, 1 / 0.25); the rest follow in source order. Each
 // pair is a jmp thunk plus the initialiser; the globals are at 0x561238 - 0x561758.
 #include "gamestatics.h"
-#include "racestart.h"
 #include "startlights.h"
 #include "aisupervisor.h"
 

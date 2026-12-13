@@ -1,5 +1,4 @@
 #include "speedconv.h"
-#include "racestart.h"
 #include "startlights.h"
 #include "chatbox.h"
 #include "gamenet.h"

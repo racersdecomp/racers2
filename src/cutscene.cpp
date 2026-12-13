@@ -1,7 +1,6 @@
 #include "speedconv.h"
 #include "hud.h"
 #include "gamestatics.h"
-#include "racestart.h"
 #include "startlights.h"
 #include "cutscene.h"
 
@@ -42,7 +41,7 @@ extern const float g_unk0x5332e4 = 3.0f;
 // GLOBAL: LEGORACERS2 0x533338
 extern const float g_unk0x533338 = -1.0f / 30.0f;
 
-// At most 64 entries: this unit's start-up globals follow at 0x572f1c (racestart.h RS_PowerBias), 0x572f20 and
+// At most 64 entries: this unit's start-up globals follow at 0x572f1c (startlights.h RS_PowerBias), 0x572f20 and
 // 0x572f24 (2 pi).
 // GLOBAL: LEGORACERS2 0x572e1c
 cEventList* cEventList::m_pEventTable[64];

@@ -5,7 +5,6 @@
 #include "collisiongrid.h"
 #include "flare.h"
 #include "gamestatics.h"
-#include "racestart.h"
 #include "terrain.h"
 #include "startlights.h"
 #include "descinit.h"

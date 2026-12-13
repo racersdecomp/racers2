@@ -1,5 +1,5 @@
 #include "speedconv.h"
-#include "racestart.h"
+#include "startlights.h"
 #include "gamestatics.h"
 #include "racemanager.h"
 #include "fontset.h"
@@ -28,7 +28,6 @@
 #include "random.h"
 #include "secondaryfxmanager.h"
 #include "soundmanager.h"
-#include "startlights.h"
 #include "stubs.h"
 #include "terrain.h"
 
