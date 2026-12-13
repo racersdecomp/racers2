@@ -6,6 +6,7 @@
 #include "occlusion.h"
 
 #include "memmanager.h"
+#include "textureuv.h"
 #include <math.h>
 
 
@@ -29,17 +30,12 @@ struct sSeaHeight {
 };
 
 // Texture coordinates of a sea vertex (copied as a pair).
-struct sSeaUv {
-	float m_u;
-	float m_v;
-};
-
 // Appends one vertex at the write cursor: position, colour, texture coordinates (struct copies).
-static inline void AddVertex(cSea* p_sea, const Vector& p_pos, const sSeaUv& p_uv)
+static inline void AddVertex(cSea* p_sea, const Vector& p_pos, const cTextureUV& p_uv)
 {
 	*(Vector*) p_sea->m_unk0x25c = p_pos;
 	*(int*) (p_sea->m_unk0x25c + p_sea->m_unk0x250) = *(int*) &p_sea->m_unk0x240;
-	*(sSeaUv*) (p_sea->m_unk0x25c + p_sea->m_unk0x254) = p_uv;
+	*(cTextureUV*) (p_sea->m_unk0x25c + p_sea->m_unk0x254) = p_uv;
 	p_sea->m_unk0x25c += p_sea->m_unk0x258;
 }
 
@@ -290,14 +286,14 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 	int addIndices = grid->m_indices;
 	pos.m_y = m_unk0x230 + m_desc.m_level;
 	pos.m_z = p_cell->m_pos.m_z;
-	sSeaUv cellUv = *(sSeaUv*) &p_cell->m_u;
+	cTextureUV cellUv = *(cTextureUV*) &p_cell->m_u;
 	step.m_x = p_cell->m_size.m_x * grid->m_step.m_x;
 	int columns = grid->m_columns;
 	step.m_y = p_cell->m_size.m_z * grid->m_step.m_y;
 	cellUv.m_u += m_unk0x238.m_x;
-	sSeaUv uv;
+	cTextureUV uv;
 	uv.m_v = cellUv.m_v + m_unk0x238.m_y;
-	sSeaUv duv;
+	cTextureUV duv;
 	duv.m_u = step.m_x * m_unk0x224;
 	duv.m_v = step.m_y * m_unk0x224;
 	if (type < 2) {

@@ -130,7 +130,7 @@ float g_unk0x543640 = 1.0f;
 
 // CRYSTL / CRYSTL1: the material pulses between dark and bright while its texture rotates.
 // FUNCTION: LEGORACERS2 0x45e090
-int CrystalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
+int CrystalMaterialAnimator(cMaterial* p_material, int p_mode)
 {
 	static sFxMatrix s_matrix;
 	static sFxVec3 s_offset;
@@ -168,14 +168,14 @@ int CrystalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 
 // CRYSTL1 is the same callback.
 // FUNCTION: LEGORACERS2 0x45e2b0
-int FUN_0045e2b0(sUnk0x4c06d0* p_material, int p_mode)
+int FUN_0045e2b0(cMaterial* p_material, int p_mode)
 {
 	return CrystalMaterialAnimator(p_material, p_mode);
 }
 
 // CRYSTL2: a slower, brighter variant.
 // FUNCTION: LEGORACERS2 0x45e2d0
-int CrystalMaterialAnimator2(sUnk0x4c06d0* p_material, int p_mode)
+int CrystalMaterialAnimator2(cMaterial* p_material, int p_mode)
 {
 	static sFxMatrix s_matrix;
 	static sFxVec3 s_offset;
@@ -236,7 +236,7 @@ static inline float FxFadeValue(const sFxFade* p_e)
 }
 
 // FUNCTION: LEGORACERS2 0x45e520
-int ShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
+int ShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 {
 	static sFxMatrix s_matrix;
 	static sFxVec3 s_offset;
@@ -275,7 +275,7 @@ int ShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 
 // MSHIELD: the same fade table, no colour cycling.
 // FUNCTION: LEGORACERS2 0x45e7a0
-int MechShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
+int MechShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 {
 	static sFxMatrix RotationMatrix;
 	static sFxVec3 Translation;
@@ -343,7 +343,7 @@ void cGameManager::SetShieldAnimator(cRenderObject* p_model, float p_value)
 
 // SHAFTS: a flickering emissive colour (a new random amplitude each cycle).
 // FUNCTION: LEGORACERS2 0x45e9e0
-int ShaftsMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
+int ShaftsMaterialAnimator(cMaterial* p_material, int p_mode)
 {
 	static float s_step = (g_pi * 0.5f) / ((float) (int) cAtomPhysics::PhysicsFPS + (float) (int) cAtomPhysics::PhysicsFPS);
 	static sMatFxColour s_colour;
@@ -384,7 +384,7 @@ static inline float TrackDot(const Vector& p_a, const Vector& p_b)
 
 // TRACKS: scrolls a texture along a body's velocity (the table filled by 0x45edf0).
 // FUNCTION: LEGORACERS2 0x45ec40
-int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
+int TankTrackMaterialAnimator(cMaterial* p_material, int p_mode)
 {
 	if (p_mode == 0) {
 		cRenderObject* instance = gpRenderer->m_pLastRenderObject;
@@ -471,7 +471,7 @@ void cGameManager::RemoveFromTankTrackAnimator(cRenderObject* p_model)
 // "PORTAL" in the instance being drawn (fitted to the mesh's extent, rotated and zoomed over
 // time); mode 1 animates the angles; mode 2 sets the material defaults.
 // FUNCTION: LEGORACERS2 0x45ee90
-int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
+int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 {
 	static sFxMatrix s_matrix0;
 	static sFxMatrix s_matrix1;
@@ -489,7 +489,7 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 			cRenderGroup* mesh = model->m_groups[i].m_meshes;
 			int count = model->m_groups[i].m_numMeshes;
 			for (int j = 0; j < count; j++) {
-						sUnk0x4c06d0* material = gpRenderer->GetMaterial(mesh->m_material);
+						cMaterial* material = gpRenderer->GetMaterial(mesh->m_material);
 						if (material != 0 && strcmp(&material->m_animName, name) == 0) {
 							cVertexBuffer* vb = mesh->m_pVertexBuffer;
 							mesh->m_flags.m_word |= 0x20;

@@ -4,15 +4,11 @@
 #include "d3dbuffer.h"
 #include "stubs.h"
 #include "rgba.h"
+#include "textureuv.h"
 
 // Debug visualisation shapes (boxes, spheres, cylinders ...) drawn through a vertex buffer and a
 // triangle index buffer. All names in this file are guesses.
 
-
-struct sVizUV {
-	float m_u; // 0x00
-	float m_v; // 0x04
-};
 
 // A shape vertex (position only). The empty destructor makes static tables of these register an
 // (empty) atexit function, as the original does.

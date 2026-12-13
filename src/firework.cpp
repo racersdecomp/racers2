@@ -173,7 +173,7 @@ int cFireWork::Update()
 	Vector vel;
 	// The pointer locals around the random draws give each draw the original's imul operand order
 	// (IMUL-OPERAND-ORDER: c2 decides it per pointer symbol).
-	cRandomFloat* stream;
+	cRandqfloat* stream;
 	cRandom* random = cRandom::GetRandomWrapper();
 	float velX = random->m_float1.FUN_inline_Range(-0.15f, 0.15f);
 	float velZ = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Range(-0.15f, 0.15f);

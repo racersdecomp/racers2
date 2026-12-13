@@ -432,7 +432,7 @@ void cAIController::DecideWhereToGo(float p_time)
 // FUNCTION: LEGORACERS2 0x454070
 void cAIController::ExaminePerception()
 {
-	if ((unsigned char) (m_car->m_flags.FUN_inline_Bits() >> 13) == 3 && m_nearCount != 0) {
+	if ((unsigned char) m_car->m_flags.GetAIData() == 3 && m_nearCount != 0) {
 		if (m_nearCount > 1) {
 			int swapped;
 			do {
@@ -454,7 +454,7 @@ void cAIController::ExaminePerception()
 			int i = 0;
 			while (i < m_nearCount) {
 				cAtomPhysics* body = m_near[i].m_body;
-				char cls = (char) (body->m_owner->m_flags.FUN_inline_Bits() >> 13);
+				char cls = (char) body->m_owner->m_flags.GetAIData();
 				m_target = body;
 				if (cls == g_unk0x531f18[k]) {
 					switch (cls) {

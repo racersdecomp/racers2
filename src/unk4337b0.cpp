@@ -69,7 +69,7 @@ void cLoadingScreensManager::Begin(int LoadingSecondaries)
 	int i = 5;
 	float* p = &m_level[0];
 	do {
-		cRandomFloat* r = &cRandom::GetRandomWrapper()->m_float1;
+		cRandqfloat* r = &cRandom::GetRandomWrapper()->m_float1;
 		r->m_seed = r->m_mul * r->m_seed + r->m_add;
 		union {
 			unsigned int u;
@@ -166,7 +166,7 @@ void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 				TargetDelta -= m_target[i];
 				m_target[i] = 0;
 			}
-			cRandomFloat* r = &cRandom::GetRandomWrapper()->m_float1;
+			cRandqfloat* r = &cRandom::GetRandomWrapper()->m_float1;
 			m_rate[i] = TargetDelta / (r->FUN_inline_Next01() * g_unk0x5309d8 + 0.05f);
 		}
 		float DeltaSize = DeltaTime * m_rate[i];

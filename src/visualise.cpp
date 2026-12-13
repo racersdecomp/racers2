@@ -71,7 +71,7 @@ sIdentityTransform vizPhysics;
 
 // Definition order is the original's initialiser order, not address order.
 // GLOBAL: LEGORACERS2 0x6844c4
-sColour vizColour(0x80, 0x80, 0x80, 0xff);
+cRGBA vizColour(0x80, 0x80, 0x80, 0xff);
 
 // GLOBAL: LEGORACERS2 0x684480
 Vector vizCameraPos(0.0f, 0.0f, 0.0f);
@@ -92,7 +92,7 @@ vzTrianglePack g_unk0x6844b0;
 sIdentityTransform g_unk0x684440;
 
 // GLOBAL: LEGORACERS2 0x6844a4
-sColour g_unk0x6844a4(0x80, 0x80, 0x80, 0xff);
+cRGBA g_unk0x6844a4(0x80, 0x80, 0x80, 0xff);
 
 // GLOBAL: LEGORACERS2 0x6843f0
 Vector g_unk0x6843f0(0.0f, 0.0f, 0.0f);

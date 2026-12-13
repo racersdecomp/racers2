@@ -95,7 +95,7 @@ void cWeaponBloodhound::InitialiseObject()
 {
 	int i;
 	int fresh = 0;
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		fresh = 1;
 		char texture[] = "game data\\common\\textures\\bh_engburst_01.tga";
 		for (i = 0; i < 3; i++) {
@@ -137,9 +137,9 @@ void cWeaponBloodhound::InitialiseObject()
 		cModel* model = m_pRenderObject->m_pModel;
 		model->m_shadow->SetDimensions(*model->m_bounds, 1.3f, 1.3f);
 	}
-	m_flags.FUN_inline_SetFlagNotify(8);
-	m_flags.FUN_inline_SetFlag(4);
-	m_flags.FUN_inline_SetFlag(2);
+	m_flags.SetRenderSleep(1);
+	m_flags.SetUpdateSleep(1);
+	m_flags.SetPhysicsSleep(1);
 	float angle = 0.0f;
 	float step = (g_pi + g_pi) * 0.125f;
 	for (i = 0; i < 8; i++) {
@@ -200,8 +200,8 @@ void cWeaponBloodhound::UseWeapon()
 {
 	cLegoWeapon::UseWeapon();
 	m_unk0x184 = 4;
-	m_flags.FUN_inline_ClearFlagNotify(8);
-	m_flags.FUN_inline_ClearFlag(2);
+	m_flags.SetRenderSleep(0);
+	m_flags.SetPhysicsSleep(0);
 	m_unk0x1d4 = 0;
 	m_unk0x1d8 = 0;
 	m_unk0x1ec = 0;
@@ -237,8 +237,8 @@ void cWeaponBloodhound::UseWeapon()
 // FUNCTION: LEGORACERS2 0x482380
 void cWeaponBloodhound::DeactivateWeapon()
 {
-	m_flags.FUN_inline_SetFlagNotify(8);
-	m_flags.FUN_inline_SetFlag(2);
+	m_flags.SetRenderSleep(1);
+	m_flags.SetPhysicsSleep(1);
 	m_unk0x4e8->StopSound();
 	if (m_unk0x1e8 != -1) {
 		gTheGameManager.m_pEffectsManager->m_pFXFlares->StopFlare(m_unk0x1e8);

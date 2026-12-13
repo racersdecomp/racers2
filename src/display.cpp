@@ -14,6 +14,7 @@
 #include "stubs.h"
 #include "window.h"
 #include "secondaryfxmanager.h"
+#include "textureuv.h"
 
 #include <new>
 #include <string.h>
@@ -184,21 +185,16 @@ cBGRA* cD3DVertexBuffer::GetColour(int p_index)
 }
 
 // One texture coordinate pair of a vertex (8 bytes per set).
-struct sVertexTexCoord {
-	float m_u;
-	float m_v;
-};
-
 // FUNCTION: LEGORACERS2 0x4ab6d0
 float* cD3DVertexBuffer::GetTextureCoord(int p_set)
 {
-	return (float*) ((sVertexTexCoord*) GetTextureCoords() + p_set);
+	return (float*) ((cTextureUV*) GetTextureCoords() + p_set);
 }
 
 // FUNCTION: LEGORACERS2 0x4ab6f0
 float* cD3DVertexBuffer::GetTextureCoord(int p_index, int p_set)
 {
-	return (float*) ((sVertexTexCoord*) GetTextureCoords(p_index) + p_set);
+	return (float*) ((cTextureUV*) GetTextureCoords(p_index) + p_set);
 }
 
 // FUNCTION: LEGORACERS2 0x4ab710
@@ -258,13 +254,13 @@ void cD3DVertexBuffer::SetColour(int p_index, const cBGRA& p_colour)
 // FUNCTION: LEGORACERS2 0x4ab7f0
 void cD3DVertexBuffer::SetTextureCoord(int p_set, const float* p_src)
 {
-	((sVertexTexCoord*) GetTextureCoords())[p_set] = *(const sVertexTexCoord*) p_src;
+	((cTextureUV*) GetTextureCoords())[p_set] = *(const cTextureUV*) p_src;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab820
 void cD3DVertexBuffer::SetTextureCoord(int p_index, int p_set, const float* p_src)
 {
-	((sVertexTexCoord*) GetTextureCoords(p_index))[p_set] = *(const sVertexTexCoord*) p_src;
+	((cTextureUV*) GetTextureCoords(p_index))[p_set] = *(const cTextureUV*) p_src;
 }
 
 // 0x4ab850 returns the dword at +0x18 (shared by cD3DVertexBuffer::GetVertexSize and
@@ -775,7 +771,7 @@ int cDisplay::Init()
 		}
 
 		{
-			sViewport rect(0, 0, m_mode.Width, m_mode.Height);
+			cRect rect(0, 0, m_mode.Width, m_mode.Height);
 			m_unk0x24520 = CreateViewport(rect);
 		}
 		if (m_unk0x24520 == -1) {
@@ -1124,7 +1120,7 @@ int cDisplay::SetScreenResolution(int p_width, int p_height, int p_bpp, int p_re
 
 			gpDisplayChars->SetMode(m_mode.Width, m_mode.Height, m_bpp, gpDisplayChars->m_fullscreen);
 
-			sViewport rect(0, 0, m_mode.Width, m_mode.Height);
+			cRect rect(0, 0, m_mode.Width, m_mode.Height);
 			SetViewport(m_unk0x24520, rect);
 			break;
 		}
@@ -1338,7 +1334,7 @@ void cDisplay::ResetTextureStages()
 }
 
 // FUNCTION: LEGORACERS2 0x4ae360
-int cDisplay::CreateViewport(sViewport p_viewport)
+int cDisplay::CreateViewport(cRect p_viewport)
 {
 	int i;
 
@@ -1357,7 +1353,7 @@ int cDisplay::CreateViewport(sViewport p_viewport)
 }
 
 // FUNCTION: LEGORACERS2 0x4ae3d0
-void cDisplay::SetViewport(int p_index, sViewport p_viewport)
+void cDisplay::SetViewport(int p_index, cRect p_viewport)
 {
 	sViewportSlot* slot = &m_unk0x24360[p_index];
 

@@ -72,11 +72,11 @@ void cScriptActor::Initialise()
 	cSplineSkeleton* camera = new cSplineSkeleton((sSplineSkeletonDesc*) &desc);
 	m_camera = (cUnk0x4d62b0*) camera;
 	camera->InitialiseObject();
-	camera->m_flags.NoAutoDelete = 1;
+	camera->m_flags.SetNoAutoDelete(1);
 	// Through a pointer to the field: the original reloads m_flags after this store (may-alias edge).
 	unsigned int* state = &((cUnk0x4d62b0*) camera)->m_unk0x9c;
 	*state &= ~2;
-	camera->m_flags.FUN_inline_SetFlag(4);
+	camera->m_flags.SetUpdateSleep(1);
 
 	if (m_mode) {
 		m_owner = (cSkeleton*) cActorFactory::Instance()->NewActor(m_mode);
@@ -220,7 +220,7 @@ void cScriptActor::Update(float p_dt)
 			if (m_state == 8) {
 				if (st > m_nextTime) {
 					m_toggle = m_toggle == 0;
-					cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
+					cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 					float r = rf->FUN_inline_Next01();
 					int v = r < 0.65f ? 1 : 6;
 
@@ -234,7 +234,7 @@ void cScriptActor::Update(float p_dt)
 				}
 			} else if (m_state == 9 && st > m_nextTime) {
 				m_toggle = m_toggle == 0;
-				cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
+				cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 				int v = rf->FUN_inline_Next01() < 0.65f ? 1 : 4;
 
 				if (m_toggle) {

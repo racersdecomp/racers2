@@ -137,7 +137,7 @@ struct sCutsceneOverlayDesc {
 // FUNCTION: LEGORACERS2 0x47f0b0
 void cEventList::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		m_actors = new cScriptActor[12];
 
 		// The guard of s_desc.
@@ -153,7 +153,7 @@ void cEventList::InitialiseObject()
 		for (i = 0; i < 2; i++) {
 			m_overlays[i] = (cUnk0x4d6b00*) new cSplineLinker((sSplineLinkerDesc*) &s_desc);
 			m_overlays[i]->InitialiseObject();
-			m_overlays[i]->m_flags.FUN_inline_SetFlag(4);
+			m_overlays[i]->m_flags.SetUpdateSleep(1);
 		}
 
 		if (gpRaceData->m_adventureMode != 0 || cGameManager::GetGameState() == tGSBonus) {
@@ -281,7 +281,7 @@ int cEventList::ProcessStateActive(float p_time)
 				cCutsceneNode* node = (cCutsceneNode*) m_unk0x60->GetCurrentMobile();
 				node->m_inner.SetPos(&m_unk0x9e4->m_pos);
 				node->m_inner.SetRot(&m_unk0x9e4->m_rot);
-				node->m_flags.FUN_inline_SetFlag(2);
+				node->m_flags.SetPhysicsSleep(1);
 			}
 
 			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(1, 0);
@@ -419,9 +419,9 @@ cEventList* cEventList::Create(sFileName& p_name)
 	}
 
 	cEventList* scene = new cEventList(p_name);
-	scene->m_flags.FUN_inline_Or(0x400000);
+	scene->m_flags.SetNoAutoDelete(1);
 	scene->InitialiseObject();
-	scene->m_flags.FUN_inline_SetFlag(4);
+	scene->m_flags.SetUpdateSleep(1);
 
 	cEventList::m_pEventTable[cEventList::m_numLoaded] = scene;
 	cEventList::m_numLoaded++;
@@ -474,7 +474,7 @@ void cEventList::Activate(cLegoRacer* p_target, int p_a)
 		SetSpeed(1.0f);
 		cObject* model = ((cLegoNormalRacer*) p_target)->m_unk0x1f4->m_unk0x64;
 		m_actors->SetSkeleton((cSkeleton*) model);
-		model->m_flags.FUN_inline_SetFlag(2);
+		model->m_flags.SetPhysicsSleep(1);
 		cCinematicDirector* state = cCinematicDirector::Instance();
 		int viewport = gpRaceData->m_racerData[m_unk0x60->m_unk0x58].m_camera;
 		m_unk0x5c = state->GetViewportState(viewport);
@@ -498,11 +498,11 @@ void cEventList::Activate(cLegoRacer* p_target, int p_a)
 			Start();
 		}
 
-		cTriggerManager::Instance()->m_flags.FUN_inline_SetFlagNotify(8);
+		cTriggerManager::Instance()->m_flags.SetRenderSleep(1);
 		gTheGameManager.m_pMenuManager->FinishMenu(1);
 		gTheGameManager.m_pNPCTextManager->RemoveNPCText();
 		cEventList::m_bAnyScriptActive = 1;
-		m_flags.FUN_inline_ClearFlag(4);
+		m_flags.SetUpdateSleep(0);
 	}
 }
 
@@ -534,7 +534,7 @@ void cEventList::DeActivate()
 		}
 
 		if (m_unk0x9ec != 0) {
-			m_unk0x60->GetCurrentMobile()->m_flags.FUN_inline_ClearFlag(2);
+			m_unk0x60->GetCurrentMobile()->m_flags.SetPhysicsSleep(0);
 			if (m_unk0x64 != 2) {
 				((cLegoNormalRacer*) m_unk0x60)->SetModeDriving();
 			}
@@ -552,9 +552,9 @@ void cEventList::DeActivate()
 	gTheGameManager.m_pHUDManager->SetHUDArrowEnabled(m_unk0x60, 1);
 	cTriggerManager::Instance()->SetFFEffectEnabled(0);
 	m_state = 0;
-	cTriggerManager::Instance()->m_flags.FUN_inline_ClearFlagNotify(8);
+	cTriggerManager::Instance()->m_flags.SetRenderSleep(0);
 	cEventList::m_bAnyScriptActive = 0;
-	m_flags.FUN_inline_SetFlag(4);
+	m_flags.SetUpdateSleep(1);
 }
 
 // FUNCTION: LEGORACERS2 0x47fd10
@@ -572,7 +572,7 @@ void cEventList::Start()
 		m_unk0xa24[i] = 0.0f;
 	}
 	for (i = 0; i < 2; i++) {
-		m_overlays[i]->m_flags.FUN_inline_ClearFlag(4);
+		m_overlays[i]->m_flags.SetUpdateSleep(0);
 	}
 }
 
@@ -586,7 +586,7 @@ void cEventList::End()
 	}
 
 	for (i = 0; i < 2; i++) {
-		m_overlays[i]->m_flags.FUN_inline_SetFlag(4);
+		m_overlays[i]->m_flags.SetUpdateSleep(1);
 	}
 }
 

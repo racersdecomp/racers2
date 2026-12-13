@@ -564,3 +564,18 @@
 0x50cdb0	-	41.42	see drops	w/op66 2026-12-13	inline cut: DOT-CUT sites (0.1 points)	identical arithmetic
 0x5315b4	-	100	see drops	w/op66 2026-12-13	cLegoCar vtable slot of the folded SDD (LR2_DTOR removal)	same
 0x531604	-	100	see drops	w/op66 2026-12-13	same	same
+0x48bf10	cWeaponSlizer::DeactivateWeapon	100	81.13	w/sco16 2026-12-13	inline budget: one guarded setter where the mask read+Or were two calls; Vector::Dot now expanded	flags through cObjectControl members
+0x487e20	cWeaponNemesis::PreparePhysics	100	86.38	w/sco16 2026-12-13	G10 symbol-count tie	header edits (cObjectControl members, type renames)
+0x4e6ad0	cObjectList::RespondToCollisions	98.04	95.35	w/sco16 2026-12-13	bitfield form / G10	flags through cObjectControl members
+0x4577b0	cCarAIObject::ExaminePerception	100	98.25	w/sco16 2026-12-13	G10 imul operand swap	header edits
+0x48f850	cWeaponThunderBall::GenerateVertices	100	98.57	w/sco16 2026-12-13	G10 imul operand swap	header edits
+0x446790	cLegoMechRacer::SetupFootsteps	100	99.05	w/sco16 2026-12-13	G10 tie (mech)	header edits
+0x428650	cSecondaryManager::SetRaceData	99.24	98.22	w/sco16 2026-12-13	G10 register tie	header edits
+0x4c5bb0	cModel::ProduceShadowInfo	98.90	98.77	w/sco16 2026-12-13	G10	header edits
+0x45e2d0	CrystalMaterialAnimator2	100	100	w/sco16 2026-12-13	static layout only: PS2 type name cMaterial in the statics mangled names moves their order (datacheck LAYOUT 0x570388, waived)	S6 names / Phase R
+0x446790	cLegoMechRacer::SetupFootsteps	100	effective match only (100%*, no longer exact)	w/sco16@f94ab47e 2026-12-13	G10 (known mech D=+3 tie) (-> 99.05)	equiv EQUIVALENT
+0x4577b0	cCarAIObject::ExaminePerception	100	98.25%	w/sco16@f94ab47e 2026-12-13	G10: cRandom imul operand swap (-> 98.25)	equiv EQUIVALENT
+0x487e20	cWeaponNemesis::PreparePhysics(void)	100	86.38%	w/sco16@f94ab47e 2026-12-13	G10: commutative imul operand / jump width shift (-> 86.38)	body unchanged apart from the flag form; equiv SKIPPED (timeout)
+0x48bf10	cWeaponSlizer::DeactivateWeapon	100	81.13%	w/sco16@f94ab47e 2026-12-13	inline budget: the guarded PhysicsSleep write is one setter call (was two mask-helper calls), Vector::Dot now expanded (-> 81.13)	equiv EQUIVALENT
+0x48f850	cWeaponThunderBall::GenerateVertices	100	98.57%	w/sco16@f94ab47e 2026-12-13	G10: cRandom imul operand swap (-> 98.57)	equiv EQUIVALENT
+0x4e6ad0	cObjectList::RespondToCollisions	98.04	95.35%	w/sco16@f94ab47e 2026-12-13	bitfield form / symbol count (-> 95.35)	same reads and writes

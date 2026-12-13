@@ -150,7 +150,7 @@ int cEffectFlares::StartFlare(sFlareDesc& p_desc)
 		node->GetPosition() = p_desc.m_pos;
 	}
 
-	cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
+	cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 	node->m_userFloats[0] = (rf->FUN_inline_Next() - 1.0f) * 0.5f;
 	node->m_userFloats[1] = 0.5f;
 	node->m_userInts[2] = i;

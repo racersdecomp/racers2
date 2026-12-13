@@ -148,13 +148,13 @@ enum {
 // Hide / show an object the way the menu does.
 inline void FUN_inline_HideObject(cObject* p_object)
 {
-	p_object->m_flags.FUN_inline_SetFlagNotify(8);
+	p_object->m_flags.SetRenderSleep(1);
 }
 
 // Show an object again the way the menu does.
 inline void FUN_inline_ShowObject(cObject* p_object)
 {
-	p_object->m_flags.FUN_inline_ClearFlagNotify(8);
+	p_object->m_flags.SetRenderSleep(0);
 }
 
 

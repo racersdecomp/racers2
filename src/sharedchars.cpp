@@ -127,7 +127,7 @@ int cActorFactory::NewSparky()
 		InitSparky.m_unk0x44 = table->GetTorsoID("sparky", local);
 		InitSparky.m_unk0x48 = table->GetLegsID("sparky");
 		m_obj1 = new cCharacter(InitSparky);
-		m_obj1->m_flags.NoAutoDelete = 1;
+		m_obj1->m_flags.SetNoAutoDelete(1);
 		SetPlacement(m_obj1, Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
 		m_obj1->InitialiseObject();
 	}
@@ -141,12 +141,10 @@ cStaticChar* cActorFactory::NewBossMech()
 {
 	if (!m_obj2) {
 		m_obj2 = new cStaticChar(*(sSkeletonDesc*) &g_unk0x56e2a0);
-		m_obj2->m_flags.NoAutoDelete = 1;
+		m_obj2->m_flags.SetNoAutoDelete(1);
 		m_obj2->InitialiseObject();
 		cObjectControl& flags = m_obj2->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		if ((flags.FUN_inline_Bits() & 2) != 2) {
-			flags.FUN_inline_Or(2);
-		}
+		flags.SetPhysicsSleep(1);
 	}
 
 	m_count2++;
@@ -166,7 +164,7 @@ int cActorFactory::NewAlienQueen()
 		InitAlienQueen.m_unk0x44 = table->GetTorsoID("rigel", local);
 		InitAlienQueen.m_unk0x40 = -1;
 		m_obj3 = new cCharacter(InitAlienQueen);
-		m_obj3->m_flags.NoAutoDelete = 1;
+		m_obj3->m_flags.SetNoAutoDelete(1);
 		SetPlacement(m_obj3, Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
 		m_obj3->InitialiseObject();
 	}
@@ -189,7 +187,7 @@ int cActorFactory::NewRocketRacer()
 		InitRocketRacer.m_unk0x44 = table->GetTorsoID("rocket racer", local);
 		InitRocketRacer.m_unk0x48 = table->GetLegsID("rocket racer");
 		m_obj4 = new cCharacter(InitRocketRacer);
-		m_obj4->m_flags.NoAutoDelete = 1;
+		m_obj4->m_flags.SetNoAutoDelete(1);
 		SetPlacement(m_obj4, Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
 		m_obj4->InitialiseObject();
 	}
@@ -216,7 +214,7 @@ cStaticChar* cActorFactory::NewBerg()
 		m_obj5 = new cStaticChar(*(sSkeletonDesc*) &InitBerg);
 		m_obj5->InitialiseObject();
 		cObjectControl& flags = m_obj5->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		flags.FUN_inline_Or(0x400000);
+		flags.SetNoAutoDelete(1);
 	}
 
 	m_count5++;
@@ -237,7 +235,7 @@ int cActorFactory::NewSanister()
 		InitSanister.m_unk0x44 = table->GetTorsoID("sam sanister", local);
 		InitSanister.m_unk0x48 = table->GetLegsID("sam sanister");
 		m_obj6 = new cCharacter(InitSanister);
-		m_obj6->m_flags.NoAutoDelete = 1;
+		m_obj6->m_flags.SetNoAutoDelete(1);
 		SetPlacement(m_obj6, Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f));
 		m_obj6->InitialiseObject();
 	}

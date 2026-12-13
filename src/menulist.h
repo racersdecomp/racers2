@@ -5,18 +5,13 @@
 #include "inputstate.h"
 #include "mousecursor.h"
 #include "menuitems.h"
+#include "vec2.h"
 
 // The input handed to a menu's update is the device record (inputstate.h).
 typedef sEdgeControlData sMenuInput;
 
 // The base of the front-end menus (vtable 0x530200, ctor 0x4196f0) is w/g21's cMenuItem.
 typedef cMenuItem cMenuBase;
-
-struct sPointInit {
-	sPointInit(float p_x, float p_y) : m_x(p_x), m_y(p_y) {}
-	float m_x;
-	float m_y;
-};
 
 // A vertical list of ten rows (a label and a two digit value each) with a mouse / keyboard
 // selection (the settings menus). The name and the readings of the fields are guesses.
@@ -50,7 +45,7 @@ public:
 	cTextString* m_title;       // 0xac
 	float m_unk0xb0;             // 0xb0 width of a value
 	float m_unk0xb4;             // 0xb4
-	sPointInit m_mouse;          // 0xb8 last pointer position
+	sVec2 m_mouse;          // 0xb8 last pointer position
 	int m_hover;                 // 0xc0 row under the pointer
 };
 

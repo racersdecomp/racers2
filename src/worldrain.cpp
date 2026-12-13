@@ -517,7 +517,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 
 	int drawn = 0;
 	cActiveLights lights;
-	sUnk0x4c06d0* material = gpRenderer->GetMaterial(m_material);
+	cMaterial* material = gpRenderer->GetMaterial(m_material);
 
 	sRainColor color;
 	color.m_r = 0.75f;

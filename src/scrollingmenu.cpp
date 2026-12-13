@@ -25,6 +25,7 @@
 #include "display.h"
 #include "profile.h"
 #include "camera.h"
+#include "vec2.h"
 
 // 0x4604c0 / 0x4604d0: compiler-generated dynamic initialiser (pi + pi, from maths.h).
 
@@ -512,7 +513,7 @@ void cScrollingMenu::SetUpCamera()
 	int y1 = FloatToInt(g_unk0x570c88.m_y * height);
 	int x0 = FloatToInt(g_unk0x570c88.m_x * width);
 
-	m_camera->SetDimensions(sViewport(x0, y1, x1, y0));
+	m_camera->SetDimensions(cRect(x0, y1, x1, y0));
 
 	float fov = c_unk0x5326a0;
 	m_camera->m_fov = fov;
@@ -1200,7 +1201,7 @@ void cScrollingMenu::InitIconObjects()
 			*object = new cGeneralStatic(9, (sObjectDesc*) &desc);
 			(*object)->InitialiseObject();
 			cObjectControl& flags = (*object)->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-			flags.FUN_inline_Or(0x400000);
+			flags.SetNoAutoDelete(1);
 			object++;
 		}
 		m_unk0x1ebc = ((int*) m_objects[0]->m_pRenderObject)[2];
@@ -1734,7 +1735,7 @@ void cScrollingTextString::ShutDown()
 // FUNCTION: LEGORACERS2 0x463920
 void cScrollingTextString::MovePosition(const sVec2* p_pos)
 {
-	sUnkFloat2 pos = *(sUnkFloat2*) &m_text->m_desc.m_pos;
+	sVec2 pos = *(sVec2*) &m_text->m_desc.m_pos;
 
 	pos.m_x += p_pos->m_x;
 	pos.m_y += p_pos->m_y;
@@ -1774,7 +1775,7 @@ void cScrollingTextString::SetText(int p_id, int p_flags, float p_speed)
 		RepeatString((wchar_t*) p_id, p_flags, p_speed);
 	}
 
-	sUnkFloat2 pos = *(sUnkFloat2*) &m_text->m_desc.m_pos;
+	sVec2 pos = *(sVec2*) &m_text->m_desc.m_pos;
 
 	pos.m_x = 0.0f;
 	m_text->SetPosition(*((const sVec2*) &pos), -1);
@@ -1788,7 +1789,7 @@ void cScrollingTextString::RepeatString(wchar_t* p_text, int p_flags, float p_sp
 	m_text->SetScale(m_scale);
 
 	int count = 0;
-	float width = m_text->m_width;
+	float width = m_text->StringWidth;
 	m_width = width;
 	if (width > 0.0001f) {
 		count = FloatToInt(1.0f / width + c_unk0x5326f8);

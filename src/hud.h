@@ -6,6 +6,7 @@ class cSoundVoice;
 #include "generalmobile.h"
 #include "objectlist.h"
 #include "overlay.h"
+#include "vec2.h"
 
 
 // The global game state at 0x53e3c0 (sRaceData): terrain.h.
@@ -25,11 +26,6 @@ enum eHUDMode { HUDModeRace = 0, HUDModeBonusGame = 1, HUDModeNeitherRaceNorBonu
 class cGreenHudArrowThing;
 class cHUDManager;
 
-struct sHudPos {
-	float m_x; // 0x00
-	float m_y; // 0x04
-};
-
 // HUD element layout read from "HUD Positions<split><language>.txt". Embedded in cHUDManager at 0x64.
 // The name is a guess.
 // SIZE 0x36c
@@ -41,7 +37,7 @@ public:
 	float ConvertStringToFloat(const char* p_str); // parse a decimal number (does not use this)
 	sVec2* GetHUDPosition(int p_index);
 
-	sHudPos m_pos[0x49]; // 0x000
+	sVec2 m_pos[0x49]; // 0x000
 	int m_flag[0x49];    // 0x248 set when the line has a "POS" token
 };
 
@@ -71,11 +67,6 @@ class cLegoRacer;
 class cLegoWeapon;
 
 // A screen position as plain floats (sVec2's default constructor is a call).
-struct sHudScreenPos {
-	float m_x;
-	float m_y;
-};
-
 // A record of the table at +0x244 of the settings (sGameSettings::m_records, a cBestTimes of
 // 0x18-byte sTableEntry) as the HUD reads it.
 // SIZE 0x18

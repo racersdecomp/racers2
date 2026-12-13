@@ -219,7 +219,7 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 {
 	cRenderObject* inst;
 	cRenderGroup* mesh;
-	sUnk0x4c06d0* material;
+	cMaterial* material;
 	eTransparencyType oldBlend;
 	float oldOpacity;
 	int savedMaterial;
@@ -246,7 +246,7 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 			}
 
 			int matIndex = mesh->FUN_inline_GetMaterial();
-			sUnk0x4c06d0* material = GetMaterial(matIndex);
+			cMaterial* material = GetMaterial(matIndex);
 			eTransparencyType oldBlend = material->m_transparencyType;
 			float oldOpacity = material->m_transparency;
 			material->m_transparencyType = tAdditiveAlpha;
@@ -469,10 +469,10 @@ struct sTextureEntryInit : public sModelTextureEntry {
 struct sMaterialEntryInit {
 	sMaterialEntryInit()
 	{
-		sUnk0x4c06d0* material = (sUnk0x4c06d0*) this;
+		cMaterial* material = (cMaterial*) this;
 		material->FUN_004be320();
-		material->m_unk0x58 = 0;
-		material->m_unk0x5a = 0;
+		material->m_inUse = 0;
+		material->m_referenceCount = 0;
 	}
 
 	char m_pad[0x5c];
@@ -491,7 +491,7 @@ int cRenderer::InitialiseGeneric()
 	m_qualityLevel = 8;
 	m_compressionLevel = 3;
 
-	m_pMaterials = (sUnk0x4c06d0*) new sMaterialEntryInit[0x7d];
+	m_pMaterials = (cMaterial*) new sMaterialEntryInit[0x7d];
 
 	sModelTextureEntry* textures = new sTextureEntryInit[0x340];
 	m_pBaseTextures = textures;
@@ -500,7 +500,7 @@ int cRenderer::InitialiseGeneric()
 	m_pMultiFrameTextures = (int) sequences;
 
 	m_pAnimatedTextures = (sModelTextureEntry**) cMemorySystem::GetMemorySys()->GetMemory(0x80, "Animated textures");
-	m_pAnimatedMaterials = (sUnk0x4c06d0**) cMemorySystem::GetMemorySys()->GetMemory(0x80, "Animated materials");
+	m_pAnimatedMaterials = (cMaterial**) cMemorySystem::GetMemorySys()->GetMemory(0x80, "Animated materials");
 	m_pMaterialAnimators = (sMaterialHook*) cMemorySystem::GetMemorySys()->GetMemory(0x180, "Material animators");
 	m_numMaterialAnimators = 0;
 	m_numAnimatedMaterials = 0;
@@ -561,7 +561,7 @@ void cRenderer::FUN_004be330()
 	}
 
 	for (i = 0; i < 0x7d; i++) {
-		if (GetMaterial(i)->m_unk0x58 != 0) {
+		if (GetMaterial(i)->m_inUse != 0) {
 			UnloadMaterial(i);
 		}
 	}

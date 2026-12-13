@@ -160,7 +160,7 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 		for (; mesh < end; mesh++) {
 			mesh->SetNoClipping(!visible);
 
-			sUnk0x4c06d0* material = gpRenderer->GetMaterial(mesh->m_material);
+			cMaterial* material = gpRenderer->GetMaterial(mesh->m_material);
 			eTransparencyType blended = material->m_transparencyType;
 			float opacity = material->m_transparency;
 			material->m_transparencyType = tAdditiveAlpha;
@@ -582,7 +582,7 @@ struct sModelBoundsRecord {
 };
 
 // Builds the eight corners, the centre and the radius from a box rotated by the matrix and translated.
-inline void sModelBounds::SetFromBox(const Vector& p_min, const Vector& p_max, const Matrix& p_matrix, const Vector& p_translation)
+inline void cBoundingBox::SetFromBox(const Vector& p_min, const Vector& p_max, const Matrix& p_matrix, const Vector& p_translation)
 {
 	m_corners[0] = Vector(p_min.m_x, p_max.m_y, p_min.m_z);
 	m_corners[1] = Vector(p_min.m_x, p_min.m_y, p_min.m_z);
@@ -653,7 +653,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 		file->Read(&m_allowFading, 4, 1);
 		file->Read(&boundsFlag, 4, 1);
 		if (boundsFlag != 0) {
-			m_bounds = new sModelBounds;
+			m_bounds = new cBoundingBox;
 
 			sModelBoundsRecord box;
 			float angle;
@@ -964,7 +964,7 @@ cModel& cModel::operator=(const cModel& p_other)
 	FUN_inline_Memcpy(this, &p_other, 0x48);
 
 	if (m_bounds) {
-		m_bounds = new sModelBounds;
+		m_bounds = new cBoundingBox;
 		FUN_inline_Memcpy(m_bounds, p_other.m_bounds, 0x74);
 	}
 

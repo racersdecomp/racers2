@@ -1,5 +1,5 @@
 // Unit 0x4fb7d0 - 0x4fb860, between broadphaseitem.cpp and spriteclip.cpp: the material-to-D3D copy of
-// sUnk0x4c06d0 (texture.cpp's class, written in a file of its own).
+// cMaterial (texture.cpp's class, written in a file of its own).
 // Like every includer of maths.h it starts with the 2 pi initialiser 0x4fb7d0 / 0x4fb7e0 (compiler-generated, not
 // annotated), reading this unit's pi 0x5371f0 and writing its 2 pi copy 0x6f9980.
 
@@ -9,7 +9,7 @@
 // Copies the material into a D3DMATERIAL8 (diffuse, ambient, specular, emissive, power). The diffuse and
 // ambient colours are swapped and every alpha is 1 - opacity.
 // FUNCTION: LEGORACERS2 0x4fb7f0
-void sUnk0x4c06d0::FUN_004fb7f0(void* p_out)
+void cMaterial::FUN_004fb7f0(void* p_out)
 {
 	float* out = (float*) p_out;
 	float* in = (float*) this;

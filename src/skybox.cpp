@@ -9,7 +9,7 @@
 // FUNCTION: LEGORACERS2 0x4e8ea0
 cSkyBox::cSkyBox(sObjectDesc* p_desc) : cObject(2, p_desc, 0), m_unk0x58(-1)
 {
-	if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
+	if (!m_flags.GetEditorSleepAll()) {
 		gpRenderer->SetSkyBoxClearsZBuffer(1);
 	}
 
@@ -23,7 +23,7 @@ cSkyBox::cSkyBox(sObjectDesc* p_desc) : cObject(2, p_desc, 0), m_unk0x58(-1)
 // FUNCTION: LEGORACERS2 0x4e8f80
 cSkyBox::~cSkyBox()
 {
-	if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
+	if (!m_flags.GetEditorSleepAll()) {
 		gpRenderer->SetSkyBoxClearsZBuffer(0);
 	}
 

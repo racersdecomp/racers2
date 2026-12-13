@@ -143,7 +143,7 @@ cBonusGameManager* cBonusGameManager::Build(int p_type)
 // FUNCTION: LEGORACERS2 0x496860
 void cBonusGameManager::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		sTextStringProps textDesc;
 		m_pEndString = g_overlayManager.GetTextString(textDesc, -1);
 		sVec2 pos(0.5f, 0.5f);

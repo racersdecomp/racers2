@@ -97,7 +97,7 @@ void cRaceManager::InitialiseObject()
 	m_unk0x6c = new cStartOfRace((sObjectDesc*) &desc);
 	m_unk0x6c->InitialiseObject();
 	cObjectControl& flags = m_unk0x6c->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	flags.NoAutoDelete = 1;
+	flags.SetNoAutoDelete(1);
 }
 
 // FUNCTION: LEGORACERS2 0x40baf0
@@ -828,7 +828,7 @@ inline float sGmTextSlot::FUN_0040e430()
 inline void sGmTextSlot::FitToScreenWidth()
 {
 	if (m_text != 0) {
-		float width = m_text->m_width;
+		float width = m_text->StringWidth;
 		if (width > 0.9f) {
 			m_text->SetScale((m_text->GetScale() / width) * 0.9f);
 		}

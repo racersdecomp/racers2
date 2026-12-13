@@ -272,11 +272,11 @@ cRGBA CarBuilderAmbLightCol(100, 100, 100, 255);
 // 0x4677c0: the dynamic initialiser of the three lights of the car builder scene.
 // GLOBAL: LEGORACERS2 0x5714e8
 sLightInit CarBuilderDirLightInit[3] = {
-	sLightInit(sVec4(0.5f, 0.5f, 0.5f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec4(0.5f, 0.5f, 0.5f, 1.0f),
+	sLightInit(sColour(0.5f, 0.5f, 0.5f, 1.0f), sColour(1.0f, 1.0f, 1.0f, 1.0f), sColour(0.5f, 0.5f, 0.5f, 1.0f),
 		Vector(0.0f, -1.0f, 0.0f)),
-	sLightInit(sVec4(0.7f, 0.7f, 0.7f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f),
+	sLightInit(sColour(0.7f, 0.7f, 0.7f, 1.0f), sColour(1.0f, 1.0f, 1.0f, 1.0f), sColour(1.0f, 1.0f, 1.0f, 1.0f),
 		Vector(3.0f, -1.0f, 1.0f)),
-	sLightInit(sVec4(0.5f, 0.5f, 0.5f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec4(0.2f, 0.2f, 0.3f, 1.0f),
+	sLightInit(sColour(0.5f, 0.5f, 0.5f, 1.0f), sColour(1.0f, 1.0f, 1.0f, 1.0f), sColour(0.2f, 0.2f, 0.3f, 1.0f),
 		Vector(-1.0f, -1.0f, 0.0f))
 };
 
@@ -527,8 +527,8 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 		}
 	}
 
-	float width0 = m_texts[0]->m_width;
-	float width2 = m_texts[2]->m_width;
+	float width0 = m_texts[0]->StringWidth;
+	float width2 = m_texts[2]->StringWidth;
 	size = (g_unk0x532908 - width2) + width0 * 0.5f;
 	if (size > g_unk0x571480) {
 		size = g_unk0x571480;
@@ -1415,7 +1415,7 @@ void cCarBuilderManager::SetUpCameras()
 	int x1 = FloatToInt(g_unk0x5327b8 * width);
 	int y0 = FloatToInt(g_unk0x5327b4 * height);
 	int x0 = FloatToInt(g_unk0x5327b0 * width);
-	camera->SetDimensions(sViewport(x0, y0, x1, y1));
+	camera->SetDimensions(cRect(x0, y0, x1, y1));
 	{ float fov = g_unk0x53291c; camera->m_fov = fov; }
 	camera->SetCameraActive();
 
@@ -1424,7 +1424,7 @@ void cCarBuilderManager::SetUpCameras()
 	x1 = FloatToInt(g_unk0x5327c8 * width);
 	y0 = FloatToInt(g_unk0x5327c4 * height);
 	x0 = FloatToInt(g_unk0x5327c0 * width);
-	camera->SetDimensions(sViewport(x0, y0, x1, y1));
+	camera->SetDimensions(cRect(x0, y0, x1, y1));
 	{ float fov = g_unk0x532920; camera->m_fov = fov; }
 	camera->SetCameraActive();
 

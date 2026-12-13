@@ -6,6 +6,7 @@
 #include "light.h"
 #include "gameflow.h"
 #include "camera.h"
+#include "vec2.h"
 
 
 // 0x42c0a0 (jmp thunk) / 0x42c0b0: compiler-generated dynamic initialiser of this unit's copy of
@@ -15,7 +16,7 @@
 // GLOBAL: LEGORACERS2 0x53066c
 const float g_unk0x53066c = 50.0f;
 // GLOBAL: LEGORACERS2 0x56ba58
-const sHudVec2 MiniFigViewPortSize = sHudVec2(0.3f, 0.5f);
+const sVec2 MiniFigViewPortSize = sVec2(0.3f, 0.5f);
 // GLOBAL: LEGORACERS2 0x56ba60
 const Vector g_unk0x56ba60 = Vector(-100.0f, 0.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56ba48
@@ -25,19 +26,19 @@ const Vector g_unk0x56ba70 = Vector(-0.4f, -0.9f, -3.0f);
 // GLOBAL: LEGORACERS2 0x56ba7c
 cRGBA g_unk0x56ba7c(150, 150, 150, 255);
 // GLOBAL: LEGORACERS2 0x56bab0
-const sVec4 g_unk0x56bab0(0.5f, 0.5f, 0.5f, 1.0f);
+const sColour g_unk0x56bab0(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56bac0
-const sVec4 g_unk0x56bac0(1.0f, 1.0f, 1.0f, 1.0f);
+const sColour g_unk0x56bac0(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56bae0
-const sVec4 g_unk0x56bae0(0.5f, 0.5f, 0.5f, 1.0f);
+const sColour g_unk0x56bae0(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56baf0
 const Vector g_unk0x56baf0(0.0f, -0.70710677f, -0.70710677f);
 // GLOBAL: LEGORACERS2 0x56baa0
-const sVec4 g_unk0x56baa0(0.5f, 0.5f, 0.5f, 1.0f);
+const sColour g_unk0x56baa0(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56ba38
-const sVec4 g_unk0x56ba38(1.0f, 1.0f, 1.0f, 1.0f);
+const sColour g_unk0x56ba38(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56ba28
-const sVec4 g_unk0x56ba28(0.5f, 0.5f, 0.5f, 1.0f);
+const sColour g_unk0x56ba28(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56bad0
 const Vector g_unk0x56bad0 = Vector(-0.70710677f, 0.0f, -0.70710677f);
 
@@ -70,7 +71,7 @@ void cMiniFigSelect::ShutDown()
 }
 
 // FUNCTION: LEGORACERS2 0x42c510
-void cMiniFigSelect::Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
+void cMiniFigSelect::Begin(int p_id, const sVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
 {
 	cMenuItem::Begin();
 	m_id = p_id;
@@ -96,7 +97,7 @@ void cMiniFigSelect::Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p
 	m_sprite->m_unk0x64->SetPos(*((const Vector*) &g_unk0x56ba60));
 	if (!m_unk0x48) {
 		FindMenuItemBounds();
-		sHudVec2 centre = HudMin();
+		sVec2 centre = HudMin();
 		centre += HudMax();
 		centre *= 0.5f;
 		SetUpArrowOverlays(*(const sVec2*) &centre, centre.m_x - HudMin().m_x, -1, 1.0f);
@@ -199,7 +200,7 @@ void cMiniFigSelect::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 	float* min = (float*) &p_min;
 	float* max = (float*) &p_max;
 	cMenuItem::SetClipWindow(p_min, p_max);
-	sHudVec2 size = *(sHudVec2*) max;
+	sVec2 size = *(sVec2*) max;
 	size.m_x = size.m_x - min[0];
 	size.m_y = size.m_y - min[1];
 	if (size.m_x > m_size.m_x) {
@@ -216,8 +217,8 @@ void cMiniFigSelect::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 // FUNCTION: LEGORACERS2 0x42c910
 void cMiniFigSelect::FindMenuItemBounds()
 {
-	sHudVec2 min;
-	sHudVec2 max;
+	sVec2 min;
+	sVec2 max;
 	cMenuItem::FindMenuItemBounds();
 	min.m_x = (float) gpDisplayChars->m_width;
 	max.m_x = (float) gpDisplayChars->m_height;
@@ -226,7 +227,7 @@ void cMiniFigSelect::FindMenuItemBounds()
 		max.m_x = 1.0f / max.m_x;
 		min.m_x = m_camera->m_windowCoords.m_x * invW;
 		min.m_y = m_camera->m_windowCoords.m_y * max.m_x;
-		sHudVec2 size(invW * m_camera->m_windowCoords.m_width, m_camera->m_windowCoords.m_height * max.m_x);
+		sVec2 size(invW * m_camera->m_windowCoords.m_width, m_camera->m_windowCoords.m_height * max.m_x);
 		size += min;
 		if (min.m_x < HudMin().m_x) {
 			HudMin().m_x = min.m_x;
@@ -300,19 +301,19 @@ void cMiniFigSelect::RemoveLights()
 }
 
 // FUNCTION: LEGORACERS2 0x42cca0
-void cMiniFigSelect::SetUpViewPort(const sHudVec2& p_pos, const sHudVec2& p_size)
+void cMiniFigSelect::SetUpViewPort(const sVec2& p_pos, const sVec2& p_size)
 {
 	Vector target;
 	Vector eye;
 	if (m_camera) {
 		if (p_size.m_x >= 0.01f && p_size.m_y >= 0.01f) {
 			{
-				sHudVec2 corner = p_size;
+				sVec2 corner = p_size;
 				corner *= -0.5f;
 				corner += p_pos;
 				float screenWidth = (float) gpDisplayChars->m_width;
 				float screenHeight = (float) gpDisplayChars->m_height;
-				m_camera->SetDimensions(sViewport(FloatToInt(corner.m_x * screenWidth), FloatToInt(corner.m_y * screenHeight),
+				m_camera->SetDimensions(cRect(FloatToInt(corner.m_x * screenWidth), FloatToInt(corner.m_y * screenHeight),
 					FloatToInt(screenWidth * p_size.m_x), FloatToInt(screenHeight * p_size.m_y)));
 			}
 			float fov = g_unk0x53066c;
