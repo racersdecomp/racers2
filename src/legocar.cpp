@@ -1060,7 +1060,7 @@ void cLegoCar::CalcWheeliePosOffset(Vector& p_out, Quaternion& p_rot)
 }
 
 // FUNCTION: LEGORACERS2 0x4439f0
-void cLegoCar::ProcessMessage(const String24& p_name, void* p_data)
+void cLegoCar::ProcessMessage(String24& p_name, void* p_data)
 {
 	int p_value = (int) p_data;
 	String24* name = (String24*) &p_name;

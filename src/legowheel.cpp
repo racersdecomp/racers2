@@ -410,7 +410,7 @@ int cLegoWheel::PreparePhysics()
 
 // Event notification: forwards the pickup / hit events to the car's parameter object.
 // FUNCTION: LEGORACERS2 0x44c100
-void cLegoWheel::ProcessMessage(const String24& p_name, void* p_data)
+void cLegoWheel::ProcessMessage(String24& p_name, void* p_data)
 {
 	cLegoCar* car = (cLegoCar*) m_parent;
 	if (!car) {

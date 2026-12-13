@@ -184,7 +184,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 				up.m_x = 0;
 				up.m_y = 1.0f;
 				up.m_z = 0;
-				((cExplosionManager*) g_unk0x55449c->m_pExplosionManager)->InitiateBlastRing(*((Vector*) &up), 2.5f, 15.0f, 3.0f, 0.01f, yellow, orange, (int) &model->m_pos);
+				((cExplosionManager*) g_unk0x55449c->m_pExplosionManager)->InitiateBlastRing(*((Vector*) &up), 2.5f, 15.0f, 3.0f, 0.01f, yellow, orange, &model->m_pos);
 				cBGRA spark(0xffffff00);
 				((cExplosionManager*) g_unk0x55449c->m_pExplosionManager)->InitiateScreenFlash(spark, (Vector*) &pos, 2.0f, 500.0f);
 				m_sparks.Shutdown();
@@ -536,7 +536,7 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 }
 
 // FUNCTION: LEGORACERS2 0x48b2e0
-void cShockwaveParticles::Render(const Vector& p_pos)
+void cShockwaveParticles::Render(Vector& p_pos)
 {
 	m_unk0x400 = p_pos;
 	int z = gpRenderer->GetZOrder(&m_unk0x400);

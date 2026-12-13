@@ -342,7 +342,7 @@ void cLegoMechRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x4466c0
-void cMechBody::ProcessMessage(const String24& p_name, void* p_data)
+void cMechBody::ProcessMessage(String24& p_name, void* p_data)
 {
 	cLegoRacer* driver = m_unk0x2a4;
 	if (driver && driver->m_unk0x64 == 2) {

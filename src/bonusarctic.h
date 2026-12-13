@@ -14,7 +14,7 @@ public:
 	virtual void Begin(int p_flag);
 	virtual void Restart();
 	virtual void LoadTextures();
-	virtual void ProcessPickup(cBonusPickup* p_pickup);
+	virtual void ProcessPickup(void* p_pickup);
 	virtual float BonusGameGravity();
 	virtual int StateActive(float p_time);
 

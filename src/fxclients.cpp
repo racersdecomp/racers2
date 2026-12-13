@@ -454,8 +454,8 @@ static inline unsigned int FUN_inline_FxZeroColor()
 }
 
 // FUNCTION: LEGORACERS2 0x471f40
-void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
-							unsigned int p_col1, unsigned int p_col2, const Vector* p_follow)
+void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int* p_g,
+							cBGRA p_col1, cBGRA p_col2, const Vector* p_follow)
 {
 	m_unk0xac4 = (Vector*) p_follow;
 	if (p_follow == 0) {
@@ -479,8 +479,8 @@ void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, fl
 
 	m_unk0xab0 = step;
 	m_unk0xab4 = p_f << 16;
-	m_unk0xab8 = p_g;
-	if (p_col1 == FUN_inline_FxZeroColor() && p_col2 == FUN_inline_FxZeroColor()) {
+	m_unk0xab8 = (int) p_g;
+	if (*(unsigned int*) &p_col1 == FUN_inline_FxZeroColor() && *(unsigned int*) &p_col2 == FUN_inline_FxZeroColor()) {
 		cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 		int n = FloatToInt((rf->FUN_inline_Next() - 1.0f) * 4.0f);
 		switch (n) {
@@ -503,8 +503,8 @@ void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, fl
 		}
 	}
 	else {
-		m_unk0xabc = p_col1;
-		m_unk0xac0 = p_col2;
+		m_unk0xabc = *(unsigned int*) &p_col1;
+		m_unk0xac0 = *(unsigned int*) &p_col2;
 	}
 	Update();
 }

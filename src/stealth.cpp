@@ -213,7 +213,7 @@ float cWeaponStealth::CalcFadeValue(float p_from, float p_to, float p_t)
 }
 
 // FUNCTION: LEGORACERS2 0x48e3a0
-void cWeaponStealth::ProcessMessage(const String24& p_event, void* p_data)
+void cWeaponStealth::ProcessMessage(String24& p_event, void* p_data)
 {
 	if (m_unk0x184 == 5) {
 		const char* name = p_event.m_name;

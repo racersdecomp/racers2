@@ -75,7 +75,7 @@ public:
 	void End();                                                      // hide (not in this unit's scope)
 	float SplitUpText(wchar_t* p_text, const sVec2& p_width);                // lay out; returns the height
 	void CopyOverText(wchar_t* p_text, wchar_t* p_out, int p_max, int& p_consumed, int& p_copied);
-	int CheckForButtonString(const wchar_t* p_text, const wchar_t*& p_out);           // "~~ACC" etc: control text
+	int CheckForButtonString(const wchar_t* p_text, wchar_t*& p_out);           // "~~ACC" etc: control text
 	void SetTextSpeed(float p_speed);
 	int CheckForDownPress();                                                       // a local human player is pressing a button
 	void StartJibber();                                                      // start the voice

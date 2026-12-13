@@ -84,7 +84,7 @@ public:
 	virtual void QuitBonus(int p_a);        // 0x4971d0
 	virtual void LoadTextures();               // 0x497f50
 	virtual void FreeTextures();               // 0x498070
-	virtual void ProcessPickup(cBonusPickup* p_pickup) = 0;
+	virtual void ProcessPickup(void* p_pickup) = 0;
 	virtual void DropAllPickups();               // 0x4975b0
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void StaticCollision(int) {}          // VTable0x70: 0x403930
@@ -168,7 +168,7 @@ public:
 // source probably had a common class for it; the name is a guess.
 class cBonusCollectGame : public cBonusGameManager {
 public:
-	virtual void ProcessPickup(cBonusPickup* p_pickup);
+	virtual void ProcessPickup(void* p_pickup);
 };
 
 int GetNumberOfRacers(int p_index);

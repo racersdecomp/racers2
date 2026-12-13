@@ -857,7 +857,7 @@ void cLegoRacer::CheckRage(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x44a280
-void cLegoRacer::ProcessMessage(const String24& p_name, void* p_data)
+void cLegoRacer::ProcessMessage(String24& p_name, void* p_data)
 {
 	const String24* name = &p_name;
 	if (name->FUN_inline_Equals(&g_hitAPickup)) {

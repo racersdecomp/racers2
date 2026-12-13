@@ -158,7 +158,7 @@ struct scTerrain {
 		m_unk0x00 = 0;
 	}
 	~scTerrain(); // 0x4fae20
-	int Intersect(scSphere& p_sphere);
+	int Intersect(const scSphere& p_sphere);
 	int Intersect(scSphere& p_sphere, scColl& p_coll);
 	int Intersect(scOBox& p_box, scColl& p_coll);
 	void Build(cTerrain2* p_owner);

@@ -71,7 +71,7 @@ class cCorkSpawnerView {
 public:
 	cExplosionManager* FUN_inline_Real() { return (cExplosionManager*) this; }
 	void InitiateFireball(Vector* p_pos, float p_scale) { FUN_inline_Real()->InitiateFireball(*p_pos, p_scale); }
-	void InitiateBlastRing(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, cBGRA p_colour1, cBGRA p_colour2, int p_e)
+	void InitiateBlastRing(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, cBGRA p_colour1, cBGRA p_colour2, const Vector* p_e)
 	{
 		FUN_inline_Real()->InitiateBlastRing(*p_pos, p_a, p_b, p_c, p_d, p_colour1, p_colour2, p_e);
 	}

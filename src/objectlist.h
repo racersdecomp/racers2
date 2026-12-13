@@ -82,7 +82,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int GetSpecialType() { return 0; } // VTable0x38
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
-	virtual void ProcessMessage(const String24& p_event, void* p_data) {} // event notification (0x4038e0): data is the sender or a value
+	virtual void ProcessMessage(String24& p_event, void* p_data) {} // event notification (0x4038e0): data is the sender or a value
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int GetCameraMode() { return 0; } // VTable0x40
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED

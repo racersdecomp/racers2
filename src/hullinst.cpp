@@ -15,7 +15,7 @@ scTerrain::~scTerrain()
 }
 
 // FUNCTION: LEGORACERS2 0x4fae40
-int scTerrain::Intersect(scSphere& p_sphere)
+int scTerrain::Intersect(const scSphere& p_sphere)
 {
 	m_unk0x00->BuildCollisionTerrain(*this, p_sphere.m_centre, p_sphere.m_radius);
 	return m_mesh.m_numTris > 0;

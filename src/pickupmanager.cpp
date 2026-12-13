@@ -141,7 +141,7 @@ int cWeaponsManager::UpdateObject(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x48ffb0
-void cWeaponsManager::ProcessMessage(const String24& p_name, void* p_data)
+void cWeaponsManager::ProcessMessage(String24& p_name, void* p_data)
 {
 	String24* name = (String24*) &p_name;
 	int* data = (int*) p_data;

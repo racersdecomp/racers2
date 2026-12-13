@@ -30,6 +30,7 @@ import argparse, collections, csv, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(HERE, "ps2"))
+sys.path.append(os.path.join(HERE, "attic", "ps2"))  # leadcheck (archived) is used by the member-set mode
 import builddir  # noqa: E402
 import dossier  # noqa: E402
 import mwdemangle  # noqa: E402

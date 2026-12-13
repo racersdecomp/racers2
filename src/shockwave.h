@@ -129,7 +129,7 @@ public:
 
 	void Initialise(float p_a, float p_b);  // create the sparks
 	int Update(float p_t, float p_total); // update them
-	void Render(const Vector& p_pos);
+	void Render(Vector& p_pos);
 
 	cParticle* m_nodes[250];  // 0x004
 	int m_count;               // 0x3ec

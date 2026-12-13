@@ -1356,7 +1356,7 @@ int cLegoSkeleton::UpdatePhysics()
 }
 
 // FUNCTION: LEGORACERS2 0x451960
-void cLegoSkeleton::ProcessMessage(const String24& p_name, void* p_value_arg)
+void cLegoSkeleton::ProcessMessage(String24& p_name, void* p_value_arg)
 {
 	int* p_value = (int*) p_value_arg;
 	if (p_name.FUN_inline_Equals(&g_pitSurfaceContact)) {

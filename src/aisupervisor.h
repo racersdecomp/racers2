@@ -215,7 +215,7 @@ public:
 	virtual void InitialiseObject();                   // 0x448980 (not done)
 	virtual int UpdateObject(float p_time);          // VTable0x18: 0x448fc0 (not done)
 	virtual void ShutDownObject();                   // 0x448f40
-	virtual void ProcessMessage(const String24& p_name, void* p_data); // 0x44a280 (cObject slot 15): handle a message
+	virtual void ProcessMessage(String24& p_name, void* p_data); // 0x44a280 (cObject slot 15): handle a message
 	virtual int GetObjectSize();                      // 0x4487a0: size
 	// position
 	// FUNCTION: LEGORACERS2 0x445f10 FOLDED
