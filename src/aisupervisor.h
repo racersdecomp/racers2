@@ -242,6 +242,10 @@ public:
 	void FreezePlayer(int p_flag);
 	void ChangeCurrentMobile(cGeneralMobile* p_a, cGeneralMobile* p_b);
 	cGeneralMobile* GetCurrentMobile() { return m_currentMobile; }
+	// op63: were raw-offset file-local readers in battlemanager.cpp / carai.cpp. UNSURE-NAME
+	int GetPlayerId() const { return m_unk0x5c; }
+	int GetPlayerKind() const { return m_unk0x6c; }
+	float GetUnk0x190() const { return m_unk0x190; }
 	void StartSequenceInitiated();
 	void UpdateRage(float p_time);
 	void CheckRage(float p_time);

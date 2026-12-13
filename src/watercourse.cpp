@@ -76,39 +76,6 @@ cWaterCourse::cWaterCourse(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_grid = (1 << (m_desc.m_detail + 2)) + 1;
 }
 
-// Segment set-up accessors (inline members of the segment in the original, by the float argument temporaries).
-static inline void FUN_inline_SetHeights(cWaterCourseGrid* p_seg, float* p_heights)
-{
-	p_seg->m_heights = p_heights;
-}
-
-static inline void FUN_inline_SetVertices(cWaterCourseGrid* p_seg, cVertexBuffer* p_vertices)
-{
-	p_seg->m_vertices = p_vertices;
-}
-
-static inline void FUN_inline_SetOrigin(cWaterCourseGrid* p_seg, const sVec2& p_uv)
-{
-	*(sVec2*) &p_seg->m_u1 = p_uv;
-	*(sVec2*) &p_seg->m_u0 = p_uv;
-}
-
-static inline void FUN_inline_SetExtent(cWaterCourseGrid* p_seg, const sVec2& p_extent)
-{
-	*(sVec2*) &p_seg->m_extentU = p_extent;
-}
-
-static inline const sVec2& FUN_inline_GetExtent(const cWaterCourseGrid* p_seg)
-{
-	return *(const sVec2*) &p_seg->m_extentU;
-}
-
-static inline void FUN_inline_SetGrid(cWaterCourseGrid* p_seg, int p_grid)
-{
-	p_seg->m_grid = p_grid;
-	p_seg->m_built = 0;
-}
-
 // FUNCTION: LEGORACERS2 0x500580
 void cWaterCourse::InitialiseObject()
 {
@@ -207,11 +174,11 @@ void cWaterCourse::InitialiseObject()
 	for (i = 0; i < m_desc.m_numPoints; i++) {
 		cWaterCourseGrid* seg = &m_segments[i];
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		FUN_inline_SetHeights(seg, (float*) mm->GetMemory(m_grid * 4, "Water course grid heights"));
+		seg->SetHeights((float*) mm->GetMemory(m_grid * 4, "Water course grid heights"));
 		cVertexBuffer* vb = gpRenderer->CreateVertexBuffer(0xb, vertexCount, 2, 1);
-		FUN_inline_SetVertices(seg, vb);
-		FUN_inline_SetOrigin(seg, uv);
-		FUN_inline_SetExtent(seg, sVec2(0.0f, m_desc.m_points[i].m_length));
+		seg->SetVertices(vb);
+		seg->SetOrigin(uv);
+		seg->SetExtent(sVec2(0.0f, m_desc.m_points[i].m_length));
 
 		float t = prevT;
 		float nextT = (1.0f / (float) m_desc.m_numPoints) * (float) (i + 1);
@@ -240,8 +207,8 @@ void cWaterCourse::InitialiseObject()
 			vb->Close(1);
 		}
 
-		uv += FUN_inline_GetExtent(seg);
-		FUN_inline_SetGrid(seg, m_grid);
+		uv += seg->GetExtent();
+		seg->SetGrid(m_grid);
 		seg->CentreGeometry(m_desc.m_origin);
 		seg->UpdateUVCoords(1, i, 0, m_desc.m_rippleBuild * 0.05f);
 	}

@@ -320,11 +320,6 @@ int cEventList::ProcessStateYesNo(float p_time)
 	return 1;
 }
 
-static inline int FUN_inline_GetState(cSecondaryManager* p_state)
-{
-	return p_state->m_secState;
-}
-
 // FUNCTION: LEGORACERS2 0x47f6a0
 int cEventList::ProcessStateSparkyMenu(float p_time)
 {

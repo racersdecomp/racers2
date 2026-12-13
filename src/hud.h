@@ -263,6 +263,7 @@ public:
 	cHUD* pHUDs[2];            // 0x58
 	int m_count;                // 0x60
 	cHUDPositions m_positions;  // 0x64
+	sVec2* GetHUDPosition(int p_index) { return m_positions.GetHUDPosition(p_index); } // op63: hud.cpp + mapmarker.cpp copies. UNSURE-NAME
 	eHUDMode HUDMode;        // 0x3d0 (nonzero: front-end use, no race HUD)
 	float m_cosTheta;           // 0x3d4
 	float m_sinTheta;           // 0x3d8

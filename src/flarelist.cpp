@@ -103,13 +103,6 @@ void cEffectFlares::LoadFlareTexture(FlareEnum p_index, int p_load)
 	}
 }
 
-// The colour setter takes the cBGRA by value (no user copy constructor: VC6 loads the colour into eax
-// without advancing the local-pass round-robin cursor).
-static inline void FUN_inline_SetFlareNodeColor(cParticle* p_node, cBGRA p_color)
-{
-	p_node->m_colour = p_color;
-}
-
 // FUNCTION: LEGORACERS2 0x477170
 int cEffectFlares::StartFlare(sFlareDesc& p_desc)
 {
@@ -139,7 +132,7 @@ int cEffectFlares::StartFlare(sFlareDesc& p_desc)
 		LoadFlareTexture((FlareEnum) p_desc.m_texture, 1);
 	}
 
-	FUN_inline_SetFlareNodeColor(node, *(cBGRA*) &p_desc.m_color);
+	node->FUN_0048b0c0(*(cBGRA*) &p_desc.m_color);
 	entry->m_color = p_desc.m_color.m_value;
 	node->m_transparency = 2;
 	node->FUN_inline_SetSize(p_desc.m_size, p_desc.m_size); // orig: fld size; fld size; fstp 0x38; fstp 0x3c

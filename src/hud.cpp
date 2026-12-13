@@ -113,13 +113,6 @@ const char* g_unk0x53fc4c = "Game Data\\HUD\\Bonus Games\\map.tga";
 // SIZE 0x38
 
 
-// A position / size entry of the HUD layout table (the original loads the manager, then addresses the table: an
-// inline accessor - which also gives the function the original's number of inline call sites, I2).
-static inline sVec2* FUN_inline_HudPos(cHUDManager* p_manager, int p_index)
-{
-	return p_manager->m_positions.GetHUDPosition(p_index);
-}
-
 // FUNCTION: LEGORACERS2 0x42e070
 void cHUD::InitialiseObject()
 {
@@ -151,8 +144,8 @@ void cHUD::InitialiseObject()
 
 	cOverlayTextureManager* table = g_unk0x554488;
 	sOverlayProps desc;
-	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 0);
-	desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 1);
+	desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(0);
+	desc.m_rect[1] += *m_manager->GetHUDPosition(1);
 	desc.m_texture = *table->FUN_inline_Entry(1);
 	desc.m_transparency = 7;
 	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
@@ -162,8 +155,8 @@ void cHUD::InitialiseObject()
 	m_sprites[0]->SetVisibility(0);
 	m_sprites[0]->SetLayer(2);
 
-	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 2);
-	desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 3);
+	desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(2);
+	desc.m_rect[1] += *m_manager->GetHUDPosition(3);
 	desc.m_texture = *table->FUN_inline_Entry(3);
 	desc.m_transparency = 7;
 	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
@@ -173,8 +166,8 @@ void cHUD::InitialiseObject()
 	m_sprites[1]->SetVisibility(0);
 	m_sprites[1]->SetLayer(2);
 
-	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 4);
-	desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 5);
+	desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(4);
+	desc.m_rect[1] += *m_manager->GetHUDPosition(5);
 	desc.m_texture = *table->FUN_inline_Entry(5);
 	desc.m_transparency = 7;
 	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
@@ -185,9 +178,9 @@ void cHUD::InitialiseObject()
 	m_sprites[2]->SetLayer(2);
 
 	// Six speedometer digits.
-	sVec2 size = *FUN_inline_HudPos(m_manager, 7);
+	sVec2 size = *m_manager->GetHUDPosition(7);
 	size.m_x *= 0.2f;
-	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 6);
+	desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(6);
 	sVec2& max = desc.m_rect[1]; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	max.m_x += size.m_x;
 	max.m_y += size.m_y;
@@ -209,9 +202,9 @@ void cHUD::InitialiseObject()
 	// Three digits (m_sprites[10 - 12]).
 	// A second size variable (not `size` reused): its later symbol id gives the original's operand order in the
 	// x sums below (orig loads size.x first here, rect.x first in the six-digit loop; X16).
-	sVec2 size3 = *FUN_inline_HudPos(m_manager, 0x13);
+	sVec2 size3 = *m_manager->GetHUDPosition(0x13);
 	size3.m_x *= (1.0f / 3.0f);
-	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 0x12);
+	desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(0x12);
 	desc.m_rect[1].m_x += size3.m_x;
 	desc.m_rect[1].m_y += size3.m_y;
 	desc.m_texture = *table->FUN_inline_Entry(30);
@@ -224,8 +217,8 @@ void cHUD::InitialiseObject()
 	}
 
 	if (gpRaceData->m_unk0x04) {
-		desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 8);
-		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 9);
+		desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(8);
+		desc.m_rect[1] += *m_manager->GetHUDPosition(9);
 		desc.m_texture = *table->FUN_inline_Entry(6);
 		desc.m_transparency = 7;
 		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
@@ -238,15 +231,15 @@ void cHUD::InitialiseObject()
 
 	if (m_manager->HUDMode == HUDModeRace) {
 		int position = gpRaceData->m_unk0x08 != 3 ? 0x14 : 0x3b;
-		desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, position);
-		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x15);
+		desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(position);
+		desc.m_rect[1] += *m_manager->GetHUDPosition(0x15);
 		desc.m_texture = *table->FUN_inline_Entry(31);
 		m_sprites[13] = g_overlayManager.GetOverlay(desc);
 		m_sprites[13]->SetVisibility(0);
 		m_sprites[13]->SetLayer(1);
 
-		desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 0xc);
-		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0xd);
+		desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(0xc);
+		desc.m_rect[1] += *m_manager->GetHUDPosition(0xd);
 		desc.m_texture = *table->FUN_inline_Entry(7);
 		desc.m_transparency = 7;
 		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
@@ -260,7 +253,7 @@ void cHUD::InitialiseObject()
 		m_sprites[15]->SetLayer(2);
 
 		desc.m_rect[1] = desc.m_rect[0] = sVec2(0.0f, 0.0f);
-		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x11);
+		desc.m_rect[1] += *m_manager->GetHUDPosition(0x11);
 		desc.m_texture = *table->FUN_inline_Entry(27);
 		desc.m_transparency = 7;
 		desc.m_mode = 1;
@@ -269,12 +262,12 @@ void cHUD::InitialiseObject()
 		m_sprites[16]->SetLayer(2);
 
 		if (gpRaceData->m_unk0x08 != 3) {
-			desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 0xe);
-			desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0xf);
+			desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(0xe);
+			desc.m_rect[1] += *m_manager->GetHUDPosition(0xf);
 		}
 		else {
-			desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 0x41);
-			desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x42);
+			desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(0x41);
+			desc.m_rect[1] += *m_manager->GetHUDPosition(0x42);
 		}
 		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 		desc.m_texture = *table->FUN_inline_Entry(28);
@@ -286,7 +279,7 @@ void cHUD::InitialiseObject()
 		m_sprites[17]->SetLayer(2);
 
 		desc.m_rect[1] = desc.m_rect[0] = sVec2(0.0f, 0.0f);
-		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x10);
+		desc.m_rect[1] += *m_manager->GetHUDPosition(0x10);
 		desc.m_texture = *table->FUN_inline_Entry(29);
 		desc.m_transparency = 7;
 		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
@@ -309,8 +302,8 @@ void cHUD::InitialiseObject()
 	if (m_manager->HUDMode == HUDModeBonusGame) {
 		sOverlayProps map;
 		sBonusGameHUDItems bonus;
-		map.m_rect[1] = map.m_rect[0] = *FUN_inline_HudPos(m_manager, 0x41);
-		map.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x42);
+		map.m_rect[1] = map.m_rect[0] = *m_manager->GetHUDPosition(0x41);
+		map.m_rect[1] += *m_manager->GetHUDPosition(0x42);
 		map.m_mode = 0;
 		map.m_texture.m_uv[0].m_x = 0.0f;
 		map.m_texture.m_uv[0].m_y = 1.0f;
@@ -470,24 +463,24 @@ void cHUD::SetUpHUD()
 		if (message != -1) {
 			m_texts[0]->SetFont(*font);
 			m_texts[0]->SetText(message, 1, 0);
-			m_texts[0]->SetScale(FUN_inline_HudPos(m_manager, 0x32)->m_x);
-			m_texts[0]->SetPosition(*FUN_inline_HudPos(m_manager, 0x31), -1);
+			m_texts[0]->SetScale(m_manager->GetHUDPosition(0x32)->m_x);
+			m_texts[0]->SetPosition(*m_manager->GetHUDPosition(0x31), -1);
 			m_texts[0]->SetLayer(4);
 		}
 		if (placeText != -1) {
 			m_texts[1]->SetFont(*font);
 			m_texts[1]->SetText(placeText, 1, 0);
-			m_texts[1]->SetPosition(*FUN_inline_HudPos(m_manager, 0x33), -1);
+			m_texts[1]->SetPosition(*m_manager->GetHUDPosition(0x33), -1);
 			m_texts[1]->SetLayer(4);
 		}
 		if (gpRaceData->m_unk0x00 != 2) {
 			m_texts[3]->SetFont(*font);
 			m_texts[3]->SetText(0x25, 1, 0);
-			m_texts[3]->SetPosition(*FUN_inline_HudPos(m_manager, 0x34), -1);
+			m_texts[3]->SetPosition(*m_manager->GetHUDPosition(0x34), -1);
 			m_texts[3]->SetLayer(4);
 			m_texts[4]->SetFont(*font);
 			m_texts[4]->SetText(0x26, 1, 0);
-			m_texts[4]->SetPosition(*FUN_inline_HudPos(m_manager, 0x36), -1);
+			m_texts[4]->SetPosition(*m_manager->GetHUDPosition(0x36), -1);
 			m_texts[4]->SetLayer(4);
 			scale = 0.8f;
 			if (gpRaceData->m_unk0x00 != 1) {
@@ -498,14 +491,14 @@ void cHUD::SetUpHUD()
 			m_texts[5]->SetFont(*font);
 			m_texts[5]->SetScale(scale);
 			m_texts[5]->SetText((unsigned char*) time.m_text, 0xd, 0);
-			m_texts[5]->SetPosition(*FUN_inline_HudPos(m_manager, 0x35), -1);
+			m_texts[5]->SetPosition(*m_manager->GetHUDPosition(0x35), -1);
 			m_texts[5]->SetLayer(4);
 			float* lapTimes = stats->m_unk0x7c;
 			int laps = stats->m_unk0x78;
 			if (laps > 9) {
 				laps = 9;
 			}
-			sVec2 pos = *FUN_inline_HudPos(m_manager, 0x37);
+			sVec2 pos = *m_manager->GetHUDPosition(0x37);
 			float step = 0.055f;
 			if (gpRaceData->m_unk0x00 != 1) {
 				step = 0.04f;
@@ -532,10 +525,10 @@ void cHUD::SetUpHUD()
 			m_texts[0]->SetFont(*font);
 			m_texts[0]->SetLayer(4);
 			m_texts[0]->SetText(0x20, 0, 0);
-			m_texts[0]->SetPosition(*FUN_inline_HudPos(m_manager, 0x27), -1);
-			m_texts[0]->SetScale(FUN_inline_HudPos(m_manager, 0x28)->m_x);
+			m_texts[0]->SetPosition(*m_manager->GetHUDPosition(0x27), -1);
+			m_texts[0]->SetScale(m_manager->GetHUDPosition(0x28)->m_x);
 			UpdateSpeedo();
-			scale = FUN_inline_HudPos(m_manager, 0x2c)->m_x;
+			scale = m_manager->GetHUDPosition(0x2c)->m_x;
 			m_texts[1]->SetScale(scale);
 			m_texts[2]->SetScale(scale);
 			m_texts[3]->SetScale(scale);
@@ -550,10 +543,10 @@ void cHUD::SetUpHUD()
 				m_sprites[9]->SetVisibility(1);
 				m_texts[16]->SetFont(*font);
 				m_texts[16]->SetLayer(4);
-				sVec2 pos = *FUN_inline_HudPos(m_manager, 8);
-				pos += *FUN_inline_HudPos(m_manager, 0x2d);
+				sVec2 pos = *m_manager->GetHUDPosition(8);
+				pos += *m_manager->GetHUDPosition(0x2d);
 				m_texts[16]->SetPosition(pos, -1);
-				m_texts[16]->SetScale(FUN_inline_HudPos(m_manager, 0x2e)->m_x);
+				m_texts[16]->SetScale(m_manager->GetHUDPosition(0x2e)->m_x);
 				UpdateGoldenBrick();
 			}
 			if (m_manager->HUDMode == HUDModeRace && cGameManager::GetGameState() == tGSRace) {
@@ -572,13 +565,13 @@ void cHUD::SetUpHUD()
 				m_texts[4]->SetText(0x1d, 0, 0);
 				m_texts[6]->SetText(0x1e, 0, 0);
 				m_texts[8]->SetText(0x1f, 0, 0);
-				m_texts[4]->SetPosition(*FUN_inline_HudPos(m_manager, 0x18), -1);
-				m_texts[5]->SetPosition(*FUN_inline_HudPos(m_manager, 0x19), -1);
-				m_texts[6]->SetPosition(*FUN_inline_HudPos(m_manager, 0x1a), -1);
-				m_texts[7]->SetPosition(*FUN_inline_HudPos(m_manager, 0x1b), -1);
-				m_texts[8]->SetPosition(*FUN_inline_HudPos(m_manager, 0x1c), -1);
-				m_texts[9]->SetPosition(*FUN_inline_HudPos(m_manager, 0x1d), -1);
-				scale = FUN_inline_HudPos(m_manager, 0x1e)->m_x;
+				m_texts[4]->SetPosition(*m_manager->GetHUDPosition(0x18), -1);
+				m_texts[5]->SetPosition(*m_manager->GetHUDPosition(0x19), -1);
+				m_texts[6]->SetPosition(*m_manager->GetHUDPosition(0x1a), -1);
+				m_texts[7]->SetPosition(*m_manager->GetHUDPosition(0x1b), -1);
+				m_texts[8]->SetPosition(*m_manager->GetHUDPosition(0x1c), -1);
+				m_texts[9]->SetPosition(*m_manager->GetHUDPosition(0x1d), -1);
+				scale = m_manager->GetHUDPosition(0x1e)->m_x;
 				m_texts[4]->SetScale(scale);
 				m_texts[5]->SetScale(scale);
 				m_texts[6]->SetScale(scale);
@@ -587,7 +580,7 @@ void cHUD::SetUpHUD()
 				m_texts[9]->SetScale(scale);
 				UpdateRaceTimes();
 				SetRecordText();
-				float placeScale = FUN_inline_HudPos(m_manager, 0x20)->m_x;
+				float placeScale = m_manager->GetHUDPosition(0x20)->m_x;
 				cTextString* last = m_texts[6];
 				float gap = placeScale * (font->m_spaceWidth * font->m_xScale); // plain: the accessor adds an inline site the original lacks (99.08)
 				sVec2 pos = last->m_desc.m_pos;
@@ -600,10 +593,10 @@ void cHUD::SetUpHUD()
 				UpdateLap();
 				m_texts[11]->SetFont(*font);
 				m_texts[11]->SetLayer(4);
-				m_texts[11]->SetPosition(*FUN_inline_HudPos(m_manager, 0x21), -1);
-				m_texts[11]->SetScale(FUN_inline_HudPos(m_manager, 0x22)->m_x);
+				m_texts[11]->SetPosition(*m_manager->GetHUDPosition(0x21), -1);
+				m_texts[11]->SetScale(m_manager->GetHUDPosition(0x22)->m_x);
 				UpdateRacePosition();
-				m_sprites[17]->SetPosition(*FUN_inline_HudPos(m_manager, 0xe));
+				m_sprites[17]->SetPosition(*m_manager->GetHUDPosition(0xe));
 				m_sprites[17]->SetSize(m_manager->m_size);
 				m_sprites[17]->SetVisibility(1);
 				UpdateMap();
@@ -622,7 +615,7 @@ void cHUD::SetUpHUD()
 				return;
 			}
 			if (cGameManager::GetGameState() == tGSBattle) {
-				m_sprites[17]->SetPosition(*FUN_inline_HudPos(m_manager, 0x3a));
+				m_sprites[17]->SetPosition(*m_manager->GetHUDPosition(0x3a));
 				m_sprites[17]->SetSize(m_manager->m_size);
 				m_sprites[17]->SetVisibility(1);
 				UpdateMap();
@@ -638,8 +631,8 @@ void cHUD::SetUpHUD()
 				m_sprites[15]->SetAlpha(0);
 				m_texts[11]->SetFont(*font);
 				m_texts[11]->SetLayer(4);
-				m_texts[11]->SetPosition(*FUN_inline_HudPos(m_manager, 0x3c), -1);
-				m_texts[11]->SetScale(FUN_inline_HudPos(m_manager, 0x22)->m_x);
+				m_texts[11]->SetPosition(*m_manager->GetHUDPosition(0x3c), -1);
+				m_texts[11]->SetScale(m_manager->GetHUDPosition(0x22)->m_x);
 				UpdateRacePosition();
 				return;
 			}
@@ -649,10 +642,10 @@ void cHUD::SetUpHUD()
 				m_texts[4]->SetLayer(4);
 				m_texts[5]->SetLayer(4);
 				m_texts[4]->SetText(0x89, 0, 0);
-				m_texts[4]->SetPosition(*FUN_inline_HudPos(m_manager, 0x3f), -1);
-				m_texts[5]->SetPosition(*FUN_inline_HudPos(m_manager, 0x3d), -1);
-				m_texts[4]->SetScale(FUN_inline_HudPos(m_manager, 0x40)->m_x);
-				m_texts[5]->SetScale(FUN_inline_HudPos(m_manager, 0x3e)->m_x);
+				m_texts[4]->SetPosition(*m_manager->GetHUDPosition(0x3f), -1);
+				m_texts[5]->SetPosition(*m_manager->GetHUDPosition(0x3d), -1);
+				m_texts[4]->SetScale(m_manager->GetHUDPosition(0x40)->m_x);
+				m_texts[5]->SetScale(m_manager->GetHUDPosition(0x3e)->m_x);
 				UpdateBonusTimer();
 			}
 		break;
@@ -953,8 +946,8 @@ inline float FUN_inline_ClockSeconds(const sLapClock* p_clock)
 void cHUD::UpdateNetworkRaceResultsText()
 {
 	int count = gpRaceData->m_numPlayers;
-	sVec2 namePos = *FUN_inline_HudPos(m_manager, 0x35);
-	sVec2 timePos = *FUN_inline_HudPos(m_manager, 0x37);
+	sVec2 namePos = *m_manager->GetHUDPosition(0x35);
+	sVec2 timePos = *m_manager->GetHUDPosition(0x37);
 	cCheckPointSupervisor* table = g_unk0x554474->m_unk0x64;
 	cFont* font = g_unk0x5544c4->m_pFonts[3];
 	// The matching racer and player persist across places (the original leaves them stale when nobody

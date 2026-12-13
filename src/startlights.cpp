@@ -182,13 +182,6 @@ void cStartLights::Shutdown()
 	m_count = 0;
 }
 
-// Both sizes of a light node (one node pointer for the two stores).
-static inline void FUN_inline_SlSize(cParticle* p_node, float p_size)
-{
-	p_node->m_xSize = p_size;
-	p_node->m_ySize = p_size;
-}
-
 // FUNCTION: LEGORACERS2 0x40f0e0
 void cStartLights::SetupLights()
 {
@@ -233,7 +226,7 @@ void cStartLights::SetupLights()
 		if (*node) {
 			(*node)->m_colour = cBGRA(0, 0, 0, 0);
 			(*node)->m_position = pos;
-			FUN_inline_SlSize(*node, 1.2f);
+			(*node)->FUN_inline_SetSize(1.2f, 1.2f);
 			(*node)->m_texture = cTextureRect(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 			(*node)->m_transparency = 4;
 			(*node)->m_zBias = -0.001f;

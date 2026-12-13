@@ -350,28 +350,6 @@ void cControlInterface::ReadController(cObject* p_owner, sRawInput& p_state, int
 
 // 0x4b8450: compiler-generated destructor thunk for NullData, registered with atexit.
 
-static inline void FUN_inline_TimeSub(sControllerTimeVal* p_a, const sControllerTimeVal* p_b)
-{
-	p_a->m_usec -= p_b->m_usec;
-	while (p_a->m_usec & 0x80000000) {
-		p_a->m_usec += 1000000;
-		p_a->m_sec--;
-	}
-
-	p_a->m_sec -= p_b->m_sec;
-}
-
-static inline void FUN_inline_TimeAdd(sControllerTimeVal* p_a, const sControllerTimeVal* p_b)
-{
-	p_a->m_usec += p_b->m_usec;
-	while (p_a->m_usec >= 1000000) {
-		p_a->m_usec -= 1000000;
-		p_a->m_sec++;
-	}
-
-	p_a->m_sec += p_b->m_sec;
-}
-
 // FUNCTION: LEGORACERS2 0x4b8460
 void cControlInterface::GetTime(sControllerTime& p_time)
 {
@@ -387,7 +365,7 @@ void cControlInterface::GetTime(sControllerTime& p_time)
 	}
 
 	p_time.m_game = p_time.m_real;
-	FUN_inline_TimeSub(&p_time.m_game, &m_pausedTime);
+	p_time.m_game.Subtract(m_pausedTime);
 	p_time.m_gameTicks = p_time.m_ticks;
 	p_time.m_gameTicks -= m_pausedTicks;
 }
@@ -483,52 +461,6 @@ int cControlInterface::PollInputDevices(int p_force)
 	return newFrames;
 }
 
-// Samples p_record's bindings into p_record->m_state (2061 bytes; rewritten from the original's block map, L4b).
-// Returns 0 if m_unk0x178 is set; otherwise starts from the latest recorded axes
-// (GetLastUsedData, * 1/127), uses m_unk0x20 * p_frames as the key ramp step and m_unk0x24 * p_frames
-// as the return step, snaps instead of ramping when the record is live (m_unk0x174) or
-// gpControlInterface->m_paused is set. For each binding it finds the device (m_unk0x168, else by
-// m_deviceType) and switches on m_inputType: 0 - 5 read the analogue value (device vtable +0x0c;
-// 1 / 2 are the negative / positive halves, 3 - 5 variants with abs / sign checks), 6 - 7 the
-// digital value (vtable +0x08). Target 0 writes the axis directly (clamped to -1..1), targets 1 / 2
-// ramp the axis towards -1 / +1, targets 3 / 4 set or clear button bit m_targetIndex (bits 0 - 7 in
-// m_buttons[1], 8 - 15 in m_buttons[0]) against a 0.5 threshold. Axes without input return to centre
-// (m_unk0x28 == 1: by the return step, == 2: halved), then are stored as (char) (value * 127).
-// Recording records copy the manager's m_frame into m_lastFrame. Returns 1.
-// Helpers of PollInputDevice (compiler-inlined in the original). The jump-table cases are in the original's
-// layout order 3, 4, 5, 0, 1, 2, 6, 7; the dec-chain switches are in value order (VC6 lays them out reversed).
-// Button p_index on when p_value >= 0.5 (the original compares a float at every site).
-static inline void FUN_inline_SetButton(cController* p_record, int p_index, float p_value)
-{
-	if (p_index <= 7) {
-		if (p_value < 0.5f) {
-			p_record->m_state.m_buttons[1] &= ~(unsigned char) (1 << p_index);
-		}
-		else {
-			p_record->m_state.m_buttons[1] |= (unsigned char) (1 << p_index);
-		}
-	}
-	else {
-		if (p_value < 0.5f) {
-			p_record->m_state.m_buttons[0] &= ~(unsigned char) (1 << (p_index - 8));
-		}
-		else {
-			p_record->m_state.m_buttons[0] |= (unsigned char) (1 << (p_index - 8));
-		}
-	}
-}
-
-static inline void FUN_inline_SetAxis(cController* p_record, int p_index, float p_value)
-{
-	if (p_value < -1.0f) {
-		p_value = -1.0f;
-	}
-	else if (p_value > 1.0f) {
-		p_value = 1.0f;
-	}
-	p_record->m_state.m_d[p_index] = (signed char) (int) (p_value * 127.0f);
-}
-
 // Key ramp on an axis towards +1 / -1.
 static inline void FUN_inline_RampUp(float* p_axis, float p_step)
 {
@@ -546,12 +478,6 @@ static inline void FUN_inline_RampDown(float* p_axis, float p_step)
 		v = -1.0f;
 	}
 	*p_axis = v;
-}
-
-// The manager's last sampled frame (the original loads it through the return register).
-static inline unsigned int FUN_inline_GetFrame(cControlInterface* p_mgr)
-{
-	return p_mgr->m_frame;
 }
 
 // FUNCTION: LEGORACERS2 0x4b86f0
@@ -611,11 +537,11 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 			float v = device->GetAxisPosition(binding->m_inputIndex);
 			if (binding->m_target != 0) {
 				if (binding->m_target > 2 && binding->m_target <= 4) {
-					FUN_inline_SetButton(p_record, binding->m_targetIndex, v * 0.5f + 1.0f);
+					p_record->m_state.SetButton(binding->m_targetIndex, v * 0.5f + 1.0f);
 				}
 			}
 			else {
-				FUN_inline_SetAxis(p_record, binding->m_targetIndex, v);
+				p_record->m_state.SetAxis(binding->m_targetIndex, v);
 			}
 			break;
 		}
@@ -624,11 +550,11 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 			if (v < 0.0f) {
 				if (binding->m_target != 0) {
 					if (binding->m_target > 2 && binding->m_target <= 4) {
-						FUN_inline_SetButton(p_record, binding->m_targetIndex, v * -1.0f);
+						p_record->m_state.SetButton(binding->m_targetIndex, v * -1.0f);
 					}
 				}
 				else {
-					FUN_inline_SetAxis(p_record, binding->m_targetIndex, v);
+					p_record->m_state.SetAxis(binding->m_targetIndex, v);
 				}
 			}
 			break;
@@ -638,11 +564,11 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 			if (!(v < 0.0f)) {
 				if (binding->m_target != 0) {
 					if (binding->m_target > 2 && binding->m_target <= 4) {
-						FUN_inline_SetButton(p_record, binding->m_targetIndex, v);
+						p_record->m_state.SetButton(binding->m_targetIndex, v);
 					}
 				}
 				else {
-					FUN_inline_SetAxis(p_record, binding->m_targetIndex, v);
+					p_record->m_state.SetAxis(binding->m_targetIndex, v);
 				}
 			}
 			break;
@@ -673,11 +599,11 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 				break;
 			case 4:
 				v = FUN_inline_AbsBits(v);
-				FUN_inline_SetButton(p_record, binding->m_targetIndex, v);
+				p_record->m_state.SetButton(binding->m_targetIndex, v);
 				break;
 			case 3:
 				v = FUN_inline_AbsBits(v);
-				FUN_inline_SetButton(p_record, binding->m_targetIndex, v >= 0.5f ? 1.0f : 0.0f);
+				p_record->m_state.SetButton(binding->m_targetIndex, v >= 0.5f ? 1.0f : 0.0f);
 				break;
 			}
 			break;
@@ -687,7 +613,7 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 			if (binding->m_target != 0) {
 				if (binding->m_target > 2 && binding->m_target <= 4) {
 					if (v <= -0.5f) {
-						FUN_inline_SetButton(p_record, binding->m_targetIndex, -v);
+						p_record->m_state.SetButton(binding->m_targetIndex, -v);
 					}
 				}
 			}
@@ -710,7 +636,7 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 			if (binding->m_target != 0) {
 				if (binding->m_target > 2 && binding->m_target <= 4) {
 					if (v >= 0.5f) {
-						FUN_inline_SetButton(p_record, binding->m_targetIndex, 1.0f);
+						p_record->m_state.SetButton(binding->m_targetIndex, 1.0f);
 					}
 				}
 			}
@@ -757,7 +683,7 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 				break;
 			case 3:
 			case 4:
-				FUN_inline_SetButton(p_record, binding->m_targetIndex, v);
+				p_record->m_state.SetButton(binding->m_targetIndex, v);
 				break;
 			}
 			break;
@@ -766,14 +692,14 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 			float v = device->GetButton(binding->m_inputIndex);
 			switch (binding->m_target) {
 			case 1:
-				FUN_inline_SetAxis(p_record, binding->m_targetIndex, v * -1.0f);
+				p_record->m_state.SetAxis(binding->m_targetIndex, v * -1.0f);
 				break;
 			case 2:
-				FUN_inline_SetAxis(p_record, binding->m_targetIndex, v);
+				p_record->m_state.SetAxis(binding->m_targetIndex, v);
 				break;
 			case 3:
 			case 4:
-				FUN_inline_SetButton(p_record, binding->m_targetIndex, v);
+				p_record->m_state.SetButton(binding->m_targetIndex, v);
 				break;
 			}
 			break;
@@ -812,12 +738,12 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 		}
 
 		if (flags[i] != 0) {
-			FUN_inline_SetAxis(p_record, i, value[i]);
+			p_record->m_state.SetAxis(i, value[i]);
 		}
 	}
 
 	if (p_record->m_record != 0) {
-		p_record->m_lastFrame = FUN_inline_GetFrame(mgr);
+		p_record->m_lastFrame = mgr->GetFrame();
 	}
 
 	return 1;
@@ -844,8 +770,8 @@ void cControlInterface::FUN_004b8f40(int p_paused)
 		GetTime(now);
 
 		// time spent paused = now - the time the pause started
-		FUN_inline_TimeSub(&now.m_real, &m_pauseTime.m_real);
-		FUN_inline_TimeAdd(&m_pausedTime, &now.m_real);
+		now.m_real.Subtract(m_pauseTime.m_real);
+		m_pausedTime.Add(now.m_real);
 		now.m_ticks -= m_pauseTime.m_ticks;
 		m_pausedTicks += now.m_ticks;
 	}

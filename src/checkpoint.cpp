@@ -257,12 +257,6 @@ void cCheckPointSupervisor::ResetCheckPointSystem()
 	m_reset = 1;
 }
 
-// Laps plus the fraction of the current lap (file-local).
-static inline float FUN_inline_Total(cCheckPointObjectInfo* p_racer)
-{
-	return (float) p_racer->GetLap() + p_racer->m_progress;
-}
-
 // FUNCTION: LEGORACERS2 0x4bc1c0
 int cCheckPointSupervisor::UpdateObject(float p_time)
 {
@@ -365,7 +359,7 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 
 				int b = g_unk0x67a048[i + 1];
 				int a = g_unk0x67a048[i];
-				if (FUN_inline_Total(&m_racers[b]) > FUN_inline_Total(&m_racers[a])) {
+				if (m_racers[b].GetTotal() > m_racers[a].GetTotal()) {
 					g_unk0x67a048[i] = b;
 					g_unk0x67a048[i + 1] = a;
 				}

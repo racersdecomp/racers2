@@ -17,6 +17,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x48b0c0
 	void FUN_0048b0c0(cBGRA p_color) { m_colour = p_color; }
 	const cBGRA& GetColourStore() const { return m_colourStore; } // base colour the effects fade from
+	void SetColourStore(cBGRA p_colour) { m_colourStore = p_colour; } // op63 (dustpuffs.cpp's file-local copy). UNSURE-NAME
 	Vector& GetPosition() { return m_position; } // PS2 Position; by reference: the effects read and write through it (acs2: the geyser update needs the write sites)
 	Vector& GetVelocity() { return m_velocity; } // PS2 Velocity
 

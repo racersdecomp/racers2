@@ -1399,11 +1399,6 @@ void cCarAIObject::CheckpointTest(float p_time)
 	}
 }
 
-static inline float FUN_inline_RacerUnk190(const cLegoRacer* p_racer)
-{
-	return p_racer->m_unk0x190;
-}
-
 // FUNCTION: LEGORACERS2 0x458be0
 void cCarAIObject::DoRageUsage()
 {
@@ -1424,7 +1419,7 @@ void cCarAIObject::DoRageUsage()
 	else {
 		float scaled = k_unk0x532084 * m_unk0x244;
 		if (scaled + k_unk0x532084 * 0.5f < m_unk0x2e0
-			&& FUN_inline_RacerUnk190(((cLegoCar*) m_car)->m_unk0x1bc) > m_unk0x24c * 0.5f) {
+			&& ((cLegoCar*) m_car)->m_unk0x1bc->GetUnk0x190() > m_unk0x24c * 0.5f) {
 			m_unk0x2bc = 1;
 		}
 	}
