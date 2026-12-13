@@ -114,6 +114,13 @@ int cCullingPlanes::IsSphereClipped(const Vector* p_pos, float p_radius)
 	return 0;
 }
 
+// The radius goes through a by-value float parameter (X6): the original copies it through a stack slot, so
+// this was an inline in the original (op64 restored; name UNSURE).
+inline void SetupObjectLights(cRenderObject* p_inst, float p_radius, int p_unk, cActiveLights& p_result)
+{
+	gpRenderer->SetupLights(p_inst->GetCentreOffset(), p_radius, p_unk, p_result);
+}
+
 // FUNCTION: LEGORACERS2 0x4a7510
 void cModel::RenderDirectly(cRenderObject& p_obj) const
 {
@@ -135,7 +142,7 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 	gpRenderer->SetWorldMatrix(&p_obj.m_rot, &p_obj.m_pos);
 
 	if (p_obj.m_bounds) {
-		gpRenderer->SetupLights(p_obj.GetCentreOffset(), m_bounds->m_radius, m_globalLight, p_obj.m_lights);
+		SetupObjectLights(&p_obj, m_bounds->m_radius, m_globalLight, p_obj.m_lights);
 	}
 	else {
 		gpRenderer->SetupLights(&p_obj.m_pos, p_obj.m_pModel->m_radius, m_globalLight, p_obj.m_lights);
@@ -397,7 +404,7 @@ void cModel::ResetCollData(cUnk0x4fa8f0* p_data, unsigned int p_size)
 	m_collDataLen = p_size;
 }
 
-inline int FUN_inline_ReadChunkHeader(cFile* p_file, int* p_tag, unsigned int* p_size)
+inline int ReadChunkHeader(cFile* p_file, int* p_tag, unsigned int* p_size)
 {
 	return p_file->Read(p_tag, 4, 1) && *p_tag && p_file->Read(p_size, 4, 1);
 }
@@ -425,7 +432,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 	int regenerate = 0;
 	int tag;
 	unsigned int size;
-	while (FUN_inline_ReadChunkHeader(&file, &tag, &size)) {
+	while (ReadChunkHeader(&file, &tag, &size)) {
 		switch (tag) {
 		case 0x30414853:
 			model->ReadShadowInfo(file, 0x30414853, size);
@@ -576,7 +583,7 @@ struct sModelBoundsRecord {
 };
 
 // Builds the eight corners, the centre and the radius from a box rotated by the matrix and translated.
-inline void sModelBounds::FUN_inline_Set(const Vector& p_min, const Vector& p_max, const Matrix& p_matrix, const Vector& p_translation)
+inline void sModelBounds::SetFromBox(const Vector& p_min, const Vector& p_max, const Matrix& p_matrix, const Vector& p_translation)
 {
 	m_corners[0] = Vector(p_min.m_x, p_max.m_y, p_min.m_z);
 	m_corners[1] = Vector(p_min.m_x, p_min.m_y, p_min.m_z);
@@ -602,11 +609,11 @@ inline void sModelBounds::FUN_inline_Set(const Vector& p_min, const Vector& p_ma
 }
 
 // Sets the bounding box from the file's record and its rotation about y.
-inline void cModel::FUN_inline_SetBounds(const sModelBoundsRecord& p_box, float p_angle)
+inline void cModel::SetBounds(const sModelBoundsRecord& p_box, float p_angle)
 {
 	Matrix matrix;
 	matrix.RotAnglesToMatrix(Vector(0.0f, p_angle, 0.0f));
-	m_bounds->FUN_inline_Set(p_box.m_min, p_box.m_max, matrix, p_box.m_translation);
+	m_bounds->SetFromBox(p_box.m_min, p_box.m_max, matrix, p_box.m_translation);
 }
 
 // The lowest channel (0..3) no layer uses; raises the channel count to cover it.
@@ -654,7 +661,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 			file->Read(&box, 0x24, 1);
 			file->Read(&angle, 4, 1);
 
-			FUN_inline_SetBounds(box, angle);
+			SetBounds(box, angle);
 		}
 
 		char skip[0x40];

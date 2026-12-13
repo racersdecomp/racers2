@@ -82,7 +82,7 @@ struct cBitmap {
 
 	// Pixels of mip level p_level (PS2 GetMipMapData(int, int); the PS2 body also takes the bytes per pixel, 0 =
 	// from m_bpp).
-	unsigned char* GetMipMapData(int p_level)
+	unsigned char* GetMipMapData(int p_level) const
 	{
 		if (m_levels == 1) {
 			return m_data;
@@ -141,7 +141,7 @@ struct cTGABitmap : public cBitmap {
 
 	// Pixels of mip level p_level (PS2 cTGABitmap::GetBitmapData(int, int); no PS2 body survives). Tests m_levels > 1
 	// where cBitmap::GetMipMapData tests == 1 (0x4da5e0: `cmp [m_levels],1; jbe`, fnt1).
-	unsigned char* GetBitmapData(int p_level)
+	unsigned char* GetBitmapData(int p_level) const
 	{
 		if (m_levels > 1) {
 			int offset = 0;

@@ -90,18 +90,8 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 // Source vertex buffer constructor in another unit (0x4b5f10) and its use here.
 // The constructor (0x4b5f10) is in stubs_u2.cpp.
 
-inline cSourceVertexBuffer* FUN_inline_NewVertexBuffer(unsigned short p_flags, short p_count)
-{
-	return new cSourceVertexBuffer(p_flags, p_count, 0, 4); // allocates its data in the constructor (d3dbuffer.h)
-}
-
-inline void FUN_inline_DeleteVertexBuffer(cSourceVertexBuffer* p_buffer)
-{
-	delete p_buffer; // ~cSourceVertexBuffer frees the owned data
-}
-
 // Bytes of 2-bit values for one level of the tree (the log2 of the level's width is computed and not used).
-inline int FUN_inline_LevelBytes(int p_width, int p_height, char p_level)
+inline int LevelBytes(int p_width, int p_height, char p_level)
 {
 	int width = p_width >> p_level;
 	Power2Shift(width);
@@ -243,7 +233,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 		m_numRows = m_height * m_width + 1;
 		m_visSize = 0;
 		for (i = 0; i < m_numLevels; i++) {
-			int bytes = FUN_inline_LevelBytes(m_width, m_height, (char) i);
+			int bytes = LevelBytes(m_width, m_height, (char) i);
 			m_levelBytes[i] = bytes;
 			m_visSize += bytes;
 		}
@@ -323,32 +313,6 @@ cOcclusionDeterminer::~cOcclusionDeterminer()
 	cOcclusionDeterminer::pOcclusionDeter = 0;
 }
 
-inline void FUN_inline_Min3(Vector& p_a, const Vector& p_b)
-{
-	if (p_a.m_x > p_b.m_x) {
-		p_a.m_x = p_b.m_x;
-	}
-	if (p_a.m_y > p_b.m_y) {
-		p_a.m_y = p_b.m_y;
-	}
-	if (p_a.m_z > p_b.m_z) {
-		p_a.m_z = p_b.m_z;
-	}
-}
-
-inline void FUN_inline_Max3(Vector& p_a, const Vector& p_b)
-{
-	if (p_a.m_x < p_b.m_x) {
-		p_a.m_x = p_b.m_x;
-	}
-	if (p_a.m_y < p_b.m_y) {
-		p_a.m_y = p_b.m_y;
-	}
-	if (p_a.m_z < p_b.m_z) {
-		p_a.m_z = p_b.m_z;
-	}
-}
-
 // Builds the boxes: the bounds of every terrain tile, then each level from the one below.
 // FUNCTION: LEGORACERS2 0x4d3590
 void cOcclusionDeterminer::SetupGridInformation(cTerrain2& p_terrain)
@@ -410,8 +374,8 @@ void cOcclusionDeterminer::SetupGridInformation(cTerrain2& p_terrain)
 					for (tx = 0; tx < 2; tx++) {
 						cOcclusionGridInfo* src =
 							FUN_inline_Cell(level - 1, x * 2 + tx, ty + y * 2);
-						FUN_inline_Min3(dst->m_centre, src->m_centre);
-						FUN_inline_Max3(dst->m_half, src->m_half);
+						GetMinVector(dst->m_centre, src->m_centre);
+						GetMaxVector(dst->m_half, src->m_half);
 					}
 				}
 			}
@@ -655,7 +619,7 @@ int cOcclusionDeterminer::GetOcclusionLink(const Vector& p_pos, float p_radius, 
 }
 
 // The 2-bit value of (p_x, p_y) in a row of the quad tree table; 3 = look one level down.
-inline unsigned int FUN_inline_RowBits(sOcclusionRow* p_row, int p_x, int p_y, int p_level)
+inline unsigned int GetRowBits(sOcclusionRow* p_row, int p_x, int p_y, int p_level)
 {
 	int index = ((p_y >> p_level) << p_row->m_log2Width) + (p_x >> p_level);
 	unsigned int bits = (p_row->m_cells[index >> 2] >> ((index & 3) << 1)) & 3;
@@ -694,7 +658,7 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 	default: {
 		unsigned int value;
 		if (m_unk0xb0 != m_unk0xb4) {
-			value = FUN_inline_RowBits(&m_unk0xb0[i], x, p_y, i);
+			value = GetRowBits(&m_unk0xb0[i], x, p_y, i);
 		}
 		else {
 			int count = m_visibleCount;
@@ -706,7 +670,7 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 			int level = i;
 			for (i = 0; i < count; i++) {
 				// PS2 re-reads m_visibleList at each step: the member is spelled at the use
-				unsigned int bits = FUN_inline_RowBits((sOcclusionRow*) ((char*) m_visibleList[i] + levelOffset), x, p_y, level);
+				unsigned int bits = GetRowBits((sOcclusionRow*) ((char*) m_visibleList[i] + levelOffset), x, p_y, level);
 				if (bits == 0) {
 					return state;
 				}
@@ -771,7 +735,7 @@ int cOcclusionDeterminer::CompareGridToFrustum(cOcclusionGridInfo* p_info)
 // Sets up the camera frustum in terrain space and classifies the boxes of the top level (and
 // below, where they straddle a plane).
 // Sets a frustum's plane count and the end of its used normals.
-inline void FUN_inline_SetFrustumCount(cCullingPlanes* p_frustum, int p_count)
+inline void SetFrustumCount(cCullingPlanes* p_frustum, int p_count)
 {
 	p_frustum->m_count = p_count;
 	p_frustum->m_normalsEnd = &p_frustum->m_normals[p_count];
@@ -794,7 +758,7 @@ int cOcclusionDeterminer::CreateViewingFrustumInformation(cCamera& p_camera)
 	product.GetMatMul(camera, m_matrix);
 
 	cCullingPlanes* dst = &m_frustum;
-	FUN_inline_SetFrustumCount(&m_frustum, 5);
+	SetFrustumCount(&m_frustum, 5);
 	cCullingPlanes* src = (cCullingPlanes*) &p_camera.m_cullingPlanes;
 	for (int i = 0; i < dst->m_count; i++) {
 		Vector normal = src->m_normals[i];
@@ -863,23 +827,6 @@ void cOcclusionDeterminer::CreateViewingFrustumInformation(int p_level, int p_x,
 	}
 }
 
-// The 2-bit visibility of the cell (p_x, p_y) in a row of the table.
-inline unsigned int FUN_inline_GetVisibility(const sOcclusionRow* p_row, int p_x, int p_y)
-{
-	int index = (p_y << p_row->m_log2Width) + p_x;
-	return (p_row->m_cells[index >> 2] >> ((index & 3) << 1)) & 3;
-}
-
-// Stores the 2-bit visibility of the cell (p_x, p_y) in a row of the table.
-inline void FUN_inline_SetVisibility(sOcclusionRow* p_row, int p_x, int p_y, int p_value)
-{
-	unsigned int index = (p_y << p_row->m_log2Width) + p_x;
-	unsigned char* cell = p_row->m_cells + (index >> 2);
-	int shift = (index & 3) << 1;
-	unsigned char keep = ~(3 << shift) & *cell;
-	*cell = keep | ((p_value & 3) << shift);
-}
-
 // Generates the visibility data: for every viewer cell, the 2-bit visibility of every cell, then
 // the upper levels from the lower ones. Reports progress through the application.
 // FUNCTION: LEGORACERS2 0x4d4a50
@@ -889,8 +836,8 @@ void cOcclusionDeterminer::CreateStaticInformation(cTerrain2& p_terrain)
 	APP_PRINT(app)(app, "Generating occlusion information, please wait ...");
 	float start = (float) (int) gpTimer()->GetTimeInMilliSeconds();
 
-	m_vbB = FUN_inline_NewVertexBuffer(1, 0x1000);
-	m_vbA = FUN_inline_NewVertexBuffer(1, 0x121);
+	m_vbB = new cSourceVertexBuffer(1, 0x1000, 0, 4);
+	m_vbA = new cSourceVertexBuffer(1, 0x121, 0, 4);
 
 	int total = m_width * m_height;
 	// x / y are the loop counters of the whole function: the level loops below reuse them for the cells
@@ -938,26 +885,26 @@ void cOcclusionDeterminer::CreateStaticInformation(cTerrain2& p_terrain)
 					// parameter temp per site, no CSE; csx1 rule CSE-INL). `<< 1` here vs `* 2` in the loop keeps the two
 					// doublings separate expressions (the original recomputes y * 2 for the loop).
 					sOcclusionRow* below = rows - 1;
-					unsigned int value = FUN_inline_GetVisibility(below, x << 1, y << 1);
+					unsigned int value = below->GetVisibility(x << 1, y << 1);
 					int j;
 					for (j = 0; j < 2; j++) {
 						int i;
 						for (i = 0; i < 2; i++) {
-							if (FUN_inline_GetVisibility(below, x * 2 + i, y * 2 + j) != value) {
+							if (below->GetVisibility(x * 2 + i, y * 2 + j) != value) {
 								same = 0;
 							}
 						}
 					}
 					// The result as col ternary (not `value = 3` in col one-armed if): the else arm is one more block
 					// that `value` and the loop ranges live through while c2 colours (deep10: 65.62 -> 71.12).
-					FUN_inline_SetVisibility(rows, x, y, same == 1 ? value : 3);
+					rows->SetVisibility(x, y, same == 1 ? value : 3);
 				}
 			}
 		}
 	}
 
-	FUN_inline_DeleteVertexBuffer(m_vbA);
-	FUN_inline_DeleteVertexBuffer(m_vbB);
+	delete m_vbA;
+	delete m_vbB;
 }
 
 // Hit test of one of the quads against a point; see CreateStaticInformation2.
@@ -988,7 +935,7 @@ void cOcclusionDeterminer::CreateStaticInformation(cTerrain2& p_terrain, int p_x
 {
 	sOcclusionRow* row = (sOcclusionRow*) ((char*) m_rowsBase + (m_width * p_y2 + p_x2) * m_numLevels * 8);
 	if (p_x2 == p_x1 && p_y2 == p_y1) {
-		FUN_inline_SetVisibility(row, p_x1, p_y1, 0);
+		row->SetVisibility(p_x1, p_y1, 0);
 	}
 	else {
 		gpTerrain = &p_terrain;
@@ -1078,7 +1025,7 @@ void cOcclusionDeterminer::CreateStaticInformation(cTerrain2& p_terrain, int p_x
 			}
 		}
 
-		FUN_inline_SetVisibility(row, p_x1, p_y1, result);
+		row->SetVisibility(p_x1, p_y1, result);
 	}
 }
 
@@ -1132,22 +1079,6 @@ int cOcclusionDeterminer::CreateStaticInformation2(cTerrain2& p_terrain, int p_x
 	return 1;
 }
 
-// Position of vertex p_index / of the vertex at the cursor, and the cursor's step.
-inline Vector* FUN_inline_VbAt(cSourceVertexBuffer* p_vb, int p_index)
-{
-	return (Vector*) (p_index * p_vb->m_stride + p_vb->m_data + p_vb->m_positionOffset);
-}
-
-inline Vector* FUN_inline_VbCur(cSourceVertexBuffer* p_vb)
-{
-	return (Vector*) (p_vb->m_cursor + p_vb->m_positionOffset);
-}
-
-inline void FUN_inline_VbNext(cSourceVertexBuffer* p_vb)
-{
-	p_vb->m_cursor += p_vb->m_stride;
-}
-
 // Fills the quads vertex buffer (m_vbB) with the terrain quads of the grid at (p_x, p_y).
 // FUNCTION: LEGORACERS2 0x4d54f0
 void cOcclusionDeterminer::GetPolygons(cTerrain2& p_terrain, int p_x, int p_y, int& p_count)
@@ -1164,14 +1095,14 @@ void cOcclusionDeterminer::GetPolygons(cTerrain2& p_terrain, int p_x, int p_y, i
 			p_terrain.GetGridVertices(m_vbA, 0, tileX + p_x, tileY + p_y, width, height);
 			for (int row = 0; row < height - 1; row++) {
 				for (int step = 0; step < width - 1; step++) {
-					*FUN_inline_VbCur(m_vbB) = *FUN_inline_VbAt(m_vbA, row * width + step);
-					FUN_inline_VbNext(m_vbB);
-					*FUN_inline_VbCur(m_vbB) = *FUN_inline_VbAt(m_vbA, row * width + step + 1);
-					FUN_inline_VbNext(m_vbB);
-					*FUN_inline_VbCur(m_vbB) = *FUN_inline_VbAt(m_vbA, (row + 1) * width + step);
-					FUN_inline_VbNext(m_vbB);
-					*FUN_inline_VbCur(m_vbB) = *FUN_inline_VbAt(m_vbA, (row + 1) * width + step + 1);
-					FUN_inline_VbNext(m_vbB);
+					*m_vbB->GetVector() = *m_vbA->GetVector(row * width + step);
+					m_vbB->SetNextVertex();
+					*m_vbB->GetVector() = *m_vbA->GetVector(row * width + step + 1);
+					m_vbB->SetNextVertex();
+					*m_vbB->GetVector() = *m_vbA->GetVector((row + 1) * width + step);
+					m_vbB->SetNextVertex();
+					*m_vbB->GetVector() = *m_vbA->GetVector((row + 1) * width + step + 1);
+					m_vbB->SetNextVertex();
 					(p_count)++;
 				}
 			}
@@ -1188,20 +1119,14 @@ void cOcclusionDeterminer::GetPolygons(cTerrain2& p_terrain, int p_x, int p_y, i
 // calls are written as calls because our dot is an inline twin (the real 0x431ef0 is out of line in hud.cpp).
 // The quad index is the parameter shifted in place and post-incremented per vertex (`shl edx, 2` / `inc edx`).
 
-// Position of vertex p_index of a source vertex buffer.
-inline Vector* FUN_inline_VertexPos(cSourceVertexBuffer* p_vb, int p_index)
-{
-	return (Vector*) (p_vb->m_stride * p_index + p_vb->m_data + p_vb->m_positionOffset);
-}
-
 // FUNCTION: LEGORACERS2 0x4d5720
 int cOcclusionDeterminer::IsPolygonBackFacing(int p_quad, float* p_point)
 {
 	p_quad <<= 2;
-	Vector* corner0 = FUN_inline_VertexPos(m_vbB, p_quad++);
-	Vector* corner1 = FUN_inline_VertexPos(m_vbB, p_quad++);
-	Vector* corner2 = FUN_inline_VertexPos(m_vbB, p_quad++);
-	Vector* corner3 = FUN_inline_VertexPos(m_vbB, p_quad);
+	Vector* corner0 = m_vbB->GetVector(p_quad++);
+	Vector* corner1 = m_vbB->GetVector(p_quad++);
+	Vector* corner2 = m_vbB->GetVector(p_quad++);
+	Vector* corner3 = m_vbB->GetVector(p_quad);
 	Vector* point = (Vector*) p_point;
 
 	Vector origin = *corner0;

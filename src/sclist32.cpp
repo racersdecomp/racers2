@@ -11,7 +11,7 @@
 #include "memmanager.h"
 
 #define ENTRY(p_node) ((scPartitionerInfo*) (p_node)->m_data)
-inline void FUN_inline_XorSwap(int& p_a, int& p_b)
+inline void XorSwap(int& p_a, int& p_b)
 {
 	p_a ^= p_b;
 	p_b ^= p_a;
@@ -357,8 +357,8 @@ void scXSpanList::Update(scNodePtr* p_node)
 	scNodePtr* next = p_node->m_next;
 	if (next && ENTRY(p_node)->m_minX > ENTRY(next)->m_minX) {
 		do {
-			FUN_inline_XorSwap(p_node->m_data, next->m_data);
-			FUN_inline_XorSwap((int&) ENTRY(p_node)->m_nodeX, (int&) ENTRY(next)->m_nodeX);
+			XorSwap(p_node->m_data, next->m_data);
+			XorSwap((int&) ENTRY(p_node)->m_nodeX, (int&) ENTRY(next)->m_nodeX);
 			p_node = next;
 			next = next->m_next;
 		} while (next && ENTRY(p_node)->m_minX > ENTRY(next)->m_minX);
@@ -368,8 +368,8 @@ void scXSpanList::Update(scNodePtr* p_node)
 	scNodePtr* prev = p_node->m_prev;
 	if (prev && ENTRY(prev)->m_minX > ENTRY(p_node)->m_minX) {
 		do {
-			FUN_inline_XorSwap(prev->m_data, p_node->m_data);
-			FUN_inline_XorSwap((int&) ENTRY(prev)->m_nodeX, (int&) ENTRY(p_node)->m_nodeX);
+			XorSwap(prev->m_data, p_node->m_data);
+			XorSwap((int&) ENTRY(prev)->m_nodeX, (int&) ENTRY(p_node)->m_nodeX);
 			p_node = prev;
 			prev = prev->m_prev;
 			if (!prev) {
@@ -385,8 +385,8 @@ void scZSpanList::Update(scNodePtr* p_node)
 	scNodePtr* next = p_node->m_next;
 	if (next && ENTRY(p_node)->m_minZ > ENTRY(next)->m_minZ) {
 		do {
-			FUN_inline_XorSwap(p_node->m_data, next->m_data);
-			FUN_inline_XorSwap((int&) ENTRY(p_node)->m_nodeZ, (int&) ENTRY(next)->m_nodeZ);
+			XorSwap(p_node->m_data, next->m_data);
+			XorSwap((int&) ENTRY(p_node)->m_nodeZ, (int&) ENTRY(next)->m_nodeZ);
 			p_node = next;
 			next = next->m_next;
 		} while (next && ENTRY(p_node)->m_minZ > ENTRY(next)->m_minZ);
@@ -396,8 +396,8 @@ void scZSpanList::Update(scNodePtr* p_node)
 	scNodePtr* prev = p_node->m_prev;
 	if (prev && ENTRY(prev)->m_minZ > ENTRY(p_node)->m_minZ) {
 		do {
-			FUN_inline_XorSwap(prev->m_data, p_node->m_data);
-			FUN_inline_XorSwap((int&) ENTRY(prev)->m_nodeZ, (int&) ENTRY(p_node)->m_nodeZ);
+			XorSwap(prev->m_data, p_node->m_data);
+			XorSwap((int&) ENTRY(prev)->m_nodeZ, (int&) ENTRY(p_node)->m_nodeZ);
 			p_node = prev;
 			prev = prev->m_prev;
 			if (!prev) {
@@ -473,8 +473,8 @@ scNodePtr* scXSpanList::Add(scPartitionerInfo* p_entry)
 		scNodePtr* next = node->m_next;
 		if (ENTRY(next)->m_minX <= ENTRY(node)->m_minX) {
 			do {
-				FUN_inline_XorSwap(next->m_data, node->m_data);
-				FUN_inline_XorSwap((int&) ENTRY(next)->m_nodeX, (int&) ENTRY(node)->m_nodeX);
+				XorSwap(next->m_data, node->m_data);
+				XorSwap((int&) ENTRY(next)->m_nodeX, (int&) ENTRY(node)->m_nodeX);
 				if (!next->m_next) {
 					break;
 				}
@@ -502,8 +502,8 @@ scNodePtr* scZSpanList::Add(scPartitionerInfo* p_entry)
 		scNodePtr* next = node->m_next;
 		if (ENTRY(next)->m_minZ <= ENTRY(node)->m_minZ) {
 			do {
-				FUN_inline_XorSwap(next->m_data, node->m_data);
-				FUN_inline_XorSwap((int&) ENTRY(next)->m_nodeZ, (int&) ENTRY(node)->m_nodeZ);
+				XorSwap(next->m_data, node->m_data);
+				XorSwap((int&) ENTRY(next)->m_nodeZ, (int&) ENTRY(node)->m_nodeZ);
 				if (!next->m_next) {
 					break;
 				}

@@ -148,7 +148,7 @@ void cObjectList::FUN_004e6aa0()
 	}
 }
 
-inline void FUN_inline_BodyRecord(sUnk0x4fc050Body* p_r, Vector* p_lin, Vector* p_ang, float p_invMass, Matrix* p_inertia, float p_k)
+inline void SetBodyRecord(sUnk0x4fc050Body* p_r, Vector* p_lin, Vector* p_ang, float p_invMass, Matrix* p_inertia, float p_k)
 {
 	p_r->m_unk0x00 = (int) p_lin;
 	p_r->m_unk0x04 = (int) p_ang;
@@ -242,11 +242,11 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 					sUnk0x4fc050Body bodyB;
 					sUnk0x4fc050Body bodyC;
 					changed = 1;
-					FUN_inline_BodyRecord(&bodyA, &a->m_p, &a->m_l, a->m_invMass, &a->m_invI, a->m_coR);
+					SetBodyRecord(&bodyA, &a->m_p, &a->m_l, a->m_invMass, &a->m_invI, a->m_coR);
 					if (b->IsMobile(0)) {
 						if (b->IsMobile(1)) {
 							FUN_004fc580((cUnk0x4fc580Body*) a, (cUnk0x4fc580Body*) b, (sUnk0x4fc580Contact*) c);
-							FUN_inline_BodyRecord(&bodyB, &b->m_p, &b->m_l, b->m_invMass, &b->m_invI, b->m_coR);
+							SetBodyRecord(&bodyB, &b->m_p, &b->m_l, b->m_invMass, &b->m_invI, b->m_coR);
 							FUN_004fc1f0(&bodyA, &bodyB, (sUnk0x4fc050Contact*) c);
 							a->CollisionCallBack((cCollisionInfo*) c, *(cPhysicsCollInfo*) &bodyA);
 							b->CollisionCallBack((cCollisionInfo*) c, *(cPhysicsCollInfo*) &bodyB);
@@ -258,7 +258,7 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 						}
 						else {
 							FUN_004fc680((cUnk0x4fc580Body*) a, (sUnk0x4fc580Contact*) c);
-							FUN_inline_BodyRecord(&bodyC, &b->m_p, &b->m_l, b->m_invMass, &b->m_invI, b->m_coR);
+							SetBodyRecord(&bodyC, &b->m_p, &b->m_l, b->m_invMass, &b->m_invI, b->m_coR);
 							FUN_004fc1f0(&bodyA, &bodyC, (sUnk0x4fc050Contact*) c);
 							a->CollisionCallBack((cCollisionInfo*) c, *(cPhysicsCollInfo*) &bodyA);
 							b->CollisionCallBack((cCollisionInfo*) c, *(cPhysicsCollInfo*) &bodyC);

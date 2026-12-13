@@ -60,10 +60,10 @@ public:
 
 	// Parts of the update (0x44b3d0), inline members defined in legowheel.cpp. No PS2 names (MW inlined them);
 	// they reproduce the original's inline budget (whl1: the colour ctor of the surface record is cut there).
-	inline void FUN_inline_ScaleContact(cMaterialPoint* own);
-	inline void FUN_inline_ApplyWheelForce(cLegoCar* car, const Vector& force, const Vector& side);
-	inline void FUN_inline_TyreMarks(cLegoCar* car, Vector& groundPoint, Vector* normal, int front);
-	inline void FUN_inline_FlameTrails(cLegoCar* car, cLegoRacer* params, Vector& groundPoint, int front);
+	inline void ScaleContact(cMaterialPoint* own);
+	inline void ApplyWheelForce(cLegoCar* car, const Vector& force, const Vector& side);
+	inline void TyreMarks(cLegoCar* car, Vector& groundPoint, Vector* normal, int front);
+	inline void FlameTrails(cLegoCar* car, cLegoRacer* params, Vector& groundPoint, int front);
 
 	Vector& FUN_inline_Vec0xd4() { return *(Vector*) ((char*) this + 0xd4); }
 

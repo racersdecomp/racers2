@@ -215,7 +215,7 @@ void cLeagueTracks::SetControlsActive(int p_active)
 }
 
 // Writes a space and two digits.
-inline char* FUN_inline_FormatNumber(char* p_text, int p_number)
+inline char* FormatTwoDigits(char* p_text, int p_number)
 {
 	p_text[0] = ' ';
 	p_text[3] = 0;
@@ -268,7 +268,7 @@ void cLeagueTracks::SetTrackStrings()
 			label->SetText(id, 1, 0);
 			char text[4];
 			int number = gpRaceData->m_value[i];
-			value->SetText((unsigned char*) FUN_inline_FormatNumber(text, number), 4, 0);
+			value->SetText((unsigned char*) FormatTwoDigits(text, number), 4, 0);
 		}
 		label->SetScale(g_menuTextScale);
 		value->SetScale(g_menuTextScale);

@@ -12,7 +12,7 @@
 // 0x403450 / 0x403460: the maths.h 2 pi initialiser of this unit (DOUBLE_PI copy at 0x5538b4).
 // 0x403470 / 0x403480: the dynamic initialiser of g_unk0x553890 (not annotated).
 
-inline Matrix FUN_inline_Identity()
+inline Matrix IdentityMatrix()
 {
 	Matrix m;
 	m.m_m[0][0] = 1.0f;
@@ -29,7 +29,7 @@ inline Matrix FUN_inline_Identity()
 
 // Identity matrix; nothing reads it.
 // GLOBAL: LEGORACERS2 0x553890
-Matrix g_unk0x553890 = FUN_inline_Identity();
+Matrix g_unk0x553890 = IdentityMatrix();
 
 // FUNCTION: LEGORACERS2 0x4034e0
 cBrickCollisionData::cBrickCollisionData(cLegoUniqueBlocks* p_bricks)

@@ -393,7 +393,7 @@ void cUnk0x4f2110::FUN_004f2990()
 }
 
 // libvorbis os.h vorbis_ftoi: the product goes through a double, then fistp.
-inline int FUN_inline_VorbisFtoi(double p_f)
+inline int vorbis_ftoi(double p_f)
 {
 	int i;
 	__asm fld p_f
@@ -403,7 +403,7 @@ inline int FUN_inline_VorbisFtoi(double p_f)
 
 // Decodes one packet of the stream into p_dest (0x4f29f0 has this twice, inlined). Returns 1 when
 // p_dest is full: the caller returns at once. p_full stays set for the rest of the call.
-inline void FUN_inline_DecodePacket(cUnk0x4f2110* p_this, char* p_dest, int p_size, int& p_done, bool& p_full, float**& pcm, int& ch)
+inline void DecodePacket(cUnk0x4f2110* p_this, char* p_dest, int p_size, int& p_done, bool& p_full, float**& pcm, int& ch)
 {
 	if (vorbis_synthesis(&p_this->m_block, &p_this->m_packet) == 0) {
 		vorbis_synthesis_blockin(&p_this->m_dsp, &p_this->m_block);
@@ -427,7 +427,7 @@ inline void FUN_inline_DecodePacket(cUnk0x4f2110* p_this, char* p_dest, int p_si
 			float* src = pcm[ch];
 			short* out = &p_this->m_pcm[ch];
 			for (int n = bout; n > 0; n--) {
-				int value = FUN_inline_VorbisFtoi(32767.0f * *src);
+				int value = vorbis_ftoi(32767.0f * *src);
 				if (value > 0x7fff) {
 					value = 0x7fff;
 				}
@@ -465,7 +465,7 @@ int cUnk0x4f2110::FUN_004f29f0(char* p_dest, int p_size)
 		if (result < 0) {
 			continue;
 		}
-		FUN_inline_DecodePacket(this, p_dest, p_size, done, full, pcmA, ch);
+		DecodePacket(this, p_dest, p_size, done, full, pcmA, ch);
 		if (full) {
 			return done;
 		}
@@ -489,7 +489,7 @@ int cUnk0x4f2110::FUN_004f29f0(char* p_dest, int p_size)
 					if (result < 0) {
 						continue;
 					}
-					FUN_inline_DecodePacket(this, p_dest, p_size, done, full, pcmB, ch);
+					DecodePacket(this, p_dest, p_size, done, full, pcmB, ch);
 					if (full) {
 						return done;
 					}

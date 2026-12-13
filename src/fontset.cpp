@@ -37,7 +37,7 @@ sFontDef g_unk0x53fa20[4] = {
 	{ g_unk0x553888, 1, -1, 60, 1, -1.0f, 0.3f }
 };
 
-inline void FUN_inline_Range(int p_mode, int* p_first, int* p_last)
+inline void GetFontRange(int p_mode, int* p_first, int* p_last)
 {
 	switch (p_mode) {
 	case 0:
@@ -87,7 +87,7 @@ void cLegoFontManager::LoadFonts(eLegoFontMode FontMode)
 {
 	int FirstFont;
 	int LastFont;
-	FUN_inline_Range(FontMode, &FirstFont, &LastFont);
+	GetFontRange(FontMode, &FirstFont, &LastFont);
 	for (int i = FirstFont; i <= LastFont; i++) {
 		if (m_pFonts[i] == 0) {
 			const sFontDef* def = &g_unk0x53fa20[i];
@@ -112,7 +112,7 @@ void cLegoFontManager::DestroyFonts(eLegoFontMode FontMode)
 {
 	int FirstFont;
 	int LastFont;
-	FUN_inline_Range(FontMode, &FirstFont, &LastFont);
+	GetFontRange(FontMode, &FirstFont, &LastFont);
 	for (int i = LastFont; i >= FirstFont; i--) {
 		cUnk0x4c3540* font = m_pFonts[i];
 		if (font != 0) {

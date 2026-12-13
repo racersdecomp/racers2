@@ -249,7 +249,7 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 	p_sink->AddNewMapping(&event);
 }
 
-inline void FUN_inline_Fill4(unsigned int* p_dst, unsigned int p_value)
+inline void FillDwords(unsigned int* p_dst, unsigned int p_value)
 {
 	for (int i = 0; i < 4; i++)
 		p_dst[i] = p_value;
@@ -258,7 +258,7 @@ inline void FUN_inline_Fill4(unsigned int* p_dst, unsigned int p_value)
 // FUNCTION: LEGORACERS2 0x40aef0
 sPlayerName* sPlayerName::FUN_0040aef0()
 {
-	FUN_inline_Fill4((unsigned int*) this, 0x2d002d);
+	FillDwords((unsigned int*) this, 0x2d002d);
 	m_chars[8] = 0;
 	return this;
 }

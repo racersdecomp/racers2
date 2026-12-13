@@ -524,19 +524,6 @@ int cEffectFlameTrails::IsFlameVertical(Vector p_dir)
 	return 0;
 }
 
-// Sets the sideways vector of a trail's last point: the direction from the previous point turned
-// a quarter turn in the ground plane and scaled by its own length times 0.4.
-// match-only: a cross product storing y, z, x with only x held in a local (the order of the stores in
-// 0x476dd0; carai.cpp has the same helper for 0x458340). With the constant up axis as second operand the
-// products fold away, but the original still stores the unused y of the first operand: the sign that
-// it read whole vectors here.
-static inline void FlameCross(Vector& p_t, const Vector& p_a, const Vector& p_b)
-{
-	float x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
-	p_t.m_y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
-	p_t.m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
-	p_t.m_x = x;
-}
 // FUNCTION: LEGORACERS2 0x476dd0
 void cEffectFlameTrails::UpdateFlamePoint(Vector& p_dir, sRageFlameTrail* p_trail)
 {
@@ -547,7 +534,7 @@ void cEffectFlameTrails::UpdateFlamePoint(Vector& p_dir, sRageFlameTrail* p_trai
 		float inv = 1.0f / point->m_dist;
 		delta *= inv;
 		Vector* dir = &point->m_dir;
-		FlameCross(*dir, delta, Vector(0.0f, 1.0f, 0.0f));
+		dir->FUN_inline_Cross(delta, Vector(0.0f, 1.0f, 0.0f));
 		point->m_dir.m_y = 0.0f;
 		*dir *= dir->GetLength() * cEffectFlameTrails::m_SegWidth;
 		if (p_trail->m_count == 2) {

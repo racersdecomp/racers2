@@ -251,6 +251,7 @@ public:
 	int m_layerIds[16];               // 0x4a18 renderer handles, one per texture layer
 	int m_unk0x4a58;                  // 0x4a58 renderer handle
 	sMaterialParams m_material;      // 0x4a5c
+	sTerrainPoint* GetPoint(int p_x, int p_y) { return &m_points[p_y * m_width + p_x]; } // op64 (terrain2.cpp). UNSURE-NAME
 	sTerrainPoint* m_points;          // 0x4a78
 	void* m_unk0x4a7c;                // 0x4a7c texture ordering (one tile pointer per tile)
 	cUnk0x4fa8f0* m_unk0x4a80;        // 0x4a80 collision shell

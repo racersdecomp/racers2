@@ -436,7 +436,7 @@ struct sStartLightsColour : public sVec4 {
 };
 
 // Sets the brightness of the light set and updates its colour (virtual slot 0x04).
-inline void FUN_inline_SetLevel(cStartLightsManager* p_this, float p_level)
+inline void SetLightLevel(cStartLightsManager* p_this, float p_level)
 {
 	p_this->m_lights.m_unk0x28 = p_level;
 	cStartLights* lights = &p_this->m_lights;
@@ -463,7 +463,7 @@ int cStartLightsManager::UpdateObject(float p_time)
 	int state = m_unk0x98;
 	if (state == -1 || state == 6) {
 		m_unk0xb4 = 0.0f;
-		FUN_inline_SetLevel(this, 0.0f);
+		SetLightLevel(this, 0.0f);
 		return 0;
 	}
 
@@ -517,7 +517,7 @@ int cStartLightsManager::UpdateObject(float p_time)
 		FUN_00410090(2, 2);
 	}
 
-	FUN_inline_SetLevel(this, m_unk0xb4);
+	SetLightLevel(this, m_unk0xb4);
 	return 1;
 }
 

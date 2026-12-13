@@ -184,6 +184,10 @@ public:
 	char* GetTextureCoords(int p_index) { return m_data + m_stride * p_index + m_texCoordOffset; }
 	// Per-vertex writers (op63). No PS2 symbol (inlined at every site); names and signatures from the sibling
 	// cPS2VertexBuffer interface (SetVector / SetNormal / SetTextureCoord(int, ...)). UNSURE-NAME.
+	Vector* GetVector() { return (Vector*) (m_cursor + m_positionOffset); }
+	Vector* GetVector(int p_index) { return (Vector*) (m_data + m_stride * p_index + m_positionOffset); }
+	void SetNextVertex() { m_cursor += m_stride; }
+	int GetNumTextureCoords() const { return m_texCount; } // op64 (d3dbuffer.cpp)
 	void SetVector(int p_index, const Vector& p_v) { *(Vector*) (m_data + m_stride * p_index + m_positionOffset) = p_v; }
 	void SetNormal(int p_index, const Vector& p_v) { *(Vector*) (m_data + m_stride * p_index + m_normalOffset) = p_v; }
 	void SetTextureCoord(int p_index, const sVec2& p_uv) { *(sVec2*) (m_data + m_stride * p_index + m_texCoordOffset) = p_uv; }

@@ -532,14 +532,6 @@ void cShockwaveParticles::Render(Vector& p_pos)
 	view->m_caches[0]->Add(tEffectRenderer, 0, this, z);
 }
 
-// The node offset update of 0x48b330.
-static inline void SparkMove(Vector* p_v, const Vector& p_d)
-{
-	p_v->m_x = p_d.m_x + p_v->m_x;
-	p_v->m_y = p_d.m_y + p_v->m_y;
-	p_v->m_z = p_d.m_z + p_v->m_z;
-}
-
 // FUNCTION: LEGORACERS2 0x48b330
 void cShockwaveParticles::RenderDirectly(void* p_a)
 {
@@ -550,7 +542,7 @@ void cShockwaveParticles::RenderDirectly(void* p_a)
 		gpRenderer->SetRenderPipeline(tParticleRendering);
 		gpRenderer->SetupParticleRendering(m_tex, (*node)->m_transparency, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
 		for (int i = 0; i < m_count; i++, node++) {
-			SparkMove(&(*node)->m_position, delta);
+			(*node)->m_position += delta;
 			gpRenderer->RenderParticle(**node);
 		}
 

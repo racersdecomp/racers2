@@ -43,7 +43,7 @@ void scMesh::Allocate(int p_numVerts, int p_numTris)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb180
-int scMesh::Intersect(scSphere& p_sphere, const sTriCell& p_cell, scColl& p_coll)
+int scMesh::Intersect(scSphere& p_sphere, const scList16& p_cell, scColl& p_coll)
 {
 	pTrianglesArray = m_tris;
 	int hit = 0;
@@ -69,7 +69,7 @@ int scMesh::Intersect(scSphere& p_sphere, const sTriCell& p_cell, scColl& p_coll
 }
 
 // FUNCTION: LEGORACERS2 0x4fb240
-int scMesh::Intersect(scOBox& p_box, const sTriCell& p_cell, scColl& p_coll)
+int scMesh::Intersect(scOBox& p_box, const scList16& p_cell, scColl& p_coll)
 {
 	pTrianglesArray = m_tris;
 	int hit = 0;
@@ -138,7 +138,7 @@ int scMesh::Intersect(scOBox& p_box, scColl& p_coll)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb3e0
-int scMesh::RayIntersect(const Vector& p_origin, const Vector& p_dir, sUnk0x4d81b0& p_out, const sTriCell& p_cell)
+int scMesh::RayIntersect(const Vector& p_origin, const Vector& p_dir, sUnk0x4d81b0& p_out, const scList16& p_cell)
 {
 	int hit = 0;
 	pTrianglesArray = m_tris;

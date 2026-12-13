@@ -150,7 +150,7 @@ Vector* cRenderObject::GetCentreOffset() const
 // Atexit destructor of the static above, 0x4a9d80 (compiler-generated).
 
 // Rebuilds m_bounds from the model's box after a position or rotation change.
-inline void cRenderObject::FUN_inline_UpdateBounds(sModelBounds* p_bounds, const sModelBounds* p_src)
+inline void cRenderObject::UpdateBounds(sModelBounds* p_bounds, const sModelBounds* p_src)
 {
 	Vector* corner = p_bounds->m_corners;
 	Matrix matrix;
@@ -179,7 +179,7 @@ void cRenderObject::SetPosition(const Vector& p_pos)
 
 	if (bounds) {
 		sModelBounds* src = m_pModel->m_bounds;
-		FUN_inline_UpdateBounds(bounds, src);
+		UpdateBounds(bounds, src);
 	}
 }
 
@@ -191,7 +191,7 @@ void cRenderObject::SetOrientation(const Quaternion& p_rot)
 
 	if (bounds) {
 		sModelBounds* src = m_pModel->m_bounds;
-		FUN_inline_UpdateBounds(bounds, src);
+		UpdateBounds(bounds, src);
 	}
 }
 

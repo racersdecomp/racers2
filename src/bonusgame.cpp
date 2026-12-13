@@ -206,10 +206,17 @@ int cBonusGameManager::UpdateObject(float p_time)
 	return 0;
 }
 
+// Starts a screen fade. An inline helper in the original: its by-value float parameter is the fld / fstp copy at
+// both call sites (a direct call pushes the constant). op64: restored with a real name (UNSURE-NAME).
+inline void FadeScreen(int p_mode, float p_time)
+{
+	gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(p_mode, p_time);
+}
+
 // FUNCTION: LEGORACERS2 0x496f00
 void cBonusGameManager::Begin(int p_flag)
 {
-	gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(2, c_unk0x534558);
+	FadeScreen(2, c_unk0x534558);
 	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 	m_timer = 0;
 	m_dropTimer = 0;
@@ -259,7 +266,7 @@ void cBonusGameManager::Restart()
 {
 	gTheGameManager.StopMusic();
 	gTheGameManager.m_pHUDManager->ClearAllHUDs();
-	gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(2, c_unk0x534558);
+	FadeScreen(2, c_unk0x534558);
 	cSoundInterface::GetSoundSystem(1)->FlushCache(2);
 	m_timer = 0;
 	m_dropTimer = 0;
@@ -333,7 +340,7 @@ struct sButtonBits {
 	int m_bits;
 };
 
-inline sButtonBits FUN_inline_ButtonBits(sRawInput* p_state)
+inline sButtonBits GetButtonBits(sRawInput* p_state)
 {
 	sButtonBits b;
 	b.m_bits = (p_state->m_buttons[0] << 8) | p_state->m_buttons[1];
@@ -346,7 +353,7 @@ int cBonusGameManager::StatePressWhenReady(float p_time)
 	sRawInput state;
 	gpControlInterface->ReadController(m_pRacer, state, 0, 1);
 
-	if (FUN_inline_ButtonBits(&state).m_bits == 0) {
+	if (GetButtonBits(&state).m_bits == 0) {
 		if (m_debounced == 0) {
 			m_debounced = 1;
 			return 1;

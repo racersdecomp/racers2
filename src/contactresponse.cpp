@@ -195,18 +195,11 @@ void FUN_004fc580(cUnk0x4fc580Body* p_bodyA, cUnk0x4fc580Body* p_bodyB, sUnk0x4f
 	}
 }
 
-// Dot product summed z, y, x. Through a helper the products keep p_a as the loaded operand
-// (written out, VC6 orders each product's operands canonically).
-static inline float DotZyx(const Vector& p_a, const Vector& p_b)
-{
-	return p_a.m_z * p_b.m_z + p_a.m_y * p_b.m_y + p_a.m_x * p_b.m_x;
-}
-
 // FUNCTION: LEGORACERS2 0x4fc680
 void FUN_004fc680(cUnk0x4fc580Body* p_body, sUnk0x4fc580Contact* p_contact)
 {
-	if (!(p_contact->m_flags & 2) && DotZyx(p_contact->m_normal, p_contact->m_unk0x0c) >= 0.0f) {
-		float bounce = -DotZyx(p_contact->m_normal, p_contact->m_unk0x30);
+	if (!(p_contact->m_flags & 2) && p_contact->m_normal.Dot(p_contact->m_unk0x0c) >= 0.0f) {
+		float bounce = -p_contact->m_normal.Dot(p_contact->m_unk0x30);
 		bounce = FUN_004fc4e0(bounce);
 		Vector move = *p_body->GetPos();
 		float push = bounce * p_contact->m_unk0x24;

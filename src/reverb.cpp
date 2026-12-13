@@ -18,7 +18,7 @@ inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	  m_unk0xa0(*(int*) &p_desc->m_placement.m_surfaceIndex),
 	  m_radiusSq(-1.0f)
 {
-	FUN_inline_InitQuad(p_desc);
+	InitQuad(p_desc);
 
 	if (p_desc->m_parentName.m_name[0]) {
 		unsigned char group = p_desc->m_flags >> 5;
@@ -28,7 +28,7 @@ inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	}
 }
 
-inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
+inline void cReverbGateway::InitQuad(sObjectDesc* p_desc)
 {
 	Matrix m;
 	m = p_desc->m_placement.m_rot;

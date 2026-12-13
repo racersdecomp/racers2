@@ -102,29 +102,14 @@ int cDisplay::FUN_004d8840()
 }
 
 // Size and pixels of one mip level of an image (the level is a short, as the original's shifts show).
-inline short FUN_inline_TexWidth(const cBitmap* p_image, short p_level)
+inline short MipWidth(const cBitmap* p_image, short p_level)
 {
 	return p_image->GetWidth() >> p_level;
 }
 
-inline short FUN_inline_TexHeight(const cBitmap* p_image, short p_level)
+inline short MipHeight(const cBitmap* p_image, short p_level)
 {
 	return p_image->GetHeight() >> p_level;
-}
-
-inline void* FUN_inline_TexLevel(const cBitmap* p_image, int p_level)
-{
-	int bytes = p_image->GetBitsPerPixel() >> 3;
-	if (p_image->GetLevels() > 1) {
-		int offset = 0;
-		for (int i = 0; i < p_level; i++) {
-			offset += FUN_inline_TexWidth(p_image, i) * FUN_inline_TexHeight(p_image, i) * bytes;
-		}
-
-		return (char*) p_image->GetData() + offset;
-	}
-
-	return p_image->GetData();
 }
 
 // FUNCTION: LEGORACERS2 0x4d8950
@@ -145,15 +130,15 @@ void cDisplay::FUN_004d8950(const cBitmap* p_src, cBitmap* p_dst)
 	unsigned int y;
 	if (p_src->GetBitsPerPixel() == 8) {
 		for (level = 0; level < levels; level++) {
-			unsigned char* dst = (unsigned char*) FUN_inline_TexLevel(p_dst, level);
-			unsigned char* src = (unsigned char*) FUN_inline_TexLevel(p_src, level);
-			stepX = (FUN_inline_TexWidth(p_src, level) << 16) / FUN_inline_TexWidth(p_dst, level);
-			stepY = (FUN_inline_TexHeight(p_src, level) << 16) / FUN_inline_TexHeight(p_dst, level);
+			unsigned char* dst = (unsigned char*) p_dst->GetMipMapData(level);
+			unsigned char* src = (unsigned char*) p_src->GetMipMapData(level);
+			stepX = (MipWidth(p_src, level) << 16) / MipWidth(p_dst, level);
+			stepY = (MipHeight(p_src, level) << 16) / MipHeight(p_dst, level);
 			y = 0;
-			for (int rows = FUN_inline_TexHeight(p_dst, level); rows > 0; rows--) {
-				unsigned char* line = src + FUN_inline_TexWidth(p_src, level) * (y >> 16);
+			for (int rows = MipHeight(p_dst, level); rows > 0; rows--) {
+				unsigned char* line = src + MipWidth(p_src, level) * (y >> 16);
 				unsigned int x = 0;
-				for (int n = FUN_inline_TexWidth(p_dst, level); n > 0; n--) {
+				for (int n = MipWidth(p_dst, level); n > 0; n--) {
 					*dst++ = line[x >> 16];
 					x += stepX;
 				}
@@ -164,15 +149,15 @@ void cDisplay::FUN_004d8950(const cBitmap* p_src, cBitmap* p_dst)
 	}
 	else {
 		for (level = 0; level < levels; level++) {
-			unsigned int* dst = (unsigned int*) FUN_inline_TexLevel(p_dst, level);
-			unsigned int* src = (unsigned int*) FUN_inline_TexLevel(p_src, level);
-			stepX = (FUN_inline_TexWidth(p_src, level) << 16) / FUN_inline_TexWidth(p_dst, level);
-			stepY = (FUN_inline_TexHeight(p_src, level) << 16) / FUN_inline_TexHeight(p_dst, level);
+			unsigned int* dst = (unsigned int*) p_dst->GetMipMapData(level);
+			unsigned int* src = (unsigned int*) p_src->GetMipMapData(level);
+			stepX = (MipWidth(p_src, level) << 16) / MipWidth(p_dst, level);
+			stepY = (MipHeight(p_src, level) << 16) / MipHeight(p_dst, level);
 			y = 0;
-			for (int rows = FUN_inline_TexHeight(p_dst, level); rows > 0; rows--) {
-				unsigned int* line = src + FUN_inline_TexWidth(p_src, level) * (y >> 16);
+			for (int rows = MipHeight(p_dst, level); rows > 0; rows--) {
+				unsigned int* line = src + MipWidth(p_src, level) * (y >> 16);
 				unsigned int x = 0;
-				for (int n = FUN_inline_TexWidth(p_dst, level); n > 0; n--) {
+				for (int n = MipWidth(p_dst, level); n > 0; n--) {
 					*dst++ = line[x >> 16];
 					x += stepX;
 				}
@@ -893,8 +878,8 @@ void cDisplay::FUN_004d9b70(cBitmap* p_source)
 		unsigned char* src;
 		unsigned int* dst;
 		count = total;
-		src = (unsigned char*) FUN_inline_TexLevel(p_source, 0) + count * 3 - 3;
-		dst = (unsigned int*) FUN_inline_TexLevel(p_source, 0) + count - 1;
+		src = (unsigned char*) p_source->GetMipMapData(0) + count * 3 - 3;
+		dst = (unsigned int*) p_source->GetMipMapData(0) + count - 1;
 		// original hand-written asm
 		__asm {
 			mov esi, src
@@ -923,8 +908,8 @@ void cDisplay::FUN_004d9b70(cBitmap* p_source)
 		short* src;
 		unsigned int* dst;
 		count = total;
-		src = (short*) FUN_inline_TexLevel(p_source, 0) + count - 1;
-		dst = (unsigned int*) FUN_inline_TexLevel(p_source, 0) + count - 1;
+		src = (short*) p_source->GetMipMapData(0) + count - 1;
+		dst = (unsigned int*) p_source->GetMipMapData(0) + count - 1;
 		// original hand-written asm
 		__asm {
 			mov esi, src
@@ -1490,25 +1475,6 @@ int FUN_004dabe0(const char* p_haystack, const char* p_needle, int* p_out)
 	return 0;
 }
 
-// Pixels of mip level p_level (0x4dac90's eight level lookups: each expansion has its own `offset`,
-// which is what gives the original's slot order; written out by hand they were one 4 x 8-reference group).
-static inline unsigned char* TgaLevel(const cTGABitmap* p_image, int p_level)
-{
-	int bytes = p_image->GetBitsPerPixel() >> 3;
-	unsigned char* data;
-	if (p_image->GetLevels() > 1) {
-		int offset = 0;
-		for (int i = 0; i < p_level; i++) {
-			offset += (p_image->GetHeight() >> i) * (p_image->GetWidth() >> i) * bytes;
-		}
-		data = p_image->GetData() + offset;
-	}
-	else {
-		data = p_image->GetData();
-	}
-	return data;
-}
-
 // FUNCTION: LEGORACERS2 0x4dac90
 int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 {
@@ -1523,9 +1489,9 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 	switch (depth) {
 	case 8:
 		for (y = 0; y < height; y++) {
-			unsigned char* src = TgaLevel(p_image, p_level - 1);
+			unsigned char* src = p_image->GetBitmapData(p_level - 1);
 			src += (y << 1) * srcWidth;
-			unsigned char* lvl = TgaLevel(p_image, p_level);
+			unsigned char* lvl = p_image->GetBitmapData(p_level);
 			unsigned char* dst = lvl + y * width;
 			const sMipColour* palette = (const sMipColour*) p_image->GetPalette();
 			for (x = width; x > 0; x--) {
@@ -1545,8 +1511,8 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 		break;
 	case 16:
 		for (y = 0; y < height; y++) {
-			unsigned short* src = (unsigned short*) (TgaLevel(p_image, p_level - 1) + y * srcWidth * 4);
-			unsigned short* dst = (unsigned short*) (TgaLevel(p_image, p_level) + y * width * 2);
+			unsigned short* src = (unsigned short*) (p_image->GetBitmapData(p_level - 1) + y * srcWidth * 4);
+			unsigned short* dst = (unsigned short*) (p_image->GetBitmapData(p_level) + y * width * 2);
 			for (x = width; x > 0; x--) {
 				unsigned short c0 = src[0];
 				unsigned short c1 = src[1];
@@ -1562,8 +1528,8 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 		break;
 	case 24:
 		for (y = 0; y < height; y++) {
-			unsigned char* src = TgaLevel(p_image, p_level - 1) + y * srcWidth * 6;
-			unsigned char* dst = TgaLevel(p_image, p_level) + y * width * 3;
+			unsigned char* src = p_image->GetBitmapData(p_level - 1) + y * srcWidth * 6;
+			unsigned char* dst = p_image->GetBitmapData(p_level) + y * width * 3;
 			for (x = width; x > 0; x--) {
 				unsigned int c0 = *(unsigned int*) src;
 				unsigned int c1 = *(unsigned int*) (src + 3);
@@ -1578,8 +1544,8 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 		break;
 	case 32:
 		for (y = 0; y < height; y++) {
-			unsigned int* src = (unsigned int*) (TgaLevel(p_image, p_level - 1) + y * srcWidth * 8);
-			unsigned int* dst = (unsigned int*) (TgaLevel(p_image, p_level) + y * width * 4);
+			unsigned int* src = (unsigned int*) (p_image->GetBitmapData(p_level - 1) + y * srcWidth * 8);
+			unsigned int* dst = (unsigned int*) (p_image->GetBitmapData(p_level) + y * width * 4);
 			for (x = width; x > 0; x--) {
 				unsigned int c0 = src[0];
 				unsigned int c1 = src[1];
@@ -1811,7 +1777,7 @@ int cDisplay::SetLoadingState(int p_mode)
 }
 
 // The Direct3D cube face of sky face p_face.
-inline D3DCUBEMAP_FACES FUN_inline_CubeFace(int p_face)
+inline D3DCUBEMAP_FACES GetCubeFace(int p_face)
 {
 	switch (p_face) {
 	case 0:
@@ -1891,7 +1857,7 @@ void cDisplay::FUN_004dbbe0()
 				source = &m_textures[m_defaultSkyBoxTextures[face]];
 				for (level = 0; level < (texture->m_shared >> 9); level++) {
 					((IDirect3DTexture8*) source->m_d3dTextures[0])->GetSurfaceLevel(start + level, &src);
-					((IDirect3DCubeTexture8*) texture->m_d3dTextures[0])->GetCubeMapSurface(FUN_inline_CubeFace(face), level, &dst);
+					((IDirect3DCubeTexture8*) texture->m_d3dTextures[0])->GetCubeMapSurface(GetCubeFace(face), level, &dst);
 					FUN_004aeac0(0, src, &srcLocked);
 					FUN_004aeac0(0, dst, &dstLocked);
 					FUN_004aeb10(&srcDesc, src);

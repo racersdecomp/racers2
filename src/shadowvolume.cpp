@@ -41,7 +41,7 @@ struct sShadowOutEdge {
 	int m_count;     // 0x20 number of faces (1 or 2)
 };
 
-inline cRenderGroup* FUN_inline_GroupMeshes(cModel* p_model, int p_type)
+inline cRenderGroup* GetGroupMeshes(cModel* p_model, int p_type)
 {
 	sModelGroup* group = p_model->FUN_inline_FindGroup(p_type);
 	if (group != 0) {
@@ -50,14 +50,14 @@ inline cRenderGroup* FUN_inline_GroupMeshes(cModel* p_model, int p_type)
 	return 0;
 }
 
-inline int FUN_inline_GroupCount(cModel* p_model, int p_type)
+inline int GetGroupCount(cModel* p_model, int p_type)
 {
 	sModelGroup* group = p_model->FUN_inline_FindGroup(p_type);
 	return group != 0 ? group->m_numMeshes : 0;
 }
 
 // Whether two points coincide (each component within 0.0001).
-inline int FUN_inline_VecNear(const Vector& p_a, const Vector& p_b)
+inline int VectorsCoincide(const Vector& p_a, const Vector& p_b)
 {
 	return FUN_inline_AbsBits(p_a.m_x - p_b.m_x) <= 0.0001f && FUN_inline_AbsBits(p_a.m_y - p_b.m_y) <= 0.0001f
 		&& FUN_inline_AbsBits(p_a.m_z - p_b.m_z) <= 0.0001f;
@@ -107,8 +107,8 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 			type = 1;
 		}
 
-		for (i = 0, numFaces = 0; i < FUN_inline_GroupCount(this, type); i++) {
-			numFaces += (unsigned short) FUN_inline_GroupMeshes(this, type)[i].m_numFaces;
+		for (i = 0, numFaces = 0; i < GetGroupCount(this, type); i++) {
+			numFaces += (unsigned short) GetGroupMeshes(this, type)[i].m_numFaces;
 		}
 
 		if (numFaces > 1000) {
@@ -124,10 +124,10 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 			numFaces = 0;
 			numVerts = 0;
 			vbase = 0;
-			for (meshIndex = 0; meshIndex < FUN_inline_GroupCount(this, type); meshIndex++) {
-				cVertexBuffer* vb = FUN_inline_GroupMeshes(this, type)[meshIndex].m_pVertexBuffer;
-				cPrimitiveBuffer* ib = FUN_inline_GroupMeshes(this, type)[meshIndex].m_pPrimitiveBuffer;
-				int numTris = (unsigned short) FUN_inline_GroupMeshes(this, type)[meshIndex].m_numFaces;
+			for (meshIndex = 0; meshIndex < GetGroupCount(this, type); meshIndex++) {
+				cVertexBuffer* vb = GetGroupMeshes(this, type)[meshIndex].m_pVertexBuffer;
+				cPrimitiveBuffer* ib = GetGroupMeshes(this, type)[meshIndex].m_pPrimitiveBuffer;
+				int numTris = (unsigned short) GetGroupMeshes(this, type)[meshIndex].m_numFaces;
 				int vcount = vb->GetNumVertices();
 				if (ib->m_primitiveType == tTriangleListPrimitive) {
 					if (vb->Open(0, vcount, 0, 0) == 1) {
@@ -175,7 +175,7 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 			if (retry == 0) {
 				for (i = 0; i < numVerts; i++) {
 					for (j = i + 1; j < numVerts; j++) {
-						if (FUN_inline_VecNear(vectors[j], vectors[i])) {
+						if (VectorsCoincide(vectors[j], vectors[i])) {
 							for (k = 0; k < numFaces; k++) {
 								for (int c = 0; c < 3; c++) {
 									if (faces[k].m_idx[c] == j) {
@@ -267,7 +267,7 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 		// Remove the edges whose faces all lie in one plane.
 		for (i = 0; i < numEdges; i++) {
 			for (k = 1; k < edges[i].m_count; k++) {
-				if (!FUN_inline_VecNear(faces[edges[i].m_faces[k]].m_normal, faces[edges[i].m_faces[0]].m_normal)) {
+				if (!VectorsCoincide(faces[edges[i].m_faces[k]].m_normal, faces[edges[i].m_faces[0]].m_normal)) {
 					break;
 				}
 			}
@@ -295,7 +295,7 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 				if (retry == 1) {
 					int index;
 					for (j = 0; j < kept; j++) {
-						if (i != j && FUN_inline_VecNear(faces[j].m_normal, faces[i].m_normal)) {
+						if (i != j && VectorsCoincide(faces[j].m_normal, faces[i].m_normal)) {
 							break;
 						}
 					}
@@ -388,7 +388,7 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 float g_unk0x67a698[1000];
 
 // Scales each colour byte by p_alpha / 256 (blue, green, red, alpha order of the original).
-inline void FUN_inline_ScaleColour(unsigned char* p_colour, unsigned int p_alpha)
+inline void ScaleColour(unsigned char* p_colour, unsigned int p_alpha)
 {
 	p_colour[2] = (unsigned char) ((p_colour[2] * p_alpha) >> 8);
 	p_colour[1] = (unsigned char) ((p_colour[1] * p_alpha) >> 8);
@@ -624,7 +624,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 				alpha = 0xff;
 			}
 
-			FUN_inline_ScaleColour((unsigned char*) &colour, alpha);
+			ScaleColour((unsigned char*) &colour, alpha);
 			fwd.m_x = matrix.FUN_inline_Get(2);
 			fwd.m_y = 0;
 			fwd.m_z = matrix.FUN_inline_Get(8);
@@ -708,7 +708,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 									alpha2 = 0xff;
 								}
 
-								FUN_inline_ScaleColour((unsigned char*) &colour2, alpha2);
+								ScaleColour((unsigned char*) &colour2, alpha2);
 								vb->SetVertex(0);
 								do {
 									r = *vb->GetVector();

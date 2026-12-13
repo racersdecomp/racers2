@@ -35,7 +35,7 @@ struct sModelBounds {
 	// No PS2 symbol (a one-line getter is inlined everywhere); the radius is copied box to box through the FPU.
 	float GetRadius() const { return m_radius; }
 	int IsCircular() const { return m_unk0x60; } // PS2 cBoundingBox::Circular
-	inline void FUN_inline_Set(const Vector& p_min, const Vector& p_max, const Matrix& p_matrix, const Vector& p_translation); // model.cpp
+	inline void SetFromBox(const Vector& p_min, const Vector& p_max, const Matrix& p_matrix, const Vector& p_translation); // model.cpp (op64 UNSURE-NAME)
 	// FUNCTION: LEGORACERS2 0x4a8ed0
 	void CalculateCircular()
 	{
@@ -290,7 +290,7 @@ public:
 	static int NoMipping;       // 1: the lowest detail levels (radius > 25 still uses the far group)
 	int ReadCollisionData(cFile& p_file, unsigned int p_tag, int p_size);
 	void ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_unk);
-	inline void FUN_inline_SetBounds(const struct sModelBoundsRecord& p_box, float p_angle);
+	inline void SetBounds(const struct sModelBoundsRecord& p_box, float p_angle);
 	void FinaliseRenderGroups();
 	cModel& operator=(const cModel& p_other);
 	void ReplaceTexture(int p_old, int p_new);

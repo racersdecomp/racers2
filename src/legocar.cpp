@@ -1867,7 +1867,7 @@ const float g_unk0x53168c = 0.022222223f;
 
 // Clamps through a reference (the stores go to the variable's slot and are reloaded for the call).
 // match-only: the helper boundary is a reconstruction (S18).
-inline void FUN_inline_EngineClamp(float& p_value, float p_min, float p_max)
+inline void ClampFloat(float& p_value, float p_min, float p_max)
 {
 	if (p_value > p_max) {
 		p_value = p_max;
@@ -1882,27 +1882,27 @@ inline void FUN_inline_EngineClamp(float& p_value, float p_min, float p_max)
 // match-only: the two inline members are reconstructed from the dead `add reg, 0x1ec` (their this) and the
 // parameters kept on the x87 stack; their names and exact boundaries are guesses.
 // Friction (device slot 0x30, PS2 ApplyFriction) from the engine load and the speed.
-inline void sLegoCarForceFeedback::FUN_inline_SetLoad(float p_load, float p_speed)
+inline void sLegoCarForceFeedback::SetLoad(float p_load, float p_speed)
 {
 	if (m_device) {
 		if (p_load < 0.2f) {
 			p_load = 0.2f;
 		}
 		float f = (p_speed / p_load - 100.0f) * g_unk0x531688;
-		FUN_inline_EngineClamp(f, 0.0f, 0.5f);
+		ClampFloat(f, 0.0f, 0.5f);
 		m_device->ApplyFriction(f);
 	}
 }
 
 // Spring (device slot 0x2c, PS2 ApplySpring) from the gearing and the speed.
-inline void sLegoCarForceFeedback::FUN_inline_SetRevs(float p_gear, float p_speed)
+inline void sLegoCarForceFeedback::SetRevs(float p_gear, float p_speed)
 {
 	if (m_device) {
 		if (p_gear < 0.1f) {
 			p_gear = 0.1f;
 		}
 		float f = (p_gear * p_speed - 1.0f) * g_unk0x531684;
-		FUN_inline_EngineClamp(f, 0.0f, 1.0f);
+		ClampFloat(f, 0.0f, 1.0f);
 		m_device->ApplySpring(f);
 	}
 }
@@ -1972,10 +1972,10 @@ void cLegoCar::SetFeedback(float p_feedback)
 		}
 	}
 	if ((cAtomPhysics::UniqueFrameID & 3) == 0) {
-		m_unk0x1bc->m_unk0x1ec.FUN_inline_SetLoad(load, p_feedback);
+		m_unk0x1bc->m_unk0x1ec.SetLoad(load, p_feedback);
 	}
 	if ((cAtomPhysics::UniqueFrameID & 3) == 0) {
-		m_unk0x1bc->m_unk0x1ec.FUN_inline_SetRevs(revs, p_feedback);
+		m_unk0x1bc->m_unk0x1ec.SetRevs(revs, p_feedback);
 	}
 }
 

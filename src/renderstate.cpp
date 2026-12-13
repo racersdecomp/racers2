@@ -491,7 +491,7 @@ inline void cTextureBlends::FUN_004e2750(unsigned int p_id)
 // 0x4e24f0 (nih1): the nested inline share (I2, ibud2 rule 4) calls the removal at the first two uses and
 // expands it at the third, where the entry copy is called. The shares need the GetMaterialId reads in
 // 0x4e24f0's retry loop (candidate sites after the third use).
-inline void cTextureBlends::FUN_inline_KeepKinds(unsigned int p_mask)
+inline void cTextureBlends::KeepKinds(unsigned int p_mask)
 {
 	for (short i = 0; i < m_numEffects; i++) {
 		if ((p_mask & (1 << m_blends[i].m_effect)) == 0) {
@@ -522,8 +522,8 @@ void cDisplay::CreateRenderSetup(cRenderGroup& p_group)
 
 	if (m_detailLevel < 2) {
 		unsigned int keep = tex->m_effects & 0xfffffdff;
-		tex->FUN_inline_KeepKinds(keep);
-		tex->FUN_inline_KeepKinds(keep & 0xfffffffd);
+		tex->KeepKinds(keep);
+		tex->KeepKinds(keep & 0xfffffffd);
 	}
 
 	for (;;) {
@@ -538,7 +538,7 @@ void cDisplay::CreateRenderSetup(cRenderGroup& p_group)
 
 		unsigned int before = GetMaterialId(tex);
 		unsigned int kept = list->FUN_004e1c30(before);
-		tex->FUN_inline_KeepKinds(kept);
+		tex->KeepKinds(kept);
 		if (list->FUN_004e24c0(GetMaterialId(tex)) != 0) {
 			list->FUN_004e6360(origMask, GetMaterialId(tex));
 			return;

@@ -644,14 +644,6 @@ cSoundVoice::cSoundVoice()
 // SYNTHETIC: LEGORACERS2 0x4b0390
 // cSoundVoice::`scalar deleting destructor'
 
-// Zeroes a vector, z first (file-local inline; 0x4b03b0 clears its three vectors with it).
-static inline void ZeroVector(Vector& p_v)
-{
-	p_v.m_z = 0.0f;
-	p_v.m_y = 0.0f;
-	p_v.m_x = 0.0f;
-}
-
 // FUNCTION: LEGORACERS2 0x4b03b0
 void cSoundVoice::FUN_004b03b0()
 {
@@ -686,9 +678,9 @@ void cSoundVoice::FUN_004b03b0()
 	m_unk0xc4 = 0;
 	m_frequency = 0;
 	m_unk0xc8 = 0;
-	ZeroVector(m_unk0x1c);
-	ZeroVector(m_unk0x10);
-	ZeroVector(m_pos);
+	m_unk0x1c.FUN_inline_Set(0.0f, 0.0f, 0.0f);
+	m_unk0x10.FUN_inline_Set(0.0f, 0.0f, 0.0f);
+	m_pos.FUN_inline_Set(0.0f, 0.0f, 0.0f);
 	m_unk0xac = 0.0f;
 	m_unk0xb0 = 0;
 	m_unk0xb4 = 1.0f;

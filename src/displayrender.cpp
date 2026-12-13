@@ -67,6 +67,14 @@
 		__asm p_label##_done:                                                                      \
 	}
 
+// By-value float parameters of an inlined call stay on the FPU stack, which gives the original's
+// fld / fstp copies (op64: restored; X6 evidence of an inline boundary; name UNSURE).
+inline void SetMatrixElement(float* p_dst, float p_value)
+{
+	*p_dst = p_value;
+}
+
+
 // GLOBAL: LEGORACERS2 0x54add0
 float g_unk0x54add0[16] = {1.0f, 0, 0, 0, 0, -1.0f, 0, 0, 0, 0, 1.0f, 0, 0, 0, 0, 1.0f};
 
@@ -502,7 +510,7 @@ void cUnk0x245e8::FUN_004dd240(sDisplayStats* p_out)
 // these eight but inlines the restores below): its nested share (remaining budget - its size) / the
 // candidate sites left (it, SetGeometry, DrawGroup x2, the colour helper, ...) is below SetRenderState's
 // 76 IL (INLINER-BUDGET, notes/workers/srs1.md).
-inline void cDisplay::FUN_inline_SetDrawFlags(sRenderEffects effects)
+inline void cDisplay::SetDrawFlags(sRenderEffects effects)
 {
 	if (effects.m_noClipping) {
 		SetRenderState(D3DRS_CLIPPING, 0);
@@ -531,7 +539,7 @@ inline void cDisplay::FUN_inline_SetDrawFlags(sRenderEffects effects)
 }
 
 // The vertex buffer's stream record (an inline accessor: 0x4dd900 expands it, 0x4dd460 calls the
-// out-of-line copy emitted right after it, from inside FUN_inline_SetGeometry).
+// out-of-line copy emitted right after it, from inside SetGeometry).
 // FUNCTION: LEGORACERS2 0x4dd8d0
 inline void cD3DVertexBuffer::FUN_004dd8d0(sSurfaceInfo* p_out)
 {
@@ -543,7 +551,7 @@ inline void cD3DVertexBuffer::FUN_004dd8d0(sSurfaceInfo* p_out)
 
 // Binds a draw call's vertex stream (cached buffer and shader) and its index buffer; shared by
 // both draw virtuals (0x4dd460, 0x4dd900).
-inline void cDisplay::FUN_inline_SetGeometry(cD3DVertexBuffer* p_source, cPrimitiveBuffer* p_indices)
+inline void cDisplay::SetGeometry(cD3DVertexBuffer* p_source, cPrimitiveBuffer* p_indices)
 {
 	sSurfaceInfo info;
 	p_source->FUN_004dd8d0(&info);
@@ -561,7 +569,7 @@ inline void cDisplay::FUN_inline_SetGeometry(cD3DVertexBuffer* p_source, cPrimit
 
 // Draws a draw call's indexed primitives with the bound stream and indices (VTable0x4c's two
 // identical draws; 0x4dd900 writes its own and keeps the result).
-inline HRESULT cDisplay::FUN_inline_DrawGroup(cRenderGroup* p_call, cPrimitiveBuffer* p_indices)
+inline HRESULT cDisplay::DrawGroup(cRenderGroup* p_call, cPrimitiveBuffer* p_indices)
 {
 	return m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[p_indices->m_primitiveType], 0, p_call->m_numVertices, 0, p_call->m_numFaces);
 }
@@ -587,9 +595,9 @@ void cDisplay::ProcessAndRenderGeometry(cRenderGroup& p_group)
 	cPrimitiveBuffer* indices = p_group.m_pPrimitiveBuffer;
 	sRenderEffects flags = p_group.GetEffects();
 	m_unk0xc7a28 = *(unsigned short*) &flags;
-	FUN_inline_SetDrawFlags(flags);
+	SetDrawFlags(flags);
 	FUN_004dcf30(p_group);
-	FUN_inline_SetGeometry(source, indices);
+	SetGeometry(source, indices);
 	if (!p_group.GetEffects().m_noPolygons) {
 		if (p_group.m_layers.m_effects & 8) {
 			FUN_004de990(&p_group);
@@ -601,7 +609,7 @@ void cDisplay::ProcessAndRenderGeometry(cRenderGroup& p_group)
 			int count = material->m_numPasses;
 			do {
 				if (pass->FUN_004e2160(&p_group.m_layers) == 1) {
-					FUN_inline_DrawGroup(&p_group, indices);
+					DrawGroup(&p_group, indices);
 				}
 				pass++;
 			} while (--count);
@@ -614,7 +622,7 @@ void cDisplay::ProcessAndRenderGeometry(cRenderGroup& p_group)
 		SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
 		FUN_004dcf30(p_group);
 		FUN_004e1e60(-1);
-		FUN_inline_DrawGroup(&p_group, indices);
+		DrawGroup(&p_group, indices);
 		RemoveMaterialColourOverride();
 		RemoveTransparencyOverride();
 		SetRenderState(D3DRS_FILLMODE, m_fillMode);
@@ -648,7 +656,7 @@ void cDisplay::ProcessAndRenderGeometryNoSetup(cRenderGroup& p_group)
 {
 	cD3DVertexBuffer* source = (cD3DVertexBuffer*) p_group.m_pVertexBuffer;
 	cPrimitiveBuffer* indices = p_group.m_pPrimitiveBuffer;
-	FUN_inline_SetGeometry(source, indices);
+	SetGeometry(source, indices);
 	D3DPRIMITIVETYPE type = (D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_primitiveType];
 	g_unk0x67bd58 = m_device->DrawIndexedPrimitive(type, 0, p_group.FUN_inline_GetNumVertices(), 0, p_group.FUN_inline_GetNumPrims());
 }
@@ -874,15 +882,15 @@ void cDisplay::SetWorldMatrix(const Quaternion* p_rot, const Vector* p_pos)
 void cDisplay::SetWorldMatrix(const Matrix* p_rot, const Vector* p_pos)
 {
 	float* world = m_transforms.m_matrices[1].m_m;
-	world[0] = p_rot->m_m[0][0];
-	world[1] = p_rot->m_m[1][0];
-	world[2] = p_rot->m_m[2][0];
-	world[4] = p_rot->m_m[0][1];
-	world[5] = p_rot->m_m[1][1];
-	world[6] = p_rot->m_m[2][1];
-	world[8] = p_rot->m_m[0][2];
-	world[9] = p_rot->m_m[1][2];
-	world[10] = p_rot->m_m[2][2];
+	SetMatrixElement(&world[0], p_rot->m_m[0][0]);
+	SetMatrixElement(&world[1], p_rot->m_m[1][0]);
+	SetMatrixElement(&world[2], p_rot->m_m[2][0]);
+	SetMatrixElement(&world[4], p_rot->m_m[0][1]);
+	SetMatrixElement(&world[5], p_rot->m_m[1][1]);
+	SetMatrixElement(&world[6], p_rot->m_m[2][1]);
+	SetMatrixElement(&world[8], p_rot->m_m[0][2]);
+	SetMatrixElement(&world[9], p_rot->m_m[1][2]);
+	SetMatrixElement(&world[10], p_rot->m_m[2][2]);
 	world[12] = p_pos->m_x;
 	world[13] = p_pos->m_y;
 	world[14] = p_pos->m_z;
@@ -904,7 +912,7 @@ void cDisplay::SetNoWorldMatrix()
 	m_transforms.m_productsValid = 0;
 }
 
-inline float FUN_inline_Cot(float p_angle)
+inline float Cotangent(float p_angle)
 {
 	float c = cosf(p_angle);
 	float s = sinf(p_angle);
@@ -922,15 +930,15 @@ void cDisplay::SetViewMatrix(const Matrix* p_rot, const Vector* p_pos)
 	position.m_z = -p_pos->m_z;
 	position *= transposed;
 	float* view = m_transforms.m_matrices[2].m_m;
-	view[0] = transposed.m_m[0][0];
-	view[1] = transposed.m_m[1][0];
-	view[2] = transposed.m_m[2][0];
-	view[4] = transposed.m_m[0][1];
-	view[5] = transposed.m_m[1][1];
-	view[6] = transposed.m_m[2][1];
-	view[8] = transposed.m_m[0][2];
-	view[9] = transposed.m_m[1][2];
-	view[10] = transposed.m_m[2][2];
+	SetMatrixElement(&view[0], transposed.m_m[0][0]);
+	SetMatrixElement(&view[1], transposed.m_m[1][0]);
+	SetMatrixElement(&view[2], transposed.m_m[2][0]);
+	SetMatrixElement(&view[4], transposed.m_m[0][1]);
+	SetMatrixElement(&view[5], transposed.m_m[1][1]);
+	SetMatrixElement(&view[6], transposed.m_m[2][1]);
+	SetMatrixElement(&view[8], transposed.m_m[0][2]);
+	SetMatrixElement(&view[9], transposed.m_m[1][2]);
+	SetMatrixElement(&view[10], transposed.m_m[2][2]);
 	view[12] = position.m_x;
 	view[13] = position.m_y;
 	view[14] = position.m_z;
@@ -942,15 +950,15 @@ void cDisplay::SetViewMatrix(const Matrix* p_rot, const Vector* p_pos)
 	float* world = m_transforms.m_matrices[0].m_m;
 	Vector angles(0.0f, 0.0f, 0.0f);
 	position = angles; // the world matrix is built at the origin
-	world[0] = p_rot->m_m[0][0];
-	world[1] = p_rot->m_m[1][0];
-	world[2] = p_rot->m_m[2][0];
-	world[4] = p_rot->m_m[0][1];
-	world[5] = p_rot->m_m[1][1];
-	world[6] = p_rot->m_m[2][1];
-	world[8] = p_rot->m_m[0][2];
-	world[9] = p_rot->m_m[1][2];
-	world[10] = p_rot->m_m[2][2];
+	SetMatrixElement(&world[0], p_rot->m_m[0][0]);
+	SetMatrixElement(&world[1], p_rot->m_m[1][0]);
+	SetMatrixElement(&world[2], p_rot->m_m[2][0]);
+	SetMatrixElement(&world[4], p_rot->m_m[0][1]);
+	SetMatrixElement(&world[5], p_rot->m_m[1][1]);
+	SetMatrixElement(&world[6], p_rot->m_m[2][1]);
+	SetMatrixElement(&world[8], p_rot->m_m[0][2]);
+	SetMatrixElement(&world[9], p_rot->m_m[1][2]);
+	SetMatrixElement(&world[10], p_rot->m_m[2][2]);
 	world[12] = 0.0f;
 	world[13] = 0.0f;
 	world[14] = 0.0f;
@@ -978,8 +986,8 @@ void cDisplay::SetProjectionMatrix(float p_scale, float p_fovX, float p_fovY, fl
 	if (p_perspective != 0) {
 		m_transforms.m_matrices[3].m_m[11] = 1.0f;
 		float depthScale = p_far / (p_far - p_near);
-		projection[0] = FUN_inline_Cot(p_fovX * 0.5f);
-		m_transforms.m_matrices[3].m_m[5] = FUN_inline_Cot(p_fovY * 0.5f);
+		projection[0] = Cotangent(p_fovX * 0.5f);
+		m_transforms.m_matrices[3].m_m[5] = Cotangent(p_fovY * 0.5f);
 		m_transforms.m_matrices[3].m_m[10] = depthScale;
 		m_transforms.m_matrices[3].m_m[14] = -(p_near * depthScale);
 	}
@@ -2023,27 +2031,7 @@ void cDisplay::SetRenderPipeline(eRenderPipeline p_mode)
 	g_unk0x67bd70 = p_mode;
 }
 
-// FUNCTION: LEGORACERS2 0x4e0d40
-inline void cDisplay::FUN_004e0d40(int p_buffer, int p_stride, int p_shader)
-{
-	if (p_buffer == 0) {
-		m_unk0xc761c = 0;
-		if (m_unk0xc7620 != p_shader) {
-			m_unk0xc7620 = p_shader;
-			m_device->SetVertexShader(p_shader);
-		}
-	}
-	else if (m_unk0xc761c != p_buffer) {
-		m_unk0xc761c = p_buffer;
-		m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) p_buffer, p_stride);
-		if (m_unk0xc7620 != p_shader) {
-			m_unk0xc7620 = p_shader;
-			m_device->SetVertexShader(p_shader);
-		}
-	}
-}
-
-inline void cDisplay::FUN_inline_SetFormat(int p_format, DWORD p_fvf)
+inline void cDisplay::SetVertexFormat(int p_format, DWORD p_fvf)
 {
 	if (m_unk0xc7a24 != p_format) {
 		m_unk0xc7a24 = p_format;
@@ -2055,7 +2043,7 @@ inline void cDisplay::FUN_inline_SetFormat(int p_format, DWORD p_fvf)
 	}
 }
 
-inline void cDisplay::FUN_inline_SetStageTexture(int p_stage, int p_index)
+inline void cDisplay::SetStageTexture(int p_stage, int p_index)
 {
 	int slot = m_unk0x22cdc[p_index];
 	if ((int) m_stageTextures[p_stage] != slot) {
@@ -2073,20 +2061,20 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 	switch (p_prim->m_type) {
 	case 0:
 		if (p_prim->m_flags & 0x80) {
-			FUN_inline_SetStageTexture(0, p_prim->m_texture);
+			SetStageTexture(0, p_prim->m_texture);
 		}
 		else {
 			SetTransparency(p_prim->m_blend);
 			FUN_004e1e60(p_prim->m_texture);
 		}
-		FUN_inline_SetFormat(4, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1);
+		SetVertexFormat(4, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1);
 		m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, p_prim->m_vertices, sizeof(sPrimVertex));
 		return;
 	case 1:
-		FUN_inline_SetFormat(5, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX2);
+		SetVertexFormat(5, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX2);
 		if (prim2->m_flags & 0x80) {
-			FUN_inline_SetStageTexture(0, prim2->m_texture0);
-			FUN_inline_SetStageTexture(1, prim2->m_texture1);
+			SetStageTexture(0, prim2->m_texture0);
+			SetStageTexture(1, prim2->m_texture1);
 			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, prim2->m_vertices, sizeof(sPrimVertex2));
 			return;
 		}
@@ -2103,20 +2091,20 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 		break;
 	case 2:
 		if (p_prim->m_flags & 0x80) {
-			FUN_inline_SetStageTexture(0, p_prim->m_texture);
+			SetStageTexture(0, p_prim->m_texture);
 		}
 		else {
 			SetTransparency(p_prim->m_blend);
 			FUN_004e1e60(p_prim->m_texture);
 		}
-		FUN_inline_SetFormat(4, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1);
+		SetVertexFormat(4, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1);
 		m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, p_prim->m_vertices, sizeof(sPrimVertex));
 		return;
 	case 3:
-		FUN_inline_SetFormat(5, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX2);
+		SetVertexFormat(5, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX2);
 		if (prim2->m_flags & 0x80) {
-			FUN_inline_SetStageTexture(0, prim2->m_texture0);
-			FUN_inline_SetStageTexture(1, prim2->m_texture1);
+			SetStageTexture(0, prim2->m_texture0);
+			SetStageTexture(1, prim2->m_texture1);
 			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, prim2->m_vertices, sizeof(sPrimVertex2));
 			return;
 		}
@@ -2134,13 +2122,13 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 	case 4: {
 		static sScreenVertex flatVerts[3];
 		if (p_prim->m_flags & 0x80) {
-			FUN_inline_SetStageTexture(0, p_prim->m_texture);
+			SetStageTexture(0, p_prim->m_texture);
 		}
 		else {
 			SetTransparency(p_prim->m_blend);
 			FUN_004e1e60(p_prim->m_texture);
 		}
-		FUN_inline_SetFormat(0, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
+		SetVertexFormat(0, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
 		for (i = 0; i < 3; i++) {
 			sPrimVertex* in = &p_prim->m_vertices[i];
 			flatVerts[i].m_x = in->m_x;
@@ -2156,7 +2144,7 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 	}
 	case 5: {
 		static sScreenVertex2 triVerts[3];
-		FUN_inline_SetFormat(1, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX2);
+		SetVertexFormat(1, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX2);
 		for (i = 0; i < 3; i++) {
 			sPrimVertex2* in = &prim2->m_vertices[i];
 			triVerts[i].m_x = in->m_x;
@@ -2170,8 +2158,8 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 			triVerts[i].m_v1 = in->m_v1;
 		}
 		if (prim2->m_flags & 0x80) {
-			FUN_inline_SetStageTexture(0, prim2->m_texture0);
-			FUN_inline_SetStageTexture(1, prim2->m_texture1);
+			SetStageTexture(0, prim2->m_texture0);
+			SetStageTexture(1, prim2->m_texture1);
 			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, triVerts, sizeof(sScreenVertex2));
 			return;
 		}
@@ -2190,13 +2178,13 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 	case 6: {
 		static sScreenVertex vertices[4];
 		if (p_prim->m_flags & 0x80) {
-			FUN_inline_SetStageTexture(0, p_prim->m_texture);
+			SetStageTexture(0, p_prim->m_texture);
 		}
 		else {
 			SetTransparency(p_prim->m_blend);
 			FUN_004e1e60(p_prim->m_texture);
 		}
-		FUN_inline_SetFormat(0, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
+		SetVertexFormat(0, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
 		for (i = 0; i < 4; i++) {
 			sPrimVertex* in = &p_prim->m_vertices[i];
 			vertices[i].m_x = in->m_x;
@@ -2212,7 +2200,7 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 	}
 	case 7: {
 		static sScreenVertex2 quadStrip[4];
-		FUN_inline_SetFormat(1, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX2);
+		SetVertexFormat(1, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX2);
 		for (i = 0; i < 4; i++) {
 			sPrimVertex2* in = &prim2->m_vertices[i];
 			quadStrip[i].m_x = in->m_x;
@@ -2226,8 +2214,8 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 			quadStrip[i].m_v1 = in->m_v1;
 		}
 		if (prim2->m_flags & 0x80) {
-			FUN_inline_SetStageTexture(0, prim2->m_texture0);
-			FUN_inline_SetStageTexture(1, prim2->m_texture1);
+			SetStageTexture(0, prim2->m_texture0);
+			SetStageTexture(1, prim2->m_texture1);
 			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, quadStrip, sizeof(sScreenVertex2));
 			return;
 		}
@@ -2248,15 +2236,15 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 void cDisplay::SetMapTypeTransform(int p_index, const Matrix* p_rot, const Vector* p_pos)
 {
 	sMatrixSlot* slot = &m_unk0xc70a4[p_index];
-	slot->m_m[0] = p_rot->m_m[0][0];
-	slot->m_m[1] = p_rot->m_m[1][0];
-	slot->m_m[2] = p_rot->m_m[2][0];
-	slot->m_m[4] = p_rot->m_m[0][1];
-	slot->m_m[5] = p_rot->m_m[1][1];
-	slot->m_m[6] = p_rot->m_m[2][1];
-	slot->m_m[8] = p_rot->m_m[0][2];
-	slot->m_m[9] = p_rot->m_m[1][2];
-	slot->m_m[10] = p_rot->m_m[2][2];
+	SetMatrixElement(&slot->m_m[0], p_rot->m_m[0][0]);
+	SetMatrixElement(&slot->m_m[1], p_rot->m_m[1][0]);
+	SetMatrixElement(&slot->m_m[2], p_rot->m_m[2][0]);
+	SetMatrixElement(&slot->m_m[4], p_rot->m_m[0][1]);
+	SetMatrixElement(&slot->m_m[5], p_rot->m_m[1][1]);
+	SetMatrixElement(&slot->m_m[6], p_rot->m_m[2][1]);
+	SetMatrixElement(&slot->m_m[8], p_rot->m_m[0][2]);
+	SetMatrixElement(&slot->m_m[9], p_rot->m_m[1][2]);
+	SetMatrixElement(&slot->m_m[10], p_rot->m_m[2][2]);
 	slot->m_m[12] = p_pos->m_x;
 	slot->m_m[13] = p_pos->m_y;
 	slot->m_m[14] = p_pos->m_z;

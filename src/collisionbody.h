@@ -326,6 +326,8 @@ public:
 	scPhysics m_placement;       // 0x04
 	cAtomPhysics* m_owner;              // 0x34
 	int m_unk0x38;                  // 0x38
+	int IsLinked() const { return m_unk0x3c.m_index != -1; } // op64 (collisionbody.cpp). UNSURE-NAME
+	void SetFixed() { m_unk0x88 |= 0x80000000; }
 	scPartitionerInfo m_unk0x3c;      // 0x3c
 	sUnk0x70 m_unk0x70;             // 0x70
 	cCollisionObject* m_parent;         // 0x84

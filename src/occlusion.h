@@ -38,6 +38,21 @@ struct sOcclusionRow {
 	unsigned char m_level;     // 0x04
 	char m_log2Width;          // 0x05 signed: 0x4d4a50 loads it with movsx
 	short m_unk0x06;           // 0x06
+
+	// The 2-bit visibility of cell (p_x, p_y) (op64: were file-local in occlusion.cpp). UNSURE-NAME
+	unsigned int GetVisibility(int p_x, int p_y) const
+	{
+		int index = (p_y << m_log2Width) + p_x;
+		return (m_cells[index >> 2] >> ((index & 3) << 1)) & 3;
+	}
+	void SetVisibility(int p_x, int p_y, int p_value)
+	{
+		unsigned int index = (p_y << m_log2Width) + p_x;
+		unsigned char* cell = m_cells + (index >> 2);
+		int shift = (index & 3) << 1;
+		unsigned char keep = ~(3 << shift) & *cell;
+		*cell = keep | ((p_value & 3) << shift);
+	}
 };
 
 // A terrain grid that is not drawn (tile type 0xe or 0xf), with the index of its group.

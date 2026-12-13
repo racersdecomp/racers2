@@ -78,7 +78,7 @@ int cEffectDustPuffs::Update()
 
 // The fade rates are function-local statics with dynamic (guarded) initialisers whose values the
 // optimiser folds, which an inline call in the initialiser reproduces.
-inline float FUN_inline_Recip(float p_x)
+inline float Reciprocal(float p_x)
 {
 	return 1.0f / p_x;
 }
@@ -96,9 +96,9 @@ int cEffectDustPuffs::UpdateParticle(cParticle* p_node)
 	// is +0x8 from s_fadeOut as in the original (tools/staticorder.py names); renaming the function or the
 	// class means re-choosing them.
 
-	static float s_fadeInFactor = FUN_inline_Recip(5.0f);
+	static float s_fadeInFactor = Reciprocal(5.0f);
 
-	static float s_fadeOutFactor = FUN_inline_Recip(10.0f);
+	static float s_fadeOutFactor = Reciprocal(10.0f);
 
 	int age = p_node->m_userInts[0];
 	if (age >= 15) {

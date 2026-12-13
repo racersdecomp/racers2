@@ -14,11 +14,11 @@
 // The triangle cell list (a pool of u16 pairs); hullquery.cpp fills and walks it. A class static (PS2
 // scAABBtree::TriList): VC6 guards a class static's atexit destructor with a once-flag ($S, 0x6fdff4).
 // GLOBAL: LEGORACERS2 0x6fdfd8
-sTriCell scAABBtree::TriList;
+scList16 scAABBtree::TriList;
 
 // Inline: these are the bodies of the dynamic initialiser (0x508da0) and the atexit function
 // (0x508e10), so neither is annotated.
-inline sTriCell::sTriCell()
+inline scList16::scList16()
 {
 	m_unk0x10 = 500;
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
@@ -29,7 +29,7 @@ inline sTriCell::sTriCell()
 	m_first = 0xffff;
 }
 
-inline sTriCell::~sTriCell()
+inline scList16::~scList16()
 {
 	if (m_pool) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();

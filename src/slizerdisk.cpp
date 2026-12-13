@@ -74,13 +74,13 @@ const Vector SLIZER_CARRIED_OFFSET(0.0f, 1.5f, 0.0f);
 
 // An ARGB colour packed from its channels (the original stores it at start-up, 0x48b780, so it lives in
 // .bss: built by a function call rather than a constant, D15).
-inline unsigned int FUN_inline_PackArgb(unsigned int p_a, unsigned int p_r, unsigned int p_g, unsigned int p_b)
+inline unsigned int PackArgb(unsigned int p_a, unsigned int p_r, unsigned int p_g, unsigned int p_b)
 {
 	return (p_a << 24) | (p_r << 16) | (p_g << 8) | p_b;
 }
 
 // GLOBAL: LEGORACERS2 0x576220
-unsigned int SLIZER_PARTICLE_COLOUR = FUN_inline_PackArgb(0xff, 0xf0, 0xe0, 0x20);
+unsigned int SLIZER_PARTICLE_COLOUR = PackArgb(0xff, 0xf0, 0xe0, 0x20);
 
 // GLOBAL: LEGORACERS2 0x576358
 float g_unk0x576358 = g_unk0x533bd4 - g_unk0x533bd8;
@@ -733,16 +733,6 @@ int cWeaponSensor::GetSensorInfo(sContact* p_out)
 	return 0;
 }
 
-// v * s by value (orig 0x48d8d0: x and y to stack temporaries, z kept on the FPU for the -=).
-static inline Vector DiskScaled(const Vector& p_v, float p_s)
-{
-	Vector r;
-	r.m_x = p_s * p_v.m_x;
-	r.m_y = p_s * p_v.m_y;
-	r.m_z = p_s * p_v.m_z;
-	return r;
-}
-
 // Dot product as a macro: the PS2 link map has no Vector dot inline in any translation unit (only GetLength /
 // GetLengthSquared), so the original spelled dot products out or through a macro. The macro's outer layer is the
 // fp-pseudo the original's scheduling window shows here (psv1/psv2 DOUBLE-PAREN lead; 0x48d8d0 -> 100).
@@ -757,7 +747,9 @@ void cWeaponSensor::SetSensorPosition(const Vector& p_pos, const Vector& p_dir, 
 	side.Normalise();
 	float facing = VDOT(p_dir, side); // PS2 operand order
 	m_unk0x194 = p_dir;
-	m_unk0x194 -= DiskScaled(side, facing);
+	Vector drift = side;
+	drift *= facing;
+	m_unk0x194 -= drift;
 	m_unk0x194.Normalise();
 	m_pos = p_pos;
 	m_pos.AddScaled(m_unk0x194, 2.0f); // the file's add-scaled (PS2: scalar first)

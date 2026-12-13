@@ -149,13 +149,6 @@ void cGoldenBrick::ShutDownObject()
 	}
 }
 
-// A value in [0, p_max) from the cosmetic float stream (PS2 cRandqfloat::GetScaledRand(float));
-// file-local while random.h keeps its member version.
-static inline float RandScaled(float p_max, cRandom* p_rnd)
-{
-	return p_rnd->m_float1.FUN_inline_Next01() * p_max;
-}
-
 // FUNCTION: LEGORACERS2 0x43b980
 int cGoldenBrick::UpdateObject(float p_time)
 {
@@ -191,7 +184,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 				cRandom* random = cRandom::GetRandomWrapper();
 				float twoPi = (g_pi * 2.0f);
 				float phi = (random->m_float1.rand() * twoPi); // match-only: one paren layer = T+1, flips the RNG imul operand order
-				float theta = RandScaled(TWO_PI, cRandom::GetRandomWrapper());
+				float theta = cRandom::GetRandomWrapper()->m_float1.GetScaledRand(TWO_PI);
 				float sinTheta = sinf(theta);
 
 				Vector offset;

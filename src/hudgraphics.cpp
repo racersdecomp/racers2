@@ -30,7 +30,7 @@ char g_unk0x56bfb0[0x20];
 
 // Whole texture of one sprite through an element pointer: these stores are independent of each other (not in the
 // alias class above), so the next call's pushes go first - 0x437430's loop and 0x4342a0's weapon icons.
-inline void FUN_inline_SpriteFull(cTextureRect* p_sprite)
+inline void SetFullTexture(cTextureRect* p_sprite)
 {
 	p_sprite->m_uv[0].m_x = 0.0f;
 	p_sprite->m_uv[0].m_y = 1.0f;
@@ -118,37 +118,37 @@ void cOverlayTextureManager::LoadHUDTextures(int p_owner)
 		SetTextureUVs(30, 0.5194531f, 0.8985937f, 0.9492969f, 0.13265625f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa gold brick icon.tga", 0, -1, 1, 1);
 		TextureInfo[6].m_page = tex;
-		FUN_inline_SpriteFull(&TextureInfo[6]);
+		SetFullTexture(&TextureInfo[6]);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\no weapon.tga", 0, -1, 1, 1);
 		TextureInfo[7].m_page = tex;
-		FUN_inline_SpriteFull(&TextureInfo[7]);
+		SetFullTexture(&TextureInfo[7]);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\nemesis.tga", 0, -1, 1, 1);
 		TextureInfo[8].m_page = tex;
-		FUN_inline_SpriteFull(&TextureInfo[8]);
+		SetFullTexture(&TextureInfo[8]);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\shockwave.tga", 0, -1, 1, 1);
 		TextureInfo[9].m_page = tex;
-		FUN_inline_SpriteFull(&TextureInfo[9]);
+		SetFullTexture(&TextureInfo[9]);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\bloodhound.tga", 0, -1, 1, 1);
 		TextureInfo[10].m_page = tex;
-		FUN_inline_SpriteFull(&TextureInfo[10]);
+		SetFullTexture(&TextureInfo[10]);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\corkscrew.tga", 0, -1, 1, 1);
 		TextureInfo[11].m_page = tex;
-		FUN_inline_SpriteFull(&TextureInfo[11]);
+		SetFullTexture(&TextureInfo[11]);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\slizer disc.tga", 0, -1, 1, 1);
 		TextureInfo[12].m_page = tex;
-		FUN_inline_SpriteFull(&TextureInfo[12]);
+		SetFullTexture(&TextureInfo[12]);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\thunderball.tga", 0, -1, 1, 1);
 		TextureInfo[13].m_page = tex;
-		FUN_inline_SpriteFull(&TextureInfo[13]);
+		SetFullTexture(&TextureInfo[13]);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\stealth.tga", 0, -1, 1, 1);
 		TextureInfo[14].m_page = tex;
-		FUN_inline_SpriteFull(&TextureInfo[14]);
+		SetFullTexture(&TextureInfo[14]);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 01.tga", 0, -1, 1, 1);
 		TextureInfo[15].m_page = tex;
-		FUN_inline_SpriteFull(&TextureInfo[15]);
+		SetFullTexture(&TextureInfo[15]);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 02.tga", 0, -1, 1, 1);
 		TextureInfo[16].m_page = tex;
-		FUN_inline_SpriteFull(&TextureInfo[16]);
+		SetFullTexture(&TextureInfo[16]);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 03.tga", 0, -1, 1, 1);
 		TextureInfo[17].m_page = tex;
 		TextureInfo[17].FUN_00434b00();
@@ -1139,7 +1139,7 @@ void cOverlayTextureManager::LoadLoadingScreenTextures(int p_world)
 		for (int i = 0; i < 4; i++) {
 			name.m_name[len - 5] = (char) i + '1';
 			TextureInfo[270 + i].m_page = cRenderer::Instance()->LoadTexture(name.m_name, 0, -1, 1, 1);
-			FUN_inline_SpriteFull(&TextureInfo[270 + i]);
+			SetFullTexture(&TextureInfo[270 + i]);
 		}
 
 		sprintf(name.m_name, "Game Data\\Frontend\\Frontend bits\\Loading Screens\\Loading bar %s.tga", world);

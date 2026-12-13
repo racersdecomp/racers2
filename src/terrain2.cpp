@@ -74,11 +74,6 @@ inline cRenderTerrain::cRenderTerrain(cObject* p_owner, const char* p_name)
 {
 }
 
-inline sTerrainPoint* FUN_inline_Point(cTerrain2* p_t, int p_x, int p_y)
-{
-	return &p_t->m_points[p_y * p_t->m_width + p_x];
-}
-
 // The original stops expanding the nested cTextureBlend constructor inside `new cRenderGroup` (it calls 0x43b860 in
 // the four-element loop). That needs about seven more inline call sites later in this function than the plain
 // clamps / min-max below give; the real sites are not identified (rep3 2026-12-08 removed the code-neutral
@@ -205,7 +200,7 @@ void cTerrain2::InitialiseObject()
 
 					float average = (float) sum * g_terrain2HeightSum;
 					int h = FloatToInt(average);
-					FUN_inline_Point(this, x, y)->m_height = (unsigned short) (h + 0x1fff);
+					GetPoint(x, y)->m_height = (unsigned short) (h + 0x1fff);
 				}
 			}
 
@@ -222,7 +217,7 @@ void cTerrain2::InitialiseObject()
 				for (y = 0; y < m_height; y++) {
 					CalcSurfaceNormal(normal, x, y);
 					normal *= 127.0f;
-					sTerrainPoint* point = FUN_inline_Point(this, x, y);
+					sTerrainPoint* point = GetPoint(x, y);
 					point->m_unk0x02 = (char) (int) normal.m_x;
 					point->m_unk0x03 = (char) (int) normal.m_y;
 					point->m_unk0x04 = (char) (int) normal.m_z;
@@ -774,7 +769,7 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 // stack slot, then a dword copy).
 // rrh3: rule S29 - the vertex count is read through an inline returning unsigned short
 // (`mov ax,[m]; and eax,0xffff`).
-inline sMaterialColour FUN_inline_MaterialColour(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
+inline sMaterialColour MakeMaterialColour(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
 {
 	sMaterialColour c;
 	c.m_r = p_r;
@@ -859,9 +854,9 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 
 	sMaterialParams params;
 	params.m_blend = tNotTransparent;
-	params.m_diffuse = FUN_inline_MaterialColour(0, 0, 0, 0);
-	params.m_ambient = FUN_inline_MaterialColour(0x70, 0x70, 0x70, 0x70);
-	params.m_specular = FUN_inline_MaterialColour(0, 0, 0, 0);
+	params.m_diffuse = MakeMaterialColour(0, 0, 0, 0);
+	params.m_ambient = MakeMaterialColour(0x70, 0x70, 0x70, 0x70);
+	params.m_specular = MakeMaterialColour(0, 0, 0, 0);
 	params.m_emissive = 0.0f;
 	params.m_power = 0.0f;
 	params.m_opacity = 0.0f;
@@ -1664,7 +1659,7 @@ void cTerrain2::ApplyOffsetHeights()
 const float g_terrain2Inv765 = 1.0f / 765.0f;
 
 // Brightness (mean of the colour channels) scaled by alpha, 0..1.
-inline float FUN_inline_Coverage(const sTgaRgba& p_colour)
+inline float Coverage(const sTgaRgba& p_colour)
 {
 	return ((float) (p_colour.m_b + p_colour.m_g + p_colour.m_r) * g_terrain2Inv765) * ((float) p_colour.m_a * (1.0f / 255.0f));
 }
@@ -1722,7 +1717,7 @@ void cTerrain2::GetTerrainHoles()
 							point->m_flags &= 0x7e;
 						}
 						else {
-							if (FUN_inline_Coverage(image.FUN_004f5cc0((x - 1) / xScale, (y - 1) / yScale)) < 0.5f) {
+							if (Coverage(image.FUN_004f5cc0((x - 1) / xScale, (y - 1) / yScale)) < 0.5f) {
 								point->m_flags &= 0x7e;
 							}
 							else {

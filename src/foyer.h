@@ -131,7 +131,6 @@ public:
 	void RegisterStartPos(const cFoyerStartPos* p_pos); // m_startPos[p_pos->m_slot] = p_pos (slot in range)
 	void UnregisterStartPos(const cFoyerStartPos* p_pos); // clear it
 
-	static void FUN_inline_SetMode(int p_mode, float p_time); // inline, foyer.cpp
 
 	void Begin();
 	void EndFoyer();

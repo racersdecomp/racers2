@@ -285,12 +285,6 @@ static inline char* CarRecord(char* p_supervisor, cGeneralMobile* p_car)
 	return 0;
 }
 
-// Squared length of three floats passed by value (loaded z, y, x; summed (x x + y y) + z z).
-static inline float LenSq3(float p_x, float p_y, float p_z)
-{
-	return (p_x * p_x + p_y * p_y) + p_z * p_z;
-}
-
 // FUNCTION: LEGORACERS2 0x4560f0
 int cCarAIObject::UpdateObject(float p_time)
 {
@@ -819,7 +813,7 @@ void cCarAIObject::Recovering()
 		m_dir = node->m_pos;
 		m_dir -= *m_car->GetPos();
 		const Vector& tv = m_dir; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		if (LenSq3(tv.m_x, tv.m_y, tv.m_z) < 0.001f) {
+		if (tv.GetLengthSquared() < 0.001f) {
 			m_dir = Vector(0.0f, 0.0f, 1.0f);
 		}
 		float dist = m_dir.Normalise();
@@ -1168,18 +1162,6 @@ int cCarAIObject::DoCheckpointInteraction()
 	return result;
 }
 
-// The original's in-place `t = up x t` (0x458340): only b's z is saved; y is stored first and z and x then read
-// the NEW y (the original keeps `0.0 - t.x` and `t.z - 0.0` unfolded: the 0.0 is the propagated y, x87d).
-// Exact only when p_b's new y does not change the z / x terms (here p_a = (0, 1, 0)); Vector::FUN_inline_Cross
-// (x, y locals, z first) is right for its 30+ other users (L3g).
-static inline void CrossInPlace(Vector& p_t, const Vector& p_a, const Vector& p_b)
-{
-	float z = p_b.m_z;
-	p_t.m_y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
-	p_t.m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
-	p_t.m_x = (p_a.m_y * z) - (p_a.m_z * p_b.m_y);
-}
-
 // FUNCTION: LEGORACERS2 0x458340
 int cCarAIObject::DoPowerupCollect()
 {
@@ -1201,7 +1183,11 @@ int cCarAIObject::DoPowerupCollect()
 			t.m_x = -t.m_x;
 			t.m_z = -t.m_z;
 		}
-		CrossInPlace(t, Vector(0.0f, 1.0f, 0.0f), t);
+		{
+		Vector side;
+		side.FUN_inline_Cross(Vector(0.0f, 1.0f, 0.0f), t);
+		t = side;
+	}
 		float zz = t.m_z * t.m_z;
 		if ((zz + t.m_y * t.m_y) + t.m_x * t.m_x < 0.001f) {
 			t = Vector(0.0f, 1.0f, 0.0f);

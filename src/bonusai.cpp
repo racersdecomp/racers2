@@ -330,17 +330,6 @@ void cBonusAIObject::Following(float p_time)
 	}
 }
 
-// The first point is copied into a local inside the helper (the original loads its three words before
-// storing them; a by-value parameter interleaves the loads and stores).
-static inline float DistanceSq(const Vector* p_a, Vector* p_b)
-{
-	Vector a = *p_a;
-	float dx = a.m_x - p_b->m_x;
-	float dy = a.m_y - p_b->m_y;
-	float dz = a.m_z - p_b->m_z;
-	return dx * dx + dy * dy + dz * dz;
-}
-
 // FUNCTION: LEGORACERS2 0x4557a0
 void cBonusAIObject::ChaseStuff()
 {
@@ -348,7 +337,7 @@ void cBonusAIObject::ChaseStuff()
 		m_target = (cAtomPhysics*) gpRaceData->m_players[0]->GetCurrentMobile()->cObject::m_pPhysicsObject;
 		Vector* target = m_target->GetPos();
 		Vector toTarget;
-		if (DistanceSq(m_car->GetPos(), target) <= m_radiusSq) {
+		if (m_car->GetPos()->FUN_inline_DistanceSquared(*target) <= m_radiusSq) {
 			Matrix* matrix = m_car->GetMatrix();
 			Vector fwd;
 			float fx = matrix->m_m[0][2];

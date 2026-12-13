@@ -41,20 +41,13 @@ struct sLightningTexture {
 
 // A vector that is not (nearly) parallel to the direction, to build the side vector from. Written as a helper:
 // inline, it reproduces the original's symbol numbering (operand order of the cross products after it).
-inline void FUN_inline_PickRef(Vector& p_ref, const Vector& p_dir)
+inline void PickReferenceAxis(Vector& p_ref, const Vector& p_dir)
 {
 	p_ref = Vector(0.0f, 0.0f, 1.0f);
 	float z = p_dir.m_z;
 	if (FUN_inline_AbsBits(z) > 0.9f) {
 		p_ref = Vector(0.0f, 1.0f, 0.0f);
 	}
-}
-
-static inline void BoltCross(Vector& p_out, const Vector& p_a, const Vector& p_b)
-{
-	p_out.m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
-	p_out.m_x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
-	p_out.m_y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
 }
 
 // FUNCTION: LEGORACERS2 0x4fc770
@@ -261,9 +254,9 @@ int cLightningThread::Update()
 	}
 
 	Vector ref;
-	FUN_inline_PickRef(ref, dir);
+	PickReferenceAxis(ref, dir);
 
-	BoltCross(m_unk0x790, ref, dir);
+	m_unk0x790.FUN_inline_Cross(ref, dir);
 	m_unk0x790.Normalise();
 	m_unk0x79c.FUN_inline_Cross(m_unk0x790, dir);
 	m_unk0x79c.Normalise();

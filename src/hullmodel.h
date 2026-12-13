@@ -65,12 +65,13 @@ struct scTriangle {
 
 // Ring list of u16 (triangle index, next offset) pairs used to visit the triangles of one cell.
 // SIZE 0x18. The single instance (0x6fdfd8) is built and torn down by hulllist.cpp.
-struct sTriCell {
-	sTriCell();  // inline in hulllist.cpp (the dynamic initialiser 0x508da0)
-	~sTriCell(); // inline in hulllist.cpp (the atexit function 0x508e10)
-	void InsertSortedArray(unsigned short* p_items, int p_count);                          // sorted insert of p_count ids
-	int FUN_0050a710(int p_id, unsigned short** p_cursor);                            // sorted insert of one id, from the cursor
-	void FUN_0050a810(unsigned short* p_src, int p_count, unsigned short** p_cursor); // append p_count ids to an empty list
+// PS2 name scList16 (InsertSortedArray symbol; op64).
+struct scList16 {
+	scList16();  // inline in hulllist.cpp (the dynamic initialiser 0x508da0)
+	~scList16(); // inline in hulllist.cpp (the atexit function 0x508e10)
+	inline void InsertSortedArray(const unsigned short* p_items, int p_count); // hullcells.h                          // sorted insert of p_count ids
+	inline int FUN_0050a710(int p_id, unsigned short** p_cursor);                            // sorted insert of one id, from the cursor
+	inline void FUN_0050a810(const unsigned short* p_src, int p_count, unsigned short** p_cursor); // append p_count ids to an empty list
 
 	unsigned short m_unk0x00;      // 0x00 not initialised
 	unsigned short m_first;        // 0x02
@@ -80,7 +81,7 @@ struct sTriCell {
 	int m_unk0x10;                 // 0x10 capacity
 	int m_unk0x14;                 // 0x14
 };
-void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell); // as sTriCell::InsertSortedArray, the count is the first word
+void FUN_0050a300(unsigned short* p_items, scList16* p_cell); // as scList16::InsertSortedArray, the count is the first word
 
 // One entry of the node queues the hull cell search walks: a node offset into the packed tree, the
 // size of the node (2 per level), and the node's position on up to three axes. SIZE 0x10
@@ -129,11 +130,11 @@ struct scMesh {
 	void Reset();
 	void Delete(); // 0x4fb050 (PS2 name)
 	void Allocate(int p_numVerts, int p_numTris);
-	int Intersect(scSphere& p_sphere, const sTriCell& p_cell, scColl& p_coll);
-	int Intersect(scOBox& p_box, const sTriCell& p_cell, scColl& p_coll);
+	int Intersect(scSphere& p_sphere, const scList16& p_cell, scColl& p_coll);
+	int Intersect(scOBox& p_box, const scList16& p_cell, scColl& p_coll);
 	int Intersect(scSphere& p_sphere, scColl& p_coll);
 	int Intersect(scOBox& p_box, scColl& p_coll); // PS2 Intersect(scOBox&, scColl&)
-	int RayIntersect(const Vector& p_a, const Vector& p_b, sUnk0x4d81b0& p_c, const sTriCell& p_cell);
+	int RayIntersect(const Vector& p_a, const Vector& p_b, sUnk0x4d81b0& p_c, const scList16& p_cell);
 	int RayIntersect(const Vector& p_a, const Vector& p_b, sUnk0x4d81b0& p_c);
 	void ResetTriangleIndices(sHullVertex* p_old);
 	char* Read(char* p_base);
@@ -186,7 +187,7 @@ struct scAABBtree {
 		}
 		Reset();
 	}
-	static sTriCell TriList; // PS2 scAABBtree::TriList (.bss, 24 bytes): the triangle ids a query collects
+	static scList16 TriList; // PS2 scAABBtree::TriList (.bss, 24 bytes): the triangle ids a query collects
 	char* Read(char* p_base);
 	void GetSubdivisionInfo();
 	~scAABBtree(); // 0x508ec0: Delete, then the member ~scMesh

@@ -47,7 +47,7 @@ sBrickFileList UniqueBrickNamesWorldSpecific;
 sSpecialBrickFileList UniqueBrickNamesWorldSpecificSpecial;
 
 // Swaps x and z of a cell for an odd rotation.
-inline void FUN_inline_RotateCell(sBrickCell* p_out, const sBrickCell* p_in, int p_rot)
+inline void RotateCell(sBrickCell* p_out, const sBrickCell* p_in, int p_rot)
 {
 	if (p_rot & 1) {
 		p_out->m_x = p_in->m_z;
@@ -60,7 +60,7 @@ inline void FUN_inline_RotateCell(sBrickCell* p_out, const sBrickCell* p_in, int
 
 // FloatToInt: maths.h.
 
-inline char FUN_inline_ToCell(float p_v, float p_inv)
+inline char ToCellCoord(float p_v, float p_inv)
 {
 	return (char) FloatToInt(p_v * p_inv);
 }
@@ -809,9 +809,9 @@ void cBrickManager::GetBrickBounds(int p_brick, int p_rot, const sBrickCell& p_c
 {
 	sBrickCollisionHeader* header = m_uniqueBricks->m_collision->m_headers[p_brick];
 	sBrickCell origin;
-	FUN_inline_RotateCell(&origin, &header->m_origin, p_rot);
+	RotateCell(&origin, &header->m_origin, p_rot);
 	sBrickCell size;
-	FUN_inline_RotateCell(&size, &header->m_size, p_rot);
+	RotateCell(&size, &header->m_size, p_rot);
 	p_out.m_minX = p_cell.m_x - origin.m_x;
 	p_out.m_minY = p_cell.m_y - origin.m_y;
 	p_out.m_minZ = p_cell.m_z - origin.m_z;
@@ -827,9 +827,9 @@ void cBrickManager::GetGridPosFromWorldPos(const Vector& p_pos, sBrickCell& p_ce
 	rel -= m_origin;
 	float invx = 1.0f / m_cellSize;
 	float invy = 1.0f / m_cellHeight;
-	char x = FUN_inline_ToCell(rel.m_x, invx);
-	char y = FUN_inline_ToCell(rel.m_y, invy);
-	char z = FUN_inline_ToCell(rel.m_z, invx);
+	char x = ToCellCoord(rel.m_x, invx);
+	char y = ToCellCoord(rel.m_y, invy);
+	char z = ToCellCoord(rel.m_z, invx);
 	p_cell.m_x = m_originCell.m_x + x;
 	p_cell.m_y = m_originCell.m_y + y;
 	p_cell.m_z = m_originCell.m_z + z;

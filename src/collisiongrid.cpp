@@ -230,7 +230,7 @@ int scPartitionerStatic::RayIntersect(scPartitionerInfo* p_unused, const Vector*
 	return g_unk0x6fd7c00a;
 }
 
-inline cCollisionObject** FUN_inline_FindBody(cCollisionObject** p_begin, cCollisionObject** p_end, cCollisionObject* p_body)
+inline cCollisionObject** FindBody(cCollisionObject** p_begin, cCollisionObject** p_end, cCollisionObject* p_body)
 {
 	for (; p_begin != p_end; p_begin++) {
 		if (*p_begin == p_body) {
@@ -247,7 +247,7 @@ int ProcessRayVoxel(int p_x, int p_z)
 	for (scNodePtr* node = g_unk0x6fdfd00v->GetVoxel(p_x, p_z)->m_head; node; node = node->m_next) {
 		cCollisionObject* body = ((scPartitionerInfo*) node->m_data)->m_body;
 
-		if (FUN_inline_FindBody(g_unk0x6fd5bc46, g_unk0x54c100, body)) {
+		if (FindBody(g_unk0x6fd5bc46, g_unk0x54c100, body)) {
 			continue;
 		}
 

@@ -410,7 +410,7 @@ struct sLightSlot {
 	sLightSlot() : m_flags(0) {}
 
 	void FUN_004bf680(int p_enable);
-	void FUN_inline_SwitchOn(); // defined with the code that uses it (lightdata.cpp)
+	void SwitchOn(); // defined with the code that uses it (lightdata.cpp)
 	// op63: were file-local in display.cpp (the constructor's numbering loop) and lightdata.cpp. UNSURE-NAME
 	void SetId(int p_id) { m_id = p_id; }
 	void SetFlags(unsigned short p_flags) { m_flags = p_flags; }
@@ -678,15 +678,35 @@ public:
 	void FUN_004dd0b0(int p_index);
 	unsigned char* FUN_004df720();
 	void FUN_004df760();
-	void FUN_inline_SetDrawFlags(sRenderEffects p_flags); // displayrender.cpp, expanded in VTable0x4c
-	void FUN_inline_SetGeometry(cD3DVertexBuffer* p_source, cPrimitiveBuffer* p_indices); // displayrender.cpp, both draw virtuals
-	HRESULT FUN_inline_DrawGroup(cRenderGroup* p_call, cPrimitiveBuffer* p_indices);      // displayrender.cpp, VTable0x4c (2 sites)
+	void SetDrawFlags(sRenderEffects p_flags); // displayrender.cpp, expanded in VTable0x4c
+	void SetGeometry(cD3DVertexBuffer* p_source, cPrimitiveBuffer* p_indices); // displayrender.cpp, both draw virtuals
+	HRESULT DrawGroup(cRenderGroup* p_call, cPrimitiveBuffer* p_indices);      // displayrender.cpp, VTable0x4c (2 sites)
 	int FUN_004fb880(sSpriteQuad* p_quad); // 0x4fb880 (spriteclip.cpp): clips a quad; this is unused (VTable0xf4 passes ecx)
-	void FUN_004e0d40(int p_buffer, int p_stride, int p_shader);
-	void FUN_inline_SetSource(int p_buffer, int p_stride, int p_shader); // copy of 0x4e0d40 expanded in VTable0x124
+	// Sets the vertex stream (0 = none) and the vertex shader, skipping what is already set. A header inline (op64):
+	// terrainrender.cpp's VTable0x124 expands it; 0x4e0d40 is the out-of-line copy displayrender.cpp keeps.
+	// FUNCTION: LEGORACERS2 0x4e0d40
+	void FUN_004e0d40(int p_buffer, int p_stride, int p_shader)
+	{
+		if (p_buffer == 0) {
+			m_unk0xc761c = 0;
+			if (m_unk0xc7620 != p_shader) {
+				m_unk0xc7620 = p_shader;
+				m_device->SetVertexShader(p_shader);
+			}
+		}
+		else if (m_unk0xc761c != p_buffer) {
+			m_unk0xc761c = p_buffer;
+			m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) p_buffer, p_stride);
+			if (m_unk0xc7620 != p_shader) {
+				m_unk0xc7620 = p_shader;
+				m_device->SetVertexShader(p_shader);
+			}
+		}
+	}
+	void BindTexture(int p_slot); // terrainrender.cpp (op64, UNSURE-NAME): bind texture slot p_slot to stage 0
 	void FUN_004e1e60(int p_value);
-	void FUN_inline_SetFormat(int p_format, DWORD p_fvf);
-	void FUN_inline_SetStageTexture(int p_stage, int p_index);
+	void SetVertexFormat(int p_format, DWORD p_fvf);
+	void SetStageTexture(int p_stage, int p_index);
 	void FUN_004e1fa0();
 	int FUN_004e5f90(sMaterial* p_material, cRenderGroup* p_group, int p_flag);
 	int FUN_004e6380();

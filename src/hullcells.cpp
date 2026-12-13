@@ -193,117 +193,6 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 	return 1;
 }
 
-// Twins of 0x50a810 / 0x50a710 that 0x50a110 expands (match-only: file-local copies, the
-// out-of-line members stay; InsertSortedArrayBody expands them).
-static inline void TriAppend(sTriCell* p_cell, unsigned short* p_src, int p_count, sTriNode** p_cursor)
-{
-	unsigned int oldNext = (*p_cursor)->m_next;
-	(*p_cursor)->m_next = (unsigned short) p_cell->m_unk0x0c;
-	*p_cursor = &((sTriNode*) p_cell->m_pool)[p_cell->m_unk0x0c];
-	unsigned short* src = p_src;
-	if (p_count > 1) {
-		int k = p_count - 1;
-		do {
-			p_cell->m_unk0x0c++;
-			(*p_cursor)->m_id = *src;
-			(*p_cursor)->m_next = (unsigned short) p_cell->m_unk0x0c;
-			(*p_cursor)++;
-			src++;
-			k--;
-		} while (k != 0);
-	}
-	(*p_cursor)->m_id = *src;
-	(*p_cursor)->m_next = (unsigned short) oldNext;
-	p_cell->m_unk0x0c++;
-}
-
-static inline int TriInsert(sTriCell* p_cell, int p_id, sTriNode** p_cursor)
-{
-	if (p_cell->m_unk0x0c == 0) {
-		if (p_cell->m_unk0x10 <= 0) {
-			return 0;
-		}
-		unsigned int oldFirst = p_cell->m_first;
-		p_cell->m_first = (unsigned short) p_cell->m_unk0x0c;
-		((sTriNode*) p_cell->m_pool)->m_next = (unsigned short) oldFirst;
-		((sTriNode*) p_cell->m_pool)[p_cell->m_unk0x0c].m_id = (unsigned short) p_id;
-		p_cell->m_unk0x0c++;
-		return 1;
-	}
-
-	sTriNode* pool = (sTriNode*) p_cell->m_pool;
-	sTriNode* node = &pool[(*p_cursor)->m_next];
-	int last;
-	if (node != (sTriNode*) p_cell->m_end) {
-		while (1) {
-			last = node->m_id;
-			if (last >= p_id) {
-				break;
-			}
-
-			*p_cursor = &pool[(*p_cursor)->m_next];
-			node = &pool[node->m_next];
-			if (node == (sTriNode*) p_cell->m_end) {
-				break;
-			}
-		}
-	}
-
-	if (last == p_id && p_cell->m_unk0x14) {
-		return 0;
-	}
-
-	if (p_cell->m_unk0x0c >= p_cell->m_unk0x10) {
-		return 0;
-	}
-
-	sTriNode* cur = *p_cursor;
-	unsigned int oldNext = cur->m_next;
-	cur->m_next = (unsigned short) p_cell->m_unk0x0c;
-	((sTriNode*) p_cell->m_pool)[p_cell->m_unk0x0c].m_next = (unsigned short) oldNext;
-	((sTriNode*) p_cell->m_pool)[p_cell->m_unk0x0c].m_id = (unsigned short) p_id;
-	p_cell->m_unk0x0c++;
-	return 1;
-}
-
-// Sorted insert of p_count ids into the list; ids that are already in it are skipped when the list
-// is a set (m_unk0x14). `last` in the insert is uninitialised when a search reaches the end of the
-// list at once (HAZARD of the original, kept). The body of sTriCell::InsertSortedArray, expanded by it (0x50a110)
-// and by the 0x50a300 wrapper (the one caller that inlines it in the original).
-static inline void InsertSortedArrayBody(sTriCell* p_cell, unsigned short* p_items, int p_count)
-{
-	if (p_cell->m_unk0x0c + p_count > p_cell->m_unk0x10) {
-		p_count = p_cell->m_unk0x10 - p_cell->m_unk0x0c;
-		if (p_count <= 0) {
-			return;
-		}
-	}
-
-	if (p_count == 0) {
-		return;
-	}
-
-	sTriNode* cursor;
-	if (p_cell->m_unk0x0c == 0) {
-		cursor = (sTriNode*) p_cell;
-		TriAppend(p_cell, p_items, p_count, &cursor);
-	}
-	else {
-		cursor = (sTriNode*) p_cell;
-		unsigned short* items = p_items;
-		for (int remaining = p_count; remaining > 0; remaining--) {
-			TriInsert(p_cell, *items, &cursor);
-			items++;
-		}
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x50a110
-void sTriCell::InsertSortedArray(unsigned short* p_items, int p_count)
-{
-	InsertSortedArrayBody(this, p_items, p_count);
-}
-
 // Resets the queue and pushes the root node (node 0, scale 1) at p_a, p_b, p_c.
 // FUNCTION: LEGORACERS2 0x50a280
 void sNodeQueue::FUN_0050a280(float p_x, float p_y, float p_z)
@@ -329,9 +218,9 @@ sNodeEntry* sNodeQueue::FUN_0050a2e0()
 }
 
 // FUNCTION: LEGORACERS2 0x50a300
-void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell)
+void FUN_0050a300(unsigned short* p_items, scList16* p_cell)
 {
-	InsertSortedArrayBody(p_cell, p_items + 1, *p_items);
+	p_cell->InsertSortedArray(p_items + 1, *p_items);
 }
 
 // Which children of a node at p_pos can reach the box: the two-axis twin of FUN_0050ab60.
@@ -414,87 +303,6 @@ int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_m
 	}
 
 	return 1;
-}
-
-// Sorted insert of one id, starting from the cursor (which is moved along). Returns 1 when the id
-// was added.
-// FUNCTION: LEGORACERS2 0x50a710
-int sTriCell::FUN_0050a710(int p_id, unsigned short** p_cursor)
-{
-	sTriCursor* cursor = (sTriCursor*) p_cursor;
-	if (m_unk0x0c == 0) {
-		if (m_unk0x10 <= 0) {
-			return 0;
-		}
-		unsigned int oldFirst = m_first;
-		m_first = (unsigned short) m_unk0x0c;
-		((sTriNode*) m_pool)->m_next = (unsigned short) oldFirst;
-		((sTriNode*) m_pool)[m_unk0x0c].m_id = (unsigned short) p_id;
-		m_unk0x0c++;
-		return 1;
-	}
-
-	sTriNode* pool = (sTriNode*) m_pool;
-	sTriNode* node = &pool[cursor->m_node->m_next];
-	int last;
-	if (node != (sTriNode*) m_end) {
-		while (1) {
-			last = node->m_id;
-			if (last >= p_id) {
-				break;
-			}
-
-			cursor->m_node = &pool[cursor->m_node->m_next];
-			pool = (sTriNode*) m_pool;
-			node = &pool[node->m_next];
-			if (node == (sTriNode*) m_end) {
-				break;
-			}
-		}
-	}
-
-	// `last` is left unset when the list walk does not start (as in the original: an assignment there
-	// would let c2 thread that edge past this compare, rule UNINIT-JOIN)
-	if (last == p_id && m_unk0x14) {
-		return 0;
-	}
-
-	if (m_unk0x0c >= m_unk0x10) {
-		return 0;
-	}
-
-	sTriNode* cur = cursor->m_node;
-	unsigned int oldNext = cur->m_next;
-	cur->m_next = (unsigned short) m_unk0x0c;
-	((sTriNode*) m_pool)[m_unk0x0c].m_next = (unsigned short) oldNext;
-	((sTriNode*) m_pool)[m_unk0x0c].m_id = (unsigned short) p_id;
-	m_unk0x0c++;
-	return 1;
-}
-
-// Appends p_count ids to the empty list (the last of them takes over the old head link).
-// FUNCTION: LEGORACERS2 0x50a810
-void sTriCell::FUN_0050a810(unsigned short* p_src, int p_count, unsigned short** p_cursor)
-{
-	sTriCursor* cursor = (sTriCursor*) p_cursor;
-	unsigned int oldNext = cursor->m_node->m_next;
-	cursor->m_node->m_next = (unsigned short) m_unk0x0c;
-	cursor->m_node = &((sTriNode*) m_pool)[m_unk0x0c];
-	unsigned short* src = p_src;
-	if (p_count > 1) {
-		int remaining = p_count - 1;
-		do {
-			m_unk0x0c++;
-			cursor->m_node->m_id = *src;
-			cursor->m_node->m_next = (unsigned short) m_unk0x0c;
-			cursor->m_node++;
-			src++;
-			remaining--;
-		} while (remaining != 0);
-	}
-	cursor->m_node->m_id = *src;
-	cursor->m_node->m_next = (unsigned short) oldNext;
-	m_unk0x0c++;
 }
 
 // FUNCTION: LEGORACERS2 0x50a890

@@ -50,23 +50,6 @@ struct sWheelContact {
 	cMobilePhysics* m_b;            // 0x2c
 };
 
-// A difference returned by value: its components stay on the FPU stack, and the vectors' fields are only
-// referenced inside inline helpers (which is what orders the x87 operands like the original, X16).
-inline Vector FUN_inline_WheelSub(const Vector& p_a, const Vector& p_b)
-{
-	Vector r;
-	r.m_x = p_a.m_x - p_b.m_x;
-	r.m_y = p_a.m_y - p_b.m_y;
-	r.m_z = p_a.m_z - p_b.m_z;
-	return r;
-}
-
-// The original's grouping: (x + z) + y.
-inline float FUN_inline_WheelDot(const Vector& p_a, const Vector& p_b)
-{
-	return ((p_a.m_x * p_b.m_x) + (p_a.m_z * p_b.m_z)) + (p_a.m_y * p_b.m_y);
-}
-
 // match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
 // sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
 // ipad3: UNKNOWN. 19 sites needed (63.40 without); 19 anywhere after the ground GetWorldPos block gives 92.23+,
@@ -86,7 +69,7 @@ cLegoWheel::cLegoWheel(sObjectDesc* p_desc)
 // cPassiveForceObject::`scalar deleting destructor'
 
 // The skid marks and ice cracks of the surface under the car (cLegoTyreMarks at +0x2b0).
-inline void cLegoWheel::FUN_inline_TyreMarks(cLegoCar* car, Vector& groundPoint, Vector* normal, int front)
+inline void cLegoWheel::TyreMarks(cLegoCar* car, Vector& groundPoint, Vector* normal, int front)
 {
 	if (car->m_unk0x1d4->m_flags.m_bit1) {
 		cBGRA colour(0xc8, 0xc8, 0xc8, 0x20);
@@ -104,7 +87,7 @@ inline void cLegoWheel::FUN_inline_TyreMarks(cLegoCar* car, Vector& groundPoint,
 }
 
 // The front wheels drop flame trails while the driver is moving or fast.
-inline void cLegoWheel::FUN_inline_FlameTrails(cLegoCar* car, cLegoRacer* params, Vector& groundPoint, int front)
+inline void cLegoWheel::FlameTrails(cLegoCar* car, cLegoRacer* params, Vector& groundPoint, int front)
 {
 	if (front && params) {
 		int moving = 0;
@@ -131,7 +114,7 @@ inline void cLegoWheel::FUN_inline_FlameTrails(cLegoCar* car, cLegoRacer* params
 }
 
 // The wheel's own contact point, scaled in height, re-cached in world space.
-inline void cLegoWheel::FUN_inline_ScaleContact(cMaterialPoint* own)
+inline void cLegoWheel::ScaleContact(cMaterialPoint* own)
 {
 	Vector local = own->m_local;
 	local.m_y = local.m_y * m_unk0x234;
@@ -140,7 +123,7 @@ inline void cLegoWheel::FUN_inline_ScaleContact(cMaterialPoint* own)
 }
 
 // The suspension force plus (unless the car's 8 flag is set) the side force, applied through the constraint.
-inline void cLegoWheel::FUN_inline_ApplyWheelForce(cLegoCar* car, const Vector& force, const Vector& side)
+inline void cLegoWheel::ApplyWheelForce(cLegoCar* car, const Vector& force, const Vector& side)
 {
 	m_force = force;
 	if ((car->m_unk0x1ac & 8) != 8) {
@@ -220,7 +203,9 @@ int cLegoWheel::UpdatePhysics()
 	Vector v = p;
 	v += carPos;
 	float limit; // also the friction scale further down: the original reuses one variable (ilsolve merge)
-	float compression = FUN_inline_WheelDot(FUN_inline_WheelSub(v, groundPoint), axis);
+	Vector toGround = v;
+	toGround -= groundPoint;
+	float compression = toGround.Dot(axis);
 	if (compression < 0.0f) {
 		compression = 0.0f;
 	}
@@ -238,7 +223,9 @@ int cLegoWheel::UpdatePhysics()
 	Vector groundVel;
 	ground->GetWorldVel(groundVel);
 
-	float f = ((compression - m_unk0x228) * m_unk0x220) + (FUN_inline_WheelDot(FUN_inline_WheelSub(v, groundVel), axis) * m_unk0x224);
+	Vector relVel = v;
+	relVel -= groundVel;
+	float f = ((compression - m_unk0x228) * m_unk0x220) + (relVel.Dot(axis) * m_unk0x224);
 	if (f > 0.0f) {
 		if (f > g_unk0x531ae0) {
 			f = 25000.0f;
@@ -295,17 +282,17 @@ int cLegoWheel::UpdatePhysics()
 		sideForce.m_x = (limit = limit / slip) * rel.m_x;
 		sideForce.m_y = rel.m_y * limit;
 		sideForce.m_z = rel.m_z * limit;
-		torque = -(FUN_inline_WheelDot(sideForce, spinAxis) * m_unk0x21c);
+		torque = -(sideForce.Dot(spinAxis) * m_unk0x21c);
 	}
 
-	FUN_inline_ScaleContact(own);
+	ScaleContact(own);
 
 	int front = m_unk0x238 == 0x40 || m_unk0x238 == 0x80;
-	FUN_inline_ApplyWheelForce(car, force, v);
+	ApplyWheelForce(car, force, v);
 
-	FUN_inline_TyreMarks(car, groundPoint, normal, front);
+	TyreMarks(car, groundPoint, normal, front);
 
-	FUN_inline_FlameTrails(car, params, groundPoint, front);
+	FlameTrails(car, params, groundPoint, front);
 
 	MoveTheWheel(compression, torque);
 	return 1;

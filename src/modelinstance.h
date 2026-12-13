@@ -62,7 +62,7 @@ public:
 	static void ChangeDetailLevel(int p_level);
 	static void SetDistanceScalar(float p_a, float p_b);
 
-	void FUN_inline_UpdateBounds(sModelBounds* p_bounds, const sModelBounds* p_src);
+	void UpdateBounds(sModelBounds* p_bounds, const sModelBounds* p_src);
 
 	// GLOBAL: LEGORACERS2 0x549c74
 	static float DefaultFadeFront; // fade start distance

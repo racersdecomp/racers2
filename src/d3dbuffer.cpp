@@ -212,16 +212,11 @@ void cD3DVertexBuffer::Close(int p_flag)
 	}
 }
 
-inline int FUN_inline_TexCount(cSourceVertexBuffer* p_source)
-{
-	return p_source->m_texCount;
-}
-
 // FUNCTION: LEGORACERS2 0x4e9960
 void cD3DVertexBuffer::AddVertices(cSourceVertexBuffer& p_source, int p_first)
 {
 	if (Open(p_first, p_source.m_numVertices, 1, 0) == 1) {
-		if (p_source.m_format == GetFlags() && FUN_inline_TexCount(&p_source) == GetNumTextureCoords()) {
+		if (p_source.m_format == GetFlags() && p_source.GetNumTextureCoords() == GetNumTextureCoords()) {
 			int size = p_source.m_stride * p_source.m_numVertices;
 			char* source = p_source.m_data;
 			void* destination = GetVertexOffset(p_first);

@@ -7,7 +7,7 @@
 #include "hullcells.h"
 
 // Exchanges two floats through their bit patterns (three exclusive ors).
-inline void FUN_inline_SwapBits(float& p_a, float& p_b)
+inline void SwapFloatBits(float& p_a, float& p_b)
 {
 	*(int*) &p_a ^= *(int*) &p_b;
 	*(int*) &p_b ^= *(int*) &p_a;
@@ -31,7 +31,7 @@ int scAABBtree::RayIntersect(const Vector& p_a, const Vector& p_b, sUnk0x50b380&
 
 // One axis of the slab test below: narrows p_tmin .. p_tmax to the part of the ray inside
 // p_lo .. p_hi; 0 when nothing is left.
-inline int FUN_inline_Slab(float p_o, float p_d, float p_lo, float p_hi, float& p_tmin, float& p_tmax)
+inline int ClipSlab(float p_o, float p_d, float p_lo, float p_hi, float& p_tmin, float& p_tmax)
 {
 	if (FUN_inline_AbsBits(p_d) < g_hullEpsilon) {
 		if (p_o > p_lo && p_o < p_hi) {
@@ -44,7 +44,7 @@ inline int FUN_inline_Slab(float p_o, float p_d, float p_lo, float p_hi, float& 
 		float t1 = (p_lo - p_o) / p_d;
 		float t2 = (p_hi - p_o) / p_d;
 		if (t1 > t2) {
-			FUN_inline_SwapBits(t1, t2);
+			SwapFloatBits(t1, t2);
 		}
 
 		if (t1 > p_tmax) {
@@ -75,15 +75,15 @@ int RayCubeIntersect(const Vector& p_origin, const Vector& p_dir, float& p_tmax,
 	const float* half = &p_half.m_x;
 	float tmax = p_tmax;
 	float tmin = 0.0f;
-	if (!FUN_inline_Slab(p_origin.m_x, p_dir.m_x, p_centre.m_x - half[0], p_centre.m_x + half[0], tmin, tmax)) {
+	if (!ClipSlab(p_origin.m_x, p_dir.m_x, p_centre.m_x - half[0], p_centre.m_x + half[0], tmin, tmax)) {
 		return 0;
 	}
 
-	if (!FUN_inline_Slab(p_origin.m_y, p_dir.m_y, p_centre.m_y - half[1], p_centre.m_y + half[1], tmin, tmax)) {
+	if (!ClipSlab(p_origin.m_y, p_dir.m_y, p_centre.m_y - half[1], p_centre.m_y + half[1], tmin, tmax)) {
 		return 0;
 	}
 
-	if (!FUN_inline_Slab(p_origin.m_z, p_dir.m_z, p_centre.m_z - half[2], p_centre.m_z + half[2], tmin, tmax)) {
+	if (!ClipSlab(p_origin.m_z, p_dir.m_z, p_centre.m_z - half[2], p_centre.m_z + half[2], tmin, tmax)) {
 		return 0;
 	}
 

@@ -118,7 +118,7 @@ int cSplineLinker::UpdateObject(float p_time)
 
 
 // The velocity that takes the body to p_pos in p_time.
-inline void FUN_inline_LinkAim(cAtomPhysics* p_body, Vector& p_velocity, const Vector& p_pos, float p_time)
+inline void AimVelocity(cAtomPhysics* p_body, Vector& p_velocity, const Vector& p_pos, float p_time)
 {
 	Vector delta = p_pos;
 	delta -= *p_body->GetPos();
@@ -127,7 +127,7 @@ inline void FUN_inline_LinkAim(cAtomPhysics* p_body, Vector& p_velocity, const V
 }
 
 // Linear momentum from the velocity; the angular momentum is given.
-inline void FUN_inline_LinkMomenta(cGeneralMobile* p_target, const Vector& p_angular)
+inline void SetMomenta(cGeneralMobile* p_target, const Vector& p_angular)
 {
 	p_target->m_l.FUN_inline_SetScaled(p_target->GetVel(), p_target->m_mass);
 	p_target->m_p = p_angular;
@@ -183,13 +183,13 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_targ
 	cAtomPhysics* body = (cAtomPhysics*) ((char*) p_target + 0x58);
 	if (body->IsMobile(0)) {
 		// The body is simulated: give it the velocity that reaches the point in this step.
-		FUN_inline_LinkAim(body, p_target->GetVel(), pos, p_time);
+		AimVelocity(body, p_target->GetVel(), pos, p_time);
 		Vector& spin = p_target->m_w; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		spin = Vector(0.0f, 0.0f, 0.0f);
-		FUN_inline_LinkMomenta(p_target, Vector(0.0f, 0.0f, 0.0f));
+		SetMomenta(p_target, Vector(0.0f, 0.0f, 0.0f));
 	}
 
-	FUN_inline_LinkAim(body, p_target->GetVel(), pos, p_time);
+	AimVelocity(body, p_target->GetVel(), pos, p_time);
 
 	body->SetPos(pos);
 	if (m_unk0x9c & 4) {

@@ -184,8 +184,8 @@ struct sAITiltRec : public cAITilt {
 struct sLegoCarForceFeedback {
 	sLegoCarForceFeedback() : m_sinePlaying(0), m_device(0) {}
 
-	void FUN_inline_SetLoad(float p_load, float p_speed);
-	void FUN_inline_SetRevs(float p_gear, float p_speed);
+	void SetLoad(float p_load, float p_speed);
+	void SetRevs(float p_gear, float p_speed);
 
 	int m_sinePlaying;      // 0x00 the sine-periodic force is on
 	cInputDevice* m_device; // 0x04 force-feedback device (the controller device when IsAForceFeedbackDevice)

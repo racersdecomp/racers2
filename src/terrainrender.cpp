@@ -152,42 +152,22 @@ void FUN_004ea550(cTerrain2* p_terrain)
 }
 
 // Binds the Direct3D texture of the cDisplay texture slot p_index to stage 0, unless it is already bound.
-inline void FUN_inline_BindTexture(cDisplay* p_display, int p_index)
+inline void cDisplay::BindTexture(int p_slot)
 {
-	IDirect3DBaseTexture8** stage = &p_display->m_stageTextures[0];
-	if ((int) *stage != p_index) {
-		*stage = (IDirect3DBaseTexture8*) p_index;
-		p_display->m_device->SetTexture(0, p_display->m_textures[p_index].m_d3dTextures[1]);
+	IDirect3DBaseTexture8** stage = &m_stageTextures[0];
+	if ((int) *stage != p_slot) {
+		*stage = (IDirect3DBaseTexture8*) p_slot;
+		m_device->SetTexture(0, m_textures[p_slot].m_d3dTextures[1]);
 	}
 }
 
-// The vertex scale of the terrain vertex set-up (by-value floats: the original loads z, y, x and stores x, y, z).
-inline void FUN_inline_SetVertexScale(float p_x, float p_y, float p_z)
+// The vertex scale of the terrain vertex set-up (by-value floats: the original loads z, y, x and stores x, y, z;
+// X6 evidence of an inline boundary, op64 restored).
+inline void SetVertexScale(float p_x, float p_y, float p_z)
 {
 	g_unk0x6e4518 = p_x;
 	g_unk0x6e451c = p_y;
 	g_unk0x6e4520 = p_z;
-}
-
-// The vertex source / shader set-up 0x4e0d40, expanded inline here as in the original (the same body as
-// displayrender.cpp's twin; other units call the out-of-line copy).
-inline void cDisplay::FUN_inline_SetSource(int p_buffer, int p_stride, int p_shader)
-{
-	if (p_buffer == 0) {
-		m_unk0xc761c = 0;
-		if (m_unk0xc7620 != p_shader) {
-			m_unk0xc7620 = p_shader;
-			m_device->SetVertexShader(p_shader);
-		}
-	}
-	else if (m_unk0xc761c != p_buffer) {
-		m_unk0xc761c = p_buffer;
-		m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) p_buffer, p_stride);
-		if (m_unk0xc7620 != p_shader) {
-			m_unk0xc7620 = p_shader;
-			m_device->SetVertexShader(p_shader);
-		}
-	}
 }
 
 // Draws the visible tiles of the terrain: chooses a level of detail for each tile, then batches the tiles
@@ -217,7 +197,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 	SetRenderState((D3DRENDERSTATETYPE) 0x93, 1);
 	SetRenderState((D3DRENDERSTATETYPE) 0x91, 1);
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 1);
-	FUN_inline_SetSource((int) m_unk0xc7ee0, 0x24, 0x152);
+	FUN_004e0d40((int) m_unk0xc7ee0, 0x24, 0x152);
 
 	IDirect3DDevice8* device = m_device;
 	device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ee8->GetHardwareBuffer(), 0);
@@ -254,7 +234,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 		*(sFloat4*) ((char*) mat + 0x10) = material;
 	}
 
-	FUN_inline_SetVertexScale(p_terrain->m_scaleX, p_terrain->m_scaleY, p_terrain->m_scaleZ);
+	SetVertexScale(p_terrain->m_scaleX, p_terrain->m_scaleY, p_terrain->m_scaleZ);
 	g_unk0x6e4524 = 0;
 	// Both tile extents are loaded before the first divide in the original; the offsets are zeroed
 	// before the scales (the original stores them between the extent conversions).
@@ -381,7 +361,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 						char** it;
 
 						if (m_unk0xc7ee8->Open(0, indexLimit, 1) == 1) {
-							FUN_inline_BindTexture(this, m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118)]]);
+							BindTexture(m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118)]]);
 							char* data;
 							char* write;
 
@@ -418,7 +398,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 									for (k = 1; k < layerCount; k++) {
 										// The nibble shift of this layer, read by the asm shade loop.
 										shift = k * 4;
-										FUN_inline_BindTexture(this, m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118 + k)]]);
+										BindTexture(m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118 + k)]]);
 
 										if (m_unk0xc7ee0->Lock(0, vertexCount * 0x24, (BYTE**) &data, 0x800) == 0) {
 											write = data;
@@ -453,14 +433,14 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 								}
 								else {
 									m_device->ProcessVertices(0, 0, vertexBase, (IDirect3DVertexBuffer8*) m_unk0xc7ee4, 0);
-									FUN_inline_SetSource((int) m_unk0xc7ee4, 0x1c, 0x144);
+									FUN_004e0d40((int) m_unk0xc7ee4, 0x1c, 0x144);
 									SetRenderState((D3DRENDERSTATETYPE) 0x14, 1);
 									m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
 									SetRenderState((D3DRENDERSTATETYPE) 0x14, 2);
 
 									for (k = 1; k < layerCount; k++) {
 										shift = k * 4;
-										FUN_inline_BindTexture(this, m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118 + k)]]);
+										BindTexture(m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118 + k)]]);
 
 										if (m_unk0xc7ee4->Lock(0, vertexCount * 0x1c, (BYTE**) &data, 0x800) == 0) {
 											vertex = data;
@@ -491,7 +471,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 										}
 									}
 
-									FUN_inline_SetSource((int) m_unk0xc7ee0, 0x24, 0x152);
+									FUN_004e0d40((int) m_unk0xc7ee0, 0x24, 0x152);
 								}
 
 								if (cApplication::GetApp()->DrawLines() != 0) {
@@ -502,7 +482,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 									SetMaterialColourOverride(*(sColour4*) &wire);
 									FUN_004dd0b0(m_unk0xc7ed8);
 									SetRenderState((D3DRENDERSTATETYPE) 0x1b, 0);
-									FUN_inline_BindTexture(this, m_unk0x22cd8);
+									BindTexture(m_unk0x22cd8);
 									SetZBufferBias(2);
 									m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
 									SetZBufferBias(0);
@@ -546,7 +526,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 // One vertex from one height-field point: u and x from the column, y from the height, the normal from
 // the three signed bytes, diffuse from the 16-entry colour table (index = low nibble).
 // original hand-written asm (x87 interleaved with fxch; the only `fild word` users in the game).
-inline void FUN_inline_TerrainVertexTable(sTerrainVertex* p_v, sTerrainPoint* p_point, int p_col)
+inline void TerrainVertexTable(sTerrainVertex* p_v, sTerrainPoint* p_point, int p_col)
 {
 	int nx;
 	int ny;
@@ -593,7 +573,7 @@ inline void FUN_inline_TerrainVertexTable(sTerrainVertex* p_v, sTerrainPoint* p_
 
 // The same with the nibble as alpha over white (no hardware transform and lighting).
 // original hand-written asm
-inline void FUN_inline_TerrainVertexAlpha(sTerrainVertex* p_v, sTerrainPoint* p_point, int p_col)
+inline void TerrainVertexAlpha(sTerrainVertex* p_v, sTerrainPoint* p_point, int p_col)
 {
 	int nx;
 	int ny;
@@ -640,7 +620,7 @@ inline void FUN_inline_TerrainVertexAlpha(sTerrainVertex* p_v, sTerrainPoint* p_
 
 // The per-row values shared by a row of terrain vertices (depth and v coordinate).
 // original hand-written asm
-inline void FUN_inline_TerrainRow(sTerrainVertex* p_v, int p_row)
+inline void TerrainRow(sTerrainVertex* p_v, int p_row)
 {
 	__asm {
 		fild p_row
@@ -679,10 +659,10 @@ void cDisplay::FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* 
 
 	if (UsingHardwareTransformation() == 1) {
 		for (row = 0; row < rows; row += step) {
-			FUN_inline_TerrainRow(&rowVertex, row);
+			TerrainRow(&rowVertex, row);
 
 			for (col = 0; col < cols; col += step, *p_cursor += 0x24, point++) {
-				FUN_inline_TerrainVertexTable((sTerrainVertex*) *p_cursor, point, col);
+				TerrainVertexTable((sTerrainVertex*) *p_cursor, point, col);
 
 
 
@@ -698,10 +678,10 @@ void cDisplay::FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* 
 	}
 	else {
 		for (row = 0; row < rows; row += step) {
-			FUN_inline_TerrainRow(&rowVertex, row);
+			TerrainRow(&rowVertex, row);
 
 			for (col = 0; col < cols; col += step, *p_cursor += 0x24, point++) {
-				FUN_inline_TerrainVertexAlpha((sTerrainVertex*) *p_cursor, point, col);
+				TerrainVertexAlpha((sTerrainVertex*) *p_cursor, point, col);
 
 
 

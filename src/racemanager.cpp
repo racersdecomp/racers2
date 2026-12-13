@@ -63,15 +63,15 @@ const float g_k0x52f7a8 = 99999.9f;
 
 extern cUnk0x67a090 gTheReplayChecker;
 
-inline cCheckPointObjectInfo* FUN_inline_RaceState(int p_index)
+inline cCheckPointObjectInfo* GetRaceState(int p_index)
 {
 	return gpRaceData->FUN_inline_Racer(p_index)->m_unk0x120;
 }
 
 // The best race time of car p_index.
-inline float FUN_inline_RaceTime(int p_index)
+inline float GetRaceTime(int p_index)
 {
-	float t = FUN_inline_RaceState(p_index)->m_timer->m_lastLap;
+	float t = GetRaceState(p_index)->m_timer->m_lastLap;
 	return t;
 }
 
@@ -206,8 +206,8 @@ int cRaceManager::UpdateObject(float p_time)
 	case 2: {
 		AdjustDynamicCatchup();
 		sGameState* gs = gpRaceData;
-		if (gs->m_raceType == tRaceTypeTimeAttack && (FUN_inline_RaceState(0)->GetStateFlags() & 4) != 0) {
-			float time = FUN_inline_RaceTime(0);
+		if (gs->m_raceType == tRaceTypeTimeAttack && (GetRaceState(0)->GetStateFlags() & 4) != 0) {
+			float time = GetRaceTime(0);
 			sTableEntry* entry = gpGameData->FUN_inline_Records()->GetBestLapTime(gs->m_worldID, gs->m_trackID);
 			float best = ((float*) entry)[5];
 			if (best < 0.0f || time < best) {
@@ -314,7 +314,7 @@ int cRaceManager::UpdateObject(float p_time)
 	case 3: {
 		AdjustDynamicCatchup();
 		int done = gTheGameManager.m_pSecondaryManager->GetButtonPressed(0xffffffff);
-		int over = FUN_inline_RaceState(0)->GetLap() > FUN_inline_RaceState(0)->GetNumLaps();
+		int over = GetRaceState(0)->GetLap() > GetRaceState(0)->GetNumLaps();
 		if (m_time > 60.0f) {
 			over = 1;
 		}
@@ -847,12 +847,12 @@ void cRaceManager::AdjustDynamicDifficulty()
 	sGamePlayerSlot* slot = gpRaceData->m_slots;
 	int i;
 	for (i = 0; i < count; i++, slot++) {
-		cLapTimer* record = FUN_inline_RaceState(i)->m_timer;
+		cLapTimer* record = GetRaceState(i)->m_timer;
 		if (slot->m_unk0x0c == 1) {
 			if (record->m_total.m_frac + record->m_total.m_sec < best) {
 				// the time is read again through the new best player (rule CSE-2: the sum is evaluated twice)
 				bestPlayer = i;
-				best = FUN_inline_RaceState(bestPlayer)->m_timer->m_total.m_frac + FUN_inline_RaceState(bestPlayer)->m_timer->m_total.m_sec;
+				best = GetRaceState(bestPlayer)->m_timer->m_total.m_frac + GetRaceState(bestPlayer)->m_timer->m_total.m_sec;
 			}
 		}
 		else {
@@ -878,7 +878,7 @@ void cRaceManager::AdjustDynamicDifficulty()
 	}
 
 	if (sets != 0) {
-		cLapTimer* record = FUN_inline_RaceState(bestPlayer)->m_timer;
+		cLapTimer* record = GetRaceState(bestPlayer)->m_timer;
 		int laps = record->m_numLaps;
 		if (laps != 0) {
 			float n = (float) sets;
@@ -912,7 +912,7 @@ void cRaceManager::AdjustDynamicCatchup()
 		float low = g_k0x52f7a8;
 		int i;
 		for (i = 0; i < count; i++) {
-			cCheckPointObjectInfo* state = FUN_inline_RaceState(i);
+			cCheckPointObjectInfo* state = GetRaceState(i);
 			float progress = (float) state->GetLap() + state->m_progress;
 			if (progress > high) {
 				high = progress;

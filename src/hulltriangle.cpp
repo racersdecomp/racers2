@@ -25,7 +25,7 @@ struct sContactTri {
 };
 
 // Marks the record as a feature of the triangle (the shape of all the places that do it).
-inline void FUN_inline_SetTriangle(sContact* p_rec, const scTriangle* p_tri)
+inline void SetTriangleFeature(sContact* p_rec, const scTriangle* p_tri)
 {
 	sContactTri* f = (sContactTri*) &p_rec->m_unk0x4a;
 	f->m_tri = 1;
@@ -34,7 +34,7 @@ inline void FUN_inline_SetTriangle(sContact* p_rec, const scTriangle* p_tri)
 
 // The sphere touches a corner (p_rel = centre - corner, p_r2 its length squared): adds the corner contact.
 // Shared by both corner cases; its body gets a nested inline share (ibud2), so the second copy calls `*=`.
-inline int FUN_inline_AddCorner(const scTriangle* p_tri, const scSphere& p_sphere, Vector& p_rel, float p_r2, sHullVertex* p_vertex, scColl& p_coll)
+inline int AddCornerContact(const scTriangle* p_tri, const scSphere& p_sphere, Vector& p_rel, float p_r2, sHullVertex* p_vertex, scColl& p_coll)
 {
 	if (p_r2 > p_sphere.m_radiusSq) {
 		return 0;
@@ -49,9 +49,7 @@ inline int FUN_inline_AddCorner(const scTriangle* p_tri, const scSphere& p_spher
 		return 0;
 	}
 	rec->m_unk0x00 = p_vertex->m_unk0x00;
-	sContactTri* f = (sContactTri*) &rec->m_unk0x4a;
-	f->m_tri = 1;
-	f->m_index = p_tri - pTrianglesArray;
+	SetTriangleFeature(rec, p_tri);
 	rec->m_unk0x0c = p_vertex->m_unk0x0c;
 	rec->m_unk0x0c *= -1.0f;
 	rec->m_unk0x18 = rec->m_unk0x0c;
@@ -85,14 +83,14 @@ int scTriangle::Intersect(const scSphere& p_sphere, float p_dist, scColl& p_coll
 			float dot = rel.m_x * edge.m_x + edge.m_y * rel.m_y + edge.m_z * rel.m_z; // x operands as in the original
 			if (dot < 0.0f) {
 				float r2 = rel.GetLengthSquared();
-				return FUN_inline_AddCorner(this, p_sphere, rel, r2, m_verts[prev], p_coll);
+				return AddCornerContact(this, p_sphere, rel, r2, m_verts[prev], p_coll);
 			}
 			float dotSq = dot * dot;
 			float proj = dotSq * inv;
 			if (proj > lenSq) {
 				rel -= edge;
 				float r2 = FUN_inline_DotCut(rel, rel); // match-only DOT-CUT
-				return FUN_inline_AddCorner(this, p_sphere, rel, r2, m_verts[i], p_coll);
+				return AddCornerContact(this, p_sphere, rel, r2, m_verts[i], p_coll);
 			}
 			float r2 = FUN_inline_DotCut(rel, rel); // match-only DOT-CUT
 			if (r2 - proj > p_sphere.m_radiusSq) {
@@ -108,7 +106,7 @@ int scTriangle::Intersect(const scSphere& p_sphere, float p_dist, scColl& p_coll
 	return FUN_0050ba00(this, &m_normal, p_sphere.m_radius, (float*) &p_sphere, p_dist, &p_coll);
 }
 
-inline void FUN_inline_FreeVert(scColl* p_h, int p_i)
+inline void FreeVertex(scColl* p_h, int p_i)
 {
 	p_h->m_verts[p_i] = (sHullVertex*) p_h->m_unk0x2c0[1];
 	p_h->m_unk0x2c0[1] = p_i;
@@ -215,7 +213,7 @@ inline void scColl::FreeEdgeCollision(sContact* p_rec)
 // Takes an edge feature slot for the edge a - b and returns its contact record, or 0 when the
 // edge is already known, is an edge of a feature triangle or the list is full (the original tests
 // the returned address for 0, so this was a function returning the record).
-inline sContact* FUN_inline_AddEdge(scColl* p_hits, sHullVertex* p_a, sHullVertex* p_b)
+inline sContact* AddEdgeContact(scColl* p_hits, sHullVertex* p_a, sHullVertex* p_b)
 {
 	if (p_hits->FindEdge(p_a, p_b) >= 0) {
 		return 0;
@@ -263,12 +261,12 @@ inline int sHullVertex::FUN_0050c9b0(sHullVertex* p_v0, sHullVertex* p_v1, float
 // FUNCTION: LEGORACERS2 0x50bc70
 int FUN_0050bc70(const scTriangle* p_tri, float* p_sphere, sHullVertex* p_v0, sHullVertex* p_v1, float* p_unused2, sHullVertex* p_unused3, float p_t, scColl* p_hits)
 {
-	sContact* rec = FUN_inline_AddEdge(p_hits, p_v0, p_v1);
+	sContact* rec = AddEdgeContact(p_hits, p_v0, p_v1);
 	if (rec == 0) {
 		return 0;
 	}
 
-	FUN_inline_SetTriangle(rec, p_tri);
+	SetTriangleFeature(rec, p_tri);
 
 	sHullVertex hit;
 	hit.FUN_0050c9b0(p_v0, p_v1, p_t);
@@ -409,7 +407,7 @@ sHullVertex* scTriangle::FUN_0050c390(float* p_dir) const
 	return best;
 }
 
-inline sContact* FUN_inline_AddEdgeOf(scColl* p_h, sHullVertex* p_a, sHullVertex* p_b, const scTriangle* p_tri)
+inline sContact* AddTriangleEdgeContact(scColl* p_h, sHullVertex* p_a, sHullVertex* p_b, const scTriangle* p_tri)
 {
 	int known = p_h->FindEdge(p_a, p_b);
 	if (p_tri == 0) {
@@ -502,7 +500,7 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 			rec->m_unk0x18 = axis;
 			float d = -depth;
 			rec->m_unk0x00.AddScaled(axis, d);
-			FUN_inline_SetTriangle(rec, this);
+			SetTriangleFeature(rec, this);
 			return 1;
 		}
 		break;
@@ -515,7 +513,7 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 		if (rec != 0) {
 			rec->m_unk0x00 = v->m_unk0x00;
 			rec->m_unk0x0c = axis;
-			// Flags written here, not through FUN_inline_SetTriangle: the inline's call boundary keeps the
+			// Flags written here, not through SetTriangleFeature: the inline's call boundary keeps the
 			// m_unk0x0c/m_unk0x18 copies in source order (xr68).
 			((sContactTri*) &rec->m_unk0x4a)->m_tri = 1;
 			((sContactTri*) &rec->m_unk0x4a)->m_index = this - pTrianglesArray;
@@ -547,7 +545,7 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 		int k = edge - axisIdx * 3;
 		sHullVertex* vb = m_verts[second[k]];
 		sHullVertex* va = m_verts[first[k]];
-		sContact* rec = FUN_inline_AddEdgeOf(&p_coll, vb, va, this);
+		sContact* rec = AddTriangleEdgeContact(&p_coll, vb, va, this);
 		if (rec != 0) {
 			Vector corner;
 			p_box.FindMax(*(const Vector*) &axis, (Vector*) &corner);
@@ -631,19 +629,13 @@ inline void scColl::DeletePlaneLinks(const scTriangle* p_tri)
 	for (corner = 0; corner < 3; corner++) {
 		int i = FUN_0050bc00(p_tri->m_verts[corner]);
 		if (i >= 0) {
-			FUN_inline_FreeVert(this, i);
+			FreeVertex(this, i);
 		}
 		i = FUN_0050bbd0(p_tri->m_verts[corner]);
 		if (i >= 0) {
 			FUN_0050bc30(i);
 		}
 	}
-}
-
-// The dot product in x, z, y order (file-local inline; 0x50cba0's face test).
-static inline float DotXZY(const Vector& p_a, const Vector& p_b)
-{
-	return (p_a.m_x * p_b.m_x + p_a.m_z * p_b.m_z) + p_a.m_y * p_b.m_y;
 }
 
 // The least penetration axis of the box and the triangle: returns the axis (pointing from the box
@@ -663,7 +655,7 @@ int scTriangle::FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p
 	for (i = 0; i < 4; i++, axis++) {
 		float sum = axis->m_max + axis->m_radius;
 		float diff = axis->m_radius - axis->m_min;
-		if (DotXZY(axis->m_axis, m_normal) > 0.0f) {
+		if (axis->m_axis.Dot(m_normal) > 0.0f) {
 			if (sum < p_depth - 0.01f) {
 				p_index = i;
 				p_depth = sum;

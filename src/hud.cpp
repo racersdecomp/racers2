@@ -931,7 +931,7 @@ int cHUD::UpdateObject(float p_time)
 }
 
 // Seconds on a lap clock (the fraction added to the whole seconds).
-inline float FUN_inline_ClockSeconds(const sLapClock* p_clock)
+inline float GetClockSeconds(const sLapClock* p_clock)
 {
 	return p_clock->m_frac + p_clock->m_sec;
 }
@@ -963,7 +963,7 @@ void cHUD::UpdateNetworkRaceResultsText()
 		m_texts[3 + i]->SetPosition(namePos, -1);
 		m_texts[3 + i]->SetLayer(4);
 		namePos.m_y += 0.05f;
-		cTimerText time(FUN_inline_ClockSeconds(&finisher->m_timer->m_total), 0x3a);
+		cTimerText time(GetClockSeconds(&finisher->m_timer->m_total), 0x3a);
 		m_texts[11 + i]->SetFont(*font);
 		m_texts[11 + i]->SetText((unsigned char*) time.m_text, 5, 0);
 		m_texts[11 + i]->SetPosition(timePos, -1);

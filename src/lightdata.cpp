@@ -18,7 +18,7 @@
 	}
 
 
-inline void sLightSlot::FUN_inline_SwitchOn()
+inline void sLightSlot::SwitchOn()
 {
 	IDirect3DDevice8* device = g_display.m_device;
 	device->LightEnable(m_id, 1);
@@ -153,7 +153,7 @@ int cDisplay::FUN_004bf0a0()
 		if (!(slot->m_flags & 1)) {
 			m_numLights = i + 1;
 			slot->SetFlags(1);
-			slot->FUN_inline_SwitchOn();
+			slot->SwitchOn();
 			slot->m_flags |= 2;
 			return slot->m_id;
 		}

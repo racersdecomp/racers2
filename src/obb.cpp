@@ -30,18 +30,13 @@ scOBox::scOBox()
 	m_half = zeroB;
 }
 
-static inline float BoxDot(const Vector& p_a, const Vector& p_b)
-{
-	return p_a.m_x * p_b.m_x + p_a.m_y * p_b.m_y + p_a.m_z * p_b.m_z;
-}
-
 // FUNCTION: LEGORACERS2 0x505370
 void scOBox::FUN_00505370(float* p_dir, float* p_out)
 {
 	Vector* dir = (Vector*) p_dir;
-	float proj0 = BoxDot(*dir, m_axis[0]);
-	float proj1 = BoxDot(*dir, m_axis[1]);
-	float proj2 = BoxDot(*dir, m_axis[2]);
+	float proj0 = dir->Dot(m_axis[0]);
+	float proj1 = dir->Dot(m_axis[1]);
+	float proj2 = dir->Dot(m_axis[2]);
 
 	if (proj0 < -0.05f) {
 		proj0 = m_half.m_x;
@@ -88,9 +83,9 @@ void scOBox::FUN_00505370(float* p_dir, float* p_out)
 void scOBox::FindMax(const Vector& p_dir, Vector* p_out) const
 {
 	const Vector* dir = &p_dir;
-	float proj0 = BoxDot(*dir, m_axis[0]);
-	float proj1 = BoxDot(*dir, m_axis[1]);
-	float proj2 = BoxDot(*dir, m_axis[2]);
+	float proj0 = dir->Dot(m_axis[0]);
+	float proj1 = dir->Dot(m_axis[1]);
+	float proj2 = dir->Dot(m_axis[2]);
 
 	if (proj0 < -0.05f) {
 		proj0 = -m_half.m_x;
@@ -134,7 +129,7 @@ void scOBox::FindMax(const Vector& p_dir, Vector* p_out) const
 }
 
 // The sign bit of a float (the original passes the float through a stack slot).
-inline unsigned int FUN_inline_SignBit(float p_value)
+inline unsigned int SignBit(float p_value)
 {
 	return *(unsigned int*) &p_value & 0x80000000;
 }
@@ -230,19 +225,19 @@ int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 		rel.m_y = 0.0f;
 		rel.m_z = 0.0f;
 		if (mask & 1) {
-			float s = FUN_inline_SignBit(dist[0]) ? radius - pen[0] : -(radius - pen[0]);
+			float s = SignBit(dist[0]) ? radius - pen[0] : -(radius - pen[0]);
 			vx = s * f[3];
 			rel.m_y = s * f[4];
 			rel.m_z = s * f[5];
 		}
 		if (mask & 2) {
-			float s = FUN_inline_SignBit(dist[1]) ? radius - pen[1] : -(radius - pen[1]);
+			float s = SignBit(dist[1]) ? radius - pen[1] : -(radius - pen[1]);
 			vx = s * f[6] + vx;
 			rel.m_y = s * f[7] + rel.m_y;
 			rel.m_z = s * f[8] + rel.m_z;
 		}
 		if (mask & 4) {
-			float s = FUN_inline_SignBit(dist[2]) ? radius - pen[2] : -(radius - pen[2]);
+			float s = SignBit(dist[2]) ? radius - pen[2] : -(radius - pen[2]);
 			vx = s * f[9] + vx;
 			rel.m_y = s * f[10] + rel.m_y;
 			rel.m_z = s * f[11] + rel.m_z;

@@ -245,16 +245,6 @@ void cCollisionObject::GetOBox(scOBox& p_box) const
 }
 
 
-inline int FUN_inline_IsLinked(const cCollisionObject* p_body)
-{
-	return p_body->m_unk0x3c.m_index != -1;
-}
-
-inline void FUN_inline_SetFixed(cCollisionObject* p_body)
-{
-	p_body->m_unk0x88 |= 0x80000000;
-}
-
 // Place the body: the box gets the rotation that takes the x axis to p_axis, the centre p_pos and
 // half extents (p_scale, 0, 0); the model bounds are recomputed and the body re-inserted.
 // FUNCTION: LEGORACERS2 0x4d8460
@@ -281,11 +271,11 @@ void cCollisionObject::SetupAsRay(const Vector& p_pos, const Vector& p_axis, flo
 	Vector tmp2;
 	m_model->m_bounds = sUnk0x4d7bc0Bounds(m_model->m_unk0x04.GetPmin(), m_model->m_unk0x04.GetPmax());
 
-	if (FUN_inline_IsLinked(this)) {
+	if (IsLinked()) {
 		Disable();
 		Enable();
 	}
 
-	FUN_inline_SetFixed(this);
+	SetFixed();
 }
 

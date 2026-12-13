@@ -284,18 +284,12 @@ struct sContactSide {
 	unsigned short Side : 1;
 };
 
-// Copies one hit contact into the contact buffer and marks on which side of the contact's plane the
-// tested point is. The buffer slot is re-indexed after the copy (the original reloads the count).
-static inline float ContactDot(const Vector& p_a, const Vector& p_b)
-{
-	return (p_a.m_z * p_b.m_z + p_a.m_y * p_b.m_y) + p_a.m_x * p_b.m_x;
-}
 static inline void StoreContact(scCollisionManager* p_buf, int& p_count, const sContact* p_src, const float* p_pos)
 {
 	p_buf->m_contacts[p_count] = *p_src;
 	sContact* c = &p_buf->m_contacts[p_count];
 	((sContactSide*) &c->m_unk0x4a)->Side =
-		ContactDot(*(const Vector*) p_pos, c->m_unk0x0c) > ContactDot(c->m_unk0x00, c->m_unk0x0c);
+		((const Vector*) p_pos)->Dot(c->m_unk0x0c) > c->m_unk0x00.Dot(c->m_unk0x0c);
 }
 
 // The same for the edge contacts, where the original's inline budget has run out and the contact's own
@@ -306,7 +300,7 @@ static inline void StoreContactCall(scCollisionManager* p_buf, int& p_count, con
 {
 	p_buf->m_contacts[p_count] = *p_src;
 	sContact* c = &p_buf->m_contacts[p_count];
-	float d = ContactDot(*(const Vector*) p_pos, c->m_unk0x0c);
+	float d = ((const Vector*) p_pos)->Dot(c->m_unk0x0c);
 	((sContactSide*) &p_buf->m_contacts[p_count].m_unk0x4a)->Side = d > FUN_inline_DotCut(c->m_unk0x00, c->m_unk0x0c);
 }
 
@@ -409,13 +403,6 @@ int scShape::Intersect(scSphere& p_sphere)
 	return result;
 }
 
-// Removes the contacts that start on the "in front" side (bit 0 set) and have another contact
-// behind them whose normal opposes theirs.
-static inline float NormalDot(const Vector& p_a, const Vector& p_b)
-{
-	return (p_a.m_z * p_b.m_z + p_b.m_x * p_a.m_x) + p_a.m_y * p_b.m_y;
-}
-
 // FUNCTION: LEGORACERS2 0x4f9cb0
 void scColl::RemoveSpuriousCollisions(sContact* p_contacts, int& p_count)
 {
@@ -426,7 +413,7 @@ void scColl::RemoveSpuriousCollisions(sContact* p_contacts, int& p_count)
 			int n = p_count;
 			for (int j = 0; j < n; j++) {
 				if (!(p_contacts[j].m_unk0x4a & 1)) {
-					float dot = NormalDot(normal, p_contacts[j].m_unk0x0c);
+					float dot = normal.Dot(p_contacts[j].m_unk0x0c);
 					if (dot < 0.0f) {
 						for (int k = i; k < p_count - 1; k++) {
 							p_contacts[k] = p_contacts[k + 1];

@@ -374,10 +374,10 @@ const wchar_t* cControllerConfig::FUN_00415570(sCtlConfig* p_config, int p_index
 // s_keyName). The function has external linkage (plain inline, not static): its static then lands
 // in the common block at the end of .bss (0x6ff400, right before cObjectList's frame timer guard),
 // like FUN_inline_GetFrameTimer's in objectlist.h.
-inline wchar_t* FUN_inline_KeyName(sMenuString* p_entry, int p_index, int p_type)
+inline wchar_t* GetKeyName(sMenuString* p_entry, int p_index, int p_type)
 {
 	// GLOBAL: LEGORACERS2 0x6ff400
-	// ?s_keyName@?1??FUN_inline_KeyName@@YAPAGPAUsMenuString@@HH@Z@4PAGA
+	// ?s_keyName@?1??GetKeyName@@YAPAGPAUsMenuString@@HH@Z@4PAGA
 	static wchar_t s_keyName[0x80];
 
 	wchar_t* text = 0;
@@ -419,10 +419,10 @@ wchar_t* cControllerConfig::GetUnicodeStringFromMapping(eDeviceType p_type, cons
 	int kind = p_binding.m_kind;
 	wchar_t* result = 0;
 	if (kind != 0) {
-		result = FUN_inline_KeyName(&g_axisLookupNames[kind - 1], kind - 1, 0);
+		result = GetKeyName(&g_axisLookupNames[kind - 1], kind - 1, 0);
 	}
 	else if (table != 0) {
-		result = FUN_inline_KeyName(&table[index], index, p_type);
+		result = GetKeyName(&table[index], index, p_type);
 	}
 
 	if (result != 0 && *result != 0) {
@@ -1135,7 +1135,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 	float widest = 0.0f;
 	int i;
 	for (i = 0; i < 16; i++) {
-		wchar_t* text = FUN_inline_KeyName(&JoypadLookupTable[i], i, m_config.m_mode);
+		wchar_t* text = GetKeyName(&JoypadLookupTable[i], i, m_config.m_mode);
 		if (*text != 0) {
 			measure->SetText(text, 0xc, 0);
 			float textWidth = measure->m_width;
@@ -1148,7 +1148,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 	sMenuString* keys = KeyboardLookupTable;
 	if (keys != 0) {
 		for (i = 0; i < 256; i++) {
-			wchar_t* text = FUN_inline_KeyName(&keys[i], i, 0);
+			wchar_t* text = GetKeyName(&keys[i], i, 0);
 			if (*text != 0) {
 				measure->SetText(text, 8, 0);
 				float textWidth = measure->m_width;
@@ -1160,7 +1160,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 	}
 
 	for (i = 0; i < 2; i++) {
-		wchar_t* text = FUN_inline_KeyName(&g_axisLookupNames[i], i, 0);
+		wchar_t* text = GetKeyName(&g_axisLookupNames[i], i, 0);
 		if (*text != 0) {
 			measure->SetText(text, 0xc, 0);
 			float textWidth = measure->m_width;

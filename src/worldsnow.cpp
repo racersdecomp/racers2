@@ -19,7 +19,7 @@
 
 
 // A flake colour: one intensity byte as alpha and grey (the original stores the alpha byte first, PS2 too).
-inline cBGRA FUN_inline_FlakeColour(unsigned char p_value)
+inline cBGRA FlakeColour(unsigned char p_value)
 {
 	cBGRA colour;
 	colour.m_alpha = p_value;
@@ -171,7 +171,7 @@ int cWorldSnow::Update()
 		}
 	}
 
-	cBGRA color = FUN_inline_FlakeColour((unsigned char) FloatToInt(m_intensity * 255.0f));
+	cBGRA color = FlakeColour((unsigned char) FloatToInt(m_intensity * 255.0f));
 
 	hi.m_x += 25.0f;
 	hi.m_y += 25.0f;
@@ -412,7 +412,7 @@ void cWorldSnow::FUN_0046e650(Vector* p_out)
 void cWorldSnow::SetupParticles()
 {
 	int pass;
-	cBGRA color = FUN_inline_FlakeColour((unsigned char) FloatToInt(m_intensity * 255.0f));
+	cBGRA color = FlakeColour((unsigned char) FloatToInt(m_intensity * 255.0f));
 
 	if (cOcclusionDeterminer::pOcclusionDeter != 0) {
 		m_outside = ((int*) cOcclusionDeterminer::pOcclusionDeter)[3] != 1;

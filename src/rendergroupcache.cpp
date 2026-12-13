@@ -140,7 +140,7 @@ void cRenderGroupCacheB::Render()
 }
 
 // Whether the instance's model has shadow data with a shadow mesh (cModel::m_shadow, m_unk0x04).
-inline int FUN_inline_HasShadow(cModel* p_model)
+inline int HasShadowMesh(cModel* p_model)
 {
 	if (p_model->m_shadow == 0) {
 		return 0;
@@ -159,7 +159,7 @@ void cRenderGroupCacheC::Render()
 				entry = *head;
 				do {
 					cRenderObject* inst = (cRenderObject*) entry->m_transform;
-					if (!FUN_inline_HasShadow(inst->m_pModel)) {
+					if (!HasShadowMesh(inst->m_pModel)) {
 						gpRenderer->RenderShadowTexture(*inst);
 					}
 
@@ -175,7 +175,7 @@ void cRenderGroupCacheC::Render()
 				do {
 					cRenderObject* inst = (cRenderObject*) entry->m_transform;
 					cModel* model = inst->m_pModel;
-					if (FUN_inline_HasShadow(model) == 1) {
+					if (HasShadowMesh(model) == 1) {
 						model->BuildShadowVolume(*inst);
 					}
 

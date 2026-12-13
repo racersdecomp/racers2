@@ -285,6 +285,33 @@ inline float SineLookup(int p_index)
 // A float's absolute value: the sign bit masked off an unsigned copy of the bits (fabs compiles to the fabs
 // instruction, the original masks a stored copy). The one shared copy for every unit (hst2 retired 16 file-local
 // twins); model.h's FUN_inline_Abs masks in place and compiles differently. No PS2 name (MW emits fabs.s).
+// Componentwise minimum / maximum into p_a (PS2 free header inlines, multidef in scShape.cpp; op64: were
+// occlusion.cpp's FUN_inline_Min3 / Max3).
+inline void GetMinVector(Vector& p_a, const Vector& p_b)
+{
+	if (p_a.m_x > p_b.m_x) {
+		p_a.m_x = p_b.m_x;
+	}
+	if (p_a.m_y > p_b.m_y) {
+		p_a.m_y = p_b.m_y;
+	}
+	if (p_a.m_z > p_b.m_z) {
+		p_a.m_z = p_b.m_z;
+	}
+}
+inline void GetMaxVector(Vector& p_a, const Vector& p_b)
+{
+	if (p_a.m_x < p_b.m_x) {
+		p_a.m_x = p_b.m_x;
+	}
+	if (p_a.m_y < p_b.m_y) {
+		p_a.m_y = p_b.m_y;
+	}
+	if (p_a.m_z < p_b.m_z) {
+		p_a.m_z = p_b.m_z;
+	}
+}
+
 inline float FUN_inline_AbsBits(float p_x)
 {
 	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
