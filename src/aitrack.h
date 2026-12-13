@@ -36,7 +36,7 @@ class cKillBox;
 
 // Description of a cKillSphere (the common head, then the sphere at 0x34).
 struct sKillSphereDesc {
-	unsigned int m_flags; // 0x00
+	cObjectControl m_flags; // 0x00
 	String24 m_name;       // 0x04
 	String24 m_parentName; // 0x1c
 	Vector m_pos;          // 0x34
@@ -45,7 +45,7 @@ struct sKillSphereDesc {
 
 // Description of a cKillBox.
 struct sKillBoxDesc {
-	unsigned int m_flags; // 0x00
+	cObjectControl m_flags; // 0x00
 	String24 m_name;       // 0x04
 	String24 m_parentName; // 0x1c
 	Vector m_pos;          // 0x34
@@ -64,7 +64,7 @@ public:
 		float r = p_desc->m_radius;
 		m_radius = r;
 		m_radiusSq = r * r;
-		m_group = (unsigned char) (p_desc->m_flags >> 5);
+		m_group = p_desc->m_flags.LayerNumber;
 	}
 
 	// FUNCTION: LEGORACERS2 0x45fa20 FOLDED
@@ -90,7 +90,7 @@ public:
 	{
 		m_pos = p_desc->m_pos;
 		m_size = p_desc->m_size;
-		m_group = (unsigned char) (p_desc->m_flags >> 5);
+		m_group = p_desc->m_flags.LayerNumber;
 	}
 
 	// FUNCTION: LEGORACERS2 0x4b6f30
@@ -142,9 +142,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b6df0
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		if ((((sObjectDesc*) p_desc)->m_flags & 4) != 4) {
-			((sObjectDesc*) p_desc)->m_flags |= 4;
-		}
+		((sObjectDesc*) p_desc)->m_flags.FUN_inline_SetFlag(4);
 
 		return new cKillSphere((sKillSphereDesc*) p_desc);
 	}
@@ -158,9 +156,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b6ea0
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		if ((((sObjectDesc*) p_desc)->m_flags & 4) != 4) {
-			((sObjectDesc*) p_desc)->m_flags |= 4;
-		}
+		((sObjectDesc*) p_desc)->m_flags.FUN_inline_SetFlag(4);
 
 		return new cKillBox((sKillBoxDesc*) p_desc);
 	}
@@ -193,7 +189,7 @@ struct sAIQuadRec {
 
 // Description of a cAISection (common head, then these from 0x34).
 struct sAISectionDesc {
-	unsigned int m_flags; // 0x00
+	cObjectControl m_flags; // 0x00
 	String24 m_name;       // 0x04
 	String24 m_parentName; // 0x1c
 	int m_index;          // 0x34 1-based index in the supervisor
@@ -207,7 +203,7 @@ struct sAISectionDesc {
 
 // Description of a cAIQuad.
 struct sAIQuadDesc {
-	unsigned int m_flags; // 0x00
+	cObjectControl m_flags; // 0x00
 	String24 m_name;       // 0x04
 	String24 m_parentName; // 0x1c
 	Vector m_corners[4];   // 0x34
@@ -354,7 +350,7 @@ public:
 	{
 		if (p_c < 2) {
 			sObjectDesc* desc = (sObjectDesc*) p_buffer;
-			sprintf(desc->m_name.m_name, "AI Supervisor Layer %i", (desc->m_flags >> 5) & 0xff);
+			sprintf(desc->m_name.m_name, "AI Supervisor Layer %i", desc->m_flags.LayerNumber);
 			return 1;
 		}
 
@@ -370,9 +366,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b6d20
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		if ((((sObjectDesc*) p_desc)->m_flags & 4) != 4) {
-			((sObjectDesc*) p_desc)->m_flags |= 4;
-		}
+		((sObjectDesc*) p_desc)->m_flags.FUN_inline_SetFlag(4);
 
 		return new cAISection((sObjectDesc*) p_desc);
 	}

@@ -59,9 +59,7 @@ cObjectFactory* g_unk0x549a78 = &g_mergedGeneralStaticFactory;
 // FUNCTION: LEGORACERS2 0x4a3e60
 cObject* cGeneralStaticFactory::MakeGameObj(int p_unused, void* p_desc)
 {
-	if ((((sObjectDesc*) p_desc)->m_flags & 4) != 4) {
-		((sObjectDesc*) p_desc)->m_flags |= 4;
-	}
+	((sObjectDesc*) p_desc)->m_flags.FUN_inline_SetFlag(4);
 
 	return new cGeneralStatic(9, (sObjectDesc*) p_desc);
 }

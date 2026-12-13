@@ -25,7 +25,7 @@ struct sObjectDesc {
 	unsigned int GetEditorSleepAll();
 	void FlipEditorSleepAll();
 
-	unsigned int m_flags;       // 0x00
+	cObjectControl m_flags;     // 0x00 PS2 State (the sInitCObject head)
 	String24 m_name;             // 0x04
 	String24 m_parentName;       // 0x1c
 	sPlacementDesc m_placement; // 0x34

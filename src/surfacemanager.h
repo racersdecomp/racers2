@@ -61,7 +61,7 @@ struct sSurfaceTable {
 
 // Description passed to the surface manager's factory: the generic header, then the table.
 struct sSurfaceManagerDesc {
-	unsigned int m_flags;   // 0x00
+	cObjectControl m_flags;   // 0x00
 	String24 m_name;         // 0x04
 	String24 m_parentName;   // 0x1c
 	sSurfaceTable m_table;  // 0x34

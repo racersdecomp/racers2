@@ -7,7 +7,7 @@
 
 // Description of a cSpinner (the type-specific part follows the common header of sObjectDesc).
 struct sSpinnerDesc {
-	unsigned int m_flags;   // 0x00
+	cObjectControl m_flags;   // 0x00
 	String24 m_name;         // 0x04
 	String24 m_parentName;   // 0x1c
 	Vector m_axis;           // 0x34 spin axis

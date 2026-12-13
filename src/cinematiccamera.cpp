@@ -177,8 +177,8 @@ extern char g_unk0x553888[]; // empty name
 // vector part goes through its own zero temporary (b49 a); the frame object is 0x54 bytes.
 struct sCinematicNullDesc {
 	sCinematicNullDesc(const String24& p_name, const String24& p_parent)
+		: m_flags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 	{
-		m_flags = 0;
 		*(String24*) m_name = p_name;
 		*(String24*) m_parentName = p_parent;
 		m_pos.m_x = 0;
@@ -191,7 +191,7 @@ struct sCinematicNullDesc {
 
 	sObjectDesc* Get() { return (sObjectDesc*) this; }
 
-	unsigned int m_flags;       // 0x00
+	cObjectControl m_flags;       // 0x00
 	char m_name[0x18];          // 0x04
 	char m_parentName[0x18];    // 0x1c
 	Vector m_pos;                // 0x34

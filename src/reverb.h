@@ -167,9 +167,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x43ced0
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		if ((((sObjectDesc*) p_desc)->m_flags & 4) != 4) {
-			((sObjectDesc*) p_desc)->m_flags |= 4;
-		}
+		((sObjectDesc*) p_desc)->m_flags.FUN_inline_SetFlag(4);
 
 		return new cReverbArea((sObjectDesc*) p_desc);
 	}

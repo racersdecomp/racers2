@@ -20,7 +20,7 @@ struct sVec4 {
 // Light object descriptions are read through the object description passed to the factories; only
 // the first 0x34 bytes are the common header. The names are guesses.
 struct sLightDesc {
-	unsigned int m_flags;   // 0x00
+	cObjectControl m_flags;   // 0x00
 	String24 m_name;         // 0x04
 	String24 m_parentName;   // 0x1c
 	sVec4 m_ambient;        // 0x34 (D3DLIGHT8 Ambient, see FUN_004beef0)
@@ -224,11 +224,11 @@ public:
 // 0x38 bytes (PS2 sInitAmbientLight: sInitCObject + cRGBA Colour).
 struct sAmbientLightDesc {
 	sAmbientLightDesc(const String24& p_name, const String24& p_parentName, cRGBA p_colour)
-		: m_flags(0), m_name(p_name), m_parentName(p_parentName), m_colour(p_colour)
+		: m_flags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), m_name(p_name), m_parentName(p_parentName), m_colour(p_colour)
 	{
 	}
 
-	unsigned int m_flags; // 0x00
+	cObjectControl m_flags; // 0x00
 	String24 m_name;       // 0x04
 	String24 m_parentName; // 0x1c
 	cRGBA m_colour;        // 0x34 (object 0x8c)

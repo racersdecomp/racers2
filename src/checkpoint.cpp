@@ -61,7 +61,7 @@ cCheckPoint::cCheckPoint(sCheckPointDesc& p_desc)
 		m_weight[i] = p_desc.m_weight[i];
 	}
 
-	unsigned char group = p_desc.m_flags >> 5;
+	unsigned char group = p_desc.m_flags.LayerNumber;
 	cLayerMask mask;
 	unsigned int fill = 0;
 	if (group == 0xfc) {

@@ -388,7 +388,7 @@ void cAISection::InitialiseObject()
 	}
 
 	if (!cApplication::GetApp()->IsEditor()) {
-		unsigned char group = (unsigned char) (desc->m_flags >> 5);
+		unsigned char group = desc->m_flags.LayerNumber;
 		cLayerMask mask;
 		unsigned int fill = 0;
 		if (group == 0xfc) {
