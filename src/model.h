@@ -375,4 +375,14 @@ public:
 extern cModelCache ModelTracker;
 
 
+// PS2 eGeometryDetail (cDetailLevel::Type).
+enum eGeometryDetail {
+	tGeometryFirstLevel = 0,
+	tGeometrySubdivisionDetail = 0,
+	tGeometryNormalDetail = 1,
+	tGeometryReducedDetail = 2,
+	tGeometrySortedDetail = 3,
+	tGeometryNumLevels = 4
+};
+
 #endif // MODEL_H

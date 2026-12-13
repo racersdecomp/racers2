@@ -81,7 +81,7 @@ int cDemoManager::StateActive(float p_dt)
 		desc.m_layer = 9;
 		desc.m_pos = sVec2(0.5f, 0.8f);
 		desc.m_scale = 0.5f;
-		desc.m_font = gTheGameManager.m_pFontManager->m_pFonts[1];
+		desc.m_font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle];
 		m_text = g_overlayManager.GetTextString(desc, -1);
 		m_text->SetText(0x2b, 9, 0);
 		m_text->SetVisibility(1);

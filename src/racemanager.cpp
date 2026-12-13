@@ -424,7 +424,7 @@ int cRaceManager::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x40c460
 void cCredits::InitText()
 {
-	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[3];
+	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal];
 
 	m_unk0x2d8 = sVec2(0.0f, 0.0f);
 	m_unk0x2e0 = sVec2(1.0f, 1.0f);

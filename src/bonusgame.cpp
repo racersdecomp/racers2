@@ -148,7 +148,7 @@ void cBonusGameManager::InitialiseObject()
 		m_pEndString = g_overlayManager.GetTextString(textDesc, -1);
 		sVec2 pos(0.5f, 0.5f);
 		m_pEndString->SetPosition(pos, -1);
-		m_pEndString->SetFont(*gTheGameManager.m_pFontManager->m_pFonts[1]);
+		m_pEndString->SetFont(*gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle]);
 
 		static sInitSoundEffect s_scoreDesc("BONUS_SCORE", "game data\\sounds\\common\\checkpt.vag", "noname");
 		static sInitSoundEffect s_guardDesc("BONUS_GUARD", "game data\\sounds\\weapons\\ststeal.vag", "noname");
@@ -619,7 +619,7 @@ void cBonusGameManager::InitScoreHUDItems()
 {
 	cHUDManager* hud = gTheGameManager.m_pHUDManager;
 	m_pScoreString->SetPosition(*hud->m_positions.GetHUDPosition(0x45), -1);
-	cFont* font = FUN_inline_FontHolder()->m_pFonts[3];
+	cFont* font = FUN_inline_FontHolder()->m_pFonts[FontHandleHUDNormal];
 	m_pScoreString->SetFont(*font);
 	m_pScoreString->SetLayer(4);
 	float* scale = (float*) hud->m_positions.GetHUDPosition(0x46);

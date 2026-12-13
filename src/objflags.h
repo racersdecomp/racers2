@@ -111,4 +111,26 @@ struct sInitCObject {
 	String24 m_parentName;   // 0x1c ParentName
 };
 
+// PS2 eMainObjType (eObjType::MainType).
+enum eMainObjType {
+	tUnknown = 0,
+	tWorld = 1,
+	tSkyBox = 2,
+	tCamera = 3,
+	tForcePoint = 4,
+	tForceUniJoint = 5,
+	tForceSpring = 6,
+	tGeneralM2 = 7,
+	tGeneralM1 = 8,
+	tGeneral = 9,
+	tGeneralP1 = 10,
+	tGeneralP2 = 11,
+	tGeneralP3 = 12,
+	tGeneralP4 = 13,
+	tForceContactControl = 14,
+	tViz = 15,
+	tObjectLastType = 16,
+	ForceDWord = 0xffffff
+};
+
 #endif // OBJFLAGS_H

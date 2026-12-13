@@ -80,7 +80,7 @@ const float g_unk0x53076c = 0.3f;
 
 // FUNCTION: LEGORACERS2 0x42dfa0
 cHUD::cHUD(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_hudState(7), m_timer(0), m_manager(*(cHUDManager**) &p_desc->m_placement),
+	: cObject(9, p_desc, 0), m_hudState(HUDStateInactive), m_timer(0), m_manager(*(cHUDManager**) &p_desc->m_placement),
 	  m_pRacer(0), m_pCPObjectInfo(0), m_pCamera(0), pCPArrow(0), m_arrowTimer(0), m_arrowMode(0), m_arrowCPIndex(0),
 	  m_rageValue(0), m_weaponTimer(0), m_weaponCountDownTimer(0), m_weaponTimerCount(0), m_pSFXPowerSpin(0), m_weaponMode(-1)
 {
@@ -142,7 +142,7 @@ void cHUD::InitialiseObject()
 	}
 
 	sTextStringProps textDesc;
-	textDesc.m_font = gTheGameManager.m_pFontManager->m_pFonts[3];
+	textDesc.m_font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal];
 	textDesc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 	int i;
 	for (i = 0; i < 0x11; i++) {
@@ -416,7 +416,7 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 	m_schmittTimer = 1.0f;
 	m_screenProjectionScaleX = 0.5f / tanf(m_pCamera->m_horizFOV * 0.5f);
 	m_screenProjectionScaleY = 0.5f / tanf(m_pCamera->m_vertFOV * 0.5f);
-	m_hudState = 0;
+	m_hudState = HUDStateOff;
 	m_timer = 0;
 	height = m_pRacer->m_unk0x190;
 	m_rageValue = height;
@@ -435,7 +435,7 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 void cHUD::EndHUD()
 {
 	ClearHUD();
-	m_hudState = 7;
+	m_hudState = HUDStateInactive;
 }
 
 // FUNCTION: LEGORACERS2 0x42f620
@@ -444,11 +444,11 @@ void cHUD::SetUpHUD()
 	int i;
 	float scale;
 	switch (m_hudState) {
-	case 4: {
+	case HUDStateFinished: {
 		if (m_manager->HUDMode != HUDModeRace || cGameManager::GetGameState() != tGSRace || gTheGameManager.m_pRaceManager->m_unk0x60 != 0) {
 			return;
 		}
-		cFont* font = gTheGameManager.m_pFontManager->m_pFonts[3];
+		cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal];
 		int place = m_pCPObjectInfo->GetRacePosition();
 		int placeText = place + 0x2b;
 		int message;
@@ -527,8 +527,8 @@ void cHUD::SetUpHUD()
 		}
 		break;
 	}
-	case 1: {
-			cFont* font = gTheGameManager.m_pFontManager->m_pFonts[3];
+	case HUDStateFadeUp: {
+			cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal];
 			m_texts[0]->SetFont(*font);
 			m_texts[0]->SetLayer(4);
 			m_texts[0]->SetText(0x20, 0, 0);
@@ -665,7 +665,7 @@ void cHUD::SetUpCarUpgrades()
 {
 	if (gpRaceData->m_adventureMode) {
 		cCarUpgradeAwards count = gTheGameManager.m_pStoryManager->m_medals;
-		cFont* font = gTheGameManager.m_pFontManager->m_pFonts[3];
+		cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal];
 		m_texts[1]->SetFont(*font);
 		m_texts[2]->SetFont(*font);
 		m_texts[3]->SetFont(*font);
@@ -762,7 +762,7 @@ int cHUD::UpdateObject(float p_time)
 	int result = 0;
 	int i;
 	switch (m_hudState) {
-	case 0: {
+	case HUDStateOff: {
 		cRaceManager* race = gTheGameManager.m_pRaceManager;
 		int show = 0;
 		if (cGameManager::GetGameState() != tGSRace) {
@@ -779,23 +779,23 @@ int cHUD::UpdateObject(float p_time)
 		if (show) {
 			m_timer = 0;
 			if (race != 0 && race->m_unk0x60 != 0) {
-				m_hudState = 6;
+				m_hudState = HUDStateReplay;
 			}
 			else {
-				m_hudState = 1;
+				m_hudState = HUDStateFadeUp;
 			}
 			SetUpHUD();
 		}
 		break;
 	}
-	case 1:
+	case HUDStateFadeUp:
 		m_timer = p_time + m_timer;
 		p_time = m_timer * g_unk0x56bc78;
 		if (p_time >= 1.0f) {
 			cGreenHudArrowThing* arrow = pCPArrow;
 			p_time = 1.0f;
 			m_timer = 0;
-			m_hudState = 2;
+			m_hudState = HUDStateStartRace;
 			if (arrow) {
 				FUN_inline_SetHidden(arrow, 1);
 			}
@@ -816,7 +816,7 @@ int cHUD::UpdateObject(float p_time)
 			}
 		}
 		break;
-	case 2:
+	case HUDStateStartRace:
 		m_timer = p_time + m_timer;
 		if (m_manager->HUDMode == HUDModeRace && cGameManager::GetGameState() == tGSRace) {
 			int state = gTheGameManager.m_pRaceManager->m_unk0x6c->m_state;
@@ -824,17 +824,17 @@ int cHUD::UpdateObject(float p_time)
 				UpdateCPArrow(p_time);
 			}
 			else if (state == 5) {
-				m_hudState = 3;
+				m_hudState = HUDStateNormal;
 				m_timer = 0;
 			}
 		}
 		else {
-			m_hudState = 3;
+			m_hudState = HUDStateNormal;
 			m_timer = 0;
 		}
 		result = 1;
 		break;
-	case 3:
+	case HUDStateNormal:
 		m_timer = p_time + m_timer;
 		if (m_manager->HUDMode == HUDModeRace && cGameManager::GetGameState() == tGSRace) {
 			int place = UpdateLap();
@@ -853,7 +853,7 @@ int cHUD::UpdateObject(float p_time)
 			}
 			else {
 				ClearHUD();
-				m_hudState = 4;
+				m_hudState = HUDStateFinished;
 				m_timer = 0;
 				SetUpHUD();
 			}
@@ -871,7 +871,7 @@ int cHUD::UpdateObject(float p_time)
 			}
 			else {
 				ClearHUD();
-				m_hudState = 4;
+				m_hudState = HUDStateFinished;
 			}
 		}
 		else if (cGameManager::GetGameState() == tGSBonus) {
@@ -888,7 +888,7 @@ int cHUD::UpdateObject(float p_time)
 		}
 		result = 1;
 		break;
-	case 6:
+	case HUDStateReplay:
 		if (m_manager->HUDMode != HUDModeRace) {
 			break;
 		}
@@ -896,7 +896,7 @@ int cHUD::UpdateObject(float p_time)
 			break;
 		}
 		ClearHUD();
-		m_hudState = 4;
+		m_hudState = HUDStateFinished;
 		m_timer = 0;
 		SetUpHUD();
 		for (i = 0; i < 0x11; i++) {
@@ -906,7 +906,7 @@ int cHUD::UpdateObject(float p_time)
 		}
 		result = 1;
 		break;
-	case 4:
+	case HUDStateFinished:
 		m_timer = p_time + m_timer;
 		if (m_manager->HUDMode == HUDModeRace) {
 			int done;
@@ -924,14 +924,14 @@ int cHUD::UpdateObject(float p_time)
 				done = gTheGameManager.m_pBattleManager->m_state == 6;
 			}
 			if (done) {
-				m_texts[2]->SetFont(*gTheGameManager.m_pFontManager->m_pFonts[3]);
+				m_texts[2]->SetFont(*gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal]);
 				m_texts[2]->SetText(0x2b, 1, 0);
 				cHUDManager* mgr = m_manager;
 				m_texts[2]->SetScale(mgr->m_positions.GetHUDPosition(0x39)->m_x);
 				cHUDManager* mgr2 = m_manager;
 				m_texts[2]->SetPosition(*mgr2->m_positions.GetHUDPosition(0x38), -1);
 				m_texts[2]->SetLayer(4);
-				m_hudState = 5;
+				m_hudState = HUDStateWaitForPress;
 				m_timer = 0;
 			}
 		}
@@ -956,7 +956,7 @@ void cHUD::UpdateNetworkRaceResultsText()
 	sVec2 namePos = *FUN_inline_HudPos(m_manager, 0x35);
 	sVec2 timePos = *FUN_inline_HudPos(m_manager, 0x37);
 	cCheckPointSupervisor* table = gTheGameManager.m_pRaceManager->m_unk0x64;
-	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[3];
+	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal];
 	// The matching racer and player persist across places (the original leaves them stale when nobody
 	// finished in a given place, and never initialises them - as here).
 	sHudRacer* finisher;
@@ -1088,7 +1088,7 @@ void cHUD::UpdateRecordLapDisplay(float p_time)
 					m_recordTime = best;
 					m_newRecordTimer = g_unk0x53075c;
 					cTextString* text = m_texts[14];
-					text->SetFont(*gTheGameManager.m_pFontManager->m_pFonts[3]);
+					text->SetFont(*gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal]);
 					text->SetLayer(4);
 					cHUDManager* m1 = m_manager;
 					text->SetScale(m1->m_positions.GetHUDPosition(0x26)->m_x);
@@ -1114,7 +1114,7 @@ void cHUD::UpdateRecordLapDisplay(float p_time)
 void cHUD::SetRecordText()
 {
 	if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
-		cFont* font = gTheGameManager.m_pFontManager->m_pFonts[3];
+		cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal];
 		m_texts[12]->SetFont(*font);
 		m_texts[13]->SetFont(*font);
 		m_texts[12]->SetLayer(4);
@@ -1928,7 +1928,7 @@ void cHUD::UpdateTarget()
 				sprintf(buffer, ": %d", place);
 				int id = GetSTNDTHTextID(place);
 				cTextString* text = m_texts[15];
-				text->SetFont(*gTheGameManager.m_pFontManager->m_pFonts[3]);
+				text->SetFont(*gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal]);
 				text->SetLayer(4);
 				cHUDManager* mgr = m_manager;
 				text->SetScale(mgr->m_positions.GetHUDPosition(0x30)->m_x);
@@ -2072,7 +2072,7 @@ void cHUDManager::ShutDownObject()
 void cHUDManager::GetHUDForRacer(cLegoRacer* p_car)
 {
 	for (int i = 0; i < m_count; i++) {
-		if (pHUDs[i]->m_hudState == 7) {
+		if (pHUDs[i]->m_hudState == HUDStateInactive) {
 			pHUDs[i]->StartHUD(p_car);
 			return;
 		}
@@ -2083,7 +2083,7 @@ void cHUDManager::GetHUDForRacer(cLegoRacer* p_car)
 void cHUDManager::ClearAllHUDs()
 {
 	for (int i = 0; i < m_count; i++) {
-		if (pHUDs[i]->m_hudState != 7) {
+		if (pHUDs[i]->m_hudState != HUDStateInactive) {
 			pHUDs[i]->EndHUD();
 		}
 	}
@@ -2107,7 +2107,7 @@ void cHUDManager::SetHUDArrowEnabled(cObject* p_car, int p_flag)
 void cHUDManager::NotifyBonusHasBeenAwarded()
 {
 	for (int i = 0; i < m_count; i++) {
-		if (pHUDs[i]->m_hudState != 7) {
+		if (pHUDs[i]->m_hudState != HUDStateInactive) {
 			pHUDs[i]->SetUpCarUpgrades();
 		}
 	}

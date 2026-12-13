@@ -1411,7 +1411,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 			if (p_item->m_values[dir] >= 0) {
 				if (m_texts[m_numTexts] == 0) {
 					sTextStringProps desc;
-					desc.m_font = gTheGameManager.m_pFontManager->m_pFonts[1];
+					desc.m_font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle];
 					desc.m_layer = 3;
 					m_texts[m_numTexts] = g_overlayManager.GetTextString(desc, -1);
 				}

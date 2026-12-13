@@ -148,6 +148,18 @@ inline void FUN_inline_SetArrowCamera(cGreenHudArrowThing* p_arrow, int p_visibl
 
 
 // The HUD object, one per player. SIZE 0x208.
+// PS2 eHUDState (cHUD::HudState).
+enum eHUDState {
+	HUDStateOff = 0,
+	HUDStateFadeUp = 1,
+	HUDStateStartRace = 2,
+	HUDStateNormal = 3,
+	HUDStateFinished = 4,
+	HUDStateWaitForPress = 5,
+	HUDStateReplay = 6,
+	HUDStateInactive = 7
+};
+
 // VTABLE: LEGORACERS2 0x530788
 class cHUD : public cObject {
 public:
@@ -185,7 +197,7 @@ public:
 	float FUN_004322a0(cLegoWeapon* p_weapon);  // 0x4322a0
 	int GetSTNDTHTextID(int p_a);         // 0x432e00
 
-	int m_hudState;              // 0x58 HUD type: 7 = hidden?
+	eHUDState m_hudState;        // 0x58 PS2 HudState
 	float m_timer;            // 0x5c time in the current state
 	class cHUDManager* m_manager; // 0x60
 	cLegoRacer* m_pRacer;         // 0x64 the car this HUD follows

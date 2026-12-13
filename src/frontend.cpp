@@ -240,8 +240,8 @@ void cMenuManager::ModeShutDown(int p_flag)
 void cMenuManager::FixUpFonts()
 {
 	cLegoFontManager* fonts = gTheGameManager.m_pFontManager;
-	cFont* largeFont = fonts->m_pFonts[2];
-	cFont* smallFont = fonts->m_pFonts[1];
+	cFont* largeFont = fonts->m_pFonts[FontHandleMenu];
+	cFont* smallFont = fonts->m_pFonts[FontHandleMenuTitle];
 	for (int i = 0; i < 14; i++) {
 		cFont* font = (i == 6) ? smallFont : largeFont;
 		if (m_texts[i]) {
@@ -271,7 +271,7 @@ void cMenuManager::DestroyMenuItems(int p_flag)
 // FUNCTION: LEGORACERS2 0x41c750
 void cMenuManager::CreateUbiquitousMenuItems()
 {
-	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[2];
+	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenu];
 	cMenuItem* page;
 
 	page = new cDial;
@@ -311,7 +311,7 @@ void cMenuManager::DestroyUbiquitousMenuItems()
 // FUNCTION: LEGORACERS2 0x41c890
 void cMenuManager::CreateSecondaryOnlyMenuItems()
 {
-	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[2];
+	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenu];
 	cMenuItem* page;
 	int i;
 

@@ -1770,11 +1770,11 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	m_pUniqueBlocksManager = new cLegoUniqueBlocks((sObjectDesc*) &bricks, (sUniqueBricksInit*) bricks.m_name0x60);
 	m_pUniqueBlocksManager->InitialiseObject();
 
-	m_pCarBuilder->Initialise(gTheGameManager.m_pFontManager->m_pFonts[1], p_world);
+	m_pCarBuilder->Initialise(gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle], p_world);
 	progress->FUN_00502a10(0.8f);
 	progress->Update(0);
 	if (p_world == -1) {
-		m_pCharacterBuilder->Initialise(gTheGameManager.m_pFontManager->m_pFonts[1]);
+		m_pCharacterBuilder->Initialise(gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle]);
 		progress->FUN_00502a10(0.9f);
 		progress->Update(0);
 		gTheGameManager.m_pOverlayTextureManager->FUN_00435b40(0);
@@ -2223,7 +2223,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 		else {
 			if (m_numAvailableScreenReses[0] == 0) {
 				sTextStringProps desc;
-				desc.m_font = gTheGameManager.m_pFontManager->m_pFonts[1];
+				desc.m_font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle];
 				desc.m_layer = 0xf;
 				m_numAvailableScreenReses[0] = (int) g_overlayManager.GetTextString(desc, -1);
 				m_numAvailableScreenReses[1] = (int) g_overlayManager.GetTextString(desc, -1);

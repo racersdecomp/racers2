@@ -7,6 +7,15 @@ struct cFont;
 // "game data\fonts\small_font.tga" / "normal_font.tga" and two variants derived from them), built
 // from the table at 0x53fa20. The class name is a guess. The mode argument of the load / release
 // functions selects which fonts: 0 = all four, 2 = only the last (index 1), else the first two.
+// PS2 eLegoFontHandle: index into cLegoFontManager::m_pFonts.
+enum eLegoFontHandle {
+	FontHandleTextBox = 0,
+	FontHandleMenuTitle = 1,
+	FontHandleMenu = 2,
+	FontHandleHUDNormal = 3,
+	MaxLegoFonts = 4
+};
+
 // SIZE 0x20 (PS2 DWARF: m_pFonts cFont*[4], m_FontCharOrderIndex int[4]). The Game Manager holds it at +0xcc
 // (gTheGameManager.m_pFontManager, PS2 pFontManager); index 0 is the screen printer's font, 1 the normal one, 2 the large one,
 // 3 the HUD's.
@@ -23,8 +32,8 @@ public:
 	void LoadFonts(eLegoFontMode p_mode); // create the selected fonts
 	void DestroyFonts(eLegoFontMode p_mode);          // release the selected fonts
 
-	cFont* m_pFonts[4];        // 0x00
-	int m_FontCharOrderIndex[4];           // 0x10 character set index of each font
+	cFont* m_pFonts[MaxLegoFonts];  // 0x00
+	int m_FontCharOrderIndex[MaxLegoFonts]; // 0x10 character set index of each font
 };
 
 #endif // FONTSET_H

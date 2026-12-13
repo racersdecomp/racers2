@@ -28,9 +28,15 @@ enum { c_flameTrailPoints = 16, c_flameTrails = 32 };
 
 // One trail.
 // SIZE 0x220
+// PS2 eFlameTrailStatus (sFlameTrail::Status).
+enum eFlameTrailStatus {
+	eFTS_Open = 1,
+	eFTS_Complete = 2
+};
+
 struct sRageFlameTrail {
 	sRageFlamePoint m_points[c_flameTrailPoints]; // 0x000
-	int m_state;                  // 0x200 1 = active
+	eFlameTrailStatus m_status;   // 0x200 PS2 Status
 	short m_count;                // 0x204 points in use
 	short m_unk0x206;             // 0x206
 	float m_unk0x208;             // 0x208
