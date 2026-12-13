@@ -29,6 +29,7 @@ extern const float g_unk0x533728;
 #include "random.h"
 #include "terrain.h"
 #include "memmanager.h"
+#include "textureuv.h"
 
 
 // Static initialisers: 0x48fd40 (2 pi, from maths.h), 0x48fd60 (NoName), 0x48fd80 / 0x48fdb0
@@ -73,17 +74,6 @@ struct sPickupColour : public sMaterialColourValue {
 		m_b = p_b;
 		m_a = p_a;
 	}
-};
-
-struct sPickupUv {
-	sPickupUv(float p_u, float p_v)
-	{
-		m_u = p_u;
-		m_v = p_v;
-	}
-
-	float m_u;
-	float m_v;
 };
 
 // FUNCTION: LEGORACERS2 0x48fdd0
@@ -546,11 +536,11 @@ void cWeaponPickupBandRenderer::Initialise()
 				normal = Vector(-c, 0.0f, (float) sin(angle));
 				vertices->SetVector(Vector(c * -0.95f, 0.15f, (float) sin(angle) * 0.95f));
 				vertices->SetNormal(normal);
-				vertices->SetTextureCoord(0, (float*) &sPickupUv(0.0f, v));
+				vertices->SetTextureCoord(0, (float*) &cTextureUV(0.0f, v));
 				vertices->SetNextVertex();
 				vertices->SetVector(Vector(c * -0.95f, -0.15f, (float) sin(angle) * 0.95f));
 				vertices->SetNormal(normal);
-				vertices->SetTextureCoord(0, (float*) &sPickupUv(1.0f, v));
+				vertices->SetTextureCoord(0, (float*) &cTextureUV(1.0f, v));
 				vertices->SetNextVertex();
 				v = vStep + v;
 				angle = angleStep + angle;

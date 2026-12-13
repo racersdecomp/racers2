@@ -14,6 +14,7 @@
 #include "stubs.h"
 #include "window.h"
 #include "secondaryfxmanager.h"
+#include "textureuv.h"
 
 #include <new>
 #include <string.h>
@@ -184,21 +185,16 @@ cBGRA* cD3DVertexBuffer::GetColour(int p_index)
 }
 
 // One texture coordinate pair of a vertex (8 bytes per set).
-struct sVertexTexCoord {
-	float m_u;
-	float m_v;
-};
-
 // FUNCTION: LEGORACERS2 0x4ab6d0
 float* cD3DVertexBuffer::GetTextureCoord(int p_set)
 {
-	return (float*) ((sVertexTexCoord*) GetTextureCoords() + p_set);
+	return (float*) ((cTextureUV*) GetTextureCoords() + p_set);
 }
 
 // FUNCTION: LEGORACERS2 0x4ab6f0
 float* cD3DVertexBuffer::GetTextureCoord(int p_index, int p_set)
 {
-	return (float*) ((sVertexTexCoord*) GetTextureCoords(p_index) + p_set);
+	return (float*) ((cTextureUV*) GetTextureCoords(p_index) + p_set);
 }
 
 // FUNCTION: LEGORACERS2 0x4ab710
@@ -258,13 +254,13 @@ void cD3DVertexBuffer::SetColour(int p_index, const cBGRA& p_colour)
 // FUNCTION: LEGORACERS2 0x4ab7f0
 void cD3DVertexBuffer::SetTextureCoord(int p_set, const float* p_src)
 {
-	((sVertexTexCoord*) GetTextureCoords())[p_set] = *(const sVertexTexCoord*) p_src;
+	((cTextureUV*) GetTextureCoords())[p_set] = *(const cTextureUV*) p_src;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab820
 void cD3DVertexBuffer::SetTextureCoord(int p_index, int p_set, const float* p_src)
 {
-	((sVertexTexCoord*) GetTextureCoords(p_index))[p_set] = *(const sVertexTexCoord*) p_src;
+	((cTextureUV*) GetTextureCoords(p_index))[p_set] = *(const cTextureUV*) p_src;
 }
 
 // 0x4ab850 returns the dword at +0x18 (shared by cD3DVertexBuffer::GetVertexSize and

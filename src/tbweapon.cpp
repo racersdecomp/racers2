@@ -13,6 +13,7 @@
 #include "camera.h"
 #include "random.h"
 #include "soundmanager.h"
+#include "textureuv.h"
 
 #include <math.h>
 
@@ -420,7 +421,7 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 				vb->SetVector(&pos);
 				pos.Normalise();
 				vb->SetNormal(&pos);
-				sTBUV uv;
+				cTextureUV uv;
 				uv.m_u = u;
 				uv.m_v = v;
 				vb->SetTextureCoord(0, &uv);

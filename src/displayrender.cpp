@@ -8,6 +8,7 @@
 #include "particle.h" // cParticle (RenderParticle / RenderParticleSetup)
 #include "spriteclip.h" // FUN_004fb880
 #include "window.h"
+#include "textureuv.h"
 
 #include <math.h>
 #include <string.h>
@@ -1125,11 +1126,6 @@ void cDisplay::CreateBumpMapDirections(cRenderGroup& p_group)
 }
 
 // Texture coordinates copied as one block.
-struct sUVPair {
-	float m_u;
-	float m_v;
-};
-
 // FUNCTION: LEGORACERS2 0x4de990
 void cDisplay::FUN_004de990(cRenderGroup* p_call)
 {
@@ -1236,7 +1232,7 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 				float* b = vectors;
 				vectors += 3;
 				float t = dir.Dot(*(Vector*) b);
-				sUVPair uv = *(sUVPair*) source->GetTextureCoord(baseSet);
+				cTextureUV uv = *(cTextureUV*) source->GetTextureCoord(baseSet);
 				float du = s * scaleU;
 				uv.m_u = du + uv.m_u;
 				uv.m_v = t * scaleV + uv.m_v;

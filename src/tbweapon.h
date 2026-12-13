@@ -3,6 +3,7 @@
 
 #include "weapon.h"
 #include "effectsmanager.h"
+#include "textureuv.h"
 
 class cSoundVoice;
 
@@ -14,11 +15,6 @@ class cSoundVoice;
 // caller. Names are guesses.
 
 // Texture coordinate pair.
-struct sTBUV {
-	float m_u;
-	float m_v;
-};
-
 // The vertex buffer (cRenderGroup::m_unk0x0c) with the slots this unit uses (cVertexBuffer stops at 0x58).
 class cTBVertexBuffer {
 public:
@@ -58,7 +54,7 @@ public:
 	virtual void VTable0x84() = 0;
 	virtual void VTable0x88() = 0;
 	virtual void VTable0x8c() = 0;
-	virtual void SetTextureCoord(int p_set, const sTBUV* p_uv) = 0; // set a texture coordinate pair
+	virtual void SetTextureCoord(int p_set, const cTextureUV* p_uv) = 0; // set a texture coordinate pair
 };
 
 // cMobilePhysics (the part at +0x58 of a cGeneralMobile) with the method this unit calls.
