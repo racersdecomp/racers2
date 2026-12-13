@@ -50,9 +50,7 @@ void cObjectList::MoveAllObjects(float p_time)
 			if (body && body->IsMobile(0)) {
 				if (body->m_delayedSleep) {
 					cObjectControl* flags = &body->m_owner->m_flags;
-					if ((flags->FUN_inline_Bits() & 2) != 2) {
-						flags->FUN_inline_Or(2);
-					}
+					flags->SetPhysicsSleep(1);
 					body->m_delayedSleep = 0;
 				}
 				if (FUN_inline_ObjectFrozen(&object->m_flags)) {
@@ -60,9 +58,7 @@ void cObjectList::MoveAllObjects(float p_time)
 				}
 				if (body->m_delayedWakeup) {
 					cObjectControl* flags = &body->m_owner->m_flags;
-					if (flags->FUN_inline_Bits() & 2) {
-						flags->FUN_inline_SetMask(~2, 0);
-					}
+					flags->SetPhysicsSleep(0);
 					body->m_delayedWakeup = 0;
 				}
 			}
@@ -280,8 +276,8 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 					a->m_l.m_z = bodyA.m_unk0x20.m_z + a->m_l.m_z;
 					a->UpdateVelAndw();
 
-					a->m_owner->m_flags.FUN_inline_ClearFlag(2);
-					b->m_owner->m_flags.FUN_inline_ClearFlag(2);
+					a->m_owner->m_flags.SetPhysicsSleep(0);
+					b->m_owner->m_flags.SetPhysicsSleep(0);
 				}
 			}
 		}

@@ -57,7 +57,7 @@ cCinematicDirector* cCinematicDirector::Instance()
 	if (!cCinematicDirector::m_pInstance) {
 		cCinematicDirector::m_pInstance = new cCinematicDirector;
 		cCinematicDirector::m_pInstance->InitialiseObject();
-		cCinematicDirector::m_pInstance->m_flags.NoAutoDelete = 1;
+		cCinematicDirector::m_pInstance->m_flags.SetNoAutoDelete(1);
 	}
 
 	return cCinematicDirector::m_pInstance;
@@ -76,7 +76,7 @@ void cCinematicDirector::Delete()
 // FUNCTION: LEGORACERS2 0x45baa0
 void cCinematicDirector::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		m_viewportState->m_unk0x000 = new cCinematicGameInterfaceLR2;
 		m_viewportState->m_unk0x000->InitGameInterface();
 		cCinematicOperator::m_pGame = m_viewportState->m_unk0x000;
@@ -127,17 +127,13 @@ void cCinematicDirector::SetViewportState(int p_slot, int p_mode)
 		slot->m_unk0x00 = p_mode;
 		if (!p_mode) {
 			cObjectControl& flags = slot->m_unk0x04->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-			if (flags.FUN_inline_Bits() & 4) {
-				flags.FUN_inline_SetMask(~4, 0);
-			}
+			flags.SetUpdateSleep(0);
 			FUN_inline_SetUnk0x1a4(slot->m_unk0x04, slot->m_unk0x0c);
 		}
 		else {
 			cObjectControl& flags = slot->m_unk0x04->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			slot->m_unk0x0c = 100.0f;
-			if ((flags.FUN_inline_Bits() & 4) != 4) {
-				flags.FUN_inline_Or(4);
-			}
+			flags.SetUpdateSleep(1);
 			slot->m_entry = cCinematicOperator::m_ClearShot;
 			slot->m_entry.m_unk0x00 = 0;
 			slot->m_unk0x90 = 1;

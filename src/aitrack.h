@@ -142,7 +142,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b6df0
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sObjectDesc*) p_desc)->m_flags.FUN_inline_SetFlag(4);
+		((sObjectDesc*) p_desc)->m_flags.SetUpdateSleep(1);
 
 		return new cKillSphere((sKillSphereDesc*) p_desc);
 	}
@@ -156,7 +156,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b6ea0
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sObjectDesc*) p_desc)->m_flags.FUN_inline_SetFlag(4);
+		((sObjectDesc*) p_desc)->m_flags.SetUpdateSleep(1);
 
 		return new cKillBox((sKillBoxDesc*) p_desc);
 	}
@@ -366,7 +366,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b6d20
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sObjectDesc*) p_desc)->m_flags.FUN_inline_SetFlag(4);
+		((sObjectDesc*) p_desc)->m_flags.SetUpdateSleep(1);
 
 		return new cAISection((sObjectDesc*) p_desc);
 	}

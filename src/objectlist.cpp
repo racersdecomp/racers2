@@ -78,9 +78,7 @@ cObject::cObject(cTypeId p_type, sObjectDesc* p_desc, cAtomPhysics* p_unk0x54)
 		m_parentName = p_desc->m_parentName;
 	}
 
-	if ((m_flags.FUN_inline_Bits() & 1) != 1) {
-		m_flags.FUN_inline_SetBits((m_flags.FUN_inline_Bits() & ~1) ^ 1);
-	}
+	m_flags.SetNeedsIniting(1);
 
 	cObjectList::GetpObjList()->AddObjectToList(this);
 }
@@ -104,7 +102,7 @@ void cObject::InitialiseObject()
 	ObjectsNeedOccluding = 1;
 
 	int first = 1;
-	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0x800000) {
+	if (m_flags.GetMemAlloced() == 1) {
 		m_flags = m_savedFlags;
 		first = 0;
 	}
@@ -137,7 +135,7 @@ void cObject::InitialiseObject()
 	}
 
 	m_flags.MemAlloced = 1;
-	m_flags.FUN_inline_ClearFlag(1);
+	m_flags.SetNeedsIniting(0);
 }
 
 // FUNCTION: LEGORACERS2 0x4a2fe0
@@ -386,7 +384,7 @@ void cObjectList::InitialiseAllObjects()
 
 	for (unsigned int i = 0; i < NumOfWorldObjects; i++) {
 		cObject* object = MainpObjectList[i];
-		if (object->m_flags.FUN_inline_Bits() & 1) {
+		if (object->m_flags.GetNeedsIniting()) {
 			cApplication::GetApp()->DisplayStatus(&object->m_name);
 			object->InitialiseObject();
 		}
@@ -412,23 +410,21 @@ void cObjectList::ReInitialiseAllObjects()
 		if (object->ReInitialisable()) {
 			cObjectControl& flags = object->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			int ok = 1;
-			if (flags.FUN_inline_Bits() & 1) {
+			if (flags.GetNeedsIniting()) {
 				ok = 0;
 			}
-			if (!(flags.FUN_inline_Bits() & 0x800000)) {
+			if (!(flags.GetMemAlloced())) {
 				ok = 0;
 			}
-			if (!(flags.FUN_inline_Bits() & 0x400000) && ok) {
-				if ((object->m_flags.FUN_inline_Bits() & 1) != 1) {
-					object->m_flags.FUN_inline_SetBits((object->m_flags.FUN_inline_Bits() & ~1) ^ 1);
-				}
+			if (!(flags.GetNoAutoDelete()) && ok) {
+				object->m_flags.SetNeedsIniting(1);
 			}
 		}
 	}
 
 	for (i = 0; i < NumOfWorldObjects; i++) {
 		cObject* object = MainpObjectList[i];
-		if ((object->m_flags.FUN_inline_Bits() & 1) && object->ReInitialisable()) {
+		if ((object->m_flags.GetNeedsIniting()) && object->ReInitialisable()) {
 			cApplication::GetApp()->DisplayStatus(&object->m_name);
 			object->InitialiseObject();
 		}
@@ -442,7 +438,7 @@ void cObjectList::UpdateAllObjects(float p_time)
 	unsigned int count = NumOfWorldObjects;
 
 	for (unsigned int i = 0; i < count; i++) {
-		if (!(((list[i]->m_flags.FUN_inline_Bits() >> 2) & 4) | (list[i]->m_flags.FUN_inline_Bits() & 4))) {
+		if (!(list[i]->m_flags.EditorSleepAll | list[i]->m_flags.GetUpdateSleep())) {
 			list[i]->UpdateObject(p_time);
 		}
 	}
@@ -457,7 +453,7 @@ void cObjectList::ShutDownAllObjects()
 		cObject* object = MainpObjectList[i];
 		unsigned int count = NumOfWorldObjects;
 
-		if (!(object->m_flags.FUN_inline_Bits() & 0x400000)) {
+		if (!(object->m_flags.GetNoAutoDelete())) {
 			object->ShutDownObject();
 		}
 

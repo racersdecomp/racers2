@@ -154,11 +154,11 @@ void cObjectList::MoveRenderObjectsToSubFrame(float p_dt)
 		cObject* object = *list;
 		cUnk0x54View* phys = (cUnk0x54View*) object->m_pPhysicsObject;
 
-		if (phys && !(((object->m_flags.FUN_inline_Bits() >> 1) & 8) | (object->m_flags.FUN_inline_Bits() & 8))) {
+		if (phys && !(object->m_flags.EditorSleepAll | object->m_flags.GetRenderSleep())) {
 			phys->GetOldPQ(&pos, &rot);
 
-			if (object->m_flags.FUN_inline_Bits() & 0x2000000) {
-				object->m_flags.FUN_inline_ClearFlag(0x2000000);
+			if (object->m_flags.GetNoRenderInterp()) {
+				object->m_flags.SetNoRenderInterp(0);
 
 				object->StoreSubFrameState(*phys->GetPos(), *phys->GetRot());
 				phys->StoreOldPQ();
@@ -282,7 +282,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 					cObject* firstObject;
 					for (; drawn < count; drawn++) {
 						firstObject = MainpObjectList[drawn];
-						if (!(((firstObject->m_flags.FUN_inline_Bits() >> 1) & 8) | (firstObject->m_flags.FUN_inline_Bits() & 8)) && firstObject->m_pRenderObject != 0) {
+						if (!(firstObject->m_flags.EditorSleepAll | firstObject->m_flags.GetRenderSleep()) && firstObject->m_pRenderObject != 0) {
 							break;
 						}
 					}
@@ -309,7 +309,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 				end = &MainpObjectList[count];
 				do {
 					cObject* drawable = *list;
-					if (!(((drawable->m_flags.FUN_inline_Bits() >> 1) & 8) | (drawable->m_flags.FUN_inline_Bits() & 8))) {
+					if (!(drawable->m_flags.EditorSleepAll | drawable->m_flags.GetRenderSleep())) {
 						drawable->Render();
 					}
 
@@ -418,7 +418,7 @@ int cObjectList::GetNumWorldCameras()
 			break;
 		}
 
-		if (!(object->m_flags.FUN_inline_Bits() & 1) && ((sUnk0x1cc*) object)->m_unk0x1cc) {
+		if (!(object->m_flags.GetNeedsIniting()) && ((sUnk0x1cc*) object)->m_unk0x1cc) {
 			n++;
 		}
 	}
@@ -441,7 +441,7 @@ cObject* cObjectList::GetWorldCamera(int p_index)
 			break;
 		}
 
-		if (!(object->m_flags.FUN_inline_Bits() & 1) && ((sUnk0x1cc*) object)->m_unk0x1cc) {
+		if (!(object->m_flags.GetNeedsIniting()) && ((sUnk0x1cc*) object)->m_unk0x1cc) {
 			if (n == p_index) {
 				return object;
 			}

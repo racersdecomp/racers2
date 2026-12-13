@@ -85,10 +85,10 @@ int cLegoMechRacer::GetObjectSize()
 void cLegoMechRacer::InitialiseObject()
 {
 	int created = 0;
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		created = 1;
 		m_unk0x1f4 = new cMechBody((sSkeletonDesc*) &g_unk0x56e2a0);
-		m_unk0x1f4->m_flags.NoAutoDelete = 1;
+		m_unk0x1f4->m_flags.SetNoAutoDelete(1);
 		m_unk0x1f4->m_unk0x39c = this;
 		SetupFootsteps();
 	}
@@ -103,7 +103,7 @@ void cLegoMechRacer::InitialiseObject()
 	}
 
 	cObjectControl& flags = m_unk0x1f4->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	flags.FUN_inline_SetMask(0xffe0dfff, 0xc000);
+	flags.SetAIData(6);
 	FUN_004b9850(m_unk0x1f4->cMobilePhysics::GetCollisionObject());
 	m_unk0x90 = g_unk0x542af0;
 	m_unk0x1f8 = m_unk0x1f4->m_unk0x1e4;

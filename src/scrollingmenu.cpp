@@ -1201,7 +1201,7 @@ void cScrollingMenu::InitIconObjects()
 			*object = new cGeneralStatic(9, (sObjectDesc*) &desc);
 			(*object)->InitialiseObject();
 			cObjectControl& flags = (*object)->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-			flags.FUN_inline_Or(0x400000);
+			flags.SetNoAutoDelete(1);
 			object++;
 		}
 		m_unk0x1ebc = ((int*) m_objects[0]->m_pRenderObject)[2];

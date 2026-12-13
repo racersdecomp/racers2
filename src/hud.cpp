@@ -122,11 +122,11 @@ void cHUD::InitialiseObject()
 			sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24(name), &String24(g_unk0x553888)),
 			sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 			"game data\\HUD\\3D arrow\\3d arrow.md2", 0, 0, 0);
-		desc.m_head.m_flags.AIData = 1; // PS2: AIData = 1, a bitfield store into the built head
+		desc.m_head.m_flags.SetAIData(1); // PS2: AIData = 1, a bitfield store into the built head
 		pCPArrow = new cGreenHudArrowThing(9, (sGeneralMobileDesc*) &desc);
 		pCPArrow->InitialiseObject();
 		cObjectControl& flags = pCPArrow->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		flags.NoAutoDelete = 1;
+		flags.SetNoAutoDelete(1);
 	}
 
 	sTextStringProps textDesc;
@@ -416,7 +416,7 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 		m_newRecordTimer = -1.0f;
 	}
 	m_weaponMode = -1;
-	m_flags.FUN_inline_ClearFlag(4);
+	m_flags.SetUpdateSleep(0);
 }
 
 // FUNCTION: LEGORACERS2 0x42f600
@@ -2041,7 +2041,7 @@ void cHUDManager::InitialiseObject()
 		pHUDs[i] = hud;
 		hud->InitialiseObject();
 		cObjectControl& flags = pHUDs[i]->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		flags.NoAutoDelete = 1;
+		flags.SetNoAutoDelete(1);
 	}
 }
 

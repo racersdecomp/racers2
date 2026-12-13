@@ -97,7 +97,7 @@ void cRaceManager::InitialiseObject()
 	m_unk0x6c = new cStartOfRace((sObjectDesc*) &desc);
 	m_unk0x6c->InitialiseObject();
 	cObjectControl& flags = m_unk0x6c->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	flags.NoAutoDelete = 1;
+	flags.SetNoAutoDelete(1);
 }
 
 // FUNCTION: LEGORACERS2 0x40baf0

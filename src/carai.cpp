@@ -148,7 +148,7 @@ void cCarAIObject::InitialiseObject()
 // An object is a car when the type byte in its flags is 3.
 static inline int IsCar(cObject* p_object)
 {
-	return (char) (p_object->m_flags.FUN_inline_Bits() >> 13) == 3;
+	return (char) p_object->m_flags.GetAIData() == 3;
 }
 
 // The AI object that drives a car (cars of the player have it directly, others through +0x39c).
@@ -902,7 +902,7 @@ void cCarAIObject::ExaminePerception()
 		found = 0;
 		for (int i = 0; i < m_nearCount;) {
 			cAtomPhysics* body = m_near[i].m_body;
-			char type = (char) (body->m_owner->m_flags.FUN_inline_Bits() >> 13);
+			char type = (char) body->m_owner->m_flags.GetAIData();
 			m_target = body;
 			if (type == PerceptPriority[j]) {
 				switch (type) {
@@ -1507,7 +1507,7 @@ void cCarAIObject::UseThunderball(int p_flag)
 		sAINear* entry = m_near;
 		int n = m_nearCount;
 		do {
-			if ((char) (entry->m_body->m_owner->m_flags.FUN_inline_Bits() >> 13) == 3) {
+			if ((char) entry->m_body->m_owner->m_flags.GetAIData() == 3) {
 				if (entry->m_dist < k_unk0x5320b0) {
 					near2 = near2 + 1.0f;
 				}
@@ -1565,7 +1565,7 @@ void cCarAIObject::UseStealth(int p_flag)
 	int i = 0;
 	if (0 < n) {
 		do {
-			unsigned int type = (m_near[i].m_body->m_owner->m_flags.FUN_inline_Bits() >> 13) & 0xff;
+			unsigned int type = m_near[i].m_body->m_owner->m_flags.GetAIData() & 0xff;
 			if (type == 3 || type == 4) {
 				m_input.SetBit3(1);
 				n = m_nearCount;
@@ -1684,7 +1684,7 @@ void cCarAIObject::StandardProjectileUsage()
 // FUNCTION: LEGORACERS2 0x459460
 void cCarAIObject::MrHatesHatesYouAll()
 {
-	if ((char) (m_car->m_flags.FUN_inline_Bits() >> 13) == 3) {
+	if ((char) m_car->m_flags.GetAIData() == 3) {
 		sCarAIEventRecord rec;
 		rec.m_unk0x00 = ((cLegoCar*) m_car)->m_unk0x1bc;
 		rec.m_unk0x04 = 8;

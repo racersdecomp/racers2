@@ -90,7 +90,7 @@ int cCheckPoint::GetObjectSize()
 void cCheckPoint::InitialiseObject()
 {
 	cGeneralStatic::InitialiseObject();
-	m_flags.FUN_inline_SetMask(0xffe0bfff, 0xa000);
+	m_flags.SetAIData(5);
 	cModel* model = m_pRenderObject->m_pModel;
 	m_model = model;
 	m_activeModel = model;
@@ -202,10 +202,10 @@ cCheckPointSupervisor::~cCheckPointSupervisor()
 // FUNCTION: LEGORACERS2 0x4bc050
 void cCheckPointSupervisor::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000) && !cApplication::GetApp()->IsEditor()) {
+	if (!(m_flags.GetMemAlloced()) && !cApplication::GetApp()->IsEditor()) {
 		sInitCObject desc(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Lap Timer Manager"), &String24(g_unk0x553888));
 		m_lapTimer = new cLapTimerManager((sObjectDesc*) &desc);
-		m_lapTimer->m_flags.NoAutoDelete = 1;
+		m_lapTimer->m_flags.SetNoAutoDelete(1);
 	}
 
 	cObject::InitialiseObject();

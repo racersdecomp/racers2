@@ -285,7 +285,7 @@ struct sSlLightDesc {
 // FUNCTION: LEGORACERS2 0x40f3d0
 void cStartLightsManager::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		m_unk0xb0 = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", 0, -1, 1, 1);
 
 		sInitCObject head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Start Light Source"), &String24(g_unk0x553888));
@@ -312,13 +312,13 @@ void cStartLightsManager::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x40f740
 void cPointLight::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		CreateLight();
 	}
 
 	cObject::InitialiseObject();
 	SetLightInfo();
-	SwitchLight(!((m_flags.FUN_inline_Bits() & 8) | ((m_flags.FUN_inline_Bits() >> 1) & 8)));
+	SwitchLight(!(m_flags.GetRenderSleep() | m_flags.EditorSleepAll));
 }
 
 // FUNCTION: LEGORACERS2 0x40f790
@@ -621,7 +621,7 @@ cStartOfRace::~cStartOfRace()
 // FUNCTION: LEGORACERS2 0x4103c0
 void cStartOfRace::InitialiseObject()
 {
-	if (!(m_flags.FUN_inline_Bits() & 0x800000)) {
+	if (!(m_flags.GetMemAlloced())) {
 		sInitCObject head(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Start Lights Manager"), &String24(g_unk0x553888));
 		sInitCObject desc = head;
 		m_lights = new cStartLightsManager((sObjectDesc*) &desc);
@@ -630,7 +630,7 @@ void cStartOfRace::InitialiseObject()
 	cObject::InitialiseObject();
 	m_lights->InitialiseObject();
 	cObjectControl& flags = m_lights->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	flags.NoAutoDelete = 1;
+	flags.SetNoAutoDelete(1);
 }
 
 // FUNCTION: LEGORACERS2 0x410470

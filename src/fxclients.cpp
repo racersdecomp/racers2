@@ -522,16 +522,14 @@ void cExplosionSmokingDebris::Reinitialise()
 	}
 
 	cObjectControl* flags = &m_host->m_flags;
-	if ((flags->FUN_inline_Bits() & 1) != 1) {
-		flags->FUN_inline_SetBits((flags->FUN_inline_Bits() & 0xfffffffe) ^ 1);
-	}
+	flags->SetNeedsIniting(1);
 
 	m_host->InitialiseObject();
 	cBoulderObject* host = m_host;
 	host->m_unk0x180 = 0;
 	host->m_unk0x184 = 0;
 	flags = &m_host->m_flags;
-	flags->FUN_inline_SetBits(flags->FUN_inline_Bits() | 0x400000);
+	flags->SetNoAutoDelete(1);
 	ToggleDebrisObject(0);
 }
 
@@ -862,21 +860,10 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 {
 	cBoulderObject* host = m_host;
 	cCollisionObject* id = host->GetCollisionObject();
-	unsigned int flags = host->m_flags.FUN_inline_Bits();
 	if (p_on == 1) {
-		host->m_flags.FUN_inline_ClearFlagNotify(8);
-
-		cObjectControl* ptr = &m_host->m_flags;
-		flags = ptr->FUN_inline_Bits();
-		if ((flags & 4) != 0) {
-			ptr->FUN_inline_SetBits(flags & 0xfffffffb);
-		}
-
-		ptr = &m_host->m_flags;
-		flags = ptr->FUN_inline_Bits();
-		if ((flags & 2) != 0) {
-			ptr->FUN_inline_SetBits(flags & 0xfffffffd);
-		}
+		host->m_flags.SetRenderSleep(0);
+		m_host->m_flags.SetUpdateSleep(0);
+		m_host->m_flags.SetPhysicsSleep(0);
 
 		FUN_004b9850(id);
 		host = m_host;
@@ -885,19 +872,9 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 		return;
 	}
 
-	host->m_flags.FUN_inline_SetFlagNotify(8);
-
-	cObjectControl* ptr = &m_host->m_flags;
-	flags = ptr->FUN_inline_Bits();
-	if ((flags & 4) != 4) {
-		ptr->FUN_inline_SetBits(flags | 4);
-	}
-
-	ptr = &m_host->m_flags;
-	flags = ptr->FUN_inline_Bits();
-	if ((flags & 2) != 2) {
-		ptr->FUN_inline_SetBits(flags | 2);
-	}
+	host->m_flags.SetRenderSleep(1);
+	m_host->m_flags.SetUpdateSleep(1);
+	m_host->m_flags.SetPhysicsSleep(1);
 
 	FUN_004b9830(id);
 }

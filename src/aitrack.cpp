@@ -100,9 +100,9 @@ extern cRegisterAISupervisor g_aiSupervisorFactory;
 // FUNCTION: LEGORACERS2 0x4b5020
 void cKillSphere::InitialiseObject()
 {
-	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
+	if (!m_flags.GetMemAlloced()) {
 		if (!cApplication::GetApp()->IsEditor()) {
-			m_flags.FUN_inline_SetFlag(4);
+			m_flags.SetUpdateSleep(1);
 
 			cKillSphereSupervisor* sup = FIND_KILL_SUPERVISOR();
 			sup->AddSphere(this);
@@ -110,9 +110,7 @@ void cKillSphere::InitialiseObject()
 			return;
 		}
 
-		if ((m_flags.FUN_inline_Bits() & 4) != 0) {
-			m_flags.UpdateSleep = 0;
-		}
+		m_flags.SetUpdateSleep(0);
 	}
 
 	cObject::InitialiseObject();
@@ -152,7 +150,7 @@ int cKillSphere::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x4b5150
 void cKillBox::InitialiseObject()
 {
-	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {
+	if (!m_flags.GetMemAlloced()) {
 		if (cApplication::GetApp()->IsEditor()) {
 			m_verts = (float*) cMemorySystem::GetMemorySys()->GetMemory(0x60, "KillBox Vis Mesh vertices");
 			*(sKillBoxCorners*) m_verts = g_killBoxCorners;
@@ -170,13 +168,11 @@ void cKillBox::InitialiseObject()
 				v[2] = v[2] + m_pos.m_z;
 			}
 
-			if ((m_flags.FUN_inline_Bits() & 4) != 0) {
-				m_flags.UpdateSleep = 0;
-			}
+			m_flags.SetUpdateSleep(0);
 		}
 
 		if (!cApplication::GetApp()->IsEditor()) {
-			m_flags.FUN_inline_SetFlag(4);
+			m_flags.SetUpdateSleep(1);
 
 			cKillSphereSupervisor* supervisor = FIND_KILL_SUPERVISOR();
 			supervisor->AddBox(this);
@@ -1090,7 +1086,7 @@ void cAIObject::PerceiveEnvironment()
 	for (int n = cObjectList::NumCollidableObjects; n > 0; n--, list++) {
 		cObject* object = *list;
 		cAtomPhysics* body = object->m_pPhysicsObject;
-		if (body && (unsigned char) (object->m_flags.FUN_inline_Bits() >> 13) != 1 && object->m_pRenderObject && body != carBody &&
+		if (body && (unsigned char) object->m_flags.GetAIData() != 1 && object->m_pRenderObject && body != carBody &&
 			(cAtomPhysics*) body->GetpParentPhysics() != carBody) {
 			Vector offset = *body->GetPos();
 			offset -= carPos;

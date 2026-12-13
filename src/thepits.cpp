@@ -30,7 +30,7 @@ cThePits::~cThePits()
 void cThePits::InitialiseObject()
 {
 	cGeneralStatic::InitialiseObject();
-	m_flags.FUN_inline_SetFlagNotify(8);
+	m_flags.SetRenderSleep(1);
 }
 
 // FUNCTION: LEGORACERS2 0x451be0
@@ -59,7 +59,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x451c60
 	virtual cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sObjectDesc*) p_desc)->m_flags.FUN_inline_SetFlag(4);
+		((sObjectDesc*) p_desc)->m_flags.SetUpdateSleep(1);
 
 		return new cThePits((sObjectDesc*) p_desc);
 	}
