@@ -210,23 +210,6 @@ int cWeaponPickup::PreventCollisionImpulse(sContact* p_contact)
 	return 1;
 }
 
-// The child's body (cAtomPhysics at +0x58) with slot 0x24 typed: it sets the rotation (stubs.h
-// declares cAtomPhysics::PreparePhysics without a parameter).
-class cPickupBodyView {
-public:
-	virtual void IsMobile();
-	virtual void GetPhysicsGroup();
-	virtual void CanBePutToSleep();
-	virtual void GetSurfacePropsAtPos();
-	virtual void CollisionEffectCallBack();
-	virtual void GetPos();
-	virtual void GetMatrix();
-	virtual void GetRot();
-	virtual void SetPos();
-	virtual void SetRot(const void* p_rot);
-};
-
-
 // FUNCTION: LEGORACERS2 0x4898a0
 void cWeaponPickup::UpdateFloatingBrick(float p_dt)
 {
@@ -239,8 +222,8 @@ void cWeaponPickup::UpdateFloatingBrick(float p_dt)
 	Quaternion rot;
 	(Vector&) rot = Vector(0.0f, cosf(p_dt), 0.0f);
 	rot.m_w = sinf(p_dt);
-	((cAtomPhysics*) ((char*) m_child + 0x58))->SetPos(pos);
-	((cPickupBodyView*) ((char*) m_child + 0x58))->SetRot(&rot);
+	m_child->SetPos(pos);
+	m_child->SetRot(rot);
 }
 
 // FUNCTION: LEGORACERS2 0x489980
