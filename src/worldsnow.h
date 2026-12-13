@@ -15,9 +15,6 @@ struct cOverlay;
 // screen-space overlay sprites ("snow on the lens") that spin and fade. The class names are guesses.
 
 class cCamera;
-extern char g_unk0x553888[];
-
-// One lens sprite.
 // SIZE 0x1c
 struct sSnowSlot {
 	sSnowSlot() : m_sprite(0) {}

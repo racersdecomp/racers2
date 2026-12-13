@@ -13,6 +13,7 @@
 // 0x200 loading screen.
 // SIZE 0x15ec
 struct sCharacterInfo;
+struct sFileName;
 class cOverlayTextureManager {
 public:
 	cOverlayTextureManager();                       // 0x434240

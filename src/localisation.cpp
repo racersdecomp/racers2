@@ -2,6 +2,7 @@
 
 #include "file.h"
 #include "memmanager.h"
+#include "maths.h"
 
 #include <stdio.h>
 #include <string.h>

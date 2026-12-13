@@ -1,7 +1,9 @@
 #ifndef OBJECTFACTORY_H
 #define OBJECTFACTORY_H
 
-#include "stubs.h"
+#include "name.h"
+
+class cObject;
 
 // Base of the object factories ("cGeneralStatic", "cMergedGeneralStatic", ...), 0x1c bytes.
 // Slot 1 is pure (_purecall in the base vtable); each factory class overrides it with its create function.

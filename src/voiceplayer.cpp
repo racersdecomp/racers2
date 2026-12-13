@@ -15,8 +15,6 @@
 
 // The voice sample indices per speaker (index 0 of each list is the "no sample" entry) and their counts.
 // Owned by this unit by address (between materialfx.cpp and 0x543c14); textbox.cpp is the other reader.
-extern char g_unk0x553888[];
-// The speaker table (0x543728) and the voice sets (0x5436e0).
 // The voice sets come first: the original ends this table at the speaker table (0x543728).
 // GLOBAL: LEGORACERS2 0x5436e0
 sTextBoxVoiceSet g_textBoxVoices[6] = {

@@ -10,9 +10,6 @@
 // names are guesses from behaviour.
 
 #include "objflags.h"
-extern char g_unk0x553888[];
-
-// Description of a waterfall, 0x7c bytes (the object keeps a copy at +0x58).
 // SIZE 0x7c
 struct sWaterFallDesc : public sInitCObject {
 	sWaterFallDesc()

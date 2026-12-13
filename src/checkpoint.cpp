@@ -15,6 +15,7 @@ static const float c_twoPi = c_pi * 2.0f;
 #include "app.h"
 #include "visualise.h"
 #include "laptimes.h"
+#include "unk679e34.h"
 
 #include <math.h>
 #include <stdio.h>

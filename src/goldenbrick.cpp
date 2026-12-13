@@ -16,10 +16,6 @@
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "gameprogress.h"
 #include "collisiongrid.h"
-
-extern char g_unk0x553888[];
-
-// Static initialisers of this unit (in this order): 0x43b370/0x43b380 (DOUBLE_PI, 0x56cbfc, from
 // maths.h), 0x43b390/0x43b3a0, 0x43b3c0/0x43b3d0, 0x43b3f0/0x43b400, 0x43b420/0x43b430 and
 // 0x43b450/0x43b460 (the float globals below), 0x43b480/0x43b490 (the factory).
 

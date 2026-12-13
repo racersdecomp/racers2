@@ -228,6 +228,4 @@ void TimeBar_UserFunc_SetParams(float& p_size, int& p_unk, sFileName& p_name);
 // HKLM\Software\Attention To Detail\Rendering Options (sDisplayOptions, display.h).
 struct sDisplayOptions;
 extern sDisplayOptions* gpDisplayChars;
-extern char g_unk0x553888[];
-
 #endif // APP_H

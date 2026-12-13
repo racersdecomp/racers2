@@ -2,7 +2,7 @@
 #define VIZSHAPES_H
 
 #include "d3dbuffer.h"
-#include "stubs.h"
+#include "maths.h"
 #include "rgba.h"
 #include "textureuv.h"
 

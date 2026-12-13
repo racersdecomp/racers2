@@ -167,8 +167,6 @@ cCinematicTarget::cCinematicTarget(sObjectDesc* p_desc)
 	m_flags.SetPhysicsSleep(1);
 }
 
-extern char g_unk0x553888[]; // empty name
-
 
 // The null camera's description: name "NoName", parent "", identity placement, m_unk0x1c = 1 (an
 // int, read back as such by cCinematicCamera). Raw name arrays, so nothing is default-constructed:

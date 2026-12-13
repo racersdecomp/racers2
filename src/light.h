@@ -246,6 +246,4 @@ public:
 	sInitAmbientLight m_desc; // 0x58
 };
 
-extern char g_unk0x553888[]; // ""
-
 #endif // LIGHT_H

@@ -2,6 +2,7 @@
 #include "screenprinter.h"
 #include "fontset.h"
 #include "maths.h"
+#include "debug.h"
 
 #include <stdarg.h>
 #include <stdio.h>

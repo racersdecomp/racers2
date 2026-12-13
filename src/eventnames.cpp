@@ -1,7 +1,6 @@
 #include "speedconv.h"
 #include "eventnames.h"
 #include "maths.h"
-#include "stubs.h"
 
 // Unit 0x491800-0x4919c0: event-name globals. Each is a String24 built by a dynamic
 // initialiser (the 16-byte functions at 0x491830 ... 0x4919b0, each reached through a 5-byte jmp

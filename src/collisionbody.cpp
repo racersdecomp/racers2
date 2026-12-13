@@ -2,8 +2,7 @@
 #include "collisionbody.h"
 
 #include "carbuilderwheel.h"
-
-#include "stubs.h"
+#include "unk679e34.h"
 
 // The unit starts with the maths.h initialiser (0x4d7890 thunk, 0x4d78a0).
 

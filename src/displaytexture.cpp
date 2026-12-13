@@ -21,6 +21,7 @@
 #include <string.h>
 #include "memops.h"
 #include "asmmem.h"
+#include "name.h"
 
 // Options of a bitmap read from its .BIF file by FUN_004da9f0 (private to this unit).
 // SIZE 0x14

@@ -652,7 +652,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 {
 	cGfInput* input = 0;
 	if (p_a == 0) {
-		if (g_unk0x679fe0) {
+		if (gPauseMode.m_paused) {
 			m_pControls->ReadSecondaryControllerData(-1);
 		}
 
@@ -689,14 +689,14 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		CheckMemCardSpace();
 		break;
 	case tMenuReturnResume:
-		if (g_unk0x679fe0) {
+		if (gPauseMode.m_paused) {
 			gPauseMode.UnpauseGame(1);
 		}
 
 		idle = 1;
 		break;
 	case tMenuReturnRestart:
-		if (g_unk0x679fe0) {
+		if (gPauseMode.m_paused) {
 			gPauseMode.UnpauseGame(0);
 		}
 
@@ -716,7 +716,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		idle = 1;
 		break;
 	case tMenuReturnNextRace:
-		if (g_unk0x679fe0) {
+		if (gPauseMode.m_paused) {
 			gPauseMode.UnpauseGame(0);
 		}
 
@@ -761,7 +761,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		idle = 1;
 		break;
 	case tMenuReturnReplay:
-		if (g_unk0x679fe0) {
+		if (gPauseMode.m_paused) {
 			gPauseMode.UnpauseGame(0);
 		}
 
@@ -769,7 +769,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		idle = 1;
 		break;
 	case tMenuReturnQuit: {
-		if (g_unk0x679fe0) {
+		if (gPauseMode.m_paused) {
 			gPauseMode.UnpauseGame(0);
 		}
 
@@ -830,7 +830,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 			StartMenu(tMenuMainMenu);
 		}
 		else {
-			if (g_unk0x679fe0) {
+			if (gPauseMode.m_paused) {
 				m_pControls->ReadSecondaryControllerData(-1);
 			}
 

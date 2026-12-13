@@ -2,8 +2,6 @@
 // compiler-generated, pi at 0x534978) and FUN_0049a490.
 #include "speedconv.h"
 #include "factoryrefs.h"
-
-#include "stubs.h"
 #include "objectfactory.h"
 #include "gamemanager.h"
 

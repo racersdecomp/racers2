@@ -10,7 +10,6 @@
 #include "memmanager.h"
 #include "asmmem.h"
 #include "model.h"
-#include "stubs.h"
 #include "terrain2.h"
 #include "timer.h"
 #include "vec2.h"

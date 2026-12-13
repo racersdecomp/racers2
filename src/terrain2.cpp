@@ -20,6 +20,7 @@
 #include "surfacemanager.h"
 #include "image.h"
 #include "d3dbuffer.h"
+#include "debug.h"
 
 // Unit 0x4c8160 - 0x4cc800: the static initialisers are the 2 pi pair (0x4c8160 / 0x4c8170) and the
 // factory (0x4c8180 / 0x4c8190). The shared trivial virtuals are folded in the original.

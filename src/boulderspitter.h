@@ -9,8 +9,6 @@ class cModel;
 // Unit 0x46f720 - 0x46fab0: cBoulderSpitter, a game object that periodically spawns rock
 // particles ("game data\common\effects\explosions\models\rock2.md2") around a point.
 
-extern char g_unk0x553888[]; // 4 bytes, empty name
-
 // A copy of the object description held by the object. Plain data apart from the constructor:
 // the constructor takes plain strings and passes String24 temporaries (evaluated right to left) to
 // an inline Set - its `this` is computed before the temporaries and held across their constructors

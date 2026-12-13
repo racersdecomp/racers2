@@ -10,6 +10,7 @@
 #include "file.h"
 #include "unk679e34.h"
 #include "camera.h"
+#include "debug.h"
 #include <math.h>
 
 #include <string.h>

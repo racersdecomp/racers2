@@ -15,6 +15,9 @@
 #include "soundmanager.h"
 #include "controller.h"
 #include "timer.h"
+#include "debug.h"
+#include "unk679e34.h"
+#include "profile.h"
 
 // GLOBAL: LEGORACERS2 0x578b68
 cObject* StaticObjList[0x20];
@@ -514,7 +517,7 @@ int cGameLoopTimeController::UpdateNewFrame(float& p_dt)
 	int late = 0;
 	int behind = 0;
 
-	if (g_unk0x679fe0) {
+	if (gPauseMode.m_paused) {
 		p_dt = 0.0f;
 		return 0;
 	}

@@ -23,7 +23,6 @@ inline void sAIAnalog::CalculateEdgeValues(const sAIInput* p_state) { ((sEdgeCon
 #include "reverb.h"
 #include "model.h"
 #include "window.h"
-#include "stubs.h"
 #include "unk447190.h"
 
 #include "gameprogress.h"

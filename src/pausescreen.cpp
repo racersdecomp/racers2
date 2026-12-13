@@ -9,8 +9,6 @@
 #include "battlemanager.h"
 
 #include "inputstate.h"
-
-#include "stubs.h"
 #include "aisupervisor.h"
 #include "cutscene.h"
 #include "racemanager.h"
@@ -30,7 +28,7 @@ int cPauseDetector::UpdateObject(float p_dt)
 		return 0;
 	}
 
-	if (g_unk0x679fe0 != 0) {
+	if (gPauseMode.m_paused != 0) {
 		return 0;
 	}
 

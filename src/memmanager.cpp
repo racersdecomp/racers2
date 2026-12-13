@@ -1,8 +1,8 @@
 #include "memmanager.h"
 #include "platform.h"
-
-#include "stubs.h"
 #include "app.h"
+#include "maths.h"
+#include "debug.h"
 
 #include <stdlib.h>
 

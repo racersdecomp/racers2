@@ -1,7 +1,5 @@
 #include "speedconv.h"
 #include "modelinstance.h"
-
-#include "stubs.h"
 #include "app.h"
 
 // The unit's maths.h 2 pi initialiser is at 0x4a9850 / 0x4a9860 (compiler-generated).

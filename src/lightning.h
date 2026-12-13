@@ -6,8 +6,6 @@
 #include "particlepool.h"
 #include "objectfactory.h"
 
-extern char g_unk0x553888[]; // ""
-
 // Unit 0x4fc750 - 0x4fdd10: "cLightning", a game object that draws up to four jagged bolts between
 // two points (texture "lightning.tga", a flare "big_flare.tga" at both ends). Each bolt is a
 // camera-facing ribbon of quads whose points wander along a Bezier curve (GetBezierPoint) and are

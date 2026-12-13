@@ -72,4 +72,6 @@ public:
 	void VisualiseInternal(cCollisionObject* p_object); // PS2, unreferenced (no PC code) (hdr28)
 };
 
+extern ciCollisionSystem* pCollisionSystem;
+
 #endif // COLLISION_H

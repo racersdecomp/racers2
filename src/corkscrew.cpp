@@ -6,7 +6,6 @@
 #include "maths.h"
 #include "objflags.h"
 #include "random.h"
-#include "stubs.h"
 #include "unk679e34.h"
 #include "descinit.h"
 #include "controller.h"

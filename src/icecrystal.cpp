@@ -6,10 +6,6 @@
 #include "engineconsts.h"
 #include "random.h"
 #include <math.h>
-
-extern char g_unk0x553888[];
-
-// ci-ui merge: views of other units forward inline to the real classes.
 #include "bergai.h"
 #include "descinit.h"
 #include "objflags.h"

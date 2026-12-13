@@ -8,8 +8,6 @@
 // Unit 0x479050 - 0x479ba0: cShootingStars, a game object that draws streaks across the sky as a
 // mesh of quads (four vertices per star, rebuilt every update).
 
-extern char g_unk0x553888[]; // 0x80 bytes, empty name
-
 // Description of the object: the common head, the number of stars and the spawn rate.
 // SIZE 0x3c
 struct sShootingStarsDesc {

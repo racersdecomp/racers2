@@ -62,4 +62,6 @@ public:
 	cObject* m_unk0x04; // 0x04
 };
 
+extern cPauseMode gPauseMode;
+
 #endif // PAUSEMODE_H

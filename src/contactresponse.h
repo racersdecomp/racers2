@@ -1,7 +1,7 @@
 #ifndef CONTACTRESPONSE_H
 #define CONTACTRESPONSE_H
 
-#include "stubs.h"
+#include "maths.h"
 
 // Collision response helpers (unit 0x4fc030 - 0x4fc750). All class and field names are guesses.
 

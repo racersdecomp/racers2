@@ -18,14 +18,7 @@
 #include "mousecursor.h"
 #include "textpair.h"
 #include "gameview.h"
-#include "app.h"
-
-class cPauseMode;
-extern cPauseMode gPauseMode;
-#ifndef G_UNK0x679FE0_DEFINED
-#define G_UNK0x679FE0_DEFINED
-#define g_unk0x679fe0 (*(int*) ((char*) &gPauseMode + 0x58)) // gPauseMode.m_paused (stubs.h)
-#endif
+#include "pausemode.h"
 
 // Static initialisers of this unit. 0x41c000/10 is the 2 pi pair from maths.h; 0x41c020 - 0x41c060 are the
 // three pairs of gamestatics.h (noname, 1 / 0.5, 1 / 0.25); the rest follow in source order. Each
@@ -1921,7 +1914,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	}
 	case tMenuPauseQuitYesNo: {
 		int id = 0x239;
-		if (g_unk0x679fe0 != 0) {
+		if (gPauseMode.m_paused != 0) {
 			style = 1;
 			m_texts[6]->SetText(0x16, 0, 0);
 			switch (gpRaceData->m_raceType) {

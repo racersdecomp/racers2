@@ -15,8 +15,6 @@
 #include "name.h"
 #include <string.h>
 #include <stdio.h>
-
-#include "stubs.h"
 #include "window.h"
 
 // cLegoWorld (formerly gmworld.cpp; the same unit in the original, PS2 Load World.cpp)

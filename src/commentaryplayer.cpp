@@ -1,7 +1,6 @@
 #include "maths.h"
 #include "commentaryplayer.h"
 #include "soundmanager.h"
-#include "stubs.h"
 
 // LIBRARY: LEGORACERS2 0x51b1a2
 // _exit

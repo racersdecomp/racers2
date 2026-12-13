@@ -3,6 +3,7 @@
 
 #include "renderer.h"
 #include "modelinstance.h"
+#include "profile.h"
 #include "objectlist.h"
 #include "objectfactory.h"
 

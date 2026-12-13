@@ -28,7 +28,6 @@
 #include "random.h"
 #include "secondaryfxmanager.h"
 #include "soundmanager.h"
-#include "stubs.h"
 #include "terrain.h"
 #include "laptimes.h"
 

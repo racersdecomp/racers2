@@ -56,8 +56,6 @@ const float g_unk0x533be0 = 1.0f;
 // GLOBAL: LEGORACERS2 0x533bd0
 const float g_unk0x533bd0 = 10.0f;
 
-extern char g_unk0x553888[]; // 0x80 bytes, empty name
-
 // Description of the disk object ("Weapon slizer", model "slizer disk.md2"), 0xf0 bytes; built by
 // 0x48b540 (descinit.h). The same shape as the pickup descs except for the two placement floats.
 // GLOBAL: LEGORACERS2 0x576490

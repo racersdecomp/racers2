@@ -18,10 +18,6 @@ cCinematicOperator::~cCinematicOperator()
 
 // GLOBAL: LEGORACERS2 0x53246c
 const float g_unk0x53246c = 0.85f;
-
-extern char g_unk0x553888[];
-
-// Description the director is constructed with (built by the initialiser 0x45b8c0, same form as
 // cutscene.cpp's 0x572de0).
 // GLOBAL: LEGORACERS2 0x56f950
 sInitCObject g_unk0x56f950 = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));

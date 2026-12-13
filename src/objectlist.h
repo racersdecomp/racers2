@@ -1,13 +1,22 @@
 #ifndef OBJECTLIST_H
 #define OBJECTLIST_H
 
-#include "stubs.h"
 #include "atomphysics.h"
 #include "objflags.h"
 class cCamera;
+class cRenderObject;
 struct sFileName;
 struct Quaternion;
 class cOcclusionDeterminer; // occlusion.h
+
+// Object type id; the constructor at 0x401410 stores p_category << 8. The name is a guess.
+class cTypeId {
+public:
+	// FUNCTION: LEGORACERS2 0x401410
+	cTypeId(int p_category) { m_id = p_category << 8; }
+
+	unsigned int m_id; // 0x00
+};
 
 // Set of up to 256 bits. The name is a guess.
 class cLayerMask {

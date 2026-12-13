@@ -14,6 +14,7 @@
 #include "collision.h"
 #include "maths.h"
 #include "memmanager.h"
+#include "debug.h"
 
 #include <string.h>
 

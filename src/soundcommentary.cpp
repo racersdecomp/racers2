@@ -2,7 +2,7 @@
 #include "maths.h"
 #include "sounddevice.h"
 #include "soundmanager.h"
-#include "stubs.h"
+#include "debug.h"
 
 #include <string.h>
 

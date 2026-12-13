@@ -11,7 +11,6 @@
 #include "modelinstance.h"
 #include "overlay.h"
 #include "profile.h"
-#include "stubs.h"
 #include "window.h"
 #include "secondaryfxmanager.h"
 #include "textureuv.h"

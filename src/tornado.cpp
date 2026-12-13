@@ -4,7 +4,6 @@
 #include "flare.h"
 #include "terrain.h"
 #include "collision.h"
-#include "stubs.h"
 
 #include <math.h>
 

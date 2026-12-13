@@ -148,9 +148,6 @@ public:
 	float m_unk0x184;             // 0x184
 	int m_waiting;                // 0x188
 };
-
-
-extern char g_unk0x553888[];
 extern wchar_t g_unk0x6ff400[];
 struct sFeColour; // frontend.h (front-end unit statics)
 extern sFeColour NiceRedColour;
