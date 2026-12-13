@@ -92,15 +92,13 @@ void cExplosionManager::ReinitialiseElements(int p_count, sFxPool* p_pool)
 // other five directly (fx44: HotFragments direct gives the original's `mov ecx,[stride]; imul ecx,esi` operand order,
 // 99.35 -> 99.67; IdleA direct puts its `lea` after the `new` as the original, -> 99.84; BlastRing direct 99.10).
 // p_data is a cExplosionRenderer* as PS2 cExplosionList::pList.
-// match-only INLINE-PAD: stands in for a missing real inline (x3 in FUN_inline_InitPool + x5 after the boulder loop:
-// the original's code-free charged IL in the pool helper and its missing trailing inline sites, fxi2 / tusite1; with
-// them all seven pool cuts are the original's, RULE FXPOOL-CUT-IS-THE-SPILL; ipad1)
+// match-only INLINE-PAD: stands in for a missing real inline (x3 in FUN_inline_InitPool). Not identified (ipad3):
+// PS2 has no callee for it (MW leaves no trace of an inline whose body is empty or was expanded). Exactly three
+// are needed (0..6 measured: 72.74 73.29 75.21 99.43 83.32 64.22 58.54); arguments make each one charge more IL
+// than a no-argument call (IPAD-ARG-PADS), so the original helper held code-free IL we do not have. The five
+// trailing pads that used to sit after the boulder loop were the static description's inline cObjectControl
+// ctor (PS2 multidef).
 static inline void FUN_inline_PadPool(sFxPool* p_pool, cFxClient* p_data, int p_stride, int p_count)
-{
-}
-
-// match-only INLINE-PAD: stands in for a missing real inline (x5 after the boulder loop, see FUN_inline_PadPool)
-static inline void FUN_inline_PadSite()
 {
 }
 
@@ -149,7 +147,7 @@ void cExplosionManager::Initialise()
 
 	m_rockMapped = 0;
 	if (m_pElements == 0) {
-		static sInitGeneralMobile ExplosionObjectGM(sInitCObject(sObjectFlags(2), &String24("Explosion Object"), &String24(g_unk0x553888)),
+		static sInitGeneralMobile ExplosionObjectGM(sInitCObject(sObjectFlags(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Explosion Object"), &String24(g_unk0x553888)),
 			sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 2.0f, 0.8f, 0),
 				1000.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 			"game data\\common\\effects\\explosions\\models\\rock.md2", 0, 0, 0);
@@ -214,13 +212,7 @@ void cExplosionManager::Initialise()
 			item->m_sound->SetObjectDistances(150.0f, 250.0f);
 		}
 
-		// crack hfx1: the six FUN_inline_Site() budget sites (fx42) are removed; the original's missing inline sites
-		// are probably the PS2 Vector(const Vector&) copies and the inline cObjectControl ctor of the static
-		// description (PS2 sInitCObject(const cObjectControl&, const String24*, const String24*)).
 		cExplosionSmokingDebris* first = (cExplosionSmokingDebris*) m_explosionSmokingDebris.FUN_00473b30(0);
-		FUN_inline_PadSite(); // match-only INLINE-PAD (x3; ibud6: sva24's sObjectFlags member sites replaced 2)
-		FUN_inline_PadSite();
-		FUN_inline_PadSite();
 		m_pRockModel = FUN_inline_Host(first)->m_pRenderObject->m_pModel;
 	}
 	else {

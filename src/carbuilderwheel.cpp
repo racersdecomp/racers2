@@ -21,24 +21,6 @@ cLegoBrickObject* cLegoBrickUtils::CreateALegoBrick()
 	return wheel;
 }
 
-// FUNCTION: LEGORACERS2 0x404150
-sObjectFlags::sObjectFlags(int p_a, int p_b, int p_c, int p_d, unsigned char p_e, int p_f, unsigned char p_g, int p_h, int p_i, int p_j)
-{
-	m_bit0 = p_d;
-	m_bit1 = p_a;
-	m_bit2 = p_c;
-	m_bit3 = p_b;
-	m_bit4 = p_f;
-	m_bits5 = p_e;
-	m_bits13 = p_g;
-	m_bit21 = 0;
-	m_bit22 = p_h;
-	m_bit23 = p_i;
-	m_bit24 = 0;
-	m_bit25 = p_j;
-	m_bits26 = 0;
-}
-
 // FUNCTION: LEGORACERS2 0x4042a0
 void DestroyALegoBrick(cObject* p_object)
 {

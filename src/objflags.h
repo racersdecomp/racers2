@@ -3,16 +3,15 @@
 
 #include "name.h"
 
-// The constructor (0x404150) is in carbuilderwheel.cpp.
+// The inline constructor's out-of-line copy (0x404150) is emitted by carbuilderwheel.cpp.
 // sObjectDesc::m_flags. PS2: cObjectControl (Object Control.cpp), ctor (int PhysicsSleep, int RenderSleep,
 // int UpdateSleep, int NeedsIniting, unsigned char LayerNumber, int EditorSleepAll, unsigned char AIData,
 // int NoAutoDelete, int MemAlloced, int NoRenderInterp); bits: 0 NeedsIniting, 1 PhysicsSleep, 2 UpdateSleep,
 // 3 RenderSleep, 4 EditorSleepAll, 5-12 LayerNumber, 13-20 AIData, 21 FixedToTerrain (= 0), 22 NoAutoDelete,
 // 23 MemAlloced, 24 StripInGame (= 0), 25 NoRenderInterp, 26-27 EyeCandyness (= 0), 28-31 Padding (= 0).
-// In the original it is an inline header ctor: called out of line from 0x403fd0 0x4297d0 0x4409a0 0x451d80
-// 0x46a940 0x47c090 0x4ce3c0 0x4cfe60 0x4f6f70 0x4fdd30, folded elsewhere. Declaring it inline here inlines it
-// in seven of those (oc1: 0x4ce3c0 0x4fdd30 0x451d80 0x47c090 0x4297d0 0x46a940 0x4f6f70 drop), so it stays
-// out of line until their nested shares are reproduced (notes/workers/oc1.md).
+// It is an inline header ctor (PS2 multidef): called out of line from 0x403fd0 0x4297d0 0x4409a0 0x451d80
+// 0x46a940 0x47c090 0x4ce3c0 0x4cfe60 0x4f6f70 0x4fdd30 in the original, expanded elsewhere. Several of those
+// callers expand it in our build because their own later inline sites are still missing (ipad3 expected drops).
 // SIZE 0x04
 struct sObjectFlags {
 	unsigned int FUN_inline_Bits() const { return *(const unsigned int*) this; } // the whole word (clouds.h)
@@ -75,6 +74,24 @@ struct sObjectFlags {
 	unsigned int m_bit25 : 1;
 	unsigned int m_bits26 : 6;
 };
+
+// FUNCTION: LEGORACERS2 0x404150
+inline sObjectFlags::sObjectFlags(int p_a, int p_b, int p_c, int p_d, unsigned char p_e, int p_f, unsigned char p_g, int p_h, int p_i, int p_j)
+{
+	m_bit0 = p_d;
+	m_bit1 = p_a;
+	m_bit2 = p_c;
+	m_bit3 = p_b;
+	m_bit4 = p_f;
+	m_bits5 = p_e;
+	m_bits13 = p_g;
+	m_bit21 = 0;
+	m_bit22 = p_h;
+	m_bit23 = p_i;
+	m_bit24 = 0;
+	m_bit25 = p_j;
+	m_bits26 = 0;
+}
 
 // PS2 sInitCObject (multidef = inline; out-of-line PS2 copy in Weapon Slizer.cpp): the head of an object
 // description - the flag word and the two names, copied from the pointed-to strings.
