@@ -195,7 +195,12 @@ void scShape::Allocate(int p_a, int p_b, int p_c, int p_d)
 		m_unk0x00 = 0;
 	}
 
-	m_unk0x04 = p_d ? new scTerrain : 0;
+	if (p_d) {
+		m_unk0x04 = new scTerrain;
+	}
+	else {
+		m_unk0x04 = 0;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4f9640
