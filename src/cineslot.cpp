@@ -190,12 +190,6 @@ int cCinematicOperator::TimeCondition(float p_dt)
 	return 2;
 }
 
-// Passing the value through a float parameter makes the copy go through the FPU.
-inline void SetCameraFov(cCineSlotObject* p_object, float p_value)
-{
-	p_object->m_unk0x1a4 = p_value;
-}
-
 // FUNCTION: LEGORACERS2 0x45cb70
 void cCinematicOperator::SetZoom(float p_dist)
 {

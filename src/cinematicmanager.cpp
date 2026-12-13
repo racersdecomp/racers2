@@ -124,7 +124,7 @@ void cCinematicDirector::SetViewportState(int p_slot, int p_mode)
 		if (!p_mode) {
 			cObjectControl& flags = slot->m_unk0x04->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			flags.SetUpdateSleep(0);
-			FUN_inline_SetUnk0x1a4(slot->m_unk0x04, slot->m_unk0x0c);
+			SetCameraFov(slot->m_unk0x04, slot->m_unk0x0c);
 		}
 		else {
 			cObjectControl& flags = slot->m_unk0x04->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified

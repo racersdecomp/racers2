@@ -14,13 +14,6 @@
 #include "secondaryfxmanager.h"
 
 #include "unk679e34.h"
-
-// Starts a screen fade (inline: the by-value float parameter is the original's fld / fstp copy). op64: was the
-// static member FUN_inline_SetMode; UNSURE-NAME, possibly one header inline shared with bonusgame.cpp.
-inline void FadeScreen(int p_mode, float p_time)
-{
-	((cUnk0x478bc0*) gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades)->ScreenFade(p_mode, p_time);
-}
 #include "window.h"
 #include "objflags.h"
 #include "gameprogress.h"
@@ -146,7 +139,7 @@ void cFoyerManager::Begin()
 	m_state = tFoyerStateStart;
 	m_unk0xe4 = m_unk0xe8;
 	m_unk0xe8 = 0;
-	FadeScreen(2, c_unk0x530c78);
+	gTheGameManager.m_pSecondaryEffectsManager->FadeScreen(2, c_unk0x530c78);
 }
 
 // FUNCTION: LEGORACERS2 0x43a410
@@ -447,7 +440,7 @@ void cFoyerManager::DoScreenFade(eFoyerStateType p_nextState)
 {
 	m_state = tFoyerStateFade;
 	m_nextState = p_nextState;
-	FadeScreen(3, c_unk0x530c78);
+	gTheGameManager.m_pSecondaryEffectsManager->FadeScreen(3, c_unk0x530c78);
 }
 
 // FUNCTION: LEGORACERS2 0x43aba0

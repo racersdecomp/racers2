@@ -207,17 +207,10 @@ int cBonusGameManager::UpdateObject(float p_time)
 	return 0;
 }
 
-// Starts a screen fade. An inline helper in the original: its by-value float parameter is the fld / fstp copy at
-// both call sites (a direct call pushes the constant). op64: restored with a real name (UNSURE-NAME).
-inline void FadeScreen(int p_mode, float p_time)
-{
-	gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(p_mode, p_time);
-}
-
 // FUNCTION: LEGORACERS2 0x496f00
 void cBonusGameManager::Begin(int p_flag)
 {
-	FadeScreen(2, c_unk0x534558);
+	gTheGameManager.m_pSecondaryEffectsManager->FadeScreen(2, c_unk0x534558);
 	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 	m_timer = 0;
 	m_dropTimer = 0;
@@ -267,7 +260,7 @@ void cBonusGameManager::Restart()
 {
 	gTheGameManager.StopMusic();
 	gTheGameManager.m_pHUDManager->ClearAllHUDs();
-	FadeScreen(2, c_unk0x534558);
+	gTheGameManager.m_pSecondaryEffectsManager->FadeScreen(2, c_unk0x534558);
 	cSoundInterface::GetSoundSystem(1)->FlushCache(2);
 	m_timer = 0;
 	m_dropTimer = 0;

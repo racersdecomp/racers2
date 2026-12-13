@@ -155,11 +155,6 @@ int g_unk0x5445f4 = 25;
 // 100% exact (0x463f40 99.46 -> 100; its sprite rect argument is the one site where the macro's layer is visible).
 #define CB_TILE_HEIGHT (cScrollingMenu::ASPECT_RATIO * 0.25f)
 
-static inline cOverlay* CbCreateSprite(sOverlayProps* p_desc)
-{
-	return g_overlayManager.GetOverlay(*p_desc);
-}
-
 // Sets the screen up: the sprite list, the scrolling menu, five texts, two sprites for the side bars and
 // the red peg texture.
 // FUNCTION: LEGORACERS2 0x463f40
@@ -196,8 +191,8 @@ void cCharacterBuilderManager::Initialise(cFont* p_font)
 	spriteDesc.m_transparency = tNotTransparent;
 	spriteDesc.m_texture.m_page = -1;
 	spriteDesc.m_rect[1] = sVec2(0.25f, CB_TILE_HEIGHT);
-	m_unk0x275c = CbCreateSprite(&spriteDesc);
-	m_unk0x2760 = CbCreateSprite(&spriteDesc);
+	m_unk0x275c = CreateOverlay(&spriteDesc);
+	m_unk0x2760 = CreateOverlay(&spriteDesc);
 	m_unk0x275c->SetLayer(6);
 	m_unk0x2760->SetLayer(6);
 	m_unk0x276c = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0, -1, 1, 1);

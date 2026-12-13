@@ -38,12 +38,6 @@ static inline cTextString* ProfCreateText(sTextStringProps* p_desc)
 	return g_overlayManager.GetTextString(*(const sTextStringProps*) p_desc, -1);
 }
 
-static inline cOverlay* ProfCreate(sOverlayProps* p_desc)
-{
-	return g_overlayManager.GetOverlay(*(const sOverlayProps*) p_desc);
-}
-
-
 // Set the bar scale and position the marker lines for it.
 inline void cTimeBar::SetScale(float p_scale)
 {
@@ -179,7 +173,7 @@ cTimeBar::cTimeBar()
 	labelPos.m_x = 0.05f;
 
 	for (i = 0; i < 10; i++) {
-		m_timers[i].m_bar = ProfCreate(&spriteDesc);
+		m_timers[i].m_bar = CreateOverlay(&spriteDesc);
 		m_timers[i].m_bar->SetVisibility(0);
 
 		sVec2 pos(c_profileLeft, y);
@@ -198,7 +192,7 @@ cTimeBar::cTimeBar()
 	scale = 1000.0f / 30.0f;
 
 	for (i = 0; i < 0x14; i++) {
-		m_markers[i] = ProfCreate(&spriteDesc);
+		m_markers[i] = CreateOverlay(&spriteDesc);
 		m_markers[i]->SetVisibility(1);
 
 		sVec2 pos(0.0f, c_profileTop);
