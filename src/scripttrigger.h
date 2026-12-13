@@ -2,18 +2,6 @@
 #define SCRIPTTRIGGER_H
 
 #include "unk5331f0.h"
-#include "gmglobals.h"
-#include "gameprogress.h"
-#include "camera.h"
-#include "model.h"
-#include "particlepool.h"
-#include "name.h"
-#include "light.h"
-#include "soundmanager.h"
-#include "posobject.h"
-#include "terrain.h"
-#include "objectfactory.h"
-#include "racemanager.h"
 
 // Unit 0x47e7d0 - 0x47ee30: cScriptTrigger, a game object (type 11, size 0x188) that watches the
 // player: when the player car (the object the FFSND singleton cTriggerManager points at) is inside
