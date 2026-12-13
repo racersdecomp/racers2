@@ -68,6 +68,47 @@ function(lr2_win32_import_libs target root dx8sdk_dir bin_dir)
   endif()
 endfunction()
 
+# The Win32 headers of the same Platform SDK (July 2000) sat in front of VC98's Include for the GAME units (hsolve6):
+# with them the G10 file-context ties of 0x450e70 and 0x4e2850 move to the original's side. The DirectShow base
+# classes keep VC98's headers: their interface vftables (IQualProp, INonDelegatingUnknown) exist in the original,
+# which the SDK's DECLSPEC_NOVTABLE interfaces would suppress. The headers are extracted at configure time from the
+# cab already used for the import libraries (tools/extlibs/psdk_jul2000_cab15, git-ignored) into <bin_dir>/psdkinc,
+# renamed by tools/psdk_include.tsv (the SDK's Include\ directory = its Include_common components; file names only, no
+# SDK text in the repository). Sets LR2_PSDK_INCLUDE in the caller (empty when the cab is absent: VC98 headers only).
+function(lr2_psdk_headers root dx8sdk_dir bin_dir)
+  get_filename_component(tools_dir "${dx8sdk_dir}" DIRECTORY)
+  set(cab "${tools_dir}/extlibs/psdk_jul2000_cab15/psdk-common.15.cab")
+  set(map "${root}/tools/psdk_include.tsv")
+  set(inc "${bin_dir}/psdkinc")
+  set(LR2_PSDK_INCLUDE "" PARENT_SCOPE)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${map}")
+  if(NOT EXISTS "${cab}" OR NOT EXISTS "${map}")
+    message(STATUS "Win32 headers: VC98 Include (Platform SDK cab absent)")
+    return()
+  endif()
+  file(SHA1 "${map}" maphash)
+  set(stamp "${inc}/.lr2stamp")
+  set(old "")
+  if(EXISTS "${stamp}")
+    file(READ "${stamp}" old)
+  endif()
+  if(NOT old STREQUAL maphash)
+    file(REMOVE_RECURSE "${inc}" "${bin_dir}/psdkcab")
+    file(ARCHIVE_EXTRACT INPUT "${cab}" DESTINATION "${bin_dir}/psdkcab" PATTERNS "*_h.*")
+    file(STRINGS "${map}" rows REGEX "^[^#]")
+    foreach(r ${rows})
+      string(REPLACE "\t" ";" r "${r}")
+      list(GET r 0 name)
+      list(GET r 1 member)
+      configure_file("${bin_dir}/psdkcab/${member}" "${inc}/${name}" COPYONLY)
+    endforeach()
+    file(REMOVE_RECURSE "${bin_dir}/psdkcab")
+    file(WRITE "${stamp}" "${maphash}")
+  endif()
+  message(STATUS "Win32 headers: Platform SDK July 2000 Include (game units)")
+  set(LR2_PSDK_INCLUDE "${inc}" PARENT_SCOPE)
+endfunction()
+
 function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
   # --- Xiph (vendored libvorbis 1.0rc1 + libogg 1.0rc2, see third_party/xiph/README.md) ---
   # Plain C with the game's /O2 /MT (no /GX), listed in the original link order.

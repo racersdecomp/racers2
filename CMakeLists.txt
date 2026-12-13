@@ -86,6 +86,12 @@ target_include_directories(lr2 PRIVATE "${LR2_SRC_DIR}" "${DX8SDK_DIR}/include"
 # The third-party sources (Xiph, strmbase) and their options are shared with the hook build
 # (hook/CMakeLists.txt) through cmake/lr2_libs.cmake, so rtgate runs the library code that cmp.sh scores.
 include("${CMAKE_SOURCE_DIR}/cmake/lr2_libs.cmake")
+# Game units see the Platform SDK July 2000 Win32 headers before VC98's (hsolve6; cmake/lr2_libs.cmake).
+lr2_psdk_headers("${CMAKE_SOURCE_DIR}" "${DX8SDK_DIR}" "${CMAKE_BINARY_DIR}")
+if(LR2_PSDK_INCLUDE)
+  # As a compile option, so it follows every project /I (the SDK path came from the INCLUDE environment).
+  set_property(SOURCE ${LR2_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "/I${LR2_PSDK_INCLUDE}")
+endif()
 target_link_directories(lr2 PRIVATE "${DX8SDK_DIR}/lib")
 # Import DLL order follows the order the import libraries are searched (lay12, MEASURED by relinks): the original's
 # import table is kernel32, shfolder, user32, advapi32, ole32, gdi32, winmm, d3d8, dinput8, dsound.
