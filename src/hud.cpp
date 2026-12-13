@@ -932,7 +932,7 @@ int cHUD::UpdateObject(float p_time)
 }
 
 // Seconds on a lap clock (the fraction added to the whole seconds).
-inline float GetClockSeconds(const sLapClock* p_clock)
+inline float GetClockSeconds(const sLapTime* p_clock)
 {
 	return p_clock->m_frac + p_clock->m_sec;
 }

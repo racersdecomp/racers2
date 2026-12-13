@@ -115,7 +115,7 @@ int cLapTimer::NewLap()
 	}
 
 	m_lastLap = time;
-	m_lap = sLapClock(0, 0);
+	m_lap = sLapTime(0, 0);
 	return best;
 }
 
