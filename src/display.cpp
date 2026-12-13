@@ -1454,12 +1454,7 @@ void cDisplay::DeleteViewport(int p_index)
 void cDisplay::SetBackgroundColour(sColour4 p_colour)
 {
 	D3DMATERIAL8* material = (D3DMATERIAL8*) ((char*) this + 0x245a0);
-	float* f = (float*) material;
-	int i;
-
-	for (i = 0; i < 0x11; i++) {
-		f[i] = 0.0f;
-	}
+	memset(material, 0, sizeof(D3DMATERIAL8));
 
 	material->Ambient.r = material->Diffuse.r = material->Specular.r = (float) p_colour.m_r * g_unk0x53590c;
 	material->Specular.a = 1.0f;
