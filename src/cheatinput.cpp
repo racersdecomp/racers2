@@ -249,21 +249,21 @@ void cLegoCheatDetector::ActivateCheat(int p_cheat)
 	switch (p_cheat) {
 	case 0:
 	case 1:
-		((sSlotOrder*) &gpGameData->m_unlocks)->FUN_0040b020();
+		((sSlotOrder*) &gpGameData->m_trackLockData)->FUN_0040b020();
 		if (p_cheat == 0) {
-			gpGameData->m_trackFlags.UnlockAll();
+			gpGameData->m_carLockData.UnlockAll();
 		}
 		m_active |= 1 << p_cheat;
 		break;
 	case 2:
-		gpGameData->m_unlocks.UnlockAllBonuses();
+		gpGameData->m_trackLockData.UnlockAllBonuses();
 		m_active |= 4;
 		break;
 	case 5:
 	case 6:
 	case 7:
 	case 8: {
-		cTrackLockData* manager = &gpGameData->m_unlocks;
+		cTrackLockData* manager = &gpGameData->m_trackLockData;
 		int device = p_cheat - 4;
 		if (manager->IsControllerActive(device)) {
 			return;
