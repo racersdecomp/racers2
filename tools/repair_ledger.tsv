@@ -556,6 +556,6 @@
 0x48bf10	cWeaponSlizer::DeactivateWeapon	100	81.13%	w/sco16@f94ab47e 2026-12-13	inline budget: the guarded PhysicsSleep write is one setter call (was two mask-helper calls), Vector::Dot now expanded (-> 81.13)	equiv EQUIVALENT
 0x48f850	cWeaponThunderBall::GenerateVertices	100	98.57%	w/sco16@f94ab47e 2026-12-13	G10: cRandom imul operand swap (-> 98.57)	equiv EQUIVALENT
 0x4e6ad0	cObjectList::RespondToCollisions	98.04	95.35%	w/sco16@f94ab47e 2026-12-13	bitfield form / symbol count (-> 95.35)	same reads and writes
-0x49ae80	cLegoWorld::InitialiseObject	100	99.9*	w/sco15 2026-12-13	G10 symbol count (S3a type consolidation)	load-order swap, effective match
 0x4e2850	cMaterialList::FUN_004e2850	100	97.59	w/sco15 2026-12-13	G10 symbol count	constant register choice only
-0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	95.89	94.01	w/sco15 2026-12-13	G10 symbol count	register only
+0x450e70	cLegoMiniFig::SetupLegodudeFootsteps	100	99.9*	w/sco15 2026-12-13	G10 symbol count	effective match
+0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	96.16	89.64	w/sco15 2026-12-13	G10 symbol count	tie-flip candidate, body unchanged
