@@ -793,3 +793,10 @@ void cNetworkControl::IQuiteEnjoyedThatSoLetsDoItAgain()
 
 // SYNTHETIC: LEGORACERS2 0x493690
 // cNetworkControl::`scalar deleting destructor'
+
+// FUNCTION: LEGORACERS2 0x4ba270 FOLDED
+void cNetworkControl::ShutDownObject()
+{
+	cObject::ShutDownObject();
+}
+
