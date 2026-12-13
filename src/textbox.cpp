@@ -287,7 +287,7 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 		}
 		char buffer[8];
 		strcpy(buffer, name);
-		m_text->SetText(buffer, 0, 0);
+		m_text->SetText((unsigned char*) buffer, 0, 0);
 	} else {
 		m_text->SetText(g_textBoxSpeakers[p_speaker].m_textId, 0, 0);
 	}

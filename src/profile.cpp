@@ -139,7 +139,7 @@ sTimeBarHandle* TimeBar_Start(const String24& p_name)
 		}
 
 		if (timer->m_label) {
-			timer->m_label->SetText(timer->m_name.m_name, 0, 0);
+			timer->m_label->SetText((unsigned char*) timer->m_name.m_name, 0, 0);
 		}
 
 		gpTimer()->GetTimeInMicroSeconds(&timer->m_sec, &timer->m_usec);

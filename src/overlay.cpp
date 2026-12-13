@@ -552,7 +552,7 @@ void cTextString::SetText(int p_id, int p_flags, float p_speed)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3b70
-void cTextString::SetText(char* p_text, int p_flags, float p_speed)
+void cTextString::SetText(unsigned char* p_text, int p_flags, float p_speed)
 {
 	wchar_t* dst = g_unk0x654e20;
 	do {
@@ -622,7 +622,7 @@ void cTextString::CatText(const int p_id, int p_space)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3d00
-void cTextString::CatText(char* p_text, int p_space)
+void cTextString::CatText(unsigned char* p_text, int p_space)
 {
 	wchar_t* dst = g_unk0x654c20;
 	do {

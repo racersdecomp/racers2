@@ -48,7 +48,7 @@ struct sTerrainEdgeFlags {
 // One mip level of one terrain tile, 0x20 bytes (tile + 0x90 + 0x20 * level).
 struct sMapGrid {
 	void CreateMipEdgeData(sMapGrid* p_next);               // 0x4cb100
-	void SetMipEdges(const sTerrainEdgeFlags* p_flags); // 0x4cb340
+	void SetMipEdges(signed char* p_flags); // 0x4cb340
 
 	sTerrainPoint* m_data;    // 0x00
 	short m_width;            // 0x04

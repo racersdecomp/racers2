@@ -375,9 +375,9 @@ public:
 	cTextureObject* CreateMultiFrameTexture(const char* p_name, int p_load);     // find or create an .IFL sequence
 	int LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
 	void SetDefaultEnvironmentMap(const struct cModelResources& p_resources, int p_value); // find the six sky box faces
-	sUnk0x4c06d0* GetMaterial(char* p_name);
+	sUnk0x4c06d0* GetMaterial(unsigned char* p_name);
 	cBGRA ConvertHSVToBGR(int p_hue, int p_saturation, int p_value); // ConvertHSVToBGR (PS2): hue (0..359) to a colour, by value
-	void RegisterMaterialAnimator(char* p_name, tMaterialCallback p_callback);
+	void RegisterMaterialAnimator(unsigned char* p_name, tMaterialCallback p_callback);
 	void FUN_004c1150(tMaterialCallback p_callback);
 	void UnloadTexture(int p_id, int p_flag);
 	sModelTextureEntry* GetTextureBind(int p_id, int p_flags);

@@ -113,7 +113,7 @@ void cSkeleton::InitialiseObject()
 
 		const short* entry = (const short*) ((char*) header + header->m_boneOffset);
 		for (int i = m_unk0x190; i > 0; i--) {
-			bones->Initialise(entry, this);
+			bones->Initialise((sInitBone*) entry, this);
 			bones++;
 			entry += 0x10;
 		}

@@ -81,7 +81,7 @@ void cPostRaceInfo::Begin(int p_id, const sVec2& p_pos)
 				n = gpRaceData->m_unk0x1a70[0] - gpRaceData->m_unk0x1a70[1];
 			}
 			sprintf(g_unk0x561a28, "%d", n);
-			(*text)->SetText(g_unk0x561a28, 4, 0);
+			(*text)->SetText((unsigned char*) g_unk0x561a28, 4, 0);
 			(*text)->SetPosition(pos, -1);
 			text++;
 			i++;

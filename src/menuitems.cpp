@@ -789,7 +789,7 @@ void cSlider::SetMessageText()
 	if (m_labels) {
 		float unused;
 		int index = FindNearestNotchValue(m_value, unused);
-		m_texts[2]->SetText(m_labels + index * 0x18, 1, 0);
+		m_texts[2]->SetText((unsigned char*) m_labels + index * 0x18, 1, 0);
 		m_texts[2]->SetScale(c_sliderLabelScale);
 		sPoint2 pos;
 		pos = m_pos;
@@ -989,7 +989,7 @@ void cYesNo::Begin(int p_id, const sVec2& p_pos, int p_selected, int p_text2, in
 	else {
 		m_texts[0]->SetText(p_text0, 0, 0);
 	}
-	m_texts[1]->SetText("/", 0, 0);
+	m_texts[1]->SetText((unsigned char*) "/", 0, 0);
 	if (p_text2 == -1) {
 		m_texts[2]->SetText(3, 0, 0);
 	}
@@ -1234,7 +1234,7 @@ void cNumberSelect::Begin(int p_id, const sVec2& p_pos, int p_value, int p_min, 
 	m_text = g_overlayManager.GetTextString(desc, -1);
 	FUN_0041b840();
 	m_text->SetPosition(p_pos, -1);
-	m_text->SetText(m_digits, 1, 0);
+	m_text->SetText((unsigned char*) m_digits, 1, 0);
 	if (m_min < m_max) {
 		FindMenuItemBounds();
 		sPoint2 pos;
@@ -1286,7 +1286,7 @@ int cNumberSelect::Update(int& p_changed, const sEdgeControlData& p_input)
 		if (m_value != old) {
 			FUN_0041b840();
 			cTextString* text = m_text;
-			text->SetText(m_digits, 1, 0);
+			text->SetText((unsigned char*) m_digits, 1, 0);
 			p_changed = 3;
 		}
 	}
@@ -1309,7 +1309,7 @@ void cNumberSelect::FindMenuItemBounds()
 	int saved = m_value;
 	m_value = m_max;
 	FUN_0041b840();
-	m_text->SetText(m_digits, 1, 0);
+	m_text->SetText((unsigned char*) m_digits, 1, 0);
 	cTextString* item = m_text;
 	sPoint2 min = item->m_desc.m_pos;
 	sPoint2 max = min;
@@ -1332,7 +1332,7 @@ void cNumberSelect::FindMenuItemBounds()
 	}
 	m_value = saved;
 	FUN_0041b840();
-	m_text->SetText(m_digits, 1, 0);
+	m_text->SetText((unsigned char*) m_digits, 1, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x41bbc0
@@ -1343,7 +1343,7 @@ void cStringSelect::SetText(int p_index)
 	if (number >= 0) {
 		String24 buf;
 		sprintf(buf.m_name, "%d", number);
-		m_text->CatText(buf.m_name, 1);
+		m_text->CatText((unsigned char*) buf.m_name, 1);
 	}
 }
 

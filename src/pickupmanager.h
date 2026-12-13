@@ -21,6 +21,13 @@ class cWeaponPickup;
 class cLegoWeapon;
 
 // The racer as far as the pickup weights are concerned.
+// PS2 name; one probability per weapon kind.
+struct sLegoWeaponProbSpread {
+	float m_prob[7];
+};
+
+class cLegoRacer;
+
 struct sPickupRacer {
 	char m_unk0x00[0x68];
 	int m_unk0x68;                 // 0x68
@@ -136,7 +143,7 @@ public:
 	void DestroyAllWeaponsForThisGame();
 	int WeaponBlackBoxAllocator(cObject* p_racer);
 	void WeaponInstantAllocator(cObject* p_racer, int p_type);
-	void FindProbabilitySpread(float* p_out, sPickupRacer* p_racer);
+	void FindProbabilitySpread(sLegoWeaponProbSpread& p_out, cLegoRacer* p_racer);
 	void DeActivateAllWeapons();
 	void RenderPickupBand(cObject* p_object);
 	void RenderBonusPickup(cObject* p_object);

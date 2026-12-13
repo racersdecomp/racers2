@@ -202,7 +202,7 @@ void cTextBoxEvent::Initialise()
 	float f = g_unk0x55448c->ResetTextBoxCharTime();
 	int out;
 	table->GetString(m_name, *(wchar_t**) &out);
-	f = mywcslen((const short*) out) * f;
+	f = mywcslen((wchar_t*) out) * f;
 	if (m_unk0x2c - 0.5f < f) {
 		f = f + 0.5f;
 		m_list->PushEvents(m_unk0x2c + m_time, f - m_unk0x2c);

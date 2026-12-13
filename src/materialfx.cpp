@@ -585,14 +585,14 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 // FUNCTION: LEGORACERS2 0x45f610
 void cGameManager::RegisterMaterialAnimators()
 {
-	gpRenderer->RegisterMaterialAnimator("CRYSTL", (tMaterialCallback) CrystalMaterialAnimator);
-	gpRenderer->RegisterMaterialAnimator("CRYSTL1", (tMaterialCallback) FUN_0045e2b0);
-	gpRenderer->RegisterMaterialAnimator("CRYSTL2", (tMaterialCallback) CrystalMaterialAnimator2);
-	gpRenderer->RegisterMaterialAnimator("SHIELD", (tMaterialCallback) ShieldMaterialAnimator);
-	gpRenderer->RegisterMaterialAnimator("MSHIELD", (tMaterialCallback) MechShieldMaterialAnimator);
-	gpRenderer->RegisterMaterialAnimator("SHAFTS", (tMaterialCallback) ShaftsMaterialAnimator);
-	gpRenderer->RegisterMaterialAnimator("TRACKS", (tMaterialCallback) TankTrackMaterialAnimator);
-	gpRenderer->RegisterMaterialAnimator("PORTAL", (tMaterialCallback) PortalMaterialAnimator);
+	gpRenderer->RegisterMaterialAnimator((unsigned char*) "CRYSTL", (tMaterialCallback) CrystalMaterialAnimator);
+	gpRenderer->RegisterMaterialAnimator((unsigned char*) "CRYSTL1", (tMaterialCallback) FUN_0045e2b0);
+	gpRenderer->RegisterMaterialAnimator((unsigned char*) "CRYSTL2", (tMaterialCallback) CrystalMaterialAnimator2);
+	gpRenderer->RegisterMaterialAnimator((unsigned char*) "SHIELD", (tMaterialCallback) ShieldMaterialAnimator);
+	gpRenderer->RegisterMaterialAnimator((unsigned char*) "MSHIELD", (tMaterialCallback) MechShieldMaterialAnimator);
+	gpRenderer->RegisterMaterialAnimator((unsigned char*) "SHAFTS", (tMaterialCallback) ShaftsMaterialAnimator);
+	gpRenderer->RegisterMaterialAnimator((unsigned char*) "TRACKS", (tMaterialCallback) TankTrackMaterialAnimator);
+	gpRenderer->RegisterMaterialAnimator((unsigned char*) "PORTAL", (tMaterialCallback) PortalMaterialAnimator);
 }
 
 // Unregisters them.

@@ -1115,7 +1115,7 @@ float cControllerConfig::GetMaxOptionStringWidth()
 	for (int i = 0; i < 15; i++) {
 		text->SetText(g_unk0x52fa8c[i], 0xc, 0);
 		if (i == 0) {
-			text->CatText("1", 1);
+			text->CatText((unsigned char*) "1", 1);
 		}
 
 		float itemWidth = text->m_width;
@@ -1173,7 +1173,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 	for (i = 0; i < 4; i++) {
 		measure->SetText(g_unk0x52facc[i], 0xc, 0);
 		if (i == 1) {
-			measure->CatText("1", 1);
+			measure->CatText((unsigned char*) "1", 1);
 		}
 
 		float textWidth = measure->m_width;

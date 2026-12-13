@@ -1421,7 +1421,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				tpos.m_x = x;
 				tpos.m_y = y - 0.04f;
 				text->SetPosition(tpos, -1);
-				text->SetText((char*) &name, 9, 0);
+				text->SetText((unsigned char*) (char*) &name, 9, 0);
 			}
 		}
 		float limit = 1.1f - step;

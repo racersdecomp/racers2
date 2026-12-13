@@ -70,7 +70,7 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, Vector* p_out)
 		sMapGrid* mip = &tile->m_mip[0];
 		p_x = p_x - tile->m_originX;
 		p_z = p_z - tile->m_originY;
-		mip->SetMipEdges(&g_unk0x67a688);
+		mip->SetMipEdges((signed char*) &g_unk0x67a688);
 		corners[0] = FUN_inline_MipPoint(mip, p_x, p_z);
 		corners[1] = FUN_inline_MipPoint(mip, p_x, p_z + 1);
 		corners[2] = FUN_inline_MipPoint(mip, p_x + 1, p_z);
@@ -273,7 +273,7 @@ int cTerrain2::BuildCollisionVertices(scTerrain& p_hull, int p_x0, int p_z0, int
 			if (tile == 0) {
 				tile = GetHeightMapGrid(x, z);
 				mip = &tile->m_mip[0];
-				mip->SetMipEdges(&g_unk0x67a68c);
+				mip->SetMipEdges((signed char*) &g_unk0x67a68c);
 			}
 
 			sTerrainPoint* pt = mip->m_data + ((z - tile->m_originY) * mip->m_width - tile->m_originX + x);

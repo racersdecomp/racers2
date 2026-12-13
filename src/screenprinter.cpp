@@ -75,7 +75,7 @@ void cScreenPrint::FixUpFonts()
 void cScreenPrint::SetStringText(char* p_text, int p_slot)
 {
 	if (g_unk0x5544c4->m_pFonts[0]) {
-		m_texts[p_slot]->SetText(p_text, 0, 0);
+		m_texts[p_slot]->SetText((unsigned char*) p_text, 0, 0);
 	}
 }
 

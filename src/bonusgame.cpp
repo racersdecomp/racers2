@@ -651,7 +651,7 @@ void cBonusGameManager::UpdateHUD()
 {
 	char text[16];
 	sprintf(text, "%d/%d", m_score, m_targetScore);
-	m_pScoreString->SetText(text, 0, 0);
+	m_pScoreString->SetText((unsigned char*) text, 0, 0);
 	m_pScoreString->SetScale(m_scoreStringScale);
 	m_pScoreOverlay->SetVisibility(1);
 }

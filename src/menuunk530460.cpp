@@ -237,7 +237,7 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 			}
 
 			line->SetPosition(pos, -1);
-			m_texts[1]->SetText("-", 0x48, 0);
+			m_texts[1]->SetText((unsigned char*) "-", 0x48, 0);
 			return 0;
 		}
 
@@ -250,7 +250,7 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 				m_texts[i++]->SetText((wchar_t*) name, 1, 0);
 			}
 			else {
-				m_texts[i++]->SetText("---", 1, 0);
+				m_texts[i++]->SetText((unsigned char*) "---", 1, 0);
 			}
 		}
 

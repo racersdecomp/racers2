@@ -97,7 +97,7 @@ void cLegoFontManager::LoadFonts(eLegoFontMode FontMode)
 		if (m_pFonts[i] == 0) {
 			const sFontDef* def = &g_unk0x53fa20[i];
 			if (def->m_parent == -1) {
-				m_pFonts[i] = new cUnk0x4c3540(i, def->m_file, g_unk0x53fa18[def->m_kind], def->m_a, def->m_b);
+				m_pFonts[i] = new cUnk0x4c3540(i, def->m_file, (unsigned char*) g_unk0x53fa18[def->m_kind], def->m_a, def->m_b);
 				m_FontCharOrderIndex[i] = def->m_kind;
 			}
 			else {

@@ -229,7 +229,7 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, wchar_t* p_name, int p_wrap
 		pos.m_y = pos.m_y + k_unk0x5303f4;
 		pos.m_x = rowX;
 		for (i = 0; i < 8; i++) {
-			m_cursorText[i]->SetText("-", 1, 0);
+			m_cursorText[i]->SetText((unsigned char*) "-", 1, 0);
 			m_cursorText[i]->SetScale(k_unk0x5303f8);
 			m_cursorText[i]->SetPosition(pos, -1);
 			pos.m_x = pos.m_x + k_unk0x5303e8;

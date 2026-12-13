@@ -1527,7 +1527,7 @@ void cCarBuilderManager::SetBricksLeftText()
 {
 	char buffer[12];
 	sprintf(buffer, "x%d", 0x14 - m_object->m_numActive);
-	m_counters[1]->SetText(buffer, 8, 0);
+	m_counters[1]->SetText((unsigned char*) buffer, 8, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x46a000

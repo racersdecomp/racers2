@@ -320,7 +320,7 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 }
 
 // FUNCTION: LEGORACERS2 0x45fe80
-int mywcslen(const short* p_text)
+int mywcslen(wchar_t* p_text)
 {
 	int n = 0;
 	while (*p_text++ != 0) {
@@ -342,7 +342,7 @@ void cNPCTextManager::StartNPCText(eNPCType p_id, const String24& p_key, float p
 	m_id = p_id;
 	m_bubble = m_manager->StartTextBox(text, bubblePos, bubbleSize, p_id, m_unk0x6c, 2, p_arg);
 	float speed = m_manager->ResetTextBoxCharTime();
-	int length = mywcslen((short*) text);
+	int length = mywcslen((wchar_t*) text);
 	if ((float) length * speed > p_time - 0.5f) {
 		m_manager->OverrideTextBoxCharTime((p_time - 0.5f) / (float) length);
 	}

@@ -65,7 +65,7 @@ void cLeagueTracks::Begin(int p_a, const sVec2& p_pos, int p_b)
 	if (m_title) {
 		m_unk0xb0 = g_unk0x5544a8->GetMaxTrackNameWidth(-1, m_title);
 		m_unk0xb0 = m_unk0xb0 * g_menuTextScale;
-		m_title->SetText(g_menuWidthText, 4, 0);
+		m_title->SetText((unsigned char*) g_menuWidthText, 4, 0);
 		m_unk0xb4 = m_title->m_width;
 		m_unk0xb4 = m_unk0xb4 * g_menuTextScale;
 		m_title->Free();
@@ -239,7 +239,7 @@ void cLeagueTracks::SetTrackStrings()
 		cTextString* label = m_labels[i];
 		cTextString* value = m_values[i];
 		if (i >= rows) {
-			label->SetText("-------", 1, 0);
+			label->SetText((unsigned char*) "-------", 1, 0);
 			value->SetText(-1, 0, 0);
 		}
 		else {
@@ -266,7 +266,7 @@ void cLeagueTracks::SetTrackStrings()
 			label->SetText(id, 1, 0);
 			char text[4];
 			int number = gpRaceData->m_value[i];
-			value->SetText(FUN_inline_FormatNumber(text, number), 4, 0);
+			value->SetText((unsigned char*) FUN_inline_FormatNumber(text, number), 4, 0);
 		}
 		label->SetScale(g_menuTextScale);
 		value->SetScale(g_menuTextScale);

@@ -492,7 +492,7 @@ void cHUD::SetUpHUD()
 			cTimerText time(stats->m_unk0x60 + stats->m_unk0x5c, 0x3a);
 			m_texts[5]->SetFont(*font);
 			m_texts[5]->SetScale(scale);
-			m_texts[5]->SetText(time.m_text, 0xd, 0);
+			m_texts[5]->SetText((unsigned char*) time.m_text, 0xd, 0);
 			m_texts[5]->SetPosition(*FUN_inline_HudPos(m_manager, 0x35), -1);
 			m_texts[5]->SetLayer(4);
 			float* lapTimes = stats->m_unk0x7c;
@@ -511,7 +511,7 @@ void cHUD::SetUpHUD()
 				time.ConvertTimeToText(lap);
 				text->SetFont(*font);
 				text->SetScale(scale);
-				text->SetText(time.m_text, 0xd, 0);
+				text->SetText((unsigned char*) time.m_text, 0xd, 0);
 				text->SetPosition(pos, -1);
 				text->SetLayer(4);
 				pos.m_y += step;
@@ -687,7 +687,7 @@ void cHUD::SetUpCarUpgrades()
 			}
 			char buffer[16];
 			sprintf(buffer, "%d", count.GetNumCarBonuses(key));
-			m_texts[index]->SetText(buffer, 4, 0);
+			m_texts[index]->SetText((unsigned char*) buffer, 4, 0);
 		}
 		cHUDManager* m1 = m_manager;
 		sVec2 pos = *m1->m_positions.GetHUDPosition(0);
@@ -973,7 +973,7 @@ void cHUD::UpdateNetworkRaceResultsText()
 		namePos.m_y += 0.05f;
 		cTimerText time(FUN_inline_ClockSeconds(&finisher->m_timer->m_total), 0x3a);
 		m_texts[11 + i]->SetFont(*font);
-		m_texts[11 + i]->SetText(time.m_text, 5, 0);
+		m_texts[11 + i]->SetText((unsigned char*) time.m_text, 5, 0);
 		m_texts[11 + i]->SetPosition(timePos, -1);
 		m_texts[11 + i]->SetLayer(4);
 		timePos.m_y += 0.05f;
@@ -1023,7 +1023,7 @@ int cHUD::UpdateLap()
 		}
 	}
 	*out = 0;
-	m_texts[10]->SetText(g_unk0x56bd24, 0xc, 0);
+	m_texts[10]->SetText((unsigned char*) g_unk0x56bd24, 0xc, 0);
 	return place;
 }
 
@@ -1056,7 +1056,7 @@ void cHUD::UpdateRaceTimes()
 			break;
 		}
 		time.ConvertTimeToText(value);
-		m_texts[index]->SetText(time.m_text, 0xc, 0);
+		m_texts[index]->SetText((unsigned char*) time.m_text, 0xc, 0);
 	}
 }
 
@@ -1065,7 +1065,7 @@ void cHUD::UpdateBonusTimer()
 {
 	cTimerText time(0.0f, 0x3a);
 	time.ConvertTimeToText(FUN_inline_Float(g_unk0x5544b4->m_gameTimer));
-	m_texts[5]->SetText(time.m_text, 4, 0);
+	m_texts[5]->SetText((unsigned char*) time.m_text, 4, 0);
 	cHUDManager* mgr = m_manager;
 	m_texts[5]->SetScale(FUN_inline_Float(mgr->m_positions.GetHUDPosition(0x3e)->m_x));
 }
@@ -1126,7 +1126,7 @@ void cHUD::SetRecordText()
 		m_texts[13]->SetScale(scale);
 		sHudRecord record = *(sHudRecord*) gpGameData->FUN_inline_Records()->GetBestLapTime(gpRaceData->m_unk0x0c, gpRaceData->m_unk0x10);
 		cTimerText time(record.m_unk0x14, 0x3a);
-		m_texts[13]->SetText(time.m_text, 0xc, 0);
+		m_texts[13]->SetText((unsigned char*) time.m_text, 0xc, 0);
 		m_texts[12]->SetText((wchar_t*) &record, 8, 0);
 		float width = m_texts[12]->m_width;
 		float available = (end.m_x - start.m_x) - 0.01f;
@@ -1579,7 +1579,7 @@ void cHUD::UpdateGoldenBrick()
 		int count = pair.GetNumGoldenBricks();
 		String24 buffer;
 		sprintf(buffer.m_name, "%d/%d", count, 0x23);
-		m_texts[0x10]->SetText(buffer.m_name, 0xc, 0);
+		m_texts[0x10]->SetText((unsigned char*) buffer.m_name, 0xc, 0);
 	}
 }
 
@@ -1927,7 +1927,7 @@ void cHUD::UpdateTarget()
 				cHUDManager* mgr = m_manager;
 				text->SetScale(mgr->m_positions.GetHUDPosition(0x30)->m_x);
 				text->SetText(0x347, 8, 0);
-				text->CatText(buffer, 0);
+				text->CatText((unsigned char*) buffer, 0);
 				text->CatText(id, 0);
 				mgr = m_manager;
 				text->SetPosition(*mgr->m_positions.GetHUDPosition(0x2f), -1);

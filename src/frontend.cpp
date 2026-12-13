@@ -744,7 +744,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 				gpRaceData->m_unk0x0c, p_c + 1);
 			cTimerText timeText(*(float*) &name.m_v[5], ':');
 			cTextString* time = m_texts[11];
-			time->SetText(timeText.m_text, 5, 0);
+			time->SetText((unsigned char*) timeText.m_text, 5, 0);
 			time->SetScale(g_unk0x5302ac);
 			time->SetPosition(*((sVec2*) &at), -1);
 			at.m_y = at.m_y + 0.03f;
@@ -776,7 +776,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 			count = 10;
 			cTextString* text = m_texts[9];
 			text->SetText(0xaf, 5, 0);
-			text->CatText(timeText.m_text, 1);
+			text->CatText((unsigned char*) timeText.m_text, 1);
 			text->SetScale(g_unk0x5302ac);
 			text->SetPosition(*((sVec2*) &at), -1);
 		} else {
@@ -872,7 +872,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 			cTextString* detail = m_texts[10];
 			detail->SetText(id, 5, 0);
 			if (digits[0] != 0) {
-				detail->CatText(digits, 1);
+				detail->CatText((unsigned char*) digits, 1);
 			}
 			detail->SetScale(g_unk0x5302ac);
 			detail->SetPosition(*((sVec2*) &at), -1);
@@ -1186,9 +1186,9 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		style = 0;
 		m_texts[6]->SetText((m_loadSaveState == 1 || m_loadSaveState == 2) ? 0x83 : 0x19, 0, 0);
 		m_texts[0]->SetText(0x31e, 0, 0);
-		m_texts[0]->CatText("1", 1);
+		m_texts[0]->CatText((unsigned char*) "1", 1);
 		m_texts[1]->SetText(0x31e, 0, 0);
-		m_texts[1]->CatText("2", 1);
+		m_texts[1]->CatText((unsigned char*) "2", 1);
 		m_texts[5]->SetText(6, 0, 0);
 		m_texts[(GetParentMenuType() == 6 || GetParentMenuType() == 0x19) ? 8 : 7]->SetText(0xa8, 0, 0);
 		p_selected = g_unk0x554470->m_memoryCardSlot == 2;
@@ -1209,9 +1209,9 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		style = 0;
 		m_texts[6]->SetText(0x7c, 0, 0);
 		m_texts[0]->SetText(0xa9, 0, 0);
-		m_texts[0]->CatText("1", 1);
+		m_texts[0]->CatText((unsigned char*) "1", 1);
 		m_texts[1]->SetText(0xa9, 0, 0);
-		m_texts[1]->CatText("2", 1);
+		m_texts[1]->CatText((unsigned char*) "2", 1);
 		m_texts[5]->SetText(6, 0, 0);
 		m_texts[8]->SetText(0xa8, 0, 0);
 		SetActivePlayers(3);
@@ -1448,11 +1448,11 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->SetText(0xf0, 0, 0);
-		m_texts[0]->SetText("SESSION1", 0, 0);
-		m_texts[1]->SetText("SESSION2", 0, 0);
-		m_texts[2]->SetText("SESSION3", 0, 0);
-		m_texts[3]->SetText("SESSION4", 0, 0);
-		m_texts[4]->SetText("SESSION5", 0, 0);
+		m_texts[0]->SetText((unsigned char*) "SESSION1", 0, 0);
+		m_texts[1]->SetText((unsigned char*) "SESSION2", 0, 0);
+		m_texts[2]->SetText((unsigned char*) "SESSION3", 0, 0);
+		m_texts[3]->SetText((unsigned char*) "SESSION4", 0, 0);
+		m_texts[4]->SetText((unsigned char*) "SESSION5", 0, 0);
 		m_texts[5]->SetText(6, 0, 0);
 		m_texts[8]->SetText(0xa8, 0, 0);
 		SetUpNetworkSessionsMenu();
@@ -1495,9 +1495,9 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_menuPos = sVec2(0.5f, 0.5f);
 		m_texts[6]->SetText(0x11, 0, 0);
 		m_texts[0]->SetText(0xa9, 0, 0);
-		m_texts[0]->CatText("1", 1);
+		m_texts[0]->CatText((unsigned char*) "1", 1);
 		m_texts[1]->SetText(0xa9, 0, 0);
-		m_texts[1]->CatText("2", 1);
+		m_texts[1]->CatText((unsigned char*) "2", 1);
 		m_texts[5]->SetText(6, 0, 0);
 		m_texts[8]->SetText(0xa8, 0, 0);
 		SetActivePlayers(3);

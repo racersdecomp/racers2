@@ -85,6 +85,6 @@ public:
 	eTextBoxJibberFlags m_unk0x6c; // 0x6c voice mode of the bubbles
 };
 
-int mywcslen(const short* p_text);
+int mywcslen(wchar_t* p_text);
 
 #endif // VOICEPLAYER_H
