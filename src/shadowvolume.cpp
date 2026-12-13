@@ -146,20 +146,19 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 					if (locked == 1) {
 						if (numTris > 0) {
 							for (t = 0; t < numTris; t++) {
-								sShadowFace* face = &faces[numFaces];
-								face->m_idx[0] = ib->m_vertexIndices[t * 3] + vbase;
-								face->m_idx[1] = ib->m_vertexIndices[t * 3 + 1] + vbase;
-								face->m_idx[2] = ib->m_vertexIndices[t * 3 + 2] + vbase;
-								v0 = &vectors[(int) face->m_idx[0]];
-								v1 = &vectors[(int) face->m_idx[1]];
-								v2 = &vectors[(int) face->m_idx[2]];
+								faces[numFaces].m_idx[0] = ib->m_vertexIndices[t * 3] + vbase;
+								faces[numFaces].m_idx[1] = ib->m_vertexIndices[t * 3 + 1] + vbase;
+								faces[numFaces].m_idx[2] = ib->m_vertexIndices[t * 3 + 2] + vbase;
+								v0 = &vectors[faces[numFaces].m_idx[0]];
+								v1 = &vectors[faces[numFaces].m_idx[1]];
+								v2 = &vectors[faces[numFaces].m_idx[2]];
 								Vector a = *v0;
 								a -= *v1;
 								Vector b = *v1;
 								b -= *v2;
-								face->m_normal.FUN_inline_Cross(a, b);
-								face->m_normal.Normalise();
-								face->m_flag = 1;
+								faces[numFaces].m_normal.FUN_inline_Cross(a, b);
+								faces[numFaces].m_normal.Normalise();
+								faces[numFaces].m_flag = 1;
 								numFaces++;
 							}
 						}
@@ -208,9 +207,7 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 							}
 
 							if (a == 3) {
-								v1 = &faces[i].m_normal;
-								v2 = &faces[j].m_normal;
-								if (v1->Dot(*v2) > 0.0f) {
+								if (faces[i].m_normal.Dot(faces[j].m_normal) > 0.0f) {
 									faces[j].m_flag = 0;
 								}
 							}

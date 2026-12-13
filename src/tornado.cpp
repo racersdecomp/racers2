@@ -39,9 +39,6 @@ float cWeaponNemesis::m_OneOverEffectRadius = 1.0f / cWeaponNemesis::m_EffectRad
 // GLOBAL: LEGORACERS2 0x575260
 float cWeaponNemesis::m_WhorlCircleAngle = (g_pi + g_pi) * 0.0625f;
 
-// The collision query's result buffer: the first entry is the capacity, the results replace it.
-// GLOBAL: LEGORACERS2 0x575698
-int g_unk0x575698[0x80];
 
 // The force structure of kart slot 0x80: a kind, a magnitude and a direction.
 struct sTorForce {
@@ -391,8 +388,11 @@ int cWeaponNemesis::PreparePhysics()
 	if (m_unk0x184 < 5) {
 		return StandardPreparePhysics();
 	}
+	// The collision query's result buffer (PS2 pPhysObs, a local static): the first entry is the capacity, the
+	// results replace it.
+	static int pPhysObs[0x80];
 	float range = cWeaponNemesis::m_EffectRadius;
-	g_unk0x575698[0] = 0x80;
+	pPhysObs[0] = 0x80;
 	float range2 = range * range;
 	int i;
 	for (i = 0; i < gpRaceData->m_count; i++) {
@@ -425,8 +425,8 @@ int cWeaponNemesis::PreparePhysics()
 		}
 	}
 	Vector* centre = &m_unk0x198;
-	int count = pCollisionSystem->GetClosestMobiles(*centre, cWeaponNemesis::m_EffectRadius, g_unk0x575698);
-	int* entry = g_unk0x575698;
+	int count = pCollisionSystem->GetClosestMobiles(*centre, cWeaponNemesis::m_EffectRadius, pPhysObs);
+	int* entry = pPhysObs;
 	if (count > 0) {
 		int left = count;
 		do {
