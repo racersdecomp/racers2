@@ -96,7 +96,7 @@ void cGameManager::InitialiseGameData()
 		m_gameData.m_storedCharacters[n].m_headID = -1;
 	}
 
-	PlayMusic(0, -1);
+	PlayMusic(tMusicMenu, -1);
 	m_pSecondaryManager->SetSoundSettings();
 	m_pSecondaryManager->SetSoundQuality();
 	cSoundInterface::GetSoundSystem(1)->MasterSetReverb(0, 0);
@@ -110,7 +110,7 @@ void cGameManager::InitialiseRaceData()
 	m_raceData.m_numberOfLaps = 1;
 	m_raceData.m_numberOfRacers = 1;
 	m_raceData.m_raceType = tRaceTypeArcade;
-	m_raceData.m_worldID = 0;
+	m_raceData.m_worldID = tWorldSandyBay;
 	m_raceData.m_currentDifficulty = 1.0f;
 	m_raceData.m_catchUp = 0;
 	for (int i = 0; i < 8; i++) {

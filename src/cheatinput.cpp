@@ -212,7 +212,7 @@ void cLegoCheatDetector::CheckForCheatsActivated()
 						if (count <= 0) {
 							step--;
 							if (step < last[-1]) {
-								ActivateCheat(i);
+								ActivateCheat((eLegoCheats) i);
 								return;
 							}
 							count = step->m_count;
@@ -241,28 +241,28 @@ void cLegoCheatDetector::CheckForCheatsActivated()
 }
 
 // FUNCTION: LEGORACERS2 0x4178a0
-void cLegoCheatDetector::ActivateCheat(int p_cheat)
+void cLegoCheatDetector::ActivateCheat(eLegoCheats p_cheat)
 {
 	if (gpRaceData->m_adventureMode != 0 && gTheGameManager.m_pStoryManager->ActivateCheat(p_cheat) != 0) {
 		goto notify;
 	}
 	switch (p_cheat) {
-	case 0:
-	case 1:
+	case tLegoCheatAwardEverything:
+	case tLegoCheatUnlockAllTracks:
 		((sSlotOrder*) &gpGameData->m_trackLockData)->FUN_0040b020();
-		if (p_cheat == 0) {
+		if (p_cheat == tLegoCheatAwardEverything) {
 			gpGameData->m_carLockData.UnlockAll();
 		}
 		m_active |= 1 << p_cheat;
 		break;
-	case 2:
+	case tLegoCheatUnlockBonusGames:
 		gpGameData->m_trackLockData.UnlockAllBonuses();
-		m_active |= 4;
+		m_active |= 1 << tLegoCheatUnlockBonusGames;
 		break;
-	case 5:
-	case 6:
-	case 7:
-	case 8: {
+	case tLegoCheatUnlockArctic:
+	case tLegoCheatUnlockDino:
+	case tLegoCheatUnlockMars:
+	case tLegoCheatUnlockXalax: {
 		cTrackLockData* manager = &gpGameData->m_trackLockData;
 		int device = p_cheat - 4;
 		if (manager->IsControllerActive(device)) {
@@ -273,12 +273,12 @@ void cLegoCheatDetector::ActivateCheat(int p_cheat)
 		m_active |= 1 << p_cheat;
 		break;
 	}
-	case 9:
-	case 10:
-	case 11:
-	case 12:
-	case 13: {
-		if (p_cheat == 11 && FUN_004b4a60(g_cheatSwitch) == 0) {
+	case tLegoCheatBeMartian:
+	case tLegoCheatTopDown:
+	case tLegoCheatMirrorMode:
+	case tLegoCheatWideAngleCam:
+	case tLegoCheatSuperSpeed: {
+		if (p_cheat == tLegoCheatMirrorMode && FUN_004b4a60(g_cheatSwitch) == 0) {
 			return;
 		}
 		unsigned int bit = 1 << p_cheat;

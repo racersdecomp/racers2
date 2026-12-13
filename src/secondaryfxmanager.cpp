@@ -9,7 +9,7 @@
 // destructor (0x478f60).
 
 // FUNCTION: LEGORACERS2 0x478f30
-cSecondaryEffectsManager::cSecondaryEffectsManager(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cSecondaryEffectsManager::cSecondaryEffectsManager(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
 {
 }
 

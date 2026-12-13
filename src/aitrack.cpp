@@ -247,7 +247,7 @@ int cKillBox::PointInBox(float* p_pos)
 // ---------------------------------------------------------------------------
 
 // FUNCTION: LEGORACERS2 0x4b5460
-cKillSphereSupervisor::cKillSphereSupervisor(sObjectDesc& p_desc) : cObject(8, &p_desc, 0)
+cKillSphereSupervisor::cKillSphereSupervisor(sObjectDesc& p_desc) : cObject(tGeneralM1, &p_desc, 0)
 {
 }
 
@@ -359,7 +359,7 @@ int cKillSphereSupervisor::TestPosition(const Vector& p_pos)
 // ---------------------------------------------------------------------------
 
 // FUNCTION: LEGORACERS2 0x4b5680
-cAISection::cAISection(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_index(((sAISectionDesc*) p_desc)->m_index), m_unk0xa0(((sAISectionDesc*) p_desc)->m_unk0x78), m_unk0xa2(((sAISectionDesc*) p_desc)->m_unk0x7a), m_unk0xa4(((sAISectionDesc*) p_desc)->m_unk0x7c)
+cAISection::cAISection(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0), m_index(((sAISectionDesc*) p_desc)->m_index), m_unk0xa0(((sAISectionDesc*) p_desc)->m_unk0x78), m_unk0xa2(((sAISectionDesc*) p_desc)->m_unk0x7a), m_unk0xa4(((sAISectionDesc*) p_desc)->m_unk0x7c)
 {
 }
 
@@ -421,7 +421,7 @@ short cAIQuad::MaterialIndex;
 short cAIQuad::BitMapNum;
 
 // FUNCTION: LEGORACERS2 0x4b57f0
-cAIQuad::cAIQuad(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_model(0)
+cAIQuad::cAIQuad(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0), m_model(0)
 {
 }
 
@@ -549,7 +549,7 @@ void cAIQuad::MakeModel()
 
 // FUNCTION: LEGORACERS2 0x4b5ff0
 cAISupervisor::cAISupervisor(sObjectDesc* p_desc)
-	: cObject(8, p_desc, 0), m_count(*(int*) ((char*) p_desc + 0x40)), m_unk0x45c(*(int*) ((char*) p_desc + 0x3c)), m_unk0x460(*(int*) ((char*) p_desc + 0x38)), m_unk0x864(*(int*) ((char*) p_desc + 0x34)), m_agentCount(0)
+	: cObject(tGeneralM1, p_desc, 0), m_count(*(int*) ((char*) p_desc + 0x40)), m_unk0x45c(*(int*) ((char*) p_desc + 0x3c)), m_unk0x460(*(int*) ((char*) p_desc + 0x38)), m_unk0x864(*(int*) ((char*) p_desc + 0x34)), m_agentCount(0)
 {
 }
 

@@ -150,7 +150,7 @@ extern const float g_unk0x5302ac = 0.5f;
 
 // FUNCTION: LEGORACERS2 0x41c310
 cMenuManager::cMenuManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_depth(0), m_screen(tMenuTypeInvalid), m_target(tMenuTypeInvalid), m_menuHasStarted(0), m_fadeMode(tMenuFadeModeNormal), m_menuReturnVal(tMenuReturnNoAction),
+	: cObject(tGeneral, p_desc, 0), m_depth(0), m_screen(tMenuTypeInvalid), m_target(tMenuTypeInvalid), m_menuHasStarted(0), m_fadeMode(tMenuFadeModeNormal), m_menuReturnVal(tMenuReturnNoAction),
 	  m_menuHasTab(0), m_menuFlags(0), m_menuCancellable(0), m_menuTransparent(0), m_loadSaveState(tMenuLoadSaveInactive), m_yesNoSubMenuActive(0), m_pYesNoSubItem(0),
 	  m_lastYesNoMenuResult(0), m_yesNoSubMenuCurrTask(tYesNoSubMenuTaskNone), m_activePlayers(3), m_nextActivePlayers(0), m_mousePosition(-1.0f, -1.0f),
 	  m_mouseActiveItem(-1), m_numTexts(0), m_sprite(0)
@@ -207,7 +207,7 @@ void cMenuManager::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x41c500
-void cMenuManager::ModeInitialise(int p_flag)
+void cMenuManager::ModeInitialise(eMenuMode p_flag)
 {
 	gTheGameManager.m_pOverlayTextureManager->LoadMenuTextures(p_flag);
 	CreateMenuItems(p_flag);
@@ -226,7 +226,7 @@ void cMenuManager::ModeInitialise(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x41c680
-void cMenuManager::ModeShutDown(int p_flag)
+void cMenuManager::ModeShutDown(eMenuMode p_flag)
 {
 	if (m_sprite) {
 		m_sprite->Free();
@@ -252,18 +252,18 @@ void cMenuManager::FixUpFonts()
 }
 
 // FUNCTION: LEGORACERS2 0x41c710
-void cMenuManager::CreateMenuItems(int p_flag)
+void cMenuManager::CreateMenuItems(eMenuMode p_flag)
 {
 	CreateUbiquitousMenuItems();
-	if (p_flag == 0) {
+	if (p_flag == tMenuModeSecondaries) {
 		CreateSecondaryOnlyMenuItems();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x41c730
-void cMenuManager::DestroyMenuItems(int p_flag)
+void cMenuManager::DestroyMenuItems(eMenuMode p_flag)
 {
-	if (p_flag == 0) {
+	if (p_flag == tMenuModeSecondaries) {
 		DestroySecondaryOnlyMenuItems();
 	}
 	DestroyUbiquitousMenuItems();
@@ -575,14 +575,14 @@ eMenuReturnType cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sE
 				goto finish;
 			}
 		}
-		if (m_screen == 0x23 || m_screen == 0x24) {
+		if (m_screen == tMenuRacePause || m_screen == tMenuFoyerPause) {
 			if ((rect.m_pressed & 0x42) != 0) {
 				PopMenu(0, 1);
 				PlayMenuSound(1);
 				m_menuReturnVal = tMenuReturnResume;
 			}
 		}
-		else if (m_screen == 1) {
+		else if (m_screen == tMenuMainMenu) {
 			if ((rect.m_pressed & 0x42) != 0) {
 				int old;
 				if (m_depth == 0) {
@@ -697,7 +697,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 	float yoff;
 	int id;
 	switch (m_screen) {
-	case 0x1c: {
+	case tMenuChooseTrack: {
 		sFrontEndPoint at;
 		at = *(sVec2*) ((float*) &p_pos);
 		at.m_x = ((float*) &p_size)[0] * 0.5f + at.m_x;
@@ -762,7 +762,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 		}
 		break;
 	}
-	case 0x1e: {
+	case tMenuChooseBonusGame: {
 		sRaceData* state = gpRaceData;
 		tex = *table->FUN_inline_Entry(0x106 + state->m_worldID);
 		ext = sVec2(0.125f, 0.16666667f);
@@ -785,7 +785,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 		}
 		break;
 	}
-	case 0x1a: {
+	case tMenuLeague: {
 		cLeagueTracks* page = (cLeagueTracks*) pMenuItems[17];
 		sVec2 min = page->m_boundsMin;
 		sVec2 max = page->m_boundsMax;
@@ -799,7 +799,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 		page->SetNewPosition(*(sVec2*) &at);
 		goto measure;
 	}
-	case 0x22: {
+	case tMenuConfirm: {
 		sFrontEndPoint at;
 		at = *(sVec2*) ((float*) &p_pos);
 		at.m_x = ((float*) &p_size)[0] * 0.5f + at.m_x;
@@ -844,16 +844,16 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 				id = (gpRaceData->m_trackID != 1) + 0xad;
 			} else {
 				switch (gpRaceData->m_worldID) {
-				case 1:
+				case tWorldArctic:
 					id = 0x8d;
 					break;
-				case 2:
+				case tWorldDino:
 					id = 0x97;
 					break;
-				case 3:
+				case tWorldMars:
 					id = 0x9c;
 					break;
-				case 4:
+				case tWorldXalax:
 					id = 0xa1;
 					break;
 				default:
@@ -879,8 +879,8 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 		}
 		break;
 	}
-	case 0xd:
-	case 0xe:
+	case tMenuSFXAdjust:
+	case tMenuMusicAdjust:
 		tex = *table->FUN_inline_Entry(0xaa);
 		ext = sVec2(0.125f, 0.16666667f);
 		yoff = 0.0f;
@@ -1002,7 +1002,7 @@ void cMenuManager::StartNewRootMenu(eMenuType p_screen)
 // FUNCTION: LEGORACERS2 0x41ddb0
 void cMenuManager::RestartMenu(eMenuControllers p_flag, eMenuType p_screen)
 {
-	if (p_screen != -1) {
+	if (p_screen != tMenuTypeInvalid) {
 		int depth = m_depth;
 		sFrontEndLevel* level = &Level(depth);
 		while (level->m_screen != p_screen) {
@@ -1067,7 +1067,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 
 	m_activePlayers = Level(m_depth).m_style;
 	m_menuPos = *(sVec2*) &g_unk0x561750;
-	if (p_screen >= 0x23 && p_screen <= 0x28) {
+	if (p_screen >= tMenuRacePause && p_screen <= tMenuPauseQuitYesNo) {
 		m_menuPos = *(sVec2*) &g_unk0x561708;
 	}
 	// The layout values are copied into locals (the screens below change some of them).
@@ -1090,7 +1090,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	}
 	m_deBounce = 1;
 	switch (p_screen) {
-	case 0:
+	case tMenuFirstMenu:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		m_texts[0]->SetText(0x1de, 0, 0);
 		m_texts[1]->SetText(0x1df, 0, 0);
@@ -1101,7 +1101,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		gpRaceData->m_raceType = tRaceTypeInvalid;
 		SetActivePlayers(3);
 		break;
-	case 1:
+	case tMenuMainMenu:
 		m_menuTransparent = 1;
 		style = 0;
 		m_texts[6]->SetText(0x8c, 0, 0);
@@ -1118,7 +1118,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		SetActivePlayers(3);
 		gTheGameManager.m_pDemoManager->StartTimer();
 		break;
-	case 2:
+	case tMenuOnePlayer:
 		m_menuTransparent = 1;
 		style = 0;
 		m_texts[6]->SetText(0x64, 0, 0);
@@ -1134,7 +1134,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		gpRaceData->m_raceType = tRaceTypeInvalid;
 		SetActivePlayers(1);
 		break;
-	case 3:
+	case tMenuMultiPlayer:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->SetText(0x65, 0, 0);
@@ -1149,7 +1149,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		gpRaceData->m_raceType = tRaceTypeInvalid;
 		SetActivePlayers(3);
 		break;
-	case 4:
+	case tMenuBuilder:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->SetText(0x11, 0, 0);
@@ -1158,7 +1158,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[5]->SetText(6, 0, 0);
 		m_texts[8]->SetText(0xa8, 0, 0);
 		break;
-	case 5:
+	case tMenuGameOptions:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->SetText(0xf, 0, 0);
@@ -1172,7 +1172,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[5]->SetText(6, 0, 0);
 		m_texts[8]->SetText(0xa8, 0, 0);
 		break;
-	case 6:
+	case tMenuLoadSave:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->SetText(0x66, 0, 0);
@@ -1181,7 +1181,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[5]->SetText(6, 0, 0);
 		m_texts[8]->SetText(0xa8, 0, 0);
 		break;
-	case 7: {
+	case tMenuChooseMCSlot: {
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->SetText((m_loadSaveState == tMenuLoadSaveLoadingOptions || m_loadSaveState == tMenuLoadSaveLoadingAdventure) ? 0x83 : 0x19, 0, 0);
@@ -1194,7 +1194,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		p_selected = gTheGameManager.m_pSecondaryManager->m_memoryCardSlot == 2;
 		break;
 	}
-	case 8:
+	case tMenuSound:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->SetText(0x7b, 0, 0);
@@ -1204,7 +1204,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[5]->SetText(6, 0, 0);
 		m_texts[8]->SetText(0xa8, 0, 0);
 		break;
-	case 9:
+	case tMenuControls:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->SetText(0x7c, 0, 0);
@@ -1216,7 +1216,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[8]->SetText(0xa8, 0, 0);
 		SetActivePlayers(3);
 		break;
-	case 10: {
+	case tMenuGraphics: {
 		m_menuPos = sVec2(0.375f, 0.4f);
 		rowGap = 0.12f;
 		style = 0;
@@ -1291,7 +1291,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0xb: {
+	case tMenuLanguage: {
 		m_menuPos = sVec2(0.5f, 0.5f);
 		m_texts[0]->SetText(0x23d, 0, 0);
 		int back;
@@ -1323,7 +1323,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0xc: {
+	case tMenuCatchUp: {
 		m_menuPos = sVec2(0.5f, 0.5f);
 		m_texts[0]->SetText(10, 0, 0);
 		m_texts[8]->SetText(0xb2, 0, 0);
@@ -1333,7 +1333,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0xd: {
+	case tMenuSFXAdjust: {
 		m_menuPos = sVec2(0.5f, 0.44f);
 		m_menuHasTab = 1;
 		m_texts[0]->SetText(9, 0, 0);
@@ -1346,7 +1346,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0xe: {
+	case tMenuMusicAdjust: {
 		m_menuPos = sVec2(0.5f, 0.44f);
 		m_menuHasTab = 1;
 		m_texts[0]->SetText(8, 0, 0);
@@ -1359,7 +1359,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0xf: {
+	case tMenuSoundQuality: {
 		m_menuPos = sVec2(0.5f, 0.5f);
 		m_texts[0]->SetText(0x20c, 0, 0);
 		m_texts[8]->SetText(0xb2, 0, 0);
@@ -1373,7 +1373,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0x10:
+	case tMenuConfigure:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->SetText(0xaa, 0, 0);
@@ -1382,7 +1382,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[5]->SetText(6, 0, 0);
 		m_texts[8]->SetText(0xa8, 0, 0);
 		break;
-	case 0x11: {
+	case tMenuChooseButtons: {
 		m_menuCancellable = 0;
 		m_menuPos = sVec2(0.5f, 0.37f);
 		m_texts[0]->SetText(0x7d, 0, 0);
@@ -1395,7 +1395,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0x12: {
+	case tMenuVibration: {
 		m_menuPos = sVec2(0.5f, 0.5f);
 		m_texts[0]->SetText(0xab, 0, 0);
 		m_texts[8]->SetText(0xb2, 0, 0);
@@ -1405,7 +1405,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0x13:
+	case tMenuSplitScreen:
 		m_menuTransparent = 1;
 		style = 0;
 		m_texts[6]->SetText(0x75, 0, 0);
@@ -1419,7 +1419,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		gpRaceData->m_raceType = tRaceTypeInvalid;
 		SetActivePlayers(3);
 		break;
-	case 0x14:
+	case tMenuNetwork:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->SetText(0x77, 0, 0);
@@ -1432,7 +1432,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		SetActivePlayers(1);
 		FE_NET->NeitherServerNorClient();
 		break;
-	case 0x15:
+	case tMenuHost:
 		m_menuTransparent = 1;
 		style = 0;
 		m_texts[6]->SetText(0xb4, 0, 0);
@@ -1444,7 +1444,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		gpRaceData->m_gameType = tGameTypeNetwork;
 		gpRaceData->m_raceType = tRaceTypeInvalid;
 		break;
-	case 0x16:
+	case tMenuChooseSession:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->SetText(0xf0, 0, 0);
@@ -1458,7 +1458,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		SetUpNetworkSessionsMenu();
 		FE_NET->StartClient();
 		break;
-	case 0x17: {
+	case tMenuLobby: {
 		m_menuPos = sVec2(0.8f, 0.78f);
 		m_menuCancellable = 0;
 		style = 0;
@@ -1491,7 +1491,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0x18:
+	case tMenuChooseP1OrP2:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		m_texts[6]->SetText(0x11, 0, 0);
 		m_texts[0]->SetText(0xa9, 0, 0);
@@ -1502,7 +1502,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[8]->SetText(0xa8, 0, 0);
 		SetActivePlayers(3);
 		break;
-	case 0x19:
+	case tMenuAdventure:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 0;
 		m_texts[6]->SetText(0x67, 0, 0);
@@ -1514,7 +1514,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			m_greyedOutOptions[1] = 1;
 		}
 		break;
-	case 0x1a: {
+	case tMenuLeague: {
 		m_menuPos = sVec2(0.32f, 0.5f);
 		m_menuHasTab = 1;
 		style = 0;
@@ -1543,7 +1543,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0x1b: {
+	case tMenuChooseWorld: {
 		m_menuTransparent = 1;
 		style = 0;
 		m_texts[6]->SetText(0x6b, 0, 0);
@@ -1597,7 +1597,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0x1c: {
+	case tMenuChooseTrack: {
 		m_menuPos = sVec2(0.42f, 0.5f);
 		m_menuHasTab = 1;
 		int car = gpRaceData->m_worldID;
@@ -1646,7 +1646,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0x1d: {
+	case tMenuChooseNumberOfLaps: {
 		m_menuPos = sVec2(0.5f, 0.5f);
 		m_texts[0]->SetText(0xb, 0, 0);
 		m_texts[8]->SetText(0xb2, 0, 0);
@@ -1667,7 +1667,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0x1e:
+	case tMenuChooseBonusGame:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		m_menuHasTab = 1;
 		style = 0;
@@ -1682,7 +1682,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			}
 		}
 		break;
-	case 0x1f: {
+	case tMenuEnterName: {
 		m_menuCancellable = 0;
 		m_menuPos = sVec2(0.5f, 0.36f);
 		m_texts[0]->SetText(0xb6, 0, 0);
@@ -1694,7 +1694,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0x20: {
+	case tMenuChooseRacer: {
 		m_menuPos = sVec2(0.5f, 0.36f);
 		m_texts[0]->SetText(0x6e, 0, 0);
 		m_texts[8]->SetText(0xb2, 0, 0);
@@ -1721,7 +1721,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0x21: {
+	case tMenuChooseCar: {
 		m_menuPos = sVec2(0.5f, 0.36f);
 		m_texts[0]->SetText(0x6d, 0, 0);
 		m_texts[8]->SetText(0xb2, 0, 0);
@@ -1740,7 +1740,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			counts[2] = 0;
 			counts[3] = 0;
 			counts[4] = 0;
-			if (gpRaceData->m_raceType == tRaceTypeBonusGame && gpRaceData->m_worldID == 0) {
+			if (gpRaceData->m_raceType == tRaceTypeBonusGame && gpRaceData->m_worldID == tWorldSandyBay) {
 				ids[0] = 0x2d;
 				counts[0] = 1;
 				withExtras = 0;
@@ -1796,7 +1796,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0x22: {
+	case tMenuConfirm: {
 		m_menuPos = sVec2(0.4f, 0.36f);
 		if (gpRaceData->m_gameType != tGameTypeNetwork || FE_NET->m_mode != 2) {
 			m_menuHasTab = 1;
@@ -1834,7 +1834,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0x23: {
+	case tMenuRacePause: {
 		style = 1;
 		m_texts[6]->SetText(0x16, 0, 0);
 		m_texts[0]->SetText(0x17, 0, 0);
@@ -1855,7 +1855,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[5]->SetText(id, 0, 0);
 		break;
 	}
-	case 0x24: {
+	case tMenuFoyerPause: {
 		style = 1;
 		m_texts[6]->SetText(0x16, 0, 0);
 		m_texts[0]->SetText(0x17, 0, 0);
@@ -1871,7 +1871,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[5]->SetText(id, 0, 0);
 		break;
 	}
-	case 0x25: {
+	case tMenuPauseRestartYesNo: {
 		style = 1;
 		m_texts[6]->SetText(0x16, 0, 0);
 		m_texts[0]->SetText(0x18, 0, 0);
@@ -1887,7 +1887,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0x26: {
+	case tMenuPauseMusicAdjust: {
 		style = 1;
 		m_texts[6]->SetText(0x16, 0, 0);
 		m_texts[0]->SetText(8, 0, 0);
@@ -1903,7 +1903,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0x27: {
+	case tMenuPauseSFXAdjust: {
 		style = 1;
 		m_texts[6]->SetText(0x16, 0, 0);
 		m_texts[0]->SetText(9, 0, 0);
@@ -1919,7 +1919,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0x28: {
+	case tMenuPauseQuitYesNo: {
 		int id = 0x239;
 		if (g_unk0x679fe0 != 0) {
 			style = 1;
@@ -1963,7 +1963,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0x2a: {
+	case tMenuLoadSaveYesNo: {
 		if (GetRootMenuType() == 0x2d) {
 			m_menuPos = *(sVec2*) &g_unk0x561720;
 		} else {
@@ -1994,7 +1994,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0x2b: {
+	case tMenuBootLoadGame: {
 		m_menuPos = sVec2(0.5f, 0.5f);
 		m_texts[0]->SetText(0x83, 0, 0);
 		cYesNo* ch = (cYesNo*) GetMenuItem(1);
@@ -2005,7 +2005,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0x29: {
+	case tMenuPostRace: {
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 1;
 		int title = 99;
@@ -2017,7 +2017,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[6]->SetText(title, 0, 0);
 		if (gpRaceData->m_adventureMode != 0) {
 			m_texts[0]->SetText(0x14c, 0, 0);
-			if (gpRaceData->m_worldID != 0) {
+			if (gpRaceData->m_worldID != tWorldSandyBay) {
 				m_texts[3]->SetText(0x23b, 0, 0);
 			}
 		}
@@ -2060,13 +2060,13 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[5]->SetText(id, 0, 0);
 		break;
 	}
-	case 0x2d:
+	case tMenuSparkyFoyer:
 		m_menuPos = *(sVec2*) &g_unk0x561720;
 		m_texts[0]->SetText(0x17, 0, 0);
 		m_texts[1]->SetText(0x19, 0, 0);
 		m_texts[2]->SetText(0x23b, 0, 0);
 		break;
-	case 0x2e: {
+	case tMenuSparkySaveGame: {
 		m_menuPos = sVec2(0.5f, 0.5f);
 		m_texts[0]->SetText(0x19, 0, 0);
 		cYesNo* ch = (cYesNo*) GetMenuItem(1);
@@ -2077,7 +2077,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		break;
 	}
-	case 0x2f:
+	case tMenuJumpPoint:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 1;
 		m_texts[6]->SetText(0x14e, 0, 0);
@@ -2086,7 +2086,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[2]->SetText(0x85, 0, 0);
 		m_texts[3]->SetText(0x88, 0, 0);
 		break;
-	case 0x30:
+	case tMenuBonusAward:
 		m_menuPos = sVec2(0.5f, 0.5f);
 		style = 1;
 		m_texts[6]->SetText(0x1da, 0, 0);
@@ -2181,45 +2181,45 @@ cMenuItem* cMenuManager::GetMenuItem(int p_screen)
 {
 	int count;
 	switch (p_screen) {
-	case 3:
+	case tMenuMultiPlayer:
 		count = 4;
 		break;
-	case 14:
+	case tMenuMusicAdjust:
 		count = 3;
 		break;
 	// original: one case per screen. The direct jump table proves it: VC6 builds the two-level byte table when
 	// 4 x (case ranges) + ~13 <= 3 x (table size); 18 entries need >= 11 ranges (fxr1, notes/workers/fxr1.md).
-	case 0:
+	case tMenuFirstMenu:
 		count = 1;
 		break;
-	case 1:
+	case tMenuMainMenu:
 		count = 1;
 		break;
-	case 2:
+	case tMenuOnePlayer:
 		count = 1;
 		break;
-	case 7:
+	case tMenuChooseMCSlot:
 		count = 1;
 		break;
-	case 8:
+	case tMenuSound:
 		count = 1;
 		break;
-	case 9:
+	case tMenuControls:
 		count = 1;
 		break;
-	case 10:
+	case tMenuGraphics:
 		count = 1;
 		break;
-	case 11:
+	case tMenuLanguage:
 		count = 1;
 		break;
-	case 12:
+	case tMenuCatchUp:
 		count = 1;
 		break;
-	case 13:
+	case tMenuSFXAdjust:
 		count = 1;
 		break;
-	case 17:
+	case tMenuChooseButtons:
 		count = 1;
 		break;
 	default:
@@ -2269,8 +2269,8 @@ int cMenuManager::SelectMenuItem()
 	cDemoManager* demos = (cDemoManager*) gTheGameManager.m_pSecondaryManager->m_pControls;
 	int item = Selected(m_depth);
 	cNetworkControl* net;
-		switch (Level(m_depth).m_screen) {
-	case 0:
+	switch (Level(m_depth).m_screen) {
+	case tMenuFirstMenu:
 		switch (item) {
 		case 0:
 			break;
@@ -2285,7 +2285,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 1:
+	case tMenuMainMenu:
 		switch (item) {
 		case 0:
 			if (demos->StateMenu(1) != 0) {
@@ -2322,7 +2322,7 @@ int cMenuManager::SelectMenuItem()
 		}
 		gTheGameManager.m_pDemoManager->Sleep();
 		break;
-	case 2:
+	case tMenuOnePlayer:
 		switch (item) {
 		case 0:
 			gpRaceData->m_adventureMode = 1;
@@ -2352,7 +2352,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 3:
+	case tMenuMultiPlayer:
 		switch (item) {
 		case 0:
 			PushMenu(tMenuSplitScreen, tMenuControlSameAsParent, 0);
@@ -2368,7 +2368,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 4:
+	case tMenuBuilder:
 		switch (item) {
 		case 0:
 			FinishMenu(0);
@@ -2385,7 +2385,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 5:
+	case tMenuGameOptions:
 		switch (item) {
 		case 0:
 			PushMenu(tMenuSound, tMenuControlSameAsParent, 0);
@@ -2410,7 +2410,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 6:
+	case tMenuLoadSave:
 		switch (item) {
 		case 0:
 			m_loadSaveState = tMenuLoadSaveLoadingOptions;
@@ -2428,7 +2428,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 7:
+	case tMenuChooseMCSlot:
 		switch (item) {
 		case 0:
 		case 1:
@@ -2443,7 +2443,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 8:
+	case tMenuSound:
 		switch (item) {
 		case 0:
 			PushMenu(tMenuSFXAdjust, tMenuControlSameAsParent, 0);
@@ -2462,7 +2462,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 9:
+	case tMenuControls:
 		switch (item) {
 		case 0:
 		case 1:
@@ -2482,7 +2482,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 10:
+	case tMenuGraphics:
 		switch (item) {
 		case 0:
 		case 1:
@@ -2498,7 +2498,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 0xb:
+	case tMenuLanguage:
 		if (item == 0) {
 			if (GetRootMenuType() == 0xb) {
 				StartNewRootMenu(tMenuMainMenu);
@@ -2509,7 +2509,7 @@ int cMenuManager::SelectMenuItem()
 			result = 0;
 		}
 		break;
-	case 0x10:
+	case tMenuConfigure:
 		switch (item) {
 		case 0:
 			PushMenu(tMenuChooseButtons, tMenuControlSameAsParent, 0);
@@ -2525,7 +2525,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 0x11:
+	case tMenuChooseButtons:
 		if (item == 0
 			&& GetControllerConfigMapping(0, gpGameData->m_controllerMappings[~(unsigned int) m_activePlayers & 1]) != 0) {
 			PopMenu(1, 1);
@@ -2533,7 +2533,7 @@ int cMenuManager::SelectMenuItem()
 			result = 0;
 		}
 		break;
-	case 0x13:
+	case tMenuSplitScreen:
 		switch (item) {
 		case 3:
 			gpRaceData->m_adventureMode = 1;
@@ -2571,7 +2571,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 0x14:
+	case tMenuNetwork:
 		switch (item) {
 		case 0:
 			PushMenu(tMenuHost, tMenuControlSameAsParent, 0);
@@ -2593,7 +2593,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 0x15:
+	case tMenuHost:
 		switch (item) {
 		case 0:
 			gpRaceData->m_raceType = tRaceTypeArcade;
@@ -2616,7 +2616,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 0x16:
+	case tMenuChooseSession:
 		switch (item) {
 		case 0:
 		case 1:
@@ -2636,7 +2636,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 0x18:
+	case tMenuChooseP1OrP2:
 		switch (item) {
 		case 0:
 		case 1:
@@ -2656,7 +2656,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 0x17:
+	case tMenuLobby:
 		if ((FE_NET->m_serverState == 2 || FE_NET->m_clientState == 4) && FE_NET->m_unk0x2a84 != 0) {
 			break;
 		}
@@ -2691,7 +2691,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 0x19:
+	case tMenuAdventure:
 		switch (item) {
 		case 0:
 			gTheGameManager.m_pStoryManager->ResetStoryData();
@@ -2709,7 +2709,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 0x1a:
+	case tMenuLeague:
 		switch (item) {
 		case 0:
 			if (demos->StateMenu(3) != 0) {
@@ -2837,7 +2837,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 0x1b:
+	case tMenuChooseWorld:
 		switch (item) {
 		case 0:
 		case 1:
@@ -2894,7 +2894,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 0x1c:
+	case tMenuChooseTrack:
 		switch (item) {
 		case 0:
 		case 1:
@@ -2929,7 +2929,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 0x1d:
+	case tMenuChooseNumberOfLaps:
 		if (item == 0) {
 			if (gpRaceData->m_raceType == tRaceTypeLeague) {
 				SaveMenuData();
@@ -2949,7 +2949,7 @@ int cMenuManager::SelectMenuItem()
 			result = 0;
 		}
 		break;
-	case 0x1e:
+	case tMenuChooseBonusGame:
 		switch (item) {
 		case 0:
 		case 1:
@@ -2970,7 +2970,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 0x1f:
+	case tMenuEnterName:
 		result = 0;
 		if (item == 0) {
 			wchar_t* name;
@@ -2988,9 +2988,9 @@ int cMenuManager::SelectMenuItem()
 			}
 		}
 		break;
-	case 0x20:
+	case tMenuChooseRacer:
 		if (item == 0) {
-			if (gpRaceData->m_raceType == tRaceTypeBonusGame && gpRaceData->m_worldID == 0) {
+			if (gpRaceData->m_raceType == tRaceTypeBonusGame && gpRaceData->m_worldID == tWorldSandyBay) {
 				gpRaceData->m_racerData[~(unsigned int) m_activePlayers & 1].m_bricks =
 					*(sBrickCreationWrapper*) gTheGameManager.m_pSecondaryManager->m_pCarCreationData[0x2d]; // 0x234
 				PushMenu(tMenuConfirm, tMenuControlSameAsParent, 0);
@@ -3001,7 +3001,7 @@ int cMenuManager::SelectMenuItem()
 			result = 0;
 		}
 		break;
-	case 0x21:
+	case tMenuChooseCar:
 		if (item == 0) {
 			if (gpRaceData->m_raceType == tRaceTypeLeague) {
 				if (gpRaceData->m_gameType == tGameTypeSplitScreen && m_activePlayers == 1) {
@@ -3023,7 +3023,7 @@ int cMenuManager::SelectMenuItem()
 			result = 0;
 		}
 		break;
-	case 0x22:
+	case tMenuConfirm:
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
 				int flag = 1;
@@ -3064,7 +3064,7 @@ int cMenuManager::SelectMenuItem()
 			result = 0;
 		}
 		break;
-	case 0x23:
+	case tMenuRacePause:
 		switch (item) {
 		case 0:
 			if (demos->StateMenu(m_activePlayers) != 0) {
@@ -3100,7 +3100,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 0x24:
+	case tMenuFoyerPause:
 		switch (item) {
 		case 0:
 			if (demos->StateMenu(m_activePlayers) != 0) {
@@ -3133,7 +3133,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 0x25:
+	case tMenuPauseRestartYesNo:
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
 				if (demos->StateMenu(m_activePlayers) != 0) {
@@ -3150,13 +3150,13 @@ int cMenuManager::SelectMenuItem()
 			result = 0;
 		}
 		break;
-	case 0xc:
-	case 0xd:
-	case 0xe:
-	case 0xf:
-	case 0x12:
-	case 0x26:
-	case 0x27:
+	case tMenuCatchUp:
+	case tMenuSFXAdjust:
+	case tMenuMusicAdjust:
+	case tMenuSoundQuality:
+	case tMenuVibration:
+	case tMenuPauseMusicAdjust:
+	case tMenuPauseSFXAdjust:
 		switch (item) {
 		case 0:
 			PopMenu(1, 1);
@@ -3166,7 +3166,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 0x28:
+	case tMenuPauseQuitYesNo:
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
 				FinishMenu(1);
@@ -3178,7 +3178,7 @@ int cMenuManager::SelectMenuItem()
 			result = 0;
 		}
 		break;
-	case 0x2a:
+	case tMenuLoadSaveYesNo:
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
 				if (m_loadSaveState != tMenuLoadSaveLoadingOptions && m_loadSaveState != tMenuLoadSaveLoadingAdventure) {
@@ -3193,7 +3193,7 @@ int cMenuManager::SelectMenuItem()
 			result = 0;
 		}
 		break;
-	case 0x2b:
+	case tMenuBootLoadGame:
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
 				m_loadSaveState = tMenuLoadSaveLoadingOptions;
@@ -3205,7 +3205,7 @@ int cMenuManager::SelectMenuItem()
 			result = 0;
 		}
 		break;
-	case 0x29:
+	case tMenuPostRace:
 		switch (item) {
 		case 1:
 			if (demos->StateMenu(m_activePlayers) != 0) {
@@ -3246,10 +3246,10 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 0x2c:
+	case tMenuBootCheckSpace:
 		result = 0;
 		break;
-	case 0x2d:
+	case tMenuSparkyFoyer:
 		switch (item) {
 		case 0:
 			PopMenu(1, 1);
@@ -3268,7 +3268,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		break;
-	case 0x2e:
+	case tMenuSparkySaveGame:
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
 				m_loadSaveState = tMenuLoadSaveSavingAdventure;
@@ -3281,7 +3281,7 @@ int cMenuManager::SelectMenuItem()
 			result = 0;
 		}
 		break;
-	case 0x2f:
+	case tMenuJumpPoint:
 		if (item >= 0 && item <= 3) {
 			int kind;
 			switch (item) {
@@ -3305,11 +3305,11 @@ int cMenuManager::SelectMenuItem()
 			result = 0;
 		}
 		break;
-	case 0x30:
+	case tMenuBonusAward:
 		if (item >= 0 && item <= 2) {
 			gTheGameManager.m_pStoryManager->AwardCarBonus(item);
 			if (gpRaceData->m_pRacer[0] != 0) {
-				gpRaceData->m_pRacer[0]->PlaySound(5);
+				gpRaceData->m_pRacer[0]->PlaySound(cLegoRacer::tSoundCarBonus);
 			}
 			result = 0;
 			FinishMenu(1);
@@ -3326,12 +3326,12 @@ int cMenuManager::SelectMenuItem()
 void cMenuManager::NotifyLoadSaveHasFinished(int p_flag)
 {
 	switch (Level(m_depth).m_screen) {
-	case 0x2a:
+	case tMenuLoadSaveYesNo:
 		switch (m_loadSaveState) {
 		case tMenuLoadSaveLoadingOptions:
 		case tMenuLoadSaveSavingOptions:
 		case tMenuLoadSaveSavingAdventure:
-			if (GetGrannyMenuType() == 0x2e && p_flag) {
+			if (GetGrannyMenuType() == tMenuSparkySaveGame && p_flag) {
 				FinishMenu(1);
 				m_menuReturnVal = tMenuReturnAdventure;
 			} else if (GetRootMenuType() == 0x2b && p_flag) {
@@ -3349,10 +3349,10 @@ void cMenuManager::NotifyLoadSaveHasFinished(int p_flag)
 			}
 		}
 		break;
-	case 0x2b:
+	case tMenuBootLoadGame:
 		StartNewRootMenu(tMenuMainMenu);
 		break;
-	case 0x2e:
+	case tMenuSparkySaveGame:
 		FinishMenu(1);
 		m_menuReturnVal = tMenuReturnAdventure;
 		break;
@@ -3364,7 +3364,7 @@ void cMenuManager::NotifyLoadSaveHasFinished(int p_flag)
 void cMenuManager::SaveMenuData()
 {
 	switch (Level(m_depth).m_screen) {
-	case 11: {
+	case tMenuLanguage: {
 		const int* table = cApplication::GetApp()->IsNTSCBuild() != 0 ? LanguageTableNTSC : LanguageTablePAL;
 		int value = table[GetStringValue(0) * 2];
 		if (value != gpGameData->m_language) {
@@ -3373,10 +3373,10 @@ void cMenuManager::SaveMenuData()
 		}
 		break;
 	}
-	case 12:
+	case tMenuCatchUp:
 		gpGameData->m_catchUp = GetOnOffValue(0);
 		break;
-	case 10: {
+	case tMenuGraphics: {
 		int a = FloatToInt(GetSliderValue(0) * 9.0f) + 1;
 		int b = FloatToInt(GetSliderValue(1) * 9.0f) + 1;
 		int c = FloatToInt(GetSliderValue(2) * 4.0f) + 1;
@@ -3408,28 +3408,28 @@ void cMenuManager::SaveMenuData()
 		}
 		break;
 	}
-	case 13:
+	case tMenuSFXAdjust:
 		gpGameData->m_sFXVolume = GetDialValue(0);
 		break;
-	case 14: {
+	case tMenuMusicAdjust: {
 		gpGameData->m_musicVolume = GetDialValue(0);
 		break;
 	}
-	case 15: {
+	case tMenuSoundQuality: {
 		int value = GetStringValue(0);
 		if (value != gpGameData->m_soundQuality) {
 			gpGameData->m_soundQuality = value;
 			gTheGameManager.m_pSecondaryManager->SetSoundQuality();
-			gTheGameManager.PlayMusic(0, 1);
+			gTheGameManager.PlayMusic(tMusicMenu, 1);
 		}
 		break;
 	}
-	case 0x12: {
+	case tMenuVibration: {
 		unsigned int player = ~(unsigned int) m_activePlayers & 1;
 		gpGameData->m_rumbleOn[player] = GetOnOffValue(0);
 		break;
 	}
-	case 0x1d: {
+	case tMenuChooseNumberOfLaps: {
 		int value = GetNumberValue(0);
 		if (gpRaceData->m_raceType == tRaceTypeLeague) {
 			gpRaceData->m_leagueNumLaps[gpRaceData->m_currLeagueRace] = value;
@@ -3438,7 +3438,7 @@ void cMenuManager::SaveMenuData()
 		}
 		break;
 	}
-	case 0x20: {
+	case tMenuChooseRacer: {
 		unsigned int player = ~(unsigned int) m_activePlayers & 1;
 		sInitRacerData* rec = &gpRaceData->m_racerData[player];
 		gpGameData->m_lastSelectedCharacter[player] = GetMiniFigInfo(0, *(sCharacterInfo*) &rec->m_character);
@@ -3449,19 +3449,19 @@ void cMenuManager::SaveMenuData()
 		}
 		break;
 	}
-	case 0x21: {
+	case tMenuChooseCar: {
 		unsigned int player = ~(unsigned int) m_activePlayers & 1;
 		sInitRacerData* rec = &gpRaceData->m_racerData[player];
 		int value = GetCCData(0, rec->m_bricks);
-		if (gpRaceData->m_raceType != tRaceTypeBonusGame || gpRaceData->m_worldID != 0) {
+		if (gpRaceData->m_raceType != tRaceTypeBonusGame || gpRaceData->m_worldID != tWorldSandyBay) {
 			gpGameData->m_lastSelectedCar[player] = value;
 		}
 		break;
 	}
-	case 0x26:
+	case tMenuPauseMusicAdjust:
 		gpGameData->m_musicVolume = GetDialValue(0);
 		break;
-	case 0x27:
+	case tMenuPauseSFXAdjust:
 		gpGameData->m_sFXVolume = GetDialValue(0);
 		break;
 	}
@@ -3521,7 +3521,7 @@ void cMenuManager::UpdateDynamicMenuOptions(const sEdgeControlData& p_input)
 {
 	if (m_depth != 0 && m_fadeMode == tMenuFadeModeNormal) {
 		switch (m_screen) {
-		case 0x1a: {
+		case tMenuLeague: {
 			cMenuItem* item = pMenuItems[17];
 			int selected;
 			if (item->Update(*((int*) &selected), *((sEdgeControlData*) &p_input)) == 2) {
@@ -3536,7 +3536,7 @@ void cMenuManager::UpdateDynamicMenuOptions(const sEdgeControlData& p_input)
 			}
 			break;
 		}
-		case 0x17: {
+		case tMenuLobby: {
 			int selected;
 			const sEdgeControlData* input = &p_input;
 			cMenuItem** page = &pMenuItems[14];
@@ -3552,7 +3552,7 @@ void cMenuManager::UpdateDynamicMenuOptions(const sEdgeControlData& p_input)
 			}
 			break;
 		}
-		case 0x16:
+		case tMenuChooseSession:
 			SetUpNetworkSessionsMenu();
 			break;
 		}
@@ -3871,7 +3871,7 @@ void cMenuManager::FindMenuBounds()
 		}
 	}
 	switch (m_screen) {
-	case 0x16: {
+	case tMenuChooseSession: {
 		sVec2 lo;
 		sVec2 hi;
 		lo.m_x = m_menuPos.m_x - 0.25f;
@@ -3884,7 +3884,7 @@ void cMenuManager::FindMenuBounds()
 		}
 		break;
 	}
-	case 0x17:
+	case tMenuLobby:
 		if (FE_NET->m_mode == 1) {
 			sVec2 topLeft;
 			sVec2 bottomRight;

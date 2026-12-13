@@ -25,6 +25,9 @@ struct cGoldenBrickAwards {
 	int m_sets[2]; // 0x00 set A, 0x04 set B
 };
 
+// PS2 names the type; UNSURE-NAME: the enumerators are ours, from the car members SetupRacers fills from each.
+enum eCarUpgradeType { tCarUpgradeWheels = 0, tCarUpgradeShield = 1, tCarUpgradeEngine = 2 };
+
 // Three 5-bit fields (a count 0-10 in the low four bits, a flag in bit 4) at 0x1dfc. SIZE 0x04
 struct cCarUpgradeAwards {
 	int GetCarUpgradeFromWorld(int p_world) const; // PS2 name (no PC body; return type not attested)
@@ -34,13 +37,13 @@ struct cCarUpgradeAwards {
 	int FUN_00410de0(int p_id);   // maps 1, 2, 3 to field 0, 2, 1; anything else gives -1
 	void AwardAll();          // set every flag and bump every count ten times
 	void AwardCarUpgrade(int p_i);   // set flag i
-	int HasCarUpgrade(int p_i) const;    // test flag i
+	int HasCarUpgrade(eCarUpgradeType p_i) const;    // test flag i
 	void AwardCarBonus(int p_id);  // set flag of FUN_00410de0(p_id)
 	int AwardCarUpgradeForWorld(int p_id);   // test flag of FUN_00410de0(p_id), 0 for an unknown id
 	int GetNumCarUpgrades();           // number of flags set
 	void FUN_00410f10(int p_i);   // count i = min(count + 1, 10)
-	int GetNumCarBonuses(int p_i) const;    // count i
-	float GetUpgradeValue(int p_i) const;  // count * 0.08 plus 0.2 when the flag is set
+	int GetNumCarBonuses(eCarUpgradeType p_i) const;    // count i
+	float GetUpgradeValue(eCarUpgradeType p_i) const;  // count * 0.08 plus 0.2 when the flag is set
 
 	int m_bits; // 0x00
 };

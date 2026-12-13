@@ -9,6 +9,14 @@ struct sContact;
 class cRenderObject;
 class cParticle;
 
+// UNSURE-NAME: states of cGoldenBrick::m_state, named after what the code does in each.
+enum eGoldenBrickState {
+	tBrickStateIdle = 0,
+	tBrickStateCollected = 1,
+	tBrickStateFadingOut = 2,
+	tBrickStateFadingIn = 3
+};
+
 // Unit 0x43b370 - 0x43c230: the golden bricks ("cGoldenBrick", factory string at 0x541e6c, factory
 // object g_goldenBrickFactory at 0x56cbd0). Three of them (numbered 1-3 by the last character of the
 // object's name) are hidden in each world; once collected they are recorded in the save game and
@@ -81,7 +89,7 @@ public:
 	void RenderShard(const Vector& p_pos, const Quaternion& p_rot, cModel* p_model);
 	// SwitchVisOnOff (a cObject member, bonusvortex.cpp) sets or clears the render/active flag bits.
 
-	int m_state;                 // 0xb4
+	eGoldenBrickState m_state;                 // 0xb4
 	float m_fade;                // 0xb8 1 = fully shown
 	cModel* m_shards[2];         // 0xbc the two shard models
 	cRenderObject* m_inst;            // 0xc4 model instance that draws the shards

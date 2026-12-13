@@ -48,7 +48,7 @@ struct sUnk0x48Placement {
 };
 
 // PS2 names the type; the enumerators are ours.
-enum FlareEnum { tFlareBH = 0, tFlareLight = 1, tFlareFloaty = 2 }; // UNSURE-ENUM: count guessed
+enum FlareEnum { tFlareBH = 0, tFlareLight = 1, tFlareFloaty = 2 }; // count: PS2 LoadFlareTexture cases 0..2, Initialise loops < 3, m_textures[3]
 
 // Unit 0x476f10 - 0x4774d0: the list of up to 256 flares (cEffectsManager::m_unk0x84; cFlare and
 // cFlareCircle objects add their flares here). Textures "bh_flare", "flares\light_flare" and

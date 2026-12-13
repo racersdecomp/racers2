@@ -69,7 +69,7 @@ sWeaponDescInit g_unk0x5740a8 = sWeaponDescInit(sInitGeneralMobile(sInitCObject(
 // FUNCTION: LEGORACERS2 0x485c90
 cWeaponIcespikes::cWeaponIcespikes(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
-	m_unk0x180 = 9;
+	m_unk0x180 = tWeaponIceCrystal;
 	cWeaponIcespikes::m_PositionsSet = 0;
 }
 

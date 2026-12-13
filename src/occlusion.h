@@ -17,6 +17,9 @@ struct cOcclusionLink;
 class cTerrain2;
 struct cRenderGroup;
 
+// UNSURE-NAME: results of CompareGridToFrustum: inside the view, outside it, or look at the next level.
+enum eOcclusionCellState { tCellInside = 0, tCellOutside = 4, tCellPartial = 8 };
+
 // Box of one cell at one level of the tree (0x20 bytes). While the bounds are built, [0..2] is the
 // minimum and [4..6] the maximum; afterwards [0..2] is the centre, m_radius the half diagonal and
 // m_half the half extents.

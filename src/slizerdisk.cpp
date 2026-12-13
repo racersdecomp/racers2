@@ -97,7 +97,7 @@ float g_unk0x576210 = g_unk0x533bd4 * 30.0f;
 // FUNCTION: LEGORACERS2 0x48b850
 cWeaponSlizer::cWeaponSlizer(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
-	m_unk0x180 = 5;
+	m_unk0x180 = tWeaponSlizerDisk;
 }
 
 // FUNCTION: LEGORACERS2 0x48b8d0

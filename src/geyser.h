@@ -13,6 +13,14 @@
 // (0x532f70) only starts the next free one from the description (0x477520).
 // Textures: game data\common\textures\geyser01.tga - geyser04.tga
 
+// UNSURE-NAME: states of cGeyserObject::m_state, named after what the code does in each.
+enum eGeyserState {
+	tGeyserStateIdle = 0,
+	tGeyserStateRising = 1,
+	tGeyserStateFull = 2,
+	tGeyserStateDying = 3
+};
+
 // SIZE 0x298
 // VTABLE: LEGORACERS2 0x532f80
 class cGeyserObject : public cEffectRenderer {
@@ -28,7 +36,7 @@ public:
 	void GetParticles(const Vector& p_pos, cBGRA p_color, float p_strength); // start
 
 	float m_ParticleLife;                 // 0x004 particle lifetime
-	int m_state;                    // 0x008 0 idle, 1 rising, 2 full, 3 dying
+	eGeyserState m_state;                    // 0x008 0 idle, 1 rising, 2 full, 3 dying
 	Vector m_pos;                    // 0x00c
 	Vector m_spanVector;                // 0x018
 	cBGRA m_color;           // 0x024

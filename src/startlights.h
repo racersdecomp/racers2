@@ -161,6 +161,17 @@ struct sStartLightsManagerDesc : public sInitCObject {
 	sStartLightsManagerDesc(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };
 
+// UNSURE-NAME: states of cStartOfRace::m_state, named after what the code does in each.
+enum eStartOfRaceState {
+	tStartOfRaceStateBegin = 0,
+	tStartOfRaceStateFlyover = 1,
+	tStartOfRaceStateScript = 2,
+	tStartOfRaceStateDelay = 3,
+	tStartOfRaceStateCountdown = 4,
+	tStartOfRaceStateGo = 5,
+	tStartOfRaceStateDone = 6
+};
+
 // Runs the countdown of the race start ("Start Lights Manager"); owns the cStartLightsManager.
 // SIZE 0x68
 // VTABLE: LEGORACERS2 0x52f964
@@ -179,7 +190,7 @@ public:
 	void End();
 	void RestartTimersAndObjects();           // shows the race timer (ignores this)
 
-	int m_state;           // 0x58
+	eStartOfRaceState m_state;           // 0x58
 	float m_time;          // 0x5c
 	cStartLightsManager* m_lights; // 0x60
 	void* m_unk0x64;        // 0x64 script started by GetStartOfRaceScript

@@ -133,7 +133,7 @@ int g_unk0x543d38 = 1;
 
 // FUNCTION: LEGORACERS2 0x45f9e0
 cNPCTextManager::cNPCTextManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_manager(0), m_id(-1), m_unk0x6c(tTextBoxJibberFlagNormal)
+	: cObject(tGeneral, p_desc, 0), m_manager(0), m_id(-1), m_unk0x6c(tTextBoxJibberFlagNormal)
 {
 }
 
@@ -251,16 +251,16 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 		case 0:
 			if (gpRaceData->m_adventureMode != 0) {
 				switch (gpRaceData->m_worldID) {
-				case 1:
+				case tWorldArctic:
 					textId = 0x214;
 					break;
-				case 2:
+				case tWorldDino:
 					textId = 0x212;
 					break;
-				case 3:
+				case tWorldMars:
 					textId = 0x213;
 					break;
-				case 4:
+				case tWorldXalax:
 					textId = 0x215;
 					break;
 				default:

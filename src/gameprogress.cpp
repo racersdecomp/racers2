@@ -250,7 +250,7 @@ void cCarUpgradeAwards::AwardCarUpgrade(int p_world)
 }
 
 // FUNCTION: LEGORACERS2 0x410e70
-int cCarUpgradeAwards::HasCarUpgrade(int p_world) const
+int cCarUpgradeAwards::HasCarUpgrade(eCarUpgradeType p_world) const
 {
 	char bits = m_bits >> (p_world * 5 + 4);
 	if (bits & 1) {
@@ -272,7 +272,7 @@ int cCarUpgradeAwards::AwardCarUpgradeForWorld(int p_id)
 	if (i == -1) {
 		return 0;
 	}
-	return HasCarUpgrade(i);
+	return HasCarUpgrade((eCarUpgradeType) i);
 }
 
 // FUNCTION: LEGORACERS2 0x410ee0
@@ -280,7 +280,7 @@ int cCarUpgradeAwards::GetNumCarUpgrades()
 {
 	int n = 0;
 	for (int i = 0; i < 3; i++) {
-		if (HasCarUpgrade(i)) {
+		if (HasCarUpgrade((eCarUpgradeType) i)) {
 			n++;
 		}
 	}
@@ -290,7 +290,7 @@ int cCarUpgradeAwards::GetNumCarUpgrades()
 // FUNCTION: LEGORACERS2 0x410f10
 void cCarUpgradeAwards::FUN_00410f10(int p_world)
 {
-	int count = GetNumCarBonuses(p_world);
+	int count = GetNumCarBonuses((eCarUpgradeType) p_world);
 	if (count < 10) {
 		int shift = p_world * 5;
 		m_bits = (m_bits & ~(0xf << shift)) | (((count + 1) & 0xf) << shift);
@@ -298,7 +298,7 @@ void cCarUpgradeAwards::FUN_00410f10(int p_world)
 }
 
 // FUNCTION: LEGORACERS2 0x410f50
-int cCarUpgradeAwards::GetNumCarBonuses(int p_world) const
+int cCarUpgradeAwards::GetNumCarBonuses(eCarUpgradeType p_world) const
 {
 	return (m_bits >> (p_world * 5)) & 0xf;
 }
@@ -306,13 +306,13 @@ int cCarUpgradeAwards::GetNumCarBonuses(int p_world) const
 // GLOBAL: LEGORACERS2 0x52fa0c
 const float c_medalCountScale = 0.08f;
 // FUNCTION: LEGORACERS2 0x410f70
-float cCarUpgradeAwards::GetUpgradeValue(int p_world) const
+float cCarUpgradeAwards::GetUpgradeValue(eCarUpgradeType p_world) const
 {
 	float bonus = 0.0f;
-	if (HasCarUpgrade(p_world)) {
+	if (HasCarUpgrade((eCarUpgradeType) p_world)) {
 		bonus = 0.2f;
 	}
-	int count = GetNumCarBonuses(p_world);
+	int count = GetNumCarBonuses((eCarUpgradeType) p_world);
 	return count * c_medalCountScale + bonus;
 }
 
@@ -345,7 +345,7 @@ void cStoryManager::SetStoryRaceDifficulty()
 		difficulty = 0.15f;
 	}
 	difficulty += m_unk0x1e28;
-	if (gpRaceData->m_worldID == 2 && gpRaceData->m_trackID == 5) {
+	if (gpRaceData->m_worldID == tWorldDino && gpRaceData->m_trackID == 5) {
 		difficulty -= 0.2f;
 	}
 	if (difficulty > 1.0f) {
@@ -499,7 +499,7 @@ int cStoryManager::NotifyBonusGameWon()
 void cStoryManager::AwardCarBonus(int p_world)
 {
 	cCarUpgradeAwards* medals = &m_medals;
-	if (medals->GetNumCarBonuses(p_world) < 10) {
+	if (medals->GetNumCarBonuses((eCarUpgradeType) p_world) < 10) {
 		medals->FUN_00410f10(p_world);
 	}
 }
@@ -555,7 +555,7 @@ void cStoryManager::SetNewUnlockedTracks()
 void cStoryManager::ResetStoryData()
 {
 	StartAdventure();
-	gpRaceData->m_worldID = 0;
+	gpRaceData->m_worldID = tWorldSandyBay;
 }
 
 // FUNCTION: LEGORACERS2 0x411690
@@ -610,7 +610,7 @@ int cStoryManager::DoINeedToPlayTheCredits() const
 	if (!gpRaceData->m_adventureMode) {
 		return 0;
 	}
-	if (gpRaceData->m_worldID != 4) {
+	if (gpRaceData->m_worldID != tWorldXalax) {
 		return 0;
 	}
 	if (gpRaceData->m_trackID != 5) {
@@ -638,7 +638,7 @@ void cStoryManager::NotifySecondariesHaveFinished()
 		break;
 	case 1: {
 		for (int i = 0; i < m_numPlayers; i++) {
-			if (gpRaceData->m_worldID == 0) {
+			if (gpRaceData->m_worldID == tWorldSandyBay) {
 				SetPlayerName(gpGameData->m_playerName[i], i);
 				FUN_00410b80((const sSaveVec4*) &gpRaceData->m_racerData[i].m_character, gpRaceData->m_racerData[i].m_male, i);
 			}
@@ -657,7 +657,7 @@ void cStoryManager::NotifySecondariesHaveFinished()
 		gTheGameManager.m_waiting = 0;
 		break;
 	case 3:
-		if (m_unk0x1de4 > 6 && gpRaceData->m_worldID == 0) {
+		if (m_unk0x1de4 > 6 && gpRaceData->m_worldID == tWorldSandyBay) {
 			m_unk0x1de8 = 4;
 			gTheGameManager.m_pSecondaryManager->StartMenu(tMenuJumpPoint);
 			gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, 0x14f, -1.0f, 0);
@@ -741,7 +741,7 @@ void cStoryManager::InformRaceResult(cLegoRacer* p_obj)
 {
 	if (p_obj->m_unk0x6c == 1) {
 		if (gpRaceData->m_trackID == 5) {
-			if (gpRaceData->m_worldID == 4) {
+			if (gpRaceData->m_worldID == tWorldXalax) {
 				m_unk0x1e00 = 1;
 			} else {
 				if (!m_medals.AwardCarUpgradeForWorld(gpRaceData->m_worldID)) {
@@ -759,9 +759,9 @@ void cStoryManager::InformRaceResult(cLegoRacer* p_obj)
 					}
 				}
 				int v;
-				if (gpRaceData->m_worldID == 2) {
+				if (gpRaceData->m_worldID == tWorldDino) {
 					v = 0xf;
-				} else if (gpRaceData->m_worldID == 4) {
+				} else if (gpRaceData->m_worldID == tWorldXalax) {
 					v = 0x25;
 				} else {
 					goto done;
@@ -775,7 +775,7 @@ void cStoryManager::InformRaceResult(cLegoRacer* p_obj)
 			}
 		}
 	done:
-		if (gpRaceData->m_worldID == 0) {
+		if (gpRaceData->m_worldID == tWorldSandyBay) {
 			int stage = m_unk0x1de4;
 			if (stage >= 3 && stage <= 6 && gpRaceData->m_trackID == stage - 2) {
 				m_unk0x1de4 = stage + 1;
@@ -818,7 +818,7 @@ int cStoryManager::GetStartOfFoyerScript(int p_world)
 // FUNCTION: LEGORACERS2 0x411d40
 void cStoryManager::GetFoyerTarget(eStoryScript& p_stage, int& p_b)
 {
-	if (gpRaceData->m_worldID == 0) {
+	if (gpRaceData->m_worldID == tWorldSandyBay) {
 		int stage = m_unk0x1de4;
 		if (stage >= 1 && stage <= 6) {
 			p_stage = (eStoryScript) stage;

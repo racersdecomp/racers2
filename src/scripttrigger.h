@@ -66,6 +66,13 @@ struct sScriptTriggerDesc {
 	int m_unk0x144;      // 0x144
 };
 
+// UNSURE-NAME: states of cScriptTrigger::m_state, named after what the code does in each.
+enum eScriptTriggerState {
+	tTriggerStateWaiting = 0,
+	tTriggerStateRunning = 1,
+	tTriggerStateCoolingDown = 2
+};
+
 // SIZE 0x188
 // VTABLE: LEGORACERS2 0x533260
 class cScriptTrigger : public cObject {
@@ -86,7 +93,7 @@ public:
 	sFileName m_name2;        // 0xec
 	cEventList* m_cutscene2;   // 0x16c
 	cEventList* m_active;      // 0x170
-	int m_state;              // 0x174 0 = waiting, 1 = running, 2 = cooling down
+	eScriptTriggerState m_state;              // 0x174 0 = waiting, 1 = running, 2 = cooling down
 	int m_unk0x178;           // 0x178
 	int m_unk0x17c;           // 0x17c
 	float m_timer;            // 0x180

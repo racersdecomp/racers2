@@ -77,7 +77,7 @@ inline float GetRaceTime(int p_index)
 
 // FUNCTION: LEGORACERS2 0x40b9c0
 cRaceManager::cRaceManager(sInitCObject* p_desc)
-	: cObject(9, (sObjectDesc*) p_desc, 0), m_time(0), m_unk0x60(0), m_unk0x64(0), m_unk0x6c(0), m_state(10)
+	: cObject(tGeneral, (sObjectDesc*) p_desc, 0), m_time(0), m_unk0x60(0), m_unk0x64(0), m_unk0x6c(0), m_state(10)
 {
 }
 
@@ -174,9 +174,9 @@ int cRaceManager::UpdateObject(float p_time)
 		}
 
 		cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
-		gTheGameManager.PlayMusic(1, (gpRaceData->m_trackID != 5 ? -2 : 0) + 3);
+		gTheGameManager.PlayMusic(tMusicWorld, (gpRaceData->m_trackID != 5 ? -2 : 0) + 3);
 		cStartOfRace* lights = m_unk0x6c;
-		lights->m_state = 0;
+		lights->m_state = tStartOfRaceStateBegin;
 		lights->m_time = 0;
 		m_state = 1;
 		m_time = 0;
@@ -186,7 +186,7 @@ int cRaceManager::UpdateObject(float p_time)
 		return 1;
 	}
 	case 1:
-		if (m_unk0x6c->m_state == 5) {
+		if (m_unk0x6c->m_state == tStartOfRaceStateGo) {
 			if (m_unk0x60 == 0 && gpRaceData->m_raceType != tRaceTypeDemo) {
 				gpInputSystem->SwitchAllForceFeedback(1);
 			}
@@ -195,7 +195,7 @@ int cRaceManager::UpdateObject(float p_time)
 			m_unk0x64->StartTimers();
 			m_state = (gpRaceData->m_raceType == tRaceTypeDemo) + 2;
 			m_time = 0;
-			gTheGameManager.PlayMusic(1, (gpRaceData->m_trackID != 5 ? -2 : 0) + 4);
+			gTheGameManager.PlayMusic(tMusicWorld, (gpRaceData->m_trackID != 5 ? -2 : 0) + 4);
 			return 1;
 		}
 		break;
@@ -1041,7 +1041,7 @@ void cRaceManager::QuitRaceToBonus(int p_bonus)
 cEventList* cRaceManager::GetEndOfRaceScript(int p_won)
 {
 	if (gpRaceData->m_raceType == tRaceTypeAdventureRace) {
-		if (gpRaceData->m_worldID == 0 || gpRaceData->m_trackID == 5) {
+		if (gpRaceData->m_worldID == tWorldSandyBay || gpRaceData->m_trackID == 5) {
 			if (m_endOfRaceScript != 0) {
 				return cEventList::GetEventList(p_won ? "boss_win" : "boss_lose");
 			}
@@ -1060,12 +1060,12 @@ int cRaceManager::PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRa
 	sRaceData* gs = gpRaceData;
 	cStoryManager* save = gTheGameManager.m_pStoryManager;
 	if (gs->m_adventureMode != 0) {
-		if (gs->m_worldID == 0) {
+		if (gs->m_worldID == tWorldSandyBay) {
 			return save->m_unlocks.HasGoldenBrickRace(0, gs->m_trackID) == 0;
 		}
 
 		if (gs->m_trackID == 5) {
-			if (save->HasBossBeenDefeated(gs->m_worldID) != 0 && gpRaceData->m_worldID != 4) {
+			if (save->HasBossBeenDefeated(gs->m_worldID) != 0 && gpRaceData->m_worldID != tWorldXalax) {
 				return 0;
 			}
 		}

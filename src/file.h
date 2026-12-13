@@ -4,7 +4,7 @@
 #include <windows.h>
 
 // cFile access modes. PS2 names the type (FileAccessType); the enumerator names are ours.
-enum FileAccessType { tFileRead = 0, tFileWrite = 1, tFileAll = 2, tFileAppend = 3 }; // UNSURE-ENUM: count guessed
+enum FileAccessType { tFileRead = 0, tFileWrite = 1, tFileAll = 2, tFileAppend = 3 }; // count: PS2 OpenFile dispatches exactly 0..3 to Reading/Writing/All/Appending
 
 // File handle (0x18 bytes). The methods at 0x4a21b0 - 0x4a2300 route through cFileCat (so a file
 // can live inside GAMEDATA.DAT); the raw methods at 0x4a4570 - 0x4a4b80 talk to Win32 directly.

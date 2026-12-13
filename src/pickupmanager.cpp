@@ -77,7 +77,7 @@ struct sPickupColour : public sMaterialColourValue {
 };
 
 // FUNCTION: LEGORACERS2 0x48fdd0
-cWeaponsManager::cWeaponsManager(sObjectDesc* p_desc) : cObject(7, p_desc, 0), m_count(0), m_pairCount(0), m_unk0x394(0)
+cWeaponsManager::cWeaponsManager(sObjectDesc* p_desc) : cObject(tGeneralM2, p_desc, 0), m_count(0), m_pairCount(0), m_unk0x394(0)
 {
 }
 

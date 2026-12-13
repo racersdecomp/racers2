@@ -109,7 +109,7 @@ sFileName LocalisationFileRootName = sFileName("Game Data\\Text\\Lego Strings");
 
 // FUNCTION: LEGORACERS2 0x406fa0
 cGameManager::cGameManager(sInitCObject* p_desc)
-	: cObject(9, (sObjectDesc*) p_desc, 0), m_gameState(tGSSecondaries), m_waiting(0), m_nextWorld(-1), m_initialisedOK(0), m_bootVideosPlayed(0), m_pPauseDetector(0),
+	: cObject(tGeneral, (sObjectDesc*) p_desc, 0), m_gameState(tGSSecondaries), m_waiting(0), m_nextWorld(-1), m_initialisedOK(0), m_bootVideosPlayed(0), m_pPauseDetector(0),
 	  m_pPauseController(0), m_pLocalisationStringsManager(0), m_pSecondaryManager(0), m_pRaceManager(0), m_pBattleManager(0), m_pFoyerManager(0), m_pHUDManager(0),
 	  m_pStoryManager(0), m_pOverlayTextureManager(0), m_pTextBoxManager(0), m_pNPCTextManager(0), m_pBodypartManager(0), m_pUniqueBlocksManager(0), m_pEffectsManager(0),
 	  m_pWeaponsManager(0), m_pMenuManager(0), m_pSpecialCharManager(0), m_pNetControl(0), m_pBonusGameManager(0), m_pKillSphereSupervisor(0), m_pReverbAreaManager(0),
@@ -296,7 +296,7 @@ void cGameManager::InitialiseObject()
 
 // FUNCTION: LEGORACERS2 0x407f00
 cPauseModeDetector::cPauseModeDetector(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0)
+	: cObject(tGeneral, p_desc, 0)
 {
 }
 
@@ -514,7 +514,7 @@ int cGameManager::UpdateObject(float p_time)
 
 		m_waiting = 0;
 		LoadWorld();
-		unsigned int option = (m_pSecondaryManager->m_pCheatDetector->m_active >> 11) & 1;
+		unsigned int option = (m_pSecondaryManager->m_pCheatDetector->m_active >> tLegoCheatMirrorMode) & 1;
 		gpRenderer->SetMirrored(option);
 		gpControlInterface->m_unk0x68 = option;
 		break;
@@ -1156,10 +1156,10 @@ void cGameManager::LoadTrack()
 		}
 		else {
 			switch (gpRaceData->m_worldID) {
-			case 0:
+			case tWorldSandyBay:
 				gpRaceData->m_currentDifficulty = 0.35f;
 				break;
-			case 2:
+			case tWorldDino:
 				gpRaceData->m_currentDifficulty = 0.5f;
 				break;
 			default:
@@ -1357,13 +1357,13 @@ void cGameManager::LoadEverPresentThings(int p_a)
 	m_pSpecialCharManager->LoadTextures();
 	m_pSecondaryManager->LoadSounds(p_a);
 	gTheGameManager.m_pOverlayTextureManager->LoadTextBoxTextures();
-	m_pMenuManager->ModeInitialise(p_a == 0);
+	m_pMenuManager->ModeInitialise((eMenuMode) (p_a == 0));
 }
 
 // FUNCTION: LEGORACERS2 0x40a1d0
 void cGameManager::DestroyEverPresentThings(int p_a)
 {
-	m_pMenuManager->ModeShutDown(p_a == 0);
+	m_pMenuManager->ModeShutDown((eMenuMode) (p_a == 0));
 	gTheGameManager.m_pOverlayTextureManager->RemoveTextBoxTextures();
 	m_pSecondaryManager->RemoveSounds();
 	m_pSpecialCharManager->UnloadTextures();
@@ -1389,7 +1389,7 @@ void cGameManager::CachePlayerExpressions(int p_player)
 }
 
 // FUNCTION: LEGORACERS2 0x40a290
-void cGameManager::PlayMusic(int p_track, int p_fade)
+void cGameManager::PlayMusic(eMusicType p_track, int p_fade)
 {
 	if (!FUN_004b4a60("/nomusic")) {
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
@@ -1399,26 +1399,26 @@ void cGameManager::PlayMusic(int p_track, int p_fade)
 
 		const char* track;
 		switch (p_track) {
-		case 1:
-		case 4:
+		case tMusicWorld:
+		case tMusicWorld2:
 			switch (gpRaceData->m_worldID) {
-			case 1:
+			case tWorldArctic:
 				track = "arctic";
 				break;
-			case 2:
+			case tWorldDino:
 				track = "dino";
 				break;
-			case 3:
+			case tWorldMars:
 				track = "mars";
 				break;
-			case 4:
+			case tWorldXalax:
 				track = "xalax";
 				break;
 			default:
 				track = "sandybay";
 			}
 			break;
-		case 3:
+		case tMusicBonus:
 			track = "bonus";
 			break;
 		default:

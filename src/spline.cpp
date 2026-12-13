@@ -70,7 +70,7 @@ sFileName g_splineModelName = sFileName("Game Data\\Editor Only\\Control Point\\
 
 // FUNCTION: LEGORACERS2 0x4d0c80
 cSpline::cSpline(sObjectDesc* p_desc)
-	: cObject(7, p_desc, 0), m_points(0), m_closed(((sSplineDescView*) p_desc)->m_closed),
+	: cObject(tGeneralM2, p_desc, 0), m_points(0), m_closed(((sSplineDescView*) p_desc)->m_closed),
 	  m_count(((sSplineDescView*) p_desc)->m_count), m_tension(((sSplineDescView*) p_desc)->m_tension),
 	  m_model(0)
 {

@@ -616,7 +616,7 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 	int i;
 	for (i = m_numLevels - 1; i >= 0; i--) {
 		state = FUN_inline_Cell(i, x >> i, p_y >> i)->m_state; // PS2: the inline GetGridInfo(int,int,int)
-		if (state != 8) {
+		if (state != tCellPartial) {
 			break;
 		}
 	}
@@ -746,7 +746,7 @@ int cOcclusionDeterminer::CreateViewingFrustumInformation(cCamera& p_camera)
 		int x;
 		for (x = 0; x < width; x++) {
 			int state = CompareGridToFrustum(cell);
-			if (state == 8 && below >= 0) {
+			if (state == tCellPartial && below >= 0) {
 				CreateViewingFrustumInformation(below, x, y);
 			}
 			cell->m_state = state;
@@ -768,22 +768,22 @@ void cOcclusionDeterminer::CreateViewingFrustumInformation(int p_level, int p_x,
 	cOcclusionGridInfo* cell = FUN_inline_Cell(p_level, p_x, p_y);
 	if (next >= 0) {
 		cell->m_state = CompareGridToFrustum(cell);
-		if (cell->m_state == 8) {
+		if (cell->m_state == tCellPartial) {
 			CreateViewingFrustumInformation(next, p_x, p_y);
 		}
 		cell++;
 		cell->m_state = CompareGridToFrustum(cell);
-		if (cell->m_state == 8) {
+		if (cell->m_state == tCellPartial) {
 			CreateViewingFrustumInformation(next, nextX, p_y);
 		}
 		cell += (m_width >> p_level) - 1;
 		cell->m_state = CompareGridToFrustum(cell);
-		if (cell->m_state == 8) {
+		if (cell->m_state == tCellPartial) {
 			CreateViewingFrustumInformation(next, p_x, nextY);
 		}
 		cell++;
 		cell->m_state = CompareGridToFrustum(cell);
-		if (cell->m_state == 8) {
+		if (cell->m_state == tCellPartial) {
 			CreateViewingFrustumInformation(next, nextX, nextY);
 		}
 	}

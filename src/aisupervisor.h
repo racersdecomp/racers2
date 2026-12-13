@@ -191,6 +191,8 @@ struct sAIQuat : public Quaternion {
 // VTABLE: LEGORACERS2 0x5318b0
 class cLegoRacer : public cObject {
 public:
+	// PS2 names the type; UNSURE-NAME: the enumerators are ours, from the .vag list LoadSounds fills m_unk0x1d0 with.
+	enum eRacerSounds { tSoundCheckpoint = 0, tSoundFinalLap = 1, tSoundWin = 2, tSoundLose = 3, tSoundGold = 4, tSoundCarBonus = 5 };
 	static cLegoRacer* CreateARacer(int p_player); // 0x4487b0 (PS2 cLegoRacer::CreateARacer)
 	static float m_CDMutedForFanfare; // PS2 cLegoRacer::m_CDMutedForFanfare (0x56ec44)
 	static float m_CDOrigVolBeforeMute; // PS2 cLegoRacer::m_CDOrigVolBeforeMute (0x56ec48)
@@ -241,7 +243,7 @@ public:
 	void SetIgnoreControllerInputs(int p_flag);
 	int GetCinematicInterestRating();
 	void RemoveSounds();
-	void PlaySound(int p_index) const;
+	void PlaySound(eRacerSounds p_index) const;
 	void SetForcedTexture(const cTextureBlend* p_texture);
 	void SetForcedMaterial(int p_value);
 	void ResetForcedTexture();

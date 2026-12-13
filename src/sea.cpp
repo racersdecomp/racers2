@@ -35,7 +35,7 @@ static inline void AddVertex(cSea* p_sea, const Vector& p_pos, const cTextureUV&
 
 // FUNCTION: LEGORACERS2 0x4fdd30
 cSea::cSea(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0)
+	: cObject(tGeneral, p_desc, 0)
 {
 	m_desc = *(sSeaDesc*) p_desc;
 	m_unk0x1b4 = 0;

@@ -540,7 +540,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 	if (side.m_x * side.m_x + side.m_z * side.m_z == 0.0f) {
 		side = Vector(1.0f, 0.0f, 1.0f);
 	}
-	if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & 0x400) {
+	if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & (1 << tLegoCheatTopDown)) {
 		side = Vector(0.0f, -1.0f, 0.0f);
 	}
 	side.Normalise();
@@ -713,7 +713,7 @@ void cWorldRain::SetupRainDrops()
 
 // FUNCTION: LEGORACERS2 0x46d540
 cWorldRainManager::cWorldRainManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_count(0)
+	: cObject(tGeneral, p_desc, 0), m_count(0)
 {
 	m_desc = *(sWorldRainDesc*) p_desc;
 }

@@ -700,7 +700,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		speedScale = 1.0f - speedScale;
 		float low;
 		float high;
-		if (gpRaceData->m_worldID == 1) {
+		if (gpRaceData->m_worldID == tWorldArctic) {
 			low = (k_unk0x5320a0 - k_unk0x532098) * speedScale + k_unk0x532098;
 			high = (k_unk0x5320a0 - k_unk0x53209c) * speedScale + k_unk0x53209c;
 		}
@@ -1253,7 +1253,7 @@ int cCarAIObject::IsTrackAIIsCrapAt()
 		return 0;
 	}
 
-	if (gpRaceData->m_worldID == 2 || gpRaceData->m_worldID == 4) {
+	if (gpRaceData->m_worldID == tWorldDino || gpRaceData->m_worldID == tWorldXalax) {
 		return gpRaceData->m_trackID == 5;
 	}
 

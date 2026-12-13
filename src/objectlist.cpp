@@ -366,7 +366,7 @@ void cObjectList::ValidatePhysicalAndCollidables()
 		}
 
 		int category = (int) object->m_type.m_id >> 8;
-		if (physical || category == 3 || category == 4 || category == 5 || category == 6 || category == 14) {
+		if (physical || category == tCamera || category == tForcePoint || category == tForceUniJoint || category == tForceSpring || category == tForceContactControl) {
 			MainpPhysicalList[NumPhysicalObjects] = object;
 			NumPhysicalObjects++;
 		}

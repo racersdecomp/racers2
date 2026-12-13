@@ -58,7 +58,7 @@ struct sKillBoxDesc {
 class cKillSphere : public cObject {
 public:
 	cKillSphere(sKillSphereDesc* p_desc)
-		: cObject(9, (sObjectDesc*) p_desc, 0)
+		: cObject(tGeneral, (sObjectDesc*) p_desc, 0)
 	{
 		m_pos = p_desc->m_pos;
 		float r = p_desc->m_radius;
@@ -86,7 +86,7 @@ public:
 class cKillBox : public cObject {
 public:
 	cKillBox(sKillBoxDesc* p_desc)
-		: cObject(9, (sObjectDesc*) p_desc, 0), m_verts(0)
+		: cObject(tGeneral, (sObjectDesc*) p_desc, 0), m_verts(0)
 	{
 		m_pos = p_desc->m_pos;
 		m_size = p_desc->m_size;

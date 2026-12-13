@@ -66,7 +66,7 @@ cLegoRacer* cLegoRacer::m_CDMuteLastRacer;
 
 // FUNCTION: LEGORACERS2 0x4484b0
 cLegoRacer::cLegoRacer(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_unk0x58(((sInitLegoRacer*) p_desc)->m_racerID), m_unk0x5c(((sInitLegoRacer*) p_desc)->m_networkID),
+	: cObject(tGeneral, p_desc, 0), m_unk0x58(((sInitLegoRacer*) p_desc)->m_racerID), m_unk0x5c(((sInitLegoRacer*) p_desc)->m_networkID),
 	  m_unk0x64(((sInitLegoRacer*) p_desc)->m_racerType), m_unk0x68(((sInitLegoRacer*) p_desc)->m_controlType),
 	  m_unk0x6c(((sInitLegoRacer*) p_desc)->m_controlType), m_unk0x70(0), m_unk0x74(((sInitLegoRacer*) p_desc)->m_wheelUpgrade),
 	  m_unk0x78(((sInitLegoRacer*) p_desc)->m_shieldUpgrade), m_unk0x7c(((sInitLegoRacer*) p_desc)->m_engineUpgrade), m_unk0x80(1),
@@ -507,10 +507,10 @@ int cLegoRacer::UpdateObject(float p_time)
 		if (m_unk0x68 != 1) {
 			if (m_unk0x6c == 1 && m_unk0x120->GetLap() > m_unk0x120->GetNumLaps() && bit2 != 0) {
 				if (m_unk0x120->GetRacePosition() == 1) {
-					sound = 2;
+					sound = cLegoRacer::tSoundWin;
 				}
 				else {
-					sound = 3;
+					sound = cLegoRacer::tSoundLose;
 				}
 			}
 		}
@@ -518,23 +518,23 @@ int cLegoRacer::UpdateObject(float p_time)
 			if (bit2 != 0) {
 				cCheckPointObjectInfo* progress = m_unk0x120;
 				if (progress->GetLap() == progress->GetNumLaps()) {
-					sound = 1;
+					sound = cLegoRacer::tSoundFinalLap;
 				}
 				else if (m_unk0x120->GetLap() > m_unk0x120->GetNumLaps()) {
 					if (m_unk0x120->GetRacePosition() == 1) {
-						sound = 2;
+						sound = cLegoRacer::tSoundWin;
 					}
 					else {
-						sound = 3;
+						sound = cLegoRacer::tSoundLose;
 					}
 				}
 			}
 			if (sound == -1 && (m_unk0x120->GetStateFlags() & 2) == 0) {
-				sound = 0;
+				sound = cLegoRacer::tSoundCheckpoint;
 			}
 		}
 		if (sound != -1) {
-			PlaySound(sound);
+			PlaySound((eRacerSounds) sound);
 		}
 	}
 	return 1;
@@ -623,7 +623,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 			Vector target = position;
 			Vector* vel = &((cGeneralMobile*) m_currentMobile)->GetVel();
 			p_distance = ((vel->GetLength() * g_mpsToMph) * 0.4f) + 24.0f;
-			if (gpRaceData->m_worldID == 2 && p_distance > 32.0f) {
+			if (gpRaceData->m_worldID == tWorldDino && p_distance > 32.0f) {
 				p_distance = 32.0f;
 			}
 			target.m_y = target.m_y + p_distance;
@@ -859,7 +859,7 @@ void cLegoRacer::ProcessMessage(String24& p_name, void* p_data)
 	}
 	if (name->FUN_inline_Equals(&g_hitAGoldenBrick)) {
 		if (m_unk0x68 == 1) {
-			PlaySound(4);
+			PlaySound(tSoundGold);
 			gTheGameManager.m_pStoryManager->GoldenBrickCollected((cGoldenBrick*) p_data);
 		}
 	}
@@ -1038,7 +1038,7 @@ void cRacerGhostCar::GhostLapChecker(int p_save)
 int cLegoRacer::GetCinematicInterestRating()
 {
 	cLegoWeapon* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(this);
-	if (entity != 0 && entity->m_unk0x180 == 7) {
+	if (entity != 0 && entity->m_unk0x180 == tWeaponStealth) {
 		return 0;
 	}
 	if (m_unk0x19c > 0.0f) {
@@ -1114,7 +1114,7 @@ void cLegoRacer::RemoveSounds()
 }
 
 // FUNCTION: LEGORACERS2 0x44abd0
-void cLegoRacer::PlaySound(int p_index) const
+void cLegoRacer::PlaySound(eRacerSounds p_index) const
 {
 	cSoundVoice* voice = m_unk0x1d0[p_index];
 	if (voice != 0) {
@@ -1122,19 +1122,19 @@ void cLegoRacer::PlaySound(int p_index) const
 	}
 	float level;
 	switch (p_index) {
-	case 2:
+	case tSoundWin:
 		level = k_unk0x53195c;
 		break;
-	case 3:
+	case tSoundLose:
 		level = k_unk0x531958;
 		break;
-	case 1:
+	case tSoundFinalLap:
 		level = k_unk0x531954;
 		break;
-	case 4:
+	case tSoundGold:
 		level = 5.0f;
 		break;
-	case 5:
+	case tSoundCarBonus:
 		level = k_unk0x531950;
 		break;
 	default:
@@ -1252,7 +1252,7 @@ void cLegoRacer::TriggerShield(float p_unused)
 	if (m_unk0x1b4 != -1 && gpRaceData->m_adventureMode != 0) {
 		if (m_unk0x64 != 2) {
 			cStoryManager* save = gTheGameManager.m_pStoryManager;
-			if (save->m_medals.HasCarUpgrade(1) == 0) {
+			if (save->m_medals.HasCarUpgrade(tCarUpgradeShield) == 0) {
 				return;
 			}
 		}
@@ -1292,7 +1292,7 @@ int cLegoRacer::IsStealthy()
 	if (entity == 0) {
 		return 0;
 	}
-	if (entity->m_unk0x180 != 7) {
+	if (entity->m_unk0x180 != tWeaponStealth) {
 		return 0;
 	}
 	return entity->m_unk0x184 == 5;

@@ -176,7 +176,7 @@ int pNVRResource;
 
 // FUNCTION: LEGORACERS2 0x426f20
 cSecondaryManager::cSecondaryManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_secState(tSSSleep), m_loadSaveState(tSecLSInactive), m_bootState(tSecBSInactive), m_frontEndStarted(0), m_pUniqueBlocksManager(0),
+	: cObject(tGeneral, p_desc, 0), m_secState(tSSSleep), m_loadSaveState(tSecLSInactive), m_bootState(tSecBSInactive), m_frontEndStarted(0), m_pUniqueBlocksManager(0),
 	  m_pControls(0), m_pMouseControl(0), m_miniFigKey(-1), m_ambLightKey(-1), m_pMiniFig(0), m_pAmbLight(0),
 	  m_pCheatDetector(0), m_loadSaveAborted(0), m_memoryCardSlot(1), m_formatAskCounter(0), m_interrogateCounter(0), m_newFileCreated(0),
 	  m_memCard1NotPresent(0), m_numAvailableScreenReses(0), m_cdCheckActive(0), m_keyboardLayoutLanguage(tLanguageEnglish), m_pLanguageStringsBuffer(0)
@@ -542,7 +542,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 			if (gpRaceData->m_adventureMode) {
 				cGfMenuF* menu = ((cGfMenuF*) gTheGameManager.m_pMenuManager);
 				if (gpRaceData->m_gameType == tGameTypeSplitScreen && (~menu->m_activePlayers & 1) == 0) {
-					if (gpRaceData->m_worldID == 0) {
+					if (gpRaceData->m_worldID == tWorldSandyBay) {
 						menu->SetNextActivePlayers(2);
 						StartMenu(tMenuEnterName);
 					}
@@ -963,7 +963,7 @@ void cSecondaryManager::SetRaceData()
 			humans = 1;
 			break;
 		case tRaceTypeAdventureRace:
-			if (gpRaceData->m_worldID != 0 && gpRaceData->m_trackID != 5) {
+			if (gpRaceData->m_worldID != tWorldSandyBay && gpRaceData->m_trackID != 5) {
 				gpRaceData->m_numberOfRacers = FUN_00428bf0();
 				humans = 1;
 				break;
@@ -1052,16 +1052,16 @@ void cSecondaryManager::SetRaceData()
 				int kind = 1;
 				if (gpRaceData->m_trackID == 5) {
 					switch (gpRaceData->m_worldID) {
-					case 1:
+					case tWorldArctic:
 						kind = 4;
 						break;
-					case 2:
+					case tWorldDino:
 						kind = 5;
 						break;
-					case 3:
+					case tWorldMars:
 						kind = 2;
 						break;
-					case 4:
+					case tWorldXalax:
 						kind = 6;
 						break;
 					}
@@ -1109,9 +1109,9 @@ void cSecondaryManager::SetRaceData()
 		if (player->m_controlType == 1) {
 			if (gpRaceData->m_adventureMode != 0) {
 				cCarUpgradeAwards* sub = &gTheGameManager.m_pStoryManager->m_medals;
-				player->m_wheelUpgrade = sub->GetUpgradeValue(0);
-				player->m_shieldUpgrade = sub->GetUpgradeValue(1);
-				player->m_engineUpgrade = sub->GetUpgradeValue(2);
+				player->m_wheelUpgrade = sub->GetUpgradeValue(tCarUpgradeWheels);
+				player->m_shieldUpgrade = sub->GetUpgradeValue(tCarUpgradeShield);
+				player->m_engineUpgrade = sub->GetUpgradeValue(tCarUpgradeEngine);
 			}
 			else if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
 				player->m_wheelUpgrade = 0.4f;
@@ -1124,7 +1124,7 @@ void cSecondaryManager::SetRaceData()
 				player->m_engineUpgrade = 0.0f;
 			}
 
-			if (m_pCheatDetector->m_active & 0x2000) {
+			if (m_pCheatDetector->m_active & (1 << tLegoCheatSuperSpeed)) {
 				player->m_engineUpgrade = 1.0f;
 				player->m_wheelUpgrade = 1.0f;
 			}
@@ -1199,7 +1199,7 @@ void cSecondaryManager::ChooseCars()
 				if (gpRaceData->m_adventureMode) {
 					cStoryManager* save = gTheGameManager.m_pStoryManager;
 					player->m_character = *(sCharacterInfo*) save->GetCharacter(i != 0, player->m_male);
-					if (gpRaceData->m_raceType == tRaceTypeBonusGame && gpRaceData->m_worldID == 0) {
+					if (gpRaceData->m_raceType == tRaceTypeBonusGame && gpRaceData->m_worldID == tWorldSandyBay) {
 						player->m_bricks = *m_pCarCreationData[0x2d];
 					}
 					else {
@@ -1238,7 +1238,7 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 			int* pm = &p_models[i];
 			int index;
 			switch (gpRaceData->m_worldID) {
-			case 2:
+			case tWorldDino:
 				if (gpRaceData->m_raceType == tRaceTypeAdventureRace && gpRaceData->m_trackID == 5) {
 					index = 0x1f;
 				}
@@ -1246,7 +1246,7 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 					index = GenericRacerNPCs[i];
 				}
 				break;
-			case 4:
+			case tWorldXalax:
 				if (gpRaceData->m_raceType == tRaceTypeAdventureRace && gpRaceData->m_trackID == 5) {
 					index = 0x35;
 				}
@@ -1275,8 +1275,8 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 					index = GenericRacerNPCs[i];
 				}
 				break;
-			case 1:
-			case 3:
+			case tWorldArctic:
+			case tWorldMars:
 				index = GenericRacerNPCs[i];
 				break;
 			}
@@ -1290,7 +1290,7 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 		}
 	}
 
-	if (gpRaceData->m_worldID != 3 || !(m_pCheatDetector->m_active & 0x200)) {
+	if (gpRaceData->m_worldID != tWorldMars || !(m_pCheatDetector->m_active & (1 << tLegoCheatBeMartian))) {
 		return 0;
 	}
 
@@ -1776,7 +1776,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	gpGameData->m_vRAMSchemeSecondaries = gpRenderer->GetVideoRAMScheme();
 	m_pMouseControl->Begin();
 	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
-	GfSave()->PlayMusic(0, 1);
+	GfSave()->PlayMusic(tMusicMenu, 1);
 	FUN_inline_GetFrameTimer()->ResetTimer(0);
 }
 

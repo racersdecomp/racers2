@@ -72,7 +72,7 @@ void cWeaponThunderBall::InitialiseObject()
 {
 	if (!(m_flags.GetMemAlloced())) {
 		sMaterialInfo material;
-		m_unk0x180 = 6;
+		m_unk0x180 = tWeaponThunderBall;
 		m_mesh = new cRenderGroup;
 
 		m_pos = *GetPos();
@@ -192,7 +192,7 @@ void cWeaponThunderBall::ActivateWeapon(cLegoRacer* p_a)
 	m_blastColor0 = cBGRA(0x80, 0x80, 0xff, 0x80);
 	m_blastColor1 = cBGRA(0x10, 0x10, 0xff, 0x80);
 	m_wavePhase = 0;
-	m_state = 0;
+	m_state = tThunderBallStateReady;
 }
 
 // FUNCTION: LEGORACERS2 0x48f0d0
@@ -210,7 +210,7 @@ void cWeaponThunderBall::UseWeapon()
 		} while (i < gpRaceData->m_numberOfRacers);
 	}
 	m_time = 0.0f;
-	m_state = 2;
+	m_state = tThunderBallStateCharging;
 	m_phase = 2;
 	m_charge->StartSound();
 	Vector* pos = ((cGeneralMobile*) m_unk0x190->GetCurrentMobile())->GetPos();
@@ -224,7 +224,7 @@ void cWeaponThunderBall::DeactivateWeapon()
 {
 	m_flags.SetRenderSleep(1);
 	cWeapon::DeactivateWeapon();
-	m_state = 0;
+	m_state = tThunderBallStateReady;
 }
 
 // FUNCTION: LEGORACERS2 0x48f1d0
@@ -271,7 +271,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 	m_angle += m_angleSpeed;
 
 	switch (m_state) {
-	case 3:
+	case tThunderBallStateBlast:
 		((cTBEffects*) gTheGameManager.m_pEffectsManager->m_pExplosionManager)->InitiateBlastRing(m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_blastColor0, m_blastColor1, 0);
 		if (dev) {
 			dev->ApplyJolt(1.0f);
@@ -282,9 +282,9 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 			m_unk0x190->HitRacerWithWeapon(6, 255.0f, 0);
 		}
 		m_unk0x184 = 4;
-		m_state = 4;
+		m_state = tThunderBallStateFading;
 		// fall through
-	case 4:
+	case tThunderBallStateFading:
 		GenerateVertices(m_radius, 2);
 		m_radius = m_radius + m_radiusSpeed;
 		m_radiusSpeed *= 0.98f;
@@ -294,7 +294,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 		m_fade = 1.0f - m_radius * 0.02f;
 		RadiusCollisionCheck(m_state, FloatToInt(m_fade * 255.0f));
 		return r;
-	case 2: {
+	case tThunderBallStateCharging: {
 		Vector vel;
 		if (m_phase != 1) {
 			// The cMobilePhysics part at +0x58 (no null check in the original).
@@ -350,7 +350,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 			if (dev) {
 				dev->RemoveConstantForce();
 			}
-			m_state = 3;
+			m_state = tThunderBallStateBlast;
 			m_time = cWeaponThunderBall::m_ThunderBuildTime;
 		}
 		return r;
@@ -511,7 +511,7 @@ void cWeaponThunderBall::RenderDirectly(void* p_a)
 	Matrix rot;
 	rot.RotAnglesToMatrix(m_angle);
 	Vector pos;
-	if (m_phase == 1 || m_state >= 3) {
+	if (m_phase == 1 || m_state >= tThunderBallStateBlast) {
 		pos = m_pos;
 	} else {
 		pos = ((cUnk0x48View*) m_unk0x190->GetCurrentMobile()->m_pRenderObject)->m_pos;

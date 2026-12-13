@@ -49,7 +49,7 @@ extern sTextBoxSpeaker g_textBoxSpeakers[];
 #define g_unk0x543730 ((int*) ((char*) g_textBoxSpeakers + 8))
 
 // Kind of prompt for the first StartNPCText. PS2 names the type; the enumerators are ours.
-enum eNPCTextType { tNPCText0 = 0, tNPCText1 = 1, tNPCText2 = 2, tNPCText3 = 3, tNPCText4 = 4 }; // UNSURE-ENUM: count guessed
+enum eNPCTextType { tNPCText0 = 0, tNPCText1 = 1, tNPCText2 = 2, tNPCText3 = 3, tNPCText4 = 4 }; // count: PS2 StartNPCText handles exactly 0..4 (a trailing count enumerator is unrecoverable)
 
 // SIZE 0x70
 // VTABLE: LEGORACERS2 0x532628

@@ -61,7 +61,7 @@ sWaterCourseDesc::sWaterCourseDesc()
 }
 
 // FUNCTION: LEGORACERS2 0x5004e0
-cWaterCourse::cWaterCourse(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cWaterCourse::cWaterCourse(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
 {
 	memcpy(&m_desc, p_desc, sizeof(m_desc));
 	m_pathMesh = 0;

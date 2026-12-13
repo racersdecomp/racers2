@@ -27,7 +27,7 @@
 // 0x52f4xx block are written as literals.
 
 // FUNCTION: LEGORACERS2 0x406040
-cBattleManager::cBattleManager(sInitCObject* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0), m_state(8)
+cBattleManager::cBattleManager(sInitCObject* p_desc) : cObject(tGeneral, (sObjectDesc*) p_desc, 0), m_state(8)
 {
 }
 
@@ -77,7 +77,7 @@ int cBattleManager::UpdateObject(float p_dt)
 		m_state = 1;
 		m_time = 0.0f;
 		gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x153, sVec2(0.5f, 0.5f), 0.8f);
-		gTheGameManager.PlayMusic(1, 1);
+		gTheGameManager.PlayMusic(tMusicWorld, 1);
 		FUN_inline_GetFrameTimer()->ResetTimer(0);
 		break;
 	case 1:
@@ -90,7 +90,7 @@ int cBattleManager::UpdateObject(float p_dt)
 				gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x154, sVec2(0.5f, 0.5f), 0.8f);
 			}
 
-			gTheGameManager.PlayMusic(1, 2);
+			gTheGameManager.PlayMusic(tMusicWorld, 2);
 			gpInputSystem->SwitchAllForceFeedback(1);
 		}
 
