@@ -63,11 +63,10 @@ sFileName g_wheelModels[14] = {
 // GLOBAL: LEGORACERS2 0x56d6b8
 cRegisterLegoCar g_legoCarFactory = cRegisterLegoCar("cLegoCar");
 
-// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
-// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
-// ipad3: UNKNOWN. Exactly 6 sites, anywhere after the speed GetLength through the end of CollisionCallBack
-// (82.97 without). PS2 shows no debug code and no unused inline there (car3); an empty inline leaves no trace.
-static inline void FUN_inline_PadDot() {}
+// The game mode as a by-value inline read. Stands where 6 INLINE-PADs were: the read sites are what
+// refuse speed's nested Vector::Dot inline in CollisionCallBack (sco10; PS2 reads the plain global, which MW's
+// inlining would leave the same way). PS2 name unknown; the accessor itself is inferred, not attested.
+static inline int FUN_inline_GetGameMode() { return g_unk0x554450; }
 
 // FUNCTION: LEGORACERS2 0x4408a0
 cLegoCar::cLegoCar(sLegoCarDesc* p_desc)
@@ -875,7 +874,7 @@ int cLegoCar::PreparePhysics()
 		m_f.m_y = (1.0f - normalShare) * weight + m_f.m_y;
 		return 0;
 	}
-	if (g_unk0x554450 == 6 && params->m_unk0x58 == 0) {
+	if (FUN_inline_GetGameMode() == 6 && params->m_unk0x58 == 0) {
 		float drag = cMobilePhysics::PhysicsDampingConst;
 		torque->m_x = drag * angular->m_x;
 		torque->m_y = drag * angular->m_y;
@@ -1520,7 +1519,6 @@ const float cLegoCar::m_MinCollisionVelThreshold = 20.0f;
 // FUNCTION: LEGORACERS2 0x444a00
 void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys)
 {
-	const int& mode = g_unk0x554450;
 	sLegoCarContact* p_contact = (sLegoCarContact*) (int) p_info;
 	sUnk0x4fc050Body* p_impact = (sUnk0x4fc050Body*) (int) &p_phys;
 	int touching = 0;
@@ -1552,14 +1550,7 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 	}
 	p_contact->m_a->GetPos();
 	((cAtomPhysics*) other)->GetSurfaceProps(); // mobilebody.cpp
-	// match-only INLINE-PAD x6 (pad4: vel through FUN_inline_MobileBody()->GetVel() replaced 1): stand in for missing real inlines (car2: exactly 10 sites are needed anywhere between the
-	// speed GetLength and vel.GetLength, so speed's nested Dot is refused and vel's inlined; GetVel() below is one real
-	// site (car3). acc4: the two m_unk0x14 / m_unk0x20 scale triples are Vector::operator*= (a real inline) and made 2
-	// pads surplus (8 -> 6, 99.20 kept). The PS2 CollisionCallBack has no debug / trace code here (frame: one local Vector), only the two
-	// discarded calls above, so no DEAD-DEBUG-PAD story; car3 NEG in notes/workers/car3.md.)
-	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot();
-	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot();
-	if ((mode == 6 || speed >= cLegoCar::m_MinCollisionVelThreshold) && mode != 3 && m_unk0x22c == 0.0f) {
+	if ((FUN_inline_GetGameMode() == 6 || speed >= cLegoCar::m_MinCollisionVelThreshold) && FUN_inline_GetGameMode() != 3 && m_unk0x22c == 0.0f) {
 		Vector normal = p_contact->m_normal;
 		Vector vel = FUN_inline_MobileBody()->GetVel();
 		// PS2: Vector::GetLength / dot inlined (sqrt.s of x*x + y*y + z*z; normal.x * vel.x first). The original's
@@ -1578,12 +1569,12 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 				speed = value;
 			}
 			else {
-				if (mode != 6 && speed < 30.0f) {
+				if (FUN_inline_GetGameMode() != 6 && speed < 30.0f) {
 					return;
 				}
 				touching = 1;
 			}
-			if (mode == 6 && m_unk0x1bc->m_unk0x68 == 1) {
+			if (FUN_inline_GetGameMode() == 6 && m_unk0x1bc->m_unk0x68 == 1) {
 				if (touching) {
 					other->m_owner->ProcessMessage(LRMSG_HitRacer, 0);
 				}
@@ -1592,7 +1583,9 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 				}
 				return;
 			}
-			if (mode == 6) {
+			// A switch: an `if` here is merged with the test above, which the original does not do.
+			switch (FUN_inline_GetGameMode()) {
+			case 6:
 				return;
 			}
 			int type = gpRaceData->m_unk0x08;
