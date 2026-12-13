@@ -525,3 +525,4 @@
 0x4f9d50	scShape::Intersect(class	99.44	97.75	w/op64	G10 (probable): same	same
 0x428650	cSecondaryManager::SetRaceData	99.24	98.22	w/op64	G10 (probable): same	same
 0x4c5bb0	cModel::ProduceShadowInfo	99.30	98.99	w/op64	G10 (probable): same	same
+0x44bda0	cRGBA::cRGBA	100	missing	w/op64	missing: out-of-line ctor copy no longer emitted (budget shift)	budget side effect

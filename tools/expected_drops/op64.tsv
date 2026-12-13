@@ -42,3 +42,4 @@
 0x4f9d50	99.44	G10 (probable): same	same
 0x428650	99.24	G10 (probable): same	same
 0x4c5bb0	99.30	G10 (probable): same	same
+0x44bda0	100	missing: out-of-line copy of the cRGBA/cBGRA ctor no longer emitted (inline budget shift in its unit after the helper changes)	budget side effect, no logic change
