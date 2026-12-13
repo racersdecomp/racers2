@@ -84,9 +84,6 @@ struct cTextureBlends {
 
 	inline void FUN_004e2750(unsigned int p_id);           // remove the entry with this effect and clear its bit (renderstate.cpp)
 	inline void FUN_inline_KeepKinds(unsigned int p_mask); // remove every entry whose effect is not in the mask (renderstate.cpp)
-	// The entry with that effect, or 0. A header inline (op63): model.cpp's cModel::Render expands it through the
-	// layers pointer, cRenderGroup's FindLayer delegates to it; 0x4dede0 is the out-of-line copy displayrender.cpp keeps.
-	// FUNCTION: LEGORACERS2 0x4dede0
 	// The lowest channel (0..3) no layer uses; raises the channel count to cover it (op63: was model.cpp's file-local
 	// copy). UNSURE-NAME
 	int GetFreeCoordIndex()
@@ -111,6 +108,9 @@ struct cTextureBlends {
 		}
 		return value;
 	}
+	// The entry with that effect, or 0. A header inline (op63): model.cpp's cModel::Render expands it through the
+	// layers pointer, cRenderGroup's FindLayer delegates to it; 0x4dede0 is the out-of-line copy displayrender.cpp keeps.
+	// FUNCTION: LEGORACERS2 0x4dede0
 	cTextureBlend* FUN_004dede0(int p_id)
 	{
 		for (short i = 0; i < m_numEffects; i++) {
