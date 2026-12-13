@@ -54,15 +54,12 @@ class cPauseModeController {
 public:
 	cPauseModeController() : m_unk0x04(0) {} // inline in cLegoPauseController's constructor (0x407250)
 
-	virtual void Initialise() = 0; // VTable0x00
-	virtual void ShutDown() = 0;
-	virtual void BeginPauseMode(cObject* p_a) = 0;     // paused
+	virtual void Initialise(); // register with gPauseMode (0x4bb980)
+	virtual void ShutDown();   // unregister (0x4bb990)
+	virtual void BeginPauseMode(cObject* p_a); // paused (0x4bb9a0)
 	virtual void EndPauseMode() = 0;            // unpaused
 	virtual void UpdatePauseMode(float p_dt);  // update while paused: the 2D overlays
 
-	void FUN_004bb980();           // register with gPauseMode // PS2? cPauseModeController::Initialise
-	void FUN_004bb990();           // unregister // PS2? cPauseModeController::ShutDown
-	void FUN_004bb9a0(cObject* p_a); // PS2? cPauseModeController::BeginPauseMode
 
 	cObject* m_unk0x04; // 0x04
 };

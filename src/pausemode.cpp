@@ -137,19 +137,19 @@ void cPauseMode::CleanupPossiblePauseLock()
 }
 
 // FUNCTION: LEGORACERS2 0x4bb980
-void cPauseModeController::FUN_004bb980()
+void cPauseModeController::Initialise()
 {
 	gPauseMode.RegisterPMController(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4bb990
-void cPauseModeController::FUN_004bb990()
+void cPauseModeController::ShutDown()
 {
 	gPauseMode.UnregisterPMController(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4bb9a0
-void cPauseModeController::FUN_004bb9a0(cObject* p_a)
+void cPauseModeController::BeginPauseMode(cObject* p_a)
 {
 	m_unk0x04 = p_a;
 }
