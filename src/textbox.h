@@ -45,7 +45,7 @@ struct sFeColour; // frontend.h
 extern sFeColour NiceRedColour; // text colour
 
 // Speaker of a text box / NPC text. PS2 names the type; the enumerators are ours.
-enum eNPCType { tNPCTypeNone = -1, tNPCType0 = 0 };
+enum eNPCType { tNPCTypeNone = -1, tNPCType0 = 0 }; // UNSURE-ENUM: count guessed
 
 // Voice mode of a text box (PS2 Text Box.h).
 enum eTextBoxJibberFlags {
