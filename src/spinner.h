@@ -18,29 +18,6 @@ struct sSpinnerDesc {
 	float m_start;          // 0x58 starting offset
 };
 
-// The physical part of the parent object, as cSpinner uses it: a cAtomPhysics subclass with its
-// position / rotation accessors typed and velocities at 0xc0 / 0xcc. Slots are named by offset.
-class cSpinnerBodyView {
-public:
-	virtual int IsMobile(int);
-	virtual void GetPhysicsGroup();
-	virtual void CanBePutToSleep();
-	virtual void GetSurfacePropsAtPos();
-	virtual void CollisionEffectCallBack();
-	virtual Vector* GetPos(); // position
-	virtual void GetMatrix();
-	virtual Quaternion* GetRot(); // rotation
-	virtual void SetPos(const Vector* p_pos);
-	virtual void SetRot(const Quaternion* p_rot);
-
-	cObject* m_owner;        // 0x04
-	int m_unk0x08;           // 0x08
-	sUnk0x54Flags m_unk0x0c; // 0x0c
-	char m_unk0x10[0xb0];    // 0x10
-	Vector m_unk0xc0;         // 0xc0 linear velocity?
-	Vector m_unk0xcc;         // 0xcc angular velocity?
-};
-
 // Object that spins its parent about an axis and moves it back and forth, 0x90 bytes. The name is
 // the factory's ("cSpinner", 0x54acd0).
 // VTABLE: LEGORACERS2 0x536b2c
@@ -55,7 +32,7 @@ public:
 	void CalculateRotationQuat();
 
 	sSpinnerDesc* FUN_inline_Desc() { return (sSpinnerDesc*) m_desc; }
-	cSpinnerBodyView* FUN_inline_Body() { return (cSpinnerBodyView*) m_parent->m_pPhysicsObject; }
+	cAtomPhysics* FUN_inline_Body() { return m_parent->m_pPhysicsObject; }
 
 	Vector m_axis;      // 0x58
 	float m_speed;     // 0x64

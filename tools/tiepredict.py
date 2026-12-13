@@ -131,7 +131,11 @@ def flags():
     inc = re.search(r'^CXX_INCLUDES = (.*)$', t, re.M).group(1).split()
     fl = re.search(r'^CXX_FLAGS = (.*)$', t, re.M).group(1).split()
     fl = [f for f in fl if f not in ('/Z7',)]
-    return fl + inc
+    # Game units also get the Platform SDK Win32 headers as a per-source trailing /I (hsolve6, CMakeLists.txt), which
+    # flags.make does not carry: append it when the build extracted them.
+    psdk = os.path.join(ROOT, 'build', 'psdkinc')
+    tail = ['/I' + psdk.replace('\\', '/')] if os.path.exists(os.path.join(psdk, 'Windows.h')) else []
+    return fl + inc + tail
 
 
 # A function name in a source signature: [Class::]name / ~name / operatorX, followed by "(".

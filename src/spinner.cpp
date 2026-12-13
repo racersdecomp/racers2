@@ -2,6 +2,7 @@
 #include "spinner.h"
 
 #include "maths.h"
+#include "mobilebody.h" // PS2 cSpinner.cpp instantiated cMobilePhysics / cAtomPhysics inlines (hsolve6)
 
 #include <math.h>
 
@@ -41,12 +42,12 @@ void cSpinner::InitialiseObject()
 	cObject::InitialiseObject();
 
 	if (m_parent) {
-		cSpinnerBodyView* body = FUN_inline_Body();
+		cAtomPhysics* body = FUN_inline_Body();
 		int on = 1;
 		if (!body->IsMobile(0)) {
 			on = 0;
 		}
-		body->m_unk0x0c.m_bit0 = on;
+		body->m_unk0x0cBits.m_bit0 = on;
 	}
 
 	m_speed = FUN_inline_Desc()->m_speed;
@@ -69,14 +70,14 @@ void cSpinner::InitialiseObject()
 
 		if (m_parent) {
 			Vector p;
-			cSpinnerBodyView* body = FUN_inline_Body();
+			cAtomPhysics* body = FUN_inline_Body();
 			if (body) {
 				Vector* pos = body->GetPos();
 				m_basePos = *pos;
 				p = *pos;
 				Vector& dir = FUN_inline_Desc()->m_direction; // UNSURE-REF: reference local reproduces original order; author intent unverified
 				p.AddScaled(dir, m_offset);
-				body->SetPos(&p);
+				body->SetPos(p);
 			}
 		}
 	}
@@ -86,13 +87,13 @@ void cSpinner::InitialiseObject()
 int cSpinner::UpdateObject(float p_dt)
 {
 	if (m_parent) {
-		cSpinnerBodyView* body = FUN_inline_Body();
+		cAtomPhysics* body = FUN_inline_Body();
 		if (body) {
 			{
 				Quaternion rot = *body->GetRot();
 				rot *= m_rot;
 				rot.Normalise();
-				body->SetRot(&rot);
+				body->SetRot(rot);
 			}
 
 			sSpinnerDesc* desc = FUN_inline_Desc();
@@ -110,12 +111,12 @@ int cSpinner::UpdateObject(float p_dt)
 				p.m_x = offset * desc->m_direction.m_x + p.m_x;
 				p.m_y = offset * desc->m_direction.m_y + p.m_y;
 				p.m_z = offset * desc->m_direction.m_z + p.m_z;
-				body->SetPos(&p);
+				body->SetPos(p);
 			}
 
 			if (FUN_inline_Body()->IsMobile(0)) {
-				Vector& spin = body->m_unk0xcc; // UNSURE-REF: reference local reproduces original order; author intent unverified
-				Vector& move = body->m_unk0xc0; // UNSURE-REF: reference local reproduces original order; author intent unverified
+				Vector& spin = ((cMobilePhysics*) body)->m_w; // UNSURE-REF: reference local reproduces original order; author intent unverified
+				Vector& move = ((cMobilePhysics*) body)->m_vel; // UNSURE-REF: reference local reproduces original order; author intent unverified
 				spin = desc->m_axis;
 				spin *= ((g_pi * 2.0f) * (1.0f / 60.0f)) * desc->m_speed;
 				move = desc->m_direction;
