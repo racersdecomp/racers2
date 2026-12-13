@@ -222,16 +222,14 @@ public:
 };
 
 // 0x38 bytes (PS2 sInitAmbientLight: sInitCObject + cRGBA Colour).
-struct sInitAmbientLight {
+// PS2 sInitAmbientLight: the object description head plus the colour.
+struct sInitAmbientLight : public sInitCObject {
 	sInitAmbientLight(const String24& p_name, const String24& p_parentName, cRGBA p_colour)
-		: m_flags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), m_name(p_name), m_parentName(p_parentName), m_colour(p_colour)
+		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &p_name, &p_parentName), m_colour(p_colour)
 	{
 	}
 
-	cObjectControl m_flags; // 0x00
-	String24 m_name;       // 0x04
-	String24 m_parentName; // 0x1c
-	cRGBA m_colour;        // 0x34 (object 0x8c)
+	cRGBA m_colour; // 0x34 (object 0x8c)
 };
 
 // VTABLE: LEGORACERS2 0x530584 cAmbientLight
