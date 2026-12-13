@@ -633,26 +633,26 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 			return 0;
 		}
 
-		int slot = m_editing;
-		sCtlPair* base;
-		int row;
-		if (type == tKeyboard) {
-			row = 0;
-			if (slot < 2) {
-				base = m_config.m_pairs0;
+		{
+			int slot = m_editing;
+			sCtlPair* base;
+			int row;
+			if (type == tKeyboard) {
+				row = 0;
+				if (slot < 2) {
+					base = m_config.m_pairs0;
+				}
+				else {
+					base = m_config.m_pairs1;
+					slot -= 2;
+				}
 			}
 			else {
-				base = m_config.m_pairs1;
+				base = m_config.m_pairs2;
+				row = 2;
 				slot -= 2;
 			}
-		}
-		else {
-			base = m_config.m_pairs2;
-			row = 2;
-			slot -= 2;
-		}
 
-		{
 			sCtlPair replacement;
 			replacement.m_kind = kind;
 			replacement.m_value = pressed;
