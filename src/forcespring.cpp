@@ -70,9 +70,12 @@ int cForceContact::UpdatePhysics()
 	GetWorldVelocityDiff(rel);
 
 	Vector push(0.0f, 0.0f, 0.0f);
-	float v = (rel.m_x * dir->m_x) + (rel.m_y * dir->m_y) + (rel.m_z * dir->m_z);
+	// UNSURE-REF: reference local reproduces original order; author intent unverified. Reading the normal through
+	// its own reference gives this sum fresh address temps (SUMWALK, op53): the original's z, y, x term order.
+	const Vector& normalDir = m_unk0xc0;
+	float v = (rel.m_x * normalDir.m_x) + (rel.m_y * normalDir.m_y) + (rel.m_z * normalDir.m_z);
 	Vector normal;
-	normal = *dir;
+	normal = normalDir;
 	normal *= v;
 	rel -= normal;
 
