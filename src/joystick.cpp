@@ -1172,6 +1172,7 @@ void cJoystick::FUN_004ee660(int p_flag)
 
 // Effect table lookup that returns no effect: the shared `return 0` 0x473140 (folded; annotated in
 // third_party/strmbase/library_folds.txt).
+// FUNCTION: LEGORACERS2 0x473140 FOLDED
 const DIEFFECT* FUN_00473140(int, float, float, float)
 {
 	return 0;

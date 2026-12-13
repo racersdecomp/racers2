@@ -111,7 +111,7 @@ public:
 	void Render();             // slot 12: 0x4864c0
 	// FUNCTION: LEGORACERS2 0x485d20
 	virtual int GetObjectSize() { return sizeof(*this); }
-	// FUNCTION: LEGORACERS2 0x485d30
+	// FUNCTION: LEGORACERS2 0x485d30 FOLDED
 	virtual float GetVersionNumber() const { return 1.0f; }
 	virtual void ActivateWeapon(cLegoRacer* p_a); // 0x488b00 (not in this unit)
 	virtual void UseWeapon();     // 0x485fb0

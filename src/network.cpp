@@ -264,6 +264,7 @@ void cNetwork::FUN_004f3620(int p_a, int p_b)
 }
 
 // 0x4047a0 is the shared "return 0" body (ICF; annotated once in third_party/strmbase/library_folds.txt).
+// FUNCTION: LEGORACERS2 0x4047a0 FOLDED
 int cNetwork::FUN_004047a0(int p_id)
 {
 	return 0;

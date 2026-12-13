@@ -234,11 +234,13 @@ void cMobilePhysics::UpdateVelAndw()
 
 // An attached body is moved by its parent: these do nothing (PS2 Rigid Physics.cpp names). Their
 // `return 0` bodies fold with the shared 0x473140 in the original's link.
+// FUNCTION: LEGORACERS2 0x473140 FOLDED
 int cMobilePhysics::AttachedPreparePhysics()
 {
 	return 0;
 }
 
+// FUNCTION: LEGORACERS2 0x473140 FOLDED
 int cMobilePhysics::AttachedUpdatePhysics()
 {
 	return 0;

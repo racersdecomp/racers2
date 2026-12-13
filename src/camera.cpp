@@ -106,7 +106,7 @@ void cCamera::InitialiseObject()
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x4ba270
+// FUNCTION: LEGORACERS2 0x4ba270 FOLDED
 void cCamera::ShutDownObject()
 {
 	cObject::ShutDownObject();
