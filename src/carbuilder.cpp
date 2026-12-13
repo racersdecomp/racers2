@@ -14,6 +14,7 @@
 #include "gameflow.h"
 #include "model.h"
 #include "modelinstance.h"
+#include "soundmanager.h"
 
 
 
@@ -72,38 +73,7 @@ unsigned char g_unk0x553640[0x1a4];
 // The 36 "peg" objects are plain static objects with the wheel models (legocar.cpp).
 extern sFileName g_wheelModels[];
 
-// One entry of the chassis table at 0x570e08 (0x28 bytes, indexed by the chassis id that
-// GetChassisIndexFromChassisName returns): where the four pegs under a chassis are. The names are guesses.
-struct sChassisInfo {
-	int m_row;         // 0x00 which row of m_pegs belongs to the chassis (more than 8: none)
-	float m_unk0x04;   // 0x04
-	float m_unk0x08;   // 0x08
-	float m_unk0x0c;   // 0x0c
-	float m_unk0x10;   // 0x10
-	float m_unk0x14;   // 0x14
-	float m_unk0x18;   // 0x18
-	char m_pad[0x0c];  // 0x1c
-};
 // WheelData: carbuilderentry.h (sCarBuilderEntry[41], the same 0x28-byte layout)
-
-// The sound slots of the game object (0x554470 + 0x154); only the slot called here is typed.
-class cBuilderSound {
-public:
-	virtual void VTable0x00();
-	virtual void SetPriority();
-	virtual void SetFlags();
-	virtual void SetOffTimes();
-	virtual void SetOnTimes();
-	virtual void SetFadeTimes();
-	virtual void SetVol();
-	virtual void SetPitch();
-	virtual void SetPosition();
-	virtual void SetVelocity();
-	virtual void SetDirection();
-	virtual void SetObjectDistances();
-	virtual void GetSoundIndex();
-	virtual void StartSound(); // plays the sound
-};
 
 // A rotation from a vector part and w.
 
@@ -270,7 +240,7 @@ void cBrickManager::Update(float p_time, sBrickInput& p_input)
 		}
 	}
 
-	cBuilderSound* sound = (cBuilderSound*) FUN_inline_Unk554470()->m_pSounds[result];
+	cSoundVoice* sound = FUN_inline_Unk554470()->m_pSounds[result];
 	if (sound) {
 		sound->StartSound();
 	}
@@ -337,7 +307,7 @@ found:
 		tBrickType category;
 		sFileName name = *m_uniqueBricks->GetName(p_brick, category);
 		int chassis = gTheGameManager.m_pSecondaryManager->m_pCarBuilder->GetChassisIndexFromChassisName(name);
-		sChassisInfo* info = (sChassisInfo*) WheelData + chassis;
+		sCarBuilderEntry* info = WheelData + chassis;
 		Vector base = *(Vector*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
 
 		for (int row = 0; row < 9; row++) {
@@ -346,7 +316,7 @@ found:
 			}
 		}
 
-		if (info->m_row <= 8) {
+		if (info->m_type <= 8) {
 			Quaternion flipped;
 			*(Vector*) &flipped = Vector(0.0f, 1.0f, 0.0f);
 			flipped.m_w = 0.0f;
@@ -355,53 +325,53 @@ found:
 			identity.m_w = 1.0f;
 			for (int j = 0; j < 4; j++) {
 				Vector pos;
-				if (info->m_row >= 2 && info->m_row <= 8) {
+				if (info->m_type >= 2 && info->m_type <= 8) {
 					switch (j) {
 					case 0:
-						pos.m_x = info->m_unk0x10 + info->m_unk0x04;
-						pos.m_z = info->m_unk0x18 + info->m_unk0x0c;
+						pos.m_x = info->m_b.m_x + info->m_a.m_x;
+						pos.m_z = info->m_b.m_z + info->m_a.m_z;
 						break;
 					case 2:
-						pos.m_x = info->m_unk0x10 + info->m_unk0x04;
-						pos.m_z = info->m_unk0x0c - info->m_unk0x18;
+						pos.m_x = info->m_b.m_x + info->m_a.m_x;
+						pos.m_z = info->m_a.m_z - info->m_b.m_z;
 						break;
 					case 3:
-						pos.m_x = info->m_unk0x04 - info->m_unk0x10;
-						pos.m_z = info->m_unk0x0c - info->m_unk0x18;
+						pos.m_x = info->m_a.m_x - info->m_b.m_x;
+						pos.m_z = info->m_a.m_z - info->m_b.m_z;
 						break;
 					default:
-						pos.m_x = info->m_unk0x04 - info->m_unk0x10;
-						pos.m_z = info->m_unk0x18 + info->m_unk0x0c;
+						pos.m_x = info->m_a.m_x - info->m_b.m_x;
+						pos.m_z = info->m_b.m_z + info->m_a.m_z;
 						break;
 					}
 				}
 				else {
 					switch (j) {
 					case 1:
-						pos.m_x = info->m_unk0x10 + info->m_unk0x04;
-						pos.m_z = info->m_unk0x18 + info->m_unk0x0c;
+						pos.m_x = info->m_b.m_x + info->m_a.m_x;
+						pos.m_z = info->m_b.m_z + info->m_a.m_z;
 						break;
 					case 2:
-						pos.m_x = info->m_unk0x04 - info->m_unk0x10;
-						pos.m_z = info->m_unk0x0c - info->m_unk0x18;
+						pos.m_x = info->m_a.m_x - info->m_b.m_x;
+						pos.m_z = info->m_a.m_z - info->m_b.m_z;
 						break;
 					case 3:
-						pos.m_x = info->m_unk0x10 + info->m_unk0x04;
-						pos.m_z = info->m_unk0x0c - info->m_unk0x18;
+						pos.m_x = info->m_b.m_x + info->m_a.m_x;
+						pos.m_z = info->m_a.m_z - info->m_b.m_z;
 						break;
 					default:
-						pos.m_x = info->m_unk0x04 - info->m_unk0x10;
-						pos.m_z = info->m_unk0x18 + info->m_unk0x0c;
+						pos.m_x = info->m_a.m_x - info->m_b.m_x;
+						pos.m_z = info->m_b.m_z + info->m_a.m_z;
 						break;
 					}
 				}
 
-				pos.m_y = info->m_unk0x08;
+				pos.m_y = info->m_a.m_y;
 				pos += m_origin;
 				pos.m_x = base.m_x + pos.m_x;
 				pos.m_y = base.m_y + pos.m_y;
 				pos.m_z = base.m_z + pos.m_z;
-				cLegoBrickObject* peg = m_pegs[info->m_row][j];
+				cLegoBrickObject* peg = m_pegs[info->m_type][j];
 				cAtomPhysics* pegBase = (cAtomPhysics*) ((char*) peg + 0x58);
 				pegBase->SetPos(pos);
 				if (j & 1) {

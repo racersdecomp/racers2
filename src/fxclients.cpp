@@ -21,14 +21,6 @@
 // GLOBAL: LEGORACERS2 0x532d54
 const float c_fxSixtieth = 1.0f / 60.0f;
 
-// The camera at gpCurrentCamera as far as the sprites need it.
-struct sFxCamera {
-	char m_unk0x00[0x58];
-	cFxHostPart pParticles; // 0x58
-	char m_unk0x5c[0x1cc - 0x5c];
-	int m_unk0x1cc;     // 0x1cc
-};
-
 // Compiler-generated: the maths.h 2 pi initialiser pair (0x471160 thunk, 0x471170).
 
 // FUNCTION: LEGORACERS2 0x471180
@@ -967,13 +959,13 @@ int cExplosionScreenFlash::Update()
 // FUNCTION: LEGORACERS2 0x472ff0
 void cExplosionScreenFlash::Render()
 {
-	sFxCamera* camera = (sFxCamera*) gpCurrentCamera;
-	if (camera->m_unk0x1cc != 0) {
+	cCamera* camera = gpCurrentCamera;
+	if (camera->m_bViewObjects != 0) {
 		if (m_hasPos != 1) {
 			return;
 		}
 
-		Vector* from = camera->pParticles.GetPos();
+		Vector* from = camera->GetPos();
 		Vector delta = *from;
 		delta -= m_pos;
 		float length;

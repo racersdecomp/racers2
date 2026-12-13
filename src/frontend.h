@@ -115,7 +115,7 @@ extern int DefaultNumberOfLapsPerTrack[25]; // gameflow.cpp, 0x53ee68
 extern const float g_unk0x5302ac;
 
 struct sCtlConfig;
-struct sFrontEndBlob;
+struct sBrickCreationWrapper;
 
 // SIZE 0x2b4
 // VTABLE: LEGORACERS2 0x5302fc
@@ -191,7 +191,7 @@ public:
 	int GetNumberValue(int p_id);
 	int GetStringValue(int p_id);
 	int GetMiniFigInfo(int p_id, sHudIconEntry& p_value);
-	int GetCCData(int p_id, sFrontEndBlob& p_out);
+	int GetCCData(int p_id, sBrickCreationWrapper& p_out);
 	int GetNameEntryString(int p_id, wchar_t*& p_out);
 	int GetControllerConfigMapping(int p_id, sCtlConfig& p_value);
 

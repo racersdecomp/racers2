@@ -183,27 +183,6 @@ void cEventList::InitialiseObject()
 	cObject::InitialiseObject();
 }
 
-// The sound manager (FUN_004af2f0(1)); slot 0x3c releases a slot's handle.
-class cUnk0x4af2f0Cutscene {
-public:
-	virtual void VTable0x00();
-	virtual void Suspend();
-	virtual void IsSuspended();
-	virtual void Restore();
-	virtual void GetQuality();
-	virtual void SetQuality();
-	virtual void CreateSoundSample();
-	virtual void UpdateSoundSystem();
-	virtual void MasterSetVolume();
-	virtual void MasterGetVolume();
-	virtual void MasterSetReverb();
-	virtual void MasterPauseSounds();
-	virtual void MasterStopSounds();
-	virtual void SfxAddSound();
-	virtual void UpLoadAllSounds();
-	virtual void SfxRemoveSound(cSoundVoice* p_sound);
-};
-
 // FUNCTION: LEGORACERS2 0x47f330
 void cEventList::ShutDownObject()
 {
@@ -223,7 +202,7 @@ void cEventList::ShutDownObject()
 		delete m_events[i];
 	}
 
-	cUnk0x4af2f0Cutscene* sound = (cUnk0x4af2f0Cutscene*) cSoundInterface::GetSoundSystem(1);
+	cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	for (i = m_soundCount - 1; i >= 0; i--) {
 		sound->SfxRemoveSound(m_sounds[i].m_sound);
 	}

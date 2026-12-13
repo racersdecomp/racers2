@@ -1303,24 +1303,17 @@ void cCarBuilderManager::DisableMenuItems()
 	} while (i < 9);
 }
 
-struct sCbSliderRect {
-	int m_v0;
-	int m_v1;
-	int m_v2;
-	int m_v3;
-};
-
 // FUNCTION: LEGORACERS2 0x4697a0
 void cCarBuilderManager::SetUpMiniFig()
 {
 	if (m_unk0x27dc == -1) {
 		m_unk0x27dc = gTheGameManager.m_pSecondaryManager->GetMiniFig(m_unk0x27d8);
 	}
-	sCbSliderRect rect = *(sCbSliderRect*) &gpRaceData->m_racerData[m_unk0x0c].m_character;
-	int head = rect.m_v0;
-	int face = rect.m_v1;
-	int torso = rect.m_v2;
-	int legs = rect.m_v3;
+	sCharacterInfo rect = gpRaceData->m_racerData[m_unk0x0c].m_character;
+	int head = rect.m_headID;
+	int face = rect.m_faceID;
+	int torso = rect.m_torsoID;
+	int legs = rect.m_legsID;
 	char* limits = (char*) gTheGameManager.m_pBodypartManager;
 	int lim0 = *(int*) (limits + 0x458);
 	int lim1 = *(int*) (limits + 0x470);

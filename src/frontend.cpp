@@ -2255,11 +2255,6 @@ struct sFeInputClear : public sEdgeControlData {
 	}
 };
 
-// The 0x2f4-byte profile block of a player slot, copied as a whole.
-struct sFeProfileCopy {
-	int m_unk0x00[0x2f4 / 4];
-};
-
 // The "accept" action of the front-end menus: switches on the current screen and the selected item.
 // Returns 1 when something happened (the menus then swallow the click).
 // FUNCTION: LEGORACERS2 0x420d30
@@ -2995,8 +2990,8 @@ int cMenuManager::SelectMenuItem()
 	case 0x20:
 		if (item == 0) {
 			if (gpRaceData->m_raceType == tRaceTypeBonusGame && gpRaceData->m_worldID == 0) {
-				*(sFeProfileCopy*) &gpRaceData->m_racerData[~(unsigned int) m_activePlayers & 1].m_bricks =
-					*(sFeProfileCopy*) gTheGameManager.m_pSecondaryManager->m_pCarCreationData[0x2d]; // 0x234
+				gpRaceData->m_racerData[~(unsigned int) m_activePlayers & 1].m_bricks =
+					*(sBrickCreationWrapper*) gTheGameManager.m_pSecondaryManager->m_pCarCreationData[0x2d]; // 0x234
 				PushMenu(tMenuConfirm, tMenuControlSameAsParent, 0);
 			} else {
 				PushMenu(tMenuChooseCar, tMenuControlSameAsParent, 0);
@@ -3456,7 +3451,7 @@ void cMenuManager::SaveMenuData()
 	case 0x21: {
 		unsigned int player = ~(unsigned int) m_activePlayers & 1;
 		sInitRacerData* rec = &gpRaceData->m_racerData[player];
-		int value = GetCCData(0, *(sFrontEndBlob*) &rec->m_bricks);
+		int value = GetCCData(0, rec->m_bricks);
 		if (gpRaceData->m_raceType != tRaceTypeBonusGame || gpRaceData->m_worldID != 0) {
 			gpGameData->m_lastSelectedCar[player] = value;
 		}
@@ -4080,17 +4075,13 @@ int cMenuManager::GetMiniFigInfo(int p_id, sHudIconEntry& p_value)
 	return result;
 }
 
-struct sFrontEndBlob {
-	int m_data[0xbd];
-};
-
 // FUNCTION: LEGORACERS2 0x4238e0
-int cMenuManager::GetCCData(int p_id, sFrontEndBlob& p_out)
+int cMenuManager::GetCCData(int p_id, sBrickCreationWrapper& p_out)
 {
 	for (int i = 11; i < 12; i++) {
 		cMenuItem* item = pMenuItems[i];
 		if (item->m_id == p_id) {
-			sFrontEndBlob* blob = 0;
+			sBrickCreationWrapper* blob = 0;
 			int result = ((cCarSelect*) item)->GetCCData(*((sCarBrickData**) &blob));
 			if (blob == 0) {
 				return result;
