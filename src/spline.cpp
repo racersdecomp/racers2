@@ -638,28 +638,6 @@ struct sSplineUV {
 	float m_v;
 };
 
-inline void FUN_inline_SetPos(cSourceVertexBuffer& p_vb, int p_i, const Vector& p_v)
-{
-	*(Vector*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_positionOffset) = p_v;
-}
-
-inline void FUN_inline_SetNormal(cSourceVertexBuffer& p_vb, int p_i, const Vector& p_v)
-{
-	*(Vector*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_normalOffset) = p_v;
-}
-
-static inline void FUN_inline_SetV(Vector& p_out, float p_x, float p_y, float p_z)
-{
-	p_out.m_x = p_x;
-	p_out.m_y = p_y;
-	p_out.m_z = p_z;
-}
-
-inline void FUN_inline_SetUV(cSourceVertexBuffer& p_vb, int p_i, const Vector& p_uv)
-{
-	*(sSplineUV*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_texCoordOffset) = *(const sSplineUV*) &p_uv;
-}
-
 // FUNCTION: LEGORACERS2 0x4d1fc0
 void cSpline::AddVerticesForCrossSection(int& p_cursor, const Vector& p_pos, const Vector& p_tangent, const Vector& p_up) const
 {
@@ -675,97 +653,67 @@ void cSpline::AddVerticesForCrossSection(int& p_cursor, const Vector& p_pos, con
 	side *= 0.5f;
 
 	cSourceVertexBuffer source(0xb, 8, 2, 4);
-	cMemorySystem* mm0 = cMemorySystem::GetMemorySys();
-	source.m_data = (char*) mm0->GetMemory(source.m_numVertices * source.m_stride, "cSourceVertexBuffer");
-	source.m_owned = 1;
 
 	// Eight vertices: the top side on the left, then the right (position, normal, texture coordinates).
-	FUN_inline_SetV(t, side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
-	FUN_inline_SetPos(source, 0, t);
-	FUN_inline_SetNormal(source, 0, p_up);
+	t.FUN_inline_Set(side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
+	source.SetVector(0, t);
+	source.SetNormal(0, p_up);
 	t.m_x = 0.0f;
 	t.m_y = 1.0f;
-	FUN_inline_SetUV(source, 0, t);
-	FUN_inline_SetV(t, side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
-	FUN_inline_SetPos(source, 1, t);
-	FUN_inline_SetV(t, -p_up.m_x, -p_up.m_y, -p_up.m_z);
-	FUN_inline_SetNormal(source, 1, t);
+	source.SetTextureCoord(0, *(const sVec2*) &t);
+	t.FUN_inline_Set(side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
+	source.SetVector(1, t);
+	t.FUN_inline_Set(-p_up.m_x, -p_up.m_y, -p_up.m_z);
+	source.SetNormal(1, t);
 	t.m_x = 0.89f;
 	t.m_y = 0.88f;
-	FUN_inline_SetUV(source, 1, t);
-	FUN_inline_SetV(t, side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
-	FUN_inline_SetPos(source, 2, t);
-	FUN_inline_SetNormal(source, 2, p_up);
+	source.SetTextureCoord(1, *(const sVec2*) &t);
+	t.FUN_inline_Set(side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
+	source.SetVector(2, t);
+	source.SetNormal(2, p_up);
 	t.m_x = 0.0f;
 	t.m_y = 0.0f;
-	FUN_inline_SetUV(source, 2, t);
-	FUN_inline_SetV(t, side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
-	FUN_inline_SetPos(source, 3, t);
-	FUN_inline_SetV(t, -p_up.m_x, -p_up.m_y, -p_up.m_z);
-	FUN_inline_SetNormal(source, 3, t);
+	source.SetTextureCoord(2, *(const sVec2*) &t);
+	t.FUN_inline_Set(side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
+	source.SetVector(3, t);
+	t.FUN_inline_Set(-p_up.m_x, -p_up.m_y, -p_up.m_z);
+	source.SetNormal(3, t);
 	t.m_x = 0.88f;
 	t.m_y = 0.88f;
-	FUN_inline_SetUV(source, 3, t);
-	FUN_inline_SetV(t, p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
-	FUN_inline_SetPos(source, 4, t);
-	FUN_inline_SetNormal(source, 4, p_up);
+	source.SetTextureCoord(3, *(const sVec2*) &t);
+	t.FUN_inline_Set(p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
+	source.SetVector(4, t);
+	source.SetNormal(4, p_up);
 	t.m_x = 1.0f;
 	t.m_y = 1.0f;
-	FUN_inline_SetUV(source, 4, t);
-	FUN_inline_SetV(t, p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
-	FUN_inline_SetPos(source, 5, t);
-	FUN_inline_SetV(t, -p_up.m_x, -p_up.m_y, -p_up.m_z);
-	FUN_inline_SetNormal(source, 5, t);
+	source.SetTextureCoord(4, *(const sVec2*) &t);
+	t.FUN_inline_Set(p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
+	source.SetVector(5, t);
+	t.FUN_inline_Set(-p_up.m_x, -p_up.m_y, -p_up.m_z);
+	source.SetNormal(5, t);
 	t.m_x = 0.89f;
 	t.m_y = 0.89f;
-	FUN_inline_SetUV(source, 5, t);
-	FUN_inline_SetV(t, p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
-	FUN_inline_SetPos(source, 6, t);
-	FUN_inline_SetNormal(source, 6, p_up);
+	source.SetTextureCoord(5, *(const sVec2*) &t);
+	t.FUN_inline_Set(p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
+	source.SetVector(6, t);
+	source.SetNormal(6, p_up);
 	t.m_x = 1.0f;
 	t.m_y = 0.0f;
-	FUN_inline_SetUV(source, 6, t);
-	FUN_inline_SetV(t, p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
-	FUN_inline_SetPos(source, 7, t);
-	FUN_inline_SetV(t, -p_up.m_x, -p_up.m_y, -p_up.m_z);
-	FUN_inline_SetNormal(source, 7, t);
+	source.SetTextureCoord(6, *(const sVec2*) &t);
+	t.FUN_inline_Set(p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
+	source.SetVector(7, t);
+	t.FUN_inline_Set(-p_up.m_x, -p_up.m_y, -p_up.m_z);
+	source.SetNormal(7, t);
 	t.m_x = 0.88f;
 	t.m_y = 0.89f;
-	FUN_inline_SetUV(source, 7, t);
+	source.SetTextureCoord(7, *(const sVec2*) &t);
 
 	(m_model->m_groups->m_meshes[0].m_pVertexBuffer)->AddVertices(source, p_cursor);
 	p_cursor = p_cursor + 8;
-	if (source.m_owned && source.m_data) {
-		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->FreeMemory(source.m_data);
-	}
 }
 
 // 10000.0f, the radius of the generated models (defined in aitrack.cpp); loaded, not folded, in the original.
 extern const float g_unk0x535458;
-
-static inline void FUN_inline_SetNumGroups(cModel* p_model, int p_count)
-{
-	p_model->m_numGroups = p_count;
-	p_model->m_groups = new sModelGroup[p_count];
-	p_model->m_groups[0].m_type = 1;
-}
-
-static inline int FUN_inline_LockIndices(cRenderGroup* p_mesh, int p_count, int p_flag)
-{
-	return p_mesh->FUN_inline_GetIndices()->Open(0, p_count, p_flag);
-}
-
-// The group array of a model / the mesh array of a group (the original reloads both at every mesh 0 use).
-static inline sModelGroup* FUN_inline_GetGroups(cModel* p_model)
-{
-	return p_model->m_groups;
-}
-
-static inline cRenderGroup* FUN_inline_GetMeshes(sModelGroup* p_group)
-{
-	return p_group->m_meshes;
-}
 
 // FUNCTION: LEGORACERS2 0x4d2670
 void cSpline::FUN_004d2670(cModel* p_model)
@@ -776,25 +724,25 @@ void cSpline::FUN_004d2670(cModel* p_model)
 
 	FUN_004d18c0(&MaterialIndex, &BitMapNum);
 	p_model->m_magic = 0x314c444d;
-	FUN_inline_SetNumGroups(p_model, 1);
-	FUN_inline_GetGroups(p_model)->m_numMeshes = 2;
-	FUN_inline_GetGroups(p_model)->m_meshes = new cRenderGroup[2];
+	p_model->SetNumGroups(1);
+	p_model->GetGroups()->m_numMeshes = 2;
+	p_model->GetGroups()->m_meshes = new cRenderGroup[2];
 
-	FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_SetMaterial(MaterialIndex);
-	FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_GetLayers()->FUN_inline_Reset(1);
-	FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_GetLayers()->FUN_inline_AddLayer(0, BitMapNum, 0, 3);
+	p_model->GetGroups()->GetRenderGroups()[0].FUN_inline_SetMaterial(MaterialIndex);
+	p_model->GetGroups()->GetRenderGroups()[0].FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	p_model->GetGroups()->GetRenderGroups()[0].FUN_inline_GetLayers()->FUN_inline_AddLayer(0, BitMapNum, 0, 3);
 
 	int segments = m_closed != 0 ? m_count : m_count - 1;
 
 	// A shift here and `* 8` below: the original computes the product twice from `segments` (kept in memory).
 	int quads = segments << 3;
-	FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_SetNumPrims(quads * 4);
-	FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_SetNumVertices(quads * 8);
+	p_model->GetGroups()->GetRenderGroups()[0].FUN_inline_SetNumPrims(quads * 4);
+	p_model->GetGroups()->GetRenderGroups()[0].FUN_inline_SetNumVertices(quads * 8);
 	if (m_closed == 0) {
-		FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].m_numVertices += 8;
+		p_model->GetGroups()->GetRenderGroups()[0].m_numVertices += 8;
 	}
 
-	cRenderGroup* mesh = FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model));
+	cRenderGroup* mesh = p_model->GetGroups()->GetRenderGroups();
 	mesh->FUN_inline_SetVertices(gpRenderer->CreateVertexBuffer(0xb, mesh->FUN_inline_GetNumVertices(), 1, 1));
 	unsigned short k; // one counter for the three index / vertex loops (one slot in the original)
 	int cursor = 0;
@@ -811,10 +759,10 @@ void cSpline::FUN_004d2670(cModel* p_model)
 		MakeSectionVertices(cursor, m_count - 1);
 	}
 
-	mesh = FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model));
+	mesh = p_model->GetGroups()->GetRenderGroups();
 	int numIndices = mesh->GetNumIndices(tTriangleListPrimitive);
 	mesh->FUN_inline_SetIndices(gpRenderer->CreatePrimitiveBuffer(tTriangleListPrimitive, numIndices));
-	if (FUN_inline_LockIndices(&FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0], FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].GetNumIndices(tTriangleListPrimitive), 1) == 1) {
+	if (p_model->GetGroups()->GetRenderGroups()[0].OpenIndices(p_model->GetGroups()->GetRenderGroups()[0].GetNumIndices(tTriangleListPrimitive), 1) == 1) {
 		int total = segments * 8;
 		if (m_closed != 0) {
 			total--;
@@ -835,7 +783,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 			idx[9] = k * 8 + 9;
 			idx[10] = k * 8 + 7;
 			idx[11] = k * 8 + 13;
-			FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_GetIndices()->FUN_inline_AddIndices(idx, sizeof(idx) / 2);
+			p_model->GetGroups()->GetRenderGroups()[0].FUN_inline_GetIndices()->FUN_inline_AddIndices(idx, sizeof(idx) / 2);
 		}
 
 		if (m_closed != 0) {
@@ -852,14 +800,14 @@ void cSpline::FUN_004d2670(cModel* p_model)
 			idx[9] = 1;
 			idx[10] = e * 8 + 7;
 			idx[11] = 5;
-			FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_GetIndices()->FUN_inline_AddIndices(idx, sizeof(idx) / 2);
+			p_model->GetGroups()->GetRenderGroups()[0].FUN_inline_GetIndices()->FUN_inline_AddIndices(idx, sizeof(idx) / 2);
 		}
 
-		FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].m_pPrimitiveBuffer->Close(1, 1);
+		p_model->GetGroups()->GetRenderGroups()[0].m_pPrimitiveBuffer->Close(1, 1);
 	}
 
 	// Mesh 1: a line from every control point to the point plus its up vector.
-	mesh = &FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[1];
+	mesh = &p_model->GetGroups()->GetRenderGroups()[1];
 	mesh->FUN_inline_SetMaterial(MaterialIndex);
 	mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
 	mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, -1, 0, 3);

@@ -484,54 +484,6 @@ cAIQuad::~cAIQuad()
 // it is loaded, not folded, as in the original.
 extern const float g_unk0x535458;
 
-// Allocates the groups of a model.
-static inline void FUN_inline_SetNumGroups(cModel* p_model, int p_count)
-{
-	p_model->m_numGroups = p_count;
-	p_model->m_groups = new sModelGroup[p_count];
-	p_model->m_groups[0].m_type = 1;
-}
-
-// Vertex writers of the source buffer.
-static inline void FUN_inline_SetPos(cSourceVertexBuffer& p_vb, int p_i, const Vector& p_v)
-{
-	*(Vector*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_positionOffset) = p_v;
-}
-
-static inline void FUN_inline_SetNormal(cSourceVertexBuffer& p_vb, int p_i, const Vector& p_v)
-{
-	*(Vector*) (p_vb.m_normalOffset + p_vb.m_stride * p_i + p_vb.m_data) = p_v;
-}
-
-static inline void FUN_inline_SetUV(cSourceVertexBuffer& p_vb, int p_i, const sVec2& p_uv)
-{
-	*(sVec2*) (p_vb.m_texCoordOffset + p_vb.m_stride * p_i + p_vb.m_data) = p_uv;
-}
-
-// Lays out and allocates a source buffer / frees it.
-static inline void FUN_inline_InitSource(cSourceVertexBuffer& p_vb, unsigned int p_flags, short p_count, int p_texCount, int p_align)
-{
-	p_vb.Setup(p_flags, p_count, p_texCount, p_align);
-	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	p_vb.m_data = (char*) mm->GetMemory(p_vb.m_numVertices * p_vb.m_stride, "cSourceVertexBuffer");
-	p_vb.m_owned = 1;
-}
-
-static inline void FUN_inline_FreeSource(cSourceVertexBuffer& p_vb)
-{
-	if (p_vb.m_owned && p_vb.m_data) {
-		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->FreeMemory(p_vb.m_data);
-	}
-}
-
-// Vertex count of a mesh as stored (the original widens it with a mask at the call).
-// Locks the index buffer of a mesh (the flag is a parameter: the original keeps the 1 in a register across the call).
-static inline int FUN_inline_LockIndices(cRenderGroup* p_mesh, int p_count, int p_flag)
-{
-	return p_mesh->FUN_inline_GetIndices()->Open(0, p_count, p_flag);
-}
-
 // FUNCTION: LEGORACERS2 0x4b5a60
 void cAIQuad::MakeModel()
 {
@@ -547,7 +499,7 @@ void cAIQuad::MakeModel()
 	cAIQuad::BitMapNum = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\AI.tga", 0, -1, 1, 1);
 
 	m_model->m_magic = 0x314c444d; // "MDL1"
-	FUN_inline_SetNumGroups(m_model, 1);
+	m_model->SetNumGroups(1);
 	m_model->m_groups[0].m_numMeshes = 1;
 	m_model->m_groups[0].m_meshes = new cRenderGroup[1];
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetMaterial(cAIQuad::MaterialIndex);
@@ -558,29 +510,28 @@ void cAIQuad::MakeModel()
 	cRenderGroup* mesh = m_model->m_groups[0].m_meshes;
 	mesh->FUN_inline_SetVertices(gpRenderer->CreateVertexBuffer(0xb, mesh->FUN_inline_GetNumVertices(), 1, 0));
 
-	cSourceVertexBuffer source;
-	FUN_inline_InitSource(source, 0xb, 4, 1, 4);
+	cSourceVertexBuffer source(0xb, 4, 1, 4);
 
 	Vector up;
 	up.m_x = 0.0f;
 	up.m_y = 1.0f;
 	up.m_z = 0.0f;
 
-	FUN_inline_SetPos(source, 0, m_corners[0]);
-	FUN_inline_SetNormal(source, 0, up);
-	FUN_inline_SetUV(source, 0, sVec2(0.0f, 0.0f));
+	source.SetVector(0, m_corners[0]);
+	source.SetNormal(0, up);
+	source.SetTextureCoord(0, sVec2(0.0f, 0.0f));
 
-	FUN_inline_SetPos(source, 1, m_corners[1]);
-	FUN_inline_SetNormal(source, 1, up);
-	FUN_inline_SetUV(source, 1, sVec2(1.0f, 0.0f));
+	source.SetVector(1, m_corners[1]);
+	source.SetNormal(1, up);
+	source.SetTextureCoord(1, sVec2(1.0f, 0.0f));
 
-	FUN_inline_SetPos(source, 2, m_corners[2]);
-	FUN_inline_SetNormal(source, 2, up);
-	FUN_inline_SetUV(source, 2, sVec2(1.0f, 1.0f));
+	source.SetVector(2, m_corners[2]);
+	source.SetNormal(2, up);
+	source.SetTextureCoord(2, sVec2(1.0f, 1.0f));
 
-	FUN_inline_SetPos(source, 3, m_corners[3]);
-	FUN_inline_SetNormal(source, 3, up);
-	FUN_inline_SetUV(source, 3, sVec2(0.0f, 1.0f));
+	source.SetVector(3, m_corners[3]);
+	source.SetNormal(3, up);
+	source.SetTextureCoord(3, sVec2(0.0f, 1.0f));
 
 	(m_model->m_groups[0].m_meshes[0].FUN_inline_GetVertices())->AddVertices(source, 0);
 	m_model->FUN_inline_SetRadius(g_unk0x535458);
@@ -588,14 +539,12 @@ void cAIQuad::MakeModel()
 	cRenderGroup* mesh2 = m_model->m_groups[0].m_meshes;
 	int numIndices = mesh2->GetNumIndices(tTriangleListPrimitive);
 	mesh2->FUN_inline_SetIndices(gpRenderer->CreatePrimitiveBuffer(tTriangleListPrimitive, numIndices));
-	if (FUN_inline_LockIndices(&m_model->m_groups[0].m_meshes[0], m_model->m_groups[0].m_meshes[0].GetNumIndices(tTriangleListPrimitive), 1) == 1) {
+	if (m_model->m_groups[0].m_meshes[0].OpenIndices(m_model->m_groups[0].m_meshes[0].GetNumIndices(tTriangleListPrimitive), 1) == 1) {
 		// Four triangles: both windings of the two triangles of the quad.
 		unsigned short indices[12] = {0, 1, 2, 0, 2, 1, 0, 2, 3, 0, 3, 2};
 		m_model->m_groups[0].m_meshes[0].FUN_inline_GetIndices()->FUN_inline_AddIndices(indices, 12);
 		m_model->m_groups[0].m_meshes[0].FUN_inline_GetIndices()->Close(1, 1);
 	}
-
-	FUN_inline_FreeSource(source);
 }
 
 // ---------------------------------------------------------------------------

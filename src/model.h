@@ -23,6 +23,9 @@ struct sModelGroup {
 	int m_numMeshes;      // 0x08
 	Vector* m_pPositions;     // 0x0c per-mesh offsets
 	cRenderGroup* m_meshes; // 0x10
+
+	// PS2 cDetailLevel::GetRenderGroups() (Visualization Objects.cpp); op63, was spline.cpp's file-local copy.
+	cRenderGroup* GetRenderGroups() { return m_meshes; }
 };
 
 // Bounding box: the 8 corners, their centre and radius. The name is a guess.
@@ -310,6 +313,16 @@ public:
 	// Bounding radius setter. Not in the PS2 symbols (always inlined); 0x4b5a60 copies its constant through the
 	// FPU (rule X58), so the original stored it through a float parameter.
 	void FUN_inline_SetRadius(float p_radius) { m_radius = p_radius; }
+	float GetRadius() const { return m_radius; } // op63 (modelinstance.cpp's file-local copy); no PS2 symbol. UNSURE-NAME
+	// Allocates p_count groups, the first one of type 1 (op63: file-local copies in aitrack.cpp and spline.cpp; no PS2
+	// symbol). UNSURE-NAME
+	void SetNumGroups(int p_count)
+	{
+		m_numGroups = p_count;
+		m_groups = new sModelGroup[p_count];
+		m_groups[0].m_type = 1;
+	}
+	sModelGroup* GetGroups() { return m_groups; } // op63 (spline.cpp's file-local copy). UNSURE-NAME
 
 	unsigned int m_magic;                // 0x00 "MDL2"
 	int m_globalLight;               // 0x04

@@ -650,16 +650,6 @@ void cDisplay::ProcessAndRenderGeometry(cRenderGroup& p_group)
 	SetRenderState(D3DRS_CLIPPING, 1);
 }
 
-static inline unsigned short FUN_inline_PrimCount(const cRenderGroup* p_call)
-{
-	return p_call->m_numFaces;
-}
-
-static inline unsigned short FUN_inline_VertCount(const cRenderGroup* p_call)
-{
-	return p_call->m_numVertices;
-}
-
 // FUNCTION: LEGORACERS2 0x4dd900
 void cDisplay::ProcessAndRenderGeometryNoSetup(cRenderGroup& p_group)
 {
@@ -667,7 +657,7 @@ void cDisplay::ProcessAndRenderGeometryNoSetup(cRenderGroup& p_group)
 	cPrimitiveBuffer* indices = p_group.m_pPrimitiveBuffer;
 	FUN_inline_SetGeometry(source, indices);
 	D3DPRIMITIVETYPE type = (D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_primitiveType];
-	g_unk0x67bd58 = m_device->DrawIndexedPrimitive(type, 0, FUN_inline_VertCount(&p_group), 0, FUN_inline_PrimCount(&p_group));
+	g_unk0x67bd58 = m_device->DrawIndexedPrimitive(type, 0, p_group.FUN_inline_GetNumVertices(), 0, p_group.FUN_inline_GetNumPrims());
 }
 
 // FUNCTION: LEGORACERS2 0x4dd9f0
@@ -1266,17 +1256,6 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 			p_call->m_pVertexBuffer->Close(1);
 		}
 	}
-}
-
-// FUNCTION: LEGORACERS2 0x4dede0
-cTextureBlend* cTextureBlends::FUN_004dede0(int p_id)
-{
-	for (short i = 0; i < m_numEffects; i++) {
-		if (m_blends[i].m_effect == p_id) {
-			return &m_blends[i];
-		}
-	}
-	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4dee20

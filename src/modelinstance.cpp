@@ -183,11 +183,6 @@ void cRenderObject::ShutDown()
 	}
 }
 
-static inline float FUN_inline_ModelRadius(cModel* p_model)
-{
-	return p_model->m_radius;
-}
-
 // FUNCTION: LEGORACERS2 0x4a9bd0
 void cRenderObject::Render()
 {
@@ -203,7 +198,7 @@ void cRenderObject::Render()
 			gpRenderer->SetupLights(GetCentreOffset(), radius, modelValue, m_lights);
 		}
 		else {
-			gpRenderer->SetupLights(&m_pos, FUN_inline_ModelRadius(model), model->m_globalLight, m_lights);
+			gpRenderer->SetupLights(&m_pos, model->GetRadius(), model->m_globalLight, m_lights);
 		}
 
 		if (m_bit1 == 1 && m_projectedRadius > 0.026666667f) {

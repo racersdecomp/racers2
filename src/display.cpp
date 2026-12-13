@@ -1797,13 +1797,6 @@ inline cD3DVertexBuffer::~cD3DVertexBuffer()
 	Delete();
 }
 
-inline sVertexBufferData::~sVertexBufferData()
-{
-	if (m_owned && m_data) {
-		cMemorySystem* manager = cMemorySystem::GetMemorySys();
-		manager->FreeMemory(m_data);
-	}
-}
 
 // The destructor of m_unk0x245e8: empty, the linker shares it with the other empty functions (0x479030).
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
