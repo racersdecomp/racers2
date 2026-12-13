@@ -1,0 +1,5 @@
+# address	old	mechanism	evidence of correctness
+0x4297d0	100	G10 header symbol count: one load-order swap (-> 100*)	body unchanged; equiv
+0x446790	100	G10 header symbol count: load-order swaps (-> 100*)	body unchanged; equiv
+0x428650	99.24	G10 header symbol count: register shuffle (-> 98.22)	equiv
+0x4360d0	94.19	G10 header symbol count (-> 94.01)	body unchanged

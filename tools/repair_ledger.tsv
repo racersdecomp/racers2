@@ -541,3 +541,6 @@
 0x4f68f0	cAnimPlayer::UpdateAnim	100	99.51%	w/op65@62cc4dcf 2026-12-13	AnimAccum -> Vector::AddScaled (same body; helper identity / budget)	same arithmetic
 0x4fc050	FUN_004fc050	100	81.56%	w/op65@62cc4dcf 2026-12-13	inline budget: sImpulseVec in-place cross -> Vector::Cross (identical body)	same arithmetic
 0x50bfd0	scTriangle::RayIntersect	100	73.00%	w/op65@62cc4dcf 2026-12-13	inline budget: Vector::Cross returns *this (0x4d5be0 does mov eax,ecx), larger IL moves the unit's cuts	same arithmetic
+0x4297d0	cSecondaryManager::StartFrontEnd	100	99.9*	w/sco15 2026-12-13	G10 symbol count (S3a type consolidation)	one load-order swap, effective match
+0x446790	cLegoMechRacer::SetupFootsteps	100	99.9*	w/sco15 2026-12-13	G10 symbol count (S3a type consolidation)	load-order swaps, effective match
+0x428650	cSecondaryManager::SetRaceData	99.24	98.22	w/sco15 2026-12-13	G10 symbol count	register only
