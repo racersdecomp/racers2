@@ -139,7 +139,7 @@ public:
 
 // Material description of the shield (0x58 bytes; 0x4c04e0 sets the name).
 struct sAIShieldName {
-	void SetAnimName(const char* p_name) { ((sUnk0x4c06d0*) this)->SetAnimName((char*) p_name); } // 0x4c04e0 (model.h)
+	void SetAnimName(const char* p_name) { ((cMaterial*) this)->SetAnimName((char*) p_name); } // 0x4c04e0 (model.h)
 };
 struct sAIShieldDesc {
 	int m_unk[27]; // 0x6c bytes; the name is copied to +0x4c (sMaterialInfo)

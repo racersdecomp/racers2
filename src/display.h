@@ -19,7 +19,7 @@ struct cTextureBlends;
 class Vector;
 class cTerrain2;
 struct sMapGrid;
-struct sUnk0x4c06d0;
+struct cMaterial;
 
 // Direct3D 8 display / renderer. One instance lives at 0x58b140 (constructed by the static
 // initialiser 0x4ab450 -> 0x4ab9e0, destroyed by 0x4ab470). The constructor first sets the

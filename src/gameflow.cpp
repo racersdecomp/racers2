@@ -1627,7 +1627,7 @@ struct sGfLightDesc {
 	Vector m_direction;        // 0x64
 };
 
-// The ambient light's description (sAmbientLightDesc layout), flags from an cObjectControl temporary
+// The ambient light's description (sInitAmbientLight layout), flags from an cObjectControl temporary
 // and a 4-byte colour built byte by byte.
 struct sGfAmbientLightDesc : public sInitCObject {
 	sGfAmbientLightDesc(cRGBA p_colour)

@@ -389,9 +389,9 @@ void cStartLightsManager::Begin(int p_a)
 		m_unk0x8c[1] = gpRenderer->GetMaterial((unsigned char*) "LIGHT2");
 		m_unk0x8c[2] = gpRenderer->GetMaterial((unsigned char*) "LIGHT3");
 
-		sUnk0x4c06d0** slot = m_unk0x8c;
+		cMaterial** slot = m_unk0x8c;
 		for (int i = 0; i < 3; i++, slot++) {
-			sUnk0x4c06d0* material = *slot;
+			cMaterial* material = *slot;
 			if (material) {
 				*(sColour*) &(*slot)->m_diffuse = sSlVec4B(0.0f, 0.0f, 0.0f, 0.0f);
 				*(sColour*) &(*slot)->m_ambient = sSlVec4B(0.0f, 0.0f, 0.0f, 0.0f);
@@ -557,7 +557,7 @@ void cStartLightsManager::FUN_00410090(int p_which, int p_mode)
 		m_unk0xac->SwitchLight(1);
 	}
 
-	sUnk0x4c06d0* material = m_unk0x8c[p_which];
+	cMaterial* material = m_unk0x8c[p_which];
 	if (material) {
 		float scale;
 		col.m_x = col.m_x * (scale = m_unk0xb4);

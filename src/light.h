@@ -222,8 +222,8 @@ public:
 };
 
 // 0x38 bytes (PS2 sInitAmbientLight: sInitCObject + cRGBA Colour).
-struct sAmbientLightDesc {
-	sAmbientLightDesc(const String24& p_name, const String24& p_parentName, cRGBA p_colour)
+struct sInitAmbientLight {
+	sInitAmbientLight(const String24& p_name, const String24& p_parentName, cRGBA p_colour)
 		: m_flags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), m_name(p_name), m_parentName(p_parentName), m_colour(p_colour)
 	{
 	}
@@ -239,13 +239,13 @@ class cAmbientLight : public cObject {
 public:
 	void SetLightInfo(); // 0x4bedb0: the display's ambient colour from m_desc.m_colour
 	cAmbientLight(sObjectDesc* p_desc)
-		: cObject(9, p_desc, 0), m_desc(*(sAmbientLightDesc*) p_desc)
+		: cObject(9, p_desc, 0), m_desc(*(sInitAmbientLight*) p_desc)
 	{
 	}
 
 	void InitialiseObject(); // 0x42a360
 
-	sAmbientLightDesc m_desc; // 0x58
+	sInitAmbientLight m_desc; // 0x58
 };
 
 extern char g_unk0x553888[]; // ""

@@ -161,7 +161,7 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 		for (; mesh < end; mesh++) {
 			mesh->SetNoClipping(!visible);
 
-			sUnk0x4c06d0* material = gpRenderer->GetMaterial(mesh->m_material);
+			cMaterial* material = gpRenderer->GetMaterial(mesh->m_material);
 			eTransparencyType blended = material->m_transparencyType;
 			float opacity = material->m_transparency;
 			material->m_transparencyType = tAdditiveAlpha;

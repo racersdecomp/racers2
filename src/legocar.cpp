@@ -2014,7 +2014,7 @@ void cLegoCar::ManageTextureAnimation(int p_enable, cRenderObject* p_model)
 		int numEntries = *(int*) (group + 8);
 		char* entry = *(char**) (group + 0x10);
 		for (; numEntries > 0; numEntries--, entry += 0x3c) {
-			sUnk0x4c06d0* material = gpRenderer->GetMaterial(*(short*) (entry + 4));
+			cMaterial* material = gpRenderer->GetMaterial(*(short*) (entry + 4));
 			if (material && !strcmp((char*) material + 0x4c, tracks)) {
 				if (p_enable == 1) {
 					gTheGameManager.AddToTankTrackAnimator((cRenderObject*) p_model, this ? (cMobilePhysics*) this : 0, *(short*) (entry + 0x20));

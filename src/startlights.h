@@ -5,7 +5,7 @@
 #include "posobject.h"
 #include "objectfactory.h"
 
-struct sUnk0x4c06d0;
+struct cMaterial;
 class cPointLight;
 class cSoundVoice;
 
@@ -129,7 +129,7 @@ public:
 
 	cStartLightsCar* m_unk0x58;     // 0x58 the car
 	cStartLights m_lights;        // 0x5c
-	sUnk0x4c06d0* m_unk0x8c[3];     // 0x8c the materials "LIGHT1" - "LIGHT3"
+	cMaterial* m_unk0x8c[3];     // 0x8c the materials "LIGHT1" - "LIGHT3"
 	int m_unk0x98;                  // 0x98 state, -1 = none
 	float m_unk0x9c;                // 0x9c
 	cStartLightsVoice* m_unk0xa0;   // 0xa0

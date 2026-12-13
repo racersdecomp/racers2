@@ -112,8 +112,8 @@ inline void cPrimitiveBuffer::FUN_inline_AddIndices(const unsigned short* p_src,
 }
 
 // Material returned by the renderer's GetMaterial. The name is a guess.
-struct sUnk0x4c06d0;
-typedef void (*tMaterialCallback)(sUnk0x4c06d0* p_material, int p_mode);
+struct cMaterial;
+typedef void (*tMaterialCallback)(cMaterial* p_material, int p_mode);
 
 // Four colour bytes (passed by value inside sMaterialParams).
 struct sMaterialColour {
@@ -214,12 +214,12 @@ struct sMaterialInfo {
 	tMaterialCallback m_pCallback;   // 0x54 callback
 };
 
-// A material slot of the renderer (0x7d of them at cRenderer::m_unk0x88).
+// PS2 cMaterial: a material slot of the renderer (0x7d of them at cRenderer::m_unk0x88).
 // SIZE 0x5c
-struct sUnk0x4c06d0 : public sMaterialInfo {
-	sUnk0x4c06d0* AddRef() // op63: was a file-local copy in texture.cpp. UNSURE-NAME
+struct cMaterial : public sMaterialInfo {
+	cMaterial* AddRef() // op63: was a file-local copy in texture.cpp. UNSURE-NAME
 	{
-		m_unk0x5a++;
+		m_referenceCount++;
 		return this;
 	}
 	void FUN_004fb7f0(void* p_out); // copies the material into a D3DMATERIAL8
@@ -228,9 +228,9 @@ struct sUnk0x4c06d0 : public sMaterialInfo {
 	int FUN_004c0670(tMaterialCallback p_callback); // PS2? cMultiFrameTexture::SetAnimationFrame
 	int FUN_004c06a0(tMaterialCallback p_callback);
 
-	char m_unk0x58;  // 0x58 in use
-	char m_unk0x59;  // 0x59 shared (may be returned for an identical description)
-	short m_unk0x5a; // 0x5a reference count
+	char m_inUse;     // 0x58 PS2 InUse
+	char m_shared;    // 0x59 PS2 Shared (may be returned for an identical description)
+	short m_referenceCount; // 0x5a PS2 ReferenceCount
 };
 
 // Entry of the renderer's list at 0xa8 (12 bytes): a callback and the material name it is bound to.
@@ -421,14 +421,14 @@ public:
 	void ShutdownProjectedShadows();
 	void RenderShadowTexture(cRenderObject& p_inst); // draw the projected shadow of an instance (shadow unit)
 	int GetZOrder(float p_dist);
-	sUnk0x4c06d0* GetMaterial(int p_id);
+	cMaterial* GetMaterial(int p_id);
 	cTextureObject* CreateTGATexture(const char* p_name, eMapType p_type, int p_index, int p_mode, int p_flags, int p_load);
 	int LoadMaterial(const sMaterialParams& p_params, int p_shared); // create a material from sMaterialParams
 	int LoadMaterial(const sMaterialInfo& p_desc, int p_shared);      // create a material; returns its id
 	cTextureObject* CreateMultiFrameTexture(const char* p_name, int p_load);     // find or create an .IFL sequence
 	int LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
 	void SetDefaultEnvironmentMap(const struct cModelResources& p_resources, int p_value); // find the six sky box faces
-	sUnk0x4c06d0* GetMaterial(unsigned char* p_name);
+	cMaterial* GetMaterial(unsigned char* p_name);
 	cBGRA ConvertHSVToBGR(int p_hue, int p_saturation, int p_value); // ConvertHSVToBGR (PS2): hue (0..359) to a colour, by value
 	void RegisterMaterialAnimator(unsigned char* p_name, tMaterialCallback p_callback);
 	void FUN_004c1150(tMaterialCallback p_callback);
@@ -447,13 +447,13 @@ public:
 	cRenderGroupCacheB m_cacheB;     // 0x2c PS2 GroupedCache
 	cRenderGroupCacheC m_cacheC;     // 0x54 PS2 ShadowCache
 	cRenderGroupCache* m_caches[3];  // 0x7c PS2 pCaches: the caches above (flushed in the order 1, 2, 0)
-	sUnk0x4c06d0* m_pMaterials;      // 0x88 materials, 0x5c each
+	cMaterial* m_pMaterials;      // 0x88 materials, 0x5c each
 	sModelTextureEntry* m_pBaseTextures;   // 0x8c texture list
 	int m_numBaseTextures;                 // 0x90 count
 	int m_pMultiFrameTextures;             // 0x94 the 0x20 cMultiFrameTexture (texture.h), 0x194 bytes each
 	sModelTextureEntry** m_pAnimatedTextures;  // 0x98 entries whose object has VTable0x10 nonzero
 	int m_numAnimatedTextures;                 // 0x9c count
-	sUnk0x4c06d0** m_pAnimatedMaterials;       // 0xa0
+	cMaterial** m_pAnimatedMaterials;       // 0xa0
 	int m_numAnimatedMaterials;                // 0xa4 count
 	sMaterialHook* m_pMaterialAnimators;       // 0xa8
 	int m_numMaterialAnimators;                // 0xac count
