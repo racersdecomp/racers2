@@ -1166,10 +1166,7 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 		dir.m_z = (float) cos(g_unk0x67bd60);
 		dir.Normalise();
 		g_unk0x67bd60 += 0.02f;
-		Vector up;
-		up.m_y = 1.0f;
-		up.m_x = 0.0f;
-		up.m_z = 0.0f;
+		Vector up(0.0f, 1.0f, 0.0f);
 		Matrix rot;
 		rot.CreateReorientationMatrix(up, dir);
 		Matrix m;
