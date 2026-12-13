@@ -593,7 +593,9 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 {
 	int hit = 0;
 	float* box = (float*) &p_box;
-	float len = p_box.m_half.m_x;
+	// The half-length is read through the float view of the box: a value of its own for c2 (SUMWALK, op53), which
+	// is what puts the x term first in the three extent sums below.
+	float len = box[12];
 	Vector* dir = &p_box.m_axis[0];
 	Vector sweep = *dir;
 	p_out.m_unk0x24 = 1.0f;
@@ -623,8 +625,8 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 
 	if (m_unk0x00 != 0) {
 		float ex = FUN_inline_AbsBits(dir->m_x) * p_box.m_half.m_x + FUN_inline_AbsBits(p_box.m_axis[1].m_x) * p_box.m_half.m_y + FUN_inline_AbsBits(p_box.m_axis[2].m_x) * p_box.m_half.m_z;
-		float ey = (FUN_inline_AbsBits(dir->m_y) * p_box.m_half.m_x) + FUN_inline_AbsBits(p_box.m_axis[1].m_y) * p_box.m_half.m_y + FUN_inline_AbsBits(p_box.m_axis[2].m_y) * p_box.m_half.m_z;
-		float ez = (FUN_inline_AbsBits(dir->m_z) * p_box.m_half.m_x) + FUN_inline_AbsBits(p_box.m_axis[1].m_z) * p_box.m_half.m_y + FUN_inline_AbsBits(p_box.m_axis[2].m_z) * p_box.m_half.m_z;
+		float ey = FUN_inline_AbsBits(dir->m_y) * p_box.m_half.m_x +FUN_inline_AbsBits(p_box.m_axis[1].m_y) * p_box.m_half.m_y + FUN_inline_AbsBits(p_box.m_axis[2].m_y) * p_box.m_half.m_z;
+		float ez = FUN_inline_AbsBits(dir->m_z) * p_box.m_half.m_x +FUN_inline_AbsBits(p_box.m_axis[1].m_z) * p_box.m_half.m_y + FUN_inline_AbsBits(p_box.m_axis[2].m_z) * p_box.m_half.m_z;
 		Vector hi = p_box.m_centre;
 		Vector lo = p_box.m_centre;
 		lo.m_x -= ex;
