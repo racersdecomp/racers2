@@ -13,6 +13,9 @@
 #include "eventnames.h"
 #include "flare.h"
 
+class cCollisionInfo;
+class cPhysicsCollInfo;
+
 // g_unk0x55449c (flare.h) is the cEffectsManager; its m_unk0x64 (cExplosionManager) spawns the effects.
 // sContact: collisiongrid.h (m_shapeA/m_shapeB->m_owner = the two objects); Vector: camera.h.
 
@@ -110,7 +113,7 @@ public:
 	int ReInitialisable() { return 0; } // VTable0x14
 	cWeaponSlizer(sGeneralMobileDesc* p_desc);
 	virtual int PreventCollisionImpulse(sContact* p_contact); // cMobilePhysics slot 0x34 (0x48c8f0, this = body): PS2 PreventCollisionImpulse
-	virtual void CollisionCallBack(int p_a, int p_b);     // cMobilePhysics slot 0x3c (0x48c880, this = body): PS2 CollisionCallBack
+	virtual void CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys);     // cMobilePhysics slot 0x3c (0x48c880, this = body): PS2 CollisionCallBack
 
 	void InitialiseObject();
 	int UpdateObject(float p_time); // VTable0x18

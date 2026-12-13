@@ -718,7 +718,7 @@ int cWeaponCorkScrew::UpdatePhysics()
 }
 
 // FUNCTION: LEGORACERS2 0x485980
-void cWeaponCorkScrew::CollisionCallBack(int p_a, int p_b)
+void cWeaponCorkScrew::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys)
 {
 	m_unk0x1a4 = 1;
 }

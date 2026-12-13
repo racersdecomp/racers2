@@ -1501,11 +1501,11 @@ void cLegoCar::DamageChassis(float p_value)
 const float cLegoCar::m_MinCollisionVelThreshold = 20.0f;
 
 // FUNCTION: LEGORACERS2 0x444a00
-void cLegoCar::CollisionCallBack(int p_a, int p_b)
+void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys)
 {
 	const int& mode = g_unk0x554450;
-	sLegoCarContact* p_contact = (sLegoCarContact*) p_a;
-	sUnk0x4fc050Body* p_impact = (sUnk0x4fc050Body*) p_b;
+	sLegoCarContact* p_contact = (sLegoCarContact*) (int) p_info;
+	sUnk0x4fc050Body* p_impact = (sUnk0x4fc050Body*) (int) &p_phys;
 	int touching = 0;
 	cMobilePhysics* other = p_contact->m_a;
 	if (other == cObject::m_pPhysicsObject) {

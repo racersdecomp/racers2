@@ -6,6 +6,9 @@
 
 #include "maths.h"
 
+class cCollisionInfo;
+class cPhysicsCollInfo;
+
 class cObject;
 class cCollisionObject;
 struct sSurface; // surfacemanager.h
@@ -101,7 +104,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void StoreSpecialContact(sContact*) {}                  // VTable0x38: 0x38: 0x403930
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
-	virtual void CollisionCallBack(int, int) {}               // 0x3c: 0x4038e0
+	virtual void CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys) {}               // 0x3c: 0x4038e0
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void StoreOldPQ() {}                   // 0x40: 0x4038d0 (cMobilePhysics: store the current state)
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED

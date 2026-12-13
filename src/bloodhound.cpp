@@ -678,7 +678,7 @@ int cWeaponBloodhound::GetWeaponTarget(cLegoRacer*& p_target)
 	return 1;
 }
 
-void cWeaponBloodhound::CollisionCallBack(int p_a, int p_b)
+void cWeaponBloodhound::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys)
 {
-	((cBloodhoundBody*) FUN_inline_MobileBody())->FUN_00483460((sContact*) p_a, p_b);
+	((cBloodhoundBody*) FUN_inline_MobileBody())->FUN_00483460((sContact*) (int) p_info, (int) &p_phys);
 }

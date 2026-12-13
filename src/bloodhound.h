@@ -12,6 +12,9 @@
 #include "aisupervisor.h"
 #include "carai.h"
 
+class cCollisionInfo;
+class cPhysicsCollInfo;
+
 // Unit 0x4815b0 - 0x483540: the bloodhound (homing missile) weapon. Evidence: the model string
 // "game data\common\weapons\bloodhound\models\bloodhound_weapon.md2", the sounds "bhhit.vag" /
 // "bhfirelp.vag", the texture "bh_engburst_01.tga" and the event name at 0x576fe0, "HIT BY
@@ -91,7 +94,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
 	cWeaponBloodhound(sGeneralMobileDesc* p_desc);
-	virtual void CollisionCallBack(int p_a, int p_b); // cMobilePhysics slot 0x3c: forwarder to cBloodhoundBody::FUN_00483460
+	virtual void CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys); // cMobilePhysics slot 0x3c: forwarder to cBloodhoundBody::FUN_00483460
 
 	void InitialiseObject();
 	int UpdateObject(float p_time); // VTable0x18

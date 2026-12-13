@@ -474,9 +474,9 @@ int cWeaponSlizer::UpdatePhysics()
 }
 
 // FUNCTION: LEGORACERS2 0x48c880
-void cWeaponSlizer::CollisionCallBack(int p_a, int p_b)
+void cWeaponSlizer::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys)
 {
-	sContact* contact = (sContact*) p_a;
+	sContact* contact = (sContact*) (int) p_info;
 	if (m_unk0x184 == 4) {
 		cObject* other = contact->m_shapeA->m_owner;
 		if (other == this) {
