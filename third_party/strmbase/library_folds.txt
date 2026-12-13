@@ -24,7 +24,7 @@
 # DirectShow copy (renbase.h) as the survivor no FOLDED source annotation can pair them (worker L1e).
 # Third word FOLDED: emitted as `SYNTHETIC ... FOLDED` so it coexists with the FUNCTION ... FOLDED annotations in src/.
 0x4038d0 ?PreRenderFunc@cObject@@UAEXXZ FOLDED
-0x403910 ?VTable0x40@cObject@@UAEHXZ FOLDED
+0x403910 ?GetCameraMode@cObject@@UAEHXZ FOLDED
 # cTerrain2 / cLegoTerrain cAtomPhysics-side deleting-destructor thunk (2 members): the survivor flips between
 # terrain2.cpp.obj and legoterrain.cpp.obj with COMDAT changes (vt3).
 0x4cc7f0 ??_EcTerrain2@@WFI@AEPAXI@Z FOLDED
