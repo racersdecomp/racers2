@@ -29,3 +29,4 @@
 0x491ab0:0x577ddc cLegoStomperMech: same .bss static order (b342)
 0x491ab0:0x577f10 cLegoStomperMech: same .bss static order (b342)
 0x491ab0:0x578028 cLegoStomperMech: same .bss static order (b342)
+0x446790:0x56e920 cLegoMechRacer::SetupFootsteps: separate .bss statics placed by the unit's guard order ($S counter; open TEMP-HEADER-PAD row 0x446790 in tools/header_pads.tsv); code reached 100 when objflags.h lost the invented 1-arg ctor (op61); no runtime effect
