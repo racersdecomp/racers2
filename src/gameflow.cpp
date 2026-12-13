@@ -43,6 +43,7 @@
 #include "reverb.h"
 #include "localisation.h"
 #include "gfmenuc.h"
+#include "gamemanager.h"
 
 
 inline void IQuiteEnjoyedThatSoLetsDoItAgain() { g_unk0x5544b0->IQuiteEnjoyedThatSoLetsDoItAgain(); }
@@ -718,10 +719,10 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		}
 
 		if (((sGfRace*) gpRaceData)->m_unk0x04 != 0) {
-			if (g_unk0x554450 == tGSRace) {
+			if (cGameManager::GetGameState() == tGSRace) {
 				((cGfG554474*) g_unk0x554474)->QuitRace(0);
 			}
-			else if (g_unk0x554450 == tGSBonus) {
+			else if (cGameManager::GetGameState() == tGSBonus) {
 				g_unk0x5544b4->QuitBonus(0);
 			}
 		}
@@ -741,13 +742,13 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		break;
 	case 10:
 		GfFoyer()->m_unk0xe8 = 1;
-		if (g_unk0x554450 == tGSFoyer) {
+		if (cGameManager::GetGameState() == tGSFoyer) {
 			GfFoyer()->QuitFoyer();
 		}
-		else if (g_unk0x554450 == tGSRace) {
+		else if (cGameManager::GetGameState() == tGSRace) {
 			((cGfG554474*) g_unk0x554474)->QuitRace(0);
 		}
-		else if (g_unk0x554450 == tGSBonus) {
+		else if (cGameManager::GetGameState() == tGSBonus) {
 			g_unk0x5544b4->QuitBonus(0);
 		}
 
@@ -770,7 +771,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 			gPauseMode.UnpauseGame(0);
 		}
 
-		eGameStateType mode = g_unk0x554450;
+		eGameStateType mode = cGameManager::GetGameState();
 		if (g_unk0x5544b0->m_mode != 3) {
 			ThatsItManGameOverManGameOver();
 		}

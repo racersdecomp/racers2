@@ -17,6 +17,7 @@
 #include "foyer.h"
 #include "gameflow.h"
 #include "menutype.h"
+#include "gamemanager.h"
 
 // 0x4108b0 (jmp thunk) / 0x4108c0: dynamic initialiser of this unit's copy of DOUBLE_PI, from
 // maths.h. Not annotated. The other jmp thunk + initialiser pairs below (0x4108d0/0x4108e0,
@@ -614,7 +615,7 @@ int cStoryManager::DoINeedToPlayTheCredits() const
 	if (gpRaceData->m_unk0x10 != 5) {
 		return 0;
 	}
-	if (g_unk0x554450 != tGSRace) {
+	if (cGameManager::GetGameState() != tGSRace) {
 		return 0;
 	}
 	sProgressUnk70* progress = g_unk0x554474->m_unk0x70;

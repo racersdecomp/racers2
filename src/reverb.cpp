@@ -5,6 +5,7 @@
 #include "terrain2.h"
 #include "soundmanager.h"
 #include "terrain.h"
+#include "gamemanager.h"
 
 // The quad set-up is an inline member (author-model helper: one named operation; the body written straight
 // into the constructor scores 74.63 against 83.84, cr8). The original inlines the normal's Set and calls its
@@ -319,7 +320,7 @@ int cReverbAreaManager::FUN_0043d870(int p_index, Vector p_pos)
 // FUNCTION: LEGORACERS2 0x43d8d0
 int cReverbAreaManager::UpdateObject(float p_time)
 {
-	if (g_unk0x554450 < tGSFoyer) {
+	if (cGameManager::GetGameState() < tGSFoyer) {
 		return 0;
 	}
 

@@ -17,6 +17,7 @@
 #include "reverb.h"
 #include "gameflow.h"
 #include "ptrlist.h"
+#include "gamemanager.h"
 
 // The unit starts with maths.h's DOUBLE_PI initialiser (0x40b3e0 jmp -> 0x40b3f0, not annotated),
 // followed by compiler-generated initialisers of derived constants (0x40b400 - 0x40b4c0, not
@@ -39,7 +40,7 @@ int cPauseDetector::UpdateObject(float p_dt)
 
 	int pause = 0;
 	int result = 0;
-	switch (g_unk0x554450) {
+	switch (cGameManager::GetGameState()) {
 	case tGSRace:
 		if (g_unk0x554474->m_unk0x60 == 0 && g_unk0x554474->m_state >= 1 && g_unk0x554474->m_state <= 2 &&
 			gpRaceData->m_unk0x08 != 8) {
@@ -148,7 +149,7 @@ void cLegoPauseController::BeginPauseMode(cObject* p_a)
 	m_unk0x10 = 0;
 	m_unk0x0c = 0;
 	m_unk0x08 = 0;
-	g_unk0x554470->StartMenu(g_unk0x554450 == tGSFoyer ? tMenuFoyerPause : tMenuRacePause); // 3: the foyer (tGSFoyer)
+	g_unk0x554470->StartMenu(cGameManager::GetGameState() == tGSFoyer ? tMenuFoyerPause : tMenuRacePause);
 	if (m_sprite == 0) {
 		sOverlayProps desc;
 		desc.m_rect[0] = sVec2(0.0f, 0.0f);

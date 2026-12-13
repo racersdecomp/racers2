@@ -22,6 +22,7 @@
 // checkpoint supervisor) and g_unk0x5544a4 (the event sink, a cObject) are cGameManager members.
 #include "gmglobals.h"
 #include "checkpoint.h"
+#include "gamemanager.h"
 
 
 // The unit's constants, in the order of the original's data (0x531ecc is the pi of maths.h, 0x531ed0 / 0x531ed4 the speedconv.h pair).
@@ -145,7 +146,7 @@ void cAIController::StartSequenceInitiated()
 // FUNCTION: LEGORACERS2 0x453640
 int cAIController::UpdateObject(float p_time)
 {
-	if (g_unk0x554450 == tGSFoyer) {
+	if (cGameManager::GetGameState() == tGSFoyer) {
 		return 0;
 	}
 
@@ -206,7 +207,7 @@ int cAIController::UpdateObject(float p_time)
 	}
 
 	if (m_tick == 9) {
-		if (g_unk0x554450 == tGSRace) {
+		if (cGameManager::GetGameState() == tGSRace) {
 			CheckpointTest(m_unk0x2bc);
 		}
 
@@ -638,7 +639,7 @@ void cAIController::PinkMe()
 		rot = m_savedRot2;
 	}
 	else {
-		if (g_unk0x554450 == tGSRace && m_supervisor->m_count > 0 && m_section != 0) {
+		if (cGameManager::GetGameState() == tGSRace && m_supervisor->m_count > 0 && m_section != 0) {
 			sAIQuadRec* quad = &m_section->m_quads[m_quad];
 			pos = quad->m_pos;
 			pos.m_y = pos.m_y + 2.0f;
@@ -726,7 +727,7 @@ void cAIController::CheckpointTest(float p_time)
 // FUNCTION: LEGORACERS2 0x454b00
 void cAIController::FUN_00454b00()
 {
-	if (g_unk0x554450 == tGSRace) {
+	if (cGameManager::GetGameState() == tGSRace) {
 		cCheckPointSupervisor* race = ((sAIRaceView*) g_unk0x554474)->m_checkPoints;
 		if (race != 0) {
 			cCheckPointObjectInfo* progress = race->FUN_inline_Find(m_car);

@@ -19,6 +19,7 @@
 
 #include "gmglobals.h" // g_unk0x554450 (game mode), g_unk0x554474 (+0x64 the checkpoint supervisor)
 #include "checkpoint.h"
+#include "gamemanager.h"
 
 
 // The unit's constants, in the order of the original's data (0x53220c is the pi of maths.h, 0x532210 / 0x532214 the speedconv.h pair).
@@ -150,7 +151,7 @@ void cMechAIObject::StartSequenceInitiated()
 // FUNCTION: LEGORACERS2 0x459ad0
 int cMechAIObject::UpdateObject(float p_time)
 {
-	if (g_unk0x554450 == tGSFoyer) {
+	if (cGameManager::GetGameState() == tGSFoyer) {
 		return 0;
 	}
 
@@ -206,7 +207,7 @@ int cMechAIObject::UpdateObject(float p_time)
 	}
 
 	if (m_tick == 9) {
-		if (g_unk0x554450 == tGSRace) {
+		if (cGameManager::GetGameState() == tGSRace) {
 			CheckpointTest(m_unk0x2bc);
 		}
 
@@ -678,7 +679,7 @@ void cMechAIObject::PinkMe()
 		rot = m_savedRot2;
 	}
 	else {
-		if (g_unk0x554450 == tGSRace && m_supervisor->m_count > 0 && m_section != 0) {
+		if (cGameManager::GetGameState() == tGSRace && m_supervisor->m_count > 0 && m_section != 0) {
 			sAIQuadRec* quad = &m_section->m_quads[m_quad];
 			pos = quad->m_pos;
 			pos.m_y = pos.m_y + 10.0f;
