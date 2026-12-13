@@ -144,7 +144,7 @@ void cReactiveForceObject::GetWorldAccelDiff(Vector& p_out)
 void cReactiveForceObject::GetWorldForceToProduceAccelerationInDirection(Vector& p_out, const Vector& p_target, const Vector& p_dir)
 {
 	p_out = p_dir;
-	p_out.FUN_004a4e00(m_unk0x68);
+	p_out *= m_unk0x68;
 	Vector response = p_out;
 	float scale = p_target.Dot(p_dir) / response.Dot(p_dir);
 	p_out.m_x = scale * p_dir.m_x;
@@ -158,7 +158,7 @@ void cReactiveForceObject::CacheMassMatrix(int p_invert)
 	Matrix otherInvMass;
 	m_ends[0].GetEffectiveInvMassMatrix(m_unk0x68);
 	m_ends[1].GetEffectiveInvMassMatrix(otherInvMass);
-	m_unk0x68.FUN_004a5110(otherInvMass);
+	m_unk0x68 += otherInvMass;
 	if (p_invert) {
 		m_unk0x8c.Invert(m_unk0x68);
 	}

@@ -479,8 +479,8 @@ void cLegoMiniFig::DoSeatPositionThing(Vector* p_pos)
 	off.FUN_inline_Set(0.0f, 0.2f, -0.1f);
 	pos += off;
 	Matrix matrix;
-	matrix.FUN_004a4d30(rot);
-	pos.FUN_004a4e00(matrix);
+	matrix = rot;
+	pos *= matrix;
 	if (!p_pos) {
 		p_pos = m_unk0x5c->GetPosition();
 	}
@@ -833,7 +833,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 	m_unk0x64->FUN_inline_Body()->SetPos(&pos);
 	Quaternion rot = *m_unk0x5c->GetOrientation();
 	Matrix matrix;
-	matrix.FUN_004a4d30(rot);
+	matrix = rot;
 	Vector dir;
 	dir.FUN_inline_Set(matrix.m_m[0][2], 0.0f, matrix.m_m[2][2]);
 	if (dir.m_x == 0.0f && dir.m_z == 0.0f) {
@@ -941,7 +941,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 			}
 
 			Matrix matrix;
-			matrix.FUN_004a4d30(m_unk0x64->m_pRenderObject->m_rot);
+			matrix = m_unk0x64->m_pRenderObject->m_rot;
 			Vector dir;
 			dir.FUN_inline_Set(matrix.m_m[0][1], matrix.m_m[1][1], matrix.m_m[2][1]);
 			if (dir.m_y > 0.25f) {

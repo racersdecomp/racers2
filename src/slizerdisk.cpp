@@ -206,8 +206,8 @@ void cWeaponSlizer::Launch()
 	m_pos = *m_unk0x190->GetPosition();
 	Vector offset = SLIZER_CARRIED_OFFSET;
 	Matrix ownerMat;
-	ownerMat.FUN_004a4d30(*m_unk0x190->GetOrientation());
-	offset.FUN_004a4e00(ownerMat);
+	ownerMat = *m_unk0x190->GetOrientation();
+	offset *= ownerMat;
 	m_pos += offset;
 	FUN_inline_BodyOf(this)->SetRot(m_unk0x190->GetOrientation());
 	m_unk0x1cc = m_unk0x1b0;
@@ -546,7 +546,7 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 	m_unk0x2a0++;
 	cParticle* node = m_unk0x1e0[m_unk0x2a0 % 0x30];
 	Matrix mat;
-	mat.FUN_004a4d30(m_rot);
+	mat = m_rot;
 	Vector up;
 	up.FUN_inline_Set(mat.m_m[0][1], mat.m_m[1][1], mat.m_m[2][1]);
 	if (node) {
@@ -717,8 +717,8 @@ int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 				Quaternion inv;
 				FUN_inline_Conjugate(&inv, m_rot);
 				Matrix rot;
-				rot.FUN_004a4d30(inv);
-				dir.FUN_004a4e00(rot);
+				rot = inv;
+				dir *= rot;
 				float dist = FUN_inline_AbsBits(dir.m_y);
 				if (m_unk0x138 > dist) {
 					m_unk0x138 = dist;

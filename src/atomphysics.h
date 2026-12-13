@@ -67,7 +67,7 @@ public:
 	{
 		m_unk0x0c &= ~2;
 		m_rot.Normalise();
-		m_matrix.FUN_004a4d30(m_rot);
+		m_matrix = m_rot;
 	}
 	// Slot order from the vtables at 0x531c3c (cAtomPhysics) and 0x52f318 / 0x53529c. The inline
 	// bodies are the trivial functions the original linker folded (0x4038d0 - 0x403960).

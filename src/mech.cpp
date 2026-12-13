@@ -331,7 +331,7 @@ void cLegoMechRacer::SetOrientation(Quaternion* p_rot, int p_flag)
 		Quaternion* dst = &m_orientation;
 		Quaternion* rot = m_unk0x1f4->GetRot();
 		*dst = *rot;
-		dst->FUN_004a5500(m_tilt);
+		*dst *= m_tilt;
 	}
 }
 

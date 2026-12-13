@@ -635,7 +635,7 @@ inline void sModelBounds::FUN_inline_Set(const Vector& p_min, const Vector& p_ma
 	m_corners[7] = Vector(p_max.m_x, p_min.m_y, p_max.m_z);
 
 	for (int i = 0; i < 8; i++) {
-		m_corners[i].FUN_004a4e00(p_matrix);
+		m_corners[i] *= p_matrix;
 		m_corners[i] += p_translation;
 	}
 
@@ -1035,7 +1035,7 @@ void cModel::FinaliseRenderGroups()
 }
 
 // FUNCTION: LEGORACERS2 0x4a9070
-cModel& cModel::FUN_004a9070(const cModel& p_other)
+cModel& cModel::operator=(const cModel& p_other)
 {
 	FUN_inline_Memcpy(this, &p_other, 0x48);
 
@@ -1066,7 +1066,7 @@ cModel& cModel::FUN_004a9070(const cModel& p_other)
 
 	if (m_shadow) {
 		m_shadow = new sShadowInfo;
-		m_shadow->FUN_004c6d60(*p_other.m_shadow);
+		*m_shadow = *p_other.m_shadow;
 	}
 
 	if (m_pCollData && m_collDataLen > 0) {

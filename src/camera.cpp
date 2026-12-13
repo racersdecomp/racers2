@@ -119,7 +119,7 @@ void cCamera::Use()
 	SetCameraActive();
 
 	Matrix matrix;
-	matrix.FUN_004a4d30(m_rot);
+	matrix = m_rot;
 	Vector pos = m_pos;
 	cRenderer::Instance()->SetViewMatrix(&matrix, &pos);
 
@@ -178,7 +178,7 @@ void cCamera::SetCameraActive()
 	cRenderer::Instance()->SetCurrentViewport(m_viewport);
 
 	Matrix unused;
-	unused.FUN_004a4d30(m_rot);
+	unused = m_rot;
 
 	int i;
 	if (m_perspective) {
@@ -213,13 +213,13 @@ void cCamera::SetCameraActive()
 	world->m_count = 5;
 
 	Matrix matrix;
-	matrix.FUN_004a4d30(m_rot);
+	matrix = m_rot;
 
 	for (i = 0; i < world->m_count; i++) {
 		Vector normal = local->m_normals[i];
 		Vector point = local->m_points[i];
-		normal.FUN_004a4e00(matrix);
-		point.FUN_004a4e00(matrix);
+		normal *= matrix;
+		point *= matrix;
 		point.m_x += m_pos.m_x;
 		point.m_y += m_pos.m_y;
 		point.m_z += m_pos.m_z;
@@ -245,7 +245,7 @@ void cCamera::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 	pos.m_z += m_shakeDelta.m_z;
 
 	Matrix matrix;
-	matrix.FUN_004a4d30(*rot);
+	matrix = *rot;
 	m_rot = *rot;
 	m_pos = pos;
 	FUN_inline_Set(m_zDirection, matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
@@ -437,8 +437,8 @@ int cCamera::PointAtObjectFromHost(cMobilePhysics* p_other, cMobilePhysics* p_ta
 	if (p_other != (cMobilePhysics*) this) {
 		Vector offset = m_hostOffset;
 		Matrix matrix;
-		matrix.FUN_004a4d30(*p_other->GetRot());
-		offset.FUN_004a4e00(matrix);
+		matrix = *p_other->GetRot();
+		offset *= matrix;
 		pos.m_x = pos.m_x + offset.m_x;
 		pos.m_y += offset.m_y;
 		pos.m_z += offset.m_z;

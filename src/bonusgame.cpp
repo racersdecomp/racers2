@@ -438,8 +438,8 @@ void cBonusGameManager::DropAllPickups()
 				Vector spawn = *m_pRacer->GetPosition();
 				Vector up(0.0f, 1.0f, 0.0f);
 				Matrix m;
-				m.FUN_004a4d30(*(((cBonusPerson*) m_pRacer->m_unk0x1f8)->GetRot()));
-				up.FUN_004a4e00(m);
+				m = *(((cBonusPerson*) m_pRacer->m_unk0x1f8)->GetRot());
+				up *= m;
 				spawn.m_x += up.m_x;
 				spawn.m_y += up.m_y;
 				spawn.m_z += up.m_z;
@@ -679,7 +679,7 @@ void cBonusGameManager::UpdateMapHUDItems()
 	}
 
 	GetMapDotPosition(*((sVec2*) screen), *m_pRacer->GetPosition());
-	m.FUN_004a4d30(*m_pRacer->GetOrientation());
+	m = *m_pRacer->GetOrientation();
 	m_pPlayerOverlay->SetAngle((float) atan2(m.m_m[0][2], -m.m_m[2][2]) - g_pi * 0.5f);
 	m_pPlayerOverlay->SetPosition(*((sVec2*) screen));
 	m_pPlayerOverlay->SetVisibility(1);

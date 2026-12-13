@@ -152,7 +152,7 @@ void cMobilePhysics::InitMobilePhysics(cObject* p_owner)
 		}
 		m_pos = m_pInitDataStore->m_placement.m_pos;
 		m_rot = m_pInitDataStore->m_placement.m_rot;
-		m_matrix.FUN_004a4d30(m_rot);
+		m_matrix = m_rot;
 		m_delayedWakeup = 0;
 		StoreCurrentInvI();
 	}
@@ -171,7 +171,7 @@ void cAtomPhysics::SetPos(const Vector* p_pos)
 void cAtomPhysics::SetRot(const Quaternion* p_rot)
 {
 	m_rot = *p_rot;
-	m_matrix.FUN_004a4d30(m_rot);
+	m_matrix = m_rot;
 	if (m_owner->m_pRenderObject) {
 		m_owner->StoreSubFrameState(m_pos, m_rot);
 	}
@@ -208,7 +208,7 @@ void cMobilePhysics::UpdateVelAndw()
 	m_vel.m_y = invMass * m_p.m_y;
 	m_vel.m_z = invMass * m_p.m_z;
 	angVel = ang;
-	angVel.FUN_004a4e00(m_invI);
+	angVel *= m_invI;
 
 	float speed = m_vel.m_z * m_vel.m_z + m_vel.m_y * m_vel.m_y + m_vel.m_x * m_vel.m_x;
 	if (speed > MaxPhysicsSpeedSq) {
@@ -304,7 +304,7 @@ int cMobilePhysics::StandardUpdatePhysics()
 	m_l.AddScaled(m_t, DeltaTime);
 
 	Quaternion spinQuat(m_w, 0.0f);
-	spinQuat.FUN_004a5500(m_rot);
+	spinQuat *= m_rot;
 	float half = DeltaTime * 0.5f;
 	FUN_inline_QuatScale(spinQuat, half);
 
@@ -312,16 +312,16 @@ int cMobilePhysics::StandardUpdatePhysics()
 	m_pos.AddScaled(m_f, halfSq * m_invMass);
 
 	Vector torque = m_t;
-	torque.FUN_004a4e00(m_invI);
+	torque *= m_invI;
 	Quaternion torqueQuat(torque, 0.0f);
-	torqueQuat.FUN_004a5500(m_rot);
+	torqueQuat *= m_rot;
 	halfSq = halfSq * 0.5f;
 	FUN_inline_QuatScale(torqueQuat, halfSq);
 
 	m_rot.FUN_inline_Add(torqueQuat);
 	m_rot.FUN_inline_Add(spinQuat);
 	m_rot.Normalise();
-	m_matrix.FUN_004a4d30(m_rot);
+	m_matrix = m_rot;
 	StoreCurrentInvI();
 	UpdateVelAndw();
 	return 1;
@@ -375,7 +375,7 @@ void cAtomPhysics::UnlinkFromParentPhysics(int p_flag)
 	if (p_flag == 0) {
 		self->m_pos = *self->GetPos();
 		self->m_rot = *self->GetRot();
-		self->m_matrix.FUN_004a4d30(self->m_rot);
+		self->m_matrix = self->m_rot;
 		Vector zero(0.0f, 0.0f, 0.0f);
 		self->m_t = zero;
 		self->m_f = zero;
@@ -398,7 +398,7 @@ void cAtomPhysics::UnlinkFromParentPhysics(int p_flag)
 		Matrix inverse;
 		inverse.Invert(self->m_invI);
 		self->m_l = self->m_w;
-		self->m_l.FUN_004a4e00(inverse);
+		self->m_l *= inverse;
 		self->UpdateVelAndw();
 	}
 
@@ -410,7 +410,7 @@ Vector* cMobilePhysics::GetAttachedPos() const
 {
 	// Statics with a (trivial) destructor: guard bit + atexit stub (0x4a6eb0).
 	Vector rel = m_offsetPos;
-	rel.FUN_004a4e00(*m_pParentPhys->GetMatrix());
+	rel *= *m_pParentPhys->GetMatrix();
 	Vector* parentPos = m_pParentPhys->GetPos();
 	rel.m_x = rel.m_x + parentPos->m_x;
 	rel.m_y = rel.m_y + parentPos->m_y;
@@ -425,7 +425,7 @@ void cAtomPhysics::GetRelativeAttachedPos(Vector& p_out)
 {
 	cMobilePhysics* self = (cMobilePhysics*) this;
 	p_out = self->m_offsetPos;
-	p_out.FUN_004a4e00(*self->m_pParentPhys->GetMatrix());
+	p_out *= *self->m_pParentPhys->GetMatrix();
 }
 
 // FUNCTION: LEGORACERS2 0x4a6f00
@@ -441,7 +441,7 @@ void cMobilePhysics::GetOffsetFromParentVelWS(Vector& p_rel, Vector& p_out)
 	}
 	cMobilePhysics* parent = (cMobilePhysics*) m_pParentPhys;
 	r = p_rel;
-	r.FUN_004a4e00(*parent->GetMatrix());
+	r *= *parent->GetMatrix();
 	// p_out = parent velocity + parent angular velocity x r
 	float x = r.m_z * parent->m_w.m_y - r.m_y * parent->m_w.m_z;
 	float y = r.m_x * parent->m_w.m_z - r.m_z * parent->m_w.m_x;
@@ -457,7 +457,7 @@ void cMobilePhysics::GetOffsetFromParentVelWS(Vector& p_rel, Vector& p_out)
 Matrix* cMobilePhysics::GetAttachedMat() const
 {
 	static cMatrix33Static Temp; // original: PS2 name Temp; atexit stub 0x4a7030
-	Temp.FUN_004a4d30(*GetAttachedQ());
+	Temp.Matrix::operator=(*GetAttachedQ());
 	return &Temp;
 }
 
@@ -466,7 +466,7 @@ Quaternion* cMobilePhysics::GetAttachedQ() const
 {
 	static cQuatStatic Temp; // original: PS2 name Temp; atexit stub 0x4a70b0
 	*(Quaternion*) &Temp = *m_pParentPhys->GetRot();
-	Temp.FUN_004a5500(m_offsetOri);
+	Temp *= m_offsetOri;
 	return &Temp;
 }
 
@@ -477,7 +477,7 @@ void cMobilePhysics::SetAttachedPos(const Vector& p_pos)
 	*pos = p_pos;
 	*pos -= *m_pParentPhys->GetPos();
 	Matrix parentMatrix;
-	parentMatrix.FUN_004a4d30(*m_pParentPhys->GetRot());
+	parentMatrix = *m_pParentPhys->GetRot();
 	pos->TransposedMatMul(parentMatrix);
 }
 
@@ -496,7 +496,7 @@ static inline Quaternion& FUN_inline_Conjugate(Quaternion& p_out, const Quaterni
 void cMobilePhysics::SetAttachedQ(const Quaternion& p_rot)
 {
 	m_offsetOri = *m_pParentPhys->GetRot();
-	FUN_inline_Conjugate(m_offsetOri, m_offsetOri).FUN_004a5500(p_rot);
+	FUN_inline_Conjugate(m_offsetOri, m_offsetOri) *= p_rot;
 }
 
 // cWorldProperties and its factory (formerly worldproperties.cpp): the original keeps them at the end of this unit

@@ -70,13 +70,13 @@ public:
 	{
 		m_rot.Transpose(p_other.m_rot);
 		m_pos = p_other.m_pos;
-		m_pos.FUN_004a4e00(m_rot);
+		m_pos *= m_rot;
 		m_pos *= -1.0f;
 	}
 
 	void FUN_inline_Transform(Vector& p_v) const
 	{
-		p_v.FUN_004a4e00(m_rot);
+		p_v *= m_rot;
 		p_v += m_pos;
 	}
 
@@ -84,7 +84,7 @@ public:
 	void FUN_inline_Combine(const scPhysics& p_parent, const scPhysics& p_local)
 	{
 		m_pos = p_local.m_pos;
-		m_pos.FUN_004a4e00(p_parent.m_rot);
+		m_pos *= p_parent.m_rot;
 		m_rot.GetMatMul(p_parent.m_rot, p_local.m_rot);
 		m_pos += p_parent.m_pos;
 	}

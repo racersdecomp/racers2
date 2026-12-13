@@ -153,8 +153,8 @@ int cSplineSkeleton::UpdateObject(float p_time)
 	offset.m_x = offset.m_x + *(float*) &m_unk0xac;
 	offset.m_y = offset.m_y + *(float*) &m_unk0xb0;
 	Matrix matrix;
-	matrix.FUN_004a4d30(rot);
-	offset.FUN_004a4e00(matrix);
+	matrix = rot;
+	offset *= matrix;
 	point += offset;
 
 	if (m_target->IsMobile(0)) {

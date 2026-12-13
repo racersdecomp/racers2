@@ -158,7 +158,7 @@ static inline float FUN_inline_RandScaled(float p_max, cRandom* p_rnd)
 int cGoldenBrick::UpdateObject(float p_time)
 {
 	if (m_state) {
-		m_rot.FUN_004a5500(m_step);
+		m_rot *= m_step;
 		m_counter++;
 		if (m_counter >= 0x2000) {
 			m_rot.Normalise();
@@ -267,8 +267,8 @@ void cGoldenBrick::Render()
 			Vector offset(0.0f, 0.0f, cGoldenBrick::m_ShardRadius);
 
 			Matrix matrix;
-			matrix.FUN_004a4d30(m_rot);
-			offset.FUN_004a4e00(matrix);
+			matrix = m_rot;
+			offset *= matrix;
 
 			Quaternion q = m_rot;
 			float angle = m_angle;
@@ -280,16 +280,16 @@ void cGoldenBrick::Render()
 				shardPos.m_y = sinf(angle) * cGoldenBrick::m_ShardBounceSize + shardPos.m_y;
 
 				Quaternion shardRot = q;
-				shardRot.FUN_004a5500(m_tilt);
+				shardRot *= m_tilt;
 				RenderShard(shardPos, shardRot, m_shards[i & 1]);
 
 				if (i == 5) {
 					break;
 				}
 
-				matrix.FUN_004a4d30(m_spin);
-				offset.FUN_004a4e00(matrix);
-				q.FUN_004a5500(m_spin);
+				matrix = m_spin;
+				offset *= matrix;
+				q *= m_spin;
 				angle = cGoldenBrick::m_ShardBounceDeltaAng + angle;
 				i++;
 			} while (i < m_NumShards);

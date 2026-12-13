@@ -129,9 +129,9 @@ Vector* cTerrain2::GetPmax(Vector* p_out) const
 // Back from the terrain's local frame: rotate the point and the normal, move the point.
 static inline void FUN_inline_ToWorld(cTerrain2* terrain, Vector* p_a, Vector* p_b)
 {
-	p_a->FUN_004a4e00(*terrain->cObject::m_pPhysicsObject->GetMatrix());
+	*p_a *= *terrain->cObject::m_pPhysicsObject->GetMatrix();
 	*p_a += *terrain->cObject::m_pPhysicsObject->GetPos();
-	p_b->FUN_004a4e00(*terrain->cObject::m_pPhysicsObject->GetMatrix());
+	*p_b *= *terrain->cObject::m_pPhysicsObject->GetMatrix();
 }
 
 

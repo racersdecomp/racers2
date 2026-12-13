@@ -1367,7 +1367,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			arrowPos.m_y = camPos.m_y;
 		}
 		else {
-			arrowPos.FUN_004a4e00(camMatrix);
+			arrowPos *= camMatrix;
 			arrowPos.m_x = camPos.m_x + arrowPos.m_x;
 			arrowPos.m_y = camPos.m_y + arrowPos.m_y;
 		}
@@ -1407,7 +1407,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		else {
 			arrowPos = g_unk0x56bbc0;
-			arrowPos.FUN_004a4e00(targetMatrix);
+			arrowPos *= targetMatrix;
 			arrowPos.m_x = targetPos.m_x + arrowPos.m_x;
 			arrowPos.m_y = targetPos.m_y + arrowPos.m_y;
 			arrowPos.m_z = targetPos.m_z + arrowPos.m_z;
@@ -1433,12 +1433,12 @@ void cHUD::UpdateCPArrow(float p_time)
 			else {
 				view = g_unk0x56bbc0;
 			}
-			view.FUN_004a4e00(targetMatrix);
+			view *= targetMatrix;
 			view += goal;
 		}
 		else {
 			FUN_inline_ChaseOffset(&view, gpRaceData->m_splitMode);
-			view.FUN_004a4e00(camMatrix);
+			view *= camMatrix;
 			view.m_x = view.m_x + camPos.m_x;
 			view.m_y = camPos.m_y + view.m_y;
 			view.m_z = camPos.m_z + view.m_z;
@@ -1494,8 +1494,8 @@ void cHUD::UpdateCPArrow(float p_time)
 		m_arrowTimer = g_unk0x530748 * p_time + m_arrowTimer;
 		offset.m_z = sinf(m_arrowTimer) * bobSize;
 		Matrix bobMatrix;
-		bobMatrix.FUN_004a4d30(rotation);
-		offset.FUN_004a4e00(bobMatrix);
+		bobMatrix = rotation;
+		offset *= bobMatrix;
 		arrowPos.m_x = offset.m_x + arrowPos.m_x;
 		arrowPos.m_y = offset.m_y + arrowPos.m_y;
 		arrowPos.m_z = offset.m_z + arrowPos.m_z;
@@ -1951,7 +1951,7 @@ int cHUD::CalcScreenPosOfObject(cObject* p_object, sVec2& p_screen, float& p_dis
 		Matrix transposed;
 		transposed.Transpose(*(*m_pCamera).GetMatrix());
 		Vector local = delta;
-		local.FUN_004a4e00(transposed);
+		local *= transposed;
 		if (fabs(local.m_z) >= g_unk0x530938) {
 			float inverse = 1.0f / local.m_z;
 			float x = (g_unk0x554470->m_pCheatDetector->m_active & 0x800) ? local.m_x * -1.0f : local.m_x;
@@ -2141,7 +2141,7 @@ void cGreenHudArrowThing::Render()
 				Vector* centre = &m_pRenderObject->m_bounds->m_centre;
 				Vector saved = *centre;
 				Matrix matrix;
-				matrix.FUN_004a4d30(gpCurrentCamera->m_rot);
+				matrix = gpCurrentCamera->m_rot;
 				Vector dir = Vector(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
 				Vector pos = gpCurrentCamera->m_pos;
 				pos += dir;

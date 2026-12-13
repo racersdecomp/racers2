@@ -99,7 +99,7 @@ void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 				FUN_inline_Variants(brick)[v].m_max = FUN_inline_Variants(brick)[0].m_max;
 				cModel* copy = new cModel;
 				FUN_inline_Variants(brick)[v].m_model = copy;
-				copy->FUN_004a9070(*model);
+				*copy = *model;
 				RotateUniqueModel(brick, v);
 				GridAlignUniqueModel(brick, v);
 			}

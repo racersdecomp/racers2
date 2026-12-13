@@ -36,19 +36,19 @@ void cBone::CalcBonePos()
 	else {
 		m_worldRot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	}
-	m_worldRot.FUN_004a5500(m_rot);
+	m_worldRot *= m_rot;
 
 	Vector pos = m_offset;
 	Matrix matrix;
 	if (m_parentIndex >= 0) {
-		matrix.FUN_004a4d30(m_parent->m_worldRot);
-		pos.FUN_004a4e00(matrix);
+		matrix = m_parent->m_worldRot;
+		pos *= matrix;
 		pos += m_parent->m_worldPos;
 	}
 	else {
 		pos += m_owner->m_unk0x1ec;
-		matrix.FUN_004a4d30(*(((cMobilePhysics*) ((char*) m_owner + 0x58))->GetRot()));
-		pos.FUN_004a4e00(matrix);
+		matrix = *(((cMobilePhysics*) ((char*) m_owner + 0x58))->GetRot());
+		pos *= matrix;
 	}
 	m_worldPos = pos;
 }

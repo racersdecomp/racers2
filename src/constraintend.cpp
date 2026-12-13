@@ -32,7 +32,7 @@ void cMaterialPoint::Initialise(sUnk0x4cdd70Attach* p_attach)
 	if (p_attach) {
 		InitialiseWR(p_attach, 0);
 		if (m_static) {
-			m_local.FUN_004a4e00(*m_body->GetMatrix());
+			m_local *= *m_body->GetMatrix();
 			m_local += *m_body->GetPos();
 		}
 	}
@@ -59,7 +59,7 @@ void cMaterialPoint::CacheWorldRelPos()
 	}
 
 	m_unk0x1c = m_local;
-	m_unk0x1c.FUN_004a4e00(*m_body->GetMatrix());
+	m_unk0x1c *= *m_body->GetMatrix();
 }
 
 // FUNCTION: LEGORACERS2 0x4cdf10
@@ -93,7 +93,7 @@ void cMaterialPoint::CacheAccelVec()
 
 	Vector angularAccel;
 	angularAccel.FUN_inline_Cross(body->m_unk0xb4, body->m_unk0xcc);
-	angularAccel.FUN_004a4e00(body->m_unk0xd8);
+	angularAccel *= body->m_unk0xd8;
 	Vector tangential;
 	tangential.FUN_inline_Cross(angularAccel, offset);
 	m_unk0x10 += tangential;
@@ -118,7 +118,7 @@ void cMaterialPoint::GetWorldAcceleration(Vector& p_out)
 	p_out.m_z = m_unk0x10.m_z + p_out.m_z;
 
 	Vector alpha = body->m_unk0x108;
-	alpha.FUN_004a4e00(body->m_unk0xd8);
+	alpha *= body->m_unk0xd8;
 	Vector tangential;
 	tangential.FUN_inline_Cross(alpha, offset);
 	p_out += tangential;

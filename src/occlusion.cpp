@@ -230,7 +230,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 		// UNSURE-REF (op41): the original reads the identity test through the pointer it passed to
 		// FUN_004a4d30 (`fld [edi+0xc]` with edi = &m_rot); a this-relative read gives `[esi+0x40]`.
 		const Quaternion& rot = m_rot;
-		matrix.FUN_004a4d30(rot);
+		matrix = rot;
 		m_matrix.Transpose(matrix);
 		int identity;
 		float w = rot.m_w;
@@ -478,7 +478,7 @@ int cOcclusionDeterminer::SetViewpoint(cCamera& p_camera)
 	Vector pos = p_camera.m_pos;
 	if (m_rotated == 1) {
 		pos -= m_origin;
-		pos.FUN_004a4e00(m_matrix);
+		pos *= m_matrix;
 	}
 	pos -= m_offset;
 	int cellX = FloatToInt(pos.m_x * m_invSizeX - 0.5f);
@@ -626,7 +626,7 @@ int cOcclusionDeterminer::GetOcclusionLink(const Vector& p_pos, float p_radius, 
 		Vector pos = p_pos;
 		if (m_rotated == 1) {
 			pos -= m_origin;
-			pos.FUN_004a4e00(m_matrix);
+			pos *= m_matrix;
 		}
 
 		pos -= m_offset;
@@ -801,9 +801,9 @@ int cOcclusionDeterminer::CreateViewingFrustumInformation(cCamera& p_camera)
 	cOcclusionGridInfo* cell = FUN_inline_Cell(level, 0, 0);
 	Vector pos = p_camera.m_pos;
 	Matrix camera;
-	camera.FUN_004a4d30(p_camera.m_rot);
+	camera = p_camera.m_rot;
 	pos -= m_origin;
-	pos.FUN_004a4e00(m_matrix);
+	pos *= m_matrix;
 	Matrix product;
 	product.GetMatMul(camera, m_matrix);
 
@@ -813,8 +813,8 @@ int cOcclusionDeterminer::CreateViewingFrustumInformation(cCamera& p_camera)
 	for (int i = 0; i < dst->m_count; i++) {
 		Vector normal = src->m_normals[i];
 		Vector point = src->m_points[i];
-		normal.FUN_004a4e00(product);
-		point.FUN_004a4e00(product);
+		normal *= product;
+		point *= product;
 		point += pos;
 		dst->m_normals[i] = normal;
 		dst->m_points[i] = point;
@@ -1289,8 +1289,8 @@ int cOcclusionDeterminer::GetWorldGridCoordinates(int p_x, int p_y, Vector* p_ou
 	int i;
 	for (i = 0; i < 8; i++) {
 		Matrix matrix;
-		matrix.FUN_004a4d30(m_rot);
-		p_out[i].FUN_004a4e00(matrix);
+		matrix = m_rot;
+		p_out[i] *= matrix;
 		p_out[i].m_x = p_out[i].m_x + m_origin.m_x;
 		p_out[i].m_y = p_out[i].m_y + m_origin.m_y;
 		p_out[i].m_z = p_out[i].m_z + m_origin.m_z;

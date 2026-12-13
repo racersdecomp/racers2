@@ -406,7 +406,7 @@ public:
 	int m_numMaterialAnimators;              // 0xac count
 	int m_delayedTextureLoading;              // 0xb0 1: defer loading textures
 	cTextureObject* m_pHashTable[0x100]; // 0xb4 last texture created per name hash
-	cRenderGroup* ShadowMaterialIndex;     // 0x4b4 shadow quad mesh
+	cRenderGroup* m_pShadowRenderGroup;     // 0x4b4 shadow quad mesh
 	int m_shadowMaterialIndex;             // 0x4b8 its material
 	int m_shadowTextureIndex;             // 0x4bc its texture
 	int m_numProjectedShadows;             // 0x4c0 reference count
@@ -619,7 +619,7 @@ public:
 	{
 	}
 
-	sShadowInfo* FUN_004c6d60(const sShadowInfo& p_other); // copy, shadow unit
+	sShadowInfo* operator=(const sShadowInfo& p_other); // copy, shadow unit
 	void SetDimensions(sModelBounds& p_bounds, float p_a, float p_b); // fit the projected shadow to the bounds
 	void SetNoOffset();                                            // clear the centre
 	void GetCorners(Vector* p_out);                                // the four corners of the projected shadow
@@ -811,7 +811,7 @@ public:
 	void ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_unk);
 	inline void FUN_inline_SetBounds(const struct sModelBoundsRecord& p_box, float p_angle);
 	void FinaliseRenderGroups();
-	cModel& FUN_004a9070(const cModel& p_other);
+	cModel& operator=(const cModel& p_other);
 	void ReplaceTexture(int p_old, int p_new);
 	void SetShadowable(int p_a, const char* p_b, int p_c);
 	void RenderShadowVolume(cRenderObject& p_instance) const;

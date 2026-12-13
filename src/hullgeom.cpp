@@ -256,13 +256,13 @@ int scShape::Intersect(scShape* p_other)
 			do {
 				scPhysics* rel = &pCollisionManager->m_rel;
 				local = *box;
-				local.m_centre.FUN_004a4e00(rel->m_rot);
+				local.m_centre *= rel->m_rot;
 				local.m_centre.m_x += rel->m_pos.m_x;
 				local.m_centre.m_y += rel->m_pos.m_y;
 				local.m_centre.m_z += rel->m_pos.m_z;
-				local.m_axis[0].FUN_004a4e00(rel->m_rot);
-				local.m_axis[1].FUN_004a4e00(rel->m_rot);
-				local.m_axis[2].FUN_004a4e00(rel->m_rot);
+				local.m_axis[0] *= rel->m_rot;
+				local.m_axis[1] *= rel->m_rot;
+				local.m_axis[2] *= rel->m_rot;
 				if (Intersect(local)) {
 					result = 1;
 				}

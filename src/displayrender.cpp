@@ -935,7 +935,7 @@ void cDisplay::SetViewMatrix(const Matrix* p_rot, const Vector* p_pos)
 	position.m_x = -p_pos->m_x;
 	position.m_y = -p_pos->m_y;
 	position.m_z = -p_pos->m_z;
-	position.FUN_004a4e00(transposed);
+	position *= transposed;
 	float* view = m_transforms.m_matrices[2].m_m;
 	FUN_inline_SetFloat(&view[0], transposed.m_m[0][0]);
 	FUN_inline_SetFloat(&view[1], transposed.m_m[1][0]);
@@ -1178,7 +1178,7 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 			source->SetVertex(0);
 			for (; count > 0; count--) {
 				Vector n = *source->GetNormal();
-				n.FUN_004a4e00(m);
+				n *= m;
 				// The colour is built in the parameter's stack slot; its top byte keeps whatever
 				// was there (the high byte of p_call).
 				unsigned char* colour = (unsigned char*) &p_call;
@@ -1247,7 +1247,7 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 		dir.m_z = (float) cos(g_unk0x67bd64);
 		dir.Normalise();
 		g_unk0x67bd64 += 0.002f;
-		dir.FUN_004a4e00(world);
+		dir *= world;
 		if (source->Open(0, FUN_inline_BumpVerts(p_call), 0, 0) == 1) {
 			source->SetVertex(0);
 			for (unsigned int v = 0; v < p_call->m_numVertices; v++) {

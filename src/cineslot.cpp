@@ -470,7 +470,7 @@ void cCinematicOperator::UpdateCamTargetPosition(float p_dt)
 	smooth->m_z = delta.m_z * p_dt + smooth->m_z;
 	if (m_unk0xbc != 0) {
 		Vector offset = m_entry.m_unk0x3c;
-		offset.FUN_004a4e00(*target->GetMatrix());
+		offset *= *target->GetMatrix();
 		m_unk0xac = *smooth;
 		m_unk0xac += offset;
 	}

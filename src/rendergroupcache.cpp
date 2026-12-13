@@ -517,7 +517,7 @@ int cRenderer::InitialiseGeneric()
 	mm = cMemorySystem::GetMemorySys();
 	list->m_data = (char*) mm->GetMemory(list->m_elemSize * list->m_capacity, "Elements in a cSimpleList");
 	m_numProjectedShadows = 0;
-	ShadowMaterialIndex = 0;
+	m_pShadowRenderGroup = 0;
 	return Init();
 }
 
@@ -699,15 +699,15 @@ void cRenderer::InitialiseProjectedShadows()
 		m_shadowMaterialIndex = LoadMaterial(desc, 0);
 		m_shadowTextureIndex = LoadTexture("game data\\common\\effects\\shadow\\shadow.tga", 0, -1, 1, 1);
 
-		ShadowMaterialIndex = new cRenderGroup;
-		ShadowMaterialIndex->FUN_inline_SetVertices(CreateVertexBuffer(0xd, 0x400, 1, 1));
-		ShadowMaterialIndex->FUN_inline_SetIndices(CreatePrimitiveBuffer(tTriangleListPrimitive, 0x1686));
-		ShadowMaterialIndex->FUN_inline_SetFlag(0x40); // mesh flag 0x40 (not the hidden bit)
-		ShadowMaterialIndex->FUN_inline_SetMaterial(m_shadowMaterialIndex);
-		ShadowMaterialIndex->FUN_inline_GetLayers()->FUN_inline_Reset(1);
-		ShadowMaterialIndex->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_shadowTextureIndex, 0, 0);
+		m_pShadowRenderGroup = new cRenderGroup;
+		m_pShadowRenderGroup->FUN_inline_SetVertices(CreateVertexBuffer(0xd, 0x400, 1, 1));
+		m_pShadowRenderGroup->FUN_inline_SetIndices(CreatePrimitiveBuffer(tTriangleListPrimitive, 0x1686));
+		m_pShadowRenderGroup->FUN_inline_SetFlag(0x40); // mesh flag 0x40 (not the hidden bit)
+		m_pShadowRenderGroup->FUN_inline_SetMaterial(m_shadowMaterialIndex);
+		m_pShadowRenderGroup->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+		m_pShadowRenderGroup->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_shadowTextureIndex, 0, 0);
 
-		FinaliseRenderGroup(*ShadowMaterialIndex);
+		FinaliseRenderGroup(*m_pShadowRenderGroup);
 	}
 	m_numProjectedShadows++;
 }
@@ -717,10 +717,10 @@ void cRenderer::InitialiseProjectedShadows()
 void cRenderer::ShutdownProjectedShadows()
 {
 	if (m_numProjectedShadows != 0 && --m_numProjectedShadows == 0) {
-		cRenderGroup* mesh = ShadowMaterialIndex;
+		cRenderGroup* mesh = m_pShadowRenderGroup;
 		if (mesh != 0) {
 			delete mesh;
-			ShadowMaterialIndex = 0;
+			m_pShadowRenderGroup = 0;
 		}
 
 		gpRenderer->UnloadTexture(m_shadowTextureIndex, 1);

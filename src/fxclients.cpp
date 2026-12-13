@@ -704,7 +704,7 @@ inline void FUN_inline_FxSetSpin(cMobilePhysics* p_body, const Vector& p_spin)
 	p_body->m_l = p_spin;
 	Matrix inverse;
 	inverse.Invert(p_body->m_invI);
-	p_body->m_l.FUN_004a4e00(inverse);
+	p_body->m_l *= inverse;
 	p_body->UpdateVelAndw();
 }
 

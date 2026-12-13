@@ -84,7 +84,7 @@ void FUN_004fc050(sUnk0x4fc050Body* p_body, sUnk0x4fc050Contact* p_contact)
 	if (dot < 0.0f) {
 		float t = -((p_body->m_unk0x10 + 1.0f) * dot);
 		sImpulseVec u = FUN_inline_CrossZxy(c->m_unk0x00, c->m_unk0x0c);
-		u.FUN_004a4e00(*p_body->m_unk0x0c);
+		u *= *p_body->m_unk0x0c;
 		float k = t / (FUN_inline_CrossZxy(u, c->m_unk0x00).FUN_inline_Dot(c->m_unk0x0c) + p_body->m_unk0x08);
 		*lin = c->m_unk0x0c;
 		p_body->m_unk0x14 *= k;
@@ -119,7 +119,7 @@ void FUN_004fc1f0(sUnk0x4fc050Body* p_a, sUnk0x4fc050Body* p_b, sUnk0x4fc050Cont
 		{
 			FUN_inline_CrossZxy(r, c->m_unk0x00, c->m_unk0x0c);
 			u = r;
-			u.FUN_004a4e00(*p_a->m_unk0x0c);
+			u *= *p_a->m_unk0x0c;
 			termA = FUN_inline_CrossZxy(u, c->m_unk0x00).FUN_inline_Dot(c->m_unk0x0c) + p_a->m_unk0x08;
 		}
 		Vector* rb = &c->m_unk0x3c;
@@ -127,7 +127,7 @@ void FUN_004fc1f0(sUnk0x4fc050Body* p_a, sUnk0x4fc050Body* p_b, sUnk0x4fc050Cont
 		{
 			FUN_inline_CrossZxy(r, *rb, c->m_unk0x0c);
 			u = r;
-			u.FUN_004a4e00(*p_b->m_unk0x0c);
+			u *= *p_b->m_unk0x0c;
 			k = t / (((FUN_inline_CrossZxy(u, *rb).FUN_inline_Dot(c->m_unk0x0c) + p_b->m_unk0x08)) + termA); // match-only DOUBLE-PAREN: PAREN-KEEP
 		}
 

@@ -862,7 +862,7 @@ static inline void FUN_inline_TerrainLocal(cTerrain2* p_terrain, Vector& p_v)
 		Vector* pos = p_terrain->cObject::m_pPhysicsObject->GetPos();
 
 		p_v -= *pos;
-		p_v.FUN_004a4e00(p_terrain->m_matrix);
+		p_v *= p_terrain->m_matrix;
 	}
 
 	p_v -= p_terrain->m_origin;

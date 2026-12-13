@@ -587,7 +587,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		Vector base = *body->GetPos();
 		base += params->m_unk0x130;
 		Quaternion rot = *body->GetRot();
-		rot.FUN_004a5500(params->FUN_inline_GetTilt());
+		rot *= params->FUN_inline_GetTilt();
 		params = m_unk0x18c->m_unk0x58->m_unk0x1bc;
 		if (m_unk0x1b0 & 1) {
 			if (params != 0) {
@@ -630,13 +630,13 @@ int cLegoCarBrick::UpdateObject(float p_time)
 
 		Vector pos = m_initPosition->m_pos;
 		Matrix matrix;
-		matrix.FUN_004a4d30(rot);
-		pos.FUN_004a4e00(matrix);
+		matrix = rot;
+		pos *= matrix;
 		pos.m_x = base.m_x + pos.m_x;
 		pos.m_y = base.m_y + pos.m_y;
 		pos.m_z = base.m_z + pos.m_z;
 		if (m_initPosition->m_rot != 0) {
-			rot.FUN_004a5500(s_rotations.m_q[m_initPosition->m_rot]);
+			rot *= s_rotations.m_q[m_initPosition->m_rot];
 		}
 		if (m_unk0x1b0 & 1) {
 			((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&pos);
@@ -662,7 +662,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		pos.m_x = px + offset.m_x;
 		pos.m_y = py + offset.m_y;
 		pos.m_z = pz + offset.m_z;
-		spin.FUN_004a5500(rot);
+		spin *= rot;
 		rot = spin;
 		((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&pos);
 		((cMobilePhysics*) ((char*) this + 0x58))->SetRot(&rot);

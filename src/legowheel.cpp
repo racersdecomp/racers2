@@ -117,7 +117,7 @@ inline void cLegoWheel::FUN_inline_FlameTrails(cLegoCar* car, cLegoRacer* params
 		if (fast || moving) {
 			cGeneralMobile* driver = params->GetCurrentMobile();
 			Matrix mat;
-			mat.FUN_004a4d30(driver->m_pRenderObject->m_rot);
+			mat = driver->m_pRenderObject->m_rot;
 			Vector dir = mat.FUN_inline_GetColumn(1);
 			if (dir.m_y > 0.25f) {
 				((cEffectFlameTrails*) g_unk0x55449c->m_pFlameTrails)->DropTrail(groundPoint, dir, (cAtomPhysics*) (cMobilePhysics*) this, fast);
@@ -173,7 +173,7 @@ int cLegoWheel::UpdatePhysics()
 	cMobilePhysics* body = (cMobilePhysics*) m_parent->m_pPhysicsObject;
 	Matrix* bodyMatrix = body->GetMatrix();
 	Vector axis = m_unk0x204;
-	axis.FUN_004a4e00(*bodyMatrix);
+	axis *= *bodyMatrix;
 	Vector carPos = *((cMobilePhysics*) ((char*) car + 0x58))->GetPos();
 	unsigned int other = 0;
 	if (m_ends[0].m_body == (cUnk0x54RigidView*) body) {
@@ -210,7 +210,7 @@ int cLegoWheel::UpdatePhysics()
 	Vector groundPoint;
 	ground->GetWorldPos(groundPoint);
 	Vector p = m_unk0x268;
-	p.FUN_004a4e00(*bodyMatrix);
+	p *= *bodyMatrix;
 
 	// The original's grouping: (x + z) + y.
 	Vector v = p;
@@ -254,10 +254,10 @@ int cLegoWheel::UpdatePhysics()
 	{
 		Quaternion bodyRot;
 		bodyRot = *bodyMatrix;
-		q.FUN_004a5500(bodyRot);
+		q *= bodyRot;
 	}
 	Matrix m;
-	m.FUN_004a4d30(q);
+	m = q;
 
 	Vector rel;
 	GetWorldVelocityDiff(rel);
@@ -265,7 +265,7 @@ int cLegoWheel::UpdatePhysics()
 
 	Vector spinAxis;
 	spinAxis.FUN_inline_Cross(m_unk0x210, m_unk0x204);
-	spinAxis.FUN_004a4e00(m);
+	spinAxis *= m;
 	float spin = m_unk0x260 * m_unk0x21c;
 	m_unk0x288 = spinAxis;
 	m_unk0x288 *= spin;
@@ -330,13 +330,13 @@ void cLegoWheel::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot
 	cRenderObject* model = m_parent->m_pRenderObject;
 	cLegoCar* car = (cLegoCar*) FUN_004cca50();
 	Quaternion carRot = ((cLegoCar*) FUN_004cca50())->m_unk0x1bc->FUN_inline_GetTilt();
-	rot.FUN_004a5500(carRot);
+	rot *= carRot;
 	pos = FUN_inline_Vec0xd4();
 	pos += m_unk0x294;
 	pos -= m_unk0x2a0;
 	Matrix matrix;
-	matrix.FUN_004a4d30(model->m_rot);
-	pos.FUN_004a4e00(matrix);
+	matrix = model->m_rot;
+	pos *= matrix;
 	pos.m_x = pos.m_x + model->m_pos.m_x;
 	pos.m_y = pos.m_y + model->m_pos.m_y;
 	pos.m_z = pos.m_z + model->m_pos.m_z;
@@ -683,6 +683,6 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 
 	Quaternion orientation;
 	GetWheelDirection(orientation, 1);
-	orientation.FUN_004a5500(spinQuat);
+	orientation *= spinQuat;
 	m_offsetOri = orientation;
 }
