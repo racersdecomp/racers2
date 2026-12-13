@@ -584,7 +584,7 @@ void cTextString::CatText(wchar_t* p_text, int p_space)
 			marker++;
 			next = marker < m_numMarkers ? m_markers[marker] : -1;
 
-			const wchar_t* name = glyphs->GetSpecialCharIconCode(*src - 0xd903)->m_name;
+			const wchar_t* name = glyphs->GetSpecialCharIconCode(*src - 0xd903)->m_code;
 			while (*name) {
 				*dst = *name;
 				name++;
