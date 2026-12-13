@@ -32,3 +32,6 @@
 # LAYOUT between two separate function-local statics of the unit (VC6 places them by its symbol order; no runtime effect); the function became raw-100 and so visible to this check, its body is unchanged
 0x446790:0x56e920 cLegoMechRacer::SetupFootsteps statics, orig +0x24 from 0x56e8fc vs ours +0x1c (sco12; same note as op64)
 0x45e2d0:0x570388 CrystalMaterialAnimator2: function-local statics s_matrix / s_offset spaced +0x28 (orig +0x30): their mangled names carry the parameter type, renamed to PS2 cMaterial (sco16), which moves VC6's static order; separate objects, no runtime effect; revisit with the S6 names pass (repair_ledger)
+# sco19: LAYOUT between separate function-local statics renamed to PS2 names (SFXFile1.. / SFXLaunch.. and String1 / Filename1): VC6 orders them by symbol name; no runtime effect
+0x483b20:0x573d98 cWeaponCorkScrew::InitialiseObject static spacing after PS2 static names (sco19)
+0x4892a0:0x575a30 cWeaponPickup::InitialiseObject static spacing after PS2 static names (sco19)

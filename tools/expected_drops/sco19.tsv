@@ -4,3 +4,4 @@
 # between the array (0x340) and WheelIniter (0x360), so the array end is no longer named by the static (code identical).
 0x4409a0	100	data label: $S guard between gLegoWheelModelFileNames and WheelIniter	same instructions, only the static's address name differs
 0x467de0	100	end-of-array compare names the guard $S110 instead of the static at 0x56e098	same instructions
+0x446790	100	G10 header count: class cCollisionSystem added in unk679e34.h (PS2 name for five free functions); 100 -> 100*	tie flip, same as earlier 0x446790 rows
