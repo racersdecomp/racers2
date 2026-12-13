@@ -238,7 +238,7 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `g10system.py` - the G10 headers as a SYSTEM: classes, observed table, and what a planned header change does (`--plan`, `--diff`).
 - `g10watch.py` - state of the G10 / S watch list between two reccmp JSONs.
 - `s10system.py` - the SECOND header-count system: the unit-wide `$S<n>` counter (rule D35).
-- `symsweep.py` - symbol-count sweep: does adding k dead locals at the top of a function change its score?
+- `symsweep.py` - symbol-count sweep: does adding k dead locals at the top of a function change its score? `--inline-sites` / `--census --rows F` = inline-site k-sweep per row (k window, position, restored callees).
 
 
 ### runtime / hook  (12)
