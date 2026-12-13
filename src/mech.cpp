@@ -1,5 +1,6 @@
 // match-only: this unit's 2 pi copy is named for its .bss place (rule D10): in the original it sits between
 // SetupFootsteps' BlueSound2 and BlueSound6 (0x56e7e0); "DOUBLE_PI" hashes after BlueSound6.
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x531690
 static const float c_mechPi = 3.1415927f;
 #define LR2_UNIT_PI c_mechPi

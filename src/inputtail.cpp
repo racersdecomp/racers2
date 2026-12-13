@@ -1,9 +1,11 @@
 // This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x535910
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 // NECESSARY name (original unknown): its .bss bucket (rule D10) puts the 2 pi copy after g_inputManager and g_directInputResult, as in
 // the original (0x653118); maths.h's DOUBLE_PI would come first.
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x653118
 static const float c_inputTwoPi = c_pi * 2.0f;
 #define LR2_UNIT_TWOPI c_inputTwoPi

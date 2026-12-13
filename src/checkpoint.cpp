@@ -1,9 +1,11 @@
 // This unit's copies of maths.h's pi and 2 pi (maths.h's g_pi / DOUBLE_PI are made aliases of them, rule D3).
 // The 2 pi copy is named here because the alignment of VTable0x18's RacePositions[i - 1] store (displacement
 // 0x67a044) made its pairing ambiguous.
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x536120
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67a044
 static const float c_cpTwoPi = c_pi * 2.0f;
 #define LR2_UNIT_TWOPI c_cpTwoPi
