@@ -435,7 +435,7 @@ struct sGameSettings {
 	int m_unk0xa4;            // 0xa4
 	int m_unk0xa8[2];         // 0xa8 (per player)
 	int m_language;           // 0xb0
-	char m_unk0xb4[0x20c - 0xb4];
+	sControllerConfig m_controllerMappings[2]; // 0xb4 (PS2 ControllerMappings)
 	int m_unk0x20c;           // 0x20c display mode (width, height, depth; frontend.cpp)
 	int m_unk0x210;           // 0x210
 	int m_unk0x214;           // 0x214
