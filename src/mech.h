@@ -28,6 +28,6 @@ public:
 };
 
 struct sBodyDescInit;
-extern sBodyDescInit g_unk0x56e2a0;
+extern sBodyDescInit MechInit;
 
 #endif // MECH_H

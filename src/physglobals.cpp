@@ -6,30 +6,38 @@
 // initialisers (not annotated; each is a 5-byte jmp thunk followed by the body):
 //   0x4f8e00 / 0x4f8e10  this unit's copy of DOUBLE_PI (0x6f0940), from maths.h
 //   0x4f8e20 - 0x4f8f10  eight globals whose constructors do nothing (bodies are a single ret)
-//   0x4f8f20 / 0x4f8f30  g_unk0x6ef6e0e, the eight corners of a cube of half-size 1
-//   0x4f9040             g_unk0x6e66d0_1788 = (0, 0, 0)
-//   0x4f9070             g_unk0x6f9948_268 = (0, 0, 0, 1)
+//   0x4f8f20 / 0x4f8f30  g_unitCube, the eight corners of a cube of half-size 1
+//   0x4f9040             g_zeroVector = (0, 0, 0)
+//   0x4f9070             g_identityVec4 = (0, 0, 0, 1)
 
 // Object with a constructor that does nothing, so that its global gets a dynamic initialiser. A class with a
 // constructor is 8-aligned here, so each 0x9004 hole is 4 bytes of padding plus a 3072 x 12 object.
 // Layout fit (UNVERIFIED, notes/layout_rules.md 7.4): eight arrays reproduce the original .bss (0x6e4ed0..0x6f9964,
 // size 0x14a94) and the eight ret-only initialisers, but the split of the holes over the arrays, the element counts
 // and the names are a fit, not a finding: lay9's write watches show these bytes are never written at runtime, so no
-// split can be observed. The names only give the D10 order (g_unk0x6e54d0_xZo lands at 0x6e5ad0; the address in
+// split can be observed. The names only give the D10 order (g_physicsPool1 lands at 0x6e5ad0; the address in
 // the name is stale).
 struct sUnk0x4f8e30 {
 	sUnk0x4f8e30() {}
 	float m_x, m_y, m_z;
 };
 
-sUnk0x4f8e30 g_unk0x6e4ed0_2668[256];
-sUnk0x4f8e30 g_unk0x6e54d0_xZo[256];
-sUnk0x4f8e30 g_unk0x6e66e0_rYy[3072];
-sUnk0x4f8e30 g_unk0x6ef740_1017[128];
-sUnk0x4f8e30 g_unk0x6efd40_7[128];
-sUnk0x4f8e30 g_unk0x6f0340_WZo[128];
-sUnk0x4f8e30 g_unk0x6f0948_1016[3072];
-sUnk0x4f8e30 g_unk0x6f9958_QWz[1];
+// UNSURE-NAME
+sUnk0x4f8e30 g_physicsPool0[256];
+// UNSURE-NAME
+sUnk0x4f8e30 g_physicsPool1[256];
+// UNSURE-NAME
+sUnk0x4f8e30 g_physicsPool2[3072];
+// UNSURE-NAME
+sUnk0x4f8e30 g_physicsPool3[128];
+// UNSURE-NAME
+sUnk0x4f8e30 g_physicsPool4[128];
+// UNSURE-NAME
+sUnk0x4f8e30 g_physicsPool5[128];
+// UNSURE-NAME
+sUnk0x4f8e30 g_physicsPool6[3072];
+// UNSURE-NAME
+sUnk0x4f8e30 g_physicsPool7[1];
 
 // SIZE 0x60
 struct sUnk0x4f8f30 {
@@ -48,8 +56,9 @@ struct sUnk0x4f8f30 {
 	float m_corners[8][3]; // 0x00
 };
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6ef6e0
-sUnk0x4f8f30 g_unk0x6ef6e0e;
+sUnk0x4f8f30 g_unitCube;
 
 
 
@@ -64,8 +73,10 @@ struct sVec4Init {
 	float m_w; // 0x0c
 };
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e66d0
-Vector g_unk0x6e66d0_1788(0.0f, 0.0f, 0.0f);
+Vector g_zeroVector(0.0f, 0.0f, 0.0f);
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6f9948
-sVec4Init g_unk0x6f9948_268 = sVec4Init(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+sVec4Init g_identityVec4 = sVec4Init(Vector(0.0f, 0.0f, 0.0f), 1.0f);

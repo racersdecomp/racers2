@@ -32,7 +32,7 @@ cSplineLinker::cSplineLinker(sSplineLinkerDesc* p_desc)
 // Whether a name is set (differs from the empty name).
 static inline int IsNameSet(const String24* p_name)
 {
-	String24 empty(g_unk0x553888);
+	String24 empty(g_emptyName);
 	return !p_name->FUN_inline_Equals(&empty);
 }
 

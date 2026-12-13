@@ -43,7 +43,7 @@ struct sRainSplash {
 // Description of a cWorldRainManager record: the common head followed by the number of drops.
 // SIZE 0x38
 struct sWorldRainDesc : public sInitCObject {
-	sWorldRainDesc() : sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)) {}
+	sWorldRainDesc() : sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)) {}
 
 	int m_numDrops; // 0x34
 };

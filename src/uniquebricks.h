@@ -12,7 +12,7 @@ class cBrickCollisionData;
 // SIZE 0x90
 struct sBrickInfo {
 	sFileName m_name; // 0x00 model file name; empty for comment and blank lines
-	int m_category;   // 0x80 index into g_brickCategories (the model's directory), or -1
+	int m_category;   // 0x80 index into gBrickDirNames (the model's directory), or -1
 	float m_scale;    // 0x84 SCALE=
 	int m_ori;        // 0x88 ORI= (degrees)
 	float m_offset;   // 0x8c OFFSET=
@@ -109,7 +109,7 @@ struct sInitLegoUniqueBlocks {
 
 // PS2 names the type; the enumerators are ours.
 enum tBrickType { tBrickTypeChassis = 0, tBrickTypeSquare = 1, tBrickTypeSloped = 2, tBrickTypeWeird = 3, tBrickTypeWindow = 4, tBrickTypeTrim = 5 };
-// UNSURE-ENUM (hsolve4): the six categories = the brick directory names in g_brickCategories (category < 6 loops in
+// UNSURE-ENUM (hsolve4): the six categories = the brick directory names in gBrickDirNames (category < 6 loops in
 // uniquebricks.cpp / carbuilderscreen.cpp); a -1 / count enumerator unattested
 
 // The list of LEGO bricks the car builder can use ("game data\objects\bricks\UniqueBricks.txt",

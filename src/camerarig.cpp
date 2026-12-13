@@ -29,8 +29,9 @@ static inline void SetRigFade(cUnk0x4c55f0* p_display, float p_value, int p_slot
 // GLOBAL: LEGORACERS2 0x5331b8
 extern const float g_unk0x5331b8 = 0.4f;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x572b30
-float g_unk0x572b30 = 1.0f / g_unk0x5331b8;
+float g_rigFadeRate = 1.0f / g_unk0x5331b8;
 
 // GLOBAL: LEGORACERS2 0x572b58
 float cScriptActor::m_Speed;
@@ -46,8 +47,8 @@ cScriptActor::cScriptActor() : m_owner(0), m_mode(0), m_nameA(), m_faceTexturesR
 
 struct sRigCameraDesc : public sInitCObject {
 	sRigCameraDesc()
-		: sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
-		  m_splineName(g_unk0x553888), m_targetName(g_unk0x553888)
+		: sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+		  m_splineName(g_emptyName), m_targetName(g_emptyName)
 	{
 	}
 
@@ -197,7 +198,7 @@ void cScriptActor::Update(float p_dt)
 	m_elapsed = p_dt + m_elapsed;
 
 	if (m_elapsed < g_unk0x5331b8) {
-		SetRigFade(display, g_unk0x572b30 * m_elapsed, m_slot);
+		SetRigFade(display, g_rigFadeRate * m_elapsed, m_slot);
 	} else if (m_elapsed < m_duration) {
 		display->StopAnim(m_slot);
 

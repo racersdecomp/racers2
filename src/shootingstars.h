@@ -11,7 +11,7 @@
 // Description of the object: the common head, the number of stars and the spawn rate.
 // SIZE 0x3c
 struct sShootingStarsDesc {
-	sShootingStarsDesc() : m_head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)) {}
+	sShootingStarsDesc() : m_head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)) {}
 
 	sInitCObject m_head; // 0x00
 	int m_count;              // 0x34 number of stars

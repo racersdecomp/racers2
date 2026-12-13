@@ -13,94 +13,94 @@
 // The vertex and index tables of the shapes (zeroed data at the addresses below), their sizes and
 // the pointers the visualisation code reads them through (initialised data).
 // GLOBAL: LEGORACERS2 0x6fb5f0
-sVizVertex g_unk0x6fb5f0[34];
+sVizVertex vzCylinderVdata[34];
 
 // GLOBAL: LEGORACERS2 0x6f9be8
-sVizVertex g_unk0x6f9be8[18];
+sVizVertex vzArrowVdata[18];
 
 // GLOBAL: LEGORACERS2 0x6fc100
-sVizVertex g_unk0x6fc100[8];
+sVizVertex vzCubeVdata[8];
 
 // GLOBAL: LEGORACERS2 0x6fb8a0
-sVizVertex g_unk0x6fb8a0[144];
+sVizVertex vzSphereVdata[144];
 
 // GLOBAL: LEGORACERS2 0x6f9cc0
-sVizVertex g_unk0x6f9cc0[10];
+sVizVertex vzConeVdata[10];
 
 // GLOBAL: LEGORACERS2 0x6fbf78
-unsigned short g_unk0x6fbf78[0xc0];
+unsigned short vzCylinderIdata[0xc0];
 
 // GLOBAL: LEGORACERS2 0x6fb78c
-unsigned short g_unk0x6fb78c[86];
+unsigned short vzArrowIdata[86];
 
 // GLOBAL: LEGORACERS2 0x6fb5a4
-unsigned short g_unk0x6fb5a4[38];
+unsigned short vzCubeIdata[38];
 
 // GLOBAL: LEGORACERS2 0x6f9da0
-unsigned short g_unk0x6f9da0[0xc00];
+unsigned short vzSphereIdata[0xc00];
 
 // GLOBAL: LEGORACERS2 0x6f9d38
-unsigned short g_unk0x6f9d38[48];
+unsigned short vzConeIdata[48];
 
 // GLOBAL: LEGORACERS2 0x54baa4
-void* g_unk0x54baa4 = g_unk0x6fb5f0;
+void* vzCylinderV = vzCylinderVdata;
 
 // GLOBAL: LEGORACERS2 0x54baa8
-void* g_unk0x54baa8 = g_unk0x6fbf78;
+void* vzCylinderI = vzCylinderIdata;
 
 // GLOBAL: LEGORACERS2 0x54baac
-void* g_unk0x54baac = g_unk0x6f9be8;
+void* vzArrowV = vzArrowVdata;
 
 // GLOBAL: LEGORACERS2 0x54bab0
-void* g_unk0x54bab0 = g_unk0x6fb78c;
+void* vzArrowI = vzArrowIdata;
 
 // GLOBAL: LEGORACERS2 0x54bab4
-void* g_unk0x54bab4 = g_unk0x6fc100;
+void* vzCubeV = vzCubeVdata;
 
 // GLOBAL: LEGORACERS2 0x54bab8
-void* g_unk0x54bab8 = g_unk0x6fb5a4;
+void* vzCubeI = vzCubeIdata;
 
 // GLOBAL: LEGORACERS2 0x54babc
-void* g_unk0x54babc = g_unk0x6fb8a0;
+void* vzSphereV = vzSphereVdata;
 
 // GLOBAL: LEGORACERS2 0x54bac0
-void* g_unk0x54bac0 = g_unk0x6f9da0;
+void* vzSphereI = vzSphereIdata;
 
 // GLOBAL: LEGORACERS2 0x54bac4
-void* g_unk0x54bac4 = g_unk0x6f9cc0;
+void* vzConeV = vzConeVdata;
 
 // GLOBAL: LEGORACERS2 0x54bac8
-void* g_unk0x54bac8 = g_unk0x6f9d38;
+void* vzConeI = vzConeIdata;
 
 // GLOBAL: LEGORACERS2 0x6fc160
-int g_unk0x6fc160;
+int vzCylinderVnum;
 
 // GLOBAL: LEGORACERS2 0x6fc164
-int g_unk0x6fc164;
+int vzCylinderInum;
 
 // GLOBAL: LEGORACERS2 0x6fc168
-int g_unk0x6fc168;
+int vzArrowVnum;
 
 // GLOBAL: LEGORACERS2 0x6fc16c
-int g_unk0x6fc16c;
+int vzArrowInum;
 
 // GLOBAL: LEGORACERS2 0x6fc170
-int g_unk0x6fc170;
+int vzCubeVnum;
 
 // GLOBAL: LEGORACERS2 0x6fc174
-int g_unk0x6fc174;
+int vzCubeInum;
 
 // GLOBAL: LEGORACERS2 0x6fc178
-int g_unk0x6fc178;
+int vzSphereVnum;
 
 // GLOBAL: LEGORACERS2 0x6fc17c
-int g_unk0x6fc17c;
+int vzSphereInum;
 
 // GLOBAL: LEGORACERS2 0x6fc180
-int g_unk0x6fc180;
+int vzConeVnum;
 
 // GLOBAL: LEGORACERS2 0x6fc184
-int g_unk0x6fc184;
+int vzConeInum;
 
 
 
@@ -359,19 +359,19 @@ int VizCylinderGeneric(sVizVertex* p_vertices, int& p_vertexCountRef, unsigned s
 
 // Each shape builds its tables when the program starts.
 // GLOBAL: LEGORACERS2 0x6fb5a0
-int g_unk0x6fb5a0 = VizCubeGeneric((sVizVertex*) g_unk0x54bab4, g_unk0x6fc170, (unsigned short*) g_unk0x54bab8, g_unk0x6fc174);
+int CubeInitialised = VizCubeGeneric((sVizVertex*) vzCubeV, vzCubeVnum, (unsigned short*) vzCubeI, vzCubeInum);
 
 // GLOBAL: LEGORACERS2 0x6fbf60
-int g_unk0x6fbf60 = VizCylinderGeneric((sVizVertex*) g_unk0x54baa4, g_unk0x6fc160, (unsigned short*) g_unk0x54baa8, g_unk0x6fc164);
+int CylinderInitialised = VizCylinderGeneric((sVizVertex*) vzCylinderV, vzCylinderVnum, (unsigned short*) vzCylinderI, vzCylinderInum);
 
 // GLOBAL: LEGORACERS2 0x6fc0f8
-int g_unk0x6fc0f8 = VizSphereGeneric((sVizVertex*) g_unk0x54babc, g_unk0x6fc178, (unsigned short*) g_unk0x54bac0, g_unk0x6fc17c);
+int SphereInitialised = VizSphereGeneric((sVizVertex*) vzSphereV, vzSphereVnum, (unsigned short*) vzSphereI, vzSphereInum);
 
 // GLOBAL: LEGORACERS2 0x6f9d98
-int g_unk0x6f9d98 = VizConeGeneric((sVizVertex*) g_unk0x54bac4, g_unk0x6fc180, (unsigned short*) g_unk0x54bac8, g_unk0x6fc184);
+int ConeInitialised = VizConeGeneric((sVizVertex*) vzConeV, vzConeVnum, (unsigned short*) vzConeI, vzConeInum);
 
 // GLOBAL: LEGORACERS2 0x6fb788
-int g_unk0x6fb788 = VizArrowGeneric((sVizVertex*) g_unk0x54baac, g_unk0x6fc168, (unsigned short*) g_unk0x54bab0, g_unk0x6fc16c);
+int ArrowInitialised = VizArrowGeneric((sVizVertex*) vzArrowV, vzArrowVnum, (unsigned short*) vzArrowI, vzArrowInum);
 
 // FUNCTION: LEGORACERS2 0x5028d0
 void cVizBatch::FUN_005028d0(int p_count, void* p_data, int p_stride)

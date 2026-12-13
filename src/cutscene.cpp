@@ -33,8 +33,9 @@
 
 // Description the object is constructed with. (A macro only so that reccmp's GLOBAL parser sees
 // the variable name last on the line.)
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x572de0
-sInitCObject g_unk0x572de0 = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
+sInitCObject g_cutSceneInit = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 
 // GLOBAL: LEGORACERS2 0x5332d8
 extern const float g_unk0x5332d8 = 0.5f;
@@ -81,7 +82,7 @@ int cEventList::m_bAnyScriptActive = 0;
 
 // FUNCTION: LEGORACERS2 0x47efa0
 cEventList::cEventList(sFileName& p_name)
-	: cObject(tGeneralM2, (sObjectDesc*) &g_unk0x572de0, 0), m_state(0), m_validTriggerObject(0), m_actorCount(0), m_soundCount(0),
+	: cObject(tGeneralM2, (sObjectDesc*) &g_cutSceneInit, 0), m_state(0), m_validTriggerObject(0), m_actorCount(0), m_soundCount(0),
 	  m_numEvents(0), m_endTime(0), m_unk0x9c8(1), m_unk0x9cc(1), m_unk0x9e8(0), m_unk0x9ec(0), m_unk0x9f0(0),
 	  m_unk0xa2c(), m_name(p_name), m_unk0xac0("noname"), m_unk0xad8(0), m_unk0xadc(0)
 {
@@ -134,8 +135,8 @@ void cEventList::InitialiseObject()
 
 		// static local at 0x572d58 (not a reccmp GLOBAL: D8)
 		// ?s_desc@?4??InitialiseObject@cEventList@@UAEXXZ@4UsCutsceneOverlayDesc@@A
-		static sCutsceneOverlayDesc s_desc(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
-										   String24(g_unk0x553888), String24(g_unk0x553888));
+		static sCutsceneOverlayDesc s_desc(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+										   String24(g_emptyName), String24(g_emptyName));
 
 		int i;
 		for (i = 0; i < 2; i++) {

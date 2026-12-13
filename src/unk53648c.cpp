@@ -41,11 +41,12 @@ void cUnk0x53648c::WriteNVRFile(int, int, int)
 // FUNCTION: LEGORACERS2 0x4c1d30
 cUnk0x5364c0* FUN_004c1d30()
 {
-	static cUnk0x53648c g_unk0x67a3e0;
-	return &g_unk0x67a3e0;
+	// UNSURE-NAME
+	static cUnk0x53648c s_bergShared;
+	return &s_bergShared;
 }
 
-// 0x4c1d70: atexit destructor of g_unk0x67a3e0 (compiler-generated).
+// 0x4c1d70: atexit destructor of s_bergShared (compiler-generated).
 
 // SYNTHETIC: LEGORACERS2 0x4c1ce0
 // cUnk0x5364c0::`scalar deleting destructor'

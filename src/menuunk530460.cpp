@@ -15,13 +15,13 @@
 // sVec2 globals below.
 
 // GLOBAL: LEGORACERS2 0x561a10
-const sVec2 g_unk0x561a10(0.18f, 0.1f);
+const sVec2 WorldIconOffset(0.18f, 0.1f);
 
 // GLOBAL: LEGORACERS2 0x561a20
-const sVec2 g_unk0x561a20(0.18f, 0.17f);
+const sVec2 TrackNameOffset(0.18f, 0.17f);
 
 // GLOBAL: LEGORACERS2 0x561a08
-const sVec2 g_unk0x561a08(0.18f, 0.0f);
+const sVec2 RaceTypeStringOffset(0.18f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x53042c
 static const float k_unk0x53042c = 0.05f;
@@ -51,7 +51,7 @@ static const float k_unk0x530444 = 0.65f;
 static const float k_unk0x530450 = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x530454
-static const int k_unk0x530454[3] = {104, 120, 121};
+static const int GameModeTextIDs[3] = {104, 120, 121};
 
 
 // FUNCTION: LEGORACERS2 0x4258d0
@@ -113,7 +113,7 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2& p_pos, int p_state)
 		// are what push the sOverlayProps cTextureRect constructor out of line, as in the original.
 		sVec2 spritePos;
 		spritePos = p_pos;
-		spritePos += g_unk0x561a10;
+		spritePos += WorldIconOffset;
 		spritePos.Set(spritePos.m_x + MenuTabOffset.m_x, spritePos.m_y + MenuTabOffset.m_y);
 		m_sprite->SetPosition(spritePos);
 		sVec2 spriteSize(0.125f, 0.16666667f);
@@ -121,7 +121,7 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2& p_pos, int p_state)
 
 		sVec2 textPos;
 		textPos = p_pos;
-		textPos += g_unk0x561a20;
+		textPos += TrackNameOffset;
 		textPos += *(const sVec2*) &MenuTabOffset;
 		cTextString** text = &m_texts[8];
 		(*text)->SetPosition(textPos, -1);
@@ -129,7 +129,7 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2& p_pos, int p_state)
 
 		sVec2 labelPos;
 		labelPos = p_pos;
-		labelPos += g_unk0x561a08;
+		labelPos += RaceTypeStringOffset;
 		labelPos += *(const sVec2*) &MenuTabOffset;
 		m_texts[9]->SetPosition(labelPos, -1);
 		m_texts[9]->SetScale(k_unk0x530438);
@@ -325,7 +325,7 @@ void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sVec2& p_min, sVec2& p_max)
 	cTextString* text = m_texts[8];
 	sPoint2 tmin;
 	sPoint2 tmax;
-	const int* id = k_unk0x530454;
+	const int* id = GameModeTextIDs;
 	do {
 		text->SetText(*id, 9, 0);
 		text->GetStringBounds(*((sVec2*) &tmin), *((sVec2*) &tmax));
@@ -342,7 +342,7 @@ void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sVec2& p_min, sVec2& p_max)
 			p_max.m_y = tmax.m_y;
 		}
 		id++;
-	} while ((int) id < (int) &k_unk0x530454[3]);
+	} while ((int) id < (int) &GameModeTextIDs[3]);
 	text->SetText(-1, 0, 0);
 
 	text = m_texts[9];

@@ -5,7 +5,7 @@
 #include <mmsystem.h>
 
 // Wrapper around the WINMM multimedia timer and a few named-mutex helpers (0x4f4a00 - 0x4f4c30).
-// The only instance is g_unk0x6e4e64; g_unk0x6e4e6c points at it while it is started. The
+// The only instance is g_timer; g_pTimer points at it while it is started. The
 // callers are the control-interface polling thread at 0x4b9500 / 0x4b9560 ("ATDControlInterfacePollMutex").
 // The class name is a guess.
 // SIZE 0x04
@@ -27,7 +27,7 @@ public:
 	UINT m_period; // 0x00 timer resolution passed to timeBeginPeriod, 0 when not started
 };
 
-extern cMMTimer g_unk0x6e4e64;
-extern cMMTimer* g_unk0x6e4e6c;
+extern cMMTimer g_timer;
+extern cMMTimer* g_pTimer;
 
 #endif // MMTIMER_H

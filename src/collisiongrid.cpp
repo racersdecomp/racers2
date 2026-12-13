@@ -11,32 +11,32 @@
 // identifier hash buckets ascend (rule D10); the GLOBAL annotations carry the real addresses.
 // Bodies already handed to the callback by RayIntersect's grid walk.
 // GLOBAL: LEGORACERS2 0x6fd5bc
-cCollisionObject* g_unk0x6fd5bc46[0x80];
+cCollisionObject* Statics[0x80];
 
 // GLOBAL: LEGORACERS2 0x6fd7bc
-const Vector* g_unk0x6fd7bcnz;
+const Vector* pRayDir;
 
 // GLOBAL: LEGORACERS2 0x6fd7c0
-int g_unk0x6fd7c00a;
+int Occluded;
 
 // Entry indices already seen by Intersect.
 // GLOBAL: LEGORACERS2 0x6fd7c4
-int g_unk0x6fd7c40w[0x200];
+int ObjectsTested[0x200];
 
 // GLOBAL: LEGORACERS2 0x6fdfc4
-const Vector* g_unk0x6fdfc49y;
+const Vector* pRayPos;
 
 // GLOBAL: LEGORACERS2 0x6fdfcc
-void* g_unk0x6fdfcc0;
+void* pCollInfo;
 
 // GLOBAL: LEGORACERS2 0x6fdfd0
-scPartitionerStatic* g_unk0x6fdfd00v;
+scPartitionerStatic* pPartitionerTested;
 
 // GLOBAL: LEGORACERS2 0x54c100
-cCollisionObject** g_unk0x54c100 = g_unk0x6fd5bc46;
+cCollisionObject** pLastStatic = Statics;
 
 // GLOBAL: LEGORACERS2 0x54c104
-cCollisionObject** g_unk0x54c104 = g_unk0x6fd5bc46 + 0x80;
+cCollisionObject** pMaxStatics = Statics + 0x80;
 
 // FUNCTION: LEGORACERS2 0x5084b0
 sGridCell::sGridCell()
@@ -100,7 +100,7 @@ void scPartitionerStatic::Intersect(scPartitionerInfo* p_entry)
 			for (scNodePtr* node = GetVoxel(x, z)->m_head; node; node = node->m_next) {
 				scPartitionerInfo* other = (scPartitionerInfo*) node->m_data;
 				int index = other->m_index;
-				int* slot = g_unk0x6fd7c40w;
+				int* slot = ObjectsTested;
 				int i = seen;
 
 				while (i > 0 && *slot != index) {
@@ -205,13 +205,13 @@ void scPartitionerStatic::Intersect(scPartitionerMobile* p_broadPhase)
 // FUNCTION: LEGORACERS2 0x5088f0
 int scPartitionerStatic::RayIntersect(scPartitionerInfo* p_unused, const Vector* p_from, const Vector* p_to, void* p_c)
 {
-	g_unk0x6fdfd00v = this;
-	g_unk0x6fdfc49y = p_from;
-	g_unk0x6fd7bcnz = p_to;
-	g_unk0x6fdfcc0 = p_c;
-	g_unk0x6fd7c00a = 0;
-	g_unk0x54c100 = g_unk0x6fd5bc46;
-	g_unk0x54c104 = g_unk0x6fd5bc46 + 0x80;
+	pPartitionerTested = this;
+	pRayPos = p_from;
+	pRayDir = p_to;
+	pCollInfo = p_c;
+	Occluded = 0;
+	pLastStatic = Statics;
+	pMaxStatics = Statics + 0x80;
 
 	FUN_004f8da0(
 		p_from->m_x,
@@ -227,7 +227,7 @@ int scPartitionerStatic::RayIntersect(scPartitionerInfo* p_unused, const Vector*
 		ProcessRayVoxel
 	);
 
-	return g_unk0x6fd7c00a;
+	return Occluded;
 }
 
 inline cCollisionObject** FindBody(cCollisionObject** p_begin, cCollisionObject** p_end, cCollisionObject* p_body)
@@ -244,22 +244,22 @@ inline cCollisionObject** FindBody(cCollisionObject** p_begin, cCollisionObject*
 // FUNCTION: LEGORACERS2 0x508970
 int ProcessRayVoxel(int p_x, int p_z)
 {
-	for (scNodePtr* node = g_unk0x6fdfd00v->GetVoxel(p_x, p_z)->m_head; node; node = node->m_next) {
+	for (scNodePtr* node = pPartitionerTested->GetVoxel(p_x, p_z)->m_head; node; node = node->m_next) {
 		cCollisionObject* body = ((scPartitionerInfo*) node->m_data)->m_body;
 
-		if (FindBody(g_unk0x6fd5bc46, g_unk0x54c100, body)) {
+		if (FindBody(Statics, pLastStatic, body)) {
 			continue;
 		}
 
-		if (g_unk0x54c100 == g_unk0x54c104) {
+		if (pLastStatic == pMaxStatics) {
 			return 0;
 		}
 
-		*g_unk0x54c100 = body;
-		g_unk0x54c100++;
+		*pLastStatic = body;
+		pLastStatic++;
 
-		if (body->RayIntersect(*((const Vector*) g_unk0x6fdfc49y), *((const Vector*) g_unk0x6fd7bcnz), *((sUnk0x4d81b0*) g_unk0x6fdfcc0))) {
-			g_unk0x6fd7c00a = 1;
+		if (body->RayIntersect(*((const Vector*) pRayPos), *((const Vector*) pRayDir), *((sUnk0x4d81b0*) pCollInfo))) {
+			Occluded = 1;
 		}
 	}
 
@@ -324,12 +324,12 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 		}
 	}
 	else {
-		pDebugStaticObject = m_a;
+		DebugStaticObject = m_a;
 		pDebugMobileObject = m_b;
 		pDebugStaticPhysics = &m_a->m_placement;
 		pDebugMobilePhysics = &m_b->m_placement;
 		int result = shapeA->Intersect(shapeB);
-		pDebugStaticObject = 0;
+		DebugStaticObject = 0;
 		pDebugMobileObject = 0;
 
 		if (!result) {
@@ -389,7 +389,7 @@ scPhysics* pDebugStaticPhysics;
 scPhysics* pDebugMobilePhysics;
 
 // GLOBAL: LEGORACERS2 0x6ff03c
-cCollisionObject* pDebugStaticObject;
+cCollisionObject* DebugStaticObject;
 
 // GLOBAL: LEGORACERS2 0x6ff040
 cCollisionObject* pDebugMobileObject;

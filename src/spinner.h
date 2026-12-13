@@ -43,7 +43,7 @@ public:
 	Vector m_basePos; // 0x84
 };
 
-// Factory registered as "cSpinner" (g_unk0x67bb40).
+// Factory registered as "cSpinner" (gRegisterSpinner).
 // VTABLE: LEGORACERS2 0x536b84
 class cRegisterSpinner : public cObjectFactory {
 public:

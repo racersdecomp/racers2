@@ -20,10 +20,11 @@ void cSoundStereo::DestroyBuffer(IDirectSoundBuffer** p_buf)
 // GLOBAL: LEGORACERS2 0x6e47f4
 static cPS2SoundInterface* s_sound;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e47f8
-static float s_unk0x6e47f8;
+static float s_volumeScale;
 
-// original hand-written asm: the dot product with the sum started from s_unk0x6e47f8 (0x4f0730's three dots;
+// original hand-written asm: the dot product with the sum started from s_volumeScale (0x4f0730's three dots;
 // the pointer parameters and the result live in the caller's frame, which is why 0x4f0730 has an ebp frame).
 static inline float Dot(const Vector* p_a, const Vector* p_b)
 {
@@ -31,7 +32,7 @@ static inline float Dot(const Vector* p_a, const Vector* p_b)
 	__asm {
 		mov ecx, p_a
 		mov edx, p_b
-		fld s_unk0x6e47f8
+		fld s_volumeScale
 		fld dword ptr [ecx]
 		fmul dword ptr [edx]
 		fld dword ptr [ecx + 4]

@@ -86,7 +86,7 @@ void cTerrain2::InitialiseObject()
 	if (!m_flags.GetMemAlloced()) {
 		sFileName path;
 		char name[0x80];
-		m_pRenderObject = new cRenderTerrain(this, g_unk0x553888);
+		m_pRenderObject = new cRenderTerrain(this, g_emptyName);
 
 		m_unk0x4a0c = gpRenderer->LoadMaterial(m_material, 1);
 		m_unk0x4a08 = new cRenderGroup;

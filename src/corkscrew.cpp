@@ -19,8 +19,8 @@
 
 // Unit 0x483530 - 0x485a10. 0x483530 / 0x483540 is the 2 pi initialiser pair (maths.h). The jmp
 // thunk + initialiser pairs 0x483550 / 0x483560 (NoName), 0x483570 / 0x483580,
-// 0x4835a0 / 0x4835b0, 0x4835d0 / 0x4835e0 (g_unk0x573a80), 0x4836d0 / 0x4836e0 (g_unk0x573eb8) and
-// 0x483870 / 0x483880 (g_unk0x573fb0) belong to the globals below (compiler-generated, not
+// 0x4835a0 / 0x4835b0, 0x4835d0 / 0x4835e0 (MyInitSpinnerCO), 0x4836d0 / 0x4836e0 (MyInitDrillTipGM) and
+// 0x483870 / 0x483880 (DefaultLWCorkScrewInit) belong to the globals below (compiler-generated, not
 // annotated). The empty functions 0x484530 - 0x4845a0 are the atexit destructors of the function
 // statics of 0x483b20 (shared empty ret; not annotated).
 
@@ -39,19 +39,19 @@ const float cWeaponCorkScrew::m_CorkFireTime = 0.0f;
 
 // Static description of the spinner that rides along (0x573a80).
 // GLOBAL: LEGORACERS2 0x573a80
-sSpinnerDescInit g_unk0x573a80 = sSpinnerDescInit(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+sSpinnerDescInit MyInitSpinnerCO = sSpinnerDescInit(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 	Vector(0.0f, 0.0f, 1.0f), 600.0f, Vector(0.0f, 0.0f, 0.0f), 0.0f, 0.0f, 0.0f);
 
 // Static description of the drill model (0x573eb8).
 // GLOBAL: LEGORACERS2 0x573eb8
-sInitGeneralMobile g_unk0x573eb8 = sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+sInitGeneralMobile MyInitDrillTipGM = sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 2.67f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.0f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sDescFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_drill.md2"), 0, 0, 0);
 
 // The description the weapon pool creates the corkscrews from (0x573fb0).
 // GLOBAL: LEGORACERS2 0x573fb0
-sInitGeneralMobile g_unk0x573fb0 = sWeaponDescInit(sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+sInitGeneralMobile DefaultLWCorkScrewInit = sWeaponDescInit(sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.0f, 1.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_rocket.md2"), 0), "Weapon slizer");
@@ -75,12 +75,12 @@ cWeaponCorkScrew::~cWeaponCorkScrew()
 void cWeaponCorkScrew::InitialiseObject()
 {
 	// The drill and the spinner are named after the weapon.
-	strcpy(g_unk0x573eb8.m_head.m_parentName.m_name, m_name.m_name);
-	strcpy(g_unk0x573eb8.m_head.m_name.m_name, m_name.m_name);
-	strcat(g_unk0x573eb8.m_head.m_name.m_name, "Drill");
-	strcpy(g_unk0x573a80.m_head.m_parentName.m_name, g_unk0x573eb8.m_head.m_name.m_name);
-	strcpy(g_unk0x573a80.m_head.m_name.m_name, g_unk0x573eb8.m_head.m_name.m_name);
-	strcat(g_unk0x573a80.m_head.m_name.m_name, "SPN");
+	strcpy(MyInitDrillTipGM.m_head.m_parentName.m_name, m_name.m_name);
+	strcpy(MyInitDrillTipGM.m_head.m_name.m_name, m_name.m_name);
+	strcat(MyInitDrillTipGM.m_head.m_name.m_name, "Drill");
+	strcpy(MyInitSpinnerCO.m_head.m_parentName.m_name, MyInitDrillTipGM.m_head.m_name.m_name);
+	strcpy(MyInitSpinnerCO.m_head.m_name.m_name, MyInitDrillTipGM.m_head.m_name.m_name);
+	strcat(MyInitSpinnerCO.m_head.m_name.m_name, "SPN");
 
 	if (!(m_flags.GetMemAlloced())) {
 		cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
@@ -127,10 +127,10 @@ void cWeaponCorkScrew::InitialiseObject()
 		m_unk0x5ac[3]->SetFlags(0x5c0);
 		m_unk0x5ac[3]->StopSound();
 
-		m_unk0x1f4 = new cGeneralMobile(12, (sGeneralMobileDesc*) &g_unk0x573eb8);
+		m_unk0x1f4 = new cGeneralMobile(12, (sGeneralMobileDesc*) &MyInitDrillTipGM);
 		m_unk0x1f4->m_flags.SetNoAutoDelete(1);
 
-		m_unk0x1f8 = new cSpinner((sObjectDesc*) &g_unk0x573a80);
+		m_unk0x1f8 = new cSpinner((sObjectDesc*) &MyInitSpinnerCO);
 		m_unk0x1f8->m_flags.SetNoAutoDelete(1);
 
 		if (m_unk0x218[0] == -1) {

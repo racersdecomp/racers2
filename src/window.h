@@ -51,7 +51,7 @@ struct sUnk0x67a4a0 {
 	int m_destroyRequested; // 0x60 set by game code: WinMain destroys the window
 };
 
-extern sUnk0x67a4a0 g_unk0x67a4a0;
+extern sUnk0x67a4a0 g_appState;
 
 HWND FUN_004ee6d0();
 

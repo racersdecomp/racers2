@@ -134,7 +134,7 @@ int FirstCarsPerWorld[5] = { 0, 7, 16, 23, 31 };
 
 
 // GLOBAL: LEGORACERS2 0x53ee5c
-int g_unk0x53ee5c[2] = {15, 37};
+int UnlockableCars[2] = {15, 37};
 
 // PS2: NumUnlockableCars (4 B, Secondaries.cpp) at 0x53ee64, then DefaultNumberOfLapsPerTrack (100 B, Secondaries.cpp)
 // at 0x53ee68 (ps2db objs; the 100 bytes match the PS2 object uniquely).
@@ -165,8 +165,9 @@ struct sGfHalves {
 	float m_b;
 };
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x561b30
-static sGfHalves g_unkHalves;
+static sGfHalves g_messageBoxPos;
 
 // GLOBAL: LEGORACERS2 0x561b60
 sGfSaveBuf LoadSaveDataBuffer;
@@ -244,7 +245,7 @@ void cSecondaryManager::InitialiseObject()
 	m_pMouseControl = new cGfObj7c;
 	m_pMouseControl->Initialise();
 
-	sInitCObject camHead(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
+	sInitCObject camHead(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 	sGmCameraDesc desc(camHead, cRect(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
 	m_pCamera = new cCamera((sCameraDesc*) &desc);
 	m_pCamera->InitialiseObject();
@@ -883,7 +884,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 			message = m_loadSaveSuccess ? 0x118 : 0x119;
 		}
 
-		m_pMessageBox->Begin(message, *((sVec2*) &g_unkHalves), 0.8f);
+		m_pMessageBox->Begin(message, *((sVec2*) &g_messageBoxPos), 0.8f);
 		break;
 	}
 	}
@@ -1602,7 +1603,7 @@ void cSecondaryManager::StartCarBuilder(int p_player, int p_b)
 // FUNCTION: LEGORACERS2 0x429790
 void cSecondaryManager::SetVideoToPlay(const char* p_name)
 {
-	char* base = g_unk0x553888;
+	char* base = g_emptyName;
 	GfSave()->GetLR2DirectoryPath(&base, 0);
 	sprintf(m_videoName.m_name, "%s%s", base, p_name);
 }
@@ -1612,7 +1613,7 @@ void cSecondaryManager::SetVideoToPlay(const char* p_name)
 // Four floats set in the body of an inline constructor (the original's temporaries: one stack slot
 // per argument, like sQuatC / Vector).
 
-// The directional lights' description: the header (the original copies g_unk0x67a418 into a
+// The directional lights' description: the header (the original copies g_patchInit into a
 // header local first and that into the description) and what cLight and
 // cDirectionalLight read at 0x34 / 0x64 (sLightDesc layout; 0x70 bytes on the stack).
 struct sGfLightDesc {
@@ -1669,7 +1670,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	progress->Update(0);
 
 	// The three cameras.
-	sInitCObject camHead(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
+	sInitCObject camHead(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 	sGmCameraDesc desc(camHead, cRect(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
 	for (i = 0; i < 3; i++) {
 		m_pCamera3D[i] = new cCamera((sCameraDesc*) &desc);
@@ -1693,14 +1694,14 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	progress->Update(0);
 
 	// The ambient light.
-	sInitAmbientLight ambient(String24("NoName"), String24(g_unk0x553888), cRGBA(0x96, 0x96, 0x96, 0xff));
+	sInitAmbientLight ambient(String24("NoName"), String24(g_emptyName), cRGBA(0x96, 0x96, 0x96, 0xff));
 	m_pAmbLight = new cAmbientLight((sObjectDesc*) &ambient);
 	m_pAmbLight->InitialiseObject();
 
 	// The three directional lights. REAL BUG fixed (L1b): the colours were given in the order of the
 	// two-argument constructor (sLightInit), which swapped cLight's 0x10 and 0x20 colours against the
 	// original; the original builds an sLightDesc-shaped block and uses the one-argument constructor.
-	sInitCObject head = g_unk0x67a418;
+	sInitCObject head = g_patchInit;
 	sGfLightDesc lightDesc(head, sColour(0.5f, 0.5f, 0.5f, 1.0f), sColour(1.0f, 1.0f, 1.0f, 1.0f),
 		sColour(0.5f, 0.5f, 0.5f, 1.0f), Vector(0.0f, -1.0f, 0.0f));
 	for (i = 0; i < 3; i++) {
@@ -1713,7 +1714,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	progress->Update(0);
 
 	// The car builder's brick list.
-	sFileName empty(g_unk0x553888);
+	sFileName empty(g_emptyName);
 	sFileName* nameD = &empty;
 	sFileName* nameC;
 	if (p_world < 0) {
@@ -1734,7 +1735,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 		}
 	}
 
-	sInitLegoUniqueBlocks bricks(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)));
+	sInitLegoUniqueBlocks bricks(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)));
 	*(sFileName*) bricks.m_name0x60 = UniqueBrickNamesFile;
 	*(sFileName*) bricks.m_name0xe0 = *nameC;
 	*(sFileName*) bricks.m_name0x160 = *nameD;
@@ -2003,7 +2004,7 @@ cLegoRacer* cSecondaryManager::InformRaceHasFinished()
 // FUNCTION: LEGORACERS2 0x42a860
 void cSecondaryManager::RequestExitGame()
 {
-	g_unk0x67a4a0.m_destroyRequested = 1;
+	g_appState.m_destroyRequested = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x42a870

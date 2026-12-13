@@ -30,7 +30,7 @@ cObjectFactory* g_unk0x547358 = &g_boulderSpitterFactory;
 
 // FUNCTION: LEGORACERS2 0x46f740
 cBoulderSpitter::cBoulderSpitter(sObjectDesc* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_desc2(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), "NoName", g_unk0x553888)
+	: cObject(tGeneral, p_desc, 0), m_desc2(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), "NoName", g_emptyName)
 {
 	m_desc2 = *(sObjectDescMember*) p_desc;
 }

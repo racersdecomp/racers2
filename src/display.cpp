@@ -451,8 +451,9 @@ void cDisplay::CalculateMatrices()
 	}
 }
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x653078
-HRESULT g_unk0x653078;
+HRESULT g_createDeviceResult;
 
 // GLOBAL: LEGORACERS2 0x65307c
 sDisplayOptions* gpDisplayChars;
@@ -568,7 +569,7 @@ int cDisplay::Init()
 
 	gpDisplayChars = new sDisplayOptions;
 
-	strcpy(g_unk0x67a4a0.m_title, cApplication::GetApp()->GetAppName());
+	strcpy(g_appState.m_title, cApplication::GetApp()->GetAppName());
 
 	if (FUN_004b4a60("/width")) {
 		width = FUN_004b4b30("/width");
@@ -605,7 +606,7 @@ int cDisplay::Init()
 
 	m_vbUsage = gpDisplayChars->m_writeOnlyVBs == 1 ? D3DUSAGE_WRITEONLY : 0;
 
-	FUN_004b46c0(g_unk0x67a4a0.m_wndProc);
+	FUN_004b46c0(g_appState.m_wndProc);
 	if (windowed == 0) {
 		ShowCursor(FALSE);
 	}
@@ -649,7 +650,7 @@ int cDisplay::Init()
 			hz = displayMode.RefreshRate;
 			FindMode(&width, &height, &bpp, &hz);
 
-			GetClientRect(g_unk0x67a4a0.m_view, &clientRect);
+			GetClientRect(g_appState.m_view, &clientRect);
 			m_mode.Width = clientRect.right;
 			m_mode.Height = clientRect.bottom;
 			if (!cApplication::GetApp()->IsEditor()) {
@@ -685,7 +686,7 @@ int cDisplay::Init()
 		ZERO_MEMORY(&m_presentParams, 0x34, zeroPresent);
 		m_presentParams.Windowed = windowed;
 		m_presentParams.EnableAutoDepthStencil = TRUE;
-		m_presentParams.hDeviceWindow = g_unk0x67a4a0.m_view;
+		m_presentParams.hDeviceWindow = g_appState.m_view;
 		m_presentParams.SwapEffect = D3DSWAPEFFECT_DISCARD;
 		m_presentParams.MultiSampleType = D3DMULTISAMPLE_NONE;
 		m_presentParams.BackBufferWidth = m_mode.Width;
@@ -696,9 +697,9 @@ int cDisplay::Init()
 		if (windowed == 1) {
 			m_fullscreen = 0;
 			m_presentParams.BackBufferCount = 1;
-			g_unk0x653078 = m_d3d->CreateDevice(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, g_unk0x67a4a0.m_view, m_behaviorFlags,
+			g_createDeviceResult = m_d3d->CreateDevice(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, g_appState.m_view, m_behaviorFlags,
 												&m_presentParams, &m_device);
-			if (g_unk0x653078 != 0) {
+			if (g_createDeviceResult != 0) {
 				return 0;
 			}
 		}
@@ -730,9 +731,9 @@ int cDisplay::Init()
 				m_presentParams.BackBufferCount = 1;
 			}
 
-			g_unk0x653078 = m_d3d->CreateDevice(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, g_unk0x67a4a0.m_view, m_behaviorFlags,
+			g_createDeviceResult = m_d3d->CreateDevice(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, g_appState.m_view, m_behaviorFlags,
 												&m_presentParams, &m_device);
-			if (g_unk0x653078 != 0) {
+			if (g_createDeviceResult != 0) {
 				// Fall back to 640x480x16.
 				width = 0x280;
 				height = 0x1e0;
@@ -744,9 +745,9 @@ int cDisplay::Init()
 				m_presentParams.BackBufferWidth = m_mode.Width;
 				m_presentParams.BackBufferHeight = m_mode.Height;
 				m_presentParams.BackBufferFormat = m_mode.Format;
-				g_unk0x653078 = m_d3d->CreateDevice(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, g_unk0x67a4a0.m_view,
+				g_createDeviceResult = m_d3d->CreateDevice(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, g_appState.m_view,
 													m_behaviorFlags, &m_presentParams, &m_device);
-				if (g_unk0x653078 != 0) {
+				if (g_createDeviceResult != 0) {
 					return 0;
 				}
 			}
@@ -795,7 +796,7 @@ int cDisplay::Init()
 		// A 4x4 white texture (the texture of the empty name).
 		int pixels[16];
 		cBitmap source;
-		m_unk0x22cd8 = LoadTexture(g_unk0x553888, 0, -1, 0, 1);
+		m_unk0x22cd8 = LoadTexture(g_emptyName, 0, -1, 0, 1);
 		CreateTexture(1, m_unk0x22cd8, 4, 4, 1, &created, 0);
 		source.m_flagBits &= 0xfe00;
 		source.m_kind = 1;
@@ -1011,10 +1012,10 @@ int cDisplay::EnumAdapters()
 		FILL_MEMORY(&caps, 0, 0xd4, fillCaps);
 		FILL_MEMORY(&id, 0, 0x42c, fillId);
 
-		g_unk0x653078 = m_d3d->GetDeviceCaps(i, D3DDEVTYPE_HAL, &caps);
-		if (g_unk0x653078 == D3D_OK) {
-			g_unk0x653078 = m_d3d->GetAdapterIdentifier(i, D3DENUM_NO_WHQL_LEVEL, &id);
-			if (g_unk0x653078 == D3D_OK) {
+		g_createDeviceResult = m_d3d->GetDeviceCaps(i, D3DDEVTYPE_HAL, &caps);
+		if (g_createDeviceResult == D3D_OK) {
+			g_createDeviceResult = m_d3d->GetAdapterIdentifier(i, D3DENUM_NO_WHQL_LEVEL, &id);
+			if (g_createDeviceResult == D3D_OK) {
 				sAdapterInfo* info = &m_adapters[m_numAdapters];
 				if (m_numAdapters < 10 && caps.DeviceType == D3DDEVTYPE_HAL &&
 					(caps.DevCaps & D3DDEVCAPS_HWRASTERIZATION) && (caps.DevCaps & D3DDEVCAPS_DRAWPRIMTLVERTEX) &&
@@ -1370,7 +1371,7 @@ void cDisplay::SetCurrentViewport(int p_index)
 {
 	sViewportSlot* slot = &m_unk0x24360[p_index];
 
-	g_unk0x653078 = m_device->SetViewport(&slot->m_viewport);
+	g_createDeviceResult = m_device->SetViewport(&slot->m_viewport);
 	m_unk0x24524 = p_index;
 	FUN_004ae480((int*) &slot->m_viewport);
 }
@@ -1637,7 +1638,7 @@ int cDisplay::FUN_004aeaf0(IDirect3DSurface8* p_surface)
 // FUNCTION: LEGORACERS2 0x4aeb10
 int cDisplay::FUN_004aeb10(D3DSURFACE_DESC* p_desc, IDirect3DSurface8* p_surface)
 {
-	g_unk0x653078 = p_surface->GetDesc(p_desc);
+	g_createDeviceResult = p_surface->GetDesc(p_desc);
 	return 1;
 }
 

@@ -49,7 +49,7 @@ int g_unk0x5423bc = 4;
 
 // Number of bricks made so far (the brick names are "LegoBrick%d").
 // GLOBAL: LEGORACERS2 0x56d2e8
-int g_unk0x56d2e8;
+int BrickID;
 
 // GLOBAL: LEGORACERS2 0x56d100
 cDetachedBricksManager gDetachedBricksManager;
@@ -129,7 +129,7 @@ void cCarBrickManager::InitialiseObject()
 	gDetachedBricksManager.FUN_0043eac0();
 
 	static sBrickDesc s_desc(
-		sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("LegoBrick"), &String24(g_unk0x553888)), sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0), 10.0f, MatDiag(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
+		sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("LegoBrick"), &String24(g_emptyName)), sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0), 10.0f, MatDiag(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
 		this);
 
 	if (!m_flags.GetMemAlloced()) {
@@ -208,7 +208,7 @@ void cCarBrickManager::InitialiseObject()
 					char name[0x18]; // orig: 24 bytes, it shares the quaternion temporary's slot (frame 0x264)
 					s_desc.m_entry = entry;
 					s_desc.m_owner = this;
-					sprintf(name, "LegoBrick%d", g_unk0x56d2e8++);
+					sprintf(name, "LegoBrick%d", BrickID++);
 					strcpy(s_desc.m_head.m_head.m_name.m_name, name);
 					cLegoCarBrick* brick = new cLegoCarBrick(*((sGeneralMobileDesc*) &s_desc));
 					*bricks = brick;

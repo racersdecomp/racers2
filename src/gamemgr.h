@@ -218,7 +218,7 @@ struct sGmCameraDesc {
 
 int FUN_004a4bc0(const char* p_path); // file.cpp
 
-extern char g_unk0x5542f4[0x100];
+extern char g_registryPath[0x100];
 extern char LocalisationFileExtensions[9][4];
 
 extern sFileName LocalisationFileRootName;

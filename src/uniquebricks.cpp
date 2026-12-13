@@ -14,7 +14,7 @@
 
 // Brick categories: the name of the directory a model is in.
 // GLOBAL: LEGORACERS2 0x53e24c
-char g_brickCategories[6][0x18] = {"CHASSIS", "SQUARE", "SLOPED", "WEIRD", "WINDOW", "TRIM"};
+char gBrickDirNames[6][0x18] = {"CHASSIS", "SQUARE", "SLOPED", "WEIRD", "WINDOW", "TRIM"};
 
 // GLOBAL: LEGORACERS2 0x5538c8
 sFileName UniqueBrickNamesFile = sFileName("game data\\objects\\bricks\\UniqueBricks.txt");
@@ -129,7 +129,7 @@ int cLegoUniqueBlocks::ParseUniqueBricksLine(char** p_cursor, char* p_end, sBric
 		p_out->m_category = -1;
 
 		for (int k = 0; k < 6; k++) {
-			if (!strcmp(g_brickDirectory, g_brickCategories[k])) {
+			if (!strcmp(g_brickDirectory, gBrickDirNames[k])) {
 				p_out->m_category = k;
 				break;
 			}

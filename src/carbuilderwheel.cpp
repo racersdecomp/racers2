@@ -11,7 +11,7 @@
 cLegoBrickObject* cLegoBrickUtils::CreateALegoBrick()
 {
 	sObjectDescModel desc = (sObjectDescModel&) sInitGeneralStatic(
-		sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+		sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 		sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0),
 		"game data\\Arctic\\Objects\\Models\\cwheel.md2"
 	);

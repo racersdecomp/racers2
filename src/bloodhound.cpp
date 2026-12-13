@@ -62,7 +62,7 @@ sBhStaticColour cWeaponBloodhound::m_EngineColour = sBhStaticColour(0xfff88328);
 
 // Description of the weapon object ("Weapon slizer": the name was copied from the slizer disk's).
 // GLOBAL: LEGORACERS2 0x573580
-sWeaponDescInit g_unk0x573580 = sWeaponDescInit(sInitGeneralMobile(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+sWeaponDescInit DefaultLWBloodhoundInit = sWeaponDescInit(sInitGeneralMobile(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\bloodhound\\models\\bloodhound_weapon.md2"), 0), "Weapon slizer");

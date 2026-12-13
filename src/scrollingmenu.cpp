@@ -113,23 +113,23 @@ const Vector IconObjectCentrePos(100.0f, -100.0f, 0.0f);
 
 // 0x460590 / 0x4605a0
 // GLOBAL: LEGORACERS2 0x570cd8
-const Vector g_unk0x570cd8 = Vector(-6.25f, 5.0f, 0.0f);
+const Vector IconObjectCamOffset = Vector(-6.25f, 5.0f, 0.0f);
 
 // 0x4605c0 / 0x4605d0
 // GLOBAL: LEGORACERS2 0x570c98
-const Vector g_unk0x570c98(0.0f, 0.0f, 0.0f);
+const Vector IconObjectCamTargetOffset(0.0f, 0.0f, 0.0f);
 
 // 0x4605f0 / 0x460600
 // GLOBAL: LEGORACERS2 0x570c70
-const Vector g_unk0x570c70(0.0f, 1.0f, 0.0f);
+const Vector IconObjectCamUpDir(0.0f, 1.0f, 0.0f);
 
 // 0x460620 / 0x460630
 // GLOBAL: LEGORACERS2 0x570c88
-const sVec2 g_unk0x570c88(0.0f, 0.13f);
+const sVec2 IconObjectCamViewPortPos(0.0f, 0.13f);
 
 // 0x460650 / 0x460660
 // GLOBAL: LEGORACERS2 0x570c58
-const sVec2 g_unk0x570c58(1.0f, 0.12f);
+const sVec2 IconObjectCamViewPortSize(1.0f, 0.12f);
 
 // The next three initialisers (0x462120 / 0x462130, 0x462150 / 0x462160, 0x462180 / 0x462190)
 // are in the middle of the unit; they are defined further down.
@@ -508,10 +508,10 @@ void cScrollingMenu::SetUpCamera()
 	sDisplayOptions* options = gpDisplayChars;
 	float width = (float) options->m_width;
 	float height = (float) options->m_height;
-	int y0 = FloatToInt(g_unk0x570c58.m_y * height);
-	int x1 = FloatToInt(g_unk0x570c58.m_x * width);
-	int y1 = FloatToInt(g_unk0x570c88.m_y * height);
-	int x0 = FloatToInt(g_unk0x570c88.m_x * width);
+	int y0 = FloatToInt(IconObjectCamViewPortSize.m_y * height);
+	int x1 = FloatToInt(IconObjectCamViewPortSize.m_x * width);
+	int y1 = FloatToInt(IconObjectCamViewPortPos.m_y * height);
+	int x0 = FloatToInt(IconObjectCamViewPortPos.m_x * width);
 
 	m_camera->SetDimensions(cRect(x0, y1, x1, y0));
 
@@ -522,8 +522,8 @@ void cScrollingMenu::SetUpCamera()
 	Vector target = IconObjectCentrePos;
 	Vector position = IconObjectCentrePos;
 
-	target += g_unk0x570cd8;
-	m_camera->PointAtThereFromHere(target, position, g_unk0x570c70);
+	target += IconObjectCamOffset;
+	m_camera->PointAtThereFromHere(target, position, IconObjectCamUpDir);
 }
 
 // FUNCTION: LEGORACERS2 0x461110
@@ -1192,7 +1192,7 @@ void cScrollingMenu::InitIconObjects()
 {
 	if (m_hasObjects) {
 		sPlacementDesc placement(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0);
-		sInitGeneralStatic desc(sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)), placement,
+		sInitGeneralStatic desc(sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), placement,
 			sFileName("Game Data\\Objects\\bricks\\square\\1X1 red.MD2"));
 
 		cObject** object = m_objects;

@@ -9,7 +9,7 @@
 #include <string.h>
 
 // Unit 0x45b1d0 - 0x45b890. Static initialisers in order: 2 pi (0x45b1d0/0x45b1e0), the camera
-// factory (0x45b1f0/0x45b200), the target factory (0x45b250/0x45b260) and g_unk0x56f888
+// factory (0x45b1f0/0x45b200), the target factory (0x45b250/0x45b260) and gNULLCamera
 // (0x45b850..0x45b880: constructor wrapper, atexit registration and destructor wrapper).
 
 // GLOBAL: LEGORACERS2 0x5322e8
@@ -199,12 +199,12 @@ struct sCinematicNullDesc {
 
 // FUNCTION: LEGORACERS2 0x45b780
 cCinematicNullCamera::cCinematicNullCamera()
-	: cCinematicCamera(sCinematicNullDesc(String24("NoName"), String24(g_unk0x553888)).Get())
+	: cCinematicCamera(sCinematicNullDesc(String24("NoName"), String24(g_emptyName)).Get())
 {
 }
 
 // GLOBAL: LEGORACERS2 0x56f888
-cCinematicNullCamera g_unk0x56f888;
+cCinematicNullCamera gNULLCamera;
 
 // GLOBAL: LEGORACERS2 0x5435c4
-void* gpNULLCamera = &g_unk0x56f888;
+void* gpNULLCamera = &gNULLCamera;

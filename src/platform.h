@@ -11,6 +11,6 @@ void FUN_004e7b80();                                            // int 3
 void* FUN_004e7b90(unsigned int p_size, unsigned int p_align); // GlobalAlloc, aligned
 
 extern unsigned short g_fpuControlWord;
-extern int g_unk0x6843b0;
+extern int g_messageBoxOk;
 
 #endif // PLATFORM_H

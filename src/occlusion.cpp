@@ -33,27 +33,28 @@ cOcclusionDeterminer* cOcclusionDeterminer::pOcclusionDeter;
 
 // State shared between the member functions and the grid callbacks.
 // GLOBAL: LEGORACERS2 0x67b854
-cOcclusionDeterminer* g_unk0x67b854;
+cOcclusionDeterminer* gpOccluder;
 // GLOBAL: LEGORACERS2 0x67b858
 cTerrain2* gpTerrain;
 // GLOBAL: LEGORACERS2 0x67b85c
-int g_unk0x67b85c;
+int gExitCluster;
 // GLOBAL: LEGORACERS2 0x67ba6c
 int gNumInvisibleGrids;
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67ba68
-int g_unk0x67ba68;
+int gRayOccluded;
 // GLOBAL: LEGORACERS2 0x67ba70
 float gMaxGridHeight;
 // GLOBAL: LEGORACERS2 0x67bae0
-float* g_unk0x67bae0;
+float* pRayStart;
 // GLOBAL: LEGORACERS2 0x67b864
-float* g_unk0x67b864;
+float* pOcclusionDistance;
 // GLOBAL: LEGORACERS2 0x67b84c
-float* g_unk0x67b84c;
+float* pOcclusionPosition;
 // GLOBAL: LEGORACERS2 0x67b848
-float* g_unk0x67b848;
+float* pOcclusionNormal;
 // GLOBAL: LEGORACERS2 0x67b868
-sOcclusionGrid g_unk0x67b868[0x20];
+sOcclusionGrid gInvisibleGrids[0x20];
 
 // 8 corners of a box, the function-local static of CompareGridToFrustum (its empty destructor is
 // registered with atexit: 0x4d4690).
@@ -476,11 +477,11 @@ int cOcclusionDeterminer::GetGridCluster(int p_x, int p_y)
 // FUNCTION: LEGORACERS2 0x4d3e60
 int __cdecl ExitGridCheck(int p_x, int p_y)
 {
-	int shift = g_unk0x67b854->m_unk0xf4;
-	cTerrain2* terrain = g_unk0x67b854->m_terrain;
+	int shift = gpOccluder->m_unk0xf4;
+	cTerrain2* terrain = gpOccluder->m_terrain;
 	sTerrainTile* tile = terrain->GetGridInfo(p_x << shift, p_y << shift);
 	if ((TILE_TYPE(tile) & 0xfe) == 0xe) {
-		cOcclusionGridInfo* cell = &g_unk0x67b854->m_grid[0][(p_y << g_unk0x67b854->m_log2Width) + p_x];
+		cOcclusionGridInfo* cell = &gpOccluder->m_grid[0][(p_y << gpOccluder->m_log2Width) + p_x];
 		float top = cell->m_half.m_y + cell->m_centre.m_y;
 		if (gMaxGridHeight < top) {
 			gMaxGridHeight = top;
@@ -488,7 +489,7 @@ int __cdecl ExitGridCheck(int p_x, int p_y)
 		}
 	}
 	else {
-		if (g_unk0x67b854->GetGridCluster(p_x, p_y) != g_unk0x67b85c) {
+		if (gpOccluder->GetGridCluster(p_x, p_y) != gExitCluster) {
 			gMaxGridHeight = 2.1474836e+09f;
 			return 0;
 		}
@@ -503,7 +504,7 @@ void cOcclusionDeterminer::SetupVisibleGridList(const Vector& p_pos)
 	float px = m_invSizeX * p_pos.m_x;
 	float pz = m_invSizeZ * p_pos.m_z;
 	gpTerrain = m_terrain;
-	g_unk0x67b854 = this;
+	gpOccluder = this;
 	m_visibleCount = 0;
 	sOcclusionGrid* entry = m_invisible;
 	for (int i = 0; i < m_invisibleCount; i++, entry++) {
@@ -512,7 +513,7 @@ void cOcclusionDeterminer::SetupVisibleGridList(const Vector& p_pos)
 		cOcclusionGridInfo* cell = FUN_inline_Cell(0, gx, gy);
 		float top = cell->m_half.m_y + cell->m_centre.m_y;
 		if ((GetTerrainGridVisibility(gx, gy) & 4) == 0) {
-			g_unk0x67b85c = GetGridCluster(gx, gy);
+			gExitCluster = GetGridCluster(gx, gy);
 			for (int corner = 0; corner < 4; corner++) {
 				gMaxGridHeight = -2.1474836e+09f;
 				sVec2 delta;
@@ -885,13 +886,13 @@ int __cdecl InvisibleGridCheck(int p_x, int p_y)
 	if ((TILE_TYPE(tile) & 0xfe) != 0xe && gNumInvisibleGrids < 0x20) {
 		int i;
 		for (i = 0; i < gNumInvisibleGrids; i++) {
-			if (g_unk0x67b868[i].m_x == p_x && g_unk0x67b868[i].m_y == p_y) {
+			if (gInvisibleGrids[i].m_x == p_x && gInvisibleGrids[i].m_y == p_y) {
 				return 1;
 			}
 		}
-		g_unk0x67b868[gNumInvisibleGrids].m_x = p_x;
-		g_unk0x67b868[gNumInvisibleGrids].m_y = p_y;
-		g_unk0x67b868[gNumInvisibleGrids].m_group = 0;
+		gInvisibleGrids[gNumInvisibleGrids].m_x = p_x;
+		gInvisibleGrids[gNumInvisibleGrids].m_y = p_y;
+		gInvisibleGrids[gNumInvisibleGrids].m_group = 0;
 		gNumInvisibleGrids++;
 	}
 	return 1;
@@ -939,14 +940,14 @@ void cOcclusionDeterminer::CreateStaticInformation(cTerrain2& p_terrain, int p_x
 				for (i = 0; i < gNumInvisibleGrids; i++) {
 					int j;
 					for (j = 0; j < i; j++) {
-						if (abs(g_unk0x67b868[j].m_x - g_unk0x67b868[i].m_x) < 2 &&
-							abs(g_unk0x67b868[j].m_y - g_unk0x67b868[i].m_y) < 2) {
+						if (abs(gInvisibleGrids[j].m_x - gInvisibleGrids[i].m_x) < 2 &&
+							abs(gInvisibleGrids[j].m_y - gInvisibleGrids[i].m_y) < 2) {
 							break;
 						}
 					}
 
 					if (j == i) {
-						g_unk0x67b868[i].m_group = 1;
+						gInvisibleGrids[i].m_group = 1;
 						groups++;
 					}
 				}
@@ -955,8 +956,8 @@ void cOcclusionDeterminer::CreateStaticInformation(cTerrain2& p_terrain, int p_x
 			if (groups > 0) {
 				cOcclusionGridInfo* cell = &m_grid[0][(p_y2 << m_log2Width) + p_x2];
 				for (i = 0; i < gNumInvisibleGrids; i++) {
-					int gx = g_unk0x67b868[i].m_x >> m_unk0xf4;
-					int gy = g_unk0x67b868[i].m_y >> m_unk0xf4;
+					int gx = gInvisibleGrids[i].m_x >> m_unk0xf4;
+					int gy = gInvisibleGrids[i].m_y >> m_unk0xf4;
 					Vector boxB[8];
 					Vector boxG[8];
 					cOcclusionGridInfo* other = &m_grid[0][(gy << m_log2Width) + gx];
@@ -1258,7 +1259,7 @@ int __cdecl FUN_004d6050(float* p_quad, float* p_start, float* p_dir, float* p_t
 // has its ret-only initialiser (0x4d60c0 / 0x4d60d0) here, between FUN_004d6050 and
 // ProcessTerrainCell, so it is defined here.
 // GLOBAL: LEGORACERS2 0x67baf0
-Vector g_unk0x67baf0;
+Vector RayDir;
 
 // Grid callback of RayOccluded: tests the segment against the cell's terrain quad.
 // FUNCTION: LEGORACERS2 0x4d60e0
@@ -1266,9 +1267,9 @@ int __cdecl ProcessTerrainCell(int p_x, int p_y)
 {
 	Vector quad[4];
 	if (gpTerrain->GetCornerPoints(p_x, p_y, quad)) {
-		if (FUN_004d6050(&quad[0].m_x, g_unk0x67bae0, &g_unk0x67baf0.m_x, g_unk0x67b864, g_unk0x67b84c, g_unk0x67b848)) {
-			g_unk0x67ba68 = 1;
-			((Vector*) g_unk0x67b848)->Normalise();
+		if (FUN_004d6050(&quad[0].m_x, pRayStart, &RayDir.m_x, pOcclusionDistance, pOcclusionPosition, pOcclusionNormal)) {
+			gRayOccluded = 1;
+			((Vector*) pOcclusionNormal)->Normalise();
 			return 0;
 		}
 	}
@@ -1280,20 +1281,20 @@ int __cdecl ProcessTerrainCell(int p_x, int p_y)
 // FUNCTION: LEGORACERS2 0x4d6160
 int cTerrain2::RayOccluded(const Vector& p_start, const Vector& p_end, float& p_t, Vector& p_out1, Vector& p_out2)
 {
-	g_unk0x67ba68 = 0;
-	g_unk0x67bae0 = (float*) &p_start.m_x;
-	g_unk0x67baf0.m_x = p_end.m_x;
-	g_unk0x67baf0.m_y = p_end.m_y;
-	g_unk0x67baf0.m_z = p_end.m_z;
-	g_unk0x67baf0.m_x = g_unk0x67baf0.m_x - p_start.m_x;
-	g_unk0x67baf0.m_y = g_unk0x67baf0.m_y - p_start.m_y;
-	g_unk0x67baf0.m_z = g_unk0x67baf0.m_z - p_start.m_z;
-	g_unk0x67b864 = &p_t;
-	g_unk0x67b848 = &p_out2.m_x;
-	g_unk0x67b84c = &p_out1.m_x;
+	gRayOccluded = 0;
+	pRayStart = (float*) &p_start.m_x;
+	RayDir.m_x = p_end.m_x;
+	RayDir.m_y = p_end.m_y;
+	RayDir.m_z = p_end.m_z;
+	RayDir.m_x = RayDir.m_x - p_start.m_x;
+	RayDir.m_y = RayDir.m_y - p_start.m_y;
+	RayDir.m_z = RayDir.m_z - p_start.m_z;
+	pOcclusionDistance = &p_t;
+	pOcclusionNormal = &p_out2.m_x;
+	pOcclusionPosition = &p_out1.m_x;
 	gpTerrain = this;
-	float yy = g_unk0x67baf0.m_y * g_unk0x67baf0.m_y;
-	if (g_unk0x67baf0.m_x * g_unk0x67baf0.m_x + g_unk0x67baf0.m_z * g_unk0x67baf0.m_z + yy < 0.00001f) {
+	float yy = RayDir.m_y * RayDir.m_y;
+	if (RayDir.m_x * RayDir.m_x + RayDir.m_z * RayDir.m_z + yy < 0.00001f) {
 		return 0;
 	}
 	cTerrain2* terrain = this;
@@ -1302,7 +1303,7 @@ int cTerrain2::RayOccluded(const Vector& p_start, const Vector& p_end, float& p_
 	float az = p_start.m_z;
 	float ax = p_start.m_x;
 	Rasterise(ax * scaleX + TERRAIN_FLOAT(this, 0x164), az * scaleZ + TERRAIN_FLOAT(this, 0x168),
-		g_unk0x67baf0.m_x * scaleX, g_unk0x67baf0.m_z * scaleZ, TERRAIN_INT(this, 0x15c), TERRAIN_INT(this, 0x160),
+		RayDir.m_x * scaleX, RayDir.m_z * scaleZ, TERRAIN_INT(this, 0x15c), TERRAIN_INT(this, 0x160),
 		ProcessTerrainCell);
-	return g_unk0x67ba68;
+	return gRayOccluded;
 }

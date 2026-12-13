@@ -56,7 +56,7 @@ int cLegoRacer2Application::WindowProcessor(HWND p_hwnd, UINT p_msg, WPARAM p_wP
 }
 
 // GLOBAL: LEGORACERS2 0x578070
-static float g_unk0x578070;
+static float TotalTime;
 
 // FUNCTION: LEGORACERS2 0x4935b0
 cNetworkControl::cNetworkControl(sObjectDesc* p_desc)
@@ -187,7 +187,7 @@ int cNetworkControl::ConnectToServer(int p_index)
 // FUNCTION: LEGORACERS2 0x493a40
 int cNetworkControl::UpdateObject(float p_time)
 {
-	g_unk0x578070 += p_time;
+	TotalTime += p_time;
 	if (m_state == 7 && (m_mode == 1 || m_mode == 2)) {
 		gpNetworkManager->Update();
 		m_pool.UpdateTrackers();

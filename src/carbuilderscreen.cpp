@@ -191,8 +191,9 @@ sCarBuilderEntry::sCarBuilderEntry()
 }
 
 // 0x467420
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x571480
-float g_unk0x571480 = g_unk0x532908 - 0.05f;
+float g_maxModelSize = g_unk0x532908 - 0.05f;
 
 // 0x467450
 // GLOBAL: LEGORACERS2 0x5715e0
@@ -250,12 +251,14 @@ const Vector ThreeDCameraTargetOffset(0.0f, 2.0f, 0.0f);
 float CarBuilderAngleStep = g_pi * 0.2f;
 
 // 0x4676d0
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5714ac
-float g_unk0x5714ac = g_pi * 0.1f;
+float g_modelTiltAngle = g_pi * 0.1f;
 
 // 0x467700
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5715f4
-float g_unk0x5715f4 = g_pi * 4.0f;
+float g_spinSpeed = g_pi * 4.0f;
 
 // 0x467730
 // GLOBAL: LEGORACERS2 0x5715d0
@@ -328,7 +331,7 @@ void cCarBuilderManager::Initialise(cFont* p_font, int p_player)
 	LoadWheelModels();
 
 	// A named head (top-level &String24 arguments are built right to left: parent first; lint3).
-	sInitCObject head(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
+	sInitCObject head(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 	sCarBuilderDesc desc(
 		head,
 		m_unk0x00, *(Vector*) &CarBuilderCarPosition, *(sBrickCell*) &CarBuilderGridSize, *(sBrickCell*) &CarBuilderGridCentre
@@ -523,8 +526,8 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	float width0 = m_texts[0]->StringWidth;
 	float width2 = m_texts[2]->StringWidth;
 	size = (g_unk0x532908 - width2) + width0 * 0.5f;
-	if (size > g_unk0x571480) {
-		size = g_unk0x571480;
+	if (size > g_maxModelSize) {
+		size = g_maxModelSize;
 	}
 	float lower = width0 + g_unk0x53290c;
 	if (size < lower) {

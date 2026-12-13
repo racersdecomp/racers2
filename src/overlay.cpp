@@ -18,21 +18,21 @@
 
 
 // (A macro only so that reccmp's GLOBAL parser sees the variable name last on the line.)
-#define OVERLAY_MANAGER_DESC (sObjectDesc*) &sInitCObject(cObjectControl(1, 1, 0, 1, 0, 0, 0, 0, 0, 0), &String24("Global Overlay Manager"), &String24(g_unk0x553888))
+#define OVERLAY_MANAGER_DESC (sObjectDesc*) &sInitCObject(cObjectControl(1, 1, 0, 1, 0, 0, 0, 0, 0, 0), &String24("Global Overlay Manager"), &String24(g_emptyName))
 
 // GLOBAL: LEGORACERS2 0x655228
 cOverlayManager g_overlayManager(OVERLAY_MANAGER_DESC);
 
 // Conversion buffers for the char* variants.
 // GLOBAL: LEGORACERS2 0x654c20
-wchar_t g_unk0x654c20[0x100];
+wchar_t CopiedCatText[0x100];
 
 // GLOBAL: LEGORACERS2 0x654e20
-wchar_t g_unk0x654e20[0x100];
+wchar_t CopiedText[0x100];
 
 // Text rebuilt by cTextString::CatText.
 // GLOBAL: LEGORACERS2 0x655020
-wchar_t g_unk0x655020[0x100];
+wchar_t OverlayTextBuffer[0x100];
 
 // FUNCTION: LEGORACERS2 0x4b2de0
 void cOverlay::ReInitialise(const sOverlayProps* p_desc)
@@ -553,20 +553,20 @@ void cTextString::SetText(int p_id, int p_flags, float p_speed)
 // FUNCTION: LEGORACERS2 0x4b3b70
 void cTextString::SetText(unsigned char* p_text, int p_flags, float p_speed)
 {
-	wchar_t* dst = g_unk0x654e20;
+	wchar_t* dst = CopiedText;
 	do {
 		*dst = (unsigned char) *p_text;
 		dst++;
 	} while (*p_text++);
 
-	SetText(g_unk0x654e20, p_flags, p_speed);
+	SetText(CopiedText, p_flags, p_speed);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3bb0
 void cTextString::CatText(wchar_t* p_text, int p_space)
 {
 	wchar_t* src = m_text;
-	wchar_t* dst = g_unk0x655020;
+	wchar_t* dst = OverlayTextBuffer;
 	const wchar_t* suffix = p_text;
 	int marker = 0;
 	int next = -1;
@@ -608,7 +608,7 @@ void cTextString::CatText(wchar_t* p_text, int p_space)
 		dst++;
 	} while (*suffix++);
 
-	SetText(g_unk0x655020, m_desc.m_flags, m_desc.m_speed);
+	SetText(OverlayTextBuffer, m_desc.m_flags, m_desc.m_speed);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3cc0
@@ -623,13 +623,13 @@ void cTextString::CatText(const int p_id, int p_space)
 // FUNCTION: LEGORACERS2 0x4b3d00
 void cTextString::CatText(unsigned char* p_text, int p_space)
 {
-	wchar_t* dst = g_unk0x654c20;
+	wchar_t* dst = CopiedCatText;
 	do {
 		*dst = (unsigned char) *p_text;
 		dst++;
 	} while (*p_text++);
 
-	CatText(g_unk0x654c20, p_space);
+	CatText(CopiedCatText, p_space);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3d40

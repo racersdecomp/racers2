@@ -633,8 +633,9 @@ void cFoyerManager::SetBossGate()
 	}
 }
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56cb80
-const sFoyerVec3Zero g_unk0x56cb80;
+const sFoyerVec3Zero g_zeroPosition;
 
 // FUNCTION: LEGORACERS2 0x43b1f0
 void cFoyerManager::SetChallengePositions(int p_state)
@@ -654,7 +655,7 @@ void cFoyerManager::SetChallengePositions(int p_state)
 			character->m_inner.SetPos(&spot->m_pos);
 			character->m_inner.SetRot(&spot->m_rot);
 		} else {
-			character->m_inner.SetPos(&g_unk0x56cb80);
+			character->m_inner.SetPos(&g_zeroPosition);
 		}
 
 		unsigned int hidden = entry[i * 2 + 1] == 0;

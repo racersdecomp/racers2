@@ -29,8 +29,8 @@ char* g_unk0x53fa18[2] = {
 sFontDef g_unk0x53fa20[4] = {
 	{ "game data\\fonts\\small_font.tga", -1, 0, 30, 1, 1.0f, 0.7f },
 	{ "game data\\fonts\\normal_font.tga", -1, 1, 60, 1, 1.0f, 0.7f },
-	{ g_unk0x553888, 0, -1, 30, 1, 1.0f, 1.0f },
-	{ g_unk0x553888, 1, -1, 60, 1, -1.0f, 0.3f }
+	{ g_emptyName, 0, -1, 30, 1, 1.0f, 1.0f },
+	{ g_emptyName, 1, -1, 60, 1, -1.0f, 0.3f }
 };
 
 inline void GetFontRange(int p_mode, int* p_first, int* p_last)

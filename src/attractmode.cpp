@@ -20,7 +20,7 @@
 const float g_attractDelay = 45.0f;
 
 // GLOBAL: LEGORACERS2 0x554280
-sInitCObject g_attractDesc = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
+sInitCObject g_attractDesc = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 
 // The idle demo table (see gameview.h sIdleDemo).
 // GLOBAL: LEGORACERS2 0x53e390

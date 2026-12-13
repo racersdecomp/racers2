@@ -3442,7 +3442,7 @@ extern "C" BOOL WINAPI HookEntry(HINSTANCE p_inst, DWORD p_reason, LPVOID p_rese
 	if (p_reason == DLL_PROCESS_DETACH) {
 		if (g_rt)
 			g_rt->stage = 9;
-		// (nd1) the game's last Direct3D HRESULT (cDisplay g_unk0x653078): says which query ended a failed start-up
+		// (nd1) the game's last Direct3D HRESULT (cDisplay g_createDeviceResult): says which query ended a failed start-up
 		Log("lr2hook: process detach; last D3D result %08lx", *(DWORD*) 0x653078);
 		if (g_headless)
 			Log("ND    %d queries were not in the capture", NdUnseen());

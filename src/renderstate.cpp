@@ -590,7 +590,8 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 		material->m_passes[0].FUN_004e5e70(node, 0, 1, 1);
 		return 1;
 	case 1: {
-		static sRenderState s_0067ca78[9] = {
+		// UNSURE-NAME
+		static sRenderState s_opaqueStage0States[9] = {
 			sRenderState(1, 4, 0),
 			sRenderState(2, 2, 0),
 			sRenderState(3, 0, 0),
@@ -604,12 +605,13 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 		int id = GetMaterialId(&p_group->m_layers);
 		material = FUN_004e27c0(id);
 		material->m_numPasses = 1;
-		FUN_004e5eb0(material, 0, s_0067ca78, 9);
+		FUN_004e5eb0(material, 0, s_opaqueStage0States, 9);
 		material->m_passes[0].FUN_004e4ea0(0, 0);
 		return FUN_004e5f30(material, p_group, 1);
 	}
 	case 2: {
-		static sRenderState s_0067cd10[10] = {
+		// UNSURE-NAME
+		static sRenderState s_blendStage0States[10] = {
 			sRenderState(1, 4, 0),
 			sRenderState(2, 2, 0),
 			sRenderState(3, 0, 0),
@@ -621,14 +623,15 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(1, 1, 1),
 			sRenderState(4, 1, 1),
 		};
-		static sRenderState s_0067ca50[1] = {
+		// UNSURE-NAME
+		static sRenderState s_blendStage1States[1] = {
 			sRenderState(24, 0, 0),
 		};
 		int id = GetMaterialId(&p_group->m_layers);
 		material = FUN_004e27c0(id);
 		material->m_numPasses = 2;
-		FUN_004e5eb0(material, 0, s_0067cd10, 10);
-		FUN_004e5eb0(material, 1, s_0067ca50, 1);
+		FUN_004e5eb0(material, 0, s_blendStage0States, 10);
+		FUN_004e5eb0(material, 1, s_blendStage1States, 1);
 		material->m_passes[0].FUN_004e4ea0(1, 0);
 		material->m_passes[1].m_unk0x2c = 0;
 		return FUN_004e5f30(material, p_group, 1);
@@ -647,14 +650,15 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(1, 1, 1),
 			sRenderState(4, 1, 1),
 		};
-		static sRenderState s_0067cd00[1] = {
+		// UNSURE-NAME
+		static sRenderState s_overlayStage1States[1] = {
 			sRenderState(24, 0, 0),
 		};
 		int id = GetMaterialId(&p_group->m_layers);
 		material = FUN_004e27c0(id);
 		material->m_numPasses = 2;
 		FUN_004e5eb0(material, 0, s_baseStageStates, 9);
-		FUN_004e5eb0(material, 1, s_0067cd00, 1);
+		FUN_004e5eb0(material, 1, s_overlayStage1States, 1);
 		material->m_passes[0].FUN_004e4ea0(9, 0);
 		material->m_passes[1].m_unk0x2c = 0;
 		int caps = g_display.AreCubeTexturesAvailable();
@@ -1097,7 +1101,8 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 
 	switch ((int) p_group->m_layers.m_effects) {
 	case 0x11: {
-		static sRenderState s_0067cc70[9] = {
+		// UNSURE-NAME
+		static sRenderState s_detailStage0States[9] = {
 			sRenderState(1, 4, 0),
 			sRenderState(2, 2, 0),
 			sRenderState(3, 0, 0),
@@ -1108,7 +1113,8 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(1, 1, 1),
 			sRenderState(4, 1, 1),
 		};
-		static sRenderState s_0067da58[4] = {
+		// UNSURE-NAME
+		static sRenderState s_detailStage1States[4] = {
 			sRenderState(27, 1),
 			sRenderState(15, 0),
 			sRenderState(19, 2),
@@ -1116,14 +1122,15 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 		};
 		material = FUN_004e27c0(GetMaterialId(&p_group->m_layers));
 		material->m_numPasses = 2;
-		FUN_004e5eb0(material, 0, s_0067cc70, 9);
-		FUN_004e5eb0(material, 1, s_0067da58, 4);
+		FUN_004e5eb0(material, 0, s_detailStage0States, 9);
+		FUN_004e5eb0(material, 1, s_detailStage1States, 4);
 		material->m_passes[0].FUN_004e4ea0(0, 0);
 		material->m_passes[1].FUN_004e4ea0(4, 0);
 		return FUN_004e5f30(material, p_group, 1);
 	}
 	case 0x101: {
-		static sRenderState s_0067cdb0[8] = {
+		// UNSURE-NAME
+		static sRenderState s_alphaStage0States[8] = {
 			sRenderState(1, 4, 0),
 			sRenderState(2, 2, 0),
 			sRenderState(3, 0, 0),
@@ -1133,7 +1140,8 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(1, 1, 1),
 			sRenderState(4, 1, 1),
 		};
-		static sRenderState s_0067cee8[5] = {
+		// UNSURE-NAME
+		static sRenderState s_alphaStage1States[5] = {
 			sRenderState(1, 2, 0),
 			sRenderState(27, 1),
 			sRenderState(15, 0),
@@ -1142,14 +1150,15 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 		};
 		material = FUN_004e27c0(GetMaterialId(&p_group->m_layers));
 		material->m_numPasses = 2;
-		FUN_004e5eb0(material, 0, s_0067cdb0, 8);
-		FUN_004e5eb0(material, 1, s_0067cee8, 5);
+		FUN_004e5eb0(material, 0, s_alphaStage0States, 8);
+		FUN_004e5eb0(material, 1, s_alphaStage1States, 5);
 		material->m_passes[0].FUN_004e4ea0(0, 0);
 		material->m_passes[1].FUN_004e4ea0(8, 0);
 		return FUN_004e5f30(material, p_group, 0);
 	}
 	case 0x21: {
-		static sRenderState s_0067d5f8[7] = {
+		// UNSURE-NAME
+		static sRenderState s_bumpStage0States[7] = {
 			sRenderState(1, 2, 0),
 			sRenderState(2, 2, 0),
 			sRenderState(4, 2, 0),
@@ -1158,7 +1167,8 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(1, 1, 1),
 			sRenderState(4, 1, 1),
 		};
-		static sRenderState s_0067c590[7] = {
+		// UNSURE-NAME
+		static sRenderState s_bumpStage1States[7] = {
 			sRenderState(1, 4, 0),
 			sRenderState(2, 2, 0),
 			sRenderState(3, 0, 0),
@@ -1169,8 +1179,8 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 		};
 		material = FUN_004e27c0(GetMaterialId(&p_group->m_layers));
 		material->m_numPasses = 2;
-		FUN_004e5eb0(material, 0, s_0067d5f8, 7);
-		FUN_004e5eb0(material, 1, s_0067c590, 7);
+		FUN_004e5eb0(material, 0, s_bumpStage0States, 7);
+		FUN_004e5eb0(material, 1, s_bumpStage1States, 7);
 		material->m_passes[0].FUN_004e4ea0(0, 0);
 		material->m_passes[1].FUN_004e4ea0(5, 0);
 		return FUN_004e5f30(material, p_group, 0);
@@ -1258,7 +1268,8 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 			};
 		}
 	case 0x201: {
-		static sRenderState s_0067d358[9] = {
+		// UNSURE-NAME
+		static sRenderState s_envStage0States[9] = {
 			sRenderState(1, 4, 0),
 			sRenderState(2, 2, 0),
 			sRenderState(3, 0, 0),
@@ -1269,20 +1280,22 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 			sRenderState(1, 1, 1),
 			sRenderState(4, 1, 1),
 		};
-		static sRenderState s_0067ca10[4] = {
+		// UNSURE-NAME
+		static sRenderState s_envStage1States[4] = {
 			sRenderState(27, 1),
 			sRenderState(15, 0),
 			sRenderState(19, 2),
 			sRenderState(20, 2),
 		};
-		static sRenderState s_0067cc58[1] = {
+		// UNSURE-NAME
+		static sRenderState s_envStage2States[1] = {
 			sRenderState(24, 0, 0),
 		};
 		material = FUN_004e27c0(GetMaterialId(&p_group->m_layers));
 		material->m_numPasses = 3;
-		FUN_004e5eb0(material, 0, s_0067d358, 9);
-		FUN_004e5eb0(material, 1, s_0067ca10, 4);
-		FUN_004e5eb0(material, 2, s_0067cc58, 1);
+		FUN_004e5eb0(material, 0, s_envStage0States, 9);
+		FUN_004e5eb0(material, 1, s_envStage1States, 4);
+		FUN_004e5eb0(material, 2, s_envStage2States, 1);
 		material->m_passes[0].FUN_004e4ea0(0, 0);
 		material->m_passes[1].FUN_004e4ea0(9, 0);
 		material->m_passes[2].m_unk0x2c = 0;

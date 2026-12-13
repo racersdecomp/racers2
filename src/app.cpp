@@ -94,7 +94,7 @@ BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lP
 // FUNCTION: LEGORACERS2 0x49a800
 void cLegoRacer2Application::RenderingOptions()
 {
-	DialogBoxParamA(g_unk0x67a4a0.m_hInstance, MAKEINTRESOURCE(102), NULL, FUN_0049a820, 0);
+	DialogBoxParamA(g_appState.m_hInstance, MAKEINTRESOURCE(102), NULL, FUN_0049a820, 0);
 }
 
 // Rendering options dialog (resource 102).
@@ -112,7 +112,7 @@ BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lP
 			HKEY_LOCAL_MACHINE,
 			"Software\\Attention To Detail\\Rendering Options",
 			0,
-			g_unk0x553888,
+			g_emptyName,
 			0,
 			KEY_ALL_ACCESS,
 			NULL,
@@ -164,7 +164,7 @@ BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lP
 				HKEY_LOCAL_MACHINE,
 				"Software\\Attention To Detail\\Rendering Options",
 				0,
-				g_unk0x553888,
+				g_emptyName,
 				0,
 				KEY_ALL_ACCESS,
 				NULL,
@@ -251,7 +251,7 @@ cLegoWorld::cLegoWorld(sFileName& p_name)
 
 // Memory tag of the world file buffers ("Loading world <file>").
 // GLOBAL: LEGORACERS2 0x57865c
-static char s_tag[MAX_PATH];
+static char LoadingMessage[MAX_PATH];
 
 // Loads the world file: reads it whole into a temporary block, drops the records the game does
 // not want (every cAIQuad, and the detail objects when the detail level is low), copies the
@@ -275,9 +275,9 @@ void cLegoWorld::InitialiseObject()
 	cFile file(m_fileName.m_name, tFileRead, 0);
 	int fileSize = file.Size();
 
-	sprintf(s_tag, "Loading world %s", m_fileName.m_name);
+	sprintf(LoadingMessage, "Loading world %s", m_fileName.m_name);
 
-	char* data = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(fileSize, s_tag);
+	char* data = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(fileSize, LoadingMessage);
 	file.Read(data, fileSize, 1);
 
 	char* first = data + 8; // after the file header ('RC2W', version)
@@ -306,7 +306,7 @@ void cLegoWorld::InitialiseObject()
 		}
 	}
 
-	pWorldFile = (sGmWorldRecord*) cMemorySystem::GetMemorySys()->GetMemory(fileSize, s_tag);
+	pWorldFile = (sGmWorldRecord*) cMemorySystem::GetMemorySys()->GetMemory(fileSize, LoadingMessage);
 	dst = (char*) pWorldFile;
 
 	for (next = first; next < end;) {

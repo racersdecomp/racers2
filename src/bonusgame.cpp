@@ -79,26 +79,31 @@ struct sBonusColour {
 
 // The constructor arguments are a macro because reccmp takes the last identifier followed by a
 // parenthesis in a GLOBAL declaration as the variable's name.
-#define BONUS_DESC_ARGS cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)
+#define BONUS_DESC_ARGS cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)
 
 // Statics with dynamic initialisers, in the order of their initialiser functions (jmp thunk +
 // 0x496500, 0x496520, 0x496550, 0x496580, 0x4965b0, 0x4965e0, 0x496610, 0x496640, 0x496670 and
 // 0x4966a0; the thunks and initialisers are compiler-generated).
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5784a8
-const sVec2 g_unk0x5784a8(0.02f, 0.026666667f);
+const sVec2 g_bonusIconSize(0.02f, 0.026666667f);
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x578254
-sBonusColour g_unk0x578254;
+sBonusColour g_playerOverlayColour;
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x578498
-sBonusColour g_unk0x578498;
+sBonusColour g_pickupOverlayColour;
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x57849c
-sBonusColour g_unk0x57849c;
+sBonusColour g_targetOverlayColour;
 // Description of every bonus game object (only the head is read by cObject's constructor).
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x578218
-sInitCObject g_unk0x578218(BONUS_DESC_ARGS);
+sInitCObject g_bonusGameInit(BONUS_DESC_ARGS);
 
 // FUNCTION: LEGORACERS2 0x496700
 cBonusGameManager::cBonusGameManager()
-	: cObject(tGeneral, (sObjectDesc*) &g_unk0x578218, 0), m_bTexturesAreLoaded(0)
+	: cObject(tGeneral, (sObjectDesc*) &g_bonusGameInit, 0), m_bTexturesAreLoaded(0)
 {
 }
 
@@ -726,17 +731,17 @@ void cBonusGameManager::LoadTextures()
 	m_pickupTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\pickup.tga", 0, -1, 1, 1);
 	m_targetTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\target.tga", 0, -1, 1, 1);
 
-	m_pPlayerOverlay->SetColour(*(const cBGRA*) &g_unk0x578254);
-	m_pPlayerOverlay->SetSize(g_unk0x5784a8);
+	m_pPlayerOverlay->SetColour(*(const cBGRA*) &g_playerOverlayColour);
+	m_pPlayerOverlay->SetSize(g_bonusIconSize);
 	m_pPlayerOverlay->SetTexturePage(m_playerTexture);
-	m_pTargetOverlay->SetColour(*(const cBGRA*) &g_unk0x57849c);
-	m_pTargetOverlay->SetSize(g_unk0x5784a8);
+	m_pTargetOverlay->SetColour(*(const cBGRA*) &g_targetOverlayColour);
+	m_pTargetOverlay->SetSize(g_bonusIconSize);
 	m_pTargetOverlay->SetTexturePage(m_targetTexture);
 
 	for (int i = 0; i < 16; i++) {
 		cOverlay* sprite = m_ppPickupOverlays[i];
-		sprite->SetColour(*(const cBGRA*) &g_unk0x578498);
-		sprite->SetSize(g_unk0x5784a8);
+		sprite->SetColour(*(const cBGRA*) &g_pickupOverlayColour);
+		sprite->SetSize(g_bonusIconSize);
 		sprite->SetTexturePage(m_pickupTexture);
 		sprite->SetVisibility(0);
 	}

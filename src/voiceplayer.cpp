@@ -89,12 +89,13 @@ sTextBoxSpeaker g_textBoxSpeakers[63] = {
 	{515, -1, 4, "beige racer", 39},
 	{516, -1, 4, "xmas1", 40},
 	{517, -1, 4, "green racer", 43},
-	{-1, -1, 2, g_unk0x553888, -1},
-	{-1, -1, 2, g_unk0x553888, -1},
+	{-1, -1, 2, g_emptyName, -1},
+	{-1, -1, 2, g_emptyName, -1},
 };
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x570c54
-int g_unk0x570c54[1];
+int g_noVoiceList[1];
 
 // GLOBAL: LEGORACERS2 0x543c14
 int SandyNPCs[27] = { 0, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 38, 60, 46 };
@@ -410,7 +411,7 @@ int* cNPCTextManager::GetNPCList(int p_speaker, int& p_count)
 		p_count = g_unk0x543d34;
 		break;
 	default:
-		list = g_unk0x570c54;
+		list = g_noVoiceList;
 		p_count = g_unk0x543d38;
 		break;
 	}

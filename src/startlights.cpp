@@ -289,7 +289,7 @@ void cStartLightsManager::InitialiseObject()
 	if (!(m_flags.GetMemAlloced())) {
 		m_unk0xb0 = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", 0, -1, 1, 1);
 
-		sInitCObject head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Start Light Source"), &String24(g_unk0x553888));
+		sInitCObject head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Start Light Source"), &String24(g_emptyName));
 		sSlLightDesc desc(
 			head,
 			sSlVec4(0.0f, 0.0f, 0.0f, 0.0f),
@@ -623,7 +623,7 @@ cStartOfRace::~cStartOfRace()
 void cStartOfRace::InitialiseObject()
 {
 	if (!(m_flags.GetMemAlloced())) {
-		sInitCObject head(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Start Lights Manager"), &String24(g_unk0x553888));
+		sInitCObject head(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Start Lights Manager"), &String24(g_emptyName));
 		sInitCObject desc = head;
 		m_lights = new cStartLightsManager((sObjectDesc*) &desc);
 	}

@@ -22,17 +22,17 @@
 
 // Layout constants, screen fractions.
 // GLOBAL: LEGORACERS2 0x56c028
-const sVec2 g_unk0x56c028(0.0225f, 0.0299f);  // frame piece size
+const sVec2 TextBoxCornerSize(0.0225f, 0.0299f);  // frame piece size
 // GLOBAL: LEGORACERS2 0x56c2d8
 const sVec2 TextBoxHeadSize(0.1104f, 0.1224f);  // icon size
 // GLOBAL: LEGORACERS2 0x56c020
 const sVec2 TextBoxHeadOffset(0.0146f, 0.0182f);  // icon offset
 // GLOBAL: LEGORACERS2 0x56c2d0
-const sVec2 g_unk0x56c2d0(0.01f, 0.02f);      // text offset
+const sVec2 TextBoxTextOffset(0.01f, 0.02f);      // text offset
 // GLOBAL: LEGORACERS2 0x56bfd0
-const sVec2 g_unk0x56bfd0(0.0186f, 0.0221f);  // "more text" cursor size
+const sVec2 TextBoxArrowSize(0.0186f, 0.0221f);  // "more text" cursor size
 // GLOBAL: LEGORACERS2 0x56bfc8
-const sVec2 g_unk0x56bfc8(0.0f, 0.01f);       // cursor offset
+const sVec2 TextBoxArrowOffset(0.0f, 0.01f);       // cursor offset
 
 // GLOBAL: LEGORACERS2 0x530a00
 const float g_unk0x530a00 = 0.0f;
@@ -42,11 +42,11 @@ const float g_unk0x530a04 = 0.1f;
 const float g_unk0x530a08 = 0.6f;
 
 // GLOBAL: LEGORACERS2 0x56bfd8
-wchar_t g_unk0x56bfd8[32];
+wchar_t Word[32];
 // GLOBAL: LEGORACERS2 0x56c030
-wchar_t g_unk0x56c030[0x100];
+wchar_t CharBuffer[0x100];
 // GLOBAL: LEGORACERS2 0x56c234
-wchar_t g_unk0x56c234[0x40];
+wchar_t ExpandedCharBuffer[0x40];
 
 // The three control codes that CheckForButtonString replaces (strings at 0x541b28).
 // GLOBAL: LEGORACERS2 0x541b1c
@@ -172,7 +172,7 @@ int cTextBox::UpdateObject(float p_dt)
 		}
 		pos = m_pos;
 		pos.m_x += TextBoxHeadSize.m_x + TextBoxHeadOffset.m_x;
-		pos += g_unk0x56c2d0;
+		pos += TextBoxTextOffset;
 		pos.m_y += (float) (shown + 1) * lineHeight;
 		m_lineTexts[next]->SetPosition(pos, -1);
 		m_lineTexts[next]->SetText(m_lines[m_curLine], 0, 0);
@@ -226,7 +226,7 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 	// The nine frame pieces, the icon and the cursor are sprites made from the templates.
 	sOverlayProps desc;
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
-	desc.m_rect[1] = g_unk0x56c028;
+	desc.m_rect[1] = TextBoxCornerSize;
 	desc.m_transparency = tAdditiveAlphaOptimised;
 
 	cOverlay** sprite = &m_sprites[0];
@@ -271,7 +271,7 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 		j--;
 	} while (j != 0);
 
-	float height = (g_unk0x56bfd0.m_y + g_unk0x56bfc8.m_y) + SplitUpText(p_text, *(sVec2*) &size.m_x);
+	float height = (TextBoxArrowSize.m_y + TextBoxArrowOffset.m_y) + SplitUpText(p_text, *(sVec2*) &size.m_x);
 	if (height < (TextBoxHeadOffset.m_y + TextBoxHeadOffset.m_y) + TextBoxHeadSize.m_y) {
 		height = (TextBoxHeadOffset.m_y + TextBoxHeadOffset.m_y) + TextBoxHeadSize.m_y;
 	}
@@ -280,8 +280,8 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 	}
 
 	sVec2 textPos = m_pos;
-	textPos.m_x = ((TextBoxHeadSize.m_x + TextBoxHeadOffset.m_x) + textPos.m_x) + g_unk0x56c2d0.m_x;
-	textPos.m_y = textPos.m_y + g_unk0x56c2d0.m_y;
+	textPos.m_x = ((TextBoxHeadSize.m_x + TextBoxHeadOffset.m_x) + textPos.m_x) + TextBoxTextOffset.m_x;
+	textPos.m_y = textPos.m_y + TextBoxTextOffset.m_y;
 
 	if (p_speaker == 0x3d || p_speaker == 0x3e) {
 		const char* name;
@@ -320,46 +320,46 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 	// The frame: corners 0 - 3, top 4, right 5, bottom 6, left 7, centre 8.
 	sVec2 pos = p_pos;
 	m_sprites[0]->SetPosition(pos);
-	pos.m_x = FrameSpan(size.m_x, g_unk0x56c028.m_x) + pos.m_x;
+	pos.m_x = FrameSpan(size.m_x, TextBoxCornerSize.m_x) + pos.m_x;
 	m_sprites[1]->SetPosition(pos);
-	pos.m_y = FrameSpan(size.m_y, g_unk0x56c028.m_y) + pos.m_y;
+	pos.m_y = FrameSpan(size.m_y, TextBoxCornerSize.m_y) + pos.m_y;
 	m_sprites[2]->SetPosition(pos);
 	pos.m_x = p_pos.m_x;
 	m_sprites[3]->SetPosition(pos);
 
 	sVec2 edge;
-	edge.m_x = size.m_x - (g_unk0x56c028.m_x + g_unk0x56c028.m_x);
-	edge.m_y = g_unk0x56c028.m_y;
+	edge.m_x = size.m_x - (TextBoxCornerSize.m_x + TextBoxCornerSize.m_x);
+	edge.m_y = TextBoxCornerSize.m_y;
 	pos = p_pos;
-	pos.m_x = pos.m_x + g_unk0x56c028.m_x;
+	pos.m_x = pos.m_x + TextBoxCornerSize.m_x;
 	m_sprites[4]->SetPosition(pos);
 	m_sprites[4]->SetSize(edge);
-	pos.m_y = FrameSpan(size.m_y, g_unk0x56c028.m_y) + pos.m_y;
+	pos.m_y = FrameSpan(size.m_y, TextBoxCornerSize.m_y) + pos.m_y;
 	m_sprites[6]->SetPosition(pos);
 	m_sprites[6]->SetSize(edge);
 
-	edge.m_x = g_unk0x56c028.m_x;
-	edge.m_y = size.m_y - (g_unk0x56c028.m_y + g_unk0x56c028.m_y);
+	edge.m_x = TextBoxCornerSize.m_x;
+	edge.m_y = size.m_y - (TextBoxCornerSize.m_y + TextBoxCornerSize.m_y);
 	pos = p_pos;
-	pos.m_y = pos.m_y + g_unk0x56c028.m_y;
+	pos.m_y = pos.m_y + TextBoxCornerSize.m_y;
 	m_sprites[7]->SetPosition(pos);
 	m_sprites[7]->SetSize(edge);
-	pos.m_x = FrameSpan(size.m_x, g_unk0x56c028.m_x) + pos.m_x;
+	pos.m_x = FrameSpan(size.m_x, TextBoxCornerSize.m_x) + pos.m_x;
 	m_sprites[5]->SetPosition(pos);
 	m_sprites[5]->SetSize(edge);
 
 	pos = p_pos;
-	edge.m_x = size.m_x - (g_unk0x56c028.m_x + g_unk0x56c028.m_x);
-	edge.m_y = size.m_y - (g_unk0x56c028.m_y + g_unk0x56c028.m_y);
-	pos += g_unk0x56c028;
+	edge.m_x = size.m_x - (TextBoxCornerSize.m_x + TextBoxCornerSize.m_x);
+	edge.m_y = size.m_y - (TextBoxCornerSize.m_y + TextBoxCornerSize.m_y);
+	pos += TextBoxCornerSize;
 	m_sprites[8]->SetPosition(pos);
 	m_sprites[8]->SetSize(edge);
 
 	// The cursor in the lower right corner.
 	sVec2 cursorPos = p_pos;
-	sVec2 cursorSize = g_unk0x56bfd0;
-	cursorPos.m_x = ((size.m_x - g_unk0x56bfd0.m_x) * 0.5f + cursorPos.m_x) + g_unk0x56bfc8.m_x;
-	cursorPos.m_y = ((size.m_y - g_unk0x56bfd0.m_y) - g_unk0x56bfc8.m_y) + cursorPos.m_y;
+	sVec2 cursorSize = TextBoxArrowSize;
+	cursorPos.m_x = ((size.m_x - TextBoxArrowSize.m_x) * 0.5f + cursorPos.m_x) + TextBoxArrowOffset.m_x;
+	cursorPos.m_y = ((size.m_y - TextBoxArrowSize.m_y) - TextBoxArrowOffset.m_y) + cursorPos.m_y;
 	m_sprites[10]->SetPosition(cursorPos);
 	m_sprites[10]->SetSize(cursorSize);
 
@@ -401,21 +401,21 @@ float cTextBox::SplitUpText(wchar_t* p_text, const sVec2& p_width)
 		return 0.0f;
 	}
 
-	float maxWidth = ((*((float*) &p_width) - (g_unk0x56c2d0.m_x + g_unk0x56c2d0.m_x)) - TextBoxHeadOffset.m_x) - TextBoxHeadSize.m_x;
+	float maxWidth = ((*((float*) &p_width) - (TextBoxTextOffset.m_x + TextBoxTextOffset.m_x)) - TextBoxHeadOffset.m_x) - TextBoxHeadSize.m_x;
 	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleTextBox];
 	float lineHeight = font->GetHeight() + g_unk0x530a00;
 	float spaceWidth = font->GetSpaceWidth();
 
 	int consumed;
 	int copied;
-	CopyOverText(p_text, g_unk0x56c030, 0x100, consumed, copied);
+	CopyOverText(p_text, CharBuffer, 0x100, consumed, copied);
 
 	int numWords = 0;
 	m_numLines = 0;
 	wchar_t* next = p_text + consumed;
 	wchar_t* line = m_lines[0];
-	wchar_t* word = g_unk0x56bfd8;
-	wchar_t* src = g_unk0x56c030;
+	wchar_t* word = Word;
+	wchar_t* src = CharBuffer;
 	float lineWidth = 0;
 	float wordWidth = 0;
 	float charWidth = 0;
@@ -465,7 +465,7 @@ float cTextBox::SplitUpText(wchar_t* p_text, const sVec2& p_width)
 				*line++ = ' ';
 			}
 			*word = 0;
-			wchar_t* source = g_unk0x56bfd8;
+			wchar_t* source = Word;
 			while (1) {
 				if (*source == 0) {
 					break;
@@ -474,7 +474,7 @@ float cTextBox::SplitUpText(wchar_t* p_text, const sVec2& p_width)
 				source++;
 			}
 			lineWidth = lineWidth + spaceWidth;
-			word = g_unk0x56bfd8;
+			word = Word;
 			numWords++;
 			wordWidth = 0;
 		} else {
@@ -513,15 +513,15 @@ float cTextBox::SplitUpText(wchar_t* p_text, const sVec2& p_width)
 		}
 
 		src++;
-		if (src - g_unk0x56c030 < copied) {
+		if (src - CharBuffer < copied) {
 			continue;
 		}
 		if (finished) {
 			break;
 		}
 		if (!inMacro) {
-			CopyOverText(next, g_unk0x56c030, 0x100, consumed, copied);
-			src = g_unk0x56c030;
+			CopyOverText(next, CharBuffer, 0x100, consumed, copied);
+			src = CharBuffer;
 			next = next + consumed;
 		}
 	}
@@ -530,7 +530,7 @@ float cTextBox::SplitUpText(wchar_t* p_text, const sVec2& p_width)
 	if (count > m_maxLines) {
 		count = m_maxLines;
 	}
-	return (float) (count + 1) * lineHeight + g_unk0x56c2d0.m_y;
+	return (float) (count + 1) * lineHeight + TextBoxTextOffset.m_y;
 }
 
 // FUNCTION: LEGORACERS2 0x438940
@@ -579,12 +579,12 @@ void cTextBox::CopyOverText(wchar_t* p_text, wchar_t* p_out, int p_max, int& p_c
 				}
 			}
 			else {
-				expanded = g_unk0x56c234;
+				expanded = ExpandedCharBuffer;
 				if (glyphs->IsCharASpecialCharString(src, length, expanded)) {
 					*expanded = 0;
 					inside = 1;
 					saved = src + length;
-					src = g_unk0x56c234;
+					src = ExpandedCharBuffer;
 					if (!full) {
 						p_consumed += length;
 					}
@@ -786,7 +786,7 @@ cTextBoxManager::~cTextBoxManager()
 void cTextBoxManager::InitialiseObject()
 {
 	if (!(m_flags.GetMemAlloced())) {
-		sInitCObject tmp(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
+		sInitCObject tmp(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 		sInitCObject desc = tmp;
 		{
 			char buffer[0x18];

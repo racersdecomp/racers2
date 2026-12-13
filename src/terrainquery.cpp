@@ -14,14 +14,14 @@
 // Per-vertex "hole" flags of the patch built by BuildCollisionVertices, one per vertex. At most 90: this unit's
 // DOUBLE_PI copy (maths.h) follows at 0x67a684.
 // GLOBAL: LEGORACERS2 0x67a51c
-int g_unk0x67a51c[0x5a];
+int TerrainCollisionHollowedPoints[0x5a];
 
 // Edge flags with nothing set, passed to sMapGrid::SetMipEdges.
 // GLOBAL: LEGORACERS2 0x67a688
-sTerrainEdgeFlags g_unk0x67a688;
+sTerrainEdgeFlags NullMip;
 
 // GLOBAL: LEGORACERS2 0x67a68c
-sTerrainEdgeFlags g_unk0x67a68c;
+sTerrainEdgeFlags NullMipQuery;
 
 // FUNCTION: LEGORACERS2 0x4c3f40
 int cTerrain2::GetCornerPoints(int p_x, int p_z, Vector* p_out)
@@ -65,7 +65,7 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, Vector* p_out)
 		sMapGrid* mip = &tile->m_mip[0];
 		p_x = p_x - tile->m_originX;
 		p_z = p_z - tile->m_originY;
-		mip->SetMipEdges((signed char*) &g_unk0x67a688);
+		mip->SetMipEdges((signed char*) &NullMip);
 		corners[0] = mip->GetPoint(p_x, p_z);
 		corners[1] = mip->GetPoint(p_x, p_z + 1);
 		corners[2] = mip->GetPoint(p_x + 1, p_z);
@@ -201,7 +201,7 @@ int cTerrain2::GetSupportPoint(const Vector& p_pos, Vector& p_a, Vector& p_b)
 }
 
 // Builds the vertices of the patch x0..x1, z0..z1 into the hull's mesh and the hole flags into
-// g_unk0x67a51c. Fails if the patch lies entirely below p_minY or has fewer than three open vertices.
+// TerrainCollisionHollowedPoints. Fails if the patch lies entirely below p_minY or has fewer than three open vertices.
 // FUNCTION: LEGORACERS2 0x4c46e0
 int cTerrain2::BuildCollisionVertices(scTerrain& p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY)
 {
@@ -210,7 +210,7 @@ int cTerrain2::BuildCollisionVertices(scTerrain& p_hull, int p_x0, int p_z0, int
 	sTerrainTile* prevTile;
 	sMapGrid* prevMip;
 	float maxY = -2147483648.0f;
-	int* flag = g_unk0x67a51c;
+	int* flag = TerrainCollisionHollowedPoints;
 	int open;
 	sHullVertex* vert;
 	int x;
@@ -262,7 +262,7 @@ int cTerrain2::BuildCollisionVertices(scTerrain& p_hull, int p_x0, int p_z0, int
 			if (tile == 0) {
 				tile = GetHeightMapGrid(x, z);
 				mip = &tile->m_mip[0];
-				mip->SetMipEdges((signed char*) &g_unk0x67a68c);
+				mip->SetMipEdges((signed char*) &NullMipQuery);
 			}
 
 			sTerrainPoint* pt = mip->m_data + ((z - tile->m_originY) * mip->m_width - tile->m_originX + x);
@@ -307,7 +307,7 @@ void cTerrain2::BuildCollisionTriangles(scTerrain& p_hull, int p_nx, int p_nz, f
 	sHullVertex* v01 = v00 + 1;
 	sHullVertex* v11 = v01 + stride - 1;
 	sHullVertex* v10 = v11 - 1;
-	int* flag = &g_unk0x67a51c[stride];
+	int* flag = &TerrainCollisionHollowedPoints[stride];
 	p_hull.m_mesh.m_numTris = p_nx * p_nz * 2;
 	int i;
 	int j;

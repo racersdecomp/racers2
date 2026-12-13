@@ -139,7 +139,7 @@ struct sInitWheel {
 // SIZE 0x3c
 struct sLcBricksDesc {
 	sLcBricksDesc(const sInitCObject& p_unused, int p_layout, cLegoCar* p_car)
-		: m_head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)), m_layout(p_layout),
+		: m_head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_layout(p_layout),
 		  m_car(p_car)
 	{
 	}
@@ -166,7 +166,7 @@ void cLegoCar::InitialiseObject()
 {
 	int created = 0;
 	static sInitWheel initWheel(sInitGeneralMobile(
-		sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+		sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0), 10.0f,
 					 MatDiag(1.0f, 1.0f, 1.0f)),
 		g_wheelModels[0]
@@ -250,7 +250,7 @@ void cLegoCar::InitialiseObject()
 			}
 		}
 		// the brick sub-object (m_unk0x298)
-		sLcBricksDesc bricksDesc(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)), m_unk0x294, this);
+		sLcBricksDesc bricksDesc(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_unk0x294, this);
 		m_unk0x298 = new cCarBrickManager((sObjectDesc*) &bricksDesc);
 		m_unk0x298->m_flags.SetNoAutoDelete(1);
 		// sounds
@@ -905,7 +905,7 @@ struct scChassisPhysics : public sInitMobilePhysics {
 
 // The default header of a description: no flags, "NoName", the default parent name.
 struct sLcDefaultHeader : public sInitCObject {
-	sLcDefaultHeader() : sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)) {}
+	sLcDefaultHeader() : sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)) {}
 };
 
 // SIZE 0x104

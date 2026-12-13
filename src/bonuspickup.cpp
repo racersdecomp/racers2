@@ -34,11 +34,13 @@ static const float k_unk0x534488 = 1.0f;
 // GLOBAL: LEGORACERS2 0x53448c
 static const float k_unk0x53448c = 3.0f;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5781f0
-static float g_unk0x5781f0 = 1.0f / k_unk0x534480;
+static float g_bobRate = 1.0f / k_unk0x534480;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5780d0
-static float g_unk0x5780d0 = 1.0f / k_unk0x534488;
+static float g_spinRate = 1.0f / k_unk0x534488;
 
 // FUNCTION: LEGORACERS2 0x495b10
 cBonusPickup::cBonusPickup(sObjectDesc* p_desc)
@@ -58,10 +60,10 @@ cBonusPickup::~cBonusPickup()
 }
 
 // GLOBAL: LEGORACERS2 0x5780e0
-sInitGeneralMobile myGenMobInit = sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+sInitGeneralMobile myGenMobInit = sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
-	sDescFileName(g_unk0x553888), 0, 0, 0);
+	sDescFileName(g_emptyName), 0, 0, 0);
 
 // FUNCTION: LEGORACERS2 0x495d30
 void cBonusPickup::InitialiseObject()
@@ -138,7 +140,7 @@ void cBonusPickup::StateActive(float p_time)
 	}
 
 	Vector pos = m_pos;
-	pos.m_y = sinf(((g_unk0x5781f0 * g_pi) * m_unk0x18c) * 2.0f) * k_unk0x534484 + pos.m_y;
+	pos.m_y = sinf(((g_bobRate * g_pi) * m_unk0x18c) * 2.0f) * k_unk0x534484 + pos.m_y;
 	m_unk0x184->SetPos(pos);
 }
 
@@ -153,7 +155,7 @@ void cBonusPickup::StateInAir(float p_time)
 		return;
 	}
 
-	float t = m_unk0x188 * g_unk0x5780d0;
+	float t = m_unk0x188 * g_spinRate;
 	Vector pos = m_unk0x194;
 	Vector vel = m_unk0x1a0;
 	vel.m_x = vel.m_x * t;

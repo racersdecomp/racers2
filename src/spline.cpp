@@ -38,8 +38,8 @@ struct sSplineColour {
 struct sSplinePointNew : public sSplinePoint {
 	sSplinePointNew()
 	{
-		m_pos = g_unk0x6e4e20;
-		m_up = g_unk0x6e4e58nx;
+		m_pos = g_defaultPosition;
+		m_up = g_upAxis;
 		m_flags = 0;
 	}
 };

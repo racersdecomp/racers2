@@ -5,20 +5,22 @@
 
 // Compilation unit 0x4f4a00 - 0x4f4c30. 0x4f4a00 (jmp thunk) / 0x4f4a10: compiler-generated
 // dynamic initialiser of this unit's copy of DOUBLE_PI (0x6e4e68), from maths.h. 0x4f4a20 / 0x4f4a30:
-// constructor of g_unk0x6e4e64. Not annotated.
+// constructor of g_timer. Not annotated.
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4e64
-cMMTimer g_unk0x6e4e64;
+cMMTimer g_timer;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4e6c
-cMMTimer* g_unk0x6e4e6c;
+cMMTimer* g_pTimer;
 
 // FUNCTION: LEGORACERS2 0x4f4a40
 int cMMTimer::FUN_004f4a40()
 {
-	if (!g_unk0x6e4e6c) {
-		g_unk0x6e4e6c = &g_unk0x6e4e64;
-		return g_unk0x6e4e64.FUN_004f4a60();
+	if (!g_pTimer) {
+		g_pTimer = &g_timer;
+		return g_timer.FUN_004f4a60();
 	}
 
 	return 1;
@@ -46,9 +48,9 @@ int cMMTimer::FUN_004f4a60()
 // FUNCTION: LEGORACERS2 0x4f4ad0
 void cMMTimer::FUN_004f4ad0()
 {
-	if (g_unk0x6e4e6c) {
-		g_unk0x6e4e6c->FUN_004f4af0();
-		g_unk0x6e4e6c = 0;
+	if (g_pTimer) {
+		g_pTimer->FUN_004f4af0();
+		g_pTimer = 0;
 	}
 }
 

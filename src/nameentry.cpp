@@ -15,7 +15,7 @@
 // in this order. Not annotated.
 
 // GLOBAL: LEGORACERS2 0x5619e8
-const sVec2 g_unk0x5619e8(0.06f, 0.06f); // key spacing
+const sVec2 AlphabetGridGap(0.06f, 0.06f); // key spacing
 
 // GLOBAL: LEGORACERS2 0x5303e0
 static const float k_unk0x5303e0 = 0.08f;
@@ -35,14 +35,15 @@ static const float k_unk0x5303f8 = 1.8f;
 static const float k_unk0x53041c = 4.5f;
 
 // GLOBAL: LEGORACERS2 0x5619f0
-float g_unk0x5619f0 = g_unk0x5619e8.m_x * 3.0f; // offsets of the second and third button
+float BottomRowOffset2X = AlphabetGridGap.m_x * 3.0f; // offsets of the second and third button
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5619f4
-float g_unk0x5619f4 = g_unk0x5619e8.m_x * 1.25f;
+float BottomRowOffset3X = AlphabetGridGap.m_x * 1.25f;
 
 // GLOBAL: LEGORACERS2 0x5619e0
-const sVec2 g_unk0x5619e0(0.25f, 1.0f / 24.0f); // size of the first button
+const sVec2 BottomRowSpaceBarSize(0.25f, 1.0f / 24.0f); // size of the first button
 // GLOBAL: LEGORACERS2 0x5619f8
-const sVec2 g_unk0x5619f8(1.0f / 16.0f, 1.0f / 12.0f); // size of the other two
+const sVec2 BottomRowButtonSize(1.0f / 16.0f, 1.0f / 12.0f); // size of the other two
 
 // Menu text description with the menu code's default order (color, flags, scale, speed, viewport,
 // clip rectangle) in an inline constructor: field stores inside an inline do not take user symbol
@@ -122,7 +123,7 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, wchar_t* p_name, int p_wrap
 		int acc = 0;
 		int row;
 		int remainder = length - rows * j;
-		float startX = p_pos.m_x - k_unk0x53041c * g_unk0x5619e8.m_x;
+		float startX = p_pos.m_x - k_unk0x53041c * AlphabetGridGap.m_x;
 		pos.m_y = k_unk0x5303e0 + p_pos.m_y;
 		int skip = (10 - j) >> 1;
 		const wchar_t* letter = letters;
@@ -130,7 +131,7 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, wchar_t* p_name, int p_wrap
 		for (row = 0; row < 4; row++) {
 			pos.m_x = startX;
 			if (i) {
-				pos.m_x = g_unk0x5619e8.m_x * 0.5f + startX;
+				pos.m_x = AlphabetGridGap.m_x * 0.5f + startX;
 			}
 			length = 0;		// length reused as this row's letter count (shared in the original, res5)
 			if (row < m_rows) {
@@ -139,7 +140,7 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, wchar_t* p_name, int p_wrap
 				if (acc >= m_rows) {
 					length = j + 1;
 					acc -= m_rows;
-					pos.m_x = pos.m_x - g_unk0x5619e8.m_x * 0.5f;
+					pos.m_x = pos.m_x - AlphabetGridGap.m_x * 0.5f;
 				}
 			}
 			for (int col = 0; col < 10; col++) {
@@ -156,14 +157,14 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, wchar_t* p_name, int p_wrap
 					m_grid[row][col] = 0;
 					m_keys[row][col]->SetText(-1, 0, 0);
 				}
-				pos.m_x = pos.m_x + g_unk0x5619e8.m_x;
+				pos.m_x = pos.m_x + AlphabetGridGap.m_x;
 			}
 			if (row < m_rows - 1) {
-				pos.m_y = pos.m_y + g_unk0x5619e8.m_y;
+				pos.m_y = pos.m_y + AlphabetGridGap.m_y;
 			}
 		}
 
-		pos.m_y = pos.m_y + g_unk0x5619e8.m_y;
+		pos.m_y = pos.m_y + AlphabetGridGap.m_y;
 		pos.m_x = startX;
 		for (int digit = 0; digit < 10; digit++) {
 			m_grid[m_rows][digit] = digit + 0x30;
@@ -172,7 +173,7 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, wchar_t* p_name, int p_wrap
 			text[1] = 0;
 			m_keys[m_rows][digit]->SetPosition(pos, -1);
 			m_keys[m_rows][digit]->SetText(text, 1, 0);
-			pos.m_x = pos.m_x + g_unk0x5619e8.m_x;
+			pos.m_x = pos.m_x + AlphabetGridGap.m_x;
 		}
 
 		cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
@@ -193,13 +194,13 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, wchar_t* p_name, int p_wrap
 		pos.m_x = p_pos.m_x;
 		pos.m_y = pos.m_y + k_unk0x5303e4;
 		m_sprites[0]->SetPosition(pos);
-		m_sprites[0]->SetSize(g_unk0x5619e0);
-		pos.m_x = pos.m_x + g_unk0x5619f0;
+		m_sprites[0]->SetSize(BottomRowSpaceBarSize);
+		pos.m_x = pos.m_x + BottomRowOffset2X;
 		m_sprites[1]->SetPosition(pos);
-		m_sprites[1]->SetSize(g_unk0x5619f8);
-		pos.m_x = pos.m_x + g_unk0x5619f4;
+		m_sprites[1]->SetSize(BottomRowButtonSize);
+		pos.m_x = pos.m_x + BottomRowOffset3X;
 		m_sprites[2]->SetPosition(pos);
-		m_sprites[2]->SetSize(g_unk0x5619f8);
+		m_sprites[2]->SetSize(BottomRowButtonSize);
 
 		m_len = 0;
 		wchar_t* dest = m_name;

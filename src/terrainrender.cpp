@@ -41,47 +41,61 @@ const unsigned int g_unk0x54b0bc[16] = {0xff000000, 0xff101010, 0xff202020, 0xff
 										0xff606060, 0xff707070, 0xff808080, 0xff909090, 0xffa0a0a0, 0xffb0b0b0,
 										0xffc0c0c0, 0xffd0d0d0, 0xffe0e0e0, 0xfff0f0f0};
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4518
-float g_unk0x6e4518;
+float g_vertexScaleX;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e451c
-float g_unk0x6e451c;
+float g_vertexScaleY;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4520
-float g_unk0x6e4520;
+float g_vertexScaleZ;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4524
-float g_unk0x6e4524;
+float g_vertexOffsetZ;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4528
-float g_unk0x6e4528;
+float g_texScaleU;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e452c
-float g_unk0x6e452c;
+float g_texScaleV;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4530
-float g_unk0x6e4530;
+float g_texOffsetU;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4534
-float g_unk0x6e4534;
+float g_texOffsetV;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4538
-float g_unk0x6e4538;
+float g_normalScaleX;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e453c
-float g_unk0x6e453c;
+float g_normalScaleY;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4540
-float g_unk0x6e4540;
+float g_normalScaleZ;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4544
-float g_unk0x6e4544;
+float g_normalOffset;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4548
-float g_unk0x6e4548;
+float g_tileOffsetX;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e454c
-float g_unk0x6e454c;
+float g_tileOffsetZ;
 
 // FUNCTION: LEGORACERS2 0x4ea550
 void FUN_004ea550(cTerrain2* p_terrain)
@@ -165,9 +179,9 @@ inline void cDisplay::BindTexture(int p_slot)
 // X6 evidence of an inline boundary, op64 restored).
 inline void SetVertexScale(float p_x, float p_y, float p_z)
 {
-	g_unk0x6e4518 = p_x;
-	g_unk0x6e451c = p_y;
-	g_unk0x6e4520 = p_z;
+	g_vertexScaleX = p_x;
+	g_vertexScaleY = p_y;
+	g_vertexScaleZ = p_z;
 }
 
 // Draws the visible tiles of the terrain: chooses a level of detail for each tile, then batches the tiles
@@ -235,21 +249,21 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 	}
 
 	SetVertexScale(p_terrain->m_scaleX, p_terrain->m_scaleY, p_terrain->m_scaleZ);
-	g_unk0x6e4524 = 0;
+	g_vertexOffsetZ = 0;
 	// Both tile extents are loaded before the first divide in the original; the offsets are zeroed
 	// before the scales (the original stores them between the extent conversions).
 	int width = p_terrain->m_tileW - 1;
 	int height = p_terrain->m_tileH - 1;
-	g_unk0x6e4530 = 0;
-	g_unk0x6e4534 = 0;
-	g_unk0x6e4528 = 1.0f / (float) width;
-	g_unk0x6e452c = 1.0f / (float) height;
-	g_unk0x6e4528 = (FIELD(float, p_terrain, 0x4a00) - FIELD(float, p_terrain, 0x49f8)) * g_unk0x6e4528;
-	g_unk0x6e452c = (FIELD(float, p_terrain, 0x4a04) - FIELD(float, p_terrain, 0x49fc)) * g_unk0x6e452c;
-	g_unk0x6e4538 = 0.007874016f;
-	g_unk0x6e453c = 0.007874016f;
-	g_unk0x6e4540 = 0.007874016f;
-	g_unk0x6e4544 = 0;
+	g_texOffsetU = 0;
+	g_texOffsetV = 0;
+	g_texScaleU = 1.0f / (float) width;
+	g_texScaleV = 1.0f / (float) height;
+	g_texScaleU = (FIELD(float, p_terrain, 0x4a00) - FIELD(float, p_terrain, 0x49f8)) * g_texScaleU;
+	g_texScaleV = (FIELD(float, p_terrain, 0x4a04) - FIELD(float, p_terrain, 0x49fc)) * g_texScaleV;
+	g_normalScaleX = 0.007874016f;
+	g_normalScaleY = 0.007874016f;
+	g_normalScaleZ = 0.007874016f;
+	g_normalOffset = 0;
 
 	int visible = 0;
 	sTerrainVisibility* grid = (sTerrainVisibility*) p_terrain->m_unk0x4a84;
@@ -371,8 +385,8 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 								for (it = batch; it < batchEnd; it++) {
 									char* t = *it;
 
-									g_unk0x6e4548 = (float) (FIELD(short, t, 0xc) - halfWidth);
-									g_unk0x6e454c = (float) (FIELD(short, t, 0xe) - halfHeight);
+									g_tileOffsetX = (float) (FIELD(short, t, 0xc) - halfWidth);
+									g_tileOffsetZ = (float) (FIELD(short, t, 0xe) - halfHeight);
 									FUN_004eb530(&write, (sMapGrid*) (t + TILE_LOD(t) * 0x20 + 0x90), TILE_LOD(t), &indexPos, &vertexBase,
 												 FIELD(signed char, t, 0x11e) >> 1);
 								}
@@ -536,18 +550,18 @@ inline void TerrainVertexTable(sTerrainVertex* p_v, sTerrainPoint* p_point, int 
 		mov ecx, p_point
 		fild word ptr [ecx]
 		movsx eax, byte ptr [ecx + 2]
-		fmul g_unk0x6e451c
+		fmul g_vertexScaleY
 		mov nx, eax
 		fild p_col
 		movsx eax, byte ptr [ecx + 3]
 		mov edx, p_v
 		mov ny, eax
 		fld st(0)
-		fadd g_unk0x6e4548
+		fadd g_tileOffsetX
 		fxch st(1)
-		fmul g_unk0x6e4528
+		fmul g_texScaleU
 		fxch st(1)
-		fmul g_unk0x6e4520
+		fmul g_vertexScaleZ
 		fxch st(1)
 		fstp dword ptr [edx + 0x1c]
 		movsx eax, byte ptr [ecx + 4]
@@ -556,11 +570,11 @@ inline void TerrainVertexTable(sTerrainVertex* p_v, sTerrainPoint* p_point, int 
 		fstp dword ptr [edx + 4]
 		mov ax, word ptr [ecx + 6]
 		fild nx
-		fmul g_unk0x6e4538
+		fmul g_normalScaleX
 		fild ny
-		fmul g_unk0x6e453c
+		fmul g_normalScaleY
 		fild nz
-		fmul g_unk0x6e4540
+		fmul g_normalScaleZ
 		fxch st(1)
 		fstp dword ptr [edx + 0x10]
 		and eax, 0xf
@@ -583,18 +597,18 @@ inline void TerrainVertexAlpha(sTerrainVertex* p_v, sTerrainPoint* p_point, int 
 		mov ecx, p_point
 		fild word ptr [ecx]
 		movsx eax, byte ptr [ecx + 2]
-		fmul g_unk0x6e451c
+		fmul g_vertexScaleY
 		mov nx, eax
 		fild p_col
 		movsx eax, byte ptr [ecx + 3]
 		mov edx, p_v
 		mov ny, eax
 		fld st(0)
-		fadd g_unk0x6e4548
+		fadd g_tileOffsetX
 		fxch st(1)
-		fmul g_unk0x6e4528
+		fmul g_texScaleU
 		fxch st(1)
-		fmul g_unk0x6e4520
+		fmul g_vertexScaleZ
 		fxch st(1)
 		fstp dword ptr [edx + 0x1c]
 		movsx eax, byte ptr [ecx + 4]
@@ -603,11 +617,11 @@ inline void TerrainVertexAlpha(sTerrainVertex* p_v, sTerrainPoint* p_point, int 
 		fstp dword ptr [edx + 4]
 		mov ax, word ptr [ecx + 6]
 		fild nx
-		fmul g_unk0x6e4538
+		fmul g_normalScaleX
 		fild ny
-		fmul g_unk0x6e453c
+		fmul g_normalScaleY
 		fild nz
-		fmul g_unk0x6e4540
+		fmul g_normalScaleZ
 		fxch st(1)
 		fstp dword ptr [edx + 0x10]
 		shl eax, 0x1c
@@ -626,11 +640,11 @@ inline void TerrainRow(sTerrainVertex* p_v, int p_row)
 		fild p_row
 		mov edx, p_v
 		fld st(0)
-		fadd g_unk0x6e454c
+		fadd g_tileOffsetZ
 		fxch st(1)
-		fmul g_unk0x6e452c
+		fmul g_texScaleV
 		fxch st(1)
-		fmul g_unk0x6e4520
+		fmul g_vertexScaleZ
 		fxch st(1)
 		fstp dword ptr [edx + 0x20]
 		fstp dword ptr [edx + 8]

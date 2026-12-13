@@ -9,8 +9,9 @@
 // Sound manager: speech commentary queue and the streaming sound buffer (0x4ee6e0 - 0x4eec10).
 // The unit starts with the maths.h initialiser (0x4ee6e0 thunk, 0x4ee6f0).
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e47d8
-char g_unk0x6e47d8;
+char g_commentaryStarted;
 
 // FUNCTION: LEGORACERS2 0x4ee700
 void cPS2SoundInterface::StreamingSFXInit(int p_a, int p_unused1, int p_unused2)
@@ -134,7 +135,7 @@ void cPS2SoundInterface::MediaStreamInit(int p_format)
 	m_unk0x24c20 = 0;
 	m_unk0x24c14 = 0;
 	m_unk0x24c18 = 1;
-	g_unk0x6e47d8 = 1;
+	g_commentaryStarted = 1;
 
 	DSBUFFERDESC desc;
 	memset(&desc, 0, sizeof(desc));
@@ -164,13 +165,13 @@ void cPS2SoundInterface::MediaStreamShutdown()
 // FUNCTION: LEGORACERS2 0x4eead0
 void cPS2SoundInterface::MediaStreamSample(const void* p_data, int p_size, int p_unused)
 {
-	if (g_unk0x6e47d8) {
+	if (g_commentaryStarted) {
 		if (m_unk0x24c20 + p_size >= 0x15888) {
 			void* ptr1;
 			DWORD size1;
 			void* ptr2;
 			DWORD size2;
-			g_unk0x6e47d8 = 0;
+			g_commentaryStarted = 0;
 			m_unk0x24c10->Lock(0, m_unk0x24c20, &ptr1, &size1, &ptr2, &size2, DSBLOCK_ENTIREBUFFER);
 			FUN_00503390(ptr1, m_unk0x24c24, size1);
 			if (size2 > 0) {

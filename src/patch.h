@@ -18,9 +18,9 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cGeneralStatic(9, (sObjectDesc*) p_desc); }
 };
 
-extern sInitCObject g_unk0x67a418;
+extern sInitCObject g_patchInit;
 struct sInitAtomPhysics; // stubs.h
 typedef sInitAtomPhysics sPlacementDesc;
-extern sPlacementDesc g_unk0x67a450;
+extern sPlacementDesc g_patchPlacement;
 
 #endif // PATCH_H

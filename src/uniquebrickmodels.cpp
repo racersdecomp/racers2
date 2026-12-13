@@ -22,7 +22,7 @@
 
 // One word per brick: bit 0 = used, bit n = used turned by n quarter turns; 0xf = all.
 // GLOBAL: LEGORACERS2 0x553a50
-unsigned int g_brickMask[0x200];
+unsigned int BlockMask[0x200];
 
 
 // Loads the models of the bricks that are used (the mask is made from the world's lists and the
@@ -38,10 +38,10 @@ void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 	}
 
 	for (int n = 0; n < m_count; n++) {
-		g_brickMask[n] = 0;
+		BlockMask[n] = 0;
 	}
-	FUN_00404e70(m_unk0xe0.m_name, g_brickMask, -1);
-	FUN_00404e70(m_unk0x160.m_name, g_brickMask, -1);
+	FUN_00404e70(m_unk0xe0.m_name, BlockMask, -1);
+	FUN_00404e70(m_unk0x160.m_name, BlockMask, -1);
 
 	int i;
 	if (m_unk0x1ec + m_unk0x1e4 != 0) {
@@ -58,8 +58,8 @@ void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 			}
 			sBrickCreationWrapper* car = list[index];
 			for (int k = 0; k < car->m_count; k++) {
-				g_brickMask[car->m_bricks[k].m_brick] |= 1;
-				g_brickMask[car->m_bricks[k].m_brick] |= 1 << car->m_bricks[k].m_rot;
+				BlockMask[car->m_bricks[k].m_brick] |= 1;
+				BlockMask[car->m_bricks[k].m_brick] |= 1 << car->m_bricks[k].m_rot;
 			}
 		}
 	}
@@ -74,7 +74,7 @@ void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 		}
 		sUniqueBrick* brick = &m_bricks[i];
 
-		if (g_brickMask[i] == 0) {
+		if (BlockMask[i] == 0) {
 			brick->m_unk0x00 = 0;
 			for (int v = 0; v < 4; v++) {
 				brick->GetVariants()[v].m_model = 0;
@@ -89,7 +89,7 @@ void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 		CentreUniqueModel(brick);
 		cModel* model = brick->GetVariants()[0].m_model;
 		for (int v = 1; v < 4; v++) {
-			if (p_turn && (g_brickMask[i] & (1 << v)) && category) {
+			if (p_turn && (BlockMask[i] & (1 << v)) && category) {
 				brick->GetVariants()[v].m_min = brick->GetVariants()[0].m_min;
 				brick->GetVariants()[v].m_max = brick->GetVariants()[0].m_max;
 				cModel* copy = new cModel;

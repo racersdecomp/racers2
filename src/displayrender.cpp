@@ -94,8 +94,9 @@ const float g_unk0x536bc4 = 400.0f;
 // GLOBAL: LEGORACERS2 0x536bac
 const int g_unk0x536bac[6] = {4, 5, 6, 2, 3, 1};
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67bc78
-sDisplayStats g_unk0x67bc78;
+sDisplayStats g_displayStats;
 
 // original: the eight globals below have explicit zero initialisers; VC6 puts such variables at the
 // end of the unit's .bss in declaration order, matching the original's 0x67bd58-0x67bd74 run (the
@@ -104,32 +105,41 @@ sDisplayStats g_unk0x67bc78;
 // next global is at 0x67bd58, so the original declared one more (dead) variable here. DEAD-DEBUG-PAD.
 // sco9: real storage, not a code pad (the original unit's .bss has these bytes). An unused global, or one only
 // compiled-out debug code used; no code refers to it, so its name and type cannot be recovered.
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67bd54
-int g_unk0x67bd54 = 0;
+int g_frameCount = 0;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67bd58
-HRESULT g_unk0x67bd58 = 0;
+HRESULT g_clearResult = 0;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67bd5c
-DWORD g_unk0x67bd5c = 0;
+DWORD g_lastStatsTime = 0;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67bd60
-float g_unk0x67bd60 = 0; // FUN_004de990 normal-colour rotation angle
+float g_normalColourAngle = 0; // FUN_004de990 normal-colour rotation angle
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67bd64
-float g_unk0x67bd64 = 0; // FUN_004de990 texture-scroll rotation angle
+float g_textureScrollAngle = 0; // FUN_004de990 texture-scroll rotation angle
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67bd68
-IDirect3DSurface8* g_unk0x67bd68 = 0;
+IDirect3DSurface8* g_savedRenderTarget = 0;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67bd6c
-sViewportRecord* g_unk0x67bd6c = 0;
+sViewportRecord* g_savedViewport = 0;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67bd70
-eRenderPipeline g_unk0x67bd70 = tGenericRendering; // last VTable0x124 mode
+eRenderPipeline g_renderPipeline = tGenericRendering; // last VTable0x124 mode
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67bd74
-int g_unk0x67bd74 = 0; // stencil reference of VTable0x124 modes 11 / 12
+int g_stencilRef = 0; // stencil reference of VTable0x124 modes 11 / 12
 
 // Second part of the Direct3D renderer, 0x4dc570 - 0x4e1930: render-state helpers, the matrix
 // stack, projection setup and the sprite vertex batch. Starts with the maths.h thunk (0x4dc570)
@@ -316,8 +326,8 @@ int cDisplay::EraseBackSurface(int p_flags)
 			int g = FloatToInt(m_clearColour[1] * 255.0f);
 			int r = FloatToInt(m_clearColour[0] * 255.0f);
 			int a = FloatToInt(m_clearColour[3] * 255.0f);
-			g_unk0x67bd58 = m_device->Clear(0, NULL, flags, ((a << 8 | r) << 8 | g) << 8 | b, 1.0f, 0);
-			if (g_unk0x67bd58 != 0) {
+			g_clearResult = m_device->Clear(0, NULL, flags, ((a << 8 | r) << 8 | g) << 8 | b, 1.0f, 0);
+			if (g_clearResult != 0) {
 				return 0;
 			}
 		}
@@ -426,7 +436,7 @@ int cDisplay::BeginRendering()
 {
 	if (m_unk0xc7ed0 != 0) {
 		cApplication* app = cApplication::GetApp();
-		if (app->RenderInBackground() != 0 || (GetActiveWindow() == g_unk0x67a4a0.m_hwnd && IsIconic(g_unk0x67a4a0.m_hwnd) == 0)) {
+		if (app->RenderInBackground() != 0 || (GetActiveWindow() == g_appState.m_hwnd && IsIconic(g_appState.m_hwnd) == 0)) {
 			HRESULT result = m_device->TestCooperativeLevel();
 			if (result != D3DERR_DEVICELOST) {
 				if (result == D3DERR_DEVICENOTRESET) {
@@ -467,33 +477,33 @@ void cDisplay::FinishRendering()
 void cUnk0x245e8::FUN_004dd240(sDisplayStats* p_out)
 {
 	DWORD now = timeGetTime();
-	if (g_unk0x67bd5c == 0) {
-		FILL_MEMORY_GLOBAL(g_unk0x67bc78, 0, 0x18, fill)
+	if (g_lastStatsTime == 0) {
+		FILL_MEMORY_GLOBAL(g_displayStats, 0, 0x18, fill)
 	}
-	if (now - g_unk0x67bd5c > 1000) {
-		if (g_unk0x67bd5c != 0) {
-			g_unk0x67bc78.m_unk0x00[0] = (float) (m_unk0x04 - m_unk0x5b4);
+	if (now - g_lastStatsTime > 1000) {
+		if (g_lastStatsTime != 0) {
+			g_displayStats.m_unk0x00[0] = (float) (m_unk0x04 - m_unk0x5b4);
 			float count = (float) (m_unk0x00 - m_unk0x5b0);
-			g_unk0x67bc78.m_unk0x00[1] = count;
-			if (g_unk0x67bc78.m_unk0x00[0] > 0.0f) {
-				count /= g_unk0x67bc78.m_unk0x00[0];
+			g_displayStats.m_unk0x00[1] = count;
+			if (g_displayStats.m_unk0x00[0] > 0.0f) {
+				count /= g_displayStats.m_unk0x00[0];
 			}
-			g_unk0x67bc78.m_unk0x00[2] = count;
+			g_displayStats.m_unk0x00[2] = count;
 			unsigned int sum = 0;
 			for (int i = 0; i < 8; i++) {
 				sum += m_unk0x568[i].m_count - m_unk0xb18[i].m_count;
 			}
-			if (g_unk0x67bc78.m_unk0x00[0] > 0.0f) {
-				g_unk0x67bc78.m_unk0x00[3] = sum / g_unk0x67bc78.m_unk0x00[0];
+			if (g_displayStats.m_unk0x00[0] > 0.0f) {
+				g_displayStats.m_unk0x00[3] = sum / g_displayStats.m_unk0x00[0];
 			}
 			else {
-				g_unk0x67bc78.m_unk0x00[3] = sum;
+				g_displayStats.m_unk0x00[3] = sum;
 			}
-			if (g_unk0x67bc78.m_unk0x00[0] > 0.0f) {
-				g_unk0x67bc78.m_unk0x00[5] = (unsigned int) (m_unk0x5a8.m_count - m_unk0xb58.m_count) / g_unk0x67bc78.m_unk0x00[0];
+			if (g_displayStats.m_unk0x00[0] > 0.0f) {
+				g_displayStats.m_unk0x00[5] = (unsigned int) (m_unk0x5a8.m_count - m_unk0xb58.m_count) / g_displayStats.m_unk0x00[0];
 			}
 			else {
-				g_unk0x67bc78.m_unk0x00[5] = (unsigned int) (m_unk0x5a8.m_count - m_unk0xb58.m_count);
+				g_displayStats.m_unk0x00[5] = (unsigned int) (m_unk0x5a8.m_count - m_unk0xb58.m_count);
 			}
 		}
 		m_unk0x5b0 = m_unk0x00;
@@ -501,9 +511,9 @@ void cUnk0x245e8::FUN_004dd240(sDisplayStats* p_out)
 		COPY_MEMORY2(m_unk0x5b8, m_unk0x08, 0x560, copy1)
 		COPY_MEMORY2(m_unk0xb18, m_unk0x568, 0x40, copy2)
 		COPY_MEMORY2(&m_unk0xb58, &m_unk0x5a8, 8, copy3)
-		g_unk0x67bd5c = now;
+		g_lastStatsTime = now;
 	}
-	*p_out = g_unk0x67bc78;
+	*p_out = g_displayStats;
 }
 
 // The draw call's render-state overrides. An inline helper in the original: VC6 does not expand
@@ -659,7 +669,7 @@ void cDisplay::ProcessAndRenderGeometryNoSetup(cRenderGroup& p_group)
 	cPrimitiveBuffer* indices = p_group.m_pPrimitiveBuffer;
 	SetGeometry(source, indices);
 	D3DPRIMITIVETYPE type = (D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_primitiveType];
-	g_unk0x67bd58 = m_device->DrawIndexedPrimitive(type, 0, p_group.FUN_inline_GetNumVertices(), 0, p_group.FUN_inline_GetNumPrims());
+	g_clearResult = m_device->DrawIndexedPrimitive(type, 0, p_group.FUN_inline_GetNumVertices(), 0, p_group.FUN_inline_GetNumPrims());
 }
 
 // FUNCTION: LEGORACERS2 0x4dd9f0
@@ -1141,11 +1151,11 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 		world.SetColumn(1, m_transforms.m_matrices[1].m_m[4], m_transforms.m_matrices[1].m_m[5], m_transforms.m_matrices[1].m_m[6]);
 		world.SetColumn(2, m_transforms.m_matrices[1].m_m[8], m_transforms.m_matrices[1].m_m[9], m_transforms.m_matrices[1].m_m[10]);
 		Vector dir;
-		dir.m_x = (float) sin(g_unk0x67bd60);
+		dir.m_x = (float) sin(g_normalColourAngle);
 		dir.m_y = 1.0f;
-		dir.m_z = (float) cos(g_unk0x67bd60);
+		dir.m_z = (float) cos(g_normalColourAngle);
 		dir.Normalise();
-		g_unk0x67bd60 += 0.02f;
+		g_normalColourAngle += 0.02f;
 		Vector up(0.0f, 1.0f, 0.0f);
 		Matrix rot;
 		rot.CreateReorientationMatrix(up, dir);
@@ -1217,11 +1227,11 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 		float scaleU = 1.0f / (float) texture->m_width;
 		float scaleV = 1.0f / (float) texture->m_height;
 		Vector dir;
-		dir.m_x = (float) sin(g_unk0x67bd64);
+		dir.m_x = (float) sin(g_textureScrollAngle);
 		dir.m_y = 1.0f;
-		dir.m_z = (float) cos(g_unk0x67bd64);
+		dir.m_z = (float) cos(g_textureScrollAngle);
 		dir.Normalise();
-		g_unk0x67bd64 += 0.002f;
+		g_textureScrollAngle += 0.002f;
 		dir *= world;
 		if (source->Open(0, p_call->FUN_inline_GetNumVertices(), 0, 0) == 1) {
 			source->SetVertex(0);
@@ -1458,7 +1468,7 @@ void cDisplay::RenderOverlay(sOverlayProps* p_sprite, cTextureBlends& p_blends)
 		vertices[i].m_specular = specular;
 	}
 	FUN_004e0d40(0, sizeof(sSpriteVertex), 0x1c4);
-	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(sSpriteVertex));
+	g_clearResult = m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(sSpriteVertex));
 }
 
 // FUNCTION: LEGORACERS2 0x4df6b0
@@ -1492,7 +1502,7 @@ void cDisplay::FUN_004df760()
 {
 	if (m_unk0xc7ef4 != 0) {
 		m_unk0xc7ef8->Unlock();
-		g_unk0x67bd58 = m_device->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, m_unk0xc7ef4, 0, m_unk0xc7ef4 >> 1);
+		g_clearResult = m_device->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, m_unk0xc7ef4, 0, m_unk0xc7ef4 >> 1);
 		m_unk0xc7ef4 = 0;
 		m_unk0xc7ef8->Lock(0, 0x10000, &m_unk0xc7f00, 0x2800);
 	}
@@ -1734,18 +1744,18 @@ void cDisplay::SetRenderTarget(cTexture* p_texture)
 	m_device->GetDepthStencilSurface(&depth);
 	cTexture* texture = p_texture;
 	if (texture == 0) {
-		m_device->SetRenderTarget(g_unk0x67bd68, depth);
-		m_device->SetViewport((D3DVIEWPORT8*) g_unk0x67bd6c);
-		FUN_004ae480((int*) g_unk0x67bd6c);
-		g_unk0x67bd68 = 0;
-		g_unk0x67bd6c = 0;
+		m_device->SetRenderTarget(g_savedRenderTarget, depth);
+		m_device->SetViewport((D3DVIEWPORT8*) g_savedViewport);
+		FUN_004ae480((int*) g_savedViewport);
+		g_savedRenderTarget = 0;
+		g_savedViewport = 0;
 	}
 	else {
-		if (g_unk0x67bd68 == 0) {
-			m_device->GetRenderTarget(&g_unk0x67bd68);
+		if (g_savedRenderTarget == 0) {
+			m_device->GetRenderTarget(&g_savedRenderTarget);
 		}
-		if (g_unk0x67bd6c == 0) {
-			g_unk0x67bd6c = (sViewportRecord*) &m_unk0x24360[m_unk0x24524].m_viewport;
+		if (g_savedViewport == 0) {
+			g_savedViewport = (sViewportRecord*) &m_unk0x24360[m_unk0x24524].m_viewport;
 		}
 		// The surface goes into the (now dead) parameter slot.
 		((IDirect3DTexture8*) texture->m_d3dTextures[1])->GetSurfaceLevel(0, (IDirect3DSurface8**) &p_texture);
@@ -1790,12 +1800,12 @@ unsigned int cDisplay::FUN_004dffa0()
 void cDisplay::RenderShadowVolume(int p_count)
 {
 	if (m_stencilBufferPresent == 1) {
-		g_unk0x67bd58 = m_device->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, p_count, 0, p_count >> 1);
+		g_clearResult = m_device->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, p_count, 0, p_count >> 1);
 		SetRenderState(D3DRS_CULLMODE, (m_mirrored != 0) + 2);
 		if (m_unk0xc7ec8 == 0) {
 			SetRenderState((D3DRENDERSTATETYPE) 0x37, 8);
 		}
-		g_unk0x67bd58 = m_device->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, p_count, 0, p_count >> 1);
+		g_clearResult = m_device->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, p_count, 0, p_count >> 1);
 		SetRenderState(D3DRS_CULLMODE, m_mirrored ? 2 : 3);
 		if (m_unk0xc7ec8 == 0) {
 			SetRenderState((D3DRENDERSTATETYPE) 0x37, 7);
@@ -1835,7 +1845,7 @@ void cDisplay::RenderShadow()
 	}
 	SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
 	FUN_004e0d40(0, sizeof(sShadeVertex), 0x1c4);
-	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, verts, sizeof(sShadeVertex));
+	g_clearResult = m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, verts, sizeof(sShadeVertex));
 	SetZBuffer(1);
 }
 
@@ -1852,7 +1862,7 @@ void cDisplay::RenderLineList(const void* p_vertices, int p_count)
 	SetRenderState(D3DRS_ALPHABLENDENABLE, 0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x89, 0);
 	SetZBufferBias(2);
-	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_LINELIST, p_count / 2, p_vertices, 12);
+	g_clearResult = m_device->DrawPrimitiveUP(D3DPT_LINELIST, p_count / 2, p_vertices, 12);
 	SetZBufferBias(0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x89, 1);
 }
@@ -1886,7 +1896,7 @@ void cDisplay::RenderTriangleList(const void* p_vertices, int p_count)
 	SetRenderState((D3DRENDERSTATETYPE) 0x1d, 0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
 	SetTransparency(tNotTransparent);
-	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, p_count / 3, p_vertices, 0x18);
+	g_clearResult = m_device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, p_count / 3, p_vertices, 0x18);
 }
 
 // FUNCTION: LEGORACERS2 0x4e0560
@@ -1896,7 +1906,7 @@ void cDisplay::SetRenderPipeline(eRenderPipeline p_mode)
 	// ends whichever pass was begun last): 1/2 unlit flat, 3/4 stencil shadow volumes, 5/6 the
 	// sprite batch, 7/8 unlit double-sided, 9/10 no depth, 11-13 stencil masking.
 	if (p_mode == tUndoLastPipelineState) {
-		switch (g_unk0x67bd70) {
+		switch (g_renderPipeline) {
 		case tShadowMapRendering:
 			p_mode = tUndoShadowMapRendering;
 			break;
@@ -2006,25 +2016,25 @@ void cDisplay::SetRenderPipeline(eRenderPipeline p_mode)
 		break;
 	case tContourRendering:
 		m_unk0xc7ec8 = 1;
-		g_unk0x67bd74 = 0;
+		g_stencilRef = 0;
 		SetRenderState(D3DRS_STENCILENABLE, 1);
 		SetRenderState(D3DRS_STENCILFUNC, D3DCMP_EQUAL);
-		SetRenderState(D3DRS_STENCILREF, g_unk0x67bd74);
+		SetRenderState(D3DRS_STENCILREF, g_stencilRef);
 		SetRenderState(D3DRS_STENCILZFAIL, D3DSTENCILOP_KEEP);
 		SetRenderState(D3DRS_STENCILFAIL, D3DSTENCILOP_KEEP);
 		SetRenderState(D3DRS_STENCILPASS, D3DSTENCILOP_KEEP);
 		SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
 		break;
 	case tNextContourRendering:
-		g_unk0x67bd74++;
-		SetRenderState(D3DRS_STENCILREF, g_unk0x67bd74);
+		g_stencilRef++;
+		SetRenderState(D3DRS_STENCILREF, g_stencilRef);
 		break;
 	case tUndoContourRendering:
 		SetRenderState(D3DRS_CULLMODE, m_mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
 		SetRenderState(D3DRS_STENCILFUNC, D3DCMP_ALWAYS);
 		break;
 	}
-	g_unk0x67bd70 = p_mode;
+	g_renderPipeline = p_mode;
 }
 
 inline void cDisplay::SetVertexFormat(int p_format, DWORD p_fvf)

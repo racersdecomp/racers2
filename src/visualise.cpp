@@ -77,25 +77,25 @@ cRGBA vizColour(0x80, 0x80, 0x80, 0xff);
 Vector vizCameraPos(0.0f, 0.0f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x6843e8
-int g_unk0x6843e8 = cApplication::GetApp()->GetvizMaxIndices();
+int vizMaxIndices = cApplication::GetApp()->GetvizMaxIndices();
 
 // GLOBAL: LEGORACERS2 0x6844a8
-int g_unk0x6844a8 = cApplication::GetApp()->GetvizMaxVertices();
+int vizMaxVertices = cApplication::GetApp()->GetvizMaxVertices();
 
 // GLOBAL: LEGORACERS2 0x684490
-vzVertexPack g_unk0x684490;
+vzVertexPack vizVertexPack;
 
 // GLOBAL: LEGORACERS2 0x6844b0
-vzTrianglePack g_unk0x6844b0;
+vzTrianglePack vizTrianglePack;
 
 // GLOBAL: LEGORACERS2 0x684440
-sIdentityTransform g_unk0x684440;
+sIdentityTransform vizDefaultPhysics;
 
 // GLOBAL: LEGORACERS2 0x6844a4
-cRGBA g_unk0x6844a4(0x80, 0x80, 0x80, 0xff);
+cRGBA vizDefaultColour(0x80, 0x80, 0x80, 0xff);
 
 // GLOBAL: LEGORACERS2 0x6843f0
-Vector g_unk0x6843f0(0.0f, 0.0f, 0.0f);
+Vector vizDefaultCameraPos(0.0f, 0.0f, 0.0f);
 
 // The outline / culling switches and their defaults are four separate ints (PS2 symbol names).
 // GLOBAL: LEGORACERS2 0x6844c8
@@ -105,7 +105,7 @@ int vizOutline;
 int vizCulling;
 
 // GLOBAL: LEGORACERS2 0x6844d4
-sVisTarget* g_unk0x6844d4;
+sVisTarget* pvizModel;
 
 // GLOBAL: LEGORACERS2 0x6844d8
 int vizDefaultOutline;
@@ -118,14 +118,14 @@ int vizDefaultCulling;
 // FUNCTION: LEGORACERS2 0x4e86b0
 int vizEnabled()
 {
-	return g_unk0x6844d4 != 0;
+	return pvizModel != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4e86c0
 void vizShutDown(int p_a, int p_b, int p_c)
 {
 	if (vizEnabled()) {
-		g_unk0x684490.FUN_005028d0(p_b, (void*) p_a, p_c);
+		vizVertexPack.FUN_005028d0(p_b, (void*) p_a, p_c);
 	}
 }
 
@@ -133,7 +133,7 @@ void vizShutDown(int p_a, int p_b, int p_c)
 void vizStartup(int p_a, int p_b, int p_c)
 {
 	if (vizEnabled()) {
-		g_unk0x6844b0.FUN_005028d0(p_b, (void*) p_a, p_c);
+		vizTrianglePack.FUN_005028d0(p_b, (void*) p_a, p_c);
 	}
 }
 
@@ -142,7 +142,7 @@ void vizAddMesh(const Vector& p_pos, const Matrix& p_rot, const Vector& p_scale,
 {
 	if (vizEnabled()) {
 		vzPhysics transform(p_pos, p_rot, p_scale);
-		sVisBuffer* buffer = g_unk0x6844d4->m_unk0x0c->m_unk0x10;
+		sVisBuffer* buffer = pvizModel->m_unk0x0c->m_unk0x10;
 		void* vertices = buffer->m_unk0x0c;
 		sVisIndexBuffer* indices = buffer->m_unk0x10;
 
@@ -153,26 +153,26 @@ void vizAddMesh(const Vector& p_pos, const Matrix& p_rot, const Vector& p_scale,
 			buffer->m_flags &= 0xfff9;
 		}
 
-		g_unk0x684490.FUN_00502a10(vertices);
-		g_unk0x6844b0.FUN_00502a10(indices);
+		vizVertexPack.FUN_00502a10(vertices);
+		vizTrianglePack.FUN_00502a10(indices);
 
 		int vertexCount = buffer->m_vertexCount;
 		int triangleCount = buffer->m_triangleCount;
 
-		if (g_unk0x684490.Overflow(vertexCount)) {
+		if (vizVertexPack.Overflow(vertexCount)) {
 			cApplication::GetApp()->DisplayStringToWindow("visualisation vertex buffer full");
 			return;
 		}
 
-		if (g_unk0x6844b0.Overflow(triangleCount)) {
+		if (vizTrianglePack.Overflow(triangleCount)) {
 			cApplication::GetApp()->DisplayStringToWindow("visualisation triangle buffer full");
 			return;
 		}
 
-		g_unk0x684490.Build(vertexCount, vizColour, &vizPhysics, &transform);
-		g_unk0x6844b0.Build(vertexCount, triangleCount, 0);
-		int addedVertices = g_unk0x684490.m_count;
-		int addedTriangles = g_unk0x6844b0.m_count;
+		vizVertexPack.Build(vertexCount, vizColour, &vizPhysics, &transform);
+		vizTrianglePack.Build(vertexCount, triangleCount, 0);
+		int addedVertices = vizVertexPack.m_count;
+		int addedTriangles = vizTrianglePack.m_count;
 		buffer->m_vertexCount = addedVertices + vertexCount;
 		buffer->m_triangleCount = addedTriangles + triangleCount;
 	}
@@ -183,11 +183,11 @@ void vizReset()
 {
 	if (vizEnabled()) {
 		vizSetToDefault(1);
-		g_unk0x684490.FUN_005028d0(0, 0, 0);
-		g_unk0x6844b0.FUN_005028d0(0, 0, 0);
+		vizVertexPack.FUN_005028d0(0, 0, 0);
+		vizTrianglePack.FUN_005028d0(0, 0, 0);
 
-		if (g_unk0x6844d4) {
-			sVisBuffer* buffer = g_unk0x6844d4->m_unk0x0c->m_unk0x10;
+		if (pvizModel) {
+			sVisBuffer* buffer = pvizModel->m_unk0x0c->m_unk0x10;
 			sVisIndexBuffer* indices = buffer->m_unk0x10;
 			buffer->m_triangleCount = 0;
 			buffer->m_vertexCount = 0;
@@ -245,7 +245,7 @@ void vizAddCylinder(const Vector& p_pos, const Vector& p_dir, float p_radius, fl
 		Matrix rot;
 		rot.CreateReorientationMatrix(up, p_dir);
 		int visible = vizCameraInCylinder(p_pos, p_dir, p_radius, p_height);
-		FUN_004e8890(&p_pos, &rot, &scale, g_unk0x54baa4, g_unk0x6fc160, g_unk0x54baa8, g_unk0x6fc164, visible);
+		FUN_004e8890(&p_pos, &rot, &scale, vzCylinderV, vzCylinderVnum, vzCylinderI, vzCylinderInum, visible);
 	}
 }
 
@@ -261,7 +261,7 @@ void vizAddSphere(const Vector& p_pos, float p_radius)
 		scale.m_y = p_radius;
 		scale.m_z = p_radius;
 		int visible = vizCameraInSphere(p_pos, p_radius);
-		FUN_004e8890(&p_pos, &identity, &scale, g_unk0x54babc, g_unk0x6fc178, g_unk0x54bac0, g_unk0x6fc17c, visible);
+		FUN_004e8890(&p_pos, &identity, &scale, vzSphereV, vzSphereVnum, vzSphereI, vzSphereInum, visible);
 	}
 }
 
@@ -285,13 +285,13 @@ void vizSetOutline(int p_flag)
 void vizSetToDefault(int p_flag)
 {
 	if (vizEnabled()) {
-		vizPhysics = g_unk0x684440;
+		vizPhysics = vizDefaultPhysics;
 		vizOutline = vizDefaultOutline;
-		vizColour = g_unk0x6844a4;
+		vizColour = vizDefaultColour;
 		vizCulling = vizDefaultCulling;
 
 		if (p_flag) {
-			vizCameraPos = g_unk0x6843f0;
+			vizCameraPos = vizDefaultCameraPos;
 			vizCulling = 1;
 		}
 	}

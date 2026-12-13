@@ -5,7 +5,7 @@
 #include "chardb.h"
 
 // Static initialisers: 0x43c3a0/0x43c3b0 (2 pi, maths.h), 0x43c3c0/0x43c3d0, 0x43c3e0/0x43c3f0,
-// 0x43c410/0x43c420 (gamestatics.h), 0x43c440/0x43c450 (g_unk0x56cc30), 0x43c580/0x43c590 (factory).
+// 0x43c410/0x43c420 (gamestatics.h), 0x43c440/0x43c450 (fig_init), 0x43c580/0x43c590 (factory).
 
 // Parameters of a cLegoMiniFig in its object description (overlaying sPlacementDesc).
 struct sMiniFigParams {
@@ -74,7 +74,7 @@ char* g_unk0x541f10[] = {
 };
 
 // GLOBAL: LEGORACERS2 0x56cc30
-sMiniFigDesc g_unk0x56cc30(0, 6, 0, 0, 0, NoName);
+sMiniFigDesc fig_init(0, 6, 0, 0, 0, NoName);
 
 // FUNCTION: LEGORACERS2 0x43c470
 cObject* cRegisterMiniFig::MakeGameObj(int p_unused, void* p_desc)
@@ -84,20 +84,20 @@ cObject* cRegisterMiniFig::MakeGameObj(int p_unused, void* p_desc)
 	char* name = g_unk0x541f10[((sMiniFigParams*) &((sObjectDesc*) p_desc)->m_placement)->m_character];
 
 	unsigned char layer = ((sObjectDesc*) p_desc)->m_flags.LayerNumber;
-	g_unk0x56cc30.m_flags.LayerNumber = layer;
-	g_unk0x56cc30.m_unk0x4c = FUN_inline_NameData(((sObjectDesc*) p_desc)->m_name);
-	g_unk0x56cc30.m_unk0x3c = db->GetHeadID(name, result);
-	g_unk0x56cc30.m_unk0x44 = db->GetTorsoID(name, result);
+	fig_init.m_flags.LayerNumber = layer;
+	fig_init.m_unk0x4c = FUN_inline_NameData(((sObjectDesc*) p_desc)->m_name);
+	fig_init.m_unk0x3c = db->GetHeadID(name, result);
+	fig_init.m_unk0x44 = db->GetTorsoID(name, result);
 
 	if (result == 0) {
-		g_unk0x56cc30.m_unk0x40 = g_unk0x56cc30.m_unk0x3c;
-		g_unk0x56cc30.m_unk0x48 = db->GetLegsID(name);
+		fig_init.m_unk0x40 = fig_init.m_unk0x3c;
+		fig_init.m_unk0x48 = db->GetLegsID(name);
 	}
 	else {
-		g_unk0x56cc30.m_unk0x40 = result == 1 ? -1 : -2;
+		fig_init.m_unk0x40 = result == 1 ? -1 : -2;
 	}
 
-	cLegoMiniFig* fig = new cLegoMiniFig(g_unk0x56cc30);
+	cLegoMiniFig* fig = new cLegoMiniFig(fig_init);
 	sMiniFigParams* params = (sMiniFigParams*) &((sObjectDesc*) p_desc)->m_placement;
 	(Vector&) fig->m_unk0xbc = params->m_unk0x38;
 	(Quaternion&) fig->m_unk0xc8 = params->m_unk0x44;

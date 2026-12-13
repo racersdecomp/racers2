@@ -70,7 +70,7 @@ struct sCloud {
 // SIZE 0x180
 struct sCloudsDesc : public sInitCObject {
 	sCloudsDesc()
-		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888))
+		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName))
 	{
 	}
 

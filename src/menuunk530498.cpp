@@ -11,7 +11,7 @@
 // (0x426410 / 0x426420).
 
 // GLOBAL: LEGORACERS2 0x561a28
-static char g_unk0x561a28[8];
+static char NumText[8];
 
 // GLOBAL: LEGORACERS2 0x530488
 static const float k_unk0x530488 = 0.05f;
@@ -82,8 +82,8 @@ void cPostRaceInfo::Begin(int p_id, const sVec2& p_pos)
 			else {
 				n = gpRaceData->m_currLeagueRace - gpRaceData->m_numLeagueWins;
 			}
-			sprintf(g_unk0x561a28, "%d", n);
-			(*text)->SetText((unsigned char*) g_unk0x561a28, 4, 0);
+			sprintf(NumText, "%d", n);
+			(*text)->SetText((unsigned char*) NumText, 4, 0);
 			(*text)->SetPosition(pos, -1);
 			text++;
 			i++;

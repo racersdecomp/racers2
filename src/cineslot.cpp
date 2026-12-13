@@ -31,19 +31,23 @@ const float c_cineTwo = 2.0f;
 // GLOBAL: LEGORACERS2 0x532558
 const float c_cineDegrees = 180.0f;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56fb18
-extern const Vector g_unk0x56fb18 = Vector(0.0f, 0.0f, 1.0f);
+extern const Vector g_cineForward = Vector(0.0f, 0.0f, 1.0f);
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56fa90
-extern const Vector g_unk0x56fa90 = Vector(1.0f, 0.0f, 0.0f);
+extern const Vector g_cineRight = Vector(1.0f, 0.0f, 0.0f);
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56fb28
-extern const Vector g_unk0x56fb28 = Vector(0.0f, 1.0f, 0.0f);
+extern const Vector g_cineUp = Vector(0.0f, 1.0f, 0.0f);
 
 // The game's cinematic interface (created in cCinematicDirector::InitialiseObject, cinematicmanager.cpp;
 // PS2 cCinematicOperator::m_pGame, CinematicOperator.cpp).
 // GLOBAL: LEGORACERS2 0x56fa28
 sCineEntry cCinematicOperator::m_ClearShot;
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56fa88
-cCinematicCamera* g_unk0x56fa88 = (cCinematicCamera*) gpNULLCamera;
+cCinematicCamera* g_cineNullCamera = (cCinematicCamera*) gpNULLCamera;
 
 // FUNCTION: LEGORACERS2 0x45c660
 sCineEntry::sCineEntry()
@@ -98,19 +102,21 @@ const tCineFov g_cineFovTable[9] = { &cCinematicOperator::NoZoom, &cCinematicOpe
 	&cCinematicOperator::FixedSizeZoom, &cCinematicOperator::CustomSizeZoom };
 
 // Eight points on a ring (x, y, z), built by the initialisers 0x45c710 / 0x45c820.
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56f9c0
-Vector g_unk0x56f9c0[8] = { Vector(0.0f, 2.0f, 8.0f), Vector(8.0f, 2.0f, 8.0f), Vector(8.0f, 2.0f, 0.0f),
+Vector g_cineFarOffsets[8] = { Vector(0.0f, 2.0f, 8.0f), Vector(8.0f, 2.0f, 8.0f), Vector(8.0f, 2.0f, 0.0f),
 	Vector(8.0f, 2.0f, -8.0f), Vector(0.0f, 2.0f, -8.0f), Vector(-8.0f, 2.0f, -8.0f),
 	Vector(-8.0f, 2.0f, 0.0f), Vector(-8.0f, 2.0f, 8.0f) };
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56fab8
-Vector g_unk0x56fab8[8] = { Vector(0.0f, 1.7f, 5.0f), Vector(-8.0f, 1.7f, 5.0f), Vector(5.0f, 1.7f, 0.0f),
+Vector g_cineNearOffsets[8] = { Vector(0.0f, 1.7f, 5.0f), Vector(-8.0f, 1.7f, 5.0f), Vector(5.0f, 1.7f, 0.0f),
 	Vector(-8.0f, 1.7f, -5.0f), Vector(0.0f, 1.7f, -5.0f), Vector(8.0f, 1.7f, -5.0f),
 	Vector(-5.0f, 1.7f, 0.0f), Vector(8.0f, 1.7f, 5.0f) };
 
 // FUNCTION: LEGORACERS2 0x45c920
 void cCinematicOperator::InitShotObjectStatic()
 {
-	m_entry.m_unk0x50 = g_unk0x56fa88;
+	m_entry.m_unk0x50 = g_cineNullCamera;
 	m_entry.m_unk0x34 = m_entry.m_unk0x14;
 	if (m_entry.m_unk0x18 == 10) {
 		m_entry.m_unk0x18 = 8;
@@ -127,7 +133,7 @@ void cCinematicOperator::InitShotObjectStatic()
 // FUNCTION: LEGORACERS2 0x45c990
 void cCinematicOperator::InitShotObjectObject()
 {
-	m_entry.m_unk0x50 = g_unk0x56fa88;
+	m_entry.m_unk0x50 = g_cineNullCamera;
 	m_unk0xc0 = m_entry.m_unk0x1c;
 	m_unk0xcc = m_entry.m_unk0x28;
 	m_unk0xd8 = 0.25f;

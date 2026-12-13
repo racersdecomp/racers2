@@ -58,13 +58,14 @@ const float g_unk0x533bd0 = 10.0f;
 // Description of the disk object ("Weapon slizer", model "slizer disk.md2"), 0xf0 bytes; built by
 // 0x48b540 (descinit.h). The same shape as the pickup descs except for the two placement floats.
 // GLOBAL: LEGORACERS2 0x576490
-sInitGeneralMobile g_unk0x576490 = sWeaponDescInit(sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+sInitGeneralMobile DefaultLWSlizerInit = sWeaponDescInit(sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.0f, 1.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\slizer disk\\slizer disk.md2"), 0), "Weapon slizer");
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x576218
-float g_unk0x576218 = 1.0f / g_unk0x533bb0;
+float g_slizerSpinRate = 1.0f / g_unk0x533bb0;
 
 // GLOBAL: LEGORACERS2 0x576360
 const Vector SLIZER_CARRIED_OFFSET(0.0f, 1.5f, 0.0f);
@@ -79,17 +80,21 @@ inline unsigned int PackArgb(unsigned int p_a, unsigned int p_r, unsigned int p_
 // GLOBAL: LEGORACERS2 0x576220
 unsigned int SLIZER_PARTICLE_COLOUR = PackArgb(0xff, 0xf0, 0xe0, 0x20);
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x576358
-float g_unk0x576358 = g_unk0x533bd4 - g_unk0x533bd8;
+float g_slizerSpeedRange = g_unk0x533bd4 - g_unk0x533bd8;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x57621c
-float g_unk0x57621c = 0.8f * g_unk0x533bdc;
+float g_slizerRampTime = 0.8f * g_unk0x533bdc;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x576488
-float g_unk0x576488 = 1.0f / g_unk0x57621c;
+float g_slizerRampRate = 1.0f / g_slizerRampTime;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x576210
-float g_unk0x576210 = g_unk0x533bd4 * 30.0f;
+float g_slizerDragRate = g_unk0x533bd4 * 30.0f;
 
 // FUNCTION: LEGORACERS2 0x48b850
 cWeaponSlizer::cWeaponSlizer(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
@@ -190,7 +195,7 @@ void cWeaponSlizer::Launch()
 	if (angle != 0.0f) {
 		RotVectorAroundAnAxis(m_unk0x1a4, m_unk0x1b0, angle, 0);
 	}
-	m_unk0x1a4 *= g_unk0x576210 * cMobilePhysics::DeltaTime;
+	m_unk0x1a4 *= g_slizerDragRate * cMobilePhysics::DeltaTime;
 	Vector* kartVel = &m_unk0x190->GetCurrentMobile()->GetVel();
 	*kartVel *= m_mass;
 	m_p = *kartVel;
@@ -252,8 +257,9 @@ struct sSlizerAngles {
 	float m_f[15];
 };
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x57669c
-sSlizerAngles g_unk0x57669c;
+sSlizerAngles g_slizerAngles;
 
 // FUNCTION: LEGORACERS2 0x48bee0
 float cWeaponSlizer::GetLaunchRotation()
@@ -309,7 +315,7 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		if (m_unk0x19cf > g_unk0x533bb0) {
 			m_unk0x19cf = m_unk0x19cf - g_unk0x533bb0;
 		}
-		m_unk0x198f = (g_unk0x576218 * g_pi * m_unk0x19cf) * 2.0f;
+		m_unk0x198f = (g_slizerSpinRate * g_pi * m_unk0x19cf) * 2.0f;
 		Vector* dir = &m_unk0x1b0;
 		m_unk0x1b0.m_x = (((m_unk0x1cc.m_x - m_unk0x1b0.m_x) * p_time) * 1e+01f) + m_unk0x1b0.m_x;
 		m_unk0x1b0.m_y = (((m_unk0x1cc.m_y - m_unk0x1b0.m_y) * p_time) * 1e+01f) + m_unk0x1b0.m_y;
@@ -346,8 +352,8 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		if (distSq > 1000000.0f) {
 			DeactivateWeapon();
 		}
-		float t = m_unk0x194f < g_unk0x57621c ? m_unk0x194f : g_unk0x57621c;
-		m_unk0x1bc = g_unk0x533bd4 - (g_unk0x576488 * g_unk0x576358) * t;
+		float t = m_unk0x194f < g_slizerRampTime ? m_unk0x194f : g_slizerRampTime;
+		m_unk0x1bc = g_unk0x533bd4 - (g_slizerRampRate * g_slizerSpeedRange) * t;
 		return 1;
 	}
 	return result;
@@ -611,25 +617,25 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 // and copies them in member order.
 
 // GLOBAL: LEGORACERS2 0x576228
-sInitSoundEffect g_unk0x576228 = sInitSoundEffect("SL_FLY", "game data\\sounds\\weapons\\loops\\slfly.vag", "noname");
+sInitSoundEffect FlyInit = sInitSoundEffect("SL_FLY", "game data\\sounds\\weapons\\loops\\slfly.vag", "noname");
 
 // GLOBAL: LEGORACERS2 0x576370
-sInitSoundEffect g_unk0x576370 = sInitSoundEffect("SL_BOUNCE", "game data\\sounds\\weapons\\slbounce.vag", "noname");
+sInitSoundEffect BounceInit = sInitSoundEffect("SL_BOUNCE", "game data\\sounds\\weapons\\slbounce.vag", "noname");
 
 // GLOBAL: LEGORACERS2 0x5760f8
-sInitSoundEffect g_unk0x5760f8 = sInitSoundEffect("SL_FIRE", "game data\\sounds\\weapons\\slfire.vag", "noname");
+sInitSoundEffect FireInit = sInitSoundEffect("SL_FIRE", "game data\\sounds\\weapons\\slfire.vag", "noname");
 
 // GLOBAL: LEGORACERS2 0x576580
-sInitSoundEffect g_unk0x576580 = sInitSoundEffect("SL_EXPLODE", "game data\\sounds\\weapons\\slhit.vag", "noname");
+sInitSoundEffect ExplodeInit = sInitSoundEffect("SL_EXPLODE", "game data\\sounds\\weapons\\slhit.vag", "noname");
 
 // FUNCTION: LEGORACERS2 0x48d310
 void cWeaponSlizer::LoadSounds()
 {
 	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
-	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x576228, this, 0);
-	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x576370, this, 0);
-	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x5760f8, this, 0);
-	sm->SfxAddSound((sInitSoundEffect*) &g_unk0x576580, this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &FlyInit, this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &BounceInit, this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &FireInit, this, 0);
+	sm->SfxAddSound((sInitSoundEffect*) &ExplodeInit, this, 0);
 	m_unk0x2cac = sm->SfxGetSound(this, &String24("SL_FLY"));
 	m_unk0x2cb0 = sm->SfxGetSound(this, &String24("SL_BOUNCE"));
 	m_unk0x2ca8 = sm->SfxGetSound(this, &String24("SL_FIRE"));
@@ -645,7 +651,7 @@ void cWeaponSlizer::FreeSounds()
 // Description of the sensor object ("disk sensor.md2"), built by 0x48d410: a mobile description stored
 // straight into the global (descinit.h), plain sFileName model (built after the names), no name override.
 // GLOBAL: LEGORACERS2 0x576000
-sInitGeneralMobile DefaultSensorInit = sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+sInitGeneralMobile DefaultSensorInit = sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\slizer disk\\disk sensor.md2"), 0, 0, 0);

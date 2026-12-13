@@ -170,7 +170,7 @@ struct sControllerTime {
 // (offset 0) and these members follow at 0x04; the original's initialiser 0x4b93e0 stores the vtable pointer
 // after this constructor's stores.
 struct sUnk0x54a330Data {
-	// Inline; run by the static initialiser 0x4b93e0 on g_unk0x679d48 before the vtable store.
+	// Inline; run by the static initialiser 0x4b93e0 on g_controlInterface before the vtable store.
 	sUnk0x54a330Data()
 	{
 		m_frame = (unsigned int) -1;

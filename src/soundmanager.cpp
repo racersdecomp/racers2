@@ -656,11 +656,11 @@ void cSoundVoice::FUN_004b03b0()
 	m_owner = NULL;
 	m_flags = 0;
 	{
-		String24 name(g_unk0x553888);
+		String24 name(g_emptyName);
 		m_ownerName = name;
 	}
 	{
-		String24 name(g_unk0x553888);
+		String24 name(g_emptyName);
 		m_name = name;
 	}
 	m_pan = m_volume = m_pitch = 1.0f;
@@ -964,7 +964,7 @@ void cSoundSample::FUN_004b0a40()
 {
 	m_unk0x84 = 0;
 	m_refCount = 0;
-	m_name.SetName(g_unk0x553888);
+	m_name.SetName(g_emptyName);
 	m_unk0x88 = 0;
 	m_unk0x8c = 0;
 	m_unk0x90 = 0;
@@ -1212,7 +1212,7 @@ void cSoundUnk0x34::FUN_004b0fc0()
 {
 	m_unk0x00 = 0;
 	m_unk0x04 = 0;
-	String24 name(g_unk0x553888);
+	String24 name(g_emptyName);
 	m_unk0x24 = 0;
 	m_name = name;
 	m_unk0x30 = 0;

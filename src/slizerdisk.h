@@ -164,6 +164,6 @@ public:
 };
 
 struct sInitGeneralMobile;
-extern sInitGeneralMobile g_unk0x576490;
+extern sInitGeneralMobile DefaultLWSlizerInit;
 
 #endif // SLIZERDISK_H

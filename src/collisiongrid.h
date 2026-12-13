@@ -122,7 +122,7 @@ void FUN_004f8da0(
 
 extern scPhysics* pDebugStaticPhysics;
 extern scPhysics* pDebugMobilePhysics;
-extern cCollisionObject* pDebugStaticObject;
+extern cCollisionObject* DebugStaticObject;
 extern cCollisionObject* pDebugMobileObject;
 
 #endif // COLLISIONGRID_H

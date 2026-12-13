@@ -72,6 +72,6 @@ public:
 };
 
 struct sWeaponDescInit;
-extern sWeaponDescInit g_unk0x572fc0;
+extern sWeaponDescInit DefaultWeaponInit;
 
 #endif // PICKUP_H

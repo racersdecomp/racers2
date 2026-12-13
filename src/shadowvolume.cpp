@@ -384,7 +384,7 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 
 // The dot product of the light with each face normal while a shadow volume is drawn (1000 faces).
 // GLOBAL: LEGORACERS2 0x67a698
-float g_unk0x67a698[1000];
+float Facing[1000];
 
 // Scales each colour byte by p_alpha / 256 (blue, green, red, alpha order of the original).
 inline void ScaleColour(unsigned char* p_colour, unsigned int p_alpha)
@@ -411,7 +411,7 @@ void cModel::BuildShadowVolume(cRenderObject& p_inst) const
 		Vector ext = light;
 		ext *= 50.0f;
 
-		float* dots = g_unk0x67a698;
+		float* dots = Facing;
 		int n = m_shadow->m_numNormals;
 		Vector* face = (Vector*) m_shadow->m_pNormals;
 		for (; n > 0; n--) {
@@ -431,12 +431,12 @@ void cModel::BuildShadowVolume(cRenderObject& p_inst) const
 			int selected;
 			for (sShadowOutEdge* edge = (sShadowOutEdge*) m_shadow->m_pEdges; edge < end; edge++) {
 				int front = 0;
-				if ((*(unsigned int*) &g_unk0x67a698[edge->m_face[0]] & 0x80000000) == 0) {
+				if ((*(unsigned int*) &Facing[edge->m_face[0]] & 0x80000000) == 0) {
 					front = 1;
 					selected = edge->m_flip[0];
 				}
 
-				if (edge->m_count == 2 && (*(unsigned int*) &g_unk0x67a698[edge->m_face[1]] & 0x80000000) == 0) {
+				if (edge->m_count == 2 && (*(unsigned int*) &Facing[edge->m_face[1]] & 0x80000000) == 0) {
 					if (front != 0) {
 						continue;
 					}

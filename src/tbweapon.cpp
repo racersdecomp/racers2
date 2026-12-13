@@ -44,10 +44,12 @@ const float cWeaponThunderBall::m_GV_VDelta = 1.0f / (m_YComplexity + 1);
 // 0x533f40 (0.98f) and 0x533f44 (0.03125f) are pooled literals; 0x533f44 shared with objectrender.cpp (0x4aa8e0): written as a literal (D2)
 
 // Angle steps of the sphere's grid (a sixteenth of a turn / half turn).
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x576f20
-float g_unk0x576f20 = (g_pi * 2.0f) * 0.0625f;
+float g_ringStep = (g_pi * 2.0f) * 0.0625f;
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x576a48
-float g_unk0x576a48 = g_pi * 0.0625f;
+float g_ringLatitudeStep = g_pi * 0.0625f;
 
 // FUNCTION: LEGORACERS2 0x48e4f0
 cWeaponThunderBall::cWeaponThunderBall(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
@@ -408,14 +410,14 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 		i = 0;
 		do {
 			float u = 0.0f;
-			float ring = sinf((float) i * g_unk0x576a48) * p_radius;
+			float ring = sinf((float) i * g_ringLatitudeStep) * p_radius;
 			float fi = (float) i;
 			int j = 0;
 			do {
 				Vector pos;
-				pos.m_x = sinf((float) j * g_unk0x576f20) * ring;
-				pos.m_y = -(cosf(g_unk0x576a48 * fi) * p_radius);
-				pos.m_z = -(cosf((float) j * g_unk0x576f20) * ring);
+				pos.m_x = sinf((float) j * g_ringStep) * ring;
+				pos.m_y = -(cosf(g_ringLatitudeStep * fi) * p_radius);
+				pos.m_z = -(cosf((float) j * g_ringStep) * ring);
 				vb->SetVector(&pos);
 				pos.Normalise();
 				vb->SetNormal(&pos);

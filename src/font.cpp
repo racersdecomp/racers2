@@ -179,7 +179,7 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 	}
 
 	NumTextures = 0;
-	int tex = gpRenderer->LoadTexture(g_unk0x553888, 0, 0, 0, 1);
+	int tex = gpRenderer->LoadTexture(g_emptyName, 0, 0, 0, 1);
 	cursorY = 0;
 	cursorX = 0;
 	m_ids[NumTextures] = tex;
@@ -248,7 +248,7 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 			}
 			gpRenderer->GetTexture(tex)->UploadBitmap(surf); // slot 0x24: upload the pixels
 			MemSet(bitmap, 0, TextureSize * TextureSize * bytes);
-			tex = gpRenderer->LoadTexture(g_unk0x553888, 0, 0, 0, 1);
+			tex = gpRenderer->LoadTexture(g_emptyName, 0, 0, 0, 1);
 			cursorY = 0;
 			cursorX = 0;
 			m_ids[NumTextures] = tex;

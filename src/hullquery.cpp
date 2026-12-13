@@ -20,7 +20,7 @@ const float g_hullEpsilon = 1e-5f;
 
 // The node queue of the ray search (its ring is at 0x6fe000, the queue fields at 0x6ff000).
 // GLOBAL: LEGORACERS2 0x6fe000
-sNodeQueue g_unk0x6fe000;
+sNodeQueue RayStackSpace;
 
 // FUNCTION: LEGORACERS2 0x50ad20
 int scAABBtree::RayIntersect(const Vector& p_a, const Vector& p_b, sUnk0x50b380& p_c)
@@ -108,31 +108,31 @@ void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, sUnk0x50b380& p
 		return;
 	}
 
-	g_unk0x6fe000.FUN_0050a280(m_unk0x18.m_x, m_unk0x18.m_y, m_unk0x18.m_z);
+	RayStackSpace.FUN_0050a280(m_unk0x18.m_x, m_unk0x18.m_y, m_unk0x18.m_z);
 
 	// e follows the queue's current entry (carried round the loop from the pop); the body also
 	// reads the entry through the queue itself (fx47: that split is what gives the original's slots).
-	sNodeEntry* e = g_unk0x6fe000.m_cur;
-	while (g_unk0x6fe000.m_head != g_unk0x6fe000.m_tail) {
-		sNodeEntry* cur = g_unk0x6fe000.m_cur;
+	sNodeEntry* e = RayStackSpace.m_cur;
+	while (RayStackSpace.m_head != RayStackSpace.m_tail) {
+		sNodeEntry* cur = RayStackSpace.m_cur;
 		unsigned short node = cur->m_node;
-		if (m_unk0x00[g_unk0x6fe000.m_cur->m_node] == 0) {
+		if (m_unk0x00[RayStackSpace.m_cur->m_node] == 0) {
 			FUN_0050a300(&m_unk0x00[node + 1], &TriList);
 		}
 		else {
-			if ((g_unk0x6fe000.m_tail - g_unk0x6fe000.m_head) + 8 > 0x100) {
+			if ((RayStackSpace.m_tail - RayStackSpace.m_head) + 8 > 0x100) {
 				return;
 			}
 
 			Vector* corner = m_unk0x30;
-			Vector* pos = &g_unk0x6fe000.m_cur->m_pos;
-			int scale = g_unk0x6fe000.m_cur->m_scale << 1;
+			Vector* pos = &RayStackSpace.m_cur->m_pos;
+			int scale = RayStackSpace.m_cur->m_scale << 1;
 			unsigned int mask = m_unk0x00[node];
 			float step = 1.0f / (float) scale;
 			unsigned short* child = &m_unk0x00[node + 1];
 			Vector half;
 			FindBranchScale(step, half);
-			sNodeEntry* out = g_unk0x6fe000.m_next;
+			sNodeEntry* out = RayStackSpace.m_next;
 			unsigned int bit = 1;
 			for (int c = m_unk0x90; c > 0; c--) {
 				if (bit & mask) {
@@ -144,7 +144,7 @@ void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, sUnk0x50b380& p
 					if (RayCubeIntersect(p_a, p_b, tmax, *o, half)) {
 						out->m_scale = (unsigned short) scale;
 						out->m_node = *child + e->m_node;
-						out = g_unk0x6fe000.FUN_0050a890();
+						out = RayStackSpace.FUN_0050a890();
 					}
 
 					child++;
@@ -155,7 +155,7 @@ void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, sUnk0x50b380& p
 			}
 		}
 
-		e = g_unk0x6fe000.FUN_0050a2e0();
+		e = RayStackSpace.FUN_0050a2e0();
 	}
 }
 

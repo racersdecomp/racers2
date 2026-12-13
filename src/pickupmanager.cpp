@@ -270,21 +270,21 @@ void cWeaponsManager::CreateAllWeaponsForThisGame()
 	int i;
 	cObject* object;
 	for (i = 2; i != 0; i--) {
-		object = new cWeaponNemesis((sGeneralMobileDesc*) &g_unk0x572fc0);
+		object = new cWeaponNemesis((sGeneralMobileDesc*) &DefaultWeaponInit);
 		object->m_flags.SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 2; i != 0; i--) {
-		object = new cWeaponShockwave((sGeneralMobileDesc*) &g_unk0x572fc0);
+		object = new cWeaponShockwave((sGeneralMobileDesc*) &DefaultWeaponInit);
 		object->m_flags.SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 4; i != 0; i--) {
-		object = new cWeaponThunderBall((sGeneralMobileDesc*) &g_unk0x572fc0);
+		object = new cWeaponThunderBall((sGeneralMobileDesc*) &DefaultWeaponInit);
 		object->m_flags.SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
@@ -294,9 +294,9 @@ void cWeaponsManager::CreateAllWeaponsForThisGame()
 	const char** suffix = suffixes;
 	int n = 2;
 	do {
-		strcpy((char*) &g_unk0x573fb0.m_head.m_name, "CorkScrew");
-		strcat((char*) &g_unk0x573fb0.m_head.m_name, *suffix);
-		object = new cWeaponCorkScrew((sGeneralMobileDesc*) &g_unk0x573fb0);
+		strcpy((char*) &DefaultLWCorkScrewInit.m_head.m_name, "CorkScrew");
+		strcat((char*) &DefaultLWCorkScrewInit.m_head.m_name, *suffix);
+		object = new cWeaponCorkScrew((sGeneralMobileDesc*) &DefaultLWCorkScrewInit);
 		object->m_flags.SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		n--;
@@ -305,35 +305,35 @@ void cWeaponsManager::CreateAllWeaponsForThisGame()
 	} while (n != 0);
 
 	for (i = 8; i != 0; i--) {
-		object = new cWeaponSlizer((sGeneralMobileDesc*) &g_unk0x576490);
+		object = new cWeaponSlizer((sGeneralMobileDesc*) &DefaultLWSlizerInit);
 		object->m_flags.SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 4; i != 0; i--) {
-		object = new cWeaponBloodhound((sGeneralMobileDesc*) &g_unk0x573580);
+		object = new cWeaponBloodhound((sGeneralMobileDesc*) &DefaultLWBloodhoundInit);
 		object->m_flags.SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 4; i != 0; i--) {
-		object = new cWeaponStealth((sGeneralMobileDesc*) &g_unk0x572fc0);
+		object = new cWeaponStealth((sGeneralMobileDesc*) &DefaultWeaponInit);
 		object->m_flags.SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 8; i != 0; i--) {
-		object = new cWeaponOilslick((sGeneralMobileDesc*) &g_unk0x572fc0);
+		object = new cWeaponOilslick((sGeneralMobileDesc*) &DefaultWeaponInit);
 		object->m_flags.SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 8; i != 0; i--) {
-		object = new cWeaponIcespikes((sGeneralMobileDesc*) &g_unk0x5740a8);
+		object = new cWeaponIcespikes((sGeneralMobileDesc*) &DefaultLWIcespikesInit);
 		object->m_flags.SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;

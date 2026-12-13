@@ -1,6 +1,6 @@
 // One compilation unit: the .data layout (0x549b58 flag, then the "GameData.gtc", "GameData.dat",
 // "Compressed data buffer", "sCompressedChunkInfo array" literals) and the dynamic initialiser for
-// g_unk0x578ca8 at 0x4a47e0-0x4a4810 sit in source order between OpenFileForAppending and the cache constructor.
+// g_chunkCache at 0x4a47e0-0x4a4810 sit in source order between OpenFileForAppending and the cache constructor.
 #include "file.h"
 
 #include "filecat.h"
@@ -108,8 +108,9 @@ BOOL cFile::OpenFileForAppending(const char* p_name)
 	return TRUE;
 }
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x578ca8
-cCompressedChunkCache g_unk0x578ca8;
+cCompressedChunkCache g_chunkCache;
 
 // FUNCTION: LEGORACERS2 0x4a4820
 cCompressedChunkCache::cCompressedChunkCache()
@@ -186,11 +187,11 @@ BOOL cFile::ReadCompressed(void* p_buf, int p_size, int p_offset, int p_unk)
 	unsigned char* dst = (unsigned char*) p_buf;
 
 	while (remaining > 0) {
-		g_unk0x578ca8.LoadChunk(chunk);
+		g_chunkCache.LoadChunk(chunk);
 
 		// The parameters are reused as the copy's count and source.
 		p_size = remaining < avail ? remaining : avail;
-		p_buf = g_unk0x578ca8.m_buffer + chunkOffset;
+		p_buf = g_chunkCache.m_buffer + chunkOffset;
 		__asm {
 			mov edx, p_size
 			mov edi, dst

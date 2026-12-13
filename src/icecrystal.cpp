@@ -55,8 +55,9 @@ sIceShardDirs cWeaponIcespikes::m_ShardPositions[16];
 
 // Description of the crystal ("Weapon slizer" is the name copied from the slizer disk), 0xf0 bytes,
 // filled by the compiler's initialiser 0x485ae0.
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5740a8
-sWeaponDescInit g_unk0x5740a8 = sWeaponDescInit(sInitGeneralMobile(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+sWeaponDescInit DefaultLWIcespikesInit = sWeaponDescInit(sInitGeneralMobile(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 10.0f, MatDiag(0.1f, 0.1f, 0.1f)),
 	sFileName("game data\\arctic\\objects\\models\\bergs_icicle.md2"), 0), "Weapon slizer");

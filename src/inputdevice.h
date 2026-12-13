@@ -107,7 +107,7 @@ public:
 	cInputDevice* m_mouse;         // 0x90 (also in m_devices)
 };
 
-// The input manager (g_unk0x653080, inputtail.cpp).
+// The input manager (g_inputManager, inputtail.cpp).
 extern cInputManager* gpInputSystem;
 
 #endif // INPUTDEVICE_H

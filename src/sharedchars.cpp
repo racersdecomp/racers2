@@ -141,7 +141,7 @@ int cActorFactory::NewSparky()
 cStaticChar* cActorFactory::NewBossMech()
 {
 	if (!m_obj2) {
-		m_obj2 = new cStaticChar(*(sSkeletonDesc*) &g_unk0x56e2a0);
+		m_obj2 = new cStaticChar(*(sSkeletonDesc*) &MechInit);
 		m_obj2->m_flags.SetNoAutoDelete(1);
 		m_obj2->InitialiseObject();
 		cObjectControl& flags = m_obj2->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
@@ -201,7 +201,7 @@ int cActorFactory::NewRocketRacer()
 // character body description with the martian skeleton and the Berg's animation files.
 // GLOBAL: LEGORACERS2 0x572850
 sBodyDescInit InitBerg = sBodyDescInit(
-	sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+	sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			5.0f, 0.3f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
 		sDescFileName("game data\\animation\\theberg\\theberg.md2"), 1),

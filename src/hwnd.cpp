@@ -7,5 +7,5 @@
 // FUNCTION: LEGORACERS2 0x4ee6d0
 HWND FUN_004ee6d0()
 {
-	return g_unk0x67a4a0.m_hwnd;
+	return g_appState.m_hwnd;
 }

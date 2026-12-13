@@ -9,7 +9,7 @@
 // Compilation unit 0x4d73d0 - 0x4d7890: cSpinner and its factory. Not annotated
 // (compiler-generated): 0x4d73d0 (jmp thunk) / 0x4d73e0, the maths.h 2 pi initialiser (copy at
 // 0x67bb5c, pi at 0x536b20), and 0x4d7830 (jmp thunk) / 0x4d7840, the construction of
-// g_unk0x67bb40 (cRegisterSpinner has no destructor, so there is no atexit).
+// gRegisterSpinner (cRegisterSpinner has no destructor, so there is no atexit).
 
 // The physics frame time (PS2 cAtomPhysics::PhysicsDeltaTime).
 #define FRAME_TIME cAtomPhysics::PhysicsDeltaTime
@@ -132,10 +132,10 @@ int cSpinner::UpdateObject(float p_dt)
 }
 
 // GLOBAL: LEGORACERS2 0x67bb40
-cRegisterSpinner g_unk0x67bb40;
+cRegisterSpinner gRegisterSpinner;
 
 // GLOBAL: LEGORACERS2 0x54accc
-cObjectFactory* g_unk0x54accc = &g_unk0x67bb40;
+cObjectFactory* g_unk0x54accc = &gRegisterSpinner;
 
 
 // FUNCTION: LEGORACERS2 0x4ba270 FOLDED

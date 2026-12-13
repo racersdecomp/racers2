@@ -59,7 +59,7 @@ cObject** cObjectList::MainpCollidableList = 0;
 int cObjectList::PhysicalAndCollidablesValid = 0;
 
 // GLOBAL: LEGORACERS2 0x578c10
-int g_unk0x578c10 = 0;
+int FlipFlop = 0;
 
 // FUNCTION: LEGORACERS2 0x4a2dd0
 cObjectList* cObjectList::GetpObjList()
@@ -525,9 +525,9 @@ int cGameLoopTimeController::UpdateNewFrame(float& p_dt)
 	gpControlInterface->GetCompletelyRealTimePhysicsFrame(&sec, &usec, &ticks);
 
 	if (cApplication::GetApp()->IsEditor()) {
-		g_unk0x578c10 ^= 1;
+		FlipFlop ^= 1;
 		p_dt = 0.0f;
-		return g_unk0x578c10;
+		return FlipFlop;
 	}
 
 	if (g_unk0x5499bc) {

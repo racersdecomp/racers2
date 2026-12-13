@@ -8,6 +8,6 @@
 // header; the names are guesses.
 
 
-extern HRESULT g_unk0x653114;
+extern HRESULT g_directInputResult;
 
 #endif // INPUTTAIL_H

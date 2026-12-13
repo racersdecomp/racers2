@@ -86,41 +86,50 @@ sFxFade ShieldLinks[0xbe];
 // GLOBAL: LEGORACERS2 0x570b18
 sFxTrack TankTrackLinks[0x10];
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x570c18
-float g_unk0x570c18;
+float g_crystalPhase;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x570c1c
-float g_unk0x570c1c;
+float g_crystalPhase2;
 
 // GLOBAL: LEGORACERS2 0x570c20
 int NumShieldLinks;
 
 // GLOBAL: LEGORACERS2 0x570c24
-unsigned int g_unk0x570c24;
+unsigned int g_shieldHue;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x570c28
-float g_unk0x570c28;
+float g_shaftsPhase;
 
 // GLOBAL: LEGORACERS2 0x570c2c
 int NumTankTrackLinks;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x570c30
-int g_unk0x570c30;
+int g_tankTrackPass;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x570c34
-float g_unk0x570c34;
+float g_portalScalePhase;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x570c38
-float g_unk0x570c38;
+float g_portalScrollPhaseX;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x570c3c
-float g_unk0x570c3c;
+float g_portalScrollPhaseY;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x570c40
-float g_unk0x570c40;
+float g_portalOffsetU;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x570c44
-float g_unk0x570c44;
+float g_portalOffsetV;
 
 // GLOBAL: LEGORACERS2 0x54363c
 float g_unk0x54363c = 0.25f;
@@ -146,8 +155,8 @@ int CrystalMaterialAnimator(cMaterial* p_material, int p_mode)
 		s_angles.m_y = s_angles.m_y + 0.0025f;
 		s_angles.m_z += c_unk0x532594;
 		s_matrix.RotAnglesToMatrix(s_angles);
-		g_unk0x570c18 = (g_pi + g_pi) / (int) (cAtomPhysics::PhysicsFPS * 8) + g_unk0x570c18;
-		float wave = sinf(g_unk0x570c18);
+		g_crystalPhase = (g_pi + g_pi) / (int) (cAtomPhysics::PhysicsFPS * 8) + g_crystalPhase;
+		float wave = sinf(g_crystalPhase);
 		float dark = wave * 0.15f + c_unk0x532590;
 		sMaterialColourValue diffuse;
 		diffuse.m_r = dark;
@@ -191,8 +200,8 @@ int CrystalMaterialAnimator2(cMaterial* p_material, int p_mode)
 		s_angles.m_y = s_angles.m_y + 0.0025f;
 		s_angles.m_z += c_unk0x532594;
 		s_matrix.RotAnglesToMatrix(s_angles);
-		g_unk0x570c1c = (g_pi + g_pi) / (int) (cAtomPhysics::PhysicsFPS << 4) + g_unk0x570c1c;
-		float wave = sinf(g_unk0x570c1c);
+		g_crystalPhase2 = (g_pi + g_pi) / (int) (cAtomPhysics::PhysicsFPS << 4) + g_crystalPhase2;
+		float wave = sinf(g_crystalPhase2);
 		float dark = wave * 0.15f + c_unk0x532590;
 		sMaterialColourValue diffuse;
 		diffuse.m_r = dark;
@@ -261,9 +270,9 @@ int ShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 		s_angles.m_y = s_angles.m_y + 0.05f;
 		s_angles.m_z = s_angles.m_z + 0.02f;
 		s_matrix.RotAnglesToMatrix(s_angles);
-		g_unk0x570c24 = g_unk0x570c24 + s_hueStep;
+		g_shieldHue = g_shieldHue + s_hueStep;
 		sFxRgba colour;
-		FxSetRgba(&colour, gpRenderer->ConvertHSVToBGR((int) (g_unk0x570c24 >> 16) % 360, 0x3ff, 0x3ff));
+		FxSetRgba(&colour, gpRenderer->ConvertHSVToBGR((int) (g_shieldHue >> 16) % 360, 0x3ff, 0x3ff));
 		sMaterialColourValue* em = &p_material->m_emissive;
 		em->m_r = (float) colour.m_r * 0.003921569f;
 		em->m_g = (float) colour.m_g * 0.003921569f;
@@ -355,10 +364,10 @@ int ShaftsMaterialAnimator(cMaterial* p_material, int p_mode)
 		return 1;
 	}
 	if (p_mode == 1) {
-		float phase = g_unk0x570c28;
-		g_unk0x570c28 = phase + s_step;
-		if (g_unk0x570c28 > g_pi + g_pi) {
-			g_unk0x570c28 = g_unk0x570c28 - (g_pi + g_pi);
+		float phase = g_shaftsPhase;
+		g_shaftsPhase = phase + s_step;
+		if (g_shaftsPhase > g_pi + g_pi) {
+			g_shaftsPhase = g_shaftsPhase - (g_pi + g_pi);
 			cRandom* rnd = cRandom::GetRandomWrapper();
 			if (rnd->m_float1.FUN_inline_Next01() > 0.8f) {
 				g_unk0x54363c = 0.4f;
@@ -368,7 +377,7 @@ int ShaftsMaterialAnimator(cMaterial* p_material, int p_mode)
 				g_unk0x54363c = rnd->m_float1.FUN_inline_Next01() * 0.25f;
 			}
 		}
-		float level = sinf(g_unk0x570c28) * g_unk0x54363c + 0.5f;
+		float level = sinf(g_shaftsPhase) * g_unk0x54363c + 0.5f;
 		s_colour = sMaterialColourValue(level, level, 0.0f, 0.0f);
 	}
 	return 1;
@@ -388,7 +397,7 @@ int TankTrackMaterialAnimator(cMaterial* p_material, int p_mode)
 {
 	if (p_mode == 0) {
 		cRenderObject* instance = gpRenderer->m_pLastRenderObject;
-		if (g_unk0x570c30 == 1) {
+		if (g_tankTrackPass == 1) {
 			int i;
 			for (i = 0; i < NumTankTrackLinks; i++) {
 				cMobilePhysics* body = TankTrackLinks[i].m_body;
@@ -414,7 +423,7 @@ int TankTrackMaterialAnimator(cMaterial* p_material, int p_mode)
 				}
 				TankTrackLinks[i].m_acc += FloatToInt(speed * 65536.0f);
 			}
-			g_unk0x570c30 = 0;
+			g_tankTrackPass = 0;
 		}
 		int i;
 		sFxTrack* track = TankTrackLinks;
@@ -431,7 +440,7 @@ int TankTrackMaterialAnimator(cMaterial* p_material, int p_mode)
 		}
 	}
 	else if (p_mode == 1) {
-		g_unk0x570c30 = 1;
+		g_tankTrackPass = 1;
 	}
 	return 1;
 }
@@ -531,8 +540,8 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 								n = vb->GetNumVertices();
 								for (k = 0; k < n; k++) {
 										float t[2];
-										t[0] = (((vb->GetVector()->m_x - min.m_x) * max.m_x - 0.5f) + g_unk0x570c40) * g_unk0x543640;
-										t[1] = (((vb->GetVector()->m_y - min.m_y) * max.m_y - 0.5f) + g_unk0x570c44) * g_unk0x543640;
+										t[0] = (((vb->GetVector()->m_x - min.m_x) * max.m_x - 0.5f) + g_portalOffsetU) * g_unk0x543640;
+										t[1] = (((vb->GetVector()->m_y - min.m_y) * max.m_y - 0.5f) + g_portalOffsetV) * g_unk0x543640;
 										uv[0] = s_axis0.m_x * t[0] + t[1] * s_axis0.m_y + 0.5f;
 										uv[1] = s_axis1.m_x * t[0] + t[1] * s_axis1.m_y + 0.5f;
 										vb->SetTextureCoord(0, uv);
@@ -556,13 +565,13 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 		s_axis0.Set(s_matrix1.m_m[0][0], s_matrix1.m_m[1][0], s_matrix1.m_m[2][0]);
 		s_axis1.Set(s_matrix1.m_m[0][1], s_matrix1.m_m[1][1], s_matrix1.m_m[2][1]);
 		float twoPi = g_pi + g_pi;
-		g_unk0x570c34 = twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 8) + g_unk0x570c34;
-		g_unk0x570c38 = twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 10) + g_unk0x570c38;
-		g_unk0x570c3c = twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 14) + g_unk0x570c3c;
-		g_unk0x543640 = (((0.5f * sinf(g_unk0x570c34 * 0.5f)) + 0.5f) * 0.8f) + 0.1f;
-		g_unk0x570c40 = (0.5f * sinf(g_unk0x570c38)) * (1.0f - g_unk0x543640);
-		g_unk0x570c44 = (0.5f * sinf(g_unk0x570c3c)) * (1.0f - g_unk0x543640);
-		p_material->m_transparency = (sinf(g_unk0x570c34) * 0.2f) + 0.4f;
+		g_portalScalePhase = twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 8) + g_portalScalePhase;
+		g_portalScrollPhaseX = twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 10) + g_portalScrollPhaseX;
+		g_portalScrollPhaseY = twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 14) + g_portalScrollPhaseY;
+		g_unk0x543640 = (((0.5f * sinf(g_portalScalePhase * 0.5f)) + 0.5f) * 0.8f) + 0.1f;
+		g_portalOffsetU = (0.5f * sinf(g_portalScrollPhaseX)) * (1.0f - g_unk0x543640);
+		g_portalOffsetV = (0.5f * sinf(g_portalScrollPhaseY)) * (1.0f - g_unk0x543640);
+		p_material->m_transparency = (sinf(g_portalScalePhase) * 0.2f) + 0.4f;
 		return 1;
 	}
 	if (p_mode == 2) {

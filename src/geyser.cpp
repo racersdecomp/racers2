@@ -23,7 +23,7 @@ cObjectFactory* g_unk0x5477e0 = &g_geyserFactory;
 
 // Counts the updates; selects the texture of a new particle.
 // GLOBAL: LEGORACERS2 0x5726c4
-int g_geyserTick;
+int TextureIndex;
 
 // FUNCTION: LEGORACERS2 0x477550
 cGeyserObject::cGeyserObject() : m_ParticleLife(4.0f)
@@ -93,7 +93,7 @@ int cGeyserObject::Update()
 		return 0;
 	}
 
-	g_geyserTick++;
+	TextureIndex++;
 
 	switch (m_state) {
 	case tGeyserStateDying:
@@ -203,7 +203,7 @@ int cGeyserObject::Update()
 			}
 
 			p->GetVelocity() = up;
-			p->m_texture = m_tex[g_geyserTick & 3];
+			p->m_texture = m_tex[TextureIndex & 3];
 			p->m_userFloats[0] = 0.0f;
 			p->m_userFloats[1] = 0.1f;
 			p->m_userFloats[2] = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f - 0.1f;

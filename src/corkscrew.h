@@ -174,6 +174,6 @@ public:
 // 0x576fc8 is eventnames.h's g_hitByCorkScrew.
 
 struct sInitGeneralMobile;
-extern sInitGeneralMobile g_unk0x573fb0;
+extern sInitGeneralMobile DefaultLWCorkScrewInit;
 
 #endif // CORKSCREW_H

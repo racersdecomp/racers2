@@ -17,30 +17,42 @@
 const float g_unk0x53066c = 50.0f;
 // GLOBAL: LEGORACERS2 0x56ba58
 const sVec2 MiniFigViewPortSize = sVec2(0.3f, 0.5f);
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56ba60
-const Vector g_unk0x56ba60 = Vector(-100.0f, 0.0f, 0.0f);
+const Vector g_racerSelectSpritePos = Vector(-100.0f, 0.0f, 0.0f);
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56ba48
-const Vector g_unk0x56ba48 = Vector(-99.6f, 1.5f, 3.0f);
+const Vector g_racerSelectTarget = Vector(-99.6f, 1.5f, 3.0f);
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56ba70
-const Vector g_unk0x56ba70 = Vector(-0.4f, -0.9f, -3.0f);
+const Vector g_racerSelectTargetOffset = Vector(-0.4f, -0.9f, -3.0f);
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56ba7c
-cRGBA g_unk0x56ba7c(150, 150, 150, 255);
+cRGBA g_racerSelectSceneColour(150, 150, 150, 255);
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56bab0
-const sColour g_unk0x56bab0(0.5f, 0.5f, 0.5f, 1.0f);
+const sColour g_racerSelectAmbient0(0.5f, 0.5f, 0.5f, 1.0f);
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56bac0
-const sColour g_unk0x56bac0(1.0f, 1.0f, 1.0f, 1.0f);
+const sColour g_racerSelectDiffuse0(1.0f, 1.0f, 1.0f, 1.0f);
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56bae0
-const sColour g_unk0x56bae0(0.5f, 0.5f, 0.5f, 1.0f);
+const sColour g_racerSelectSpecular0(0.5f, 0.5f, 0.5f, 1.0f);
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56baf0
-const Vector g_unk0x56baf0(0.0f, -0.70710677f, -0.70710677f);
+const Vector g_racerSelectDirection0(0.0f, -0.70710677f, -0.70710677f);
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56baa0
-const sColour g_unk0x56baa0(0.5f, 0.5f, 0.5f, 1.0f);
+const sColour g_racerSelectAmbient1(0.5f, 0.5f, 0.5f, 1.0f);
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56ba38
-const sColour g_unk0x56ba38(1.0f, 1.0f, 1.0f, 1.0f);
+const sColour g_racerSelectDiffuse1(1.0f, 1.0f, 1.0f, 1.0f);
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56ba28
-const sColour g_unk0x56ba28(0.5f, 0.5f, 0.5f, 1.0f);
+const sColour g_racerSelectSpecular1(0.5f, 0.5f, 0.5f, 1.0f);
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56bad0
-const Vector g_unk0x56bad0 = Vector(-0.70710677f, 0.0f, -0.70710677f);
+const Vector g_racerSelectDirection1 = Vector(-0.70710677f, 0.0f, -0.70710677f);
 
 // FUNCTION: LEGORACERS2 0x42c410
 cMiniFigSelect::cMiniFigSelect()
@@ -94,7 +106,7 @@ void cMiniFigSelect::Begin(int p_id, const sVec2& p_pos, float p_scale, int p_fl
 
 	SetUpViewPort(m_pos, m_size);
 	m_sprite->ChangeMiniFigMode(6);
-	m_sprite->m_unk0x64->SetPos(*((const Vector*) &g_unk0x56ba60));
+	m_sprite->m_unk0x64->SetPos(*((const Vector*) &g_racerSelectSpritePos));
 	if (!m_unk0x48) {
 		FindMenuItemBounds();
 		sVec2 centre = HudMin();
@@ -268,18 +280,18 @@ void cMiniFigSelect::SetUpLights()
 		}
 	}
 
-	m_scene->m_desc.m_colour = g_unk0x56ba7c;
+	m_scene->m_desc.m_colour = g_racerSelectSceneColour;
 	m_scene->SetLightInfo();
-	m_lights[0]->m_ambient = g_unk0x56bab0;
-	m_lights[0]->m_diffuse = g_unk0x56bac0;
-	m_lights[0]->m_specular = g_unk0x56bae0;
-	m_lights[0]->m_direction = g_unk0x56baf0;
+	m_lights[0]->m_ambient = g_racerSelectAmbient0;
+	m_lights[0]->m_diffuse = g_racerSelectDiffuse0;
+	m_lights[0]->m_specular = g_racerSelectSpecular0;
+	m_lights[0]->m_direction = g_racerSelectDirection0;
 	m_lights[0]->SwitchLight(1);
 	m_lights[0]->SetLightInfo();
-	m_lights[1]->m_ambient = g_unk0x56baa0;
-	m_lights[1]->m_diffuse = g_unk0x56ba38;
-	m_lights[1]->m_specular = g_unk0x56ba28;
-	m_lights[1]->m_direction = g_unk0x56bad0;
+	m_lights[1]->m_ambient = g_racerSelectAmbient1;
+	m_lights[1]->m_diffuse = g_racerSelectDiffuse1;
+	m_lights[1]->m_specular = g_racerSelectSpecular1;
+	m_lights[1]->m_direction = g_racerSelectDirection1;
 	m_lights[1]->SwitchLight(1);
 	m_lights[1]->SetLightInfo();
 }
@@ -319,9 +331,9 @@ void cMiniFigSelect::SetUpViewPort(const sVec2& p_pos, const sVec2& p_size)
 			float fov = g_unk0x53066c;
 			m_camera->m_fov = fov;
 			m_camera->SetCameraActive();
-			target = g_unk0x56ba48;
-			target += g_unk0x56ba70;
-			eye = g_unk0x56ba48;
+			target = g_racerSelectTarget;
+			target += g_racerSelectTargetOffset;
+			eye = g_racerSelectTarget;
 			{
 				Vector up;
 				up.m_x = 0.0f;

@@ -22,9 +22,9 @@ extern int g_tempHudPad0, g_tempHudPad1, g_tempHudPad2, g_tempHudPad3, g_tempHud
 // The two divisors are defined after their uses so that the initialisers divide at run time.
 
 // GLOBAL: LEGORACERS2 0x56be90
-char g_unk0x56be90[0x100];
+char EntireName[0x100];
 // GLOBAL: LEGORACERS2 0x56bfb0
-char g_unk0x56bfb0[0x20];
+char MapName[0x20];
 
 // Whole texture of one sprite through an element pointer: these stores are independent of each other (not in the
 // alias class above), so the next call's pushes go first - 0x437430's loop and 0x4342a0's weapon icons.
@@ -179,14 +179,14 @@ void cOverlayTextureManager::LoadHUDTextures(int p_owner)
 				name = "sandy";
 			}
 
-			strcpy(g_unk0x56bfb0, name);
-			sprintf(g_unk0x56be90, "Game Data\\HUD\\Maps\\%s%d.tga", g_unk0x56bfb0, gpRaceData->m_trackID);
+			strcpy(MapName, name);
+			sprintf(EntireName, "Game Data\\HUD\\Maps\\%s%d.tga", MapName, gpRaceData->m_trackID);
 		}
 		else {
-			sprintf(g_unk0x56be90, "Game Data\\HUD\\Bonus Games\\Map.tga");
+			sprintf(EntireName, "Game Data\\HUD\\Bonus Games\\Map.tga");
 		}
 
-		tex = cRenderer::Instance()->LoadTexture(g_unk0x56be90, 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture(EntireName, 0, -1, 1, 1);
 		TextureInfo[28].m_page = tex;
 		TextureInfo[28].FUN_00434b00();
 	}

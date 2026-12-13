@@ -16,8 +16,9 @@
 unsigned short g_fpuControlWord;
 
 // Set when the error message box was answered with OK.
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6843b0
-int g_unk0x6843b0;
+int g_messageBoxOk;
 
 // FUNCTION: LEGORACERS2 0x4e7ae0
 void cObjectList::DoNetworkStoreRecall(int* p_frame)
@@ -58,7 +59,7 @@ void FUN_004e7b40()
 // FUNCTION: LEGORACERS2 0x4e7b50
 void FUN_004e7b50(const char* p_message)
 {
-	g_unk0x6843b0 = MessageBoxA(NULL, p_message, "Error", MB_OKCANCEL | MB_ICONINFORMATION | MB_SYSTEMMODAL | MB_SETFOREGROUND) == IDOK;
+	g_messageBoxOk = MessageBoxA(NULL, p_message, "Error", MB_OKCANCEL | MB_ICONINFORMATION | MB_SYSTEMMODAL | MB_SETFOREGROUND) == IDOK;
 }
 
 // FUNCTION: LEGORACERS2 0x4e7b80

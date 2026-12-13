@@ -11,15 +11,16 @@
 // Compilation unit 0x4b4670 - 0x4b4ef0. 0x4b4670 (jmp thunk) / 0x4b4680: compiler-generated
 // maths.h 2 pi initialiser (not annotated).
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x679b80
-HWND g_unk0x679b80; // parent window while FUN_004b4de0 enumerates its children
+HWND g_enumParentWindow; // parent window while FUN_004b4de0 enumerates its children
 
 // FUNCTION: LEGORACERS2 0x4b4690
 int FUN_004b4690(HINSTANCE p_instance, WNDPROC p_wndProc, char* p_cmdLine)
 {
-	g_unk0x67a4a0.m_hInstance = p_instance;
-	g_unk0x67a4a0.m_wndProc = p_wndProc;
-	g_unk0x67a4a0.m_cmdLine = p_cmdLine;
+	g_appState.m_hInstance = p_instance;
+	g_appState.m_wndProc = p_wndProc;
+	g_appState.m_cmdLine = p_cmdLine;
 	strlwr(p_cmdLine);
 	return 1;
 }
@@ -53,7 +54,7 @@ int FUN_004b46c0(WNDPROC p_wndProc)
 // FUNCTION: LEGORACERS2 0x4b4750
 ATOM FUN_004b4750(WNDPROC p_wndProc, HBRUSH p_background)
 {
-	HINSTANCE instance = g_unk0x67a4a0.m_hInstance;
+	HINSTANCE instance = g_appState.m_hInstance;
 	if ((unsigned int) p_background <= 24) {
 		p_background = (HBRUSH) ((unsigned int) p_background + 1);
 	}
@@ -100,7 +101,7 @@ int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int 
 		wnd = CreateWindowExA(
 			WS_EX_TOPMOST,
 			"Saracen II",
-			g_unk0x67a4a0.m_title,
+			g_appState.m_title,
 			WS_POPUP,
 			0,
 			0,
@@ -108,7 +109,7 @@ int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int 
 			GetSystemMetrics(SM_CYSCREEN),
 			NULL,
 			NULL,
-			g_unk0x67a4a0.m_hInstance,
+			g_appState.m_hInstance,
 			NULL
 		);
 	}
@@ -122,7 +123,7 @@ int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int 
 		wnd = CreateWindowExA(
 			WS_EX_OVERLAPPEDWINDOW,
 			"Saracen II",
-			g_unk0x67a4a0.m_title,
+			g_appState.m_title,
 			WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX,
 			p_x,
 			p_y,
@@ -130,7 +131,7 @@ int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int 
 			rect.bottom - rect.top,
 			NULL,
 			NULL,
-			g_unk0x67a4a0.m_hInstance,
+			g_appState.m_hInstance,
 			NULL
 		);
 	}
@@ -152,7 +153,7 @@ int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int 
 			p_height,
 			wnd,
 			(HMENU) 1,
-			g_unk0x67a4a0.m_hInstance,
+			g_appState.m_hInstance,
 			NULL
 		);
 		if (!view) {
@@ -168,11 +169,11 @@ int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int 
 	SetFocus(wnd);
 	ShowWindow(wnd, SW_SHOWNORMAL);
 	FUN_004b4de0(wnd);
-	g_unk0x67a4a0.m_hwnd = wnd;
-	g_unk0x67a4a0.m_view = view;
+	g_appState.m_hwnd = wnd;
+	g_appState.m_view = view;
 
 	if (cApplication::GetApp()->IsEditor()) {
-		g_unk0x67a4a0.m_accel = LoadAcceleratorsA(g_unk0x67a4a0.m_hInstance, MAKEINTRESOURCE(cApplication::GetApp()->GetMainKeyboardAccelerators()));
+		g_appState.m_accel = LoadAcceleratorsA(g_appState.m_hInstance, MAKEINTRESOURCE(cApplication::GetApp()->GetMainKeyboardAccelerators()));
 	}
 
 	return 1;
@@ -200,17 +201,17 @@ char* FUN_004b49e0(char* p_str, const char* p_sub)
 // FUNCTION: LEGORACERS2 0x4b4a60
 int FUN_004b4a60(const char* p_switch)
 {
-	return FUN_004b49e0(g_unk0x67a4a0.m_cmdLine, p_switch) != NULL;
+	return FUN_004b49e0(g_appState.m_cmdLine, p_switch) != NULL;
 }
 
 // FUNCTION: LEGORACERS2 0x4b4a80
 int GetForceFeedbackDevice(const char* p_switch, char* p_value, int p_size)
 {
-	char* end = g_unk0x67a4a0.m_cmdLine + strlen(g_unk0x67a4a0.m_cmdLine);
+	char* end = g_appState.m_cmdLine + strlen(g_appState.m_cmdLine);
 	int n = 0;
 	int quoted = 0;
 
-	char* p = FUN_004b49e0(g_unk0x67a4a0.m_cmdLine, p_switch);
+	char* p = FUN_004b49e0(g_appState.m_cmdLine, p_switch);
 	if (!p) {
 		return 0;
 	}
@@ -344,7 +345,7 @@ int FUN_004b4cd0(HWND p_wnd, int p_height)
 // FUNCTION: LEGORACERS2 0x4b4d60
 BOOL CALLBACK FUN_004b4d60(HWND p_wnd, LPARAM p_rect)
 {
-	if (GetParent(p_wnd) == g_unk0x679b80) {
+	if (GetParent(p_wnd) == g_enumParentWindow) {
 		RECT rect;
 		GetWindowRect(p_wnd, &rect);
 		FUN_004b4e80(GetParent(p_wnd), &rect);
@@ -376,7 +377,7 @@ void FUN_004b4de0(HWND p_wnd)
 	rect.left = 0;
 	rect.right = 0;
 
-	g_unk0x679b80 = p_wnd;
+	g_enumParentWindow = p_wnd;
 	if (EnumChildWindows(p_wnd, FUN_004b4d60, (LPARAM) &rect)) {
 		LONG style = GetWindowLongA(p_wnd, GWL_STYLE);
 		LONG exStyle = GetWindowLongA(p_wnd, GWL_EXSTYLE);

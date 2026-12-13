@@ -55,23 +55,25 @@ const sVec2 CircularThingIconSize(c_unk0x52fa30 * 0.125f, c_unk0x52fa30 * 0.167f
 
 // 0x412190 / 0x4121a0: offset of the ring.
 // GLOBAL: LEGORACERS2 0x55e630
-const sVec2 g_unk0x55e630(0.0205f, -0.0169f);
+const sVec2 CircularThingCentreOffset(0.0205f, -0.0169f);
 
 // 0x4121c0 / 0x4121d0: x axis of the ring.
 // GLOBAL: LEGORACERS2 0x55e628
-const sVec2 g_unk0x55e628(c_unk0x52fa30 * 0.6428f, c_unk0x52fa30 * 0.766f);
+const sVec2 CircularThingXAxis(c_unk0x52fa30 * 0.6428f, c_unk0x52fa30 * 0.766f);
 
 // 0x4121c0 / 0x412210: y axis of the ring.
 // GLOBAL: LEGORACERS2 0x55e640
-const sVec2 g_unk0x55e640(c_unk0x52fa30 * 0.766f, c_unk0x52fa30 * -0.6428f);
+const sVec2 CircularThingYAxis(c_unk0x52fa30 * 0.766f, c_unk0x52fa30 * -0.6428f);
 
 // 0x412240 / 0x412250: angle of the first icon.
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x55e63c
-float g_unk0x55e63c = g_pi * 0.5f;
+float g_circleStep = g_pi * 0.5f;
 
 // 0x412270 / 0x412280: how fast the ring turns.
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x55e650
-float g_unk0x55e650 = g_pi * 1.5f;
+float g_circleSpeed = g_pi * 1.5f;
 
 // 0x4122a0 / 0x4122b0: offset of the shadows.
 // GLOBAL: LEGORACERS2 0x55e620
@@ -323,7 +325,7 @@ void cCircularThing::Update(float p_time)
 
 			int moving = away > 0.01f;
 			if (moving) {
-				float step = g_unk0x55e650 * p_time;
+				float step = g_circleSpeed * p_time;
 				if (away < AbsBits(step)) {
 					m_angle = m_target;
 				}
@@ -430,15 +432,15 @@ void cCircularThing::CalcIconPos(float p_angle, sVec2& p_pos, float& p_scale)
 		} while (p_angle > twoPi);
 	}
 	float angle = p_angle;
-	angle += g_unk0x55e63c;
+	angle += g_circleStep;
 	float s1 = sinf(angle - g_pi * 0.5f);
 	float ns = -(sinf(angle) * c_unk0x52fa3c);
-	p_pos.m_x = (g_unk0x55e628.m_x * s1 + g_unk0x55e640.m_x * ns) * c_unk0x52fa38;
-	p_pos.m_y = (g_unk0x55e628.m_y * s1 + g_unk0x55e640.m_y * ns) * c_unk0x52fa38;
+	p_pos.m_x = (CircularThingXAxis.m_x * s1 + CircularThingYAxis.m_x * ns) * c_unk0x52fa38;
+	p_pos.m_y = (CircularThingXAxis.m_y * s1 + CircularThingYAxis.m_y * ns) * c_unk0x52fa38;
 	p_pos.m_x = CircularThingPos.m_x + p_pos.m_x;
 	p_pos.m_y = CircularThingPos.m_y + p_pos.m_y;
-	p_pos.m_x = g_unk0x55e630.m_x + p_pos.m_x;
-	p_pos.m_y = g_unk0x55e630.m_y + p_pos.m_y;
+	p_pos.m_x = CircularThingCentreOffset.m_x + p_pos.m_x;
+	p_pos.m_y = CircularThingCentreOffset.m_y + p_pos.m_y;
 	float s3 = sinf(g_pi * 0.5f + p_angle);
 	float k;
 	if (s3 > 0.0f) {

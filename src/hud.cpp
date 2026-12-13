@@ -41,31 +41,33 @@
 // the globals below in the order they are declared.
 
 // GLOBAL: LEGORACERS2 0x56bb78
-const Vector g_unk0x56bb78(0.0f, 11.0f, 20.0f);
+const Vector CPArrowCamOffsetSingle(0.0f, 11.0f, 20.0f);
 
 // GLOBAL: LEGORACERS2 0x56bbd0
-const Vector g_unk0x56bbd0(0.0f, 15.0f, 20.0f);
+const Vector CPArrowCamOffsetVertical(0.0f, 15.0f, 20.0f);
 
 // GLOBAL: LEGORACERS2 0x56bbe0
-const Vector g_unk0x56bbe0(0.0f, 5.0f, 20.0f);
+const Vector CPArrowCamOffsetHorizontal(0.0f, 5.0f, 20.0f);
 
 // GLOBAL: LEGORACERS2 0x56bd18
-const Vector g_unk0x56bd18(0.0f, 7.0f, -3.0f);
+const Vector CPArrowCPOffset(0.0f, 7.0f, -3.0f);
 
 // GLOBAL: LEGORACERS2 0x56bbc0
-const Vector g_unk0x56bbc0(0.0f, 8.0f, 0.0f);
+const Vector CPArrowCPOffset2(0.0f, 8.0f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x530744
 const float g_unk0x530744 = 80.0f;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56bc70
-float g_unk0x56bc70 = 1.0f / g_unk0x530744;
+float g_arrowTimerRate = 1.0f / g_unk0x530744;
 
 // GLOBAL: LEGORACERS2 0x530758
 const float g_unk0x530758 = 1.0f;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56bc78
-float g_unk0x56bc78 = 1.0f / g_unk0x530758;
+float g_hudTimerRate = 1.0f / g_unk0x530758;
 
 // GLOBAL: LEGORACERS2 0x53075c
 const float g_unk0x53075c = 3.83f;
@@ -119,7 +121,7 @@ void cHUD::InitialiseObject()
 		// the model file name is an implicit conversion (C7: built first, lives to the end of the declaration);
 		// the two names are explicit temporaries, left to right inside the nested header
 		sInitGeneralMobile desc(
-			sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24(name), &String24(g_unk0x553888)),
+			sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24(name), &String24(g_emptyName)),
 			sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 			"game data\\HUD\\3D arrow\\3d arrow.md2", 0, 0, 0);
 		desc.m_head.m_flags.SetAIData(1); // PS2: AIData = 1, a bitfield store into the built head
@@ -778,7 +780,7 @@ int cHUD::UpdateObject(float p_time)
 	}
 	case HUDStateFadeUp:
 		m_timer = p_time + m_timer;
-		p_time = m_timer * g_unk0x56bc78;
+		p_time = m_timer * g_hudTimerRate;
 		if (p_time >= 1.0f) {
 			cGreenHudArrowThing* arrow = pCPArrow;
 			p_time = 1.0f;
@@ -974,13 +976,13 @@ void cHUD::UpdateNetworkRaceResultsText()
 }
 
 // GLOBAL: LEGORACERS2 0x56bd24
-char g_unk0x56bd24[0x10];
+char HudTextBuffer[0x10];
 
 // FUNCTION: LEGORACERS2 0x4309c0
 int cHUD::UpdateLap()
 {
 	int place = m_pCPObjectInfo->GetLap();
-	char* out = g_unk0x56bd24;
+	char* out = HudTextBuffer;
 	int count = 2;
 	if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
 		count = 1;
@@ -1016,7 +1018,7 @@ int cHUD::UpdateLap()
 		}
 	}
 	*out = 0;
-	m_texts[10]->SetText((unsigned char*) g_unk0x56bd24, 0xc, 0);
+	m_texts[10]->SetText((unsigned char*) HudTextBuffer, 0xc, 0);
 	return place;
 }
 
@@ -1206,13 +1208,13 @@ static inline void ChaseOffset(Vector* p_offset, int p_setting)
 {
 	switch (p_setting) {
 	case 2:
-		*p_offset = g_unk0x56bbd0;
+		*p_offset = CPArrowCamOffsetVertical;
 		break;
 	case 1:
-		*p_offset = g_unk0x56bbe0;
+		*p_offset = CPArrowCamOffsetHorizontal;
 		break;
 	case 0:
-		*p_offset = g_unk0x56bb78;
+		*p_offset = CPArrowCamOffsetSingle;
 		break;
 	}
 }
@@ -1399,7 +1401,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			arrowPos = *FUN_inline_BodyOf(pCPArrow)->GetPos();
 		}
 		else {
-			arrowPos = g_unk0x56bbc0;
+			arrowPos = CPArrowCPOffset2;
 			arrowPos *= targetMatrix;
 			arrowPos.m_x = targetPos.m_x + arrowPos.m_x;
 			arrowPos.m_y = targetPos.m_y + arrowPos.m_y;
@@ -1421,10 +1423,10 @@ void cHUD::UpdateCPArrow(float p_time)
 		Vector goal = targetPos;
 		if (state == 1) {
 			if (cGameManager::GetGameState() == tGSRace) {
-				view = g_unk0x56bd18;
+				view = CPArrowCPOffset;
 			}
 			else {
-				view = g_unk0x56bbc0;
+				view = CPArrowCPOffset2;
 			}
 			view *= targetMatrix;
 			view += goal;
@@ -1450,7 +1452,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			}
 			m_arrowVel = flight;
 			m_arrowVel *= g_unk0x530744;
-			m_arrowTimer = length * g_unk0x56bc70;
+			m_arrowTimer = length * g_arrowTimerRate;
 		}
 		Vector step = m_arrowVel;
 		step *= p_time;
@@ -2024,7 +2026,7 @@ void cHUDManager::InitialiseObject()
 		CalcMapParameters();
 	}
 
-	sInitCObject head(cObjectControl(1, 0, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
+	sInitCObject head(cObjectControl(1, 0, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 	sHudDesc desc(head, this);
 	if (gpRaceData->m_gameType == tGameTypeSplitScreen) {
 		m_count = 2;

@@ -216,11 +216,11 @@ typedef cGameManager cGfSaveSystem;
 
 // gTheGameManager.m_pLoadingScreensManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG5544cc is a view.
 // gTheGameManager.m_pReverbAreaManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG5544bc is a view.
-// g_unk0x67a418: patch.h (an sInitCObject).
+// g_patchInit: patch.h (an sInitCObject).
 
 // gTheGameManager.m_pSpecialCharManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG5544ac is a view.
 // gTheGameManager.m_pFontManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG5544c4 is a view.
-// 0x67a500 is window.h g_unk0x67a4a0.m_destroyRequested.
+// 0x67a500 is window.h g_appState.m_destroyRequested.
 // gTheGameManager.m_gameState: gamemanager.h.
 // gTheGameManager.m_waiting: gamemanager.h.
 // 10 front end sound files (0x53ed54), then 0x2e car builder model files (0x53ed7c; 0x4270a0).
@@ -411,7 +411,7 @@ public:
 // cCarDisplay's default constructor takes the unique-brick table at 0x74 of this object.
 inline cCarDisplay::cCarDisplay() : m_unk0x04((char*) gTheGameManager.m_pSecondaryManager->m_pUniqueBlocksManager), m_count(0), m_newCar(0) {}
 
-extern int g_unk0x53ee5c[2];
+extern int UnlockableCars[2];
 extern const char* DefaultCarNames[46];
 
 #endif // GAMEFLOW_H

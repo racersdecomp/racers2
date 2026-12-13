@@ -13,14 +13,15 @@ cCinematicOperator::~cCinematicOperator()
 {
 }
 
-// Unit 0x45b890 - 0x45c230. Static initialisers: 2 pi (0x45b890/0x45b8a0) and g_unk0x56f950
+// Unit 0x45b890 - 0x45c230. Static initialisers: 2 pi (0x45b890/0x45b8a0) and g_cinematicManagerInit
 // (0x45b8b0/0x45b8c0).
 
 // GLOBAL: LEGORACERS2 0x53246c
 const float g_unk0x53246c = 0.85f;
 // cutscene.cpp's 0x572de0).
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56f950
-sInitCObject g_unk0x56f950 = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
+sInitCObject g_cinematicManagerInit = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 
 // GLOBAL: LEGORACERS2 0x56f988
 cCinematicDirector* cCinematicDirector::m_pInstance;
@@ -31,7 +32,7 @@ cCinematicGameInterfaceLR2* cCinematicOperator::m_pGame;
 
 // FUNCTION: LEGORACERS2 0x45b920
 cCinematicDirector::cCinematicDirector()
-	: cObject(tGeneral, (sObjectDesc*) &g_unk0x56f950, 0)
+	: cObject(tGeneral, (sObjectDesc*) &g_cinematicManagerInit, 0)
 {
 	m_viewportState = new cCinematicDirectorImp;
 	m_viewportState->m_unk0x000 = 0;

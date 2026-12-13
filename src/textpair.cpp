@@ -16,7 +16,7 @@ static const float k_unk0x5303b8 = 0.6f;
 static const float k_unk0x5303bc = 0.1f;
 
 // GLOBAL: LEGORACERS2 0x561760
-static wchar_t g_unk0x561760[0x100];
+static wchar_t MessageTextBuffer[0x100];
 
 // FUNCTION: LEGORACERS2 0x4239f0
 cMessageBox::cMessageBox()
@@ -87,7 +87,7 @@ void cMessageBox::Begin(int p_id, const sVec2& p_pos, float p_maxWidth)
 				}
 			}
 			wchar_t* src = str;
-			wchar_t* dst = g_unk0x561760;
+			wchar_t* dst = MessageTextBuffer;
 			int i;
 			for (i = 0; i <= split; i++) {
 				*dst++ = *src++;
@@ -95,7 +95,7 @@ void cMessageBox::Begin(int p_id, const sVec2& p_pos, float p_maxWidth)
 			*dst = 0;
 			dst++;
 			m_texts[0]->SetScale(scale);
-			m_texts[0]->SetText(g_unk0x561760, 9, 0);
+			m_texts[0]->SetText(MessageTextBuffer, 9, 0);
 			float w0 = m_texts[0]->StringWidth;
 			if (w0 > p_maxWidth) {
 				scale = (p_maxWidth / w0) * scale;
@@ -113,7 +113,7 @@ void cMessageBox::Begin(int p_id, const sVec2& p_pos, float p_maxWidth)
 			}
 			m_texts[0]->SetScale(scale);
 			m_texts[0]->SetPosition(*((sVec2*) &pos), -1);
-			m_texts[0]->SetText(g_unk0x561760, 9, 0);
+			m_texts[0]->SetText(MessageTextBuffer, 9, 0);
 			pos.m_y = k_unk0x5303bc * scale + pos.m_y;
 			m_texts[1]->SetScale(scale);
 			m_texts[1]->SetPosition(*((sVec2*) &pos), -1);

@@ -84,6 +84,6 @@ struct sFileName {
 };
 
 // Pooled empty string literal (0x553888, defined in carbuilder.cpp).
-extern char g_unk0x553888[];
+extern char g_emptyName[];
 
 #endif // NAME_H

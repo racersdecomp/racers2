@@ -2,7 +2,7 @@
 // GLOBAL: LEGORACERS2 0x535910
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
-// NECESSARY name (original unknown): its .bss bucket (rule D10) puts the 2 pi copy after g_unk0x653080 and g_unk0x653114, as in
+// NECESSARY name (original unknown): its .bss bucket (rule D10) puts the 2 pi copy after g_inputManager and g_directInputResult, as in
 // the original (0x653118); maths.h's DOUBLE_PI would come first.
 // GLOBAL: LEGORACERS2 0x653118
 static const float c_inputTwoPi = c_pi * 2.0f;
@@ -39,11 +39,13 @@ static const float c_inputTwoPi = c_pi * 2.0f;
 // c_dfDIMouse
 
 // Its initialiser is 0x4aecd0 / 0x4aece0 (the inline constructor), after this unit's 2 pi pair and before 0x4aed00.
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x653080
-cInputManager g_unk0x653080;
+cInputManager g_inputManager;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x653114
-HRESULT g_unk0x653114;
+HRESULT g_directInputResult;
 
 // DirectInput result check: 1 on success; on failure the original asks the device for its force
 // feedback state (the call is vtable slot 0x54, the message text p_what is unused).
@@ -66,37 +68,37 @@ int FUN_004aed00(LPDIRECTINPUTDEVICE8 p_device, HRESULT p_result, const char* p_
 // FUNCTION: LEGORACERS2 0x4aed30
 int cInputManager::Initialise()
 {
-	SetActiveWindow(g_unk0x67a4a0.m_hwnd);
-	g_unk0x653114 = DirectInput8Create(g_unk0x67a4a0.m_hInstance, DIRECTINPUT_VERSION, IID_IDirectInput8A, (void**) &m_directInput, NULL);
-	if (g_unk0x653114 != 0) {
+	SetActiveWindow(g_appState.m_hwnd);
+	g_directInputResult = DirectInput8Create(g_appState.m_hInstance, DIRECTINPUT_VERSION, IID_IDirectInput8A, (void**) &m_directInput, NULL);
+	if (g_directInputResult != 0) {
 		return 0;
 	}
 
 	m_keyboard = new cKeyboardDevice;
 	LPDIRECTINPUTDEVICE8 device;
-	g_unk0x653114 = m_directInput->CreateDevice(GUID_SysKeyboard, &device, NULL);
+	g_directInputResult = m_directInput->CreateDevice(GUID_SysKeyboard, &device, NULL);
 	m_keyboard->m_device = device;
-	FUN_004aed00(device, g_unk0x653114, "CreateDevice");
-	g_unk0x653114 = m_keyboard->m_device->SetCooperativeLevel(g_unk0x67a4a0.m_hwnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
-	FUN_004aed00(device, g_unk0x653114, "IDirectInputDevice8_SetCooperativeLevel");
-	g_unk0x653114 = m_keyboard->m_device->SetDataFormat(&c_dfDIKeyboard);
-	FUN_004aed00(device, g_unk0x653114, "IDirectInputDevice8_SetDataFormat");
+	FUN_004aed00(device, g_directInputResult, "CreateDevice");
+	g_directInputResult = m_keyboard->m_device->SetCooperativeLevel(g_appState.m_hwnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
+	FUN_004aed00(device, g_directInputResult, "IDirectInputDevice8_SetCooperativeLevel");
+	g_directInputResult = m_keyboard->m_device->SetDataFormat(&c_dfDIKeyboard);
+	FUN_004aed00(device, g_directInputResult, "IDirectInputDevice8_SetDataFormat");
 	FUN_004af090(m_keyboard);
 
 	m_mouse = new cMouseDevice;
-	g_unk0x653114 = m_directInput->CreateDevice(GUID_SysMouse, &device, NULL);
+	g_directInputResult = m_directInput->CreateDevice(GUID_SysMouse, &device, NULL);
 	m_mouse->m_device = device;
-	FUN_004aed00(device, g_unk0x653114, "SetDeviceObject");
-	g_unk0x653114 = m_mouse->m_device->SetCooperativeLevel(g_unk0x67a4a0.m_hwnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
-	FUN_004aed00(device, g_unk0x653114, "IDirectInputDevice8_SetCooperativeLevel");
-	g_unk0x653114 = m_mouse->m_device->SetDataFormat(&c_dfDIMouse);
-	FUN_004aed00(device, g_unk0x653114, "IDirectInputDevice8_SetDataFormat");
+	FUN_004aed00(device, g_directInputResult, "SetDeviceObject");
+	g_directInputResult = m_mouse->m_device->SetCooperativeLevel(g_appState.m_hwnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
+	FUN_004aed00(device, g_directInputResult, "IDirectInputDevice8_SetCooperativeLevel");
+	g_directInputResult = m_mouse->m_device->SetDataFormat(&c_dfDIMouse);
+	FUN_004aed00(device, g_directInputResult, "IDirectInputDevice8_SetDataFormat");
 	FUN_004af090(m_mouse);
 
-	g_unk0x653114 = m_mouse->m_device->EnumObjects(FUN_004ec450, m_mouse, DIDFT_ALL);
-	FUN_004aed00(device, g_unk0x653114, "IDirectInputDevice8_EnumObjects");
-	g_unk0x653114 = m_directInput->EnumDevices(DI8DEVCLASS_GAMECTRL, FUN_004edb50, NULL, DIEDFL_ATTACHEDONLY);
-	FUN_004aed00(device, g_unk0x653114, "IDirectInput_EnumDevices");
+	g_directInputResult = m_mouse->m_device->EnumObjects(FUN_004ec450, m_mouse, DIDFT_ALL);
+	FUN_004aed00(device, g_directInputResult, "IDirectInputDevice8_EnumObjects");
+	g_directInputResult = m_directInput->EnumDevices(DI8DEVCLASS_GAMECTRL, FUN_004edb50, NULL, DIEDFL_ATTACHEDONLY);
+	FUN_004aed00(device, g_directInputResult, "IDirectInput_EnumDevices");
 
 	m_keyboard->m_active = 1;
 	m_mouse->m_active = 1;
@@ -165,8 +167,8 @@ void cInputManager::FUN_004af090(cInputDevice* p_device)
 	}
 	caps->dwSize = sizeof(DIDEVCAPS);
 
-	g_unk0x653114 = p_device->m_device->GetCapabilities(caps);
-	FUN_004aed00(p_device->m_device, g_unk0x653114, "IDirectInputDevice8_GetCapabilities");
+	g_directInputResult = p_device->m_device->GetCapabilities(caps);
+	FUN_004aed00(p_device->m_device, g_directInputResult, "IDirectInputDevice8_GetCapabilities");
 	p_device->FUN_004af1e0();
 
 	m_devices[m_numDevices] = p_device;
@@ -178,7 +180,7 @@ void cInputManager::FUN_004af130()
 {
 	for (unsigned int i = 0; i < m_numDevices; i++) {
 		if (m_devices[i]->m_active) {
-			g_unk0x653114 = m_devices[i]->m_device->Acquire();
+			g_directInputResult = m_devices[i]->m_device->Acquire();
 		}
 	}
 }
@@ -248,4 +250,4 @@ void cInputDevice::FUN_004af1e0()
 }
 
 // GLOBAL: LEGORACERS2 0x549e80
-cInputManager* gpInputSystem = &g_unk0x653080;
+cInputManager* gpInputSystem = &g_inputManager;

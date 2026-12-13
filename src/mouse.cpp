@@ -2,8 +2,9 @@
 
 #include "maths.h"
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4554
-HRESULT g_unk0x6e4554;
+HRESULT g_mouseRangeResult;
 
 // GLOBAL: LEGORACERS2 0x536e5c
 const float g_mouseScale = 0.015686275f;
@@ -19,7 +20,7 @@ int cMouseDevice::FUN_004ec3f0(const DIDEVICEOBJECTINSTANCE* p_object)
 		range.diph.dwHow = DIPH_BYOFFSET;
 		range.lMin = -255;
 		range.lMax = 255;
-		g_unk0x6e4554 = m_device->SetProperty(DIPROP_RANGE, &range.diph);
+		g_mouseRangeResult = m_device->SetProperty(DIPROP_RANGE, &range.diph);
 	}
 
 	return 1;
@@ -35,13 +36,13 @@ BOOL CALLBACK FUN_004ec450(LPCDIDEVICEOBJECTINSTANCE p_object, LPVOID p_ref)
 int cMouseDevice::UpdateFromHardware(int p_flag)
 {
 	if (m_device) {
-		g_unk0x6e4554 = m_device->GetDeviceState(sizeof(DIMOUSESTATE), &m_state);
+		g_mouseRangeResult = m_device->GetDeviceState(sizeof(DIMOUSESTATE), &m_state);
 
-		if (g_unk0x6e4554) {
-			g_unk0x6e4554 = m_device->Acquire();
+		if (g_mouseRangeResult) {
+			g_mouseRangeResult = m_device->Acquire();
 
-			if (!g_unk0x6e4554) {
-				g_unk0x6e4554 = m_device->GetDeviceState(sizeof(DIMOUSESTATE), &m_state);
+			if (!g_mouseRangeResult) {
+				g_mouseRangeResult = m_device->GetDeviceState(sizeof(DIMOUSESTATE), &m_state);
 			}
 		}
 	}

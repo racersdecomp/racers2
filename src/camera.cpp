@@ -13,7 +13,7 @@
 
 // 0x4b9a20 / 0x4b9a30: DOUBLE_PI initialiser from maths.h (compiler-generated).
 // 0x4b9a40 / 0x4b9a50: initialiser of g_cameraFactory (compiler-generated).
-// 0x4b9d40 / 0x4b9d50: initialiser of g_unk0x679eb8 (compiler-generated).
+// 0x4b9d40 / 0x4b9d50: initialiser of CamPhysInit (compiler-generated).
 
 
 // GLOBAL: LEGORACERS2 0x679e98
@@ -25,12 +25,12 @@ cCamera* gpCurrentCamera = 0;
 
 // Description of the camera's physical body.
 // GLOBAL: LEGORACERS2 0x679eb8
-sInitMobilePhysics g_unk0x679eb8 = sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f),
+sInitMobilePhysics CamPhysInit = sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f),
 	sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f));
 
 // FUNCTION: LEGORACERS2 0x4b9e40
 cCamera::cCamera(sCameraDesc* p_desc)
-	: cObject(tCamera, (sObjectDesc*) p_desc, (cAtomPhysics*) (cMobilePhysics*) this), cMobilePhysics(this, (sInitMobilePhysics*) &g_unk0x679eb8),
+	: cObject(tCamera, (sObjectDesc*) p_desc, (cAtomPhysics*) (cMobilePhysics*) this), cMobilePhysics(this, (sInitMobilePhysics*) &CamPhysInit),
 	  m_pTarget(0), m_pos(p_desc->m_pos), m_rot(p_desc->m_rot), m_viewOverlaysType(0), m_bViewObjects(1), m_variableAspect(1),
 	  m_hasListenerAttached(0)
 {

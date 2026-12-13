@@ -5,7 +5,7 @@
 // the empty atexit destructor of GetRandomWrapper's static (0x4b9a10).
 
 // GLOBAL: LEGORACERS2 0x679e94
-cRandom* g_unk0x679e94;
+cRandom* pRandomWrap;
 
 // FUNCTION: LEGORACERS2 0x4b9940
 cRandqfloat::cRandqfloat()
@@ -30,12 +30,12 @@ cRandomInt::cRandomInt()
 // FUNCTION: LEGORACERS2 0x4b99b0
 cRandom* cRandom::GetRandomWrapper()
 {
-	if (!g_unk0x679e94) {
+	if (!pRandomWrap) {
 		// The name sets the .bss order (D9): the original has the guard $S4 before the object;
 		// renaming this function or the type reorders them again (tools/staticorder.py).
 		static cRandom s_rng;
-		g_unk0x679e94 = &s_rng;
+		pRandomWrap = &s_rng;
 	}
 
-	return g_unk0x679e94;
+	return pRandomWrap;
 }

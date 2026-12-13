@@ -56,8 +56,9 @@ D3DCUBEMAP_FACES g_unk0x54acdc[6] = {
 	D3DCUBEMAP_FACE_NEGATIVE_Y, D3DCUBEMAP_FACE_POSITIVE_Z, D3DCUBEMAP_FACE_NEGATIVE_Z
 };
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67bb6c
-HRESULT g_unk0x67bb6c;
+HRESULT g_createCubeTextureResult;
 
 // FUNCTION: LEGORACERS2 0x4d8800
 void cDisplay::FUN_004d8800(int p_value)
@@ -500,14 +501,14 @@ int cDisplay::FUN_004d9050(cTexture* p_texture, int p_flag)
 		}
 		p_texture->m_d3d.m_bit4 = other != entry;
 		if (p_texture->m_d3d.m_cube == 1) {
-			g_unk0x67bb6c = m_device->CreateCubeTexture(p_texture->m_width, p_texture->m_shared >> 9, 0, (D3DFORMAT) entry->m_unk0x00, D3DPOOL_SYSTEMMEM,
+			g_createCubeTextureResult = m_device->CreateCubeTexture(p_texture->m_width, p_texture->m_shared >> 9, 0, (D3DFORMAT) entry->m_unk0x00, D3DPOOL_SYSTEMMEM,
 													  (IDirect3DCubeTexture8**) &p_texture->m_d3dTextures[0]);
 		}
 		else {
-			g_unk0x67bb6c = m_device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_shared >> 9, 0, (D3DFORMAT) entry->m_unk0x00,
+			g_createCubeTextureResult = m_device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_shared >> 9, 0, (D3DFORMAT) entry->m_unk0x00,
 												  D3DPOOL_SYSTEMMEM, (IDirect3DTexture8**) &p_texture->m_d3dTextures[0]);
 		}
-		if (g_unk0x67bb6c != 0) {
+		if (g_createCubeTextureResult != 0) {
 			return 0;
 		}
 	}
@@ -1444,7 +1445,7 @@ int FUN_004da9f0(const char* p_name, sMipOptions* p_options)
 // FUNCTION: LEGORACERS2 0x4dabe0
 int FUN_004dabe0(const char* p_haystack, const char* p_needle, int* p_out)
 {
-	char buffer[260] = { g_unk0x553888[0] };
+	char buffer[260] = { g_emptyName[0] };
 	char* out = buffer;
 	char* found = strstr(p_haystack, p_needle);
 	if (found) {

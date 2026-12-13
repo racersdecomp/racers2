@@ -83,7 +83,7 @@ public:
 	Vector m_trackPosition; // 0x58
 };
 
-// Statically constructed camera without a placement (g_unk0x56f888).
+// Statically constructed camera without a placement (gNULLCamera).
 // VTABLE: LEGORACERS2 0x5323b8
 class cCinematicNullCamera : public cCinematicCamera {
 public:

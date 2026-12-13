@@ -14,11 +14,11 @@
 
 // The node queues of the one, two and three axis searches.
 // GLOBAL: LEGORACERS2 0x6ff540
-sNodeQueue g_unk0x6ff540;
+sNodeQueue StackSpace3D;
 // GLOBAL: LEGORACERS2 0x700560
-sNodeQueue g_unk0x700560;
+sNodeQueue StackSpace2D;
 // GLOBAL: LEGORACERS2 0x701580
-sNodeQueue g_unk0x701580;
+sNodeQueue StackSpace1D;
 
 // FUNCTION: LEGORACERS2 0x509a90
 int scAABBtree::Intersect(scOBox& p_box, scColl& p_coll)
@@ -104,18 +104,18 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 			TriList.InsertSortedArray(m_unk0x00 + 2, m_unk0x00[1]);
 			return 1;
 		}
-		g_unk0x701580.FUN_0050a280(c, 0, 0);
-		sNodeEntry* e = g_unk0x701580.m_cur;
-		while (g_unk0x701580.m_head != g_unk0x701580.m_tail) {
+		StackSpace1D.FUN_0050a280(c, 0, 0);
+		sNodeEntry* e = StackSpace1D.m_cur;
+		while (StackSpace1D.m_head != StackSpace1D.m_tail) {
 			if (m_unk0x00[e->m_node] == 0) {
 				TriList.InsertSortedArray(&m_unk0x00[e->m_node + 2], m_unk0x00[e->m_node + 1]);
 			} else {
-				if ((g_unk0x701580.m_tail - g_unk0x701580.m_head) + 8 > 0x100) {
+				if ((StackSpace1D.m_tail - StackSpace1D.m_head) + 8 > 0x100) {
 					return 1;
 				}
-				Subdivide1D(lo, hi, e, &g_unk0x701580);
+				Subdivide1D(lo, hi, e, &StackSpace1D);
 			}
-			e = g_unk0x701580.FUN_0050a2e0();
+			e = StackSpace1D.FUN_0050a2e0();
 		}
 		return 1;
 	}
@@ -127,18 +127,18 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 			TriList.InsertSortedArray(m_unk0x00 + 2, m_unk0x00[1]);
 			return 1;
 		}
-		g_unk0x701580.FUN_0050a280(c, 0, 0);
-		sNodeEntry* e = g_unk0x701580.m_cur;
-		while (g_unk0x701580.m_head != g_unk0x701580.m_tail) {
+		StackSpace1D.FUN_0050a280(c, 0, 0);
+		sNodeEntry* e = StackSpace1D.m_cur;
+		while (StackSpace1D.m_head != StackSpace1D.m_tail) {
 			if (m_unk0x00[e->m_node] == 0) {
 				FUN_0050a300(&m_unk0x00[e->m_node + 1], &TriList);
 			} else {
-				if ((g_unk0x701580.m_tail - g_unk0x701580.m_head) + 8 > 0x100) {
+				if ((StackSpace1D.m_tail - StackSpace1D.m_head) + 8 > 0x100) {
 					return 1;
 				}
-				Subdivide1D(lo, hi, e, &g_unk0x701580);
+				Subdivide1D(lo, hi, e, &StackSpace1D);
 			}
-			e = g_unk0x701580.FUN_0050a2e0();
+			e = StackSpace1D.FUN_0050a2e0();
 		}
 		return 1;
 	}
@@ -151,18 +151,18 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 			FUN_0050a300(m_unk0x00 + 1, &TriList);
 			return 1;
 		}
-		g_unk0x701580.FUN_0050a280(c, 0, 0);
-		sNodeEntry* e = g_unk0x701580.m_cur;
-		while (g_unk0x701580.m_head != g_unk0x701580.m_tail) {
+		StackSpace1D.FUN_0050a280(c, 0, 0);
+		sNodeEntry* e = StackSpace1D.m_cur;
+		while (StackSpace1D.m_head != StackSpace1D.m_tail) {
 			if (m_unk0x00[e->m_node] == 0) {
 				FUN_0050a300(&m_unk0x00[e->m_node + 1], &TriList);
 			} else {
-				if ((g_unk0x701580.m_tail - g_unk0x701580.m_head) + 8 > 0x100) {
+				if ((StackSpace1D.m_tail - StackSpace1D.m_head) + 8 > 0x100) {
 					return 1;
 				}
-				Subdivide1D(lo, hi, e, &g_unk0x701580);
+				Subdivide1D(lo, hi, e, &StackSpace1D);
 			}
-			e = g_unk0x701580.FUN_0050a2e0();
+			e = StackSpace1D.FUN_0050a2e0();
 		}
 		return 1;
 	}
@@ -223,10 +223,10 @@ int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_m
 		return 1;
 	}
 
-	g_unk0x700560.FUN_0050a280(p_c1, p_c2, 0.0f);
+	StackSpace2D.FUN_0050a280(p_c1, p_c2, 0.0f);
 
-	sNodeEntry* e = g_unk0x700560.m_cur;
-	while (g_unk0x700560.m_head != g_unk0x700560.m_tail) {
+	sNodeEntry* e = StackSpace2D.m_cur;
+	while (StackSpace2D.m_head != StackSpace2D.m_tail) {
 		unsigned short* tree = m_unk0x00;
 		unsigned int node = e->m_node;
 		unsigned short bits = tree[node];
@@ -234,7 +234,7 @@ int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_m
 			FUN_0050a300(&tree[node + 1], &TriList);
 		}
 		else {
-			if ((g_unk0x700560.m_tail - g_unk0x700560.m_head) + 8 > 0x100) {
+			if ((StackSpace2D.m_tail - StackSpace2D.m_head) + 8 > 0x100) {
 				return 1;
 			}
 
@@ -245,7 +245,7 @@ int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_m
 			if (visit != 0) {
 				const float* off = m_unk0xb4[0];
 				int scale = e->m_scale << 1;
-				sNodeEntry* out = g_unk0x700560.m_next;
+				sNodeEntry* out = StackSpace2D.m_next;
 				unsigned short* child = &tree[node + 1];
 				int bit = 1;
 				float factor = 1.0f / (float) scale;
@@ -257,7 +257,7 @@ int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_m
 							pos->m_y = factor * off[1] + e->m_pos.m_y;
 							out->m_scale = (unsigned short) scale;
 							out->m_node = *child + e->m_node;
-							out = g_unk0x700560.FUN_0050a890();
+							out = StackSpace2D.FUN_0050a890();
 						}
 
 						child++;
@@ -269,7 +269,7 @@ int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_m
 			}
 		}
 
-		e = g_unk0x700560.FUN_0050a2e0();
+		e = StackSpace2D.FUN_0050a2e0();
 	}
 
 	return 1;
@@ -286,16 +286,16 @@ int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_m
 		return 1;
 	}
 
-	g_unk0x6ff540.FUN_0050a280(m_unk0x18.m_x, m_unk0x18.m_y, m_unk0x18.m_z);
+	StackSpace3D.FUN_0050a280(m_unk0x18.m_x, m_unk0x18.m_y, m_unk0x18.m_z);
 
 	sNodeEntry* e8;
-	e8 = g_unk0x6ff540.m_cur;
-	while (g_unk0x6ff540.m_head != g_unk0x6ff540.m_tail) {
+	e8 = StackSpace3D.m_cur;
+	while (StackSpace3D.m_head != StackSpace3D.m_tail) {
 		if (m_unk0x00[e8->m_node] == 0) {
 			FUN_0050a300(&m_unk0x00[e8->m_node + 1], &TriList);
 		}
 		else {
-			if ((g_unk0x6ff540.m_tail - g_unk0x6ff540.m_head) + 8 > 0x100) {
+			if ((StackSpace3D.m_tail - StackSpace3D.m_head) + 8 > 0x100) {
 				return 1;
 			}
 
@@ -307,7 +307,7 @@ int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_m
 				int bit = 1;
 				const Vector* off = m_unk0x30;
 				unsigned short* child = &m_unk0x00[e8->m_node + 1];
-				sNodeEntry* out = g_unk0x6ff540.m_next;
+				sNodeEntry* out = StackSpace3D.m_next;
 				int scale = e8->m_scale << 1;
 				float factor = 1.0f / (float) scale;
 				for (int k = 8; k != 0; k--) {
@@ -319,7 +319,7 @@ int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_m
 							out->m_pos.m_z = factor * off->m_z + pos[2];
 							out->m_scale = (unsigned short) scale;
 							out->m_node = *child + e8->m_node;
-							out = g_unk0x6ff540.FUN_0050a890();
+							out = StackSpace3D.FUN_0050a890();
 						}
 
 						child++;
@@ -331,7 +331,7 @@ int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_m
 			}
 		}
 
-		e8 = g_unk0x6ff540.FUN_0050a2e0();
+		e8 = StackSpace3D.FUN_0050a2e0();
 	}
 
 	return 1;

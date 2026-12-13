@@ -1,12 +1,12 @@
 // This unit's copies of maths.h's pi and 2 pi (maths.h's g_pi / DOUBLE_PI are made aliases of them, rule D3).
-// The 2 pi copy is named here because the alignment of VTable0x18's g_unk0x67a048[i - 1] store (displacement
+// The 2 pi copy is named here because the alignment of VTable0x18's RacePositions[i - 1] store (displacement
 // 0x67a044) made its pairing ambiguous.
 // GLOBAL: LEGORACERS2 0x536120
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 // GLOBAL: LEGORACERS2 0x67a044
-static const float c_twoPi = c_pi * 2.0f;
-#define LR2_UNIT_TWOPI c_twoPi
+static const float c_cpTwoPi = c_pi * 2.0f;
+#define LR2_UNIT_TWOPI c_cpTwoPi
 
 #include "speedconv.h"
 #include "checkpoint.h"
@@ -38,9 +38,9 @@ cObjectFactory* g_unk0x54a3e0 = &g_checkPointFactory;
 
 // Racer indices in race order (s_order[place - 1]), rebuilt by cCheckPointSupervisor::VTable0x18.
 // GLOBAL: LEGORACERS2 0x67a048
-int g_unk0x67a048[8];
+int RacePositions[8];
 
-// Nonzero: draw the links between checkpoints (VisualiseCPLinks). The name puts it after g_unk0x67a048 in .bss as in
+// Nonzero: draw the links between checkpoints (VisualiseCPLinks). The name puts it after RacePositions in .bss as in
 // the original (D10 hash bucket 0x3b4 > 0x38b; the address-style name sorted it before the array, so the array's
 // `[place * 4 - 4]` displacement was the flag's own address and the equivalence tester paired it with the flag).
 // GLOBAL: LEGORACERS2 0x67a068
@@ -202,7 +202,7 @@ cCheckPointSupervisor::~cCheckPointSupervisor()
 void cCheckPointSupervisor::InitialiseObject()
 {
 	if (!(m_flags.GetMemAlloced()) && !cApplication::GetApp()->IsEditor()) {
-		sInitCObject desc(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Lap Timer Manager"), &String24(g_unk0x553888));
+		sInitCObject desc(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Lap Timer Manager"), &String24(g_emptyName));
 		m_lapTimer = new cLapTimerManager((sObjectDesc*) &desc);
 		m_lapTimer->m_flags.SetNoAutoDelete(1);
 	}
@@ -272,7 +272,7 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 					place = i + 1;
 				}
 
-				g_unk0x67a048[place - 1] = i;
+				RacePositions[place - 1] = i;
 
 				int from = racer->CurrentCPIndex;
 				int* next;
@@ -335,18 +335,18 @@ int cCheckPointSupervisor::UpdateObject(float p_time)
 		if (m_humanCount > 0) {
 			for (i = last; i <= m_humanCount - 1; i++) {
 				if (i == m_humanCount - 1) {
-					m_racers[g_unk0x67a048[i]].m_place = m_humanCount;
+					m_racers[RacePositions[i]].m_place = m_humanCount;
 					break;
 				}
 
-				int b = g_unk0x67a048[i + 1];
-				int a = g_unk0x67a048[i];
+				int b = RacePositions[i + 1];
+				int a = RacePositions[i];
 				if (m_racers[b].GetTotal() > m_racers[a].GetTotal()) {
-					g_unk0x67a048[i] = b;
-					g_unk0x67a048[i + 1] = a;
+					RacePositions[i] = b;
+					RacePositions[i + 1] = a;
 				}
 
-				m_racers[g_unk0x67a048[i]].m_place = i + 1;
+				m_racers[RacePositions[i]].m_place = i + 1;
 			}
 		}
 

@@ -62,10 +62,10 @@ struct sFeColourPair {
 };
 
 // GLOBAL: LEGORACERS2 0x561750
-const sVec2 g_unk0x561750(0.7f, 0.5f);
+const sVec2 StandardMenuPos(0.7f, 0.5f);
 
 // GLOBAL: LEGORACERS2 0x561708
-const sVec2 g_unk0x561708(0.5f, 0.45f);
+const sVec2 PauseMenuPos(0.5f, 0.45f);
 
 // GLOBAL: LEGORACERS2 0x530294
 const float g_unk0x530294 = 0.06f;
@@ -88,11 +88,12 @@ const float g_unk0x5302a4 = 0.7f;
 // GLOBAL: LEGORACERS2 0x5302a8
 const float g_unk0x5302a8 = 0.7f;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56123c
-float g_unk0x56123c = -(g_unk0x530298 * 0.5f + g_unk0x530294 * 2.5f);
+float g_menuTitleOffset = -(g_unk0x530298 * 0.5f + g_unk0x530294 * 2.5f);
 
 // GLOBAL: LEGORACERS2 0x561728
-const sVec2 g_unk0x561728(0.5f, 0.95f);
+const sVec2 DefaultHelpTextOutMenuPos(0.5f, 0.95f);
 
 // GLOBAL: LEGORACERS2 0x561758
 sVec2 MenuTabOffset(0.04f, 0.02f);
@@ -107,10 +108,10 @@ sFeColour NiceBlueColour(0xc8, 0x6a, 0x62, 0xff);
 sFeColour GreyedOutColour(0xff, 0xff, 0xff, 0x80);
 
 // GLOBAL: LEGORACERS2 0x561748
-const sFeColourPair g_unk0x561748;
+const sFeColourPair MenuTitleColours;
 
 // GLOBAL: LEGORACERS2 0x561720
-const sVec2 g_unk0x561720(0.3f, 0.5f);
+const sVec2 SparkyFoyerMenuPos(0.3f, 0.5f);
 
 // The page placeholders are allocated by the front-end with the sizes the original passes to operator new.
 #define FE_SIZE_CHECK(name, cls, size) typedef char name[(sizeof(cls) == (size)) ? 1 : -1]
@@ -1059,19 +1060,19 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	int i;
 
 	m_activePlayers = Level(m_depth).m_style;
-	m_menuPos = *(sVec2*) &g_unk0x561750;
+	m_menuPos = *(sVec2*) &StandardMenuPos;
 	if (p_screen >= tMenuRacePause && p_screen <= tMenuPauseQuitYesNo) {
-		m_menuPos = *(sVec2*) &g_unk0x561708;
+		m_menuPos = *(sVec2*) &PauseMenuPos;
 	}
 	// The layout values are copied into locals (the screens below change some of them).
-	float titleOffset = g_unk0x56123c;
+	float titleOffset = g_menuTitleOffset;
 	float titleScale = g_unk0x5302a0;
 	float titleGap = g_unk0x530298;
 	float rowGap = g_unk0x530294;
 	float tail = g_unk0x53029c;
 	float hintScale = g_unk0x5302a4;
 	float helpScale = g_unk0x5302a8;
-	sVec2 helpPos = *(sVec2*) &g_unk0x561728;
+	sVec2 helpPos = *(sVec2*) &DefaultHelpTextOutMenuPos;
 	int rec[4];
 	m_menuHasTab = 0;
 	m_menuCancellable = 1;
@@ -1774,7 +1775,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				cCarLockData* flags = &gpGameData->m_carLockData;
 				int* table = (int*) ((char*) gTheGameManager.m_pSecondaryManager + 0x180);
 				for (i = 0; i < NumUnlockableCars; i++) {
-					int id = g_unk0x53ee5c[i];
+					int id = UnlockableCars[i];
 					if (flags->IsCarUnlocked(id) != 0) {
 						blob->AddCar((sCarBrickData*) table[id]);
 						total++;
@@ -1958,7 +1959,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	}
 	case tMenuLoadSaveYesNo: {
 		if (GetRootMenuType() == 0x2d) {
-			m_menuPos = *(sVec2*) &g_unk0x561720;
+			m_menuPos = *(sVec2*) &SparkyFoyerMenuPos;
 		} else {
 			m_menuPos = sVec2(0.5f, 0.45f);
 		}
@@ -2054,7 +2055,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		break;
 	}
 	case tMenuSparkyFoyer:
-		m_menuPos = *(sVec2*) &g_unk0x561720;
+		m_menuPos = *(sVec2*) &SparkyFoyerMenuPos;
 		m_texts[0]->SetText(0x17, 0, 0);
 		m_texts[1]->SetText(0x19, 0, 0);
 		m_texts[2]->SetText(0x23b, 0, 0);
@@ -2121,7 +2122,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	m_texts[6]->SetScale(titleScale);
 	m_texts[6]->SetPosition(pos, 1);
 	if (style >= 0) {
-		m_texts[6]->SetColour(*(const cBGRA*) &g_unk0x561748.m_v[style]);
+		m_texts[6]->SetColour(*(const cBGRA*) &MenuTitleColours.m_v[style]);
 	}
 	pos.m_y = pos.m_y + titleGap;
 	for (i = 0; i < 5; i++) {

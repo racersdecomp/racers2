@@ -32,7 +32,7 @@ struct sVisInner {
 	sVisBuffer* m_unk0x10; // 0x10
 };
 
-// Object pointed to by g_unk0x6844d4; null when the visualisation is switched off.
+// Object pointed to by pvizModel; null when the visualisation is switched off.
 struct sVisTarget {
 	char m_unk0x00[0xc];
 	sVisInner* m_unk0x0c; // 0x0c

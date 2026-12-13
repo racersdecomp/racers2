@@ -205,7 +205,7 @@ int cWalkerSkeleton::PreventCollisionImpulse(sContact* p_contact)
 	m_unk0x2ac = Vector(0.0f, 1.0f, 0.0f);
 	if (m_unk0x2a4) {
 		sSurface* record = &m_unk0x2a4->m_unk0xe4;
-		gTheGameManager.m_tools.m_pScreenPrinter->PrintSpec(0, g_unk0x553888);
+		gTheGameManager.m_tools.m_pScreenPrinter->PrintSpec(0, g_emptyName);
 		if (other == gpRaceData->m_pBaseTerrain) {
 			Vector pos = *GetPos();
 			Vector out;

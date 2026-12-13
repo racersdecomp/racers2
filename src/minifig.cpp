@@ -46,7 +46,7 @@ const float g_unk0x531b3c = 1.75f;
 
 // FUNCTION: LEGORACERS2 0x44e420
 sMiniFigDesc::sMiniFigDesc(cLegoRacer* p_a, int p_b, int p_c, int p_d, int p_e, const String24& p_name)
-	: sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888))
+	: sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName))
 {
 	m_unk0x34 = (int) p_a;
 	m_unk0x38 = p_b;
@@ -60,8 +60,8 @@ sMiniFigDesc::sMiniFigDesc(cLegoRacer* p_a, int p_b, int p_c, int p_d, int p_e, 
 // Initialisers 0x44e4c0 (body), 0x44e6b0 (head), 0x44e850 (alien body) and 0x44ea40 (rama body). Built
 // from by-value temporaries as the original does (descinit.h).
 // GLOBAL: LEGORACERS2 0x56f020
-sBodyDescInit g_unk0x56f020 = sBodyDescInit(
-	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+sBodyDescInit MyInitSkel = sBodyDescInit(
+	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
 		sDescFileName("game data\\characters\\bodies\\models\\minifig body.md2"), 1),
@@ -69,14 +69,14 @@ sBodyDescInit g_unk0x56f020 = sBodyDescInit(
 	sDescFileName("game data\\characters\\bodies\\models\\minifig body.skn"));
 
 // GLOBAL: LEGORACERS2 0x56f530
-sInitGeneralMobile g_unk0x56f530 = sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("MiniFigHead"), &String24(g_unk0x553888)),
+sInitGeneralMobile MyInitHeadGM = sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("MiniFigHead"), &String24(g_emptyName)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sDescFileName("game data\\characters\\heads\\models\\alexis.md2"), 1, 0, 0);
 
 // GLOBAL: LEGORACERS2 0x56ed10
-sBodyDescInit g_unk0x56ed10 = sBodyDescInit(
-	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+sBodyDescInit MyMartianSkel = sBodyDescInit(
+	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
 		sDescFileName("game data\\aliens\\alien bodies\\models\\alien body.md2"), 1),
@@ -84,8 +84,8 @@ sBodyDescInit g_unk0x56ed10 = sBodyDescInit(
 	sDescFileName("game data\\aliens\\alien bodies\\models\\alien body.skn"));
 
 // GLOBAL: LEGORACERS2 0x56f218
-sBodyDescInit g_unk0x56f218 = sBodyDescInit(
-	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+sBodyDescInit MyRamaSkel = sBodyDescInit(
+	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
 		sDescFileName("game data\\ramas\\rama bodies\\models\\rama body.md2"), 1),
@@ -120,17 +120,17 @@ void cLegoMiniFig::InitialiseObject()
 
 		sMiniFigBodyDesc* desc;
 		if (m_unk0x90 == -1) {
-			desc = (sMiniFigBodyDesc*) &g_unk0x56ed10;
+			desc = (sMiniFigBodyDesc*) &MyMartianSkel;
 			m_unk0x80 = 1;
 			m_unk0x90 = 0;
 		}
 		else if (m_unk0x90 == -2) {
-			desc = (sMiniFigBodyDesc*) &g_unk0x56f218;
+			desc = (sMiniFigBodyDesc*) &MyRamaSkel;
 			m_unk0x80 = 2;
 			m_unk0x90 = 0;
 		}
 		else {
-			desc = (sMiniFigBodyDesc*) &g_unk0x56f020;
+			desc = (sMiniFigBodyDesc*) &MyInitSkel;
 			m_unk0x80 = 0;
 		}
 
@@ -138,8 +138,8 @@ void cLegoMiniFig::InitialiseObject()
 		m_unk0x64 = new cLegoSkeleton(desc);
 		m_unk0x64->m_flags.SetNoAutoDelete(1);
 		sFileName model = *db->GetHeadModelName(m_unk0x84, m_unk0x80);
-		g_unk0x56f530.m_model = model;
-		m_unk0x68 = (cLegoSkeleton*) new cUnk0x5308d0(8, (sGeneralMobileDesc*) &g_unk0x56f530);
+		MyInitHeadGM.m_model = model;
+		m_unk0x68 = (cLegoSkeleton*) new cUnk0x5308d0(8, (sGeneralMobileDesc*) &MyInitHeadGM);
 		m_unk0x68->m_flags.SetNoAutoDelete(1);
 		m_unk0x64->FUN_004c2770(70.0f);
 		m_unk0xd8 = -1;

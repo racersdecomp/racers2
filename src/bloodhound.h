@@ -149,6 +149,6 @@ public:
 };
 
 struct sWeaponDescInit;
-extern sWeaponDescInit g_unk0x573580;
+extern sWeaponDescInit DefaultLWBloodhoundInit;
 
 #endif // BLOODHOUND_H

@@ -869,10 +869,10 @@ extern sDepthFormats g_unk0x549e1c;
 unsigned int FUN_004ae9d0(unsigned int p_max);
 
 extern const int g_unk0x536bac[6];
-extern IDirect3DSurface8* g_unk0x67bd68;
-extern sViewportRecord* g_unk0x67bd6c;
-extern HRESULT g_unk0x653078;
-extern HRESULT g_unk0x67bb6c;
+extern IDirect3DSurface8* g_savedRenderTarget;
+extern sViewportRecord* g_savedViewport;
+extern HRESULT g_createDeviceResult;
+extern HRESULT g_createCubeTextureResult;
 extern sDisplayOptions* gpDisplayChars;
 
 #endif // DISPLAY_H

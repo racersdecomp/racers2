@@ -17,14 +17,16 @@
 // GLOBAL: LEGORACERS2 0x532730
 static const float k_unk0x532730 = 0.9f;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x570d80
-static float g_unk0x570d80 = k_unk0x532730 - 0.05f;
+static float g_scrollLimitX = k_unk0x532730 - 0.05f;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x570d00
-static sUnk0x44e420Desc g_unk0x570d00(0, 5, 0, 0, 0, NoName);
+static sUnk0x44e420Desc fig_init(0, 5, 0, 0, 0, NoName);
 
 // GLOBAL: LEGORACERS2 0x570cf8
-static cRGBA g_unk0x570cf8(0x96, 0x96, 0x96, 0xff);
+static cRGBA CharacterBuilderAmbLightCol(0x96, 0x96, 0x96, 0xff);
 
 // The two lights of the builder scene (light.h sLightInit). The original builds each colour and the
 // direction as a by-value temporary (stack stores, then copies) and hands them to the inline constructor,
@@ -352,8 +354,8 @@ void cCharacterBuilderManager::Begin(int p_player)
 	float firstWidth = m_unk0x2774->StringWidth;
 	float secondWidth = m_unk0x277c->StringWidth;
 	float x = firstWidth * 0.5f + (k_unk0x532730 - secondWidth);
-	if (x > g_unk0x570d80) {
-		x = g_unk0x570d80;
+	if (x > g_scrollLimitX) {
+		x = g_scrollLimitX;
 	}
 	float minX = firstWidth + k_unk0x532734;
 	if (x < minX) {
@@ -517,7 +519,7 @@ void cCharacterBuilderManager::SetUpLights()
 	if (m_unk0x2730 == -1) {
 		m_unk0x2730 = FUN_inline_Unk554470()->GetAmbientLight(m_unk0x272c);
 	}
-	m_unk0x272c->m_desc.m_colour = g_unk0x570cf8;
+	m_unk0x272c->m_desc.m_colour = CharacterBuilderAmbLightCol;
 	m_unk0x272c->SetLightInfo();
 	sLightInit* def = s_characterLights;
 	int i = 0;

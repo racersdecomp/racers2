@@ -30,7 +30,7 @@ extern int MarsNPCs[];
 extern int g_unk0x543cf0;
 extern int XalaxNPCs[];
 extern int g_unk0x543d34;
-extern int g_unk0x570c54[];
+extern int g_noVoiceList[];
 extern int g_unk0x543d38;
 // One set of voice samples: "<key>%d" are the sample names, "Game Data\Sounds\Voices\<stem>0%d.vag" the files.
 struct sVoiceSet {

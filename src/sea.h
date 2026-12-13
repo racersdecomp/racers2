@@ -23,7 +23,7 @@ class cSeaIndexBuffer;
 // SIZE 0x15c
 struct sSeaDesc : public sInitCObject { // PS2 sInitSea (no PS2 cSea)
 	sSeaDesc()
-		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888))
+		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName))
 	{
 	}
 

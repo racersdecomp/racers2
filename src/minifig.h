@@ -20,7 +20,7 @@ inline const sNameData& FUN_inline_NameData(const String24& p_name)
 
 // Description of a cLegoMiniFig (constructor 0x44f450); laid out like sObjectDesc up to 0x34.
 // SIZE 0x64 (0x4297d0 frame: the description ends where the next stack object starts; the .bss copies are
-// 8-byte aligned, 0x68 apart; an original variable sits at 0x56cc94 = g_unk0x56cc30 + 0x64)
+// 8-byte aligned, 0x68 apart; an original variable sits at 0x56cc94 = fig_init + 0x64)
 // PS2 sInitLegoMiniFig (Minifigs.cpp): an sInitCObject head built with cObjectControl(1, 0, ...) (= word 2; op63, was a
 // raw-int flag union with an invented head helper).
 struct sMiniFigDesc : public sInitCObject {

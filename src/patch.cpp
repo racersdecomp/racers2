@@ -8,13 +8,15 @@
 
 // The default placement, built in place from inline-built vector temporaries (descinit.h) by the
 // original's initialiser 0x4c2e20 / 0x4c2e30.
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67a450
-sPlacementDesc g_unk0x67a450 = sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+sPlacementDesc g_patchPlacement = sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 	1.0f, 1.0f, 0);
 
 // Initialised by 0x4c2ee0 / 0x4c2ef0 (compiler-generated).
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67a418
-sInitCObject g_unk0x67a418 = sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
+sInitCObject g_patchInit = sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 
 // Initialised by 0x4c2f50 / 0x4c2f60 (compiler-generated).
 // GLOBAL: LEGORACERS2 0x67a480

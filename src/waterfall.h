@@ -13,7 +13,7 @@
 // SIZE 0x7c
 struct sWaterFallDesc : public sInitCObject {
 	sWaterFallDesc()
-		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888))
+		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName))
 	{
 	}
 
@@ -114,7 +114,7 @@ public:
 // SIZE 0xa0
 struct sSteamPointDesc : public sInitCObject {
 	sSteamPointDesc()
-		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888))
+		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName))
 	{
 	}
 

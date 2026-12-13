@@ -36,8 +36,9 @@
 sFileName g_uniqueBricksGeneric = sFileName("game data\\objects\\bricks\\UniqueBricksGeneric.txt");
 
 // The empty name many units pass (4 bytes, after the file name above).
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x553888
-char g_unk0x553888[4];
+char g_emptyName[4];
 
 // 0x4010f0 / 0x401100
 // GLOBAL: LEGORACERS2 0x553140
@@ -68,7 +69,7 @@ inline char ToCellCoord(float p_v, float p_inv)
 
 // The footprint scratch map of the collision test (14 x 30 bytes).
 // GLOBAL: LEGORACERS2 0x553640
-unsigned char g_unk0x553640[0x1a4];
+unsigned char XZGridFlags[0x1a4];
 
 // The 36 "peg" objects are plain static objects with the wheel models (legocar.cpp).
 
@@ -83,7 +84,7 @@ void cBrickManager::InitialiseObject()
 	m_uniqueBricks = FUN_inline_Unk554470()->m_pUniqueBlocksManager;
 	for (int i = 0; i < 5; i++) {
 		if (m_worlds & (1 << i)) {
-			m_uniqueBricks->SetWorldMask(i, g_uniqueBricksGeneric, *(&(&UniqueBrickNamesWorldSpecific.m_sandy)[i]), sFileName(g_unk0x553888));
+			m_uniqueBricks->SetWorldMask(i, g_uniqueBricksGeneric, *(&(&UniqueBrickNamesWorldSpecific.m_sandy)[i]), sFileName(g_emptyName));
 		}
 	}
 
@@ -102,7 +103,7 @@ void cBrickManager::InitialiseObject()
 		m_numBricks++;
 	} while (n != 0);
 
-	sInitGeneralStatic desc(sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
+	sInitGeneralStatic desc(sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 		sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0));
 	for (int wheel = 0; wheel < 9; wheel++) {
 		*(sFileName*) desc.m_model = g_wheelModels[wheel];
@@ -736,7 +737,7 @@ int cBrickManager::BricksCoincideInXZ(int p_brickA, int p_rotA, const sBrickCell
 	const sBrickCell* p_cellA = &p_cellARef;
 	cBrickCollisionData* collision = m_uniqueBricks->m_collision;
 	for (int n = 0; n < 0x69; n++) {
-		((int*) g_unk0x553640)[n] = 0;
+		((int*) XZGridFlags)[n] = 0;
 	}
 
 	sBrickBounds box;
@@ -750,7 +751,7 @@ int cBrickManager::BricksCoincideInXZ(int p_brickA, int p_rotA, const sBrickCell
 		for (cell.m_z = 0; cell.m_z < size->m_z; cell.m_z++) {
 			for (cell.m_x = 0; cell.m_x < size->m_x; cell.m_x++) {
 				if (collision->GetVoxelFlags(p_brickA, p_rotA, cell) != 0) {
-					g_unk0x553640[(cell.m_z + box.m_minZ) * 14 + box.m_minX + cell.m_x] = 1;
+					XZGridFlags[(cell.m_z + box.m_minZ) * 14 + box.m_minX + cell.m_x] = 1;
 				}
 			}
 		}
@@ -763,7 +764,7 @@ int cBrickManager::BricksCoincideInXZ(int p_brickA, int p_rotA, const sBrickCell
 	for (cell.m_y = 0; cell.m_y < size->m_y; cell.m_y++) {
 		for (cell.m_z = 0; cell.m_z < size->m_z; cell.m_z++) {
 			for (cell.m_x = 0; cell.m_x < size->m_x; cell.m_x++) {
-				if (collision->GetVoxelFlags(p_brickB, p_rotB, cell) != 0 && g_unk0x553640[(cell.m_z + box.m_minZ) * 14 + box.m_minX + cell.m_x] != 0) {
+				if (collision->GetVoxelFlags(p_brickB, p_rotB, cell) != 0 && XZGridFlags[(cell.m_z + box.m_minZ) * 14 + box.m_minX + cell.m_x] != 0) {
 					return 1;
 				}
 			}

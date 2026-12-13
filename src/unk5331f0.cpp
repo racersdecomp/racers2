@@ -7,7 +7,7 @@
 #include "particlepool.h"
 #include "renderer.h"
 
-// Static initialisers: 0x47e140 (2 pi, maths.h), 0x47e160 (g_unk0x572bf0), 0x47e290 (g_unk0x572bb8).
+// Static initialisers: 0x47e140 (2 pi, maths.h), 0x47e160 (FF_SOUND_INIT), 0x47e290 (g_triggerManagerInit).
 
 
 // GLOBAL: LEGORACERS2 0x548620
@@ -16,17 +16,18 @@ const char* g_unk0x548620 = "game data\\sounds\\common\\looped\\fastfwrd.vag";
 // GLOBAL: LEGORACERS2 0x548624
 const char* g_unk0x548624 = "game data\\common\\textures\\speech bubble.ifl";
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x572bb8
-sInitCObject g_unk0x572bb8 = sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
+sInitCObject g_triggerManagerInit = sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 
 // GLOBAL: LEGORACERS2 0x572bf0
-sSoundDescInline g_unk0x572bf0 = sSoundDescInline("FFSND", g_unk0x548620, "noname");
+sSoundDescInline FF_SOUND_INIT = sSoundDescInline("FFSND", g_unk0x548620, "noname");
 
 // GLOBAL: LEGORACERS2 0x572d08
 cTriggerManager* cTriggerManager::m_pInstance;
 
 // FUNCTION: LEGORACERS2 0x47e2f0
-cTriggerManager::cTriggerManager() : cObject(tGeneral, (sObjectDesc*) &g_unk0x572bb8, 0), m_active(0), m_time(0), m_phase(0)
+cTriggerManager::cTriggerManager() : cObject(tGeneral, (sObjectDesc*) &g_triggerManagerInit, 0), m_active(0), m_time(0), m_phase(0)
 {
 }
 
@@ -85,9 +86,9 @@ void cTriggerManager::InitialiseObject()
 		}
 
 		cSoundInterface* sound = (cSoundInterface*) cSoundInterface::GetSoundSystem(1);
-		g_unk0x572bf0.m_unk0xd8 = 0;
-		g_unk0x572bf0.m_unk0xf0 = 1;
-		sound->SfxAddSound((sInitSoundEffect*) &g_unk0x572bf0, this, 0);
+		FF_SOUND_INIT.m_unk0xd8 = 0;
+		FF_SOUND_INIT.m_unk0xf0 = 1;
+		sound->SfxAddSound((sInitSoundEffect*) &FF_SOUND_INIT, this, 0);
 		m_voice = sound->SfxGetSound(this, &String24("FFSND"));
 		m_voice->SetVol(0.25f, 0.25f);
 

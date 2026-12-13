@@ -10,21 +10,23 @@
 #include <string.h>
 
 // 0x4bb1b0 / 0x4bb1c0: DOUBLE_PI initialiser from maths.h (compiler-generated).
-// 0x4bb1d0 / 0x4bb1e0: constructor call for g_unk0x679ef8 (compiler-generated).
+// 0x4bb1d0 / 0x4bb1e0: constructor call for g_screenShotDir (compiler-generated).
 
 // Directory the screenshots are written to.
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x679ef8
-sFileName g_unk0x679ef8;
+sFileName g_screenShotDir;
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x679f80
-int g_unk0x679f80 = 0;
+int g_screenShotPending = 0;
 
 
 // FUNCTION: LEGORACERS2 0x4bb1f0
 void FUN_004bb1f0(const sFileName* p_dir)
 {
-	g_unk0x679ef8 = *p_dir;
-	g_unk0x679f80 = 1;
+	g_screenShotDir = *p_dir;
+	g_screenShotPending = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb210
@@ -35,7 +37,7 @@ void FUN_004bb210()
 	unsigned short screenHeight = GetSystemMetrics(SM_CYSCREEN);
 	unsigned int number = 0;
 
-	if (!g_unk0x679f80) {
+	if (!g_screenShotPending) {
 		return;
 	}
 
@@ -50,19 +52,19 @@ void FUN_004bb210()
 
 	if (!gpDisplayChars->m_fullscreen) {
 		RECT client;
-		GetClientRect(g_unk0x67a4a0.m_view, &client);
-		unsigned short windowWidth = FUN_004b4b80(g_unk0x67a4a0.m_view);
-		unsigned short windowHeight = FUN_004b4bb0(g_unk0x67a4a0.m_view);
+		GetClientRect(g_appState.m_view, &client);
+		unsigned short windowWidth = FUN_004b4b80(g_appState.m_view);
+		unsigned short windowHeight = FUN_004b4bb0(g_appState.m_view);
 		x0 = (windowWidth - client.right) / 2;
 		int bottom = client.bottom;
 		y0 = windowHeight - bottom - x0;
 		x1 = client.right - x0;
 		y1 = y0 + bottom;
-		int originX = FUN_004b4be0(g_unk0x67a4a0.m_view) & 0xffff;
+		int originX = FUN_004b4be0(g_appState.m_view) & 0xffff;
 		rect.left = originX + client.left;
-		rect.right = (unsigned short) FUN_004b4be0(g_unk0x67a4a0.m_view) + client.right;
-		rect.bottom = (unsigned short) FUN_004b4c00(g_unk0x67a4a0.m_view) + client.bottom;
-		rect.top = (unsigned short) FUN_004b4c00(g_unk0x67a4a0.m_view) + client.top;
+		rect.right = (unsigned short) FUN_004b4be0(g_appState.m_view) + client.right;
+		rect.bottom = (unsigned short) FUN_004b4c00(g_appState.m_view) + client.bottom;
+		rect.top = (unsigned short) FUN_004b4c00(g_appState.m_view) + client.top;
 	}
 	else {
 		x1 = gpDisplayChars->m_width & 0xffff;
@@ -117,14 +119,14 @@ void FUN_004bb210()
 	infoHeader.biClrUsed = 0;
 	infoHeader.biClrImportant = 0;
 
-	CreateDirectoryA(g_unk0x679ef8.m_name, NULL);
+	CreateDirectoryA(g_screenShotDir.m_name, NULL);
 	cFileCat::GetFileCat()->FUN_004a2d80(1, 1);
 
 	int found = 0;
 	char path[0x80];
 	char name[0x20];
 	for (; number < 1000;) {
-		strcpy(path, g_unk0x679ef8.m_name);
+		strcpy(path, g_screenShotDir.m_name);
 		sprintf(name, "\\Photo%03d.bmp", number++);
 		strcat(path, name);
 

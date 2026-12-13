@@ -16,8 +16,9 @@
 // 0x4c2fc0 / 0x4c2fd0: maths.h initialiser thunk (not annotated).
 
 // Initialised by 0x4c2fe0 / 0x4c2ff0 (compiler-generated).
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67a4a0
-sUnk0x67a4a0 g_unk0x67a4a0;
+sUnk0x67a4a0 g_appState;
 
 // The unhandled-exception filter is file-local (static): the original keeps it apart from the identical
 // extern `return 1` (ret 4) 0x406cd0 (static and extern COMDATs do not fold, lay5 LINK rule 1).
@@ -26,7 +27,7 @@ static LONG WINAPI FUN_004c32b0(EXCEPTION_POINTERS* p_info);
 // FUNCTION: LEGORACERS2 0x4c3020
 int FUN_004c3020()
 {
-	g_unk0x67a4a0.m_active = 0;
+	g_appState.m_active = 0;
 	ShutDownEngine();
 	return 0;
 }
@@ -82,7 +83,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
 	GetAsyncKeyState(VK_F10);
 	PeekMessageA(&msg, NULL, 0, 0, PM_NOREMOVE);
-	g_unk0x67a4a0.m_active = 1;
+	g_appState.m_active = 1;
 
 	while (msg.message != WM_QUIT) {
 		BOOL got;
@@ -101,7 +102,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		}
 
 		if (!got || cApplication::GetApp()->ForceMainLoop()) {
-			if (g_unk0x67a4a0.m_active) {
+			if (g_appState.m_active) {
 				if (GetAsyncKeyState(VK_F10) & 1) {
 					FUN_004bb210();
 				}
@@ -109,10 +110,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 			}
 		}
 
-		if (g_unk0x67a4a0.m_destroyRequested == 1) {
+		if (g_appState.m_destroyRequested == 1) {
 			FUN_004c3020();
-			DestroyWindow(g_unk0x67a4a0.m_hwnd);
-			g_unk0x67a4a0.m_destroyRequested = 0;
+			DestroyWindow(g_appState.m_hwnd);
+			g_appState.m_destroyRequested = 0;
 		}
 	}
 
@@ -139,7 +140,7 @@ LRESULT CALLBACK FUN_004c32c0(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p
 		return 0;
 	case WM_CLOSE:
 		FUN_004c3020();
-		DestroyWindow(g_unk0x67a4a0.m_hwnd);
+		DestroyWindow(g_appState.m_hwnd);
 		return 0;
 	case WM_GETMINMAXINFO:
 		FUN_004c33b0(p_hwnd, (MINMAXINFO*) p_lParam);

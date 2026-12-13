@@ -29,8 +29,9 @@ struct sAsyncRead {
 sAsyncRead g_asyncReadTable[32];
 
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4e14
-int g_unk0x6e4e14;
+int g_commentaryCount;
 
 // GLOBAL: LEGORACERS2 0x54b728
 unsigned int g_unk0x54b728 = 0x1000;

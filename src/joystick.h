@@ -7,9 +7,9 @@
 // Joystick (vtable 0x536e70, 0x2124 bytes, type 3) with force feedback, in the DirectInput unit
 // 0x4ec650 - 0x4ee6b0. All names are guesses.
 
-extern HRESULT g_unk0x6e4634;
+extern HRESULT g_effectResult;
 class cJoystick;
-extern cJoystick* g_unk0x6e47d0;
+extern cJoystick* g_pJoystick;
 
 LPCDIEFFECT FUN_004ec820(int p_type, float p_a, float p_b);
 LPCDIEFFECT FUN_004eca50(int p_type, float p_a);
@@ -19,7 +19,7 @@ LPCDIEFFECT FUN_004ed030(int p_type, float p_a, float p_b);
 LPCDIEFFECT FUN_004ed250(int p_type, float p_a, float p_b, float p_c);
 LPCDIEFFECT FUN_00473140(int p_type, float p_a, float p_b, float p_c);
 
-extern cInputManager g_unk0x653080;
+extern cInputManager g_inputManager;
 BOOL CALLBACK FUN_004edb50(const DIDEVICEINSTANCE* p_instance, void* p_ref);
 BOOL CALLBACK FUN_004edbd0(const DIDEVICEOBJECTINSTANCE* p_object, void* p_ref);
 

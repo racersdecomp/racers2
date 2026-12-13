@@ -13,17 +13,20 @@
 // Static initialisers: 0x42d940/0x42d950 (2 pi, from maths.h), 0x42d960/0x42d970 and
 // 0x42d990/0x42d9a0 (the values below).
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x530728
-static const float g_unkMargin = 0.925f;
+static const float g_safeAreaScale = 0.925f;
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56bb50
-static float g_unkHalfMargin = (1.0f - g_unkMargin) * 0.5f;
+static float g_halfSafeMargin = (1.0f - g_safeAreaScale) * 0.5f;
 
-static sVec2 g_unkMargins(g_unkHalfMargin, g_unkHalfMargin);
+// UNSURE-NAME
+static sVec2 g_safeAreaOffset(g_halfSafeMargin, g_halfSafeMargin);
 
 // GLOBAL: LEGORACERS2 0x56bb58
-char g_unk0x56bb58[16];
+char SplitScreen[16];
 // GLOBAL: LEGORACERS2 0x56bb68
-char g_unk0x56bb68[16];
+char Language[16];
 
 // FUNCTION: LEGORACERS2 0x42d9c0
 void cHUDPositions::InitialiseHUDPositions()
@@ -36,40 +39,40 @@ void cHUDPositions::InitialiseHUDPositions()
 // FUNCTION: LEGORACERS2 0x42da00
 void cHUDPositions::GetHUDPosFileName(sFileName& p_name)
 {
-	g_unk0x56bb58[0] = 0;
-	g_unk0x56bb68[0] = 0;
+	SplitScreen[0] = 0;
+	Language[0] = 0;
 
 	switch (gpRaceData->m_viewportSetup) {
 	case tViewportHorizontal:
-		strcpy(g_unk0x56bb58, " SplitH");
+		strcpy(SplitScreen, " SplitH");
 		break;
 	}
 
 	switch (gpGameData->m_language) {
 	case tLanguageDanish:
-		strcpy(g_unk0x56bb68, " Danish");
+		strcpy(Language, " Danish");
 		break;
 	case tLanguageDutch:
-		strcpy(g_unk0x56bb68, " Dutch");
+		strcpy(Language, " Dutch");
 		break;
 	case tLanguageFrench:
-		strcpy(g_unk0x56bb68, " French");
+		strcpy(Language, " French");
 		break;
 	case tLanguageGerman:
-		strcpy(g_unk0x56bb68, " German");
+		strcpy(Language, " German");
 		break;
 	case tLanguageItalian:
-		strcpy(g_unk0x56bb68, " Italian");
+		strcpy(Language, " Italian");
 		break;
 	case tLanguageSpanish:
-		strcpy(g_unk0x56bb68, " Spanish");
+		strcpy(Language, " Spanish");
 		break;
 	case tLanguageSwedish:
-		strcpy(g_unk0x56bb68, " Swedish");
+		strcpy(Language, " Swedish");
 		break;
 	}
 
-	sprintf(p_name.m_name, "game data\\HUD\\Positions\\HUD Positions%s%s.txt", g_unk0x56bb58, g_unk0x56bb68);
+	sprintf(p_name.m_name, "game data\\HUD\\Positions\\HUD Positions%s%s.txt", SplitScreen, Language);
 }
 
 // FUNCTION: LEGORACERS2 0x42db40

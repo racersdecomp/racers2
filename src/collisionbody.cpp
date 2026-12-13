@@ -38,7 +38,7 @@ cCollisionShell::cCollisionShell(cTerrain2* p_source)
 	Vector tmp2;
 	m_bounds = sUnk0x4d7bc0Bounds(m_unk0x04.GetPmin(), m_unk0x04.GetPmax());
 	// match-only DEAD-DEBUG-PAD (cfs1, cfs2, rep11; accepted by the user 2026-12-08): the original's compiled-out collision
-	// debug code. It is written with the real debug hooks (PS2 scDebug Output.cpp pDebugStaticObject / pDebugMobileObject /
+	// debug code. It is written with the real debug hooks (PS2 scDebug Output.cpp DebugStaticObject / pDebugMobileObject /
 	// pDebugStaticPhysics / pDebugMobilePhysics, set by scCollisionManager::Intersect): point the physics hooks at the part
 	// of this shell (body, parent, sub-body, child placement) the debug objects use. The exact statements are a
 	// reconstruction; what the bytes fix (rep11, measured): dead code emits nothing but counts toward the ctor's F.size
@@ -49,23 +49,23 @@ cCollisionShell::cCollisionShell(cTerrain2* p_source)
 	if (0) {
 		for (int i = 0; i < m_unk0x38.m_unk0x08; i++) {
 			cCollisionShell* child = m_unk0x38.m_unk0x0c[m_unk0x38.m_unk0x04[i]];
-			if (pDebugStaticObject && pDebugStaticObject->m_model == child) {
+			if (DebugStaticObject && DebugStaticObject->m_model == child) {
 				pDebugStaticPhysics = &m_unk0x38.m_unk0x00[i];
 			}
 			if (pDebugMobileObject && pDebugMobileObject->m_model == child) {
 				pDebugMobilePhysics = &m_unk0x38.m_unk0x00[i];
 			}
 		}
-		if (pDebugStaticObject) {
-			if (pDebugStaticObject->m_model == this) {
-				pDebugStaticPhysics = &pDebugStaticObject->m_placement;
+		if (DebugStaticObject) {
+			if (DebugStaticObject->m_model == this) {
+				pDebugStaticPhysics = &DebugStaticObject->m_placement;
 			}
-			else if (pDebugStaticObject->m_parent && pDebugStaticObject->m_parent->m_model == this) {
-				pDebugStaticPhysics = &pDebugStaticObject->m_parent->m_placement;
+			else if (DebugStaticObject->m_parent && DebugStaticObject->m_parent->m_model == this) {
+				pDebugStaticPhysics = &DebugStaticObject->m_parent->m_placement;
 			}
-			for (int j = 0; j < pDebugStaticObject->m_numChildren; j++) {
-				if (pDebugStaticObject->m_children[j]->m_model == this) {
-					pDebugStaticPhysics = &pDebugStaticObject->m_children[j]->m_placement;
+			for (int j = 0; j < DebugStaticObject->m_numChildren; j++) {
+				if (DebugStaticObject->m_children[j]->m_model == this) {
+					pDebugStaticPhysics = &DebugStaticObject->m_children[j]->m_placement;
 				}
 			}
 		}

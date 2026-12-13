@@ -205,7 +205,7 @@ void cTexture::Remove()
 int cMultiFrameTexture::Initialise(const char* p_name)
 {
 	strcpy(m_name, p_name);
-	m_id = gpRenderer->LoadTexture(g_unk0x553888, 0, 0, 0, 0);
+	m_id = gpRenderer->LoadTexture(g_emptyName, 0, 0, 0, 0);
 	return 1;
 }
 

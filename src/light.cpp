@@ -95,7 +95,7 @@ public:
 			sInitAmbientLight* desc = (sInitAmbientLight*) p_buffer;
 			sInitAmbientLight local(
 				String24("NoName"),
-				String24(g_unk0x553888),
+				String24(g_emptyName),
 				*(cRGBA*) p_buffer);
 			*desc = local;
 			desc->m_name = String24("Ambient Light");

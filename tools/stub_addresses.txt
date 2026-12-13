@@ -48,11 +48,11 @@ cUnk0x67a090::~cUnk0x67a090() -  # The 0x479030 copy (empty, shared): not annota
 gpGameData 0x53e3bc
 gpRaceData 0x53e3c0  # Bonus games / chat box (sg7). Provisional.
 g_unk0x541b78 0x541b78  # cBonusVortex factory
-g_unk0x54baa4 0x54baa4  # Vertex and index tables for the shapes drawn by the visualisation code (initialised data).
-g_unk0x54baa8 0x54baa8
-g_unk0x54babc 0x54babc
-g_unk0x54bac0 0x54bac0
-g_unk0x553888 0x553888 [4]
+vzCylinderV 0x54baa4  # Vertex and index tables for the shapes drawn by the visualisation code (initialised data).
+vzCylinderI 0x54baa8
+vzSphereV 0x54babc
+vzSphereI 0x54bac0
+g_emptyName 0x553888 [4]
 gTheGameManager 0x5543f8
 NiceBlueColour 0x561238
 NiceRedColour 0x561714
@@ -62,8 +62,8 @@ ChassisTable 0x570e08 [4]
 g_unk0x572b58 0x572b58
 g_unk0x572f94 0x572f94
 myGenMobInit 0x5780e0  # Description of the bonus pickup's child model (dynamic initialiser 0x495b90 / 0x495ba0, not decompiled).
-g_unk0x653080 0x653080
-g_unk0x653114 0x653114
+g_inputManager 0x653080
+g_directInputResult 0x653114
 g_unk0x679b6c 0x679b6c
 g_unk0x679b70 0x679b70
 g_unk0x679b74 0x679b74
@@ -71,10 +71,10 @@ pCollisionManager 0x679e30
 pCollisionSystem 0x679e34
 pPartitioner 0x679e38
 g_unk0x679fe0 0x679fe0
-g_unk0x6fc160 0x6fc160
-g_unk0x6fc164 0x6fc164
-g_unk0x6fc178 0x6fc178
-g_unk0x6fc17c 0x6fc17c
+vzCylinderVnum 0x6fc160
+vzCylinderInum 0x6fc164
+vzSphereVnum 0x6fc178
+vzSphereInum 0x6fc17c
 g_unk0x6ff034 0x6ff034
 g_unk0x6ff038 0x6ff038
 g_unk0x6ff03c 0x6ff03c
@@ -102,7 +102,7 @@ cUnk0x554478::GetFightPosition(cObject*) 0x406980  # Callees of the HUD unit (w/
 LoadSaveDataBuffer 0x561b60  # w/g38: .bss of the game flow unit (save buffer, checksums) and other units' globals it reads.
 pNVRResource 0x56b950
 BergInitSkel 0x56cdb8  # w/g12: the Berg's body description (filled by the static initialiser 0x43dee0, not written yet).
-g_unk0x570c54 0x570c54
+g_noVoiceList 0x570c54
 cCinematicOperator::FUN_00479030() -  # Shared bare ret at 0x479030 (annotated elsewhere).
 cMessageBox::Initialise() -  # PS2 cMessageBox::Initialise; empty on PC, ICF-folded into the shared ret 0x479030 (inp2).
 cMessageBox::~cMessageBox() -  # PS2 out-of-line dtor; empty on PC, folded into 0x479030 (inp2).
