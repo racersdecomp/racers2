@@ -537,3 +537,7 @@
 0x4f68f0	cAnimPlayer::UpdateAnim	100	99.51%	w/op65 2026-12-13	AnimAccum -> Vector::AddScaled (same body)	equiv EQUIVALENT
 0x50a8b0	scAABBtree::FUN_0050a8b0	86.71	86.25%	w/op65 2026-12-13	HcAddScaled written out	equiv EQUIVALENT
 0x4e2850	cMaterialList::FUN_004e2850	99.76	95.19%	w/op65 2026-12-13	G10: maths.h / camera.h declaration counts	no code change
+0x44bda0	cRGBA::cRGBA	100	not compared (removed / stub)	w/op65@62cc4dcf 2026-12-13	missing: cRGBA::cRGBA out-of-line copy no longer emitted (legowheel budget, same cause as 0x44b3d0)	header inline; callers expand it
+0x4f68f0	cAnimPlayer::UpdateAnim	100	99.51%	w/op65@62cc4dcf 2026-12-13	AnimAccum -> Vector::AddScaled (same body; helper identity / budget)	same arithmetic
+0x4fc050	FUN_004fc050	100	81.56%	w/op65@62cc4dcf 2026-12-13	inline budget: sImpulseVec in-place cross -> Vector::Cross (identical body)	same arithmetic
+0x50bfd0	scTriangle::RayIntersect	100	73.00%	w/op65@62cc4dcf 2026-12-13	inline budget: Vector::Cross returns *this (0x4d5be0 does mov eax,ecx), larger IL moves the unit's cuts	same arithmetic
