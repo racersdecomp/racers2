@@ -521,12 +521,18 @@ int scOBox::Intersect(scOBox& p_other)
 	case 0:
 	case 1:
 	case 2: {
-		p_other.FindMax(*(const Vector*) &axis, (Vector*) c);
+		// op54 ID-SHIFT (G111 realised as named locals): point / dir / back are 3 user symbols first referenced before
+		// `n`, giving n id&7 = 0 - the X16 tie with the cross product's index-address temp then loads oaxes[ia] first
+		// as the original (98.08 -> 98.85; same score as 3 dead pads at the top).
+		Vector* point = (Vector*) c;
+		const Vector* dir = &axis;
+		p_other.FindMax(*dir, point);
 		c->m_unk0x4a &= 0xfffd;
 		c->m_unk0x0c = axis;
 		c->m_unk0x18 = axis;
 		c->m_unk0x24 = depth;
-		c->m_unk0x00.AddScaled(c->m_unk0x0c, -depth); // PS2: AddScaled through the stored normal
+		float back = -depth;
+		c->m_unk0x00.AddScaled(c->m_unk0x0c, back); // PS2: AddScaled through the stored normal
 		FUN_inline_CountContact(pCollisionManager); // PS2: each case counts its own contact (three inline copies, op47)
 		break;
 	}

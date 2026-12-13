@@ -6,6 +6,10 @@
                                                                          inline site, from notes/diffsites.tsv + a source scan)
   python tools/symsweep.py --inline-sites (0xADDR ... | --addrs-file F) [--tsv OUT]
   python tools/symsweep.py --selftest
+--at-end (op54): put the k pads before the last top-level `return` (else the closing brace) instead of after the opening
+brace. Own symbols keep their ids; only the inline-expansion symbols (numbered after ALL own symbols) move by k. A row that
+moves here but not at the top has an own-vs-expansion tie: the lever is the COUNT of own symbols (any natural local / named
+intermediate / reference local), while a row that moves only at the top needs own symbols shifted against each other.
 
 --inline-sites (son9): instead of dead locals, add N calls of an empty inline function at the END of the body (before the
 last top-level `return`, else before the closing brace): extra candidate inline sites, i.e. the inliner-budget state of the
@@ -84,7 +88,7 @@ def body_open(text, addr):
     return None
 
 
-def pad_text(text, addr, k):
+def pad_text(text, addr, k, at_end=False):
     """text with k dead initialised int locals inserted on the SAME line after the function's opening brace
     (no line numbers move). k = 0 -> unchanged. Returns None when the body cannot be located."""
     if k == 0:
@@ -92,17 +96,18 @@ def pad_text(text, addr, k):
     at = body_open(text, addr)
     if at is None:
         return None
-    return text[:at] + ' ' + ' '.join('int symsweep_pad%d = 0;' % i for i in range(k)) + text[at:]
+    pads = ' '.join('int symsweep_pad%d = 0;' % i for i in range(k))
+    if at_end:
+        where = body_end(text, at)
+        if where is None:
+            return None
+        return text[:where] + pads + ' ' + text[where:]
+    return text[:at] + ' ' + pads + text[at:]
 
 
-def site_text(text, addr, n):
-    """--inline-sites variant: n = None unchanged; -1 helper only; n>0 n calls at the end of the body."""
-    if n is None:
-        return text
-    at = body_open(text, addr)
-    if at is None:
-        return None
-    depth, i, last_ret, end = 1, at, None, None
+def body_end(text, at):
+    """index of the last top-level `return` of the body opened at `at`, else of its closing brace (None if unbalanced)."""
+    depth, last_ret, end = 1, None, None
     token = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|[{}]|\breturn\b', re.S)
     for m in token.finditer(text, at):
         t = m.group(0)
@@ -117,36 +122,23 @@ def site_text(text, addr, n):
             last_ret = m.start()
     if end is None:
         return None
-    where = last_ret if last_ret is not None else end
+    return last_ret if last_ret is not None else end
+
+
+def site_text(text, addr, n):
+    """--inline-sites variant: n = None unchanged; -1 helper only; n>0 n calls at the end of the body."""
+    if n is None:
+        return text
+    at = body_open(text, addr)
+    if at is None:
+        return None
+    where = body_end(text, at)
+    if where is None:
+        return None
     calls = 'symsweep_site(); ' * max(n, 0)
     ann = [m for m in fscore.ANN.finditer(text) if int(m.group(1), 16) == addr][0]
     line = text.rfind('\n', 0, ann.start()) + 1
     return (text[:line] + 'static inline void symsweep_site() {}\n' + text[line:where] + calls + text[where:])
-
-
-def rng_candidates(srcdir, ds_path, lo=0.0, hi=99.999):
-    """addresses below 100% (diffsites.tsv) whose body, found by the annotation, contains a random-number inline site"""
-    below = {}
-    with open(ds_path, newline='') as f:
-        for r in csv.DictReader(f, delimiter='\t'):
-            below[int(r['addr'], 16)] = (r['unit'], float(r['score']))
-    out = []
-    for ad, (unit, sc) in sorted(below.items()):
-        if not (lo <= sc <= hi):
-            continue
-        p = os.path.join(srcdir, unit)
-        if not os.path.exists(p):
-            continue
-        t = fscore.read_text(p)
-        at = body_open(t, ad)
-        if at is None:
-            continue
-        # body = up to the next annotation (or end of file)
-        m = fscore.ANN.search(t, at)
-        body = t[at:m.start() if m else len(t)]
-        if RNG_RE.search(body):
-            out.append(ad)
-    return out
 
 
 def sweep_unit(unit, addrs, a, snap, base_text, comp, sc):
@@ -156,7 +148,7 @@ def sweep_unit(unit, addrs, a, snap, base_text, comp, sc):
     rows = {ad: {'addr': ad, 'unit': unit, 'scores': [None] * nk, 'note': ''} for ad in addrs}
     for ad in addrs:
         for k in range(nk):
-            t = site_text(base_text, ad, SITE_NS[k]) if a.inline_sites else pad_text(base_text, ad, k)
+            t = site_text(base_text, ad, SITE_NS[k]) if a.inline_sites else pad_text(base_text, ad, k, a.at_end)
             if t is None:
                 rows[ad]['note'] = 'body not found'
                 break
@@ -308,7 +300,7 @@ def selftest():
                 pick = ad
                 break
         if pick:
-            ns = argparse.Namespace(addr=['0x%x' % pick], addrs_file=None, rng_all=False, jobs=4, build=None, force=False,
+            ns = argparse.Namespace(addr=['0x%x' % pick], addrs_file=None, rng_all=False, inline_sites=False, at_end=False, jobs=4, build=None, force=False,
                                     tsv=None, keep=False, rng_min=0, rng_max=99.999)
             import io
             import contextlib
@@ -335,6 +327,7 @@ def main():
     ap.add_argument('--addrs-file')
     ap.add_argument('--rng-all', action='store_true')
     ap.add_argument('--inline-sites', action='store_true')
+    ap.add_argument('--at-end', action='store_true')
     ap.add_argument('--rng-min', type=float, default=0.0)
     ap.add_argument('--rng-max', type=float, default=99.999)
     ap.add_argument('--jobs', type=int, default=4)
