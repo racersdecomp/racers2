@@ -111,7 +111,7 @@ void cMechAIObject::ResetObject()
 	m_unk0x254 = scaled + f;
 	m_state = 0;
 	m_unk0x2a8 = 10000.0f;
-	m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+	m_dir = MakeVector(0.0f, 0.0f, 1.0f);
 	m_forward = 1;
 	m_unk0x26c = 1;
 	m_aiReachedTarget = 1;
@@ -166,9 +166,9 @@ int cMechAIObject::UpdateObject(float p_time)
 	if (m_tick & 1) {
 		Matrix* matrix = m_car->GetMatrix();
 		Vector dir;
-		dir.m_x = matrix->FUN_inline_Get(2);
-		dir.m_y = matrix->FUN_inline_Get(5);
-		dir.m_z = matrix->FUN_inline_Get(8);
+		dir.m_x = matrix->Get(2);
+		dir.m_y = matrix->Get(5);
+		dir.m_z = matrix->Get(8);
 		m_vel = m_car->GetVel();
 		if (m_supervisor->m_count > 0 && m_section != 0) {
 			m_lastSection = m_section;
@@ -279,7 +279,7 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 	Vector target;
 	if (m_state == 1) {
 		Matrix* matrix = m_car->GetMatrix();
-		Vector forward = FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+		Vector forward = MakeVector(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		if (m_supervisor->m_count > 0 && m_section != 0) {
 			m_supervisor->GetAverageCurve(&m_section, &m_quad, *m_car->GetPos(), m_forward, target, 0, forward);
 		}
@@ -293,17 +293,17 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 
 	Matrix* matrix = m_car->GetMatrix();
 	Vector fwd;
-	fwd.m_x = matrix->FUN_inline_Get(2);
-	fwd.m_y = matrix->FUN_inline_Get(5);
-	fwd.m_z = matrix->FUN_inline_Get(8);
+	fwd.m_x = matrix->Get(2);
+	fwd.m_y = matrix->Get(5);
+	fwd.m_z = matrix->Get(8);
 	fwd.m_y = 0.0f;
 	target.m_y = 0.0f;
 	if (FUN_inline_LenXZ(target) < 0.001f) {
-		target = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+		target = MakeVector(0.0f, 0.0f, 1.0f);
 	}
 
 	if (FUN_inline_LenXZ(fwd) < 0.001f) {
-		fwd = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+		fwd = MakeVector(0.0f, 0.0f, 1.0f);
 	}
 
 	fwd.Normalise();
@@ -318,12 +318,12 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 
 	float steer = (float) sqrt(1.0f - dot);
 	matrix = m_car->GetMatrix();
-	fwd.m_x = matrix->FUN_inline_Get(0);
-	fwd.m_y = matrix->FUN_inline_Get(3);
-	fwd.m_z = matrix->FUN_inline_Get(6);
+	fwd.m_x = matrix->Get(0);
+	fwd.m_y = matrix->Get(3);
+	fwd.m_z = matrix->Get(6);
 	fwd.m_y = 0.0f;
 	if (FUN_inline_LenXZ(fwd) < 0.001f) {
-		fwd = FUN_inline_Vec3(1.0f, 0.0f, 0.0f);
+		fwd = MakeVector(1.0f, 0.0f, 0.0f);
 	}
 
 	fwd.Normalise();
@@ -438,7 +438,7 @@ void cMechAIObject::Recovering()
 		carPos.m_y -= 4.0f;
 		m_dir -= carPos;
 		if (m_dir.GetLengthSquared() < 0.001f) {
-			m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+			m_dir = MakeVector(0.0f, 0.0f, 1.0f);
 		}
 
 		float dist = m_dir.Normalise();
@@ -451,7 +451,7 @@ void cMechAIObject::Recovering()
 			dist = (dist - width) / (width * 3.0f);
 			Matrix* matrix = m_car->GetMatrix();
 			Vector fwd;
-			fwd.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+			fwd.Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 			Vector track;
 			m_supervisor->GetAverageCurve(&m_section, &m_quad, *m_car->GetPos(), m_forward, track, 0, fwd);
 			track.m_x = (1.0f - dist) * track.m_x;
@@ -555,7 +555,7 @@ int cMechAIObject::DoObstacleAvoid()
 	tp.m_z = tp.m_z - carPos->m_z;
 	Matrix* matrix = m_car->GetMatrix();
 	Vector fwd;
-	fwd.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+	fwd.Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	Vector dir;
 	if (m_state == 1 && m_supervisor->m_count > 0 && m_section != 0) {
 		m_supervisor->GetAverageCurve(&m_section, &m_quad, *m_car->GetPos(), m_forward, dir, 0, fwd);
@@ -569,7 +569,7 @@ int cMechAIObject::DoObstacleAvoid()
 	up.m_x = 0.0f;
 	up.m_y = 1.0f;
 	up.m_z = 0.0f;
-	perp.FUN_inline_Cross(up, tp);
+	perp.Cross(up, tp);
 	perp.Normalise();
 	float angle = (perp.Dot(dir) < 0.0f) ? -((g_pi * (1.0f / 180.0f)) * g_unk50) : (g_pi * (1.0f / 180.0f)) * g_unk50;
 
@@ -639,7 +639,7 @@ int cMechAIObject::DoCheckpointInteraction()
 			axis.m_y = 1.0f;
 			axis.m_z = 0.0f;
 			Vector perp;
-			perp.FUN_inline_Cross(axis, diff);
+			perp.Cross(axis, diff);
 			perp.Normalise();
 			float angle = (perp.Dot(fwd) >= 0.0f) ? (g_pi * (1.0f / 180.0f)) * -90.0f : (g_pi * (1.0f / 180.0f)) * 90.0f;
 
@@ -669,7 +669,7 @@ void cMechAIObject::PinkMe()
 	Vector pos;
 	Quaternion rot;
 	Vector up(0.0f, 1.0f, 0.0f);
-	(Vector&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	(Vector&) rot = MakeVector(0.0f, 0.0f, 0.0f);
 	rot.m_w = 1.0f;
 	Vector dir;
 

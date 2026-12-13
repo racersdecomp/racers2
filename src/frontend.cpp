@@ -519,7 +519,7 @@ eMenuReturnType cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sE
 			}
 			float pos[2];
 			mouse->GetCursorPosition(*((sVec2*) pos));
-			bool mouseMoved = FUN_inline_AbsBits(m_mousePosition.m_x - pos[0]) > 0.0001f || FUN_inline_AbsBits(m_mousePosition.m_y - pos[1]) > 0.0001f;
+			bool mouseMoved = AbsBits(m_mousePosition.m_x - pos[0]) > 0.0001f || AbsBits(m_mousePosition.m_y - pos[1]) > 0.0001f;
 			if (mouseMoved) {
 				if (m_mouseActiveItem != -1) {
 					step = m_mouseActiveItem - sel;

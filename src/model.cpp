@@ -1037,8 +1037,8 @@ cRenderGroup& cRenderGroup::CopyWithOffset(const cRenderGroup& p_other, const Ve
 	FUN_inline_Memcpy(this, &p_other, 0x3c);
 
 	if (m_pVertexBuffer) {
-		if (FUN_inline_AbsBits(-p_offset.m_x) <= 0.0001f && FUN_inline_AbsBits(-p_offset.m_y) <= 0.0001f &&
-			FUN_inline_AbsBits(-p_offset.m_z) <= 0.0001f) {
+		if (AbsBits(-p_offset.m_x) <= 0.0001f && AbsBits(-p_offset.m_y) <= 0.0001f &&
+			AbsBits(-p_offset.m_z) <= 0.0001f) {
 			m_pVertexBuffer = CloneVertexBuffer(this);
 			m_pVertexBuffer->AddVertices(*p_other.m_pVertexBuffer, 0);
 		}

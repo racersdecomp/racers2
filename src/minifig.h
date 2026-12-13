@@ -243,7 +243,7 @@ struct sMiniFigVec3 : public Vector {
 struct sMiniFigQuat : public Quaternion {
 	sMiniFigQuat()
 	{
-		Vector v = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		Vector v = MakeVector(0.0f, 0.0f, 0.0f);
 		*(Vector*) this = v;
 		m_w = 1.0f;
 	}

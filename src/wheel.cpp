@@ -234,12 +234,12 @@ int cWheel::UpdatePhysics()
 	rel *= -1.0f;
 
 	Vector spinAxis;
-	spinAxis.FUN_inline_Cross(m_unk0x210, m_unk0x204);
+	spinAxis.Cross(m_unk0x210, m_unk0x204);
 	spinAxis *= m;
 	m_unk0x288 = spinAxis;
 	m_unk0x288 *= m_unk0x260 * m_unk0x21c;
 	Vector sideForce;
-	sideForce.FUN_inline_Set(0.0f, 0.0f, 0.0f);
+	sideForce.Set(0.0f, 0.0f, 0.0f);
 	float torque = 0.0f;
 	rel += m_unk0x288;
 
@@ -321,7 +321,7 @@ void cWheel::GetWheelDirection(Quaternion& p_out, int p_relative)
 	float s = sinf(angle);
 	Matrix* m = car->GetMatrix();
 	Vector axis;
-	axis.FUN_inline_Set(m->m_m[0][1], m->m_m[1][1], m->m_m[2][1]);
+	axis.Set(m->m_m[0][1], m->m_m[1][1], m->m_m[2][1]);
 	axis *= s;
 	Quaternion q;
 	*(Vector*) &q = axis;
@@ -341,7 +341,7 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 		base = car->GetBrakeTorqueMagnitude(m_unk0x1fc);
 	}
 
-	float target = base + FUN_inline_AbsBits(m_unk0x260) + 100.0f;
+	float target = base + AbsBits(m_unk0x260) + 100.0f;
 	float speed = m_unk0x260;
 	if (speed < 0.0f) {
 		target = -target;
@@ -384,7 +384,7 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 	m_offsetPos = v;
 
 	// Rolling rotation about the wheel's local x axis (the axle): (sin, 0, 0, cos).
-	v.FUN_inline_Set(sinf(angle * 0.5f), 0.0f, 0.0f);
+	v.Set(sinf(angle * 0.5f), 0.0f, 0.0f);
 	Quaternion spinQuat;
 	*(Vector*) &spinQuat = v;
 	spinQuat.m_w = cosf(angle * 0.5f);

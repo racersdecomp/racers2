@@ -151,7 +151,7 @@ int cShootingStars::UpdateObject(float p_time)
 					out *= -1.0f;
 					p = star->m_end;
 					p -= star->m_pos;
-					side.FUN_inline_Cross(p, out);
+					side.Cross(p, out);
 					side.Normalise();
 					side *= 5.0f;
 

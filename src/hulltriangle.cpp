@@ -10,11 +10,6 @@
 // 0x6ff01c ...). A found feature is a contact record whose bits 2.. of m_unk0x4a hold the triangle's
 // index in the mesh (pTrianglesArray is the mesh's triangle array).
 
-// Cross product helper 0x4d5be0 (this = a x b), defined in occlusion.cpp.
-struct sVec3Cross : public Vector {
-	sVec3Cross* FUN_004d5be0(const Vector* p_a, const Vector* p_b);
-};
-
 // The flags word of a contact (m_unk0x4a) as bit fields: bit 0 the side (see hullgeom.cpp), bit 1
 // "a triangle feature", bits 2.. the triangle's index in pTrianglesArray. Written through a cast like
 // sContactSide: the original keeps the flag update behind the record's earlier stores (0x50ba00).
@@ -72,7 +67,7 @@ int scTriangle::Intersect(const scSphere& p_sphere, float p_dist, scColl& p_coll
 		edge -= m_verts[prev]->m_unk0x00;
 		Vector c;
 		// the original holds &m_normal in a register across the loop: an inline cross product (b362)
-		c.FUN_inline_Cross(edge, m_normal);
+		c.Cross(edge, m_normal);
 		float side = rel.Dot(c);
 		if (side > 0.0f) {
 			float lenSq = edge.GetLengthSquared();
@@ -356,19 +351,19 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, sConta
 			edge -= toHit;
 			toHit -= hitPos;
 			Vector cross;
-			cross.FUN_inline_Cross(toHit, edge);
+			cross.Cross(toHit, edge);
 			if (m_normal.Dot(cross) >= -0.0000001f) {
 				edge = m_verts[2]->m_unk0x00;
 				toHit = m_verts[1]->m_unk0x00;
 				edge -= toHit;
 				toHit -= hitPos;
-				cross.FUN_inline_Cross(toHit, edge);
+				cross.Cross(toHit, edge);
 				if (m_normal.Dot(cross) >= -0.0000001f) {
 					edge = m_verts[0]->m_unk0x00;
 					toHit = m_verts[2]->m_unk0x00;
 					edge -= toHit;
 					toHit -= hitPos;
-					cross.FUN_inline_Cross(toHit, edge);
+					cross.Cross(toHit, edge);
 					if (m_normal.Dot(cross) >= -0.0000001f) {
 						p_out.m_unk0x24 = t;
 						p_out.m_unk0x0c = m_normal;
@@ -550,7 +545,7 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 			Vector corner;
 			p_box.FindMax(*(const Vector*) &axis, (Vector*) &corner);
 			Vector cr;
-			cr.FUN_inline_Cross(axis, p_box.m_axis[axisIdx]);
+			cr.Cross(axis, p_box.m_axis[axisIdx]);
 			// The sums keep the (x + y) + z association (FUN_inline_Dot); reassociated as z, y, x the race diverged by
 			// one ulp at frame 1404 (rtgate / bisect on 0x50c410, notes/workers/b104.md session 2).
 			float cornerDot = cr.Dot(corner);
@@ -559,7 +554,7 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 			// One variable for the denominator and then the fraction (rep8): the original keeps both in the same
 			// memory home (the dead p_coll slot) and pushes t from it with integer moves.
 			float t = d.Dot(cr);
-			if (FUN_inline_AbsBits(t) < 0.0000001f) {
+			if (AbsBits(t) < 0.0000001f) {
 				p_coll.FreeEdgeCollision(rec);
 				return 0;
 			}
@@ -734,7 +729,7 @@ struct sHullSatAxis : public sSatAxis {
 	// axes 4-6: 0x50d770 with the first dot inline
 	int FUN_inline_EdgeA(const Vector* p_a, const Vector* p_b, float p_radius, const Vector* p_p, const Vector* p_q)
 	{
-		((sVec3Cross*) &m_axis)->FUN_004d5be0(p_a, p_b);
+		m_axis.Cross(*p_a, *p_b);
 		m_radius = p_radius;
 		float s = FUN_inline_Dot(*p_p, m_axis);
 		float sign = FUN_inline_DotCut(*p_q, m_axis);
@@ -751,7 +746,7 @@ struct sHullSatAxis : public sSatAxis {
 	// axes 7-9: 0x50d770 with every helper called
 	int FUN_inline_EdgeB(const Vector* p_a, const Vector* p_b, float p_radius, const Vector* p_p, const Vector* p_q)
 	{
-		((sVec3Cross*) &m_axis)->FUN_004d5be0(p_a, p_b);
+		m_axis.Cross(*p_a, *p_b);
 		m_radius = p_radius;
 		float s = FUN_inline_DotCut(*p_p, m_axis);
 		float sign = FUN_inline_DotCut(*p_q, m_axis);
@@ -782,9 +777,9 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	const Vector* A2 = &p_box.m_axis[2];
 
 	// rt6: every chain in this function is written with the original's grouping (read from its x87 code)
-	float c0 = FUN_inline_AbsBits(ny * A0->m_y + (nz * A0->m_z + nx * A0->m_x));
-	float c1 = FUN_inline_AbsBits(nz * A1->m_z + (ny * A1->m_y + nx * A1->m_x));
-	float c2 = FUN_inline_AbsBits(nz * A2->m_z + (ny * A2->m_y + nx * A2->m_x));
+	float c0 = AbsBits(ny * A0->m_y + (nz * A0->m_z + nx * A0->m_x));
+	float c1 = AbsBits(nz * A1->m_z + (ny * A1->m_y + nx * A1->m_x));
+	float c2 = AbsBits(nz * A2->m_z + (ny * A2->m_y + nx * A2->m_x));
 	float hx = p_box.m_half.m_x;
 	float hy = p_box.m_half.m_y;
 	p_out->m_radius = ((hx * c0) + (p_box.m_half.m_z * c2)) + (hy * c1);
@@ -796,7 +791,7 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	float e02x, e02y, e02z;
 	Vector rel;
 	float e01a0, e02a0;
-	int separated = FUN_inline_AbsBits(p_out->m_min) > p_out->m_radius;
+	int separated = AbsBits(p_out->m_min) > p_out->m_radius;
 	if (!separated) {
 		p_out->m_axis.m_x = nx;
 		p_out->m_axis.m_y = ny;
@@ -849,8 +844,8 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	// The nine edge axes: the box's axes crossed with the triangle's edges. The edges are used through
 	// copies from here on (the original copies both into new slots before the first cross product).
 
-	e01a1 = FUN_inline_AbsBits(e01a1);
-	nx = FUN_inline_AbsBits(nx);
+	e01a1 = AbsBits(e01a1);
+	nx = AbsBits(nx);
 	Vector f01;
 	Vector f02;
 	f01.m_x = e01x;
@@ -864,8 +859,8 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	}
 	p_out++;
 
-	e02a1 = FUN_inline_AbsBits(e02a1);
-	d = FUN_inline_AbsBits(d);
+	e02a1 = AbsBits(e02a1);
+	d = AbsBits(d);
 	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f02, (e02a1 * p_box.m_half.m_z) + (d * p_box.m_half.m_y), &rel, &f01)) {
 		return 0;
 	}
@@ -875,15 +870,15 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	e12.m_x = e12.m_x - f01.m_x;
 	e12.m_y = e12.m_y - f01.m_y;
 	e12.m_z = e12.m_z - f01.m_z;
-	float e12a2 = FUN_inline_AbsBits(((e12.m_y * A2->m_y) + (e12.m_x * A2->m_x)) + (e12.m_z * A2->m_z));
-	float e12a1 = FUN_inline_AbsBits(((e12.m_z * A1->m_z) + (e12.m_y * A1->m_y)) + (e12.m_x * A1->m_x));
+	float e12a2 = AbsBits(((e12.m_y * A2->m_y) + (e12.m_x * A2->m_x)) + (e12.m_z * A2->m_z));
+	float e12a1 = AbsBits(((e12.m_z * A1->m_z) + (e12.m_y * A1->m_y)) + (e12.m_x * A1->m_x));
 	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &e12, (e12a1 * p_box.m_half.m_z) + (e12a2 * p_box.m_half.m_y), &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
 
-	e01a0 = FUN_inline_AbsBits(e01a0);
-	e02a0 = FUN_inline_AbsBits(e02a0);
+	e01a0 = AbsBits(e01a0);
+	e02a0 = AbsBits(e02a0);
 	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f01, (e01a0 * p_box.m_half.m_z) + (nx * p_box.m_half.m_x), &rel, &f02)) {
 		return 0;
 	}
@@ -895,7 +890,7 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	p_out++;
 
 	float e12y = e12.m_y;
-	float e12a0 = FUN_inline_AbsBits(((e12y * A0->m_y) + (e12.m_x * A0->m_x)) + (e12.m_z * A0->m_z));
+	float e12a0 = AbsBits(((e12y * A0->m_y) + (e12.m_x * A0->m_x)) + (e12.m_z * A0->m_z));
 	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &e12, (e12a0 * p_box.m_half.m_z) + (e12a2 * p_box.m_half.m_x), &rel, &f01)) {
 		return 0;
 	}
@@ -924,7 +919,7 @@ int sSatAxis::FUN_0050d740()
 // FUNCTION: LEGORACERS2 0x50d770
 int sSatAxis::FUN_0050d770(const Vector* p_u, const Vector* p_v, float p_radius, const Vector* p_p, const Vector* p_q)
 {
-	m_axis.FUN_inline_Cross(*p_u, *p_v);
+	m_axis.Cross(*p_u, *p_v);
 	m_radius = p_radius;
 	float lo = m_axis.Dot(*p_p);
 	float hi = m_axis.Dot(*p_q);

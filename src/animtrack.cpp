@@ -44,13 +44,6 @@ void cAnimPlayer::Activate(sAnmEntry* p_anim, float p_speed, float p_weight)
 // new frame: the position, the root motion velocity (when the animation stores velocities rather
 // than positions) and, when p_flag is set, the bone rotations, blended between the two frames
 // around the current time.
-static inline void AnimAccum(Vector& p_io, const float* p_v, float p_s)
-{
-	p_io.m_x = p_s * p_v[0] + p_io.m_x;
-	p_io.m_y = p_s * p_v[1] + p_io.m_y;
-	p_io.m_z = p_s * p_v[2] + p_io.m_z;
-}
-
 // FUNCTION: LEGORACERS2 0x4f68f0
 void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 {
@@ -90,7 +83,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 			if (next == frame) {
 				Vector* a = (Vector*) (base + stride * frame);
 				if (entry->m_unk0x124 & 1) {
-					m_pose.m_pos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+					m_pose.m_pos = MakeVector(0.0f, 0.0f, 0.0f);
 					a++;
 					m_pose.m_unk0x10 = *a;
 					m_pose.m_unk0x10 *= m_speed;
@@ -98,7 +91,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 				else {
 					m_pose.m_pos = *a;
 					a++;
-					m_pose.m_unk0x10 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+					m_pose.m_unk0x10 = MakeVector(0.0f, 0.0f, 0.0f);
 				}
 
 				if (p_flag) {
@@ -116,7 +109,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 				Vector* b = (Vector*) (base + stride * next);
 				if (entry->m_unk0x124 & 1) {
 					float end = pos + step;
-					m_pose.m_pos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+					m_pose.m_pos = MakeVector(0.0f, 0.0f, 0.0f);
 					a++;
 					b++;
 					Vector sum(0.0f, 0.0f, 0.0f);
@@ -140,7 +133,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 								span = left;
 							}
 
-							AnimAccum(sum, (float*) (base + index * stride + 0xc), span);
+							sum.AddScaled(*(const Vector*) (base + index * stride + 0xc), span);
 							t = span + t;
 							if (t >= frames) {
 								t -= frames;
@@ -163,7 +156,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 					p.m_z = w2 * b->m_z + p.m_z;
 					a++;
 					m_pose.m_pos = p;
-					m_pose.m_unk0x10 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+					m_pose.m_unk0x10 = MakeVector(0.0f, 0.0f, 0.0f);
 					b++;
 				}
 

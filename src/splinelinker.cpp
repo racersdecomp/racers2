@@ -129,7 +129,7 @@ inline void AimVelocity(cAtomPhysics* p_body, Vector& p_velocity, const Vector& 
 // Linear momentum from the velocity; the angular momentum is given.
 inline void SetMomenta(cGeneralMobile* p_target, const Vector& p_angular)
 {
-	p_target->m_l.FUN_inline_SetScaled(p_target->GetVel(), p_target->m_mass);
+	p_target->m_l.SetScaled(p_target->GetVel(), p_target->m_mass);
 	p_target->m_p = p_angular;
 }
 

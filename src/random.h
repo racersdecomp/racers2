@@ -139,7 +139,7 @@ public:
 	{
 		float y = GetRandomWrapper()->FUN_inline_Scaled(p_scale);
 		float x = GetRandomWrapper()->FUN_inline_Scaled(p_scale);
-		p_v.FUN_inline_Set(x, y, FUN_inline_Scaled(p_scale));
+		p_v.Set(x, y, FUN_inline_Scaled(p_scale));
 	}
 
 	// A value in [-p_sub, p_mul - p_sub), 0 while disabled (icecrystal).

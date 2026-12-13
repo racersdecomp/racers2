@@ -1292,13 +1292,13 @@ void cHUD::UpdateCPArrow(float p_time)
 		wanted = 0;
 	}
 	else {
-		view.FUN_inline_Set(camMatrix.m_m[0][2], camMatrix.m_m[1][2], camMatrix.m_m[2][2]);
+		view.Set(camMatrix.m_m[0][2], camMatrix.m_m[1][2], camMatrix.m_m[2][2]);
 		float limit;
 		float alignment;
 		if (dist < threshold) {
 			limit = 0.0f;
 			Vector axis;
-			axis.FUN_inline_Set(targetMatrix.m_m[0][2], targetMatrix.m_m[1][2], targetMatrix.m_m[2][2]);
+			axis.Set(targetMatrix.m_m[0][2], targetMatrix.m_m[1][2], targetMatrix.m_m[2][2]);
 			if (delta.Dot(axis) < 0.0f) {
 				axis.m_x = -axis.m_x;
 				axis.m_y = -axis.m_y;
@@ -1347,7 +1347,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		bobSize = g_unk0x53074c;
 		ChaseOffset(&arrowPos, gpRaceData->m_viewportSetup);
 		if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & 0x400) {
-			arrowPos.FUN_inline_Set(camMatrix.m_m[0][2], 0.0f, camMatrix.m_m[2][2]);
+			arrowPos.Set(camMatrix.m_m[0][2], 0.0f, camMatrix.m_m[2][2]);
 			if (gpRaceData->m_gameType == tGameTypeSplitScreen) {
 				arrowPos.m_x = arrowPos.m_x * 12.0f;
 				arrowPos.m_z = arrowPos.m_z * 12.0f;
@@ -1371,7 +1371,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			up = Vector(0.0f, 1.0f, 0.0f);
 		}
 		else {
-			up.FUN_inline_Set(camMatrix.m_m[0][1], camMatrix.m_m[1][1], camMatrix.m_m[2][1]);
+			up.Set(camMatrix.m_m[0][1], camMatrix.m_m[1][1], camMatrix.m_m[2][1]);
 		}
 		float dx2 = delta.m_x;
 		float dy2 = delta.m_y;
@@ -1386,7 +1386,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			forward.Normalise();
 		}
 		else {
-			forward.FUN_inline_Set(camMatrix.m_m[0][2], camMatrix.m_m[1][2], camMatrix.m_m[2][2]);
+			forward.Set(camMatrix.m_m[0][2], camMatrix.m_m[1][2], camMatrix.m_m[2][2]);
 		}
 		right.m_z = forward.m_y * up.m_x - forward.m_x * up.m_y;
 		right.m_x = forward.m_z * up.m_y - forward.m_y * up.m_z;
@@ -1404,7 +1404,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			arrowPos.m_y = targetPos.m_y + arrowPos.m_y;
 			arrowPos.m_z = targetPos.m_z + arrowPos.m_z;
 		}
-		up.FUN_inline_Set(camMatrix.m_m[0][2], camMatrix.m_m[1][2], camMatrix.m_m[2][2]);
+		up.Set(camMatrix.m_m[0][2], camMatrix.m_m[1][2], camMatrix.m_m[2][2]);
 		up.m_y = 0.0f;
 		if (up.m_z * up.m_z + up.m_x * up.m_x > 0.001f) {
 			up.Normalise();
@@ -1473,9 +1473,9 @@ void cHUD::UpdateCPArrow(float p_time)
 	}
 
 	Matrix orientation;
-	orientation.FUN_inline_SetColumn(0, right);
-	orientation.FUN_inline_SetColumn(1, up);
-	orientation.FUN_inline_SetColumn(2, forward);
+	orientation.SetColumn(0, right);
+	orientation.SetColumn(1, up);
+	orientation.SetColumn(2, forward);
 	Quaternion rotation;
 	rotation = orientation;
 	Quaternion current = *FUN_inline_BodyOf(pCPArrow)->GetRot();

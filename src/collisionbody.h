@@ -271,7 +271,7 @@ public:
 
 struct sUnk0x70 {
 	sUnk0x70()
-		: m_unk0x00(FUN_inline_Vec3(0.0f, 0.0f, 0.0f)), m_unk0x0c(0), m_unk0x10(0)
+		: m_unk0x00(MakeVector(0.0f, 0.0f, 0.0f)), m_unk0x0c(0), m_unk0x10(0)
 	{
 	}
 

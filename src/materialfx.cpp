@@ -398,7 +398,7 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 				if (len2 > 0.001f) {
 					Matrix* matrix = body->GetMatrix();
 					Vector axis;
-					axis.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+					axis.Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 					float len = sqrtf(len2);
 					v *= 1.0f / len;
 					speed = TrackDot(v, axis) * len * 0.02f;
@@ -553,8 +553,8 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		s_matrix0.RotAnglesToMatrix(s_angles);
 		float spin = s_angles.m_z;
 		s_matrix1.RotAnglesToMatrix(Vector(0.0f, 0.0f, spin * c_unk0x5325a8));
-		s_axis0.FUN_inline_Set(s_matrix1.m_m[0][0], s_matrix1.m_m[1][0], s_matrix1.m_m[2][0]);
-		s_axis1.FUN_inline_Set(s_matrix1.m_m[0][1], s_matrix1.m_m[1][1], s_matrix1.m_m[2][1]);
+		s_axis0.Set(s_matrix1.m_m[0][0], s_matrix1.m_m[1][0], s_matrix1.m_m[2][0]);
+		s_axis1.Set(s_matrix1.m_m[0][1], s_matrix1.m_m[1][1], s_matrix1.m_m[2][1]);
 		float twoPi = g_pi + g_pi;
 		g_unk0x570c34 = twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 8) + g_unk0x570c34;
 		g_unk0x570c38 = twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 10) + g_unk0x570c38;

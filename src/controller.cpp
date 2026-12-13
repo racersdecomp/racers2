@@ -598,11 +598,11 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 				}
 				break;
 			case tDestControlAnalogButton:
-				v = FUN_inline_AbsBits(v);
+				v = AbsBits(v);
 				p_record->m_state.SetButton(binding->m_targetIndex, v);
 				break;
 			case tDestControlDigitalButton:
-				v = FUN_inline_AbsBits(v);
+				v = AbsBits(v);
 				p_record->m_state.SetButton(binding->m_targetIndex, v >= 0.5f ? 1.0f : 0.0f);
 				break;
 			}

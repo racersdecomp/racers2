@@ -24,6 +24,7 @@ const float DOUBLE_PI = g_pi * 2.0f;
 #endif
 
 struct Matrix;
+struct MatDiag;
 struct sPackedQuat;
 
 // SIZE 0x0c
@@ -86,28 +87,43 @@ public:
 		return *this;
 	}
 	Vector& operator/=(const float& p_d) { return *this *= 1.0f / p_d; }
-	// this += p_v * p_s (the add-scaled triple; was a file-local twin in nine units, vec2).
+	// The difference by value (op65, plan S1). Not PS2-attested (expanded everywhere, so MW emitted no copy). The
+	// result is built member-wise in a local and returned, so an expanded site keeps the three differences on the
+	// FPU unrounded: this is the suspension's arithmetic (rtgate-verified, op64 WheelDelta, byte-identical) and
+	// watercourse's central difference (0x501580). The copy-then-subtract spelling (`Vector r = *this; r -= p;`)
+	// and the Vector(x, y, z) spelling were measured and lose those sites (notes/workers/op65.md).
+	Vector operator-(const Vector& p_other) const
+	{
+		Vector r;
+		r.m_x = m_x - p_other.m_x;
+		r.m_y = m_y - p_other.m_y;
+		r.m_z = m_z - p_other.m_z;
+		return r;
+	}
+	// this += p_v * p_s (the add-scaled triple; was a file-local twin in nine units, vec2; op65: also animtrack's
+	// float-array accumulate and bloodhound's p += d + d, which is AddScaled(d, 2.0f) byte for byte).
 	void AddScaled(const Vector& p_v, float p_s)
 	{
 		m_x = p_s * p_v.m_x + m_x;
 		m_y = p_s * p_v.m_y + m_y;
 		m_z = p_s * p_v.m_z + m_z;
 	}
-	// this = p_v * p_s (scaled copy; was MbScaled / LinkScale / SkelScale, vec2).
-	void FUN_inline_SetScaled(const Vector& p_v, float p_s)
+	// this = p_v * p_s (scaled copy; was MbScaled / LinkScale / SkelScale, vec2). UNSURE-NAME
+	void SetScaled(const Vector& p_v, float p_s)
 	{
 		m_x = p_s * p_v.m_x;
 		m_y = p_s * p_v.m_y;
 		m_z = p_s * p_v.m_z;
 	}
-	// |this - p_v|^2 (was GateDistSq / SdDistSq, vec2).
-	float FUN_inline_DistanceSquared(const Vector& p_v) const
+	// |this - p_v|^2 (was GateDistSq / SdDistSq, vec2). UNSURE-NAME
+	float DistanceSquared(const Vector& p_v) const
 	{
 		Vector d = *this;
 		d -= p_v;
 		return d.GetLengthSquared();
 	}
-	void FUN_inline_Set(float p_x, float p_y, float p_z)
+	// UNSURE-NAME
+	void Set(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
 		m_y = p_y;
@@ -120,13 +136,18 @@ public:
 	// by-value float parameter is what keeps y and z on the FPU as copies popped after the fsqrt (rule X18;
 	// the old double-parameter length twins stood in for it). The term grouping is still the caller's.
 	float GetLength() const { return sqrtf(GetLengthSquared()); }
-	void FUN_inline_Cross(const Vector& p_a, const Vector& p_b) // this = a x b
+	// this = a x b, returning *this (op65: its out-of-line copy is 0x4d5be0, emitted in occlusion.cpp after
+	// IsPolygonBackFacing and called by contactresponse / hulltriangle: `mov eax, ecx`, x and y computed first,
+	// stored y, z, x; was sVec3Cross::FUN_004d5be0 in three files). UNSURE-NAME
+	// FUNCTION: LEGORACERS2 0x4d5be0
+	Vector& Cross(const Vector& p_a, const Vector& p_b)
 	{
 		float x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
 		float y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
 		m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
 		m_x = x;
 		m_y = y;
+		return *this;
 	}
 
 	float m_x; // 0x00
@@ -138,7 +159,8 @@ public:
 // match-only (hdv1): a by-value return builds a stack temporary and copies it, where Vector(x, y, z) constructs in place.
 // Replacing all 144 uses by Vector(..) lost 0x4d7eb0 (100 -> 59: the original copies a zeroed stack temp into the
 // member) and 3 more; the original habit behind the temp is still open (a helper returning a Vector by value).
-inline Vector FUN_inline_Vec3(float p_x, float p_y, float p_z)
+// UNSURE-NAME (op65: was FUN_inline_Vec3)
+inline Vector MakeVector(float p_x, float p_y, float p_z)
 {
 	Vector v;
 	v.m_x = p_x;
@@ -157,7 +179,8 @@ struct Quaternion : public Vector {
 	// FUNCTION: LEGORACERS2 0x404120
 	Quaternion(const Vector& p_v, float p_w) : Vector(p_v), m_w(p_w) {}
 	// Component-wise sum (inline; cMobilePhysics::StandardUpdatePhysics adds its two rotation increments with it).
-	Quaternion& FUN_inline_Add(const Quaternion& p_other)
+	// UNSURE-NAME (not operator+=: that would hide Vector::operator+= for Quaternion receivers)
+	Quaternion& Add(const Quaternion& p_other)
 	{
 		m_x = p_other.m_x + m_x;
 		m_y = p_other.m_y + m_y;
@@ -220,11 +243,12 @@ struct Matrix {
 	Matrix& Invert(Matrix& p_m);                          // this = inverse(m)
 	float Determinant();                                             // determinant
 	void CreateReorientationMatrix(const Vector& p_a, const Vector& p_b);                  // rotation from a to b
-	Matrix& TransposedDiagMatMul(const Vector& p_v, const Matrix& p_m);       // diag(v) * transpose(m)
+	Matrix& TransposedDiagMatMul(const MatDiag& p_d, const Matrix& p_m);    // diag(d) * transpose(m) (PS2 signature)
 
-	float FUN_inline_Get(int p_index) const { return (&m_m[0][0])[p_index]; }
+	// UNSURE-NAME (Get / SetColumn / SetElement / GetColumn: op65, were FUN_inline_)
+	float Get(int p_index) const { return (&m_m[0][0])[p_index]; }
 
-	void FUN_inline_SetColumn(int p_col, float p_x, float p_y, float p_z)
+	void SetColumn(int p_col, float p_x, float p_y, float p_z)
 	{
 		m_m[0][p_col] = p_x;
 		m_m[1][p_col] = p_y;
@@ -232,14 +256,14 @@ struct Matrix {
 	}
 	// One element from a by-value float (rep1: the column copy from a Vector goes element by element through the
 	// FPU, fld/fstp per element, in lightning's original; the by-value float overload above loads all three first).
-	void FUN_inline_SetElement(int p_row, int p_col, float p_v) { m_m[p_row][p_col] = p_v; }
-	void FUN_inline_SetColumn(int p_col, const Vector& p_v)
+	void SetElement(int p_row, int p_col, float p_v) { m_m[p_row][p_col] = p_v; }
+	void SetColumn(int p_col, const Vector& p_v)
 	{
-		FUN_inline_SetElement(0, p_col, p_v.m_x);
-		FUN_inline_SetElement(1, p_col, p_v.m_y);
-		FUN_inline_SetElement(2, p_col, p_v.m_z);
+		SetElement(0, p_col, p_v.m_x);
+		SetElement(1, p_col, p_v.m_y);
+		SetElement(2, p_col, p_v.m_z);
 	}
-	Vector FUN_inline_GetColumn(int p_col) const { return Vector(m_m[0][p_col], m_m[1][p_col], m_m[2][p_col]); }
+	Vector GetColumn(int p_col) const { return Vector(m_m[0][p_col], m_m[1][p_col], m_m[2][p_col]); }
 
 	float m_m[3][3]; // 0x00
 	Matrix& CreateSkewSymmetric(const Vector& p_v); // PS2, unreferenced (no PC code) (hdr28)
@@ -249,6 +273,7 @@ struct Matrix {
 // mobile physics descriptions and Matrix::TransposedDiagMatMul; the constructor is inline.
 // SIZE 0xc
 struct MatDiag {
+	MatDiag() {}
 	MatDiag(float p_x, float p_y, float p_z)
 	{
 		m_diag[0] = p_x;
@@ -256,7 +281,17 @@ struct MatDiag {
 		m_diag[2] = p_z;
 	}
 
-	float m_diag[3]; // 0x00
+	// UNSURE-NAME (op65: cMobilePhysics scales its body-frame inverse inertia with it; PS2 stores the three
+	// copied elements, then the three scaled ones, as Vector *= does)
+	MatDiag& operator*=(float p_s)
+	{
+		m_diag[0] *= p_s;
+		m_diag[1] *= p_s;
+		m_diag[2] *= p_s;
+		return *this;
+	}
+
+	float m_diag[3]; // 0x00 PS2 Diag
 };
 
 void RotVectorAroundAnAxis(Vector& p_v, const Vector& p_axis, float p_angle, unsigned int p_normalise);
@@ -312,7 +347,8 @@ inline void GetMaxVector(Vector& p_a, const Vector& p_b)
 	}
 }
 
-inline float FUN_inline_AbsBits(float p_x)
+// UNSURE-NAME (op65: was FUN_inline_AbsBits)
+inline float AbsBits(float p_x)
 {
 	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
 	return *(float*) &bits;

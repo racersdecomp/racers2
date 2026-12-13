@@ -833,7 +833,7 @@ int cLegoCar::PreparePhysics()
 		float normalShare = params->m_unk0xf8.m_unk0x04;
 		Vector sum;
 		cLegoWheel** wheel = m_wheels;
-		sum.FUN_inline_Set(0.0f, 1.0f, 0.0f);
+		sum.Set(0.0f, 1.0f, 0.0f);
 		int touching = 0;
 		int n = 4;
 		do {
@@ -894,12 +894,12 @@ int cLegoCar::UpdatePhysics()
 	flags &= ~8;
 	Vector* vel = &m_vel;
 	if (throttle == 0.0f && (m_unk0x1b4 & 0xf0) == 0xf0 && vel->GetLengthSquared() < 0.15f) {
-		*vel = FUN_inline_Vec3(0, 0, 0);
-		m_p = FUN_inline_Vec3(0, 0, 0);
-		m_f = FUN_inline_Vec3(0, 0, 0);
-		m_t = FUN_inline_Vec3(0, 0, 0);
-		m_l = FUN_inline_Vec3(0, 0, 0);
-		m_w = FUN_inline_Vec3(0, 0, 0);
+		*vel = MakeVector(0, 0, 0);
+		m_p = MakeVector(0, 0, 0);
+		m_f = MakeVector(0, 0, 0);
+		m_t = MakeVector(0, 0, 0);
+		m_l = MakeVector(0, 0, 0);
+		m_w = MakeVector(0, 0, 0);
 		flags |= 8;
 	}
 	return cGeneralMobile::UpdatePhysics();
@@ -1021,9 +1021,9 @@ void cLegoCar::SpeedBoost(float p_boost)
 	p_boost = (g_unk0x531584 * p_boost) * m_mass;
 	Matrix mat = *FUN_inline_BodyOf(this)->GetMatrix();
 	Vector dir;
-	dir.m_x = mat.FUN_inline_Get(2);
-	dir.m_y = mat.FUN_inline_Get(5);
-	dir.m_z = mat.FUN_inline_Get(8);
+	dir.m_x = mat.Get(2);
+	dir.m_y = mat.Get(5);
+	dir.m_z = mat.Get(8);
 	dir *= p_boost;
 	m_p += dir;
 }
@@ -1164,7 +1164,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	fwd.m_y = fy;
 	float fz = m->m_m[2][2];
 	fwd.m_z = fz;
-	*(Vector*) &target = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	*(Vector*) &target = MakeVector(0.0f, 0.0f, 0.0f);
 	target.m_w = 1.0f;
 	Quaternion rot = *body->GetRot();
 	int backwards = 0;
@@ -1278,7 +1278,7 @@ void cLegoCar::SndCalcBestWheelSpeed()
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
 		float value = (*wheel)->m_unk0x260;
-		float speed = FUN_inline_AbsBits(value);
+		float speed = AbsBits(value);
 		if (speed < 12.0f) {
 			speed = 12.0f;
 		}
@@ -1782,8 +1782,8 @@ void cCarShellManager::FatalIfShutdown()
 void cCarShellManager::InitialiseObject(cLegoCar* p_car)
 {
 	FatalIfInitialised();
-	m_unk0x18 = FUN_inline_Vec3(-2.0f, 0.0f, -2.0f);
-	m_unk0x24 = FUN_inline_Vec3(2.0f, 3.0f, 2.0f);
+	m_unk0x18 = MakeVector(-2.0f, 0.0f, -2.0f);
+	m_unk0x24 = MakeVector(2.0f, 3.0f, 2.0f);
 	m_unk0x08 = *(cCollisionObject**) ((char*) p_car + 0x60);
 	m_unk0x0c = *(cCollisionShell**) (*(int*) ((char*) p_car->m_pRenderObject + 8) + 0x40);
 	m_unk0x10 = FUN_004b9810(m_unk0x0c, 0);

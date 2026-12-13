@@ -437,7 +437,7 @@ void cShockwaveParticles::Initialise(float p_a, float p_b)
 	m_count = 0;
 	Vector v(0.0f, 0.0f, 0.0f);
 	m_unk0x400 = v;
-	v.FUN_inline_Set(0.0f, 0.01f, 0.0f);
+	v.Set(0.0f, 0.01f, 0.0f);
 	m_unk0x3f4 = v;
 	m_unk0x418 = 0.005f;
 
@@ -503,9 +503,9 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 		Matrix rot;
 		rot.RotAnglesToMatrix(m_unk0x3f4);
 		Vector axisX;
-		axisX.FUN_inline_Set(rot.m_m[0][0], rot.m_m[1][0], rot.m_m[2][0]);
+		axisX.Set(rot.m_m[0][0], rot.m_m[1][0], rot.m_m[2][0]);
 		Vector axisZ;
-		axisZ.FUN_inline_Set(rot.m_m[0][2], rot.m_m[1][2], rot.m_m[2][2]);
+		axisZ.Set(rot.m_m[0][2], rot.m_m[1][2], rot.m_m[2][2]);
 
 		cParticle** nodes = m_nodes;
 		for (int i = 0; i < m_count; i++) {

@@ -107,7 +107,7 @@ Vector scShape::GetPmin() const
 		for (i = 0; i < m_unk0x10; i++) {
 			float* sphere = (float*) ((char*) m_unk0x08 + i * 0x14);
 			Vector extent;
-			extent.FUN_inline_Set(sphere[0] - sphere[3], sphere[1] - sphere[3], sphere[2] - sphere[3]);
+			extent.Set(sphere[0] - sphere[3], sphere[1] - sphere[3], sphere[2] - sphere[3]);
 			FUN_004f9170((float*) &min, (float*) &extent);
 		}
 		for (i = 0; i < m_unk0x14; i++) {
@@ -143,7 +143,7 @@ Vector scShape::GetPmax() const
 		for (i = 0; i < m_unk0x10; i++) {
 			float* sphere = (float*) &m_unk0x08[i];
 			Vector extent;
-			extent.FUN_inline_Set(sphere[0] + sphere[3], sphere[1] + sphere[3], sphere[2] + sphere[3]);
+			extent.Set(sphere[0] + sphere[3], sphere[1] + sphere[3], sphere[2] + sphere[3]);
 			FUN_004f91b0((float*) &max, (float*) &extent);
 		}
 		for (i = 0; i < m_unk0x14; i++) {
@@ -604,9 +604,9 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 	}
 
 	if (m_unk0x00 != 0) {
-		float ex = FUN_inline_AbsBits(dir->m_x) * p_box.m_half.m_x + FUN_inline_AbsBits(p_box.m_axis[1].m_x) * p_box.m_half.m_y + FUN_inline_AbsBits(p_box.m_axis[2].m_x) * p_box.m_half.m_z;
-		float ey = FUN_inline_AbsBits(dir->m_y) * p_box.m_half.m_x +FUN_inline_AbsBits(p_box.m_axis[1].m_y) * p_box.m_half.m_y + FUN_inline_AbsBits(p_box.m_axis[2].m_y) * p_box.m_half.m_z;
-		float ez = FUN_inline_AbsBits(dir->m_z) * p_box.m_half.m_x +FUN_inline_AbsBits(p_box.m_axis[1].m_z) * p_box.m_half.m_y + FUN_inline_AbsBits(p_box.m_axis[2].m_z) * p_box.m_half.m_z;
+		float ex = AbsBits(dir->m_x) * p_box.m_half.m_x + AbsBits(p_box.m_axis[1].m_x) * p_box.m_half.m_y + AbsBits(p_box.m_axis[2].m_x) * p_box.m_half.m_z;
+		float ey = AbsBits(dir->m_y) * p_box.m_half.m_x +AbsBits(p_box.m_axis[1].m_y) * p_box.m_half.m_y + AbsBits(p_box.m_axis[2].m_y) * p_box.m_half.m_z;
+		float ez = AbsBits(dir->m_z) * p_box.m_half.m_x +AbsBits(p_box.m_axis[1].m_z) * p_box.m_half.m_y + AbsBits(p_box.m_axis[2].m_z) * p_box.m_half.m_z;
 		Vector hi = p_box.m_centre;
 		Vector lo = p_box.m_centre;
 		lo.m_x -= ex;

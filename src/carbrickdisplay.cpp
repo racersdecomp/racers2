@@ -121,7 +121,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, const Vector& p_pos, const Qua
 	if (info->m_type <= 8) {
 		Quaternion flipped;
 		Vector pos;
-		pos.FUN_inline_Set(0.0f, 1.0f, 0.0f);
+		pos.Set(0.0f, 1.0f, 0.0f);
 		*(Vector*) &flipped = pos;
 		flipped.m_w = 0.0f;
 		flipped *= p_rot;

@@ -301,9 +301,9 @@ void cMenuBox::Update(float p_time)
 			curPos = m_NextMenuBoxPos;
 			curSize = m_NextMenuBoxSize;
 		}
-		if (FUN_inline_AbsBits(curPos.m_x - pos.m_x) <= 0.0001f && FUN_inline_AbsBits(curPos.m_y - pos.m_y) <= 0.0001f
-			&& FUN_inline_AbsBits(curSize.m_x - size.m_x) <= 0.0001f
-			&& FUN_inline_AbsBits(curSize.m_y - size.m_y) <= 0.0001f) {
+		if (AbsBits(curPos.m_x - pos.m_x) <= 0.0001f && AbsBits(curPos.m_y - pos.m_y) <= 0.0001f
+			&& AbsBits(curSize.m_x - size.m_x) <= 0.0001f
+			&& AbsBits(curSize.m_y - size.m_y) <= 0.0001f) {
 		}
 		else {
 			m_NextMenuBoxPos = pos;

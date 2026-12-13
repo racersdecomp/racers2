@@ -280,7 +280,7 @@ void cTerrain2::InitialiseObject()
 
 		Quaternion* rot = cObject::m_pPhysicsObject->GetQuaternion();
 		float w = rot->m_w;
-		int axisAligned = (w == 1.0f && FUN_inline_AbsBits(-rot->m_x) <= 0.0001f && FUN_inline_AbsBits(-rot->m_y) <= 0.0001f && FUN_inline_AbsBits(-rot->m_z) <= 0.0001f) ? 1 : 0;
+		int axisAligned = (w == 1.0f && AbsBits(-rot->m_x) <= 0.0001f && AbsBits(-rot->m_y) <= 0.0001f && AbsBits(-rot->m_z) <= 0.0001f) ? 1 : 0;
 
 		m_rotated = (axisAligned == 0);
 		if (m_rotated == 1) {
@@ -474,7 +474,7 @@ void cTerrain2::CalcSurfaceNormal(Vector& p_out, int p_x, int p_y)
 	// loads the x edge's y first (X16 whole-id leaf order).
 	Vector edgeX(m_scaleX + m_scaleX, (float) dx * m_scaleY, 0.0f);
 	Vector edgeZ(0.0f, (float) dz * m_scaleY, m_scaleZ + m_scaleZ);
-	p_out.FUN_inline_Cross(edgeZ, edgeX);
+	p_out.Cross(edgeZ, edgeX);
 	p_out.Normalise();
 	if (p_out.m_y < 0.0f) {
 		Fatal("Negative y?");

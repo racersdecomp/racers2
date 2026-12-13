@@ -232,8 +232,8 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 			sVec2 pos = m_texts[0]->m_desc.m_pos;
 			float width = m_texts[0]->m_width;
 			pos.m_x = width + pos.m_x;
-			if (line->m_text[0] == (wchar_t) (unsigned char) "-"[0] && FUN_inline_AbsBits(cur.m_x - pos.m_x) <= 0.0001f &&
-				FUN_inline_AbsBits(cur.m_y - pos.m_y) <= 0.0001f) {
+			if (line->m_text[0] == (wchar_t) (unsigned char) "-"[0] && AbsBits(cur.m_x - pos.m_x) <= 0.0001f &&
+				AbsBits(cur.m_y - pos.m_y) <= 0.0001f) {
 				return 0;
 			}
 

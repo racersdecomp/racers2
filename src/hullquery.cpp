@@ -33,7 +33,7 @@ int scAABBtree::RayIntersect(const Vector& p_a, const Vector& p_b, sUnk0x50b380&
 // p_lo .. p_hi; 0 when nothing is left.
 inline int ClipSlab(float p_o, float p_d, float p_lo, float p_hi, float& p_tmin, float& p_tmax)
 {
-	if (FUN_inline_AbsBits(p_d) < g_hullEpsilon) {
+	if (AbsBits(p_d) < g_hullEpsilon) {
 		if (p_o > p_lo && p_o < p_hi) {
 			return 1;
 		}

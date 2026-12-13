@@ -384,7 +384,7 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 		}
 		sPoint2 mouse;
 		cursor->GetCursorPosition(*((sVec2*) &mouse));
-		if (FUN_inline_AbsBits(m_mouse.m_x - mouse.m_x) > 0.0001f || FUN_inline_AbsBits(m_mouse.m_y - mouse.m_y) > 0.0001f || click != 0) {
+		if (AbsBits(m_mouse.m_x - mouse.m_x) > 0.0001f || AbsBits(m_mouse.m_y - mouse.m_y) > 0.0001f || click != 0) {
 			if (m_hoverRow != -1 && m_hoverCol != -1) {
 				row = m_hoverRow;
 				col = m_hoverCol;

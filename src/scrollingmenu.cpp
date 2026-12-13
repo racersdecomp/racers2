@@ -1238,7 +1238,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 		if (x > -0.1f && x < 1.1f) {
 			float size = cScrollingMenu::ICON_SIZE;
 			if (0.5f - cScrollingMenu::SCALE_AREA_X <= x && x <= cScrollingMenu::SCALE_AREA_X + 0.5f) {
-				size = (((cScrollingMenu::SCALE_AREA_X - FUN_inline_AbsBits(x - 0.5f)) * cScrollingMenu::INV_SCALE_AREA_X) * (cScrollingMenu::ENLARGED_ICON_SIZE - cScrollingMenu::ICON_SIZE)) + cScrollingMenu::ICON_SIZE;
+				size = (((cScrollingMenu::SCALE_AREA_X - AbsBits(x - 0.5f)) * cScrollingMenu::INV_SCALE_AREA_X) * (cScrollingMenu::ENLARGED_ICON_SIZE - cScrollingMenu::ICON_SIZE)) + cScrollingMenu::ICON_SIZE;
 			}
 			if (p_item->m_unk0x34 == 0) {
 				cOverlay* sprite = m_sprites[m_numSprites];

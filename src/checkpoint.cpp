@@ -104,34 +104,6 @@ void cCheckPoint::ShutDownObject()
 	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
 }
 
-// The engine's by-value vector helpers as this function uses them: a - b through a copy of a, and the cross
-// product stored z, x, y.
-struct sGateVec : public Vector {
-	// (x + y) + z, the grouping of the original's expansions (0x431ef0 is the same sum out of line)
-	float FUN_inline_Dot3(const Vector& p_other) const
-	{
-		return (m_x * p_other.m_x + m_y * p_other.m_y) + m_z * p_other.m_z;
-	}
-};
-
-static inline sGateVec GateSub(const Vector& p_a, const Vector& p_b)
-{
-	sGateVec r;
-	*(Vector*) &r = p_a;
-	r -= p_b;
-	return r;
-}
-
-static inline sGateVec GateCross(const Vector& p_a, const Vector& p_b)
-{
-	sGateVec r;
-	r.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
-	r.m_x = p_a.m_y * p_b.m_z - p_a.m_z * p_b.m_y;
-	r.m_y = p_a.m_z * p_b.m_x - p_a.m_x * p_b.m_z;
-	return r;
-}
-
-
 // Tells whether the racer crossed the gate since its last position: the point where the segment from the
 // last position to the current one meets the gate's plane must lie inside the gate's polygon.
 
@@ -139,7 +111,7 @@ static inline sGateVec GateCross(const Vector& p_a, const Vector& p_b)
 int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p_time, float& p_distSq)
 {
 	cGeneralMobile* racer = p_racer->m_racer;
-	float distSq = FUN_inline_GetPos(*racer->cObject::m_pPhysicsObject)->FUN_inline_DistanceSquared(m_gate.m_centre);
+	float distSq = FUN_inline_GetPos(*racer->cObject::m_pPhysicsObject)->DistanceSquared(m_gate.m_centre);
 	p_distSq = distSq;
 
 	if (distSq > GetRadius() * GetRadius()) {
@@ -149,9 +121,15 @@ int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p
 	Vector p = p_racer->GetLastPos();
 	const Vector& pos = *FUN_inline_GetPos(*racer->cObject::m_pPhysicsObject); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	Vector cur = pos;
-	float da = GateSub(GetGateCentre(), p).FUN_inline_Dot3(GetGateNormal());
-	sGateVec db_v = GateSub(m_gate.m_centre, cur);
-	float db = db_v.FUN_inline_Dot3(m_gate.m_normal);
+	// The differences are copy-then-subtract and the dots sum (x + y) + z, written out (op65: Vector::operator-
+	// and Vector::Dot measured lower; was sGateVec / GateSub / GateCross).
+	Vector da_v = GetGateCentre();
+	da_v -= p;
+	const Vector& gn = GetGateNormal(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+	float da = (da_v.m_x * gn.m_x + da_v.m_y * gn.m_y) + da_v.m_z * gn.m_z;
+	Vector db_v = m_gate.m_centre;
+	db_v -= cur;
+	float db = (db_v.m_x * m_gate.m_normal.m_x + db_v.m_y * m_gate.m_normal.m_y) + db_v.m_z * m_gate.m_normal.m_z;
 
 	Vector hit;
 	if (da == 0.0f) {
@@ -171,9 +149,10 @@ int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p
 	}
 	else {
 		if ((da < 0.0f && db > 0.0f) || (da > 0.0f && db < 0.0f)) {
-			sGateVec dir = GateSub(pos, p);
+			Vector dir = pos;
+			dir -= p;
 			hit = p;
-			float t = da / dir.FUN_inline_Dot3(m_gate.m_normal);
+			float t = da / ((dir.m_x * m_gate.m_normal.m_x + dir.m_y * m_gate.m_normal.m_y) + dir.m_z * m_gate.m_normal.m_z);
 			hit.AddScaled(dir, t);
 		}
 		else {
@@ -185,9 +164,13 @@ int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p
 	Vector* vert = m_gate.m_verts;
 	Vector* prev = &vert[count - 1];
 	for (int i = 0; i < count; i++, vert++) {
-		Vector u = GateSub(*prev, hit);
-		Vector v = GateSub(*vert, hit);
-		if (GateCross(u, v).FUN_inline_Dot3(m_gate.m_normal) < 0.0f) {
+		Vector u = *prev;
+		u -= hit;
+		Vector v = *vert;
+		v -= hit;
+		Vector n;
+		n.Cross(u, v);
+		if ((n.m_x * m_gate.m_normal.m_x + n.m_y * m_gate.m_normal.m_y) + n.m_z * m_gate.m_normal.m_z < 0.0f) {
 			return 0;
 		}
 

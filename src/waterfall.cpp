@@ -30,7 +30,7 @@ cWaterFall::cWaterFall(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_scrollV = 0.0f;
 	m_color.FUN_inline_SetRGBA(m_desc.m_color);
 	m_color.m_alpha = 0xff;
-	m_centre = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_centre = MakeVector(0.0f, 0.0f, 0.0f);
 	m_radius = 0.0f;
 	m_numSplash = 0;
 	m_numDrops = 0;
@@ -206,13 +206,13 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 
 			for (i = 0; i < count; i++) {
 				if (m_numPoints < 0x10) {
-					if (FUN_inline_AbsBits(m_minY - vertices->GetVector(i)[1]) < 0.05f) {
+					if (AbsBits(m_minY - vertices->GetVector(i)[1]) < 0.05f) {
 						int j;
 						for (j = 0; j < m_numPoints; j++) {
 							float* w = vertices->GetVector(i);
-							if (FUN_inline_AbsBits(w[0] - points[j].m_pos.m_x) <= 0.0001f &&
-								FUN_inline_AbsBits(w[1] - points[j].m_pos.m_y) <= 0.0001f &&
-								FUN_inline_AbsBits(w[2] - points[j].m_pos.m_z) <= 0.0001f) {
+							if (AbsBits(w[0] - points[j].m_pos.m_x) <= 0.0001f &&
+								AbsBits(w[1] - points[j].m_pos.m_y) <= 0.0001f &&
+								AbsBits(w[2] - points[j].m_pos.m_z) <= 0.0001f) {
 								break;
 							}
 						}
@@ -225,7 +225,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 								dir.Normalise();
 							}
 							else {
-								dir = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
+								dir = MakeVector(0.0f, 1.0f, 0.0f);
 							}
 
 							points[m_numPoints].m_dir = dir;
@@ -335,7 +335,7 @@ static inline void WfWrap(float& p_total, float& p_step)
 	float limit = 8.0f;
 	float sum = p_step + p_total;
 	p_total = sum;
-	if (FUN_inline_AbsBits(sum) > 8.0f) {
+	if (AbsBits(sum) > 8.0f) {
 		if (sum < 0.0f) {
 			limit = -8.0f;
 		}
@@ -754,8 +754,8 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_unk0x144 = FloatToInt((((1.0f / (m_desc.m_unk0x54 * 0.2f)) * 255.0f) * m_desc.m_unk0x74) * 256.0f);
 	m_unk0x148 = FloatToInt((((1.0f / (m_desc.m_unk0x54 * 0.4f)) * 255.0f) * m_desc.m_unk0x74) * 256.0f);
 
-	m_velocity = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_velocity2 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_velocity = MakeVector(0.0f, 0.0f, 0.0f);
+	m_velocity2 = MakeVector(0.0f, 0.0f, 0.0f);
 	float half = m_desc.m_unk0x64 * 0.5f;
 	m_centre = m_desc.m_pos;
 	Vector edge = m_desc.m_pos;
@@ -768,15 +768,15 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	if (m_desc.m_unk0x6c != 0.0f) {
 		Quaternion* rot = &m_desc.m_rot;
 		float rotW = rot->m_w;
-		if (rotW == 1.0f && FUN_inline_AbsBits(-rot->m_x) <= 0.0001f && FUN_inline_AbsBits(-rot->m_y) <= 0.0001f &&
-			FUN_inline_AbsBits(-rot->m_z) <= 0.0001f) {
+		if (rotW == 1.0f && AbsBits(-rot->m_x) <= 0.0001f && AbsBits(-rot->m_y) <= 0.0001f &&
+			AbsBits(-rot->m_z) <= 0.0001f) {
 			goto done;
 		}
 
 		Matrix matrix;
 		matrix = *rot;
 		// The emission direction is the rotation's z axis (column 2).
-		m_velocity.FUN_inline_Set(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
+		m_velocity.Set(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
 		m_velocity *= m_desc.m_unk0x6c;
 		m_velocity2 = m_velocity;
 	}

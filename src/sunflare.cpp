@@ -211,7 +211,7 @@ void cSunFlare::Render()
 
 		if (gpRenderer->TransformAndProject(&dir, screen) > 0.0f) {
 			// windows.h max(): the original evaluates each abs twice (compare, then the chosen side).
-			float edge = 1.0f - max(FUN_inline_AbsBits(screen[0]), FUN_inline_AbsBits(screen[1])) * 0.5f;
+			float edge = 1.0f - max(AbsBits(screen[0]), AbsBits(screen[1])) * 0.5f;
 			if (edge > 0.0f) {
 				if (gpRenderer->SunIsVisibleAt(screen[0], screen[1], &m_visible) == 0) {
 					Vector* camPos = gpCurrentCamera->GetPos();
@@ -223,7 +223,7 @@ void cSunFlare::Render()
 
 				if (m_fade > 0.0f) {
 					edge = edge * m_fade;
-					float v = max((1.0f - max(FUN_inline_AbsBits(screen[0]), FUN_inline_AbsBits(screen[1]))) * m_fade, 0.0f);
+					float v = max((1.0f - max(AbsBits(screen[0]), AbsBits(screen[1]))) * m_fade, 0.0f);
 
 					sSunFlareColor scale;
 					scale = sSunFlareColor((unsigned char) FloatToInt(edge * 255.0f));

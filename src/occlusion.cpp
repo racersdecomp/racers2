@@ -77,12 +77,6 @@ struct sOcclusionCorners {
 	float m_corner[8][3]; // x, y, z; no element constructor (the original has no constructor loop, CTOR-ARRAY-ITER)
 };
 
-// Cross product helper (0x4d5be0, inline, defined after IsPolygonBackFacing). Its out-of-line copy (called by
-// contactresponse.cpp and hulltriangle.cpp) exists only because IsPolygonBackFacing's fourth test is budget-cut into a call.
-struct sVec3Cross : public Vector {
-	inline sVec3Cross* FUN_004d5be0(const Vector* p_a, const Vector* p_b);
-};
-
 // Triangle test in gridtrace.cpp (0x4f8470; PS2 RayTriangleIntersect, Raytracing.cpp).
 int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, const Vector& p_v0, const Vector& p_v1,
 	const Vector& p_v2, float& p_t, Vector& p_normal, Vector& p_hit);
@@ -210,8 +204,8 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 		m_matrix.Transpose(matrix);
 		int identity;
 		float w = rot.m_w;
-		if (w == 1.0f && FUN_inline_AbsBits(-rot.m_x) <= 0.0001f && FUN_inline_AbsBits(-rot.m_y) <= 0.0001f &&
-			FUN_inline_AbsBits(-rot.m_z) <= 0.0001f) {
+		if (w == 1.0f && AbsBits(-rot.m_x) <= 0.0001f && AbsBits(-rot.m_y) <= 0.0001f &&
+			AbsBits(-rot.m_z) <= 0.0001f) {
 			identity = 1;
 		}
 		else {
@@ -402,16 +396,6 @@ void cOcclusionDeterminer::SetupGridInformation(cTerrain2& p_terrain)
 	}
 }
 
-// Cross product stored z, x, y (inline twin of 0x4d5be0) and the dot 0x431ef0.
-struct sOccVec : public Vector {
-	void FUN_inline_Cross(const Vector& p_a, const Vector& p_b)
-	{
-		m_z = p_b.m_y * p_a.m_x - p_a.m_y * p_b.m_x;
-		m_x = p_b.m_z * p_a.m_y - p_b.m_y * p_a.m_z;
-		m_y = p_a.m_z * p_b.m_x - p_b.m_z * p_a.m_x;
-	}
-};
-
 // Works out which boxes are hidden from the camera's position. Returns 1 if the camera is inside
 // the map and not hidden.
 // FUNCTION: LEGORACERS2 0x4d3a60
@@ -462,7 +446,7 @@ int cOcclusionDeterminer::SetViewpoint(cCamera& p_camera)
 					Vector edge1 = *(Vector*) vertices->GetVector(index[2]);
 					edge1 -= *(Vector*) vertices->GetVector(index[0]);
 					Vector n;
-					n.FUN_inline_Cross(edge0, edge1);
+					n.Cross(edge0, edge1);
 					if (toEye.Dot(n) <= 0.0f) {
 						m_hidden = 1;
 						break;
@@ -1133,13 +1117,13 @@ int cOcclusionDeterminer::IsPolygonBackFacing(int p_quad, float* p_point)
 	Vector edge0 = *corner1;
 	Vector edge1 = *corner2;
 	Vector toPoint;
-	sVec3Cross n;
+	Vector n;
 
 	edge0 -= origin;
 	edge1 -= origin;
 	toPoint = *point;
 	toPoint -= origin;
-	n.FUN_004d5be0(&edge1, &edge0);
+	n.Cross(edge1, edge0);
 	if (n.Dot(toPoint) >= 0.0f) {
 		return 0;
 	}
@@ -1150,7 +1134,7 @@ int cOcclusionDeterminer::IsPolygonBackFacing(int p_quad, float* p_point)
 	edge1 -= origin;
 	toPoint = *point;
 	toPoint -= origin;
-	n.FUN_004d5be0(&edge1, &edge0);
+	n.Cross(edge1, edge0);
 	if (n.Dot(toPoint) >= 0.0f) {
 		return 0;
 	}
@@ -1161,7 +1145,7 @@ int cOcclusionDeterminer::IsPolygonBackFacing(int p_quad, float* p_point)
 	edge1 -= origin;
 	toPoint = *point;
 	toPoint -= origin;
-	n.FUN_004d5be0(&edge1, &edge0);
+	n.Cross(edge1, edge0);
 	if (n.Dot(toPoint) >= 0.0f) {
 		return 0;
 	}
@@ -1172,23 +1156,11 @@ int cOcclusionDeterminer::IsPolygonBackFacing(int p_quad, float* p_point)
 	edge1 -= origin;
 	toPoint = *point;
 	toPoint -= origin;
-	n.FUN_004d5be0(&edge1, &edge0);
+	n.Cross(edge1, edge0);
 	if (n.Dot(toPoint) >= 0.0f) {
 		return 0;
 	}
 	return 1;
-}
-
-// FUNCTION: LEGORACERS2 0x4d5be0
-inline sVec3Cross* sVec3Cross::FUN_004d5be0(const Vector* p_a, const Vector* p_b)
-{
-	const Vector* b = p_b;
-	float x = (p_a->m_y * p_b->m_z) - (p_a->m_z * p_b->m_y);
-	float y = (b->m_x * p_a->m_z) - (p_a->m_x * b->m_z);
-	m_z = (p_a->m_x * b->m_y) - (b->m_x * p_a->m_y);
-	m_x = x;
-	m_y = y;
-	return this;
 }
 
 // The 8 corners of the cell (p_x, p_y)'s box, rotated into the world.
@@ -1212,8 +1184,8 @@ int cOcclusionDeterminer::GetWorldGridCoordinates(int p_x, int p_y, Vector* p_ou
 // FUNCTION: LEGORACERS2 0x4d5cd0
 void cOcclusionGridInfo::SetupCorners(Vector* p_out)
 {
-	Vector lo = FUN_inline_Vec3(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
-	Vector hi = FUN_inline_Vec3(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);
+	Vector lo = MakeVector(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
+	Vector hi = MakeVector(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);
 	((Vector*) ((float*) p_out))[2] = lo;
 	((Vector*) ((float*) p_out))[5] = hi;
 	((float*) p_out)[0] = ((float*) p_out)[12] = ((float*) p_out)[18] = lo.m_x;
@@ -1227,8 +1199,8 @@ void cOcclusionGridInfo::SetupCorners(Vector* p_out)
 // FUNCTION: LEGORACERS2 0x4d5da0
 void cOcclusionGridInfo::SetupCornersWithIncrement(Vector* p_out, float p_extraHeight)
 {
-	Vector lo = FUN_inline_Vec3(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
-	Vector hi = FUN_inline_Vec3(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);
+	Vector lo = MakeVector(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
+	Vector hi = MakeVector(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);
 	p_out[0].m_x = p_out[2].m_x = p_out[4].m_x = p_out[6].m_x = lo.m_x;
 	p_out[1].m_x = p_out[3].m_x = p_out[5].m_x = p_out[7].m_x = hi.m_x;
 	p_out[0].m_y = p_out[1].m_y = p_out[2].m_y = p_out[3].m_y = lo.m_y;

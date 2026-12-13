@@ -678,9 +678,9 @@ void cSoundVoice::FUN_004b03b0()
 	m_unk0xc4 = 0;
 	m_frequency = 0;
 	m_unk0xc8 = 0;
-	m_unk0x1c.FUN_inline_Set(0.0f, 0.0f, 0.0f);
-	m_unk0x10.FUN_inline_Set(0.0f, 0.0f, 0.0f);
-	m_pos.FUN_inline_Set(0.0f, 0.0f, 0.0f);
+	m_unk0x1c.Set(0.0f, 0.0f, 0.0f);
+	m_unk0x10.Set(0.0f, 0.0f, 0.0f);
+	m_pos.Set(0.0f, 0.0f, 0.0f);
 	m_unk0xac = 0.0f;
 	m_unk0xb0 = 0;
 	m_unk0xb4 = 1.0f;

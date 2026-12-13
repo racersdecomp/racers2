@@ -116,7 +116,7 @@ void cLegoMechRacer::InitialiseObject()
 	m_unk0x1f8->SetManualParameters(1, 1.0f, 0.0f, 0);
 	m_unk0x220 = m_MinRunScale;
 	m_unk0x224 = 0.0f;
-	m_unk0x214 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_unk0x214 = MakeVector(0.0f, 0.0f, 0.0f);
 	m_unk0x1f4->InitialiseWalkingValues(this, 1);
 	cLegoRacer::InitialiseObject();
 	if (CanHaveShield() == 1) {

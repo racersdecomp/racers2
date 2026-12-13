@@ -230,13 +230,6 @@ int VizSphereGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short*
 	return 1;
 }
 
-static inline void VizAdd(sVizVertex& p_v, const sVizVertex& p_o)
-{
-	p_v.m_x += p_o.m_x;
-	p_v.m_y += p_o.m_y;
-	p_v.m_z += p_o.m_z;
-}
-
 // A cone on top of a box (the arrow shape): the cone scaled and moved up, the box scaled.
 // FUNCTION: LEGORACERS2 0x502340
 int VizArrowGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short* p_indices, int& p_indexCount)
@@ -258,7 +251,7 @@ int VizArrowGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short* 
 		coneVertices[i].m_x = coneVertices[i].m_x * 0.05f;
 		coneVertices[i].m_y = coneVertices[i].m_y * 0.2f;
 		coneVertices[i].m_z = coneVertices[i].m_z * 0.05f;
-		VizAdd(coneVertices[i], sVizVertex(0.0f, 0.8f, 0.0f));
+		coneVertices[i] += sVizVertex(0.0f, 0.8f, 0.0f);
 		p_vertices[*&p_vertexCount] = coneVertices[i];
 		(p_vertexCount)++;
 	}
@@ -268,7 +261,7 @@ int VizArrowGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short* 
 		boxVertices[i].m_x = boxVertices[i].m_x * 0.01f;
 		boxVertices[i].m_y = boxVertices[i].m_y * 0.4f;
 		boxVertices[i].m_z = boxVertices[i].m_z * 0.01f;
-		VizAdd(boxVertices[i], sVizVertex(0.0f, 0.4f, 0.0f));
+		boxVertices[i] += sVizVertex(0.0f, 0.4f, 0.0f);
 		p_vertices[*&p_vertexCount] = boxVertices[i];
 		(p_vertexCount)++;
 	}
@@ -293,14 +286,6 @@ int VizArrowGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short* 
 
 // A cylinder: two rings of 16 vertices (the top one 1 above the bottom) and the two centres, the
 // side as 16 quads and the two ends as 16 triangles each.
-// v += o (inline; the original's x / z self-copies of the cylinder's top ring come from it, L3m)
-static inline void VizAdd2(sVizVertex& p_v, const sVizVertex& p_o)
-{
-	p_v.m_x = p_v.m_x + p_o.m_x;
-	p_v.m_y = p_v.m_y + p_o.m_y;
-	p_v.m_z = p_v.m_z + p_o.m_z;
-}
-
 // FUNCTION: LEGORACERS2 0x502550
 int VizCylinderGeneric(sVizVertex* p_vertices, int& p_vertexCountRef, unsigned short* p_indices, int& p_indexCount)
 {
@@ -311,7 +296,7 @@ int VizCylinderGeneric(sVizVertex* p_vertices, int& p_vertexCountRef, unsigned s
 	do {
 		p_vertices[*p_vertexCount] = sVizVertex((float) cos(angle), 0.0f, (float) sin(angle));
 		p_vertices[*p_vertexCount + 0x10] = p_vertices[*p_vertexCount];
-		VizAdd2(p_vertices[*p_vertexCount + 0x10], sVizVertex(0.0f, 1.0f, 0.0f));
+		p_vertices[*p_vertexCount + 0x10] += sVizVertex(0.0f, 1.0f, 0.0f);
 		angle = g_pi * 0.125f + angle;
 		(*p_vertexCount)++;
 	} while (*p_vertexCount < 0x10);

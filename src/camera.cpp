@@ -249,7 +249,7 @@ void cCamera::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 	matrix = *rot;
 	m_rot = *rot;
 	m_pos = pos;
-	FUN_inline_Set(m_zDirection, matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
+	m_zDirection.Set(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
 }
 
 // FUNCTION: LEGORACERS2 0x4ba930
@@ -343,7 +343,7 @@ int cCamera::CameraOnPole(cMobilePhysics* p_target)
 	pos.m_x += up.m_x * height;
 	pos.m_y += up.m_y * height;
 	pos.m_z += up.m_z * height;
-	FUN_inline_AddTo(pos, *p_target->GetPos());
+	pos += *p_target->GetPos();
 	SetPos(pos);
 	SetRot(*p_target->GetRot());
 	return 1;
@@ -396,7 +396,7 @@ int cCamera::FlyCamera()
 	int backward = input.GetLowButton(1);
 
 	Matrix* matrix = GetMatrix();
-	Vector dir = matrix->FUN_inline_GetColumn(2);
+	Vector dir = matrix->GetColumn(2);
 
 	float speed = 0.0f;
 	if (forward) {

@@ -97,7 +97,7 @@ cMobilePhysics::cMobilePhysics(cObject* p_owner, const sInitMobilePhysics* p_des
 	NextMobileGroup = NextMobileGroup + 1;
 	m_mass = p_desc->m_mass;
 	m_invMass = 1.0f / m_mass;
-	m_invIBody = *(Vector*) &p_desc->m_unitInvIBody;
+	m_invIBody = p_desc->m_unitInvIBody;
 	m_invIBody *= m_invMass;
 	m_pInitDataStore = (sInitMobilePhysics*) p_desc;
 	InitMobilePhysics(p_owner);
@@ -253,12 +253,12 @@ int cMobilePhysics::StandardPreparePhysics()
 	if (m_pParentPhys) {
 		return AttachedPreparePhysics();
 	}
-	m_t.FUN_inline_SetScaled(m_l, PhysicsDampingConst);
-	m_f.FUN_inline_SetScaled(m_p, PhysicsDampingConst);
+	m_t.SetScaled(m_l, PhysicsDampingConst);
+	m_f.SetScaled(m_p, PhysicsDampingConst);
 	m_f.m_y = AccelDueToGravity * m_mass + m_f.m_y;
 	if (m_unk0x0c & 1) {
-		m_t = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-		m_f = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		m_t = MakeVector(0.0f, 0.0f, 0.0f);
+		m_f = MakeVector(0.0f, 0.0f, 0.0f);
 	}
 	return 0;
 }
@@ -312,8 +312,8 @@ int cMobilePhysics::StandardUpdatePhysics()
 	halfSq = halfSq * 0.5f;
 	torqueQuat.Scale(halfSq);
 
-	m_rot.FUN_inline_Add(torqueQuat);
-	m_rot.FUN_inline_Add(spinQuat);
+	m_rot.Add(torqueQuat);
+	m_rot.Add(spinQuat);
 	m_rot.Normalise();
 	m_matrix = m_rot;
 	StoreCurrentInvI();
@@ -338,7 +338,7 @@ void cAtomPhysics::TryToSleep()
 			if (spin < cMobilePhysics::m_DampingMinwSq) {
 				self->m_l *= 0.7f;
 				self->m_w *= 0.5f;
-				Vector zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+				Vector zero = MakeVector(0.0f, 0.0f, 0.0f);
 				self->m_t = zero;
 			}
 		}
@@ -378,7 +378,7 @@ void cAtomPhysics::UnlinkFromParentPhysics(int p_flag)
 		Vector velocity;
 		self->GetOffsetFromParentVelWS(self->m_offsetPos, velocity);
 		float scale = self->m_mass;
-		self->m_p.FUN_inline_SetScaled(velocity, scale);
+		self->m_p.SetScaled(velocity, scale);
 		self->m_l = Vector(0.0f, 0.0f, 0.0f);
 		self->StoreCurrentInvI();
 

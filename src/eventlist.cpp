@@ -318,8 +318,8 @@ void cEventList::KeywordCinematic()
 		}
 	}
 
-	if (FUN_inline_AbsBits(-desc.m_unk0x30.m_x) <= 0.0001f && FUN_inline_AbsBits(-desc.m_unk0x30.m_y) <= 0.0001f
-		&& FUN_inline_AbsBits(-desc.m_unk0x30.m_z) <= 0.0001f) {
+	if (AbsBits(-desc.m_unk0x30.m_x) <= 0.0001f && AbsBits(-desc.m_unk0x30.m_y) <= 0.0001f
+		&& AbsBits(-desc.m_unk0x30.m_z) <= 0.0001f) {
 		desc.m_unk0x30 = desc.m_unk0x24;
 	}
 

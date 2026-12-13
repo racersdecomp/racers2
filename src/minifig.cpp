@@ -216,7 +216,7 @@ void cLegoMiniFig::InitialiseObject()
 
 	m_unk0x60 = 0;
 	ChangeMiniFigMode(m_state);
-	m_unk0x18c = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_unk0x18c = MakeVector(0.0f, 0.0f, 0.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x44f0d0
@@ -470,7 +470,7 @@ void cLegoMiniFig::DoSeatPositionThing(Vector* p_pos)
 	sInitRacerData* entry = &gpRaceData->m_racerData[m_unk0x5c->m_unk0x58];
 	Vector pos = entry->m_seatPos;
 	Vector off;
-	off.FUN_inline_Set(0.0f, 0.2f, -0.1f);
+	off.Set(0.0f, 0.2f, -0.1f);
 	pos += off;
 	Matrix matrix;
 	matrix = rot;
@@ -829,7 +829,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 	Matrix matrix;
 	matrix = rot;
 	Vector dir;
-	dir.FUN_inline_Set(matrix.m_m[0][2], 0.0f, matrix.m_m[2][2]);
+	dir.Set(matrix.m_m[0][2], 0.0f, matrix.m_m[2][2]);
 	if (dir.m_x == 0.0f && dir.m_z == 0.0f) {
 		dir.m_z = 1.0f;
 	}
@@ -842,8 +842,8 @@ void cLegoMiniFig::ModeInitOnFoot()
 	up.m_y = 20000.0f;
 	up.m_z = 0.0f;
 	m_unk0x64->SetExternalForce(up);
-	m_unk0x64->GetVel() = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_unk0x64->m_p = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_unk0x64->GetVel() = MakeVector(0.0f, 0.0f, 0.0f);
+	m_unk0x64->m_p = MakeVector(0.0f, 0.0f, 0.0f);
 	FUN_004b9850(m_unk0x64->GetCollisionObject());
 }
 
@@ -937,7 +937,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 			Matrix matrix;
 			matrix = m_unk0x64->m_pRenderObject->m_rot;
 			Vector dir;
-			dir.FUN_inline_Set(matrix.m_m[0][1], matrix.m_m[1][1], matrix.m_m[2][1]);
+			dir.Set(matrix.m_m[0][1], matrix.m_m[1][1], matrix.m_m[2][1]);
 			if (dir.m_y > 0.25f) {
 				Vector pos = m_unk0x18c;
 				pos.m_y += 0.2f;

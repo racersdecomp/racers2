@@ -158,7 +158,7 @@ public:
 	Matrix m_invI;                // 0xd8 world inverse inertia tensor
 	Vector m_f;                    // 0xfc force
 	Vector m_t;                   // 0x108 torque
-	Vector m_invIBody;                   // 0x114 inverse inertia (body frame diagonal)
+	MatDiag m_invIBody;                  // 0x114 inverse inertia (body frame diagonal)
 	float m_mass;                   // 0x120 mass
 	float m_invMass;                   // 0x124 1 / mass
 	void CheckIfObjectCanSleepNow(); // PS2, unreferenced (no PC code) (hdr29)

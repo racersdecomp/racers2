@@ -318,7 +318,7 @@ void cCircularThing::Update(float p_time)
 			}
 
 			float diff = m_target - m_angle;
-			float away = FUN_inline_AbsBits(diff);
+			float away = AbsBits(diff);
 			if (away > g_pi) {
 				away = (g_pi + g_pi) - away;
 			}
@@ -326,7 +326,7 @@ void cCircularThing::Update(float p_time)
 			int moving = away > 0.01f;
 			if (moving) {
 				float step = g_unk0x55e650 * p_time;
-				if (away < FUN_inline_AbsBits(step)) {
+				if (away < AbsBits(step)) {
 					m_angle = m_target;
 				}
 				else {

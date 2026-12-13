@@ -15,33 +15,6 @@
 // "Camera (4)" on load.
 
 
-// Probably an inline setter of the real Vector: the values pass through the FPU (fld / fstp).
-inline void FUN_inline_Set(Vector& p_v, float p_x, float p_y, float p_z)
-{
-	p_v.m_x = p_x;
-	p_v.m_y = p_y;
-	p_v.m_z = p_z;
-}
-
-// Stand-ins for the vector operators the original evidently used (temporaries returned by value).
-inline Vector FUN_inline_Mul(const Vector& p_v, float p_f)
-{
-	return Vector(p_v.m_x * p_f, p_v.m_y * p_f, p_v.m_z * p_f);
-}
-
-inline Vector FUN_inline_Add(const Vector& p_a, const Vector& p_b)
-{
-	return Vector(p_a.m_x + p_b.m_x, p_a.m_y + p_b.m_y, p_a.m_z + p_b.m_z);
-}
-
-inline Vector& FUN_inline_AddTo(Vector& p_a, const Vector& p_b)
-{
-	p_a.m_x += p_b.m_x;
-	p_a.m_y += p_b.m_y;
-	p_a.m_z += p_b.m_z;
-	return p_a;
-}
-
 struct sQuatC : public Quaternion {
 	sQuatC(float p_x, float p_y, float p_z, float p_w)
 	{

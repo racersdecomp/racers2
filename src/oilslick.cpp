@@ -194,8 +194,8 @@ int cWeaponOilslick::DropASplat()
 		w.m_z = 0.0f;
 	}
 
-	u.FUN_inline_Cross(w, n);
-	w.FUN_inline_Cross(n, u);
+	u.Cross(w, n);
+	w.Cross(n, u);
 	w *= cWeaponOilslick::m_SplatSize;
 	u *= cWeaponOilslick::m_SplatSize;
 	m_quad.m_v[3].m_pos = w;

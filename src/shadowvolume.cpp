@@ -59,8 +59,8 @@ inline int GetGroupCount(cModel* p_model, int p_type)
 // Whether two points coincide (each component within 0.0001).
 inline int VectorsCoincide(const Vector& p_a, const Vector& p_b)
 {
-	return FUN_inline_AbsBits(p_a.m_x - p_b.m_x) <= 0.0001f && FUN_inline_AbsBits(p_a.m_y - p_b.m_y) <= 0.0001f
-		&& FUN_inline_AbsBits(p_a.m_z - p_b.m_z) <= 0.0001f;
+	return AbsBits(p_a.m_x - p_b.m_x) <= 0.0001f && AbsBits(p_a.m_y - p_b.m_y) <= 0.0001f
+		&& AbsBits(p_a.m_z - p_b.m_z) <= 0.0001f;
 }
 
 // Builds the shadow data of the model (the edge list with the face normals) from the triangles of
@@ -157,7 +157,7 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 								a -= *v1;
 								Vector b = *v1;
 								b -= *v2;
-								faces[numFaces].m_normal.FUN_inline_Cross(a, b);
+								faces[numFaces].m_normal.Cross(a, b);
 								faces[numFaces].m_normal.Normalise();
 								faces[numFaces].m_flag = 1;
 								numFaces++;
@@ -610,7 +610,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 		Matrix objectMatrix;
 		matrix = p_inst.m_rot;
 		Vector up;
-		up.FUN_inline_Set(matrix.FUN_inline_Get(1), matrix.FUN_inline_Get(4), matrix.FUN_inline_Get(7));
+		up.Set(matrix.Get(1), matrix.Get(4), matrix.Get(7));
 		Vector pos = p_inst.m_pos;
 		float upY;
 		if ((upY = up.Dot(Vector(0.0f, 1.0f, 0.0f))) >= 0.5f) {
@@ -625,12 +625,12 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 			}
 
 			ScaleColour((unsigned char*) &colour, alpha);
-			fwd.m_x = matrix.FUN_inline_Get(2);
+			fwd.m_x = matrix.Get(2);
 			fwd.m_y = 0;
-			fwd.m_z = matrix.FUN_inline_Get(8);
+			fwd.m_z = matrix.Get(8);
 			fwd.Normalise();
 			Vector side;
-			side.FUN_inline_Cross(fwd, FUN_inline_Vec3(0.0f, 1.0f, 0.0f));
+			side.Cross(fwd, MakeVector(0.0f, 1.0f, 0.0f));
 			Vector corners[4];
 			shadow->GetCorners(corners);
 			// original: the reciprocals reuse up's slots (orig stores up.m_x / up.m_z to ebp-0x84 / ebp-0x7c and the two
@@ -663,7 +663,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 				botY = pos.m_y - radius;
 			}
 
-			ox.FUN_inline_Set(0, 0, 0);
+			ox.Set(0, 0, 0);
 			q = ox;
 			vb->SetDirectAccess(1);
 			ib->SetDirectAccess(1);
@@ -797,7 +797,7 @@ void sShadowInfo::SetDimensions(sModelBounds& p_bounds, float p_a, float p_b)
 	// Width and length hold the half extents until they are scaled (PS2 store order).
 	m_width = (max.m_x - min.m_x) * 0.5f;
 	m_length = (max.m_z - min.m_z) * 0.5f;
-	*(Vector*) &m_offset = FUN_inline_Vec3(m_width + min.m_x, 0, m_length + min.m_z);
+	*(Vector*) &m_offset = MakeVector(m_width + min.m_x, 0, m_length + min.m_z);
 	m_width *= p_a;
 	m_length *= p_b;
 }

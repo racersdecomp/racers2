@@ -21,26 +21,13 @@ struct sVec3Zero : public Vector {
 	}
 };
 
-// Cross product helper 0x4d5be0 (this = a x b), defined in occlusion.cpp.
-struct sVec3Cross : public Vector {
-	sVec3Cross* FUN_004d5be0(const Vector* p_a, const Vector* p_b);
-};
-
 // The unit's inline vector helpers. The cross product by value stores z, x, y; the dot product sums
-// ((z + y) + x); FUN_inline_Cross is the inline twin of 0x4d5be0 (which the original calls once its
-// inline budget is spent).
+// ((z + y) + x). op65: the in-place cross is Vector::Cross (out-of-line copy 0x4d5be0); the by-value cross clears
+// its result first and the dot's sum is not Vector::Dot's, so no Vector member reproduces these two (open).
 struct sImpulseVec : public Vector {
 	float FUN_inline_Dot(const Vector& p_other) const
 	{
 		return (m_z * p_other.m_z + m_y * p_other.m_y) + m_x * p_other.m_x;
-	}
-	void FUN_inline_Cross(const Vector* p_a, const Vector* p_b)
-	{
-		float x = p_a->m_y * p_b->m_z - p_a->m_z * p_b->m_y;
-		float y = p_a->m_z * p_b->m_x - p_a->m_x * p_b->m_z;
-		m_z = p_a->m_x * p_b->m_y - p_a->m_y * p_b->m_x;
-		m_x = x;
-		m_y = y;
 	}
 };
 
@@ -88,7 +75,7 @@ void FUN_004fc050(sUnk0x4fc050Body* p_body, sUnk0x4fc050Contact* p_contact)
 		float k = t / (CrossZxy(u, c->m_unk0x00).FUN_inline_Dot(c->m_unk0x0c) + p_body->m_unk0x08);
 		*lin = c->m_unk0x0c;
 		p_body->m_unk0x14 *= k;
-		((sImpulseVec*) ang)->FUN_inline_Cross(&c->m_unk0x00, lin);
+		ang->Cross(c->m_unk0x00, *lin);
 	}
 }
 
@@ -135,10 +122,10 @@ void FUN_004fc1f0(sUnk0x4fc050Body* p_a, sUnk0x4fc050Body* p_b, sUnk0x4fc050Cont
 		Vector j = c->m_unk0x0c;
 		j *= k;
 		*linA = j;
-		((sImpulseVec*) angA)->FUN_inline_Cross(&c->m_unk0x00, &j);
+		angA->Cross(c->m_unk0x00, j);
 		*linB -= j;
-		sVec3Cross rj;
-		rj.FUN_004d5be0(rb, &j);
+		Vector rj;
+		rj.Cross(*rb, j);
 		*angB -= rj;
 	}
 }

@@ -1090,8 +1090,8 @@ void cDisplay::CreateBumpMapDirections(cRenderGroup& p_group)
 	binormal = (Vector*) faces + p_group.m_numFaces;
 	Vector* out = (Vector*) p_group.m_pBumpData;
 	for (n = 0; n < p_group.m_numVertices; n++) {
-		t = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-		b = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		t = MakeVector(0.0f, 0.0f, 0.0f);
+		b = MakeVector(0.0f, 0.0f, 0.0f);
 		unsigned short* faceIndex = indices->m_vertexIndices;
 		for (unsigned int f = 0; f < p_group.m_numFaces; f++) {
 			for (int corner = 3; corner != 0; corner--) {
@@ -1141,9 +1141,9 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 		cBGRA colour;
 		int count = source->GetNumVertices();
 		Matrix world;
-		world.FUN_inline_SetColumn(0, m_transforms.m_matrices[1].m_m[0], m_transforms.m_matrices[1].m_m[1], m_transforms.m_matrices[1].m_m[2]);
-		world.FUN_inline_SetColumn(1, m_transforms.m_matrices[1].m_m[4], m_transforms.m_matrices[1].m_m[5], m_transforms.m_matrices[1].m_m[6]);
-		world.FUN_inline_SetColumn(2, m_transforms.m_matrices[1].m_m[8], m_transforms.m_matrices[1].m_m[9], m_transforms.m_matrices[1].m_m[10]);
+		world.SetColumn(0, m_transforms.m_matrices[1].m_m[0], m_transforms.m_matrices[1].m_m[1], m_transforms.m_matrices[1].m_m[2]);
+		world.SetColumn(1, m_transforms.m_matrices[1].m_m[4], m_transforms.m_matrices[1].m_m[5], m_transforms.m_matrices[1].m_m[6]);
+		world.SetColumn(2, m_transforms.m_matrices[1].m_m[8], m_transforms.m_matrices[1].m_m[9], m_transforms.m_matrices[1].m_m[10]);
 		Vector dir;
 		dir.m_x = (float) sin(g_unk0x67bd60);
 		dir.m_y = 1.0f;
@@ -1195,15 +1195,15 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 		Matrix world;
 		if (stage != 0) {
 			set = stage->m_coordIndex & 0xf;
-			world.FUN_inline_SetColumn(0, m_transforms.m_matrices[1].m_m[0], m_transforms.m_matrices[1].m_m[4], m_transforms.m_matrices[1].m_m[8]);
-			world.FUN_inline_SetColumn(1, m_transforms.m_matrices[1].m_m[1], m_transforms.m_matrices[1].m_m[5], m_transforms.m_matrices[1].m_m[9]);
-			world.FUN_inline_SetColumn(2, m_transforms.m_matrices[1].m_m[2], m_transforms.m_matrices[1].m_m[6], m_transforms.m_matrices[1].m_m[10]);
+			world.SetColumn(0, m_transforms.m_matrices[1].m_m[0], m_transforms.m_matrices[1].m_m[4], m_transforms.m_matrices[1].m_m[8]);
+			world.SetColumn(1, m_transforms.m_matrices[1].m_m[1], m_transforms.m_matrices[1].m_m[5], m_transforms.m_matrices[1].m_m[9]);
+			world.SetColumn(2, m_transforms.m_matrices[1].m_m[2], m_transforms.m_matrices[1].m_m[6], m_transforms.m_matrices[1].m_m[10]);
 		}
 		else {
 			set = 0xf;
-			world.FUN_inline_SetColumn(0, m_transforms.m_matrices[1].m_m[0], m_transforms.m_matrices[1].m_m[4], m_transforms.m_matrices[1].m_m[8]);
-			world.FUN_inline_SetColumn(1, m_transforms.m_matrices[1].m_m[1], m_transforms.m_matrices[1].m_m[5], m_transforms.m_matrices[1].m_m[9]);
-			world.FUN_inline_SetColumn(2, m_transforms.m_matrices[1].m_m[2], m_transforms.m_matrices[1].m_m[6], m_transforms.m_matrices[1].m_m[10]);
+			world.SetColumn(0, m_transforms.m_matrices[1].m_m[0], m_transforms.m_matrices[1].m_m[4], m_transforms.m_matrices[1].m_m[8]);
+			world.SetColumn(1, m_transforms.m_matrices[1].m_m[1], m_transforms.m_matrices[1].m_m[5], m_transforms.m_matrices[1].m_m[9]);
+			world.SetColumn(2, m_transforms.m_matrices[1].m_m[2], m_transforms.m_matrices[1].m_m[6], m_transforms.m_matrices[1].m_m[10]);
 		}
 		cVertexBuffer* source = p_call->m_pVertexBuffer;
 		if (baseSet == 0xf || set == 0xf || vectors == 0) {

@@ -10,7 +10,7 @@
 // FUNCTION: LEGORACERS2 0x479bc0
 int sSkidQuad::SetQuad(cRenderGroup* p_mesh)
 {
-	Vector edge = FUN_inline_Vec3(m_pos[3].m_x - m_pos[0].m_x, m_pos[3].m_y - m_pos[0].m_y, m_pos[3].m_z - m_pos[0].m_z);
+	Vector edge = MakeVector(m_pos[3].m_x - m_pos[0].m_x, m_pos[3].m_y - m_pos[0].m_y, m_pos[3].m_z - m_pos[0].m_z);
 	if (edge.GetLengthSquared() < 0.0001f) {
 		return 0;
 	}
@@ -80,12 +80,12 @@ int cWheelTrack::CalculateDirections(const Vector& p_pos, const Vector& p_dir, V
 cWheelTrack::cWheelTrack()
 {
 	m_width = 0.0f;
-	m_a = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_b = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_a = MakeVector(0.0f, 0.0f, 0.0f);
+	m_b = MakeVector(0.0f, 0.0f, 0.0f);
 	m_color = sSkidColor(0, 0, 0, 0);
-	m_last = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	Side = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	Dir = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_last = MakeVector(0.0f, 0.0f, 0.0f);
+	Side = MakeVector(0.0f, 0.0f, 0.0f);
+	Dir = MakeVector(0.0f, 0.0f, 0.0f);
 	m_active = 0;
 	m_index = 0;
 	m_age = 0.0f;
@@ -99,9 +99,9 @@ void cWheelTrack::Open(float p_width, const Vector* p_pos, int p_unused, const s
 	m_b = *p_pos;
 	m_color = *p_color;
 	m_last = *p_pos;
-	Side = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	Side = MakeVector(0.0f, 0.0f, 0.0f);
 	m_active = 1;
-	Dir = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	Dir = MakeVector(0.0f, 0.0f, 0.0f);
 	m_index = p_skid->GetNewQuadIndex();
 }
 
@@ -155,11 +155,11 @@ int cWheelTrack::GenerateStrip(sSkidQuad& p_quad, const Vector& p_pos, const Vec
 void cWheelTrack::Close()
 {
 	m_width = 0.0f;
-	m_a = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_b = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_last = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	Side = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	Dir = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_a = MakeVector(0.0f, 0.0f, 0.0f);
+	m_b = MakeVector(0.0f, 0.0f, 0.0f);
+	m_last = MakeVector(0.0f, 0.0f, 0.0f);
+	Side = MakeVector(0.0f, 0.0f, 0.0f);
+	Dir = MakeVector(0.0f, 0.0f, 0.0f);
 	m_color = sSkidColor(0, 0, 0, 0);
 	m_active = 0;
 	m_index = 0;

@@ -103,7 +103,7 @@ void cEffectSparkles::StartSparkle(Vector& p_pos)
 			node->m_transparency = tAdditiveColour;
 			node->GetPosition() = p_pos;
 			node->m_maxSize = 0.1f;
-			node->GetVelocity() = FUN_inline_Vec3(0.0f, 0.01f, 0.0f);
+			node->GetVelocity() = MakeVector(0.0f, 0.01f, 0.0f);
 			node->m_xSize = 0.2f;
 			node->m_ySize = 0.2f;
 			sVec2 uv0(0.0f, 1.0f);

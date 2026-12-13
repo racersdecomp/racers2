@@ -358,14 +358,14 @@ int cWorldRain::Update()
 		Matrix m = *FUN_inline_BodyOf(m_owner)->GetMatrix();
 
 		if (m_speed > 0.005f) {
-			if (m.FUN_inline_GetColumn(2).Dot(delta) > 0.0f) {
+			if (m.GetColumn(2).Dot(delta) > 0.0f) {
 				float r = gRandom()->FUN_inline_RandNext() - 1.0f;
 				if (r > 1.0f - (m_speed < 1.0f ? m_speed : 1.0f) * 0.5f) {
 					spawn = 1;
 				}
 			}
 		}
-		else if (m.FUN_inline_GetColumn(2).Dot(m_vel) < 0.0f &&
+		else if (m.GetColumn(2).Dot(m_vel) < 0.0f &&
 				 gRandom()->FUN_inline_RandNext() - 1.0f > 0.95f) {
 			spawn = 1;
 		}
@@ -493,7 +493,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 {
 	Matrix* matrix = FUN_inline_BodyOf(m_owner)->GetMatrix();
 	Vector fwd;
-	fwd.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+	fwd.Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	fwd.m_x *= 10.0f;
 	fwd.m_y *= 10.0f;
 	fwd.m_z *= 10.0f;

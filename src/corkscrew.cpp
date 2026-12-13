@@ -286,8 +286,8 @@ void cWeaponCorkScrew::UseWeapon()
 	mat = *m_unk0x190->GetOrientation();
 	// rt7, REAL BUG: the original reads columns 1 and 2 (mat + 4 / + 0x10 / + 0x1c and + 8 / + 0x14 / + 0x20);
 	// we read columns 0 and 1 (the demo's first divergence on Mars, frame 6544)
-	m_unk0x1ac.FUN_inline_Set(mat.m_m[0][1], mat.m_m[1][1], mat.m_m[2][1]);
-	m_unk0x1c4.FUN_inline_Set(mat.m_m[0][2], mat.m_m[1][2], mat.m_m[2][2]);
+	m_unk0x1ac.Set(mat.m_m[0][1], mat.m_m[1][1], mat.m_m[2][1]);
+	m_unk0x1c4.Set(mat.m_m[0][2], mat.m_m[1][2], mat.m_m[2][2]);
 	m_unk0x1c4 *= 1500.0f;
 
 	// The kart's velocity, scaled, becomes ours.
@@ -451,11 +451,11 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 
 		Vector col(mat.m_m[0][2], mat.m_m[1][2], mat.m_m[2][2]);
 		Vector side;
-		side.FUN_inline_Cross(*dir, col);
+		side.Cross(*dir, col);
 		side.Normalise();
 
 		Vector up;
-		up.FUN_inline_Cross(side, *dir);
+		up.Cross(side, *dir);
 		FUN_inline_CorkColumn(mat, 0, side.m_x, side.m_y, side.m_z);
 		FUN_inline_CorkColumn(mat, 1, dir->m_x, dir->m_y, dir->m_z);
 		FUN_inline_CorkColumn(mat, 2, up.m_x, up.m_y, up.m_z);
@@ -666,7 +666,7 @@ int cWeaponCorkScrew::PreparePhysics()
 			target -= m_pos;
 			target.Normalise();
 
-			m_unk0x20c.FUN_inline_SetScaled(target, m_unk0x1e8);
+			m_unk0x20c.SetScaled(target, m_unk0x1e8);
 
 			Vector trail = *((cMobilePhysics*) ((char*) m_unk0x208 + 0x58))->GetPos();
 			trail.AddScaled(*(Vector*) ((char*) m_unk0x208 + 0x194), -hit.m_unk0x24);

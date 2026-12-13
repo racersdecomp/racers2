@@ -150,7 +150,7 @@ int cLeagueTracks::Update(int& p_out, const sMenuInput& p_input)
 			}
 			sPoint2 pos;
 			cursor->GetCursorPosition(*((sVec2*) &pos));
-			if (FUN_inline_AbsBits(m_mouse.m_x - pos.m_x) > 0.0001f || FUN_inline_AbsBits(m_mouse.m_y - pos.m_y) > 0.0001f) {
+			if (AbsBits(m_mouse.m_x - pos.m_x) > 0.0001f || AbsBits(m_mouse.m_y - pos.m_y) > 0.0001f) {
 				if (m_hover != -1) {
 					sel = m_hover;
 				}
@@ -365,7 +365,7 @@ void cLeagueTracks::GetMouseActiveOption(int& p_row, const cMouseControl* p_curs
 // FUNCTION: LEGORACERS2 0x417450
 void cLeagueTracks::SetNewPosition(const sVec2& p_pos)
 {
-	if (FUN_inline_AbsBits(m_pos.m_x - p_pos.m_x) <= 0.0001f && FUN_inline_AbsBits(m_pos.m_y - p_pos.m_y) <= 0.0001f) {
+	if (AbsBits(m_pos.m_x - p_pos.m_x) <= 0.0001f && AbsBits(m_pos.m_y - p_pos.m_y) <= 0.0001f) {
 		return;
 	}
 	float halfValue = m_unk0xb4 * 0.5f;

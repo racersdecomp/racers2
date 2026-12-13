@@ -629,7 +629,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 			dir.m_z = -dir.m_z;
 		}
 		Vector cross;
-		cross.FUN_inline_Cross(up, dir);
+		cross.Cross(up, dir);
 		if (cross.GetLengthSquared() < 0.001f) {
 			cross = Vector(0.0f, 1.0f, 0.0f);
 		}
@@ -776,14 +776,14 @@ void cCarAIObject::UpdateDesiredPathOffset()
 
 		Matrix* matrix = m_car->GetMatrix();
 		Vector right;
-		right.m_x = matrix->FUN_inline_Get(2);
-		right.m_y = matrix->FUN_inline_Get(5);
-		right.m_z = matrix->FUN_inline_Get(8);
+		right.m_x = matrix->Get(2);
+		right.m_y = matrix->Get(5);
+		right.m_z = matrix->Get(8);
 		matrix = m_car->GetMatrix();
 		Vector up;
-		up.m_x = matrix->FUN_inline_Get(1);
-		up.m_y = matrix->FUN_inline_Get(4);
-		up.m_z = matrix->FUN_inline_Get(7);
+		up.m_x = matrix->Get(1);
+		up.m_y = matrix->Get(4);
+		up.m_z = matrix->Get(7);
 		for (int i = 0; i < m_nearCount && !found; i++) {
 			if (IsCar(m_near[i].m_body->m_owner) && m_near[i].m_dist < g_unk0x56f7c8) {
 				Vector toOther = *m_near[i].m_body->GetPos();
@@ -828,7 +828,7 @@ void cCarAIObject::Recovering()
 				Matrix* matrix = m_car->GetMatrix();
 				Vector out;
 				((cAISupervisor*) m_supervisor)->GetAverageCurve((cAISection**) &m_section, &m_quad, *m_car->GetPos(), m_unk0x2b0, out, 0,
-										FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]));
+										MakeVector(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]));
 				float rest;
 				out.m_x *= (rest = 1.0f - t);
 				out.m_y *= rest;
@@ -853,7 +853,7 @@ void cCarAIObject::Following(float p_time)
 	target->m_y = target->m_y - position->m_y;
 	target->m_z = target->m_z - position->m_z;
 	if (m_dir.GetLengthSquared() < 0.001f) {
-		*target = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+		*target = MakeVector(0.0f, 0.0f, 1.0f);
 	}
 	float len = target->Normalise();
 	if (len > m_unk0x2c4 || m_unk0x304 != 0) {
@@ -1009,7 +1009,7 @@ int cCarAIObject::DoObstacleAvoid()
 	axis.m_x = 0.0f;
 	axis.m_y = 1.0f;
 	axis.m_z = 0.0f;
-	side.FUN_inline_Cross(axis, position);
+	side.Cross(axis, position);
 	if (side.GetLengthSquared() < 0.001f) {
 		side = Vector(0.0f, 1.0f, 0.0f);
 	}
@@ -1185,7 +1185,7 @@ int cCarAIObject::DoPowerupCollect()
 		}
 		{
 		Vector side;
-		side.FUN_inline_Cross(Vector(0.0f, 1.0f, 0.0f), t);
+		side.Cross(Vector(0.0f, 1.0f, 0.0f), t);
 		t = side;
 	}
 		float zz = t.m_z * t.m_z;
@@ -1289,7 +1289,7 @@ void cCarAIObject::PinkMe()
 	float radius = m_car->cObject::m_radius;
 	// PS2: the distance test goes through Vector::DistanceSquared (its local d shares the frame slot of the
 	// block's d below), the block is `Vector d = position; d -= pos;` (one vector op per line).
-	float lenSq = position.FUN_inline_DistanceSquared(*m_car->GetPos());
+	float lenSq = position.DistanceSquared(*m_car->GetPos());
 	if (radius < 100.0f && lenSq < radius * radius) {
 		Vector d = position;
 		d -= *m_car->GetPos();
@@ -1615,13 +1615,13 @@ void cCarAIObject::StandardProjectileUsage()
 	Vector unit; // one variable for both fallback directions (they share a frame slot in the original)
 	Vector up;
 	Matrix* matrix = m_car->GetMatrix();
-	forward.m_x = matrix->FUN_inline_Get(2);
-	forward.m_y = matrix->FUN_inline_Get(5);
-	forward.m_z = matrix->FUN_inline_Get(8);
+	forward.m_x = matrix->Get(2);
+	forward.m_y = matrix->Get(5);
+	forward.m_z = matrix->Get(8);
 	matrix = m_car->GetMatrix();
-	up.m_x = matrix->FUN_inline_Get(1);
-	up.m_y = matrix->FUN_inline_Get(4);
-	up.m_z = matrix->FUN_inline_Get(7);
+	up.m_x = matrix->Get(1);
+	up.m_y = matrix->Get(4);
+	up.m_z = matrix->Get(7);
 
 	// The live cars in front of this one.
 	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
@@ -1642,12 +1642,12 @@ void cCarAIObject::StandardProjectileUsage()
 
 	if (count != 0) {
 		matrix = m_car->GetMatrix();
-		forward.m_x = matrix->FUN_inline_Get(2);
-		forward.m_y = matrix->FUN_inline_Get(5);
-		forward.m_z = matrix->FUN_inline_Get(8);
+		forward.m_x = matrix->Get(2);
+		forward.m_y = matrix->Get(5);
+		forward.m_z = matrix->Get(8);
 		forward.m_y = 0.0f;
 		if (forward.m_x * forward.m_x + forward.m_z * forward.m_z < 0.001f) {
-			unit.FUN_inline_Set(0.0f, 0.0f, 1.0f);
+			unit.Set(0.0f, 0.0f, 1.0f);
 			forward = unit;
 		}
 		else {
@@ -1659,7 +1659,7 @@ void cCarAIObject::StandardProjectileUsage()
 			Vector toOther = *others[i]->GetPos();
 			toOther -= *m_car->GetPos();
 			if (toOther.m_x * toOther.m_x + (toOther.m_y * toOther.m_y + toOther.m_z * toOther.m_z) < 0.001f) {
-				unit.FUN_inline_Set(0.0f, 0.0f, 1.0f);
+				unit.Set(0.0f, 0.0f, 1.0f);
 				toOther = unit;
 			}
 			else {
@@ -1737,7 +1737,7 @@ void cCarAIObject::DoMoveToPoint(float p_time)
 	position.m_y = 0.0f;
 	*target -= position;
 	if (m_dir.GetLengthSquared() < 0.001f) {
-		*target = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+		*target = MakeVector(0.0f, 0.0f, 1.0f);
 	}
 	float dist = target->Normalise();
 	m_input.SetBit0(1);

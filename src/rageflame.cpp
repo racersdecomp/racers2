@@ -516,7 +516,7 @@ int cEffectFlameTrails::IsFlameVertical(Vector p_dir)
 	if (lenSq > 0.0001f) {
 		float inv = 1.0f / sqrtf(lenSq);
 		p_dir *= inv;
-		if (FUN_inline_AbsBits(p_dir.Dot(Vector(0.0f, 1.0f, 0.0f))) > 0.75f) {
+		if (AbsBits(p_dir.Dot(Vector(0.0f, 1.0f, 0.0f))) > 0.75f) {
 			return 1;
 		}
 	}
@@ -534,7 +534,7 @@ void cEffectFlameTrails::UpdateFlamePoint(Vector& p_dir, sRageFlameTrail* p_trai
 		float inv = 1.0f / point->m_dist;
 		delta *= inv;
 		Vector* dir = &point->m_dir;
-		dir->FUN_inline_Cross(delta, Vector(0.0f, 1.0f, 0.0f));
+		dir->Cross(delta, Vector(0.0f, 1.0f, 0.0f));
 		point->m_dir.m_y = 0.0f;
 		*dir *= dir->GetLength() * cEffectFlameTrails::m_SegWidth;
 		if (p_trail->m_count == 2) {

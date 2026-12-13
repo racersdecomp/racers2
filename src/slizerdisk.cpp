@@ -186,8 +186,8 @@ void cWeaponSlizer::UseWeapon()
 void cWeaponSlizer::Launch()
 {
 	Matrix* kartMat = m_unk0x190->GetCurrentMobile()->GetMatrix();
-	m_unk0x1a4 = kartMat->FUN_inline_GetColumn(2);
-	m_unk0x1b0 = kartMat->FUN_inline_GetColumn(1);
+	m_unk0x1a4 = kartMat->GetColumn(2);
+	m_unk0x1b0 = kartMat->GetColumn(1);
 	m_vel = m_unk0x1a4;
 	float angle = GetLaunchRotation();
 	if (angle != 0.0f) {
@@ -276,7 +276,7 @@ void cWeaponSlizer::DeactivateWeapon()
 {
 	Vector* ownerPos = m_unk0x190->GetPosition();
 	Vector* pos = GetPos();
-	if (pos->FUN_inline_DistanceSquared(*ownerPos) < 1000000.0f) {
+	if (pos->DistanceSquared(*ownerPos) < 1000000.0f) {
 		Vector* at = &FUN_inline_MobileBody()->m_pos;
 		gTheGameManager.m_pEffectsManager->m_pExplosionManager->InitiateFireball(*at, 1.0f);
 		cBGRA colour;
@@ -332,10 +332,10 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		w.Normalise();
 		Matrix mat;
 		Vector side;
-		side.FUN_inline_Cross(w, *dir);
-		mat.FUN_inline_SetColumn(0, w);
-		mat.FUN_inline_SetColumn(1, *dir);
-		mat.FUN_inline_SetColumn(2, side);
+		side.Cross(w, *dir);
+		mat.SetColumn(0, w);
+		mat.SetColumn(1, *dir);
+		mat.SetColumn(2, side);
 		Quaternion rot;
 		rot = mat;
 		cMobilePhysics* body = (cMobilePhysics*) ((char*) this + 0x58);
@@ -537,10 +537,10 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 	Matrix mat;
 	mat = m_rot;
 	Vector up;
-	up.FUN_inline_Set(mat.m_m[0][1], mat.m_m[1][1], mat.m_m[2][1]);
+	up.Set(mat.m_m[0][1], mat.m_m[1][1], mat.m_m[2][1]);
 	if (node) {
 		Vector fwd;
-		fwd.FUN_inline_Set(mat.m_m[0][2], mat.m_m[1][2], mat.m_m[2][2]);
+		fwd.Set(mat.m_m[0][2], mat.m_m[1][2], mat.m_m[2][2]);
 		Vector pos = m_pos;
 		node->m_userInts[3] = 1;
 		pos.m_y -= 0.5f;
@@ -699,7 +699,7 @@ int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 				Matrix rot;
 				rot = inv;
 				dir *= rot;
-				float dist = FUN_inline_AbsBits(dir.m_y);
+				float dist = AbsBits(dir.m_y);
 				if (m_unk0x138 > dist) {
 					m_unk0x138 = dist;
 					Vector* n = &m_unk0x12c;
@@ -743,7 +743,7 @@ void cWeaponSensor::SetSensorPosition(const Vector& p_pos, const Vector& p_dir, 
 {
 	Vector up(0.0f, 1.0f, 0.0f);
 	Vector side;
-	side.FUN_inline_Cross(p_vel, up); // vel x up: the pooled 0.0 the original subtracts (X14 / L3n)
+	side.Cross(p_vel, up); // vel x up: the pooled 0.0 the original subtracts (X14 / L3n)
 	side.Normalise();
 	float facing = VDOT(p_dir, side); // PS2 operand order
 	m_unk0x194 = p_dir;

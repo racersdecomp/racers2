@@ -913,11 +913,11 @@ void cAISupervisor::FindWhereIAm(cAISection** p_section, int* p_quad, const Vect
 {
 	cAISection* section = *p_section;
 	int quad = *p_quad;
-	float bestDistSq = p_pos.FUN_inline_DistanceSquared(section->m_quads[quad].m_pos);
+	float bestDistSq = p_pos.DistanceSquared(section->m_quads[quad].m_pos);
 	for (int i = 0; i < m_count; i++) {
 		cAISection* candidate = m_sections[i];
 		for (int j = 0; j < 8; j++) {
-			float distSq = p_pos.FUN_inline_DistanceSquared(candidate->m_quads[j].m_pos);
+			float distSq = p_pos.DistanceSquared(candidate->m_quads[j].m_pos);
 			if (distSq < bestDistSq) {
 				bestDistSq = distSq;
 				quad = j;
@@ -1109,9 +1109,9 @@ void cAIObject::PerceiveEnvironment()
 
 	Matrix* matrix = m_car->GetMatrix();
 	Vector forward;
-	forward.m_x = matrix->FUN_inline_Get(2);
-	forward.m_y = matrix->FUN_inline_Get(5);
-	forward.m_z = matrix->FUN_inline_Get(8);
+	forward.m_x = matrix->Get(2);
+	forward.m_y = matrix->Get(5);
+	forward.m_z = matrix->Get(8);
 	if (forward.m_x == 0.0f && forward.m_z == 0.0f) {
 		forward = Vector(0.0f, 0.0f, 1.0f);
 	}

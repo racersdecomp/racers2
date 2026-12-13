@@ -53,7 +53,7 @@ cCinematicCamera::cCinematicCamera(sObjectDesc* p_desc)
 	Matrix matrix;
 	const Quaternion& rot = p_desc->m_placement.m_rot; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	matrix = rot;
-	m_unk0x64.FUN_inline_Set(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
+	m_unk0x64.Set(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
 	const Vector& pos = p_desc->m_placement.m_pos; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	m_unk0x58 = pos;
 	m_unk0x70 = pos;

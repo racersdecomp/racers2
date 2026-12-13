@@ -1101,7 +1101,7 @@ int cYesNo::Update(int& p_changed, const sEdgeControlData& p_input)
 		}
 		sPoint2 mouse;
 		cursor->GetCursorPosition(mouse);
-		if (FUN_inline_AbsBits(m_mouse.m_x - mouse.m_x) > 0.0001f || FUN_inline_AbsBits(m_mouse.m_y - mouse.m_y) > 0.0001f) {
+		if (AbsBits(m_mouse.m_x - mouse.m_x) > 0.0001f || AbsBits(m_mouse.m_y - mouse.m_y) > 0.0001f) {
 			if (*hover != -1) {
 				m_selected = *hover;
 			}

@@ -228,9 +228,9 @@ void Matrix::CreateReorientationMatrix(const Vector& p_a, const Vector& p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4a52c0
-Matrix& Matrix::TransposedDiagMatMul(const Vector& p_v, const Matrix& p_m)
+Matrix& Matrix::TransposedDiagMatMul(const MatDiag& p_d, const Matrix& p_m)
 {
-	const float* v = &p_v.m_x;
+	const float* v = p_d.m_diag;
 	for (int i = 0; i < 3; i++) {
 		float s = v[i];
 		m_m[i][0] = s * p_m.m_m[0][i];
@@ -298,7 +298,7 @@ Quaternion& Quaternion::operator*=(const Quaternion& p_other)
 	a *= m_w;
 	b *= p_other.m_w;
 	m_w = (p_other.m_w * m_w) - ((m_x * p_other.m_x) + (m_y * p_other.m_y) + (m_z * p_other.m_z));
-	FUN_inline_Cross(*this, p_other);
+	Cross(*this, p_other);
 	*this += a;
 	*this += b;
 	return *this;
@@ -402,14 +402,14 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 
 	if (p_flag) {
 		Vector up = p_up;
-		p_up.FUN_inline_Cross(p_dir, up);
+		p_up.Cross(p_dir, up);
 		len = p_up.GetLength();
 		if (len == 0.0f) {
 			return;
 		}
 		p_up /= len;
 
-		side.FUN_inline_Cross(p_up, p_dir);
+		side.Cross(p_up, p_dir);
 		len = side.GetLength();
 		if (len == 0.0f) {
 			return;
@@ -419,7 +419,7 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 		side.m_z = side.m_z * len;
 	}
 	else {
-		side.FUN_inline_Cross(p_up, p_dir);
+		side.Cross(p_up, p_dir);
 		len = side.GetLength();
 		if (len == 0.0f) {
 			return;
@@ -428,7 +428,7 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 		side.m_y = side.m_y * len;
 		side.m_z = side.m_z * len;
 
-		p_up.FUN_inline_Cross(p_dir, side);
+		p_up.Cross(p_dir, side);
 		len = p_up.GetLength();
 		if (len == 0.0f) {
 			return;
@@ -437,9 +437,9 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 	}
 
 	Matrix m;
-	m.FUN_inline_SetColumn(0, side.m_x, side.m_y, side.m_z);
-	m.FUN_inline_SetColumn(1, p_up.m_x, p_up.m_y, p_up.m_z);
-	m.FUN_inline_SetColumn(2, p_dir.m_x, p_dir.m_y, p_dir.m_z);
+	m.SetColumn(0, side.m_x, side.m_y, side.m_z);
+	m.SetColumn(1, p_up.m_x, p_up.m_y, p_up.m_z);
+	m.SetColumn(2, p_dir.m_x, p_dir.m_y, p_dir.m_z);
 	*this = m;
 }
 
@@ -454,17 +454,17 @@ void Quaternion::CreateReorientationQuat(const Vector& p_a, const Vector& p_b)
 
 	if (d < -0.999f) {
 		// a and b are opposite: any axis perpendicular to a will do
-		axis.FUN_inline_Cross(FUN_inline_Vec3(0.0f, 1.0f, 0.0f), p_a);
+		axis.Cross(MakeVector(0.0f, 1.0f, 0.0f), p_a);
 		if (axis.GetLengthSquared() < 0.001f) {
-			axis.FUN_inline_Cross(FUN_inline_Vec3(1.0f, 0.0f, 0.0f), p_a);
+			axis.Cross(MakeVector(1.0f, 0.0f, 0.0f), p_a);
 		}
 	}
 	else {
-		axis.FUN_inline_Cross(p_a, p_b);
+		axis.Cross(p_a, p_b);
 	}
 
 	if (s < 0.00001f) {
-		axis = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		axis = MakeVector(0.0f, 0.0f, 0.0f);
 	}
 	else {
 		axis.Normalise();

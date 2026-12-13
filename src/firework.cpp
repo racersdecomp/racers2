@@ -153,7 +153,7 @@ void cFireWork::SetNextTrailParticle(Vector p_pos)
 		node->GetPosition() = p_pos;
 		node->m_userInts[1] = 1;
 		node->m_userFloats[2] = 0.15f;
-		node->GetVelocity() = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		node->GetVelocity() = MakeVector(0.0f, 0.0f, 0.0f);
 	}
 }
 

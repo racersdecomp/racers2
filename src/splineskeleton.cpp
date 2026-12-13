@@ -166,7 +166,7 @@ int cSplineSkeleton::UpdateObject(float p_time)
 		delta *= 1.0f / p_time;
 		velocity = delta;
 		m_target->m_w = Vector(0.0f, 0.0f, 0.0f);
-		m_target->m_l.FUN_inline_SetScaled(m_target->GetVel(), m_target->m_mass);
+		m_target->m_l.SetScaled(m_target->GetVel(), m_target->m_mass);
 		m_target->m_p = Vector(0.0f, 0.0f, 0.0f);
 	}
 

@@ -202,11 +202,11 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 			cMobilePhysics* b = (cMobilePhysics*) c->m_shapeB;
 
 			// velocity of the contact point on a, minus that on b
-			c->m_unk0x30.FUN_inline_Cross(a->m_w, c->m_unk0x00);
+			c->m_unk0x30.Cross(a->m_w, c->m_unk0x00);
 			c->m_unk0x30 += a->GetVel();
 			if (b->IsMobile(0)) {
 				Vector vb;
-				vb.FUN_inline_Cross(b->m_w, c->m_unk0x3c);
+				vb.Cross(b->m_w, c->m_unk0x3c);
 				vb += b->GetVel();
 				c->m_unk0x30 -= vb;
 			}

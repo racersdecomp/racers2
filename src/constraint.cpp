@@ -76,7 +76,7 @@ void cPassiveForceObject::ApplyForce(int p_reverse)
 				body->m_unk0xfc += impulse;
 				Vector offset = m_ends[i].m_unk0x1c;
 				Vector torque;
-				torque.FUN_inline_Cross(offset, impulse);
+				torque.Cross(offset, impulse);
 				body->m_unk0x108 += torque;
 			}
 		}

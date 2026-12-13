@@ -1513,7 +1513,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 	((cCamera*) m_ptrs2[0])->PointAtThereFromHere(a, b, TopDownCameraUpDir);
 
 	Vector orbit;
-	orbit.FUN_inline_Set((float) cos(m_unk0x27b0) * g_unk0x532924, 0.0f, sinf(m_unk0x27b0) * g_unk0x532924);
+	orbit.Set((float) cos(m_unk0x27b0) * g_unk0x532924, 0.0f, sinf(m_unk0x27b0) * g_unk0x532924);
 	orbit.m_x += ThreeDCameraCircleCentre.m_x;
 	orbit.m_y += ThreeDCameraCircleCentre.m_y;
 	orbit.m_z += ThreeDCameraCircleCentre.m_z;

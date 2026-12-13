@@ -9,7 +9,7 @@
 
 // The quad set-up is an inline member (author-model helper: one named operation; the body written straight
 // into the constructor scores 74.63 against 83.84, cr8). The original inlines the normal's Set and calls its
-// `*=` and every corner operator after it: the column reads go through Matrix::FUN_inline_Get per element (the
+// `*=` and every corner operator after it: the column reads go through Matrix::Get per element (the
 // original's ~40 extra IL; pad4 replaced the 4 INLINE-PADs that stood in for them; notes/workers/hdm2.md, sva9.md, cr8.md,
 // pad4.md). notes/vc6_inlining.md.
 
@@ -34,15 +34,15 @@ inline void cReverbGateway::InitQuad(sObjectDesc* p_desc)
 	m = p_desc->m_placement.m_rot;
 
 	Vector c0;
-	c0.FUN_inline_Set(m.FUN_inline_Get(0), m.FUN_inline_Get(3), m.FUN_inline_Get(6));
+	c0.Set(m.Get(0), m.Get(3), m.Get(6));
 	float halfWidth = p_desc->m_placement.m_coF * 0.5f;
 	c0 *= halfWidth;
 	Vector c1;
-	c1.FUN_inline_Set(m.FUN_inline_Get(1), m.FUN_inline_Get(4), m.FUN_inline_Get(7));
+	c1.Set(m.Get(1), m.Get(4), m.Get(7));
 	float halfHeight = p_desc->m_placement.m_coR * 0.5f;
 	c1 *= halfHeight;
 
-	m_normal.FUN_inline_Set(m.FUN_inline_Get(2), m.FUN_inline_Get(5), m.FUN_inline_Get(8));
+	m_normal.Set(m.Get(2), m.Get(5), m.Get(8));
 	m_normal *= -1.0f;
 
 	m_corners[0] = m_pos;
@@ -179,7 +179,7 @@ int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, con
 						a -= q;
 						b = *cur;
 						b -= q;
-						cross.FUN_inline_Cross(a, b);
+						cross.Cross(a, b);
 						float side = cross.Dot(m_normal);
 						if (side < 0.0f) {
 							return 0;

@@ -3,7 +3,7 @@
 
 #include "objectlist.h"
 
-// FUN_inline_Vec3: maths.h.
+// MakeVector: maths.h.
 
 // Spline follower created by cCinematicCamera::SetSpline (0x30 bytes; its methods are the unit
 // at 0x45daf0, w/g15 cinespline.cpp). The name is unknown.

@@ -72,7 +72,7 @@ void cMaterialPoint::GetWorldVel(Vector& p_out)
 
 	Vector offset = m_unk0x1c;
 	cUnk0x54RigidView* body = m_body;
-	p_out.FUN_inline_Cross(body->m_unk0xcc, offset);
+	p_out.Cross(body->m_unk0xcc, offset);
 	p_out += body->m_unk0xc0;
 }
 
@@ -87,15 +87,15 @@ void cMaterialPoint::CacheAccelVec()
 	cUnk0x54RigidView* body = m_body;
 	Vector offset = m_unk0x1c;
 	Vector centripetal;
-	centripetal.FUN_inline_Cross(body->m_unk0xcc, offset);
-	centripetal.FUN_inline_Cross(body->m_unk0xcc, centripetal);
+	centripetal.Cross(body->m_unk0xcc, offset);
+	centripetal.Cross(body->m_unk0xcc, centripetal);
 	m_unk0x10 = centripetal;
 
 	Vector angularAccel;
-	angularAccel.FUN_inline_Cross(body->m_unk0xb4, body->m_unk0xcc);
+	angularAccel.Cross(body->m_unk0xb4, body->m_unk0xcc);
 	angularAccel *= body->m_unk0xd8;
 	Vector tangential;
-	tangential.FUN_inline_Cross(angularAccel, offset);
+	tangential.Cross(angularAccel, offset);
 	m_unk0x10 += tangential;
 }
 
@@ -120,7 +120,7 @@ void cMaterialPoint::GetWorldAcceleration(Vector& p_out)
 	Vector alpha = body->m_unk0x108;
 	alpha *= body->m_unk0xd8;
 	Vector tangential;
-	tangential.FUN_inline_Cross(alpha, offset);
+	tangential.Cross(alpha, offset);
 	p_out += tangential;
 }
 

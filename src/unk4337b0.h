@@ -1,7 +1,7 @@
 #ifndef UNK4337B0_H
 #define UNK4337B0_H
 
-#include "menulist.h" // FUN_inline_AbsBits
+#include "menulist.h" // AbsBits
 #include "vizshapes.h" // cVizBatch::FUN_00502a10
 
 struct cOverlay;

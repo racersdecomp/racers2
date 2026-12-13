@@ -153,7 +153,7 @@ int cGeyserObject::Update()
 				Vector oldPos = p->GetPosition();
 				Vector& pos = p->GetPosition() += p->GetVelocity(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 				p->GetPosition() = pos;
-				float lenSq = p->GetPosition().FUN_inline_DistanceSquared(oldPos);
+				float lenSq = p->GetPosition().DistanceSquared(oldPos);
 				p->m_xSize = (4.0f - p->m_userFloats[0]) * 0.2857143f;
 				p->m_ySize = sqrtf(lenSq) * 3.0f;
 

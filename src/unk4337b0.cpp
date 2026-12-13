@@ -171,7 +171,7 @@ void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 		}
 		float DeltaSize = DeltaTime * m_rate[i];
 		float diff = m_target[i] - m_level[i];
-		if (FUN_inline_AbsBits(diff) < FUN_inline_AbsBits(DeltaSize)) {
+		if (AbsBits(diff) < AbsBits(DeltaSize)) {
 			m_level[i] = m_target[i];
 		}
 		else {

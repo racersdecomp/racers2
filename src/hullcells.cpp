@@ -23,9 +23,9 @@ sNodeQueue g_unk0x701580;
 // FUNCTION: LEGORACERS2 0x509a90
 int scAABBtree::Intersect(scOBox& p_box, scColl& p_coll)
 {
-	float ex = FUN_inline_AbsBits(p_box.m_axis[0].m_x) * p_box.m_half.m_x + FUN_inline_AbsBits(p_box.m_axis[1].m_x) * p_box.m_half.m_y + FUN_inline_AbsBits(p_box.m_axis[2].m_x) * p_box.m_half.m_z;
-	float ey = FUN_inline_AbsBits(p_box.m_axis[0].m_y) * p_box.m_half.m_x + FUN_inline_AbsBits(p_box.m_axis[1].m_y) * p_box.m_half.m_y + FUN_inline_AbsBits(p_box.m_axis[2].m_y) * p_box.m_half.m_z;
-	float ez = FUN_inline_AbsBits(p_box.m_axis[0].m_z) * p_box.m_half.m_x + FUN_inline_AbsBits(p_box.m_axis[1].m_z) * p_box.m_half.m_y + FUN_inline_AbsBits(p_box.m_axis[2].m_z) * p_box.m_half.m_z;
+	float ex = AbsBits(p_box.m_axis[0].m_x) * p_box.m_half.m_x + AbsBits(p_box.m_axis[1].m_x) * p_box.m_half.m_y + AbsBits(p_box.m_axis[2].m_x) * p_box.m_half.m_z;
+	float ey = AbsBits(p_box.m_axis[0].m_y) * p_box.m_half.m_x + AbsBits(p_box.m_axis[1].m_y) * p_box.m_half.m_y + AbsBits(p_box.m_axis[2].m_y) * p_box.m_half.m_z;
+	float ez = AbsBits(p_box.m_axis[0].m_z) * p_box.m_half.m_x + AbsBits(p_box.m_axis[1].m_z) * p_box.m_half.m_y + AbsBits(p_box.m_axis[2].m_z) * p_box.m_half.m_z;
 
 	Vector hi = p_box.m_centre;
 	Vector lo = p_box.m_centre;
@@ -311,14 +311,6 @@ sNodeEntry* sNodeQueue::FUN_0050a890()
 	return FUN_inline_Advance(this);
 }
 
-// Child cell origin: base + k * offset.
-static inline void HcAddScaled(Vector* p_out, const Vector* p_off, float p_k, const float* p_base)
-{
-	p_out->m_x = p_k * p_off->m_x + p_base[0];
-	p_out->m_y = p_k * p_off->m_y + p_base[1];
-	p_out->m_z = p_k * p_off->m_z + p_base[2];
-}
-
 // Three long axes: the same walk with entries that carry all three coordinates (the child offsets
 // are m_unk0x30, the box corners).
 // FUNCTION: LEGORACERS2 0x50a8b0
@@ -357,7 +349,10 @@ int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_m
 				for (int k = 8; k != 0; k--) {
 					if (hit & bit) {
 						if (both & bit) {
-							HcAddScaled(&out->m_pos, off, factor, pos);
+							// child cell origin: base + k * offset
+							out->m_pos.m_x = factor * off->m_x + pos[0];
+							out->m_pos.m_y = factor * off->m_y + pos[1];
+							out->m_pos.m_z = factor * off->m_z + pos[2];
 							out->m_scale = (unsigned short) scale;
 							out->m_node = *child + e8->m_node;
 							out = FUN_inline_Advance(&g_unk0x6ff540);

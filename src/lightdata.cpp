@@ -284,8 +284,8 @@ void cDisplay::SetupLights(const Vector* p_pos, float p_range, int p_computeDir,
 	}
 
 	if (p_computeDir == 1) {
-		if (FUN_inline_AbsBits(-sum.m_x) <= 0.0001f && FUN_inline_AbsBits(-sum.m_y) <= 0.0001f
-			&& FUN_inline_AbsBits(-sum.m_z) <= 0.0001f) {
+		if (AbsBits(-sum.m_x) <= 0.0001f && AbsBits(-sum.m_y) <= 0.0001f
+			&& AbsBits(-sum.m_z) <= 0.0001f) {
 			fallback.m_x = 0.35f;
 			fallback.m_y = -1.0f;
 			fallback.m_z = 0.35f;

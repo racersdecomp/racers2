@@ -45,7 +45,7 @@ inline void PickReferenceAxis(Vector& p_ref, const Vector& p_dir)
 {
 	p_ref = Vector(0.0f, 0.0f, 1.0f);
 	float z = p_dir.m_z;
-	if (FUN_inline_AbsBits(z) > 0.9f) {
+	if (AbsBits(z) > 0.9f) {
 		p_ref = Vector(0.0f, 1.0f, 0.0f);
 	}
 }
@@ -256,14 +256,14 @@ int cLightningThread::Update()
 	Vector ref;
 	PickReferenceAxis(ref, dir);
 
-	m_unk0x790.FUN_inline_Cross(ref, dir);
+	m_unk0x790.Cross(ref, dir);
 	m_unk0x790.Normalise();
-	m_unk0x79c.FUN_inline_Cross(m_unk0x790, dir);
+	m_unk0x79c.Cross(m_unk0x790, dir);
 	m_unk0x79c.Normalise();
 
-	m_unk0x7d4.FUN_inline_SetColumn(0, m_unk0x790);
-	m_unk0x7d4.FUN_inline_SetColumn(1, dir);
-	m_unk0x7d4.FUN_inline_SetColumn(2, m_unk0x79c);
+	m_unk0x7d4.SetColumn(0, m_unk0x790);
+	m_unk0x7d4.SetColumn(1, dir);
+	m_unk0x7d4.SetColumn(2, m_unk0x79c);
 
 	Vector offset;
 	int phaseIndex = 0;

@@ -52,15 +52,15 @@ void FUN_004f1270(cObject* p_object, Vector* p_x, Vector* p_y, Vector* p_z)
 {
 	if (p_object) {
 		Matrix m = *p_object->m_pPhysicsObject->GetMatrix();
-		p_x->m_x = m.FUN_inline_Get(0);
-		p_x->m_y = m.FUN_inline_Get(3);
-		p_x->m_z = m.FUN_inline_Get(6);
-		p_y->m_x = m.FUN_inline_Get(1);
-		p_y->m_y = m.FUN_inline_Get(4);
-		p_y->m_z = m.FUN_inline_Get(7);
-		p_z->m_x = m.FUN_inline_Get(2);
-		p_z->m_y = m.FUN_inline_Get(5);
-		p_z->m_z = m.FUN_inline_Get(8);
+		p_x->m_x = m.Get(0);
+		p_x->m_y = m.Get(3);
+		p_x->m_z = m.Get(6);
+		p_y->m_x = m.Get(1);
+		p_y->m_y = m.Get(4);
+		p_y->m_z = m.Get(7);
+		p_z->m_x = m.Get(2);
+		p_z->m_y = m.Get(5);
+		p_z->m_z = m.Get(8);
 	}
 }
 

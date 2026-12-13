@@ -365,8 +365,8 @@ void FUN_004d1800(Vector* p_tangent, Vector* p_up)
 {
 	Vector saved = *p_up;
 	Vector c;
-	c.FUN_inline_Cross(*p_tangent, *p_up);
-	p_up->FUN_inline_Cross(c, *p_tangent);
+	c.Cross(*p_tangent, *p_up);
+	p_up->Cross(c, *p_tangent);
 	if (p_up->GetLengthSquared() != 0.0f) {
 		p_up->Normalise();
 	}
@@ -643,9 +643,9 @@ void cSpline::AddVerticesForCrossSection(int& p_cursor, const Vector& p_pos, con
 {
 	Vector t; // one scratch vector for every position, negated normal and uv pair (the original reuses one slot)
 	Vector side;
-		side.FUN_inline_Cross(p_tangent, p_up);
+		side.Cross(p_tangent, p_up);
 	if (side.GetLengthSquared() == 0.0f) {
-		side = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
+		side = MakeVector(0.0f, 1.0f, 0.0f);
 	}
 	else {
 		side.Normalise();
@@ -655,54 +655,54 @@ void cSpline::AddVerticesForCrossSection(int& p_cursor, const Vector& p_pos, con
 	cSourceVertexBuffer source(0xb, 8, 2, 4);
 
 	// Eight vertices: the top side on the left, then the right (position, normal, texture coordinates).
-	t.FUN_inline_Set(side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
+	t.Set(side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
 	source.SetVector(0, t);
 	source.SetNormal(0, p_up);
 	t.m_x = 0.0f;
 	t.m_y = 1.0f;
 	source.SetTextureCoord(0, *(const sVec2*) &t);
-	t.FUN_inline_Set(side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
+	t.Set(side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
 	source.SetVector(1, t);
-	t.FUN_inline_Set(-p_up.m_x, -p_up.m_y, -p_up.m_z);
+	t.Set(-p_up.m_x, -p_up.m_y, -p_up.m_z);
 	source.SetNormal(1, t);
 	t.m_x = 0.89f;
 	t.m_y = 0.88f;
 	source.SetTextureCoord(1, *(const sVec2*) &t);
-	t.FUN_inline_Set(side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
+	t.Set(side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
 	source.SetVector(2, t);
 	source.SetNormal(2, p_up);
 	t.m_x = 0.0f;
 	t.m_y = 0.0f;
 	source.SetTextureCoord(2, *(const sVec2*) &t);
-	t.FUN_inline_Set(side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
+	t.Set(side.m_x + p_pos.m_x, side.m_y + p_pos.m_y, side.m_z + p_pos.m_z);
 	source.SetVector(3, t);
-	t.FUN_inline_Set(-p_up.m_x, -p_up.m_y, -p_up.m_z);
+	t.Set(-p_up.m_x, -p_up.m_y, -p_up.m_z);
 	source.SetNormal(3, t);
 	t.m_x = 0.88f;
 	t.m_y = 0.88f;
 	source.SetTextureCoord(3, *(const sVec2*) &t);
-	t.FUN_inline_Set(p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
+	t.Set(p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
 	source.SetVector(4, t);
 	source.SetNormal(4, p_up);
 	t.m_x = 1.0f;
 	t.m_y = 1.0f;
 	source.SetTextureCoord(4, *(const sVec2*) &t);
-	t.FUN_inline_Set(p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
+	t.Set(p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
 	source.SetVector(5, t);
-	t.FUN_inline_Set(-p_up.m_x, -p_up.m_y, -p_up.m_z);
+	t.Set(-p_up.m_x, -p_up.m_y, -p_up.m_z);
 	source.SetNormal(5, t);
 	t.m_x = 0.89f;
 	t.m_y = 0.89f;
 	source.SetTextureCoord(5, *(const sVec2*) &t);
-	t.FUN_inline_Set(p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
+	t.Set(p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
 	source.SetVector(6, t);
 	source.SetNormal(6, p_up);
 	t.m_x = 1.0f;
 	t.m_y = 0.0f;
 	source.SetTextureCoord(6, *(const sVec2*) &t);
-	t.FUN_inline_Set(p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
+	t.Set(p_pos.m_x - side.m_x, p_pos.m_y - side.m_y, p_pos.m_z - side.m_z);
 	source.SetVector(7, t);
-	t.FUN_inline_Set(-p_up.m_x, -p_up.m_y, -p_up.m_z);
+	t.Set(-p_up.m_x, -p_up.m_y, -p_up.m_z);
 	source.SetNormal(7, t);
 	t.m_x = 0.88f;
 	t.m_y = 0.89f;

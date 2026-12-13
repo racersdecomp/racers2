@@ -74,7 +74,7 @@ sCineEntry::sCineEntry()
 cCinematicOperator::cCinematicOperator() : m_unk0x04(0), m_unk0x08(0)
 {
 	m_unk0x8c = 1.0f;
-	m_unk0xdc.FUN_inline_Set(0, 0, 1.0f);
+	m_unk0xdc.Set(0, 0, 1.0f);
 	m_unk0xe8.m_x = 0;
 	m_unk0xe8.m_y = 0;
 	m_unk0xe8.m_z = 1.0f;
@@ -485,9 +485,9 @@ void cCinematicOperator::UpdateCamTargetPosition(float p_dt)
 // Nonzero when the offset is not (near) zero.
 static inline int CineMoving(const Vector& p_v)
 {
-	if (FUN_inline_AbsBits(-p_v.m_x) <= 0.0001f) {
-		if (FUN_inline_AbsBits(-p_v.m_y) <= 0.0001f) {
-			if (FUN_inline_AbsBits(-p_v.m_z) <= 0.0001f) {
+	if (AbsBits(-p_v.m_x) <= 0.0001f) {
+		if (AbsBits(-p_v.m_y) <= 0.0001f) {
+			if (AbsBits(-p_v.m_z) <= 0.0001f) {
 				return 0;
 			}
 		}

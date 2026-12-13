@@ -184,11 +184,11 @@ int cTerrain2::GetSupportPoint(const Vector& p_pos, Vector& p_a, Vector& p_b)
 	Vector b = verts[2];
 	b -= verts[1];
 	Vector n;
-	n.FUN_inline_Cross(a, b);
+	n.Cross(a, b);
 
 	Vector up(0.0f, 1.0f, 0.0f);
 	float ny = n.Dot(up);
-	if (FUN_inline_AbsBits(ny) < 0.00001f) {
+	if (AbsBits(ny) < 0.00001f) {
 		return 0;
 	}
 

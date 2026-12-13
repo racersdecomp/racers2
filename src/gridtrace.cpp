@@ -33,7 +33,7 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 	Vector edge1 = p_v2;
 	edge1 -= p_v1;
 
-	p_normal.FUN_inline_Cross(edge0, edge1);
+	p_normal.Cross(edge0, edge1);
 	// op59: PS2 RayTriangleIntersect stores lo = start.n directly (no separate start-distance copy); the named copy
 	// and the 3 DOUBLE-PAREN layers on s / lo were window-entry devices (98.90 -> 98.35 without them; open: one
 	// window entry before the plane-test cut, see notes/workers/op59.md)
@@ -49,7 +49,7 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 	bool inPlane = plane >= lo && plane <= hi;
 	if (inPlane) {
 		Vector axis;
-		axis.FUN_inline_Cross(p_dir, edge0);
+		axis.Cross(p_dir, edge0);
 		float s = p_start.Dot(axis);
 		lo = p_v0.Dot(axis);
 		hi = p_v2.Dot(axis);
@@ -58,7 +58,7 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 		}
 
 		if (s >= lo && s <= hi) {
-			axis.FUN_inline_Cross(p_dir, edge1);
+			axis.Cross(p_dir, edge1);
 			s = p_start.Dot(axis);
 			lo = p_v1.Dot(axis);
 			hi = p_v0.Dot(axis);
@@ -69,7 +69,7 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 			if (s >= lo && s <= hi) {
 				Vector edge2 = p_v0;
 				edge2 -= p_v2;
-				axis.FUN_inline_Cross(p_dir, edge2);
+				axis.Cross(p_dir, edge2);
 				s = p_start.Dot(axis);
 				lo = p_v2.Dot(axis);
 				hi = p_v1.Dot(axis);
@@ -80,7 +80,7 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 				if (s >= lo && s <= hi) {
 					float num = plane - p_start.Dot(p_normal);
 					float den = p_dir.Dot(p_normal);
-					if (FUN_inline_AbsBits(den) >= 0.00001f) {
+					if (AbsBits(den) >= 0.00001f) {
 						float f = num / den;
 						p_hit = p_start;
 						((sGridVec3&) p_hit).FUN_004f88c0(f, (const sGridVec3*) &p_dir);
@@ -168,7 +168,7 @@ int Rasterise(float p_x, float p_y, float p_dx, float p_dy, int p_w, int p_h, tG
 int Clip(float* p_x, float* p_y, float* p_dx, float* p_dy, float p_w, float p_h)
 {
 	float dx = *p_dx;
-	if (FUN_inline_AbsBits(dx) > 0.0001f || FUN_inline_AbsBits(*p_dy) > 0.0001f) {
+	if (AbsBits(dx) > 0.0001f || AbsBits(*p_dy) > 0.0001f) {
 		float min0;
 		float max0;
 		float min1;

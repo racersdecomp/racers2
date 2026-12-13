@@ -115,7 +115,7 @@ void cWaterCourse::InitialiseObject()
 		for (i = 0; i < m_desc.m_numPoints; i++) {
 			pathVertices->SetVector(i, *(const Vector*) &m_desc.m_points[i]);
 			Vector normal;
-			normal.FUN_inline_Set(0.0f, 0.0f, -1.0f);
+			normal.Set(0.0f, 0.0f, -1.0f);
 			pathVertices->SetNormal(i, normal);
 			float uv[2];
 			uv[0] = 0.0f;
@@ -194,7 +194,7 @@ void cWaterCourse::InitialiseObject()
 				for (int col = 0; col < m_grid; col++) {
 					vb->SetVector(edges[0]);
 					Vector normal;
-					normal.FUN_inline_Set(0.0f, 1.0f, 0.0f);
+					normal.Set(0.0f, 1.0f, 0.0f);
 					vb->SetNormal(normal);
 					vb->SetNextVertex();
 					edges[0] += delta;
@@ -482,26 +482,21 @@ void cWaterCourse::GetCurveNormal(float p_t, Vector* p_edges)
 		// start of the curve: forward difference
 		GetBezierPoint(m_desc, pts[0], width, p_t);
 		GetBezierPoint(m_desc, pts[1], unused, p_t + 0.01f);
-		dir = pts[1];
-		dir -= pts[0];
+		dir = pts[1] - pts[0];
 	}
 	else if (p_t > 0.99f) {
 		// end of the curve: backward difference
 		GetBezierPoint(m_desc, pts[0], width, p_t);
 		GetBezierPoint(m_desc, pts[1], unused, p_t - 0.01f);
-		dir = pts[0];
-		dir -= pts[1];
+		dir = pts[0] - pts[1];
 	}
 	else {
 		// middle: central difference
 		GetBezierPoint(m_desc, pts[0], width, p_t);
 		GetBezierPoint(m_desc, pts[1], unused, p_t - 0.01f);
 		GetBezierPoint(m_desc, pts[2], unused, p_t + 0.01f);
-		dir = pts[0];
-		dir -= pts[1];
-		Vector ahead = pts[2];
-		ahead -= pts[0];
-		dir += ahead;
+		dir = pts[0] - pts[1];
+		dir += pts[2] - pts[0];
 	}
 
 	dir.Normalise();

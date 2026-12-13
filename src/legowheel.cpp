@@ -50,23 +50,10 @@ struct sWheelContact {
 	cMobilePhysics* m_b;            // 0x2c
 };
 
-// The suspension's own arithmetic (op64, runtime-verified: replacing these with Vector -= and Vector::Dot changes the
-// race from frame 954, rtgate / rt.sh bisect --state -> 0x44b3d0). The difference is returned by value, so its
-// components stay on the FPU unrounded, and the dot sums (x + z) + y: a distinct computation from Vector::Dot.
-// Names UNSURE.
-inline Vector WheelDelta(const Vector& p_a, const Vector& p_b)
-{
-	Vector r;
-	r.m_x = p_a.m_x - p_b.m_x;
-	r.m_y = p_a.m_y - p_b.m_y;
-	r.m_z = p_a.m_z - p_b.m_z;
-	return r;
-}
-
-inline float WheelDot(const Vector& p_a, const Vector& p_b)
-{
-	return ((p_a.m_x * p_b.m_x) + (p_a.m_z * p_b.m_z)) + (p_a.m_y * p_b.m_y);
-}
+// The suspension's dot products sum (x + z) + y (op64, rtgate-verified: Vector::Dot's sum changes the race from
+// frame 954). That is not Vector::Dot's order, so the sums are written out at their sites (plan 12-13 decision 2;
+// op65). The differences are Vector::operator- (by value, unrounded on the FPU; byte-identical to op64's
+// WheelDelta).
 
 // match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
 // sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
@@ -123,7 +110,7 @@ inline void cLegoWheel::FlameTrails(cLegoCar* car, cLegoRacer* params, Vector& g
 			cGeneralMobile* driver = params->GetCurrentMobile();
 			Matrix mat;
 			mat = driver->m_pRenderObject->m_rot;
-			Vector dir = mat.FUN_inline_GetColumn(1);
+			Vector dir = mat.GetColumn(1);
 			if (dir.m_y > 0.25f) {
 				((cEffectFlameTrails*) gTheGameManager.m_pEffectsManager->m_pFlameTrails)->DropTrail(groundPoint, dir, (cAtomPhysics*) (cMobilePhysics*) this, fast);
 			}
@@ -174,7 +161,7 @@ int cLegoWheel::UpdatePhysics()
 	}
 
 	Vector force;
-	force.FUN_inline_Set(0.0f, 0.0f, 0.0f);
+	force.Set(0.0f, 0.0f, 0.0f);
 	cMobilePhysics* body = (cMobilePhysics*) m_parent->m_pPhysicsObject;
 	Matrix* bodyMatrix = body->GetMatrix();
 	Vector axis = m_unk0x204;
@@ -221,7 +208,8 @@ int cLegoWheel::UpdatePhysics()
 	Vector v = p;
 	v += carPos;
 	float limit; // also the friction scale further down: the original reuses one variable (ilsolve merge)
-	float compression = WheelDot(WheelDelta(v, groundPoint), axis);
+	Vector d = v - groundPoint;
+	float compression = ((d.m_x * axis.m_x) + (d.m_z * axis.m_z)) + (d.m_y * axis.m_y);
 	if (compression < 0.0f) {
 		compression = 0.0f;
 	}
@@ -233,18 +221,19 @@ int cLegoWheel::UpdatePhysics()
 	}
 
 	// The velocity of the wheel's point: w x p plus the body's velocity (taken as a copy).
-	v.FUN_inline_Cross(body->FUN_inline_MobileBody()->m_w, p);
+	v.Cross(body->FUN_inline_MobileBody()->m_w, p);
 	Vector vel = body->FUN_inline_MobileBody()->GetVel();
 	v += vel;
 	Vector groundVel;
 	ground->GetWorldVel(groundVel);
 
-	float f = ((compression - m_unk0x228) * m_unk0x220) + (WheelDot(WheelDelta(v, groundVel), axis) * m_unk0x224);
+	Vector dv = v - groundVel;
+	float f = ((compression - m_unk0x228) * m_unk0x220) + ((((dv.m_x * axis.m_x) + (dv.m_z * axis.m_z)) + (dv.m_y * axis.m_y)) * m_unk0x224);
 	if (f > 0.0f) {
 		if (f > g_unk0x531ae0) {
 			f = 25000.0f;
 		}
-		force.FUN_inline_Set(axis.m_x * f, axis.m_y * f, axis.m_z * f);
+		force.Set(axis.m_x * f, axis.m_y * f, axis.m_z * f);
 	}
 	Vector* normal = &m_unk0x240;
 	if (force.Dot(*normal) <= 0.0f) {
@@ -269,7 +258,7 @@ int cLegoWheel::UpdatePhysics()
 	rel *= -1.0f;
 
 	Vector spinAxis;
-	spinAxis.FUN_inline_Cross(m_unk0x210, m_unk0x204);
+	spinAxis.Cross(m_unk0x210, m_unk0x204);
 	spinAxis *= m;
 	float spin = m_unk0x260 * m_unk0x21c;
 	m_unk0x288 = spinAxis;
@@ -283,7 +272,7 @@ int cLegoWheel::UpdatePhysics()
 
 	m_unk0x284 = rel.GetLength();
 	Vector& sideForce = v; // the original keeps the side force in v's slot
-	sideForce.FUN_inline_Set(0.0f, 0.0f, 0.0f);
+	sideForce.Set(0.0f, 0.0f, 0.0f);
 	float torque = 0.0f;
 	slip = rel.GetLength();
 	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x19 (ipad3: 2 of 21 measured surplus, sitehunt --pads; whl1: the real restructure moved the need from 44 to 26 sites here; whl2: base access 25; svw1: force Set + rel += s + MobileBody GetVel/m_w replaced 4; ibud6 / car3 history in notes/workers/whl1.md)
@@ -296,7 +285,7 @@ int cLegoWheel::UpdatePhysics()
 		sideForce.m_x = (limit = limit / slip) * rel.m_x;
 		sideForce.m_y = rel.m_y * limit;
 		sideForce.m_z = rel.m_z * limit;
-		torque = -(WheelDot(sideForce, spinAxis) * m_unk0x21c);
+		torque = -((((sideForce.m_x * spinAxis.m_x) + (sideForce.m_z * spinAxis.m_z)) + (sideForce.m_y * spinAxis.m_y)) * m_unk0x21c);
 	}
 
 	ScaleContact(own);
@@ -635,7 +624,7 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 		base = car->GetBrakeTorqueMagnitude(m_unk0x1fc);
 	}
 
-	float target = base + FUN_inline_AbsBits(m_unk0x260) + 100.0f;
+	float target = base + AbsBits(m_unk0x260) + 100.0f;
 	float speed = m_unk0x260;
 	if (speed < 0.0f) {
 		target = -target;
@@ -681,7 +670,7 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 	m_offsetPos = axis;
 
 	// Rolling rotation about the wheel's local x axis (the axle): (sin, 0, 0, cos).
-	axis.FUN_inline_Set(sinf(angle * 0.5f), 0.0f, 0.0f);
+	axis.Set(sinf(angle * 0.5f), 0.0f, 0.0f);
 	Quaternion spinQuat;
 	*(Vector*) &spinQuat = axis;
 	spinQuat.m_w = cosf(angle * 0.5f);

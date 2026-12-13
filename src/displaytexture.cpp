@@ -1647,7 +1647,7 @@ int cDisplay::CreateNormalMap(const char* p_name, cTGABitmap* p_image)
 			d[1] = (h - down) * 10.0f;
 			float n = 1.0f / (float) sqrt((d[1] * d[1] + d[0] * d[0]) + 1.0f);
 			Vector normal;
-			normal.FUN_inline_Set(-(n * d[0]), n * d[1], n);
+			normal.Set(-(n * d[0]), n * d[1], n);
 			out[2] = FloatToInt(normal.m_x * 127.0f + 128.0f);
 			out[1] = FloatToInt(normal.m_y * 127.0f + 128.0f);
 			out[0] = FloatToInt(normal.m_z * 127.0f + 128.0f);

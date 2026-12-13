@@ -231,7 +231,7 @@ int cCar::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x4c7fd0
 float cCar::GetEngineTorque(float p_a, float p_b)
 {
-	p_b = FUN_inline_AbsBits(p_b);
+	p_b = AbsBits(p_b);
 	if (p_b < 12.0f) {
 		p_b = 12.0f;
 	}

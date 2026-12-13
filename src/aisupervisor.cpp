@@ -260,7 +260,7 @@ void cLegoRacer::InitialiseObject()
 	AF(sAIButtonState, 0xc4) = sAIButtonState(0, 0, 0);
 	AF(sAIAnalogC, 0xb4).FUN_inline_Clear();
 	AF(sAIAnalogC, 0xc8).FUN_inline_Clear();
-	AF(Vector, 0x130) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	AF(Vector, 0x130) = MakeVector(0.0f, 0.0f, 0.0f);
 	(Quaternion&) m_tilt = sAIQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	eGameStateType mode = cGameManager::GetGameState();
 	if (mode == tGSRace) {
@@ -304,7 +304,7 @@ void cLegoRacer::InitialiseObject()
 	}
 	sBrickCreationInfo* brick = setup->m_bricks.GetLastBrick();
 	gTheGameManager.m_pUniqueBlocksManager->FindSeatPosition(brick->m_brick, brick->m_rot, setup->m_seatPos, 0);
-	AF(Vector, 0x180) = FUN_inline_Vec3(0.0f, 200.0f, 0.0f);
+	AF(Vector, 0x180) = MakeVector(0.0f, 200.0f, 0.0f);
 	m_unk0x1c0 = 0;
 	m_unk0x1bc = 1;
 	cLegoRacer::m_CDMutedForFanfare = 0.0f;
@@ -485,13 +485,13 @@ int cLegoRacer::UpdateObject(float p_time)
 			Matrix* matrix = ai->m_car->GetMatrix();
 			int index = ai->m_quad;
 			cAISection* t = *track;
-			Vector forward = FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+			Vector forward = MakeVector(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 			if (forward.Dot(t->m_quads[index].m_dir) < 0.9f) {
 				Vector none;
 				Vector up;
 				// Vector::Set at both (cln1): the 2 inline sites the INLINE-PADs stood for (record 5 calls SetAxis).
-				up.FUN_inline_Set(0.0f, 1.0f, 0.0f);
-				none.FUN_inline_Set(0.0f, 0.0f, 0.0f);
+				up.Set(0.0f, 1.0f, 0.0f);
+				none.Set(0.0f, 0.0f, 0.0f);
 				ai->m_savedPos2 = t->m_quads[index].m_pos;
 				ai->m_savedPos2.m_y = ai->m_savedPos2.m_y + 0.5f;
 				ai->m_savedRot2.CreateLineOfSightOri(t->m_quads[index].m_dir, none, up, 0);
@@ -630,7 +630,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 			p_camera->PointAtThereFromHere(target, position, dir);
 			Matrix* matrix = ((cGeneralMobile*) m_currentMobile)->GetMatrix();
 			Vector right;
-			right.FUN_inline_Set(matrix->m_m[0][0], matrix->m_m[1][0], matrix->m_m[2][0]);
+			right.Set(matrix->m_m[0][0], matrix->m_m[1][0], matrix->m_m[2][0]);
 			raise = (right.m_z * p_distance) * 0.5f;
 			right.m_x = (right.m_x * p_distance) * 0.66666f;
 			if (gpRaceData->m_gameType == tGameTypeSplitScreen) {
@@ -685,9 +685,9 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 	Vector pos = *((cGeneralMobile*) m_currentMobile)->GetPos();
 	Matrix* matrix = ((cGeneralMobile*) m_currentMobile)->GetMatrix();
 	Vector forward;
-	forward.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+	forward.Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	Vector up;
-	up.FUN_inline_Set(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
+	up.Set(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
 	Vector lift;
 	lift.m_x = 0.0f;
 	lift.m_y = 1.0f;
@@ -705,9 +705,9 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 			lift.Normalise();
 		}
 	}
-	if (!(FUN_inline_AbsBits(lift.m_x - forward.m_x) > 0.0001f) && !(FUN_inline_AbsBits(lift.m_y - forward.m_y) > 0.0001f)
-		&& !(FUN_inline_AbsBits(lift.m_z - forward.m_z) > 0.0001f)) {
-		forward = FUN_inline_Vec3(0.0f, 0.0f, -1.0f);
+	if (!(AbsBits(lift.m_x - forward.m_x) > 0.0001f) && !(AbsBits(lift.m_y - forward.m_y) > 0.0001f)
+		&& !(AbsBits(lift.m_z - forward.m_z) > 0.0001f)) {
+		forward = MakeVector(0.0f, 0.0f, -1.0f);
 	}
 	else {
 		AF(Vector, 0x174) = forward;

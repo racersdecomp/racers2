@@ -210,9 +210,9 @@ void cWeaponBloodhound::UseWeapon()
 	cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->GetCurrentMobile();
 	m_vel = kart->GetVel();
 	Matrix* matrix = kart->GetMatrix();
-	m_unk0x1dc.m_x = matrix->FUN_inline_Get(1);
-	m_unk0x1dc.m_y = matrix->FUN_inline_Get(4);
-	m_unk0x1dc.m_z = matrix->FUN_inline_Get(7);
+	m_unk0x1dc.m_x = matrix->Get(1);
+	m_unk0x1dc.m_y = matrix->Get(4);
+	m_unk0x1dc.m_z = matrix->Get(7);
 	float speed = sqrtf(m_vel.GetLengthSquared());
 	m_unk0x4dc = speed;
 	SetRot(*kart->GetRot());
@@ -394,7 +394,7 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 int cWeaponBloodhound::PreparePhysics()
 {
 	if (m_unk0x188 < 3) {
-		m_f = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		m_f = MakeVector(0.0f, 0.0f, 0.0f);
 		return 0;
 	}
 	float drag = cMobilePhysics::PhysicsDampingConst;
@@ -421,10 +421,10 @@ int cWeaponBloodhound::UpdatePhysics()
 			pos->m_x += step * m_unk0x1dc.m_x;
 			pos->m_y += step * m_unk0x1dc.m_y;
 			pos->m_z += step * m_unk0x1dc.m_z;
-			m_f = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-			m_t = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-			m_l = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-			m_w = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+			m_f = MakeVector(0.0f, 0.0f, 0.0f);
+			m_t = MakeVector(0.0f, 0.0f, 0.0f);
+			m_l = MakeVector(0.0f, 0.0f, 0.0f);
+			m_w = MakeVector(0.0f, 0.0f, 0.0f);
 			break;
 		}
 	}
@@ -517,14 +517,6 @@ void cWeaponBloodhound::Render()
 	}
 }
 
-// p_v += p_d + p_d, with the original's grouping ((d + d) + v).
-static inline void BhAddTwice(Vector& p_v, const Vector& p_d)
-{
-	p_v.m_x = (p_d.m_x + p_d.m_x) + p_v.m_x;
-	p_v.m_y = (p_d.m_y + p_d.m_y) + p_v.m_y;
-	p_v.m_z = (p_d.m_z + p_d.m_z) + p_v.m_z;
-}
-
 // FUNCTION: LEGORACERS2 0x482de0
 int cWeaponBloodhound::TrackTarget()
 {
@@ -540,20 +532,20 @@ int cWeaponBloodhound::TrackTarget()
 	}
 
 	Vector dir;
-	dir.FUN_inline_Set(m_matrix.FUN_inline_Get(2), m_matrix.FUN_inline_Get(5), m_matrix.FUN_inline_Get(8));
+	dir.Set(m_matrix.Get(2), m_matrix.Get(5), m_matrix.Get(8));
 	Vector pos = *GetPos();
 	ai->FindNextPoint(&m_unk0x4c4, &m_unk0x4c8, pos, dir, 1, 0, target);
 	sAIQuadRec* node = &m_unk0x4c4->m_quads[m_unk0x4c8];
 	Vector aim = node->m_pos;
 	dir = node->m_dir;
 	Vector cross;
-	cross.FUN_inline_Cross(m_unk0x1dc, dir);
+	cross.Cross(m_unk0x1dc, dir);
 	cross.Normalise();
-	m_unk0x1dc.FUN_inline_Cross(dir, cross);
+	m_unk0x1dc.Cross(dir, cross);
 	m_unk0x1dc.Normalise();
 	// rt6: the original's grouping (race culprit)
-	BhAddTwice(aim, m_unk0x1dc);
-	BhAddTwice(aim, dir);
+	aim.AddScaled(m_unk0x1dc, 2.0f); // op65: was BhAddTwice ((d + d) + v; same bytes, same values)
+	aim.AddScaled(dir, 2.0f);
 	FlyTowardsPoint(aim, 0);
 	if (target != 0) {
 		Vector d = *((cGeneralMobile*) target)->GetPos();
@@ -591,7 +583,7 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector& p_target, int p_mode)
 {
 	float* matrix = (float*) GetMatrix();
 	Vector fwd;
-	fwd.FUN_inline_Set(matrix[2], matrix[5], matrix[8]);
+	fwd.Set(matrix[2], matrix[5], matrix[8]);
 	m_unk0x4d0 = p_target;
 	Vector dir = p_target;
 	Vector* mine = GetPos();
@@ -610,10 +602,10 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector& p_target, int p_mode)
 	if (dot < cosLimit) {
 		// Turn limit: rotate the heading towards the target by the limit angle only.
 		Vector side;
-		side.FUN_inline_Cross(fwd, dir);
+		side.Cross(fwd, dir);
 		side.Normalise();
 		Vector bend;
-		bend.FUN_inline_Cross(side, fwd);
+		bend.Cross(side, fwd);
 		bend.Normalise();
 		fwd *= cosLimit;
 		bend *= sinLimit;
