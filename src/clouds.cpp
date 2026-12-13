@@ -69,7 +69,7 @@ void cClouds::InitialiseObject()
 			Vector vel(dist * sine, 0.0f, dist * cosine);
 			float halfWidth = RAND_RANGE(minW, w);
 			cloud->m_halfWidth = halfWidth;
-			cloud->m_halfHeight = RAND_RANGE(minH, h);
+			cloud->m_halfHeight = FUN_inline_NonCriticalRange(minH, h);
 			cloud->m_pos = Vector(FUN_inline_NonCriticalRange(-m_desc.m_extent, m_desc.m_extent),
 				m_desc.m_heights[layer],
 				FUN_inline_NonCriticalRange(-m_desc.m_extent, m_desc.m_extent));
@@ -88,14 +88,15 @@ void cClouds::InitialiseObject()
 			verts[3].m_color = white;
 			int tex = (i & 1) ? m_tex0 : m_tex1;
 			mesh->m_texture = tex;
-			verts[0].m_uv[0].m_x = 0.0f;
-			verts[1].m_uv[0].m_x = 1.0f;
-			verts[2].m_uv[0].m_x = 0.0f;
-			verts[3].m_uv[0].m_x = 1.0f;
-			verts[0].m_uv[0].m_y = 0.0f;
-			verts[1].m_uv[0].m_y = 0.0f;
-			verts[2].m_uv[0].m_y = 1.0f;
-			verts[3].m_uv[0].m_y = 1.0f;
+			float u0 = 0.0f, u1 = 1.0f, v0 = 0.0f, v1 = 1.0f; // UNSURE: named UV rect; also sets the RNG operand order
+			verts[0].m_uv[0].m_x = u0;
+			verts[1].m_uv[0].m_x = u1;
+			verts[2].m_uv[0].m_x = u0;
+			verts[3].m_uv[0].m_x = u1;
+			verts[0].m_uv[0].m_y = v0;
+			verts[1].m_uv[0].m_y = v0;
+			verts[2].m_uv[0].m_y = v1;
+			verts[3].m_uv[0].m_y = v1;
 		}
 	}
 }
