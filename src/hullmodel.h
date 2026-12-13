@@ -81,7 +81,6 @@ struct sTriCell {
 	int m_unk0x10;                 // 0x10 capacity
 	int m_unk0x14;                 // 0x14
 };
-extern sTriCell TriList;
 void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell); // as sTriCell::InsertSortedArray, the count is the first word
 
 // One entry of the node queues the hull cell search walks: a node offset into the packed tree, the
@@ -179,8 +178,8 @@ struct scAABBtree {
 	scAABBtree()
 	{
 		sVec3Zero zero;
-		m_unk0x24 = zero;
-		m_unk0x18 = zero;
+		Vector& min = m_unk0x18; // UNSURE-REF: reference local reproduces original order; author intent unverified
+		m_unk0x24 = min = zero;
 		for (int i = 0; i < 4; i++) {
 			float* corner = m_unk0xb4[i];
 			corner[0] = 0;
@@ -188,6 +187,7 @@ struct scAABBtree {
 		}
 		Reset();
 	}
+	static sTriCell TriList; // PS2 scAABBtree::TriList (.bss, 24 bytes): the triangle ids a query collects
 	char* Read(char* p_base);
 	void GetSubdivisionInfo();
 	~scAABBtree(); // 0x508ec0: Delete, then the member ~scMesh

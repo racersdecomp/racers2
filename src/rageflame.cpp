@@ -423,6 +423,9 @@ void cEffectFlameTrails::StartANewTrail(Vector& p_pos, Vector& p_dir, cAtomPhysi
 			return;
 		}
 
+		// UNSURE: the named z (read before the length, used in the scale below) keeps the inline length's y/z
+		// load order (one more fp-pseudo entry, rule Q25).
+		float z = delta.m_z;
 		float len = delta.GetLength();
 		if (len > cEffectFlameTrails::m_MaxSectionLength) {
 			// The scale is assigned inside its first use (res1, rule FP-A1): the inline operator*= at the same spot
@@ -430,7 +433,7 @@ void cEffectFlameTrails::StartANewTrail(Vector& p_pos, Vector& p_dir, cAtomPhysi
 			float scale;
 			delta.m_x *= (scale = cEffectFlameTrails::m_MaxSectionLength / len);
 			delta.m_y *= scale;
-			delta.m_z *= scale;
+			delta.m_z = z * scale;
 			delta += last->m_pos;
 			point->m_pos = delta;
 			point->m_dist = cEffectFlameTrails::m_MaxSectionLength;

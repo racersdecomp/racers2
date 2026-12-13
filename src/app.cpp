@@ -27,6 +27,10 @@
 #include "objectfactory.h"
 #include "vizshapes.h"
 
+// TEMP-HEADER-PAD: 1 symbol; the file-context tie (G10) of cLegoWorld::InitialiseObject 0x49ae80 (100 at +1..13 after
+// the includes since hsolve3 landed the real image.h / cinematicmanager.h / hullmodel.h declarations; tools/header_pads.tsv)
+extern int g_tempAppPad0;
+
 // 0x49a5f0, 0x49a600: dynamic initialiser for maths.h's DOUBLE_PI (compiler-generated).
 
 // GLOBAL: LEGORACERS2 0x549780

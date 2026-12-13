@@ -87,7 +87,7 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 		unsigned short& fb = m_flagBits;
 		fb = (fb & 0xfe00) ^ 0x100;
 		m_palette = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0x400, "Palette Data TGA::LoadFile");
-		m_data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(FUN_inline_DataSize(), "BitMap Data TGA::LoadFile");
+		m_data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(GetRequiredMemory(0), "BitMap Data TGA::LoadFile");
 		file.Read(m_palette, (m_flagBits & 0x1ff) * (header.m_mapEntrySize >> 3), 1);
 		remaining -= (m_flagBits & 0x1ff) * (header.m_mapEntrySize >> 3);
 		switch (header.m_mapEntrySize) {
@@ -123,19 +123,18 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 			}
 			break;
 		}
-		file.Read(GetMipMapData(0), min(remaining, FUN_inline_DataSize()), 1);
+		file.Read(GetMipMapData(0), min(remaining, GetRequiredMemory(0)), 1);
 	}
 	else {
 		m_flagBits &= 0xfe00;
 		m_kind = 1;
 		m_palette = 0;
-		data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(FUN_inline_DataSize(4), "BitMap Data TGA::LoadFile");
+		data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(GetRequiredMemory(4), "BitMap Data TGA::LoadFile");
 		m_data = data;
 		if (header.m_bpp == 0x20) {
 			m_flags.m_bit11 = 1;
 		}
-		int bytes = m_bpp >> 3;
-		file.Read(GetMipMapData(0), min(remaining, FUN_inline_DataSize(bytes)), 1);
+		file.Read(GetMipMapData(0), min(remaining, GetRequiredMemory(0)), 1);
 	}
 	return 1;
 }
@@ -221,7 +220,7 @@ int cTGABitmap::LoadHeader(const char* p_name)
 				file.Write(m_palette + i * 4, header.m_mapEntrySize >> 3);
 			}
 		}
-		file.Write(GetMipMapData(0), FUN_inline_DataSize());
+		file.Write(GetMipMapData(0), GetRequiredMemory(0));
 		return 1;
 	}
 	return 0;

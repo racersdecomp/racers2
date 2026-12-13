@@ -184,6 +184,14 @@ static inline int FindFitAndPos(cBrickManager* p_mgr, int p_brick, int p_rot, sB
 	return fit;
 }
 
+// Per-axis difference of two grid cells.
+static inline void FUN_inline_CellDelta(const sBrickCell& p_a, const sBrickCell& p_b, int& p_x, int& p_y, int& p_z)
+{
+	p_x = p_a.m_x - p_b.m_x;
+	p_y = p_a.m_y - p_b.m_y;
+	p_z = p_a.m_z - p_b.m_z;
+}
+
 // Moves or rotates the brick being held by one step according to the controller.
 // FUNCTION: LEGORACERS2 0x401490
 void cBrickManager::Update(float p_time, sBrickInput& p_input)
@@ -233,18 +241,17 @@ void cBrickManager::Update(float p_time, sBrickInput& p_input)
 		}
 	}
 
-	int curZ = cur.m_z;
 	int turned = m_currentBrick->m_unk0xd0 + rot;
 	if (turned >= 4) {
 		turned -= 4;
 	}
 
 	int result = 2;
-	if (FindBestGridPos(m_currentBrick->m_unk0xcc, turned, cand, 0) >= 2) {
+	int kind = m_currentBrick->m_unk0xcc;
+	if (FindBestGridPos(kind, turned, cand, 0) >= 2) {
 		// the requested step becomes the step actually taken (one variable per meaning, A3)
-		dx = cand.m_x - cur.m_x;
-		int dy = cand.m_y - cur.m_y;
-		dz = cand.m_z - curZ;
+		int dy;
+		FUN_inline_CellDelta(cand, cur, dx, dy, dz);
 		MoveSelectedBrick(dx, dy, dz);
 		if (rot != 0) {
 			result = 1;

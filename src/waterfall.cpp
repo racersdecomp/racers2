@@ -293,7 +293,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 				point->m_pos.m_x = offset.m_x + point->m_pos.m_x;
 				point->m_pos.m_y = offset.m_y + point->m_pos.m_y;
 				point->m_pos.m_z = offset.m_z + point->m_pos.m_z;
-				point->m_dist = 0.0f;
+				points[i].m_dist = 0.0f;
 				if (0 < i) {
 					Vector p = point->m_pos;
 					p -= point[-1].m_pos;
@@ -895,11 +895,11 @@ int cSteamPoint::UpdateObject(float p_time)
 				if (node) {
 					Vector pos = m_desc.m_pos;
 					cRandom* random = cRandom::GetRandomWrapper();
-					float twoPi = g_pi + g_pi;
+					float twoPi = (((g_pi + g_pi))); // DOUBLE-PAREN (SUMWALK temp count)
 					float angle = random->m_float1.rand() * twoPi;
 					cRandom* random2 = cRandom::GetRandomWrapper();
 					float radius = m_desc.m_unk0x60;
-					float distance = random2->m_float1.rand() * radius;
+					float distance = (random2->m_float1.rand() * radius); // DOUBLE-PAREN
 					node->m_texture = cTextureRect(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 					pos.m_x = sinf(angle) * distance + pos.m_x;
 					pos.m_z = cosf(angle) * distance + pos.m_z;

@@ -116,6 +116,7 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, wchar_t* p_name, int p_wrap
 		int rows = (length + 9) / 10;
 		m_rows = rows;
 		j = length / rows;
+		i = j & 1;		// i reused as the odd-row flag (the frame slot and the early `and` need it, 100)
 		int acc = 0;
 		int row;
 		int remainder = length - rows * j;
@@ -126,7 +127,7 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, wchar_t* p_name, int p_wrap
 
 		for (row = 0; row < 4; row++) {
 			pos.m_x = startX;
-			if (j & 1) {
+			if (i) {
 				pos.m_x = g_unk0x5619e8.m_x * 0.5f + startX;
 			}
 			length = 0;		// length reused as this row's letter count (shared in the original, res5)

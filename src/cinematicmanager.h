@@ -97,6 +97,7 @@ struct cCinematicOperator {
 	static const Vector WORLD_RIGHT_VECTOR;
 	static const Vector WORLD_UP_VECTOR;
 	static cCinematicCamera* m_pNULLCam; // UNSURE type: pointee not recorded
+	static const float INV_INTERPOLATE_TIME; // PS2 (dead on PC: SetZoom uses a literal; UNSURE type: a float by its use)
 	void InitShotNULL(); // PS2 name (no PC body; return type not attested)
 	cCinematicOperator();  // 0x45c6b0
 	~cCinematicOperator(); // 0x479030

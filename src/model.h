@@ -819,12 +819,7 @@ public:
 	{
 		for (int i = 0; i < m_numGroups; i++) {
 			if (m_groups[i].m_type == p_type) {
-				sModelGroup* group = &m_groups[i];
-				if (group != 0) {
-					return group;
-				}
-
-				break;
+				return &m_groups[i];
 			}
 		}
 

@@ -184,8 +184,9 @@ void cHUD::InitialiseObject()
 	sVec2 size = *FUN_inline_HudPos(m_manager, 7);
 	size.m_x *= 0.2f;
 	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 6);
-	desc.m_rect[1].m_x += size.m_x;
-	desc.m_rect[1].m_y += size.m_y;
+	sVec2& max = desc.m_rect[1]; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	max.m_x += size.m_x;
+	max.m_y += size.m_y;
 	desc.m_texture = *table->FUN_inline_Entry(21);
 	desc.m_transparency = 7;
 	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
@@ -1317,11 +1318,12 @@ void cHUD::UpdateCPArrow(float p_time)
 		else {
 			limit = 0.65f;
 			// match-only: named fields + accumulator chain (X16/FX-N1)
+			float vx = view.m_x;
 			float dy = delta.m_y;
 			float dz = delta.m_z;
 			alignment = dz * view.m_z;
 			alignment += dy * view.m_y;
-			alignment += view.m_x * delta.m_x;
+			alignment += vx * delta.m_x;
 		}
 		if (alignment < limit) {
 			wanted = 0;
@@ -1368,8 +1370,9 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		else {
 			arrowPos *= camMatrix;
+			float cy = camPos.m_y;
 			arrowPos.m_x = camPos.m_x + arrowPos.m_x;
-			arrowPos.m_y = camPos.m_y + arrowPos.m_y;
+			arrowPos.m_y = cy + arrowPos.m_y;
 		}
 		arrowPos.m_z = camPos.m_z + arrowPos.m_z;
 
@@ -1439,7 +1442,8 @@ void cHUD::UpdateCPArrow(float p_time)
 		else {
 			FUN_inline_ChaseOffset(&view, gpRaceData->m_splitMode);
 			view *= camMatrix;
-			view.m_x = view.m_x + camPos.m_x;
+			float vx0 = view.m_x;
+			view.m_x = camPos.m_x + vx0;
 			view.m_y = camPos.m_y + view.m_y;
 			view.m_z = camPos.m_z + view.m_z;
 		}

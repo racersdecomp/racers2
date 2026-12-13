@@ -842,25 +842,24 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 			if (gpRaceData->m_unk0x08 == 4) {
 				id = (gpRaceData->m_unk0x10 != 1) + 0xad;
 			} else {
-				int base;
 				switch (gpRaceData->m_unk0x0c) {
 				case 1:
-					base = 0x8d;
+					id = 0x8d;
 					break;
 				case 2:
-					base = 0x97;
+					id = 0x97;
 					break;
 				case 3:
-					base = 0x9c;
+					id = 0x9c;
 					break;
 				case 4:
-					base = 0xa1;
+					id = 0xa1;
 					break;
 				default:
-					base = 0x92;
+					id = 0x92;
 					break;
 				}
-				id = base - 1 + gpRaceData->m_unk0x10;
+				id += gpRaceData->m_unk0x10 - 1;
 				if (gpRaceData->m_unk0x08 != 5) {
 					int value = ((int*) gpGameData)[gpRaceData->m_unk0x10 + (gpRaceData->m_unk0x0c + 2) * 5];
 					digits[0] = (char) (value / 10 % 10 + '0');

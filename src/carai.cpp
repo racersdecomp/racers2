@@ -176,7 +176,8 @@ void cCarAIObject::ResetObject()
 	}
 	// Store order follows PS2 cCarAIObject::ResetObject; VC6 hoists the constant stores itself.
 	float f = k_unk0x5320a0 * 0.5f;
-	m_unk0x254 = f * FUN_inline_AIGame()->m_unk0x20 + f;
+	float scaled = f * FUN_inline_AIGame()->m_unk0x20; // named: c2 folds f * x + f into (x + 1) * f
+	m_unk0x254 = scaled + f;
 	m_unk0x2c8 = 0;
 	m_unk0x2c0 = 10000.0f;
 	m_dir = Vector(0.0f, 0.0f, 1.0f);
