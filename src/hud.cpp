@@ -33,6 +33,7 @@
 #include "soundmanager.h"
 #include "aisupervisor.h"
 #include "gameflow.h"
+#include "vec2.h"
 
 
 // 0x42dd50 / 0x42dd60: DOUBLE_PI initialiser from maths.h. The other compiler-generated initialiser
@@ -1863,7 +1864,7 @@ void cHUD::UpdateStealWeaponIcons()
 			int show = 0;
 			cOverlay* sprite = m_sprites[26 + i];
 			cLegoWeapon* player;
-			sHudScreenPos pos;
+			sVec2 pos;
 			float distance;
 			if (!hide && (player = table->DoesRacerHaveAWeapon((cObject*) car)) != 0 && player->m_unk0x184 == 3) {
 				cObject* body = car->GetCurrentMobile();
@@ -1902,7 +1903,7 @@ void cHUD::UpdateTarget()
 	if (player) {
 		cLegoRacer* car;
 		if (player->GetWeaponTarget(car)) {
-			sHudScreenPos pos;
+			sVec2 pos;
 			float distance;
 			cObject* target = car->GetCurrentMobile();
 			if (CalcScreenPosOfObject(target, *((sVec2*) &pos), distance)) {

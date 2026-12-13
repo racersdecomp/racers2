@@ -26,18 +26,6 @@ class cTextString;
 // ---------------------------------------------------------------------------
 
 // Two floats without a constructor (members that the descriptions fill from sVec2 temporaries).
-struct sUnkFloat2 {
-	sUnkFloat2& operator=(const sVec2& p_v)
-	{
-		m_x = p_v.m_x;
-		m_y = p_v.m_y;
-		return *this;
-	}
-
-	float m_x; // 0x00
-	float m_y; // 0x04
-};
-
 // 4-byte colour: rgba.h cRGBA (its twin sColor was folded into it, sic9).
 
 // The font class (cFont, overlay.h; unit 0x4c3450, font.cpp).

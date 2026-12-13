@@ -7,6 +7,7 @@ class cAmbientLight;
 class cDirectionalLight;
 
 #include "hudwidget.h"
+#include "vec2.h"
 
 // Widget (0x1c8 bytes) that shows one of up to 80 models in its own small 3D view (a camera, a
 // scene with an ambient colour and two directional lights) and steps through them with the
@@ -23,13 +24,13 @@ public:
 	virtual int Update(int& p_out, const sEdgeControlData& p_a);               // 0x42b990 slot 4
 	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);           // 0x42bb00 slot 5
 
-	void Begin(int p_id, const sHudVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
+	void Begin(int p_id, const sVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
 	void AddCar(sCarBrickData* p_model);
 	void SetCurrCar(int p_index);
 	int GetCCData(sCarBrickData*& p_out);
 	void SetUpLights();
 	void RemoveLights();
-	void SetUpViewPort(const sHudVec2& p_pos, const sHudVec2& p_size);
+	void SetUpViewPort(const sVec2& p_pos, const sVec2& p_size);
 
 	int m_unk0x48;                    // 0x48
 	sCarBrickData* m_models[80];      // 0x4c
@@ -42,8 +43,8 @@ public:
 	int m_sceneHandle;                // 0x1a4
 	cDirectionalLight* m_lights[2]; // 0x1a8
 	int m_lightHandles[2];            // 0x1b0
-	sHudVec2 m_size;                  // 0x1b8
-	sHudVec2 m_pos;                   // 0x1c0
+	sVec2 m_size;                  // 0x1b8
+	sVec2 m_pos;                   // 0x1c0
 };
 
 #endif // HUDMODELSELECT_H

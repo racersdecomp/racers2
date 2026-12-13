@@ -7,6 +7,7 @@
 #include "menutype.h"
 #include "menuitems.h"
 #include "nameentry.h"
+#include "vec2.h"
 #include "menulist.h"     // cLeagueTracks (0x416b20)
 #include "hudiconselect.h" // cMiniFigSelect (0x42c410)
 
@@ -96,16 +97,7 @@ struct sFeColour {
 	}
 };
 // A pair of floats with a constructor (the original initialises these dynamically).
-struct sFeCtorPoint {
-	float m_x;
-	float m_y;
-	sFeCtorPoint(float p_x, float p_y)
-	{
-		m_x = p_x;
-		m_y = p_y;
-	}
-};
-extern sFeCtorPoint MenuTabOffset; // offset added to the positions of the menu texts
+extern sVec2 MenuTabOffset; // offset added to the positions of the menu texts
 extern sFeColour NiceRedColour; // selected item colour (menuitems.cpp g_menuSelectedColor)
 extern sFeColour NiceBlueColour;
 

@@ -25,6 +25,7 @@
 #include "display.h"
 #include "profile.h"
 #include "camera.h"
+#include "vec2.h"
 
 // 0x4604c0 / 0x4604d0: compiler-generated dynamic initialiser (pi + pi, from maths.h).
 
@@ -1734,7 +1735,7 @@ void cScrollingTextString::ShutDown()
 // FUNCTION: LEGORACERS2 0x463920
 void cScrollingTextString::MovePosition(const sVec2* p_pos)
 {
-	sUnkFloat2 pos = *(sUnkFloat2*) &m_text->m_desc.m_pos;
+	sVec2 pos = *(sVec2*) &m_text->m_desc.m_pos;
 
 	pos.m_x += p_pos->m_x;
 	pos.m_y += p_pos->m_y;
@@ -1774,7 +1775,7 @@ void cScrollingTextString::SetText(int p_id, int p_flags, float p_speed)
 		RepeatString((wchar_t*) p_id, p_flags, p_speed);
 	}
 
-	sUnkFloat2 pos = *(sUnkFloat2*) &m_text->m_desc.m_pos;
+	sVec2 pos = *(sVec2*) &m_text->m_desc.m_pos;
 
 	pos.m_x = 0.0f;
 	m_text->SetPosition(*((const sVec2*) &pos), -1);
