@@ -477,3 +477,7 @@
 0x490830	cWeaponPickupBandRenderer::Initialise	100	79.06	w/op63	register knot after PickupWriteIndices -> cPrimitiveBuffer::FUN_inline_AddIndices (identical body)	dedupe of a file-local twin
 0x4de990	cDisplay::FUN_004de990	95.74	75.44	w/op63	FUN_004dede0 now a header inline (inlined at both sites; original calls 0x4dede0)	cModel::Render needs the inline form
 0x4dede0	cTextureBlends::FUN_004dede0	100	missing	w/op63	out-of-line copy no longer emitted (see 0x4de990)	same
+0x490830	cWeaponPickupBandRenderer::Initialise	100	79.06%	w/op63@b0982c8a 2026-12-13	budget/regalloc: pickupmanager PickupWriteIndices -> the identical cPrimitiveBuffer::FUN_inline_AddIndices (one less distinct inline; register knot flips)	identical body; one helper per operation
+0x4dede0	cTextureBlends::FUN_004dede0	100	not compared (removed / stub)	w/op63@b0982c8a 2026-12-13	missing: cTextureBlends::FUN_004dede0 is now the header inline (cModel::Render 0x4a7250 is exact only with it expanded through the layers pointer); 0x4de990 now inlines both calls	cModel::Render 92.50 -> 100 with the inline; 0x4dede0 sits right after its caller 0x4de990 = VC6 out-of-line copy of a header inline
+0x4e0db0	cDisplay::RenderPolygon	100	99.87%	w/op63@b0982c8a 2026-12-13	G10 tie (header declaration counts)	no code change in the function
+0x4fed90	cSea::CreateRequiredGrids	100	99.88%	w/op63@b0982c8a 2026-12-13	G10 tie (header declaration counts)	no code change in the function
