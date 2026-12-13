@@ -16,6 +16,7 @@ struct sThrusterMobileDesc : public sGeneralMobileDesc {
 // VTABLE: LEGORACERS2 0x531d60 cMobilePhysics
 class cThrusterMobile : public cGeneralMobile {
 public:
+	virtual int UpdateObject(float p_time); // out of line (PS2)
 	cThrusterMobile(sThrusterMobileDesc* p_desc);
 	~cThrusterMobile();
 	virtual void InitialiseObject();

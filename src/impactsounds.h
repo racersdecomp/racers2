@@ -17,8 +17,7 @@ public:
 	void InitialiseObject();
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	// FUNCTION: LEGORACERS2 0x403900 FOLDED
-	int UpdateObject(float p_time) { return 0; } // VTable0x18: 0x4047a0 in the original: xor eax, eax; ret 4
+	virtual int UpdateObject(float p_time); // out of line (PS2)
 	void ShutDownObject();
 	// FUNCTION: LEGORACERS2 0x43ca00
 	virtual int GetObjectSize() { return sizeof(*this); }

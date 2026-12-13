@@ -176,3 +176,9 @@ cRegisterThrusterMobile g_thrusterMobileFactory;
 
 // GLOBAL: LEGORACERS2 0x543518
 cObjectFactory* g_unk0x543518 = &g_thrusterMobileFactory;
+
+// FUNCTION: LEGORACERS2 0x4047a0 FOLDED
+int cThrusterMobile::UpdateObject(float p_time)
+{
+	return 0;
+}

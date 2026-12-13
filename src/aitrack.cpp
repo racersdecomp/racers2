@@ -1293,3 +1293,9 @@ const float g_unk0x535458 = 10000.0f;
 void cAISupervisor::SetAIObjectSleeping(cGeneralMobile*, int)
 {
 }
+
+// FUNCTION: LEGORACERS2 0x4047a0 FOLDED
+int cAISupervisor::UpdateObject(float p_time)
+{
+	return 0;
+}
