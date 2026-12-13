@@ -12,6 +12,8 @@
 #include "terrain.h"
 #include "objflags.h"
 #include "aisupervisor.h"
+#include "soundmanager.h"
+#include "unk0x684.h"
 
 #include <math.h>
 

@@ -8,6 +8,7 @@
 #include "scrollingmenu.h"
 #include "unk554470.h"
 #include "display.h"
+#include "soundmanager.h"
 
 // Unit 0x463b60 - 0x4654b0. 0x463b60 / 0x463b70 are the maths.h initialiser; the following
 // 5-byte-thunk + initialiser pairs (0x463b80 ... 0x463ca0) are dynamic initialisers of the globals

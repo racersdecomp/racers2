@@ -4,6 +4,7 @@
 #include "model.h" // gpRenderer
 
 #include "maths.h"
+#include "soundmanager.h"
 
 // Unit 0x498400-0x498540. 0x498400/0x498410 are the maths.h initialiser.
 

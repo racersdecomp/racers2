@@ -7,6 +7,7 @@
 #include "eventnames.h"
 #include "gmglobals.h"
 #include "terrain.h"
+#include "soundmanager.h"
 #include <math.h>
 
 // Static initialisers: 0x489070 (2 pi, from maths.h), 0x489090 (builds the brick's description

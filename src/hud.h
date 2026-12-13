@@ -3,7 +3,6 @@
 
 class cSoundVoice;
 
-#include "bonuspickup.h"
 #include "generalmobile.h"
 #include "objectlist.h"
 #include "overlay.h"

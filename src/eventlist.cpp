@@ -13,6 +13,7 @@
 #include <string.h>
 #include "cutscene.h"
 #include "textparse.h"
+#include "soundmanager.h"
 
 // Unit 0x47cc30 - 0x47e130. Static initialisers: 0x47cc30/0x47cc40 (2 pi, from maths.h),
 // 0x47cc50/0x47cc60 (NoName), 0x47cc70/0x47cc80, 0x47cca0/0x47ccb0.

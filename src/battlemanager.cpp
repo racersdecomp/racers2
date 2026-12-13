@@ -17,6 +17,7 @@
 #include "terrain.h"
 #include "textpair.h"
 #include "stubs.h"
+#include "gameflow.h"
 
 // Unit 0x405f50 - 0x4069c0: the Battle Manager (cBattleManager). The unit starts with maths.h's
 // DOUBLE_PI initialiser (0x405f50) and compiler-generated initialisers of derived constants

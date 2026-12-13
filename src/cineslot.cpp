@@ -9,6 +9,9 @@
 
 #include <math.h>
 #include "cinematicmanager.h"
+#include "cinematiccamera.h"
+#include "gmglobals.h"
+#include "reverb.h"
 
 // 0x45c490 (jmp thunk) / 0x45c4a0: dynamic initialiser of this unit's copy of DOUBLE_PI, from
 // maths.h. Not annotated. The jmp thunk + initialiser pairs that follow (0x45c4b0 ... 0x45c820)

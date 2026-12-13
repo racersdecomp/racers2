@@ -6,6 +6,7 @@
 #include "speedconv.h"
 #include "maths.h"
 #include "forcespring.h"
+#include "collisiongrid.h"
 
 #include <math.h>
 

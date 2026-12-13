@@ -1,12 +1,13 @@
 #ifndef GOLDENBRICK_H
 #define GOLDENBRICK_H
 
-#include "collisiongrid.h"
 #include "generalstatic.h"
 #include "model.h"
-#include "modelinstance.h"
-#include "particlepool.h"
 #include "objectfactory.h"
+
+struct sContact;
+class cRenderObject;
+class cParticle;
 
 // Unit 0x43b370 - 0x43c230: the golden bricks ("cGoldenBrick", factory string at 0x541e6c, factory
 // object g_goldenBrickFactory at 0x56cbd0). Three of them (numbered 1-3 by the last character of the

@@ -1,7 +1,8 @@
 #ifndef UNK5370A4_H
 #define UNK5370A4_H
 
-#include "model.h"
+
+class cRenderSkin;
 
 // A tiny polymorphic base and one subclass, only instantiated as a function-local static in
 // 0x4f5d60. Names are placeholders: nothing identifies what the objects are for.

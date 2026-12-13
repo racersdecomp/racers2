@@ -1,9 +1,10 @@
 #ifndef TIPBOX_H
 #define TIPBOX_H
 
-#include "overlay.h"
 #include "mousecursor.h"
 #include "menutype.h"
+
+struct cOverlay;
 
 // Compilation unit 0x417a00 - 0x4196d0: the pop-up "tip boxes" of the front end. Each box is a nine
 // piece frame (sprites taken from the sprite table at 0x554488) with a drop shadow, optionally a

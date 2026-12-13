@@ -2,14 +2,16 @@
 #define BONUSGAME_H
 
 #include "bonussupport.h"
-#include "generalmobile.h"
-#include "overlay.h"
 #include "gmglobals.h"
 #include "gamemanager.h" // sPlayerName, sGameSettings (the record table)
 
 #include "objectlist.h"
-#include "soundmanager.h"
 #include "unk554490.h"
+
+class cGeneralMobile;
+struct cOverlay;
+class cTextString;
+class cSoundVoice;
 
 class cWalkerSkeleton; // skelmobile.h
 typedef cWalkerSkeleton cBonusPerson; // (bonussupport.h)

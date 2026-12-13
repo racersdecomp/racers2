@@ -1,8 +1,11 @@
 #ifndef CHEATINPUT_H
 #define CHEATINPUT_H
 
-#include "inputstate.h"
 #include "pausemode.h"
+
+
+class cSecondaryControls;
+class cPauseMode;
 
 // One step of a button sequence: the table at 0x53ec88 points at 16 sequences, each a run of
 // these records ended by one with a negative key. The names are guesses.

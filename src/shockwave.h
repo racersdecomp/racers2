@@ -1,9 +1,12 @@
 #ifndef SHOCKWAVE_H
 #define SHOCKWAVE_H
 
+struct cRenderGroup;
+
 #include "weapon.h"
-#include "soundmanager.h" // sInitSoundEffect
 #include "particlepool.h"
+
+class cSoundVoice;
 
 // Unit 0x489a10 - 0x48b490: the shockwave weapon (sounds "SWCharge", "SWFire", "SWRumble"; kind 2 at
 // +0x180). Created by hand like the other weapons (the constructor 0x489ae0 has one caller, in the

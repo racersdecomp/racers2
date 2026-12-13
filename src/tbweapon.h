@@ -2,8 +2,9 @@
 #define TBWEAPON_H
 
 #include "weapon.h"
-#include "soundmanager.h" // sInitSoundEffect
 #include "effectsmanager.h"
+
+class cSoundVoice;
 
 // Unit 0x48e470 - 0x48fd30: a weapon whose sounds are "tbfire.vag", "tbdrop.vag" and
 // "loops\tbcharge.vag" (the class name is a guess: "TB" is all the strings give). It charges, then

@@ -7,6 +7,7 @@
 #include "textbox.h"
 #include "localisation.h"
 #include "hudgraphics.h"
+#include "soundmanager.h"
 
 #include <stdio.h>
 

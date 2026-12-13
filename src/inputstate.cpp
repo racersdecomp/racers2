@@ -11,6 +11,7 @@
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "aisupervisor.h"
+#include "gameflow.h"
 
 
 // 0x42af50 (jmp thunk) / 0x42af60: dynamic initialiser of this unit's DOUBLE_PI (0x56b954), from

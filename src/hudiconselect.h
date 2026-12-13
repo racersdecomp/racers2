@@ -1,6 +1,9 @@
 #ifndef HUDICONSELECT_H
 #define HUDICONSELECT_H
 
+class cAmbientLight;
+class cDirectionalLight;
+
 #include "hudwidget.h"
 
 class cLegoMiniFig; // minifig.h

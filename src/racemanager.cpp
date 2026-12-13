@@ -30,6 +30,7 @@
 #include "soundmanager.h"
 #include "stubs.h"
 #include "terrain.h"
+#include "laptimes.h"
 
 // Static initialisers: 0x40b8d0 (2 pi, from maths.h), 0x40b8f0, 0x40b920, 0x40b950 (the "noname"
 // name), 0x40b970 and 0x40b9a0 (constants derived from the unit's own values).

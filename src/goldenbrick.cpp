@@ -14,6 +14,7 @@
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "gameprogress.h"
+#include "collisiongrid.h"
 
 extern char g_unk0x553888[];
 

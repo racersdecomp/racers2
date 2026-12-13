@@ -3,6 +3,7 @@
 #include "splineskeleton.h"
 #include "generalmobile.h"
 #include "skeleton.h"
+#include "animmaster.h"
 
 // Static initialisers: 0x4d6290/0x4d62a0 (2 pi, from maths.h), 0x4d69d0/0x4d69e0 (the factory).
 

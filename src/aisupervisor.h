@@ -1,15 +1,19 @@
 #ifndef AISUPERVISOR_H
 #define AISUPERVISOR_H
 
+#include "aitrack.h"
+
 #include "gmglobals.h"
 #include "textureblend.h"
 #include "aicommon.h"
 #include "aiinput.h"
 #include "objectlist.h"
-#include "soundmanager.h"
 #include "unk44ca50.h"
-#include "aitrack.h"
 #include "surfacemanager.h"
+
+class cSoundVoice;
+class cAISupervisor;
+class cKillSphereSupervisor;
 
 inline int cAIWorld::TestPosition(Vector* p_pos)
 {

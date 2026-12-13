@@ -1,12 +1,16 @@
 #ifndef GAMEMGR_H
 #define GAMEMGR_H
 
+#include "chardb.h"
+
 #include "terrain.h"
 
 #include "objectlist.h"
 #include "layermanager.h" // cWorld, the base of cLegoWorld
-#include "overlay.h"
 #include "unk4337b0.h"     // cLoadingScreensManager (0xd4)
+
+class cTextString;
+struct sTextStringProps;
 
 // Unit 0x406dd0 - 0x40a870: the "Game Manager" object (g_unk0x5543f8, a cObject built at 0x406fa0)
 // and the helpers that set up and tear down a race. This header holds only the parts of the

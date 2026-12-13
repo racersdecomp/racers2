@@ -21,6 +21,7 @@
 // g_unk0x554450 (game mode, 4 = a race with the checkpoint supervisor), g_unk0x554474 (+0x64 is the
 // checkpoint supervisor) and g_unk0x5544a4 (the event sink, a cObject) are cGameManager members.
 #include "gmglobals.h"
+#include "checkpoint.h"
 
 
 // The unit's constants, in the order of the original's data (0x531ecc is the pi of maths.h, 0x531ed0 / 0x531ed4 the speedconv.h pair).

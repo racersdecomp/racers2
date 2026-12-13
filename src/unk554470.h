@@ -1,6 +1,9 @@
 #ifndef UNK554470_H
 #define UNK554470_H
 
+#include "gmglobals.h"
+class cSecondaryManager;
+
 // The secondary manager (cSecondaryManager, gameflow.h; the Game Manager member at 0x554470 =
 // gmglobals.h g_unk0x554470). The units below read it through this inline accessor: the original
 // loads the object before the call arguments at these sites (an inline accessor returning the

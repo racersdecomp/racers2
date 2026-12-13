@@ -2,7 +2,6 @@
 #define OILSLICK_H
 
 #include "pickup.h"
-#include "bonussupport.h"
 #include "quadprim.h"
 
 // What the oil slick's owner (the racer that dropped it) looks like from here. Provisional.

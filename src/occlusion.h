@@ -2,8 +2,9 @@
 #define OCCLUSION_H
 
 #include "maths.h"
-#include "d3dbuffer.h"
 #include "cullingplanes.h"
+
+class cSourceVertexBuffer;
 
 // Terrain occlusion map (unit 0x4d2c90 - 0x4d62a0). A quad tree of boxes over the terrain cells
 // (strings "Occlusion quad trees", "Generating occlusion information, please wait ...") plus a

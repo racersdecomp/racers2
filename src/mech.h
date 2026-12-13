@@ -1,8 +1,9 @@
 #ifndef MECH_H
 #define MECH_H
 
-#include "aisupervisor.h"
 #include "skelmobile.h"
+
+class cLegoMechRacer;
 
 // Unit 0x445bd0 - 0x447190: the "BIG STOMPY MECH RACER" of the Mars levels (strings "game data\animation\bluemech\bluemech.*",
 // "game data\sounds\mars\bluemech\*.vag", "cMechAIObject"). Two classes: the AI object cLegoMechRacer (aisupervisor.h,

@@ -3,6 +3,9 @@
 #include "hudiconselect.h"
 #include "minifig.h"
 #include "display.h"
+#include "light.h"
+#include "gameflow.h"
+#include "camera.h"
 
 
 // 0x42c0a0 (jmp thunk) / 0x42c0b0: compiler-generated dynamic initialiser of this unit's copy of

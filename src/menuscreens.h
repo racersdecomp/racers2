@@ -1,9 +1,11 @@
 #ifndef MENUSCREENS_H
 #define MENUSCREENS_H
 
-#include "gameview.h"
 #include "menuitems.h"
-#include "overlay.h"
+
+struct cFont;
+struct cOverlay;
+class cTextString;
 
 // Menu widget classes of units 0x425820 and 0x426410 (g22). They derive from the menu item base
 // class (vtable 0x530200, constructor 0x4196f0) that worker g21 decompiles in menuitems.h; the

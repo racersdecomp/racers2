@@ -2,8 +2,11 @@
 #define COLLISIONGRID_H
 
 #include "maths.h"
-#include "sclist32.h"
 #include "collisionbody.h"
+
+struct sCollisionShape;
+struct scPartitionerInfo;
+class scPartitionerMobile;
 
 // Collision grid and contact buffer (0x508490 - 0x508d70). The unit references no strings; the
 // names are guesses.

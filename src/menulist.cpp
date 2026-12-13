@@ -4,6 +4,8 @@
 
 #include "maths.h"
 #include "overlay.h"
+#include "gameflow.h"
+#include "terrain.h"
 
 // 0x416b00 (jmp thunk) / 0x416b10: dynamic initialiser of this unit's DOUBLE_PI (0x56... from
 // maths.h). Not annotated.

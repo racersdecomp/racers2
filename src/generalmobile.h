@@ -1,6 +1,8 @@
 #ifndef GENERALMOBILE_H
 #define GENERALMOBILE_H
 
+#include "modelinstance.h"
+
 #include "pausemode.h" // first: it includes modelinstance.h before stubs.h
 #include "mobilebody.h"
 

@@ -2,9 +2,10 @@
 #define FORCESPRING_H
 
 #include "checkpoint.h" // Vector
-#include "collisiongrid.h"
 #include "constraint.h"
 #include "objectfactory.h"
+
+struct sContact;
 
 // A constraint between two bodies that the force list (below) solves each step: the cPassiveForceObject
 // base (constraint.h) with an extra vtable at 0x536ca4 and a flag at 0xbc. Built in place, 128 at a

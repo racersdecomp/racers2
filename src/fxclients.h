@@ -1,12 +1,12 @@
 #ifndef FXCLIENTS_H
 #define FXCLIENTS_H
 
+#include "collisiongrid.h"
+
 #include "maths.h"
 #include "model.h"
 #include "particlepool.h"
-#include "overlay.h"
 #include "generalmobile.h"
-#include "collisiongrid.h"
 
 
 // Unit 0x471160 - 0x473150: several particle / effect clients (no strings, so the names are
@@ -15,6 +15,9 @@
 // constructors and factory registrations are in the next unit (0x473150 onwards).
 
 #include "bgra.h"
+
+struct cOverlay;
+struct sContact;
 
 class cCollisionInfo;
 class cPhysicsCollInfo;

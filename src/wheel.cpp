@@ -3,6 +3,7 @@
 
 #include "maths.h"
 #include "objflags.h"
+#include "collisiongrid.h"
 
 #include <math.h>
 

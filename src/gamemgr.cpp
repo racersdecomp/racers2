@@ -47,6 +47,8 @@
 #include "battlemanager.h"
 #include "impactsounds.h"
 #include "specialglyphs.h"
+#include "gameflow.h"
+#include "unk679e34.h"
 
 
 

@@ -21,6 +21,11 @@
 #include "eventnames.h"
 #include "random.h"
 #include "impactsounds.h"
+#include "constraint.h"
+#include "legowheel.h"
+#include "collisionbody.h"
+#include "collision.h"
+#include "unk679e34.h"
 
 
 // Static initialisers: 0x440610/0x440620 (2 pi, from maths.h), 0x440630 (NoName), 0x440650,

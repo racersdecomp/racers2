@@ -6,6 +6,7 @@
 #include "maths.h"
 #include "chardb.h"
 #include "terrain.h"
+#include "renderer.h"
 
 #include <stdio.h>
 #include <string.h>

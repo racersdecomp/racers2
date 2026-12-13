@@ -3,7 +3,6 @@
 
 #include "inputdevice.h"
 
-#include "inputtail.h"
 
 // Keyboard device (0x1bc bytes, vtable 0x53598c). Unit 0x4ec570 - 0x4ec650 (starts with the maths.h
 // initialiser at 0x4ec570 / 0x4ec580); the constructor and the other slots are elsewhere.

@@ -1,11 +1,13 @@
 #ifndef UNK447190_H
 #define UNK447190_H
 
-#include "objectlist.h"
 #include "light.h"
 #include "aisupervisor.h"
-#include "legocar.h"
-#include "minifig.h"
+
+class cObject;
+struct sObjectDesc;
+class cLegoCar;
+class cLegoMiniFig;
 
 // Unit 0x447190 - 0x4483b0: an AI-controlled object (the string "cBonusAIObject" / "cCarAIObject"
 // are the names it gives its car). All class names here are guesses.

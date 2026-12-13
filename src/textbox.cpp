@@ -9,6 +9,8 @@
 #include "random.h"
 #include "specialglyphs.h"
 #include "hudgraphics.h"
+#include "soundmanager.h"
+#include "terrain.h"
 
 #include <stdio.h>
 #include <string.h>

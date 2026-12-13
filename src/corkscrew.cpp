@@ -12,6 +12,8 @@
 #include "controller.h"
 #include "dustpuffs.h"
 #include "eventnames.h"
+#include "soundmanager.h"
+#include "spinner.h"
 
 #include <stdlib.h>
 #include <string.h>

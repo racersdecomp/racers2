@@ -3,9 +3,10 @@
 
 #include "model.h"
 #include "objectlist.h"
-#include "unk0x684.h"
 #include "skidmark.h"
 #include "starfx.h"
+
+class cEffectCameraShaker;
 class cFireWorkManager; // firework.h
 
 // ---------------------------------------------------------------------------

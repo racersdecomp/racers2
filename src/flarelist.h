@@ -2,7 +2,8 @@
 #define FLARELIST_H
 
 #include "effectsmanager.h"
-#include "objectlist.h"
+
+class cObject;
 
 // Flare description passed to cEffectFlares::StartFlare (cFlare builds it inline).
 // SIZE 0x1c

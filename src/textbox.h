@@ -4,8 +4,10 @@
 #include <stddef.h>
 #include "hudwidget.h"
 #include "objectlist.h"
-#include "overlay.h"
-#include "soundmanager.h"
+
+struct cOverlay;
+class cTextString;
+class cSoundVoice;
 
 // Speech bubbles (0x4377c0 - 0x439070): a text box object (cTextBox, vtable 0x530a10) that shows a
 // speaker's text a line at a time inside a nine-patch frame with the speaker's icon and plays the

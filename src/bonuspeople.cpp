@@ -7,6 +7,8 @@
 #include "maths.h"
 #include "unk679e34.h"
 #include "model.h"
+#include "soundmanager.h"
+#include "cutscene.h"
 
 #include <float.h>
 #include <math.h>

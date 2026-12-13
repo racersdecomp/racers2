@@ -2,10 +2,11 @@
 #define SEA_H
 
 #include "objectlist.h"
-#include "renderer.h"
 #include "bgra.h"
 #include "vec2.h"
 #include "objectfactory.h"
+
+struct cRenderGroup;
 
 class cTerrain2;
 class cSeaVertexBuffer;

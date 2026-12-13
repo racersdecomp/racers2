@@ -1,9 +1,9 @@
 #ifndef BONUSAI_H
 #define BONUSAI_H
 
-#include "objectlist.h"
-#include "gameview.h"
 #include "aicontroller.h"
+
+struct sObjectDesc;
 
 // Unit 0x454be0 - 0x455ae0: an AI-controlled object (the factory name is "cBonusAIObject"). It
 // drives a car (m_car, a cLegoCar) along the AI track.

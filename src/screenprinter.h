@@ -1,8 +1,9 @@
 #ifndef SCREENPRINTER_H
 #define SCREENPRINTER_H
 
-#include "overlay.h"
 #include "gameview.h"
+
+class cTextString;
 
 // Screen printer (unit 0x45f750 - 0x45f9c0): an object that owns four overlay texts and prints
 // formatted debug text through them ("TempString too small in ScreenPrinter()"). The name is a

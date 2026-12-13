@@ -3,7 +3,6 @@
 
 class cPauseMode;
 
-#include "modelinstance.h"
 
 #include "objectlist.h"
 

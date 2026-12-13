@@ -2,8 +2,9 @@
 #define BOULDERSPITTER_H
 
 #include "objectlist.h"
-#include "model.h"
 #include "objectfactory.h"
+
+class cModel;
 
 // Unit 0x46f720 - 0x46fab0: cBoulderSpitter, a game object that periodically spawns rock
 // particles ("game data\common\effects\explosions\models\rock2.md2") around a point.

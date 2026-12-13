@@ -15,6 +15,8 @@
 #include "hullmodel.h"
 #include "surfacemanager.h"
 #include "terrain2.h"
+#include "terrain.h"
+#include "soundmanager.h"
 
 extern char g_unk0x553888[];
 

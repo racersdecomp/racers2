@@ -14,6 +14,8 @@
 #include "aicontroller.h"
 #include "random.h"
 #include "eventnames.h"
+#include "soundmanager.h"
+#include "checkpoint.h"
 
 #include <math.h>
 

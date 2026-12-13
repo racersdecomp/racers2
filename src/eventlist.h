@@ -1,9 +1,9 @@
 #ifndef EVENTLIST_H
 #define EVENTLIST_H
 
-#include "objectlist.h"
 #include "event.h"
-#include "cutscene.h"
+
+class cObject;
 
 // Units 0x47ca60 - 0x47cc30 (the keyword lookup ValueForKey) and 0x47cc30 - 0x47e130 (the rest):
 // a reader for the cut-scene / cinematic script format ("$end", "$animation", "$actor", ...) that

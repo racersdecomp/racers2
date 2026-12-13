@@ -3,8 +3,9 @@
 
 #include "animmaster.h"
 #include "skelmobile.h"
-#include "soundmanager.h"
 #include "aisupervisor.h"
+
+class cSoundVoice;
 
 // Unit 0x43ddd0 - 0x43e9f0: "The Berg" (theberg.skn / .bsb / .md2, "BIG BERG RACER"), a character that
 // is driven by an AI object derived from cLegoRacer (aisupervisor.h, constructor 0x4484b0, vtable 0x5318b0, 0x1f4

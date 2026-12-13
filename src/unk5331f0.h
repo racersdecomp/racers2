@@ -3,8 +3,9 @@
 
 #include "stubs_g6.h"
 
+class cSoundVoice;
 
-#include "soundmanager.h"
+
 
 // Unit 0x47e130 - 0x47e7d0: a singleton object (pointer at 0x572d08, accessor 0x47e360) that
 // shows three overlay sprites with a sliding colour wave and plays the looped sound "FFSND";

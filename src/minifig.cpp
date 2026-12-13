@@ -19,6 +19,12 @@
 #include "cutscene.h"
 #include "surfacemanager.h"
 #include "eventnames.h"
+#include "chardb.h"
+#include "mathmacros.h"
+#include "random.h"
+#include "unk679e34.h"
+#include "gameflow.h"
+#include "soundmanager.h"
 
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),

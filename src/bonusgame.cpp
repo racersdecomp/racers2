@@ -23,6 +23,10 @@
 #include "random.h"
 #include "terrain2.h"
 #include "gameprogress.h"
+#include "soundmanager.h"
+#include "camera.h"
+#include "secondaryfxmanager.h"
+#include "gameflow.h"
 
 #include <math.h>
 #include <stdio.h>

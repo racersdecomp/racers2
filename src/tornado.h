@@ -3,7 +3,8 @@
 
 #include "weapon.h"
 #include "maths.h"
-#include "soundmanager.h" // sInitSoundEffect
+
+class cSoundVoice;
 
 // Unit 0x486aa0 - 0x4888a0: the tornado weapon. Evidence: the textures
 // "game data\common\effects\common\textures\tornado\test01.tga" / "whisp01.tga" and the sounds

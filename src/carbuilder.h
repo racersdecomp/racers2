@@ -1,14 +1,18 @@
 #ifndef CARBUILDER_H
 #define CARBUILDER_H
 
+class cModel;
+typedef cModel sUnk0x48Inner;
+
 #include "brickcreation.h"
-#include "carbuilderbrick.h"
 #include "carbuilderwheel.h"
 #include "carbuildercollision.h"
 #include "name.h"
 #include "objectlist.h"
-#include "uniquebricks.h"
 #include "unk554470.h"
+
+class cLegoBrickObject;
+class cLegoUniqueBlocks;
 
 void DestroyALegoBrick(cObject* p_object); // free a brick (carbuilderwheel.h)
 

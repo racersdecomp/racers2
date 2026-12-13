@@ -22,6 +22,7 @@
 #include "mathmacros.h"
 #include "random.h"
 #include "smokeparticles.h"
+#include "soundmanager.h"
 
 // GLOBAL: LEGORACERS2 0x533830
 const float cWeaponNemesis::m_EffectRadius = 30.0f;

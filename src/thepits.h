@@ -1,8 +1,9 @@
 #ifndef THEPITS_H
 #define THEPITS_H
 
-#include "collisiongrid.h"
 #include "generalstatic.h"
+
+struct sContact;
 
 // Pit stop scenery ("cThePits"), 0xb4 bytes: a cGeneralStatic with no extra data.
 // VTABLE: LEGORACERS2 0x531cf0 cObject

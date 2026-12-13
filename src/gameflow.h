@@ -3,9 +3,7 @@
 
 #include "app.h"
 
-#include "camera.h"
 #include "carbrickdisplay.h"
-#include "gfmenuc.h"
 #include "minifigfactory.h"
 #include "objectlist.h"
 #include "gmglobals.h"
@@ -18,8 +16,11 @@
 #include "inputstate.h"
 
 #include "random.h"
-#include "soundmanager.h"
 #include "objectlist.h"
+
+class cCamera;
+class cCircularThing;
+class cSoundVoice;
 
 // Unit 0x426d40 - 0x42af50: the object that runs the game's top level flow (front end screens,
 // loading and saving the game, track / race hand-over). Created on the stack of the main function

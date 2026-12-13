@@ -1,7 +1,6 @@
 #ifndef SMOKEPARTICLES_H
 #define SMOKEPARTICLES_H
 
-#include "effectsmanager.h"
 #include "particlepool.h"
 
 // Unit 0x4700f0 - 0x4706f0: a set of up to 256 particles from the pool gParticleManager that are

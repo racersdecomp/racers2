@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "laser.h"
 #include "overlay.h"
+#include "renderer.h"
 
 // Static initialisers: 0x478100 (2 pi, from maths.h), 0x478830 (g_laserUV), 0x478ba0 (the factory).
 

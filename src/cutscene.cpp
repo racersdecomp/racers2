@@ -34,6 +34,7 @@ public:
 #include "inputstate.h"
 #include "gameflow.h"
 #include "memmanager.h"
+#include "soundmanager.h"
 
 
 

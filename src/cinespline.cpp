@@ -2,6 +2,8 @@
 #include "cineslot.h"
 
 #include "maths.h"
+#include "cinematiccamera.h"
+#include "gameflow.h"
 
 // 0x45daf0 (jmp thunk) / 0x45db00: dynamic initialiser of this unit's copy of DOUBLE_PI, from
 // maths.h. Not annotated.

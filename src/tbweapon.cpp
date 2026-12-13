@@ -12,6 +12,7 @@
 #include "controller.h"
 #include "camera.h"
 #include "random.h"
+#include "soundmanager.h"
 
 #include <math.h>
 

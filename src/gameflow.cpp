@@ -42,6 +42,7 @@
 #include "hudgraphics.h"
 #include "reverb.h"
 #include "localisation.h"
+#include "gfmenuc.h"
 
 
 inline void IQuiteEnjoyedThatSoLetsDoItAgain() { g_unk0x5544b0->IQuiteEnjoyedThatSoLetsDoItAgain(); }

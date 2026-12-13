@@ -1,14 +1,18 @@
 #ifndef CHECKPOINT_H
 #define CHECKPOINT_H
 
+class cModel;
+
 #include "generalmobile.h"
 
 #include "generalstatic.h"
-#include "laptimes.h"
 #include "maths.h"
 #include "objectfactory.h"
 
 #include <stdio.h>
+
+class cLapTimer;
+class cLapTimerManager;
 
 // Unit 0x4bb9d0 - 0x4bcd88: race checkpoints (cCheckPoint) and the per-race supervisor that tracks
 // each racer's progress through them (cCheckPointSupervisor), with their factories.

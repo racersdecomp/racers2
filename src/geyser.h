@@ -2,6 +2,7 @@
 #define GEYSER_H
 
 #include "effectsmanager.h"
+
 #include "gmglobals.h"
 #include "particlepool.h"
 #include "objectfactory.h"

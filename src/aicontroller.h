@@ -3,9 +3,10 @@
 
 #include "generalmobile.h"
 
-#include "checkpoint.h"
 #include "objectfactory.h"
 #include "aiinput.h"
+
+class cCheckPointSupervisor;
 
 // Unit 0x453320 - 0x454be0: the racing AI controller object. The factory registers it under the
 // string "cBergAIObject" (0x543564), which is the name the game uses; it is called cAIController

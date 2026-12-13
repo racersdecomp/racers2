@@ -1,6 +1,11 @@
 #ifndef HUDMODELSELECT_H
 #define HUDMODELSELECT_H
 
+struct sCarBrickData;
+class cCarDisplay;
+class cAmbientLight;
+class cDirectionalLight;
+
 #include "hudwidget.h"
 
 // Widget (0x1c8 bytes) that shows one of up to 80 models in its own small 3D view (a camera, a

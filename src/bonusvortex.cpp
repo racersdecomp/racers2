@@ -8,6 +8,7 @@
 #include "gameprogress.h"
 #include "model.h"
 #include "random.h"
+#include "collisiongrid.h"
 
 #include <math.h>
 #include <string.h>

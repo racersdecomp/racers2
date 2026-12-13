@@ -1,6 +1,8 @@
 #ifndef STUBS_G6_H
 #define STUBS_G6_H
 
+#include "spinner.h"
+
 // Provisional declarations of classes and functions that the units 0x47e130 - 0x4815a0 call but that
 // are not decompiled yet (worker g6). Placeholder bodies are in stubs_g6.cpp. Fold into stubs.h when
 // integrating.
@@ -12,7 +14,8 @@
 #include "cinematiccamera.h"
 #include "cinematicmanager.h"
 #include "secondaryfxmanager.h"
-#include "spinner.h"
+
+class cSpinner;
 
 // Real classes behind g6's provisional names.
 inline cCinematicDirector* Instance() { return cCinematicDirector::Instance(); }

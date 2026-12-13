@@ -2,6 +2,11 @@
 #include "hudmodelselect.h"
 #include "carbrickdisplay.h"
 #include "display.h"
+#include "rgba.h"
+#include "light.h"
+#include "camera.h"
+#include "gmglobals.h"
+#include "gameflow.h"
 
 
 // 0x42b3a0 (jmp thunk) / 0x42b3b0: compiler-generated dynamic initialiser of this unit's copy of

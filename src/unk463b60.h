@@ -2,13 +2,16 @@
 #define UNK463B60_H
 
 #include "maths.h"
-#include "overlay.h"
 #include "camera.h"
 #include "light.h"
 #include "scrollingmenu.h"
 #include "gameflow.h"
-#include "inputstate.h"
 #include "voiceplayer.h"
+
+struct cFont;
+struct cOverlay;
+class cTextString;
+class cSecondaryControls;
 
 // Unit 0x463b60 - 0x4654b0: the front-end character builder ("Game Data\Frontend\Ch Builder Bits",
 // "CB_HEAD", "CB_HAT", "CB_TORSO", "CB_LEGS"). All class names are guesses.

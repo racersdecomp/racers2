@@ -3,7 +3,6 @@
 
 #include "inputdevice.h"
 
-#include "inputtail.h"
 
 // Joystick (vtable 0x536e70, 0x2124 bytes, type 3) with force feedback, in the DirectInput unit
 // 0x4ec650 - 0x4ee6b0. All names are guesses.

@@ -1,11 +1,14 @@
 #ifndef BLOODHOUND_H
 #define BLOODHOUND_H
 
-#include "weapon.h"
 #include "effectsmanager.h"
+
+#include "weapon.h"
 #include "maths.h"
-#include "soundmanager.h" // sInitSoundEffect
 #include "aisupervisor.h"
+
+class cExplosionManager;
+class cSoundVoice;
 
 class cCollisionInfo;
 class cPhysicsCollInfo;

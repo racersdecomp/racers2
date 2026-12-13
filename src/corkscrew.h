@@ -1,12 +1,13 @@
 #ifndef CORKSCREW_H
 #define CORKSCREW_H
 
-#include "collisiongrid.h"
 #include "effectsmanager.h"
-#include "spinner.h"
 #include "weapon.h"
 #include "slizerdisk.h"
 #include "skidmark.h"
+
+struct sContact;
+class cSpinner;
 
 class cCollisionInfo;
 class cPhysicsCollInfo;

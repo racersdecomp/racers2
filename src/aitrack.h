@@ -3,12 +3,13 @@
 
 #include "generalmobile.h"
 
-#include "model.h"
 #include "objectfactory.h"
 #include "maths.h"
 #include "visualise.h"
 
 #include <stdio.h>
+
+class cModel;
 
 // Unit 0x4b4ef0 - 0x4b7530: the AI track description and the kill volumes.
 //

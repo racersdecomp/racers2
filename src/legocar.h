@@ -3,11 +3,12 @@
 
 #include "gmglobals.h"
 #include "car.h"
-#include "legowheel.h"
 #include "model.h"
 #include "soundmanager.h"
 #include "aisupervisor.h"
 #include "legobrick.h"
+
+class cLegoWheel;
 
 class cCollisionInfo;
 class cPhysicsCollInfo;

@@ -3,7 +3,8 @@
 
 #include "objectlist.h"
 #include "name.h"
-#include "model.h"
+
+class cModel;
 
 // Unit 0x44cc60 - 0x44e320: the character part database (g_unk0x554494). Eight text lists
 // ("head model names", "torso texture names", ...) name the files of the minifig parts; the loader

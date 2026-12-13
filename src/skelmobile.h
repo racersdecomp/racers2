@@ -2,7 +2,8 @@
 #define SKELMOBILE_H
 
 #include "skeleton.h"
-#include "soundmanager.h"
+
+class cSoundVoice;
 
 // Unit 0x452360 - 0x453320: cWalkerSkeleton, a cSkeleton (skeleton.h, constructor 0x4c1ee0, 0x2a4 bytes)
 // that walks: it keeps itself upright on the ground it stands on, turns towards a heading and plays

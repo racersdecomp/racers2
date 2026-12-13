@@ -1,13 +1,18 @@
 #ifndef CARBUILDERSCREEN_H
 #define CARBUILDERSCREEN_H
 
-#include "model.h"
-#include "overlay.h"
+class cCarDisplay;
+class cAmbientLight;
+class cDirectionalLight;
+
 #include "uniquebricks.h"
 
 class cLegoMiniFig; // minifig.h
-#include "voiceplayer.h"
 #include "scrollingmenu.h"
+
+class cModel;
+struct cFont;
+class cTextString;
 
 // Car builder front-end screen (unit 0x4663c0 - 0x46a240). The class name is a guess. Its
 // layout is only known where a function in this unit touches it; the rest is padding.

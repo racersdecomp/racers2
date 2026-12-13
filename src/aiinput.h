@@ -1,6 +1,8 @@
 #ifndef AIINPUT_H
 #define AIINPUT_H
 
+#include "inputstate.h"
+
 // Four bytes of control state (0x5c..0x5f of the AI objects: cBonusAIObject, cCarAIObject, ...): the flag byte at +1 is written through
 // separate one-bit setters (direct bitfield assignments would merge into one read-modify-write).
 struct sAIInput {
@@ -72,7 +74,8 @@ struct sAIInput {
 
 // The same record as inputstate.h sRawInput (PS2 cControlData): its ctor is cControlData's (ClearData, 0x427470).
 // VIEW until the AI field names (m_flags bits, m_steer) are folded into sRawInput (TRACK INPUT-RECORD-TWINS).
-#include "inputstate.h"
+
+struct sRawInput;
 inline sAIInput::sAIInput() { ((sRawInput*) this)->ClearData(); }
 
 #endif // AIINPUT_H

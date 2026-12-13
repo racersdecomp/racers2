@@ -1,8 +1,11 @@
 #ifndef PROFILE_H
 #define PROFILE_H
 
-#include "name.h"
 #include "vec2.h"
+
+#include "name.h"
+
+struct sVec2;
 
 struct cFont;
 struct cOverlay;

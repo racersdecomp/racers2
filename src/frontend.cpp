@@ -39,6 +39,10 @@ extern cPauseMode gPauseMode;
 #include "controlconfig.h"
 #include "hudgraphics.h"
 #include "hudmodelselect.h"
+#include "menuscreens.h"
+#include "gameflow.h"
+#include "tipbox.h"
+#include "soundmanager.h"
 
 
 

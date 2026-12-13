@@ -3,7 +3,8 @@
 
 #include "objectlist.h"
 
-#include "soundmanager.h"
+class cSoundVoice;
+
 
 // Plays the collision sounds "Game Data\Sounds\impacts\Col01.vag" - "Col14.vag". Created with new
 // by 0x409130 (not through a factory); the pointer is at 0x5544c8 (used by 0x4457bb). The name

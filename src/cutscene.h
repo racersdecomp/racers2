@@ -3,7 +3,8 @@
 
 #include "objectlist.h"
 #include "terrain.h"
-#include "soundmanager.h"
+
+class cSoundVoice;
 
 // Unit 0x47ee30 - 0x480360: a game object (type category 7, 0xae0 bytes) that owns a time line of
 // up to 256 events (sorted by time), a set of up to 8 named slots with sound handles, an array of

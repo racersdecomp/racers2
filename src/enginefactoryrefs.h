@@ -1,7 +1,8 @@
 #ifndef ENGINEFACTORYREFS_H
 #define ENGINEFACTORYREFS_H
 
-#include "objectfactory.h"
+
+class cObjectFactory;
 
 // Pointers to the engine's object factories (each defined in its factory's unit).
 extern cObjectFactory* g_unk0x54af24; // "cLayerManager"

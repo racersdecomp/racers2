@@ -1,7 +1,6 @@
 #ifndef WATERFALL_H
 #define WATERFALL_H
 
-#include "modelinstance.h"
 #include "objectlist.h"
 #include "particlepool.h"
 

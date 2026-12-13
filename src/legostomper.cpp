@@ -6,6 +6,7 @@
 #include "maths.h"
 #include "engineconsts.h"
 #include "soundmanager.h" // sInitSoundEffect
+#include "unk0x684.h"
 
 #include <string.h>
 

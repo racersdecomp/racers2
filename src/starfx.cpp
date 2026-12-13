@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "starfx.h"
+#include "renderer.h"
 
 // Static initialiser: 0x47a9d0 (2 pi, from maths.h).
 

@@ -18,6 +18,7 @@
 // thunks are not annotated.
 
 #include "gmglobals.h" // g_unk0x554450 (game mode), g_unk0x554474 (+0x64 the checkpoint supervisor)
+#include "checkpoint.h"
 
 
 // The unit's constants, in the order of the original's data (0x53220c is the pi of maths.h, 0x532210 / 0x532214 the speedconv.h pair).

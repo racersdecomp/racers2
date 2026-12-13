@@ -2,6 +2,7 @@
 #include "impactsounds.h"
 
 #include "gamestatics.h"
+#include "soundmanager.h"
 
 #include <stdio.h>
 

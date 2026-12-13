@@ -1,8 +1,10 @@
 #ifndef CINEMATICMANAGER_H
 #define CINEMATICMANAGER_H
 
-#include "cinematiccamera.h"
 #include "camera.h"
+
+class cCinematicCamera;
+class cCinematicSpline;
 
 struct sCineEntry;
 

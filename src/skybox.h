@@ -1,7 +1,6 @@
 #ifndef SKYBOX_H
 #define SKYBOX_H
 
-#include "model.h"
 #include "objectfactory.h"
 #include "objectlist.h"
 

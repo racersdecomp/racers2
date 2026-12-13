@@ -7,6 +7,7 @@
 #include "dustpuffs.h"
 #include "flarelist.h"
 #include "maths.h"
+#include "unk0x684.h"
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x470c60/0x470c70).
 

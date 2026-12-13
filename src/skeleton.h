@@ -2,9 +2,10 @@
 #define SKELETON_H
 
 #include "generalmobile.h"
-#include "model.h"
 #include "objectfactory.h"
-#include "animmaster.h"
+
+class cRenderSkin;
+class cAnimMaster;
 
 // Unit 0x4c1d80 - 0x4c2e00: cSkeleton ("skeleton buffer space"), its factory and the static factory
 // object g_skeletonFactory (0x67a3f8).

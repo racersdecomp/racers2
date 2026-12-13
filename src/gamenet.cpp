@@ -22,6 +22,8 @@ inline sNetName::sNetName()
 #include "racemanager.h"
 #include "unk554470.h"
 #include "timer.h"
+#include "app.h"
+#include "gameflow.h"
 
 
 // Unit 0x493450 - 0x494ea0. The 0x493450 jmp thunk and 0x493460 initialiser come from maths.h; the

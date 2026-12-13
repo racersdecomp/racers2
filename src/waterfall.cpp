@@ -8,6 +8,7 @@
 #include "texture.h"
 #include "watersheet.h"
 #include "random.h"
+#include "modelinstance.h"
 
 #include <math.h>
 

@@ -1,9 +1,12 @@
 #ifndef CARAI_H
 #define CARAI_H
 
-#include "objectlist.h"
-#include "aicommon.h"
+class cLegoRacer;
+class cLegoWeapon;
+
 #include "aicontroller.h"
+
+struct sObjectDesc;
 
 // Unit 0x455ae0 - 0x4597b0: an AI-controlled car (the factory name is "cCarAIObject"). PS2 Car AI.cpp: a
 // cLegoAIObject (aicontroller.h) like cBonusAIObject; the car it drives is a cLegoCar.

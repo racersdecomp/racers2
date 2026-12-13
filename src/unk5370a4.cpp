@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "maths.h"
 #include "unk5370a4.h"
+#include "model.h"
 
 // Compilation unit 0x4f5d40 - 0x4f60d0. 0x4f5d40 (jmp thunk) / 0x4f5d50: compiler-generated
 // dynamic initialiser of this unit's copy of DOUBLE_PI, from maths.h. Not annotated.

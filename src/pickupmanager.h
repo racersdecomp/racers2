@@ -1,6 +1,8 @@
 #ifndef PICKUPMANAGER_H
 #define PICKUPMANAGER_H
 
+#include "renderer.h"
+
 #include "foyer.h"
 #include "particlepool.h"
 

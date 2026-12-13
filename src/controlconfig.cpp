@@ -8,6 +8,7 @@
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "inputstate.h"
+#include "gameflow.h"
 
 // 0x4131b0 (jmp thunk) / 0x4131c0: compiler-generated dynamic initialiser of this unit's copy of
 // DOUBLE_PI (0x55ed48), from maths.h. Not annotated. The thunks at 0x4131d0 - 0x415730 and the

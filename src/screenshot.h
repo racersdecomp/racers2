@@ -1,7 +1,8 @@
 #ifndef SCREENSHOT_H
 #define SCREENSHOT_H
 
-#include "name.h"
+
+struct sFileName;
 
 // Screenshot writer (0x4bb1b0 - 0x4bb630): copies the front buffer into "<dir>\PhotoNNN.bmp".
 // The names are guesses.

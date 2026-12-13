@@ -4,6 +4,12 @@
 #include "spritedescv.h"
 #include "hudgraphics.h"
 #include "timer.h"
+#include "secondaryfxmanager.h"
+#include "terrain.h"
+#include "mathmacros.h"
+#include "random.h"
+#include "gameflow.h"
+#include "camera.h"
 
 // Static initialisers: 0x4337b0/0x4337c0 (2 pi, from maths.h), 0x4337d0/0x4337e0, 0x433800/0x433810,
 // 0x433830/0x433840, 0x433860/0x433870 and 0x433890/0x4338a0 (the layout constants below).

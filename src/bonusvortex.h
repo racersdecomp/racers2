@@ -1,10 +1,11 @@
 #ifndef BONUSVORTEX_H
 #define BONUSVORTEX_H
 
-#include "collisiongrid.h" // sContact
 #include "generalstatic.h"
 #include "objectfactory.h"
 #include "quadprim.h" // sOilQuad: the quad primitive handed to the renderer sink
+
+struct sContact;
 
 // A vertex colour, stored b, g, r, a (the byte order of sOilColour).
 struct sVortexColour {

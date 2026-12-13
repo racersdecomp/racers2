@@ -14,6 +14,8 @@
 #include "aicommon.h"
 #include "eventnames.h"
 #include "pickup.h"
+#include "legocar.h"
+#include "minifig.h"
 
 // Unit 0x447190 - 0x4483b0. 0x447190 / 0x4471a0 are the maths.h initialiser; the following
 // 5-byte-thunk + initialiser pairs (0x4471b0 ... 0x4472a0) are dynamic initialisers of the globals

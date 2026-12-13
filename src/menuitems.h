@@ -1,9 +1,12 @@
 #ifndef MENUITEMS_H
 #define MENUITEMS_H
 
-#include "overlay.h"
-#include "inputstate.h"
 #include "mousecursor.h"
+
+struct cFont;
+struct cOverlay;
+class cTextString;
+struct sEdgeControlData;
 
 // Menu / HUD widgets (0x4196d0 - 0x41c000): a base class with a six slot vtable (0x530200) and six
 // subclasses, each built from overlay sprites and texts and driven by the input record of a

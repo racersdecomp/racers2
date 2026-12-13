@@ -3,7 +3,6 @@
 
 #include "gameview.h"
 #include "pausemode.h"
-#include "ptrlist.h"
 #include "objectlist.h"
 
 // cPauseModeController (the base of the objects that are told about pausing): pausemode.h.

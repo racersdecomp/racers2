@@ -8,6 +8,9 @@
 
 #include "gameview.h"
 #include "timer.h"
+#include "app.h"
+#include "gameflow.h"
+#include "soundmanager.h"
 
 // The unit starts with maths.h's DOUBLE_PI initialiser (0x40a870 jmp -> 0x40a880, not annotated),
 // followed by compiler-generated initialisers of derived constants and of a static String24

@@ -10,6 +10,7 @@
 #include "name.h"
 #include "soundmanager.h"
 #include "hudgraphics.h"
+#include "gameflow.h"
 
 #include <math.h>
 

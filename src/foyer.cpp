@@ -11,6 +11,7 @@
 #include "unk554470.h"
 #include "inputstate.h"
 #include "screenprinter.h"
+#include "secondaryfxmanager.h"
 
 inline void cFoyerManager::FUN_inline_SetMode(int p_mode, float p_time)
 {
@@ -20,6 +21,8 @@ inline void cFoyerManager::FUN_inline_SetMode(int p_mode, float p_time)
 #include "window.h"
 #include "objflags.h"
 #include "gameprogress.h"
+#include "soundmanager.h"
+#include "gameflow.h"
 
 #include <stdio.h>
 #include <string.h>

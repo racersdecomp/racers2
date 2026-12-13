@@ -1,10 +1,11 @@
 #ifndef UNK4337B0_H
 #define UNK4337B0_H
 
-#include "overlay.h"
 #include "menulist.h" // FUN_inline_AbsBits
-#include "pausemode.h" // cPauseMode::GetCurrentTimeInSeconds
 #include "vizshapes.h" // cVizBatch::FUN_00502a10
+
+struct cOverlay;
+class cPauseMode;
 
 // Unit 0x4337b0 - 0x4341a0: a five-bar animated overlay display (bars that drift to random
 // targets, drawn with 18 overlay sprites). Its purpose and name are unknown; it is probably a

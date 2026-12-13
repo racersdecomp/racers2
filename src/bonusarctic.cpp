@@ -8,6 +8,7 @@
 #include "maths.h"
 #include "model.h"
 #include "worldproperties.h"
+#include "soundmanager.h"
 
 // Unit 0x4955e0-0x495a10. 0x4955e0/0x4955f0 are the maths.h initialiser; 0x495600/0x495610
 // (NoName), 0x495620/0x495630 and 0x495650/0x495660 are further dynamic initialisers.

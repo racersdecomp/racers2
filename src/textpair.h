@@ -1,7 +1,6 @@
 #ifndef TEXTPAIR_H
 #define TEXTPAIR_H
 
-#include "menuscreens.h"
 #include "overlay.h"
 
 // The font holder at 0x5544c4 (cLegoFontManager, fontset.h) and the localisation object at 0x55446c

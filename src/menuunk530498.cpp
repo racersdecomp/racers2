@@ -2,6 +2,8 @@
 #include "menuscreens.h"
 
 #include "maths.h"
+#include "gamemanager.h"
+#include "terrain.h"
 
 #include <stdio.h>
 

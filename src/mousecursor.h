@@ -1,8 +1,9 @@
 #ifndef MOUSECURSOR_H
 #define MOUSECURSOR_H
 
-#include "inputstate.h"
 #include "overlay.h"
+
+struct sRawInput;
 
 // Formerly a separate plain struct (sVec2's default constructor was out of line); the original's
 // default constructor is inline and empty, so these are plain sVec2.

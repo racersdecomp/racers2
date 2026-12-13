@@ -2,6 +2,7 @@
 #define LIGHT_H
 
 #include "modelinstance.h"
+
 #include "objectlist.h"
 #include "maths.h"
 #include "rgba.h"

@@ -1,9 +1,13 @@
 #ifndef CONTROLCONFIG_H
 #define CONTROLCONFIG_H
 
+#include "inputdevice.h"
+
 #include "menuitems.h"
 #include "hudwidget.h"
-#include "overlay.h"
+
+struct cFont;
+class cTextString;
 
 // The "controller configuration" screen (0x4131c0 - 0x416b00): a HUD widget (vtable 0x52fae4)
 // that lists the nine bindable actions of one player's configuration and lets the player rebind

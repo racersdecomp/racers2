@@ -1,9 +1,10 @@
 #ifndef HULLHITS_H
 #define HULLHITS_H
 
-#include "collisionbody.h"
 #include "collisiongrid.h"
 #include "hullmodel.h"
+
+class scOBox;
 
 // The contact features a hull search (sphere, ray or box against the triangles of a cell list)
 // collects (code in hulltriangle.cpp, 0x50b490 on). The search object lives on the stack of the

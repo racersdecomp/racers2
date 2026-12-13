@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "unk5331f0.h"
+#include "soundmanager.h"
 
 #include <math.h>
 

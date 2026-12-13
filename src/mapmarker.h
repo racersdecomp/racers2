@@ -3,7 +3,6 @@
 
 #include "posobject.h"
 
-#include "hud.h"
 #include "objectfactory.h"
 
 // Parameters of a cMapMarker in its description (overlaying sPlacementDesc::m_rot).

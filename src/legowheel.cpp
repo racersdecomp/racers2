@@ -15,6 +15,7 @@
 #include "rageflame.h"
 #include "skidmark.h"
 #include "terrain.h"
+#include "collisiongrid.h"
 
 #include <math.h>
 

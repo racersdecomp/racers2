@@ -21,6 +21,7 @@
 #include "dustpuffs.h"
 #include "surfacemanager.h"
 #include "gamemanager.h"
+#include "unk679e34.h"
 
 
 // Unit 0x43e9f0 - 0x440610: the bricks that fly off a damaged car. Static initialisers: 2 pi

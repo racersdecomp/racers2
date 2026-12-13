@@ -3,7 +3,9 @@
 
 #include "maths.h"
 #include "collisiongrid.h"
-#include "sclist32.h"
+
+struct scPartitionerInfo;
+class scPartitionerMobile;
 
 // Collision world object (0x4f5120 - 0x4f5480). The node pool and lists (ptrlist.h), the broad
 // phase (sclist32.h) and the grid and contact buffer (collisiongrid.h) are decompiled separately.

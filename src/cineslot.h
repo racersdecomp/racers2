@@ -1,10 +1,10 @@
 #ifndef CINESLOT_H
 #define CINESLOT_H
 
-#include "objectlist.h"
 #include "cinematicmanager.h" // cCinematicDirector, cCinematicCamera, sCineEntry, cCinematicOperator, cCineSlotObject
 #include "spotlightlinker.h"  // cUnk0x4d1d90 (the spline)
-#include "reverb.h"
+
+class cObject;
 
 // One slot of the cinematic camera manager (0x45c490 - 0x45daf0): a camera shot that follows or
 // looks at a target, picking its behaviour from tables indexed by the entry's mode. Names are

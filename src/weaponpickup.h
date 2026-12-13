@@ -2,10 +2,11 @@
 #define WEAPONPICKUP_H
 
 #include "generalstatic.h"
-#include "generalmobile.h"
-#include "soundmanager.h"
 #include "objectfactory.h"
 #include "unk679e34.h"
+
+class cGeneralMobile;
+class cSoundVoice;
 
 // Unit 0x489060 - 0x489a10: cWeaponPickup, the floating weapon brick ("PowerupBrick").
 // It is a cGeneralStatic (constructor 0x489220 calls 0x4a3cd0) that overrides a few slots.

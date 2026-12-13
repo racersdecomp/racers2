@@ -8,6 +8,8 @@
 #include "aisupervisor.h"
 #include "unk679e34.h"
 #include "eventnames.h"
+#include "effectsmanager.h"
+#include "soundmanager.h"
 
 #include <math.h>
 

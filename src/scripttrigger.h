@@ -3,6 +3,8 @@
 
 #include "unk5331f0.h"
 
+class cEventList;
+
 // Unit 0x47e7d0 - 0x47ee30: cScriptTrigger, a game object (type 11, size 0x188) that watches the
 // player: when the player car (the object the FFSND singleton cTriggerManager points at) is inside
 // the sphere (m_pos, radius) and presses a button, it starts the cutscene named by m_name1 (or
@@ -10,7 +12,6 @@
 // are guesses.
 
 // The cutscene unit 0x47ee30 - 0x480360 (cEventList, FUN_0047f820, FUN_0047f910).
-#include "cutscene.h"
 
 // Something with a vtable whose slot 5 returns a position (the body at +0x58 of the player's
 // +0x1e8 object, and the cAtomPhysics of an object).

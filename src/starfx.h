@@ -2,7 +2,6 @@
 #define STARFX_H
 
 #include "particlepool.h"
-#include "model.h"
 #include "maths.h"
 
 // FloatToInt (hand-written fistp): maths.h.

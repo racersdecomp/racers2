@@ -1,10 +1,10 @@
 #ifndef WORLDSNOW_H
 #define WORLDSNOW_H
 
-#include "effectsmanager.h"
-#include "overlay.h"
 #include "particlepool.h"
 #include "objectfactory.h"
+
+struct cOverlay;
 
 // Unit 0x46d7d0 - 0x46eba0: the snow weather effect (factory string "cWorldSnow", textures
 // "game data\arctic\textures\snowflakes\snowflake1.tga" / "snowflake2.tga", the pool block is

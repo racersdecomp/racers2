@@ -22,6 +22,12 @@
 #include "carbrickdisplay.h"
 
 #include "minifig.h"
+#include "carbuilderentry.h"
+#include "gameflow.h"
+#include "gamemanager.h"
+#include "textbox.h"
+#include "voiceplayer.h"
+#include "camera.h"
 
 
 

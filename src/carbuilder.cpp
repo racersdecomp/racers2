@@ -11,6 +11,9 @@
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "carbuilderscreen.h"
 #include "gamestatics.h"
+#include "gameflow.h"
+#include "model.h"
+#include "modelinstance.h"
 
 
 

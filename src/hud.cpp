@@ -30,6 +30,9 @@
 #include "pickup.h"
 #include "racemanager.h"
 #include "hudgraphics.h"
+#include "soundmanager.h"
+#include "aisupervisor.h"
+#include "gameflow.h"
 
 
 // The lap timer of a racer as the HUD reads it (sHudStats is a view of cLapTimer, laptimes.h).

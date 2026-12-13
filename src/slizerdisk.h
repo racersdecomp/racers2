@@ -2,10 +2,11 @@
 #define SLIZERDISK_H
 
 #include "weapon.h"
-#include "soundmanager.h" // sInitSoundEffect
-#include "particlepool.h"
 
-#include "collisiongrid.h"
+class cSoundVoice;
+class cParticle;
+struct sContact;
+
 
 class cCollisionInfo;
 class cPhysicsCollInfo;

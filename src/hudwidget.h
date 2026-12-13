@@ -81,6 +81,5 @@ public:
 	sHudVec2& HudMax() { return *(sHudVec2*) &m_boundsMax; } // 0x30
 };
 
-#include "gameflow.h" // cSecondaryManager (cHudResources), cCarDisplay::cCarDisplay
 
 #endif // HUDWIDGET_H
