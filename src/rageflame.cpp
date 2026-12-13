@@ -241,6 +241,7 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 	cActiveLights lights;
 	float uvA[2];
 	float uvB[2];
+	Vector side;
 	uvA[0] = 0.0f;
 	uvA[1] = 0.0f;
 	uvB[0] = 0.0f;
@@ -302,7 +303,6 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 			vb->SetTextureCoord(0, uvA);
 			vb->SetNextVertex();
 
-			Vector side;
 			float ilm = dir.m_x;
 			side.m_x = ilm + point->m_pos.m_x;
 			side.m_y = height + point->m_pos.m_y;
