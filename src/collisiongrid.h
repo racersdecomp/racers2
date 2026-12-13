@@ -65,7 +65,14 @@ struct sContact {
 	Vector m_unk0x30;            // 0x30 relative velocity of the contact points
 	Vector m_unk0x3c;            // 0x3c offset between the contact point on each body
 	unsigned short m_unk0x48;   // 0x48 flags: 0x40 ignore, 0x20 both bodies are told, 2 solve it
-	unsigned short m_unk0x4a;   // 0x4a bit 1 is cleared by the sphere tests
+	union {
+		unsigned short m_unk0x4a;   // 0x4a bit 1 is cleared by the sphere tests
+		struct {                    // the same word as bit fields (the hull tests assign them as such)
+			unsigned short Side : 1;    // which side of the pair
+			unsigned short m_tri : 1;   // a triangle feature
+			unsigned short m_index : 14; // the triangle's index in pTrianglesArray
+		};
+	};
 };
 
 // Contact buffer (0x4c70 bytes); the instance is at *pCollisionManager, created by 0x4b95e0.

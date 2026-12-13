@@ -86,13 +86,6 @@ cCollisionShell::cCollisionShell(cTerrain2* p_source)
 	}
 }
 
-// m_unk0x88 seen as the two bitfields the original writes separately in the constructor (the cleared
-// `fixed` bit is still tested in the inlined priority update). Lead: make the member itself this pair.
-struct sBodyBits {
-	unsigned int m_index : 31;
-	unsigned int m_fixed : 1;
-};
-
 // FUNCTION: LEGORACERS2 0x4d7eb0
 cCollisionObject::cCollisionObject(cCollisionShell* p_model, cAtomPhysics* p_owner)
 	: m_model(p_model), m_unk0x38(0), m_unk0x3c(this)
@@ -101,8 +94,8 @@ cCollisionObject::cCollisionObject(cCollisionShell* p_model, cAtomPhysics* p_own
 	if (m_model) {
 		m_children = m_model->m_unk0x38.AddCollisionObjects(this, m_numChildren);
 		m_parent = 0;
-		((sBodyBits*) &m_unk0x88)->m_index = 0;
-		((sBodyBits*) &m_unk0x88)->m_fixed = 0;
+		m_index = 0;
+		m_fixed = 0;
 		FUN_inline_UpdatePriority();
 	}
 }

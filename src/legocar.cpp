@@ -579,14 +579,6 @@ void cLegoCar::ShutDownObject()
 // GLOBAL: LEGORACERS2 0x53159c
 const float cLegoCar::m_cMaxPitHumVol = 0.7f;
 
-// The control word of a car as the update reads it.
-struct sLegoCarInput {
-	unsigned char m_unk0x00; // 0x00
-	unsigned char m_bits;    // 0x01
-	signed char m_steer;     // 0x02
-	unsigned char m_unk0x03; // 0x03
-};
-
 // Float copies of two car-parameter fields (see legobrick.cpp): a by-value inline getter makes the
 // original's FPU copy.
 
@@ -700,7 +692,7 @@ int cLegoCar::UpdateObject(float p_time)
 		FUN_inline_BodyOf(this)->ZeroKineticEnergy();
 		return changed;
 	}
-	sLegoCarInput input = *(sLegoCarInput*) m_unk0x1bc->GetControlData(0);
+	sAIInput input = *m_unk0x1bc->GetControlData(0);
 	float speed = m_vel.GetLength();
 	float s = 0.0f;
 	if (speed < 28.0f) {
@@ -722,7 +714,7 @@ int cLegoCar::UpdateObject(float p_time)
 		f13 = (m_unk0x1f4 + 1.0f) * limit;
 		// match-only: FLOAT-PAREN-BARRIER grouping (likely a macro in the original; c2 does not fold float consts across a
 		// paren layer)
-		float f3 = (float) ((input.m_bits >> 2) & 1) * 0.1f + ((float) (input.m_bits & 1) * -0.1f);
+		float f3 = (float) ((input.m_flags >> 2) & 1) * 0.1f + ((float) (input.m_flags & 1) * -0.1f);
 		float w = m_unk0x1a4;
 		float f1 = m_unk0x1bc->m_unk0x194;
 		float f12 = m_unk0x218 + 1.0f;
@@ -767,7 +759,7 @@ int cLegoCar::UpdateObject(float p_time)
 		m_brakeTorqueMagnitude = m_unk0x1a8;
 	}
 	else {
-		m_brakeTorqueMagnitude = (float) ((input.m_bits >> 1) & 1) * m_unk0x1a8;
+		m_brakeTorqueMagnitude = (float) ((input.m_flags >> 1) & 1) * m_unk0x1a8;
 	}
 	if (m_brakeTorqueMagnitude != 0.0f) {
 		m_engineTorque = 0.0f;

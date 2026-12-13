@@ -10,19 +10,10 @@
 // 0x6ff01c ...). A found feature is a contact record whose bits 2.. of m_unk0x4a hold the triangle's
 // index in the mesh (pTrianglesArray is the mesh's triangle array).
 
-// The flags word of a contact (m_unk0x4a) as bit fields: bit 0 the side (see hullgeom.cpp), bit 1
-// "a triangle feature", bits 2.. the triangle's index in pTrianglesArray. Written through a cast like
-// sContactSide: the original keeps the flag update behind the record's earlier stores (0x50ba00).
-struct sContactTri {
-	unsigned short Side : 1;
-	unsigned short m_tri : 1;
-	unsigned short m_index : 14;
-};
-
 // Marks the record as a feature of the triangle (the shape of all the places that do it).
 inline void SetTriangleFeature(sContact* p_rec, const scTriangle* p_tri)
 {
-	sContactTri* f = (sContactTri*) &p_rec->m_unk0x4a;
+	sContact* f = p_rec;
 	f->m_tri = 1;
 	f->m_index = p_tri - pTrianglesArray;
 }
@@ -154,8 +145,8 @@ int FUN_0050ba00(const scTriangle* p_tri, const Vector* p_normal, float p_radius
 	rec->m_unk0x00 = *(Vector*) p_centre;
 	float push = -p_dist;
 	rec->m_unk0x00.AddScaled(*p_normal, push);
-	((sContactTri*) &rec->m_unk0x4a)->m_tri = 1;
-	((sContactTri*) &rec->m_unk0x4a)->m_index = p_tri - pTrianglesArray;
+	rec->m_tri = 1;
+	rec->m_index = p_tri - pTrianglesArray;
 	return 1;
 }
 
@@ -510,8 +501,8 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 			rec->m_unk0x0c = axis;
 			// Flags written here, not through SetTriangleFeature: the inline's call boundary keeps the
 			// m_unk0x0c/m_unk0x18 copies in source order (xr68).
-			((sContactTri*) &rec->m_unk0x4a)->m_tri = 1;
-			((sContactTri*) &rec->m_unk0x4a)->m_index = this - pTrianglesArray;
+			rec->m_tri = 1;
+			rec->m_index = this - pTrianglesArray;
 			rec->m_unk0x18 = rec->m_unk0x0c;
 			rec->m_unk0x24 = p_box.FindCollisionDepth(rec->m_unk0x00, rec->m_unk0x0c);
 			return 1;
