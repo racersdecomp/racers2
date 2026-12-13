@@ -1099,6 +1099,12 @@ static inline cVertexBuffer* CloneVertexBuffer(cRenderGroup* p_group)
 	);
 }
 
+// The number of indices written so far.
+static inline int GetNumStoredIndices(const cPrimitiveBuffer* p_buffer)
+{
+	return p_buffer->m_currentIndices - p_buffer->m_vertexIndices;
+}
+
 // FUNCTION: LEGORACERS2 0x4a9300
 cRenderGroup& cRenderGroup::CopyWithOffset(const cRenderGroup& p_other, const Vector& p_offset)
 {
@@ -1135,8 +1141,9 @@ cRenderGroup& cRenderGroup::CopyWithOffset(const cRenderGroup& p_other, const Ve
 		int count = p_other.m_pPrimitiveBuffer->m_maxIndices;
 		ePrimitiveType fmt = p_other.m_pPrimitiveBuffer->m_primitiveType; // named before the call (ilsolve name, b367)
 		m_pPrimitiveBuffer = gpRenderer->CreatePrimitiveBuffer(fmt, count);
-		if (m_pPrimitiveBuffer->Open(0, p_other.m_pPrimitiveBuffer->m_currentIndices - p_other.m_pPrimitiveBuffer->m_vertexIndices, 1) == 1) {
-			m_pPrimitiveBuffer->FUN_inline_AddIndices(p_other.m_pPrimitiveBuffer->m_vertexIndices, p_other.m_pPrimitiveBuffer->m_currentIndices - p_other.m_pPrimitiveBuffer->m_vertexIndices);
+		if (m_pPrimitiveBuffer->Open(0, GetNumStoredIndices(p_other.m_pPrimitiveBuffer), 1) == 1) {
+			const unsigned short* indices = p_other.m_pPrimitiveBuffer->m_vertexIndices;
+			m_pPrimitiveBuffer->FUN_inline_AddIndices(indices, GetNumStoredIndices(p_other.m_pPrimitiveBuffer));
 			m_pPrimitiveBuffer->Close(1, 1);
 		}
 	}
