@@ -131,7 +131,7 @@ void cCarBrickManager::InitialiseObject()
 	gDetachedBricksManager.FUN_0043eac0();
 
 	static sBrickDesc s_desc(
-		sInitGeneralMobile(sInitCObject(sObjectFlags(0), &String24("LegoBrick"), &String24(g_unk0x553888)), sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0), 10.0f, MatDiag(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
+		sInitGeneralMobile(sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("LegoBrick"), &String24(g_unk0x553888)), sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0), 10.0f, MatDiag(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
 		this);
 
 	if ((m_flags.FUN_inline_Bits() & 0x800000) == 0) {

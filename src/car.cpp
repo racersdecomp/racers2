@@ -72,7 +72,7 @@ cObject* cRegisterCar::MakeGameObj(int p_unused, void* p_desc)
 		place.m_placement.m_pos.m_z += *(float*) ((char*) desc + 0x3c);
 
 		sFileName model("Game Data\\Objects\\Cars\\Rob's Mini\\Mini Wheel.md2");
-		sCarWheelDesc d(sInitGeneralMobile(sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)), place, model, 0, 0, 0));
+		sCarWheelDesc d(sInitGeneralMobile(sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)), place, model, 0, 0, 0));
 		d.m_unk0x114 = 0.375f;
 		d.m_unk0x118 = 50000.0f;
 		d.m_unk0x11c = 7000.0f;

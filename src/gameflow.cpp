@@ -241,7 +241,7 @@ void cSecondaryManager::InitialiseObject()
 	m_pMouseControl = new cGfObj7c;
 	m_pMouseControl->Initialise();
 
-	sInitCObject camHead(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888));
+	sInitCObject camHead(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
 	sGmCameraDesc desc(camHead, sViewport(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
 	m_pCamera = new cCamera((sCameraDesc*) &desc);
 	m_pCamera->InitialiseObject();
@@ -1689,7 +1689,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	progress->Update(0);
 
 	// The three cameras.
-	sInitCObject camHead(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888));
+	sInitCObject camHead(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
 	sGmCameraDesc desc(camHead, sViewport(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
 	for (i = 0; i < 3; i++) {
 		m_pCamera3D[i] = new cCamera((sCameraDesc*) &desc);
@@ -1754,7 +1754,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 		}
 	}
 
-	sInitLegoUniqueBlocks bricks(sInitCObject(sObjectFlags(2), &String24("NoName"), &String24(g_unk0x553888)));
+	sInitLegoUniqueBlocks bricks(sInitCObject(sObjectFlags(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)));
 	*(sFileName*) bricks.m_name0x60 = UniqueBrickNamesFile;
 	*(sFileName*) bricks.m_name0xe0 = *nameC;
 	*(sFileName*) bricks.m_name0x160 = *nameD;

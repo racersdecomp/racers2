@@ -189,7 +189,7 @@ void cLegoCar::InitialiseObject()
 {
 	int created = 0;
 	static sInitWheel initWheel(sInitGeneralMobile(
-		sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)),
+		sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0), 10.0f,
 					 MatDiag(1.0f, 1.0f, 1.0f)),
 		g_wheelModels[0]
@@ -273,7 +273,7 @@ void cLegoCar::InitialiseObject()
 			}
 		}
 		// the brick sub-object (m_unk0x298)
-		sLcBricksDesc bricksDesc(sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)), m_unk0x294, this);
+		sLcBricksDesc bricksDesc(sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)), m_unk0x294, this);
 		m_unk0x298 = new cCarBrickManager((sObjectDesc*) &bricksDesc);
 		m_unk0x298->m_flags.m_bit22 = 1;
 		// sounds
@@ -936,7 +936,7 @@ struct scChassisPhysics : public sInitMobilePhysics {
 
 // The default header of a description: no flags, "NoName", the default parent name.
 struct sLcDefaultHeader : public sInitCObject {
-	sLcDefaultHeader() : sInitCObject(sObjectFlags(0), &String24("NoName"), &String24(g_unk0x553888)) {}
+	sLcDefaultHeader() : sInitCObject(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888)) {}
 };
 
 // SIZE 0x104

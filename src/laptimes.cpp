@@ -136,7 +136,7 @@ void cLapTimerManager::InitialiseObject()
 		char name[16];
 		m_pool = (float*) cMemorySystem::GetMemorySys()->GetMemory(0x1e0, "LapTimesMemStore");
 
-		sInitCObject header(sObjectFlags(0xe), &String24(g_unk0x553888), &m_name);
+		sInitCObject header(sObjectFlags(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24(g_unk0x553888), &m_name);
 		sLapTimerDesc desc(header);
 		desc.m_maxLaps = 0;
 		desc.m_maxBest = 0;

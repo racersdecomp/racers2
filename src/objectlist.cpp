@@ -67,7 +67,7 @@ cObjectList* cObjectList::GetpObjList()
 
 // FUNCTION: LEGORACERS2 0x4a2e20
 cObject::cObject(cTypeId p_type, sObjectDesc* p_desc, cAtomPhysics* p_unk0x54)
-	: m_type(p_type), m_flags(0), m_savedFlags(0), m_parent(0), m_desc(0), m_pRenderObject(0), 
+	: m_type(p_type), m_flags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), m_savedFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), m_parent(0), m_desc(0), m_pRenderObject(0), 
 	  m_radius(2147483648.0f), m_pPhysicsObject(p_unk0x54)
 {
 	if (p_desc) {

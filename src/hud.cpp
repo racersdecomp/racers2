@@ -131,10 +131,10 @@ void cHUD::InitialiseObject()
 		// the model file name is an implicit conversion (C7: built first, lives to the end of the declaration);
 		// the two names are explicit temporaries, left to right inside the nested header
 		sInitGeneralMobile desc(
-			sInitCObject(sObjectFlags(0xe), &String24(name), &String24(g_unk0x553888)),
+			sInitCObject(sObjectFlags(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24(name), &String24(g_unk0x553888)),
 			sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 			"game data\\HUD\\3D arrow\\3d arrow.md2", 0, 0, 0);
-		desc.m_head.m_flags = sObjectFlags(0x200e);
+		desc.m_head.m_flags.m_bits13 = 1; // PS2: AIData = 1, a bitfield store into the built head
 		pCPArrow = new cGreenHudArrowThing(9, (sGeneralMobileDesc*) &desc);
 		pCPArrow->InitialiseObject();
 		sObjectFlags& flags = pCPArrow->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
@@ -2036,7 +2036,7 @@ void cHUDManager::InitialiseObject()
 		CalcMapParameters();
 	}
 
-	sInitCObject head(sObjectFlags(6), &String24("NoName"), &String24(g_unk0x553888));
+	sInitCObject head(sObjectFlags(1, 0, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
 	sHudDesc desc(head, this);
 	if (gpRaceData->m_unk0x00 == 1) {
 		m_count = 2;

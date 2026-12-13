@@ -58,7 +58,6 @@ struct sObjectFlags {
 		}
 	}
 	sObjectFlags(int p_a, int p_b, int p_c, int p_d, unsigned char p_e, int p_f, unsigned char p_g, int p_h, int p_i, int p_j);
-	explicit sObjectFlags(unsigned int p_bits) { *(unsigned int*) this = p_bits; }
 
 	unsigned int m_bit0 : 1;
 	unsigned int m_bit1 : 1;
@@ -72,7 +71,8 @@ struct sObjectFlags {
 	unsigned int m_bit23 : 1;
 	unsigned int m_bit24 : 1;
 	unsigned int m_bit25 : 1;
-	unsigned int m_bits26 : 6;
+	unsigned int m_bits26 : 2; // PS2 EyeCandyness
+	unsigned int m_bits28 : 4; // PS2 Padding
 };
 
 // FUNCTION: LEGORACERS2 0x404150
@@ -91,6 +91,7 @@ inline sObjectFlags::sObjectFlags(int p_a, int p_b, int p_c, int p_d, unsigned c
 	m_bit24 = 0;
 	m_bit25 = p_j;
 	m_bits26 = 0;
+	m_bits28 = 0;
 }
 
 // PS2 sInitCObject (multidef = inline; out-of-line PS2 copy in Weapon Slizer.cpp): the head of an object
