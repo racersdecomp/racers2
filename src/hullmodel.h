@@ -178,8 +178,8 @@ struct scAABBtree {
 	scAABBtree()
 	{
 		sVec3Zero zero;
-		m_unk0x24 = zero;
-		m_unk0x18 = zero;
+		Vector& min = m_unk0x18; // UNSURE-REF: reference local reproduces original order; author intent unverified
+		m_unk0x24 = min = zero;
 		for (int i = 0; i < 4; i++) {
 			float* corner = m_unk0xb4[i];
 			corner[0] = 0;
