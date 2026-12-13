@@ -1247,7 +1247,10 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		if (len < 0.01f) {
 			return;
 		}
-		sum /= len;
+		double inv; // DOUBLE-AUTHOR: float forms measured flat (obo24)
+		sum.m_x *= (inv = 1.0f / len);
+		sum.m_y *= inv;
+		sum.m_z *= inv;
 		target.CreateLineOfSightOri(fwd, Vector(0.0f, 0.0f, 0.0f), sum, 0);
 		rot.LinearInterpolatation(target, rot, 0.08f);
 	}
