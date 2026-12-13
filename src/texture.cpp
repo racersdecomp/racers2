@@ -3,6 +3,8 @@
 #include "maths.h"
 
 #include "file.h"
+#include "app.h"
+#include "atomphysics.h"
 #include "memmanager.h"
 
 #include <stdlib.h>

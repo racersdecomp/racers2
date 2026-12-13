@@ -8,6 +8,8 @@
 #include "memmanager.h"
 #include "carbuilderwheel.h"
 #include "file.h"
+#include "unk679e34.h"
+#include "camera.h"
 #include <math.h>
 
 #include <string.h>

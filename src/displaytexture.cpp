@@ -1,6 +1,7 @@
 #include "display.h"
+#include "app.h"
 #include "maths.h"
-#include "model.h"
+#include "renderer.h"
 #include "renderstate.h"
 #include "texture.h"
 

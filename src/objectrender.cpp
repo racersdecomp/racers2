@@ -12,6 +12,7 @@
 #include "profile.h"
 #include "skybox.h"
 #include "stubs.h"
+#include "visualise.h"
 #include "objflags.h"
 #include "bgra.h"
 

@@ -1,5 +1,6 @@
 #include "light.h"
 #include "maths.h"
+#include "objectfactory.h"
 
 // The factory objects are built by compiler-generated static initialisers at 0x4ff9a0
 // ("cDirectionalLight"), 0x4ffad0, 0x4ffbf0, 0x4ffdc0, 0x500130 (each preceded by a jmp thunk).

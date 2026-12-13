@@ -4,6 +4,7 @@
 #include <math.h>
 
 #include "maths.h"
+#include "file.h"
 #include "asmmem.h"
 #include "memmanager.h"
 #include "model.h"

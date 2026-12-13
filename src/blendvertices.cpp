@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "model.h"
 
+#include "file.h"
 #include "memmanager.h"
 
 // FUNCTION: LEGORACERS2 0x4e7f10

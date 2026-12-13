@@ -3,7 +3,7 @@
 #include "display.h"
 #include "maths.h"
 #include "memmanager.h"
-#include "model.h"
+#include "renderer.h"
 #include "overlay.h"
 #include "particlepool.h" // cParticle (RenderParticle / RenderParticleSetup)
 #include "profile.h"

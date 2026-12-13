@@ -2,6 +2,7 @@
 #include "model.h"
 
 #include "maths.h"
+#include "file.h"
 #include "memmanager.h"
 #include "modelinstance.h"
 #include "objectlist.h"

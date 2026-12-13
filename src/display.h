@@ -4,11 +4,10 @@
 #include <d3d8.h>
 
 #include "d3dbuffer.h"
-#include "tgaflags.h"
-#include "model.h" // cRenderer (and its render group caches)
+#include "maths.h"
+#include "renderer.h" // cRenderer (and its render group caches)
 #include "bgra.h" // the D3D vertex colours (D3DCOLOR memory order)
 #include "renderstate.h"
-#include "visualise.h"
 #include "vec2.h" // the cached viewport rectangle
 struct Matrix;
 struct sOverlayProps;

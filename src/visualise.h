@@ -1,8 +1,10 @@
 #ifndef VISUALISE_H
 #define VISUALISE_H
 
-#include "stubs.h"
 #include "rgba.h"
+
+class Vector;
+struct Matrix;
 
 // The visualisation colour is the PS2 cRGBA (rgba.h). The explosion, D3D vertex and particle colours are cBGRA
 // (bgra.h, exc1); sColour is only the debug visualisation and the AI track material colours now.

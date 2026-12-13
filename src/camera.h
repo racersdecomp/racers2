@@ -5,6 +5,7 @@
 #include "mobilebody.h"
 #include "objectfactory.h"
 #include "cullingplanes.h"
+#include "viewport.h"
 
 // Camera game object ("cCamera", 0x4b9a20 - 0x4bb1a8). World files (RC2W) carry cCamera records
 // named "Camera 1" .. "Camera 4"; the factory renames the old names "Camera", "Camera (2)" ..
@@ -49,20 +50,7 @@ struct sQuatC : public Quaternion {
 };
 
 
-// Viewport rectangle (x, y, width, height); the camera initialises it to -1.
-// SIZE 0x10
-struct sViewport {
-	sViewport() : m_x(-1), m_y(-1), m_width(-1), m_height(-1) {}
-	sViewport(int p_x, int p_y, int p_width, int p_height)
-		: m_x(p_x), m_y(p_y), m_width(p_width), m_height(p_height)
-	{
-	}
-
-	int m_x;      // 0x00
-	int m_y;      // 0x04
-	int m_width;  // 0x08 0: whole screen
-	int m_height; // 0x0c
-};
+// sViewport: viewport.h.
 
 // Description of a camera as read from a world file (the factory casts sObjectDesc to it).
 // SIZE 0x68

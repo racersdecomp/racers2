@@ -1,8 +1,6 @@
 #ifndef RENDERGROUPCACHE_H
 #define RENDERGROUPCACHE_H
 
-#include "stubs.h"
-
 // Render group caches (named after the allocation tags "Render group cache order table" /
 // "Render group cache lookup table"): fixed-size pools of 16-byte entries that collect draw
 // requests and hand them to the renderer (gpRenderer, 0x4bda20) when flushed. The unit starts
