@@ -513,7 +513,7 @@ void cScrollingMenu::SetUpCamera()
 	int y1 = FloatToInt(g_unk0x570c88.m_y * height);
 	int x0 = FloatToInt(g_unk0x570c88.m_x * width);
 
-	m_camera->SetDimensions(sViewport(x0, y1, x1, y0));
+	m_camera->SetDimensions(cRect(x0, y1, x1, y0));
 
 	float fov = c_unk0x5326a0;
 	m_camera->m_fov = fov;

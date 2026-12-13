@@ -245,7 +245,7 @@ void cWeaponNemesis::UseWeapon()
 			scale = 0.0f;
 		}
 		else {
-			cRandomFloat* gen = &rnd->m_float0;
+			cRandqfloat* gen = &rnd->m_float0;
 			scale = (gen->FUN_inline_Next() - 1.0f) * scale;
 		}
 		*w = scale;

@@ -26,8 +26,8 @@ typedef cStaticOverlayManager cUnk0x460680;
 typedef sRowDesc sUnk0x544b98;
 typedef sItemDesc sUnk0x544bf0;
 
-// Pixel rectangle passed by value to the camera: sViewport (camera.h).
-typedef sViewport sUnk0x4ba810Rect;
+// Pixel rectangle passed by value to the camera: cRect (camera.h).
+typedef cRect sUnk0x4ba810Rect;
 
 // Camera held in the resource slot 0x2724 of the character builder: cCamera (camera.h; m_fov at 0x1a4).
 typedef cCamera cUnk0x4ba810;

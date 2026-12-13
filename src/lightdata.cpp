@@ -4,7 +4,7 @@
 #include "renderstate.h"
 
 // The light handle code of the display / light objects (0x4becc0 - 0x4bf900): the second base
-// class cLightData of the light objects (s5 branch, light.h), the 32-slot Direct3D light table of
+// class cLight of the light objects (s5 branch, light.h), the 32-slot Direct3D light table of
 // cDisplay (0xc6290) and the helpers that fill a D3DLIGHT8 from a light object.
 
 // Hand-written fill (see display.cpp): size immediate, destination in a spilled local.
@@ -26,13 +26,13 @@ inline void sLightSlot::SwitchOn()
 }
 
 // FUNCTION: LEGORACERS2 0x4bece0
-void cLightData::CreateLight()
+void cLight::CreateLight()
 {
 	m_unk0x38 = GetDisplay()->FUN_004bf0a0();
 }
 
 // FUNCTION: LEGORACERS2 0x4bed00
-cLightData::~cLightData()
+cLight::~cLight()
 {
 	if (m_unk0x38 != -1 && g_display.m_device) {
 		GetDisplay()->FUN_004bf0f0(m_unk0x38);
@@ -41,7 +41,7 @@ cLightData::~cLightData()
 }
 
 // FUNCTION: LEGORACERS2 0x4bed30
-void cLightData::SwitchLight(int p_enable)
+void cLight::SwitchLight(int p_enable)
 {
 	if (p_enable == 1) {
 		sLightSlot* slot = GetDisplay()->FUN_004bf840(m_unk0x38);
@@ -76,7 +76,7 @@ void cAmbientLight::SetLightInfo()
 	GetDisplay()->FUN_004dfec0(colour);
 }
 
-// Light colours of a light object (its cLightData at 0x58) into a D3DLIGHT8.
+// Light colours of a light object (its cLight at 0x58) into a D3DLIGHT8.
 // FUNCTION: LEGORACERS2 0x4bee30
 void cPointLight::SetLightInfo()
 {
@@ -94,7 +94,7 @@ void cPointLight::SetLightInfo()
 }
 
 // FUNCTION: LEGORACERS2 0x4beef0
-void FUN_004beef0(_D3DLIGHT8* p_light, cLightData* p_data)
+void FUN_004beef0(_D3DLIGHT8* p_light, cLight* p_data)
 {
 	__asm mov edx, 0x68 __asm mov eax, 0 __asm mov ecx, edx __asm mov edi, p_light
 	__asm shr ecx, 2 __asm jecxz fill_bytes __asm rep stosd __asm fill_bytes:

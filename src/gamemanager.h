@@ -321,7 +321,7 @@ class cCamera;
 // cHudResources (0x78): gamemanager.h typedef of cSecondaryManager.
 class cUnk0x496120;
 class cLegoRacer;
-struct sViewport;
+struct cRect;
 
 // The best times at 0x374 (PS2 cBestTimes: BestLapTimes, BestRaceTimes, BestBonusTimes, sBestTime[25]
 // each). Its implicit constructor builds the arrays: the first inline (the element ctor expanded in a
@@ -464,7 +464,7 @@ public:
 	void LoadTrack();
 	void CreateInGameManagers(float p_a, float p_b);
 	void CreateCameras();
-	void CreateCamera(int p_index, const sViewport& p_viewport, int p_a, int p_flag);
+	void CreateCamera(int p_index, const cRect& p_viewport, int p_a, int p_flag);
 	void ResetCameraViewports();
 	void DestroyFoyer();
 	void StopMusic(); // does not use this

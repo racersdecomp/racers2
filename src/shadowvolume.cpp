@@ -755,7 +755,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 // Fits the projected shadow to the model's bounding box: the centre of the box in x and z, the
 // half extents scaled by the two factors.
 // FUNCTION: LEGORACERS2 0x4c75d0
-void sShadowInfo::SetDimensions(sModelBounds& p_bounds, float p_a, float p_b)
+void sShadowInfo::SetDimensions(cBoundingBox& p_bounds, float p_a, float p_b)
 {
 	Vector min;
 	min.m_x = 2147483648.0f;

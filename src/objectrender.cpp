@@ -96,7 +96,7 @@ int cObject::IsVisible()
 		}
 	}
 
-	sModelBounds* bounds = m_pRenderObject->m_bounds;
+	cBoundingBox* bounds = m_pRenderObject->m_bounds;
 	if (bounds) {
 		if (!gpCurrentCamera->FUN_inline_SphereVisible(&bounds->m_centre, bounds->m_radius)) {
 			return 0;

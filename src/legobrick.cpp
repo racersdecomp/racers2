@@ -784,7 +784,7 @@ void cUnk0x5430f8::FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigC
 			p_strength = 30.0f;
 		}
 		cRandom* random = cRandom::GetRandomWrapper();
-		cRandomFloat* rnd = &random->m_float1;
+		cRandqfloat* rnd = &random->m_float1;
 		rnd->m_seed = rnd->m_seed * rnd->m_mul + rnd->m_add;
 		unsigned int rbits = (rnd->m_seed & rnd->m_mask) | *(unsigned int*) &rnd->m_scale;
 		p_strength = ((*(float*) &rbits - 1.0f) * 0.8f + 0.6f)

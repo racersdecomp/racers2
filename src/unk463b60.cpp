@@ -35,10 +35,10 @@ static cRGBA g_unk0x570cf8(0x96, 0x96, 0x96, 0xff);
 // original (it ends at 0x570e08 = carbuilderscreen's chassis table; 0x464aa0 loop end).
 // GLOBAL: LEGORACERS2 0x570d88
 static sLightInit s_characterLights[2] = {
-	sLightInit(sVec4(0.5f, 0.5f, 0.5f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f),
-		sVec4(1.0f, 1.0f, 1.0f, 1.0f), Vector(1.0f, -1.0f, 0.0f)),
-	sLightInit(sVec4(0.7f, 0.7f, 0.7f, 1.0f), sVec4(1.0f, 1.0f, 1.0f, 1.0f),
-		sVec4(1.0f, 1.0f, 1.0f, 1.0f), Vector(-1.0f, 1.0f, -1.0f))
+	sLightInit(sColour(0.5f, 0.5f, 0.5f, 1.0f), sColour(1.0f, 1.0f, 1.0f, 1.0f),
+		sColour(1.0f, 1.0f, 1.0f, 1.0f), Vector(1.0f, -1.0f, 0.0f)),
+	sLightInit(sColour(0.7f, 0.7f, 0.7f, 1.0f), sColour(1.0f, 1.0f, 1.0f, 1.0f),
+		sColour(1.0f, 1.0f, 1.0f, 1.0f), Vector(-1.0f, 1.0f, -1.0f))
 };
 
 // The rows and items of the character builder menu (cCharacterBuilderManager::BuildScrollingMenu).

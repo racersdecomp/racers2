@@ -7,8 +7,7 @@ class Vector;
 struct Matrix;
 
 // The visualisation colour is the PS2 cRGBA (rgba.h). The explosion, D3D vertex and particle colours are cBGRA
-// (bgra.h, exc1); sColour is only the debug visualisation and the AI track material colours now.
-typedef cRGBA sColour;
+// (bgra.h, exc1); cRGBA is only the debug visualisation and the AI track material colours now.
 
 // Index buffer bookkeeping, only the two words at 0x10 are known.
 struct sVisIndexBuffer {

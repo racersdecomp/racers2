@@ -26,19 +26,19 @@ const Vector g_unk0x56ba70 = Vector(-0.4f, -0.9f, -3.0f);
 // GLOBAL: LEGORACERS2 0x56ba7c
 cRGBA g_unk0x56ba7c(150, 150, 150, 255);
 // GLOBAL: LEGORACERS2 0x56bab0
-const sVec4 g_unk0x56bab0(0.5f, 0.5f, 0.5f, 1.0f);
+const sColour g_unk0x56bab0(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56bac0
-const sVec4 g_unk0x56bac0(1.0f, 1.0f, 1.0f, 1.0f);
+const sColour g_unk0x56bac0(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56bae0
-const sVec4 g_unk0x56bae0(0.5f, 0.5f, 0.5f, 1.0f);
+const sColour g_unk0x56bae0(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56baf0
 const Vector g_unk0x56baf0(0.0f, -0.70710677f, -0.70710677f);
 // GLOBAL: LEGORACERS2 0x56baa0
-const sVec4 g_unk0x56baa0(0.5f, 0.5f, 0.5f, 1.0f);
+const sColour g_unk0x56baa0(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56ba38
-const sVec4 g_unk0x56ba38(1.0f, 1.0f, 1.0f, 1.0f);
+const sColour g_unk0x56ba38(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56ba28
-const sVec4 g_unk0x56ba28(0.5f, 0.5f, 0.5f, 1.0f);
+const sColour g_unk0x56ba28(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56bad0
 const Vector g_unk0x56bad0 = Vector(-0.70710677f, 0.0f, -0.70710677f);
 
@@ -313,7 +313,7 @@ void cMiniFigSelect::SetUpViewPort(const sVec2& p_pos, const sVec2& p_size)
 				corner += p_pos;
 				float screenWidth = (float) gpDisplayChars->m_width;
 				float screenHeight = (float) gpDisplayChars->m_height;
-				m_camera->SetDimensions(sViewport(FloatToInt(corner.m_x * screenWidth), FloatToInt(corner.m_y * screenHeight),
+				m_camera->SetDimensions(cRect(FloatToInt(corner.m_x * screenWidth), FloatToInt(corner.m_y * screenHeight),
 					FloatToInt(screenWidth * p_size.m_x), FloatToInt(screenHeight * p_size.m_y)));
 			}
 			float fov = g_unk0x53066c;

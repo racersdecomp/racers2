@@ -570,8 +570,8 @@ public:
 	virtual void SetSkyBoxClearsZBuffer(int);                                         // 0x0a4: 0x4dc960
 	virtual int SkyBoxClearsZBuffer();                                         // 0x0a8: 0x4dc990
 	// 0x0ac: the base's default (0x4abdd0, also folded into slot 0x164)
-	virtual int CreateViewport(sViewport p_viewport);                                    // 0x0b0: 0x4ae360 (find a free viewport slot)
-	virtual void SetViewport(int p_index, sViewport p_viewport);                             // 0x0b4: 0x4ae3d0
+	virtual int CreateViewport(cRect p_viewport);                                    // 0x0b0: 0x4ae360 (find a free viewport slot)
+	virtual void SetViewport(int p_index, cRect p_viewport);                             // 0x0b4: 0x4ae3d0
 	virtual void SetCurrentViewport(int);                                      // 0x0b8: 0x4ae430
 	virtual void DeleteViewport(int);                                      // 0x0bc: 0x4ae5a0
 	virtual void SetMaterialColourOverride(sColour4 p_colour);                                         // 0x0c0: 0x4df190

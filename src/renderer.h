@@ -10,7 +10,7 @@
 #include "primitivebuffer.h"
 #include "textureblend.h"
 #include "bgra.h" // cBGRA (SetBGRA, ConvertHSVToBGR)
-#include "viewport.h" // sViewport (CreateViewport / SetViewport)
+#include "viewport.h" // cRect (CreateViewport / SetViewport)
 
 // PS2 eTransparencyType (cRenderer::SetTransparency).
 enum eTransparencyType {
@@ -350,8 +350,8 @@ public:
 	virtual void SetSkyBoxClearsZBuffer(int) = 0; // 0x0a4
 	virtual int SkyBoxClearsZBuffer() = 0; // 0x0a8
 	virtual int SunIsVisibleAt(float p_x, float p_y, int* p_visible); // 0x0ac: 0x4abdd0 screen point visibility (returns 0; cDisplay keeps it)
-	virtual int CreateViewport(sViewport p_viewport) = 0; // 0x0b0 create a viewport, returns its handle
-	virtual void SetViewport(int p_handle, sViewport p_viewport) = 0; // 0x0b4 move a viewport
+	virtual int CreateViewport(cRect p_viewport) = 0; // 0x0b0 create a viewport, returns its handle
+	virtual void SetViewport(int p_handle, cRect p_viewport) = 0; // 0x0b4 move a viewport
 	virtual void SetCurrentViewport(int) = 0; // 0x0b8
 	virtual void DeleteViewport(int) = 0; // 0x0bc
 	virtual void SetMaterialColourOverride(sColour4 p_colour) = 0; // 0x0c0

@@ -771,7 +771,7 @@ int cDisplay::Init()
 		}
 
 		{
-			sViewport rect(0, 0, m_mode.Width, m_mode.Height);
+			cRect rect(0, 0, m_mode.Width, m_mode.Height);
 			m_unk0x24520 = CreateViewport(rect);
 		}
 		if (m_unk0x24520 == -1) {
@@ -1120,7 +1120,7 @@ int cDisplay::SetScreenResolution(int p_width, int p_height, int p_bpp, int p_re
 
 			gpDisplayChars->SetMode(m_mode.Width, m_mode.Height, m_bpp, gpDisplayChars->m_fullscreen);
 
-			sViewport rect(0, 0, m_mode.Width, m_mode.Height);
+			cRect rect(0, 0, m_mode.Width, m_mode.Height);
 			SetViewport(m_unk0x24520, rect);
 			break;
 		}
@@ -1334,7 +1334,7 @@ void cDisplay::ResetTextureStages()
 }
 
 // FUNCTION: LEGORACERS2 0x4ae360
-int cDisplay::CreateViewport(sViewport p_viewport)
+int cDisplay::CreateViewport(cRect p_viewport)
 {
 	int i;
 
@@ -1353,7 +1353,7 @@ int cDisplay::CreateViewport(sViewport p_viewport)
 }
 
 // FUNCTION: LEGORACERS2 0x4ae3d0
-void cDisplay::SetViewport(int p_index, sViewport p_viewport)
+void cDisplay::SetViewport(int p_index, cRect p_viewport)
 {
 	sViewportSlot* slot = &m_unk0x24360[p_index];
 

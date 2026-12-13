@@ -238,10 +238,10 @@ int cGoldenBrick::UpdateObject(float p_time)
 	return 0;
 }
 
-// Random number in [0, 1) from a cRandomFloat. In the original this is an out-of-line member
+// Random number in [0, 1) from a cRandqfloat. In the original this is an out-of-line member
 // (ecx = the generator) that is only called from FUN_0043b980's first use.
 // FUNCTION: LEGORACERS2 0x43bcb0
-float cRandomFloat::rand()
+float cRandqfloat::rand()
 {
 	return FUN_inline_Next() - 1.0f;
 }

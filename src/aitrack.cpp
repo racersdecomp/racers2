@@ -134,7 +134,7 @@ int cKillSphere::UpdateObject(float p_time)
 	if (cApplication::GetApp()->IsEditor()) {
 		if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
 			vizSetOutline(0);
-			sColour colour(0x80, 0xc8, 0xff, 0x80);
+			cRGBA colour(0x80, 0xc8, 0xff, 0x80);
 			vizSetColour(colour);
 			vizAddSphere(m_pos, m_radius);
 		}
@@ -207,7 +207,7 @@ int cKillBox::UpdateObject(float p_time)
 	if (cApplication::GetApp()->IsEditor()) {
 		if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
 			vizSetOutline(0);
-			sColour colour(0x80, 0xc8, 0xff, 0x80);
+			cRGBA colour(0x80, 0xc8, 0xff, 0x80);
 			vizSetColour(colour);
 			FUN_004e8900((Vector*) m_verts, (unsigned short*) pIndices, 8, 12);
 		}
@@ -484,9 +484,9 @@ extern const float g_unk0x535458;
 void cAIQuad::MakeModel()
 {
 	sRendererMaterialDesc material;
-	material.m_diffuse = sColour(255, 255, 255, 255);
-	material.m_ambient = sColour(255, 255, 255, 255);
-	material.m_specular = sColour(255, 255, 255, 255);
+	material.m_diffuse = cRGBA(255, 255, 255, 255);
+	material.m_ambient = cRGBA(255, 255, 255, 255);
+	material.m_specular = cRGBA(255, 255, 255, 255);
 	material.m_emissive = 0.8f;
 	material.m_power = 0.2f;
 	material.m_opacity = 0.0f;

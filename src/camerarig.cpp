@@ -220,7 +220,7 @@ void cScriptActor::Update(float p_dt)
 			if (m_state == 8) {
 				if (st > m_nextTime) {
 					m_toggle = m_toggle == 0;
-					cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
+					cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 					float r = rf->FUN_inline_Next01();
 					int v = r < 0.65f ? 1 : 6;
 
@@ -234,7 +234,7 @@ void cScriptActor::Update(float p_dt)
 				}
 			} else if (m_state == 9 && st > m_nextTime) {
 				m_toggle = m_toggle == 0;
-				cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
+				cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 				int v = rf->FUN_inline_Next01() < 0.65f ? 1 : 4;
 
 				if (m_toggle) {

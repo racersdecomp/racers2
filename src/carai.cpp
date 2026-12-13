@@ -252,7 +252,7 @@ void cCarAIObject::StartSequenceInitiated()
 		else {
 			// `* 2.0f` (emitted as fadd st,st) rather than `g + g`: one arithmetic node less, which sets
 			// the RNG imul operand tie (matching_rules X15).
-			cRandomFloat* stream = &random2->m_float0;
+			cRandqfloat* stream = &random2->m_float0;
 			jitter = stream->FUN_inline_Next01() * 2.0f - 1.0f;
 		}
 		m_unk0x2c0 = RS_PowerStepTime * jitter + base;

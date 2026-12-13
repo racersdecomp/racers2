@@ -230,7 +230,7 @@ void cCamera::SetCameraActive()
 }
 
 // FUNCTION: LEGORACERS2 0x4ba810
-void cCamera::SetDimensions(sViewport p_viewport)
+void cCamera::SetDimensions(cRect p_viewport)
 {
 	cRenderer::Instance()->SetViewport(m_viewport, p_viewport);
 	m_windowCoords = p_viewport;

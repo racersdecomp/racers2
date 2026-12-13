@@ -12,13 +12,13 @@
 
 // 2D / 3D / 4D float vectors and the packed colour. None of them has an out-of-line constructor;
 // the inline value constructors give the stores of the dynamic initialisers of the globals.
-// The pixel rectangle passed by value to the camera is camera.h sViewport (PS2 cRect).
+// The pixel rectangle passed by value to the camera is camera.h cRect (PS2 cRect).
 
 // ---------------------------------------------------------------------------
 // Not decompiled yet.
 // ---------------------------------------------------------------------------
 
-// The camera resource at 0x4290b0 is a cCamera (camera.h); its rectangle is cCamera::SetDimensions(sViewport).
+// The camera resource at 0x4290b0 is a cCamera (camera.h); its rectangle is cCamera::SetDimensions(cRect).
 
 // The select screen's figure (0x429180 hands it out) is a cLegoMiniFig (minifig.h).
 

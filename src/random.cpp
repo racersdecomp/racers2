@@ -8,7 +8,7 @@
 cRandom* g_unk0x679e94;
 
 // FUNCTION: LEGORACERS2 0x4b9940
-cRandomFloat::cRandomFloat()
+cRandqfloat::cRandqfloat()
 {
 	m_mul = 0x19660d;
 	m_add = 0x3c6ef35f;

@@ -478,7 +478,7 @@ void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, fl
 	m_unk0xab4 = p_f << 16;
 	m_unk0xab8 = (int) p_g;
 	if (*(unsigned int*) &p_col1 == FxZeroColor() && *(unsigned int*) &p_col2 == FxZeroColor()) {
-		cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
+		cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 		int n = FloatToInt((rf->FUN_inline_Next() - 1.0f) * 4.0f);
 		switch (n) {
 		case 0:
@@ -817,7 +817,7 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	node->GetPosition() = off;
 	node->m_maxSize = 0.5f;
 	node->m_transparency = tSaturativeColour;
-	cRandomFloat* rf = &cRandom::GetRandomWrapper()->m_float1;
+	cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 	float random = rf->FUN_inline_Next();
 	node->GetVelocity() = Vector(0.0f, -((random - 1.0f) * 0.03f), 0.0f);
 	node->m_userInts[0] = 0;

@@ -62,7 +62,7 @@ public:
 	static void ChangeDetailLevel(int p_level);
 	static void SetDistanceScalar(float p_a, float p_b);
 
-	void UpdateBounds(sModelBounds* p_bounds, const sModelBounds* p_src);
+	void UpdateBounds(cBoundingBox* p_bounds, const cBoundingBox* p_src);
 
 	// GLOBAL: LEGORACERS2 0x549c74
 	static float DefaultFadeFront; // fade start distance
@@ -97,7 +97,7 @@ public:
 	float m_fadeScalar;        // 0xc4 1 / (m_far - m_near)
 	float m_near;           // 0xc8
 	float m_far;            // 0xcc
-	sModelBounds* m_bounds; // 0xd0
+	cBoundingBox* m_bounds; // 0xd0
 	cActiveLights m_lights; // 0xd4 PS2 ActiveLights
 	void SetModelName(char* p_name); // PS2, unreferenced (no PC code) (hdr28)
 };

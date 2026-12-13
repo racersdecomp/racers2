@@ -367,7 +367,7 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 	if (random->m_unk0x48 == 0) {
 		roll = 0.0f;
 	} else {
-		cRandomFloat* generator = &random->m_float0;
+		cRandqfloat* generator = &random->m_float0;
 		generator->m_seed = generator->m_mul * generator->m_seed + generator->m_add;
 		union {
 			unsigned int u;

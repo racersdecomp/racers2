@@ -770,7 +770,7 @@ char* cGameManager::GetWorldName(int p_level)
 }
 
 // FUNCTION: LEGORACERS2 0x408a10
-void cGameManager::CreateCamera(int p_index, const sViewport& p_viewport, int p_a, int p_flag)
+void cGameManager::CreateCamera(int p_index, const cRect& p_viewport, int p_a, int p_flag)
 {
 	sInitCObject head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_unk0x553888));
 	sGmCameraDesc desc(head, p_viewport, sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), p_index, 0, 0, 0, 1, 0.01f);
@@ -931,27 +931,27 @@ void cGameManager::CreateCameras()
 	case tViewportSingle: {
 		int fullHeight = gpDisplayChars->m_height;
 		int fullWidth = gpDisplayChars->m_width;
-		CreateCamera(0, sViewport(0, 0, fullWidth, fullHeight), tOverlayCameraFull, 1);
+		CreateCamera(0, cRect(0, 0, fullWidth, fullHeight), tOverlayCameraFull, 1);
 		break;
 	}
 	case tViewportHorizontal: {
 		int width = gpDisplayChars->m_width;
 		int half = (unsigned int) gpDisplayChars->m_height >> 1;
-		CreateCamera(0, sViewport(0, 0, width, half), tOverlayCameraSplitscreen1, 1);
-		CreateCamera(1, sViewport(0, half, width, half), tOverlayCameraSplitscreen2, 1);
+		CreateCamera(0, cRect(0, 0, width, half), tOverlayCameraSplitscreen1, 1);
+		CreateCamera(1, cRect(0, half, width, half), tOverlayCameraSplitscreen2, 1);
 		int fullHeight = gpDisplayChars->m_height;
 		int fullWidth = gpDisplayChars->m_width;
-		CreateCamera(2, sViewport(0, 0, fullWidth, fullHeight), tOverlayCameraFull, 0);
+		CreateCamera(2, cRect(0, 0, fullWidth, fullHeight), tOverlayCameraFull, 0);
 		break;
 	}
 	case tGSDestroyWorld: {
 		int half = (unsigned int) gpDisplayChars->m_width >> 1;
 		int height = gpDisplayChars->m_height;
-		CreateCamera(0, sViewport(0, 0, half, height), tOverlayCameraSplitscreen1, 1);
-		CreateCamera(1, sViewport(half, 0, half, height), tOverlayCameraSplitscreen2, 1);
+		CreateCamera(0, cRect(0, 0, half, height), tOverlayCameraSplitscreen1, 1);
+		CreateCamera(1, cRect(half, 0, half, height), tOverlayCameraSplitscreen2, 1);
 		int fullHeight = gpDisplayChars->m_height;
 		int fullWidth = gpDisplayChars->m_width;
-		CreateCamera(2, sViewport(0, 0, fullWidth, fullHeight), tOverlayCameraFull, 0);
+		CreateCamera(2, cRect(0, 0, fullWidth, fullHeight), tOverlayCameraFull, 0);
 		break;
 	}
 	}
@@ -964,27 +964,27 @@ void cGameManager::ResetCameraViewports()
 	case tViewportSingle: {
 		int fullHeight = gpDisplayChars->m_height;
 		int fullWidth = gpDisplayChars->m_width;
-		m_pCameras[0]->SetDimensions(sViewport(0, 0, fullWidth, fullHeight));
+		m_pCameras[0]->SetDimensions(cRect(0, 0, fullWidth, fullHeight));
 		break;
 	}
 	case tViewportHorizontal: {
 		int width = gpDisplayChars->m_width;
 		int half = (unsigned int) gpDisplayChars->m_height >> 1;
-		m_pCameras[0]->SetDimensions(sViewport(0, 0, width, half));
-		m_pCameras[1]->SetDimensions(sViewport(0, half, width, half));
+		m_pCameras[0]->SetDimensions(cRect(0, 0, width, half));
+		m_pCameras[1]->SetDimensions(cRect(0, half, width, half));
 		int fullHeight = gpDisplayChars->m_height;
 		int fullWidth = gpDisplayChars->m_width;
-		m_pCameras[2]->SetDimensions(sViewport(0, 0, fullWidth, fullHeight));
+		m_pCameras[2]->SetDimensions(cRect(0, 0, fullWidth, fullHeight));
 		break;
 	}
 	case tGSDestroyWorld: {
 		int half = (unsigned int) gpDisplayChars->m_width >> 1;
 		int height = gpDisplayChars->m_height;
-		m_pCameras[0]->SetDimensions(sViewport(0, 0, half, height));
-		m_pCameras[1]->SetDimensions(sViewport(half, 0, half, height));
+		m_pCameras[0]->SetDimensions(cRect(0, 0, half, height));
+		m_pCameras[1]->SetDimensions(cRect(half, 0, half, height));
 		int fullHeight = gpDisplayChars->m_height;
 		int fullWidth = gpDisplayChars->m_width;
-		m_pCameras[2]->SetDimensions(sViewport(0, 0, fullWidth, fullHeight));
+		m_pCameras[2]->SetDimensions(cRect(0, 0, fullWidth, fullHeight));
 		break;
 	}
 	}
@@ -1112,7 +1112,7 @@ static inline void SetupCpSupervisor(cGmCpSupervisor* p_cp, int p_laps, int p_ba
 void cGameManager::LoadTrack()
 {
 	cRandom* random = cRandom::GetRandomWrapper();
-	cRandomFloat& floatGen = random->m_float0; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cRandqfloat& floatGen = random->m_float0; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	cRandomInt& intGen = random->m_int0; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	random->m_unk0x40 = floatGen.m_seed;
 	random->m_unk0x44 = intGen.m_seed;

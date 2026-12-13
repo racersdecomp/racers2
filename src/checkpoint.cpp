@@ -522,7 +522,7 @@ void cCheckPointSupervisor::VisualiseCPLinks()
 {
 	if (m_count && cApplication::GetApp()->IsEditor()) {
 		{
-			sColour colour;
+			cRGBA colour;
 			colour.m_b = 0;
 			colour.m_r = 0xff;
 			colour.m_g = 0xff;
