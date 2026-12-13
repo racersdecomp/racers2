@@ -11,9 +11,7 @@
 0x4e0d40	100	missing: cDisplay::FUN_004e0d40 is a header inline (display.h); displayrender's four sites now expand it	terrainrender VTable0x124 expands the identical body = the body was visible there (header); displayrender twin deleted
 0x4d8950	100	call-shape: mip-level pointers via cBitmap::GetMipMapData (== 1 test) instead of a file-local > 1 twin	PS2 cBitmap::GetMipMapData(int,int); one helper per operation
 0x4dac90	100	call-shape: level pointers via cTGABitmap::GetBitmapData instead of the file-local TgaLevel twin (op63 kept it for score)	PS2 cTGABitmap::GetBitmapData(int,int)
-0x43b980	100	call-shape: scaled draw = cRandqfloat::GetScaledRand (op63 kept a (max, cRandom*) file-local for score)	PS2 cRandqfloat::GetScaledRand(float)
 0x501580	100	shape: curve differences as Vector copy + -= (was a by-value WaterSub twin)	Vector operators are the author's form
-0x44b3d0	96.41	shape: suspension compression / damping as Vector -= and Dot (were WheelSub / WheelDot site-order twins; INLINE-PAD count untouched)	Vector::Dot is the one dot
 0x472900	99.48	shape: random offset = Vector(three GetRandomWrapper()->m_float1.ScaledSub) (was an argument-order helper with the rnd assignments)	one scaled-draw member
 0x48d6c0	100	shape: conjugate via Quaternion::SetConjugate (was file-local Conjugate)	existing Quaternion member
 0x48bb00	100	shape: kart matrix columns via Matrix::FUN_inline_GetColumn (was SdColumn)	existing Matrix member
@@ -42,4 +40,3 @@
 0x4f9d50	99.44	G10 (probable): same	same
 0x428650	99.24	G10 (probable): same	same
 0x4c5bb0	99.30	G10 (probable): same	same
-0x44bda0	100	missing: out-of-line copy of the cRGBA/cBGRA ctor no longer emitted (inline budget shift in its unit after the helper changes)	budget side effect, no logic change

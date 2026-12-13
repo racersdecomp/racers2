@@ -494,9 +494,7 @@
 0x4e0d40	cDisplay::FUN_004e0d40	100	missing	w/op64	missing: cDisplay::FUN_004e0d40 is a header inline (display.h); displayrender's four sites now expand it	terrainrender VTable0x124 expands the identical body = the body was visible there (header); displayrender twin deleted
 0x4d8950	cDisplay::FUN_004d8950	100	41.23	w/op64	call-shape: mip-level pointers via cBitmap::GetMipMapData (== 1 test) instead of a file-local > 1 twin	PS2 cBitmap::GetMipMapData(int,int); one helper per operation
 0x4dac90	cDisplay::FUN_004dac90	100	60.18	w/op64	call-shape: level pointers via cTGABitmap::GetBitmapData instead of the file-local TgaLevel twin (op63 kept it for score)	PS2 cTGABitmap::GetBitmapData(int,int)
-0x43b980	cGoldenBrick::UpdateObject	100	80.70	w/op64	call-shape: scaled draw = cRandqfloat::GetScaledRand (op63 kept a (max, cRandom*) file-local for score)	PS2 cRandqfloat::GetScaledRand(float)
 0x501580	cWaterCourse::GetCurveNormal	100	43.72	w/op64	shape: curve differences as Vector copy + -= (was a by-value WaterSub twin)	Vector operators are the author's form
-0x44b3d0	cLegoWheel::UpdatePhysics(void)	96.41	62.97	w/op64	shape: suspension compression / damping as Vector -= and Dot (were WheelSub / WheelDot site-order twins; INLINE-PAD count untouched)	Vector::Dot is the one dot
 0x472900	cExplosionSmokingDebris::GetNewParticle	99.48	68.91	w/op64	shape: random offset = Vector(three GetRandomWrapper()->m_float1.ScaledSub) (was an argument-order helper with the rnd assignments)	one scaled-draw member
 0x48d6c0	cDiskSensorBody::PreventCollisionImpulse	100	69.81	w/op64	shape: conjugate via Quaternion::SetConjugate (was file-local Conjugate)	existing Quaternion member
 0x48bb00	cWeaponSlizer::Launch	100	84.28	w/op64	shape: kart matrix columns via Matrix::FUN_inline_GetColumn (was SdColumn)	existing Matrix member
@@ -525,7 +523,6 @@
 0x4f9d50	scShape::Intersect(class	99.44	97.75	w/op64	G10 (probable): same	same
 0x428650	cSecondaryManager::SetRaceData	99.24	98.22	w/op64	G10 (probable): same	same
 0x4c5bb0	cModel::ProduceShadowInfo	99.30	98.99	w/op64	G10 (probable): same	same
-0x44bda0	cRGBA::cRGBA	100	missing	w/op64	missing: out-of-line ctor copy no longer emitted (budget shift)	budget side effect
 0x43cf40	cRegisterReverbGateway::MakeGameObj	98.97	93.64%	w/sco12 2026-12-13	inline budget: Vector::FUN_inline_Set out of line	cObjectControl description heads (notes/workers/sco12.md)
 0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	93.73	90.10%	w/sco12 2026-12-13	G10 constant-store register shuffle	body unchanged (notes/workers/sco12.md)
 0x428650	cSecondaryManager::SetRaceData	99.24	98.22%	w/sco12 2026-12-13	G10 register tie	sRaceData header change (notes/workers/sco12.md)
