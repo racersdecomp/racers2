@@ -1,5 +1,7 @@
 #include "speedconv.h"
 #include "clouds.h"
+#include "renderer.h"
+#include "random.h"
 
 #include "maths.h"
 #include "mathmacros.h"

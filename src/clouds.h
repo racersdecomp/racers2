@@ -1,12 +1,10 @@
 #ifndef CLOUDS_H
 #define CLOUDS_H
 
-#include "flare.h"
-#include "model.h"
+#include "camera.h"
 #include "objectlist.h"
 #include "objflags.h"
-#include "overlay.h"
-#include "random.h"
+#include "vec2.h"
 #include "objectfactory.h"
 
 // Unit 0x46a920 - 0x46b2f0: the sky clouds object, registered with the object factory as

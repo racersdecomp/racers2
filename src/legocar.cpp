@@ -14,6 +14,8 @@
 #include "descinit.h"
 #include "contactresponse.h"
 #include "surfacemanager.h"
+#include "racemanager.h"
+#include "terrain2.h"
 
 
 // Static initialisers: 0x440610/0x440620 (2 pi, from maths.h), 0x440630 (NoName), 0x440650,

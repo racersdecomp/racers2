@@ -10,6 +10,8 @@
 
 #include <math.h>
 #include "objflags.h"
+#include "camera.h"
+#include "rgba.h"
 
 
 // Own-unit constants.

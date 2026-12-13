@@ -12,6 +12,7 @@
 #include "random.h"
 #include "soundmanager.h" // sInitSoundEffect
 #include "terrain.h"
+#include "terrain2.h"
 
 #include <stdio.h>
 

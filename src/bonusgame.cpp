@@ -21,6 +21,7 @@
 
 
 #include "random.h"
+#include "terrain2.h"
 
 #include <math.h>
 #include <stdio.h>

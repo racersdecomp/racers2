@@ -37,6 +37,7 @@
 #include "profile.h"
 #include "descinit.h"
 #include "carbuilder.h"
+#include "racemanager.h"
 
 
 inline void IQuiteEnjoyedThatSoLetsDoItAgain() { g_unk0x5544b0->IQuiteEnjoyedThatSoLetsDoItAgain(); }

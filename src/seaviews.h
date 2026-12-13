@@ -1,8 +1,6 @@
 #ifndef SEAVIEWS_H
 #define SEAVIEWS_H
 
-#include "model.h"
-
 // Views of the renderer objects the sea uses, only reached through their vtables (unnamed slots
 // are not used by the sea). Vertex buffer, index buffer and the renderer gpRenderer.
 

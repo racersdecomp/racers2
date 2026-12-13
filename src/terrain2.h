@@ -1,16 +1,17 @@
 #ifndef TERRAIN2_H
 #define TERRAIN2_H
 
-#include "image.h"
-#include "model.h"
+#include "renderer.h"
 #include "modelinstance.h"
 #include "objectlist.h"
-
-#include "surfacemanager.h"
 #include "objectfactory.h"
 
 // cTGABitmap (the .tga loader, unit 0x4f5480 - 0x4f5d40): image.h.
 
+struct cTGABitmap;
+struct sSurface;
+class cCollisionShell;
+typedef cCollisionShell cUnk0x4fa8f0;
 class cOcclusionDeterminer;
 class cSourceVertexBuffer;
 void FUN_004e7b50(const char* p_message);

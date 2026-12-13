@@ -6,6 +6,7 @@ extern char g_unk0x553888[];
 #include "localisation.h"
 #include "profile.h"
 #include "specialglyphs.h"
+#include "camera.h"
 
 #include <math.h>
 

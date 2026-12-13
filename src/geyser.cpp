@@ -6,6 +6,7 @@
 #include "maths.h"
 #include "model.h"
 #include "random.h"
+#include "mobilebody.h"
 
 #include <math.h>
 

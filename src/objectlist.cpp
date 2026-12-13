@@ -10,6 +10,7 @@
 #include "memmanager.h"
 #include "model.h"
 #include "occlusion.h"
+#include "mobilebody.h"
 
 // GLOBAL: LEGORACERS2 0x578b68
 cObject* StaticObjList[0x20];

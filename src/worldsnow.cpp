@@ -11,6 +11,7 @@
 
 #include <math.h>
 #include "occlusion.h"
+#include "camera.h"
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x46d7d0 / 0x46d7e0, DOUBLE_PI at 0x571b98).
 

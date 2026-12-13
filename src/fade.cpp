@@ -2,6 +2,7 @@
 #include "fade.h"
 
 #include "maths.h"
+#include "overlay.h"
 
 // Unit 0x478bc0 - 0x478f10. 0x478bc0 / 0x478bd0 is the 2 pi initialiser pair; 0x478be0 is a
 // 5-byte jmp to 0x478d00.

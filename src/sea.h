@@ -2,12 +2,14 @@
 #define SEA_H
 
 #include "objectlist.h"
-#include "carbuilderwheel.h"
-#include "model.h"
-#include "terrain2.h"
-#include "seaviews.h"
-#include "particlepool.h" // cBGRA (bgra.h)
+#include "renderer.h"
+#include "bgra.h"
+#include "vec2.h"
 #include "objectfactory.h"
+
+class cTerrain2;
+class cSeaVertexBuffer;
+class cSeaIndexBuffer;
 
 // Unit 0x4fdd20 - 0x4ff8f0. The boundary at 0x4ff8e0 / 0x4ff8f0 belongs to the next unit, whose
 // first function is the pi initialiser of the sound unit; 0x4fdd10 / 0x4fdd20 is this unit's own.

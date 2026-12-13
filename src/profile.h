@@ -1,9 +1,12 @@
 #ifndef PROFILE_H
 #define PROFILE_H
 
-#include "overlay.h" // sVec2, cOverlay, cTextString, g_overlayManager
-#include "stubs.h"
-#include "rgba.h"
+#include "name.h"
+#include "vec2.h"
+
+struct cFont;
+struct cOverlay;
+class cTextString;
 
 // On-screen profiler (0x4e71a0 - 0x4e7abf): named timers drawn as bars, with marker lines at
 // 1/60, 1/120 and 1/240 s. TimeBar_UserFunc_SetParams reports it as disabled in the shipped game.

@@ -3,6 +3,7 @@
 
 #include "gmglobals.h"
 #include "objectlist.h"
+#include "terrain.h"
 #include "memmanager.h"
 #include "overlay.h"
 #include "objflags.h"

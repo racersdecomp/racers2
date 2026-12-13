@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "skidmark.h"
 #include "mathmacros.h"
+#include "rgba.h"
 #include <new.h>
 #include <math.h>
 

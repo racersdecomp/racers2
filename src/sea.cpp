@@ -1,8 +1,9 @@
 #include "speedconv.h"
 #include "maths.h"
 #include "sea.h"
+#include "seaviews.h"
+#include "terrain2.h"
 #include "occlusion.h"
-#include "overlay.h" // sVec2
 
 #include "memmanager.h"
 #include <math.h>

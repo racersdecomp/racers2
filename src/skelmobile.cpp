@@ -14,6 +14,7 @@
 #include "collisiongrid.h"
 #include "hullmodel.h"
 #include "surfacemanager.h"
+#include "terrain2.h"
 
 extern char g_unk0x553888[];
 

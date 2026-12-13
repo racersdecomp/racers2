@@ -12,6 +12,7 @@
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "goldenbrick.h"
 #include "bonusvortex.h"
+#include "racemanager.h"
 
 // 0x4108b0 (jmp thunk) / 0x4108c0: dynamic initialiser of this unit's copy of DOUBLE_PI, from
 // maths.h. Not annotated. The other jmp thunk + initialiser pairs below (0x4108d0/0x4108e0,

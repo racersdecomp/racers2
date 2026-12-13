@@ -4,6 +4,7 @@
 #include "factoryrefs.h"
 
 #include "stubs.h"
+#include "objectfactory.h"
 
 extern cObjectFactory* g_unk0x543590; // cCarAIObject
 extern cObjectFactory* g_unk0x543578; // cBonusAIObject

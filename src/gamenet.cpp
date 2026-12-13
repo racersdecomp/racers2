@@ -19,6 +19,7 @@ inline sNetName::sNetName()
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "textpair.h"
+#include "racemanager.h"
 
 
 // Unit 0x493450 - 0x494ea0. The 0x493450 jmp thunk and 0x493460 initialiser come from maths.h; the

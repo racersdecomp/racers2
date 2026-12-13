@@ -9,6 +9,8 @@
 #include "startlights.h"
 #include "descinit.h"
 #include "objflags.h"
+#include "racemanager.h"
+#include "terrain2.h"
 
 #include <math.h>
 

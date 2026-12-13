@@ -38,6 +38,7 @@
 #include "aitrack.h"
 #include "minifig.h"
 #include "unk5331f0.h" // (also stubs_g6.h: Instance)
+#include "racemanager.h"
 
 
 

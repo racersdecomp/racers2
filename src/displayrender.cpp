@@ -6,7 +6,6 @@
 #include "renderer.h"
 #include "overlay.h"
 #include "particlepool.h" // cParticle (RenderParticle / RenderParticleSetup)
-#include "profile.h"
 #include "spriteclip.h" // FUN_004fb880
 #include "window.h"
 

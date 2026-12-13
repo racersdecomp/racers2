@@ -1,7 +1,7 @@
 #ifndef FADE_H
 #define FADE_H
 
-#include "profile.h" // sOverlayProps, cRGBA (placeholder overlay descriptions)
+struct cOverlay;
 
 // Full-screen fade (0x478bc0 - 0x478f10, follows cLaserEffect): one black overlay sprite whose alpha is
 // ramped over a duration. The class name is a guess; there is no constructor in this unit.

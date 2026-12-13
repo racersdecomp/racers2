@@ -6,6 +6,7 @@
 #include "mathmacros.h"
 #include "random.h"
 #include "terrain.h"
+#include "mobilebody.h"
 #include <math.h>
 
 #define AT(T, p, off) (*(T*) ((char*) (p) + (off)))

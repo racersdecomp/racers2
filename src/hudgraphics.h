@@ -1,8 +1,6 @@
 #ifndef HUDGRAPHICS_H
 #define HUDGRAPHICS_H
 
-#include "model.h"
-#include "name.h"
 #include "overlay.h"
 
 // The HUD / frontend graphics table (unit 0x4341a0 - 0x4377b0), owned by the game manager

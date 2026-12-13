@@ -1,10 +1,10 @@
 #ifndef TERRAIN_H
 #define TERRAIN_H
 
-#include "objectlist.h"
-#include "terrain2.h"
-#include "hullmodel.h"
+#include "maths.h"
 #include "brickcreation.h"
+
+class cTerrain2;
 
 // Engine terrain object: cTerrain2 (terrain2.h, ci-engine g-unit).
 typedef cTerrain2 cTerrain;

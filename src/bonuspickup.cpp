@@ -11,6 +11,7 @@
 #include "memmanager.h"
 #include "objflags.h"
 #include "unk679e34.h"
+#include "terrain2.h"
 
 #include <math.h>
 

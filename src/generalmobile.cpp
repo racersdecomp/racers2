@@ -2,6 +2,7 @@
 #include "generalmobile.h"
 #include "occlusion.h"
 #include "soundmanager.h"
+#include "camera.h"
 
 // Static initialisers: 0x4bcd90/0x4bcda0 (2 pi, from maths.h); 0x4bcdd0 constructs gTheReplayChecker
 // (0x4bcde0) and registers its destructor (0x4bcdf0 / 0x4bce00); 0x4bd010/0x4bd020 build the

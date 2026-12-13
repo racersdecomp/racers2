@@ -3,6 +3,8 @@
 
 #include "maths.h"
 #include "model.h"
+#include "overlay.h"
+#include "profile.h"
 
 // 0x42ce40 (jmp thunk) / 0x42ce50: compiler-generated dynamic initialiser of this unit's copy of
 // DOUBLE_PI (from maths.h). Not annotated.

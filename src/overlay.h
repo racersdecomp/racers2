@@ -1,12 +1,12 @@
 #ifndef OVERLAY_H
 #define OVERLAY_H
 
-#include "camera.h" // gpCurrentCamera (viewport)
 #include "objectlist.h"
-#include "textureblend.h"
 
 #include <stddef.h>
 #include <string.h>
+
+struct cTextureBlends;
 
 // 2D overlay: sprites and text drawn over the 3D view (0x4b2d10 - 0x4b4670). One global manager
 // object, named "Global Overlay Manager", owns fixed pools of 300 sprites and 200 texts, each kept

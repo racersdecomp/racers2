@@ -4,6 +4,7 @@
 #include "maths.h"
 
 #include "memmanager.h"
+#include "overlay.h"
 
 // 0x4e71a0 / 0x4e71b0: compiler-generated dynamic initialiser (a float global at 0x6843a4 set to
 // pi + pi, from a header shared by many units).

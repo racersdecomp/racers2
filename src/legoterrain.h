@@ -2,6 +2,7 @@
 #define LEGOTERRAIN_H
 
 #include "terrain.h"
+#include "terrain2.h"
 
 // Terrain object, 0x4af0 bytes. Derives from the engine's terrain class and adds no data.
 // VTABLE: LEGORACERS2 0x5319c0 cObject

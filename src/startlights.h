@@ -1,18 +1,13 @@
 #ifndef STARTLIGHTS_H
 #define STARTLIGHTS_H
 
-#include "gmglobals.h"
-#include "gameprogress.h"
-
-#include "camera.h"
-#include "model.h"
 #include "particlepool.h"
-#include "name.h"
-#include "light.h"
-#include "soundmanager.h"
 #include "posobject.h"
-#include "terrain.h"
 #include "objectfactory.h"
+
+struct sUnk0x4c06d0;
+class cPointLight;
+class cSoundVoice;
 
 // The race-start (start line power) constants. This is the original's Race Start header (PS2 Race Start.cpp pairs
 // startlights.cpp): StartLightRenderGroupIndex is a header static whose per-file copies sit in exactly the 38 PS2
@@ -191,7 +186,5 @@ public:
 	cStartLightsManager* m_lights; // 0x60
 	void* m_unk0x64;        // 0x64 script started by GetStartOfRaceScript
 };
-
-#include "racemanager.h"
 
 #endif // STARTLIGHTS_H

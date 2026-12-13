@@ -7,6 +7,7 @@
 #include "maths.h"
 #include "random.h"
 #include "soundmanager.h" // sInitSoundEffect
+#include "mobilebody.h"
 
 #include <math.h>
 

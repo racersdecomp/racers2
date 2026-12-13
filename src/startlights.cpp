@@ -7,6 +7,12 @@
 #include "flare.h"
 #include "gamemanager.h"
 #include "aisupervisor.h"
+#include "camera.h"
+#include "light.h"
+#include "soundmanager.h"
+#include "racemanager.h"
+#include "terrain.h"
+#include "gmglobals.h"
 
 #include <math.h>
 

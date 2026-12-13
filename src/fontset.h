@@ -1,7 +1,7 @@
 #ifndef FONTSET_H
 #define FONTSET_H
 
-#include "profile.h" // cUnk0x4c3540 (font)
+struct cFont;
 
 // Unit 0x42ce40 - 0x42d0b0: the set of four on-screen fonts (two bases loaded from
 // "game data\fonts\small_font.tga" / "normal_font.tga" and two variants derived from them), built
