@@ -211,18 +211,6 @@ struct sPrimitive2 {
 	sPrimVertex2 m_vertices[4];  // 0x14
 };
 
-// Options of a bitmap read from its .BIF file by FUN_004da9f0.
-// SIZE 0x14
-struct sMipOptions {
-	int m_magic;     // 0x00 "AIF1"
-	int m_maxLevel;  // 0x04 MIP_MAPS (100: no limit)
-	int m_recommend; // 0x08 RECOMMEND_COMPRESSION
-	int m_allow;     // 0x0c ALLOW_COMPRESSION
-	int m_alpha;     // 0x10 ALPHA_CHANNEL
-};
-
-int FUN_004da9f0(const char* p_name, sMipOptions* p_options);
-
 // SIZE 0x44
 struct sMatrixSlot {
 	sMatrixSlot() : m_valid(0) {}
