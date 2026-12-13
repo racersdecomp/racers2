@@ -6,6 +6,7 @@
 #include "maths.h"
 #include "memmanager.h"
 #include "model.h"
+#include "occlusion.h"
 #include "app.h"
 #include "name.h"
 #include "profile.h"

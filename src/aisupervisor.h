@@ -10,7 +10,6 @@
 #include "unk44ca50.h"
 #include "uniquebricks.h"
 #include "model.h"
-#include "cinematicmanager.h"
 #include "factoryrefs.h"
 #include "aitrack.h"
 #include "surfacemanager.h"

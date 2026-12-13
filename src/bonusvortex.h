@@ -4,7 +4,7 @@
 #include "collisiongrid.h" // sContact
 #include "generalstatic.h"
 #include "objectfactory.h"
-#include "oilslick.h" // sOilQuad: the quad primitive handed to the renderer sink
+#include "quadprim.h" // sOilQuad: the quad primitive handed to the renderer sink
 
 // A vertex colour, stored b, g, r, a (the byte order of sOilColour).
 struct sVortexColour {

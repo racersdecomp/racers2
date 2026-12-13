@@ -6,13 +6,7 @@
 #include "memmanager.h"
 #include "overlay.h"
 #include "objflags.h"
-#include "unk554470.h"
-#include "unk5544a8.h"
-#include "event.h"
-#include "animmaster.h"
-#include "foyerhotspot.h"
-#include "unk5331f0.h"
-#include "splinelinker.h"
+#include "soundmanager.h"
 
 // Unit 0x47ee30 - 0x480360: a game object (type category 7, 0xae0 bytes) that owns a time line of
 // up to 256 events (sorted by time), a set of up to 8 named slots with sound handles, an array of
@@ -23,6 +17,10 @@
 class cLegoRacer;
 class cSpline;
 class cGeneralMobile;
+class cEvent;
+class cScriptActor;
+class cUnk0x4d6b00;
+struct sEventPlayerRec;
 
 // Four ints cleared from the last to the first (0xa2c - 0xa38 of cEventList).
 struct sCutsceneZero4 {
@@ -96,21 +94,7 @@ extern const float g_unk0x533338;
 
 // g_unk0x5544a0: cSecondaryEffectsManager (sUnk0x5544a0, stubs_g6.h); its m_unk0x58 is the cEffectScreenFades.
 
-// Overlay object (0xc0 bytes) held at 0xa1c / 0xa20; constructed from a static description.
-class cUnk0x4d6b00 : public cObject {
-public:
-	cUnk0x4d6b00(sObjectDesc* p_desc);
-	// = cSplineLinker (splinelinker.h, engine)
-	void SetDistOffsetReal(float p_a) { ((cSplineLinker*) this)->SetDistOffsetReal(p_a); }
-	void StartMotion(cSpline* p_a, cGeneralMobile* p_b, int p_c, float p_d)
-	{
-		((cSplineLinker*) this)->StartMotion((cSplineObject*) p_a, (cGeneralMobile*) p_b, p_c, p_d);
-	}
-	void StopMotion() { ((cSplineLinker*) this)->StopMotion(); }
-};
-
-// Instance: cCinematicDirector (cinematicmanager.h). FUN_0047e360: cTriggerManager (unk5331f0.h).
-
+// Overlay object (0xc0 bytes) held at 0xa1c / 0xa20 (cSplineLinker, defined in cutscene.cpp).
 // Per-player data in the array at gpRaceData (0x344 bytes each; sEventPlayerRec, stubs_g6.h).
 typedef sEventPlayerRec sUnk0x53e3c0Player;
 inline sUnk0x53e3c0Player* FUN_inline_Players() { return (sUnk0x53e3c0Player*) gpRaceData; }

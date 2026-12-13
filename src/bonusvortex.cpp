@@ -46,9 +46,10 @@ cRegisterBonusVortex RegisterBonusVortex = cRegisterBonusVortex("cBonusVortex");
 // GLOBAL: LEGORACERS2 0x541b78
 cObjectFactory* pRegisterBonusVortex = &RegisterBonusVortex;
 
-// TEMP-HEADER-PAD: 14 (hsolve4: cBonusVortex::m_WhorlMaxSize supplies 1 of 15) static data members raise the unit's $S counter so Render's guard sorts between
-// WhorlPoints and CirclePoints in .bss (original order).
-struct sBvPad { static int s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13; };
+// TEMP-HEADER-PAD: 5 (neo1: was 14; splitting quadprim.h out of oilslick.h and trimming occlusion.h from terrain2.h
+// dropped 31 extraneous $S statics from bonusvortex.h, moving $S122 -> $S91, so +5 reaches valid $S96 between
+// WhorlPoints and VortexColourEasy).
+struct sBvPad { static int s0, s1, s2, s3, s4; };
 
 // Scratch geometry of FUN_00439bd0: function-local statics there (PS2: WhorlCentreLevels, WhorlPoints,
 // CirclePoints, each with its own init guard): the six points of the centre line, the six rings of

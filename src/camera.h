@@ -227,9 +227,4 @@ extern cCamera* gpCurrentCamera;
 
 class cCamera;
 
-// The occlusion map cOcclusionDeterminer::pOcclusionDeter (cOcclusionDeterminer): occlusion.h.
-#include "occlusion.h"
-
-
-
 #endif // CAMERA_H

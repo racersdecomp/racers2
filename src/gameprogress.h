@@ -61,9 +61,6 @@ struct sSaveVec4 {
 	int m_w; // 0x0c
 };
 
-// match-only INLINE-PAD: stands in for a missing real inline
-inline void FUN_inline_PadSaveRecord() {}
-
 // One race record of the live block: the car saved for that race. It is the car record itself (PS2
 // sBrickCreationWrapper: same layout, BrickData = sBrickCreationInfo[36]). Its empty constructor is left out of
 // line at the live block's ten records (the shared 0x409190) and expanded for the backup block, whose brick

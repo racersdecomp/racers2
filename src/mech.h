@@ -2,8 +2,7 @@
 #define MECH_H
 
 #include "aisupervisor.h"
-#include "unk447190.h"
-#include "minifig.h"
+#include "skelmobile.h"
 #include "pickup.h"
 
 // Unit 0x445bd0 - 0x447190: the "BIG STOMPY MECH RACER" of the Mars levels (strings "game data\animation\bluemech\bluemech.*",

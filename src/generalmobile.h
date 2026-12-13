@@ -45,7 +45,7 @@ struct sGeneralMobileDesc : public sObjectDesc {
 };
 
 // The object FUN_004bcf30 calls is the occlusion map (occlusion.h).
-#include "occlusion.h"
+class cOcclusionDeterminer;
 #include "objectfactory.h"
 typedef cOcclusionDeterminer cUnk0x4d40a0;
 

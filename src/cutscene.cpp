@@ -3,11 +3,30 @@
 #include "gamestatics.h"
 #include "startlights.h"
 #include "cutscene.h"
+#include "unk554470.h"
+#include "unk5544a8.h"
+#include "event.h"
+#include "animmaster.h"
+#include "foyerhotspot.h"
+#include "unk5331f0.h"
 
 #include "unk447190.h"
 #include "eventlist.h"
 #include "splinelinker.h"
 #include "carbuilderwheel.h"
+
+// Overlay object (0xc0 bytes) held at 0xa1c / 0xa20; constructed from a static description.
+class cUnk0x4d6b00 : public cObject {
+public:
+	cUnk0x4d6b00(sObjectDesc* p_desc);
+	// = cSplineLinker (splinelinker.h, engine)
+	void SetDistOffsetReal(float p_a) { ((cSplineLinker*) this)->SetDistOffsetReal(p_a); }
+	void StartMotion(cSpline* p_a, cGeneralMobile* p_b, int p_c, float p_d)
+	{
+		((cSplineLinker*) this)->StartMotion((cSplineObject*) p_a, (cGeneralMobile*) p_b, p_c, p_d);
+	}
+	void StopMotion() { ((cSplineLinker*) this)->StopMotion(); }
+};
 
 #include <string.h>
 

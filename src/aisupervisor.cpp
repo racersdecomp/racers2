@@ -4,6 +4,7 @@
 #include "maths.h"
 
 #include "aisupervisor.h"
+#include "cinematicmanager.h"
 #include "gamenet.h"
 #include "inputstate.h"
 inline void sAIAnalog::CalculateEdgeValues(const sAIInput* p_state) { ((sEdgeControlData*) this)->CalculateEdgeValues(*((sRawInput*) p_state)); }

@@ -12,6 +12,8 @@
 #include "bonuspickup.h"
 #include "bonusxalax.h"
 #include "cutscene.h"
+#include "unk554470.h"
+#include "unk5544a8.h"
 #include "gamemanager.h"
 #include "hud.h"
 

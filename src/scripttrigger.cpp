@@ -4,6 +4,7 @@
 #include "gameprogress.h"
 #include "scripttrigger.h"
 #include "cutscene.h"
+#include "unk554470.h"
 
 // Static initialisers: 0x47e7e0 (2 pi, maths.h), 0x47e800 (NoName), 0x47e820, 0x47e850,
 // 0x47e880 and 0x47e8b0 (the derived floats below), 0x47ede0 (the factory).

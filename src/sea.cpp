@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "maths.h"
 #include "sea.h"
+#include "occlusion.h"
 #include "overlay.h" // sVec2
 
 #include "memmanager.h"

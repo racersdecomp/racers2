@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "generalmobile.h"
+#include "occlusion.h"
 #include "soundmanager.h"
 
 // Static initialisers: 0x4bcd90/0x4bcda0 (2 pi, from maths.h); 0x4bcdd0 constructs gTheReplayChecker
