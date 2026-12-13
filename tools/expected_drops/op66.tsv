@@ -3,3 +3,28 @@
 # accessor / inline-dialect work listed below as it lands.
 0x450e70	100	G10 header count (13 sInitXxx structs added to manager headers; 100 -> 100*)	PS2 ctors take sInitEffectsManager* / sInitWeaponsManager* / ... (ps2_names); 0x408bf0 97.76 -> 100 with the PS2 form
 0x49ae80	100	G10 header count (same change; 100 -> 100*)	same
+# decision 3 (dialect removal, ae9d2126): every row below lost a match-only cut device; the cut is an unexplained inline-budget difference
+0x407250	100	inline cut: cBodypartManager ctor no longer __forceinline; ours refuses it, the original expands it (no k restores; pads only add refusals)	same code; device removed (decision 3)
+0x440960	100	GONE: cLegoCar SDD folds once ~cUnk0x5308d0 is one inline dtor (LR2_DTOR_5308D0_OUTOFLINE removed)	one definition of the dtor
+0x440980	100	GONE: ~cUnk0x5308d0 out-of-line copy no longer emitted (same)	same
+0x445bc0	100	GONE: adjustor thunk of the same cLegoCar SDD (same)	same
+0x4a8140	100	inline cut: cRenderGroup() one inline ctor (LR2_MODEL_UNIT removed)	same code
+0x4a9070	100	inline cut: same (cModel::operator= expands cRenderGroup())	same code
+0x4be0a0	100	inline cut: cMultiFrameTexture() no longer under inline_depth(0); base ctor 0x4be2f0 expanded	same code
+0x4be2f0	100	GONE: cTextureObject ctor copy no longer emitted (same)	same
+0x4f97f0	97.74	inline cut: hullgeom StoreContactCall (DOT-CUT) merged into StoreContact	identical arithmetic
+0x4f9d50	97.75	inline cut: same	identical arithmetic
+0x509d00	37.41	inline cut: hullcells twins -> real inline scStack members / FUN_0050a300; ours expands what the original calls	same code
+0x50a280	100	GONE: inline member, every caller expands it (original calls it from 0x509d00)	PS2: scStack member never emitted out of line
+0x50a2e0	100	GONE: same	same
+0x50a300	63.12	GONE: same (leaf insert wrapper)	same
+0x50a890	100	GONE: same	same
+0x50a470	84.39	inline cut: hullcells twins removed (nested cuts; sco14: no top-level k at base)	same code
+0x50a8b0	86.25	inline cut: same	same code
+0x50b090	92.84	inline cut: same (hullquery.cpp)	same code
+0x50b4a0	78.14	inline cut: DOT-CUT sites -> plain Dot (hulltriangle)	identical arithmetic
+0x50bc70	100	inline cut: same	identical arithmetic
+0x50c410	98.05	inline cut: NESTED-WRAPPER FreeEdgeCollision removed, direct FUN_0050bc30 call	same call
+0x50cdb0	41.42	inline cut: DOT-CUT sites (0.1 points)	identical arithmetic
+0x5315b4	100	cLegoCar vtable slot of the folded SDD (LR2_DTOR removal)	same
+0x531604	100	same	same

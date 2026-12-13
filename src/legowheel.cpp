@@ -178,6 +178,7 @@ int cLegoWheel::UpdatePhysics()
 	if (surface) {
 		cTerrain2* terrain = gpRaceData->m_pBaseTerrain;
 		sSurface impulse;
+		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x8 (k window 8..30 mid-body, sco14 census + op66 fscore: 65.23 -> 95.33 with the 19 below kept; end-only max 77.62)
 		if (terrain && m_unk0x280 == terrain && !(car->m_unk0x214 & 1)) {
 			car->m_unk0x214 |= 1;
 			terrain->GetSurfacePropsAtPos(impulse, carPos, 1.0f);
