@@ -1390,17 +1390,17 @@ void cTerrain2::SetupMipDists()
 	float diagonal = 0.0f;
 	float flat = 0.0f;
 	for (int i = 0; i < count; i++) {
-		float dx = m_tiles[i].m_corner[7].m_pos.m_x - m_tiles[i].m_corner[0].m_pos.m_x;
-		float dy = m_tiles[i].m_corner[7].m_pos.m_y - m_tiles[i].m_corner[0].m_pos.m_y;
-		float dz = m_tiles[i].m_corner[7].m_pos.m_z - m_tiles[i].m_corner[0].m_pos.m_z;
-		float z2 = dz * dz;
-		float x2 = dx * dx;
-		float len = sqrtf(dy * dy + x2 + z2);
+		Vector d(
+			m_tiles[i].m_corner[7].m_pos.m_x - m_tiles[i].m_corner[0].m_pos.m_x,
+			m_tiles[i].m_corner[7].m_pos.m_y - m_tiles[i].m_corner[0].m_pos.m_y,
+			m_tiles[i].m_corner[7].m_pos.m_z - m_tiles[i].m_corner[0].m_pos.m_z);
+		float len = d.GetLength();
 		if (diagonal < len) {
 			diagonal = len;
 		}
 
-		len = sqrtf(x2 + z2);
+		d.m_y = 0.0f;
+		len = d.GetLength();
 		if (flat < len) {
 			flat = len;
 		}
