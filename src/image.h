@@ -66,14 +66,14 @@ struct cBitmap {
 	}
 
 	// Bytes of pixel data over all mip levels at p_bytes per pixel, 0 = from m_bpp (PS2 cBitmap::GetRequiredMemory(int),
-	// Textures.cpp multidef: levels read first, then the 0 test).
+	// Textures.cpp multidef: levels read first, size cleared, then the 0 test).
 	int GetRequiredMemory(int p_bytes)
 	{
 		int levels = m_levels;
+		int size = 0;
 		if (p_bytes == 0) {
 			p_bytes = m_bpp >> 3;
 		}
-		int size = 0;
 		for (int i = 0; i < levels; i++) {
 			size += (m_width >> (short) i) * (m_height >> (short) i) * p_bytes;
 		}
@@ -110,6 +110,10 @@ struct cBitmap {
 	void SetBitsPerPixel(unsigned char p) { m_bpp = p; }
 	void SetLevels(unsigned char p) { m_levels = p; }
 	void SetKind(int p) { m_kind = p; }
+	void SetPaletteSize(int p) { m_flags.m_unk0 = p; }
+	void SetFlag9(int p) { m_flags.m_bit9 = p; }
+	void SetFlag10(int p) { m_flags.m_bit10 = p; }
+	void SetFlag11(int p) { m_flags.m_bit11 = p; }
 
 	unsigned char* m_palette; // 0x00 256 RGBA entries (b, g, r, a) for m_kind 2
 	unsigned char* m_data;    // 0x04 pixels
