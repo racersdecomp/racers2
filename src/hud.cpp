@@ -1318,11 +1318,12 @@ void cHUD::UpdateCPArrow(float p_time)
 		else {
 			limit = 0.65f;
 			// match-only: named fields + accumulator chain (X16/FX-N1)
+			float vx = view.m_x;
 			float dy = delta.m_y;
 			float dz = delta.m_z;
 			alignment = dz * view.m_z;
 			alignment += dy * view.m_y;
-			alignment += view.m_x * delta.m_x;
+			alignment += vx * delta.m_x;
 		}
 		if (alignment < limit) {
 			wanted = 0;
@@ -1369,8 +1370,9 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		else {
 			arrowPos *= camMatrix;
+			float cy = camPos.m_y;
 			arrowPos.m_x = camPos.m_x + arrowPos.m_x;
-			arrowPos.m_y = camPos.m_y + arrowPos.m_y;
+			arrowPos.m_y = cy + arrowPos.m_y;
 		}
 		arrowPos.m_z = camPos.m_z + arrowPos.m_z;
 
@@ -1440,7 +1442,8 @@ void cHUD::UpdateCPArrow(float p_time)
 		else {
 			FUN_inline_ChaseOffset(&view, gpRaceData->m_splitMode);
 			view *= camMatrix;
-			view.m_x = view.m_x + camPos.m_x;
+			float vx0 = view.m_x;
+			view.m_x = camPos.m_x + vx0;
 			view.m_y = camPos.m_y + view.m_y;
 			view.m_z = camPos.m_z + view.m_z;
 		}
