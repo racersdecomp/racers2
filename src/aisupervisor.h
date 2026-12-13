@@ -359,13 +359,10 @@ public:
 	virtual void RepairRacer() {}
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void HitThePits(float) {}
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void TurboBoost(float) {}
+	virtual void TurboBoost(float p_a); // out of line empty (PS2)
 	virtual void SetDefaultMode();                     // 0x4463b0
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void StopPlayerMoving(int) {}
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void KillPlayerMotion() {}
+	virtual void StopPlayerMoving(int p_flag); // out of line empty (PS2)
+	virtual void KillPlayerMotion(); // out of line empty (PS2)
 	virtual void SetIgnorePlayerInputs(int p_flag);           // VTable0x7c: 0x446630
 	virtual void HitRacerWithWeapon(int p_a, float p_b, void* p_c); // 0x4466b0
 

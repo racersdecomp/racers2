@@ -286,3 +286,18 @@ void cLegoBergRacer::SetPosition(const Vector& p_pos, int p_flag)
 void cBergBody::ProcessMessage(String24& p_event, void* p_data)
 {
 }
+
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cLegoBergRacer::TurboBoost(float p_a)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cLegoBergRacer::StopPlayerMoving(int p_flag)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLegoBergRacer::KillPlayerMotion()
+{
+}

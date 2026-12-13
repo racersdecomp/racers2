@@ -115,12 +115,9 @@ public:
 	void RepairRacer() {}
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void HitThePits(float p_a) {}
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void TurboBoost(float p_a) {}
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void StopPlayerMoving(int p_flag) {}
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void KillPlayerMotion() {}
+	virtual void TurboBoost(float p_a); // out of line empty (PS2)
+	virtual void StopPlayerMoving(int p_flag); // out of line empty (PS2)
+	virtual void KillPlayerMotion(); // out of line empty (PS2)
 	void SetIgnorePlayerInputs(int p_flag) { SetIgnoreControllerInputs(p_flag); } // VTable0x7c: 0x446630 (shared with cLegoMechRacer)
 	// FUNCTION: LEGORACERS2 0x4aefe0 FOLDED
 	void HitRacerWithWeapon(int p_a, float p_b, void* p_c) {}

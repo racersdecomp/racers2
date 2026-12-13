@@ -437,3 +437,18 @@ void cLegoMechRacer::ShutdownFootsteps()
 void cLegoMechRacer::ModeJumping(float)
 {
 }
+
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cLegoMechRacer::TurboBoost(float p_a)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
+void cLegoMechRacer::StopPlayerMoving(int p_flag)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLegoMechRacer::KillPlayerMotion()
+{
+}
