@@ -32,6 +32,11 @@ struct sComboPattern {
 class cLegoCheatDetector {
 public:
 	static const sComboStep* m_pLegoCheatInits[16]; // PS2 cLegoCheatDetector::m_pLegoCheatInits (0x53ec88)
+	// PS2 statics (LR2.MAP, Lego Cheats.cpp, dead-stripped): the timing limits CheckForCheatsActivated tests; the PC
+	// code uses literals (10.0f = the total limit). Never defined here; types UNSURE (float seconds).
+	static const float m_PressTimeLimit;
+	static const float m_QuickPressTimeLimit;
+	static const float m_TotalTimeLimit;
 	cLegoCheatDetector() { Clear(); }
 	// the current time: 0x434150, declared on cPauseMode (pausemode.h) - the same code
 	float GetCurrentTimeInSeconds() { return ((cPauseMode*) this)->GetCurrentTimeInSeconds(); }

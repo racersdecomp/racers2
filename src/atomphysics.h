@@ -134,6 +134,9 @@ public:
 	static float PhysicsDeltaMS;         // 1000 / PhysicsFPS
 	static float Physics30FPSRatio;      // 30 / PhysicsFPS
 	static unsigned int UniqueFrameID;   // frame counter
+	// PS2 cAtomPhysics::RewindFrameID (LR2.MAP, dead-stripped: no code used it); no PC use, never defined here.
+	// Type assumed from its sibling UniqueFrameID (UNSURE).
+	static unsigned int RewindFrameID;
 
 	// PS2 cAtomPhysics::pCollObject (cCollisionObject*); inline everywhere on PS2, so the accessor name is ours
 	cCollisionObject* GetCollisionObject() { return m_pCollObject; }

@@ -425,13 +425,12 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 	m_unk0x21c += addIndices;
 }
 
-// TEMP-HEADER-PAD: bss-order (D10/D35). Two in-class static data member declarations advance the unit's $S counter by
-// 2, so the guard of CreateRequiredGrids' static `corners` is $S52 (bucket 0x0c4, between corners 0x02e and
+// TEMP-HEADER-PAD: bss-order (D10/D35). One in-class static data member declaration (hsolve2: was two; cAtomPhysics::RewindFrameID now supplies
+// the other) advances the unit's $S counter, so the guard of CreateRequiredGrids' static `corners` is $S52 (bucket 0x0c4, between corners 0x02e and
 // g_seaFactory 0x18e) and sits after corners as in the original (0x6f9ab8). The header pass replaces this with the real
 // declarations that shifted the counter (bss8, 2026-12-12: $S49 -> $S50). tools/header_pads.tsv.
 struct sTempHeaderPadSea {
 	static const int m_pad0;
-	static const int m_pad1;
 };
 
 // FUNCTION: LEGORACERS2 0x4fed90

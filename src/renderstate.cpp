@@ -19,6 +19,11 @@
 #include "renderstate.h"
 #include "secondaryfxmanager.h"
 
+// TEMP-HEADER-PAD: 4 symbols; the file-context tie (G10) of cMaterialList::FUN_004e2850 (100 at D = 6, 7, 15, 17,
+// 21, 22, ... after the includes; hsolve2 scan). The real source of the missing count is not known: renderstate sees
+// no header exclusively and has no PS2 pairs before 0x4e2850 (tools/header_pads.tsv).
+extern int g_tempRsPad0, g_tempRsPad1, g_tempRsPad2, g_tempRsPad3;
+
 // The address mode table at cDisplay+0x4fc, indexed by the address flag bits of a texture entry.
 #define DISPLAY_ADDRESS_MODES ((int*) ((char*) &g_display + 0x4fc))
 

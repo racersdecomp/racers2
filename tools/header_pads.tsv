@@ -1,10 +1,12 @@
 address	unit	file_line	symbols_added	cause	allowed_residues	worker
-0x4360d0	hudgraphics.cpp	src/hudgraphics.cpp:13	30 symbols	G10	30 or 36 (after the includes; scan hsolve2 on d5dffcc5, after the vtn2 renames; was 57 = obo7)	obo7, hsolve2
-0x4fed90	sea.cpp	src/sea.cpp:428	0 (S counter +2: two in-class static data member declarations, no symbols)	bss-order	guard $S n with D10 bucket in (0x02e, 0x18e): n = 49,52,54,55,58,60,61,64,66-70 (now 52; was 49 before bss8)	op39
-0x439bd0	bonusvortex.cpp	src/bonusvortex.cpp:51	0 (S counter +22: 22 static data member declarations)	bss-order	guard $S bucket between WhorlPoints (531) and CirclePoints (622): S136/S142/S156	obo14
+0x4360d0	hudgraphics.cpp	src/hudgraphics.cpp:13	28 symbols	G10	28 or 34 now (hsolve2 batch2: RewindFrameID +2 on atomphysics.h; 100 at total 30/36 before it)	obo7, hsolve2
+0x4fed90	sea.cpp	src/sea.cpp:428	0 (S counter +1: one in-class static data member declaration, no symbols; RewindFrameID supplies the other since hsolve2)	bss-order	guard $S n with D10 bucket in (0x02e, 0x18e): n = 49,52,54,55,58,60,61,64,66-70 (now 52; was 49 before bss8)	op39
+0x439bd0	bonusvortex.cpp	src/bonusvortex.cpp:51	0 (S counter +17: 17 static data member declarations; hsolve2 real statics supply 5 of the original 22)	bss-order	guard $S bucket between WhorlPoints (531) and CirclePoints (622): S136/S142/S156	obo14
 -	file.h	src/file.h:7	4 enumerators (FileAccessType)	enum-count	free	ps2a6
 -	flarelist.h	src/flarelist.h:50	3 enumerators (FlareEnum)	enum-count	free	ps2a6
 -	gameprogress.h	src/gameprogress.h:134	2 enumerators (eStoryScript)	enum-count	free	ps2a6
 -	textbox.h	src/textbox.h:48	2 enumerators (eNPCType)	enum-count	free	ps2a6
 -	uniquebricks.h	src/uniquebricks.h:110	1 enumerators (tBrickType)	enum-count	free	ps2a6
 -	voiceplayer.h	src/voiceplayer.h:56	5 enumerators (eNPCTextType)	enum-count	free	ps2a6
+0x446790	mech.cpp	src/mech.cpp:24	0 (S counter +32: sMechGuardPad, 32 static data member declarations = 64 G10 symbols)	bss-order + G10	guard $S n in 146 147 152 153 187 193 (n = 105 + pad + real statics); pad size also picks the G10 class of 0x446790	bss8 (as GUARD-PAD), hsolve2 (listed)
+0x4e2850	renderstate.cpp	src/renderstate.cpp:22	4 symbols	G10	D after the includes in 6,7,15,17,21,22,31,42-45,48,50 relative to integration d5dffcc5 (now 2 real + 4 pad = 6)	hsolve2

@@ -124,6 +124,13 @@ public:
 	void SetMobileReplayCheckerMode(int p_mode); // empty on PC (shared bare ret 4 at 0x4ef550); PS2 cGeneralMobileReplayChecker
 	void DoMobileReplayCheck(int p_time, int p_a); // empty on PC (shared ret 8 at 0x489970)
 
+	// PS2 cGeneralMobileReplayChecker statics (LR2.MAP, GenMobile.cpp, dead-stripped); no PC use, never defined
+	// here. Types not recorded (UNSURE: counts / flags).
+	static int m_MaxChunks;
+	static int m_MaxReplayMobiles;
+	static int m_ReplaysAreGo;
+	static int m_UseMemoryInsteadOfDisk;
+
 	int m_unk0x00; // 0x00
 	int m_unk0x04; // 0x04
 	int m_unk0x08; // 0x08
