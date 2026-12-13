@@ -579,3 +579,4 @@
 0x48bf10	cWeaponSlizer::DeactivateWeapon	100	81.13%	w/sco16@f94ab47e 2026-12-13	inline budget: the guarded PhysicsSleep write is one setter call (was two mask-helper calls), Vector::Dot now expanded (-> 81.13)	equiv EQUIVALENT
 0x48f850	cWeaponThunderBall::GenerateVertices	100	98.57%	w/sco16@f94ab47e 2026-12-13	G10: cRandom imul operand swap (-> 98.57)	equiv EQUIVALENT
 0x4e6ad0	cObjectList::RespondToCollisions	98.04	95.35%	w/sco16@f94ab47e 2026-12-13	bitfield form / symbol count (-> 95.35)	same reads and writes
+0x4297d0	cSecondaryManager::StartFrontEnd	100	100*	w/op66 2026-12-13	G10 symbol count in gameflow.cpp (sInitSecondaryManager in gameflow.h), after sco16 merge	one load moved; Phase R4 header solve

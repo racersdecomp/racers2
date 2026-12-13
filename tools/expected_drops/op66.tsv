@@ -25,3 +25,4 @@
 0x50cdb0	41.42	inline cut: DOT-CUT sites (0.1 points)	identical arithmetic
 0x5315b4	100	cLegoCar vtable slot of the folded SDD (LR2_DTOR removal)	same
 0x531604	100	same	same
+0x4297d0	100	G10 header count in gameflow.cpp (gameflow.h + sInitSecondaryManager; with sco16 merged): one load scheduled across a store, 100 -> 100*	same code; recurring G10 row (repair_ledger hdr1..hdr13)
