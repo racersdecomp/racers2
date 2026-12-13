@@ -33,6 +33,7 @@ sys.path.insert(0, os.path.join(HERE, "ps2"))
 sys.path.append(os.path.join(HERE, "attic", "ps2"))  # leadcheck (archived) is used by the member-set mode
 import builddir  # noqa: E402
 import dossier  # noqa: E402
+import ps2match  # noqa: E402
 import mwdemangle  # noqa: E402
 
 SHARED = dossier.SHARED
@@ -434,6 +435,13 @@ def our_publics(bdir):
     return out
 
 
+def same_enum(t, ps2):
+    """our arg is (ptr/ref to) enum X and the PS2 parameter names X: the same type (not a difference)."""
+    while t.kind in ("ptr", "ref"):
+        t = t.inner
+    return t.kind == "enum" and bool(re.search(r"\b%s\b" % re.escape(t.name.split("::")[-1]), ps2))
+
+
 def sig_diffs(dbdir, bands=("HIGH", "MEDIUM")):
     import msvcdemangle
     bdir = builddir.default()
@@ -444,8 +452,9 @@ def sig_diffs(dbdir, bands=("HIGH", "MEDIUM")):
     rc = {int(r["address"], 16): r for r in json.load(open(os.path.join(bdir, "reccmp.json")))["data"]}
     ann = annotated(SRC)
     rows = []
+    bad = ps2match.bad_pairs()
     for p in mt["pairs"]:
-        if p["band"] not in bands or p["pc"] not in rc or p["ps2"] not in ps:
+        if p["band"] not in bands or p["pc"] in bad or p["pc"] not in rc or p["ps2"] not in ps:
             continue
         r = rc[p["pc"]]
         if "recomp" not in r:
@@ -467,14 +476,16 @@ def sig_diffs(dbdir, bands=("HIGH", "MEDIUM")):
         s = next((x for x in syms if x.name == md.get("method")), syms[0])
         if len(syms) > 1 and s.name != md.get("method"):
             continue
-        ours = [canon_ms(a) for a in s.args if not (a.kind == "basic" and a.name == "void")]
-        theirs = [canon_ps2(x) for x in (md.get("params") or []) if x.strip() not in ("void", "...")]
+        oargs = [a for a in s.args if not (a.kind == "basic" and a.name == "void")]
+        targs = [x for x in (md.get("params") or []) if x.strip() not in ("void", "...")]
+        ours = [canon_ms(a) for a in oargs]
+        theirs = [canon_ps2(x) for x in targs]
         d = []
         if len(ours) != len(theirs):
             d.append("COUNT")
         else:
             for i, (a, b) in enumerate(zip(ours, theirs)):
-                if a == b:
+                if a == b or same_enum(oargs[i], targs[i]) or (a == "F*" and b == "F"):
                     continue
                 ak, bk = a.replace("k", ""), b.replace("k", "")
                 if ak == bk:

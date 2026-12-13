@@ -470,6 +470,14 @@ class M:
         return n
 
 
+def bad_pairs():
+    """PC addresses (ints) whose pairing is known wrong (tools/ps2/badpairs.tsv)."""
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "badpairs.tsv")
+    if not os.path.exists(p):
+        return set()
+    return {int(l.split("\t")[0], 16) for l in open(p) if l.startswith("0x")}
+
+
 def finalize(m):
     """Recompute evidence for every pair with the final state; assign bands (defined before measuring):
     HIGH   = unique-string anchor, or >= 2 independent evidence kinds, or >= 3 matched call neighbours;
@@ -689,7 +697,7 @@ def main():
             print("name holdout:", recovery(m, fin, m.hidden_names, a.verbose))
         return
     out = dict(pairs=[dict(ps2=p, pc=x, stage=st, ev=ev, band=b, sim=s)
-                      for p, (x, st, ev, b, s) in sorted(fin.items())],
+                      for p, (x, st, ev, b, s) in sorted(fin.items()) if x not in bad_pairs()],
                file_unit={f: "%x-%x" % m.file_rng[f] for f in m.file_unit},
                vtpair={c: "%x" % x for c, x in m.vtpair.items()},
                vtinfo={c: list(t) for c, t in m.vtinfo.items()},
