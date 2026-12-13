@@ -23,6 +23,10 @@ symbols, same values, same code).  It scores n = 1 .. --max (fscore) and prints 
     that c2 folds = 1 user symbol, ...).  See the rule text for measured costs.
   * no shift changes the score: the residue is not an absolute-id tie (look at ids mod 8 / mod 4, rule X16 / X17).
 --measure prints the pool counts of the function as it is (user / k3 / fixed, fill of the last k3 pool).
+--measure --variant SPEC [--names ..] (op55): the same for the base and each variant of an fscore-style spec, i.e. the
+k3 cost of candidate source forms (which ones move the pool count without changing code: score them with fscore).
+Caveat (op55): the shift n of the sweep is NOT always n pools (the front end folds the constant products; 0x46dcd0:
+n = 1, 2, 3 gave +0, +2, +33 records), so confirm a hit with --measure on `--emit n` output.
 --var NAME: an int variable or parameter that the function already references BEFORE the block (default: its first
 int parameter; with none the block declares its own local = one extra user symbol, numbered last).  The block is a
 search device only: never land it.
@@ -142,9 +146,30 @@ def main():
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--measure', action='store_true', help='print the pool counts of the function and stop')
     ap.add_argument('--emit', type=int, help='write the variant with this shift to stdout and stop')
+    ap.add_argument('--variant', help='with --measure: fscore-style spec (VARIANTS = {name: [(old, new[, count])]}); '
+                    'measure the base and every variant (or --names) = the k3 cost of each source form (op55)')
+    ap.add_argument('--names', nargs='*', help='with --variant: only these variants')
     a = ap.parse_args()
     addr = int(a.addr, 16)
     src = a.src or a.unit
+    if a.measure and a.variant:
+        import runpy
+        V = runpy.run_path(a.variant)['VARIANTS']
+        text = open(src, 'rb').read().decode('latin-1').replace('\r\n', '\n')
+        scratch = os.path.join(ROOT, 'build', 'poolsweep')
+        os.makedirs(scratch, exist_ok=True)
+        for nm in ['base'] + (a.names or list(V)):
+            t = text
+            for e in (V[nm] if nm != 'base' else []):
+                cnt = e[2] if len(e) == 3 else 1
+                if t.count(e[0]) < 1:
+                    sys.exit('%s: text not found: %r' % (nm, e[0][:60]))
+                t = t.replace(e[0], e[1], cnt if cnt else -1)
+            p = os.path.join(scratch, 'measure_%s_%s' % (nm, os.path.basename(src)))
+            open(p, 'w', encoding='latin-1', newline='\n').write(t)
+            print('%-16s %s' % (nm, measure(p, addr)), flush=True)
+            os.remove(p)
+        return
     if a.measure:
         print(measure(src, addr))
         return
