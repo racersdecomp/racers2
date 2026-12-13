@@ -1,2 +1,0 @@
-# address	function	old	new	mechanism
-0x428650	cSecondaryManager::SetRaceData	99.24	98.22	G10 tie: sco17 state enums in headers
