@@ -420,7 +420,7 @@ void cNetworkControl::BroadcastMyCar(int p_to)
 	int id = gpNetworkManager->GetLocalPlayerGameID();
 	int index = FUN_inline_FindPlayer(id);
 	msg.m_flag = p_to != -1;
-	msg.m_blob = *(sNetBlob*) &m_players[index].m_unk0x40;
+	msg.m_blob = m_players[index].m_bricks;
 	gpNetworkManager->TransmitMessage(&msg, 0x2fc, (p_to != -1) ? 3 : 0x4b, p_to, m_pool.GetTracker());
 }
 
@@ -431,7 +431,7 @@ void cNetworkControl::BroadcastMyMinifig(int p_to)
 	int id = gpNetworkManager->GetLocalPlayerGameID();
 	int index = FUN_inline_FindPlayer(id);
 	msg.m_flag = p_to != -1;
-	msg.m_vec = m_players[index].m_unk0x30;
+	msg.m_vec = m_players[index].m_character;
 	gpNetworkManager->TransmitMessage(&msg, 0x18, (p_to != -1) ? 3 : 0x4b, p_to, m_pool.GetTracker());
 }
 
@@ -690,8 +690,8 @@ void cNetworkControl::BroadcastSyncPulse()
 void cNetworkControl::GetMyDataFromGameManager()
 {
 	int index = FUN_inline_FindPlayer(gpNetworkManager->GetLocalPlayerGameID());
-	m_players[index].m_unk0x30 = *(sNetVec4*) &gpRaceData->m_racerData[0].m_character;
-	*(sNetBlob*) &m_players[index].m_unk0x40 = *(sNetBlob*) &gpRaceData->m_racerData[0].m_bricks;
+	m_players[index].m_character = gpRaceData->m_racerData[0].m_character;
+	m_players[index].m_bricks = gpRaceData->m_racerData[0].m_bricks;
 	m_players[index].m_name = gpGameData->m_playerName[0];
 	if (m_mode == 1) {
 		m_unk0x27f0 = gpRaceData->m_raceType;
