@@ -191,9 +191,9 @@ void cCarAIObject::ResetObject()
 	m_unk0x2ec = Vector(0.0f, 0.0f, 0.0f);
 	F(float, 0x2d8) = 0.0f;
 	m_unk0x2c4 = 0.0f;
-	F(int, 0x2dc) = 0;
 	m_unk0x2e0 = 0.0f;
 	m_unk0x2d0 = 0.0f;
+	F(int, 0x2dc) = 0;
 	m_unk0x2e4 = 0.0f;
 	F(float, 0x2e8) = 0.0f;
 	m_unk0x2d4 = 0.0f;
