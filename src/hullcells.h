@@ -3,31 +3,22 @@
 
 #include "hullmodel.h"
 
-// Inline forms of the triangle list and node queue helpers of the hull cell searches (units
-// 0x509a70 hullcells.cpp and 0x50ad00 hullquery.cpp). They are kept out of hullmodel.h, which many
+// Inline helpers of the hull cell searches (units 0x509a70 hullcells.cpp and 0x50ad00 hullquery.cpp): the
+// triangle list inserts of scList16 and the node queue (PS2 scStack). They are kept out of hullmodel.h, which many
 // other units include.
 
-// One list node of scList16's pool.
-struct sTriNode {
-	unsigned short m_id;
-	unsigned short m_next;
-};
+// The original defined these bodies under an inline depth of 1 (op67, plan 12-13b R5): each one is expanded where
+// it is called directly, but a call INSIDE an expanded body stays a call, while the out-of-line copies expand
+// their own callees. Evidence: the free 0x50a890 is a call inside every expanded 0x50a280 (0x50a470, 0x50a8b0,
+// 0x50b090) and expanded in 0x50a280's own copy and at 0x50b090's direct site; 0x50a710 / 0x50a810 are calls inside
+// every expanded 0x50a300 and expanded in its copy. No budget or nested share refuses a callee of <= 40 IL
+// (notes/vc6_inlining.md), only the depth limit does.
+#pragma inline_depth(1)
 
-// A position in a scList16's list while ids are inserted: the node whose link is rewritten next.
-// It starts at the cell itself, whose first two words are laid out like a node (the head link).
-struct sTriCursor {
-	sTriCursor(scList16* p_cell) { m_node = (sTriNode*) p_cell; }
-
-	sTriNode* m_node;
-};
-
-// Header inlines of scList16 (op64: were the out-of-line definitions in hullcells.cpp).
-// Sorted insert of one id, starting from the cursor (which is moved along). Returns 1 when the id
-// was added.
+// Sorted insert of one id, starting from the cursor (which is moved along). Returns 1 when the id was added.
 // FUNCTION: LEGORACERS2 0x50a710
-inline int scList16::FUN_0050a710(int p_id, unsigned short** p_cursor)
+inline int scList16::FUN_0050a710(int p_id, sTriNode** p_cursor)
 {
-	sTriCursor* cursor = (sTriCursor*) p_cursor;
 	if (m_unk0x0c == 0) {
 		if (m_unk0x10 <= 0) {
 			return 0;
@@ -40,8 +31,9 @@ inline int scList16::FUN_0050a710(int p_id, unsigned short** p_cursor)
 		return 1;
 	}
 
-	sTriNode* pool = (sTriNode*) m_pool;
-	sTriNode* node = &pool[cursor->m_node->m_next];
+	// m_pool is read at every step: the out-of-line copy reloads it after the cursor store (which may alias it),
+	// the copies expanded with a local cursor do not (0x50a110)
+	sTriNode* node = &((sTriNode*) m_pool)[(*p_cursor)->m_next];
 	int last;
 	if (node != (sTriNode*) m_end) {
 		while (1) {
@@ -50,9 +42,8 @@ inline int scList16::FUN_0050a710(int p_id, unsigned short** p_cursor)
 				break;
 			}
 
-			cursor->m_node = &pool[cursor->m_node->m_next];
-			pool = (sTriNode*) m_pool;
-			node = &pool[node->m_next];
+			*p_cursor = &((sTriNode*) m_pool)[(*p_cursor)->m_next];
+			node = &((sTriNode*) m_pool)[node->m_next];
 			if (node == (sTriNode*) m_end) {
 				break;
 			}
@@ -69,7 +60,7 @@ inline int scList16::FUN_0050a710(int p_id, unsigned short** p_cursor)
 		return 0;
 	}
 
-	sTriNode* cur = cursor->m_node;
+	sTriNode* cur = *p_cursor;
 	unsigned int oldNext = cur->m_next;
 	cur->m_next = (unsigned short) m_unk0x0c;
 	((sTriNode*) m_pool)[m_unk0x0c].m_next = (unsigned short) oldNext;
@@ -80,73 +71,62 @@ inline int scList16::FUN_0050a710(int p_id, unsigned short** p_cursor)
 
 // Appends p_count ids to the empty list (the last of them takes over the old head link).
 // FUNCTION: LEGORACERS2 0x50a810
-inline void scList16::FUN_0050a810(const unsigned short* p_src, int p_count, unsigned short** p_cursor)
+inline void scList16::FUN_0050a810(const unsigned short* p_src, int p_count, sTriNode** p_cursor)
 {
-	sTriCursor* cursor = (sTriCursor*) p_cursor;
-	unsigned int oldNext = cursor->m_node->m_next;
-	cursor->m_node->m_next = (unsigned short) m_unk0x0c;
-	cursor->m_node = &((sTriNode*) m_pool)[m_unk0x0c];
+	unsigned int oldNext = (*p_cursor)->m_next;
+	(*p_cursor)->m_next = (unsigned short) m_unk0x0c;
+	*p_cursor = &((sTriNode*) m_pool)[m_unk0x0c];
 	const unsigned short* src = p_src;
 	if (p_count > 1) {
 		int remaining = p_count - 1;
 		do {
 			m_unk0x0c++;
-			cursor->m_node->m_id = *src;
-			cursor->m_node->m_next = (unsigned short) m_unk0x0c;
-			cursor->m_node++;
+			(*p_cursor)->m_id = *src;
+			(*p_cursor)->m_next = (unsigned short) m_unk0x0c;
+			(*p_cursor)++;
 			src++;
 			remaining--;
 		} while (remaining != 0);
 	}
-	cursor->m_node->m_id = *src;
-	cursor->m_node->m_next = (unsigned short) oldNext;
+	(*p_cursor)->m_id = *src;
+	(*p_cursor)->m_next = (unsigned short) oldNext;
 	m_unk0x0c++;
 }
 
-// Sorted insert of p_count ids into the list; ids that are already in it are skipped when the list is a set
-// (m_unk0x14). PS2 scList16::InsertSortedArray(const unsigned short*, int), multidef in the two AABB-tree
-// intersection units = a header inline (op64: was hullcells.cpp's InsertSortedArrayBody with file-local twins of
-// 0x50a810 / 0x50a710). 0x50a110 is its out-of-line copy.
-// FUNCTION: LEGORACERS2 0x50a110
-inline void scList16::InsertSortedArray(const unsigned short* p_items, int p_count)
+// Adds a leaf's triangle ids (count first, then the ids) to the list: the sorted insert of
+// scList16::InsertSortedArray written out again (not a call of it: the searches call InsertSortedArray out of line
+// at their root leaf and expand this body at the leaves of the walk, which no single inline body can give).
+// FUNCTION: LEGORACERS2 0x50a300
+inline void FUN_0050a300(unsigned short* p_items, scList16* p_cell)
 {
-	if (m_unk0x0c + p_count > m_unk0x10) {
-		p_count = m_unk0x10 - m_unk0x0c;
-		if (p_count <= 0) {
+	int count = *p_items;
+	unsigned short* items = p_items + 1;
+	if (p_cell->m_unk0x0c + count > p_cell->m_unk0x10) {
+		count = p_cell->m_unk0x10 - p_cell->m_unk0x0c;
+		if (count <= 0) {
 			return;
 		}
 	}
 
-	if (p_count == 0) {
+	if (count == 0) {
 		return;
 	}
 
 	sTriNode* cursor;
-	if (m_unk0x0c == 0) {
-		cursor = (sTriNode*) this;
-		FUN_0050a810(p_items, p_count, (unsigned short**) &cursor);
+	if (p_cell->m_unk0x0c == 0) {
+		cursor = (sTriNode*) p_cell;
+		p_cell->FUN_0050a810(items, count, &cursor);
 	}
 	else {
-		cursor = (sTriNode*) this;
-		const unsigned short* items = p_items;
-		for (int remaining = p_count; remaining > 0; remaining--) {
-			FUN_0050a710(*items, (unsigned short**) &cursor);
+		cursor = (sTriNode*) p_cell;
+		for (; count > 0; count--) {
+			p_cell->FUN_0050a710(*items, &cursor);
 			items++;
 		}
 	}
 }
 
-// The search helpers (PS2: scStack members and the leaf insert, never emitted out of line there = inline). The
-// original expands them in some searches and calls the out-of-line copies in others (0x509d00 calls all four).
-// op66 (plan 12-13 decision 3): these replace the hand-expanded match-only twins FUN_inline_AddLeaf / Pop / Advance /
-// Reset; where our inliner now expands what the original calls, the difference is an unexplained inline cut
-// (tools/expected_drops/op66.tsv).
-// FUNCTION: LEGORACERS2 0x50a300
-inline void FUN_0050a300(unsigned short* p_items, scList16* p_cell)
-{
-	p_cell->InsertSortedArray(p_items + 1, *p_items);
-}
-
+// Pop: the next entry becomes the current one (returned).
 // FUNCTION: LEGORACERS2 0x50a2e0
 inline sNodeEntry* sNodeQueue::FUN_0050a2e0()
 {
@@ -154,6 +134,7 @@ inline sNodeEntry* sNodeQueue::FUN_0050a2e0()
 	return m_cur = &m_ring[m_head & 0xff];
 }
 
+// The entry just written is complete: advance (returns the next entry to write).
 // FUNCTION: LEGORACERS2 0x50a890
 inline sNodeEntry* sNodeQueue::FUN_0050a890()
 {
@@ -178,5 +159,7 @@ inline void sNodeQueue::FUN_0050a280(float p_x, float p_y, float p_z)
 	entry->m_scale = 1;
 	FUN_0050a890();
 }
+
+#pragma inline_depth()
 
 #endif // HULLCELLS_H

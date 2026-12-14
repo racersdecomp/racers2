@@ -65,13 +65,21 @@ struct scTriangle {
 
 // Ring list of u16 (triangle index, next offset) pairs used to visit the triangles of one cell.
 // SIZE 0x18. The single instance (0x6fdfd8) is built and torn down by hulllist.cpp.
+// One node of scList16's pool: a triangle id and the offset of the next node. A cursor of the inserts points at
+// the node whose link is rewritten next; it starts at the list itself, whose first two words are laid out like a
+// node (m_first is the head link).
+struct sTriNode {
+	unsigned short m_id;
+	unsigned short m_next;
+};
+
 // PS2 name scList16 (InsertSortedArray symbol; op64).
 struct scList16 {
 	scList16();  // inline in hulllist.cpp (the dynamic initialiser 0x508da0)
 	~scList16(); // inline in hulllist.cpp (the atexit function 0x508e10)
-	inline void InsertSortedArray(const unsigned short* p_items, int p_count); // hullcells.h                          // sorted insert of p_count ids
-	inline int FUN_0050a710(int p_id, unsigned short** p_cursor);                            // sorted insert of one id, from the cursor
-	inline void FUN_0050a810(const unsigned short* p_src, int p_count, unsigned short** p_cursor); // append p_count ids to an empty list
+	void InsertSortedArray(const unsigned short* p_items, int p_count);    // sorted insert of p_count ids (hullcells.cpp)
+	inline int FUN_0050a710(int p_id, sTriNode** p_cursor);                 // sorted insert of one id, from the cursor (hullcells.h)
+	inline void FUN_0050a810(const unsigned short* p_src, int p_count, sTriNode** p_cursor); // append p_count ids to an empty list
 
 	unsigned short m_unk0x00;      // 0x00 not initialised
 	unsigned short m_first;        // 0x02

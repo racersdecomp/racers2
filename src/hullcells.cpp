@@ -64,6 +64,10 @@ int scAABBtree::Intersect(scSphere& p_sphere, scColl& p_coll)
 
 // The bounds p_min .. p_max against the cells: fills TriList with the triangle ids of the
 // cells they reach and returns 1, or returns 0 when they miss the box.
+// The original compiled this search with inlining off (op67): it calls every helper, even the 30-byte queue pop,
+// and those copies are emitted right after it; the searches after it expand the same helpers. Nothing else
+// refuses a callee of <= 40 IL at the top level of a function (notes/vc6_inlining.md).
+#pragma inline_depth(0)
 // FUNCTION: LEGORACERS2 0x509d00
 int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 {
@@ -191,6 +195,40 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 	}
 
 	return 1;
+}
+#pragma inline_depth()
+
+// Sorted insert of p_count ids into the list; ids that are already in it are skipped when the list is a set
+// (m_unk0x14). PS2 scList16::InsertSortedArray(const unsigned short*, int). An ordinary function here (op67): every
+// search calls it out of line at its root leaf while expanding FUN_0050a300's copy of the same insert in its walk,
+// which no inline body can give (a site refused at the start of a function is refused at every later one).
+// FUNCTION: LEGORACERS2 0x50a110
+void scList16::InsertSortedArray(const unsigned short* p_items, int p_count)
+{
+	if (m_unk0x0c + p_count > m_unk0x10) {
+		p_count = m_unk0x10 - m_unk0x0c;
+		if (p_count <= 0) {
+			return;
+		}
+	}
+
+	if (p_count == 0) {
+		return;
+	}
+
+	sTriNode* cursor;
+	if (m_unk0x0c == 0) {
+		cursor = (sTriNode*) this;
+		FUN_0050a810(p_items, p_count, &cursor);
+	}
+	else {
+		cursor = (sTriNode*) this;
+		const unsigned short* items = p_items;
+		for (int remaining = p_count; remaining > 0; remaining--) {
+			FUN_0050a710(*items, &cursor);
+			items++;
+		}
+	}
 }
 
 // Which children of a node at p_pos can reach the box: the two-axis twin of FUN_0050ab60.
