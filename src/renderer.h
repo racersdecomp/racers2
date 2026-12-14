@@ -517,7 +517,7 @@ struct cRenderGroup {
 	cRenderGroup& CopyWithOffset(const cRenderGroup& p_other, const Vector& p_offset);
 	cRenderGroup& operator=(const cRenderGroup& p_other);
 
-	cTextureBlend* FUN_inline_FindLayer(int p_id) { return m_layers.FUN_004dede0(p_id); } // op63: delegates (model.cpp's form)
+	cTextureBlend* FUN_inline_FindLayer(int p_id) { return m_layers.FUN_inline_FindBlend(p_id); } // op63: delegates (model.cpp's form)
 
 	// Field accessors (the original reloads the mesh pointer for every field and narrows the int arguments at
 	// the store).

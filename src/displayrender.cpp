@@ -1191,13 +1191,7 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 			baseSet = 0xf;
 		}
 		int set;
-		stage = 0;
-		for (short i = 0; i < tex->m_numEffects; i++) {
-			if (tex->m_blends[i].m_effect == 3) {
-				stage = &tex->m_blends[i];
-				break;
-			}
-		}
+		stage = tex->FUN_inline_FindBlend(3);
 		Matrix world;
 		if (stage != 0) {
 			set = stage->m_coordIndex & 0xf;
@@ -1252,6 +1246,17 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 			p_call->m_pVertexBuffer->Close(1);
 		}
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x4dede0
+cTextureBlend* cTextureBlends::FUN_004dede0(int p_id)
+{
+	for (short i = 0; i < m_numEffects; i++) {
+		if (m_blends[i].m_effect == p_id) {
+			return &m_blends[i];
+		}
+	}
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4dee20
@@ -1983,8 +1988,7 @@ void cDisplay::SetRenderPipeline(eRenderPipeline p_mode)
 		SetRenderState(D3DRS_LIGHTING, 0);
 		FUN_004e0d40((int) m_unk0xc7ef8, 0x20, 0x1c4);
 		m_transforms.FUN_inline_UpdateProducts();
-		IDirect3DDevice8* device = m_device;
-		device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7efc->GetHardwareBuffer(), 0);
+		m_device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7efc->GetHardwareBuffer(), 0);
 		m_unk0xc7ef8->Lock(0, 0x10000, &m_unk0xc7f00, D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
 		break;
 	}

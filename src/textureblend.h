@@ -108,10 +108,11 @@ struct cTextureBlends {
 		}
 		return value;
 	}
-	// The entry with that effect, or 0. A header inline (op63): model.cpp's cModel::Render expands it through the
-	// layers pointer, cRenderGroup's FindLayer delegates to it; 0x4dede0 is the out-of-line copy displayrender.cpp keeps.
-	// FUNCTION: LEGORACERS2 0x4dede0
-	cTextureBlend* FUN_004dede0(int p_id)
+	// The entry with that effect, or 0. Expanded at every site but two in 0x4de990, which call 0x4dede0 (the plain
+	// function in displayrender.cpp with the same body): the original has both forms (call / expansion / call, one
+	// budget cannot give that). UNSURE-NAME (both).
+	cTextureBlend* FUN_004dede0(int p_id); // displayrender.cpp
+	cTextureBlend* FUN_inline_FindBlend(int p_id)
 	{
 		for (short i = 0; i < m_numEffects; i++) {
 			if (m_blends[i].m_effect == p_id) {

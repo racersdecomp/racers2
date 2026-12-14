@@ -98,7 +98,7 @@ void cModel::Render(cRenderObject& p_inst)
 				DrawMesh(gpRenderer, &p_inst, mesh, unk);
 			}
 			else {
-				cTextureBlend* layer = mesh->FUN_inline_GetLayers()->FUN_004dede0(0);
+				cTextureBlend* layer = mesh->FUN_inline_GetLayers()->FUN_inline_FindBlend(0);
 				int texture;
 				if (!layer || (texture = layer->m_textureIndex) == -1) {
 					texture = 0;

@@ -600,3 +600,5 @@
 0x444a00	cLegoCar::CollisionCallBack	99.20	82.97	w/sco20 2026-12-13	inline budget: invented cGameManager::GetGameState() removed (its window was measured on this row only)	plan_1213b decision 2: accessor needs a window on two rows
 0x473250	cExplosionManager::Initialise	94.84	81.51	w/sco20 2026-12-13	inline budget: cObject::GetControl() adds a site in a pad row	accessor evidence 0x48bf10 / 0x487e20 / 0x47c090; R3 re-pads this row
 0x4270a0	cSecondaryManager::InitialiseObject	100	77.04%	w/sco20@44c9a2e4 2026-12-13	inline budget / register share: cObject::GetControl() is one more inline site at the camera flags write (-> 77.04)	accessor window measured on 0x48bf10, 0x487e20 and 0x47c090 (all -> 100); owner decision 2 (loosened): drops it causes are accepted
+0x4e2850	cMaterialList::FUN_004e2850	97.59	95.19	w/sco25 2026-12-13	G10 header symbol count (textureblend.h +1 declaration)	E1 tie row for R9; body unchanged
+0x4e0560	cDisplay::SetRenderPipeline	81.00	96.10	w/sco25 2026-12-13	residue: edi/ebx swap for the constant 8 (symsweep flat); calls now match the original	particle case sets the index buffer through m_device (no local); 0x4e0d40 called and at 100
