@@ -10,7 +10,7 @@ GateSub	checkpoint.cpp	difference by value (derived return type)
 GateDot	checkpoint.cpp	Dot, other grouping
 CrossZxy	contactresponse.cpp	cross z, x, y (two overloads)
 RandomOffset	fxclients.cpp	random offset, z drawn last
-WheelDot	legowheel.cpp	Dot summed (x + z) + y; not tagged in the source (sco29 might not edit legowheel.cpp)
+WheelDot	legowheel.cpp	Dot summed (x + z) + y
 BoltCross	lightning.cpp	cross, other store order
 AddVectors	modelinstance.cpp	vector add by pointers
 AddToBounds	modelinstance.cpp	bounds accumulate

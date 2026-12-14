@@ -83,6 +83,7 @@ def main():
     equiv_addrs = {a for a, k in st.items() if k == 'equivalent'}
     tl = progress_common.tally(gfns, scores, st)
     missing = progress_common.missing_functions(gfns, scores)
+    fitted = progress_common.fitted_forms()
 
     strings = [l[9:].rstrip('\n') for l in open(os.path.join(ROOT, 'notes', 'exe_strings.txt'), encoding='utf-8')]
     classes = sorted({s for s in strings if re.fullmatch(r'c[A-Z][A-Za-z0-9]+', s)})
@@ -118,6 +119,8 @@ def main():
         'functions_missing': len(missing),
         'bytes_missing': sum(missing.values()),
         'missing_functions': ['0x%06x' % a for a in sorted(missing)],
+        'fitted_forms': sum(fitted.values()),
+        'fitted_forms_detail': fitted,
         'class_names': len(classes),
         'asset_files': len(files),
         'asset_bytes': sum(s for _, s in files),

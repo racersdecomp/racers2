@@ -80,6 +80,8 @@ inline cRenderTerrain::cRenderTerrain(cObject* p_owner, const char* p_name)
 // clamps / min-max below give; the real sites are not identified (rep3 2026-12-08 removed the code-neutral
 // clamp / min-max helpers that stood in for them; the height-map pixels already go through the real
 // cTGABitmap::GetMipMapData(0), rep2; the IsEditor() tests are direct virtual calls as on PS2, ipad3).
+// match-only INLINE-PAD: stands in for missing real inline sites (R3, plan_1213b; census sco14).
+static inline void FUN_inline_PadSites() {}
 
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::InitialiseObject()
@@ -107,6 +109,7 @@ void cTerrain2::InitialiseObject()
 		} else {
 			int found = 1;
 			m_unk0x134 = 0;
+			FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x6 (k window 6..12, sco23; restored by sco31, plan_1214 decision 1: 81.26 -> 99.16)
 			while (1) {
 				sprintf(name, "Texture%i.tga", m_unk0x134 + 1);
 				m_dir.GetFileName(path, name);

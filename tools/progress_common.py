@@ -166,6 +166,26 @@ def missing_functions(fns, scores, root=None):
     return {a: s for a, s in fns.items() if a in ann and a not in scores}
 
 
+def fitted_forms(root=None):
+    """Counts of source forms chosen to fit the bytes (plan_1214 decision 5), from the running tree's src/ and tools/:
+    pad_calls (FUN_inline_Pad* calls), dead_debug_blocks (match-only DEAD-DEBUG-PAD), header_pads (TEMP-HEADER-PAD),
+    fitted_helpers (rows of tools/helperfit.tsv), unsure_forms (UNSURE-FORM)."""
+    root = root or ROOT
+    n = dict.fromkeys(('pad_calls', 'dead_debug_blocks', 'header_pads', 'fitted_helpers', 'unsure_forms'), 0)
+    for p in glob.glob(os.path.join(root, 'src', '*.cpp')) + glob.glob(os.path.join(root, 'src', '*.h')):
+        for line in open(p, encoding='utf-8', errors='replace'):
+            code, _, comment = line.partition('//')
+            n['pad_calls'] += len(re.findall(r'(?<!void )\bFUN_inline_Pad\w*\s*\(', code))
+            comment = comment.strip()
+            n['dead_debug_blocks'] += comment.startswith('match-only DEAD-DEBUG-PAD')
+            n['header_pads'] += comment.startswith('TEMP-HEADER-PAD')
+            n['unsure_forms'] += comment.startswith('UNSURE-FORM')
+    tsv = os.path.join(root, 'tools', 'helperfit.tsv')
+    if os.path.exists(tsv):
+        n['fitted_helpers'] = sum(1 for l in open(tsv, encoding='utf-8') if l.strip() and not l.startswith('#'))
+    return n
+
+
 def classify(fns, scores, verdicts):
     """{addr: 'identical'|'equivalent'|'written'|'nosource'} for every game function"""
     st = {}
