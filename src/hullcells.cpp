@@ -367,8 +367,9 @@ void scAABBtree::Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQ
 	unsigned int hit = tree[p_entry->m_node];
 	mask &= hit;
 	if (mask != 0) {
-		int scale = p_entry->m_scale << 1;
+		// child before scale (op86, I40): the original's lea of child precedes scale's load (tree's last use frees esi)
 		unsigned short* child = &tree[p_entry->m_node + 1];
+		int scale = p_entry->m_scale << 1;
 		const float* off = m_unk0xd4;
 		float factor = 1.0f / (float) scale;
 		int bit = 1;

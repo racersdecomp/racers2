@@ -7,6 +7,10 @@
   python tools/c2replay.py force DIR --fn 0xADDR --decisions FILE       run with the decisions of FILE
   python tools/c2replay.py force DIR --fn 0xADDR --search pick|assign|cursor [--max N]
                                                                         every SINGLE forced decision, scored
+  python tools/c2replay.py force DIR --fn 0xADDR --explain [K]          op86: every pick's AVAILABLE set + scores
+                (lowest wins, ties in class order eax ecx edx esi edi ebx ebp); for pick K (or every tied pick) the
+                earlier ranges holding each unavailable register, with the block where their range ends (last use):
+                the place a statement reorder frees or keeps the register (rule I40, op85/op86)
 
 Decision file: one decision a line, `SITE K VALUE` (# comments):
   pick K R      global colouring: the K-th pick of the function (end of FUN_10732f7c, 0x10733101, edi = the register
@@ -67,8 +71,8 @@ def parse_log(path):
             continue
         parts = line.rstrip('\n').split(' |')
         head = parts[0].split()
-        if len(head) < 3 or head[0] != 'BP':
-            continue
+        if len(head) < 3 or head[0] != 'BP' or any('=' not in x for x in head[3:]):
+            continue                        # (a run killed at the timeout can leave a truncated last line)
         regs = {k: int(v, 16) for k, v in (x.split('=') for x in head[3:])}
         ds = [[int(x, 16) for x in p.partition(':')[2].split()] for p in parts[1:]]
         ev.append((int(head[1], 16), int(head[2]), regs, ds))
@@ -205,6 +209,66 @@ def search(C, d, fn, site, sc, maxk=None, out=None, stop=True):
     return base, res
 
 
+def explain(C, d, name):
+    """op86 --explain: one logging run; for every pick of the function the range (id, blocks, priority, benefit),
+    its AVAILABLE register set at the pick (bit n = register n, [[range+0x20]+0]+8 as op32's drop= force edits it), the
+    score array, the register chosen. -> list of dicts in pick order."""
+    d, meta = C.load(d)
+    bp = os.path.join(d, 'explain-bp-%d.txt' % os.getpid())
+    log = os.path.join(d, 'explain-log-%d.txt' % os.getpid())
+    with open(bp, 'w') as f:
+        f.write('%x [ecx+0x18]+0:24\n' % FN_START)
+        f.write('%x ebx+0:16 abs+0x%x:9 [[ebx+0x20]+0]+8:1 [ebx+0x28]+0x6c:1 [ebx+0x30]+0x6c:1\n' % (PICK, SCORES))
+    rc, obj, out, w = C.run(d, wrap=[debugger(C), bp], env_extra={'DBG_OUT': log}, tag='explain', timeout=3600)
+    ev, _ = parse_log(log) if os.path.exists(log) else ([], [])
+    for p in (bp, log):
+        if os.path.exists(p):
+            os.remove(p)
+    shutil.rmtree(w, ignore_errors=True)
+    import struct
+    res, cur = [], None
+    for addr, hit, regs, ds in ev:
+        if addr == FN_START:
+            cur = b''.join(struct.pack('<I', x) for x in ds[0]).split(b'\0')[0].decode('latin-1')
+        elif cur == name and addr == PICK and len(ds) >= 5:
+            r, sc = ds[0], ds[1]
+            s32 = lambda v: v - (1 << 32) if v >> 31 else v
+            res.append({'k': len(res) + 1, 'reg': regs['edi'], 'rec': regs['ebx'], 'id': r[7], 'pri': s32(r[3]),
+                        'ben': s32(r[15]), 'refs': r[9], 'avail': ds[2][0] if ds[2] else 0,
+                        'b0': ds[3][0] & 0xffff if ds[3] else -1, 'b1': ds[4][0] & 0xffff if ds[4] else -1,
+                        'scores': {n: s32(sc[n]) for n in RNAME}})
+    return res
+
+
+def print_explain(picks, k=None):
+    """Per pick: chosen register, available set, scores of the available registers (lowest wins, ties in class
+    order eax ecx edx esi edi ebx ebp). For pick K (or every pick whose winner was not alone at its score) also:
+    for each register NOT available, the earlier picks holding it whose block span overlaps (the interfering live
+    ranges; their LAST USE is where a statement reorder frees the register), and for each tied register who ties."""
+    order = (1, 2, 3, 7, 8, 4, 6)
+    for p in picks:
+        av = [r for r in order if p['avail'] >> r & 1]
+        best = min((p['scores'][r] for r in av), default=None)
+        ties = [RNAME[r] for r in av if p['scores'][r] == best]
+        print('pick %2d id %3x -> %-3s blk %d..%d pri %d ben %d refs %d | avail %s | scores %s%s' % (
+            p['k'], p['id'], RNAME.get(p['reg'], p['reg']), p['b0'], p['b1'], p['pri'], p['ben'], p['refs'],
+            ','.join(RNAME[r] for r in av) or '-',
+            ' '.join('%s=%d' % (RNAME[r], p['scores'][r]) for r in av),
+            '  TIE ' + '/'.join(ties) if len(ties) > 1 else ''))
+        if k is not None and p['k'] != k:
+            continue
+        if k is None and len(ties) < 2:
+            continue
+        for r in order:
+            if r in av:
+                continue
+            hold = [q for q in picks[:p['k'] - 1] if q['reg'] == r and q['b0'] <= p['b1'] and p['b0'] <= q['b1']]
+            print('      %-3s unavailable: %s' % (RNAME[r], ', '.join(
+                'pick %d id %x blk %d..%d%s' % (q['k'], q['id'], q['b0'], q['b1'],
+                                                ' (ENDS in blk %d: last use there)' % q['b1'] if p['b0'] <= q['b1'] <= p['b1'] and q['b1'] == p['b0'] else '')
+                for q in hold) or 'not by an earlier pick of this function (class / call-crossing / pre-coloured)'))
+
+
 def cmd_force(a):
     import c2replay as C
     import c2replay_mut as M
@@ -217,6 +281,9 @@ def cmd_force(a):
     if name not in st:
         sys.exit('c2 did not compile %s in this set' % name)
     mine = st[name]
+    if a.explain is not None:
+        print_explain(explain(C, a.dir, name), a.explain or None)
+        return 0
     if a.list:
         print('%s: %d picks, %d temporary assignments, %d definition picks' % (
             name, len(mine['pick']), len(mine['assign']), len(mine['cursor'])))
@@ -274,4 +341,7 @@ def add_commands(sub, c2replay):
     p.add_argument('--refresh', action='store_true')
     p.add_argument('--keep', action='store_true')
     p.add_argument('--trace', action='store_true')
+    p.add_argument('--explain', type=int, nargs='?', const=0, metavar='K',
+                   help='op86: every pick with its available set + scores; for pick K (or, without K, every tied '
+                        'pick) which earlier ranges hold the unavailable registers')
     p.set_defaults(f=cmd_force)
