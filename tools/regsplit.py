@@ -435,6 +435,8 @@ def main():
                     help='op73: log every FUN_10725751 call of the function (KLOG) and every 0x80 mark it sets (KMARK)')
     ap.add_argument('--kunmark', action='append', default=[], metavar='LINE[:VALUE]',
                     help='op73: undo the 0x80 mark FUN_10725751 sets for constant uses on LINE (implies --klog)')
+    ap.add_argument('--commits', action='store_true',
+                    help="op73: also print regprio's COMMIT timeline (register scores) of the same (forced) compile")
     ap.add_argument('--gate', default='', help='op71: function-start hit numbers (skips the logging compile of --nb)')
     ap.add_argument('--score-only', action='store_true', help='op71: print only the FORCED SCORE line')
     ap.add_argument('--obj-only', action='store_true', help='op71: compile the forced object, print its path, keep it')
@@ -575,6 +577,9 @@ def main():
             shutil.rmtree(tmp, ignore_errors=True)
             return
     res = rp.parse(tmp, filt)
+    if a.commits:       # op73: regprio's COMMIT timeline (scores edi/ebx/ebp) of the (forced) compile
+        rp.report(res, argparse.Namespace(all=True, blk=[], commits=True, const=[], fn=a.fn, nb=False, pieces=False,
+                                          quiet=False, round=1, scan=False, who=[], unit=a.unit, variant=a.variant))
     sec = second_parse(tmp, filt)
     if not os.environ.get('REGPRIO_KEEP'):
         shutil.rmtree(tmp, ignore_errors=True)
