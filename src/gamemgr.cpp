@@ -197,7 +197,7 @@ void cGameManager::InitialiseObject()
 		sFileName ramaTorsos("game data\\Ramas\\Rama bodies\\torsos.txt");
 		sGmBodyDesc bodyDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Bodypart Manager"), &String24(g_emptyName)), heads, torsos,
 			legs, faces, alienHeads, alienTorsos, ramaHeads, ramaTorsos);
-		m_pBodypartManager = new cGmObj0x9c(&bodyDesc.m_head, (const sFileName*) bodyDesc.m_names);
+		m_pBodypartManager = new cBodypartManager((sObjectDesc*) &bodyDesc.m_head, (const sFileName*) bodyDesc.m_names);
 		m_pBodypartManager->GetControl().SetNoAutoDelete(1);
 		m_pBodypartManager->InitialiseObject();
 
@@ -293,12 +293,6 @@ void cGameManager::InitialiseObject()
 cPauseModeDetector::cPauseModeDetector(sObjectDesc* p_desc)
 	: cObject(tGeneral, p_desc, 0)
 {
-}
-
-// FUNCTION: LEGORACERS2 0x407f30
-int cBodypartManager::GetObjectSize()
-{
-	return 0x49c;
 }
 
 // FUNCTION: LEGORACERS2 0x407f40
