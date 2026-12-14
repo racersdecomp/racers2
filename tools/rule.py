@@ -19,16 +19,7 @@ ID_RE = re.compile(r'^- ([A-Z]{1,2}\d+[a-z]?)\b')
 TOKEN_RE = re.compile(r'(?<![\w.#/-])([A-Z]{1,2}\d+[a-z]?)(?![\w])')
 
 
-def shared_root():
-    here = os.path.dirname(os.path.abspath(__file__))
-    try:
-        out = subprocess.run(['git', '-C', here, 'rev-parse', '--path-format=absolute', '--git-common-dir'],
-                             capture_output=True, text=True, check=True).stdout.strip()
-        return os.path.dirname(out)
-    except Exception:
-        return os.path.dirname(here)
-
-
+from lr2common import shared_root  # the one copy (lr2common.py; was local, sco36)
 def book_path():
     return os.environ.get('LR2_RULES') or os.path.join(shared_root(), 'notes', 'matching_rules.md')
 

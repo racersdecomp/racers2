@@ -545,6 +545,23 @@ def run_validate(a):
     return 0 if within == n else 1
 
 
+def obj_score(obj, unit, addrs, diff=False):
+    """[(addr, ratio or None, build ratio or None, diff text)] for an EXISTING object file (was objscore.py)."""
+    bdir = os.path.abspath(os.path.join(ROOT, os.environ.get('LR2_BUILD', 'build')))
+    ensure_pairing_hook()
+    sc = Scoring(snapshot(bdir))
+    out = []
+    for ad in addrs:
+        r = sc.score(ad, os.path.basename(unit), obj)
+        b = sc.build.get(ad)
+        txt = ''
+        if diff and r and r.get('result') is not None:
+            from permuter.score import diff_text
+            txt = diff_text(r['result'])
+        out.append((ad, None if not r or r['ratio'] < 0 else r['ratio'], b['matching'] if b else None, txt))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('addr', nargs='*')
@@ -562,7 +579,17 @@ def main():
     ap.add_argument('--force', action='store_true', help='score even when the baseline self-check fails')
     ap.add_argument('--validate', action='store_true')
     ap.add_argument('--sample', type=int, default=30)
+    ap.add_argument('--obj', help='score functions of an EXISTING object file (objscore.py; needs --unit)')
     a = ap.parse_args()
+    if a.obj:
+        if not a.unit or not a.addr:
+            ap.error('--obj needs --unit UNIT.cpp and at least one 0xADDR')
+        for ad, r, b, txt in obj_score(a.obj, a.unit, [int(x, 16) for x in a.addr], a.diff):
+            print('0x%x %s (build %s)' % (ad, 'n/a' if r is None else '%.2f%%' % (100 * r),
+                                          'n/a' if b is None else '%.2f%%' % (100 * b)))
+            if txt:
+                print(txt)
+        return 0
     if a.validate:
         return run_validate(a)
     if a.variant:   # positional words after the spec that are not addresses are variant names

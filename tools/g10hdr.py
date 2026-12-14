@@ -42,10 +42,11 @@ INC = re.compile(r'^\s*#\s*include\s*"([^"]+)"', re.M)
 ANN = re.compile(r'//\s*FUNCTION:\s*LEGORACERS2\s+(0x[0-9a-fA-F]+)\s*\n([^\n]*)')
 
 
+import lr2common  # the shared helpers (sco36)
+
+
 def git(*a):
-    return subprocess.run(['git'] + list(a), cwd=ROOT, capture_output=True, text=True, errors='replace').stdout
-
-
+    return lr2common.git(*a, cwd=ROOT, check=False)
 def changed_headers(base):
     out = git('diff', '--name-only', base, '--', 'src')
     return [os.path.basename(p) for p in out.split() if p.endswith(('.h', '.inl'))]

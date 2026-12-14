@@ -58,17 +58,7 @@ REG_CLASSES = ("scratch-register rotation", "callee-saved role swap", "callee/sc
                "register choice", "register-only", "scheduling+register", "register reload", "constant cached in callee-saved")
 
 
-def shared_root():
-    r = os.environ.get("LR2_SHARED")
-    if r:
-        return r
-    try:
-        c = subprocess.check_output(["git", "rev-parse", "--git-common-dir"], cwd=HERE, text=True).strip()
-        return os.path.dirname(os.path.abspath(os.path.join(HERE, c)))
-    except (OSError, subprocess.CalledProcessError):
-        return os.path.dirname(HERE)
-
-
+from lr2common import shared_root  # the one copy (lr2common.py; was local, sco36)
 def table_rows(path):
     """{addr: (verdict, hint)} from a schedhints/reghints markdown table"""
     out = {}

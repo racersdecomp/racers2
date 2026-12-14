@@ -33,11 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
 
-def shared_root():
-    out = subprocess.check_output(['git', '-C', ROOT, 'rev-parse', '--path-format=absolute', '--git-common-dir'], text=True).strip()
-    return os.path.dirname(out)
-
-
+from lr2common import shared_root  # the one copy (lr2common.py; was local, sco36)
 class Ctx:
     def __init__(self, notes, dry):
         self.notes, self.dry = notes, dry

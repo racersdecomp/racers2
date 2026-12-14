@@ -43,15 +43,7 @@ LOCK_STALE_S = 30
 TIMEOUT_DEFAULT = 5400
 
 
-def shared_root():
-    if os.environ.get('LR2_SHARED'):
-        return os.environ['LR2_SHARED']
-    p = subprocess.run(['git', '-C', ROOT, 'rev-parse', '--path-format=absolute', '--git-common-dir'],
-                       capture_output=True, text=True)
-    c = p.stdout.strip()
-    return os.path.dirname(c) if c else ROOT
-
-
+from lr2common import shared_root  # the one copy (lr2common.py; was local, sco36)
 def pool_dir(pool):
     base = os.environ.get('LR2_SLOTS_DIR') or os.path.join(shared_root(), 'notes', 'slots')
     d = os.path.join(base, pool)

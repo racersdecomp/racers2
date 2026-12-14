@@ -71,10 +71,11 @@ def load_pushes():
     return [(e['commit'], e['exact']) for e in rows if e.get('ok') and e.get('pushed') and e.get('exact') is not None]
 
 
+import lr2common  # the shared helpers (sco36)
+
+
 def git(*a):
-    return subprocess.run(['git', '-C', SHARED] + list(a), capture_output=True, text=True).stdout
-
-
+    return lr2common.git(*a, cwd=SHARED, check=False)
 game_functions = progress_common.game_functions
 
 

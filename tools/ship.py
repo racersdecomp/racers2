@@ -89,10 +89,11 @@ def run(cmd, cwd=None, check=True, **kw):
     return p
 
 
+import lr2common  # the shared helpers (sco36)
+
+
 def git(*a, cwd=None, check=True):
-    return run(['git'] + list(a), cwd=cwd or SHARED, check=check).stdout.strip()
-
-
+    return lr2common.git(*a, cwd=cwd or SHARED, check=check)
 def load_ledger():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import progress_history
