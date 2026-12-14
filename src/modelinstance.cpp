@@ -147,6 +147,34 @@ Vector* cRenderObject::GetCentreOffset() const
 
 // Atexit destructor of the static above, 0x4a9d80 (compiler-generated).
 
+// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+static inline void AddVectors(Vector* p_out, const Vector* p_a, const Vector* p_b)
+{
+	p_out->m_x = p_a->m_x + p_b->m_x;
+	p_out->m_y = p_a->m_y + p_b->m_y;
+	p_out->m_z = p_a->m_z + p_b->m_z;
+}
+static inline void SubtractFrom(Vector* p_this, const Vector* p_other)
+{
+	p_this->m_x -= p_other->m_x;
+	p_this->m_y -= p_other->m_y;
+	p_this->m_z -= p_other->m_z;
+}
+static inline void ScaleInPlace(Vector* p_this, float p_scale)
+{
+	p_this->m_x *= p_scale;
+	p_this->m_y *= p_scale;
+	p_this->m_z *= p_scale;
+}
+static inline void AddToBounds(Vector* p_this, const Vector* p_other)
+{
+	float x = p_this->m_x;
+	p_this->m_x = x + p_other->m_x;
+	p_this->m_y += p_other->m_y;
+	float z = p_this->m_z;
+	p_this->m_z = z + p_other->m_z;
+}
+
 // Rebuilds m_bounds from the model's box after a position or rotation change.
 inline void cRenderObject::UpdateBounds(cBoundingBox* p_bounds, const cBoundingBox* p_src)
 {
@@ -157,13 +185,13 @@ inline void cRenderObject::UpdateBounds(cBoundingBox* p_bounds, const cBoundingB
 	for (int i = 0; i < 8; i++, corner++, from++) {
 		*corner = *from;
 		*corner *= matrix;
-		*corner += m_pos;
+		AddToBounds(corner, &m_pos);
 	}
 
 	p_bounds->m_centre = p_bounds->m_corners[6];
-	p_bounds->m_centre -= p_bounds->m_corners[1];
-	p_bounds->m_centre *= 0.5f;
-	p_bounds->m_centre += p_bounds->m_corners[1];
+	SubtractFrom(&p_bounds->m_centre, &p_bounds->m_corners[1]);
+	ScaleInPlace(&p_bounds->m_centre, 0.5f);
+	AddVectors(&p_bounds->m_centre, &p_bounds->m_corners[1], &p_bounds->m_centre);
 	p_bounds->m_radius = p_src->GetRadius();
 
 	p_bounds->CalculateCircular();

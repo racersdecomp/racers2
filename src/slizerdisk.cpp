@@ -184,12 +184,21 @@ void cWeaponSlizer::UseWeapon()
 }
 
 
+// Column p_c of a matrix (file-local inline; 0x48bb00).
+// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+static inline void GetMatrixColumn(Vector& p_out, const Matrix* p_m, int p_c)
+{
+	p_out.m_x = p_m->Get(p_c);
+	p_out.m_y = p_m->Get(p_c + 3);
+	p_out.m_z = p_m->Get(p_c + 6);
+}
+
 // FUNCTION: LEGORACERS2 0x48bb00
 void cWeaponSlizer::Launch()
 {
 	Matrix* kartMat = m_unk0x190->GetCurrentMobile()->GetMatrix();
-	m_unk0x1a4 = kartMat->GetColumn(2);
-	m_unk0x1b0 = kartMat->GetColumn(1);
+	GetMatrixColumn(m_unk0x1a4, kartMat, 2);
+	GetMatrixColumn(m_unk0x1b0, kartMat, 1);
 	m_vel = m_unk0x1a4;
 	float angle = GetLaunchRotation();
 	if (angle != 0.0f) {
@@ -683,6 +692,16 @@ void cWeaponSensor::InitialiseObject()
 	GetControl().SetAIData(1);
 }
 
+// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+static inline void Conjugate(Quaternion* p_out, const Quaternion& p_in)
+{
+	*p_out = p_in;
+	p_out->m_x = -p_in.m_x;
+	p_out->m_y = -p_in.m_y;
+	p_out->m_z = -p_in.m_z;
+	p_out->m_w = p_in.m_w;
+}
+
 // FUNCTION: LEGORACERS2 0x48d6c0
 int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 {
@@ -693,7 +712,7 @@ int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 				m_unk0x128++;
 				Vector dir = *(Vector*) p_contact;
 				Quaternion inv;
-				inv.SetConjugate(m_rot);
+				Conjugate(&inv, m_rot);
 				Matrix rot;
 				rot = inv;
 				dir *= rot;
@@ -745,8 +764,8 @@ void cWeaponSensor::SetSensorPosition(const Vector& p_pos, const Vector& p_dir, 
 	side.Normalise();
 	float facing = VDOT(p_dir, side); // PS2 operand order
 	m_unk0x194 = p_dir;
-	Vector drift = side;
-	drift *= facing;
+	Vector drift;
+	drift.SetScaled(side, facing);
 	m_unk0x194 -= drift;
 	m_unk0x194.Normalise();
 	m_pos = p_pos;

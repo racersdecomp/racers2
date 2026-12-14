@@ -185,8 +185,8 @@ void FUN_004fc580(cUnk0x4fc580Body* p_bodyA, cUnk0x4fc580Body* p_bodyB, sUnk0x4f
 // FUNCTION: LEGORACERS2 0x4fc680
 void FUN_004fc680(cUnk0x4fc580Body* p_body, sUnk0x4fc580Contact* p_contact)
 {
-	if (!(p_contact->m_flags & 2) && p_contact->m_normal.Dot(p_contact->m_unk0x0c) >= 0.0f) {
-		float bounce = -p_contact->m_normal.Dot(p_contact->m_unk0x30);
+	if (!(p_contact->m_flags & 2) && p_contact->m_unk0x0c.Dot(p_contact->m_normal) >= 0.0f) {
+		float bounce = -p_contact->m_unk0x30.Dot(p_contact->m_normal);
 		bounce = FUN_004fc4e0(bounce);
 		Vector move = *p_body->GetPos();
 		float push = bounce * p_contact->m_unk0x24;

@@ -643,6 +643,14 @@ cSoundVoice::cSoundVoice()
 // SYNTHETIC: LEGORACERS2 0x4b0390
 // cSoundVoice::`scalar deleting destructor'
 
+// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+static inline void ZeroVector(Vector& p_v)
+{
+	p_v.m_z = 0.0f;
+	p_v.m_y = 0.0f;
+	p_v.m_x = 0.0f;
+}
+
 // FUNCTION: LEGORACERS2 0x4b03b0
 void cSoundVoice::FUN_004b03b0()
 {
@@ -677,9 +685,9 @@ void cSoundVoice::FUN_004b03b0()
 	m_unk0xc4 = 0;
 	m_frequency = 0;
 	m_unk0xc8 = 0;
-	m_unk0x1c.Set(0.0f, 0.0f, 0.0f);
-	m_unk0x10.Set(0.0f, 0.0f, 0.0f);
-	m_pos.Set(0.0f, 0.0f, 0.0f);
+	ZeroVector(m_unk0x1c);
+	ZeroVector(m_unk0x10);
+	ZeroVector(m_pos);
 	m_unk0xac = 0.0f;
 	m_unk0xb0 = 0;
 	m_unk0xb4 = 1.0f;

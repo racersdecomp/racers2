@@ -85,6 +85,12 @@ void cWalkerSkeleton::InitialiseWalkingValues(cLegoRacer* p_owner, int p_a)
 // into a force that cancels the part of the velocity change along the axis at 0x2ac and applies it
 // to the skeleton (not while 0x2f8, a timer, runs or when the "on ground" bit 4 is clear), then
 // turns the axis at 0x2b8 towards the one at 0x2c4 and the body's rotation to match.
+// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+static inline void ScaleNeg(Vector& p_v, float p_len)
+{
+	p_v *= -1.0f / p_len;
+}
+
 // FUNCTION: LEGORACERS2 0x4525b0
 void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 {
@@ -130,7 +136,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 	c.Cross(b, a);
 	float len = c.GetLength();
 	if (len != 0.0f) {
-		c *= -1.0f / len;
+		ScaleNeg(c, len);
 		Vector n;
 		n.Cross(b, c);
 		float nlen = n.GetLengthSquared(); // one level, so Dot inlines here (the GetLength sites above call it)

@@ -158,6 +158,16 @@ void cWeaponOilslick::Render()
 	}
 }
 
+// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+static inline void OilCross(Vector& p_out, const Vector& p_a, const Vector& p_b)
+{
+	float x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
+	float y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
+	p_out.m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
+	p_out.m_x = x;
+	p_out.m_y = y;
+}
+
 // FUNCTION: LEGORACERS2 0x488d90
 int cWeaponOilslick::DropASplat()
 {
@@ -195,7 +205,7 @@ int cWeaponOilslick::DropASplat()
 	}
 
 	u.Cross(w, n);
-	w.Cross(n, u);
+	OilCross(w, n, u);
 	w *= cWeaponOilslick::m_SplatSize;
 	u *= cWeaponOilslick::m_SplatSize;
 	m_quad.m_v[3].m_pos = w;

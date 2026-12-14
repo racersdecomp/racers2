@@ -1156,6 +1156,15 @@ int cCarAIObject::DoCheckpointInteraction()
 	return result;
 }
 
+// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+static inline void CrossInPlace(Vector& p_t, const Vector& p_a, const Vector& p_b)
+{
+	float z = p_b.m_z;
+	p_t.m_y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
+	p_t.m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
+	p_t.m_x = (p_a.m_y * z) - (p_a.m_z * p_b.m_y);
+}
+
 // FUNCTION: LEGORACERS2 0x458340
 int cCarAIObject::DoPowerupCollect()
 {
@@ -1177,11 +1186,7 @@ int cCarAIObject::DoPowerupCollect()
 			t.m_x = -t.m_x;
 			t.m_z = -t.m_z;
 		}
-		{
-		Vector side;
-		side.Cross(Vector(0.0f, 1.0f, 0.0f), t);
-		t = side;
-	}
+		CrossInPlace(t, Vector(0.0f, 1.0f, 0.0f), t);
 		float zz = t.m_z * t.m_z;
 		if ((zz + t.m_y * t.m_y) + t.m_x * t.m_x < 0.001f) {
 			t = Vector(0.0f, 1.0f, 0.0f);

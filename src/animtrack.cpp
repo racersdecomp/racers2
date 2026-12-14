@@ -44,6 +44,14 @@ void cAnimPlayer::Activate(sAnmEntry* p_anim, float p_speed, float p_weight)
 // new frame: the position, the root motion velocity (when the animation stores velocities rather
 // than positions) and, when p_flag is set, the bone rotations, blended between the two frames
 // around the current time.
+// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+static inline void AnimAccum(Vector& p_io, const float* p_v, float p_s)
+{
+	p_io.m_x = p_s * p_v[0] + p_io.m_x;
+	p_io.m_y = p_s * p_v[1] + p_io.m_y;
+	p_io.m_z = p_s * p_v[2] + p_io.m_z;
+}
+
 // FUNCTION: LEGORACERS2 0x4f68f0
 void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 {
@@ -133,7 +141,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 								span = left;
 							}
 
-							sum.AddScaled(*(const Vector*) (base + index * stride + 0xc), span);
+							AnimAccum(sum, (float*) (base + index * stride + 0xc), span);
 							t = span + t;
 							if (t >= frames) {
 								t -= frames;

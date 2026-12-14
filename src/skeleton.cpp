@@ -222,7 +222,9 @@ int cSkeleton::UpdatePhysics()
 		}
 
 		if (m_skeletonDisplayOff & 0x20000) {
-			FUN_inline_GetForce() += m_unk0x288;
+			Vector sum = FUN_inline_GetForce();
+			sum += m_unk0x288;
+			FUN_inline_GetForce() = sum;
 			m_skeletonDisplayOff &= ~0x20000;
 		}
 
