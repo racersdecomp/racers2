@@ -10,22 +10,20 @@
 // 0x6ff01c ...). A found feature is a contact record whose bits 2.. of m_unk0x4a hold the triangle's
 // index in the mesh (pTrianglesArray is the mesh's triangle array).
 
-// Marks the record as a feature of the triangle (the shape of all the places that do it).
-inline void SetTriangleFeature(sContact* p_rec, const scTriangle* p_tri)
-{
-	sContact* f = p_rec;
-	f->m_tri = 1;
-	f->m_index = p_tri - pTrianglesArray;
-}
+// A found feature is marked by its two bit fields (m_tri, m_index) written at each site (op69: no helper - as a
+// 49-IL inline it is one charged site too many in 0x50b4a0's corner copies; it was already written out in
+// 0x50ba00, 0x50c410's vertex case and the ray hit).
 
-// The sphere touches a corner (p_rel = centre - corner, p_r2 its length squared): adds the corner contact.
-// Shared by both corner cases; its body gets a nested inline share (ibud2), so the second copy calls `*=`.
-inline int AddCornerContact(const scTriangle* p_tri, const scSphere& p_sphere, Vector& p_rel, float p_r2, sHullVertex* p_vertex, scColl& p_coll)
+// The sphere touches a corner (p_rel = centre - corner): adds the corner contact. Shared by both corner cases;
+// its body gets a nested inline share (ibud2): the second copy calls the dot and both `*=` (op69: the squared
+// length is computed here, not by the caller - that is what makes the second corner's dot a call, 54.40 -> 93.51).
+inline int AddCornerContact(const scTriangle* p_tri, const scSphere& p_sphere, Vector& p_rel, sHullVertex* p_vertex, scColl& p_coll)
 {
-	if (p_r2 > p_sphere.m_radiusSq) {
+	float r2 = p_rel.Dot(p_rel);
+	if (r2 > p_sphere.m_radiusSq) {
 		return 0;
 	}
-	float len = sqrtf(p_r2);
+	float len = sqrtf(r2);
 	if (len < 0.0001f) {
 		return 0;
 	}
@@ -35,7 +33,8 @@ inline int AddCornerContact(const scTriangle* p_tri, const scSphere& p_sphere, V
 		return 0;
 	}
 	rec->m_unk0x00 = p_vertex->m_unk0x00;
-	SetTriangleFeature(rec, p_tri);
+	rec->m_tri = 1;
+	rec->m_index = p_tri - pTrianglesArray;
 	rec->m_unk0x0c = p_vertex->m_unk0x0c;
 	rec->m_unk0x0c *= -1.0f;
 	rec->m_unk0x18 = rec->m_unk0x0c;
@@ -68,17 +67,15 @@ int scTriangle::Intersect(const scSphere& p_sphere, float p_dist, scColl& p_coll
 			}
 			float dot = rel.m_x * edge.m_x + edge.m_y * rel.m_y + edge.m_z * rel.m_z; // x operands as in the original
 			if (dot < 0.0f) {
-				float r2 = rel.GetLengthSquared();
-				return AddCornerContact(this, p_sphere, rel, r2, m_verts[prev], p_coll);
+				return AddCornerContact(this, p_sphere, rel, m_verts[prev], p_coll);
 			}
 			float dotSq = dot * dot;
 			float proj = dotSq * inv;
 			if (proj > lenSq) {
 				rel -= edge;
-				float r2 = rel.Dot(rel);
-				return AddCornerContact(this, p_sphere, rel, r2, m_verts[i], p_coll);
+				return AddCornerContact(this, p_sphere, rel, m_verts[i], p_coll);
 			}
-			float r2 = rel.Dot(rel);
+			float r2 = rel.GetLengthSquared();
 			if (r2 - proj > p_sphere.m_radiusSq) {
 				return 0;
 			}
@@ -241,7 +238,8 @@ int FUN_0050bc70(const scTriangle* p_tri, float* p_sphere, sHullVertex* p_v0, sH
 		return 0;
 	}
 
-	SetTriangleFeature(rec, p_tri);
+	rec->m_tri = 1;
+	rec->m_index = p_tri - pTrianglesArray;
 
 	sHullVertex hit;
 	hit.FUN_0050c9b0(p_v0, p_v1, p_t);
@@ -352,6 +350,16 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, sConta
 						p_out.m_unk0x4a |= 2;
 						p_out.m_unk0x4a = (unsigned short) ((this - pTrianglesArray) * 4) | (p_out.m_unk0x4a & 3);
 						p_out.m_unk0x18 = m_normal;
+						// match-only DEAD-DEBUG-PAD (op69; policy cfs1, user 2026-12-08; same form as 0x50c410): the
+						// compiled-out debug drawing of the hit triangle (PS2 scDebug Output.cpp scTriangle::Draw, live
+						// pDebug* hooks). Nothing executes; it is ~30-45 IL of F.size: with it the 1000 IL floor budget
+						// rises so all three cross products inline and the last dot is called, as in the original
+						// (dead-store window k = 4..6 stores, 73.00 -> 100; one guarded Draw = 100, two = 68.11).
+						if (0) {
+							if (pDebugStaticPhysics != 0) {
+								Draw(pDebugStaticPhysics);
+							}
+						}
 						return 1;
 					}
 				}
@@ -475,7 +483,8 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 			rec->m_unk0x18 = axis;
 			float d = -depth;
 			rec->m_unk0x00.AddScaled(axis, d);
-			SetTriangleFeature(rec, this);
+			rec->m_tri = 1;
+			rec->m_index = this - pTrianglesArray;
 			return 1;
 		}
 		break;
@@ -488,8 +497,7 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 		if (rec != 0) {
 			rec->m_unk0x00 = v->m_unk0x00;
 			rec->m_unk0x0c = axis;
-			// Flags written here, not through SetTriangleFeature: the inline's call boundary keeps the
-			// m_unk0x0c/m_unk0x18 copies in source order (xr68).
+			// Flags between the two normal copies (xr68: this order keeps the m_unk0x0c/m_unk0x18 copies in source order).
 			rec->m_tri = 1;
 			rec->m_index = this - pTrianglesArray;
 			rec->m_unk0x18 = rec->m_unk0x0c;
