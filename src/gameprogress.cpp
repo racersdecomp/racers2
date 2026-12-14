@@ -887,6 +887,7 @@ int cStoryManager::ActivateCheat(int p_i)
 	int bTwo = 0;
 	int stage = -1;
 	int bBasics = 0;
+	int result = 1;
 
 	switch (p_i) {
 	case 0:
@@ -925,7 +926,8 @@ int cStoryManager::ActivateCheat(int p_i)
 		bTwo = 1;
 		break;
 	default:
-		return 0;
+		result = 0;
+		break;
 	}
 
 	if (bBasics) {
@@ -977,7 +979,7 @@ int cStoryManager::ActivateCheat(int p_i)
 			}
 		}
 	}
-	return 1;
+	return result;
 }
 
 // Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
