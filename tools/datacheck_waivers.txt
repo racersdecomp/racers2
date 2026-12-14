@@ -35,3 +35,4 @@
 # sco19: LAYOUT between separate function-local statics renamed to PS2 names (SFXFile1.. / SFXLaunch.. and String1 / Filename1): VC6 orders them by symbol name; no runtime effect
 0x483b20:0x573d98 cWeaponCorkScrew::InitialiseObject static spacing after PS2 static names (sco19)
 0x4892a0:0x575a30 cWeaponPickup::InitialiseObject static spacing after PS2 static names (sco19)
+0x4e2850:0x67ca78  .bss placement only (sco31): original s_0067ca68[1] ends where s_opaqueStage0States starts; ours has guard $S43 and the placeholder s_unused2 between them. Present below 100 too (pad 0), surfaced when the header pad took the row to 100; no name-fit added
