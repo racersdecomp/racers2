@@ -38,7 +38,9 @@ sFileName g_uniqueBricksGeneric = sFileName("game data\\objects\\bricks\\UniqueB
 // The empty name many units pass (4 bytes, after the file name above).
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x553888
+extern "C" {
 char g_emptyName[4];
+}
 
 // 0x4010f0 / 0x401100
 // GLOBAL: LEGORACERS2 0x553140

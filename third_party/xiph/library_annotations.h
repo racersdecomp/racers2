@@ -686,6 +686,20 @@ static float tone_8000_100dB_SL[];
 // GLOBAL: LEGORACERS2 0x54e0c0
 static int ntryh[4];
 
+// Function-local float constants of smallft.c, named at the addresses the original's
+// dradf4 / dradb3 / dradb4 multiply by (the .data slots follow ntryh in source order).
+// GLOBAL: LEGORACERS2 0x54e0d4
+static float hsqt2;
+
+// GLOBAL: LEGORACERS2 0x54e0dc
+static float taur;
+
+// GLOBAL: LEGORACERS2 0x54e0e0
+static float taui;
+
+// GLOBAL: LEGORACERS2 0x54e0e4
+static float sqrt2;
+
 // Read-only tables reached from the decoder (cen3, 2026-12-07; addresses = the operands of the original's loads in
 // vorbis_coslook / invsqlook / fromdBlook, floor1 render_line, psy init, registry dispatch and oggpack_*).
 // GLOBAL: LEGORACERS2 0x54c120

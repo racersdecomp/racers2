@@ -83,7 +83,8 @@ struct sFileName {
 	void MakeNamePermanent(); // PS2, unreferenced (no PC code) (hdr28)
 };
 
-// Pooled empty string literal (0x553888, defined in carbuilder.cpp).
-extern char g_emptyName[];
+// Pooled empty string literal (0x553888, defined in carbuilder.cpp). C linkage: the C vorbis
+// code (third_party/xiph time0.c) returns this same empty name.
+extern "C" char g_emptyName[];
 
 #endif // NAME_H
