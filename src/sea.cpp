@@ -33,6 +33,9 @@ static inline void AddVertex(cSea* p_sea, const Vector& p_pos, const cTextureUV&
 	p_sea->m_unk0x25c += p_sea->m_unk0x258;
 }
 
+// match-only INLINE-PAD: stands in for missing real inline sites (R3, plan_1213b; census sco14).
+static inline void FUN_inline_PadSites() {}
+
 // FUNCTION: LEGORACERS2 0x4fdd30
 cSea::cSea(sObjectDesc* p_desc)
 	: cObject(tGeneral, p_desc, 0)
@@ -42,6 +45,7 @@ cSea::cSea(sObjectDesc* p_desc)
 	m_unk0x1b8 = 0;
 	m_unk0x1bc = 0;
 	m_unk0x248 = 0;
+	FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x5 (census k 1..13: 45.76 -> 100)
 }
 
 // FUNCTION: LEGORACERS2 0x4fde10

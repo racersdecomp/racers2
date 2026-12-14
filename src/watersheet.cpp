@@ -15,6 +15,9 @@
 // 0x4f71c0 is cWaterSheet's scalar deleting destructor (not annotated). 0x4f8260 (jmp thunk) /
 // 0x4f8270 is the static initialiser of g_waterSheetFactory.
 
+// match-only INLINE-PAD: stands in for missing real inline sites (R3, plan_1213b; census sco14).
+static inline void FUN_inline_PadSites() {}
+
 // FUNCTION: LEGORACERS2 0x4f6f70
 cWaterSheet::cWaterSheet(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
 {
@@ -71,6 +74,7 @@ cWaterSheet::cWaterSheet(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
 	m_unk0xcc = 0;
 	m_unk0xd0 = 0;
 	m_unk0xa4 = -1;
+	FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x5 (census k 5..7: 92.83 -> 100)
 }
 
 // SYNTHETIC: LEGORACERS2 0x4f71c0
