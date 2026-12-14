@@ -418,7 +418,7 @@ int sRenderPass::FUN_004e2160(cTextureBlends* p_tex)
 		int* cache = (int*) &g_display.m_stageTextures[stage];
 		do {
 			if (*slot != -1) {
-				cTextureBlend* entry = p_tex->FUN_004dede0(*slot);
+				cTextureBlend* entry = p_tex->FUN_inline_FindBlend(*slot);
 				unsigned int texcoord = (((int) entry->m_coordIndex & 0xfffffff0U) << 12) | ((int) entry->m_coordIndex & 0xf);
 				int texture = g_display.m_unk0x22cdc[entry->m_textureIndex];
 				if (*cache != texture) {

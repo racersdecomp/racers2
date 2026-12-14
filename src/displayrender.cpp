@@ -1254,6 +1254,17 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x4dede0
+cTextureBlend* cTextureBlends::FUN_004dede0(int p_id)
+{
+	for (short i = 0; i < m_numEffects; i++) {
+		if (m_blends[i].m_effect == p_id) {
+			return &m_blends[i];
+		}
+	}
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4dee20
 void cDisplay::SetStencilBuffer(int p_value)
 {
