@@ -241,7 +241,7 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `g10solve.py` - G10 edit search with per-gap symbol numbers; `--system` hands the header system to `g10system.py`.
 - `g10system.py` - the G10 headers as a SYSTEM: classes, observed table, and what a planned header change does (`--plan`, `--diff`).
 - `g10watch.py` - state of the G10 / S watch list between two reccmp JSONs.
-- `s10system.py` - the SECOND header-count system: the unit-wide `$S<n>` counter (rule D35).
+- `s10system.py` - the SECOND header-count system: the unit-wide `$S<n>` counter (rule D35). Scores live in `s10_obs.tsv` (unit, layout, addr, score, tag, form - no name column: derive it from the address with `unit_names`).
 - `symsweep.py` - symbol-count sweep: does adding k dead locals at the top of a function change its score? `--inline-sites` / `--census --rows F` = inline-site k-sweep per row (k window, position, restored callees).
 
 
@@ -375,7 +375,7 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `rename_applied.tsv`
 - `repair_ledger.tsv`
 - `rtgate_baseline.json` - runtime gate baseline.
-- `s10_obs.tsv`
+- `s10_obs.tsv` - full-build scores per (unit, layout hash, function), written by `s10system.py --observe`. Six columns (unit, layout, addr, score, tag, form): the name is derived from the address, and one row per (unit, layout, addr) is kept. This file must stay under ship.py's 500 KB tracked-file limit (currently ~340 KB): `--observe` replaces a unit's rows and collapses duplicates, so do not append rows by hand; a new observation set comes from a full build.
 - `s10_regress.tsv`
 - `s10_scan.tsv`
 - `s10_spad.tsv`

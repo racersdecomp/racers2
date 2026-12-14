@@ -21,7 +21,8 @@ build at S=+4). A class no build has shown prints '?': measure it with tools/cmp
   python tools/s10system.py --scan [UNIT ...]   layout classes over S = lo..+47 per unit with guards (model)
   python tools/s10system.py --observe build/reccmp.json [--spec "h=+s,..."] [--tag T]
                                                 record a full build's scores per layout class (spec = that build's
-                                                static-member edits relative to THIS tree; empty = this tree)
+                                                static-member edits relative to THIS tree; empty = this tree).
+                                                Columns: unit, layout, addr, score, tag, form (no name: derived).
   python tools/s10system.py --table             per S-unit: functions whose score depends on S, current class, the S
                                                 windows of each class, ALLOWED S (every 100% function keeps)
   python tools/s10system.py --plan "objectlist.h=+9,aisupervisor.h=+4"   S shift per unit (static DATA members
@@ -305,15 +306,30 @@ def tree_forms(units):
 
 
 def obs_rows():
-    """[[unit, layout, addr, score, name, tag, form]] of the file (form '-' = unknown)."""
-    out = []
+    """[[unit, layout, addr, score, tag, form]] of the file, one row per (unit, layout, addr) (the newest), form
+    '-' = unknown. The name is not stored: it is derived from the address (unit_names)."""
+    rows = []
     if os.path.exists(OBS):
         for ln in open(OBS):
             if ln.startswith('#') or not ln.strip():
                 continue
             t = ln.rstrip('\n').split('\t')
-            out.append((t + ['-'])[:7])
-    return out
+            rows.append((t + ['-'])[:6])
+    last = {}
+    for i, r in enumerate(rows):
+        last[(r[0], r[1], r[2])] = i
+    return [r for i, r in enumerate(rows) if last[(r[0], r[1], r[2])] == i]
+
+
+_NAME_CACHE = {}
+
+
+def unit_names(unit):
+    """{addr: 'Class::member' or 'member'} from the unit's source annotations (the dropped s10_obs.tsv name column)."""
+    if unit not in _NAME_CACHE:
+        import g10predict as g
+        _NAME_CACHE[unit] = {'0x%x' % a: (cls + '::' + nm if cls else nm) for a, nm, cls in g.unit_addrs(unit)}
+    return _NAME_CACHE[unit]
 
 
 def stale_obs(rows, forms=None):
@@ -321,10 +337,10 @@ def stale_obs(rows, forms=None):
     form (a false S window). Older rows that are not higher stay: they still warn that a counter shift costs."""
     forms = forms or tree_forms({r[0] for r in rows})
     best = {}
-    for u, h, ad, v, name, tag, form in rows:
+    for u, h, ad, v, tag, form in rows:
         if form == forms[u].get(ad):
             best[(u, ad)] = max(best.get((u, ad), -1.0), float(v))
-    return [i for i, (u, h, ad, v, name, tag, form) in enumerate(rows)
+    return [i for i, (u, h, ad, v, tag, form) in enumerate(rows)
             if (u, ad) in best and form != forms[u].get(ad) and float(v) > best[(u, ad)]]
 
 
@@ -333,9 +349,9 @@ def load_obs():
     out = {}
     rows = obs_rows()
     drop = set(stale_obs(rows))
-    for i, (u, h, ad, v, name, tag, _) in enumerate(rows):
+    for i, (u, h, ad, v, tag, _) in enumerate(rows):
         if i not in drop:
-            out.setdefault((u, h), {})[ad] = (float(v), name, tag)
+            out.setdefault((u, h), {})[ad] = (float(v), unit_names(u).get(ad, ad), tag)
     return out
 
 
@@ -423,18 +439,19 @@ def cmd_observe(json_path, spec, tag, jobs=6):
         s = sum(v for h, v in spec.items() if h in (closure(u) | {u}))
         o, amb = predict(items, s)
         h = norm_order(o, (guards(items) or [0])[0])
-        for a, name, _ in g.unit_addrs(u):
+        for a, _, _ in g.unit_addrs(u):
             ad = '0x%x' % a
             e = data.get(ad)
             if e is None or ad in g10:
                 continue
             v = 100.0 * e.get('matching', 0) - (0.001 if e.get('effective') else 0)
-            rows.append([u, h, ad, '%.3f' % v, e.get('name', name)[:60], tag])
+            rows.append([u, h, ad, '%.3f' % v, tag])
     forms = tree_forms(units)
     rows = [r + [forms[r[0]].get(r[2], '-')] for r in rows]
     head = ['# s10system --observe: full-build score per (unit, layout hash, function). 99.999 = effective-only 100.',
             '# form = hash of the function source at observation (obs-form check: an older form may not claim more).',
-            '# unit\tlayout\taddr\tscore\tname\ttag\tform']
+            '# name is not stored: derive it from the address (s10system.unit_names). One row per (unit, layout, addr).',
+            '# unit\tlayout\taddr\tscore\ttag\tform']
     keys = set(tuple(r[:3]) for r in rows)
     keep = [r for r in obs_rows() if tuple(r[:3]) not in keys] + rows
     drop = set(stale_obs(keep))
