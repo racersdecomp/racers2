@@ -673,13 +673,20 @@ int scTriangle::FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p
 	return 1;
 }
 
+// Sibling of maths.h AbsBits: taking the float by value lets the caller keep hi on the x87 stack
+// across the sign check instead of spilling and reloading it on every inlined edge axis. UNSURE-NAME
+static inline unsigned int SignBit(float p_val)
+{
+	return (*(unsigned int*) &p_val) & 0x80000000;
+}
+
 // One of the box's axes; p_d1 / p_d2 come in as the projections of the triangle's edges and are turned into the
 // projections of its other two vertices in place. UNSURE-NAME
 inline int sSatAxis::BoxAxis(const Vector* p_axis, float p_radius, const Vector* p_p, float p_d1, float p_d2)
 {
 	m_axis = *p_axis;
 	m_radius = p_radius;
-	float s = m_axis.Dot(*p_p);
+	float s = p_p->Dot(m_axis);
 	p_d1 += s;
 	p_d2 += s;
 	m_min = s > p_d1 ? p_d1 : s;
@@ -689,13 +696,40 @@ inline int sSatAxis::BoxAxis(const Vector* p_axis, float p_radius, const Vector*
 	return FUN_0050d740();
 }
 
+// Axis 0 (triangle face normal) of the box-triangle SAT; PS2 keeps it as an inline returning 0/1
+// matching BoxAxis and FUN_0050d770. UNSURE-NAME
+static inline int PlaneAxis(sSatAxis* p_out, const Vector& p_normal, float p_d, const scOBox& p_box)
+{
+	const Vector* A0 = &p_box.m_axis[0];
+	const Vector* A1 = &p_box.m_axis[1];
+	const Vector* A2 = &p_box.m_axis[2];
+	float d = p_d;
+	float nx = p_normal.m_x;
+	float ny = p_normal.m_y;
+	float nz = p_normal.m_z;
+	float c0 = AbsBits(ny * A0->m_y + (nz * A0->m_z + nx * A0->m_x));
+	float c1 = AbsBits(nz * A1->m_z + (ny * A1->m_y + nx * A1->m_x));
+	float c2 = AbsBits(nz * A2->m_z + (ny * A2->m_y + nx * A2->m_x));
+	p_out->m_radius = ((p_box.m_half.m_x * c0) + (p_box.m_half.m_z * c2)) + (p_box.m_half.m_y * c1);
+	p_out->m_min = d - (nz * p_box.m_centre.m_z + (nx * p_box.m_centre.m_x + ny * p_box.m_centre.m_y));
+	if (AbsBits(p_out->m_min) > p_out->m_radius) {
+		return 1;
+	}
+	p_out->m_axis.m_x = nx;
+	p_out->m_axis.m_y = ny;
+	p_out->m_axis.m_z = nz;
+	p_out->m_max = p_out->m_min;
+	return 0;
+}
+
 // A box against the triangle: the separating axis test over the triangle normal, the box's three
 // axes and the nine edge cross products. Fills the 13 axis records and returns 1 when no axis
 // separates them. The box is read as floats: centre (0), axes (3, 6, 9), half extents (12).
-// op70: the edges and their projections go through the Vector helpers (operator-, Dot): the original's cut (axes
-// 1-3 test called, 4-6 one dot in, 7-9 nothing in, 10-12 called) needs about half the remaining budget that the
-// written-out scalar form leaves (inliner simulation, build/scratch-op70/fosim.py; R at axis 1 ~1700 vs 3390).
-// UNSURE-FORM: which edge dot products are written out (e12 on A1 / A0) was chosen to reproduce the call list.
+// neo5: Axis 0 goes through PlaneAxis (PS2-proven 0/1 inline) with component-wise writes of nx/ny/nz
+// so m_normal lands in three integer-copied scalar homes; edges stay scalar across Axes 1-3 (no
+// Vector::operator- temporaries -> 0x60 frame) then pack via Vector(x,y,z) into f01/f02 for Axes 4-12;
+// the six edge projections clear bit 31 in place (matching PS2). All three e12 dots call e12.Dot(*A*)
+// uniformly and the inliner reproduces the exact 27-call list.
 // FUNCTION: LEGORACERS2 0x50cdb0
 int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 {
@@ -703,88 +737,88 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	const Vector* A1 = &p_box.m_axis[1];
 	const Vector* A2 = &p_box.m_axis[2];
 
-	float d = m_d;
-	float nx = m_normal.m_x;
-	float ny = m_normal.m_y;
-	float nz = m_normal.m_z;
-	float c0 = AbsBits(ny * A0->m_y + (nz * A0->m_z + nx * A0->m_x));
-	float c1 = AbsBits(nz * A1->m_z + (ny * A1->m_y + nx * A1->m_x));
-	float c2 = AbsBits(nz * A2->m_z + (ny * A2->m_y + nx * A2->m_x));
-	p_out->m_radius = ((p_box.m_half.m_x * c0) + (p_box.m_half.m_z * c2)) + (p_box.m_half.m_y * c1);
-	p_out->m_min = d - (nz * p_box.m_centre.m_z + (nx * p_box.m_centre.m_x + ny * p_box.m_centre.m_y));
-	if (AbsBits(p_out->m_min) > p_out->m_radius) {
+	if (PlaneAxis(p_out, m_normal, m_d, p_box)) {
 		return 0;
 	}
-	p_out->m_axis = m_normal;
-	p_out->m_max = p_out->m_min;
 	p_out++;
 
-	const Vector& base = m_verts[0]->m_unk0x00;
-	Vector e01 = m_verts[1]->m_unk0x00 - base;
-	Vector e02 = m_verts[2]->m_unk0x00 - base;
-	Vector rel = base - p_box.m_centre;
+	float bx = m_verts[0]->m_unk0x00.m_x;
+	float by = m_verts[0]->m_unk0x00.m_y;
+	float bz = m_verts[0]->m_unk0x00.m_z;
+	const Vector* p1 = &m_verts[1]->m_unk0x00;
+	const Vector* p2 = &m_verts[2]->m_unk0x00;
+	float e01x = p1->m_x - bx;
+	float e01y = p1->m_y - by;
+	float e01z = p1->m_z - bz;
+	float e02x = p2->m_x - bx;
+	float e02y = p2->m_y - by;
+	float e02z = p2->m_z - bz;
+	Vector rel(bx - p_box.m_centre.m_x, by - p_box.m_centre.m_y, bz - p_box.m_centre.m_z);
 
-	float e01a0 = A0->Dot(e01);
-	float e02a0 = A0->Dot(e02);
+	float e01a0 = (e01y * A0->m_y + e01x * A0->m_x) + e01z * A0->m_z;
+	float e02a0 = (e02y * A0->m_y + e02x * A0->m_x) + e02z * A0->m_z;
 	if (p_out->BoxAxis(A0, p_box.m_half.m_x, &rel, e01a0, e02a0)) {
 		return 0;
 	}
 	p_out++;
-	float e01a1 = A1->Dot(e01);
-	float e02a1 = A1->Dot(e02);
+	float e01a1 = (e01y * A1->m_y + e01z * A1->m_z) + e01x * A1->m_x;
+	float e02a1 = (e02y * A1->m_y + e02z * A1->m_z) + e02x * A1->m_x;
 	if (p_out->BoxAxis(A1, p_box.m_half.m_y, &rel, e01a1, e02a1)) {
 		return 0;
 	}
 	p_out++;
-	float e01a2 = A2->Dot(e01);
-	float e02a2 = A2->Dot(e02);
+	float e01a2 = (e01x * A2->m_x + e01y * A2->m_y) + e01z * A2->m_z;
+	float e02a2 = (e02x * A2->m_x + e02y * A2->m_y) + e02z * A2->m_z;
 	if (p_out->BoxAxis(A2, p_box.m_half.m_z, &rel, e01a2, e02a2)) {
 		return 0;
 	}
 	p_out++;
 
-	e01a1 = AbsBits(e01a1);
-	e01a2 = AbsBits(e01a2);
-	if (p_out->FUN_0050d770(A0, &e01, e01a1 * p_box.m_half.m_z + e01a2 * p_box.m_half.m_y, &rel, &e02)) {
+	*(unsigned int*) &e01a1 &= 0x7fffffff;
+	*(unsigned int*) &e01a2 &= 0x7fffffff;
+	Vector f01(e01x, e01y, e01z);
+	Vector f02(e02x, e02y, e02z);
+	if (p_out->FUN_0050d770(A0, &f01, (e01a1 * p_box.m_half.m_z) + e01a2 * p_box.m_half.m_y, &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
-	e02a1 = AbsBits(e02a1);
-	e02a2 = AbsBits(e02a2);
-	if (p_out->FUN_0050d770(A0, &e02, e02a1 * p_box.m_half.m_z + e02a2 * p_box.m_half.m_y, &rel, &e01)) {
+	*(unsigned int*) &e02a1 &= 0x7fffffff;
+	*(unsigned int*) &e02a2 &= 0x7fffffff;
+	if (p_out->FUN_0050d770(A0, &f02, (e02a1 * p_box.m_half.m_z) + e02a2 * p_box.m_half.m_y, &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
-	Vector e12 = e02 - e01;
+	Vector e12 = f02;
+	e12 -= f01;
 	float e12a2 = AbsBits(e12.Dot(*A2));
-	float e12a1 = AbsBits(e12.m_x * A1->m_x + e12.m_y * A1->m_y + e12.m_z * A1->m_z);
-	if (p_out->FUN_0050d770(A0, &e12, e12a1 * p_box.m_half.m_z + e12a2 * p_box.m_half.m_y, &rel, &e01)) {
+	float e12a1 = AbsBits(e12.Dot(*A1));
+	if (p_out->FUN_0050d770(A0, &e12, (e12a1 * p_box.m_half.m_z) + e12a2 * p_box.m_half.m_y, &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
-	e01a0 = AbsBits(e01a0);
-	e02a0 = AbsBits(e02a0);
-	if (p_out->FUN_0050d770(A1, &e01, e01a0 * p_box.m_half.m_z + e01a2 * p_box.m_half.m_x, &rel, &e02)) {
+	*(unsigned int*) &e01a0 &= 0x7fffffff;
+	*(unsigned int*) &e02a0 &= 0x7fffffff;
+	if (p_out->FUN_0050d770(A1, &f01, (e01a0 * p_box.m_half.m_z) + e01a2 * p_box.m_half.m_x, &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
-	if (p_out->FUN_0050d770(A1, &e02, e02a0 * p_box.m_half.m_z + e02a2 * p_box.m_half.m_x, &rel, &e01)) {
+	if (p_out->FUN_0050d770(A1, &f02, (e02a0 * p_box.m_half.m_z) + e02a2 * p_box.m_half.m_x, &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
-	float e12a0 = AbsBits(e12.m_x * A0->m_x + e12.m_y * A0->m_y + e12.m_z * A0->m_z);
-	if (p_out->FUN_0050d770(A1, &e12, e12a0 * p_box.m_half.m_z + e12a2 * p_box.m_half.m_x, &rel, &e01)) {
+	float e12a0 = AbsBits(e12.Dot(*A0));
+	if (p_out->FUN_0050d770(A1, &e12, (e12a0 * p_box.m_half.m_z) + e12a2 * p_box.m_half.m_x, &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
-	if (p_out->FUN_0050d770(A2, &e01, e01a0 * p_box.m_half.m_y + e01a1 * p_box.m_half.m_x, &rel, &e02)) {
+	if (p_out->FUN_0050d770(A2, &f01, (e01a0 * p_box.m_half.m_y) + e01a1 * p_box.m_half.m_x, &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
-	if (p_out->FUN_0050d770(A2, &e02, e02a0 * p_box.m_half.m_y + e02a1 * p_box.m_half.m_x, &rel, &e01)) {
+	if (p_out->FUN_0050d770(A2, &f02, (e02a0 * p_box.m_half.m_y) + e02a1 * p_box.m_half.m_x, &rel, &f01)) {
 		return 0;
 	}
-	return !p_out[1].FUN_0050d770(A2, &e12, e12a1 * p_box.m_half.m_x + e12a0 * p_box.m_half.m_y, &rel, &e01);
+	return !p_out[1].FUN_0050d770(A2, &e12, (e12a0 * p_box.m_half.m_y) + e12a1 * p_box.m_half.m_x, &rel, &f01);
 }
 
 // FUNCTION: LEGORACERS2 0x50d740
@@ -802,11 +836,12 @@ inline int sSatAxis::FUN_0050d770(const Vector* p_u, const Vector* p_v, float p_
 {
 	m_axis.Cross(*p_u, *p_v);
 	m_radius = p_radius;
-	float lo = m_axis.Dot(*p_p);
-	float hi = m_axis.Dot(*p_q);
+	float lo = p_p->Dot(m_axis);
+	float hi = p_q->Dot(m_axis);
+	unsigned int neg = SignBit(hi);
 	float sum = hi;
 	sum += lo;
-	if ((*(unsigned int*) &hi) & 0x80000000) {
+	if (neg) {
 		m_min = sum;
 		m_max = lo;
 	} else {
