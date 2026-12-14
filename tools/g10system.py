@@ -134,7 +134,7 @@ def fn_rows(scan, cls):
         ps = 'after' if r.get('after') else 'top'
         sc = cls.get((u, ad, ps), {})
         rows.append(dict(unit=u, addr=ad, name=r['name'], s=s, pos=ps, top_only=not r.get('after'),
-                         score={c: sc.get(c) for c in set(s)}, anchor=r['anchor'].get(ps), fp=r['fp'].get(ps),
+                         score={c: sc.get(c) for c in s}, anchor=r['anchor'].get(ps), fp=r['fp'].get(ps),
                          hashes=r['hashes'].get(ps, {}), origin=r['origin'].get(ps), p=0, state='UNANCHORED'))
     # gtr1: full-build observations beat fscore (renderstate 0x4e2850: fscore 98.56 for a class that builds 100)
     obs = load_observed()
@@ -205,6 +205,13 @@ def now_cls(r):
     return cls_at(r, 0)
 
 
+def order_classes(r):
+    """the function's distinct classes, best score first. The class string holds each class once per D, so
+    `set()` drops the duplicates - but set iteration order is hash-randomised (PYTHONHASHSEED): an equal
+    score must be broken by the class letter, or two runs print the same classes in a different order."""
+    return sorted(set(r['s']), key=lambda c: (-(score_of(r, c) or -1), c))
+
+
 def hard(r):
     """a function at 100% today (or with no score: treated as 100%, the safe side)."""
     v = score_of(r, now_cls(r))
@@ -250,7 +257,7 @@ def cmd_table(rows, closure):
         print('\n%s' % u)
         for f in t['fns']:
             c0 = now_cls(f)
-            cl = sorted(set(f['s']), key=lambda c: -(score_of(f, c) or -1))
+            cl = order_classes(f)
             print('  %-9s %-6s now class %s %s  [p=%d %s]%s' % (
                 f['addr'], f['pos'] + ('*' if f['top_only'] else ''), c0, fmt(score_of(f, c0)), f['p'], f['state'],
                 '   (top only: moves only with edits BEFORE the header that declares its constants)'
@@ -464,6 +471,31 @@ def cmd_score(jobs):
     return 0
 
 
+def selftest():
+    """determinism: the printed class order must not depend on set iteration order (sav7)."""
+    fails = 0
+    row = dict(s='ABCDEFGH', score={'A': 99.0, 'B': 100.0, 'C': 99.0, 'D': 98.0, 'E': 99.0,
+                                    'F': 97.0, 'G': 98.0, 'H': 100.0})
+    want = 'BHACEDGF'                            # score desc, ties by class letter
+    got = ''.join(order_classes(row))
+    if got != want:
+        print('selftest FAIL order: %s != %s' % (got, want))
+        fails += 1
+    # the real bug was ACROSS processes: run the same row under several hash seeds and compare
+    script = ('import sys; sys.path.insert(0, %r); import g10system as g; '
+              'r = {"s": %r, "score": %r}; print("".join(g.order_classes(r)))') % (HERE, row['s'], row['score'])
+    outs = []
+    for seed in (0, 1, 2, 3):
+        env = dict(os.environ, PYTHONHASHSEED=str(seed))
+        p = subprocess.run([sys.executable, '-c', script], capture_output=True, text=True, env=env)
+        outs.append(p.stdout.strip() if p.returncode == 0 else 'ERROR ' + p.stderr.strip()[-100:])
+    if len(set(outs)) != 1 or outs[0] != want:
+        print('selftest FAIL hash-seed order: %s' % outs)
+        fails += 1
+    print('g10system selftest %s' % ('PASS' if not fails else 'FAIL (%d)' % fails))
+    return fails
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--system', action='store_true')
@@ -471,8 +503,11 @@ def main(argv=None):
     ap.add_argument('--fast', action='store_true', help='--plan from the anchored table only (no compile)')
     ap.add_argument('--diff', nargs='?', const='integration')
     ap.add_argument('--score', action='store_true')
+    ap.add_argument('--selftest', action='store_true', help='determinism of the class order (no compile)')
     ap.add_argument('--jobs', type=int, default=6)
     a = ap.parse_args(argv)
+    if a.selftest:
+        return selftest()
     if a.score:
         return cmd_score(a.jobs)
     import g10predict as g

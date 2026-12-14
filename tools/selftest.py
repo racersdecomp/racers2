@@ -19,6 +19,7 @@ ROOT = os.path.dirname(HERE)
 
 # name -> the command after the python executable (relative to tools/)
 TESTS = [
+    ('g10system', ['g10system.py', '--selftest']),
     ('headless', ['headless_selftest.py']),
     ('iltools', ['iltools_selftest.py']),
     ('objlink', ['objlink_selftest.py']),
