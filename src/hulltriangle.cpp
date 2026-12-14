@@ -268,9 +268,10 @@ int FUN_0050bc70(const scTriangle* p_tri, float* p_sphere, sHullVertex* p_v0, sH
 	rec->m_unk0x00 = hit.m_unk0x00;
 	rec->m_unk0x0c = hit.m_unk0x0c;
 
-	// The original calls this Dot. op75: with the real AddEdgeCollision above (its tri branch is charged, ~200 IL) a
-	// GetLengthSquared() here plus ONE later inline site gives 100; that site is not found (PS2 has no call here).
-	float lenSq = rec->m_unk0x0c.Dot(rec->m_unk0x0c);
+	// The original calls this Dot (0x431ef0): it is the inner Dot of GetLengthSquared() refused at its nested share.
+	// op75: with the real AddEdgeCollision above (its tri branch is charged, ~200 IL) GetLengthSquared() plus ONE
+	// later inline site gives 100; that site is the dead debug Draw below (PS2 has no live Draw call here).
+	float lenSq = rec->m_unk0x0c.GetLengthSquared();
 	if (lenSq < 0.00001f) {
 		return 0;
 	}
@@ -279,6 +280,15 @@ int FUN_0050bc70(const scTriangle* p_tri, float* p_sphere, sHullVertex* p_v0, sH
 	rec->m_unk0x0c *= 1.0f / len;
 	rec->m_unk0x18 = rec->m_unk0x0c;
 	rec->m_unk0x24 = ((scSphere*) p_sphere)->FindCollisionDepth(rec->m_unk0x00, rec->m_unk0x0c);
+	// match-only DEAD-DEBUG-PAD (op75; policy cfs1, user 2026-12-14): the compiled-out debug drawing of the hit
+	// triangle (PS2 scDebug Output.cpp scTriangle::Draw). Nothing executes; the empty inline is ONE later inline
+	// site after the GetLengthSquared above: its inner Dot is then refused and called, as in the original
+	// (84.88 -> 100; with the Dot written out directly the same site changes nothing).
+	if (0) {
+		if (pDebugStaticPhysics != 0) {
+			p_tri->Draw(pDebugStaticPhysics);
+		}
+	}
 	return 1;
 }
 
