@@ -28,18 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
 
-def shared_root():
-    v = os.environ.get('LR2_SHARED')
-    if v:
-        return v
-    try:
-        c = subprocess.check_output(['git', '-C', ROOT, 'rev-parse', '--path-format=absolute', '--git-common-dir'],
-                                    text=True).strip()
-        return os.path.dirname(c)
-    except Exception:
-        return ROOT
-
-
+from lr2common import shared_root  # the one copy (lr2common.py; was local, sco36)
 SHARED = shared_root()
 FDIR = os.path.join(SHARED, 'notes', 'fixledger')
 FIXES = os.path.join(FDIR, 'fixes.jsonl')
@@ -72,11 +61,11 @@ def log(msg):
         pass
 
 
+import lr2common  # the shared helpers (sco36)
+
+
 def git(wt, *a):
-    p = subprocess.run(['git', '-C', wt] + list(a), capture_output=True, text=True, errors='replace')
-    return p.stdout
-
-
+    return lr2common.git(*a, cwd=wt, check=False)
 # ---------------------------------------------------------------------------------------------- source blocks
 ANN_RE = re.compile(r'^\s*//\s*(FUNCTION|STUB):\s*LEGORACERS2\s+(0x[0-9a-fA-F]+)')
 ANYANN_RE = re.compile(r'^\s*//\s*(FUNCTION|STUB|SYNTHETIC|GLOBAL|VTABLE|LIBRARY|TEMPLATE):')

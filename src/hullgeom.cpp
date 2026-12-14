@@ -278,26 +278,80 @@ int scShape::Intersect(scShape* p_other)
 	return result;
 }
 
-static inline void StoreContact(scCollisionManager* p_buf, int& p_count, const sContact* p_src, const float* p_pos)
+// Transfers the contacts collected in p_hits into pCollisionManager, sets each contact's Side bit against
+// p_pos, and runs scColl::RemoveSpuriousCollisions (PS2 multidef = inline). Shared identically by
+// scShape::Intersect(scSphere&) and scShape::Intersect(scOBox&); its ~693 IL body drops both callers below
+// VC6's 500-IL floor (budget 1000), leaving ~307 IL inside this helper so the first five Vector::Dot calls
+// expand, the sixth (edge contact plane dot) calls 0x431ef0, and RemoveSpuriousCollisions is refused and
+// emitted as the COMDAT copy at 0x4f9cb0 right between the two Intersect methods. UNSURE-NAME
+static inline void ProcessContacts(scColl& p_hits, const Vector& p_pos)
 {
-	p_buf->m_contacts[p_count] = *p_src;
-	sContact* c = &p_buf->m_contacts[p_count];
-	c->Side =
-		((const Vector*) p_pos)->Dot(c->m_unk0x0c) > c->m_unk0x00.Dot(c->m_unk0x0c);
+	int* count = &pCollisionManager->m_count;
+	scCollisionManager* buf = pCollisionManager;
+	int i = p_hits.m_numC + p_hits.m_numB + p_hits.m_numA;
+	if (i != 0) {
+		int base = *count;
+		if (i + base <= 0x100) {
+			int added;
+
+			if (p_hits.m_numA != 0) {
+				for (i = 0, added = 0; added < p_hits.m_numA; i++) {
+					if (i >= 0x10) {
+						break;
+					}
+					if ((int) p_hits.m_tris[i] > 0x10) {
+						buf->m_contacts[*count] = *(sContact*) &p_hits.m_recsA[i];
+						buf->m_contacts[*count].Side =
+							p_pos.Dot(buf->m_contacts[*count].m_unk0x0c) >
+							buf->m_contacts[*count].m_unk0x00.Dot(buf->m_contacts[*count].m_unk0x0c);
+						(*count)++;
+						added++;
+					}
+				}
+			}
+			if (p_hits.m_numB != 0) {
+				for (i = 0, added = 0; added < p_hits.m_numB; i++) {
+					if (i >= 0x20) {
+						break;
+					}
+					if ((int) p_hits.m_verts[i] > 0x20) {
+						buf->m_contacts[*count] = *(sContact*) &p_hits.m_recsB[i];
+						buf->m_contacts[*count].Side =
+							p_pos.Dot(buf->m_contacts[*count].m_unk0x0c) >
+							buf->m_contacts[*count].m_unk0x00.Dot(buf->m_contacts[*count].m_unk0x0c);
+						(*count)++;
+						added++;
+					}
+				}
+			}
+			if (p_hits.m_numC != 0) {
+				for (i = 0, added = 0; added < p_hits.m_numC; i++) {
+					if (i >= 0x20) {
+						break;
+					}
+					if ((int) p_hits.m_edges[i].m_a > 0x20) {
+						if (p_hits.m_edges[i].ComputeDepthAndNormal(p_hits.m_box, (sContact*) &p_hits.m_recsC[i])) {
+							buf->m_contacts[*count] = *(sContact*) &p_hits.m_recsC[i];
+							buf->m_contacts[*count].Side =
+								p_pos.Dot(buf->m_contacts[*count].m_unk0x0c) >
+								buf->m_contacts[*count].m_unk0x00.Dot(buf->m_contacts[*count].m_unk0x0c);
+							(*count)++;
+						}
+						added++;
+					}
+				}
+			}
+
+			int num = *count - base;
+			p_hits.RemoveSpuriousCollisions(&buf->m_contacts[base], num);
+			*count = num + base;
+		}
+	}
 }
-
-// At the edge contacts the original's inline budget has run out and the contact's own plane distance is the
-// out-of-line dot product 0x431ef0 (op66: the DOT-CUT twin of this helper is gone, plan 12-13 decision 3; the cut
-// is an unexplained inline-budget difference, listed in tools/expected_drops/op66.tsv).
-
-// original: the explicit `!= 0` tests are the authors' spelling here: INLINER-BUDGET (budget = 2 x the body's
-// front-end IL) needs the few extra IL they cost so the third sContact array constructor in scColl still inlines,
-// as in the original (no constructor call; same for the twin 0x4f9d50).
 
 // FUNCTION: LEGORACERS2 0x4f97f0
 int scShape::Intersect(scSphere& p_sphere)
 {
-	int i;
 	scColl hits;
 	int result = 0;
 
@@ -331,67 +385,17 @@ int scShape::Intersect(scSphere& p_sphere)
 		hits.m_unk0x2c0[2] = -1;
 		if (m_unk0x00 ? m_unk0x00->Intersect(p_sphere, hits) : m_unk0x04->Intersect(p_sphere, hits)) {
 			result = 1;
-			int* count = &pCollisionManager->m_count;
-			scCollisionManager* buf = pCollisionManager;
-			i = hits.m_numC + hits.m_numB + hits.m_numA;
-			if (i != 0) {
-				int base = *count;
-				if (i + base <= 0x100) {
-
-					int added;
-
-					if (hits.m_numA != 0) {
-						for (i = 0, added = 0; added < hits.m_numA; i++) {
-							if (i >= 0x10) {
-								break;
-							}
-							if ((int) hits.m_tris[i] > 0x10) {
-								StoreContact(buf, *count, &hits.m_recsA[i], (const float*) &p_sphere);
-								(*count)++;
-								added++;
-							}
-						}
-					}
-					if (hits.m_numB != 0) {
-						for (i = 0, added = 0; added < hits.m_numB; i++) {
-							if (i >= 0x20) {
-								break;
-							}
-							if ((int) hits.m_verts[i] > 0x20) {
-								StoreContact(buf, *count, &hits.m_recsB[i], (const float*) &p_sphere);
-								(*count)++;
-								added++;
-							}
-						}
-					}
-					if (hits.m_numC != 0) {
-						for (i = 0, added = 0; added < hits.m_numC; i++) {
-							if (i >= 0x20) {
-								break;
-							}
-							if ((int) hits.m_edges[i].m_a > 0x20) {
-								if (hits.m_edges[i].ComputeDepthAndNormal(hits.m_box, &hits.m_recsC[i])) {
-									StoreContact(buf, *count, &hits.m_recsC[i], (const float*) &p_sphere);
-									(*count)++;
-								}
-								added++;
-							}
-						}
-					}
-
-					int num = *count - base;
-					hits.RemoveSpuriousCollisions(&buf->m_contacts[base], num);
-					*count = num + base;
-				}
-			}
+			ProcessContacts(hits, p_sphere.m_centre);
 		}
 	}
 
 	return result;
 }
 
+// PS2 multidef scColl::RemoveSpuriousCollisions(cCollisionInfo*, int&) (scShape.cpp 0x2629b0); refused by VC6
+// inside ProcessContacts and emitted as this COMDAT copy directly between 0x4f97f0 and 0x4f9d50.
 // FUNCTION: LEGORACERS2 0x4f9cb0
-void scColl::RemoveSpuriousCollisions(sContact* p_contacts, int& p_count)
+inline void scColl::RemoveSpuriousCollisions(sContact* p_contacts, int& p_count)
 {
 	int i = 0;
 	while (i < p_count) {
@@ -419,7 +423,6 @@ void scColl::RemoveSpuriousCollisions(sContact* p_contacts, int& p_count)
 // FUNCTION: LEGORACERS2 0x4f9d50
 int scShape::Intersect(scOBox& p_box)
 {
-	int i;
 	scColl hits;
 	int result = 0;
 
@@ -453,59 +456,7 @@ int scShape::Intersect(scOBox& p_box)
 		hits.m_unk0x2c0[2] = -1;
 		if (m_unk0x00 ? m_unk0x00->Intersect(p_box, hits) : m_unk0x04->Intersect(p_box, hits)) {
 			result = 1;
-			int* count = &pCollisionManager->m_count;
-			scCollisionManager* buf = pCollisionManager;
-			i = hits.m_numC + hits.m_numB + hits.m_numA;
-			if (i != 0) {
-				int base = *count;
-				if (i + base <= 0x100) {
-
-					int added;
-
-					if (hits.m_numA != 0) {
-						for (i = 0, added = 0; added < hits.m_numA; i++) {
-							if (i >= 0x10) {
-								break;
-							}
-							if ((int) hits.m_tris[i] > 0x10) {
-								StoreContact(buf, *count, &hits.m_recsA[i], (const float*) &p_box);
-								(*count)++;
-								added++;
-							}
-						}
-					}
-					if (hits.m_numB != 0) {
-						for (i = 0, added = 0; added < hits.m_numB; i++) {
-							if (i >= 0x20) {
-								break;
-							}
-							if ((int) hits.m_verts[i] > 0x20) {
-								StoreContact(buf, *count, &hits.m_recsB[i], (const float*) &p_box);
-								(*count)++;
-								added++;
-							}
-						}
-					}
-					if (hits.m_numC != 0) {
-						for (i = 0, added = 0; added < hits.m_numC; i++) {
-							if (i >= 0x20) {
-								break;
-							}
-							if ((int) hits.m_edges[i].m_a > 0x20) {
-								if (hits.m_edges[i].ComputeDepthAndNormal(hits.m_box, &hits.m_recsC[i])) {
-									StoreContact(buf, *count, &hits.m_recsC[i], (const float*) &p_box);
-									(*count)++;
-								}
-								added++;
-							}
-						}
-					}
-
-					int num = *count - base;
-					hits.RemoveSpuriousCollisions(&buf->m_contacts[base], num);
-					*count = num + base;
-				}
-			}
+			ProcessContacts(hits, p_box.m_centre);
 		}
 	}
 

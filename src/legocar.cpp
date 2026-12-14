@@ -29,6 +29,9 @@
 // Static initialisers: 0x440610/0x440620 (2 pi, from maths.h), 0x440630 (NoName), 0x440650,
 // 0x440680, 0x4406b0, 0x4406e0 (float constants), 0x440710 (wheel model names), 0x440800 (factory).
 
+// UNSURE-NAME: state read as an inline accessor (PS2 reads the member directly; its name is not in LR2.MAP).
+static inline eGameStateType GetGameState() { return gTheGameManager.m_gameState; }
+
 // GLOBAL: LEGORACERS2 0x531580
 const float g_unk0x531580 = 0.1f;
 
@@ -1531,7 +1534,7 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 	}
 	p_contact->m_a->GetPos();
 	((cAtomPhysics*) other)->GetSurfaceProps(); // mobilebody.cpp
-	if ((gTheGameManager.m_gameState == tGSBonus || speed >= cLegoCar::m_MinCollisionVelThreshold) && gTheGameManager.m_gameState != tGSFoyer && m_unk0x22c == 0.0f) {
+	if ((GetGameState() == tGSBonus || speed >= cLegoCar::m_MinCollisionVelThreshold) && GetGameState() != tGSFoyer && m_unk0x22c == 0.0f) {
 		Vector normal = p_contact->m_normal;
 		Vector vel = FUN_inline_MobileBody()->GetVel();
 		// PS2: Vector::GetLength / dot inlined (sqrt.s of x*x + y*y + z*z; normal.x * vel.x first). The original's
@@ -1550,12 +1553,12 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 				speed = value;
 			}
 			else {
-				if (gTheGameManager.m_gameState != tGSBonus && speed < 30.0f) {
+				if (GetGameState() != tGSBonus && speed < 30.0f) {
 					return;
 				}
 				touching = 1;
 			}
-			if (gTheGameManager.m_gameState == tGSBonus && m_unk0x1bc->m_unk0x68 == 1) {
+			if (GetGameState() == tGSBonus && m_unk0x1bc->m_unk0x68 == 1) {
 				if (touching) {
 					other->m_owner->ProcessMessage(LRMSG_HitRacer, 0);
 				}
@@ -1566,7 +1569,7 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 			}
 			// No stun in the bonus game. A switch: an `if` here is merged with the test above, which the original
 			// does not do.
-			switch (gTheGameManager.m_gameState) {
+			switch (GetGameState()) {
 			case tGSBonus:
 				break;
 			default: {

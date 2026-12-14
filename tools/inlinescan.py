@@ -1,6 +1,9 @@
 #!/usr/bin/env python
 """tools/inlinescan.py - call sites one binary has and the other has not (worker b227)
 
+    (also runnable as `python tools/inlsites.py --scan ...` - plan_1214 2.4 folded it into inlsites; this file
+     stays the implementation and the old command keeps working)
+
     python tools/inlinescan.py                      # ranked callee report over every function < 100%
     python tools/inlinescan.py 0xADDR [0xADDR ...]  # per-function call differences
     python tools/inlinescan.py --check N            # noise check: N random 100% functions (must flag none)

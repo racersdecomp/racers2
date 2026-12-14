@@ -1,12 +1,12 @@
-#!/usr/bin/env python
-"""scorediff.py BASE.json NEW.json - compare reccmp scores by address only (names may differ: renames).
+"""scorediff.py - moved to tools/attic/scorediff.py (plan_1214 2.4, sco36, 2026-12-14).
 
-Thin wrapper: the implementation is now `tools/cmpjson.py --by-address` (same output)."""
+The job is `python tools/cmpjson.py --by-address BASE NEW`. This shim keeps the old command working for one week.
+"""
 import os
+import runpy
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cmpjson import main  # noqa: E402
-
-if __name__ == '__main__':
-    sys.exit(main(['--by-address'] + sys.argv[1:]))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, 'attic'))
+runpy.run_path(os.path.join(HERE, 'attic', 'scorediff.py'), run_name='__main__')

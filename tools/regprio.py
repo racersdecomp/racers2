@@ -34,6 +34,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import tiepredict as tp      # noqa: E402  (build_dbg, flags, fn_filter, words, dstr)
+import builddir              # noqa: E402  (the one build path)
 
 LIST_INSERT = 0x10731d21     # ecx = range record, edx = list head
 COMMIT = 0x10733230          # [esp+4] = range record with +0x10 = the register object just assigned (+0x1c = number)
@@ -168,7 +169,7 @@ def compile_unit(unit, variant=None):
         dbg = _CF.debugger(_C)
     else:
         dbg = tp.build_dbg()
-    base = os.path.join(tp.ROOT, 'build', 'regprio')
+    base = os.path.join(builddir.default(), 'regprio')
     os.makedirs(base, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix='rp-', dir=base)
     src = variant_source(unit, variant[0], variant[1]) if variant else unit
@@ -687,7 +688,7 @@ def selftest_one(res, name, tally, verbose, cls=None):
 
 
 def selftest(real, verbose=True):
-    base = os.path.join(tp.ROOT, 'build', 'regprio')
+    base = os.path.join(builddir.default(), 'regprio')
     os.makedirs(base, exist_ok=True)
     src = os.path.join(base, 'selftest_%d.cpp' % os.getpid())
     open(src, 'w').write(SELFTEST_SRC)

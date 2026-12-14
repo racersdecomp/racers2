@@ -135,10 +135,11 @@ def sh(cmd, cwd, check=False):
     return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, errors='replace')
 
 
+import lr2common  # the shared helpers (sco36)
+
+
 def git(wt, *a):
-    return sh(['git'] + list(a), wt).stdout.strip()
-
-
+    return lr2common.git(*a, cwd=wt, check=False)
 def precheck(wt, *args):
     # the target worktree's own precheck (precheck.sh builds in the tree its script lives in)
     script = os.path.join(wt, 'tools', 'precheck.sh')

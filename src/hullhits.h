@@ -35,6 +35,26 @@ struct scEdge {
 	const scTriangle* m_d; // 0x0c
 };
 
+// A contact record as the hull search stores it: the engine contact's layout (sContact, 0x4c) as
+// plain data. It has no constructor, so scColl is an aggregate and the big stack object is built
+// without element-ctor loops. PS2 scShape::Intersect(scSphere&) (0x262280) and Intersect(scOBox&)
+// (0x262b80) emit none for scColl, while cCollisionInfo's array in scCollisionManager does
+// (0x228cb0) and a Vector[8] local in scShape::Allocate does (0x261e0c); VC6 also refuses a union
+// with a class-type member (C2620), so the records themselves must be POD.
+// SIZE 0x4c
+struct sHullContact {
+	float m_unk0x00[3];          // 0x00
+	float m_unk0x0c[3];          // 0x0c
+	float m_unk0x18[3];          // 0x18
+	float m_unk0x24;            // 0x24
+	sCollisionShape* m_shapeA;  // 0x28
+	sCollisionShape* m_shapeB;  // 0x2c
+	float m_unk0x30[3];          // 0x30 relative velocity of the contact points
+	float m_unk0x3c[3];          // 0x3c offset between the contact point on each body
+	unsigned short m_unk0x48;   // 0x48 flags: 0x40 ignore, 0x20 both bodies are told, 2 solve it
+	unsigned short m_unk0x4a;   // 0x4a bit 1 is cleared by the sphere tests
+};
+
 // PS2 scColl (scTriangle.cpp: AddPointCollision, FindCoplanarPlane).
 // SIZE 0x1a9c
 struct scColl {
@@ -56,9 +76,9 @@ struct scColl {
 	const scTriangle* m_tris[0x10]; // 0x280
 	int m_unk0x2c0[3];          // 0x2c0 free list heads of the edge, vertex and triangle slots (-1)
 	scOBox* m_box;        // 0x2cc the box being tested (0 for a sphere)
-	sContact m_recsC[0x20];     // 0x2d0 contacts of the edge slots
-	sContact m_recsA[0x10];     // 0xc50 contacts of the triangle slots
-	sContact m_recsB[0x20];     // 0x1110 contacts of the vertex slots
+	sHullContact m_recsC[0x20];     // 0x2d0 contacts of the edge slots
+	sHullContact m_recsA[0x10];     // 0xc50 contacts of the triangle slots
+	sHullContact m_recsB[0x20];     // 0x1110 contacts of the vertex slots
 	int m_numA;                 // 0x1a90 triangles
 	int m_numC;                 // 0x1a94 edges
 	int m_numB;                 // 0x1a98 vertices
