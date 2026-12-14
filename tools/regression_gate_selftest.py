@@ -18,6 +18,9 @@ sys.path.insert(0, HERE)
 os.environ['LR2_SHARED'] = tempfile.mkdtemp(prefix='gate_selftest_')
 import precheck   # noqa: E402
 
+# sample function: a synthetic address. A real one can enter tools/tie_rows.tsv (0x4297d0 did), whose drops are excused.
+SYN = 0x7f000010
+
 
 def fn(addr, matching, effective=False):
 	e = {'address': '0x%x' % addr, 'name': 'f%x' % addr, 'matching': matching, 'recomp': '0x1000', 'type': 1}
@@ -47,11 +50,11 @@ def run(before, after, integ=None):
 
 CASES = [
 	# name, before, after, expected status, text expected in output
-	('exact -> effective (matching 0.9985, effective)', [fn(0x4297d0, 1.0)], [fn(0x4297d0, 0.9985, True)], 'FAIL', 'effective match only'),
-	('exact -> effective (matching still 1.0, flagged)', [fn(0x4297d0, 1.0)], [fn(0x4297d0, 1.0, True)], 'FAIL', 'effective match only'),
-	('exact -> 95%', [fn(0x4297d0, 1.0)], [fn(0x4297d0, 0.95)], 'FAIL', '95.00%'),
-	('exact -> removed', [fn(0x4297d0, 1.0)], [], 'FAIL', 'not compared'),
-	('exact -> exact', [fn(0x4297d0, 1.0)], [fn(0x4297d0, 1.0)], 'PASS', ''),
+	('exact -> effective (matching 0.9985, effective)', [fn(SYN, 1.0)], [fn(SYN, 0.9985, True)], 'FAIL', 'effective match only'),
+	('exact -> effective (matching still 1.0, flagged)', [fn(SYN, 1.0)], [fn(SYN, 1.0, True)], 'FAIL', 'effective match only'),
+	('exact -> 95%', [fn(SYN, 1.0)], [fn(SYN, 0.95)], 'FAIL', '95.00%'),
+	('exact -> removed', [fn(SYN, 1.0)], [], 'FAIL', 'not compared'),
+	('exact -> exact', [fn(SYN, 1.0)], [fn(SYN, 1.0)], 'PASS', ''),
 	# fix1: effective 100 (matching 1.0 flagged effective) is a score to keep (0x4edc50 fell to 94.44% unnoticed)
 	('effective 100 -> 94.44%', [fn(0x4edc50, 1.0, True)], [fn(0x4edc50, 0.9444)], 'FAIL', '94.44%'),
 	('effective 100 -> removed', [fn(0x4edc50, 1.0, True)], [], 'FAIL', 'not compared'),
@@ -59,9 +62,9 @@ CASES = [
 	('effective (raw 98.86) -> raw 99.43 not effective', [fn(0x422710, 0.9886, True)], [fn(0x422710, 0.9943)], 'FAIL', '99.43%'),
 	('effective (raw 98.86) -> effective (raw 99.10)', [fn(0x422710, 0.9886, True)], [fn(0x422710, 0.9910, True)], 'PASS', ''),
 	('effective 100 -> exact 100', [fn(0x4edc50, 1.0, True)], [fn(0x4edc50, 1.0)], 'PASS', ''),
-	('effective <100 -> lower (never 100)', [fn(0x4297d0, 0.99, True)], [fn(0x4297d0, 0.9, True)], 'PASS', ''),
-	('effective -> exact', [fn(0x4297d0, 0.99, True)], [fn(0x4297d0, 1.0)], 'PASS', ''),
-	('partial -> partial', [fn(0x4297d0, 0.5)], [fn(0x4297d0, 0.6)], 'PASS', ''),
+	('effective <100 -> lower (never 100)', [fn(SYN, 0.99, True)], [fn(SYN, 0.9, True)], 'PASS', ''),
+	('effective -> exact', [fn(SYN, 0.99, True)], [fn(SYN, 1.0)], 'PASS', ''),
+	('partial -> partial', [fn(SYN, 0.5)], [fn(SYN, 0.6)], 'PASS', ''),
 ]
 
 
@@ -71,9 +74,9 @@ def vt(addr, matching):
 
 # name, before, after, integration, status
 INTEG_CASES = [
-	('already 95% on integration: not a new drop', [fn(0x4297d0, 1.0)], [fn(0x4297d0, 0.9)], [fn(0x4297d0, 0.95)], 'PASS'),
+	('already 95% on integration: not a new drop', [fn(SYN, 1.0)], [fn(SYN, 0.9)], [fn(SYN, 0.95)], 'PASS'),
 	('vtable already below on integration: not a new drop', [vt(0x530200, 1.0)], [vt(0x530200, 0.5)], [vt(0x530200, 0.5)], 'PASS'),
-	('still 100% on integration: a real drop', [fn(0x4297d0, 1.0)], [fn(0x4297d0, 0.9)], [fn(0x4297d0, 1.0)], 'FAIL'),
+	('still 100% on integration: a real drop', [fn(SYN, 1.0)], [fn(SYN, 0.9)], [fn(SYN, 1.0)], 'FAIL'),
 	('effective 100 on integration: a real drop', [fn(0x4edc50, 1.0, True)], [fn(0x4edc50, 0.9444)], [fn(0x4edc50, 1.0, True)], 'FAIL'),
 	('vtable 100% on integration: a real drop', [vt(0x530200, 1.0)], [vt(0x530200, 0.5)], [vt(0x530200, 1.0)], 'FAIL'),
 ]

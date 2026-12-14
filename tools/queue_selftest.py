@@ -48,12 +48,33 @@ echo "$(git symbolic-ref -q HEAD || echo DETACHED) $(git rev-parse refs/heads/in
 [ -f SLEEP ] && sleep "$(cat SLEEP)"
 [ -f MOVEIT ] && git update-ref refs/heads/integration "$(git commit-tree "$2^{tree}" -p "$2" -m moved)"
 [ -f REGEN ] && echo "// regenerated $RANDOM" >> src/stubs_auto.cpp
+if [ -f EQUIVDIFF ]; then
+  # sco30: precheck's equiv check, as tools/precheck.py prints it; only reported when land.py asked for it (--equiv)
+  case " $* " in *" --equiv "*)
+    echo "[PASS] e  regressions vs base x: 0 dropped from 100% (2 -> 2 at 100%, +0 new)"
+    echo "[$(head -1 EQUIVDIFF)] equiv  equiv on 9 changed functions: DIFFERENT 1, EQUIVALENT 8"
+    tail -n +2 EQUIVDIFF | while read -r l; do echo "       $l"; done
+    echo "[TIME] equiv 1.0 s"
+    exit 0;;
+  esac
+fi
 if [ -f FAILCHECK ]; then
   echo "[FAIL] e  regressions vs base x: 1 dropped from 100% (2 -> 1 at 100%, +0 new)"
   while read -r l; do echo "       $l"; done < FAILCHECK
   exit 1
 fi
 echo "[PASS] e  regressions vs base x: 0 dropped from 100% (2 -> 2 at 100%, +0 new)"
+'''
+
+# stand-in for tools/equiv.py (drop-equiv of a land with expected drops): every function EQUIVALENT, or DIFFERENT when
+# the tree has DROPDIFF
+FAKE_EQUIV = '''import json, os, sys
+a = sys.argv
+out = a[a.index('--json') + 1]
+v = 'DIFFERENT' if os.path.exists('DROPDIFF') else 'EQUIVALENT'
+os.makedirs(os.path.dirname(out), exist_ok=True)
+json.dump([{'address': x, 'verdict': v, 'description': 'return eax: orig 0x1 / ours 0x2'} for x in a if x.startswith('0x')],
+          open(out, 'w'))
 '''
 
 FILES = {
@@ -64,6 +85,7 @@ FILES = {
     'src/b.h': 'struct B { int f(); };\n',
     'src/stubs_auto.cpp': '// generated\n',
     'tools/precheck.sh': PRECHECK,
+    'tools/equiv.py': FAKE_EQUIV,
     'x.txt': 'base\n',
     '.gitignore': 'notes/\n',
 }
@@ -115,7 +137,7 @@ def main():
         oldmq = os.path.join(tools_old, 'tools', 'mergequeue.py')
         with open(oldmq, 'w', newline='\n') as f:
             f.write(live.stdout if live.returncode == 0 else open(os.path.join(HERE, 'mergequeue.py')).read())
-        for f in ('land.py', 'slots.py', 'stalecheck.py', 'expected_drops.py', 'artifactcheck.py'):
+        for f in ('land.py', 'slots.py', 'stalecheck.py', 'expected_drops.py', 'artifactcheck.py', 'equiv_class.py'):
             shutil.copy(os.path.join(HERE, f), os.path.join(tools_old, 'tools', f))
         newmq = os.path.join(HERE, 'mergequeue.py')
 
@@ -395,6 +417,33 @@ def main():
         led_t = open(led_p).read()
         check(e['status'] == 'LANDED' and led_t.count('\n') == 3 and 'inline budget' in led_t,
               'old runner code: land.py finds the file through the queue entry (%s)' % e['reason'][:50])
+
+        print('sco30: equiv DIFFERENT fails the land (changed functions and expected drops):')
+        head = state()[1]
+        for br, st_, detail_, want in (
+                ('w/eq1', 'FAIL', '0x403000 C::g: return eax: orig 0x1 / ours 0x2\n', 'FAILED'),
+                ('w/eq2', 'PASS', '0x403000 C::g: x   [hand-judged ARTEFACT class "y", tools/equiv_known.txt]\n', 'LANDED'),
+                ('w/eq3', 'WARN', '0x403000 C::g: OUT-PARAM OVERRUN: z\n', 'LANDED')):
+            branch(repo, br, {'src/%s.cpp' % br[2:]: '// eq\n', 'EQUIVDIFF': '%s\n%s' % (st_, detail_)},
+                   delete=('FAILCHECK',) if os.path.exists(os.path.join(integ, 'FAILCHECK')) else ())
+            queue(newmq, 'submit', br)
+            queue(newmq, 'run', '--once', '--no-ship')
+            e = entries()[br]
+            check(e['status'] == want and (want == 'LANDED' or ('equiv DIFFERENT' in e['reason'] and '0x403000' in e['reason'])),
+                  '%s: precheck equiv %s -> %s (%s)' % (br, st_, want, e['reason'][:60]))
+            if st_ != 'FAIL':
+                g(integ, 'rm', '-q', 'EQUIVDIFF')
+                g(integ, 'commit', '-q', '-m', 'drop marker')
+            else:
+                check(state() == ('integration', head), 'equiv DIFFERENT: integration untouched')
+        s_dd = branch(repo, 'w/eqdrop', {'src/eqdrop.cpp': '// d\n', 'DROPDIFF': '1\n',
+                                         'tools/expected_drops/eqdrop.tsv': '0x407000\t100\tG10 tie\twhy\n',
+                                         'FAILCHECK': '0x407000 H::h: 100% -> 90.00%\n'})
+        queue(newmq, 'submit', 'w/eqdrop')
+        queue(newmq, 'run', '--once', '--no-ship')
+        e = entries()['w/eqdrop']
+        check(e['status'] == 'FAILED' and 'equiv DIFFERENT on expected drop' in e['reason'],
+              'DIFFERENT on an expected drop fails (%s)' % e['reason'][:60])
 
         print('shp2: drop files found without --expect-drops, carried entries, carried --after:')
         # g10r3: listed 100 -> 100* and data-label rows, submitted WITHOUT the flag -> must land

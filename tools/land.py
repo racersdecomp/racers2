@@ -9,6 +9,8 @@ sco13: a land with accepted drops also runs equiv.py on every listed score drop 
 race PASS when physics / collision code is involved (tools/race_units.tsv); tools/gate_waivers.tsv rows are never drops.
 shp2: every tools/expected_drops/*.tsv the branch adds or changes vs the integration base is read too (with or without
 the flag): a branch's own <tag>.tsv and the lists of the branches it carries.
+sco30: EVERY land runs equiv.py on every changed function below 100% (precheck --equiv: no 8-function cap) and fails on a
+DIFFERENT whose (address, class) is not judged in tools/equiv_known.txt, or on no result. LR2_LAND_NOEQUIV=1 turns it off.
 
 Works in the integrator worktree (default ../lr2-wt/integrator, branch integration; --wt or LR2_INTEGRATOR
 selects another worktree, e.g. a scratch worktree for testing). Steps:
@@ -154,9 +156,41 @@ def parse(out):
         if m:
             cur = m.group(2)
             res[cur] = [m.group(1), set()]
+        elif line.startswith('['):
+            cur = None      # another check's line ([WARN] order, [FAIL] equiv ...): its details are not ours
         elif cur and line.startswith('       '):
             res[cur][1].add(re.sub(r':\d+', ':N', line.strip()))
     return res
+
+
+def equiv_verdict(out):
+    """sco30: precheck's `equiv` check (parse() above knows only the one-letter checks) -> (problems, note).
+    Its detail lines are the unjudged DIFFERENT results, then OUT-PARAM OVERRUN warnings, then hand-judged ones."""
+    problems, note = [], ''
+    lines = out.splitlines()
+    for i, line in enumerate(lines):
+        m = re.match(r'\[(PASS|WARN|FAIL)\] equiv\s+(.*)', line)
+        if not m:
+            continue
+        st, title = m.groups()
+        n = re.match(r'equiv on (\d+) changed functions: (.*)', title)
+        if n:
+            note = 'equiv %s: %s' % (n.group(1), n.group(2)[:60])
+        if st != 'FAIL':
+            continue
+        if 'produced no result' in title:   # sco29: fails closed
+            problems.append('precheck equiv %s (a row equiv cannot finish needs a class=no-result line with the reason in '
+                            'tools/equiv_known.txt)' % title)
+            continue
+        bad = []
+        for d in lines[i + 1:]:
+            if not d.startswith('       '):
+                break
+            if '[hand-judged ARTEFACT' not in d and ': OUT-PARAM OVERRUN: ' not in d:
+                bad.append(d.strip())
+        problems.append('equiv DIFFERENT on changed function(s) (read each; an artefact goes into tools/equiv_known.txt '
+                        'with the reason): ' + (' / '.join(bad) or title)[:900])
+    return problems, note
 
 
 MARKER = 'LR2_LAND_CANDIDATE'
@@ -534,7 +568,8 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
         if reuse:
             rts = rtsmoke_start(wt, orig)      # perfB2: parallel with a precheck that writes no sources
         with PH('precheck --base (%s, reccmp, checks)' % ('reusing the fold-sync build' if reuse else 'build')):
-            out = precheck(wt, '--base', orig, *(['--no-build'] if reuse else []))
+            equiv_arg = '--no-equiv' if os.environ.get('LR2_LAND_NOEQUIV') else '--equiv'
+            out = precheck(wt, '--base', orig, equiv_arg, *(['--no-build'] if reuse else []))
         if not reuse:
             rts = rtsmoke_start(wt, orig)
         PH.precheck_stages(out)
@@ -563,6 +598,8 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
             if unexp or not e[1]:
                 full['regressions'] = unexp
                 problems.append('build/regression: ' + '; '.join(unexp)[:1500] if unexp else 'build/regression check failed:\n' + out[-800:])
+        eq_problems, equiv_note = equiv_verdict(out)
+        problems += eq_problems
         lines = out.splitlines()
         for i, line in enumerate(lines):
             if line.startswith('[PASS] e') or line.startswith('[FAIL] e'):
@@ -573,14 +610,6 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
                 order_note = 'ordercheck %s WARN in %s fn' % (m.group(1), m.group(2))
                 if m.group(1) != '0':
                     order_detail = [x.strip() for x in lines[i + 1:i + 41] if x.startswith('       ')]
-            # sco29: an equiv run without a result fails closed (parse() above knows only the one-letter checks, so
-            # the `equiv` line never reached `problems`: w/sco28 landed with "produced no result")
-            if line.startswith('[FAIL] equiv') and 'produced no result' in line:
-                problems.append('precheck ' + line[7:].strip() + ' (a row equiv cannot finish needs a class=no-result line '
-                                'with the reason in tools/equiv_known.txt)')
-            m = re.match(r'\[(?:FAIL|PASS)\] equiv\s+equiv on (\d+) changed functions: (.*)', line)
-            if m:
-                equiv_note = 'equiv %s: %s' % (m.group(1), m.group(2)[:60])
         # informational: slight drops of untouched functions after a declaration moved earlier in their unit (tools/tieflip.py)
         tf = [x.strip() for x in out.splitlines() if x.startswith('       tie-flip candidate')]
         if tf:
