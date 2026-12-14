@@ -388,6 +388,7 @@ scPhysics* pDebugStaticPhysics;
 // GLOBAL: LEGORACERS2 0x6ff038
 scPhysics* pDebugMobilePhysics;
 
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x6ff03c
 cCollisionObject* DebugStaticObject;
 

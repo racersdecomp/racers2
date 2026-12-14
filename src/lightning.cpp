@@ -1,11 +1,11 @@
 // This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x537238
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 // This unit's copy of maths.h's 2 pi (named so its .bss slot follows UpdateBezier's ControlPoints, as in the
 // original: rule D10).
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x6f9a50
 static const float c_twoPi = c_pi * 2.0f;
 #define LR2_UNIT_TWOPI c_twoPi

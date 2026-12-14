@@ -36,6 +36,8 @@ Checks (each prints PASS / FAIL / INFO with file:line details; the exit code is 
      clean-room specification set; see docs/spec/CONTRIBUTING.md). Runs with the static checks.
   data  referenced-data mismatches (tools/datacheck.py) in functions at 100%: all of them (~1 min), so a change that
      shifts data or lifts a function to 100% elsewhere is caught; --quick without header changes: changed units only
+  namefit  tools/namefit.tsv (order-fit names, rule D10): every row is defined in its unit under a
+     `UNSURE-NAME (NAME-FIT)` comment and every such comment in src/ has a row. Runs with the static checks.
   short  (WARN only, never FAILs) tools/dataaudit.py POSSIBLY-SHORT: tables our build declares shorter than the original's object;
          waivers in tools/dataaudit_waivers.txt. ~10 s, also in --quick.
   readme (WARN only, never FAILs) a tools/*.py|*.sh (or kept subdirectory script) with no line in tools/README.md.
@@ -1100,6 +1102,36 @@ def check_foldpins(bdir):
 		' (fix: tools/foldpins.py --write after tools/cmp.sh)' if r.returncode else ''), lines[:-1] if r.returncode else ())
 
 
+def check_namefit():
+	"""namefit: the order-fit name registry and the `UNSURE-NAME (NAME-FIT)` tags in src/ agree (plan_1213b d.5), so a
+	rename pass cannot move one unknowingly."""
+	reg = {}
+	for ln in open(os.path.join(ROOT, 'tools', 'namefit.tsv'), encoding='utf-8'):
+		if ln.strip() and not ln.startswith('#'):
+			name, unit = ln.split('\t')[:2]
+			reg.setdefault(unit, set()).add(name)
+	found, src = {}, os.path.join(ROOT, 'src')
+	for f in sorted(os.listdir(src)):
+		if not f.endswith(('.cpp', '.h')):
+			continue
+		lines = open(os.path.join(src, f), encoding='utf-8', errors='replace').read().splitlines()
+		for i, ln in enumerate(lines):
+			if 'UNSURE-NAME (NAME-FIT)' not in ln:
+				continue
+			j = i + 1
+			while j < len(lines) and lines[j].strip().startswith('//'):
+				j += 1
+			m = re.search(r'\b(\w+)\s*(?:\[[^\]]*\]\s*)*(?:=|;|\()', lines[j].split('//')[0]) if j < len(lines) else None
+			found.setdefault(f, set()).add(m.group(1) if m else '?line %d' % (i + 1))
+	bad = []
+	for unit in sorted(set(reg) | set(found)):
+		for n in sorted(reg.get(unit, set()) - found.get(unit, set())):
+			bad.append('%s: %s is in tools/namefit.tsv but has no tagged definition (renamed? the name keeps the original order)' % (unit, n))
+		for n in sorted(found.get(unit, set()) - reg.get(unit, set())):
+			bad.append('%s: %s is tagged UNSURE-NAME (NAME-FIT) but has no row in tools/namefit.tsv' % (unit, n))
+	report('namefit', 'FAIL' if bad else 'PASS', '%d order-fit names registered' % sum(len(v) for v in reg.values()), bad)
+
+
 def check_lint():
 	"""lint: reccmp-decomplint error count must not rise above tools/lint_baseline.txt (its exit status is always 1:
 	the function_out_of_order errors are deliberate placements). Lower the baseline with tools/lintgate.py --update."""
@@ -1216,6 +1248,7 @@ def main():
 		stub_before = stub_text()
 		check_spec(args.base)
 		check_lint()
+		check_namefit()
 		check_readme()
 	if not args.static:
 		try:

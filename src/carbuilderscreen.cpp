@@ -256,7 +256,7 @@ float CarBuilderAngleStep = g_pi * 0.2f;
 float g_modelTiltAngle = g_pi * 0.1f;
 
 // 0x467700
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x5715f4
 float g_spinSpeed = g_pi * 4.0f;
 

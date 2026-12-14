@@ -1,12 +1,12 @@
 // This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x537068
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 // NECESSARY name (original unknown): its .bss bucket (rule D10) puts the 2 pi copy after g_defaultPlacement and before
 // g_upAxis, as in the original (0x6e4e50); with maths.h's DOUBLE_PI it came first, and the
 // one-past-the-end compare in commentaryplayer's 0x4f26b0 (async table + 0x610 = 0x6e4e20) named it.
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x6e4e50
 static const float c_gvTau = c_pi * 2.0f;
 #define LR2_UNIT_TWOPI c_gvTau
@@ -46,15 +46,15 @@ struct sUnk0x6e4e30 {
 	sFlags m_unk0x1c; // 0x1c
 };
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x6e4e20
 Vector g_defaultPosition = Vector(0.0f, 0.0f, 7.0f);
 
 // NECESSARY name (original unknown): the suffix puts this after g_defaultPlacement in .bss (rule D10), as in the original.
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x6e4e58
 Vector g_upAxis = Vector(0.0f, 1.0f, 0.0f);
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x6e4e30
 sUnk0x6e4e30 g_defaultPlacement = sUnk0x6e4e30(g_defaultPosition, g_upAxis);

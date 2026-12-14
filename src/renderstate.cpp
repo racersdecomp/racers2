@@ -639,6 +639,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 	case 0x200: {
 		// match-only NAME-FIT: the name (unverified, no PS2 counterpart) puts this array's hash bucket directly before
 		// s_0067c0d0 (case 0x241), as in the original .bss (0x67c040 + 9 states = 0x67c0d0). Original address 0x67c040.
+		// UNSURE-NAME (NAME-FIT)
 		static sRenderState s_baseStageStates[9] = {
 			sRenderState(1, 4, 0),
 			sRenderState(2, 2, 0),

@@ -17,11 +17,11 @@
 // GLOBAL: LEGORACERS2 0x532730
 static const float k_unk0x532730 = 0.9f;
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x570d80
 static float g_scrollLimitX = k_unk0x532730 - 0.05f;
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x570d00
 static sUnk0x44e420Desc fig_init(0, 5, 0, 0, 0, NoName);
 

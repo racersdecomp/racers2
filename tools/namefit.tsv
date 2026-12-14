@@ -1,0 +1,25 @@
+# Order-fit names (plan_1213b decision 5): invented names picked so the compiler's name bucket (rule D10) keeps the
+# original .bss / .rdata order. Renaming one moves a score. precheck check "namefit": every row is defined in its
+# unit under a `UNSURE-NAME (NAME-FIT)` comment, and every such comment has a row.
+# name	unit	original address	pinned by
+g_installFolder	gamemgr.cpp	0x5542f4	follows GameManagerInit (0x5542c0), precedes gTheGameManager (0x5543f8)
+g_defaultPosition	globalvecs.cpp	0x6e4e20	first of the unit .bss: before g_defaultPlacement (0x6e4e30)
+g_defaultPlacement	globalvecs.cpp	0x6e4e30	after g_defaultPosition, before c_gvTau (0x6e4e50)
+c_gvTau	globalvecs.cpp	0x6e4e50	after g_defaultPlacement, before g_upAxis (0x6e4e58)
+g_upAxis	globalvecs.cpp	0x6e4e58	last: after c_gvTau
+c_cpTwoPi	checkpoint.cpp	0x67a044	the RacePositions[i - 1] displacement pairs as this slot (maths.h DOUBLE_PI is ambiguous)
+g_scrollLimitX	unk463b60.cpp	0x570d80	after fig_init (0x570d00)
+fig_init	unk463b60.cpp	0x570d00	after CharacterBuilderAmbLightCol (0x570cf8), before g_scrollLimitX
+g_spinSpeed	carbuilderscreen.cpp	0x5715f4	.bss among CarBuilderAngleStep (0x5715b8) / ThreeDCameraUpDir (0x5715d0)
+DebugStaticObject	collisiongrid.cpp	0x6ff03c	between pDebugMobilePhysics (0x6ff038) and pDebugMobileObject (0x6ff040)
+s_baseStageStates	renderstate.cpp	0x67c040	directly before s_0067c0d0 (0x67c0d0)
+c_inputTwoPi	inputtail.cpp	0x653118	after g_inputManager and g_directInputResult
+c_twoPi	lightning.cpp	0x6f9a50	follows UpdateBezier's ControlPoints
+c_mechTau	mech.cpp	0x56e7e0	between SetupFootsteps' BlueSound2 and BlueSound6
+c_mechPi	mech.cpp	0x531690	pi half of c_mechTau (LR2_UNIT_PI)
+c_twoPi	wave.cpp	0x572734	unit 2 pi copy (LR2_UNIT_TWOPI)
+c_pi	checkpoint.cpp	0x536120	unit pi copy (LR2_UNIT_PI)
+c_pi	globalvecs.cpp	0x537068	unit pi copy (LR2_UNIT_PI)
+c_pi	inputtail.cpp	0x535910	unit pi copy (LR2_UNIT_PI)
+c_pi	lightning.cpp	0x537238	unit pi copy (LR2_UNIT_PI)
+c_pi	wave.cpp	0x533120	unit pi copy (LR2_UNIT_PI)

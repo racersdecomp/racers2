@@ -92,7 +92,7 @@ static char g_unk0x53e4a8[] = "CDpath";
 // GLOBAL: LEGORACERS2 0x5542c0
 sInitGameManager GameManagerInit = sInitGameManager(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Game Manager"), &String24(g_emptyName)));
 
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x5542f4
 char g_installFolder[0x100];
 
