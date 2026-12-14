@@ -43,9 +43,14 @@ void cHUDPositions::GetHUDPosFileName(sFileName& p_name)
 	SplitScreen[0] = 0;
 	Language[0] = 0;
 
+	// PS2 compares all three setups here; the two empty cases cost no bytes on PC.
 	switch (gpRaceData->m_viewportSetup) {
+	case tViewportSingle:
+		break;
 	case tViewportHorizontal:
 		strcpy(SplitScreen, " SplitH");
+		break;
+	case tViewportVertical:
 		break;
 	}
 
