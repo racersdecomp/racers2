@@ -210,6 +210,14 @@ void cLightningThread::UpdateBezier(int p_init)
 	}
 }
 
+// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+static inline void BoltCross(Vector& p_out, const Vector& p_a, const Vector& p_b)
+{
+	p_out.m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
+	p_out.m_x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
+	p_out.m_y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
+}
+
 // FUNCTION: LEGORACERS2 0x4fce60
 int cLightningThread::Update()
 {
@@ -258,7 +266,7 @@ int cLightningThread::Update()
 	Vector ref;
 	PickReferenceAxis(ref, dir);
 
-	m_unk0x790.Cross(ref, dir);
+	BoltCross(m_unk0x790, ref, dir);
 	m_unk0x790.Normalise();
 	m_unk0x79c.Cross(m_unk0x790, dir);
 	m_unk0x79c.Normalise();

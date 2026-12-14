@@ -64,6 +64,10 @@ int scAABBtree::Intersect(scSphere& p_sphere, scColl& p_coll)
 
 // The bounds p_min .. p_max against the cells: fills TriList with the triangle ids of the
 // cells they reach and returns 1, or returns 0 when they miss the box.
+// The original compiled this search with inlining off (op67): it calls every helper, even the 30-byte queue pop,
+// and those copies are emitted right after it; the searches after it expand the same helpers. Nothing else
+// refuses a callee of <= 40 IL at the top level of a function (notes/vc6_inlining.md).
+#pragma inline_depth(0) // ORIGINAL-INLINE-DEPTH (op67, TRACKS HULL-INLINE-DEPTH): evidenced, not a match device
 // FUNCTION: LEGORACERS2 0x509d00
 int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 {
@@ -192,25 +196,39 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 
 	return 1;
 }
+#pragma inline_depth()
 
-// Which children of a node at p_pos can reach the box: the two-axis twin of FUN_0050ab60.
-static inline int ChildMask2D(const Vector& p_pos, float p_min1, float p_min2, float p_max1, float p_max2)
+// Sorted insert of p_count ids into the list; ids that are already in it are skipped when the list is a set
+// (m_unk0x14). PS2 scList16::InsertSortedArray(const unsigned short*, int). An ordinary function here (op67): every
+// search calls it out of line at its root leaf while expanding FUN_0050a300's copy of the same insert in its walk,
+// which no inline body can give (a site refused at the start of a function is refused at every later one).
+// FUNCTION: LEGORACERS2 0x50a110
+void scList16::InsertSortedArray(const unsigned short* p_items, int p_count)
 {
-	int mask = 0x1f;
-	if (p_pos.m_x < p_min1) {
-		mask = 0x1a;
-	}
-	else if (p_pos.m_x > p_max1) {
-		mask = 0x15;
+	if (m_unk0x0c + p_count > m_unk0x10) {
+		p_count = m_unk0x10 - m_unk0x0c;
+		if (p_count <= 0) {
+			return;
+		}
 	}
 
-	if (p_pos.m_y < p_min2) {
-		mask &= 0x1c;
+	if (p_count == 0) {
+		return;
 	}
-	else if (p_pos.m_y > p_max2) {
-		mask &= 0x13;
+
+	sTriNode* cursor;
+	if (m_unk0x0c == 0) {
+		cursor = (sTriNode*) this;
+		FUN_0050a810(p_items, p_count, &cursor);
 	}
-	return mask;
+	else {
+		cursor = (sTriNode*) this;
+		const unsigned short* items = p_items;
+		for (int remaining = p_count; remaining > 0; remaining--) {
+			FUN_0050a710(*items, &cursor);
+			items++;
+		}
+	}
 }
 
 // Two long axes: the same walk as Intersect with entries that carry two coordinates. p_c1 and
@@ -238,35 +256,7 @@ int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_m
 				return 1;
 			}
 
-			unsigned int mask = ChildMask2D(e->m_pos, p_min1, p_min2, p_max1, p_max2);
-
-			unsigned int hit = bits;
-			unsigned int visit = mask & hit;
-			if (visit != 0) {
-				const float* off = m_unk0xb4[0];
-				int scale = e->m_scale << 1;
-				sNodeEntry* out = StackSpace2D.m_next;
-				unsigned short* child = &tree[node + 1];
-				int bit = 1;
-				float factor = 1.0f / (float) scale;
-				for (int k = 4; k != 0; k--) {
-					if (hit & bit) {
-						if (visit & bit) {
-							Vector* pos = &out->m_pos;
-							pos->m_x = factor * off[0] + e->m_pos.m_x;
-							pos->m_y = factor * off[1] + e->m_pos.m_y;
-							out->m_scale = (unsigned short) scale;
-							out->m_node = *child + e->m_node;
-							out = StackSpace2D.FUN_0050a890();
-						}
-
-						child++;
-					}
-
-					off += 2;
-					bit <<= 1;
-				}
-			}
+			Subdivide2D(p_min1, p_min2, p_max1, p_max2, e, &StackSpace2D);
 		}
 
 		e = StackSpace2D.FUN_0050a2e0();

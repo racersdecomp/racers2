@@ -134,6 +134,12 @@ void cWorldSnow::Initialise()
 }
 
 
+// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+static inline void SetSpriteSpin(cOverlay* p_sprite, float p_spin)
+{
+	p_sprite->SetAngle(p_spin);
+}
+
 // FUNCTION: LEGORACERS2 0x46dcd0
 int cWorldSnow::Update()
 {
@@ -285,8 +291,7 @@ slots:
 
 			sVec2 move(0.0f, (float) s->m_cur * 0.000125f);
 			s->m_sprite->MovePosition(move);
-			s->m_sprite->SetAngle(
-									 (0.00390625f * (float) s->m_cur) * s->m_spin + s->m_sprite->GetAngle());
+			SetSpriteSpin(s->m_sprite, (0.00390625f * (float) s->m_cur) * s->m_spin + s->m_sprite->GetAngle());
 
 			s->m_life--;
 			if (s->m_life <= 0) {

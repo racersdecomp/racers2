@@ -246,15 +246,15 @@ void cCollisionObject::SetupAsRay(const Vector& p_pos, const Vector& p_axis, flo
 	Matrix rot;
 	rot.CreateReorientationMatrix(Vector(1.0f, 0.0f, 0.0f), p_axis);
 
-	box->m_axis[0].m_x = rot.m_m[0][0];
-	box->m_axis[0].m_y = rot.m_m[1][0];
-	box->m_axis[0].m_z = rot.m_m[2][0];
-	box->m_axis[1].m_x = rot.m_m[0][1];
-	box->m_axis[1].m_y = rot.m_m[1][1];
-	box->m_axis[1].m_z = rot.m_m[2][1];
-	box->m_axis[2].m_x = rot.m_m[0][2];
-	box->m_axis[2].m_y = rot.m_m[1][2];
-	box->m_axis[2].m_z = rot.m_m[2][2];
+	box->m_axis[0].m_x = rot.Get(0);
+	box->m_axis[0].m_y = rot.Get(3);
+	box->m_axis[0].m_z = rot.Get(6);
+	box->m_axis[1].m_x = rot.Get(1);
+	box->m_axis[1].m_y = rot.Get(4);
+	box->m_axis[1].m_z = rot.Get(7);
+	box->m_axis[2].m_x = rot.Get(2);
+	box->m_axis[2].m_y = rot.Get(5);
+	box->m_axis[2].m_z = rot.Get(8);
 	box->m_centre = p_pos;
 	box->m_half = Vector(p_scale, 0.0f, 0.0f);
 
