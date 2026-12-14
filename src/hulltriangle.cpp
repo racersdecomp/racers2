@@ -182,35 +182,57 @@ inline void scColl::FUN_0050bc30(int p_i)
 	m_numC--;
 }
 
-// Takes an edge feature slot for the edge a - b and returns its contact record, or 0 when the
-// edge is already known, is an edge of a feature triangle or the list is full (the original tests
-// the returned address for 0, so this was a function returning the record).
-inline sContact* AddEdgeContact(scColl* p_hits, sHullVertex* p_a, sHullVertex* p_b)
+// PS2 scColl::AddEdgeCollision(const scVertex*, const scVertex*, const scTriangle*) (multidef in scTriangle.cpp =
+// inline): a new edge feature a - b, 0 when the edge is known, an edge of a feature face or the list is full. The
+// sphere test passes no triangle (PS2 0x22ad74: a3 = 0); the box test passes the triangle, which links a known edge.
+inline sContact* AddTriangleEdgeContact(scColl* p_h, sHullVertex* p_a, sHullVertex* p_b, const scTriangle* p_tri)
 {
-	if (p_hits->FindEdge(p_a, p_b) >= 0) {
+	int known = p_h->FindEdge(p_a, p_b);
+	if (p_tri == 0) {
+		if (known >= 0) {
+			return 0;
+		}
+		if (p_h->FindPlaneWithEdge(p_a, p_b) >= 0) {
+			return 0;
+		}
+		int n = p_h->m_numC;
+		if (n >= 0x20) {
+			return 0;
+		}
+		int idx = n;
+		if (p_h->m_unk0x2c0[0] >= 0) {
+			idx = p_h->m_unk0x2c0[0];
+			p_h->m_unk0x2c0[0] = (int) p_h->m_edges[idx].m_a;
+		}
+		p_h->m_numC = n + 1;
+		p_h->m_edges[idx].m_a = p_a;
+		p_h->m_edges[idx].m_b = p_b;
+		p_h->FUN_0050bf30(p_a, p_b);
+		return (sContact*) &p_h->m_recsC[idx];
+	}
+	if (p_h->FindPlaneWithEdge(p_a, p_b) >= 0) {
 		return 0;
 	}
-
-	if (p_hits->FindPlaneWithEdge(p_a, p_b) >= 0) {
+	if (known >= 0) {
+		p_h->m_edges[known].m_d = p_tri;
 		return 0;
 	}
-
-	int n = p_hits->m_numC;
+	int n = p_h->m_numC;
 	if (n >= 0x20) {
 		return 0;
 	}
-
 	int idx = n;
-	if (p_hits->m_unk0x2c0[0] >= 0) {
-		idx = p_hits->m_unk0x2c0[0];
-		p_hits->m_unk0x2c0[0] = (int) p_hits->m_edges[idx].m_a;
+	if (p_h->m_unk0x2c0[0] >= 0) {
+		idx = p_h->m_unk0x2c0[0];
+		p_h->m_unk0x2c0[0] = (int) p_h->m_edges[idx].m_a;
 	}
-
-	p_hits->m_numC = n + 1;
-	p_hits->m_edges[idx].m_a = p_a;
-	p_hits->m_edges[idx].m_b = p_b;
-	p_hits->FUN_0050bf30(p_a, p_b);
-	return (sContact*) &p_hits->m_recsC[idx];
+	p_h->m_numC = n + 1;
+	p_h->m_edges[idx].m_a = p_a;
+	p_h->m_edges[idx].m_b = p_b;
+	p_h->m_edges[idx].m_c = p_tri;
+	p_h->m_edges[idx].m_d = 0;
+	p_h->FUN_0050bf30(p_a, p_b);
+	return (sContact*) &p_h->m_recsC[idx];
 }
 
 // this = a * (1 - t) + b * t
@@ -233,7 +255,7 @@ inline int sHullVertex::FUN_0050c9b0(sHullVertex* p_v0, sHullVertex* p_v1, float
 // FUNCTION: LEGORACERS2 0x50bc70
 int FUN_0050bc70(const scTriangle* p_tri, float* p_sphere, sHullVertex* p_v0, sHullVertex* p_v1, float* p_unused2, sHullVertex* p_unused3, float p_t, scColl* p_hits)
 {
-	sContact* rec = AddEdgeContact(p_hits, p_v0, p_v1);
+	sContact* rec = AddTriangleEdgeContact(p_hits, p_v0, p_v1, 0);
 	if (rec == 0) {
 		return 0;
 	}
@@ -246,6 +268,8 @@ int FUN_0050bc70(const scTriangle* p_tri, float* p_sphere, sHullVertex* p_v0, sH
 	rec->m_unk0x00 = hit.m_unk0x00;
 	rec->m_unk0x0c = hit.m_unk0x0c;
 
+	// The original calls this Dot. op75: with the real AddEdgeCollision above (its tri branch is charged, ~200 IL) a
+	// GetLengthSquared() here plus ONE later inline site gives 100; that site is not found (PS2 has no call here).
 	float lenSq = rec->m_unk0x0c.Dot(rec->m_unk0x0c);
 	if (lenSq < 0.00001f) {
 		return 0;
@@ -388,56 +412,6 @@ sHullVertex* scTriangle::FUN_0050c390(float* p_dir) const
 		return v2;
 	}
 	return best;
-}
-
-inline sContact* AddTriangleEdgeContact(scColl* p_h, sHullVertex* p_a, sHullVertex* p_b, const scTriangle* p_tri)
-{
-	int known = p_h->FindEdge(p_a, p_b);
-	if (p_tri == 0) {
-		if (known >= 0) {
-			return 0;
-		}
-		if (p_h->FindPlaneWithEdge(p_a, p_b) >= 0) {
-			return 0;
-		}
-		int n = p_h->m_numC;
-		if (n >= 0x20) {
-			return 0;
-		}
-		int idx = n;
-		if (p_h->m_unk0x2c0[0] >= 0) {
-			idx = p_h->m_unk0x2c0[0];
-			p_h->m_unk0x2c0[0] = (int) p_h->m_edges[idx].m_a;
-		}
-		p_h->m_numC = n + 1;
-		p_h->m_edges[idx].m_a = p_a;
-		p_h->m_edges[idx].m_b = p_b;
-		p_h->FUN_0050bf30(p_a, p_b);
-		return (sContact*) &p_h->m_recsC[idx];
-	}
-	if (p_h->FindPlaneWithEdge(p_a, p_b) >= 0) {
-		return 0;
-	}
-	if (known >= 0) {
-		p_h->m_edges[known].m_d = p_tri;
-		return 0;
-	}
-	int n = p_h->m_numC;
-	if (n >= 0x20) {
-		return 0;
-	}
-	int idx = n;
-	if (p_h->m_unk0x2c0[0] >= 0) {
-		idx = p_h->m_unk0x2c0[0];
-		p_h->m_unk0x2c0[0] = (int) p_h->m_edges[idx].m_a;
-	}
-	p_h->m_numC = n + 1;
-	p_h->m_edges[idx].m_a = p_a;
-	p_h->m_edges[idx].m_b = p_b;
-	p_h->m_edges[idx].m_c = p_tri;
-	p_h->m_edges[idx].m_d = 0;
-	p_h->FUN_0050bf30(p_a, p_b);
-	return (sContact*) &p_h->m_recsC[idx];
 }
 
 // PS2 scColl::AddPlaneCollision(const scTriangle*) (multidef in scTriangle.cpp = inline): a new face feature for p_tri,
