@@ -224,7 +224,7 @@ void scList16::InsertSortedArray(const unsigned short* p_items, int p_count)
 	else {
 		cursor = (sTriNode*) this;
 		const unsigned short* items = p_items;
-		for (int remaining = p_count; remaining > 0; remaining--) {
+		for (int i = 0; i < p_count; i++) {
 			FUN_0050a710(*items, &cursor);
 			items++;
 		}
