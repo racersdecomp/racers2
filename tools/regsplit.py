@@ -27,6 +27,18 @@ usage:
         # "would this web / piece keep a register if that use counted" (G14: compare with int 0 and store to [reg]
         # cost 0, FUN_10725751). Pieces cut away at a split with only cost-0 uses are never inserted, so they cannot
         # be forced in the round after the split: force the round that splits them (notes/research/const_cost_recipe.md).
+  python tools/regsplit.py src/unit.cpp --fn 0xADDR --kret '794:1:0[@4-5][/pcg]' [--kret ...]
+        # op73 COST-FUNCTION RETURN FORCE: FUN_10725751 (per-use constant cost) RETURNS 1 for every call on an
+        # instruction of source line 794 with constant 0, at the chosen consumer sites: p = priority pass REFD/REFU
+        # (@R0-R1 restricts these), c = copy benefit FUN_10722646 (splitter / coalescing side), g = G16 register sum
+        # FUN_10738c8a (post-colouring revert). Default all three. Unlike --cost this changes what c2 computes, so the
+        # cost seen by a split piece, by a copy's benefit and by the G16 verdict all move (c2force actions K / KR).
+  python tools/regsplit.py src/unit.cpp --fn 0xADDR --klog [--kunmark 798[:0]]
+        # op73: log every FUN_10725751 call of the function (KLOG line op site round const) and every 0x80 node mark it
+        # sets (KMARK, 0x107257ce: the OTHER operand of a constant use, a variable node); --kunmark undoes the marks for
+        # constant uses on that line. Measured on 0x430300: only the priority pass ever asks a compare's cost, and the
+        # marks are on variable copies (`x = 0`), not on the constant's entry copies (those are flagged at creation,
+        # 0x10724949 / 0x107249a4, so every entry copy is a CUT-AT-ENTRY-COPY candidate).
         # op32: --force 'k3#134:tie=30' rewrites the tie key (+0x40, hex as printed) = the definition-ordinal tie break.
         # op32: --force 'k4#a:drop=eax' removes eax from the range's available set at its round-1 insertion (a PICK force:
         # register preference / availability, not order).
@@ -81,12 +93,20 @@ REGN = {1: 'eax', 2: 'ecx', 3: 'edx', 4: 'ebx', 6: 'ebp', 7: 'esi', 8: 'edi'}
 # rben1: the copy charges of FUN_10724b25 (benefit ledger, --ben)
 EV_BEXIT = 0x10724d93        # exit pseudo-copy 0x164 USES the range: benefit -= eax (= cost x 2^depth); esi = range
 EV_BENTRY = 0x10724f22       # entry pseudo-copy 0x163 DEFINES the range: benefit -= eax; esi = range, edi = instruction
+COSTFN = 0x10725751          # op73: FUN_10725751 per-use constant cost (ecx = instruction, edx = symbol)
+COSTFN_MARK = 0x107257ce     # op73: just after FUN_10725751 sets flag 0x80 on the other operand node (esi)
+COSTFN_RET = (0x10725064, 0x107252d9, 0x1072268b, 0x1073923d)   # its callers' return addresses: REFD, REFU, copy benefit, G16
 EV_BGATE = 0x10724dbf        # exit copy in a loop block (/Ot): eax = 0 -> NOT charged (symbol not in loop+0x38 set)
 
 
 def extra_bp():
     cw = os.environ.get('REGSPLIT_COSTW', '')     # op72: C<line>:<d>[:<value>] constant cost force (--cost)
-    return ';'.join(['%x esp+0x24:1 edi+0x10:1' % REFD + cw,
+    kw = os.environ.get('REGSPLIT_KRETW', '')     # op73: K<line>:<ret>[:<value>][@R][/pcg] cost-function return force
+    kl = os.environ.get('REGSPLIT_KLOG', '')      # op73: ' KL' (log every cost call) / KM marks (+ undo lines)
+    kb = (['%x%s%s' % (COSTFN, kw, ' KL' if kl else '')] + ['%x KR' % ra for ra in COSTFN_RET]) if (kw or kl) else []
+    if kl:
+        kb.append('%x KM %s' % (COSTFN_MARK, os.environ.get('REGSPLIT_KUNMARK', '')))
+    return ';'.join(kb + ['%x esp+0x24:1 edi+0x10:1' % REFD + cw,
                      '%x esp+0x24:1 [esp+0x14]+0x10:1' % REFU + cw,
                      '%x esp+0x24:1 [esp+0x14]+0x10:1' % EV_BEXIT,
                      '%x esp+0x24:1 edi+0x10:1' % EV_BENTRY,
@@ -409,6 +429,12 @@ def main():
                                                          'tools/slots.sh run build 8 --weight JOBS -- ...)')
     ap.add_argument('--top', type=int, default=25)
     ap.add_argument('--nbpairs', type=int, default=0, help='op71 --nbsweep: then every pair of the top-N singles')
+    ap.add_argument('--kret', action='append', default=[], metavar='LINE:RET[:VALUE][@R0[-R1]][/pcg]',
+                    help='op73: FUN_10725751 returns RET for constant uses on source line LINE (sites p/c/g, see top)')
+    ap.add_argument('--klog', action='store_true',
+                    help='op73: log every FUN_10725751 call of the function (KLOG) and every 0x80 mark it sets (KMARK)')
+    ap.add_argument('--kunmark', action='append', default=[], metavar='LINE[:VALUE]',
+                    help='op73: undo the 0x80 mark FUN_10725751 sets for constant uses on LINE (implies --klog)')
     ap.add_argument('--gate', default='', help='op71: function-start hit numbers (skips the logging compile of --nb)')
     ap.add_argument('--score-only', action='store_true', help='op71: print only the FORCED SCORE line')
     ap.add_argument('--obj-only', action='store_true', help='op71: compile the forced object, print its path, keep it')
@@ -418,13 +444,27 @@ def main():
     bp0 = os.environ.get('REGPRIO_BP', '')
     os.environ['REGPRIO_BP'] = (bp0 + ';' + extra_bp()).strip(';')
     filt = tp.fn_filter(os.path.abspath(a.unit), a.fn)
-    if a.cost:          # op72: gate on the function's compile starts, count rounds, write the C actions
+    if a.kunmark:
+        a.klog = True
+    if a.cost or a.kret or a.klog:   # op72/op73: gate on the function's compile starts, count rounds, write the C / K actions
         tmp0 = rp.compile_unit(a.unit, a.variant)
         gates = a.gate or ','.join(str(h) for h in fn_start_hits(tmp0, filt))
         off = line_offset(second_parse(tmp0, filt), a.unit, a.fn)
         shutil.rmtree(tmp0, ignore_errors=True)
         if not gates:
-            sys.exit('--cost: no compile start of the function in the log')
+            sys.exit('--cost/--kret: no compile start of the function in the log')
+        kacts = []
+        for spec in a.kret:
+            body, _, site = spec.partition('/')
+            body, _, rr = body.partition('@')       # LINE:RET[:VALUE][@R0[-R1]][/pcg]
+            p = body.split(':')
+            kacts.append(' K%d:%d%s%s%s' % (int(p[0]) - off, int(p[1]), (':%d' % int(p[2])) if len(p) > 2 else '',
+                                            ('@' + rr) if rr else '', ('/' + site) if site else ''))
+        os.environ['REGSPLIT_KRETW'] = ''.join(kacts)
+        if a.klog:
+            os.environ['REGSPLIT_KLOG'] = '1'
+            os.environ['REGSPLIT_KUNMARK'] = ' '.join('KM%d%s' % (int(u.split(':')[0]) - off, (':' + u.split(':')[1]) if ':' in u else '')
+                                                      for u in a.kunmark)
         acts = []
         for spec in a.cost:
             body, _, rr = spec.partition('@')       # LINE:D[:VALUE][@R0[-R1]]
@@ -438,7 +478,7 @@ def main():
         os.environ['REGPRIO_DBG'] = 'force'
         os.environ['REGPRIO_KEEP'] = '1'
         if not a.score_only:
-            print('# COST FORCE %s (relative%s; function starts at hit %s)' % (' '.join(a.cost), ''.join(acts), gates))
+            print('# COST FORCE %s (relative%s; function starts at hit %s)' % (' '.join(a.cost + a.kret), ''.join(acts + kacts), gates))
     if a.nbsweep:
         return nbsweep(a, filt)
     if a.nb:
@@ -514,7 +554,7 @@ def main():
     if a.poke:
         os.environ['REGPRIO_KEEP'] = '1'
     tmp = rp.compile_unit(a.unit, a.variant)
-    if a.force or a.nofree or a.poke or a.nb or a.cost:
+    if a.force or a.nofree or a.poke or a.nb or a.cost or a.kret or a.klog:
         wr = [l.strip() for l in open(os.path.join(tmp, 'log.txt'), encoding='latin-1') if l.startswith('WRITE')]
         if not a.score_only:
             print('# %d write(s) done: %s' % (len(wr), '; '.join(wr) if len(wr) < 12 else
