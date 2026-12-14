@@ -99,8 +99,11 @@ inline void scList16::FUN_0050a810(const unsigned short* p_src, int p_count, sTr
 // FUNCTION: LEGORACERS2 0x50a300
 inline void FUN_0050a300(unsigned short* p_items, scList16* p_cell)
 {
-	int count = *p_items;
+	// items before count (op85): read in this order the leaf's base and index stay live past the items lea, so in
+	// every expansion items cannot share their registers and takes its loop copy's register (one register, as the
+	// original); with count read first the lea is their last use and items takes ecx (then `mov edi,ecx`).
 	const unsigned short* items = p_items + 1;
+	int count = *p_items;
 	if (p_cell->m_unk0x0c + count > p_cell->m_unk0x10) {
 		count = p_cell->m_unk0x10 - p_cell->m_unk0x0c;
 		if (count <= 0) {
