@@ -18,11 +18,18 @@ if --callee S is given. Each compile is ~1-3 s; ~12 compiles per run. Uses the s
                 in order; with --mark SUB also one summary line: C = call of SUB, i = indirect call through the
                 slot given by --inl-slot (default `+200]`, the device's SetRenderState = an inlined SetRenderState),
                 . = anything else. Compare with the original's call list to see where an inline cut falls (cmp8).
+--sim SPEC.json: no compile. Simulate the inliner (notes/vc6_inlining.md: free <= 40 IL, charged sites subtract,
+                nested share = remaining // sites left) on a site tree and print which calls stay calls. SPEC is a list
+                of sites in source order: [name, IL size, [inner sites] (optional), repeat (optional)]. Sizes come from
+                tools/attic/ilcost.py or this probe. Budget: --budget R, or --caller-il N (R = clamp(2N, 1000, 35000)), or
+                --want "A B C" (the original's calls in order) to print the R ranges that give it (--range LO HI STEP).
+                Not modelled: the 35000 running total, inline_depth, refusals other than size.
 Exact nested budget: the share mode measures remaining / n with a FREE wrapper; the budget a CHARGED helper of size
 H really gets is (remaining - H) / n. To read it directly put the marker as the helper's first statement (budget
 mode) - b24's 0x4dd460 numbers (101..112 at the site, 92..103 inside, H ~222, n = 16) are exactly this (cmp8).
 """
 import argparse
+import json
 import os
 import re
 import shutil
@@ -71,9 +78,59 @@ def compile_asm(text, unit, work, hdr=None):
     return open(asm, errors="replace").read()
 
 
+def simulate(sites, budget):
+    """[(name, size, inner)] -> (calls in order, budget used). The charged-site rule of notes/vc6_inlining.md."""
+    start, n, calls = budget, len(sites), []
+    for name, size, inner in sites:
+        if size > 40 and size > budget:
+            calls.append(name)
+        else:
+            if size > 40:
+                budget -= size
+            sub, used = simulate(inner, budget // n)
+            budget -= used
+            calls += sub
+        n -= 1
+    return calls, start - budget
+
+
+def load_sites(spec):
+    out = []
+    for item in spec:
+        name, size = item[0], item[1]
+        inner = load_sites(item[2]) if len(item) > 2 else []
+        out += [(name, size, inner)] * (item[3] if len(item) > 3 else 1)
+    return out
+
+
+def run_sim(a):
+    with open(a.sim) as f:
+        sites = load_sites(json.load(f))
+    if a.want is not None:
+        want = a.want.split()
+        lo, hi, step = a.range
+        hits = [r for r in range(lo, hi + 1, step) if simulate(sites, r)[0] == want]
+        ranges = []
+        for r in hits:
+            if ranges and r - ranges[-1][1] == step:
+                ranges[-1][1] = r
+            else:
+                ranges.append([r, r])
+        print("R giving the wanted calls: " + (", ".join("%d..%d" % tuple(x) for x in ranges) or "none in range"))
+    budget = a.budget or (min(max(2 * a.caller_il, 1000), 35000) if a.caller_il else 0)
+    if budget:
+        calls, used = simulate(sites, budget)
+        print("R %d: used %d, calls: %s" % (budget, used, " ".join(calls) or "(none)"))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("unit")
+    ap.add_argument("unit", nargs="?")
+    ap.add_argument("--sim")
+    ap.add_argument("--budget", type=int, default=0)
+    ap.add_argument("--caller-il", type=int, default=0)
+    ap.add_argument("--want")
+    ap.add_argument("--range", type=int, nargs=3, default=[1000, 6000, 1], metavar=("LO", "HI", "STEP"))
     ap.add_argument("--mode", choices=("budget", "share"), default="budget")
     ap.add_argument("--src", default=os.path.join(ROOT, "src"))
     ap.add_argument("--callee", type=int, default=0)
@@ -82,6 +139,10 @@ def main():
     ap.add_argument("--mark")
     ap.add_argument("--inl-slot", default="+200]")
     a = ap.parse_args()
+    if a.sim:
+        return run_sim(a)
+    if not a.unit:
+        ap.error("unit.cpp is required without --sim")
     text = open(os.path.join(a.src, a.unit)).read()
     for h in a.header:
         hp = os.path.join(a.src, h)

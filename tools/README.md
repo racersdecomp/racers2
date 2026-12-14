@@ -274,7 +274,9 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `inlclone.py` - hand-written copies of existing inline helpers (for the inliner budget).
 - `inlinecheck.py` - check the inline sites of one function.
 - `inlinescan.py` - call sites one binary has and the other has not, per callee.
-- `inlprobe.py` - measure an inline decision's budget / share, per call and header.
+- `inlprobe.py` - measure an inline decision's budget / share, per call and header. `--sim sites.json` (no compile)
+  simulates the charged-site rule on a site tree: `--budget R` prints which calls stay calls, `--want "A B"` the R
+  windows that give the original's call list (op70's FastOverlap simulator).
 - `inlsites.py` - where did the ORIGINAL expand / call small inline helpers? (orig vs ours, per helper).
 - `nbsweep.py` - N_b lever sweep: name / un-name the values of a call, per-call-site singleton accessors, pointer walks.
 - `scopesweep.py` - declaration-SCOPE variants of one function, scored with `fscore.py`.
