@@ -83,9 +83,9 @@ int FindFirstPixelInCharacter(int p_bpp, unsigned char* p_data, int p_rowStep, i
 // order gives that; it also leaves `src` in a register at the first column scan only, so `src` is reloaded there and
 // takes p_file's slot as in the original (77.77 -> 92.24). Load has no width local: the original re-reads the image
 // width after the first scan (PS2 too).
-static inline int FindFirstRow(int p_bpp, unsigned char* p_data, int p_step, int p_rows, int p_width)
+static inline int FindFirstRow(int p_bpp, unsigned char* p_data, int p_dir, int p_rows, int p_width)
 {
-	return FindFirstPixelInCharacter(p_bpp, p_data, p_step, p_rows, 1, p_width);
+	return FindFirstPixelInCharacter(p_bpp, p_data, p_dir * p_width, p_rows, 1, p_width);
 }
 static inline int FindFirstColumn(int p_bpp, unsigned char* p_data, int p_dir, int p_cellWidth, int p_width, int p_height)
 {
@@ -217,8 +217,8 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 	m_numGlyphs = image.GetWidth() / p_cellWidth;
 
 	unsigned char* src = image.GetMipMapData(0);
-	int top = FindFirstRow(surf.GetBitsPerPixel(), src, image.GetWidth(), image.GetHeight() - 1, image.GetWidth());
-	int bottom = FindFirstRow(surf.GetBitsPerPixel(), src + (image.GetHeight() - 1) * image.GetWidth() * bytes, -image.GetWidth(), image.GetHeight() - 1, image.GetWidth());
+	int top = FindFirstRow(surf.GetBitsPerPixel(), src, 1, image.GetHeight() - 1, image.GetWidth());
+	int bottom = FindFirstRow(surf.GetBitsPerPixel(), src + (image.GetHeight() - 1) * image.GetWidth() * bytes, -1, image.GetHeight() - 1, image.GetWidth());
 	int lastRow = image.GetHeight() - bottom - 1;
 	int rowSpan = lastRow - top;
 	int cellH = rowSpan + 3;

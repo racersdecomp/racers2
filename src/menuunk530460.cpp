@@ -198,54 +198,12 @@ void cLobbyDetailsDisplay::End()
 // FUNCTION: LEGORACERS2 0x425dc0
 int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input)
 {
-	int i;
-	int k;
-	int n;
-	cTextString* last;
 	p_changed = -1;
 	cNetworkControl* session = FUN_inline_Session();
-	i = 0;
-	k = 0;
+	int i = 0;
 	switch (m_state) {
-	case 2:
-		for (; k < 10; k++) {
-			wchar_t* line = (wchar_t*) session->m_chat.GetChatLine(k);
-			m_texts[k]->SetText(line, 8, 0);
-		}
-
-		return 0;
-	case 1:
-		wchar_t* chat;
-		chat = (wchar_t*) session->m_chat.GetEditLine(*(int*) &n);
-		m_texts[0]->SetText(chat, 8, 0);
-		if (n != 0 && (FUN_inline_Session()->m_serverState == 2 || FUN_inline_Session()->m_clientState == 4) &&
-			FUN_inline_Session()->m_unk0x2a84 != 0) {
-			n = 1;
-		}
-		else {
-			n = 0;
-		}
-
-		if (n) {
-			cTextString* line = m_texts[1];
-			sVec2 cur = line->m_desc.m_pos;
-			sVec2 pos = m_texts[0]->m_desc.m_pos;
-			float width = m_texts[0]->StringWidth;
-			pos.m_x = width + pos.m_x;
-			if (line->m_text[0] == (wchar_t) (unsigned char) "-"[0] && AbsBits(cur.m_x - pos.m_x) <= 0.0001f &&
-				AbsBits(cur.m_y - pos.m_y) <= 0.0001f) {
-				return 0;
-			}
-
-			line->SetPosition(pos, -1);
-			m_texts[1]->SetText((unsigned char*) "-", 0x48, 0);
-			return 0;
-		}
-
-		last = m_texts[1];
-		break;
 	case 0: {
-		for (k = 0; k < 8; k++) {
+		for (int k = 0; k < 8; k++) {
 			sPlayerName* name = session->GetPlayerName(k);
 			if (name) {
 				m_texts[i++]->SetText((wchar_t*) name, 1, 0);
@@ -255,13 +213,13 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 			}
 		}
 
-		n = session->m_unk0x27f4;
+		int type = session->m_unk0x27f4;
 		int rank = session->m_unk0x27f8;
-		if (n >= 0 && n < 5 && rank >= 1 && rank <= 5) {
-			m_sprite->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(262 + n));
+		if (type >= 0 && type < 5 && rank >= 1 && rank <= 5) {
+			m_sprite->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(262 + type));
 			m_sprite->SetVisibility(1);
 			int base;
-			switch (n) {
+			switch (type) {
 			case 1:
 				base = 0x8d;
 				break;
@@ -283,35 +241,61 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 			switch (session->m_unk0x27f0) {
 			case 0:
 				text = 0x68;
-				last = m_texts[i];
 				break;
 			case 2:
 				text = 0x78;
-				last = m_texts[i];
 				break;
 			case 3:
 				text = 0x79;
-				last = m_texts[i];
 				break;
 			default:
 				text = -1;
-				last = m_texts[i];
+				break;
 			}
 
-			last->SetText(text, 9, 0);
-			return 0;
+			m_texts[i++]->SetText(text, 9, 0);
 		}
-
-		m_sprite->SetVisibility(0);
-		m_texts[i++]->SetText(-1, 0, 0);
-		last = m_texts[i];
+		else {
+			m_sprite->SetVisibility(0);
+			m_texts[i++]->SetText(-1, 0, 0);
+			m_texts[i++]->SetText(-1, 0, 0);
+		}
+		break;
+	}
+	case 1: {
+		int n;
+		wchar_t* chat = (wchar_t*) session->m_chat.GetEditLine(n);
+		m_texts[i++]->SetText(chat, 8, 0);
+		n = (n != 0 && (FUN_inline_Session()->m_serverState == 2 || FUN_inline_Session()->m_clientState == 4) &&
+			FUN_inline_Session()->m_unk0x2a84 != 0);
+		if (n) {
+			cTextString* line = m_texts[1];
+			sVec2 cur = line->m_desc.m_pos;
+			sVec2 pos = m_texts[0]->m_desc.m_pos;
+			float width = m_texts[0]->StringWidth;
+			pos.m_x = width + pos.m_x;
+			if (line->m_text[0] != (wchar_t) (unsigned char) "-"[0] || AbsBits(cur.m_x - pos.m_x) > 0.0001f ||
+				AbsBits(cur.m_y - pos.m_y) > 0.0001f) {
+				m_texts[i]->SetPosition(pos, -1);
+				m_texts[i]->SetText((unsigned char*) "-", 0x48, 0);
+			}
+		}
+		else {
+			m_texts[i++]->SetText(-1, 0, 0);
+		}
+		break;
+	}
+	case 2: {
+		for (int k = 0; k < 10; k++) {
+			wchar_t* line = (wchar_t*) session->m_chat.GetChatLine(k);
+			m_texts[i++]->SetText(line, 8, 0);
+		}
 		break;
 	}
 	default:
 		return 0;
 	}
 
-	last->SetText(-1, 0, 0);
 	return 0;
 }
 

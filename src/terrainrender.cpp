@@ -250,14 +250,12 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 
 	SetVertexScale(p_terrain->m_scaleX, p_terrain->m_scaleY, p_terrain->m_scaleZ);
 	g_vertexOffsetZ = 0;
-	// Both tile extents are loaded before the first divide in the original; the offsets are zeroed
-	// before the scales (the original stores them between the extent conversions).
-	int width = p_terrain->m_tileW - 1;
-	int height = p_terrain->m_tileH - 1;
+	int width = p_terrain->m_tileW;
+	int height = p_terrain->m_tileH;
+	g_texScaleU = 1.0f / (float) (width - 1);
+	g_texScaleV = 1.0f / (float) (height - 1);
 	g_texOffsetU = 0;
 	g_texOffsetV = 0;
-	g_texScaleU = 1.0f / (float) width;
-	g_texScaleV = 1.0f / (float) height;
 	g_texScaleU = (FIELD(float, p_terrain, 0x4a00) - FIELD(float, p_terrain, 0x49f8)) * g_texScaleU;
 	g_texScaleV = (FIELD(float, p_terrain, 0x4a04) - FIELD(float, p_terrain, 0x49fc)) * g_texScaleV;
 	g_normalScaleX = 0.007874016f;
@@ -266,10 +264,10 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 	g_normalOffset = 0;
 
 	int visible = 0;
-	sTerrainVisibility* grid = (sTerrainVisibility*) p_terrain->m_unk0x4a84;
 	int lodBias = 0;
-	char* tile = (char*) p_terrain->m_tiles;
 	int indexLimit = m_unk0xc7ee8->m_maxIndices;
+	char* tile = (char*) p_terrain->m_tiles;
+	sTerrainVisibility* grid = (sTerrainVisibility*) p_terrain->m_unk0x4a84;
 	int maxLod = p_terrain->m_unk0x1d4 - 1;
 	float bias = p_terrain->m_unk0x1ec; // X3: the original loads the terrain bias first
 	float depthBias = m_transforms.m_matrices[5].m_m[14] - bias;
@@ -285,7 +283,6 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 		lodBias = 1;
 	}
 
-	int lod;
 	i = 0;
 	if (0 < p_terrain->m_tileCount) {
 		do {
@@ -294,7 +291,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 			if (((*(unsigned int*) &depth & 0x80000000) == 0) &&
 				(grid->GetTerrainGridVisibility(i >> grid->m_log2Height, grid->m_unk0xec & i) & 7) == 0) {
 				float distance[3];
-				lod = maxLod;
+				int lod = maxLod;
 				float* f = thresholds;
 
 				TransformVector((float*) cursor, distance);
@@ -330,11 +327,11 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 		if (0 < visible) {
 			FUN_004ea550(p_terrain);
 
-			char** list = (char**) p_terrain->m_unk0x4a7c;
-			lod = p_terrain->m_tileCount;
+			int tileCount = p_terrain->m_tileCount;
 			int halfWidth = p_terrain->m_width >> 1;
 			int maxVertices = m_numVertices - 0x121;
 			int halfHeight = p_terrain->m_height >> 1;
+			char** list = (char**) p_terrain->m_unk0x4a7c;
 			int mode = -1;
 			int count = 0;
 			int indexPos = 0;
@@ -347,10 +344,10 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 			}
 
 			i = 0;
-			if (lod >= 0) {
+			if (tileCount >= 0) {
 				do {
-					if (i < lod) {
-						cursor = *list;
+					if (i < tileCount) {
+						cursor = list[i];
 
 						if (TILE_LOD(cursor) < 0) {
 							mode = mode & ((signed char) (FIELD(char, cursor, 0x11e) << 7) >> 7);
@@ -524,8 +521,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 
 				next:
 					i++;
-					list++;
-				} while (i <= lod);
+				} while (i <= tileCount);
 			}
 		}
 	}

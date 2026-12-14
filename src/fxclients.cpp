@@ -698,16 +698,9 @@ inline void SetSpin(cMobilePhysics* p_body, const Vector& p_spin)
 inline void LaunchDebris(cExplosionSmokingDebris* p_fx, const Vector& p_vel, float p_spin)
 {
 	FUN_inline_BodyOf(p_fx->m_host)->SetVelocity(p_vel);
-	// The draws are z, y, x in that order: the first goes to z, the second to y (0x4725d0 copies them
-	// from the slots written by the second and first call).
-	float spinZ = FUN_inline_ScaledRandFloatCall(p_spin);
-	float spinY = FUN_inline_ScaledRandFloatCall(p_spin);
-	float spinX = FUN_inline_ScaledRandFloatCall(p_spin);
-	Vector spin;
-	spin.m_z = spinZ;
-	spin.m_y = spinY;
-	spin.m_x = spinX;
-	SetSpin(FUN_inline_BodyOf(p_fx->m_host), spin);
+	SetSpin(FUN_inline_BodyOf(p_fx->m_host),
+			Vector(FUN_inline_ScaledRandFloatCall(p_spin), FUN_inline_ScaledRandFloatCall(p_spin),
+				   FUN_inline_ScaledRandFloatCall(p_spin)));
 }
 
 // FUNCTION: LEGORACERS2 0x4725d0
@@ -717,8 +710,7 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 	m_unk0x1d8 = 0;
 	int rate;
 	if (p_b > 0.0f) {
-		p_b = (cAtomPhysics::PhysicsDeltaMS / p_b) * 65536.0f;
-		rate = FloatToInt(p_b);
+		rate = FloatToInt((cAtomPhysics::PhysicsDeltaMS / p_b) * 65536.0f);
 	}
 	else {
 		rate = 0;
