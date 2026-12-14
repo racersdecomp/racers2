@@ -1336,7 +1336,7 @@ int cSecondaryManager::GetCamera3D(cObject*& p_out)
 		return -1;
 	}
 
-	int value = FUN_inline_NextRandom();
+	int value = cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next();
 	m_camera3DKey[i] = value;
 	if (value == -1) {
 		m_camera3DKey[i] = 0;
@@ -1370,7 +1370,7 @@ int cSecondaryManager::GetMiniFig(cLegoMiniFig*& p_out)
 		return -1;
 	}
 
-	m_miniFigKey = FUN_inline_NextRandom();
+	m_miniFigKey = cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next();
 	if (m_miniFigKey == -1) {
 		m_miniFigKey = 0;
 	}
@@ -1395,7 +1395,7 @@ int cSecondaryManager::GetAmbientLight(cAmbientLight*& p_out)
 		return -1;
 	}
 
-	m_ambLightKey = FUN_inline_NextRandom();
+	m_ambLightKey = cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next();
 	if (m_ambLightKey == -1) {
 		m_ambLightKey = 0;
 	}
@@ -1425,7 +1425,7 @@ int cSecondaryManager::GetDirectionalLight(cDirectionalLight*& p_out)
 		return -1;
 	}
 
-	int value = FUN_inline_NextRandom();
+	int value = cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next();
 	m_dirLightKey[i] = value;
 	if (value == -1) {
 		m_dirLightKey[i] = 0;

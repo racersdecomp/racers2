@@ -231,14 +231,6 @@ inline cGfSaveSystem* GfSave()
 }
 
 
-// The next value of the second random number generator (inlined by the callers).
-inline unsigned int FUN_inline_NextRandom()
-{
-	cRandomInt* r = &cRandom::GetRandomWrapper()->m_int1;
-	r->m_seed = r->m_mul * r->m_seed + r->m_add;
-	return r->m_seed;
-}
-
 struct sLegoControllerMappings; // PS2 type (hdr28)
 
 // The Game Manager's m_unk0x78 (gTheGameManager.m_pSecondaryManager, ctor 0x426f20); hudwidget.h and the other users
