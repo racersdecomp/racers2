@@ -599,3 +599,4 @@
 0x467de0	cCarBuilderManager::LoadWheelModels	100	96.97%	w/sco19@769edec4 2026-12-13	end-of-array compare names the guard $S110 instead of the static at 0x56e098	same instructions
 0x444a00	cLegoCar::CollisionCallBack	99.20	82.97	w/sco20 2026-12-13	inline budget: invented cGameManager::GetGameState() removed (its window was measured on this row only)	plan_1213b decision 2: accessor needs a window on two rows
 0x473250	cExplosionManager::Initialise	94.84	81.51	w/sco20 2026-12-13	inline budget: cObject::GetControl() adds a site in a pad row	accessor evidence 0x48bf10 / 0x487e20 / 0x47c090; R3 re-pads this row
+0x4270a0	cSecondaryManager::InitialiseObject	100	77.04%	w/sco20@44c9a2e4 2026-12-13	inline budget / register share: cObject::GetControl() is one more inline site at the camera flags write (-> 77.04)	accessor window measured on 0x48bf10, 0x487e20 and 0x47c090 (all -> 100); owner decision 2 (loosened): drops it causes are accepted
