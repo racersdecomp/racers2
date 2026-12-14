@@ -96,6 +96,9 @@ inline void scList16::FUN_0050a810(const unsigned short* p_src, int p_count, sTr
 // Adds a leaf's triangle ids (count first, then the ids) to the list: the sorted insert of
 // scList16::InsertSortedArray written out again (not a call of it: the searches call InsertSortedArray out of line
 // at their root leaf and expand this body at the leaves of the walk, which no single inline body can give).
+// PC-only (op84): PS2 has no such function, its searches call InsertSortedArray(&tree[node + 2], tree[node + 1]) at
+// every leaf. One text serves both units: the expansions in hullcells.cpp (0x50a470) and hullquery.cpp (0x50b090)
+// show the same allocation, which differs only from this out-of-line copy (see the `it` note below).
 // FUNCTION: LEGORACERS2 0x50a300
 inline void FUN_0050a300(unsigned short* p_items, scList16* p_cell)
 {
@@ -125,8 +128,12 @@ inline void FUN_0050a300(unsigned short* p_items, scList16* p_cell)
 	}
 	else {
 		cursor = (sTriNode*) p_cell;
+		// `it`: this copy's loop pointer is a separate object defined before the loop guard (the p_items slot); without
+		// it 0x50a300 drops to 80.61 while 0x50b090 / 0x50a470 would want it merged with items (100 / 81.70). No form
+		// found that gives both (op79, op84: wrapper + depth 2, param cursor, index loop); kept for the copy.
+		// The up-counting index is PS2's (byte-identical to a countdown here).
 		const unsigned short* it = items;
-		for (int remaining = count; remaining > 0; remaining--) {
+		for (int i = 0; i < count; i++) {
 			p_cell->FUN_0050a710(*it, &cursor);
 			it++;
 		}
