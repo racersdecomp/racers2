@@ -17,6 +17,9 @@ it already shaped the PC code). The summary makes that visible:
           MW rotates some loops (entry test + bottom test), that repeat is NOT source evidence.
 Caveats: the scan is linear (no join analysis), so a register redefined on another path can alias; MW tail-
 duplicates small tails (a duplicated tail repeats its tests) - check the listing before calling a RETEST source.
+The listing decodes the R5900-only encodings capstone misses (ee_decode, op82): FPU accumulator ops shown as
+`mula.s ACC, fs, ft` / `msub.s fd = ACC - fs*ft` (operand order = MW's source operand order), MMI register moves
+(`move`), and lq/sq (the prologue/epilogue saves). Before, these printed as .byte or as MSA/DSP mnemonics.
 Derived facts only: the PS2 bytes stay outside the repository; never paste listings into notes/ or docs/.
 """
 import argparse
@@ -435,18 +438,49 @@ def _cut(ins, unknown_size):
     return out
 
 
+_EE_FPU = {0x18: 'adda.s', 0x19: 'suba.s', 0x1a: 'mula.s', 0x1c: 'madd.s', 0x1d: 'msub.s', 0x1e: 'madda.s',
+           0x1f: 'msuba.s', 0x16: 'rsqrt.s', 0x28: 'max.s', 0x29: 'min.s'}
+_GPR = ['zero', 'at', 'v0', 'v1', 'a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3', 't4', 't5', 't6', 't7',
+        's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 't8', 't9', 'k0', 'k1', 'gp', 'sp', 'fp', 'ra']
+
+
+def ee_decode(w):
+    """R5900-only encodings capstone (MIPS64) prints as .byte or as MSA/DSP noise (op82, 2026-12-14): the FPU
+    accumulator ops (ACC = fs*ft; fd = ACC +- fs*ft), MMI `por` register moves, lq / sq. None = not EE-specific."""
+    op = w >> 26
+    rs, rt, rd, sa, fn = (w >> 21) & 31, (w >> 16) & 31, (w >> 11) & 31, (w >> 6) & 31, w & 63
+    if op == 0x11 and rs == 0x10 and fn in _EE_FPU:
+        name = _EE_FPU[fn]
+        if name in ('madd.s', 'msub.s'):
+            return name, '$f%d = ACC %s $f%d*$f%d' % (sa, '+' if name == 'madd.s' else '-', rd, rt)
+        if name.endswith('a.s'):
+            return name, 'ACC, $f%d, $f%d' % (rd, rt)
+        return name, '$f%d, $f%d, $f%d' % (sa, rd, rt)
+    if op == 0x1c and (fn, sa) in ((0x29, 0x12), (0x28, 0x18)):   # por / paddu.w with $zero = MW register move
+        name = 'por' if fn == 0x29 else 'paddu.w'
+        return ('move', '$%s, $%s' % (_GPR[rd], _GPR[rs])) if rt == 0 else (name, '$%s, $%s, $%s' % (_GPR[rd], _GPR[rs], _GPR[rt]))
+    if op in (0x1e, 0x1f):
+        return ('lq' if op == 0x1e else 'sq'), '$%s, %d($%s)' % (_GPR[rt], s16(w & 0xffff), _GPR[rs])
+    return None
+
+
 def listing(ctx, f):
     import capstone as cs
     md = cs.Cs(cs.CS_ARCH_MIPS, cs.CS_MODE_MIPS64 | cs.CS_MODE_LITTLE_ENDIAN)
     md.skipdata = True
     for ins in md.disasm(ctx.ps2_code(f), f['addr']):
         t = ''
-        if ins.mnemonic == 'jal':
+        mn, ops = ins.mnemonic, ins.op_str
+        if ins.size == 4:
+            ee = ee_decode(int.from_bytes(bytes(ins.bytes), 'little'))
+            if ee:
+                mn, ops = ee
+        if mn == 'jal':
             try:
-                t = ctx.pn.get(int(ins.op_str, 0), '')
+                t = ctx.pn.get(int(ops, 0), '')
             except ValueError:
                 pass
-        print('  %x %-8s %s %s' % (ins.address, ins.mnemonic, ins.op_str, t))
+        print('  %x %-8s %s %s' % (ins.address, mn, ops, t))
 
 
 def main():
