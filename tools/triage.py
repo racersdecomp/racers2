@@ -33,18 +33,7 @@ ROOT = os.path.dirname(HERE)
 TEXT_BASE = 0x401000  # section 0001 offset -> VA
 
 
-def shared_root():
-    v = os.environ.get('LR2_SHARED')
-    if v:
-        return v
-    try:
-        c = subprocess.check_output(['git', '-C', ROOT, 'rev-parse', '--path-format=absolute', '--git-common-dir'],
-                                    text=True).strip()
-        return os.path.dirname(c)
-    except Exception:
-        return ROOT
-
-
+from lr2common import shared_root  # the one copy (lr2common.py; was local, sco36)
 SHARED = shared_root()
 OUTDIR = os.environ.get('TRIAGE_OUT') or os.path.join(SHARED, 'notes', 'triage')
 

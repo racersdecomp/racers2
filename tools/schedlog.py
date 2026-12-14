@@ -36,6 +36,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import tiepredict as tp      # noqa: E402
 import regprio as rp         # noqa: E402  (variant_source)
+import builddir              # noqa: E402  (the one build path)
 
 WIN = 0x107396f6      # dependence builder entry: one call per scheduled window (edx = first instr, [esp+4] = last)
 PICK = 0x1073b53e     # node leaves the ready list = issued (ecx = node); cycle counter at 0x1079f238
@@ -103,7 +104,7 @@ def decode_operands(ds):
 def compile_unit(unit, variant=None, extra_bp=''):
     unit = os.path.abspath(unit)
     dbg = tp.build_dbg()
-    base = os.path.join(tp.ROOT, 'build', 'schedlog')
+    base = os.path.join(builddir.default(), 'schedlog')
     os.makedirs(base, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix='sl-', dir=base)
     src = rp.variant_source(unit, variant[0], variant[1]) if variant else unit

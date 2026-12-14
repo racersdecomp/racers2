@@ -26,10 +26,12 @@ MAXSZ = 1024 * 1024
 RECENT_S = 2 * 3600                     # a worktree with files touched this recently is still in use
 
 
+import lr2common  # the shared helpers (sco36)
+
+
 def git(path, *a):
-    return subprocess.run(["git", "-C", path] + list(a), capture_output=True, text=True)
-
-
+    rc, out, err = lr2common.git_rc(*a, cwd=path)
+    return subprocess.CompletedProcess(['git'] + list(a), rc, out, err)
 def live_pids():
     """Every pid in tasklist, in one call (like qrunning.py; 1100 json files rule out one call per pid).
     None when tasklist is unavailable (then pid_alive falls back to os.kill)."""

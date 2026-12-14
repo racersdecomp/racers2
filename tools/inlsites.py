@@ -6,6 +6,7 @@
     python tools/inlsites.py --fp [-v] [--tolerant]                  # noise check: 100% functions + fnindex classes
     python tools/inlsites.py --report FILE [--min-bytes N]           # ranked report over all functions < 100%
     python tools/inlsites.py --helper 0xADDR [--tolerant]            # where one helper is expanded / called (orig)
+    python tools/inlsites.py --scan [inlinescan args]                # call-site difference report (was inlinescan.py)
     options: --build DIR (default <worktree>/build: needs LEGORacers2.exe/.map + reccmp.json from tools/cmp.sh),
              --rebuild (ignore the catalogue cache), --jobs N (default 6 processes), --stats
 
@@ -1335,6 +1336,15 @@ def _init_worker(bdir, tol):
 
 
 def main():
+    if sys.argv[1:2] == ['--scan']:
+        # the inlinescan report, folded here (plan_1214 2.4): python tools/inlsites.py --scan [inlinescan args]
+        import inlinescan
+        old = sys.argv
+        sys.argv = [old[0] + ' --scan'] + old[2:]
+        try:
+            return inlinescan.main()
+        finally:
+            sys.argv = old
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('addrs', nargs='*')
     ap.add_argument('--tolerant', action='store_true')

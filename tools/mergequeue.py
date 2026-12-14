@@ -71,14 +71,7 @@ HEARTBEAT_S = 15
 STALE_S = 120
 
 
-def shared_root():
-    if os.environ.get('LR2_SHARED'):
-        return os.environ['LR2_SHARED']
-    p = subprocess.run(['git', '-C', ROOT, 'rev-parse', '--path-format=absolute', '--git-common-dir'], capture_output=True, text=True)
-    c = p.stdout.strip()
-    return os.path.dirname(c) if c else ROOT
-
-
+from lr2common import shared_root  # the one copy (lr2common.py; was local, sco36)
 SHARED = shared_root()
 QDIR = os.environ.get('LR2_LANDQ') or os.path.join(SHARED, 'notes', 'landq')
 EDIR = os.path.join(QDIR, 'e')
@@ -96,11 +89,11 @@ def integrator():
     return os.environ.get('LR2_INTEGRATOR') or os.path.join(os.path.dirname(SHARED), 'lr2-wt', 'integrator')
 
 
+import lr2common  # the shared helpers (sco36)
+
+
 def git(*a, cwd=None):
-    p = subprocess.run(['git'] + list(a), cwd=cwd or SHARED, capture_output=True, text=True, errors='replace')
-    return p.returncode, p.stdout.strip(), p.stderr.strip()
-
-
+    return lr2common.git_rc(*a, cwd=cwd or SHARED)
 def land_marker(integ):
     gd = git('rev-parse', '--absolute-git-dir', cwd=integ)[1]
     p = os.path.join(gd, MARKER) if gd else ''
