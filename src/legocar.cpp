@@ -910,9 +910,13 @@ struct scChassisPhysics : public sInitMobilePhysics {
 	~scChassisPhysics() {}
 };
 
-// The default header of a description: no flags, "NoName", the default parent name.
+// The default header of a description: the given flags, "NoName", the default parent name (UNSURE-NAME).
+// The flags come in as an argument: cObjectControl's ten-argument ctor (~204 IL) is then a top-level site of
+// 0x443360 with its whole remaining budget (expanded, as in the original); built inside this ctor it was a depth-2
+// site with a ~97 IL share (refused). The names stay in this init list: a direct base init evaluates them right to
+// left (parent first, as the original), a temporary passed as one of several arguments left to right (op68).
 struct sLcDefaultHeader : public sInitCObject {
-	sLcDefaultHeader() : sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)) {}
+	sLcDefaultHeader(const cObjectControl& p_state) : sInitCObject(p_state, &String24("NoName"), &String24(g_emptyName)) {}
 };
 
 // SIZE 0x104
@@ -970,7 +974,7 @@ cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vect
 	static sLcPlacementDesc DefaultLegoCarAtomPhysics(p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
 	static scChassisPhysics DefaultLegoCarPhysics(DefaultLegoCarAtomPhysics, 1000.0f, MatDiag(0.001f, 0.001f, 0.001f));
 	static sLcLegoCarDesc CarInit(sInitGeneralMobile(
-		sLcDefaultHeader(), DefaultLegoCarPhysics,
+		sLcDefaultHeader(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)), DefaultLegoCarPhysics,
 		"game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2"
 	));
 	static scHandling DefaultHandling(2.4f, 2.4f, 0.7f);
