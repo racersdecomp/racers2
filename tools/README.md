@@ -308,7 +308,7 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `regscreen.py` - sensitivity screen: which source freedoms reach register choice with instructions unchanged (`run | table | hits`).
 - `regscreen_edits.py` - deterministic source edits for register residue: naming, distance, width; singles and PAIRS.
 - `regscreen_il.py` - inverse search on the back end's INPUT: any IL edit of a kind a source change could produce that makes c2 emit the original's bytes.
-- `regsplit.py` - where and why c2 splits live ranges in one function, by source line; `--nb` / `--nbsweep`: force a block's N_b in the real c2 (op71 NB-SWEEP, notes/research/nb_sweep_recipe.md). `--cost LINE:D[:VALUE][@R0-R1]`: a constant use on LINE costs D more in the priority pass (op72 CONST-COST force, c2force action C).
+- `regsplit.py` - where and why c2 splits live ranges in one function, by source line; `--nb` / `--nbsweep`: force a block's N_b in the real c2 (op71 NB-SWEEP, notes/research/nb_sweep_recipe.md). `--cost LINE:D[:VALUE][@R0-R1]`: a constant use on LINE costs D more in the priority pass (op72 CONST-COST force, c2force action C). `--kret LINE:RET[:V][@R][/pcg]`: FUN_10725751 returns RET at the priority / copy-benefit / G16 sites; `--klog` / `--kunmark`: log its calls and 0x80 node marks; `--commits`: regprio COMMIT timeline (with esi score) of the forced compile (op73, c2force K/KR/KL/KM).
 - `regtriage.py` - is a function's diff against the original register-only?
 - `regwhatif.py` - what change in the GLOBAL allocator's inputs gives the original's registers?
 - `regwhy.py` - explain a callee-saved register difference with the VC6 colour model (static estimator).

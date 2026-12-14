@@ -28,6 +28,19 @@
                                  REFD [edi+0x10], REFU [[esp+0x14]+0x10], low word) is <line> and whose range is a
                                  CONSTANT (symbol kind 0xd; of that value if given): +0x3c += d x w, +0x18 += d, i.e.
                                  that constant use costs d more (G14 / DIST-REF-PER-USE-COST), in every round
+     K<line>:<ret>[:<value>][@r0[-r1]][/pcg]  op73 COST-FUNCTION RETURN FORCE (put it on FUN_10725751's entry 0x10725751;
+                                 put KR on the callers' return addresses): while the gate is ON, a call whose instruction
+                                 (ecx) has source line <line> ([ecx+0x10] low word, relative) and whose symbol (edx) is a
+                                 constant (kind 0xd; of that value if given) RETURNS <ret> instead of what c2 computes.
+                                 Caller sites: p = priority REFD/REFU (0x10725064 / 0x107252d9; @rounds apply here only),
+                                 c = copy benefit FUN_10722646 (0x1072268b), g = G16 register sum FUN_10738c8a
+                                 (0x1073923d); default all three. Unlike C (which adds to the benefit after the fact) this
+                                 moves every consumer of the cost, including the splitter's copy-benefit test
+     KL                          op73: on 0x10725751: log every gated call "KLOG line op site kind value" (with K or alone)
+     KM<line>[:<value>]          op73: on 0x107257ce (just after FUN_10725751 sets flag 0x80 on the other operand node esi,
+                                 the mark CUT-AT-ENTRY-COPY FUN_1073df72 tests): log "KMARK line node"; with <line> given,
+                                 UNDO the mark for calls on that line (and constant value) = the instruction is no cut point
+     KR                          op73: on a caller return address: if the pending K call returns here, eax := forced value
      T<hit>                     with L: also print "TREE idx |slot {node: w1..w5 > child}" operand trees (+0 chains)
    A write is logged as "WRITE addr hit target old new". Everything else as the original:
    (copy of cmp4's scratch p/dbg.c). Env DBG_OUT=<file>: log to that file.
@@ -52,7 +65,9 @@ typedef struct { int hit; char reg[4]; DWORD addr; DWORD val; int nch; DWORD ch[
 typedef struct { DWORD addr; BYTE orig; int armed; int hits; int maxhits; int nd; DUMP d[MAXD]; int sslot; char sreg[4]; int shit; int nw; WR w[MAXW];
                  int lhit; int thit; int kblk; int ksr; int nm; int mhit[MAXW], mx[MAXW], mw[MAXW];
                  int na; int ahit[MAXW]; int rcount; int nn; int nblk[MAXW], ndel[MAXW], nr0[MAXW], nr1[MAXW];   /* op71 */
-                 int nc; int cln[MAXW], cdel[MAXW], chasv[MAXW], cr0[MAXW], cr1[MAXW]; DWORD cval[MAXW]; } BP;   /* op72 */
+                 int nc; int cln[MAXW], cdel[MAXW], chasv[MAXW], cr0[MAXW], cr1[MAXW]; DWORD cval[MAXW];   /* op72 */
+                 int nk; int kln[MAXW], kret[MAXW], khasv[MAXW], kr0[MAXW], kr1[MAXW], ksite[MAXW]; DWORD kval[MAXW]; int kr, kl, km, kmn;
+                 int kmln[MAXW], kmhasv[MAXW]; DWORD kmval[MAXW]; } BP;   /* op73 */
 static HANDLE hp;
 #define MAXREC 4000
 static DWORD recs[MAXREC];
@@ -87,6 +102,7 @@ static void mrew(DWORD p, DWORD dst, DWORD src, int ri, int dep) {
 }
 static DWORD slots[10];
 static int g_gate, g_round, g_cls;   /* op71 */
+static int g_kpend, g_kret; static DWORD g_kra, g_kins, g_ksym;   /* op73: pending cost-function return force */
 static BP bps[MAXBP];
 static int nbp;
 typedef HANDLE (WINAPI *OT)(DWORD, BOOL, DWORD);
@@ -161,6 +177,25 @@ int main(int argc, char** argv) {
                 if (*r == '@') { b->cr0[b->nc] = (int) strtol(r + 1, &r, 10); b->cr1[b->nc] = *r == '-' ? atoi(r + 1) : b->cr0[b->nc]; }
                 b->nc++;
             }
+            else if (t[0] == 'K' && t[1] >= '0' && t[1] <= '9' && strchr(t, ':') && b->nk < MAXW) {                     /* op73 */
+                char* q = strchr(t, ':') + 1; char* r; int k2 = b->nk;
+                b->kln[k2] = atoi(t + 1); b->kret[k2] = (int) strtol(q, &r, 10); b->khasv[k2] = 0;
+                b->kr0[k2] = 1; b->kr1[k2] = 1000000; b->ksite[k2] = 7;
+                if (*r == ':') { b->khasv[k2] = 1; b->kval[k2] = (DWORD) strtol(r + 1, &r, 10); }
+                if (*r == '@') { b->kr0[k2] = (int) strtol(r + 1, &r, 10); b->kr1[k2] = *r == '-' ? (int) strtol(r + 1, &r, 10) : b->kr0[k2]; }
+                if (*r == '/') { b->ksite[k2] = (strchr(r, 'p') ? 1 : 0) | (strchr(r, 'c') ? 2 : 0) | (strchr(r, 'g') ? 4 : 0); }
+                b->nk++;
+            }
+            else if (!strcmp(t, "KR")) b->kr = 1;
+            else if (!strcmp(t, "KL")) b->kl = 1;
+            else if (t[0] == 'K' && t[1] == 'M') {
+                b->km = 1;
+                if (t[2] >= '0' && t[2] <= '9' && b->kmn < MAXW) {
+                    char* r; b->kmln[b->kmn] = (int) strtol(t + 2, &r, 10); b->kmhasv[b->kmn] = 0;
+                    if (*r == ':') { b->kmhasv[b->kmn] = 1; b->kmval[b->kmn] = (DWORD) strtol(r + 1, &r, 10); }
+                    b->kmn++;
+                }
+            }                                                                        /* op73 */
             else if (t[0] == 'L' && t[1] >= '0' && t[1] <= '9') b->lhit = atoi(t + 1);
             else if (t[0] == 'T' && t[1] >= '0' && t[1] <= '9') b->thit = atoi(t + 1);
             else if (!strcmp(t, "Kblk")) b->kblk = 1;      /* gpush1: every hit, walk the block list of fn=[esp+0x10] */
@@ -242,6 +277,33 @@ int main(int argc, char** argv) {
                             WriteProcessMemory(hp, (void*) (c.Esi + 0x18), &nc2, 4, &n);
                             printf("WRITE %08lx %d COST line %d round %d const %ld w %lu ben %lx %lx\n", a, b->hits, ln, g_round, (long) val, w, ob, nb);
                         }
+                    }
+                    if (b->nk || b->kl) {   /* op73: FUN_10725751 entry: decide whether this call's return is forced */
+                        DWORD ra = rd(c.Esp); int site = (ra == 0x10725064 || ra == 0x107252d9) ? 1 : ra == 0x1072268b ? 2 : ra == 0x1073923d ? 4 : 0;
+                        g_kpend = 0; g_kins = c.Ecx; g_ksym = c.Edx;
+                        if (b->kl && g_gate)
+                            printf("KLOG line %d op %lx site %c round %d kind %lx const %ld sym %lx\n", (int) (rd(c.Ecx + 0x10) & 0xffff), rd(c.Ecx + 4),
+                                   site == 1 ? 'p' : site == 2 ? 'c' : site == 4 ? 'g' : '?', g_round, rd(c.Edx + 4) & 0xff, (long) rd(rd(c.Edx + 0x28) + 0x18), c.Edx);
+                        if (g_gate && site) {
+                            int ln = (int) (rd(c.Ecx + 0x10) & 0xffff); int kind = (int) (rd(c.Edx + 4) & 0xff);
+                            DWORD val = rd(rd(c.Edx + 0x28) + 0x18);
+                            for (k = 0; k < b->nk; k++) if (b->kln[k] == ln && kind == 0xd && (b->ksite[k] & site) && (!b->khasv[k] || b->kval[k] == val)
+                                                         && (site != 1 || (!g_cls && g_round >= b->kr0[k] && g_round <= b->kr1[k]))) {
+                                g_kpend = 1; g_kret = b->kret[k]; g_kra = ra;
+                                printf("KCALL %08lx %d line %d site %c round %d const %ld\n", a, b->hits, ln, site == 1 ? 'p' : site == 2 ? 'c' : 'g', g_round, (long) val);
+                            }
+                        }
+                    }
+                    if (b->km && g_gate) {   /* op73: FUN_10725751 just set flag 0x80 on node esi */
+                        int ln = (int) (rd(g_kins + 0x10) & 0xffff); DWORD val = rd(rd(g_ksym + 0x28) + 0x18); int undo = 0;
+                        for (k = 0; k < b->kmn; k++) if (b->kmln[k] == ln && (!b->kmhasv[k] || b->kmval[k] == val)) undo = 1;
+                        printf("KMARK line %d op %lx round %d node %lx sym %lx const %ld%s\n", ln, rd(g_kins + 4), g_round, c.Esi, rd(c.Esi + 0x14), (long) val, undo ? " UNDO" : "");
+                        if (undo) { DWORD v = rd(c.Esi + 0x10) & ~0x8000u; WriteProcessMemory(hp, (void*) (c.Esi + 0x10), &v, 4, &n);
+                                    printf("WRITE %08lx %d KUNMARK line %d node %lx\n", a, b->hits, ln, c.Esi); }
+                    }
+                    if (b->kr && g_kpend && a == g_kra) {   /* op73: the forced return */
+                        printf("WRITE %08lx %d KRET round %d eax %lx %x\n", a, b->hits, g_round, c.Eax, g_kret);
+                        c.Eax = (DWORD) g_kret; g_kpend = 0;
                     }
                     for (k = 0; k < b->nw; k++) {
                         WR* w = &b->w[k]; DWORD old = 0, *r = 0;

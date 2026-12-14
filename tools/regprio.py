@@ -372,7 +372,7 @@ def parse(tmp, filt, keep_asm=False):
             txt, val = last.get(key, ('?', None))
             reg = REG.get(ds[1][7], '%x' % ds[1][7])
             sc = picks.get(key)
-            sct = ('  score edi/ebx/ebp %d/%d/%d' % (s32(sc[8]), s32(sc[4]), s32(sc[6]))) if sc and any(sc) else ''
+            sct = ('  score edi/ebx/ebp %d/%d/%d esi %d' % (s32(sc[8]), s32(sc[4]), s32(sc[6]), s32(sc[7]))) if sc and any(sc) else ''   # op73: + esi
             if key in rescued:
                 sct += '  PREF-RESCUED (ben forced to 1; FUN_10732152)'
             out.append(('com', key, '    COMMIT %-8s -> %s   %s%s' % (key, reg, txt, sct), val, reg,
