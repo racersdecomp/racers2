@@ -612,3 +612,4 @@
 0x50c410	scTriangle::Intersect(scOBox const&)	92.83	89.08	w/sco28 2026-12-13	decision 4: DEAD-DEBUG-PAD (rep9) deleted (row was not exact)	workers/rep8.md, rep9 (content was inferred, not recovered)
 0x4297d0	cSecondaryManager::StartFrontEnd	100	99.85*	w/sco28 2026-12-13	G10: FUN_inline_NextRandom twin removed from gameflow.h (header symbol count)	g10solve --plan gameflow.h=-1: FLIP, class stays A
 0x527486	CD3DXBlt::BltBox2D	100	98.98	w/sco28 2026-12-13	library fold A8P8/P8 lost its pairing when the layout shifted (tools/gate_waivers.tsv 0x526ce3)	not a source change
+0x44bda0	cRGBA::cRGBA	100	not compared (removed / stub)	w/sco28@e427abd3 2026-12-14	missing: decision 4: consequence of the 0x44b3d0 pad deletion (legowheel expands the ctor again)	original calls it at 0x44b55b; conflicts with the 0-missing exit condition
