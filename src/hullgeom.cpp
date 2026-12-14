@@ -300,7 +300,7 @@ static inline void ProcessContacts(scColl& p_hits, const Vector& p_pos)
 						break;
 					}
 					if ((int) p_hits.m_tris[i] > 0x10) {
-						buf->m_contacts[*count] = p_hits.m_recsA[i];
+						buf->m_contacts[*count] = *(sContact*) &p_hits.m_recsA[i];
 						buf->m_contacts[*count].Side =
 							p_pos.Dot(buf->m_contacts[*count].m_unk0x0c) >
 							buf->m_contacts[*count].m_unk0x00.Dot(buf->m_contacts[*count].m_unk0x0c);
@@ -315,7 +315,7 @@ static inline void ProcessContacts(scColl& p_hits, const Vector& p_pos)
 						break;
 					}
 					if ((int) p_hits.m_verts[i] > 0x20) {
-						buf->m_contacts[*count] = p_hits.m_recsB[i];
+						buf->m_contacts[*count] = *(sContact*) &p_hits.m_recsB[i];
 						buf->m_contacts[*count].Side =
 							p_pos.Dot(buf->m_contacts[*count].m_unk0x0c) >
 							buf->m_contacts[*count].m_unk0x00.Dot(buf->m_contacts[*count].m_unk0x0c);
@@ -330,8 +330,8 @@ static inline void ProcessContacts(scColl& p_hits, const Vector& p_pos)
 						break;
 					}
 					if ((int) p_hits.m_edges[i].m_a > 0x20) {
-						if (p_hits.m_edges[i].ComputeDepthAndNormal(p_hits.m_box, &p_hits.m_recsC[i])) {
-							buf->m_contacts[*count] = p_hits.m_recsC[i];
+						if (p_hits.m_edges[i].ComputeDepthAndNormal(p_hits.m_box, (sContact*) &p_hits.m_recsC[i])) {
+							buf->m_contacts[*count] = *(sContact*) &p_hits.m_recsC[i];
 							buf->m_contacts[*count].Side =
 								p_pos.Dot(buf->m_contacts[*count].m_unk0x0c) >
 								buf->m_contacts[*count].m_unk0x00.Dot(buf->m_contacts[*count].m_unk0x0c);
@@ -352,13 +352,7 @@ static inline void ProcessContacts(scColl& p_hits, const Vector& p_pos)
 // FUNCTION: LEGORACERS2 0x4f97f0
 int scShape::Intersect(scSphere& p_sphere)
 {
-	// UNSURE-FORM: raw stack storage skips scColl's implicit element-ctor loops (80 x sContact::sContact()).
-	// Confirmed on both compilers: PS2 MW emits an empty 0x4c-stride ctor loop for scCollisionManager::m_contacts
-	// (0x228cb0) but zero ctor loops for scColl in Intersect(scSphere&) (0x262280) and Intersect(scOBox&) (0x262b80);
-	// PC VC6 requires 0 IL ctor cost on hits so ProcessContacts (~693 IL) gets 1000 - 693 = 307 IL at the 1000 floor.
-	// Original either used raw storage here or non-constructing storage for the three contact arrays in scColl.
-	int hitsBuf[sizeof(scColl) / sizeof(int)];
-	scColl& hits = *(scColl*) hitsBuf;
+	scColl hits;
 	int result = 0;
 
 	if (m_unk0x10 != 0) {
@@ -429,9 +423,7 @@ inline void scColl::RemoveSpuriousCollisions(sContact* p_contacts, int& p_count)
 // FUNCTION: LEGORACERS2 0x4f9d50
 int scShape::Intersect(scOBox& p_box)
 {
-	// UNSURE-FORM: raw stack storage for scColl (same as Intersect(scSphere&) above).
-	int hitsBuf[sizeof(scColl) / sizeof(int)];
-	scColl& hits = *(scColl*) hitsBuf;
+	scColl hits;
 	int result = 0;
 
 	if (m_unk0x10 != 0) {

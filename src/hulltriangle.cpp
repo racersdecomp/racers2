@@ -121,7 +121,7 @@ inline sContact* scColl::AddPointCollision(const sHullVertex* p_v)
 	}
 	m_numB = n + 1;
 	m_verts[slot] = p_v;
-	return &m_recsB[slot];
+	return (sContact*) &m_recsB[slot];
 }
 
 // The sphere is in front of the triangle's face: adds the face feature (scColl::AddPlaneCollision, which drops the
@@ -210,7 +210,7 @@ inline sContact* AddEdgeContact(scColl* p_hits, sHullVertex* p_a, sHullVertex* p
 	p_hits->m_edges[idx].m_a = p_a;
 	p_hits->m_edges[idx].m_b = p_b;
 	p_hits->FUN_0050bf30(p_a, p_b);
-	return &p_hits->m_recsC[idx];
+	return (sContact*) &p_hits->m_recsC[idx];
 }
 
 // this = a * (1 - t) + b * t
@@ -413,7 +413,7 @@ inline sContact* AddTriangleEdgeContact(scColl* p_h, sHullVertex* p_a, sHullVert
 		p_h->m_edges[idx].m_a = p_a;
 		p_h->m_edges[idx].m_b = p_b;
 		p_h->FUN_0050bf30(p_a, p_b);
-		return &p_h->m_recsC[idx];
+		return (sContact*) &p_h->m_recsC[idx];
 	}
 	if (p_h->FindPlaneWithEdge(p_a, p_b) >= 0) {
 		return 0;
@@ -437,7 +437,7 @@ inline sContact* AddTriangleEdgeContact(scColl* p_h, sHullVertex* p_a, sHullVert
 	p_h->m_edges[idx].m_c = p_tri;
 	p_h->m_edges[idx].m_d = 0;
 	p_h->FUN_0050bf30(p_a, p_b);
-	return &p_h->m_recsC[idx];
+	return (sContact*) &p_h->m_recsC[idx];
 }
 
 // PS2 scColl::AddPlaneCollision(const scTriangle*) (multidef in scTriangle.cpp = inline): a new face feature for p_tri,
@@ -458,7 +458,7 @@ inline sContact* scColl::AddPlaneCollision(const scTriangle* p_tri)
 	}
 	m_numA++;
 	m_tris[slot] = p_tri;
-	return &m_recsA[slot];
+	return (sContact*) &m_recsA[slot];
 }
 
 // A box against one triangle: adds the feature the box rests on (the face, a corner or an edge).
@@ -546,7 +546,7 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 				// The original calls FreeEdge (0x50bc30) here while inlining the later vertex constructors; rep7/rep8 found no
 				// top-level site / size combination for that (a nested share would). op66 (plan 12-13 decision 3): the
 				// unbacked NESTED-WRAPPER that reproduced it is gone; the cut is listed in tools/expected_drops/op66.tsv.
-				p_coll.FUN_0050bc30(rec - p_coll.m_recsC);
+				p_coll.FUN_0050bc30(rec - (sContact*) p_coll.m_recsC);
 				return 0;
 			}
 
