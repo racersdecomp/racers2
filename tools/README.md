@@ -114,6 +114,7 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `leaadd.py` - `lea rA, [rB + K]` in the original where ours has `mov` + `add`.
 - `localwhatif.py` - which LOCAL-pass events give the original's registers?
 - `lr2ann.py` - shared helpers: reccmp annotation scanning and C++ header indexing.
+- `lr2common.py` - the shared helpers every tool used to copy: `git` / `git_rc`, `shared_root`, `build_dir`, `vc_env`, `pe_sections`.
 - `objlink_selftest.py` - hard-linked object-cache restores (`pbuild.py LR2_OBJLINK`).
 - `orphans.py` - unreferenced constants of the original `.rdata`, per compilation unit (source archaeology).
 - `poolsweep.py` - is a function's operand-order residue an ABSOLUTE-ID tie?
@@ -126,12 +127,12 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `progress_plan.py` - dashboard datasets for the plan view (`roadmap.json`, `similarity.json`).
 - `progress_treemap.py` - dashboard dataset for the code treemap (one row per game function).
 - `pysite/sitecustomize.py` - Loaded by every python started with tools/pysite on PYTHONPATH (tools/env.sh does that).
-- `rcdiff.py` - thin wrapper: `cmpjson.py --summary`.
+- `rcdiff.py` - thin shim (one week): `cmpjson.py --summary` (the implementation is in the attic).
 - `recompute.py` - pointer-based memory READS the original performs more often than ours (re-compute vs reuse).
 - `residue_tally.py` - rank the KINDS of difference left between our build and the original.
 - `rootcause.py` - the root-cause map of a function's residue: the first diverging decision in COMPILE order.
 - `rule.py` - look up a matching rule by ID or keyword (`rule.py <ID> | -k <kw> | --list | --selftest`).
-- `scorediff.py` - thin wrapper: `cmpjson.py --by-address`.
+- `scorediff.py` - thin shim (one week): `cmpjson.py --by-address` (the implementation is in the attic).
 - `shapeclass.py` - split a function's residue into actionable sub-classes.
 - `similar.py` - find matched functions that look like a given original function.
 - `sitehunt.py` - where the missing real inline call sites of an inline-budget row come from.
@@ -176,13 +177,14 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `localstatics.py` - static-symbol references of our functions, read from the object files.
 - `lr2paths.py` - machine-independent locations of the shared (non-git) material.
 - `mkres.py` - copy the resources of the installed original exe into a Win32 `.res` for our link.
-- `objscore.py` - score functions of an EXISTING object file exactly as `fscore` would.
+- `objscore.py` - thin shim (one week): `fscore.py --obj` scores functions of an EXISTING object file.
 - `pbuild.py` - compile a configured NMake build dir's objects in parallel through the machine-wide object cache, then let `cmake --build` link.
 - `reccmp_fresh.py` - exit 0 when `<build>/reccmp.json` is fresh for the current sources (used by `cmp.sh`).
 - `reccmp_noise.py` - known reccmp false drops: identical bytes, score below 100% only because an integer immediate equals an address.
 - `slots.py` - machine-wide slot pool: limit heavy jobs (build / verify / runtime) across all worktrees (`run | status | clean | selftest`).
 - `slots.sh` - shell entry point to `slots.py`.
 - `slots_selftest.py` - slot scheduler.
+- `selftest.py` - one runner for the selftests here (`--list`; `python tools/selftest.py [name ...]`).
 - `stalecheck.py` - staleness check for the pair `build/reccmp.json` + `build/LEGORacers2.exe` (+ `.map`).
 - `wtclean.py` - remove finished worktrees under `../lr2-wt` (dry run by default).
 
@@ -231,6 +233,7 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 
 
 ### symbols / headers / G10  (8)
+- `g10.py` - the family entry point: `solve | plan SPEC | scan UNIT | hdr | s | budget` (the g10 tools below stay as one-week aliases).
 - `g10budget.py` - BEFORE a header edit: which symbol-count changes are free and which functions a given change puts at risk.
 - `g10hdr.py` - before landing a HEADER change: which functions in other units it disturbs.
 - `g10predict.py` - file-context ties (rule G10) measured, predicted and solved for one unit.
@@ -272,8 +275,8 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `ilsweep.py` - sweep of the IL statement-move search over many functions, with a legality filter.
 - `iltools_selftest.py` - the compiler-research IL tool family.
 - `inlclone.py` - hand-written copies of existing inline helpers (for the inliner budget).
-- `inlinecheck.py` - check the inline sites of one function.
-- `inlinescan.py` - call sites one binary has and the other has not, per callee.
+- `inlinecheck.py` - thin shim (one week): the inline-site explanation now lives in `attic/inlinecheck.py`.
+- `inlinescan.py` - call sites one binary has and the other has not, per callee (also `inlsites.py --scan`).
 - `inlprobe.py` - measure an inline decision's budget / share, per call and header. `--sim sites.json` (no compile)
   simulates the charged-site rule on a site tree: `--budget R` prints which calls stay calls, `--want "A B"` the R
   windows that give the original's call list (op70's FastOverlap simulator).
@@ -283,6 +286,7 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 
 
 ### scheduling / instruction order  (5)
+- `sched.py` - the family entry point: `log | why | il` (schedsim / schedinv are libraries used by them).
 - `knot.py` - large "knot" functions: region map, JOINT forced-decision set, decomposition on the saved c2replay set (`map | solve | prune`).
 - `schedinv.py` - INVERSE replay of c2's list scheduler: from the original's order back to the decisions.
 - `schedlog.py` - MEASURE c2's instruction scheduler for one function: events, edges, priorities.
@@ -291,6 +295,7 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 
 
 ### allocator / registers  (16)
+- `regtrace.py` - the family entry point: `prio | log | split | whatif`.
 - `localwhy.py` - explain a LOCAL-pass (scratch round-robin) register difference; `localwhy_sim.py` is its simulation / verdict part.
 - `localwhy_sim.py` - localwhy_sim.py - simulation / verdict part of localwhy.py (imported by it; `--selftest` checks the replay).
 - `prefcat.py` - which source constructs create register PREFERENCES in the global allocator.
@@ -534,5 +539,8 @@ to `tools/attic/`. Data files that went with them are at the end.
 - `unwrapscan.py` - call the forwarded function directly instead of through a one-line forwarding inline. - notes: matching_rules.md [cx22]; queue.md; tooling.md
 - `x16ids.py` - X16-PUSH-FORM census: resident-first vs memory-first order of a commutative x87 op. - notes: research_cycle.md; state_of_the_art.md; qhints/hdv1.md
 - `x16scan.py` - list X16-PUSH-FORM sites in every non-exact function. - notes: research_cycle.md; state_of_the_art.md; qhints/x16b.md
+- `inlinecheck.py` - check the inline sites of one function (moved from tools/ 2026-12-14; the old name is a shim for one week).
+- `rcdiff.py` - thin wrapper over `cmpjson.py --summary` (moved from tools/ 2026-12-14; the old name is a shim for one week).
+- `scorediff.py` - thin wrapper over `cmpjson.py --by-address` (moved from tools/ 2026-12-14; the old name is a shim for one week).
 
 Data files in the attic: `block_network.ps1`, `rename_hold.txt`, `schedalias_probe.cpp`, `stylecensus_tested.tsv`.

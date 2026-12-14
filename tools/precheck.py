@@ -105,13 +105,7 @@ def rel(p):
 	return os.path.relpath(p, ROOT).replace('\\', '/')
 
 
-def git(*a, check=True):
-	p = subprocess.run(['git'] + list(a), capture_output=True, text=True, errors='replace')
-	if check and p.returncode:
-		raise RuntimeError('git %s: %s' % (' '.join(a), p.stderr.strip()))
-	return p.stdout.strip()
-
-
+from lr2common import git  # the one copy (lr2common.py; was local, sco36)
 # ----------------------------------------------------------------------------------- a: duplicates
 
 def check_a(anns):
@@ -1179,31 +1173,42 @@ def check_lint():
 
 
 def check_readme():
-	"""readme (WARN only): every tools/*.py|*.sh (and every kept subdirectory tool) has a line in
-	tools/README.md. The README is the index of the directory; a tool that is not in it cannot be found. Archived
-	tools under tools/attic/ are indexed there too but are not checked (they are one line each)."""
+	"""readme: every TOP-LEVEL tools/*.py has a line in tools/README.md (FAIL - a new tool must be indexed there,
+	plan_1214 decision 7). Subdirectory tools and shell scripts are WARN only. Archived tools under tools/attic/
+	are indexed there too but are not checked (they are one line each)."""
 	rd = os.path.join(ROOT, 'tools', 'README.md')
 	try:
 		txt = open(rd, encoding='utf-8', errors='replace').read()
 	except OSError:
-		report('readme', 'WARN', 'tools/README.md is missing')
+		report('readme', 'FAIL', 'tools/README.md is missing')
 		return
 	named = set(re.findall(r'`([^`]+)`', txt))
-	missing = []
 	tdir = os.path.join(ROOT, 'tools')
+	missing = [f for f in sorted(os.listdir(tdir))
+	           if f.endswith('.py') and os.path.isfile(os.path.join(tdir, f)) and f not in named
+	           and 'tools/' + f not in named]
+	warn = []
 	for root, dirs, files in os.walk(tdir):
 		dirs[:] = [d for d in dirs if d not in ('attic', '__pycache__')]
+		if os.path.abspath(root) == os.path.abspath(tdir):
+			continue      # top level: the .py files were checked above; .sh files are indexed like before
 		for f in sorted(files):
 			if not f.endswith(('.py', '.sh')):
 				continue
-			full = os.path.join(root, f)
-			rel = os.path.relpath(full, tdir).replace('\\', '/')
-			if rel not in named and f not in named:
-				missing.append(rel)
+			rel = os.path.relpath(os.path.join(root, f), tdir).replace('\\', '/')
+			if rel not in named and f not in named and 'tools/' + rel not in named:
+				warn.append(rel)
+	for f in sorted(os.listdir(tdir)):
+		if f.endswith('.sh') and f not in named:
+			warn.append(f)
 	if missing:
-		report('readme', 'WARN', '%d tool(s) have no line in tools/README.md' % len(missing), sorted(missing))
+		report('readme', 'FAIL', '%d top-level tools/*.py not listed in tools/README.md (add a line for each)'
+		       % len(missing), missing)
+	elif warn:
+		report('readme', 'WARN', '%d tool(s) in subdirectories or .sh have no line in tools/README.md'
+		       % len(warn), sorted(warn))
 	else:
-		report('readme', 'PASS', 'every tools/ script is in the README index')
+		report('readme', 'PASS', 'every top-level tools/*.py is in the README index')
 
 
 def quick_scope(base_sha):
