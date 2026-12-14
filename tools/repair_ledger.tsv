@@ -604,3 +604,11 @@
 0x4e0560	cDisplay::SetRenderPipeline	81.00	96.10	w/sco25 2026-12-13	residue: edi/ebx swap for the constant 8 (symsweep flat); calls now match the original	particle case sets the index buffer through m_device (no local); 0x4e0d40 called and at 100
 0x50cdb0	scTriangle::FastOverlap	41.32	29.20	w/op69 2026-12-13	nested-share cut of the twelve SAT axis helpers (axes 1-3 dot in / test called, 4-6 cross called + first dot in, 7-9 all called, 10-12 helper called) not reproduced by the natural form; lead: the 13 free AbsBits sites (original: 10 bit-ands) inflate n at the early axes	call list of the natural form vs original in notes/workers/op69.md
 0x428650	cSecondaryManager::SetRaceData	99.24	98.22	w/op68 2026-12-13	G10 header symbol count (chardb.h/gamemgr.h declarations, D=-32)	E1 tie row for R9; body unchanged
+0x44b3d0	cLegoWheel::UpdatePhysics	97.94	63.50	w/sco28 2026-12-13	decision 4: x20 INLINE-PAD deleted (row was not exact); unexplained inline-budget shortfall of ~20 sites	window 20..26+ (sco20); workers/whl1.md, sco20.md, sco28.md
+0x44bda0	cRGBA::cRGBA	100	missing	w/sco28 2026-12-13	decision 4: consequence of the 0x44b3d0 pad deletion (legowheel expands the ctor again)	original calls it at 0x44b55b; conflicts with the 0-missing exit condition
+0x4c84c0	cTerrain2::InitialiseObject	99.16	81.26	w/sco28 2026-12-13	decision 4: x6 INLINE-PAD deleted (99.16, not exact)	census k 6..17 (sco14); workers/sco23.md
+0x4f97f0	scShape::Intersect(scSphere&)	83.59	58.76	w/sco28 2026-12-13	decision 4: x8 INLINE-PAD deleted	workers/op70.md (I23, ROW-0x4F97F0)
+0x4f9d50	scShape::Intersect(scOBox&)	85.01	58.23	w/sco28 2026-12-13	decision 4: x8 INLINE-PAD deleted	workers/op70.md (I23)
+0x50c410	scTriangle::Intersect(scOBox const&)	92.83	89.08	w/sco28 2026-12-13	decision 4: DEAD-DEBUG-PAD (rep9) deleted (row was not exact)	workers/rep8.md, rep9 (content was inferred, not recovered)
+0x4297d0	cSecondaryManager::StartFrontEnd	100	99.85*	w/sco28 2026-12-13	G10: FUN_inline_NextRandom twin removed from gameflow.h (header symbol count)	g10solve --plan gameflow.h=-1: FLIP, class stays A
+0x527486	CD3DXBlt::BltBox2D	100	98.98	w/sco28 2026-12-13	library fold A8P8/P8 lost its pairing when the layout shifted (tools/gate_waivers.tsv 0x526ce3)	not a source change
