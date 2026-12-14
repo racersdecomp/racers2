@@ -148,7 +148,7 @@ __int64 cMDTimer::FUN_004b2c00()
 }
 
 // FUNCTION: LEGORACERS2 0x4b2c30
-unsigned long cMDTimer::GetTimeInMilliSeconds()
+unsigned long cMDTimer::GetTimeInMilliSeconds() // one `jmp [timeGetTime]` in both builds: reccmp lists no row for it
 {
 	return timeGetTime();
 }

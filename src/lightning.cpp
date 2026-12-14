@@ -211,7 +211,7 @@ void cLightningThread::UpdateBezier(int p_init)
 }
 
 // UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
-static inline void BoltCross(Vector& p_out, const Vector& p_a, const Vector& p_b)
+static inline void BoltCross(Vector& p_out, const Vector& p_a, const Vector& p_b) // HELPER-FIT
 {
 	p_out.m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
 	p_out.m_x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);

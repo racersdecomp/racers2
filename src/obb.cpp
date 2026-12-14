@@ -31,7 +31,7 @@ scOBox::scOBox()
 }
 
 // UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
-static inline float BoxDot(const Vector& p_a, const Vector& p_b)
+static inline float BoxDot(const Vector& p_a, const Vector& p_b) // HELPER-FIT
 {
 	return p_a.m_x * p_b.m_x + p_a.m_y * p_b.m_y + p_a.m_z * p_b.m_z;
 }

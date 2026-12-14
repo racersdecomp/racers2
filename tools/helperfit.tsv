@@ -1,0 +1,25 @@
+# Fitted file-local helpers (plan_1214 1.1 e/f): near-copies of class members (or a body twin) kept because writing the
+# site out, or calling the member, does not reproduce the bytes. NOT evidence that the original had such a function.
+# precheck check "helperfit": every row is defined in its unit with a `HELPER-FIT` comment on (or above) the
+# definition and every such comment has a row. A row whose why says "not tagged" needs no comment, only the name.
+# (plan_1214 also lists WheelDelta: gone since op65, it is Vector::operator-.)
+# name	unit	why
+AnimAccum	animtrack.cpp	v += s * p
+CrossInPlace	carai.cpp	cross, other store order
+GateSub	checkpoint.cpp	difference by value (derived return type)
+GateDot	checkpoint.cpp	Dot, other grouping
+CrossZxy	contactresponse.cpp	cross z, x, y (two overloads)
+RandomOffset	fxclients.cpp	random offset, z drawn last
+WheelDot	legowheel.cpp	Dot summed (x + z) + y; not tagged in the source (sco29 might not edit legowheel.cpp)
+BoltCross	lightning.cpp	cross, other store order
+AddVectors	modelinstance.cpp	vector add by pointers
+AddToBounds	modelinstance.cpp	bounds accumulate
+BoxDot	obb.cpp	Dot, other operand order
+OilCross	oilslick.cpp	Vector::Cross statement for statement, as a free function
+ScaleNeg	skelmobile.cpp	negated scale
+GetMatrixColumn	slizerdisk.cpp	matrix column
+ZeroVector	soundmanager.cpp	Set(0,0,0), z first
+FUN_inline_FindBlend	textureblend.h	inline twin of cTextureBlends::FUN_004dede0 (sco28: keep)
+LengthSqXyz	waterfall.cpp	squared length, x y z
+VertexPosition	occlusion.cpp	free form of cSourceVertexBuffer::GetVector
+SetSpriteSpin	worldsnow.cpp	overlay spin store

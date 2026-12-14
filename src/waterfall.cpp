@@ -166,7 +166,7 @@ static inline float LengthSqXzy(float p_x, float p_y, float p_z)
 	return (p_x * p_x + p_z * p_z) + p_y * p_y;
 }
 // UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
-static inline float LengthSqXyz(float p_x, float p_y, float p_z)
+static inline float LengthSqXyz(float p_x, float p_y, float p_z) // HELPER-FIT
 {
 	return (p_x * p_x + p_y * p_y) + p_z * p_z;
 }

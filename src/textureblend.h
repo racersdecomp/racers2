@@ -112,7 +112,7 @@ struct cTextureBlends {
 	// function in displayrender.cpp with the same body): the original has both forms (call / expansion / call, one
 	// budget cannot give that). UNSURE-NAME (both).
 	cTextureBlend* FUN_004dede0(int p_id); // displayrender.cpp
-	cTextureBlend* FUN_inline_FindBlend(int p_id)
+	cTextureBlend* FUN_inline_FindBlend(int p_id) // HELPER-FIT
 	{
 		for (short i = 0; i < m_numEffects; i++) {
 			if (m_blends[i].m_effect == p_id) {

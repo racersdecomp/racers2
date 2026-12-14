@@ -1,7 +1,8 @@
 # The shared tie set (sco20, plan_1213b R0): functions that flip when an unrelated header gains or loses symbols.
 # precheck check e (so land.py) accepts a score drop of these rows without an expected_drops row, unless the branch
 # edits the row's own .cpp. The header solve (plan_1213b R9) repairs them once; keep them in sync with
-# tools/g10_scan.tsv (g10budget.py --scan) plus observed movers the uniform-shift scan cannot see.
+# tools/g10_scan.tsv (g10budget.py --scan) plus observed movers the uniform-shift scan cannot see. (sco29 removed the four observed rows
+# 0x437dc0 0x4577b0 0x48f850 0x4e6ad0: sco27 measured that no symbol count moves them.)
 # address	source	note
 0x428650	scan	cSecondaryManager::SetRaceData
 0x4297d0	scan	cSecondaryManager::StartFrontEnd
@@ -12,7 +13,3 @@
 0x4c5bb0	scan	cModel::ProduceShadowInfo
 0x4e2850	scan	cMaterialList::FUN_004e2850
 0x4f54a0	scan	cTGABitmap::LoadFile
-0x437dc0	observed	cTextBox::Begin: header declarations, effective match (sco11)
-0x4577b0	observed	cCarAIObject::ExaminePerception: imul operand swap (sco16)
-0x48f850	observed	cWeaponThunderBall::GenerateVertices: imul operand swap (sco16)
-0x4e6ad0	observed	cObjectList::RespondToCollisions: bitfield form / symbol count (sco16)

@@ -38,6 +38,8 @@ Checks (each prints PASS / FAIL / INFO with file:line details; the exit code is 
      shifts data or lifts a function to 100% elsewhere is caught; --quick without header changes: changed units only
   namefit  tools/namefit.tsv (order-fit names, rule D10): every row is defined in its unit under a
      `UNSURE-NAME (NAME-FIT)` comment and every such comment in src/ has a row. Runs with the static checks.
+  helperfit  tools/helperfit.tsv (fitted file-local helpers, plan_1214 M0 f): rows and `HELPER-FIT` comments in src/
+     agree. Runs with the static checks.
   short  (WARN only, never FAILs) tools/dataaudit.py POSSIBLY-SHORT: tables our build declares shorter than the original's object;
          waivers in tools/dataaudit_waivers.txt. ~10 s, also in --quick.
   readme (WARN only, never FAILs) a tools/*.py|*.sh (or kept subdirectory script) with no line in tools/README.md.
@@ -1027,6 +1029,12 @@ def check_equiv(base_sha, cur_json, bdir, limit=None):
 	scope = branch_functions(base_sha)
 	scope |= {a for a, (_, m) in cur.items() if m < 1.0 and a in base and abs(base[a][1] - m) > 1e-9}
 	scope = sorted(a for a in scope if a in cur and cur[a][1] < 1.0)    # 100% needs no test
+	import equiv_class
+	exempt = equiv_class.no_result_exempt(os.path.join(ROOT, 'tools', 'equiv_known.txt'))
+	skipped = [a for a in scope if '0x%x' % a in exempt]
+	scope = [a for a in scope if a not in skipped]
+	if skipped:
+		report('INFO-equiv', 'INFO', 'equiv not run (class=no-result in tools/equiv_known.txt): %s' % ' '.join('0x%x' % a for a in skipped))
 	if not scope:
 		report('equiv', 'PASS', 'no changed function below 100%')
 		return
@@ -1102,34 +1110,53 @@ def check_foldpins(bdir):
 		' (fix: tools/foldpins.py --write after tools/cmp.sh)' if r.returncode else ''), lines[:-1] if r.returncode else ())
 
 
-def check_namefit():
-	"""namefit: the order-fit name registry and the `UNSURE-NAME (NAME-FIT)` tags in src/ agree (plan_1213b d.5), so a
-	rename pass cannot move one unknowingly."""
-	reg = {}
-	for ln in open(os.path.join(ROOT, 'tools', 'namefit.tsv'), encoding='utf-8'):
+def check_registry(check, tsv, tag, what, ok):
+	"""a name registry (tools/<tsv>: name, unit, ...) and the `tag` comments in src/ agree: every row's definition
+	carries the tag (in the comment above it, or trailing on its line) and every tagged definition has a row. A row
+	containing "not tagged" only needs its name in the unit."""
+	reg, untagged = {}, set()
+	for ln in open(os.path.join(ROOT, 'tools', tsv), encoding='utf-8'):
 		if ln.strip() and not ln.startswith('#'):
-			name, unit = ln.split('\t')[:2]
+			name, unit = ln.rstrip('\n').split('\t')[:2]
 			reg.setdefault(unit, set()).add(name)
+			if 'not tagged' in ln:
+				untagged.add((unit, name))
 	found, src = {}, os.path.join(ROOT, 'src')
 	for f in sorted(os.listdir(src)):
 		if not f.endswith(('.cpp', '.h')):
 			continue
-		lines = open(os.path.join(src, f), encoding='utf-8', errors='replace').read().splitlines()
+		text = open(os.path.join(src, f), encoding='utf-8', errors='replace').read()
+		for u, n in untagged:
+			if u == f and re.search(r'\b%s\s*\(' % re.escape(n), text):
+				found.setdefault(f, set()).add(n)
+		lines = text.splitlines()
 		for i, ln in enumerate(lines):
-			if 'UNSURE-NAME (NAME-FIT)' not in ln:
+			if tag not in ln:
 				continue
-			j = i + 1
-			while j < len(lines) and lines[j].strip().startswith('//'):
-				j += 1
+			j = i
+			if ln.strip().startswith('//'):
+				while j < len(lines) and lines[j].strip().startswith('//'):
+					j += 1
 			m = re.search(r'\b(\w+)\s*(?:\[[^\]]*\]\s*)*(?:=|;|\()', lines[j].split('//')[0]) if j < len(lines) else None
 			found.setdefault(f, set()).add(m.group(1) if m else '?line %d' % (i + 1))
 	bad = []
 	for unit in sorted(set(reg) | set(found)):
 		for n in sorted(reg.get(unit, set()) - found.get(unit, set())):
-			bad.append('%s: %s is in tools/namefit.tsv but has no tagged definition (renamed? the name keeps the original order)' % (unit, n))
+			bad.append('%s: %s is in tools/%s but has no tagged definition (%s)' % (unit, n, tsv, what))
 		for n in sorted(found.get(unit, set()) - reg.get(unit, set())):
-			bad.append('%s: %s is tagged UNSURE-NAME (NAME-FIT) but has no row in tools/namefit.tsv' % (unit, n))
-	report('namefit', 'FAIL' if bad else 'PASS', '%d order-fit names registered' % sum(len(v) for v in reg.values()), bad)
+			bad.append('%s: %s is tagged %s but has no row in tools/%s' % (unit, n, tag, tsv))
+	report(check, 'FAIL' if bad else 'PASS', ok % sum(len(v) for v in reg.values()), bad)
+
+
+def check_namefit():
+	"""namefit: order-fit names (plan_1213b d.5), so a rename pass cannot move one unknowingly."""
+	check_registry('namefit', 'namefit.tsv', 'UNSURE-NAME (NAME-FIT)', 'renamed? the name keeps the original order',
+	               '%d order-fit names registered')
+
+
+def check_helperfit():
+	"""helperfit: the fitted file-local helpers (plan_1214 M0 f), so they stay visible and countable."""
+	check_registry('helperfit', 'helperfit.tsv', 'HELPER-FIT', 'removed or renamed? drop the row', '%d fitted helpers registered')
 
 
 def check_lint():
@@ -1249,6 +1276,7 @@ def main():
 		check_spec(args.base)
 		check_lint()
 		check_namefit()
+		check_helperfit()
 		check_readme()
 	if not args.static:
 		try:

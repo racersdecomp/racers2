@@ -45,7 +45,7 @@ void cAnimPlayer::Activate(sAnmEntry* p_anim, float p_speed, float p_weight)
 // than positions) and, when p_flag is set, the bone rotations, blended between the two frames
 // around the current time.
 // UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
-static inline void AnimAccum(Vector& p_io, const float* p_v, float p_s)
+static inline void AnimAccum(Vector& p_io, const float* p_v, float p_s) // HELPER-FIT
 {
 	p_io.m_x = p_s * p_v[0] + p_io.m_x;
 	p_io.m_y = p_s * p_v[1] + p_io.m_y;

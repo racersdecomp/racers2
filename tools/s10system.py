@@ -272,14 +272,69 @@ def origin():
     return gb.scan_origin_tag()
 
 
-def load_obs():
-    """{(unit, layout hash): {addr: (score, name, tag)}} from full builds (--observe)."""
+# obs-form check (sco29): an observation says what ONE source form of a function scores at a layout; after a rewrite
+# an old row advertises an S window that no longer exists (0x4a9880). Column 7 = hash of the function's source text.
+MARK = re.compile(r'^\s*//\s*(FUNCTION|STUB|SYNTHETIC|TEMPLATE|LIBRARY|GLOBAL|VTABLE|STRING):\s*LEGORACERS2\s+'
+                  r'(0x[0-9a-fA-F]+)')
+
+
+def source_forms(text):
+    """{addr: hash of its `// FUNCTION:` block, comments and white space removed} for one source file's text.
+    Header / inline changes elsewhere are NOT seen."""
+    import hashlib
+    lines = text.split('\n')
+    marks = [(i, m) for i, ln in enumerate(lines) for m in [MARK.match(ln)] if m]
     out = {}
+    for n, (i, m) in enumerate(marks):
+        if m.group(1) not in ('FUNCTION', 'STUB'):
+            continue
+        j = i + 1
+        while j < len(lines) and not MARK.match(lines[j]):
+            j += 1
+        body = re.sub(r'//[^\n]*|/\*.*?\*/', ' ', '\n'.join(lines[i:j]), flags=re.S)
+        out['0x%x' % int(m.group(2), 16)] = hashlib.md5(''.join(body.split()).encode()).hexdigest()[:8]
+    return out
+
+
+def tree_forms(units):
+    out = {}
+    for u in units:
+        p = os.path.join(SRC, u)
+        out[u] = source_forms(open(p, encoding='utf-8', errors='replace').read()) if os.path.exists(p) else {}
+    return out
+
+
+def obs_rows():
+    """[[unit, layout, addr, score, name, tag, form]] of the file (form '-' = unknown)."""
+    out = []
     if os.path.exists(OBS):
         for ln in open(OBS):
             if ln.startswith('#') or not ln.strip():
                 continue
-            u, h, ad, v, name, tag = ln.rstrip('\n').split('\t')[:6]
+            t = ln.rstrip('\n').split('\t')
+            out.append((t + ['-'])[:7])
+    return out
+
+
+def stale_obs(rows, forms=None):
+    """indices of rows made on an OLDER source form that claim a HIGHER score than any observation of the current
+    form (a false S window). Older rows that are not higher stay: they still warn that a counter shift costs."""
+    forms = forms or tree_forms({r[0] for r in rows})
+    best = {}
+    for u, h, ad, v, name, tag, form in rows:
+        if form == forms[u].get(ad):
+            best[(u, ad)] = max(best.get((u, ad), -1.0), float(v))
+    return [i for i, (u, h, ad, v, name, tag, form) in enumerate(rows)
+            if (u, ad) in best and form != forms[u].get(ad) and float(v) > best[(u, ad)]]
+
+
+def load_obs():
+    """{(unit, layout hash): {addr: (score, name, tag)}} from full builds (--observe), stale-form rows left out."""
+    out = {}
+    rows = obs_rows()
+    drop = set(stale_obs(rows))
+    for i, (u, h, ad, v, name, tag, _) in enumerate(rows):
+        if i not in drop:
             out.setdefault((u, h), {})[ad] = (float(v), name, tag)
     return out
 
@@ -374,14 +429,19 @@ def cmd_observe(json_path, spec, tag, jobs=6):
             if e is None or ad in g10:
                 continue
             v = 100.0 * e.get('matching', 0) - (0.001 if e.get('effective') else 0)
-            rows.append('\t'.join([u, h, ad, '%.3f' % v, e.get('name', name)[:60], tag]))
-    old = [ln.rstrip('\n') for ln in open(OBS)] if os.path.exists(OBS) else \
-        ['# s10system --observe: full-build score per (unit, layout hash, function). 99.999 = effective-only 100.',
-         '# unit\tlayout\taddr\tscore\tname\ttag']
-    keys = set(tuple(r.split('\t')[:3]) for r in rows)
-    old = [ln for ln in old if ln.startswith('#') or tuple(ln.split('\t')[:3]) not in keys]
-    open(OBS, 'w', newline='\n').write('\n'.join(old + rows) + '\n')
-    print('observed %d function rows in %d S-units (%s)' % (len(rows), len(units), tag))
+            rows.append([u, h, ad, '%.3f' % v, e.get('name', name)[:60], tag])
+    forms = tree_forms(units)
+    rows = [r + [forms[r[0]].get(r[2], '-')] for r in rows]
+    head = ['# s10system --observe: full-build score per (unit, layout hash, function). 99.999 = effective-only 100.',
+            '# form = hash of the function source at observation (obs-form check: an older form may not claim more).',
+            '# unit\tlayout\taddr\tscore\tname\ttag\tform']
+    keys = set(tuple(r[:3]) for r in rows)
+    keep = [r for r in obs_rows() if tuple(r[:3]) not in keys] + rows
+    drop = set(stale_obs(keep))
+    keep = [r for i, r in enumerate(keep) if i not in drop]
+    open(OBS, 'w', newline='\n').write('\n'.join(head + ['\t'.join(r) for r in keep]) + '\n')
+    print('observed %d function rows in %d S-units (%s); purged %d stale-form rows' % (
+        len(rows), len(units), tag, len(drop)))
     return 0
 
 

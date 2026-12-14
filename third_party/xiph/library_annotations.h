@@ -472,6 +472,8 @@
 // 0x516ae0 is referenced only by data pointers (0x54e0a0/b0/b4): an empty static of a Xiph function table
 // (time0: pack/free_info/free_look are empty). It is NOT _analysis_output, whose calls fold into the game
 // ret 0x479030 (annotated FOLDED in src/secondaryfxmanager.cpp).
+// Our copy folds into that ret too (tools/expected_drops/lay5.tsv), so reccmp has no row for 0x516ae0. The name
+// __analysis_output for it in the library list (notes/library_functions.csv) is the old, wrong label.
 // LIBRARY: LEGORACERS2 0x516ae0
 // time0_free_info
 

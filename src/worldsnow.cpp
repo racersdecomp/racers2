@@ -135,7 +135,7 @@ void cWorldSnow::Initialise()
 
 
 // UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
-static inline void SetSpriteSpin(cOverlay* p_sprite, float p_spin)
+static inline void SetSpriteSpin(cOverlay* p_sprite, float p_spin) // HELPER-FIT
 {
 	p_sprite->SetAngle(p_spin);
 }

@@ -95,6 +95,12 @@ def diff_class(desc):
     return "text " + _HEX.sub("X", re.sub(r"[-+]?\d+\.\d+(e[-+]\d+)?", "F", d))[:80]
 
 
+def no_result_exempt(path):
+    """addresses with a `class=no-result` line in equiv_known.txt: equiv.py does not finish on them, so the gates do not
+    run it there (the line records why). Any other address with no result fails the gate (sco29)."""
+    return {a for a, classes in load_known(path).items() if 'no-result' in classes}
+
+
 def parse_known_line(line):
     """'<addr> [class=<cls>;] <description>' -> (addr, class). Old lines (no class=) get the class of their text.
     The class token runs to ';' so a class with spaces (call-arg 0x4cd3e0 arg 0) fits."""

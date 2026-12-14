@@ -644,7 +644,7 @@ cSoundVoice::cSoundVoice()
 // cSoundVoice::`scalar deleting destructor'
 
 // UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
-static inline void ZeroVector(Vector& p_v)
+static inline void ZeroVector(Vector& p_v) // HELPER-FIT
 {
 	p_v.m_z = 0.0f;
 	p_v.m_y = 0.0f;

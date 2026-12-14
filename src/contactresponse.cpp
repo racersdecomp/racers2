@@ -31,7 +31,7 @@ struct sImpulseVec : public Vector {
 	}
 };
 
-static inline sImpulseVec CrossZxy(const Vector& p_a, const Vector& p_b)
+static inline sImpulseVec CrossZxy(const Vector& p_a, const Vector& p_b) // HELPER-FIT
 {
 	sImpulseVec r;
 	// original: the result is cleared in member order before the z, x, y products; the dead stores number its
@@ -47,7 +47,7 @@ static inline sImpulseVec CrossZxy(const Vector& p_a, const Vector& p_b)
 
 // The same product written into a caller's vector (0x4fc1f0 keeps ONE such vector and ONE copy of it for
 // both bodies: both share stack slots with nothing else of their kind, which fixes the frame order).
-static inline void CrossZxy(sImpulseVec& p_out, const Vector& p_a, const Vector& p_b)
+static inline void CrossZxy(sImpulseVec& p_out, const Vector& p_a, const Vector& p_b) // HELPER-FIT
 {
 	p_out.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
 	p_out.m_x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);

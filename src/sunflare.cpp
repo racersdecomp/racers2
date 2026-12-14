@@ -111,8 +111,8 @@ void cSunFlare::InitialiseObject()
 	m_time = list->GetNumWorldCameras();
 }
 
-// FUNCTION: LEGORACERS2 0x46f090
-// (the empty destructor of the static colour table)
+// 0x46f090 (compiler-generated, so no annotation: a marker here has no function under it): the empty
+// atexit destructor of the static colour table in InitialiseObject.
 
 // FUNCTION: LEGORACERS2 0x46f0a0
 int cSunFlare::UpdateObject(float p_time)

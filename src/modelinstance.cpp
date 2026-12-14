@@ -148,13 +148,13 @@ Vector* cRenderObject::GetCentreOffset() const
 // Atexit destructor of the static above, 0x4a9d80 (compiler-generated).
 
 // UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
-static inline void AddVectors(Vector* p_out, const Vector* p_a, const Vector* p_b)
+static inline void AddVectors(Vector* p_out, const Vector* p_a, const Vector* p_b) // HELPER-FIT
 {
 	p_out->m_x = p_a->m_x + p_b->m_x;
 	p_out->m_y = p_a->m_y + p_b->m_y;
 	p_out->m_z = p_a->m_z + p_b->m_z;
 }
-static inline void AddToBounds(Vector* p_this, const Vector* p_other)
+static inline void AddToBounds(Vector* p_this, const Vector* p_other) // HELPER-FIT
 {
 	float x = p_this->m_x;
 	p_this->m_x = x + p_other->m_x;

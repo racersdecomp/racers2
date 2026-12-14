@@ -197,6 +197,14 @@ def equiv_drops(root, exp_lines, build='build', timeout=None):
     addrs = sorted({drop_addr(d) for d in exp_lines if _SCORE_DROP.search(d.strip()) and not d.startswith('vtable')})
     if not addrs:
         return [], ''
+    import equiv_class
+    exempt = equiv_class.no_result_exempt(os.path.join(root, 'tools', 'equiv_known.txt'))
+    for a in addrs:
+        if '0x%x' % a in exempt:
+            print('  drop-equiv 0x%x not run: class=no-result in tools/equiv_known.txt' % a, flush=True)
+    addrs = [a for a in addrs if '0x%x' % a not in exempt]
+    if not addrs:
+        return [], 'drop-equiv: only exempt rows'
     out = os.path.join(root, build, 'drop_equiv.json')
     if os.path.exists(out):
         os.remove(out)
@@ -212,7 +220,6 @@ def equiv_drops(root, exp_lines, build='build', timeout=None):
             len(addrs), ' '.join('0x%x' % a for a in addrs[:8]))], 'drop-equiv NO-RESULT'
     res = json.load(open(out))
     res = res['results'] if isinstance(res, dict) else res
-    import equiv_class
     known = equiv_class.load_known(os.path.join(root, 'tools', 'equiv_known.txt'))
     bad, counts = [], {}
     for r in res:

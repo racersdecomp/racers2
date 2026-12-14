@@ -1085,7 +1085,7 @@ void cOcclusionDeterminer::GetPolygons(cTerrain2& p_terrain, int p_x, int p_y, i
 // Position of vertex p_index of a source vertex buffer. A free function: through the member
 // cSourceVertexBuffer::GetVector(int) (a `this` parameter) the inline budget of 0x4d5720 is cut one place early.
 // UNSURE-NAME
-inline Vector* VertexPosition(cSourceVertexBuffer* p_vb, int p_index)
+inline Vector* VertexPosition(cSourceVertexBuffer* p_vb, int p_index) // HELPER-FIT
 {
 	return (Vector*) (p_vb->m_data + p_vb->m_stride * p_index + p_vb->m_positionOffset);
 }

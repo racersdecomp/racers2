@@ -110,7 +110,7 @@ void cCheckPoint::ShutDownObject()
 // distance check is expanded where the original calls it. UNSURE-NAME
 struct sGateVec : public Vector {};
 
-static inline sGateVec GateSub(const Vector& p_a, const Vector& p_b)
+static inline sGateVec GateSub(const Vector& p_a, const Vector& p_b) // HELPER-FIT
 {
 	sGateVec r;
 	*(Vector*) &r = p_a;
@@ -118,7 +118,7 @@ static inline sGateVec GateSub(const Vector& p_a, const Vector& p_b)
 	return r;
 }
 
-static inline float GateDot(const Vector& p_a, const Vector& p_b)
+static inline float GateDot(const Vector& p_a, const Vector& p_b) // HELPER-FIT
 {
 	return (p_a.m_x * p_b.m_x + p_a.m_y * p_b.m_y) + p_a.m_z * p_b.m_z;
 }

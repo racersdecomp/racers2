@@ -771,7 +771,7 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 
 // A random offset: x and y drawn by the caller, z drawn last from a generator fetched before both.
 // UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
-static inline Vector RandomOffset(float p_x, float p_y, cRandom* p_rnd, float p_mul, float p_sub)
+static inline Vector RandomOffset(float p_x, float p_y, cRandom* p_rnd, float p_mul, float p_sub) // HELPER-FIT
 {
 	return Vector(p_x, p_y, p_rnd->m_float1.FUN_inline_ScaledSub(p_mul, p_sub));
 }

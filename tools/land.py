@@ -573,6 +573,11 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
                 order_note = 'ordercheck %s WARN in %s fn' % (m.group(1), m.group(2))
                 if m.group(1) != '0':
                     order_detail = [x.strip() for x in lines[i + 1:i + 41] if x.startswith('       ')]
+            # sco29: an equiv run without a result fails closed (parse() above knows only the one-letter checks, so
+            # the `equiv` line never reached `problems`: w/sco28 landed with "produced no result")
+            if line.startswith('[FAIL] equiv') and 'produced no result' in line:
+                problems.append('precheck ' + line[7:].strip() + ' (a row equiv cannot finish needs a class=no-result line '
+                                'with the reason in tools/equiv_known.txt)')
             m = re.match(r'\[(?:FAIL|PASS)\] equiv\s+equiv on (\d+) changed functions: (.*)', line)
             if m:
                 equiv_note = 'equiv %s: %s' % (m.group(1), m.group(2)[:60])

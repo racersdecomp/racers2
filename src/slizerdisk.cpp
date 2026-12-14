@@ -186,7 +186,7 @@ void cWeaponSlizer::UseWeapon()
 
 // Column p_c of a matrix (file-local inline; 0x48bb00).
 // UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
-static inline void GetMatrixColumn(Vector& p_out, const Matrix* p_m, int p_c)
+static inline void GetMatrixColumn(Vector& p_out, const Matrix* p_m, int p_c) // HELPER-FIT
 {
 	p_out.m_x = p_m->Get(p_c);
 	p_out.m_y = p_m->Get(p_c + 3);

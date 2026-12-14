@@ -86,7 +86,7 @@ void cWalkerSkeleton::InitialiseWalkingValues(cLegoRacer* p_owner, int p_a)
 // to the skeleton (not while 0x2f8, a timer, runs or when the "on ground" bit 4 is clear), then
 // turns the axis at 0x2b8 towards the one at 0x2c4 and the body's rotation to match.
 // UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
-static inline void ScaleNeg(Vector& p_v, float p_len)
+static inline void ScaleNeg(Vector& p_v, float p_len) // HELPER-FIT
 {
 	p_v *= -1.0f / p_len;
 }

@@ -353,7 +353,8 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `brief_header.txt` - the standard brief header text used by `handback.py`.
 - `dataaudit_waivers.txt` - waivers for `dataaudit.py`.
 - `datacheck_waivers.txt` - waivers for `datacheck.py`.
-- `equiv_known.txt` - known equivalence verdicts for `equiv.py` / `precheck`.
+- `equiv_known.txt` - known equivalence verdicts for `equiv.py` / `precheck`; a `class=no-result` line exempts a row equiv cannot finish (any other missing result fails the land).
+- `helperfit.tsv` - registry of the fitted file-local helpers (`HELPER-FIT` tags), checked by precheck `helperfit`.
 - `g10_classes.tsv`
 - `g10_observed.tsv`
 - `g10_pads.tsv`
