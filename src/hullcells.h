@@ -112,10 +112,13 @@ inline void FUN_0050a300(unsigned short* p_items, scList16* p_cell)
 		return;
 	}
 
+	// The empty-list branch hands 0x50a810 a cursor of its own (op79): the original keeps the two cursors in
+	// different stack slots in every search that expands this (0x50a470 / 0x50a8b0 / 0x50b090 frames 4 bytes
+	// larger than with one shared cursor; 0x50b090: 0x50a810's in the dead p_c slot, 0x50a710's at [esp+0x24]).
 	sTriNode* cursor;
 	if (p_cell->m_unk0x0c == 0) {
-		cursor = (sTriNode*) p_cell;
-		p_cell->FUN_0050a810(items, count, &cursor);
+		sTriNode* first = (sTriNode*) p_cell;
+		p_cell->FUN_0050a810(items, count, &first);
 	}
 	else {
 		cursor = (sTriNode*) p_cell;

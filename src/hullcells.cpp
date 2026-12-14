@@ -218,8 +218,8 @@ void scList16::InsertSortedArray(const unsigned short* p_items, int p_count)
 
 	sTriNode* cursor;
 	if (m_unk0x0c == 0) {
-		cursor = (sTriNode*) this;
-		FUN_0050a810(p_items, p_count, &cursor);
+		sTriNode* first = (sTriNode*) this;
+		FUN_0050a810(p_items, p_count, &first);
 	}
 	else {
 		cursor = (sTriNode*) this;
