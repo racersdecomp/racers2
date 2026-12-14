@@ -769,6 +769,13 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 	Update();
 }
 
+// A random offset: x and y drawn by the caller, z drawn last from a generator fetched before both.
+// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+static inline Vector RandomOffset(float p_x, float p_y, cRandom* p_rnd, float p_mul, float p_sub)
+{
+	return Vector(p_x, p_y, p_rnd->m_float1.FUN_inline_ScaledSub(p_mul, p_sub));
+}
+
 // FUNCTION: LEGORACERS2 0x472900
 cParticle* cExplosionSmokingDebris::GetNewParticle()
 {
@@ -790,15 +797,16 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 
 	m_nodes[i] = node;
 	Vector off;
+	cRandom* rnd;
 	if (m_newParticle != 0) {
-		off = Vector(cRandom::GetRandomWrapper()->m_float1.FUN_inline_ScaledSub(0.8f, 0.4f), cRandom::GetRandomWrapper()->m_float1.FUN_inline_ScaledSub(0.8f, 0.4f),
-					 cRandom::GetRandomWrapper()->m_float1.FUN_inline_ScaledSub(0.8f, 0.4f));
+		off = RandomOffset((rnd = cRandom::GetRandomWrapper())->m_float1.rand() * 0.8f - 0.4f,
+						   (rnd = cRandom::GetRandomWrapper())->m_float1.rand() * 0.8f - 0.4f, cRandom::GetRandomWrapper(), 0.8f, 0.4f);
 		node->m_xSize = 1.0f;
 		node->m_ySize = 1.0f;
 	}
 	else {
-		off = Vector(cRandom::GetRandomWrapper()->m_float1.FUN_inline_ScaledSub(0.6f, 0.3f), cRandom::GetRandomWrapper()->m_float1.FUN_inline_ScaledSub(0.6f, 0.3f),
-					 cRandom::GetRandomWrapper()->m_float1.FUN_inline_ScaledSub(0.6f, 0.3f));
+		off = RandomOffset((rnd = cRandom::GetRandomWrapper())->m_float1.rand() * 0.6f - 0.3f,
+						   (rnd = cRandom::GetRandomWrapper())->m_float1.rand() * 0.6f - 0.3f, cRandom::GetRandomWrapper(), 0.6f, 0.3f);
 		node->m_xSize = 0.25f;
 		node->m_ySize = 0.25f;
 	}

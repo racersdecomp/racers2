@@ -161,6 +161,16 @@ int cWaterFall::UpdateObject(float p_time)
 }
 
 
+static inline float LengthSqXzy(float p_x, float p_y, float p_z)
+{
+	return (p_x * p_x + p_z * p_z) + p_y * p_y;
+}
+// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+static inline float LengthSqXyz(float p_x, float p_y, float p_z)
+{
+	return (p_x * p_x + p_y * p_y) + p_z * p_z;
+}
+
 // FUNCTION: LEGORACERS2 0x4ce7a0
 void cWaterFall::FindWaterfallEdges(int p_unused)
 {
@@ -255,7 +265,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 				for (int j = i + 1; j < m_numPoints; j++) {
 					Vector prev = points[i].m_pos;
 					prev -= points[j].m_pos;
-					float d = prev.GetLengthSquared();
+					float d = LengthSqXyz(prev.m_x, prev.m_y, prev.m_z);
 					if (bestLength > d) {
 						bestLength = d;
 						bestIndex = j;
