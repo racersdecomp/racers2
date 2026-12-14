@@ -688,69 +688,21 @@ int scTriangle::FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p
 	return 1;
 }
 
-// match-only: the original expands the inline body of 0x50d770 at six edge axes of 0x50cdb0 and a similar body
-// at its three box axes, with the cross 0x4d5be0, the dot 0x431ef0 and the test 0x50d740 inline in the header
-// and cut by the inline budget (axes 1-3: dot inline, test called; axes 4-6: cross called, first dot inline,
-// second dot and test called; axes 7-9: all called; axes 10-12: 0x50d770 called). Our caller is ~1400 IL units
-// bigger at axis 4 than that cut allows (notes/workers/b23.md), so the cut is written out by hand here.
-// (op66: the DOT-CUT wrapper that forced the out-of-line dot here is gone, plan 12-13 decision 3.)
-
-struct sHullSatAxis : public sSatAxis {
-	// the dot 0x431ef0 where the original inlines it (p_p first, z + y first)
-	static float FUN_inline_Dot(const Vector& p_p, const Vector& p_axis)
-	{
-		return ((p_p.m_z * p_axis.m_z) + (p_p.m_y * p_axis.m_y)) + (p_p.m_x * p_axis.m_x);
-	}
-	// axes 1-3: one of the box's axes; p_d1 / p_d2 come in as the projections of the triangle's edges and are turned into
-	// the projections of its other two vertices in place
-	int FUN_inline_BoxAxis(const Vector* p_axis, float p_radius, const Vector* p_p, float p_d1, float p_d2)
-	{
-		m_axis = *p_axis;
-		m_radius = p_radius;
-		float s = FUN_inline_Dot(*p_p, m_axis);
-		p_d1 += s;
-		p_d2 += s;
-		m_min = s > p_d1 ? p_d1 : s;
-		m_min = m_min > p_d2 ? p_d2 : m_min;
-		m_max = s <= p_d1 ? p_d1 : s;
-		m_max = m_max <= p_d2 ? p_d2 : m_max;
-		return FUN_0050d740();
-	}
-	// axes 4-6: 0x50d770 with the first dot inline
-	int FUN_inline_EdgeA(const Vector* p_a, const Vector* p_b, float p_radius, const Vector* p_p, const Vector* p_q)
-	{
-		m_axis.Cross(*p_a, *p_b);
-		m_radius = p_radius;
-		float s = FUN_inline_Dot(*p_p, m_axis);
-		float sign = p_q->Dot(m_axis);
-		float sum = sign + s;
-		if ((*(unsigned int*) &sign) & 0x80000000) {
-			m_max = s;
-			m_min = sum;
-		} else {
-			m_min = s;
-			m_max = sum;
-		}
-		return FUN_0050d740();
-	}
-	// axes 7-9: 0x50d770 with every helper called
-	int FUN_inline_EdgeB(const Vector* p_a, const Vector* p_b, float p_radius, const Vector* p_p, const Vector* p_q)
-	{
-		m_axis.Cross(*p_a, *p_b);
-		m_radius = p_radius;
-		float s = p_p->Dot(m_axis);
-		float sign = p_q->Dot(m_axis);
-		float sum = sign + s;
-		if ((*(unsigned int*) &sign) & 0x80000000) {
-			m_max = s;
-			m_min = sum;
-		} else {
-			m_min = s;
-			m_max = sum;
-		}
-		return FUN_0050d740();
-	}
-};
+// One of the box's axes; p_d1 / p_d2 come in as the projections of the triangle's edges and are turned into the
+// projections of its other two vertices in place. UNSURE-NAME
+inline int sSatAxis::BoxAxis(const Vector* p_axis, float p_radius, const Vector* p_p, float p_d1, float p_d2)
+{
+	m_axis = *p_axis;
+	m_radius = p_radius;
+	float s = m_axis.Dot(*p_p);
+	p_d1 += s;
+	p_d2 += s;
+	m_min = s > p_d1 ? p_d1 : s;
+	m_min = m_min > p_d2 ? p_d2 : m_min;
+	m_max = s <= p_d1 ? p_d1 : s;
+	m_max = m_max <= p_d2 ? p_d2 : m_max;
+	return FUN_0050d740();
+}
 
 // A box against the triangle: the separating axis test over the triangle normal, the box's three
 // axes and the nine edge cross products. Fills the 13 axis records and returns 1 when no axis
@@ -808,7 +760,7 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 		e02a0 = ((e02x * A0->m_x) + (e02y * A0->m_y)) + (e02z * A0->m_z);
 
 		// Axis 1: the box's axis 0.
-		separated = ((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A0, p_box.m_half.m_x, &rel, e01a0, e02a0);
+		separated = p_out->BoxAxis(A0, p_box.m_half.m_x, &rel, e01a0, e02a0);
 	}
 	if (separated) {
 		return 0;
@@ -818,7 +770,7 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	// Axis 2: the box's axis 1.
 	float e01a1 = ((e01z * A1->m_z) + (e01y * A1->m_y)) + (e01x * A1->m_x);
 	float e02a1 = ((e02z * A1->m_z) + (e02y * A1->m_y)) + (e02x * A1->m_x);
-	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A1, p_box.m_half.m_y, &rel, e01a1, e02a1)) {
+	if (p_out->BoxAxis(A1, p_box.m_half.m_y, &rel, e01a1, e02a1)) {
 		return 0;
 	}
 	p_out++;
@@ -826,7 +778,7 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	// Axis 3: the box's axis 2.
 	nx = ((e01y * A2->m_y) + (e01x * A2->m_x)) + (e01z * A2->m_z);
 	d = ((e02y * A2->m_y) + (e02x * A2->m_x)) + (e02z * A2->m_z);
-	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A2, p_box.m_half.m_z, &rel, nx, d)) {
+	if (p_out->BoxAxis(A2, p_box.m_half.m_z, &rel, nx, d)) {
 		return 0;
 	}
 	p_out++;
@@ -844,14 +796,14 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	f02.m_x = e02x;
 	f02.m_y = e02y;
 	f02.m_z = e02z;
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f01, (e01a1 * p_box.m_half.m_z) + (nx * p_box.m_half.m_y), &rel, &f02)) {
+	if (p_out->FUN_0050d770(A0, &f01, (e01a1 * p_box.m_half.m_z) + (nx * p_box.m_half.m_y), &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
 
 	e02a1 = AbsBits(e02a1);
 	d = AbsBits(d);
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f02, (e02a1 * p_box.m_half.m_z) + (d * p_box.m_half.m_y), &rel, &f01)) {
+	if (p_out->FUN_0050d770(A0, &f02, (e02a1 * p_box.m_half.m_z) + (d * p_box.m_half.m_y), &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
@@ -862,26 +814,26 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	e12.m_z = e12.m_z - f01.m_z;
 	float e12a2 = AbsBits(((e12.m_y * A2->m_y) + (e12.m_x * A2->m_x)) + (e12.m_z * A2->m_z));
 	float e12a1 = AbsBits(((e12.m_z * A1->m_z) + (e12.m_y * A1->m_y)) + (e12.m_x * A1->m_x));
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &e12, (e12a1 * p_box.m_half.m_z) + (e12a2 * p_box.m_half.m_y), &rel, &f01)) {
+	if (p_out->FUN_0050d770(A0, &e12, (e12a1 * p_box.m_half.m_z) + (e12a2 * p_box.m_half.m_y), &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
 
 	e01a0 = AbsBits(e01a0);
 	e02a0 = AbsBits(e02a0);
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f01, (e01a0 * p_box.m_half.m_z) + (nx * p_box.m_half.m_x), &rel, &f02)) {
+	if (p_out->FUN_0050d770(A1, &f01, (e01a0 * p_box.m_half.m_z) + (nx * p_box.m_half.m_x), &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
 
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f02, (e02a0 * p_box.m_half.m_z) + (d * p_box.m_half.m_x), &rel, &f01)) {
+	if (p_out->FUN_0050d770(A1, &f02, (e02a0 * p_box.m_half.m_z) + (d * p_box.m_half.m_x), &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
 
 	float e12y = e12.m_y;
 	float e12a0 = AbsBits(((e12y * A0->m_y) + (e12.m_x * A0->m_x)) + (e12.m_z * A0->m_z));
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &e12, (e12a0 * p_box.m_half.m_z) + (e12a2 * p_box.m_half.m_x), &rel, &f01)) {
+	if (p_out->FUN_0050d770(A1, &e12, (e12a0 * p_box.m_half.m_z) + (e12a2 * p_box.m_half.m_x), &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
@@ -897,7 +849,7 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 }
 
 // FUNCTION: LEGORACERS2 0x50d740
-int sSatAxis::FUN_0050d740()
+inline int sSatAxis::FUN_0050d740()
 {
 	if (m_radius < m_min || -m_radius > m_max) {
 		return 1;
@@ -907,7 +859,7 @@ int sSatAxis::FUN_0050d740()
 
 // this = the axis a x b; its extents are the projections of p_p and p_q (ordered).
 // FUNCTION: LEGORACERS2 0x50d770
-int sSatAxis::FUN_0050d770(const Vector* p_u, const Vector* p_v, float p_radius, const Vector* p_p, const Vector* p_q)
+inline int sSatAxis::FUN_0050d770(const Vector* p_u, const Vector* p_v, float p_radius, const Vector* p_p, const Vector* p_q)
 {
 	m_axis.Cross(*p_u, *p_v);
 	m_radius = p_radius;
@@ -922,8 +874,5 @@ int sSatAxis::FUN_0050d770(const Vector* p_u, const Vector* p_v, float p_radius,
 		m_max = sum;
 		m_min = lo;
 	}
-	if (p_radius < m_min || -p_radius > m_max) {
-		return 1;
-	}
-	return 0;
+	return FUN_0050d740();
 }

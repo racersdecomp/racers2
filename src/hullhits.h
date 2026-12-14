@@ -14,8 +14,10 @@ class scOBox;
 
 // Projection of the triangle and the box on one separating axis candidate. SIZE 0x18
 struct sSatAxis {
-	int FUN_0050d740();                                                                                    // 1 when the extents miss
-	int FUN_0050d770(const Vector* p_a, const Vector* p_b, float p_radius, const Vector* p_p, const Vector* p_q); // axis = a x b
+	inline int FUN_0050d740();                                                                                    // 1 when the extents miss
+	inline int FUN_0050d770(const Vector* p_a, const Vector* p_b, float p_radius, const Vector* p_p, const Vector* p_q); // axis = a x b
+
+	inline int BoxAxis(const Vector* p_axis, float p_radius, const Vector* p_p, float p_d1, float p_d2);
 
 	Vector m_axis;    // 0x00
 	float m_min;     // 0x0c extent of the triangle along the axis
