@@ -82,6 +82,7 @@ def main():
     matched_addrs = {f['addr'] for f in matched}
     equiv_addrs = {a for a, k in st.items() if k == 'equivalent'}
     tl = progress_common.tally(gfns, scores, st)
+    missing = progress_common.missing_functions(gfns, scores)
 
     strings = [l[9:].rstrip('\n') for l in open(os.path.join(ROOT, 'notes', 'exe_strings.txt'), encoding='utf-8')]
     classes = sorted({s for s in strings if re.fullmatch(r'c[A-Z][A-Za-z0-9]+', s)})
@@ -114,6 +115,9 @@ def main():
         'similarity_with_equivalent_pct': tl['similarity_with_equivalent_pct'],
         'identical_pct': tl['identical_bytes_pct'],
         'equivalent_pct': tl['equivalent_bytes_pct'],
+        'functions_missing': len(missing),
+        'bytes_missing': sum(missing.values()),
+        'missing_functions': ['0x%06x' % a for a in sorted(missing)],
         'class_names': len(classes),
         'asset_files': len(files),
         'asset_bytes': sum(s for _, s in files),

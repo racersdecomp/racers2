@@ -151,6 +151,21 @@ def equiv_verdicts():
     return {}, None
 
 
+# Missing originals the source cannot annotate (compiler-generated, no marker): the cLegoCar adjustor thunk.
+MISSING_UNANNOTATED = (0x445bc0,)
+
+
+def missing_functions(fns, scores, root=None):
+    """{addr: size}: original game functions our build should contain and does not (plan_1213b decision 7): the source
+    of this tree annotates the address (FUNCTION / SYNTHETIC / TEMPLATE) or it is in MISSING_UNANNOTATED, and the
+    comparison has no counterpart. They are not in any percentage of the written code, so they are reported apart."""
+    import lr2ann
+    ann = {a for _, _, kind, a, _ in lr2ann.scan([os.path.join(root or ROOT, 'src')])
+           if kind in ('FUNCTION', 'SYNTHETIC', 'TEMPLATE')}
+    ann.update(MISSING_UNANNOTATED)
+    return {a: s for a, s in fns.items() if a in ann and a not in scores}
+
+
 def classify(fns, scores, verdicts):
     """{addr: 'identical'|'equivalent'|'written'|'nosource'} for every game function"""
     st = {}
