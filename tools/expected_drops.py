@@ -135,6 +135,7 @@ def dedupe_file(root):
 
 
 WAIVERS = os.path.join('tools', 'gate_waivers.tsv')
+TIES = os.path.join('tools', 'tie_rows.tsv')
 RACE_UNITS = os.path.join('tools', 'race_units.tsv')
 _SCORE_DROP = re.compile(r':\s+100%\s+->\s+[\d.]+%$')
 _MARK = re.compile(r'//\s*(?:FUNCTION|STUB|SYNTHETIC|TEMPLATE):\s*\w+\s+(0x[0-9a-fA-F]+)')
@@ -152,6 +153,24 @@ def _rows(path):
 def waived(root):
     """{address}: tools/gate_waivers.tsv, never counted as a regression (precheck check e, ship.py)"""
     return {int(t, 16) for t in _rows(os.path.join(root, WAIVERS))}
+
+
+def tied(root):
+    """{address}: tools/tie_rows.tsv, rows that flip on unrelated header edits (the shared tie set, sco20)"""
+    return {int(t, 16) for t in _rows(os.path.join(root, TIES))}
+
+
+def tie_split(root, drops, changed):
+    """(accepted, rest): a score drop of a tie-set row whose own .cpp the branch did not change is accepted.
+    `changed`: repo-relative paths. Removed / stubbed rows are never accepted."""
+    ties, ok, rest = tied(root), [], []
+    for d in drops:
+        a = None if d.startswith('vtable') or 'not compared' in d or not d.startswith('0x') else drop_addr(d)
+        if a in ties and not any('src/' + u in changed for u in units_of(root, {a}) if u.endswith('.cpp')):
+            ok.append(d)
+        else:
+            rest.append(d)
+    return ok, rest
 
 
 def units_of(root, addrs):

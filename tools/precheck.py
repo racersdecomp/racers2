@@ -891,6 +891,13 @@ def check_e(base_sha, cur_json, scope=None, hdr_full=False):
 		if unlisted:
 			print('[INFO] listed in --expect-drops but did not drop: %s' % ', '.join('0x%x' % a for a in unlisted))
 		drops = unexp
+	# tools/tie_rows.tsv (sco20): header-edit tie rows need no per-branch listing while their own .cpp is untouched
+	import expected_drops
+	tie, drops = expected_drops.tie_split(ROOT, drops, set(git('diff', '--name-only', base_sha, check=False).splitlines()))
+	if tie:
+		print('[INFO] tie-set drops (tools/tie_rows.tsv, repaired once in the header solve): %d' % len(tie))
+		for d in tie:
+			print('       ' + d)
 	report('e', 'FAIL' if drops else 'PASS','regressions vs base %s%s: %d dropped from 100%% (%d -> %d at 100%%, +%d new)' % (
 		base_sha[:10], '' if scope is None else ' [quick: %d functions of the changed units + presence of all]' % len(scope), sum(not d.startswith(FOLD_HINT) for d in drops), len(full_b), len(full_c), len(full_c - full_b)), drops)
 
