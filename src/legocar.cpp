@@ -844,7 +844,7 @@ int cLegoCar::PreparePhysics()
 		m_f.m_y = (1.0f - normalShare) * weight + m_f.m_y;
 		return 0;
 	}
-	if (cGameManager::GetGameState() == tGSBonus && params->m_unk0x58 == 0) {
+	if (gTheGameManager.m_gameState == tGSBonus && params->m_unk0x58 == 0) {
 		float drag = cMobilePhysics::PhysicsDampingConst;
 		torque->m_x = drag * angular->m_x;
 		torque->m_y = drag * angular->m_y;
@@ -1520,7 +1520,7 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 	}
 	p_contact->m_a->GetPos();
 	((cAtomPhysics*) other)->GetSurfaceProps(); // mobilebody.cpp
-	if ((cGameManager::GetGameState() == tGSBonus || speed >= cLegoCar::m_MinCollisionVelThreshold) && cGameManager::GetGameState() != tGSFoyer && m_unk0x22c == 0.0f) {
+	if ((gTheGameManager.m_gameState == tGSBonus || speed >= cLegoCar::m_MinCollisionVelThreshold) && gTheGameManager.m_gameState != tGSFoyer && m_unk0x22c == 0.0f) {
 		Vector normal = p_contact->m_normal;
 		Vector vel = FUN_inline_MobileBody()->GetVel();
 		// PS2: Vector::GetLength / dot inlined (sqrt.s of x*x + y*y + z*z; normal.x * vel.x first). The original's
@@ -1539,12 +1539,12 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 				speed = value;
 			}
 			else {
-				if (cGameManager::GetGameState() != tGSBonus && speed < 30.0f) {
+				if (gTheGameManager.m_gameState != tGSBonus && speed < 30.0f) {
 					return;
 				}
 				touching = 1;
 			}
-			if (cGameManager::GetGameState() == tGSBonus && m_unk0x1bc->m_unk0x68 == 1) {
+			if (gTheGameManager.m_gameState == tGSBonus && m_unk0x1bc->m_unk0x68 == 1) {
 				if (touching) {
 					other->m_owner->ProcessMessage(LRMSG_HitRacer, 0);
 				}
@@ -1555,7 +1555,7 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 			}
 			// No stun in the bonus game. A switch: an `if` here is merged with the test above, which the original
 			// does not do.
-			switch (cGameManager::GetGameState()) {
+			switch (gTheGameManager.m_gameState) {
 			case tGSBonus:
 				break;
 			default: {

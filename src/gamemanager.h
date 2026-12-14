@@ -435,10 +435,6 @@ enum eMusicType { tMusicMenu = 0, tMusicWorld = 1, tMusicFoyer = 2, tMusicBonus 
 class cGameManager : public cObject {
 public:
 	cGameManager(sInitGameManager* p_desc); // 0x406fa0
-	// What the manager is doing (PS2 GameState), readable from any unit. The accessor's name is ours (no PS2
-	// symbol: MW inlines it). Static: a this-based getter leaves 0x444a00 too little inline budget use (sco10).
-	static eGameStateType GetGameState() { return gTheGameManager.m_gameState; }
-
 	virtual ~cGameManager();                 // 0x4071d0 (deleting), 0x407240
 	virtual void InitialiseObject();             // slot 4: 0x407250
 	virtual int UpdateObject(float p_time);    // VTable0x18: slot 6: 0x4082a0

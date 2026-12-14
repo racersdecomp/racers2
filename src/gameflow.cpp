@@ -722,10 +722,10 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		}
 
 		if (gpRaceData->m_adventureMode != 0) {
-			if (cGameManager::GetGameState() == tGSRace) {
+			if (gTheGameManager.m_gameState == tGSRace) {
 				((cGfG554474*) gTheGameManager.m_pRaceManager)->QuitRace(0);
 			}
-			else if (cGameManager::GetGameState() == tGSBonus) {
+			else if (gTheGameManager.m_gameState == tGSBonus) {
 				gTheGameManager.m_pBonusGameManager->QuitBonus(0);
 			}
 		}
@@ -745,13 +745,13 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		break;
 	case tMenuReturnExplore:
 		GfFoyer()->m_unk0xe8 = 1;
-		if (cGameManager::GetGameState() == tGSFoyer) {
+		if (gTheGameManager.m_gameState == tGSFoyer) {
 			GfFoyer()->QuitFoyer();
 		}
-		else if (cGameManager::GetGameState() == tGSRace) {
+		else if (gTheGameManager.m_gameState == tGSRace) {
 			((cGfG554474*) gTheGameManager.m_pRaceManager)->QuitRace(0);
 		}
-		else if (cGameManager::GetGameState() == tGSBonus) {
+		else if (gTheGameManager.m_gameState == tGSBonus) {
 			gTheGameManager.m_pBonusGameManager->QuitBonus(0);
 		}
 
@@ -774,7 +774,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 			gPauseMode.UnpauseGame(0);
 		}
 
-		eGameStateType mode = cGameManager::GetGameState();
+		eGameStateType mode = gTheGameManager.m_gameState;
 		if (gTheGameManager.m_pNetControl->m_mode != 3) {
 			ThatsItManGameOverManGameOver();
 		}

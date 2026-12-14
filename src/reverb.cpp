@@ -318,7 +318,7 @@ int cReverbAreaManager::FUN_0043d870(int p_index, Vector p_pos)
 // FUNCTION: LEGORACERS2 0x43d8d0
 int cReverbAreaManager::UpdateObject(float p_time)
 {
-	if (cGameManager::GetGameState() < tGSFoyer) {
+	if (gTheGameManager.m_gameState < tGSFoyer) {
 		return 0;
 	}
 

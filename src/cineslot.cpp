@@ -539,7 +539,7 @@ void cCinematicOperator::GetObjectBoundCameraPosition(Vector& p_out, float p_dt)
 	m_unk0xc0.m_x = p_dt * ((m_unk0xcc.m_x - m_unk0xc0.m_x) * m_unk0xd8) + m_unk0xc0.m_x;
 	m_unk0xc0.m_y = p_dt * ((m_unk0xcc.m_y - m_unk0xc0.m_y) * m_unk0xd8) + m_unk0xc0.m_y;
 	m_unk0xc0.m_z = p_dt * ((m_unk0xcc.m_z - m_unk0xc0.m_z) * m_unk0xd8) + m_unk0xc0.m_z;
-	if (cGameManager::GetGameState() != tGSBonus) {
+	if (gTheGameManager.m_gameState != tGSBonus) {
 		Vector t;
 		Vector side(m_unk0xdc.m_z, 0.0f, -v->m_x);
 		t.m_x = m_unk0xc0.m_z * v->m_x;

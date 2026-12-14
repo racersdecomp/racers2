@@ -1971,7 +1971,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		m_texts[0]->SetText(id, 0, 0);
 		int row;
-		if (cGameManager::GetGameState() != tGSSecondaries) {
+		if (gTheGameManager.m_gameState != tGSSecondaries) {
 			row = 7;
 		} else {
 			row = 8;

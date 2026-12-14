@@ -1017,7 +1017,7 @@ void cLegoMiniFig::ModeInitStanding()
 void cLegoMiniFig::ModeStanding(float p_time)
 {
 	PositionFigHead();
-	if (cGameManager::GetGameState() == tGSBonus) {
+	if (gTheGameManager.m_gameState == tGSBonus) {
 		int value = FUN_inline_MiniFigGame()->m_unk0xf8;
 		if (gpRaceData->m_worldID == tWorldSandyBay && m_unk0x5c == 0) {
 			if (value == 1 || value == 2) {
@@ -1031,14 +1031,14 @@ void cLegoMiniFig::ModeStanding(float p_time)
 void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 {
 	m_unk0x64->HeadOverride(0);
-	if (cGameManager::GetGameState() == tGSFoyer) {
+	if (gTheGameManager.m_gameState == tGSFoyer) {
 		Vector target;
 		if (gTheGameManager.m_pFoyerManager->GetTargetPos(target)) {
 			m_unk0x64->FUN_inline_SetHeadTarget(target);
 			m_unk0x64->HeadOverride(1);
 		}
 	}
-	else if (cGameManager::GetGameState() == tGSRace) {
+	else if (gTheGameManager.m_gameState == tGSRace) {
 		sCarLink* link = (sCarLink*) m_unk0x5c->m_unk0x120;
 		if (link) {
 			int index = link->m_unk0x14;

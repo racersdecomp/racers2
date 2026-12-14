@@ -144,7 +144,7 @@ void cAIController::StartSequenceInitiated()
 // FUNCTION: LEGORACERS2 0x453640
 int cAIController::UpdateObject(float p_time)
 {
-	if (cGameManager::GetGameState() == tGSFoyer) {
+	if (gTheGameManager.m_gameState == tGSFoyer) {
 		return 0;
 	}
 
@@ -205,7 +205,7 @@ int cAIController::UpdateObject(float p_time)
 	}
 
 	if (m_tick == 9) {
-		if (cGameManager::GetGameState() == tGSRace) {
+		if (gTheGameManager.m_gameState == tGSRace) {
 			CheckpointTest(m_unk0x2bc);
 		}
 
@@ -637,7 +637,7 @@ void cAIController::PinkMe()
 		rot = m_savedRot2;
 	}
 	else {
-		if (cGameManager::GetGameState() == tGSRace && m_supervisor->m_count > 0 && m_section != 0) {
+		if (gTheGameManager.m_gameState == tGSRace && m_supervisor->m_count > 0 && m_section != 0) {
 			sAIQuadRec* quad = &m_section->m_quads[m_quad];
 			pos = quad->m_pos;
 			pos.m_y = pos.m_y + 2.0f;
@@ -725,7 +725,7 @@ void cAIController::CheckpointTest(float p_time)
 // FUNCTION: LEGORACERS2 0x454b00
 void cAIController::FUN_00454b00()
 {
-	if (cGameManager::GetGameState() == tGSRace) {
+	if (gTheGameManager.m_gameState == tGSRace) {
 		cCheckPointSupervisor* race = ((sAIRaceView*) gTheGameManager.m_pRaceManager)->m_checkPoints;
 		if (race != 0) {
 			cCheckPointObjectInfo* progress = race->FUN_inline_Find(m_car);

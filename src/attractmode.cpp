@@ -71,7 +71,7 @@ int cDemoManager::StateCountdown(float p_dt)
 // FUNCTION: LEGORACERS2 0x406bb0
 int cDemoManager::StateActive(float p_dt)
 {
-	if (cGameManager::GetGameState() != tGSRace) {
+	if (gTheGameManager.m_gameState != tGSRace) {
 		return 0;
 	}
 

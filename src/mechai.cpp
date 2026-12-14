@@ -149,7 +149,7 @@ void cMechAIObject::StartSequenceInitiated()
 // FUNCTION: LEGORACERS2 0x459ad0
 int cMechAIObject::UpdateObject(float p_time)
 {
-	if (cGameManager::GetGameState() == tGSFoyer) {
+	if (gTheGameManager.m_gameState == tGSFoyer) {
 		return 0;
 	}
 
@@ -205,7 +205,7 @@ int cMechAIObject::UpdateObject(float p_time)
 	}
 
 	if (m_tick == 9) {
-		if (cGameManager::GetGameState() == tGSRace) {
+		if (gTheGameManager.m_gameState == tGSRace) {
 			CheckpointTest(m_unk0x2bc);
 		}
 
@@ -677,7 +677,7 @@ void cMechAIObject::PinkMe()
 		rot = m_savedRot2;
 	}
 	else {
-		if (cGameManager::GetGameState() == tGSRace && m_supervisor->m_count > 0 && m_section != 0) {
+		if (gTheGameManager.m_gameState == tGSRace && m_supervisor->m_count > 0 && m_section != 0) {
 			sAIQuadRec* quad = &m_section->m_quads[m_quad];
 			pos = quad->m_pos;
 			pos.m_y = pos.m_y + 10.0f;

@@ -145,7 +145,7 @@ void cEventList::InitialiseObject()
 			m_overlays[i]->GetControl().SetUpdateSleep(1);
 		}
 
-		if (gpRaceData->m_adventureMode != 0 || cGameManager::GetGameState() == tGSBonus) {
+		if (gpRaceData->m_adventureMode != 0 || gTheGameManager.m_gameState == tGSBonus) {
 			Build();
 		}
 

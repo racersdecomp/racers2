@@ -674,7 +674,7 @@ void cTextBox::SetTextSpeed(float p_speed)
 // FUNCTION: LEGORACERS2 0x438be0
 int cTextBox::CheckForDownPress()
 {
-	if (cGameManager::GetGameState() != tGSSecondaries) {
+	if (gTheGameManager.m_gameState != tGSSecondaries) {
 		for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			if (gpRaceData->m_racerData[i].m_controlType == 1) {
 				unsigned char* info = (unsigned char*) ((cLegoRacer*) gpRaceData->m_pRacer[i])->GetEdgeControlData(0);
