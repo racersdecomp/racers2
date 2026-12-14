@@ -597,3 +597,5 @@
 0x4409a0	cLegoCar::InitialiseObject	100	99.87%	w/sco19@769edec4 2026-12-13	data label: $S guard between gLegoWheelModelFileNames and WheelIniter	same instructions, only the static's address name differs
 0x446790	cLegoMechRacer::SetupFootsteps	100	effective match only (100%*, no longer exact)	w/sco19@769edec4 2026-12-13	G10 header count: class cCollisionSystem added in unk679e34.h (PS2 name for five free functions); 100 -> 100*	tie flip, same as earlier 0x446790 rows
 0x467de0	cCarBuilderManager::LoadWheelModels	100	96.97%	w/sco19@769edec4 2026-12-13	end-of-array compare names the guard $S110 instead of the static at 0x56e098	same instructions
+0x444a00	cLegoCar::CollisionCallBack	99.20	82.97	w/sco20 2026-12-13	inline budget: invented cGameManager::GetGameState() removed (its window was measured on this row only)	plan_1213b decision 2: accessor needs a window on two rows
+0x473250	cExplosionManager::Initialise	94.84	81.51	w/sco20 2026-12-13	inline budget: cObject::GetControl() adds a site in a pad row	accessor evidence 0x48bf10 / 0x487e20 / 0x47c090; R3 re-pads this row
