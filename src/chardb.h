@@ -31,34 +31,20 @@ struct sCharTexturePart {
 // Base name of a part file: no directory, no extension (0x44daa0).
 void GetSmallerName(char* p_out, const char* p_path);
 
-/// A list file name as the database stores it: plain data, no constructor (the original's inline
-// constructor of the Bodypart Manager, 0x407250, copies the names in without constructing them).
-// SIZE 0x80
-struct sCharDbName {
-	char m_name[0x80];
-};
-
-// Character database. The base is a cObject (0x58 bytes); the vtable starts at 0x52f584 (slot 4 is
-// the loader). The class name is a guess; the layout comes from the loader.
-// The object is constructed in 0x407250 as gamemgr.h cGmObj0x9c (which carries the VTABLE annotation);
-// the overrides live here so that slot 4 really is the loader (an object built with a plain cObject-derived
-// placeholder never loaded the lists, found by tools/rt.sh: torso arrays null -> crash in 0x44e060).
-// match-only: __declspec(novtable) (op66: the __forceinline is gone, plan 12-13 decision 3). The original stores the vptr once, AFTER
-// the eight name copies (0x407250): the copies are this constructor's (as the PS2 class has them) and the vptr
-// store is the derived gamemgr.h cGmObj0x9c's, so this class must not store one of its own; the constructor is
-// refused by the inline budget otherwise (nested share inside cGmObj0x9c's constructor, vc6_inlining.md). hdr5
-class __declspec(novtable) cBodypartManager : public cObject {
+// Character database (PS2 cBodypartManager, Minifig Bodyparts.cpp). The base is a cObject (0x58 bytes); slot 4 is
+// the loader. Its constructor is inline (PS2 has no out-of-line copy) and is expanded in 0x407250. The eight list
+// file names are separate members initialised in the init list: VC6 stores the vptr after the member initialisers
+// and before the body, which is where the original stores it (after the eight copies; op68 probe
+// build/scratch-op68/vp.cpp: body copies put the vptr first, one struct member gives one block copy).
+// SIZE 0x49c
+// VTABLE: LEGORACERS2 0x52f584
+class cBodypartManager : public cObject {
 public:
-	cBodypartManager(sObjectDesc* p_desc, const sFileName* p_files) : cObject(tGeneral, p_desc, 0)
+	cBodypartManager(sObjectDesc* p_desc, const sFileName* p_files)
+		: cObject(tGeneral, p_desc, 0), m_headsFile(p_files[0]), m_torsosFile(p_files[1]), m_legsFile(p_files[2]),
+		  m_facesFile(p_files[3]), m_alienHeadsFile(p_files[4]), m_alienTorsosFile(p_files[5]),
+		  m_ramaHeadsFile(p_files[6]), m_ramaTorsosFile(p_files[7])
 	{
-		*(sFileName*) &m_names[0] = p_files[0];
-		*(sFileName*) &m_names[1] = p_files[1];
-		*(sFileName*) &m_names[2] = p_files[2];
-		*(sFileName*) &m_names[3] = p_files[3];
-		*(sFileName*) &m_names[4] = p_files[4];
-		*(sFileName*) &m_names[5] = p_files[5];
-		*(sFileName*) &m_names[6] = p_files[6];
-		*(sFileName*) &m_names[7] = p_files[7];
 	}
 
 	void InitialiseObject(); // slot 4: 0x44cd00, load the eight lists
@@ -66,7 +52,9 @@ public:
 	int ReInitialisable() { return 0; }          // slot 5: 0x403910
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
 	int UpdateObject(float p_time) { return 0; } // slot 6: 0x4047a0
-	virtual int GetObjectSize();                  // slot 20: 0x407f30, the size (0x49c)
+	// PS2 multidef: emitted with the vtable in the Game Manager unit.
+	// FUNCTION: LEGORACERS2 0x407f30
+	virtual int GetObjectSize() { return sizeof(cBodypartManager); } // slot 20
 
 	const sFileName* GetHeadModelName(int p_index, int p_kind); // model record (an sCharModelPart): kind 1 alien, 2 Rama, else human
 	int GetTorsoTextureID(int p_index, int p_kind);             // torso texture
@@ -85,8 +73,14 @@ public:
 	void CacheAllTheThingsThatNeedCaching();                                   // load the textures of the last nine entries
 	void TrashAllTheThingsThatNeedTrashing();                                   // release them
 
-	sCharDbName m_names[8];           // 0x058 list file names, in the order head, torso, legs, face,
-	                                  //       alien head, alien torso, Rama head, Rama torso
+	sFileName m_headsFile;            // 0x058 list file names (UNSURE-NAME: field names from the list contents)
+	sFileName m_torsosFile;           // 0x0d8
+	sFileName m_legsFile;             // 0x158
+	sFileName m_facesFile;            // 0x1d8
+	sFileName m_alienHeadsFile;       // 0x258
+	sFileName m_alienTorsosFile;      // 0x2d8
+	sFileName m_ramaHeadsFile;        // 0x358
+	sFileName m_ramaTorsosFile;       // 0x3d8
 	int m_unk0x458;                   // 0x458 number of human heads
 	sCharModelPart* m_unk0x45c;       // 0x45c
 	int m_unk0x460;                   // 0x460 number of human torsos
