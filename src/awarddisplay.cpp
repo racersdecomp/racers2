@@ -22,7 +22,7 @@ cObjectFactory* g_unk0x541b64 = &g_awardDisplayFactory;
 // FUNCTION: LEGORACERS2 0x4391e0
 void cAwardDisplay::InitialiseObject()
 {
-	if (!(m_flags.GetMemAlloced())) {
+	if (!(GetControl().GetMemAlloced())) {
 		m_model1 = cModel::Read((const char*) &m_name1, 1, 0, 0);
 		m_model2 = cModel::Read((const char*) &m_name2, 1, 0, 0);
 	}

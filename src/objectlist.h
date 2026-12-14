@@ -58,6 +58,7 @@ struct cOcclusionLink {
 class cObject {
 public:
 	float GetRadius() const { return m_radius; } // op63: was a file-local copy in objectrender.cpp. UNSURE-NAME
+	cObjectControl& GetControl() { return m_flags; } // UNSURE-NAME: the flags word is reached through one inline site (R0, 0x48bf10 / 0x487e20)
 	static cObject* GetcObject(const String24& p_name, int p_unused, cLayerMask* p_mask); // 0x4a37f0 (PS2 cObject::GetcObject)
 	cObject(cTypeId p_type, sObjectDesc* p_desc, cAtomPhysics* p_unk0x54);
 	virtual ~cObject();

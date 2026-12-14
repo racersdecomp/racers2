@@ -76,7 +76,7 @@ float cCamera::GetTargetInterpolant() const
 // FUNCTION: LEGORACERS2 0x4ba160
 cCamera::~cCamera()
 {
-	if (!(m_flags.GetNeedsIniting())) {
+	if (!(GetControl().GetNeedsIniting())) {
 		cRenderer::Instance()->DeleteViewport(m_viewport);
 	}
 
@@ -88,7 +88,7 @@ cCamera::~cCamera()
 // FUNCTION: LEGORACERS2 0x4ba1c0
 void cCamera::InitialiseObject()
 {
-	if (!(m_flags.GetMemAlloced())) {
+	if (!(GetControl().GetMemAlloced())) {
 		if (!m_windowCoords.m_width) {
 			m_windowCoords.m_y = 0;
 			m_windowCoords.m_x = 0;

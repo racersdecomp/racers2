@@ -77,7 +77,7 @@ int cGoldenBrick::GetObjectSize()
 // FUNCTION: LEGORACERS2 0x43b550
 void cGoldenBrick::InitialiseObject()
 {
-	if (!(m_flags.GetMemAlloced())) {
+	if (!(GetControl().GetMemAlloced())) {
 		if (((cStoryManager*) gTheGameManager.m_pStoryManager)->RegisterGoldenBrick(this)) {
 			FUN_0043c140(1);
 

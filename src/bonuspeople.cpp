@@ -500,7 +500,7 @@ void cSandyBonusGame::PingThePassengerOutOfTheTaxi()
 
 	cCollisionSystem::EnableCollisions(person->cMobilePhysics::GetCollisionObject());
 
-	person->m_flags.SetPhysicsSleep(0);
+	person->GetControl().SetPhysicsSleep(0);
 
 	cMobilePhysics* body = person->FUN_inline_MobileBody();
 

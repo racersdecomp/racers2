@@ -472,7 +472,7 @@ void cMechAIObject::Recovering()
 // FUNCTION: LEGORACERS2 0x45a740
 void cMechAIObject::ExaminePerception()
 {
-	if ((unsigned char) m_car->m_flags.GetAIData() == 3 && m_nearCount != 0) {
+	if ((unsigned char) m_car->GetControl().GetAIData() == 3 && m_nearCount != 0) {
 		if (m_nearCount > 1) {
 			int swapped;
 			do {
@@ -494,7 +494,7 @@ void cMechAIObject::ExaminePerception()
 			int i = 0;
 			while (i < m_nearCount) {
 				cAtomPhysics* body = m_near[i].m_body;
-				char cls = (char) body->m_owner->m_flags.GetAIData();
+				char cls = (char) body->m_owner->GetControl().GetAIData();
 				m_target = body;
 				if (cls == g_unk0x532254[k]) {
 					switch (cls) {

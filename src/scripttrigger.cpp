@@ -23,16 +23,16 @@ cScriptTrigger::cScriptTrigger(sScriptTriggerDesc* p_desc)
 	  m_name1(p_desc->m_name1), m_name2(p_desc->m_name2), m_active(0), m_state(tTriggerStateWaiting), m_unk0x178(p_desc->m_unk0x144),
 	  m_unk0x17c(0)
 {
-	sFlagBits* flags = (sFlagBits*) &m_flags;
+	sFlagBits* flags = (sFlagBits*) &GetControl();
 	unsigned int off = 0;
 	if (flags->m_bit3 != off) {
 		flags->m_bit3 = off;
 		if (!flags->m_bit3) {
-			m_flags.NoRenderInterp = 1;
+			GetControl().NoRenderInterp = 1;
 		}
 	}
 
-	m_flags.SetPhysicsSleep(1);
+	GetControl().SetPhysicsSleep(1);
 
 	if (m_radiusSq < 0.1f) {
 		m_unk0x178 = 0;
@@ -47,7 +47,7 @@ cScriptTrigger::cScriptTrigger(sScriptTriggerDesc* p_desc)
 // FUNCTION: LEGORACERS2 0x47e9d0
 void cScriptTrigger::InitialiseObject()
 {
-	if (!(m_flags.GetMemAlloced())) {
+	if (!(GetControl().GetMemAlloced())) {
 		m_cutscene1 = cEventList::Create(m_name1);
 		if (!m_cutscene1->HasValidTriggerObject()) {
 			m_unk0x178 = 0;
@@ -57,14 +57,14 @@ void cScriptTrigger::InitialiseObject()
 	}
 
 	cObject::InitialiseObject();
-	m_flags.SetPhysicsSleep(1);
+	GetControl().SetPhysicsSleep(1);
 
-	sFlagBits* flags = (sFlagBits*) &m_flags;
+	sFlagBits* flags = (sFlagBits*) &GetControl();
 	unsigned int off = 0;
 	if (flags->m_bit3 != off) {
 		flags->m_bit3 = off;
 		if (!flags->m_bit3) {
-			m_flags.NoRenderInterp = 1;
+			GetControl().NoRenderInterp = 1;
 		}
 	}
 
@@ -183,7 +183,7 @@ void cScriptTrigger::Render()
 {
 	if (m_unk0x17c != 0) {
 		cTriggerManager* marker = cTriggerManager::Instance();
-		sFlagBits* flags = (sFlagBits*) &marker->m_flags;
+		sFlagBits* flags = (sFlagBits*) &marker->GetControl();
 		if ((flags->m_bit3 | flags->m_bit4) == 0) {
 			cObject* object = (cObject*) m_cutscene1->GetTriggerObject();
 			Vector pos = *object->m_pPhysicsObject->GetPos();

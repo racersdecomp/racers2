@@ -59,10 +59,10 @@ void cLegoBrickObject::ShutDownObject()
 int cLegoBrickObject::UpdateObject(float p_time)
 {
 	if (m_state & 0x80) {
-		m_flags.SetRenderSleep(1);
+		GetControl().SetRenderSleep(1);
 	}
 	else {
-		m_flags.SetRenderSleep(0);
+		GetControl().SetRenderSleep(0);
 	}
 
 	if (m_state & 0x100) {
@@ -157,18 +157,16 @@ void cLegoBrickObject::Activate()
 {
 	m_unk0xdc = 0;
 	m_state |= 0x30;
-	m_flags.SetRenderSleep(0);
-	if (m_flags.UpdateSleep) {
-		m_flags.UpdateSleep = 0;
-	}
+	GetControl().SetRenderSleep(0);
+	GetControl().SetUpdateSleep(0);
 }
 
 // FUNCTION: LEGORACERS2 0x403d50
 void cLegoBrickObject::Deactivate()
 {
 	m_state &= ~0x10;
-	m_flags.SetRenderSleep(1);
-	m_flags.SetUpdateSleep(1);
+	GetControl().SetRenderSleep(1);
+	GetControl().SetUpdateSleep(1);
 	DeselectBrick();
 }
 
@@ -183,10 +181,10 @@ void cLegoBrickObject::DeselectBrick()
 {
 	m_state &= ~0x20;
 	if (m_state & 0x10) {
-		m_flags.SetRenderSleep(0);
+		GetControl().SetRenderSleep(0);
 	}
 	else {
-		m_flags.SetRenderSleep(1);
+		GetControl().SetRenderSleep(1);
 	}
 }
 

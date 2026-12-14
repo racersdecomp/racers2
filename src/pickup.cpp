@@ -35,7 +35,7 @@ void cLegoWeapon::InitialiseObject()
 	cGeneralMobile::InitialiseObject();
 	m_state = 0;
 	m_unk0x190 = 0;
-	m_flags.SetUpdateSleep(1);
+	GetControl().SetUpdateSleep(1);
 
 	SleepWeaponCollision();
 }
@@ -80,7 +80,7 @@ void cLegoWeapon::ActivateWeapon(cLegoRacer* p_a)
 	m_timer = g_unk0x533498;
 	m_unk0x190 = (cLegoRacer*) p_a;
 	gTheGameManager.m_pWeaponsManager->WeaponIsActive(this, (cObject*) p_a);
-	m_flags.SetUpdateSleep(0);
+	GetControl().SetUpdateSleep(0);
 }
 
 // FUNCTION: LEGORACERS2 0x4814f0
@@ -94,7 +94,7 @@ void cLegoWeapon::DeactivateWeapon()
 {
 	m_state = 0;
 	gTheGameManager.m_pWeaponsManager->WeaponIsInactive(this, (cLegoRacer*) m_unk0x190);
-	m_flags.SetUpdateSleep(1);
+	GetControl().SetUpdateSleep(1);
 
 	SleepWeaponCollision();
 }

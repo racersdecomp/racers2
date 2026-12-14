@@ -44,19 +44,19 @@ void cObjectList::MoveAllObjects(float p_time)
 	int i;
 	for (i = 0; i < NumPhysicalObjects; i++) {
 		cObject* object = MainpPhysicalList[i];
-		if (!FUN_inline_ObjectFrozen(&object->m_flags)) {
+		if (!FUN_inline_ObjectFrozen(&object->GetControl())) {
 			cMobilePhysics* body = (cMobilePhysics*) object->m_pPhysicsObject;
 			if (body && body->IsMobile(0)) {
 				if (body->m_delayedSleep) {
-					cObjectControl* flags = &body->m_owner->m_flags;
+					cObjectControl* flags = &body->m_owner->GetControl();
 					flags->SetPhysicsSleep(1);
 					body->m_delayedSleep = 0;
 				}
-				if (FUN_inline_ObjectFrozen(&object->m_flags)) {
+				if (FUN_inline_ObjectFrozen(&object->GetControl())) {
 					continue;
 				}
 				if (body->m_delayedWakeup) {
-					cObjectControl* flags = &body->m_owner->m_flags;
+					cObjectControl* flags = &body->m_owner->GetControl();
 					flags->SetPhysicsSleep(0);
 					body->m_delayedWakeup = 0;
 				}
@@ -70,7 +70,7 @@ void cObjectList::MoveAllObjects(float p_time)
 		if (object->GetSpecialType() == 1) {
 			break;
 		}
-		if (!FUN_inline_ObjectFrozen(&object->m_flags)) {
+		if (!FUN_inline_ObjectFrozen(&object->GetControl())) {
 			object->UpdatePhysics();
 		}
 	}
@@ -83,7 +83,7 @@ void cObjectList::MoveAllObjects(float p_time)
 			if (object->GetSpecialType() != 1) {
 				break;
 			}
-			if (!FUN_inline_ObjectFrozen(&object->m_flags)) {
+			if (!FUN_inline_ObjectFrozen(&object->GetControl())) {
 				object->UpdatePhysics();
 			}
 		}
@@ -92,7 +92,7 @@ void cObjectList::MoveAllObjects(float p_time)
 
 	for (; i >= 0; i--) {
 		cObject* object = MainpPhysicalList[i];
-		if (!FUN_inline_ObjectFrozen(&object->m_flags)) {
+		if (!FUN_inline_ObjectFrozen(&object->GetControl())) {
 			object->UpdatePhysics();
 		}
 	}
@@ -123,7 +123,7 @@ void cObject::UpdateCollObjectPosition()
 	if (unk->m_unk0x0c.m_bit0) {
 		handle = -2;
 	}
-	else if (unk->IsMobile(0) && FUN_inline_ObjectFrozen(&unk->m_owner->m_flags)) {
+	else if (unk->IsMobile(0) && FUN_inline_ObjectFrozen(&unk->m_owner->GetControl())) {
 		handle = -1;
 	}
 	else {
@@ -275,8 +275,8 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 					a->m_l.m_z = bodyA.m_unk0x20.m_z + a->m_l.m_z;
 					a->UpdateVelAndw();
 
-					a->m_owner->m_flags.SetPhysicsSleep(0);
-					b->m_owner->m_flags.SetPhysicsSleep(0);
+					a->m_owner->GetControl().SetPhysicsSleep(0);
+					b->m_owner->GetControl().SetPhysicsSleep(0);
 				}
 			}
 		}

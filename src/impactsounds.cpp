@@ -23,7 +23,7 @@ cCollisionSFXManager::cCollisionSFXManager(sInitCObject* p_desc) : cObject(tGene
 // FUNCTION: LEGORACERS2 0x43ca10
 void cCollisionSFXManager::InitialiseObject()
 {
-	if (!(m_flags.GetMemAlloced())) {
+	if (!(GetControl().GetMemAlloced())) {
 		m_count = 14;
 		cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 

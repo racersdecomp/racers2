@@ -611,22 +611,22 @@ void cFoyerManager::SetBossGate()
 		cObject* barrier2 = cObject::GetcObject(String24("boss_barrier2"), 0, 0);
 		if (save->m_raceBits.IsTrackUnlocked(gpRaceData->m_worldID, 5)) {
 			if (barrier) {
-				barrier->m_flags.SetRenderSleep(1);
+				barrier->GetControl().SetRenderSleep(1);
 				cCollisionSystem::DisableCollisions((cCollisionObject*) barrier->m_pPhysicsObject->GetCollisionObject());
 			}
 
 			if (barrier2) {
-				barrier2->m_flags.SetRenderSleep(0);
+				barrier2->GetControl().SetRenderSleep(0);
 				cCollisionSystem::EnableCollisions(barrier2->m_pPhysicsObject->GetCollisionObject());
 			}
 		} else {
 			if (barrier2) {
-				barrier2->m_flags.SetRenderSleep(1);
+				barrier2->GetControl().SetRenderSleep(1);
 				cCollisionSystem::DisableCollisions((cCollisionObject*) barrier2->m_pPhysicsObject->GetCollisionObject());
 			}
 
 			if (barrier) {
-				barrier->m_flags.SetRenderSleep(0);
+				barrier->GetControl().SetRenderSleep(0);
 				cCollisionSystem::EnableCollisions(barrier->m_pPhysicsObject->GetCollisionObject());
 			}
 		}
@@ -659,7 +659,7 @@ void cFoyerManager::SetChallengePositions(int p_state)
 		}
 
 		unsigned int hidden = entry[i * 2 + 1] == 0;
-		challenge->m_flags.SetUpdateSleep(hidden);
+		challenge->GetControl().SetUpdateSleep(hidden);
 	}
 
 	if (p_state == 1) {

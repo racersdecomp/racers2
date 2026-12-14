@@ -34,7 +34,7 @@ cThrusterMobile::~cThrusterMobile()
 // FUNCTION: LEGORACERS2 0x451d80
 void cThrusterMobile::InitialiseObject()
 {
-	if (!(m_flags.GetMemAlloced())) {
+	if (!(GetControl().GetMemAlloced())) {
 		sSteamPointDesc desc;
 		*(unsigned int*) desc.m_color = m_unk0x190;
 		desc.m_unk0x68 = 1.0f;
@@ -54,7 +54,7 @@ void cThrusterMobile::InitialiseObject()
 	}
 
 	cGeneralMobile::InitialiseObject();
-	m_flags.SetAIData(1);
+	GetControl().SetAIData(1);
 	if (m_unk0x180 == 0) {
 		m_unk0x180 = 1;
 		sFlareDesc flare;

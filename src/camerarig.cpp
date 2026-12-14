@@ -73,11 +73,11 @@ void cScriptActor::Initialise()
 	cSplineSkeleton* camera = new cSplineSkeleton((sSplineSkeletonDesc*) &desc);
 	m_camera = (cUnk0x4d62b0*) camera;
 	camera->InitialiseObject();
-	camera->m_flags.SetNoAutoDelete(1);
+	camera->GetControl().SetNoAutoDelete(1);
 	// Through a pointer to the field: the original reloads m_flags after this store (may-alias edge).
 	unsigned int* state = &((cUnk0x4d62b0*) camera)->m_unk0x9c;
 	*state &= ~2;
-	camera->m_flags.SetUpdateSleep(1);
+	camera->GetControl().SetUpdateSleep(1);
 
 	if (m_mode) {
 		m_owner = (cSkeleton*) cActorFactory::Instance()->NewActor(m_mode);

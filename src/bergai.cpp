@@ -48,10 +48,10 @@ cLegoBergRacer::cLegoBergRacer(sObjectDesc* p_desc) : cLegoRacer(p_desc)
 void cLegoBergRacer::InitialiseObject()
 {
 	int created = 0;
-	if (!(m_flags.GetMemAlloced())) {
+	if (!(GetControl().GetMemAlloced())) {
 		created = 1;
 		m_body = new cBergBody((sSkeletonDesc*) &BergInitSkel);
-		m_body->m_flags.SetNoAutoDelete(1);
+		m_body->GetControl().SetNoAutoDelete(1);
 		m_body->m_ai = this;
 		SetupFootsteps();
 	}
@@ -65,7 +65,7 @@ void cLegoBergRacer::InitialiseObject()
 		model->m_shadow->SetNoOffset();
 	}
 	*(int*) ((char*) m_body + 0xf4) = m_unk0x60;
-	cObjectControl* flags = &m_body->m_flags;
+	cObjectControl* flags = &m_body->GetControl();
 	flags->SetAIData(6);
 	cCollisionSystem::EnableCollisions(m_body->GetCollisionObject());
 	{

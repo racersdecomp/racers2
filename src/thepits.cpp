@@ -30,7 +30,7 @@ cThePits::~cThePits()
 void cThePits::InitialiseObject()
 {
 	cGeneralStatic::InitialiseObject();
-	m_flags.SetRenderSleep(1);
+	GetControl().SetRenderSleep(1);
 }
 
 // FUNCTION: LEGORACERS2 0x451be0

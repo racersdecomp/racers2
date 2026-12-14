@@ -34,7 +34,7 @@ void cCarDisplay::Initialise()
 			cGeneralStatic* object = new cGeneralStatic(9, (sObjectDesc*) &desc);
 			m_objs[wheel][corner] = object;
 			object->InitialiseObject();
-			m_objs[wheel][corner]->m_flags.SetNoAutoDelete(1);
+			m_objs[wheel][corner]->GetControl().SetNoAutoDelete(1);
 		}
 	}
 }
@@ -114,7 +114,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, const Vector& p_pos, const Qua
 	sCarBuilderEntry* info = &WheelData[chassis];
 	for (i = 9; i != 0; i--) {
 		for (int j = 4; j != 0; j--, wheel++) {
-			(*wheel)->m_flags.SetRenderSleep(1);
+			(*wheel)->GetControl().SetRenderSleep(1);
 		}
 	}
 
@@ -183,7 +183,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, const Vector& p_pos, const Qua
 			else {
 				pegBase->SetRot(flipped);
 			}
-			peg->m_flags.SetRenderSleep(0);
+			peg->GetControl().SetRenderSleep(0);
 		}
 	}
 }
@@ -196,7 +196,7 @@ void cCarDisplay::DestroyCar()
 	cObject** wheel = &m_objs[0][0];
 	for (i = 9; i != 0; i--) {
 		for (j = 4; j != 0; j--, wheel++) {
-			(*wheel)->m_flags.SetRenderSleep(1);
+			(*wheel)->GetControl().SetRenderSleep(1);
 		}
 	}
 

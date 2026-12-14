@@ -27,8 +27,8 @@ cEffectsManager::~cEffectsManager()
 // FUNCTION: LEGORACERS2 0x470ce0
 void cEffectsManager::InitialiseObject()
 {
-	if (!(m_flags.GetMemAlloced())) {
-		if (gParticleManager.m_flags.GetNeedsIniting()) {
+	if (!(GetControl().GetMemAlloced())) {
+		if (gParticleManager.GetControl().GetNeedsIniting()) {
 			gParticleManager.InitialiseObject();
 		}
 

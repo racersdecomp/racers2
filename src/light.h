@@ -149,13 +149,13 @@ public:
 	// FUNCTION: LEGORACERS2 0x4ffd60
 	virtual void InitialiseObject()
 	{
-		if (!(m_flags.GetMemAlloced())) {
+		if (!(GetControl().GetMemAlloced())) {
 			CreateLight();
 		}
 
 		cObject::InitialiseObject();
 		SetLightInfo();
-		SwitchLight(!(m_flags.GetRenderSleep() | m_flags.EditorSleepAll));
+		SwitchLight(!(GetControl().GetRenderSleep() | GetControl().EditorSleepAll));
 	}
 
 	Vector m_position;   // 0x94

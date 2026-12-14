@@ -267,7 +267,7 @@ int cMobilePhysics::StandardPreparePhysics()
 void cMobilePhysics::FUN_004a6710()
 {
 	if ((m_unk0x0c & 2) && m_vel.GetLengthSquared() < 0.01f && m_w.GetLengthSquared() < 0.5f) {
-		cObjectControl& flags = m_owner->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+		cObjectControl& flags = m_owner->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.SetPhysicsSleep(1);
 	}
 	m_unk0x0c &= ~2;
@@ -282,7 +282,7 @@ int cMobilePhysics::StandardUpdatePhysics()
 		return AttachedUpdatePhysics();
 	}
 	FUN_004a6710();
-	cObjectControl& ownerFlags = m_owner->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cObjectControl& ownerFlags = m_owner->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	if (ownerFlags.EditorSleepAll | ownerFlags.GetPhysicsSleep()) {
 		return 0;
 	}

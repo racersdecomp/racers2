@@ -124,11 +124,11 @@ void cObjectList::MoveRenderObjectsToSubFrame(float p_dt)
 		cObject* object = *list;
 		cAtomPhysics* phys = object->m_pPhysicsObject;
 
-		if (phys && !(object->m_flags.EditorSleepAll | object->m_flags.GetRenderSleep())) {
+		if (phys && !(object->GetControl().EditorSleepAll | object->GetControl().GetRenderSleep())) {
 			phys->GetOldPQ(&pos, &rot);
 
-			if (object->m_flags.GetNoRenderInterp()) {
-				object->m_flags.SetNoRenderInterp(0);
+			if (object->GetControl().GetNoRenderInterp()) {
+				object->GetControl().SetNoRenderInterp(0);
 
 				object->StoreSubFrameState(*phys->GetPos(), *phys->GetRot());
 				phys->StoreOldPQ();
@@ -215,7 +215,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 			}
 
 			cCamera* camera = (cCamera*) object;
-			if (camera->m_cameraIsActive == 0 || camera->m_flags.NeedsIniting) {
+			if (camera->m_cameraIsActive == 0 || camera->GetControl().NeedsIniting) {
 				continue;
 			}
 
@@ -252,7 +252,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 					cObject* firstObject;
 					for (; drawn < count; drawn++) {
 						firstObject = MainpObjectList[drawn];
-						if (!(firstObject->m_flags.EditorSleepAll | firstObject->m_flags.GetRenderSleep()) && firstObject->m_pRenderObject != 0) {
+						if (!(firstObject->GetControl().EditorSleepAll | firstObject->GetControl().GetRenderSleep()) && firstObject->m_pRenderObject != 0) {
 							break;
 						}
 					}
@@ -279,7 +279,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 				end = &MainpObjectList[count];
 				do {
 					cObject* drawable = *list;
-					if (!(drawable->m_flags.EditorSleepAll | drawable->m_flags.GetRenderSleep())) {
+					if (!(drawable->GetControl().EditorSleepAll | drawable->GetControl().GetRenderSleep())) {
 						drawable->Render();
 					}
 
@@ -349,7 +349,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 			}
 
 			cCamera* camera = (cCamera*) object;
-			if (camera->m_cameraIsActive != 0 && !camera->m_flags.NeedsIniting) {
+			if (camera->m_cameraIsActive != 0 && !camera->GetControl().NeedsIniting) {
 				camera->Use();
 				if (camera->m_viewOverlaysType != -1) {
 					g_overlayManager.RenderOverlay(1);
@@ -388,7 +388,7 @@ int cObjectList::GetNumWorldCameras()
 			break;
 		}
 
-		if (!(object->m_flags.GetNeedsIniting()) && ((cCamera*) object)->m_bViewObjects) {
+		if (!(object->GetControl().GetNeedsIniting()) && ((cCamera*) object)->m_bViewObjects) {
 			n++;
 		}
 	}
@@ -411,7 +411,7 @@ cObject* cObjectList::GetWorldCamera(int p_index)
 			break;
 		}
 
-		if (!(object->m_flags.GetNeedsIniting()) && ((cCamera*) object)->m_bViewObjects) {
+		if (!(object->GetControl().GetNeedsIniting()) && ((cCamera*) object)->m_bViewObjects) {
 			if (n == p_index) {
 				return object;
 			}

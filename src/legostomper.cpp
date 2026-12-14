@@ -48,7 +48,7 @@ int cLegoStomperMech::GetObjectSize()
 void cLegoStomperMech::InitialiseObject()
 {
 	int created = 0;
-	if (!(m_flags.GetMemAlloced())) {
+	if (!(GetControl().GetMemAlloced())) {
 		created = 1;
 		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 

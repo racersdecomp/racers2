@@ -132,7 +132,7 @@ cLapTimerManager::cLapTimerManager(sInitCObject* p_desc) : cObject(tGeneral, (sO
 // FUNCTION: LEGORACERS2 0x4c1a60
 void cLapTimerManager::InitialiseObject()
 {
-	if (!m_flags.GetMemAlloced()) {
+	if (!GetControl().GetMemAlloced()) {
 		char name[16];
 		m_pool = (float*) cMemorySystem::GetMemorySys()->GetMemory(0x1e0, "LapTimesMemStore");
 
@@ -145,7 +145,7 @@ void cLapTimerManager::InitialiseObject()
 			sprintf(name, "Lap Timer %d", i);
 			desc.m_header.m_name = String24(name);
 			m_timers[i] = new cLapTimer((sObjectDesc*) &desc);
-			m_timers[i]->m_flags.SetNoAutoDelete(1);
+			m_timers[i]->GetControl().SetNoAutoDelete(1);
 		}
 	}
 
@@ -181,7 +181,7 @@ cLapTimer* cLapTimerManager::GetLapTimer(int p_maxLaps, int p_maxBest)
 	int i = 0;
 	for (; i < 8; i++, p++) {
 		cLapTimer* timer = *p;
-		if (timer->m_flags.EditorSleepAll | timer->m_flags.GetUpdateSleep()) {
+		if (timer->GetControl().EditorSleepAll | timer->GetControl().GetUpdateSleep()) {
 			RequestLapTimesMemStore(timer, p_maxLaps, p_maxBest);
 			timer->m_total.m_frac = 0;
 			timer->m_total.m_sec = 0;
@@ -189,7 +189,7 @@ cLapTimer* cLapTimerManager::GetLapTimer(int p_maxLaps, int p_maxBest)
 			timer->m_lap.m_sec = 0;
 			timer->m_numBest = 0;
 			timer->m_numLaps = 0;
-			timer->m_flags.SetUpdateSleep(0);
+			timer->GetControl().SetUpdateSleep(0);
 			return timer;
 		}
 	}

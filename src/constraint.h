@@ -24,7 +24,7 @@ public:
 	// Bits 1 and 4 of the owner's flags: the body is frozen (not integrated).
 	bool FUN_inline_IsFrozen()
 	{
-		cObjectControl& flags = m_owner->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+		cObjectControl& flags = m_owner->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		return flags.EditorSleepAll | flags.GetPhysicsSleep();
 	}
 

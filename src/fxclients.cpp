@@ -512,14 +512,14 @@ void cExplosionSmokingDebris::Reinitialise()
 		m_nodes[i] = 0;
 	}
 
-	cObjectControl* flags = &m_host->m_flags;
+	cObjectControl* flags = &m_host->GetControl();
 	flags->SetNeedsIniting(1);
 
 	m_host->InitialiseObject();
 	cBoulderObject* host = m_host;
 	host->m_unk0x180 = 0;
 	host->m_unk0x184 = 0;
-	flags = &m_host->m_flags;
+	flags = &m_host->GetControl();
 	flags->SetNoAutoDelete(1);
 	ToggleDebrisObject(0);
 }
@@ -852,9 +852,9 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 	cBoulderObject* host = m_host;
 	cCollisionObject* id = host->GetCollisionObject();
 	if (p_on == 1) {
-		host->m_flags.SetRenderSleep(0);
-		m_host->m_flags.SetUpdateSleep(0);
-		m_host->m_flags.SetPhysicsSleep(0);
+		host->GetControl().SetRenderSleep(0);
+		m_host->GetControl().SetUpdateSleep(0);
+		m_host->GetControl().SetPhysicsSleep(0);
 
 		cCollisionSystem::EnableCollisions(id);
 		host = m_host;
@@ -863,9 +863,9 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 		return;
 	}
 
-	host->m_flags.SetRenderSleep(1);
-	m_host->m_flags.SetUpdateSleep(1);
-	m_host->m_flags.SetPhysicsSleep(1);
+	host->GetControl().SetRenderSleep(1);
+	m_host->GetControl().SetUpdateSleep(1);
+	m_host->GetControl().SetPhysicsSleep(1);
 
 	cCollisionSystem::DisableCollisions(id);
 }

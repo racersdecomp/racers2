@@ -68,7 +68,7 @@ cWeaponStealth::~cWeaponStealth()
 // FUNCTION: LEGORACERS2 0x48dbf0
 void cWeaponStealth::InitialiseObject()
 {
-	if (!(m_flags.GetMemAlloced())) {
+	if (!(GetControl().GetMemAlloced())) {
 		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 		String24 loopName("Stealth Loop");
 		String24 stealName("Stealth Steal");
@@ -90,9 +90,9 @@ void cWeaponStealth::InitialiseObject()
 		m_unk0x1ac->StopSound();
 	}
 	cWeapon::InitialiseObject();
-	m_flags.SetRenderSleep(1);
-	m_flags.SetUpdateSleep(1);
-	m_flags.SetPhysicsSleep(1);
+	GetControl().SetRenderSleep(1);
+	GetControl().SetUpdateSleep(1);
+	GetControl().SetPhysicsSleep(1);
 }
 
 // FUNCTION: LEGORACERS2 0x48dfe0
@@ -128,8 +128,8 @@ void cWeaponStealth::UseWeapon()
 // FUNCTION: LEGORACERS2 0x48e090
 void cWeaponStealth::DeactivateWeapon()
 {
-	m_flags.SetRenderSleep(1);
-	m_flags.SetPhysicsSleep(1);
+	GetControl().SetRenderSleep(1);
+	GetControl().SetPhysicsSleep(1);
 	cWeapon::DeactivateWeapon();
 	if (m_unk0x190) {
 		m_unk0x190->m_unk0x70 = 0;

@@ -83,7 +83,7 @@ inline cRenderTerrain::cRenderTerrain(cObject* p_owner, const char* p_name)
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::InitialiseObject()
 {
-	if (!m_flags.GetMemAlloced()) {
+	if (!GetControl().GetMemAlloced()) {
 		sFileName path;
 		char name[0x80];
 		m_pRenderObject = new cRenderTerrain(this, g_emptyName);
@@ -321,7 +321,7 @@ void cTerrain2::InitialiseObject()
 void cTerrain2::ShutDownObject()
 {
 	cObject::ShutDownObject();
-	if (!m_flags.GetNeedsIniting()) {
+	if (!GetControl().GetNeedsIniting()) {
 		gpRenderer->RemoveTerrainFromShadowList(this);
 		sTerrainFreed* shell = m_unk0x4a84;
 		if (shell != 0) {

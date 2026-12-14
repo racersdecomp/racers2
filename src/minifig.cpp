@@ -102,7 +102,7 @@ void cLegoMiniFig::InitialiseObject()
 {
 	cBodypartManager* db = gTheGameManager.m_pBodypartManager;
 	int created = 0;
-	if (!(m_flags.GetMemAlloced())) {
+	if (!(GetControl().GetMemAlloced())) {
 		created = 1;
 		if (m_unk0x5c) {
 			int idx = m_unk0x5c->m_unk0x58;
@@ -136,11 +136,11 @@ void cLegoMiniFig::InitialiseObject()
 
 		desc->m_name = *(String24*) &m_unk0xa4;
 		m_unk0x64 = new cLegoSkeleton(desc);
-		m_unk0x64->m_flags.SetNoAutoDelete(1);
+		m_unk0x64->GetControl().SetNoAutoDelete(1);
 		sFileName model = *db->GetHeadModelName(m_unk0x84, m_unk0x80);
 		MyInitHeadGM.m_model = model;
 		m_unk0x68 = (cLegoSkeleton*) new cUnk0x5308d0(8, (sGeneralMobileDesc*) &MyInitHeadGM);
-		m_unk0x68->m_flags.SetNoAutoDelete(1);
+		m_unk0x68->GetControl().SetNoAutoDelete(1);
 		m_unk0x64->FUN_004c2770(70.0f);
 		m_unk0xd8 = -1;
 		m_unk0xdc = -1;
@@ -168,7 +168,7 @@ void cLegoMiniFig::InitialiseObject()
 	}
 
 	cObject::InitialiseObject();
-	cObjectControl& flags = m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cObjectControl& flags = GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags.SetAIData(6);
 	m_unk0x94 = 0;
 	m_unk0x6c = 0;
@@ -413,14 +413,14 @@ void cLegoMiniFig::ChangeMiniFigMode(int p_state)
 {
 	if (p_state == 5) {
 		m_unk0x64->SetSkeletonDisplayOff(1);
-		m_unk0x68->m_flags.SetRenderSleep(1);
+		m_unk0x68->GetControl().SetRenderSleep(1);
 
 		cAtomPhysics* body = m_unk0x64->FUN_inline_Body();
 		body->m_unk0x0cBits.m_bit0 = 0;
 	}
 	else {
 		m_unk0x64->SetSkeletonDisplayOff(0);
-		m_unk0x68->m_flags.SetRenderSleep(0);
+		m_unk0x68->GetControl().SetRenderSleep(0);
 
 		cAtomPhysics* body = m_unk0x64->FUN_inline_Body();
 		body->m_unk0x0cBits.m_bit0 = 0;

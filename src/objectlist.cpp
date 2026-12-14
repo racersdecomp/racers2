@@ -76,12 +76,12 @@ cObject::cObject(cTypeId p_type, sObjectDesc* p_desc, cAtomPhysics* p_unk0x54)
 	if (p_desc) {
 		m_desc = p_desc;
 		p_desc->m_flags.FlipEditorSleepAll();
-		m_flags = p_desc->m_flags;
+		GetControl() = p_desc->m_flags;
 		m_name = p_desc->m_name;
 		m_parentName = p_desc->m_parentName;
 	}
 
-	m_flags.SetNeedsIniting(1);
+	GetControl().SetNeedsIniting(1);
 
 	cObjectList::GetpObjList()->AddObjectToList(this);
 }
@@ -105,12 +105,12 @@ void cObject::InitialiseObject()
 	ObjectsNeedOccluding = 1;
 
 	int first = 1;
-	if (m_flags.GetMemAlloced() == 1) {
-		m_flags = m_savedFlags;
+	if (GetControl().GetMemAlloced() == 1) {
+		GetControl() = m_savedFlags;
 		first = 0;
 	}
 	else {
-		m_savedFlags = m_flags;
+		m_savedFlags = GetControl();
 	}
 
 	if (m_pPhysicsObject) {
@@ -137,8 +137,8 @@ void cObject::InitialiseObject()
 		LinkToParent(parent, 0);
 	}
 
-	m_flags.MemAlloced = 1;
-	m_flags.SetNeedsIniting(0);
+	GetControl().MemAlloced = 1;
+	GetControl().SetNeedsIniting(0);
 }
 
 // FUNCTION: LEGORACERS2 0x4a2fe0
@@ -387,7 +387,7 @@ void cObjectList::InitialiseAllObjects()
 
 	for (unsigned int i = 0; i < NumOfWorldObjects; i++) {
 		cObject* object = MainpObjectList[i];
-		if (object->m_flags.GetNeedsIniting()) {
+		if (object->GetControl().GetNeedsIniting()) {
 			cApplication::GetApp()->DisplayStatus(&object->m_name);
 			object->InitialiseObject();
 		}
@@ -411,7 +411,7 @@ void cObjectList::ReInitialiseAllObjects()
 	for (i = 0; i < NumOfWorldObjects; i++) {
 		cObject* object = MainpObjectList[i];
 		if (object->ReInitialisable()) {
-			cObjectControl& flags = object->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+			cObjectControl& flags = object->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 			int ok = 1;
 			if (flags.GetNeedsIniting()) {
 				ok = 0;
@@ -420,14 +420,14 @@ void cObjectList::ReInitialiseAllObjects()
 				ok = 0;
 			}
 			if (!(flags.GetNoAutoDelete()) && ok) {
-				object->m_flags.SetNeedsIniting(1);
+				object->GetControl().SetNeedsIniting(1);
 			}
 		}
 	}
 
 	for (i = 0; i < NumOfWorldObjects; i++) {
 		cObject* object = MainpObjectList[i];
-		if ((object->m_flags.GetNeedsIniting()) && object->ReInitialisable()) {
+		if ((object->GetControl().GetNeedsIniting()) && object->ReInitialisable()) {
 			cApplication::GetApp()->DisplayStatus(&object->m_name);
 			object->InitialiseObject();
 		}
@@ -441,7 +441,7 @@ void cObjectList::UpdateAllObjects(float p_time)
 	unsigned int count = NumOfWorldObjects;
 
 	for (unsigned int i = 0; i < count; i++) {
-		if (!(list[i]->m_flags.EditorSleepAll | list[i]->m_flags.GetUpdateSleep())) {
+		if (!(list[i]->GetControl().EditorSleepAll | list[i]->GetControl().GetUpdateSleep())) {
 			list[i]->UpdateObject(p_time);
 		}
 	}
@@ -456,7 +456,7 @@ void cObjectList::ShutDownAllObjects()
 		cObject* object = MainpObjectList[i];
 		unsigned int count = NumOfWorldObjects;
 
-		if (!(object->m_flags.GetNoAutoDelete())) {
+		if (!(object->GetControl().GetNoAutoDelete())) {
 			object->ShutDownObject();
 		}
 
@@ -480,7 +480,7 @@ cObject* cObjectList::GetcObject(const String24* p_name, int p_unused, cLayerMas
 		cObject* object = MainpObjectList[i];
 
 		if (object->m_name.FUN_inline_Equals(p_name)) {
-			if (!p_mask || p_mask->IsLayerOn(object->m_flags.LayerNumber)) {
+			if (!p_mask || p_mask->IsLayerOn(object->GetControl().LayerNumber)) {
 				result = object;
 				break;
 			}

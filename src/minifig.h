@@ -167,7 +167,7 @@ public:
 
 	cAtomPhysics* FUN_inline_Body() { return (cAtomPhysics*) ((char*) this + 0x58); }
 
-	sMiniFigFlags* FUN_inline_Flags() { return (sMiniFigFlags*) &m_flags; }
+	sMiniFigFlags* FUN_inline_Flags() { return (sMiniFigFlags*) &GetControl(); }
 
 	virtual int UpdatePhysics();                         // 0x4518d0 (and 0x451a80, the thunk for the body's slot)
 	virtual void ProcessMessage(String24& p_name, void* p_value); // 0x451960 (cObject slot 15)

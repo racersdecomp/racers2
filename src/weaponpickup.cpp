@@ -56,9 +56,9 @@ cWeaponPickup::~cWeaponPickup()
 void cWeaponPickup::InitialiseObject()
 {
 	int zero = 0;
-	if (!(m_flags.GetMemAlloced())) {
+	if (!(GetControl().GetMemAlloced())) {
 		m_child = new cGeneralMobile(8, (sGeneralMobileDesc*) &MyInitSpinBrickGM);
-		m_child->m_flags.SetNoAutoDelete(1);
+		m_child->GetControl().SetNoAutoDelete(1);
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		static String24 String1 = String24("Rev");
 		static sFileName Filename1 = sFileName("Game Data\\sounds\\common\\weppick.vag");
@@ -81,7 +81,7 @@ void cWeaponPickup::InitialiseObject()
 	cGeneralStatic::InitialiseObject();
 	cObject::m_radius = 1.0f;
 	gTheGameManager.m_pWeaponsManager->RegisterPickup(this);
-	m_flags.SetAIData(2);
+	GetControl().SetAIData(2);
 	m_child->InitialiseObject();
 	cCollisionSystem::DisableCollisions((cCollisionObject*) *(int*) ((char*) m_child + 0x60));
 	m_unk0xbc = zero;
@@ -151,20 +151,20 @@ void cWeaponPickup::SetStatus(int p_state)
 	default:
 		m_state = 0;
 		m_timer = 0.0f;
-		m_flags.SetRenderSleep(1);
-		m_child->m_flags.SetRenderSleep(1);
+		GetControl().SetRenderSleep(1);
+		m_child->GetControl().SetRenderSleep(1);
 		cCollisionSystem::DisableCollisions((cCollisionObject*) handle);
 		return;
 	case 3:
-		m_flags.SetRenderSleep(1);
-		m_child->m_flags.SetRenderSleep(1);
+		GetControl().SetRenderSleep(1);
+		m_child->GetControl().SetRenderSleep(1);
 		m_timer = cWeaponPickup::m_WaitTime;
 		m_state = 3;
 		cCollisionSystem::DisableCollisions((cCollisionObject*) handle);
 		return;
 	case 2:
-		m_flags.SetRenderSleep(0);
-		m_child->m_flags.SetRenderSleep(0);
+		GetControl().SetRenderSleep(0);
+		m_child->GetControl().SetRenderSleep(0);
 		m_timer = 0.0f;
 		m_state = 2;
 		cCollisionSystem::EnableCollisions(handle);

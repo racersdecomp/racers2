@@ -38,7 +38,7 @@ cBoulderSpitter::cBoulderSpitter(sObjectDesc* p_desc)
 // FUNCTION: LEGORACERS2 0x46f7d0
 void cBoulderSpitter::InitialiseObject()
 {
-	if (!m_flags.GetMemAlloced()) {
+	if (!GetControl().GetMemAlloced()) {
 		m_model = cModel::Read("game data\\common\\effects\\explosions\\models\\rock2.md2", 1, 0, 0);
 		cRenderer* renderer = gpRenderer;
 		if (renderer->m_detailLevel < 5) {

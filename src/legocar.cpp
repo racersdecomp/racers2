@@ -171,7 +171,7 @@ void cLegoCar::InitialiseObject()
 					 MatDiag(1.0f, 1.0f, 1.0f)),
 		gLegoWheelModelFileNames[0]
 	), Vector(0.0f, 1.0f, 0.0f), Vector(1.0f, 0.0f, 0.0f));
-	if (!m_flags.GetMemAlloced()) {
+	if (!GetControl().GetMemAlloced()) {
 		created = 1;
 		m_unk0x1d0 = gpRaceData->m_racerData[m_unk0x1bc->m_unk0x58].m_pWheelData;
 		m_unk0x248 = 0;
@@ -252,7 +252,7 @@ void cLegoCar::InitialiseObject()
 		// the brick sub-object (m_unk0x298)
 		sInitCarBrickManager bricksDesc(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_unk0x294, this);
 		m_unk0x298 = new cCarBrickManager(&bricksDesc);
-		m_unk0x298->m_flags.SetNoAutoDelete(1);
+		m_unk0x298->GetControl().SetNoAutoDelete(1);
 		// sounds
 		cPS2SoundInterface* snd = cSoundInterface::GetSoundSystem(1);
 		String24 nameRev("Rev");
@@ -465,10 +465,10 @@ void cLegoCar::InitialiseObject()
 		}
 		w->m_physicsGroup = -4;
 		if (m_unk0x1d0->m_type <= 8) {
-			w->m_flags.SetRenderSleep(0);
+			w->GetControl().SetRenderSleep(0);
 		}
 		else {
-			w->m_flags.SetRenderSleep(1);
+			w->GetControl().SetRenderSleep(1);
 		}
 	}
 	if (created == 1) {
@@ -1285,16 +1285,16 @@ void cLegoCar::SndCalcBestWheelSlip()
 // FUNCTION: LEGORACERS2 0x444370
 void cLegoCar::DisableCar()
 {
-	m_flags.SetRenderSleep(1);
-	m_flags.SetPhysicsSleep(1);
-	m_flags.SetUpdateSleep(1);
+	GetControl().SetRenderSleep(1);
+	GetControl().SetPhysicsSleep(1);
+	GetControl().SetUpdateSleep(1);
 	cCollisionSystem::DisableCollisions((cCollisionObject*) *(int*) ((char*) this + 0x60));
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
 		cLegoWheel* thisWheel = *wheel;
-		thisWheel->m_flags.SetRenderSleep(1);
-		thisWheel->m_flags.SetPhysicsSleep(1);
-		thisWheel->m_flags.SetUpdateSleep(1);
+		thisWheel->GetControl().SetRenderSleep(1);
+		thisWheel->GetControl().SetPhysicsSleep(1);
+		thisWheel->GetControl().SetUpdateSleep(1);
 		cCollisionSystem::DisableCollisions((cCollisionObject*) *(int*) ((char*) thisWheel + 0x60));
 	}
 	StopSounds();
@@ -1303,18 +1303,18 @@ void cLegoCar::DisableCar()
 // FUNCTION: LEGORACERS2 0x444440
 void cLegoCar::EnableCar()
 {
-	m_flags.SetRenderSleep(0);
-	m_flags.SetPhysicsSleep(0);
-	m_flags.SetUpdateSleep(0);
+	GetControl().SetRenderSleep(0);
+	GetControl().SetPhysicsSleep(0);
+	GetControl().SetUpdateSleep(0);
 	cCollisionSystem::EnableCollisions(*(cCollisionObject**) ((char*) this + 0x60));
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
 		cLegoWheel* thisWheel = *wheel;
 		if (m_unk0x1d0->m_type <= 8) {
-			thisWheel->m_flags.SetRenderSleep(0);
+			thisWheel->GetControl().SetRenderSleep(0);
 		}
-		thisWheel->m_flags.SetPhysicsSleep(0);
-		thisWheel->m_flags.SetUpdateSleep(0);
+		thisWheel->GetControl().SetPhysicsSleep(0);
+		thisWheel->GetControl().SetUpdateSleep(0);
 		cCollisionSystem::EnableCollisions(*(cCollisionObject**) ((char*) thisWheel + 0x60));
 	}
 	cMobilePhysics* body = FUN_inline_BodyOf(this);

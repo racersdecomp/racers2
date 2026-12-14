@@ -141,7 +141,7 @@ void cWaterSheet::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4f75c0
 void cWaterSheet::ShutDownObject()
 {
-	if (!m_flags.GetNeedsIniting()) {
+	if (!GetControl().GetNeedsIniting()) {
 		gpRenderer->UnloadTexture(m_unk0xb0, 1);
 		gpRenderer->UnloadTexture(m_unk0xac, 1);
 		m_unk0xd0->m_pPrimitiveBuffer = 0;

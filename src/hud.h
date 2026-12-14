@@ -87,7 +87,7 @@ struct sHudObjectFlags {
 // Shows or hides an object by bit 3 of its flags.
 inline void FUN_inline_SetHidden(cObject* p_object, int p_visible)
 {
-	sHudObjectFlags& flags = (sHudObjectFlags&) p_object->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	sHudObjectFlags& flags = (sHudObjectFlags&) p_object->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	unsigned int hidden = p_visible == 0;
 	if (flags.m_hidden != hidden) {
 		flags.m_hidden = hidden;

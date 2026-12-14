@@ -178,7 +178,7 @@ void cExplosionManager::Initialise()
 			sprintf(ExplosionObjectGM.m_head.m_name.GetString(), "Explosion Boulder %d", i);
 			item->m_host = new cBoulderObject(8, (sGeneralMobileDesc*) &ExplosionObjectGM);
 			item->GetHost()->InitialiseObject();
-			cObjectControl& flags = item->GetHost()->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+			cObjectControl& flags = item->GetHost()->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 			flags.SetNoAutoDelete(1);
 			item->ToggleDebrisObject(0);
 

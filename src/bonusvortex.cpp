@@ -76,7 +76,7 @@ int cBonusVortex::GetObjectSize()
 void cBonusVortex::InitialiseObject()
 {
 	int i;
-	if (!(m_flags.GetMemAlloced())) {
+	if (!(GetControl().GetMemAlloced())) {
 		char nameA[] = "game data\\common\\effects\\common\\textures\\tornado\\test01.tga";
 		for (i = 0; i < 16; i++) {
 			nameA[53] = (char) ((i + 1) / 10) + '0';
@@ -279,9 +279,9 @@ int cBonusVortex::PreventCollisionImpulse(sContact* p_contact)
 void cObject::SwitchVisOnOff(int p_param)
 {
 	unsigned int set = (p_param == 0);
-	m_flags.SetPhysicsSleep(set);
-	m_flags.SetRenderSleep(set);
-	m_flags.SetUpdateSleep(set);
+	GetControl().SetPhysicsSleep(set);
+	GetControl().SetRenderSleep(set);
+	GetControl().SetUpdateSleep(set);
 }
 
 

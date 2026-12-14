@@ -260,7 +260,7 @@ static char LoadingMessage[MAX_PATH];
 // FUNCTION: LEGORACERS2 0x49ae80
 void cLegoWorld::InitialiseObject()
 {
-	if (!(m_flags.GetMemAlloced())) {
+	if (!(GetControl().GetMemAlloced())) {
 		int size = cApplication::GetApp()->GetMaxcObjects() * sizeof(cObject*);
 		m_objects = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(size, "cObject Pointer List");
 		ppSortedObjects = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(size, "cObject Pointer sorted List");
@@ -481,7 +481,7 @@ void cLegoWorld::InitialiseGameObjects(float p_from, float p_to)
 		for (int n = m_numObjects; n > 0; n--, objects++) {
 			cObject* object = *objects;
 
-			if (mask.IsLayerOn(object->m_flags.LayerNumber)) {
+			if (mask.IsLayerOn(object->GetControl().LayerNumber)) {
 				object->InitialiseObject();
 				pos += step;
 				progress->SetLoadingProgress(pos);
@@ -514,7 +514,7 @@ void cLegoWorld::ShutdownGameObjects()
 		for (int n = m_numObjects; n > 0; n--, objects--) {
 			cObject* object = *objects;
 
-			if (mask.IsLayerOn(object->m_flags.LayerNumber)) {
+			if (mask.IsLayerOn(object->GetControl().LayerNumber)) {
 				object->ShutDownObject();
 			}
 		}

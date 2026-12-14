@@ -66,7 +66,7 @@ void cTriggerManager::Delete()
 // FUNCTION: LEGORACERS2 0x47e3e0
 void cTriggerManager::InitialiseObject()
 {
-	if (!(m_flags.GetMemAlloced())) {
+	if (!(GetControl().GetMemAlloced())) {
 		int i;
 		sOverlayProps desc;
 		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0x20);

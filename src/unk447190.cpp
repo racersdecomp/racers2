@@ -60,7 +60,7 @@ int cLegoNormalRacer::GetObjectSize()
 // FUNCTION: LEGORACERS2 0x447300
 void cLegoNormalRacer::InitialiseObject()
 {
-	if (!(m_flags.GetMemAlloced())) {
+	if (!(GetControl().GetMemAlloced())) {
 		sMiniFigDesc desc((cLegoRacer*) this, 1, 0, 0, 0, NoName);
 		m_unk0x1f4 = new cLegoMiniFig(desc);
 		char name[24];
@@ -75,12 +75,12 @@ void cLegoNormalRacer::InitialiseObject()
 		m_currentMobile = (cGeneralMobile*) car;
 	}
 	m_unk0x1f4->InitialiseObject();
-	cObjectControl& flags1 = m_unk0x1f4->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cObjectControl& flags1 = m_unk0x1f4->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags1.SetNoAutoDelete(1);
 	m_unk0x1f8->InitialiseObject();
-	cObjectControl& flags2 = m_unk0x1f8->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cObjectControl& flags2 = m_unk0x1f8->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags2.SetNoAutoDelete(1);
-	cObjectControl& flags3 = m_unk0x1f8->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cObjectControl& flags3 = m_unk0x1f8->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags3.SetAIData(3);
 	m_unk0x1f8->m_unk0x264 = 0.0f;
 	m_currentMobile = m_unk0x1f8;

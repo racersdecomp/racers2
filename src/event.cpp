@@ -374,7 +374,7 @@ void cMobilePositionEvent::Execute()
 {
 	m_unk0x10->SetPos(m_unk0x14->m_pos);
 	m_unk0x10->SetRot(*((Quaternion*) ((char*) m_unk0x14 + 0x64)));
-	cObjectControl& flags = m_unk0x10->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cObjectControl& flags = m_unk0x10->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags.SetPhysicsSleep(1);
 
 	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x10->GetCollisionObject());
@@ -399,7 +399,7 @@ cRenderSleepEvent::cRenderSleepEvent(sEventDesc* p_desc) : cEvent(18, p_desc), m
 // FUNCTION: LEGORACERS2 0x480ed0
 void cRenderSleepEvent::Execute()
 {
-	sFlagBits* flags = (sFlagBits*) &m_unk0x10->m_flags;
+	sFlagBits* flags = (sFlagBits*) &m_unk0x10->GetControl();
 	unsigned int on = m_unk0x14 != 0;
 	if (flags->m_bit3 != on) {
 		flags->m_bit3 = on;
@@ -408,7 +408,7 @@ void cRenderSleepEvent::Execute()
 		}
 	}
 
-	flags = (sFlagBits*) &m_unk0x10->m_flags;
+	flags = (sFlagBits*) &m_unk0x10->GetControl();
 	on = m_unk0x14 != 0;
 	if (flags->m_bit2 != on) {
 		flags->m_bit2 = on;

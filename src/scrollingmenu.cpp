@@ -1200,7 +1200,7 @@ void cScrollingMenu::InitIconObjects()
 		for (i = 0x32; i != 0; i--) {
 			*object = new cGeneralStatic(9, (sObjectDesc*) &desc);
 			(*object)->InitialiseObject();
-			cObjectControl& flags = (*object)->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+			cObjectControl& flags = (*object)->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 			flags.SetNoAutoDelete(1);
 			object++;
 		}

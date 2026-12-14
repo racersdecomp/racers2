@@ -249,7 +249,7 @@ void cSecondaryManager::InitialiseObject()
 	sGmCameraDesc desc(camHead, cRect(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
 	m_pCamera = new cCamera((sCameraDesc*) &desc);
 	m_pCamera->InitialiseObject();
-	cObjectControl* flags = &m_pCamera->m_flags;
+	cObjectControl* flags = &m_pCamera->GetControl();
 	flags->SetNoAutoDelete(1);
 	m_pCamera->m_bViewObjects = 0;
 
@@ -1675,7 +1675,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	for (i = 0; i < 3; i++) {
 		m_pCamera3D[i] = new cCamera((sCameraDesc*) &desc);
 		m_pCamera3D[i]->InitialiseObject();
-		cObjectControl& flags = m_pCamera3D[i]->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+		cObjectControl& flags = m_pCamera3D[i]->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.SetNoAutoDelete(1);
 		m_pCamera3D[i]->m_viewOverlaysType = -1;
 		m_pCamera3D[i]->m_cameraIsActive = 0;
@@ -1784,13 +1784,13 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 // FUNCTION: LEGORACERS2 0x42a2e0
 void cDirectionalLight::InitialiseObject()
 {
-	if (!(m_flags.GetMemAlloced())) {
+	if (!(GetControl().GetMemAlloced())) {
 		CreateLight();
 	}
 
 	cObject::InitialiseObject();
 	SetLightInfo();
-	SwitchLight(!(m_flags.EditorSleepAll | m_flags.GetRenderSleep()));
+	SwitchLight(!(GetControl().EditorSleepAll | GetControl().GetRenderSleep()));
 }
 
 // 0x42a330 is cDirectionalLight's scalar deleting destructor (compiler-generated).
@@ -1799,7 +1799,7 @@ void cDirectionalLight::InitialiseObject()
 void cAmbientLight::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	if (m_flags.GetEditorSleepAll() == 0) {
+	if (GetControl().GetEditorSleepAll() == 0) {
 		SetLightInfo();
 	}
 }

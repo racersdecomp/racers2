@@ -80,7 +80,7 @@ cWeaponNemesis::cWeaponNemesis(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 void cWeaponNemesis::InitialiseObject()
 {
 	int i;
-	if (!(m_flags.GetMemAlloced())) {
+	if (!(GetControl().GetMemAlloced())) {
 		char funnel[] = "game data\\common\\effects\\common\\textures\\tornado\\test01.tga";
 		for (i = 0; i < 16; i++) {
 			funnel[53] = (char) ((i + 1) / 10) + '0';
@@ -132,9 +132,9 @@ void cWeaponNemesis::InitialiseObject()
 		m_unk0x45a4->StopSound();
 	}
 	cWeapon::InitialiseObject();
-	m_flags.SetRenderSleep(1);
-	m_flags.SetUpdateSleep(1);
-	m_flags.SetPhysicsSleep(1);
+	GetControl().SetRenderSleep(1);
+	GetControl().SetUpdateSleep(1);
+	GetControl().SetPhysicsSleep(1);
 	// 4-byte colours built byte by byte (orig: byte stores into the local, read back as one dword).
 	struct sTorColor {
 		unsigned char m_b;
@@ -198,7 +198,7 @@ void cWeaponNemesis::InitialiseObject()
 		}
 		row += 6;
 	}
-	m_flags.SetAIData(4);
+	GetControl().SetAIData(4);
 }
 
 // FUNCTION: LEGORACERS2 0x487690
@@ -222,8 +222,8 @@ void cWeaponNemesis::ShutDownObject()
 void cWeaponNemesis::UseWeapon()
 {
 	m_unk0x184 = 5;
-	m_flags.SetRenderSleep(0);
-	m_flags.SetPhysicsSleep(0);
+	GetControl().SetRenderSleep(0);
+	GetControl().SetPhysicsSleep(0);
 	m_unk0x188 = tTornadoLaunch;
 	m_unk0x194 = 0.0f;
 	m_unk0x198 = *m_unk0x190->GetPosition();
@@ -259,8 +259,8 @@ void cWeaponNemesis::UseWeapon()
 // FUNCTION: LEGORACERS2 0x487860
 void cWeaponNemesis::DeactivateWeapon()
 {
-	m_flags.SetRenderSleep(1);
-	m_flags.SetPhysicsSleep(1);
+	GetControl().SetRenderSleep(1);
+	GetControl().SetPhysicsSleep(1);
 	cWeapon::DeactivateWeapon();
 	m_unk0x459c->StopSound();
 }
@@ -463,8 +463,8 @@ int cWeaponNemesis::PreparePhysics()
 					w *= 2.0f;
 					v += w;
 					cObject* body = other->m_owner;
-					if (body->m_flags.EditorSleepAll | body->m_flags.GetPhysicsSleep()) {
-						other->m_owner->m_flags.SetPhysicsSleep(0);
+					if (body->GetControl().EditorSleepAll | body->GetControl().GetPhysicsSleep()) {
+						other->m_owner->GetControl().SetPhysicsSleep(0);
 					}
 					v *= 0.2f;
 					float y = m_mass;

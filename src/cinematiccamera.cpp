@@ -60,15 +60,15 @@ cCinematicCamera::cCinematicCamera(sObjectDesc* p_desc)
 	m_unk0x70 += m_unk0x64;
 	m_unk0x64.m_y = 0;
 	m_unk0x64.Normalise();
-	m_flags.SetUpdateSleep(1);
-	m_flags.SetRenderSleep(1);
-	m_flags.SetPhysicsSleep(1);
+	GetControl().SetUpdateSleep(1);
+	GetControl().SetRenderSleep(1);
+	GetControl().SetPhysicsSleep(1);
 }
 
 // FUNCTION: LEGORACERS2 0x45b3d0
 void cCinematicCamera::InitialiseObject()
 {
-	if (!(m_flags.GetMemAlloced())) {
+	if (!(GetControl().GetMemAlloced())) {
 		if (m_unk0xa0 == 0) {
 			cCinematicDirector* manager = cCinematicDirector::Instance();
 			manager->RegisterCamera(this);
@@ -162,9 +162,9 @@ float cCinematicCamera::GetTrackPosition(const Vector* p_pos)
 cCinematicTarget::cCinematicTarget(sObjectDesc* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_trackPosition(p_desc->m_placement.m_pos)
 {
-	m_flags.SetUpdateSleep(1);
-	m_flags.SetRenderSleep(1);
-	m_flags.SetPhysicsSleep(1);
+	GetControl().SetUpdateSleep(1);
+	GetControl().SetRenderSleep(1);
+	GetControl().SetPhysicsSleep(1);
 }
 
 

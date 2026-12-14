@@ -155,7 +155,7 @@ struct sGmBodyDesc {
 // FUNCTION: LEGORACERS2 0x407250
 void cGameManager::InitialiseObject()
 {
-	if (!(m_flags.GetMemAlloced())) {
+	if (!(GetControl().GetMemAlloced())) {
 		m_initialisedOK = FUN_0042af30() == 0;
 		if (m_initialisedOK == 0) {
 			return;
@@ -181,7 +181,7 @@ void cGameManager::InitialiseObject()
 
 		sInitCObject pauseDesc(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Pause Detector"), &String24(g_emptyName));
 		m_pPauseDetector = new cPauseDetector((sObjectDesc*) &pauseDesc);
-		m_pPauseDetector->m_flags.SetNoAutoDelete(1);
+		m_pPauseDetector->GetControl().SetNoAutoDelete(1);
 		m_pPauseDetector->InitialiseObject();
 		m_pPauseController = new cLegoPauseController;
 		m_pPauseController->Initialise();
@@ -198,7 +198,7 @@ void cGameManager::InitialiseObject()
 		sGmBodyDesc bodyDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Bodypart Manager"), &String24(g_emptyName)), heads, torsos,
 			legs, faces, alienHeads, alienTorsos, ramaHeads, ramaTorsos);
 		m_pBodypartManager = new cGmObj0x9c(&bodyDesc.m_head, (const sFileName*) bodyDesc.m_names);
-		m_pBodypartManager->m_flags.SetNoAutoDelete(1);
+		m_pBodypartManager->GetControl().SetNoAutoDelete(1);
 		m_pBodypartManager->InitialiseObject();
 
 		m_pOverlayTextureManager = new cOverlayTextureManager;
@@ -207,47 +207,47 @@ void cGameManager::InitialiseObject()
 
 		sInitSecondaryManager secondaryDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Secondary Manager"), &String24(g_emptyName)));
 		m_pSecondaryManager = new cHudResources(&secondaryDesc);
-		m_pSecondaryManager->m_flags.SetNoAutoDelete(1);
+		m_pSecondaryManager->GetControl().SetNoAutoDelete(1);
 		m_pSecondaryManager->InitialiseObject();
 
 		sInitCObject killDesc(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("KillSphereSupervisor"), &String24(g_emptyName));
 		m_pKillSphereSupervisor = new cKillSphereSupervisor(*(sObjectDesc*) &killDesc);
-		m_pKillSphereSupervisor->m_flags.SetNoAutoDelete(1);
+		m_pKillSphereSupervisor->GetControl().SetNoAutoDelete(1);
 		m_pKillSphereSupervisor->InitialiseObject();
 
 		sInitCObject reverbDesc(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("ReverbManager"), &String24(g_emptyName));
 		m_pReverbAreaManager = new cReverbAreaManager(&reverbDesc);
-		m_pReverbAreaManager->m_flags.SetNoAutoDelete(1);
+		m_pReverbAreaManager->GetControl().SetNoAutoDelete(1);
 		m_pReverbAreaManager->InitialiseObject();
 
 		sInitBattleManager battleDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Battle Manager"), &String24(g_emptyName)));
 		m_pBattleManager = new cBattleManager(&battleDesc);
-		m_pBattleManager->m_flags.SetNoAutoDelete(1);
+		m_pBattleManager->GetControl().SetNoAutoDelete(1);
 		m_pBattleManager->InitialiseObject();
 
 		sInitFoyerManager foyerDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Foyer Manager"), &String24(g_emptyName)));
 		m_pFoyerManager = new cFoyerManager(&foyerDesc);
-		m_pFoyerManager->m_flags.SetNoAutoDelete(1);
+		m_pFoyerManager->GetControl().SetNoAutoDelete(1);
 		m_pFoyerManager->InitialiseObject();
 
 		sInitTextBoxManager textBoxDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Text Box Manager"), &String24(g_emptyName)));
 		m_pTextBoxManager = new cUnk0x55448c(&textBoxDesc);
-		m_pTextBoxManager->m_flags.SetNoAutoDelete(1);
+		m_pTextBoxManager->GetControl().SetNoAutoDelete(1);
 		m_pTextBoxManager->InitialiseObject();
 
 		sInitNPCTextManager npcDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NPC Text Manager"), &String24(g_emptyName)));
 		m_pNPCTextManager = new cNPCTextManager(&npcDesc);
-		m_pNPCTextManager->m_flags.SetNoAutoDelete(1);
+		m_pNPCTextManager->GetControl().SetNoAutoDelete(1);
 		m_pNPCTextManager->InitialiseObject();
 
 		sInitSecondaryEffectsManager fxDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("SecondaryFX Manager"), &String24(g_emptyName)));
 		m_pSecondaryEffectsManager = new cSecondaryEffectsManager(&fxDesc);
-		m_pSecondaryEffectsManager->m_flags.SetNoAutoDelete(1);
+		m_pSecondaryEffectsManager->GetControl().SetNoAutoDelete(1);
 		m_pSecondaryEffectsManager->InitialiseObject();
 
 		sInitMenuManager menuDesc(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Menu Manager"), &String24(g_emptyName)));
 		m_pMenuManager = new cMenuManager(&menuDesc);
-		m_pMenuManager->m_flags.SetNoAutoDelete(1);
+		m_pMenuManager->GetControl().SetNoAutoDelete(1);
 		m_pMenuManager->InitialiseObject();
 
 		m_pSpecialCharManager = new cSpecialCharManager;
@@ -255,11 +255,11 @@ void cGameManager::InitialiseObject()
 
 		sInitNetworkControl networkDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Network App Layer"), &String24(g_emptyName)));
 		m_pNetControl = new cNetworkControl(&networkDesc);
-		m_pNetControl->m_flags.SetNoAutoDelete(1);
+		m_pNetControl->GetControl().SetNoAutoDelete(1);
 		m_pNetControl->InitialiseObject();
 
 		m_pDemoManager = new cDemoManager;
-		m_pDemoManager->m_flags.SetNoAutoDelete(1);
+		m_pDemoManager->GetControl().SetNoAutoDelete(1);
 		m_pDemoManager->InitialiseObject();
 
 		// One record per player, copied out of the game data (0x344 bytes apart from 0x4c).
@@ -275,7 +275,7 @@ void cGameManager::InitialiseObject()
 
 		sInitScreenPrint printerDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("ScreenPrinter"), &String24(g_emptyName)));
 		m_tools.m_pScreenPrinter = new cScreenPrint(printerDesc);
-		m_tools.m_pScreenPrinter->m_flags.SetNoAutoDelete(1);
+		m_tools.m_pScreenPrinter->GetControl().SetNoAutoDelete(1);
 		m_tools.m_pScreenPrinter->InitialiseObject();
 
 		if (FUN_004b4a60("/overdraw")) {
@@ -771,14 +771,14 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 
 	sInitEffectsManager effectsDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Effects Manager"), &String24(g_emptyName)));
 	m_pEffectsManager = new cEffectsManager(&effectsDesc);
-	m_pEffectsManager->m_flags.SetNoAutoDelete(1);
+	m_pEffectsManager->GetControl().SetNoAutoDelete(1);
 	m_pEffectsManager->InitialiseObject();
 	m_pLoadingScreensManager->SetLoadingProgress(span * 0.1f + p_start);
 	m_pLoadingScreensManager->Update(0);
 
 	sInitWeaponsManager weaponsDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Weapons Manager"), &String24(g_emptyName)));
 	m_pWeaponsManager = new cWeaponsManager(&weaponsDesc);
-	m_pWeaponsManager->m_flags.SetNoAutoDelete(1);
+	m_pWeaponsManager->GetControl().SetNoAutoDelete(1);
 	m_pWeaponsManager->InitialiseObject();
 	float second = span * 0.2f + p_start;
 	m_pLoadingScreensManager->SetLoadingProgress(second);
@@ -1011,7 +1011,7 @@ void cGameManager::LoadFoyer()
 	sInitHUDManager hudDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("HUD Manager"), &String24(g_emptyName)), 2);
 	m_pHUDManager = new cHUDManager(&hudDesc);
 	m_pHUDManager->InitialiseObject();
-	cObjectControl* hudFlags = &m_pHUDManager->m_flags;
+	cObjectControl* hudFlags = &m_pHUDManager->GetControl();
 	hudFlags->SetNoAutoDelete(1);
 	m_pLoadingScreensManager->SetLoadingProgress(0.9f);
 	m_pLoadingScreensManager->Update(0);
@@ -1091,7 +1091,7 @@ void cGameManager::LoadTrack()
 	if (m_gameState == tGSRace) {
 		sInitRaceManager raceDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Race Manager"), &String24(g_emptyName)));
 		m_pRaceManager = new cGmObj0x7c(&raceDesc);
-		m_pRaceManager->m_flags.SetNoAutoDelete(1);
+		m_pRaceManager->GetControl().SetNoAutoDelete(1);
 		m_pRaceManager->InitialiseObject();
 	}
 
@@ -1123,7 +1123,7 @@ void cGameManager::LoadTrack()
 	}
 	m_pHUDManager = new cHUDManager(&hudDesc);
 	m_pHUDManager->InitialiseObject();
-	cObjectControl* hudFlags = &m_pHUDManager->m_flags;
+	cObjectControl* hudFlags = &m_pHUDManager->GetControl();
 	hudFlags->SetNoAutoDelete(1);
 	m_pLoadingScreensManager->SetLoadingProgress(0.9f);
 	m_pLoadingScreensManager->Update(0);

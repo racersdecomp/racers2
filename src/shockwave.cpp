@@ -46,7 +46,7 @@ cWeaponShockwave::cWeaponShockwave(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 // FUNCTION: LEGORACERS2 0x489b60
 void cWeaponShockwave::InitialiseObject()
 {
-	if (!(m_flags.GetMemAlloced())) {
+	if (!(GetControl().GetMemAlloced())) {
 		m_ring.Initialise();
 		m_unk0x5b0 = gpRenderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 		m_sparks.SetTexture(m_unk0x5b0);
@@ -81,9 +81,9 @@ void cWeaponShockwave::InitialiseObject()
 	}
 
 	cWeapon::InitialiseObject();
-	m_flags.SetRenderSleep(1);
+	GetControl().SetRenderSleep(1);
 
-	m_flags.SetUpdateSleep(1);
+	GetControl().SetUpdateSleep(1);
 
 	m_unk0x6ac = 0;
 }
@@ -105,7 +105,7 @@ void cWeaponShockwave::ShutDownObject()
 void cWeaponShockwave::UseWeapon()
 {
 	m_unk0x184 = 5;
-	m_flags.SetRenderSleep(0);
+	GetControl().SetRenderSleep(0);
 
 	m_unk0x188 = 1;
 	m_unk0x6a4 = 0;
@@ -117,7 +117,7 @@ void cWeaponShockwave::UseWeapon()
 // FUNCTION: LEGORACERS2 0x48a2b0
 void cWeaponShockwave::DeactivateWeapon()
 {
-	m_flags.SetRenderSleep(1);
+	GetControl().SetRenderSleep(1);
 
 	cWeapon::DeactivateWeapon();
 	m_sparks.Shutdown();
