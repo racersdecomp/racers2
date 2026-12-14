@@ -231,26 +231,6 @@ void scList16::InsertSortedArray(const unsigned short* p_items, int p_count)
 	}
 }
 
-// Which children of a node at p_pos can reach the box: the two-axis twin of FUN_0050ab60.
-static inline int ChildMask2D(const Vector& p_pos, float p_min1, float p_min2, float p_max1, float p_max2)
-{
-	int mask = 0x1f;
-	if (p_pos.m_x < p_min1) {
-		mask = 0x1a;
-	}
-	else if (p_pos.m_x > p_max1) {
-		mask = 0x15;
-	}
-
-	if (p_pos.m_y < p_min2) {
-		mask &= 0x1c;
-	}
-	else if (p_pos.m_y > p_max2) {
-		mask &= 0x13;
-	}
-	return mask;
-}
-
 // Two long axes: the same walk as Intersect with entries that carry two coordinates. p_c1 and
 // p_c2 are the root node's position.
 // FUNCTION: LEGORACERS2 0x50a470
@@ -276,35 +256,7 @@ int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_m
 				return 1;
 			}
 
-			unsigned int mask = ChildMask2D(e->m_pos, p_min1, p_min2, p_max1, p_max2);
-
-			unsigned int hit = bits;
-			unsigned int visit = mask & hit;
-			if (visit != 0) {
-				const float* off = m_unk0xb4[0];
-				int scale = e->m_scale << 1;
-				sNodeEntry* out = StackSpace2D.m_next;
-				unsigned short* child = &tree[node + 1];
-				int bit = 1;
-				float factor = 1.0f / (float) scale;
-				for (int k = 4; k != 0; k--) {
-					if (hit & bit) {
-						if (visit & bit) {
-							Vector* pos = &out->m_pos;
-							pos->m_x = factor * off[0] + e->m_pos.m_x;
-							pos->m_y = factor * off[1] + e->m_pos.m_y;
-							out->m_scale = (unsigned short) scale;
-							out->m_node = *child + e->m_node;
-							out = StackSpace2D.FUN_0050a890();
-						}
-
-						child++;
-					}
-
-					off += 2;
-					bit <<= 1;
-				}
-			}
+			Subdivide2D(p_min1, p_min2, p_max1, p_max2, e, &StackSpace2D);
 		}
 
 		e = StackSpace2D.FUN_0050a2e0();

@@ -100,7 +100,7 @@ inline void scList16::FUN_0050a810(const unsigned short* p_src, int p_count, sTr
 inline void FUN_0050a300(unsigned short* p_items, scList16* p_cell)
 {
 	int count = *p_items;
-	unsigned short* items = p_items + 1;
+	const unsigned short* items = p_items + 1;
 	if (p_cell->m_unk0x0c + count > p_cell->m_unk0x10) {
 		count = p_cell->m_unk0x10 - p_cell->m_unk0x0c;
 		if (count <= 0) {
@@ -119,9 +119,10 @@ inline void FUN_0050a300(unsigned short* p_items, scList16* p_cell)
 	}
 	else {
 		cursor = (sTriNode*) p_cell;
-		for (; count > 0; count--) {
-			p_cell->FUN_0050a710(*items, &cursor);
-			items++;
+		const unsigned short* it = items;
+		for (int remaining = count; remaining > 0; remaining--) {
+			p_cell->FUN_0050a710(*it, &cursor);
+			it++;
 		}
 	}
 }
@@ -158,6 +159,57 @@ inline void sNodeQueue::FUN_0050a280(float p_x, float p_y, float p_z)
 	entry->m_pos.m_z = p_z;
 	entry->m_scale = 1;
 	FUN_0050a890();
+}
+
+// Two long axes: queues the children of p_entry whose quarter of the node can reach the box p_min .. p_max.
+// PS2 scAABBtree::Subdivide2D(float, float, float, float, const scBranch*, scStack*) const (multidef = inline).
+inline void scAABBtree::Subdivide2D(float p_min1, float p_min2, float p_max1, float p_max2, sNodeEntry* p_entry, sNodeQueue* p_queue) const
+{
+	unsigned short* tree = m_unk0x00;
+	unsigned int node = p_entry->m_node;
+	unsigned short bits = tree[node];
+	int mask = 0x1f;
+	if (p_entry->m_pos.m_x < p_min1) {
+		mask = 0x1a;
+	}
+	else if (p_entry->m_pos.m_x > p_max1) {
+		mask = 0x15;
+	}
+
+	if (p_entry->m_pos.m_y < p_min2) {
+		mask &= 0x1c;
+	}
+	else if (p_entry->m_pos.m_y > p_max2) {
+		mask &= 0x13;
+	}
+
+	unsigned int hit = bits;
+	unsigned int visit = mask & hit;
+	if (visit != 0) {
+		const float* off = m_unk0xb4[0];
+		int scale = p_entry->m_scale << 1;
+		sNodeEntry* out = p_queue->m_next;
+		unsigned short* child = &tree[node + 1];
+		int bit = 1;
+		float factor = 1.0f / (float) scale;
+		for (int k = 4; k != 0; k--) {
+			if (hit & bit) {
+				if (visit & bit) {
+					Vector* pos = &out->m_pos;
+					pos->m_x = factor * off[0] + p_entry->m_pos.m_x;
+					pos->m_y = factor * off[1] + p_entry->m_pos.m_y;
+					out->m_scale = (unsigned short) scale;
+					out->m_node = *child + p_entry->m_node;
+					out = p_queue->FUN_0050a890();
+				}
+
+				child++;
+			}
+
+			off += 2;
+			bit <<= 1;
+		}
+	}
 }
 
 #pragma inline_depth()
