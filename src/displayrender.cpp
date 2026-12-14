@@ -1191,13 +1191,7 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 			baseSet = 0xf;
 		}
 		int set;
-		stage = 0;
-		for (short i = 0; i < tex->m_numEffects; i++) {
-			if (tex->m_blends[i].m_effect == 3) {
-				stage = &tex->m_blends[i];
-				break;
-			}
-		}
+		stage = tex->FUN_inline_FindBlend(3);
 		Matrix world;
 		if (stage != 0) {
 			set = stage->m_coordIndex & 0xf;
