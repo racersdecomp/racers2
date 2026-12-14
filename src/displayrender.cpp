@@ -98,17 +98,11 @@ const int g_unk0x536bac[6] = {4, 5, 6, 2, 3, 1};
 // GLOBAL: LEGORACERS2 0x67bc78
 sDisplayStats g_displayStats;
 
-// original: the eight globals below have explicit zero initialisers; VC6 puts such variables at the
+// original: the seven globals below have explicit zero initialisers; VC6 puts such variables at the
 // end of the unit's .bss in declaration order, matching the original's 0x67bd58-0x67bd74 run (the
 // end compares of VTable0x140's vertex loops name 0x67bd58).
-// Four bytes at 0x67bd54 that nothing in the exe references: the last static array ends at 0x67bd54 and the
-// next global is at 0x67bd58, so the original declared one more (dead) variable here. DEAD-DEBUG-PAD.
-// sco9: real storage, not a code pad (the original unit's .bss has these bytes). An unused global, or one only
-// compiled-out debug code used; no code refers to it, so its name and type cannot be recovered.
-// UNSURE-NAME
-// GLOBAL: LEGORACERS2 0x67bd54
-int g_frameCount = 0;
-
+// (The four bytes at 0x67bd54 are the last element of flatVerts[3] above, not a global: the loop
+// stores [eax-4] there for its last iteration.)
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67bd58
 HRESULT g_clearResult = 0;
