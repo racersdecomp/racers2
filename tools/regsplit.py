@@ -10,6 +10,17 @@ usage:
   python tools/regsplit.py src/unit.cpp --fn 0xADDR --memrefs       # where each piece WITHOUT a register is referenced
   python tools/regsplit.py src/unit.cpp --fn 0xADDR --force 'k3#15e:pri=100' [--force ...]
   python tools/regsplit.py src/unit.cpp --fn 0xADDR --poke 7523:edx+0xc=10010 [--force ...]
+  python tools/regsplit.py src/unit.cpp --fn 0xADDR --nb '17:+2' [--nb '9:-1:1-1' ...]
+  python tools/regsplit.py src/unit.cpp --fn 0xADDR --nbsweep [--nbdeltas -2,-1,1,2] [--jobs 4] [--top 25]
+        # op71 BLOCK N_b FORCE (M1, REG-PRIORITY): in the REAL c2, block BLK's N_b (the number of distinct values
+        # referenced there, the weight of every priority term of the block) is moved by D in every integer priority
+        # round of the function (or rounds R0-R1). That is exactly what one more / one fewer value in that block does
+        # to every OTHER range (the added value's own range is not modelled). --nbsweep tries every block of round 1
+        # with every delta and ranks the forced scores: a block whose N_b force reaches (or nears) 100 names the place
+        # where the original has more / fewer distinct values, i.e. the source lever (a named / forwarded temporary,
+        # a constant, a cached member, a one-use local's placement: FWD-PRIO / SR-PRIO / COPY-AFTER-USE / H1).
+        # --score-only prints only the FORCED SCORE line (the sweep's worker mode); --gate H,.. skips the logging
+        # compile (function-start hit numbers, printed by the sweep).
         # op32: --force 'k3#134:tie=30' rewrites the tie key (+0x40, hex as printed) = the definition-ordinal tie break.
         # op32: --force 'k4#a:drop=eax' removes eax from the range's available set at its round-1 insertion (a PICK force:
         # register preference / availability, not order).
@@ -53,6 +64,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tiepredict as tp      # noqa: E402
 import regprio as rp         # noqa: E402
 
+ORIG_BP = os.environ.get('REGPRIO_BP', '')   # op71: the sweep's children add extra_bp() themselves
 REFD = 0x1072508d            # priority pass, counted reference (def list): esi = range, eax = cost, edi = instruction
 REFU = 0x107252fe            # same (use list): esi = range, edi = cost, [esp+0x14] = instruction
 EV_FOLD = 0x1078ef6d         # FUN_10752624: all operand ranges coloured and every use can absorb the def: fold (esi)
@@ -201,6 +213,136 @@ def span(lines):
     return ','.join('%d' % x if x == y else '%d-%d' % (x, y) for x, y in out)
 
 
+def fn_start_hits(tmp, filt):
+    """op71: hit numbers of the per-function compile start (tp.FN_START) that belong to the function."""
+    out = []
+    for line in open(os.path.join(tmp, 'log.txt'), encoding='latin-1'):
+        parts = line.rstrip('\n').split(' |')
+        head = parts[0].split()
+        if len(head) < 3 or head[0] != 'BP' or int(head[1], 16) != tp.FN_START:
+            continue
+        ds = [tp.words(p.partition(':')[2]) for p in parts[1:]]
+        if tp.fn_match(filt, tp.dstr(ds[0]) if ds else '?'):
+            out.append(int(head[2].lstrip('#')))
+    return out
+
+
+def obj_score(obj, unit, fn):
+    try:
+        import contextlib
+        import io
+        import objscore
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return objscore.score(obj, unit, [int(fn, 16)])
+    except Exception:   # pylint: disable=broad-except
+        return None
+
+
+def nbsweep(a, filt):
+    """op71: force every round-1 block's N_b by each delta in the real c2; rank the forced scores."""
+    import subprocess
+    from concurrent.futures import ThreadPoolExecutor
+    tmp0 = rp.compile_unit(a.unit, a.variant)
+    gates = fn_start_hits(tmp0, filt)
+    res = rp.parse(tmp0, filt)
+    sec = second_parse(tmp0, filt)
+    base = obj_score(os.path.join(tmp0, 'u.obj'), a.unit, a.fn)
+    shutil.rmtree(tmp0, ignore_errors=True)
+    if not gates or not res['rounds']:
+        sys.exit('--nbsweep: function not found in the log')
+    r1 = res['rounds'][0]['blocks']                       # (blk, depth, w, N_b) in pass order
+    lines = defaultdict(set)
+    for (rnd, key), lst in sec['refs'].items():
+        if rnd == 1:
+            for b, l, kd in lst:
+                if l:
+                    lines[b].add(l)
+    off = 0                       # calibrate logged lines on the function brace, as main() does
+    first = sec['blocks'].get(1, [(0, 0)])[0][0]
+    fl = [l for (r, k), lst in sec['refs'].items() if r == 1 for b, l, kd in lst if b == first and l]
+    if fl:
+        src = open(a.unit, encoding='latin-1').read().splitlines()
+        for i, l in enumerate(src):
+            if re.search(r'//\s*FUNCTION:\s*LEGORACERS2\s+%s\b' % a.fn, l, re.I):
+                for j in range(i + 1, min(i + 12, len(src))):
+                    if '{' in src[j]:
+                        off = (j + 1) - min(fl)
+                        break
+                break
+    lines = {b: {l + off for l in ls} for b, ls in lines.items()}
+    deltas = [int(x) for x in a.nbdeltas.split(',') if x.strip()]
+    want = {int(x) for x in a.nbblocks.split(',') if x.strip()}
+    blocks = [b for b in r1 if not want or b[0] in want]
+    bs = base[0][1] if base and base[0][1] is not None else None
+    sys.stdout.flush()
+    print('# NBSWEEP %s %s: %d blocks x %d deltas, function starts at hit %s, unforced %s' % (
+        a.unit, a.fn, len(blocks), len(deltas), ','.join(map(str, gates)),
+        'n/a' if bs is None else '%.2f%%' % (100 * bs)))
+    print('# source lines calibrated on the function brace (offset %+d)' % off)
+    jobs = [(b, d) for b in blocks for d in deltas if b[3] + d >= 0]
+    import contextlib
+    import io
+    import threading
+    import fscore as fs
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        bdir = os.path.abspath(os.path.join(fs.ROOT, os.environ.get('LR2_BUILD', 'build')))
+        fs.ensure_pairing_hook()
+        scorer = fs.Scoring(fs.snapshot(bdir))
+    slock = threading.Lock()
+    addr = int(a.fn, 16)
+
+    def run(job, extra=()):
+        (blk, dep, w, nb), d = job
+        cmd = [sys.executable, os.path.abspath(__file__), a.unit, '--fn', a.fn, '--nb', '%d:%d' % (blk, d),
+               '--gate', ','.join(map(str, gates)), '--obj-only']
+        for (b2, _, _, _), d2 in extra:
+            cmd += ['--nb', '%d:%d' % (b2, d2)]
+        if a.variant:
+            cmd += ['--variant'] + list(a.variant)
+        try:
+            env = dict(os.environ, REGPRIO_BP=ORIG_BP)
+            out = subprocess.run(cmd, capture_output=True, text=True, timeout=300, env=env).stdout
+        except subprocess.TimeoutExpired:
+            return job, None, 0
+        m = re.search(r'# OBJ (.+) writes (\d+)', out)
+        if not m:
+            return job, None, 0
+        obj = m.group(1).strip()
+        try:
+            with slock, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                r = scorer.score(addr, os.path.basename(a.unit), obj)
+        finally:
+            shutil.rmtree(os.path.dirname(obj), ignore_errors=True)
+        sc = 100 * r['ratio'] if r and r.get('ratio') is not None else None
+        return job, sc, int(m.group(2))
+
+    rows = []
+    with ThreadPoolExecutor(max(1, a.jobs)) as ex:
+        for job, sc, nw in ex.map(run, jobs):
+            rows.append((job, sc, nw))
+            sys.stderr.write("# %d/%d blk %d %+d %s\n" % (len(rows), len(jobs), job[0][0], job[1], "n/a" if sc is None else "%.2f" % sc))
+            sys.stderr.flush()
+    rows.sort(key=lambda r: -(r[1] if r[1] is not None else -1))
+    print('%-6s %-5s %-4s %-6s %-8s %-6s %s' % ('blk', 'depth', 'N_b', 'delta', 'score', 'gain', 'logged lines'))
+    for ((blk, dep, w, nb), d), sc, nw in rows[:a.top]:
+        ls = sorted(lines.get(blk, ()))
+        span_ = '%d-%d' % (ls[0], ls[-1]) if ls else '-'
+        print('%-6d %-5d %-4d %+-6d %-8s %-6s %s%s' % (
+            blk, dep, nb, d, 'n/a' if sc is None else '%.2f' % sc,
+            '' if sc is None or bs is None else '%+.2f' % (sc - 100 * bs), span_, '' if nw else '  (no write!)'))
+    if a.nbpairs:       # op71: every pair of the top-N singles (different blocks), one forced compile each
+        top = [r[0] for r in rows if r[1] is not None][:a.nbpairs]
+        pairs = [(top[i], top[j]) for i in range(len(top)) for j in range(i + 1, len(top)) if top[i][0][0] != top[j][0][0]]
+        print('# NBPAIRS: %d pairs of the top %d singles' % (len(pairs), len(top)))
+        with ThreadPoolExecutor(max(1, a.jobs)) as ex:
+            prow = list(ex.map(lambda pr: (pr, run(pr[0], [pr[1]])[1]), pairs))
+        prow.sort(key=lambda r: -(r[1] if r[1] is not None else -1))
+        for (j1, j2), sc in prow[:a.top]:
+            print('PAIR %d:%+d %d:%+d  %s  %s' % (j1[0][0], j1[1], j2[0][0], j2[1], 'n/a' if sc is None else '%.2f' % sc,
+                                                '' if sc is None or bs is None else '%+.2f' % (sc - 100 * bs)))
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('unit')
@@ -226,11 +368,42 @@ def main():
                          'is given NO free register (the free set tested at 0x10721877 is emptied), so every starved '
                          'range live there is cut INSIDE it (FUN_1074d3c2): its references there become one-block '
                          'reload pieces. ROUND = the Rn of the SPLIT line; BLK:* = the first batch that visits BLK')
+    ap.add_argument('--nb', action='append', default=[], metavar='BLK:+-D[:R0-R1]',
+                    help='op71 WHAT-IF in the real c2: block BLK\'s N_b moved by D in every integer priority round of '
+                         'the function (or rounds R0..R1, numbered as regprio prints them)')
+    ap.add_argument('--nbsweep', action='store_true',
+                    help='op71: every round-1 block x every --nbdeltas value, one forced compile each; ranked table')
+    ap.add_argument('--nbdeltas', default='-2,-1,1,2')
+    ap.add_argument('--nbblocks', default='', help='comma list: sweep only these blocks')
+    ap.add_argument('--jobs', type=int, default=4, help='--nbsweep: parallel compiles (wrap the call in '
+                                                         'tools/slots.sh run build 8 --weight JOBS -- ...)')
+    ap.add_argument('--top', type=int, default=25)
+    ap.add_argument('--nbpairs', type=int, default=0, help='op71 --nbsweep: then every pair of the top-N singles')
+    ap.add_argument('--gate', default='', help='op71: function-start hit numbers (skips the logging compile of --nb)')
+    ap.add_argument('--score-only', action='store_true', help='op71: print only the FORCED SCORE line')
+    ap.add_argument('--obj-only', action='store_true', help='op71: compile the forced object, print its path, keep it')
     a = ap.parse_args()
     if a.poke:
         os.environ['REGPRIO_POKE'] = ','.join(a.poke)
     os.environ['REGPRIO_BP'] = (os.environ.get('REGPRIO_BP', '') + ';' + extra_bp()).strip(';')
     filt = tp.fn_filter(os.path.abspath(a.unit), a.fn)
+    if a.nbsweep:
+        return nbsweep(a, filt)
+    if a.nb:
+        gates = a.gate
+        if not gates:
+            tmp0 = rp.compile_unit(a.unit, a.variant)
+            gates = ','.join(str(h) for h in fn_start_hits(tmp0, filt))
+            shutil.rmtree(tmp0, ignore_errors=True)
+        if not gates:
+            sys.exit('--nb: no compile start of the function in the log')
+        os.environ['REGPRIO_FNS'] = ''.join(' A%s' % h for h in gates.split(','))
+        os.environ['REGPRIO_PE'] = ' R'
+        os.environ['REGPRIO_NBW'] = ''.join(' N%s' % s.replace('+', '') for s in a.nb)
+        os.environ['REGPRIO_DBG'] = 'force'
+        os.environ['REGPRIO_KEEP'] = '1'
+        if not a.score_only:
+            print('# NB FORCE %s (function starts at hit %s)' % (' '.join(a.nb), gates))
     if a.nofree:
         tmp0 = rp.compile_unit(a.unit, a.variant)
         sec0 = second_parse(tmp0, filt)
@@ -289,22 +462,26 @@ def main():
     if a.poke:
         os.environ['REGPRIO_KEEP'] = '1'
     tmp = rp.compile_unit(a.unit, a.variant)
-    if a.force or a.nofree or a.poke:
+    if a.force or a.nofree or a.poke or a.nb:
         wr = [l.strip() for l in open(os.path.join(tmp, 'log.txt'), encoding='latin-1') if l.startswith('WRITE')]
-        print('# %d write(s) done: %s' % (len(wr), '; '.join(wr)))
-        print('# forced listing: %s' % os.path.join(tmp, 'u.asm'))
+        if not a.score_only:
+            print('# %d write(s) done: %s' % (len(wr), '; '.join(wr) if len(wr) < 12 else
+                                              '; '.join(wr[:12]) + ' ...'))
+            print('# forced listing: %s' % os.path.join(tmp, 'u.asm'))
+        if a.obj_only:          # op71: the sweep's parent scores the object (one scorer for all runs)
+            print('# OBJ %s writes %d' % (os.path.join(tmp, 'u.obj'), len(wr)))
+            return
         if re.match(r'^0x[0-9a-fA-F]+$', a.fn):     # fr1: the forced object's score, as cmp.sh would print it
-            try:
-                import contextlib
-                import io
-                import objscore
-                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                    sr = objscore.score(os.path.join(tmp, 'u.obj'), a.unit, [int(a.fn, 16)])
-                for ad, r, b, _ in sr:
-                    print('# FORCED SCORE 0x%x %s (build %s)' % (ad, 'n/a' if r is None else '%.2f%%' % (100 * r),
-                                                                'n/a' if b is None else '%.2f%%' % (100 * b)))
-            except Exception as ex:   # pylint: disable=broad-except
-                print('# forced score unavailable: %r' % ex)
+            sr = obj_score(os.path.join(tmp, 'u.obj'), a.unit, a.fn)
+            if sr is None:
+                print('# forced score unavailable')
+            for ad, r, b, _ in sr or []:
+                print('# FORCED SCORE 0x%x %s (build %s) writes %d' % (
+                    ad, 'n/a' if r is None else '%.2f%%' % (100 * r), 'n/a' if b is None else '%.2f%%' % (100 * b),
+                    len(wr)))
+        if a.score_only:
+            shutil.rmtree(tmp, ignore_errors=True)
+            return
     res = rp.parse(tmp, filt)
     sec = second_parse(tmp, filt)
     if not os.environ.get('REGPRIO_KEEP'):

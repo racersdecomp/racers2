@@ -173,15 +173,15 @@ def compile_unit(unit, variant=None):
     tmp = tempfile.mkdtemp(prefix='rp-', dir=base)
     src = variant_source(unit, variant[0], variant[1]) if variant else unit
     bp = os.path.join(tmp, 'bp.txt')
-    open(bp, 'w').write('%x [ecx+0x18]+0:24\n' % tp.FN_START +
+    open(bp, 'w').write('%x [ecx+0x18]+0:24' % tp.FN_START + os.environ.get('REGPRIO_FNS', '') + '\n' +   # op71: gate (A<hit>)
                         '%x ecx+0:17 [ecx+0]+0:16 [[ecx+0]+0x28]+0:8 [ecx+0x28]+0:28 [ecx+0x30]+0:28 '
                         '[[ecx+0x20]+0]+0:3 [ecx+0x34]+0:3 [[ecx+0x34]+4]+0:8' % LIST_INSERT +
                         os.environ.get('REGPRIO_LI', '') + '\n' +   # write actions (regsplit --force, c2force logger)
                         '%x [esp+4]+0:17 [[esp+4]+0x10]+0:8 esp+4:1\n' % COMMIT +
                         '%x abs+0x1079d868:9\n' % PICK +
                         '%x esi+0:1\n' % POP +
-                        '%x esp+0:1 ecx+0x24:1\n' % PRIO_ENTRY +
-                        '%x ebp+0x6c:1 esp+0x24:1\n' % PRIO_NB +
+                        '%x esp+0:1 ecx+0x24:1' % PRIO_ENTRY + os.environ.get('REGPRIO_PE', '') + '\n' +   # op71: R (round count)
+                        '%x ebp+0x6c:1 esp+0x24:1' % PRIO_NB + os.environ.get('REGPRIO_NBW', '') + '\n' +   # op71: N<blk>:<d> (regsplit --nb)
                         '%x eax+0x18:1\n' % PRIO_DIES +
                         '%x eax+0x18:1\n' % PRIO_LIVE +
                         '%x eax+0:1\n' % PRIO_THRU +

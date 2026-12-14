@@ -12,6 +12,16 @@
                                  and overwrite every later operand node (record slots +0x14..+0x20 and their +0 chains)
                                  that names the same value as dst (kind and +0x14 symbol equal) with src's node words.
                                  Logged as "MERGE x sym S rewrites N" + one "MREW rec node" line per rewrite.
+     A<hit>                      op71 GATE: at that hit of this breakpoint set the global gate ON; at any other hit of
+                                 this breakpoint set it OFF (put it on the per-function start breakpoint with the hit
+                                 numbers of ONE function's starts, so N actions only act inside that function)
+     R                           op71: every hit of this breakpoint while the gate is ON counts one priority ROUND
+                                 (put it on the priority-pass entry 0x10724b25; integer class edx = 0 only); reset when the gate turns ON
+     N<blk>:<delta>[:<r0>-<r1>]  op71 BLOCK N_b FORCE (put it on 0x10724c72, after `imul esi,w`: esi = N_b x w, ebp =
+                                 block, [esp+0x24] = w): while the gate is ON and the round is in r0..r1 (default all),
+                                 at every hit whose block number (ebp+0x6c low word) is blk: esi += delta x w. Every
+                                 range referenced in the block then gains delta x w x cost, every range live through it
+                                 loses delta x w (= one more / fewer distinct value in that block, as c2 counts it)
      T<hit>                      with L: also print "TREE idx |slot {node: w1..w5 > child}" operand trees (+0 chains)
    A write is logged as "WRITE addr hit target old new". Everything else as the original:
    (copy of cmp4's scratch p/dbg.c). Env DBG_OUT=<file>: log to that file.
@@ -34,7 +44,8 @@ typedef struct { char reg[4]; int deref; int doffs[MAXDEREF]; int off; int n; } 
 #define MAXW 16
 typedef struct { int hit; char reg[4]; DWORD addr; DWORD val; int nch; DWORD ch[4]; } WR;   /* op32: ch = pointer chain */
 typedef struct { DWORD addr; BYTE orig; int armed; int hits; int maxhits; int nd; DUMP d[MAXD]; int sslot; char sreg[4]; int shit; int nw; WR w[MAXW];
-                 int lhit; int thit; int kblk; int ksr; int nm; int mhit[MAXW], mx[MAXW], mw[MAXW]; } BP;
+                 int lhit; int thit; int kblk; int ksr; int nm; int mhit[MAXW], mx[MAXW], mw[MAXW];
+                 int na; int ahit[MAXW]; int rcount; int nn; int nblk[MAXW], ndel[MAXW], nr0[MAXW], nr1[MAXW]; } BP;   /* op71 */
 static HANDLE hp;
 #define MAXREC 4000
 static DWORD recs[MAXREC];
@@ -68,6 +79,7 @@ static void mrew(DWORD p, DWORD dst, DWORD src, int ri, int dep) {
     mrew(rd(p), dst, src, ri, dep + 1);
 }
 static DWORD slots[10];
+static int g_gate, g_round, g_cls;   /* op71 */
 static BP bps[MAXBP];
 static int nbp;
 typedef HANDLE (WINAPI *OT)(DWORD, BOOL, DWORD);
@@ -124,6 +136,15 @@ int main(int argc, char** argv) {
                     if (w->nch) w->addr = w->ch[--w->nch];
                 }
                 w->val = strtoul(strchr(t, '=') + 1, 0, 16);
+            }
+            else if (t[0] == 'A' && t[1] >= '0' && t[1] <= '9') { if (b->na < MAXW) b->ahit[b->na++] = atoi(t + 1); }   /* op71 */
+            else if (!strcmp(t, "R")) b->rcount = 1;                                                                     /* op71 */
+            else if (t[0] == 'N' && t[1] >= '0' && t[1] <= '9' && strchr(t, ':') && b->nn < MAXW) {                     /* op71 */
+                char* q = strchr(t, ':') + 1; char* r;
+                b->nblk[b->nn] = atoi(t + 1); b->ndel[b->nn] = (int) strtol(q, &r, 10);
+                b->nr0[b->nn] = 1; b->nr1[b->nn] = 1000000;
+                if (*r == ':') { b->nr0[b->nn] = atoi(r + 1); r = strchr(r, '-'); b->nr1[b->nn] = r ? atoi(r + 1) : b->nr0[b->nn]; }
+                b->nn++;
             }
             else if (t[0] == 'L' && t[1] >= '0' && t[1] <= '9') b->lhit = atoi(t + 1);
             else if (t[0] == 'T' && t[1] >= '0' && t[1] <= '9') b->thit = atoi(t + 1);
@@ -182,6 +203,19 @@ int main(int argc, char** argv) {
                         for (j = 0; j < d->n; j++) printf(" %lx", buf[j]);
                     }
                     printf("\n");
+                    if (b->na) {   /* op71 gate */
+                        int on = 0; for (k = 0; k < b->na; k++) if (b->ahit[k] == b->hits) on = 1;
+                        if (on && !g_gate) g_round = 0;
+                        g_gate = on;
+                    }
+                    if (b->rcount && g_gate) { g_cls = (int) c.Edx; if (!g_cls) g_round++; }   /* integer-class rounds only, as regprio numbers them */
+                    if (b->nn && g_gate && !g_cls) {   /* op71 block N_b force (integer class) */
+                        int blk = (int) (short) (rd(c.Ebp + 0x6c) & 0xffff); DWORD w = rd(c.Esp + 0x24);
+                        for (k = 0; k < b->nn; k++) if (b->nblk[k] == blk && g_round >= b->nr0[k] && g_round <= b->nr1[k]) {
+                            DWORD old = c.Esi; c.Esi += (DWORD) (b->ndel[k] * (int) w);
+                            printf("WRITE %08lx %d NB blk %d round %d w %lu esi %lx %lx\n", a, b->hits, blk, g_round, w, old, c.Esi);
+                        }
+                    }
                     for (k = 0; k < b->nw; k++) {
                         WR* w = &b->w[k]; DWORD old = 0, *r = 0;
                         if (w->hit != b->hits) continue;
