@@ -75,21 +75,25 @@ int FindFirstPixelInCharacter(int p_bpp, unsigned char* p_data, int p_rowStep, i
 	return -1;
 }
 
-// The four image scans of cFont::Load: first used pixel row of the whole strip (p_step = width from the top row,
-// -width from the bottom row) and first used pixel column of a glyph cell (p_dir 1 from its left edge, -1 from its
-// right edge). Names not attested (PS2 shows only the FindFirstPixelInCharacter calls, which MW would also show for
-// an inlined helper); measured (fnt2): with the int field getters the inline layer is worth +4 points (74.44 -> 78.48).
-// They take the bit depth as an int (op45): the original loads it first at every scan, and the inline's argument
-// order gives that; it also leaves `src` in a register at the first column scan only, so `src` is reloaded there and
-// takes p_file's slot as in the original (77.77 -> 92.24). Load has no width local: the original re-reads the image
-// width after the first scan (PS2 too).
-static inline int FindFirstRow(int p_bpp, unsigned char* p_data, int p_dir, int p_rows, int p_width)
+// The four image scans of cFont::Load: first used pixel row of the whole strip (p_dir * width from the top or bottom
+// row) and first used pixel column of a glyph cell (from its left or right edge). Names not attested (UNSURE-NAME; PS2
+// shows only the FindFirstPixelInCharacter calls, which MW would also show for an inlined helper); measured (fnt2):
+// with the int field getters the inline layer is worth +4 points (74.44 -> 78.48). Taking `(p_data, p_bpp, ...)` puts
+// `p_bpp` right of `p_data` so VC6 evaluates `p_bpp` first (right-to-left inline arg pre-eval) and keeps `add eax, src`
+// from memory in Call 2; passing `image.GetHeight() - 1` into FindLeftColumn ties `p_rows` with `p_bpp` (`eax`/`ecx`)
+// and rotates Call 4's `p_cellWidth - 1` into `dec ecx`, making all four scan calls byte-exact (neo7: 95.42 -> 99.01).
+// Load has no width local: the original re-reads the image width after the first scan (PS2 too).
+static inline int FindFirstRow(unsigned char* p_data, int p_bpp, int p_dir, int p_rows, int p_width)
 {
 	return FindFirstPixelInCharacter(p_bpp, p_data, p_dir * p_width, p_rows, 1, p_width);
 }
-static inline int FindFirstColumn(int p_bpp, unsigned char* p_data, int p_dir, int p_cellWidth, int p_width, int p_height)
+static inline int FindLeftColumn(unsigned char* p_data, int p_bpp, int p_cellWidth, int p_width, int p_rows)
 {
-	return FindFirstPixelInCharacter(p_bpp, p_data, p_dir, p_cellWidth - 1, p_width, p_height - 1);
+	return FindFirstPixelInCharacter(p_bpp, p_data, 1, p_cellWidth - 1, p_width, p_rows);
+}
+static inline int FindRightColumn(unsigned char* p_data, int p_bpp, int p_cellWidth, int p_width, int p_height)
+{
+	return FindFirstPixelInCharacter(p_bpp, p_data, -1, p_cellWidth - 1, p_width, p_height - 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4c3540
@@ -113,12 +117,9 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 
 	if (p_charset == 0) {
 		unsigned char next = 0;
-		i = 0x41;
-		do {
+		for (i = 0x41; i <= 0x5a; i++, next++) {
 			charmap[i] = next;
-			i++;
-			next++;
-		} while (i <= 0x5a);
+		}
 		i = 0x61;
 		do {
 			charmap[i] = next;
@@ -131,12 +132,9 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 			i++;
 			next++;
 		} while (i <= 0x39);
-		unsigned int j = 0;
-		do {
+		for (unsigned int j = 0; j < 0x31; j++, next++) {
 			charmap[g_unk0x54a69c[j]] = next;
-			j++;
-			next++;
-		} while (j < 0x31);
+		}
 	}
 	else {
 		int length = strlen((char*) p_charset);
@@ -217,8 +215,8 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 	m_numGlyphs = image.GetWidth() / p_cellWidth;
 
 	unsigned char* src = image.GetMipMapData(0);
-	int top = FindFirstRow(surf.GetBitsPerPixel(), src, 1, image.GetHeight() - 1, image.GetWidth());
-	int bottom = FindFirstRow(surf.GetBitsPerPixel(), src + (image.GetHeight() - 1) * image.GetWidth() * bytes, -1, image.GetHeight() - 1, image.GetWidth());
+	int top = FindFirstRow(src, surf.GetBitsPerPixel(), 1, image.GetHeight() - 1, image.GetWidth());
+	int bottom = FindFirstRow(src + (image.GetHeight() - 1) * image.GetWidth() * bytes, surf.GetBitsPerPixel(), -1, image.GetHeight() - 1, image.GetWidth());
 	int lastRow = image.GetHeight() - bottom - 1;
 	int rowSpan = lastRow - top;
 	int cellH = rowSpan + 3;
@@ -227,11 +225,11 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 	for (n = 0, glyph = m_glyphs; n < m_numGlyphs; n++, glyph++) {
 		// Indexed: the original's column offset is VC6's strength-reduced n * cell width * bytes (LS1).
 		src = image.GetMipMapData(0) + n * p_cellWidth * bytes;
-		int first = FindFirstColumn(surf.GetBitsPerPixel(), src, 1, p_cellWidth, image.GetWidth(), image.GetHeight());
+		int first = FindLeftColumn(src, surf.GetBitsPerPixel(), p_cellWidth, image.GetWidth(), image.GetHeight() - 1);
 		if (first == -1) {
 			break;
 		}
-		int last = FindFirstColumn(surf.GetBitsPerPixel(), src + (p_cellWidth - 1) * bytes, -1, p_cellWidth, image.GetWidth(), image.GetHeight());
+		int last = FindRightColumn(src + (p_cellWidth - 1) * bytes, surf.GetBitsPerPixel(), p_cellWidth, image.GetWidth(), image.GetHeight());
 		int size = p_cellWidth - last - 1 - first;
 		int cellW = size + 3;
 		if (maxCell < cellW) {
