@@ -266,55 +266,73 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 	int visible = 0;
 	int lodBias = 0;
 	int indexLimit = m_unk0xc7ee8->m_maxIndices;
-	char* tile = (char*) p_terrain->m_tiles;
-	sTerrainVisibility* grid = (sTerrainVisibility*) p_terrain->m_unk0x4a84;
-	int maxLod = p_terrain->m_unk0x1d4 - 1;
+	char* cursor = (char*) p_terrain->m_tiles;
 	float bias = p_terrain->m_unk0x1ec; // X3: the original loads the terrain bias first
 	float depthBias = m_transforms.m_matrices[5].m_m[14] - bias;
+	int maxLod = p_terrain->m_unk0x1d4 - 1;
 	float* thresholds = (float*) ((char*) p_terrain + 0x1d8 + maxLod * 4);
-	char* cursor = tile;
+	sTerrainVisibility* grid = (sTerrainVisibility*) p_terrain->m_unk0x4a84;
 
 	p_terrain->SetupDynamicMipDists();
 
 	if (m_detailLevel <= 3) {
 		maxLod--;
 		thresholds--;
-		indexLimit = indexLimit >> 3;
 		lodBias = 1;
+		indexLimit = indexLimit >> 3;
 	}
 
 	i = 0;
 	if (0 < p_terrain->m_tileCount) {
 		do {
-			float depth = DOT3(((float*) cursor)[0], ((float*) cursor)[1], ((float*) cursor)[2], g_display.m_transforms.m_matrices[5].m_m[2], g_display.m_transforms.m_matrices[5].m_m[6], g_display.m_transforms.m_matrices[5].m_m[10]) + depthBias;
+			float depth;
+			// original hand-written asm: view-space Z dot product + depthBias (same g_display matrix 5 idiom as cDisplay::TransformVector)
+			__asm {
+				mov edx, cursor
+				fld dword ptr [edx]
+				fmul dword ptr [g_display.m_transforms.m_matrices + 5 * 0x40 + 0x08]
+				fld dword ptr [edx + 4]
+				fmul dword ptr [g_display.m_transforms.m_matrices + 5 * 0x40 + 0x18]
+				fld dword ptr [edx + 8]
+				fmul dword ptr [g_display.m_transforms.m_matrices + 5 * 0x40 + 0x28]
+				fxch st(1)
+				faddp st(2), st
+				faddp st(1), st
+				fadd depthBias
+				fstp depth
+			}
 
-			if (((*(unsigned int*) &depth & 0x80000000) == 0) &&
-				(grid->GetTerrainGridVisibility(i >> grid->m_log2Height, grid->m_unk0xec & i) & 7) == 0) {
-				float distance[3];
-				int lod = maxLod;
-				float* f = thresholds;
+			if ((*(unsigned int*) &depth & 0x80000000) == 0) {
+				if ((grid->GetTerrainGridVisibility(i >> grid->m_log2Height, grid->m_unk0xec & i) & 7) == 0) {
+					float distance[3];
+					int lod = maxLod;
+					float* f = thresholds;
 
-				TransformVector((float*) cursor, distance);
-				float distSq = (distance[2] * distance[2] + distance[1] * distance[1]) + distance[0] * distance[0]; // X1: orig squares [1] first
+					TransformVector((float*) cursor, distance);
+					float distSq = (distance[2] * distance[2] + distance[1] * distance[1]) + distance[0] * distance[0]; // X1: orig squares [1] first
 
-				while (distSq < *f) {
-					lod--;
-					f--;
+					while (distSq < *f) {
+						lod--;
+						f--;
 
-					if (lod <= 0) {
-						break;
+						if (lod <= 0) {
+							break;
+						}
 					}
+
+					signed char level = (signed char) (lodBias + lod);
+					signed char maxLevel = FIELD(signed char, cursor, 0x11e) >> 1;
+
+					if (level >= maxLevel) {
+						level = maxLevel;
+					}
+
+					TILE_LOD(cursor) = level;
+					visible++;
 				}
-
-				signed char level = (signed char) (lodBias + lod);
-				signed char maxLevel = FIELD(signed char, cursor, 0x11e) >> 1;
-
-				if (level >= maxLevel) {
-					level = maxLevel;
+				else {
+					TILE_LOD(cursor) = -1;
 				}
-
-				TILE_LOD(cursor) = level;
-				visible++;
 			}
 			else {
 				TILE_LOD(cursor) = -1;
@@ -337,7 +355,6 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 			int indexPos = 0;
 			int vertexBase = 0;
 			int vertexCount = 0;
-			int n;
 
 			if (0 < p_terrain->m_unk0x134) {
 				memcpy(layerIds, p_terrain->m_layerIds, p_terrain->m_unk0x134 * 4);
@@ -397,7 +414,6 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 							if (0 < primitives) {
 								int k;
 								// Named by the two hand-written shade loops below (kept in memory by the original).
-								char* vertex;
 								sTerrainPoint* point;
 								int shift;
 
@@ -420,7 +436,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 												char* end = write + mip->m_height * mip->m_width * 0x24;
 
 												while (write < end) {
-													vertex = write;
+													char* vertex = write;
 													// original hand-written asm: diffuse = shade table[(nibbles >> shift) & 0xf]
 													__asm {
 														mov edx, point
@@ -454,7 +470,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 										BindTexture(m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118 + k)]]);
 
 										if (m_unk0xc7ee4->Lock(0, vertexCount * 0x1c, (BYTE**) &data, 0x800) == 0) {
-											vertex = data;
+											char* vertex = data;
 
 											for (it = batch; it < batchEnd; it++) {
 												sMapGrid* mip = (sMapGrid*) (*it + TILE_LOD(*it) * 0x20 + 0x90);
