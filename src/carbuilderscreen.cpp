@@ -344,7 +344,10 @@ void cCarBuilderManager::Initialise(cFont* p_font, int p_player)
 	m_unk0x24->Initialise();
 	m_menuA.Build(g_unk0x5461b8, g_unk0x5468a0);
 	BuildScrollingMenu();
-	m_unk0x279c = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\blue_peg_tile.tga", 0, -1, 1, 1);
+	// gpRenderer directly, not cRenderer::Instance(): the accessor is one more inline site after `new cBrickManager`,
+	// which shrinks the share of the ctor below the sBrickCell element ctor (direct-call loop instead of the
+	// original's expanded loop); without it the row is exact (op68).
+	m_unk0x279c = gpRenderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\blue_peg_tile.tga", 0, -1, 1, 1);
 }
 
 // 0x467db0 is the scalar deleting destructor (the body is inlined into it, so it cannot be annotated).

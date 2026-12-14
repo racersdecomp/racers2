@@ -1082,22 +1082,27 @@ void cOcclusionDeterminer::GetPolygons(cTerrain2& p_terrain, int p_x, int p_y, i
 }
 
 
+// Position of vertex p_index of a source vertex buffer. A free function: through the member
+// cSourceVertexBuffer::GetVector(int) (a `this` parameter) the inline budget of 0x4d5720 is cut one place early.
+// UNSURE-NAME
+inline Vector* VertexPosition(cSourceVertexBuffer* p_vb, int p_index)
+{
+	return (Vector*) (p_vb->m_data + p_vb->m_stride * p_index + p_vb->m_positionOffset);
+}
+
 // Tests p_point against the four edges of a quad of m_vbB and the quad's plane (inside = 1).
-// Four written-out edge tests with the inline operator-= (0x43d230), cross (0x4d5be0) and dot (0x431ef0). The
-// original's inline budget (caller ~530 IL, budget ~1060, charged sequentially) runs out at the third test: there
-// it calls the dot, and in the fourth test every -=, the cross and the dot. With plain Vector* vertex pointers
-// the budget cut falls exactly there (fx24, measured with tools/inlprobe.py); the two dots that the original
-// calls are written as calls because our dot is an inline twin (the real 0x431ef0 is out of line in hud.cpp).
+// Four written-out edge tests with the inline operator-= (0x43d230), Cross (0x4d5be0) and Dot (0x431ef0); the
+// original's inline budget runs out part-way, so the later tests call them.
 // The quad index is the parameter shifted in place and post-incremented per vertex (`shl edx, 2` / `inc edx`).
 
 // FUNCTION: LEGORACERS2 0x4d5720
 int cOcclusionDeterminer::IsPolygonBackFacing(int p_quad, float* p_point)
 {
 	p_quad <<= 2;
-	Vector* corner0 = m_vbB->GetVector(p_quad++);
-	Vector* corner1 = m_vbB->GetVector(p_quad++);
-	Vector* corner2 = m_vbB->GetVector(p_quad++);
-	Vector* corner3 = m_vbB->GetVector(p_quad);
+	Vector* corner0 = VertexPosition(m_vbB, p_quad++);
+	Vector* corner1 = VertexPosition(m_vbB, p_quad++);
+	Vector* corner2 = VertexPosition(m_vbB, p_quad++);
+	Vector* corner3 = VertexPosition(m_vbB, p_quad);
 	Vector* point = (Vector*) p_point;
 
 	Vector origin = *corner0;

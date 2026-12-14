@@ -603,3 +603,4 @@
 0x4e2850	cMaterialList::FUN_004e2850	97.59	95.19	w/sco25 2026-12-13	G10 header symbol count (textureblend.h +1 declaration)	E1 tie row for R9; body unchanged
 0x4e0560	cDisplay::SetRenderPipeline	81.00	96.10	w/sco25 2026-12-13	residue: edi/ebx swap for the constant 8 (symsweep flat); calls now match the original	particle case sets the index buffer through m_device (no local); 0x4e0d40 called and at 100
 0x50cdb0	scTriangle::FastOverlap	41.32	29.20	w/op69 2026-12-13	nested-share cut of the twelve SAT axis helpers (axes 1-3 dot in / test called, 4-6 cross called + first dot in, 7-9 all called, 10-12 helper called) not reproduced by the natural form; lead: the 13 free AbsBits sites (original: 10 bit-ands) inflate n at the early axes	call list of the natural form vs original in notes/workers/op69.md
+0x428650	cSecondaryManager::SetRaceData	99.24	98.22	w/op68 2026-12-13	G10 header symbol count (chardb.h/gamemgr.h declarations, D=-32)	E1 tie row for R9; body unchanged

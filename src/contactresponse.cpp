@@ -50,8 +50,8 @@ static inline sImpulseVec CrossZxy(const Vector& p_a, const Vector& p_b)
 static inline void CrossZxy(sImpulseVec& p_out, const Vector& p_a, const Vector& p_b)
 {
 	p_out.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
-	p_out.m_x = p_a.m_y * p_b.m_z - p_a.m_z * p_b.m_y;
-	p_out.m_y = (((p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z))); // match-only DOUBLE-PAREN: PAREN-KEEP scheduling entries. op59: real form not identified; PS2 ObjectCollisionImpulse keeps ONE cross vector (cross, *= invI in place, no copy) where PC copies a by-value temp: suspect a by-value operator^ returning a named Vector
+	p_out.m_x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
+	p_out.m_y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
 }
 
 // Normal impulse against a fixed body: same as 0x4fc1f0 without the second body's terms
@@ -72,7 +72,7 @@ void FUN_004fc050(sUnk0x4fc050Body* p_body, sUnk0x4fc050Contact* p_contact)
 		float t = -((p_body->m_unk0x10 + 1.0f) * dot);
 		sImpulseVec u = CrossZxy(c->m_unk0x00, c->m_unk0x0c);
 		u *= *p_body->m_unk0x0c;
-		float k = t / (CrossZxy(u, c->m_unk0x00).FUN_inline_Dot(c->m_unk0x0c) + p_body->m_unk0x08);
+		float k = t / (CrossZxy(u, c->m_unk0x00).Dot(c->m_unk0x0c) + p_body->m_unk0x08);
 		*lin = c->m_unk0x0c;
 		p_body->m_unk0x14 *= k;
 		ang->Cross(c->m_unk0x00, *lin);

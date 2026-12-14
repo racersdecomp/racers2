@@ -474,6 +474,8 @@ void cWorldRain::Render()
 
 // RGBA colour of four floats, scaled as a unit (the material colour at +0x30).
 struct sRainColor {
+	sRainColor() {}
+	sRainColor(float p_r, float p_g, float p_b, float p_a) : m_r(p_r), m_g(p_g), m_b(p_b), m_a(p_a) {}
 	sRainColor& operator*=(float p_s)
 	{
 		m_r *= p_s;
@@ -519,11 +521,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 	cActiveLights lights;
 	cMaterial* material = gpRenderer->GetMaterial(m_material);
 
-	sRainColor color;
-	color.m_r = 0.75f;
-	color.m_g = 0.75f;
-	color.m_b = 1.0f;
-	color.m_a = 1.0f;
+	sRainColor color(0.75f, 0.75f, 1.0f, 1.0f);
 	Quaternion identity;
 	*(Vector*) &identity = Vector(0.0f, 0.0f, 0.0f);
 	identity.m_w = 1.0f;
