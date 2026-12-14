@@ -692,16 +692,6 @@ void cWeaponSensor::InitialiseObject()
 	GetControl().SetAIData(1);
 }
 
-// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
-static inline void Conjugate(Quaternion* p_out, const Quaternion& p_in)
-{
-	*p_out = p_in;
-	p_out->m_x = -p_in.m_x;
-	p_out->m_y = -p_in.m_y;
-	p_out->m_z = -p_in.m_z;
-	p_out->m_w = p_in.m_w;
-}
-
 // FUNCTION: LEGORACERS2 0x48d6c0
 int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 {
@@ -712,7 +702,8 @@ int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 				m_unk0x128++;
 				Vector dir = *(Vector*) p_contact;
 				Quaternion inv;
-				Conjugate(&inv, m_rot);
+				inv = m_rot;
+				inv.SetConjugate(m_rot);
 				Matrix rot;
 				rot = inv;
 				dir *= rot;
