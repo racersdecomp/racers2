@@ -105,6 +105,24 @@ void cCheckPoint::ShutDownObject()
 	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
 }
 
+// The gate tests' own vector helpers (no PS2 counterpart): the difference returns a derived type by value and the
+// dot sums (x + y) + z. Written out in place (op65), the function has ten inline sites too few and `-=` of the
+// distance check is expanded where the original calls it. UNSURE-NAME
+struct sGateVec : public Vector {};
+
+static inline sGateVec GateSub(const Vector& p_a, const Vector& p_b)
+{
+	sGateVec r;
+	*(Vector*) &r = p_a;
+	r -= p_b;
+	return r;
+}
+
+static inline float GateDot(const Vector& p_a, const Vector& p_b)
+{
+	return (p_a.m_x * p_b.m_x + p_a.m_y * p_b.m_y) + p_a.m_z * p_b.m_z;
+}
+
 // Tells whether the racer crossed the gate since its last position: the point where the segment from the
 // last position to the current one meets the gate's plane must lie inside the gate's polygon.
 
@@ -122,15 +140,11 @@ int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p
 	Vector p = p_racer->GetLastPos();
 	const Vector& pos = *FUN_inline_GetPos(*racer->cObject::m_pPhysicsObject); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	Vector cur = pos;
-	// The differences are copy-then-subtract and the dots sum (x + y) + z, written out (op65: Vector::operator-
-	// and Vector::Dot measured lower; was sGateVec / GateSub / GateCross).
-	Vector da_v = GetGateCentre();
-	da_v -= p;
+	Vector da_v = GateSub(GetGateCentre(), p);
 	const Vector& gn = GetGateNormal(); // UNSURE-REF: reference local reproduces original order; author intent unverified
-	float da = (da_v.m_x * gn.m_x + da_v.m_y * gn.m_y) + da_v.m_z * gn.m_z;
-	Vector db_v = m_gate.m_centre;
-	db_v -= cur;
-	float db = (db_v.m_x * m_gate.m_normal.m_x + db_v.m_y * m_gate.m_normal.m_y) + db_v.m_z * m_gate.m_normal.m_z;
+	float da = GateDot(da_v, gn);
+	Vector db_v = GateSub(m_gate.m_centre, cur);
+	float db = GateDot(db_v, m_gate.m_normal);
 
 	Vector hit;
 	if (da == 0.0f) {
@@ -150,10 +164,9 @@ int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p
 	}
 	else {
 		if ((da < 0.0f && db > 0.0f) || (da > 0.0f && db < 0.0f)) {
-			Vector dir = pos;
-			dir -= p;
+			Vector dir = GateSub(pos, p);
 			hit = p;
-			float t = da / ((dir.m_x * m_gate.m_normal.m_x + dir.m_y * m_gate.m_normal.m_y) + dir.m_z * m_gate.m_normal.m_z);
+			float t = da / GateDot(dir, m_gate.m_normal);
 			hit.AddScaled(dir, t);
 		}
 		else {
@@ -165,13 +178,11 @@ int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p
 	Vector* vert = m_gate.m_verts;
 	Vector* prev = &vert[count - 1];
 	for (int i = 0; i < count; i++, vert++) {
-		Vector u = *prev;
-		u -= hit;
-		Vector v = *vert;
-		v -= hit;
+		Vector u = GateSub(*prev, hit);
+		Vector v = GateSub(*vert, hit);
 		Vector n;
 		n.Cross(u, v);
-		if ((n.m_x * m_gate.m_normal.m_x + n.m_y * m_gate.m_normal.m_y) + n.m_z * m_gate.m_normal.m_z < 0.0f) {
+		if (GateDot(n, m_gate.m_normal) < 0.0f) {
 			return 0;
 		}
 
