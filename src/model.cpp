@@ -23,6 +23,17 @@ float cModel::MipScreenSize = 0.2f;
 // GLOBAL: LEGORACERS2 0x58a170
 int cModel::NoMipping;
 
+inline int cModel::IsVisible(float p_radius, const Vector* p_pos) const
+{
+	cCamera* camera = gpCurrentCamera;
+	return camera->m_transCullingPlanes.IsSphereClipped(p_pos, p_radius);
+}
+
+inline int cModel::GetZOrder(float p_dist)
+{
+	return cRenderer::Instance()->GetZOrder(p_dist);
+}
+
 static inline void DrawMesh(cRenderer* p_renderer, cRenderObject* p_inst, cRenderGroup* p_mesh, int p_light)
 {
 	p_renderer->m_caches[0]->Add(tRenderGroup, p_inst, p_mesh, p_light);
@@ -33,14 +44,14 @@ void cModel::Render(cRenderObject& p_inst)
 {
 	Vector pos;
 	cUnk0x48View* inst = (cUnk0x48View*) &p_inst;
-	inst->m_unk0xb4.m_visible = gpCurrentCamera->m_transCullingPlanes.IsSphereClipped(&inst->m_pos, m_radius);
+	inst->m_unk0xb4.m_visible = IsVisible(m_radius, &inst->m_pos);
 
 	int unk;
 	if (inst->m_unk0xd0) {
 		unk = gpRenderer->GetZOrder(p_inst.GetCentreOffset());
 	}
 	else {
-		unk = cRenderer::Instance()->GetZOrder(inst->m_unk0xb8);
+		unk = GetZOrder(inst->m_unk0xb8);
 	}
 
 	inst->m_unk0x04->VTable0x2c();
@@ -124,7 +135,7 @@ inline void SetupObjectLights(cRenderObject* p_inst, float p_radius, int p_unk, 
 // FUNCTION: LEGORACERS2 0x4a7510
 void cModel::RenderDirectly(cRenderObject& p_obj) const
 {
-	int visible = gpCurrentCamera->m_transCullingPlanes.IsSphereClipped(&p_obj.m_pos, m_radius);
+	int visible = IsVisible(m_radius, &p_obj.m_pos);
 
 	p_obj.m_owner->PreRenderFunc();
 

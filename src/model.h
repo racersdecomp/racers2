@@ -288,6 +288,10 @@ public:
 	}
 	~cModel();
 
+	// Visibility and z-order tests of one instance. Both pass a float by value (the original copies it through a
+	// stack slot at each site), so they were inline members; no PS2 symbol (MW inlines them). UNSURE-NAME
+	int IsVisible(float p_radius, const Vector* p_pos) const;
+	int GetZOrder(float p_dist);
 	void Render(cRenderObject& p_inst);
 	void RenderDirectly(cRenderObject& p_obj) const; // PS2 RenderDirectly(cRenderObject&) const
 	void ResetCollData(cUnk0x4fa8f0* p_data, unsigned int p_size);
