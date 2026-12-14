@@ -193,11 +193,14 @@ void cCharacterBuilderManager::Initialise(cFont* p_font)
 	spriteDesc.m_transparency = tNotTransparent;
 	spriteDesc.m_texture.m_page = -1;
 	spriteDesc.m_rect[1] = sVec2(0.25f, CB_TILE_HEIGHT);
-	m_unk0x275c = CreateOverlay(&spriteDesc);
-	m_unk0x2760 = CreateOverlay(&spriteDesc);
+	// op76: PS2 form (GetOverlay(const sOverlayProps&) called directly, gpRenderer read directly): with the PS2
+	// sOverlayProps the original's cut (rect / clip iterators and cTextureRect expanded, uv iterator called) needs
+	// nested share >= 141 at spriteDesc; the CreateOverlay x2 and cRenderer::Instance sites left ~70.
+	m_unk0x275c = g_overlayManager.GetOverlay(spriteDesc);
+	m_unk0x2760 = g_overlayManager.GetOverlay(spriteDesc);
 	m_unk0x275c->SetLayer(6);
 	m_unk0x2760->SetLayer(6);
-	m_unk0x276c = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0, -1, 1, 1);
+	m_unk0x276c = gpRenderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0, -1, 1, 1);
 	End();
 }
 
