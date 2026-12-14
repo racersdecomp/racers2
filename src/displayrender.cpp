@@ -1982,7 +1982,8 @@ void cDisplay::SetRenderPipeline(eRenderPipeline p_mode)
 		SetRenderState(D3DRS_LIGHTING, 0);
 		FUN_004e0d40((int) m_unk0xc7ef8, 0x20, 0x1c4);
 		m_transforms.FUN_inline_UpdateProducts();
-		m_device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7efc->GetHardwareBuffer(), 0);
+		IDirect3DDevice8* device = m_device;
+		device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7efc->GetHardwareBuffer(), 0);
 		m_unk0xc7ef8->Lock(0, 0x10000, &m_unk0xc7f00, D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
 		break;
 	}
@@ -2024,8 +2025,7 @@ void cDisplay::SetRenderPipeline(eRenderPipeline p_mode)
 		SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
 		break;
 	case tNextContourRendering:
-		g_stencilRef++;
-		SetRenderState(D3DRS_STENCILREF, g_stencilRef);
+		SetRenderState(D3DRS_STENCILREF, ++g_stencilRef);
 		break;
 	case tUndoContourRendering:
 		SetRenderState(D3DRS_CULLMODE, m_mirrored != 0 ? D3DCULL_CW : D3DCULL_CCW);
