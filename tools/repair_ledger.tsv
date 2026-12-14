@@ -485,12 +485,12 @@
 0x4e0560	cDisplay::SetRenderPipeline	100.00	81.00%	w/sco11 2026-12-13	inline budget: the FUN_004e0d40 call in the tParticleRendering case is now inlined where the original calls it; edi/ebx swap (-> 81.0); no source lever found (UNVERIFIED)	PS2 cRenderer::LastRenderPipeState is eRenderPipeline; case values equal the old literals (notes/workers/sco11.md)
 0x4e2850	cMaterialList::FUN_004e2850	100.00	99.76%	w/sco11 2026-12-13	G10 register tie in a constant table (-> 99.76)	body unchanged (notes/workers/sco11.md)
 0x4e0d40	cDisplay::FUN_004e0d40	100	not compared (removed / stub)	w/sco11@810eb28f 2026-12-13	no longer emitted: its only out-of-line caller (0x4e0560) now inlines it	same source; see 0x4e0560
-0x509d00	scAABBtree::Intersect(class	100	37.41	w/op64	inline: scList16::InsertSortedArray is a header inline (hullcells.h), now expanded in hullquery's search	PS2 scList16::InsertSortedArray multidef in two AABB-tree intersection units = header inline
-0x50a470	scAABBtree::FUN_0050a470	100	84.39	w/op64	inline: same (InsertSortedArray + its two list helpers expand in the search)	same
-0x50a8b0	scAABBtree::FUN_0050a8b0	98.98	86.71	w/op64	inline: same	same
-0x50b090	scAABBtree::Intersect(class	100	92.84	w/op64	inline: same	same
+0x509d00	scAABBtree::Intersect(class	100	37.41	w/op64	inline: scList16::InsertSortedArray is a header inline (hullcells.h), now expanded in hullquery's search [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	PS2 scList16::InsertSortedArray multidef in two AABB-tree intersection units = header inline
+0x50a470	scAABBtree::FUN_0050a470	100	84.39	w/op64	inline: same (InsertSortedArray + its two list helpers expand in the search) [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	same
+0x50a8b0	scAABBtree::FUN_0050a8b0	98.98	86.71	w/op64	inline: same [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	same
+0x50b090	scAABBtree::Intersect(class	100	92.84	w/op64	inline: same [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	same
 0x50a300	FUN_0050a300	100	63.12	w/op64	inline: 0x50a300 now calls the header inline InsertSortedArray (expanded; was the file-local body twin)	same
-0x50a110	scList16::InsertSortedArray	100	missing	w/op64	missing: InsertSortedArray's out-of-line copy no longer emitted (every site expands it)	same; original keeps calls (budget / definition order)
+0x50a110	scList16::InsertSortedArray	100	missing	w/op64	missing: InsertSortedArray's out-of-line copy no longer emitted (every site expands it) [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	same; original keeps calls (budget / definition order)
 0x4e0d40	cDisplay::FUN_004e0d40	100	missing	w/op64	missing: cDisplay::FUN_004e0d40 is a header inline (display.h); displayrender's four sites now expand it	terrainrender VTable0x124 expands the identical body = the body was visible there (header); displayrender twin deleted
 0x4d8950	cDisplay::FUN_004d8950	100	41.23	w/op64	call-shape: mip-level pointers via cBitmap::GetMipMapData (== 1 test) instead of a file-local > 1 twin	PS2 cBitmap::GetMipMapData(int,int); one helper per operation
 0x4dac90	cDisplay::FUN_004dac90	100	60.18	w/op64	call-shape: level pointers via cTGABitmap::GetBitmapData instead of the file-local TgaLevel twin (op63 kept it for score)	PS2 cTGABitmap::GetBitmapData(int,int)
@@ -500,8 +500,8 @@
 0x48bb00	cWeaponSlizer::Launch	100	84.28	w/op64	shape: kart matrix columns via Matrix::FUN_inline_GetColumn (was SdColumn)	existing Matrix member
 0x48d8d0	cWeaponSensor::SetSensorPosition	100	89.84	w/op64	shape: basis via Vector::FUN_inline_Cross + three SetColumn (were SdCross z-first + SdSetColumns)	existing members
 0x458340	cCarAIObject::DoPowerupCollect	100	77.92	w/op64	shape: carai LenSq3 -> GetLengthSquared, CrossInPlace -> FUN_inline_Cross into a temporary	one dot / cross
-0x50cdb0	scTriangle::FastOverlap	95.81	75.05	w/op64	shape: in-place abs = FUN_inline_AbsBits (three AbsRef/AbsVal twins deleted)	maths.h AbsBits is the one abs (mac2)
-0x50b4a0	scTriangle::Intersect(struct	95.08	78.14	w/op64	shape: corner contact uses SetTriangleFeature; DotXZY -> Vector::Dot	one helper per operation
+0x50cdb0	scTriangle::FastOverlap	95.81	75.05	w/op64	shape: in-place abs = FUN_inline_AbsBits (three AbsRef/AbsVal twins deleted) [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	maths.h AbsBits is the one abs (mac2)
+0x50b4a0	scTriangle::Intersect(struct	95.08	78.14	w/op64	shape: corner contact uses SetTriangleFeature; DotXZY -> Vector::Dot [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	one helper per operation
 0x4fc680	FUN_004fc680	100	81.54	w/op64	shape: hullgeom ContactDot / NormalDot -> Vector::Dot	one dot
 0x505370	scOBox::FUN_00505370	100	93.55	w/op64	shape: obb BoxDot -> Vector::Dot	one dot
 0x5054d0	scOBox::FindMax	100	93.55	w/op64	shape: same	same
@@ -519,8 +519,8 @@
 0x46dcd0	cWorldSnow::Update	100	98.83	w/op64	shape: centre = pos; centre += ahead (SnowAdd twin)	Vector operator
 0x4525b0	cWalkerSkeleton::MoveWalkerSkeleton	100	99.37	w/op64	shape: ScaleNeg -> c *= -1/len	Vector operator
 0x4fce60	cLightningThread::Update	100	99.51	w/op64	shape: BoltCross -> FUN_inline_Cross	one cross
-0x4f97f0	scShape::Intersect(struct	99.44	97.74	w/op64	G10 (probable): maths.h +2 free inlines (GetMinVector / GetMaxVector, PS2 scShape multidefs)	PS2 names
-0x4f9d50	scShape::Intersect(class	99.44	97.75	w/op64	G10 (probable): same	same
+0x4f97f0	scShape::Intersect(struct	99.44	97.74	w/op64	G10 (probable): maths.h +2 free inlines (GetMinVector / GetMaxVector, PS2 scShape multidefs) [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	PS2 names
+0x4f9d50	scShape::Intersect(class	99.44	97.75	w/op64	G10 (probable): same [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	same
 0x428650	cSecondaryManager::SetRaceData	99.24	98.22	w/op64	G10 (probable): same	same
 0x4c5bb0	cModel::ProduceShadowInfo	99.30	98.99	w/op64	G10 (probable): same	same
 0x43cf40	cRegisterReverbGateway::MakeGameObj	98.97	93.64%	w/sco12 2026-12-13	inline budget: Vector::FUN_inline_Set out of line	cObjectControl description heads (notes/workers/sco12.md)
@@ -529,18 +529,18 @@
 0x43cf40	cRegisterReverbGateway::MakeGameObj	98.97	93.64%	w/sco12@237a4ac8 2026-12-13	inline budget: Vector::FUN_inline_Set now called out of line (-> 93.64)	EQUIVALENT when forced inline (notes/workers/sco12.md)
 0x44b3d0	cLegoWheel::UpdatePhysics(void)	96.41	65.23%	w/op65 2026-12-13	inline budget: WheelDot (x+z)+y sums written out at 3 sites (decision 2); WheelDelta -> Vector::operator- byte-identical	keeping WheelDot gives 97.94 (op65 probe); rtgate --race-div PASS
 0x44bda0	cRGBA::cRGBA	100	missing	w/op65 2026-12-13	out-of-line copy no longer emitted: legowheel's call site now expands it (same budget cause as 0x44b3d0)	original calls it at 0x44b55b
-0x50bfd0	scTriangle::RayIntersect	100	73.00%	w/op65 2026-12-13	inline budget: Vector::Cross returns *this (0x4d5be0 evidence), IL size changes the cuts	equiv EQUIVALENT
-0x50cdb0	scTriangle::FastOverlap	75.05	41.42%	w/op65 2026-12-13	inline budget: original calls Vector::Cross / Dot out of line; ours expands them (was a declared call to 0x4d5be0)	equiv garbage; rtgate PASS
+0x50bfd0	scTriangle::RayIntersect	100	73.00%	w/op65 2026-12-13	inline budget: Vector::Cross returns *this (0x4d5be0 evidence), IL size changes the cuts [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	equiv EQUIVALENT
+0x50cdb0	scTriangle::FastOverlap	75.05	41.42%	w/op65 2026-12-13	inline budget: original calls Vector::Cross / Dot out of line; ours expands them (was a declared call to 0x4d5be0) [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	equiv garbage; rtgate PASS
 0x4fc050	FUN_004fc050	90.78	81.56%	w/op65 2026-12-13	inline budget: sImpulseVec in-place cross -> Vector::Cross	equiv EQUIVALENT
 0x4fc1f0	FUN_004fc1f0	93.42	93.00%	w/op65 2026-12-13	inline budget: same	equiv EQUIVALENT
 0x4bbb70	cCheckPoint::DoObjectToCPCheck	98.28	95.22%	w/op65 2026-12-13	sGateVec/GateSub/GateCross written out (copy then -=, (x+y)+z sums, Cross into a local)	equiv EQUIVALENT
 0x4f68f0	cAnimPlayer::UpdateAnim	100	99.51%	w/op65 2026-12-13	AnimAccum -> Vector::AddScaled (same body)	equiv EQUIVALENT
-0x50a8b0	scAABBtree::FUN_0050a8b0	86.71	86.25%	w/op65 2026-12-13	HcAddScaled written out	equiv EQUIVALENT
+0x50a8b0	scAABBtree::FUN_0050a8b0	86.71	86.25%	w/op65 2026-12-13	HcAddScaled written out [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	equiv EQUIVALENT
 0x4e2850	cMaterialList::FUN_004e2850	99.76	95.19%	w/op65 2026-12-13	G10: maths.h / camera.h declaration counts	no code change
 0x44bda0	cRGBA::cRGBA	100	not compared (removed / stub)	w/op65@62cc4dcf 2026-12-13	missing: cRGBA::cRGBA out-of-line copy no longer emitted (legowheel budget, same cause as 0x44b3d0)	header inline; callers expand it
 0x4f68f0	cAnimPlayer::UpdateAnim	100	99.51%	w/op65@62cc4dcf 2026-12-13	AnimAccum -> Vector::AddScaled (same body; helper identity / budget)	same arithmetic
 0x4fc050	FUN_004fc050	100	81.56%	w/op65@62cc4dcf 2026-12-13	inline budget: sImpulseVec in-place cross -> Vector::Cross (identical body)	same arithmetic
-0x50bfd0	scTriangle::RayIntersect	100	73.00%	w/op65@62cc4dcf 2026-12-13	inline budget: Vector::Cross returns *this (0x4d5be0 does mov eax,ecx), larger IL moves the unit's cuts	same arithmetic
+0x50bfd0	scTriangle::RayIntersect	100	73.00%	w/op65@62cc4dcf 2026-12-13	inline budget: Vector::Cross returns *this (0x4d5be0 does mov eax,ecx), larger IL moves the unit's cuts [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	same arithmetic
 0x450e70	cLegoMiniFig::SetupLegodudeFootsteps	100	100*	w/op66 2026-12-13	G10 symbol count: 13 PS2 sInitXxx manager description structs in manager headers	PS2 ctor signatures (ps2_names); repair in Phase R4 header solve
 0x49ae80	cLegoWorld::InitialiseObject	100	100*	w/op66 2026-12-13	G10 symbol count: same change	same
 0x407250	-	100	see drops	w/op66 2026-12-13	inline cut: cBodypartManager ctor no longer __forceinline; ours refuses it, the original expands it (no k restores; pads only add refusals)	same code; device removed (decision 3)
@@ -548,24 +548,24 @@
 0x440980	-	100	see drops	w/op66 2026-12-13	GONE: ~cUnk0x5308d0 out-of-line copy no longer emitted (same)	same
 0x445bc0	-	100	see drops	w/op66 2026-12-13	GONE: adjustor thunk of the same cLegoCar SDD (same)	same
 0x4a8140	-	100	see drops	w/op66 2026-12-13	inline cut: cRenderGroup() one inline ctor (LR2_MODEL_UNIT removed)	same code
-0x4f97f0	-	97.74	see drops	w/op66 2026-12-13	inline cut: hullgeom StoreContactCall (DOT-CUT) merged into StoreContact; INLINE-PAD x8 (census k 8) gives 83.59	identical arithmetic
-0x4f9d50	-	97.75	see drops	w/op66 2026-12-13	inline cut: same; INLINE-PAD x8 gives 85.01	identical arithmetic
-0x509d00	-	37.41	see drops	w/op66 2026-12-13	inline cut: hullcells twins -> real inline scStack members / FUN_0050a300; ours expands what the original calls	same code
+0x4f97f0	-	97.74	see drops	w/op66 2026-12-13	inline cut: hullgeom StoreContactCall (DOT-CUT) merged into StoreContact; INLINE-PAD x8 (census k 8) gives 83.59 [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	identical arithmetic
+0x4f9d50	-	97.75	see drops	w/op66 2026-12-13	inline cut: same; INLINE-PAD x8 gives 85.01 [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	identical arithmetic
+0x509d00	-	37.41	see drops	w/op66 2026-12-13	inline cut: hullcells twins -> real inline scStack members / FUN_0050a300; ours expands what the original calls [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	same code
 0x50a280	-	100	see drops	w/op66 2026-12-13	GONE: inline member, every caller expands it (original calls it from 0x509d00)	PS2: scStack member never emitted out of line
 0x50a2e0	-	100	see drops	w/op66 2026-12-13	GONE: same	same
 0x50a300	-	63.12	see drops	w/op66 2026-12-13	GONE: same (leaf insert wrapper)	same
 0x50a890	-	100	see drops	w/op66 2026-12-13	GONE: same	same
-0x50a470	-	84.39	see drops	w/op66 2026-12-13	inline cut: hullcells twins removed (nested cuts; sco14: no top-level k at base)	same code
-0x50a8b0	-	86.25	see drops	w/op66 2026-12-13	inline cut: same	same code
-0x50b090	-	92.84	see drops	w/op66 2026-12-13	inline cut: same (hullquery.cpp)	same code
-0x50b4a0	-	78.14	see drops	w/op66 2026-12-13	inline cut: DOT-CUT sites -> plain Dot (hulltriangle)	identical arithmetic
-0x50bc70	-	100	see drops	w/op66 2026-12-13	inline cut: same	identical arithmetic
-0x50c410	-	98.05	see drops	w/op66 2026-12-13	inline cut: NESTED-WRAPPER FreeEdgeCollision removed, direct FUN_0050bc30 call	same call
-0x50cdb0	-	41.42	see drops	w/op66 2026-12-13	inline cut: DOT-CUT sites (0.1 points)	identical arithmetic
+0x50a470	-	84.39	see drops	w/op66 2026-12-13	inline cut: hullcells twins removed (nested cuts; sco14: no top-level k at base) [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	same code
+0x50a8b0	-	86.25	see drops	w/op66 2026-12-13	inline cut: same [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	same code
+0x50b090	-	92.84	see drops	w/op66 2026-12-13	inline cut: same (hullquery.cpp) [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	same code
+0x50b4a0	-	78.14	see drops	w/op66 2026-12-13	inline cut: DOT-CUT sites -> plain Dot (hulltriangle) [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	identical arithmetic
+0x50bc70	-	100	see drops	w/op66 2026-12-13	inline cut: same [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	identical arithmetic
+0x50c410	-	98.05	see drops	w/op66 2026-12-13	inline cut: NESTED-WRAPPER FreeEdgeCollision removed, direct FUN_0050bc30 call [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	same call
+0x50cdb0	-	41.42	see drops	w/op66 2026-12-13	inline cut: DOT-CUT sites (0.1 points) [HULL plan_1213b A1/R5: 0x509d00 is byte-exact only with nothing inlined in its body, so the header-inline helper form is UNPROVEN for this unit]	identical arithmetic
 0x5315b4	-	100	see drops	w/op66 2026-12-13	cLegoCar vtable slot of the folded SDD (LR2_DTOR removal)	same
 0x531604	-	100	see drops	w/op66 2026-12-13	same	same
 0x48bf10	cWeaponSlizer::DeactivateWeapon	100	81.13	w/sco16 2026-12-13	inline budget: one guarded setter where the mask read+Or were two calls; Vector::Dot now expanded	flags through cObjectControl members
-0x487e20	cWeaponNemesis::PreparePhysics	100	86.38	w/sco16 2026-12-13	G10 symbol-count tie	header edits (cObjectControl members, type renames)
+0x487e20	cWeaponNemesis::PreparePhysics	100	86.38	w/sco16 2026-12-13	RELABEL (sco20): not a G10 tie - Vector::Dot call-vs-expand (the flags word is reached through one more inline site); REPAIRED by cObject::GetControl() (100). Was: G10 symbol-count tie	header edits (cObjectControl members, type renames)
 0x4e6ad0	cObjectList::RespondToCollisions	98.04	95.35	w/sco16 2026-12-13	bitfield form / G10	flags through cObjectControl members
 0x4577b0	cCarAIObject::ExaminePerception	100	98.25	w/sco16 2026-12-13	G10 imul operand swap	header edits
 0x48f850	cWeaponThunderBall::GenerateVertices	100	98.57	w/sco16 2026-12-13	G10 imul operand swap	header edits
@@ -575,7 +575,7 @@
 0x45e2d0	CrystalMaterialAnimator2	100	100	w/sco16 2026-12-13	static layout only: PS2 type name cMaterial in the statics mangled names moves their order (datacheck LAYOUT 0x570388, waived)	S6 names / Phase R
 0x446790	cLegoMechRacer::SetupFootsteps	100	effective match only (100%*, no longer exact)	w/sco16@f94ab47e 2026-12-13	G10 (known mech D=+3 tie) (-> 99.05)	equiv EQUIVALENT
 0x4577b0	cCarAIObject::ExaminePerception	100	98.25%	w/sco16@f94ab47e 2026-12-13	G10: cRandom imul operand swap (-> 98.25)	equiv EQUIVALENT
-0x487e20	cWeaponNemesis::PreparePhysics(void)	100	86.38%	w/sco16@f94ab47e 2026-12-13	G10: commutative imul operand / jump width shift (-> 86.38)	body unchanged apart from the flag form; equiv SKIPPED (timeout)
+0x487e20	cWeaponNemesis::PreparePhysics(void)	100	86.38%	w/sco16@f94ab47e 2026-12-13	RELABEL (sco20): not a G10 tie - Vector::Dot call-vs-expand (the flags word is reached through one more inline site); REPAIRED by cObject::GetControl() (100). Was: G10: commutative imul operand / jump width shift (-> 86.38)	body unchanged apart from the flag form; equiv SKIPPED (timeout)
 0x48bf10	cWeaponSlizer::DeactivateWeapon	100	81.13%	w/sco16@f94ab47e 2026-12-13	inline budget: the guarded PhysicsSleep write is one setter call (was two mask-helper calls), Vector::Dot now expanded (-> 81.13)	equiv EQUIVALENT
 0x48f850	cWeaponThunderBall::GenerateVertices	100	98.57%	w/sco16@f94ab47e 2026-12-13	G10: cRandom imul operand swap (-> 98.57)	equiv EQUIVALENT
 0x4e6ad0	cObjectList::RespondToCollisions	98.04	95.35%	w/sco16@f94ab47e 2026-12-13	bitfield form / symbol count (-> 95.35)	same reads and writes
