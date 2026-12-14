@@ -42,7 +42,10 @@ inline void cReverbGateway::InitQuad(sObjectDesc* p_desc)
 	float halfHeight = p_desc->m_placement.m_coR * 0.5f;
 	c1 *= halfHeight;
 
-	m_normal.Set(m.Get(2), m.Get(5), m.Get(8));
+	Vector& n = m_normal;
+	n.m_x = m.Get(2);
+	n.m_y = m.Get(5);
+	n.m_z = m.Get(8);
 	m_normal *= -1.0f;
 
 	m_corners[0] = m_pos;
