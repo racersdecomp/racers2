@@ -97,13 +97,11 @@ void cExplosionFireball::Initiate(const Vector& p_pos, float p_speed, int p_fram
 	if (m_node != 0) {
 		m_node->FUN_inline_SetSize(5.0f, 5.0f);
 		m_node->m_maxSize = 2.0f;
-		int c = FloatToInt(255.0f);
+		// PS2: the chained assignment stores alpha first (then blue, green, red), and the colour reaches the
+		// particle through the by-value setter (PS2 copies col into the argument temporary first).
 		cBGRA col;
-		col.m_alpha = (unsigned char) c;
-		col.m_blue = (unsigned char) c;
-		col.m_green = (unsigned char) c;
-		col.m_red = (unsigned char) c;
-		m_node->m_colour = col;
+		col.m_red = col.m_green = col.m_blue = col.m_alpha = FloatToInt(255.0f);
+		m_node->FUN_0048b0c0(col);
 		m_node->GetPosition() = m_pos;
 		m_node->m_texture = cTextureRect(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 		m_node->m_transparency = tSaturativeColour;
