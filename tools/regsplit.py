@@ -278,7 +278,7 @@ def nbsweep(a, filt):
     print('# NBSWEEP %s %s: %d blocks x %d deltas, function starts at hit %s, unforced %s' % (
         a.unit, a.fn, len(blocks), len(deltas), ','.join(map(str, gates)),
         'n/a' if bs is None else '%.2f%%' % (100 * bs)))
-    print('# source lines calibrated on the function brace (offset %+d)' % off)
+    print('# source lines calibrated on the function brace (offset %+d)%s' % (off, ('; fixed base force ' + ' '.join(a.nb)) if a.nb else ''))
     jobs = [(b, d) for b in blocks for d in deltas if b[3] + d >= 0]
     import contextlib
     import io
@@ -296,7 +296,9 @@ def nbsweep(a, filt):
         cmd = [sys.executable, os.path.abspath(__file__), a.unit, '--fn', a.fn, '--nb', '%d:%d' % (blk, d),
                '--gate', ','.join(map(str, gates)), '--obj-only']
         for (b2, _, _, _), d2 in extra:
-            cmd += ['--nb', '%d:%d' % (b2, d2)]
+            cmd += ["--nb", "%d:%d" % (b2, d2)]
+        for spec in a.nb:      # op71: --nb with --nbsweep = a fixed base force under every job (greedy next level)
+            cmd += ["--nb", spec]
         if a.variant:
             cmd += ['--variant'] + list(a.variant)
         try:
