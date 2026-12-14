@@ -350,7 +350,7 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, sConta
 						p_out.m_unk0x4a |= 2;
 						p_out.m_unk0x4a = (unsigned short) ((this - pTrianglesArray) * 4) | (p_out.m_unk0x4a & 3);
 						p_out.m_unk0x18 = m_normal;
-						// match-only DEAD-DEBUG-PAD (op69; policy cfs1, user 2026-12-08; same form as 0x50c410): the
+						// match-only DEAD-DEBUG-PAD (op69; policy cfs1, user 2026-12-08): the
 						// compiled-out debug drawing of the hit triangle (PS2 scDebug Output.cpp scTriangle::Draw, live
 						// pDebug* hooks). Nothing executes; it is ~30-45 IL of F.size: with it the 1000 IL floor budget
 						// rises so all three cross products inline and the last dot is called, as in the original
@@ -551,21 +551,6 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 			}
 
 			t = (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + cr.m_y * vb->m_unk0x00.m_y + cr.m_z * vb->m_unk0x00.m_z)) / t;
-			// match-only DEAD-DEBUG-PAD (rep9; policy cfs1, user 2026-12-08; coordinator decision 2026-12-10): the
-			// collision library's debug drawing (PS2 scDebug Output.cpp: scTriangle::Draw / scOBox::Draw and the
-			// pDebug*Physics hooks that scCollisionManager::Intersect sets; the Draw members have no caller) is compiled out; nothing executes here in the
-			// original (rep8: every instruction of this region is accounted for). The dead sites still count toward
-			// this function's inline budget: with them the original's call list comes out exactly (FreeEdge called,
-			// both zero-vector ctors of tmp inlined; rep8 grid). Content inferred, not recovered.
-			if (0) {
-				if (pDebugStaticPhysics != 0) {
-					Draw(pDebugStaticPhysics);
-				}
-				if (pDebugMobilePhysics != 0) {
-					p_box.Draw(pDebugMobilePhysics);
-				}
-			}
-
 			sHullVertex tmp;
 			tmp.FUN_0050c9b0(vb, va, t);
 			rec->m_unk0x00 = tmp.m_unk0x00;

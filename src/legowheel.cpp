@@ -46,11 +46,6 @@ inline float WheelDot(const Vector& p_a, const Vector& p_b)
 	return ((p_a.m_x * p_b.m_x) + (p_a.m_z * p_b.m_z)) + (p_a.m_y * p_b.m_y);
 }
 
-// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
-// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
-// ipad3: UNKNOWN. 20 sites needed with WheelDot (sco20); ipad3 measured that they may go anywhere after the ground GetWorldPos block,
-// so no single statement is implicated. Too many for one helper; an empty inline leaves no PS2 trace.
-static inline void FUN_inline_PadDot() {}
 
 // FUNCTION: LEGORACERS2 0x44b2f0
 cLegoWheel::cLegoWheel(sObjectDesc* p_desc)
@@ -266,7 +261,6 @@ int cLegoWheel::UpdatePhysics()
 	sideForce.Set(0.0f, 0.0f, 0.0f);
 	float torque = 0.0f;
 	slip = rel.GetLength();
-	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x20 (sco20: 20 with WheelDot kept gives 97.94, window 20..26+, the x8 mid-body pads are gone; ipad3: 2 of 21 measured surplus, sitehunt --pads; whl1: the real restructure moved the need from 44 to 26 sites here; whl2: base access 25; svw1: force Set + rel += s + MobileBody GetVel/m_w replaced 4; ibud6 / car3 history in notes/workers/whl1.md)
 	if (slip > 0.0001f) {
 		float ground128 = car->m_unk0x1bc->m_unk0x128;
 		limit = ((friction * f) * ground128) * car->GetSurfaceGrip();

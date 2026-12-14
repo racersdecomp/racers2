@@ -293,9 +293,6 @@ static inline void StoreContact(scCollisionManager* p_buf, int& p_count, const s
 // original: the explicit `!= 0` tests are the authors' spelling here: INLINER-BUDGET (budget = 2 x the body's
 // front-end IL) needs the few extra IL they cost so the third sContact array constructor in scColl still inlines,
 // as in the original (no constructor call; same for the twin 0x4f9d50).
-// match-only INLINE-PAD: stands in for missing real inline sites (op66, plan 12-13 decision 3: replaces the DOT-CUT (StoreContactCall)
-// device; the count at each use is the measured census window k).
-static inline void FUN_inline_PadSites() {}
 
 // FUNCTION: LEGORACERS2 0x4f97f0
 int scShape::Intersect(scSphere& p_sphere)
@@ -390,7 +387,6 @@ int scShape::Intersect(scSphere& p_sphere)
 		}
 	}
 
-	FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x8 (census k 8 at the end: 58.76 -> 83.59, was 97.74 with DOT-CUT)
 	return result;
 }
 
@@ -513,7 +509,6 @@ int scShape::Intersect(scOBox& p_box)
 		}
 	}
 
-	FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x8 (census k 8 at the end: 58.23 -> 85.01, was 97.75 with DOT-CUT)
 	return result;
 }
 
