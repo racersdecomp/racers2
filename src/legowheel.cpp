@@ -38,14 +38,17 @@ const float g_unk0x531ae4 = -0.0001f;
 // 0.5 in .data (not const: the initialiser 0x44b2a0 divides by it in memory). Its owning unit is unknown;
 // defined here so the autostub does not make it 0.
 
-// The suspension's dot products sum (x + z) + y (op64, rtgate-verified: Vector::Dot's sum changes the race from
-// frame 954). That is not Vector::Dot's order, so the sums are written out at their sites (plan 12-13 decision 2;
-// op65). The differences are Vector::operator- (by value, unrounded on the FPU; byte-identical to op64's
-// WheelDelta).
+// The suspension's own dot: it sums (x + z) + y, not Vector::Dot's order (op64, rtgate-verified: Vector::Dot's sum
+// changes the race from frame 954). Kept as a file-local helper because writing the sum out at its three sites loses
+// three inline sites of this file's budget (plan_1213b decision 3). UNSURE-NAME
+inline float WheelDot(const Vector& p_a, const Vector& p_b)
+{
+	return ((p_a.m_x * p_b.m_x) + (p_a.m_z * p_b.m_z)) + (p_a.m_y * p_b.m_y);
+}
 
 // match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
 // sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
-// ipad3: UNKNOWN. 19 sites needed (63.40 without); 19 anywhere after the ground GetWorldPos block gives 92.23+,
+// ipad3: UNKNOWN. 20 sites needed with WheelDot (sco20); ipad3 measured that they may go anywhere after the ground GetWorldPos block,
 // so no single statement is implicated. Too many for one helper; an empty inline leaves no PS2 trace.
 static inline void FUN_inline_PadDot() {}
 
@@ -166,7 +169,6 @@ int cLegoWheel::UpdatePhysics()
 	if (surface) {
 		cTerrain2* terrain = gpRaceData->m_pBaseTerrain;
 		sSurface impulse;
-		FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x8 (k window 8..30 mid-body, sco14 census + op66 fscore: 65.23 -> 95.33 with the 19 below kept; end-only max 77.62)
 		if (terrain && m_unk0x280 == terrain && !(car->m_unk0x214 & 1)) {
 			car->m_unk0x214 |= 1;
 			terrain->GetSurfacePropsAtPos(impulse, carPos, 1.0f);
@@ -198,7 +200,7 @@ int cLegoWheel::UpdatePhysics()
 	v += carPos;
 	float limit; // also the friction scale further down: the original reuses one variable (ilsolve merge)
 	Vector d = v - groundPoint;
-	float compression = ((d.m_x * axis.m_x) + (d.m_z * axis.m_z)) + (d.m_y * axis.m_y);
+	float compression = WheelDot(d, axis);
 	if (compression < 0.0f) {
 		compression = 0.0f;
 	}
@@ -217,7 +219,7 @@ int cLegoWheel::UpdatePhysics()
 	ground->GetWorldVel(groundVel);
 
 	Vector dv = v - groundVel;
-	float f = ((compression - m_unk0x228) * m_unk0x220) + ((((dv.m_x * axis.m_x) + (dv.m_z * axis.m_z)) + (dv.m_y * axis.m_y)) * m_unk0x224);
+	float f = ((compression - m_unk0x228) * m_unk0x220) + (WheelDot(dv, axis) * m_unk0x224);
 	if (f > 0.0f) {
 		if (f > g_unk0x531ae0) {
 			f = 25000.0f;
@@ -264,7 +266,7 @@ int cLegoWheel::UpdatePhysics()
 	sideForce.Set(0.0f, 0.0f, 0.0f);
 	float torque = 0.0f;
 	slip = rel.GetLength();
-	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x19 (ipad3: 2 of 21 measured surplus, sitehunt --pads; whl1: the real restructure moved the need from 44 to 26 sites here; whl2: base access 25; svw1: force Set + rel += s + MobileBody GetVel/m_w replaced 4; ibud6 / car3 history in notes/workers/whl1.md)
+	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x20 (sco20: 20 with WheelDot kept gives 97.94, window 20..26+, the x8 mid-body pads are gone; ipad3: 2 of 21 measured surplus, sitehunt --pads; whl1: the real restructure moved the need from 44 to 26 sites here; whl2: base access 25; svw1: force Set + rel += s + MobileBody GetVel/m_w replaced 4; ibud6 / car3 history in notes/workers/whl1.md)
 	if (slip > 0.0001f) {
 		float ground128 = car->m_unk0x1bc->m_unk0x128;
 		limit = ((friction * f) * ground128) * car->GetSurfaceGrip();
@@ -274,7 +276,7 @@ int cLegoWheel::UpdatePhysics()
 		sideForce.m_x = (limit = limit / slip) * rel.m_x;
 		sideForce.m_y = rel.m_y * limit;
 		sideForce.m_z = rel.m_z * limit;
-		torque = -((((sideForce.m_x * spinAxis.m_x) + (sideForce.m_z * spinAxis.m_z)) + (sideForce.m_y * spinAxis.m_y)) * m_unk0x21c);
+		torque = -(WheelDot(sideForce, spinAxis) * m_unk0x21c);
 	}
 
 	ScaleContact(own);
