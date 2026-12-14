@@ -80,18 +80,21 @@ struct cBitmap {
 		return size;
 	}
 
-	// Pixels of mip level p_level (PS2 GetMipMapData(int, int); the PS2 body also takes the bytes per pixel, 0 =
-	// from m_bpp).
-	unsigned char* GetMipMapData(int p_level) const
+	// Pixels of mip level p_level, p_bytes per pixel, 0 = from m_bpp (PS2 cBitmap::GetMipMapData(int, int), TGA
+	// Reader.cpp: the body below; 0x4d8950 expands it).
+	unsigned char* GetMipMapData(int p_level, int p_bytes = 0) const
 	{
-		if (m_levels == 1) {
-			return m_data;
+		if (p_bytes == 0) {
+			p_bytes = m_bpp >> 3;
 		}
-		int offset = 0;
-		for (int i = 0; i < p_level; i++) {
-			offset += (m_width >> (short) i) * (m_height >> (short) i) * (m_bpp >> 3);
+		if (m_levels > 1) {
+			int offset = 0;
+			for (int i = 0; i < p_level; i++) {
+				offset += (m_height >> (short) i) * (m_width >> (short) i) * p_bytes;
+			}
+			return m_data + offset;
 		}
-		return m_data + offset;
+		return m_data;
 	}
 
 	// Field accessors (names not attested; inline, used by the font loader and the mip builder: inl3/fnt1 - their call
@@ -139,18 +142,24 @@ struct cTGABitmap : public cBitmap {
 
 	void FUN_004f59c0(); // free the pixels and the palette
 
-	// Pixels of mip level p_level (PS2 cTGABitmap::GetBitmapData(int, int); no PS2 body survives). Tests m_levels > 1
-	// where cBitmap::GetMipMapData tests == 1 (0x4da5e0: `cmp [m_levels],1; jbe`, fnt1).
+	// Pixels of mip level p_level (PS2 cTGABitmap::GetBitmapData(int, int); no PS2 body survives). Reads through
+	// the getters and leaves through one return (0x4dac90 expands it eight times). The PS2 second parameter
+	// (bytes per pixel) is left out: every spelling of it tried scores 99.74 (sco21).
 	unsigned char* GetBitmapData(int p_level) const
 	{
-		if (m_levels > 1) {
+		int bytes = GetBitsPerPixel() >> 3;
+		unsigned char* data;
+		if (GetLevels() > 1) {
 			int offset = 0;
 			for (int i = 0; i < p_level; i++) {
-				offset += (m_width >> (short) i) * (m_height >> (short) i) * (m_bpp >> 3);
+				offset += (GetHeight() >> i) * (GetWidth() >> i) * bytes;
 			}
-			return m_data + offset;
+			data = GetData() + offset;
 		}
-		return m_data;
+		else {
+			data = GetData();
+		}
+		return data;
 	}
 	int LoadFile(const char* p_name, int p_unused);                 // load; 0 on failure
 	int LoadHeader(const char* p_name);                                // save
