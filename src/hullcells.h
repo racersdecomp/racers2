@@ -13,7 +13,7 @@
 // 0x50b090) and expanded in 0x50a280's own copy and at 0x50b090's direct site; 0x50a710 / 0x50a810 are calls inside
 // every expanded 0x50a300 and expanded in its copy. No budget or nested share refuses a callee of <= 40 IL
 // (notes/vc6_inlining.md), only the depth limit does.
-#pragma inline_depth(1)
+#pragma inline_depth(1) // ORIGINAL-INLINE-DEPTH (op67, TRACKS HULL-INLINE-DEPTH): evidenced, not a match device
 
 // Sorted insert of one id, starting from the cursor (which is moved along). Returns 1 when the id was added.
 // FUNCTION: LEGORACERS2 0x50a710

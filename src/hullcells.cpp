@@ -67,7 +67,7 @@ int scAABBtree::Intersect(scSphere& p_sphere, scColl& p_coll)
 // The original compiled this search with inlining off (op67): it calls every helper, even the 30-byte queue pop,
 // and those copies are emitted right after it; the searches after it expand the same helpers. Nothing else
 // refuses a callee of <= 40 IL at the top level of a function (notes/vc6_inlining.md).
-#pragma inline_depth(0)
+#pragma inline_depth(0) // ORIGINAL-INLINE-DEPTH (op67, TRACKS HULL-INLINE-DEPTH): evidenced, not a match device
 // FUNCTION: LEGORACERS2 0x509d00
 int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 {
