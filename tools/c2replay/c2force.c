@@ -22,7 +22,13 @@
                                  at every hit whose block number (ebp+0x6c low word) is blk: esi += delta x w. Every
                                  range referenced in the block then gains delta x w x cost, every range live through it
                                  loses delta x w (= one more / fewer distinct value in that block, as c2 counts it)
-     T<hit>                      with L: also print "TREE idx |slot {node: w1..w5 > child}" operand trees (+0 chains)
+     C<line>:<d>[:<value>][@r0[-r1]]  op72 (@ = integer rounds r0..r1 only, numbered as regprio prints them) PER-REFERENCE CONSTANT COST FORCE (put it on REFD 0x1072508d and REFU 0x107252fe,
+                                 just after c2 added cost x w to the range's benefit +0x3c and cost to +0x18): while the
+                                 gate is ON (integer class), at every counted reference whose source line (relative;
+                                 REFD [edi+0x10], REFU [[esp+0x14]+0x10], low word) is <line> and whose range is a
+                                 CONSTANT (symbol kind 0xd; of that value if given): +0x3c += d x w, +0x18 += d, i.e.
+                                 that constant use costs d more (G14 / DIST-REF-PER-USE-COST), in every round
+     T<hit>                     with L: also print "TREE idx |slot {node: w1..w5 > child}" operand trees (+0 chains)
    A write is logged as "WRITE addr hit target old new". Everything else as the original:
    (copy of cmp4's scratch p/dbg.c). Env DBG_OUT=<file>: log to that file.
    Register name "abs" = 0 (absolute addresses: abs+0x10799620:4); up to six derefs: [[[reg+a]+b]+c]+off:n.
@@ -45,7 +51,8 @@ typedef struct { char reg[4]; int deref; int doffs[MAXDEREF]; int off; int n; } 
 typedef struct { int hit; char reg[4]; DWORD addr; DWORD val; int nch; DWORD ch[4]; } WR;   /* op32: ch = pointer chain */
 typedef struct { DWORD addr; BYTE orig; int armed; int hits; int maxhits; int nd; DUMP d[MAXD]; int sslot; char sreg[4]; int shit; int nw; WR w[MAXW];
                  int lhit; int thit; int kblk; int ksr; int nm; int mhit[MAXW], mx[MAXW], mw[MAXW];
-                 int na; int ahit[MAXW]; int rcount; int nn; int nblk[MAXW], ndel[MAXW], nr0[MAXW], nr1[MAXW]; } BP;   /* op71 */
+                 int na; int ahit[MAXW]; int rcount; int nn; int nblk[MAXW], ndel[MAXW], nr0[MAXW], nr1[MAXW];   /* op71 */
+                 int nc; int cln[MAXW], cdel[MAXW], chasv[MAXW], cr0[MAXW], cr1[MAXW]; DWORD cval[MAXW]; } BP;   /* op72 */
 static HANDLE hp;
 #define MAXREC 4000
 static DWORD recs[MAXREC];
@@ -146,6 +153,14 @@ int main(int argc, char** argv) {
                 if (*r == ':') { b->nr0[b->nn] = atoi(r + 1); r = strchr(r, '-'); b->nr1[b->nn] = r ? atoi(r + 1) : b->nr0[b->nn]; }
                 b->nn++;
             }
+            else if (t[0] == 'C' && t[1] >= '0' && t[1] <= '9' && strchr(t, ':') && b->nc < MAXW) {                     /* op72 */
+                char* q = strchr(t, ':') + 1; char* r;
+                b->cln[b->nc] = atoi(t + 1); b->cdel[b->nc] = (int) strtol(q, &r, 10); b->chasv[b->nc] = 0;
+                b->cr0[b->nc] = 1; b->cr1[b->nc] = 1000000;
+                if (*r == ':') { b->chasv[b->nc] = 1; b->cval[b->nc] = (DWORD) strtol(r + 1, &r, 10); }
+                if (*r == '@') { b->cr0[b->nc] = (int) strtol(r + 1, &r, 10); b->cr1[b->nc] = *r == '-' ? atoi(r + 1) : b->cr0[b->nc]; }
+                b->nc++;
+            }
             else if (t[0] == 'L' && t[1] >= '0' && t[1] <= '9') b->lhit = atoi(t + 1);
             else if (t[0] == 'T' && t[1] >= '0' && t[1] <= '9') b->thit = atoi(t + 1);
             else if (!strcmp(t, "Kblk")) b->kblk = 1;      /* gpush1: every hit, walk the block list of fn=[esp+0x10] */
@@ -214,6 +229,18 @@ int main(int argc, char** argv) {
                         for (k = 0; k < b->nn; k++) if (b->nblk[k] == blk && g_round >= b->nr0[k] && g_round <= b->nr1[k]) {
                             DWORD old = c.Esi; c.Esi += (DWORD) (b->ndel[k] * (int) w);
                             printf("WRITE %08lx %d NB blk %d round %d w %lu esi %lx %lx\n", a, b->hits, blk, g_round, w, old, c.Esi);
+                        }
+                    }
+                    if (b->nc && g_gate && !g_cls) {   /* op72 per-reference constant cost force */
+                        DWORD ins = b->addr == 0x1072508d ? c.Edi : rd(c.Esp + 0x14);
+                        int ln = (int) (rd(ins + 0x10) & 0xffff); DWORD sym = rd(c.Esi), w = rd(c.Esp + 0x24);
+                        int kind = (int) (rd(sym + 4) & 0xff); DWORD val = rd(rd(sym + 0x28) + 0x18);
+                        for (k = 0; k < b->nc; k++) if (b->cln[k] == ln && kind == 0xd && (!b->chasv[k] || b->cval[k] == val) && g_round >= b->cr0[k] && g_round <= b->cr1[k]) {
+                            DWORD ob = rd(c.Esi + 0x3c), oc = rd(c.Esi + 0x18);
+                            DWORD nb = ob + (DWORD) (b->cdel[k] * (int) w), nc2 = oc + (DWORD) b->cdel[k];
+                            WriteProcessMemory(hp, (void*) (c.Esi + 0x3c), &nb, 4, &n);
+                            WriteProcessMemory(hp, (void*) (c.Esi + 0x18), &nc2, 4, &n);
+                            printf("WRITE %08lx %d COST line %d round %d const %ld w %lu ben %lx %lx\n", a, b->hits, ln, g_round, (long) val, w, ob, nb);
                         }
                     }
                     for (k = 0; k < b->nw; k++) {

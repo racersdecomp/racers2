@@ -21,6 +21,12 @@ usage:
         # a constant, a cached member, a one-use local's placement: FWD-PRIO / SR-PRIO / COPY-AFTER-USE / H1).
         # --score-only prints only the FORCED SCORE line (the sweep's worker mode); --gate H,.. skips the logging
         # compile (function-start hit numbers, printed by the sweep).
+  python tools/regsplit.py src/unit.cpp --fn 0xADDR --cost '794:+1:0[@4-5]' [--cost ...]
+        # op72 CONSTANT-WEB COST FORCE: every counted use of a constant (value 0 here) on source line 794 costs 1 more
+        # in the priority pass (benefit += 2^depth; c2force action C on REFD/REFU), all integer rounds or R0-R1. Tests
+        # "would this web / piece keep a register if that use counted" (G14: compare with int 0 and store to [reg]
+        # cost 0, FUN_10725751). Pieces cut away at a split with only cost-0 uses are never inserted, so they cannot
+        # be forced in the round after the split: force the round that splits them (notes/research/const_cost_recipe.md).
         # op32: --force 'k3#134:tie=30' rewrites the tie key (+0x40, hex as printed) = the definition-ordinal tie break.
         # op32: --force 'k4#a:drop=eax' removes eax from the range's available set at its round-1 insertion (a PICK force:
         # register preference / availability, not order).
@@ -79,8 +85,9 @@ EV_BGATE = 0x10724dbf        # exit copy in a loop block (/Ot): eax = 0 -> NOT c
 
 
 def extra_bp():
-    return ';'.join(['%x esp+0x24:1 edi+0x10:1' % REFD,
-                     '%x esp+0x24:1 [esp+0x14]+0x10:1' % REFU,
+    cw = os.environ.get('REGSPLIT_COSTW', '')     # op72: C<line>:<d>[:<value>] constant cost force (--cost)
+    return ';'.join(['%x esp+0x24:1 edi+0x10:1' % REFD + cw,
+                     '%x esp+0x24:1 [esp+0x14]+0x10:1' % REFU + cw,
                      '%x esp+0x24:1 [esp+0x14]+0x10:1' % EV_BEXIT,
                      '%x esp+0x24:1 edi+0x10:1' % EV_BENTRY,
                      '%x esp+0x24:1 [esp+0x14]+0x10:1' % EV_BGATE,
@@ -211,6 +218,22 @@ def span(lines):
             a = b = l
     out.append((a, b))
     return ','.join('%d' % x if x == y else '%d-%d' % (x, y) for x, y in out)
+
+
+def line_offset(sec, unit, fn):
+    """op72: absolute = logged + offset; the function's parameters are referenced at its `{` line (as main())."""
+    first = sec['blocks'].get(1, [(0, 0)])[0][0]
+    fl = [l for (r, k), lst in sec['refs'].items() if r == 1 for b, l, kd in lst if b == first and l]
+    if not fl:
+        return 0
+    src = open(unit, encoding='latin-1').read().splitlines()
+    for i, l in enumerate(src):
+        if re.search(r'//\s*FUNCTION:\s*LEGORACERS2\s+%s\b' % fn, l, re.I):
+            for j in range(i + 1, min(i + 12, len(src))):
+                if '{' in src[j]:
+                    return (j + 1) - min(fl)
+            break
+    return 0
 
 
 def fn_start_hits(tmp, filt):
@@ -373,6 +396,11 @@ def main():
     ap.add_argument('--nb', action='append', default=[], metavar='BLK:+-D[:R0-R1]',
                     help='op71 WHAT-IF in the real c2: block BLK\'s N_b moved by D in every integer priority round of '
                          'the function (or rounds R0..R1, numbered as regprio prints them)')
+    ap.add_argument('--cost', action='append', default=[], metavar='LINE:+-D[:VALUE][@R0[-R1]]',
+                    help='op72 CONSTANT-WEB FORCE in the real c2: every counted use of a constant (of VALUE if given) '
+                         'on source line LINE costs D more in every integer priority round (benefit += D x 2^depth); '
+                         'G14 / DIST-REF-PER-USE-COST: a compare with 0 or a store to [reg] costs 0, a use whose other '
+                         'operand is direct costs 1. Tests "would the web keep a register if this use counted"')
     ap.add_argument('--nbsweep', action='store_true',
                     help='op71: every round-1 block x every --nbdeltas value, one forced compile each; ranked table')
     ap.add_argument('--nbdeltas', default='-2,-1,1,2')
@@ -387,8 +415,30 @@ def main():
     a = ap.parse_args()
     if a.poke:
         os.environ['REGPRIO_POKE'] = ','.join(a.poke)
-    os.environ['REGPRIO_BP'] = (os.environ.get('REGPRIO_BP', '') + ';' + extra_bp()).strip(';')
+    bp0 = os.environ.get('REGPRIO_BP', '')
+    os.environ['REGPRIO_BP'] = (bp0 + ';' + extra_bp()).strip(';')
     filt = tp.fn_filter(os.path.abspath(a.unit), a.fn)
+    if a.cost:          # op72: gate on the function's compile starts, count rounds, write the C actions
+        tmp0 = rp.compile_unit(a.unit, a.variant)
+        gates = a.gate or ','.join(str(h) for h in fn_start_hits(tmp0, filt))
+        off = line_offset(second_parse(tmp0, filt), a.unit, a.fn)
+        shutil.rmtree(tmp0, ignore_errors=True)
+        if not gates:
+            sys.exit('--cost: no compile start of the function in the log')
+        acts = []
+        for spec in a.cost:
+            body, _, rr = spec.partition('@')       # LINE:D[:VALUE][@R0[-R1]]
+            p = body.split(':')
+            acts.append(' C%d:%d%s%s' % (int(p[0]) - off, int(p[1]), (':%d' % int(p[2])) if len(p) > 2 else '',
+                                         ('@' + rr) if rr else ''))
+        os.environ['REGSPLIT_COSTW'] = ''.join(acts)
+        os.environ['REGPRIO_BP'] = (bp0 + ';' + extra_bp()).strip(';')
+        os.environ['REGPRIO_FNS'] = ''.join(' A%s' % h for h in gates.split(','))
+        os.environ['REGPRIO_PE'] = ' R'
+        os.environ['REGPRIO_DBG'] = 'force'
+        os.environ['REGPRIO_KEEP'] = '1'
+        if not a.score_only:
+            print('# COST FORCE %s (relative%s; function starts at hit %s)' % (' '.join(a.cost), ''.join(acts), gates))
     if a.nbsweep:
         return nbsweep(a, filt)
     if a.nb:
@@ -464,7 +514,7 @@ def main():
     if a.poke:
         os.environ['REGPRIO_KEEP'] = '1'
     tmp = rp.compile_unit(a.unit, a.variant)
-    if a.force or a.nofree or a.poke or a.nb:
+    if a.force or a.nofree or a.poke or a.nb or a.cost:
         wr = [l.strip() for l in open(os.path.join(tmp, 'log.txt'), encoding='latin-1') if l.startswith('WRITE')]
         if not a.score_only:
             print('# %d write(s) done: %s' % (len(wr), '; '.join(wr) if len(wr) < 12 else
