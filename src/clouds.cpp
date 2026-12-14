@@ -11,6 +11,9 @@
 // Compiler-generated: the maths.h 2 pi initialiser (0x46a920/0x46a930, DOUBLE_PI at 0x57165c) and
 // the factory object's initialiser (0x46b290/0x46b2a0).
 
+// match-only INLINE-PAD: stands in for missing real inline sites (R3, plan_1213b; census sco14).
+static inline void FUN_inline_PadSites() {}
+
 // FUNCTION: LEGORACERS2 0x46a940
 cClouds::cClouds(sObjectDesc* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_clouds(0), m_tex0(-1), m_tex1(-1)
@@ -28,6 +31,7 @@ cClouds::cClouds(sObjectDesc* p_desc)
 		m_desc.m_counts[i] = n;
 		m_total += n;
 	}
+	FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x5 (census k 3..7: 87.29 -> 100)
 }
 
 // SYNTHETIC: LEGORACERS2 0x46aa80

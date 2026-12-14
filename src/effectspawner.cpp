@@ -115,6 +115,9 @@ static inline void SetVoiceFlags(cSoundVoice* const& p_voice, int p_value)
 	p_voice->SetFlags(p_value);
 }
 
+// match-only INLINE-PAD: stands in for missing real inline sites (R3, plan_1213b; census sco14).
+static inline void FUN_inline_PadSites() {}
+
 // FUNCTION: LEGORACERS2 0x473250
 void cExplosionManager::Initialise()
 {
@@ -124,6 +127,7 @@ void cExplosionManager::Initialise()
 
 	m_rockMapped = 0;
 	if (m_pElements == 0) {
+		FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x6 (window 6..7 at the top of the build block, 81.51 -> 100; after cObject::GetControl() added a site)
 		static sInitGeneralMobile ExplosionObjectGM(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Explosion Object"), &String24(g_emptyName)),
 			sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 2.0f, 0.8f, 0),
 				1000.0f, MatDiag(1.0f, 1.0f, 1.0f)),

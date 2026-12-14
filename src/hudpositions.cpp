@@ -21,6 +21,7 @@ static const float g_safeAreaScale = 0.925f;
 static float g_halfSafeMargin = (1.0f - g_safeAreaScale) * 0.5f;
 
 // UNSURE-NAME
+// GLOBAL: LEGORACERS2 0x56bb48
 static sVec2 g_safeAreaOffset(g_halfSafeMargin, g_halfSafeMargin);
 
 // GLOBAL: LEGORACERS2 0x56bb58
