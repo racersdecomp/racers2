@@ -129,8 +129,9 @@ inline void FUN_0050a300(unsigned short* p_items, scList16* p_cell)
 	else {
 		cursor = (sTriNode*) p_cell;
 		// `it`: this copy's loop pointer is a separate object defined before the loop guard (the p_items slot); without
-		// it 0x50a300 drops to 80.61 while 0x50b090 / 0x50a470 would want it merged with items (100 / 81.70). No form
-		// found that gives both (op79, op84: wrapper + depth 2, param cursor, index loop); kept for the copy.
+		// it 0x50a300 drops to 80.61. The expansions do not merge it with items either (c2 copy coalescing needs items'
+		// only definition right before the copy): they give both one register through the items-before-count order
+		// above (op85).
 		// The up-counting index is PS2's (byte-identical to a countdown here).
 		const unsigned short* it = items;
 		for (int i = 0; i < count; i++) {
