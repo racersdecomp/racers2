@@ -83,7 +83,7 @@ void cWeaponPickup::InitialiseObject()
 	gTheGameManager.m_pWeaponsManager->RegisterPickup(this);
 	GetControl().SetAIData(2);
 	m_child->InitialiseObject();
-	cCollisionSystem::DisableCollisions(FUN_inline_BodyOf(m_child)->m_pCollObject);
+	cCollisionSystem::DisableCollisions(m_child->m_pCollObject);
 	m_unk0xbc = zero;
 	m_unk0xc4 = (float) zero;
 	m_unk0xc8 = (float) zero;

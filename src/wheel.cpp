@@ -119,7 +119,7 @@ int cWheel::PreparePhysics()
 
 	cCar* car = FUN_004cca50();
 	if (!m_parent) {
-		return FUN_inline_Body().StandardPreparePhysics();
+		return StandardPreparePhysics();
 	}
 
 	if (m_unk0x23c != cAtomPhysics::UniqueFrameID) {
@@ -154,12 +154,12 @@ int cWheel::PreparePhysics()
 int cWheel::UpdatePhysics()
 {
 	if (!m_parent) {
-		return FUN_inline_Body().StandardUpdatePhysics();
+		return StandardUpdatePhysics();
 	}
 
 	cCar* car = FUN_004cca50();
 	if (car->m_unk0x1b0 > 0.0f) {
-		FUN_inline_Body().ZeroKineticEnergy();
+		ZeroKineticEnergy();
 	}
 
 	if (!(car->m_unk0x1b4 & m_unk0x238)) {
@@ -201,7 +201,7 @@ int cWheel::UpdatePhysics()
 	Vector groundVel;
 	m_ends[other].GetWorldVel(groundVel);
 	Vector bodyVel;
-	FUN_inline_Body().GetOffsetFromParentVelWS(m_unk0x268, bodyVel);
+	GetOffsetFromParentVelWS(m_unk0x268, bodyVel);
 
 	Vector n = bodyVel;
 	n -= groundVel;

@@ -347,7 +347,7 @@ int cExplosionBlastRing::Update()
 }
 
 // The ring centre: the 12 bytes after the 24 quads (0xa88), written by 0x471f40.
-#define FX_TRAIL_POS (*(Vector*) ((char*) this + 0xa88))
+#define FX_TRAIL_POS m_unk0xa88
 
 // FUNCTION: LEGORACERS2 0x471c30
 void cExplosionBlastRing::Render()
@@ -448,7 +448,7 @@ void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, fl
 		p_follow = &p_pos;
 	}
 
-	*(Vector*) ((char*) this + 0xa88) = *p_follow;
+	m_unk0xa88 = *p_follow;
 	m_unk0xaa4 = 0;
 	*(int*) &m_unk0xa98 = *(int*) &p_a;
 	*(int*) &m_unk0xa9c = *(int*) &p_b;
@@ -525,7 +525,7 @@ void cExplosionSmokingDebris::Reinitialise()
 // The cMobilePhysics part at 0x58 of the host.
 static inline cFxHostPart* HostPart(cBoulderObject* p_host)
 {
-	return (cFxHostPart*) ((char*) p_host + 0x58);
+	return (cFxHostPart*) FUN_inline_BodyOf(p_host);
 }
 
 // FUNCTION: LEGORACERS2 0x4721b0
