@@ -681,7 +681,7 @@ int cLegoCar::UpdateObject(float p_time)
 		if (m_unk0x1f4 != 0.0f) {
 			changed = 1;
 		}
-		FUN_inline_BodyOf(this)->ZeroKineticEnergy();
+		ZeroKineticEnergy();
 		return changed;
 	}
 	sAIInput input = *m_unk0x1bc->GetControlData(0);
@@ -1007,7 +1007,7 @@ void cLegoCar::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 void cLegoCar::SpeedBoost(float p_boost)
 {
 	p_boost = (g_unk0x531584 * p_boost) * m_mass;
-	Matrix mat = *FUN_inline_BodyOf(this)->GetMatrix();
+	Matrix mat = *GetMatrix();
 	Vector dir;
 	dir.m_x = mat.Get(2);
 	dir.m_y = mat.Get(5);
