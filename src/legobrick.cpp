@@ -561,10 +561,9 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		static sBrickRotations2 BrickRots;
 		cLegoCar* car = m_unk0x18c->m_unk0x58;
 		cLegoRacer* params = car->m_unk0x1bc;
-		cMobilePhysics* body = FUN_inline_BodyOf(car);
-		Vector base = *body->GetPos();
+		Vector base = *car->GetPos();
 		base += params->m_unk0x130;
-		Quaternion rot = *body->GetRot();
+		Quaternion rot = *car->GetRot();
 		rot *= params->FUN_inline_GetTilt();
 		params = m_unk0x18c->m_unk0x58->m_unk0x1bc;
 		if (m_unk0x1b0 & 1) {

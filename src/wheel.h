@@ -67,7 +67,6 @@ public:
 	virtual void ZeroKineticEnergy();                   // 0x4cd6a0, cMobilePhysics slot 0x4c
 	virtual int GetObjectSize();                    // 0x4cc930 size getter
 
-	cMobilePhysics& FUN_inline_Body() { return *FUN_inline_BodyOf(this); } // no null check, as in the original
 	cCar* FUN_004cca50(); // the car (m_parent)
 	void GetWheelDirection(Quaternion& p_out, int p_relative);
 	void MoveTheWheel(float p_compression, float p_torque);

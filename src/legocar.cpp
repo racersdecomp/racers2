@@ -867,7 +867,7 @@ int cLegoCar::PreparePhysics()
 		force->m_y = gravity * m_mass + force->m_y;
 		return 0;
 	}
-	return FUN_inline_BodyOf(this)->StandardPreparePhysics();
+	return StandardPreparePhysics();
 }
 
 // FUNCTION: LEGORACERS2 0x4431a0
@@ -1141,9 +1141,8 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			sum.m_z += contact.m_z;
 		}
 	}
-	cMobilePhysics* body = FUN_inline_BodyOf(this);
 	m_unk0x1d8 = count;
-	Matrix* m = ((cMobilePhysics*) ((char*) this + 0x58))->GetMatrix(); // UNSURE-FORM: BodyOf(this)->GetMatrix() 95.05, body->GetMatrix() 95.05, static_cast ref 90.27 vs 95.57 raw (son59)
+	Matrix* m = GetMatrix(); // 95.57 as the raw cast was (op108); the body local / ref / BodyOf forms 95.05-90.27 (son59)
 	Quaternion target;
 	Vector fwd;
 	float fx = m->m_m[0][2]; // float locals: fld / fstp copies as in the original (S28)
@@ -1154,7 +1153,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	fwd.m_z = fz;
 	*(Vector*) &target = Vector(0.0f, 0.0f, 0.0f);
 	target.m_w = 1.0f;
-	Quaternion rot = *body->GetRot();
+	Quaternion rot = *GetRot();
 	int backwards = 0;
 	Vector from = fwd;
 	Vector vel = m_vel;
@@ -1209,7 +1208,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			up = params->m_unk0xf8.m_unk0x0c;
 		}
 		else if (gpRaceData->m_pBaseTerrain != 0) {
-			Vector pos = *body->GetPos();
+			Vector pos = *GetPos();
 			Vector hit;
 			char scratch[12];
 			// called on the terrain directly (the object is loaded before the arguments: scratch rotation, G4)
@@ -1251,7 +1250,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		target.CreateLineOfSightOri(fwd, Vector(0.0f, 0.0f, 0.0f), sum, 0);
 		rot.LinearInterpolatation(target, rot, 0.08f);
 	}
-	body->SetRot(rot);
+	SetRot(rot);
 }
 
 // FUNCTION: LEGORACERS2 0x444280
@@ -1302,14 +1301,14 @@ void cLegoCar::DisableCar()
 	GetControl().SetRenderSleep(1);
 	GetControl().SetPhysicsSleep(1);
 	GetControl().SetUpdateSleep(1);
-	cCollisionSystem::DisableCollisions(FUN_inline_BodyOf(this)->m_pCollObject);
+	cCollisionSystem::DisableCollisions(m_pCollObject);
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
 		cLegoWheel* thisWheel = *wheel;
 		thisWheel->GetControl().SetRenderSleep(1);
 		thisWheel->GetControl().SetPhysicsSleep(1);
 		thisWheel->GetControl().SetUpdateSleep(1);
-		cCollisionSystem::DisableCollisions(FUN_inline_BodyOf(thisWheel)->m_pCollObject);
+		cCollisionSystem::DisableCollisions(thisWheel->m_pCollObject);
 	}
 	StopSounds();
 }
@@ -1320,7 +1319,7 @@ void cLegoCar::EnableCar()
 	GetControl().SetRenderSleep(0);
 	GetControl().SetPhysicsSleep(0);
 	GetControl().SetUpdateSleep(0);
-	cCollisionSystem::EnableCollisions(FUN_inline_BodyOf(this)->m_pCollObject);
+	cCollisionSystem::EnableCollisions(m_pCollObject);
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
 		cLegoWheel* thisWheel = *wheel;
@@ -1329,11 +1328,10 @@ void cLegoCar::EnableCar()
 		}
 		thisWheel->GetControl().SetPhysicsSleep(0);
 		thisWheel->GetControl().SetUpdateSleep(0);
-		cCollisionSystem::EnableCollisions(FUN_inline_BodyOf(thisWheel)->m_pCollObject);
+		cCollisionSystem::EnableCollisions(thisWheel->m_pCollObject);
 	}
-	cMobilePhysics* body = FUN_inline_BodyOf(this);
-	body->SetRot(*m_unk0x1bc->GetOrientation());
-	body->SetPos(*m_unk0x1bc->GetPosition());
+	SetRot(*m_unk0x1bc->GetOrientation());
+	SetPos(*m_unk0x1bc->GetPosition());
 	DamageChassis(cAtomPhysics::PhysicsDeltaTime * 4.0f);
 }
 

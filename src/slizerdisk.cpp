@@ -345,16 +345,15 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		mat.SetColumn(2, side);
 		Quaternion rot;
 		rot = mat;
-		cMobilePhysics* body = FUN_inline_BodyOf(this);
-		body->SetRot(rot);
+		SetRot(rot);
 		UpdateTrail(p_time);
 		m_unk0x194f = p_time + m_unk0x194f;
 		if (m_unk0x194f > g_unk0x533bdc) {
 			DeactivateWeapon();
 		}
-		cObject* kart = (cObject*) m_unk0x190->GetCurrentMobile();
-		Vector* kartPos = FUN_inline_BodyOf(kart)->GetPos();
-		Vector* pos = body->GetPos();
+		cGeneralMobile* kart = m_unk0x190->GetCurrentMobile();
+		Vector* kartPos = kart->GetPos();
+		Vector* pos = GetPos();
 		Vector d = *pos;
 		d -= *kartPos;
 		float distSq = d.GetLengthSquared();

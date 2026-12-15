@@ -47,7 +47,7 @@ void cBone::CalcBonePos()
 	}
 	else {
 		pos += m_owner->m_unk0x1ec;
-		matrix = *(FUN_inline_BodyOf(m_owner)->GetRot());
+		matrix = *(m_owner->GetRot());
 		pos *= matrix;
 	}
 	m_worldPos = pos;
