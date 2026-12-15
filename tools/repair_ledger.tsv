@@ -642,3 +642,7 @@
 0x4a9d90	cRenderObject::SetPosition	100	effective match only (100%*, no longer exact)	w/op92@676d743a 2026-12-14	header symbol count (maths.h +2 members = D +14 / -11 in modelinstance.h users): one fadd operand-order tie, 100*. Count-sensitive row, R9	maths.h members needed for 0x4a9880 (83.07 -> 100*); g10solve --diff integration
 0x4a9ff0	cRenderObject::SetOrientation	100	effective match only (100%*, no longer exact)	w/op92@676d743a 2026-12-14	same as 0x4a9d90 (100*)	same
 0x4297d0	cSecondaryManager::StartFrontEnd	100	100*	w/op94 2026-12-14	G10 symbol count (scrollingmenu.h +7: ROW_ enum -> sScrollingMenuTier struct); 100 -> 100*	g10solve --plan STALE FLIP row; tie rows repaired in R9; 0x450e70 went 100* -> 100 in the same build
+0x43eb90	cCarBrickManager::InitialiseObject	67.04%	100*	w/op93 2026-12-14	REPAIRED: car-body branch as inline member InitialiseBody + file-local GetExtents; Min and Max refused (--inltrace budget 66); * = the old tie residue	matching_rules I50
+0x43f1c0	Vector::Min	not emitted	100	w/op93 2026-12-14	REPAIRED with 0x43eb90 (the refusal emits the copy again)	same
+0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	90.80%	100	w/op93 2026-12-14	REPAIRED: TEMP-HEADER-PAD 3 -> 53 (exact at 53 / 59 after maths.h +14)	g10predict --scan
+0x4e2850	cMaterialList::FUN_004e2850	97.59%	100	w/op93 2026-12-14	REPAIRED: TEMP-HEADER-PAD 10 -> 4 (exact at 2 / 4 / 24 ... after maths.h +14)	g10predict --scan + reccmp

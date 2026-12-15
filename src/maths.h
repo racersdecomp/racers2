@@ -126,7 +126,8 @@ public:
 	// Componentwise minimum / maximum (op92, UNSURE-NAME; PS2 silent: MW expanded every site). Inline, not plain: the
 	// original 0x4a9880 expands Min and calls 0x43f200 for Max (budget refusal inside the expanded CalculateCircular,
 	// c2replay --inltrace), and ICF never folds an inline copy with an extern twin (D39), so 0x43f1c0 / 0x43f200 are
-	// the out-of-line copies of these, first refused in legobrick 0x43eb90 (its refusing nesting is not found yet).
+	// the out-of-line copies of these, first refused in legobrick 0x43eb90 (inside GetExtents inside the inline
+	// cCarBrickManager::InitialiseBody, op93).
 	// FUNCTION: LEGORACERS2 0x43f1c0
 	void Min(const Vector& p_other)
 	{
