@@ -65,6 +65,7 @@ struct cObjectControl {
 	}
 	unsigned int GetEditorSleepAll(); // 0x4a3140 (PS2 cObjectControl::GetEditorSleepAll), objectlist.cpp
 	void FlipEditorSleepAll();        // 0x4a3150, objectlist.cpp. UNSURE-NAME
+	void AdjustStateForGame();        // PS2 cObjectControl::AdjustStateForGame (Object Control.cpp); declaration only, no PC body known
 	cObjectControl(int p_PhysicsSleep, int p_RenderSleep, int p_UpdateSleep, int p_NeedsIniting, unsigned char p_LayerNumber, int p_EditorSleepAll, unsigned char p_AIData, int p_NoAutoDelete, int p_MemAlloced, int p_NoRenderInterp);
 
 	unsigned int NeedsIniting : 1;
