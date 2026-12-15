@@ -661,3 +661,4 @@
 0x4297d0	cSecondaryManager::StartFrontEnd	100	effective match only (100%*, no longer exact)	w/son72@74582012 2026-12-15	100*	cSecondaryManager::StartFrontEnd: exact -> effective 100 (instruction order only); equiv EQUIVALENT 56 trials
 0x428650	cSecondaryManager::SetRaceData	99.24	98.22	w/son71	sBodyOwner overlay (+1 decl in mobilebody.h) replaces the raw +0x58 in FUN_inline_BodyOf; G10 shift only	not repaired
 0x4725d0	cExplosionSmokingDebris::Initiate	100	98.05%	w/son74	SetSpin(cBoulderObject*) vs original body pointer register (add edi,0x58 then body-relative lea); SetPos site 749 kept on BodyOf (plain form 84.55, cMobilePhysics:: qualified 93.87)	cmp.sh
+0x4725d0	cExplosionSmokingDebris::Initiate	98.05	98.05%	w/son74@4bf8c6cb 2026-12-15	SetSpin takes cBoulderObject* (BodyOf removed): body members addressed as edi+0x10c/0x130 instead of one add edi,0x58 body pointer register	son74 equiv ARTEFACT-garbage only (vcall slot mock); plain-member rule op108
