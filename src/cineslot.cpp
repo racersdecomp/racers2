@@ -504,26 +504,12 @@ void cCinematicOperator::InitializeCamTargetPosition()
 	}
 }
 
-// out = fwd * z + up * y + side * x, accumulated in that order (the original's x87 grouping).
-static inline void CineBasis(Vector& p_out, const Vector& p_side, const Vector& p_up, const Vector& p_fwd, float p_x, float p_y, float p_z)
-{
-	p_out.m_x = p_z * p_fwd.m_x;
-	p_out.m_y = p_z * p_fwd.m_y;
-	p_out.m_z = p_z * p_fwd.m_z;
-	p_out.m_x = p_y * p_up.m_x + p_out.m_x;
-	p_out.m_y = p_y * p_up.m_y + p_out.m_y;
-	p_out.m_z = p_y * p_up.m_z + p_out.m_z;
-	p_out.m_x = p_x * p_side.m_x + p_out.m_x;
-	p_out.m_y = p_x * p_side.m_y + p_out.m_y;
-	p_out.m_z = p_x * p_side.m_z + p_out.m_z;
-}
-
 // FUNCTION: LEGORACERS2 0x45d690
 void cCinematicOperator::GetObjectBoundCameraPosition(Vector& p_out, float p_dt)
 {
 	p_out = *m_entry.m_unk0x14->GetPos();
 	Matrix* m = m_entry.m_unk0x14->GetMatrix();
-	Vector fwd(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]);
+	Vector fwd(m->Get(2), m->Get(5), m->Get(8));
 	if (fwd.m_y < 0.8f) {
 		m_unk0xe8 = fwd;
 	}
@@ -531,34 +517,29 @@ void cCinematicOperator::GetObjectBoundCameraPosition(Vector& p_out, float p_dt)
 		m_unk0xdc = fwd;
 		m_unk0xe8 = fwd;
 	}
-	Vector* v = &m_unk0xdc;
-	v->m_x = (m_unk0xe8.m_x - m_unk0xdc.m_x) * c_cineTwo * p_dt + v->m_x;
+	m_unk0xdc.m_x = (m_unk0xe8.m_x - m_unk0xdc.m_x) * c_cineTwo * p_dt + m_unk0xdc.m_x;
 	m_unk0xdc.m_y = (m_unk0xe8.m_y - m_unk0xdc.m_y) * c_cineTwo * p_dt + m_unk0xdc.m_y;
 	m_unk0xdc.m_z = (m_unk0xe8.m_z - m_unk0xdc.m_z) * c_cineTwo * p_dt + m_unk0xdc.m_z;
-	v->Normalise();
+	m_unk0xdc.Normalise();
 	m_unk0xc0.m_x = p_dt * ((m_unk0xcc.m_x - m_unk0xc0.m_x) * m_unk0xd8) + m_unk0xc0.m_x;
 	m_unk0xc0.m_y = p_dt * ((m_unk0xcc.m_y - m_unk0xc0.m_y) * m_unk0xd8) + m_unk0xc0.m_y;
 	m_unk0xc0.m_z = p_dt * ((m_unk0xcc.m_z - m_unk0xc0.m_z) * m_unk0xd8) + m_unk0xc0.m_z;
 	if (gTheGameManager.m_gameState != tGSBonus) {
+		Vector side(m_unk0xdc.m_z, 0.0f, -m_unk0xdc.m_x);
 		Vector t;
-		Vector side(m_unk0xdc.m_z, 0.0f, -v->m_x);
-		t.m_x = m_unk0xc0.m_z * v->m_x;
-		t.m_z = m_unk0xc0.m_z * v->m_z;
+		t.SetScaled(m_unk0xdc, m_unk0xc0.m_z);
+		t.AddScaled(side, m_unk0xc0.m_x);
 		t.m_y = m_unk0xc0.m_y;
-		t.m_x = m_unk0xc0.m_x * side.m_x + t.m_x;
-		t.m_z = m_unk0xc0.m_x * side.m_z + t.m_z;
-		p_out.m_x = t.m_x + p_out.m_x;
-		p_out.m_y = t.m_y + p_out.m_y;
-		p_out.m_z = t.m_z + p_out.m_z;
+		p_out += t;
 	}
 	else {
+		Vector side(m->Get(0), m->Get(3), m->Get(6));
+		Vector up(m->Get(1), m->Get(4), m->Get(7));
 		Vector t;
-		Vector side(m->m_m[0][0], m->m_m[1][0], m->m_m[2][0]);
-		Vector up(m->m_m[0][1], m->m_m[1][1], m->m_m[2][1]);
-		CineBasis(t, side, up, *v, m_unk0xc0.m_x, m_unk0xc0.m_y, m_unk0xc0.m_z);
-		p_out.m_x = t.m_x + p_out.m_x;
-		p_out.m_y = t.m_y + p_out.m_y;
-		p_out.m_z = t.m_z + p_out.m_z;
+		t.SetScaled(m_unk0xdc, m_unk0xc0.m_z);
+		t.AddScaled(up, m_unk0xc0.m_y);
+		t.AddScaled(side, m_unk0xc0.m_x);
+		p_out += t;
 	}
 }
 
