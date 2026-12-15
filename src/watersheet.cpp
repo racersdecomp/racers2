@@ -22,7 +22,7 @@ static inline void FUN_inline_PadSites() {}
 cWaterSheet::cWaterSheet(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
 {
 	m_desc = *(sWaterSheetDesc*) p_desc;
-	int detail = gpRenderer->m_detailLevel;
+	int detail = cRenderer::Instance()->m_detailLevel;
 	if (detail <= 3) {
 		if (m_desc.m_unk0x150 > 1 && m_desc.m_unk0x154 > 1) {
 			float damping = m_desc.m_unk0x1d0 * 0.5f;
@@ -74,7 +74,7 @@ cWaterSheet::cWaterSheet(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
 	m_unk0xcc = 0;
 	m_unk0xd0 = 0;
 	m_unk0xa4 = -1;
-	FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x5 (census k 5..7: 92.83 -> 100)
+	FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x4 (op118: k 4..6 after cRenderer::Instance(); k3 46.35, k7 57.66)
 }
 
 // SYNTHETIC: LEGORACERS2 0x4f71c0
