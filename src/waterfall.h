@@ -3,6 +3,7 @@
 
 #include "objectlist.h"
 #include "particlepool.h"
+#include "rgba.h"
 
 // Unit 0x4ce3a0 - 0x4d0b40: two effect objects, cWaterFall and cSteamPoint (factory strings
 // "cWaterFall" at 0x54aaf8 and "cSteamPoint" at 0x54ab1c, particle allocation tag
@@ -19,7 +20,7 @@ struct sWaterFallDesc : public sInitCObject {
 
 	String24 m_source;            // 0x34 name of the object whose model gives the path of the fall
 	int m_mode;                  // 0x4c 0 - 3: direction in which the texture scrolls
-	unsigned char m_color[4];    // 0x50 r, g, b, a
+	cRGBA m_color;                // 0x50 r, g, b, a (PS2 cRGBA)
 	float m_intensity;           // 0x54 0 - 1
 	float m_scroll[2];           // 0x58 texture scroll per update
 	String24 m_second;            // 0x60 name of the water sheet the fall lands in
@@ -120,7 +121,7 @@ struct sSteamPointDesc : public sInitCObject {
 
 	Vector m_pos;              // 0x34
 	Quaternion m_rot;              // 0x40
-	unsigned char m_color[4]; // 0x50 r, g, b, a
+	cRGBA m_color;             // 0x50 r, g, b, a (PS2 cRGBA)
 	float m_unk0x54;          // 0x54 size
 	float m_unk0x58;          // 0x58
 	float m_unk0x5c;          // 0x5c

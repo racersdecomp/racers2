@@ -44,16 +44,7 @@ public:
 	{
 	}
 
-	// From four bytes in R, G, B, A order (description data).
-	void FUN_inline_SetRGBA(const unsigned char* p_rgba)
-	{
-		m_red = p_rgba[0];
-		m_green = p_rgba[1];
-		m_blue = p_rgba[2];
-		m_alpha = p_rgba[3];
-	}
-
-	// From a cRGBA (sea description colour; same copy as the byte form).
+	// From a cRGBA (sea / waterfall / steam point description colour).
 	void FUN_inline_SetRGBA(const cRGBA& p_rgba)
 	{
 		m_red = p_rgba.m_r;
