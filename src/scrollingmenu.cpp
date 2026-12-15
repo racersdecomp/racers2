@@ -16,6 +16,8 @@
 #include "carbuilderscreen.h"
 #include "gameflow.h"
 #include "gameview.h"
+#include "modelinstance.h"
+#include "mobilebody.h"
 #include <stdio.h>
 
 #include <math.h>
@@ -603,7 +605,7 @@ void cScrollingMenu::Destroy()
 
 	for (i = 0x32; i != 0; i--, object--) {
 		if (*object) {
-			((int*) (*object)->m_pRenderObject)[2] = m_unk0x1ebc;
+			(*object)->m_pRenderObject->m_pModel = m_unk0x1ebc;
 			(*object)->ShutDownObject();
 			delete *object;
 			*object = 0;
@@ -1200,7 +1202,7 @@ void cScrollingMenu::InitIconObjects()
 			flags.SetNoAutoDelete(1);
 			object++;
 		}
-		m_unk0x1ebc = ((int*) m_objects[0]->m_pRenderObject)[2];
+		m_unk0x1ebc = m_objects[0]->m_pRenderObject->m_pModel;
 	}
 }
 
@@ -1258,13 +1260,13 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				float fx = x;
 				fx -= 0.5f;
 				m_numObjects++;
-				((int*) obj->m_pRenderObject)[2] = (int) p_item->m_model;
+				obj->m_pRenderObject->m_pModel = p_item->m_model;
 				Vector pos = IconObjectCentrePos;
 				pos.m_z = IconObjectCentrePos.m_z - fx * c_unk0x532698;
 				pos.m_y -= c_unk0x532698 * p_y;
 				Vector v = pos;
 				cCamera* camera = m_camera;
-				v -= *(Vector*) ((cAtomPhysics*) ((char*) camera + 0x58))->GetPos();
+				v -= *(Vector*) (FUN_inline_BodyOf(camera))->GetPos();
 				Vector w = v;
 				float s = (1.0f - (size - cScrollingMenu::ICON_SIZE) * (1.0f - 1.0f / c_unk0x53269c) * cScrollingMenu::INV_GROW_SIZE) * p_item->m_scale - 1.0f;
 				float wx = w.m_x;
@@ -1277,7 +1279,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_x = pos.m_x + p_item->m_offset[0];
 				pos.m_y = pos.m_y + p_item->m_offset[1];
 				pos.m_z = pos.m_z + p_item->m_offset[2];
-				cAtomPhysics* body = (cAtomPhysics*) ((char*) obj + 0x58);
+				cAtomPhysics* body = FUN_inline_BodyOf(obj);
 				body->SetPos(pos);
 				Quaternion quat;
 				CalculateRotationQuat(quat, p_item->m_unk0x50);
@@ -1288,7 +1290,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				if (index != -1) {
 					sCarBuilderEntry* entry = &WheelData[index];
 					cCarBuilderManager* cb = gTheGameManager.m_pSecondaryManager->m_pCarBuilder; // first link of the chain loads before the argument (author habit A4)
-					int wheel = cb->GetStoredWheelModel(entry->m_type);
+					cModel* wheel = cb->GetStoredWheelModel(entry->m_type);
 					if (wheel != 0) {
 						Quaternion flip;
 						*(Vector*) &flip = Vector(0.0f, 1.0f, 0.0f);
@@ -1297,7 +1299,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 						for (int i = 0; i < 4; i++) {
 							obj = m_objects[m_numObjects];
 							m_numObjects++;
-							((int*) obj->m_pRenderObject)[2] = wheel;
+							obj->m_pRenderObject->m_pModel = wheel;
 							Vector wv;
 							if (entry->m_type >= 2 && entry->m_type <= 8) {
 								switch (i) {
@@ -1344,7 +1346,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 							wv.m_x = wv.m_x + pos.m_x;
 							wv.m_y = wv.m_y + pos.m_y;
 							wv.m_z = wv.m_z + pos.m_z;
-							cAtomPhysics* wbody = (cAtomPhysics*) ((char*) obj + 0x58);
+							cAtomPhysics* wbody = FUN_inline_BodyOf(obj);
 							wbody->SetPos(wv);
 							if (i & 1) wbody->SetRot(quat);
 							else wbody->SetRot(flip);
@@ -1367,7 +1369,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_y -= c_unk0x532698 * p_y;
 				Vector v = pos;
 				cCamera* camera = m_camera;
-				v -= *(Vector*) ((cAtomPhysics*) ((char*) camera + 0x58))->GetPos();
+				v -= *(Vector*) (FUN_inline_BodyOf(camera))->GetPos();
 				Vector center;
 				FindCarDisplayOffset((sMenuBox*) p_item->m_unk0x30, center);
 				Vector w = v;

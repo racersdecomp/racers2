@@ -7,6 +7,11 @@
 
 // Object description of a cSplineLinker (0x84 bytes); like cSplineSkeleton's, two names overlay
 // the placement at 0x34 and 0x4c.
+struct sSplineLinkerNames {
+	String24 m_splineName; // 0x34 (overlays m_placement)
+	String24 m_targetName; // 0x4c
+};
+
 struct sSplineLinkerDesc : public sObjectDesc {
 	int m_unk0x60;     // 0x60
 	float m_unk0x64;   // 0x64

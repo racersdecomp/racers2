@@ -299,7 +299,7 @@ public:
 	cOverlay* m_arrows[2];      // 0x1eac
 	int m_arrowTex0;                  // 0x1eb4
 	int m_arrowTex1;                  // 0x1eb8
-	int m_unk0x1ebc;                  // 0x1ebc
+	cModel* m_unk0x1ebc;                  // 0x1ebc
 	cCamera* m_camera;                // 0x1ec0
 	int m_upCamera;                  // 0x1ec4
 	sMenuItem* m_current;             // 0x1ec8
