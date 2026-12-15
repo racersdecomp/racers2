@@ -20,7 +20,7 @@ extern int g_tempHudPad16, g_tempHudPad17, g_tempHudPad18, g_tempHudPad19, g_tem
 extern int g_tempHudPad24, g_tempHudPad25, g_tempHudPad26, g_tempHudPad27, g_tempHudPad28, g_tempHudPad29, g_tempHudPad30, g_tempHudPad31;
 extern int g_tempHudPad32, g_tempHudPad33, g_tempHudPad34, g_tempHudPad35, g_tempHudPad36, g_tempHudPad37, g_tempHudPad38, g_tempHudPad39;
 extern int g_tempHudPad40, g_tempHudPad41, g_tempHudPad42, g_tempHudPad43, g_tempHudPad44, g_tempHudPad45, g_tempHudPad46, g_tempHudPad47;
-extern int g_tempHudPad48, g_tempHudPad49, g_tempHudPad50, g_tempHudPad51, g_tempHudPad52;
+extern int g_tempHudPad48, g_tempHudPad49, g_tempHudPad50, g_tempHudPad51, g_tempHudPad52, g_tempHudPad53, g_tempHudPad54, g_tempHudPad55, g_tempHudPad56, g_tempHudPad57, g_tempHudPad58, g_tempHudPad59;
 
 // Unit 0x4341a0 - 0x4377b0. 0x4341a0/0x4341b0 is maths.h's initialiser pair (not annotated); the
 // thunks at 0x4341c0, 0x4341e0 and 0x434210 and the initialisers behind them build the globals

@@ -126,8 +126,8 @@ void cSkeleton::InitialiseObject()
 
 	cGeneralMobile::InitialiseObject();
 	m_skeletonDisplayOff &= ~1;
-	m_unk0x1ec = MakeVector(0, 0, 0);
-	m_unk0x1f8 = MakeVector(0, 0, 0);
+	m_unk0x1ec = Vector(0, 0, 0);
+	m_unk0x1f8 = Vector(0, 0, 0);
 	RefreshSkeletonForNewFrame();
 
 	m_unk0x284 = (cUnk0x284*) m_pRenderObject->m_pModel->m_pRenderSkin;
@@ -156,8 +156,8 @@ void cSkeleton::InitialiseObject()
 		m_unk0x1b8 = 0.0f;
 		m_unk0x1b4 = 0;
 		m_unk0x1d0 = 0;
-		m_unk0x19c = MakeVector(0, 0, 0);
-		m_unk0x1bc = Quaternion(MakeVector(0, 0, 0), 1.0f);
+		m_unk0x19c = Vector(0, 0, 0);
+		m_unk0x1bc = Quaternion(Vector(0, 0, 0), 1.0f);
 	}
 }
 
@@ -218,7 +218,7 @@ int cSkeleton::UpdatePhysics()
 	if (!(m_skeletonDisplayOff & 0x400)) {
 		if (m_skeletonDisplayOff & 0x40000) {
 			m_skeletonDisplayOff &= ~0x40000;
-			FUN_inline_GetForce() = MakeVector(0, 0, 0);
+			FUN_inline_GetForce() = Vector(0, 0, 0);
 		}
 
 		if (m_skeletonDisplayOff & 0x20000) {
@@ -309,7 +309,7 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 	target *= matrix;
 
 	Quaternion result;
-	*(Vector*) &result = MakeVector(0, 0, 0);
+	*(Vector*) &result = Vector(0, 0, 0);
 	result.m_w = 1.0f;
 
 	Quaternion parentInv = parent->m_worldRot;

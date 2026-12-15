@@ -421,8 +421,8 @@ void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 		brick->m_unk0x1b0 = state | 1;
 	}
 	else {
-		brick->m_unk0x194 = MakeVector(0.0f, 0.0f, 0.0f);
-		brick->m_unk0x1a0 = MakeVector(0.0f, 0.0f, 0.0f);
+		brick->m_unk0x194 = Vector(0.0f, 0.0f, 0.0f);
+		brick->m_unk0x1a0 = Vector(0.0f, 0.0f, 0.0f);
 		brick->m_unk0x1ac |= 3;
 		brick->m_unk0x1b0 = state | 2;
 		brick->m_unk0x1b8 = p_time;

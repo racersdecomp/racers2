@@ -259,7 +259,7 @@ void cLegoRacer::InitialiseObject()
 	AF(sAIButtonState, 0xc4) = sAIButtonState(0, 0, 0);
 	AF(sAIAnalogC, 0xb4).FUN_inline_Clear();
 	AF(sAIAnalogC, 0xc8).FUN_inline_Clear();
-	AF(Vector, 0x130) = MakeVector(0.0f, 0.0f, 0.0f);
+	AF(Vector, 0x130) = Vector(0.0f, 0.0f, 0.0f);
 	(Quaternion&) m_tilt = sAIQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	eGameStateType mode = gTheGameManager.m_gameState;
 	if (mode == tGSRace) {
@@ -303,7 +303,7 @@ void cLegoRacer::InitialiseObject()
 	}
 	sBrickCreationInfo* brick = setup->m_bricks.GetLastBrick();
 	gTheGameManager.m_pUniqueBlocksManager->FindSeatPosition(brick->m_brick, brick->m_rot, setup->m_seatPos, 0);
-	AF(Vector, 0x180) = MakeVector(0.0f, 200.0f, 0.0f);
+	AF(Vector, 0x180) = Vector(0.0f, 200.0f, 0.0f);
 	m_unk0x1c0 = 0;
 	m_unk0x1bc = 1;
 	cLegoRacer::m_CDMutedForFanfare = 0.0f;
@@ -484,7 +484,7 @@ int cLegoRacer::UpdateObject(float p_time)
 			Matrix* matrix = ai->m_car->GetMatrix();
 			int index = ai->m_quad;
 			cAISection* t = *track;
-			Vector forward = MakeVector(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+			Vector forward = Vector(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 			if (forward.Dot(t->m_quads[index].m_dir) < 0.9f) {
 				Vector none;
 				Vector up;
@@ -706,7 +706,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 	}
 	if (!(AbsBits(lift.m_x - forward.m_x) > 0.0001f) && !(AbsBits(lift.m_y - forward.m_y) > 0.0001f)
 		&& !(AbsBits(lift.m_z - forward.m_z) > 0.0001f)) {
-		forward = MakeVector(0.0f, 0.0f, -1.0f);
+		forward = Vector(0.0f, 0.0f, -1.0f);
 	}
 	else {
 		AF(Vector, 0x174) = forward;

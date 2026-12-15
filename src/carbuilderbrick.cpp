@@ -40,7 +40,7 @@ void cLegoBrickObject::InitialiseObject()
 	m_state = 1;
 	m_unk0xc8 = 0;
 	m_unk0xdc = 0;
-	m_offset = MakeVector(0.0f, 0.0f, 0.0f);
+	m_offset = Vector(0.0f, 0.0f, 0.0f);
 	m_origModel = m_model = GetModelPointer();
 	Deactivate();
 }

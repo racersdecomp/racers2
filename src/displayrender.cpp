@@ -1095,8 +1095,8 @@ void cDisplay::CreateBumpMapDirections(cRenderGroup& p_group)
 	binormal = (Vector*) faces + p_group.m_numFaces;
 	Vector* out = (Vector*) p_group.m_pBumpData;
 	for (n = 0; n < p_group.m_numVertices; n++) {
-		t = MakeVector(0.0f, 0.0f, 0.0f);
-		b = MakeVector(0.0f, 0.0f, 0.0f);
+		t = Vector(0.0f, 0.0f, 0.0f);
+		b = Vector(0.0f, 0.0f, 0.0f);
 		unsigned short* faceIndex = indices->m_vertexIndices;
 		for (unsigned int f = 0; f < p_group.m_numFaces; f++) {
 			for (int corner = 3; corner != 0; corner--) {

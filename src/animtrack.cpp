@@ -91,7 +91,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 			if (next == frame) {
 				Vector* a = (Vector*) (base + stride * frame);
 				if (entry->m_unk0x124 & 1) {
-					m_pose.m_pos = MakeVector(0.0f, 0.0f, 0.0f);
+					m_pose.m_pos = Vector(0.0f, 0.0f, 0.0f);
 					a++;
 					m_pose.m_unk0x10 = *a;
 					m_pose.m_unk0x10 *= m_speed;
@@ -99,7 +99,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 				else {
 					m_pose.m_pos = *a;
 					a++;
-					m_pose.m_unk0x10 = MakeVector(0.0f, 0.0f, 0.0f);
+					m_pose.m_unk0x10 = Vector(0.0f, 0.0f, 0.0f);
 				}
 
 				if (p_flag) {
@@ -117,7 +117,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 				Vector* b = (Vector*) (base + stride * next);
 				if (entry->m_unk0x124 & 1) {
 					float end = pos + step;
-					m_pose.m_pos = MakeVector(0.0f, 0.0f, 0.0f);
+					m_pose.m_pos = Vector(0.0f, 0.0f, 0.0f);
 					a++;
 					b++;
 					Vector sum(0.0f, 0.0f, 0.0f);
@@ -164,7 +164,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 					p.m_z = w2 * b->m_z + p.m_z;
 					a++;
 					m_pose.m_pos = p;
-					m_pose.m_unk0x10 = MakeVector(0.0f, 0.0f, 0.0f);
+					m_pose.m_unk0x10 = Vector(0.0f, 0.0f, 0.0f);
 					b++;
 				}
 

@@ -73,7 +73,7 @@ void cBonusAIObject::ResetObject()
 	float randomised = delay;
 	randomised *= gpRaceData->m_currentDifficulty;
 	delay = m_unk0x254 = randomised + delay;
-	m_dir = MakeVector(0.0f, 0.0f, 1.0f);
+	m_dir = Vector(0.0f, 0.0f, 1.0f);
 	m_unk0x260 = 0;
 	m_tick = m_unk0x2a8;
 	m_unk0x258 = 1.0f;
@@ -174,7 +174,7 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 	Vector heading;
 	if (m_unk0x260 == 1) {
 		m = m_car->GetMatrix();
-		m_supervisor->GetAverageCurve(&m_section, &m_quad, *m_car->GetPos(), 1, target, 0, MakeVector(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]));
+		m_supervisor->GetAverageCurve(&m_section, &m_quad, *m_car->GetPos(), 1, target, 0, Vector(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]));
 	}
 	else {
 		target = m_dir;
@@ -187,10 +187,10 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 	heading.m_y = 0.0f;
 	target.m_y = 0.0f;
 	if (cAIObject::FUN_inline_LenXZ(target) < 0.001f) {
-		target = MakeVector(0.0f, 0.0f, 1.0f);
+		target = Vector(0.0f, 0.0f, 1.0f);
 	}
 	if (cAIObject::FUN_inline_LenXZ(heading) < 0.001f) {
-		heading = MakeVector(0.0f, 0.0f, 1.0f);
+		heading = Vector(0.0f, 0.0f, 1.0f);
 	}
 	heading.Normalise();
 	target.Normalise();
@@ -210,7 +210,7 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 	heading.m_z = m->Get(6);
 	heading.m_y = 0.0f;
 	if (cAIObject::FUN_inline_LenXZ(heading) < 0.001f) {
-		heading = MakeVector(1.0f, 0.0f, 0.0f);
+		heading = Vector(1.0f, 0.0f, 0.0f);
 	}
 	heading.Normalise();
 	if (cAIObject::FUN_inline_Dot(target, heading) < 0.0f) {
@@ -271,7 +271,7 @@ void cBonusAIObject::Recovering()
 	m_dir = node->m_pos;
 	m_dir -= *m_car->GetPos();
 	if (m_dir.GetLengthSquared() < 0.001f) {
-		m_dir = MakeVector(0.0f, 0.0f, 1.0f);
+		m_dir = Vector(0.0f, 0.0f, 1.0f);
 	}
 	float len = m_dir.Normalise();
 	float limit = __min(node->m_width0, node->m_width1);
@@ -301,7 +301,7 @@ void cBonusAIObject::Following(float p_time)
 	m_dir = *m_target->GetPos();
 	m_dir -= *m_car->GetPos();
 	if (m_dir.GetLengthSquared() < 0.001f) {
-		m_dir = MakeVector(0.0f, 0.0f, 1.0f);
+		m_dir = Vector(0.0f, 0.0f, 1.0f);
 	}
 	float len = m_dir.Normalise();
 	if (m_unk0x25c < len) {

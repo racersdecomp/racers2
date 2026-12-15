@@ -216,7 +216,7 @@ void cLegoMiniFig::InitialiseObject()
 
 	m_unk0x60 = 0;
 	ChangeMiniFigMode(m_state);
-	m_unk0x18c = MakeVector(0.0f, 0.0f, 0.0f);
+	m_unk0x18c = Vector(0.0f, 0.0f, 0.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x44f0d0
@@ -842,8 +842,8 @@ void cLegoMiniFig::ModeInitOnFoot()
 	up.m_y = 20000.0f;
 	up.m_z = 0.0f;
 	m_unk0x64->SetExternalForce(up);
-	m_unk0x64->GetVel() = MakeVector(0.0f, 0.0f, 0.0f);
-	m_unk0x64->m_p = MakeVector(0.0f, 0.0f, 0.0f);
+	m_unk0x64->GetVel() = Vector(0.0f, 0.0f, 0.0f);
+	m_unk0x64->m_p = Vector(0.0f, 0.0f, 0.0f);
 	cCollisionSystem::EnableCollisions(m_unk0x64->GetCollisionObject());
 }
 

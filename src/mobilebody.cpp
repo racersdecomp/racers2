@@ -257,8 +257,8 @@ int cMobilePhysics::StandardPreparePhysics()
 	m_f.SetScaled(m_p, PhysicsDampingConst);
 	m_f.m_y = AccelDueToGravity * m_mass + m_f.m_y;
 	if (m_unk0x0c & 1) {
-		m_t = MakeVector(0.0f, 0.0f, 0.0f);
-		m_f = MakeVector(0.0f, 0.0f, 0.0f);
+		m_t = Vector(0.0f, 0.0f, 0.0f);
+		m_f = Vector(0.0f, 0.0f, 0.0f);
 	}
 	return 0;
 }
@@ -336,7 +336,7 @@ void cAtomPhysics::TryToSleep()
 			if (spin < cMobilePhysics::m_DampingMinwSq) {
 				self->m_l *= 0.7f;
 				self->m_w *= 0.5f;
-				Vector zero = MakeVector(0.0f, 0.0f, 0.0f);
+				Vector zero = Vector(0.0f, 0.0f, 0.0f);
 				self->m_t = zero;
 			}
 		}

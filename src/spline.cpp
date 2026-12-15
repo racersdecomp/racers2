@@ -639,7 +639,7 @@ void cSpline::AddVerticesForCrossSection(int& p_cursor, const Vector& p_pos, con
 	Vector side;
 		side.Cross(p_tangent, p_up);
 	if (side.GetLengthSquared() == 0.0f) {
-		side = MakeVector(0.0f, 1.0f, 0.0f);
+		side = Vector(0.0f, 1.0f, 0.0f);
 	}
 	else {
 		side.Normalise();

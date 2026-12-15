@@ -82,7 +82,7 @@ void cLegoBergRacer::InitialiseObject()
 	m_anim->SetManualParameters(1, 1.0f, 0.0f, 0);
 	m_unk0x220 = cLegoBergRacer::m_MinRunScale;
 	m_unk0x224 = 0.0f;
-	m_unk0x214 = MakeVector(0.0f, 0.0f, 0.0f);
+	m_unk0x214 = Vector(0.0f, 0.0f, 0.0f);
 	m_body->InitialiseWalkingValues(0, 0);
 	cLegoRacer::InitialiseObject();
 	SetDefaultMode();

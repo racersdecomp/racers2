@@ -12,15 +12,6 @@ const float g_unk0x533b9c = 0.06666667f;
 // GLOBAL: LEGORACERS2 0x537234
 const float g_unk0x537234 = 0.39999998f; // 0x3ecccccc
 
-struct sVec3Zero : public Vector {
-	sVec3Zero()
-	{
-		m_x = 0.0f;
-		m_y = 0.0f;
-		m_z = 0.0f;
-	}
-};
-
 // The unit's inline vector helpers. The cross product by value stores z, x, y; the dot product sums
 // ((z + y) + x). op65: the in-place cross is Vector::Cross (out-of-line copy 0x4d5be0); the by-value cross clears
 // its result first and the dot's sum is not Vector::Dot's, so no Vector member reproduces these two (open).
@@ -60,7 +51,7 @@ static inline void CrossZxy(sImpulseVec& p_out, const Vector& p_a, const Vector&
 // FUNCTION: LEGORACERS2 0x4fc050
 void FUN_004fc050(sUnk0x4fc050Body* p_body, sUnk0x4fc050Contact* p_contact)
 {
-	sVec3Zero zero;
+	Vector zero(0.0f, 0.0f, 0.0f);
 	Vector* lin = &p_body->m_unk0x14;
 	*lin = zero;
 	Vector* ang = &p_body->m_unk0x20;
@@ -86,7 +77,7 @@ void FUN_004fc050(sUnk0x4fc050Body* p_body, sUnk0x4fc050Contact* p_contact)
 // FUNCTION: LEGORACERS2 0x4fc1f0
 void FUN_004fc1f0(sUnk0x4fc050Body* p_a, sUnk0x4fc050Body* p_b, sUnk0x4fc050Contact* p_contact)
 {
-	sVec3Zero zero;
+	Vector zero(0.0f, 0.0f, 0.0f);
 	Vector* linA = &p_a->m_unk0x14;
 	*linA = zero;
 	Vector* angA = &p_a->m_unk0x20;

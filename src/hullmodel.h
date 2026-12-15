@@ -16,15 +16,6 @@ struct scTerrain;
 struct sUnk0x50b380; // hullquery.h
 struct sSatAxis;     // hullhits.h
 
-// Vector that zeroes itself; scAABBtree's constructor copies one of these.
-struct sVec3Zero : public Vector {
-	sVec3Zero()
-	{
-		m_x = 0.0f;
-		m_y = 0.0f;
-		m_z = 0.0f;
-	}
-};
 
 // SIZE 0x18
 struct sHullVertex {
@@ -185,9 +176,8 @@ struct scAABBtree {
 	// flat-box corners cleared, then Reset.
 	scAABBtree()
 	{
-		sVec3Zero zero;
 		Vector& min = m_unk0x18; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		m_unk0x24 = min = zero;
+		m_unk0x24 = min = Vector(0.0f, 0.0f, 0.0f);
 		for (int i = 0; i < 4; i++) {
 			float* corner = m_unk0xb4[i];
 			corner[0] = 0;

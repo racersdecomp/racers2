@@ -394,7 +394,7 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 int cWeaponBloodhound::PreparePhysics()
 {
 	if (m_unk0x188 < tBloodhoundSeek) {
-		m_f = MakeVector(0.0f, 0.0f, 0.0f);
+		m_f = Vector(0.0f, 0.0f, 0.0f);
 		return 0;
 	}
 	float drag = cMobilePhysics::PhysicsDampingConst;
@@ -421,10 +421,10 @@ int cWeaponBloodhound::UpdatePhysics()
 			pos->m_x += step * m_unk0x1dc.m_x;
 			pos->m_y += step * m_unk0x1dc.m_y;
 			pos->m_z += step * m_unk0x1dc.m_z;
-			m_f = MakeVector(0.0f, 0.0f, 0.0f);
-			m_t = MakeVector(0.0f, 0.0f, 0.0f);
-			m_l = MakeVector(0.0f, 0.0f, 0.0f);
-			m_w = MakeVector(0.0f, 0.0f, 0.0f);
+			m_f = Vector(0.0f, 0.0f, 0.0f);
+			m_t = Vector(0.0f, 0.0f, 0.0f);
+			m_l = Vector(0.0f, 0.0f, 0.0f);
+			m_w = Vector(0.0f, 0.0f, 0.0f);
 			break;
 		}
 	}

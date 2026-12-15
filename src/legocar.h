@@ -237,7 +237,7 @@ public:
 inline cObject* cRegisterLegoCar::MakeGameObj(int p_unused, void* p_desc)
 {
 	sLegoCarDesc* desc = (sLegoCarDesc*) p_desc;
-	*(Vector*) &((sGeneralMobileDesc*) desc)->m_unk0x60 = MakeVector(0.44036695f, 0.35294116f, 1.0666666f);
+	*(Vector*) &((sGeneralMobileDesc*) desc)->m_unk0x60 = Vector(0.44036695f, 0.35294116f, 1.0666666f);
 	desc->m_unk0xf0.m_unk0xf8 = 0.5f;
 	return new cLegoCar(desc);
 }

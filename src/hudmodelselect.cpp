@@ -131,7 +131,7 @@ void cCarSelect::SetCurrCar(int p_index)
 {
 	m_current = p_index;
 	Quaternion rot;
-	(Vector&) rot = MakeVector(0.0f, 0.0f, 0.0f);
+	(Vector&) rot = Vector(0.0f, 0.0f, 0.0f);
 	rot.m_w = 1.0f;
 	m_view->SetNewCar(m_models[m_current], *(Vector*) &CarSelectPos, rot, 1);
 }
@@ -169,7 +169,7 @@ int cCarSelect::Update(int& p_out, const sEdgeControlData& p_input)
 
 			if (m_current != start) {
 				Quaternion rot;
-				(Vector&) rot = MakeVector(0.0f, 0.0f, 0.0f);
+				(Vector&) rot = Vector(0.0f, 0.0f, 0.0f);
 				rot.m_w = 1.0f;
 				m_view->SetNewCar(m_models[m_current], *(Vector*) &CarSelectPos, rot, 1);
 				p_out = 3;

@@ -259,6 +259,17 @@ public:
 
 // scPartitionerInfo (0x4fb4f0 - ~0x4fb7a0), a body's link into the collision world: sclist32.h.
 
+// HELPER-FIT (op98): the original copies a zeroed stack temporary into the member (by-value return); any inline
+// returning a Vector by value reproduces it (also Vector::operator-), Vector(0, 0, 0) constructs in place. UNSURE-NAME
+inline Vector MakeVector(float p_x, float p_y, float p_z)
+{
+	Vector v;
+	v.m_x = p_x;
+	v.m_y = p_y;
+	v.m_z = p_z;
+	return v;
+}
+
 struct sUnk0x70 {
 	sUnk0x70()
 		: m_unk0x00(MakeVector(0.0f, 0.0f, 0.0f)), m_unk0x0c(0), m_unk0x10(0)

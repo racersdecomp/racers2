@@ -454,9 +454,9 @@ void Quaternion::CreateReorientationQuat(const Vector& p_a, const Vector& p_b)
 
 	if (d < -0.999f) {
 		// a and b are opposite: any axis perpendicular to a will do
-		axis.Cross(MakeVector(0.0f, 1.0f, 0.0f), p_a);
+		axis.Cross(Vector(0.0f, 1.0f, 0.0f), p_a);
 		if (axis.GetLengthSquared() < 0.001f) {
-			axis.Cross(MakeVector(1.0f, 0.0f, 0.0f), p_a);
+			axis.Cross(Vector(1.0f, 0.0f, 0.0f), p_a);
 		}
 	}
 	else {
@@ -464,7 +464,7 @@ void Quaternion::CreateReorientationQuat(const Vector& p_a, const Vector& p_b)
 	}
 
 	if (s < 0.00001f) {
-		axis = MakeVector(0.0f, 0.0f, 0.0f);
+		axis = Vector(0.0f, 0.0f, 0.0f);
 	}
 	else {
 		axis.Normalise();

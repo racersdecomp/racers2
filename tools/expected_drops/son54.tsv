@@ -1,0 +1,4 @@
+# son54 2026-12-15: op98 Vector batch (MakeVector -> Vector ctor at 134 sites, sVec3Zero removed, ZeroVector chained, maths.h -1). Tie shifts only.
+# address	old	mechanism	evidence of correctness
+0x449750	97.75	tie: Vector(0,0,-1) instead of MakeVector shifts downstream X16 fadd order -> 97.46	full build cmp.sh: bytes at the site identical (op98)
+0x4c5bb0	99.38	count/tie: maths.h -1 symbol -> 99.30	full build cmp.sh

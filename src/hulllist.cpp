@@ -109,10 +109,10 @@ void scAABBtree::GetSubdivisionInfo()
 		return; // orig: case 0 is in the jump table (no `dec eax`)
 	case 6:
 		m_unk0x90 = 4;
-		m_unk0x30[0] = MakeVector(-h.m_x, -h.m_y, 0.0f);
-		m_unk0x30[1] = MakeVector(h.m_x, -h.m_y, 0.0f);
-		m_unk0x30[2] = MakeVector(-h.m_x, h.m_y, 0.0f);
-		m_unk0x30[3] = MakeVector(h.m_x, h.m_y, 0.0f);
+		m_unk0x30[0] = Vector(-h.m_x, -h.m_y, 0.0f);
+		m_unk0x30[1] = Vector(h.m_x, -h.m_y, 0.0f);
+		m_unk0x30[2] = Vector(-h.m_x, h.m_y, 0.0f);
+		m_unk0x30[3] = Vector(h.m_x, h.m_y, 0.0f);
 		*(sVec2*) m_unk0xb4[0] = sVec2(-h.m_x, -h.m_y);
 		*(sVec2*) m_unk0xb4[1] = sVec2(h.m_x, -h.m_y);
 		*(sVec2*) m_unk0xb4[2] = sVec2(-h.m_x, h.m_y);
@@ -120,10 +120,10 @@ void scAABBtree::GetSubdivisionInfo()
 		break;
 	case 5:
 		m_unk0x90 = 4;
-		m_unk0x30[0] = MakeVector(-h.m_x, 0.0f, -h.m_z);
-		m_unk0x30[1] = MakeVector(h.m_x, 0.0f, -h.m_z);
-		m_unk0x30[2] = MakeVector(-h.m_x, 0.0f, h.m_z);
-		m_unk0x30[3] = MakeVector(h.m_x, 0.0f, h.m_z);
+		m_unk0x30[0] = Vector(-h.m_x, 0.0f, -h.m_z);
+		m_unk0x30[1] = Vector(h.m_x, 0.0f, -h.m_z);
+		m_unk0x30[2] = Vector(-h.m_x, 0.0f, h.m_z);
+		m_unk0x30[3] = Vector(h.m_x, 0.0f, h.m_z);
 		*(sVec2*) m_unk0xb4[0] = sVec2(-h.m_x, -h.m_z);
 		*(sVec2*) m_unk0xb4[1] = sVec2(h.m_x, -h.m_z);
 		*(sVec2*) m_unk0xb4[2] = sVec2(-h.m_x, h.m_z);
@@ -131,10 +131,10 @@ void scAABBtree::GetSubdivisionInfo()
 		break;
 	case 3:
 		m_unk0x90 = 4;
-		m_unk0x30[0] = MakeVector(0.0f, -h.m_y, -h.m_z);
-		m_unk0x30[1] = MakeVector(0.0f, h.m_y, -h.m_z);
-		m_unk0x30[2] = MakeVector(0.0f, -h.m_y, h.m_z);
-		m_unk0x30[3] = MakeVector(0.0f, h.m_y, h.m_z);
+		m_unk0x30[0] = Vector(0.0f, -h.m_y, -h.m_z);
+		m_unk0x30[1] = Vector(0.0f, h.m_y, -h.m_z);
+		m_unk0x30[2] = Vector(0.0f, -h.m_y, h.m_z);
+		m_unk0x30[3] = Vector(0.0f, h.m_y, h.m_z);
 		*(sVec2*) m_unk0xb4[0] = sVec2(-h.m_y, -h.m_z);
 		*(sVec2*) m_unk0xb4[1] = sVec2(h.m_y, -h.m_z);
 		*(sVec2*) m_unk0xb4[2] = sVec2(-h.m_y, h.m_z);
@@ -146,14 +146,14 @@ void scAABBtree::GetSubdivisionInfo()
 	case 7:
 		m_unk0x94_mask = 7;
 		m_unk0x90 = 8;
-		m_unk0x30[0] = MakeVector(-h.m_x, -h.m_y, -h.m_z);
-		m_unk0x30[1] = MakeVector(h.m_x, -h.m_y, -h.m_z);
-		m_unk0x30[2] = MakeVector(-h.m_x, h.m_y, -h.m_z);
-		m_unk0x30[3] = MakeVector(h.m_x, h.m_y, -h.m_z);
-		m_unk0x30[4] = MakeVector(-h.m_x, -h.m_y, h.m_z);
-		m_unk0x30[5] = MakeVector(h.m_x, -h.m_y, h.m_z);
-		m_unk0x30[6] = MakeVector(-h.m_x, h.m_y, h.m_z);
-		m_unk0x30[7] = MakeVector(h.m_x, h.m_y, h.m_z);
+		m_unk0x30[0] = Vector(-h.m_x, -h.m_y, -h.m_z);
+		m_unk0x30[1] = Vector(h.m_x, -h.m_y, -h.m_z);
+		m_unk0x30[2] = Vector(-h.m_x, h.m_y, -h.m_z);
+		m_unk0x30[3] = Vector(h.m_x, h.m_y, -h.m_z);
+		m_unk0x30[4] = Vector(-h.m_x, -h.m_y, h.m_z);
+		m_unk0x30[5] = Vector(h.m_x, -h.m_y, h.m_z);
+		m_unk0x30[6] = Vector(-h.m_x, h.m_y, h.m_z);
+		m_unk0x30[7] = Vector(h.m_x, h.m_y, h.m_z);
 		break;
 	}
 }

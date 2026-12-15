@@ -646,9 +646,7 @@ cSoundVoice::cSoundVoice()
 // UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
 static inline void ZeroVector(Vector& p_v) // HELPER-FIT
 {
-	p_v.m_z = 0.0f;
-	p_v.m_y = 0.0f;
-	p_v.m_x = 0.0f;
+	p_v.m_x = p_v.m_y = p_v.m_z = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x4b03b0

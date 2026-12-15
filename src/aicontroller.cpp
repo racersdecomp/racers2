@@ -99,7 +99,7 @@ void cAIController::ResetObject()
 	float scaled = f * gpRaceData->m_currentDifficulty; // read before the stores (orig loads 0x53e3c0 first)
 	m_unk0x254 = scaled + f;
 	m_unk0x2a8 = 10000.0f;
-	m_dir = MakeVector(0.0f, 0.0f, 1.0f);
+	m_dir = Vector(0.0f, 0.0f, 1.0f);
 	m_forward = 1;
 	m_unk0x26c = 1;
 	m_aiReachedTarget = 1;
@@ -280,7 +280,7 @@ void cAIController::DecideWhereToGo(float p_time)
 	Vector target;
 	if (m_state == 1) {
 		Matrix* matrix = m_car->GetMatrix();
-		Vector forward = MakeVector(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+		Vector forward = Vector(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		if (m_supervisor->m_count > 0 && m_section != 0) {
 			m_supervisor->GetAverageCurve(&m_section, &m_quad, *m_car->GetPos(), m_forward, target, 0, forward);
 		}
@@ -300,11 +300,11 @@ void cAIController::DecideWhereToGo(float p_time)
 	fwd.m_y = 0.0f;
 	target.m_y = 0.0f;
 	if (FUN_inline_LenXZ(target) < 0.001f) {
-		target = MakeVector(0.0f, 0.0f, 1.0f);
+		target = Vector(0.0f, 0.0f, 1.0f);
 	}
 
 	if (FUN_inline_LenXZ(fwd) < 0.001f) {
-		fwd = MakeVector(0.0f, 0.0f, 1.0f);
+		fwd = Vector(0.0f, 0.0f, 1.0f);
 	}
 
 	fwd.Normalise();
@@ -324,7 +324,7 @@ void cAIController::DecideWhereToGo(float p_time)
 	fwd.m_z = matrix->Get(6);
 	fwd.m_y = 0.0f;
 	if (FUN_inline_LenXZ(fwd) < 0.001f) {
-		fwd = MakeVector(1.0f, 0.0f, 0.0f);
+		fwd = Vector(1.0f, 0.0f, 0.0f);
 	}
 
 	fwd.Normalise();
@@ -628,7 +628,7 @@ void cAIController::PinkMe()
 	Vector pos;
 	Quaternion rot;
 	Vector up(0.0f, 1.0f, 0.0f);
-	(Vector&) rot = MakeVector(0.0f, 0.0f, 0.0f);
+	(Vector&) rot = Vector(0.0f, 0.0f, 0.0f);
 	rot.m_w = 1.0f;
 	Vector dir;
 
@@ -774,7 +774,7 @@ void cAIController::Recovering()
 		carPos.m_y -= 4.0f;
 		m_dir -= carPos;
 		if (m_dir.GetLengthSquared() < 0.001f) {
-			m_dir = MakeVector(0.0f, 0.0f, 1.0f);
+			m_dir = Vector(0.0f, 0.0f, 1.0f);
 		}
 
 		float dist = m_dir.Normalise();

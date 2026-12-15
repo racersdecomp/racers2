@@ -188,18 +188,6 @@ public:
 	void PlaneProjection(Vector& p_a, Vector& p_b, Vector& p_c, int p_axis); // PS2, unreferenced (no PC code) (hdr28)
 };
 
-// match-only (hdv1): a by-value return builds a stack temporary and copies it, where Vector(x, y, z) constructs in place.
-// Replacing all 144 uses by Vector(..) lost 0x4d7eb0 (100 -> 59: the original copies a zeroed stack temp into the
-// member) and 3 more; the original habit behind the temp is still open (a helper returning a Vector by value).
-// UNSURE-NAME (op65: was FUN_inline_Vec3)
-inline Vector MakeVector(float p_x, float p_y, float p_z)
-{
-	Vector v;
-	v.m_x = p_x;
-	v.m_y = p_y;
-	v.m_z = p_z;
-	return v;
-}
 
 // The vector part is an Vector: LinearInterpolatation calls Vector::LinearInterpolation on this and on its
 // arguments, and operator*= copies the xyz parts as a unit.

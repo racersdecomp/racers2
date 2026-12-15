@@ -68,16 +68,16 @@ void cWalkerSkeleton::InitialiseWalkingValues(cLegoRacer* p_owner, int p_a)
 	// Statement order measured (b138): the int zero store first gives the original's zero register,
 	// and 0x2d0 is a copy of 0x2c4 (the original builds four temporaries for five vectors).
 	m_unk0x2a8 = 0;
-	m_unk0x2ac = MakeVector(0.0f, 1.0f, 0.0f);
-	m_unk0x2c4 = MakeVector(0.0f, 1.0f, 0.0f);
+	m_unk0x2ac = Vector(0.0f, 1.0f, 0.0f);
+	m_unk0x2c4 = Vector(0.0f, 1.0f, 0.0f);
 	m_unk0x2f8 = 0;
 	m_unk0x2f0 = 0.0f;
-	m_unk0x2b8 = MakeVector(0.0f, 0.0f, 0.0f);
+	m_unk0x2b8 = Vector(0.0f, 0.0f, 0.0f);
 	m_unk0x2f4 = 1.0f;
 	m_unk0x2d0 = m_unk0x2c4;
 	m_unk0x2a4 = p_owner;
 	m_unk0x2ec = p_a;
-	m_unk0x2dc = MakeVector(0.0f, 0.0f, 0.0f);
+	m_unk0x2dc = Vector(0.0f, 0.0f, 0.0f);
 	m_unk0x2fc = 0;
 }
 
@@ -124,7 +124,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 	}
 
 	if (m_unk0x2f8 > 0.0f || !(m_unk0x2a8 & 4)) {
-		w = MakeVector(0.0f, 0.0f, 0.0f);
+		w = Vector(0.0f, 0.0f, 0.0f);
 	}
 
 	SetExternalForce(w);
@@ -264,9 +264,9 @@ int cWalkerSkeleton::PreventCollisionImpulse(sContact* p_contact)
 // FUNCTION: LEGORACERS2 0x452dd0
 int cWalkerSkeleton::PreparePhysics()
 {
-	m_t = MakeVector(0.0f, 0.0f, 0.0f);
-	m_w = MakeVector(0.0f, 0.0f, 0.0f);
-	m_l = MakeVector(0.0f, 0.0f, 0.0f);
+	m_t = Vector(0.0f, 0.0f, 0.0f);
+	m_w = Vector(0.0f, 0.0f, 0.0f);
+	m_l = Vector(0.0f, 0.0f, 0.0f);
 	if (m_unk0x2a8 & 2) {
 		m_skeletonDisplayOff |= 0x40000;
 		return 0;
@@ -276,7 +276,7 @@ int cWalkerSkeleton::PreparePhysics()
 		StandardPreparePhysics();
 		return 0;
 	}
-	m_f = MakeVector(0.0f, 0.0f, 0.0f);
+	m_f = Vector(0.0f, 0.0f, 0.0f);
 	float mass = owner->m_unk0xf8.m_unk0x04;
 	Scale(&m_t, cMobilePhysics::PhysicsDampingConst, m_l);
 	Scale(&m_f, cMobilePhysics::PhysicsDampingConst, m_p);
@@ -300,9 +300,9 @@ int cWalkerSkeleton::UpdatePhysics()
 		m_skeletonDisplayOff &= ~0x20000;
 	}
 	if ((m_unk0x2a8 & 8) && m_vel.GetLengthSquared() < 0.1f) {
-		m_vel = MakeVector(0.0f, 0.0f, 0.0f);
+		m_vel = Vector(0.0f, 0.0f, 0.0f);
 		Vector& momentum = m_p; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		momentum = MakeVector(0.0f, 0.0f, 0.0f);
+		momentum = Vector(0.0f, 0.0f, 0.0f);
 	}
 	m_unk0x2a8 &= ~4;
 	if (m_unk0x2fc != 0) {

@@ -828,7 +828,7 @@ void cCarAIObject::Recovering()
 				Matrix* matrix = m_car->GetMatrix();
 				Vector out;
 				((cAISupervisor*) m_supervisor)->GetAverageCurve((cAISection**) &m_section, &m_quad, *m_car->GetPos(), m_unk0x2b0, out, 0,
-										MakeVector(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]));
+										Vector(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]));
 				float rest;
 				out.m_x *= (rest = 1.0f - t);
 				out.m_y *= rest;
@@ -853,7 +853,7 @@ void cCarAIObject::Following(float p_time)
 	target->m_y = target->m_y - position->m_y;
 	target->m_z = target->m_z - position->m_z;
 	if (m_dir.GetLengthSquared() < 0.001f) {
-		*target = MakeVector(0.0f, 0.0f, 1.0f);
+		*target = Vector(0.0f, 0.0f, 1.0f);
 	}
 	float len = target->Normalise();
 	if (len > m_unk0x2c4 || m_unk0x304 != 0) {
@@ -1736,7 +1736,7 @@ void cCarAIObject::DoMoveToPoint(float p_time)
 	position.m_y = 0.0f;
 	*target -= position;
 	if (m_dir.GetLengthSquared() < 0.001f) {
-		*target = MakeVector(0.0f, 0.0f, 1.0f);
+		*target = Vector(0.0f, 0.0f, 1.0f);
 	}
 	float dist = target->Normalise();
 	m_input.SetBit0(1);

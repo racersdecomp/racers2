@@ -86,13 +86,13 @@ void cWorldSnow::Initialise()
 	int i;
 	sOverlayProps desc;
 
-	m_pos = MakeVector(0.0f, 0.0f, 0.0f);
-	m_prevPos = MakeVector(0.0f, 0.0f, 0.0f);
+	m_pos = Vector(0.0f, 0.0f, 0.0f);
+	m_prevPos = Vector(0.0f, 0.0f, 0.0f);
 	m_gustTimer = -300;
 	m_mode = 0;
 	m_outside = 1;
 	m_intensity = 1.0f;
-	m_vel = MakeVector(0.0f, -0.1f, 0.0f);
+	m_vel = Vector(0.0f, -0.1f, 0.0f);
 	m_aspect = (float) m_owner->m_windowCoords.m_width / (float) m_owner->m_windowCoords.m_height;
 
 	m_tex1 = cRenderer::Instance()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake1.tga", 0, -1, 1, 1);
@@ -350,7 +350,7 @@ void cWorldSnow::RenderDirectly(void* p_a)
 
 		if (m_intensity > 0.0f) {
 			Quaternion identity;
-			(Vector&) identity = MakeVector(0.0f, 0.0f, 0.0f);
+			(Vector&) identity = Vector(0.0f, 0.0f, 0.0f);
 			identity.m_w = 1.0f;
 			gpRenderer->SetWorldMatrix(&identity, &Vector(0.0f, 0.0f, 0.0f));
 

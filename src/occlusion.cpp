@@ -1176,8 +1176,8 @@ int cOcclusionDeterminer::GetWorldGridCoordinates(int p_x, int p_y, Vector* p_ou
 // FUNCTION: LEGORACERS2 0x4d5cd0
 void cOcclusionGridInfo::SetupCorners(Vector* p_out)
 {
-	Vector lo = MakeVector(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
-	Vector hi = MakeVector(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);
+	Vector lo = Vector(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
+	Vector hi = Vector(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);
 	((Vector*) ((float*) p_out))[2] = lo;
 	((Vector*) ((float*) p_out))[5] = hi;
 	((float*) p_out)[0] = ((float*) p_out)[12] = ((float*) p_out)[18] = lo.m_x;
@@ -1191,8 +1191,8 @@ void cOcclusionGridInfo::SetupCorners(Vector* p_out)
 // FUNCTION: LEGORACERS2 0x4d5da0
 void cOcclusionGridInfo::SetupCornersWithIncrement(Vector* p_out, float p_extraHeight)
 {
-	Vector lo = MakeVector(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
-	Vector hi = MakeVector(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);
+	Vector lo = Vector(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
+	Vector hi = Vector(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);
 	p_out[0].m_x = p_out[2].m_x = p_out[4].m_x = p_out[6].m_x = lo.m_x;
 	p_out[1].m_x = p_out[3].m_x = p_out[5].m_x = p_out[7].m_x = hi.m_x;
 	p_out[0].m_y = p_out[1].m_y = p_out[2].m_y = p_out[3].m_y = lo.m_y;

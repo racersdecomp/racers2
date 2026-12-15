@@ -30,7 +30,7 @@ cWaterFall::cWaterFall(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
 	m_scrollV = 0.0f;
 	m_color.FUN_inline_SetRGBA(m_desc.m_color);
 	m_color.m_alpha = 0xff;
-	m_centre = MakeVector(0.0f, 0.0f, 0.0f);
+	m_centre = Vector(0.0f, 0.0f, 0.0f);
 	m_radius = 0.0f;
 	m_numSplash = 0;
 	m_numDrops = 0;
@@ -235,7 +235,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 								dir.Normalise();
 							}
 							else {
-								dir = MakeVector(0.0f, 1.0f, 0.0f);
+								dir = Vector(0.0f, 1.0f, 0.0f);
 							}
 
 							points[m_numPoints].m_dir = dir;
@@ -764,8 +764,8 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
 	m_unk0x144 = FloatToInt((((1.0f / (m_desc.m_unk0x54 * 0.2f)) * 255.0f) * m_desc.m_unk0x74) * 256.0f);
 	m_unk0x148 = FloatToInt((((1.0f / (m_desc.m_unk0x54 * 0.4f)) * 255.0f) * m_desc.m_unk0x74) * 256.0f);
 
-	m_velocity = MakeVector(0.0f, 0.0f, 0.0f);
-	m_velocity2 = MakeVector(0.0f, 0.0f, 0.0f);
+	m_velocity = Vector(0.0f, 0.0f, 0.0f);
+	m_velocity2 = Vector(0.0f, 0.0f, 0.0f);
 	float half = m_desc.m_unk0x64 * 0.5f;
 	m_centre = m_desc.m_pos;
 	Vector edge = m_desc.m_pos;

@@ -629,7 +629,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 			fwd.m_z = matrix.Get(8);
 			fwd.Normalise();
 			Vector side;
-			side.Cross(fwd, MakeVector(0.0f, 1.0f, 0.0f));
+			side.Cross(fwd, Vector(0.0f, 1.0f, 0.0f));
 			Vector corners[4];
 			shadow->GetCorners(corners);
 			// original: the reciprocals reuse up's slots (orig stores up.m_x / up.m_z to ebp-0x84 / ebp-0x7c and the two
@@ -796,7 +796,7 @@ void sShadowInfo::SetDimensions(cBoundingBox& p_bounds, float p_a, float p_b)
 	// Width and length hold the half extents until they are scaled (PS2 store order).
 	m_width = (max.m_x - min.m_x) * 0.5f;
 	m_length = (max.m_z - min.m_z) * 0.5f;
-	*(Vector*) &m_offset = MakeVector(m_width + min.m_x, 0, m_length + min.m_z);
+	*(Vector*) &m_offset = Vector(m_width + min.m_x, 0, m_length + min.m_z);
 	m_width *= p_a;
 	m_length *= p_b;
 }
