@@ -165,7 +165,7 @@ public:
 	}
 	cLegoSkeleton(sSkeletonDesc* p_desc); // 0x44ec20
 
-	cAtomPhysics* FUN_inline_Body() { return (cAtomPhysics*) ((char*) this + 0x58); }
+	cAtomPhysics* FUN_inline_Body() { return FUN_inline_BodyOf(this); } // the cMobilePhysics base (this+0x58)
 
 	sMiniFigFlags* FUN_inline_Flags() { return (sMiniFigFlags*) &GetControl(); }
 

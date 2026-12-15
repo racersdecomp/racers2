@@ -23,7 +23,7 @@ inline scList16::scList16()
 	m_unk0x10 = 500;
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	m_pool = (unsigned int*) mm->GetMemory(m_unk0x10 * 4, "New list of UINT16s.");
-	m_end = (unsigned short*) ((char*) m_pool + 0x3fffc);
+	m_end = (unsigned short*) (m_pool + 0xffff); // 0x3fffc bytes past m_pool
 	m_unk0x14 = 1;
 	m_unk0x0c = 0;
 	m_first = 0xffff;

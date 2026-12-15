@@ -11,7 +11,7 @@ cLaserEffect::cLaserEffect(sLaserDesc* p_desc)
 	  m_start(p_desc->m_placement.m_pos),
 	  m_end(p_desc->m_placement.m_rot),
 	  m_unk0x8c(p_desc->m_placement.m_rot.m_w),
-	  m_color(((unsigned char*) p_desc) + 0x50),
+	  m_color((unsigned char*) &p_desc->m_placement.m_coF), // the rgba bytes live in the placement's CoF dword
 	  m_count(p_desc->m_unk0x68), m_unk0xb4(p_desc->m_unk0x6c), m_unk0xb8(p_desc->m_unk0x70),
 	  m_unk0xbc(p_desc->m_unk0x74)
 {

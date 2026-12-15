@@ -743,7 +743,7 @@ void cMechAIObject::CheckpointTest(float p_time)
 	int quad = m_quad;
 	cAISection* sec = section;
 	cCheckPoint* cp = race->m_checkPoints[next - 1];
-	Vector pos = *((cAtomPhysics*) ((char*) cp + 0x58))->GetPos();
+	Vector pos = *cp->GetPos();
 	m_supervisor->FindWhereIAm(&sec, &quad, pos);
 	int r = m_supervisor->IsPointInFront(m_section, m_quad, sec, quad, m_forward, 0);
 	if ((m_forward != 0 && r == 0) || (m_forward == 0 && r != 0)) {
