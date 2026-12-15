@@ -247,19 +247,19 @@ void cLeagueTracks::SetTrackStrings()
 		else {
 			int id = gpRaceData->m_leagueTrackIDs[i] - 1;
 			switch (gpRaceData->m_leagueWorldIDs[i]) {
-			case 0:
+			case tWorldSandyBay:
 				id += 0x92;
 				break;
-			case 1:
+			case tWorldArctic:
 				id += 0x8d;
 				break;
-			case 2:
+			case tWorldDino:
 				id += 0x97;
 				break;
-			case 3:
+			case tWorldMars:
 				id += 0x9c;
 				break;
-			case 4:
+			case tWorldXalax:
 				id += 0xa1;
 				break;
 			default:

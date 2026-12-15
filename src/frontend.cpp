@@ -1289,7 +1289,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_menuPos = sVec2(0.5f, 0.5f);
 		m_texts[0]->SetText(0x23d, 0, 0);
 		int back;
-		if (GetRootMenuType() != 0xb) {
+		if (GetRootMenuType() != tMenuLanguage) {
 			back = 0xb2;
 		} else {
 			back = 0xb7;
@@ -1570,16 +1570,16 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		unsigned int choice;
 		switch (gpGameData->m_lastSelectedWorld) {
-		case 1:
+		case tWorldArctic:
 			choice = 3;
 			break;
-		case 2:
+		case tWorldDino:
 			choice = 1;
 			break;
-		case 3:
+		case tWorldMars:
 			choice = 2;
 			break;
-		case 4:
+		case tWorldXalax:
 			choice = 4;
 			break;
 		default:
@@ -1958,7 +1958,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		break;
 	}
 	case tMenuLoadSaveYesNo: {
-		if (GetRootMenuType() == 0x2d) {
+		if (GetRootMenuType() == tMenuSparkyFoyer) {
 			m_menuPos = *(sVec2*) &SparkyFoyerMenuPos;
 		} else {
 			m_menuPos = sVec2(0.5f, 0.45f);
@@ -2148,7 +2148,7 @@ void cMenuManager::RemoveMenu(int p_flag)
 		SaveMenuData();
 	} else {
 		int screen = m_screen;
-		if (screen == 0xd || screen == 0xe || screen == 0x27 || screen == 0x26) {
+		if (screen == tMenuSFXAdjust || screen == tMenuMusicAdjust || screen == tMenuPauseSFXAdjust || screen == tMenuPauseMusicAdjust) {
 			gTheGameManager.m_pSecondaryManager->SetSoundSettings();
 		}
 	}
@@ -2494,7 +2494,7 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuLanguage:
 		if (item == 0) {
-			if (GetRootMenuType() == 0xb) {
+			if (GetRootMenuType() == tMenuLanguage) {
 				StartNewRootMenu(tMenuMainMenu);
 			} else {
 				PopMenu(1, 1);
@@ -3328,7 +3328,7 @@ void cMenuManager::NotifyLoadSaveHasFinished(int p_flag)
 			if (GetGrannyMenuType() == tMenuSparkySaveGame && p_flag) {
 				FinishMenu(1);
 				m_menuReturnVal = tMenuReturnAdventure;
-			} else if (GetRootMenuType() == 0x2b && p_flag) {
+			} else if (GetRootMenuType() == tMenuBootLoadGame && p_flag) {
 				StartNewRootMenu(tMenuMainMenu);
 			} else {
 				PopMenu(1, 1);

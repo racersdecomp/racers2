@@ -1114,19 +1114,19 @@ void cOverlayTextureManager::LoadLoadingScreenTextures(int p_world)
 
 		const char* world;
 		switch (p_world) {
-		case 0:
+		case tWorldSandyBay:
 			world = "Sandy bay";
 			break;
-		case 1:
+		case tWorldArctic:
 			world = "Arctic";
 			break;
-		case 2:
+		case tWorldDino:
 			world = "Dino Valley";
 			break;
-		case 3:
+		case tWorldMars:
 			world = "Mars";
 			break;
-		case 4:
+		case tWorldXalax:
 			world = "xalax";
 			break;
 		default:

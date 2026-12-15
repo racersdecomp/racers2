@@ -744,20 +744,20 @@ inline void cModel::ReadGeometry(cFile* file, int& geoTag, int& streamed, int p_
 				type = info.m_type;
 				numIndices = info.m_count;
 				switch (type) {
-				case 0:
+				case tTriangleListPrimitive:
 					mesh->m_numFaces = (unsigned short) (numIndices / 3);
 					break;
-				case 1:
-				case 2:
+				case tTriangleStripPrimitive:
+				case tTriangleFanPrimitive:
 					mesh->m_numFaces = (unsigned short) (numIndices - 2);
 					break;
-				case 3:
+				case tLineListPrimitive:
 					mesh->m_numFaces = (unsigned short) (numIndices / 2);
 					break;
-				case 4:
+				case tLineStripPrimitive:
 					mesh->m_numFaces = (unsigned short) (numIndices - 1);
 					break;
-				case 5:
+				case tPointListPrimitive:
 					mesh->m_numFaces = (unsigned short) numIndices;
 					break;
 				}
@@ -766,20 +766,20 @@ inline void cModel::ReadGeometry(cFile* file, int& geoTag, int& streamed, int p_
 				int count;
 				file->Read(&type, 4, 1);
 				switch (type) {
-				case 0:
+				case tTriangleListPrimitive:
 					count = (unsigned short) mesh->m_numFaces * 3;
 					break;
-				case 1:
-				case 2:
+				case tTriangleStripPrimitive:
+				case tTriangleFanPrimitive:
 					count = (unsigned short) mesh->m_numFaces + 2;
 					break;
-				case 3:
+				case tLineListPrimitive:
 					count = (unsigned short) mesh->m_numFaces << 1;
 					break;
-				case 4:
+				case tLineStripPrimitive:
 					count = (unsigned short) mesh->m_numFaces + 1;
 					break;
-				case 5:
+				case tPointListPrimitive:
 					count = (unsigned short) mesh->m_numFaces;
 					break;
 				}
