@@ -65,8 +65,6 @@ public:
 	inline void TyreMarks(cLegoCar* car, Vector& groundPoint, Vector* normal, int front);
 	inline void FlameTrails(cLegoCar* car, cLegoRacer* params, Vector& groundPoint, int front);
 
-	Vector& FUN_inline_Vec0xd4() { return m_offsetPos; } // cMobilePhysics::m_offsetPos (this+0xd4)
-
 	Vector m_unk0x294;      // 0x294
 	Vector m_unk0x2a0;      // 0x2a0
 	int m_unk0x2ac;        // 0x2ac frames left of the "special surface" state

@@ -1032,8 +1032,8 @@ void cLegoCar::GetBackWheelPos(Vector* p_out)
 // FUNCTION: LEGORACERS2 0x4438b0
 void cLegoCar::GetBackWheelOffset(Vector* p_out)
 {
-	*p_out = m_wheels[2]->FUN_inline_Vec0xd4();
-	Vector offset = m_wheels[3]->FUN_inline_Vec0xd4();
+	*p_out = m_wheels[2]->m_offsetPos;
+	Vector offset = m_wheels[3]->m_offsetPos;
 	*p_out += offset;
 	*p_out *= 0.5f;
 }

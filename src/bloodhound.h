@@ -95,7 +95,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
 	cWeaponBloodhound(sGeneralMobileDesc* p_desc);
-	virtual void CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys); // cMobilePhysics slot 0x3c: forwarder to cBloodhoundBody::FUN_00483460
+	virtual void CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys); // cMobilePhysics slot 0x3c only: MSVC enters it with this = the cMobilePhysics base (+0x58)
 
 	void InitialiseObject();
 	int UpdateObject(float p_time); // VTable0x18
@@ -139,13 +139,6 @@ public:
 	cSoundVoice* m_unk0x4e4;         // 0x4e4 "Launch"
 	cSoundVoice* m_unk0x4e8;         // 0x4e8 "FlyLoop"
 	cSoundVoice* m_unk0x4ec;         // 0x4ec "Explode"
-};
-
-// Body-side view of a cWeaponBloodhound (this = the cMobilePhysics part, object + 0x58): 0x483460 is slot
-// 15 of the cMobilePhysics vtable 0x533590 (the vtable of this class is not wired to it).
-class cBloodhoundBody : public cMobilePhysics {
-public:
-	void FUN_00483460(sContact* p_contact, int p_unused);
 };
 
 struct sWeaponDescInit;
