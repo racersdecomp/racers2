@@ -628,3 +628,5 @@
 0x4e0db0	cDisplay::RenderPolygon	100	99.87%	w/op90@cc3d24f5 2026-12-14	G10 symbol count: model.h +1 declaration (FUN_inline_AllocGroups); one global data address shifts (bss/const placement, header-count class), repaired in R9	same helper (operator= exact)
 0x4fcba0	cLightningThread::UpdateBezier	100	99.48%	w/op90@cc3d24f5 2026-12-14	G10 symbol count: model.h +1 declaration (FUN_inline_AllocGroups); one global data address shifts (bss/const placement, header-count class), repaired in R9	same helper
 0x4fed90	cSea::CreateRequiredGrids	100	99.88%	w/op90@cc3d24f5 2026-12-14	G10 symbol count: model.h +1 declaration (FUN_inline_AllocGroups); one global data address shifts (bss/const placement, header-count class), repaired in R9	same helper
+0x450e70	cLegoMiniFig::SetupLegodudeFootsteps	100	100*	w/op91 2026-12-14	G10 symbol count: model.h +1 declaration (cModel::ReadGeometry); one swapped load pair (tie)	ReadModel exact with the same declaration
+0x4297d0	cSecondaryManager::StartFrontEnd	100	100*	w/op91 2026-12-14	G10 symbol count: model.h +1 declaration (cModel::ReadGeometry); one swapped load pair (tie)	ReadModel exact with the same declaration
