@@ -35,6 +35,17 @@ class cKillBox;
 // Kill volumes
 // ---------------------------------------------------------------------------
 
+// Description of a cAISupervisor (the common head, then four counts).
+struct sAISupervisorDesc {
+	cObjectControl m_flags; // 0x00
+	String24 m_name;       // 0x04
+	String24 m_parentName; // 0x1c
+	int m_unk0x34;         // 0x34
+	int m_unk0x38;         // 0x38
+	int m_unk0x3c;         // 0x3c
+	int m_count;           // 0x40
+};
+
 // Description of a cKillSphere (the common head, then the sphere at 0x34).
 struct sKillSphereDesc {
 	cObjectControl m_flags; // 0x00

@@ -541,7 +541,7 @@ void cAIQuad::MakeModel()
 
 // FUNCTION: LEGORACERS2 0x4b5ff0
 cAISupervisor::cAISupervisor(sObjectDesc* p_desc)
-	: cObject(tGeneralM1, p_desc, 0), m_count(*(int*) ((char*) p_desc + 0x40)), m_unk0x45c(*(int*) ((char*) p_desc + 0x3c)), m_unk0x460(*(int*) ((char*) p_desc + 0x38)), m_unk0x864(*(int*) ((char*) p_desc + 0x34)), m_agentCount(0)
+	: cObject(tGeneralM1, p_desc, 0), m_count(((sAISupervisorDesc*) p_desc)->m_count), m_unk0x45c(((sAISupervisorDesc*) p_desc)->m_unk0x3c), m_unk0x460(((sAISupervisorDesc*) p_desc)->m_unk0x38), m_unk0x864(((sAISupervisorDesc*) p_desc)->m_unk0x34), m_agentCount(0)
 {
 }
 
@@ -549,11 +549,11 @@ cAISupervisor::cAISupervisor(sObjectDesc* p_desc)
 void cAISupervisor::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	char* desc = (char*) m_desc;
-	m_count = *(int*) (desc + 0x40);
-	m_unk0x45c = *(int*) (desc + 0x3c);
-	m_unk0x460 = *(int*) (desc + 0x38);
-	m_unk0x864 = *(int*) (desc + 0x34);
+	sAISupervisorDesc* desc = (sAISupervisorDesc*) m_desc;
+	m_count = desc->m_count;
+	m_unk0x45c = desc->m_unk0x3c;
+	m_unk0x460 = desc->m_unk0x38;
+	m_unk0x864 = desc->m_unk0x34;
 	m_agentCount = 0;
 
 	int i;
