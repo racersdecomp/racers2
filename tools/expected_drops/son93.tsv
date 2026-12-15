@@ -1,3 +1,0 @@
-# address	old	mechanism	evidence of correctness
-0x4a8140	100	ReadModel 66.77: accessor reads at every model.cpp site flip an inline decision (ReadModel body 314->150 insns; cBoundingBox::CalculateCircular 0x4a8ed0 no longer emitted out of line, inlined)	son93: one definition everywhere (plan_1215 d2); reverting only the ReadModel loop reads did NOT restore it, cause is another site; c2replay --inltrace not run
-0x4a8ed0	100	CalculateCircular row vanishes (inlined into ReadModel; the model.h:68 symbol is gone)	same as 0x4a8140

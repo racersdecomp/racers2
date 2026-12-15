@@ -635,21 +635,21 @@ inline void cModel::ReadGeometry(cFile* file, int& geoTag, int& streamed, int p_
 	for (group = 0; group < m_numGroups; group++) {
 		int numMeshes;
 		if (geoTag == 0x314f4547) {
-			file->Read(&GetGroups()[group], 0x14, 1);
-			numMeshes = GetGroups()[group].m_numMeshes;
-			if (GetGroups()[group].m_pPositions != 0) {
-				GetGroups()[group].m_pPositions = new Vector[numMeshes];
-				file->Read(GetGroups()[group].m_pPositions, numMeshes * 0xc, 1);
+			file->Read(&m_groups[group], 0x14, 1);
+			numMeshes = m_groups[group].m_numMeshes;
+			if (m_groups[group].m_pPositions != 0) {
+				m_groups[group].m_pPositions = new Vector[numMeshes];
+				file->Read(m_groups[group].m_pPositions, numMeshes * 0xc, 1);
 			}
 		}
 		else {
 			file->Read(&numMeshes, 4, 1);
-			GetGroups()[group].m_numMeshes = numMeshes;
+			m_groups[group].m_numMeshes = numMeshes;
 		}
 
 		cRenderGroup* meshes = new cRenderGroup[numMeshes];
-		GetGroups()[group].m_meshes = meshes;
-		cRenderGroup* mesh = GetGroups()[group].GetRenderGroups();
+		m_groups[group].m_meshes = meshes;
+		cRenderGroup* mesh = m_groups[group].m_meshes;
 		totalMeshes += numMeshes;
 
 		int meshIndex;
@@ -962,11 +962,11 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 			m_pPlatformSpecificGeometry);
 		MyPrintf("  %d detail levels, %d meshes, %d vertices, streamed %d", m_numGroups, totalMeshes, totalVertices, streamed);
 		for (int level = 0; level < m_numGroups; level++) {
-			sModelGroup* detail = &GetGroups()[level];
+			sModelGroup* detail = &m_groups[level];
 			MyPrintf("  detail level %d: type %d, max edge %d, %d meshes", level, detail->m_type, detail->m_maxEdgeLength,
 				detail->m_numMeshes);
 			for (int index = 0; index < detail->m_numMeshes; index++) {
-				cRenderGroup* rg = &detail->GetRenderGroups()[index];
+				cRenderGroup* rg = &detail->m_meshes[index];
 				MyPrintf("    mesh %d: material %d, %d faces, %d layers, %d coord sets, effects %x", index, rg->m_material,
 					rg->m_numFaces, rg->m_layers.m_numEffects, rg->m_layers.m_numCoords, rg->m_layers.m_effects);
 				MyPrintf("      %d vertices, vertex buffer %p, index buffer %p, bump data %p", rg->m_numVertices,
