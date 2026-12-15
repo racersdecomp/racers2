@@ -358,7 +358,9 @@ def parse_log(tmp, filt):
             rg, sy, cv, b0, b1 = ds[:5]
             kind = (sy[1] & 0xff) if len(sy) > 1 else -1
             val = rp.s32(cv[6]) if kind == 0xd and len(cv) > 6 else None
-            desc = ('const %d' % val) if kind == 0xd else 'k%x#%x' % (kind, sy[7] if len(sy) > 7 else 0)
+            desc = rp.range_desc(sy, cv)
+            if desc.startswith('addr@'):
+                val = None
             key = regs.get('ecx', '?').lstrip('0')
             avail = bits_of(P[5]) if len(P) > 5 else set()
             prefs = prefs_of(P, 6)

@@ -75,6 +75,20 @@ def s32(x):
     return x - (1 << 32) if x & 0x80000000 else x
 
 
+def range_desc(sy, cv):
+    """op97: label of a range record's symbol. Constant symbols (kind 0x0d) are keyed by FUN_10727f41 on the value
+    node's OPERAND KIND + value: kind 7 = immediate (`const V`, value at node+0x18), kind 3/4 = ADDRESS constant
+    (`addr@SYM`, the addressed symbol at node+0x14). Before op97 every kind-3 symbol printed as `const <node+0x18>`
+    (0x50a470 showed &StackSpace2D / &TriList as two extra "const 0" ranges)."""
+    kind = (sy[1] & 0xff) if len(sy) > 1 else -1
+    if kind != 0xd:
+        return 'k%x#%x' % (kind, sy[7] if len(sy) > 7 else 0)
+    nk = (cv[2] & 0xff) if len(cv) > 2 else 7
+    if nk != 7 and len(cv) > 5:
+        return 'addr@%x' % cv[5]
+    return 'const %d' % s32(cv[6]) if len(cv) > 6 else 'const ?'
+
+
 def variant_source(unit, spec, name):
     ns = {}
     exec(open(spec, encoding='latin-1').read(), ns)
@@ -333,7 +347,12 @@ def parse(tmp, filt, keep_asm=False):
             rg, sy, cv, b0, b1 = ds[:5]
             kind = (sy[1] & 0xff) if len(sy) > 1 else -1
             val = s32(cv[6]) if kind == 0xd and len(cv) > 6 else None
-            desc = ('const %d' % val) if kind == 0xd else 'k%x#%x' % (kind, sy[7] if len(sy) > 7 else 0)
+            desc = range_desc(sy, cv)
+            if desc.startswith('addr@'):
+                val = None
+            if kind == 0xd and os.environ.get('REGPRIO_SYM') and len(cv) > 2:   # op97: which constant SYMBOL
+                # (FUN_10727f41 keys it on operand kind + value) and the value node's kind/type ([+8] byte, [+0xa] word)
+                desc += ' sym=%x nk=%x nt=%x' % (rg[0], cv[2] & 0xff, (cv[2] >> 16) & 0xffff)
             key = regs.get('ecx', '?').lstrip('0')
             txt = 'pri=%5d ben=%3d refs=%3d blk %3d(d%d)..%3d(d%d) tie=%-4x id=%-3x %s' % (
                 s32(rg[3]), s32(rg[15]), rg[9], b0[27] & 0xffff, b0[27] >> 16, b1[27] & 0xffff, b1[27] >> 16,

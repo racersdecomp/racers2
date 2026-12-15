@@ -144,7 +144,7 @@ def find_insert(tmp, filt, want):
             continue
         rg, sy, cv = ds[:3]
         kind = (sy[1] & 0xff) if len(sy) > 1 else -1
-        d = ('const %d' % rp.s32(cv[6])) if kind == 0xd and len(cv) > 6 else 'k%x#%x' % (kind, sy[7] if len(sy) > 7 else 0)
+        d = rp.range_desc(sy, cv)
         m = re.search(r'ecx=([0-9a-fA-F]+)', parts[0])
         if d == desc and m and (not wpri or int(wpri) == rp.s32(rg[3])):
             av = ds[5] if len(ds) > 5 else []
