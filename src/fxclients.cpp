@@ -684,9 +684,6 @@ inline void LaunchDebris(cExplosionSmokingDebris* p_fx, const Vector& p_vel, flo
 				   FUN_inline_ScaledRandFloatCall(p_spin)));
 }
 
-// match-only INLINE-PAD: stands in for one missing inline site after the launch (k=1 window; BodyOf removal, son84)
-static inline void FUN_inline_PadSites() {}
-
 // FUNCTION: LEGORACERS2 0x4725d0
 void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e)
 {
@@ -732,11 +729,12 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 	dir.m_y = rnd.m_y + dir.m_y;
 	dir.m_z = rnd.m_z + dir.m_z;
 	LaunchDebris(this, dir, 10.0f);
-	FUN_inline_PadSites(); // match-only INLINE-PAD x1 (k=1: 86.51 -> 100)
 	m_host->SetPos(p_pos);
 	m_host->m_pRenderObject->m_pModel = p_model;
-	float radius = m_host->m_pRenderObject->m_pModel->m_radius;
-	m_host->cObject::m_radius = radius;
+	// The radius is read through cModel's header accessor: that inline site is what son84's INLINE-PAD (k=1) stood
+	// for (op116: one more top-level site after LaunchDebris halves its inline share, so SetVelocity's
+	// Vector::operator*=(float) stays a call, as in the original).
+	m_host->cObject::m_radius = m_host->m_pRenderObject->m_pModel->GetRadius();
 	ToggleDebrisObject(1);
 	for (int i = 0; i < 110; i++) {
 		m_nodes[i] = 0;
