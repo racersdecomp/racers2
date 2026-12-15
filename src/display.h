@@ -770,9 +770,7 @@ public:
 	char m_unk0x24588[0x24598 - 0x24588];         // 0x24588
 	int m_unk0x24598;                             // 0x24598
 	int m_unk0x2459c;                             // 0x2459c
-	char m_unk0x245a0[0x245b0 - 0x245a0];         // 0x245a0
-	float m_clearColour[4];                       // 0x245b0 r, g, b, a (0..1)
-	char m_unk0x245c0[0x245e4 - 0x245c0];         // 0x245c0
+	D3DMATERIAL8 m_material;                       // 0x245a0 (Diffuse 0x245a0, Ambient 0x245b0 = the clear colour, ... Power 0x245e0)
 	int m_unk0x245e4;                             // 0x245e4
 	cUnk0x245e8 m_unk0x245e8;                     // 0x245e8
 	cMaterialList m_materialList;                 // 0x25148

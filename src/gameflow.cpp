@@ -13,6 +13,7 @@
 #include "cheatinput.h"
 #include "carbuilderscreen.h"
 #include "gameflow.h"
+#include "textbox.h"
 #include "aisupervisor.h"
 #include "checkpoint.h"
 #include "fontset.h"
@@ -1282,8 +1283,8 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 				break;
 			}
 
-			characters->GetCharacterInfo(g_unk0x543734[index].m_name, *pc);
-			int model = g_unk0x543734[index].m_model;
+			characters->GetCharacterInfo((char*) g_textBoxSpeakers[index].m_name, *pc);
+			int model = g_textBoxSpeakers[index].m_unk0x10;
 			*pm = model;
 			if (model == -2) {
 				*pm = i % count + base;
@@ -1296,7 +1297,7 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 	}
 
 	sCharacterInfo color;
-	characters->GetCharacterInfo(g_unk0x543734[5].m_name, color);
+	characters->GetCharacterInfo((char*) g_textBoxSpeakers[5].m_name, color);
 	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 		if (gpRaceData->m_racerData[i].m_controlType == 1) {
 			p_characters[i] = color;
@@ -1649,7 +1650,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	progress->Update(1);
 	gpRenderer->SetLoadingState(1);
 	m_pCamera->SetCameraActive();
-	cSoundInterface::GetSoundSystem(1)->ListenerAdd((String24*) ((char*) m_pCamera + 0x10), m_pCamera);
+	cSoundInterface::GetSoundSystem(1)->ListenerAdd(&m_pCamera->m_name, m_pCamera);
 	cSoundInterface::GetSoundSystem(1)->MasterSetReverb(0.0f, 0.0f);
 	if (gTheGameManager.m_pReverbAreaManager) {
 		gTheGameManager.m_pReverbAreaManager->Reset();

@@ -2,6 +2,7 @@
 #include "maths.h"
 #include "gamestatics.h"
 #include "eventlist.h"
+#include "posobject.h"
 
 #include "app.h"
 #include "file.h"
@@ -249,7 +250,7 @@ void cEventList::KeywordActor()
 			desc.m_actor = &m_actors[actor];
 			cObject* obj = GetObject(1);
 			if (obj) {
-				desc.m_pos = (Vector*) ((char*) obj + 0x58);
+				desc.m_pos = &((cPositionalObj*) obj)->m_pos;
 			}
 			else {
 				desc.m_pos = 0;

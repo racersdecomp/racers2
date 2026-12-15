@@ -40,15 +40,7 @@ struct sGfTable570e08 {
 };
 
 // The character table at 0x543734 (name, model, ...) and the model choice tables.
-struct sGfCharacter {
-	char* m_name;
-	int m_model;
-	int m_unk0x08[3];
-};
 struct sTextBoxSpeaker;
-// 0x543734 is +0x0c of the speaker table at 0x543728 (textbox.h g_textBoxSpeakers, 0x14-byte entries): each
-// character entry is a speaker's name and voice set followed by the next speaker's ids.
-#define g_unk0x543734 ((sGfCharacter*) ((char*) g_textBoxSpeakers + 0xc))
 extern int NumCarsPerWorld[5];
 extern int FirstCarsPerWorld[5];
 extern int NumUnlockableCars; // gameflow.cpp, 0x53ee64
