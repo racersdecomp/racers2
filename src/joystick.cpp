@@ -131,7 +131,7 @@ LPCDIEFFECT FUN_004ec820(int p_type, float p_x, float p_y)
 	static char s_buf[0x44];
 	static char* s_eff = s_buf;
 	static int s_init = 1;
-	static LONG* s_mag = (LONG*) (s_eff + 0x38);
+	static LONG* s_mag = (LONG*) ((DIEFFECT*) s_eff + 1);
 	static LONG* s_dir = s_mag + 1;
 
 	if (p_x < -0.99f) {
@@ -159,7 +159,7 @@ LPCDIEFFECT FUN_004ec820(int p_type, float p_x, float p_y)
 		((DIEFFECT_DX5*) s_eff)->dwTriggerButton = -1;
 		((DIEFFECT_DX5*) s_eff)->dwTriggerRepeatInterval = 0;
 		((DIEFFECT_DX5*) s_eff)->lpEnvelope = NULL;
-		*(DWORD*) ((char*) s_eff + 0x34) = 0; // dwStartDelay
+		((DIEFFECT*) s_eff)->dwStartDelay = 0;
 		((DIEFFECT_DX5*) s_eff)->lpvTypeSpecificParams = s_mag;
 		((DIEFFECT_DX5*) s_eff)->cbTypeSpecificParams = 4;
 		((DIEFFECT_DX5*) s_eff)->rgdwAxes = s_effectAxes;
@@ -187,7 +187,7 @@ LPCDIEFFECT FUN_004eca50(int p_type, float p_coefficient)
 	static char s_buf[0x58];
 	static char* s_eff = s_buf;
 	static int s_init = 1;
-	static LONG* s_cond = (LONG*) (s_eff + 0x38);
+	static LONG* s_cond = (LONG*) ((DIEFFECT*) s_eff + 1);
 	static LONG* s_dir = s_cond + 6;
 
 	if (s_init) {
@@ -205,7 +205,7 @@ LPCDIEFFECT FUN_004eca50(int p_type, float p_coefficient)
 		((DIEFFECT_DX5*) s_eff)->rgdwAxes = s_effectAxes;
 		((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
 		((DIEFFECT_DX5*) s_eff)->lpEnvelope = NULL;
-		*(DWORD*) ((char*) s_eff + 0x34) = 0; // dwStartDelay
+		((DIEFFECT*) s_eff)->dwStartDelay = 0;
 		((DIEFFECT_DX5*) s_eff)->lpvTypeSpecificParams = s_cond;
 		((DIEFFECT_DX5*) s_eff)->cbTypeSpecificParams = 0x18;
 		s_cond[0] = 0;
@@ -227,7 +227,7 @@ LPCDIEFFECT FUN_004ecbe0(int p_type, float p_coefficient)
 	static char s_buf[0x58];
 	static char* s_eff = s_buf;
 	static int s_init = 1;
-	static LONG* s_cond = (LONG*) (s_eff + 0x38);
+	static LONG* s_cond = (LONG*) ((DIEFFECT*) s_eff + 1);
 	static LONG* s_dir = s_cond + 6;
 
 	if (s_init) {
@@ -245,7 +245,7 @@ LPCDIEFFECT FUN_004ecbe0(int p_type, float p_coefficient)
 		((DIEFFECT_DX5*) s_eff)->rgdwAxes = s_effectAxes;
 		((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
 		((DIEFFECT_DX5*) s_eff)->lpEnvelope = NULL;
-		*(DWORD*) ((char*) s_eff + 0x34) = 0; // dwStartDelay
+		((DIEFFECT*) s_eff)->dwStartDelay = 0;
 		((DIEFFECT_DX5*) s_eff)->lpvTypeSpecificParams = s_cond;
 		((DIEFFECT_DX5*) s_eff)->cbTypeSpecificParams = 0x18;
 		s_cond[0] = 0;
@@ -267,7 +267,7 @@ LPCDIEFFECT FUN_004ecd70(int p_type, float p_x, float p_y)
 	static char s_buf[0x38 + 4 + 0x14 + 8];
 	static char* s_eff = s_buf;
 	static int s_init = 1;
-	static LONG* s_mag = (LONG*) (s_eff + 0x38);
+	static LONG* s_mag = (LONG*) ((DIEFFECT*) s_eff + 1);
 	static LONG* s_env = s_mag + 1;
 	static LONG* s_dir = s_env + 5;
 
@@ -296,7 +296,7 @@ LPCDIEFFECT FUN_004ecd70(int p_type, float p_x, float p_y)
 		((DIEFFECT_DX5*) s_eff)->dwTriggerButton = -1;
 		((DIEFFECT_DX5*) s_eff)->dwTriggerRepeatInterval = 0;
 		((DIEFFECT_DX5*) s_eff)->lpEnvelope = NULL;
-		*(DWORD*) ((char*) s_eff + 0x34) = 0; // dwStartDelay
+		((DIEFFECT*) s_eff)->dwStartDelay = 0;
 		((DIEFFECT_DX5*) s_eff)->lpvTypeSpecificParams = s_mag;
 		((DIEFFECT_DX5*) s_eff)->cbTypeSpecificParams = 4;
 		((DIEFFECT_DX5*) s_eff)->rgdwAxes = s_effectAxes;
@@ -331,7 +331,7 @@ LPCDIEFFECT FUN_004ed030(int p_type, float p_frequency, float p_magnitude)
 	static char s_buf[0x38 + 0x10 + 0xc];
 	static char* s_eff = s_buf;
 	static int s_init = 1;
-	static LONG* s_per = (LONG*) (s_eff + 0x38);
+	static LONG* s_per = (LONG*) ((DIEFFECT*) s_eff + 1);
 	static LONG* s_dir = s_per + 4;
 
 	if (s_init) {
@@ -349,7 +349,7 @@ LPCDIEFFECT FUN_004ed030(int p_type, float p_frequency, float p_magnitude)
 		((DIEFFECT_DX5*) s_eff)->rgdwAxes = s_effectAxes;
 		((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
 		((DIEFFECT_DX5*) s_eff)->lpEnvelope = NULL;
-		*(DWORD*) ((char*) s_eff + 0x34) = 0; // dwStartDelay
+		((DIEFFECT*) s_eff)->dwStartDelay = 0;
 		((DIEFFECT_DX5*) s_eff)->lpvTypeSpecificParams = s_per;
 		((DIEFFECT_DX5*) s_eff)->cbTypeSpecificParams = 0x10;
 		s_dir[2] = 1;
@@ -382,7 +382,7 @@ LPCDIEFFECT FUN_004ed250(int p_type, float p_frequency, float p_magnitude, float
 	static char s_buf[0x38 + 0x10 + 0x14 + 0xc];
 	static char* s_eff = s_buf;
 	static int s_init = 1;
-	static LONG* s_per = (LONG*) (s_eff + 0x38);
+	static LONG* s_per = (LONG*) ((DIEFFECT*) s_eff + 1);
 	static LONG* s_env = s_per + 4;
 	static LONG* s_dir = s_env + 5;
 
@@ -400,7 +400,7 @@ LPCDIEFFECT FUN_004ed250(int p_type, float p_frequency, float p_magnitude, float
 		((DIEFFECT_DX5*) s_eff)->rglDirection = s_dir;
 		((DIEFFECT_DX5*) s_eff)->rgdwAxes = s_effectAxes;
 		((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
-		*(DWORD*) ((char*) s_eff + 0x34) = 0; // dwStartDelay
+		((DIEFFECT*) s_eff)->dwStartDelay = 0;
 		((DIEFFECT_DX5*) s_eff)->lpEnvelope = NULL;
 		((DIEFFECT_DX5*) s_eff)->lpvTypeSpecificParams = s_per;
 		((DIEFFECT_DX5*) s_eff)->cbTypeSpecificParams = 0x10;
