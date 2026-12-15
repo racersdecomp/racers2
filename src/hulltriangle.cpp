@@ -182,6 +182,14 @@ inline void scColl::FUN_0050bc30(int p_i)
 	m_numC--;
 }
 
+// Drops the edge feature whose contact record is p_rec. UNSURE-NAME (plan_1215 decision 4): PS2 frees the slot inline
+// (MW inlines every layer, no symbol); c2replay --inltrace (op99) proves FreeEdge sits in a nested body here: at the
+// top level of 0x50c410 it gets share 48 >= ... and is expanded, inside this body its budget is below its 79 IL.
+inline void scColl::FreeEdgeCollision(sContact* p_rec)
+{
+	FUN_0050bc30(p_rec - (sContact*) m_recsC);
+}
+
 // PS2 scColl::AddEdgeCollision(const scVertex*, const scVertex*, const scTriangle*) (multidef in scTriangle.cpp =
 // inline): a new edge feature a - b, 0 when the edge is known, an edge of a feature face or the list is full. The
 // sphere test passes no triangle (PS2 0x22ad74: a3 = 0); the box test passes the triangle, which links a known edge.
@@ -527,10 +535,9 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 			// memory home (the dead p_coll slot) and pushes t from it with integer moves.
 			float t = d.Dot(cr);
 			if (AbsBits(t) < 0.0000001f) {
-				// The original calls FreeEdge (0x50bc30) here while inlining the later vertex constructors; rep7/rep8 found no
-				// top-level site / size combination for that (a nested share would). op66 (plan 12-13 decision 3): the
-				// unbacked NESTED-WRAPPER that reproduced it is gone; the cut is listed in tools/expected_drops/op66.tsv.
-				p_coll.FUN_0050bc30(rec - (sContact*) p_coll.m_recsC);
+				// The original calls FreeEdge (0x50bc30) here while inlining the later vertex constructors: refused only in
+				// a nested body (op99 --inltrace: at top level B 323 n 5 share 48 -> 79 IL inlined).
+				p_coll.FreeEdgeCollision(rec);
 				return 0;
 			}
 
