@@ -753,12 +753,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 
 	if (geoTag == 0x304f4547 ||geoTag == 0x314f4547) {
 		file->Read(&m_numGroups, 4, 1);
-		// One load of the count: the numbering loop compares a register, no reload after its stores (score -0.7, kept).
-		int numGroups = m_numGroups;
-		m_groups = new sModelGroup[numGroups];
-		for (i = 0; i < numGroups; i++) {
-			m_groups[i].m_type = (eGeometryDetail) (i + 1);
-		}
+		FUN_inline_AllocGroups(m_numGroups);
 
 		int group;
 		for (group = 0; group < m_numGroups; group++) {
@@ -977,11 +972,7 @@ cModel& cModel::operator=(const cModel& p_other)
 	m_resources.Reset();
 
 	int i;
-	int count = m_numGroups;
-	m_groups = new sModelGroup[count];
-	for (i = 0; i < count; i++) {
-		m_groups[i].m_type = (eGeometryDetail) (i + 1);
-	}
+	FUN_inline_AllocGroups(m_numGroups);
 
 	for (i = 0; i < m_numGroups; i++) {
 		m_groups[i].m_numMeshes = p_other.m_groups[i].m_numMeshes;
@@ -1009,7 +1000,7 @@ cModel& cModel::operator=(const cModel& p_other)
 
 	m_pCollData = 0;
 	m_collDataLen = 0;
-	FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x10 (census k 10..19 at the end: 40.31 -> 100)
+	FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x10 (census k 10..19 at the end: 40.31 -> 100; op90 with FUN_inline_AllocGroups: k 6..13)
 	return *this;
 }
 
