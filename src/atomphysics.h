@@ -24,12 +24,8 @@ struct sInitAtomPhysics {
 	sInitAtomPhysics() {}
 	// FUNCTION: LEGORACERS2 0x404210
 	sInitAtomPhysics(const Vector& p_pos, const Quaternion& p_rot, float p_coF, float p_coR, int p_surfaceIndex)
+		: m_pos(p_pos), m_rot(p_rot), m_coF(p_coF), m_coR(p_coR), m_surfaceIndex(p_surfaceIndex)
 	{
-		m_pos = p_pos;
-		m_rot = p_rot;
-		m_coF = p_coF;
-		m_coR = p_coR;
-		m_surfaceIndex = p_surfaceIndex;
 	}
 
 	Vector m_pos;     // 0x00
