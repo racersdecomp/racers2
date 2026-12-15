@@ -797,7 +797,7 @@ int cLegoCar::UpdateObject(float p_time)
 	SetFeedback(speed);
 	params = m_unk0x1bc;
 	if ((params->m_unk0xd8 & 4) && m_unk0x1d8 != 0 && params->m_unk0xe4.m_type != 100) {
-		((cUnk0x44cb90*) ((char*) params + 0xf8))->FUN_0044cb90();
+		params->m_unk0xf8.FUN_0044cb90();
 		m_unk0x1bc->m_unk0xd8 &= 0xfffffffb;
 	}
 	return changed;
@@ -1143,7 +1143,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	}
 	cMobilePhysics* body = FUN_inline_BodyOf(this);
 	m_unk0x1d8 = count;
-	Matrix* m = ((cMobilePhysics*) ((char*) this + 0x58))->GetMatrix();
+	Matrix* m = ((cMobilePhysics*) ((char*) this + 0x58))->GetMatrix(); // UNSURE-FORM: BodyOf(this)->GetMatrix() 95.05, body->GetMatrix() 95.05, static_cast ref 90.27 vs 95.57 raw (son59)
 	Quaternion target;
 	Vector fwd;
 	float fx = m->m_m[0][2]; // float locals: fld / fstp copies as in the original (S28)
@@ -1184,7 +1184,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			return;
 		}
 		if (state == 0) {
-			(*(int*) ((char*) this + 0x1e0))++;
+			m_unk0x1e0++;
 			from = m_unk0x1f8;
 		}
 		else {
@@ -1302,14 +1302,14 @@ void cLegoCar::DisableCar()
 	GetControl().SetRenderSleep(1);
 	GetControl().SetPhysicsSleep(1);
 	GetControl().SetUpdateSleep(1);
-	cCollisionSystem::DisableCollisions((cCollisionObject*) *(int*) ((char*) this + 0x60));
+	cCollisionSystem::DisableCollisions(FUN_inline_BodyOf(this)->m_pCollObject);
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
 		cLegoWheel* thisWheel = *wheel;
 		thisWheel->GetControl().SetRenderSleep(1);
 		thisWheel->GetControl().SetPhysicsSleep(1);
 		thisWheel->GetControl().SetUpdateSleep(1);
-		cCollisionSystem::DisableCollisions((cCollisionObject*) *(int*) ((char*) thisWheel + 0x60));
+		cCollisionSystem::DisableCollisions(FUN_inline_BodyOf(thisWheel)->m_pCollObject);
 	}
 	StopSounds();
 }
@@ -1320,7 +1320,7 @@ void cLegoCar::EnableCar()
 	GetControl().SetRenderSleep(0);
 	GetControl().SetPhysicsSleep(0);
 	GetControl().SetUpdateSleep(0);
-	cCollisionSystem::EnableCollisions(*(cCollisionObject**) ((char*) this + 0x60));
+	cCollisionSystem::EnableCollisions(FUN_inline_BodyOf(this)->m_pCollObject);
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
 		cLegoWheel* thisWheel = *wheel;
@@ -1329,7 +1329,7 @@ void cLegoCar::EnableCar()
 		}
 		thisWheel->GetControl().SetPhysicsSleep(0);
 		thisWheel->GetControl().SetUpdateSleep(0);
-		cCollisionSystem::EnableCollisions(*(cCollisionObject**) ((char*) thisWheel + 0x60));
+		cCollisionSystem::EnableCollisions(FUN_inline_BodyOf(thisWheel)->m_pCollObject);
 	}
 	cMobilePhysics* body = FUN_inline_BodyOf(this);
 	body->SetRot(*m_unk0x1bc->GetOrientation());
@@ -1755,8 +1755,8 @@ void cCarShellManager::FUN_00445240(cLegoShellBrick** p_bricks, int p_count)
 		Matrix rotMat;
 		rotMat = *p_bricks[i]->FUN_00440070();
 		cLegoShellBrick* brick = p_bricks[i];
-		pCollisionSystem->UpdatePosition(*(cCollisionObject**) ((char*) brick + 0x60), *(const Vector*) brick->GetInitPosition(), rotMat, 1);
-		m_items[i] = *(cCollisionObject**) ((char*) p_bricks[i] + 0x60);
+		pCollisionSystem->UpdatePosition(FUN_inline_BodyOf(brick)->m_pCollObject, *(const Vector*) brick->GetInitPosition(), rotMat, 1);
+		m_items[i] = FUN_inline_BodyOf(p_bricks[i])->m_pCollObject;
 	}
 }
 
@@ -1772,12 +1772,12 @@ void cCarShellManager::InitialiseObject(cLegoCar* p_car)
 	FatalIfInitialised();
 	m_unk0x18 = Vector(-2.0f, 0.0f, -2.0f);
 	m_unk0x24 = Vector(2.0f, 3.0f, 2.0f);
-	m_unk0x08 = *(cCollisionObject**) ((char*) p_car + 0x60);
+	m_unk0x08 = FUN_inline_BodyOf(p_car)->m_pCollObject;
 	m_unk0x0c = *(cCollisionShell**) (*(int*) ((char*) p_car->m_pRenderObject + 8) + 0x40);
 	m_unk0x10 = cCollisionSystem::Add(m_unk0x0c, 0);
 	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x10);
 	cCarBrickManager* sub = p_car->m_unk0x298;
-	FUN_00445240(*(cLegoShellBrick***) ((char*) sub + 0x64), *(int*) ((char*) sub + 0x60));
+	FUN_00445240(sub->m_unk0x64, sub->m_unk0x60);
 	cCollisionSystem::GenerateBoundingBox(m_unk0x14, m_items, m_count, &m_unk0x18, &m_unk0x24);
 	SetShellSize();
 	pCollisionSystem->ChangeShell(m_unk0x08, m_unk0x14);
@@ -1818,7 +1818,7 @@ void cCarShellManager::AttachBrick(int p_index, cLegoShellBrick* p_brick)
 	if (p_index < 0 || p_index > m_count + 1) {
 		Fatal("Bad Brick Index.");
 	}
-	m_items[p_index] = *(cCollisionObject**) ((char*) p_brick + 0x60);
+	m_items[p_index] = FUN_inline_BodyOf(p_brick)->m_pCollObject;
 	Matrix rotMat;
 	Quaternion* rot = p_brick->FUN_00440070();
 	rotMat = *rot;
@@ -2003,7 +2003,7 @@ void cLegoCar::ManageTextureAnimation(int p_enable, cRenderObject* p_model)
 		char* entry = *(char**) (group + 0x10);
 		for (; numEntries > 0; numEntries--, entry += 0x3c) {
 			cMaterial* material = gpRenderer->GetMaterial(*(short*) (entry + 4));
-			if (material && !strcmp((char*) material + 0x4c, tracks)) {
+			if (material && !strcmp(&material->m_animName, tracks)) {
 				if (p_enable == 1) {
 					gTheGameManager.AddToTankTrackAnimator((cRenderObject*) p_model, this ? (cMobilePhysics*) this : 0, *(short*) (entry + 0x20));
 				}
