@@ -177,8 +177,7 @@ void cBonusVortex::InitialiseObject()
 		}
 	}
 
-	cAtomPhysics& body = *this;
-	Vector* pos = body.GetPos();
+	Vector* pos = GetPos();
 	m_pos = *pos;
 	m_pos.m_y = m_pos.m_y - 3.5f;
 	m_scale = c_unk0x530b98;

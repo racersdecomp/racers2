@@ -100,9 +100,8 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, const Vector& p_pos, const Qua
 		pos.m_x += off.m_x;
 		pos.m_y += off.m_y;
 		pos.m_z += off.m_z;
-		cAtomPhysics* base = &(cAtomPhysics&) *brick;
-		base->SetPos(pos);
-		base->SetRot(p_rot);
+		brick->SetPos(pos);
+		brick->SetRot(p_rot);
 		brick->Activate();
 	}
 
@@ -175,13 +174,12 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, const Vector& p_pos, const Qua
 			pos.m_y += off.m_y;
 			pos.m_z += off.m_z;
 			cGeneralStatic* peg = (cGeneralStatic*) m_objs[info->m_type][j];
-			cAtomPhysics* pegBase = &(cAtomPhysics&) *peg;
-			pegBase->SetPos(pos);
+			peg->SetPos(pos);
 			if (j & 1) {
-				pegBase->SetRot(p_rot);
+				peg->SetRot(p_rot);
 			}
 			else {
-				pegBase->SetRot(flipped);
+				peg->SetRot(flipped);
 			}
 			peg->GetControl().SetRenderSleep(0);
 		}
