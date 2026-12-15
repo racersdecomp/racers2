@@ -339,6 +339,18 @@ public:
 		m_groups = new sModelGroup[p_count];
 		m_groups[0].m_type = tGeometryNormalDetail;
 	}
+	// Allocates p_count groups numbered 1..p_count; m_numGroups is not stored (op90). The shared idiom of ReadModel and
+	// operator= (one count load, new[], numbering loop). Both originals refuse the sModelGroup ctor inside an INLINED
+	// vector constructor iterator, which needs the new[] in a nested inline body: flat, operator='s earlier
+	// cBoundingBox iterator (share >= 49) and the later refused ctor (share < 41) contradict for any budget (c2replay
+	// force --inltrace). No PS2 symbol (always inlined; PS2-SILENT). UNSURE-NAME
+	void FUN_inline_AllocGroups(int p_count)
+	{
+		m_groups = new sModelGroup[p_count];
+		for (int i = 0; i < p_count; i++) {
+			m_groups[i].m_type = (eGeometryDetail) (i + 1);
+		}
+	}
 	sModelGroup* GetGroups() { return m_groups; } // op63 (spline.cpp's file-local copy). UNSURE-NAME
 
 	unsigned int m_magic;                // 0x00 "MDL2"
