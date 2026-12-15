@@ -66,14 +66,14 @@ void cModel::Render(cRenderObject& p_inst)
 		index = m_numGroups - 1;
 	}
 
-	sModelGroup* group = &m_groups[index];
+	sModelGroup* group = &GetGroups()[index];
 
 	if (inst->m_unk0xc0) {
 		if (m_pSortedDetail) {
 			group = m_pSortedDetail;
 		}
 
-		cRenderGroup* mesh = group->m_meshes;
+		cRenderGroup* mesh = group->GetRenderGroups();
 		cRenderGroup* end = mesh + group->m_numMeshes;
 		Vector* offset = group->m_pPositions;
 
@@ -91,7 +91,7 @@ void cModel::Render(cRenderObject& p_inst)
 		}
 	}
 	else {
-		cRenderGroup* mesh = group->m_meshes;
+		cRenderGroup* mesh = group->GetRenderGroups();
 		cRenderGroup* end = mesh + group->m_numMeshes;
 
 		for (; mesh < end; mesh++) {
@@ -148,7 +148,7 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 	if (index >= m_numGroups) {
 		index = m_numGroups - 1;
 	}
-	sModelGroup* group = &m_groups[index];
+	sModelGroup* group = &GetGroups()[index];
 	gpRenderer->m_pLastRenderObject = &p_obj;
 
 	gpRenderer->SetWorldMatrix(&p_obj.m_rot, &p_obj.m_pos);
@@ -167,7 +167,7 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 			group = m_pSortedDetail;
 		}
 
-		mesh = group->m_meshes;
+		mesh = group->GetRenderGroups();
 		end = mesh + group->m_numMeshes;
 
 		for (; mesh < end; mesh++) {
@@ -190,7 +190,7 @@ void cModel::RenderDirectly(cRenderObject& p_obj) const
 		}
 	}
 	else {
-		mesh = group->m_meshes;
+		mesh = group->GetRenderGroups();
 		end = mesh + group->m_numMeshes;
 
 		for (; mesh < end; mesh++) {
@@ -356,12 +356,12 @@ cModel::~cModel()
 		m_pRenderSkin = 0;
 	}
 
-	if (m_groups) {
+	if (GetGroups()) {
 		for (int i = m_numGroups - 1; i >= 0; i--) {
-			m_groups[i].Delete();
+			GetGroups()[i].Delete();
 		}
 
-		delete m_groups;
+		delete GetGroups();
 	}
 
 	cRenderer::Instance()->DeletePlatformSpecificGeometry(this);
@@ -635,21 +635,21 @@ inline void cModel::ReadGeometry(cFile* file, int& geoTag, int& streamed, int p_
 	for (group = 0; group < m_numGroups; group++) {
 		int numMeshes;
 		if (geoTag == 0x314f4547) {
-			file->Read(&m_groups[group], 0x14, 1);
-			numMeshes = m_groups[group].m_numMeshes;
-			if (m_groups[group].m_pPositions != 0) {
-				m_groups[group].m_pPositions = new Vector[numMeshes];
-				file->Read(m_groups[group].m_pPositions, numMeshes * 0xc, 1);
+			file->Read(&GetGroups()[group], 0x14, 1);
+			numMeshes = GetGroups()[group].m_numMeshes;
+			if (GetGroups()[group].m_pPositions != 0) {
+				GetGroups()[group].m_pPositions = new Vector[numMeshes];
+				file->Read(GetGroups()[group].m_pPositions, numMeshes * 0xc, 1);
 			}
 		}
 		else {
 			file->Read(&numMeshes, 4, 1);
-			m_groups[group].m_numMeshes = numMeshes;
+			GetGroups()[group].m_numMeshes = numMeshes;
 		}
 
 		cRenderGroup* meshes = new cRenderGroup[numMeshes];
-		m_groups[group].m_meshes = meshes;
-		cRenderGroup* mesh = m_groups[group].m_meshes;
+		GetGroups()[group].m_meshes = meshes;
+		cRenderGroup* mesh = GetGroups()[group].GetRenderGroups();
 		totalMeshes += numMeshes;
 
 		int meshIndex;
@@ -962,11 +962,11 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 			m_pPlatformSpecificGeometry);
 		MyPrintf("  %d detail levels, %d meshes, %d vertices, streamed %d", m_numGroups, totalMeshes, totalVertices, streamed);
 		for (int level = 0; level < m_numGroups; level++) {
-			sModelGroup* detail = &m_groups[level];
+			sModelGroup* detail = &GetGroups()[level];
 			MyPrintf("  detail level %d: type %d, max edge %d, %d meshes", level, detail->m_type, detail->m_maxEdgeLength,
 				detail->m_numMeshes);
 			for (int index = 0; index < detail->m_numMeshes; index++) {
-				cRenderGroup* rg = &detail->m_meshes[index];
+				cRenderGroup* rg = &detail->GetRenderGroups()[index];
 				MyPrintf("    mesh %d: material %d, %d faces, %d layers, %d coord sets, effects %x", index, rg->m_material,
 					rg->m_numFaces, rg->m_layers.m_numEffects, rg->m_layers.m_numCoords, rg->m_layers.m_effects);
 				MyPrintf("      %d vertices, vertex buffer %p, index buffer %p, bump data %p", rg->m_numVertices,
@@ -993,8 +993,8 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 void cModel::FinaliseRenderGroups()
 {
 	for (int i = 0; i < m_numGroups; i++) {
-		cRenderGroup* mesh = m_groups[i].m_meshes;
-		int count = m_groups[i].m_numMeshes;
+		cRenderGroup* mesh = GetGroups()[i].GetRenderGroups();
+		int count = GetGroups()[i].m_numMeshes;
 		for (int j = 0; j < count; j++) {
 			gpRenderer->FinaliseRenderGroup(*mesh);
 			mesh++;
@@ -1136,8 +1136,8 @@ cRenderGroup& cRenderGroup::operator=(const cRenderGroup& p_other)
 void cModel::ReplaceTexture(int p_old, int p_new)
 {
 	for (int i = 0; i < m_numGroups; i++) {
-		int count = m_groups[i].m_numMeshes;
-		cRenderGroup* mesh = m_groups[i].m_meshes;
+		int count = GetGroups()[i].m_numMeshes;
+		cRenderGroup* mesh = GetGroups()[i].GetRenderGroups();
 		for (int j = 0; j < count; j++) {
 			for (int k = mesh->FUN_inline_GetLayers()->m_numEffects - 1; k >= 0; k--) {
 				if (p_old == -1 || mesh->FUN_inline_GetLayers()->m_blends[k].m_textureIndex == p_old) {
