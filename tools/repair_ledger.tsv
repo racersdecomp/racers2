@@ -670,3 +670,5 @@
 0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	94.01%	100	w/op120 2026-12-15	REPAIRED: son88 header shift undone (GetPhysicsObject/SetCollisionObject removed; arbitrary-fit audit)	op120 notes; 0x428650 98.22 -> 99.24 by the same revert
 0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	100	93.02%	w/son95 2026-12-15	bgra.h +1 declaration (cBGRA::FUN_inline_SetRGBA(const cRGBA&)) shifts the hudgraphics G10 count; g10solve --plan bgra.h=+1: FLIP, repair -23 -29 -30 -31 +31 +32	equiv EQUIVALENT 200 trials
 0x4c5bb0	cModel::ProduceShadowInfo	100*	98.77%	w/son95 2026-12-15	same header shift (shadowvolume.cpp, class C tie)	equiv EQUIVALENT 200 trials
+0x4c3540	cFont::Load	100*	99.01%	w/son96 2026-12-15	bgra.h -1 declaration shifts font.cpp G10 count (plan: same code predicted, measured drop)	equiv EQUIVALENT 200 trials
+0x4e2850	cMaterialList::FUN_004e2850	100	95.00%	w/son96 2026-12-15	bgra.h -1 declaration; g10solve --plan bgra.h=-1: FLIP, repair +1 +2 +10 +12 +16 +17	equiv EQUIVALENT 200 trials
