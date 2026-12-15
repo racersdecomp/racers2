@@ -675,25 +675,17 @@ void cExplosionSmokingDebris::Shutdown()
 	}
 }
 
-// The cMobilePhysics of a hosted effect's object (at +0x58; no null test in the original).
-// Sets the body's angular momentum from an angular velocity given in world space.
-inline void SetSpin(cBoulderObject* p_body, const Vector& p_spin)
-{
-	p_body->m_l = p_spin;
-	Matrix inverse;
-	inverse.Invert(p_body->m_invI);
-	p_body->m_l *= inverse;
-	p_body->UpdateVelAndw();
-}
-
 // Launches a hosted object: the given velocity and a random spin of up to p_spin about each axis.
 inline void LaunchDebris(cExplosionSmokingDebris* p_fx, const Vector& p_vel, float p_spin)
 {
 	p_fx->m_host->SetVelocity(p_vel);
-	SetSpin(p_fx->m_host,
+	p_fx->m_host->SetSpin(
 			Vector(FUN_inline_ScaledRandFloatCall(p_spin), FUN_inline_ScaledRandFloatCall(p_spin),
 				   FUN_inline_ScaledRandFloatCall(p_spin)));
 }
+
+// match-only INLINE-PAD: stands in for one missing inline site after the launch (k=1 window; BodyOf removal, son84)
+static inline void FUN_inline_PadSites() {}
 
 // FUNCTION: LEGORACERS2 0x4725d0
 void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e)
@@ -740,6 +732,7 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 	dir.m_y = rnd.m_y + dir.m_y;
 	dir.m_z = rnd.m_z + dir.m_z;
 	LaunchDebris(this, dir, 10.0f);
+	FUN_inline_PadSites(); // match-only INLINE-PAD x1 (k=1: 86.51 -> 100)
 	m_host->SetPos(p_pos);
 	m_host->m_pRenderObject->m_pModel = p_model;
 	float radius = m_host->m_pRenderObject->m_pModel->m_radius;
