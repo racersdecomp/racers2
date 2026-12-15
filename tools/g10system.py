@@ -32,8 +32,9 @@ shift string at index D as if the scanned tree were the current one. Every landi
                                                          the current class back
   python tools/g10solve.py --system --diff [BASE]         the working tree's header edits vs BASE (default integration):
                                                          D measured per function, code compared plain
-  python tools/g10solve.py --system --score               rescore every class (fscore; needs a cmp.sh build and a fresh
-                                                         scan) -> tools/g10_classes.tsv (~5 min)
+  python tools/g10solve.py --system --score               rescore every class (fscore; needs a cmp.sh build and every
+                                                         row placed OK, not STALE; pads = scan shift - p) ->
+                                                         tools/g10_classes.tsv keyed by CODE HASH (op119; ~3 min)
 S SYSTEM (g10r3): every in-class static DATA member declaration also advances the unit's `$S<n>` counter by 1
 (rule D35 / STATIC-MEMBER-SCOUNTER); guard names decide the .bss walk (D10). tools/s10system.py holds that second
 table (tools/s10_scan.tsv); --system prints both, --plan "h=+d/+s" plans both (s = static data members added;
@@ -75,11 +76,11 @@ def runs(ok):
     return ','.join(out) or 'none'
 
 
-def load_scan():
+def load_scan(path=SCAN):
     """-> {(unit, addr): {'name':, 'top': str64, 'after': str64, 'anchor': {pos: (num, sym)}, 'fp':, 'hashes':
     {pos: {hash: class}}, 'origin': {pos: rev}}}"""
     out = {}
-    for ln in open(SCAN):
+    for ln in open(path):
         if ln.startswith('#') or not ln.strip():
             continue
         t = ln.rstrip('\n').split('\t')
@@ -97,15 +98,21 @@ def load_scan():
     return out
 
 
-def load_classes():
-    """-> {(unit, addr, pos): {class: score}}"""
+def load_classes(path=CLASSES):
+    """-> {(unit, addr, pos): {code hash: score}}.
+    op119: keyed by the CODE HASH (7th column), never by the class letter. Letters are re-assigned at every rescan
+    (A = the tree as scanned), so a letter-keyed table scored on an older scan silently swaps scores after a rescan:
+    on 12-15 (scan 1a6afada, scores from 7b75eaab) 0x446790 / 0x4297d0 read inverted against full builds. Rows
+    without a hash (pre-op119 tables) are ignored: their score shows as '?' until `--score` rewrites the table."""
     out = {}
-    if os.path.exists(CLASSES):
-        for ln in open(CLASSES):
+    if os.path.exists(path):
+        for ln in open(path):
             if ln.startswith('#') or not ln.strip():
                 continue
-            u, ad, ps, c, v = ln.rstrip('\n').split('\t')[:5]
-            out.setdefault((u, ad, ps), {})[c] = float(v)
+            t = ln.rstrip('\n').split('\t')
+            if len(t) < 7 or not t[6] or float(t[4]) < 0:
+                continue
+            out.setdefault((t[0], t[1], t[2]), {})[t[6]] = float(t[4])
     return out
 
 
@@ -133,8 +140,9 @@ def fn_rows(scan, cls):
         s = r.get('after') or r.get('top')
         ps = 'after' if r.get('after') else 'top'
         sc = cls.get((u, ad, ps), {})
+        hc = {c: h for h, c in r['hashes'].get(ps, {}).items()}
         rows.append(dict(unit=u, addr=ad, name=r['name'], s=s, pos=ps, top_only=not r.get('after'),
-                         score={c: sc.get(c) for c in s}, anchor=r['anchor'].get(ps), fp=r['fp'].get(ps),
+                         score={c: sc.get(hc.get(c)) for c in s}, anchor=r['anchor'].get(ps), fp=r['fp'].get(ps),
                          hashes=r['hashes'].get(ps, {}), origin=r['origin'].get(ps), p=0, state='UNANCHORED'))
     # gtr1: full-build observations beat fscore (renderstate 0x4e2850: fscore 98.56 for a class that builds 100)
     obs = load_observed()
@@ -408,18 +416,26 @@ def cmd_score(jobs):
     """score one representative shift per class of every function with fscore (pads; measuring only)."""
     import g10predict as g
     scan = load_scan()
-    rows = place(fn_rows(scan, {}), jobs)
-    drift = [r for r in rows if r['state'] != 'OK' or r['p']]
+    # op119: the current tree sits at position p of the scan string (symbols added since the scan); a class first
+    # seen at scan shift d is reached with (d - p) % 64 pads, so a moved tree no longer needs a rescan to score.
+    # Each position string is placed by its own anchor.
+    rows = [dict(unit=u, addr=ad, name=r['name'], pos=ps, anchor=r['anchor'].get(ps), fp=r['fp'].get(ps), p=0,
+                 state='UNANCHORED') for (u, ad), r in sorted(scan.items()) for ps in ('top', 'after') if r.get(ps)]
+    place(rows, jobs)
+    drift = [r for r in rows if r['state'] != 'OK']
     if drift:
-        sys.exit('--score needs the scan to describe the current tree (rows %s are moved / stale): rescan first' %
-                 ', '.join('%s p=%d %s' % (r['addr'], r['p'], r['state']) for r in drift))
-    out = ['# g10system --score: score of each G10 code class (fscore, pads at the scan position). A = tree as scanned.',
-           '# unit\taddr\tpos\tclass\tscore\trepresentative shift']
+        sys.exit('--score needs every scan row placed on the current tree (rows %s are stale / unanchored): rescan '
+                 'first' % ', '.join('%s %s %s' % (r['addr'], r['pos'], r['state']) for r in drift))
+    pl = {(r['unit'], r['addr'], r['pos']): r['p'] for r in rows}
+    out = ['# g10system --score: score of each G10 code class (fscore, pads at the scan position). Key = code hash '
+           '(7th column; letters change at every rescan, op119).',
+           '# unit\taddr\tpos\tclass\tscore\tpads added to the scored tree\tcode hash']
     by = {}
     for (u, ad), r in scan.items():
         for ps in ('top', 'after'):
             if r.get(ps):
-                by.setdefault((u, ps), []).append((ad, r[ps]))
+                by.setdefault((u, ps), []).append((ad, r[ps], pl[(u, ad, ps)],
+                                                   {c: h for h, c in r['hashes'].get(ps, {}).items()}))
     for (u, ps), fl in sorted(by.items()):
         text = g.read(g.src_path(u))
         lines = text.split('\n')
@@ -432,9 +448,9 @@ def cmd_score(jobs):
         else:
             anchor = lines[0]
         reps = {}
-        for ad, s in fl:
-            for d, c in enumerate(s):
-                reps.setdefault((ad, c), d)
+        for ad, s, p, _ in fl:
+            for k in range(64):                      # fewest pads first
+                reps.setdefault((ad, s[(p + k) % 64]), k)
         ks = sorted(set(reps.values()) - {0})
         spec = os.path.join(ROOT, 'build', 'g10system_%s_%s.py' % (u.replace('.cpp', ''), ps))
         os.makedirs(os.path.dirname(spec), exist_ok=True)
@@ -445,7 +461,7 @@ def cmd_score(jobs):
                 new = (anchor + '\n' + pads) if ps == 'after' else (pads + '\n' + anchor)
                 fo.write('    %r: [(%r, %r, 1)],\n' % ('P%d' % k, anchor, new))
             fo.write('}\n')
-        addrs = sorted(set(a for a, s in fl))
+        addrs = sorted(set(f[0] for f in fl))
         cmd = [sys.executable, os.path.join(HERE, 'fscore.py')] + addrs + ['--unit', u, '--variant', spec,
                                                                           '--jobs', str(jobs)]
         r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
@@ -459,12 +475,12 @@ def cmd_score(jobs):
                     base[m.group(2)] = float(m.group(4))
         if not sc and ks:
             print('fscore gave nothing for %s %s: %s' % (u, ps, (r.stdout + r.stderr)[-300:]))
-        for ad, s in fl:
+        for ad, s, p, hc in fl:
             for c in sorted(set(s)):
-                v = base.get(ad) if c == 'A' else sc.get(('P%d' % reps[(ad, c)], ad))
-                if c == 'A' and v is None:
-                    v = 100.0 if any(k[1] == ad for k in sc) or not ks else None
-                out.append('%s\t%s\t%s\t%s\t%s\t%d' % (u, ad, ps, c, '%.2f' % v if v is not None else '-1', reps[(ad, c)]))
+                k = reps[(ad, c)]
+                v = (base.get(ad) or sc.get(('base', ad))) if k == 0 else sc.get(('P%d' % k, ad))
+                out.append('%s\t%s\t%s\t%s\t%s\t%d\t%s' % (u, ad, ps, c, '%.2f' % v if v is not None else '-1', k,
+                                                           hc.get(c, '')))
         print('scored %s %s: %d functions, %d variants' % (u, ps, len(fl), len(ks)), flush=True)
     open(CLASSES, 'w', newline='\n').write('\n'.join(out) + '\n')
     print('wrote %s' % os.path.relpath(CLASSES, ROOT))
@@ -492,6 +508,29 @@ def selftest():
     if len(set(outs)) != 1 or outs[0] != want:
         print('selftest FAIL hash-seed order: %s' % outs)
         fails += 1
+    # op119: scores follow the CODE HASH across a rescan that re-letters the classes. Real case: 0x446790 scored on
+    # scan 7b75eaab (A=34c6c2fdf4 100.00, B=0848b4df2b 99.05); scan 1a6afada re-lettered A=0848b4df2b, B=34c6c2fdf4.
+    # The old letter join printed `now class B 99.05` on a tree whose full build is 100.00 (and A 100 where the
+    # build is 99.05). A pre-op119 table without hashes must give no score at all, never a letter join.
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        scan_p, cls_p, old_p = (os.path.join(td, x) for x in ('scan.tsv', 'classes.tsv', 'old.tsv'))
+        s = 'A' * 5 + 'B' * 59
+        with open(scan_p, 'w') as fo:
+            fo.write('after\tx.cpp\t0xdead0\t2\t%s\t?F@@QAEXXZ\t5:_$E1\tfp\t0+dirty\tA=0848b4df2b,B=34c6c2fdf4\n' % s)
+        with open(cls_p, 'w') as fo:      # scored on the older scan: letters the other way round
+            fo.write('x.cpp\t0xdead0\tafter\tA\t100.00\t0\t34c6c2fdf4\nx.cpp\t0xdead0\tafter\tB\t99.05\t1\t0848b4df2b\n')
+        with open(old_p, 'w') as fo:      # pre-op119 letter-only table
+            fo.write('x.cpp\t0xdead0\tafter\tA\t100.00\t0\nx.cpp\t0xdead0\tafter\tB\t99.05\t1\n')
+        r = fn_rows(load_scan(scan_p), load_classes(cls_p))[0]
+        if (score_of(r, 'A'), score_of(r, 'B')) != (99.05, 100.0):
+            print('selftest FAIL rescan re-lettering: A=%s B=%s (want A=99.05 B=100.00, by hash)' % (
+                score_of(r, 'A'), score_of(r, 'B')))
+            fails += 1
+        r = fn_rows(load_scan(scan_p), load_classes(old_p))[0]
+        if (score_of(r, 'A'), score_of(r, 'B')) != (None, None):
+            print('selftest FAIL letter-only table joined by letter: A=%s B=%s' % (score_of(r, 'A'), score_of(r, 'B')))
+            fails += 1
     print('g10system selftest %s' % ('PASS' if not fails else 'FAIL (%d)' % fails))
     return fails
 
