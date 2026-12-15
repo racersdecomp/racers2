@@ -41,6 +41,17 @@
                                  the mark CUT-AT-ENTRY-COPY FUN_1073df72 tests): log "KMARK line node"; with <line> given,
                                  UNDO the mark for calls on that line (and constant value) = the instruction is no cut point
      KR                          op73: on a caller return address: if the pending K call returns here, eax := forced value
+     F<kind>#<id>:<blk>:<dcost>:<nref>[@r0[-r1]]  op113 PER-RANGE REFERENCE FORCE (put it on PRIO_DIES 0x1072540e,
+                                 PRIO_LIVE 0x10725430 and PRIO_THRU 0x1072545b; esp/ebp are the priority pass's frame:
+                                 ebp = block, [esp+0x24] = w = 2^depth): while the gate is ON (integer class, rounds
+                                 r0..r1), for every range record eax whose symbol ([eax]+4 low byte = kind, [eax]+0x1c =
+                                 number; any split piece of it) is accounted in block <blk>: as if it had <nref> more
+                                 counted references there costing <dcost> in total (2 per variable reference). Referenced
+                                 (DIES / LIVE): block cost [eax+0x18] += dcost before c2 multiplies it by N_b x w.
+                                 Live-through (THRU): [eax+0xc] += esi x (dcost + 1) before c2's `sub [eax+0xc],esi`, i.e.
+                                 the penalty becomes the referenced term. Both: benefit +0x3c += dcost x w, refs +0x24 +=
+                                 nref. N_b of the block is NOT moved (combine with N<blk>:+1 when the range was not
+                                 referenced there: a new value in the block)
      T<hit>                     with L: also print "TREE idx |slot {node: w1..w5 > child}" operand trees (+0 chains)
    A write is logged as "WRITE addr hit target old new". Everything else as the original:
    (copy of cmp4's scratch p/dbg.c). Env DBG_OUT=<file>: log to that file.
@@ -67,7 +78,8 @@ typedef struct { DWORD addr; BYTE orig; int armed; int hits; int maxhits; int nd
                  int na; int ahit[MAXW]; int rcount; int nn; int nblk[MAXW], ndel[MAXW], nr0[MAXW], nr1[MAXW];   /* op71 */
                  int nc; int cln[MAXW], cdel[MAXW], chasv[MAXW], cr0[MAXW], cr1[MAXW]; DWORD cval[MAXW];   /* op72 */
                  int nk; int kln[MAXW], kret[MAXW], khasv[MAXW], kr0[MAXW], kr1[MAXW], ksite[MAXW]; DWORD kval[MAXW]; int kr, kl, km, kmn;
-                 int kmln[MAXW], kmhasv[MAXW]; DWORD kmval[MAXW]; } BP;   /* op73 */
+                 int kmln[MAXW], kmhasv[MAXW]; DWORD kmval[MAXW];   /* op73 */
+                 int nf; int fkind[MAXW], fblk[MAXW], fcost[MAXW], fnref[MAXW], fr0[MAXW], fr1[MAXW]; DWORD fid[MAXW]; } BP;   /* op113 */
 static HANDLE hp;
 #define MAXREC 4000
 static DWORD recs[MAXREC];
@@ -186,6 +198,15 @@ int main(int argc, char** argv) {
                 if (*r == '/') { b->ksite[k2] = (strchr(r, 'p') ? 1 : 0) | (strchr(r, 'c') ? 2 : 0) | (strchr(r, 'g') ? 4 : 0); }
                 b->nk++;
             }
+            else if (t[0] == 'F' && strchr(t, '#') && strchr(t, ':') && b->nf < MAXW) {                     /* op113 */
+                char* r; int k2 = b->nf;
+                b->fkind[k2] = (int) strtol(t + 1, &r, 16); b->fid[k2] = (DWORD) strtoul(r + 1, &r, 16);
+                b->fblk[k2] = (int) strtol(r + 1, &r, 10); b->fcost[k2] = (int) strtol(r + 1, &r, 10);
+                b->fnref[k2] = *r == ':' ? (int) strtol(r + 1, &r, 10) : 0;
+                b->fr0[k2] = 1; b->fr1[k2] = 1000000;
+                if (*r == '@') { b->fr0[k2] = (int) strtol(r + 1, &r, 10); b->fr1[k2] = *r == '-' ? atoi(r + 1) : b->fr0[k2]; }
+                b->nf++;
+            }
             else if (!strcmp(t, "KR")) b->kr = 1;
             else if (!strcmp(t, "KL")) b->kl = 1;
             else if (t[0] == 'K' && t[1] == 'M') {
@@ -276,6 +297,20 @@ int main(int argc, char** argv) {
                             WriteProcessMemory(hp, (void*) (c.Esi + 0x3c), &nb, 4, &n);
                             WriteProcessMemory(hp, (void*) (c.Esi + 0x18), &nc2, 4, &n);
                             printf("WRITE %08lx %d COST line %d round %d const %ld w %lu ben %lx %lx\n", a, b->hits, ln, g_round, (long) val, w, ob, nb);
+                        }
+                    }
+                    if (b->nf && g_gate && !g_cls) {   /* op113 per-range reference force */
+                        DWORD sym = rd(c.Eax), w = rd(c.Esp + 0x24); int kind = (int) (rd(sym + 4) & 0xff); DWORD id = rd(sym + 0x1c);
+                        int blk = (int) (short) (rd(c.Ebp + 0x6c) & 0xffff);
+                        for (k = 0; k < b->nf; k++) if (b->fkind[k] == kind && b->fid[k] == id && b->fblk[k] == blk && g_round >= b->fr0[k] && g_round <= b->fr1[k]) {
+                            DWORD ob = rd(c.Eax + 0x3c), v; int thru = b->addr == 0x1072545b;
+                            if (thru) { DWORD op = rd(c.Eax + 0xc); v = op + c.Esi * (DWORD) (b->fcost[k] + 1);
+                                        WriteProcessMemory(hp, (void*) (c.Eax + 0xc), &v, 4, &n); }
+                            else { v = rd(c.Eax + 0x18) + (DWORD) b->fcost[k]; WriteProcessMemory(hp, (void*) (c.Eax + 0x18), &v, 4, &n); }
+                            v = ob + (DWORD) (b->fcost[k] * (int) w); WriteProcessMemory(hp, (void*) (c.Eax + 0x3c), &v, 4, &n);
+                            v = rd(c.Eax + 0x24) + (DWORD) b->fnref[k]; WriteProcessMemory(hp, (void*) (c.Eax + 0x24), &v, 4, &n);
+                            printf("WRITE %08lx %d REFS k%x#%lx blk %d round %d %s nb_w %lu w %lu cost +%d ben %lx %lx\n", a, b->hits, kind, id, blk, g_round,
+                                   thru ? "thru" : "ref", c.Esi, w, b->fcost[k], ob, ob + (DWORD) (b->fcost[k] * (int) w));
                         }
                     }
                     if (b->nk || b->kl) {   /* op73: FUN_10725751 entry: decide whether this call's return is forced */

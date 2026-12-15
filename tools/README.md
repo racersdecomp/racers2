@@ -197,6 +197,10 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `c2replay.py` - run the VC6 back end (c2.dll) on its own on saved front-end output (`notes/c2replay.md`).
 - `c2replay_blk.py` - instruction / block order of one function at the tail-duplication pass.
 - `c2replay_force.py` - override single decisions of c2's register allocator while it compiles a saved set.
+  - op113: `force --search pick|cursor|assign|global --decisions BASE` = STACKED search: every single decision on top of BASE (greedy next level; baseline = BASE's forced score).
+  - op113: decision `refs k4#f BLK N [COST] [@R0-R1]` = PER-RANGE REFERENCE force: variable k4#f gets N more counted references in block BLK in every priority round (pri += N_b x 2^d x 2N; live-through penalty becomes the referenced term; c2force action F); `--search refs --sym k4#f [--nref 1,2,3] [--blocks ..]` sweeps blocks; `nb BLK D` = op71's N_b force as a decision.
+  - op113: decision `global K R` = LOCAL TEMP -> GLOBAL VALUE: the K-th local-pass definition gets a pre-coloured hint R (c2 takes R if free, no round-robin cursor step); `--search global`; the global colouring pass is not re-run with the extra range.
+  - op113: `--explain [K] --decisions FILE` explains the FORCED run (picks with symbol names k4#f); `force --selftest` checks the op113 forces offline.
 - `c2replay_il.py` - static decoder / editor of the front end's intermediate files (library used by `c2replay.py`).
 - `c2replay_jo.py` - one function's instruction list at EVERY jump-optimiser pass and every cross-jump attempt.
 - `c2replay_mut.py` - single deterministic edits of a saved set of intermediate files, then c2 alone.
