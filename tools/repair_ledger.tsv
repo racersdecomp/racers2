@@ -655,3 +655,4 @@
 0x4e2850	cMaterialList::FUN_004e2850	100	97.16	w/son72 (uncommitted-land)	display.h -2 declarations shifts renderstate.cpp G10 count (g10solve --plan display.h=-2: FLIP E 94.90 -> A 95.19)	same count-sensitive row as header_pads.tsv 0x4e2850; repair belongs to R9 header solve
 0x48f1d0	cWeaponThunderBall::UpdateObject	100	100*	w/son67 2026-12-15	raw +0x58 body casts -> FUN_inline_BodyOf	effective-only difference (equiv EQUIVALENT); repair later
 0x48f1d0	cWeaponThunderBall::UpdateObject	100	effective match only (100%*, no longer exact)	w/son67@fef61a4b 2026-12-15	100*	cWeaponThunderBall::UpdateObject: (char*)this+0x58 -> FUN_inline_BodyOf(this) (SetPos/SetVelocity/body); exact -> effective 100; equiv EQUIVALENT 200 trials
+0x4297d0	cSecondaryManager::StartFrontEnd	100	effective match only (100%*, no longer exact)	w/son72@74582012 2026-12-15	100*	cSecondaryManager::StartFrontEnd: exact -> effective 100 (instruction order only); equiv EQUIVALENT 56 trials
