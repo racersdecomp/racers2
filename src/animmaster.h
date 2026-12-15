@@ -21,6 +21,13 @@ class cSkeleton;
 class cAnimMaster;
 
 // The animated object that owns an animation master (not decompiled; only the fields used here).
+// The head of the animation list file.
+struct sAnimListHead {
+	char m_unk0x00[0x18];
+	int m_numAnims;     // 0x18
+	int m_nameOffset;   // 0x1c offset of the first name
+};
+
 struct sAnimOwner {
 	char m_unk0x00[0x18c];
 	unsigned int m_flags;        // 0x18c bit 0: pose changed, bit 14: snap the bones

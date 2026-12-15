@@ -216,7 +216,7 @@ int cRaceManager::UpdateObject(float p_time)
 				if (state->GetLap() > state->GetNumLaps()) {
 					if ((FUN_inline_Session()->m_serverState >= 7 && FUN_inline_Session()->m_serverState < 10) ||
 						(FUN_inline_Session()->m_clientState >= 9 && FUN_inline_Session()->m_clientState < 12)) {
-						FUN_inline_Session()->NetworkRacerFinished(*(int*) ((char*) racer + 0x5c));
+						FUN_inline_Session()->NetworkRacerFinished(racer->GetPlayerId());
 					}
 					else {
 						gTheGameManager.SetHumanInputRecorded(racer, 0);

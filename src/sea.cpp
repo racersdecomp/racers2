@@ -441,8 +441,8 @@ void cSea::CreateRequiredGrids()
 			unsigned int* list =
 				(unsigned int*) cMemorySystem::GetMemorySys()->GetMemoryHigh(tilesY * tilesX * 4, "Sea level testing");
 			sTerrainFreed* shell = m_unk0x248->m_unk0x4a84;
-			cAtomPhysics* body = (cAtomPhysics*) ((char*) m_unk0x248 + 0x58); // the cAtomPhysics base, without the null test of a conversion
-			float seaTop = top + body->GetPos()->m_y;
+			cAtomPhysics& body = *m_unk0x248; // the cAtomPhysics base, without the null test of a pointer conversion
+			float seaTop = top + body.GetPos()->m_y;
 			sTerrainTile* tile;
 			m_unk0x228 = m_unk0x248->m_scaleY;
 

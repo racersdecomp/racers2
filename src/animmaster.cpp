@@ -108,8 +108,9 @@ void cAnimMaster::SetupAllAnimsInSkeleton()
 		list = (char*) m_animList;
 	}
 
-	m_numAnims = *(int*) (list + 0x18);
-	char* name = list + *(int*) (list + 0x1c);
+	sAnimListHead* head = (sAnimListHead*) list;
+	m_numAnims = head->m_numAnims;
+	char* name = list + head->m_nameOffset;
 	int length = strlen(m_owner->m_animFile);
 	int slash = 0;
 	int i;

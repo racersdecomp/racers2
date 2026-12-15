@@ -196,8 +196,8 @@ int cWavStream::FUN_004f14e0(const char* p_name, int p_loop, IDirectSound* p_ds)
 
 	FUN_005033c0(m_decoder, bytes);
 	FUN_004f1970();
-	m_decoder->m_compressed = (unsigned char*) m_decoder + 0x18;
-	m_decoder->m_decoded = (short*) ((char*) m_decoder + m_blockAlign + 0x18);
+	m_decoder->m_compressed = m_decoder->m_buffer;
+	m_decoder->m_decoded = (short*) (m_decoder->m_buffer + m_blockAlign);
 	int size = m_dataSize;
 	int blocks = size / m_blockAlign;
 	m_unk0xa8 = blocks;

@@ -182,25 +182,26 @@ int cEffectFlameTrails::Update()
 					int j = 0;
 					sRageFlameTrail* last = &m_Trails[m_count - 1];
 					if (m_count > 0) {
-						int* nq = (int*) this + 0x88;
+						sRageFlameTrail** nq = &m_Trails[0].m_prev;
+						sRageFlameTrail* other = m_Trails;
 						do {
-							int* q = nq - 0x88;
-							if ((sRageFlameTrail*) (q + 2) != trail) {
-								if ((sRageFlameTrail*) nq[0] == trail) {
+							if (other != trail) {
+								if (nq[0] == trail) {
 									nq[0] = 0;
-								} else if ((sRageFlameTrail*) nq[0] == last) {
-									nq[0] = (int) trail;
+								} else if (nq[0] == last) {
+									nq[0] = trail;
 								}
 
-								if ((sRageFlameTrail*) nq[1] == trail) {
+								if (nq[1] == trail) {
 									nq[1] = 0;
-								} else if ((sRageFlameTrail*) nq[1] == last) {
-									nq[1] = (int) trail;
+								} else if (nq[1] == last) {
+									nq[1] = trail;
 								}
 							}
 
 							j++;
-							nq += 0x88;
+							other++;
+							nq += sizeof(sRageFlameTrail) / sizeof(*nq);
 						} while (j < m_count);
 					}
 

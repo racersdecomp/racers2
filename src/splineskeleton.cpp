@@ -9,7 +9,7 @@
 
 // FUNCTION: LEGORACERS2 0x4d62b0
 cSplineSkeleton::cSplineSkeleton(sSplineSkeletonDesc* p_desc)
-	: cObject(tGeneralM2, p_desc, 0), m_spline(0), m_target(0), m_unk0x94(0), m_unk0xa0(0), m_unk0xa4(0), m_unk0xa8(0),
+	: cObject(tGeneralM2, (sObjectDesc*) p_desc, 0), m_spline(0), m_target(0), m_unk0x94(0), m_unk0xa0(0), m_unk0xa4(0), m_unk0xa8(0),
 	  m_unk0xac(p_desc->m_unk0x64), m_unk0xb0(p_desc->m_unk0x68), m_unk0xb4(p_desc->m_unk0x6c),
 	  m_unk0xb8(p_desc->m_unk0x70), m_unk0xbc(0)
 {
@@ -21,8 +21,9 @@ cSplineSkeleton::cSplineSkeleton(sSplineSkeletonDesc* p_desc)
 void cSplineSkeleton::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_name = *(String24*) &m_desc->m_placement;
-	m_targetName = *(String24*) ((char*) m_desc + 0x4c);
+	sSplineSkeletonDesc* desc = (sSplineSkeletonDesc*) m_desc;
+	m_name = desc->m_splineName;
+	m_targetName = desc->m_targetName;
 	m_target = 0;
 	m_spline = 0;
 	int same;

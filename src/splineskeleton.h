@@ -24,8 +24,9 @@ class cSkeleton;
 
 // Object description of a cSplineSkeleton: two names (a spline and a target object) overlay the
 // placement, then parameters.
-struct sSplineSkeletonDesc : public sObjectDesc {
-	int m_unk0x60;     // 0x60
+struct sSplineSkeletonDesc : public sInitCObject {
+	String24 m_splineName;   // 0x34
+	String24 m_targetName;   // 0x4c
 	int m_unk0x64;     // 0x64
 	int m_unk0x68;     // 0x68
 	int m_unk0x6c;     // 0x6c

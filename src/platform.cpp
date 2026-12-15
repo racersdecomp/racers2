@@ -80,6 +80,12 @@ void* FUN_004e7b90(unsigned int p_size, unsigned int p_align)
 
 #define NEXTBIT() 	count--; 	bits >>= 1; 	if (!count) { 		count = 32; 		bits = READBITS(); 		src += 4; 	}
 
+// The head of a packed stream with a header.
+struct sPackedHead {
+	char m_unk0x00[0xc];
+	int m_headSize;   // 0x0c size of the data between the head and the packed bits
+};
+
 // LZ decompressor used for GAMEDATA.GTC chunks. Returns the end of the output.
 // FUNCTION: LEGORACERS2 0x4e7bb0
 unsigned char* FUN_004e7bb0(unsigned char* src, unsigned char* dst, int p_hasHeader)
@@ -90,7 +96,7 @@ unsigned char* FUN_004e7bb0(unsigned char* src, unsigned char* dst, int p_hasHea
 	unsigned short len;
 
 	if (p_hasHeader) {
-		src += *(int*) (src + 0xc) + 0x10;
+		src += ((sPackedHead*) src)->m_headSize + 0x10;
 	}
 
 	bits = READBITS();

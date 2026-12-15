@@ -12,6 +12,7 @@ struct sAdpcmState {
 	int m_samplesInBlock;       // 0x0c: samples in the current decoded block
 	unsigned char* m_compressed; // 0x10: compressed block (0x18 bytes into the allocation)
 	short* m_decoded;           // 0x14: decoded samples (follows the compressed block)
+	unsigned char m_buffer[1];  // 0x18: the compressed block, then the decoded samples
 };
 
 // Streams an MS-ADPCM .wav file into a looping DirectSound buffer from a worker thread, 0xb0 bytes.
