@@ -637,3 +637,7 @@
 0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	100	90.80%	w/op92 2026-12-14	G10 count (maths.h D=+14); pad 3->1 not enough, residues need re-solve in R9	g10solve --diff
 0x4e2850	cMaterialList::FUN_004e2850	100	97.59%	w/op92 2026-12-14	G10 count (maths.h D=+14); pad 10->8 not enough, R9	g10solve --diff
 0x446790	cLegoMechRacer::SetupFootsteps	100	100*	w/op92 2026-12-14	header count (D=-11)	g10solve --diff
+0x43eb90	cCarBrickManager::InitialiseObject	100*	67.04%	w/op92@676d743a 2026-12-14	sVec3Ext plain min/max stand-in replaced by the inline Vector::Min / Max; we expand both where the original calls 0x43f1c0 / 0x43f200 (refused in a nesting not identified). 67.04	D39 (inline vs extern never fold) + original 0x4a9880 calls 0x43f200 for a Max refused inline while 0x4a8ed0 expands both: 0x43f200 is an inline copy
+0x43f1c0	sVec3Ext::FUN_0043f1c0	100	not compared (removed / stub)	w/op92@676d743a 2026-12-14	Vector::Min out-of-line copy no longer emitted (only a refusal emits it; legobrick now expands it). Not compared until 0x43eb90 refuses again	same as 0x43eb90
+0x4a9d90	cRenderObject::SetPosition	100	effective match only (100%*, no longer exact)	w/op92@676d743a 2026-12-14	header symbol count (maths.h +2 members = D +14 / -11 in modelinstance.h users): one fadd operand-order tie, 100*. Count-sensitive row, R9	maths.h members needed for 0x4a9880 (83.07 -> 100*); g10solve --diff integration
+0x4a9ff0	cRenderObject::SetOrientation	100	effective match only (100%*, no longer exact)	w/op92@676d743a 2026-12-14	same as 0x4a9d90 (100*)	same
