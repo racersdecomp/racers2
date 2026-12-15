@@ -665,3 +665,4 @@
 0x4725d0	cExplosionSmokingDebris::Initiate	98.05	98.05%	w/son74@4bf8c6cb 2026-12-15	SetSpin takes cBoulderObject* (BodyOf removed): body members addressed as edi+0x10c/0x130 instead of one add edi,0x58 body pointer register	son74 equiv ARTEFACT-garbage only (vcall slot mock); plain-member rule op108
 0x46c360	cWorldRain::Update	97.00	93.12	w/son76	BodyOf -> m_owner-> plain member; row was already below 100	repair after structure
 0x4725d0	cExplosionSmokingDebris::Initiate	98.05	84.55%	w/son80	BodyOf at :749 -> m_host->SetPos; register web edi/ebx and body pointer (add edi,0x58 once) differ; qualified cMobilePhysics::SetPos = 93.87 (son74, non-virtual so not the original call)	cmp.sh
+0x4e2850	cMaterialList::FUN_004e2850	97.16	95.19%	w/son81	R9 pending pad: m_unk0x4fc[] member access shifts G10 tie by -4; renderstate pad 4 -> 10 restores 100 (op110 AM+RS10)	r9_plan_1215 item 1; cmp.sh measured 97.16->95.19, no other row changed

@@ -23,8 +23,6 @@
 // 49; g10predict --scan, reccmp-checked); the real declarations are not identified (R9 header solve).
 extern int g_tempRsPad0, g_tempRsPad1, g_tempRsPad2, g_tempRsPad3;
 
-// The address mode table at cDisplay+0x4fc, indexed by the address flag bits of a texture entry.
-#define DISPLAY_ADDRESS_MODES ((int*) ((char*) &g_display + 0x4fc))
 
 // FUNCTION: LEGORACERS2 0x4e1950
 int FUN_004e1950(int p_value)
@@ -431,8 +429,8 @@ int sRenderPass::FUN_004e2160(cTextureBlends* p_tex)
 					g_display.m_device->SetTexture(stage, g_display.m_textures[texture].m_d3dTextures[1]);
 				}
 
-				g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xd, DISPLAY_ADDRESS_MODES[entry->m_tilingInfo & 5]);
-				g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xe, DISPLAY_ADDRESS_MODES[entry->m_tilingInfo & 10]);
+				g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xd, g_display.m_unk0x4fc[entry->m_tilingInfo & 5]);
+				g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xe, g_display.m_unk0x4fc[entry->m_tilingInfo & 10]);
 				g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xb, texcoord);
 				g_display.FUN_004dfb60(entry, stage);
 			}
