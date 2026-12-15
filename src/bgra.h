@@ -6,6 +6,8 @@
 // by-value cBGRA arguments are pushed as a dword (0x4780b0 -> cGeyserObject::GetParticles, PS2 by value) and
 // copies into inline setters stay in a register (dust puffs, flares, waterfall). One type for the particle colour
 // (the former particlepool.h sColorBGRA, geyser.h sGeyserColor, starfx.h sStarColor ... twins).
+#include "rgba.h"
+
 class cBGRA {
 public:
 	cBGRA() {}
@@ -49,6 +51,15 @@ public:
 		m_green = p_rgba[1];
 		m_blue = p_rgba[2];
 		m_alpha = p_rgba[3];
+	}
+
+	// From a cRGBA (sea description colour; same copy as the byte form).
+	void FUN_inline_SetRGBA(const cRGBA& p_rgba)
+	{
+		m_red = p_rgba.m_r;
+		m_green = p_rgba.m_g;
+		m_blue = p_rgba.m_b;
+		m_alpha = p_rgba.m_a;
 	}
 
 	// Scales all four channels by p_scale / 256.

@@ -3,6 +3,7 @@
 
 #include "objectlist.h"
 #include "bgra.h"
+#include "rgba.h"
 #include "vec2.h"
 #include "objectfactory.h"
 
@@ -33,7 +34,7 @@ struct sSeaDesc : public sInitCObject { // PS2 sInitSea (no PS2 cSea)
 	float m_level;          // 0x14c height of the water
 	float m_depth;          // 0x150 amplitude of the waves, also the depth below the level
 	float m_border;         // 0x154 size of the skirt around the terrain
-	unsigned char m_colour[4]; // 0x158 r, g, b, a
+	cRGBA m_colour;           // 0x158 (PS2 sInitSea cRGBA Colour)
 };
 
 // A point or a size in the xz plane, 8 bytes (CreateRequiredGrids builds them as temporaries and copies
