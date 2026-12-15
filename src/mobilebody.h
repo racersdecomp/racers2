@@ -120,6 +120,15 @@ public:
 		m_p *= m_mass;
 		UpdateVelAndw();
 	}
+	// Angular momentum from an angular velocity given in world space, then the derived velocities.
+	void SetSpin(const Vector& p_spin)
+	{
+		m_l = p_spin;
+		Matrix inverse;
+		inverse.Invert(m_invI);
+		m_l *= inverse;
+		UpdateVelAndw();
+	}
 	int AttachedPreparePhysics();                    // attached body: nothing to do, returns 0 (PS2 name; folded `return 0` 0x473140)
 	int StandardPreparePhysics();                    // collect gravity (and clear forces when fixed); returns 0
 	void FUN_004a6710();                   // sleep test

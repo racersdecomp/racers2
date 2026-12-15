@@ -675,22 +675,11 @@ void cExplosionSmokingDebris::Shutdown()
 	}
 }
 
-// The cMobilePhysics of a hosted effect's object (at +0x58; no null test in the original).
-// Sets the body's angular momentum from an angular velocity given in world space.
-inline void SetSpin(cBoulderObject* p_body, const Vector& p_spin)
-{
-	p_body->m_l = p_spin;
-	Matrix inverse;
-	inverse.Invert(p_body->m_invI);
-	p_body->m_l *= inverse;
-	p_body->UpdateVelAndw();
-}
-
 // Launches a hosted object: the given velocity and a random spin of up to p_spin about each axis.
 inline void LaunchDebris(cExplosionSmokingDebris* p_fx, const Vector& p_vel, float p_spin)
 {
 	p_fx->m_host->SetVelocity(p_vel);
-	SetSpin(p_fx->m_host,
+	p_fx->m_host->SetSpin(
 			Vector(FUN_inline_ScaledRandFloatCall(p_spin), FUN_inline_ScaledRandFloatCall(p_spin),
 				   FUN_inline_ScaledRandFloatCall(p_spin)));
 }
@@ -742,8 +731,10 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 	LaunchDebris(this, dir, 10.0f);
 	m_host->SetPos(p_pos);
 	m_host->m_pRenderObject->m_pModel = p_model;
-	float radius = m_host->m_pRenderObject->m_pModel->m_radius;
-	m_host->cObject::m_radius = radius;
+	// The radius is read through cModel's header accessor: that inline site is what son84's INLINE-PAD (k=1) stood
+	// for (op116: one more top-level site after LaunchDebris halves its inline share, so SetVelocity's
+	// Vector::operator*=(float) stays a call, as in the original).
+	m_host->cObject::m_radius = m_host->m_pRenderObject->m_pModel->GetRadius();
 	ToggleDebrisObject(1);
 	for (int i = 0; i < 110; i++) {
 		m_nodes[i] = 0;
