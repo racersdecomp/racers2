@@ -150,8 +150,7 @@ int cCar::UpdateObject(float p_time)
 	if (m_unk0x1b0 > 0.0f) {
 		float oldSteer = m_steerAngle;
 		float oldAccel = m_engineTorque;
-		cMobilePhysics& body = *FUN_inline_BodyOf(this); // the cMobilePhysics base, without the null check
-		body.ZeroKineticEnergy();
+		ZeroKineticEnergy();
 		if (oldSteer != 0.0f) {
 			changed = 1;
 		}

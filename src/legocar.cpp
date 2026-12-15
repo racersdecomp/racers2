@@ -1019,8 +1019,8 @@ void cLegoCar::SpeedBoost(float p_boost)
 // FUNCTION: LEGORACERS2 0x443830
 void cLegoCar::GetBackWheelPos(Vector* p_out)
 {
-	*p_out = *FUN_inline_BodyOf(m_wheels[2])->GetPos();
-	Vector* wheelPos = FUN_inline_BodyOf(m_wheels[3])->GetPos();
+	*p_out = *m_wheels[2]->GetPos();
+	Vector* wheelPos = m_wheels[3]->GetPos();
 	p_out->m_x = wheelPos->m_x + p_out->m_x;
 	p_out->m_y = wheelPos->m_y + p_out->m_y;
 	p_out->m_z = wheelPos->m_z + p_out->m_z;
@@ -1048,10 +1048,10 @@ void cLegoCar::CalcWheeliePosOffset(Vector& p_out, Quaternion& p_rot)
 	GetBackWheelOffset(&offset);
 	rotMat = p_rot;
 	offset *= rotMat;
-	bodyMat = *(FUN_inline_BodyOf(this)->GetRot());
+	bodyMat = *(GetRot());
 	offset *= bodyMat;
 	GetBackWheelPos(&mid);
-	mid -= *FUN_inline_BodyOf(this)->GetPos();
+	mid -= *GetPos();
 	mid -= offset;
 	p_out += mid;
 }
@@ -1483,7 +1483,7 @@ void cLegoCar::ZeroKineticEnergy()
 	cCar::ZeroKineticEnergy();
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
-		FUN_inline_BodyOf(*wheel)->ZeroKineticEnergy();
+		(*wheel)->ZeroKineticEnergy();
 	}
 	m_unk0x1f4 = 0;
 }
@@ -1753,8 +1753,8 @@ void cCarShellManager::FUN_00445240(cLegoShellBrick** p_bricks, int p_count)
 		Matrix rotMat;
 		rotMat = *p_bricks[i]->FUN_00440070();
 		cLegoShellBrick* brick = p_bricks[i];
-		pCollisionSystem->UpdatePosition(FUN_inline_BodyOf(brick)->m_pCollObject, *(const Vector*) brick->GetInitPosition(), rotMat, 1);
-		m_items[i] = FUN_inline_BodyOf(p_bricks[i])->m_pCollObject;
+		pCollisionSystem->UpdatePosition(brick->m_pCollObject, *(const Vector*) brick->GetInitPosition(), rotMat, 1);
+		m_items[i] = p_bricks[i]->m_pCollObject;
 	}
 }
 
@@ -1770,7 +1770,7 @@ void cCarShellManager::InitialiseObject(cLegoCar* p_car)
 	FatalIfInitialised();
 	m_unk0x18 = Vector(-2.0f, 0.0f, -2.0f);
 	m_unk0x24 = Vector(2.0f, 3.0f, 2.0f);
-	m_unk0x08 = FUN_inline_BodyOf(p_car)->m_pCollObject;
+	m_unk0x08 = p_car->m_pCollObject;
 	m_unk0x0c = *(cCollisionShell**) (*(int*) ((char*) p_car->m_pRenderObject + 8) + 0x40);
 	m_unk0x10 = cCollisionSystem::Add(m_unk0x0c, 0);
 	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x10);
@@ -1816,7 +1816,7 @@ void cCarShellManager::AttachBrick(int p_index, cLegoShellBrick* p_brick)
 	if (p_index < 0 || p_index > m_count + 1) {
 		Fatal("Bad Brick Index.");
 	}
-	m_items[p_index] = FUN_inline_BodyOf(p_brick)->m_pCollObject;
+	m_items[p_index] = p_brick->m_pCollObject;
 	Matrix rotMat;
 	Quaternion* rot = p_brick->FUN_00440070();
 	rotMat = *rot;

@@ -616,8 +616,8 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			rot *= BrickRots.m_q[m_initPosition->m_rot];
 		}
 		if (m_unk0x1b0 & 1) {
-			FUN_inline_BodyOf(this)->SetPos(pos);
-			FUN_inline_BodyOf(this)->SetRot(rot);
+			SetPos(pos);
+			SetRot(rot);
 			return 1;
 		}
 
@@ -641,8 +641,8 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		pos.m_z = pz + offset.m_z;
 		spin *= rot;
 		rot = spin;
-		FUN_inline_BodyOf(this)->SetPos(pos);
-		FUN_inline_BodyOf(this)->SetRot(rot);
+		SetPos(pos);
+		SetRot(rot);
 		gTheGameManager.m_pEffectsManager->m_pFXSparkles->StartSparkle(pos);
 	}
 end:
