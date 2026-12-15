@@ -123,24 +123,6 @@ cCarBrickManager::cCarBrickManager(sInitCarBrickManager* p_desc)
 {
 }
 
-// The smallest and largest corner coordinates of a box (the loop of cBoundingBox::CalculateCircular). UNSURE-NAME: no
-// PS2 symbol (MW inlines it). op93: InitialiseBody's share leaves it a budget of 66 (c2 --inltrace), so Vector::Min / Max
-// are refused inside it and called (0x43f1c0 / 0x43f200), as in the original. CalculateCircular does not use it (0x4a9880
-// expands its Min).
-static inline void GetExtents(const cBoundingBox& p_box, Vector& p_min, Vector& p_max)
-{
-	p_min.m_x = 2147483648.0f;
-	p_min.m_y = 2147483648.0f;
-	p_min.m_z = 2147483648.0f;
-	p_max.m_x = -2147483648.0f;
-	p_max.m_y = -2147483648.0f;
-	p_max.m_z = -2147483648.0f;
-	for (int i = 0; i < 8; i++) {
-		p_min.Min(p_box.m_corners[i]);
-		p_max.Max(p_box.m_corners[i]);
-	}
-}
-
 // The car body (the last layout entry): the shell model goes on the car, with the fly shadow for the hover / surfer
 // chassis, and the shadow is sized from the model's box.
 inline void cCarBrickManager::InitialiseBody(sBrickEntry* p_entry, cLegoUniqueBlocks* p_unique)
@@ -176,7 +158,7 @@ inline void cCarBrickManager::InitialiseBody(sBrickEntry* p_entry, cLegoUniqueBl
 
 	Vector lo;
 	Vector hi;
-	GetExtents(*model->m_bounds, lo, hi);
+	model->m_bounds->GetExtents(lo, hi);
 	float width = hi.m_x - lo.m_x;
 	float depth = hi.m_z - lo.m_z;
 	if (width < 2.0f) {
@@ -257,8 +239,8 @@ void cCarBrickManager::InitialiseObject()
 	m_unk0x74 = 0;
 }
 
-// 0x43f1c0 / 0x43f200: out-of-line copies of the inline Vector::Min / Vector::Max (maths.h), refused inside GetExtents
-// inside InitialiseBody (op93).
+// 0x43f1c0 / 0x43f200: out-of-line copies of the inline Vector::Min / Vector::Max (maths.h), refused inside
+// cBoundingBox::GetExtents (model.h) inside InitialiseBody (op93).
 
 // 0x43f240 is the empty destructor registered for DefaultBrick of 0x43eb90 (compiler-generated).
 

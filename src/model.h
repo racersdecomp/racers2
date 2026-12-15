@@ -49,6 +49,21 @@ struct cBoundingBox {
 	float GetRadius() const { return m_radius; }
 	int IsCircular() const { return m_unk0x60; } // PS2 cBoundingBox::Circular
 	inline void SetFromBox(const Vector& p_min, const Vector& p_max, const Matrix& p_matrix, const Vector& p_translation); // model.cpp (op64 UNSURE-NAME)
+	// The smallest and largest corner coordinates of the box (the loop of CalculateCircular; also used by
+	// cCarBrickManager::InitialiseBody). One definition for both sites. UNSURE-NAME: no PS2 symbol (MW inlines it).
+	void GetExtents(Vector& p_min, Vector& p_max) const  // HELPER-FIT
+	{
+		p_min.m_x = 2147483648.0f;
+		p_min.m_y = 2147483648.0f;
+		p_min.m_z = 2147483648.0f;
+		p_max.m_x = -2147483648.0f;
+		p_max.m_y = -2147483648.0f;
+		p_max.m_z = -2147483648.0f;
+		for (int i = 0; i < 8; i++) {
+			p_min.Min(m_corners[i]);
+			p_max.Max(m_corners[i]);
+		}
+	}
 	// FUNCTION: LEGORACERS2 0x4a8ed0
 	void CalculateCircular()
 	{
@@ -56,17 +71,7 @@ struct cBoundingBox {
 
 		Vector min;
 		Vector max;
-		min.m_x = 2147483648.0f;
-		min.m_y = 2147483648.0f;
-		min.m_z = 2147483648.0f;
-		max.m_x = -2147483648.0f;
-		max.m_y = -2147483648.0f;
-		max.m_z = -2147483648.0f;
-
-		for (int i = 0; i < 8; i++) {
-			min.Min(m_corners[i]);
-			max.Max(m_corners[i]);
-		}
+		GetExtents(min, max);
 
 		float dx = max.m_x - min.m_x;
 		float dz = max.m_z - min.m_z;
