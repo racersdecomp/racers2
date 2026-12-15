@@ -69,13 +69,13 @@ void cWeaponPickup::InitialiseObject()
 		m_sound->SetPitch(1.0f);
 		m_sound->SetFlags(0x80);
 		m_sound->StopSound();
-		Vector* p = ((cAtomPhysics*) ((char*) this + 0x58))->GetPos();
+		Vector* p = GetPos();
 		Vector pos;
 		pos.m_x = p->m_x;
 		pos.m_y = p->m_y;
 		pos.m_z = p->m_z;
 		pos.m_y = pos.m_y + 0.5f;
-		((cAtomPhysics*) ((char*) this + 0x58))->SetPos(pos);
+		SetPos(pos);
 	}
 
 	cGeneralStatic::InitialiseObject();
@@ -83,7 +83,7 @@ void cWeaponPickup::InitialiseObject()
 	gTheGameManager.m_pWeaponsManager->RegisterPickup(this);
 	GetControl().SetAIData(2);
 	m_child->InitialiseObject();
-	cCollisionSystem::DisableCollisions((cCollisionObject*) *(int*) ((char*) m_child + 0x60));
+	cCollisionSystem::DisableCollisions(FUN_inline_BodyOf(m_child)->m_pCollObject);
 	m_unk0xbc = zero;
 	m_unk0xc4 = (float) zero;
 	m_unk0xc8 = (float) zero;
@@ -211,7 +211,7 @@ int cWeaponPickup::PreventCollisionImpulse(sContact* p_contact)
 // FUNCTION: LEGORACERS2 0x4898a0
 void cWeaponPickup::UpdateFloatingBrick(float p_dt)
 {
-	Vector pos = *((cAtomPhysics*) ((char*) this + 0x58))->GetPos();
+	Vector pos = *GetPos();
 	float t = p_dt + m_unk0xc8;
 	m_unk0xc8 = t;
 	p_dt = p_dt + m_unk0xc4;
