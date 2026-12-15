@@ -625,3 +625,6 @@
 0x4fcba0	cLightningThread::UpdateBezier	100	99.48	w/op90 2026-12-14	model.h +1 (AllocGroups): one global data address shifts (bss/const placement), R9	notes/workers/op90.md
 0x4fed90	cSea::CreateRequiredGrids	100	99.88	w/op90 2026-12-14	model.h +1 (AllocGroups): one global data address shifts (bss/const placement), R9	notes/workers/op90.md
 0x4708c0	cEffectDustPuffs::UpdateParticle	100	100 (data LAYOUT)	w/op90 2026-12-14	model.h +1 (AllocGroups): static order shift, datacheck waiver	notes/workers/op90.md
+0x4e0db0	cDisplay::RenderPolygon	100	99.87%	w/op90@cc3d24f5 2026-12-14	G10 symbol count: model.h +1 declaration (FUN_inline_AllocGroups); one global data address shifts (bss/const placement, header-count class), repaired in R9	same helper (operator= exact)
+0x4fcba0	cLightningThread::UpdateBezier	100	99.48%	w/op90@cc3d24f5 2026-12-14	G10 symbol count: model.h +1 declaration (FUN_inline_AllocGroups); one global data address shifts (bss/const placement, header-count class), repaired in R9	same helper
+0x4fed90	cSea::CreateRequiredGrids	100	99.88%	w/op90@cc3d24f5 2026-12-14	G10 symbol count: model.h +1 declaration (FUN_inline_AllocGroups); one global data address shifts (bss/const placement, header-count class), repaired in R9	same helper
