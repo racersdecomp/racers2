@@ -136,8 +136,6 @@ public:
 
 	// PS2 cAtomPhysics::pCollObject (cCollisionObject*); inline everywhere on PS2, so the accessor name is ours
 	cCollisionObject* GetCollisionObject() { return m_pCollObject; }
-	// UNSURE-NAME: setter twin of GetCollisionObject (PS2-silent); two real sites in cTerrain2::InitialiseObject (son88)
-	void SetCollisionObject(cCollisionObject* p_obj) { m_pCollObject = p_obj; }
 	// PS2 cAtomPhysics inline accessors (multidef in Terrain Generic.cpp): forward to the virtuals.
 	Vector* GetPosition() { return GetPos(); }
 	Quaternion* GetQuaternion() { return GetRot(); }

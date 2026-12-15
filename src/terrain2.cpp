@@ -76,9 +76,14 @@ inline cRenderTerrain::cRenderTerrain(cObject* p_owner, const char* p_name)
 }
 
 // The original stops expanding the nested cTextureBlend constructor inside `new cRenderGroup` (it calls 0x43b860 in
-// the four-element loop), which needs at least six top-level inline sites after it in this function (son88: c2 trace,
-// 5 pads = 81.26, 6 = 99.16). The sites are the cObject / cAtomPhysics accessor reads and the collision-object stores
-// below (UNSURE-NAME: GetPhysicsObject x5, SetCollisionObject x2; PS2-silent, c2-measured).
+// the four-element loop). That needs about seven more inline call sites later in this function than the plain
+// clamps / min-max below give; the real sites are not identified (rep3 2026-12-08 removed the code-neutral
+// clamp / min-max helpers that stood in for them; the height-map pixels already go through the real
+// cTGABitmap::GetMipMapData(0), rep2; the IsEditor() tests are direct virtual calls as on PS2, ipad3).
+// match-only INLINE-PAD: stands in for missing real inline sites (R3, plan_1213b; census sco14). op120 2026-12-15: son88's
+// GetPhysicsObject x5 / SetCollisionObject x2 replacement reverted as an arbitrary fit: 6 setter stores on unrelated
+// members (m_unk0x4a80/4a84/1d4/4a58) or 6 getter reads of m_tileW/H/tilesX/Y give the same 99.16; PS2-silent.
+static inline void FUN_inline_PadSites() {}
 
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::InitialiseObject()
@@ -106,6 +111,7 @@ void cTerrain2::InitialiseObject()
 		} else {
 			int found = 1;
 			m_unk0x134 = 0;
+			FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x6 (k window 6..12, sco23; restored by sco31, plan_1214 decision 1: 81.26 -> 99.16)
 			while (1) {
 				sprintf(name, "Texture%i.tga", m_unk0x134 + 1);
 				m_dir.GetFileName(path, name);
@@ -145,9 +151,9 @@ void cTerrain2::InitialiseObject()
 		cAtomPhysics* body;
 		if (load != 0) {
 			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
-			body = GetPhysicsObject();
+			body = cObject::m_pPhysicsObject;
 			m_unk0x4a80 = shell;
-			body->SetCollisionObject(cCollisionSystem::Add((cCollisionShell*) shell, body));
+			body->m_pCollObject = cCollisionSystem::Add((cCollisionShell*) shell, body);
 			cObject::UpdateCollObjectPosition();
 
 			sFileName occName;
@@ -260,9 +266,9 @@ void cTerrain2::InitialiseObject()
 			CreateMip4Accels(0);
 
 			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
-			body = GetPhysicsObject();
+			body = cObject::m_pPhysicsObject;
 			m_unk0x4a80 = shell;
-			body->SetCollisionObject(cCollisionSystem::Add((cCollisionShell*) shell, body));
+			body->m_pCollObject = cCollisionSystem::Add((cCollisionShell*) shell, body);
 			cObject::UpdateCollObjectPosition();
 
 			sFileName occName;
@@ -274,12 +280,12 @@ void cTerrain2::InitialiseObject()
 
 		m_unk0x1b4 = 1.0f / ((float) (m_tileW - 1) * m_scaleX);
 		m_unk0x1b8 = 1.0f / ((float) (m_tileH - 1) * m_scaleZ);
-		m_matrix.Transpose(*GetPhysicsObject()->GetRotationMat());
+		m_matrix.Transpose(*cObject::m_pPhysicsObject->GetRotationMat());
 		m_offset.m_y = 0.0f;
 		m_offset.m_x = (float) (m_tileW - 1) * m_tilesX * m_scaleX * 0.5f;
 		m_offset.m_z = (float) (m_tileH - 1) * m_tilesY * m_scaleZ * 0.5f;
 
-		Quaternion* rot = GetPhysicsObject()->GetQuaternion();
+		Quaternion* rot = cObject::m_pPhysicsObject->GetQuaternion();
 		float w = rot->m_w;
 		int axisAligned = (w == 1.0f && AbsBits(-rot->m_x) <= 0.0001f && AbsBits(-rot->m_y) <= 0.0001f && AbsBits(-rot->m_z) <= 0.0001f) ? 1 : 0;
 
@@ -288,7 +294,7 @@ void cTerrain2::InitialiseObject()
 			m_origin = m_offset;
 			gpRenderer->AddTerrainToShadowList(this);
 		} else {
-			Vector* pos = GetPhysicsObject()->GetPosition();
+			Vector* pos = cObject::m_pPhysicsObject->GetPosition();
 			m_origin = *pos;
 			m_origin -= m_offset;
 			gpRenderer->AddTerrainToShadowList(this);

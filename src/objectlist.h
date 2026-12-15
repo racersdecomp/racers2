@@ -125,8 +125,6 @@ public:
 	cOcclusionLink m_occlusion; // 0x4c PS2 OcclusionData
 	float m_radius;           // 0x50
 	cAtomPhysics* m_pPhysicsObject;       // 0x54
-	// UNSURE-NAME: PS2-silent accessor; one real inline site per read in cTerrain2::InitialiseObject (INLINE-PAD x6 replacement, son88)
-	cAtomPhysics* GetPhysicsObject() { return m_pPhysicsObject; }
 };
 
 // "Main Object List" manager. The list itself lives in globals; the instance only has a flag.
