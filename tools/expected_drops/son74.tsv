@@ -1,0 +1,2 @@
+# address	old	mechanism	evidence of correctness
+0x4725d0	100	SetSpin takes cBoulderObject* (BodyOf removed): body base now addressed as edi+0x10c/0x130 instead of one add edi,0x58 register; 98.05	son74 equiv
