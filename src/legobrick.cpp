@@ -117,9 +117,16 @@ void cDetachedBricksManager::FUN_0043eb10(cLegoCarBrick* p_brick)
 	}
 }
 
+// The description of the car's brick manager (legocar.cpp sInitCarBrickManager, 0x3c bytes): the reader's view.
+struct sInitCarBrickManager {
+	sInitCObject m_head; // 0x00
+	int m_layout;        // 0x34 the car's brick layout (sBrickList*)
+	cLegoCar* m_car;     // 0x38
+};
+
 // FUNCTION: LEGORACERS2 0x43eb40
 cCarBrickManager::cCarBrickManager(sInitCarBrickManager* p_desc)
-	: cObject(tGeneralP1, (sObjectDesc*) p_desc, 0), m_unk0x58(*(cLegoCar**) ((char*) p_desc + 0x38)), m_unk0x5c(*(sBrickList**) ((char*) p_desc + 0x34)), m_unk0x68(0), m_unk0x6c(0)
+	: cObject(tGeneralP1, (sObjectDesc*) p_desc, 0), m_unk0x58(p_desc->m_car), m_unk0x5c((sBrickList*) p_desc->m_layout), m_unk0x68(0), m_unk0x6c(0)
 {
 }
 
@@ -260,7 +267,7 @@ void cCarBrickManager::ShutDownObject()
 			if (gpRenderer->UsesShadowVolumes() == 1) {
 				model->SetShadowable(0, 0, 1);
 			}
-			cCollisionObject* handle = *(cCollisionObject**) ((char*) brick->cObject::m_pPhysicsObject + 8);
+			cCollisionObject* handle = brick->cObject::m_pPhysicsObject->m_pCollObject;
 			if (handle) {
 				cCollisionSystem::Delete(handle);
 			}
@@ -283,7 +290,7 @@ void cCarBrickManager::ShutDownObject()
 			int offset = last * 0x14;
 			int remaining = last + 1;
 			do {
-				sBrickEntry* entry = (sBrickEntry*) ((char*) m_unk0x5c + offset + 0x24);
+				sBrickEntry* entry = (sBrickEntry*) ((char*) m_unk0x5c->m_entries + offset);
 				if (entry == &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
 					unsigned int brickId = entry->m_brickId;
 					cModel* model = unique->GetUniqueModel(brickId, 0);
@@ -385,8 +392,8 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	brick->m_unk0x1b0 = (brick->m_unk0x1b0 & ~1) | 4;
 	brick->m_unk0x1b4 = 0.0f;
 	cCollisionSystem::EnableCollisions(brick->GetCollisionObject());
-	void* p = m_unk0x58->m_unk0x1bc;
-	int t = *(int*) ((char*) p + 0x60);
+	cLegoRacer* p = m_unk0x58->m_unk0x1bc;
+	int t = p->m_unk0x60;
 	brick->m_physicsGroup = t + 2;
 	Vector v;
 	float rx = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();
@@ -409,7 +416,7 @@ void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 	cLegoCarBrick* brick = m_unk0x64[p_index];
 	gDetachedBricksManager.FUN_0043eb10(brick);
 	cCollisionSystem::DisableCollisions((cCollisionObject*) brick->GetCollisionObject());
-	brick->m_physicsGroup = *(int*) ((char*) m_unk0x58->m_unk0x1bc + 0x60);
+	brick->m_physicsGroup = m_unk0x58->m_unk0x1bc->m_unk0x60;
 	ClearBrickDone(brick->m_unk0x1b0);
 	brick->GetControl().SetPhysicsSleep(0);
 	brick->GetControl().SetRenderSleep(0);
@@ -540,7 +547,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			GetControl().SetRenderSleep(1);
 			GetControl().SetUpdateSleep(1);
 			SetFading(1);
-			*((char*) cObject::m_pPhysicsObject + 0xa0) = 0;
+			((cMobilePhysics*) cObject::m_pPhysicsObject)->m_delayedWakeup = 0;
 			cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
 		}
 		goto end;
@@ -554,7 +561,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		static sBrickRotations2 BrickRots;
 		cLegoCar* car = m_unk0x18c->m_unk0x58;
 		cLegoRacer* params = car->m_unk0x1bc;
-		cMobilePhysics* body = (cMobilePhysics*) ((char*) car + 0x58);
+		cMobilePhysics* body = FUN_inline_BodyOf(car);
 		Vector base = *body->GetPos();
 		base += params->m_unk0x130;
 		Quaternion rot = *body->GetRot();
@@ -565,11 +572,11 @@ int cLegoCarBrick::UpdateObject(float p_time)
 				m_fadeValue = params->FUN_inline_GetUnk0x70();
 				if (params->CanHaveShield() == 1) {
 					cRenderObject* model = m_pRenderObject;
-					model->m_materialIndex = *(short*) ((char*) params + 0x1cc);
+					model->m_materialIndex = (short) params->m_forcedMaterial;
 					model->FUN_0043ff70();
 					m_pRenderObject->SetForcedTexture(params->m_forcedTexture);
 					m_pRenderObject->m_flags |= 0x20;
-					if (*(float*) ((char*) params + 0x1ac) > 0.0f) {
+					if (params->m_unk0x1ac > 0.0f) {
 						gTheGameManager.SetShieldAnimator(m_pRenderObject, params->FUN_inline_GetUnk0x1b0());
 					}
 				}
@@ -588,8 +595,8 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			*(int*) &m_pRenderObject->m_textureBlend = -1;
 		}
 		if (params != 0) {
-			int follow = *(int*) ((char*) params + 0x80);
-			cCamera* camera = *(cCamera**) ((char*) params + 0x84);
+			int follow = params->m_unk0x80;
+			cCamera* camera = (cCamera*) params->m_unk0x84;
 			if (follow != 0) {
 				m_renderInAllCameras = 1;
 			}
@@ -610,8 +617,8 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			rot *= BrickRots.m_q[m_initPosition->m_rot];
 		}
 		if (m_unk0x1b0 & 1) {
-			((cMobilePhysics*) ((char*) this + 0x58))->SetPos(pos);
-			((cMobilePhysics*) ((char*) this + 0x58))->SetRot(rot);
+			FUN_inline_BodyOf(this)->SetPos(pos);
+			FUN_inline_BodyOf(this)->SetRot(rot);
 			return 1;
 		}
 
@@ -635,8 +642,8 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		pos.m_z = pz + offset.m_z;
 		spin *= rot;
 		rot = spin;
-		((cMobilePhysics*) ((char*) this + 0x58))->SetPos(pos);
-		((cMobilePhysics*) ((char*) this + 0x58))->SetRot(rot);
+		FUN_inline_BodyOf(this)->SetPos(pos);
+		FUN_inline_BodyOf(this)->SetRot(rot);
 		gTheGameManager.m_pEffectsManager->m_pFXSparkles->StartSparkle(pos);
 	}
 end:
