@@ -77,6 +77,8 @@ public:
 class cDiskSensorBody : public cMobilePhysics {
 public:
 	int PreventCollisionImpulse(sContact* p_contact); // collision callback
+	// The cWeaponSensor this body is the second base of (same idiom as cWeaponIcespikes::FUN_inline_Crystal).
+	cWeaponSensor* FUN_inline_Sensor() { return (cWeaponSensor*) ((char*) this - 0x58); }
 
 	int m_unk0x128;     // 0x128 (object + 0x180) hit count
 	Vector m_unk0x12c;   // 0x12c (object + 0x184) hit normal

@@ -390,9 +390,9 @@ void cCarBuilderManager::DestroyWheelModels()
 }
 
 // FUNCTION: LEGORACERS2 0x467ea0
-int cCarBuilderManager::GetStoredWheelModel(int p_index)
+cModel* cCarBuilderManager::GetStoredWheelModel(int p_index)
 {
-	return (int) m_wheelModels[p_index];
+	return m_wheelModels[p_index];
 }
 
 

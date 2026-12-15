@@ -40,8 +40,8 @@ static inline int IsNameSet(const String24* p_name)
 void cSplineLinker::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_name = *(String24*) &m_desc->m_placement;
-	m_targetName = *(String24*) ((char*) m_desc + 0x4c);
+	m_name = ((sSplineLinkerNames*) &m_desc->m_placement)->m_splineName;
+	m_targetName = ((sSplineLinkerNames*) &m_desc->m_placement)->m_targetName;
 	{
 		if (IsNameSet(&m_name)) {
 			m_spline = (cSplineObject*) cObject::GetcObject(m_name, 1, 0);
@@ -180,7 +180,7 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_targ
 		pos += m_unk0xb4;
 	}
 
-	cAtomPhysics* body = (cAtomPhysics*) ((char*) p_target + 0x58);
+	cAtomPhysics* body = FUN_inline_BodyOf(p_target);
 	if (body->IsMobile(0)) {
 		// The body is simulated: give it the velocity that reaches the point in this step.
 		AimVelocity(body, p_target->GetVel(), pos, p_time);
@@ -215,7 +215,7 @@ void cSplineLinker::StartMotion(cSplineObject* p_spline, cGeneralMobile* p_targe
 	m_distOffsetReal = p_speed;
 	m_spline = p_spline;
 	m_target = p_target;
-	FUN_inline_SyncBody((cAtomPhysics*) ((char*) p_target + 0x58));
+	FUN_inline_SyncBody(FUN_inline_BodyOf(p_target));
 	float len = m_spline->m_length;
 	m_length = len;
 	m_unk0x98 = 0;
@@ -226,7 +226,7 @@ void cSplineLinker::StopMotion()
 {
 	cGeneralMobile* target = m_target;
 	if (target) {
-		cAtomPhysics* body = (cAtomPhysics*) ((char*) target + 0x58);
+		cAtomPhysics* body = FUN_inline_BodyOf(target);
 		body->SetPathedMobile(0);
 	}
 

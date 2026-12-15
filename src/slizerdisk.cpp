@@ -345,7 +345,7 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		mat.SetColumn(2, side);
 		Quaternion rot;
 		rot = mat;
-		cMobilePhysics* body = (cMobilePhysics*) ((char*) this + 0x58);
+		cMobilePhysics* body = FUN_inline_BodyOf(this);
 		body->SetRot(rot);
 		UpdateTrail(p_time);
 		m_unk0x194f = p_time + m_unk0x194f;
@@ -353,7 +353,7 @@ int cWeaponSlizer::UpdateObject(float p_time)
 			DeactivateWeapon();
 		}
 		cObject* kart = (cObject*) m_unk0x190->GetCurrentMobile();
-		Vector* kartPos = ((cMobilePhysics*) ((char*) kart + 0x58))->GetPos();
+		Vector* kartPos = FUN_inline_BodyOf(kart)->GetPos();
 		Vector* pos = body->GetPos();
 		Vector d = *pos;
 		d -= *kartPos;
@@ -435,7 +435,7 @@ int cWeaponSlizer::PreparePhysics()
 		if (m_unk0x1dc->GetSensorInfo(&contact)) {
 			m_unk0x1cc = contact.m_unk0x0c;
 			float depth = contact.m_unk0x24 - g_unk0x533bcc;
-			Vector bodyPos = *((cMobilePhysics*) ((char*) m_unk0x1dc + 0x58))->GetPos();
+			Vector bodyPos = *FUN_inline_BodyOf(m_unk0x1dc)->GetPos();
 			float push = -depth;
 			bodyPos.AddScaled(m_unk0x1dc->m_unk0x194, push);
 			bodyPos -= m_pos;
@@ -695,10 +695,10 @@ void cWeaponSensor::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x48d6c0
 int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 {
-	if (p_contact->m_shapeA->m_owner == (cObject*) ((char*) this - 0x58)) {
+	if (p_contact->m_shapeA->m_owner == FUN_inline_Sensor()) {
 		cObject* other = p_contact->m_shapeB->m_owner;
 		if (!other->m_pPhysicsObject->IsMobile(0)) {
-			if (((cMobilePhysics*) ((char*) other + 0x58))->PreventCollisionImpulse(p_contact) != 1) {
+			if (FUN_inline_BodyOf(other)->PreventCollisionImpulse(p_contact) != 1) {
 				m_unk0x128++;
 				Vector dir = *(Vector*) p_contact;
 				Quaternion inv;
