@@ -18,10 +18,10 @@
 #include "display.h"
 #include "renderstate.h"
 
-// TEMP-HEADER-PAD: 10 symbols; the file-context tie (G10) of the material builder 0x4e2850 (tools/header_pads.tsv).
-// sco31 (plan_1214 decision 2): exact at +10..13 (sco27); the real declarations are not identified.
-extern int g_tempRsPad0, g_tempRsPad1, g_tempRsPad2, g_tempRsPad3, g_tempRsPad4;
-extern int g_tempRsPad5, g_tempRsPad6, g_tempRsPad7, g_tempRsPad8, g_tempRsPad9;
+// TEMP-HEADER-PAD: 4 symbols; the file-context tie (G10) of the material builder 0x4e2850 (tools/header_pads.tsv).
+// sco31: exact at +10..13. op93: maths.h Vector::Min/Max (op92) added 14 symbols, so now 2 or 4 (also 24/25, 33, 35, 39/40,
+// 49; g10predict --scan, reccmp-checked); the real declarations are not identified (R9 header solve).
+extern int g_tempRsPad0, g_tempRsPad1, g_tempRsPad2, g_tempRsPad3;
 
 // The address mode table at cDisplay+0x4fc, indexed by the address flag bits of a texture entry.
 #define DISPLAY_ADDRESS_MODES ((int*) ((char*) &g_display + 0x4fc))
