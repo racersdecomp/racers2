@@ -12,3 +12,4 @@
 0x4c5bb0  shadowvolume.cpp  cModel::ProduceShadowInfo
 0x4fcba0  lightning.cpp     cLightningThread::UpdateBezier (S row)
 0x43a1b0  bonusvortex.cpp   bonusvortex initialiser (S row)
+0x4c3540  font.cpp          cFont::Load (class B at D = +32..+46 after the includes; op110 / son83 rescan)

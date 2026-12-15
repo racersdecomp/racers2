@@ -18,10 +18,10 @@
 #include "display.h"
 #include "renderstate.h"
 
-// TEMP-HEADER-PAD: 4 symbols; the file-context tie (G10) of the material builder 0x4e2850 (tools/header_pads.tsv).
-// sco31: exact at +10..13. op93: maths.h Vector::Min/Max (op92) added 14 symbols, so now 2 or 4 (also 24/25, 33, 35, 39/40,
-// 49; g10predict --scan, reccmp-checked); the real declarations are not identified (R9 header solve).
-extern int g_tempRsPad0, g_tempRsPad1, g_tempRsPad2, g_tempRsPad3;
+// TEMP-HEADER-PAD: 9 symbols; the file-context tie (G10) of the material builder 0x4e2850 (tools/header_pads.tsv).
+// son83 (R9 item 5), full cmp.sh per size on the tree after the DISPLAY_ADDRESS_MODES -> m_unk0x4fc change: 9 is the smallest
+// exact size (0..8 = 95.19..97.59; 9 and 10 = 100.00, no other row moves). The real declarations are not identified.
+extern int g_tempRsPad0, g_tempRsPad1, g_tempRsPad2, g_tempRsPad3, g_tempRsPad4, g_tempRsPad5, g_tempRsPad6, g_tempRsPad7, g_tempRsPad8;
 
 
 // FUNCTION: LEGORACERS2 0x4e1950
