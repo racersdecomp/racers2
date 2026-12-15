@@ -208,9 +208,9 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 	surf.SetBitsPerPixel(image.GetBitsPerPixel());
 	surf.SetPaletteSize(image.m_flags.m_unk0);
 	surf.SetData(bitmap);
-	int ts = TextureSize;
-	surf.SetWidth(ts);
-	surf.SetHeight(ts);
+	int size = TextureSize;
+	surf.SetWidth(size);
+	surf.SetHeight(size);
 	surf.SetLevels(1);
 	m_numGlyphs = image.GetWidth() / p_cellWidth;
 
@@ -230,7 +230,7 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 			break;
 		}
 		int last = FindRightColumn(src + (p_cellWidth - 1) * bytes, surf.GetBitsPerPixel(), p_cellWidth, image.GetWidth(), image.GetHeight());
-		int size = p_cellWidth - last - 1 - first;
+		size = p_cellWidth - last - 1 - first;
 		int cellW = size + 3;
 		if (maxCell < cellW) {
 			maxCell = cellW;
