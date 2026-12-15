@@ -692,13 +692,13 @@ void cWeaponSensor::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x48d6c0
-int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
+int cWeaponSensor::PreventCollisionImpulse(sContact* p_contact)
 {
-	if (p_contact->m_shapeA->m_owner == FUN_inline_Sensor()) {
+	if (p_contact->m_shapeA->m_owner == this) {
 		cObject* other = p_contact->m_shapeB->m_owner;
 		if (!other->m_pPhysicsObject->IsMobile(0)) {
 			if (FUN_inline_BodyOf(other)->PreventCollisionImpulse(p_contact) != 1) {
-				m_unk0x128++;
+				m_unk0x180++;
 				Vector dir = *(Vector*) p_contact;
 				Quaternion inv;
 				inv = m_rot;
@@ -707,11 +707,11 @@ int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 				rot = inv;
 				dir *= rot;
 				float dist = AbsBits(dir.m_y);
-				if (m_unk0x138 > dist) {
-					m_unk0x138 = dist;
-					Vector* n = &m_unk0x12c;
+				if (m_unk0x190 > dist) {
+					m_unk0x190 = dist;
+					Vector* n = &m_unk0x184;
 					*n = p_contact->m_unk0x0c;
-					if ((m_unk0x13c.m_z * n->m_z) + (m_unk0x13c.m_y * n->m_y) + (m_unk0x13c.m_x * n->m_x) < 0.0f) {
+					if ((m_unk0x194.m_z * n->m_z) + (m_unk0x194.m_y * n->m_y) + (m_unk0x194.m_x * n->m_x) < 0.0f) {
 						*n *= (-1.0f);
 					}
 				}
@@ -762,11 +762,6 @@ void cWeaponSensor::SetSensorPosition(const Vector& p_pos, const Vector& p_dir, 
 	m_pos.AddScaled(m_unk0x194, 2.0f); // the file's add-scaled (PS2: scalar first)
 	m_rot.CreateReorientationQuat(up, m_unk0x194);
 	FUN_0048d830();
-}
-
-int cWeaponSensor::PreventCollisionImpulse(sContact* p_contact)
-{
-	return ((cDiskSensorBody*) FUN_inline_MobileBody())->cDiskSensorBody::PreventCollisionImpulse(p_contact);
 }
 
 
