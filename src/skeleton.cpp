@@ -295,12 +295,11 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 
 	cBone* root = &m_unk0x194[m_unk0x198];
 	cBone* parent = &m_unk0x194[root->m_parentIndex];
-	cMobilePhysics* body = FUN_inline_BodyOf(this);
 
 	Vector target = m_unk0x19c;
-	target -= *body->GetPos();
+	target -= *GetPos();
 
-	Quaternion inv = *body->GetRot();
+	Quaternion inv = *GetRot();
 	inv.m_x = -inv.m_x;
 	inv.m_y = -inv.m_y;
 	inv.m_z = -inv.m_z;
@@ -366,9 +365,8 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 // FUNCTION: LEGORACERS2 0x4c2b60
 void cSkeleton::GetHeadPosAndOrient(Vector& p_pos, Quaternion& p_rot)
 {
-	cMobilePhysics* body = FUN_inline_BodyOf(this);
 
-	Quaternion bodyRot = *body->GetRot();
+	Quaternion bodyRot = *GetRot();
 	cBone* root = &m_unk0x194[m_unk0x198];
 	Quaternion boneRot = root->m_worldRot;
 	Quaternion combined = bodyRot;
@@ -378,7 +376,7 @@ void cSkeleton::GetHeadPosAndOrient(Vector& p_pos, Quaternion& p_rot)
 	Matrix matrix;
 	matrix = bodyRot;
 	offset *= matrix;
-	Vector* pos = body->GetPos();
+	Vector* pos = GetPos();
 	offset.m_x += pos->m_x;
 	offset.m_y += pos->m_y;
 	offset.m_z += pos->m_z;

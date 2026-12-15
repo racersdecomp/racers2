@@ -558,7 +558,7 @@ void cLegoCar::ShutDownObject()
 	for (i = 3; i >= 0; i--) {
 		if (m_unk0x248) {
 			delete m_unk0x24c[i];
-			cCollisionShell* shell = FUN_inline_BodyOf(m_wheels[i])->m_pCollObject->m_model;
+			cCollisionShell* shell = m_wheels[i]->m_pCollObject->m_model;
 			shell->m_unk0x04.m_unk0x08 = 0;
 			shell->m_unk0x04.m_unk0x10 = 0;
 		}

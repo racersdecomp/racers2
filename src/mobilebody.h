@@ -217,16 +217,4 @@ inline void cMobilePhysics::SetRot(const Quaternion& p_rot)
 	}
 }
 
-// The body of a mobile object: its second base, 0x58 into the object (cGeneralMobile, cCamera). Takes a void*
-// because several callers only know the object through a placeholder type.
-struct sBodyOwner {
-	char m_unk0x00[0x58];  // cObject
-	cMobilePhysics m_body; // 0x58
-};
-
-inline cMobilePhysics* FUN_inline_BodyOf(void* p_object)
-{
-	return &((sBodyOwner*) p_object)->m_body;
-}
-
 #endif // MOBILEBODY_H

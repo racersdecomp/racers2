@@ -522,12 +522,6 @@ void cExplosionSmokingDebris::Reinitialise()
 	ToggleDebrisObject(0);
 }
 
-// The cMobilePhysics part at 0x58 of the host.
-static inline cFxHostPart* HostPart(cBoulderObject* p_host)
-{
-	return (cFxHostPart*) FUN_inline_BodyOf(p_host);
-}
-
 // FUNCTION: LEGORACERS2 0x4721b0
 int cExplosionSmokingDebris::Update()
 {
@@ -535,7 +529,7 @@ int cExplosionSmokingDebris::Update()
 	float b;
 	if (m_host->m_unk0x180 == 0) {
 		if (m_newParticle != 0) {
-			Vector pos = *HostPart(m_host)->GetPos();
+			Vector pos = *m_host->GetPos();
 			a = pos.m_x - m_unk0x1e8.m_x;
 			b = pos.m_y - m_unk0x1e8.m_y;
 			float dz = pos.m_z - m_unk0x1e8.m_z;
@@ -746,7 +740,7 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 	dir.m_y = rnd.m_y + dir.m_y;
 	dir.m_z = rnd.m_z + dir.m_z;
 	LaunchDebris(this, dir, 10.0f);
-	FUN_inline_BodyOf(m_host)->SetPos(p_pos);
+	m_host->SetPos(p_pos);
 	m_host->m_pRenderObject->m_pModel = p_model;
 	float radius = m_host->m_pRenderObject->m_pModel->m_radius;
 	m_host->cObject::m_radius = radius;

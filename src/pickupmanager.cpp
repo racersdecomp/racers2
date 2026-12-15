@@ -743,13 +743,13 @@ void cBonusPickupRenderer::RenderDirectly(void* p_object)
 	sMaterialColourValue colour = *(sMaterialColourValue*) &m_colourA;
 	colour *= intensity;
 	*(sMaterialColourValue*) &m_unk0x78->m_emissive = colour;
-	cMobilePhysics& body = *FUN_inline_BodyOf(p_object); // the cMobilePhysics base (+0x58)
-	gpRenderer->SetWorldMatrix(&m_matrixA, body.GetPos());
+	cGeneralMobile* mobile = (cGeneralMobile*) p_object;
+	gpRenderer->SetWorldMatrix(&m_matrixA, mobile->GetPos());
 	gpRenderer->ProcessAndRenderGeometry(*m_unk0x74);
 	colour = *(sMaterialColourValue*) &m_colourB;
 	colour *= intensity;
 	*(sMaterialColourValue*) &m_unk0x78->m_emissive = colour;
-	gpRenderer->SetWorldMatrix(&m_matrixB, body.GetPos());
+	gpRenderer->SetWorldMatrix(&m_matrixB, mobile->GetPos());
 	gpRenderer->ProcessAndRenderGeometry(*m_unk0x74);
 }
 
