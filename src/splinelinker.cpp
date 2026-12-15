@@ -126,6 +126,12 @@ inline void AimVelocity(cGeneralMobile* p_body, Vector& p_velocity, const Vector
 	p_velocity = delta;
 }
 
+// SyncBody for a body reached through its owner: members through the derived pointer (no base conversion).
+inline void FUN_inline_SyncBody(cGeneralMobile* p_body)
+{
+	p_body->FUN_inline_SyncMobile();
+}
+
 // Linear momentum from the velocity; the angular momentum is given.
 inline void SetMomenta(cGeneralMobile* p_target, const Vector& p_angular)
 {
@@ -214,7 +220,7 @@ void cSplineLinker::StartMotion(cSplineObject* p_spline, cGeneralMobile* p_targe
 	m_distOffsetReal = p_speed;
 	m_spline = p_spline;
 	m_target = p_target;
-	FUN_inline_SyncBody(FUN_inline_BodyOf(p_target));
+	FUN_inline_SyncBody(p_target);
 	float len = m_spline->m_length;
 	m_length = len;
 	m_unk0x98 = 0;

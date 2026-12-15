@@ -2,6 +2,7 @@
 #define SCROLLINGMENU_H
 
 #include "carbrickdisplay.h"
+#include "generalstatic.h"
 
 #include "hudwidget.h" // cHudResources, cCarDisplay
 
@@ -245,7 +246,7 @@ public:
 		}
 
 		for (i = m_numObjects; i < 0x32; i++) {
-			cObject* o = m_objects[i];
+			cGeneralStatic* o = m_objects[i];
 			if (o) {
 				FUN_inline_HideObject(o);
 			}
@@ -288,7 +289,7 @@ public:
 	int m_capacity;                   // 0x1d08
 	cOverlay* m_sprites[0x20];  // 0x1d0c
 	int m_numSprites;                 // 0x1d8c
-	cObject* m_objects[0x32];         // 0x1d90
+	cGeneralStatic* m_objects[0x32];  // 0x1d90
 	int m_numObjects;                 // 0x1e58
 	int m_hasObjects;                 // 0x1e5c
 	cCarDisplay* m_tierIconPositions[8];      // 0x1e60

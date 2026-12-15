@@ -601,7 +601,7 @@ void cScrollingMenu::Destroy()
 		}
 	}
 
-	cObject** object = &m_objects[0x31];
+	cGeneralStatic** object = &m_objects[0x31];
 
 	for (i = 0x32; i != 0; i--, object--) {
 		if (*object) {
@@ -1193,7 +1193,7 @@ void cScrollingMenu::InitIconObjects()
 		sInitGeneralStatic desc(sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), placement,
 			sFileName("Game Data\\Objects\\bricks\\square\\1X1 red.MD2"));
 
-		cObject** object = m_objects;
+		cGeneralStatic** object = m_objects;
 		int i;
 		for (i = 0x32; i != 0; i--) {
 			*object = new cGeneralStatic(9, (sObjectDesc*) &desc);
@@ -1256,7 +1256,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				sprite->SetVisibility(1);
 			}
 			else if (p_item->m_unk0x34 == 1) {
-				cObject* obj = m_objects[m_numObjects];
+				cGeneralStatic* obj = m_objects[m_numObjects];
 				float fx = x;
 				fx -= 0.5f;
 				m_numObjects++;
@@ -1266,7 +1266,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_y -= c_unk0x532698 * p_y;
 				Vector v = pos;
 				cCamera* camera = m_camera;
-				v -= *(Vector*) (FUN_inline_BodyOf(camera))->GetPos();
+				v -= *(Vector*) camera->GetPos();
 				Vector w = v;
 				float s = (1.0f - (size - cScrollingMenu::ICON_SIZE) * (1.0f - 1.0f / c_unk0x53269c) * cScrollingMenu::INV_GROW_SIZE) * p_item->m_scale - 1.0f;
 				float wx = w.m_x;
@@ -1279,11 +1279,10 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_x = pos.m_x + p_item->m_offset[0];
 				pos.m_y = pos.m_y + p_item->m_offset[1];
 				pos.m_z = pos.m_z + p_item->m_offset[2];
-				cAtomPhysics* body = FUN_inline_BodyOf(obj);
-				body->SetPos(pos);
+				obj->SetPos(pos);
 				Quaternion quat;
 				CalculateRotationQuat(quat, p_item->m_unk0x50);
-				body->SetRot(quat);
+				obj->SetRot(quat);
 				FUN_inline_ShowObject(obj);
 
 				int index = p_item->m_unk0x48;
@@ -1346,10 +1345,9 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 							wv.m_x = wv.m_x + pos.m_x;
 							wv.m_y = wv.m_y + pos.m_y;
 							wv.m_z = wv.m_z + pos.m_z;
-							cAtomPhysics* wbody = FUN_inline_BodyOf(obj);
-							wbody->SetPos(wv);
-							if (i & 1) wbody->SetRot(quat);
-							else wbody->SetRot(flip);
+							obj->SetPos(wv);
+							if (i & 1) obj->SetRot(quat);
+							else obj->SetRot(flip);
 							if (entry->m_type <= 8) {
 								FUN_inline_ShowObject(obj);
 							}
@@ -1369,7 +1367,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_y -= c_unk0x532698 * p_y;
 				Vector v = pos;
 				cCamera* camera = m_camera;
-				v -= *(Vector*) (FUN_inline_BodyOf(camera))->GetPos();
+				v -= *(Vector*) camera->GetPos();
 				Vector center;
 				FindCarDisplayOffset((sMenuBox*) p_item->m_unk0x30, center);
 				Vector w = v;

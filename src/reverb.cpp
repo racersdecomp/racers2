@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "reverb.h"
+#include "camera.h"
 #include "gamestatics.h"
 #include "checkpoint.h"
 #include "terrain2.h"
@@ -336,8 +337,8 @@ int cReverbAreaManager::UpdateObject(float p_time)
 
 	int count = cObjectList::GetpObjList()->GetNumWorldCameras();
 	for (int i = 0; i < count; i++) {
-		cObject* listener = cObjectList::GetpObjList()->GetWorldCamera(i);
-		const Vector* src = FUN_inline_BodyOf(listener)->GetPos();
+		cCamera* listener = cObjectList::GetpObjList()->GetWorldCamera(i);
+		const Vector* src = listener->GetPos();
 		Vector pos = *src;
 		if (m_unk0xb4 == 0 && FUN_0043d870(i, *src) == 0) {
 			Vector movement = pos;

@@ -397,7 +397,7 @@ int cObjectList::GetNumWorldCameras()
 }
 
 // FUNCTION: LEGORACERS2 0x4ab220
-cObject* cObjectList::GetWorldCamera(int p_index)
+cCamera* cObjectList::GetWorldCamera(int p_index)
 {
 	int n = 0;
 
@@ -413,7 +413,7 @@ cObject* cObjectList::GetWorldCamera(int p_index)
 
 		if (!(object->GetControl().GetNeedsIniting()) && ((cCamera*) object)->m_bViewObjects) {
 			if (n == p_index) {
-				return object;
+				return (cCamera*) object;
 			}
 
 			n++;

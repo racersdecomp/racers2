@@ -148,6 +148,15 @@ public:
 	// register even for a constant argument (a plain `m_bit0 = 0` becomes `and [m],~1`; mcn1: 0x4d7300, 0x4d65a0).
 	// Inline everywhere on PS2 (no symbol), so the name is ours.
 	void SetPathedMobile(int p_on) { m_unk0x0cBits.m_bit0 = p_on != 0; }
+	void FUN_inline_SyncMobile() // UNSURE-NAME: the IsMobile -> bit 0 sequence written out at 4 sites
+	{
+		unsigned int on = 1;
+		if (!IsMobile(0)) {
+			on = 0;
+		}
+
+		m_unk0x0cBits.m_bit0 = on;
+	}
 	sSurface* GetSurfaceProps();                      // mobilebody.cpp: cSurfaceManagerBase::pSurfaceManager->GetpSurface(m_surfaceIndex)
 	void LinkToParentPhysics(cAtomPhysics* p_other, int p_flag);
 	void TryToSleep();

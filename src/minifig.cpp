@@ -185,8 +185,8 @@ void cLegoMiniFig::InitialiseObject()
 	ResetForcedMaterial();
 	m_unk0x64->FUN_inline_Flags()->FUN_inline_SetBody();
 	m_unk0x64->m_unk0x39c = this;
-	m_unk0x64->FUN_inline_Body()->SetPos(m_unk0xbc);
-	m_unk0x64->FUN_inline_Body()->SetRot(m_unk0xc8);
+	m_unk0x64->SetPos(m_unk0xbc);
+	m_unk0x64->SetRot(m_unk0xc8);
 	m_unk0x64->InitialiseWalkingValues(m_unk0x5c, 0);
 	m_unk0x68->InitialiseObject();
 	m_unk0x68->FUN_inline_Flags()->FUN_inline_SetHead();
@@ -415,15 +415,13 @@ void cLegoMiniFig::ChangeMiniFigMode(int p_state)
 		m_unk0x64->SetSkeletonDisplayOff(1);
 		m_unk0x68->GetControl().SetRenderSleep(1);
 
-		cAtomPhysics* body = m_unk0x64->FUN_inline_Body();
-		body->m_unk0x0cBits.m_bit0 = 0;
+		m_unk0x64->SetPathedMobile(0);
 	}
 	else {
 		m_unk0x64->SetSkeletonDisplayOff(0);
 		m_unk0x68->GetControl().SetRenderSleep(0);
 
-		cAtomPhysics* body = m_unk0x64->FUN_inline_Body();
-		body->m_unk0x0cBits.m_bit0 = 0;
+		m_unk0x64->SetPathedMobile(0);
 	}
 
 	switch (p_state) {
@@ -458,7 +456,7 @@ void cLegoMiniFig::ForceMinifigPosition(const Vector& p_pos)
 		PositionFigHead();
 	}
 	else {
-		m_unk0x64->FUN_inline_Body()->SetPos(p_pos);
+		m_unk0x64->SetPos(p_pos);
 		PositionFigHead();
 	}
 }
@@ -480,8 +478,8 @@ void cLegoMiniFig::DoSeatPositionThing(Vector* p_pos)
 	}
 
 	pos += *p_pos;
-	m_unk0x64->FUN_inline_Body()->SetPos(pos);
-	m_unk0x64->FUN_inline_Body()->SetRot(rot);
+	m_unk0x64->SetPos(pos);
+	m_unk0x64->SetRot(rot);
 }
 
 // FUNCTION: LEGORACERS2 0x44f920
@@ -490,8 +488,8 @@ void cLegoMiniFig::PositionFigHead()
 	Vector pos;
 	Quaternion rot;
 	m_unk0x64->GetHeadPosAndOrient(pos, rot);
-	m_unk0x68->FUN_inline_Body()->SetPos(pos);
-	m_unk0x68->FUN_inline_Body()->SetRot(rot);
+	m_unk0x68->SetPos(pos);
+	m_unk0x68->SetRot(rot);
 }
 
 // FUNCTION: LEGORACERS2 0x44f960
@@ -663,7 +661,7 @@ void cLegoMiniFig::ModeInitBuilder()
 	anim->SetManualParameters(0, 1.0f, 0.0f, 0);
 	anim->SetManualParameters(1, 1.0f, 1.0f, 0);
 	anim->SetManualBlend(0.0f);
-	m_unk0x64->FUN_inline_Body()->SetPos(Vector(0.0f, 0.0f, 0.0f));
+	m_unk0x64->SetPos(Vector(0.0f, 0.0f, 0.0f));
 	PositionFigHead();
 	m_unk0x148 = 0;
 	m_unk0x140 = 0;
@@ -789,7 +787,7 @@ void cLegoMiniFig::ModeInitCarBuilder()
 	pos.m_x = 0.0f;
 	pos.m_y = 0.0f;
 	pos.m_z = 0.0f;
-	m_unk0x64->FUN_inline_Body()->SetPos(pos);
+	m_unk0x64->SetPos(pos);
 	PositionFigHead();
 	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x64->GetCollisionObject());
 }
@@ -804,7 +802,7 @@ void cLegoMiniFig::ModeCarBuilder(float p_time)
 	FUN_inline_Unk554470()->m_pCarBuilder->GetDriverPos(driverPos);
 	driverPos += Vector(0.0f, 0.16f, 0.0f);
 	driverPos.m_z -= 0.1f;
-	m_unk0x64->FUN_inline_Body()->SetPos(driverPos);
+	m_unk0x64->SetPos(driverPos);
 	PositionFigHead();
 }
 
@@ -824,7 +822,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 	m_unk0x128 = 0;
 	Vector pos = *m_unk0x5c->GetPosition();
 	pos.m_y += 1.0f;
-	m_unk0x64->FUN_inline_Body()->SetPos(pos);
+	m_unk0x64->SetPos(pos);
 	Quaternion rot = *m_unk0x5c->GetOrientation();
 	Matrix matrix;
 	matrix = rot;
@@ -1002,13 +1000,7 @@ void cLegoMiniFig::ModeInitStanding()
 	anim->SetManualParameters(1, 1.0f, 1.0f, 0);
 	anim->SetManualBlend(1.0f);
 	cCollisionSystem::EnableCollisions(m_unk0x64->GetCollisionObject());
-	cAtomPhysics* body = m_unk0x64->FUN_inline_Body();
-	int ok = 1;
-	if (!body->IsMobile(0)) {
-		ok = 0;
-	}
-
-	body->m_unk0x0cBits.m_bit0 = ok;
+	m_unk0x64->FUN_inline_SyncMobile();
 	m_unk0x64->FUN_inline_Flags()->FUN_inline_SetBit2();
 	m_unk0x64->SetForwardDirFromQuat(m_unk0xc8);
 }

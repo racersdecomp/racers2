@@ -165,8 +165,6 @@ public:
 	}
 	cLegoSkeleton(sSkeletonDesc* p_desc); // 0x44ec20
 
-	cAtomPhysics* FUN_inline_Body() { return (cAtomPhysics*) ((char*) this + 0x58); }
-
 	sMiniFigFlags* FUN_inline_Flags() { return (sMiniFigFlags*) &GetControl(); }
 
 	virtual int UpdatePhysics();                         // 0x4518d0 (and 0x451a80, the thunk for the body's slot)

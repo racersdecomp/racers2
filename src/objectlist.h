@@ -157,7 +157,7 @@ public:
 	void MoveRenderObjectsToSubFrame(float p_dt); // objectrender.cpp
 	void RenderAllObjects(float p_dt);
 	int GetNumWorldCameras();               // objectrender.cpp
-	cObject* GetWorldCamera(int p_index); // objectrender.cpp
+	cCamera* GetWorldCamera(int p_index); // objectrender.cpp
 
 	// The object lists (PS2 cObjectList statics, LR2.MAP Object Control.cpp; .data / .bss order on PC the same).
 	static int StaticBuff;                    // the list is still the static StaticObjList buffer

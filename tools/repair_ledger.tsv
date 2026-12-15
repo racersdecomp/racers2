@@ -659,3 +659,4 @@
 0x46a500	cCarDisplay::BuildCar	100	91.70	w/son69	brick/peg +0x58 -> typed upcast (pointer form adds a null check = 64.93)	not repaired
 0x443cd0	cLegoCar::SendThatCarToTheFudgeFactory	95.57	95.05	w/son69	line 1146 raw -> FUN_inline_BodyOf(this)->GetMatrix() (son59 measured 95.05)	not repaired
 0x4297d0	cSecondaryManager::StartFrontEnd	100	effective match only (100%*, no longer exact)	w/son72@74582012 2026-12-15	100*	cSecondaryManager::StartFrontEnd: exact -> effective 100 (instruction order only); equiv EQUIVALENT 56 trials
+0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	100	95.89%	w/son77 2026-12-15	G10 symbol count (atomphysics.h +1 member FUN_inline_SyncMobile)	needed to make cSplineLinker::StartMotion and cLegoMiniFig::ModeInitStanding exact without a raw cast; repair: g10solve --plan for the unit
