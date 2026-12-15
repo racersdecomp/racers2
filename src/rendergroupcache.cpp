@@ -579,9 +579,9 @@ void cRenderer::FUN_004be330()
 		operator delete(list);
 	}
 
-	((cRenderGroupCache*) ((char*) this + 0x54))->Shutdown();
-	((cRenderGroupCache*) ((char*) this + 0x2c))->Shutdown();
-	((cRenderGroupCache*) ((char*) this + 4))->Shutdown();
+	m_cacheC.Shutdown();
+	m_cacheB.Shutdown();
+	m_cacheA.Shutdown();
 	mm = cMemorySystem::GetMemorySys();
 	mm->FreeMemory(m_pMaterialAnimators);
 	mm = cMemorySystem::GetMemorySys();

@@ -558,9 +558,9 @@ void cLegoCar::ShutDownObject()
 	for (i = 3; i >= 0; i--) {
 		if (m_unk0x248) {
 			delete m_unk0x24c[i];
-			int* body = **(int***) ((char*) m_wheels[i] + 0x60);
-			body[3] = 0;
-			body[5] = 0;
+			cCollisionShell* shell = FUN_inline_BodyOf(m_wheels[i])->m_pCollObject->m_model;
+			shell->m_unk0x04.m_unk0x08 = 0;
+			shell->m_unk0x04.m_unk0x10 = 0;
 		}
 		if (m_wheels[i]) {
 			delete m_wheels[i];
@@ -1143,7 +1143,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	}
 	cMobilePhysics* body = FUN_inline_BodyOf(this);
 	m_unk0x1d8 = count;
-	Matrix* m = ((cMobilePhysics*) ((char*) this + 0x58))->GetMatrix(); // UNSURE-FORM: BodyOf(this)->GetMatrix() 95.05, body->GetMatrix() 95.05, static_cast ref 90.27 vs 95.57 raw (son59)
+	Matrix* m = FUN_inline_BodyOf(this)->GetMatrix(); // UNSURE-FORM: BodyOf(this)->GetMatrix() 95.05, body->GetMatrix() 95.05, static_cast ref 90.27 vs 95.57 raw (son59)
 	Quaternion target;
 	Vector fwd;
 	float fx = m->m_m[0][2]; // float locals: fld / fstp copies as in the original (S28)

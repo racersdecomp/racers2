@@ -654,3 +654,6 @@
 0x4fed90	cSea::CreateRequiredGrids	99.88	99.28	w/son70 2026-12-15	cAtomPhysics& body = *m_unk0x248 (was (char*)+0x58): reference conversion adds a null test (cmp eax,ebx; je)	tools/diff.sh 0x4fed90 sea.cpp:444; repair: find an offset-free form without the test
 0x48f1d0	cWeaponThunderBall::UpdateObject	100	100*	w/son67 2026-12-15	raw +0x58 body casts -> FUN_inline_BodyOf	effective-only difference (equiv EQUIVALENT); repair later
 0x48f1d0	cWeaponThunderBall::UpdateObject	100	effective match only (100%*, no longer exact)	w/son67@fef61a4b 2026-12-15	100*	cWeaponThunderBall::UpdateObject: (char*)this+0x58 -> FUN_inline_BodyOf(this) (SetPos/SetVelocity/body); exact -> effective 100; equiv EQUIVALENT 200 trials
+0x439680	cBonusVortex::InitialiseObject	96.70	94.80	w/son69	raw this+0x58 -> cAtomPhysics& body = *this; body.GetPos() (virtual call kept; equiv EQUIVALENT)	not repaired
+0x46a500	cCarDisplay::BuildCar	100	91.70	w/son69	brick/peg +0x58 -> typed upcast (pointer form adds a null check = 64.93)	not repaired
+0x443cd0	cLegoCar::SendThatCarToTheFudgeFactory	95.57	95.05	w/son69	line 1146 raw -> FUN_inline_BodyOf(this)->GetMatrix() (son59 measured 95.05)	not repaired

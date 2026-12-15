@@ -8,6 +8,17 @@
 // itself (0x4d1d90). The name is unknown.
 typedef cSpline cUnk0x4d1d90;
 
+// Description of a cSpotLightLinker: the common 0x34-byte header, then the light's name and two percentages.
+// Read through the object description passed to the factory (like sLightDesc).
+struct sSpotLightLinkerDesc {
+	cObjectControl m_flags;   // 0x00
+	String24 m_name;          // 0x04
+	String24 m_parentName;    // 0x1c
+	String24 m_lightName;     // 0x34
+	float m_unk0x4c;          // 0x4c
+	float m_unk0x50;          // 0x50
+};
+
 // Moves a spot light along its parent object. 0x8c bytes.
 // VTABLE: LEGORACERS2 0x5374a8 cSpotLightLinker
 class cSpotLightLinker : public cObject {

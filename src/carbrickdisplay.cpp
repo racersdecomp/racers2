@@ -81,7 +81,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, const Vector& p_pos, const Qua
 	}
 	else {
 		sCarBrickEntry* last = &p_data->m_entries[p_data->m_count - 1];
-		Vector centre = *(Vector*) (m_unk0x04 + last->m_brick * 0x13c + last->m_rot * 0x28 + 0x2a4);
+		Vector centre = ((cLegoUniqueBlocks*) m_unk0x04)->m_bricks[last->m_brick].GetVariants()[last->m_rot].m_offset;
 		off.m_x = centre.m_x + off.m_x;
 		off.m_y = centre.m_y + off.m_y;
 		off.m_z = centre.m_z + off.m_z;
@@ -100,7 +100,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, const Vector& p_pos, const Qua
 		pos.m_x += off.m_x;
 		pos.m_y += off.m_y;
 		pos.m_z += off.m_z;
-		cAtomPhysics* base = (cAtomPhysics*) ((char*) brick + 0x58);
+		cAtomPhysics* base = &(cAtomPhysics&) *brick;
 		base->SetPos(pos);
 		base->SetRot(p_rot);
 		brick->Activate();
@@ -174,8 +174,8 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, const Vector& p_pos, const Qua
 			pos.m_x += off.m_x;
 			pos.m_y += off.m_y;
 			pos.m_z += off.m_z;
-			cObject* peg = m_objs[info->m_type][j];
-			cAtomPhysics* pegBase = (cAtomPhysics*) ((char*) peg + 0x58);
+			cGeneralStatic* peg = (cGeneralStatic*) m_objs[info->m_type][j];
+			cAtomPhysics* pegBase = &(cAtomPhysics&) *peg;
 			pegBase->SetPos(pos);
 			if (j & 1) {
 				pegBase->SetRot(p_rot);
