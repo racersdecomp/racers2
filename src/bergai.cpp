@@ -64,7 +64,7 @@ void cLegoBergRacer::InitialiseObject()
 		model->m_shadow->SetDimensions(*model->m_bounds, 0.8f, 1.25f);
 		model->m_shadow->SetNoOffset();
 	}
-	FUN_inline_BodyOf(m_body)->m_physicsGroup = m_unk0x60;
+	m_body->m_physicsGroup = m_unk0x60;
 	cObjectControl* flags = &m_body->GetControl();
 	flags->SetAIData(6);
 	cCollisionSystem::EnableCollisions(m_body->GetCollisionObject());
@@ -122,8 +122,8 @@ int cLegoBergRacer::UpdateObject(float p_time)
 	}
 	m_body->SteerWalkerSkeletonByAngle(turn);
 	m_body->MoveWalkerSkeleton(3.5f, 0);
-	SetPosition(*FUN_inline_BodyOf(m_body)->GetPos(), 1);
-	SetOrientation(*FUN_inline_BodyOf(m_body)->GetRot(), 1);
+	SetPosition(*m_body->GetPos(), 1);
+	SetOrientation(*m_body->GetRot(), 1);
 	return result;
 }
 
@@ -218,9 +218,9 @@ void cLegoBergRacer::ModeRunning(float p_time)
 // FUNCTION: LEGORACERS2 0x43e710 FOLDED
 void cLegoBergRacer::SetOrientation(const Quaternion& p_rot, int p_update)
 {
-	FUN_inline_BodyOf(m_body)->SetRot(p_rot);
+	m_body->SetRot(p_rot);
 	if (p_update) {
-		(Quaternion&) m_orientation = *FUN_inline_BodyOf(m_body)->GetRot();
+		(Quaternion&) m_orientation = *m_body->GetRot();
 		m_orientation *= m_tilt;
 	}
 }
@@ -273,10 +273,10 @@ void* cLegoBergRacer::GetSurfaceNormal()
 // FUNCTION: LEGORACERS2 0x446640 FOLDED
 void cLegoBergRacer::SetPosition(const Vector& p_pos, int p_flag)
 {
-	FUN_inline_BodyOf(m_body)->SetPos(p_pos);
+	m_body->SetPos(p_pos);
 	if (p_flag) {
 		Vector* dst = &m_position;
-		Vector* pos = FUN_inline_BodyOf(m_body)->GetPos();
+		Vector* pos = m_body->GetPos();
 		*dst = *pos;
 		dst->m_x = m_unk0x130.m_x + dst->m_x;
 		dst->m_y = m_unk0x130.m_y + dst->m_y;

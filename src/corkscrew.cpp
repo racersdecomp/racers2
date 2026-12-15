@@ -24,7 +24,6 @@
 // annotated). The empty functions 0x484530 - 0x4845a0 are the atexit destructors of the function
 // statics of 0x483b20 (shared empty ret; not annotated).
 
-#define CS_BODY (*FUN_inline_BodyOf(this)) // the cMobilePhysics base without the null check
 
 // GLOBAL: LEGORACERS2 0x53365c
 const float cWeaponCorkScrew::m_CorkBuildTime = 4.5f;
@@ -368,7 +367,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 
 	switch (m_unk0x1a0) {
 	case 1:
-		CS_BODY.SetRot(*m_unk0x190->GetOrientation());
+		this->SetRot(*m_unk0x190->GetOrientation());
 		m_unk0x1a0 = 2;
 		if (device) {
 			device->ApplyJolt(1.0f);
@@ -425,7 +424,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 
 		// Steer: take the heading in the body's frame without its sideways part, and rebuild the
 		// orientation from it.
-		Matrix mat = *CS_BODY.GetMatrix();
+		Matrix mat = *this->GetMatrix();
 		dir->TransposedMatMul(mat);
 		dir->m_x = 0.0f;
 		*dir *= mat;
@@ -444,11 +443,11 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 
 		Quaternion rot;
 		rot = mat;
-		CS_BODY.SetRot(rot);
+		this->SetRot(rot);
 
 		if (keys & 8) {
 			if (m_unk0x19c > 0.6 && m_unk0x1a8 == 0) {
-				Quaternion saved = *CS_BODY.GetRot();
+				Quaternion saved = *this->GetRot();
 
 				Vector back;
 				back.m_x = 0.0f;
@@ -456,7 +455,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 				back.m_z = -2.0f;
 				back *= mat;
 
-				Vector* pos = CS_BODY.GetPos();
+				Vector* pos = this->GetPos();
 				back.m_x = back.m_x + pos->m_x;
 				back.m_y = back.m_y + pos->m_y;
 				back.m_z = back.m_z + pos->m_z;
@@ -572,7 +571,7 @@ static const float s_533728 = -2.0f;
 // FUNCTION: LEGORACERS2 0x4852e0
 void cWeaponCorkScrew::UpdateEngineEffect()
 {
-	Matrix mat = *CS_BODY.GetMatrix();
+	Matrix mat = *this->GetMatrix();
 	int random = rand();
 	float half = 0.75f;
 	float depth = s_533728;
@@ -647,14 +646,14 @@ int cWeaponCorkScrew::PreparePhysics()
 			m_unk0x1b8 = hit.m_unk0x0c;
 			float back = hit.m_unk0x24 - 1.2f;
 
-			Vector target = *FUN_inline_BodyOf(m_unk0x208)->GetPos();
+			Vector target = *m_unk0x208->GetPos();
 			target.AddScaled(m_unk0x208->m_unk0x194, -back);
 			target -= m_pos;
 			target.Normalise();
 
 			m_unk0x20c.SetScaled(target, m_unk0x1e8);
 
-			Vector trail = *FUN_inline_BodyOf(m_unk0x208)->GetPos();
+			Vector trail = *m_unk0x208->GetPos();
 			trail.AddScaled(m_unk0x208->m_unk0x194, -hit.m_unk0x24);
 			m_unk0x1dc = m_unk0x1b8;
 			AddFurrow(&trail, 0);
