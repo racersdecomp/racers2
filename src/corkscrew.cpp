@@ -391,8 +391,9 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		pos->m_z = ownerPos->m_z + pos->m_z;
 		m_unk0x1d0.m_y = m_unk0x1d0.m_y + 0.1f;
 
+		result = 1;
 		if (m_unk0x19c < 0.5f) {
-			return 1;
+			break;
 		}
 
 		if (device) {
@@ -488,7 +489,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		float capped = m_unk0x19c < 4.0f ? m_unk0x19c : 4.0f;
 		m_unk0x1e8 = 50.0f - capped * 2.5f;
 		UpdateEngineEffect();
-		return 1;
+		result = 1;
 	}
 	}
 
