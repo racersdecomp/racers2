@@ -274,8 +274,8 @@ cActorPositionEvent::cActorPositionEvent(sEventDesc& p_desc) : cEvent(5, &p_desc
 // FUNCTION: LEGORACERS2 0x480b20
 void cActorPositionEvent::Execute()
 {
-	m_unk0x10->SetPosition(*((const Vector*) ((char*) m_unk0x14 + 0x58)));
-	m_unk0x10->SetOrientation(*((const Quaternion*) ((char*) m_unk0x14 + 0x64)));
+	m_unk0x10->SetPosition(m_unk0x14->m_pos);
+	m_unk0x10->SetOrientation(m_unk0x14->m_rot);
 }
 
 // FUNCTION: LEGORACERS2 0x480b50
@@ -373,7 +373,7 @@ cMobilePositionEvent::cMobilePositionEvent(sEventDesc* p_desc) : cEvent(13, p_de
 void cMobilePositionEvent::Execute()
 {
 	m_unk0x10->SetPos(m_unk0x14->m_pos);
-	m_unk0x10->SetRot(*((Quaternion*) ((char*) m_unk0x14 + 0x64)));
+	m_unk0x10->SetRot(m_unk0x14->m_rot);
 	cObjectControl& flags = m_unk0x10->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags.SetPhysicsSleep(1);
 

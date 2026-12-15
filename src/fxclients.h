@@ -143,7 +143,7 @@ public:
 					  cBGRA p_col1, cBGRA p_col2, const Vector* p_follow);
 
 	sFxTrailQuad m_quads[24];             // 0x08
-	char m_unk0xa88[0xc];                 // 0xa88
+	Vector m_unk0xa88;                    // 0xa88
 	float m_unk0xa94;                     // 0xa94
 	float m_unk0xa98;                     // 0xa98
 	float m_unk0xa9c;                     // 0xa9c

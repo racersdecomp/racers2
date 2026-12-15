@@ -652,3 +652,4 @@
 0x467de0	cCarBuilderManager::LoadWheelModels	100	100*	w/son63 2026-12-15	m_wheelModels[i] index form: only the xor edi / mov esi order differs (4 shapes tried: i first/last, split decl)	full build cmp.sh; equiv EQUIVALENT
 0x467de0	cCarBuilderManager::LoadWheelModels	100	effective match only (100%*, no longer exact)	w/son63@77e7fef2 2026-12-15	100 -> 100* effective only: m_wheelModels[i] (typed) schedules mov esi before xor edi (instruction order only)	equiv EQUIVALENT 200 trials
 0x4fed90	cSea::CreateRequiredGrids	99.88	99.28	w/son70 2026-12-15	cAtomPhysics& body = *m_unk0x248 (was (char*)+0x58): reference conversion adds a null test (cmp eax,ebx; je)	tools/diff.sh 0x4fed90 sea.cpp:444; repair: find an offset-free form without the test
+0x48f1d0	cWeaponThunderBall::UpdateObject	100	100*	w/son67 2026-12-15	raw +0x58 body casts -> FUN_inline_BodyOf	effective-only difference (equiv EQUIVALENT); repair later
