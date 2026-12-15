@@ -123,6 +123,78 @@ cCarBrickManager::cCarBrickManager(sInitCarBrickManager* p_desc)
 {
 }
 
+// The smallest and largest corner coordinates of a box (the loop of cBoundingBox::CalculateCircular). UNSURE-NAME: no
+// PS2 symbol (MW inlines it). op93: InitialiseBody's share leaves it a budget of 66 (c2 --inltrace), so Vector::Min / Max
+// are refused inside it and called (0x43f1c0 / 0x43f200), as in the original. CalculateCircular does not use it (0x4a9880
+// expands its Min).
+static inline void GetExtents(const cBoundingBox& p_box, Vector& p_min, Vector& p_max)
+{
+	p_min.m_x = 2147483648.0f;
+	p_min.m_y = 2147483648.0f;
+	p_min.m_z = 2147483648.0f;
+	p_max.m_x = -2147483648.0f;
+	p_max.m_y = -2147483648.0f;
+	p_max.m_z = -2147483648.0f;
+	for (int i = 0; i < 8; i++) {
+		p_min.Min(p_box.m_corners[i]);
+		p_max.Max(p_box.m_corners[i]);
+	}
+}
+
+// The car body (the last layout entry): the shell model goes on the car, with the fly shadow for the hover / surfer
+// chassis, and the shadow is sized from the model's box.
+inline void cCarBrickManager::InitialiseBody(sBrickEntry* p_entry, cLegoUniqueBlocks* p_unique)
+{
+	cModel* model = p_unique->GetUniqueModel(p_entry->m_brickId, 0);
+	tBrickType category;
+	sFileName* name = p_unique->GetName(p_entry->m_brickId, category);
+	cRenderObject* inst = m_unk0x58->m_pRenderObject;
+	int length = strlen(name->m_name);
+	char* shadow = 0;
+	m_unk0x68 = (int) inst->m_pModel;
+	inst->m_pModel = model;
+	int index = length;
+	while (index >= 0 && name->m_name[index] != '\\') {
+		index--;
+	}
+	if ((unsigned int) (length - index) < 0x20) {
+		char base[0x20];
+		strcpy(base, name->m_name + index + 1);
+		strlwr(base);
+		int i = 0;
+		while (i < g_unk0x5423bc) {
+			if (strcmp(base, g_unk0x5423ac[i]) == 0) {
+				if (i < g_unk0x5423bc) {
+					shadow = "game data\\common\\effects\\shadow\\fly_shadow.tga";
+				}
+				break;
+			}
+			i++;
+		}
+	}
+	inst->SetShadowable(1, shadow, 1);
+
+	Vector lo;
+	Vector hi;
+	GetExtents(*model->m_bounds, lo, hi);
+	float width = hi.m_x - lo.m_x;
+	float depth = hi.m_z - lo.m_z;
+	if (width < 2.0f) {
+		width = 2.0f;
+	}
+	else if (width > 5.0f) {
+		width = 5.0f;
+	}
+	if (depth < 2.0f) {
+		depth = 2.0f;
+	}
+	else if (depth > 5.0f) {
+		depth = 5.0f;
+	}
+	model->m_shadow->SetDimensions(*model->m_bounds, 2.0f - (width - 2.0f) * 0.33333334f,
+								  1.5f - (float) ((depth - 2.0f) * 0.33333334f) * 0.5f); // D27: the cast keeps both fmuls
+}
+
 // FUNCTION: LEGORACERS2 0x43eb90
 void cCarBrickManager::InitialiseObject()
 {
@@ -144,65 +216,7 @@ void cCarBrickManager::InitialiseObject()
 				sBrickEntry* entry = &m_unk0x5c->m_entries[n];
 				if (entry == &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
 					// the car body: show the shell model on the car and give it a shadow
-					cModel* model = unique->GetUniqueModel(entry->m_brickId, 0);
-					tBrickType category;
-					sFileName* name = unique->GetName(entry->m_brickId, category);
-					cRenderObject* inst = m_unk0x58->m_pRenderObject;
-					int length = strlen(name->m_name);
-					char* shadow = 0;
-					m_unk0x68 = (int) inst->m_pModel;
-					inst->m_pModel = model;
-					int index = length;
-					while (index >= 0 && name->m_name[index] != '\\') {
-						index--;
-					}
-					if ((unsigned int) (length - index) < 0x20) {
-						char base[0x20];
-						strcpy(base, name->m_name + index + 1);
-						strlwr(base);
-						int i = 0;
-						while (i < g_unk0x5423bc) {
-							if (strcmp(base, g_unk0x5423ac[i]) == 0) {
-								if (i < g_unk0x5423bc) {
-									shadow = "game data\\common\\effects\\shadow\\fly_shadow.tga";
-								}
-								break;
-							}
-							i++;
-						}
-					}
-					inst->SetShadowable(1, shadow, 1);
-
-					Vector lo;
-					Vector hi;
-					lo.m_x = 2147483648.0f;
-					lo.m_y = 2147483648.0f;
-					lo.m_z = 2147483648.0f;
-					Vector* corner = model->m_bounds->m_corners;
-					hi.m_x = -2147483648.0f;
-					hi.m_y = -2147483648.0f;
-					hi.m_z = -2147483648.0f;
-					for (int c = 8; c != 0; c--) {
-						lo.Min(*corner);
-						hi.Max(*corner);
-						corner++;
-					}
-					float width = hi.m_x - lo.m_x;
-					float depth = hi.m_z - lo.m_z;
-					if (width < 2.0f) {
-						width = 2.0f;
-					}
-					else if (width > 5.0f) {
-						width = 5.0f;
-					}
-					if (depth < 2.0f) {
-						depth = 2.0f;
-					}
-					else if (depth > 5.0f) {
-						depth = 5.0f;
-					}
-					model->m_shadow->SetDimensions(*model->m_bounds, 2.0f - (width - 2.0f) * 0.33333334f,
-												  1.5f - (float) ((depth - 2.0f) * 0.33333334f) * 0.5f); // D27: the cast keeps both fmuls
+					InitialiseBody(entry, unique);
 				}
 				else {
 					char name[0x18]; // orig: 24 bytes, it shares the quaternion temporary's slot (frame 0x264)
@@ -243,8 +257,8 @@ void cCarBrickManager::InitialiseObject()
 	m_unk0x74 = 0;
 }
 
-// 0x43f1c0 / 0x43f200: out-of-line copies of the inline Vector::Min / Vector::Max (maths.h). The original refuses both
-// in the loop above (op92: we expand them; the nesting that refuses them is not identified).
+// 0x43f1c0 / 0x43f200: out-of-line copies of the inline Vector::Min / Vector::Max (maths.h), refused inside GetExtents
+// inside InitialiseBody (op93).
 
 // 0x43f240 is the empty destructor registered for DefaultBrick of 0x43eb90 (compiler-generated).
 

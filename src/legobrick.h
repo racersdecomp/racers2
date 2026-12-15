@@ -12,6 +12,7 @@ class cLegoCar;
 class cLegoCarBrick;
 struct sInitCarBrickManager;
 class cCarBrickManager;
+class cLegoUniqueBlocks;
 
 // One brick of a car layout.
 // SIZE 0x14
@@ -119,6 +120,9 @@ public:
 	void InitialiseObject();               // slot 4: 0x43eb90, build the bricks
 	int UpdateObject(float p_time);      // VTable0x18: slot 6: 0x43f430, count down the returning bricks
 	void ShutDownObject();               // slot 7: 0x43f250, release them
+	// The car body entry of InitialiseObject: shell model, shadow and shadow size (legobrick.cpp). UNSURE-NAME: no PS2
+	// symbol (MW inlines it); op93 c2 --inltrace: this level is what makes the original call Vector::Min / Max there.
+	inline void InitialiseBody(sBrickEntry* p_entry, cLegoUniqueBlocks* p_unique);
 
 	void DetatchAllBricks(float p_a);      // take off every brick that is on the car
 	int DetatchNextBrick(float p_a);       // take off the first brick on the car
