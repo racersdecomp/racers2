@@ -316,10 +316,10 @@ int cDisplay::EraseBackSurface(int p_flags)
 		}
 		if (flags) {
 			SetCurrentViewport(m_unk0x24520);
-			int b = FloatToInt(m_clearColour[2] * 255.0f);
-			int g = FloatToInt(m_clearColour[1] * 255.0f);
-			int r = FloatToInt(m_clearColour[0] * 255.0f);
-			int a = FloatToInt(m_clearColour[3] * 255.0f);
+			int b = FloatToInt(m_material.Ambient.b * 255.0f);
+			int g = FloatToInt(m_material.Ambient.g * 255.0f);
+			int r = FloatToInt(m_material.Ambient.r * 255.0f);
+			int a = FloatToInt(m_material.Ambient.a * 255.0f);
 			g_clearResult = m_device->Clear(0, NULL, flags, ((a << 8 | r) << 8 | g) << 8 | b, 1.0f, 0);
 			if (g_clearResult != 0) {
 				return 0;

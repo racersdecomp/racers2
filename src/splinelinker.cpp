@@ -118,7 +118,7 @@ int cSplineLinker::UpdateObject(float p_time)
 
 
 // The velocity that takes the body to p_pos in p_time.
-inline void AimVelocity(cAtomPhysics* p_body, Vector& p_velocity, const Vector& p_pos, float p_time)
+inline void AimVelocity(cGeneralMobile* p_body, Vector& p_velocity, const Vector& p_pos, float p_time)
 {
 	Vector delta = p_pos;
 	delta -= *p_body->GetPos();
@@ -180,20 +180,19 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_targ
 		pos += m_unk0xb4;
 	}
 
-	cAtomPhysics* body = FUN_inline_BodyOf(p_target);
-	if (body->IsMobile(0)) {
+	if (p_target->IsMobile(0)) {
 		// The body is simulated: give it the velocity that reaches the point in this step.
-		AimVelocity(body, p_target->GetVel(), pos, p_time);
+		AimVelocity(p_target, p_target->GetVel(), pos, p_time);
 		Vector& spin = p_target->m_w; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		spin = Vector(0.0f, 0.0f, 0.0f);
 		SetMomenta(p_target, Vector(0.0f, 0.0f, 0.0f));
 	}
 
-	AimVelocity(body, p_target->GetVel(), pos, p_time);
+	AimVelocity(p_target, p_target->GetVel(), pos, p_time);
 
-	body->SetPos(pos);
+	p_target->SetPos(pos);
 	if (m_unk0x9c & 4) {
-		body->SetRot(rot);
+		p_target->SetRot(rot);
 	}
 }
 
@@ -226,8 +225,7 @@ void cSplineLinker::StopMotion()
 {
 	cGeneralMobile* target = m_target;
 	if (target) {
-		cAtomPhysics* body = FUN_inline_BodyOf(target);
-		body->SetPathedMobile(0);
+		target->SetPathedMobile(0);
 	}
 
 	m_unk0x9c |= 0x80;

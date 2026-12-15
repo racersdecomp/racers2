@@ -81,6 +81,12 @@ struct sCheckPointDesc : public sObjectDesc {
 	float m_radius;              // 0x198
 };
 
+// The grown (0xfc) init data of ConvertInitDataToNewFormat: the 0x3c-byte old form followed by 8 names.
+struct sCheckPointGrownDesc {
+	char m_old[0x3c];     // 0x00
+	String24 m_names[8]; // 0x3c
+};
+
 // One checkpoint gate. Its parent object is the supervisor, which it registers with.
 // SIZE 0x180
 // VTABLE: LEGORACERS2 0x53617c cObject
@@ -207,7 +213,7 @@ public:
 			return 0;
 		}
 
-		String24* names = (String24*) ((char*) p_buffer + 0x3c);
+		String24* names = ((sCheckPointGrownDesc*) p_buffer)->m_names;
 		for (int i = 0; i < 8; i++) {
 			names[i] = String24();
 		}

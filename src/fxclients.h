@@ -209,7 +209,7 @@ public:
 		}
 	}
 
-	Vector* FUN_inline_GetPos() { return ((cFxHostPart*) ((char*) this + 0x58))->GetPos(); } // the cMobilePhysics at 0x58
+	Vector* FUN_inline_GetPos() { return GetPos(); } // the cMobilePhysics base (+0x58) answers slot 5
 
 	int m_unk0x180;        // 0x180
 	int m_unk0x184;        // 0x184

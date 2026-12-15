@@ -1226,12 +1226,12 @@ void cHUD::UpdateCPArrow(float p_time)
 	Vector* pos;
 	Vector camPos;
 	if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & (1 << tLegoCheatTopDown)) {
-		camMatrix = *FUN_inline_BodyOf(m_pRacer->GetCurrentMobile())->GetMatrix();
-		camPos = *FUN_inline_BodyOf(m_pRacer->GetCurrentMobile())->GetPos();
+		camMatrix = *m_pRacer->GetCurrentMobile()->GetMatrix();
+		camPos = *m_pRacer->GetCurrentMobile()->GetPos();
 	}
 	else {
-		camMatrix = *FUN_inline_BodyOf(m_pCamera)->GetMatrix();
-		camPos = *FUN_inline_BodyOf(m_pCamera)->GetPos();
+		camMatrix = *m_pCamera->GetMatrix();
+		camPos = *m_pCamera->GetPos();
 	}
 
 	// What the arrow points at: delta is the vector to it, targetPos / targetMatrix its placement.
@@ -1247,7 +1247,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		foyer = gTheGameManager.m_pFoyerManager;
 		if (foyer->GetTargetPos(targetPos)) {
 			delta = targetPos;
-			delta -= *FUN_inline_BodyOf(m_pRacer->GetCurrentMobile())->GetPos();
+			delta -= *m_pRacer->GetCurrentMobile()->GetPos();
 			dist = delta.GetLength();
 			targetIndex = 1;
 			targetMatrix = *m_pRacer->GetCurrentMobile()->cObject::m_pPhysicsObject->GetMatrix();
@@ -1260,7 +1260,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	case tRaceTypeBattle: {
 		cLegoRacer* target = gTheGameManager.m_pBattleManager->GetOpponent(m_pRacer);
 		delta = *FUN_inline_BodyOf(target->GetCurrentMobile())->GetPos();
-		delta -= *FUN_inline_BodyOf(m_pRacer->GetCurrentMobile())->GetPos();
+		delta -= *m_pRacer->GetCurrentMobile()->GetPos();
 		Vector direction = delta;
 		dist = direction.Normalise();
 		targetIndex = 1;
