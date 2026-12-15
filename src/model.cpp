@@ -10,6 +10,7 @@
 #include "unk679e34.h"
 #include "camera.h"
 #include "debug.h"
+#include "d3dbuffer.h" // cSourceVertexBuffer (the per-mesh vertex header of the model file)
 #include <math.h>
 
 #include <string.h>
@@ -554,21 +555,6 @@ int cModel::ReadCollisionData(cFile& p_file, unsigned int p_tag, int p_size)
 	return FUN_004b97f0(m_pCollData) != 0;
 }
 
-// The vertex header read from the model file (0x28 bytes) and handed to the vertex buffer.
-struct sModelVertexHeader {
-	char m_unk0x00[8];
-	int m_unk0x08;            // 0x08 as read from the file (the loader only keeps a running total of the counts)
-	int m_unk0x0c;            // 0x0c
-	int m_stride;             // 0x10 bytes per vertex
-	char m_unk0x14[4];        // 0x14
-	unsigned short m_flags;   // 0x18 vertex format bits
-	unsigned short m_count;   // 0x1a number of vertices
-	unsigned short m_unk0x1c; // 0x1c cleared after reading
-	unsigned short m_unk0x1e; // 0x1e
-	void* m_data;             // 0x20 the vertices (a temporary buffer)
-	int m_unk0x24;            // 0x24
-};
-
 // Info read before the indices of a mesh (MDL1 and later).
 struct sModelIndexInfo {
 	int m_unk0x00;
@@ -630,9 +616,199 @@ inline void cModel::SetBounds(const sModelBoundsRecord& p_box, float p_angle)
 // The lowest channel (0..3) no layer uses; raises the channel count to cover it.
 // The vertex buffer is passed by reference (crp1): the virtual call then goes through a copy of the call result in
 // ecx while the member store reads eax (CRP-1, notes/workers/crp1.md).
-static inline void FillVertices(cVertexBuffer* const& p_buffer, sModelVertexHeader* p_header)
+static inline void FillVertices(cVertexBuffer* const& p_buffer, cSourceVertexBuffer* p_header)
 {
-	p_buffer->AddVertices(*(cSourceVertexBuffer*) p_header, 0); // sModelVertexHeader: a view of PS2 cSourceVertexBuffer
+	p_buffer->AddVertices(*p_header, 0);
+}
+
+// The geometry chunk (GEO0 / GEO1): the detail levels and their render groups. UNSURE-NAME (no PS2 symbol: MW inlines it).
+// An inline member working on ReadModel's own locals (references) - op91, c2replay force --inltrace: the original refuses
+// the sModelGroup and cRenderGroup ctors inside the expanded new[] iterators, which no flat ReadModel can give for any
+// size (op90); this body's share (~580-680) does, and the references keep the totals / tag / streamed flag in
+// ReadModel's frame (zeroed at entry, as the original; by-value copies add a stack slot, 93.12).
+inline void cModel::ReadGeometry(cFile* file, int& geoTag, int& streamed, int p_unique, int& totalVertices, int& totalMeshes)
+{
+	file->Read(&m_numGroups, 4, 1);
+	FUN_inline_AllocGroups(m_numGroups);
+
+	int group;
+	for (group = 0; group < m_numGroups; group++) {
+		int numMeshes;
+		if (geoTag == 0x314f4547) {
+			file->Read(&m_groups[group], 0x14, 1);
+			numMeshes = m_groups[group].m_numMeshes;
+			if (m_groups[group].m_pPositions != 0) {
+				m_groups[group].m_pPositions = new Vector[numMeshes];
+				file->Read(m_groups[group].m_pPositions, numMeshes * 0xc, 1);
+			}
+		}
+		else {
+			file->Read(&numMeshes, 4, 1);
+			m_groups[group].m_numMeshes = numMeshes;
+		}
+
+		cRenderGroup* meshes = new cRenderGroup[numMeshes];
+		m_groups[group].m_meshes = meshes;
+		cRenderGroup* mesh = m_groups[group].m_meshes;
+		totalMeshes += numMeshes;
+
+		int meshIndex;
+		for (meshIndex = 0; meshIndex < numMeshes; meshIndex++, mesh++) {
+			int unique = p_unique;
+			int usesLayers = 0;
+			int j;
+
+			file->Read(mesh, 0x3c, 1);
+			mesh->m_pBumpData = 0;
+			mesh->m_pVertexBuffer = 0;
+			mesh->m_pPrimitiveBuffer = 0;
+
+			for (j = 0; j < mesh->m_layers.m_numEffects; j++) {
+				cTextureBlend* layer = &mesh->m_layers.m_blends[j];
+				int id = layer->m_effect;
+				if (gpRenderer->DoesMapTypeModifyVertices(id) == 1) {
+					usesLayers = 1;
+				}
+				if (layer->m_textureIndex != -1) {
+					layer->m_textureIndex = (short) m_resources.GetTexture(layer->m_textureIndex);
+				}
+			}
+			if (usesLayers == 1) {
+				unique = 1;
+			}
+
+			mesh->m_material = (short) m_resources.GetMaterial(mesh->m_material);
+
+			for (j = 0; j < mesh->m_layers.m_numEffects; j++) {
+				int id = mesh->m_layers.m_blends[j].m_effect;
+				if (gpRenderer->DoesMapTypeHaveCoordSet(id) == 0) {
+					mesh->m_layers.m_blends[j].m_coordIndex = 0xf;
+				}
+			}
+
+			short count = mesh->m_layers.m_numEffects;
+			int maxValue = 0;
+			for (short k = 0; k < count; k++) {
+				int value = mesh->m_layers.m_blends[k].m_coordIndex & 0xf;
+				if (value != 0xf && value > maxValue) {
+					maxValue = value;
+				}
+			}
+			mesh->m_layers.m_numCoords = (unsigned char) (maxValue + 1);
+
+			for (j = 0; j < mesh->m_layers.m_numEffects; j++) {
+				cTextureBlend* layer = &mesh->m_layers.m_blends[j];
+				int value = 0;
+				if (gpRenderer->DoesMapTypeHaveCoordSet(layer->m_effect) == 1) {
+					value = layer->m_coordIndex & 0xf;
+					if (value == 0xf) {
+						value = mesh->m_layers.GetFreeCoordIndex();
+					}
+				}
+				layer->m_coordIndex = (unsigned char) value;
+			}
+
+			// The vertices
+			cSourceVertexBuffer header; // PS2: a cSourceVertexBuffer local (Models.cpp instantiates its destructor)
+			header.m_numVertices = 0;
+			header.m_data = 0;
+			file->Read(&header, 0x28, 1);
+			if (streamed == 1) {
+				file->SeekCurrent(header.m_numVertices * header.m_stride);
+				mesh->m_pVertexBuffer = 0;
+				header.m_data = 0;
+				header.m_owned = 0;
+			}
+			else {
+				int stride = header.m_stride;
+				cMemorySystem* mm = cMemorySystem::GetMemorySys();
+				header.m_data = (char*) mm->GetMemoryHigh(header.m_numVertices * stride, "Temporary vertex buffer");
+				header.m_owned = 0;
+				file->Read(header.m_data, header.m_numVertices * header.m_stride, 1);
+				unsigned int mask = mesh->m_layers.m_effects;
+				unsigned int format = gpRenderer->GetAdditionalVertexFlags(mask);
+				cSourceVertexBuffer* vh = &header;
+				totalVertices += vh->m_numVertices;
+				mesh->m_pVertexBuffer = gpRenderer->CreateVertexBuffer(header.m_format | format, header.m_numVertices, (signed char) mesh->m_layers.m_numCoords, unique);
+				FillVertices(mesh->m_pVertexBuffer, &header);
+				mm = cMemorySystem::GetMemorySys();
+				mm->FreeMemory(header.m_data);
+			}
+
+			// The indices
+			ePrimitiveType type;
+			int numIndices;
+			if (m_magic >= 0x314c444d) {
+				sModelIndexInfo info;
+				file->Read(&info, 0xc, 1);
+				type = info.m_type;
+				numIndices = info.m_count;
+				switch (type) {
+				case 0:
+					mesh->m_numFaces = (unsigned short) (numIndices / 3);
+					break;
+				case 1:
+				case 2:
+					mesh->m_numFaces = (unsigned short) (numIndices - 2);
+					break;
+				case 3:
+					mesh->m_numFaces = (unsigned short) (numIndices / 2);
+					break;
+				case 4:
+					mesh->m_numFaces = (unsigned short) (numIndices - 1);
+					break;
+				case 5:
+					mesh->m_numFaces = (unsigned short) numIndices;
+					break;
+				}
+			}
+			else {
+				int count;
+				file->Read(&type, 4, 1);
+				switch (type) {
+				case 0:
+					count = (unsigned short) mesh->m_numFaces * 3;
+					break;
+				case 1:
+				case 2:
+					count = (unsigned short) mesh->m_numFaces + 2;
+					break;
+				case 3:
+					count = (unsigned short) mesh->m_numFaces << 1;
+					break;
+				case 4:
+					count = (unsigned short) mesh->m_numFaces + 1;
+					break;
+				case 5:
+					count = (unsigned short) mesh->m_numFaces;
+					break;
+				}
+				numIndices = count;
+			}
+
+			if (streamed == 1) {
+				int handle = gpRenderer->GetPlatformSpecificGeometry(m_pPlatformSpecificGeometry, group, meshIndex);
+				file->SeekCurrent(numIndices * 2);
+				cPrimitiveBuffer* indexBuffer = gpRenderer->CreatePrimitiveBuffer(tPlatformSpecificPrimitive, 0);
+				mesh->m_pPrimitiveBuffer = indexBuffer;
+				indexBuffer->m_vertexIndices = (unsigned short*) handle;
+			}
+			else {
+				cPrimitiveBuffer* indexBuffer = gpRenderer->CreatePrimitiveBuffer(type, numIndices);
+				mesh->m_pPrimitiveBuffer = indexBuffer;
+				if (indexBuffer->Open(0, numIndices, 1) == 1) {
+					indexBuffer->AddIndicesFromFile(*file, numIndices);
+					indexBuffer->Close(1, 1);
+				}
+			}
+
+			gpRenderer->FinaliseRenderGroup(*mesh);
+			if (mesh->m_layers.m_effects & 8) {
+				m_globalLight = 1;
+			}
+			// ~cSourceVertexBuffer frees the data if it still owns it
+		}
+	}
 }
 
 // Reads the model (MDL0 / MDL1 / MDL2) from the file: header, bounds, the bitmap and material
@@ -642,7 +818,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 {
 	cFile* file = &p_file;
 	int streamed = 0;
-	int local84 = 0; // running vertex total (never read)
+	int totalVertices = 0; // the load totals: read only by the compiled-out report at the end
 	int totalMeshes = 0;
 	int numBitmaps;
 	int numMaterials;
@@ -691,8 +867,8 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 	file->Read(bitmaps, numBitmaps * 0x108, 1);
 
 	for (bitmapIndex = 0; bitmapIndex < numBitmaps; bitmapIndex++) {
-		cRenderer* renderer = gpRenderer;
-		if (renderer->IsEffectAvailable(bitmaps[bitmapIndex].m_type) == 1) {
+		// the renderer accessor (object loaded before the argument; the one later inline site the SetBounds cut needs, op91)
+		if (cRenderer::Instance()->IsEffectAvailable(bitmaps[bitmapIndex].m_type) == 1) {
 			if (bitmaps[bitmapIndex].m_shared == bitmapIndex) {
 				indices[bitmapIndex] = gpRenderer->LoadTexture(bitmaps[bitmapIndex].m_name, bitmaps[bitmapIndex].m_type, -1, 1, 1);
 			}
@@ -752,194 +928,65 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 	}
 
 	if (geoTag == 0x304f4547 ||geoTag == 0x314f4547) {
-		file->Read(&m_numGroups, 4, 1);
-		FUN_inline_AllocGroups(m_numGroups);
-
-		int group;
-		for (group = 0; group < m_numGroups; group++) {
-			int numMeshes;
-			if (geoTag == 0x314f4547) {
-				file->Read(&m_groups[group], 0x14, 1);
-				numMeshes = m_groups[group].m_numMeshes;
-				if (m_groups[group].m_pPositions != 0) {
-					m_groups[group].m_pPositions = new Vector[numMeshes];
-					file->Read(m_groups[group].m_pPositions, numMeshes * 0xc, 1);
-				}
-			}
-			else {
-				file->Read(&numMeshes, 4, 1);
-				m_groups[group].m_numMeshes = numMeshes;
-			}
-
-			cRenderGroup* meshes = new cRenderGroup[numMeshes];
-			m_groups[group].m_meshes = meshes;
-			cRenderGroup* mesh = m_groups[group].m_meshes;
-			totalMeshes += numMeshes;
-
-			int meshIndex;
-			for (meshIndex = 0; meshIndex < numMeshes; meshIndex++, mesh++) {
-				int unique = p_unique;
-				int usesLayers = 0;
-				int j;
-
-				file->Read(mesh, 0x3c, 1);
-				mesh->m_pBumpData = 0;
-				mesh->m_pVertexBuffer = 0;
-				mesh->m_pPrimitiveBuffer = 0;
-
-				for (j = 0; j < mesh->m_layers.m_numEffects; j++) {
-					cTextureBlend* layer = &mesh->m_layers.m_blends[j];
-					int id = layer->m_effect;
-					if (gpRenderer->DoesMapTypeModifyVertices(id) == 1) {
-						usesLayers = 1;
-					}
-					if (layer->m_textureIndex != -1) {
-						layer->m_textureIndex = (short) m_resources.GetTexture(layer->m_textureIndex);
-					}
-				}
-				if (usesLayers == 1) {
-					unique = 1;
-				}
-
-				mesh->m_material = (short) m_resources.GetMaterial(mesh->m_material);
-
-				for (j = 0; j < mesh->m_layers.m_numEffects; j++) {
-					int id = mesh->m_layers.m_blends[j].m_effect;
-					if (gpRenderer->DoesMapTypeHaveCoordSet(id) == 0) {
-						mesh->m_layers.m_blends[j].m_coordIndex = 0xf;
-					}
-				}
-
-				short count = mesh->m_layers.m_numEffects;
-				int maxValue = 0;
-				for (short k = 0; k < count; k++) {
-					int value = mesh->m_layers.m_blends[k].m_coordIndex & 0xf;
-					if (value != 0xf && value > maxValue) {
-						maxValue = value;
-					}
-				}
-				mesh->m_layers.m_numCoords = (unsigned char) (maxValue + 1);
-
-				for (j = 0; j < mesh->m_layers.m_numEffects; j++) {
-					cTextureBlend* layer = &mesh->m_layers.m_blends[j];
-					int value = 0;
-					if (gpRenderer->DoesMapTypeHaveCoordSet(layer->m_effect) == 1) {
-						value = layer->m_coordIndex & 0xf;
-						if (value == 0xf) {
-							value = mesh->m_layers.GetFreeCoordIndex();
-						}
-					}
-					layer->m_coordIndex = (unsigned char) value;
-				}
-
-				// The vertices
-				sModelVertexHeader header;
-				header.m_count = 0;
-				header.m_data = 0;
-				file->Read(&header, 0x28, 1);
-				if (streamed == 1) {
-					file->SeekCurrent(header.m_count * header.m_stride);
-					mesh->m_pVertexBuffer = 0;
-					header.m_data = 0;
-					header.m_unk0x1c = 0;
-				}
-				else {
-					int stride = header.m_stride;
-					cMemorySystem* mm = cMemorySystem::GetMemorySys();
-					header.m_data = mm->GetMemoryHigh(header.m_count * stride, "Temporary vertex buffer");
-					header.m_unk0x1c = 0;
-					file->Read(header.m_data, header.m_count * header.m_stride, 1);
-					unsigned int mask = mesh->m_layers.m_effects;
-					unsigned int format = gpRenderer->GetAdditionalVertexFlags(mask);
-					sModelVertexHeader* vh = &header;
-					local84 += vh->m_count;
-					mesh->m_pVertexBuffer = gpRenderer->CreateVertexBuffer(header.m_flags | format, header.m_count, (signed char) mesh->m_layers.m_numCoords, unique);
-					FillVertices(mesh->m_pVertexBuffer, &header);
-					mm = cMemorySystem::GetMemorySys();
-					mm->FreeMemory(header.m_data);
-				}
-
-				// The indices
-				ePrimitiveType type;
-				int numIndices;
-				if (m_magic >= 0x314c444d) {
-					sModelIndexInfo info;
-					file->Read(&info, 0xc, 1);
-					type = info.m_type;
-					numIndices = info.m_count;
-					switch (type) {
-					case 0:
-						mesh->m_numFaces = (unsigned short) (numIndices / 3);
-						break;
-					case 1:
-					case 2:
-						mesh->m_numFaces = (unsigned short) (numIndices - 2);
-						break;
-					case 3:
-						mesh->m_numFaces = (unsigned short) (numIndices / 2);
-						break;
-					case 4:
-						mesh->m_numFaces = (unsigned short) (numIndices - 1);
-						break;
-					case 5:
-						mesh->m_numFaces = (unsigned short) numIndices;
-						break;
-					}
-				}
-				else {
-					int count;
-					file->Read(&type, 4, 1);
-					switch (type) {
-					case 0:
-						count = (unsigned short) mesh->m_numFaces * 3;
-						break;
-					case 1:
-					case 2:
-						count = (unsigned short) mesh->m_numFaces + 2;
-						break;
-					case 3:
-						count = (unsigned short) mesh->m_numFaces << 1;
-						break;
-					case 4:
-						count = (unsigned short) mesh->m_numFaces + 1;
-						break;
-					case 5:
-						count = (unsigned short) mesh->m_numFaces;
-						break;
-					}
-					numIndices = count;
-				}
-
-				if (streamed == 1) {
-					int handle = gpRenderer->GetPlatformSpecificGeometry(m_pPlatformSpecificGeometry, group, meshIndex);
-					file->SeekCurrent(numIndices * 2);
-					cPrimitiveBuffer* indexBuffer = gpRenderer->CreatePrimitiveBuffer(tPlatformSpecificPrimitive, 0);
-					mesh->m_pPrimitiveBuffer = indexBuffer;
-					indexBuffer->m_vertexIndices = (unsigned short*) handle;
-				}
-				else {
-					cPrimitiveBuffer* indexBuffer = gpRenderer->CreatePrimitiveBuffer(type, numIndices);
-					mesh->m_pPrimitiveBuffer = indexBuffer;
-					if (indexBuffer->Open(0, numIndices, 1) == 1) {
-						indexBuffer->AddIndicesFromFile(*file, numIndices);
-						indexBuffer->Close(1, 1);
-					}
-				}
-
-				gpRenderer->FinaliseRenderGroup(*mesh);
-				if (mesh->m_layers.m_effects & 8) {
-					m_globalLight = 1;
-				}
-
-				if (header.m_unk0x1c != 0 && header.m_data != 0) {
-					cMemorySystem* mm = cMemorySystem::GetMemorySys();
-					mm->FreeMemory(header.m_data);
-				}
-			}
-		}
+		ReadGeometry(file, geoTag, streamed, p_unique, totalVertices, totalMeshes);
 	}
 
 	m_pSortedDetail = FUN_inline_FindGroup(3);
+
+	// match-only DEAD-DEBUG-PAD (op91; policy cfs1, user 2026-12-08): the compiled-out load report of the model.
+	// Evidence that ReadModel had one: p_name is never used and the vertex / mesh totals are summed but never read, in
+	// the PC and the PS2 build alike (PS2 0x20ae70 never reads a1 and keeps the zeroed totals); a dead block's string
+	// literals are not emitted (op91 probe), so the exe cannot show its text. The statements are a reconstruction. What
+	// the bytes fix (op91, c2replay force --inltrace): dead code emits nothing but counts toward ReadModel's F.size; the
+	// original needs F.size in about [1836, 1960) IL (without this block 1061) for the SetBounds cut (SetFromBox
+	// expanded, only its first Vector(x,y,z) inlined) and for the ReadGeometry share that refuses the sModelGroup /
+	// cRenderGroup ctors. No inline callees inside (RULE DEAD-CALL-SITES): MyPrintf (out of line) and member reads only.
+	if (0) {
+		MyPrintf("Model %s: format %c, radius %f, fading %d", p_name, (char) (m_magic >> 24), m_radius, m_allowFading);
+		if (m_bounds) {
+			MyPrintf("  bounds centre (%f, %f, %f) radius %f", m_bounds->m_centre.m_x, m_bounds->m_centre.m_y,
+				m_bounds->m_centre.m_z, m_bounds->m_radius);
+			for (int corner = 0; corner < 8; corner++) {
+				MyPrintf("  corner %d (%f, %f, %f)", corner, m_bounds->m_corners[corner].m_x, m_bounds->m_corners[corner].m_y,
+					m_bounds->m_corners[corner].m_z);
+			}
+		}
+		MyPrintf("  %d textures, %d materials", m_resources.NumTextureIndices, m_resources.m_count1);
+		for (int texture = 0; texture < m_resources.NumTextureIndices; texture++) {
+			MyPrintf("    texture %d: id %d", texture, m_resources.m_ids[texture]);
+		}
+		for (int material = 0; material < m_resources.m_count1; material++) {
+			MyPrintf("    material %d: id %d", material, m_resources.m_ids[m_resources.NumTextureIndices + material]);
+		}
+		MyPrintf("  global light %d, sorted detail %p, platform geometry %x", m_globalLight, m_pSortedDetail,
+			m_pPlatformSpecificGeometry);
+		MyPrintf("  %d detail levels, %d meshes, %d vertices, streamed %d", m_numGroups, totalMeshes, totalVertices, streamed);
+		for (int level = 0; level < m_numGroups; level++) {
+			sModelGroup* detail = &m_groups[level];
+			MyPrintf("  detail level %d: type %d, max edge %d, %d meshes", level, detail->m_type, detail->m_maxEdgeLength,
+				detail->m_numMeshes);
+			for (int index = 0; index < detail->m_numMeshes; index++) {
+				cRenderGroup* rg = &detail->m_meshes[index];
+				MyPrintf("    mesh %d: material %d, %d faces, %d layers, %d coord sets, effects %x", index, rg->m_material,
+					rg->m_numFaces, rg->m_layers.m_numEffects, rg->m_layers.m_numCoords, rg->m_layers.m_effects);
+				MyPrintf("      %d vertices, vertex buffer %p, index buffer %p, bump data %p", rg->m_numVertices,
+					rg->m_pVertexBuffer, rg->m_pPrimitiveBuffer, rg->m_pBumpData);
+				if (detail->m_pPositions) {
+					MyPrintf("      at (%f, %f, %f)", detail->m_pPositions[index].m_x, detail->m_pPositions[index].m_y,
+						detail->m_pPositions[index].m_z);
+				}
+				for (int layer = 0; layer < rg->m_layers.m_numEffects; layer++) {
+					cTextureBlend* blend = &rg->m_layers.m_blends[layer];
+					MyPrintf("      layer %d: effect %d, texture %d, coords %d, tiling %d", layer, blend->m_effect,
+						blend->m_textureIndex, blend->m_coordIndex, blend->m_tilingInfo);
+				}
+			}
+		}
+		if (m_pSortedDetail) {
+			MyPrintf("  sorted detail level: type %d, %d meshes", m_pSortedDetail->m_type, m_pSortedDetail->m_numMeshes);
+		}
+		MyPrintf("End of model %s", p_name);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a9020

@@ -291,6 +291,7 @@ public:
 	static int NoMipping;       // 1: the lowest detail levels (radius > 25 still uses the far group)
 	int ReadCollisionData(cFile& p_file, unsigned int p_tag, int p_size);
 	void ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_unk);
+	inline void ReadGeometry(cFile* file, int& geoTag, int& streamed, int p_unique, int& totalVertices, int& totalMeshes);
 	inline void SetBounds(const struct sModelBoundsRecord& p_box, float p_angle);
 	void FinaliseRenderGroups();
 	cModel& operator=(const cModel& p_other);
