@@ -301,8 +301,8 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 			cGeneralMobile* car = (cGeneralMobile*) m_unk0x190->GetCurrentMobile();
 			vel = car->GetVel();
 			m_pos = *car->GetPos();
-			((cTBBody*) FUN_inline_BodyOf(this))->SetPos(m_pos);
-			((cTBBody*) FUN_inline_BodyOf(this))->SetVelocity(vel);
+			SetPos(m_pos);
+			SetVelocity(vel);
 			float v = (m_time * 0.5f) / m_ThunderBuildTime;
 			if (dev) {
 				dev->ApplyConstantForce(0, v < 0.2f ? 0.2f : v);
@@ -312,12 +312,11 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 			if (dev) {
 				dev->RemoveConstantForce();
 			}
-			cTBBody* body = (cTBBody*) FUN_inline_BodyOf(this);
-			body->SetPos(m_pos);
+			SetPos(m_pos);
 			vel.m_x = 0.0f;
 			vel.m_y = 0.0f;
 			vel.m_z = 0.0f;
-			body->SetVelocity(vel);
+			SetVelocity(vel);
 			hit = RadiusCollisionCheck(m_state, FloatToInt(m_fade * 255.0f));
 		}
 		cSoundVoice* charge = m_charge;

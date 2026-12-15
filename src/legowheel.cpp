@@ -139,7 +139,7 @@ int cLegoWheel::UpdatePhysics()
 	sSurface* surface = &params->m_unk0xe4; // the racer's surface record
 
 	if (car->m_unk0x1b0 > 0.0f) {
-		FUN_inline_BodyOf(this)->ZeroKineticEnergy();
+		ZeroKineticEnergy();
 	}
 	if (m_unk0x2ac > 0) {
 		m_unk0x2ac--;
@@ -158,7 +158,7 @@ int cLegoWheel::UpdatePhysics()
 	Matrix* bodyMatrix = body->GetMatrix();
 	Vector axis = m_unk0x204;
 	axis *= *bodyMatrix;
-	Vector carPos = *FUN_inline_BodyOf(car)->GetPos();
+	Vector carPos = *car->GetPos();
 	unsigned int other = 0;
 	if (m_ends[0].m_body == (cUnk0x54RigidView*) body) {
 		other = 1;
