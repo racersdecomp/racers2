@@ -1002,10 +1002,6 @@ void cModel::FinaliseRenderGroups()
 	}
 }
 
-// match-only INLINE-PAD: stands in for missing real inline sites (op66, plan 12-13 decision 3: replaces the LR2_MODEL_UNIT
-// device; the count at each use is the measured census window k).
-static inline void FUN_inline_PadSites() {}
-
 // FUNCTION: LEGORACERS2 0x4a9070
 cModel& cModel::operator=(const cModel& p_other)
 {
@@ -1021,13 +1017,15 @@ cModel& cModel::operator=(const cModel& p_other)
 	int i;
 	FUN_inline_AllocGroups(m_numGroups);
 
+	// The group / mesh pointers are read through the header accessors (op117: these are the inline sites op66's
+	// INLINE-PAD x10 stood for; they leave the sModelGroup and cRenderGroup ctors refused as in the original).
 	for (i = 0; i < m_numGroups; i++) {
-		m_groups[i].m_numMeshes = p_other.m_groups[i].m_numMeshes;
-		m_groups[i].m_meshes = new cRenderGroup[m_groups[i].m_numMeshes];
+		GetGroups()[i].m_numMeshes = p_other.GetGroups()[i].m_numMeshes;
+		GetGroups()[i].m_meshes = new cRenderGroup[GetGroups()[i].m_numMeshes];
 
-		cRenderGroup* from = p_other.m_groups[i].m_meshes;
-		cRenderGroup* to = m_groups[i].m_meshes;
-		for (int j = 0; j < m_groups[i].m_numMeshes; j++) {
+		cRenderGroup* from = p_other.GetGroups()[i].GetRenderGroups();
+		cRenderGroup* to = GetGroups()[i].GetRenderGroups();
+		for (int j = 0; j < GetGroups()[i].m_numMeshes; j++) {
 			*to++ = *from++;
 		}
 	}
@@ -1047,7 +1045,6 @@ cModel& cModel::operator=(const cModel& p_other)
 
 	m_pCollData = 0;
 	m_collDataLen = 0;
-	FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x10 (census k 10..19 at the end: 40.31 -> 100; op90 with FUN_inline_AllocGroups: k 6..13)
 	return *this;
 }
 

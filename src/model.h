@@ -341,7 +341,7 @@ public:
 			m_groups[i].m_type = (eGeometryDetail) (i + 1);
 		}
 	}
-	sModelGroup* GetGroups() { return m_groups; } // op63 (spline.cpp's file-local copy). UNSURE-NAME
+	sModelGroup* GetGroups() const { return m_groups; } // op63 (spline.cpp's file-local copy); const: operator= reads p_other through it (op117). UNSURE-NAME
 
 	unsigned int m_magic;                // 0x00 "MDL2"
 	int m_globalLight;               // 0x04
