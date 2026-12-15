@@ -238,9 +238,6 @@ int cWheel::UpdatePhysics()
 	spinAxis *= m;
 	m_unk0x288 = spinAxis;
 	m_unk0x288 *= m_unk0x260 * m_unk0x21c;
-	Vector sideForce;
-	sideForce.Set(0.0f, 0.0f, 0.0f);
-	float torque = 0.0f;
 	rel += m_unk0x288;
 
 	float normalPart = -rel.Dot(m_unk0x240);
@@ -250,6 +247,9 @@ int cWheel::UpdatePhysics()
 
 	float slip = rel.GetLength();
 	m_unk0x284 = slip;
+	Vector sideForce;
+	sideForce.Set(0.0f, 0.0f, 0.0f);
+	float torque = 0.0f;
 	if (slip > 0.0001f) {
 		limit = friction * force;		// reuses limit (one variable in the original; res5, ilsolve E1)
 		if (slip < 0.25f) {

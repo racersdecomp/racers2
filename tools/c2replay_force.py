@@ -11,6 +11,11 @@
                 (lowest wins, ties in class order eax ecx edx esi edi ebx ebp); for pick K (or every tied pick) the
                 earlier ranges holding each unavailable register, with the block where their range ends (last use):
                 the place a statement reorder frees or keeps the register (rule I40, op85/op86)
+  python tools/c2replay.py force DIR --fn 0xADDR|NAME --inltrace       op90: c2's REAL inline decision at every
+                candidate site of the function (expander 0x107181a8), in decision order, indented by depth: callee,
+                IL size, args/params, inline_depth limit, budget B, sites left n, share (B - charged size) / n, the
+                35000 running total, -> INLINE / REFUSE(size|depth|args|total) / ACCEPTED-BUT-NOT-EXPANDED (a late
+                refusal: ReturnUdt / EH / growth). NAME = a substring of the decorated name (e.g. ??4cModel)
 
 Decision file: one decision a line, `SITE K VALUE` (# comments):
   pick K R      global colouring: the K-th pick of the function (end of FUN_10732f7c, 0x10733101, edi = the register
@@ -269,9 +274,80 @@ def print_explain(picks, k=None):
                 for q in hold) or 'not by an earlier pick of this function (class / call-crossing / pre-coloured)'))
 
 
+INL_DRV, INL_EXP, INL_SITE, INL_REF, INL_ACC = 0x107180fd, 0x107181a8, 0x10718707, 0x10718242, 0x107187b3
+
+
+def inltrace(C, d, want):
+    """op90: one logging run of the unit; c2's inline decisions for the function(s) whose name contains `want`.
+    Breakpoints [read in c2 0x107181a8]: 0x107180fd per-function driver (ecx = function record, [[ecx]+0x18] name);
+    0x107181a8 expander entry (edx = depth, [esp+4] = budget); 0x10718707 per-site test (edi = callee symbol: +0x18
+    name, +0x6b params, +0x6d IL size, +0x73 flags; esi = actual args, eax = hidden struct return; ebx = site:
+    +8 inline_depth limit; [esp+0x30] sites left n, [esp+0x34] depth, [esp+0x48] budget; [0x1079f234] running total);
+    0x10718242 = early refusal; 0x107187b3 = accepted (clone made; no expander entry after it = late refusal)."""
+    import struct
+    d, meta = C.load(d)
+    bp = os.path.join(d, 'inl-bp.txt')
+    log = os.path.join(d, 'inl-log.txt')
+    with open(bp, 'w') as f:
+        f.write('%x [[ecx+0]+0x18]+0:10\n' % INL_DRV)
+        f.write('%x [[ecx+0]+0x18]+0:10 esp+4:2\n' % INL_EXP)
+        f.write('%x [edi+0x18]+0:10 edi+0x6b:3 ebx+8:1 esp+0x30:1 esp+0x34:1 esp+0x48:1 abs+0x1079f234:1\n' % INL_SITE)
+        f.write('%x\n%x\n' % (INL_REF, INL_ACC))
+    rc, obj, out, w = C.run(d, wrap=[debugger(C), bp], env_extra={'DBG_OUT': log}, tag='inl', timeout=3600)
+    if rc or not obj:
+        sys.exit('c2replay force --inltrace: logging run failed rc %s: %s' % (rc, out[-400:]))
+    res = ['# logging run gave the reference object: %s' % C.same_obj(os.path.join(d, 'ref.obj'), obj)]
+    shutil.rmtree(w, ignore_errors=True)
+
+    def nm(ds):
+        return b''.join(struct.pack('<I', x) for x in ds).split(b'\0')[0].decode('latin-1')
+    ev, _ = parse_log(log)
+    on, pend = False, None
+    for i, (addr, hit, regs, ds) in enumerate(ev):
+        if addr == INL_DRV:
+            on = want in nm(ds[0])
+            if on:
+                res.append('=== %s' % nm(ds[0]))
+            continue
+        if not on:
+            continue
+        if addr == INL_EXP:
+            res.append('%s  [expand %s depth=%d budget=%d]' % ('  ' * regs['edx'], nm(ds[0]), regs['edx'], ds[1][0]))
+        elif addr == INL_SITE:
+            raw = struct.pack('<III', *ds[1])
+            nparams, size = struct.unpack('<hh', raw[0:4])
+            flags = struct.unpack('<I', raw[8:12])[0]
+            lim, n, depth, budget, total = ds[2][0] & 0xff, ds[3][0], ds[4][0], ds[5][0], ds[6][0]
+            why = []
+            if lim < depth:
+                why.append('depth')
+            if not flags & 0x2000:
+                if size > 40 and size > budget:
+                    why.append('size')
+                if total > 35000:
+                    why.append('total')
+            if regs['esi'] != nparams + regs['eax']:
+                why.append('args')
+            pend = (depth, '%s%-40s sz=%4d args=%d/%d+%d lim=%d B=%5d n=%2d share=%5d tot=%5d' % (
+                '  ' * depth, nm(ds[0])[:40], size, regs['esi'], nparams, regs['eax'], lim, budget, n,
+                (budget - (size if size > 40 else 0)) // max(n, 1), total), why)
+        elif addr == INL_REF and pend:
+            res.append(pend[1] + '  -> REFUSE(%s)' % ','.join(pend[2] or ['other']))
+            pend = None
+        elif addr == INL_ACC and pend:
+            nxt = ev[i + 1] if i + 1 < len(ev) else None
+            ok = nxt is not None and nxt[0] == INL_EXP and nxt[2]['edx'] == pend[0] + 1
+            res.append(pend[1] + ('  -> INLINE' if ok else '  -> ACCEPTED-BUT-NOT-EXPANDED'))
+            pend = None
+    return res
+
+
 def cmd_force(a):
     import c2replay as C
     import c2replay_mut as M
+    if a.inltrace:
+        print('\n'.join(inltrace(C, a.dir, a.fn if not a.fn.lower().startswith('0x') else fn_name(IL.Unit(a.dir), a.fn))))
+        return 0
     u = IL.Unit(a.dir)
     name = fn_name(u, a.fn)
     addr = int(a.fn, 16) if a.fn.lower().startswith('0x') else None
@@ -341,6 +417,8 @@ def add_commands(sub, c2replay):
     p.add_argument('--refresh', action='store_true')
     p.add_argument('--keep', action='store_true')
     p.add_argument('--trace', action='store_true')
+    p.add_argument('--inltrace', action='store_true',
+                   help="op90: c2's real inline decision at every candidate site (budget, n, share, refusal test)")
     p.add_argument('--explain', type=int, nargs='?', const=0, metavar='K',
                    help='op86: every pick with its available set + scores; for pick K (or, without K, every tied '
                         'pick) which earlier ranges hold the unavailable registers')
