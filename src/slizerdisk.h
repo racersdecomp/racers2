@@ -57,7 +57,7 @@ public:
 	int PreparePhysics() { return 0; }
 	void Render() {}
 	cWeaponSensor();
-	virtual int PreventCollisionImpulse(sContact* p_contact); // cMobilePhysics slot 0x34: forwarder to cDiskSensorBody::PreventCollisionImpulse
+	virtual int PreventCollisionImpulse(sContact* p_contact); // cMobilePhysics slot 0x34 only: MSVC enters it with this = the cMobilePhysics base (+0x58)
 	~cWeaponSensor();
 
 	void InitialiseObject();
@@ -69,21 +69,6 @@ public:
 	Vector m_unk0x184;  // 0x184 hit normal
 	float m_unk0x190;  // 0x190 smallest distance
 	Vector m_unk0x194;  // 0x194 sweep direction PS2? SensorPosition
-};
-
-// Body-side view of a cWeaponSensor: 0x48d6c0 is slot 13 of the cMobilePhysics vtable 0x533ca4 and is
-// entered with this = the cMobilePhysics part (object + 0x58). Declared separately so that its
-// this-pointer matches; the original has it in that vtable.
-class cDiskSensorBody : public cMobilePhysics {
-public:
-	int PreventCollisionImpulse(sContact* p_contact); // collision callback
-	// The cWeaponSensor this body is the second base of (same idiom as cWeaponIcespikes::FUN_inline_Crystal).
-	cWeaponSensor* FUN_inline_Sensor() { return (cWeaponSensor*) ((char*) this - 0x58); }
-
-	int m_unk0x128;     // 0x128 (object + 0x180) hit count
-	Vector m_unk0x12c;   // 0x12c (object + 0x184) hit normal
-	float m_unk0x138;   // 0x138 (object + 0x190) smallest distance
-	Vector m_unk0x13c;   // 0x13c (object + 0x194) sweep direction
 };
 
 // One of the 0x40 recorded positions of the disk's trail (0x38 bytes).
