@@ -345,16 +345,16 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 		if (0 < visible) {
 			FUN_004ea550(p_terrain);
 
-			int tileCount = p_terrain->m_tileCount;
 			int halfWidth = p_terrain->m_width >> 1;
-			int maxVertices = m_numVertices - 0x121;
 			int halfHeight = p_terrain->m_height >> 1;
-			char** list = (char**) p_terrain->m_unk0x4a7c;
 			int mode = -1;
 			int count = 0;
 			int indexPos = 0;
 			int vertexBase = 0;
 			int vertexCount = 0;
+			int tileCount = p_terrain->m_tileCount;
+			int maxVertices = m_numVertices - 0x121;
+			char** list = (char**) p_terrain->m_unk0x4a7c;
 
 			if (0 < p_terrain->m_unk0x134) {
 				memcpy(layerIds, p_terrain->m_layerIds, p_terrain->m_unk0x134 * 4);
