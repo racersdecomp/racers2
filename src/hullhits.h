@@ -62,6 +62,7 @@ struct scColl {
 	int FUN_0050bbd0(const sHullVertex* p_v);                       // edge slot that has p_v as an end, -1
 	int FUN_0050bc00(const sHullVertex* p_v);                       // vertex slot of p_v, -1
 	void FUN_0050bc30(int p_i);                               // free edge slot p_i
+	void FreeEdgeCollision(sContact* p_rec);                  // free the edge slot whose contact record is p_rec (inline; UNSURE-NAME)
 	int FindPlaneWithEdge(sHullVertex* p_a, sHullVertex* p_b);     // triangle slot that has p_a or p_b as a vertex, -1
 	int FindEdge(sHullVertex* p_a, sHullVertex* p_b);     // edge slot of the edge a - b, -1
 	void FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b);    // free the vertex slots of a and b
