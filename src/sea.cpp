@@ -33,9 +33,6 @@ static inline void AddVertex(cSea* p_sea, const Vector& p_pos, const cTextureUV&
 	p_sea->m_unk0x25c += p_sea->m_unk0x258;
 }
 
-// match-only INLINE-PAD: stands in for missing real inline sites (R3, plan_1213b; census sco14).
-static inline void FUN_inline_PadSites() {}
-
 // FUNCTION: LEGORACERS2 0x4fdd30
 cSea::cSea(sObjectDesc* p_desc)
 	: cObject(tGeneral, p_desc, 0)
@@ -45,7 +42,6 @@ cSea::cSea(sObjectDesc* p_desc)
 	m_unk0x1b8 = 0;
 	m_unk0x1bc = 0;
 	m_unk0x248 = 0;
-	FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x5 (census k 1..13: 45.76 -> 100)
 }
 
 // FUNCTION: LEGORACERS2 0x4fde10
@@ -59,29 +55,30 @@ void cSea::InitialiseObject()
 	m_unk0x240.FUN_inline_SetRGBA(m_desc.m_colour);
 	m_unk0x240.m_alpha = 0xff;
 	m_unk0x24c = 1;
-	m_unk0x1e4[0].m_columns = 3;
-	m_unk0x1e4[0].m_rows = 3;
+	m_unk0x1e4.m_columns = 3;
+	m_unk0x1e4.m_rows = 3;
 	if (gpRenderer->m_detailLevel <= 2) {
-		m_unk0x1e4[1].m_columns = 3;
-		m_unk0x1e4[1].m_rows = 3;
+		m_unk0x1fc.m_columns = 3;
+		m_unk0x1fc.m_rows = 3;
 		m_unk0x24c = 0;
 	}
 	else {
-		m_unk0x1e4[1].m_columns = 9;
-		m_unk0x1e4[1].m_rows = 9;
+		m_unk0x1fc.m_columns = 9;
+		m_unk0x1fc.m_rows = 9;
 	}
 
-	m_unk0x1e4[0].m_vertices = 9;
-	m_unk0x1e4[1].m_vertices = m_unk0x1e4[1].m_columns * m_unk0x1e4[1].m_rows;
-	m_unk0x1e4[0].m_indices = 14;
-	m_unk0x1e4[1].m_indices = (m_unk0x1e4[1].m_columns * 2 + 1) * (m_unk0x1e4[1].m_rows - 1);
-	m_unk0x1e4[0].m_step = sVec2(0.5f, 0.5f);
-	m_unk0x1e4[1].m_step =
-		sVec2(1.0f / (float) (m_unk0x1e4[1].m_columns - 1), 1.0f / (float) (m_unk0x1e4[1].m_rows - 1));
+	m_unk0x1e4.m_vertices = m_unk0x1e4.m_columns * m_unk0x1e4.m_rows;
+	m_unk0x1fc.m_vertices = m_unk0x1fc.m_columns * m_unk0x1fc.m_rows;
+	m_unk0x1e4.m_indices = (m_unk0x1e4.m_columns * 2 + 1) * (m_unk0x1e4.m_rows - 1);
+	m_unk0x1fc.m_indices = (m_unk0x1fc.m_columns * 2 + 1) * (m_unk0x1fc.m_rows - 1);
+	m_unk0x1e4.m_step =
+		sVec2(1.0f / (float) (m_unk0x1e4.m_columns - 1), 1.0f / (float) (m_unk0x1e4.m_rows - 1));
+	m_unk0x1fc.m_step =
+		sVec2(1.0f / (float) (m_unk0x1fc.m_columns - 1), 1.0f / (float) (m_unk0x1fc.m_rows - 1));
 	m_unk0x214 = 0;
-	m_unk0x218 = m_unk0x1e4[1].m_vertices * 16;
+	m_unk0x218 = m_unk0x1fc.m_vertices * 16;
 	m_unk0x21c = 0;
-	m_unk0x220 = m_unk0x1e4[1].m_indices * 16;
+	m_unk0x220 = m_unk0x1fc.m_indices * 16;
 	m_unk0x224 = 0.015625f;
 	CreateRequiredGrids();
 
@@ -265,10 +262,10 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 	int column;
 	int alpha;
 	if (type == 0) {
-		grid = &m_unk0x1e4[1];
+		grid = &m_unk0x1fc;
 	}
 	else {
-		grid = &m_unk0x1e4[0];
+		grid = &m_unk0x1e4;
 	}
 
 	if (m_unk0x214 + grid->m_vertices > m_unk0x218) {

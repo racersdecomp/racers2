@@ -160,7 +160,10 @@ public:
 	int m_unk0x1d8;                // 0x1d8 material
 	int m_unk0x1dc;                // 0x1dc texture
 	int m_unk0x1e0;                // 0x1e0 second texture
-	sSeaGrid m_unk0x1e4[2];        // 0x1e4 skirt / edge grid, then inner grid
+	// Two members, not an array (op122): PS2 MakeGameObj has no construct loop at +0x1e4, where MW emits
+	// one for a member array of a class with a ctor (cWheelTrack::cWheelTrack, Vector Position[2]).
+	sSeaGrid m_unk0x1e4;           // 0x1e4 skirt / edge grid
+	sSeaGrid m_unk0x1fc;           // 0x1fc inner grid (UNSURE-NAME)
 	int m_unk0x214;                // 0x214 vertices in the batch
 	int m_unk0x218;                // 0x218 vertex capacity
 	int m_unk0x21c;                // 0x21c indices in the batch
