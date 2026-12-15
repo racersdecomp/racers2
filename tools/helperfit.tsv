@@ -25,3 +25,4 @@ VertexPosition	occlusion.cpp	free form of cSourceVertexBuffer::GetVector
 SetSpriteSpin	worldsnow.cpp	overlay spin store
 FreeEdgeCollision	hulltriangle.cpp	nested FreeEdge wrapper (plan_1215 d4, --inltrace op99; UNSURE-NAME)
 GetExtents	model.h	cBoundingBox member: corner extents loop, one definition for CalculateCircular + cCarBrickManager::InitialiseBody (2 sites; son50 variant A)
+MakeVector	collisionbody.h	by-value Vector return for the zeroed-temporary copy (1 site, 0x4d7eb0; op98 Vector batch; UNSURE-NAME)

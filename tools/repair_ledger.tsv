@@ -647,4 +647,4 @@
 0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	90.80%	100	w/op93 2026-12-14	REPAIRED: TEMP-HEADER-PAD 3 -> 53 (exact at 53 / 59 after maths.h +14)	g10predict --scan
 0x4e2850	cMaterialList::FUN_004e2850	97.59%	100	w/op93 2026-12-14	REPAIRED: TEMP-HEADER-PAD 10 -> 4 (exact at 2 / 4 / 24 ... after maths.h +14)	g10predict --scan + reccmp
 0x449750	cLegoRacer::ProcessNormalRacerCamera	97.75%	97.46	w/son54 2026-12-15	OPEN: forward = Vector(0,0,-1) (PS2 ctor form); fadd operand order downstream (line 746) and register picks (755) shifted	op98 vector_forms_1215.md
-0x4c5bb0	cModel::ProduceShadowInfo	99.38%	99.30	w/son54 2026-12-15	OPEN: maths.h -1 symbol (MakeVector moved to collisionbody.h) shifts count/tie	full build
+0x4c5bb0	cModel::ProduceShadowInfo	99.38%	99.30	w/son54 2026-12-15	OPEN: maths.h -1 symbol (MakeVector moved to collisionbody.h) shifts count/tie; accepted G10 tie drop (coordinator 2026-12-15); precheck base says 99.99, son54 own build before change measured 99.38 (baseline discrepancy)	full build
