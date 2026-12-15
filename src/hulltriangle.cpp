@@ -533,16 +533,22 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 			Vector d = va->m_unk0x00;
 			d -= vb->m_unk0x00;
 			// One variable for the denominator and then the fraction (rep8): the original keeps both in the same
-			// memory home (the dead p_coll slot) and pushes t from it with integer moves.
+			// memory home (the dead p_coll slot) and pushes t from it with integer moves. The parallel case drops the
+			// contact and leaves through one test of rec (op104): before jump threading the push is reached by both
+			// defs of t, so t stays one web with the memory-homed denominator instead of the division being
+			// forward-substituted into the argument (rule FWD-MERGE-WEB).
 			float t = d.Dot(cr);
 			if (AbsBits(t) < 0.0000001f) {
 				// The original calls FreeEdge (0x50bc30) here while inlining the later vertex constructors: refused only in
 				// a nested body (op99 --inltrace: at top level B 323 n 5 share 48 -> 79 IL inlined).
 				p_coll.FreeEdgeCollision(rec);
+				rec = 0;
+			} else {
+				t = (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + cr.m_y * vb->m_unk0x00.m_y + cr.m_z * vb->m_unk0x00.m_z)) / t;
+			}
+			if (rec == 0) {
 				return 0;
 			}
-
-			t = (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + cr.m_y * vb->m_unk0x00.m_y + cr.m_z * vb->m_unk0x00.m_z)) / t;
 			sHullVertex tmp;
 			tmp.FUN_0050c9b0(vb, va, t);
 			rec->m_unk0x00 = tmp.m_unk0x00;
