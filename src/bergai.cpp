@@ -64,7 +64,7 @@ void cLegoBergRacer::InitialiseObject()
 		model->m_shadow->SetDimensions(*model->m_bounds, 0.8f, 1.25f);
 		model->m_shadow->SetNoOffset();
 	}
-	*(int*) ((char*) m_body + 0xf4) = m_unk0x60;
+	FUN_inline_BodyOf(m_body)->m_physicsGroup = m_unk0x60;
 	cObjectControl* flags = &m_body->GetControl();
 	flags->SetAIData(6);
 	cCollisionSystem::EnableCollisions(m_body->GetCollisionObject());
@@ -122,8 +122,8 @@ int cLegoBergRacer::UpdateObject(float p_time)
 	}
 	m_body->SteerWalkerSkeletonByAngle(turn);
 	m_body->MoveWalkerSkeleton(3.5f, 0);
-	SetPosition(*(((cUnk0x58Part*) ((char*) m_body + 0x58))->GetPos()), 1);
-	SetOrientation(*(((cUnk0x58Part*) ((char*) m_body + 0x58))->GetRot()), 1);
+	SetPosition(*FUN_inline_BodyOf(m_body)->GetPos(), 1);
+	SetOrientation(*FUN_inline_BodyOf(m_body)->GetRot(), 1);
 	return result;
 }
 
@@ -218,9 +218,9 @@ void cLegoBergRacer::ModeRunning(float p_time)
 // FUNCTION: LEGORACERS2 0x43e710 FOLDED
 void cLegoBergRacer::SetOrientation(const Quaternion& p_rot, int p_update)
 {
-	((cUnk0x58Part*) ((char*) m_body + 0x58))->SetRot((Quaternion*) &p_rot);
+	FUN_inline_BodyOf(m_body)->SetRot(p_rot);
 	if (p_update) {
-		(Quaternion&) m_orientation = *((cUnk0x58Part*) ((char*) m_body + 0x58))->GetRot();
+		(Quaternion&) m_orientation = *FUN_inline_BodyOf(m_body)->GetRot();
 		m_orientation *= m_tilt;
 	}
 }
@@ -261,22 +261,22 @@ void cLegoBergRacer::ShutdownFootsteps()
 // FUNCTION: LEGORACERS2 0x43e9b0
 void* cLegoBergRacer::GetLastGroundContact()
 {
-	return (char*) m_body + 0x2dc;
+	return &m_body->m_unk0x2dc;
 }
 
 // FUNCTION: LEGORACERS2 0x43e9c0
 void* cLegoBergRacer::GetSurfaceNormal()
 {
-	return (char*) m_body + 0x2ac;
+	return &m_body->m_unk0x2ac;
 }
 
 // FUNCTION: LEGORACERS2 0x446640 FOLDED
 void cLegoBergRacer::SetPosition(const Vector& p_pos, int p_flag)
 {
-	((cUnk0x58Part*) ((char*) m_body + 0x58))->SetPos((Vector*) &p_pos);
+	FUN_inline_BodyOf(m_body)->SetPos(p_pos);
 	if (p_flag) {
 		Vector* dst = &m_position;
-		Vector* pos = ((cUnk0x58Part*) ((char*) m_body + 0x58))->GetPos();
+		Vector* pos = FUN_inline_BodyOf(m_body)->GetPos();
 		*dst = *pos;
 		dst->m_x = m_unk0x130.m_x + dst->m_x;
 		dst->m_y = m_unk0x130.m_y + dst->m_y;
