@@ -24,10 +24,7 @@
 // annotated). The empty functions 0x484530 - 0x4845a0 are the atexit destructors of the function
 // statics of 0x483b20 (shared empty ret; not annotated).
 
-#define CS_F32(off) (*(float*) ((char*) this + (off)))
-#define CS_I32(off) (*(int*) ((char*) this + (off)))
-#define CS_V3(off) (*(Vector*) ((char*) this + (off)))
-#define CS_BODY (*(cMobilePhysics*) ((char*) this + 0x58)) // the cMobilePhysics base without the null check
+#define CS_BODY (*FUN_inline_BodyOf(this)) // the cMobilePhysics base without the null check
 
 // GLOBAL: LEGORACERS2 0x53365c
 const float cWeaponCorkScrew::m_CorkBuildTime = 4.5f;
@@ -376,7 +373,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		if (device) {
 			device->ApplyJolt(1.0f);
 		}
-		*(int*) ((char*) m_unk0x208 + 0xf4) = m_unk0x190->m_unk0x60;
+		m_unk0x208->m_physicsGroup = m_unk0x190->m_unk0x60;
 		// fall through
 	case 2: {
 		Vector* pos = &m_pos;
@@ -400,11 +397,11 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 			device->ApplyJolt(0.5f);
 		}
 
-		CS_F32(0x100) = p_time * m_unk0x1c4.m_x + CS_F32(0x100);
-		CS_F32(0x104) = p_time * m_unk0x1c4.m_y + CS_F32(0x104);
-		CS_F32(0x108) = p_time * m_unk0x1c4.m_z + CS_F32(0x108);
+		m_p.m_x = p_time * m_unk0x1c4.m_x + m_p.m_x;
+		m_p.m_y = p_time * m_unk0x1c4.m_y + m_p.m_y;
+		m_p.m_z = p_time * m_unk0x1c4.m_z + m_p.m_z;
 		Vector* vel = &m_vel;
-		FUN_inline_CorkScale(vel, &CS_V3(0x100), CS_F32(0x17c));
+		FUN_inline_CorkScale(vel, &m_p, m_invMass);
 		m_unk0x1a0 = 3;
 		m_unk0x20c = m_vel;
 		m_unk0x1a4 = 0;
@@ -640,25 +637,25 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 int cWeaponCorkScrew::PreparePhysics()
 {
 	if (m_unk0x1a0 == 3) {
-		CS_V3(0x160) = Vector(0.0f, 0.0f, 0.0f);
-		CS_V3(0x124) = Vector(0.0f, 0.0f, 0.0f);
-		CS_V3(0x10c) = Vector(0.0f, 0.0f, 0.0f);
-		CS_V3(0x154) = Vector(0.0f, 0.0f, 0.0f);
+		m_t = Vector(0.0f, 0.0f, 0.0f);
+		m_w = Vector(0.0f, 0.0f, 0.0f);
+		m_l = Vector(0.0f, 0.0f, 0.0f);
+		m_f = Vector(0.0f, 0.0f, 0.0f);
 
 		sContact hit;
 		if (m_unk0x208->GetSensorInfo(&hit)) {
 			m_unk0x1b8 = hit.m_unk0x0c;
 			float back = hit.m_unk0x24 - 1.2f;
 
-			Vector target = *((cMobilePhysics*) ((char*) m_unk0x208 + 0x58))->GetPos();
-			target.AddScaled(*(Vector*) ((char*) m_unk0x208 + 0x194), -back);
+			Vector target = *FUN_inline_BodyOf(m_unk0x208)->GetPos();
+			target.AddScaled(m_unk0x208->m_unk0x194, -back);
 			target -= m_pos;
 			target.Normalise();
 
 			m_unk0x20c.SetScaled(target, m_unk0x1e8);
 
-			Vector trail = *((cMobilePhysics*) ((char*) m_unk0x208 + 0x58))->GetPos();
-			trail.AddScaled(*(Vector*) ((char*) m_unk0x208 + 0x194), -hit.m_unk0x24);
+			Vector trail = *FUN_inline_BodyOf(m_unk0x208)->GetPos();
+			trail.AddScaled(m_unk0x208->m_unk0x194, -hit.m_unk0x24);
 			m_unk0x1dc = m_unk0x1b8;
 			AddFurrow(&trail, 0);
 			return 0;
@@ -689,7 +686,7 @@ int cWeaponCorkScrew::UpdatePhysics()
 		float step = cMobilePhysics::DeltaTime;
 		m_vel.AddScaled(diff, step * 10.0f);
 		m_pos.AddScaled(m_vel, cMobilePhysics::DeltaTime);
-		CS_V3(0x100) = m_vel;
+		m_p = m_vel;
 
 		Vector smoke = m_pos;
 		smoke.m_y = smoke.m_y - 0.5f;
