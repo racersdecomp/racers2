@@ -659,3 +659,4 @@
 0x46a500	cCarDisplay::BuildCar	100	91.70	w/son69	brick/peg +0x58 -> typed upcast (pointer form adds a null check = 64.93)	not repaired
 0x443cd0	cLegoCar::SendThatCarToTheFudgeFactory	95.57	95.05	w/son69	line 1146 raw -> FUN_inline_BodyOf(this)->GetMatrix() (son59 measured 95.05)	not repaired
 0x4297d0	cSecondaryManager::StartFrontEnd	100	effective match only (100%*, no longer exact)	w/son72@74582012 2026-12-15	100*	cSecondaryManager::StartFrontEnd: exact -> effective 100 (instruction order only); equiv EQUIVALENT 56 trials
+0x428650	cSecondaryManager::SetRaceData	99.24	98.22	w/son71	sBodyOwner overlay (+1 decl in mobilebody.h) replaces the raw +0x58 in FUN_inline_BodyOf; G10 shift only	not repaired

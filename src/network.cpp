@@ -18,6 +18,14 @@
 
 #include <string.h>
 
+// A receive message as the queue stores it: the message record (the original SDK's is 0x20 bytes, ours is
+// smaller, so the gap is padded), then the copied payload (cNetQueue::FUN_004f3f20 copies it behind the message).
+struct sQueuedReceive {
+	DPNMSG_RECEIVE m_message;                             // 0x00
+	char m_unk0x18[0x20 - sizeof(DPNMSG_RECEIVE)];        // pad up to the original record size
+	int m_data;                                           // 0x20 first dword of the payload
+};
+
 #pragma comment(lib, "winmm.lib")
 
 int WINAPI FUN_004f3080(DWORD p_type, int p_flag);
@@ -213,7 +221,7 @@ HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 	case DPN_MSGID_RECEIVE: {
 		char* message = (char*) p_event->m_message;
 		sNetPlayer* player = FUN_004b1810(((DPNMSG_RECEIVE*) message)->dpnidSender);
-		int* data = (int*) (message + 0x20);
+		int* data = &((sQueuedReceive*) message)->m_data;
 		if (player != 0 && m_callback != 0) {
 			if (*data < 0) {
 				FUN_004f3550(data, ((DPNMSG_RECEIVE*) message)->dwReceiveDataSize - 8, player->m_playerId);
@@ -310,7 +318,7 @@ int cNetwork::FUN_004f3670(void* p_data, int p_size, unsigned char p_flags, int 
 	}
 	else {
 		short packetId = *(short*) (packet + 6);
-		handle = (DPNHANDLE*) ((char*) m_sends.FUN_004f3c20(packetId) + 4);
+		handle = &m_sends.FUN_004f3c20(packetId)->m_handle;
 	}
 
 	if (p_flags & 1) {

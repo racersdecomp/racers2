@@ -17,9 +17,9 @@ char* cUnk0x4fa8f0::Write(char* p_dst, int& p_size, int p_arg)
 	dst = p_dst;
 	count = 0x50;
 	COPY_VARS(dst, this, count, copy);
-	*(int*) (p_dst + 0x4c) = 0;
+	((cCollisionShell*) p_dst)->m_unk0x4c = 0;
 	p_size += 0x50;
-	char* next = m_unk0x04.Write(p_dst + 0x50, p_size, p_arg);
+	char* next = m_unk0x04.Write(p_dst + sizeof(cCollisionShell), p_size, p_arg);
 	return m_unk0x38.FUN_004fa670(next, p_size, p_arg);
 }
 
