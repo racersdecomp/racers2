@@ -128,18 +128,19 @@ struct sMenuItem {
 	int m_values[5];      // 0x60
 };
 
-// The table of rows: m_table[row][column], 0x1d ints per row (0x74 bytes). Pointers are stored as
-// ints. Columns, with the direction (0 - 4) added to the first of each group:
-enum {
-	ROW_PARENT = 0x00, // row to go back to, -1: none
-	ROW_COUNT = 0x01,  // items in the direction, -1: row unused
-	ROW_ACTIVE = 0x06, // items with their mask bit set
-	ROW_DIR = 0x0b,    // current direction
-	ROW_CUR = 0x0c,    // current item
-	ROW_HEAD = 0x11,   // first item
-	ROW_TAIL = 0x16,   // last item
-	ROW_UNK6C = 0x1b,
-	ROW_LOOP = 0x1c    // the list wraps around
+// One row ("tier") of the menu: the items in each of the five directions. SIZE 0x74
+// op94: real row struct (op78 layout); name follows the PS2 AddTier(sInitScrollingMenuTier&) /
+// FindTierItemWithId vocabulary. UNSURE-NAME (struct and field names; PS2 debug info does not cover the menu)
+struct sScrollingMenuTier {
+	int m_parent;          // 0x00 row to go back to, -1: none
+	int m_count[5];        // 0x04 items in the direction, -1: row unused
+	int m_active[5];       // 0x18 items with their mask bit set
+	int m_dir;             // 0x2c current direction
+	sMenuItem* m_cur[5];   // 0x30 current item
+	sMenuItem* m_head[5];  // 0x44 first item
+	sMenuItem* m_tail[5];  // 0x58 last item
+	int m_unk0x6c;         // 0x6c
+	int m_loop;            // 0x70 the list wraps around
 };
 
 // The object that hands out the menu's camera is the Game Manager's cHudResources (gTheGameManager.m_pSecondaryManager,
@@ -281,7 +282,7 @@ public:
 	void InitArrows();
 	void ShutDownArrows();
 
-	int m_table[0x40][0x1d];          // 0x0000
+	sScrollingMenuTier m_tiers[0x40]; // 0x0000
 	sMenuItem* m_items;               // 0x1d00 block of m_capacity items
 	int m_numItems;                   // 0x1d04
 	int m_capacity;                   // 0x1d08

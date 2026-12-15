@@ -292,7 +292,7 @@ void cScrollingMenu::BeginBuild()
 
 	for (int j = 0; j < 0x40; j++) {
 		for (int col = 0; col < 5; col++) {
-			m_table[j][ROW_COUNT + col] = -1;
+			m_tiers[j].m_count[col] = -1;
 		}
 	}
 }
@@ -300,21 +300,21 @@ void cScrollingMenu::BeginBuild()
 // FUNCTION: LEGORACERS2 0x460b10
 void cScrollingMenu::AddTier(sRowDesc& p_desc)
 {
-	int* row = m_table[p_desc.m_row];
+	sScrollingMenuTier* tier = &m_tiers[p_desc.m_row];
 	int i;
 
 	for (i = 0; i < 5; i++) {
-		row[ROW_HEAD + i] = 0;
-		row[ROW_TAIL + i] = 0;
-		row[ROW_CUR + i] = 0;
-		row[ROW_COUNT + i] = 0;
-		row[ROW_ACTIVE + i] = 0;
+		tier->m_head[i] = 0;
+		tier->m_tail[i] = 0;
+		tier->m_cur[i] = 0;
+		tier->m_count[i] = 0;
+		tier->m_active[i] = 0;
 	}
 
-	row[ROW_DIR] = 0;
-	row[ROW_PARENT] = p_desc.m_parent;
-	row[ROW_UNK6C] = p_desc.m_unk0x6c;
-	row[ROW_LOOP] = p_desc.m_loop;
+	tier->m_dir = 0;
+	tier->m_parent = p_desc.m_parent;
+	tier->m_unk0x6c = p_desc.m_unk0x6c;
+	tier->m_loop = p_desc.m_loop;
 }
 
 // FUNCTION: LEGORACERS2 0x460b60
@@ -396,7 +396,7 @@ void cScrollingMenu::EndBuild()
 
 	for (i = 0; i < 0x40; i++) {
 		for (j = 0; j < 5; j++) {
-			m_table[i][ROW_CUR + j] = m_table[i][ROW_HEAD + j];
+			m_tiers[i].m_cur[j] = m_tiers[i].m_head[j];
 		}
 	}
 
@@ -447,7 +447,7 @@ void cScrollingMenu::Show(int p_texture, int p_keep)
 		m_unk0x2308 = 0;
 		m_row = 0;
 		m_previousRow = -1;
-		m_current = (sMenuItem*) m_table[m_row][ROW_CUR + m_table[m_row][ROW_DIR]];
+		m_current = m_tiers[m_row].m_cur[m_tiers[m_row].m_dir];
 
 		int id = m_current->m_unk0x38;
 
@@ -455,7 +455,7 @@ void cScrollingMenu::Show(int p_texture, int p_keep)
 			m_labels[0]->SetText(id, 0, 0);
 		}
 		else {
-			m_labels[0]->SetText(m_table[0][ROW_UNK6C], 0, 0);
+			m_labels[0]->SetText(m_tiers[0].m_unk0x6c, 0, 0);
 		}
 		m_flip = 0;
 		m_time = 0;
@@ -653,7 +653,7 @@ int cScrollingMenu::MoveLeft()
 
 	sMenuItem* start = m_current;
 	int found = 0;
-	int dir = m_table[m_row][ROW_DIR];
+	int dir = m_tiers[m_row].m_dir;
 	sMenuItem* item = start->m_prev[dir];
 
 	if (item) {
@@ -678,7 +678,7 @@ int cScrollingMenu::MoveLeft()
 				}
 				else if (start->m_unk0x38 != -1) {
 					m_flip = (m_flip == 0);
-					m_labels[m_flip]->SetText(m_table[m_row][ROW_UNK6C], 0, 0);
+					m_labels[m_flip]->SetText(m_tiers[m_row].m_unk0x6c, 0, 0);
 					m_labels[m_flip]->m_text->SetVisibility(1);
 				}
 
@@ -717,7 +717,7 @@ int cScrollingMenu::MoveRight()
 
 	sMenuItem* start = m_current;
 	int found = 0;
-	int dir = m_table[m_row][ROW_DIR];
+	int dir = m_tiers[m_row].m_dir;
 	sMenuItem* item = start->m_next[dir];
 
 	if (item) {
@@ -742,7 +742,7 @@ int cScrollingMenu::MoveRight()
 				}
 				else if (start->m_unk0x38 != -1) {
 					m_flip = (m_flip == 0);
-					m_labels[m_flip]->SetText(m_table[m_row][ROW_UNK6C], 0, 0);
+					m_labels[m_flip]->SetText(m_tiers[m_row].m_unk0x6c, 0, 0);
 					m_labels[m_flip]->m_text->SetVisibility(1);
 				}
 
@@ -781,25 +781,24 @@ void cScrollingMenu::MoveUp()
 
 	int row = m_row;
 
-	if (m_table[row][ROW_PARENT] != -1) {
+	if (m_tiers[row].m_parent != -1) {
 		m_previousRow = row;
 		m_previous = m_current;
-		((int*) this)[ROW_CUR + m_table[row][ROW_DIR] + row * 0x1d] = (int) m_current;
+		m_tiers[row].m_cur[m_tiers[row].m_dir] = m_current;
 
-		int parent = m_table[m_row][ROW_PARENT];
+		int parent = m_tiers[m_row].m_parent;
 
 		while (parent != -1) {
 			m_row = parent;
-			int* entry = m_table[parent];
 
-			if (((int*) this)[ROW_ACTIVE + entry[ROW_DIR] + parent * 0x1d] > 1) {
+			if (m_tiers[parent].m_active[m_tiers[parent].m_dir] > 1) {
 				break;
 			}
 
-			parent = entry[ROW_PARENT];
+			parent = m_tiers[parent].m_parent;
 		}
 
-		m_current = (sMenuItem*) ((int*) this)[ROW_CUR + m_table[m_row][ROW_DIR] + m_row * 0x1d];
+		m_current = m_tiers[m_row].m_cur[m_tiers[m_row].m_dir];
 		MakeSureCurrentItemIsEnabled();
 		m_flip = (m_flip == 0);
 
@@ -807,7 +806,7 @@ void cScrollingMenu::MoveUp()
 			m_labels[m_flip]->SetText(m_current->m_unk0x38, 0, 0);
 		}
 		else {
-			m_labels[m_flip]->SetText(m_table[m_row][ROW_UNK6C], 0, 0);
+			m_labels[m_flip]->SetText(m_tiers[m_row].m_unk0x6c, 0, 0);
 		}
 		m_labels[m_flip]->m_text->SetVisibility(1);
 		m_state = 3;
@@ -828,13 +827,13 @@ void cScrollingMenu::MoveDown(int p_row)
 		return;
 	}
 
-	if (p_row != -1 || ((m_current->m_mask & (1 << m_table[m_row][ROW_DIR])) != 0 && m_current->m_unk0x40 != -1)) {
+	if (p_row != -1 || ((m_current->m_mask & (1 << m_tiers[m_row].m_dir)) != 0 && m_current->m_unk0x40 != -1)) {
 		int row = m_row;
 		int target;
 
 		m_previousRow = row;
 		m_previous = m_current;
-		((int*) this)[ROW_CUR + m_table[row][ROW_DIR] + row * 0x1d] = (int) m_current;
+		m_tiers[row].m_cur[m_tiers[row].m_dir] = m_current;
 
 		do {
 			target = m_current->GetTargetRow(p_row);
@@ -844,12 +843,12 @@ void cScrollingMenu::MoveDown(int p_row)
 			}
 
 			if (gTheGameManager.m_pSecondaryManager->m_secState != tSSCharacterBuilder && p_row == -1) {
-				m_table[target][ROW_PARENT] = m_row;
+				m_tiers[target].m_parent = m_row;
 			}
 
 			m_row = target;
-			m_current = (sMenuItem*) ((int*) this)[ROW_CUR + m_table[target][ROW_DIR] + target * 0x1d];
-		} while (((int*) this)[ROW_ACTIVE + m_table[target][ROW_DIR] + target * 0x1d] <= 1);
+			m_current = m_tiers[target].m_cur[m_tiers[target].m_dir];
+		} while (m_tiers[target].m_active[m_tiers[target].m_dir] <= 1);
 
 		MakeSureCurrentItemIsEnabled();
 		m_flip = (m_flip == 0);
@@ -857,7 +856,7 @@ void cScrollingMenu::MoveDown(int p_row)
 			m_labels[m_flip]->SetText(m_current->m_unk0x38, 0, 0);
 		}
 		else {
-			m_labels[m_flip]->SetText(m_table[m_row][ROW_UNK6C], 0, 0);
+			m_labels[m_flip]->SetText(m_tiers[m_row].m_unk0x6c, 0, 0);
 		}
 		m_labels[m_flip]->m_text->SetVisibility(1);
 		m_state = 4;
@@ -871,7 +870,7 @@ void cScrollingMenu::MoveDown(int p_row)
 void cScrollingMenu::MakeSureCurrentItemIsEnabled()
 {
 	sMenuItem* start = m_current;
-	int dir = m_table[m_row][ROW_DIR];
+	int dir = m_tiers[m_row].m_dir;
 	sMenuItem* item = start;
 
 	while (!(item->m_mask & (1 << dir)) || item->m_values[dir] >= 0) {
@@ -919,18 +918,17 @@ int cScrollingMenu::GetCurrentSelection(sMenuSelection& p_out)
 // FUNCTION: LEGORACERS2 0x461b80
 void cScrollingMenu::SetDefaultSelection(int p_row, int p_id, int p_dir)
 {
-	int index = p_row * 0x1d + p_dir;
 	sMenuItem* item;
 
-	if (((int*) this)[index + ROW_COUNT] != 0) {
+	if (m_tiers[p_row].m_count[p_dir] != 0) {
 		if (p_id == -1) {
-			item = ((sMenuItem*) ((int*) this)[index + ROW_CUR])->m_next[p_dir];
+			item = m_tiers[p_row].m_cur[p_dir]->m_next[p_dir];
 		}
 		else {
 			item = FindTierItemWithId(p_row, p_id, p_dir);
 		}
 
-		((int*) this)[index + ROW_CUR] = (int) item;
+		m_tiers[p_row].m_cur[p_dir] = item;
 
 		if (m_row == p_row) {
 			m_current = item;
@@ -941,25 +939,24 @@ void cScrollingMenu::SetDefaultSelection(int p_row, int p_id, int p_dir)
 // FUNCTION: LEGORACERS2 0x461be0
 void cScrollingMenu::SetCurrList(int p_row, int p_dir)
 {
-	if (((int*) this)[p_row * 0x1d + p_dir + ROW_COUNT] != 0) {
-		m_table[p_row][ROW_DIR] = p_dir;
+	if (m_tiers[p_row].m_count[p_dir] != 0) {
+		m_tiers[p_row].m_dir = p_dir;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x461c20
 void cScrollingMenu::SetItemEnabled(int p_row, int p_id, int p_set, int p_dir)
 {
-	int index = p_row * 0x1d + p_dir;
+	sMenuItem* item = m_tiers[p_row].m_head[p_dir];
 	int i = 0;
-	sMenuItem* item = (sMenuItem*) ((int*) this)[index + ROW_HEAD];
 	int step = p_set ? 1 : -1;
 
-	while (i < ((int*) this)[index + ROW_COUNT]) {
+	while (i < m_tiers[p_row].m_count[p_dir]) {
 		if (item->m_id == p_id) {
 			unsigned int bit = 1 << p_dir;
 
 			if (p_set != ((item->m_mask & bit) != 0)) {
-				((int*) this)[index + ROW_ACTIVE] += step;
+				m_tiers[p_row].m_active[p_dir] += step;
 			}
 
 			if (p_set) {
@@ -1095,11 +1092,11 @@ void cScrollingMenu::NewLinkedListEntry(int p_row, sMenuItem* p_item, int p_mask
 
 	for (dir = 0; dir < 5; dir++) {
 		if ((1 << dir) & p_mask) {
-			if (m_table[p_row][ROW_COUNT + dir] == 0) {
-				m_table[p_row][ROW_HEAD + dir] = (int) p_item;
-				m_table[p_row][ROW_TAIL + dir] = (int) p_item;
+			if (m_tiers[p_row].m_count[dir] == 0) {
+				m_tiers[p_row].m_head[dir] = p_item;
+				m_tiers[p_row].m_tail[dir] = p_item;
 
-				if (m_table[p_row][ROW_LOOP] != 0) {
+				if (m_tiers[p_row].m_loop != 0) {
 					p_item->m_next[dir] = p_item;
 					p_item->m_prev[dir] = p_item;
 				}
@@ -1109,13 +1106,13 @@ void cScrollingMenu::NewLinkedListEntry(int p_row, sMenuItem* p_item, int p_mask
 				}
 			}
 			else {
-				sMenuItem* head = (sMenuItem*) m_table[p_row][ROW_HEAD + dir];
-				sMenuItem* last = (sMenuItem*) m_table[p_row][ROW_TAIL + dir];
+				sMenuItem* head = m_tiers[p_row].m_head[dir];
+				sMenuItem* last = m_tiers[p_row].m_tail[dir];
 
 				last->m_next[dir] = p_item;
 				p_item->m_prev[dir] = last;
 
-				if (m_table[p_row][ROW_LOOP] != 0) {
+				if (m_tiers[p_row].m_loop != 0) {
 					head->m_prev[dir] = p_item;
 					p_item->m_next[dir] = head;
 				}
@@ -1123,11 +1120,11 @@ void cScrollingMenu::NewLinkedListEntry(int p_row, sMenuItem* p_item, int p_mask
 					p_item->m_next[dir] = 0;
 				}
 
-				m_table[p_row][ROW_TAIL + dir] = (int) p_item;
+				m_tiers[p_row].m_tail[dir] = p_item;
 			}
 
-			m_table[p_row][ROW_COUNT + dir]++;
-			m_table[p_row][ROW_ACTIVE + dir]++;
+			m_tiers[p_row].m_count[dir]++;
+			m_tiers[p_row].m_active[dir]++;
 		}
 	}
 }
@@ -1135,10 +1132,9 @@ void cScrollingMenu::NewLinkedListEntry(int p_row, sMenuItem* p_item, int p_mask
 // FUNCTION: LEGORACERS2 0x462310
 sMenuItem* cScrollingMenu::FindTierItemWithId(int p_row, int p_id, int p_dir)
 {
-	int index = p_row * 0x1d + p_dir;
 	int i = 0;
-	sMenuItem* item = (sMenuItem*) ((int*) this)[index + ROW_HEAD];
-	int count = ((int*) this)[index + ROW_COUNT];
+	sMenuItem* item = m_tiers[p_row].m_head[p_dir];
+	int count = m_tiers[p_row].m_count[p_dir];
 
 	while (i < count) {
 		if (item->m_id == p_id) {
@@ -1230,7 +1226,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 	float x = p_x + 0.5f;
 	sMenuItem* startItem = p_item;
 	float step = cScrollingMenu::ICON_SIZE + cScrollingMenu::ICON_SPACING;
-	int dir = m_table[p_row][ROW_DIR];
+	int dir = m_tiers[p_row].m_dir;
 	float startX = x;
 	int backward = 0;
 	int done = 0;
