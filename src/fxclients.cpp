@@ -683,7 +683,7 @@ void cExplosionSmokingDebris::Shutdown()
 
 // The cMobilePhysics of a hosted effect's object (at +0x58; no null test in the original).
 // Sets the body's angular momentum from an angular velocity given in world space.
-inline void SetSpin(cMobilePhysics* p_body, const Vector& p_spin)
+inline void SetSpin(cBoulderObject* p_body, const Vector& p_spin)
 {
 	p_body->m_l = p_spin;
 	Matrix inverse;
@@ -695,8 +695,8 @@ inline void SetSpin(cMobilePhysics* p_body, const Vector& p_spin)
 // Launches a hosted object: the given velocity and a random spin of up to p_spin about each axis.
 inline void LaunchDebris(cExplosionSmokingDebris* p_fx, const Vector& p_vel, float p_spin)
 {
-	FUN_inline_BodyOf(p_fx->m_host)->SetVelocity(p_vel);
-	SetSpin(FUN_inline_BodyOf(p_fx->m_host),
+	p_fx->m_host->SetVelocity(p_vel);
+	SetSpin(p_fx->m_host,
 			Vector(FUN_inline_ScaledRandFloatCall(p_spin), FUN_inline_ScaledRandFloatCall(p_spin),
 				   FUN_inline_ScaledRandFloatCall(p_spin)));
 }

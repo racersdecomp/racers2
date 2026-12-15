@@ -9,6 +9,11 @@
 
 #include <string.h>
 
+// The 256-entry rgba palette viewed as dwords (the last entry is tested as one value).
+struct sPalette32 {
+	unsigned int m_entry[0x100];
+};
+
 // Compilation unit 0x4f5480 - 0x4f5d40 (the .tga image loader). 0x4f5480 (jmp thunk) / 0x4f5490:
 // compiler-generated dynamic initialiser of this unit's copy of DOUBLE_PI (0x6e4e7c), from maths.h.
 // Not annotated.
@@ -107,7 +112,7 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 			for (int i = 0; i < 0x100; i++) {
 				m_palette[i * 4 + 3] = 0xff;
 			}
-			if (*(unsigned int*) (m_palette + 0x3fc) == 0xff000000) {
+			if (((sPalette32*) m_palette)->m_entry[0xff] == 0xff000000) {
 				m_palette[0x3ff] = 0;
 			}
 			break;

@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "legostomper.h"
+#include "animmaster.h"
 
 #include "flare.h"
 #include "maths.h"
@@ -18,19 +19,6 @@
 
 // GLOBAL: LEGORACERS2 0x5490ec
 cObjectFactory* g_unk0x5490ec = &g_legoStomperMechFactory;
-
-// View of the animation state at cSkeleton::m_unk0x1e4 + 0x90 (the current animation).
-struct sStomperAnimSrc {
-	char m_unk0x00[0x138];
-	float m_rate; // 0x138 frames per second
-};
-
-struct sStomperAnim {
-	int m_unk0x00;
-	sStomperAnimSrc* m_src; // 0x04
-	char m_unk0x08[0x0c];
-	float m_frame; // 0x14
-};
 
 // FUNCTION: LEGORACERS2 0x491a60
 cLegoStomperMech::cLegoStomperMech(sSkeletonDesc* p_desc)
@@ -215,9 +203,9 @@ int cLegoStomperMech::UpdateObject(float p_time)
 {
 	int result = cSkeleton::UpdateObject(p_time);
 	if (m_type) {
-		sStomperAnim* anim = *(sStomperAnim**) ((char*) m_unk0x1e4 + 0x90);
-		float frame = anim->m_frame;
-		float rate = anim->m_src ? anim->m_src->m_rate : 30.0f;
+		cAnimPlayer* anim = m_unk0x1e4->m_tracks[0]; // the current animation
+		float frame = anim->m_pose.m_frame;
+		float rate = anim->m_entry ? anim->m_entry->m_unk0x138 : 30.0f;
 		float animTime = (30.0f / rate) * frame;
 		if (m_wrapped && animTime < m_wrapTime) {
 			m_wrapped = 0;

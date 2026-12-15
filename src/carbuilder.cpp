@@ -234,7 +234,7 @@ void cBrickManager::Update(float p_time, sBrickInput& p_input)
 			sBrickCell placed = cand;
 			Vector pos;
 			int placedFit = FindFitAndPos(this, m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &placed, 1, &pos);
-			m_currentBrick->SetNewWireframeEffectPos(*(((cAtomPhysics*) FUN_inline_BodyOf(m_currentBrick))->GetPos()), pos, placedFit == 4);
+			m_currentBrick->SetNewWireframeEffectPos(*(m_currentBrick->GetPos()), pos, placedFit == 4);
 		}
 
 		if (result == -1) {
@@ -374,13 +374,12 @@ found:
 				pos.m_y = base.m_y + pos.m_y;
 				pos.m_z = base.m_z + pos.m_z;
 				cLegoBrickObject* peg = m_pegs[info->m_type][j];
-				cAtomPhysics* pegBase = (cAtomPhysics*) FUN_inline_BodyOf(peg);
-				pegBase->SetPos(pos);
+				peg->SetPos(pos);
 				if (j & 1) {
-					pegBase->SetRot(identity);
+					peg->SetRot(identity);
 				}
 				else {
-					pegBase->SetRot(flipped);
+					peg->SetRot(flipped);
 				}
 				peg->GetControl().SetRenderSleep(0);
 			}
@@ -488,7 +487,7 @@ void cBrickManager::CycleThruActiveBricks(int p_step)
 		m_heldBrick = m_currentBrick;
 	}
 	else {
-		Vector pos = *((cAtomPhysics*) FUN_inline_BodyOf(m_currentBrick))->GetPos();
+		Vector pos = *m_currentBrick->GetPos();
 		m_currentBrick->StartFadingWireframeEffect(pos, pos, 1);
 	}
 
@@ -694,7 +693,7 @@ void cBrickManager::PositionCurrentBrickInBestPos(const Vector& p_pos, int p_fla
 			int result = FindBestGridPos(brick, rot, cell, 1);
 			Vector target;
 			GetWorldPosFromGridPos(target, cell);
-			m_currentBrick->StartFadingWireframeEffect(*(((cAtomPhysics*) FUN_inline_BodyOf(m_currentBrick))->GetPos()), target, result == 4);
+			m_currentBrick->StartFadingWireframeEffect(*(m_currentBrick->GetPos()), target, result == 4);
 		}
 	}
 }

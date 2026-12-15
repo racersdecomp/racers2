@@ -351,11 +351,11 @@ int cWorldRain::Update()
 	}
 
 	if (m_owner != 0) {
-		delta = *FUN_inline_BodyOf(m_owner)->GetPos();
+		delta = *m_owner->GetPos();
 		delta -= m_prevPos;
-		m_prevPos = *FUN_inline_BodyOf(m_owner)->GetPos();
+		m_prevPos = *m_owner->GetPos();
 		m_speed = delta.GetLength();
-		Matrix m = *FUN_inline_BodyOf(m_owner)->GetMatrix();
+		Matrix m = *m_owner->GetMatrix();
 
 		if (m_speed > 0.005f) {
 			if (m.GetColumn(2).Dot(delta) > 0.0f) {
@@ -475,14 +475,14 @@ void cWorldRain::Render()
 // FUNCTION: LEGORACERS2 0x46cba0
 void cWorldRain::RenderDirectly(void* p_a)
 {
-	Matrix* matrix = FUN_inline_BodyOf(m_owner)->GetMatrix();
+	Matrix* matrix = m_owner->GetMatrix();
 	Vector fwd;
 	fwd.Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	fwd.m_x *= 10.0f;
 	fwd.m_y *= 10.0f;
 	fwd.m_z *= 10.0f;
 
-	Vector* camPos = FUN_inline_BodyOf(m_owner)->GetPos();
+	Vector* camPos = m_owner->GetPos();
 	Vector cpos = *camPos;
 	Vector side = *camPos;
 	side += fwd;

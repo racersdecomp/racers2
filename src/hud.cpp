@@ -1259,12 +1259,12 @@ void cHUD::UpdateCPArrow(float p_time)
 		return;
 	case tRaceTypeBattle: {
 		cLegoRacer* target = gTheGameManager.m_pBattleManager->GetOpponent(m_pRacer);
-		delta = *FUN_inline_BodyOf(target->GetCurrentMobile())->GetPos();
+		delta = *target->GetCurrentMobile()->GetPos();
 		delta -= *m_pRacer->GetCurrentMobile()->GetPos();
 		Vector direction = delta;
 		dist = direction.Normalise();
 		targetIndex = 1;
-		targetPos = *FUN_inline_BodyOf(target->GetCurrentMobile())->GetPos();
+		targetPos = *target->GetCurrentMobile()->GetPos();
 		targetMatrix = *target->GetCurrentMobile()->cObject::m_pPhysicsObject->GetMatrix();
 		threshold = target->GetCurrentMobile()->m_pRenderObject->m_pModel->m_radius;
 		break;
@@ -1274,7 +1274,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		dist = m_pCPObjectInfo->m_distance;
 		targetIndex = m_pCPObjectInfo->NearestCPIndex;
 		cCheckPoint* checkPoint = ((cCheckPointSupervisor*) gTheGameManager.m_pRaceManager->m_unk0x64)->m_checkPoints[targetIndex - 1];
-		targetMatrix = *FUN_inline_BodyOf(checkPoint)->GetMatrix();
+		targetMatrix = *checkPoint->GetMatrix();
 		targetPos = checkPoint->m_gate.m_centre;
 		threshold = checkPoint->m_radius;
 		break;
@@ -1398,7 +1398,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	else if (state == 2) {
 		bobSize = g_unk0x530750;
 		if (gTheGameManager.m_gameState == tGSRace) {
-			arrowPos = *FUN_inline_BodyOf(pCPArrow)->GetPos();
+			arrowPos = *pCPArrow->GetPos();
 		}
 		else {
 			arrowPos = CPArrowCPOffset2;
@@ -1439,7 +1439,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			view.m_y = camPos.m_y + view.m_y;
 			view.m_z = camPos.m_z + view.m_z;
 		}
-		arrowPos = *FUN_inline_BodyOf(pCPArrow)->GetPos();
+		arrowPos = *pCPArrow->GetPos();
 		if (changed) {
 			Vector flight = view;
 			flight -= arrowPos;
@@ -1464,7 +1464,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		up = Vector(0.0f, 1.0f, 0.0f);
 		forward = goal;
-		forward -= *FUN_inline_BodyOf(pCPArrow)->GetPos();
+		forward -= *pCPArrow->GetPos();
 		forward.m_y = 0.0f;
 		if (forward.m_z * forward.m_z + forward.m_x * forward.m_x > 0.001f) {
 			forward.Normalise();
@@ -1481,7 +1481,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	orientation.SetColumn(2, forward);
 	Quaternion rotation;
 	rotation = orientation;
-	Quaternion current = *FUN_inline_BodyOf(pCPArrow)->GetRot();
+	Quaternion current = *pCPArrow->GetRot();
 	rotation.LinearInterpolatation(current, rotation, 0.9f);
 	if (bob) {
 		Vector offset;
@@ -1496,8 +1496,8 @@ void cHUD::UpdateCPArrow(float p_time)
 		arrowPos.m_y = offset.m_y + arrowPos.m_y;
 		arrowPos.m_z = offset.m_z + arrowPos.m_z;
 	}
-	FUN_inline_BodyOf(pCPArrow)->SetPos(arrowPos);
-	FUN_inline_BodyOf(pCPArrow)->SetRot(rotation);
+	pCPArrow->SetPos(arrowPos);
+	pCPArrow->SetRot(rotation);
 	pCPArrow->m_onTop = m_arrowMode == 0;
 }
 

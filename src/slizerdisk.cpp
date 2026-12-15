@@ -217,7 +217,7 @@ void cWeaponSlizer::Launch()
 	ownerMat = *m_unk0x190->GetOrientation();
 	offset *= ownerMat;
 	m_pos += offset;
-	FUN_inline_BodyOf(this)->SetRot(*m_unk0x190->GetOrientation());
+	SetRot(*m_unk0x190->GetOrientation());
 	m_unk0x1cc = m_unk0x1b0;
 	GetControl().SetRenderSleep(0);
 	GetControl().SetPhysicsSleep(0);
@@ -225,7 +225,7 @@ void cWeaponSlizer::Launch()
 	sensorFlags.SetPhysicsSleep(0);
 	m_unk0x1a0 = 1;
 	m_unk0x184 = 4;
-	cCollisionSystem::EnableCollisions(FUN_inline_BodyOf(this)->GetCollisionObject());
+	cCollisionSystem::EnableCollisions(GetCollisionObject());
 	cCollisionSystem::EnableCollisions(m_unk0x1dc->cMobilePhysics::GetCollisionObject());
 	int& group = m_physicsGroup; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	group = m_unk0x190->m_unk0x60;
@@ -434,7 +434,7 @@ int cWeaponSlizer::PreparePhysics()
 		if (m_unk0x1dc->GetSensorInfo(&contact)) {
 			m_unk0x1cc = contact.m_unk0x0c;
 			float depth = contact.m_unk0x24 - g_unk0x533bcc;
-			Vector bodyPos = *FUN_inline_BodyOf(m_unk0x1dc)->GetPos();
+			Vector bodyPos = *m_unk0x1dc->GetPos();
 			float push = -depth;
 			bodyPos.AddScaled(m_unk0x1dc->m_unk0x194, push);
 			bodyPos -= m_pos;
@@ -695,9 +695,9 @@ void cWeaponSensor::InitialiseObject()
 int cWeaponSensor::PreventCollisionImpulse(sContact* p_contact)
 {
 	if (p_contact->m_shapeA->m_owner == this) {
-		cObject* other = p_contact->m_shapeB->m_owner;
+		cGeneralMobile* other = (cGeneralMobile*) p_contact->m_shapeB->m_owner;
 		if (!other->m_pPhysicsObject->IsMobile(0)) {
-			if (FUN_inline_BodyOf(other)->PreventCollisionImpulse(p_contact) != 1) {
+			if (other->PreventCollisionImpulse(p_contact) != 1) {
 				m_unk0x180++;
 				Vector dir = *(Vector*) p_contact;
 				Quaternion inv;
