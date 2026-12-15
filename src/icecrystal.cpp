@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "icecrystal.h"
+#include "collisiongrid.h"
 
 #include "maths.h"
 #include "random.h"
@@ -417,20 +418,20 @@ void cWeaponIcespikes::ShatterSpike()
 }
 
 // FUNCTION: LEGORACERS2 0x486a20
-int cIceCrystalBody::PreventCollisionImpulse(sIceContact* p_contact)
+int cWeaponIcespikes::PreventCollisionImpulse(sContact* p_contact)
 {
-	cObject* other = p_contact->m_unk0x28->m_unk0x04;
+	cObject* other = p_contact->m_shapeA->m_owner;
 
-	if ((cObject*) FUN_inline_Crystal() == other) {
-		other = p_contact->m_unk0x2c->m_unk0x04;
+	if (this == other) {
+		other = p_contact->m_shapeB->m_owner;
 	}
 
 	if (!other->m_pPhysicsObject->IsMobile(0)) {
 		return 1;
 	}
 
-	other->ProcessMessage(g_hitAnIceSpike, FUN_inline_Crystal());
-	FUN_inline_Crystal()->ShatterSpike();
+	other->ProcessMessage(g_hitAnIceSpike, this);
+	ShatterSpike();
 	return 0;
 }
 
@@ -446,11 +447,6 @@ void cWeaponIcespikes::ActivateWeapon(cLegoRacer* p_a)
 {
 	cLegoWeapon::ActivateWeapon(p_a);
 	m_state = 3;
-}
-
-int cWeaponIcespikes::PreventCollisionImpulse(sContact* p_contact)
-{
-	return ((cIceCrystalBody*) FUN_inline_MobileBody())->PreventCollisionImpulse((sIceContact*) p_contact);
 }
 
 // FUNCTION: LEGORACERS2 0x473140 FOLDED

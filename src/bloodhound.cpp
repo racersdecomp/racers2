@@ -640,18 +640,17 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector& p_target, int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x483460
-void cBloodhoundBody::FUN_00483460(sContact* p_contact, int p_unused)
+void cWeaponBloodhound::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys)
 {
-#define MISSILE ((cWeaponBloodhound*) ((char*) this - 0x58))
+	sContact* p_contact = (sContact*) p_info;
 	cObject* other = p_contact->m_shapeA->m_owner;
-	if (MISSILE == other) {
+	if (this == other) {
 		other = p_contact->m_shapeB->m_owner;
 	}
 	if (other == gpRaceData->m_pBaseTerrain || other->m_pPhysicsObject->GetPhysicsGroup() == 0 || other->m_pPhysicsObject->GetPhysicsGroup() >= 0x400) {
-		MISSILE->m_unk0x188 = tBloodhoundExplode;
-		other->ProcessMessage(LRMSG_HitByBloodhound, MISSILE);
+		m_unk0x188 = tBloodhoundExplode;
+		other->ProcessMessage(LRMSG_HitByBloodhound, this);
 	}
-#undef MISSILE
 }
 
 // FUNCTION: LEGORACERS2 0x4834c0
@@ -670,7 +669,3 @@ int cWeaponBloodhound::GetWeaponTarget(cLegoRacer*& p_target)
 	return 1;
 }
 
-void cWeaponBloodhound::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys)
-{
-	((cBloodhoundBody*) FUN_inline_MobileBody())->FUN_00483460((sContact*) (int) p_info, (int) &p_phys);
-}

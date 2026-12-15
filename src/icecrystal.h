@@ -54,19 +54,6 @@ struct sIceShard {
 	sIceVertex* FUN_inline_Vertices() { return (sIceVertex*) m_unk0x10; }
 };
 
-// One side of a collision contact: the object is at +4.
-struct sIceContactSide {
-	int m_unk0x00;
-	cObject* m_unk0x04;
-};
-
-// Contact record passed to the body's collision callback (provisional).
-struct sIceContact {
-	char m_unk0x00[0x28];
-	sIceContactSide* m_unk0x28;
-	sIceContactSide* m_unk0x2c;
-};
-
 // Per shard, four vectors computed by 0x485d40: the shard's centre offset (0, 5, 0), the two
 // outer vertices on a ring of radius 2.4 and a third vertex on the half-radius ring.
 struct sIceShardDirs {
@@ -100,7 +87,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
 	cWeaponIcespikes(sGeneralMobileDesc* p_desc); // 0x485c90
-	virtual int PreventCollisionImpulse(sContact* p_contact); // cMobilePhysics slot 0x34: forwarder to cIceCrystalBody::PreventCollisionImpulse
+	virtual int PreventCollisionImpulse(sContact* p_contact); // cMobilePhysics slot 0x34 only: MSVC enters it with this = the cMobilePhysics base (+0x58)
 
 	void InitialiseObject();           // slot 4: 0x485d40
 	int UpdateObject(float p_time);  // VTable0x18: slot 6: 0x486080
@@ -124,15 +111,6 @@ public:
 	Vector m_unk0x9dc;          // 0x9dc
 	Vector m_unk0x9e8;          // 0x9e8
 	int m_unk0x9f4;            // 0x9f4
-};
-
-// Body-side view of a cWeaponIcespikes (this = the cMobilePhysics part, object + 0x58): 0x486a20 is slot 13
-// of the cMobilePhysics vtable 0x533764. Declared separately so that its this-pointer matches.
-class cIceCrystalBody : public cMobilePhysics {
-public:
-	int PreventCollisionImpulse(sIceContact* p_contact);
-
-	inline cWeaponIcespikes* FUN_inline_Crystal() { return (cWeaponIcespikes*) ((char*) this - 0x58); }
 };
 
 // 0x576f98 is g_hitAnIceSpike (eventnames.h).
