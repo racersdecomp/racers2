@@ -173,8 +173,8 @@ void cCarBrickManager::InitialiseObject()
 					}
 					inst->SetShadowable(1, shadow, 1);
 
-					sVec3Ext lo;
-					sVec3Ext hi;
+					Vector lo;
+					Vector hi;
 					lo.m_x = 2147483648.0f;
 					lo.m_y = 2147483648.0f;
 					lo.m_z = 2147483648.0f;
@@ -183,8 +183,8 @@ void cCarBrickManager::InitialiseObject()
 					hi.m_y = -2147483648.0f;
 					hi.m_z = -2147483648.0f;
 					for (int c = 8; c != 0; c--) {
-						lo.FUN_0043f1c0(*corner);
-						hi.FUN_0043f200(*corner);
+						lo.Min(*corner);
+						hi.Max(*corner);
 						corner++;
 					}
 					float width = hi.m_x - lo.m_x;
@@ -243,33 +243,8 @@ void cCarBrickManager::InitialiseObject()
 	m_unk0x74 = 0;
 }
 
-// FUNCTION: LEGORACERS2 0x43f1c0
-void sVec3Ext::FUN_0043f1c0(const Vector& p_other)
-{
-	if (m_x > p_other.m_x) {
-		m_x = p_other.m_x;
-	}
-	if (m_y > p_other.m_y) {
-		m_y = p_other.m_y;
-	}
-	if (m_z > p_other.m_z) {
-		m_z = p_other.m_z;
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x43f200
-void sVec3Ext::FUN_0043f200(const Vector& p_other)
-{
-	if (m_x < p_other.m_x) {
-		m_x = p_other.m_x;
-	}
-	if (m_y < p_other.m_y) {
-		m_y = p_other.m_y;
-	}
-	if (m_z < p_other.m_z) {
-		m_z = p_other.m_z;
-	}
-}
+// 0x43f1c0 / 0x43f200: out-of-line copies of the inline Vector::Min / Vector::Max (maths.h). The original refuses both
+// in the loop above (op92: we expand them; the nesting that refuses them is not identified).
 
 // 0x43f240 is the empty destructor registered for DefaultBrick of 0x43eb90 (compiler-generated).
 

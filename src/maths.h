@@ -123,6 +123,36 @@ public:
 		d -= p_v;
 		return d.GetLengthSquared();
 	}
+	// Componentwise minimum / maximum (op92, UNSURE-NAME; PS2 silent: MW expanded every site). Inline, not plain: the
+	// original 0x4a9880 expands Min and calls 0x43f200 for Max (budget refusal inside the expanded CalculateCircular,
+	// c2replay --inltrace), and ICF never folds an inline copy with an extern twin (D39), so 0x43f1c0 / 0x43f200 are
+	// the out-of-line copies of these, first refused in legobrick 0x43eb90 (its refusing nesting is not found yet).
+	// FUNCTION: LEGORACERS2 0x43f1c0
+	void Min(const Vector& p_other)
+	{
+		if (m_x > p_other.m_x) {
+			m_x = p_other.m_x;
+		}
+		if (m_y > p_other.m_y) {
+			m_y = p_other.m_y;
+		}
+		if (m_z > p_other.m_z) {
+			m_z = p_other.m_z;
+		}
+	}
+	// FUNCTION: LEGORACERS2 0x43f200
+	void Max(const Vector& p_other)
+	{
+		if (m_x < p_other.m_x) {
+			m_x = p_other.m_x;
+		}
+		if (m_y < p_other.m_y) {
+			m_y = p_other.m_y;
+		}
+		if (m_z < p_other.m_z) {
+			m_z = p_other.m_z;
+		}
+	}
 	// UNSURE-NAME
 	void Set(float p_x, float p_y, float p_z)
 	{

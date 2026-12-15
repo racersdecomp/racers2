@@ -7,12 +7,6 @@
 
 class cObject;
 
-// Vector helper that is not in maths.h yet. 0x43f200 is outside this unit.
-struct sVec3Ext : public Vector {
-	void FUN_0043f1c0(const Vector& p_other); // componentwise minimum
-	void FUN_0043f200(const Vector& p_other); // componentwise maximum
-};
-
 // Placed model: a cModel (shared through the model cache unless m_flags bit 0 is set) with its own
 // position, rotation, bounding box and fade distances. cObject::m_unk0x48 points at one; it is
 // created by cObject::CreateRenderObject. PS2 cRenderObject: one class, no bases (notes/ps2_types.md).

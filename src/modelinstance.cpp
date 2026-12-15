@@ -16,11 +16,48 @@ cRenderObject::~cRenderObject()
 {
 }
 
+// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+static inline void AddVectors(Vector* p_out, const Vector* p_a, const Vector* p_b) // HELPER-FIT
+{
+	p_out->m_x = p_a->m_x + p_b->m_x;
+	p_out->m_y = p_a->m_y + p_b->m_y;
+	p_out->m_z = p_a->m_z + p_b->m_z;
+}
+static inline void AddToBounds(Vector* p_this, const Vector* p_other) // HELPER-FIT
+{
+	float x = p_this->m_x;
+	p_this->m_x = x + p_other->m_x;
+	p_this->m_y += p_other->m_y;
+	float z = p_this->m_z;
+	p_this->m_z = z + p_other->m_z;
+}
+
+// Rebuilds m_bounds from the model's box: in Initialise and after a position or rotation change. Initialise calls it
+// too (op92): its charged IL is what leaves CalculateCircular too little budget for Vector::Max (call 0x43f200).
+inline void cRenderObject::UpdateBounds(cBoundingBox* p_bounds, const cBoundingBox* p_src)
+{
+	Vector* corner = p_bounds->m_corners;
+	Matrix matrix;
+	matrix = m_rot;
+	const Vector* from = p_src->m_corners;
+	for (int i = 0; i < 8; i++, corner++, from++) {
+		*corner = *from;
+		*corner *= matrix;
+		AddToBounds(corner, &m_pos);
+	}
+
+	p_bounds->m_centre = p_bounds->m_corners[6];
+	p_bounds->m_centre -= p_bounds->m_corners[1];
+	p_bounds->m_centre *= 0.5f;
+	AddVectors(&p_bounds->m_centre, &p_bounds->m_corners[1], &p_bounds->m_centre);
+	p_bounds->m_radius = p_src->GetRadius();
+
+	p_bounds->CalculateCircular();
+}
+
 // FUNCTION: LEGORACERS2 0x4a9880
 void cRenderObject::Initialise()
 {
-	Matrix matrix;
-
 	if (m_pModel == 0 && m_name.m_name[0]) {
 		cModel* model = cModel::Read(m_name.m_name, 1, m_flags & 1, 0);
 		m_pModel = model;
@@ -39,23 +76,7 @@ void cRenderObject::Initialise()
 		if (model->m_bounds) {
 			cBoundingBox* bounds = new cBoundingBox;
 			m_bounds = bounds;
-			cBoundingBox* src = model->m_bounds;
-			Vector* corner = bounds->m_corners;
-			const Vector* from = src->m_corners;
-			matrix = m_rot;
-
-			for (int i = 0; i < 8; i++, corner++, from++) {
-				*corner = *from;
-				*corner *= matrix;
-				*corner += m_pos;
-			}
-
-			bounds->m_centre = bounds->m_corners[6];
-			bounds->m_centre -= bounds->m_corners[1];
-			bounds->m_centre *= 0.5f;
-			bounds->m_centre += bounds->m_corners[1];
-			bounds->m_radius = src->GetRadius();
-			bounds->CalculateCircular();
+			UpdateBounds(bounds, model->m_bounds);
 		}
 	}
 }
@@ -146,44 +167,6 @@ Vector* cRenderObject::GetCentreOffset() const
 }
 
 // Atexit destructor of the static above, 0x4a9d80 (compiler-generated).
-
-// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
-static inline void AddVectors(Vector* p_out, const Vector* p_a, const Vector* p_b) // HELPER-FIT
-{
-	p_out->m_x = p_a->m_x + p_b->m_x;
-	p_out->m_y = p_a->m_y + p_b->m_y;
-	p_out->m_z = p_a->m_z + p_b->m_z;
-}
-static inline void AddToBounds(Vector* p_this, const Vector* p_other) // HELPER-FIT
-{
-	float x = p_this->m_x;
-	p_this->m_x = x + p_other->m_x;
-	p_this->m_y += p_other->m_y;
-	float z = p_this->m_z;
-	p_this->m_z = z + p_other->m_z;
-}
-
-// Rebuilds m_bounds from the model's box after a position or rotation change.
-inline void cRenderObject::UpdateBounds(cBoundingBox* p_bounds, const cBoundingBox* p_src)
-{
-	Vector* corner = p_bounds->m_corners;
-	Matrix matrix;
-	matrix = m_rot;
-	const Vector* from = p_src->m_corners;
-	for (int i = 0; i < 8; i++, corner++, from++) {
-		*corner = *from;
-		*corner *= matrix;
-		AddToBounds(corner, &m_pos);
-	}
-
-	p_bounds->m_centre = p_bounds->m_corners[6];
-	p_bounds->m_centre -= p_bounds->m_corners[1];
-	p_bounds->m_centre *= 0.5f;
-	AddVectors(&p_bounds->m_centre, &p_bounds->m_corners[1], &p_bounds->m_centre);
-	p_bounds->m_radius = p_src->GetRadius();
-
-	p_bounds->CalculateCircular();
-}
 
 // FUNCTION: LEGORACERS2 0x4a9d90
 void cRenderObject::SetPosition(const Vector& p_pos)

@@ -64,24 +64,8 @@ struct cBoundingBox {
 		max.m_z = -2147483648.0f;
 
 		for (int i = 0; i < 8; i++) {
-			if (min.m_x > m_corners[i].m_x) {
-				min.m_x = m_corners[i].m_x;
-			}
-			if (min.m_y > m_corners[i].m_y) {
-				min.m_y = m_corners[i].m_y;
-			}
-			if (min.m_z > m_corners[i].m_z) {
-				min.m_z = m_corners[i].m_z;
-			}
-			if (max.m_x < m_corners[i].m_x) {
-				max.m_x = m_corners[i].m_x;
-			}
-			if (max.m_y < m_corners[i].m_y) {
-				max.m_y = m_corners[i].m_y;
-			}
-			if (max.m_z < m_corners[i].m_z) {
-				max.m_z = m_corners[i].m_z;
-			}
+			min.Min(m_corners[i]);
+			max.Max(m_corners[i]);
 		}
 
 		float dx = max.m_x - min.m_x;
