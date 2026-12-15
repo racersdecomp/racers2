@@ -1754,7 +1754,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			blob->Begin(0, *((sVec2*) &sVec2(0.5f, 0.3f)), 1.0f, first, 1, 1);
 			blob->m_needsMenuBox = 1;
 			for (i = 0; i < 5; i++) {
-				int* model = (int*) ((char*) gTheGameManager.m_pSecondaryManager + 0x180) + ids[i];
+				sBrickCreationWrapper** model = gTheGameManager.m_pSecondaryManager->m_pCarCreationData + ids[i];
 				int n = counts[i];
 				if (n > 0) {
 					total += n;
@@ -1773,7 +1773,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 					rec++;
 				}
 				cCarLockData* flags = &gpGameData->m_carLockData;
-				int* table = (int*) ((char*) gTheGameManager.m_pSecondaryManager + 0x180);
+				sBrickCreationWrapper** table = gTheGameManager.m_pSecondaryManager->m_pCarCreationData;
 				for (i = 0; i < NumUnlockableCars; i++) {
 					int id = UnlockableCars[i];
 					if (flags->IsCarUnlocked(id) != 0) {
@@ -1857,7 +1857,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[2]->SetText(9, 0, 0);
 		m_texts[3]->SetText(0x19, 0, 0);
 		int id;
-		if (*(int*) ((char*) gTheGameManager.m_pFoyerManager + 0xe4) != 0) {
+		if (gTheGameManager.m_pFoyerManager->m_unk0xe4 != 0) {
 			id = 0x247;
 		} else {
 			id = 0x23a;
@@ -1920,7 +1920,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			m_texts[6]->SetText(0x16, 0, 0);
 			switch (gpRaceData->m_raceType) {
 			case tRaceTypeFoyer:
-				id = *(int*) ((char*) gTheGameManager.m_pFoyerManager + 0xe4) != 0 ? 0x247 : 0x23a;
+				id = gTheGameManager.m_pFoyerManager->m_unk0xe4 != 0 ? 0x247 : 0x23a;
 				break;
 			case tRaceTypeBattle:
 				id = 0x33c;

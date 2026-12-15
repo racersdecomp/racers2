@@ -65,11 +65,11 @@ cObject* cRegisterCar::MakeGameObj(int p_unused, void* p_desc)
 		);
 		place.m_placement.m_pos = offsets[i];
 		Matrix rot;
-		rot = *(Quaternion*) &((char*) desc)[0x40];
+		rot = desc->m_placement.m_rot;
 		place.m_placement.m_pos *= rot;
-		place.m_placement.m_pos.m_x += *(float*) ((char*) desc + 0x34);
-		place.m_placement.m_pos.m_y += *(float*) ((char*) desc + 0x38);
-		place.m_placement.m_pos.m_z += *(float*) ((char*) desc + 0x3c);
+		place.m_placement.m_pos.m_x += desc->m_placement.m_pos.m_x;
+		place.m_placement.m_pos.m_y += desc->m_placement.m_pos.m_y;
+		place.m_placement.m_pos.m_z += desc->m_placement.m_pos.m_z;
 
 		sFileName model("Game Data\\Objects\\Cars\\Rob's Mini\\Mini Wheel.md2");
 		sCarWheelDesc d(sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), place, model, 0, 0, 0));
@@ -150,7 +150,7 @@ int cCar::UpdateObject(float p_time)
 	if (m_unk0x1b0 > 0.0f) {
 		float oldSteer = m_steerAngle;
 		float oldAccel = m_engineTorque;
-		cMobilePhysics& body = *(cMobilePhysics*) ((char*) this + 0x58); // the cMobilePhysics base, without the null check
+		cMobilePhysics& body = *FUN_inline_BodyOf(this); // the cMobilePhysics base, without the null check
 		body.ZeroKineticEnergy();
 		if (oldSteer != 0.0f) {
 			changed = 1;
