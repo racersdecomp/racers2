@@ -38,8 +38,7 @@ public:
 	// The position (cAtomPhysics slot 5, 0x403940) without a null check on the brick (carbuilder.cpp).
 	Vector* FUN_inline_Pos()
 	{
-		cAtomPhysics* base = (cAtomPhysics*) ((char*) this + 0x58);
-		return base->GetPos();
+		return GetPos();
 	}
 
 	float FUN_inline_GoalY() { return m_phase == 1 ? m_target.m_y : m_destY; }

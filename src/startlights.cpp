@@ -717,7 +717,7 @@ int cStartOfRace::UpdateObject(float p_time)
 	case tStartOfRaceStateCountdown:
 		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			cLegoRacer* player = (cLegoRacer*) gpRaceData->m_pRacer[i];
-			float* boostTime = (float*) ((char*) player + 0x124);
+			float* boostTime = &player->m_unk0x124;
 			if (*boostTime == 0.0f) {
 				if (player->GetControlData(0)->m_flags & 1) {
 					*boostTime = m_lights->CalcCurrPossStartLinePower();
@@ -734,7 +734,7 @@ int cStartOfRace::UpdateObject(float p_time)
 			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 				((cLegoRacer*) gpRaceData->m_pRacer[i])->FreezePlayer(0);
 				cLegoRacer* player = (cLegoRacer*) gpRaceData->m_pRacer[i];
-				float boostTime = *(float*) ((char*) player + 0x124);
+				float boostTime = player->m_unk0x124;
 				if (boostTime > 0.0f) {
 					player->TurboBoost(boostTime);
 				}

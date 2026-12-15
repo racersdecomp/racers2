@@ -82,7 +82,7 @@ struct sAIReplayTarget {
 };
 
 // One recorded frame: a position and a packed rotation.
-// SIZE 0x14
+// SIZE 0x10
 struct sAIReplayEntry {
 	Vector m_pos;       // 0x00
 	sPackedQuat m_rot; // 0x0c
@@ -301,7 +301,7 @@ public:
 	int m_unk0x118;                    // 0x118
 	cRacerGhostCar* m_unk0x11c;             // 0x11c
 	cCheckPointObjectInfo* m_unk0x120; // 0x120 race progress (cCheckPointSupervisor::RegisterObject)
-	int m_unk0x124;                    // 0x124
+	float m_unk0x124;                  // 0x124 start-line boost power (startlights.cpp)
 	float m_unk0x128;                  // 0x128
 	float m_unk0x12c;                  // 0x12c (90.0 at init, 0x448980)
 	Vector m_unk0x130;                // 0x130

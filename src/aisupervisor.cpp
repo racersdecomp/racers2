@@ -282,13 +282,13 @@ void cLegoRacer::InitialiseObject()
 		if (FUN_004b4a60("/startpos") != 0) {
 			GetForceFeedbackDevice("/startpos", name, 0x17);
 		}
-		cObject* start = cObject::GetcObject(String24(name), 1, 0);
-		Vector position = *(Vector*) ((char*) start + 0x58);
+		cRaceStartPos* start = (cRaceStartPos*) cObject::GetcObject(String24(name), 1, 0);
+		Vector position = start->m_pos;
 		if (m_unk0x64 == 2) {
 			position.m_y = position.m_y + 10.0f;
 		}
 		SetPosition(position, 1);
-		SetOrientation(*((Quaternion*) ((char*) start + 100)), 1);
+		SetOrientation(start->m_rot, 1);
 		if (mode == tGSRace) {
 			cGeneralMobile* driver = (cGeneralMobile*) m_currentMobile;
 			m_unk0x120 = FUN_inline_AIMode()->m_unk0x64->RegisterObject(driver, 1);
@@ -652,11 +652,10 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 				AF(Vector, 0x180) *= 0.9f;
 				target += AF(Vector, 0x180);
 			}
-			cMobilePhysics* body = (cMobilePhysics*) ((char*) p_camera + 0x58);
-			body->SetPos(target);
+			p_camera->SetPos(target);
 			Vector* prev = &AF(Vector, 0x180);
 			*prev = target;
-			*prev = *body->GetPos();
+			*prev = *p_camera->GetPos();
 			Vector* delta = &AF(Vector, 0x168);
 			*delta = target;
 			*delta -= position;
@@ -756,7 +755,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 	}
 	want = offset;
 	p_camera->PointAtThereFromHere(want, pos, lift);
-	*prev = *((cMobilePhysics*) ((char*) p_camera + 0x58))->GetPos();
+	*prev = *p_camera->GetPos();
 	if ((m_unk0xd8 & 0x100) != 0) {
 		// the original overwrites want with the eye and pos with the look-at point, and the final
 		// offset below is taken from the overwritten values
@@ -967,9 +966,9 @@ void cRacerGhostCar::OverlayGhostDataForFrame(sAIReplayTarget* p_object)
 	else {
 		unsigned int step = count >= m_unk0x04 - 1 ? m_unk0x10 : 3;
 		if (m_unk0x08 % step == 0) {
-			Vector* position = (Vector*) ((char*) this + count * 16 + 0x14);
+			Vector* position = &m_unk0x14[count].m_pos;
 			m_unk0x46514 = *position;
-			m_unk0x46520 = *(sPackedQuat*) ((char*) this + (count + 2) * 16);
+			m_unk0x46520 = m_unk0x14[count].m_rot;
 			m_unk0x0c = m_unk0x0c + 1;
 		}
 		else {

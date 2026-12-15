@@ -280,7 +280,7 @@ int cWorldRain::Update()
 	Vector lo = m_pos;
 
 	if (cOcclusionDeterminer::pOcclusionDeter != 0) {
-		m_outside = ((int*) cOcclusionDeterminer::pOcclusionDeter)[3] != 1;
+		m_outside = cOcclusionDeterminer::pOcclusionDeter->m_hidden != 1;
 	}
 
 	if (m_outside == 1) {
@@ -472,24 +472,6 @@ void cWorldRain::Render()
 	m_flash->SetVisibility(1);
 }
 
-// RGBA colour of four floats, scaled as a unit (the material colour at +0x30).
-struct sRainColor {
-	sRainColor() {}
-	sRainColor(float p_r, float p_g, float p_b, float p_a) : m_r(p_r), m_g(p_g), m_b(p_b), m_a(p_a) {}
-	sRainColor& operator*=(float p_s)
-	{
-		m_r *= p_s;
-		m_g *= p_s;
-		m_b *= p_s;
-		m_a *= p_s;
-		return *this;
-	}
-	float m_r;
-	float m_g;
-	float m_b;
-	float m_a;
-};
-
 // FUNCTION: LEGORACERS2 0x46cba0
 void cWorldRain::RenderDirectly(void* p_a)
 {
@@ -521,7 +503,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 	cActiveLights lights;
 	cMaterial* material = gpRenderer->GetMaterial(m_material);
 
-	sRainColor color(0.75f, 0.75f, 1.0f, 1.0f);
+	sMaterialColourValue color(0.75f, 0.75f, 1.0f, 1.0f);
 	Quaternion identity;
 	*(Vector*) &identity = Vector(0.0f, 0.0f, 0.0f);
 	identity.m_w = 1.0f;
@@ -622,9 +604,9 @@ void cWorldRain::RenderDirectly(void* p_a)
 			else {
 				f *= 0.25f;
 			}
-			sRainColor c = color;
+			sMaterialColourValue c = color;
 			c *= f;
-			*(sRainColor*) ((char*) material + 0x30) = c;
+			material->m_emissive = c;
 			gpRenderer->ProcessAndRenderGeometry(*m_lines);
 		}
 
@@ -638,9 +620,9 @@ void cWorldRain::RenderDirectly(void* p_a)
 			else {
 				f *= 0.25f;
 			}
-			sRainColor c = color;
+			sMaterialColourValue c = color;
 			c *= f;
-			*(sRainColor*) ((char*) material + 0x30) = c;
+			material->m_emissive = c;
 			gpRenderer->ProcessAndRenderGeometry(*m_quads);
 		}
 	}
@@ -690,7 +672,7 @@ void cWorldRain::SetupRainDrops()
 {
 	int i;
 	if (cOcclusionDeterminer::pOcclusionDeter != 0) {
-		m_outside = ((int*) cOcclusionDeterminer::pOcclusionDeter)[3] != 1;
+		m_outside = cOcclusionDeterminer::pOcclusionDeter->m_hidden != 1;
 	}
 	if (m_outside == 1) {
 		cReverbAreaManager* areas = gTheGameManager.m_pReverbAreaManager;

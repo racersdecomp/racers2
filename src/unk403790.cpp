@@ -29,15 +29,13 @@ cModel* cLegoBrickObject::GetModelPointer()
 // FUNCTION: LEGORACERS2 0x4037f0
 void cLegoBrickObject::MoveThisBrick(Vector& p_delta)
 {
-	cAtomPhysics* base = (cAtomPhysics*) ((char*) this + 0x58);
-	Vector target = *base->GetPos();
+	Vector target = *GetPos();
 	target += p_delta;
-	base->SetPos(target);
+	SetPos(target);
 }
 
 // FUNCTION: LEGORACERS2 0x403850
 void cLegoBrickObject::FUN_00403850(const Vector* p_pos)
 {
-	cAtomPhysics* base = (cAtomPhysics*) ((char*) this + 0x58);
-	base->SetPos(*((Vector*) p_pos));
+	SetPos(*p_pos);
 }
