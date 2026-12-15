@@ -386,7 +386,7 @@ void cLegoCar::InitialiseObject()
 	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	SetPos(origin);
 	SetRot(rot);
-	FUN_inline_BodyOf(this)->m_physicsGroup = m_unk0x1bc->m_unk0x60;
+	FUN_inline_MobileBody()->m_physicsGroup = m_unk0x1bc->m_unk0x60; // body accessor: the store through the adjusted this makes c2 reload m_unk0x1bc (direct store 97.03; op109)
 	m_unk0x1d0 = gpRaceData->m_racerData[m_unk0x1bc->m_unk0x58].m_pWheelData;
 	m_unk0x224 = 0.3f;
 	m_unk0x208 = m_unk0x1d0->m_c;
