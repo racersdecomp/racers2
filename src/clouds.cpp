@@ -20,7 +20,7 @@ cClouds::cClouds(sObjectDesc* p_desc)
 {
 	float scale = 1.0f;
 	m_desc = *(sCloudsDesc*) p_desc;
-	int detail = gpRenderer->m_qualityLevel;
+	int detail = cRenderer::Instance()->m_qualityLevel;
 	if (detail < 8) {
 		scale = 1.0f - (float) (8 - detail) * 0.1f;
 	}
@@ -31,7 +31,11 @@ cClouds::cClouds(sObjectDesc* p_desc)
 		m_desc.m_counts[i] = n;
 		m_total += n;
 	}
-	FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x5 (census k 3..7: 87.29 -> 100)
+	// The renderer read goes through the header accessor cRenderer::Instance() (one real top-level site, op123).
+	// The original still has >= 2 more top-level inline sites after the description (c2 inltrace: the
+	// sCloudsDesc share must fall below cObjectControl's 204 IL; k=1 -> 60.57). PS2 0x2f5290 shows no
+	// statement for them (layout = ours: only m_tex[2] has a construct loop), so they stay pads.
+	FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x2 (k >= 2 measured, op123)
 }
 
 // SYNTHETIC: LEGORACERS2 0x46aa80
@@ -55,11 +59,11 @@ void cClouds::InitialiseObject()
 	float minH = m_desc.m_unk0x5c - m_desc.m_unk0x5c * 0.125f;
 	cObject::InitialiseObject();
 	if (m_desc.m_tex[0].m_name[0]) {
-		m_tex0 = gpRenderer->LoadTexture(m_desc.m_tex[0].m_name, 0, -1, 1, 1);
+		m_tex0 = cRenderer::Instance()->LoadTexture(m_desc.m_tex[0].m_name, 0, -1, 1, 1);
 	}
 
 	if (m_desc.m_tex[1].m_name[0]) {
-		m_tex1 = gpRenderer->LoadTexture(m_desc.m_tex[1].m_name, 0, -1, 1, 1);
+		m_tex1 = cRenderer::Instance()->LoadTexture(m_desc.m_tex[1].m_name, 0, -1, 1, 1);
 	}
 
 	m_clouds = new sCloud[m_total];
@@ -120,8 +124,8 @@ void cClouds::ShutDownObject()
 	}
 
 	m_clouds = 0;
-	gpRenderer->UnloadTexture(m_tex1, 1);
-	gpRenderer->UnloadTexture(m_tex0, 1);
+	cRenderer::Instance()->UnloadTexture(m_tex1, 1);
+	cRenderer::Instance()->UnloadTexture(m_tex0, 1);
 	cObject::ShutDownObject();
 }
 
@@ -162,7 +166,7 @@ void cClouds::Render()
 	pos.m_y = 0.0f;
 	pos.m_z = 0.0f;
 	float k = -(1.0f / (span * 15.0f));
-	gpRenderer->SetWorldMatrix(&rot, &pos);
+	cRenderer::Instance()->SetWorldMatrix(&rot, &pos);
 	int i = 0;
 	sCloud* cloud = m_clouds;
 	for (; i < m_total; i++, cloud++) {
@@ -207,8 +211,8 @@ void cClouds::Render()
 					cloud->m_mesh.m_verts[v].m_pos.m_y = vz * vz * k + vx * vx * k + cloud->m_pos.m_y;
 				}
 
-				int light = gpRenderer->GetZOrder(&cloud->m_pos);
-				cRenderGroupCache* cloudRenderer = gpRenderer->m_caches[0];
+				int light = cRenderer::Instance()->GetZOrder(&cloud->m_pos);
+				cRenderGroupCache* cloudRenderer = cRenderer::Instance()->m_caches[0];
 				cloudRenderer->Add(tPolygon, 0, &cloud->m_mesh, light);
 			}
 		}
