@@ -23,3 +23,4 @@ FUN_inline_FindBlend	textureblend.h	inline twin of cTextureBlends::FUN_004dede0 
 LengthSqXyz	waterfall.cpp	squared length, x y z
 VertexPosition	occlusion.cpp	free form of cSourceVertexBuffer::GetVector
 SetSpriteSpin	worldsnow.cpp	overlay spin store
+FreeEdgeCollision	hulltriangle.cpp	nested FreeEdge wrapper (plan_1215 d4, --inltrace op99; UNSURE-NAME)

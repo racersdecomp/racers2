@@ -182,9 +182,10 @@ inline void scColl::FUN_0050bc30(int p_i)
 	m_numC--;
 }
 
-// Drops the edge feature whose contact record is p_rec. UNSURE-NAME (plan_1215 decision 4): PS2 frees the slot inline
-// (MW inlines every layer, no symbol); c2replay --inltrace (op99) proves FreeEdge sits in a nested body here: at the
-// top level of 0x50c410 it gets share 48 >= ... and is expanded, inside this body its budget is below its 79 IL.
+// Drops the edge feature whose contact record is p_rec. UNSURE-NAME (plan_1215 decision 4) HELPER-FIT: PS2 frees the
+// slot inline (MW inlines every layer, no symbol). c2replay --inltrace (op99): at the top level of 0x50c410 FreeEdge
+// (79 IL) meets B 323 / n 5 and is expanded; the original calls it, so it sits in a nested body whose budget is < 79.
+// Only site that frees an edge by its record (one-definition check: 1 site).
 inline void scColl::FreeEdgeCollision(sContact* p_rec)
 {
 	FUN_0050bc30(p_rec - (sContact*) m_recsC);
