@@ -228,24 +228,24 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 
 	if (UsingHardwareTransformation() == 0) {
 		float intensity = FUN_004bf860();
-		sFloat4 material;
+		sMaterialColourValue material;
 
-		material.m_v[0] = 1.0f;
-		material.m_v[1] = 1.0f;
-		material.m_v[2] = 1.0f;
-		material.m_v[3] = 1.0f;
+		material.m_r = 1.0f;
+		material.m_g = 1.0f;
+		material.m_b = 1.0f;
+		material.m_a = 1.0f;
 		cMaterial* mat = GetMaterial(m_unk0xc7ed8);
 
 		if (intensity > 1.0f) {
 			// The white material is scaled by the intensity: c2 folds 1.0 * intensity but keeps it an FPU
 			// value (fld; fst x3; fstp). Plain assignments copy with integer moves.
-			material.m_v[0] *= intensity;
-			material.m_v[1] *= intensity;
-			material.m_v[2] *= intensity;
-			material.m_v[3] *= intensity;
+			material.m_r *= intensity;
+			material.m_g *= intensity;
+			material.m_b *= intensity;
+			material.m_a *= intensity;
 		}
 
-		*(sFloat4*) ((char*) mat + 0x10) = material;
+		mat->m_ambient = material;
 	}
 
 	SetVertexScale(p_terrain->m_scaleX, p_terrain->m_scaleY, p_terrain->m_scaleZ);
@@ -270,7 +270,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 	float bias = p_terrain->m_unk0x1ec; // X3: the original loads the terrain bias first
 	float depthBias = m_transforms.m_matrices[5].m_m[14] - bias;
 	int maxLod = p_terrain->m_unk0x1d4 - 1;
-	float* thresholds = (float*) ((char*) p_terrain + 0x1d8 + maxLod * 4);
+	float* thresholds = &p_terrain->m_unk0x1dc[maxLod - 1];
 	sTerrainVisibility* grid = (sTerrainVisibility*) p_terrain->m_unk0x4a84;
 
 	p_terrain->SetupDynamicMipDists();
