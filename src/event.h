@@ -56,6 +56,7 @@ class cEventObject : public cObject {
 public:
 	virtual int GetObjectSize() { return 0; }
 	Vector m_pos; // 0x58
+	Quaternion m_rot; // 0x64
 };
 
 // Object with an embedded body at +0x58.
