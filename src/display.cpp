@@ -1416,16 +1416,14 @@ void cDisplay::SetBackgroundColour(sColour4 p_colour)
 	memset(material, 0, sizeof(D3DMATERIAL8));
 
 	material->Ambient.r = material->Diffuse.r = material->Specular.r = (float) p_colour.m_r * (1.0f / 255.0f);
-	material->Specular.a = 1.0f;
-	material->Diffuse.a = 1.0f;
-	material->Ambient.a = 1.0f;
+	material->Ambient.g = material->Diffuse.g = material->Specular.g = (float) p_colour.m_g * (1.0f / 255.0f);
+	material->Ambient.b = material->Diffuse.b = material->Specular.b = (float) p_colour.m_b * (1.0f / 255.0f);
+	material->Ambient.a = material->Diffuse.a = material->Specular.a = 1.0f;
 	material->Emissive.r = 1.0f;
 	material->Emissive.g = 1.0f;
 	material->Emissive.b = 1.0f;
 	material->Emissive.a = 1.0f;
 	material->Power = 5.0f;
-	material->Ambient.g = material->Diffuse.g = material->Specular.g = (float) p_colour.m_g * (1.0f / 255.0f);
-	material->Ambient.b = material->Diffuse.b = material->Specular.b = (float) p_colour.m_b * (1.0f / 255.0f);
 }
 
 // Fills the channel description of a texture format: the shifts and widths of the red, green, blue
