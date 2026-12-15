@@ -169,7 +169,7 @@ void cWeaponIcespikes::UseWeapon()
 
 	GetControl().SetPhysicsSleep(0);
 
-	*(int*) ((char*) this + 0xf4) = *(int*) ((char*) m_unk0x190 + 0x60);
+	m_physicsGroup = m_unk0x190->m_unk0x60;
 	WakeWeaponCollision();
 }
 
@@ -300,7 +300,7 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 			break;
 		}
 
-		((cMobilePhysics*) ((char*) this + 0x58))->SetPos(m_unk0x9e8);
+		SetPos(m_unk0x9e8);
 		result = 1;
 	}
 
@@ -341,7 +341,7 @@ int cWeaponIcespikes::DropASpike()
 {
 	cLegoRacer* owner = m_unk0x190;
 
-	if (*(int*) ((char*) owner + 0x64) != 4) {
+	if (owner->m_unk0x64 != 4) {
 		return 0;
 	}
 
@@ -358,14 +358,14 @@ int cWeaponIcespikes::DropASpike()
 	m_unk0x9dc = spikePos;
 	m_unk0x9dc.m_y = m_unk0x9dc.m_y - (cWeaponIcespikes::m_MaxHeight + cWeaponIcespikes::m_FudgeVertical);
 	m_unk0x9d8 = 0.0f;
-	((cMobilePhysics*) ((char*) this + 0x58))->SetPos(m_unk0x9dc);
+	SetPos(m_unk0x9dc);
 
 	static const sIceStaticVec Empty(0.0f, 0.0f, 0.0f);
 	static const sIceStaticVec ForwardDir(0.0f, 0.0f, 1.0f);
 
 	Quaternion rot;
 	rot.CreateLineOfSightOri(ForwardDir, Empty, direction, 0);
-	((cMobilePhysics*) ((char*) this + 0x58))->SetRot(rot);
+	SetRot(rot);
 	return 1;
 }
 

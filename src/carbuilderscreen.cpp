@@ -359,19 +359,18 @@ inline cBrickManager::~cBrickManager()
 void cCarBuilderManager::LoadWheelModels()
 {
 	m_wheelModels = (cModel**) cMemorySystem::GetMemorySys()->GetMemory(0x38, "Stored wheel models for car builder");
-
-	int offset = 0;
+	int i = 0;
 	char* name = g_unk0x56d998[0];
 	do {
 		if (*name) {
 			cModel* model = cModel::Read(name, 0, 0, 0);
-			*(cModel**) ((char*) m_wheelModels + offset) = model;
+			m_wheelModels[i] = model;
 		}
 		else {
-			*(cModel**) ((char*) m_wheelModels + offset) = 0;
+			m_wheelModels[i] = 0;
 		}
 		name += 0x80;
-		offset += 4;
+		i++;
 	} while ((int) name < (int) g_unk0x56d998[14]);
 }
 
@@ -406,9 +405,9 @@ void cCarBuilderManager::LoadPreBuiltCars()
 	int last = NumCarsPerWorld[m_player] - 1 + first;
 	int n = 0;
 	if (first <= last) {
-		int* src = (int*) gTheGameManager.m_pSecondaryManager->m_pCarCreationData;
+		sBrickCreationWrapper** src = gTheGameManager.m_pSecondaryManager->m_pCarCreationData;
 		for (int i = first; i <= last; i++) {
-			m_list[n++] = (void*) src[i];
+			m_list[n++] = src[i];
 			m_countA++;
 		}
 	}
@@ -461,7 +460,7 @@ void cCarBuilderManager::FUN_00467f80(int p_slot)
 	else {
 		dst += p_slot;
 	}
-	*dst = *(sBrickCreationWrapper*) ((char*) m_object + 0x1a8);
+	*dst = m_object->m_saved;
 }
 
 // FUNCTION: LEGORACERS2 0x467ff0
@@ -672,7 +671,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 						m_unk0x10 |= 8;
 						((cBrickManager*) m_object)->CreateEscapeList();
 						((cBrickManager*) m_object)->StoreOutCarCreationData(0);
-						gpRaceData->m_racerData[m_unk0x0c].m_bricks = *(sBrickCreationWrapper*) ((char*) m_object + 0x1a8);
+						gpRaceData->m_racerData[m_unk0x0c].m_bricks = m_object->m_saved;
 						m_unk0x24->SetNewCar((sCarBrickData*) &gpRaceData->m_racerData[m_unk0x0c].m_bricks, *(Vector*) &CarBuilderCarPosition, *(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f)), 0);
 						m_menuB.MoveDown(10);
 					}
@@ -1313,11 +1312,11 @@ void cCarBuilderManager::SetUpMiniFig()
 	int face = rect.m_faceID;
 	int torso = rect.m_torsoID;
 	int legs = rect.m_legsID;
-	char* limits = (char*) gTheGameManager.m_pBodypartManager;
-	int lim0 = *(int*) (limits + 0x458);
-	int lim1 = *(int*) (limits + 0x470);
-	int lim2 = *(int*) (limits + 0x460);
-	int lim3 = *(int*) (limits + 0x468);
+	cBodypartManager* limits = gTheGameManager.m_pBodypartManager;
+	int lim0 = limits->m_unk0x458;
+	int lim1 = limits->m_unk0x470;
+	int lim2 = limits->m_unk0x460;
+	int lim3 = limits->m_unk0x468;
 	if (head < lim0 - 8 || head >= lim0) {
 		head = lim0 - 8;
 	}
@@ -1360,11 +1359,10 @@ void cCarBuilderManager::SetUpLights()
 
 	for (int i = 0; i < 3; i++) {
 		sLightInit* lt = &CarBuilderDirLightInit[i];
-		cDirectionalLight** ptr = &m_ptrs3[i];
-		if (((int*) ptr)[3] == -1) {
-			((int*) ptr)[3] = gTheGameManager.m_pSecondaryManager->GetDirectionalLight(*ptr);
+		if (m_handles3[i] == -1) {
+			m_handles3[i] = gTheGameManager.m_pSecondaryManager->GetDirectionalLight(m_ptrs3[i]);
 			lt->m_direction.Normalise();
-			cDirectionalLight* light = *ptr;
+			cDirectionalLight* light = m_ptrs3[i];
 			light->m_ambient = lt->m_ambient;
 			light->m_diffuse = lt->m_diffuse;
 			light->m_specular = lt->m_specular;
@@ -1459,7 +1457,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 	else {
 		base = TopDownCameraLookOffsetDisplay;
 		off = CarDisplayCarPosition;
-		float* box = (float*) m_unk0x24->m_newCar;
+		sCarBrickData* box = m_unk0x24->m_newCar;
 		if (box != 0) {
 			if (m_selected > -1) {
 				int index;
@@ -1475,15 +1473,15 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 				}
 			}
 			scale = dist;
-			float w = MaxF(box[6], -box[3]);
+			float w = MaxF(box->m_max.m_x, -box->m_min.m_x);
 			if (w > 2.2f) {
 				dist = (w * 0.45454544f) * dist;
 			}
-			float h = box[8] - box[5];
+			float h = box->m_max.m_z - box->m_min.m_z;
 			if (h > 6.0f) {
 				scale = (h * (1.0f / 6.0f)) * scale;
 			}
-			zoom = (box[5] + box[8]) * 0.5f + 0.2f;
+			zoom = (box->m_min.m_z + box->m_max.m_z) * 0.5f + 0.2f;
 			if (dist < 1.0f) {
 				dist = 1.0f;
 			}
