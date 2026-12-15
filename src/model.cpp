@@ -947,12 +947,6 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 	m_pSortedDetail = FUN_inline_FindGroup(3);
 }
 
-
-// FUNCTION: LEGORACERS2 0x4a8ec0
-sModelGroup::sModelGroup() : m_numMeshes(0), m_pPositions(0), m_meshes(0)
-{
-}
-
 // FUNCTION: LEGORACERS2 0x4a9020
 void cModel::FinaliseRenderGroups()
 {

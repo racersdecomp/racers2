@@ -25,7 +25,10 @@ enum eGeometryDetail {
 
 // SIZE 0x14
 struct sModelGroup {
-	sModelGroup();
+	// Header inline (PS2 cDetailLevel::cDetailLevel() is multidef; on PC its refused copy sits between the cRenderGroup ctor
+	// and CalculateCircular COMDATs after ReadModel = definition order of refused inlines, op89).
+	// FUNCTION: LEGORACERS2 0x4a8ec0
+	sModelGroup() : m_numMeshes(0), m_pPositions(0), m_meshes(0) {}
 	void Delete();
 
 	eGeometryDetail m_type; // 0x00 PS2 cDetailLevel::Type
