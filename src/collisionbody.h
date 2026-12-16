@@ -167,7 +167,7 @@ public:
 	cCollisionObject** AddCollisionObjects(cCollisionObject* p_parent, int& p_count); // create the sub-bodies
 	scPhysics* GetPhysics(int p_index) const;                   // placement of a sub-body
 
-	scPhysics* m_unk0x00;    // 0x00 placements PS2? Physics
+	scPhysics* m_physics;    // 0x00 placements PS2? Physics
 	int* m_unk0x04;             // 0x04 model index of each sub-body
 	int m_unk0x08;              // 0x08 number of sub-bodies
 	cCollisionShell** m_unk0x0c;   // 0x0c models

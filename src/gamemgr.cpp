@@ -280,7 +280,7 @@ void cGameManager::InitialiseObject()
 		m_tools.m_pScreenPrinter->InitialiseObject();
 
 		if (FUN_004b4a60("/overdraw")) {
-			cApplication::GetApp()->m_unk0x10 = 1;
+			cApplication::GetApp()->m_drawOverdrawMap = 1;
 		}
 
 		RegisterMaterialAnimators();

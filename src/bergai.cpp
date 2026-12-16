@@ -261,13 +261,13 @@ void cLegoBergRacer::ShutdownFootsteps()
 // FUNCTION: LEGORACERS2 0x43e9b0
 void* cLegoBergRacer::GetLastGroundContact()
 {
-	return &m_body->m_unk0x2dc;
+	return &m_body->m_lastGroundContact;
 }
 
 // FUNCTION: LEGORACERS2 0x43e9c0
 void* cLegoBergRacer::GetSurfaceNormal()
 {
-	return &m_body->m_unk0x2ac;
+	return &m_body->m_surfaceNormal;
 }
 
 // FUNCTION: LEGORACERS2 0x446640 FOLDED

@@ -332,7 +332,7 @@ int cDisplay::EraseBackSurface(int p_flags)
 // FUNCTION: LEGORACERS2 0x4dccc0
 void cDisplay::SetTransparency(eTransparencyType p_mode)
 {
-	if (m_unk0xc6288 == 1) {
+	if (m_transparencyOverride == 1) {
 		p_mode = m_unk0xc628c;
 	}
 	if (p_mode == tNotTransparent) {
@@ -388,7 +388,7 @@ void cDisplay::FUN_004dcf30(cRenderGroup& p_group)
 		material->m_pCallback(material, 0);
 	}
 	material->FUN_004fb7f0(m_unk0x24528);
-	if (m_unk0xc6274 == 1) {
+	if (m_materialColourOverride == 1) {
 		m_unk0x24568 = 0;
 		*(sFloat4*) m_unk0x24538 = *(sFloat4*) m_unk0xc6278;
 		*(sFloat4*) m_unk0x24528 = *(sFloat4*) m_unk0xc6278;
@@ -1211,7 +1211,7 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 		else {
 			index = -1;
 		}
-		cTexture* texture = &m_textures[m_unk0x22cdc[index]];
+		cTexture* texture = &m_textures[m_textureRedirection[index]];
 		float scaleU = 1.0f / (float) texture->m_width;
 		float scaleV = 1.0f / (float) texture->m_height;
 		Vector dir;
@@ -1358,7 +1358,7 @@ void cDisplay::SetStencilWriteOp(int p_which, unsigned int p_op, int p_ref)
 // FUNCTION: LEGORACERS2 0x4df190
 void cDisplay::SetMaterialColourOverride(sColour4 p_colour)
 {
-	m_unk0xc6274 = 1;
+	m_materialColourOverride = 1;
 	m_unk0xc6278[0] = (int) p_colour.m_r * 0.003921569f; // 1 / 255 (0x5325a0)
 	m_unk0xc6278[1] = (int) p_colour.m_g * 0.003921569f; // 1 / 255 (0x5325a0)
 	m_unk0xc6278[2] = (int) p_colour.m_b * 0.003921569f; // 1 / 255 (0x5325a0)
@@ -1368,20 +1368,20 @@ void cDisplay::SetMaterialColourOverride(sColour4 p_colour)
 // FUNCTION: LEGORACERS2 0x4df220
 void cDisplay::RemoveMaterialColourOverride()
 {
-	m_unk0xc6274 = 0;
+	m_materialColourOverride = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4df230
 void cDisplay::SetTransparencyOverride(eTransparencyType p_value)
 {
-	m_unk0xc6288 = 1;
+	m_transparencyOverride = 1;
 	m_unk0xc628c = p_value;
 }
 
 // FUNCTION: LEGORACERS2 0x4df250
 void cDisplay::RemoveTransparencyOverride()
 {
-	m_unk0xc6288 = 0;
+	m_transparencyOverride = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4df260
@@ -1754,7 +1754,7 @@ void cDisplay::SetRenderTarget(cTexture* p_texture)
 			m_device->GetRenderTarget(&g_savedRenderTarget);
 		}
 		if (g_savedViewport == 0) {
-			g_savedViewport = (sViewportRecord*) &m_unk0x24360[m_unk0x24524].m_viewport;
+			g_savedViewport = (sViewportRecord*) &m_viewports[m_unk0x24524].m_viewport;
 		}
 		// The surface goes into the (now dead) parameter slot.
 		((IDirect3DTexture8*) texture->m_d3dTextures[1])->GetSurfaceLevel(0, (IDirect3DSurface8**) &p_texture);
@@ -2049,7 +2049,7 @@ inline void cDisplay::SetVertexFormat(int p_format, DWORD p_fvf)
 
 inline void cDisplay::SetStageTexture(int p_stage, int p_index)
 {
-	int slot = m_unk0x22cdc[p_index];
+	int slot = m_textureRedirection[p_index];
 	if ((int) m_stageTextures[p_stage] != slot) {
 		m_stageTextures[p_stage] = (IDirect3DBaseTexture8*) slot;
 		m_device->SetTexture(p_stage, m_textures[slot].m_d3dTextures[1]);

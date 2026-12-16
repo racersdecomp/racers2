@@ -535,7 +535,7 @@ void cPS2SoundInterface::SfxAddSound(sInitSoundEffect* p_desc, void* p_owner, un
 
 	if (p_desc->m_unk0xe8 >= 0.0f && p_desc->m_unk0xe4 >= 0.0f) {
 		voice->m_unk0x88 = p_desc->m_unk0xe8;
-		voice->m_unk0x8c = p_desc->m_unk0xe4;
+		voice->m_minDistance = p_desc->m_unk0xe4;
 	}
 
 	voice->m_unk0x30 = 1;
@@ -677,13 +677,13 @@ void cSoundVoice::FUN_004b03b0()
 	m_unk0xa0 = 0.0f;
 	m_unk0xa4 = 0.0f;
 	m_unk0x88 = 150.0f;
-	m_unk0x8c = 30.0f;
+	m_minDistance = 30.0f;
 	m_sample = NULL;
 	m_buffer = NULL;
 	m_unk0xc4 = 0;
 	m_frequency = 0;
 	m_unk0xc8 = 0;
-	ZeroVector(m_unk0x1c);
+	ZeroVector(m_direction);
 	ZeroVector(m_unk0x10);
 	ZeroVector(m_pos);
 	m_unk0xac = 0.0f;
@@ -746,15 +746,15 @@ void cSoundVoice::SetVelocity(float p_x, float p_y, float p_z)
 // FUNCTION: LEGORACERS2 0x4b05a0
 void cSoundVoice::SetDirection(float p_x, float p_y, float p_z)
 {
-	m_unk0x1c.m_x = p_x;
-	m_unk0x1c.m_y = p_y;
-	m_unk0x1c.m_z = p_z;
+	m_direction.m_x = p_x;
+	m_direction.m_y = p_y;
+	m_direction.m_z = p_z;
 }
 
 // FUNCTION: LEGORACERS2 0x4b05c0
 void cSoundVoice::SetObjectDistances(float p_unused, float p_minDist)
 {
-	m_unk0x8c = p_minDist;
+	m_minDistance = p_minDist;
 }
 
 // FUNCTION: LEGORACERS2 0x4b05d0

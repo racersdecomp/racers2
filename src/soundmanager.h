@@ -113,7 +113,7 @@ public:
 
 	Vector m_pos;                 // 0x04
 	Vector m_unk0x10;             // 0x10
-	Vector m_unk0x1c;             // 0x1c
+	Vector m_direction;             // 0x1c
 	int m_index;                 // 0x28
 	int m_active;                // 0x2c
 	int m_unk0x30;               // 0x30
@@ -129,7 +129,7 @@ public:
 	float m_volume;              // 0x80
 	float m_pan;                 // 0x84
 	float m_unk0x88;             // 0x88
-	float m_unk0x8c;             // 0x8c
+	float m_minDistance;             // 0x8c
 	float m_unk0x90;             // 0x90
 	float m_unk0x94;             // 0x94
 	float m_unk0x98;             // 0x98

@@ -61,14 +61,14 @@ public:
 	virtual void Add(eRenderType p_type, void* p_transform, void* p_data, int p_key) = 0; // add
 	virtual void Render() = 0;                                         // flush
 
-	void Initialise(int p_tableSize, int p_capacity, int p_shift, int p_unk0x10);
+	void Initialise(int p_tableSize, int p_capacity, int p_shift, int p_selfFlushing);
 	void Shutdown();
 	void Clear();
 
 	sRenderGroupEntry** m_lookup;  // 0x04 "lookup table", m_tableSize + 1 entries
 	sRenderGroupEntry** m_order;   // 0x08 "order table", m_tableSize + 1 entries
 	sRenderGroupEntry* m_entries;  // 0x0c m_capacity entries
-	int m_unk0x10;                 // 0x10
+	int m_selfFlushing;            // 0x10 PS2 cRenderCache::SelfFlushing
 	int m_shift;                   // 0x14
 	int m_capacity;                // 0x18
 	int m_tableSize;               // 0x1c

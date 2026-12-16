@@ -752,10 +752,10 @@ public:
 	int m_numAdapters;                            // 0x38d4
 	cTexture m_textures[800];                     // 0x38d8
 	int m_unk0x22cd8;                             // 0x22cd8
-	int m_unk0x22cdc[800];                        // 0x22cdc
+	int m_textureRedirection[800];                        // 0x22cdc
 	int m_numEntries;                             // 0x2395c
 	sTextureEntry m_entries[0x40];                // 0x23960
-	sViewportSlot m_unk0x24360[16];               // 0x24360 saved viewports
+	sViewportSlot m_viewports[16];               // 0x24360 saved viewports
 	int m_unk0x24520;                             // 0x24520
 	int m_unk0x24524;                             // 0x24524 index into m_unk0x24364
 	float m_unk0x24528[4];                        // 0x24528 D3DMATERIAL8 Diffuse
@@ -781,9 +781,9 @@ public:
 	unsigned int m_unk0xc6268;                    // 0xc6268
 	int m_fillMode;                               // 0xc626c D3DFILL_SOLID, D3DFILL_WIREFRAME with "/wireframe"
 	int m_unk0xc6270;                             // 0xc6270
-	int m_unk0xc6274;                             // 0xc6274
+	int m_materialColourOverride;                             // 0xc6274
 	float m_unk0xc6278[4];                        // 0xc6278
-	int m_unk0xc6288;                             // 0xc6288
+	int m_transparencyOverride;                             // 0xc6288
 	eTransparencyType m_unk0xc628c;                             // 0xc628c
 	sLightSlot m_lights[32];                      // 0xc6290
 	int m_numLights;                              // 0xc7090 highest used slot + 1

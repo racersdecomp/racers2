@@ -22,7 +22,7 @@ public:
 	float GetLength();
 	void GetDirection(Vector* p_out, float p_t, void* p_unk);
 
-	cUnk0x4d1d90* m_unk0x00; // 0x00
+	cUnk0x4d1d90* m_spline; // 0x00
 	Vector m_unk0x04;         // 0x04
 	int m_unk0x10;           // 0x10
 	char m_unk0x14[0x20 - 0x14];

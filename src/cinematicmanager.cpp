@@ -112,7 +112,7 @@ void cCinematicDirectorImp::InitOperators()
 	for (int i = 0; i < m_slotCount; i++, slot++) {
 		slot->m_unk0x04 = (cCineSlotObject*) m_unk0x000->GetViewportCamera(i);
 		slot->m_entry = cCinematicOperator::m_ClearShot;
-		slot->m_unk0x00 = 0;
+		slot->m_state = 0;
 	}
 }
 
@@ -120,8 +120,8 @@ void cCinematicDirectorImp::InitOperators()
 void cCinematicDirector::SetViewportState(int p_slot, int p_mode)
 {
 	cCinematicOperator* slot = &m_viewportState->m_slots[p_slot];
-	if (slot->m_unk0x00 != p_mode) {
-		slot->m_unk0x00 = p_mode;
+	if (slot->m_state != p_mode) {
+		slot->m_state = p_mode;
 		if (!p_mode) {
 			cObjectControl& flags = slot->m_unk0x04->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 			flags.SetUpdateSleep(0);
@@ -141,7 +141,7 @@ void cCinematicDirector::SetViewportState(int p_slot, int p_mode)
 // FUNCTION: LEGORACERS2 0x45bca0
 void cCinematicDirector::SetViewportReplaySpeed(int p_slot, float p_value)
 {
-	m_viewportState->m_slots[p_slot].m_unk0x8c = p_value;
+	m_viewportState->m_slots[p_slot].m_replaySpeed = p_value;
 }
 
 // FUNCTION: LEGORACERS2 0x45bcc0
@@ -157,7 +157,7 @@ int cCinematicDirector::UpdateObject(float p_time)
 	int i;
 	int result = 0;
 	for (i = 0; i < m_viewportState->m_slotCount; i++) {
-		switch (m_viewportState->m_slots[i].m_unk0x00) {
+		switch (m_viewportState->m_slots[i].m_state) {
 		case 1:
 			m_viewportState->m_unk0xc14 = 0;
 			result = 1;
@@ -352,5 +352,5 @@ int cCinematicDirectorImp::RangeForDistanceSquared(float p_value)
 // FUNCTION: LEGORACERS2 0x45c210
 int cCinematicDirector::GetViewportState(int p_slot) const
 {
-	return m_viewportState->m_slots[p_slot].m_unk0x00;
+	return m_viewportState->m_slots[p_slot].m_state;
 }
