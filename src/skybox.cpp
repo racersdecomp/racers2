@@ -5,6 +5,11 @@
 // A quaternion built from a vector part and w (the original builds the identity placement from
 // zero-vector temporaries).
 
+// The sky box's object description: the sInitCObject head, then the model file name at 0x34 (the
+// original passes that address as the sFileName& of CreateRenderObject).
+struct sInitSkyBox : public sInitCObject {
+	sFileName m_model; // 0x34
+};
 
 // FUNCTION: LEGORACERS2 0x4e8ea0
 cSkyBox::cSkyBox(sObjectDesc* p_desc) : cObject(tSkyBox, p_desc, 0), m_unk0x58(-1)
@@ -13,8 +18,9 @@ cSkyBox::cSkyBox(sObjectDesc* p_desc) : cObject(tSkyBox, p_desc, 0), m_unk0x58(-
 		gpRenderer->SetSkyBoxClearsZBuffer(1);
 	}
 
+	sInitSkyBox* desc = (sInitSkyBox*) p_desc;
 	Quaternion rot(Vector(0, 0, 0), 1.0f);
-	CreateRenderObject(*(sFileName*) &p_desc->m_placement, &Vector(0, 0, 0), &rot, 1);
+	CreateRenderObject(desc->m_model, &Vector(0, 0, 0), &rot, 1);
 }
 
 // SYNTHETIC: LEGORACERS2 0x4e8f60

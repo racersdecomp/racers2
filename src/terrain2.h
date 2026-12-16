@@ -253,7 +253,7 @@ public:
 	cUnk0x4fa8f0* m_unk0x4a80;        // 0x4a80 collision shell
 	sTerrainFreed* m_unk0x4a84;       // 0x4a84
 	unsigned short* m_unk0x4a88;      // 0x4a88
-	void* m_unk0x4a8c;                // 0x4a8c
+	short* m_unk0x4a8c;               // 0x4a8c
 	int m_surfacePropsCoverage[16];              // 0x4a90
 	int m_unk0x4ad0;                  // 0x4ad0
 	int m_unk0x4ad4;                  // 0x4ad4
