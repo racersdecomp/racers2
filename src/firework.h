@@ -7,6 +7,7 @@
 #include "particlepool.h"
 #include "gamemanager.h"
 #include "objectfactory.h"
+#include "objectlist.h" // sObjectDesc
 
 class cObject;
 class cSoundVoice;
@@ -20,6 +21,11 @@ class cSoundVoice;
 
 // UNSURE-NAME: states of a firework (m_state stays int: it is stepped with ++).
 enum eFireworkState { tFireworkIdle = 0, tFireworkWaiting = 1, tFireworkRising = 2, tFireworkRising2 = 3, tFireworkExploding = 4, tFireworkSettling = 5 };
+
+// UNSURE-NAME: the explosion a rocket ends in; m_stage (PS2 FireWorkType) cycles 0 -> 1 -> 2 -> 0 and stays int.
+// Burst: Explode1, a ring of sparks. Fragments: Explode1 + Explode2 and hot fragments, no ring. Banger: Explode2,
+// a ring of sparks that crackle (PS2 BangerFlag = m_crackle).
+enum eFireWorkType { tFireWorkBurst = 0, tFireWorkFragments = 1, tFireWorkBanger = 2 };
 
 // SIZE 0x470
 // VTABLE: LEGORACERS2 0x532ee4
@@ -40,7 +46,7 @@ public:
 	Vector m_rocketPos;                 // 0x10
 	Vector m_rocketVel;                 // 0x1c
 	cBGRA m_colour;                    // 0x28
-	int m_stage;                       // 0x2c explosion stage (0, 1 or 2)
+	int m_stage;                       // 0x2c PS2 FireWorkType: next explosion (eFireWorkType)
 	int m_crackle;                     // 0x30 the explosion crackles
 	float m_fireWorkSize;                   // 0x34
 	int m_next;                        // 0x38 next spark particle
@@ -78,8 +84,9 @@ public:
 	// FUNCTION: LEGORACERS2 0x474300
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		char* desc = (char*) p_desc;
-		gTheGameManager.m_pEffectsManager->m_pFireWorks->MakeFireWork((Vector*) (desc + 0x34), *(float*) (desc + 0x40));
+		// PS2 reads the same two fields: the placement position and the float after it (the rotation's x) as the delay.
+		sObjectDesc* desc = (sObjectDesc*) p_desc;
+		gTheGameManager.m_pEffectsManager->m_pFireWorks->MakeFireWork(&desc->m_placement.m_pos, desc->m_placement.m_rot.m_x);
 		return (cObject*) 1;
 	}
 };

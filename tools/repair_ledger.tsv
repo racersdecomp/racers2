@@ -699,3 +699,4 @@
 0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	100	94.01%	w/op138	OPEN: G10 gamemanager.h +1 enumerator (batch re-solve)	g10solve --plan
 0x428650	cSecondaryManager::SetRaceData	99.24	98.22	w/son131 2026-12-16	G10/R9: carbuilder.h enum eBrickFit (+6 symbols)	full cmp.sh v6 (no enum) 99.24 / v7 98.22
 0x402470	cBrickManager::BricksCoincideInXZ	100	effective match only (100%*, no longer exact)	w/son131@a4737608 2026-12-16	scheduling: two byte loads swap order (100 -> 100*)	the cast of the p_cellA parameter slot to sBrickCell* became a plain local sBrickCell (as in AddBrickToGrid)
+0x474e70	cFireWork::Update	97.48	97.11	w/op139 2026-12-16	register tie (priority threshold): hoisted colour local pri 54 vs const-1 piece 56; refs-force +1 colour ref in blk 26-33 = 97.74	PS2 + PC both copy the colour once before the ring loop; site loop head exact apart from the ebx/ebp swap

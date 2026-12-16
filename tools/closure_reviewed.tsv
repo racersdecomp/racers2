@@ -40,3 +40,5 @@ oggutil.cpp	inherent	pdw = \(unsigned int\*\)	WAV chunk walk by even-padded byte
 oggutil.cpp	desc	n/a	free functions, no factory object or desc struct	son133
 gameprogress.cpp	enum	*5	4 track numbers (boss race 5, last challenge race 4) and the 0xb00bface magic; not states (card item 3)	son134
 gameprogress.cpp	desc	n/a	cStoryManager is not built from a desc (card item 6)	son134
+firework.cpp	enum	*2	colour switch case 2/3 = random pick of four rocket colours (FUN_inline_Next() & 3), an index, not a state	op139
+firework.cpp	desc	done	no firework init struct (PS2 MakeGameObj(int, void*)); the factory reads sObjectDesc m_placement.m_pos / m_rot.m_x as PS2 does (+0x34 / +0x40)	op139

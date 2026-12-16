@@ -16,6 +16,10 @@
 // function-local statics of cFireWork::Initialise (0x474c80 - 0x474d10, empty). The statics carry the
 // original names (SFXFile1-5, SFXLaunch..): their .bss order is a hash walk over the names (rule D17).
 
+// UNSURE-NAME: the phase of a spark in cParticle::m_userInts[1] (this effect's meaning of the user slot): trail and
+// ring sparks brighten to white, fade to black, then die or (crackling rockets, ring sparks only) flash once.
+enum eFireWorkSpark { tSparkOff = 0, tSparkBrighten = 1, tSparkFade = 2, tSparkFlash = 3 };
+
 // The unit's own constants (right after pi and the two vtables).
 // GLOBAL: LEGORACERS2 0x532ef8
 const float g_fwDrag = 0.975f;
@@ -151,7 +155,7 @@ void cFireWork::SetNextTrailParticle(Vector p_pos)
 		node->m_userFloats[0] = cMobilePhysics::DeltaTime;
 		node->m_userInts[3] = 0;
 		node->GetPosition() = p_pos;
-		node->m_userInts[1] = 1;
+		node->m_userInts[1] = tSparkBrighten;
 		node->m_userFloats[2] = 0.15f;
 		node->GetVelocity() = Vector(0.0f, 0.0f, 0.0f);
 	}
@@ -238,23 +242,23 @@ int cFireWork::Update()
 	case tFireworkExploding: {
 		int burst = 0;
 		switch (m_stage) {
-		case 0:
+		case tFireWorkBurst:
 			m_voices[2]->StartSound();
 			m_crackle = 0;
-			m_stage = 1;
+			m_stage = tFireWorkFragments;
 			burst = 1;
 			break;
-		case 1:
+		case tFireWorkFragments:
 			m_voices[2]->StartSound();
 			m_voices[3]->StartSound();
-			m_stage = 2;
+			m_stage = tFireWorkBanger;
 			gTheGameManager.m_pEffectsManager->m_pExplosionManager->InitiateHotFragments(m_rocketPos, 4.0f, 12.0f, 0x200, m_colour, 3.0f);
 			m_state = tFireworkWaiting;
 			break;
-		case 2:
+		case tFireWorkBanger:
 			m_voices[3]->StartSound();
 			m_crackle = 1;
-			m_stage = 0;
+			m_stage = tFireWorkBurst;
 			burst = 1;
 			break;
 		}
@@ -262,8 +266,8 @@ int cFireWork::Update()
 		if (burst) {
 			float step2 = (g_pi + g_pi) * 0.0625f;
 			float step1 = g_pi * 0.0625f;
+			cBGRA colour = m_colour; // PS2: copied once, before the ring loop
 			for (i = 0; i < 16; i++) {
-				cBGRA colour = m_colour;
 				float angle1 = i * step1;
 				float s1 = sinf(angle1);
 				cRandom* skip = cRandom::GetRandomWrapper();
@@ -278,12 +282,12 @@ int cFireWork::Update()
 						dir.m_y = -cosf(angle1);
 						dir.m_z = -(cosf(angle2) * s1);
 						dir.Normalise();
-						(*slot)->m_colour = colour;
+						(*slot)->FUN_0048b0c0(colour); // PS2 SetColour (by-value copy, then the store)
 						(*slot)->m_position = m_rocketPos;
 						(*slot)->m_velocity = dir;
 						slot++;
 						slot[-1]->m_userFloats[0] = (r - 1.0f) * 2.0f;
-						slot[-1]->m_userInts[1] = 1;
+						slot[-1]->m_userInts[1] = tSparkBrighten;
 						slot[-1]->m_userFloats[2] = 0.5f;
 						slot[-1]->m_userInts[3] = 1;
 					}
@@ -297,7 +301,7 @@ int cFireWork::Update()
 	case tFireworkSettling: {
 		cParticle** scan = m_particles;
 		i = 0;
-		while (i < 0x100 && (*scan)->m_userInts[1] == 0) {
+		while (i < 0x100 && (*scan)->m_userInts[1] == tSparkOff) {
 			i++;
 			scan++;
 		}
@@ -351,7 +355,7 @@ int cFireWork::Update()
 	slot = m_particles;
 	for (i = 0; i < 0x100; i++, slot++) {
 		cParticle* p = *slot;
-		if (!p || p->m_userInts[1] == 0) {
+		if (!p || p->m_userInts[1] == tSparkOff) {
 			continue;
 		}
 
@@ -363,7 +367,7 @@ int cFireWork::Update()
 		v += w;
 		int count;
 		switch (p->m_userInts[1]) {
-		case 1:
+		case tSparkBrighten:
 			count = 0;
 			if (p->m_userInts[3] == 0) {
 				green += 0x10;
@@ -400,10 +404,10 @@ int cFireWork::Update()
 			}
 
 			if ((unsigned int) count < 3) {
-				p->m_userInts[1] = 2;
+				p->m_userInts[1] = tSparkFade;
 			}
 			break;
-		case 2:
+		case tSparkFade:
 			count = 0;
 			if (p->m_userInts[3] == 0) {
 				red -= 0x10;
@@ -449,7 +453,7 @@ int cFireWork::Update()
 						blue = 0xfa;
 						red = 0xfa;
 						p->m_userFloats[2] = 2.0f;
-						p->m_userInts[1]++;
+						p->m_userInts[1]++; // tSparkFade -> tSparkFlash
 						if (i & 1) {
 							m_voices[4]->StartSound();
 						}
@@ -457,19 +461,19 @@ int cFireWork::Update()
 						gTheGameManager.m_pEffectsManager->m_pDustPuffs->MakeDustParticle(p->GetPosition(), cBGRA(0x40, 0x40, 0x40, 0x40), 1.0f, 1.0f);
 					}
 					else {
-						p->m_userInts[1] = 0;
+						p->m_userInts[1] = tSparkOff;
 					}
 					p->m_userFloats[0] = 0.0f;
 				}
 			}
 			break;
-		case 3:
+		case tSparkFlash:
 			p->m_userFloats[2] -= 0.2f;
 			red -= 0x19;
 			green -= 0x19;
 			blue -= 0x19;
 			if (p->m_userFloats[2] <= 0.0f) {
-				p->m_userInts[1] = 0;
+				p->m_userInts[1] = tSparkOff;
 			}
 			break;
 		}
@@ -509,11 +513,11 @@ void cFireWork::RenderDirectly(void* p_a)
 	cRenderer::Instance()->SetRenderPipeline(tParticleRendering);
 	int i;
 	for (i = 0; i < 0x100; i++, slot++) {
-		if (*slot && (*slot)->m_userInts[1] != 0) {
+		if (*slot && (*slot)->m_userInts[1] != tSparkOff) {
 			cParticle* first = *slot;
 			cRenderer::Instance()->SetupParticleRendering(first->m_texture.m_page, first->m_transparency, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 			for (; i < 0x100; i++, slot++) {
-				if (*slot && (*slot)->m_userInts[1] != 0) {
+				if (*slot && (*slot)->m_userInts[1] != tSparkOff) {
 					cRenderer::Instance()->RenderParticle(**slot);
 				}
 			}
@@ -529,7 +533,7 @@ void cFireWork::GetParticles(const Vector& p_pos)
 {
 	m_state = tFireworkIdle;
 	m_pos = p_pos;
-	m_stage = 0;
+	m_stage = tFireWorkBurst;
 	m_next = 0;
 	m_crackle = 0;
 	if (!m_particles[0]) {
@@ -539,7 +543,7 @@ void cFireWork::GetParticles(const Vector& p_pos)
 			*slot = node;
 			if (node) {
 				node->m_userFloats[0] = 0.0f;
-				node->m_userInts[1] = 0;
+				node->m_userInts[1] = tSparkOff;
 				node->m_userFloats[2] = 0.0f;
 				node->m_userInts[3] = 0;
 				node->m_userInts[4] = 0;
