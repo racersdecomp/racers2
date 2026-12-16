@@ -743,7 +743,7 @@ cRegisterWaterFall g_waterFallFactory = cRegisterWaterFall("cWaterFall");
 cObjectFactory* g_unk0x54aaa0 = &g_waterFallFactory;
 
 // FUNCTION: LEGORACERS2 0x4cfe60
-cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
+cSteamPoint::cSteamPoint(sInitCObject* p_desc) : cObject(tGeneral, p_desc, 0)
 {
 	m_desc = *(sSteamPointDesc*) p_desc;
 	m_color.FUN_inline_SetRGBA(m_desc.m_color);

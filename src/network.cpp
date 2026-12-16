@@ -374,7 +374,7 @@ int cNetworkManager::TransmitMessage(void* p_data, int p_size, int p_flags, int 
 		status = tSendDone;
 	}
 	else {
-		status = m_sends.GetStatus(*(short*) p_out);
+		status = m_sends.GetStatus((short) *p_out);
 	}
 
 	return status;

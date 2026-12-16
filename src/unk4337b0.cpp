@@ -70,13 +70,7 @@ void cLoadingScreensManager::Begin(int LoadingSecondaries)
 	float* p = &m_level[0];
 	do {
 		cRandqfloat* r = &cRandom::GetRandomWrapper()->m_float1;
-		r->m_seed = r->m_mul * r->m_seed + r->m_add;
-		union {
-			unsigned int u;
-			float f;
-		} v;
-		v.u = (r->m_mask & r->m_seed) | *(unsigned int*) &r->m_scale;
-		float f = v.f - 1.0f;
+		float f = r->FUN_inline_Next01();
 		p[-5] = f;
 		p[0] = f;
 		p++;
