@@ -191,3 +191,10 @@ generalmobile.cpp	inherent	\*\(unsigned int\*\) this = p_word	bit-field flags wo
 window.cpp	inherent	\(HBRUSH\) \(\(unsigned int\) p_background	opaque Win32 HBRUSH handle arithmetic (stock-brush index + 1): no member or type exists for a handle value	sav17
 watersheet.cpp	inherent	\*\(Vector\*\) vertex	byte stride walk of the locked vertex buffer (GetVector / GetNormalOffset / GetTextureCoordsOffset are runtime offsets): the vertex format is runtime data	sav17
 vizshapes.cpp	inherent	\*\(Vector\*\) data	vertex stride walk of an untyped vertex buffer (m_data stepped by m_stride), position read as Vector	sav17
+unk4ea420.cpp	inherent	\(cMultiFrameTexture\*\) &m_unk0xc7a30	INHERENT: sibling view onto a cDisplayMovieTexture slot (0x124, own vtable 0x5356f0) to call cMultiFrameTexture's non-virtual Initialise, as the original does (0x4ea460 calls 0x4c0070); no member/type replaces it	sav20
+unk447190.cpp	raw	\(Quaternion&\) m_tilt	FALSE: upcast of sAIQuat (derives Quaternion) to its base reference, not a view (same class as son194's V4 upcast)	sav20
+textbox.cpp	inherent	new cTextBox\(\(sObjectDesc\*\) &desc\)	INHERENT: description downcast - the local is a head-only sInitCObject and the ctor signature takes sObjectDesc* (PS2 takes sInitTextBox*; its desc item is still open)	sav20
+surfacemanager.cpp	inherent	\(sSurface\*\) &m_table\.m_surfaces	INHERENT: sSurfaceInit is the plain-data twin of sSurface (same 0x14 layout, no ctor) because the manager's table has no element ctor loop	sav20
+screenshot.cpp	inherent	\*\(unsigned short\*\) dst = pixel	INHERENT: 32-bit BGRA pixel packed into a BGR24 byte buffer (2-byte store then a byte store while walking): colour byte pack, no member or type to name	sav20
+racemanager.cpp	inherent	new cStartOfRace\(\(sObjectDesc\*\) &desc\)	INHERENT: description downcast - the local is a head-only sStartLightsManagerDesc and the ctor signature takes sObjectDesc* (PS2 takes sInitStartOfRace*)	sav20
+occlusion.cpp	inherent	\(const float\*\) &p_camera\.m_pos	INHERENT: GetTerrainGeometry's point array is const float* (stride 3, p_count points); &Vector.m_pos is its first float	sav20
