@@ -137,10 +137,11 @@ public:
 	cObject* m_unk0xe4; // 0xe4
 };
 
-// The terrain's description (an sObjectDesc followed by the terrain's own fields, 0x164 bytes
-// at least). Read through a cast of the sObjectDesc.
-struct sTerrainDesc {
-	char m_head[0x5c];            // 0x00 sObjectDesc head
+// The terrain's description, PS2 sInitTerrain2 (cTerrain2::cTerrain2(sInitTerrain2*), HIGH; 0x164 bytes at least):
+// the sInitCObject head, the placement, then the terrain's own fields (m_dir overlays sObjectDesc's last 4 bytes, so
+// the struct cannot derive from sObjectDesc). Plan 12-15 D6.
+struct sInitTerrain2 : public sInitCObject {
+	sPlacementDesc m_placement;   // 0x34
 	sFileName m_dir;              // 0x5c
 	char m_unk0xdc[4];            // 0xdc
 	Vector m_scale;               // 0xe0
@@ -166,7 +167,7 @@ public:
 // VTABLE: LEGORACERS2 0x536744 cAtomPhysics
 class cTerrain2 : public cObject, public cAtomPhysics {
 public:
-	cTerrain2(sObjectDesc* p_desc);                            // 0x4c81e0
+	cTerrain2(sInitTerrain2* p_desc);                          // 0x4c81e0
 	virtual ~cTerrain2();                                      // 0x4c9210 (body)
 	virtual void InitialiseObject();                               // 0x4c84c0
 	virtual void ShutDownObject();                               // 0x4c8fe0
@@ -277,7 +278,7 @@ public: // PS2-DECL block: PS2 method names; return types unknown (void placehol
 // FUNCTION: LEGORACERS2 0x4c81b0
 inline cObject* cRegisterTerrain2::MakeGameObj(int p_unused, void* p_desc)
 {
-	return new cTerrain2((sObjectDesc*) p_desc);
+	return new cTerrain2((sInitTerrain2*) p_desc);
 }
 
 #endif // TERRAIN2_H

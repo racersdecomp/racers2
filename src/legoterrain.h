@@ -9,7 +9,7 @@
 // VTABLE: LEGORACERS2 0x531970 cAtomPhysics
 class cLegoTerrain : public cTerrain {
 public:
-	cLegoTerrain(sObjectDesc* p_desc);
+	cLegoTerrain(sInitTerrain2* p_desc); // the cTerrain2 description (PS2 pair unknown)
 	virtual void InitialiseObject();
 	virtual void ShutDownObject();
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG

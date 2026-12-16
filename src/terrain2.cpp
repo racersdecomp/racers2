@@ -40,29 +40,28 @@ struct sTerrainInt4 {
 };
 
 // FUNCTION: LEGORACERS2 0x4c81e0
-cTerrain2::cTerrain2(sObjectDesc* p_desc)
-	: cObject(tGeneral, p_desc, this), cAtomPhysics(this, &p_desc->m_placement), m_unk0x16c(-1), m_unk0x170(-1), m_unk0x1d8(-1),
+cTerrain2::cTerrain2(sInitTerrain2* p_desc)
+	: cObject(tGeneral, (sObjectDesc*) p_desc, this), cAtomPhysics(this, &p_desc->m_placement), m_unk0x16c(-1), m_unk0x170(-1), m_unk0x1d8(-1),
 	  m_unk0x4a08(0), m_unk0x4a0c(-1), m_unk0x4a10(-1), m_unk0x4a14(-1), m_unk0x4a58(-1), m_unk0x4a80(0), m_unk0x4a84(0),
 	  m_unk0x4a88(0), m_unk0x4a8c(0), m_unk0x4ad0(0), m_unk0x4ad4(0), m_unk0x4ad8(0)
 {
-	sTerrainDesc* desc = (sTerrainDesc*) p_desc;
 
 	cAtomPhysics::SetPos(p_desc->m_placement.m_pos);
 	cAtomPhysics::SetRot(p_desc->m_placement.m_rot);
 
-	m_scale = desc->m_scale;
+	m_scale = p_desc->m_scale;
 	m_invScale = Vector(1.0f / m_scale.m_x, 1.0f / m_scale.m_y, 1.0f / m_scale.m_z);
-	m_tilesX = desc->m_tilesX;
-	m_tilesY = desc->m_tilesY;
+	m_tilesX = p_desc->m_tilesX;
+	m_tilesY = p_desc->m_tilesY;
 	m_tileCount = m_tilesY * m_tilesX;
-	*(sTerrainInt4*) m_unk0x49f8 = *(sTerrainInt4*) desc->m_unk0xf4;
-	m_dir = desc->m_dir;
-	m_material = desc->m_material;
+	*(sTerrainInt4*) m_unk0x49f8 = *(sTerrainInt4*) p_desc->m_unk0xf4;
+	m_dir = p_desc->m_dir;
+	m_material = p_desc->m_material;
 	m_material.m_blend = (eTransparencyType) (m_material.m_opacity != 0.0f);
-	m_unk0x4adc = desc->m_flags & 1;
-	m_unk0x4ae0 = (desc->m_flags >> 2) & 1;
+	m_unk0x4adc = p_desc->m_flags & 1;
+	m_unk0x4ae0 = (p_desc->m_flags >> 2) & 1;
 	for (int i = 0; i < 16; i++) {
-		m_surfacePropsCoverage[i] = desc->m_unk0x124[i];
+		m_surfacePropsCoverage[i] = p_desc->m_unk0x124[i];
 	}
 }
 

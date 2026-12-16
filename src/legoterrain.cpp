@@ -10,7 +10,7 @@
 // factory (0x44b1f0/0x44b200).
 
 // FUNCTION: LEGORACERS2 0x44b170
-cLegoTerrain::cLegoTerrain(sObjectDesc* p_desc)
+cLegoTerrain::cLegoTerrain(sInitTerrain2* p_desc)
 	: cTerrain(p_desc)
 {
 }
@@ -34,7 +34,7 @@ class cRegisterLegoTerrain : public cObjectFactory {
 public:
 	cRegisterLegoTerrain() : cObjectFactory("cLegoTerrain") {}
 	// FUNCTION: LEGORACERS2 0x44b220
-	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cLegoTerrain((sObjectDesc*) p_desc); }
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cLegoTerrain((sInitTerrain2*) p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x56ec50
