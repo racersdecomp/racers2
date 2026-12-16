@@ -94,17 +94,6 @@ public:
 // (defined in collisiongrid.cpp). Types from the PS2 stores: the objects, and &object->m_placement (scPhysics). Only
 // the compiled-out debug drawing reads them.
 
-// Result of a ray test (RayIntersect). PS2 cCollisionInfo.
-struct sUnk0x4d81b0 {
-	// PS2 scDebug Output.cpp cCollisionInfo::Draw(cCollisionInfo*, int): debug drawing, no PC code (dead-stripped on PS2).
-	void Draw(sUnk0x4d81b0* p_info, int p_mode);
-
-	Vector m_pos;            // 0x00
-	Vector m_normal;         // 0x0c
-	int m_unk0x18[4];       // 0x18
-	cAtomPhysics* m_unk0x28;    // 0x28
-	cAtomPhysics* m_unk0x2c;    // 0x2c
-};
 
 // Collision geometry of a model (0x4f9100 - ~0x4fa5e0).
 // SIZE 0x18
@@ -126,7 +115,7 @@ public:
 	int Intersect(scShape* p_other);                          // contacts with another model
 	int Intersect(scSphere& p_sphere);                              // contacts with a sphere (in this model's frame)
 	int Intersect(scOBox& p_box);                            // contacts with a box
-	int RayIntersect(const Vector& p_start, const Vector& p_dir, sUnk0x4d81b0& p_out); // ray test
+	int RayIntersect(const Vector& p_start, const Vector& p_dir, sContact& p_out); // ray test
 	char* Read(char* p_base);                                    // unpack (hullnode.cpp)
 	char* Write(char* p_dst, int& p_size, int p_arg);             // pack (hullpack.cpp)
 	int ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out);           // contacts with a box
@@ -239,7 +228,7 @@ public:
 	void ResetBoundingBox(const scOBox& p_box); // set the box and recompute the bounds
 	char* Read(char* p_base);                         // unpack in place (hullnode.cpp)
 	char* Write(char* p_dst, int& p_size, int p_arg);  // pack (hullpack.cpp)
-	int RayIntersect(Vector* p_start, Vector* p_dir, sUnk0x4d81b0* p_out);
+	int RayIntersect(Vector* p_start, Vector* p_dir, sContact* p_out);
 
 	int m_unk0x00;                // 0x00
 	scShape m_unk0x04;       // 0x04
@@ -283,7 +272,7 @@ public:
 	void Update(const scPhysics& p_parent, const scPhysics& p_local, const int& p_c);
 	void Disable();
 	void Enable();
-	int RayIntersect(const Vector& p_start, const Vector& p_dir, sUnk0x4d81b0& p_out);
+	int RayIntersect(const Vector& p_start, const Vector& p_dir, sContact& p_out);
 	void UpdateBox(int p_index, const Vector& p_pos, const Quaternion& p_rot);
 	void GetOBox(scOBox& p_box) const; // world-space bounding box
 	void SetupAsRay(const Vector& p_pos, const Vector& p_axis, float p_scale);
@@ -324,7 +313,13 @@ public:
 	sUnk0x70 m_unk0x70;             // 0x70
 	cCollisionObject* m_parent;         // 0x84
 	union {
-		unsigned int m_unk0x88;     // 0x88 bit 31: priority fixed; low bits: index in the parent
+		union {
+			unsigned int m_unk0x88;     // 0x88 bit 31: priority fixed; low bits: index in the parent
+			struct {                    // the same word as bit fields (scChilds::AddCollisionObjects writes the index so)
+				unsigned int m_index : 31;
+				unsigned int m_fixed : 1;
+			};
+		};
 		struct {                    // the same word as the constructor writes it
 			unsigned int m_index : 31;
 			unsigned int m_fixed : 1;

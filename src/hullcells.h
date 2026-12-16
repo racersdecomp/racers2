@@ -201,7 +201,7 @@ inline void scAABBtree::Subdivide2D(float p_min1, float p_min2, float p_max1, fl
 	unsigned int hit = m_unk0x00[p_entry->m_node];
 	mask &= hit;
 	if (mask != 0) {
-		const float* off = m_unk0xb4[0];
+		const sVec2* off = m_unk0xb4;
 		int scale = p_entry->m_scale << 1;
 		sNodeEntry* out = p_queue->m_next;
 		unsigned short* child = &m_unk0x00[p_entry->m_node + 1];
@@ -211,8 +211,8 @@ inline void scAABBtree::Subdivide2D(float p_min1, float p_min2, float p_max1, fl
 			if (hit & bit) {
 				if (mask & bit) {
 					Vector* pos = &out->m_pos;
-					pos->m_x = factor * off[0] + p_entry->m_pos.m_x;
-					pos->m_y = factor * off[1] + p_entry->m_pos.m_y;
+					pos->m_x = factor * off->m_x + p_entry->m_pos.m_x;
+					pos->m_y = factor * off->m_y + p_entry->m_pos.m_y;
 					out->m_scale = (unsigned short) scale;
 					out->m_node = *child + p_entry->m_node;
 					out = p_queue->FUN_0050a890();
@@ -221,7 +221,7 @@ inline void scAABBtree::Subdivide2D(float p_min1, float p_min2, float p_max1, fl
 				child++;
 			}
 
-			off += 2;
+			off++;
 			bit <<= 1;
 		}
 	}

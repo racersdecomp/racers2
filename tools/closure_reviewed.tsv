@@ -161,3 +161,6 @@ oggutil.cpp	inherent	\(unsigned short\*\) pdw\)\[[01]\]	WAV chunk header words r
 gamemgr.cpp	raw	\(DWORD\*\) &p_set	INHERENT: RegQueryValueExA DWORD out parameter on the reused argument slot (SDK signature)	son190
 pickupmanager.cpp	raw	cGeneralMobile& mobile = \*\(cGeneralMobile\*\) p_object	INHERENT: RenderDirectly(void*) callback parameter downcast to the object it is given	son190
 carai.cpp	enum	m_tick (==|!=) (9|17|25)	m_tick is the 0..24 frame counter that spreads the AI work over 25 updates; 1/9/17/25 are schedule slots, not states	op158
+hullgeom.cpp	raw	p_hits\.m_recs[ABC]\[i\]	INHERENT: sHullContact is the deliberate POD twin of sContact (scColl must be an aggregate, C2620 bars a union; PS2 scShape::Intersect emits no element ctors); the cast reads the record as cCollisionInfo (V1/V3)	son192
+hullmesh.cpp	raw	unsigned int bits = \*|absDist = \*\(float\*\) &bits	INHERENT: fabs through the sign bit of a float, written in statements (V1/V3; same shape as the float-sign auto exemption)	son192
+hullquery.cpp	raw	\*\(int\*\) &p_[ab] \^=	INHERENT: xor swap of floats through int (second operand of each line; the auto exemption only takes the first) (V1/V3)	son192

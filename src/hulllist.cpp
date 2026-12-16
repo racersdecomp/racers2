@@ -113,10 +113,10 @@ void scAABBtree::GetSubdivisionInfo()
 		m_unk0x30[1] = Vector(h.m_x, -h.m_y, 0.0f);
 		m_unk0x30[2] = Vector(-h.m_x, h.m_y, 0.0f);
 		m_unk0x30[3] = Vector(h.m_x, h.m_y, 0.0f);
-		*(sVec2*) m_unk0xb4[0] = sVec2(-h.m_x, -h.m_y);
-		*(sVec2*) m_unk0xb4[1] = sVec2(h.m_x, -h.m_y);
-		*(sVec2*) m_unk0xb4[2] = sVec2(-h.m_x, h.m_y);
-		*(sVec2*) m_unk0xb4[3] = sVec2(h.m_x, h.m_y);
+		m_unk0xb4[0] = sVec2(-h.m_x, -h.m_y);
+		m_unk0xb4[1] = sVec2(h.m_x, -h.m_y);
+		m_unk0xb4[2] = sVec2(-h.m_x, h.m_y);
+		m_unk0xb4[3] = sVec2(h.m_x, h.m_y);
 		break;
 	case eLongAxisX | eLongAxisZ:
 		m_unk0x90 = 4;
@@ -124,10 +124,10 @@ void scAABBtree::GetSubdivisionInfo()
 		m_unk0x30[1] = Vector(h.m_x, 0.0f, -h.m_z);
 		m_unk0x30[2] = Vector(-h.m_x, 0.0f, h.m_z);
 		m_unk0x30[3] = Vector(h.m_x, 0.0f, h.m_z);
-		*(sVec2*) m_unk0xb4[0] = sVec2(-h.m_x, -h.m_z);
-		*(sVec2*) m_unk0xb4[1] = sVec2(h.m_x, -h.m_z);
-		*(sVec2*) m_unk0xb4[2] = sVec2(-h.m_x, h.m_z);
-		*(sVec2*) m_unk0xb4[3] = sVec2(h.m_x, h.m_z);
+		m_unk0xb4[0] = sVec2(-h.m_x, -h.m_z);
+		m_unk0xb4[1] = sVec2(h.m_x, -h.m_z);
+		m_unk0xb4[2] = sVec2(-h.m_x, h.m_z);
+		m_unk0xb4[3] = sVec2(h.m_x, h.m_z);
 		break;
 	case eLongAxisY | eLongAxisZ:
 		m_unk0x90 = 4;
@@ -135,10 +135,10 @@ void scAABBtree::GetSubdivisionInfo()
 		m_unk0x30[1] = Vector(0.0f, h.m_y, -h.m_z);
 		m_unk0x30[2] = Vector(0.0f, -h.m_y, h.m_z);
 		m_unk0x30[3] = Vector(0.0f, h.m_y, h.m_z);
-		*(sVec2*) m_unk0xb4[0] = sVec2(-h.m_y, -h.m_z);
-		*(sVec2*) m_unk0xb4[1] = sVec2(h.m_y, -h.m_z);
-		*(sVec2*) m_unk0xb4[2] = sVec2(-h.m_y, h.m_z);
-		*(sVec2*) m_unk0xb4[3] = sVec2(h.m_y, h.m_z);
+		m_unk0xb4[0] = sVec2(-h.m_y, -h.m_z);
+		m_unk0xb4[1] = sVec2(h.m_y, -h.m_z);
+		m_unk0xb4[2] = sVec2(-h.m_y, h.m_z);
+		m_unk0xb4[3] = sVec2(h.m_y, h.m_z);
 		break;
 	case eLongAxisZ:
 	case eLongAxisY:
