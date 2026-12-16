@@ -247,7 +247,7 @@ public:
 	sMaterialParams m_material;      // 0x4a5c
 	sTerrainPoint* GetPoint(int p_x, int p_y) { return &m_points[p_y * m_width + p_x]; } // op64 (terrain2.cpp). UNSURE-NAME
 	sTerrainPoint* m_points;          // 0x4a78
-	void* m_unk0x4a7c;                // 0x4a7c texture ordering (one tile pointer per tile)
+	sTerrainTile** m_textureOrder;    // 0x4a7c tiles sorted by texture layers ("Texture ordering for terrain"). UNSURE-NAME
 	cUnk0x4fa8f0* m_unk0x4a80;        // 0x4a80 collision shell
 	sTerrainFreed* m_unk0x4a84;       // 0x4a84
 	unsigned short* m_unk0x4a88;      // 0x4a88

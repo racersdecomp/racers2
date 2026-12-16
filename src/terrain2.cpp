@@ -365,7 +365,7 @@ void cTerrain2::ShutDownObject()
 		}
 
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->FreeMemory(m_unk0x4a7c);
+		mm->FreeMemory(m_textureOrder);
 		mm = cMemorySystem::GetMemorySys();
 		mm->FreeMemory(m_unk0x4ae4);
 		delete[] m_tiles;
@@ -683,15 +683,15 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 	sTerrainTile* first = m_tiles;
 	mm = cMemorySystem::GetMemorySys();
 	sTerrainTile** order = (sTerrainTile**) mm->GetMemory(m_tileCount * 4, "Texture ordering for terrain");
-	m_unk0x4a7c = order;
+	m_textureOrder = order;
 	order[0] = first;
 	for (i = 0; i < (unsigned int) m_tileCount; i++) {
-		((sTerrainTile**) m_unk0x4a7c)[i] = &m_tiles[i];
+		m_textureOrder[i] = &m_tiles[i];
 	}
 
 	unsigned int k;
 	for (i = 0; i < (unsigned int) m_tileCount - 1; i++) {
-		sTerrainTile** table = (sTerrainTile**) m_unk0x4a7c;
+		sTerrainTile** table = m_textureOrder;
 		sTerrainTile* previous = table[i];
 		unsigned int next = i + 1;
 		unsigned int b;
@@ -712,11 +712,11 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 			sTerrainTile* swap = table[b];
 			sTerrainTile* other = table[next];
 			table[next] = swap;
-			((sTerrainTile**) m_unk0x4a7c)[b] = other;
+			m_textureOrder[b] = other;
 		}
 	}
 
-	sTerrainTile* head = ((sTerrainTile**) m_unk0x4a7c)[0];
+	sTerrainTile* head = m_textureOrder[0];
 	head->m_same = 0;
 	for (k = 0; k < 4; k++) {
 		if (head->m_layers[k] == -1) {
@@ -726,8 +726,8 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 	head->m_layerCount = (unsigned char) k;
 
 	for (unsigned int u = 1; u < (unsigned int) m_tileCount; u++) {
-		sTerrainTile* previous = ((sTerrainTile**) m_unk0x4a7c)[u - 1];
-		sTerrainTile* current = ((sTerrainTile**) m_unk0x4a7c)[u];
+		sTerrainTile* previous = m_textureOrder[u - 1];
+		sTerrainTile* current = m_textureOrder[u];
 		for (k = 0; k < 4; k++) {
 			if (previous->m_layers[k] != current->m_layers[k]) {
 				break;
@@ -1786,14 +1786,14 @@ void cTerrain2::WriteTerrainData()
 
 	int base = (int) m_tiles;
 	for (j = 0; j < m_tileCount; j++) {
-		((int*) m_unk0x4a7c)[j] -= base;
+		((int*) m_textureOrder)[j] -= base;
 	}
 
-	file.Write(m_unk0x4a7c, m_tileCount << 2);
+	file.Write(m_textureOrder, m_tileCount << 2);
 
 	base = (int) m_tiles;
 	for (j = 0; j < m_tileCount; j++) {
-		((int*) m_unk0x4a7c)[j] += base;
+		((int*) m_textureOrder)[j] += base;
 	}
 
 	sTerrainMeshSlot* slot = m_meshes;
@@ -1852,7 +1852,7 @@ void cTerrain2::ReadTerrainData()
 	int mip0Size = ((m_height / m_tilesY) + 1) * ((m_width / m_tilesX) + 1) * m_tileCount * 8;
 	m_unk0x4ae4 = cMemorySystem::GetMemorySys()->GetMemory(mip0Size, "Mip0 sHMapPoint Data - loaded");
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_unk0x4a7c = mm->GetMemory(m_tileCount * 4, "Texture ordering for terrain - loaded");
+	m_textureOrder = (sTerrainTile**) mm->GetMemory(m_tileCount * 4, "Texture ordering for terrain - loaded");
 
 	int w = m_width / m_tilesX + 1;
 	int h = m_height / m_tilesY + 1;
@@ -1908,10 +1908,10 @@ void cTerrain2::ReadTerrainData()
 		}
 	}
 
-	file.Read(m_unk0x4a7c, m_tileCount * 4, 1);
+	file.Read(m_textureOrder, m_tileCount * 4, 1);
 	int base = (int) m_tiles;
 	for (j = 0; j < m_tileCount; j++) {
-		((int*) m_unk0x4a7c)[j] += base;
+		((int*) m_textureOrder)[j] += base;
 	}
 
 	CreateMip4Accels(&file);
