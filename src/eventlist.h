@@ -20,6 +20,38 @@ class cEventList;
 
 // cEvent and the full sEventDesc (0x4c) are the event unit's (event.h).
 
+// Keyword tables of the script reader (eventkeywords.cpp). The enumerator names come from the keyword strings of
+// the tables (UNSURE-NAME: ours). ValueForKey / GetValue take the table selector, the others are the values.
+enum eEventTable {
+	tEventTableSpeaker,    // character names of $subtitle
+	tEventTableKeyword,    // the "$..." keywords
+	tEventTableZoom,       // ZOOM_IN, HOLD_ZOOM_OUT, ...
+	tEventTableShot,       // FIXED_TARGET, OBJECT_STATIC, PATH_PATH, ...
+	tEventTableExpression, // HAPPY1, SAD1, TALK, ...
+	tEventTableActor,      // PLAYER, SPARKY, BOSS_ALIEN, ...
+	tEventTableStory,      // INTRO, TOWN_HALL, WORKMAN_CHALLENGE, ...
+	tEventTableFade,       // IDLE, UP, DOWN
+	tEventTableJibber      // DEFAULT, NONE, ANGRY
+};
+
+enum eEventKeyword {
+	tEventKeywordGlobal, tEventKeywordTime, tEventKeywordSound, tEventKeywordSubtitle, tEventKeywordActor,
+	tEventKeywordCinematic, tEventKeywordShot, tEventKeywordZoom, tEventKeywordLength, tEventKeywordCarPosition,
+	tEventKeywordFigPosition, tEventKeywordStartRelative, tEventKeywordEndRelative, tEventKeywordTargetOffset,
+	tEventKeywordTrigger, tEventKeywordOnce, tEventKeywordDelay, tEventKeywordSetActor, tEventKeywordAnimation,
+	tEventKeywordSetSound, tEventKeywordSample, tEventKeywordLooped, tEventKeywordBindTo, tEventKeywordExpression,
+	tEventKeywordName, tEventKeywordPosition, tEventKeywordMotion, tEventKeywordYesNo, tEventKeywordSavePositions,
+	tEventKeywordEffect, tEventKeywordFade, tEventKeywordShake, tEventKeywordSmoke, tEventKeywordStory,
+	tEventKeywordSpinner, tEventKeywordTracking, tEventKeywordLinkTo, tEventKeywordMobile, tEventKeywordJibber,
+	tEventKeywordNoCancel, tEventKeywordRenderSleep, tEventKeywordSparkyMenu, tEventKeywordHotspot,
+	tEventKeywordDontFade
+};
+
+enum eEventZoom { // table tEventTableZoom
+	tEventZoomZoomInHold = 2, tEventZoomZoomIn, tEventZoomHoldZoomOut, tEventZoomZoomOut, tEventZoomValue,
+	tEventZoomDefaultSize, tEventZoomCustomSize
+};
+
 // Common head of the event descriptions that the event constructors take.
 struct sEventDescHead {
 	cEventList* m_list; // 0x00
