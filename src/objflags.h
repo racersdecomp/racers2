@@ -83,6 +83,7 @@ struct cObjectControl {
 	unsigned int NoRenderInterp : 1;
 	unsigned int EyeCandyness : 2;
 	unsigned int Padding : 4;
+public: // PS2-DECL block (son103 experiment)
 };
 
 // FUNCTION: LEGORACERS2 0x404150

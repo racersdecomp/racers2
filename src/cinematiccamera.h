@@ -72,6 +72,8 @@ public:
 	Vector m_unk0x90;           // 0x90
 	float m_unk0x9c;           // 0x9c
 	int m_unk0xa0;             // 0xa0
+public: // PS2-DECL block (son103 experiment)
+	void GetSpline(); // PS2-DECL: cCinematicCamera::GetSpline()
 };
 
 // Marker object for a camera or target position ("cCinematicTarget"), 0x64 bytes.

@@ -143,6 +143,8 @@ public:
 	Vector m_unk0x288;            // 0x288
 	int m_unk0x294;              // 0x294
 	Vector m_unk0x298;            // 0x298
+public: // PS2-DECL block (son103 experiment)
+	void SetHeadMaxViewAngle(float); // PS2-DECL: cSkeleton::SetHeadMaxViewAngle(float)
 };
 
 // VTABLE: LEGORACERS2 0x5365a4

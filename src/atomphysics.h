@@ -159,6 +159,7 @@ public:
 	void TryToSleep();
 	void GetRelativeAttachedPos(Vector& p_out);
 	void UnlinkFromParentPhysics(int p_flag);
+public: // PS2-DECL block (son103 experiment)
 };
 
 #endif // ATOMPHYSICS_H

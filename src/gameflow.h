@@ -390,6 +390,12 @@ public:
 	void* m_pLanguageStringsBuffer;   // 0x4d0
 	void* m_pLanguageStrings[9];      // 0x4d4
 	const wchar_t* GetButtonString(const sLegoControllerMappings& p_mappings, int p_button); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
+public: // PS2-DECL block (son103 experiment)
+	void CopyDataToSaveToBuffer(); // PS2-DECL: cSecondaryManager::CopyDataToSaveToBuffer()
+	void CopyLoadedDataFromBuffer(); // PS2-DECL: cSecondaryManager::CopyLoadedDataFromBuffer()
+	void GetNumberOfRacersForANormalRace(); // PS2-DECL: cSecondaryManager::GetNumberOfRacersForANormalRace()
+	void SaveGame(); // PS2-DECL: cSecondaryManager::SaveGame()
+	void BeginLoadGame(); // PS2-DECL: cSecondaryManager::BeginLoadGame()
 };
 
 // cCarDisplay's default constructor takes the unique-brick table at 0x74 of this object.

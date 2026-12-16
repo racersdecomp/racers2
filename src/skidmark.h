@@ -150,6 +150,8 @@ public:
 	eTrailType m_type;    // 0x2c
 	int m_flags;          // 0x30
 	void ResetQuad(int p_index, const Vector& p_pos); // PS2, unreferenced (no PC code) (hdr28)
+public: // PS2-DECL block (son103 experiment)
+	void GetRealNumQuads() const; // PS2-DECL: cEffectSkidmarks::GetRealNumQuads() const
 };
 
 int FUN_0047a2b0(int p_n);

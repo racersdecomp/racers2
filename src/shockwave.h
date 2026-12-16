@@ -189,6 +189,8 @@ public:
 	cSoundVoice* m_unk0x6b0;    // 0x6b0 "SWCharge"
 	cSoundVoice* m_unk0x6b4;    // 0x6b4 "SWFire"
 	cSoundVoice* m_unk0x6b8;    // 0x6b8 "SWRumble"
+public: // PS2-DECL block (son103 experiment)
+	void GetTotalWeaponEffectTime(); // PS2-DECL: cWeaponShockwave::GetTotalWeaponEffectTime()
 };
 
 #endif // SHOCKWAVE_H

@@ -63,6 +63,8 @@ public:
 	void HideBrick(int); // PS2 (no PC body; return type assumed)
 	void TurnMD2IntoALegoBrickObject(char*); // PS2 (no PC body; return type assumed)
 	void UntagBrick(); // PS2 (no PC body; return type assumed)
+public: // PS2-DECL block (son103 experiment)
+	void TagBrick(); // PS2-DECL: cLegoBrickObject::TagBrick()
 };
 
 #endif // CARBUILDERBRICK_H

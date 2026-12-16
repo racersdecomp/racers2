@@ -116,6 +116,8 @@ public:
 	cSoundVoice* m_unk0x459c;        // 0x459c "Loop"
 	cSoundVoice* m_unk0x45a0;        // 0x45a0 "Fade"
 	cSoundVoice* m_unk0x45a4;        // 0x45a4 "Drop"
+public: // PS2-DECL block (son103 experiment)
+	void GetTotalWeaponEffectTime(); // PS2-DECL: cWeaponNemesis::GetTotalWeaponEffectTime()
 };
 
 #endif // TORNADO_H

@@ -214,6 +214,8 @@ public:
 	int GetXmax(scNodePtr*); // PS2 (no PC body; return type assumed)
 	int GetXmin(scNodePtr*); // PS2 (no PC body; return type assumed)
 	void Intersect(scPartitionerInfo*, int*, int); // PS2 (no PC body; return type assumed)
+public: // PS2-DECL block (son103 experiment)
+	void Remove(scNodePtr*); // PS2-DECL: scXSpanList::Remove(scNodePtr*)
 };
 
 // Entries sorted by m_minZ.
@@ -233,6 +235,8 @@ public:
 	int GetZmax(scNodePtr*); // PS2 (no PC body; return type assumed)
 	int GetZmin(scNodePtr*); // PS2 (no PC body; return type assumed)
 	void Intersect(scPartitionerInfo*, int*, int); // PS2 (no PC body; return type assumed)
+public: // PS2-DECL block (son103 experiment)
+	void Remove(scNodePtr*); // PS2-DECL: scZSpanList::Remove(scNodePtr*)
 };
 
 // SIZE 0x70

@@ -44,6 +44,8 @@ public:
 	float m_time;                 // 0x6c time of the last update
 	float m_timerEnd;             // 0x70 -1 when no timer is running
 	cPauseModeController* m_listener;   // 0x74
+public: // PS2-DECL block (son103 experiment)
+	void SetTimeBlock(float); // PS2-DECL: cPauseMode::SetTimeBlock(float)
 };
 
 // Base of the objects that are told about pausing (vtable 0x52f5d8 is a subclass's; no vtable

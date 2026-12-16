@@ -151,6 +151,8 @@ public:
 	cSourceVertexBuffer* m_vbB;           // 0x1b0 quads
 	void CalculateStatistics(); // PS2, unreferenced (no PC code) (hdr28)
 	int GetGridInfo(int p_x, int p_z, int p_level); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
+public: // PS2-DECL block (son103 experiment)
+	void DrawBoundingBoxes(); // PS2-DECL: cOcclusionDeterminer::DrawBoundingBoxes()
 };
 
 

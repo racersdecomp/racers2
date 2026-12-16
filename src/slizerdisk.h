@@ -69,6 +69,8 @@ public:
 	Vector m_unk0x184;  // 0x184 hit normal
 	float m_unk0x190;  // 0x190 smallest distance
 	Vector m_unk0x194;  // 0x194 sweep direction PS2? SensorPosition
+public: // PS2-DECL block (son103 experiment)
+	void Reset(); // PS2-DECL: cWeaponSensor::Reset()
 };
 
 // One of the 0x40 recorded positions of the disk's trail (0x38 bytes).
@@ -148,6 +150,8 @@ public:
 	cSoundVoice* m_unk0x2cac;      // 0x2cac "SL_FLY"
 	cSoundVoice* m_unk0x2cb0;      // 0x2cb0 "SL_BOUNCE"
 	cSoundVoice* m_unk0x2cb4;      // 0x2cb4 "SL_EXPLODE"
+public: // PS2-DECL block (son103 experiment)
+	void GetTotalWeaponEffectTime(); // PS2-DECL: cWeaponSlizer::GetTotalWeaponEffectTime()
 };
 
 struct sInitGeneralMobile;

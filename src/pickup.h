@@ -69,6 +69,8 @@ public:
 		int m_unk0x18cInt;  // (stealth)
 	};
 	cLegoRacer* m_unk0x190; // 0x190 the kart that owns / took it
+public: // PS2-DECL block (son103 experiment)
+	void GetTotalWeaponEffectTime(); // PS2-DECL: cLegoWeapon::GetTotalWeaponEffectTime()
 };
 
 struct sWeaponDescInit;

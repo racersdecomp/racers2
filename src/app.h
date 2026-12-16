@@ -107,6 +107,9 @@ public:
 
 	sDisplayMode m_mode; // 0x04
 	int m_unk0x10;       // 0x10
+public: // PS2-DECL block (son103 experiment)
+	void GetInputPhysicsTicks() const; // PS2-DECL: cApplication::GetInputPhysicsTicks() const
+	void GetGraphicsSettings() const; // PS2-DECL: cApplication::GetGraphicsSettings() const
 };
 
 // VTABLE: LEGORACERS2 0x534994
@@ -138,6 +141,8 @@ public:
 	void RenderingOptions();                                                     // 0x49a800
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int RenderInBackground() { return 0; }                                               // VTable0x94: 0x403910
+public: // PS2-DECL block (son103 experiment)
+	void GetInputPhysicsTicks() const; // PS2-DECL: cLegoRacer2Application::GetInputPhysicsTicks() const
 };
 
 // FUNCTION: LEGORACERS2 0x49a640 FOLDED

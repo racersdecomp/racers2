@@ -65,6 +65,8 @@ public:
 	float m_unk0x200; // 0x200
 	cSpotLight* m_unk0x204; // 0x204 headlight
 	void DumpCarPhysics(); // PS2 (no PC body; return type assumed)
+public: // PS2-DECL block (son103 experiment)
+	void StartWheelie(float); // PS2-DECL: cLegoNormalRacer::StartWheelie(float)
 };
 
 #endif // UNK447190_H

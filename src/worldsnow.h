@@ -72,6 +72,9 @@ public:
 	float m_intensity;           // 0x054 0 - 1
 	float m_aspect;              // 0x058 camera aspect ratio
 	sSnowSlot m_slots[15];       // 0x05c
+public: // PS2-DECL block (son103 experiment)
+	void GetRandomPos(); // PS2-DECL: cWorldSnow::GetRandomPos()
+	void SetupParticle(cParticle*); // PS2-DECL: cWorldSnow::SetupParticle(cParticle*)
 };
 
 // VTABLE: LEGORACERS2 0x532af4

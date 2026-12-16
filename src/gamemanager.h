@@ -200,6 +200,8 @@ public:
 	sBestTime m_bestLapTimes[25];   // 0x000
 	sBestTime m_bestRaceTimes[25];  // 0x258
 	sBestTime m_bestBonusTimes[25]; // 0x4b0
+public: // PS2-DECL block (son103 experiment)
+	void GetBestRaceTime(int, int); // PS2-DECL: cBestTimes::GetBestRaceTime(int,int)
 };
 
 // Set of unlocked things, 0x20 bytes, at 0x350 of the Game Manager: two bit masks and a list of

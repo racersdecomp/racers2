@@ -12,6 +12,7 @@ public:
 	cLegoTerrain(sObjectDesc* p_desc);
 	virtual void InitialiseObject();
 	virtual void ShutDownObject();
+public: // PS2-DECL block (son103 experiment)
 };
 
 class cObjectFactory;

@@ -200,6 +200,7 @@ public:
 	cFireWorkManager* m_pFireWorks;  // 0x80
 	cEffectFlares* m_pFXFlares;  // 0x84 flares
 	cUnk0x475c90* m_pFlameTrails;  // 0x88
+public: // PS2-DECL block (son103 experiment)
 };
 
 #endif // EFFECTSMANAGER_H

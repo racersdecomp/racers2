@@ -46,6 +46,8 @@ public:
 	int m_hoverRow;                // 0x1f0 key under the pointer
 	int m_hoverCol;                // 0x1f4
 	int m_lastKey;                 // 0x1f8 keyboard key held at the last poll
+public: // PS2-DECL block (son103 experiment)
+	void CheckForKeyboardTyping(int&, int&, int&); // PS2-DECL: cNameEntry::CheckForKeyboardTyping(int&,int&,int&)
 };
 
 #endif // NAMEENTRY_H

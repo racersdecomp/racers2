@@ -55,6 +55,8 @@ public:
 	int m_unk0x30;    // 0x30
 	int m_unk0x34;    // 0x34
 	int m_unk0x38;    // 0x38
+public: // PS2-DECL block (son103 experiment)
+	void DeleteLight(); // PS2-DECL: cLight::DeleteLight()
 };
 
 struct _D3DLIGHT8;

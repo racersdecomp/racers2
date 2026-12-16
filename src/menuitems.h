@@ -215,6 +215,8 @@ public:
 	int m_value;          // 0x50
 	char m_digits[4];     // 0x54
 	cTextString* m_text; // 0x58
+public: // PS2-DECL block (son103 experiment)
+	void ConvertValueToText(); // PS2-DECL: cNumberSelect::ConvertValueToText()
 };
 
 // Choice from a list of up to ten (label id, number) pairs.

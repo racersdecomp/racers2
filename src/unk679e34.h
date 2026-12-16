@@ -20,6 +20,17 @@ public:
 	static void EnableCollisions(cCollisionObject* p_a);
 	static void Delete(cCollisionObject*& p_a);
 	static void GenerateBoundingBox(cCollisionShell*& p_shell, cCollisionObject** p_a, int p_b, const Vector* p_c, const Vector* p_d);
+public: // PS2-DECL block (son103 experiment)
+	void FixUpPointers(cCollisionShell*); // PS2-DECL: cCollisionSystem::FixUpPointers(cCollisionShell*)
+	void FreeMemory(cCollisionShell*&); // PS2-DECL: cCollisionSystem::FreeMemory(cCollisionShell*&)
+	void AddTerrain(cTerrain2*); // PS2-DECL: cCollisionSystem::AddTerrain(cTerrain2*)
+	void IsUpToDate(cCollisionShell*); // PS2-DECL: cCollisionSystem::IsUpToDate(cCollisionShell*)
+	void NewZone(float, cAtomPhysics*); // PS2-DECL: cCollisionSystem::NewZone(float,cAtomPhysics*)
+	void DeleteZone(cCollisionObject*&); // PS2-DECL: cCollisionSystem::DeleteZone(cCollisionObject*&)
+	void UpdateZone(cCollisionObject*, const Vector&); // PS2-DECL: cCollisionSystem::UpdateZone(cCollisionObject*,const Vector&)
+	void GetBoundingRadius(cCollisionShell*); // PS2-DECL: cCollisionSystem::GetBoundingRadius(cCollisionShell*)
+	void GetBoundingSphere(cCollisionObject*, Vector&, float&); // PS2-DECL: cCollisionSystem::GetBoundingSphere(cCollisionObject*,Vector&,float&)
+	void Visualise(cCollisionObject*); // PS2-DECL: cCollisionSystem::Visualise(cCollisionObject*)
 };
 
 int FUN_004b9890(cUnk0x4fa8f0** p_buffer);

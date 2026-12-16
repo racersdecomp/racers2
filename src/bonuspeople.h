@@ -46,6 +46,8 @@ public:
 	float m_unk0x1fc;               // 0x1fc
 	int m_unk0x200;                 // 0x200: phase, 0..3
 	int m_unk0x204;                 // 0x204: nearest person
+public: // PS2-DECL block (son103 experiment)
+	void StaticCollision(float); // PS2-DECL: cSandyBonusGame::StaticCollision(float)
 };
 
 #endif // BONUSPEOPLE_H

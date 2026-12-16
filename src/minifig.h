@@ -178,6 +178,8 @@ public:
 	void FUN_00451800(float p_speed); // PS2? cSecondaryControls::AreControllersPresent
 
 	cLegoMiniFig* m_unk0x39c;              // 0x39c
+public: // PS2-DECL block (son103 experiment)
+	void SetFeedback(float); // PS2-DECL: cLegoSkeleton::SetFeedback(float)
 };
 
 // The objects at 0x554470 (unk554470.h cSecondaryManager; its m_unk0x6c is the cCarBuilderManager), 0x5544b4

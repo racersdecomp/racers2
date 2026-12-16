@@ -139,6 +139,8 @@ public:
 	cSoundVoice* m_fire;          // 0x24c "Fire"
 	cSoundVoice* m_drop;          // 0x250 "Drop"
 	cSoundVoice* m_charge;        // 0x254 "Charge"
+public: // PS2-DECL block (son103 experiment)
+	void GetTotalWeaponEffectTime(); // PS2-DECL: cWeaponThunderBall::GetTotalWeaponEffectTime()
 };
 
 #endif // TBWEAPON_H
