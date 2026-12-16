@@ -404,7 +404,7 @@ void cWaterCourse::RenderDirectly(void* p_unused)
 			continue;
 		}
 
-		if (map && map->IsLinkOccluded((unsigned char*) &seg->m_cell)) {
+		if (map && map->IsLinkOccluded(*(cOcclusionLink*) &seg->m_cell)) {
 			continue;
 		}
 
