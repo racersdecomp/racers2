@@ -18,7 +18,7 @@
 #include "display.h"
 #include "renderstate.h"
 
-// UNIT-COUNT-PAD: 2 symbols; the file-context tie (G10) of the material builder 0x4e2850 (tools/header_pads.tsv).
+// UNIT-COUNT-PAD: 5 symbols; the file-context tie (G10) of the material builder 0x4e2850 (tools/header_pads.tsv).
 // op126 (header batch 12-15), full cmp.sh per size after son96's bgra.h -1: 0 = 97.59, 9 = 95.00, 10..12 = 97.16,
 // 13 = 94.76, 14 and 15 = 100.00, 16/17 = 99.81. The closure has no missing PS2 declaration (son98's cMaterial /
 // cRenderer / cRenderCache candidates are already declared under FUN_ names). op130: 14 -> 30 because the 16
@@ -26,7 +26,8 @@
 // cast, vc6_g10.md 7.1; enum 14 = 97.35, enum 30 = 100.00). PS2 has no counterpart (PS2 Renderer Setup.cpp is empty
 // stubs, no file statics); no strings or unexplained functions in 0x4e1930..0x4e2850. The real declarations are not identified.
 // resolve-pads (g10solve --resolve-pads): was 30, exact D = 0-1,9,11,15-16,25,36-39,42,44
-extern int g_tempRsPad0, g_tempRsPad1;
+// resolve-pads (g10solve --resolve-pads): was 2, exact D = 3,14-17,20,22,42-43,51,53,57-58
+extern int g_tempRsPad0, g_tempRsPad1, g_tempRsPad2, g_tempRsPad3, g_tempRsPad4;
 
 
 // FUNCTION: LEGORACERS2 0x4e1950
