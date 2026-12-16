@@ -206,9 +206,9 @@ void cTextBoxEvent::Initialise()
 
 	cLocalisationStringsManager* table = g_unk0x679b70;
 	float f = gTheGameManager.m_pTextBoxManager->ResetTextBoxCharTime();
-	int out;
-	table->GetString(m_name, *(wchar_t**) &out);
-	f = mywcslen((wchar_t*) out) * f;
+	wchar_t* out;
+	table->GetString(m_name, out);
+	f = mywcslen(out) * f;
 	if (m_duration - 0.5f < f) {
 		f = f + 0.5f;
 		m_list->PushEvents(m_duration + m_time, f - m_duration);
