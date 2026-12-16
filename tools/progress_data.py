@@ -174,5 +174,166 @@ def main():
     print(json.dumps(summary[0], indent=1)); print(len(regions), 'regions;', assets)
 
 
+# ---------------------------------------------------------------------------------------------
+# --closure: PLAN 12-16 per-file closure checklist (plan_1216 4.2). One row per src/*.cpp.
+#   python tools/progress_data.py --closure [--file F] [--md] [--json]   (F = stem or file name)
+# Columns (all machine checks, rough regexes; a number is the count of open items, 0 = pass):
+#   1 rows   rows below 100 in this file that are not effective and not parked (build/reccmp.json, else the
+#            main checkout's notes/reccmp.json; parked = a row of notes/parked.md not marked "unparked")
+#   2 raw    raw offset accesses / cast views in the .cpp and its own .h (comments and strings stripped):
+#              R1 '(char*)' or '(unsigned char*)' cast followed by '+ <number>' in the same statement
+#              R2 '*(T*)((char*)' style: a deref of a cast of a char-pointer expression
+#              R3 'm_unk0x<hex> +/- n' arithmetic, or '(T*)&m_unk0x<hex>' reinterpretation
+#              R4 '(int)x + <number>' / '(unsigned)x + <number>' address arithmetic
+#   3 enum   numeric state labels (son97 census, rough): every 'case <int>:' except 0/1/-1, plus '==' / '!='
+#            compares of a member/variable against an integer literal other than 0, 1, -1, minus names that are
+#            plainly not states (loop index / count / size / width / bits / result codes). Enumerators never count.
+#   4 pads   INLINE-PAD calls (FUN_inline_Pad*();) on a line with no window comment (needs 'window', 'k >=', 'k 6',
+#            an 'a..b' range or 'inltrace' on the same line), plus UNIT-COUNT-PAD / TEMP-HEADER-PAD tag lines with no number
+#   5 decl   PS2-DECL / UNSURE-SIG lines in the file's own header (src/<stem>.h); block-marker lines and lines that
+#            say 'absent from PS2 function list' are not counted. Every PS2-DECL line counts as open until its tag goes.
+#   6 desc   left for manual (init/desc hierarchy): printed as '?'
+# CLOSED = columns 1-5 all 0 (item 6 is not machine-checked, so the total is "closed on checks 1-5").
+# ---------------------------------------------------------------------------------------------
+def _strip(t):
+    t = re.sub(r'/\*.*?\*/', lambda m: re.sub(r'[^\n]', '', m.group()), t, flags=re.S)
+    t = re.sub(r'//[^\n]*', '', t)
+    t = re.sub(r'"(\\.|[^"\\\n])*"', '""', t)
+    t = re.sub(r"'(\\.|[^'\\\n])*'", "'c'", t)
+    return t
+
+
+_NUM = r'(?:0[xX][0-9a-fA-F]+|\d+)'
+_RAW = [re.compile(p) for p in (
+    r'\(\s*(?:unsigned\s+)?char\s*\*\s*\)[^;{}]*\+\s*' + _NUM,                                  # R1
+    r'\*\s*\(\s*[A-Za-z_][\w\s:]*\*\s*\)\s*\(+\s*(?:\(\s*)?(?:unsigned\s+)?char\s*\*',            # R2
+    r'\bm_unk0x[0-9a-fA-F]+\s*[+\-]\s*\(?' + _NUM + r'|\(\s*[A-Za-z_][\w\s:]*\*\s*\)\s*&\s*m_unk0x[0-9a-fA-F]+',  # R3
+    r'\(\s*(?:int|unsigned(?:\s+int)?|DWORD|uintptr_t)\s*\)\s*[\w>.\-]+\s*\+\s*' + _NUM,        # R4
+)]
+_INT = r'(-?' + _NUM + r')[uUlL]*'
+_CMP = re.compile(r'([A-Za-z_]\w*(?:\s*(?:->|\.|::)\s*[A-Za-z_]\w*|\s*\[[^\]\n]*\])*)(?:\(\))?\s*(==|!=)\s*' + _INT + r'(?![\w.])')
+_CASE = re.compile(r'\bcase\s+' + _INT + r'\s*:')
+_NOTSTATE = re.compile(r'(?:^|[>.:_])(?:i|j|k|n|idx|index|count|cnt|size|len|length|num|width|height|bits|bpp|hr|res|result|'
+                       r'ret|rc|msg|key|code|err|error|ch|c|x|y|z|w|h|id|mask|flags?)\d*$|Count$|Size$|Index$|Num$|Width$|Height$', re.I)
+_PADCALL = re.compile(r'\bFUN_inline_Pad\w*\s*\(\s*\)\s*;')
+_PADDEF = re.compile(r'\bFUN_inline_Pad\w*\s*\(\s*\)\s*\{')
+_WINDOW = re.compile(r'window|inltrace|\bk\s*(?:>=|<=|=|\d)|\d+\s*\.\.\s*\d+', re.I)
+
+
+def _shared_root():
+    try:
+        import subprocess
+        g = subprocess.check_output(['git', '-C', ROOT, 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+                                    text=True).strip()
+        return os.path.dirname(g)
+    except Exception:
+        return ROOT
+
+
+def _read(p):
+    return open(p, encoding='latin1', errors='replace').read()
+
+
+def closure_rows(only=None):
+    shared = _shared_root()
+    src = os.path.join(ROOT, 'src')
+    rc = os.path.join(ROOT, 'build', 'reccmp.json')
+    if not os.path.exists(rc):
+        rc = os.path.join(shared, 'notes', 'reccmp.json')
+    pk = os.path.join(shared, 'notes', 'parked.md')
+    cpps = sorted(f for f in os.listdir(src) if f.endswith('.cpp'))
+    a2f = {}
+    for f in cpps:
+        for l in open(os.path.join(src, f), encoding='latin1', errors='replace'):
+            m = re.search(r'FUNCTION: LEGORACERS2 (0x[0-9a-fA-F]+)', l)
+            if m:
+                a2f.setdefault(int(m.group(1), 16), f)
+    parked = set(); sec = 'P'
+    if os.path.exists(pk):
+        for line in open(pk, encoding='utf-8', errors='replace'):
+            if line.startswith('## Class queues'):
+                sec = 'Q'
+            m = re.match(r'\|\s*(0x[0-9a-fA-F]{6})', line)
+            if m and sec == 'P' and 'unparked' not in line:
+                parked.add(int(m.group(1), 16))
+    open_rows = collections.Counter(); addrs = collections.defaultdict(list)
+    if os.path.exists(rc):
+        for r in json.load(open(rc))['data']:
+            if r.get('type') != 1 or r.get('library') or r['matching'] >= 1.0:
+                continue
+            a = int(r['address'], 16)
+            if a >= 0x519000 or a in parked or r.get('effective'):
+                continue
+            f = a2f.get(a, '?')
+            open_rows[f] += 1; addrs[f].append('0x%x' % a)
+    out = []
+    for f in cpps:
+        stem = f[:-4]
+        if only and only not in (stem, f):
+            continue
+        raw = _read(os.path.join(src, f)); t = _strip(raw)
+        hp = os.path.join(src, stem + '.h')
+        hraw = _read(hp) if os.path.exists(hp) else ''
+        ht = _strip(hraw)
+        rawn = sum(len(rx.findall(x)) for rx in _RAW for x in (t, ht))
+        enum = sum(1 for m in _CASE.finditer(t) if m.group(1) not in ('0', '1', '-1')) + sum(
+            1 for m in _CMP.finditer(t) if m.group(3) not in ('0', '1', '-1') and not _NOTSTATE.search(m.group(1)))
+        pads = 0
+        for l in raw.split('\n'):
+            if 'FUN_inline_Pad' not in l and 'COUNT-PAD' not in l and 'HEADER-PAD' not in l:
+                continue
+            if _PADDEF.search(l):
+                continue
+            if _PADCALL.search(l):
+                if not _WINDOW.search(l):
+                    pads += len(_PADCALL.findall(l))
+            elif ('UNIT-COUNT-PAD' in l or 'TEMP-HEADER-PAD' in l) and not re.search(
+                    r'\d', re.sub(r'(?:UNIT-COUNT|TEMP-HEADER)-PAD', '', l)):
+                pads += 1
+        decl = sum(1 for l in hraw.split('\n')
+                   if 'PS2-DECL block' not in l and 'absent from PS2' not in l and ('PS2-DECL' in l or 'UNSURE-SIG' in l))
+        row = dict(file=f, rows=open_rows.get(f, 0), raw=rawn, enum=enum, pads=pads, decl=decl, desc='?')
+        row['closed'] = not (row['rows'] or rawn or enum or pads or decl)
+        row['addrs'] = addrs.get(f, [])
+        out.append(row)
+    return out
+
+
+def closure_main(argv):
+    only = None
+    if '--file' in argv:
+        only = os.path.basename(argv[argv.index('--file') + 1])
+        only = only[:-4] if only.endswith('.cpp') else only
+    rows = closure_rows(only)
+    n = len(rows); closed = sum(1 for r in rows if r['closed'])
+    cols = ('rows', 'raw', 'enum', 'pads', 'decl')
+    if '--json' in argv:
+        os.makedirs(OUT, exist_ok=True)
+        json.dump({'files': n, 'closed': closed, 'rows': rows}, open(os.path.join(OUT, 'closure.json'), 'w'), indent=1)
+    if '--md' in argv:
+        print('**Files closed (machine checks 1-5; item 6, the desc hierarchy, is manual): %d of %d**\n' % (closed, n))
+        print('| file | open rows | raw offsets | numeric states | pads w/o window | PS2-DECL open | desc | closed |')
+        print('|---|---|---|---|---|---|---|---|')
+        for r in rows:
+            print('| %s | %d | %d | %d | %d | %d | ? | %s |' % (r['file'], r['rows'], r['raw'], r['enum'], r['pads'],
+                                                            r['decl'], 'yes' if r['closed'] else 'no'))
+        return
+    print('%-26s %5s %5s %5s %5s %5s %5s  %s' % ('file', 'rows', 'raw', 'enum', 'pads', 'decl', 'desc', 'CLOSED'))
+    for r in rows:
+        print('%-26s %5d %5d %5d %5d %5d %5s  %s%s' % (r['file'], r['rows'], r['raw'], r['enum'], r['pads'], r['decl'], '?',
+              'yes' if r['closed'] else 'no', ('  ' + ' '.join(r['addrs'])) if only and r['addrs'] else ''))
+    if not only:
+        print('\nfiles closed (checks 1-5) of %d: %d' % (n, closed))
+        print('open items: ' + ', '.join('%s %d (%d files)' % (c, sum(r[c] for r in rows), sum(1 for r in rows if r[c]))
+                                         for c in cols))
+        print('top 10 open by count:')
+        for r in sorted(rows, key=lambda r: -sum(r[c] for c in cols))[:10]:
+            print('  %-24s %4d  (rows %d raw %d enum %d pads %d decl %d)' % (
+                r['file'], sum(r[c] for c in cols), r['rows'], r['raw'], r['enum'], r['pads'], r['decl']))
+
+
 if __name__ == '__main__':
-    main()
+    if '--closure' in sys.argv:
+        closure_main(sys.argv)
+    else:
+        main()
