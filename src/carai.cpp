@@ -509,7 +509,9 @@ int cCarAIObject::UpdateObject(float p_time)
 			F(float, 0x2d8) = 0.0f;
 		}
 	}
-	cLegoWeapon* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(((cLegoCar*) m_car)->m_unk0x1bc);
+	cLegoCar* racerCar = (cLegoCar*) m_car;
+	cWeaponsManager* weapons = FUN_inline_AIEvents();
+	cLegoWeapon* entity = weapons->DoesRacerHaveAWeapon(racerCar->m_unk0x1bc);
 	if (entity != 0 && m_unk0x2e4 <= 0.0f) {
 		F(float, 0x2e8) += p_time;
 	}
@@ -1168,7 +1170,9 @@ static inline void CrossInPlace(Vector& p_t, const Vector& p_a, const Vector& p_
 // FUNCTION: LEGORACERS2 0x458340
 int cCarAIObject::DoPowerupCollect()
 {
-	if (FUN_inline_AIEvents()->DoesRacerHaveAWeapon(((cLegoCar*) m_car)->m_unk0x1bc) != 0) {
+	cLegoCar* car = (cLegoCar*) m_car;
+	cWeaponsManager* weapons = FUN_inline_AIEvents();
+	if (weapons->DoesRacerHaveAWeapon(car->m_unk0x1bc) != 0) {
 		return 0;
 	}
 	int result = 0;
@@ -1388,7 +1392,9 @@ void cCarAIObject::CheckpointTest(float p_time)
 void cCarAIObject::DoRageUsage()
 {
 	cLegoCar* car = (cLegoCar*) m_car;
-	cLegoWeapon* aux = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(car->m_unk0x1bc);
+	cLegoRacer* racer = car->m_unk0x1bc;
+	cWeaponsManager* weapons = FUN_inline_AIEvents();
+	cLegoWeapon* aux = weapons->DoesRacerHaveAWeapon(racer);
 	if (aux && aux->m_unk0x180 == 4 && (m_input.m_flags & 8)) {
 		// The count of named locals sets the RNG imul operand tie (matching_rules X15).
 		float roll = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();

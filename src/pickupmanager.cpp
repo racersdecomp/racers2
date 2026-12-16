@@ -151,7 +151,7 @@ void cWeaponsManager::ProcessMessage(String24& p_name, void* p_data)
 		sAIEventData* data = (sAIEventData*) p_data;
 		RacerDemandsAWeapon((cLegoRacer*) data->m_racer, data->m_weaponType);
 	} else if (name->FUN_inline_Equals(&LRMSG_PlayerFiresWeapon)) {
-		cLegoWeapon* item = DoesRacerHaveAWeapon((cObject*) p_data);
+		cLegoWeapon* item = DoesRacerHaveAWeapon((cLegoRacer*) p_data);
 		if (item) {
 			if (item->m_state == tWeaponStateSelecting) {
 				item->SelectWeapon();
@@ -193,7 +193,7 @@ int cWeaponsManager::RacerDemandsAWeapon(cLegoRacer* p_racer, int p_type)
 }
 
 // FUNCTION: LEGORACERS2 0x490130
-cLegoWeapon* cWeaponsManager::DoesRacerHaveAWeapon(cObject* p_racer)
+cLegoWeapon* cWeaponsManager::DoesRacerHaveAWeapon(cLegoRacer* p_racer)
 {
 	for (int i = 0; i < m_pairCount; i++) {
 		cLegoWeapon* item = m_pairs[i].m_item;

@@ -1249,7 +1249,8 @@ int cLegoRacer::CanHaveShield()
 // FUNCTION: LEGORACERS2 0x44b0a0
 int cLegoRacer::IsStealthy()
 {
-	cLegoWeapon* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(this);
+	cWeaponsManager* weapons = FUN_inline_AIEvents();
+	cLegoWeapon* entity = weapons->DoesRacerHaveAWeapon(this);
 	if (entity == 0) {
 		return 0;
 	}

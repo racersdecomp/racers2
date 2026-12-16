@@ -233,7 +233,7 @@ void cWeaponStealth::ProcessMessage(String24& p_event, void* p_data)
 		} while (i < 0x18);
 		{
 			if (m_unk0x188 == tStealthActive && !m_unk0x1a4) {
-				cLegoWeapon* victim = gTheGameManager.m_pWeaponsManager->DoesRacerHaveAWeapon((cObject*) p_data);
+				cLegoWeapon* victim = gTheGameManager.m_pWeaponsManager->DoesRacerHaveAWeapon((cLegoRacer*) p_data);
 				if (victim && victim->StealWeapon()) {
 					m_unk0x1a4 = victim;
 					m_unk0x188 = tStealthFadeUp;

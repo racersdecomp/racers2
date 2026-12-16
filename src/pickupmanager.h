@@ -128,9 +128,7 @@ public:
 	void RegisterPickup(cWeaponPickup* p_pickup);
 	int GiveRacerAWeapon(cLegoRacer* p_racer);
 	int RacerDemandsAWeapon(cLegoRacer* p_racer, int p_type);
-	cLegoWeapon* DoesRacerHaveAWeapon(cObject* p_racer);
-	// ARG-CONVERT-OVERLOAD: the racers' own callers (AI, IsStealthy) copy the racer pointer before loading the manager.
-	cLegoWeapon* DoesRacerHaveAWeapon(cLegoRacer* p_racer) { return DoesRacerHaveAWeapon((cObject*) p_racer); }
+	cLegoWeapon* DoesRacerHaveAWeapon(cLegoRacer* p_racer); // PS2 signature (op152)
 	void WeaponIsActive(cLegoWeapon* p_item, cLegoRacer* p_racer);
 	void WeaponIsInactive(cLegoWeapon* p_item, cLegoRacer* p_unused);
 	void WeaponIsStolen(cLegoWeapon* p_item, cLegoRacer* p_unused);
