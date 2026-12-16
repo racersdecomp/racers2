@@ -331,9 +331,8 @@ void cLegoWheel::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot
 
 // Body slot 0x38: a contact with the ground.
 // FUNCTION: LEGORACERS2 0x44bf50
-void cLegoWheel::StoreSpecialContact(sContact* p_contact)
+void cLegoWheel::StoreSpecialContact(cCollisionInfo* contact)
 {
-	sContact* contact = (sContact*) p_contact;
 	cUnk0x54RigidView* shapeA = (cUnk0x54RigidView*) contact->m_shapeA;
 	cUnk0x54RigidView* shapeB = (cUnk0x54RigidView*) contact->m_shapeB;
 	cLegoCar* car = (cLegoCar*) m_parent;
@@ -360,7 +359,7 @@ void cLegoWheel::StoreSpecialContact(sContact* p_contact)
 
 // Body slot 0x34: every contact of a wheel is told to both bodies.
 // FUNCTION: LEGORACERS2 0x44c040
-int cLegoWheel::PreventCollisionImpulse(sContact* p_contact)
+int cLegoWheel::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
 	p_contact->m_unk0x48 = 0x20;
 	return 0;
@@ -573,18 +572,18 @@ void cLegoTyreMarks::AddIceCracks(const Vector& p_pos, const Vector& p_dir)
 
 // Body slot 0x10: a contact of a front wheel makes a spray of sparks with the surface's colour.
 // FUNCTION: LEGORACERS2 0x44c630
-void cLegoWheel::CollisionEffectCallBack(sContact* p_contact_arg)
+void cLegoWheel::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 {
 	Vector vel;
 	if (m_unk0x238 == 0x40 || m_unk0x238 == 0x80) {
-		sContact* contact = p_contact_arg;
+		cCollisionInfo* contact = p_contact_arg;
 		cMobilePhysics* body = (cMobilePhysics*) contact->m_shapeA;
 		Vector worldPos = contact->m_unk0x00;
 		Vector* pos = body->GetPos();
 		worldPos.m_x = worldPos.m_x + pos->m_x;
 		worldPos.m_y = worldPos.m_y + pos->m_y;
 		worldPos.m_z = worldPos.m_z + pos->m_z;
-		if ((cAtomPhysics*) contact->m_shapeB == cObject::m_pPhysicsObject) {
+		if (contact->m_shapeB == cObject::m_pPhysicsObject) {
 			float depth = contact->m_unk0x24;
 			worldPos.m_x = depth * contact->m_unk0x0c.m_x + worldPos.m_x;
 			worldPos.m_y = depth * contact->m_unk0x0c.m_y + worldPos.m_y;

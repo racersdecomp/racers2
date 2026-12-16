@@ -1592,7 +1592,7 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 }
 
 // FUNCTION: LEGORACERS2 0x444d30
-int cLegoCar::PreventCollisionImpulse(sContact* p_contact)
+int cLegoCar::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
 	int params = (int) m_unk0x1bc;
 	sLegoCarContact* contact = (sLegoCarContact*) p_contact;
@@ -1970,7 +1970,7 @@ void cLegoCar::SetFeedback(float p_feedback)
 }
 
 // FUNCTION: LEGORACERS2 0x445990
-void cLegoCar::CollisionEffectCallBack(sContact* p_a)
+void cLegoCar::CollisionEffectCallBack(cCollisionInfo* p_a)
 {
 	sLegoCarContact* contact = (sLegoCarContact*) p_a;
 	cMobilePhysics* other = contact->m_b;

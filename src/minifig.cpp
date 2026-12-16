@@ -1250,7 +1250,7 @@ cAtomPhysics gLegoCollisionEffects;
 cUnk0x5430f8* gpLegoCollisionEffects = (cUnk0x5430f8*) &gLegoCollisionEffects;
 
 // FUNCTION: LEGORACERS2 0x451640
-void cLegoSkeleton::CollisionEffectCallBack(sContact* p_contact_arg)
+void cLegoSkeleton::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 {
 	sMiniFigContact* contact = (sMiniFigContact*) p_contact_arg;
 	if (cEventList::m_bAnyScriptActive == 0) {

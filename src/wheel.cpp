@@ -74,7 +74,7 @@ cCar* cWheel::FUN_004cca50()
 }
 
 // FUNCTION: LEGORACERS2 0x4cca60
-int cWheel::PreventCollisionImpulse(sContact* p_contact)
+int cWheel::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
 	if (m_parent) {
 		p_contact->m_unk0x48 = 0x20;
@@ -83,10 +83,8 @@ int cWheel::PreventCollisionImpulse(sContact* p_contact)
 }
 
 // FUNCTION: LEGORACERS2 0x4cca80
-void cWheel::StoreSpecialContact(sContact* p_contact)
+void cWheel::StoreSpecialContact(cCollisionInfo* contact)
 {
-	sContact* contact = (sContact*) p_contact;
-
 	if (m_parent) {
 		cUnk0x54RigidView* shapeA = (cUnk0x54RigidView*) contact->m_shapeA;
 		cUnk0x54RigidView* shapeB = (cUnk0x54RigidView*) contact->m_shapeB;

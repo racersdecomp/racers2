@@ -5,7 +5,7 @@
 #include "objectfactory.h"
 #include "quadprim.h" // sOilQuad: the quad primitive handed to the renderer sink
 
-struct sContact;
+struct cCollisionInfo;
 
 // A vertex colour, stored b, g, r, a (the byte order of sOilColour).
 struct sVortexColour {
@@ -55,7 +55,7 @@ public:
 	virtual int GetObjectSize(); // slot 20: 0x439670
 
 	// cAtomPhysics slot 13 (0x439b10): collision response. While active it notifies the other body.
-	int PreventCollisionImpulse(sContact* p_contact);
+	int PreventCollisionImpulse(cCollisionInfo* p_contact);
 
 	int m_unk0xb4;           // 0xb4 save game record (description +0xdc)
 	int m_unk0xb8;           // 0xb8 result of FUN_004112b0 (-2 .. 1)

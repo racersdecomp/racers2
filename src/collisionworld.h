@@ -10,12 +10,6 @@ class scPartitionerMobile;
 // Collision world object (0x4f5120 - 0x4f5480). The node pool and lists (ptrlist.h), the broad
 // phase (sclist32.h) and the grid and contact buffer (collisiongrid.h) are decompiled separately.
 
-// Query result: m_unk0x24 is set to 1.0 before a segment query (hit fraction?).
-struct sUnk0x4f53e0 {
-	int m_unk0x00[9];  // 0x00
-	float m_unk0x24;   // 0x24
-};
-
 // ---------------------------------------------------------------------------
 // This unit
 // ---------------------------------------------------------------------------
@@ -49,7 +43,7 @@ public:
 	void UpdateMobile(scPartitionerInfo* p_item);
 	void Intersect();
 	int GetClosestMobiles(const Vector& p_centre, float p_radius, void* p_a);
-	int RayIntersect(const Vector& p_start, const Vector& p_end, sUnk0x4f53e0& p_result);
+	int RayIntersect(const Vector& p_start, const Vector& p_end, cCollisionInfo& p_result);
 	cCollisionObject** BuildObjectList(int& p_count); // PS2, unreferenced (no PC code)
 	~scPartitioner();                                 // PS2, unreferenced (no PC code)
 	void DrawPartitionInfo(cCollisionObject* p_object); // PS2 scDebug Output.cpp: debug drawing, no PC code

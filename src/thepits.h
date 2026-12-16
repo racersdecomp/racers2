@@ -3,7 +3,7 @@
 
 #include "generalstatic.h"
 
-struct sContact;
+struct cCollisionInfo;
 
 // Pit stop scenery ("cThePits"), 0xb4 bytes: a cGeneralStatic with no extra data.
 // VTABLE: LEGORACERS2 0x531cf0 cObject
@@ -16,7 +16,7 @@ public:
 	virtual void ShutDownObject();
 	// FUNCTION: LEGORACERS2 0x451b60
 	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50: size of the object
-	virtual int PreventCollisionImpulse(sContact* p_contact);
+	virtual int PreventCollisionImpulse(cCollisionInfo* p_contact);
 };
 
 class cObjectFactory;

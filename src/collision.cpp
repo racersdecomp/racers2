@@ -122,7 +122,7 @@ int ciCollisionSystem::GetClosestMobiles(const Vector& p_centre, float p_radius,
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e90
-int ciCollisionSystem::RayIntersect(const Vector& p_start, const Vector& p_end, sUnk0x4f53e0& p_result)
+int ciCollisionSystem::RayIntersect(const Vector& p_start, const Vector& p_end, cCollisionInfo& p_result)
 {
 	return pPartitioner->RayIntersect(p_start, p_end, p_result);
 }

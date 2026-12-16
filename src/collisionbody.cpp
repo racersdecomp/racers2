@@ -162,13 +162,13 @@ void cCollisionObject::Enable()
 }
 
 // FUNCTION: LEGORACERS2 0x4d8190
-int cCollisionShell::RayIntersect(Vector* p_start, Vector* p_dir, sContact* p_out)
+int cCollisionShell::RayIntersect(Vector* p_start, Vector* p_dir, cCollisionInfo* p_out)
 {
 	return m_unk0x04.RayIntersect(*p_start, *p_dir, *p_out);
 }
 
 // FUNCTION: LEGORACERS2 0x4d81b0
-int cCollisionObject::RayIntersect(const Vector& p_start, const Vector& p_dir, sContact& p_out)
+int cCollisionObject::RayIntersect(const Vector& p_start, const Vector& p_dir, cCollisionInfo& p_out)
 {
 	scPhysics inv;
 	inv.FUN_inline_Invert(m_placement);
@@ -186,8 +186,8 @@ int cCollisionObject::RayIntersect(const Vector& p_start, const Vector& p_dir, s
 	else {
 		m_placement.FUN_inline_Transform(p_out.m_unk0x00);
 		p_out.m_unk0x0c *= m_placement.m_rot;
-		p_out.m_shapeA = (sCollisionShape*) m_owner; // UNSURE-FORM: the pair members hold the owning cAtomPhysics here
-		p_out.m_shapeB = (sCollisionShape*) m_owner;
+		p_out.m_shapeA = m_owner;
+		p_out.m_shapeB = m_owner;
 		result = 1;
 	}
 	return result;

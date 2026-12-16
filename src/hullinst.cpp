@@ -1,6 +1,6 @@
 #include "speedconv.h"
 #include "hullmodel.h"
-#include "collisiongrid.h" // sContact
+#include "collisiongrid.h" // cCollisionInfo
 #include "terrain2.h" // cTerrain2 (the hull's source terrain)
 #include "sphere.h"
 
@@ -66,7 +66,7 @@ Vector scTerrain::GetPmax() const
 }
 
 // FUNCTION: LEGORACERS2 0x4faf60
-int scTerrain::RayIntersect(const Vector& p_start, const Vector& p_dir, sContact& p_info)
+int scTerrain::RayIntersect(const Vector& p_start, const Vector& p_dir, cCollisionInfo& p_info)
 {
 	Vector end = p_start;
 	float hitFraction = 1.0f;

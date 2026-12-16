@@ -577,20 +577,14 @@ void cCinematicOperator::DoFirstPersonView()
 	SetCameraFov(m_camera, m_baseFov);
 }
 
-// Result of a segment query (0x4c bytes, PS2 cCollisionInfo); the body that was hit is at 0x28.
-struct sCineHit : public sUnk0x4f53e0 {
-	cAtomPhysics* m_hitPhysics; // 0x28
-	char m_unk0x2c[0x4c - 0x2c];
-};
-
 // FUNCTION: LEGORACERS2 0x45da90
 int cCinematicOperator::ObjectStaticRayCast(Vector& p_pos)
 {
 	Vector end = *m_entry.m_followTarget->GetPos();
-	sCineHit hit;
+	cCollisionInfo hit;
 	ciCollisionSystem* collision = pCollisionSystem;
 	if (collision->RayIntersect(p_pos, end, hit) != 0) {
-		return hit.m_hitPhysics != m_entry.m_followTarget;
+		return hit.m_shapeA != m_entry.m_followTarget;
 	}
 	return 0;
 }

@@ -432,7 +432,7 @@ int cWeaponSlizer::PreparePhysics()
 		m_w = Vector(0.0f, 0.0f, 0.0f);
 		m_l = Vector(0.0f, 0.0f, 0.0f);
 		m_f = Vector(0.0f, 0.0f, 0.0f);
-		sContact contact;
+		cCollisionInfo contact;
 		if (m_pSensor->GetSensorInfo(&contact)) {
 			m_targetUp = contact.m_unk0x0c;
 			float depth = contact.m_unk0x24 - g_slizerHoverHeight;
@@ -471,9 +471,8 @@ int cWeaponSlizer::UpdatePhysics()
 }
 
 // FUNCTION: LEGORACERS2 0x48c880
-void cWeaponSlizer::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys)
+void cWeaponSlizer::CollisionCallBack(cCollisionInfo* contact, cPhysicsCollInfo& p_phys)
 {
-	sContact* contact = (sContact*) p_info; // PS2 cCollisionInfo is our sContact
 	if (m_state == tWeaponStateReleased) {
 		cObject* other = contact->m_shapeA->m_owner;
 		if (other == this) {
@@ -491,7 +490,7 @@ void cWeaponSlizer::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& 
 }
 
 // FUNCTION: LEGORACERS2 0x48c8f0
-int cWeaponSlizer::PreventCollisionImpulse(sContact* p_contact)
+int cWeaponSlizer::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
 	return m_state != tWeaponStateReleased;
 }
@@ -696,7 +695,7 @@ void cWeaponSensor::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x48d6c0
-int cWeaponSensor::PreventCollisionImpulse(sContact* p_contact)
+int cWeaponSensor::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
 	if (p_contact->m_shapeA->m_owner == this) {
 		cGeneralMobile* other = (cGeneralMobile*) p_contact->m_shapeB->m_owner;
@@ -734,7 +733,7 @@ void cWeaponSensor::Reset()
 }
 
 // FUNCTION: LEGORACERS2 0x48d880
-int cWeaponSensor::GetSensorInfo(sContact* p_out)
+int cWeaponSensor::GetSensorInfo(cCollisionInfo* p_out)
 {
 	if (m_hitCount) {
 		p_out->m_unk0x0c = m_hitNormal;

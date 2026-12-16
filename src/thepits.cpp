@@ -40,7 +40,7 @@ void cThePits::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x451bf0
-int cThePits::PreventCollisionImpulse(sContact* p_contact)
+int cThePits::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
 	cObject* other = p_contact->m_shapeA->m_owner;
 	if (this == other) {

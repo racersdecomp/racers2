@@ -197,7 +197,7 @@ struct sPickupRot {
 // Slot 13 (0x34) of the cAtomPhysics vtable at 0x5339e8 (an override from the second base, so `this`
 // arrives as the object + 0x58): tells the other party of a collision about the pickup.
 // FUNCTION: LEGORACERS2 0x489860
-int cWeaponPickup::PreventCollisionImpulse(sContact* p_contact)
+int cWeaponPickup::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
 	sHitInfo* hit = (sHitInfo*) p_contact;
 	cObject* other = hit->m_a->m_owner;

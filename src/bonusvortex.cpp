@@ -261,7 +261,7 @@ int cBonusVortex::UpdateObject(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x439b10
-int cBonusVortex::PreventCollisionImpulse(sContact* p_contact)
+int cBonusVortex::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
 	if (m_active == 1) {
 		cObject* other = p_contact->m_shapeA->m_owner;
