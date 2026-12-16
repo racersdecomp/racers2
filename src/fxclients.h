@@ -23,13 +23,13 @@ class cCollisionInfo;
 class cPhysicsCollInfo;
 
 
-// Common base of the clients in this unit (PS2 cExplosionRenderer).
+// Common base of the clients in this unit (PS2 name; it has its own PS2 vtable).
 // VTABLE: LEGORACERS2 0x532db0
-class cFxClient : public cEffectRenderer {
+class cExplosionRenderer : public cEffectRenderer {
 public:
 	void SetInUse(int p_inUse) { m_unk0x04 = p_inUse; } // PS2 field cExplosionRenderer::InUse; op63: was a file-local copy in effectspawner.cpp. UNSURE-NAME
 	// FUNCTION: LEGORACERS2 0x473aa0
-	cFxClient() : m_unk0x04(0) {} // out of line where it is not inlined
+	cExplosionRenderer() : m_unk0x04(0) {} // out of line where it is not inlined
 	virtual void Initialise() = 0;        // init
 	virtual int Update() = 0;         // update
 	virtual void Render() = 0;        // queue for drawing
@@ -43,7 +43,7 @@ public:
 // One animated quad (vtable 0x532de0): steps through the 4 x 4 frames of its texture.
 // SIZE 0x30
 // VTABLE: LEGORACERS2 0x532de0
-class cExplosionFireball : public cFxClient {
+class cExplosionFireball : public cExplosionRenderer {
 public:
 	void Initialise();                    // 0x471180
 	int Update();                     // 0x4711b0
@@ -71,7 +71,7 @@ public:
 // each update, drawn with a brightness that fades in, holds and fades out.
 // SIZE 0xfcc
 // VTABLE: LEGORACERS2 0x532dc8
-class cExplosionHotFragments : public cFxClient {
+class cExplosionHotFragments : public cExplosionRenderer {
 public:
 	void Initialise();                    // 0x471450
 	int Update();                     // 0x4714d0
@@ -126,7 +126,7 @@ struct sFxTrailQuad : public sFxTrailQuadHead {
 // A ribbon of 24 entries (vtable 0x532e98); slots 4 and 5 are the empty 0x4038d0 and 0x479030.
 // SIZE 0xac8 (the entries end at 0xa8c but 0x471f40 writes a position at 0xa88)
 // VTABLE: LEGORACERS2 0x532e98
-class cExplosionBlastRing : public cFxClient {
+class cExplosionBlastRing : public cExplosionRenderer {
 public:
 	cExplosionBlastRing(); // 0x473b80 (fxclients.cpp)
 
@@ -217,7 +217,7 @@ public:
 
 // An effect attached to a game object (vtable 0x532eb0): 110 pool nodes.
 // VTABLE: LEGORACERS2 0x532eb0
-class cExplosionSmokingDebris : public cFxClient {
+class cExplosionSmokingDebris : public cExplosionRenderer {
 public:
 	cBoulderObject* GetHost() { return m_host; } // op63: was a file-local copy in effectspawner.cpp. UNSURE-NAME
 	// FUNCTION: LEGORACERS2 0x473be0
@@ -258,7 +258,7 @@ public:
 // A screen sprite (class 0x532d80, size 0x28) whose opacity falls off with the distance to the
 // camera. Slot 3 is the shared empty 0x403930; slot 4 frees the sprite (not the shared 0x4718c0).
 // VTABLE: LEGORACERS2 0x532d80
-class cExplosionScreenFlash : public cFxClient {
+class cExplosionScreenFlash : public cExplosionRenderer {
 public:
 	void Initialise();                    // 0x472e30
 	int Update();                     // 0x472f80

@@ -41,29 +41,29 @@ public:
 // Unit 0x47a9c0: the star effect (cEffectSparkles, starfx.h). Constructed inline by the effects manager.
 typedef cEffectSparkles cUnk0x532d14;
 
-// A pool of equal-sized effect clients (cFxClient subclasses, fxclients.h) owned by the spawner.
+// A pool of equal-sized effect clients (cExplosionRenderer subclasses, fxclients.h) owned by the spawner.
 // Item +4 is the in-use flag. m_used is decremented when an item is released but never
 // incremented by the allocator (the original's behaviour).
 // SIZE 0x10
-class cFxClient;
+class cExplosionRenderer;
 struct sFxPool {
 	// Fills the pool and starts every item: an inline member defined with the code that uses it (effectspawner.cpp;
 	// op63, was a file-local copy there). UNSURE-NAME
-	inline void Init(cFxClient* p_data, int p_stride, int p_count);
+	inline void Init(cExplosionRenderer* p_data, int p_stride, int p_count);
 	sFxPool() : m_data(0) {}
 
 	// item p_index, or 0 (0x473b30 where the compiler does not inline it)
 	// FUNCTION: LEGORACERS2 0x473b30
-	cFxClient* FUN_00473b30(int p_index)
+	cExplosionRenderer* FUN_00473b30(int p_index)
 	{
 		if (p_index >= m_count) {
 			return 0;
 		}
-		return (cFxClient*) ((char*) m_data + m_stride * p_index);
+		return (cExplosionRenderer*) ((char*) m_data + m_stride * p_index);
 	}
 	void FUN_00473ec0();                  // shut down every item (slot 4) and free the storage
 
-	cFxClient* m_data;   // 0x00 PS2 cExplosionList::pList (cExplosionRenderer*)
+	cExplosionRenderer* m_data;   // 0x00 PS2 cExplosionList::pList (cExplosionRenderer*)
 	int m_stride;   // 0x04 item size
 	int m_count;    // 0x08
 	int m_used;     // 0x0c
@@ -73,7 +73,7 @@ struct sFxPool {
 // SIZE 0x08
 struct sFxActive {
 	sFxPool* m_pool;    // 0x00
-	cFxClient* m_item;  // 0x04
+	cExplosionRenderer* m_item;  // 0x04
 };
 
 class cModel;
@@ -90,7 +90,7 @@ public:
 	int Update();  // update
 	void Render(); // 0x473c60, PS2 name (elimination + body: renders every active element)
 	void Shutdown(); // shut down
-	cFxClient* GetElement(sFxPool* p_pool); // take a free item from the pool and make it active, or 0
+	cExplosionRenderer* GetElement(sFxPool* p_pool); // take a free item from the pool and make it active, or 0
 	void InitiateFireball(const Vector& p_pos, float p_scale);
 	void InitiateHotFragments(const Vector& p_pos, float p_a, float p_b, int p_c, cBGRA p_colour, float p_d);
 	void InitiateVolanicBoulder(const Vector& p_pos, float p_a, float p_b, cModel* p_model); // spawn rock particles (boulderspitter.cpp)
