@@ -1216,14 +1216,13 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			}
 		}
 		target.CreateLineOfSightOri(from, Vector(0.0f, 0.0f, 0.0f), up, 0);
-		Vector col; // the matrix up column, held in a local: the original keeps it on the x87 stack
-		col.m_x = m->m_m[0][1];
-		col.m_y = m->m_m[1][1];
-		col.m_z = m->m_m[2][1];
-		float d = up.Dot(col);
-		if (d < 0.0f) {
-			d = 0.0f;
-		}
+		// DOUBLE-AUTHOR: the matrix up column as double locals and the clamp written as one ?: on the dot keep the
+		// three values on the x87 stack as copies popped after the sum, as the original (op137; float Vector col /
+		// float locals / FMAX / if-clamp forms 92.76-95.57, measured)
+		double mx = m->m_m[0][1];
+		double my = m->m_m[1][1];
+		double mz = m->m_m[2][1];
+		float d = (float) ((up.m_z * mz + up.m_y * my) + up.m_x * mx) < 0.0f ? 0.0f : (float) ((up.m_z * mz + up.m_y * my) + up.m_x * mx);
 		rot.LinearInterpolatation(target, rot, (1.0f - d) * 0.08f);
 	}
 	else {
@@ -1238,7 +1237,12 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			return;
 		}
 		// rt6: the original sums (x*x + z*z) + y*y (runtime culprit, 1-ulp AI racer rotation at race frame 18)
-		float len = sqrtf((sum.m_x * sum.m_x + sum.m_z * sum.m_z) + sum.m_y * sum.m_y);
+		// DOUBLE-AUTHOR: y and z through double locals stay on the x87 stack (popped after the fsqrt) with x squared
+		// from memory, in the original's order (op137; sum.GetLength() keeps them too but its term order is a
+		// user-id tie, float forms measured 95.57-95.85)
+		double sy = sum.m_y;
+		double sz = sum.m_z;
+		float len = (float) sqrt((sum.m_x * sum.m_x + sz * sz) + sy * sy);
 		if (len < 0.01f) {
 			return;
 		}
