@@ -34,7 +34,7 @@ class cRaceStartPos : public cPositionalObj {
 public:
 	cRaceStartPos(sObjectDesc* p_desc) : cPositionalObj(p_desc), m_rot(p_desc->m_placement.m_rot) {}
 
-	// FUNCTION: LEGORACERS2 0x40ed50
+	// FUNCTION: LEGORACERS2 0x40ed50 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); }
 
 	Quaternion m_rot; // 0x64
