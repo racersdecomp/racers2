@@ -15,30 +15,64 @@ struct sAdpcmState {
 	unsigned char m_buffer[1];  // 0x18: the compressed block, then the decoded samples
 };
 
+// RIFF chunk ids of a .wav file, as little-endian dwords.
+enum eRiffId {
+	eRiffId_Riff = 0x46464952, // "RIFF"
+	eRiffId_Wave = 0x45564157, // "WAVE"
+	eRiffId_Fmt = 0x20746d66,  // "fmt "
+	eRiffId_Fact = 0x74636166, // "fact"
+	eRiffId_Data = 0x61746164  // "data"
+};
+
+// What cWavStream::FillBuffer writes (UNSURE-NAME).
+enum eWavFillMode {
+	eWavFill_ToPlayCursor = 0, // from the write position up to the play cursor
+	eWavFill_WholeBuffer = 1,  // the whole buffer, from its start
+	eWavFill_Segments = 2      // the segments the notification thread saw played
+};
+
+// MS-ADPCM block headers (one and two channels).
+#pragma pack(push, 1)
+struct sAdpcmMonoHeader {
+	unsigned char m_predictor; // 0x00
+	short m_delta;             // 0x01
+	short m_sample1;           // 0x03
+	short m_sample2;           // 0x05
+};
+
+struct sAdpcmStereoHeader {
+	unsigned char m_predictor[2]; // 0x00
+	short m_delta[2];             // 0x02
+	short m_sample1[2];           // 0x06
+	short m_sample2[2];           // 0x0a
+};
+#pragma pack(pop)
+
 // Streams an MS-ADPCM .wav file into a looping DirectSound buffer from a worker thread, 0xb0 bytes.
-// The name is a guess; there are no strings in the unit. Allocated by the music/commentary code
+// The name is a guess; there are no strings in the unit. Method names are from behaviour (UNSURE-NAME).
+// Allocated by the music/commentary code
 // around 0x4ef520 (it passes a file name, a loop flag and the IDirectSound interface).
 class cWavStream {
 public:
 	cWavStream(const char* p_name, int p_loop, IDirectSound* p_ds);
 	~cWavStream();
 
-	int FUN_004f14e0(const char* p_name, int p_loop, IDirectSound* p_ds); // open the file and read its chunks
-	int FUN_004f1800();                                                  // close everything
-	int FUN_004f1860(int p_unused1, int p_unused2);                      // start playing
-	int FUN_004f18c0();                                                  // stop
-	int FUN_004f1900(int p_pause);                                       // pause (1) / resume
-	int FUN_004f1970();                                                  // rewind the file to the data chunk
-	int FUN_004f19b0();                                                  // stop and rewind
-	int FUN_004f19d0(int p_mode);                                        // fill part of the buffer
-	void FUN_004f1bc0();                                                 // stop and release the buffer
-	void FUN_004f1c00(IDirectSound* p_ds, int p_unused1, int p_unused2); // create the streaming buffer
-	void FUN_004f1d10(const char* p_name);                               // reopen another file
-	void FUN_004f1d40(float p_volume);                                   // set the volume
-	void FUN_004f1d70();                                                 // decode one ADPCM block
-	int FUN_004f1fa0(short* p_dst, int p_count);                         // read decoded samples
-	int FUN_004f2070(void* p_buffer, DWORD p_size);                      // ReadFile wrapper
-	void FUN_004f20c0(int p_count);                                      // skip bytes in the file
+	int Open(const char* p_name, int p_loop, IDirectSound* p_ds); // open the file and read its chunks
+	int Close();                                                  // close everything
+	int Play(int p_unused1, int p_unused2);                      // start playing
+	int Stop();                                                  // stop
+	int Pause(int p_pause);                                       // pause (1) / resume
+	int Rewind();                                                  // rewind the file to the data chunk
+	int StopAndRewind();                                                  // stop and rewind
+	int FillBuffer(int p_mode);                                          // fill part of the buffer (eWavFillMode)
+	void ReleaseBuffer();                                                 // stop and release the buffer
+	void CreateBuffer(IDirectSound* p_ds, int p_unused1, int p_unused2); // create the streaming buffer
+	void Reopen(const char* p_name);                               // reopen another file
+	void SetVolume(float p_volume);                                   // set the volume
+	void DecodeBlock();                                                 // decode one ADPCM block
+	int ReadSamples(short* p_dst, int p_count);                         // read decoded samples
+	int ReadBytes(void* p_buffer, DWORD p_size);                      // ReadFile wrapper
+	void SkipBytes(int p_count);                                      // skip bytes in the file
 
 	HANDLE m_file;                // 0x00
 	HANDLE m_unk0x04;             // 0x04
@@ -53,7 +87,7 @@ public:
 	WORD m_samplesPerBlock;       // 0x1e
 	WORD m_numCoef;               // 0x20
 	char m_coefs[0x1e];           // 0x22
-	WAVEFORMATEX m_pcmFormat;     // 0x40: format of the streaming buffer (see FUN_004f1c00)
+	WAVEFORMATEX m_pcmFormat;     // 0x40: format of the streaming buffer (see CreateBuffer)
 	sAdpcmState* m_decoder;       // 0x54: decoder state block
 	DWORD m_factSamples;          // 0x58
 	int m_dataStart;              // 0x5c
@@ -73,10 +107,10 @@ public:
 	volatile int m_playing;       // 0x94
 	volatile int m_wasPlaying;    // 0x98
 	int m_loop;                   // 0x9c
-	int m_unk0xa0;                // 0xa0
-	int m_unk0xa4;                // 0xa4
-	int m_unk0xa8;                // 0xa8
-	int m_unk0xac;                // 0xac
+	int m_blockExtraBytes;          // 0xa0: block align - samples per block (UNSURE-NAME)
+	int m_blockSamples;               // 0xa4: samples per block * 2 (UNSURE-NAME)
+	int m_blockCount;                 // 0xa8: blocks in the data chunk (UNSURE-NAME)
+	int m_totalSamples;               // 0xac: decoded samples in the file (UNSURE-NAME)
 };
 
 #endif // WAVSTREAM_H

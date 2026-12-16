@@ -125,3 +125,5 @@ controlconfig.cpp	enum	*7	binding-button index 2..8 mapping to label string ids 
 controlconfig.cpp	desc	n/a	cControllerConfig is not a factory object; sTextStringProps is a local text desc	son164
 corkscrew.cpp	raw	hit\.m_unk0x24 - 1\.2f	float arithmetic on the sContact distance member, not an offset	son165
 corkscrew.cpp	enum	m_trailFrame == 8	trail texture animation frame wrap (a count), not a state	son165
+wavstream.cpp	enum	m_bitsPerSample != 4	bit depth check, not a state (card item 3)	son166
+wavstream.cpp	desc	n/a	stream class takes a file name, no desc struct (card item 6)	son166
