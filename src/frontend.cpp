@@ -2266,13 +2266,13 @@ int cMenuManager::SelectMenuItem()
 	switch (Level(m_depth).m_screen) {
 	case tMenuFirstMenu:
 		switch (item) {
-		case 0:
+		case eFirstMenuItem_Slot0:
 			break;
-		case 1:
+		case eFirstMenuItem_Slot1:
 			break;
-		case 2:
+		case eFirstMenuItem_Slot2:
 			break;
-		case 3:
+		case eFirstMenuItem_Slot3:
 			break;
 		default:
 			result = 0;
@@ -2281,7 +2281,7 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuMainMenu:
 		switch (item) {
-		case 0:
+		case eMainMenuItem_OnePlayer:
 			if (demos->StateMenu(1) != 0) {
 				PushMenu(tMenuOnePlayer, tMenuControlSameAsParent, 0);
 			} else {
@@ -2289,7 +2289,7 @@ int cMenuManager::SelectMenuItem()
 				PlayMenuSound(2);
 			}
 			break;
-		case 1:
+		case eMainMenuItem_SplitScreen:
 			if (demos->StateMenu(3) != 0) {
 				PushMenu(tMenuSplitScreen, tMenuControlSameAsParent, 0);
 			} else {
@@ -2297,16 +2297,16 @@ int cMenuManager::SelectMenuItem()
 				PlayMenuSound(2);
 			}
 			break;
-		case 2:
+		case eMainMenuItem_ChooseP1OrP2:
 			PushMenu(tMenuChooseP1OrP2, tMenuControlSameAsParent, 0);
 			break;
-		case 3:
+		case eMainMenuItem_GameOptions:
 			PushMenu(tMenuGameOptions, tMenuControlSameAsParent, 0);
 			break;
-		case 4:
+		case eMainMenuItem_LoadSave:
 			PushMenu(tMenuLoadSave, tMenuControlSameAsParent, 0);
 			break;
-		case 5:
+		case eMainMenuItem_QuitGame:
 			m_yesNoSubMenuCurrTask = tYesNoSubMenuTaskQuitGame;
 			StartYesNoSubMenu(sVec2(0.5f, 0.5f), 0, -1, -1, 0x348, 0x1b);
 			break;
@@ -2318,27 +2318,27 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuOnePlayer:
 		switch (item) {
-		case 0:
+		case eOnePlayerItem_Adventure:
 			gpRaceData->m_adventureMode = 1;
 			PushMenu(tMenuAdventure, tMenuControlSameAsParent, 0);
 			break;
-		case 1:
+		case eOnePlayerItem_Arcade:
 			gpRaceData->m_raceType = tRaceTypeArcade;
 			PushMenu(tMenuChooseWorld, tMenuControlSameAsParent, 0);
 			break;
-		case 2:
+		case eOnePlayerItem_NoRaceType:
 			gpRaceData->m_raceType = tRaceTypeInvalid;
 			PushMenu(tMenuChooseWorld, tMenuControlSameAsParent, 0);
 			break;
-		case 3:
+		case eOnePlayerItem_TimeAttack:
 			gpRaceData->m_raceType = tRaceTypeTimeAttack;
 			PushMenu(tMenuChooseWorld, tMenuControlSameAsParent, 0);
 			break;
-		case 4:
+		case eOnePlayerItem_BonusGame:
 			gpRaceData->m_raceType = tRaceTypeBonusGame;
 			PushMenu(tMenuChooseWorld, tMenuControlSameAsParent, 0);
 			break;
-		case 5:
+		case eOnePlayerItem_Back:
 			PopMenu(1, 1);
 			break;
 		default:
@@ -2348,13 +2348,13 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuMultiPlayer:
 		switch (item) {
-		case 0:
+		case eMultiPlayerItem_SplitScreen:
 			PushMenu(tMenuSplitScreen, tMenuControlSameAsParent, 0);
 			break;
-		case 1:
+		case eMultiPlayerItem_Network:
 			PushMenu(tMenuNetwork, tMenuControlSameAsParent, 0);
 			break;
-		case 5:
+		case eMultiPlayerItem_Back:
 			PopMenu(1, 1);
 			break;
 		default:
@@ -2364,14 +2364,14 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuBuilder:
 		switch (item) {
-		case 0:
+		case eBuilderItem_CharacterBuilder:
 			FinishMenu(0);
 			m_menuReturnVal = tMenuReturnCharacterBuilder;
 			break;
-		case 1:
+		case eBuilderItem_ChooseWorld:
 			PushMenu(tMenuChooseWorld, tMenuControlSameAsParent, 0);
 			break;
-		case 5:
+		case eBuilderItem_Back:
 			PopMenu(1, 1);
 			break;
 		default:
@@ -2381,22 +2381,22 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuGameOptions:
 		switch (item) {
-		case 0:
+		case eGameOptionsItem_Sound:
 			PushMenu(tMenuSound, tMenuControlSameAsParent, 0);
 			break;
-		case 1:
+		case eGameOptionsItem_Controls:
 			PushMenu(tMenuControls, tMenuControlSameAsParent, 0);
 			break;
-		case 2:
+		case eGameOptionsItem_Graphics:
 			PushMenu(tMenuGraphics, tMenuControlSameAsParent, 0);
 			break;
-		case 3:
+		case eGameOptionsItem_Language:
 			PushMenu(tMenuLanguage, tMenuControlSameAsParent, 0);
 			break;
-		case 4:
+		case eGameOptionsItem_CatchUp:
 			PushMenu(tMenuCatchUp, tMenuControlSameAsParent, 0);
 			break;
-		case 5:
+		case eGameOptionsItem_Back:
 			PopMenu(1, 1);
 			break;
 		default:
@@ -2406,15 +2406,15 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuLoadSave:
 		switch (item) {
-		case 0:
+		case eLoadSaveItem_Load:
 			m_loadSaveState = tMenuLoadSaveLoadingOptions;
 			PushMenu(tMenuLoadSaveYesNo, tMenuControlSameAsParent, 0);
 			break;
-		case 1:
+		case eLoadSaveItem_Save:
 			m_loadSaveState = tMenuLoadSaveSavingOptions;
 			PushMenu(tMenuLoadSaveYesNo, tMenuControlSameAsParent, 0);
 			break;
-		case 5:
+		case eLoadSaveItem_Back:
 			PopMenu(1, 1);
 			break;
 		default:
@@ -2424,12 +2424,12 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuChooseMCSlot:
 		switch (item) {
-		case 0:
-		case 1:
+		case eChooseMCSlotItem_Slot1:
+		case eChooseMCSlotItem_Slot2:
 			gTheGameManager.m_pSecondaryManager->SetScreenResolution(item + 1);
 			PushMenu(tMenuLoadSaveYesNo, tMenuControlSameAsParent, 0);
 			break;
-		case 5:
+		case eChooseMCSlotItem_Back:
 			PopMenu(1, 1);
 			break;
 		default:
@@ -2439,16 +2439,16 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuSound:
 		switch (item) {
-		case 0:
+		case eSoundItem_SFXAdjust:
 			PushMenu(tMenuSFXAdjust, tMenuControlSameAsParent, 0);
 			break;
-		case 1:
+		case eSoundItem_MusicAdjust:
 			PushMenu(tMenuMusicAdjust, tMenuControlSameAsParent, 0);
 			break;
-		case 2:
+		case eSoundItem_SoundQuality:
 			PushMenu(tMenuSoundQuality, tMenuControlSameAsParent, 0);
 			break;
-		case 5:
+		case eSoundItem_Back:
 			PopMenu(1, 1);
 			break;
 		default:
