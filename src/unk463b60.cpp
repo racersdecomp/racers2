@@ -278,7 +278,7 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 					menu->MoveUp();
 					InitScrollingState(eSlideUp, cScrollingMenu::UP_DOWN_TIME);
 					m_unk0x00--;
-					gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, (eNPCTextType) idx, -1.0f, m_unk0x04);
+					gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, (eNPCTextType) idx, -1.0f, m_unk0x04);
 				}
 				else {
 					result = -1;
@@ -328,7 +328,7 @@ void cCharacterBuilderManager::Begin(int p_player)
 {
 	m_unk0x00 = eBuilderHead;
 	m_unk0x04 = p_player;
-	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCTextCharacterBuilder, -1.0f, p_player);
+	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCharacterBuilder, -1.0f, p_player);
 	m_unk0x0c.Show();
 	SetUpCamera();
 	SetUpLights();
@@ -399,7 +399,7 @@ void cCharacterBuilderManager::End()
 	m_unk0x00 = eBuilderInactive;
 	cUnk0x554490* mgr = gTheGameManager.m_pNPCTextManager;
 	if (!mgr->m_id) {
-		mgr->RemoveNPCText(tNPCType0);
+		mgr->RemoveNPCText(tNPCTypeSparky);
 	}
 	m_unk0x0c.Hide();
 	m_unk0x410.Hide();
@@ -760,7 +760,7 @@ int cCharacterBuilderManager::SelectBodyPart(sMenuSelection& p_item)
 	}
 	m_unk0x00++;
 done:
-	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCTextCharacterBuilder, -1.0f, m_unk0x04);
+	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCharacterBuilder, -1.0f, m_unk0x04);
 	return result;
 }
 

@@ -587,7 +587,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	case CBS_Intro:
 		if (!(m_unk0x10 & 1)) {
 			m_unk0x10 |= 1;
-			gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
+			gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
 			m_unk0x18 = 0.0f;
 			break;
 		}
@@ -601,7 +601,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		m_unk0x18 = 0.0f;
 		m_state = CBS_Menu;
 		m_menuB.Show(m_unk0x279c, 0);
-		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
+		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
 		m_unk0x10 |= 0x10;
 		sound = 0;
 		break;
@@ -695,7 +695,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 						m_menuB.HideText();
 					}
 				}
-				gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
+				gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
 			}
 			else if (sel.m_row == CBR_SaveCar) {
 				sound = 0;
@@ -719,14 +719,14 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				else {
 					m_state = CBS_Finished;
 				}
-				gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
+				gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
 			}
 			else if (sel.m_row == CBR_GarageCar) {
 				sound = 0;
 				FUN_00467f80(sel.m_id);
 				m_unk0x24->SetNewCar((sCarBrickData*) &gpGameData->m_garageCars[sel.m_id + m_player * 8], *(Vector*) &CarBuilderCarPosition, *(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f)), 0);
 				m_state = CBS_Finished;
-				gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
+				gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
 			}
 			else {
 			if (sel.m_row == CBR_Chassis) {
@@ -735,7 +735,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				DisableMenuItems();
 				m_menuB.MoveUp();
 				m_object->DeselectCurrentBrick();
-				gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
+				gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
 			}
 			else {
 				sound = 7;
@@ -744,7 +744,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				m_state = CBS_PlaceBrick;
 				m_menuB.HideText();
 			}
-			gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
+			gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
 			if (m_object->m_numActive == 1) {
 				m_unk0x10 |= 0x400;
 			}
@@ -759,7 +759,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		else {
 		sound = 5;
 		m_menuB.MoveDown(-1);
-		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
+		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
 		switch (sel.m_unk0x04) {
 		case 1:
 			bSlot = 1;
@@ -803,7 +803,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 						DisableMenuItems();
 					}
 					m_menuB.MoveUp();
-					gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
+					gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
 					if (sel.m_row == CBR_UseCar && (m_unk0x10 & 4) && m_object->m_numActive == 0x14) {
 						m_object->CycleThruActiveBricks(-1);
 						m_object->RemoveCurrentBrick();
@@ -823,7 +823,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 					m_state = CBS_PlaceBrick;
 					m_menuB.HideText();
 				}
-				gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
+				gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
 			}
 		if (bSlot || bBack || bList) {
 			sMenuSelection sel2;
@@ -892,7 +892,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	case CBS_Finished:
 		if (!(m_unk0x10 & 2)) {
 			m_unk0x10 |= 2;
-			gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
+			gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
 			m_menuB.HideText();
 			m_unk0x18 = 0.0f;
 		}
@@ -922,7 +922,7 @@ void cCarBuilderManager::End()
 {
 	m_state = CBS_Inactive;
 	if (gTheGameManager.m_pNPCTextManager->m_id == 0) {
-		gTheGameManager.m_pNPCTextManager->RemoveNPCText(tNPCType0);
+		gTheGameManager.m_pNPCTextManager->RemoveNPCText(tNPCTypeSparky);
 	}
 	m_object->ClearBrickManager();
 	m_unk0x24->DestroyCar();
@@ -1247,7 +1247,7 @@ void cCarBuilderManager::GoBackToScrollingMenu()
 	m_menuB.MakeSureCurrentItemIsEnabled();
 	m_object->DeselectCurrentBrick();
 	m_state = CBS_Menu;
-	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
+	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
 }
 
 // FUNCTION: LEGORACERS2 0x4696e0
