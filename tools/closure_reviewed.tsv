@@ -128,3 +128,4 @@ corkscrew.cpp	enum	m_trailFrame == 8	trail texture animation frame wrap (a count
 wavstream.cpp	enum	m_bitsPerSample != 4	bit depth check, not a state (card item 3)	son166
 wavstream.cpp	desc	n/a	stream class takes a file name, no desc struct (card item 6)	son166
 sharedchars.cpp	desc	n/a	the file has no desc struct of its own (uses sMiniFigDesc / sInitSkeleton)	son167
+hullgeom.cpp	desc	n/a	scShape is not a factory object (no init/desc struct) (card item 6)	op148
