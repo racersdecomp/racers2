@@ -61,8 +61,8 @@ public:
 };
 
 // FUNCTION: LEGORACERS2 0x4395b0
-cBonusVortex::cBonusVortex(sInitGeneralStatic* p_desc)
-	: cGeneralStatic(9, p_desc), m_unk0xb4(*(int*) ((char*) p_desc + 0xdc)), m_unk0xb8(-2), m_active(0)
+cBonusVortex::cBonusVortex(sInitBonusVortex* p_desc)
+	: cGeneralStatic(9, p_desc), m_unk0xb4(p_desc->m_saveRecord), m_unk0xb8(-2), m_active(0)
 {
 }
 
@@ -98,26 +98,26 @@ void cBonusVortex::InitialiseObject()
 	int active = r != -2;
 	m_unk0xb8 = r;
 
-	unsigned int colA;
-	unsigned int colB;
+	sOilColour colA;
+	sOilColour colB;
 	switch (r) {
 	case 1:
-		colB = *(unsigned int*) &cBonusVortex::VortexCircleColourUndetermined;
-		colA = *(unsigned int*) &cBonusVortex::VortexColourUndetermined;
+		colB = cBonusVortex::VortexCircleColourUndetermined;
+		colA = cBonusVortex::VortexColourUndetermined;
 		break;
 	case 0:
-		colA = *(unsigned int*) &cBonusVortex::VortexColourEasy;
-		colB = *(unsigned int*) &cBonusVortex::VortexCircleColourEasy;
+		colA = cBonusVortex::VortexColourEasy;
+		colB = cBonusVortex::VortexCircleColourEasy;
 		break;
 	default:
-		colA = *(unsigned int*) &cBonusVortex::VortexColourHard;
-		colB = *(unsigned int*) &cBonusVortex::VortexCircleColourHard;
+		colA = cBonusVortex::VortexColourHard;
+		colB = cBonusVortex::VortexCircleColourHard;
 		break;
 	}
 
 	// The same colour with alpha 0 (the outer edge of the funnel).
-	unsigned int colAClear = colA;
-	((sOilColour*) &colAClear)->m_a = 0;
+	sOilColour colAClear = colA;
+	colAClear.m_a = 0;
 
 	int ring;
 	int n;
@@ -133,17 +133,17 @@ void cBonusVortex::InitialiseObject()
 			m_funnel[ring * 16 + n].m_v[2].m_uv[0].m_y = 1.0f;
 			m_funnel[ring * 16 + n].m_v[3].m_uv[0].m_y = 1.0f;
 			m_funnel[ring * 16 + n].m_unk0x04 = 1;
-			*(unsigned int*) &m_funnel[ring * 16 + n].m_v[0].m_colour = colA;
-			*(unsigned int*) &m_funnel[ring * 16 + n].m_v[1].m_colour = colA;
-			*(unsigned int*) &m_funnel[ring * 16 + n].m_v[2].m_colour = colA;
-			*(unsigned int*) &m_funnel[ring * 16 + n].m_v[3].m_colour = colA;
+			m_funnel[ring * 16 + n].m_v[0].m_colour = colA;
+			m_funnel[ring * 16 + n].m_v[1].m_colour = colA;
+			m_funnel[ring * 16 + n].m_v[2].m_colour = colA;
+			m_funnel[ring * 16 + n].m_v[3].m_colour = colA;
 		}
 	}
 
 	// The outermost ring fades out.
 	for (i = 64; i < 80; i++) {
-		*(unsigned int*) &m_funnel[i].m_v[3].m_colour = colAClear;
-		*(unsigned int*) &m_funnel[i].m_v[2].m_colour = colAClear;
+		m_funnel[i].m_v[3].m_colour = colAClear;
+		m_funnel[i].m_v[2].m_colour = colAClear;
 	}
 
 	sOilColour clear;
@@ -162,10 +162,10 @@ void cBonusVortex::InitialiseObject()
 			q->m_v[2].m_uv[0].m_y = 1.0f;
 			q->m_v[3].m_uv[0].m_y = 1.0f;
 			q->m_unk0x04 = 2;
-			*(unsigned int*) &q->m_v[0].m_colour = colB;
-			*(unsigned int*) &q->m_v[1].m_colour = colB;
-			*(unsigned int*) &q->m_v[2].m_colour = colB;
-			*(unsigned int*) &q->m_v[3].m_colour = colB;
+			q->m_v[0].m_colour = colB;
+			q->m_v[1].m_colour = colB;
+			q->m_v[2].m_colour = colB;
+			q->m_v[3].m_colour = colB;
 			if (i == 0) {
 				q->m_v[2].m_colour = clear;
 				q->m_v[0].m_colour = clear;
@@ -261,7 +261,7 @@ int cBonusVortex::UpdateObject(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x439b10
-int cBonusVortex::PreventCollisionImpulse(sContact* p_contact)
+int cBonusVortex::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
 	if (m_active == 1) {
 		cObject* other = p_contact->m_shapeA->m_owner;

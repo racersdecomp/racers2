@@ -38,7 +38,7 @@ void InitCollisionSystem()
 	}
 }
 // FUNCTION: LEGORACERS2 0x4b96f0
-void sContact::SwapObjects(Vector* p_offset, cMobilePhysics* p_a, cMobilePhysics* p_b)
+void cCollisionInfo::SwapObjects(Vector* p_offset, cAtomPhysics* p_a, cAtomPhysics* p_b)
 {
 	Vector offset;
 	if (!p_offset) {
@@ -59,7 +59,7 @@ void sContact::SwapObjects(Vector* p_offset, cMobilePhysics* p_a, cMobilePhysics
 	m_unk0x18 *= -1.0f;
 	m_unk0x0c *= -1.0f;
 	m_unk0x00 += offset;
-	sCollisionShape* t = m_shapeA;
+	cAtomPhysics* t = m_shapeA;
 	m_shapeA = m_shapeB;
 	m_shapeB = t;
 }

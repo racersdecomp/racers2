@@ -10,7 +10,7 @@ struct scSphere {
 	// its emptied constructor loop.
 	scSphere() {}
 	int Intersect(scSphere& p_other);                                         // sphere vs sphere, adds a contact
-	int RayIntersect(const Vector& p_origin, const Vector& p_dir, sContact& p_contact); // ray hit, adds the contact
+	int RayIntersect(const Vector& p_origin, const Vector& p_dir, cCollisionInfo& p_contact); // ray hit, adds the contact
 	float FindCollisionDepth(const Vector& p_origin, const Vector& p_dir) const;                    // nearest ray hit distance
 	void Transform(scPhysics* p_placement);                               // centre to world space
 

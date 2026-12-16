@@ -48,9 +48,7 @@ float cWeaponNemesis::m_WhorlCircleAngle = (g_pi + g_pi) * 0.0625f;
 struct sTorForce {
 	int m_kind;    // 0x00
 	float m_mag;   // 0x04
-	float m_x;     // 0x08
-	float m_y;     // 0x0c
-	float m_z;     // 0x10
+	Vector m_dir;  // 0x08
 };
 
 // Point tables of the funnel (their destructors are the empty functions 0x488860 - 0x488880).
@@ -106,10 +104,10 @@ void cWeaponNemesis::InitialiseObject()
 		static sInitSoundEffect SFXLoop(SFXName2, SFXFile2, m_name);
 		static sInitSoundEffect SFXFade(SFXName3, SFXFile3, m_name);
 		static sInitSoundEffect SFXDrop(SFXName4, SFXFile4, m_name);
-		sm->SfxAddSound((sInitSoundEffect*) &SFXGrow, this, 0);
-		sm->SfxAddSound((sInitSoundEffect*) &SFXLoop, this, 0);
-		sm->SfxAddSound((sInitSoundEffect*) &SFXFade, this, 0);
-		sm->SfxAddSound((sInitSoundEffect*) &SFXDrop, this, 0);
+		sm->SfxAddSound(&SFXGrow, this, 0);
+		sm->SfxAddSound(&SFXLoop, this, 0);
+		sm->SfxAddSound(&SFXFade, this, 0);
+		sm->SfxAddSound(&SFXDrop, this, 0);
 		m_unk0x4598 = sm->SfxGetSound(this, &SFXName1);
 		m_unk0x459c = sm->SfxGetSound(this, &SFXName2);
 		m_unk0x45a0 = sm->SfxGetSound(this, &SFXName3);
@@ -310,13 +308,13 @@ int cWeaponNemesis::UpdateObject(float p_time)
 				sTorForce force;
 				force.m_kind = 1;
 				force.m_mag = 15.0f;
-				*(Vector*) &force.m_x = Vector(0.0f, 0.0f, 0.0f);
+				force.m_dir = Vector(0.0f, 0.0f, 0.0f);
 				m_unk0x190->HitRacerWithWeapon(m_unk0x180, 0, &force);
 				m_unk0x188 = tTornadoFade;
 				m_unk0x194 = 0.0f;
 				m_unk0x1a8 = m_unk0x1a4 / m_FadeTime;
 			}
-			if (!(((unsigned char*) m_unk0x190->GetControlData(0))[1] & 8)) {
+			if (!(m_unk0x190->GetControlData(0)->m_flags & 8)) {
 				m_unk0x188 = tTornadoDrop;
 				m_unk0x4594 &= ~1;
 				m_unk0x45a4->StartSound();
@@ -408,9 +406,9 @@ int cWeaponNemesis::PreparePhysics()
 				d.Normalise();
 				force.m_kind = 0;
 				force.m_mag = mag * 0.8f;
-				force.m_x = d.m_x;
-				force.m_y = d.m_y;
-				force.m_z = d.m_z;
+				force.m_dir.m_x = d.m_x;
+				force.m_dir.m_y = d.m_y;
+				force.m_dir.m_z = d.m_z;
 				racer->HitRacerWithWeapon(m_unk0x180, 0, &force);
 			}
 		}

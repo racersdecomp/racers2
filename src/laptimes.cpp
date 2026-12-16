@@ -50,10 +50,10 @@ void cTimerText::ConvertTimeToText(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4c17b0
-cLapTimer::cLapTimer(sObjectDesc* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_paused(1), m_total(0, 0), m_lap(0, 0), m_lastLap(0),
-	  m_splitTime(0), m_maxLaps(((sLapTimerDesc*) p_desc)->m_maxLaps), m_numLaps(0), m_laps(0),
-	  m_maxBest(((sLapTimerDesc*) p_desc)->m_maxBest), m_numBest(0), m_best(0)
+cLapTimer::cLapTimer(sLapTimerDesc* p_desc)
+	: cObject(tGeneral, &p_desc->m_header, 0), m_paused(1), m_total(0, 0), m_lap(0, 0), m_lastLap(0),
+	  m_splitTime(0), m_maxLaps(p_desc->m_maxLaps), m_numLaps(0), m_laps(0),
+	  m_maxBest(p_desc->m_maxBest), m_numBest(0), m_best(0)
 {
 }
 
@@ -144,7 +144,7 @@ void cLapTimerManager::InitialiseObject()
 		for (int i = 0; i < 8; i++) {
 			sprintf(name, "Lap Timer %d", i);
 			desc.m_header.m_name = String24(name);
-			m_timers[i] = new cLapTimer((sObjectDesc*) &desc);
+			m_timers[i] = new cLapTimer(&desc);
 			m_timers[i]->GetControl().SetNoAutoDelete(1);
 		}
 	}

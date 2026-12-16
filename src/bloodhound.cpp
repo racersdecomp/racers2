@@ -640,9 +640,8 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector& p_target, int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x483460
-void cWeaponBloodhound::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys)
+void cWeaponBloodhound::CollisionCallBack(cCollisionInfo* p_contact, cPhysicsCollInfo& p_phys)
 {
-	sContact* p_contact = (sContact*) p_info;
 	cObject* other = p_contact->m_shapeA->m_owner;
 	if (this == other) {
 		other = p_contact->m_shapeB->m_owner;

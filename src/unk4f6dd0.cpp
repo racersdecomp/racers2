@@ -19,7 +19,7 @@ void cTerrain2::eInitEditorData()
 {
 	if (cApplication::GetApp()->IsEditor() != 0) {
 		int size = m_width * m_height * 2;
-		m_unk0x4a8c = cMemorySystem::GetMemorySys()->GetMemory(size, "Pre Offset Terrain Height Data");
+		m_unk0x4a8c = (short*) cMemorySystem::GetMemorySys()->GetMemory(size, "Pre Offset Terrain Height Data");
 		for (int x = 0; x < m_width; x++) {
 			for (int y = 0; y < m_height; y++) {
 				int index = m_width * y + x;
@@ -30,7 +30,7 @@ void cTerrain2::eInitEditorData()
 				else if (value > 0xffff) {
 					value = 0xffff;
 				}
-				((short*) m_unk0x4a8c)[m_width * y + x] = (short) value;
+				m_unk0x4a8c[m_width * y + x] = (short) value;
 			}
 		}
 	}

@@ -359,12 +359,7 @@ void cBonusAIObject::ChaseStuff()
 void cBonusAIObject::PinkMe()
 {
 	Vector pos;
-	pos.m_x = 0.0f;
-	pos.m_y = 0.0f;
-	pos.m_z = 0.0f;
-	Quaternion rot;
-	*(Vector*) &rot = pos;
-	rot.m_w = 1.0f;
+	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	sAIQuadRec* node = &m_section->m_quads[m_quad];
 	m_savedPos = node->m_pos;
 	m_savedPos.m_y += 2.0f;

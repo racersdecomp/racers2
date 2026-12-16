@@ -418,7 +418,7 @@ void cWeaponIcespikes::ShatterSpike()
 }
 
 // FUNCTION: LEGORACERS2 0x486a20
-int cWeaponIcespikes::PreventCollisionImpulse(sContact* p_contact)
+int cWeaponIcespikes::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
 	cObject* other = p_contact->m_shapeA->m_owner;
 

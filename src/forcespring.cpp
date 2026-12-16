@@ -130,10 +130,10 @@ void cContactForceController::ClearAll()
 }
 
 // FUNCTION: LEGORACERS2 0x4fbe60
-void cContactForceController::AddContacts(sContact* p_contacts, int p_count)
+void cContactForceController::AddContacts(cCollisionInfo* p_contacts, int p_count)
 {
 	int i;
-	sContact* contact;
+	cCollisionInfo* contact;
 	for (i = 0, contact = p_contacts; i < p_count; i++, contact++) {
 		if (!(contact->m_unk0x48 & 0x40)) {
 			cForceShapeView* shapeA = (cForceShapeView*)contact->m_shapeA;

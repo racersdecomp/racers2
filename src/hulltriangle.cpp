@@ -28,7 +28,7 @@ inline int AddCornerContact(const scTriangle* p_tri, const scSphere& p_sphere, V
 		return 0;
 	}
 	p_rel *= -1.0f / len;
-	sContact* rec = p_coll.AddPointCollision(p_vertex);
+	cCollisionInfo* rec = p_coll.AddPointCollision(p_vertex);
 	if (rec == 0) {
 		return 0;
 	}
@@ -98,7 +98,7 @@ inline void FreeVertex(scColl* p_h, int p_i)
 
 // A new vertex feature (not already a feature, an edge end or a corner of a feature triangle).
 // FUNCTION: LEGORACERS2 0x50b910
-inline sContact* scColl::AddPointCollision(const sHullVertex* p_v)
+inline cCollisionInfo* scColl::AddPointCollision(const sHullVertex* p_v)
 {
 	if (FindPoint(p_v) >= 0) {
 		return 0;
@@ -121,7 +121,7 @@ inline sContact* scColl::AddPointCollision(const sHullVertex* p_v)
 	}
 	m_numB = n + 1;
 	m_verts[slot] = p_v;
-	return (sContact*) &m_recsB[slot];
+	return (cCollisionInfo*) &m_recsB[slot];
 }
 
 // The sphere is in front of the triangle's face: adds the face feature (scColl::AddPlaneCollision, which drops the
@@ -130,7 +130,7 @@ inline sContact* scColl::AddPointCollision(const sHullVertex* p_v)
 int AddSphereFaceContact(const scTriangle* p_tri, const Vector* p_normal, float p_radius, const Vector* p_centre, float p_dist, scColl* p_hits)
 {
 	float depth = p_radius - p_dist;
-	sContact* rec = p_hits->AddPlaneCollision(p_tri);
+	cCollisionInfo* rec = p_hits->AddPlaneCollision(p_tri);
 	if (rec == 0) {
 		return 0;
 	}
@@ -186,15 +186,15 @@ inline void scColl::FreeEdge(int p_i)
 // slot inline (MW inlines every layer, no symbol). c2replay --inltrace (op99): at the top level of 0x50c410 FreeEdge
 // (79 IL) meets B 323 / n 5 and is expanded; the original calls it, so it sits in a nested body whose budget is < 79.
 // Only site that frees an edge by its record (one-definition check: 1 site).
-inline void scColl::FreeEdgeCollision(sContact* p_rec)
+inline void scColl::FreeEdgeCollision(cCollisionInfo* p_rec)
 {
-	FreeEdge(p_rec - (sContact*) m_recsC);
+	FreeEdge(p_rec - (cCollisionInfo*) m_recsC);
 }
 
 // PS2 scColl::AddEdgeCollision(const scVertex*, const scVertex*, const scTriangle*) (multidef in scTriangle.cpp =
 // inline): a new edge feature a - b, 0 when the edge is known, an edge of a feature face or the list is full. The
 // sphere test passes no triangle (PS2 0x22ad74: a3 = 0); the box test passes the triangle, which links a known edge.
-inline sContact* scColl::AddEdgeCollision(sHullVertex* p_a, sHullVertex* p_b, const scTriangle* p_tri)
+inline cCollisionInfo* scColl::AddEdgeCollision(sHullVertex* p_a, sHullVertex* p_b, const scTriangle* p_tri)
 {
 	int known = FindEdge(p_a, p_b);
 	if (p_tri == 0) {
@@ -217,7 +217,7 @@ inline sContact* scColl::AddEdgeCollision(sHullVertex* p_a, sHullVertex* p_b, co
 		m_edges[idx].m_a = p_a;
 		m_edges[idx].m_b = p_b;
 		DeleteEdgeLinks(p_a, p_b);
-		return (sContact*) &m_recsC[idx];
+		return (cCollisionInfo*) &m_recsC[idx];
 	}
 	if (FindPlaneWithEdge(p_a, p_b) >= 0) {
 		return 0;
@@ -241,7 +241,7 @@ inline sContact* scColl::AddEdgeCollision(sHullVertex* p_a, sHullVertex* p_b, co
 	m_edges[idx].m_c = p_tri;
 	m_edges[idx].m_d = 0;
 	DeleteEdgeLinks(p_a, p_b);
-	return (sContact*) &m_recsC[idx];
+	return (cCollisionInfo*) &m_recsC[idx];
 }
 
 // this = a * (1 - t) + b * t
@@ -264,7 +264,7 @@ inline int sHullVertex::Interpolate(sHullVertex* p_v0, sHullVertex* p_v1, float 
 // FUNCTION: LEGORACERS2 0x50bc70
 int AddSphereEdgeContact(const scTriangle* p_tri, const scSphere* p_sphere, sHullVertex* p_v0, sHullVertex* p_v1, const Vector* p_unused2, sHullVertex* p_unused3, float p_t, scColl* p_hits)
 {
-	sContact* rec = p_hits->AddEdgeCollision(p_v0, p_v1, 0);
+	cCollisionInfo* rec = p_hits->AddEdgeCollision(p_v0, p_v1, 0);
 	if (rec == 0) {
 		return 0;
 	}
@@ -353,7 +353,7 @@ void scColl::DeleteEdgeLinks(sHullVertex* p_v0, sHullVertex* p_v1)
 // A ray against the triangle: hits when the ray starts in front of the plane, points into it, the
 // hit is nearer than the t in p_c's depth field and lies inside the three edges. Fills the record p_c.
 // FUNCTION: LEGORACERS2 0x50bfd0
-int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, sContact& p_out) const
+int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, cCollisionInfo& p_out) const
 {
 	float dist = m_d - p_origin.Dot(m_normal);
 	if (dist <= 0.0000001f) {
@@ -435,7 +435,7 @@ sHullVertex* scTriangle::FindMin(const Vector& p_dir) const
 
 // PS2 scColl::AddPlaneCollision(const scTriangle*) (multidef in scTriangle.cpp = inline): a new face feature for p_tri,
 // 0 when the face list is full or a feature face is coplanar. The corner features it covers are dropped first.
-inline sContact* scColl::AddPlaneCollision(const scTriangle* p_tri)
+inline cCollisionInfo* scColl::AddPlaneCollision(const scTriangle* p_tri)
 {
 	if (m_numA >= 0x10) {
 		return 0;
@@ -451,7 +451,7 @@ inline sContact* scColl::AddPlaneCollision(const scTriangle* p_tri)
 	}
 	m_numA++;
 	m_tris[slot] = p_tri;
-	return (sContact*) &m_recsA[slot];
+	return (cCollisionInfo*) &m_recsA[slot];
 }
 
 // A box against one triangle: adds the feature the box rests on (the face, a corner or an edge).
@@ -468,7 +468,7 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 
 	switch (kind) {
 	case 0: {
-		sContact* rec = p_coll.AddPlaneCollision(this);
+		cCollisionInfo* rec = p_coll.AddPlaneCollision(this);
 		if (rec != 0) {
 			p_box.FindMax(axis, &rec->m_unk0x00);
 			rec->m_unk0x24 = depth;
@@ -486,7 +486,7 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 	case 2:
 	case 3: {
 		sHullVertex* v = FindMin(axis);
-		sContact* rec = p_coll.AddPointCollision(v);
+		cCollisionInfo* rec = p_coll.AddPointCollision(v);
 		if (rec != 0) {
 			rec->m_unk0x00 = v->m_unk0x00;
 			rec->m_unk0x0c = axis;
@@ -521,7 +521,7 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 		int k = edge - axisIdx * 3;
 		sHullVertex* vb = m_verts[second[k]];
 		sHullVertex* va = m_verts[first[k]];
-		sContact* rec = p_coll.AddEdgeCollision(vb, va, this);
+		cCollisionInfo* rec = p_coll.AddEdgeCollision(vb, va, this);
 		if (rec != 0) {
 			Vector corner;
 			p_box.FindMax(axis, &corner);

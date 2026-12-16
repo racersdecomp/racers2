@@ -10,7 +10,7 @@
 
 class cLegoWheel;
 
-class cCollisionInfo;
+struct cCollisionInfo;
 class cPhysicsCollInfo;
 
 // Unit 0x440610 - 0x445bd0: cLegoCar (factory name "cLegoCar"), a cCar (car.h) with four wheel
@@ -161,8 +161,8 @@ public:
 	void FXSmoke(); // empty on PC (legocar.cpp; folded into the shared ret 0x479030)
 	void SetFeedback(float p_a); // 0x445640
 	// cMobilePhysics-only slots (vtable 0x5315b4): `this` is the body at +0x58, adjusted inside.
-	virtual void CollisionEffectCallBack(sContact* p_a);            // slot 4: 0x445990, contact response
-	virtual int PreventCollisionImpulse(sContact* p_contact); // slot 13: 0x444d30
+	virtual void CollisionEffectCallBack(cCollisionInfo* p_a);            // slot 4: 0x445990, contact response
+	virtual int PreventCollisionImpulse(cCollisionInfo* p_contact); // slot 13: 0x444d30
 	virtual void CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys);     // slot 15: 0x444a00, collision callback
 	virtual void ZeroKineticEnergy();                   // slot 19: 0x4449a0
 	void RequestKillMotion(float p_value);   // 0x4449e0

@@ -642,7 +642,7 @@ int cWeaponCorkScrew::PreparePhysics()
 		m_l = Vector(0.0f, 0.0f, 0.0f);
 		m_f = Vector(0.0f, 0.0f, 0.0f);
 
-		sContact hit;
+		cCollisionInfo hit;
 		if (m_sensor->GetSensorInfo(&hit)) {
 			m_wantedHeading = hit.m_unk0x0c;
 			float back = hit.m_unk0x24 - 1.2f;
@@ -708,7 +708,7 @@ void cWeaponCorkScrew::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInf
 }
 
 // FUNCTION: LEGORACERS2 0x485990
-int cWeaponCorkScrew::PreventCollisionImpulse(sContact* p_contact)
+int cWeaponCorkScrew::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
 	cObject* other = p_contact->m_shapeA->m_owner;
 	if (this == other) {

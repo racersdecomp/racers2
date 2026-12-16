@@ -5,10 +5,11 @@
 #include "objectfactory.h"
 #include "quadprim.h" // sOilQuad: the quad primitive handed to the renderer sink
 
-struct sContact;
+struct cCollisionInfo;
 
-// A vertex colour, stored b, g, r, a (the byte order of sOilColour).
-struct sVortexColour {
+// A vertex colour, stored b, g, r, a (the byte order of sOilColour). It is a colour like the
+// vertex colours it is written into, so it derives from the same 4-byte type.
+struct sVortexColour : public sOilColour {
 	sVortexColour(int p_r, int p_g, int p_b, int p_a)
 	{
 		m_b = p_b;
@@ -16,11 +17,6 @@ struct sVortexColour {
 		m_r = p_r;
 		m_a = p_a;
 	}
-
-	unsigned char m_b;
-	unsigned char m_g;
-	unsigned char m_r;
-	unsigned char m_a;
 };
 
 // Unit 0x439380 - 0x43a0d0: cBonusVortex, a whirlwind effect (textures "tornado\test01.tga" /
@@ -33,6 +29,14 @@ struct sVortexColour {
 // maps it to m_unk0xb8: 0 / 1 pick one of two colour schemes, -1 the third, -2 = not available
 // (the vortex stays inactive, m_active 0).
 //
+// Description of a bonus vortex: the general static head plus the save game record at 0xdc
+// (PS2: cBonusVortex::cBonusVortex(sInitBonusVortex*)).
+struct sInitBonusVortex : public sInitGeneralStatic {
+	sInitBonusVortex(const sInitGeneralStatic& p_head) : sInitGeneralStatic(p_head) {}
+
+	int m_saveRecord; // 0xdc
+};
+
 // SIZE 0x3170
 // VTABLE: LEGORACERS2 0x530c00 cObject
 // VTABLE: LEGORACERS2 0x530bb0 cAtomPhysics
@@ -46,7 +50,7 @@ public:
 	static sVortexColour VortexCircleColourUndetermined; // PS2 cBonusVortex::VortexCircleColourUndetermined (0x56c344)
 	static sVortexColour VortexCircleColourEasy; // PS2 cBonusVortex::VortexCircleColourEasy (0x56cb20)
 	static sVortexColour VortexCircleColourHard; // PS2 cBonusVortex::VortexCircleColourHard (0x56c334)
-	cBonusVortex(sInitGeneralStatic* p_desc); // 0x4395b0, out of line (called from the factory)
+	cBonusVortex(sInitBonusVortex* p_desc); // 0x4395b0, out of line (called from the factory)
 
 	void InitialiseObject();            // slot 4: 0x439680 load the textures, build the quads
 	int UpdateObject(float p_time);   // VTable0x18: slot 6: 0x439a20 animate
@@ -55,7 +59,7 @@ public:
 	virtual int GetObjectSize(); // slot 20: 0x439670
 
 	// cAtomPhysics slot 13 (0x439b10): collision response. While active it notifies the other body.
-	int PreventCollisionImpulse(sContact* p_contact);
+	int PreventCollisionImpulse(cCollisionInfo* p_contact);
 
 	int m_unk0xb4;           // 0xb4 save game record (description +0xdc)
 	int m_unk0xb8;           // 0xb8 result of FUN_004112b0 (-2 .. 1)
@@ -80,7 +84,7 @@ public:
 	cRegisterBonusVortex(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x439580
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cBonusVortex((sInitGeneralStatic*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cBonusVortex((sInitBonusVortex*) p_desc); }
 };
 
 extern cObjectFactory* pRegisterBonusVortex;

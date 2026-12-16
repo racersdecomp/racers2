@@ -159,11 +159,6 @@ struct sSunFlareColor : public cBGRA {
 		m_alpha = (p_c.m_alpha * p_s) >> 8;
 	}
 };
-// The ray test's result record: 0x4c bytes (the layout of collisiongrid.h's sContact; the frame size
-// and the slot order of the original need the full record).
-struct sSunFlareHit : public sUnk0x4f53e0 {
-	char m_unk0x28[0x4c - 0x28];
-};
 
 inline void MultiplyComponents(Vector& p_a, const Vector& p_b)
 {
@@ -185,7 +180,7 @@ void cSunFlare::Render()
 		// the * 0.5f / * -0.5f below (not reproduced; the two instructions are the rest of the diff).
 		Vector screen;
 		int i;
-		sSunFlareHit hit;
+		cCollisionInfo hit;
 		sVec2 pos[21];
 
 		for (i = 0; i < 22; i++) {

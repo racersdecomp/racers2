@@ -27,7 +27,7 @@ struct sSatAxis {
 
 // An edge feature: its two end vertices and the (up to two) triangles that share it. SIZE 0x10
 struct scEdge {
-	int ComputeDepthAndNormal(scOBox* p_box, sContact* p_out);
+	int ComputeDepthAndNormal(scOBox* p_box, cCollisionInfo* p_out);
 
 	const sHullVertex* m_a;   // 0x00
 	const sHullVertex* m_b;   // 0x04
@@ -35,7 +35,7 @@ struct scEdge {
 	const scTriangle* m_d; // 0x0c
 };
 
-// A contact record as the hull search stores it: the engine contact's layout (sContact, 0x4c) as
+// A contact record as the hull search stores it: the engine contact's layout (cCollisionInfo, 0x4c) as
 // plain data. It has no constructor, so scColl is an aggregate and the big stack object is built
 // without element-ctor loops. PS2 scShape::Intersect(scSphere&) (0x262280) and Intersect(scOBox&)
 // (0x262b80) emit none for scColl, while cCollisionInfo's array in scCollisionManager does
@@ -58,20 +58,20 @@ struct sHullContact {
 // PS2 scColl (scTriangle.cpp: AddPointCollision, FindCoplanarPlane).
 // SIZE 0x1a9c
 struct scColl {
-	sContact* AddPointCollision(const sHullVertex* p_v);                 // a new vertex feature, 0 if there is one already or no room
-	sContact* AddEdgeCollision(sHullVertex* p_a, sHullVertex* p_b, const scTriangle* p_tri); // PS2 AddEdgeCollision(const scVertex*, const scVertex*, const scTriangle*) (multidef: inline in hulltriangle.cpp)
+	cCollisionInfo* AddPointCollision(const sHullVertex* p_v);                 // a new vertex feature, 0 if there is one already or no room
+	cCollisionInfo* AddEdgeCollision(sHullVertex* p_a, sHullVertex* p_b, const scTriangle* p_tri); // PS2 AddEdgeCollision(const scVertex*, const scVertex*, const scTriangle*) (multidef: inline in hulltriangle.cpp)
 	int FindEdgeWithPoint(const sHullVertex* p_v) const;                 // PS2 FindEdgeWithPoint(const scVertex*) const: edge slot that has p_v as an end, -1
 	int FindPoint(const sHullVertex* p_v) const;                         // PS2 FindPoint(const scVertex*) const: vertex slot of p_v, -1
 	void FreeEdge(int p_i);                                              // free edge slot p_i (UNSURE-NAME; PS2 frees inline, no symbol)
-	void FreeEdgeCollision(sContact* p_rec);                  // free the edge slot whose contact record is p_rec (inline; UNSURE-NAME)
+	void FreeEdgeCollision(cCollisionInfo* p_rec);                  // free the edge slot whose contact record is p_rec (inline; UNSURE-NAME)
 	int FindPlaneWithEdge(sHullVertex* p_a, sHullVertex* p_b);     // triangle slot that has p_a or p_b as a vertex, -1
 	int FindEdge(sHullVertex* p_a, sHullVertex* p_b);     // edge slot of the edge a - b, -1
 	void DeleteEdgeLinks(sHullVertex* p_a, sHullVertex* p_b);            // free the vertex slots of a and b (UNSURE-NAME; PS2 inlines it: two FindPoint)
 	int FindPlaneWithPoint(const sHullVertex* p_v) const;                // PS2 FindPlaneWithPoint(const scVertex*) const: triangle slot that has p_v as a vertex, -1
 	int FindCoplanarPlane(const Vector& p_normal) const;           // triangle slot whose normal is nearly p_normal, -1
-	void RemoveSpuriousCollisions(sContact* p_contacts, int& p_count); // drops contacts on the front side that another contact opposes (this unused)
+	void RemoveSpuriousCollisions(cCollisionInfo* p_contacts, int& p_count); // drops contacts on the front side that another contact opposes (this unused)
 	void DeletePlaneLinks(const scTriangle* p_tri);                  // drop the vertex and edge features of a triangle's corners
-	sContact* AddPlaneCollision(const scTriangle* p_tri);          // PS2 AddPlaneCollision(const scTriangle*) (multidef, inline in hulltriangle.cpp)
+	cCollisionInfo* AddPlaneCollision(const scTriangle* p_tri);          // PS2 AddPlaneCollision(const scTriangle*) (multidef, inline in hulltriangle.cpp)
 
 	scEdge m_edges[0x20]; // 0x000
 	const sHullVertex* m_verts[0x20]; // 0x200

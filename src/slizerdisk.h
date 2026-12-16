@@ -5,14 +5,13 @@
 
 class cSoundVoice;
 class cParticle;
-struct sContact;
+struct cCollisionInfo;
 
 
-class cCollisionInfo;
 class cPhysicsCollInfo;
 
 // gTheGameManager.m_pEffectsManager (flare.h) is the cEffectsManager; its m_unk0x64 (cExplosionManager) spawns the effects.
-// sContact: collisiongrid.h (m_shapeA/m_shapeB->m_owner = the two objects); Vector: camera.h.
+// cCollisionInfo: collisiongrid.h (m_shapeA/m_shapeB->m_owner = the two objects); Vector: camera.h.
 
 // Two vectors (0x18 bytes); arrays of them are built by the vector constructor iterator, the
 // default constructor being the empty out-of-line 0x409190.
@@ -57,12 +56,12 @@ public:
 	int PreparePhysics() { return 0; }
 	void Render() {}
 	cWeaponSensor();
-	virtual int PreventCollisionImpulse(sContact* p_contact); // cMobilePhysics slot 0x34 only: MSVC enters it with this = the cMobilePhysics base (+0x58)
+	virtual int PreventCollisionImpulse(cCollisionInfo* p_contact); // cMobilePhysics slot 0x34 only: MSVC enters it with this = the cMobilePhysics base (+0x58)
 	~cWeaponSensor();
 
 	void InitialiseObject();
 	void Reset();                  // reset the result (PS2 dead-stripped Reset(), inlined into SetSensorPosition there)
-	int GetSensorInfo(sContact* p_out); // copy the result out, 0 if there is none
+	int GetSensorInfo(cCollisionInfo* p_out); // copy the result out, 0 if there is none
 	void SetSensorPosition(const Vector& p_pos, const Vector& p_dir, const Vector& p_vel);
 
 	int m_hitCount;    // 0x180 hit count
@@ -103,7 +102,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
 	cWeaponSlizer(sInitWeaponSlizer* p_desc);
-	virtual int PreventCollisionImpulse(sContact* p_contact); // cMobilePhysics slot 0x34 (0x48c8f0, this = body): PS2 PreventCollisionImpulse
+	virtual int PreventCollisionImpulse(cCollisionInfo* p_contact); // cMobilePhysics slot 0x34 (0x48c8f0, this = body): PS2 PreventCollisionImpulse
 	virtual void CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys);     // cMobilePhysics slot 0x3c (0x48c880, this = body): PS2 CollisionCallBack
 
 	void InitialiseObject();

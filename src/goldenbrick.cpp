@@ -346,7 +346,7 @@ void cGoldenBrick::RenderShard(const Vector& p_pos, const Quaternion& p_rot, cMo
 }
 
 // FUNCTION: LEGORACERS2 0x43c100
-int cGoldenBrick::PreventCollisionImpulse(sContact* p_contact)
+int cGoldenBrick::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
 	if (m_state == tBrickStateCollected) {
 		cObject* other = p_contact->m_shapeA->m_owner;
@@ -387,8 +387,6 @@ void cGoldenBrick::CalculateRotationQuat(Quaternion& p_out, const Vector& p_axis
 	p_angle = p_angle * 0.5f;
 	v.Normalise();
 	v *= sinf(p_angle);
-	Quaternion q;
-	*(Vector*) &q = v;
-	q.m_w = cosf(p_angle);
+	Quaternion q(v, cosf(p_angle));
 	p_out = q;
 }

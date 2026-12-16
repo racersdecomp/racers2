@@ -468,7 +468,7 @@ void cCharacterBuilderManager::SetUpMiniFig()
 	m_unk0x278c = db->m_legCount - 8;
 	m_unk0x2790 = db->m_headCount - 8;
 	m_unk0x2794 = db->m_faceGroupCount - 8;
-	sCharacterInfo* sel = (sCharacterInfo*) &gpGameData->m_storedCharacters[m_unk0x04];
+	sCharacterInfo* sel = &gpGameData->m_storedCharacters[m_unk0x04];
 	sCharacterInfo entry = *sel;
 	int head = entry.m_headID - m_unk0x2790;
 	int face = entry.m_faceID - m_unk0x2794;

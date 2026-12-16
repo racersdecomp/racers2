@@ -12,7 +12,7 @@
 
 class cAtomPhysics;
 class cCollisionObject;
-struct sContact;
+struct cCollisionInfo;
 struct scSphere;
 class scPhysics;
 class cTerrain2;
@@ -115,10 +115,10 @@ public:
 	int Intersect(scShape* p_other);                          // contacts with another model
 	int Intersect(scSphere& p_sphere);                              // contacts with a sphere (in this model's frame)
 	int Intersect(scOBox& p_box);                            // contacts with a box
-	int RayIntersect(const Vector& p_start, const Vector& p_dir, sContact& p_out); // ray test
+	int RayIntersect(const Vector& p_start, const Vector& p_dir, cCollisionInfo& p_out); // ray test
 	char* Read(char* p_base);                                    // unpack (hullnode.cpp)
 	char* Write(char* p_dst, int& p_size, int p_arg);             // pack (hullpack.cpp)
-	int ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out);           // contacts with a box
+	int ShapeBoxRayIntersect(scOBox& p_box, cCollisionInfo& p_out);           // contacts with a box
 
 	// UNSURE-NAME (op148: roles from Allocate / Read / the Intersect walks; no PS2 layout for scShape)
 	scAABBtree* m_tree;    // 0x00 the hull (Allocate p_tree)
@@ -228,7 +228,7 @@ public:
 	void ResetBoundingBox(const scOBox& p_box); // set the box and recompute the bounds
 	char* Read(char* p_base);                         // unpack in place (hullnode.cpp)
 	char* Write(char* p_dst, int& p_size, int p_arg);  // pack (hullpack.cpp)
-	int RayIntersect(Vector* p_start, Vector* p_dir, sContact* p_out);
+	int RayIntersect(Vector* p_start, Vector* p_dir, cCollisionInfo* p_out);
 
 	int m_unk0x00;                // 0x00
 	scShape m_unk0x04;       // 0x04
@@ -272,7 +272,7 @@ public:
 	void Update(const scPhysics& p_parent, const scPhysics& p_local, const int& p_c);
 	void Disable();
 	void Enable();
-	int RayIntersect(const Vector& p_start, const Vector& p_dir, sContact& p_out);
+	int RayIntersect(const Vector& p_start, const Vector& p_dir, cCollisionInfo& p_out);
 	void UpdateBox(int p_index, const Vector& p_pos, const Quaternion& p_rot);
 	void GetOBox(scOBox& p_box) const; // world-space bounding box
 	void SetupAsRay(const Vector& p_pos, const Vector& p_axis, float p_scale);

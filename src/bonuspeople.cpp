@@ -206,7 +206,7 @@ void cSandyBonusGame::StateDrivingSolo(float p_time)
 			}
 		}
 
-		if (m_unk0x204 != -1 && (((unsigned char*) m_pRacer->GetControlData(1))[1] & 0x20)) {
+		if (m_unk0x204 != -1 && (m_pRacer->GetControlData(1)->m_flags & 0x20)) {
 			char name[16];
 
 			m_unk0x1f8 = m_unk0x204;

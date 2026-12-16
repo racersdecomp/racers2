@@ -5,7 +5,7 @@
 #include "constraint.h"
 #include "objectfactory.h"
 
-struct sContact;
+struct cCollisionInfo;
 
 // A constraint between two bodies that the force list (below) solves each step: the cPassiveForceObject
 // base (constraint.h) with an extra vtable at 0x536ca4 and a flag at 0xbc. Built in place, 128 at a
@@ -45,7 +45,7 @@ public:
 	virtual void UpdatePhysics();
 	virtual void PreparePhysics();
 	virtual void PreventCollisionImpulse();
-	virtual void StoreSpecialContact(sContact* p_contact); // contact notification
+	virtual void StoreSpecialContact(cCollisionInfo* p_contact); // contact notification
 };
 
 // List of constraints, one global instance at 0x67dd40 (constructed at 0x4e66c9). Vtable 0x536c50.
@@ -60,7 +60,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4e6730
 	virtual int GetObjectSize() { return sizeof(cContactForceController); }
 	void ClearAll();                                           // empty the list
-	void AddContacts(sContact* p_contacts, int p_count);   // add constraints for the contacts
+	void AddContacts(cCollisionInfo* p_contacts, int p_count);   // add constraints for the contacts
 	int UpdatePhysics();  // 0x4fbf90: slot 3 of every constraint
 	int PreparePhysics();  // 0x4fbf50: slot 2 of every constraint
 

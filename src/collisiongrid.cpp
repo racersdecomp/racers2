@@ -27,7 +27,7 @@ int ObjectsTested[0x200];
 const Vector* pRayPos;
 
 // GLOBAL: LEGORACERS2 0x6fdfcc
-void* pCollInfo;
+cCollisionInfo* pCollInfo;
 
 // GLOBAL: LEGORACERS2 0x6fdfd0
 scPartitionerStatic* pPartitionerTested;
@@ -203,12 +203,12 @@ void scPartitionerStatic::Intersect(scPartitionerMobile* p_broadPhase)
 }
 
 // FUNCTION: LEGORACERS2 0x5088f0
-int scPartitionerStatic::RayIntersect(scPartitionerInfo* p_unused, const Vector* p_from, const Vector* p_to, void* p_c)
+int scPartitionerStatic::RayIntersect(scPartitionerInfo* p_unused, const Vector* p_from, const Vector* p_to, cCollisionInfo& p_c)
 {
 	pPartitionerTested = this;
 	pRayPos = p_from;
 	pRayDir = p_to;
-	pCollInfo = p_c;
+	pCollInfo = &p_c;
 	Occluded = 0;
 	pLastStatic = Statics;
 	pMaxStatics = Statics + 0x80;
@@ -258,7 +258,7 @@ int ProcessRayVoxel(int p_x, int p_z)
 		*pLastStatic = body;
 		pLastStatic++;
 
-		if (body->RayIntersect(*((const Vector*) pRayPos), *((const Vector*) pRayDir), *((sContact*) pCollInfo))) {
+		if (body->RayIntersect(*((const Vector*) pRayPos), *((const Vector*) pRayDir), *pCollInfo)) {
 			Occluded = 1;
 		}
 	}
@@ -274,7 +274,7 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 	m_unk0x4c6c = 0;
 
 	if (p_objA->m_unk0x3c.m_type == -3 || p_objB->m_unk0x3c.m_type == -3) {
-		sContact* contact = &m_contacts[m_count];
+		cCollisionInfo* contact = &m_contacts[m_count];
 		Vector up;
 
 		up.m_x = 0.0f;
@@ -290,8 +290,8 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 		up.m_z = 0.0f;
 		contact->m_unk0x00 = up;
 		contact->m_unk0x24 = 0.0f;
-		contact->m_shapeA = p_objA->FUN_inline_GetShape();
-		contact->m_shapeB = p_objB->FUN_inline_GetShape();
+		contact->m_shapeA = p_objA->m_owner;
+		contact->m_shapeB = p_objB->m_owner;
 
 		if (m_count < 0xff) {
 			m_count++;
@@ -340,9 +340,9 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 	scPhysics unused;
 
 	for (int i = first; i < m_count; i++) {
-		sContact* contact = &m_contacts[i];
-		contact->m_shapeA = m_a->FUN_inline_GetShape();
-		contact->m_shapeB = m_b->FUN_inline_GetShape();
+		cCollisionInfo* contact = &m_contacts[i];
+		contact->m_shapeA = m_a->m_owner;
+		contact->m_shapeB = m_b->m_owner;
 		contact->m_unk0x0c *= m_a->m_placement.m_rot;
 		contact->m_unk0x18 *= m_a->m_placement.m_rot;
 		contact->m_unk0x00 *= m_a->m_placement.m_rot;
@@ -358,7 +358,7 @@ int scCollisionManager::ShapeBoxRayIntersect(scShape* p_shape, scOBox* p_templat
 		return 0;
 	}
 
-	sContact* out = &m_contacts[m_count];
+	cCollisionInfo* out = &m_contacts[m_count];
 	scCollisionManager* buffer = pCollisionManager;
 	scOBox box = *p_template;
 	scPhysics* xf = &buffer->m_rel;

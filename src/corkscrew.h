@@ -6,10 +6,9 @@
 #include "slizerdisk.h"
 #include "skidmark.h"
 
-struct sContact;
+struct cCollisionInfo;
 class cSpinner;
 
-class cCollisionInfo;
 class cPhysicsCollInfo;
 
 // Unit 0x483530 - 0x485a10: the corkscrew weapon (kind 4 at +0x180; models
@@ -53,7 +52,7 @@ struct sCorkQuad : public sCorkQuadHead {
 };
 
 // The sensor that rides along (constructed by 0x48d590 from the static description 0x576000) is
-// the slizer disk's cWeaponSensor (slizerdisk.h); 0x48d880 fills a sContact.
+// the slizer disk's cWeaponSensor (slizerdisk.h); 0x48d880 fills a cCollisionInfo.
 typedef cWeaponSensor cCorkscrewSensor;
 
 // Static descriptions (constructed at start-up by 0x4835e0, 0x4836e0 and 0x483880; descinit.h types):
@@ -97,7 +96,7 @@ public:
 	int UpdatePhysics();                // slot 8: 0x4857b0 (and the body's slot 0x2c)
 	int PreparePhysics();                // slot 9: 0x485520 (and the body's slot 0x30)
 	void Render();             // slot 12: 0x485110
-	int PreventCollisionImpulse(sContact* p_contact);  // body slot 0x34: 0x485990
+	int PreventCollisionImpulse(cCollisionInfo* p_contact);  // body slot 0x34: 0x485990
 	void CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys);      // body slot 0x3c: 0x485980 (mobilebody.h names it apart from cObject's)
 	// FUNCTION: LEGORACERS2 0x483ac0
 	virtual int GetObjectSize() { return sizeof(*this); }

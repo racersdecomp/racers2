@@ -125,7 +125,7 @@ public:
 
 // "Main Object List" manager. The list itself lives in globals; the instance only has a flag.
 // The name cObjectList is a guess.
-struct sContact; // collisiongrid.h (PS2 cCollisionInfo) (hdr28)
+struct cCollisionInfo; // collisiongrid.h (hdr28)
 
 class cObjectList {
 public:
@@ -149,7 +149,7 @@ public:
 	int RespondToCollisions(class scCollisionManager*& p_out); // collect the contacts and resolve them; returns their number
 	void StoreOldPQ();
 	void FUN_004e6aa0(); // update the collision bodies of the collidable objects
-	void DoNetworkStoreRecall(int* p_frame); // platform.cpp
+	void DoNetworkStoreRecall(unsigned int* p_frame); // platform.cpp
 	void MoveRenderObjectsToSubFrame(float p_dt); // objectrender.cpp
 	void RenderAllObjects(float p_dt);
 	int GetNumWorldCameras();               // objectrender.cpp
@@ -168,8 +168,8 @@ public:
 
 	int m_unk0x00; // 0x00
 	int m_unk0x04; // 0x04
-	void CalcCollisionPointsOnOtherObjects(sContact* p_info, int p_count); // PS2, unreferenced (no PC code) (hdr28)
-	void CalcCollisionVel(sContact* p_info); // PS2, unreferenced (no PC code) (hdr28)
+	void CalcCollisionPointsOnOtherObjects(cCollisionInfo* p_info, int p_count); // PS2, unreferenced (no PC code) (hdr28)
+	void CalcCollisionVel(cCollisionInfo* p_info); // PS2, unreferenced (no PC code) (hdr28)
 	void GetTotalVel(cAtomPhysics* p_physics, const Vector& p_pos, Vector& p_out); // PS2, unreferenced (no PC code) (hdr28)
 	void SetLayerSleep(unsigned char p_layer, int p_sleep); // PS2, unreferenced (no PC code) (hdr28)
 };

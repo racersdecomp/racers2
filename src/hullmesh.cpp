@@ -1,5 +1,5 @@
 #include "hullmodel.h"
-#include "collisiongrid.h" // sContact
+#include "collisiongrid.h" // cCollisionInfo
 #include "sphere.h"
 
 #include "maths.h"
@@ -139,7 +139,7 @@ int scMesh::Intersect(scOBox& p_box, scColl& p_coll)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb3e0
-int scMesh::RayIntersect(const Vector& p_origin, const Vector& p_dir, sContact& p_out, const scList16& p_cell)
+int scMesh::RayIntersect(const Vector& p_origin, const Vector& p_dir, cCollisionInfo& p_out, const scList16& p_cell)
 {
 	int hit = 0;
 	pTrianglesArray = m_tris;
@@ -157,7 +157,7 @@ int scMesh::RayIntersect(const Vector& p_origin, const Vector& p_dir, sContact& 
 }
 
 // FUNCTION: LEGORACERS2 0x4fb460
-int scMesh::RayIntersect(const Vector& p_start, const Vector& p_dir, sContact& p_hit)
+int scMesh::RayIntersect(const Vector& p_start, const Vector& p_dir, cCollisionInfo& p_hit)
 {
 	if (!m_numTris) {
 		return 0;

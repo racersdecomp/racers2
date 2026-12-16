@@ -30,7 +30,7 @@ int cEffectSparkles::Update()
 	if (m_count > 0) {
 		do {
 			cParticle* node = *slot;
-			float age = *(float*) &cAtomPhysics::PhysicsDeltaTime + node->m_userFloats[0];
+			float age = cAtomPhysics::PhysicsDeltaTime + node->m_userFloats[0];
 			node->m_userFloats[0] = age;
 			if (age > 0.5f) {
 				m_count--;
