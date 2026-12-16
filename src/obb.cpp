@@ -37,7 +37,7 @@ static inline float BoxDot(const Vector& p_a, const Vector& p_b) // HELPER-FIT
 }
 
 // FUNCTION: LEGORACERS2 0x505370
-void scOBox::FUN_00505370(const Vector& p_dir, Vector* p_out) const
+void scOBox::FindMin(const Vector& p_dir, Vector* p_out) const
 {
 	const Vector* dir = &p_dir;
 	float proj0 = BoxDot(*dir, m_axis[0]);
@@ -531,7 +531,7 @@ int scOBox::Intersect(scOBox& p_other)
 	case 3:
 	case 4:
 	case 5:
-		FUN_00505370(axis, &c->m_unk0x00);
+		FindMin(axis, &c->m_unk0x00);
 		c->m_unk0x4a &= 0xfffd;
 		c->m_unk0x0c = axis;
 		c->m_unk0x18 = axis;
@@ -558,7 +558,7 @@ int scOBox::Intersect(scOBox& p_other)
 		*n = axis;
 		c->m_unk0x18 = axis;
 		c->m_unk0x24 = depth;
-		FUN_00505370(*n, &pA);
+		FindMin(*n, &pA);
 		p_other.FindMax(*n, &pB);
 		// idx1 (IDX-FOLD): base-pointer locals with each element read spelled `axes[i].f` keep the member offset as a
 		// displacement (`lea r,[i+i*2]; [p+r*4+0x10]`); a named element pointer `&m_axis[i]` folds it into the index.
@@ -593,12 +593,12 @@ void scOBox::GetBoundingSphere(scSphere& p_sphere) const
 	p_sphere.m_radius = sqrtf(m_half.m_z * m_half.m_z + m_half.m_y * m_half.m_y + m_half.m_x * m_half.m_x);
 }
 
-// 0x506a30 / 0x506b90: the extent sums are UNPARENTHESISED on purpose. VC6 regroups them to the original's
+// 0x506a30 / 0x506b90 (GetPmin / GetPmax): the extent sums are UNPARENTHESISED on purpose. VC6 regroups them to the original's
 // (a0 + a2) + a1 only in this spelling (member access, no `float* f` view; explicit parentheses put the three
 // Abs expansions in the wrong order). The grouping is behaviour: after ANY change to these two functions or to
 // AbsBits run tools/fporder.py 0x506a30 0x506b90 (must report 0 only-in-orig / 0 only-in-ours).
 // FUNCTION: LEGORACERS2 0x506a30
-Vector* scOBox::FUN_00506a30(Vector* p_out)
+Vector scOBox::GetPmin() const
 {
 	Vector extent;
 	extent.m_x = AbsBits(m_axis[0].m_x) * m_half.m_x + AbsBits(m_axis[1].m_x) * m_half.m_y + AbsBits(m_axis[2].m_x) * m_half.m_z;
@@ -606,12 +606,11 @@ Vector* scOBox::FUN_00506a30(Vector* p_out)
 	extent.m_z = AbsBits(m_axis[0].m_z) * m_half.m_x + AbsBits(m_axis[1].m_z) * m_half.m_y + AbsBits(m_axis[2].m_z) * m_half.m_z;
 	Vector corner = m_centre;
 	corner -= extent;
-	*p_out = corner;
-	return p_out;
+	return corner;
 }
 
 // FUNCTION: LEGORACERS2 0x506b90
-Vector* scOBox::FUN_00506b90(Vector* p_out)
+Vector scOBox::GetPmax() const
 {
 	Vector extent;
 	extent.m_x = AbsBits(m_axis[0].m_x) * m_half.m_x + AbsBits(m_axis[1].m_x) * m_half.m_y + AbsBits(m_axis[2].m_x) * m_half.m_z;
@@ -619,8 +618,7 @@ Vector* scOBox::FUN_00506b90(Vector* p_out)
 	extent.m_z = AbsBits(m_axis[0].m_z) * m_half.m_x + AbsBits(m_axis[1].m_z) * m_half.m_y + AbsBits(m_axis[2].m_z) * m_half.m_z;
 	Vector corner = m_centre;
 	corner += extent;
-	*p_out = corner;
-	return p_out;
+	return corner;
 }
 
 // FUNCTION: LEGORACERS2 0x506cf0
@@ -684,11 +682,9 @@ void scOBox::BuildBoundingBox(cCollisionObject** p_list, int p_count, const Vect
 		do {
 			if (*list != 0 && (*list)->m_model != 0) {
 				scOBox box;
-				Vector bmin;
-				Vector bmax;
 				(*list)->GetOBox(box);
-				box.FUN_00506b90(&bmax);
-				box.FUN_00506a30(&bmin);
+				Vector bmax = box.GetPmax();
+				Vector bmin = box.GetPmin();
 				FUN_00507120(&lo, bmin);
 				FUN_00507170(&hi, bmax);
 			}

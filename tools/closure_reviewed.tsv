@@ -77,3 +77,5 @@ aicontroller.cpp	raw	m_unk0x2(44|e4)\b	float member arithmetic, not an offset (f
 aicontroller.cpp	enum	m_tick ==	frame slots in the 25-frame work cycle, not states	son145
 aicontroller.cpp	enum	^\s*case [56]:	m_state 5/6 are only read (never assigned here), no evidence for a meaning	son145
 aicontroller.cpp	desc	n/a	ctor passes sObjectDesc to cObject and reads no class fields	son145
+obb.cpp	enum	*19	switch labels on the box/sphere outside-axis bit mask and on the SAT axis index 0..14, not states (card item 3)	son148
+obb.cpp	desc	n/a	geometry class, no init/desc struct (card item 6)	son148

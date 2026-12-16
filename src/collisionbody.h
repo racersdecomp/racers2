@@ -26,14 +26,14 @@ public:
 	scOBox(); // 0x505300
 	scOBox(const Vector& p_centre, const Vector& p_half, const Matrix& p_axes); // PS2, unreferenced (no PC code)
 
-	void FUN_00505370(const Vector& p_dir, Vector* p_out) const; // support point: centre + sign-selected half-axes
+	void FindMin(const Vector& p_dir, Vector* p_out) const;        // support point: centre + sign-selected half-axes
 	void FindMax(const Vector& p_dir, Vector* p_out) const;        // the opposite corner
 	int Intersect(scSphere& p_sphere, int p_flag);        // box vs sphere (x, y, z, radius, radius^2): adds a contact
 	int Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float* p_depths) const; // box vs box SAT, 15 axes
 	int FindMinBoxOverlap(const scOBox& p_other, Vector& p_rel, Vector& p_axis, float& p_depth, int& p_index) const;
 	int Intersect(scOBox& p_other);              // box vs box: adds a contact
-	Vector* FUN_00506a30(Vector* p_out);                   // minimum corner of the axis-aligned bounds
-	Vector* FUN_00506b90(Vector* p_out);                   // maximum corner
+	Vector GetPmin() const;                                // minimum corner of the axis-aligned bounds
+	Vector GetPmax() const;                                // maximum corner
 	float FindCollisionDepth(const Vector& p_origin, const Vector& p_dir) const; // ray distance to the box faces (PS2 signature)
 	void BuildBoundingBox(cCollisionObject** p_a, int p_b, const Vector* p_c, const Vector* p_d); // bounds of a list of bodies (list, count, min, max)
 	void GetBoundingSphere(scSphere& p_sphere) const;      // centre, radius = |half extents|
@@ -44,9 +44,6 @@ public:
 	Vector m_centre;  // 0x00
 	Vector m_axis[3]; // 0x0c
 	Vector m_half;    // 0x30
-	int FindMin(const Vector&, Vector*) const; // PS2 (no PC body; return type assumed)
-	int GetPmax() const; // PS2 (no PC body; return type assumed)
-	int GetPmin() const; // PS2 (no PC body; return type assumed)
 };
 
 // Position and orientation (constructor at 0x4f50e0).
