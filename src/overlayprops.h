@@ -35,6 +35,14 @@ enum eOverlayCamera {
 	tOverlayCameraWorldView = 3
 };
 
+// sOverlayProps::m_mode values (PS2 OverlayFlags, an int: no PS2 enum). Behaviour names, UNSURE-NAME (op140):
+// Centred = the position is the centre of the rectangle (cOverlay::SetPosition / SetSize), Tiled = the overlay
+// manager draws the rectangle as tiles of m_tile (compared as the whole value). 0 = neither.
+enum eOverlayFlags {
+	tOverlayFlagCentred = 1,
+	tOverlayFlagTiled = 2
+};
+
 // Description of a sprite; also the quad passed to the renderer (PS2 sOverlayProps, size 0x54). PS2 has the
 // constructor out of line in Overlay.cpp (192 bytes): member constructors (Positions / ClipWindow sPoint loops,
 // Colour white, Texture), then Angle .. Layer zeroed, Positions[0] = Positions[1] = (0, 0), ClipWindow (0, 0) -

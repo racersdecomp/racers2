@@ -57,3 +57,4 @@ hud.cpp	enum	place == [23]	race place 2 / 3, a ranking, not a state (card item 3
 hud.cpp	enum	m_numberOfRacers == 2	racer count (card item 3)	son138
 hud.cpp	enum	number != 6	count-down step number (card item 3)	son138
 hud.cpp	desc	open	sHudDesc holds sInitCObject as a member m_head; hierarchy not applied (card note only)	son138
+overlay.cpp	desc	done	cOverlayManager takes the base sInitCObject* (PS2 cOverlayManager(sInitCObject*)); no own init struct; cOverlay / cTextString are not desc-built objects	op140

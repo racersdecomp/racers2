@@ -67,7 +67,7 @@ void cOverlay::SetPosition(const sVec2& p_pos)
 	m_desc.m_rect[0] = p_pos;
 	m_desc.m_rect[1] = p_pos;
 
-	if (m_desc.m_mode & 1) {
+	if (m_desc.m_mode & tOverlayFlagCentred) {
 		sVec2 half = size;
 		half *= 0.5f;
 		m_desc.m_rect[0] -= half;
@@ -89,7 +89,7 @@ void cOverlay::MovePosition(const sVec2& p_delta)
 void cOverlay::SetSize(const sVec2& p_size)
 {
 	if (p_size.m_x >= 0.0f) {
-		if (m_desc.m_mode & 1) {
+		if (m_desc.m_mode & tOverlayFlagCentred) {
 			float half = (p_size.m_x - (m_desc.m_rect[1].m_x - m_desc.m_rect[0].m_x)) * 0.5f;
 			m_desc.m_rect[0].m_x -= half;
 			m_desc.m_rect[1].m_x += half;
@@ -100,7 +100,7 @@ void cOverlay::SetSize(const sVec2& p_size)
 	}
 
 	if (p_size.m_y >= 0.0f) {
-		if (m_desc.m_mode & 1) {
+		if (m_desc.m_mode & tOverlayFlagCentred) {
 			float half = (p_size.m_y - (m_desc.m_rect[1].m_y - m_desc.m_rect[0].m_y)) * 0.5f;
 			m_desc.m_rect[0].m_y -= half;
 			m_desc.m_rect[1].m_y += half;
@@ -376,7 +376,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 
 			state.m_blends[0].m_textureIndex = sprite->m_desc.m_texture.m_page;
 
-			if (sprite->m_desc.m_mode != 2) {
+			if (sprite->m_desc.m_mode != tOverlayFlagTiled) {
 				cRenderer::Instance()->RenderOverlay(&sprite->m_desc, state);
 				continue;
 			}
@@ -881,10 +881,11 @@ void cTextString::Render(cTextureBlends& p_blends)
 					pen.m_x = width + pen.m_x;
 				}
 
-				// match-only INLINE-PAD x2 (window k = 2..6 measured, op140): the original has two more top-level inline
-				// sites after quad than this body (sOverlayProps ctor n >= 13 refuses cTextureRect's ctor as the original
-				// does); PS2 body read (ps2dis 0x22f210): no accessor read/call identifiable at any statement.
-				FUN_inline_PadSites(); FUN_inline_PadSites();
+				// The original has two more top-level inline sites after quad than this body: with them the sOverlayProps
+				// ctor sees n >= 13 and refuses cTextureRect's ctor (call 0x40b840) as the original does (--inltrace,
+				// share -3; n = 11 -> 3 = inlined). Any two sites after quad do (top or here); PS2 body read (ps2dis
+				// 0x22f210): no accessor read/call identifiable at any statement.
+				FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x2 (window k 2..6 measured, inltrace, op140)
 				if (quad.IsInClipWindow()) {
 					p_blends.m_blends[0].m_textureIndex = (short) quad.m_texture.m_page;
 					cRenderer::Instance()->RenderOverlay(&quad, p_blends);
