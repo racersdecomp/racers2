@@ -63,6 +63,9 @@ public:
 class cPauseDetector : public cPauseModeDetector {
 public:
 	cPauseDetector(sObjectDesc* p_desc) : cPauseModeDetector(p_desc) {}
+	// No destructor declared: PS2 has an out-of-line ~cLegoPauseDetector, but PC vtable slot 0 is 0x4534e0 (the shared
+	// scalar deleting destructor, no vptr store); an explicit empty ~cPauseDetector() stores the vptr and stops folding
+	// (vftable 100 -> 95, son106).
 
 	virtual int UpdateObject(float p_dt); // VTable0x18: 0x40b4e0
 };

@@ -112,6 +112,7 @@ struct sPlayerName {
 	sPlayerName();                          // 0x40aef0: fill with eight '-'
 	sPlayerName(const char* p_name);        // 0x40af10: widen p_name into this
 	sPlayerName(const wchar_t* p_name);     // 0x40af30
+	int operator==(const sPlayerName& p_other) const; // PS2 (dead there, no PC body; return type assumed) UNSURE-SIG
 
 	wchar_t m_chars[10]; // 0x00 (PS2 String)
 };

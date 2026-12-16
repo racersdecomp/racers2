@@ -593,3 +593,9 @@ void cWeaponNemesis::Render()
 		}
 	}
 }
+
+// FUNCTION: LEGORACERS2 0x48e020 FOLDED
+void cWeaponNemesis::ActivateWeapon(cLegoRacer* p_a)
+{
+	cWeapon::ActivateWeapon(p_a);
+}
