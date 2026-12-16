@@ -14,18 +14,6 @@
 // GLOBAL: LEGORACERS2 0x53ec84
 char g_menuWidthText[] = " 99";
 
-// The colour of the selected row.
-
-union sMenuColor {
-	unsigned int m_all;
-	struct {
-		unsigned char m_b;
-		unsigned char m_g;
-		unsigned char m_r;
-		unsigned char m_a;
-	};
-};
-
 // Distance between two rows.
 // GLOBAL: LEGORACERS2 0x52fb2c
 const float g_menuRowStep = 0.025f;
@@ -57,7 +45,7 @@ void cLeagueTracks::Begin(int p_a, const sVec2& p_pos, int p_b)
 	m_id = p_a;
 	m_wrap = p_b;
 	m_selected = -1;
-	m_pos = *(sPoint2*) &p_pos;
+	m_pos = p_pos;
 	int i;
 	sTextStringProps desc;
 	desc.m_font = m_font;
@@ -78,20 +66,20 @@ void cLeagueTracks::Begin(int p_a, const sVec2& p_pos, int p_b)
 		m_values[i] = g_overlayManager.GetTextString(desc, -1);
 	}
 	float halfName = m_unk0xb4 * 0.5f;
-	sPoint2 left = *(sPoint2*) &p_pos;
+	sPoint2 left = p_pos;
 	left.m_x = left.m_x - halfName;
 	sPoint2 right = left;
 	right.m_x = m_unk0xb0 * 0.5f + right.m_x;
 	for (i = 0; i < 10; i++) {
-		m_labels[i]->SetPosition(*((sVec2*) &left), -1);
-		m_values[i]->SetPosition(*((sVec2*) &right), -1);
+		m_labels[i]->SetPosition(left, -1);
+		m_values[i]->SetPosition(right, -1);
 		left.m_y = g_menuRowStep + left.m_y;
 		right.m_y = left.m_y;
 	}
 	SetTrackStrings();
 	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_cursor;
 	if (cursor && cursor->m_enabled) {
-		cursor->GetCursorPosition(*((sVec2*) &m_mouse));
+		cursor->GetCursorPosition(m_mouse);
 		GetMouseActiveOption(m_hover, cursor);
 	}
 	FindMenuItemBounds();
@@ -141,7 +129,7 @@ int cLeagueTracks::Update(int& p_out, const sMenuInput& p_input)
 		pressed = 0;
 		cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_cursor;
 		if (cursor && cursor->m_enabled) {
-			if (*(unsigned char*) &cursor->m_pressed & 1) {
+			if (cursor->m_pressed & 1) {
 				pressed = 1;
 			}
 			GetMouseActiveOption(m_hover, cursor);
@@ -149,7 +137,7 @@ int cLeagueTracks::Update(int& p_out, const sMenuInput& p_input)
 				cursor->SetCursorActive(1);
 			}
 			sPoint2 pos;
-			cursor->GetCursorPosition(*((sVec2*) &pos));
+			cursor->GetCursorPosition(pos);
 			if (AbsBits(m_mouse.m_x - pos.m_x) > 0.0001f || AbsBits(m_mouse.m_y - pos.m_y) > 0.0001f) {
 				if (m_hover != -1) {
 					sel = m_hover;
@@ -272,9 +260,9 @@ void cLeagueTracks::SetTrackStrings()
 		}
 		label->SetScale(g_menuTextScale);
 		value->SetScale(g_menuTextScale);
-		label->SetPosition(*((sVec2*) &left), -1);
+		label->SetPosition(left, -1);
 		left.m_y = g_menuRowStep + left.m_y;
-		value->SetPosition(*((sVec2*) &right), -1);
+		value->SetPosition(right, -1);
 		right.m_y = left.m_y;
 		HighlightString(i, i == selected);
 	}
@@ -285,24 +273,24 @@ void cLeagueTracks::HighlightString(int p_row, int p_selected)
 {
 	cTextString* label = m_labels[p_row];
 	cTextString* value = m_values[p_row];
-	sMenuColor color;
+	cBGRA color;
 	int pulse = 0;
 	if (p_selected) {
-		color.m_all = *(unsigned int*) &NiceRedColour;
+		color = cBGRA(NiceRedColour.m_value);
 		pulse = 1;
 	}
 	else if (p_row >= gpRaceData->m_numLeagueRaces) {
-		sMenuColor grey;
-		grey.m_b = 0xff;
-		grey.m_a = 0xc8;
-		grey.m_r = grey.m_g = grey.m_b;
+		cBGRA grey;
+		grey.m_blue = 0xff;
+		grey.m_alpha = 0xc8;
+		grey.m_red = grey.m_green = grey.m_blue;
 		color = grey;
 	}
 	else {
-		color.m_all = 0xffffffff;
+		color = cBGRA(0xffffffff);
 	}
-	label->SetColour(*(const cBGRA*) &color.m_all);
-	value->SetColour(*(const cBGRA*) &color.m_all);
+	label->SetColour(color);
+	value->SetColour(color);
 	if (pulse) {
 		label->m_desc.m_flags |= 0x40;
 		value->m_desc.m_flags |= 0x40;
@@ -330,13 +318,13 @@ void cLeagueTracks::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 // FUNCTION: LEGORACERS2 0x417350
 void cLeagueTracks::FindMenuItemBounds()
 {
-	*(sVec2*) &m_boundsMin = sVec2(1.0f, 1.0f);
-	*(sVec2*) &m_boundsMax = sVec2(0.0f, 0.0f);
+	m_boundsMin = sVec2(1.0f, 1.0f);
+	m_boundsMax = sVec2(0.0f, 0.0f);
 	for (int i = 0; i < 10; i++) {
 		if (m_labels[i]->m_text[0] != 0) {
 			sPoint2 min;
 			sPoint2 max;
-			m_labels[i]->GetStringBounds(*((sVec2*) &min), *((sVec2*) &max));
+			m_labels[i]->GetStringBounds(min, max);
 			if (min.m_y < m_boundsMin.m_y) {
 				m_boundsMin.m_y = min.m_y;
 			}
@@ -369,14 +357,14 @@ void cLeagueTracks::SetNewPosition(const sVec2& p_pos)
 		return;
 	}
 	float halfValue = m_unk0xb4 * 0.5f;
-	m_pos = *(sPoint2*) &p_pos;
-	sPoint2 left = *(sPoint2*) &p_pos;
-	sPoint2 right = *(sPoint2*) &p_pos;
+	m_pos = p_pos;
+	sPoint2 left = p_pos;
+	sPoint2 right = p_pos;
 	left.m_x = left.m_x - halfValue;
 	right.m_x = m_unk0xb0 * 0.5f + right.m_x;
 	for (int i = 0; i < 10; i++) {
-		m_labels[i]->SetPosition(*((sVec2*) &left), -1);
-		m_values[i]->SetPosition(*((sVec2*) &right), -1);
+		m_labels[i]->SetPosition(left, -1);
+		m_values[i]->SetPosition(right, -1);
 		left.m_y = g_menuRowStep + left.m_y;
 		right.m_y = left.m_y;
 	}
