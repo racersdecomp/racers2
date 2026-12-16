@@ -184,4 +184,7 @@ slizerdisk.cpp	raw	&node->m_ySize = \*\(int\*\) &size	INHERENT: float copied as 
 minifigfactory.cpp	raw	\((Vector|Quaternion)&\) fig->m_unk0x	FALSE: derived-to-base reference upcast (sMiniFigVec3 / sMiniFigQuat), not a view (V4)	son198
 aitrack.cpp	raw	\(Vector&\) m_corners\[i\]	FALSE: derived-to-base reference upcast (sAIQuadCorner : Vector), not a view (V4)	son198
 aitrack.cpp	raw	\*\(Vector\*\) this = g_defaultPosition	FALSE: upcast of this to its own base (aitrack.h sAIQuadCorner) (V1)	son198
+unk5331f0.cpp	inherent	\*\(int\*\) &pos\.m_y = \*\(int\*\) &t;	float bit copy keeps t in memory; pos.m_y = t, pos.Set and sVec2(0,t) all give 84.2 (100 with the int copy); no source lever found (UNVERIFIED)	son197
+terrainrender.cpp	inherent	\*\(sColour4\*\) &wire	colour pun: one dword pushed as sColour4; a byte-wise local costs a frame slot (site comment)	son197
+terrainrender.cpp	inherent	\*\(int\*\) &params\.m_ambient = -1	colour pun: the four colour bytes stored as one dword	son197
 d3dbuffer.cpp	inherent	\*\(cTextureUV\*\) \(p_source\.m_cursor	source-buffer texture set i read through the vertex byte stride (cursor + i*8 + texCoordOffset), the form the original computes; was a (float*) view of the same address before the cTextureUV interface	op160
