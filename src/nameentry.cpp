@@ -323,13 +323,13 @@ void cNameEntry::DeleteNameChar()
 // FUNCTION: LEGORACERS2 0x424c80
 void cNameEntry::HighlightActiveChars(int p_on)
 {
-	unsigned int colour = 0xffffffff;
+	cBGRA colour(0xffffffffu);
 	if (p_on != 0) {
 		if ((~gTheGameManager.m_pMenuManager->m_activePlayers & 1) == 0) {
-			colour = NiceRedColour.m_value;
+			colour = cBGRA(NiceRedColour.m_value);
 		}
 		else {
-			colour = NiceBlueColour.m_value;
+			colour = cBGRA(NiceBlueColour.m_value);
 		}
 	}
 
@@ -339,27 +339,27 @@ void cNameEntry::HighlightActiveChars(int p_on)
 			sprite->SetAlpha((p_on != 0) ? 0xff : 0x7f);
 			return;
 		}
-		sprite->SetColour(*(const cBGRA*) &colour);
+		sprite->SetColour(colour);
 		return;
 	}
-	m_keys[m_row][m_col]->SetColour(*(const cBGRA*) &colour);
+	m_keys[m_row][m_col]->SetColour(colour);
 }
 
 // FUNCTION: LEGORACERS2 0x424d10
 void cNameEntry::HighlightUnderString(int p_on)
 {
-	unsigned int colour = 0xffffffff;
+	cBGRA colour(0xffffffffu);
 	if (p_on != 0) {
 		if ((~gTheGameManager.m_pMenuManager->m_activePlayers & 1) == 0) {
-			colour = NiceRedColour.m_value;
+			colour = cBGRA(NiceRedColour.m_value);
 		}
 		else {
-			colour = NiceBlueColour.m_value;
+			colour = cBGRA(NiceBlueColour.m_value);
 		}
 	}
 
 	if (m_len < 8) {
-		m_cursorText[m_len]->SetColour(*(const cBGRA*) &colour);
+		m_cursorText[m_len]->SetColour(colour);
 	}
 }
 
@@ -383,8 +383,8 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 		if (m_hoverRow != -1 && m_hoverCol != -1) {
 			cursor->SetCursorActive(1);
 		}
-		sPoint2 mouse;
-		cursor->GetCursorPosition(*((sVec2*) &mouse));
+		sVec2 mouse;
+		cursor->GetCursorPosition(mouse);
 		if (AbsBits(m_mouse.m_x - mouse.m_x) > 0.0001f || AbsBits(m_mouse.m_y - mouse.m_y) > 0.0001f || click != 0) {
 			if (m_hoverRow != -1 && m_hoverCol != -1) {
 				row = m_hoverRow;
@@ -789,8 +789,8 @@ void cNameEntry::FindMenuItemBounds()
 	m_menuItemTabBoundMin = sVec2(1.0f, 1.0f);
 	m_menuItemTabBoundMax = sVec2(0.0f, 0.0f);
 
-	sPoint2 lo;
-	sPoint2 hi;
+	sVec2 lo;
+	sVec2 hi;
 	for (int i = 0; i < 16; i++) {
 		cTextString* text;
 		if (i < 8) {
@@ -800,7 +800,7 @@ void cNameEntry::FindMenuItemBounds()
 			text = m_nameText[i - 8];
 		}
 		if (text->m_text[0] != 0) {
-			text->GetStringBounds(*((sVec2*) &lo), *((sVec2*) &hi));
+			text->GetStringBounds(lo, hi);
 			if (lo.m_x < m_boundsMin.m_x) {
 				m_boundsMin.m_x = lo.m_x;
 			}
@@ -819,7 +819,7 @@ void cNameEntry::FindMenuItemBounds()
 	for (int row = 0; row < 5; row++) {
 		for (int col = 0; col < 10; col++) {
 			if (m_keys[row][col]->m_text[0] != 0) {
-				m_keys[row][col]->GetStringBounds(*((sVec2*) &lo), *((sVec2*) &hi));
+				m_keys[row][col]->GetStringBounds(lo, hi);
 				if (lo.m_x < m_boundsMin.m_x) {
 					m_boundsMin.m_x = lo.m_x;
 				}
@@ -838,7 +838,7 @@ void cNameEntry::FindMenuItemBounds()
 
 	for (int k = 0; k < 3; k++) {
 		if (m_sprites[k] != 0) {
-			m_sprites[k]->GetOverlayBounds(*((sVec2*) &lo), *((sVec2*) &hi));
+			m_sprites[k]->GetOverlayBounds(lo, hi);
 			if (lo.m_x < m_boundsMin.m_x) {
 				m_boundsMin.m_x = lo.m_x;
 			}
