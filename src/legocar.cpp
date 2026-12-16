@@ -66,7 +66,7 @@ cRegisterLegoCar g_legoCarFactory = cRegisterLegoCar("cLegoCar");
 
 
 // FUNCTION: LEGORACERS2 0x4408a0
-cLegoCar::cLegoCar(sLegoCarDesc* p_desc)
+cLegoCar::cLegoCar(sInitLegoCar* p_desc)
 	: cCar(p_desc), m_unk0x1bc(p_desc->m_unk0x104), m_unk0x1d4(0), m_unk0x1f4(0), m_unk0x204(0),
 	  m_unk0x214(0), m_unk0x218(0), m_unk0x21c(0), m_unk0x25c(0), m_unk0x260(0), m_unk0x264(0),
 	  m_unk0x268(0), m_unk0x290(0), m_unk0x294(p_desc->m_unk0x108), m_unk0x29c(0), m_unk0x2c4(0),

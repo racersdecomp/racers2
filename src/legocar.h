@@ -16,9 +16,9 @@ class cPhysicsCollInfo;
 // Unit 0x440610 - 0x445bd0: cLegoCar (factory name "cLegoCar"), a cCar (car.h) with four wheel
 // objects and a sub-object; the static wheel model names; and the car shell manager.
 
-// Description of a cLegoCar: sCarDesc plus a parameter block pointer and an int.
+// Description of a cLegoCar (PS2 sInitLegoCar, D5 of initdesc_hierarchy_1215): sCarDesc plus the driver and an int.
 class cLegoRacer;
-struct sLegoCarDesc : public sCarDesc {
+struct sInitLegoCar : public sCarDesc {
 	cLegoRacer* m_unk0x104; // 0x104
 	int m_unk0x108;   // 0x108
 };
@@ -149,7 +149,7 @@ public:
 	static const float m_cMaxPitTimer; // PS2 cLegoCar::m_cMaxPitTimer (0x531598)
 	static const float m_cMaxPitHumVol; // PS2 cLegoCar::m_cMaxPitHumVol (0x53159c)
 	static const float m_MinCollisionVelThreshold; // PS2 cLegoCar::m_MinCollisionVelThreshold (0x5315a0)
-	cLegoCar(sLegoCarDesc* p_desc); // 0x4408a0, out of line
+	cLegoCar(sInitLegoCar* p_desc); // 0x4408a0, out of line
 	~cLegoCar(); // 0x440980, out of line (PS2 cLegoCar::~cLegoCar is global in Lego Car.cpp)
 
 	void InitialiseObject(); // slot 4: 0x4409a0
@@ -247,7 +247,7 @@ public:
 // FUNCTION: LEGORACERS2 0x440830
 inline cObject* cRegisterLegoCar::MakeGameObj(int p_unused, void* p_desc)
 {
-	sLegoCarDesc* desc = (sLegoCarDesc*) p_desc;
+	sInitLegoCar* desc = (sInitLegoCar*) p_desc;
 	*(Vector*) &((sGeneralMobileDesc*) desc)->m_unk0x60 = Vector(0.44036695f, 0.35294116f, 1.0666666f);
 	desc->m_unk0xf0.m_unk0xf8 = 0.5f;
 	return new cLegoCar(desc);
