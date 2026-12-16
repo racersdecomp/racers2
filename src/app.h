@@ -24,6 +24,7 @@ struct sDisplayMode {
 };
 
 class cApplication;
+class cModel;
 
 
 // VTABLE: LEGORACERS2 0x534a2c
@@ -99,7 +100,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void DisplayStringToWindow(const char* p_message) {}  // VTable0x88: 0x88: show a MyPrintf message
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
-	virtual void RegenerateCollisionData(int, int) {}               // VTable0x8c: 0x8c
+	virtual void RegenerateCollisionData(const char*, cModel*) {}               // VTable0x8c: 0x8c
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void RenderingOptions() {}                 // 0x90: settings dialog (PS2 name) (cLegoRacer2Application)
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
