@@ -1726,22 +1726,29 @@ void cDisplay::FUN_004db9c0()
 	}
 }
 
+// SetLoadingState modes, named from what each does (callers: gameflow.cpp / gamemgr.cpp). UNSURE-NAME
+enum eLoadingMode {
+	eLoadingRelease = 0, // frees the loading-time resources (FUN_004db9c0), marks them unloaded
+	eLoadingEnd = 1,     // marks the resources loaded again
+	eLoadingRebuild = 2  // recreates resources and vertex buffers, degrading the VRAM scheme until it fits
+};
+
 // FUNCTION: LEGORACERS2 0x4dbab0
 int cDisplay::SetLoadingState(int p_mode)
 {
 	int result = 1;
 	if (m_unk0xc7ed4 == 0) {
 		switch (p_mode) {
-		case 0:
+		case eLoadingRelease:
 			FUN_004db9c0();
 			m_unk0xc7ecc = 1;
 			m_unk0xc7ed0 = 0;
 			break;
-		case 1:
+		case eLoadingEnd:
 			m_unk0xc7ecc = 1;
 			m_unk0xc7ed0 = 1;
 			break;
-		case 2:
+		case eLoadingRebuild:
 			if (m_unk0xc7ed0 == 1) {
 				FUN_004db9c0();
 			}
