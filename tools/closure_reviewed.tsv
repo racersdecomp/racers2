@@ -179,6 +179,9 @@ mobilebody.cpp	raw	return \((Vector|Matrix|Quaternion)\*\) &m_	FALSE: only remov
 minifig.cpp	raw	cUnk0x5430f8\*\) &gLegoCollisionEffects	INHERENT for now: the original builds the object with cAtomPhysics vtable 0x531c3c, PS2 cLegoCollisionEffects has only a dtor; deriving the class drops 0x4515d0 100->88.89 and unpairs 0x451600	son195
 minifig.cpp	raw	\*\(float\*\) p_value	INHERENT: untyped void* message payload (cObject::ProcessMessage)	son195
 minifig.cpp	raw	sMiniFigColour\(const sMiniFigColour& p_other\)	INHERENT: 4-byte colour copied as one dword (match-only copy ctor, colour pack)	son195
+unk5331f0.cpp	inherent	\*\(int\*\) &pos\.m_y = \*\(int\*\) &t;	float bit copy keeps t in memory; pos.m_y = t, pos.Set and sVec2(0,t) all give 84.2 (100 with the int copy); no source lever found (UNVERIFIED)	son197
+terrainrender.cpp	inherent	\*\(sColour4\*\) &wire	colour pun: one dword pushed as sColour4; a byte-wise local costs a frame slot (site comment)	son197
+terrainrender.cpp	inherent	\*\(int\*\) &params\.m_ambient = -1	colour pun: the four colour bytes stored as one dword	son197
 d3dbuffer.cpp	inherent	\*\(cTextureUV\*\) \(p_source\.m_cursor	source-buffer texture set i read through the vertex byte stride (cursor + i*8 + texCoordOffset), the form the original computes; was a (float*) view of the same address before the cTextureUV interface	op160
 rageflame.cpp	inherent	\*\(unsigned int\*\) life	INHERENT: float sign-bit test / liveness OR on m_life (float member): the original works on the float's bit pattern; no member or type replaces it (V1, 3 hits)	sav14
 overlay.cpp	inherent	&p_id	INHERENT: the int parameter's stack slot doubles as the wide-string buffer (p_id zeroed, its address passed as the empty string, GetString writes the string pointer into the same slot). A separate local gets its own slot: 0x4b3b10 100 -> 66.67 (V1/V3, original 0x4b3b10)	sav14
