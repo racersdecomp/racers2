@@ -40,7 +40,7 @@ struct sTextBoxVoiceSet {
 struct sFeColour; // frontend.h
 
 // Speaker of a text box / NPC text. PS2 names the type; the enumerators are ours (UNSURE-NAME), from the name
-// strings of the speaker table g_textBoxSpeakers (entry 38 has an empty name and keeps its number).
+// strings of the speaker table g_textBoxSpeakers (entry 38 has an empty name string; named from its name text key NPC_NM_BERG "The Berg", op149).
 enum eNPCType {
 	tNPCTypeNone = -1,
 	tNPCTypeSparky = 0, tNPCTypeMrCunningham = 1, tNPCTypePippin = 2, tNPCTypeBaronRosso = 3, tNPCTypeJohnnyThunder = 4, tNPCTypeCassiopeia = 5,
@@ -49,7 +49,7 @@ enum eNPCType {
 	tNPCTypeLighthouseKeeper = 18, tNPCTypeJan = 19, tNPCTypeGillian = 20, tNPCTypeSuzie = 21, tNPCTypeSteve = 22, tNPCTypeGenericMale1 = 23,
 	tNPCTypeGenericMale2 = 24, tNPCTypeGenericMale3 = 25, tNPCTypeGenericFemale1 = 26, tNPCTypeGenericFemale2 = 27, tNPCTypeGenericFemale3 = 28, tNPCTypeCoastguard = 29,
 	tNPCTypeFisherman = 30, tNPCTypeSamSanister = 31, tNPCTypeSlyboots = 32, tNPCTypeAchu = 33, tNPCTypeTribesman1 = 34, tNPCTypeTribesman2 = 35,
-	tNPCTypeAlexisSanister = 36, tNPCTypeMike = 37, tNPCType38 = 38, tNPCTypeEskimo1 = 39, tNPCTypeEskimo2 = 40, tNPCTypeRoss = 41,
+	tNPCTypeAlexisSanister = 36, tNPCTypeMike = 37, tNPCTypeBerg = 38, tNPCTypeEskimo1 = 39, tNPCTypeEskimo2 = 40, tNPCTypeRoss = 41,
 	tNPCTypeCrystal = 42, tNPCTypeCosmo = 43, tNPCTypeScooter = 44, tNPCTypeArcticDoc = 45, tNPCTypeRigel = 46, tNPCTypeBB = 47,
 	tNPCTypeDoc = 48, tNPCTypeVega = 49, tNPCTypeAltair = 50, tNPCTypeScientist = 51, tNPCTypeAntares = 52, tNPCTypeRocketRacer = 53,
 	tNPCTypeLightor = 54, tNPCTypeWarrior = 55, tNPCTypeHalloween = 56, tNPCTypeXmas2 = 57, tNPCTypeBeigeRacer = 58, tNPCTypeXmas1 = 59,
