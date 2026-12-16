@@ -73,7 +73,7 @@ struct sD3DIndexBufferFlags {
 };
 
 // One Direct3D index buffer, 0x30 bytes: the PC platform index buffer (name ours, UNVERIFIED; PS2 analogue
-// cPS2PrimitiveBuffer). Evidence for the base: its inlined destructor in cDisplay::FUN_004ab470 stores 0x535538,
+// cPS2PrimitiveBuffer). Evidence for the base: its inlined destructor in g_display's teardown (0x4ab470) stores 0x535538,
 // runs its own release, then stores 0x53551c and runs cPrimitiveBuffer's release (0x4ab560's body).
 // VTABLE: LEGORACERS2 0x535538
 class cD3DPrimitiveBuffer : public cPrimitiveBuffer {

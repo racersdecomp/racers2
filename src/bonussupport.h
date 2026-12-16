@@ -20,7 +20,7 @@ typedef cAnimMaster cBonusLoops; // animmaster.h
 // bonuspeople.h declare the pointers through this name.
 typedef cWalkerSkeleton cBonusPerson;
 
-// Sound or speech playing object returned by FUN_0047f990.
+// Sound or speech playing object returned by cEventList::GetEventList (0x47f990).
 class cEventList;
 typedef cEventList cBonusSound; // (scripttrigger.h; g13's cutscene.h)
 
@@ -29,9 +29,9 @@ struct sBonusListener {
 	Vector m_unk0x10;      // 0x10
 };
 
-// FUN_0047e360 (unk5331f0.h) returns the marker singleton; its m_node (0x7c) is read as an sBonusListener.
+// cTriggerManager::Instance (0x47e360, unk5331f0.h) returns the marker singleton; its m_node (0x7c) is read as an sBonusListener.
 
-// FUN_0047f990 (startlights.h, returns void*) returns a cBonusSound.
+// cEventList::GetEventList (0x47f990, cutscene.h) returns a cBonusSound.
 
 // Per-player slot of the structure at 0x53e3c0, 0x344 bytes.
 

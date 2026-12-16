@@ -283,7 +283,7 @@ void cDisplay::FUN_004e1e60(int p_value)
 {
 	FUN_004e1fa0();
 
-	int texture = m_unk0x22cdc[p_value];
+	int texture = m_textureRedirection[p_value];
 	int* cache = (int*) m_stageTextures;
 	if (cache[0] != texture) {
 		cache[0] = texture;
@@ -428,7 +428,7 @@ int sRenderPass::FUN_004e2160(cTextureBlends* p_tex)
 			if (*slot != -1) {
 				cTextureBlend* entry = p_tex->FUN_inline_FindBlend(*slot);
 				unsigned int texcoord = (((int) entry->m_coordIndex & 0xfffffff0U) << 12) | ((int) entry->m_coordIndex & 0xf);
-				int texture = g_display.m_unk0x22cdc[entry->m_textureIndex];
+				int texture = g_display.m_textureRedirection[entry->m_textureIndex];
 				if (*cache != texture) {
 					*cache = texture;
 					g_display.m_device->SetTexture(stage, g_display.m_textures[texture].m_d3dTextures[1]);
@@ -1504,7 +1504,7 @@ int cDisplay::FUN_004e5f90(sMaterial* p_material, cRenderGroup* p_group, int p_f
 
 		for (i = 0; i < tex->m_numEffects; i++) {
 			if (tex->m_blends[i].m_textureIndex != -1) {
-				cTexture* texture = &m_textures[m_unk0x22cdc[tex->m_blends[i].m_textureIndex]];
+				cTexture* texture = &m_textures[m_textureRedirection[tex->m_blends[i].m_textureIndex]];
 				saved[i] = texture->m_d3dTextures[1];
 				if (saved[i] == 0) {
 					FUN_004d9160(texture);
@@ -1531,7 +1531,7 @@ int cDisplay::FUN_004e5f90(sMaterial* p_material, cRenderGroup* p_group, int p_f
 
 		for (i = tex->m_numEffects - 1; i >= 0; i--) {
 			if (tex->m_blends[i].m_textureIndex != -1 && saved[i] == 0) {
-				m_textures[m_unk0x22cdc[tex->m_blends[i].m_textureIndex]].ReleaseSystemCopy();
+				m_textures[m_textureRedirection[tex->m_blends[i].m_textureIndex]].ReleaseSystemCopy();
 			}
 		}
 

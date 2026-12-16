@@ -385,7 +385,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 						sTerrainTile** it;
 
 						if (m_unk0xc7ee8->Open(0, indexLimit, 1) == 1) {
-							BindTexture(m_unk0x22cdc[layerIds[batch[0]->m_layers[0]]]);
+							BindTexture(m_textureRedirection[layerIds[batch[0]->m_layers[0]]]);
 							char* data;
 							char* write;
 
@@ -421,7 +421,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 									for (k = 1; k < layerCount; k++) {
 										// The nibble shift of this layer, read by the asm shade loop.
 										shift = k * 4;
-										BindTexture(m_unk0x22cdc[layerIds[batch[0]->m_layers[k]]]);
+										BindTexture(m_textureRedirection[layerIds[batch[0]->m_layers[k]]]);
 
 										if (m_unk0xc7ee0->Lock(0, vertexCount * 0x24, (BYTE**) &data, 0x800) == 0) {
 											write = data;
@@ -463,7 +463,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 
 									for (k = 1; k < layerCount; k++) {
 										shift = k * 4;
-										BindTexture(m_unk0x22cdc[layerIds[batch[0]->m_layers[k]]]);
+										BindTexture(m_textureRedirection[layerIds[batch[0]->m_layers[k]]]);
 
 										if (m_unk0xc7ee4->Lock(0, vertexCount * 0x1c, (BYTE**) &data, 0x800) == 0) {
 											char* vertex = data;
@@ -863,7 +863,7 @@ static inline void TerrainLocal(cTerrain2* p_terrain, Vector& p_v)
 
 // Builds a triangle list of the terrain cells under the bounding box of p_count points into the vertex
 // and index buffers of p_group, and returns in p_out the point of the terrain below the box's centre.
-// Small helpers of VTable0xfc. The original has them as inline calls too: its cut inside
+// Small helpers of GetTerrainGeometry. The original has them as inline calls too: its cut inside
 // TerrainLocal (first -= inlined, second called) needs about 30 more inline call sites after the
 // points loop than the same code written out (inlprobe; ibud4/ibud5 IBUD-SITE-WINDOW).
 // Appends one index to a triangle list.

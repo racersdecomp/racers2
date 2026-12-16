@@ -19,7 +19,7 @@
 
 // Unit 0x489a10 - 0x48b490: the shockwave weapon. The 2 pi initialiser is 0x489a10/0x489a20; every
 // global initialiser below has its own jmp thunk (0x489a30, 0x489a50, ...). 0x48a150 - 0x48a1d0 are
-// the atexit destructors of the statics in FUN_00489b60. 0x4038d0 / 0x403920 (the empty slots of
+// the atexit destructors of the statics in cWeaponShockwave::InitialiseObject. 0x4038d0 / 0x403920 (the empty slots of
 // the effect vtables) are folded and not annotated.
 
 // The shared 0x100-entry sine table the ring uses (lazily filled by InitSineTable), defined by

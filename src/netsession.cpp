@@ -8,7 +8,7 @@
 // 0x4b13e0 (jmp thunk) / 0x4b13f0: compiler-generated dynamic initialiser of this unit's copy of
 // DOUBLE_PI (0x653b48), from maths.h. Not annotated. 0x4b1400 (thunk) / 0x4b1410: dynamic initialiser
 // of g_network (inline cNetwork constructor). 0x4b1d80 / 0x4b1d90 / 0x4b1da0: empty destructors of the
-// function-local statics of FUN_004b19f0, registered with atexit.
+// function-local statics of EnumerateServiceProviders, registered with atexit.
 #include "network.h"
 
 #include "asmmem.h"
@@ -52,11 +52,11 @@ cNetwork g_network;
 // GLOBAL: LEGORACERS2 0x549fbc
 cControllerSync* gpNetworkManager = (cControllerSync*) &g_network;
 
-// Address components DirectPlay needs for each service provider (function statics of FUN_004b19f0).
+// Address components DirectPlay needs for each service provider (function statics of EnumerateServiceProviders).
 struct sNetParamsTcp {
 	sNetParamsTcp()
 		// STRING: LEGORACERS2 0x54a080
-		: m_port(L"port", 2) {}
+		: m_port(L"port", tNetAddrParamNumber) {}
 	~sNetParamsTcp() {}
 
 	sNetAddrParam m_port;
@@ -64,8 +64,10 @@ struct sNetParamsTcp {
 
 struct sNetParamsSerial {
 	sNetParamsSerial()
-		: m_device(L"device", 3), m_baud(L"baud", 2), m_flowControl(L"flowcontrol", 1), m_parity(L"parity", 1),
-		  m_stopBits(L"stopbits", 1)
+		: m_device(L"device", tNetAddrParamDevice), m_baud(L"baud", tNetAddrParamNumber),
+		  m_flowControl(L"flowcontrol", tNetAddrParamString),
+		  m_parity(L"parity", tNetAddrParamString),
+		  m_stopBits(L"stopbits", tNetAddrParamString)
 	{
 	}
 	~sNetParamsSerial() {}
@@ -79,12 +81,13 @@ struct sNetParamsSerial {
 
 struct sNetParamsModem {
 	sNetParamsModem()
-		: m_device(L"device", 3), m_baud(L"baud", 2), m_flowControl(L"flowcontrol", 1),
+		: m_device(L"device", tNetAddrParamDevice), m_baud(L"baud", tNetAddrParamNumber),
+		  m_flowControl(L"flowcontrol", tNetAddrParamString),
 		  // STRING: LEGORACERS2 0x54a03c
-		  m_parity(L"parity", 1),
-		  m_stopBits(L"stopbits", 1),
+		  m_parity(L"parity", tNetAddrParamString),
+		  m_stopBits(L"stopbits", tNetAddrParamString),
 		  // STRING: LEGORACERS2 0x54a010
-		  m_phoneNumber(L"phonenumber", 1)
+		  m_phoneNumber(L"phonenumber", tNetAddrParamString)
 	{
 	}
 	~sNetParamsModem() {}
@@ -98,46 +101,46 @@ struct sNetParamsModem {
 };
 
 // FUNCTION: LEGORACERS2 0x4b14e0
-void cNetwork::FUN_004b14e0(tNetPlayerGone p_callback)
+void cNetwork::SetDeadPlayerCallback(tNetPlayerGone p_callback)
 {
 	m_playerGone = p_callback;
 }
 
 // FUNCTION: LEGORACERS2 0x4b14f0
-void cNetwork::FUN_004b14f0(int p_value)
+void cNetwork::ServerIsReady(int p_value)
 {
-	m_gameFlag = p_value;
+	m_serverReady = p_value;
 }
 
 // FUNCTION: LEGORACERS2 0x4b1500
-int cNetwork::FUN_004b1500()
+int cNetwork::IsServerReady()
 {
-	return m_gameFlag;
+	return m_serverReady;
 }
 
 // FUNCTION: LEGORACERS2 0x4b1510
-int cNetwork::FUN_004b1510()
+int cNetwork::GetConnectionStatus()
 {
 	return m_state;
 }
 
 // FUNCTION: LEGORACERS2 0x4b1520
-int cNetwork::FUN_004b1520()
+int cNetwork::AreWeBroadcastingControlData()
 {
-	return m_enabled;
+	return m_broadcasting;
 }
 
 // FUNCTION: LEGORACERS2 0x4b1530
-void cNetwork::FUN_004b1530(int p_value)
+void cNetwork::SetBroadcastingControlData(int p_value)
 {
 	m_waitPlayer = 0;
-	m_enabled = p_value;
+	m_broadcasting = p_value;
 }
 
 // Allocates the tables, creates the DirectPlay peer and lobby objects and enumerates the service
 // providers.
 // FUNCTION: LEGORACERS2 0x4b1550
-int cNetwork::FUN_004b1550(sNetInit* p_init, void(__cdecl* p_callback)(int*, int, int))
+int cNetwork::Initialise(sNetInit* p_init, void(__cdecl* p_callback)(int*, int, int))
 {
 	DPNHANDLE connection = 0;
 	cMemorySystem* memManager;
@@ -176,11 +179,11 @@ int cNetwork::FUN_004b1550(sNetInit* p_init, void(__cdecl* p_callback)(int*, int
 	m_lobbied = connection != 0;
 	m_handles.Clear();
 	m_waitPlayer = 0;
-	return FUN_004b19f0();
+	return EnumerateServiceProviders();
 }
 
 // FUNCTION: LEGORACERS2 0x4b1700
-void cNetwork::FUN_004b1700()
+void cNetwork::Shutdown()
 {
 	cMemorySystem* memManager;
 
@@ -194,14 +197,14 @@ void cNetwork::FUN_004b1700()
 		m_queue.Shutdown();
 		m_sends.Shutdown(m_peer);
 		m_pool.Shutdown();
-		FUN_004b2340();
-		if (m_addrB != 0) {
-			m_addrB->Release();
-			m_addrB = 0;
+		CloseSession();
+		if (m_deviceAddress != 0) {
+			m_deviceAddress->Release();
+			m_deviceAddress = 0;
 		}
-		if (m_addrA != 0) {
-			m_addrA->Release();
-			m_addrA = 0;
+		if (m_hostAddress != 0) {
+			m_hostAddress->Release();
+			m_hostAddress = 0;
 		}
 		m_peer->Release();
 		m_peer = 0;
@@ -231,7 +234,7 @@ void cNetwork::FUN_004b1700()
 
 // Claims the next free player slot; 0 when the table is full.
 // FUNCTION: LEGORACERS2 0x4b17e0
-sNetPlayer* cNetwork::FUN_004b17e0()
+sNetPlayer* cNetwork::AddPlayer()
 {
 	if (m_numPlayers >= m_maxPlayers) {
 		return 0;
@@ -241,7 +244,7 @@ sNetPlayer* cNetwork::FUN_004b17e0()
 
 // Finds the player with DirectPlay id p_dpnid.
 // FUNCTION: LEGORACERS2 0x4b1810
-sNetPlayer* cNetwork::FUN_004b1810(int p_dpnid)
+sNetPlayer* cNetwork::FindPlayer(int p_dpnid)
 {
 	int i = 0;
 
@@ -258,7 +261,7 @@ sNetPlayer* cNetwork::FUN_004b1810(int p_dpnid)
 
 // Removes the player with DirectPlay id p_dpnid, telling the game how far its input got.
 // FUNCTION: LEGORACERS2 0x4b1850
-void cNetwork::FUN_004b1850(int p_dpnid)
+void cNetwork::RemovePlayer(int p_dpnid)
 {
 	sNetPlayer* player;
 	int i = 0;
@@ -292,7 +295,7 @@ found:
 
 // Claims the next free session slot; 0 when the table is full.
 // FUNCTION: LEGORACERS2 0x4b1910
-sNetSession* cNetwork::FUN_004b1910()
+sNetSession* cNetwork::AddSession()
 {
 	if (m_numSessions >= m_maxSessions) {
 		return 0;
@@ -304,7 +307,7 @@ sNetSession* cNetwork::FUN_004b1910()
 
 // Removes a session from the list, releasing its addresses.
 // FUNCTION: LEGORACERS2 0x4b1960
-void cNetwork::FUN_004b1960(sNetSession* p_session)
+void cNetwork::RemoveSession(sNetSession* p_session)
 {
 	for (int i = 0; i < m_numSessions; i++) {
 		if (&m_sessions[i] == p_session) {
@@ -326,7 +329,7 @@ void cNetwork::FUN_004b1960(sNetSession* p_session)
 // Enumerates the DirectPlay service providers into m_providers and attaches the address
 // components each kind needs.
 // FUNCTION: LEGORACERS2 0x4b19f0
-int cNetwork::FUN_004b19f0()
+int cNetwork::EnumerateServiceProviders()
 {
 	DWORD size = 0;
 	DWORD count = 0;
@@ -360,25 +363,25 @@ int cNetwork::FUN_004b19f0()
 
 			if (memcmp(&info->guid, &CLSID_DP8SP_TCPIP, sizeof(GUID)) == 0) {
 				static sNetParamsTcp s_tcp;
-				provider->m_type = 0;
+				provider->m_type = tNetProviderTcpIp;
 				provider->m_numParams = 1;
 				provider->m_params = &s_tcp.m_port;
 			} else if (memcmp(&info->guid, &CLSID_DP8SP_IPX, sizeof(GUID)) == 0) {
-				provider->m_type = 1;
+				provider->m_type = tNetProviderIpx;
 				provider->m_numParams = 0;
 				provider->m_params = 0;
 			} else if (memcmp(&info->guid, &CLSID_DP8SP_SERIAL, sizeof(GUID)) == 0) {
 				static sNetParamsSerial s_serial;
-				provider->m_type = 2;
+				provider->m_type = tNetProviderSerial;
 				provider->m_numParams = 5;
 				provider->m_params = &s_serial.m_device;
 			} else if (memcmp(&info->guid, &CLSID_DP8SP_MODEM, sizeof(GUID)) == 0) {
 				static sNetParamsModem s_modem;
-				provider->m_type = 3;
+				provider->m_type = tNetProviderModem;
 				provider->m_numParams = 6;
 				provider->m_params = &s_modem.m_device;
 			} else {
-				provider->m_type = 4;
+				provider->m_type = tNetProviderOther;
 				provider->m_numParams = 0;
 				provider->m_params = 0;
 			}
@@ -395,38 +398,28 @@ int cNetwork::FUN_004b19f0()
 
 // Enumerates the network devices (adapters) of a service provider into m_devices.
 // FUNCTION: LEGORACERS2 0x4b1db0
-int cNetwork::FUN_004b1db0(int p_provider)
+int cNetwork::EnumerateDevices(int p_provider)
 {
-	DWORD size = m_maxDevices << 5;
+	DWORD size = m_maxDevices * sizeof(DPN_SERVICE_PROVIDER_INFO);
 	DWORD count;
-	void* buffer;
-	char* dst;
-	char* src;
-	int offset;
+	DPN_SERVICE_PROVIDER_INFO* buffer;
+	GUID* dst;
+	GUID* src;
 	int i;
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	buffer = mm->GetMemoryHigh(size, "Temporary network devices");
-	if (m_peer->EnumServiceProviders(&m_providers[p_provider].m_guid, NULL, (DPN_SERVICE_PROVIDER_INFO*) buffer, &size,
-									 &count, 0) != 0) {
+	buffer = (DPN_SERVICE_PROVIDER_INFO*) mm->GetMemoryHigh(size, "Temporary network devices");
+	if (m_peer->EnumServiceProviders(&m_providers[p_provider].m_guid, NULL, buffer, &size, &count, 0) != 0) {
 		cMemorySystem::GetMemorySys()->FreeMemory(buffer);
 		return 0;
 	}
 
-	i = 0;
 	m_numDevices = count;
-	if (0 < (int) count) {
-		offset = 0;
-		p_provider = (int) buffer + 0x14;
-		do {
-			src = (char*) p_provider - 0x10;
-			dst = (char*) m_devices + offset;
-			COPY_VARS(dst, src, 0x10, copyGuid);
-			WideCharToMultiByte(0, 0, *(LPCWSTR*) p_provider, -1, (char*) m_devices + offset + 0x10, 0x7f, NULL, NULL);
-			i++;
-			offset += sizeof(sNetDevice);
-			p_provider += sizeof(DPN_SERVICE_PROVIDER_INFO);
-		} while (i < m_numDevices);
+	for (i = 0; i < m_numDevices; i++) {
+		src = &buffer[i].guid;
+		dst = &m_devices[i].m_guid;
+		COPY_VARS(dst, src, 0x10, copyGuid);
+		WideCharToMultiByte(0, 0, buffer[i].pwszName, -1, m_devices[i].m_name, 0x7f, NULL, NULL);
 	}
 
 	cMemorySystem::GetMemorySys()->FreeMemory(buffer);
@@ -435,24 +428,24 @@ int cNetwork::FUN_004b1db0(int p_provider)
 
 // Starts enumerating sessions on the selected provider (results arrive as messages).
 // FUNCTION: LEGORACERS2 0x4b1ee0
-void cNetwork::FUN_004b1ee0()
+void cNetwork::EnumerateSessions()
 {
 	DPN_APPLICATION_DESC desc;
 	void* zeroDst;
 
-	FUN_004b1f80();
+	CancelSessionEnumeration();
 	zeroDst = &desc;
 	ZERO_ASM(0x48, zeroA);
 	desc.dwSize = sizeof(DPN_APPLICATION_DESC);
 	desc.guidApplication = g_appGuid;
 	m_enumCounter++;
 	m_numSessions = 0;
-	m_peer->EnumHosts(&desc, m_addrA, m_addrB, NULL, 0, -1, 0, -1, (void*) m_enumCounter, &m_enumHandle, 0);
+	m_peer->EnumHosts(&desc, m_hostAddress, m_deviceAddress, NULL, 0, -1, 0, -1, (void*) m_enumCounter, &m_enumHandle, 0);
 }
 
 // Stops the session enumeration.
 // FUNCTION: LEGORACERS2 0x4b1f80
-void cNetwork::FUN_004b1f80()
+void cNetwork::CancelSessionEnumeration()
 {
 	if (m_enumHandle != 0) {
 		m_peer->CancelAsyncOperation(m_enumHandle, DPNCANCEL_ENUM);
@@ -462,7 +455,7 @@ void cNetwork::FUN_004b1f80()
 
 // Selects a service provider and validates the connection settings for it.
 // FUNCTION: LEGORACERS2 0x4b1fa0
-int cNetwork::FUN_004b1fa0(int p_provider, int p_count, char** p_values)
+int cNetwork::SelectServiceProvider(int p_provider, int p_count, char** p_values)
 {
 	char text[0x104];
 	int value;
@@ -473,16 +466,16 @@ int cNetwork::FUN_004b1fa0(int p_provider, int p_count, char** p_values)
 	m_selectedProvider = p_provider;
 	sNetProvider* provider = &m_providers[p_provider];
 
-	if (CoCreateInstance(CLSID_DirectPlay8Address, NULL, CLSCTX_INPROC_SERVER, IID_IDirectPlay8Address, (LPVOID*) &m_addrA) != 0) {
+	if (CoCreateInstance(CLSID_DirectPlay8Address, NULL, CLSCTX_INPROC_SERVER, IID_IDirectPlay8Address, (LPVOID*) &m_hostAddress) != 0) {
 		return 0;
 	}
-	if (CoCreateInstance(CLSID_DirectPlay8Address, NULL, CLSCTX_INPROC_SERVER, IID_IDirectPlay8Address, (LPVOID*) &m_addrB) != 0) {
+	if (CoCreateInstance(CLSID_DirectPlay8Address, NULL, CLSCTX_INPROC_SERVER, IID_IDirectPlay8Address, (LPVOID*) &m_deviceAddress) != 0) {
 		return 0;
 	}
-	if (m_addrA->SetSP(&provider->m_guid) != 0) {
+	if (m_hostAddress->SetSP(&provider->m_guid) != 0) {
 		return 0;
 	}
-	if (m_addrB->SetSP(&provider->m_guid) != 0) {
+	if (m_deviceAddress->SetSP(&provider->m_guid) != 0) {
 		return 0;
 	}
 	if (p_count != provider->m_numParams) {
@@ -492,13 +485,13 @@ int cNetwork::FUN_004b1fa0(int p_provider, int p_count, char** p_values)
 	int i;
 	for (i = 0; i < provider->m_numParams; i++) {
 		switch (provider->m_params[i].m_type) {
-		case 1:
+		case tNetAddrParamString:
 			strcpy(text, p_values[i]);
 			break;
-		case 2:
+		case tNetAddrParamNumber:
 			atol(p_values[i]);
 			break;
-		case 3:
+		case tNetAddrParamDevice:
 			value = atol(p_values[i]);
 			if (value >= m_numDevices) {
 				return 0;
@@ -514,7 +507,7 @@ int cNetwork::FUN_004b1fa0(int p_provider, int p_count, char** p_values)
 
 // Hosts a session called p_name on the selected provider.
 // FUNCTION: LEGORACERS2 0x4b2160
-int cNetwork::FUN_004b2160(const char* p_name)
+int cNetwork::CreateSession(const char* p_name)
 {
 	WCHAR playerName[24];
 	DPN_PLAYER_INFO info;
@@ -543,19 +536,19 @@ int cNetwork::FUN_004b2160(const char* p_name)
 	desc.dwMaxPlayers = m_maxPlayers;
 	MultiByteToWideChar(0, 0, p_name, -1, sessionName, 0x1ff);
 	desc.pwszSessionName = sessionName;
-	if (m_peer->Host(&desc, &m_addrB, 1, NULL, NULL, NULL, 0) != 0) {
+	if (m_peer->Host(&desc, &m_deviceAddress, 1, NULL, NULL, NULL, 0) != 0) {
 		return 0;
 	}
-	m_state = 2;
-	m_gameFlag = 0;
+	m_state = tSessionHosting;
+	m_serverReady = 0;
 	return 1;
 }
 
 // Joins the p_session'th enumerated session.
 // FUNCTION: LEGORACERS2 0x4b22c0
-int cNetwork::FUN_004b22c0(int p_session)
+int cNetwork::ConnectToSession(int p_session)
 {
-	FUN_004b1f80();
+	CancelSessionEnumeration();
 	if (m_selectedProvider == -1) {
 		return 0;
 	}
@@ -569,27 +562,27 @@ int cNetwork::FUN_004b22c0(int p_session)
 	if (result != DPNSUCCESS_PENDING) {
 		return 0;
 	}
-	m_state = 1;
+	m_state = tSessionJoining;
 	return 1;
 }
 
 // Leaves the session.
 // FUNCTION: LEGORACERS2 0x4b2340
-int cNetwork::FUN_004b2340()
+int cNetwork::CloseSession()
 {
-	m_state = 0;
+	m_state = tSessionNone;
 	if (m_peer->Close(0) != 0) {
 		return 0;
 	}
-	m_gameFlag = 0;
+	m_serverReady = 0;
 	return 1;
 }
 
 // Terminates the session for everybody (host), then re-initialises the peer.
 // FUNCTION: LEGORACERS2 0x4b2370
-int cNetwork::FUN_004b2370()
+int cNetwork::CloseServer()
 {
-	m_state = 0;
+	m_state = tSessionNone;
 	if (m_peer->TerminateSession(NULL, 0, 0) != 0) {
 		return 0;
 	}
@@ -599,12 +592,12 @@ int cNetwork::FUN_004b2370()
 	if (m_peer->Initialize(NULL, NetMessageHandler, 0) != 0) {
 		return 0;
 	}
-	m_gameFlag = 0;
+	m_serverReady = 0;
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4b23e0
-int cNetwork::FUN_004b23e0()
+int cNetwork::CloseClient()
 {
 	if (m_peer->Close(0) != 0) {
 		return 0;
@@ -615,7 +608,7 @@ int cNetwork::FUN_004b23e0()
 // Service routine, called every frame: handles the queued DirectPlay messages and sends the
 // pending state.
 // FUNCTION: LEGORACERS2 0x4b2410
-int cNetwork::FUN_004b2410()
+int cNetwork::Update()
 {
 	sNetEvent* event;
 
@@ -631,7 +624,7 @@ int cNetwork::FUN_004b2410()
 
 // Copies the device names (0x80 bytes each).
 // FUNCTION: LEGORACERS2 0x4b2470
-int cNetwork::FUN_004b2470(char* p_names, int* p_count)
+int cNetwork::GetDevices(char* p_names, int* p_count)
 {
 	int count = m_numDevices;
 	if (m_numDevices >= *p_count) {
@@ -647,7 +640,7 @@ int cNetwork::FUN_004b2470(char* p_names, int* p_count)
 
 // Copies the provider names and types.
 // FUNCTION: LEGORACERS2 0x4b24f0
-int cNetwork::FUN_004b24f0(sNetProviderInfo* p_out, int* p_count)
+int cNetwork::GetServiceProviders(sNetProviderInfo* p_out, int* p_count)
 {
 	int count = m_numProviders;
 	if (m_numProviders >= *p_count) {
@@ -665,7 +658,7 @@ int cNetwork::FUN_004b24f0(sNetProviderInfo* p_out, int* p_count)
 // Copies the session list (names, max players, current players); the message handler updates it
 // from another thread, hence the lock.
 // FUNCTION: LEGORACERS2 0x4b2580
-int cNetwork::FUN_004b2580(sNetSessionInfo* p_out, int* p_count)
+int cNetwork::GetSessions(sNetSessionInfo* p_out, int* p_count)
 {
 	while (m_listLock == 1) {
 	}
@@ -693,7 +686,7 @@ int cNetwork::FUN_004b2580(sNetSessionInfo* p_out, int* p_count)
 
 // DirectPlay id of the player with game player id p_id.
 // FUNCTION: LEGORACERS2 0x4b2670
-int cNetwork::FUN_004b2670(int p_id)
+int cNetwork::GetPlayerDPNID(int p_id)
 {
 	int i = 0;
 
@@ -710,7 +703,7 @@ int cNetwork::FUN_004b2670(int p_id)
 
 // DirectPlay id of the host player.
 // FUNCTION: LEGORACERS2 0x4b26b0
-int cNetwork::FUN_004b26b0()
+int cNetwork::GetHostDPNID()
 {
 	int i = 0;
 
@@ -727,7 +720,7 @@ int cNetwork::FUN_004b26b0()
 
 // The local player's entry (the one with DirectPlay id m_localDpnid).
 // FUNCTION: LEGORACERS2 0x4b26f0
-sNetPlayer* cNetwork::FUN_004b26f0()
+sNetPlayer* cNetwork::GetLocalPlayer()
 {
 	int i = 0;
 
@@ -744,9 +737,9 @@ sNetPlayer* cNetwork::FUN_004b26f0()
 
 // Sets the local player's name.
 // FUNCTION: LEGORACERS2 0x4b2730
-void cNetwork::FUN_004b2730(char* p_name)
+void cNetwork::SetPlayerInfo(char* p_name)
 {
-	sNetPlayer* player = FUN_004b26f0();
+	sNetPlayer* player = GetLocalPlayer();
 
 	if ((player != 0) && (p_name != 0)) {
 		if (strlen(p_name) > 0x1f) {
@@ -758,7 +751,7 @@ void cNetwork::FUN_004b2730(char* p_name)
 
 // Sets the game player id of the player with DirectPlay id p_dpnid.
 // FUNCTION: LEGORACERS2 0x4b2790
-void cNetwork::FUN_004b2790(int p_dpnid, int p_id)
+void cNetwork::SetPlayerGameID(int p_dpnid, int p_id)
 {
 	for (int i = 0; i < m_numPlayers; i++) {
 		if (m_players[i].m_dpnid == p_dpnid) {
@@ -769,9 +762,9 @@ void cNetwork::FUN_004b2790(int p_dpnid, int p_id)
 
 // Local player's game player id.
 // FUNCTION: LEGORACERS2 0x4b27d0
-int cNetwork::FUN_004b27d0()
+int cNetwork::GetLocalPlayerGameID()
 {
-	sNetPlayer* player = FUN_004b26f0();
+	sNetPlayer* player = GetLocalPlayer();
 
 	if (player != 0) {
 		return player->m_playerId;
@@ -781,14 +774,14 @@ int cNetwork::FUN_004b27d0()
 
 // Local player's DirectPlay id.
 // FUNCTION: LEGORACERS2 0x4b27e0
-int cNetwork::FUN_004b27e0()
+int cNetwork::GetLocalDPNID()
 {
 	return m_localDpnid;
 }
 
 // Host's game player id.
 // FUNCTION: LEGORACERS2 0x4b27f0
-int cNetwork::FUN_004b27f0()
+int cNetwork::GetHostPlayerGameID()
 {
 	int i = 0;
 
@@ -805,7 +798,7 @@ int cNetwork::FUN_004b27f0()
 
 // Copies out the game player ids of all players.
 // FUNCTION: LEGORACERS2 0x4b2830
-void cNetwork::FUN_004b2830(int* p_ids, int* p_count)
+void cNetwork::GetActiveGameIDs(int* p_ids, int* p_count)
 {
 	*p_count = m_numPlayers;
 	for (int i = 0; i < m_numPlayers; i++) {
@@ -815,12 +808,12 @@ void cNetwork::FUN_004b2830(int* p_ids, int* p_count)
 
 // Attaches a controller record to the player with game id p_id; the record is remote unless it is the local player's.
 // FUNCTION: LEGORACERS2 0x4b2870
-void cNetwork::FUN_004b2870(int p_id, cController* p_record)
+void cNetwork::RegisterController(int p_id, cController* p_record)
 {
 	for (int i = 0; i < m_numPlayers; i++) {
 			if (m_players[i].m_playerId == p_id) {
 				m_players[i].m_record = p_record;
-				if (p_id != FUN_004b27d0()) {
+				if (p_id != GetLocalPlayerGameID()) {
 					p_record->m_isRemote = 1;
 				} else {
 					p_record->m_isRemote = 0;
@@ -831,7 +824,7 @@ void cNetwork::FUN_004b2870(int p_id, cController* p_record)
 
 // Send queue statistics for the host connection.
 // FUNCTION: LEGORACERS2 0x4b28e0
-sNetStats* cNetwork::FUN_004b28e0(sNetStats* p_out)
+sNetStats* cNetwork::GetStatistics(sNetStats* p_out)
 {
 	DWORD messages = 0;
 	DWORD bytes = 0;

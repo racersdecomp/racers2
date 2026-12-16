@@ -24,7 +24,7 @@ class cSoundVoice;
 
 // Unit 0x426d40 - 0x42af50: the object that runs the game's top level flow (front end screens,
 // loading and saving the game, track / race hand-over). Created on the stack of the main function
-// (0x4262.. region, via 0x426f20). Its state field at 0x58 selects what FUN_00427a00 (the per frame
+// (0x4262.. region, via 0x426f20). Its state field at 0x58 selects what cSecondaryManager::UpdateObject (the per frame
 // update) does: 0 start up, 1 wait for the disc, 2 front end menus, 3 / 4 / 5 save game load /
 // save / settings, 6 and 7 car builder / race set-up screens, 8 restart, 9 idle. Neither the
 // class name nor the screens' real names are known; "cGameFlow" is a guess.

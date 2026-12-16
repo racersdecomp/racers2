@@ -19,12 +19,12 @@
 // The unit starts with the maths.h 2 pi initialiser (0x4bd5d0/0x4bd5e0, DOUBLE_PI at 0x67a3cc).
 
 // FUNCTION: LEGORACERS2 0x4bd5f0
-void cRenderGroupCache::Initialise(int p_tableSize, int p_capacity, int p_shift, int p_unk0x10)
+void cRenderGroupCache::Initialise(int p_tableSize, int p_capacity, int p_shift, int p_selfFlushing)
 {
 	m_capacity = p_capacity;
 	m_tableSize = p_tableSize;
 	m_shift = p_shift;
-	m_unk0x10 = p_unk0x10;
+	m_selfFlushing = p_selfFlushing;
 	m_entries = new sRenderGroupEntry[p_capacity];
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();

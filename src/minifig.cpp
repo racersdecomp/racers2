@@ -290,12 +290,12 @@ int cLegoMiniFig::UpdateObject(float p_time)
 	m_unk0x68->m_fadeValue = speed;
 	m_unk0x64->m_fadeValue = speed;
 	cRenderObject* model = m_unk0x68->m_pRenderObject;
-	model->m_materialIndex = (short) m_unk0x188;
+	model->m_materialIndex = (short) m_forcedMaterial;
 	model->FUN_0043ff70();
-	m_unk0x68->m_pRenderObject->SetForcedTexture(m_unk0x180);
+	m_unk0x68->m_pRenderObject->SetForcedTexture(m_forcedTexture);
 	m_unk0x68->m_pRenderObject->m_flags |= 0x20;
 	cRenderObject* instance = m_unk0x64->m_pRenderObject;
-	int id = (short) m_unk0x188;
+	int id = (short) m_forcedMaterial;
 	instance->m_materialIndex = id;
 	if (id == -1 && instance->m_textureBlend.m_effect == -1) {
 		instance->m_flags &= ~0x10;
@@ -304,7 +304,7 @@ int cLegoMiniFig::UpdateObject(float p_time)
 		instance->m_flags |= 0x10;
 	}
 
-	m_unk0x64->m_pRenderObject->SetForcedTexture(m_unk0x180);
+	m_unk0x64->m_pRenderObject->SetForcedTexture(m_forcedTexture);
 	m_unk0x64->m_pRenderObject->m_flags |= 0x20;
 	UpdateShield();
 	if (active != 0) {
@@ -1097,25 +1097,25 @@ void cLegoMiniFig::ShutdownFootsteps()
 // FUNCTION: LEGORACERS2 0x451250
 void cLegoMiniFig::TriggerShield(const cTextureBlend* p_shield)
 {
-	m_unk0x180 = *p_shield;
+	m_forcedTexture = *p_shield;
 }
 
 // FUNCTION: LEGORACERS2 0x451270
 void cLegoMiniFig::FUN_00451270(int p_a)
 {
-	m_unk0x188 = p_a;
+	m_forcedMaterial = p_a;
 }
 
 // FUNCTION: LEGORACERS2 0x451280
 void cLegoMiniFig::ResetForcedTexture()
 {
-	m_unk0x180.m_effect = -1;
+	m_forcedTexture.m_effect = -1;
 }
 
 // FUNCTION: LEGORACERS2 0x451290
 void cLegoMiniFig::ResetForcedMaterial()
 {
-	m_unk0x188 = -1;
+	m_forcedMaterial = -1;
 }
 
 struct sShCol {

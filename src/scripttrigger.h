@@ -11,7 +11,7 @@ class cEventList;
 // m_name2) and shows the singleton's marker light above the cutscene's actor. Names of the members
 // are guesses.
 
-// The cutscene unit 0x47ee30 - 0x480360 (cEventList, FUN_0047f820, FUN_0047f910).
+// The cutscene unit 0x47ee30 - 0x480360 (cEventList, cEventList::Create / Destroy).
 
 // Something with a vtable whose slot 5 returns a position (the body at +0x58 of the player's
 // +0x1e8 object, and the cAtomPhysics of an object).

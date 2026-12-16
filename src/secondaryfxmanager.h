@@ -13,7 +13,7 @@ struct sInitSecondaryEffectsManager : public sInitCObject {
 	sInitSecondaryEffectsManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };
 
-// Unit 0x478f10 - 0x479040: the "SecondaryFX Manager" object (FUN_00407250 creates it under that
+// Unit 0x478f10 - 0x479040: the "SecondaryFX Manager" object (cGameManager::InitialiseObject creates it under that
 // name). The class name follows the object name.
 // SIZE 0x5c
 // VTABLE: LEGORACERS2 0x533024

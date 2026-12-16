@@ -1658,7 +1658,7 @@ int cDisplay::CreateNormalMap(const char* p_name, cTGABitmap* p_image)
 // FUNCTION: LEGORACERS2 0x4db900
 void cDisplay::SetupTextureRedirection(int p_index, int p_value)
 {
-	m_unk0x22cdc[p_index] = p_value;
+	m_textureRedirection[p_index] = p_value;
 }
 
 // FUNCTION: LEGORACERS2 0x4db920

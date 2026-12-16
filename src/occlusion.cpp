@@ -176,7 +176,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 
 		Matrix matrix;
 		// UNSURE-REF (op41): the original reads the identity test through the pointer it passed to
-		// FUN_004a4d30 (`fld [edi+0xc]` with edi = &m_rot); a this-relative read gives `[esi+0x40]`.
+		// Matrix::operator=(const Quaternion&) (`fld [edi+0xc]` with edi = &m_rot); a this-relative read gives `[esi+0x40]`.
 		const Quaternion& rot = m_rot;
 		matrix = rot;
 		m_matrix.Transpose(matrix);

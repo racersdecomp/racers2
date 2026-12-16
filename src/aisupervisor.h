@@ -89,7 +89,7 @@ struct sAIReplayEntry {
 };
 
 // Replay recorder: records 18000 positions, 0x10 bytes each (a position and a packed rotation)
-// and plays them back. Created by FUN_004487b0 (0x46538 bytes).
+// and plays them back. Created by cLegoRacer::CreateARacer (0x4487b0; 0x46538 bytes).
 // SIZE 0x46538
 class cRacerGhostCar {
 public:
@@ -359,7 +359,7 @@ public:
 	int HasAIReachedTarget();
 };
 
-// Concrete AI object classes made by FUN_004487b0 (0x4472c0 is unk447190.h cLegoNormalRacer; the other two are
+// Concrete AI object classes made by cLegoRacer::CreateARacer (0x4487b0) (0x4472c0 is unk447190.h cLegoNormalRacer; the other two are
 // cluster ci-ui's (g12 / g22) AI classes: placeholders of the right size).
 // The big stompy mech racer (unit 0x445bd0, mech.cpp / mech.h): the AI object of the "BIG STOMPY MECH RACER" (vtable 0x53175c).
 // SIZE 0x228 (0x445ef0)
