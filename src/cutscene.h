@@ -15,9 +15,9 @@ class cSoundVoice;
 class cLegoRacer;
 class cSpline;
 class cGeneralMobile;
-class cEvent;
+class cScriptedEvent;
 class cScriptActor;
-class cEventObject; // event.h: position 0x58, rotation 0x64
+class cFoyerStartPos; // foyer.h: script position marker (event.h)
 class cSplineLinker;
 
 // Four ints cleared from the last to the first (0xa2c - 0xa38 of cEventList).
@@ -153,7 +153,7 @@ public:
 
 	void FUN_00479030(); // empty on PC (eventlist.cpp; folded into the shared ret 0x479030; no PS2 call)
 
-	void __NewEvent(cEvent* p_event); // add an event
+	void __NewEvent(cScriptedEvent* p_event); // add an event
 	void Build();                       // Build
 	int FUN_0047cee0();                 // read a token, true unless it is "$end"
 	cObject* GetObject(int p_flag);  // read a token, find the object of that name
@@ -190,7 +190,7 @@ public:
 	int m_actorCount;                 // 0x70
 	sCutsceneSlot m_sounds[8];        // 0x74
 	int m_soundCount;                 // 0x5b4
-	cEvent* m_events[0x100];  // 0x5b8
+	cScriptedEvent* m_events[0x100];  // 0x5b8
 	int m_numEvents;                  // 0x9b8
 	int m_nextEvent;                  // 0x9bc
 	float m_endTime;                  // 0x9c0
@@ -198,11 +198,11 @@ public:
 	int m_unk0x9c8;                   // 0x9c8
 	int m_unk0x9cc;                   // 0x9cc
 	int m_unk0x9d0;                   // 0x9d0
-	cEventObject* m_unk0x9d4;         // 0x9d4
-	Vector m_unk0x9d8;                // 0x9d8
-	cEventObject* m_unk0x9e4;         // 0x9e4
-	int m_unk0x9e8;                   // 0x9e8
-	int m_unk0x9ec;                   // 0x9ec
+	cFoyerStartPos* m_carPosition;    // 0x9d4 UNSURE-NAME: "$carposition" marker
+	Vector m_carDirection;            // 0x9d8 UNSURE-NAME: z axis of the marker's rotation
+	cFoyerStartPos* m_figPosition;    // 0x9e4 UNSURE-NAME: "$figposition" marker
+	int m_hasCarPosition;             // 0x9e8 UNSURE-NAME
+	int m_hasFigPosition;             // 0x9ec UNSURE-NAME
 	int m_unk0x9f0;                   // 0x9f0
 	Vector m_unk0x9f4;                 // 0x9f4
 	Quaternion m_unk0xa00;                 // 0xa00

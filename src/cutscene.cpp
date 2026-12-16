@@ -6,6 +6,7 @@
 #include "unk554470.h"
 #include "unk5544a8.h"
 #include "event.h"
+#include "foyer.h"
 #include "animmaster.h"
 #include "foyerhotspot.h"
 #include "unk5331f0.h"
@@ -86,7 +87,7 @@ int cEventList::m_bAnyScriptActive = 0;
 // FUNCTION: LEGORACERS2 0x47efa0
 cEventList::cEventList(sFileName& p_name)
 	: cObject(tGeneralM2, &g_cutSceneInit, 0), m_state(tEventListStateInactive), m_validTriggerObject(0), m_actorCount(0), m_soundCount(0),
-	  m_numEvents(0), m_endTime(0), m_unk0x9c8(1), m_unk0x9cc(1), m_unk0x9e8(0), m_unk0x9ec(0), m_unk0x9f0(0),
+	  m_numEvents(0), m_endTime(0), m_unk0x9c8(1), m_unk0x9cc(1), m_hasCarPosition(0), m_hasFigPosition(0), m_unk0x9f0(0),
 	  m_unk0xa2c(), m_name(p_name), m_unk0xac0("noname"), m_unk0xad8(0), m_unk0xadc(0)
 {
 }
@@ -216,17 +217,17 @@ int cEventList::ProcessStateActive(float p_time)
 				m_unk0xa00 = *rot;
 			}
 
-			m_unk0x60->SetPosition(m_unk0x9d4->m_pos, 0);
-			m_unk0x60->SetOrientation(m_unk0x9d4->m_rot, 0);
+			m_unk0x60->SetPosition(m_carPosition->m_pos, 0);
+			m_unk0x60->SetOrientation(m_carPosition->m_rot, 0);
 			m_unk0x60->FreezePlayer(1);
-			if (m_unk0x9ec != 0) {
+			if (m_hasFigPosition != 0) {
 				if (m_unk0x64 != tRacerModeOnFoot) {
 					((cLegoNormalRacer*) m_unk0x60)->SetModeStanding();
 				}
 
 				cGeneralMobile* node = m_unk0x60->GetCurrentMobile();
-				node->SetPos(m_unk0x9e4->m_pos);
-				node->SetRot(m_unk0x9e4->m_rot);
+				node->SetPos(m_figPosition->m_pos);
+				node->SetRot(m_figPosition->m_rot);
 				node->GetControl().SetPhysicsSleep(1);
 			}
 
@@ -282,7 +283,7 @@ int cEventList::ProcessStateSparkyMenu(float p_time)
 void cEventList::FlushPositionEvents()
 {
 	while (m_nextEvent < m_numEvents) {
-		cEvent* event = m_events[m_nextEvent];
+		cScriptedEvent* event = m_events[m_nextEvent];
 		if (event->m_type == tEventActorPosition) {
 			event->Execute();
 		}
@@ -296,7 +297,7 @@ void cEventList::ExecutePendingEvents()
 {
 	if (m_time <= m_endTime) {
 		while (m_nextEvent < m_numEvents) {
-			cEvent* event = m_events[m_nextEvent];
+			cScriptedEvent* event = m_events[m_nextEvent];
 			if (event->m_time > m_time) {
 				break;
 			}
@@ -320,7 +321,7 @@ void cEventList::ExecutePendingEvents()
 	}
 	else {
 		while (m_nextEvent < m_numEvents) {
-			cEvent* event = m_events[m_nextEvent];
+			cScriptedEvent* event = m_events[m_nextEvent];
 			m_nextEvent++;
 			event->Execute();
 		}
@@ -424,7 +425,7 @@ void cEventList::Activate(cLegoRacer* p_target, int p_a)
 		cCinematicDirector* state = cCinematicDirector::Instance();
 		int viewport = gpRaceData->m_racerData[m_unk0x60->m_unk0x58].m_camera;
 		m_unk0x5c = state->GetViewportState(viewport);
-		if (m_unk0x9e8 != 0) {
+		if (m_hasCarPosition != 0) {
 			gTheGameManager.m_pHUDManager->SetHUDArrowEnabled(p_target, 0);
 			float startTime;
 			if (p_a != 0) {
@@ -470,7 +471,7 @@ void cEventList::DeActivate()
 	}
 
 	SetSpeed(1.0f);
-	if (m_unk0x9e8 != 0) {
+	if (m_hasCarPosition != 0) {
 		m_unk0x60->SetIgnoreControllerInputs(0);
 		m_unk0x60->StopPlayerMoving(0);
 		m_unk0x60->FreezePlayer(0);
@@ -479,7 +480,7 @@ void cEventList::DeActivate()
 			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(2, 0);
 		}
 
-		if (m_unk0x9ec != 0) {
+		if (m_hasFigPosition != 0) {
 			m_unk0x60->GetCurrentMobile()->GetControl().SetPhysicsSleep(0);
 			if (m_unk0x64 != tRacerModeOnFoot) {
 				((cLegoNormalRacer*) m_unk0x60)->SetModeDriving();
@@ -708,9 +709,9 @@ void cEventList::PushEvents(float p_after, float p_delta)
 	if (i != -1) {
 		int j = i;
 		if (i < m_numEvents) {
-			cEvent** event = &m_events[i];
+			cScriptedEvent** event = &m_events[i];
 			do {
-				cEvent* entry = *event;
+				cScriptedEvent* entry = *event;
 				j++;
 				event++;
 				float time = entry->m_time;
@@ -722,15 +723,15 @@ void cEventList::PushEvents(float p_after, float p_delta)
 	m_endTime = p_delta + m_endTime;
 }
 
-// The event time is written through cEvent's setter: the vtable load for Stretch stays below the store
+// The event time is written through cScriptedEvent's setter: the vtable load for Stretch stays below the store
 // (REF-1; a direct member store lets c2 hoist it above).
 // FUNCTION: LEGORACERS2 0x480270
 void cEventList::StretchEvents(float p_from, float p_to, float p_new)
 {
 	int i = FindEventWithTime(p_from);
 	if (i != -1) {
-		cEvent* event = m_events[i];
-		cEvent** slot = &m_events[i];
+		cScriptedEvent* event = m_events[i];
+		cScriptedEvent** slot = &m_events[i];
 		float scale = (p_new - p_from) / (p_to - p_from);
 		float time = event->m_time;
 		while (time < p_to) {

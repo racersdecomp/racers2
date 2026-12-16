@@ -8,7 +8,7 @@
 // Static initialisers: 0x4d6290/0x4d62a0 (2 pi, from maths.h), 0x4d69d0/0x4d69e0 (the factory).
 
 // FUNCTION: LEGORACERS2 0x4d62b0
-cSplineSkeleton::cSplineSkeleton(sSplineSkeletonDesc* p_desc)
+cSplineSkeleton::cSplineSkeleton(sInitSplineSkeleton* p_desc)
 	: cObject(tGeneralM2, p_desc, 0), m_spline(0), m_target(0), m_speed(0.0f), m_drift(0.0f, 0.0f, 0.0f),
 	  m_offsetX(p_desc->m_offsetX), m_offsetY(p_desc->m_offsetY), m_startPercent(p_desc->m_startPercent),
 	  m_runSpeed(p_desc->m_runSpeed), m_unk0xbc(0)
@@ -21,7 +21,7 @@ cSplineSkeleton::cSplineSkeleton(sSplineSkeletonDesc* p_desc)
 void cSplineSkeleton::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	sSplineSkeletonDesc* desc = (sSplineSkeletonDesc*) m_desc;
+	sInitSplineSkeleton* desc = (sInitSplineSkeleton*) m_desc;
 	m_name = desc->m_splineName;
 	m_targetName = desc->m_targetName;
 	m_target = 0;
@@ -185,7 +185,7 @@ cObjectFactory* g_unk0x54aca4 = &g_splineSkeletonFactory;
 // FUNCTION: LEGORACERS2 0x4d6a30
 int cRegisterSplineSkeleton::ConvertInitDataToNewFormat(void* p_aV, unsigned int& p_bV, int p_command, unsigned int p_dV)
 {
-	sSplineSkeletonDesc* desc = (sSplineSkeletonDesc*) p_aV;
+	sInitSplineSkeleton* desc = (sInitSplineSkeleton*) p_aV;
 	switch (p_command) {
 	case 2:
 		if (p_dV < 0x74) {

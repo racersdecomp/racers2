@@ -1837,3 +1837,5 @@ N1:e	cNetworkControl::m_unk0x2a90	m_leagueWorldIDs
 N1:e	cNetworkControl::m_unk0x2ab8	m_leagueTrackIDs
 N1:e	cNetworkControl::m_unk0x2ae0	m_leagueNumLaps
 N1:e	cNetworkControl::m_unk0x2b08	m_randomSeed
+N1:b	cEvent	cScriptedEvent
+N1:b	sSplineSkeletonDesc	sInitSplineSkeleton

@@ -18,7 +18,7 @@ class cEventList;
 
 // FUN_inline_Abs (absolute value through the sign bit): model.h.
 
-// cEvent and the sInit*Event descriptions are the event unit's (event.h).
+// cScriptedEvent and the sInit*Event descriptions are the event unit's (event.h).
 
 // Keyword tables of the script reader (eventkeywords.cpp). The enumerator names come from the keyword strings of
 // the tables (UNSURE-NAME: ours). ValueForKey / GetValue take the table selector, the others are the values.
