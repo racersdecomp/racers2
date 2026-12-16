@@ -36,9 +36,10 @@ struct sUnk0x4fc580Contact {
 	unsigned char m_flags; // 0x48
 };
 
-// A body in the impulse code: inverse mass (?) at 0x08, a matrix at 0x0c, restitution (?) at 0x10
+// PS2 cPhysicsCollInfo (the CollisionCallBack argument). A body in the impulse code: inverse mass (?) at 0x08, a matrix at 0x0c, restitution (?) at 0x10
 // and two result vectors.
-struct sUnk0x4fc050Body {
+class cPhysicsCollInfo {
+public:
 	int m_unk0x00;           // 0x00
 	int m_unk0x04;           // 0x04
 	float m_unk0x08;         // 0x08
@@ -56,8 +57,8 @@ struct sUnk0x4fc050Contact {
 	Vector m_unk0x3c;      // 0x3c
 };
 
-void FUN_004fc050(sUnk0x4fc050Body* p_body, sUnk0x4fc050Contact* p_contact);
-void FUN_004fc1f0(sUnk0x4fc050Body* p_a, sUnk0x4fc050Body* p_b, sUnk0x4fc050Contact* p_contact);
+void FUN_004fc050(cPhysicsCollInfo* p_body, sUnk0x4fc050Contact* p_contact);
+void FUN_004fc1f0(cPhysicsCollInfo* p_a, cPhysicsCollInfo* p_b, sUnk0x4fc050Contact* p_contact);
 float FUN_004fc4e0(float p_x);
 void FUN_004fc530(float p_a, float p_b, float* p_outA, float* p_outB);
 void FUN_004fc580(cUnk0x4fc580Body* p_a, cUnk0x4fc580Body* p_b, sUnk0x4fc580Contact* p_contact);

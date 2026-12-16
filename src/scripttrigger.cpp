@@ -5,6 +5,7 @@
 #include "scripttrigger.h"
 #include "cutscene.h"
 #include "event.h"
+#include "controller.h"
 #include "unk554470.h"
 #include "gameflow.h"
 
@@ -23,25 +24,14 @@ cScriptTrigger::cScriptTrigger(sScriptTriggerDesc* p_desc)
 	  m_name1(p_desc->m_name1), m_name2(p_desc->m_name2), m_active(0), m_state(tTriggerStateWaiting), m_unk0x178(p_desc->m_unk0x144),
 	  m_unk0x17c(0)
 {
-	sFlagBits* flags = (sFlagBits*) &GetControl();
-	unsigned int off = 0;
-	if (flags->m_bit3 != off) {
-		flags->m_bit3 = off;
-		if (!flags->m_bit3) {
-			GetControl().NoRenderInterp = 1;
-		}
-	}
-
+	GetControl().SetRenderSleep(0);
 	GetControl().SetPhysicsSleep(1);
 
 	if (m_radiusSq < 0.1f) {
 		m_unk0x178 = 0;
 	}
 
-	unsigned int on = m_unk0x178 == 0;
-	if (flags->m_bit2 != on) {
-		flags->m_bit2 = on;
-	}
+	GetControl().SetUpdateSleep(m_unk0x178 == 0);
 }
 
 // FUNCTION: LEGORACERS2 0x47e9d0
@@ -59,19 +49,8 @@ void cScriptTrigger::InitialiseObject()
 	cObject::InitialiseObject();
 	GetControl().SetPhysicsSleep(1);
 
-	sFlagBits* flags = (sFlagBits*) &GetControl();
-	unsigned int off = 0;
-	if (flags->m_bit3 != off) {
-		flags->m_bit3 = off;
-		if (!flags->m_bit3) {
-			GetControl().NoRenderInterp = 1;
-		}
-	}
-
-	unsigned int on = m_unk0x178 == 0;
-	if (flags->m_bit2 != on) {
-		flags->m_bit2 = on;
-	}
+	GetControl().SetRenderSleep(0);
+	GetControl().SetUpdateSleep(m_unk0x178 == 0);
 }
 
 // FUNCTION: LEGORACERS2 0x47ea80
@@ -114,12 +93,9 @@ int cScriptTrigger::UpdateObject(float p_dt)
 			m_unk0x17c = 0;
 			target = (cObject*) m_cutscene1->GetTriggerObject();
 			if (inside != 0 && target->IsVisible() != 0) {
-				unsigned char* bytes = (unsigned char*) &p_dt;
-				*(unsigned short*) (bytes + 2) = 0;
-				bytes[0] = 0;
-				bytes[1] = 0;
-				((cUnk0x54a330Ext*) gpControlInterface)->ReadController(player, &p_dt, 0, 1);
-				if (bytes[1] & 0x20) {
+				sRawInput input;
+				gpControlInterface->ReadController((cObject*) player, input, 0, 1);
+				if (input.m_buttons[1] & 0x20) {
 					Activate();
 					result = 1;
 				}
@@ -138,7 +114,7 @@ int cScriptTrigger::UpdateObject(float p_dt)
 
 			break;
 		case tTriggerStateCoolingDown:
-			m_timer = *(float*) &p_dt + m_timer;
+			m_timer = p_dt + m_timer;
 			if (m_timer > g_unk0x533258) {
 				m_state = tTriggerStateWaiting;
 			}
@@ -183,8 +159,8 @@ void cScriptTrigger::Render()
 {
 	if (m_unk0x17c != 0) {
 		cTriggerManager* marker = cTriggerManager::Instance();
-		sFlagBits* flags = (sFlagBits*) &marker->GetControl();
-		if ((flags->m_bit3 | flags->m_bit4) == 0) {
+		cObjectControl& flags = marker->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+		if ((flags.RenderSleep | flags.EditorSleepAll) == 0) {
 			cObject* object = (cObject*) m_cutscene1->GetTriggerObject();
 			Vector pos = *object->m_pPhysicsObject->GetPos();
 			pos.m_y = g_unk0x53325c + pos.m_y;

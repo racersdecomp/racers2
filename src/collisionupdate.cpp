@@ -130,7 +130,7 @@ void cObject::UpdateCollObjectPosition()
 		handle = unk->GetPhysicsGroup();
 	}
 
-	unk->m_body->Update(*(const Vector*) unk->GetPos(), *(const Matrix*) unk->GetMatrix(), handle);
+	unk->m_body->Update(*unk->GetPos(), *unk->GetMatrix(), handle);
 }
 
 // FUNCTION: LEGORACERS2 0x4e6aa0
@@ -143,7 +143,7 @@ void cObjectList::FUN_004e6aa0()
 	}
 }
 
-inline void SetBodyRecord(sUnk0x4fc050Body* p_r, Vector* p_lin, Vector* p_ang, float p_invMass, Matrix* p_inertia, float p_k)
+inline void SetBodyRecord(cPhysicsCollInfo* p_r, Vector* p_lin, Vector* p_ang, float p_invMass, Matrix* p_inertia, float p_k)
 {
 	p_r->m_unk0x00 = (int) p_lin;
 	p_r->m_unk0x04 = (int) p_ang;
@@ -233,9 +233,9 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 				a->CollisionEffectCallBack(c);
 				b->CollisionEffectCallBack(c);
 				if (c->m_unk0x48 == 1) {
-					sUnk0x4fc050Body bodyA;
-					sUnk0x4fc050Body bodyB;
-					sUnk0x4fc050Body bodyC;
+					cPhysicsCollInfo bodyA;
+					cPhysicsCollInfo bodyB;
+					cPhysicsCollInfo bodyC;
 					changed = 1;
 					SetBodyRecord(&bodyA, &a->m_p, &a->m_l, a->m_invMass, &a->m_invI, a->m_coR);
 					if (b->IsMobile(0)) {
@@ -243,8 +243,8 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 							FUN_004fc580((cUnk0x4fc580Body*) a, (cUnk0x4fc580Body*) b, (sUnk0x4fc580Contact*) c);
 							SetBodyRecord(&bodyB, &b->m_p, &b->m_l, b->m_invMass, &b->m_invI, b->m_coR);
 							FUN_004fc1f0(&bodyA, &bodyB, (sUnk0x4fc050Contact*) c);
-							a->CollisionCallBack((cCollisionInfo*) c, *(cPhysicsCollInfo*) &bodyA);
-							b->CollisionCallBack((cCollisionInfo*) c, *(cPhysicsCollInfo*) &bodyB);
+							a->CollisionCallBack((cCollisionInfo*) c, bodyA);
+							b->CollisionCallBack((cCollisionInfo*) c, bodyB);
 							b->m_p += bodyB.m_unk0x14;
 							b->m_l.m_x = bodyB.m_unk0x20.m_x + b->m_l.m_x;
 							b->m_l.m_y = bodyB.m_unk0x20.m_y + b->m_l.m_y;
@@ -255,8 +255,8 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 							FUN_004fc680((cUnk0x4fc580Body*) a, (sUnk0x4fc580Contact*) c);
 							SetBodyRecord(&bodyC, &b->m_p, &b->m_l, b->m_invMass, &b->m_invI, b->m_coR);
 							FUN_004fc1f0(&bodyA, &bodyC, (sUnk0x4fc050Contact*) c);
-							a->CollisionCallBack((cCollisionInfo*) c, *(cPhysicsCollInfo*) &bodyA);
-							b->CollisionCallBack((cCollisionInfo*) c, *(cPhysicsCollInfo*) &bodyC);
+							a->CollisionCallBack((cCollisionInfo*) c, bodyA);
+							b->CollisionCallBack((cCollisionInfo*) c, bodyC);
 						}
 					}
 					else {
@@ -264,7 +264,7 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 						float coR = b->m_coR;
 						bodyA.m_unk0x10 *= coR;
 						FUN_004fc050(&bodyA, (sUnk0x4fc050Contact*) c);
-						a->CollisionCallBack((cCollisionInfo*) c, *(cPhysicsCollInfo*) &bodyA);
+						a->CollisionCallBack((cCollisionInfo*) c, bodyA);
 					}
 
 					a->m_p.m_x = bodyA.m_unk0x14.m_x + a->m_p.m_x;

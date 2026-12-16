@@ -113,7 +113,7 @@ struct sMiniFigVec3 : public Vector {
 	}
 	sMiniFigVec3& operator=(const Vector& p_v)
 	{
-		*(Vector*) this = p_v;
+		Vector::operator=(p_v);
 		return *this;
 	}
 };
@@ -122,12 +122,12 @@ struct sMiniFigQuat : public Quaternion {
 	sMiniFigQuat()
 	{
 		Vector v = Vector(0.0f, 0.0f, 0.0f);
-		*(Vector*) this = v;
+		Vector::operator=(v);
 		m_w = 1.0f;
 	}
 	sMiniFigQuat& operator=(const Quaternion& p_q)
 	{
-		*(Quaternion*) this = p_q;
+		Quaternion::operator=(p_q);
 		return *this;
 	}
 };

@@ -46,15 +46,6 @@ public:
 
 // The object at 0x554484 (PlayStoryContinuationScript): startlights.h.
 
-// gpControlInterface seen with the method that reads the buttons.
-class cUnk0x54a330Ext {
-public:
-	void ReadController(cTriggerPlayer* p_player, void* p_out, int p_a, int p_b) // (controller.h)
-	{
-		((cControlInterface*) this)->ReadController((cObject*) p_player, *((sRawInput*) p_out), p_a, p_b);
-	}
-};
-
 // Description of a script trigger: the object description head, then the class-specific fields.
 // SIZE 0x148
 struct sScriptTriggerDesc : public sInitCObject { // 0x00 head = PS2 sInitCObject (op128)
