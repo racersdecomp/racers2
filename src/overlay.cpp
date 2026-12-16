@@ -757,6 +757,9 @@ void cTextString::GetStringBounds(sVec2& p_min, sVec2& p_max) const
 // down a line, '\r' back to the left edge, ' ' right by the space width; special glyphs (marker
 // positions) come from g_unk0x679b74. Scaling, the wave (0x20) and pulse (0x40) effects and the
 // fixed digit width (4) follow m_desc.m_flags.
+// match-only INLINE-PAD: stands in for a missing real inline (op140; see the call site in Render).
+static inline void FUN_inline_PadSites() {}
+
 // FUNCTION: LEGORACERS2 0x4b3fd0
 void cTextString::Render(cTextureBlends& p_blends)
 {
@@ -811,8 +814,9 @@ void cTextString::Render(cTextureBlends& p_blends)
 
 	quad.m_transparency = tAdditiveAlphaOptimised;
 
-	while (*text) {
-		wchar_t c = *text;
+	wchar_t*& textRef = text; // UNSURE-REF: reference local reproduces original order; author intent unverified (keeps quad.m_transparency = 7 above the first *text load; ng31, op140)
+	while (*textRef) {
+		wchar_t c = *textRef;
 		switch (c) {
 		case ' ':
 			pen.m_x = pen.m_x + spaceWidth;
@@ -862,7 +866,8 @@ void cTextString::Render(cTextureBlends& p_blends)
 				if (scaled) {
 					width = width * xScale;
 					quad.m_rect[1] -= quad.m_rect[0];
-					quad.m_rect[1] *= sVec2(xScale, yScale);
+					quad.m_rect[1].m_x *= xScale; // direct field stores: rect[1].x stays resident on the x87 stack (X20)
+					quad.m_rect[1].m_y *= yScale;
 					quad.m_rect[1] += quad.m_rect[0];
 				}
 
@@ -876,6 +881,10 @@ void cTextString::Render(cTextureBlends& p_blends)
 					pen.m_x = width + pen.m_x;
 				}
 
+				// match-only INLINE-PAD x2 (window k = 2..6 measured, op140): the original has two more top-level inline
+				// sites after quad than this body (sOverlayProps ctor n >= 13 refuses cTextureRect's ctor as the original
+				// does); PS2 body read (ps2dis 0x22f210): no accessor read/call identifiable at any statement.
+				FUN_inline_PadSites(); FUN_inline_PadSites();
 				if (quad.IsInClipWindow()) {
 					p_blends.m_blends[0].m_textureIndex = (short) quad.m_texture.m_page;
 					cRenderer::Instance()->RenderOverlay(&quad, p_blends);
