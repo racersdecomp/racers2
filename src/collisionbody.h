@@ -26,7 +26,7 @@ public:
 	scOBox(); // 0x505300
 	scOBox(const Vector& p_centre, const Vector& p_half, const Matrix& p_axes); // PS2, unreferenced (no PC code)
 
-	void FUN_00505370(float* p_dir, float* p_out);        // support point: centre + sign-selected half-axes
+	void FUN_00505370(const Vector& p_dir, Vector* p_out) const; // support point: centre + sign-selected half-axes
 	void FindMax(const Vector& p_dir, Vector* p_out) const;        // the opposite corner
 	int Intersect(scSphere& p_sphere, int p_flag);        // box vs sphere (x, y, z, radius, radius^2): adds a contact
 	int Overlap(const scOBox& p_other, Vector& p_rel, Vector* p_axes, float* p_depths) const; // box vs box SAT, 15 axes
