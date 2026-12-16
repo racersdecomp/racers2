@@ -48,23 +48,6 @@ public:
 	int m_flag[0x49];    // 0x248 set when the line has a "POS" token
 };
 
-// Statistics of a racer as the HUD reads them: a view of the racer's cLapTimer (laptimes.h;
-// cCheckPointObjectInfo::m_timer).
-struct sHudStats {
-	char m_unk0x00[0x5c]; // 0x00
-	float m_unk0x5c;      // 0x5c
-	float m_unk0x60;      // 0x60
-	float m_unk0x64;      // 0x64
-	float m_unk0x68;      // 0x68
-	float m_unk0x6c;      // 0x6c
-	char m_unk0x70[8];    // 0x70
-	int m_unk0x78;        // 0x78 number of lap times
-	float* m_unk0x7c;     // 0x7c lap times
-	char m_unk0x80[4];    // 0x80
-	int m_unk0x84;        // 0x84
-	float* m_unk0x88;     // 0x88
-};
-
 // The progress record of a racer is checkpoint.h's cCheckPointObjectInfo (the table is the
 // cCheckPointSupervisor at +0x64 of the Race Manager).
 struct cCheckPointObjectInfo;
@@ -82,32 +65,11 @@ inline float FUN_inline_Float(float p_f)
 	return p_f;
 }
 
-// Bit fields of cObject::m_flags used by the HUD.
-struct sHudObjectFlags {
-	unsigned int m_unk0 : 3;
-	unsigned int m_hidden : 1;   // 0x08
-	unsigned int m_unk4 : 21;
-	unsigned int m_changed : 1;  // 0x2000000 set when the object is shown again
-};
-
-// Shows or hides an object by bit 3 of its flags.
+// Shows or hides an object: its RenderSleep bit.
 inline void FUN_inline_SetHidden(cObject* p_object, int p_visible)
 {
-	sHudObjectFlags& flags = (sHudObjectFlags&) p_object->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
-	unsigned int hidden = p_visible == 0;
-	if (flags.m_hidden != hidden) {
-		flags.m_hidden = hidden;
-		if (flags.m_hidden == 0) {
-			flags.m_changed = 1;
-		}
-	}
+	p_object->GetControl().SetRenderSleep(p_visible == 0);
 }
-
-// Bit 3 of cRenderGroup::m_unk0x06.
-struct sHudMeshFlags {
-	unsigned short m_unk0 : 3;
-	unsigned short m_unk3 : 1;
-};
 
 // 3D arrow object ("%s CPArrow"), a cUnk0x5308d0 (generalmobile.h) with a particle / effect handle.
 // SIZE 0x194
@@ -183,8 +145,8 @@ public:
 	int CalcScreenPosOfObject(cObject* p_object, sVec2& p_screen, float& p_distance); // 0x432c30 (345 bytes): project an object to the screen
 	void UpdateGoldenBrick();               // 0x4321f0
 	void ClearHUD();               // 0x432d90
-	float CalcPulseTimeForWeapon(cLegoWeapon* p_weapon);  // 0x432260
-	float FUN_004322a0(cLegoWeapon* p_weapon);  // 0x4322a0
+	float CalcCountDownTimeForWeapon(cLegoWeapon* p_weapon);  // 0x432260
+	float CalcPulseTimeForWeapon(cLegoWeapon* p_weapon);  // 0x4322a0
 	int GetSTNDTHTextID(int p_a);         // 0x432e00
 
 	eHUDState m_hudState;        // 0x58 PS2 HudState
@@ -219,8 +181,6 @@ public:
 	cSoundVoice* m_pSFXPowerSpin;    // 0x1fc sound playing for this HUD
 	float m_screenProjectionScaleX;           // 0x200
 	float m_screenProjectionScaleY;           // 0x204
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void CalcCountDownTimeForWeapon(cLegoWeapon*); // PS2-DECL: cHUD::CalcCountDownTimeForWeapon(cLegoWeapon*)
 };
 
 

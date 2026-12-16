@@ -75,11 +75,36 @@ const float g_unk0x53075c = 3.83f;
 // GLOBAL: LEGORACERS2 0x53076c
 const float g_unk0x53076c = 0.3f;
 
+// UNSURE-NAME: values of cHUD::m_arrowMode (int in the PS2 layout): where the 3D arrow is or is flying to.
+enum eHUDArrowMode {
+	tHUDArrowAtCar = 0,
+	tHUDArrowToTarget = 1,
+	tHUDArrowAtTarget = 2,
+	tHUDArrowToCar = 3
+};
+
+// UNSURE-NAME: values of cHUD::m_weaponMode (int in the PS2 layout): the state of the weapon display.
+enum eHUDWeaponMode {
+	tHUDWeaponIdle = -1,
+	tHUDWeaponCycling = 0,
+	tHUDWeaponSelected = 1,
+	tHUDWeaponCountDown = 2,
+	tHUDWeaponFlash = 3
+};
+
+// UNSURE-NAME: what the racer's weapon is doing, as the weapon display sees it.
+enum eHUDWeaponStatus {
+	tHUDWeaponStatusNone = -1,
+	tHUDWeaponStatusSelecting = 0,
+	tHUDWeaponStatusReady = 1,
+	tHUDWeaponStatusFired = 2
+};
+
 // FUNCTION: LEGORACERS2 0x42dfa0
 cHUD::cHUD(sObjectDesc* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_hudState(HUDStateInactive), m_timer(0), m_manager(*(cHUDManager**) &p_desc->m_placement),
-	  m_pRacer(0), m_pCPObjectInfo(0), m_pCamera(0), pCPArrow(0), m_arrowTimer(0), m_arrowMode(0), m_arrowCPIndex(0),
-	  m_rageValue(0), m_weaponTimer(0), m_weaponCountDownTimer(0), m_weaponTimerCount(0), m_pSFXPowerSpin(0), m_weaponMode(-1)
+	: cObject(tGeneral, p_desc, 0), m_hudState(HUDStateInactive), m_timer(0), m_manager(((sHudDesc*) p_desc)->m_owner),
+	  m_pRacer(0), m_pCPObjectInfo(0), m_pCamera(0), pCPArrow(0), m_arrowTimer(0), m_arrowMode(tHUDArrowAtCar), m_arrowCPIndex(0),
+	  m_rageValue(0), m_weaponTimer(0), m_weaponCountDownTimer(0), m_weaponTimerCount(0), m_pSFXPowerSpin(0), m_weaponMode(tHUDWeaponIdle)
 {
 	int i;
 	for (i = 0; i < 0x11; i++) {
@@ -114,8 +139,8 @@ const char* g_unk0x53fc4c = "Game Data\\HUD\\Bonus Games\\map.tga";
 void cHUD::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	int owner = m_manager->HUDMode;
-	if (owner == 0 || owner == 2) {
+	eHUDMode owner = m_manager->HUDMode;
+	if (owner == HUDModeRace || owner == HUDModeNeitherRaceNorBonusGame) {
 		char name[0x20]; // orig: the String24 temporary sits 0x20 above this buffer
 		sprintf(name, "%s CPArrow", m_name.m_name);
 		// the model file name is an implicit conversion (C7: built first, lives to the end of the declaration);
@@ -394,7 +419,7 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 			return;
 		}
 		cGeneralMobile* racer = p_car->GetCurrentMobile();
-		m_pCPObjectInfo = (sHudRacer*) table->FUN_inline_Find(racer);
+		m_pCPObjectInfo = table->FUN_inline_Find(racer);
 	}
 	m_pRacer = p_car;
 	m_pCamera = p_car->m_unk0xa8;
@@ -411,13 +436,13 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 	height = m_pRacer->m_unk0x190;
 	m_rageValue = height;
 	m_arrowTimer = 0;
-	m_arrowMode = 0;
+	m_arrowMode = tHUDArrowAtCar;
 	if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
 		sBestTime* record = gpGameData->m_bestTimes.GetBestLapTime(gpRaceData->m_worldID, gpRaceData->m_trackID);
 		m_recordTime = record->m_time;
 		m_newRecordTimer = -1.0f;
 	}
-	m_weaponMode = -1;
+	m_weaponMode = tHUDWeaponIdle;
 	GetControl().SetUpdateSleep(0);
 }
 
@@ -483,15 +508,15 @@ void cHUD::SetUpHUD()
 			if (gpRaceData->m_gameType != tGameTypeSplitScreen) {
 				scale = 1.0f;
 			}
-			sHudStats* stats = ((sHudStats*) m_pCPObjectInfo->m_timer);
-			cTimerText time(stats->m_unk0x60 + stats->m_unk0x5c, 0x3a);
+			cLapTimer* stats = m_pCPObjectInfo->m_timer;
+			cTimerText time(stats->m_total.m_frac + stats->m_total.m_sec, 0x3a);
 			m_texts[5]->SetFont(*font);
 			m_texts[5]->SetScale(scale);
 			m_texts[5]->SetText((unsigned char*) time.m_text, 0xd, 0);
 			m_texts[5]->SetPosition(*m_manager->GetHUDPosition(0x35), -1);
 			m_texts[5]->SetLayer(4);
-			float* lapTimes = stats->m_unk0x7c;
-			int laps = stats->m_unk0x78;
+			float* lapTimes = stats->m_laps;
+			int laps = stats->m_numLaps;
 			if (laps > 9) {
 				laps = 9;
 			}
@@ -759,7 +784,7 @@ int cHUD::UpdateObject(float p_time)
 			show = 1;
 		}
 		else if (race->m_state == tRaceManagerStateCountdown) {
-			if (race->m_unk0x6c->m_state > 2) {
+			if (race->m_unk0x6c->m_state > tStartOfRaceStateScript) {
 				show = 1;
 			}
 		}
@@ -809,11 +834,11 @@ int cHUD::UpdateObject(float p_time)
 	case HUDStateStartRace:
 		m_timer = p_time + m_timer;
 		if (m_manager->HUDMode == HUDModeRace && gTheGameManager.m_gameState == tGSRace) {
-			int state = gTheGameManager.m_pRaceManager->m_unk0x6c->m_state;
-			if (state > 2 && state < 5) {
+			eStartOfRaceState state = gTheGameManager.m_pRaceManager->m_unk0x6c->m_state;
+			if (state > tStartOfRaceStateScript && state < tStartOfRaceStateGo) {
 				UpdateCPArrow(p_time);
 			}
-			else if (state == 5) {
+			else if (state == tStartOfRaceStateGo) {
 				m_hudState = HUDStateNormal;
 				m_timer = 0;
 			}
@@ -1025,7 +1050,7 @@ int cHUD::UpdateLap()
 // FUNCTION: LEGORACERS2 0x430ad0
 void cHUD::UpdateRaceTimes()
 {
-	sHudStats* stats = ((sHudStats*) m_pCPObjectInfo->m_timer);
+	cLapTimer* stats = m_pCPObjectInfo->m_timer;
 	cTimerText time(0.0f, 0x3a);
 	m_manager->m_positions.GetHUDPosition(0x1e);
 	for (int i = 0; i < 3; i++) {
@@ -1033,20 +1058,20 @@ void cHUD::UpdateRaceTimes()
 		int index;
 		switch (i) {
 		case 1:
-			value = stats->m_unk0x68 + stats->m_unk0x64;
+			value = stats->m_lap.m_frac + stats->m_lap.m_sec;
 			index = 7;
 			break;
 		case 2:
-			if (stats->m_unk0x84 == 0) {
+			if (stats->m_numBest == 0) {
 				value = 0.0f;
 			}
 			else {
-				value = *stats->m_unk0x88;
+				value = *stats->m_best;
 			}
 			index = 9;
 			break;
 		default:
-			value = stats->m_unk0x60 + stats->m_unk0x5c;
+			value = stats->m_total.m_frac + stats->m_total.m_sec;
 			index = 5;
 			break;
 		}
@@ -1073,7 +1098,7 @@ void cHUD::UpdateRecordLapDisplay(float p_time)
 			sHudRacer* racer = m_pRacer->m_unk0x120;
 			unsigned int flags = racer->GetStateFlags();
 			if ((flags & 4) && (flags & 8)) {
-				float best = ((sHudStats*) racer->m_timer)->m_unk0x6c;
+				float best = racer->m_timer->m_lastLap;
 				if (m_recordTime < 0.0f || best < m_recordTime) {
 					m_recordTime = best;
 					m_newRecordTimer = g_unk0x53075c;
@@ -1204,16 +1229,16 @@ const float g_unk0x530750 = 0.2f;
 
 
 // The chase offset of the arrow in front of the camera for the three camera settings.
-static inline void ChaseOffset(Vector* p_offset, int p_setting)
+static inline void ChaseOffset(Vector* p_offset, eViewportSetup p_setting)
 {
 	switch (p_setting) {
-	case 2:
+	case tViewportVertical:
 		*p_offset = CPArrowCamOffsetVertical;
 		break;
-	case 1:
+	case tViewportHorizontal:
 		*p_offset = CPArrowCamOffsetHorizontal;
 		break;
-	case 0:
+	case tViewportSingle:
 		*p_offset = CPArrowCamOffsetSingle;
 		break;
 	}
@@ -1273,7 +1298,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		delta = *m_pCPObjectInfo->GetCPDir();
 		dist = m_pCPObjectInfo->m_distance;
 		targetIndex = m_pCPObjectInfo->NearestCPIndex;
-		cCheckPoint* checkPoint = ((cCheckPointSupervisor*) gTheGameManager.m_pRaceManager->m_unk0x64)->m_checkPoints[targetIndex - 1];
+		cCheckPoint* checkPoint = gTheGameManager.m_pRaceManager->m_unk0x64->m_checkPoints[targetIndex - 1];
 		targetMatrix = *checkPoint->GetMatrix();
 		targetPos = checkPoint->m_gate.m_centre;
 		threshold = checkPoint->m_radius;
@@ -1286,13 +1311,13 @@ void cHUD::UpdateCPArrow(float p_time)
 	int changed = 0;
 	int wanted;
 	if (gTheGameManager.m_gameState == tGSRace && gTheGameManager.m_pRaceManager->m_state != tRaceManagerStateRacing) {
-		wanted = 0;
+		wanted = tHUDArrowAtCar;
 	}
 	else if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & (1 << tLegoCheatTopDown)) {
-		wanted = 0;
+		wanted = tHUDArrowAtCar;
 	}
 	else if (dist > 100.0f) {
-		wanted = 0;
+		wanted = tHUDArrowAtCar;
 	}
 	else {
 		view.Set(camMatrix.m_m[0][2], camMatrix.m_m[1][2], camMatrix.m_m[2][2]);
@@ -1320,22 +1345,22 @@ void cHUD::UpdateCPArrow(float p_time)
 			alignment += vx * delta.m_x;
 		}
 		if (alignment < limit) {
-			wanted = 0;
+			wanted = tHUDArrowAtCar;
 		}
 		else {
-			wanted = 2;
+			wanted = tHUDArrowAtTarget;
 		}
 	}
 
 	if (m_arrowCPIndex != targetIndex) {
 		m_arrowCPIndex = targetIndex;
-		if (m_arrowMode == 2 && wanted == 2) {
-			wanted = 1;
+		if (m_arrowMode == tHUDArrowAtTarget && wanted == tHUDArrowAtTarget) {
+			wanted = tHUDArrowToTarget;
 		}
 	}
 	if (m_arrowMode != wanted) {
 		changed = 1;
-		m_arrowMode = wanted != 0 ? 1 : 3;
+		m_arrowMode = wanted != tHUDArrowAtCar ? tHUDArrowToTarget : tHUDArrowToCar;
 	}
 
 	// The new position of the arrow in arrowPos, its axes in right / up / forward.
@@ -1346,7 +1371,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	int bob = 1;
 	float bobSize = 0.0f;
 	int state = m_arrowMode;
-	if (state == 0) {
+	if (state == tHUDArrowAtCar) {
 		bobSize = g_unk0x53074c;
 		ChaseOffset(&arrowPos, gpRaceData->m_viewportSetup);
 		if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & (1 << tLegoCheatTopDown)) {
@@ -1395,7 +1420,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		right.m_x = forward.m_z * up.m_y - forward.m_y * up.m_z;
 		right.m_y = forward.m_x * up.m_z - forward.m_z * up.m_x;
 	}
-	else if (state == 2) {
+	else if (state == tHUDArrowAtTarget) {
 		bobSize = g_unk0x530750;
 		if (gTheGameManager.m_gameState == tGSRace) {
 			arrowPos = *pCPArrow->GetPos();
@@ -1421,7 +1446,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	else {
 		bob = 0;
 		Vector goal = targetPos;
-		if (state == 1) {
+		if (state == tHUDArrowToTarget) {
 			if (gTheGameManager.m_gameState == tGSRace) {
 				view = CPArrowCPOffset;
 			}
@@ -1460,7 +1485,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		m_arrowTimer = m_arrowTimer - p_time;
 		if (m_arrowTimer <= 0.0f) {
 			m_arrowTimer = 0.0f;
-			m_arrowMode = m_arrowMode != 1 ? 0 : 2;
+			m_arrowMode = m_arrowMode != tHUDArrowToTarget ? tHUDArrowAtCar : tHUDArrowAtTarget;
 		}
 		up = Vector(0.0f, 1.0f, 0.0f);
 		forward = goal;
@@ -1498,7 +1523,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	}
 	pCPArrow->SetPos(arrowPos);
 	pCPArrow->SetRot(rotation);
-	pCPArrow->m_onTop = m_arrowMode == 0;
+	pCPArrow->m_onTop = m_arrowMode == tHUDArrowAtCar;
 }
 
 // GLOBAL: LEGORACERS2 0x530754
@@ -1580,7 +1605,7 @@ void cHUD::UpdateGoldenBrick()
 }
 
 // FUNCTION: LEGORACERS2 0x432260
-float cHUD::CalcPulseTimeForWeapon(cLegoWeapon* p_weapon)
+float cHUD::CalcCountDownTimeForWeapon(cLegoWeapon* p_weapon)
 {
 	float value = 0.0f;
 	if (p_weapon) {
@@ -1593,10 +1618,10 @@ float cHUD::CalcPulseTimeForWeapon(cLegoWeapon* p_weapon)
 }
 
 // FUNCTION: LEGORACERS2 0x4322a0
-float cHUD::FUN_004322a0(cLegoWeapon* p_weapon)
+float cHUD::CalcPulseTimeForWeapon(cLegoWeapon* p_weapon)
 {
 	float twice = g_unk0x53076c + g_unk0x53076c;
-	float value = CalcPulseTimeForWeapon(p_weapon);
+	float value = CalcCountDownTimeForWeapon(p_weapon);
 	float count = (float) FloatToInt((1.0f / twice) * value);
 	if (count < 0.00001f) {
 		return 0.0f;
@@ -1630,21 +1655,21 @@ void cHUD::UpdateWeaponIcon(float p_time)
 	cLegoWeapon* player = table->DoesRacerHaveAWeapon((cObject*) m_pRacer);
 	int icon = 0;
 	int flag;
-	int kind = -1;
+	int kind = tHUDWeaponStatusNone;
 	if (player) {
 		icon = player->m_unk0x180;
 		switch (player->m_unk0x184) {
 		case 2:
-			kind = 0;
+			kind = tHUDWeaponStatusSelecting;
 			break;
 		case 3:
-			kind = 1;
+			kind = tHUDWeaponStatusReady;
 			break;
 		case 5:
-			kind = 2;
+			kind = tHUDWeaponStatusFired;
 			break;
 		case 4:
-			kind = -1;
+			kind = tHUDWeaponStatusNone;
 			break;
 		}
 	}
@@ -1657,7 +1682,7 @@ void cHUD::UpdateWeaponIcon(float p_time)
 	float scaleB = 1.0f;
 	int matched;
 	switch (m_weaponMode) {
-	case 0:
+	case tHUDWeaponCycling:
 		if (m_numWeaponsCycled > 10) {
 			m_weaponsCycleChangeTime = p_time * 0.1f + m_weaponsCycleChangeTime;
 			if (m_weaponsCycleChangeTime > g_unk0x530764) {
@@ -1666,7 +1691,7 @@ void cHUD::UpdateWeaponIcon(float p_time)
 		}
 		flag = 0;
 		matched = 0;
-		if (kind != 0 && m_weaponTimer > m_weaponsCycleChangeTime) {
+		if (kind != tHUDWeaponStatusSelecting && m_weaponTimer > m_weaponsCycleChangeTime) {
 			if (m_lastWeaponID == icon) {
 				matched = 1;
 			}
@@ -1714,18 +1739,18 @@ void cHUD::UpdateWeaponIcon(float p_time)
 		else {
 			alphaA = 1.0f;
 			rectA = icon + 7;
-			m_weaponMode = 1;
+			m_weaponMode = tHUDWeaponSelected;
 			m_weaponTimer = 0.0f;
 		}
 		break;
-	case 1:
-		if (kind != 1) {
-			m_weaponMode = 2;
+	case tHUDWeaponSelected:
+		if (kind != tHUDWeaponStatusReady) {
+			m_weaponMode = tHUDWeaponCountDown;
 			m_weaponTimer = 0.0f;
 			m_weaponTimerCount = 0;
 			m_weaponCountDownTimer = 0.0f;
-			m_countDownTime = CalcPulseTimeForWeapon(player);
-			float step = FUN_004322a0(player);
+			m_countDownTime = CalcCountDownTimeForWeapon(player);
+			float step = CalcPulseTimeForWeapon(player);
 			m_pulseTime = step;
 			if (step > 0.0f) {
 				m_invPulseTime = 1.0f / step;
@@ -1733,13 +1758,13 @@ void cHUD::UpdateWeaponIcon(float p_time)
 		}
 		alphaA = 1.0f;
 		break;
-	case 2: {
+	case tHUDWeaponCountDown: {
 		int wrapped = 0;
 		if (m_pulseTime + m_pulseTime < m_weaponTimer) {
 			m_weaponTimer = 0.0f;
 			wrapped = 1;
 			m_pulseCount = m_pulseCount + 1;
-			if (kind != 2) {
+			if (kind != tHUDWeaponStatusFired) {
 				m_weaponCountDownTimer = 0.0f;
 				m_countDownTime = g_unk0x53076c;
 				m_pulseTime = g_unk0x53076c;
@@ -1781,15 +1806,15 @@ void cHUD::UpdateWeaponIcon(float p_time)
 		m_weaponCountDownTimer = m_weaponCountDownTimer - p_time;
 		m_weaponTimer = p_time + m_weaponTimer;
 		if (m_weaponTimerCount > 6 && wrapped) {
-			m_weaponMode = 3;
+			m_weaponMode = tHUDWeaponFlash;
 			m_weaponTimer = 0.0f;
 			m_weaponCountDownTimer = 0.0f;
 		}
 		break;
 	}
-	case 3:
+	case tHUDWeaponFlash:
 		if (m_weaponTimer > 0.2f) {
-			m_weaponMode = -1;
+			m_weaponMode = tHUDWeaponIdle;
 			m_weaponTimer = 0.0f;
 			alphaA = 1.0f;
 		}
@@ -1802,8 +1827,8 @@ void cHUD::UpdateWeaponIcon(float p_time)
 	default:
 		alphaA = 1.0f;
 		rectA = 7;
-		if (kind != -1) {
-			m_weaponMode = 0;
+		if (kind != tHUDWeaponStatusNone) {
+			m_weaponMode = tHUDWeaponCycling;
 			m_weaponTimer = 100.0f;
 			m_lastWeaponID = 0;
 			m_numWeaponsCycled = 0;
@@ -1870,7 +1895,7 @@ void cHUD::UpdateStealWeaponIcons()
 			float distance;
 			if (!hide && (player = table->DoesRacerHaveAWeapon((cObject*) car)) != 0 && player->m_unk0x184 == 3) {
 				cObject* body = car->GetCurrentMobile();
-				if (CalcScreenPosOfObject(body, *((sVec2*) &pos), distance) != 0) {
+				if (CalcScreenPosOfObject(body, pos, distance) != 0) {
 					float clamped = distance;
 					if (distance < g_unk0x530778) {
 						clamped = g_unk0x530778;
@@ -1880,7 +1905,7 @@ void cHUD::UpdateStealWeaponIcons()
 					}
 					float scale = (g_unk0x530780 * g_unk0x530778) / clamped;
 					pos.m_y = pos.m_y - g_unk0x530784 * scale;
-					sprite->SetPosition(*((sVec2*) &pos));
+					sprite->SetPosition(pos);
 					cHUDManager* mgr = m_manager;
 					sVec2 size = *mgr->m_positions.GetHUDPosition(0xd);
 					size *= scale;
@@ -1908,8 +1933,8 @@ void cHUD::UpdateTarget()
 			sVec2 pos;
 			float distance;
 			cObject* target = car->GetCurrentMobile();
-			if (CalcScreenPosOfObject(target, *((sVec2*) &pos), distance)) {
-				sprite->SetPosition(*((sVec2*) &pos));
+			if (CalcScreenPosOfObject(target, pos, distance)) {
+				sprite->SetPosition(pos);
 				shown = 1;
 			}
 			int place = car->m_unk0x120->GetRacePosition();
@@ -1941,7 +1966,7 @@ int cHUD::CalcScreenPosOfObject(cObject* p_object, sVec2& p_screen, float& p_dis
 {
 	m_pCamera->Use();
 	if (p_object->IsVisible() != 0 && p_object->m_pPhysicsObject != 0) {
-		Vector delta = *((cUnk0x54Pos&) *p_object->m_pPhysicsObject).GetPos();
+		Vector delta = *p_object->m_pPhysicsObject->GetPos();
 		Vector* camPos = (*m_pCamera).GetPos();
 		delta -= *camPos;
 		Matrix transposed;
@@ -2163,7 +2188,7 @@ void cGreenHudArrowThing::SetZTesting(int p_a)
 		cRenderGroup* meshes = group->m_meshes;
 		int numMeshes = group->m_numMeshes;
 		for (int j = 0; j < numMeshes; j++) {
-			((sHudMeshFlags*) &meshes[j].m_flags.m_word)->m_unk3 = (p_a == 0);
+			((sRenderEffects*) &meshes[j].m_flags)->m_noZTesting = (p_a == 0);
 			meshes[j].FUN_inline_SetMaterial(m_materialIndex);
 		}
 	}
