@@ -100,20 +100,19 @@ Vector scShape::GetPmin() const
 	min.m_z = 1e8f;
 	int i;
 
-	// UNSURE-SCOPE: the block ends corner's lifetime before the terrain query, so that call's
-	// temporary can reuse corner's stack slot (the original's slot is not reproduced since GetPmin/GetPmax
-	// return by value: 99.10, son148).
+	// UNSURE-SCOPE: `corner` lives in its own block round the hull test only: the box and terrain call temporaries
+	// then share its slot as in the original (op148; corner over all three loops 99.10, son148).
+	for (i = 0; i < m_unk0x10; i++) {
+		scSphere* sphere = &m_unk0x08[i];
+		Vector extent;
+		extent.Set(sphere->m_centre.m_x - sphere->m_radius, sphere->m_centre.m_y - sphere->m_radius, sphere->m_centre.m_z - sphere->m_radius);
+		GetMinVector(min, extent);
+	}
+	for (i = 0; i < m_unk0x14; i++) {
+		GetMinVector(min, m_unk0x0c[i].GetPmin());
+	}
 	{
 		Vector corner;
-		for (i = 0; i < m_unk0x10; i++) {
-			scSphere* sphere = &m_unk0x08[i];
-			Vector extent;
-			extent.Set(sphere->m_centre.m_x - sphere->m_radius, sphere->m_centre.m_y - sphere->m_radius, sphere->m_centre.m_z - sphere->m_radius);
-			GetMinVector(min, extent);
-		}
-		for (i = 0; i < m_unk0x14; i++) {
-			GetMinVector(min, m_unk0x0c[i].GetPmin());
-		}
 		scAABBtree* hull = m_unk0x00;
 		if (hull) {
 			Vector extent = hull->m_unk0x18;
@@ -137,20 +136,18 @@ Vector scShape::GetPmax() const
 	max.m_z = -1e8f;
 	int i;
 
-	// UNSURE-SCOPE: the block ends corner's lifetime before the terrain query, so that call's
-	// temporary can reuse corner's stack slot (the original's slot is not reproduced since GetPmin/GetPmax
-	// return by value: 99.10, son148).
+	// UNSURE-SCOPE: as GetPmin.
+	for (i = 0; i < m_unk0x10; i++) {
+		scSphere* sphere = &m_unk0x08[i];
+		Vector extent;
+		extent.Set(sphere->m_centre.m_x + sphere->m_radius, sphere->m_centre.m_y + sphere->m_radius, sphere->m_centre.m_z + sphere->m_radius);
+		GetMaxVector(max, extent);
+	}
+	for (i = 0; i < m_unk0x14; i++) {
+		GetMaxVector(max, m_unk0x0c[i].GetPmax());
+	}
 	{
 		Vector corner;
-		for (i = 0; i < m_unk0x10; i++) {
-			scSphere* sphere = &m_unk0x08[i];
-			Vector extent;
-			extent.Set(sphere->m_centre.m_x + sphere->m_radius, sphere->m_centre.m_y + sphere->m_radius, sphere->m_centre.m_z + sphere->m_radius);
-			GetMaxVector(max, extent);
-		}
-		for (i = 0; i < m_unk0x14; i++) {
-			GetMaxVector(max, m_unk0x0c[i].GetPmax());
-		}
 		scAABBtree* hull = m_unk0x00;
 		if (hull) {
 			Vector extent = hull->m_unk0x18;
