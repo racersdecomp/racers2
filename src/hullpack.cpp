@@ -30,39 +30,39 @@ char* scShape::Write(char* p_dst, int& p_size, int p_arg)
 	int count;
 	const void* src;
 
-	if (m_unk0x00) {
+	if (m_tree) {
 		const void* src0;
-		count = 0x100; src0 = m_unk0x00;
+		count = 0x100; src0 = m_tree;
 		COPY_VARS(dst, src0, count, copy0);
 		dst += 0x100;
 		p_size += 0x100;
 	}
 
-	if (m_unk0x04) {
-		count = 0x14; src = m_unk0x04;
+	if (m_terrain) {
+		count = 0x14; src = m_terrain;
 		COPY_VARS(dst, src, count, copy1);
 		dst += 0x14;
 		p_size += 0x14;
 	}
 
-	count = m_unk0x10 * 0x14;
-	src = m_unk0x08;
+	count = m_numSpheres * 0x14;
+	src = m_spheres;
 	COPY_VARS(dst, src, count, copy2);
 	dst += count;
 	p_size += count;
 
-	count = m_unk0x14 * 0x3c;
-	src = m_unk0x0c;
+	count = m_numBoxes * 0x3c;
+	src = m_boxes;
 	COPY_VARS(dst, src, count, copy3);
 	dst += count;
 	p_size += count;
 
-	if (m_unk0x00) {
-		dst = m_unk0x00->Write(dst, p_size, p_arg);
+	if (m_tree) {
+		dst = m_tree->Write(dst, p_size, p_arg);
 	}
 
-	if (m_unk0x04) {
-		dst = m_unk0x04->FUN_004fade0(dst, p_size, p_arg);
+	if (m_terrain) {
+		dst = m_terrain->FUN_004fade0(dst, p_size, p_arg);
 	}
 
 	return dst;
