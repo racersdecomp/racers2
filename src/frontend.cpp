@@ -2655,10 +2655,10 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		switch (item) {
-		case 0:
+		case eLobbyItem_StartRace:
 			FE_NET->ServerStartingPreRace();
 			break;
-		case 1: {
+		case eLobbyItem_Ready: {
 			int off = ((sFeObj549fbc*) gpNetworkManager)->IsServerReady() == 0;
 			((sFeObj549fbc*) gpNetworkManager)->ServerIsReady(off);
 			if (off != 0) {
@@ -2668,11 +2668,11 @@ int cMenuManager::SelectMenuItem()
 			}
 			break;
 		}
-		case 2:
+		case eLobbyItem_Option2:
 			FE_NET->m_unk0x2a84 = 1;
 			SetControlsActive(0);
 			break;
-		case 5:
+		case eLobbyItem_Back:
 			if (FE_NET->m_mode == 1) {
 				FE_NET->StartTheRace();
 			} else {
@@ -2705,7 +2705,7 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuLeague:
 		switch (item) {
-		case 0:
+		case eLeagueItem_Start:
 			if (demos->StateMenu(3) != 0) {
 				m_yesNoSubMenuCurrTask = tYesNoSubMenuTaskLeagueConfirm;
 				StartYesNoSubMenu(sVec2(0.5f, 0.5f), 1, -1, -1, 0x1b, -1);
@@ -2714,13 +2714,13 @@ int cMenuManager::SelectMenuItem()
 				PlayMenuSound(2);
 			}
 			break;
-		case 1:
+		case eLeagueItem_AddTrack:
 			if (gpRaceData->m_numLeagueRaces < 10) {
 				gpRaceData->m_currLeagueRace = gpRaceData->m_numLeagueRaces;
 				PushMenu(tMenuChooseWorld, tMenuControlSecondaries, 0);
 			}
 			break;
-		case 2:
+		case eLeagueItem_RemoveTrack:
 			if (gpRaceData->m_numLeagueRaces > 0) {
 				cLeagueTracks* list = (cLeagueTracks*) pMenuItems[17];
 				if ((m_menuFlags & 1) != 0) {
@@ -2756,7 +2756,7 @@ int cMenuManager::SelectMenuItem()
 				m_texts[4]->SetColour(cBGRA(0xffffffffu));
 			}
 			break;
-		case 3:
+		case eLeagueItem_EditTrack:
 			if (gpRaceData->m_numLeagueRaces > 0) {
 				cLeagueTracks* list = (cLeagueTracks*) pMenuItems[17];
 				if ((m_menuFlags & 1) != 0) {
@@ -2769,7 +2769,7 @@ int cMenuManager::SelectMenuItem()
 				break;
 			}
 			// falls through (as in the original)
-		case 4:
+		case eLeagueItem_RandomTrack:
 			if (gpRaceData->m_numLeagueRaces < 10) {
 				int roll[2] = {0, 0};
 				int devices[5] = {0, 0, 0, 0, 0};
@@ -2819,7 +2819,7 @@ int cMenuManager::SelectMenuItem()
 				m_texts[3]->SetColour(cBGRA(0xffffffffu));
 			}
 			break;
-		case 5:
+		case eLeagueItem_Back:
 			if (gpRaceData->m_gameType == tGameTypeNetwork) {
 				RestartMenu(tMenuControlSecondaries, tMenuHost);
 			} else {
@@ -2833,23 +2833,23 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuChooseWorld:
 		switch (item) {
-		case 0:
-		case 1:
-		case 2:
-		case 3:
-		case 4: {
+		case eChooseWorldItem_World0:
+		case eChooseWorldItem_World1:
+		case eChooseWorldItem_World2:
+		case eChooseWorldItem_World3:
+		case eChooseWorldItem_World4: {
 			int kind;
 			switch (item) {
-			case 1:
+			case eChooseWorldItem_World1:
 				kind = 2;
 				break;
-			case 2:
+			case eChooseWorldItem_World2:
 				kind = 3;
 				break;
-			case 3:
+			case eChooseWorldItem_World3:
 				kind = 1;
 				break;
-			case 4:
+			case eChooseWorldItem_World4:
 				kind = 4;
 				break;
 			default:
@@ -2880,7 +2880,7 @@ int cMenuManager::SelectMenuItem()
 			}
 			break;
 		}
-		case 5:
+		case eChooseWorldItem_Back:
 			PopMenu(1, 1);
 			break;
 		default:
@@ -2890,11 +2890,11 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuChooseTrack:
 		switch (item) {
-		case 0:
-		case 1:
-		case 2:
-		case 3:
-		case 4: {
+		case eChooseTrackItem_Track0:
+		case eChooseTrackItem_Track1:
+		case eChooseTrackItem_Track2:
+		case eChooseTrackItem_Track3:
+		case eChooseTrackItem_Track4: {
 			int kind;
 			if (gpRaceData->m_raceType == tRaceTypeInvalid) {
 				break;
@@ -2915,7 +2915,7 @@ int cMenuManager::SelectMenuItem()
 			}
 			break;
 		}
-		case 5:
+		case eChooseTrackItem_Back:
 			PopMenu(1, 1);
 			break;
 		default:
@@ -2924,7 +2924,7 @@ int cMenuManager::SelectMenuItem()
 		}
 		break;
 	case tMenuChooseNumberOfLaps:
-		if (item == 0) {
+		if (item == eChooseNumberOfLapsItem_Confirm) {
 			if (gpRaceData->m_raceType == tRaceTypeLeague) {
 				SaveMenuData();
 				gpRaceData->m_currLeagueRace = gpRaceData->m_currLeagueRace + 1;
@@ -2945,8 +2945,8 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuChooseBonusGame:
 		switch (item) {
-		case 0:
-		case 1:
+		case eChooseBonusGameItem_Game0:
+		case eChooseBonusGameItem_Game1:
 			gpRaceData->m_trackID = item + 1;
 			if (demos->StateMenu(1) != 0) {
 				m_nextActivePlayers = 1;
@@ -2956,7 +2956,7 @@ int cMenuManager::SelectMenuItem()
 				PlayMenuSound(2);
 			}
 			break;
-		case 5:
+		case eChooseBonusGameItem_Back:
 			PopMenu(1, 1);
 			break;
 		default:
@@ -2966,7 +2966,7 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuEnterName:
 		result = 0;
-		if (item == 0) {
+		if (item == eEnterNameItem_Confirm) {
 			wchar_t* name;
 			if (GetNameEntryString(0, name) != 0) {
 				gpGameData->SetPlayerName(
@@ -2983,7 +2983,7 @@ int cMenuManager::SelectMenuItem()
 		}
 		break;
 	case tMenuChooseRacer:
-		if (item == 0) {
+		if (item == eChooseRacerItem_Confirm) {
 			if (gpRaceData->m_raceType == tRaceTypeBonusGame && gpRaceData->m_worldID == tWorldSandyBay) {
 				gpRaceData->m_racerData[~(unsigned int) m_activePlayers & 1].m_bricks =
 					*(sBrickCreationWrapper*) gTheGameManager.m_pSecondaryManager->m_pCarCreationData[0x2d]; // 0x234
@@ -2996,7 +2996,7 @@ int cMenuManager::SelectMenuItem()
 		}
 		break;
 	case tMenuChooseCar:
-		if (item == 0) {
+		if (item == eChooseCarItem_Confirm) {
 			if (gpRaceData->m_raceType == tRaceTypeLeague) {
 				if (gpRaceData->m_gameType == tGameTypeSplitScreen && m_activePlayers == 1) {
 					if (demos->StateMenu(2) != 0) {
@@ -3018,7 +3018,7 @@ int cMenuManager::SelectMenuItem()
 		}
 		break;
 	case tMenuConfirm:
-		if (item == 0) {
+		if (item == eConfirmItem_Confirm) {
 			if (GetYesNoValue(0) != 0) {
 				int flag = 1;
 				if (gpRaceData->m_gameType == tGameTypeSplitScreen && m_activePlayers == 1) {
@@ -3060,7 +3060,7 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuRacePause:
 		switch (item) {
-		case 0:
+		case eRacePauseItem_Resume:
 			if (demos->StateMenu(m_activePlayers) != 0) {
 				PopMenu(1, 1);
 				m_menuReturnVal = tMenuReturnResume;
@@ -3069,16 +3069,16 @@ int cMenuManager::SelectMenuItem()
 				PlayMenuSound(2);
 			}
 			break;
-		case 1:
+		case eRacePauseItem_Restart:
 			PushMenu(tMenuPauseRestartYesNo, tMenuControlSameAsParent, 0);
 			break;
-		case 2:
+		case eRacePauseItem_MusicAdjust:
 			PushMenu(tMenuPauseMusicAdjust, tMenuControlSameAsParent, 0);
 			break;
-		case 3:
+		case eRacePauseItem_SFXAdjust:
 			PushMenu(tMenuPauseSFXAdjust, tMenuControlSameAsParent, 0);
 			break;
-		case 4:
+		case eRacePauseItem_Save:
 			if (gpRaceData->m_adventureMode != 0) {
 				m_loadSaveState = tMenuLoadSaveSavingAdventure;
 			} else {
@@ -3086,7 +3086,7 @@ int cMenuManager::SelectMenuItem()
 			}
 			PushMenu(tMenuLoadSaveYesNo, tMenuControlSameAsParent, 0);
 			break;
-		case 5:
+		case eRacePauseItem_Quit:
 			PushMenu(tMenuPauseQuitYesNo, tMenuControlSameAsParent, 0);
 			break;
 		default:

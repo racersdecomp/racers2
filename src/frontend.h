@@ -133,6 +133,17 @@ enum eHostItem { eHostItem_Arcade, eHostItem_League, eHostItem_Battle, eHostItem
 enum eChooseSessionItem { eChooseSessionItem_Session0, eChooseSessionItem_Session1, eChooseSessionItem_Session2, eChooseSessionItem_Session3, eChooseSessionItem_Session4, eChooseSessionItem_Back };
 enum eChooseP1OrP2Item { eChooseP1OrP2Item_Player1, eChooseP1OrP2Item_Player2, eChooseP1OrP2Item_Back = 5 };
 enum eAdventureItem { eAdventureItem_NewGame, eAdventureItem_Continue, eAdventureItem_Back = 5 };
+enum eLobbyItem { eLobbyItem_StartRace, eLobbyItem_Ready, eLobbyItem_Option2, eLobbyItem_Back = 5 };
+enum eLeagueItem { eLeagueItem_Start, eLeagueItem_AddTrack, eLeagueItem_RemoveTrack, eLeagueItem_EditTrack, eLeagueItem_RandomTrack, eLeagueItem_Back };
+enum eChooseWorldItem { eChooseWorldItem_World0, eChooseWorldItem_World1, eChooseWorldItem_World2, eChooseWorldItem_World3, eChooseWorldItem_World4, eChooseWorldItem_Back };
+enum eChooseTrackItem { eChooseTrackItem_Track0, eChooseTrackItem_Track1, eChooseTrackItem_Track2, eChooseTrackItem_Track3, eChooseTrackItem_Track4, eChooseTrackItem_Back };
+enum eChooseNumberOfLapsItem { eChooseNumberOfLapsItem_Confirm };
+enum eChooseBonusGameItem { eChooseBonusGameItem_Game0, eChooseBonusGameItem_Game1, eChooseBonusGameItem_Back = 5 };
+enum eEnterNameItem { eEnterNameItem_Confirm };
+enum eChooseRacerItem { eChooseRacerItem_Confirm };
+enum eChooseCarItem { eChooseCarItem_Confirm };
+enum eConfirmItem { eConfirmItem_Confirm };
+enum eRacePauseItem { eRacePauseItem_Resume, eRacePauseItem_Restart, eRacePauseItem_MusicAdjust, eRacePauseItem_SFXAdjust, eRacePauseItem_Save, eRacePauseItem_Quit };
 
 // SIZE 0x2b4
 // VTABLE: LEGORACERS2 0x5302fc
