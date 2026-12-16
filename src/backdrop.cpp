@@ -181,8 +181,8 @@ void cSecondaryBackGroundManager::ClearBackGround()
 // FUNCTION: LEGORACERS2 0x426c00
 int cSecondaryBackGroundManager::GetNextMenuBackGround()
 {
-	int state = gTheGameManager.m_pMenuManager->m_target;
-	if (gpRaceData->m_gameType != tGameTypeSplitScreen || state == 1) {
+	eMenuType state = gTheGameManager.m_pMenuManager->m_target;
+	if (gpRaceData->m_gameType != tGameTypeSplitScreen || state == tMenuMainMenu) {
 		if (gpRaceData->m_adventureMode != 0) {
 			return 1;
 		}
@@ -190,72 +190,72 @@ int cSecondaryBackGroundManager::GetNextMenuBackGround()
 		return 1;
 	}
 	switch (state) {
-	case 1:
+	case tMenuControlAnimationScripting:
 		return 0;
-	case 2:
+	case tMenuOnePlayer:
 		return 0;
-	case 3:
+	case tMenuMultiPlayer:
 		return 1;
-	case 4:
+	case tMenuBuilder:
 		return 2;
-	case 24:
+	case tMenuChooseP1OrP2:
 		return 2;
-	case 5:
+	case tMenuGameOptions:
 		return 3;
-	case 6:
+	case tMenuLoadSave:
 		return 3;
-	case 43:
+	case tMenuBootLoadGame:
 		return 3;
-	case 44:
+	case tMenuBootCheckSpace:
 		return 3;
-	case 42:
+	case tMenuLoadSaveYesNo:
 		return 3;
-	case 7:
+	case tMenuChooseMCSlot:
 		return 3;
-	case 8:
+	case tMenuSound:
 		return 3;
-	case 13:
+	case tMenuSFXAdjust:
 		return 3;
-	case 14:
+	case tMenuMusicAdjust:
 		return 3;
-	case 15:
+	case tMenuSoundQuality:
 		return 3;
-	case 10:
+	case tMenuGraphics:
 		return 3;
-	case 11:
+	case tMenuLanguage:
 		return 3;
-	case 12:
+	case tMenuCatchUp:
 		return 3;
-	case 9:
+	case tMenuControls:
 		return 3;
-	case 16:
+	case tMenuConfigure:
 		return 3;
-	case 17:
+	case tMenuChooseButtons:
 		return 3;
-	case 18:
+	case tMenuVibration:
 		return 3;
-	case 19:
+	case tMenuSplitScreen:
 		return 1;
-	case 20:
+	case tMenuNetwork:
 		return 1;
-	case 21:
+	case tMenuHost:
 		return 1;
-	case 22:
+	case tMenuChooseSession:
 		return 1;
-	case 23:
+	case tMenuLobby:
 		return 1;
-	case 25:
+	case tMenuAdventure:
 		return 0;
-	case 26:
+	case tMenuLeague:
 		return 0;
-	case 27:
-	case 28:
-	case 29:
-	case 30:
-	case 31:
-	case 32:
-	case 33:
-	case 34:
+	case tMenuChooseWorld:
+	case tMenuChooseTrack:
+	case tMenuChooseNumberOfLaps:
+	case tMenuChooseBonusGame:
+	case tMenuEnterName:
+	case tMenuChooseRacer:
+	case tMenuChooseCar:
+	case tMenuConfirm:
 		switch (gpRaceData->m_raceType) {
 		case tRaceTypeArcade:
 		case tRaceTypeLeague:
