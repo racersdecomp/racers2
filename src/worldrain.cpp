@@ -344,10 +344,9 @@ int cWorldRain::Update()
 		else if (drop->m_z < lo.m_z) {
 			drop->m_z = drop->m_z + 20.0f;
 		}
-		drop->m_x = drop->m_x + m_vel.m_x;
-		drop->m_y = m_vel.m_y + drop->m_y;
-		float vz = m_vel.m_z;
-		drop->m_z = drop->m_z + vz;
+		drop->m_x += m_vel.m_x;
+		drop->m_y += m_vel.m_y;
+		drop->m_z += m_vel.m_z;
 	}
 
 	if (m_owner != 0) {
