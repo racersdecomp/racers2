@@ -163,19 +163,13 @@ Vector scShape::GetPmax() const
 }
 
 // Allocates the parts: p_a spheres, p_b boxes, p_c a hull, p_d an owner instance.
-// File-local view for the sphere array `new` of Allocate: the original's element constructor is an empty
-// inline (PS2 scSphere::scSphere(); the array keeps the dead count of its emptied constructor loop).
-struct sHullSphereNew : public scSphere {
-	sHullSphereNew() {}
-};
-
 // FUNCTION: LEGORACERS2 0x4f9490
 void scShape::Allocate(int p_a, int p_b, int p_c, int p_d)
 {
 	Delete();
 
 	if (p_a > 0) {
-		m_unk0x08 = new sHullSphereNew[p_a];
+		m_unk0x08 = new scSphere[p_a];
 	}
 	else {
 		m_unk0x08 = 0;
