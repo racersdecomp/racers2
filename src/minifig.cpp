@@ -30,6 +30,7 @@
 #include "gameflow.h"
 #include "soundmanager.h"
 #include "gamemanager.h"
+#include "aicontroller.h"
 
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
@@ -187,7 +188,7 @@ void cLegoMiniFig::InitialiseObject()
 	m_unk0x64->SetRot(m_unk0xc8);
 	m_unk0x64->InitialiseWalkingValues(m_unk0x5c, 0);
 	m_unk0x68->InitialiseObject();
-	m_unk0x68->GetControl().SetAIData(1);
+	m_unk0x68->GetControl().SetAIData(tAIDataIgnored);
 	if (m_unk0x80 == tRaceHuman) {
 		m_unk0x98 = m_unk0xd8;
 		m_unk0xa0 = m_unk0xdc;

@@ -202,9 +202,9 @@ struct sAISectionDesc {
 	int m_index;          // 0x34 1-based index in the supervisor
 	int m_next[8];        // 0x38 successor section indices (0 = unused)
 	int m_prev[8];        // 0x58 predecessor section indices
-	short m_unk0x78;      // 0x78
+	short m_shortcut;     // 0x78 (cAISection::m_shortcut)
 	short m_unk0x7a;      // 0x7a
-	float m_unk0x7c;      // 0x7c speed limit (cAISection::m_unk0xa4)
+	float m_speedLimit;   // 0x7c (cAISection::m_speedLimit)
 	sAIQuadRec m_quads[8]; // 0x80
 };
 
@@ -235,9 +235,9 @@ public:
 	int m_index;                 // 0x5c 1-based
 	int m_next[8];               // 0x60 successor indices (compact: unused entries are 0)
 	int m_prev[8];               // 0x80 predecessor indices
-	short m_unk0xa0;             // 0xa0 nonzero: section has special handling
+	short m_shortcut;            // 0xa0 nonzero: branch taken only by agents that ask for it, else avoided. UNSURE-NAME
 	short m_unk0xa2;             // 0xa2
-	float m_unk0xa4;             // 0xa4 speed limit of the section (cCarAIObject)
+	float m_speedLimit;          // 0xa4 speed limit of the section (cCarAIObject). UNSURE-NAME
 	sAIQuadRec m_quads[8];       // 0xa8
 };
 

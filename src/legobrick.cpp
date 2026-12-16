@@ -21,6 +21,7 @@
 #include "surfacemanager.h"
 #include "gamemanager.h"
 #include "unk679e34.h"
+#include "aicontroller.h"
 
 
 // Unit 0x43e9f0 - 0x440610: the bricks that fly off a damaged car. Static initialisers: 2 pi
@@ -451,7 +452,7 @@ cLegoCarBrick::cLegoCarBrick(sInitGeneralMobile& p_desc)
 void cLegoCarBrick::InitialiseObject()
 {
 	cGeneralMobile::InitialiseObject();
-	GetControl().SetAIData(1);
+	GetControl().SetAIData(tAIDataIgnored);
 	if (!GetControl().GetMemAlloced()) {
 		if (m_unk0x18c->m_unk0x58->m_unk0x1bc->CanHaveShield() == 1) {
 			gTheGameManager.AddToShieldAnimator(m_pRenderObject, 0);

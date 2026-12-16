@@ -6,6 +6,7 @@
 #include "gamemanager.h"
 #include "model.h"
 #include "waterfall.h"
+#include "aicontroller.h"
 #include <string.h>
 
 // Unit 0x451cb0 - 0x452360. The 2 pi initialiser is 0x451cb0/0x451cc0 and the factory's is
@@ -54,7 +55,7 @@ void cThrusterMobile::InitialiseObject()
 	}
 
 	cGeneralMobile::InitialiseObject();
-	GetControl().SetAIData(1);
+	GetControl().SetAIData(tAIDataIgnored);
 	if (m_unk0x180 == 0) {
 		m_unk0x180 = 1;
 		sFlareDesc flare;

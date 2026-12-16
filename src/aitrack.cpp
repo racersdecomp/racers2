@@ -351,7 +351,7 @@ int cKillSphereSupervisor::TestPosition(const Vector& p_pos)
 // ---------------------------------------------------------------------------
 
 // FUNCTION: LEGORACERS2 0x4b5680
-cAISection::cAISection(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0), m_index(((sAISectionDesc*) p_desc)->m_index), m_unk0xa0(((sAISectionDesc*) p_desc)->m_unk0x78), m_unk0xa2(((sAISectionDesc*) p_desc)->m_unk0x7a), m_unk0xa4(((sAISectionDesc*) p_desc)->m_unk0x7c)
+cAISection::cAISection(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0), m_index(((sAISectionDesc*) p_desc)->m_index), m_shortcut(((sAISectionDesc*) p_desc)->m_shortcut), m_unk0xa2(((sAISectionDesc*) p_desc)->m_unk0x7a), m_speedLimit(((sAISectionDesc*) p_desc)->m_speedLimit)
 {
 }
 
@@ -361,9 +361,9 @@ void cAISection::InitialiseObject()
 	cObject::InitialiseObject();
 	sAISectionDesc* desc = (sAISectionDesc*) m_desc;
 	m_index = desc->m_index;
-	m_unk0xa0 = desc->m_unk0x78;
+	m_shortcut = desc->m_shortcut;
 	m_unk0xa2 = desc->m_unk0x7a;
-	m_unk0xa4 = desc->m_unk0x7c;
+	m_speedLimit = desc->m_speedLimit;
 
 	int i;
 	for (i = 0; i < 8; i++) {
@@ -760,7 +760,7 @@ void cAISupervisor::AdvanceSection(cAISection*& p_section, const Vector& p_pos, 
 				}
 
 				m_scratch[i] = dot;
-				if (candidate->m_unk0xa0 != 0 && agentSection == 0) {
+				if (candidate->m_shortcut != 0 && agentSection == 0) {
 					agentSection = list[i];
 					m_scratch[i] = 10000.0f;
 				}
@@ -1078,7 +1078,7 @@ void cAIObject::PerceiveEnvironment()
 	for (int n = cObjectList::NumCollidableObjects; n > 0; n--, list++) {
 		cObject* object = *list;
 		cAtomPhysics* body = object->m_pPhysicsObject;
-		if (body && (unsigned char) object->GetControl().GetAIData() != 1 && object->m_pRenderObject && body != carBody &&
+		if (body && (unsigned char) object->GetControl().GetAIData() != tAIDataIgnored && object->m_pRenderObject && body != carBody &&
 			(cAtomPhysics*) body->GetpParentPhysics() != carBody) {
 			Vector offset = *body->GetPos();
 			offset -= carPos;

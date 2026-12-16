@@ -4,6 +4,7 @@
 #include "maths.h"
 #include "objflags.h"
 #include "collisiongrid.h"
+#include "aicontroller.h"
 
 #include <math.h>
 
@@ -37,7 +38,7 @@ int cWheel::GetObjectSize()
 void cWheel::InitialiseObject()
 {
 	cGeneralMobile::InitialiseObject();
-	GetControl().SetAIData(1);
+	GetControl().SetAIData(tAIDataIgnored);
 	m_unk0x240 = Vector(0, 0, 0);
 	m_unk0x23c = 0;
 	m_unk0x258 = 0;

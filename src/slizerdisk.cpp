@@ -9,6 +9,7 @@
 #include "eventnames.h"
 #include "effectsmanager.h"
 #include "soundmanager.h"
+#include "aicontroller.h"
 
 #include <math.h>
 
@@ -688,7 +689,7 @@ void cWeaponSensor::InitialiseObject()
 	Vector up(0.0f, -1.0f, 0.0f);
 	Vector zero(0.0f, 0.0f, 0.0f);
 	((cCollisionObject*) GetCollisionObject())->SetupAsRay(zero, up, g_unk0x533bd0);
-	GetControl().SetAIData(1);
+	GetControl().SetAIData(tAIDataIgnored);
 }
 
 // FUNCTION: LEGORACERS2 0x48d6c0

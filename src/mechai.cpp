@@ -186,12 +186,12 @@ int cMechAIObject::UpdateObject(float p_time)
 	}
 
 	if (m_supervisor->m_count > 0 && m_section != 0) {
-		float limit = m_section->m_unk0xa4;
+		float limit = m_section->m_speedLimit;
 		if (m_car->GetPos()->m_y < limit) {
 			m_lastSection = m_section;
 			m_lastQuad = m_quad;
 			m_supervisor->FindWhereIAm(&m_section, &m_quad, *m_car->GetPos());
-			float limit2 = m_section->m_unk0xa4;
+			float limit2 = m_section->m_speedLimit;
 			if (m_car->GetPos()->m_y < limit2 - 100.0f) {
 				PinkMe();
 			}
