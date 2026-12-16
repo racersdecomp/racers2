@@ -450,6 +450,21 @@ def includes_of(pp):
 C1083_RE = re.compile(r"C1083: Cannot open compiler generated file: '([^']+\.obj)': Permission denied", re.I)
 
 
+def unlink_c1083_text(text, bdir):
+    """Unlink every existing object named by a C1083 line of a build log; returns how many. cl names them relative to
+    the directory it ran in (bdir), not to the caller's cwd."""
+    n = 0
+    for path in sorted({os.path.join(bdir, p) for p in C1083_RE.findall(text)}):
+        if not os.path.exists(path):
+            continue
+        try:
+            unlink_obj(path)
+            n += 1
+        except OSError as e:
+            print('pbuild: could not unlink %s: %s' % (path, e), file=sys.stderr)
+    return n
+
+
 def unlink_c1083(logfile):
     """nmake can decide to rebuild an object pbuild restored as a read-only hard link of a cache file; cl /Fo onto it
     then fails with C1083 'Permission denied' (inp2/inp3, 2026-12-10). Unlink every object such a log names (the cache
@@ -459,13 +474,7 @@ def unlink_c1083(logfile):
         text = open(logfile, encoding='utf-8', errors='replace').read()
     except OSError:
         return 1
-    n = 0
-    for path in sorted(p for p in set(C1083_RE.findall(text)) if os.path.exists(p)):
-        try:
-            unlink_obj(path)
-            n += 1
-        except OSError as e:
-            print('pbuild: could not unlink %s: %s' % (path, e), file=sys.stderr)
+    n = unlink_c1083_text(text, os.path.dirname(os.path.abspath(logfile)))   # the log is written in the build dir
     print('pbuild: unlinked %d read-only object(s) named by C1083' % n)
     return 0 if n else 1
 

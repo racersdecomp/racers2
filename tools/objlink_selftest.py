@@ -7,6 +7,7 @@ A restored object linked into the build directory IS the cache file, so any in-p
 cache for every worktree. Checks, each prints PASS/FAIL (exit 1 on any FAIL):
   guard    (temp cache) a linked restore is read-only; open for write and cl /Fo onto it are refused; unlink_obj
            removes it and leaves the cache file intact.
+  c1083    a C1083 log's relative object path is unlinked from another cwd; autostub's build retries after it.
   mtime    links share one mtime: a source edited here while another worktree's restore touches the shared file must
            still count as out of date (pbuild --count).
   cmp      (skipped by --quick) hashes every cache file linked from build/, appends a unique #pragma message to --unit (default
@@ -30,6 +31,7 @@ os.environ['LR2_OBJLINK'] = '1'
 import pbuild  # noqa: E402
 
 BDIR = os.path.join(ROOT, 'build')
+FAKE_OBJ = b'\x4c\x01 original object bytes'   # passes pbuild.valid_coff
 fails = []
 
 
@@ -52,7 +54,7 @@ def test_guard():
     try:
         c = pbuild.Cache(os.path.join(d, 'cache'), True)
         obj = os.path.join(d, 'x.obj')
-        open(obj, 'wb').write(b'original object bytes')
+        open(obj, 'wb').write(FAKE_OBJ)
         c.store('ab' * 20, obj, 1.0)
         cf = c.obj_path('ab' * 20)
         dst = os.path.join(d, 'b', 'x.obj')
@@ -68,11 +70,46 @@ def test_guard():
         p = subprocess.run(['cl', '/nologo', '/c', '/Fo' + dst, cpp], capture_output=True, text=True, cwd=d)
         cl_refused = p.returncode != 0
         pbuild.unlink_obj(dst)
-        intact = not os.path.exists(dst) and open(cf, 'rb').read() == b'original object bytes'
+        intact = not os.path.exists(dst) and open(cf, 'rb').read() == FAKE_OBJ
         again = c.restore('ab' * 20, dst) is not None and not writable(cf)   # restore re-arms a cleared attribute
         report('guard', ok and refused and cl_refused and intact and again,
                'linked+ro=%s write-refused=%s cl-refused=%s unlink-keeps-cache=%s re-armed=%s' % (ok, refused, cl_refused, intact, again))
     finally:
+        shutil.rmtree(d, onerror=pbuild.rm_ro)
+
+
+def test_c1083():
+    """A C1083 log names objects relative to the build dir: unlinked from any cwd, and autostub's build retries."""
+    import autostub
+    d = tempfile.mkdtemp(prefix='objlink-', dir=BDIR)
+    run = autostub.subprocess.run
+    try:
+        obj = os.path.join(d, 'CMakeFiles', 'x.obj')
+        os.makedirs(os.path.dirname(obj))
+        msg = "fatal error C1083: Cannot open compiler generated file: 'CMakeFiles\\x.obj': Permission denied\n"
+        log = os.path.join(d, 'build.log')
+        open(log, 'w').write(msg)
+
+        def locked():
+            open(obj, 'wb').close()
+            pbuild.set_ro(obj)
+        locked()
+        cli = pbuild.unlink_c1083(log) == 0 and not os.path.exists(obj)
+        locked()
+        builds = []
+
+        def fake(cmd, **kw):
+            if cmd[0] != 'cmake':
+                return subprocess.CompletedProcess(cmd, 0, '', '')
+            builds.append(1)
+            bad = os.path.exists(obj)
+            return subprocess.CompletedProcess(cmd, 2 if bad else 0, msg if bad else '', '')
+        autostub.subprocess.run = fake
+        ok, _ = autostub.run_build(d)
+        report('c1083', cli and ok and len(builds) == 2,
+               'unlinked-from-other-cwd=%s autostub-retry=%s builds=%d' % (cli, ok, len(builds)))
+    finally:
+        autostub.subprocess.run = run
         shutil.rmtree(d, onerror=pbuild.rm_ro)
 
 
@@ -190,6 +227,7 @@ def main():
     if not pbuild.cache_dir():
         sys.exit('LR2_SHARED not set: source tools/env.sh')
     test_guard()
+    test_c1083()
     test_mtime(unit)
     if '--quick' not in a:
         test_cmp(unit)
