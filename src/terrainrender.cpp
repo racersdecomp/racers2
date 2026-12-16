@@ -147,7 +147,7 @@ void FUN_004ea550(cTerrain2* p_terrain)
 							}
 						}
 
-						tile->m_mip[lod].SetMipEdges((signed char*) &flags);
+						tile->m_mip[lod].SetMipEdges(&flags);
 					}
 
 					rows = p_terrain->m_tilesY;
@@ -542,7 +542,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 	SetRenderState((D3DRENDERSTATETYPE) 0x93, 0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x91, 0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
-	FUN_004dfec0((float*) &saved);
+	FUN_004dfec0(saved.m_v);
 }
 
 // One vertex from one height-field point: u and x from the column, y from the height, the normal from

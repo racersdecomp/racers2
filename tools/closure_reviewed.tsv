@@ -179,6 +179,9 @@ mobilebody.cpp	raw	return \((Vector|Matrix|Quaternion)\*\) &m_	FALSE: only remov
 minifig.cpp	raw	cUnk0x5430f8\*\) &gLegoCollisionEffects	INHERENT for now: the original builds the object with cAtomPhysics vtable 0x531c3c, PS2 cLegoCollisionEffects has only a dtor; deriving the class drops 0x4515d0 100->88.89 and unpairs 0x451600	son195
 minifig.cpp	raw	\*\(float\*\) p_value	INHERENT: untyped void* message payload (cObject::ProcessMessage)	son195
 minifig.cpp	raw	sMiniFigColour\(const sMiniFigColour& p_other\)	INHERENT: 4-byte colour copied as one dword (match-only copy ctor, colour pack)	son195
+unk5331f0.cpp	inherent	\*\(int\*\) &pos\.m_y = \*\(int\*\) &t;	float bit copy keeps t in memory; pos.m_y = t, pos.Set and sVec2(0,t) all give 84.2 (100 with the int copy); no source lever found (UNVERIFIED)	son197
+terrainrender.cpp	inherent	\*\(sColour4\*\) &wire	colour pun: one dword pushed as sColour4; a byte-wise local costs a frame slot (site comment)	son197
+terrainrender.cpp	inherent	\*\(int\*\) &params\.m_ambient = -1	colour pun: the four colour bytes stored as one dword	son197
 d3dbuffer.cpp	inherent	\*\(cTextureUV\*\) \(p_source\.m_cursor	source-buffer texture set i read through the vertex byte stride (cursor + i*8 + texCoordOffset), the form the original computes; was a (float*) view of the same address before the cTextureUV interface	op160
 generalstatic.cpp	inherent	\*\(sFileName\*\)	sInitGeneralStatic::m_model is unconstructed char[0x80] storage: 0x404260 copies it with rep movsd and sFileName() is out of line, so a real sFileName member would add a constructor call the original does not have (same as gameflow sInitLegoUniqueBlocks)	sav17
 generalmobile.cpp	inherent	\*\(unsigned int\*\) this = p_word	bit-field flags word packed in one store (sDescMobileFlags: the bitfields are the real layout; op143 documents the read-modify-write forms at the bit sites)	sav17
