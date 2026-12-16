@@ -10,7 +10,7 @@ class cRegisterLightDir : public cObjectFactory {
 public:
 	cRegisterLightDir() : cObjectFactory("cDirectionalLight") {}
 	// FUNCTION: LEGORACERS2 0x4ff9c0
-	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cDirectionalLight((sObjectDesc*) p_desc); }
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cDirectionalLight((sInitCObject*) p_desc); }
 	// FUNCTION: LEGORACERS2 0x4ffa90
 	virtual int ConvertInitDataToNewFormat(void* p_buffer, unsigned int& p_size, int p_c, unsigned int p_bufferSize)
 	{
@@ -87,7 +87,7 @@ class cRegisterAmbientLight : public cObjectFactory {
 public:
 	cRegisterAmbientLight() : cObjectFactory("cAmbientLight") {}
 	// FUNCTION: LEGORACERS2 0x500150
-	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cAmbientLight((sObjectDesc*) p_desc); }
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cAmbientLight((sInitAmbientLight*) p_desc); }
 	// FUNCTION: LEGORACERS2 0x5001a0
 	virtual int ConvertInitDataToNewFormat(void* p_buffer, unsigned int& p_size, int p_c, unsigned int p_bufferSize)
 	{

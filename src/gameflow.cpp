@@ -1103,7 +1103,7 @@ void cSecondaryManager::SetRaceData()
 			index = 0;
 		}
 
-		gpRaceData->m_racerData[i].m_pWheelData = (sCarBuilderEntry*) &g_gfTable570e08[index];
+		gpRaceData->m_racerData[i].m_pWheelData = &WheelData[index];
 	}
 
 	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
@@ -1617,14 +1617,13 @@ void cSecondaryManager::SetVideoToPlay(const char* p_name)
 // The directional lights' description: the header (the original copies g_patchInit into a
 // header local first and that into the description) and what cLight and
 // cDirectionalLight read at 0x34 / 0x64 (sLightDesc layout; 0x70 bytes on the stack).
-struct sGfLightDesc {
+struct sGfLightDesc : public sInitCObject {
 	sGfLightDesc(const sInitCObject& p_head, const sColour& p_ambient, const sColour& p_diffuse, const sColour& p_specular,
 		const Vector& p_direction)
-		: m_head(p_head), m_ambient(p_ambient), m_diffuse(p_diffuse), m_specular(p_specular), m_direction(p_direction)
+		: sInitCObject(p_head), m_ambient(p_ambient), m_diffuse(p_diffuse), m_specular(p_specular), m_direction(p_direction)
 	{
 	}
 
-	sInitCObject m_head; // 0x00
 	sColour m_ambient;          // 0x34
 	sColour m_diffuse;          // 0x44
 	sColour m_specular;         // 0x54
@@ -1696,7 +1695,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 
 	// The ambient light.
 	sInitAmbientLight ambient(String24("NoName"), String24(g_emptyName), cRGBA(0x96, 0x96, 0x96, 0xff));
-	m_pAmbLight = new cAmbientLight((sObjectDesc*) &ambient);
+	m_pAmbLight = new cAmbientLight(&ambient);
 	m_pAmbLight->InitialiseObject();
 
 	// The three directional lights. REAL BUG fixed (L1b): the colours were given in the order of the
@@ -1706,7 +1705,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	sGfLightDesc lightDesc(head, sColour(0.5f, 0.5f, 0.5f, 1.0f), sColour(1.0f, 1.0f, 1.0f, 1.0f),
 		sColour(0.5f, 0.5f, 0.5f, 1.0f), Vector(0.0f, -1.0f, 0.0f));
 	for (i = 0; i < 3; i++) {
-		m_pDirLight[i] = new cDirectionalLight((sObjectDesc*) &lightDesc);
+		m_pDirLight[i] = new cDirectionalLight(&lightDesc);
 		m_pDirLight[i]->InitialiseObject();
 		m_pDirLight[i]->SwitchLight(0);
 	}
@@ -1723,7 +1722,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	}
 	else {
 		nameC = &g_uniqueBricksGeneric;
-		nameD = &((sFileName*) &UniqueBrickNamesWorldSpecific)[p_world];
+		nameD = &(&UniqueBrickNamesWorldSpecific.m_sandy)[p_world];
 	}
 
 	sBrickCreationWrapper* list[40];
@@ -1748,7 +1747,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	bricks.m_useCollision = 1;
 	bricks.m_progressStart = 0.34f;
 	bricks.m_progressEnd = 0.7f;
-	m_pUniqueBlocksManager = new cLegoUniqueBlocks((sObjectDesc*) &bricks, (sUniqueBricksInit*) bricks.m_listName);
+	m_pUniqueBlocksManager = new cLegoUniqueBlocks(&bricks.m_head, (sUniqueBricksInit*) bricks.m_listName);
 	m_pUniqueBlocksManager->InitialiseObject();
 
 	m_pCarBuilder->Initialise(gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle], p_world);
@@ -1892,7 +1891,7 @@ void cSecondaryManager::LoadLanguageStrings()
 				m_pLanguageStrings[i] = 0;
 			}
 			else {
-				sprintf(path.m_name, "%s.%s", (const char*) &LocalisationFileRootName, LocalisationFileExtensions[i]);
+				sprintf(path.m_name, "%s.%s", LocalisationFileRootName.m_name, LocalisationFileExtensions[i]);
 				cFile file(path.m_name, tFileRead, 0);
 				int size = file.Size();
 				file.Read(data, size, 1);

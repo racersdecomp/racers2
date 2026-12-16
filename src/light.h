@@ -67,7 +67,7 @@ void FUN_004beef0(_D3DLIGHT8* p_light, cLight* p_data); // fills a light from th
 // VTABLE: LEGORACERS2 0x530534 cDirectionalLight
 class cDirectionalLight : public cObject, public cLight {
 public:
-	cDirectionalLight(sObjectDesc* p_desc)
+	cDirectionalLight(sInitCObject* p_desc)
 		: cObject(tGeneral, p_desc, 0), cLight((sLightDesc*) p_desc), m_direction(((sLightDesc*) p_desc)->m_unk0x64)
 	{
 		m_direction.Normalise();
@@ -238,8 +238,8 @@ struct sInitAmbientLight : public sInitCObject {
 class cAmbientLight : public cObject {
 public:
 	void SetLightInfo(); // 0x4bedb0: the display's ambient colour from m_desc.m_colour
-	cAmbientLight(sObjectDesc* p_desc)
-		: cObject(tGeneral, p_desc, 0), m_desc(*(sInitAmbientLight*) p_desc)
+	cAmbientLight(sInitAmbientLight* p_desc)
+		: cObject(tGeneral, p_desc, 0), m_desc(*p_desc)
 	{
 	}
 

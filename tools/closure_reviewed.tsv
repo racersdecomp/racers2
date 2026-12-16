@@ -8,7 +8,7 @@ display.cpp	enum	*	72 hits all D3D format / DeviceId / mask / count, none a stat
 display.cpp	desc	n/a	sDisplayOptions is a registry-options struct, not an init desc	son124
 carbuilderscreen.cpp	enum	*	remaining hits are bit flags / sound ids / counts after m_state + menu rows were named (card item 3)	son120
 carbuilderscreen.cpp	desc	done	sCarBuilderItemDesc replaced by sItemDesc	son120
-gameflow.cpp	enum	2140-2164	LANID switch (value & 0x3ff): Windows language ids, not states (card item 3)	son122
+gameflow.cpp	enum	2137-2164	LANID switch (value & 0x3ff): Windows language ids, not states (card item 3)	son122
 gameflow.cpp	desc	done	cSecondaryManager takes sInitSecondaryManager : sInitCObject (PS2 ctor param, initdesc_hierarchy_1215 row 0x426f20); the camera/light/bricks desc casts at construction sites belong to those classes D-blocks (sGmCameraDesc = sCameraDesc twin, sInitAmbientLight vs sObjectDesc*)	op152
 eventlist.cpp	desc	done	parser fills the PS2 per-type sInit*Event and passes it by reference to the event ctor (no casts, no cEvent0x typedefs)	op153
 worldrain.cpp	enum	*	no state labels: flags, a sound index, a numeric detail scale (card item 3)	op133
@@ -171,3 +171,6 @@ hullmesh.cpp	raw	unsigned int bits = \*|absDist = \*\(float\*\) &bits	INHERENT: 
 hullquery.cpp	raw	\*\(int\*\) &p_[ab] \^=	INHERENT: xor swap of floats through int (second operand of each line; the auto exemption only takes the first) (V1/V3)	son192
 watercourse.cpp	inherent	\(float\*\) \(?(leftVertex|rightVertex)	byte stride walk of the locked vertex buffer (GetVertexOffset / GetTextureCoordsOffset): vertex format is runtime data	son191
 frontend.cpp	raw	AddMiniFig\(\*\(\(sCharacterInfo\*\) rec\)\)	int[4] local: a sCharacterInfo local adds its zeroing ctor, which the original does not have (CreateMenu 100 -> 94.4 with it)	son191
+displaytexture.cpp	raw	IDirect3D(Cube)?Texture8\*\*\) &	D3D8 CreateTexture/CreateCubeTexture out-param: m_d3dTextures is IDirect3DBaseTexture8*[2], the SDK takes the derived pointer type (INHERENT, sdk-out)	son193
+displaytexture.cpp	inherent	unsigned int c[0-3] = \*\(unsigned int\*\)	4-byte load of a 24bpp pixel from a byte walk (stride 3): no member or type to name (INHERENT)	son193
+gameflow.cpp	raw	\*\(sFileName\*\) bricks\.m_	sInitLegoUniqueBlocks keeps its three names as char[0x80]: the original runs no sFileName constructor for them (sFileName() is out of line), so struct assignment goes through a view (INHERENT)	son193

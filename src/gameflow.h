@@ -35,10 +35,6 @@ class cSoundVoice;
 
 // gpGameData: sGameData, gamemanager.h.
 
-struct sGfTable570e08 {
-	int m_d[10];
-};
-
 // The character table at 0x543734 (name, model, ...) and the model choice tables.
 struct sTextBoxSpeaker;
 extern int NumCarsPerWorld[5];
@@ -48,8 +44,6 @@ extern int DefaultNumberOfLapsPerTrack[25]; // gameflow.cpp, 0x53ee68
 // 0x5537e8 / 0x553140 are carbuilder.cpp g_uniqueBricksGeneric / UniqueBrickNamesWorldSpecific (read as file names).
 struct sBrickFileList;
 // gTheGameManager.m_pControllers: gamemanager.h.
-// 0x570e08 is declared as char[] in gamemanager.h.
-#define g_gfTable570e08 ((sGfTable570e08*) WheelData)
 
 // gTheGameManager.m_bootVideosPlayed: gamemanager.h.
 extern int pNVRResource;
