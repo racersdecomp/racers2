@@ -142,42 +142,6 @@ void Delete();
 
 
 
-// Bits of sCameraDesc::m_unk0x60 as this unit sets them.
-struct sGmCameraBits {
-	unsigned int m_camera : 3;
-	unsigned int m_b3 : 1;
-	unsigned int m_b4 : 1;
-	unsigned int m_b56 : 2;
-	unsigned int m_b7 : 1;
-};
-
-// sCameraDesc (camera.h) as the game code builds it: PS2 sInitCamera, whose inline ctor (multidef, Game Control.cpp)
-// takes the head, the viewport (cRect), rotation and position BY VALUE and the five bit fields and the float (inp2).
-// SIZE 0x68
-struct sGmCameraDesc {
-	sGmCameraDesc(const sInitCObject& p_head, cRect p_view, Quaternion p_rot, Vector p_pos, unsigned int p_camera,
-		int p_b3, int p_b4, unsigned char p_b56, int p_b7, float p_f)
-		: m_head(p_head), m_viewport(p_view)
-	{
-		m_rot = p_rot;
-		m_pos = p_pos;
-		m_bits.m_camera = p_camera;
-		m_bits.m_b3 = p_b3;
-		m_bits.m_b4 = p_b4;
-		m_bits.m_b56 = p_b56;
-		m_bits.m_b7 = p_b7;
-		m_unk0x64 = p_f;
-	}
-
-	sInitCObject m_head;   // 0x00
-	cRect m_viewport;      // 0x34
-	Quaternion m_rot;           // 0x44
-	Vector m_pos;           // 0x54
-	sGmCameraBits m_bits;  // 0x60
-	float m_unk0x64;             // 0x64
-};
-
-
 int FUN_004a4bc0(const char* p_path); // file.cpp
 
 extern char g_registryPath[0x100];

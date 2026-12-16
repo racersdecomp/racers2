@@ -56,7 +56,7 @@ void GetSmallerName(char* p_out, const char* p_path);
 // VTABLE: LEGORACERS2 0x52f584
 class cBodypartManager : public cObject {
 public:
-	cBodypartManager(sObjectDesc* p_desc, const sFileName* p_files)
+	cBodypartManager(sInitCObject* p_desc, const sFileName* p_files)
 		: cObject(tGeneral, p_desc, 0), m_headsFile(p_files[0]), m_torsosFile(p_files[1]), m_legsFile(p_files[2]),
 		  m_facesFile(p_files[3]), m_alienHeadsFile(p_files[4]), m_alienTorsosFile(p_files[5]),
 		  m_ramaHeadsFile(p_files[6]), m_ramaTorsosFile(p_files[7])

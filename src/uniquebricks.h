@@ -119,7 +119,7 @@ public:
 	// The inline constructor (w/g38, at 0x42a11d): every brick is default-constructed (its name and
 	// its four 0x28-byte records, the vector constructor iterator over 0x200 bricks). Everything is in the
 	// init list: the original stores m_progressStart / m_progressEnd after the bricks and BEFORE the vptr (hierscan).
-	cLegoUniqueBlocks(sObjectDesc* p_desc, const sUniqueBricksInit* p_init)
+	cLegoUniqueBlocks(sInitCObject* p_desc, const sUniqueBricksInit* p_init)
 		: cObject(tGeneral, p_desc, 0), m_gridWidth(0.4f), m_gridHeight(0.16f), m_fileName(p_init->m_listName),
 		  m_genericList(p_init->m_genericList), m_worldList(p_init->m_worldList), m_cars(p_init->m_cars),
 		  m_numCars(p_init->m_numCars), m_garageCars(p_init->m_garageCars), m_numGarageCars(p_init->m_numGarageCars),

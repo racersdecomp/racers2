@@ -28,9 +28,9 @@ public:
 	void LoadCharacterFaceTextures(int p_mask);      // load the text box faces for a character set
 	void RemoveCharacterFaceTextures(int p_mask);      // release them
 	void FUN_00435970(char* p_out, int p_idx); // faces file name for entry p_idx // PS2? cOverlayTextureManager::LoadPlayerFaceTextures
-	int GetPlayerFaceIndex(int* p_pos);       // face entry for a position
+	int GetPlayerFaceIndex(const sCharacterInfo* p_info); // face entry for a character
 	void FUN_00435a30(unsigned int p_idx); // load one player face quarter
-	void FUN_00435b40(int* p_pos);      // load the faces (0: all, else the one for a position)
+	void FUN_00435b40(const sCharacterInfo* p_info); // load the faces (0: all, else the one for a character)
 	void RemovePlayerFaceTextures(const sCharacterInfo* p_pos);      // release them
 	void LoadMenuTextures(int p_a);         // load the pause menu graphics
 	void RemoveMenuTextures(int p_a);         // release them

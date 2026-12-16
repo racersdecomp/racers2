@@ -52,7 +52,7 @@ public:
 // VTABLE: LEGORACERS2 0x52f63c
 class cPauseModeDetector : public cObject {
 public:
-	cPauseModeDetector(sObjectDesc* p_desc); // 0x407f00
+	cPauseModeDetector(sInitCObject* p_desc); // 0x407f00
 };
 
 // The Game Manager's init (0x407250) builds it inline: 0x407f00, then this vtable. (bug2: it used to be
@@ -62,7 +62,7 @@ public:
 // VTABLE: LEGORACERS2 0x52f5ec
 class cPauseDetector : public cPauseModeDetector {
 public:
-	cPauseDetector(sObjectDesc* p_desc) : cPauseModeDetector(p_desc) {}
+	cPauseDetector(sInitCObject* p_desc) : cPauseModeDetector(p_desc) {}
 	// No destructor declared: PS2 has an out-of-line ~cLegoPauseDetector, but PC vtable slot 0 is 0x4534e0 (the shared
 	// scalar deleting destructor, no vptr store); an explicit empty ~cPauseDetector() stores the vptr and stops folding
 	// (vftable 100 -> 95, son106).
