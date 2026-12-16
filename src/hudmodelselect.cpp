@@ -78,7 +78,7 @@ void cCarSelect::Initialise(cFont* p_font)
 void cCarSelect::ShutDown()
 {
 	if (m_cameraHandle != -1) {
-		gTheGameManager.m_pSecondaryManager->ReturnCamera3D(*((cObject**) &m_camera), m_cameraHandle);
+		gTheGameManager.m_pSecondaryManager->ReturnCamera3D(m_camera, m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 
@@ -96,7 +96,7 @@ void cCarSelect::Begin(int p_id, const sVec2& p_pos, float p_scale, int p_flag, 
 	m_unk0x48 = p_flag;
 	m_count = 0;
 	m_current = 0;
-	m_cameraHandle = gTheGameManager.m_pSecondaryManager->GetCamera3D(*((cObject**) &m_camera));
+	m_cameraHandle = gTheGameManager.m_pSecondaryManager->GetCamera3D(m_camera);
 	m_size = CarSelectViewPortSize;
 	m_size *= p_scale;
 	float halfHeight = m_size.m_y * 0.5f;
@@ -120,7 +120,7 @@ void cCarSelect::Begin(int p_id, const sVec2& p_pos, float p_scale, int p_flag, 
 }
 
 // FUNCTION: LEGORACERS2 0x42b900
-void cCarSelect::AddCar(sCarBrickData* p_model)
+void cCarSelect::AddCar(sBrickCreationWrapper* p_model)
 {
 	m_models[m_count] = p_model;
 	m_count = m_count + 1;
@@ -189,7 +189,7 @@ void cCarSelect::End()
 
 	cMenuItem::End();
 	if (m_cameraHandle != -1) {
-		gTheGameManager.m_pSecondaryManager->ReturnCamera3D(*((cObject**) &m_camera), m_cameraHandle);
+		gTheGameManager.m_pSecondaryManager->ReturnCamera3D(m_camera, m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 
@@ -251,7 +251,7 @@ void cCarSelect::FindMenuItemBounds()
 }
 
 // FUNCTION: LEGORACERS2 0x42bc90
-int cCarSelect::GetCCData(sCarBrickData*& p_out)
+int cCarSelect::GetCCData(sBrickCreationWrapper*& p_out)
 {
 	p_out = m_models[m_current];
 	return m_current;

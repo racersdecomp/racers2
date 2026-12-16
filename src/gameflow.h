@@ -281,8 +281,8 @@ public:
 	void SetUpStuffAfterLoadingGameData();
 	int SetScreenResolution(const sDisplayMode& p_mode); // PS2 SetScreenResolution(const sScreenResStore&) (dead-stripped on PS2; op152)
 	int GetButtonPressed(int p_mask);
-	int GetCamera3D(cObject*& p_out);
-	void ReturnCamera3D(cObject*& p_out, int p_id);
+	int GetCamera3D(cCamera*& p_out);
+	void ReturnCamera3D(cCamera*& p_out, int p_id);
 	int GetMiniFig(cLegoMiniFig*& p_out);
 	void ReturnMiniFig(cLegoMiniFig*& p_out, int p_unused);
 	int GetAmbientLight(cAmbientLight*& p_out);

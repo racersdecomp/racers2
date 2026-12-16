@@ -77,14 +77,6 @@ enum eBrickFit {
 	eBrickFit_Supported = 4    // fits on a pin
 };
 
-// Controller state passed to Update.
-struct sBrickInput {
-	int m_unk0x00;          // 0x00
-	unsigned int m_buttons; // 0x04 0x120 = rotate one way, 0x90 = the other
-	int m_unk0x08;          // 0x08
-	unsigned int m_dpad;    // 0x0c bits 1/2 = x -1/+1, 4/8 = z -1/+1
-};
-
 // Chassis lookup, a member object of the game state (0x554470 + 0x6c); the name is a guess.
 // Hot state of the game that the builder reads (the object at 0x554470): cSecondaryManager (unk554470.h).
 
@@ -134,7 +126,7 @@ public:
 	void InitialiseObject();                  // 0x4011b0 slot 4: create the bricks
 	void ShutDownObject();                  // 0x401420 slot 7: destroy the bricks
 
-	void Update(float p_time, sBrickInput& p_input);
+	void Update(float p_time, sEdgeControlData& p_input);
 	int ChangeBrickToNewUniqueBlock(int p_brick, int p_rot);
 	int ActivateANewBrick(int p_brick, int p_rot);
 	void DeselectCurrentBrick();

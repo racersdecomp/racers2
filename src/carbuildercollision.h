@@ -12,6 +12,13 @@ struct sBrickCell {
 		m_y = 0;
 		m_z = 0;
 	}
+	// the car builder's static grid constants store these three bytes. UNSURE-SIG
+	sBrickCell(unsigned char p_x, unsigned char p_y, unsigned char p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
 
 	unsigned char m_x; // 0x00
 	unsigned char m_y; // 0x01

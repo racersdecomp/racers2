@@ -552,7 +552,7 @@ void cCharacterBuilderManager::ReturnLights()
 // FUNCTION: LEGORACERS2 0x464c20
 void cCharacterBuilderManager::SetUpCamera()
 {
-	m_unk0x2728 = FUN_inline_Unk554470()->GetCamera3D(*((cObject**) &m_unk0x2724));
+	m_unk0x2728 = FUN_inline_Unk554470()->GetCamera3D(m_unk0x2724);
 	sDisplayOptions* display = gpDisplayChars;
 	// The four factors are literals: a named constant global would be loaded first (fx4 FX-N3).
 	float fw = (float) display->m_width;
@@ -574,7 +574,7 @@ void cCharacterBuilderManager::SetUpCamera()
 void cCharacterBuilderManager::ReturnCamera()
 {
 	if (m_unk0x2728 != -1) {
-		FUN_inline_Unk554470()->ReturnCamera3D(*((cObject**) &m_unk0x2724), m_unk0x2728);
+		FUN_inline_Unk554470()->ReturnCamera3D(m_unk0x2724, m_unk0x2728);
 		m_unk0x2724 = 0;
 		m_unk0x2728 = -1;
 	}

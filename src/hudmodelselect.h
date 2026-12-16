@@ -1,7 +1,7 @@
 #ifndef HUDMODELSELECT_H
 #define HUDMODELSELECT_H
 
-struct sCarBrickData;
+struct sBrickCreationWrapper;
 class cCarDisplay;
 class cAmbientLight;
 class cDirectionalLight;
@@ -25,15 +25,15 @@ public:
 	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);           // 0x42bb00 slot 5
 
 	void Begin(int p_id, const sVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
-	void AddCar(sCarBrickData* p_model);
+	void AddCar(sBrickCreationWrapper* p_model);
 	void SetCurrCar(int p_index);
-	int GetCCData(sCarBrickData*& p_out);
+	int GetCCData(sBrickCreationWrapper*& p_out);
 	void SetUpLights();
 	void RemoveLights();
 	void SetUpViewPort(const sVec2& p_pos, const sVec2& p_size);
 
 	int m_unk0x48;                    // 0x48
-	sCarBrickData* m_models[80];      // 0x4c
+	sBrickCreationWrapper* m_models[80];      // 0x4c
 	int m_count;                      // 0x18c
 	int m_current;                    // 0x190
 	cCamera* m_camera;      // 0x194

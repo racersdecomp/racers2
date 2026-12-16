@@ -162,7 +162,7 @@ static inline void CellDelta(const sBrickCell& p_a, const sBrickCell& p_b, int& 
 
 // Moves or rotates the brick being held by one step according to the controller.
 // FUNCTION: LEGORACERS2 0x401490
-void cBrickManager::Update(float p_time, sBrickInput& p_input)
+void cBrickManager::Update(float p_time, sEdgeControlData& p_input)
 {
 	if (m_current < 0 || m_current == m_held) {
 		return;
@@ -171,7 +171,7 @@ void cBrickManager::Update(float p_time, sBrickInput& p_input)
 	int dx = 0;
 	int dz = 0;
 	int rot = 0;
-	unsigned int dpad = p_input.m_dpad;
+	unsigned int dpad = p_input.EdgeAxesBits;
 	if (dpad != 0) {
 		if (dpad & 1) {
 			dz = -1;
@@ -187,10 +187,10 @@ void cBrickManager::Update(float p_time, sBrickInput& p_input)
 			dx = 1;
 		}
 	}
-	else if (p_input.m_buttons & 0x120) {
+	else if (p_input.m_pressed & 0x120) {
 		rot = 1;
 	}
-	else if (p_input.m_buttons & 0x90) {
+	else if (p_input.m_pressed & 0x90) {
 		rot = 3;
 	}
 

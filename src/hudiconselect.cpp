@@ -70,7 +70,7 @@ cMiniFigSelect::cMiniFigSelect()
 void cMiniFigSelect::ShutDown()
 {
 	if (m_cameraHandle != -1) {
-		gTheGameManager.m_pSecondaryManager->ReturnCamera3D(*((cObject**) &m_camera), m_cameraHandle);
+		gTheGameManager.m_pSecondaryManager->ReturnCamera3D(m_camera, m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 
@@ -94,7 +94,7 @@ void cMiniFigSelect::Begin(int p_id, const sVec2& p_pos, float p_scale, int p_fl
 	cHudResources* figs = gTheGameManager.m_pSecondaryManager;
 	m_spriteHandle = figs->GetMiniFig(m_sprite);
 	cHudResources* cams = gTheGameManager.m_pSecondaryManager;
-	m_cameraHandle = cams->GetCamera3D(*((cObject**) &m_camera));
+	m_cameraHandle = cams->GetCamera3D(m_camera);
 	m_size = MiniFigViewPortSize;
 	m_size *= p_scale;
 	float halfHeight = m_size.m_y * 0.5f;
@@ -184,7 +184,7 @@ void cMiniFigSelect::End()
 
 	cMenuItem::End();
 	if (m_cameraHandle != -1) {
-		gTheGameManager.m_pSecondaryManager->ReturnCamera3D(*((cObject**) &m_camera), m_cameraHandle);
+		gTheGameManager.m_pSecondaryManager->ReturnCamera3D(m_camera, m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 

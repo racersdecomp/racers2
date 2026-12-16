@@ -1759,7 +1759,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				if (n > 0) {
 					total += n;
 					do {
-						blob->AddCar((sCarBrickData*) *model);
+						blob->AddCar(*model);
 						model++;
 						n--;
 					} while (n != 0);
@@ -1769,7 +1769,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				sBrickCreationWrapper* rec = gpGameData->m_garageCars;
 				total += 0x28;
 				for (int n = 0x28; n != 0; n--) {
-					blob->AddCar((sCarBrickData*) rec);
+					blob->AddCar(rec);
 					rec++;
 				}
 				cCarLockData* flags = &gpGameData->m_carLockData;
@@ -1777,7 +1777,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				for (i = 0; i < NumUnlockableCars; i++) {
 					int id = UnlockableCars[i];
 					if (flags->IsCarUnlocked(id) != 0) {
-						blob->AddCar((sCarBrickData*) table[id]);
+						blob->AddCar(table[id]);
 						total++;
 					}
 				}
@@ -1815,7 +1815,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			at.m_x = at.m_x - 0.1f;
 			at.m_y = at.m_y - 0.06f;
 			blob->Begin(-1, at, 0.5f, 1, 1, 1);
-			blob->AddCar((sCarBrickData*) &player->m_bricks);
+			blob->AddCar(&player->m_bricks);
 			blob->SetCurrCar(0);
 			blob->m_needsMenuBox = 1;
 		}
@@ -4077,7 +4077,7 @@ int cMenuManager::GetCCData(int p_id, sBrickCreationWrapper& p_out)
 		cMenuItem* item = pMenuItems[i];
 		if (item->m_id == p_id) {
 			sBrickCreationWrapper* blob = 0;
-			int result = ((cCarSelect*) item)->GetCCData(*((sCarBrickData**) &blob));
+			int result = ((cCarSelect*) item)->GetCCData(blob);
 			if (blob == 0) {
 				return result;
 			}
