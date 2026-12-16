@@ -20,7 +20,7 @@ struct sNetPlayer {
 
 	int m_id;                // 0x00
 	sPlayerName m_name;         // 0x04
-	int m_unk0x18;           // 0x18
+	float m_missingTime;     // 0x18 UNSURE-NAME: seconds absent from the sync's player list
 	int m_unk0x1c;           // 0x1c
 	unsigned int m_flags;    // 0x20 bits 0, 1, 2: ready flags
 	float m_unk0x24;         // 0x24
@@ -100,16 +100,31 @@ struct sInitNetworkControl : public sInitCObject {
 	sInitNetworkControl(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };
 
-// UNSURE-NAME: values of cNetworkControl::m_mode / m_serverState / m_clientState (the members stay int), named from
-// what gamenet.cpp does in each. Only the states with a clear role are listed.
+// UNSURE-NAME: values of cNetworkControl::m_mode / m_serverState / m_clientState (the members stay int; no PS2 enum),
+// named from what gamenet.cpp does in each. Values not listed (server 5, 7, 9; client 7, 9) have no evidenced role.
 enum eNetControlMode { eNetControlModeServer = 1, eNetControlModeClient = 2, eNetControlModeNone = 3 };
-enum eNetServerState { eNetServerStateIdle = 0, eNetServerStateCreating = 1, eNetServerStateLobby = 2, eNetServerStateLoading = 3 };
+enum eNetServerState {
+	eNetServerStateIdle = 0,
+	eNetServerStateCreating = 1,       // server up, waiting for the local player id
+	eNetServerStateLobby = 2,
+	eNetServerStateLoading = 3,        // waiting for every player's data
+	eNetServerStateStartCountdown = 4, // then ServerStartingRace
+	eNetServerStateSyncCountdown = 6,  // then BroadcastSyncPulse
+	eNetServerStateRaceFinished = 8,
+	eNetServerStateNone = 0xb
+};
 enum eNetClientState {
 	eNetClientStateIdle = 0,
 	eNetClientStateEnumerating = 1,
 	eNetClientStateConnecting = 2,
-	eNetClientStateJoining = 3,
-	eNetClientStateLobby = 4
+	eNetClientStateJoining = 3,        // connected, waiting for the local player id
+	eNetClientStateLobby = 4,
+	eNetClientStateLoading = 5,        // waiting for every player's data
+	eNetClientStateWaitStart = 6,
+	eNetClientStateWaitSync = 8,
+	eNetClientStateRaceFinished = 10,
+	eNetClientStateFinishSent = 0xb,
+	eNetClientStateNone = 0xd
 };
 
 // VTABLE: LEGORACERS2 0x5342bc
@@ -185,9 +200,9 @@ public:
 	}
 
 	int m_state;                  // 0x58
-	int m_mode;                   // 0x5c 1 = server, 2 = client, 3 = none
-	int m_serverState;            // 0x60
-	int m_clientState;            // 0x64
+	int m_mode;                   // 0x5c eNetControlMode
+	int m_serverState;            // 0x60 eNetServerState
+	int m_clientState;            // 0x64 eNetClientState
 	float m_timer;                // 0x68
 	char m_unk0x6c[0x830];        // 0x6c
 	char m_sessions[0x2bc];       // 0x89c session list
@@ -215,7 +230,6 @@ public:
 	void ReceiveName(int p_from, sPacket_NameData* p_packet); // PS2, unreferenced (no PC code) (hdr28)
 	void RequestCarData(int p_to); // PS2, unreferenced (no PC code) (hdr28)
 	void RequestMinifigData(int p_to); // PS2, unreferenced (no PC code) (hdr28)
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 };
 
 // The Game Manager member at 0x5544b0 (pNetControl) is this session.

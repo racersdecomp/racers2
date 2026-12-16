@@ -58,6 +58,9 @@ class cObject;           // objectlist.h (hdr28)
 struct String24;
 
 // The object gpNetworkManager points at, as this unit uses it (network / replay?).
+// UNSURE-NAME: the session state at +0x20 of the network class (GetConnectionStatus).
+enum eNetSessionState { tSessionNone = 0, tSessionJoining = 1, tSessionHosting = 2 };
+
 class cControllerSync {
 public:
 	virtual void Initialise();
