@@ -1,6 +1,7 @@
 #ifndef CARBRICKDISPLAY_H
 #define CARBRICKDISPLAY_H
 
+#include "brickcreation.h"
 #include "carbuilderbrick.h"
 #include "maths.h"
 
@@ -13,24 +14,6 @@
 typedef cLegoBrickObject cCarBrick;
 // DestroyALegoBrick: carbuilderwheel.h.
 
-// What BuildCar shows: a car (chassis) with its bricks. In the game manager it is the
-// 0x2f4-byte record of a built car (0x6c / 0x94c into the player's slot). The names are guesses.
-// SIZE 0x14 (the entry loop strides by 0x14, 0x46a6b2)
-struct sCarBrickEntry {
-	Vector m_pos;  // 0x00
-	int m_brick;  // 0x0c
-	int m_rot;    // 0x10
-};
-
-struct sCarBrickData {
-	int m_count;        // 0x00 number of entries
-	int m_numA;         // 0x04 (below 3: chassis 0)
-	int m_chassis;      // 0x08 chassis index into the table at 0x570e08
-	Vector m_min;        // 0x0c bounding box of the car
-	Vector m_max;        // 0x18
-	sCarBrickEntry m_entries[1]; // 0x24 (m_count of them)
-};
-
 // SIZE 0xa0
 class cCarDisplay {
 public:
@@ -40,14 +23,14 @@ public:
 
 	void Initialise();
 	void ShutDown();
-	void BuildCar(sCarBrickData* p_data, const Vector& p_pos, const Quaternion& p_rot, int p_d);
+	void BuildCar(sBrickCreationWrapper* p_data, const Vector& p_pos, const Quaternion& p_rot, int p_d);
 	void DestroyCar();
-	void SetNewCar(sCarBrickData* p_data, const Vector& p_pos, const Quaternion& p_rot, int p_d);
+	void SetNewCar(sBrickCreationWrapper* p_data, const Vector& p_pos, const Quaternion& p_rot, int p_d);
 
 	cObject** m_bricks; // 0x00 heap block of 36 pointers
 	char* m_unk0x04;    // 0x04 the unique-brick table (brick * 0x13c + rot * 0x28 + 0x2a4 is a position)
 	int m_count;        // 0x08
-	sCarBrickData* m_newCar; // 0x0c
+	sBrickCreationWrapper* m_newCar; // 0x0c
 	cObject* m_objs[9][4]; // 0x10 the pegs, four per wheel model
 };
 

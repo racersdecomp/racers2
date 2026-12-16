@@ -41,20 +41,6 @@
 // initialiser has its own 5-byte jmp thunk (0x4663c0, 0x4663e0, ...) and initialiser (not annotated
 // here, listed next to the global). 0x4663d0 is this unit's DOUBLE_PI copy (0x5714d4).
 
-// Small helper types with constructors so that the globals get dynamic initialisers.
-struct sCbRgbInit {
-	sCbRgbInit(unsigned char p_r, unsigned char p_g, unsigned char p_b)
-	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-	}
-	unsigned char m_r;
-	unsigned char m_g;
-	unsigned char m_b;
-};
-
-
 // Constants of this unit (.rdata, loaded rather than folded).
 // GLOBAL: LEGORACERS2 0x5327b0
 const float g_unk0x5327b0 = 0.015f;
@@ -213,11 +199,11 @@ const Vector CarBuilderCarPosition(0.0f, -10.0f, 10.0f);
 
 // 0x467520
 // GLOBAL: LEGORACERS2 0x5714a8
-sCbRgbInit CarBuilderGridSize(10, 27, 17);
+sBrickCell CarBuilderGridSize(10, 27, 17);
 
 // 0x467550
 // GLOBAL: LEGORACERS2 0x571610
-sCbRgbInit CarBuilderGridCentre(5, 0, 8);
+sBrickCell CarBuilderGridCentre(5, 0, 8);
 
 // 0x467580
 // GLOBAL: LEGORACERS2 0x571488
@@ -334,7 +320,7 @@ void cCarBuilderManager::Initialise(cFont* p_font, int p_player)
 	sInitCObject head(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 	sCarBuilderDesc desc(
 		head,
-		m_unk0x00, *(Vector*) &CarBuilderCarPosition, *(sBrickCell*) &CarBuilderGridSize, *(sBrickCell*) &CarBuilderGridCentre
+		m_unk0x00, CarBuilderCarPosition, CarBuilderGridSize, CarBuilderGridCentre
 	);
 
 	m_object = new cBrickManager(&desc);
@@ -426,7 +412,7 @@ void cCarBuilderManager::DestroyPreBuiltCars()
 {
 	int remaining = m_countA + m_countB;
 	if (remaining > 0) {
-		void** entry = &m_list[remaining];
+		sBrickCreationWrapper** entry = &m_list[remaining];
 		do {
 			entry--;
 			remaining--;
@@ -542,11 +528,11 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 
 	desc.m_scale = 1.0f;
 	m_counters[0] = g_overlayManager.GetTextString(desc, -1);
-	m_counters[0]->SetPosition(*((const sVec2*) &CarBuilderString3DPos), -1);
+	m_counters[0]->SetPosition(CarBuilderString3DPos, -1);
 	m_counters[0]->SetLayer(6);
 	m_counters[0]->SetText(0x61, 2, 0.0f);
 	m_counters[1] = g_overlayManager.GetTextString(desc, -1);
-	m_counters[1]->SetPosition(*((const sVec2*) &CarBuilderStringBricksLeftPos), -1);
+	m_counters[1]->SetPosition(CarBuilderStringBricksLeftPos, -1);
 	m_counters[1]->SetLayer(6);
 	m_counters[1]->SetScale(g_unk0x532918);
 	SetBricksLeftText();
@@ -555,7 +541,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 // The identity rotation as an argument temporary (the original builds it from a zero vector).
 // A copy of a vector as an argument temporary.
 struct sCbVec3Copy : public Vector {
-	sCbVec3Copy(const Vector& p_v) { *(Vector*) this = p_v; }
+	sCbVec3Copy(const Vector& p_v) { Vector::operator=(p_v); }
 };
 
 // FUNCTION: LEGORACERS2 0x468350
@@ -672,11 +658,11 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 						m_object->CreateEscapeList();
 						m_object->StoreOutCarCreationData(0);
 						gpRaceData->m_racerData[m_unk0x0c].m_bricks = m_object->m_saved;
-						m_unk0x24->SetNewCar((sCarBrickData*) &gpRaceData->m_racerData[m_unk0x0c].m_bricks, *(Vector*) &CarBuilderCarPosition, *(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f)), 0);
+						m_unk0x24->SetNewCar(&gpRaceData->m_racerData[m_unk0x0c].m_bricks, CarBuilderCarPosition, *(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f)), 0);
 						m_menuB.MoveDown(10);
 					}
 					else {
-						gpRaceData->m_racerData[m_unk0x0c].m_bricks = *(sBrickCreationWrapper*) m_list[m_selected];
+						gpRaceData->m_racerData[m_unk0x0c].m_bricks = *m_list[m_selected];
 						m_state = CBS_Finished;
 					}
 					{
@@ -724,7 +710,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 			else if (sel.m_row == CBR_GarageCar) {
 				sound = 0;
 				FUN_00467f80(sel.m_id);
-				m_unk0x24->SetNewCar((sCarBrickData*) &gpGameData->m_garageCars[sel.m_id + m_player * 8], *(Vector*) &CarBuilderCarPosition, *(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f)), 0);
+				m_unk0x24->SetNewCar(&gpGameData->m_garageCars[sel.m_id + m_player * 8], CarBuilderCarPosition, *(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f)), 0);
 				m_state = CBS_Finished;
 				gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
 			}
@@ -740,7 +726,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 			else {
 				sound = 7;
 				m_object->ActivateANewBrick(sel.m_id, 0);
-				m_object->PositionCurrentBrickInBestPos(*(&sCbVec3Copy(*(Vector*) &CarBuilderCarPosition)), 0);
+				m_object->PositionCurrentBrickInBestPos(*(&sCbVec3Copy(CarBuilderCarPosition)), 0);
 				m_state = CBS_PlaceBrick;
 				m_menuB.HideText();
 			}
@@ -830,24 +816,24 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 			m_menuB.GetCurrentSelection(sel2);
 			if (bSlot) {
 				m_selected = sel2.m_id;
-				m_unk0x24->SetNewCar((sCarBrickData*) m_list[sel2.m_id], *(Vector*) &CarDisplayCarPosition, *(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f)), 0);
+				m_unk0x24->SetNewCar(m_list[sel2.m_id], CarDisplayCarPosition, *(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f)), 0);
 			}
 			else if (bList) {
-				m_unk0x24->SetNewCar((sCarBrickData*) &gpGameData->m_garageCars[sel2.m_id + m_player * 8], *(Vector*) &CarBuilderCarPosition, *(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f)), 0);
+				m_unk0x24->SetNewCar(&gpGameData->m_garageCars[sel2.m_id + m_player * 8], CarBuilderCarPosition, *(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f)), 0);
 			}
 			else {
 				if (m_object->m_numActive != 0) {
 					m_object->DeactivateCurrentBrick();
 				}
 				m_object->ActivateANewBrick(sel2.m_id, 0);
-				m_object->PositionCurrentBrickInBestPos(*(&sCbVec3Copy(*(Vector*) &CarBuilderCarPosition)), 0);
+				m_object->PositionCurrentBrickInBestPos(*(&sCbVec3Copy(CarBuilderCarPosition)), 0);
 			}
 		}
 		break;
 	}
 
 	case CBS_PlaceBrick:
-		m_object->Update(p_time, *((sBrickInput*) &input));
+		m_object->Update(p_time, input);
 		if (input.m_pressed & 1) {
 			int brick = m_object->GetCurrentBrickUniqueID();
 			if (m_object->PlaceCurrentBrick() != 0) {
@@ -857,7 +843,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				}
 				else {
 					m_object->ActivateANewBrick(brick, 0);
-					m_object->PositionCurrentBrickInBestPos(*(&sCbVec3Copy(*(Vector*) &CarBuilderCarPosition)), 0);
+					m_object->PositionCurrentBrickInBestPos(*(&sCbVec3Copy(CarBuilderCarPosition)), 0);
 					m_unk0x10 |= 0x1000;
 				}
 			}
@@ -1087,7 +1073,7 @@ void cCarBuilderManager::BuildScrollingMenu()
 			if (brickMask != 0) {
 				name = *bricks->GetName(i, cat);
 				if (cat == category) {
-					MakeBrickMenuItem(bricks, (char*) &name, cat, i, desc);
+					MakeBrickMenuItem(bricks, name.m_name, cat, i, desc);
 					unsigned int visible = 1;
 					if (m_unk0x00 == -1) {
 						visible = brickMask;
@@ -1396,10 +1382,10 @@ void cCarBuilderManager::ReturnLights()
 void cCarBuilderManager::SetUpCameras()
 {
 	for (int i = 0; i < 2; i++) {
-		m_handles2[i] = gTheGameManager.m_pSecondaryManager->GetCamera3D(*((cObject**) &m_ptrs2[i]));
+		m_handles2[i] = gTheGameManager.m_pSecondaryManager->GetCamera3D(m_ptrs2[i]);
 	}
 	float width = (float) gpDisplayChars->m_width;
-	cCamera* camera = (cCamera*) m_ptrs2[0];
+	cCamera* camera = m_ptrs2[0];
 	float height = (float) gpDisplayChars->m_height;
 	int y1 = FloatToInt(g_unk0x5327bc * height);
 	int x1 = FloatToInt(g_unk0x5327b8 * width);
@@ -1409,7 +1395,7 @@ void cCarBuilderManager::SetUpCameras()
 	{ float fov = g_unk0x53291c; camera->m_fov = fov; }
 	camera->SetCameraActive();
 
-	camera = (cCamera*) m_ptrs2[1];
+	camera = m_ptrs2[1];
 	y1 = FloatToInt(g_unk0x5327cc * height);
 	x1 = FloatToInt(g_unk0x5327c8 * width);
 	y0 = FloatToInt(g_unk0x5327c4 * height);
@@ -1429,7 +1415,7 @@ void cCarBuilderManager::ReturnCameras()
 	for (int i = 1; i >= 0; i--) {
 		if (m_handles2[i] != -1) {
 			cHudResources* mgr = gTheGameManager.m_pSecondaryManager;
-			mgr->ReturnCamera3D(*((cObject**) &m_ptrs2[i]), m_handles2[i]);
+			mgr->ReturnCamera3D(m_ptrs2[i], m_handles2[i]);
 			m_handles2[i] = -1;
 			m_ptrs2[i] = 0;
 		}
@@ -1457,7 +1443,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 	else {
 		base = TopDownCameraLookOffsetDisplay;
 		off = CarDisplayCarPosition;
-		sCarBrickData* box = m_unk0x24->m_newCar;
+		sBrickCreationWrapper* box = m_unk0x24->m_newCar;
 		if (box != 0) {
 			if (m_selected > -1) {
 				int index;
@@ -1500,7 +1486,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 	Vector b = off;
 	a += t;
 	b += t;
-	((cCamera*) m_ptrs2[0])->PointAtThereFromHere(a, b, TopDownCameraUpDir);
+	m_ptrs2[0]->PointAtThereFromHere(a, b, TopDownCameraUpDir);
 
 	Vector orbit;
 	orbit.Set((float) cos(m_unk0x27b0) * g_unk0x532924, 0.0f, sinf(m_unk0x27b0) * g_unk0x532924);
@@ -1512,7 +1498,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 	eye += orbit;
 	Vector target = off;
 	target += ThreeDCameraTargetOffset;
-	((cCamera*) m_ptrs2[1])->PointAtThereFromHere(eye, target, ThreeDCameraUpDir);
+	m_ptrs2[1]->PointAtThereFromHere(eye, target, ThreeDCameraUpDir);
 	m_unk0x27b0 = p_dt * m_unk0x27b4 + m_unk0x27b0;
 }
 

@@ -504,7 +504,7 @@ void cScrollingMenu::Hide()
 void cScrollingMenu::SetUpCamera()
 {
 	if (m_upCamera == -1) {
-		m_upCamera = gTheGameManager.m_pSecondaryManager->GetCamera3D(*((cObject**) &m_camera));
+		m_upCamera = gTheGameManager.m_pSecondaryManager->GetCamera3D(m_camera);
 	}
 
 	sDisplayOptions* options = gpDisplayChars;
@@ -532,7 +532,7 @@ void cScrollingMenu::SetUpCamera()
 void cScrollingMenu::ReturnCamera()
 {
 	if (m_upCamera != -1) {
-		gTheGameManager.m_pSecondaryManager->ReturnCamera3D(*((cObject**) &m_camera), m_upCamera);
+		gTheGameManager.m_pSecondaryManager->ReturnCamera3D(m_camera, m_upCamera);
 		m_camera = 0;
 		m_upCamera = -1;
 	}
@@ -1387,7 +1387,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_z = pos.m_z + p_item->m_offset[2];
 				Quaternion quat;
 				CalculateRotationQuat(quat, p_item->m_unk0x50);
-				effect->SetNewCar((sCarBrickData*) p_item->m_unk0x30, pos, quat, 0);
+				effect->SetNewCar((sBrickCreationWrapper*) p_item->m_unk0x30, pos, quat, 0);
 			}
 
 			if (p_item->m_values[dir] >= 0) {

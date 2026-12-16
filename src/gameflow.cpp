@@ -1324,7 +1324,7 @@ int cSecondaryManager::GetButtonPressed(int p_mask)
 }
 
 // FUNCTION: LEGORACERS2 0x4290b0
-int cSecondaryManager::GetCamera3D(cObject*& p_out)
+int cSecondaryManager::GetCamera3D(cCamera*& p_out)
 {
 	int i;
 	for (i = 0; i < 3; i++) {
@@ -1348,7 +1348,7 @@ int cSecondaryManager::GetCamera3D(cObject*& p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x429130
-void cSecondaryManager::ReturnCamera3D(cObject*& p_out, int p_id)
+void cSecondaryManager::ReturnCamera3D(cCamera*& p_out, int p_id)
 {
 	int i;
 	for (i = 0; i < 3; i++) {

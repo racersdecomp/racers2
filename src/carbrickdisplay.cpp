@@ -66,7 +66,7 @@ void cCarDisplay::ShutDown()
 // moved to the entry's position (rotated by p_rot, offset so that the car's bounding box is
 // centred on p_pos), then the four pegs under the chassis are shown at the chassis' wheel places.
 // FUNCTION: LEGORACERS2 0x46a500
-void cCarDisplay::BuildCar(sCarBrickData* p_data, const Vector& p_pos, const Quaternion& p_rot, int p_d)
+void cCarDisplay::BuildCar(sBrickCreationWrapper* p_data, const Vector& p_pos, const Quaternion& p_rot, int p_d)
 {
 	Vector off = p_pos;
 	if (p_d != 0) {
@@ -80,7 +80,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, const Vector& p_pos, const Qua
 		off.m_z -= centre.m_z;
 	}
 	else {
-		sCarBrickEntry* last = &p_data->m_entries[p_data->m_count - 1];
+		sBrickCreationInfo* last = &p_data->m_bricks[p_data->m_count - 1];
 		Vector centre = ((cLegoUniqueBlocks*) m_unk0x04)->m_bricks[last->m_brick].m_variants[last->m_rot].m_offset;
 		off.m_x = centre.m_x + off.m_x;
 		off.m_y = centre.m_y + off.m_y;
@@ -89,7 +89,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, const Vector& p_pos, const Qua
 
 	int i;
 	m_count = p_data->m_count;
-	sCarBrickEntry* entry = p_data->m_entries;
+	sBrickCreationInfo* entry = p_data->m_bricks;
 	for (i = 0; i < m_count; i++, entry++) {
 		cCarBrick* brick = (cCarBrick*) m_bricks[i];
 		brick->ChangeBrickModel(entry->m_brick, entry->m_rot, ((cLegoUniqueBlocks*) m_unk0x04)->GetUniqueModel(entry->m_brick, entry->m_rot));
@@ -106,7 +106,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, const Vector& p_pos, const Qua
 	}
 
 	int chassis = p_data->m_chassis;
-	if (p_data->m_numA < 3) {
+	if (p_data->m_version < 3) {
 		chassis = 0;
 	}
 	cObject** wheel = &m_objs[0][0];
@@ -207,7 +207,7 @@ void cCarDisplay::DestroyCar()
 }
 
 // FUNCTION: LEGORACERS2 0x46a8e0
-void cCarDisplay::SetNewCar(sCarBrickData* p_data, const Vector& p_pos, const Quaternion& p_rot, int p_d)
+void cCarDisplay::SetNewCar(sBrickCreationWrapper* p_data, const Vector& p_pos, const Quaternion& p_rot, int p_d)
 {
 	if (m_count > 0) {
 		DestroyCar();
