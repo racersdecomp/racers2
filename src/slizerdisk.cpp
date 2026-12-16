@@ -20,41 +20,42 @@
 
 // The two particle textures, loaded by InitialiseObject and released by ShutDownObject.
 // The texture paths (0x548c78, 0x548c7c) are pointers to strings at 0x547a74 and 0x548c88.
+// The unit's own names below are UNSURE-NAME (from behaviour).
 // GLOBAL: LEGORACERS2 0x548c78
-const char* g_unk0x548c78 = "game data\\common\\effects\\common\\textures\\star.tga";
+const char* g_slizerParticleTextureName = "game data\\common\\effects\\common\\textures\\star.tga";
 // GLOBAL: LEGORACERS2 0x548c7c
-const char* g_unk0x548c7c = "game data\\common\\effects\\common\\textures\\disc trail\\trail01.tga";
+const char* g_slizerTrailTextureName = "game data\\common\\effects\\common\\textures\\disc trail\\trail01.tga";
 // GLOBAL: LEGORACERS2 0x548c80
 int cWeaponSlizer::m_ParticleTextureIndex = -1;
 // GLOBAL: LEGORACERS2 0x548c84
 int cWeaponSlizer::m_PolygonTextureIndex = -1;
 
 // GLOBAL: LEGORACERS2 0x533bb0
-const float g_unk0x533bb0 = 0.6f;
+const float g_slizerSpinPeriod = 0.6f;
 // GLOBAL: LEGORACERS2 0x533bd4
-const float g_unk0x533bd4 = 80.0f;
+const float g_slizerMaxSpeed = 80.0f;
 // GLOBAL: LEGORACERS2 0x533bd8
-const float g_unk0x533bd8 = 70.0f;
+const float g_slizerMinSpeed = 70.0f;
 // GLOBAL: LEGORACERS2 0x533bdc
-const float g_unk0x533bdc = 5.0f;
+const float g_slizerLifeTime = 5.0f;
 // GLOBAL: LEGORACERS2 0x533bb4
-const float g_unk0x533bb4 = 0.0125f;
+const float g_slizerParticleSize = 0.0125f;
 // GLOBAL: LEGORACERS2 0x533bb8
-const float g_unk0x533bb8 = 0.8f;
+const float g_slizerParticleGrowRate = 0.8f;
 // GLOBAL: LEGORACERS2 0x533bbc
-const float g_unk0x533bbc = 1.5f;
+const float g_slizerParticleFadeRate = 1.5f;
 // GLOBAL: LEGORACERS2 0x533bc0
-const float g_unk0x533bc0 = 1.0f;
+const float g_slizerTrailFadeRate = 1.0f;
 // GLOBAL: LEGORACERS2 0x533bc4
-const float g_unk0x533bc4 = -0.35f;
+const float g_slizerTrailWidenRate = -0.35f;
 // 0x533bc8 (1.8f, the trail's half width) is a literal in UpdateTrail.
 // GLOBAL: LEGORACERS2 0x533bcc
-const float g_unk0x533bcc = 1.2f;
+const float g_slizerHoverHeight = 1.2f;
 // GLOBAL: LEGORACERS2 0x533be0
-const float g_unk0x533be0 = 1.0f;
+const float g_slizerMaxHoldTime = 1.0f;
 // 0x533ca0 (0.81525f, upward drift of the spark) is a literal in UpdateTrail.
 // GLOBAL: LEGORACERS2 0x533bd0
-const float g_unk0x533bd0 = 10.0f;
+const float g_slizerSensorRayLength = 10.0f;
 
 // Description of the disk object ("Weapon slizer", model "slizer disk.md2"), 0xf0 bytes; built by
 // 0x48b540 (descinit.h). The same shape as the pickup descs except for the two placement floats.
@@ -66,7 +67,7 @@ sInitWeaponSlizer DefaultLWSlizerInit = sInitLegoWeapon(sInitGeneralMobile(sInit
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x576218
-float g_slizerSpinRate = 1.0f / g_unk0x533bb0;
+float g_slizerSpinRate = 1.0f / g_slizerSpinPeriod;
 
 // GLOBAL: LEGORACERS2 0x576360
 const Vector SLIZER_CARRIED_OFFSET(0.0f, 1.5f, 0.0f);
@@ -83,11 +84,11 @@ unsigned int SLIZER_PARTICLE_COLOUR = PackArgb(0xff, 0xf0, 0xe0, 0x20);
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x576358
-float g_slizerSpeedRange = g_unk0x533bd4 - g_unk0x533bd8;
+float g_slizerSpeedRange = g_slizerMaxSpeed - g_slizerMinSpeed;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x57621c
-float g_slizerRampTime = 0.8f * g_unk0x533bdc;
+float g_slizerRampTime = 0.8f * g_slizerLifeTime;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x576488
@@ -95,7 +96,7 @@ float g_slizerRampRate = 1.0f / g_slizerRampTime;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x576210
-float g_slizerDragRate = g_unk0x533bd4 * 30.0f;
+float g_slizerDragRate = g_slizerMaxSpeed * 30.0f;
 
 // FUNCTION: LEGORACERS2 0x48b850
 cWeaponSlizer::cWeaponSlizer(sInitWeaponSlizer* p_desc) : cWeapon(p_desc)
@@ -108,47 +109,47 @@ void cWeaponSlizer::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
 		if (cWeaponSlizer::m_ParticleTextureIndex == -1) {
-			cWeaponSlizer::m_ParticleTextureIndex = gpRenderer->LoadTexture(g_unk0x548c78, 0, -1, 1, 1);
+			cWeaponSlizer::m_ParticleTextureIndex = gpRenderer->LoadTexture(g_slizerParticleTextureName, 0, -1, 1, 1);
 		}
 		if (cWeaponSlizer::m_PolygonTextureIndex == -1) {
-			cWeaponSlizer::m_PolygonTextureIndex = gpRenderer->LoadTexture(g_unk0x548c7c, 0, -1, 1, 1);
+			cWeaponSlizer::m_PolygonTextureIndex = gpRenderer->LoadTexture(g_slizerTrailTextureName, 0, -1, 1, 1);
 		}
 		LoadSounds();
 		cWeaponSensor* sensor = new cWeaponSensor;
-		m_unk0x1dc = sensor;
+		m_pSensor = sensor;
 		sensor->GetControl().SetNoAutoDelete(1);
 	}
 	cWeapon::InitialiseObject();
-	m_unk0x1dc->InitialiseObject();
+	m_pSensor->InitialiseObject();
 	GetControl().SetRenderSleep(1);
 	GetControl().SetUpdateSleep(1);
 	GetControl().SetPhysicsSleep(1);
 	GetControl().SetAIData(4);
-	sSlizerVertex* vert = m_unk0x10a4;
+	sSlizerVertex* vert = m_polys;
 	int handle = cWeaponSlizer::m_PolygonTextureIndex;
 	int i;
 	for (i = 0x40; i != 0; i--, vert++) {
-		vert->m_unk0x0c = handle;
-		vert->m_unk0x10[0].m_unk0x10 = 0.0f;
-		vert->m_unk0x10[1].m_unk0x10 = 1.0f;
-		vert->m_unk0x10[2].m_unk0x10 = 0.0f;
-		vert->m_unk0x10[3].m_unk0x10 = 1.0f;
-		vert->m_unk0x10[0].m_unk0x14 = 1.0f;
-		vert->m_unk0x10[1].m_unk0x14 = 1.0f;
-		vert->m_unk0x10[2].m_unk0x14 = 0.0f;
-		vert->m_unk0x10[3].m_unk0x14 = 0.0f;
+		vert->m_texture = handle;
+		vert->m_corners[0].m_u = 0.0f;
+		vert->m_corners[1].m_u = 1.0f;
+		vert->m_corners[2].m_u = 0.0f;
+		vert->m_corners[3].m_u = 1.0f;
+		vert->m_corners[0].m_v = 1.0f;
+		vert->m_corners[1].m_v = 1.0f;
+		vert->m_corners[2].m_v = 0.0f;
+		vert->m_corners[3].m_v = 0.0f;
 		vert->m_unk0x04 = 2;
 	}
 	for (i = 0; i < 0x30; i++) {
-		m_unk0x1e0[i] = 0;
+		m_particles[i] = 0;
 	}
-	m_unk0x1a0 = 0;
+	m_launched = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x48ba20
 void cWeaponSlizer::ShutDownObject()
 {
-	m_unk0x1dc->ShutDownObject();
+	m_pSensor->ShutDownObject();
 	FreeSounds();
 	FreeTrailParticles();
 	if (cWeaponSlizer::m_ParticleTextureIndex != -1) {
@@ -160,8 +161,8 @@ void cWeaponSlizer::ShutDownObject()
 		cWeaponSlizer::m_PolygonTextureIndex = -1;
 	}
 	cWeapon::ShutDownObject();
-	if (m_unk0x1dc) {
-		delete m_unk0x1dc;
+	if (m_pSensor) {
+		delete m_pSensor;
 	}
 }
 
@@ -170,7 +171,7 @@ void cWeaponSlizer::ActivateWeapon(cLegoRacer* p_a)
 {
 	cWeapon::ActivateWeapon(p_a);
 	cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
-	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x1dc->GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) m_pSensor->GetCollisionObject());
 	InitTrailParticles();
 	InitTrailPolys();
 }
@@ -179,9 +180,9 @@ void cWeaponSlizer::ActivateWeapon(cLegoRacer* p_a)
 void cWeaponSlizer::UseWeapon()
 {
 	m_state = tWeaponStateInUse;
-	m_unk0x194 = 0;
-	m_unk0x19c = 0;
-	m_unk0x198 = 0;
+	m_time = 0.0f;
+	m_spinPhase = 0.0f;
+	m_spinAngle = 0.0f;
 }
 
 
@@ -198,20 +199,20 @@ static inline void GetMatrixColumn(Vector& p_out, const Matrix* p_m, int p_c) //
 void cWeaponSlizer::Launch()
 {
 	Matrix* kartMat = m_unk0x190->GetCurrentMobile()->GetMatrix();
-	GetMatrixColumn(m_unk0x1a4, kartMat, 2);
-	GetMatrixColumn(m_unk0x1b0, kartMat, 1);
-	m_vel = m_unk0x1a4;
+	GetMatrixColumn(m_launchDir, kartMat, 2);
+	GetMatrixColumn(m_up, kartMat, 1);
+	m_vel = m_launchDir;
 	float angle = GetLaunchRotation();
 	if (angle != 0.0f) {
-		RotVectorAroundAnAxis(m_unk0x1a4, m_unk0x1b0, angle, 0);
+		RotVectorAroundAnAxis(m_launchDir, m_up, angle, 0);
 	}
-	m_unk0x1a4 *= g_slizerDragRate * cMobilePhysics::DeltaTime;
+	m_launchDir *= g_slizerDragRate * cMobilePhysics::DeltaTime;
 	Vector* kartVel = &m_unk0x190->GetCurrentMobile()->GetVel();
 	*kartVel *= m_mass;
 	m_p = *kartVel;
-	m_p += m_unk0x1a4;
+	m_p += m_launchDir;
 	m_vel = m_p;
-	m_unk0x1c0 = m_p;
+	m_targetVel = m_p;
 	m_pos = *m_unk0x190->GetPosition();
 	Vector offset = SLIZER_CARRIED_OFFSET;
 	Matrix ownerMat;
@@ -219,26 +220,26 @@ void cWeaponSlizer::Launch()
 	offset *= ownerMat;
 	m_pos += offset;
 	SetRot(*m_unk0x190->GetOrientation());
-	m_unk0x1cc = m_unk0x1b0;
+	m_targetUp = m_up;
 	GetControl().SetRenderSleep(0);
 	GetControl().SetPhysicsSleep(0);
-	cObjectControl& sensorFlags = m_unk0x1dc->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cObjectControl& sensorFlags = m_pSensor->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	sensorFlags.SetPhysicsSleep(0);
-	m_unk0x1a0 = 1;
+	m_launched = 1;
 	m_state = tWeaponStateReleased;
 	cCollisionSystem::EnableCollisions(GetCollisionObject());
-	cCollisionSystem::EnableCollisions(m_unk0x1dc->cMobilePhysics::GetCollisionObject());
+	cCollisionSystem::EnableCollisions(m_pSensor->cMobilePhysics::GetCollisionObject());
 	int& group = m_physicsGroup; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	group = m_unk0x190->m_unk0x60;
-	m_unk0x1dc->m_physicsGroup = m_unk0x190->m_unk0x60;
+	m_pSensor->m_physicsGroup = m_unk0x190->m_unk0x60;
 	Vector next = m_pos;
 	next.AddScaled(m_vel, cMobilePhysics::DeltaTime);
-	m_unk0x1dc->SetSensorPosition(next, m_unk0x1b0, m_vel);
-	m_unk0x1d8 = 0;
-	m_unk0x194 = 0;
-	m_unk0x1bc = g_unk0x533bd4;
-	m_unk0x2ca8->StartSound();
-	m_unk0x2cac->StartSound();
+	m_pSensor->SetSensorPosition(next, m_up, m_vel);
+	m_bounceCount = 0;
+	m_time = 0.0f;
+	m_speed = g_slizerMaxSpeed;
+	m_pFireSound->StartSound();
+	m_pFlySound->StartSound();
 }
 
 // Fifteen angle constants built by 0x48be10; nothing reads them. The factors are float literals
@@ -274,7 +275,7 @@ sSlizerAngles g_slizerAngles;
 // FUNCTION: LEGORACERS2 0x48bee0
 float cWeaponSlizer::GetLaunchRotation()
 {
-	if (((unsigned char*) m_unk0x190->GetControlData(1))[1] & 0x40) {
+	if (m_unk0x190->GetControlData(1)->m_flags & 0x40) {
 		return -g_pi;
 	}
 	return 0.0f;
@@ -295,17 +296,17 @@ void cWeaponSlizer::DeactivateWeapon()
 		colour.m_red = 0xff;
 		colour.m_alpha = 0;
 		gTheGameManager.m_pEffectsManager->m_pExplosionManager->InitiateHotFragments(*at, 1.5f, 3.0f, 0x100, colour, 1.0f);
-		m_unk0x2cb4->StartSound();
+		m_pExplodeSound->StartSound();
 	}
 	GetControl().SetRenderSleep(1);
 	GetControl().SetPhysicsSleep(1);
-	cObjectControl& sensorFlags = m_unk0x1dc->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cObjectControl& sensorFlags = m_pSensor->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	sensorFlags.SetPhysicsSleep(1);
 	cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
-	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x1dc->GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) m_pSensor->GetCollisionObject());
 	cWeapon::DeactivateWeapon();
 	FreeTrailParticles();
-	m_unk0x2cac->StopSound();
+	m_pFlySound->StopSound();
 }
 
 
@@ -315,24 +316,24 @@ int cWeaponSlizer::UpdateObject(float p_time)
 	int result = cWeapon::UpdateObject(p_time);
 	switch (m_state) {
 	case tWeaponStateInUse:
-		m_unk0x194f = p_time + m_unk0x194f;
-		if (!(((unsigned char*) m_unk0x190->GetControlData(0))[1] & 8) || m_unk0x194f > g_unk0x533be0) {
+		m_time = p_time + m_time;
+		if (!(m_unk0x190->GetControlData(0)->m_flags & 8) || m_time > g_slizerMaxHoldTime) {
 			Launch();
 		}
 		return 1;
 	case tWeaponStateReleased:
-		m_unk0x19cf = p_time + m_unk0x19cf;
-		if (m_unk0x19cf > g_unk0x533bb0) {
-			m_unk0x19cf = m_unk0x19cf - g_unk0x533bb0;
+		m_spinPhase = p_time + m_spinPhase;
+		if (m_spinPhase > g_slizerSpinPeriod) {
+			m_spinPhase = m_spinPhase - g_slizerSpinPeriod;
 		}
-		m_unk0x198f = (g_slizerSpinRate * g_pi * m_unk0x19cf) * 2.0f;
-		Vector* dir = &m_unk0x1b0;
-		m_unk0x1b0.m_x = (((m_unk0x1cc.m_x - m_unk0x1b0.m_x) * p_time) * 1e+01f) + m_unk0x1b0.m_x;
-		m_unk0x1b0.m_y = (((m_unk0x1cc.m_y - m_unk0x1b0.m_y) * p_time) * 1e+01f) + m_unk0x1b0.m_y;
-		m_unk0x1b0.m_z = (((m_unk0x1cc.m_z - m_unk0x1b0.m_z) * p_time) * 1e+01f) + m_unk0x1b0.m_z;
+		m_spinAngle = (g_slizerSpinRate * g_pi * m_spinPhase) * 2.0f;
+		Vector* dir = &m_up;
+		m_up.m_x = (((m_targetUp.m_x - m_up.m_x) * p_time) * 1e+01f) + m_up.m_x;
+		m_up.m_y = (((m_targetUp.m_y - m_up.m_y) * p_time) * 1e+01f) + m_up.m_y;
+		m_up.m_z = (((m_targetUp.m_z - m_up.m_z) * p_time) * 1e+01f) + m_up.m_z;
 		dir->Normalise();
-		float s = (float) sin(m_unk0x198f);
-		float c = (float) cos(m_unk0x198f);
+		float s = (float) sin(m_spinAngle);
+		float c = (float) cos(m_spinAngle);
 		Vector w;
 		w.m_z = -(s * dir->m_y);
 		w.m_x = c * dir->m_y;
@@ -348,8 +349,8 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		rot = mat;
 		SetRot(rot);
 		UpdateTrail(p_time);
-		m_unk0x194f = p_time + m_unk0x194f;
-		if (m_unk0x194f > g_unk0x533bdc) {
+		m_time = p_time + m_time;
+		if (m_time > g_slizerLifeTime) {
 			DeactivateWeapon();
 		}
 		cGeneralMobile* kart = m_unk0x190->GetCurrentMobile();
@@ -361,8 +362,8 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		if (distSq > 1000000.0f) {
 			DeactivateWeapon();
 		}
-		float t = m_unk0x194f < g_slizerRampTime ? m_unk0x194f : g_slizerRampTime;
-		m_unk0x1bc = g_unk0x533bd4 - (g_slizerRampRate * g_slizerSpeedRange) * t;
+		float t = m_time < g_slizerRampTime ? m_time : g_slizerRampTime;
+		m_speed = g_slizerMaxSpeed - (g_slizerRampRate * g_slizerSpeedRange) * t;
 		return 1;
 	}
 	return result;
@@ -372,7 +373,7 @@ int cWeaponSlizer::UpdateObject(float p_time)
 void cWeaponSlizer::Render()
 {
 	cObject::Render();
-	cParticle** slot = m_unk0x1e0;
+	cParticle** slot = m_particles;
 	int i;
 	for (i = 0x30; i != 0; i--, slot++) {
 		cParticle* node = *slot;
@@ -381,43 +382,43 @@ void cWeaponSlizer::Render()
 			gpRenderer->m_caches[0]->Add(tParticle, 0, node, key);
 		}
 	}
-	sSlizerVertex* vert = m_unk0x10a4;
-	sSlizerTrail* trail = m_unk0x2a4;
+	sSlizerVertex* vert = m_polys;
+	sSlizerTrail* trail = m_trail;
 	for (i = 0; i < 0x40; i++, vert++, trail++) {
-		sSlizerVecPair* pair = vert->m_unk0x10;
-		if (trail->m_unk0x34 > 0.0f) {
-			unsigned char alpha = (unsigned char) (int) (trail->m_unk0x34 * 255.0f);
+		sSlizerVecPair* pair = vert->m_corners;
+		if (trail->m_life > 0.0f) {
+			unsigned char alpha = (unsigned char) (int) (trail->m_life * 255.0f);
 			unsigned char bytes[4];
 			bytes[0] = alpha;
 			bytes[1] = alpha;
 			bytes[2] = alpha;
 			bytes[3] = alpha;
 			unsigned int colour = *(unsigned int*) bytes;
-			pair[0].m_unk0x00 = trail->m_unk0x0c;
-			pair[1].m_unk0x00 = trail->m_unk0x18;
-			pair[0].m_unk0x0c = colour;
-			pair[1].m_unk0x0c = colour;
+			pair[0].m_pos = trail->m_left;
+			pair[1].m_pos = trail->m_right;
+			pair[0].m_colour = colour;
+			pair[1].m_colour = colour;
 			int prevIndex = i != 0 ? i - 1 : 0x3f;
-			sSlizerTrail* prev = &m_unk0x2a4[prevIndex];
-			if (prev->m_unk0x34 == 0.0f || prevIndex == m_unk0x2ca4) {
-				pair[2].m_unk0x00 = trail->m_unk0x0c;
-				pair[3].m_unk0x00 = trail->m_unk0x18;
-				pair[2].m_unk0x0c = colour;
-				pair[3].m_unk0x0c = colour;
+			sSlizerTrail* prev = &m_trail[prevIndex];
+			if (prev->m_life == 0.0f || prevIndex == m_trailHead) {
+				pair[2].m_pos = trail->m_left;
+				pair[3].m_pos = trail->m_right;
+				pair[2].m_colour = colour;
+				pair[3].m_colour = colour;
 			} else {
-				unsigned char c2 = (unsigned char) (int) (trail->m_unk0x34 * 255.0f);
+				unsigned char c2 = (unsigned char) (int) (trail->m_life * 255.0f);
 				unsigned char bytes2[4];
 				bytes2[0] = c2;
 				bytes2[1] = c2;
 				bytes2[2] = c2;
 				bytes2[3] = c2;
 				unsigned int colour2 = *(unsigned int*) bytes2;
-				pair[2].m_unk0x00 = prev->m_unk0x0c;
-				pair[3].m_unk0x00 = prev->m_unk0x18;
-				pair[2].m_unk0x0c = colour2;
-				pair[3].m_unk0x0c = colour2;
+				pair[2].m_pos = prev->m_left;
+				pair[3].m_pos = prev->m_right;
+				pair[2].m_colour = colour2;
+				pair[3].m_colour = colour2;
 			}
-			int key = gpRenderer->GetZOrder(&pair[0].m_unk0x00);
+			int key = gpRenderer->GetZOrder(&pair[0].m_pos);
 			gpRenderer->m_caches[0]->Add(tPolygon, 0, vert, key);
 		}
 	}
@@ -432,22 +433,22 @@ int cWeaponSlizer::PreparePhysics()
 		m_l = Vector(0.0f, 0.0f, 0.0f);
 		m_f = Vector(0.0f, 0.0f, 0.0f);
 		sContact contact;
-		if (m_unk0x1dc->GetSensorInfo(&contact)) {
-			m_unk0x1cc = contact.m_unk0x0c;
-			float depth = contact.m_unk0x24 - g_unk0x533bcc;
-			Vector bodyPos = *m_unk0x1dc->GetPos();
+		if (m_pSensor->GetSensorInfo(&contact)) {
+			m_targetUp = contact.m_unk0x0c;
+			float depth = contact.m_unk0x24 - g_slizerHoverHeight;
+			Vector bodyPos = *m_pSensor->GetPos();
 			float push = -depth;
-			bodyPos.AddScaled(m_unk0x1dc->m_unk0x194, push);
+			bodyPos.AddScaled(m_pSensor->m_sweepDir, push);
 			bodyPos -= m_pos;
 			bodyPos.Normalise();
 			// The scale is assigned inside its first use: c2 keeps the assignment'push value on the FPU stack
 			// (`fld [m]; fld st(0); fmul [bodyPos.x]`) instead of reading the local back (res1, x87 rule FP-A1).
-			m_unk0x1c0.m_x = bodyPos.m_x * (push = m_unk0x1bc);
-			m_unk0x1c0.m_y = bodyPos.m_y * push;
-			m_unk0x1c0.m_z = bodyPos.m_z * push;
+			m_targetVel.m_x = bodyPos.m_x * (push = m_speed);
+			m_targetVel.m_y = bodyPos.m_y * push;
+			m_targetVel.m_z = bodyPos.m_z * push;
 			return 1;
 		}
-		m_unk0x1c0 = m_vel;
+		m_targetVel = m_vel;
 	}
 	return 1;
 }
@@ -456,14 +457,14 @@ int cWeaponSlizer::PreparePhysics()
 int cWeaponSlizer::UpdatePhysics()
 {
 	if (m_state == tWeaponStateReleased) {
-		Vector diff = m_unk0x1c0;
+		Vector diff = m_targetVel;
 		diff -= m_vel;
 		m_vel.AddScaled(diff, cMobilePhysics::DeltaTime * 10.0f);
 		m_pos.AddScaled(m_vel, cMobilePhysics::DeltaTime);
 		m_p = m_vel;
 		Vector next = m_pos;
 		next.AddScaled(m_vel, cMobilePhysics::DeltaTime);
-		m_unk0x1dc->SetSensorPosition(next, m_unk0x1b0, m_vel);
+		m_pSensor->SetSensorPosition(next, m_up, m_vel);
 		return 1;
 	}
 	return 0;
@@ -472,7 +473,7 @@ int cWeaponSlizer::UpdatePhysics()
 // FUNCTION: LEGORACERS2 0x48c880
 void cWeaponSlizer::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys)
 {
-	sContact* contact = (sContact*) (int) p_info;
+	sContact* contact = (sContact*) p_info; // PS2 cCollisionInfo is our sContact
 	if (m_state == tWeaponStateReleased) {
 		cObject* other = contact->m_shapeA->m_owner;
 		if (other == this) {
@@ -481,10 +482,10 @@ void cWeaponSlizer::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& 
 		other->ProcessMessage(g_hitBySlizer, this);
 	}
 	if (m_state == tWeaponStateReleased) {
-		if (++m_unk0x1d8 == 0x32) {
+		if (++m_bounceCount == 0x32) {
 			DeactivateWeapon();
 		} else {
-			m_unk0x2cb0->StartSound();
+			m_pBounceSound->StartSound();
 		}
 	}
 }
@@ -499,13 +500,13 @@ int cWeaponSlizer::PreventCollisionImpulse(sContact* p_contact)
 void cWeaponSlizer::InitTrailParticles()
 {
 	cTextureRect tex(cWeaponSlizer::m_ParticleTextureIndex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-	cParticle** slot = m_unk0x1e0;
+	cParticle** slot = m_particles;
 	for (int i = 0x30; i != 0; i--) {
 		cParticle* node = gParticleManager.GetParticle();
 		if (node) {
 			node->m_colourStore = cBGRA(SLIZER_PARTICLE_COLOUR);
 			node->m_transparency = tAdditiveColour;
-			node->FUN_inline_SetSize(g_unk0x533bb4, g_unk0x533bb4);
+			node->FUN_inline_SetSize(g_slizerParticleSize, g_slizerParticleSize);
 			node->m_texture = tex;
 			node->m_userInts[3] = 0;
 			node->m_userFloats[1] = 1.0f;
@@ -513,34 +514,34 @@ void cWeaponSlizer::InitTrailParticles()
 		*slot = node;
 		slot++;
 	}
-	m_unk0x2a0 = 0;
+	m_particleIndex = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x48c9f0
 void cWeaponSlizer::InitTrailPolys()
 {
 	for (int i = 0; i < 0x40; i++) {
-		m_unk0x2a4[i].m_unk0x34 = 0;
+		m_trail[i].m_life = 0;
 	}
-	m_unk0x2ca4 = 0;
+	m_trailHead = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x48ca20
 void cWeaponSlizer::FreeTrailParticles()
 {
 	for (int i = 0; i < 0x30; i++) {
-		gParticleManager.FreeParticle(m_unk0x1e0[i]);
-		m_unk0x1e0[i] = 0;
+		gParticleManager.FreeParticle(m_particles[i]);
+		m_particles[i] = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x48ca50
 void cWeaponSlizer::UpdateTrail(float p_time)
 {
-	m_unk0x2ca4 = (m_unk0x2ca4 + 1) % 0x40;
-	sSlizerTrail* trail = &m_unk0x2a4[m_unk0x2ca4];
-	m_unk0x2a0++;
-	cParticle* node = m_unk0x1e0[m_unk0x2a0 % 0x30];
+	m_trailHead = (m_trailHead + 1) % 0x40;
+	sSlizerTrail* trail = &m_trail[m_trailHead];
+	m_particleIndex++;
+	cParticle* node = m_particles[m_particleIndex % 0x30];
 	Matrix mat;
 	mat = m_rot;
 	Vector up;
@@ -555,7 +556,7 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 		node->GetPosition() = pos;
 		fwd.m_y += 0.81525f;
 		node->GetVelocity() = fwd;
-		node->m_userFloats[0] = g_unk0x533bb4;
+		node->m_userFloats[0] = g_slizerParticleSize;
 		node->m_userFloats[1] = 1.0f;
 	}
 	Vector side;
@@ -564,15 +565,15 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 	side.m_y = up.m_z * m_vel.m_x - up.m_x * m_vel.m_z;
 	side.Normalise();
 	side *= 1.8f;
-	trail->m_unk0x00 = m_pos;
-	trail->m_unk0x24 = side;
-	trail->m_unk0x30 = 1.0f;
-	trail->m_unk0x34 = 1.0f;
+	trail->m_pos = m_pos;
+	trail->m_side = side;
+	trail->m_width = 1.0f;
+	trail->m_life = 1.0f;
 	int i;
 	for (i = 0; i < 0x30; i++) {
-		node = m_unk0x1e0[i];
+		node = m_particles[i];
 		if (node) {
-			node->m_userFloats[1] = node->m_userFloats[1] - g_unk0x533bbc * p_time;
+			node->m_userFloats[1] = node->m_userFloats[1] - g_slizerParticleFadeRate * p_time;
 			if (node->m_userFloats[1] < 0.0f) {
 				node->m_userFloats[1] = 0.0f;
 			}
@@ -586,9 +587,11 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 			}
 			colour.FUN_inline_Scale(alpha);
 			node->m_colour = colour;
-			float size = g_unk0x533bb8 * p_time + node->m_userFloats[0];
+			float size = g_slizerParticleGrowRate * p_time + node->m_userFloats[0];
 			node->m_userFloats[0] = size;
 			node->m_xSize = size;
+			// integer copy of the float, as the original; float member / SetSize / chained forms give 96.10-96.43
+			// (no source lever found, UNVERIFIED)
 			*(int*) &node->m_ySize = *(int*) &size;
 			float step = p_time * 4.0f;
 			Vector move = node->GetVelocity();
@@ -596,28 +599,28 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 			node->GetPosition().m_x = move.m_x + node->GetPosition().m_x;
 			node->GetPosition().m_y = move.m_y + node->GetPosition().m_y;
 			node->GetPosition().m_z = move.m_z + node->GetPosition().m_z;
-			node->m_angle = FloatToInt((256.0f / (g_pi + g_pi)) * (m_unk0x198f * 0.2f)) & 0xff;
+			node->m_angle = FloatToInt((256.0f / (g_pi + g_pi)) * (m_spinAngle * 0.2f)) & 0xff;
 		}
 	}
-	sSlizerTrail* t = m_unk0x2a4;
+	sSlizerTrail* t = m_trail;
 	for (i = 0; i < 0x40; i++, t++) {
-		t->m_unk0x34 = t->m_unk0x34 - g_unk0x533bc0 * p_time;
-		if (t->m_unk0x34 < 0.0f) {
-			t->m_unk0x34 = 0.0f;
+		t->m_life = t->m_life - g_slizerTrailFadeRate * p_time;
+		if (t->m_life < 0.0f) {
+			t->m_life = 0.0f;
 		} else {
-			t->m_unk0x30 = t->m_unk0x30 - g_unk0x533bc4 * p_time;
-			if (t->m_unk0x30 < 0.0f) {
-				t->m_unk0x30 = 0.0f;
+			t->m_width = t->m_width - g_slizerTrailWidenRate * p_time;
+			if (t->m_width < 0.0f) {
+				t->m_width = 0.0f;
 			}
-			Vector offset = t->m_unk0x24;
-			float width = t->m_unk0x30;
+			Vector offset = t->m_side;
+			float width = t->m_width;
 			offset *= width;
-			t->m_unk0x0c = t->m_unk0x00;
-			t->m_unk0x0c -= offset;
-			t->m_unk0x18 = t->m_unk0x00;
-			t->m_unk0x18.m_x = offset.m_x + t->m_unk0x18.m_x;
-			t->m_unk0x18.m_y = offset.m_y + t->m_unk0x18.m_y;
-			t->m_unk0x18.m_z = offset.m_z + t->m_unk0x18.m_z;
+			t->m_left = t->m_pos;
+			t->m_left -= offset;
+			t->m_right = t->m_pos;
+			t->m_right.m_x = offset.m_x + t->m_right.m_x;
+			t->m_right.m_y = offset.m_y + t->m_right.m_y;
+			t->m_right.m_z = offset.m_z + t->m_right.m_z;
 		}
 	}
 }
@@ -641,14 +644,14 @@ sInitSoundEffect ExplodeInit = sInitSoundEffect("SL_EXPLODE", "game data\\sounds
 void cWeaponSlizer::LoadSounds()
 {
 	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
-	sm->SfxAddSound((sInitSoundEffect*) &FlyInit, this, 0);
-	sm->SfxAddSound((sInitSoundEffect*) &BounceInit, this, 0);
-	sm->SfxAddSound((sInitSoundEffect*) &FireInit, this, 0);
-	sm->SfxAddSound((sInitSoundEffect*) &ExplodeInit, this, 0);
-	m_unk0x2cac = sm->SfxGetSound(this, &String24("SL_FLY"));
-	m_unk0x2cb0 = sm->SfxGetSound(this, &String24("SL_BOUNCE"));
-	m_unk0x2ca8 = sm->SfxGetSound(this, &String24("SL_FIRE"));
-	m_unk0x2cb4 = sm->SfxGetSound(this, &String24("SL_EXPLODE"));
+	sm->SfxAddSound(&FlyInit, this, 0);
+	sm->SfxAddSound(&BounceInit, this, 0);
+	sm->SfxAddSound(&FireInit, this, 0);
+	sm->SfxAddSound(&ExplodeInit, this, 0);
+	m_pFlySound = sm->SfxGetSound(this, &String24("SL_FLY"));
+	m_pBounceSound = sm->SfxGetSound(this, &String24("SL_BOUNCE"));
+	m_pFireSound = sm->SfxGetSound(this, &String24("SL_FIRE"));
+	m_pExplodeSound = sm->SfxGetSound(this, &String24("SL_EXPLODE"));
 }
 
 // FUNCTION: LEGORACERS2 0x48d3e0
@@ -688,7 +691,7 @@ void cWeaponSensor::InitialiseObject()
 	cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
 	Vector up(0.0f, -1.0f, 0.0f);
 	Vector zero(0.0f, 0.0f, 0.0f);
-	((cCollisionObject*) GetCollisionObject())->SetupAsRay(zero, up, g_unk0x533bd0);
+	((cCollisionObject*) GetCollisionObject())->SetupAsRay(zero, up, g_slizerSensorRayLength);
 	GetControl().SetAIData(tAIDataIgnored);
 }
 
@@ -699,8 +702,8 @@ int cWeaponSensor::PreventCollisionImpulse(sContact* p_contact)
 		cGeneralMobile* other = (cGeneralMobile*) p_contact->m_shapeB->m_owner;
 		if (!other->m_pPhysicsObject->IsMobile(0)) {
 			if (other->PreventCollisionImpulse(p_contact) != 1) {
-				m_unk0x180++;
-				Vector dir = *(Vector*) p_contact;
+				m_hitCount++;
+				Vector dir = p_contact->m_unk0x00;
 				Quaternion inv;
 				inv = m_rot;
 				inv.SetConjugate(m_rot);
@@ -708,11 +711,11 @@ int cWeaponSensor::PreventCollisionImpulse(sContact* p_contact)
 				rot = inv;
 				dir *= rot;
 				float dist = AbsBits(dir.m_y);
-				if (m_unk0x190 > dist) {
-					m_unk0x190 = dist;
-					Vector* n = &m_unk0x184;
+				if (m_hitDistance > dist) {
+					m_hitDistance = dist;
+					Vector* n = &m_hitNormal;
 					*n = p_contact->m_unk0x0c;
-					if ((m_unk0x194.m_z * n->m_z) + (m_unk0x194.m_y * n->m_y) + (m_unk0x194.m_x * n->m_x) < 0.0f) {
+					if ((m_sweepDir.m_z * n->m_z) + (m_sweepDir.m_y * n->m_y) + (m_sweepDir.m_x * n->m_x) < 0.0f) {
 						*n *= (-1.0f);
 					}
 				}
@@ -723,19 +726,19 @@ int cWeaponSensor::PreventCollisionImpulse(sContact* p_contact)
 }
 
 // FUNCTION: LEGORACERS2 0x48d830
-void cWeaponSensor::FUN_0048d830()
+void cWeaponSensor::Reset()
 {
-	m_unk0x184 = Vector(0.0f, 0.0f, 0.0f);
-	m_unk0x190 = 3.4028235e38f;
-	m_unk0x180 = 0;
+	m_hitNormal = Vector(0.0f, 0.0f, 0.0f);
+	m_hitDistance = 3.4028235e38f;
+	m_hitCount = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x48d880
 int cWeaponSensor::GetSensorInfo(sContact* p_out)
 {
-	if (m_unk0x180) {
-		p_out->m_unk0x0c = m_unk0x184;
-		p_out->m_unk0x24 = m_unk0x190;
+	if (m_hitCount) {
+		p_out->m_unk0x0c = m_hitNormal;
+		p_out->m_unk0x24 = m_hitDistance;
 		return 1;
 	}
 	return 0;
@@ -754,15 +757,15 @@ void cWeaponSensor::SetSensorPosition(const Vector& p_pos, const Vector& p_dir, 
 	side.Cross(p_vel, up); // vel x up: the pooled 0.0 the original subtracts (X14 / L3n)
 	side.Normalise();
 	float facing = VDOT(p_dir, side); // PS2 operand order
-	m_unk0x194 = p_dir;
+	m_sweepDir = p_dir;
 	Vector drift;
 	drift.SetScaled(side, facing);
-	m_unk0x194 -= drift;
-	m_unk0x194.Normalise();
+	m_sweepDir -= drift;
+	m_sweepDir.Normalise();
 	m_pos = p_pos;
-	m_pos.AddScaled(m_unk0x194, 2.0f); // the file's add-scaled (PS2: scalar first)
-	m_rot.CreateReorientationQuat(up, m_unk0x194);
-	FUN_0048d830();
+	m_pos.AddScaled(m_sweepDir, 2.0f); // the file's add-scaled (PS2: scalar first)
+	m_rot.CreateReorientationQuat(up, m_sweepDir);
+	Reset();
 }
 
 

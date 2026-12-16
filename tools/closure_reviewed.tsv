@@ -154,3 +154,4 @@ uniquebricks.cpp	raw	temp buffer for ubnames	allocator return cast, not an offse
 uniquebricks.cpp	desc	open	sInitLegoUniqueBlocks holds sInitCObject as a member, not a base; passed through casts (note only)	son177
 thrustermobile.cpp	desc	done	sThrusterMobileDesc : sInitGeneralMobile (init/desc hierarchy)	son182
 splinelinker.cpp	desc	done	sSplineLinkerDesc (sObjectDesc + names view) -> PS2 sInitSplineLinker : sInitCObject with the two names; InitialiseObject reads them through m_desc downcast	op153
+slizerdisk.cpp	enum	*1	m_bounceCount == 0x32 is a bounce limit (50), not a state; other compares are -1 sentinels and loop indices	son184

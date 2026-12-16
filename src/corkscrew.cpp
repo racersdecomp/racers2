@@ -648,14 +648,14 @@ int cWeaponCorkScrew::PreparePhysics()
 			float back = hit.m_unk0x24 - 1.2f;
 
 			Vector target = *m_sensor->GetPos();
-			target.AddScaled(m_sensor->m_unk0x194, -back);
+			target.AddScaled(m_sensor->m_sweepDir, -back);
 			target -= m_pos;
 			target.Normalise();
 
 			m_wantedVel.SetScaled(target, m_speed);
 
 			Vector trail = *m_sensor->GetPos();
-			trail.AddScaled(m_sensor->m_unk0x194, -hit.m_unk0x24);
+			trail.AddScaled(m_sensor->m_sweepDir, -hit.m_unk0x24);
 			m_trailDir = m_wantedHeading;
 			AddFurrow(&trail, 0);
 			return 0;
