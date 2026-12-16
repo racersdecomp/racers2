@@ -96,7 +96,8 @@ struct sTerrainTile {
 	sMapGrid m_mip[4]; // 0x90
 	char m_unk0x110[8];
 	signed char m_layers[4]; // 0x118 texture layer ids, -1 ends the list
-	char m_unk0x11c[2];
+	signed char m_lod;    // 0x11c mip level picked by the last RenderTerrain, -1 = not drawn. UNSURE-NAME
+	char m_unk0x11d;
 	union {
 		unsigned char m_flags; // 0x11e
 		struct {
@@ -147,7 +148,7 @@ struct sInitTerrain2 : public sInitCObject {
 	Vector m_scale;               // 0xe0
 	int m_tilesX;                 // 0xec
 	int m_tilesY;                 // 0xf0
-	int m_unk0xf4[4];             // 0xf4
+	float m_unk0xf4[4];           // 0xf4
 	sMaterialParams m_material;   // 0x104
 	unsigned int m_flags;         // 0x120
 	int m_unk0x124[16];           // 0x124
@@ -238,7 +239,7 @@ public:
 	float m_unk0x1f0;                 // 0x1f0
 	float m_unk0x1f4;                 // 0x1f4
 	sTerrainMeshSlot m_meshes[0x100];     // 0x1f8
-	int m_unk0x49f8[4];               // 0x49f8 copied from the description
+	float m_unk0x49f8[4];             // 0x49f8 copied from the description; texture u0, v0, u1, v1 (RenderTerrain)
 	cRenderGroup* m_unk0x4a08;          // 0x4a08
 	int m_unk0x4a0c;                  // 0x4a0c renderer handle
 	int m_unk0x4a10;                  // 0x4a10 renderer handle

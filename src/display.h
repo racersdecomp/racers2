@@ -766,7 +766,7 @@ public:
 	DWORD m_vbUsage;                              // 0x2456c 0 or D3DUSAGE_WRITEONLY
 	int m_stencilBufferPresent;                             // 0x24570
 	int m_unk0x24574;                             // 0x24574
-	float m_unk0x24578[4];                        // 0x24578
+	sFloat4 m_unk0x24578;                         // 0x24578
 	char m_unk0x24588[0x24598 - 0x24588];         // 0x24588
 	int m_unk0x24598;                             // 0x24598
 	int m_unk0x2459c;                             // 0x2459c

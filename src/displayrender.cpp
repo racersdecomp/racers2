@@ -1774,7 +1774,7 @@ void cDisplay::SetRenderTarget(cTexture* p_texture)
 // FUNCTION: LEGORACERS2 0x4dfec0
 void cDisplay::FUN_004dfec0(float* p_colour)
 {
-	memcpy(m_unk0x24578, p_colour, 0x10);
+	memcpy(&m_unk0x24578, p_colour, 0x10);
 	unsigned char* bgra = (unsigned char*) &m_unk0x24598;
 	bgra[2] = (unsigned char) FloatToInt(p_colour[0] * 255.0f);
 	bgra[1] = (unsigned char) FloatToInt(p_colour[1] * 255.0f);
