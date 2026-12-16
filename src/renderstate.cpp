@@ -18,11 +18,14 @@
 #include "display.h"
 #include "renderstate.h"
 
-// TEMP-HEADER-PAD: 14 symbols; the file-context tie (G10) of the material builder 0x4e2850 (tools/header_pads.tsv).
+// TEMP-HEADER-PAD: 30 symbols; the file-context tie (G10) of the material builder 0x4e2850 (tools/header_pads.tsv).
 // op126 (header batch 12-15), full cmp.sh per size after son96's bgra.h -1: 0 = 97.59, 9 = 95.00, 10..12 = 97.16,
 // 13 = 94.76, 14 and 15 = 100.00, 16/17 = 99.81. The closure has no missing PS2 declaration (son98's cMaterial /
-// cRenderer / cRenderCache candidates are already declared under FUN_ names). The real declarations are not identified.
-extern int g_tempRsPad0, g_tempRsPad1, g_tempRsPad2, g_tempRsPad3, g_tempRsPad4, g_tempRsPad5, g_tempRsPad6, g_tempRsPad7, g_tempRsPad8, g_tempRsPad9, g_tempRsPad10, g_tempRsPad11, g_tempRsPad12, g_tempRsPad13;
+// cRenderer / cRenderCache candidates are already declared under FUN_ names). op130: 14 -> 30 because the 16
+// constant (D3DTEXTURESTAGESTATETYPE) casts before the builder became D3DTSS_ enumerators (one symbol per explicit
+// cast, vc6_g10.md 7.1; enum 14 = 97.35, enum 30 = 100.00). PS2 has no counterpart (PS2 Renderer Setup.cpp is empty
+// stubs, no file statics); no strings or unexplained functions in 0x4e1930..0x4e2850. The real declarations are not identified.
+extern int g_tempRsPad0, g_tempRsPad1, g_tempRsPad2, g_tempRsPad3, g_tempRsPad4, g_tempRsPad5, g_tempRsPad6, g_tempRsPad7, g_tempRsPad8, g_tempRsPad9, g_tempRsPad10, g_tempRsPad11, g_tempRsPad12, g_tempRsPad13, g_tempRsPad14, g_tempRsPad15, g_tempRsPad16, g_tempRsPad17, g_tempRsPad18, g_tempRsPad19, g_tempRsPad20, g_tempRsPad21, g_tempRsPad22, g_tempRsPad23, g_tempRsPad24, g_tempRsPad25, g_tempRsPad26, g_tempRsPad27, g_tempRsPad28, g_tempRsPad29;
 
 
 // FUNCTION: LEGORACERS2 0x4e1950
@@ -285,9 +288,9 @@ void cDisplay::FUN_004e1e60(int p_value)
 		cache[0] = texture;
 		m_device->SetTexture(0, m_textures[texture].m_d3dTextures[1]);
 	}
-	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 0x12, 2);
-	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 0xd, 3);
-	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 0xe, 3);
+	SetTextureStageState(0, D3DTSS_MIPFILTER, 2);
+	SetTextureStageState(0, D3DTSS_ADDRESSU, 3);
+	SetTextureStageState(0, D3DTSS_ADDRESSV, 3);
 }
 
 // FUNCTION: LEGORACERS2 0x4e1f20
@@ -339,16 +342,16 @@ void cDisplay::FUN_004e1fa0()
 		cache[0] = texture;
 		m_device->SetTexture(0, m_textures[texture].m_d3dTextures[1]);
 	}
-	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 0xb, 0);
-	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 1, 4);
-	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 2, 2);
-	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 3, 0);
-	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 4, 4);
-	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 5, 2);
-	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 6, 0);
-	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 0x12, 1);
-	SetTextureStageState(1, (D3DTEXTURESTAGESTATETYPE) 1, 1);
-	SetTextureStageState(1, (D3DTEXTURESTAGESTATETYPE) 4, 1);
+	SetTextureStageState(0, D3DTSS_TEXCOORDINDEX, 0);
+	SetTextureStageState(0, D3DTSS_COLOROP, 4);
+	SetTextureStageState(0, D3DTSS_COLORARG1, 2);
+	SetTextureStageState(0, D3DTSS_COLORARG2, 0);
+	SetTextureStageState(0, D3DTSS_ALPHAOP, 4);
+	SetTextureStageState(0, D3DTSS_ALPHAARG1, 2);
+	SetTextureStageState(0, D3DTSS_ALPHAARG2, 0);
+	SetTextureStageState(0, D3DTSS_MIPFILTER, 1);
+	SetTextureStageState(1, D3DTSS_COLOROP, 1);
+	SetTextureStageState(1, D3DTSS_ALPHAOP, 1);
 }
 
 // Opaque white with the given alpha (inferred helper: the expression is written three times below; no PS2 pair).
@@ -430,9 +433,9 @@ int sRenderPass::FUN_004e2160(cTextureBlends* p_tex)
 					g_display.m_device->SetTexture(stage, g_display.m_textures[texture].m_d3dTextures[1]);
 				}
 
-				g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xd, g_display.m_unk0x4fc[entry->m_tilingInfo & 5]);
-				g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xe, g_display.m_unk0x4fc[entry->m_tilingInfo & 10]);
-				g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xb, texcoord);
+				g_display.SetTextureStageState(stage, D3DTSS_ADDRESSU, g_display.m_unk0x4fc[entry->m_tilingInfo & 5]);
+				g_display.SetTextureStageState(stage, D3DTSS_ADDRESSV, g_display.m_unk0x4fc[entry->m_tilingInfo & 10]);
+				g_display.SetTextureStageState(stage, D3DTSS_TEXCOORDINDEX, texcoord);
 				g_display.FUN_004dfb60(entry, stage);
 			}
 			stage--, slot--, cache--;
