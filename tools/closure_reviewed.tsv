@@ -191,3 +191,5 @@ generalmobile.cpp	inherent	\*\(unsigned int\*\) this = p_word	bit-field flags wo
 window.cpp	inherent	\(HBRUSH\) \(\(unsigned int\) p_background	opaque Win32 HBRUSH handle arithmetic (stock-brush index + 1): no member or type exists for a handle value	sav17
 watersheet.cpp	inherent	\*\(Vector\*\) vertex	byte stride walk of the locked vertex buffer (GetVector / GetNormalOffset / GetTextureCoordsOffset are runtime offsets): the vertex format is runtime data	sav17
 vizshapes.cpp	inherent	\*\(Vector\*\) data	vertex stride walk of an untyped vertex buffer (m_data stepped by m_stride), position read as Vector	sav17
+tornado.cpp	inherent	&(?:funnelCol|whispCol|clear)	colour byte pack: sTorColor bytes stored one by one and read back as one dword into m_col (packed 0xAARRGGBB); the original's form, no member type replaces it (V1, 14 hits)	sav18
+lightning.cpp	inherent	\*\(float\*\)\s*\(?out	byte stride walk of the locked vertex buffer (GetVertexOffset + GetVectorOffset, stride GetVertexSize): the vertex format is runtime data, so the position fields have no member type (V1, 12 hits)	sav18
