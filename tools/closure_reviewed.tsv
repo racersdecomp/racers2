@@ -91,3 +91,6 @@ generalmobile.cpp	desc	done	cGeneralMobile(cTypeId, sInitGeneralMobile*) (PS2 HI
 generalstatic.cpp	desc	done	cGeneralStatic(cTypeId, sInitGeneralStatic*) (PS2 HIGH); reader twin sObjectDescModel gone, sInitGeneralStatic (head as base) moved to generalstatic.h; m_model stays raw char storage (lint3), read through one sFileName cast	op143
 textbox.cpp	raw	sprintf\(name\.m_name	string buffer plus printf argument, not an offset (card item 2: false positive)	son150
 textbox.cpp	desc	open	cTextBox ctor takes sObjectDesc* (PS2 sInitTextBox*, not declared); (sObjectDesc*) &desc cast in the manager	son150
+stealth.cpp	raw	m_unk0x198 \+ 1	keyframe-table index arithmetic on a member value, not an offset (card item 2)	son152
+stealth.cpp	enum	n == 6	keyframe index into g_unk0x533d60 (8 keys), not a state (card item 3)	son152
+stealth.cpp	desc	n/a	no desc struct in file; the ctor takes sGeneralMobileDesc (PS2 sInitLegoWeapon), note only	son152

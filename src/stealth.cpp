@@ -76,8 +76,8 @@ void cWeaponStealth::InitialiseObject()
 		static sFileName SFXFileSteal("Game Data\\sounds\\weapons\\Ststeal.vag");
 		static sInitSoundEffect SFXLoop(loopName, SFXFileLoop, m_name);
 		static sInitSoundEffect SFXSteal(stealName, SFXFileSteal, m_name);
-		sm->SfxAddSound((sInitSoundEffect*) &SFXLoop, this, 0);
-		sm->SfxAddSound((sInitSoundEffect*) &SFXSteal, this, 0);
+		sm->SfxAddSound(&SFXLoop, this, 0);
+		sm->SfxAddSound(&SFXSteal, this, 0);
 		m_unk0x1a8 = sm->SfxGetSound(this, &loopName);
 		m_unk0x1ac = sm->SfxGetSound(this, &stealName);
 		m_unk0x1a8->SetVol(0.85f, 0.85f);
@@ -114,7 +114,7 @@ void cWeaponStealth::ActivateWeapon(cLegoRacer* p_a)
 void cWeaponStealth::UseWeapon()
 {
 	m_unk0x184 = 5;
-	m_unk0x188 = 0;
+	m_unk0x188 = tStealthFadeDown;
 	m_unk0x190->m_unk0x70 = 0;
 	m_unk0x190->m_unk0xd8 |= 0x80;
 	m_unk0x194 = 0;
@@ -148,22 +148,22 @@ int cWeaponStealth::UpdateObject(float p_time)
 		SetPos(*m_unk0x190->GetPosition());
 		int one = 1;
 		switch (m_unk0x188) {
-		case 2:
+		case tStealthFadeUp:
 			m_unk0x194 += p_time;
 			p_time = CalcFadeValue(m_unk0x19c, m_unk0x1a0, m_unk0x194 * cWeaponStealth::m_FadeUpTimeInv);
 			if (m_unk0x194 > g_unk0x533d60[0].m_value) {
 				p_time = 0;
 				DeactivateWeapon();
 				if (m_unk0x1a4) {
-					m_unk0x1a4->StealWeaponFinish((cLegoRacer*) m_unk0x190);
+					m_unk0x1a4->StealWeaponFinish(m_unk0x190);
 				}
 			}
 			m_unk0x190->m_unk0x70 = p_time;
 			break;
-		case 1:
+		case tStealthActive:
 			m_unk0x194 += p_time;
 			if (m_unk0x194 > cWeaponStealth::m_StealthTime) {
-				m_unk0x188 = 2;
+				m_unk0x188 = tStealthFadeUp;
 				m_unk0x194 = 0;
 				m_unk0x19c = m_unk0x190->FUN_inline_GetUnk0x70();
 				m_unk0x1a0 = 0;
@@ -171,7 +171,7 @@ int cWeaponStealth::UpdateObject(float p_time)
 				break;
 			}
 			break;
-		case 0:
+		case tStealthFadeDown:
 			m_unk0x194 += p_time;
 			if (m_unk0x194 > cWeaponStealth::m_FadeDownTime * g_unk0x533d60[m_unk0x198 + 1].m_time) {
 				do {
@@ -182,9 +182,9 @@ int cWeaponStealth::UpdateObject(float p_time)
 						m_unk0x1a0 = g_unk0x533d60[n + 1].m_value;
 						if (n == 6) {
 							cLegoRacer* owner = m_unk0x190;
-							int t = (int) owner->m_unk0xa8;
+							cCamera* camera = owner->m_unk0xa8;
 							owner->m_unk0x80 = 0;
-							owner->m_unk0x84 = t;
+							owner->m_unk0x84 = camera;
 						}
 					} else {
 						m_unk0x188 = one;
@@ -232,11 +232,11 @@ void cWeaponStealth::ProcessMessage(String24& p_event, void* p_data)
 			}
 		} while (i < 0x18);
 		{
-			if (m_unk0x188 == 1 && !m_unk0x1a4) {
+			if (m_unk0x188 == tStealthActive && !m_unk0x1a4) {
 				cLegoWeapon* victim = gTheGameManager.m_pWeaponsManager->DoesRacerHaveAWeapon((cObject*) p_data);
 				if (victim && victim->StealWeapon()) {
 					m_unk0x1a4 = victim;
-					m_unk0x188 = 2;
+					m_unk0x188 = tStealthFadeUp;
 					m_unk0x194 = 0;
 					m_unk0x19c = m_unk0x190->FUN_inline_GetUnk0x70();
 					m_unk0x1a0 = 0;

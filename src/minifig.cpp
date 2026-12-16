@@ -271,7 +271,7 @@ int cLegoMiniFig::UpdateObject(float p_time)
 {
 	float speed = 0.0f;
 	int shadowFlag = 1;
-	int camera = 0;
+	cCamera* camera = 0;
 	int active = shadowFlag;
 	if (m_unk0x5c) {
 		if (cEventList::m_bAnyScriptActive == 0) {
@@ -312,8 +312,8 @@ int cLegoMiniFig::UpdateObject(float p_time)
 		m_unk0x64->m_renderInAllCameras = 1;
 	}
 	else {
-		m_unk0x68->SetRenderCamera((cCamera*) camera);
-		m_unk0x64->SetRenderCamera((cCamera*) camera);
+		m_unk0x68->SetRenderCamera(camera);
+		m_unk0x64->SetRenderCamera(camera);
 	}
 
 	switch (m_state) {

@@ -594,7 +594,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		}
 		if (params != 0) {
 			int follow = params->m_unk0x80;
-			cCamera* camera = (cCamera*) params->m_unk0x84;
+			cCamera* camera = params->m_unk0x84;
 			if (follow != 0) {
 				m_renderInAllCameras = 1;
 			}
