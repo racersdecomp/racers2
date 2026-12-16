@@ -11,7 +11,7 @@ class cSoundVoice;
 
 // Unit 0x47e130 - 0x47e7d0: a singleton object (pointer at 0x572d08, accessor 0x47e360) that
 // shows three overlay sprites with a sliding colour wave and plays the looped sound "FFSND";
-// cScriptTrigger::FUN_0047eab0 and cScriptTrigger::FUN_0047ed20 reach it through the accessor. The
+// cScriptTrigger::UpdateObject and cScriptTrigger::Render reach it through the accessor. The
 // class name is not known.
 
 

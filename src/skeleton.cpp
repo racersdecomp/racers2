@@ -209,7 +209,7 @@ void cSkeleton::RefreshSkeletonForNewFrame()
 // FUNCTION: LEGORACERS2 0x4c24b0
 void cSkeleton::SetExternalForce(Vector& p_vec)
 {
-	m_unk0x288 = p_vec;
+	m_externalForce = p_vec;
 	m_skeletonDisplayOff |= 0x20000;
 }
 
@@ -224,7 +224,7 @@ int cSkeleton::UpdatePhysics()
 
 		if (m_skeletonDisplayOff & 0x20000) {
 			Vector sum = FUN_inline_GetForce();
-			sum += m_unk0x288;
+			sum += m_externalForce;
 			FUN_inline_GetForce() = sum;
 			m_skeletonDisplayOff &= ~0x20000;
 		}

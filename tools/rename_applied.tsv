@@ -1799,3 +1799,21 @@ N1:b	cEvent0x53346c	cSparkyMenuEvent
 N1:b	cUnk0x5308d0	cGeneralMobileFadable
 N1:b	cUnk0x67a090	cGeneralMobileReplayChecker
 N1:c	FUN_00473c60	Render
+# son157 naming lane N1-3 / N1-6 (2026-12-16): class-scoped members keyed Class::old (PS2 layout or PS2-named accessor)
+N1:e	cRenderGroupCache::m_unk0x10	m_selfFlushing
+N1:e	cApplication::m_unk0x10	m_drawOverdrawMap
+N1:e	cSoundVoice::m_unk0x1c	m_direction
+N1:e	cSoundVoice::m_unk0x8c	m_minDistance
+N1:e	cSkeleton::m_unk0x288	m_externalForce
+N1:e	cCinematicOperator::m_unk0x8c	m_replaySpeed
+N1:e	cCinematicOperator::m_unk0x00	m_state
+N1:e	cCinematicSpline::m_unk0x00	m_spline
+N1:e	cDisplay::m_unk0x22cdc	m_textureRedirection
+N1:e	cDisplay::m_unk0xc6274	m_materialColourOverride
+N1:e	cDisplay::m_unk0xc6288	m_transparencyOverride
+N1:e	cDisplay::m_unk0x24360	m_viewports
+N1:e	cLegoMiniFig::m_unk0x180	m_forcedTexture
+N1:e	cLegoMiniFig::m_unk0x188	m_forcedMaterial
+N1:e	scChilds::m_unk0x00	m_physics
+N1:e	cWalkerSkeleton::m_unk0x2dc	m_lastGroundContact
+N1:e	cWalkerSkeleton::m_unk0x2ac	m_surfaceNormal

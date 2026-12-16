@@ -7,7 +7,7 @@ class cLegoMechRacer;
 
 // Unit 0x445bd0 - 0x447190: the "BIG STOMPY MECH RACER" of the Mars levels (strings "game data\animation\bluemech\bluemech.*",
 // "game data\sounds\mars\bluemech\*.vag", "cMechAIObject"). Two classes: the AI object cLegoMechRacer (aisupervisor.h,
-// SIZE 0x228, vtable 0x53175c, made by FUN_004487b0 for kind 2) which owns a body, cMechBody (SIZE 0x3a0, vtable 0x531708 with the
+// SIZE 0x228, vtable 0x53175c, made by cLegoRacer::CreateARacer for kind 2) which owns a body, cMechBody (SIZE 0x3a0, vtable 0x531708 with the
 // mobile body's vtable 0x5316b8 at +0x58). All names are guesses.
 
 // The body of the mech: a cWalkerSkeleton (skelmobile.h; its constructor 0x452460 is called by 0x445ec0) with six

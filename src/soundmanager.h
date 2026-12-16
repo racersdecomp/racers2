@@ -10,7 +10,7 @@
 
 // Sound manager (0x4af290 - ~0x4b1550, continued at ~0x4ee700 - 0x4ef550). The names are guesses:
 // the class mixes and positions sound effects ("SSFX" in its strings), owns a sound driver and
-// plays through DirectSound buffers. FUN_004af2f0 is its accessor.
+// plays through DirectSound buffers. cSoundInterface::GetSoundSystem (0x4af2f0) is its accessor.
 
 class cObject;
 
@@ -113,7 +113,7 @@ public:
 
 	Vector m_pos;                 // 0x04
 	Vector m_unk0x10;             // 0x10
-	Vector m_unk0x1c;             // 0x1c
+	Vector m_direction;             // 0x1c
 	int m_index;                 // 0x28
 	int m_active;                // 0x2c
 	int m_unk0x30;               // 0x30
@@ -129,7 +129,7 @@ public:
 	float m_volume;              // 0x80
 	float m_pan;                 // 0x84
 	float m_unk0x88;             // 0x88
-	float m_unk0x8c;             // 0x8c
+	float m_minDistance;             // 0x8c
 	float m_unk0x90;             // 0x90
 	float m_unk0x94;             // 0x94
 	float m_unk0x98;             // 0x98
@@ -254,7 +254,7 @@ public:
 	virtual void StreamingSFXStop(int p_flush) = 0;
 	virtual void StreamingSFXShutDown() = 0;
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void StreamingSFXMainLoop() {} // VTable0x98
+	virtual void StreamingSFXMainLoop() {} // vtable+0x98
 	virtual void MediaStreamInit(int p_format) = 0;
 	virtual void MediaStreamShutdown() = 0;
 	virtual void MediaStreamSample(const void* p_data, int p_size, int p_unused) = 0;
@@ -317,7 +317,7 @@ public:
 	void StreamingSFXStop(int p_flush);                                         // vtable+0x90 stop
 	void StreamingSFXShutDown();                                                    // vtable+0x94 end commentary
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void StreamingSFXMainLoop() {}                                                  // VTable0x98: vtable+0x98 0x4038d0 (empty)
+	void StreamingSFXMainLoop() {}                                                  // vtable+0x98 0x4038d0 (empty)
 	void MediaStreamInit(int p_format);                                        // vtable+0x9c create stream buffer
 	void MediaStreamShutdown();                                                    // vtable+0xa0 release stream buffer
 	void MediaStreamSample(const void* p_data, int p_size, int p_unused);        // vtable+0xa4 stream data

@@ -81,7 +81,7 @@ struct sInitGeneralMobile : public sInitCObject {
 	sDescMobileFlags m_mobileFlags; // 0xec
 };
 
-// The object FUN_004bcf30 calls is the occlusion map (occlusion.h).
+// The object cGeneralMobile::RelinkToOcclusion (0x4bcf30) calls is the occlusion map (occlusion.h).
 class cOcclusionDeterminer;
 #include "objectfactory.h"
 typedef cOcclusionDeterminer cUnk0x4d40a0;

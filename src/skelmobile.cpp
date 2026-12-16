@@ -68,7 +68,7 @@ void cWalkerSkeleton::InitialiseWalkingValues(cLegoRacer* p_owner, int p_a)
 	// Statement order measured (b138): the int zero store first gives the original's zero register,
 	// and 0x2d0 is a copy of 0x2c4 (the original builds four temporaries for five vectors).
 	m_unk0x2a8 = 0;
-	m_unk0x2ac = Vector(0.0f, 1.0f, 0.0f);
+	m_surfaceNormal = Vector(0.0f, 1.0f, 0.0f);
 	m_unk0x2c4 = Vector(0.0f, 1.0f, 0.0f);
 	m_unk0x2f8 = 0;
 	m_unk0x2f0 = 0.0f;
@@ -77,7 +77,7 @@ void cWalkerSkeleton::InitialiseWalkingValues(cLegoRacer* p_owner, int p_a)
 	m_unk0x2d0 = m_unk0x2c4;
 	m_unk0x2a4 = p_owner;
 	m_unk0x2ec = p_a;
-	m_unk0x2dc = Vector(0.0f, 0.0f, 0.0f);
+	m_lastGroundContact = Vector(0.0f, 0.0f, 0.0f);
 	m_unk0x2fc = 0;
 }
 
@@ -108,7 +108,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 	v *= m_unk0x2f4;
 	Vector d = v;
 	d -= m_vel;
-	float dot = d.Dot(m_unk0x2ac);
+	float dot = d.Dot(m_surfaceNormal);
 	Vector e = d;
 	if (dot != 0.0f && e.GetLength() != 0.0f) {
 		e.Normalise();
@@ -208,7 +208,7 @@ int cWalkerSkeleton::PreventCollisionImpulse(sContact* p_contact)
 	cObject* other = side->m_owner;
 	m_unk0x300 = (int) other;
 	m_unk0x2a8 |= 1;
-	m_unk0x2ac = Vector(0.0f, 1.0f, 0.0f);
+	m_surfaceNormal = Vector(0.0f, 1.0f, 0.0f);
 	if (m_unk0x2a4) {
 		sSurface* record = &m_unk0x2a4->m_unk0xe4;
 		gTheGameManager.m_tools.m_pScreenPrinter->PrintSpec(0, g_emptyName);
@@ -217,10 +217,10 @@ int cWalkerSkeleton::PreventCollisionImpulse(sContact* p_contact)
 			Vector out;
 			char scratch[12];
 			gpRaceData->m_pBaseTerrain->GetSupportPoint(pos, *((Vector*) scratch), out);
-			m_unk0x2ac = out;
+			m_surfaceNormal = out;
 			m_unk0x2a8 |= 2;
 			if (m_unk0x2ec) {
-				m_unk0x2c4 = m_unk0x2ac;
+				m_unk0x2c4 = m_surfaceNormal;
 			}
 			else {
 				m_unk0x2c4 = Vector(0.0f, 1.0f, 0.0f);
@@ -232,7 +232,7 @@ int cWalkerSkeleton::PreventCollisionImpulse(sContact* p_contact)
 			sSurface* rec = other->m_pPhysicsObject->GetSurfaceProps();
 			if (rec && rec->m_type == 100) {
 				m_unk0x2c4 = p_contact->m_unk0x0c;
-				m_unk0x2ac = p_contact->m_unk0x0c;
+				m_surfaceNormal = p_contact->m_unk0x0c;
 				m_unk0x2a8 |= 2;
 				if (m_unk0x2a4) {
 					*record = *rec;
@@ -240,15 +240,15 @@ int cWalkerSkeleton::PreventCollisionImpulse(sContact* p_contact)
 			}
 		}
 	}
-	m_unk0x2dc = *GetPos();
+	m_lastGroundContact = *GetPos();
 	Vector up;
 	up.m_x = 0.0f;
 	up.m_y = 1.0f;
 	up.m_z = 0.0f;
 	if (m_unk0x2a4 && (m_unk0x2a4->m_unk0xd8 & 4)) {
-		up = m_unk0x2ac;
+		up = m_surfaceNormal;
 	}
-	float upDot = up.Dot(m_unk0x2ac);
+	float upDot = up.Dot(m_surfaceNormal);
 	if (upDot < 0.2f) {
 		// rt8: the original starts the 0.5 s no-drive timer here (mov [ebx+0x2a0], 0x3f000000); 0 let a
 		// minifig that lands on a steep contact keep driving (demo divergence at frame 30038)
@@ -296,7 +296,7 @@ int cWalkerSkeleton::UpdatePhysics()
 		m_f.Set(0.0f, 0.0f, 0.0f);
 	}
 	if (m_skeletonDisplayOff & 0x20000) {
-		AddTo(&m_f, m_unk0x288);
+		AddTo(&m_f, m_externalForce);
 		m_skeletonDisplayOff &= ~0x20000;
 	}
 	if ((m_unk0x2a8 & 8) && m_vel.GetLengthSquared() < 0.1f) {

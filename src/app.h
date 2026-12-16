@@ -36,7 +36,7 @@ public:
 		m_mode.m_width = 640;
 		m_mode.m_height = 480;
 		m_mode.m_bpp = 32;
-		m_unk0x10 = 0;
+		m_drawOverdrawMap = 0;
 	}
 
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
@@ -106,7 +106,7 @@ public:
 	virtual int RenderInBackground() { return 1; }             // VTable0x94: 0x94
 
 	sDisplayMode m_mode; // 0x04
-	int m_unk0x10;       // 0x10
+	int m_drawOverdrawMap;       // 0x10
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void SetGraphicsSettings(const struct sAppGraphicsSettings& p_settings, int p_arg); // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 type, forward only)
 };
@@ -175,7 +175,7 @@ inline int cLegoRacer2Application::GetPhysicsFPS() const
 // FUNCTION: LEGORACERS2 0x49a6a0 FOLDED
 inline int cLegoRacer2Application::DrawOverdrawMap() const
 {
-	return m_unk0x10;
+	return m_drawOverdrawMap;
 }
 
 // 0x49a6b0 is cApplication's scalar deleting destructor (cLR2App's folded into it).

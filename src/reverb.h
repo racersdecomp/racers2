@@ -28,7 +28,7 @@ struct sReverbInitParams {
 	float m_unk0x54;       // 0x54 default reverb parameter
 };
 
-// Sound manager (FUN_004af2f0(1)): slot 0x28 sets the reverb. cPS2SoundInterface, soundmanager.h.
+// Sound manager (cSoundInterface::GetSoundSystem(1)): slot 0x28 sets the reverb. cPS2SoundInterface, soundmanager.h.
 
 
 // A quad that the listener crosses to enter or leave a reverb area (0xa8 bytes).

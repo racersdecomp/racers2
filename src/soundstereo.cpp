@@ -229,7 +229,7 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 				pos.m_z = pos.m_z - listenerPos.m_z;
 
 				float dist = pos.FUN_004af2b0();
-				float range = p_sound->m_unk0x8c + p_sound->m_unk0x88;
+				float range = p_sound->m_minDistance + p_sound->m_unk0x88;
 				float ratio = (range - dist) / range;
 
 				if (ratio > 1.0f) {

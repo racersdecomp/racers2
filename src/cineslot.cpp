@@ -76,7 +76,7 @@ sCineEntry::sCineEntry()
 // FUNCTION: LEGORACERS2 0x45c6b0
 cCinematicOperator::cCinematicOperator() : m_unk0x04(0), m_unk0x08(0)
 {
-	m_unk0x8c = 1.0f;
+	m_replaySpeed = 1.0f;
 	m_unk0xdc.Set(0, 0, 1.0f);
 	m_unk0xe8.m_x = 0;
 	m_unk0xe8.m_y = 0;
@@ -168,7 +168,7 @@ void cCinematicOperator::InitializeShot()
 // FUNCTION: LEGORACERS2 0x45cab0
 int cCinematicOperator::UpdateShot(float p_dt)
 {
-	p_dt = p_dt * m_unk0x8c;
+	p_dt = p_dt * m_replaySpeed;
 	return (this->*g_cineUpdateTable[m_entry.m_unk0x00])(p_dt);
 }
 

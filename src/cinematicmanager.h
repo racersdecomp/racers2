@@ -138,7 +138,7 @@ struct cCinematicOperator {
 	int ObjectStaticRayCast(Vector& p_pos);
 	void FUN_00479030(); // the shared empty function 0x479030 (cineslot.cpp, not annotated)
 
-	int m_unk0x00;                // 0x00 mode
+	int m_state;                // 0x00 mode
 	cCineSlotObject* m_unk0x04;   // 0x04
 	int m_unk0x08;                // 0x08
 	float m_unk0x0c;              // 0x0c
@@ -151,7 +151,7 @@ struct cCinematicOperator {
 	float m_unk0x80;              // 0x80
 	float m_unk0x84;              // 0x84
 	float m_unk0x88;              // 0x88
-	float m_unk0x8c;              // 0x8c
+	float m_replaySpeed;              // 0x8c
 	int m_unk0x90;                // 0x90
 	Vector m_unk0x94;              // 0x94
 	Vector m_unk0xa0;              // 0xa0

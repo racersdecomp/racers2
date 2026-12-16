@@ -372,7 +372,7 @@ void cSound3D::Update(cSoundInstance* p_sound)
 				pos.m_z = pos.m_z - mainPos.m_z;
 
 				float dist = pos.FUN_004af2b0();
-				float range = p_sound->m_unk0x8c + p_sound->m_unk0x88;
+				float range = p_sound->m_minDistance + p_sound->m_unk0x88;
 				float ratio = (range - dist) / range;
 				if (ratio > 1.0f) {
 					ratio = 1.0f;
@@ -428,11 +428,11 @@ void cSound3D::FUN_004f02f0(cSoundInstance* p_voice)
 		IDirectSound3DBuffer** buf3d = (IDirectSound3DBuffer**) &p_voice->m_unk0xc4;
 
 		if (!p_voice->m_buffer->QueryInterface(g_iidSound3DBuffer, (void**) buf3d)) {
-			if ((p_voice->m_unk0x8c > p_voice->m_unk0x88) || (p_voice->m_unk0x88 < 0.0f) || (p_voice->m_unk0x8c < 0.0f)) {
-				MyPrintf("Sound Distance weirdness: min %f 	max %f OBJECT %s", (double) p_voice->m_unk0x8c, (double) p_voice->m_unk0x88, p_voice->m_ownerName.m_name);
+			if ((p_voice->m_minDistance > p_voice->m_unk0x88) || (p_voice->m_unk0x88 < 0.0f) || (p_voice->m_minDistance < 0.0f)) {
+				MyPrintf("Sound Distance weirdness: min %f 	max %f OBJECT %s", (double) p_voice->m_minDistance, (double) p_voice->m_unk0x88, p_voice->m_ownerName.m_name);
 			}
 
-			(*buf3d)->SetMinDistance(p_voice->m_unk0x8c, DS3D_DEFERRED);
+			(*buf3d)->SetMinDistance(p_voice->m_minDistance, DS3D_DEFERRED);
 			(*buf3d)->SetMaxDistance(p_voice->m_unk0x88, DS3D_DEFERRED);
 		}
 	}

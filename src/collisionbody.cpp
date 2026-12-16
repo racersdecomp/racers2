@@ -50,10 +50,10 @@ cCollisionShell::cCollisionShell(cTerrain2* p_source)
 		for (int i = 0; i < m_unk0x38.m_unk0x08; i++) {
 			cCollisionShell* child = m_unk0x38.m_unk0x0c[m_unk0x38.m_unk0x04[i]];
 			if (DebugStaticObject && DebugStaticObject->m_model == child) {
-				pDebugStaticPhysics = &m_unk0x38.m_unk0x00[i];
+				pDebugStaticPhysics = &m_unk0x38.m_physics[i];
 			}
 			if (pDebugMobileObject && pDebugMobileObject->m_model == child) {
-				pDebugMobilePhysics = &m_unk0x38.m_unk0x00[i];
+				pDebugMobilePhysics = &m_unk0x38.m_physics[i];
 			}
 		}
 		if (DebugStaticObject) {

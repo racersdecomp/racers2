@@ -342,8 +342,8 @@ void cD3DPrimitiveBuffer::SetModifiable(int p_modifiable)
 // FUNCTION: LEGORACERS2 0x4ab9e0
 cDisplay::cDisplay()
 	: m_d3d(0), m_device(0), m_videoRAMScheme(tVRAMHighQuality), m_mirrored(0), m_loadingTexture(-1), m_textureMem(0), m_vbUsage(0),
-	  m_stencilBufferPresent(0), m_unk0x245e4(0), m_unk0xc6268(0), m_fillMode(D3DFILL_SOLID), m_unk0xc6270(1), m_unk0xc6274(0),
-	  m_unk0xc6288(0), m_numLights(0), m_unk0xc70a0(0), m_unk0xc761c(0), m_unk0xc7620(0), m_unk0xc7a24(-1),
+	  m_stencilBufferPresent(0), m_unk0x245e4(0), m_unk0xc6268(0), m_fillMode(D3DFILL_SOLID), m_unk0xc6270(1), m_materialColourOverride(0),
+	  m_transparencyOverride(0), m_numLights(0), m_unk0xc70a0(0), m_unk0xc761c(0), m_unk0xc7620(0), m_unk0xc7a24(-1),
 	  m_unk0xc7a28(0), m_customAlpha(1.0f), m_unk0xc7ec0(0), m_unk0xc7ec8(0), m_unk0xc7ecc(1), m_unk0xc7ed0(0),
 	  m_unk0xc7ed4(0), m_unk0xc7ed8(-1), m_unk0xc7ee0(0), m_unk0xc7ee4(0), m_unk0xc7ee8(0), m_pShadowBuffer(0),
 	  m_unk0xc7ef0(0), m_unk0xc7ef4(0), m_unk0xc7ef8(0), m_unk0xc7efc(0)
@@ -354,7 +354,7 @@ cDisplay::cDisplay()
 		m_lights[i].SetId(i);
 	}
 	for (i = 0; i < 800; i++) {
-		m_unk0x22cdc[i] = i;
+		m_textureRedirection[i] = i;
 	}
 	for (i = 0; i < 0x10; i++) {
 		m_unk0x4fc[i] = 3;
@@ -1336,7 +1336,7 @@ int cDisplay::CreateViewport(cRect p_viewport)
 	int i;
 
 	for (i = 0; i < 16; i++) {
-		if (!m_unk0x24360[i].m_used) {
+		if (!m_viewports[i].m_used) {
 			break;
 		}
 	}
@@ -1344,7 +1344,7 @@ int cDisplay::CreateViewport(cRect p_viewport)
 		return -1;
 	}
 
-	m_unk0x24360[i].m_used = 1;
+	m_viewports[i].m_used = 1;
 	SetViewport(i, p_viewport);
 	return i;
 }
@@ -1352,7 +1352,7 @@ int cDisplay::CreateViewport(cRect p_viewport)
 // FUNCTION: LEGORACERS2 0x4ae3d0
 void cDisplay::SetViewport(int p_index, cRect p_viewport)
 {
-	sViewportSlot* slot = &m_unk0x24360[p_index];
+	sViewportSlot* slot = &m_viewports[p_index];
 
 	memset(&slot->m_viewport, 0, sizeof(slot->m_viewport));
 	slot->m_viewport.X = p_viewport.m_x;
@@ -1367,7 +1367,7 @@ void cDisplay::SetViewport(int p_index, cRect p_viewport)
 // FUNCTION: LEGORACERS2 0x4ae430
 void cDisplay::SetCurrentViewport(int p_index)
 {
-	sViewportSlot* slot = &m_unk0x24360[p_index];
+	sViewportSlot* slot = &m_viewports[p_index];
 
 	g_createDeviceResult = m_device->SetViewport(&slot->m_viewport);
 	m_unk0x24524 = p_index;
@@ -1402,7 +1402,7 @@ void cDisplay::FUN_004ae480(int* p_viewport)
 // FUNCTION: LEGORACERS2 0x4ae5a0
 void cDisplay::DeleteViewport(int p_index)
 {
-	m_unk0x24360[p_index].m_used = 0;
+	m_viewports[p_index].m_used = 0;
 }
 
 // Sets the material (and ambient colour) from a packed colour: diffuse / ambient / specular /

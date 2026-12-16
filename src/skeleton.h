@@ -132,7 +132,7 @@ public:
 	Vector m_unk0x1f8;            // 0x1f8 velocity (in the body frame)
 	sFileName m_bsb;             // 0x204 skeleton file (from the description)
 	cUnk0x284* m_unk0x284;       // 0x284
-	Vector m_unk0x288;            // 0x288
+	Vector m_externalForce;            // 0x288
 	int m_unk0x294;              // 0x294
 	Vector m_unk0x298;            // 0x298
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG

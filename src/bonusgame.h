@@ -33,7 +33,7 @@ class cLegoNormalRacer;
 
 
 // gTheGameManager.m_pSecondaryManager: cSecondaryManager (cutscene.h). gTheGameManager.m_pStoryManager: cUnk0x554484 (startlights.h).
-// gTheGameManager.m_pSecondaryEffectsManager: cSecondaryEffectsManager (its m_targetScore is the cEffectScreenFades). FUN_0047f990 returns the
+// gTheGameManager.m_pSecondaryEffectsManager: cSecondaryEffectsManager (its m_targetScore is the cEffectScreenFades). cEventList::GetEventList returns the
 // cEventList (cBonusSound, bonussupport.h).
 
 

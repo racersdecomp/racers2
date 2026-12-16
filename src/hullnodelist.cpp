@@ -10,7 +10,7 @@
 // FUNCTION: LEGORACERS2 0x4fa5e0
 scChilds::scChilds()
 {
-	m_unk0x00 = 0;
+	m_physics = 0;
 	m_unk0x04 = 0;
 	m_unk0x08 = 0;
 	m_unk0x0c = 0;
@@ -27,8 +27,8 @@ scChilds::~scChilds()
 		delete m_unk0x0c;
 	}
 
-	if (m_unk0x00) {
-		delete m_unk0x00;
+	if (m_physics) {
+		delete m_physics;
 	}
 
 	if (m_unk0x04) {
@@ -51,7 +51,7 @@ char* scChilds::FUN_004fa670(char* p_dst, int& p_size, int p_arg)
 	int count;
 	const void* src;
 	count = m_unk0x08 * 0x30;
-	src = m_unk0x00;
+	src = m_physics;
 	COPY_VARS(dst, src, count, copy0);
 	dst += count;
 	p_size += count;
@@ -84,7 +84,7 @@ char* scChilds::Read(char* p_base)
 	}
 
 	char* base = p_base;
-	m_unk0x00 = (scPhysics*) base;
+	m_physics = (scPhysics*) base;
 	base += m_unk0x08 * 0x30;
 	m_unk0x04 = (int*) base;
 	base += m_unk0x08 * 4;
@@ -116,7 +116,7 @@ cCollisionObject** scChilds::AddCollisionObjects(cCollisionObject* p_owner, int&
 		object->m_parent = p_owner;
 		((sUnk0x88Bits*) &object->m_unk0x88)->m_index = i;
 		int local = p_owner->m_unk0x3c.m_type;
-		objects[i]->Update(p_owner->m_placement, *(scPhysics*) ((char*) m_unk0x00 + i * 0x30), local);
+		objects[i]->Update(p_owner->m_placement, *(scPhysics*) ((char*) m_physics + i * 0x30), local);
 	}
 
 	return objects;
@@ -125,5 +125,5 @@ cCollisionObject** scChilds::AddCollisionObjects(cCollisionObject* p_owner, int&
 // FUNCTION: LEGORACERS2 0x4fa8b0
 scPhysics* scChilds::GetPhysics(int p_index) const
 {
-	return m_unk0x00 + p_index;
+	return m_physics + p_index;
 }

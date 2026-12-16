@@ -588,7 +588,7 @@ found:
 // Load (or share) a texture and return its id, -1 on failure. p_a: type (passed to VTable0x6c,
 // stored in the slot), p_b: slot used directly when VTable0x6c(p_a) == 1, p_c: 1 = share an already
 // loaded texture of the same name and type, p_d: flags of the texture list entry. .IFL names give
-// an animated sequence, .AVI names VTable0x118. With high-res textures on (VTable0x178), a
+// an animated sequence, .AVI names CreateAVIVideoFile. With high-res textures on (UseHighResolutionTextures), a
 // "HighRes\<name>.MIP" next to the file is used when it exists.
 // FUNCTION: LEGORACERS2 0x4c0b70
 int cRenderer::LoadTexture(const char* p_name, int p_mapType, int p_b, int p_c, int p_d)
