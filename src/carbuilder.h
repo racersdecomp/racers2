@@ -58,7 +58,7 @@ struct sSpecialBrickFileList {
 
 // sBrickCreationInfo / sBrickCreationWrapper: brickcreation.h.
 
-// One rotation of a brick in cLegoUniqueBlocks (the 0x28-byte records at sUniqueBrick::m_unk0x8c): the
+// One rotation of a brick in cLegoUniqueBlocks (the 0x28-byte records at sUniqueBrick::m_variants): the
 // model and the model's bounding box and offset (seen through the car builder only).
 // SIZE 0x28
 struct sUniqueBrickRot {

@@ -81,7 +81,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, const Vector& p_pos, const Qua
 	}
 	else {
 		sCarBrickEntry* last = &p_data->m_entries[p_data->m_count - 1];
-		Vector centre = ((cLegoUniqueBlocks*) m_unk0x04)->m_bricks[last->m_brick].GetVariants()[last->m_rot].m_offset;
+		Vector centre = ((cLegoUniqueBlocks*) m_unk0x04)->m_bricks[last->m_brick].m_variants[last->m_rot].m_offset;
 		off.m_x = centre.m_x + off.m_x;
 		off.m_y = centre.m_y + off.m_y;
 		off.m_z = centre.m_z + off.m_z;

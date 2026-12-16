@@ -274,7 +274,7 @@ int cBrickManager::ChangeBrickToNewUniqueBlock(int p_brick, int p_rot)
 	Vector undo = *offset;
 	undo *= -1.0f;
 	brick->MoveThisBrick(undo);
-	undo = m_uniqueBricks->m_bricks[p_brick].GetVariants()[p_rot].m_offset;
+	undo = m_uniqueBricks->m_bricks[p_brick].m_variants[p_rot].m_offset;
 	brick->MoveThisBrick(undo);
 	*offset = undo;
 	return 1;
@@ -310,7 +310,7 @@ found:
 		sFileName name = *m_uniqueBricks->GetName(p_brick, category);
 		int chassis = gTheGameManager.m_pSecondaryManager->m_pCarBuilder->GetChassisIndexFromChassisName(name);
 		sCarBuilderEntry* info = WheelData + chassis;
-		Vector base = m_uniqueBricks->m_bricks[p_brick].GetVariants()[p_rot].m_offset;
+		Vector base = m_uniqueBricks->m_bricks[p_brick].m_variants[p_rot].m_offset;
 
 		for (int row = 0; row < 9; row++) {
 			for (int corner = 0; corner < 4; corner++) {
@@ -584,7 +584,7 @@ int cBrickManager::GetCurrentChassisSeatPos(Vector& p_out, int p_absolute)
 
 	int result = m_uniqueBricks->FindSeatPosition(id, rot, p_out, 0);
 	if (p_absolute != 0 && result != 0) {
-		Vector* offset = &m_uniqueBricks->m_bricks[id].GetVariants()[rot].m_offset;
+		Vector* offset = &m_uniqueBricks->m_bricks[id].m_variants[rot].m_offset;
 		Vector seatOffset = *offset;
 		p_out += seatOffset;
 	}
@@ -1114,9 +1114,9 @@ void cBrickManager::CalcCarBounds(sBrickCreationWrapper* p_car)
 	hi.m_z = -3.4028235e+38f;
 	for (int i = 0; i < n; i++) {
 		sBrickCreationInfo& info = p_car->m_bricks[i]; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		Vector mn = m_uniqueBricks->m_bricks[info.m_brick].GetVariants()[info.m_rot].m_min;
+		Vector mn = m_uniqueBricks->m_bricks[info.m_brick].m_variants[info.m_rot].m_min;
 		mn += info.m_pos;
-		Vector mx = m_uniqueBricks->m_bricks[info.m_brick].GetVariants()[info.m_rot].m_max;
+		Vector mx = m_uniqueBricks->m_bricks[info.m_brick].m_variants[info.m_rot].m_max;
 		mx += info.m_pos;
 		if (mn.m_x < lo.m_x) {
 			lo.m_x = mn.m_x;
