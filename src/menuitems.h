@@ -215,7 +215,7 @@ public:
 	int m_value;          // 0x50
 	char m_digits[4];     // 0x54
 	cTextString* m_text; // 0x58
-public: // PS2-DECL block (son103 experiment)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void ConvertValueToText(); // PS2-DECL: cNumberSelect::ConvertValueToText()
 };
 

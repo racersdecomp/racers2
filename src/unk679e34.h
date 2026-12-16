@@ -20,7 +20,7 @@ public:
 	static void EnableCollisions(cCollisionObject* p_a);
 	static void Delete(cCollisionObject*& p_a);
 	static void GenerateBoundingBox(cCollisionShell*& p_shell, cCollisionObject** p_a, int p_b, const Vector* p_c, const Vector* p_d);
-public: // PS2-DECL block (son103 experiment)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void FixUpPointers(cCollisionShell*); // PS2-DECL: cCollisionSystem::FixUpPointers(cCollisionShell*)
 	void FreeMemory(cCollisionShell*&); // PS2-DECL: cCollisionSystem::FreeMemory(cCollisionShell*&)
 	void AddTerrain(cTerrain2*); // PS2-DECL: cCollisionSystem::AddTerrain(cTerrain2*)

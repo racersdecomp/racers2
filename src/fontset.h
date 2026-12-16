@@ -34,7 +34,7 @@ public:
 
 	cFont* m_pFonts[MaxLegoFonts];  // 0x00
 	int m_FontCharOrderIndex[MaxLegoFonts]; // 0x10 character set index of each font
-public: // PS2-DECL block (son103 experiment)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void IsCharInFont(eLegoFontHandle, unsigned short) const; // PS2-DECL: cLegoFontManager::IsCharInFont(eLegoFontHandle,unsigned short) const
 	void GetFontCharOrder(eLegoFontHandle) const; // PS2-DECL: cLegoFontManager::GetFontCharOrder(eLegoFontHandle) const
 };

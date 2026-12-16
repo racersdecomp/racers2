@@ -390,7 +390,7 @@ public:
 	void* m_pLanguageStringsBuffer;   // 0x4d0
 	void* m_pLanguageStrings[9];      // 0x4d4
 	const wchar_t* GetButtonString(const sLegoControllerMappings& p_mappings, int p_button); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
-public: // PS2-DECL block (son103 experiment)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void CopyDataToSaveToBuffer(); // PS2-DECL: cSecondaryManager::CopyDataToSaveToBuffer()
 	void CopyLoadedDataFromBuffer(); // PS2-DECL: cSecondaryManager::CopyLoadedDataFromBuffer()
 	void GetNumberOfRacersForANormalRace(); // PS2-DECL: cSecondaryManager::GetNumberOfRacersForANormalRace()

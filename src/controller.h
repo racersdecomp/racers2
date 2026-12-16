@@ -128,7 +128,7 @@ public:
 	void ChangeMapping(int p_index, const cControllerMapper& p_mapper); // PS2, unreferenced (no PC code) (hdr28)
 	void WrapBuffer(); // PS2, unreferenced (no PC code) (hdr28)
 	void ResetBuffer(); // PS2 cController::ResetBuffer() (Control Generic.cpp, unreferenced); declaration only, no PC body (op126)
-public: // PS2-DECL block (son103 experiment)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 };
 
 // SIZE 0x08

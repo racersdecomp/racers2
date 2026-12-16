@@ -200,7 +200,7 @@ public:
 	sBestTime m_bestLapTimes[25];   // 0x000
 	sBestTime m_bestRaceTimes[25];  // 0x258
 	sBestTime m_bestBonusTimes[25]; // 0x4b0
-public: // PS2-DECL block (son103 experiment)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void GetBestRaceTime(int, int); // PS2-DECL: cBestTimes::GetBestRaceTime(int,int)
 };
 

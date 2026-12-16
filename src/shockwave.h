@@ -189,7 +189,7 @@ public:
 	cSoundVoice* m_unk0x6b0;    // 0x6b0 "SWCharge"
 	cSoundVoice* m_unk0x6b4;    // 0x6b4 "SWFire"
 	cSoundVoice* m_unk0x6b8;    // 0x6b8 "SWRumble"
-public: // PS2-DECL block (son103 experiment)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void GetTotalWeaponEffectTime(); // PS2-DECL: cWeaponShockwave::GetTotalWeaponEffectTime()
 };
 

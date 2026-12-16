@@ -98,7 +98,7 @@ public:
 	sCharModelPart* m_unk0x490;       // 0x490
 	int m_unk0x494;                   // 0x494 number of Rama torsos
 	sCharTexturePart* m_unk0x498;     // 0x498
-public: // PS2-DECL block (son103 experiment)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 };
 
 #endif // CHARDB_H

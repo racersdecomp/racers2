@@ -108,7 +108,7 @@ public:
 
 	cLegoCarBrick* m_items[16]; // 0x00
 	unsigned int m_head;     // 0x40
-public: // PS2-DECL block (son103 experiment)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void Clear(); // PS2-DECL: cDetachedBricksManager::Clear()
 	void AddBrick(cLegoCarBrick*); // PS2-DECL: cDetachedBricksManager::AddBrick(cLegoCarBrick*)
 	void RemoveBrick(cLegoCarBrick*); // PS2-DECL: cDetachedBricksManager::RemoveBrick(cLegoCarBrick*)

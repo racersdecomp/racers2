@@ -32,7 +32,7 @@ public:
 	cParticle* m_particles[0x100]; // 0x004
 	int m_count;                          // 0x404
 	int m_texture;                        // 0x408
-public: // PS2-DECL block (son103 experiment)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void MakeSmokeMask(Vector&, float, unsigned int); // PS2-DECL: cEffectCarSmoke::MakeSmokeMask(Vector&,float,unsigned int)
 };
 

@@ -178,7 +178,7 @@ public:
 	void FUN_00451800(float p_speed); // PS2? cSecondaryControls::AreControllersPresent
 
 	cLegoMiniFig* m_unk0x39c;              // 0x39c
-public: // PS2-DECL block (son103 experiment)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void SetFeedback(float); // PS2-DECL: cLegoSkeleton::SetFeedback(float)
 };
 

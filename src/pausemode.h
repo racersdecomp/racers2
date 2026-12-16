@@ -44,7 +44,7 @@ public:
 	float m_time;                 // 0x6c time of the last update
 	float m_timerEnd;             // 0x70 -1 when no timer is running
 	cPauseModeController* m_listener;   // 0x74
-public: // PS2-DECL block (son103 experiment)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void SetTimeBlock(float); // PS2-DECL: cPauseMode::SetTimeBlock(float)
 };
 

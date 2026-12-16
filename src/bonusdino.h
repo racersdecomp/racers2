@@ -15,7 +15,7 @@ public:
 	virtual void Restart();
 	virtual void LoadTextures();
 	// Slot 0x68: 0x4984f0 (cBonusCollectGame, bonusgame.h).
-public: // PS2-DECL block (son103 experiment)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 };
 
 #endif // BONUSDINO_H

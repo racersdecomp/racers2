@@ -231,7 +231,7 @@ public:
 	int m_unk0x2cc;           // 0x2cc impact sound id (0x445990)
 	void PlayAttatchBrickSound(); // PS2 (no PC body; return type assumed)
 	void RemoveTheWheels(); // PS2 (no PC body; return type assumed)
-public: // PS2-DECL block (son103 experiment)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void RequestKillMotion(float); // PS2-DECL: cLegoCar::RequestKillMotion(float)
 };
 

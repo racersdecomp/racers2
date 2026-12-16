@@ -69,7 +69,7 @@ public:
 	Vector m_unk0x184;  // 0x184 hit normal
 	float m_unk0x190;  // 0x190 smallest distance
 	Vector m_unk0x194;  // 0x194 sweep direction PS2? SensorPosition
-public: // PS2-DECL block (son103 experiment)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void Reset(); // PS2-DECL: cWeaponSensor::Reset()
 };
 
@@ -150,7 +150,7 @@ public:
 	cSoundVoice* m_unk0x2cac;      // 0x2cac "SL_FLY"
 	cSoundVoice* m_unk0x2cb0;      // 0x2cb0 "SL_BOUNCE"
 	cSoundVoice* m_unk0x2cb4;      // 0x2cb4 "SL_EXPLODE"
-public: // PS2-DECL block (son103 experiment)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void GetTotalWeaponEffectTime(); // PS2-DECL: cWeaponSlizer::GetTotalWeaponEffectTime()
 };
 

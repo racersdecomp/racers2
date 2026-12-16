@@ -37,7 +37,7 @@ struct cMagnaTrack {
 	float m_timer;              // 0x00
 	float m_fade;               // 0x04
 	sUnk0x44cbe0Owner* m_owner; // 0x08
-public: // PS2-DECL block (son103 experiment)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void Reset(); // PS2-DECL: cMagnaTrack::Reset()
 };
 

@@ -72,7 +72,7 @@ public:
 	Vector m_unk0x90;           // 0x90
 	float m_unk0x9c;           // 0x9c
 	int m_unk0xa0;             // 0xa0
-public: // PS2-DECL block (son103 experiment)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void GetSpline(); // PS2-DECL: cCinematicCamera::GetSpline()
 };
 
