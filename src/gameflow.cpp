@@ -1737,18 +1737,18 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	}
 
 	sInitLegoUniqueBlocks bricks(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)));
-	*(sFileName*) bricks.m_name0x60 = UniqueBrickNamesFile;
-	*(sFileName*) bricks.m_name0xe0 = *nameC;
-	*(sFileName*) bricks.m_name0x160 = *nameD;
-	bricks.m_unk0x1e0 = m_pCarCreationData;
-	bricks.m_unk0x1e4 = 0x2e;
-	bricks.m_unk0x1e8 = list;
-	bricks.m_unk0x1ec = total;
-	bricks.m_unk0x1f0 = 1;
+	*(sFileName*) bricks.m_listName = UniqueBrickNamesFile;
+	*(sFileName*) bricks.m_genericList = *nameC;
+	*(sFileName*) bricks.m_worldList = *nameD;
+	bricks.m_cars = m_pCarCreationData;
+	bricks.m_numCars = 0x2e;
+	bricks.m_garageCars = list;
+	bricks.m_numGarageCars = total;
+	bricks.m_turnBricks = 1;
 	bricks.m_useCollision = 1;
-	bricks.m_unk0x279fc = 0.34f;
-	bricks.m_unk0x27a00 = 0.7f;
-	m_pUniqueBlocksManager = new cLegoUniqueBlocks((sObjectDesc*) &bricks, (sUniqueBricksInit*) bricks.m_name0x60);
+	bricks.m_progressStart = 0.34f;
+	bricks.m_progressEnd = 0.7f;
+	m_pUniqueBlocksManager = new cLegoUniqueBlocks((sObjectDesc*) &bricks, (sUniqueBricksInit*) bricks.m_listName);
 	m_pUniqueBlocksManager->InitialiseObject();
 
 	m_pCarBuilder->Initialise(gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle], p_world);
