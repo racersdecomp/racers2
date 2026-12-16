@@ -3612,9 +3612,9 @@ void cMenuManager::SetUpNetworkSessionsMenu()
 	}
 	int matched = 0;
 	cNetworkControl* state = FE_NET;
-	const char* record = state->m_sessions;
-	for (int i = 0; i < 5; i++, record += 0x8c) {
-		const char* name = record;
+	const sNetSessionInfo* record = state->m_sessions;
+	for (int i = 0; i < 5; i++, record++) {
+		const char* name = record->m_name;
 		if (i >= state->m_maxSessions || record == 0) {
 			name = "----------";
 		}

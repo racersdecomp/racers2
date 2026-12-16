@@ -8,11 +8,16 @@
 
 #include "controller.h"
 
-// DirectPlay networking (0x4f2fb0 - 0x4f4910). The network object g_network (class cNetwork,
-// vtable 0x535be8) is split over two units: the rest of the class is at 0x4b13e0 - 0x4b2940 (netsession.cpp). All
-// names here are guesses from behaviour. The netsession.cpp virtuals take their cControllerSync (controller.h)
-// slot names and the other netsession methods are named from behaviour (UNSURE-NAME). Method names in network.cpp's range (0x4f2fd0 - 0x4f48c0) are
-// UNSURE-NAME (from behaviour and the cControllerSync slot names).
+// DirectPlay networking (0x4f2fb0 - 0x4f4910). The network object NetworkManager (class cNetworkManager,
+// vtable 0x535be8) is split over two units: the rest of the class is at 0x4b13e0 - 0x4b2940 (netsession.cpp).
+// PS2 names (op151): the class is PS2 cNetworkManager (Network.cpp; its 34-slot vtable __vt__15cNetworkManager has
+// exactly these virtuals in this order), the object is PS2 NetworkManager and gpNetworkManager points at it (both in
+// PS2 Network.cpp). On PS2 the class has no members and every virtual is an empty stub (no network on PS2); the
+// PC build has one vtable and one vptr store for it, so there is no separate base class here. The 34 virtual names
+// are PS2's; the other methods are named from behaviour (UNSURE-NAME).
+
+// UNSURE-NAME: the session state m_state (GetConnectionStatus).
+enum eNetSessionState { tSessionNone = 0, tSessionJoining = 1, tSessionHosting = 2 };
 
 // Event passed to the message handler.
 struct sNetEvent {
@@ -127,10 +132,10 @@ public:
 class cNetHandleTable {
 public:
 	void Clear();
-	DPNHANDLE* Allocate();
+	int* Allocate();
 	void FreeFinished();
 
-	DPNHANDLE m_handle[64];       // 0x00
+	int m_handle[64];             // 0x00 message ids (TransmitMessage out value)
 	unsigned char m_used[64];     // 0x100
 };
 
@@ -144,9 +149,8 @@ struct sNetInputPacket {
 	unsigned int m_frame;
 };
 
-// A DirectPlay session member (cNetwork). Renamed from sNetPlayer: that name is the 0x334-byte game slot
-// of gamenet.h (two definitions of one name, typeaudit ODR row; ta2). The typedef keeps the unit sources
-// compiling until the rename pass updates them.
+// A DirectPlay session member (cNetworkManager). Renamed from sNetPlayer: that name is the 0x334-byte game slot
+// of gamenet.h (two definitions of one name, typeaudit ODR row; ta2).
 // SIZE 0x250
 struct sDpnPlayer {
 	int m_dpnid;                     // 0x00 DirectPlay player id (DPNID)
@@ -214,7 +218,6 @@ struct sDpnPlayer {
 		return latest;
 	}
 };
-typedef sDpnPlayer sNetPlayer; // old name, used by network.cpp / netsession.cpp
 
 // UNSURE-NAME: sNetAddrParam::m_type (what SelectServiceProvider does with the value).
 enum eNetAddrParamType { tNetAddrParamString = 1, tNetAddrParamNumber = 2, tNetAddrParamDevice = 3 };
@@ -284,7 +287,7 @@ struct sNetStats {  // filled in by GetStatistics
 	int m_queuedBytes;
 };
 
-// Parameter block of cNetwork::Initialise.
+// Parameter block of cNetworkManager::Initialise.
 struct sNetInit {
 	int m_maxPlayers;     // 0x00
 	int m_maxSessions;    // 0x04
@@ -303,9 +306,9 @@ typedef void(__cdecl* tNetPlayerGone)(int p_id, unsigned int p_lastSeq);
 HRESULT WINAPI NetMessageHandler(PVOID p_context, DWORD p_type, PVOID p_message);
 HRESULT WINAPI NetLobbyMessageHandler(PVOID p_context, DWORD p_type, PVOID p_message);
 
-// The members of cNetwork live in this non-virtual base: the original's dynamic initialiser of
-// g_network (0x4b1410) stores the vftable after every member (core_brief A6). The offsets in the
-// comments below are cNetwork's (the vtable pointer is at 0x00, the object is at 0x654768).
+// The members of cNetworkManager live in this non-virtual base: the original's dynamic initialiser of
+// NetworkManager (0x4b1410) stores the vftable after every member (core_brief A6). The offsets in the
+// comments below are cNetworkManager's (the vtable pointer is at 0x00, the object is at 0x654768).
 class cNetworkData {
 public:
 	cNetworkData()
@@ -389,9 +392,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x535be8
-class cNetwork : public cNetworkData {
+class cNetworkManager : public cNetworkData {
 public:
-	cNetwork() {}
+	cNetworkManager() {}
 
 	virtual int Initialise(sNetInit* p_init, void(__cdecl* p_callback)(int*, int, int));  // 0x00 initialise
 	virtual void SetDeadPlayerCallback(tNetPlayerGone p_callback);          // 0x04 set the "player gone" callback
@@ -411,7 +414,7 @@ public:
 	virtual void ServerIsReady(int p_value);                        // 0x3c
 	virtual int IsServerReady();                                    // 0x40
 	virtual int GetConnectionStatus();                                    // 0x44 session state
-	virtual int TransmitMessage(void* p_data, int p_size, unsigned char p_flags, int p_target, DPNHANDLE* p_out); // 0x48 send
+	virtual int TransmitMessage(void* p_data, int p_size, int p_flags, int p_target, int* p_out); // 0x48 send
 	int FUN_004047a0(int p_id); // returns 0 (out of line; ICF group 0x4047a0, library_folds.txt)
 	virtual int GetMessageStatus(int p_id);                // 0x4c state of a send
 	virtual void FreeMessage(int p_id);               // 0x50 release a send
@@ -452,6 +455,7 @@ public:
 
 };
 
-extern cNetwork g_network; // 0x654768
+extern cNetworkManager NetworkManager; // 0x654768
+extern cNetworkManager* gpNetworkManager; // 0x549fbc
 
 #endif // NETWORK_H

@@ -5,6 +5,7 @@
 #include "inputstate.h"
 #include "maths.h"
 #include "memmanager.h"
+#include "network.h"
 #include "secondaryfxmanager.h"
 #include "timer.h"
 

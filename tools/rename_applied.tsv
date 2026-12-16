@@ -1817,3 +1817,6 @@ N1:e	cLegoMiniFig::m_unk0x188	m_forcedMaterial
 N1:e	scChilds::m_unk0x00	m_physics
 N1:e	cWalkerSkeleton::m_unk0x2dc	m_lastGroundContact
 N1:e	cWalkerSkeleton::m_unk0x2ac	m_surfaceNormal
+N1:b	cNetwork	cNetworkManager
+N1:b	cControllerSync	cNetworkManager
+N1:a	g_network	NetworkManager

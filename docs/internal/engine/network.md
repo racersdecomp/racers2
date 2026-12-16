@@ -8,9 +8,9 @@ input exchange** wired into the controller code. A page object, apparently a dev
 drives it. This page documents what the code does. Whether any shipped menu can reach it is **not
 established** (see [Open questions](#open-questions)).
 
-Code: the network object `g_network` (0x654768, vtable 0x535be8, 0x230 bytes; methods 0x4b14e0 to
+Code: the network object `NetworkManager` (class `cNetworkManager`, both PS2 names; 0x654768, vtable 0x535be8, 0x230 bytes; methods 0x4b14e0 to
 0x4b28e0, plus the packet, send and message code at 0x4f2fb0 to 0x4f4910). The controller code
-reaches it through a pointer at 0x549fbc. 24 of its 38 session-layer functions and its vtable are
+reaches it through `gpNetworkManager` (0x549fbc). 24 of its 38 session-layer functions and its vtable are
 byte-exact; the message handler and the input sender are complete but not byte-exact. No logic
 differences are known.
 
