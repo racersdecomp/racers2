@@ -148,7 +148,7 @@ void cCircularThing::GrabOverlays(int p_fade)
 	cOverlayTextureManager* entries = gTheGameManager.m_pOverlayTextureManager;
 	sOverlayProps desc;
 	desc.m_transparency = tAdditiveAlphaOptimised;
-	desc.m_mode = 1;
+	desc.m_mode = tOverlayFlagCentred;
 
 	int created = 0;
 	for (int i = 0; i < 6; i++) {

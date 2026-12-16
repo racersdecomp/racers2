@@ -178,7 +178,7 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, wchar_t* p_name, int p_wrap
 
 		cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
 		sOverlayProps spriteDesc;
-		spriteDesc.m_mode = 1;
+		spriteDesc.m_mode = tOverlayFlagCentred;
 		spriteDesc.m_transparency = tAdditiveAlphaOptimised;
 		for (i = 0; i < 3; i++) {
 			cOverlay* sprite = g_overlayManager.GetOverlay(spriteDesc);

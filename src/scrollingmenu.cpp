@@ -1165,7 +1165,7 @@ void cScrollingMenu::InitIconOverlays()
 	desc.m_angle = 0;
 	desc.m_viewport = tOverlayCameraFull;
 	desc.m_layer = 0;
-	desc.m_mode = 1;
+	desc.m_mode = tOverlayFlagCentred;
 	desc.m_texture.m_uv[0] = sVec2(0.0f, 1.0f);
 	desc.m_texture.m_uv[1] = sVec2(1.0f, 0.0f);
 	desc.m_transparency = tAdditiveAlphaOptimised;
@@ -1631,7 +1631,7 @@ void cScrollingMenu::InitArrows()
 
 	desc.m_rect[1] = desc.m_rect[0] = sVec2(0.0f, 0.0f);
 	desc.m_rect[1] += cScrollingMenu::ARROW_SIZE;
-	desc.m_mode = 1;
+	desc.m_mode = tOverlayFlagCentred;
 	desc.m_texture.m_page = m_arrowTex0;
 
 	for (i = 0; i < 2; i++) {

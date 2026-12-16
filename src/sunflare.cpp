@@ -84,7 +84,7 @@ void cSunFlare::InitialiseObject()
 		desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] = sVec2(0.0f, 0.0f);
 		desc.m_color = cBGRA(0, 0, 0, 0);
-		desc.m_mode = 1;
+		desc.m_mode = tOverlayFlagCentred;
 		desc.m_transparency = tSaturativeColour;
 		desc.m_texture.m_page = m_texture[c_sunFlareTexture[i]];
 		desc.m_texture.m_uv[0] = sVec2(0.0f, 0.0f);
