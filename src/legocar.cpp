@@ -587,7 +587,7 @@ int cLegoCar::UpdateObject(float p_time)
 	int changed = 0;
 	// The timer at +0x224 spelled at each use (no `float&` local): through a reference c2 kept the
 	// compare after the +0x214 stores; the original hoists it above them (b349, 95.27 -> 95.66).
-	if (m_unk0x224 >= 4.0f || m_unk0x1bc->m_unk0x68 != 2
+	if (m_unk0x224 >= 4.0f || m_unk0x1bc->m_unk0x68 != tRacerControlComputer
 		|| gTheGameManager.m_pRaceManager == 0) {
 		m_unk0x224 = 5.0f;
 	}
@@ -1559,7 +1559,7 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 				}
 				touching = 1;
 			}
-			if (GetGameState() == tGSBonus && m_unk0x1bc->m_unk0x68 == 1) {
+			if (GetGameState() == tGSBonus && m_unk0x1bc->m_unk0x68 == tRacerControlHuman) {
 				if (touching) {
 					other->m_owner->ProcessMessage(LRMSG_HitRacer, 0);
 				}

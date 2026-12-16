@@ -207,7 +207,7 @@ int cNetworkControl::UpdateObject(float p_time)
 			if (m_players[index].m_unk0x2c != -1) {
 				unsigned int offset = gpControlInterface->m_frameOffset;
 				if (m_players[index].m_unk0x2c <= gpControlInterface->GetRealTimeInputFrame() - offset) {
-					gpRaceData->m_pRacer[i]->SetRacerControl(2);
+					gpRaceData->m_pRacer[i]->SetRacerControl(tRacerControlComputer);
 					m_players[index].m_unk0x2c = -1;
 					FILL_MEMORY(&m_players[index], 0, 0x334, fill);
 					m_players[index].m_id = -1;
@@ -580,8 +580,8 @@ void cNetworkControl::MaintainPlayerData(float p_time)
 						}
 						else {
 							for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-								if (gpRaceData->m_pRacer[i]->m_unk0x68 == 3) {
-									gpRaceData->m_pRacer[i]->SetRacerControl(2);
+								if (gpRaceData->m_pRacer[i]->m_unk0x68 == tRacerControlNetwork) {
+									gpRaceData->m_pRacer[i]->SetRacerControl(tRacerControlComputer);
 								}
 							}
 

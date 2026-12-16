@@ -339,8 +339,9 @@ public:
 	cSoundVoice* m_unk0x1d0[6];        // 0x1d0
 	cGeneralMobile* m_currentMobile;        // 0x1e8 the current mobile (ChangeCurrentMobile)
 	sLegoCarForceFeedback m_unk0x1ec;  // 0x1ec force-feedback record (m_device at 0x1f0: the controller device when IsAForceFeedbackDevice)
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void HasAIReachedTarget(); // PS2-DECL: cLegoRacer::HasAIReachedTarget()
+	// PS2 cLegoRacer::HasAIReachedTarget() (dead-stripped on PS2, no PC body); int as the AI objects' own
+	// HasAIReachedTarget (aicontroller.h, carai.h).
+	int HasAIReachedTarget();
 };
 
 // Concrete AI object classes made by FUN_004487b0 (0x4472c0 is unk447190.h cLegoNormalRacer; the other two are
