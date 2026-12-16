@@ -216,7 +216,7 @@ void cBrickManager::Update(float p_time, sBrickInput& p_input)
 
 	int result = 2;
 	int kind = m_currentBrick->m_unk0xcc;
-	if (FindBestGridPos(kind, turned, cand, 0) >= 2) {
+	if (FindBestGridPos(kind, turned, cand, 0) >= eBrickFit_AboveGrid) {
 		// the requested step becomes the step actually taken (one variable per meaning, A3)
 		int dy;
 		CellDelta(cand, cur, dx, dy, dz);
@@ -234,7 +234,7 @@ void cBrickManager::Update(float p_time, sBrickInput& p_input)
 			sBrickCell placed = cand;
 			Vector pos;
 			int placedFit = FindFitAndPos(this, m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &placed, 1, &pos);
-			m_currentBrick->SetNewWireframeEffectPos(*(m_currentBrick->GetPos()), pos, placedFit == 4);
+			m_currentBrick->SetNewWireframeEffectPos(*(m_currentBrick->GetPos()), pos, placedFit == eBrickFit_Supported);
 		}
 
 		if (result == -1) {
@@ -638,7 +638,7 @@ int cBrickManager::PlaceCurrentBrick()
 	int rot = m_currentBrick->m_unk0xd0;
 	sBrickCell cell = m_cells[m_current];
 	if (m_current != m_held) {
-		if (FindBestGridPos(brick, rot, cell, 1) != 4) {
+		if (FindBestGridPos(brick, rot, cell, 1) != eBrickFit_Supported) {
 			return 0;
 		}
 
@@ -689,7 +689,7 @@ void cBrickManager::PositionCurrentBrickInBestPos(const Vector& p_pos, int p_fla
 			int result = FindBestGridPos(brick, rot, cell, 1);
 			Vector target;
 			GetWorldPosFromGridPos(target, cell);
-			m_currentBrick->StartFadingWireframeEffect(*(m_currentBrick->GetPos()), target, result == 4);
+			m_currentBrick->StartFadingWireframeEffect(*(m_currentBrick->GetPos()), target, result == eBrickFit_Supported);
 		}
 	}
 }
@@ -897,15 +897,15 @@ void cBrickManager::RemoveBrickFromGrid(int p_brick, int p_rot, const sBrickCell
 // FUNCTION: LEGORACERS2 0x402b70
 int cBrickManager::CheckBrickCollision(int p_brick, int p_rot, const sBrickCell& p_cell)
 {
-	int result = 4;
+	int result = eBrickFit_Supported;
 	sBrickBounds box;
 	GetBrickBounds(p_brick, p_rot, p_cell, box);
 	if (box.m_minX < 0 || box.m_minY < 0 || box.m_minZ < 0 || box.m_maxX >= m_dims.m_x || box.m_maxZ >= m_dims.m_z) {
-		return 0;
+		return eBrickFit_OutOfBounds;
 	}
 
 	if (box.m_maxY >= m_dims.m_y) {
-		result = 2;
+		result = eBrickFit_AboveGrid;
 		box.m_maxY = m_dims.m_y - 1;
 	}
 
@@ -923,7 +923,7 @@ int cBrickManager::CheckBrickCollision(int p_brick, int p_rot, const sBrickCell&
 			for (cell.m_x = 0; cell.m_x < size.m_x; cell.m_x++) {
 				if (*voxel != 0) {
 					if (collision->GetVoxelFlags(p_brick, p_rot, cell) != 0) {
-						return 1;
+						return eBrickFit_Blocked;
 					}
 				}
 
@@ -936,9 +936,9 @@ int cBrickManager::CheckBrickCollision(int p_brick, int p_rot, const sBrickCell&
 		voxel += (m_dims.m_z - size.m_z) * m_dims.m_x;
 	}
 
-	if (result == 4) {
+	if (result == eBrickFit_Supported) {
 		if (CheckBrickPins(p_brick, p_rot, p_cell) == 0) {
-			result = 3;
+			result = eBrickFit_Unsupported;
 		}
 	}
 
@@ -951,7 +951,7 @@ int cBrickManager::CheckBrickCollision(int p_brick, int p_rot, const sBrickCell&
 // FUNCTION: LEGORACERS2 0x402d70
 int cBrickManager::FindBestGridPos(int p_brick, int p_rot, sBrickCell& p_cell, int p_commit)
 {
-	int result = 0;
+	int result = eBrickFit_OutOfBounds;
 	sBrickCollisionHeader* header = m_uniqueBricks->m_collision->m_headers[p_brick];
 	sBrickCell origin;
 	if (p_rot & 1) {
@@ -968,35 +968,35 @@ int cBrickManager::FindBestGridPos(int p_brick, int p_rot, sBrickCell& p_cell, i
 	int done = 0;
 	while (1) {
 		switch (CheckBrickCollision(p_brick, p_rot, cur)) {
-		case 0:
+		case eBrickFit_OutOfBounds:
 			if (cur.m_y <= origin.m_y) {
 				done = 1;
 			}
 			break;
-		case 1:
-			if (result == 0) {
-				result = 2;
+		case eBrickFit_Blocked:
+			if (result == eBrickFit_OutOfBounds) {
+				result = eBrickFit_AboveGrid;
 			}
 			done = 1;
 			break;
-		case 2:
-			if (result <= 2) {
-				result = 2;
+		case eBrickFit_AboveGrid:
+			if (result <= eBrickFit_AboveGrid) {
+				result = eBrickFit_AboveGrid;
 				if (cur.m_y >= top || p_commit) {
 					p_cell = cur;
 				}
 			}
 			break;
-		case 3:
-			if (result <= 3) {
-				result = 3;
+		case eBrickFit_Unsupported:
+			if (result <= eBrickFit_Unsupported) {
+				result = eBrickFit_Unsupported;
 				if (cur.m_y >= top || p_commit) {
 					p_cell = cur;
 				}
 			}
 			break;
-		case 4:
-			result = 4;
+		case eBrickFit_Supported:
+			result = eBrickFit_Supported;
 			if (cur.m_y >= top || p_commit) {
 				p_cell = cur;
 			}

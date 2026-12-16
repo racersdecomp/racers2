@@ -26,3 +26,5 @@ legocar.cpp	desc	done	sInitLegoCar : sCarDesc (D5); sCarDesc -> sInitCar belongs
 splineskeleton.cpp	enum	^\s*case [23]:	ConvertInitDataToNewFormat switch on the init-data command (2/3 = old description layouts), not a state	son129
 splineskeleton.cpp	desc	done	sSplineSkeletonDesc : sInitCObject (PS2 sInitSplineSkeleton); params now float members	son129
 tipbox.cpp	desc	n/a	cMenuBox is not a factory object; no init desc	son130
+carbuilder.cpp	enum	*4	corner index j (0..3) of the four pegs in ActivateANewBrick, not a state (card item 3)	son131
+carbuilder.cpp	desc	open	sCarBuilderDesc holds sInitCObject as member m_head and is downcast from sObjectDesc* (D-lane); note only	son131

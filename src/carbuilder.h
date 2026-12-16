@@ -68,6 +68,15 @@ struct sUniqueBrickRot {
 	Vector m_offset;         // 0x1c
 };
 
+// How a brick fits at a grid cell (CheckBrickCollision, FindBestGridPos). UNSURE-NAME: names from behaviour.
+enum eBrickFit {
+	eBrickFit_OutOfBounds = 0, // outside the grid (FindBestGridPos: nothing fits)
+	eBrickFit_Blocked = 1,     // overlaps a filled voxel
+	eBrickFit_AboveGrid = 2,   // fits, but sticks out of the top of the grid
+	eBrickFit_Unsupported = 3, // fits, but no pin holds it
+	eBrickFit_Supported = 4    // fits on a pin
+};
+
 // Controller state passed to Update.
 struct sBrickInput {
 	int m_unk0x00;          // 0x00
@@ -188,7 +197,7 @@ public:
 	sCarBuilderCell m_dims;                    // 0x544 size of the voxel grid
 	int m_voxelCount;                          // 0x548
 	unsigned char* m_voxels;                   // 0x54c
-	int GetCurrentChassisUniqueID(); // PS2 (no PC body; return type assumed)
+	int GetCurrentChassisUniqueID(); // absent from PS2 function list (no PC body; return type assumed)
 };
 
 struct sBrickFileList;
