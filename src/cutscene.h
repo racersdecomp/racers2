@@ -62,13 +62,13 @@ extern const float g_unk0x5332e4;
 extern const float g_unk0x533338;
 
 
-// gTheGameManager.m_pSecondaryEffectsManager: cSecondaryEffectsManager (sUnk0x5544a0, stubs_g6.h); its m_unk0x58 is the cEffectScreenFades.
+// gTheGameManager.m_pSecondaryEffectsManager: cSecondaryEffectsManager (secondaryfxmanager.h); its m_unk0x58 is the cEffectScreenFades.
 
 // Overlay object (0xc0 bytes) held at 0xa1c / 0xa20 (cSplineLinker, defined in cutscene.cpp).
 
 // Flag helpers FUN_inline_SetFlag / FUN_inline_ClearFlag: objflags.h.
 
-// cUnk0x554480 (gTheGameManager.m_pHUDManager, the game manager): bonusgame.h.
+// cHUDManager (gTheGameManager.m_pHUDManager): bonusgame.h.
 
 // cUnk0x5544a8: unk5544a8.h.
 

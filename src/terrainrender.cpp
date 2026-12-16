@@ -863,7 +863,7 @@ static inline void TerrainLocal(cTerrain2* p_terrain, Vector& p_v)
 
 // Builds a triangle list of the terrain cells under the bounding box of p_count points into the vertex
 // and index buffers of p_group, and returns in p_out the point of the terrain below the box's centre.
-// Small helpers of VTable0xfc. The original has them as inline calls too: its cut inside
+// Small helpers of GetTerrainGeometry. The original has them as inline calls too: its cut inside
 // TerrainLocal (first -= inlined, second called) needs about 30 more inline call sites after the
 // points loop than the same code written out (inlprobe; ibud4/ibud5 IBUD-SITE-WINDOW).
 // Appends one index to a triangle list.

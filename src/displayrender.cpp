@@ -100,7 +100,7 @@ sDisplayStats g_displayStats;
 
 // original: the seven globals below have explicit zero initialisers; VC6 puts such variables at the
 // end of the unit's .bss in declaration order, matching the original's 0x67bd58-0x67bd74 run (the
-// end compares of VTable0x140's vertex loops name 0x67bd58).
+// end compares of RenderPolygon's vertex loops name 0x67bd58).
 // (The four bytes at 0x67bd54 are the last element of flatVerts[3] above, not a global: the loop
 // stores [eax-4] there for its last iteration.)
 // UNSURE-NAME
@@ -129,11 +129,11 @@ sViewportRecord* g_savedViewport = 0;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67bd70
-eRenderPipeline g_renderPipeline = tGenericRendering; // last VTable0x124 mode
+eRenderPipeline g_renderPipeline = tGenericRendering; // last SetRenderPipeline mode
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67bd74
-int g_stencilRef = 0; // stencil reference of VTable0x124 modes 11 / 12
+int g_stencilRef = 0; // stencil reference of SetRenderPipeline modes 11 / 12
 
 // Second part of the Direct3D renderer, 0x4dc570 - 0x4e1930: render-state helpers, the matrix
 // stack, projection setup and the sprite vertex batch. Starts with the maths.h thunk (0x4dc570)

@@ -20,7 +20,7 @@ struct sFeColour;
 
 // Constants of other units, loaded from memory.
 
-// The sound manager's volume slots, as used by the volume slider (FUN_004af2f0 returns it).
+// The sound manager's volume slots, as used by the volume slider (cSoundInterface::GetSoundSystem returns it).
 class cMenuSound {
 public:
 	virtual void VTable0x00();

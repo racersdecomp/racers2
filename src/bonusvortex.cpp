@@ -15,7 +15,7 @@
 // Unit 0x439380 - 0x43a0d0. Static initialisers (in this order): 0x439380/0x439390 (DOUBLE_PI, 0x56c348,
 // from maths.h), 0x4393a0/0x4393b0, 0x4393d0/0x4393e0, 0x439400 - 0x439520 (the colours),
 // 0x439520/0x439530, 0x439550/0x439560 (the factory). 0x43a0a0 / 0x43a0b0 / 0x43a0c0 are the
-// empty destructors of three function-local statics in FUN_00439bd0.
+// empty destructors of three function-local statics in cBonusVortex::Render (0x439bd0).
 
 // This unit's own constants (.rdata 0x530b90 - 0x530b98; loaded, not folded). 0x530b9c (0.0625) is shared and a literal. 0x530c54 (2.6),
 // 0x530c58 (1/180) and 0x530c5c (1.2) are shared with other units and are left as literals.
@@ -46,7 +46,7 @@ cRegisterBonusVortex RegisterBonusVortex = cRegisterBonusVortex("cBonusVortex");
 // GLOBAL: LEGORACERS2 0x541b78
 cObjectFactory* pRegisterBonusVortex = &RegisterBonusVortex;
 
-// Scratch geometry of FUN_00439bd0: function-local statics there (PS2: WhorlCentreLevels, WhorlPoints,
+// Scratch geometry of cBonusVortex::Render: function-local statics there (PS2: WhorlCentreLevels, WhorlPoints,
 // CirclePoints, each with its own init guard): the six points of the centre line, the six rings of
 // 16 points around them, and the five cones of 7 (point, point raised) pairs. Their element types have
 // empty destructors: the original registers one atexit destructor per array (0x43a0c0, 0x43a0b0,

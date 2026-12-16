@@ -105,7 +105,7 @@ struct sBatchVertex {
 	float m_v;           // 0x1c
 };
 
-// Vertex of VTable0x154's full-screen shade quad (both colours by cBGRA(int), called out of line: bgra.h).
+// Vertex of RenderShadow's full-screen shade quad (both colours by cBGRA(int), called out of line: bgra.h).
 // SIZE 0x20
 struct sShadeVertex {
 	sShadeVertex() : m_z(0), m_diffuse(0), m_specular(0) {}
@@ -120,7 +120,7 @@ struct sShadeVertex {
 	float m_v;           // 0x1c
 };
 
-// Vertex of VTable0xf4's screen quad (D3DFVF_XYZRHW | DIFFUSE | SPECULAR | TEX1).
+// Vertex of RenderOverlay's screen quad (D3DFVF_XYZRHW | DIFFUSE | SPECULAR | TEX1).
 // SIZE 0x20
 struct sSpriteVertex {
 	sSpriteVertex() : m_z(0), m_diffuse(0, 0, 0, 0), m_specular(0) {}
@@ -135,7 +135,7 @@ struct sSpriteVertex {
 	float m_v;           // 0x1c
 };
 
-// One of nine slots at cDisplay+0xc70a4, set by VTable0x168.
+// One of nine slots at cDisplay+0xc70a4, set by SetMapTypeTransform.
 // Vertex of an untransformed single-texture primitive (sPrimitive types 0, 2, 4, 6).
 // SIZE 0x18
 struct sPrimVertex {
@@ -163,7 +163,7 @@ struct sPrimVertex2 {
 	float m_v1;      // 0x1c
 };
 
-// Screen-space vertices built by VTable0x140 for types 4 - 7 (D3DFVF_XYZRHW). Function-local
+// Screen-space vertices built by RenderPolygon for types 4 - 7 (D3DFVF_XYZRHW). Function-local
 // static arrays of these register atexit destructors (the empty 0x4e1860 - 0x4e1890).
 // SIZE 0x1c
 struct sScreenVertex {
@@ -201,7 +201,7 @@ struct sPrimitive {
 	sPrimitive() : m_type(2), m_flags(0) {}
 
 	int m_type;                  // 0x00
-	eTransparencyType m_blend;                 // 0x04 VTable0xc8 mode
+	eTransparencyType m_blend;                 // 0x04 SetTransparency mode
 	unsigned short m_flags;      // 0x08 bit 7: m_texture is a raw texture slot
 	short m_unk0x0a;             // 0x0a
 	int m_texture;               // 0x0c
@@ -491,7 +491,7 @@ struct sViewRect {
 	sVec2 m_halfSize; // 0x18 half width, half height
 };
 
-// The four named (.AVI) textures at cDisplay+0xc7a30 (VTable0x118). The base is cTextureObject (vtable
+// The four named (.AVI) textures at cDisplay+0xc7a30 (CreateAVIVideoFile). The base is cTextureObject (vtable
 // 0x53570c, constructor 0x4be2f0 expanded); slot 0 stays pure in the original (_purecall in 0x5356f0).
 // VTABLE: LEGORACERS2 0x5356f0
 // SIZE 0x124
@@ -681,9 +681,9 @@ public:
 	void SetDrawFlags(sRenderEffects p_flags); // displayrender.cpp, expanded in VTable0x4c
 	void SetGeometry(cD3DVertexBuffer* p_source, cPrimitiveBuffer* p_indices); // displayrender.cpp, both draw virtuals
 	HRESULT DrawGroup(cRenderGroup* p_call, cPrimitiveBuffer* p_indices);      // displayrender.cpp, VTable0x4c (2 sites)
-	int FUN_004fb880(sSpriteQuad* p_quad); // 0x4fb880 (spriteclip.cpp): clips a quad; this is unused (VTable0xf4 passes ecx)
+	int FUN_004fb880(sSpriteQuad* p_quad); // 0x4fb880 (spriteclip.cpp): clips a quad; this is unused (RenderOverlay passes ecx)
 	// Sets the vertex stream (0 = none) and the vertex shader, skipping what is already set. A header inline (op64):
-	// terrainrender.cpp's VTable0x124 expands it; 0x4e0d40 is the out-of-line copy displayrender.cpp keeps.
+	// terrainrender.cpp's RenderTerrain expands it; 0x4e0d40 is the out-of-line copy displayrender.cpp keeps.
 	// FUNCTION: LEGORACERS2 0x4e0d40
 	void FUN_004e0d40(int p_buffer, int p_stride, int p_shader)
 	{
@@ -795,7 +795,7 @@ public:
 	int m_unk0xc761c;                             // 0xc761c
 	int m_unk0xc7620;                             // 0xc7620
 	DWORD m_stageStates[8][32];                   // 0xc7624 cache, [stage][D3DTEXTURESTAGESTATETYPE]
-	int m_unk0xc7a24;                             // 0xc7a24 vertex format of the last VTable0x140 primitive
+	int m_unk0xc7a24;                             // 0xc7a24 vertex format of the last RenderPolygon primitive
 	unsigned short m_unk0xc7a28;                  // 0xc7a28 flags of the draw call VTable0x4c is drawing
 	char m_unk0xc7a2a[0xc7a2c - 0xc7a2a];         // 0xc7a2a
 	float m_customAlpha;                           // 0xc7a2c
