@@ -10,7 +10,7 @@
 class cExplosionManager;
 class cSoundVoice;
 
-class cCollisionInfo;
+struct cCollisionInfo;
 class cPhysicsCollInfo;
 
 // Unit 0x4815b0 - 0x483540: the bloodhound (homing missile) weapon. Evidence: the model string

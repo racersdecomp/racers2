@@ -6,7 +6,7 @@
 #include "objectfactory.h"
 #include "maths.h"
 
-struct sContact;
+struct cCollisionInfo;
 
 // Unit 0x4cc800 - 0x4cd7a0: cWheel (factory name "cWheel", g_wheelFactory at 0x67b690). A wheel of a
 // cCar: a cGeneralMobileFadable whose parent object (m_parent, +0x40) is the car. It is held to the ground
@@ -62,8 +62,8 @@ public:
 	virtual void InitialiseObject();           // 0x4cc940
 	virtual int UpdatePhysics();              // 0x4ccc40 (+ thunk 0x4cd780 for cMobilePhysics slot 0x2c)
 	virtual int PreparePhysics();              // 0x4ccb10 (+ thunk 0x4cd790 for cMobilePhysics slot 0x30)
-	virtual int PreventCollisionImpulse(sContact* p_contact); // 0x4cca60, cMobilePhysics slot 0x34
-	virtual void StoreSpecialContact(sContact* p_contact);      // VTable0x38: 0x4cca80, cMobilePhysics slot 0x38
+	virtual int PreventCollisionImpulse(cCollisionInfo* p_contact); // 0x4cca60, cMobilePhysics slot 0x34
+	virtual void StoreSpecialContact(cCollisionInfo* p_contact);      // VTable0x38: 0x4cca80, cMobilePhysics slot 0x38
 	virtual void ZeroKineticEnergy();                   // 0x4cd6a0, cMobilePhysics slot 0x4c
 	virtual int GetObjectSize();                    // 0x4cc930 size getter
 

@@ -20,7 +20,7 @@ class cSoundVoice;
 // bonussupport.h and mech.h derive from it.
 
 class cLegoRacer; // aisupervisor.h: the driver / owner at 0x2a4
-struct sContact; // collisiongrid.h
+struct cCollisionInfo; // collisiongrid.h
 
 // A footstep: when the animation reaches frame m_unk0x00 the voice m_unk0x08 (-1: none) plays.
 // SIZE 0x0c
@@ -60,7 +60,7 @@ public:
 	int UpdatePhysics(); // 0x452fc0 (and the body's slot 11, thunk 0x43e9d0)
 	int PreparePhysics(); // 0x452dd0 (and the body's slot 12, thunk 0x43e9e0)
 	int GetObjectSize(); // VTable0x50: 0x4524b0: size
-	int PreventCollisionImpulse(sContact* p_contact); // 0x452b30 (the body's slot 13)
+	int PreventCollisionImpulse(cCollisionInfo* p_contact); // 0x452b30 (the body's slot 13)
 
 	cLegoRacer* m_unk0x2a4;       // 0x2a4 owner (flags at +0xd8, surface record at +0xe4, 0xfc)
 	unsigned int m_unk0x2a8;     // 0x2a8

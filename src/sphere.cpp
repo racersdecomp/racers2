@@ -27,7 +27,7 @@ int scSphere::Intersect(scSphere& p_other)
 
 	float len = sqrtf(distSq);
 	scCollisionManager* buffer = pCollisionManager;
-	sContact* contact = &buffer->m_contacts[buffer->m_count];
+	cCollisionInfo* contact = &buffer->m_contacts[buffer->m_count];
 	contact->m_unk0x4a &= 0xfffd;
 	contact->m_unk0x0c = m_centre;
 	contact->m_unk0x0c -= p_other.m_centre;
@@ -47,7 +47,7 @@ int scSphere::Intersect(scSphere& p_other)
 }
 
 // FUNCTION: LEGORACERS2 0x509760
-int scSphere::RayIntersect(const Vector& p_origin, const Vector& p_dir, sContact& p_contact)
+int scSphere::RayIntersect(const Vector& p_origin, const Vector& p_dir, cCollisionInfo& p_contact)
 {
 	Vector d = p_origin;
 	float dx = d.m_x - m_centre.m_x;

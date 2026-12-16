@@ -5,6 +5,7 @@
 #include "collisionbody.h"
 
 struct sCollisionShape;
+struct cCollisionInfo;
 struct scPartitionerInfo;
 class scPartitionerMobile;
 
@@ -32,7 +33,7 @@ public:
 	void Remove(scPartitionerInfo* p_entry);                // 0x508840
 	void Move(scPartitionerInfo* p_entry);                  // 0x508890
 	void Intersect(scPartitionerMobile* p_broadPhase);         // Intersect for every entry on the x list
-	int RayIntersect(scPartitionerInfo* p_unused, const Vector* p_from, const Vector* p_to, void* p_c);
+	int RayIntersect(scPartitionerInfo* p_unused, const Vector* p_from, const Vector* p_to, cCollisionInfo& p_c);
 	// PS2 members, unreferenced (no PC code):
 	~scPartitionerStatic();
 	sGridCell* GetVoxel(int p_x, int p_z) const;
@@ -49,21 +50,23 @@ public:
 
 int ProcessRayVoxel(int p_x, int p_z);
 
+// PS2 cCollisionInfo: the one collision / ray-query result record (contacts in scCollisionManager, every
+// RayIntersect, the physics callbacks). Size 0x4c from the PS2 m_contacts[256] stride; member names are not in
+// the PS2 debug info. sHullContact (hullhits.h) is its POD twin for the scColl aggregate.
 // SIZE 0x4c
-class cMobilePhysics;
-struct sContact {
-	void SwapObjects(Vector* p_offset, cMobilePhysics* p_a, cMobilePhysics* p_b); // reverse the contact (swap the bodies)
+struct cCollisionInfo {
+	void SwapObjects(Vector* p_offset, cAtomPhysics* p_a, cAtomPhysics* p_b); // reverse the contact (swap the bodies)
 	// PS2 cCollisionInfo members, unreferenced (no PC code):
 	// PS2 scDebug Output.cpp cCollisionInfo::Draw(cCollisionInfo*, int): debug drawing, dead-stripped on PS2 too.
-	void Draw(sContact* p_info, int p_mode);
+	void Draw(cCollisionInfo* p_info, int p_mode);
 	void Inverse();
 	void Transform(Matrix* p_rot, Vector* p_pos);
 	Vector m_unk0x00;            // 0x00
 	Vector m_unk0x0c;            // 0x0c
 	Vector m_unk0x18;            // 0x18
 	float m_unk0x24;            // 0x24
-	sCollisionShape* m_shapeA;  // 0x28
-	sCollisionShape* m_shapeB;  // 0x2c
+	cAtomPhysics* m_shapeA;     // 0x28 (PS2 SwapObjects swaps them as cAtomPhysics*)
+	cAtomPhysics* m_shapeB;     // 0x2c
 	Vector m_unk0x30;            // 0x30 relative velocity of the contact points
 	Vector m_unk0x3c;            // 0x3c offset between the contact point on each body
 	unsigned short m_unk0x48;   // 0x48 flags: 0x40 ignore, 0x20 both bodies are told, 2 solve it
@@ -97,7 +100,7 @@ public:
 	int Intersect(cCollisionObject* p_a, cCollisionObject* p_b);
 	int ShapeBoxRayIntersect(scShape* p_shape, scOBox* p_template);
 
-	sContact m_contacts[256];  // 0x0000
+	cCollisionInfo m_contacts[256];  // 0x0000
 	int m_count;               // 0x4c00
 	cCollisionObject* m_a;         // 0x4c04
 	cCollisionObject* m_b;         // 0x4c08

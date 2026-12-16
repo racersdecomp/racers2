@@ -346,7 +346,7 @@ void cGoldenBrick::RenderShard(const Vector& p_pos, const Quaternion& p_rot, cMo
 }
 
 // FUNCTION: LEGORACERS2 0x43c100
-int cGoldenBrick::PreventCollisionImpulse(sContact* p_contact)
+int cGoldenBrick::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
 	if (m_state == tBrickStateCollected) {
 		cObject* other = p_contact->m_shapeA->m_owner;

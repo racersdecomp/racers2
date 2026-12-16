@@ -17,9 +17,8 @@
 #include "bgra.h"
 
 struct cOverlay;
-struct sContact;
+struct cCollisionInfo;
 
-class cCollisionInfo;
 class cPhysicsCollInfo;
 
 
@@ -193,9 +192,8 @@ public:
 	// A contact with something that refuses (body slot 0x3c). In the class body: the original
 	// emits it in the inline flush after the constructor, before ??_G (b274).
 	// FUNCTION: LEGORACERS2 0x473ae0
-	void CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys)
+	void CollisionCallBack(cCollisionInfo* contact, cPhysicsCollInfo& p_phys)
 	{
-		sContact* contact = (sContact*) p_info;
 		void* self = (void*) cObject::m_pPhysicsObject;
 		void* other;
 		if (contact->m_shapeA == self) {

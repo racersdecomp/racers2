@@ -293,7 +293,7 @@ static inline void ProcessContacts(scColl& p_hits, const Vector& p_pos)
 						break;
 					}
 					if ((int) p_hits.m_tris[i] > 0x10) {
-						buf->m_contacts[*count] = *(sContact*) &p_hits.m_recsA[i];
+						buf->m_contacts[*count] = *(cCollisionInfo*) &p_hits.m_recsA[i];
 						buf->m_contacts[*count].Side =
 							p_pos.Dot(buf->m_contacts[*count].m_unk0x0c) >
 							buf->m_contacts[*count].m_unk0x00.Dot(buf->m_contacts[*count].m_unk0x0c);
@@ -308,7 +308,7 @@ static inline void ProcessContacts(scColl& p_hits, const Vector& p_pos)
 						break;
 					}
 					if ((int) p_hits.m_verts[i] > 0x20) {
-						buf->m_contacts[*count] = *(sContact*) &p_hits.m_recsB[i];
+						buf->m_contacts[*count] = *(cCollisionInfo*) &p_hits.m_recsB[i];
 						buf->m_contacts[*count].Side =
 							p_pos.Dot(buf->m_contacts[*count].m_unk0x0c) >
 							buf->m_contacts[*count].m_unk0x00.Dot(buf->m_contacts[*count].m_unk0x0c);
@@ -323,8 +323,8 @@ static inline void ProcessContacts(scColl& p_hits, const Vector& p_pos)
 						break;
 					}
 					if ((int) p_hits.m_edges[i].m_a > 0x20) {
-						if (p_hits.m_edges[i].ComputeDepthAndNormal(p_hits.m_box, (sContact*) &p_hits.m_recsC[i])) {
-							buf->m_contacts[*count] = *(sContact*) &p_hits.m_recsC[i];
+						if (p_hits.m_edges[i].ComputeDepthAndNormal(p_hits.m_box, (cCollisionInfo*) &p_hits.m_recsC[i])) {
+							buf->m_contacts[*count] = *(cCollisionInfo*) &p_hits.m_recsC[i];
 							buf->m_contacts[*count].Side =
 								p_pos.Dot(buf->m_contacts[*count].m_unk0x0c) >
 								buf->m_contacts[*count].m_unk0x00.Dot(buf->m_contacts[*count].m_unk0x0c);
@@ -388,7 +388,7 @@ int scShape::Intersect(scSphere& p_sphere)
 // PS2 multidef scColl::RemoveSpuriousCollisions(cCollisionInfo*, int&) (scShape.cpp 0x2629b0); refused by VC6
 // inside ProcessContacts and emitted as this COMDAT copy directly between 0x4f97f0 and 0x4f9d50.
 // FUNCTION: LEGORACERS2 0x4f9cb0
-inline void scColl::RemoveSpuriousCollisions(sContact* p_contacts, int& p_count)
+inline void scColl::RemoveSpuriousCollisions(cCollisionInfo* p_contacts, int& p_count)
 {
 	int i = 0;
 	while (i < p_count) {
@@ -458,7 +458,7 @@ int scShape::Intersect(scOBox& p_box)
 
 // Ray test against the spheres and the hull.
 // FUNCTION: LEGORACERS2 0x4fa210
-int scShape::RayIntersect(const Vector& p_start, const Vector& p_dir, sContact& p_out)
+int scShape::RayIntersect(const Vector& p_start, const Vector& p_dir, cCollisionInfo& p_out)
 {
 	int hit = 0;
 	int i = 0;
@@ -500,7 +500,7 @@ static inline void SweepSphere(scSphere* p_sphere, const Vector* p_start, const 
 
 // Sweeps a box along its first axis against the spheres and the hull; p_out is a contact.
 // FUNCTION: LEGORACERS2 0x4fa2b0
-int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
+int scShape::ShapeBoxRayIntersect(scOBox& p_box, cCollisionInfo& p_out)
 {
 	int hit = 0;
 	// UNSURE-REF: reference local reproduces original order; author intent unverified. The half-length read through

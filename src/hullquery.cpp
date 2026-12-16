@@ -4,7 +4,7 @@
 #include "speedconv.h"
 #include "maths.h"
 #include "hullquery.h"
-#include "collisiongrid.h" // sContact
+#include "collisiongrid.h" // cCollisionInfo
 #include "hullcells.h"
 
 // Exchanges two floats through their bit patterns (three exclusive ors).
@@ -24,7 +24,7 @@ const float g_hullEpsilon = 1e-5f;
 sNodeQueue RayStackSpace;
 
 // FUNCTION: LEGORACERS2 0x50ad20
-int scAABBtree::RayIntersect(const Vector& p_a, const Vector& p_b, sContact& p_c)
+int scAABBtree::RayIntersect(const Vector& p_a, const Vector& p_b, cCollisionInfo& p_c)
 {
 	Intersect(p_a, p_b, p_c);
 	return m_mesh.RayIntersect(p_a, p_b, p_c, TriList);
@@ -99,7 +99,7 @@ int RayCubeIntersect(const Vector& p_origin, const Vector& p_dir, float& p_tmax,
 // triangle ids of the leaves the ray reaches in TriList. This object's box centre (0x18), half
 // extents (0x24), corner offsets (0x30) and axis mask (0x94) drive the descent.
 // FUNCTION: LEGORACERS2 0x50b090
-void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, sContact& p_c)
+void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, cCollisionInfo& p_c)
 {
 	TriList.m_unk0x0c = 0;
 	TriList.m_first = 0xffff;

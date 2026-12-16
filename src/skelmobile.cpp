@@ -197,12 +197,12 @@ void cWalkerSkeleton::SteerWalkerSkeletonByAngle(float p_time)
 
 
 // FUNCTION: LEGORACERS2 0x452b30
-int cWalkerSkeleton::PreventCollisionImpulse(sContact* p_contact)
+int cWalkerSkeleton::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
-	sCollisionShape* side = p_contact->m_shapeA;
+	cAtomPhysics* side = p_contact->m_shapeA;
 	// rt8: the original compares the SHAPE with this object's own (0x452b3d: cmp [contact+0x28], [this+0x54]); ours
 	// compared the shape's owner, never equal, so `other` was this object itself whenever it was shape A
-	if (side == (sCollisionShape*) cObject::m_pPhysicsObject) {
+	if (side == cObject::m_pPhysicsObject) {
 		side = p_contact->m_shapeB;
 	}
 	cObject* other = side->m_owner;

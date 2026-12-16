@@ -56,7 +56,7 @@ public:
 	void Render();        // slot 12 (0x489980; cObject slot 0x30)
 	// FUNCTION: LEGORACERS2 0x489250
 	virtual int GetObjectSize() { return 0xd0; }
-	virtual int PreventCollisionImpulse(sContact* p_contact); // cAtomPhysics slot 0x34 (0x489860; PS2 PreventCollisionImpulse)
+	virtual int PreventCollisionImpulse(cCollisionInfo* p_contact); // cAtomPhysics slot 0x34 (0x489860; PS2 PreventCollisionImpulse)
 
 	void SetStatus(int p_state);
 	void UpdateFloatingBrick(float p_dt);

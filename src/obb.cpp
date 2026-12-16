@@ -167,7 +167,7 @@ int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 		mask |= a < half[i] ? 0 : 1 << i;
 	}
 
-	sContact* c = &pCollisionManager->m_contacts[pCollisionManager->m_count];
+	cCollisionInfo* c = &pCollisionManager->m_contacts[pCollisionManager->m_count];
 	switch (mask) {
 	case 0: {
 		// inside the box: push out along the axis of least penetration
@@ -508,7 +508,7 @@ int scOBox::Intersect(scOBox& p_other)
 		return 0;
 	}
 
-	sContact* c = &pCollisionManager->m_contacts[pCollisionManager->m_count];
+	cCollisionInfo* c = &pCollisionManager->m_contacts[pCollisionManager->m_count];
 	switch (index) {
 	case 0:
 	case 1:
@@ -785,7 +785,7 @@ void FUN_00507170(Vector* p_dst, Vector p_v)
 }
 
 // FUNCTION: LEGORACERS2 0x5071c0
-int scEdge::ComputeDepthAndNormal(scOBox* p_box, sContact* p_out)
+int scEdge::ComputeDepthAndNormal(scOBox* p_box, cCollisionInfo* p_out)
 {
 	if (p_box == 0) {
 		return 0;
