@@ -124,7 +124,7 @@ int cShootingStars::UpdateObject(float p_time)
 	Vector side;
 
 	// uv after the first call, i before star: the original stores them through the zero register (esc1).
-	sVec2 uv(0.0f, 0.0f);
+	cTextureUV uv(0.0f, 0.0f);
 	vb->SetDirectAccess(1);
 	if (vb->Open(0, 0, 1, 0) == 1) {
 		vb->SetVertex(0);
@@ -161,7 +161,7 @@ int cShootingStars::UpdateObject(float p_time)
 					p.m_z = p.m_z - side.m_z;
 					vb->SetVector(&p);
 					vb->SetColour(&m_color);
-					vb->SetTextureCoord(0, &uv);
+					vb->SetTextureCoord(0, uv);
 					vb->SetNextVertex();
 
 					p = star->m_pos;
@@ -171,7 +171,7 @@ int cShootingStars::UpdateObject(float p_time)
 					p.m_z = side.m_z + p.m_z;
 					vb->SetVector(&p);
 					vb->SetColour(&m_color);
-					vb->SetTextureCoord(0, &uv);
+					vb->SetTextureCoord(0, uv);
 					vb->SetNextVertex();
 
 					p = star->m_end;
@@ -181,7 +181,7 @@ int cShootingStars::UpdateObject(float p_time)
 					p.m_z = p.m_z - side.m_z;
 					vb->SetVector(&p);
 					vb->SetColour(&m_color);
-					vb->SetTextureCoord(0, &uv);
+					vb->SetTextureCoord(0, uv);
 					vb->SetNextVertex();
 
 					p = star->m_end;
@@ -191,7 +191,7 @@ int cShootingStars::UpdateObject(float p_time)
 					p.m_z = side.m_z + p.m_z;
 					vb->SetVector(&p);
 					vb->SetColour(&m_color);
-					vb->SetTextureCoord(0, &uv);
+					vb->SetTextureCoord(0, uv);
 					vb->SetNextVertex();
 
 					vertices += 4;

@@ -51,7 +51,7 @@ public:
 	virtual void VTable0x84() = 0;
 	virtual void VTable0x88() = 0;
 	virtual void VTable0x8c() = 0;
-	virtual void SetTextureCoord(int p_stage, sVec2* p_uv) = 0; // set the texture coordinates of the current vertex
+	virtual void SetTextureCoord(int p_stage, const cTextureUV& p_uv) = 0; // set the texture coordinates of the current vertex
 };
 
 // Material description handed to the renderer's LoadMaterial: four zeroed vectors, four 1.0 values

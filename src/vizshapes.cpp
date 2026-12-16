@@ -401,7 +401,7 @@ void vzVertexPack::Build(int p_a, cRGBA p_colour, vzPhysics* p_transform, vzPhys
 			FUN_inline_Buffer()->SetVector(position);
 			FUN_inline_Buffer()->SetColour(colour);
 			cTextureUV uv(0.0f, 0.0f);
-			FUN_inline_Buffer()->SetTextureCoord(0, (const float*) &uv);
+			FUN_inline_Buffer()->SetTextureCoord(0, uv);
 			FUN_inline_Buffer()->SetNextVertex();
 			data += m_stride;
 		}

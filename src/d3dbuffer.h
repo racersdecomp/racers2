@@ -263,16 +263,16 @@ public:
 	virtual Vector* GetNormal(int p_index);                                // 0x5c 0x4ab680
 	virtual cBGRA* GetColour();                                            // 0x68 0x4ab6a0
 	virtual cBGRA* GetColour(int p_index);                                 // 0x64 0x4ab6b0
-	virtual float* GetTextureCoord(int p_set);                             // 0x70 0x4ab6d0
-	virtual float* GetTextureCoord(int p_index, int p_set);                // 0x6c 0x4ab6f0
+	virtual cTextureUV* GetTextureCoord(int p_set);                        // 0x70 0x4ab6d0
+	virtual cTextureUV* GetTextureCoord(int p_index, int p_set);           // 0x6c 0x4ab6f0
 	virtual void SetVector(const Vector& p_pos);                           // 0x78 0x4ab710
 	virtual void SetVector(int p_index, const Vector& p_pos);              // 0x74 0x4ab730
 	virtual void SetNormal(const Vector& p_normal);                        // 0x80 0x4ab760
 	virtual void SetNormal(int p_index, const Vector& p_normal);           // 0x7c 0x4ab780
 	virtual void SetColour(const cBGRA& p_colour);                         // 0x88 0x4ab7b0
 	virtual void SetColour(int p_index, const cBGRA& p_colour);            // 0x84 0x4ab7d0
-	virtual void SetTextureCoord(int p_set, const float* p_uv);            // 0x90 0x4ab7f0
-	virtual void SetTextureCoord(int p_index, int p_set, const float* p_uv); // 0x8c 0x4ab820
+	virtual void SetTextureCoord(int p_set, const cTextureUV& p_uv);            // 0x90 0x4ab7f0
+	virtual void SetTextureCoord(int p_index, int p_set, const cTextureUV& p_uv); // 0x8c 0x4ab820
 
 	int FUN_004e9560(int p_flags, int p_count, int p_texCount, int p_dynamic);
 	int FUN_004e96a0(sD3DVertexBuffer* p_entry, int p_flags, int p_count, int p_texCount, int p_dynamic);

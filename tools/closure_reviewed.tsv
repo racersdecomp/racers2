@@ -184,3 +184,4 @@ slizerdisk.cpp	raw	&node->m_ySize = \*\(int\*\) &size	INHERENT: float copied as 
 minifigfactory.cpp	raw	\((Vector|Quaternion)&\) fig->m_unk0x	FALSE: derived-to-base reference upcast (sMiniFigVec3 / sMiniFigQuat), not a view (V4)	son198
 aitrack.cpp	raw	\(Vector&\) m_corners\[i\]	FALSE: derived-to-base reference upcast (sAIQuadCorner : Vector), not a view (V4)	son198
 aitrack.cpp	raw	\*\(Vector\*\) this = g_defaultPosition	FALSE: upcast of this to its own base (aitrack.h sAIQuadCorner) (V1)	son198
+d3dbuffer.cpp	inherent	\*\(cTextureUV\*\) \(p_source\.m_cursor	source-buffer texture set i read through the vertex byte stride (cursor + i*8 + texCoordOffset), the form the original computes; was a (float*) view of the same address before the cTextureUV interface	op160

@@ -142,28 +142,28 @@ void cWorldRain::Initialise()
 		vb->SetVertex(0);
 		for (i = 0; i < m_numDrops; i++) {
 			vb->SetVector(Vector(0.0f, 0.0f, 0.0f));
-			vb->SetTextureCoord(0, (const float*) &sVec2(0.5f, 1.0f));
+			vb->SetTextureCoord(0, cTextureUV(0.5f, 1.0f));
 			vb->SetNextVertex();
 
 			vb->SetVector(Vector(0.0f, 0.0f, 0.0f));
-			vb->SetTextureCoord(0, (const float*) &sVec2(0.5f, 0.0f));
+			vb->SetTextureCoord(0, cTextureUV(0.5f, 0.0f));
 			vb->SetNextVertex();
 
 			// The four corners of the drop's quad.
 			vb->SetVector(Vector(0.0f, 0.0f, 0.0f));
-			vb->SetTextureCoord(0, (const float*) &sVec2(1.0f, 0.2f));
+			vb->SetTextureCoord(0, cTextureUV(1.0f, 0.2f));
 			vb->SetNextVertex();
 
 			vb->SetVector(Vector(0.0f, 0.0f, 0.0f));
-			vb->SetTextureCoord(0, (const float*) &sVec2(1.0f, 0.2f));
+			vb->SetTextureCoord(0, cTextureUV(1.0f, 0.2f));
 			vb->SetNextVertex();
 
 			vb->SetVector(Vector(0.0f, 0.0f, 0.0f));
-			vb->SetTextureCoord(0, (const float*) &sVec2(1.0f, 0.2f));
+			vb->SetTextureCoord(0, cTextureUV(1.0f, 0.2f));
 			vb->SetNextVertex();
 
 			vb->SetVector(Vector(0.0f, 0.0f, 0.0f));
-			vb->SetTextureCoord(0, (const float*) &sVec2(1.0f, 0.2f));
+			vb->SetTextureCoord(0, cTextureUV(1.0f, 0.2f));
 			vb->SetNextVertex();
 		}
 		vb->Close(1);

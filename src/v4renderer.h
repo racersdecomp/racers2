@@ -47,7 +47,7 @@ public:
 	virtual void VTable0x84() = 0;
 	virtual void SetColour(unsigned int* p_color) = 0; // colour of the current vertex
 	virtual void VTable0x8c() = 0;
-	virtual void SetTextureCoord(int p_stage, sVec2* p_uv) = 0; // texture coordinates of the current vertex
+	virtual void SetTextureCoord(int p_stage, const cTextureUV& p_uv) = 0; // texture coordinates of the current vertex
 };
 
 #endif // V4RENDERER_H
