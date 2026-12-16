@@ -86,6 +86,14 @@ struct sSlizerTrail {
 // The slizer disk weapon ("Weapon slizer"), 0x2cb8 bytes. Created by hand, not through an object
 // factory.
 // SIZE 0x2cb8
+// PS2 sInitWeaponSlizer (cWeaponSlizer::cWeaponSlizer(sInitWeaponSlizer*) 0x48b850 MEDIUM). No DWARF; the PS2
+// ctor hands it to cLegoWeapon(sInitLegoWeapon*) unadjusted and DefaultLWSlizerInit is 240 = 0xf0 bytes, so it is an
+// sInitLegoWeapon with no members of its own. Built by copy-init from an sInitLegoWeapon temporary (0x48b540).
+// SIZE 0xf0
+struct sInitWeaponSlizer : public sInitLegoWeapon {
+	sInitWeaponSlizer(const sInitLegoWeapon& p_desc) : sInitLegoWeapon(p_desc) {}
+};
+
 // VTABLE: LEGORACERS2 0x533c34 cObject
 // VTABLE: LEGORACERS2 0x533be4 cMobilePhysics
 class cWeaponSlizer : public cWeapon {
@@ -96,7 +104,7 @@ public:
 	static int m_PolygonTextureIndex; // PS2 cWeaponSlizer::m_PolygonTextureIndex (0x548c84)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cWeaponSlizer(sInitGeneralMobile* p_desc);
+	cWeaponSlizer(sInitWeaponSlizer* p_desc);
 	virtual int PreventCollisionImpulse(sContact* p_contact); // cMobilePhysics slot 0x34 (0x48c8f0, this = body): PS2 PreventCollisionImpulse
 	virtual void CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys);     // cMobilePhysics slot 0x3c (0x48c880, this = body): PS2 CollisionCallBack
 
@@ -152,7 +160,6 @@ public:
 	cSoundVoice* m_unk0x2cb4;      // 0x2cb4 "SL_EXPLODE"
 };
 
-struct sInitGeneralMobile;
-extern sInitGeneralMobile DefaultLWSlizerInit;
+extern sInitWeaponSlizer DefaultLWSlizerInit;
 
 #endif // SLIZERDISK_H

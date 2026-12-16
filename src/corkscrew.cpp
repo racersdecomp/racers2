@@ -47,13 +47,13 @@ sInitGeneralMobile MyInitDrillTipGM = sInitGeneralMobile(sInitCObject(cObjectCon
 
 // The description the weapon pool creates the corkscrews from (0x573fb0).
 // GLOBAL: LEGORACERS2 0x573fb0
-sInitGeneralMobile DefaultLWCorkScrewInit = sWeaponDescInit(sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+sInitWeaponSlizer DefaultLWCorkScrewInit = sInitLegoWeapon(sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.0f, 1.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_rocket.md2"), 0), "Weapon slizer");
 
 // FUNCTION: LEGORACERS2 0x483a50
-cWeaponCorkScrew::cWeaponCorkScrew(sInitGeneralMobile* p_desc) : cWeapon(p_desc)
+cWeaponCorkScrew::cWeaponCorkScrew(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = tWeaponCorkscrew;
 	m_unk0x218[0] = -1;
@@ -250,7 +250,7 @@ void cWeaponCorkScrew::ActivateWeapon(cLegoRacer* p_owner)
 // FUNCTION: LEGORACERS2 0x484750
 void cWeaponCorkScrew::UseWeapon()
 {
-	m_unk0x184 = 4;
+	m_state = tWeaponStateReleased;
 	m_unk0x19c = 0.0f;
 	m_unk0x1e8 = 50.0f;
 	m_unk0x1a0 = 1;

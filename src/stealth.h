@@ -28,7 +28,7 @@ public:
 	static float m_FadeUpTimeInv; // PS2 cWeaponStealth::m_FadeUpTimeInv (0x5766d8)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cWeaponStealth(sInitGeneralMobile* p_desc);
+	cWeaponStealth(sInitLegoWeapon* p_desc);
 	~cWeaponStealth();
 
 	void InitialiseObject();

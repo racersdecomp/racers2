@@ -1658,17 +1658,17 @@ void cHUD::UpdateWeaponIcon(float p_time)
 	int kind = tHUDWeaponStatusNone;
 	if (player) {
 		icon = player->m_unk0x180;
-		switch (player->m_unk0x184) {
-		case 2:
+		switch (player->m_state) {
+		case tWeaponStateSelecting:
 			kind = tHUDWeaponStatusSelecting;
 			break;
-		case 3:
+		case tWeaponStateReady:
 			kind = tHUDWeaponStatusReady;
 			break;
-		case 5:
+		case tWeaponStateInUse:
 			kind = tHUDWeaponStatusFired;
 			break;
-		case 4:
+		case tWeaponStateReleased:
 			kind = tHUDWeaponStatusNone;
 			break;
 		}
@@ -1881,7 +1881,7 @@ void cHUD::UpdateStealWeaponIcons()
 		if (me->m_unk0x180 != tWeaponStealth) {
 			hide = 1;
 		}
-		if (me->m_unk0x184 != 5 || me->m_unk0x188 != 1) {
+		if (me->m_state != tWeaponStateInUse || me->m_unk0x188 != 1) {
 			hide = 1;
 		}
 	}
@@ -1893,7 +1893,7 @@ void cHUD::UpdateStealWeaponIcons()
 			cLegoWeapon* player;
 			sVec2 pos;
 			float distance;
-			if (!hide && (player = table->DoesRacerHaveAWeapon((cObject*) car)) != 0 && player->m_unk0x184 == 3) {
+			if (!hide && (player = table->DoesRacerHaveAWeapon((cObject*) car)) != 0 && player->m_state == tWeaponStateReady) {
 				cObject* body = car->GetCurrentMobile();
 				if (CalcScreenPosOfObject(body, pos, distance) != 0) {
 					float clamped = distance;

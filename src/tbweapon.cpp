@@ -52,7 +52,7 @@ float g_ringStep = (g_pi * 2.0f) * 0.0625f;
 float g_ringLatitudeStep = g_pi * 0.0625f;
 
 // FUNCTION: LEGORACERS2 0x48e4f0
-cWeaponThunderBall::cWeaponThunderBall(sInitGeneralMobile* p_desc) : cWeapon(p_desc)
+cWeaponThunderBall::cWeaponThunderBall(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
 {
 }
 
@@ -198,7 +198,7 @@ void cWeaponThunderBall::ActivateWeapon(cLegoRacer* p_a)
 // FUNCTION: LEGORACERS2 0x48f0d0
 void cWeaponThunderBall::UseWeapon()
 {
-	m_unk0x184 = 5;
+	cLegoWeapon::m_state = tWeaponStateInUse;
 	GetControl().SetRenderSleep(0);
 	int i = 0;
 	if (0 < gpRaceData->m_numberOfRacers) {
@@ -281,7 +281,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 		if (m_phase == 2) {
 			m_unk0x190->HitRacerWithWeapon(6, 255.0f, 0);
 		}
-		m_unk0x184 = 4;
+		cLegoWeapon::m_state = tWeaponStateReleased;
 		m_state = tThunderBallStateFading;
 		// fall through
 	case tThunderBallStateFading:

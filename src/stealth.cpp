@@ -43,7 +43,7 @@ float cWeaponStealth::m_FadeDownTimeInv = 1.0f / cWeaponStealth::m_FadeDownTime;
 float cWeaponStealth::m_FadeUpTimeInv = 1.0f / g_unk0x533d60[0].m_value;
 
 // FUNCTION: LEGORACERS2 0x48db50
-cWeaponStealth::cWeaponStealth(sInitGeneralMobile* p_desc) : cWeapon(p_desc)
+cWeaponStealth::cWeaponStealth(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = tWeaponStealth;
 }
@@ -113,7 +113,7 @@ void cWeaponStealth::ActivateWeapon(cLegoRacer* p_a)
 // FUNCTION: LEGORACERS2 0x48e030
 void cWeaponStealth::UseWeapon()
 {
-	m_unk0x184 = 5;
+	m_state = tWeaponStateInUse;
 	m_unk0x188 = tStealthFadeDown;
 	m_unk0x190->m_unk0x70 = 0;
 	m_unk0x190->m_unk0xd8 |= 0x80;
@@ -144,7 +144,7 @@ void cWeaponStealth::DeactivateWeapon()
 int cWeaponStealth::UpdateObject(float p_time)
 {
 	int result = cWeapon::UpdateObject(p_time);
-	if (m_unk0x184 >= 5) {
+	if (m_state >= tWeaponStateInUse) {
 		SetPos(*m_unk0x190->GetPosition());
 		int one = 1;
 		switch (m_unk0x188) {
@@ -216,7 +216,7 @@ float cWeaponStealth::CalcFadeValue(float p_from, float p_to, float p_t)
 // FUNCTION: LEGORACERS2 0x48e3a0
 void cWeaponStealth::ProcessMessage(String24& p_event, void* p_data)
 {
-	if (m_unk0x184 == 5) {
+	if (m_state == tWeaponStateInUse) {
 		const char* name = p_event.m_name;
 		const char* expected = LRMSG_HitRacer.m_name;
 		int i = 0;

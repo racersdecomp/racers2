@@ -58,7 +58,7 @@ struct sTornadoQuad : public sTornadoQuadHead {
 // UNSURE-NAME: the tornado's sub-state m_unk0x188 (the pickup base declares it int).
 enum eTornadoPhase { tTornadoLaunch = 1, tTornadoGrow = 2, tTornadoLoop = 3, tTornadoDrop = 4, tTornadoFade = 5 };
 
-// The tornado weapon, 0x45a8 bytes. State (m_unk0x184, the pickup base's state) 5 = fired; its
+// The tornado weapon, 0x45a8 bytes. State (m_state) tWeaponStateInUse once fired; its
 // sub-state m_unk0x188: 1 = launch, 2 = grow, 3 = loop, 4 = drop?, 5 = fade.
 // SIZE 0x45a8
 // VTABLE: LEGORACERS2 0x533898 cObject
@@ -72,7 +72,7 @@ public:
 	static float m_OneOverEffectRadius; // PS2 cWeaponNemesis::m_OneOverEffectRadius (0x5753f8)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cWeaponNemesis(sInitGeneralMobile* p_desc);
+	cWeaponNemesis(sInitLegoWeapon* p_desc);
 
 	void InitialiseObject();
 	int UpdateObject(float p_time); // VTable0x18

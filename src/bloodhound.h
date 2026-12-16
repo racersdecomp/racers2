@@ -68,7 +68,7 @@ struct sBhStaticColour {
 // UNSURE-NAME: cBloodhoundWeapon's sub-state m_unk0x188 (the pickup base declares it int).
 enum eBloodhoundPhase { tBloodhoundLaunch = 1, tBloodhoundClimb = 2, tBloodhoundSeek = 3, tBloodhoundApproach = 4, tBloodhoundExplode = 5 };
 
-// The bloodhound weapon, 0x4f0 bytes. State (m_unk0x184, the pickup base's state) 4 = fired; its
+// The bloodhound weapon, 0x4f0 bytes. State (m_state) tWeaponStateReleased once fired; its
 // sub-state m_unk0x188: 1 = launch, 2 = climb, 3 = fly towards the target, 4 = final approach,
 // 5 = explode.
 // SIZE 0x4f0
@@ -94,7 +94,7 @@ public:
 	static float m_FlareStartTime; // PS2 cWeaponBloodhound::m_FlareStartTime (0x573790)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cWeaponBloodhound(sInitGeneralMobile* p_desc);
+	cWeaponBloodhound(sInitLegoWeapon* p_desc);
 	virtual void CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys); // cMobilePhysics slot 0x3c only: MSVC enters it with this = the cMobilePhysics base (+0x58)
 
 	void InitialiseObject();
@@ -141,7 +141,7 @@ public:
 	cSoundVoice* m_unk0x4ec;         // 0x4ec "Explode"
 };
 
-struct sWeaponDescInit;
-extern sWeaponDescInit DefaultLWBloodhoundInit;
+struct sInitLegoWeapon;
+extern sInitLegoWeapon DefaultLWBloodhoundInit;
 
 #endif // BLOODHOUND_H

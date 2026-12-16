@@ -62,7 +62,7 @@ sBhStaticColour cWeaponBloodhound::m_EngineColour = sBhStaticColour(0xfff88328);
 
 // Description of the weapon object ("Weapon slizer": the name was copied from the slizer disk's).
 // GLOBAL: LEGORACERS2 0x573580
-sWeaponDescInit DefaultLWBloodhoundInit = sWeaponDescInit(sInitGeneralMobile(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+sInitLegoWeapon DefaultLWBloodhoundInit = sInitLegoWeapon(sInitGeneralMobile(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\bloodhound\\models\\bloodhound_weapon.md2"), 0), "Weapon slizer");
@@ -80,7 +80,7 @@ float cWeaponBloodhound::m_FastAngleRemainder;
 // The frame time scale (engine global).
 
 // FUNCTION: LEGORACERS2 0x481910
-cWeaponBloodhound::cWeaponBloodhound(sInitGeneralMobile* p_desc) : cWeapon(p_desc)
+cWeaponBloodhound::cWeaponBloodhound(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = tWeaponBloodhound;
 	float radian = g_pi * 0.0055555557f;
@@ -199,7 +199,7 @@ void cWeaponBloodhound::ActivateWeapon(cLegoRacer* p_a)
 void cWeaponBloodhound::UseWeapon()
 {
 	cLegoWeapon::UseWeapon();
-	m_unk0x184 = 4;
+	m_state = tWeaponStateReleased;
 	GetControl().SetRenderSleep(0);
 	GetControl().SetPhysicsSleep(0);
 	m_unk0x1d4 = 0;
@@ -252,7 +252,7 @@ void cWeaponBloodhound::DeactivateWeapon()
 int cWeaponBloodhound::UpdateObject(float p_time)
 {
 	int base = cWeapon::UpdateObject(p_time);
-	if (m_unk0x184 < 4) {
+	if (m_state < tWeaponStateReleased) {
 		cObject* old = m_unk0x4cc;
 		CheckForTargettingChange(0);
 		if (base == 0 && m_unk0x4cc == old) {
@@ -411,7 +411,7 @@ int cWeaponBloodhound::PreparePhysics()
 // FUNCTION: LEGORACERS2 0x4829a0
 int cWeaponBloodhound::UpdatePhysics()
 {
-	if (m_unk0x184 >= 4) {
+	if (m_state >= tWeaponStateReleased) {
 		switch (m_unk0x188) {
 		case tBloodhoundClimb:
 			float step = m_unk0x1d8;
@@ -434,7 +434,7 @@ int cWeaponBloodhound::UpdatePhysics()
 // FUNCTION: LEGORACERS2 0x482b00
 void cWeaponBloodhound::Render()
 {
-	if (m_unk0x184 >= 4 && m_unk0x188 > tBloodhoundLaunch) {
+	if (m_state >= tWeaponStateReleased && m_unk0x188 > tBloodhoundLaunch) {
 		cObject::Render();
 		sUnk0x48Placement* placement = (sUnk0x48Placement*) m_pRenderObject;
 		Vector pos = placement->m_pos;
@@ -659,7 +659,7 @@ int cWeaponBloodhound::GetWeaponTarget(cLegoRacer*& p_target)
 	if (m_unk0x190->m_unk0xdc != 1) {
 		return 0;
 	}
-	if (!(m_unk0x184 > 2)) {
+	if (!(m_state > tWeaponStateSelecting)) {
 		return 0;
 	}
 	if (m_unk0x4cc == 0) {

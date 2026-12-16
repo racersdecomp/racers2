@@ -81,7 +81,7 @@ enum eThunderBallState {
 // VTABLE: LEGORACERS2 0x533e88 cMobilePhysics
 class cWeaponThunderBall : public cWeapon {
 public:
-	cWeaponThunderBall(sInitGeneralMobile* p_desc); // 0x48e4f0
+	cWeaponThunderBall(sInitLegoWeapon* p_desc); // 0x48e4f0
 	~cWeaponThunderBall();                          // 0x48e550 (the scalar deleting destructor 0x48e530 is generated)
 
 	void InitialiseObject();            // slot 4: 0x48e570 build the mesh, textures and sounds

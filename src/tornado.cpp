@@ -71,7 +71,7 @@ struct sWhorlCircles {
 };
 
 // FUNCTION: LEGORACERS2 0x486b90
-cWeaponNemesis::cWeaponNemesis(sInitGeneralMobile* p_desc) : cWeapon(p_desc)
+cWeaponNemesis::cWeaponNemesis(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = tWeaponTornado;
 }
@@ -221,7 +221,7 @@ void cWeaponNemesis::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x487730
 void cWeaponNemesis::UseWeapon()
 {
-	m_unk0x184 = 5;
+	m_state = tWeaponStateInUse;
 	GetControl().SetRenderSleep(0);
 	GetControl().SetPhysicsSleep(0);
 	m_unk0x188 = tTornadoLaunch;
@@ -269,7 +269,7 @@ void cWeaponNemesis::DeactivateWeapon()
 int cWeaponNemesis::UpdateObject(float p_time)
 {
 	int result = cWeapon::UpdateObject(p_time);
-	if (m_unk0x184 >= 5) {
+	if (m_state >= tWeaponStateInUse) {
 		m_unk0x1b8 = p_time + p_time + m_unk0x1b8;
 		m_unk0x1b4 = p_time + m_unk0x1b4;
 		m_unk0x1bc = p_time * 2.6f + m_unk0x1bc;
@@ -376,7 +376,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x487e20
 int cWeaponNemesis::PreparePhysics()
 {
-	if (m_unk0x184 < 5) {
+	if (m_state < tWeaponStateInUse) {
 		return StandardPreparePhysics();
 	}
 	// The collision query's result buffer (PS2 pPhysObs, a local static): the first entry is the capacity, the
@@ -482,7 +482,7 @@ int cWeaponNemesis::PreparePhysics()
 // FUNCTION: LEGORACERS2 0x4882e0
 void cWeaponNemesis::Render()
 {
-	if (m_unk0x184 == 5 && m_unk0x188 != tTornadoLaunch) {
+	if (m_state == tWeaponStateInUse && m_unk0x188 != tTornadoLaunch) {
 		Vector pos;
 		if (m_unk0x4594 & 1) {
 			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->GetCurrentMobile();
