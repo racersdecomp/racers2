@@ -74,7 +74,7 @@ static const float k_unk0x5317f8 = 8.0f;
 float cLegoNormalRacer::m_WheelieInvUpTime = 1.0f / cLegoNormalRacer::m_WheelieUpTime;
 
 // FUNCTION: LEGORACERS2 0x4472c0
-cLegoNormalRacer::cLegoNormalRacer(sObjectDesc* p_desc)
+cLegoNormalRacer::cLegoNormalRacer(sInitLegoRacer* p_desc)
 	: cLegoRacer(p_desc), m_unk0x1fc(0), m_unk0x200(0), m_unk0x204(0)
 {
 }

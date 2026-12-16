@@ -101,8 +101,8 @@ enum eHUDWeaponStatus {
 };
 
 // FUNCTION: LEGORACERS2 0x42dfa0
-cHUD::cHUD(sObjectDesc* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_hudState(HUDStateInactive), m_timer(0), m_manager(((sHudDesc*) p_desc)->m_owner),
+cHUD::cHUD(sInitHUD* p_desc)
+	: cObject(tGeneral, p_desc, 0), m_hudState(HUDStateInactive), m_timer(0), m_manager(p_desc->m_owner),
 	  m_pRacer(0), m_pCPObjectInfo(0), m_pCamera(0), pCPArrow(0), m_arrowTimer(0), m_arrowMode(tHUDArrowAtCar), m_arrowCPIndex(0),
 	  m_rageValue(0), m_weaponTimer(0), m_weaponCountDownTimer(0), m_weaponTimerCount(0), m_pSFXPowerSpin(0), m_weaponMode(tHUDWeaponIdle)
 {
@@ -2052,7 +2052,7 @@ void cHUDManager::InitialiseObject()
 	}
 
 	sInitCObject head(cObjectControl(1, 0, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
-	sHudDesc desc(head, this);
+	sInitHUD desc(head, this);
 	if (gpRaceData->m_gameType == tGameTypeSplitScreen) {
 		m_count = 2;
 	}
@@ -2063,8 +2063,8 @@ void cHUDManager::InitialiseObject()
 	for (int i = 0; i < m_count; i++) {
 		char name[0x10];
 		sprintf(name, "HUD %d", i);
-		desc.m_head.m_name = String24(name);
-		cHUD* hud = new cHUD((sObjectDesc*) &desc);
+		desc.m_name = String24(name);
+		cHUD* hud = new cHUD(&desc);
 		pHUDs[i] = hud;
 		hud->InitialiseObject();
 		cObjectControl& flags = pHUDs[i]->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified

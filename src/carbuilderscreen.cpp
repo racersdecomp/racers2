@@ -337,7 +337,7 @@ void cCarBuilderManager::Initialise(cFont* p_font, int p_player)
 		m_unk0x00, *(Vector*) &CarBuilderCarPosition, *(sBrickCell*) &CarBuilderGridSize, *(sBrickCell*) &CarBuilderGridCentre
 	);
 
-	m_object = new cBrickManager((sObjectDesc*) &desc);
+	m_object = new cBrickManager(&desc);
 	m_object->InitialiseObject();
 
 	m_unk0x24 = new cCarDisplay(m_object->m_uniqueBricks);

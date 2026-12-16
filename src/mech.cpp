@@ -66,7 +66,7 @@ cMechBody::cMechBody(sSkeletonDesc* p_desc) : cWalkerSkeleton(*p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x445ef0
-cLegoMechRacer::cLegoMechRacer(sObjectDesc* p_desc) : cLegoRacer(p_desc)
+cLegoMechRacer::cLegoMechRacer(sInitLegoRacer* p_desc) : cLegoRacer(p_desc)
 {
 }
 

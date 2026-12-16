@@ -40,7 +40,7 @@ cBergBody::cBergBody(sSkeletonDesc* p_desc) : cWalkerSkeleton(*p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x43e0e0
-cLegoBergRacer::cLegoBergRacer(sObjectDesc* p_desc) : cLegoRacer(p_desc)
+cLegoBergRacer::cLegoBergRacer(sInitLegoRacer* p_desc) : cLegoRacer(p_desc)
 {
 }
 

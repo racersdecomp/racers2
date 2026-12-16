@@ -238,7 +238,7 @@ public:
 	virtual void SetIgnorePlayerInputs(int p_flag) = 0; // VTable0x7c
 	virtual void HitRacerWithWeapon(int p_a, float p_b, void* p_c) = 0;
 
-	cLegoRacer(sObjectDesc* p_desc);
+	cLegoRacer(sInitLegoRacer* p_desc);
 
 	int ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float p_distance, float p_height); // follow camera
 	void LoadSounds();
@@ -360,7 +360,7 @@ class cAnimMaster; // animmaster.h
 class cLegoMechRacer : public cLegoRacer {
 public:
 	void ModeJumping(float p_time); // empty on PC (mech.cpp; folded into the shared ret 4 at 0x4ef550)
-	cLegoMechRacer(sObjectDesc* p_desc);        // 0x445ef0
+	cLegoMechRacer(sInitLegoRacer* p_desc);        // 0x445ef0
 	virtual void InitialiseObject();                   // 0x445f40
 	virtual int UpdateObject(float p_time);          // VTable0x18: 0x4461e0
 	virtual void ShutDownObject();                   // 0x446180
