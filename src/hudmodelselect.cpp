@@ -113,7 +113,7 @@ void cCarSelect::Begin(int p_id, const sVec2& p_pos, float p_scale, int p_flag, 
 		sVec2 centre = HudMin();
 		centre += HudMax();
 		centre *= 0.5f;
-		SetUpArrowOverlays(*(const sVec2*) &centre, centre.m_x - HudMin().m_x, -1, 1.0f);
+		SetUpArrowOverlays(centre, centre.m_x - HudMin().m_x, -1, 1.0f);
 	}
 
 	FindMenuItemBounds();
@@ -130,10 +130,8 @@ void cCarSelect::AddCar(sBrickCreationWrapper* p_model)
 void cCarSelect::SetCurrCar(int p_index)
 {
 	m_current = p_index;
-	Quaternion rot;
-	(Vector&) rot = Vector(0.0f, 0.0f, 0.0f);
-	rot.m_w = 1.0f;
-	m_view->SetNewCar(m_models[m_current], *(Vector*) &CarSelectPos, rot, 1);
+	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+	m_view->SetNewCar(m_models[m_current], CarSelectPos, rot, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x42b990
@@ -168,10 +166,8 @@ int cCarSelect::Update(int& p_out, const sEdgeControlData& p_input)
 			} while (m_models[cur]->m_count == 0 && cur != start);
 
 			if (m_current != start) {
-				Quaternion rot;
-				(Vector&) rot = Vector(0.0f, 0.0f, 0.0f);
-				rot.m_w = 1.0f;
-				m_view->SetNewCar(m_models[m_current], *(Vector*) &CarSelectPos, rot, 1);
+				Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+				m_view->SetNewCar(m_models[m_current], CarSelectPos, rot, 1);
 				p_out = 3;
 			}
 		}
@@ -200,12 +196,10 @@ void cCarSelect::End()
 // FUNCTION: LEGORACERS2 0x42bb00
 void cCarSelect::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 {
-	float* min = (float*) &p_min;
-	float* max = (float*) &p_max;
 	cMenuItem::SetClipWindow(p_min, p_max);
-	sVec2 size = *(sVec2*) max;
-	size.m_x = size.m_x - min[0];
-	size.m_y = size.m_y - min[1];
+	sVec2 size = p_max;
+	size.m_x = size.m_x - p_min.m_x;
+	size.m_y = size.m_y - p_min.m_y;
 	if (size.m_x > m_size.m_x) {
 		size.m_x = m_size.m_x;
 	}

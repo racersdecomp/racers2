@@ -1,10 +1,17 @@
 #ifndef SUNFLARE_H
 #define SUNFLARE_H
 
+#include "bgra.h"
+#include "vec2.h"
 #include "objectlist.h"
 #include "objectfactory.h"
 
 struct cOverlay;
+
+// The sun's description: the orientation follows the common head, where sObjectDesc has its placement. UNSURE-NAME
+struct sInitSunFlare : public sInitCObject {
+	Quaternion m_rot; // 0x34
+};
 
 // Unit 0x46ebb0 - 0x46f720: cSunFlare, a game object that draws a lens flare (a string of 21 sprites
 // along the line from the sun's screen position through the screen centre, plus a screen glow)
@@ -34,8 +41,8 @@ public:
 	float m_fade;                  // 0x6c
 	int m_texture[4];              // 0x70
 	cOverlay* m_sprite[22];  // 0x80 21 flares and the glow
-	float m_size[21][2];           // 0xd8
-	unsigned int m_color[21];      // 0x180
+	sVec2 m_size[21];              // 0xd8
+	cBGRA m_color[21];             // 0x180
 	int m_visible;                 // 0x1d4 the sun is not hidden
 	int m_time;                    // 0x1d8
 };
