@@ -28,6 +28,22 @@ struct sCharTexturePart {
 
 #include "characterinfo.h"
 
+// The eight part lists, in loader order (UNSURE-NAME: no PS2 enum; index 0 is the loader's default case).
+enum eBodypartList {
+	tListHeads = 0,
+	tListTorsos = 1,
+	tListLegs = 2,
+	tListFaces = 3,
+	tListAlienHeads = 4,
+	tListAlienTorsos = 5,
+	tListRamaHeads = 6,
+	tListRamaTorsos = 7,
+	tListCount = 8
+};
+
+// Which part family a head / torso query addresses (UNSURE-NAME: no PS2 enum; anything else is human).
+enum eBodypartRace { tRaceHuman = 0, tRaceAlien = 1, tRaceRama = 2 };
+
 // Base name of a part file: no directory, no extension (0x44daa0).
 void GetSmallerName(char* p_out, const char* p_path);
 
