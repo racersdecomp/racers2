@@ -319,7 +319,7 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 	scShape* shapeB = &m_b->m_model->m_unk0x04;
 
 	if (m_b->m_unk0x88 & 0x80000000) {
-		if (!ShapeBoxRayIntersect(shapeA, shapeB->m_unk0x0c)) {
+		if (!ShapeBoxRayIntersect(shapeA, shapeB->m_boxes)) {
 			return 0;
 		}
 	}

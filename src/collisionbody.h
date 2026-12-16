@@ -122,7 +122,7 @@ public:
 	void Reset();
 	Vector GetPmin() const; // minimum corner
 	Vector GetPmax() const; // maximum corner
-	void Allocate(int p_a, int p_b, int p_c, int p_d);
+	void Allocate(int p_numSpheres, int p_numBoxes, int p_tree, int p_terrain); // UNSURE-NAME params
 	int Intersect(scShape* p_other);                          // contacts with another model
 	int Intersect(scSphere& p_sphere);                              // contacts with a sphere (in this model's frame)
 	int Intersect(scOBox& p_box);                            // contacts with a box
@@ -131,12 +131,13 @@ public:
 	char* Write(char* p_dst, int& p_size, int p_arg);             // pack (hullpack.cpp)
 	int ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out);           // contacts with a box
 
-	scAABBtree* m_unk0x00;    // 0x00
-	scTerrain* m_unk0x04;    // 0x04
-	scSphere* m_unk0x08;        // 0x08 the spheres (PS2: scShape.cpp constructs scSphere[], op148)
-	scOBox* m_unk0x0c;    // 0x0c
-	int m_unk0x10;              // 0x10 last index of m_unk0x08
-	int m_unk0x14;              // 0x14
+	// UNSURE-NAME (op148: roles from Allocate / Read / the Intersect walks; no PS2 layout for scShape)
+	scAABBtree* m_tree;    // 0x00 the hull (Allocate p_tree)
+	scTerrain* m_terrain;  // 0x04 the terrain hull instance (Allocate p_terrain; scShape(cTerrain2*) builds it)
+	scSphere* m_spheres;   // 0x08 m_numSpheres spheres (PS2: scShape.cpp constructs scSphere[])
+	scOBox* m_boxes;       // 0x0c m_numBoxes boxes
+	int m_numSpheres;      // 0x10
+	int m_numBoxes;        // 0x14
 };
 
 class cCollisionShell;
@@ -301,14 +302,14 @@ public:
 				m_priority = 0;
 			}
 			else {
-				if (m_model->m_unk0x04.m_unk0x04) {
+				if (m_model->m_unk0x04.m_terrain) {
 					m_priority = 100000000;
 				}
-				if (m_model->m_unk0x04.m_unk0x00) {
+				if (m_model->m_unk0x04.m_tree) {
 					m_priority += 100000;
 				}
-				m_priority += m_model->m_unk0x04.m_unk0x10;
-				m_priority += m_model->m_unk0x04.m_unk0x14 * 8;
+				m_priority += m_model->m_unk0x04.m_numSpheres;
+				m_priority += m_model->m_unk0x04.m_numBoxes * 8;
 			}
 		}
 	}

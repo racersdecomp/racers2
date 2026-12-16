@@ -21,26 +21,26 @@ char* cUnk0x4fa8f0::Read(char* p_base)
 // FUNCTION: LEGORACERS2 0x4fa930
 char* scShape::Read(char* p_base)
 {
-	if (m_unk0x00) {
-		m_unk0x00 = (scAABBtree*) p_base;
+	if (m_tree) {
+		m_tree = (scAABBtree*) p_base;
 		p_base += 0x100;
 	}
 
-	if (m_unk0x04) {
-		m_unk0x04 = (scTerrain*) p_base;
+	if (m_terrain) {
+		m_terrain = (scTerrain*) p_base;
 		p_base += 0x14;
 	}
 
-	m_unk0x08 = (scSphere*) (m_unk0x10 ? p_base : 0);
-	char* next = p_base + m_unk0x10 * 0x14;
-	m_unk0x0c = (scOBox*) (m_unk0x14 ? next : 0);
-	char* end = next + m_unk0x14 * 0x3c;
-	if (m_unk0x00) {
-		end = m_unk0x00->Read(end);
+	m_spheres = (scSphere*) (m_numSpheres ? p_base : 0);
+	char* next = p_base + m_numSpheres * 0x14;
+	m_boxes = (scOBox*) (m_numBoxes ? next : 0);
+	char* end = next + m_numBoxes * 0x3c;
+	if (m_tree) {
+		end = m_tree->Read(end);
 	}
 
-	if (m_unk0x04) {
-		end = m_unk0x04->FUN_004fad30(end);
+	if (m_terrain) {
+		end = m_terrain->FUN_004fad30(end);
 	}
 
 	return end;

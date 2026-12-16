@@ -548,11 +548,11 @@ void cCinematicOperator::GetObjectBoundCameraPosition(Vector& p_out, float p_dt)
 void cCinematicOperator::DoFirstPersonView()
 {
 	cAtomPhysics* target = m_entry.m_followTarget;
-	// The first collision box of the car's shell (scShape::m_followRadius boxes): its half length.
+	// The first collision box of the car's shell (scShape::m_boxes): its half length.
 	scShape& shape = target->m_pCollObject->m_model->m_unk0x04; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	float len;
-	if (shape.m_unk0x14 != 0) {
-		len = shape.m_unk0x0c->m_half.m_z;
+	if (shape.m_numBoxes != 0) {
+		len = shape.m_boxes->m_half.m_z;
 	}
 	else {
 		len = 2.0f;
