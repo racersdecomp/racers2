@@ -45,7 +45,6 @@ extern int NumCarsPerWorld[5];
 extern int FirstCarsPerWorld[5];
 extern int NumUnlockableCars; // gameflow.cpp, 0x53ee64
 extern int DefaultNumberOfLapsPerTrack[25]; // gameflow.cpp, 0x53ee68
-#define g_unk0x5538c8 UniqueBrickNamesFile // uniquebricks.cpp
 // 0x5537e8 / 0x553140 are carbuilder.cpp g_uniqueBricksGeneric / UniqueBrickNamesWorldSpecific (read as file names).
 struct sBrickFileList;
 // gTheGameManager.m_pControllers: gamemanager.h.
@@ -62,8 +61,8 @@ extern int pNVRResource;
 // have constructors (sPlayerName 0x40aef0). Defined in gameflow.cpp; no other unit uses it.
 extern unsigned int LoadSaveDataBuffer[0x277c];
 // gTheGameManager.m_pOverlayTextureManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG554488 is a view.
-extern const char* g_unk0x53eecc;
-extern const char* g_unk0x53eed0;
+extern const char* g_savedGamesDir; // UNSURE-NAME (op152): "Saved Games", the save folder
+extern const char* g_saveFileName;  // UNSURE-NAME (op152): "GameSave", the save file in it
 
 // gTheGameManager.m_pStoryManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfProfile is a view.
 
@@ -142,9 +141,6 @@ public:
 };
 cGmMoviePlayer* GetVideoPlayer();
 
-// 0x427e90 / 0x427ea0: cSecondaryManager methods (they ignore this; callers pass the flow object).
-int FUN_0042af30();
-
 
 // Objects the flow object owns.
 // The input set (0x78; 0x48 bytes) is inputstate.h cSecondaryControls.
@@ -196,7 +192,7 @@ typedef cGameManager cGfSaveSystem;
 // gTheGameManager.m_gameState: gamemanager.h.
 // gTheGameManager.m_waiting: gamemanager.h.
 // 10 front end sound files (0x53ed54), then 0x2e car builder model files (0x53ed7c; 0x4270a0).
-extern const char* g_unk0x53ed54[10]; // followed in memory by DefaultCarNames (gamemanager.h): the original indexes past 10
+extern const char* g_frontEndSoundFiles[10]; // UNSURE-NAME (op152): LoadSounds' front-end sound file names // followed in memory by DefaultCarNames (gamemanager.h): the original indexes past 10
 inline cGfSaveSystem* GfSave()
 {
 	return &gTheGameManager;
@@ -256,11 +252,10 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
 	cSecondaryManager(sInitSecondaryManager* p_desc);
-	void CheckGameIsNotRunningStraightOffCDCosThatWouldBeVeryNaughtyAccordingToLego(); // PS2 name (no PC body; return type not attested)
-	void SetMemoryCardSlot(int p_slot); // PS2 name (no PC body; return type not attested)
+	static int CheckGameIsNotRunningStraightOffCDCosThatWouldBeVeryNaughtyAccordingToLego(); // 0x42af30 (op152: PS2 returns 0 = not on CD; the PC exits and returns 1 when the exe runs from a CD drive; called without this)
 	int IsYesNoSubMenuActive();
 	int GetLastYesNoSubMenuResult();
-	int FUN_00428bf0();                // ignores this
+	int GetNumberOfRacersForANormalRace(); // PS2 name (op152: PS2 returns int 6; PC 4/6/8 by detail level and /cars)
 	class cLegoRacer* InformRaceHasFinished(); // ignores this
 	~cSecondaryManager();
 
@@ -278,13 +273,13 @@ public:
 	void StartMenu(eMenuType p_a);
 	void RestartMenu();
 	void StartYesNoSubMenu(const sVec2& p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
-	void FUN_00428540();
+	void CopyDataToSaveToBuffer(); // PS2 name (op152: PS2 body copies sGameData + story data into the save buffer)
 	int CalculateCheckSum(const void* p_data, int p_size); // PS2 signature
 
-	int FUN_004285a0();
-	int FUN_00429400();
+	int CopyLoadedDataFromBuffer(); // PS2 name (op152: PS2 body tests the 0xf00cf00c magic + checksums, returns 0 on failure)
+	int ReadSaveGameFile(); // UNSURE-NAME (op152): reads the save file into the buffer, CopyLoadedDataFromBuffer, SetUpStuffAfterLoadingGameData
 	void SetUpStuffAfterLoadingGameData();
-	int FUN_00429620(const sDisplayMode* p_mode);
+	int SetScreenResolution(const sDisplayMode& p_mode); // PS2 SetScreenResolution(const sScreenResStore&) (dead-stripped on PS2; op152)
 	int GetButtonPressed(int p_mask);
 	int GetCamera3D(cObject*& p_out);
 	void ReturnCamera3D(cObject*& p_out, int p_id);
@@ -294,10 +289,10 @@ public:
 	void ReturnAmbientLight(cAmbientLight*& p_out, int p_unused);
 	int GetDirectionalLight(cDirectionalLight*& p_out);
 	void ReturnDirectionalLight(cDirectionalLight*& p_out, int p_id);
-	void LoadGame();
-	void FUN_004293b0();
+	void SaveGame(); // PS2 SaveGame (op152: PS2 body = save state, SaveStoryData, buffer clear, message box; was misnamed LoadGame)
+	void LoadGame(); // PS2 LoadGame (op152: PS2 body = load state, buffer clear, message box)
 	void CheckMemCardSpace();
-	void SetScreenResolution(int p_value);
+	void SetMemoryCardSlot(int p_slot); // PS2 SetMemoryCardSlot(int) (op152: same one store; PS2 SetScreenResolution is 0x429620)
 	void StartCharacterBuilder(int p_a);
 	void StartCarBuilder(int p_a, int p_b);
 	void SetVideoToPlay(const char* p_name);
@@ -363,7 +358,7 @@ public:
 	int m_memCard1NotPresent;                   // 0x250
 	int m_memCardFull;                   // 0x254
 	cTextString* m_MCWarnString[3];     // 0x258 PS2 (PC lacks PS2's m_MemCardCheckOK / m_MemCardFoundSave before it)
-	sDisplayMode m_unk0x264[0x32];    // 0x264
+	sDisplayMode m_availableScreenResTable[0x32];    // 0x264 PS2 m_AvailableScreenResTable (sScreenResStore[50])
 	int m_numAvailableScreenReses;                   // 0x4bc
 	int m_cdCheckActive;                   // 0x4c0
 	cTextString* m_pCDCheckStrings[2];                // 0x4c4
@@ -371,12 +366,8 @@ public:
 	void* m_pLanguageStringsBuffer;   // 0x4d0
 	void* m_pLanguageStrings[9];      // 0x4d4
 	const wchar_t* GetButtonString(const sLegoControllerMappings& p_mappings, int p_button); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
-public: // PS2-DECL block: PS2 method names; void placeholder where marked PS2-DECL: (UNSURE-SIG)
-	void CopyDataToSaveToBuffer(); // PS2-DECL: cSecondaryManager::CopyDataToSaveToBuffer(); PC does the same job in FUN_00428540 (no separate PC body; return type not in the MW mangling, void kept - UNVERIFIED)
-	void CopyLoadedDataFromBuffer(); // PS2-DECL: cSecondaryManager::CopyLoadedDataFromBuffer(); PC counterpart is FUN_004285a0 (returns int on PC: the load validity check; this PS2 declaration has no PC body)
-	int GetNumberOfRacersForANormalRace(); // PS2-DECL: cSecondaryManager::GetNumberOfRacersForANormalRace(); PC counterpart is FUN_00428bf0 (int, 4/6/8 by detail level and /cars); no PC body under this name
-	void SaveGame(); // PS2-DECL: cSecondaryManager::SaveGame(): absent from PC function list (PS2 only; no PC body, return type unknown)
-	void BeginLoadGame(); // PS2-DECL: cSecondaryManager::BeginLoadGame(): PS2 maps it to 0x427470 (a stub-sized empty PC function, no named PC body)
+public: // PS2 method with no PC body (op152)
+	void BeginLoadGame(); // PS2 map name only (dead-stripped): absent from PS2 function list and from the PC; return type unknown, void kept
 };
 
 // cCarDisplay's default constructor takes the unique-brick table at 0x74 of this object.

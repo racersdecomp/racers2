@@ -9,7 +9,7 @@ display.cpp	desc	n/a	sDisplayOptions is a registry-options struct, not an init d
 carbuilderscreen.cpp	enum	*	remaining hits are bit flags / sound ids / counts after m_state + menu rows were named (card item 3)	son120
 carbuilderscreen.cpp	desc	done	sCarBuilderItemDesc replaced by sItemDesc	son120
 gameflow.cpp	enum	2140-2164	LANID switch (value & 0x3ff): Windows language ids, not states (card item 3)	son122
-gameflow.cpp	desc	open	note only (card Left)	son122
+gameflow.cpp	desc	done	cSecondaryManager takes sInitSecondaryManager : sInitCObject (PS2 ctor param, initdesc_hierarchy_1215 row 0x426f20); the camera/light/bricks desc casts at construction sites belong to those classes D-blocks (sGmCameraDesc = sCameraDesc twin, sInitAmbientLight vs sObjectDesc*)	op152
 eventlist.cpp	desc	open	note only: sDesc0x4xxxxx placeholders cast to sEventDesc (fitted views)	son119
 worldrain.cpp	enum	*	no state labels: flags, a sound index, a numeric detail scale (card item 3)	op133
 worldrain.cpp	desc	done	sInitRain : sInitCObject (D5); manager downcast stays with the D-lane	op133
@@ -142,6 +142,10 @@ camerarig.cpp	enum	(p_slot|m_slot|m_toggle) == [01]	slot / toggle 0-1 flags, not
 camerarig.cpp	desc	open	note only: sRigCameraDesc is a fitted copy of sSplineSkeletonDesc, cast at the ctor call	son172
 aitrack.cpp	enum	*8	layer 0xfc = all layers, last quad index 7, step count 9 = not found, recursion depth 5: no states (card item 3)	son173
 aitrack.cpp	desc	open	sAISectionDesc/sAISupervisorDesc/sAIQuadDesc repeat the sInitCObject head instead of deriving (card item 6)	son173
+gameflow.cpp	enum	m_trackID (==|!=) 5	m_trackID is the 1-based track number in a world; 5 = the boss track is its only value with a role (one meaningful enumerator: stays a number per plan_1216 decision; also carai/gameprogress/racemanager/startlights)	op152
+gameflow.cpp	enum	1262-1273	ChooseAIPlayers switch on m_trackID 2/3/4 (adventure track number -> NPC index): pure track-index labels	op152
+gameflow.cpp	enum	m_magicNumber	save image magic constant 0xf00cf00c (PS2 CopyLoadedDataFromBuffer tests the same), not a state	op152
+gameflow.cpp	enum	model == -2	g_textBoxSpeakers model sentinel: -2 = no fixed model, pick a generic one (i % count + base); not a state	op152
 menuunk530460.cpp	desc	n/a	no init desc in the file (sTextStringProps / sOverlayProps locals only)	son176
 uniquebrickmodels.cpp	enum	*6	case 3/2 on p_rot in three rotation switches: quarter-turn counts, not states	son175
 uniquebrickmodels.cpp	desc	n/a	no desc struct of its own (sInitLegoUniqueBlocks lives in uniquebricks.h)	son175

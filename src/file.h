@@ -6,6 +6,11 @@
 // cFile access modes. PS2 names the type (FileAccessType); the enumerator names are ours.
 enum FileAccessType { tFileRead = 0, tFileWrite = 1, tFileAll = 2, tFileAppend = 3 }; // count: PS2 OpenFile dispatches exactly 0..3 to Reading/Writing/All/Appending
 
+// Values of cFile::UserFunc_GetFileSysMode() (UNSURE-NAME, op152; the PC callback 0x49ada0 always returns 3): from 2 up
+// the compressed data archive is read through the chunk cache (0x4a4820); 3 = the shipped CD build, which writes no
+// error log (0x4ab310) and runs the boot CD check (0x42ac90). Modes 0 and 1 are never tested.
+enum eFileSysMode { tFileSysModeCompressed = 2, tFileSysModeCD = 3 };
+
 // File handle (0x18 bytes). The methods at 0x4a21b0 - 0x4a2300 route through cFileCat (so a file
 // can live inside GAMEDATA.DAT); the raw methods at 0x4a4570 - 0x4a4b80 talk to Win32 directly.
 // SIZE 0x18

@@ -1249,8 +1249,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			if (count > 1) {
 				int modeIndex;
 				for (modeIndex = 0; modeIndex < count; modeIndex++) {
-					sprintf(s_modeNames[modeIndex].m_name, "%d x %d x %d", flow->m_unk0x264[modeIndex].m_width,
-						flow->m_unk0x264[modeIndex].m_height, flow->m_unk0x264[modeIndex].m_bpp);
+					sprintf(s_modeNames[modeIndex].m_name, "%d x %d x %d", flow->m_availableScreenResTable[modeIndex].m_width,
+						flow->m_availableScreenResTable[modeIndex].m_height, flow->m_availableScreenResTable[modeIndex].m_bpp);
 				}
 				int found;
 				sDisplayMode cur;
@@ -1258,7 +1258,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				cur.m_height = gpDisplayChars->m_height;
 				cur.m_bpp = gpDisplayChars->m_bpp;
 				for (modeIndex = 0; modeIndex < count; modeIndex++) {
-					sDisplayMode* entry = &flow->m_unk0x264[modeIndex];
+					sDisplayMode* entry = &flow->m_availableScreenResTable[modeIndex];
 					if (entry->m_width >= cur.m_width) {
 						if (entry->m_width != cur.m_width) {
 							break;
@@ -2426,7 +2426,7 @@ int cMenuManager::SelectMenuItem()
 		switch (item) {
 		case 0:
 		case 1:
-			gTheGameManager.m_pSecondaryManager->SetScreenResolution(item + 1);
+			gTheGameManager.m_pSecondaryManager->SetMemoryCardSlot(item + 1);
 			PushMenu(tMenuLoadSaveYesNo, tMenuControlSameAsParent, 0);
 			break;
 		case 5:
@@ -3176,9 +3176,9 @@ int cMenuManager::SelectMenuItem()
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
 				if (m_loadSaveState != tMenuLoadSaveLoadingOptions && m_loadSaveState != tMenuLoadSaveLoadingAdventure) {
-					gTheGameManager.m_pSecondaryManager->LoadGame();
+					gTheGameManager.m_pSecondaryManager->SaveGame();
 				} else {
-					gTheGameManager.m_pSecondaryManager->FUN_004293b0();
+					gTheGameManager.m_pSecondaryManager->LoadGame();
 				}
 			} else {
 				PopMenu(1, 1);
@@ -3191,7 +3191,7 @@ int cMenuManager::SelectMenuItem()
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
 				m_loadSaveState = tMenuLoadSaveLoadingOptions;
-				gTheGameManager.m_pSecondaryManager->FUN_004293b0();
+				gTheGameManager.m_pSecondaryManager->LoadGame();
 			} else {
 				StartNewRootMenu(tMenuMainMenu);
 			}
@@ -3266,7 +3266,7 @@ int cMenuManager::SelectMenuItem()
 		if (item == 0) {
 			if (GetYesNoValue(0) != 0) {
 				m_loadSaveState = tMenuLoadSaveSavingAdventure;
-				gTheGameManager.m_pSecondaryManager->LoadGame();
+				gTheGameManager.m_pSecondaryManager->SaveGame();
 			} else {
 				FinishMenu(1);
 				m_menuReturnVal = tMenuReturnAdventure;
@@ -3385,13 +3385,13 @@ void cMenuManager::SaveMenuData()
 		int count = gTheGameManager.m_pSecondaryManager->m_numAvailableScreenReses;
 		if (count > 1) {
 			int index = FloatToInt(GetSliderValue(3) * (count - 1));
-			sDisplayMode* entry = &gTheGameManager.m_pSecondaryManager->m_unk0x264[index];
+			sDisplayMode* entry = &gTheGameManager.m_pSecondaryManager->m_availableScreenResTable[index];
 			sDisplayMode cur;
 			cur.m_width = gpDisplayChars->m_width;
 			cur.m_height = gpDisplayChars->m_height;
 			cur.m_bpp = gpDisplayChars->m_bpp;
 			if (entry->m_width != cur.m_width || entry->m_height != cur.m_height || entry->m_bpp != cur.m_bpp) {
-				if (gTheGameManager.m_pSecondaryManager->FUN_00429620(entry) != 0) {
+				if (gTheGameManager.m_pSecondaryManager->SetScreenResolution(*entry) != 0) {
 					changed = 1;
 				}
 			}

@@ -61,7 +61,7 @@ inline void ThatsItManGameOverManGameOver() { gTheGameManager.m_pNetControl->Tha
 // Secondaries.cpp .data (PS2 map + PC layout: the block follows Menu.cpp's strings and precedes this unit's
 // initialiser strings; gtu1): first in this unit's .data, so defined before every function here.
 // GLOBAL: LEGORACERS2 0x53ed54
-const char* g_unk0x53ed54[10] = {
+const char* g_frontEndSoundFiles[10] = {
 	"Game Data\\sounds\\front end\\Select.vag",
 	"Game Data\\sounds\\front end\\Cancel.vag",
 	"Game Data\\sounds\\front end\\Invalid.vag",
@@ -146,10 +146,10 @@ int NumUnlockableCars = 2;
 int DefaultNumberOfLapsPerTrack[25] = { 2, 3, 3, 3, 0, 2, 3, 3, 3, 2, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 3, 4, 3 };
 
 // GLOBAL: LEGORACERS2 0x53eecc
-const char* g_unk0x53eecc = "Saved Games";
+const char* g_savedGamesDir = "Saved Games";
 
 // GLOBAL: LEGORACERS2 0x53eed0
-const char* g_unk0x53eed0 = "GameSave";
+const char* g_saveFileName = "GameSave";
 
 // The names of the front end sounds (0x561a40 - 0x561b2f): "SecSoundSelect" ...
 // GLOBAL: LEGORACERS2 0x561a40
@@ -251,7 +251,7 @@ void cSecondaryManager::InitialiseObject()
 
 	for (int i = 0; i < 0x2e; i++) {
 		m_pCarCreationData[i] = (sBrickCreationWrapper*) cMemorySystem::GetMemorySys()->GetMemory(sizeof(sBrickCreationWrapper), "Secondaries CCD Store");
-		cBrickManager::LoadInCarCreationData(sFileName(g_unk0x53ed54[i + 10]), m_pCarCreationData[i]);
+		cBrickManager::LoadInCarCreationData(sFileName(g_frontEndSoundFiles[i + 10]), m_pCarCreationData[i]);
 	}
 
 	m_pCharacterBuilder = new cCharacterBuilderManager;
@@ -271,7 +271,7 @@ void cSecondaryManager::InitialiseObject()
 
 	m_pCheatDetector = new cGfMenuE;
 	m_pCheatDetector->Initialise();
-	FUN_00429400();
+	ReadSaveGameFile();
 }
 
 // FUNCTION: LEGORACERS2 0x427480
@@ -390,7 +390,7 @@ void cSecondaryManager::LoadSounds(int p_loadAll)
 			m_pSounds[i] = 0;
 		}
 		else {
-			sFileName file(g_unk0x53ed54[i]);
+			sFileName file(g_frontEndSoundFiles[i]);
 			sInitSoundEffect desc(g_secSounds[i], file, m_name, 0);
 			desc.m_unk0x114 = 1;
 			sound->SfxAddSound(&desc, this, 0);
@@ -476,7 +476,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 		}
 		else {
 			StartFrontEnd(-1);
-			if (gTheGameManager.m_pNetControl->m_mode != 3) {
+			if (gTheGameManager.m_pNetControl->m_mode != eNetControlModeNone) {
 				RestartMenu();
 			}
 			else {
@@ -534,7 +534,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 	case tSSCarBuilder: {
 		cGfScreen6c* screen = m_pCarBuilder;
 		int answer = screen->Update(p_time, m_pControls);
-		if (answer == 1) {
+		if (answer == CBRes_Finished) {
 			m_pCarBuilder->End();
 			if (gpRaceData->m_adventureMode) {
 				cGfMenuF* menu = gTheGameManager.m_pMenuManager;
@@ -558,7 +558,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 				RestartMenu();
 			}
 		}
-		else if (answer == 2) {
+		else if (answer == CBRes_Back) {
 			m_pCarBuilder->End();
 			if (gpRaceData->m_adventureMode) {
 				StartCharacterBuilder(~gTheGameManager.m_pMenuManager->m_activePlayers & 1);
@@ -697,7 +697,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 			gPauseMode.UnpauseGame(0);
 		}
 
-		if (gTheGameManager.m_pNetControl->m_mode != 3) {
+		if (gTheGameManager.m_pNetControl->m_mode != eNetControlModeNone) {
 			IQuiteEnjoyedThatSoLetsDoItAgain();
 		}
 		else if (gpRaceData->m_raceType == tRaceTypeBattle) {
@@ -726,7 +726,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 			}
 		}
 		else if (gpRaceData->m_raceType == tRaceTypeLeague) {
-			if (gTheGameManager.m_pNetControl->m_mode != 3) {
+			if (gTheGameManager.m_pNetControl->m_mode != eNetControlModeNone) {
 				LetsGoNextRaceDriverTypePeople();
 			}
 			else {
@@ -771,7 +771,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		}
 
 		eGameStateType mode = gTheGameManager.m_gameState;
-		if (gTheGameManager.m_pNetControl->m_mode != 3) {
+		if (gTheGameManager.m_pNetControl->m_mode != eNetControlModeNone) {
 			ThatsItManGameOverManGameOver();
 		}
 		else if (mode == tGSBattle) {
@@ -857,19 +857,19 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 	case tSecLSBegin: {
 		int message;
 		if (m_secState == tSSLoad) {
-			m_loadSaveSuccess = FUN_00429400();
+			m_loadSaveSuccess = ReadSaveGameFile();
 			m_loadSaveState = tSecLSFinish;
 			message = m_loadSaveSuccess ? 0x115 : 0x116;
 		}
 		else {
-			FUN_00428540();
+			CopyDataToSaveToBuffer();
 			sFileName path;
 			GfSave()->FUN_0040a7d0(path.m_name, 0);
 			strcat(path.m_name, "\\");
-			strcat(path.m_name, g_unk0x53eecc);
+			strcat(path.m_name, g_savedGamesDir);
 			CreateDirectoryA(path.m_name, 0);
 			strcat(path.m_name, "\\");
-			strcat(path.m_name, g_unk0x53eed0);
+			strcat(path.m_name, g_saveFileName);
 			cFile file(path.m_name, tFileWrite, 0);
 			m_loadSaveSuccess = file.Write(&LoadSaveDataBuffer, 0x9df0);
 			file.CloseFile();
@@ -891,7 +891,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 // The save image is read through sGameData / sSaveData views (PS2 CopyDataToSaveToBuffer / CopyLoadedDataFromBuffer
 // assign those types). UNSURE-FORM: view pointers as locals here vs a cast at each use is not evidenced (G10 count).
 // FUNCTION: LEGORACERS2 0x428540
-void cSecondaryManager::FUN_00428540()
+void cSecondaryManager::CopyDataToSaveToBuffer()
 {
 	sGameData* gameData = (sGameData*) LoadSaveDataBuffer;
 	sSaveData* storyData = (sSaveData*) (gameData + 1);
@@ -902,7 +902,7 @@ void cSecondaryManager::FUN_00428540()
 }
 
 // FUNCTION: LEGORACERS2 0x4285a0
-int cSecondaryManager::FUN_004285a0()
+int cSecondaryManager::CopyLoadedDataFromBuffer()
 {
 	sGameData* gameData = (sGameData*) LoadSaveDataBuffer;
 	sSaveData* storyData = (sSaveData*) (gameData + 1);
@@ -966,7 +966,7 @@ void cSecondaryManager::SetRaceData()
 			break;
 		case tRaceTypeAdventureRace:
 			if (gpRaceData->m_worldID != tWorldSandyBay && gpRaceData->m_trackID != 5) {
-				gpRaceData->m_numberOfRacers = FUN_00428bf0();
+				gpRaceData->m_numberOfRacers = GetNumberOfRacersForANormalRace();
 				humans = 1;
 				break;
 			}
@@ -981,7 +981,7 @@ void cSecondaryManager::SetRaceData()
 			break;
 		default:
 			if (gpRaceData->m_gameType != tGameTypeNetwork) {
-				gpRaceData->m_numberOfRacers = FUN_00428bf0();
+				gpRaceData->m_numberOfRacers = GetNumberOfRacersForANormalRace();
 			}
 
 			humans = 1;
@@ -1029,7 +1029,7 @@ void cSecondaryManager::SetRaceData()
 	if (gpRaceData->m_gameType != tGameTypeNetwork) {
 		for (i = 0; i < humans; i++) {
 			gpRaceData->m_racerData[i].m_controlType = tRacerControlHuman;
-			gpRaceData->m_racerData[i].m_racerType = 1;
+			gpRaceData->m_racerData[i].m_racerType = tRacerTypeNormal;
 			gpRaceData->m_racerData[i].m_ghostMode = 0;
 			if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
 				gpRaceData->m_racerData[i].m_ghostMode = 9;
@@ -1048,23 +1048,23 @@ void cSecondaryManager::SetRaceData()
 
 			switch (gpRaceData->m_raceType) {
 			case tRaceTypeBonusGame:
-				gpRaceData->m_racerData[i].m_racerType = 3;
+				gpRaceData->m_racerData[i].m_racerType = tRacerTypeBonusGame;
 				break;
 			case tRaceTypeAdventureRace: {
-				int kind = 1;
+				int kind = tRacerTypeNormal;
 				if (gpRaceData->m_trackID == 5) {
 					switch (gpRaceData->m_worldID) {
 					case tWorldArctic:
-						kind = 4;
+						kind = tRacerTypeArcticBoss;
 						break;
 					case tWorldDino:
-						kind = 5;
+						kind = tRacerTypeDinoBoss;
 						break;
 					case tWorldMars:
-						kind = 2;
+						kind = tRacerTypeMarsBoss;
 						break;
 					case tWorldXalax:
-						kind = 6;
+						kind = tRacerTypeXalaxBoss;
 						break;
 					}
 				}
@@ -1072,7 +1072,7 @@ void cSecondaryManager::SetRaceData()
 				break;
 			}
 			default:
-				gpRaceData->m_racerData[i].m_racerType = 1;
+				gpRaceData->m_racerData[i].m_racerType = tRacerTypeNormal;
 			}
 		}
 	}
@@ -1133,12 +1133,12 @@ void cSecondaryManager::SetRaceData()
 		}
 		else {
 			switch (player->m_racerType) {
-			case 5:
+			case tRacerTypeDinoBoss:
 				player->m_wheelUpgrade = 1.0f;
 				player->m_shieldUpgrade = 0.0f;
 				player->m_engineUpgrade = 0.1f;
 				break;
-			case 6:
+			case tRacerTypeXalaxBoss:
 				player->m_wheelUpgrade = 1.0f;
 				player->m_shieldUpgrade = 0.5f;
 				player->m_engineUpgrade = 0.6f;
@@ -1152,7 +1152,7 @@ void cSecondaryManager::SetRaceData()
 	}
 
 	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-		if (gpRaceData->m_racerData[i].m_racerType == 2 && gpRaceData->m_racerData[i].m_controlType != tRacerControlHuman) {
+		if (gpRaceData->m_racerData[i].m_racerType == tRacerTypeMarsBoss && gpRaceData->m_racerData[i].m_controlType != tRacerControlHuman) {
 			gpRaceData->m_racerData[i].m_startGridPos = 6;
 		}
 		else {
@@ -1162,7 +1162,7 @@ void cSecondaryManager::SetRaceData()
 }
 
 // FUNCTION: LEGORACERS2 0x428bf0
-int cSecondaryManager::FUN_00428bf0()
+int cSecondaryManager::GetNumberOfRacersForANormalRace()
 {
 	int result = 8;
 	if (gpGameData->m_detailLevel <= 2) {
@@ -1454,7 +1454,7 @@ void cSecondaryManager::ReturnDirectionalLight(cDirectionalLight*& p_out, int p_
 }
 
 // FUNCTION: LEGORACERS2 0x429370
-void cSecondaryManager::LoadGame()
+void cSecondaryManager::SaveGame()
 {
 	m_secState = tSSSave;
 	m_loadSaveState = tSecLSBegin;
@@ -1468,7 +1468,7 @@ void cSecondaryManager::LoadGame()
 }
 
 // FUNCTION: LEGORACERS2 0x4293b0
-void cSecondaryManager::FUN_004293b0()
+void cSecondaryManager::LoadGame()
 {
 	m_secState = tSSLoad;
 	m_loadSaveState = tSecLSBegin;
@@ -1486,13 +1486,13 @@ void cSecondaryManager::CheckMemCardSpace()
 }
 
 // FUNCTION: LEGORACERS2 0x4293f0
-void cSecondaryManager::SetScreenResolution(int p_value)
+void cSecondaryManager::SetMemoryCardSlot(int p_slot)
 {
-	m_memoryCardSlot = p_value;
+	m_memoryCardSlot = p_slot;
 }
 
 // FUNCTION: LEGORACERS2 0x429400
-int cSecondaryManager::FUN_00429400()
+int cSecondaryManager::ReadSaveGameFile()
 {
 	int result = 0;
 	cFileCat::GetFileCat()->FUN_004a2d80(1, 1);
@@ -1500,9 +1500,9 @@ int cSecondaryManager::FUN_00429400()
 	sFileName path;
 	GfSave()->FUN_0040a7d0(path.m_name, 0);
 	strcat(path.m_name, "\\");
-	strcat(path.m_name, g_unk0x53eecc);
+	strcat(path.m_name, g_savedGamesDir);
 	strcat(path.m_name, "\\");
-	strcat(path.m_name, g_unk0x53eed0);
+	strcat(path.m_name, g_saveFileName);
 	if (cFile::FileExists(path.m_name)) {
 		cFile file(path.m_name, tFileRead, 0);
 		int size = file.Size();
@@ -1510,7 +1510,7 @@ int cSecondaryManager::FUN_00429400()
 			result = file.Read(&LoadSaveDataBuffer, size, 1);
 			file.CloseFile();
 			if (result) {
-				result = FUN_004285a0();
+				result = CopyLoadedDataFromBuffer();
 			}
 		}
 	}
@@ -1543,7 +1543,7 @@ void cSecondaryManager::SetUpStuffAfterLoadingGameData()
 }
 
 // FUNCTION: LEGORACERS2 0x429620
-int cSecondaryManager::FUN_00429620(const sDisplayMode* p_mode)
+int cSecondaryManager::SetScreenResolution(const sDisplayMode& p_mode)
 {
 	if (gpDisplayChars->m_fullscreen == 0) {
 		return 0;
@@ -1566,7 +1566,7 @@ int cSecondaryManager::FUN_00429620(const sDisplayMode* p_mode)
 	old.m_height = mode.m_height;
 	old.m_bpp = mode.m_bpp;
 	display = gpRenderer;
-	int ok = display->SetScreenResolution(p_mode->m_width, p_mode->m_height, p_mode->m_bpp, 0);
+	int ok = display->SetScreenResolution(p_mode.m_width, p_mode.m_height, p_mode.m_bpp, 0);
 	// The exit path shares the final `return ok` (L15 tail duplication copies it back): an early `return`
 	// there lets c2 fold ok to 0 (`xor eax,eax`) and merge it with the first exit, which kills the late pushes.
 	if (ok == 0 && gpRenderer->SetScreenResolution(old.m_width, old.m_height, old.m_bpp, 0) == 0) {
@@ -1574,7 +1574,7 @@ int cSecondaryManager::FUN_00429620(const sDisplayMode* p_mode)
 	} else {
 		ResetCameraViewport();
 		if (ok) {
-			mode = *p_mode;
+			mode = p_mode;
 			cApplication::GetApp()->SetDisplayMode(&mode, 0);
 		}
 	}
@@ -2032,14 +2032,14 @@ void cSecondaryManager::FindAndStoreAvailableScreenReses()
 			(mode.m_width == 0x400 && mode.m_height == 0x300) ||
 			(!slow && ((mode.m_width == 0x500 && mode.m_height == 0x400) || (mode.m_width == 0x640 && mode.m_height == 0x4b0)))) {
 			int after = 1;
-			if (m_numAvailableScreenReses >= 0x32 && m_unk0x264[0].m_width < 0x280) {
+			if (m_numAvailableScreenReses >= 0x32 && m_availableScreenResTable[0].m_width < 0x280) {
 				after = 0;
 			}
 
 			int found = 0;
 			int j;
 			for (j = 0; j < m_numAvailableScreenReses; j++) {
-				sDisplayMode* entry = &m_unk0x264[j];
+				sDisplayMode* entry = &m_availableScreenResTable[j];
 				if (mode.m_width == entry->m_width && mode.m_height == entry->m_height && mode.m_bpp == entry->m_bpp) {
 					found = 1;
 					break;
@@ -2072,12 +2072,12 @@ void cSecondaryManager::FindAndStoreAvailableScreenReses()
 					}
 
 					moves = n - j;
-					dst = &m_unk0x264[n];
+					dst = &m_availableScreenResTable[n];
 					src = dst - 1;
 					step = -1;
 				}
 				else {
-					dst = &m_unk0x264[0];
+					dst = &m_availableScreenResTable[0];
 					src = dst + 1;
 					moves = j;
 					step = 1;
@@ -2089,7 +2089,7 @@ void cSecondaryManager::FindAndStoreAvailableScreenReses()
 					src += step;
 				}
 
-				m_unk0x264[j] = mode;
+				m_availableScreenResTable[j] = mode;
 				if (++m_numAvailableScreenReses > 0x32) {
 					m_numAvailableScreenReses = 0x32;
 				}
@@ -2174,7 +2174,7 @@ void cSecondaryManager::FindKeyboardLayoutType()
 // FUNCTION: LEGORACERS2 0x42ac90
 int cSecondaryManager::DoCDCheck(int p_a)
 {
-	if (cFile::UserFunc_GetFileSysMode() != 3) {
+	if (cFile::UserFunc_GetFileSysMode() != tFileSysModeCD) {
 		return 1;
 	}
 
@@ -2241,7 +2241,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x42af30
-int FUN_0042af30()
+int cSecondaryManager::CheckGameIsNotRunningStraightOffCDCosThatWouldBeVeryNaughtyAccordingToLego()
 {
 	if (GetDriveTypeA(0) == DRIVE_CDROM) {
 		cSecondaryManager::RequestExitGame();

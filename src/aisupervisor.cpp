@@ -109,16 +109,16 @@ cLegoRacer* cLegoRacer::CreateARacer(int p_player)
 	desc->m_engineUpgrade = slot->m_engineUpgrade;
 	cLegoRacer* object;
 	switch (desc->m_racerType) {
-	case 1:
-	case 3:
-	case 5:
-	case 6:
+	case tRacerTypeNormal:
+	case tRacerTypeBonusGame:
+	case tRacerTypeDinoBoss:
+	case tRacerTypeXalaxBoss:
 		object = new cAIObject0x4472c0(desc);
 		break;
-	case 2:
+	case tRacerTypeMarsBoss:
 		object = new cLegoMechRacer(desc);
 		break;
-	case 4:
+	case tRacerTypeArcticBoss:
 		object = new cLegoBergRacer(desc);
 		break;
 	default:
@@ -255,7 +255,7 @@ void cLegoRacer::InitialiseObject()
 		}
 		cRaceStartPos* start = (cRaceStartPos*) cObject::GetcObject(String24(name), 1, 0);
 		Vector position = start->m_pos;
-		if (m_unk0x64 == 2) {
+		if (m_unk0x64 == tRacerTypeMarsBoss) {
 			position.m_y = position.m_y + 10.0f;
 		}
 		SetPosition(position, 1);
@@ -1211,7 +1211,7 @@ void cLegoRacer::UpdateShield()
 void cLegoRacer::TriggerShield(float p_unused)
 {
 	if (m_unk0x1b4 != -1 && gpRaceData->m_adventureMode != 0) {
-		if (m_unk0x64 != 2) {
+		if (m_unk0x64 != tRacerTypeMarsBoss) {
 			cStoryManager* save = gTheGameManager.m_pStoryManager;
 			if (save->m_medals.HasCarUpgrade(tCarUpgradeShield) == 0) {
 				return;
@@ -1236,7 +1236,7 @@ void cLegoRacer::TriggerShield(float p_unused)
 int cLegoRacer::CanHaveShield()
 {
 	if (gpRaceData->m_adventureMode != 0) {
-		if (m_unk0x64 == 2) {
+		if (m_unk0x64 == tRacerTypeMarsBoss) {
 			return 1;
 		}
 		if (m_unk0x78 > 0.0f) {
@@ -1249,7 +1249,8 @@ int cLegoRacer::CanHaveShield()
 // FUNCTION: LEGORACERS2 0x44b0a0
 int cLegoRacer::IsStealthy()
 {
-	cLegoWeapon* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(this);
+	cWeaponsManager* weapons = FUN_inline_AIEvents();
+	cLegoWeapon* entity = weapons->DoesRacerHaveAWeapon(this);
 	if (entity == 0) {
 		return 0;
 	}

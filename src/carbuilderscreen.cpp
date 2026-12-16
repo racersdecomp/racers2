@@ -579,7 +579,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	if (mouse) {
 		mouse->SetCursorActive(0);
 	}
-	int result = 0;
+	int result = CBRes_None;
 	int sound = -1;
 	int active = m_menuB.Update(p_time);
 
@@ -594,7 +594,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		m_unk0x18 = p_time + m_unk0x18;
 		if (m_unk0x18 <= g_unk0x532928 && !(input.m_pressed & 1)) {
 			if ((input.m_pressed & 0x202) && m_unk0x14 != 0) {
-				result = 2;
+				result = CBRes_Back;
 			}
 			break;
 		}
@@ -793,7 +793,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				sound = 2;
 				if (sel.m_row == 0) {
 					if (m_unk0x14 != 0) {
-						result = 2;
+						result = CBRes_Back;
 					}
 				}
 				else {
@@ -899,7 +899,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		else {
 			m_unk0x18 = p_time + m_unk0x18;
 			if (m_unk0x18 > g_unk0x53292c || (input.m_pressed & 1)) {
-				result = 1;
+				result = CBRes_Finished;
 			}
 		}
 		break;

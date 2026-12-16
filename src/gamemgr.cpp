@@ -157,7 +157,7 @@ struct sGmBodyDesc {
 void cGameManager::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		m_initialisedOK = FUN_0042af30() == 0;
+		m_initialisedOK = cSecondaryManager::CheckGameIsNotRunningStraightOffCDCosThatWouldBeVeryNaughtyAccordingToLego() == 0;
 		if (m_initialisedOK == 0) {
 			return;
 		}
