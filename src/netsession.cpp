@@ -137,7 +137,7 @@ void cNetwork::FUN_004b1530(int p_value)
 // Allocates the tables, creates the DirectPlay peer and lobby objects and enumerates the service
 // providers.
 // FUNCTION: LEGORACERS2 0x4b1550
-int cNetwork::FUN_004b1550(sNetInit* p_init, void* p_callback)
+int cNetwork::FUN_004b1550(sNetInit* p_init, void(__cdecl* p_callback)(int*, int, int))
 {
 	DPNHANDLE connection = 0;
 	cMemorySystem* memManager;
@@ -155,9 +155,9 @@ int cNetwork::FUN_004b1550(sNetInit* p_init, void* p_callback)
 	m_devices = (sNetDevice*) memManager->GetMemory(m_maxDevices * sizeof(sNetDevice), "Network devices");
 	memManager = cMemorySystem::GetMemorySys();
 	m_providers = (sNetProvider*) memManager->GetMemory(m_maxProviders * sizeof(sNetProvider), "Network service providers");
-	m_pool.FUN_004f3820(p_init->m_poolA, p_init->m_poolB, p_init->m_poolC);
-	m_queue.FUN_004f3e70(p_init->m_queueSize);
-	m_sends.FUN_004f3b40(p_init->m_sendEntries);
+	m_pool.Initialise(p_init->m_poolA, p_init->m_poolB, p_init->m_poolC);
+	m_queue.Initialise(p_init->m_queueSize);
+	m_sends.Initialise(p_init->m_sendEntries);
 
 	if (CoCreateInstance(CLSID_DirectPlay8Peer, NULL, CLSCTX_INPROC_SERVER, IID_IDirectPlay8Peer, (LPVOID*) &m_peer) != 0) {
 		return 0;
@@ -166,15 +166,15 @@ int cNetwork::FUN_004b1550(sNetInit* p_init, void* p_callback)
 						 IID_IDirectPlay8LobbiedApplication, (LPVOID*) &m_lobby) != 0) {
 		return 0;
 	}
-	if (m_peer->Initialize(NULL, FUN_004f2fd0, 0) != 0) {
+	if (m_peer->Initialize(NULL, NetMessageHandler, 0) != 0) {
 		return 0;
 	}
-	if (m_lobby->Initialize(NULL, FUN_004f2ff0, &connection, 0) != 0) {
+	if (m_lobby->Initialize(NULL, NetLobbyMessageHandler, &connection, 0) != 0) {
 		return 0;
 	}
 
 	m_lobbied = connection != 0;
-	m_handles.FUN_004f4870();
+	m_handles.Clear();
 	m_waitPlayer = 0;
 	return FUN_004b19f0();
 }
@@ -191,9 +191,9 @@ void cNetwork::FUN_004b1700()
 	}
 
 	if (m_peer != 0) {
-		m_queue.FUN_004f3eb0();
-		m_sends.FUN_004f3ba0(m_peer);
-		m_pool.FUN_004f3930();
+		m_queue.Shutdown();
+		m_sends.Shutdown(m_peer);
+		m_pool.Shutdown();
 		FUN_004b2340();
 		if (m_addrB != 0) {
 			m_addrB->Release();
@@ -596,7 +596,7 @@ int cNetwork::FUN_004b2370()
 	if (m_peer->Close(0) != 0) {
 		return 0;
 	}
-	if (m_peer->Initialize(NULL, FUN_004f2fd0, 0) != 0) {
+	if (m_peer->Initialize(NULL, NetMessageHandler, 0) != 0) {
 		return 0;
 	}
 	m_gameFlag = 0;
@@ -609,7 +609,7 @@ int cNetwork::FUN_004b23e0()
 	if (m_peer->Close(0) != 0) {
 		return 0;
 	}
-	return m_peer->Initialize(NULL, FUN_004f2fd0, 0) == 0;
+	return m_peer->Initialize(NULL, NetMessageHandler, 0) == 0;
 }
 
 // Service routine, called every frame: handles the queued DirectPlay messages and sends the
@@ -619,13 +619,13 @@ int cNetwork::FUN_004b2410()
 {
 	sNetEvent* event;
 
-	int result = m_queue.FUN_004f40d0(&event);
+	int result = m_queue.Pop(&event);
 	while (result == 1) {
-		FUN_004f3100(event);
-		result = m_queue.FUN_004f40d0(&event);
+		ProcessMessage(event);
+		result = m_queue.Pop(&event);
 	}
-	m_handles.FUN_004f48c0();
-	m_sends.FUN_004f3dd0();
+	m_handles.FreeFinished();
+	m_sends.ReleaseOldest();
 	return 1;
 }
 

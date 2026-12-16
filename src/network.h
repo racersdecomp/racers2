@@ -10,7 +10,8 @@
 
 // DirectPlay networking (0x4f2fb0 - 0x4f4910). The network object g_network (class cNetwork,
 // vtable 0x535be8) is split over two units: the rest of the class is at 0x4b13e0 - 0x4b2940 (netsession.cpp). All
-// names here are guesses from behaviour.
+// names here are guesses from behaviour. Method names in network.cpp's range (0x4f2fd0 - 0x4f48c0) are
+// UNSURE-NAME (from behaviour and the cControllerSync slot names).
 
 // Event passed to the message handler.
 struct sNetEvent {
@@ -39,11 +40,11 @@ struct sNetPoolSlot {
 // SIZE 0x2c
 class cNetPacketPool {
 public:
-	void FUN_004f3820(unsigned int p_a, int p_b, int p_c);
-	void FUN_004f3930();
-	char* FUN_004f3980(const void* p_data, unsigned int p_size);
-	char* FUN_004f3a30(int p_size);
-	void FUN_004f3a90(short p_id, int p_unused);
+	void Initialise(unsigned int p_a, int p_b, int p_c);
+	void Shutdown();
+	char* CreatePacket(const void* p_data, unsigned int p_size);
+	char* AllocateSlot(int p_size);
+	void FreePacket(short p_id, int p_unused);
 
 	volatile int m_lock;      // 0x00
 	char* m_buffer;           // 0x04
@@ -60,7 +61,7 @@ public:
 };
 
 // UNSURE-NAME: sNetSendEntry::m_state.
-enum eNetSendState { tSendFree = 0, tSendPending = 1, tSendDone = 2, tSendFailed = 3 };
+enum eNetSendState { tSendFree = 0, tSendPending = 1, tSendDone = 2, tSendFailed = 3, tSendSkipped = 4 };
 
 // SIZE 0x10: one outstanding send.
 struct sNetSendEntry {
@@ -71,8 +72,8 @@ struct sNetSendEntry {
 		m_state = 0;
 	}
 
-	void FUN_004f3b00(IDirectPlay8Peer* p_peer);
-	void FUN_004f3b20(short p_id);
+	void Cancel(IDirectPlay8Peer* p_peer);
+	void Start(short p_id);
 
 	short m_id;           // 0x00
 	short m_unk0x02;      // 0x02
@@ -85,13 +86,13 @@ struct sNetSendEntry {
 // SIZE 0x14
 class cNetSendTable {
 public:
-	void FUN_004f3b40(int p_count);
-	void FUN_004f3ba0(IDirectPlay8Peer* p_peer);
-	sNetSendEntry* FUN_004f3c20(short p_id);
-	int FUN_004f3c90(short p_id, int p_ok);
-	int FUN_004f3d00(short p_id);
-	void FUN_004f3d60(short p_id);
-	void FUN_004f3dd0();
+	void Initialise(int p_count);
+	void Shutdown(IDirectPlay8Peer* p_peer);
+	sNetSendEntry* AddSend(short p_id);
+	int CompleteSend(short p_id, int p_ok);
+	int GetStatus(short p_id);
+	void Release(short p_id);
+	void ReleaseOldest();
 
 	volatile int m_lock;       // 0x00
 	sNetSendEntry* m_entries;  // 0x04
@@ -104,11 +105,11 @@ public:
 // SIZE 0x24
 class cNetQueue {
 public:
-	void FUN_004f3e70(int p_size);
-	void FUN_004f3eb0();
-	int FUN_004f3ef0(int p_amount, int* p_total);
-	int FUN_004f3f20(sNetEvent* p_message);
-	int FUN_004f40d0(sNetEvent** p_message);
+	void Initialise(int p_size);
+	void Shutdown();
+	int Reserve(int p_amount, int* p_total);
+	int Push(sNetEvent* p_message);
+	int Pop(sNetEvent** p_message);
 
 	volatile int m_lock;   // 0x00
 	char* m_buffer;        // 0x04
@@ -124,9 +125,9 @@ public:
 // SIZE 0x140: DirectPlay send handles in use.
 class cNetHandleTable {
 public:
-	void FUN_004f4870();
-	DPNHANDLE* FUN_004f4890();
-	void FUN_004f48c0();
+	void Clear();
+	DPNHANDLE* Allocate();
+	void FreeFinished();
 
 	DPNHANDLE m_handle[64];       // 0x00
 	unsigned char m_used[64];     // 0x100
@@ -134,7 +135,7 @@ public:
 
 // Controller input packet, type -100.
 struct sNetInputPacket {
-	sNetInputPacket() : m_type(-100) {}
+	sNetInputPacket() : m_type(-100) {} // tPacketControlData (network.cpp)
 
 	int m_type;
 	int m_playerId;
@@ -286,8 +287,8 @@ struct sNetInit {
 
 typedef void(__cdecl* tNetPlayerGone)(int p_id, unsigned int p_lastSeq);
 
-HRESULT WINAPI FUN_004f2fd0(PVOID p_context, DWORD p_type, PVOID p_message);
-HRESULT WINAPI FUN_004f2ff0(PVOID p_context, DWORD p_type, PVOID p_message);
+HRESULT WINAPI NetMessageHandler(PVOID p_context, DWORD p_type, PVOID p_message);
+HRESULT WINAPI NetLobbyMessageHandler(PVOID p_context, DWORD p_type, PVOID p_message);
 
 // The members of cNetwork live in this non-virtual base: the original's dynamic initialiser of
 // g_network (0x4b1410) stores the vftable after every member (core_brief A6). The offsets in the
@@ -343,7 +344,7 @@ public:
 	int m_lobbied;                        // 0x1c started from a lobby
 	int m_state;                          // 0x20 0 none, 1 joining, 2 hosting
 	int m_localDpnid;                     // 0x24 DirectPlay id of the local player
-	void* m_callback;                     // 0x28 passed to FUN_004b1550 (used by the message handler)
+	void(__cdecl* m_callback)(int*, int, int); // 0x28 passed to FUN_004b1550 (used by the message handler)
 	tNetPlayerGone m_playerGone;          // 0x2c called when a player is removed
 	sNetProvider* m_providers;            // 0x30 "Network service providers"
 	int m_maxProviders;                   // 0x34
@@ -379,7 +380,7 @@ class cNetwork : public cNetworkData {
 public:
 	cNetwork() {}
 
-	virtual int FUN_004b1550(sNetInit* p_init, void* p_callback);  // 0x00 initialise
+	virtual int FUN_004b1550(sNetInit* p_init, void(__cdecl* p_callback)(int*, int, int));  // 0x00 initialise
 	virtual void FUN_004b14e0(tNetPlayerGone p_callback);          // 0x04 set the "player gone" callback
 	virtual void FUN_004b1700();                                   // 0x08 shut down
 	virtual int FUN_004b1db0(int p_provider);                      // 0x0c enumerate devices of a provider
@@ -397,10 +398,10 @@ public:
 	virtual void FUN_004b14f0(int p_value);                        // 0x3c
 	virtual int FUN_004b1500();                                    // 0x40
 	virtual int FUN_004b1510();                                    // 0x44 session state
-	virtual int FUN_004f3670(void* p_data, int p_size, unsigned char p_flags, int p_target, DPNHANDLE* p_out); // 0x48 send
+	virtual int TransmitMessage(void* p_data, int p_size, unsigned char p_flags, int p_target, DPNHANDLE* p_out); // 0x48 send
 	int FUN_004047a0(int p_id); // returns 0 (out of line; ICF group 0x4047a0, library_folds.txt)
-	virtual int FUN_004f37d0(int p_id);                // 0x4c state of a send
-	virtual void FUN_004f37f0(int p_id);               // 0x50 release a send
+	virtual int GetMessageStatus(int p_id);                // 0x4c state of a send
+	virtual void FreeMessage(int p_id);               // 0x50 release a send
 	virtual int FUN_004b2410();                          // 0x54 service
 	virtual void FUN_004b2730(char* p_name);             // 0x58 set the local player's name
 	virtual sNetStats* FUN_004b28e0(sNetStats* p_out);  // 0x5c send statistics
@@ -408,20 +409,20 @@ public:
 	virtual int FUN_004b27f0();                          // 0x64 host game player id
 	virtual void FUN_004b2830(int* p_ids, int* p_count); // 0x68 player ids
 	virtual void FUN_004b2870(int p_id, cController* p_record); // 0x6c attach a controller record
-	virtual void FUN_004f4190(cController* p_record, sRawInput* p_state, unsigned int p_frame); // 0x70 send input
-	virtual void FUN_004f4450(cController* p_record, int p_value); // 0x74
-	virtual int FUN_004f46a0(cController* p_record, unsigned int p_frame); // 0x78
-	virtual void FUN_004f4710(cController* p_record, unsigned int p_frame); // 0x7c
+	virtual void BroadcastControlData(cController* p_record, sRawInput* p_state, unsigned int p_frame); // 0x70 send input
+	virtual void RequestControlData(cController* p_record, int p_value); // 0x74
+	virtual int IsFrameAvailable(cController* p_record, unsigned int p_frame); // 0x78
+	virtual void StopForData(cController* p_record, unsigned int p_frame); // 0x7c
 	virtual int FUN_004b1520();                          // 0x80 networked game active
 	virtual void FUN_004b1530(int p_value);              // 0x84
 
-	HRESULT FUN_004f3010(void* p_context, DWORD p_type, void* p_message, int p_flag);
-	HRESULT FUN_004f3100(sNetEvent* p_event); // not decompiled
-	void FUN_004f3550(int* p_packet, int p_size, int p_sender);
-	void FUN_004f3620(int p_a, int p_b);
-	void FUN_004f44c0(int* p_packet, int p_sender);
-	void FUN_004f4600(int* p_packet, int p_sender);
-	int FUN_004f47c0(int p_unused);
+	HRESULT HandleMessage(void* p_context, DWORD p_type, void* p_message, int p_flag);
+	HRESULT ProcessMessage(sNetEvent* p_event); // not decompiled
+	void ProcessPacket(int* p_packet, int p_size, int p_sender);
+	void SendPlayerId(int p_a, int p_b);
+	void ProcessControlData(int* p_packet, int p_sender);
+	void ProcessControlDataRequest(int* p_packet, int p_sender);
+	int CheckForData(int p_unused);
 
 	// 0x4b1xxx - 0x4b2xxx
 	sDpnPlayer* FUN_004b17e0();
