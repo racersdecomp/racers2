@@ -55,29 +55,135 @@ public:
 
 // Unit 0x480360 - 0x481020: the event classes of the cinematic / animation script ("$shot", "$sound",
 // "$trigger" ... in the script files under GAME DATA\SCRIPTS). The script parser (0x47c000 - 0x480360)
-// fills in an sEventDesc on the stack and constructs one of these (each constructor is out of line and
+// fills in an sInit*Event on the stack and constructs one of these (each constructor is out of line and
 // returns this); the base class is called cEvent after the script source's cEventList / cEvent (the
 // list, cutscene.h). The subclass names are the PS2 ones.
 
-// Description of an event as built by the parser: the owning list, the time, then fields that
-// depend on the type. SIZE 0x4c
+// Descriptions of the events as built by the parser (eventlist.cpp), one per event type. The names are the PS2
+// ones (constructor signatures in the PS2 map: every event constructor takes its sInit*Event by reference; no
+// DWARF layouts, so the members are ours, UNSURE-NAME, from the constructors' reads). Yes/no, camera shake and
+// sparky menu events take the bare head sInitScriptedEvent.
 class cSpline;
-struct sEventDesc {
-	sEventDesc* SetCinematicDefaults(); // UNSURE-NAME; reset to the defaults of a shot event // PS2? sInitCinematicEvent::sInitCinematicEvent
+class cGeneralMobile;
+class cMobilePhysics;
+class cScriptActor;
 
+// SIZE 0x8
+struct sInitScriptedEvent {
 	cEventList* m_list; // 0x00 (cutscene.h)
 	float m_time;       // 0x04
-	int m_unk0x08;      // 0x08
-	int m_unk0x0c;      // 0x0c
-	int m_unk0x10;      // 0x10
-	int m_unk0x14;      // 0x14
-	int m_unk0x18;      // 0x18
-	float m_unk0x1c;    // 0x1c
-	int m_unk0x20;      // 0x20
-	Vector m_unk0x24;    // 0x24
-	Vector m_unk0x30;    // 0x30
-	Vector m_unk0x3c;    // 0x3c
-	float m_unk0x48;    // 0x48
+};
+
+// SIZE 0xc
+struct sInitSoundEvent : public sInitScriptedEvent {
+	int m_soundIndex; // 0x08 index into the list's sounds
+};
+
+// A camera shot ("$cinematic"); the constructor (out of line) fills in the defaults.
+// SIZE 0x4c
+struct sInitCinematicEvent : public sInitScriptedEvent {
+	sInitCinematicEvent();
+
+	int m_kind;          // 0x08 eShotKind
+	int m_zoomMode;      // 0x0c eEventZoom
+	float m_zoomValue;   // 0x10
+	int m_firstObject;   // 0x14 actor index (< 0xc) or object pointer
+	int m_secondObject;  // 0x18 actor index (< 0xc) or object pointer
+	float m_maxDuration; // 0x1c
+	int m_startMode;     // 0x20 eShotStart
+	Vector m_startOffset; // 0x24
+	Vector m_endOffset;  // 0x30
+	Vector m_offset;     // 0x3c
+	float m_trackingRate; // 0x48
+};
+
+// SIZE 0x28
+struct sInitTextBoxEvent : public sInitScriptedEvent {
+	int m_speaker;    // 0x08 eNPCType
+	String24 m_name;  // 0x0c text id
+	float m_duration; // 0x24
+};
+
+// SIZE 0x2c
+struct sInitAnimationEvent : public sInitScriptedEvent {
+	cScriptActor* m_actor; // 0x08
+	String24 m_name;       // 0x0c animation
+	float m_duration;      // 0x24
+	float m_speed;         // 0x28
+};
+
+// SIZE 0x14
+struct sInitExpressionEvent : public sInitScriptedEvent {
+	cScriptActor* m_actor; // 0x08
+	int m_expression;      // 0x0c
+	float m_length;        // 0x10
+};
+
+// SIZE 0x10
+struct sInitActorPositionEvent : public sInitScriptedEvent {
+	cScriptActor* m_actor;   // 0x08
+	cEventObject* m_marker;  // 0x0c
+};
+
+// SIZE 0x10
+struct sInitActorMotionEvent : public sInitScriptedEvent {
+	cScriptActor* m_actor; // 0x08
+	cSpline* m_spline;     // 0x0c
+};
+
+// SIZE 0x1c
+struct sInitActorLinkEvent : public sInitScriptedEvent {
+	cScriptActor* m_actor;    // 0x08
+	cMobilePhysics* m_mobile; // 0x0c
+	Vector m_offset;          // 0x10
+};
+
+// SIZE 0xc
+struct sInitScreenFadeEvent : public sInitScriptedEvent {
+	int m_fadeDirection; // 0x08 (fade table: idle / up / down)
+};
+
+// SIZE 0x10
+struct sInitSpinnerEvent : public sInitScriptedEvent {
+	cSpinner* m_spinner; // 0x08
+	float m_speed;       // 0x0c
+};
+
+// SIZE 0x1c
+struct sInitMobileMotionEvent : public sInitScriptedEvent {
+	int m_linker;             // 0x08 overlay (spline linker) index
+	cGeneralMobile* m_mobile; // 0x0c
+	cSpline* m_spline;        // 0x10
+	int m_flag;               // 0x14 StartMotion's flag
+	float m_duration;         // 0x18
+};
+
+// SIZE 0x10
+struct sInitMobilePositionEvent : public sInitScriptedEvent {
+	cGeneralMobile* m_mobile; // 0x08
+	cEventObject* m_marker;   // 0x0c
+};
+
+// SIZE 0xc
+struct sInitJibberEvent : public sInitScriptedEvent {
+	int m_jibber; // 0x08 (jibber table)
+};
+
+// SIZE 0x10
+struct sInitRenderSleepEvent : public sInitScriptedEvent {
+	cObject* m_object;  // 0x08
+	int m_renderSleep;  // 0x0c
+};
+
+// SIZE 0xc
+struct sInitSmokeEvent : public sInitScriptedEvent {
+	cEventObject* m_marker; // 0x08
+};
+
+// SIZE 0x10
+struct sInitMobileFadeEvent : public sInitScriptedEvent {
+	cObject* m_object; // 0x08
+	int m_fading;      // 0x0c
 };
 
 // Base of the events, vtable 0x53335c (slot 0 is pure).
@@ -85,7 +191,7 @@ struct sEventDesc {
 // VTABLE: LEGORACERS2 0x53335c
 class cEvent {
 public:
-	cEvent(int p_type, sEventDesc* p_desc) : m_type(p_type), m_time(p_desc->m_time), m_list(p_desc->m_list) {}
+	cEvent(int p_type, sInitScriptedEvent& p_desc) : m_type(p_type), m_time(p_desc.m_time), m_list(p_desc.m_list) {}
 
 	virtual void Execute() = 0; // run
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
@@ -106,7 +212,7 @@ public:
 // VTABLE: LEGORACERS2 0x53334c
 class cSoundEvent : public cEvent {
 public:
-	cSoundEvent(sEventDesc* p_desc);
+	cSoundEvent(sInitSoundEvent& p_desc);
 	void Execute();
 
 	int m_soundIndex; // 0x10 // UNSURE-NAME
@@ -118,7 +224,7 @@ public:
 // VTABLE: LEGORACERS2 0x53336c
 class cCinematicEvent : public cEvent {
 public:
-	cCinematicEvent(sEventDesc& p_desc);
+	cCinematicEvent(sInitCinematicEvent& p_desc);
 	void Execute();
 	void Initialise();
 	void Shutdown();
@@ -138,7 +244,7 @@ public:
 // VTABLE: LEGORACERS2 0x53337c
 class cTextBoxEvent : public cEvent {
 public:
-	cTextBoxEvent(sEventDesc& p_desc);
+	cTextBoxEvent(sInitTextBoxEvent& p_desc);
 	void Execute();
 	void Initialise();
 
@@ -151,7 +257,7 @@ public:
 // VTABLE: LEGORACERS2 0x53338c
 class cAnimationEvent : public cEvent {
 public:
-	cAnimationEvent(sEventDesc& p_desc);
+	cAnimationEvent(sInitAnimationEvent& p_desc);
 	void Execute();
 	void Stretch(float p_scale);
 
@@ -165,7 +271,7 @@ public:
 // VTABLE: LEGORACERS2 0x53339c
 class cExpressionEvent : public cEvent {
 public:
-	cExpressionEvent(sEventDesc& p_desc);
+	cExpressionEvent(sInitExpressionEvent& p_desc);
 	void Execute();
 	void Stretch(float p_scale);
 
@@ -178,7 +284,7 @@ public:
 // VTABLE: LEGORACERS2 0x5333ac
 class cActorPositionEvent : public cEvent {
 public:
-	cActorPositionEvent(sEventDesc& p_desc);
+	cActorPositionEvent(sInitActorPositionEvent& p_desc);
 	void Execute();
 
 	cEventActor* m_actor; // 0x10 // UNSURE-NAME
@@ -189,7 +295,7 @@ public:
 // VTABLE: LEGORACERS2 0x5333bc
 class cActorMotionEvent : public cEvent {
 public:
-	cActorMotionEvent(sEventDesc& p_desc);
+	cActorMotionEvent(sInitActorMotionEvent& p_desc);
 	void Execute();
 
 	cEventActor* m_actor; // 0x10 // UNSURE-NAME
@@ -200,7 +306,7 @@ public:
 // VTABLE: LEGORACERS2 0x5333cc
 class cActorLinkEvent : public cEvent {
 public:
-	cActorLinkEvent(sEventDesc& p_desc);
+	cActorLinkEvent(sInitActorLinkEvent& p_desc);
 	void Execute();
 
 	cEventActor* m_actor; // 0x10 // UNSURE-NAME
@@ -212,7 +318,7 @@ public:
 // VTABLE: LEGORACERS2 0x5333dc
 class cYesNoEvent : public cEvent {
 public:
-	cYesNoEvent(sEventDesc& p_desc);
+	cYesNoEvent(sInitScriptedEvent& p_desc);
 	void Execute();
 };
 
@@ -220,7 +326,7 @@ public:
 // VTABLE: LEGORACERS2 0x5333ec
 class cScreenFadeEvent : public cEvent {
 public:
-	cScreenFadeEvent(sEventDesc* p_desc);
+	cScreenFadeEvent(sInitScreenFadeEvent& p_desc);
 	void Execute();
 
 	int m_fadeDirection; // 0x10 // UNSURE-NAME
@@ -230,7 +336,7 @@ public:
 // VTABLE: LEGORACERS2 0x5333fc
 class cCameraShakeEvent : public cEvent {
 public:
-	cCameraShakeEvent(sEventDesc& p_desc);
+	cCameraShakeEvent(sInitScriptedEvent& p_desc);
 	void Execute();
 };
 
@@ -238,7 +344,7 @@ public:
 // VTABLE: LEGORACERS2 0x53340c
 class cSpinnerEvent : public cEvent {
 public:
-	cSpinnerEvent(sEventDesc* p_desc);
+	cSpinnerEvent(sInitSpinnerEvent& p_desc);
 	void Execute();
 
 	cSpinner* m_spinner; // 0x10 // UNSURE-NAME
@@ -249,7 +355,7 @@ public:
 // VTABLE: LEGORACERS2 0x53341c
 class cMobileMotionEvent : public cEvent {
 public:
-	cMobileMotionEvent(sEventDesc* p_desc);
+	cMobileMotionEvent(sInitMobileMotionEvent& p_desc);
 	void Execute();
 	void Stretch(float p_scale);
 
@@ -264,7 +370,7 @@ public:
 // VTABLE: LEGORACERS2 0x53342c
 class cMobilePositionEvent : public cEvent {
 public:
-	cMobilePositionEvent(sEventDesc* p_desc);
+	cMobilePositionEvent(sInitMobilePositionEvent& p_desc);
 	void Execute();
 
 	cGeneralMobile* m_mobile; // 0x10 the mobile moved (PS2 Execute: SetPosition / SetOrientation through its cMobilePhysics) // UNSURE-NAME
@@ -275,7 +381,7 @@ public:
 // VTABLE: LEGORACERS2 0x53343c
 class cJibberEvent : public cEvent {
 public:
-	cJibberEvent(sEventDesc* p_desc);
+	cJibberEvent(sInitJibberEvent& p_desc);
 	void Execute();
 
 	int m_jibber; // 0x10 // UNSURE-NAME
@@ -285,7 +391,7 @@ public:
 // VTABLE: LEGORACERS2 0x53344c
 class cRenderSleepEvent : public cEvent {
 public:
-	cRenderSleepEvent(sEventDesc* p_desc);
+	cRenderSleepEvent(sInitRenderSleepEvent& p_desc);
 	void Execute();
 
 	cObject* m_object; // 0x10 // UNSURE-NAME
@@ -296,7 +402,7 @@ public:
 // VTABLE: LEGORACERS2 0x53345c
 class cSmokeEvent : public cEvent {
 public:
-	cSmokeEvent(sEventDesc* p_desc);
+	cSmokeEvent(sInitSmokeEvent& p_desc);
 	void Execute();
 
 	cEventObject* m_marker; // 0x10 // UNSURE-NAME
@@ -306,7 +412,7 @@ public:
 // VTABLE: LEGORACERS2 0x53346c
 class cSparkyMenuEvent : public cEvent {
 public:
-	cSparkyMenuEvent(sEventDesc& p_desc);
+	cSparkyMenuEvent(sInitScriptedEvent& p_desc);
 	void Execute();
 };
 
@@ -314,7 +420,7 @@ public:
 // VTABLE: LEGORACERS2 0x53347c
 class cMobileFadeEvent : public cEvent {
 public:
-	cMobileFadeEvent(sEventDesc* p_desc);
+	cMobileFadeEvent(sInitMobileFadeEvent& p_desc);
 	void Execute();
 
 	cObject* m_object; // 0x10 // UNSURE-NAME

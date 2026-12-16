@@ -99,31 +99,6 @@ cEventList::~cEventList()
 {
 }
 
-// The description of the two overlay objects (a cSplineLinker's sSplineLinkerDesc, 0x84 bytes), a static of the
-// initialiser built by one constructor call: type 10, "NoName", everything else empty. The two names that overlay
-// the placement are by-value parameters (each temporary is copied into the parameter, then into the static).
-// SIZE 0x84
-struct sCutsceneOverlayDesc {
-	sCutsceneOverlayDesc(const sInitCObject& p_head, String24 p_unk0x34, String24 p_unk0x4c)
-		: m_head(p_head), m_unk0x34(p_unk0x34), m_unk0x4c(p_unk0x4c), m_unk0x64(0.0f), m_unk0x68(1), m_actors(0.0f),
-		  m_actorCount(0.0f), m_unk0x74(0.0f), m_unk0x78(0.0f), m_unk0x7c(0.0f), m_unk0x80(0)
-	{
-	}
-	~sCutsceneOverlayDesc() {}
-
-	sInitCObject m_head; // 0x00
-	String24 m_unk0x34;        // 0x34
-	String24 m_unk0x4c;        // 0x4c (covers sSplineLinkerDesc's 0x5c and 0x60)
-	float m_unk0x64;          // 0x64
-	int m_unk0x68;            // 0x68
-	float m_actors;          // 0x6c
-	float m_actorCount;          // 0x70
-	float m_unk0x74;          // 0x74
-	float m_unk0x78;          // 0x78
-	float m_unk0x7c;          // 0x7c
-	int m_unk0x80;            // 0x80
-};
-
 // Initialise: create the 12 camera rigs and the two overlays, build the event list and prepare
 // the events (events of type 2 after the others).
 // FUNCTION: LEGORACERS2 0x47f0b0
@@ -137,13 +112,13 @@ void cEventList::InitialiseObject()
 		// ?$S23@?4??InitialiseObject@cEventList@@UAEXXZ@4EA
 
 		// static local at 0x572d58 (not a reccmp GLOBAL: D8)
-		// ?s_desc@?4??InitialiseObject@cEventList@@UAEXXZ@4UsCutsceneOverlayDesc@@A
-		static sCutsceneOverlayDesc s_desc(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
-										   String24(g_emptyName), String24(g_emptyName));
+		// ?s_desc@?4??InitialiseObject@cEventList@@UAEXXZ@4UsInitSplineLinker@@A
+		static sInitSplineLinker s_desc(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+										String24(g_emptyName), String24(g_emptyName));
 
 		int i;
 		for (i = 0; i < 2; i++) {
-			m_overlays[i] = new cSplineLinker((sSplineLinkerDesc*) &s_desc);
+			m_overlays[i] = new cSplineLinker(&s_desc);
 			m_overlays[i]->InitialiseObject();
 			m_overlays[i]->GetControl().SetUpdateSleep(1);
 		}
