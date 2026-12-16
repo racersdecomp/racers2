@@ -23,18 +23,18 @@ struct sInitWaterSheet : public sInitCObject {
 	sFileName m_unk0xb4;  // 0xb4 the second texture (reflection?), empty = none
 	Vector m_pos;      // 0x134
 	Quaternion m_rot;      // 0x140
-	int m_unk0x150;   // 0x150 grid width (log2 + 3 after construction: then 1 << that)
-	int m_unk0x154;   // 0x154 grid height
-	float m_unk0x158; // 0x158
-	float m_unk0x15c; // 0x15c
-	float m_unk0x160; // 0x160
-	float m_unk0x164; // 0x164
-	float m_unk0x168; // 0x168 strength of a drop
-	int m_unk0x16c;   // 0x16c interval of the drops, 0 = none
-	float m_unk0x170; // 0x170 damping
+	int m_gridW;   // 0x150 grid width (log2 + 3 after construction: then 1 << that)
+	int m_gridH;   // 0x154 grid height
+	float m_sizeX; // 0x158
+	float m_sizeZ; // 0x15c
+	float m_uScale; // 0x160
+	float m_vScale; // 0x164
+	float m_dropStrength; // 0x168 strength of a drop
+	int m_dropInterval;   // 0x16c interval of the drops, 0 = none
+	float m_damping; // 0x170 damping
 	sMaterialInfo m_material; // 0x174 (ambient 0x184 - 0x18c, opacity 0x1b8, blend flag 0x1bc)
-	float m_unk0x1cc; // 0x1cc
-	float m_unk0x1d0; // 0x1d0
+	float m_reflectStrength; // 0x1cc
+	float m_waveSpeed; // 0x1d0
 };
 
 // The description as the editor stores it: the same 0x194 bytes copied and the fields moved.
@@ -73,9 +73,9 @@ public:
 		float t = m_unk0xb8[(p_e << m_unk0x7c) + p_a].m_unk0x00 + m_unk0xb8[(p_f << m_unk0x7c) + p_a].m_unk0x00 +
 				  m_unk0xb8[row + p_c].m_unk0x00 + m_unk0xb8[row + p_d].m_unk0x00;
 		sWaterSheetSample* cell = &m_unk0xb8[row + p_a];
-		t = (t * 0.25f - cell->m_unk0x00) * m_desc.m_unk0x1d0 + cell->m_unk0x04;
+		t = (t * 0.25f - cell->m_unk0x00) * m_desc.m_waveSpeed + cell->m_unk0x04;
 		cell->m_unk0x04 = t;
-		t *= m_desc.m_unk0x170;
+		t *= m_desc.m_damping;
 		cell->m_unk0x04 = t;
 		t += cell->m_unk0x00;
 		m_unk0x70 += t;
@@ -83,11 +83,11 @@ public:
 	// The same step for an interior cell, through a pointer (neighbours one row up / down).
 	void FUN_inline_Step(sWaterSheetSample*& p_cell)
 	{
-		float t = p_cell[m_desc.m_unk0x150].m_unk0x00 + p_cell[-m_desc.m_unk0x150].m_unk0x00 + p_cell[-1].m_unk0x00 +
+		float t = p_cell[m_desc.m_gridW].m_unk0x00 + p_cell[-m_desc.m_gridW].m_unk0x00 + p_cell[-1].m_unk0x00 +
 				  p_cell[1].m_unk0x00;
-		t = (t * 0.25f - p_cell->m_unk0x00) * m_desc.m_unk0x1d0 + p_cell->m_unk0x04;
+		t = (t * 0.25f - p_cell->m_unk0x00) * m_desc.m_waveSpeed + p_cell->m_unk0x04;
 		p_cell->m_unk0x04 = t;
-		t *= m_desc.m_unk0x170;
+		t *= m_desc.m_damping;
 		p_cell->m_unk0x04 = t;
 		t += p_cell->m_unk0x00;
 		m_unk0x70 += t;
@@ -120,7 +120,7 @@ public:
 	cRenderGroup* m_unk0xd0;        // 0xd0
 	sInitWaterSheet m_desc;            // 0xd4
 	unsigned char m_unk0x2a8[0x100];   // 0x2a8
-	int GetObjectSize(); // PS2 (no PC body; return type assumed)
+	int GetObjectSize(); // no PC body; absent from PS2 function list (cWaterSheet has no GetObjectSize there); unreferenced, kept as the slot-20 placeholder
 };
 
 // The description as the editor stores it (0x194 bytes): the same head and texture names, the
@@ -164,22 +164,22 @@ public:
 
 		p_size = 0x1d4;
 		sWaterSheetFile rec = *(sWaterSheetFile*) p_desc;
-		p_desc->m_unk0x16c = rec.m_unk0x14c;
+		p_desc->m_dropInterval = rec.m_unk0x14c;
 		p_desc->m_unk0x34 = rec.m_unk0x34;
-		p_desc->m_unk0x160 = rec.m_unk0x188;
-		p_desc->m_unk0x164 = rec.m_unk0x188;
-		p_desc->m_unk0x150 = rec.m_unk0x140;
-		p_desc->m_unk0x154 = rec.m_unk0x18c;
+		p_desc->m_uScale = rec.m_unk0x188;
+		p_desc->m_vScale = rec.m_unk0x188;
+		p_desc->m_gridW = rec.m_unk0x140;
+		p_desc->m_gridH = rec.m_unk0x18c;
 		p_desc->m_material.Convert(rec.m_params);
 		p_desc->m_rot = rec.m_rot;
 		p_desc->m_pos = rec.m_pos;
-		p_desc->m_unk0x1d0 = rec.m_unk0x174;
-		p_desc->m_unk0x1cc = rec.m_unk0x170;
+		p_desc->m_waveSpeed = rec.m_unk0x174;
+		p_desc->m_reflectStrength = rec.m_unk0x170;
 		p_desc->m_unk0xb4 = rec.m_unk0xb4;
-		p_desc->m_unk0x170 = rec.m_unk0x150;
-		p_desc->m_unk0x168 = rec.m_unk0x148;
-		p_desc->m_unk0x158 = rec.m_unk0x144;
-		p_desc->m_unk0x15c = rec.m_unk0x190;
+		p_desc->m_damping = rec.m_unk0x150;
+		p_desc->m_dropStrength = rec.m_unk0x148;
+		p_desc->m_sizeX = rec.m_unk0x144;
+		p_desc->m_sizeZ = rec.m_unk0x190;
 		return 1;
 	}
 };
