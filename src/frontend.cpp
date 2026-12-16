@@ -3096,7 +3096,7 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuFoyerPause:
 		switch (item) {
-		case 0:
+		case eFoyerPauseItem_Resume:
 			if (demos->StateMenu(m_activePlayers) != 0) {
 				PopMenu(1, 1);
 				m_menuReturnVal = tMenuReturnResume;
@@ -3105,13 +3105,13 @@ int cMenuManager::SelectMenuItem()
 				PlayMenuSound(2);
 			}
 			break;
-		case 1:
+		case eFoyerPauseItem_MusicAdjust:
 			PushMenu(tMenuPauseMusicAdjust, tMenuControlSameAsParent, 0);
 			break;
-		case 2:
+		case eFoyerPauseItem_SFXAdjust:
 			PushMenu(tMenuPauseSFXAdjust, tMenuControlSameAsParent, 0);
 			break;
-		case 3:
+		case eFoyerPauseItem_Save:
 			if (gpRaceData->m_adventureMode != 0) {
 				m_loadSaveState = tMenuLoadSaveSavingAdventure;
 			} else {
@@ -3119,7 +3119,7 @@ int cMenuManager::SelectMenuItem()
 			}
 			PushMenu(tMenuLoadSaveYesNo, tMenuControlSameAsParent, 0);
 			break;
-		case 5:
+		case eFoyerPauseItem_Quit:
 			PushMenu(tMenuPauseQuitYesNo, tMenuControlSameAsParent, 0);
 			break;
 		default:
@@ -3128,7 +3128,7 @@ int cMenuManager::SelectMenuItem()
 		}
 		break;
 	case tMenuPauseRestartYesNo:
-		if (item == 0) {
+		if (item == eYesNoItem_Confirm) {
 			if (GetYesNoValue(0) != 0) {
 				if (demos->StateMenu(m_activePlayers) != 0) {
 					FinishMenu(1);
@@ -3152,7 +3152,7 @@ int cMenuManager::SelectMenuItem()
 	case tMenuPauseMusicAdjust:
 	case tMenuPauseSFXAdjust:
 		switch (item) {
-		case 0:
+		case eAdjustItem_Done:
 			PopMenu(1, 1);
 			break;
 		default:
@@ -3161,7 +3161,7 @@ int cMenuManager::SelectMenuItem()
 		}
 		break;
 	case tMenuPauseQuitYesNo:
-		if (item == 0) {
+		if (item == eYesNoItem_Confirm) {
 			if (GetYesNoValue(0) != 0) {
 				FinishMenu(1);
 				m_menuReturnVal = tMenuReturnQuit;
@@ -3173,7 +3173,7 @@ int cMenuManager::SelectMenuItem()
 		}
 		break;
 	case tMenuLoadSaveYesNo:
-		if (item == 0) {
+		if (item == eYesNoItem_Confirm) {
 			if (GetYesNoValue(0) != 0) {
 				if (m_loadSaveState != tMenuLoadSaveLoadingOptions && m_loadSaveState != tMenuLoadSaveLoadingAdventure) {
 					gTheGameManager.m_pSecondaryManager->LoadGame();
@@ -3188,7 +3188,7 @@ int cMenuManager::SelectMenuItem()
 		}
 		break;
 	case tMenuBootLoadGame:
-		if (item == 0) {
+		if (item == eYesNoItem_Confirm) {
 			if (GetYesNoValue(0) != 0) {
 				m_loadSaveState = tMenuLoadSaveLoadingOptions;
 				gTheGameManager.m_pSecondaryManager->FUN_004293b0();
@@ -3201,7 +3201,7 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuPostRace:
 		switch (item) {
-		case 1:
+		case ePostRaceItem_Restart:
 			if (demos->StateMenu(m_activePlayers) != 0) {
 				PopMenu(1, 1);
 				m_menuReturnVal = tMenuReturnRestart;
@@ -3210,7 +3210,7 @@ int cMenuManager::SelectMenuItem()
 				PlayMenuSound(2);
 			}
 			break;
-		case 0:
+		case ePostRaceItem_NextRace:
 			if (demos->StateMenu(m_activePlayers) != 0) {
 				PopMenu(1, 1);
 				m_menuReturnVal = tMenuReturnNextRace;
@@ -3219,15 +3219,15 @@ int cMenuManager::SelectMenuItem()
 				PlayMenuSound(2);
 			}
 			break;
-		case 2:
+		case ePostRaceItem_Replay:
 			PopMenu(1, 1);
 			m_menuReturnVal = tMenuReturnReplay;
 			break;
-		case 3:
+		case ePostRaceItem_Explore:
 			PopMenu(1, 1);
 			m_menuReturnVal = tMenuReturnExplore;
 			break;
-		case 5:
+		case ePostRaceItem_Quit:
 			if (gpRaceData->m_adventureMode != 0) {
 				PushMenu(tMenuPauseQuitYesNo, tMenuControlSameAsParent, 0);
 			} else {
@@ -3245,15 +3245,15 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuSparkyFoyer:
 		switch (item) {
-		case 0:
+		case eSparkyFoyerItem_Resume:
 			PopMenu(1, 1);
 			m_menuReturnVal = tMenuReturnResume;
 			break;
-		case 1:
+		case eSparkyFoyerItem_Save:
 			m_loadSaveState = tMenuLoadSaveSavingAdventure;
 			PushMenu(tMenuLoadSaveYesNo, tMenuControlSameAsParent, 0);
 			break;
-		case 2:
+		case eSparkyFoyerItem_Explore:
 			PopMenu(1, 1);
 			m_menuReturnVal = tMenuReturnExplore;
 			break;
@@ -3263,7 +3263,7 @@ int cMenuManager::SelectMenuItem()
 		}
 		break;
 	case tMenuSparkySaveGame:
-		if (item == 0) {
+		if (item == eYesNoItem_Confirm) {
 			if (GetYesNoValue(0) != 0) {
 				m_loadSaveState = tMenuLoadSaveSavingAdventure;
 				gTheGameManager.m_pSecondaryManager->LoadGame();
@@ -3276,16 +3276,16 @@ int cMenuManager::SelectMenuItem()
 		}
 		break;
 	case tMenuJumpPoint:
-		if (item >= 0 && item <= 3) {
+		if (item >= eJumpPointItem_Point0 && item <= eJumpPointItem_Point3) {
 			int kind;
 			switch (item) {
-			case 1:
+			case eJumpPointItem_Point1:
 				kind = 0xb;
 				break;
-			case 2:
+			case eJumpPointItem_Point2:
 				kind = 9;
 				break;
-			case 3:
+			case eJumpPointItem_Point3:
 				kind = 0xc;
 				break;
 			default:
@@ -3300,7 +3300,7 @@ int cMenuManager::SelectMenuItem()
 		}
 		break;
 	case tMenuBonusAward:
-		if (item >= 0 && item <= 2) {
+		if (item >= eBonusAwardItem_Bonus0 && item <= eBonusAwardItem_Bonus2) {
 			gTheGameManager.m_pStoryManager->AwardCarBonus(item);
 			if (gpRaceData->m_pRacer[0] != 0) {
 				gpRaceData->m_pRacer[0]->PlaySound(cLegoRacer::tSoundCarBonus);

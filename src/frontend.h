@@ -144,6 +144,13 @@ enum eChooseRacerItem { eChooseRacerItem_Confirm };
 enum eChooseCarItem { eChooseCarItem_Confirm };
 enum eConfirmItem { eConfirmItem_Confirm };
 enum eRacePauseItem { eRacePauseItem_Resume, eRacePauseItem_Restart, eRacePauseItem_MusicAdjust, eRacePauseItem_SFXAdjust, eRacePauseItem_Save, eRacePauseItem_Quit };
+enum eFoyerPauseItem { eFoyerPauseItem_Resume, eFoyerPauseItem_MusicAdjust, eFoyerPauseItem_SFXAdjust, eFoyerPauseItem_Save, eFoyerPauseItem_Quit = 5 };
+enum eYesNoItem { eYesNoItem_Confirm };
+enum eAdjustItem { eAdjustItem_Done };
+enum ePostRaceItem { ePostRaceItem_NextRace, ePostRaceItem_Restart, ePostRaceItem_Replay, ePostRaceItem_Explore, ePostRaceItem_Quit = 5 };
+enum eSparkyFoyerItem { eSparkyFoyerItem_Resume, eSparkyFoyerItem_Save, eSparkyFoyerItem_Explore };
+enum eJumpPointItem { eJumpPointItem_Point0, eJumpPointItem_Point1, eJumpPointItem_Point2, eJumpPointItem_Point3 };
+enum eBonusAwardItem { eBonusAwardItem_Bonus0, eBonusAwardItem_Bonus1, eBonusAwardItem_Bonus2 };
 
 // SIZE 0x2b4
 // VTABLE: LEGORACERS2 0x5302fc
