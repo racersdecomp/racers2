@@ -583,7 +583,7 @@ int cGameManager::UpdateObject(float p_time)
 		if (m_waiting == 0) {
 			LoadTrack();
 			if (m_pNetControl->m_mode == 3) {
-				m_pRaceManager->m_state = 0;
+				m_pRaceManager->m_state = tRaceManagerStateStart;
 			}
 
 			m_waiting = 1;
