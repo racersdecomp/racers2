@@ -180,3 +180,7 @@ minifig.cpp	raw	cUnk0x5430f8\*\) &gLegoCollisionEffects	INHERENT for now: the or
 minifig.cpp	raw	\*\(float\*\) p_value	INHERENT: untyped void* message payload (cObject::ProcessMessage)	son195
 minifig.cpp	raw	sMiniFigColour\(const sMiniFigColour& p_other\)	INHERENT: 4-byte colour copied as one dword (match-only copy ctor, colour pack)	son195
 d3dbuffer.cpp	inherent	\*\(cTextureUV\*\) \(p_source\.m_cursor	source-buffer texture set i read through the vertex byte stride (cursor + i*8 + texCoordOffset), the form the original computes; was a (float*) view of the same address before the cTextureUV interface	op160
+network.cpp	inherent	\*\(int\*\) write	ring-buffer serialization: the queue is a char ring with wraparound, the 4-byte length prefix written through int* is the real shape (no member type expresses it)	sav15
+network.cpp	inherent	\*\(int\*\) m_read	ring-buffer read of the same 4-byte length prefix, same reason	sav15
+commentaryplayer.cpp	inherent	\(float&\) p_a	float bits carried in the int ABI slot of the shared virtual cSoundInterface::StreamingSFXVol(int); retyping ripples into soundmanager.h/soundcommentary.cpp (out of block) and no PS2 pair decides float	sav15
+unk4337b0.cpp	inherent	tUnk0x4338c0SetFloat	pointer-to-member pun binds callers to the ICF-folded body 0x502a10; the real out-of-line member store measured 8 drops (our link does not co-locate the fold)	sav15
