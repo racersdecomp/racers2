@@ -142,3 +142,6 @@ camerarig.cpp	enum	(p_slot|m_slot|m_toggle) == [01]	slot / toggle 0-1 flags, not
 camerarig.cpp	desc	open	note only: sRigCameraDesc is a fitted copy of sSplineSkeletonDesc, cast at the ctor call	son172
 aitrack.cpp	enum	*8	layer 0xfc = all layers, last quad index 7, step count 9 = not found, recursion depth 5: no states (card item 3)	son173
 aitrack.cpp	desc	open	sAISectionDesc/sAISupervisorDesc/sAIQuadDesc repeat the sInitCObject head instead of deriving (card item 6)	son173
+uniquebrickmodels.cpp	enum	*6	case 3/2 on p_rot in three rotation switches: quarter-turn counts, not states	son175
+uniquebrickmodels.cpp	desc	n/a	no desc struct of its own (sInitLegoUniqueBlocks lives in uniquebricks.h)	son175
+uniquebrickmodels.cpp	raw	GetMemory\(size \+ 0x40	void* to char* cast of an allocation of size + 0x40, not an offset access	son175
