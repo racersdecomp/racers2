@@ -267,7 +267,7 @@ void cEventList::KeywordActor()
 void cEventList::KeywordCinematic()
 {
 	sDesc0x480440 desc;
-	((sEventDesc*) &desc)->FUN_00480440();
+	((sEventDesc*) &desc)->SetCinematicDefaults();
 	desc.m_time = cEventList::m_TimeStamp;
 	desc.m_list = this;
 
