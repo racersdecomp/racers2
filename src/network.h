@@ -289,9 +289,6 @@ typedef void(__cdecl* tNetPlayerGone)(int p_id, unsigned int p_lastSeq);
 HRESULT WINAPI FUN_004f2fd0(PVOID p_context, DWORD p_type, PVOID p_message);
 HRESULT WINAPI FUN_004f2ff0(PVOID p_context, DWORD p_type, PVOID p_message);
 
-// UNSURE-NAME: the session state at +0x20 of the network class.
-enum eNetSessionState { tSessionNone = 0, tSessionJoining = 1, tSessionHosting = 2 };
-
 // The members of cNetwork live in this non-virtual base: the original's dynamic initialiser of
 // g_network (0x4b1410) stores the vftable after every member (core_brief A6). The offsets in the
 // comments below are cNetwork's (the vtable pointer is at 0x00, the object is at 0x654768).

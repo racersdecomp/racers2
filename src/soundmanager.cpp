@@ -120,7 +120,7 @@ void cPS2SoundInterface::FUN_004af4e0()
 	cMemorySystem::GetMemorySys()->m_useCrt = 1;
 
 	switch (m_mode) {
-	case 0:
+	case cSoundInterface::eSoundQuality_Mono:
 		g_soundDriver = new cSoundMono(g_soundHwnd);
 		if (!g_soundDriver->m_ok) {
 			m_disabled = 1;
@@ -130,19 +130,19 @@ void cPS2SoundInterface::FUN_004af4e0()
 			}
 		}
 		break;
-	case 1:
+	case cSoundInterface::eSoundQuality_Stereo:
 		g_soundDriver = new cSoundStereo(g_soundHwnd);
 		if (!g_soundDriver->m_ok) {
-			SetQuality(0);
+			SetQuality(eSoundQuality_Mono);
 		}
 		break;
-	case 2:
+	case cSoundInterface::eSoundQuality_3D:
 		g_soundDriver = new cSound3D(g_soundHwnd);
 		if (!g_soundDriver->m_ok) {
-			SetQuality(1);
+			SetQuality(eSoundQuality_Stereo);
 		}
 		break;
-	case 3:
+	case cSoundInterface::eSoundQuality_Off:
 		m_disabled = 1;
 		if (g_soundDriver) {
 			delete g_soundDriver;
@@ -152,7 +152,7 @@ void cPS2SoundInterface::FUN_004af4e0()
 	default:
 		g_soundDriver = new cSoundStereo(g_soundHwnd);
 		if (!g_soundDriver->m_ok) {
-			SetQuality(0);
+			SetQuality(eSoundQuality_Mono);
 		}
 		break;
 	}
@@ -313,11 +313,11 @@ void cPS2SoundInterface::FUN_004af980()
 			voice->m_unk0xac = m_dt + voice->m_unk0xac;
 
 			switch (voice->m_unk0xb0) {
-			case 0:
+			case eVoiceFade_Waiting:
 				if (voice->m_unk0xac >= voice->m_unk0xa8) {
 					if (voice->m_unk0x30 == 1 || voice->m_unk0x34 == 1) {
 						if (voice->m_unk0xa0 == 0.0f) {
-							voice->m_unk0xb0 = 0;
+							voice->m_unk0xb0 = eVoiceFade_Waiting;
 							voice->m_unk0xac = 0.0f;
 							if (voice->m_unk0x9c - voice->m_unk0x98 == 0.0f) {
 								voice->m_unk0xa8 = voice->m_unk0x98;
@@ -331,13 +331,13 @@ void cPS2SoundInterface::FUN_004af980()
 						}
 						else {
 							voice->StartSound();
-							voice->m_unk0xb0 = 2;
+							voice->m_unk0xb0 = eVoiceFade_In;
 							voice->m_unk0xac = 0.0f;
 							voice->m_unk0xa8 = voice->m_unk0xa0;
 						}
 					}
 					else if (voice->m_unk0xa4 == 0.0f) {
-						voice->m_unk0xb0 = 0;
+						voice->m_unk0xb0 = eVoiceFade_Waiting;
 						voice->m_unk0xac = 0.0f;
 						if (voice->m_unk0x94 - voice->m_unk0x90 == 0.0f) {
 							voice->m_unk0xa8 = voice->m_unk0x90;
@@ -350,13 +350,13 @@ void cPS2SoundInterface::FUN_004af980()
 						voice->StopSound();
 					}
 					else {
-						voice->m_unk0xb0 = 1;
+						voice->m_unk0xb0 = eVoiceFade_Out;
 						voice->m_unk0xac = 0.0f;
 						voice->m_unk0xa8 = voice->m_unk0xa4;
 					}
 				}
 				break;
-			case 1:
+			case eVoiceFade_Out:
 				if (voice->m_unk0xb4 <= 0.0f) {
 					voice->StopSound();
 					voice->m_unk0xac = 0.0f;
@@ -368,13 +368,13 @@ void cPS2SoundInterface::FUN_004af980()
 							(float) (rand() % FloatToInt(voice->m_unk0x9c - voice->m_unk0x98)) +
 							voice->m_unk0x98 + 1.0f;
 					}
-					voice->m_unk0xb0 = 0;
+					voice->m_unk0xb0 = eVoiceFade_Waiting;
 				}
 				else {
 					voice->m_unk0xb4 = 1.0f - voice->m_unk0xac / voice->m_unk0xa8;
 				}
 				break;
-			case 2:
+			case eVoiceFade_In:
 				if (voice->m_unk0xb4 >= 1.0f) {
 					voice->StartSound();
 					voice->m_unk0xac = 0.0f;
@@ -386,7 +386,7 @@ void cPS2SoundInterface::FUN_004af980()
 							(float) (rand() % FloatToInt(voice->m_unk0x94 - voice->m_unk0x90)) +
 							voice->m_unk0x90 + 1.0f;
 					}
-					voice->m_unk0xb0 = 0;
+					voice->m_unk0xb0 = eVoiceFade_Waiting;
 				}
 				else {
 					voice->m_unk0xb4 = voice->m_unk0xac / voice->m_unk0xa8;
@@ -546,7 +546,7 @@ void cPS2SoundInterface::SfxAddSound(sInitSoundEffect* p_desc, void* p_owner, un
 
 	cSoundSample* sample = FUN_004b08a0(p_desc->m_file.m_name);
 	if (sample) {
-		voice->m_buffer = g_soundDriver->DuplicateBuffer((IDirectSoundBuffer*) sample->m_unk0x90);
+		voice->m_buffer = g_soundDriver->DuplicateBuffer(sample->m_unk0x90);
 		voice->m_frequency = sample->m_frequency;
 		voice->m_sample = sample;
 		sample->m_refCount++;
@@ -687,7 +687,7 @@ void cSoundVoice::FUN_004b03b0()
 	ZeroVector(m_unk0x10);
 	ZeroVector(m_pos);
 	m_unk0xac = 0.0f;
-	m_unk0xb0 = 0;
+	m_unk0xb0 = eVoiceFade_Waiting;
 	m_unk0xb4 = 1.0f;
 }
 
@@ -926,8 +926,8 @@ cSoundSample* cPS2SoundInterface::FUN_004b08a0(const char* p_file)
 			return 0;
 		}
 
-		sample->m_unk0x90 = (int) g_soundDriver->CreateBuffer((void*) sample->m_unk0x8c, sample->m_unk0x88);
-		sample->m_frequency = g_soundDriver->VTable0x20((void*) sample->m_unk0x8c, sample->m_unk0x88);
+		sample->m_unk0x90 = g_soundDriver->CreateBuffer(sample->m_unk0x8c, sample->m_unk0x88);
+		sample->m_frequency = g_soundDriver->VTable0x20(sample->m_unk0x8c, sample->m_unk0x88);
 		sample->FUN_004b0bd0();
 		sample->m_refCount = 0;
 		sample->m_unk0x84 = 1;
@@ -987,7 +987,7 @@ cSoundSample::~cSoundSample()
 void cSoundSample::FUN_004b0a90()
 {
 	if (m_unk0x90 != 0) {
-		g_soundDriver->DestroyBuffer((IDirectSoundBuffer**) &m_unk0x90);
+		g_soundDriver->DestroyBuffer(&m_unk0x90);
 		m_unk0x90 = 0;
 	}
 
@@ -1013,13 +1013,13 @@ int cSoundSample::FUN_004b0ad0(sFileName p_name)
 	}
 
 	cMemorySystem::GetMemorySys()->m_useCrt = 1;
-	m_unk0x8c = (int) operator new(m_unk0x88);
+	m_unk0x8c = operator new(m_unk0x88);
 	cMemorySystem::GetMemorySys()->m_useCrt = 0;
 	if (m_unk0x8c == 0) {
 		return 0;
 	}
 
-	if (file.Read((void*) m_unk0x8c, m_unk0x88, 1) == 0) {
+	if (file.Read(m_unk0x8c, m_unk0x88, 1) == 0) {
 		return 0;
 	}
 
@@ -1033,7 +1033,7 @@ void cSoundSample::FUN_004b0bd0()
 {
 	if (m_unk0x8c != 0) {
 		cMemorySystem::GetMemorySys()->m_useCrt = 1;
-		operator delete((void*) m_unk0x8c);
+		operator delete(m_unk0x8c);
 		cMemorySystem::GetMemorySys()->m_useCrt = 0;
 		m_unk0x8c = 0;
 		m_unk0x88 = 0;
@@ -1181,7 +1181,7 @@ void cPS2SoundInterface::FUN_004b0df0(const Vector* p_pos, Vector* p_out)
 
 // The listener nearest to a position.
 // FUNCTION: LEGORACERS2 0x4b0ed0
-void cPS2SoundInterface::FUN_004b0ed0(const Vector* p_pos, sSoundListener** p_out)
+void cPS2SoundInterface::FUN_004b0ed0(const Vector* p_pos, cSoundUnk0x34** p_out)
 {
 	float nearest = 1000000000.0f;
 	for (int i = 0; i < 8; i++) {
@@ -1195,7 +1195,7 @@ void cPS2SoundInterface::FUN_004b0ed0(const Vector* p_pos, sSoundListener** p_ou
 			float distance = dx * dx + dy * dy + dz * dz;
 			if (distance < nearest) {
 				nearest = distance;
-				*p_out = (sSoundListener*) &m_unk0x249fc[i];
+				*p_out = &m_unk0x249fc[i];
 			}
 		}
 	}
@@ -1262,7 +1262,7 @@ void cPS2SoundInterface::Suspend()
 
 		for (i = 0; i < 0x100; i++) {
 			if (m_samples[i].m_unk0x84 != 0) {
-				g_soundDriver->DestroyBuffer((IDirectSoundBuffer**) &m_samples[i].m_unk0x90);
+				g_soundDriver->DestroyBuffer(&m_samples[i].m_unk0x90);
 			}
 		}
 
@@ -1296,7 +1296,7 @@ void cPS2SoundInterface::Restore()
 	int i;
 	cMemorySystem::GetMemorySys()->m_useCrt = 1;
 	switch (m_mode) {
-	case 0:
+	case cSoundInterface::eSoundQuality_Mono:
 		g_soundDriver = new cSoundMono(g_soundHwnd);
 		if (!g_soundDriver->m_ok) {
 			m_disabled = 1;
@@ -1306,19 +1306,19 @@ void cPS2SoundInterface::Restore()
 			}
 		}
 		break;
-	case 1:
+	case cSoundInterface::eSoundQuality_Stereo:
 		g_soundDriver = new cSoundStereo(g_soundHwnd);
 		if (!g_soundDriver->m_ok) {
-			SetQuality(0);
+			SetQuality(eSoundQuality_Mono);
 		}
 		break;
-	case 2:
+	case cSoundInterface::eSoundQuality_3D:
 		g_soundDriver = new cSound3D(g_soundHwnd);
 		if (!g_soundDriver->m_ok) {
-			SetQuality(1);
+			SetQuality(eSoundQuality_Stereo);
 		}
 		break;
-	case 3:
+	case cSoundInterface::eSoundQuality_Off:
 		m_disabled = 1;
 		if (g_soundDriver) {
 			delete g_soundDriver;
@@ -1328,7 +1328,7 @@ void cPS2SoundInterface::Restore()
 	default:
 		g_soundDriver = new cSoundStereo(g_soundHwnd);
 		if (!g_soundDriver->m_ok) {
-			SetQuality(0);
+			SetQuality(eSoundQuality_Mono);
 		}
 		break;
 	}
@@ -1339,14 +1339,14 @@ void cPS2SoundInterface::Restore()
 			if (m_samples[i].m_unk0x84 != 0 && &m_samples[i] != 0) {
 				m_samples[i].FUN_004b0ad0(m_samples[i].m_name);
 				int len = m_samples[i].m_unk0x88;
-				m_samples[i].m_unk0x90 = (int) g_soundDriver->CreateBuffer((void*) m_samples[i].m_unk0x8c, len);
+				m_samples[i].m_unk0x90 = g_soundDriver->CreateBuffer(m_samples[i].m_unk0x8c, len);
 				m_samples[i].FUN_004b0bd0();
 			}
 		}
 
 		for (i = 0; i < 0x200; i++) {
 			if (m_voices[i].m_sample != 0) {
-				m_voices[i].m_buffer = g_soundDriver->DuplicateBuffer((IDirectSoundBuffer*) m_voices[i].m_sample->m_unk0x90);
+				m_voices[i].m_buffer = g_soundDriver->DuplicateBuffer(m_voices[i].m_sample->m_unk0x90);
 			}
 
 			if (m_voices[i].m_unk0x38 != 0) {

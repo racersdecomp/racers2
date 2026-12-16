@@ -328,7 +328,7 @@ void cCharacterBuilderManager::Begin(int p_player)
 {
 	m_unk0x00 = eBuilderHead;
 	m_unk0x04 = p_player;
-	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText2, -1.0f, p_player);
+	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCTextCharacterBuilder, -1.0f, p_player);
 	m_unk0x0c.Show();
 	SetUpCamera();
 	SetUpLights();
@@ -760,7 +760,7 @@ int cCharacterBuilderManager::SelectBodyPart(sMenuSelection& p_item)
 	}
 	m_unk0x00++;
 done:
-	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText2, -1.0f, m_unk0x04);
+	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCTextCharacterBuilder, -1.0f, m_unk0x04);
 	return result;
 }
 

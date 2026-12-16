@@ -74,10 +74,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
 	if (!FUN_004b4a60("/highqualitysound") || !FUN_004b4a60("/lowqualitysound")) {
 		if (FUN_004b4a60("/highqualitysound")) {
-			cSoundInterface::GetSoundSystem(1)->SetQuality(2);
+			cSoundInterface::GetSoundSystem(1)->SetQuality(cSoundInterface::eSoundQuality_3D);
 		}
 		else if (FUN_004b4a60("/lowqualitysound")) {
-			cSoundInterface::GetSoundSystem(1)->SetQuality(0);
+			cSoundInterface::GetSoundSystem(1)->SetQuality(cSoundInterface::eSoundQuality_Mono);
 		}
 	}
 

@@ -6,6 +6,7 @@
 #include "terrain.h"
 #include "textbox.h"
 #include "localisation.h"
+#include "unk463b60.h"
 #include "hudgraphics.h"
 #include "soundmanager.h"
 
@@ -200,41 +201,41 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 	}
 
 	switch (p_kind) {
-	case 0:
+	case tNPCTextSave:
 		textId = 0x35;
 		bubblePos = sVec2(0.2f, 0.2f);
 		bubbleSize = sVec2(0.6f, 0.0f);
 		break;
-	case 1:
+	case tNPCTextTrack1:
 		textId = 0x34;
 		goto position;
-	case 4:
+	case tNPCTextBonus:
 		textId = 0x8a;
 	position:
 		{
 			cHUDManager* mgr = gTheGameManager.m_pHUDManager;
-			bubblePos = *(sVec2*) mgr->m_positions.GetHUDPosition(10);
-			bubbleSize = *(sVec2*) mgr->m_positions.GetHUDPosition(11);
+			bubblePos = *mgr->m_positions.GetHUDPosition(10);
+			bubbleSize = *mgr->m_positions.GetHUDPosition(11);
 		}
 		break;
-	case 2:
-		switch (*(int*) gTheGameManager.m_pSecondaryManager->m_pCharacterBuilder) {
-		case 0:
+	case tNPCTextCharacterBuilder:
+		switch (gTheGameManager.m_pSecondaryManager->m_pCharacterBuilder->m_unk0x00) {
+		case cCharacterBuilderManager::eBuilderHead:
 			textId = 0x36;
 			break;
-		case 1:
+		case cCharacterBuilderManager::eBuilderHat:
 			textId = 0x37;
 			break;
-		case 2:
+		case cCharacterBuilderManager::eBuilderTorso:
 			textId = 0x38;
 			break;
-		case 3:
+		case cCharacterBuilderManager::eBuilderLegs:
 			textId = 0x39;
 			break;
-		case 4:
+		case cCharacterBuilderManager::eBuilderConfirm:
 			textId = 0x3a;
 			break;
-		case 5:
+		case cCharacterBuilderManager::eBuilderFinished:
 			textId = 0x3b;
 			break;
 		default:
@@ -244,10 +245,11 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 		bubbleSize = sVec2(0.5f, 0.0f);
 		flag = tTextBoxJibberFlagNoJibber;
 		break;
-	case 3: {
+	case tNPCTextCarBuilder: {
 		cGfScreen6c* screen = gTheGameManager.m_pSecondaryManager->m_pCarBuilder;
-		switch (screen->GetState(*((int*) &p_type))) {
-		case 0:
+		int flags; // the screen's flag bits
+		switch (screen->GetState(flags))  {
+		case CBP_Intro:
 			if (gpRaceData->m_adventureMode != 0) {
 				switch (gpRaceData->m_worldID) {
 				case tWorldArctic:
@@ -271,34 +273,34 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 				textId = 0x3c;
 			}
 			break;
-		case 1:
-			textId = (p_type & 0x10) ? 0x3e : 0x3d;
+		case CBP_TopBar:
+			textId = (flags & 0x10) ? 0x3e : 0x3d;
 			break;
-		case 2:
-			textId = (p_type & 0x20) ? 0x40 : 0x3f;
+		case CBP_PreBuiltCar:
+			textId = (flags & 0x20) ? 0x40 : 0x3f;
 			break;
-		case 3:
-			textId = (p_type & 0x80) ? 0x44 : 0x43;
+		case CBP_BuildStart:
+			textId = (flags & 0x80) ? 0x44 : 0x43;
 			break;
-		case 4:
-			textId = (p_type & 0x400) ? 0x46 : 0x45;
+		case CBP_Chassis:
+			textId = (flags & 0x400) ? 0x46 : 0x45;
 			break;
-		case 5:
-			textId = (p_type & 0x800) ? 0x48 : 0x47;
+		case CBP_Bricks:
+			textId = (flags & 0x800) ? 0x48 : 0x47;
 			break;
-		case 6:
-			textId = (p_type & 0x800) ? 0x4a : 0x49;
+		case CBP_PlaceBrick:
+			textId = (flags & 0x800) ? 0x4a : 0x49;
 			break;
-		case 7:
-			textId = (p_type & 4) ? 0x4b : 0x41;
+		case CBP_UseCar:
+			textId = (flags & 4) ? 0x4b : 0x41;
 			break;
-		case 10:
-			textId = (p_type & 4) ? 0x4c : 0x42;
+		case CBP_Finished:
+			textId = (flags & 4) ? 0x4c : 0x42;
 			break;
-		case 8:
+		case CBP_SaveCar:
 			textId = 0x219;
 			break;
-		case 9:
+		case CBP_GarageFull:
 			textId = 0x21a;
 			break;
 		default:
@@ -335,8 +337,8 @@ int mywcslen(wchar_t* p_text)
 void cNPCTextManager::StartNPCText(eNPCType p_id, const String24& p_key, float p_time, int p_arg)
 {
 	cHUDPositions* list = &gTheGameManager.m_pHUDManager->m_positions;
-	sVec2 bubblePos = *(sVec2*) list->GetHUDPosition(10);
-	sVec2 bubbleSize = *(sVec2*) list->GetHUDPosition(11);
+	sVec2 bubblePos = *list->GetHUDPosition(10);
+	sVec2 bubbleSize = *list->GetHUDPosition(11);
 	RemoveNPCText();
 	wchar_t* text = 0;
 	gTheGameManager.m_pLocalisationStringsManager->GetString(p_key, text);
@@ -344,7 +346,7 @@ void cNPCTextManager::StartNPCText(eNPCType p_id, const String24& p_key, float p
 	m_id = p_id;
 	m_bubble = m_manager->StartTextBox(text, bubblePos, bubbleSize, p_id, m_unk0x6c, 2, p_arg);
 	float speed = m_manager->ResetTextBoxCharTime();
-	int length = mywcslen((wchar_t*) text);
+	int length = mywcslen(text);
 	if ((float) length * speed > p_time - 0.5f) {
 		m_manager->OverrideTextBoxCharTime((p_time - 0.5f) / (float) length);
 	}
@@ -354,8 +356,8 @@ void cNPCTextManager::StartNPCText(eNPCType p_id, const String24& p_key, float p
 void cNPCTextManager::StartNPCText(eNPCType p_id, int p_textId, float p_time, int p_arg)
 {
 	cHUDPositions* list = &gTheGameManager.m_pHUDManager->m_positions;
-	sVec2 bubblePos = *(sVec2*) list->GetHUDPosition(10);
-	sVec2 bubbleSize = *(sVec2*) list->GetHUDPosition(11);
+	sVec2 bubblePos = *list->GetHUDPosition(10);
+	sVec2 bubbleSize = *list->GetHUDPosition(11);
 	RemoveNPCText();
 	wchar_t* text = 0;
 	gTheGameManager.m_pLocalisationStringsManager->GetString(p_textId, text);
@@ -385,28 +387,28 @@ void cNPCTextManager::RemoveNPCText()
 }
 
 // FUNCTION: LEGORACERS2 0x4600a0
-int* cNPCTextManager::GetNPCList(int p_speaker, int& p_count)
+int* cNPCTextManager::GetNPCList(int p_world, int& p_count)
 {
 	int* list;
 	p_count = 0;
-	switch (p_speaker) {
-	case 0:
+	switch (p_world) {
+	case tWorldSandyBay:
 		list = SandyNPCs;
 		p_count = g_unk0x543c80;
 		break;
-	case 1:
+	case tWorldArctic:
 		list = ArcticNPCs;
 		p_count = g_unk0x543ca8;
 		break;
-	case 2:
+	case tWorldDino:
 		list = DinoNPCs;
 		p_count = g_unk0x543ccc;
 		break;
-	case 3:
+	case tWorldMars:
 		list = MarsNPCs;
 		p_count = g_unk0x543cf0;
 		break;
-	case 4:
+	case tWorldXalax:
 		list = XalaxNPCs;
 		p_count = g_unk0x543d34;
 		break;
@@ -425,7 +427,7 @@ unsigned int cNPCTextManager::GetJibberMask(int p_speaker)
 	int* list = GetNPCList(p_speaker, count);
 	unsigned int mask = 0;
 	for (int i = 0; i < count; i++, list++) {
-		int bit = g_unk0x543730[*list * 5];
+		int bit = g_textBoxSpeakers[*list].m_voiceSet;
 		if (bit != -1) {
 			mask |= 1 << bit;
 		}
@@ -443,17 +445,17 @@ void cNPCTextManager::LoadNPCs(int p_speaker)
 	sFileName file;
 	for (int bit = 0; bit < 6; bit++) {
 		int count;
-		if ((mask & (1 << bit)) && (count = g_unk0x5436e0[bit].m_count) > 0) {
+		if ((mask & (1 << bit)) && (count = g_textBoxVoices[bit].m_count) > 0) {
 			int i = 1;
 			do {
-				sprintf(sample.m_name, "%s%d", g_unk0x5436e0[bit].m_key, i);
+				sprintf(sample.m_name, "%s%d", g_textBoxVoices[bit].m_key, i);
 				if (i < 10) {
-					sprintf(file.m_name, "Game Data\\Sounds\\Voices\\%s0%d.vag", g_unk0x5436e0[bit].m_stem, i);
+					sprintf(file.m_name, "Game Data\\Sounds\\Voices\\%s0%d.vag", g_textBoxVoices[bit].m_stem, i);
 				} else {
-					sprintf(file.m_name, "Game Data\\Sounds\\Voices\\%s%d.vag", g_unk0x5436e0[bit].m_stem, i);
+					sprintf(file.m_name, "Game Data\\Sounds\\Voices\\%s%d.vag", g_textBoxVoices[bit].m_stem, i);
 				}
 				sInitSoundEffect desc(sample, file, m_name, 0);
-				sound->SfxAddSound((sInitSoundEffect*) &desc, this, 0);
+				sound->SfxAddSound(&desc, this, 0);
 				i++;
 			} while (i - 1 < count);
 		}
@@ -468,8 +470,8 @@ void cNPCTextManager::DestroyNPCs(int p_speaker)
 	String24 name;
 	for (int i = 5; i >= 0; i--) {
 		if ((mask & (1 << i))) {
-			for (int j = g_unk0x5436e0[i].m_count - 1; j >= 0; j--) {
-				sprintf(name.m_name, "%s%d", g_unk0x5436e0[i].m_key, j + 1);
+			for (int j = g_textBoxVoices[i].m_count - 1; j >= 0; j--) {
+				sprintf(name.m_name, "%s%d", g_textBoxVoices[i].m_key, j + 1);
 				cSoundVoice* voice = sound->SfxGetSound(this, &name);
 				if (voice) {
 					sound->SfxRemoveSound(voice);

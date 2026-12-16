@@ -34,8 +34,8 @@ public:
 	sFileName m_name;    // 0x04
 	int m_unk0x84;       // 0x84
 	int m_unk0x88;       // 0x88
-	int m_unk0x8c;       // 0x8c
-	int m_unk0x90;       // 0x90 driver data
+	void* m_unk0x8c;     // 0x8c file data
+	IDirectSoundBuffer* m_unk0x90; // 0x90 driver data
 	int m_frequency;     // 0x94
 };
 
@@ -57,6 +57,9 @@ public:
 	float m_unk0x2c;   // 0x2c
 	int m_unk0x30;     // 0x30
 };
+
+// cSoundVoice::m_unk0xb0, the phase of the on / off cycle. UNSURE-NAME.
+enum eVoiceFade { eVoiceFade_Waiting, eVoiceFade_Out, eVoiceFade_In };
 
 // Interface of a playing sound. Only the destructor is not pure.
 // VTABLE: LEGORACERS2 0x535b8c
@@ -198,13 +201,6 @@ class cWavStream; // streamed music player (0xb0 bytes, 0x4f13e0 - 0x4f2110): wa
 // cPS2SoundInterface::m_unk0x24ba4: commentaryplayer.h.
 class cUnk0x4f2110;
 
-// Entry of the table that cPS2SoundInterface::FUN_004b0ed0 searches (a listener?). Only the object is
-// known.
-struct sSoundListener {
-	char m_unk0x00[0x24];
-	cObject* m_object; // 0x24
-};
-
 class cPS2SoundInterface;
 
 // PS2 cSoundInterface (slots 1-3: Suspend / IsSuspended / Restore, PS2 names). Interface of the sound manager. Slots 1-3 and 38 are trivial, the rest pure.
@@ -213,6 +209,9 @@ class cSoundInterface {
 public:
 	static cPS2SoundInterface* GetSoundSystem(int p_create); // 0x4af2f0 (PS2 cSoundInterface::GetSoundSystem)
 	static int GetReverbType(); // 0x43dcd0 (PS2 cSoundInterface::GetReverbType)
+	// PS2 enum name (from the mangled GetQuality / SetQuality); enumerator names UNSURE-NAME, from the driver each
+	// value creates ("/nosfx" selects Off).
+	enum SoundQuality { eSoundQuality_Mono, eSoundQuality_Stereo, eSoundQuality_3D, eSoundQuality_Off };
 	virtual ~cSoundInterface() {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void Suspend() {}
@@ -340,7 +339,7 @@ public:
 	cSoundUnk0x34* FUN_004b0dc0(cObject* p_object); // the listener slot of an object
 	void FUN_004b0d80();
 	void FUN_004b0df0(const Vector* p_pos, Vector* p_out);
-	void FUN_004b0ed0(const Vector* p_pos, struct sSoundListener** p_out); // nearest listener to a position?
+	void FUN_004b0ed0(const Vector* p_pos, cSoundUnk0x34** p_out); // nearest listener to a position?
 	int FUN_004b0f90();                 // true while m_unk0x24b9c is positive (listener count?)
 	int FUN_004ee880(int p_b, int p_a); // queue a commentary sample
 	int FUN_004ee900();                 // play the next queued sample

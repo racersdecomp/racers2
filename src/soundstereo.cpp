@@ -188,18 +188,18 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 				pos = p_sound->m_unk0x10;
 			}
 
-			sSoundListener* listener = 0;
+			cSoundUnk0x34* listener = 0;
 			s_sound->FUN_004b0ed0(&pos, &listener);
 
 			if (listener) {
 				Vector listenerPos;
-				FUN_004f11e0(listener->m_object, &listenerPos);
+				FUN_004f11e0(listener->m_unk0x24, &listenerPos);
 
 				Vector delta = pos;
 				delta -= listenerPos;
 
 				Vector axis[3];
-				FUN_004f1270(listener->m_object, &axis[0], &axis[1], &axis[2]);
+				FUN_004f1270(listener->m_unk0x24, &axis[0], &axis[1], &axis[2]);
 
 				Vector local;
 				local.m_x = Dot(&delta, &axis[0]);

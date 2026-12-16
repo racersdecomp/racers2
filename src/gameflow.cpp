@@ -428,7 +428,7 @@ void cSecondaryManager::SetSoundQuality()
 {
 	int mode = gpGameData->m_soundQuality;
 	if (FUN_004b4a60("/nosfx")) {
-		mode = 3;
+		mode = cSoundInterface::eSoundQuality_Off;
 	}
 
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
