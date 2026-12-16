@@ -186,21 +186,21 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, wchar_t* p_name, int p_wrap
 			sprite->SetTextureRect(*table->FUN_inline_Entry(0xaf + i));
 			m_sprites[i]->SetLayer(9);
 			m_sprites[i]->SetVisibility(1);
-			if (i == 2) {
-				m_sprites[2]->SetAlpha(0x7f);
+			if (i == tNameEntryButtonOk) {
+				m_sprites[tNameEntryButtonOk]->SetAlpha(0x7f);
 			}
 		}
 
 		pos.m_x = p_pos.m_x;
 		pos.m_y = pos.m_y + k_unk0x5303e4;
-		m_sprites[0]->SetPosition(pos);
-		m_sprites[0]->SetSize(BottomRowSpaceBarSize);
+		m_sprites[tNameEntryButtonSpace]->SetPosition(pos);
+		m_sprites[tNameEntryButtonSpace]->SetSize(BottomRowSpaceBarSize);
 		pos.m_x = pos.m_x + BottomRowOffset2X;
-		m_sprites[1]->SetPosition(pos);
-		m_sprites[1]->SetSize(BottomRowButtonSize);
+		m_sprites[tNameEntryButtonBackspace]->SetPosition(pos);
+		m_sprites[tNameEntryButtonBackspace]->SetSize(BottomRowButtonSize);
 		pos.m_x = pos.m_x + BottomRowOffset3X;
-		m_sprites[2]->SetPosition(pos);
-		m_sprites[2]->SetSize(BottomRowButtonSize);
+		m_sprites[tNameEntryButtonOk]->SetPosition(pos);
+		m_sprites[tNameEntryButtonOk]->SetSize(BottomRowButtonSize);
 
 		m_len = 0;
 		wchar_t* dest = m_name;
@@ -240,7 +240,7 @@ void cNameEntry::Begin(int p_id, const sVec2& p_pos, wchar_t* p_name, int p_wrap
 		}
 
 		m_row = 5;
-		m_col = 2;
+		m_col = tNameEntryButtonOk;
 		m_done = 0;
 		HighlightActiveChars(1);
 		HighlightUnderString(1);
@@ -323,43 +323,43 @@ void cNameEntry::DeleteNameChar()
 // FUNCTION: LEGORACERS2 0x424c80
 void cNameEntry::HighlightActiveChars(int p_on)
 {
-	unsigned int colour = 0xffffffff;
+	cBGRA colour(0xffffffffu);
 	if (p_on != 0) {
 		if ((~gTheGameManager.m_pMenuManager->m_activePlayers & 1) == 0) {
-			colour = *(unsigned int*) &NiceRedColour;
+			colour = cBGRA(NiceRedColour.m_value);
 		}
 		else {
-			colour = *(unsigned int*) &NiceBlueColour;
+			colour = cBGRA(NiceBlueColour.m_value);
 		}
 	}
 
 	if (m_row == 5) {
 		cOverlay* sprite = m_sprites[m_col];
-		if (m_col == 2) {
+		if (m_col == tNameEntryButtonOk) {
 			sprite->SetAlpha((p_on != 0) ? 0xff : 0x7f);
 			return;
 		}
-		sprite->SetColour(*(const cBGRA*) &colour);
+		sprite->SetColour(colour);
 		return;
 	}
-	m_keys[m_row][m_col]->SetColour(*(const cBGRA*) &colour);
+	m_keys[m_row][m_col]->SetColour(colour);
 }
 
 // FUNCTION: LEGORACERS2 0x424d10
 void cNameEntry::HighlightUnderString(int p_on)
 {
-	unsigned int colour = 0xffffffff;
+	cBGRA colour(0xffffffffu);
 	if (p_on != 0) {
 		if ((~gTheGameManager.m_pMenuManager->m_activePlayers & 1) == 0) {
-			colour = *(unsigned int*) &NiceRedColour;
+			colour = cBGRA(NiceRedColour.m_value);
 		}
 		else {
-			colour = *(unsigned int*) &NiceBlueColour;
+			colour = cBGRA(NiceBlueColour.m_value);
 		}
 	}
 
 	if (m_len < 8) {
-		m_cursorText[m_len]->SetColour(*(const cBGRA*) &colour);
+		m_cursorText[m_len]->SetColour(colour);
 	}
 }
 
@@ -383,8 +383,8 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 		if (m_hoverRow != -1 && m_hoverCol != -1) {
 			cursor->SetCursorActive(1);
 		}
-		sPoint2 mouse;
-		cursor->GetCursorPosition(*((sVec2*) &mouse));
+		sVec2 mouse;
+		cursor->GetCursorPosition(mouse);
 		if (AbsBits(m_mouse.m_x - mouse.m_x) > 0.0001f || AbsBits(m_mouse.m_y - mouse.m_y) > 0.0001f || click != 0) {
 			if (m_hoverRow != -1 && m_hoverCol != -1) {
 				row = m_hoverRow;
@@ -425,7 +425,7 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 		if (row != m_row) {
 			if (row == 5) {
 				p_out = 3;
-				col = 0;
+				col = tNameEntryButtonSpace;
 			}
 			else {
 				if (m_row == 5) {
@@ -487,13 +487,13 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 				p_out = 1;
 				return 1;
 			}
-			FUN_004251e0(&p_out, &row, &col);
+			CheckForKeyboardTyping(p_out, row, col);
 		}
 		else {
 			int typed = 0;
 			if (m_row == 5) {
 				switch (m_col) {
-				case 1:
+				case tNameEntryButtonBackspace:
 					if (m_len != 0) {
 						DeleteNameChar();
 						p_out = 1;
@@ -502,7 +502,7 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 						p_out = 2;
 					}
 					break;
-				case 2:
+				case tNameEntryButtonOk:
 					if (m_len != 0) {
 						m_done = 1;
 						p_out = 0;
@@ -525,14 +525,14 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 				AddNameChar(m_row, m_col);
 				if (m_len >= 8) {
 					row = 5;
-					col = 2;
+					col = tNameEntryButtonOk;
 				}
 			}
 		}
 	}
 
 	if (p_out != -1) {
-		if (m_len < 8 || (row == 5 && col != 0)) {
+		if (m_len < 8 || (row == 5 && col != tNameEntryButtonSpace)) {
 			HighlightActiveChars(0);
 			m_row = row;
 			m_col = col;
@@ -547,7 +547,7 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x4251e0
-void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
+void cNameEntry::CheckForKeyboardTyping(int& p_out, int& p_row, int& p_col)
 {
 	cInputDevice* pad = gpInputSystem->GetNextDevice(0, tKeyboard);
 	if (pad == 0) {
@@ -574,18 +574,18 @@ void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 	m_lastKey = key;
 	if (key == 0xe) {
 		if (m_len > 0) {
-			*p_out = 0;
+			p_out = 0;
 			DeleteNameChar();
 			if (m_len == 0) {
-				*p_row = 5;
-				*p_col = 1;
+				p_row = 5;
+				p_col = tNameEntryButtonBackspace;
 				return;
 			}
-			*p_row = 5;
-			*p_col = 2;
+			p_row = 5;
+			p_col = tNameEntryButtonOk;
 			return;
 		}
-		*p_out = 2;
+		p_out = 2;
 		return;
 	}
 
@@ -633,7 +633,7 @@ void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 	if (digit != -1) {
 		if (digit == 10) {
 			row = 5;
-			col = 0;
+			col = tNameEntryButtonSpace;
 		}
 		else {
 			row = m_rows;
@@ -689,13 +689,13 @@ void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 	}
 
 	if (m_len < 8) {
-		*p_out = 0;
+		p_out = 0;
 		AddNameChar(row, col);
-		*p_row = 5;
-		*p_col = 2;
+		p_row = 5;
+		p_col = tNameEntryButtonOk;
 		return;
 	}
-	*p_out = 2;
+	p_out = 2;
 }
 
 // FUNCTION: LEGORACERS2 0x425460
@@ -735,12 +735,12 @@ void cNameEntry::GetMouseActiveChar(int& p_row, int& p_col, const cMouseControl*
 	for (int i = 0; i < 3; i++) {
 		cOverlay* sprite = m_sprites[i];
 		if (sprite != 0) {
-			if (i == 0) {
+			if (i == tNameEntryButtonSpace) {
 				if (m_len >= 8) {
 					continue;
 				}
 			}
-			else if (i == 2) {
+			else if (i == tNameEntryButtonOk) {
 				if (m_len == 0) {
 					continue;
 				}
@@ -789,8 +789,8 @@ void cNameEntry::FindMenuItemBounds()
 	m_menuItemTabBoundMin = sVec2(1.0f, 1.0f);
 	m_menuItemTabBoundMax = sVec2(0.0f, 0.0f);
 
-	sPoint2 lo;
-	sPoint2 hi;
+	sVec2 lo;
+	sVec2 hi;
 	for (int i = 0; i < 16; i++) {
 		cTextString* text;
 		if (i < 8) {
@@ -800,7 +800,7 @@ void cNameEntry::FindMenuItemBounds()
 			text = m_nameText[i - 8];
 		}
 		if (text->m_text[0] != 0) {
-			text->GetStringBounds(*((sVec2*) &lo), *((sVec2*) &hi));
+			text->GetStringBounds(lo, hi);
 			if (lo.m_x < m_boundsMin.m_x) {
 				m_boundsMin.m_x = lo.m_x;
 			}
@@ -819,7 +819,7 @@ void cNameEntry::FindMenuItemBounds()
 	for (int row = 0; row < 5; row++) {
 		for (int col = 0; col < 10; col++) {
 			if (m_keys[row][col]->m_text[0] != 0) {
-				m_keys[row][col]->GetStringBounds(*((sVec2*) &lo), *((sVec2*) &hi));
+				m_keys[row][col]->GetStringBounds(lo, hi);
 				if (lo.m_x < m_boundsMin.m_x) {
 					m_boundsMin.m_x = lo.m_x;
 				}
@@ -838,7 +838,7 @@ void cNameEntry::FindMenuItemBounds()
 
 	for (int k = 0; k < 3; k++) {
 		if (m_sprites[k] != 0) {
-			m_sprites[k]->GetOverlayBounds(*((sVec2*) &lo), *((sVec2*) &hi));
+			m_sprites[k]->GetOverlayBounds(lo, hi);
 			if (lo.m_x < m_boundsMin.m_x) {
 				m_boundsMin.m_x = lo.m_x;
 			}

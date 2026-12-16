@@ -3,6 +3,13 @@
 
 #include "menuitems.h"
 
+// UNSURE-NAME: columns of the button row (space, backspace, ok); no PS2 enum, named from behaviour.
+enum eNameEntryButton {
+	tNameEntryButtonSpace = 0,
+	tNameEntryButtonBackspace = 1,
+	tNameEntryButtonOk = 2
+};
+
 // The on-screen keyboard of the front end (unit 0x4242b0 - 0x425820): a menu item (vtable
 // 0x530400, 0x1fc bytes, built at 0x4243b0) that edits a name of up to eight characters. It
 // shows the characters of the localised string 0xb5 as a grid of up to four rows of ten keys, a
@@ -20,7 +27,7 @@ public:
 	void DeleteNameChar();                                                                // backspace
 	void HighlightActiveChars(int p_on);                                                        // highlight the selected key
 	void HighlightUnderString(int p_on);                                                        // highlight the cursor
-	void FUN_004251e0(int* p_out, int* p_row, int* p_col);                              // keyboard keys
+	void CheckForKeyboardTyping(int& p_out, int& p_row, int& p_col); // 0x4251e0: keyboard keys (PS2 name and signature; the PS2 body is a bare return, its Update calls it where the PC calls 0x4251e0)
 	wchar_t* GetName();                                                            // the name once done
 	void GetMouseActiveChar(int& p_row, int& p_col, const cMouseControl* p_cursor);                  // key under the pointer
 
@@ -46,8 +53,6 @@ public:
 	int m_hoverRow;                // 0x1f0 key under the pointer
 	int m_hoverCol;                // 0x1f4
 	int m_lastKey;                 // 0x1f8 keyboard key held at the last poll
-public: // PS2 method (void: PS2 body is a bare return)
-	void CheckForKeyboardTyping(int&, int&, int&); // PS2: cNameEntry::CheckForKeyboardTyping(int&,int&,int&)
 };
 
 #endif // NAMEENTRY_H
