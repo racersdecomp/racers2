@@ -179,6 +179,11 @@ mobilebody.cpp	raw	return \((Vector|Matrix|Quaternion)\*\) &m_	FALSE: only remov
 minifig.cpp	raw	cUnk0x5430f8\*\) &gLegoCollisionEffects	INHERENT for now: the original builds the object with cAtomPhysics vtable 0x531c3c, PS2 cLegoCollisionEffects has only a dtor; deriving the class drops 0x4515d0 100->88.89 and unpairs 0x451600	son195
 minifig.cpp	raw	\*\(float\*\) p_value	INHERENT: untyped void* message payload (cObject::ProcessMessage)	son195
 minifig.cpp	raw	sMiniFigColour\(const sMiniFigColour& p_other\)	INHERENT: 4-byte colour copied as one dword (match-only copy ctor, colour pack)	son195
+slizerdisk.cpp	raw	\*\(unsigned int\*\) bytes	INHERENT: four alpha bytes packed into one vertex colour dword (colour pun; V1)	son198
+slizerdisk.cpp	raw	&node->m_ySize = \*\(int\*\) &size	INHERENT: float copied as an integer word, as the original (V1/V3; match-only, no source lever found, UNVERIFIED)	son198
+minifigfactory.cpp	raw	\((Vector|Quaternion)&\) fig->m_unk0x	FALSE: derived-to-base reference upcast (sMiniFigVec3 / sMiniFigQuat), not a view (V4)	son198
+aitrack.cpp	raw	\(Vector&\) m_corners\[i\]	FALSE: derived-to-base reference upcast (sAIQuadCorner : Vector), not a view (V4)	son198
+aitrack.cpp	raw	\*\(Vector\*\) this = g_defaultPosition	FALSE: upcast of this to its own base (aitrack.h sAIQuadCorner) (V1)	son198
 unk5331f0.cpp	inherent	\*\(int\*\) &pos\.m_y = \*\(int\*\) &t;	float bit copy keeps t in memory; pos.m_y = t, pos.Set and sVec2(0,t) all give 84.2 (100 with the int copy); no source lever found (UNVERIFIED)	son197
 terrainrender.cpp	inherent	\*\(sColour4\*\) &wire	colour pun: one dword pushed as sColour4; a byte-wise local costs a frame slot (site comment)	son197
 terrainrender.cpp	inherent	\*\(int\*\) &params\.m_ambient = -1	colour pun: the four colour bytes stored as one dword	son197
@@ -191,3 +196,11 @@ generalmobile.cpp	inherent	\*\(unsigned int\*\) this = p_word	bit-field flags wo
 window.cpp	inherent	\(HBRUSH\) \(\(unsigned int\) p_background	opaque Win32 HBRUSH handle arithmetic (stock-brush index + 1): no member or type exists for a handle value	sav17
 watersheet.cpp	inherent	\*\(Vector\*\) vertex	byte stride walk of the locked vertex buffer (GetVector / GetNormalOffset / GetTextureCoordsOffset are runtime offsets): the vertex format is runtime data	sav17
 vizshapes.cpp	inherent	\*\(Vector\*\) data	vertex stride walk of an untyped vertex buffer (m_data stepped by m_stride), position read as Vector	sav17
+network.cpp	inherent	\*\(int\*\) write	ring-buffer serialization: the queue is a char ring with wraparound, the 4-byte length prefix written through int* is the real shape (no member type expresses it)	sav15
+network.cpp	inherent	\*\(int\*\) m_read	ring-buffer read of the same 4-byte length prefix, same reason	sav15
+commentaryplayer.cpp	inherent	\(float&\) p_a	float bits carried in the int ABI slot of the shared virtual cSoundInterface::StreamingSFXVol(int); retyping ripples into soundmanager.h/soundcommentary.cpp (out of block) and no PS2 pair decides float	sav15
+unk4337b0.cpp	inherent	tUnk0x4338c0SetFloat	pointer-to-member pun binds callers to the ICF-folded body 0x502a10; the real out-of-line member store measured 8 drops (our link does not co-locate the fold)	sav15
+shockwave.cpp	inherent	\*\(Vector\*\) node->m_userFloats	cParticle::m_userFloats is a generic per-effect float[5] scratch used as scalars in 12 units; shockwave stores a Vector into its first 3 floats - no member type replaces the view (particle.h)	sav16
+modelinstance.cpp	inherent	\*\(int\*\) &m_fade	float bit-pattern nonzero test (IsFading): VC6 emits a float compare for `!= 0.0f` (measured), so the original integer test is deliberate; PS2 cRenderObject::Fade is float, no member type replaces it	sav16
+localisation.cpp	inherent	\(char\*\) m_data \+ offset	variable-offset header read: numStrings sits after charTable[numChars] (offset = numChars*4 + 8), no fixed struct field exists (localisation.h documents the layout)	sav16
+localisation.cpp	inherent	m_records \+ m_StringLookupEntrySize	variable-size record walk: the int at the end of each m_StringLookupEntrySize-byte record is the string offset; no fixed struct replaces it	sav16

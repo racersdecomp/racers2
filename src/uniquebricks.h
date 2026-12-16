@@ -1,6 +1,7 @@
 #ifndef UNIQUEBRICKS_H
 #define UNIQUEBRICKS_H
 
+#include <string.h>
 #include "objectlist.h"
 
 struct sBrickCreationWrapper; // brickcreation.h
@@ -74,9 +75,9 @@ struct sInitLegoUniqueBlocks {
 		float p_scale, const sFileName& p_0, const sFileName& p_1, const sFileName& p_2)
 		: m_head(p_head)
 	{
-		*(sFileName*) m_listName = p_0;
-		*(sFileName*) m_genericList = p_1;
-		*(sFileName*) m_worldList = p_2;
+		memcpy(m_listName, p_0.m_name, sizeof(m_listName));
+		memcpy(m_genericList, p_1.m_name, sizeof(m_genericList));
+		memcpy(m_worldList, p_2.m_name, sizeof(m_worldList));
 		m_cars = p_players;
 		m_numCars = p_count;
 		m_garageCars = 0;

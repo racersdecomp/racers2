@@ -366,7 +366,7 @@ int cWavStream::FillBuffer(int p_mode)
 				bytes = m_segmentSize * count;
 
 				for (int i = count - 1; i > 0; i--) {
-					InterlockedDecrement((LONG*) &m_pending);
+					InterlockedDecrement(&m_pending);
 				}
 			}
 
@@ -400,7 +400,7 @@ int cWavStream::FillBuffer(int p_mode)
 	}
 
 	if (p_mode == eWavFill_Segments) {
-		InterlockedIncrement((LONG*) &m_pending);
+		InterlockedIncrement(&m_pending);
 	}
 
 	return 0;

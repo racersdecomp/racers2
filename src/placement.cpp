@@ -17,9 +17,9 @@ scPhysics::scPhysics()
 	for (unsigned int base = 0; base < 9; base += 3) {
 		for (j = 0; j < 3; j++) {
 			if (i == j) {
-				((float*) &m_rot)[j + base] = 1.0f;
+				(&m_rot.m_m[0][0])[j + base] = 1.0f;
 			} else {
-				((float*) &m_rot)[j + base] = 0.0f;
+				(&m_rot.m_m[0][0])[j + base] = 0.0f;
 			}
 		}
 
