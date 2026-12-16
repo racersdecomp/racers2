@@ -100,7 +100,7 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 	}
 
 	switch (m_unk0x94_mask) {
-	case 4: {
+	case eLongAxisX: {
 		float c = m_unk0x18.m_x;
 		float hi = p_max.m_x;
 		float lo = p_min.m_x;
@@ -123,7 +123,7 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 		}
 		return 1;
 	}
-	case 2: {
+	case eLongAxisY: {
 		float c = m_unk0x18.m_y;
 		float hi = p_max.m_y;
 		float lo = p_min.m_y;
@@ -146,7 +146,7 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 		}
 		return 1;
 	}
-	case 1: {
+	case eLongAxisZ: {
 		float c = m_unk0x18.m_y;
 		// UNSURE-INIT (KILLED-DEF-KEY)
 		float lo = 0.0f, hi = p_max.m_z;
@@ -170,22 +170,22 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 		}
 		return 1;
 	}
-	case 6:
+	case eLongAxisX | eLongAxisY:
 		if (FUN_0050a470(minX, minY, maxX, maxY, m_unk0x18.m_x, m_unk0x18.m_y)) {
 			break;
 		}
 		return 0;
-	case 5:
+	case eLongAxisX | eLongAxisZ:
 		if (FUN_0050a470(minX, minZ, maxX, maxZ, m_unk0x18.m_x, m_unk0x18.m_z)) {
 			break;
 		}
 		return 0;
-	case 3:
+	case eLongAxisY | eLongAxisZ:
 		if (FUN_0050a470(minY, minZ, maxY, maxZ, m_unk0x18.m_y, m_unk0x18.m_z)) {
 			break;
 		}
 		return 0;
-	case 7:
+	case eLongAxisX | eLongAxisY | eLongAxisZ:
 		if (FUN_0050a8b0(minX, minY, minZ, maxX, maxY, maxZ)) {
 			break;
 		}

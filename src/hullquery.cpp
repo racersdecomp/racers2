@@ -167,28 +167,28 @@ void scAABBtree::FindBranchScale(float p_scale, Vector& p_out) const
 	case 0:
 		p_out = *v;
 		return;
-	case 4:
+	case eLongAxisX:
 		p_out.m_x = p_scale * v->m_x;
 		return;
-	case 2:
+	case eLongAxisY:
 		p_out.m_y = p_scale * v->m_y;
 		return;
-	case 1:
+	case eLongAxisZ:
 		p_out.m_z = p_scale * v->m_z;
 		return;
-	case 6:
+	case eLongAxisX | eLongAxisY:
 		p_out.m_x = p_scale * v->m_x;
 		p_out.m_y = p_scale * v->m_y;
 		return;
-	case 5:
+	case eLongAxisX | eLongAxisZ:
 		p_out.m_x = p_scale * v->m_x;
 		p_out.m_z = p_scale * v->m_z;
 		return;
-	case 3:
+	case eLongAxisY | eLongAxisZ:
 		p_out.m_y = p_scale * v->m_y;
 		p_out.m_z = p_scale * v->m_z;
 		return;
-	case 7:
+	case eLongAxisX | eLongAxisY | eLongAxisZ:
 		p_out.m_x = p_scale * v->m_x;
 		p_out.m_y = p_scale * v->m_y;
 		p_out.m_z = p_scale * v->m_z;

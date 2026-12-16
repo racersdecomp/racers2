@@ -86,17 +86,17 @@ void scAABBtree::GetSubdivisionInfo()
 	m_unk0x98 = 0;
 
 	if (longX) {
-		m_unk0x94_mask = 4;
+		m_unk0x94_mask = eLongAxisX;
 		m_unk0x98 = 1;
 	}
 
 	if (longY) {
-		m_unk0x94_mask |= 2;
+		m_unk0x94_mask |= eLongAxisY;
 		m_unk0x98++;
 	}
 
 	if (longZ) {
-		m_unk0x94_mask |= 1;
+		m_unk0x94_mask |= eLongAxisZ;
 		m_unk0x98++;
 	}
 
@@ -107,7 +107,7 @@ void scAABBtree::GetSubdivisionInfo()
 	switch (m_unk0x94_mask) {
 	case 0:
 		return; // orig: case 0 is in the jump table (no `dec eax`)
-	case 6:
+	case eLongAxisX | eLongAxisY:
 		m_unk0x90 = 4;
 		m_unk0x30[0] = Vector(-h.m_x, -h.m_y, 0.0f);
 		m_unk0x30[1] = Vector(h.m_x, -h.m_y, 0.0f);
@@ -118,7 +118,7 @@ void scAABBtree::GetSubdivisionInfo()
 		*(sVec2*) m_unk0xb4[2] = sVec2(-h.m_x, h.m_y);
 		*(sVec2*) m_unk0xb4[3] = sVec2(h.m_x, h.m_y);
 		break;
-	case 5:
+	case eLongAxisX | eLongAxisZ:
 		m_unk0x90 = 4;
 		m_unk0x30[0] = Vector(-h.m_x, 0.0f, -h.m_z);
 		m_unk0x30[1] = Vector(h.m_x, 0.0f, -h.m_z);
@@ -129,7 +129,7 @@ void scAABBtree::GetSubdivisionInfo()
 		*(sVec2*) m_unk0xb4[2] = sVec2(-h.m_x, h.m_z);
 		*(sVec2*) m_unk0xb4[3] = sVec2(h.m_x, h.m_z);
 		break;
-	case 3:
+	case eLongAxisY | eLongAxisZ:
 		m_unk0x90 = 4;
 		m_unk0x30[0] = Vector(0.0f, -h.m_y, -h.m_z);
 		m_unk0x30[1] = Vector(0.0f, h.m_y, -h.m_z);
@@ -140,11 +140,11 @@ void scAABBtree::GetSubdivisionInfo()
 		*(sVec2*) m_unk0xb4[2] = sVec2(-h.m_y, h.m_z);
 		*(sVec2*) m_unk0xb4[3] = sVec2(h.m_y, h.m_z);
 		break;
-	case 1:
-	case 2:
-	case 4:
-	case 7:
-		m_unk0x94_mask = 7;
+	case eLongAxisZ:
+	case eLongAxisY:
+	case eLongAxisX:
+	case eLongAxisX | eLongAxisY | eLongAxisZ:
+		m_unk0x94_mask = eLongAxisX | eLongAxisY | eLongAxisZ;
 		m_unk0x90 = 8;
 		m_unk0x30[0] = Vector(-h.m_x, -h.m_y, -h.m_z);
 		m_unk0x30[1] = Vector(h.m_x, -h.m_y, -h.m_z);

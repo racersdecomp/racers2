@@ -223,6 +223,14 @@ struct scAABBtree {
 	// debug drawing, no PC code.
 	void DrawBranch(const sNodeEntry* p_branch, const scPhysics* p_physics) const;
 
+	// The long axes of the box (m_unk0x94_mask, built by GetSubdivisionInfo in hulllist.cpp): one bit per axis
+	// along which the cells are subdivided. UNSURE-NAME: names from behaviour (no PS2 enum found).
+	enum {
+		eLongAxisZ = 1,
+		eLongAxisY = 2,
+		eLongAxisX = 4
+	};
+
 	unsigned short* m_unk0x00; // 0x00
 	int m_unk0x04;             // 0x04
 	scMesh m_mesh;       // 0x08
@@ -234,7 +242,7 @@ struct scAABBtree {
 	union {
 		int m_unk0x94[8];
 		struct {
-			unsigned int m_unk0x94_mask; // 4 = x, 2 = y, 1 = z is a long axis
+			unsigned int m_unk0x94_mask; // eLongAxis* flags (x 4, y 2, z 1)
 			int m_unk0x98;               // number of long axes
 			Vector m_unk0x9c;             // box minimum
 			Vector m_unk0xa8;             // box maximum
