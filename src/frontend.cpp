@@ -2458,8 +2458,8 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuControls:
 		switch (item) {
-		case 0:
-		case 1:
+		case eControlsItem_Player1:
+		case eControlsItem_Player2:
 			if (demos->StateMenu(item + 1) != 0) {
 				m_nextActivePlayers = item + 1;
 				PushMenu(tMenuChooseButtons, tMenuControlSameAsParent, 0);
@@ -2468,7 +2468,7 @@ int cMenuManager::SelectMenuItem()
 				PlayMenuSound(2);
 			}
 			break;
-		case 5:
+		case eControlsItem_Back:
 			PopMenu(1, 1);
 			break;
 		default:
@@ -2478,13 +2478,13 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuGraphics:
 		switch (item) {
-		case 0:
-		case 1:
-		case 2:
-		case 3:
+		case eGraphicsItem_Option0:
+		case eGraphicsItem_Option1:
+		case eGraphicsItem_Option2:
+		case eGraphicsItem_Option3:
 			result = 0;
 			break;
-		case 5:
+		case eGraphicsItem_Back:
 			PopMenu(1, 1);
 			break;
 		default:
@@ -2493,7 +2493,7 @@ int cMenuManager::SelectMenuItem()
 		}
 		break;
 	case tMenuLanguage:
-		if (item == 0) {
+		if (item == eLanguageItem_Language) {
 			if (GetRootMenuType() == tMenuLanguage) {
 				StartNewRootMenu(tMenuMainMenu);
 			} else {
@@ -2505,13 +2505,13 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuConfigure:
 		switch (item) {
-		case 0:
+		case eConfigureItem_ChooseButtons:
 			PushMenu(tMenuChooseButtons, tMenuControlSameAsParent, 0);
 			break;
-		case 1:
+		case eConfigureItem_Vibration:
 			PushMenu(tMenuVibration, tMenuControlSameAsParent, 0);
 			break;
-		case 5:
+		case eConfigureItem_Back:
 			PopMenu(1, 1);
 			break;
 		default:
@@ -2520,7 +2520,7 @@ int cMenuManager::SelectMenuItem()
 		}
 		break;
 	case tMenuChooseButtons:
-		if (item == 0
+		if (item == eChooseButtonsItem_Confirm
 			&& GetControllerConfigMapping(0, gpGameData->m_controllerMappings[~(unsigned int) m_activePlayers & 1]) != 0) {
 			PopMenu(1, 1);
 		} else {
@@ -2529,15 +2529,15 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuSplitScreen:
 		switch (item) {
-		case 3:
+		case eSplitScreenItem_Adventure:
 			gpRaceData->m_adventureMode = 1;
 			PushMenu(tMenuAdventure, tMenuControlSameAsParent, 0);
 			break;
-		case 0:
+		case eSplitScreenItem_Arcade:
 			gpRaceData->m_raceType = tRaceTypeArcade;
 			PushMenu(tMenuChooseWorld, tMenuControlSameAsParent, 0);
 			break;
-		case 1:
+		case eSplitScreenItem_League:
 			if (demos->StateMenu(1) != 0) {
 				gpRaceData->m_raceType = tRaceTypeLeague;
 				m_nextActivePlayers = 1;
@@ -2549,15 +2549,15 @@ int cMenuManager::SelectMenuItem()
 				PlayMenuSound(2);
 			}
 			break;
-		case 4:
+		case eSplitScreenItem_BonusGame:
 			gpRaceData->m_raceType = tRaceTypeBonusGame;
 			PushMenu(tMenuChooseWorld, tMenuControlSameAsParent, 0);
 			break;
-		case 2:
+		case eSplitScreenItem_Battle:
 			gpRaceData->m_raceType = tRaceTypeBattle;
 			PushMenu(tMenuChooseWorld, tMenuControlSameAsParent, 0);
 			break;
-		case 5:
+		case eSplitScreenItem_Back:
 			PopMenu(1, 1);
 			break;
 		default:
@@ -2567,19 +2567,19 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuNetwork:
 		switch (item) {
-		case 0:
+		case eNetworkItem_Host:
 			PushMenu(tMenuHost, tMenuControlSameAsParent, 0);
 			net = FE_NET;
 			net->m_mode = 1;
 			net->m_serverState = 0;
 			break;
-		case 1:
+		case eNetworkItem_Join:
 			PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 			net = FE_NET;
 			net->m_mode = 2;
 			net->m_clientState = 0;
 			break;
-		case 5:
+		case eNetworkItem_Back:
 			PopMenu(1, 1);
 			break;
 		default:
@@ -2589,20 +2589,20 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuHost:
 		switch (item) {
-		case 0:
+		case eHostItem_Arcade:
 			gpRaceData->m_raceType = tRaceTypeArcade;
 			PushMenu(tMenuChooseWorld, tMenuControlSameAsParent, 0);
 			break;
-		case 1:
+		case eHostItem_League:
 			gpRaceData->m_raceType = tRaceTypeLeague;
 			m_nextActivePlayers = 1;
 			PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 			break;
-		case 2:
+		case eHostItem_Battle:
 			gpRaceData->m_raceType = tRaceTypeBattle;
 			PushMenu(tMenuChooseWorld, tMenuControlSameAsParent, 0);
 			break;
-		case 5:
+		case eHostItem_Back:
 			PopMenu(1, 1);
 			break;
 		default:
@@ -2612,16 +2612,16 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuChooseSession:
 		switch (item) {
-		case 0:
-		case 1:
-		case 2:
-		case 3:
-		case 4:
+		case eChooseSessionItem_Session0:
+		case eChooseSessionItem_Session1:
+		case eChooseSessionItem_Session2:
+		case eChooseSessionItem_Session3:
+		case eChooseSessionItem_Session4:
 			if (FE_NET->ConnectToServer(item) != 0) {
 				PushMenu(tMenuLobby, tMenuControlSameAsParent, 0);
 			}
 			break;
-		case 5:
+		case eChooseSessionItem_Back:
 			FE_NET->SendPingResponse();
 			PopMenu(1, 1);
 			break;
@@ -2632,8 +2632,8 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuChooseP1OrP2:
 		switch (item) {
-		case 0:
-		case 1:
+		case eChooseP1OrP2Item_Player1:
+		case eChooseP1OrP2Item_Player2:
 			if (demos->StateMenu(item + 1) != 0) {
 				m_nextActivePlayers = item + 1;
 				PushMenu(tMenuBuilder, tMenuControlSameAsParent, 0);
@@ -2642,7 +2642,7 @@ int cMenuManager::SelectMenuItem()
 				PlayMenuSound(2);
 			}
 			break;
-		case 5:
+		case eChooseP1OrP2Item_Back:
 			PopMenu(1, 1);
 			break;
 		default:
@@ -2687,15 +2687,15 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case tMenuAdventure:
 		switch (item) {
-		case 0:
+		case eAdventureItem_NewGame:
 			gTheGameManager.m_pStoryManager->ResetStoryData();
 			PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 			break;
-		case 1:
+		case eAdventureItem_Continue:
 			m_yesNoSubMenuCurrTask = tYesNoSubMenuTaskContinueAdventure;
 			StartYesNoSubMenu(sVec2(0.5f, 0.55f), 0, -1, -1, 0x1b, -1);
 			break;
-		case 5:
+		case eAdventureItem_Back:
 			PopMenu(1, 1);
 			break;
 		default:
