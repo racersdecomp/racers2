@@ -934,6 +934,8 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 	m_pSortedDetail = FUN_inline_FindGroup(3);
 
 	// match-only DEAD-DEBUG-PAD (op91; policy cfs1, user 2026-12-08): the compiled-out load report of the model.
+	// THE BLOCK IS SIZE-FITTED: its statements (and their count) are chosen to reach the F.size window below, not recovered
+	// from the original; the text and the choice of printed members are a plausible reconstruction only (user 2026-12-15).
 	// Evidence that ReadModel had one: p_name is never used and the vertex / mesh totals are summed but never read, in
 	// the PC and the PS2 build alike (PS2 0x20ae70 never reads a1 and keeps the zeroed totals); a dead block's string
 	// literals are not emitted (op91 probe), so the exe cannot show its text. The statements are a reconstruction. What

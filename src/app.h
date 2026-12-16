@@ -94,7 +94,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int IsNTSCBuild() { return 0; }             // VTable0x7c: 0x7c
 	// FUNCTION: LEGORACERS2 0x40ec90 FOLDED
-	virtual sDisplayMode* GetDisplayMode() { return &m_mode; } // 0x80
+	virtual sDisplayMode* GetDisplayMode() { return &m_mode; } // 0x80 (PS2 slot 34 cApplication::GetGraphicsSettings() const, weak/inline there; type sAppGraphicsSettings vs our sDisplayMode, so not renamed: son108/son117)
 	virtual void SetDisplayMode(const sDisplayMode* p_mode, int p_save); // 0x84
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void DisplayStringToWindow(const char* p_message) {}  // VTable0x88: 0x88: show a MyPrintf message
@@ -108,7 +108,6 @@ public:
 	sDisplayMode m_mode; // 0x04
 	int m_unk0x10;       // 0x10
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void GetGraphicsSettings() const; // PS2-DECL: cApplication::GetGraphicsSettings() const
 	void SetGraphicsSettings(const struct sAppGraphicsSettings& p_settings, int p_arg); // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 type, forward only)
 };
 
