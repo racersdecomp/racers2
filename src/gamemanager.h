@@ -260,6 +260,10 @@ struct cCarLockData {
 };
 
 
+// Values of sInitRacerData::m_controlType (UNSURE-NAME: invented; named from behaviour in ChooseCars / SetRaceData:
+// human player, computer racer, copy of another racer's car = time-attack ghost).
+enum eRacerControl { tRacerControlHuman = 1, tRacerControlComputer = 2, tRacerControlCopy = 4 };
+
 // sRaceData::RacerData, PS2 sInitRacerData[8] (ps2_types: same layout and member names).
 // SIZE 0x344
 struct sInitRacerData {

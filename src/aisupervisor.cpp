@@ -357,7 +357,7 @@ int cLegoRacer::UpdateObject(float p_time)
 {
 	int i;
 	if (m_unk0x68 != 1 && m_unk0x68 != 3) {
-		if (m_unk0x6c == 1) {
+		if (m_unk0x6c == tRacerControlHuman) {
 			sRawInput state;
 			gpControlInterface->ReadController(this, state, 0, 1);
 			AF(sAIAnalog, 0xb4).CalculateEdgeValues((sAIInput*) &state);
@@ -504,7 +504,7 @@ int cLegoRacer::UpdateObject(float p_time)
 		// threading sees them before c2 if-converts them to `setne; add 2` (a `(x != 1) + 2` keeps the -1 test).
 		int sound = -1;
 		if (m_unk0x68 != 1) {
-			if (m_unk0x6c == 1 && m_unk0x120->GetLap() > m_unk0x120->GetNumLaps() && bit2 != 0) {
+			if (m_unk0x6c == tRacerControlHuman && m_unk0x120->GetLap() > m_unk0x120->GetNumLaps() && bit2 != 0) {
 				if (m_unk0x120->GetRacePosition() == 1) {
 					sound = cLegoRacer::tSoundWin;
 				}
@@ -1074,7 +1074,7 @@ void cLegoRacer::LoadSounds()
 	};
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	for (int i = 0; i < 6; i++) {
-		bool silent = m_unk0x6c != 1 || (i == 4 && gpRaceData->m_adventureMode == 0);
+		bool silent = m_unk0x6c != tRacerControlHuman || (i == 4 && gpRaceData->m_adventureMode == 0);
 		if (silent) {
 			m_unk0x1d0[i] = 0;
 		}

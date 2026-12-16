@@ -11,14 +11,15 @@
 #include <stdio.h>
 #include <string.h>
 
-// UNIT-COUNT-PAD: 2 symbols; the file-context tie (G10) of LoadMenuBoxTextures 0x4360d0 (tools/header_pads.tsv).
+// UNIT-COUNT-PAD: 4 symbols; the file-context tie (G10) of LoadMenuBoxTextures 0x4360d0 (tools/header_pads.tsv).
 // op126 (header batch 12-15): with the PS2 dead declarations SetEditorSleepAll / ResetBuffer / CopyOverlay /
 // eGetSurfaceIndex (+6 here) the exact sizes are 25 and 31 (g10solve --system; full build 25 = 100.00, was 54).
 // son104 (PS2-DECL batch, 65 PS2 method declarations): exact sizes become 22 and 28 (full build 22 = 100.00 on the merged tree).
 // son112 (final batch re-solve after HDR-1..4 + D0 + son104): g10solve --system exact at D=0 and D=58 -> sizes 22 and 16; full build pad 16 = 100.00, no other row moves vs pad 22 (smallest exact kept).
 // The real declarations are not identified.
 // resolve-pads (g10solve --resolve-pads): was 16, exact D = 50,56
-extern int g_tempHudPad0, g_tempHudPad1;
+// resolve-pads (g10solve --resolve-pads): was 2, exact D = 2,60
+extern int g_tempHudPad0, g_tempHudPad1, g_tempHudPad2, g_tempHudPad3;
 
 // Unit 0x4341a0 - 0x4377b0. 0x4341a0/0x4341b0 is maths.h's initialiser pair (not annotated); the
 // thunks at 0x4341c0, 0x4341e0 and 0x434210 and the initialisers behind them build the globals
