@@ -208,7 +208,7 @@ public:
 	int DataFileExists();
 
 	sFileName m_dir;                  // 0xb4
-	int m_unk0x134;                   // 0x134 number of texture layers
+	int m_numTexLayers;               // 0x134 number of texture layers (name from the "NumTexLayers < 1" check)
 	Vector m_scale;                   // 0x138 grid cell size (x, height unit, z)
 	Vector m_invScale;                // 0x144 1 / m_scale per axis. UNSURE-NAME
 	Vector m_baseScale;               // 0x150 m_scale before the height scale. UNSURE-NAME
@@ -260,8 +260,8 @@ public:
 	int m_unk0x4ae0;                  // 0x4ae0
 	void* m_unk0x4ae4;                // 0x4ae4
 
-	int m_unk0x4ae8;                  // 0x4ae8
-	int m_unk0x4aec;                  // 0x4aec
+	int m_numEdgeMips;                // 0x4ae8 mip levels with edge data (CreateMipEdges). UNSURE-NAME
+	int m_numMips;                    // 0x4aec mip levels (CreateMipLevels). UNSURE-NAME
 	int RayOccludedWorld(const Vector& p_from, const Vector& p_to, float& p_t, Vector& p_point, Vector& p_normal); // PS2, unreferenced (no PC code) (hdr29)
 	void eCreateOcclusion(); // PS2, unreferenced (no PC code) (hdr29)
 	void eGetClosestPoint(const Vector& p_pos, int& p_x, int& p_z); // PS2, unreferenced (no PC code) (hdr29)

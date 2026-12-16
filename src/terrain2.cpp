@@ -109,10 +109,10 @@ void cTerrain2::InitialiseObject()
 			ReadTerrainData();
 		} else {
 			int found = 1;
-			m_unk0x134 = 0;
+			m_numTexLayers = 0;
 			FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x6 (k window 6..12, sco23; restored by sco31, plan_1214 decision 1: 81.26 -> 99.16)
 			while (1) {
-				sprintf(name, "Texture%i.tga", m_unk0x134 + 1);
+				sprintf(name, "Texture%i.tga", m_numTexLayers + 1);
 				m_dir.GetFileName(path, name);
 				cFile(path.m_name, tFileRead, &found);
 
@@ -120,7 +120,7 @@ void cTerrain2::InitialiseObject()
 					break;
 				}
 
-				sprintf(name, "Alpha%i.tga", m_unk0x134 + 1);
+				sprintf(name, "Alpha%i.tga", m_numTexLayers + 1);
 				m_dir.GetFileName(path, name);
 				cFile(path.m_name, tFileRead, &found);
 
@@ -128,10 +128,10 @@ void cTerrain2::InitialiseObject()
 					break;
 				}
 
-				m_unk0x134++;
+				m_numTexLayers++;
 			}
 
-			if (m_unk0x134 < 1) {
+			if (m_numTexLayers < 1) {
 				Fatal("NumTexLayers < 1");
 			}
 		}
@@ -139,7 +139,7 @@ void cTerrain2::InitialiseObject()
 		m_dir.GetFileName(path, "DRILLER_ROCK.TGA");
 		m_unk0x4a58 = gpRenderer->LoadTexture(path.m_name, 0, -1, 1, 1);
 
-		for (int i = 0; i < m_unk0x134; i++) {
+		for (int i = 0; i < m_numTexLayers; i++) {
 			sprintf(name, "Texture%i.tga", i + 1);
 			m_dir.GetFileName(path, name);
 			m_layerIds[i] = gpRenderer->LoadTexture(path.m_name, 0, -1, 1, 1);
@@ -340,65 +340,37 @@ void cTerrain2::ShutDownObject()
 
 		cCollisionSystem::Delete(cObject::m_pPhysicsObject->m_pCollObject);
 		FUN_004b9890(&m_unk0x4a80);
-		int* link = (int*) &m_meshes[1].m_mesh.m_pPrimitiveBuffer;
-		int i = 0xff;
-		do {
-			*link = 0;
-			link += 0x12;
-			i--;
-		} while (i != 0);
+		int i;
+		for (i = 1; i < 0x100; i++) {
+			m_meshes[i].m_mesh.m_pPrimitiveBuffer = 0;
+		}
 
-		cVertexBuffer** vb = &m_meshes[0xff].m_mesh.m_pVertexBuffer;
-		i = 0x100;
-		do {
-			(*vb)->Delete();
-			*vb = 0;
-			vb -= 0x12;
-			i--;
-		} while (i != 0);
+		for (i = 0xff; i >= 0; i--) {
+			m_meshes[i].m_mesh.m_pVertexBuffer->Delete();
+			m_meshes[i].m_mesh.m_pVertexBuffer = 0;
+		}
 
 		gpRenderer->UnloadMaterial(m_unk0x4a10);
 		m_meshes[0].m_mesh.m_pPrimitiveBuffer->Delete();
 		m_meshes[0].m_mesh.m_pPrimitiveBuffer = 0;
-		int& cnt = m_unk0x4ae8; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		i = cnt - 1;
-		if (i >= 0) {
-			int offset = i * 0x20;
-			int count = i + 1;
-			do {
-				sMapGrid* mip = (sMapGrid*) ((char*) m_tiles + offset + 0x90);
-				cMemorySystem* mm = cMemorySystem::GetMemorySys();
-				mm->FreeMemory(mip->m_edges);
-				offset -= 0x20;
-				count--;
-			} while (count != 0);
+		int& cnt = m_numEdgeMips; // UNSURE-REF: reference local reproduces original order; author intent unverified
+		for (i = cnt - 1; i >= 0; i--) {
+			sMapGrid* mip = &m_tiles->m_mip[i];
+			cMemorySystem* mm = cMemorySystem::GetMemorySys();
+			mm->FreeMemory(mip->m_edges);
 		}
 
-		i = m_unk0x4aec - 1;
-		if (i >= 1) {
-			int offset = i * 0x20;
-			int count = i;
-			do {
-				cMemorySystem::GetMemorySys()->FreeMemory(*(void**) ((char*) m_tiles + offset + 0x90));
-				offset -= 0x20;
-				count--;
-			} while (count != 0);
+		for (i = m_numMips - 1; i >= 1; i--) {
+			cMemorySystem::GetMemorySys()->FreeMemory(m_tiles->m_mip[i].m_data);
 		}
 
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->FreeMemory(m_unk0x4a7c);
 		mm = cMemorySystem::GetMemorySys();
 		mm->FreeMemory(m_unk0x4ae4);
-		delete m_tiles;
-		i = m_unk0x134 - 1;
-		if (i >= 0) {
-			int* id = &m_layerIds[i];
-			int count = i + 1;
-			do {
-				gpRenderer->UnloadTexture(*id, 1);
-				id--;
-				count--;
-			} while (count != 0);
+		delete[] m_tiles;
+		for (i = m_numTexLayers - 1; i >= 0; i--) {
+			gpRenderer->UnloadTexture(m_layerIds[i], 1);
 		}
 
 		gpRenderer->UnloadTexture(m_unk0x4a58, 1);
@@ -492,7 +464,7 @@ void cTerrain2::CreateLayerAlphaTempInf(unsigned char** p_out)
 {
 	cTGABitmap layers[16];
 	int i;
-	for (i = 0; i < m_unk0x134; i++) {
+	for (i = 0; i < m_numTexLayers; i++) {
 		char name[0x80];
 		sprintf(name, "Alpha%i.tga", i + 1);
 		sFileName path;
@@ -508,7 +480,7 @@ void cTerrain2::CreateLayerAlphaTempInf(unsigned char** p_out)
 				weights[j] = 0.0f;
 			}
 
-			int count = m_unk0x134;
+			int count = m_numTexLayers;
 			for (int layer = 0; layer < count; layer++) {
 				// Level 0 through the mip-level inline: its single-level test survives as a dead compare in the original.
 				unsigned int index = layers[layer].GetMipMapData(0)[m_width * y + x];
@@ -629,7 +601,7 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 		int l;
 		for (x = tile->m_originX; x < tile->m_originX + m_tileW; x++) {
 			for (z = tile->m_originY; z < tile->m_originY + m_tileH; z++) {
-				for (l = 0; l < m_unk0x134; l++) {
+				for (l = 0; l < m_numTexLayers; l++) {
 					if (p_levels[l][z * m_width + x] > 1) {
 						used[l] = 1;
 					}
@@ -639,7 +611,7 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 
 		*(int*) tile->m_layers = -1;
 		int count = 0;
-		for (l = 0; l < m_unk0x134; l++) {
+		for (l = 0; l < m_numTexLayers; l++) {
 			if (used[l] != 0) {
 				if (count >= 4) {
 					overflow++;
@@ -654,7 +626,7 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 
 		if (count > 4) {
 			MyPrintf("Too many layers in grid box %d:", t);
-			for (l = 0; l < m_unk0x134; l++) {
+			for (l = 0; l < m_numTexLayers; l++) {
 				if (used[l] != 0) {
 					MyPrintf("\tlayer %d", l);
 				}
@@ -999,7 +971,7 @@ void cTerrain2::CreateMipLevels()
 	for (level = 1; level < 4; level++) {
 		sMapGrid* prev = &m_tiles[0].m_mip[level - 1];
 		if ((prev->m_width - 1) * (prev->m_height - 1) <= 4) {
-			m_unk0x4aec = level;
+			m_numMips = level;
 			return;
 		}
 
@@ -1031,7 +1003,7 @@ void cTerrain2::CreateMipLevels()
 		}
 	}
 
-	m_unk0x4aec = level;
+	m_numMips = level;
 }
 
 // FUNCTION: LEGORACERS2 0x4ca850
@@ -1048,41 +1020,41 @@ void cTerrain2::GetGridVertices(cSourceVertexBuffer* p_out, int p_level, int p_x
 	unsigned int level = p_level & ((p_level < 0) - 1);
 	sMapGrid* mip = &tile->m_mip[level];
 	int originX = tile->m_originX - (m_width >> 1);
-	unsigned short* points = (unsigned short*) mip->m_data;
+	sTerrainPoint* points = mip->m_data;
 	int originZ = tile->m_originY - (m_height >> 1);
 	p_width = mip->m_width;
 	p_height = mip->m_height;
 	p_out->m_cursor = p_out->m_data;
 	if (p_level == -1) {
-		*(Vector*) (p_out->m_positionOffset + (int) p_out->m_cursor) = Vector((float) originX * m_scale.m_x, (float) *(unsigned short*) mip->m_data * m_scale.m_y, (float) originZ * m_scale.m_z);
+		*p_out->GetVector() = Vector((float) originX * m_scale.m_x, (float) mip->m_data[0].m_height * m_scale.m_y, (float) originZ * m_scale.m_z);
 		p_out->m_cursor += p_out->m_stride;
 
-		*(Vector*) (p_out->m_positionOffset + (int) p_out->m_cursor) = Vector(
+		*p_out->GetVector() = Vector(
 			(float) (originX - 1 + p_width) * m_scale.m_x,
-			(float) *(unsigned short*) ((char*) mip->m_data - 8 + p_width * 8) * m_scale.m_y,
+			(float) mip->m_data[p_width - 1].m_height * m_scale.m_y,
 			(float) originZ * m_scale.m_z
 		);
 		p_out->m_cursor += p_out->m_stride;
 
-		*(Vector*) (p_out->m_positionOffset + (int) p_out->m_cursor) = Vector(
+		*p_out->GetVector() = Vector(
 			(float) originX * m_scale.m_x,
-			(float) *(unsigned short*) ((char*) mip->m_data + (p_height - 1) * p_width * 8) * m_scale.m_y,
+			(float) mip->m_data[(p_height - 1) * p_width].m_height * m_scale.m_y,
 			(float) (p_height - 1 + originZ) * m_scale.m_z
 		);
 		p_out->m_cursor += p_out->m_stride;
 
-		*(Vector*) (p_out->m_positionOffset + (int) p_out->m_cursor) = Vector(
+		*p_out->GetVector() = Vector(
 			(float) (p_width - 1 + originX) * m_scale.m_x,
-			(float) *(unsigned short*) ((char*) mip->m_data - 8 + p_height * p_width * 8) * m_scale.m_y,
+			(float) mip->m_data[p_height * p_width - 1].m_height * m_scale.m_y,
 			(float) (p_height - 1 + originZ) * m_scale.m_z
 		);
 		return;
 	}
 
 	for (int z = 0; z < p_height; z++) {
-		for (int x = 0; x < p_width; x++, points += 4) {
-			unsigned short height = *points;
-			*(Vector*) (p_out->m_positionOffset + (int) p_out->m_cursor) = Vector((float) ((x << level) + originX) * m_scale.m_x, (float) height * m_scale.m_y, (float) ((z << level) + originZ) * m_scale.m_z);
+		for (int x = 0; x < p_width; x++, points++) {
+			unsigned short height = points->m_height;
+			*p_out->GetVector() = Vector((float) ((x << level) + originX) * m_scale.m_x, (float) height * m_scale.m_y, (float) ((z << level) + originZ) * m_scale.m_z);
 			p_out->m_cursor += p_out->m_stride;
 		}
 	}
@@ -1248,7 +1220,7 @@ void cTerrain2::CreateMipEdges()
 		}
 	}
 
-	m_unk0x4ae8 = i;
+	m_numEdgeMips = i;
 }
 
 // FUNCTION: LEGORACERS2 0x4cb100
@@ -1753,21 +1725,21 @@ void cTerrain2::WriteTerrainData()
 
 	int magic = 0x31464454;
 	file.Write(&magic, 4);
-	file.Write(&m_unk0x134, 4);
+	file.Write(&m_numTexLayers, 4);
 	file.Write(&m_width, 4);
 	file.Write(&m_height, 4);
 	float ratio = m_scale.m_y / m_baseScale.m_y;
 	file.Write(&ratio, 4);
-	file.Write(&m_unk0x4aec, 4);
+	file.Write(&m_numMips, 4);
 	file.Write(&m_unk0x1d4, 4);
-	file.Write(&m_unk0x4ae8, 4);
+	file.Write(&m_numEdgeMips, 4);
 
 	memset(levelData, 0, sizeof(levelData));
 	levelData[0] = (int) m_unk0x4ae4;
 	file.Write(m_unk0x4ae4, ((m_height / m_tilesY) + 1) * ((m_width / m_tilesX) + 1) * m_tileCount * 8);
 
 	int i;
-	for (i = 1; i < m_unk0x4aec; i++) {
+	for (i = 1; i < m_numMips; i++) {
 		sMapGrid* prev = &m_tiles->m_mip[i - 1];
 		void* data = m_tiles->m_mip[i].m_data;
 		levelData[i] = (int) data;
@@ -1858,7 +1830,7 @@ void cTerrain2::ReadTerrainData()
 
 	int magic = 0;
 	file.Read(&magic, 4, 1);
-	file.Read(&m_unk0x134, 4, 1);
+	file.Read(&m_numTexLayers, 4, 1);
 	file.Read(&m_width, 4, 1);
 	file.Read(&m_height, 4, 1);
 	m_unk0x164 = (float) (m_width >> 1);
@@ -1870,9 +1842,9 @@ void cTerrain2::ReadTerrainData()
 	m_baseScale = m_scale;
 	m_scale.m_y = ratio * m_scale.m_y;
 	m_invScale.m_y = 1.0f / m_scale.m_y;
-	file.Read(&m_unk0x4aec, 4, 1);
+	file.Read(&m_numMips, 4, 1);
 	file.Read(&m_unk0x1d4, 4, 1);
-	file.Read(&m_unk0x4ae8, 4, 1);
+	file.Read(&m_numEdgeMips, 4, 1);
 
 	int tilesSize = m_tileCount * 0x120;
 	m_tiles = new sTerrainTile[m_tileCount];
@@ -1884,7 +1856,7 @@ void cTerrain2::ReadTerrainData()
 
 	int w = m_width / m_tilesX + 1;
 	int h = m_height / m_tilesY + 1;
-	for (k = 1; k < m_unk0x4aec; k++) {
+	for (k = 1; k < m_numMips; k++) {
 		w = (w - 1) / 2 + 1;
 		h = (h - 1) / 2 + 1;
 		int size = m_tileCount * h * w * 8;
@@ -1896,7 +1868,7 @@ void cTerrain2::ReadTerrainData()
 
 	w = m_width / m_tilesX + 1;
 	h = m_height / m_tilesY + 1;
-	for (k = 1; k < m_unk0x4aec; k++) {
+	for (k = 1; k < m_numMips; k++) {
 		w = (w - 1) / 2 + 1;
 		h = (h - 1) / 2 + 1;
 		file.Read((void*) levelData[k], m_tileCount * h * w * 8, 1);

@@ -356,8 +356,8 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 			int maxVertices = m_numVertices - 0x121;
 			char** list = (char**) p_terrain->m_unk0x4a7c;
 
-			if (0 < p_terrain->m_unk0x134) {
-				memcpy(layerIds, p_terrain->m_layerIds, p_terrain->m_unk0x134 * 4);
+			if (0 < p_terrain->m_numTexLayers) {
+				memcpy(layerIds, p_terrain->m_layerIds, p_terrain->m_numTexLayers * 4);
 			}
 
 			i = 0;
