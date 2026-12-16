@@ -14,8 +14,8 @@ class scOBox;
 
 // Projection of the triangle and the box on one separating axis candidate. SIZE 0x18
 struct sSatAxis {
-	inline int FUN_0050d740();                                                                                    // 1 when the extents miss
-	inline int FUN_0050d770(const Vector* p_a, const Vector* p_b, float p_radius, const Vector* p_p, const Vector* p_q); // axis = a x b
+	inline int Separated();                                                                                    // 1 when the extents miss (UNSURE-NAME)
+	inline int EdgeAxis(const Vector* p_a, const Vector* p_b, float p_radius, const Vector* p_p, const Vector* p_q); // axis = a x b (UNSURE-NAME)
 
 	inline int BoxAxis(const Vector* p_axis, float p_radius, const Vector* p_p, float p_d1, float p_d2);
 
@@ -59,18 +59,15 @@ struct sHullContact {
 // SIZE 0x1a9c
 struct scColl {
 	sContact* AddPointCollision(const sHullVertex* p_v);                 // a new vertex feature, 0 if there is one already or no room
-	void FindEdgeWithPoint(const sHullVertex* p_v) const; // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 scVertex = sHullVertex; maybe FUN_0050bbd0)
-	void FindPoint(const sHullVertex* p_v) const; // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (maybe FUN_0050bc00)
 	void AddEdgeCollision(const sHullVertex* p_a, const sHullVertex* p_b, const scTriangle* p_tri); // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4
-	void FindPlaneWithPoint(const sHullVertex* p_v) const; // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (maybe FUN_0050ca30)
-	int FUN_0050bbd0(const sHullVertex* p_v);                       // edge slot that has p_v as an end, -1
-	int FUN_0050bc00(const sHullVertex* p_v);                       // vertex slot of p_v, -1
-	void FUN_0050bc30(int p_i);                               // free edge slot p_i
+	int FindEdgeWithPoint(const sHullVertex* p_v) const;                 // PS2 FindEdgeWithPoint(const scVertex*) const: edge slot that has p_v as an end, -1
+	int FindPoint(const sHullVertex* p_v) const;                         // PS2 FindPoint(const scVertex*) const: vertex slot of p_v, -1
+	void FreeEdge(int p_i);                                              // free edge slot p_i (UNSURE-NAME; PS2 frees inline, no symbol)
 	void FreeEdgeCollision(sContact* p_rec);                  // free the edge slot whose contact record is p_rec (inline; UNSURE-NAME)
 	int FindPlaneWithEdge(sHullVertex* p_a, sHullVertex* p_b);     // triangle slot that has p_a or p_b as a vertex, -1
 	int FindEdge(sHullVertex* p_a, sHullVertex* p_b);     // edge slot of the edge a - b, -1
-	void FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b);    // free the vertex slots of a and b
-	int FUN_0050ca30(const sHullVertex* p_v);                       // triangle slot that has p_v as a vertex, -1
+	void DeleteEdgeLinks(sHullVertex* p_a, sHullVertex* p_b);            // free the vertex slots of a and b (UNSURE-NAME; PS2 inlines it: two FindPoint)
+	int FindPlaneWithPoint(const sHullVertex* p_v) const;                // PS2 FindPlaneWithPoint(const scVertex*) const: triangle slot that has p_v as a vertex, -1
 	int FindCoplanarPlane(const Vector& p_normal) const;           // triangle slot whose normal is nearly p_normal, -1
 	void RemoveSpuriousCollisions(sContact* p_contacts, int& p_count); // drops contacts on the front side that another contact opposes (this unused)
 	void DeletePlaneLinks(const scTriangle* p_tri);                  // drop the vertex and edge features of a triangle's corners
@@ -79,7 +76,7 @@ struct scColl {
 	scEdge m_edges[0x20]; // 0x000
 	const sHullVertex* m_verts[0x20]; // 0x200
 	const scTriangle* m_tris[0x10]; // 0x280
-	int m_unk0x2c0[3];          // 0x2c0 free list heads of the edge, vertex and triangle slots (-1)
+	int m_freeHeads[3];        // 0x2c0 free list heads of the edge, vertex and triangle slots (-1) (UNSURE-NAME)
 	scOBox* m_box;        // 0x2cc the box being tested (0 for a sphere)
 	sHullContact m_recsC[0x20];     // 0x2d0 contacts of the edge slots
 	sHullContact m_recsA[0x10];     // 0xc50 contacts of the triangle slots
@@ -89,7 +86,7 @@ struct scColl {
 	int m_numB;                 // 0x1a98 vertices
 };
 
-inline int FUN_0050ba00(const scTriangle* p_tri, const Vector* p_normal, float p_radius, float* p_centre, float p_dist, scColl* p_hits);
-inline int FUN_0050bc70(const scTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullVertex* p_b, float* p_unused2, sHullVertex* p_unused3, float p_t, scColl* p_hits);
+inline int AddSphereFaceContact(const scTriangle* p_tri, const Vector* p_normal, float p_radius, const Vector* p_centre, float p_dist, scColl* p_hits); // UNSURE-NAME
+inline int AddSphereEdgeContact(const scTriangle* p_tri, const scSphere* p_sphere, sHullVertex* p_a, sHullVertex* p_b, const Vector* p_unused2, sHullVertex* p_unused3, float p_t, scColl* p_hits); // UNSURE-NAME
 
 #endif // HULLHITS_H

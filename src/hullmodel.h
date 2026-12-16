@@ -24,7 +24,7 @@ struct sHullVertex {
 		m_unk0x00 = p_pos;
 		m_unk0x0c = p_normal;
 	}
-	int FUN_0050c9b0(sHullVertex* p_a, sHullVertex* p_b, float p_t); // this = a * (1 - t) + b * t
+	int Interpolate(sHullVertex* p_a, sHullVertex* p_b, float p_t); // PS2 scVertex::Interpolate(const scVertex&, const scVertex&, float) (pointers kept: PC passes the same addresses); this = a * (1 - t) + b * t
 
 	Vector m_unk0x00; // 0x00
 	Vector m_unk0x0c; // 0x0c
@@ -37,7 +37,7 @@ struct scTriangle {
 	int Intersect(const scSphere& p_sphere, float p_dist, scColl& p_coll) const; // PS2 Intersect(const scSphere&, float, scColl&) const
 	int Intersect(const scOBox& p_box, scColl& p_coll) const; // PS2 Intersect(const scOBox&, scColl&) const
 	int RayIntersect(const Vector& p_origin, const Vector& p_dir, sContact& p_out) const;
-	sHullVertex* FUN_0050c390(float* p_dir) const; // PS2 FindMin(const Vector&) const: the corner with the smallest dot product
+	sHullVertex* FindMin(const Vector& p_dir) const; // PS2 FindMin(const Vector&) const: the corner with the smallest dot product
 	int FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p_depth, int& p_index) const; // least penetration axis
 	int FastOverlap(const scOBox& p_box, sSatAxis* p_out) const; // PS2 FastOverlap(const scOBox&, sTriBoxOverlapData*) const                  // the 13 axis box vs triangle test
 	void Draw(const scPhysics* p_physics) const {} // PS2 scDebug Output.cpp; compiled out (see scOBox::Draw)
@@ -51,7 +51,6 @@ struct scTriangle {
 	sHullVertex* m_verts[3]; // 0x00
 	Vector m_normal;          // 0x0c
 	float m_d;               // 0x18
-	int FindMin(const Vector&) const; // PS2 (no PC body; return type assumed)
 };
 
 // Ring list of u16 (triangle index, next offset) pairs used to visit the triangles of one cell.
