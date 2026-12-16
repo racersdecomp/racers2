@@ -1,2 +1,0 @@
-# address	old	mechanism	evidence of correctness
-0x428650	99.24	G10 header count shift from display.h (cDisplay material block -> D3DMATERIAL8, sViewportRecord / sSpriteQuad removed): register allocation flip in gameflow.cpp (not a 100 row; gameflow has no UNIT-COUNT-PAD, resolve-pads dry run has nothing for it) -> 98.22	D3DMATERIAL8 filled by cMaterial::FUN_004fb7f0 and passed to SetMaterial; PS2 cPS2Renderer::ClipOverlay(sOverlayProps&); D3DVIEWPORT8 is what SetViewport gets
