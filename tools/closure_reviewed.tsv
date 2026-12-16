@@ -40,3 +40,6 @@ oggutil.cpp	inherent	pdw = \(unsigned int\*\)	WAV chunk walk by even-padded byte
 oggutil.cpp	desc	n/a	free functions, no factory object or desc struct	son133
 gameprogress.cpp	enum	*5	4 track numbers (boss race 5, last challenge race 4) and the 0xb00bface magic; not states (card item 3)	son134
 gameprogress.cpp	desc	n/a	cStoryManager is not built from a desc (card item 6)	son134
+cdaudio.cpp	enum	case 0x[0-9a-fA-F]+:	29 HRESULT error codes in the DirectSound/DShow error check, not states (card item 3)	son135
+cdaudio.cpp	raw	MCI_MAKE_TMSF\(m_unk0x24860	CD track number + 1, value arithmetic, not an offset (card item 2)	son135
+cdaudio.cpp	desc	n/a	no desc struct / factory object in file	son135
