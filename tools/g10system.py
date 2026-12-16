@@ -32,7 +32,11 @@ shift string at index D as if the scanned tree were the current one. Every landi
                                                          the current class back
   python tools/g10solve.py --system --diff [BASE]         the working tree's header edits vs BASE (default integration):
                                                          D measured per function, code compared plain
-  python tools/g10solve.py --system --score               rescore every class (fscore; needs a cmp.sh build and every
+  python tools/g10solve.py --system --resolve-pads [--dry-run]
+                                                         set every UNIT-COUNT-PAD (src/, tools/header_pads.tsv) to the
+                                                         smallest size whose class is 100 for its function; confirm with
+                                                         a full tools/cmp.sh (the table can disagree with the build)
+  python tools/g10solve.py --system --score              rescore every class (fscore; needs a cmp.sh build and every
                                                          row placed OK, not STALE; pads = scan shift - p) ->
                                                          tools/g10_classes.tsv keyed by CODE HASH (op119; ~3 min)
 S SYSTEM (g10r3): every in-class static DATA member declaration also advances the unit's `$S<n>` counter by 1
@@ -487,6 +491,87 @@ def cmd_score(jobs):
     return 0
 
 
+PADS_TSV = os.path.join(HERE, 'header_pads.tsv')
+PAD_HEAD = re.compile(r'^(//\s*(?:UNIT-COUNT-PAD|TEMP-HEADER-PAD):\s*)(\d+)( symbols?)')
+PAD_EXTERN = re.compile(r'^extern int (g_\w*?)0\b')
+
+
+def smallest_pad(n, allowed):
+    """smallest pad size s >= 0 whose shift against the current size n (D = s - n, mod 64) is in `allowed`."""
+    for s in range(64):
+        if (s - n) % 64 in allowed:
+            return s
+    return None
+
+
+def rewrite_pad(lines, new, why):
+    """unit source lines -> (new lines, old size, extern name prefix): the UNIT-COUNT-PAD count, a resolve-pads note and
+    the one `extern int <pre>0, <pre>1, ...;` line are set to `new`."""
+    out, old, pre, note = [], None, None, False
+    for ln in lines:
+        m = PAD_HEAD.match(ln) if old is None else None
+        e = PAD_EXTERN.match(ln) if old is not None and pre is None else None
+        if m:
+            old = int(m.group(2))
+            ln = ln[:m.start(2)] + str(new) + ln[m.end(2):]
+        elif e:
+            pre = e.group(1)
+            ln = ('extern int %s;\n' % ', '.join('%s%d' % (pre, k) for k in range(new))) if new else ''
+            out.append('// resolve-pads (g10solve --resolve-pads): %s\n' % why)
+        out.append(ln)
+    return out, old, pre
+
+
+def cmd_resolve_pads(rows, dry):
+    """plan_1216 2.4: for every UNIT-COUNT-PAD in src/, take the unit's exact residues from this table (the pad's function
+    at 100, every other 100% function of the unit keeping its code), set the pad to the smallest exact size and rewrite
+    the source and tools/header_pads.tsv. --dry-run prints old -> new only. The table can disagree with the build
+    (op126 renderstate): confirm with a full tools/cmp.sh."""
+    ut = unit_table(rows)
+    tsv = open(PADS_TSV, encoding='utf-8', newline='').read().split('\n')
+    changed = 0
+    for fn in sorted(os.listdir(SRC)):
+        if not fn.endswith('.cpp'):
+            continue
+        path = os.path.join(SRC, fn)
+        lines = open(path, encoding='utf-8', errors='surrogateescape', newline='').read().splitlines(True)
+        head = next((l for l in lines if PAD_HEAD.match(l)), None)
+        if not head:
+            continue
+        trow = [i for i, l in enumerate(tsv) if l.startswith('0x') and l.split('\t')[1:2] == [fn]
+                and re.match(r'\d', (l.split('\t') + ['', '', '', ''])[3])]
+        if not trow or fn not in ut:
+            print('%-18s SKIP: no tsv pad row or no sensitive function in the unit' % fn)
+            continue
+        cols = tsv[trow[0]].split('\t')
+        addr = cols[0]
+        tgt = [f for f in ut[fn]['fns'] if f['addr'] == addr]
+        if not tgt or tgt[0]['state'] != 'OK':
+            print('%-18s %s SKIP: target not placed OK (rescan: g10budget.py --scan)' % (fn, addr))
+            continue
+        f, t = tgt[0], ut[fn]
+        allowed = {d for d in range(64) if t['keep'][d] and (score_of(f, cls_at(f, d)) or 0) >= 100}
+        old = int(PAD_HEAD.match(head).group(2))
+        new = smallest_pad(old, allowed)
+        if new is None:
+            print('%-18s %s SKIP: no exact D in the table' % (fn, addr))
+            continue
+        ds = runs([d in allowed for d in range(64)])
+        print('%-18s %s pad %d -> %d   (exact D = %s; now class %s %s)' % (
+            fn, addr, old, new, ds, now_cls(f), fmt(score_of(f, now_cls(f)))))
+        if new == old or dry:
+            continue
+        nl, _, _ = rewrite_pad(lines, new, 'was %d, exact D = %s' % (old, ds))
+        open(path, 'w', encoding='utf-8', errors='surrogateescape', newline='').write(''.join(nl))
+        cols[3] = '%d symbols (resolve-pads; was %d)' % (new, old)
+        tsv[trow[0]] = '\t'.join(cols)
+        changed += 1
+    if changed:
+        open(PADS_TSV, 'w', encoding='utf-8', newline='').write('\n'.join(tsv))
+    print('%d pad(s) rewritten%s. Confirm with a full tools/cmp.sh.' % (changed, ' (dry run)' if dry else ''))
+    return 0
+
+
 def selftest():
     """determinism: the printed class order must not depend on set iteration order (sav7)."""
     fails = 0
@@ -531,6 +616,16 @@ def selftest():
         if (score_of(r, 'A'), score_of(r, 'B')) != (None, None):
             print('selftest FAIL letter-only table joined by letter: A=%s B=%s' % (score_of(r, 'A'), score_of(r, 'B')))
             fails += 1
+    # son116: --resolve-pads helpers
+    if smallest_pad(16, {50, 56}) != 2 or smallest_pad(30, {0, 36}) != 2 or smallest_pad(5, {0}) != 5:
+        print('selftest FAIL smallest_pad')
+        fails += 1
+    src = ['// UNIT-COUNT-PAD: 3 symbols; x\n', '// old note\n', 'extern int g_aPad0, g_aPad1, g_aPad2;\n', 'int y;\n']
+    nl, o, pre = rewrite_pad(src, 1, 'why')
+    if o != 3 or pre != 'g_aPad' or 'extern int g_aPad0;\n' not in nl or not nl[0].startswith('// UNIT-COUNT-PAD: 1 symbol') \
+            or nl[-1] != 'int y;\n' or len(nl) != 5:
+        print('selftest FAIL rewrite_pad: %r' % nl)
+        fails += 1
     print('g10system selftest %s' % ('PASS' if not fails else 'FAIL (%d)' % fails))
     return fails
 
@@ -543,6 +638,9 @@ def main(argv=None):
     ap.add_argument('--diff', nargs='?', const='integration')
     ap.add_argument('--score', action='store_true')
     ap.add_argument('--selftest', action='store_true', help='determinism of the class order (no compile)')
+    ap.add_argument('--resolve-pads', action='store_true',
+                    help='set every UNIT-COUNT-PAD to its smallest exact size (src + tools/header_pads.tsv)')
+    ap.add_argument('--dry-run', action='store_true', help='--resolve-pads: print old -> new only')
     ap.add_argument('--jobs', type=int, default=6)
     a = ap.parse_args(argv)
     if a.selftest:
@@ -559,6 +657,8 @@ def main(argv=None):
         return rc | s10.cmd_diff(a.diff, a.jobs)
     closure = headers_seen()
     place(rows, a.jobs)
+    if a.resolve_pads:
+        return cmd_resolve_pads(rows, a.dry_run)
     if a.plan:
         return cmd_plan(rows, closure, a.plan, a.fast, a.jobs)
     rc = cmd_table(rows, closure)
