@@ -98,24 +98,24 @@ public:
 	sFileName m_alienTorsosFile;      // 0x2d8
 	sFileName m_ramaHeadsFile;        // 0x358
 	sFileName m_ramaTorsosFile;       // 0x3d8
-	int m_unk0x458;                   // 0x458 number of human heads
-	sCharModelPart* m_unk0x45c;       // 0x45c
-	int m_unk0x460;                   // 0x460 number of human torsos
-	sCharTexturePart* m_unk0x464;     // 0x464
-	int m_unk0x468;                   // 0x468 number of legs
-	sCharTexturePart* m_unk0x46c;     // 0x46c
-	int m_unk0x470;                   // 0x470 number of face groups
-	int m_unk0x474;                   // 0x474 faces per group (8)
-	sCharTexturePart* m_unk0x478;     // 0x478
-	int m_unk0x47c;                   // 0x47c number of alien heads
-	sCharModelPart* m_unk0x480;       // 0x480
-	int m_unk0x484;                   // 0x484 number of alien torsos
-	sCharTexturePart* m_unk0x488;     // 0x488
-	int m_unk0x48c;                   // 0x48c number of Rama heads
-	sCharModelPart* m_unk0x490;       // 0x490
-	int m_unk0x494;                   // 0x494 number of Rama torsos
-	sCharTexturePart* m_unk0x498;     // 0x498
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
+	int m_headCount;                   // 0x458 number of human heads
+	sCharModelPart* m_heads;       // 0x45c
+	int m_torsoCount;                   // 0x460 number of human torsos
+	sCharTexturePart* m_torsos;     // 0x464
+	int m_legCount;                   // 0x468 number of legs
+	sCharTexturePart* m_legs;     // 0x46c
+	int m_faceGroupCount;                   // 0x470 number of face groups
+	int m_facesPerGroup;                   // 0x474 faces per group (8)
+	sCharTexturePart* m_faces;     // 0x478
+	int m_alienHeadCount;                   // 0x47c number of alien heads
+	sCharModelPart* m_alienHeads;       // 0x480
+	int m_alienTorsoCount;                   // 0x484 number of alien torsos
+	sCharTexturePart* m_alienTorsos;     // 0x488
+	int m_ramaHeadCount;                   // 0x48c number of Rama heads
+	sCharModelPart* m_ramaHeads;       // 0x490
+	int m_ramaTorsoCount;                   // 0x494 number of Rama torsos
+	sCharTexturePart* m_ramaTorsos;     // 0x498
+// PS2 cBodypartManager::~cBodypartManager() (Minifig Bodyparts.cpp, 96 bytes) is absent from the PC function list (no PC body).
 };
 
 #endif // CHARDB_H

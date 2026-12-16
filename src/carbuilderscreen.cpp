@@ -1313,10 +1313,10 @@ void cCarBuilderManager::SetUpMiniFig()
 	int torso = rect.m_torsoID;
 	int legs = rect.m_legsID;
 	cBodypartManager* limits = gTheGameManager.m_pBodypartManager;
-	int lim0 = limits->m_unk0x458;
-	int lim1 = limits->m_unk0x470;
-	int lim2 = limits->m_unk0x460;
-	int lim3 = limits->m_unk0x468;
+	int lim0 = limits->m_headCount;
+	int lim1 = limits->m_faceGroupCount;
+	int lim2 = limits->m_torsoCount;
+	int lim3 = limits->m_legCount;
 	if (head < lim0 - 8 || head >= lim0) {
 		head = lim0 - 8;
 	}

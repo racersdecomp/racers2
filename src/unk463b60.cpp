@@ -472,10 +472,10 @@ void cCharacterBuilderManager::SetUpMiniFig()
 		m_unk0x2720 = FUN_inline_Unk554470()->GetMiniFig(m_unk0x271c);
 	}
 	cBodypartManager* db = gTheGameManager.m_pBodypartManager;
-	m_unk0x2788 = db->m_unk0x460 - 8;
-	m_unk0x278c = db->m_unk0x468 - 8;
-	m_unk0x2790 = db->m_unk0x458 - 8;
-	m_unk0x2794 = db->m_unk0x470 - 8;
+	m_unk0x2788 = db->m_torsoCount - 8;
+	m_unk0x278c = db->m_legCount - 8;
+	m_unk0x2790 = db->m_headCount - 8;
+	m_unk0x2794 = db->m_faceGroupCount - 8;
 	sCharacterInfo* sel = (sCharacterInfo*) &gpGameData->m_storedCharacters[m_unk0x04];
 	sCharacterInfo entry = *sel;
 	int head = entry.m_headID - m_unk0x2790;

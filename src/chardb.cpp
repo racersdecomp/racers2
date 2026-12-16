@@ -97,35 +97,35 @@ void cBodypartManager::InitialiseObject()
 		switch (list) {
 		case tListTorsos:
 			strcpy(path, "game data\\characters\\bodies\\textures\\");
-			m_unk0x464 = new sCharTexturePart[count];
+			m_torsos = new sCharTexturePart[count];
 			break;
 		case tListLegs:
 			strcpy(path, "game data\\characters\\bodies\\textures\\");
-			m_unk0x46c = new sCharTexturePart[count];
+			m_legs = new sCharTexturePart[count];
 			break;
 		case tListFaces:
 			strcpy(path, "game data\\characters\\heads\\textures\\");
-			m_unk0x478 = new sCharTexturePart[count];
+			m_faces = new sCharTexturePart[count];
 			break;
 		case tListAlienHeads:
 			strcpy(path, "game data\\Aliens\\alien heads\\models\\");
-			m_unk0x480 = new sCharModelPart[count];
+			m_alienHeads = new sCharModelPart[count];
 			break;
 		case tListAlienTorsos:
 			strcpy(path, "game data\\Aliens\\Alien Bodies\\textures\\");
-			m_unk0x488 = new sCharTexturePart[count];
+			m_alienTorsos = new sCharTexturePart[count];
 			break;
 		case tListRamaHeads:
 			strcpy(path, "game data\\Ramas\\Rama heads\\models\\");
-			m_unk0x490 = new sCharModelPart[count];
+			m_ramaHeads = new sCharModelPart[count];
 			break;
 		case tListRamaTorsos:
 			strcpy(path, "game data\\Ramas\\Rama Bodies\\textures\\");
-			m_unk0x498 = new sCharTexturePart[count];
+			m_ramaTorsos = new sCharTexturePart[count];
 			break;
 		default:
 			strcpy(path, "game data\\characters\\heads\\models\\");
-			m_unk0x45c = new sCharModelPart[count];
+			m_heads = new sCharModelPart[count];
 		}
 
 		// read the entries
@@ -154,45 +154,45 @@ void cBodypartManager::InitialiseObject()
 			switch (list) {
 			case tListTorsos:
 				PreCatString(word, " torso.TGA");
-				m_unk0x464[i].m_name.SetName(word);
-				m_unk0x464[i].m_texture = -1;
+				m_torsos[i].m_name.SetName(word);
+				m_torsos[i].m_texture = -1;
 				break;
 			case tListLegs:
 				PreCatString(word, " legs.TGA");
-				m_unk0x46c[i].m_name.SetName(word);
-				m_unk0x46c[i].m_texture = -1;
+				m_legs[i].m_name.SetName(word);
+				m_legs[i].m_texture = -1;
 				break;
 			case tListFaces:
 				PreCatString(word, " face.TGA");
-				m_unk0x478[i].m_name.SetName(word);
-				m_unk0x478[i].m_texture = -1;
+				m_faces[i].m_name.SetName(word);
+				m_faces[i].m_texture = -1;
 				break;
 			case tListAlienHeads:
 				PreCatString(word, ".MD2");
-				m_unk0x480[i].m_name.SetName(word);
-				m_unk0x480[i].m_flags = 0;
+				m_alienHeads[i].m_name.SetName(word);
+				m_alienHeads[i].m_flags = 0;
 				break;
 			case tListAlienTorsos:
 				PreCatString(word, " torso.TGA");
-				m_unk0x488[i].m_name.SetName(word);
-				m_unk0x488[i].m_texture = -1;
+				m_alienTorsos[i].m_name.SetName(word);
+				m_alienTorsos[i].m_texture = -1;
 				break;
 			case tListRamaHeads:
 				PreCatString(word, ".MD2");
-				m_unk0x490[i].m_name.SetName(word);
-				m_unk0x490[i].m_flags = 0;
+				m_ramaHeads[i].m_name.SetName(word);
+				m_ramaHeads[i].m_flags = 0;
 				break;
 			case tListRamaTorsos:
 				PreCatString(word, " torso.TGA");
-				m_unk0x498[i].m_name.SetName(word);
-				m_unk0x498[i].m_texture = -1;
+				m_ramaTorsos[i].m_name.SetName(word);
+				m_ramaTorsos[i].m_texture = -1;
 				break;
 			default:
 				PreCatString(word, ".MD2");
-				m_unk0x45c[i].m_name.SetName(word);
-				m_unk0x45c[i].m_flags = 0;
+				m_heads[i].m_name.SetName(word);
+				m_heads[i].m_flags = 0;
 				if (store) {
-					m_unk0x45c[i].m_flags = 1;
+					m_heads[i].m_flags = 1;
 				}
 			}
 		}
@@ -201,29 +201,29 @@ void cBodypartManager::InitialiseObject()
 
 		switch (list) {
 		case tListTorsos:
-			m_unk0x460 = i;
+			m_torsoCount = i;
 			break;
 		case tListLegs:
-			m_unk0x468 = i;
+			m_legCount = i;
 			break;
 		case tListFaces:
-			m_unk0x470 = i >> 3;
-			m_unk0x474 = 8;
+			m_faceGroupCount = i >> 3;
+			m_facesPerGroup = 8;
 			break;
 		case tListAlienHeads:
-			m_unk0x47c = i;
+			m_alienHeadCount = i;
 			break;
 		case tListAlienTorsos:
-			m_unk0x484 = i;
+			m_alienTorsoCount = i;
 			break;
 		case tListRamaHeads:
-			m_unk0x48c = i;
+			m_ramaHeadCount = i;
 			break;
 		case tListRamaTorsos:
-			m_unk0x494 = i;
+			m_ramaTorsoCount = i;
 			break;
 		default:
-			m_unk0x458 = i;
+			m_headCount = i;
 		}
 	}
 
@@ -234,45 +234,45 @@ void cBodypartManager::InitialiseObject()
 const sFileName* cBodypartManager::GetHeadModelName(int p_index, int p_kind)
 {
 	if (p_kind == tRaceAlien) {
-		return &m_unk0x480[p_index].m_name;
+		return &m_alienHeads[p_index].m_name;
 	}
 	if (p_kind == tRaceRama) {
-		return &m_unk0x490[p_index].m_name;
+		return &m_ramaHeads[p_index].m_name;
 	}
-	return &m_unk0x45c[p_index].m_name;
+	return &m_heads[p_index].m_name;
 }
 
 // FUNCTION: LEGORACERS2 0x44d8c0
 int cBodypartManager::GetTorsoTextureID(int p_index, int p_kind)
 {
 	if (p_kind == tRaceAlien) {
-		return m_unk0x488[p_index].m_texture;
+		return m_alienTorsos[p_index].m_texture;
 	}
 	if (p_kind == tRaceRama) {
-		return m_unk0x498[p_index].m_texture;
+		return m_ramaTorsos[p_index].m_texture;
 	}
-	return m_unk0x464[p_index].m_texture;
+	return m_torsos[p_index].m_texture;
 }
 
 // FUNCTION: LEGORACERS2 0x44d920
 int cBodypartManager::GetLegTextureID(int p_index)
 {
-	return m_unk0x46c[p_index].m_texture;
+	return m_legs[p_index].m_texture;
 }
 
 // FUNCTION: LEGORACERS2 0x44d940
 int cBodypartManager::GetFaceTextureID(int p_group, int p_index)
 {
-	return m_unk0x478[m_unk0x474 * p_group + p_index].m_texture;
+	return m_faces[m_facesPerGroup * p_group + p_index].m_texture;
 }
 
 // FUNCTION: LEGORACERS2 0x44d970
 void cBodypartManager::CacheAllHeadsThatNeedIt()
 {
-	for (int i = 0; i < m_unk0x458; i++) {
-		if (m_unk0x45c[i].m_flags & 1) {
-			m_unk0x45c[i].m_model = cModel::Read(m_unk0x45c[i].m_name.m_name, 0, 1, 0);
-			m_unk0x45c[i].m_flags |= 2;
+	for (int i = 0; i < m_headCount; i++) {
+		if (m_heads[i].m_flags & 1) {
+			m_heads[i].m_model = cModel::Read(m_heads[i].m_name.m_name, 0, 1, 0);
+			m_heads[i].m_flags |= 2;
 		}
 	}
 }
@@ -280,11 +280,11 @@ void cBodypartManager::CacheAllHeadsThatNeedIt()
 // FUNCTION: LEGORACERS2 0x44d9e0
 void cBodypartManager::ClearHeadCache()
 {
-	for (int i = m_unk0x458 - 1; i >= 0; i--) {
-		if (m_unk0x45c[i].m_flags & 2) {
-			delete m_unk0x45c[i].m_model;
-			m_unk0x45c[i].m_model = 0;
-			m_unk0x45c[i].m_flags &= ~2;
+	for (int i = m_headCount - 1; i >= 0; i--) {
+		if (m_heads[i].m_flags & 2) {
+			delete m_heads[i].m_model;
+			m_heads[i].m_model = 0;
+			m_heads[i].m_flags &= ~2;
 		}
 	}
 }
@@ -292,8 +292,8 @@ void cBodypartManager::ClearHeadCache()
 // FUNCTION: LEGORACERS2 0x44da70
 cModel* cBodypartManager::GetHeadModel(int p_index)
 {
-	if (m_unk0x45c[p_index].m_flags & 2) {
-		return m_unk0x45c[p_index].m_model;
+	if (m_heads[p_index].m_flags & 2) {
+		return m_heads[p_index].m_model;
 	}
 	return 0;
 }
@@ -323,24 +323,24 @@ int cBodypartManager::GetHeadID(char* p_name, int& p_result)
 	int i;
 
 	sprintf(head, "%s head", p_name);
-	for (i = 0; i < m_unk0x458; i++) {
-		GetSmallerName(base, m_unk0x45c[i].m_name.m_name);
+	for (i = 0; i < m_headCount; i++) {
+		GetSmallerName(base, m_heads[i].m_name.m_name);
 		if (strcmp(base, p_name) == 0) {
-			p_result = 0;
+			p_result = tRaceHuman;
 			return i;
 		}
 	}
-	for (i = 0; i < m_unk0x47c; i++) {
-		GetSmallerName(base, m_unk0x480[i].m_name.m_name);
+	for (i = 0; i < m_alienHeadCount; i++) {
+		GetSmallerName(base, m_alienHeads[i].m_name.m_name);
 		if (strcmp(base, head) == 0) {
-			p_result = 1;
+			p_result = tRaceAlien;
 			return i;
 		}
 	}
-	for (i = 0; i < m_unk0x48c; i++) {
-		GetSmallerName(base, m_unk0x490[i].m_name.m_name);
+	for (i = 0; i < m_ramaHeadCount; i++) {
+		GetSmallerName(base, m_ramaHeads[i].m_name.m_name);
 		if (strcmp(base, head) == 0) {
-			p_result = 2;
+			p_result = tRaceRama;
 			return i;
 		}
 	}
@@ -355,24 +355,24 @@ int cBodypartManager::GetTorsoID(char* p_name, int& p_result)
 	int i;
 
 	sprintf(torso, "%s torso", p_name);
-	for (i = 0; i < m_unk0x460; i++) {
-		GetSmallerName(base, m_unk0x464[i].m_name.m_name);
+	for (i = 0; i < m_torsoCount; i++) {
+		GetSmallerName(base, m_torsos[i].m_name.m_name);
 		if (strcmp(base, torso) == 0) {
-			p_result = 0;
+			p_result = tRaceHuman;
 			return i;
 		}
 	}
-	for (i = 0; i < m_unk0x484; i++) {
-		GetSmallerName(base, m_unk0x488[i].m_name.m_name);
+	for (i = 0; i < m_alienTorsoCount; i++) {
+		GetSmallerName(base, m_alienTorsos[i].m_name.m_name);
 		if (strcmp(base, torso) == 0) {
-			p_result = 1;
+			p_result = tRaceAlien;
 			return i;
 		}
 	}
-	for (i = 0; i < m_unk0x494; i++) {
-		GetSmallerName(base, m_unk0x498[i].m_name.m_name);
+	for (i = 0; i < m_ramaTorsoCount; i++) {
+		GetSmallerName(base, m_ramaTorsos[i].m_name.m_name);
 		if (strcmp(base, torso) == 0) {
-			p_result = 2;
+			p_result = tRaceRama;
 			return i;
 		}
 	}
@@ -387,8 +387,8 @@ int cBodypartManager::GetLegsID(char* p_name)
 	int i;
 
 	sprintf(legs, "%s legs", p_name);
-	for (i = 0; i < m_unk0x468; i++) {
-		GetSmallerName(base, m_unk0x46c[i].m_name.m_name);
+	for (i = 0; i < m_legCount; i++) {
+		GetSmallerName(base, m_legs[i].m_name.m_name);
 		if (strcmp(base, legs) == 0) {
 			return i;
 		}
@@ -403,12 +403,12 @@ void cBodypartManager::GetCharacterInfo(char* p_name, sCharacterInfo& p_info)
 
 	p_info.m_headID = GetHeadID(p_name, kind);
 	p_info.m_torsoID = GetTorsoID(p_name, kind);
-	if (kind == 0) {
+	if (kind == tRaceHuman) {
 		p_info.m_legsID = GetLegsID(p_name);
 		p_info.m_faceID = p_info.m_headID;
 		return;
 	}
-	if (kind == 1) {
+	if (kind == tRaceAlien) {
 		p_info.m_faceID = -1;
 		return;
 	}
@@ -419,9 +419,9 @@ void cBodypartManager::GetCharacterInfo(char* p_name, sCharacterInfo& p_info)
 void cBodypartManager::CacheLegs(int p_index, int p_load)
 {
 	if (p_load != 0) {
-		m_unk0x46c[p_index].m_texture = gpRenderer->LoadTexture(m_unk0x46c[p_index].m_name.m_name, 0, -1, 1, 1);
+		m_legs[p_index].m_texture = gpRenderer->LoadTexture(m_legs[p_index].m_name.m_name, 0, -1, 1, 1);
 	} else {
-		gpRenderer->UnloadTexture(m_unk0x46c[p_index].m_texture, 1);
+		gpRenderer->UnloadTexture(m_legs[p_index].m_texture, 1);
 	}
 }
 
@@ -430,35 +430,35 @@ void cBodypartManager::CacheTorso(int p_index, int p_kind, int p_load)
 {
 	if (p_load != 0) {
 		if (p_kind == tRaceAlien) {
-			m_unk0x488[p_index].m_texture = gpRenderer->LoadTexture(m_unk0x488[p_index].m_name.m_name, 0, -1, 1, 1);
+			m_alienTorsos[p_index].m_texture = gpRenderer->LoadTexture(m_alienTorsos[p_index].m_name.m_name, 0, -1, 1, 1);
 			return;
 		}
 		if (p_kind == tRaceRama) {
-			m_unk0x498[p_index].m_texture = gpRenderer->LoadTexture(m_unk0x498[p_index].m_name.m_name, 0, -1, 1, 1);
+			m_ramaTorsos[p_index].m_texture = gpRenderer->LoadTexture(m_ramaTorsos[p_index].m_name.m_name, 0, -1, 1, 1);
 			return;
 		}
-		m_unk0x464[p_index].m_texture = gpRenderer->LoadTexture(m_unk0x464[p_index].m_name.m_name, 0, -1, 1, 1);
+		m_torsos[p_index].m_texture = gpRenderer->LoadTexture(m_torsos[p_index].m_name.m_name, 0, -1, 1, 1);
 		return;
 	}
 	if (p_kind == tRaceAlien) {
-		gpRenderer->UnloadTexture(m_unk0x488[p_index].m_texture, 1);
+		gpRenderer->UnloadTexture(m_alienTorsos[p_index].m_texture, 1);
 	}
 	else if (p_kind == tRaceRama) {
-		gpRenderer->UnloadTexture(m_unk0x498[p_index].m_texture, 1);
+		gpRenderer->UnloadTexture(m_ramaTorsos[p_index].m_texture, 1);
 	}
 	else {
-		gpRenderer->UnloadTexture(m_unk0x464[p_index].m_texture, 1);
+		gpRenderer->UnloadTexture(m_torsos[p_index].m_texture, 1);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x44e190
 void cBodypartManager::CacheFace(int p_group, int p_index, int p_load)
 {
-	int idx = m_unk0x474 * p_group + p_index;
+	int idx = m_facesPerGroup * p_group + p_index;
 	if (p_load != 0) {
-		m_unk0x478[idx].m_texture = gpRenderer->LoadTexture(m_unk0x478[idx].m_name.m_name, 0, -1, 1, 1);
+		m_faces[idx].m_texture = gpRenderer->LoadTexture(m_faces[idx].m_name.m_name, 0, -1, 1, 1);
 	} else {
-		gpRenderer->UnloadTexture(m_unk0x478[idx].m_texture, 1);
+		gpRenderer->UnloadTexture(m_faces[idx].m_texture, 1);
 	}
 }
 
@@ -469,15 +469,15 @@ void cBodypartManager::CacheAllTheThingsThatNeedCaching()
 	int end;
 
 	CacheAllHeadsThatNeedIt();
-	end = m_unk0x460;
+	end = m_torsoCount;
 	for (i = end - 9; i < end; i++) {
 		CacheTorso(i, 0, 1);
 	}
-	end = m_unk0x468;
+	end = m_legCount;
 	for (i = end - 9; i < end; i++) {
 		CacheLegs(i, 1);
 	}
-	end = m_unk0x470;
+	end = m_faceGroupCount;
 	for (i = end - 9; i < end; i++) {
 		CacheFace(i, 0, 1);
 		CacheFace(i, 1, 1);
@@ -491,15 +491,15 @@ void cBodypartManager::TrashAllTheThingsThatNeedTrashing()
 	int i;
 	int end1;
 
-	for (i = m_unk0x470 - 1, end1 = m_unk0x470 - 9; i >= end1; i--) {
+	for (i = m_faceGroupCount - 1, end1 = m_faceGroupCount - 9; i >= end1; i--) {
 		CacheFace(i, 6, 0);
 		CacheFace(i, 1, 0);
 		CacheFace(i, 0, 0);
 	}
-	for (i = m_unk0x468 - 1, end1 = m_unk0x468 - 9; i >= end1; i--) {
+	for (i = m_legCount - 1, end1 = m_legCount - 9; i >= end1; i--) {
 		CacheLegs(i, 0);
 	}
-	for (i = m_unk0x460 - 1, end1 = m_unk0x460 - 9; i >= end1; i--) {
+	for (i = m_torsoCount - 1, end1 = m_torsoCount - 9; i >= end1; i--) {
 		CacheTorso(i, 0, 0);
 	}
 	ClearHeadCache();
