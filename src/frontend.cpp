@@ -2651,7 +2651,7 @@ int cMenuManager::SelectMenuItem()
 		}
 		break;
 	case tMenuLobby:
-		if ((FE_NET->m_serverState == eNetServerStateLobby || FE_NET->m_clientState == eNetClientStateLobby) && FE_NET->m_unk0x2a84 != 0) {
+		if ((FE_NET->m_serverState == eNetServerStateLobby || FE_NET->m_clientState == eNetClientStateLobby) && FE_NET->m_isChatEntryOpen != 0) {
 			break;
 		}
 		switch (item) {
@@ -2669,7 +2669,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		}
 		case eLobbyItem_Chat:
-			FE_NET->m_unk0x2a84 = 1;
+			FE_NET->m_isChatEntryOpen = 1;
 			SetControlsActive(0);
 			break;
 		case eLobbyItem_Back:
@@ -3540,7 +3540,7 @@ void cMenuManager::UpdateDynamicMenuOptions(const sEdgeControlData& p_input)
 				}
 			}
 			if ((m_menuFlags & 1) &&
-				((FE_NET->m_serverState != eNetServerStateLobby && FE_NET->m_clientState != eNetClientStateLobby) || FE_NET->m_unk0x2a84 == 0)) {
+				((FE_NET->m_serverState != eNetServerStateLobby && FE_NET->m_clientState != eNetClientStateLobby) || FE_NET->m_isChatEntryOpen == 0)) {
 				SetControlsActive(1);
 				return;
 			}

@@ -1820,3 +1820,20 @@ N1:e	cWalkerSkeleton::m_unk0x2ac	m_surfaceNormal
 N1:b	cNetwork	cNetworkManager
 N1:b	cControllerSync	cNetworkManager
 N1:a	g_network	NetworkManager
+# son178 gamenet.h members (2026-12-16): behaviour names (UNSURE-NAME), class-scoped Class::old
+N1:e	sNetPlayer::m_unk0x1c	m_hasReported
+N1:e	sNetPlayer::m_unk0x24	m_responseTime
+N1:e	sNetPlayer::m_unk0x28	m_isAwaitingResponse
+N1:e	sNetPlayer::m_unk0x2c	m_dropFrame
+N1:e	sNetMessage16::m_unk0x04	m_raceType
+N1:e	sNetMessage16::m_unk0x08	m_worldID
+N1:e	sNetMessage16::m_unk0x0c	m_trackID
+N1:e	cNetworkControl::m_unk0x27f0	m_raceType
+N1:e	cNetworkControl::m_unk0x27f4	m_worldID
+N1:e	cNetworkControl::m_unk0x27f8	m_trackID
+N1:e	cNetworkControl::m_unk0x2a84	m_isChatEntryOpen
+N1:e	cNetworkControl::m_unk0x2a88	m_isHostLost
+N1:e	cNetworkControl::m_unk0x2a90	m_leagueWorldIDs
+N1:e	cNetworkControl::m_unk0x2ab8	m_leagueTrackIDs
+N1:e	cNetworkControl::m_unk0x2ae0	m_leagueNumLaps
+N1:e	cNetworkControl::m_unk0x2b08	m_randomSeed

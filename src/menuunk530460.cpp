@@ -215,8 +215,8 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 			}
 		}
 
-		int type = session->m_unk0x27f4;
-		int rank = session->m_unk0x27f8;
+		int type = session->m_worldID;
+		int rank = session->m_trackID;
 		if (type >= 0 && type < 5 && rank >= 1 && rank <= 5) {
 			m_sprite->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(262 + type));
 			m_sprite->SetVisibility(1);
@@ -240,7 +240,7 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 
 			m_texts[i++]->SetText(base + rank - 1, 9, 0);
 			int text;
-			switch (session->m_unk0x27f0) {
+			switch (session->m_raceType) {
 			case tRaceTypeArcade:
 				text = 0x68;
 				break;
@@ -269,7 +269,7 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 		wchar_t* chat = session->m_chat.GetEditLine(n)->m_text;
 		m_texts[i++]->SetText(chat, 8, 0);
 		n = (n != 0 && (FUN_inline_Session()->m_serverState == eNetServerStateLobby || FUN_inline_Session()->m_clientState == eNetClientStateLobby) &&
-			FUN_inline_Session()->m_unk0x2a84 != 0);
+			FUN_inline_Session()->m_isChatEntryOpen != 0);
 		if (n) {
 			cTextString* line = m_texts[1];
 			sVec2 cur = line->m_desc.m_pos;

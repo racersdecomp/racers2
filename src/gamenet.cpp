@@ -47,7 +47,7 @@ int cLegoRacer2Application::WindowProcessor(HWND p_hwnd, UINT p_msg, WPARAM p_wP
 {
 	if (p_msg >= 7 && p_msg > 8 && p_msg == 0x102 && FUN_inline_Session() != 0 &&
 		(FUN_inline_Session()->m_serverState == eNetServerStateLobby || FUN_inline_Session()->m_clientState == eNetClientStateLobby) &&
-		FUN_inline_Session()->m_unk0x2a84 != 0) {
+		FUN_inline_Session()->m_isChatEntryOpen != 0) {
 		FUN_inline_Session()->m_chat.m_keys.WriteChar(p_wParam);
 		return 0;
 	}
@@ -61,7 +61,7 @@ static float TotalTime;
 // FUNCTION: LEGORACERS2 0x4935b0
 cNetworkControl::cNetworkControl(sInitNetworkControl* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_state(0), m_mode(eNetControlModeNone), m_serverState(eNetServerStateNone), m_clientState(eNetClientStateNone),
-	  m_gameName("TEST SERVER"), m_countdown(0), m_unk0x27f0(-1), m_unk0x27f4(-1), m_unk0x27f8(-1), m_unk0x2a84(0)
+	  m_gameName("TEST SERVER"), m_countdown(0), m_raceType((eRaceType) -1), m_worldID(-1), m_trackID(-1), m_isChatEntryOpen(0)
 {
 	m_state = 1;
 }
@@ -75,8 +75,8 @@ void cNetworkControl::ClearNetPlayerData()
 		sNetPlayer* player = &m_players[i];
 		FILL_MEMORY(player, 0, 0x334, fill);
 		player->m_id = -1;
-		player->m_unk0x1c = 0;
-		player->m_unk0x2c = -1;
+		player->m_hasReported = 0;
+		player->m_dropFrame = -1;
 	}
 }
 
@@ -92,7 +92,7 @@ void DeadPlayerCallbackPassthrough(int p_id, unsigned int p_frames)
 void cNetworkControl::DeadPlayerCallback(int p_id, unsigned int p_frames)
 {
 	int index = FUN_inline_FindPlayer(p_id);
-	m_players[index].m_unk0x2c = gpControlInterface->m_frameOffset + p_frames;
+	m_players[index].m_dropFrame = gpControlInterface->m_frameOffset + p_frames;
 	sNetMessage19 msg;
 	msg.m_type = 0x19;
 	msg.m_frame = gpControlInterface->m_frameOffset + p_frames;
@@ -204,15 +204,15 @@ int cNetworkControl::UpdateObject(float p_time)
 		for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			int id = gpRaceData->m_pRacer[i]->m_unk0x5c;
 			int index = FUN_inline_FindPlayer(id);
-			if (m_players[index].m_unk0x2c != -1) {
+			if (m_players[index].m_dropFrame != -1) {
 				unsigned int offset = gpControlInterface->m_frameOffset;
-				if (m_players[index].m_unk0x2c <= gpControlInterface->GetRealTimeInputFrame() - offset) {
+				if (m_players[index].m_dropFrame <= gpControlInterface->GetRealTimeInputFrame() - offset) {
 					gpRaceData->m_pRacer[i]->SetRacerControl(tRacerControlComputer);
-					m_players[index].m_unk0x2c = -1;
+					m_players[index].m_dropFrame = -1;
 					FILL_MEMORY(&m_players[index], 0, 0x334, fill);
 					m_players[index].m_id = -1;
-					m_players[index].m_unk0x28 = 0;
-					m_players[index].m_unk0x2c = -1;
+					m_players[index].m_isAwaitingResponse = 0;
+					m_players[index].m_dropFrame = -1;
 				}
 			}
 		}
@@ -236,8 +236,8 @@ void cNetworkControl::ProcessServer(float p_time)
 	}
 
 	for (int i = 0; i < 8; i++) {
-		if (m_players[i].m_unk0x28 != 0) {
-			m_players[i].m_unk0x24 = p_time + m_players[i].m_unk0x24;
+		if (m_players[i].m_isAwaitingResponse != 0) {
+			m_players[i].m_responseTime = p_time + m_players[i].m_responseTime;
 		}
 	}
 
@@ -271,7 +271,7 @@ void cNetworkControl::ProcessServer(float p_time)
 	case eNetServerStateSyncCountdown: {
 		int count = 0;
 		for (int i = 0; i < 8; i++) {
-			if (m_players[i].m_unk0x1c != 0) {
+			if (m_players[i].m_hasReported != 0) {
 				count++;
 			}
 		}
@@ -289,7 +289,7 @@ void cNetworkControl::ProcessServer(float p_time)
 			}
 
 			for (int i = 0; i < 8; i++) {
-				m_players[i].m_unk0x1c = 0;
+				m_players[i].m_hasReported = 0;
 			}
 		}
 	}
@@ -370,7 +370,7 @@ void cNetworkControl::ProcessClient(float p_time)
 
 		break;
 	case eNetClientStateRaceFinished:
-		if (m_unk0x2a88 != 0) {
+		if (m_isHostLost != 0) {
 			if (gpRaceData->m_raceType == tRaceTypeBattle) {
 				gTheGameManager.m_pBattleManager->QuitBattle();
 			}
@@ -385,7 +385,7 @@ void cNetworkControl::ProcessClient(float p_time)
 
 		int count = 0;
 		for (int i = 0; i < 8; i++) {
-			if (m_players[i].m_unk0x1c != 0) {
+			if (m_players[i].m_hasReported != 0) {
 				count++;
 			}
 		}
@@ -396,7 +396,7 @@ void cNetworkControl::ProcessClient(float p_time)
 			gpNetworkManager->TransmitMessage(&msg, 8, 0x13, 0, m_pool.GetTracker());
 			m_clientState = eNetClientStateFinishSent;
 			for (int i = 0; i < 8; i++) {
-				m_players[i].m_unk0x1c = 0;
+				m_players[i].m_hasReported = 0;
 			}
 		}
 	}
@@ -472,8 +472,8 @@ void cNetworkControl::ServerStartingPreRace()
 		msg.m_value = 0;
 		gpNetworkManager->TransmitMessage(&msg, 8, 0xb, 0, m_pool.GetTracker());
 		for (int i = 0; i < 8; i++) {
-			m_players[i].m_unk0x28 = 1;
-			m_players[i].m_unk0x24 = 0;
+			m_players[i].m_isAwaitingResponse = 1;
+			m_players[i].m_responseTime = 0;
 		}
 	}
 }
@@ -505,8 +505,8 @@ void cNetworkControl::ServerStartingRace()
 	float maxTime = 0.0f;
 	for (i = 0; i < count; i++) {
 		int index = FUN_inline_FindPlayer(ids[i]);
-		if (maxTime < m_players[index].m_unk0x24) {
-			maxTime = m_players[index].m_unk0x24;
+		if (maxTime < m_players[index].m_responseTime) {
+			maxTime = m_players[index].m_responseTime;
 		}
 	}
 
@@ -516,20 +516,20 @@ void cNetworkControl::ServerStartingRace()
 	int frames = FloatToInt(maxTime);
 	int delay = frames + 5;
 	msg.m_frames = delay;
-	msg.m_unk0x0c = m_unk0x27f8;
-	msg.m_unk0x04 = m_unk0x27f0;
-	msg.m_unk0x08 = m_unk0x27f4;
+	msg.m_trackID = m_trackID;
+	msg.m_raceType = m_raceType;
+	msg.m_worldID = m_worldID;
 	msg.m_laps = m_laps;
 	msg.m_count = count;
-	if (msg.m_unk0x04 == tRaceTypeLeague) {
+	if (msg.m_raceType == tRaceTypeLeague) {
 		msg.m_numRecs = m_numRecs;
 		for (i = 0; i < m_numRecs; i++) {
-			msg.m_recsA[i] = m_unk0x2a90[i];
-			msg.m_recsB[i] = m_unk0x2ab8[i];
-			msg.m_recsC[i] = m_unk0x2ae0[i];
+			msg.m_recsA[i] = m_leagueWorldIDs[i];
+			msg.m_recsB[i] = m_leagueTrackIDs[i];
+			msg.m_recsC[i] = m_leagueNumLaps[i];
 		}
 
-		msg.m_laps = m_unk0x2ae0[0];
+		msg.m_laps = m_leagueNumLaps[0];
 	}
 
 	for (i = 0; i < count; i++) {
@@ -585,7 +585,7 @@ void cNetworkControl::MaintainPlayerData(float p_time)
 								}
 							}
 
-							m_unk0x2a88 = 1;
+							m_isHostLost = 1;
 							sVec2 pos(0.5f, 0.5f);
 							FUN_inline_Unk554470()->m_pMessageBox->Begin(0x10c, pos, 0.8f);
 							m_timer = 5.0f;
@@ -594,8 +594,8 @@ void cNetworkControl::MaintainPlayerData(float p_time)
 					else if ((m_serverState < 7 || m_serverState >= 10) && (m_clientState < 9 || m_clientState >= 12)) {
 						FILL_MEMORY(player, 0, 0x334, fillA);
 						player->m_id = -1;
-						player->m_unk0x28 = 0;
-						player->m_unk0x2c = -1;
+						player->m_isAwaitingResponse = 0;
+						player->m_dropFrame = -1;
 					}
 				}
 			}
@@ -611,9 +611,9 @@ void cNetworkControl::MaintainPlayerData(float p_time)
 				if (m_players[i].m_id == -1) {
 					FILL_MEMORY(&m_players[i], 0, 0x334, fillB);
 					m_players[i].m_id = ids[n];
-					m_players[i].m_unk0x28 = 0;
+					m_players[i].m_isAwaitingResponse = 0;
 					// The original stores -1 into the +0x2c field of slot n, not of the new slot.
-					m_players[n].m_unk0x2c = -1;
+					m_players[n].m_dropFrame = -1;
 					i = 8;
 				}
 			}
@@ -664,7 +664,7 @@ void cNetworkControl::LoadingComplete()
 	msg.m_type = 0xc;
 	msg.m_value = 0;
 	cRandom* random = cRandom::GetRandomWrapper();
-	int seed = m_unk0x2b08;
+	int seed = m_randomSeed;
 	random->m_unk0x40 = seed;
 	random->m_unk0x44 = seed;
 	gpNetworkManager->TransmitMessage(&msg, 8, 0x13, 0, m_pool.GetTracker());
@@ -695,17 +695,17 @@ void cNetworkControl::GetMyDataFromGameManager()
 	m_players[index].m_bricks = gpRaceData->m_racerData[0].m_bricks;
 	m_players[index].m_name = gpGameData->m_playerName[0];
 	if (m_mode == eNetControlModeServer) {
-		m_unk0x27f0 = gpRaceData->m_raceType;
-		m_unk0x27f8 = gpRaceData->m_trackID;
-		m_unk0x27f4 = gpRaceData->m_worldID;
+		m_raceType = gpRaceData->m_raceType;
+		m_trackID = gpRaceData->m_trackID;
+		m_worldID = gpRaceData->m_worldID;
 		m_laps = gpGameData->m_numberOfLapsPerTrack[gpRaceData->m_worldID * 5 + gpRaceData->m_trackID - 1];
 		MyPrintf("Server thinks there are %d laps", m_laps);
-		if (m_unk0x27f0 == tRaceTypeLeague) {
+		if (m_raceType == tRaceTypeLeague) {
 			m_numRecs = gpRaceData->m_numLeagueRaces;
 			for (int i = 0; i < m_numRecs; i++) {
-				m_unk0x2ae0[i] = gpRaceData->m_leagueNumLaps[i];
-				m_unk0x2a90[i] = gpRaceData->m_leagueWorldIDs[i];
-				m_unk0x2ab8[i] = gpRaceData->m_leagueTrackIDs[i];
+				m_leagueNumLaps[i] = gpRaceData->m_leagueNumLaps[i];
+				m_leagueWorldIDs[i] = gpRaceData->m_leagueWorldIDs[i];
+				m_leagueTrackIDs[i] = gpRaceData->m_leagueTrackIDs[i];
 			}
 
 			m_laps = gpRaceData->m_leagueNumLaps[0];
@@ -730,7 +730,7 @@ void cNetworkControl::NetworkRacerFinished(int p_id)
 {
 	int index = FUN_inline_FindPlayer(p_id);
 	if (m_mode == eNetControlModeClient) {
-		m_players[index].m_unk0x1c = 1;
+		m_players[index].m_hasReported = 1;
 	}
 
 	if (p_id == gpNetworkManager->GetLocalPlayerGameID()) {
@@ -749,17 +749,17 @@ int cNetworkControl::CanEndRace()
 	int count = 0;
 	int i;
 	for (i = 0; i < 8; i++) {
-		if (m_players[i].m_unk0x1c != 0) {
+		if (m_players[i].m_hasReported != 0) {
 			count++;
 		}
 	}
 
-	if (count != m_numPlayers - 1 && m_unk0x2a88 == 0) {
+	if (count != m_numPlayers - 1 && m_isHostLost == 0) {
 		return 0;
 	}
 
 	for (i = 0; i < 8; i++) {
-		m_players[i].m_unk0x1c = 0;
+		m_players[i].m_hasReported = 0;
 	}
 
 	return 1;

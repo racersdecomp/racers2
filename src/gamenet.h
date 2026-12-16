@@ -22,11 +22,11 @@ struct sNetPlayer {
 	int m_id;                // 0x00
 	sPlayerName m_name;         // 0x04
 	float m_missingTime;     // 0x18 UNSURE-NAME: seconds absent from the sync's player list
-	int m_unk0x1c;           // 0x1c
+	int m_hasReported;       // 0x1c UNSURE-NAME: counted against m_numPlayers before the next step
 	unsigned int m_flags;    // 0x20 bits 0, 1, 2: ready flags
-	float m_unk0x24;         // 0x24
-	int m_unk0x28;           // 0x28
-	unsigned int m_unk0x2c;  // 0x2c deadline (frame)
+	float m_responseTime;    // 0x24 UNSURE-NAME: seconds since the pre-race message; sets the start delay
+	int m_isAwaitingResponse; // 0x28 UNSURE-NAME
+	unsigned int m_dropFrame; // 0x2c UNSURE-NAME: frame at which a dead player's car goes to the computer
 	sCharacterInfo m_character;     // 0x30
 	sBrickCreationWrapper m_bricks; // 0x40
 };
@@ -68,9 +68,9 @@ struct sNetMessage2 {
 // Sent by ServerStartingRace (0xbc bytes).
 struct sNetMessage16 {
 	int m_type;        // 0x00 0x16
-	int m_unk0x04;     // 0x04
-	int m_unk0x08;     // 0x08
-	int m_unk0x0c;     // 0x0c
+	eRaceType m_raceType; // 0x04
+	int m_worldID;     // 0x08
+	int m_trackID;     // 0x0c
 	int m_laps;        // 0x10
 	int m_count;       // 0x14
 	int m_ids[8];      // 0x18
@@ -212,19 +212,19 @@ public:
 	cChatHandler m_chat;              // 0xb74
 	float m_countdown;            // 0xe4c
 	sNetPlayer m_players[8];      // 0xe50
-	int m_unk0x27f0;              // 0x27f0
-	int m_unk0x27f4;              // 0x27f4
-	int m_unk0x27f8;              // 0x27f8
+	eRaceType m_raceType;         // 0x27f0 UNSURE-NAME
+	int m_worldID;                // 0x27f4 UNSURE-NAME
+	int m_trackID;                // 0x27f8 UNSURE-NAME
 	int m_laps;                   // 0x27fc
 	int m_numPlayers;             // 0x2800
 	cPacketTracker m_pool;             // 0x2804
-	int m_unk0x2a84;              // 0x2a84
-	int m_unk0x2a88;              // 0x2a88
+	int m_isChatEntryOpen; // 0x2a84 UNSURE-NAME
+	int m_isHostLost; // 0x2a88 UNSURE-NAME
 	int m_numRecs;                // 0x2a8c
-	int m_unk0x2a90[10];          // 0x2a90
-	int m_unk0x2ab8[10];          // 0x2ab8
-	int m_unk0x2ae0[10];          // 0x2ae0
-	int m_unk0x2b08;              // 0x2b08
+	int m_leagueWorldIDs[10]; // 0x2a90 UNSURE-NAME
+	int m_leagueTrackIDs[10]; // 0x2ab8 UNSURE-NAME
+	int m_leagueNumLaps[10]; // 0x2ae0 UNSURE-NAME
+	int m_randomSeed; // 0x2b08 UNSURE-NAME
 	static void MessageHandler(void* p_data, int p_type, int p_from); // PS2, unreferenced (no PC code) (hdr28)
 	void ReceiveCarData(int p_from, sPacket_CarData* p_packet); // PS2, unreferenced (no PC code) (hdr28)
 	void ReceiveMinifigData(int p_from, sPacket_MinifigData* p_packet); // PS2, unreferenced (no PC code) (hdr28)

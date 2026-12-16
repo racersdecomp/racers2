@@ -141,7 +141,7 @@ void cChatHandler::AddMyLine()
 	sPacket_ChatMessage msg;
 	int handle;
 
-	gTheGameManager.m_pNetControl->m_unk0x2a84 = 0;
+	gTheGameManager.m_pNetControl->m_isChatEntryOpen = 0;
 
 	if (m_lines[0].m_text[0] != 0) {
 		msg.m_type = 1;
