@@ -16,6 +16,34 @@
 #include "pickup.h"
 #include "legocar.h"
 #include "minifig.h"
+#include "camera.h"
+
+// cLegoRacer::m_unk0xdc, named after the PS2 SetModeDriving / SetModeOnFoot / SetModeStanding and BeginCutScene that
+// write it (the mech's 6..8 are mech.cpp's eMechMode). UNSURE-NAME
+enum eRacerMode {
+	tRacerModeDriving = 1,
+	tRacerModeOnFoot = 2,
+	tRacerModeStanding = 4,
+	tRacerModeCutScene = 5
+};
+
+// cLegoRacer::m_unk0x64 = sInitRacerData::m_racerType; names from gameflow.cpp's choice by race type and boss world
+// and the class CreateARacer builds. UNSURE-NAME
+enum eRacerType {
+	tRacerTypeNormal = 1,
+	tRacerTypeMarsBoss = 2,
+	tRacerTypeBonusGame = 3,
+	tRacerTypeArcticBoss = 4,
+	tRacerTypeDinoBoss = 5,
+	tRacerTypeXalaxBoss = 6
+};
+
+// The data of a tornado hit (HitRacerWithWeapon, tWeaponTornado): the record tornado.cpp fills (its sTorForce).
+struct sRacerHitForce {
+	int m_kind;   // 0x00 0 = push along m_dir, 1 = throw up
+	float m_mag;  // 0x04
+	Vector m_dir; // 0x08
+};
 
 // Unit 0x447190 - 0x4483b0. 0x447190 / 0x4471a0 are the maths.h initialiser; the following
 // 5-byte-thunk + initialiser pairs (0x4471b0 ... 0x4472a0) are dynamic initialisers of the globals
@@ -61,7 +89,7 @@ int cLegoNormalRacer::GetObjectSize()
 void cLegoNormalRacer::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		sMiniFigDesc desc((cLegoRacer*) this, 1, 0, 0, 0, NoName);
+		sMiniFigDesc desc(this, 1, 0, 0, 0, NoName);
 		m_unk0x1f4 = new cLegoMiniFig(desc);
 		char name[24];
 		strcpy(name, m_name.m_name);
@@ -86,10 +114,10 @@ void cLegoNormalRacer::InitialiseObject()
 	m_currentMobile = m_unk0x1f8;
 	m_unk0x1fc = 0;
 	m_unk0x200 = 0;
-	if (m_unk0x64 == 1 || m_unk0x64 == 5 || m_unk0x64 == 6) {
+	if (m_unk0x64 == tRacerTypeNormal || m_unk0x64 == tRacerTypeDinoBoss || m_unk0x64 == tRacerTypeXalaxBoss) {
 		String24 name(g_unk0x542c58);
 		m_unk0x90 = name;
-	} else if (m_unk0x64 == 3) {
+	} else if (m_unk0x64 == tRacerTypeBonusGame) {
 		String24 name(g_unk0x542c68);
 		m_unk0x90 = name;
 	}
@@ -125,7 +153,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 	// Each arm re-reads its mover and does the rotation copy itself; c2 cross-jumps the identical tails (from the
 	// body's vtable load on), so only the mover reloads stay in the arms (the default arm's reload is the extra
 	// round-robin step knot.py asked for).
-	case 2: {
+	case tRacerModeOnFoot: {
 		cLegoSkeleton* mover = m_unk0x1f4->m_unk0x64;
 		Vector* dst = &m_position;
 		Vector* pos = mover->GetPos();
@@ -157,12 +185,12 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 	}
 	}
 	if (m_unk0x1f8->m_unk0x298 != 0) {
-		if (m_unk0xdc != 4 && m_unk0x88) {
+		if (m_unk0xdc != tRacerModeStanding && m_unk0x88) {
 			cLegoAIObject* driver = (cLegoAIObject*) m_unk0x88->GetAIObject(GetCurrentMobile());
-			cAIWorld* world = ((cAIWorld*) gTheGameManager.m_pKillSphereSupervisor);
+			cKillSphereSupervisor* world = gTheGameManager.m_pKillSphereSupervisor;
 			if (world) {
-				Vector* pos = ((cGeneralMobile*) m_currentMobile)->GetPos();
-				if (world->TestPosition(pos)) {
+				Vector* pos = m_currentMobile->GetPos();
+				if (world->TestPosition(*pos)) {
 					driver->PinkMe();
 				}
 			}
@@ -172,14 +200,14 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 				int zMin;
 				int xMax;
 				int zMax;
-				if (!terrain->GetTerrainCoverage(*(((cGeneralMobile*) m_currentMobile)->GetPos()), 6.0f, xMin, zMin, xMax, zMax)) {
+				if (!terrain->GetTerrainCoverage(*(m_currentMobile->GetPos()), 6.0f, xMin, zMin, xMax, zMax)) {
 					driver->PinkMe();
 				}
 			}
 		}
 		int state = m_unk0xdc;
-		if (state != 2) {
-			if (state <= 3 || state > 5) {
+		if (state != tRacerModeOnFoot) {
+			if (state <= 3 || state > tRacerModeCutScene) {
 				p_time = m_unk0x1f8->m_unk0x230;
 				if (p_time != 0.0f) {
 					Vector dir;
@@ -248,10 +276,10 @@ void cLegoNormalRacer::SetModeOnFoot()
 {
 	m_unk0x1f8->DisableCar();
 	m_unk0x1f4->ChangeMiniFigMode(2);
-	m_unk0xdc = 2;
-	ChangeCurrentMobile((cGeneralMobile*) m_currentMobile, (cGeneralMobile*) m_unk0x1f4->m_unk0x64);
+	m_unk0xdc = tRacerModeOnFoot;
+	ChangeCurrentMobile(m_currentMobile, (cGeneralMobile*) m_unk0x1f4->m_unk0x64);
 	if (m_unk0xa8) {
-		((sUnk0xa8*) m_unk0xa8)->m_unk0x180 = m_unk0x1f4;
+		m_unk0xa8->m_pTarget = m_unk0x1f4;
 	}
 }
 
@@ -261,10 +289,10 @@ void cLegoNormalRacer::SetModeDriving()
 	m_unk0x1f8->RepairChassis(1.0f);
 	m_unk0x1f8->EnableCar();
 	m_unk0x1f4->ChangeMiniFigMode(1);
-	ChangeCurrentMobile((cGeneralMobile*) m_currentMobile, m_unk0x1f8);
-	m_unk0xdc = 1;
+	ChangeCurrentMobile(m_currentMobile, m_unk0x1f8);
+	m_unk0xdc = tRacerModeDriving;
 	if (m_unk0xa8) {
-		((sUnk0xa8*) m_unk0xa8)->m_unk0x180 = m_unk0x1f8;
+		m_unk0xa8->m_pTarget = m_unk0x1f8;
 	}
 }
 
@@ -272,8 +300,8 @@ void cLegoNormalRacer::SetModeDriving()
 void cLegoNormalRacer::SetModeStanding()
 {
 	m_unk0x1f4->ChangeMiniFigMode(6);
-	m_unk0xdc = 4;
-	ChangeCurrentMobile((cGeneralMobile*) m_currentMobile, (cGeneralMobile*) m_unk0x1f4->m_unk0x64);
+	m_unk0xdc = tRacerModeStanding;
+	ChangeCurrentMobile(m_currentMobile, (cGeneralMobile*) m_unk0x1f4->m_unk0x64);
 }
 
 // FUNCTION: LEGORACERS2 0x447a40
@@ -330,7 +358,7 @@ void cLegoNormalRacer::KillPlayerMotion()
 // FUNCTION: LEGORACERS2 0x447b90
 void cLegoNormalRacer::RepairRacer()
 {
-	if (m_unk0xdc != 1) {
+	if (m_unk0xdc != tRacerModeDriving) {
 		SetModeDriving();
 	}
 	m_unk0x1f8->RepairTheCarTotally();
@@ -378,7 +406,7 @@ void cLegoNormalRacer::UpdateWheelie(float p_dt)
 	cLegoCar* car = m_unk0x1f8;
 	Vector offset = car->m_unk0x208;
 	offset *= *car->GetMatrix();
-	(Vector&) m_unk0x130 = offset;
+	m_unk0x130 = offset;
 	if (m_unk0x200 != 0.0f || m_unk0x1fc != 0.0f) {
 		float amount = cLegoNormalRacer::m_WheelieInvUpTime * p_dt;
 		if (m_unk0x1fc > 0.0f) {
@@ -414,14 +442,14 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 {
 	if (m_unk0x19c <= 0.0f) {
 		switch (p_a) {
-		case 1: {
+		case tWeaponTornado: {
 			cLegoCar* car = m_unk0x1f8;
 			if (m_currentMobile == car) {
-				switch (((int*) p_c)[0]) {
+				switch (((sRacerHitForce*) p_c)->m_kind) {
 				default: {
 					Vector vel = car->GetVel();
-					Vector dir = *(Vector*) ((int*) p_c + 2);
-					dir *= ((float*) p_c)[1];
+					Vector dir = ((sRacerHitForce*) p_c)->m_dir;
+					dir *= ((sRacerHitForce*) p_c)->m_mag;
 					vel += dir;
 					car->SetVelocity(vel);
 					return;
@@ -439,9 +467,9 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 			}
 			break;
 		}
-		case 3:
-		case 4:
-		case 6:
+		case tWeaponBloodhound:
+		case tWeaponCorkscrew:
+		case tWeaponThunderBall:
 			if (m_unk0x1ec.m_device) {
 				m_unk0x1ec.m_device->ApplyRumble(80.0f, 1.0f, 1.0f);
 			}
@@ -460,7 +488,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 				return;
 			}
 			break;
-		case 9:
+		case tWeaponIceCrystal:
 			if (m_currentMobile == m_unk0x1f8) {
 				cLegoCar* car = m_unk0x1f8;
 				Vector vel = car->GetVel();
@@ -476,7 +504,7 @@ void cLegoNormalRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 				return;
 			}
 			break;
-		case 5:
+		case tWeaponSlizerDisk:
 			if (m_currentMobile == m_unk0x1f8) {
 				cLegoCar* car = m_unk0x1f8;
 				Vector vel = car->GetVel();
@@ -510,19 +538,19 @@ void cLegoNormalRacer::SetWeaponFiredTimer()
 		return;
 	}
 	switch (weapon->m_unk0x180) {
-	case 6:
+	case tWeaponThunderBall:
 		m_unk0x1a0 = 7.0f;
 		return;
-	case 2:
+	case tWeaponShockwave:
 		m_unk0x1a0 = 5.0f;
 		return;
-	case 5:
+	case tWeaponSlizerDisk:
 		m_unk0x1a0 = 1.0f;
 		return;
 	default:
 		m_unk0x1a0 = 3.0f;
 		return;
-	case 7:
+	case tWeaponStealth:
 		m_unk0x1a0 = 0.0f;
 		return;
 	}

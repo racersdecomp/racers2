@@ -16,12 +16,6 @@ class cLegoMiniFig;
 #define FUN_INLINE_QUAT4 // also in sharedchars.h / unk447190.h
 #endif
 
-// Object whose +0x180 holds a pointer to the car.
-struct sUnk0xa8 {
-	char m_unk0x00[0x180];
-	cObject* m_unk0x180; // 0x180
-};
-
 // The base class is cLegoRacer (aisupervisor.h, constructor 0x4484b0, 0x1f4 bytes).
 
 // Game object holder behind 0x5544a4: cUnk0x5544a4 (bonuspickup.h).
