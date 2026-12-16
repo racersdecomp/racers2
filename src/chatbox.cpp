@@ -10,21 +10,21 @@
 // globals (not annotated).
 
 // FUNCTION: LEGORACERS2 0x494f20
-cKeyQueue::cKeyQueue()
+cKeyboardBuffer::cKeyboardBuffer()
 {
 	m_head = 0;
 	m_tail = 0;
 	m_busy = 0;
-	FUN_00495010();
+	ClearBuffer();
 }
 
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
-cKeyQueue::~cKeyQueue()
+cKeyboardBuffer::~cKeyboardBuffer()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x494f40
-void cKeyQueue::WriteChar(unsigned short p_key)
+void cKeyboardBuffer::WriteChar(unsigned short p_key)
 {
 	if (!m_busy) {
 		int next = m_head + 1;
@@ -45,7 +45,7 @@ void cKeyQueue::WriteChar(unsigned short p_key)
 }
 
 // FUNCTION: LEGORACERS2 0x494fb0
-unsigned short cKeyQueue::ReadChar()
+unsigned short cKeyboardBuffer::ReadChar()
 {
 	int tail = m_tail;
 
@@ -68,7 +68,7 @@ unsigned short cKeyQueue::ReadChar()
 }
 
 // FUNCTION: LEGORACERS2 0x495010
-void cKeyQueue::FUN_00495010()
+void cKeyboardBuffer::ClearBuffer()
 {
 	for (int i = 0; i < 0x40; i++) {
 		m_keys[i] = 0;
@@ -106,7 +106,7 @@ void cChatHandler::ClearLines()
 }
 
 // FUNCTION: LEGORACERS2 0x4950c0
-void cChatHandler::Shutdown()
+void cChatHandler::ScrollEmUp()
 {
 	m_current++;
 	if (m_current == 10) {
@@ -129,32 +129,29 @@ sChatLine* cChatHandler::GetChatLine(int p_offset)
 }
 
 // FUNCTION: LEGORACERS2 0x495130
-cChatHandler* cChatHandler::GetEditLine(int& p_canAdd)
+sChatLine* cChatHandler::GetEditLine(int& p_canAdd)
 {
 	p_canAdd = m_lines[0].m_length < 0x12;
-	return this;
+	return &m_lines[0];
 }
 
 // FUNCTION: LEGORACERS2 0x495150
 void cChatHandler::AddMyLine()
 {
-	struct {
-		int m_flag;
-		unsigned short m_text[0x18];
-	} msg;
-	char reply[4];
+	sPacket_ChatMessage msg;
+	int handle;
 
 	gTheGameManager.m_pNetControl->m_unk0x2a84 = 0;
 
 	if (m_lines[0].m_text[0] != 0) {
-		msg.m_flag = 1;
+		msg.m_type = 1;
 
 		cNetworkControl* state = gTheGameManager.m_pNetControl;
 		int found = state->FUN_inline_FindPlayer(m_playerId);
 		wchar_t* name = state->FUN_inline_GetPlayerName(found)->m_chars;
 		int i;
 
-		Shutdown();
+		ScrollEmUp();
 		m_lines[m_current + 1].m_text[0] = msg.m_text[0] = name[0];
 		m_lines[m_current + 1].m_text[1] = msg.m_text[1] = name[1];
 		m_lines[m_current + 1].m_text[2] = msg.m_text[2] = name[2];
@@ -166,7 +163,7 @@ void cChatHandler::AddMyLine()
 			msg.m_text[i + 5] = m_lines[0].m_text[i];
 		}
 
-		gpNetworkManager->TransmitMessage(&msg, 0x34, 0x4a, m_playerId, reply);
+		gpNetworkManager->TransmitMessage(&msg, 0x34, 0x4a, m_playerId, &handle);
 		ClearEditLine();
 		m_dirty = 1;
 	}
@@ -175,7 +172,7 @@ void cChatHandler::AddMyLine()
 // FUNCTION: LEGORACERS2 0x4952b0
 void cChatHandler::Update()
 {
-	cKeyQueue* keys = &m_keys;
+	cKeyboardBuffer* keys = &m_keys;
 
 	while (keys->m_head != keys->m_tail) {
 		unsigned short key = keys->ReadChar();
@@ -183,11 +180,11 @@ void cChatHandler::Update()
 		switch (key) {
 		case 0:
 			break;
-		case 10:
-		case 13:
+		case '\n':
+		case '\r':
 			AddMyLine();
 			break;
-		case 8:
+		case '\b':
 			if (m_lines[0].m_length > 0) {
 				m_lines[0].m_length--;
 				m_lines[0].m_text[m_lines[0].m_length] = 0;

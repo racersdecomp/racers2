@@ -5,14 +5,14 @@
 
 
 
-// Ring buffer of 0x40 UTF-16 key codes, 0x8c bytes.
-class cKeyQueue {
+// Ring buffer of 0x40 UTF-16 key codes, 0x8c bytes (PS2 cKeyboardBuffer).
+class cKeyboardBuffer {
 public:
-	cKeyQueue();                         // 0x494f20
-	~cKeyQueue();                        // empty, out of line (ICF 0x479030)
+	cKeyboardBuffer();                         // 0x494f20
+	~cKeyboardBuffer();                        // empty, out of line (ICF 0x479030)
 	void WriteChar(unsigned short p_key); // push
 	unsigned short ReadChar();           // pop, 0 when empty
-	void FUN_00495010();                 // clear the buffer
+	void ClearBuffer();                   // UNSURE-NAME: PS2 dead-stripped name, paired by behaviour
 
 	unsigned short m_keys[0x40]; // 0x00
 	int m_head;                  // 0x80
@@ -26,16 +26,21 @@ struct sChatLine {
 	int m_length;                // 0x30
 };
 
+// The chat network message, 0x34 bytes.
+struct sPacket_ChatMessage {
+	int m_type;                  // 0x00 UNSURE-NAME, 1 = chat
+	unsigned short m_text[0x18]; // 0x04
+};
+
 // Chat entry box: line 0 is the line being typed, lines 1..10 are a ring of history lines.
-// The name is a guess from the behaviour (0x4a-type network message built in AddMyLine).
 class cChatHandler {
 public:
 	cChatHandler();                          // 0x495020
 	void ClearEditLine();                 // clear the input line
 	void ClearLines();                 // clear the history
-	void Shutdown();                 // advance the history ring and clear its new line
+	void ScrollEmUp();               // UNSURE-NAME: advance the history ring and clear its new line
 	sChatLine* GetChatLine(int p_offset);
-	cChatHandler* GetEditLine(int& p_canAdd);
+	sChatLine* GetEditLine(int& p_canAdd);
 	void AddMyLine();                 // enter pressed: add to history, send
 	void Update();                 // process queued keys
 
@@ -44,9 +49,8 @@ public:
 	int m_playerId;        // 0x240
 	int m_dirty;           // 0x244
 	int m_unk0x248;        // 0x248
-	cKeyQueue m_keys;      // 0x24c
-	void ScrollEmUp(); // PS2 (no PC body; return type assumed)
-	void AddNewLine(struct sPacket_ChatMessage* p_msg, int p_arg); // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 network packet type, forward only)
+	cKeyboardBuffer m_keys; // 0x24c
+	void AddNewLine(sPacket_ChatMessage* p_msg, int p_arg); // PS2 (no PC body; return type assumed)
 };
 
 // Pool of 0x80 slots with in-use flags, 0x280 bytes.

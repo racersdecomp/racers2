@@ -136,3 +136,5 @@ racemanager.cpp	enum	p_c != -1	-1 = keep the lap count sentinel (card item 3)	so
 racemanager.cpp	desc	done	sInitRaceManager : sInitCObject already follows the init/desc hierarchy	son169
 hullgeom.cpp	desc	n/a	scShape is not a factory object (no init/desc struct) (card item 6)	op148
 event.cpp	desc	open	sEventDesc is one fitted struct for all event types (PS2: per-type sInit*Event : sInitScriptedEvent); note only	son170
+chatbox.cpp	enum	0x40|m_current == 10	ring-buffer sizes (key queue 0x40, history 10), not states (card item 3)	son171
+chatbox.cpp	desc	n/a	no factory object or desc struct in file	son171
