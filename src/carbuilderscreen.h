@@ -36,35 +36,17 @@ struct sCarBuilderListEntry {
 // Five ids, all -1 when unused.
 // SIZE 0x14
 struct sCarBuilderIds {
-	static void FUN_inline_Clear(sCarBuilderIds* p_ids)
+	static void FUN_inline_Clear(int* p_ids)
 	{
 		for (int i = 0; i < 5; i++) {
-			p_ids->m_ids[i] = -1;
+			p_ids[i] = -1;
 		}
 	}
 
 	int m_ids[5];
 };
 
-// 0x44 bytes: the description of one menu item, filled in by the small helpers 0x469450 ...
-// SIZE 0x44
-struct sBrickCreationWrapper; // PS2 name; layout not recovered
-
-struct sCarBuilderItemDesc {
-	int m_type;      // 0x00
-	int m_unk0x04;   // 0x04
-	int m_id;        // 0x08
-	int m_unk0x0c;   // 0x0c
-	int m_unk0x10;   // 0x10
-	int m_unk0x14;   // 0x14
-	int m_unk0x18;   // 0x18
-	int m_unk0x1c;   // 0x1c
-	int m_unk0x20;   // 0x20
-	int m_unk0x24;   // 0x24
-	int m_unk0x28;   // 0x28
-	int m_unk0x2c;   // 0x2c
-	sCarBuilderIds m_unk0x30; // 0x30
-};
+// The menu item description the Make*MenuItem helpers fill in is sItemDesc (scrollingmenu.h; PS2 sInitScrollingMenuItem).
 
 // Sub-objects of the screen: the icon set (m_menuA) and the scrolling menu (m_menuB) of
 // scrollingmenu.h. The resource tracker gTheGameManager.m_pSecondaryManager is cHudResources (hudwidget.h), the object
@@ -73,6 +55,25 @@ struct sCarBuilderItemDesc {
 
 
 class cBrickManager; // carbuilder.h (the car builder's brick grid object)
+
+// Screen state (m_state): named from Update's per-state behaviour.
+enum eCarBuilderState {
+	CBS_Inactive = -1,  // not started / after End
+	CBS_Intro = 0,      // intro NPC text, then the menu is shown
+	CBS_Menu = 1,       // the scrolling menu is active
+	CBS_PlaceBrick = 2, // a brick is being placed (m_object->Update)
+	CBS_Finished = 3    // car chosen: NPC text, then Update returns 1
+};
+
+// Menu rows (sMenuSelection::m_row) the screen tests, named from the Make*MenuItem helpers and Update's behaviour;
+// rows 4-8 are the other brick categories (p_flag + 3), 0 and 2 are not identified.
+enum eCarBuilderRow {
+	CBR_PreBuiltCar = 1, // MakePreBuiltCarMenuItem
+	CBR_Chassis = 3,     // first brick category (flag 0 = chassis)
+	CBR_UseCar = 9,      // id 0 takes the car being built / chosen, else keeps building
+	CBR_SaveCar = 10,    // id 0 saves into the first free garage slot
+	CBR_GarageCar = 11   // MakeGarageCarMenuItem
+};
 
 // SIZE 0x27e4
 class cCarBuilderManager {
@@ -101,13 +102,13 @@ public:
 	void ReturnCameras();
 	void GetDriverPos(Vector& p_out);
 	// Helpers that fill a menu item description (members: the callers load ecx = this; they do not use it).
-	void MakeTickMenuItem(int p_a, sCarBuilderItemDesc& p_desc);
-	void MakeDividerMenuItem(int p_a, int* p_b, sCarBuilderItemDesc& p_desc); // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 sInitScrollingMenuItem = sCarBuilderItemDesc here, like its siblings)
+	void MakeTickMenuItem(int p_a, sItemDesc& p_desc);
+	void MakeDividerMenuItem(int p_a, int* p_b, sItemDesc& p_desc); // PS2 MakeDividerMenuItem(int,int*,sInitScrollingMenuItem&) per the mangled name (sInitScrollingMenuItem = sItemDesc); no PC body, so the return type is assumed
 	// PS2: MakePreBuiltCarMenuItem(int,int,sBrickCreationWrapper*,sInitScrollingMenuItem&) and
 	// MakeGarageCarMenuItem(int,sBrickCreationWrapper*,sInitScrollingMenuItem&) (global, Car Builder.cpp).
-	void MakePreBuiltCarMenuItem(int p_index, int p_car, sBrickCreationWrapper* p_bricks, sCarBuilderItemDesc& p_desc);
-	void MakeGarageCarMenuItem(int p_index, sBrickCreationWrapper* p_bricks, sCarBuilderItemDesc& p_desc);
-	void MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, char* p_name, tBrickType p_flag, int p_id, sCarBuilderItemDesc& p_desc);
+	void MakePreBuiltCarMenuItem(int p_index, int p_car, sBrickCreationWrapper* p_bricks, sItemDesc& p_desc);
+	void MakeGarageCarMenuItem(int p_index, sBrickCreationWrapper* p_bricks, sItemDesc& p_desc);
+	void MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, char* p_name, tBrickType p_flag, int p_id, sItemDesc& p_desc);
 	void GoBackToScrollingMenu();
 	void DisableMenuItems();
 	void SetBricksLeftText();
@@ -118,7 +119,7 @@ public:
 
 	int m_unk0x00;                      // 0x00
 	int m_player;                       // 0x04 index into the per-player data
-	int m_state;                        // 0x08
+	eCarBuilderState m_state;           // 0x08
 	int m_unk0x0c;                      // 0x0c
 	int m_unk0x10;                      // 0x10
 	int m_unk0x14;                      // 0x14
