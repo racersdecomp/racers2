@@ -168,7 +168,7 @@ def missing_functions(fns, scores, root=None):
 
 def fitted_forms(root=None):
     """Counts of source forms chosen to fit the bytes (plan_1214 decision 5), from the running tree's src/ and tools/:
-    pad_calls (FUN_inline_Pad* calls), dead_debug_blocks (match-only DEAD-DEBUG-PAD), header_pads (TEMP-HEADER-PAD),
+    pad_calls (FUN_inline_Pad* calls), dead_debug_blocks (match-only DEAD-DEBUG-PAD), header_pads (UNIT-COUNT-PAD),
     fitted_helpers (rows of tools/helperfit.tsv), unsure_forms (UNSURE-FORM)."""
     root = root or ROOT
     n = dict.fromkeys(('pad_calls', 'dead_debug_blocks', 'header_pads', 'fitted_helpers', 'unsure_forms'), 0)
@@ -178,7 +178,7 @@ def fitted_forms(root=None):
             n['pad_calls'] += len(re.findall(r'(?<!void )\bFUN_inline_Pad\w*\s*\(', code))
             comment = comment.strip()
             n['dead_debug_blocks'] += comment.startswith('match-only DEAD-DEBUG-PAD')
-            n['header_pads'] += comment.startswith('TEMP-HEADER-PAD')
+            n['header_pads'] += comment.startswith('UNIT-COUNT-PAD')
             n['unsure_forms'] += comment.startswith('UNSURE-FORM')
     tsv = os.path.join(root, 'tools', 'helperfit.tsv')
     if os.path.exists(tsv):
