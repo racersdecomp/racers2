@@ -9,6 +9,7 @@
 #include "vertexbuffer.h"
 #include "primitivebuffer.h"
 #include "textureblend.h"
+#include "rgba.h"
 #include "bgra.h" // cBGRA (SetBGRA, ConvertHSVToBGR)
 #include "viewport.h" // cRect (CreateViewport / SetViewport)
 
@@ -115,13 +116,8 @@ inline void cPrimitiveBuffer::FUN_inline_AddIndices(const unsigned short* p_src,
 struct cMaterial;
 typedef void (*tMaterialCallback)(cMaterial* p_material, int p_mode);
 
-// Four colour bytes (passed by value inside sMaterialParams).
-struct sMaterialColour {
-	unsigned char m_r;
-	unsigned char m_g;
-	unsigned char m_b;
-	unsigned char m_a;
-};
+// Four colour bytes (passed by value inside sMaterialParams): cRGBA.
+typedef cRGBA sMaterialColour;
 
 // Compact material description, passed by value (0x1c bytes) to sMaterialInfo::Convert
 // (call sites 0x4be050, 0x4ec2c0, 0x4f82c0, 0x4a8140).
