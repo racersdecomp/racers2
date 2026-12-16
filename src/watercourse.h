@@ -52,7 +52,7 @@ struct cWaterCourseGrid {
 	// Set-up accessors (op63: were file-local in watercourse.cpp; no PS2 symbols, inlined everywhere). UNSURE-NAME
 	void SetHeights(float* p_heights) { m_heights = p_heights; }
 	void SetVertices(cVertexBuffer* p_vertices) { m_vertices = p_vertices; }
-	void SetOrigin(const sVec2& p_uv)
+	void SetOrigin(const cTextureUV& p_uv)
 	{
 		m_uv1 = p_uv;
 		m_uv0 = p_uv;
@@ -68,8 +68,8 @@ struct cWaterCourseGrid {
 	cVertexBuffer* m_vertices; // 0x00
 	float* m_heights;               // 0x04 one per row ("Water course grid heights")
 	cOcclusionLink m_link;          // 0x08 visibility map cell, layer -1 = not looked up yet (UNSURE-NAME)
-	sVec2 m_uv0;                    // 0x0c texture coordinates, layer 0 (v scrolls)
-	sVec2 m_uv1;                    // 0x14 texture coordinates, layer 1 (v scrolls)
+	cTextureUV m_uv0;               // 0x0c texture coordinates, layer 0 (v scrolls)
+	cTextureUV m_uv1;               // 0x14 texture coordinates, layer 1 (v scrolls)
 	sVec2 m_extent;                 // 0x1c
 	int m_grid;                     // 0x24 vertices per side
 	Vector m_centre;                 // 0x28 bounding sphere

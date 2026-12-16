@@ -119,17 +119,17 @@ void cLightningThread::Initialise(sLightningDesc& p_desc, int p_material, int p_
 	if (vertices->Open(0, 0, 1, 0) == 1) {
 		vertices->SetVertex(0);
 		for (i = 0; i < (m_unk0x7d0 >> 2); i++) {
-			sVec2 uv0(0.0f, 0.0f);
-			vertices->SetTextureCoord(0, &uv0);
+			cTextureUV uv0(0.0f, 0.0f);
+			vertices->SetTextureCoord(0, uv0);
 			vertices->SetNextVertex();
-			sVec2 uv1(1.0f, 0.0f);
-			vertices->SetTextureCoord(0, &uv1);
+			cTextureUV uv1(1.0f, 0.0f);
+			vertices->SetTextureCoord(0, uv1);
 			vertices->SetNextVertex();
-			sVec2 uv2(0.0f, 1.0f);
-			vertices->SetTextureCoord(0, &uv2);
+			cTextureUV uv2(0.0f, 1.0f);
+			vertices->SetTextureCoord(0, uv2);
 			vertices->SetNextVertex();
-			sVec2 uv3(1.0f, 1.0f);
-			vertices->SetTextureCoord(0, &uv3);
+			cTextureUV uv3(1.0f, 1.0f);
+			vertices->SetTextureCoord(0, uv3);
 			vertices->SetNextVertex();
 		}
 

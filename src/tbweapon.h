@@ -54,7 +54,7 @@ public:
 	virtual void VTable0x84() = 0;
 	virtual void VTable0x88() = 0;
 	virtual void VTable0x8c() = 0;
-	virtual void SetTextureCoord(int p_set, const cTextureUV* p_uv) = 0; // set a texture coordinate pair
+	virtual void SetTextureCoord(int p_set, const cTextureUV& p_uv) = 0; // set a texture coordinate pair
 };
 
 // cMobilePhysics (the part at +0x58 of a cGeneralMobile) with the method this unit calls.

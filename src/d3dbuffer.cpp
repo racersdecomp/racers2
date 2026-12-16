@@ -248,7 +248,7 @@ void cD3DVertexBuffer::AddVertices(cSourceVertexBuffer& p_source, int p_first)
 
 				if (flags & 8) {
 					for (int i = 0; i < texCount; i++) {
-						SetTextureCoord(i, (float*) (p_source.m_cursor + i * 8 + p_source.m_texCoordOffset));
+						SetTextureCoord(i, *(cTextureUV*) (p_source.m_cursor + i * 8 + p_source.m_texCoordOffset));
 					}
 				}
 
@@ -304,7 +304,7 @@ void cD3DVertexBuffer::AddVertices(cVertexBuffer& p_other, int p_first)
 
 					if (hasTexCoords) {
 						for (int i = 0; i < texCount; i++) {
-							SetTextureCoord(i, p_other.GetTextureCoord(i));
+							SetTextureCoord(i, *p_other.GetTextureCoord(i));
 						}
 					}
 

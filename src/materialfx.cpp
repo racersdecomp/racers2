@@ -488,7 +488,7 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 	static sFxVec3 Rotation;
 	static sFxVec3Raw Up;
 	static sFxVec3Raw Right;
-	float uv[2];
+	cTextureUV uv;
 
 	if (p_mode == 0) {
 		cModel* model = gpRenderer->m_pLastRenderObject->m_pModel;
@@ -542,8 +542,8 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 										float t[2];
 										t[0] = (((vb->GetVector()->m_x - min.m_x) * max.m_x - 0.5f) + g_portalOffsetU) * g_unk0x543640;
 										t[1] = (((vb->GetVector()->m_y - min.m_y) * max.m_y - 0.5f) + g_portalOffsetV) * g_unk0x543640;
-										uv[0] = Up.m_x * t[0] + t[1] * Up.m_y + 0.5f;
-										uv[1] = Right.m_x * t[0] + t[1] * Right.m_y + 0.5f;
+										uv.m_u = Up.m_x * t[0] + t[1] * Up.m_y + 0.5f;
+										uv.m_v = Right.m_x * t[0] + t[1] * Right.m_y + 0.5f;
 										vb->SetTextureCoord(0, uv);
 										vb->SetNextVertex();
 								}

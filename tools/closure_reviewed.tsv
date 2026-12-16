@@ -179,3 +179,4 @@ mobilebody.cpp	raw	return \((Vector|Matrix|Quaternion)\*\) &m_	FALSE: only remov
 minifig.cpp	raw	cUnk0x5430f8\*\) &gLegoCollisionEffects	INHERENT for now: the original builds the object with cAtomPhysics vtable 0x531c3c, PS2 cLegoCollisionEffects has only a dtor; deriving the class drops 0x4515d0 100->88.89 and unpairs 0x451600	son195
 minifig.cpp	raw	\*\(float\*\) p_value	INHERENT: untyped void* message payload (cObject::ProcessMessage)	son195
 minifig.cpp	raw	sMiniFigColour\(const sMiniFigColour& p_other\)	INHERENT: 4-byte colour copied as one dword (match-only copy ctor, colour pack)	son195
+d3dbuffer.cpp	inherent	\*\(cTextureUV\*\) \(p_source\.m_cursor	source-buffer texture set i read through the vertex byte stride (cursor + i*8 + texCoordOffset), the form the original computes; was a (float*) view of the same address before the cTextureUV interface	op160

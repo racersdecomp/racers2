@@ -423,7 +423,7 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 				cTextureUV uv;
 				uv.m_u = u;
 				uv.m_v = v;
-				vb->SetTextureCoord(0, &uv);
+				vb->SetTextureCoord(0, uv);
 				vb->SetNextVertex();
 				u = m_GV_UDelta + u;
 				j++;
