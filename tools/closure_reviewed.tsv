@@ -23,3 +23,5 @@ legocar.cpp	enum	395-450	switch on the wheel index i (0..3) for wheel positions 
 legocar.cpp	enum	228-256	wheel model type (sCarBuilderEntry m_type 1..13) -> engine sound; type names unknown (no PS2 enum, no data names) (card item 3)	op137
 legocar.cpp	enum	m_unk0x1d0->m_type != 0xd	wheel model type 13 (no skid sound); same unnamed wheel type ids (card item 3)	op137
 legocar.cpp	desc	done	sInitLegoCar : sCarDesc (D5); sCarDesc -> sInitCar belongs to car.cpp	op137
+splineskeleton.cpp	enum	^\s*case [23]:	ConvertInitDataToNewFormat switch on the init-data command (2/3 = old description layouts), not a state	son129
+splineskeleton.cpp	desc	done	sSplineSkeletonDesc : sInitCObject (PS2 sInitSplineSkeleton); params now float members	son129

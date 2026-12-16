@@ -9,11 +9,11 @@
 
 // FUNCTION: LEGORACERS2 0x4d62b0
 cSplineSkeleton::cSplineSkeleton(sSplineSkeletonDesc* p_desc)
-	: cObject(tGeneralM2, p_desc, 0), m_spline(0), m_target(0), m_unk0x94(0), m_unk0xa0(0), m_unk0xa4(0), m_unk0xa8(0),
-	  m_unk0xac(p_desc->m_unk0x64), m_unk0xb0(p_desc->m_unk0x68), m_unk0xb4(p_desc->m_unk0x6c),
-	  m_unk0xb8(p_desc->m_unk0x70), m_unk0xbc(0)
+	: cObject(tGeneralM2, p_desc, 0), m_spline(0), m_target(0), m_speed(0.0f), m_drift(0.0f, 0.0f, 0.0f),
+	  m_offsetX(p_desc->m_offsetX), m_offsetY(p_desc->m_offsetY), m_startPercent(p_desc->m_startPercent),
+	  m_runSpeed(p_desc->m_runSpeed), m_unk0xbc(0)
 {
-	m_unk0x98 = 0;
+	m_distance = 0;
 	m_unk0x9c = 2;
 }
 
@@ -46,10 +46,10 @@ void cSplineSkeleton::InitialiseObject()
 			FUN_inline_SyncBody(body);
 			float len = m_spline->m_length;
 			m_length = len;
-			float* scale = (float*) &m_unk0xb4;
-			len = len * *scale;
+			float& startPercent = m_startPercent; // UNSURE-REF: reference local reproduces original order; author intent unverified
+			len = len * startPercent;
 			m_unk0xbc = 1;
-			m_unk0x98 = len * 0.01f;
+			m_distance = len * 0.01f;
 			if (m_target->m_unk0x1e4) {
 				ResetAnimParams();
 			}
@@ -57,7 +57,7 @@ void cSplineSkeleton::InitialiseObject()
 			zero.m_x = 0;
 			zero.m_y = 0;
 			zero.m_z = 0;
-			*(Vector*) &m_unk0xa0 = zero;
+			m_drift = zero;
 			return;
 		}
 	}
@@ -80,9 +80,9 @@ void cSplineSkeleton::SetSplineAndSkeleton(cSplineObject* p_spline, cSkeleton* p
 void cSplineSkeleton::StartMotion()
 {
 	if (m_target && m_spline) {
-		float distance = *(float*) &m_unk0xb4 * m_length * 0.01f;
+		float distance = m_startPercent * m_length * 0.01f;
 		m_unk0x9c &= 0xffffffdf;
-		m_unk0x98 = distance;
+		m_distance = distance;
 		cAtomPhysics* body = m_target->cObject::m_pPhysicsObject;
 		FUN_inline_SyncBody(body);
 	}
@@ -112,11 +112,11 @@ int cSplineSkeleton::UpdateObject(float p_time)
 
 	// x, y: sideways drift speeds; z: speed along the spline
 	Vector drift = m_target->m_unk0x1f8;
-	*(float*) &m_unk0x94 = drift.m_z;
-	*(float*) &m_unk0xa0 = drift.m_x * p_time + *(float*) &m_unk0xa0;
-	*(float*) &m_unk0xa4 = drift.m_y * p_time + *(float*) &m_unk0xa4;
+	m_speed = drift.m_z;
+	m_drift.m_x = drift.m_x * p_time + m_drift.m_x;
+	m_drift.m_y = drift.m_y * p_time + m_drift.m_y;
 
-	float distance = drift.m_z * p_time + m_unk0x98;
+	float distance = drift.m_z * p_time + m_distance;
 	if (distance >= m_length) {
 		if (m_unk0x9c & 2) {
 			distance = distance - m_length;
@@ -137,7 +137,7 @@ int cSplineSkeleton::UpdateObject(float p_time)
 	Vector point;
 	int segment;
 	float fraction = m_spline->GetPointAtDistance(point, distance, segment);
-	m_unk0x98 = distance;
+	m_distance = distance;
 
 	Vector up(0.0f, 1.0f, 0.0f);
 	if (m_unk0x9c & 4) {
@@ -151,9 +151,9 @@ int cSplineSkeleton::UpdateObject(float p_time)
 	Vector origin(0.0f, 0.0f, 0.0f);
 	rot.CreateLineOfSightOri(tangent, origin, up, 0);
 
-	Vector offset = *(Vector*) &m_unk0xa0;
-	offset.m_x = offset.m_x + *(float*) &m_unk0xac;
-	offset.m_y = offset.m_y + *(float*) &m_unk0xb0;
+	Vector offset = m_drift;
+	offset.m_x = offset.m_x + m_offsetX;
+	offset.m_y = offset.m_y + m_offsetY;
 	Matrix matrix;
 	matrix = rot;
 	offset *= matrix;
@@ -185,27 +185,24 @@ cObjectFactory* g_unk0x54aca4 = &g_splineSkeletonFactory;
 // FUNCTION: LEGORACERS2 0x4d6a30
 int cRegisterSplineSkeleton::ConvertInitDataToNewFormat(void* p_aV, unsigned int& p_bV, int p_command, unsigned int p_dV)
 {
-	int p_a = (int) p_aV;
-	int p_b = (int) &p_bV;
-	int p_d = (int) p_dV;
-	sSplineSkeletonDesc* desc = (sSplineSkeletonDesc*) p_a;
+	sSplineSkeletonDesc* desc = (sSplineSkeletonDesc*) p_aV;
 	switch (p_command) {
 	case 2:
-		if ((unsigned int) p_d < 0x74) {
+		if (p_dV < 0x74) {
 			return 0;
 		}
-		*(unsigned int*) p_b = 0x74;
-		desc->m_unk0x64 = 0;
-		desc->m_unk0x68 = 0;
-		desc->m_unk0x6c = 0;
-		*(float*) &desc->m_unk0x70 = 1.0f;
+		p_bV = 0x74;
+		desc->m_offsetX = 0.0f;
+		desc->m_offsetY = 0.0f;
+		desc->m_startPercent = 0.0f;
+		desc->m_runSpeed = 1.0f;
 		return 1;
 	case 3:
-		if ((unsigned int) p_d < 0x74) {
+		if (p_dV < 0x74) {
 			return 0;
 		}
-		*(unsigned int*) p_b = 0x74;
-		*(float*) &desc->m_unk0x70 = 1.0f;
+		p_bV = 0x74;
+		desc->m_runSpeed = 1.0f;
 		return 1;
 	}
 
@@ -216,7 +213,7 @@ int cRegisterSplineSkeleton::ConvertInitDataToNewFormat(void* p_aV, unsigned int
 void cSplineSkeleton::ResetAnimParams()
 {
 	m_target->m_unk0x1e4->ResetAnimations();
-	float runSpeed = *(float*) &m_unk0xb8;
+	float runSpeed = m_runSpeed;
 	m_target->m_unk0x1e4->m_runSpeed = runSpeed;
 	m_unk0xbc = 0;
 }
