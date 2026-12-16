@@ -19,3 +19,4 @@ terrain2.cpp	enum	*	layer-index nibble switch (case 2/3) + xScale == 8/4/2 scale
 terrain2.cpp	desc	done	sInitTerrain2 : sInitCObject, cTerrain2(sInitTerrain2*) as PS2	op135
 splineskeleton.cpp	enum	^\s*case [23]:	ConvertInitDataToNewFormat switch on the init-data command (2/3 = old description layouts), not a state	son129
 splineskeleton.cpp	desc	done	sSplineSkeletonDesc : sInitCObject (PS2 sInitSplineSkeleton); params now float members	son129
+tipbox.cpp	desc	n/a	cMenuBox is not a factory object; no init desc	son130

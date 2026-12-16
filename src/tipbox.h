@@ -57,7 +57,7 @@ public:
 	void End();                              // hide at once
 	void Update(float p_time);                  // update
 	void SetClipWindow();                              // clip the source to the box
-	void FUN_004189a0();                              // free and reset the geometry
+	void ClearMenuBox();                              // free and reset the geometry
 	void SetUpShrinkGrow(eMenuBoxFadeMode p_phase);      // start a phase
 	void SetUpMenuBoxOverlays(int p_style, const sPoint2& p_pos, const sPoint2& p_size, int p_second); // lay out the frame
 	int GetNextMenuType(int& p_style, int& p_extra);     // style of the menu manager's current page
@@ -72,7 +72,7 @@ public:
 	eMenuBoxFadeMode m_phase;         // 0x54 PS2 m_FadeMode (tab = the "extra" frame)
 	sPoint2 m_velocity;               // 0x58
 	float m_timer;                    // 0x60
-	int m_currMenuType;                    // 0x64
+	eMenuType m_currMenuType;         // 0x64
 	int m_style;                      // 0x68 frame style (corner size / sprites)
 	int m_NextMenuBoxType;                   // 0x6c
 	sPoint2 m_pos;                    // 0x70 centre
@@ -89,8 +89,6 @@ public:
 	sPoint2 m_NextTabPos;            // 0xf0
 	sPoint2 m_extraSize;              // 0xf8
 	sPoint2 m_NextTabSize;           // 0x100
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void ClearMenuBox(); // PS2-DECL: cMenuBox::ClearMenuBox()
 };
 
 // The Game Flow's m_unk0x84.
