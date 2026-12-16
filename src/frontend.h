@@ -51,7 +51,7 @@ struct sFrontEndLevel {
 	eMenuType m_screen;      // 0x00 screen id (PS2 sMenuInfo MenuID)
 	eMenuControllers m_item; // 0x04 PS2 ControllerID (the item that opened it)
 	int m_transient; // 0x08 popped together with the level above
-	int m_unk0x0c;   // 0x0c (the selected item of a level is read through Selected())
+	int m_selected;  // 0x0c the selected item of this level (UNSURE-NAME; read through Selected())
 	int m_style;     // 0x10
 };
 
@@ -60,29 +60,6 @@ struct sFrontEndLevel {
 class cNetworkControl;
 #define FE_NET gTheGameManager.m_pNetControl
 
-
-// The object at 0x549fbc (controller.h cControllerSync), vtable slots 0x3c and 0x40 as the front-end
-// calls them.
-class sFeObj549fbc {
-public:
-	virtual void Initialise();
-	virtual void SetDeadPlayerCallback();
-	virtual void Shutdown();
-	virtual void EnumerateDevices();
-	virtual void GetDevices();
-	virtual void GetServiceProviders();
-	virtual void SelectServiceProvider();
-	virtual void EnumerateSessions();
-	virtual void CancelSessionEnumeration();
-	virtual void GetSessions();
-	virtual void CreateSession();
-	virtual void ConnectToSession();
-	virtual void CloseSession();
-	virtual void CloseClient();
-	virtual void CloseServer();
-	virtual void ServerIsReady(int p_a);
-	virtual int IsServerReady();
-};
 
 // Colours of the unit's static initialisers (a byte-wise constructor, read as one 32 bit value).
 struct sFeColour {
@@ -113,44 +90,27 @@ struct sInitMenuManager : public sInitCObject {
 };
 
 // Per-screen item indices for SelectMenuItem (UNSURE-NAME: no PS2 enum; named from what each item does).
-enum eFirstMenuItem { eFirstMenuItem_Slot0, eFirstMenuItem_Slot1, eFirstMenuItem_Slot2, eFirstMenuItem_Slot3 };
 enum eMainMenuItem { eMainMenuItem_OnePlayer, eMainMenuItem_SplitScreen, eMainMenuItem_ChooseP1OrP2, eMainMenuItem_GameOptions, eMainMenuItem_LoadSave, eMainMenuItem_QuitGame };
 enum eOnePlayerItem { eOnePlayerItem_Adventure, eOnePlayerItem_Arcade, eOnePlayerItem_NoRaceType, eOnePlayerItem_TimeAttack, eOnePlayerItem_BonusGame, eOnePlayerItem_Back };
 enum eMultiPlayerItem { eMultiPlayerItem_SplitScreen, eMultiPlayerItem_Network, eMultiPlayerItem_Back = 5 };
 enum eBuilderItem { eBuilderItem_CharacterBuilder, eBuilderItem_ChooseWorld, eBuilderItem_Back = 5 };
 enum eGameOptionsItem { eGameOptionsItem_Sound, eGameOptionsItem_Controls, eGameOptionsItem_Graphics, eGameOptionsItem_Language, eGameOptionsItem_CatchUp, eGameOptionsItem_Back };
 enum eLoadSaveItem { eLoadSaveItem_Load, eLoadSaveItem_Save, eLoadSaveItem_Back = 5 };
-enum eChooseMCSlotItem { eChooseMCSlotItem_Slot1, eChooseMCSlotItem_Slot2, eChooseMCSlotItem_Back = 5 };
 enum eSoundItem { eSoundItem_SFXAdjust, eSoundItem_MusicAdjust, eSoundItem_SoundQuality, eSoundItem_Back = 5 };
 enum eControlsItem { eControlsItem_Player1, eControlsItem_Player2, eControlsItem_Back = 5 };
-enum eGraphicsItem { eGraphicsItem_Option0, eGraphicsItem_Option1, eGraphicsItem_Option2, eGraphicsItem_Option3, eGraphicsItem_Back = 5 };
-enum eLanguageItem { eLanguageItem_Language };
 enum eConfigureItem { eConfigureItem_ChooseButtons, eConfigureItem_Vibration, eConfigureItem_Back = 5 };
-enum eChooseButtonsItem { eChooseButtonsItem_Confirm };
 enum eSplitScreenItem { eSplitScreenItem_Arcade, eSplitScreenItem_League, eSplitScreenItem_Battle, eSplitScreenItem_Adventure, eSplitScreenItem_BonusGame, eSplitScreenItem_Back };
 enum eNetworkItem { eNetworkItem_Host, eNetworkItem_Join, eNetworkItem_Back = 5 };
 enum eHostItem { eHostItem_Arcade, eHostItem_League, eHostItem_Battle, eHostItem_Back = 5 };
-enum eChooseSessionItem { eChooseSessionItem_Session0, eChooseSessionItem_Session1, eChooseSessionItem_Session2, eChooseSessionItem_Session3, eChooseSessionItem_Session4, eChooseSessionItem_Back };
 enum eChooseP1OrP2Item { eChooseP1OrP2Item_Player1, eChooseP1OrP2Item_Player2, eChooseP1OrP2Item_Back = 5 };
 enum eAdventureItem { eAdventureItem_NewGame, eAdventureItem_Continue, eAdventureItem_Back = 5 };
-enum eLobbyItem { eLobbyItem_StartRace, eLobbyItem_Ready, eLobbyItem_Option2, eLobbyItem_Back = 5 };
+enum eLobbyItem { eLobbyItem_StartRace, eLobbyItem_Ready, eLobbyItem_Chat, eLobbyItem_Back = 5 };
 enum eLeagueItem { eLeagueItem_Start, eLeagueItem_AddTrack, eLeagueItem_RemoveTrack, eLeagueItem_EditTrack, eLeagueItem_RandomTrack, eLeagueItem_Back };
-enum eChooseWorldItem { eChooseWorldItem_World0, eChooseWorldItem_World1, eChooseWorldItem_World2, eChooseWorldItem_World3, eChooseWorldItem_World4, eChooseWorldItem_Back };
-enum eChooseTrackItem { eChooseTrackItem_Track0, eChooseTrackItem_Track1, eChooseTrackItem_Track2, eChooseTrackItem_Track3, eChooseTrackItem_Track4, eChooseTrackItem_Back };
-enum eChooseNumberOfLapsItem { eChooseNumberOfLapsItem_Confirm };
-enum eChooseBonusGameItem { eChooseBonusGameItem_Game0, eChooseBonusGameItem_Game1, eChooseBonusGameItem_Back = 5 };
-enum eEnterNameItem { eEnterNameItem_Confirm };
-enum eChooseRacerItem { eChooseRacerItem_Confirm };
-enum eChooseCarItem { eChooseCarItem_Confirm };
-enum eConfirmItem { eConfirmItem_Confirm };
+enum eChooseWorldItem { eChooseWorldItem_SandyBay, eChooseWorldItem_Dino, eChooseWorldItem_Mars, eChooseWorldItem_Arctic, eChooseWorldItem_Xalax, eChooseWorldItem_Back };
 enum eRacePauseItem { eRacePauseItem_Resume, eRacePauseItem_Restart, eRacePauseItem_MusicAdjust, eRacePauseItem_SFXAdjust, eRacePauseItem_Save, eRacePauseItem_Quit };
 enum eFoyerPauseItem { eFoyerPauseItem_Resume, eFoyerPauseItem_MusicAdjust, eFoyerPauseItem_SFXAdjust, eFoyerPauseItem_Save, eFoyerPauseItem_Quit = 5 };
-enum eYesNoItem { eYesNoItem_Confirm };
-enum eAdjustItem { eAdjustItem_Done };
 enum ePostRaceItem { ePostRaceItem_NextRace, ePostRaceItem_Restart, ePostRaceItem_Replay, ePostRaceItem_Explore, ePostRaceItem_Quit = 5 };
 enum eSparkyFoyerItem { eSparkyFoyerItem_Resume, eSparkyFoyerItem_Save, eSparkyFoyerItem_Explore };
-enum eJumpPointItem { eJumpPointItem_Point0, eJumpPointItem_Point1, eJumpPointItem_Point2, eJumpPointItem_Point3 };
-enum eBonusAwardItem { eBonusAwardItem_Bonus0, eBonusAwardItem_Bonus1, eBonusAwardItem_Bonus2 };
 
 // SIZE 0x2b4
 // VTABLE: LEGORACERS2 0x5302fc
@@ -167,8 +127,8 @@ public:
 
 	sFrontEndLevel& Level(int p_i) { return m_stack[p_i - 1]; }
 
-	// The selected item of level p_i. The original addresses it as ((p_i + 4) * 0x14) from this.
-	int& Selected(int p_i) { return *(int*) ((char*) this + (p_i + 4) * 0x14); }
+	// The selected item of level p_i.
+	int& Selected(int p_i) { return Level(p_i).m_selected; }
 
 	void ModeInitialise(eMenuMode p_flag);
 	void ModeShutDown(eMenuMode p_flag);
