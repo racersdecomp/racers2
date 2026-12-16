@@ -13,8 +13,8 @@
 
 // Description of a water sheet, 0x1d4 bytes; the object keeps a copy of it at +0xd4.
 // SIZE 0x1d4
-struct sWaterSheetDesc : public sInitCObject {
-	sWaterSheetDesc()
+struct sInitWaterSheet : public sInitCObject {
+	sInitWaterSheet()
 		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName))
 	{
 	}
@@ -55,7 +55,7 @@ class cWaterSheet : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cWaterSheet(sObjectDesc* p_desc); // 0x4f6f70, out of line
+	cWaterSheet(sInitWaterSheet* p_desc); // 0x4f6f70, out of line (PS2 cWaterSheet(sInitWaterSheet*), HIGH)
 	~cWaterSheet();                   // 0x4f71e0 (0x4f71c0 is the scalar deleting destructor)
 
 	virtual void InitialiseObject();                  // 0x4f71f0 
@@ -118,7 +118,7 @@ public:
 	cPrimitiveBuffer* m_unk0xbc[4];    // 0xbc index buffers, one per level of detail
 	cVertexBuffer* m_unk0xcc;      // 0xcc
 	cRenderGroup* m_unk0xd0;        // 0xd0
-	sWaterSheetDesc m_desc;            // 0xd4
+	sInitWaterSheet m_desc;            // 0xd4
 	unsigned char m_unk0x2a8[0x100];   // 0x2a8
 	int GetObjectSize(); // PS2 (no PC body; return type assumed)
 };
@@ -151,13 +151,13 @@ public:
 	cRegisterWaterSheet(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4f8290
-	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWaterSheet((sObjectDesc*) p_desc); }
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWaterSheet((sInitWaterSheet*) p_desc); }
 	// FUNCTION: LEGORACERS2 0x49a730 FOLDED
 	virtual int GetVersionNum() { return 2; }                            // 0x49a730
 	// FUNCTION: LEGORACERS2 0x4f82c0
 	virtual int ConvertInitDataToNewFormat(void* p_descV, unsigned int& p_size, int p_mode, unsigned int p_avail) // slot 3: convert an editor record
 	{
-		sWaterSheetDesc* p_desc = (sWaterSheetDesc*) p_descV;
+		sInitWaterSheet* p_desc = (sInitWaterSheet*) p_descV;
 		if (p_mode != 1 || p_avail < 0x1d4) {
 			return 0;
 		}

@@ -19,9 +19,9 @@
 static inline void FUN_inline_PadSites() {}
 
 // FUNCTION: LEGORACERS2 0x4f6f70
-cWaterSheet::cWaterSheet(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
+cWaterSheet::cWaterSheet(sInitWaterSheet* p_desc) : cObject(tGeneral, (sObjectDesc*) p_desc, 0) // cast until cObject takes sInitCObject* (PS2; op127 initdesc_hierarchy_1215)
 {
-	m_desc = *(sWaterSheetDesc*) p_desc;
+	m_desc = *p_desc;
 	int detail = cRenderer::Instance()->m_detailLevel;
 	if (detail <= 3) {
 		if (m_desc.m_unk0x150 > 1 && m_desc.m_unk0x154 > 1) {
@@ -55,11 +55,10 @@ cWaterSheet::cWaterSheet(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
 		m_unk0x7c++;
 	}
 
-	sWaterSheetDesc* desc = (sWaterSheetDesc*) p_desc;
-	m_unk0x58 = desc->m_unk0x158;
-	m_unk0x60 = desc->m_unk0x160 / desc->m_unk0x158;
-	m_unk0x5c = desc->m_unk0x15c;
-	m_unk0x64 = desc->m_unk0x164 / desc->m_unk0x15c;
+	m_unk0x58 = p_desc->m_unk0x158;
+	m_unk0x60 = p_desc->m_unk0x160 / p_desc->m_unk0x158;
+	m_unk0x5c = p_desc->m_unk0x15c;
+	m_unk0x64 = p_desc->m_unk0x164 / p_desc->m_unk0x15c;
 	float big = __max(m_unk0x58, m_unk0x5c);
 	float half = big * 0.5f;
 	float sq = half * half;
