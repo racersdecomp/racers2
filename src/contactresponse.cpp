@@ -1,5 +1,7 @@
 #include "speedconv.h"
 #include "contactresponse.h"
+#include "collisiongrid.h"
+#include "mobilebody.h"
 
 #include "maths.h"
 
@@ -49,24 +51,24 @@ static inline void CrossZxy(sImpulseVec& p_out, const Vector& p_a, const Vector&
 // (the caller has already multiplied the restitution at +0x10 by the other body's). Checked
 // against the disassembly term by term (r x n, inertia, (I^-1 (r x n)) x r, j = k n, r x j).
 // FUNCTION: LEGORACERS2 0x4fc050
-void FUN_004fc050(cPhysicsCollInfo* p_body, sUnk0x4fc050Contact* p_contact)
+void cCollisionPhysics::TrackCollisionImpulse(cPhysicsCollInfo& p_body, cCollisionInfo& p_contact)
 {
 	Vector zero(0.0f, 0.0f, 0.0f);
-	Vector* lin = &p_body->m_unk0x14;
+	Vector* lin = &p_body.m_unk0x14;
 	*lin = zero;
-	Vector* ang = &p_body->m_unk0x20;
+	Vector* ang = &p_body.m_unk0x20;
 	*ang = zero;
-	sUnk0x4fc050Contact* c = p_contact;
+	cCollisionInfo* c = &p_contact;
 
-	float dot = ((sImpulseVec*) &c->m_unk0x30)->FUN_inline_Dot(c->m_unk0x0c);
+	float dot = ((sImpulseVec*) &c->m_relVel)->FUN_inline_Dot(c->m_normal);
 	if (dot < 0.0f) {
-		float t = -((p_body->m_unk0x10 + 1.0f) * dot);
-		sImpulseVec u = CrossZxy(c->m_unk0x00, c->m_unk0x0c);
-		u *= *p_body->m_unk0x0c;
-		float k = t / (CrossZxy(u, c->m_unk0x00).Dot(c->m_unk0x0c) + p_body->m_unk0x08);
-		*lin = c->m_unk0x0c;
-		p_body->m_unk0x14 *= k;
-		ang->Cross(c->m_unk0x00, *lin);
+		float t = -((p_body.m_unk0x10 + 1.0f) * dot);
+		sImpulseVec u = CrossZxy(c->m_pointA, c->m_normal);
+		u *= *p_body.m_unk0x0c;
+		float k = t / (CrossZxy(u, c->m_pointA).Dot(c->m_normal) + p_body.m_unk0x08);
+		*lin = c->m_normal;
+		p_body.m_unk0x14 *= k;
+		ang->Cross(c->m_pointA, *lin);
 	}
 }
 
@@ -75,45 +77,45 @@ void FUN_004fc050(cPhysicsCollInfo* p_body, sUnk0x4fc050Contact* p_contact)
 // j = n * -(1 + e_a e_b)(n.v) / (inv_a + inv_b + n.((I_a^-1 (r_a x n)) x r_a) + n.((I_b^-1 (r_b x n)) x r_b));
 // a gets +j and r_a x j, b gets -j and -(r_b x j) (results at body+0x14 / +0x20).
 // FUNCTION: LEGORACERS2 0x4fc1f0
-void FUN_004fc1f0(cPhysicsCollInfo* p_a, cPhysicsCollInfo* p_b, sUnk0x4fc050Contact* p_contact)
+void cCollisionPhysics::ObjectCollisionImpulse(cPhysicsCollInfo& p_a, cPhysicsCollInfo& p_b, cCollisionInfo& p_contact)
 {
 	Vector zero(0.0f, 0.0f, 0.0f);
-	Vector* linA = &p_a->m_unk0x14;
+	Vector* linA = &p_a.m_unk0x14;
 	*linA = zero;
-	Vector* angA = &p_a->m_unk0x20;
+	Vector* angA = &p_a.m_unk0x20;
 	*angA = zero;
-	Vector* linB = &p_b->m_unk0x14;
+	Vector* linB = &p_b.m_unk0x14;
 	*linB = zero;
-	Vector* angB = &p_b->m_unk0x20;
+	Vector* angB = &p_b.m_unk0x20;
 	*angB = zero;
-	sUnk0x4fc050Contact* c = p_contact;
-	float dot = ((sImpulseVec*) &c->m_unk0x30)->FUN_inline_Dot(c->m_unk0x0c);
+	cCollisionInfo* c = &p_contact;
+	float dot = ((sImpulseVec*) &c->m_relVel)->FUN_inline_Dot(c->m_normal);
 	if (dot < 0.0f) {
-		float t = -((p_a->m_unk0x10 * p_b->m_unk0x10 + 1.0f) * dot);
+		float t = -((p_a.m_unk0x10 * p_b.m_unk0x10 + 1.0f) * dot);
 		sImpulseVec r;
 		sImpulseVec u;
 
 		float termA;
 		{
-			CrossZxy(r, c->m_unk0x00, c->m_unk0x0c);
+			CrossZxy(r, c->m_pointA, c->m_normal);
 			u = r;
-			u *= *p_a->m_unk0x0c;
-			termA = CrossZxy(u, c->m_unk0x00).FUN_inline_Dot(c->m_unk0x0c) + p_a->m_unk0x08;
+			u *= *p_a.m_unk0x0c;
+			termA = CrossZxy(u, c->m_pointA).FUN_inline_Dot(c->m_normal) + p_a.m_unk0x08;
 		}
-		Vector* rb = &c->m_unk0x3c;
+		Vector* rb = &c->m_pointB;
 		float k;
 		{
-			CrossZxy(r, *rb, c->m_unk0x0c);
+			CrossZxy(r, *rb, c->m_normal);
 			u = r;
-			u *= *p_b->m_unk0x0c;
-			float termB = CrossZxy(u, *rb).FUN_inline_Dot(c->m_unk0x0c) + p_b->m_unk0x08;
+			u *= *p_b.m_unk0x0c;
+			float termB = CrossZxy(u, *rb).FUN_inline_Dot(c->m_normal) + p_b.m_unk0x08;
 			k = t / (termA + termB);
 		}
 
-		Vector j = c->m_unk0x0c;
+		Vector j = c->m_normal;
 		j *= k;
 		*linA = j;
-		angA->Cross(c->m_unk0x00, j);
+		angA->Cross(c->m_pointA, j);
 		*linB -= j;
 		Vector rj;
 		rj.Cross(*rb, j);
@@ -152,38 +154,38 @@ void FUN_004fc530(float p_massA, float p_massB, float* p_outA, float* p_outB)
 }
 
 // FUNCTION: LEGORACERS2 0x4fc580
-void FUN_004fc580(cUnk0x4fc580Body* p_bodyA, cUnk0x4fc580Body* p_bodyB, sUnk0x4fc580Contact* p_contact)
+void cCollisionPhysics::MoveEmbeddedMobiles(cMobilePhysics* p_bodyA, cMobilePhysics* p_bodyB, cCollisionInfo& p_contact)
 {
-	if (!(p_contact->m_flags & 2)) {
+	if (!(p_contact.m_flags & 2)) {
 		float weightA;
 		float weightB;
-		FUN_004fc530(p_bodyA->GetUnk0x120(), p_bodyB->GetUnk0x120(), &weightA, &weightB);
+		FUN_004fc530(p_bodyA->GetMass(), p_bodyB->GetMass(), &weightA, &weightB);
 		Vector moveA = *p_bodyA->GetPos();
 		Vector moveB = *p_bodyB->GetPos();
-		float push = weightA * p_contact->m_unk0x24 * 0.5f;
-		moveA.m_x = push * p_contact->m_normal.m_x + moveA.m_x;
-		moveA.m_y = push * p_contact->m_normal.m_y + moveA.m_y;
-		moveA.m_z = push * p_contact->m_normal.m_z + moveA.m_z;
-		push = weightB * p_contact->m_unk0x24 * -0.5f;
-		moveB.m_x = push * p_contact->m_normal.m_x + moveB.m_x;
-		moveB.m_y = push * p_contact->m_normal.m_y + moveB.m_y;
-		moveB.m_z = push * p_contact->m_normal.m_z + moveB.m_z;
-		p_bodyA->SetPos(&moveA);
-		p_bodyB->SetPos(&moveB);
+		float push = weightA * p_contact.m_depth * 0.5f;
+		moveA.m_x = push * p_contact.m_depthDir.m_x + moveA.m_x;
+		moveA.m_y = push * p_contact.m_depthDir.m_y + moveA.m_y;
+		moveA.m_z = push * p_contact.m_depthDir.m_z + moveA.m_z;
+		push = weightB * p_contact.m_depth * -0.5f;
+		moveB.m_x = push * p_contact.m_depthDir.m_x + moveB.m_x;
+		moveB.m_y = push * p_contact.m_depthDir.m_y + moveB.m_y;
+		moveB.m_z = push * p_contact.m_depthDir.m_z + moveB.m_z;
+		p_bodyA->SetPos(moveA);
+		p_bodyB->SetPos(moveB);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4fc680
-void FUN_004fc680(cUnk0x4fc580Body* p_body, sUnk0x4fc580Contact* p_contact)
+void cCollisionPhysics::MoveEmbeddedObject(cMobilePhysics* p_body, cCollisionInfo& p_contact)
 {
-	if (!(p_contact->m_flags & 2) && p_contact->m_unk0x0c.Dot(p_contact->m_normal) >= 0.0f) {
-		float bounce = -p_contact->m_unk0x30.Dot(p_contact->m_normal);
+	if (!(p_contact.m_flags & 2) && p_contact.m_normal.Dot(p_contact.m_depthDir) >= 0.0f) {
+		float bounce = -p_contact.m_relVel.Dot(p_contact.m_depthDir);
 		bounce = FUN_004fc4e0(bounce);
 		Vector move = *p_body->GetPos();
-		float push = bounce * p_contact->m_unk0x24;
-		move.m_x = push * p_contact->m_normal.m_x + move.m_x;
-		move.m_y = push * p_contact->m_normal.m_y + move.m_y;
-		move.m_z = push * p_contact->m_normal.m_z + move.m_z;
-		p_body->SetPos(&move);
+		float push = bounce * p_contact.m_depth;
+		move.m_x = push * p_contact.m_depthDir.m_x + move.m_x;
+		move.m_y = push * p_contact.m_depthDir.m_y + move.m_y;
+		move.m_z = push * p_contact.m_depthDir.m_z + move.m_z;
+		p_body->SetPos(move);
 	}
 }
