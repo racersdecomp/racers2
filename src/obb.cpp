@@ -13,8 +13,8 @@
 // half extents; 15 floats) and its tests. Starts with the maths.h initialiser pair (0x5052e0 /
 // 0x5052f0). Contacts are appended to the contact buffer *pCollisionManager (at most 256).
 //
-// The geometry is written over the raw float layout as in the original:
-//   f[0..2] centre, f[3..5] axis 0, f[6..8] axis 1, f[9..11] axis 2, f[12..14] half extents.
+// The members are used directly; the few places that walk floats (half extents by axis number, the nine
+// axis floats in BuildBoundingBox) start from a member's address.
 
 void FUN_00507120(Vector* p_dst, Vector p_v);
 void FUN_00507170(Vector* p_dst, Vector p_v);
@@ -37,9 +37,9 @@ static inline float BoxDot(const Vector& p_a, const Vector& p_b) // HELPER-FIT
 }
 
 // FUNCTION: LEGORACERS2 0x505370
-void scOBox::FUN_00505370(float* p_dir, float* p_out)
+void scOBox::FindMin(const Vector& p_dir, Vector* p_out) const
 {
-	Vector* dir = (Vector*) p_dir;
+	const Vector* dir = &p_dir;
 	float proj0 = BoxDot(*dir, m_axis[0]);
 	float proj1 = BoxDot(*dir, m_axis[1]);
 	float proj2 = BoxDot(*dir, m_axis[2]);
@@ -72,7 +72,7 @@ void scOBox::FUN_00505370(float* p_dir, float* p_out)
 		proj2 = 0.0f;
 	}
 
-	Vector* out = (Vector*) p_out;
+	Vector* out = p_out;
 	*out = m_centre;
 	out->m_x = proj0 * m_axis[0].m_x + out->m_x;
 	out->m_y = proj0 * m_axis[0].m_y + out->m_y;
@@ -143,18 +143,17 @@ inline unsigned int SignBit(float p_value)
 // FUNCTION: LEGORACERS2 0x505630
 int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 {
-	float* f = (float*) this;
 	float radius = p_sphere.m_radius;
 	Vector rel = p_sphere.m_centre;
-	float* half = &f[12];
+	float* half = &m_half.m_x;
 	float pen[3];
 	float dist[3];
 	unsigned int mask = 0;
 	int i;
 
-	rel.m_x = rel.m_x - f[0];
-	rel.m_y = rel.m_y - f[1];
-	rel.m_z = rel.m_z - f[2];
+	rel.m_x = rel.m_x - m_centre.m_x;
+	rel.m_y = rel.m_y - m_centre.m_y;
+	rel.m_z = rel.m_z - m_centre.m_z;
 
 	for (i = 0; i < 3; i++) {
 		Vector* ax = &m_axis[i];
@@ -186,9 +185,9 @@ int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 	case 2:
 	case 4: {
 		int axis = mask == 1 ? 0 : (mask != 2) + 1;
-		int k = axis * 3;
 		float sgn;
-		if (rel.m_z * f[k + 5] + rel.m_y * f[k + 4] + rel.m_x * f[k + 3] > 0.0f) {
+		const Vector* axes = m_axis;
+		if (rel.m_z * axes[axis].m_z + rel.m_y * axes[axis].m_y + rel.m_x * axes[axis].m_x > 0.0f) {
 			sgn = -1.0f;
 		}
 		else {
@@ -197,7 +196,7 @@ int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 		float* depth = &pen[axis];
 		c->m_unk0x24 = *depth;
 		Vector* n0 = &c->m_unk0x0c;
-		*n0 = *(Vector*) &f[k + 3];
+		*n0 = axes[axis];
 		Vector* n1 = &c->m_unk0x18;
 		n0->m_x = sgn * n0->m_x;
 		n0->m_y = sgn * n0->m_y;
@@ -232,21 +231,21 @@ int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 		rel.m_z = 0.0f;
 		if (mask & 1) {
 			float s = SignBit(dist[0]) ? radius - pen[0] : -(radius - pen[0]);
-			vx = s * f[3];
-			rel.m_y = s * f[4];
-			rel.m_z = s * f[5];
+			vx = s * m_axis[0].m_x;
+			rel.m_y = s * m_axis[0].m_y;
+			rel.m_z = s * m_axis[0].m_z;
 		}
 		if (mask & 2) {
 			float s = SignBit(dist[1]) ? radius - pen[1] : -(radius - pen[1]);
-			vx = s * f[6] + vx;
-			rel.m_y = s * f[7] + rel.m_y;
-			rel.m_z = s * f[8] + rel.m_z;
+			vx = s * m_axis[1].m_x + vx;
+			rel.m_y = s * m_axis[1].m_y + rel.m_y;
+			rel.m_z = s * m_axis[1].m_z + rel.m_z;
 		}
 		if (mask & 4) {
 			float s = SignBit(dist[2]) ? radius - pen[2] : -(radius - pen[2]);
-			vx = s * f[9] + vx;
-			rel.m_y = s * f[10] + rel.m_y;
-			rel.m_z = s * f[11] + rel.m_z;
+			vx = s * m_axis[2].m_x + vx;
+			rel.m_y = s * m_axis[2].m_y + rel.m_y;
+			rel.m_z = s * m_axis[2].m_z + rel.m_z;
 		}
 		float lenSq = (rel.m_z * rel.m_z + rel.m_y * rel.m_y) + vx * vx;
 		if (lenSq > p_sphere.m_radiusSq) {
@@ -517,7 +516,7 @@ int scOBox::Intersect(scOBox& p_other)
 		// op54 ID-SHIFT (G111 realised as named locals): point / dir / back are 3 user symbols first referenced before
 		// `n`, giving n id&7 = 0 - the X16 tie with the cross product's index-address temp then loads oaxes[ia] first
 		// as the original (98.08 -> 98.85; same score as 3 dead pads at the top).
-		Vector* point = (Vector*) c;
+		Vector* point = &c->m_unk0x00;
 		const Vector* dir = &axis;
 		p_other.FindMax(*dir, point);
 		c->m_unk0x4a &= 0xfffd;
@@ -532,7 +531,7 @@ int scOBox::Intersect(scOBox& p_other)
 	case 3:
 	case 4:
 	case 5:
-		FUN_00505370((float*) &axis, (float*) c);
+		FindMin(axis, &c->m_unk0x00);
 		c->m_unk0x4a &= 0xfffd;
 		c->m_unk0x0c = axis;
 		c->m_unk0x18 = axis;
@@ -559,8 +558,8 @@ int scOBox::Intersect(scOBox& p_other)
 		*n = axis;
 		c->m_unk0x18 = axis;
 		c->m_unk0x24 = depth;
-		FUN_00505370((float*) n, (float*) &pA);
-		p_other.FindMax(*(const Vector*) n, (Vector*) &pB);
+		FindMin(*n, &pA);
+		p_other.FindMax(*n, &pB);
 		// idx1 (IDX-FOLD): base-pointer locals with each element read spelled `axes[i].f` keep the member offset as a
 		// displacement (`lea r,[i+i*2]; [p+r*4+0x10]`); a named element pointer `&m_axis[i]` folds it into the index.
 		// Both locals declared together: the cross product's fmul operand order (X16 temp ids) follows.
@@ -594,12 +593,12 @@ void scOBox::GetBoundingSphere(scSphere& p_sphere) const
 	p_sphere.m_radius = sqrtf(m_half.m_z * m_half.m_z + m_half.m_y * m_half.m_y + m_half.m_x * m_half.m_x);
 }
 
-// 0x506a30 / 0x506b90: the extent sums are UNPARENTHESISED on purpose. VC6 regroups them to the original's
+// 0x506a30 / 0x506b90 (GetPmin / GetPmax): the extent sums are UNPARENTHESISED on purpose. VC6 regroups them to the original's
 // (a0 + a2) + a1 only in this spelling (member access, no `float* f` view; explicit parentheses put the three
 // Abs expansions in the wrong order). The grouping is behaviour: after ANY change to these two functions or to
 // AbsBits run tools/fporder.py 0x506a30 0x506b90 (must report 0 only-in-orig / 0 only-in-ours).
 // FUNCTION: LEGORACERS2 0x506a30
-Vector* scOBox::FUN_00506a30(Vector* p_out)
+Vector scOBox::GetPmin() const
 {
 	Vector extent;
 	extent.m_x = AbsBits(m_axis[0].m_x) * m_half.m_x + AbsBits(m_axis[1].m_x) * m_half.m_y + AbsBits(m_axis[2].m_x) * m_half.m_z;
@@ -607,12 +606,11 @@ Vector* scOBox::FUN_00506a30(Vector* p_out)
 	extent.m_z = AbsBits(m_axis[0].m_z) * m_half.m_x + AbsBits(m_axis[1].m_z) * m_half.m_y + AbsBits(m_axis[2].m_z) * m_half.m_z;
 	Vector corner = m_centre;
 	corner -= extent;
-	*p_out = corner;
-	return p_out;
+	return corner;
 }
 
 // FUNCTION: LEGORACERS2 0x506b90
-Vector* scOBox::FUN_00506b90(Vector* p_out)
+Vector scOBox::GetPmax() const
 {
 	Vector extent;
 	extent.m_x = AbsBits(m_axis[0].m_x) * m_half.m_x + AbsBits(m_axis[1].m_x) * m_half.m_y + AbsBits(m_axis[2].m_x) * m_half.m_z;
@@ -620,8 +618,7 @@ Vector* scOBox::FUN_00506b90(Vector* p_out)
 	extent.m_z = AbsBits(m_axis[0].m_z) * m_half.m_x + AbsBits(m_axis[1].m_z) * m_half.m_y + AbsBits(m_axis[2].m_z) * m_half.m_z;
 	Vector corner = m_centre;
 	corner += extent;
-	*p_out = corner;
-	return p_out;
+	return corner;
 }
 
 // FUNCTION: LEGORACERS2 0x506cf0
@@ -685,11 +682,9 @@ void scOBox::BuildBoundingBox(cCollisionObject** p_list, int p_count, const Vect
 		do {
 			if (*list != 0 && (*list)->m_model != 0) {
 				scOBox box;
-				Vector bmin;
-				Vector bmax;
 				(*list)->GetOBox(box);
-				box.FUN_00506b90(&bmax);
-				box.FUN_00506a30(&bmin);
+				Vector bmax = box.GetPmax();
+				Vector bmin = box.GetPmin();
 				FUN_00507120(&lo, bmin);
 				FUN_00507170(&hi, bmax);
 			}
@@ -742,7 +737,6 @@ haveBounds:
 	m_half -= lo;
 	m_half *= 0.5f;
 
-	float* f = (float*) this;
 	unsigned int col = 0;
 	unsigned int row = 0;
 	unsigned int base = 0;
@@ -750,10 +744,10 @@ haveBounds:
 		col = 0;
 		do {
 			if (row == col) {
-				f[base + col + 3] = 1.0f;
+				(&m_axis[0].m_x)[base + col] = 1.0f; // base = row * 3 over the three axes
 			}
 			else {
-				f[base + col + 3] = 0.0f;
+				(&m_axis[0].m_x)[base + col] = 0.0f;
 			}
 			col++;
 		} while (col < 3);
