@@ -91,7 +91,7 @@ public:
 	virtual void VTable0x84() = 0;
 	virtual void SetColour(const cBGRA* p_colour) = 0; // set the colour
 	virtual void VTable0x8c() = 0;
-	virtual void SetTextureCoord(int p_stage, const float* p_uv) = 0; // set the texture coordinates
+	virtual void SetTextureCoord(int p_stage, const cTextureUV& p_uv) = 0; // set the texture coordinates
 	virtual void VTable0x94() = 0;
 };
 

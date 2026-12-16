@@ -1055,21 +1055,21 @@ void cDisplay::CreateBumpMapDirections(cRenderGroup& p_group)
 	if (source->Open(0, p_group.FUN_inline_GetNumVertices(), 0, 0) == 1) {
 		for (n = 0; n < p_group.m_numFaces; n++) {
 			Vector* p0 = source->GetVector(*index);
-			float* uv0 = source->GetTextureCoord(*index++, 0);
+			cTextureUV* uv0 = source->GetTextureCoord(*index++, 0);
 			Vector* p1 = source->GetVector(*index);
-			float* uv1 = source->GetTextureCoord(*index++, 0);
+			cTextureUV* uv1 = source->GetTextureCoord(*index++, 0);
 			Vector* p2 = source->GetVector(*index);
-			float* uv2 = source->GetTextureCoord(*index++, 0);
+			cTextureUV* uv2 = source->GetTextureCoord(*index++, 0);
 			float e1x = p0->m_x - p1->m_x;
 			float e1y = p0->m_y - p1->m_y;
 			float e1z = p0->m_z - p1->m_z;
-			float du1 = uv0[set * 2] - uv1[set * 2];
-			float dv1 = uv0[set * 2 + 1] - uv1[set * 2 + 1];
+			float du1 = uv0[set].m_u - uv1[set].m_u;
+			float dv1 = uv0[set].m_v - uv1[set].m_v;
 			float e2x = p1->m_x - p2->m_x;
 			float e2y = p1->m_y - p2->m_y;
 			float e2z = p1->m_z - p2->m_z;
-			float du2 = uv1[set * 2] - uv2[set * 2];
-			float dv2 = uv1[set * 2 + 1] - uv2[set * 2 + 1];
+			float du2 = uv1[set].m_u - uv2[set].m_u;
+			float dv2 = uv1[set].m_v - uv2[set].m_v;
 			t.m_x = dv2 * e1x - e2x * dv1;
 			t.m_y = dv2 * e1y - e2y * dv1;
 			t.m_z = dv2 * e1z - e2z * dv1;
@@ -1233,11 +1233,11 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 				Vector* b = vectors;
 				vectors++;
 				float t = dir.Dot(*b);
-				cTextureUV uv = *(cTextureUV*) source->GetTextureCoord(baseSet);
+				cTextureUV uv = *source->GetTextureCoord(baseSet);
 				float du = s * scaleU;
 				uv.m_u = du + uv.m_u;
 				uv.m_v = t * scaleV + uv.m_v;
-				source->SetTextureCoord(set, &uv.m_u);
+				source->SetTextureCoord(set, uv);
 				source->SetNextVertex();
 			}
 			p_call->m_pVertexBuffer->Close(1);

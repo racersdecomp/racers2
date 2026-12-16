@@ -604,7 +604,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 		m_pShadowRenderGroup->FUN_inline_GetLayers()->m_blends[0].m_textureIndex = (short) texture;
 		cVertexBuffer* vb = m_pShadowRenderGroup->m_pVertexBuffer;
 		cPrimitiveBuffer* ib = m_pShadowRenderGroup->m_pPrimitiveBuffer;
-		float uv[2];
+		cTextureUV uv;
 		Matrix matrix;
 		Matrix objectMatrix;
 		matrix = p_inst.m_rot;
@@ -715,8 +715,8 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 									r.m_x = r.m_x + ox.m_x;
 									r.m_y = r.m_y + ox.m_y;
 									r.m_z = r.m_z + ox.m_z;
-									uv[0] = (((r.m_x * side.m_x + r.m_z * side.m_z) + r.m_y * side.m_y) * up.m_x) + 0.5f;
-									uv[1] = (((r.m_y * fwd.m_y + r.m_x * fwd.m_x) + r.m_z * fwd.m_z) * up.m_z) + 0.5f;
+									uv.m_u = (((r.m_x * side.m_x + r.m_z * side.m_z) + r.m_y * side.m_y) * up.m_x) + 0.5f;
+									uv.m_v = (((r.m_y * fwd.m_y + r.m_x * fwd.m_x) + r.m_z * fwd.m_z) * up.m_z) + 0.5f;
 									vb->SetTextureCoord(0, uv);
 									vb->SetColour(*(cBGRA*) &colour2);
 									vb->SetNextVertex();

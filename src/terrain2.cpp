@@ -919,21 +919,21 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 					normal.m_z = (float) point->m_unk0x04 * 127.0f;
 					normal.Normalise();
 					vb->SetNormal(normal);
-					float uv[2];
-					uv[0] = (float) x / m_width;
-					uv[1] = (float) z / m_height;
+					cTextureUV uv;
+					uv.m_u = (float) x / m_width;
+					uv.m_v = (float) z / m_height;
 					vb->SetTextureCoord(0, uv);
 				} else {
 					Vector pos;
 					Vector normal;
-					float uv[2];
+					cTextureUV uv;
 					void* dp = &pos;
 					COPY_VARS(dp, cursor, 0xc, copyPos);
 					cursor += 0xc;
 					void* dn = &normal;
 					COPY_VARS(dn, cursor, 0xc, copyNormal);
 					cursor += 0xc;
-					void* du = uv;
+					void* du = &uv;
 					COPY_VARS(du, cursor, 8, copyUv);
 					cursor += 8;
 					vb->SetVector(pos);

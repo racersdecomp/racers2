@@ -117,9 +117,9 @@ void cWaterCourse::InitialiseObject()
 			Vector normal;
 			normal.Set(0.0f, 0.0f, -1.0f);
 			pathVertices->SetNormal(i, normal);
-			float uv[2];
-			uv[0] = 0.0f;
-			uv[1] = 0.0f;
+			cTextureUV uv;
+			uv.m_u = 0.0f;
+			uv.m_v = 0.0f;
 			pathVertices->SetTextureCoord(i, 0, uv);
 		}
 
@@ -169,7 +169,7 @@ void cWaterCourse::InitialiseObject()
 	}
 
 	// One grid per curve segment.
-	sVec2 uv(0.0f, 0.0f);
+	cTextureUV uv(0.0f, 0.0f);
 	float prevT = 0.0f;
 	for (i = 0; i < m_desc.m_numPoints; i++) {
 		cWaterCourseGrid* seg = &m_segments[i];
@@ -207,7 +207,8 @@ void cWaterCourse::InitialiseObject()
 			vb->Close(1);
 		}
 
-		uv += seg->GetExtent();
+		uv.m_u += seg->GetExtent().m_x;
+		uv.m_v += seg->GetExtent().m_y;
 		seg->SetGrid(m_grid);
 		seg->CentreGeometry(m_desc.m_origin);
 		seg->UpdateUVCoords(1, i, 0, m_desc.m_rippleBuild * 0.05f);
@@ -274,20 +275,20 @@ int cWaterCourse::UpdateObject(float p_time)
 		cWaterCourseGrid* seg = (cWaterCourseGrid*) ((char*) m_segments + i * 0x3c);
 		float scroll = m_desc.m_scrollSpeed0 * 0.001f;
 		if (m_desc.m_reverse == 0) {
-			seg->m_uv0.m_y = scroll + seg->m_uv0.m_y;
-			seg->m_uv1.m_y = m_desc.m_scrollSpeed1 * 0.001f + seg->m_uv1.m_y;
+			seg->m_uv0.m_v = scroll + seg->m_uv0.m_v;
+			seg->m_uv1.m_v = m_desc.m_scrollSpeed1 * 0.001f + seg->m_uv1.m_v;
 		}
 		else {
-			seg->m_uv0.m_y -= m_desc.m_scrollSpeed0 * 0.001f;
-			seg->m_uv1.m_y -= m_desc.m_scrollSpeed1 * 0.001f;
+			seg->m_uv0.m_v -= m_desc.m_scrollSpeed0 * 0.001f;
+			seg->m_uv1.m_v -= m_desc.m_scrollSpeed1 * 0.001f;
 		}
 
-		if (seg->m_uv0.m_y >= 8.0f) {
-			seg->m_uv0.m_y = seg->m_uv0.m_y - 8.0f;
+		if (seg->m_uv0.m_v >= 8.0f) {
+			seg->m_uv0.m_v = seg->m_uv0.m_v - 8.0f;
 		}
 
-		if (seg->m_uv1.m_y >= 8.0f) {
-			seg->m_uv1.m_y = seg->m_uv1.m_y - 8.0f;
+		if (seg->m_uv1.m_v >= 8.0f) {
+			seg->m_uv1.m_v = seg->m_uv1.m_v - 8.0f;
 		}
 
 		seg->m_built = 0;
@@ -302,29 +303,29 @@ void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, floa
 	if (p_mode == 1) {
 		// Texture coordinates of both layers, with a ripple in u.
 		if (m_vertices->Open(0, 0, 0, 0) == 1) {
-			sVec2 uv0 = m_uv0;
-			sVec2 uv1 = m_uv1;
+			cTextureUV uv0 = m_uv0;
+			cTextureUV uv1 = m_uv1;
 			sVec2 step(1.0f / (float) (m_grid - 1), m_extent.m_y / (float) (m_grid - 1));
 			m_vertices->SetVertex(0);
 			for (int row = 0; row < m_grid; row++) {
-				uv0.m_x = m_uv0.m_x;
-				uv1.m_x = m_uv1.m_x;
+				uv0.m_u = m_uv0.m_u;
+				uv1.m_u = m_uv1.m_u;
 				for (int col = 0; col < m_grid; col++) {
-					sVec2 uv = uv0;
-					uv.m_x = sinf(((float) g_waterOctaves[col & 3] * 1.52587890625e-05f) *
-										(float) ((m_grid - 1) * p_index + row)) * p_amplitude + uv0.m_x;
-					m_vertices->SetTextureCoord(0, &uv.m_x);
+					cTextureUV uv = uv0;
+					uv.m_u = sinf(((float) g_waterOctaves[col & 3] * 1.52587890625e-05f) *
+										(float) ((m_grid - 1) * p_index + row)) * p_amplitude + uv0.m_u;
+					m_vertices->SetTextureCoord(0, uv);
 					uv = uv1;
-					uv.m_x = sinf(((float) g_waterOctaves[(col + 1) & 3] * 1.52587890625e-05f) *
-										(float) ((m_grid - 1) * p_index + row)) * p_amplitude + uv1.m_x;
-					m_vertices->SetTextureCoord(1, &uv.m_x);
+					uv.m_u = sinf(((float) g_waterOctaves[(col + 1) & 3] * 1.52587890625e-05f) *
+										(float) ((m_grid - 1) * p_index + row)) * p_amplitude + uv1.m_u;
+					m_vertices->SetTextureCoord(1, uv);
 					m_vertices->SetNextVertex();
-					uv0.m_x = step.m_x + uv0.m_x;
-					uv1.m_x = step.m_x + uv1.m_x;
+					uv0.m_u = step.m_x + uv0.m_u;
+					uv1.m_u = step.m_x + uv1.m_u;
 				}
 
-				uv0.m_y = step.m_y + uv0.m_y;
-				uv1.m_y = step.m_y + uv1.m_y;
+				uv0.m_v = step.m_y + uv0.m_v;
+				uv1.m_v = step.m_y + uv1.m_v;
 			}
 
 			m_vertices->Close(1);
@@ -334,8 +335,8 @@ void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, floa
 	else if (m_built == 0) {
 		// Heights, and the scrolled texture coordinates of the second vertex stream.
 		if (m_vertices->Open(0, 0, 0, 0) == 1) {
-			float x = m_uv0.m_y;
-			float z = m_uv1.m_y;
+			float x = m_uv0.m_v;
+			float z = m_uv1.m_v;
 			float dv = m_extent.m_y / (float) (m_grid - 1);
 			char* leftVertex = m_vertices->GetVertexOffset(0);
 			char* rightVertex = m_vertices->GetVertexOffset(0) + m_vertices->GetTextureCoordsOffset() + 4;
