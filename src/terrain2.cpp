@@ -81,6 +81,9 @@ inline cRenderTerrain::cRenderTerrain(cObject* p_owner, const char* p_name)
 // match-only INLINE-PAD: stands in for missing real inline sites (R3, plan_1213b; census sco14). op120 2026-12-15: son88's
 // GetPhysicsObject x5 / SetCollisionObject x2 replacement reverted as an arbitrary fit: 6 setter stores on unrelated
 // members (m_unk0x4a80/4a84/1d4/4a58) or 6 getter reads of m_tileW/H/tilesX/Y give the same 99.16; PS2-silent.
+// --inltrace window (op131): cTextureBlend refused inside the cRenderGroup ctor at B 4316; the original needs 6..12
+// more top-level sites after that ctor (B 4526). PS2 reading (op120, Terrain Generic.cpp): member loads/stores only,
+// no accessor or inline call in that stretch, so nothing names the sites; pads stay (plan_1216: inline-pad lane closed).
 static inline void FUN_inline_PadSites() {}
 
 // FUNCTION: LEGORACERS2 0x4c84c0
