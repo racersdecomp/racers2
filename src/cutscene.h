@@ -102,6 +102,13 @@ extern const float g_unk0x533338;
 
 // The object a cutscene is attached to is the racer (aisupervisor.h cLegoRacer; PS2 cEventList::Activate(cLegoRacer*, int)).
 
+// UNSURE-NAME: cEventList::m_unk0xa3c, how the script ended (skip button; "$yesno" answer).
+enum eEventListResult {
+	tEventListResultSkipped = 1,
+	tEventListResultYes = 2,
+	tEventListResultNo = 3
+};
+
 // SIZE 0xae0
 // VTABLE: LEGORACERS2 0x5332e8
 class cEventList : public cObject {
