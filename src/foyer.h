@@ -22,29 +22,7 @@ class cEventList;
 // The object at +0x64 of the controller is the racer (aisupervisor.h cLegoRacer).
 class cLegoRacer;
 
-// Characters' sub-object at +0x58: slot 0x20 sets the position, slot 0x24 the rotation.
-class cFoyerNodeInner {
-public:
-	virtual void IsMobile();
-	virtual void GetPhysicsGroup();
-	virtual void CanBePutToSleep();
-	virtual void GetSurfacePropsAtPos();
-	virtual void CollisionEffectCallBack();
-	virtual void GetPos();
-	virtual void GetMatrix();
-	virtual void GetRot();
-	virtual void SetPos(const Vector* p_pos);
-	virtual void SetRot(const Quaternion* p_rot);
-};
-
-class cFoyerNode : public cObject {
-public:
-	cFoyerNodeInner m_inner; // 0x58
-};
-
 // The script object played on the foyer's characters is cutscene.h's cEventList (foyer.cpp includes it).
-
-// FUN_0047f990 (find a cutscene by name): startlights.h (returns void*).
 
 // The object names of the foyer (0x55e568): gameprogress.h g_progressScriptNames.
 
@@ -60,7 +38,7 @@ struct sFoyerVec3Zero : public Vector {
 	}
 	void operator=(const Vector& p_other)
 	{
-		*(Vector*) this = p_other;
+		Vector::operator=(p_other);
 	}
 };
 
@@ -129,8 +107,29 @@ enum eFoyerStateType {
 	tFoyerStateNone = 9
 };
 
-// The foyer controller: the Game Manager's "Foyer Manager" (m_unk0x84, ctor 0x43a2f0; a small state machine; m_state values: 1 idle, 2 playing a jump cutscene,
-// 3 waiting for the camera, 4/5 walking to a spot, 6, 9 shut down).
+// UNSURE-NAME (PS2 names the type only: SetFoyerTargetHotSpot(eFoyerHotSpotType)). One index space for the hot spots
+// and the start positions: races (track = spot - Race + 1; the fifth is the boss), bonus games, then one jump point
+// per world. Each name is the first of its group.
+enum eFoyerHotSpotType {
+	tFoyerHotSpotRace = 0,
+	tFoyerHotSpotBossRace = 4,
+	tFoyerHotSpotBonus = 5,
+	tFoyerHotSpotJumpPoint = 8
+};
+
+// UNSURE-NAME: the values of cFoyerManager::m_script above eStoryScript (gameprogress.h). JumpShort .. DefeatBosses
+// follow g_unk0x541c0c; the last two name the event lists UpdateObject loads for them.
+enum eFoyerScript {
+	tFoyerScriptJumpShort = 7,
+	tFoyerScriptJumpFull = 8,
+	tFoyerScriptGoAway = 9,
+	tFoyerScriptNoJump = 10,
+	tFoyerScriptDefeatBosses = 11,
+	tFoyerScriptIntro = 12,
+	tFoyerScriptWorldCompleted = 13
+};
+
+// The foyer controller: the Game Manager's "Foyer Manager" (m_unk0x84, ctor 0x43a2f0; a state machine over eFoyerStateType).
 // SIZE 0x15c
 // VTABLE: LEGORACERS2 0x530e54
 class cFoyerManager : public cObject {
@@ -162,7 +161,7 @@ public:
 	int GetTargetPos(Vector& p_out);
 	void SetTargetPos(int p_a);
 	void SetFoyerTargetTrigger(int p_i);
-	void SetFoyerTargetHotSpot(int p_i);
+	void SetFoyerTargetHotSpot(eFoyerHotSpotType p_i);
 	void LoadJumpPointScripts(int p_a);
 	void DestroyJumpPointScripts(int p_a);
 	void GetJumpPointScriptFileName(sFileName& p_out, int p_a, int p_b, int p_c);
@@ -173,7 +172,7 @@ public:
 
 	eFoyerStateType m_state;                 // 0x58
 	eFoyerStateType m_nextState;             // 0x5c
-	int m_unk0x60;               // 0x60
+	int m_hotSpot;               // 0x60 eFoyerHotSpotType under the player (UNSURE-NAME)
 	cLegoRacer* m_unk0x64;      // 0x64
 	cFoyerHotSpot* m_hotSpots[13]; // 0x68
 	cFoyerStartPos* m_startPos[13]; // 0x9c
@@ -183,8 +182,8 @@ public:
 	int m_unk0xe4;               // 0xe4
 	int m_unk0xe8;               // 0xe8
 	cEventList* m_jumps[5][5];    // 0xec [level][GetStartOfFoyerScript result - 7] (0x43a480 / 0x43b000 index it from 0xd0 + 4 * (5 * level + result))
-	cEventList* m_unk0x150;       // 0x150
-	int m_unk0x154;              // 0x154
+	cEventList* m_scriptList;     // 0x150 the running script (UNSURE-NAME)
+	int m_script;                // 0x154 its id: eStoryScript / eFoyerScript (UNSURE-NAME)
 	float m_unk0x158;            // 0x158
 	void FollowTheArrow(); // PS2 (no PC body; return type assumed)
 };
