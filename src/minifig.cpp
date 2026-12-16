@@ -132,12 +132,12 @@ void cLegoMiniFig::InitialiseObject()
 			m_unk0x80 = tRaceHuman;
 		}
 
-		desc->m_head.m_name = m_unk0xa4;
+		desc->m_name = m_unk0xa4;
 		m_unk0x64 = new cLegoSkeleton(*desc);
 		m_unk0x64->GetControl().SetNoAutoDelete(1);
 		sFileName model = *db->GetHeadModelName(m_unk0x84, m_unk0x80);
 		MyInitHeadGM.m_model = model;
-		m_unk0x68 = (cLegoSkeleton*) new cUnk0x5308d0(8, (sGeneralMobileDesc*) &MyInitHeadGM);
+		m_unk0x68 = (cLegoSkeleton*) new cUnk0x5308d0(8, &MyInitHeadGM);
 		m_unk0x68->GetControl().SetNoAutoDelete(1);
 		m_unk0x64->FUN_004c2770(70.0f);
 		m_unk0xd8 = -1;

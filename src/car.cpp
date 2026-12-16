@@ -65,11 +65,11 @@ cObject* cRegisterCar::MakeGameObj(int p_unused, void* p_desc)
 		);
 		place.m_placement.m_pos = offsets[i];
 		Matrix rot;
-		rot = desc->m_placement.m_rot;
+		rot = desc->m_body.m_placement.m_rot;
 		place.m_placement.m_pos *= rot;
-		place.m_placement.m_pos.m_x += desc->m_placement.m_pos.m_x;
-		place.m_placement.m_pos.m_y += desc->m_placement.m_pos.m_y;
-		place.m_placement.m_pos.m_z += desc->m_placement.m_pos.m_z;
+		place.m_placement.m_pos.m_x += desc->m_body.m_placement.m_pos.m_x;
+		place.m_placement.m_pos.m_y += desc->m_body.m_placement.m_pos.m_y;
+		place.m_placement.m_pos.m_z += desc->m_body.m_placement.m_pos.m_z;
 
 		sFileName model("Game Data\\Objects\\Cars\\Rob's Mini\\Mini Wheel.md2");
 		sCarWheelDesc d(sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), place, model, 0, 0, 0));

@@ -13,7 +13,7 @@
 // destructor in the cAtomPhysics vtable.
 
 // FUNCTION: LEGORACERS2 0x451b30
-cThePits::cThePits(sObjectDesc* p_desc)
+cThePits::cThePits(sInitGeneralStatic* p_desc)
 	: cGeneralStatic(9, p_desc)
 {
 }
@@ -59,9 +59,9 @@ public:
 	// FUNCTION: LEGORACERS2 0x451c60
 	virtual cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sObjectDesc*) p_desc)->m_flags.SetUpdateSleep(1);
+		((sInitGeneralStatic*) p_desc)->m_flags.SetUpdateSleep(1);
 
-		return new cThePits((sObjectDesc*) p_desc);
+		return new cThePits((sInitGeneralStatic*) p_desc);
 	}
 };
 

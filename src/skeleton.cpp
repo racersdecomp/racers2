@@ -76,7 +76,7 @@ void cSkeleton::PreRenderFunc()
 
 // FUNCTION: LEGORACERS2 0x4c1ee0
 cSkeleton::cSkeleton(sInitSkeleton& p_desc)
-	: cUnk0x5308d0(9, (sGeneralMobileDesc*) &p_desc), m_unk0x1e4(0), m_bsb(p_desc.m_bsb)
+	: cUnk0x5308d0(9, &p_desc), m_unk0x1e4(0), m_bsb(p_desc.m_bsb)
 {
 	m_skeletonDisplayOff = 0;
 }

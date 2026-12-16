@@ -110,7 +110,7 @@ void cBrickManager::InitialiseObject()
 	for (int wheel = 0; wheel < 9; wheel++) {
 		*(sFileName*) desc.m_model = gLegoWheelModelFileNames[wheel];
 		for (int corner = 0; corner < 4; corner++) {
-			cGeneralStatic* object = new cGeneralStatic(9, (sObjectDesc*) &desc);
+			cGeneralStatic* object = new cGeneralStatic(9, &desc);
 			m_pegs[wheel][corner] = object;
 			object->InitialiseObject();
 			m_pegs[wheel][corner]->GetControl().SetNoAutoDelete(1);

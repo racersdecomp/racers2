@@ -33,7 +33,7 @@ public:
 // VTABLE: LEGORACERS2 0x534490 cMobilePhysics
 class cBonusPickup : public cGeneralMobile {
 public:
-	cBonusPickup(sObjectDesc* p_desc);
+	cBonusPickup(sInitGeneralMobile* p_desc); // PS2 cBonusPickup(sInitGeneralMobile*)
 	virtual ~cBonusPickup();
 	virtual void InitialiseObject();
 	virtual void ShutDownObject();

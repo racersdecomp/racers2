@@ -60,7 +60,7 @@ cObjectFactory* g_unk0x541e68 = &g_goldenBrickFactory;
 // destructor. They come out of the cRenderObject constructor expanded in InitialiseObject below.
 
 // FUNCTION: LEGORACERS2 0x43b4e0
-cGoldenBrick::cGoldenBrick(sObjectDesc* p_desc)
+cGoldenBrick::cGoldenBrick(sInitGeneralStatic* p_desc)
 	: cGeneralStatic(9, p_desc), m_state(tBrickStateIdle), m_fade(0.0f), m_inst(0), m_angle(0.0f), m_counter(0)
 {
 	for (int i = 0; i < 2; i++) {

@@ -71,7 +71,7 @@ struct sWhorlCircles {
 };
 
 // FUNCTION: LEGORACERS2 0x486b90
-cWeaponNemesis::cWeaponNemesis(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
+cWeaponNemesis::cWeaponNemesis(sInitGeneralMobile* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = tWeaponTornado;
 }

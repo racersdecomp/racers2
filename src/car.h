@@ -9,8 +9,8 @@
 // helpers. The class is a cUnk0x5308d0 (cGeneralMobile subclass); the +0x58 body vtable is 0x536680,
 // whose slot 19 is cCar::VTable0x4c (0x4c80d0, zeroes four vectors of the body).
 
-// Description of a cCar: sGeneralMobileDesc plus five floats at 0xf0.
-// sGeneralMobileDesc 0xf0-0xfc read as floats by cCar.
+// Description of a cCar: sInitGeneralMobile plus five floats at 0xf0.
+// sInitGeneralMobile 0xf0-0xfc read as floats by cCar.
 struct sCarDescFloats {
 	float m_unk0xf0; // 0xf0
 	float m_unk0xf4; // 0xf4
@@ -18,7 +18,7 @@ struct sCarDescFloats {
 	float m_unk0xfc; // 0xfc
 };
 
-struct sCarDesc : public sGeneralMobileDesc {
+struct sCarDesc : public sInitGeneralMobile {
 	sCarDescFloats m_unk0xf0; // 0xf0
 	float m_unk0x100; // 0x100
 	sCarDescFloats* FUN_inline_Floats() { return &m_unk0xf0; }

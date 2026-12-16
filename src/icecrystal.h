@@ -86,7 +86,7 @@ public:
 	virtual int PreparePhysics(); // out of line (PS2)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cWeaponIcespikes(sGeneralMobileDesc* p_desc); // 0x485c90
+	cWeaponIcespikes(sInitGeneralMobile* p_desc); // 0x485c90
 	virtual int PreventCollisionImpulse(sContact* p_contact); // cMobilePhysics slot 0x34 only: MSVC enters it with this = the cMobilePhysics base (+0x58)
 
 	void InitialiseObject();           // slot 4: 0x485d40

@@ -46,7 +46,7 @@ public:
 	static sVortexColour VortexCircleColourUndetermined; // PS2 cBonusVortex::VortexCircleColourUndetermined (0x56c344)
 	static sVortexColour VortexCircleColourEasy; // PS2 cBonusVortex::VortexCircleColourEasy (0x56cb20)
 	static sVortexColour VortexCircleColourHard; // PS2 cBonusVortex::VortexCircleColourHard (0x56c334)
-	cBonusVortex(sObjectDesc* p_desc); // 0x4395b0, out of line (called from the factory)
+	cBonusVortex(sInitGeneralStatic* p_desc); // 0x4395b0, out of line (called from the factory)
 
 	void InitialiseObject();            // slot 4: 0x439680 load the textures, build the quads
 	int UpdateObject(float p_time);   // VTable0x18: slot 6: 0x439a20 animate
@@ -80,7 +80,7 @@ public:
 	cRegisterBonusVortex(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x439580
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cBonusVortex((sObjectDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cBonusVortex((sInitGeneralStatic*) p_desc); }
 };
 
 extern cObjectFactory* pRegisterBonusVortex;

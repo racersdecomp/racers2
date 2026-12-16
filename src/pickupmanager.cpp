@@ -262,7 +262,7 @@ void cWeaponsManager::GiveRacerStolenWeapon(cLegoWeapon* p_item, cObject* p_race
 }
 
 // The descriptions the pickups are created from (their definitions are in the weapons' units).
-// All have the layout of sGeneralMobileDesc up to 0xf0 (descinit.h).
+// All have the layout of sInitGeneralMobile up to 0xf0 (descinit.h).
 
 // FUNCTION: LEGORACERS2 0x490290
 void cWeaponsManager::CreateAllWeaponsForThisGame()
@@ -270,21 +270,21 @@ void cWeaponsManager::CreateAllWeaponsForThisGame()
 	int i;
 	cObject* object;
 	for (i = 2; i != 0; i--) {
-		object = new cWeaponNemesis((sGeneralMobileDesc*) &DefaultWeaponInit);
+		object = new cWeaponNemesis(&DefaultWeaponInit);
 		object->GetControl().SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 2; i != 0; i--) {
-		object = new cWeaponShockwave((sGeneralMobileDesc*) &DefaultWeaponInit);
+		object = new cWeaponShockwave(&DefaultWeaponInit);
 		object->GetControl().SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 4; i != 0; i--) {
-		object = new cWeaponThunderBall((sGeneralMobileDesc*) &DefaultWeaponInit);
+		object = new cWeaponThunderBall(&DefaultWeaponInit);
 		object->GetControl().SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
@@ -294,9 +294,9 @@ void cWeaponsManager::CreateAllWeaponsForThisGame()
 	const char** suffix = suffixes;
 	int n = 2;
 	do {
-		strcpy((char*) &DefaultLWCorkScrewInit.m_head.m_name, "CorkScrew");
-		strcat((char*) &DefaultLWCorkScrewInit.m_head.m_name, *suffix);
-		object = new cWeaponCorkScrew((sGeneralMobileDesc*) &DefaultLWCorkScrewInit);
+		strcpy(DefaultLWCorkScrewInit.m_name.m_name, "CorkScrew");
+		strcat(DefaultLWCorkScrewInit.m_name.m_name, *suffix);
+		object = new cWeaponCorkScrew(&DefaultLWCorkScrewInit);
 		object->GetControl().SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		n--;
@@ -305,35 +305,35 @@ void cWeaponsManager::CreateAllWeaponsForThisGame()
 	} while (n != 0);
 
 	for (i = 8; i != 0; i--) {
-		object = new cWeaponSlizer((sGeneralMobileDesc*) &DefaultLWSlizerInit);
+		object = new cWeaponSlizer(&DefaultLWSlizerInit);
 		object->GetControl().SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 4; i != 0; i--) {
-		object = new cWeaponBloodhound((sGeneralMobileDesc*) &DefaultLWBloodhoundInit);
+		object = new cWeaponBloodhound(&DefaultLWBloodhoundInit);
 		object->GetControl().SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 4; i != 0; i--) {
-		object = new cWeaponStealth((sGeneralMobileDesc*) &DefaultWeaponInit);
+		object = new cWeaponStealth(&DefaultWeaponInit);
 		object->GetControl().SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 8; i != 0; i--) {
-		object = new cWeaponOilslick((sGeneralMobileDesc*) &DefaultWeaponInit);
+		object = new cWeaponOilslick(&DefaultWeaponInit);
 		object->GetControl().SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;
 	}
 
 	for (i = 8; i != 0; i--) {
-		object = new cWeaponIcespikes((sGeneralMobileDesc*) &DefaultLWIcespikesInit);
+		object = new cWeaponIcespikes(&DefaultLWIcespikesInit);
 		object->GetControl().SetNoAutoDelete(1);
 		m_items[m_count] = (cLegoWeapon*) object;
 		m_count++;

@@ -28,10 +28,10 @@ cUnk0x67a090::cUnk0x67a090()
 cUnk0x67a090 gTheReplayChecker;
 
 // FUNCTION: LEGORACERS2 0x4bce10
-cGeneralMobile::cGeneralMobile(cTypeId p_type, sGeneralMobileDesc* p_desc)
-	: cObject(p_type, p_desc, (cAtomPhysics*) (cMobilePhysics*) this), cMobilePhysics(this, (sInitMobilePhysics*) &p_desc->m_placement)
+cGeneralMobile::cGeneralMobile(cTypeId p_type, sInitGeneralMobile* p_desc)
+	: cObject(p_type, p_desc, (cAtomPhysics*) (cMobilePhysics*) this), cMobilePhysics(this, &p_desc->m_body)
 {
-	CreateRenderObject(p_desc->m_model, FUN_inline_GetPos(), FUN_inline_GetRot(), p_desc->m_mobileFlags & 1);
+	CreateRenderObject(p_desc->m_model, FUN_inline_GetPos(), FUN_inline_GetRot(), p_desc->m_mobileFlags.m_bit0);
 }
 
 // FUNCTION: LEGORACERS2 0x4bcea0

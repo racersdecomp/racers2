@@ -33,7 +33,7 @@ void cWeaponOilslick::ShutDownObject()
 	gpRenderer->UnloadTexture(m_unk0x194, 1);
 }
 // FUNCTION: LEGORACERS2 0x488970
-cWeaponOilslick::cWeaponOilslick(sGeneralMobileDesc* p_desc)
+cWeaponOilslick::cWeaponOilslick(sInitGeneralMobile* p_desc)
 	: cLegoWeapon(p_desc)
 {
 	m_unk0x180 = tWeaponOilSlick;

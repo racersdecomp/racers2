@@ -149,7 +149,7 @@ class cWeaponShockwave : public cWeapon {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cWeaponShockwave(sGeneralMobileDesc* p_desc); // 0x489ae0
+	cWeaponShockwave(sInitGeneralMobile* p_desc); // 0x489ae0
 
 	void InitialiseObject();           // slot 4: 0x489b60
 	int UpdateObject(float p_time);  // VTable0x18: slot 6: 0x48a2f0

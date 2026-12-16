@@ -53,7 +53,7 @@ public:
 	// m_ShardTiltAngle, m_ShardBounceFreq, m_ShardBounceSize (0x530ec4 - 0x530ed8; names by position).
 	static const int m_NumShards;
 
-	cGoldenBrick(sObjectDesc* p_desc); // 0x43b4e0, out of line (called from the factory)
+	cGoldenBrick(sInitGeneralStatic* p_desc); // 0x43b4e0, out of line (called from the factory)
 
 	// Slot 4 of the cObject vtable (0x43b550): clears the render flags (SwitchVisOnOff) or, when the
 	// brick is still in the world, builds the model instance, the shard models, the rotations and
@@ -114,7 +114,7 @@ public:
 	cRegisterGoldenBrick(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x43b4b0
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cGoldenBrick((sObjectDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cGoldenBrick((sInitGeneralStatic*) p_desc); }
 };
 
 extern cRegisterGoldenBrick g_goldenBrickFactory; // 0x56cbd0

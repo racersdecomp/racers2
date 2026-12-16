@@ -72,7 +72,7 @@ public:
 	static float m_OneOverEffectRadius; // PS2 cWeaponNemesis::m_OneOverEffectRadius (0x5753f8)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cWeaponNemesis(sGeneralMobileDesc* p_desc);
+	cWeaponNemesis(sInitGeneralMobile* p_desc);
 
 	void InitialiseObject();
 	int UpdateObject(float p_time); // VTable0x18

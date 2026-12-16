@@ -10,7 +10,7 @@ struct sContact;
 // VTABLE: LEGORACERS2 0x531ca0 cAtomPhysics
 class cThePits : public cGeneralStatic {
 public:
-	cThePits(sObjectDesc* p_desc);
+	cThePits(sInitGeneralStatic* p_desc);
 	~cThePits();
 	virtual void InitialiseObject();
 	virtual void ShutDownObject();

@@ -3,8 +3,8 @@
 
 #include "generalmobile.h"
 
-// Description of a cThrusterMobile: sGeneralMobileDesc plus four dwords.
-struct sThrusterMobileDesc : public sGeneralMobileDesc {
+// Description of a cThrusterMobile: sInitGeneralMobile plus four dwords.
+struct sThrusterMobileDesc : public sInitGeneralMobile {
 	unsigned int m_unk0xf0; // 0xf0
 	unsigned int m_unk0xf4; // 0xf4
 	unsigned int m_unk0xf8; // 0xf8

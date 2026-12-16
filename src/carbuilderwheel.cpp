@@ -10,7 +10,7 @@
 // FUNCTION: LEGORACERS2 0x403fd0
 cLegoBrickObject* cLegoBrickUtils::CreateALegoBrick()
 {
-	sObjectDescModel desc = (sObjectDescModel&) sInitGeneralStatic(
+	sInitLegoBrickObject desc = sInitGeneralStatic(
 		sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 		sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0),
 		"game data\\Arctic\\Objects\\Models\\cwheel.md2"

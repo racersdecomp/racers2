@@ -15,7 +15,7 @@ public:
 	cRegisterPatch() : cObjectFactory("cPatch") {}
 
 	// FUNCTION: LEGORACERS2 0x4c2f80
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cGeneralStatic(9, (sObjectDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cGeneralStatic(9, (sInitGeneralStatic*) p_desc); }
 };
 
 extern sInitCObject g_patchInit;

@@ -216,10 +216,10 @@ void cLegoCar::InitialiseObject()
 			WheelIniter.m_unk0x11c = 4000.0f;
 			WheelIniter.m_unk0x120 = 0.6f;
 			WheelIniter.m_unk0x114 = 0.45f;
-			WheelIniter.m_head.m_head.m_name = String24("Car x Wheel x");
+			WheelIniter.m_head.m_name = String24("Car x Wheel x");
 			int digit = m_unk0x1bc->m_unk0x58 + '0';
-			WheelIniter.m_head.m_head.m_name.m_name[4] = (char) digit;
-			WheelIniter.m_head.m_head.m_name.m_name[0xc] = (char) i + '0';
+			WheelIniter.m_head.m_name.m_name[4] = (char) digit;
+			WheelIniter.m_head.m_name.m_name[0xc] = (char) i + '0';
 			WheelIniter.m_head.m_model = gLegoWheelModelFileNames[gpRaceData->m_racerData[m_unk0x1bc->m_unk0x58].m_pWheelData->m_type];
 			m_wheels[i] = new cLegoWheel((sObjectDesc*) &WheelIniter);
 			if (m_unk0x1d0->m_type != 0 && m_unk0x1d0->m_type <= 8) {
@@ -982,8 +982,8 @@ cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vect
 	static scHandling DefaultHandling(2.4f, 2.4f, 0.7f);
 	static sLcFullDesc LegoCarInit(CarInit, p_params, 0, &DefaultHandling);
 	void* entry = &gpRaceData->m_racerData[p_params->m_unk0x58].m_bricks;
-	CarInit.m_head.m_head.m_name = String24(p_name);
-	LegoCarInit.m_desc.m_head.m_head.m_name = String24(p_name);
+	CarInit.m_head.m_name = String24(p_name);
+	LegoCarInit.m_desc.m_head.m_name = String24(p_name);
 	CarInit.m_unk0xf0 = 10000.0f;
 	LegoCarInit.m_entry = entry;
 	LegoCarInit.m_params = p_params;

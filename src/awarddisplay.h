@@ -10,7 +10,7 @@ class cModel;
 
 // The global at 0x554484 (cStoryManager, unlock sets at 0x1df4 / 0x1dfc): gameprogress.h.
 
-// Parameters of a cAwardDisplay in its description (overlaying sObjectDesc::m_unk0x5c).
+// Parameters of a cAwardDisplay in its description (overlaying sInitGeneralStatic::m_model).
 struct sAwardDisplayParams {
 	sFileName m_model1; // 0x5c
 	sFileName m_model2; // 0xdc
@@ -24,10 +24,10 @@ struct sAwardDisplayParams {
 // VTABLE: LEGORACERS2 0x530ae0 cAtomPhysics
 class cAwardDisplay : public cGeneralStatic {
 public:
-	cAwardDisplay(sObjectDesc* p_desc)
-		: cGeneralStatic(9, p_desc), m_name1(((sAwardDisplayParams*) &p_desc->m_unk0x5c)->m_model1),
-		  m_name2(((sAwardDisplayParams*) &p_desc->m_unk0x5c)->m_model2),
-		  m_type(((sAwardDisplayParams*) &p_desc->m_unk0x5c)->m_type), m_unk0x1c0(0)
+	cAwardDisplay(sInitGeneralStatic* p_desc)
+		: cGeneralStatic(9, p_desc), m_name1(((sAwardDisplayParams*) p_desc->m_model)->m_model1),
+		  m_name2(((sAwardDisplayParams*) p_desc->m_model)->m_model2),
+		  m_type(((sAwardDisplayParams*) p_desc->m_model)->m_type), m_unk0x1c0(0)
 	{
 	}
 
@@ -54,7 +54,7 @@ public:
 	cRegisterAwardDisplay(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x439120
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cAwardDisplay((sObjectDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cAwardDisplay((sInitGeneralStatic*) p_desc); }
 };
 
 extern cObjectFactory* g_unk0x541b64;
