@@ -147,3 +147,6 @@ gameflow.cpp	enum	1262-1273	ChooseAIPlayers switch on m_trackID 2/3/4 (adventure
 gameflow.cpp	enum	m_magicNumber	save image magic constant 0xf00cf00c (PS2 CopyLoadedDataFromBuffer tests the same), not a state	op152
 gameflow.cpp	enum	model == -2	g_textBoxSpeakers model sentinel: -2 = no fixed model, pick a generic one (i % count + base); not a state	op152
 menuunk530460.cpp	desc	n/a	no init desc in the file (sTextStringProps / sOverlayProps locals only)	son176
+uniquebrickmodels.cpp	enum	*6	case 3/2 on p_rot in three rotation switches: quarter-turn counts, not states	son175
+uniquebrickmodels.cpp	desc	n/a	no desc struct of its own (sInitLegoUniqueBlocks lives in uniquebricks.h)	son175
+uniquebrickmodels.cpp	raw	GetMemory\(size \+ 0x40	void* to char* cast of an allocation of size + 0x40, not an offset access	son175

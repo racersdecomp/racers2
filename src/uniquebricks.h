@@ -18,42 +18,36 @@ struct sBrickInfo {
 	float m_offset;   // 0x8c OFFSET=
 };
 
-// 0x28-byte record, four per brick; its empty constructor is the shared folded 0x409190 (D1).
-// SIZE 0x28
-struct sUniqueBrickUnk0x28 {
-	// FUNCTION: LEGORACERS2 0x409190 FOLDED
-	sUniqueBrickUnk0x28() {}
+class cModel;
 
-	char m_unk0x00[0x28]; // 0x00
+// One rotation of a brick: the model, its bounding box and the offset of the model's origin from the brick's
+// grid. Its empty constructor is the shared folded 0x409190 (D1).
+// SIZE 0x28
+struct sUniqueBrickVariant {
+	// FUNCTION: LEGORACERS2 0x409190 FOLDED
+	sUniqueBrickVariant() {}
+
+	cModel* m_model;   // 0x00 (rotation 0 comes from the model cache, the others are copies)
+	Vector m_min;       // 0x04
+	Vector m_max;       // 0x10
+	Vector m_offset;    // 0x1c
 };
 
 // One brick of the list.
 // SIZE 0x13c
 struct sUniqueBrick {
-	struct sUniqueBrickVariant* GetVariants() { return (struct sUniqueBrickVariant*) m_unk0x8c; } // op63: was a file-local copy in uniquebrickmodels.cpp. UNSURE-NAME
 	int m_unk0x00;                       // 0x00 cleared by AddName; nonzero when the brick is in use?
 	sFileName m_name;                    // 0x04
 	int m_unk0x84;                       // 0x84
 	int m_category;                      // 0x88
-	sUniqueBrickUnk0x28 m_unk0x8c[4];    // 0x8c
+	sUniqueBrickVariant m_variants[4];   // 0x8c one per quarter turn (UNSURE-NAME)
 	float m_scale;                       // 0x12c
 	int m_ori;                           // 0x130
 	float m_offset;                      // 0x134
 	int m_unk0x138;                      // 0x138
 };
 
-class cModel;
 struct cRenderGroup;
-
-// One rotation of a brick (the 0x28-byte records of sUniqueBrick::m_unk0x8c): the model, its bounding
-// box and the offset of the model's origin from the brick's grid.
-// SIZE 0x28
-struct sUniqueBrickVariant {
-	cModel* m_model;   // 0x00 (rotation 0 comes from the model cache, the others are copies)
-	Vector m_min;       // 0x04
-	Vector m_max;       // 0x10
-	Vector m_offset;    // 0x1c
-};
 
 // What the brick list's constructor copies in (w/g38).
 struct sUniqueBricksInit {
@@ -149,7 +143,7 @@ public:
 	float GetBrickOffset(int p_id);
 	int GetWorldMask(int p_id);
 
-	int FUN_00404e70(const char* p_name, unsigned int* p_mask, int p_slot); // marks the bricks listed in a file
+	int SetUniqueBlockMask(const sFileName& p_name, int* p_mask, int p_slot); // marks the bricks listed in a file (PS2 signature; return type ours)
 	void RotateUniqueModel(sUniqueBrick* p_brick, int p_rot);  // turn the copy of the model, rotate its box
 	void GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot);  // snap the box to the grid, work out the offset
 	void CentreUniqueModel(sUniqueBrick* p_brick);             // bounding box of rotation 0
@@ -180,7 +174,6 @@ public:
 	cBrickCollisionData* m_collision;   // 0x27a04
 	int m_unk0x27a08;                    // 0x27a08
 	int m_unk0x27a0c;                    // 0x27a0c
-	void SetUniqueBlockMask(const sFileName&, int*, int); // PS2 (no PC body; return type assumed)
 };
 
 extern sFileName UniqueBrickNamesFile;
