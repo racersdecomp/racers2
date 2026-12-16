@@ -127,6 +127,7 @@ public:
 	int m_isRemote;                      // 0x178
 	void ChangeMapping(int p_index, const cControllerMapper& p_mapper); // PS2, unreferenced (no PC code) (hdr28)
 	void WrapBuffer(); // PS2, unreferenced (no PC code) (hdr28)
+	void ResetBuffer(); // PS2 cController::ResetBuffer() (Control Generic.cpp, unreferenced); declaration only, no PC body (op126)
 };
 
 // SIZE 0x08

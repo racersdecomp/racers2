@@ -154,6 +154,7 @@ public:
 		m_unk0x0cBits.m_bit0 = on;
 	}
 	sSurface* GetSurfaceProps();                      // mobilebody.cpp: cSurfaceManagerBase::pSurfaceManager->GetpSurface(m_surfaceIndex)
+	int eGetSurfaceIndex(); // PS2 cAtomPhysics::eGetSurfaceIndex() (unreferenced); declaration only, no PC body; return type not attested (op126)
 	void LinkToParentPhysics(cAtomPhysics* p_other, int p_flag);
 	void TryToSleep();
 	void GetRelativeAttachedPos(Vector& p_out);
