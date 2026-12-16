@@ -27,9 +27,9 @@ int cCinematicGameInterfaceLR2::GetNumViewports()
 }
 
 // FUNCTION: LEGORACERS2 0x45c370
-int cCinematicGameInterfaceLR2::GetViewportCamera(int p_slot)
+cCamera* cCinematicGameInterfaceLR2::GetViewportCamera(int p_slot)
 {
-	return ((int*) gTheGameManager.m_pCameras)[p_slot];
+	return gTheGameManager.m_pCameras[p_slot];
 }
 
 // Fill p_entries with one candidate shot per player: the player's car is the followed object, the
@@ -46,14 +46,14 @@ int cCinematicGameInterfaceLR2::BuildShotList(int p_slot, int p_count, sCineEntr
 		if (p_slot == player->m_unk0x58 && priority < 8) {
 			priority = 8;
 		}
-		entry[i].m_unk0x34 = player->GetCurrentMobile() ? (cCineTarget*) ((char*) player->GetCurrentMobile() + 0x58) : 0;
-		entry[i].m_unk0x04 = priority;
-		entry[i].m_unk0x58 = 7.5f;
+		entry[i].m_followTarget = player->GetCurrentMobile() ? (cCineTarget*) ((char*) player->GetCurrentMobile() + 0x58) : 0;
+		entry[i].m_priority = priority;
+		entry[i].m_maxDuration = 7.5f;
 		if (priority == 9) {
-			entry[i].m_unk0x54 = 1.5f;
+			entry[i].m_minDuration = 1.5f;
 		}
 		else {
-			entry[i].m_unk0x54 = extra + 1.5f;
+			entry[i].m_minDuration = extra + 1.5f;
 		}
 	}
 

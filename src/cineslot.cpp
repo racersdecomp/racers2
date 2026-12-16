@@ -52,10 +52,10 @@ cCinematicCamera* g_cineNullCamera = (cCinematicCamera*) gpNULLCamera;
 // FUNCTION: LEGORACERS2 0x45c660
 sCineEntry::sCineEntry()
 {
-	m_unk0x00 = 0;
-	m_unk0x08 = 0;
+	m_kind = 0;
+	m_zoomMode = 0;
 	m_unk0x0c = 0;
-	m_unk0x14 = 0;
+	m_lookAtTarget = 0;
 	m_unk0x18 = 10;
 	m_unk0x1c.m_x = 0;
 	m_unk0x1c.m_y = 0;
@@ -63,18 +63,18 @@ sCineEntry::sCineEntry()
 	m_unk0x28.m_x = 0;
 	m_unk0x28.m_y = 0;
 	m_unk0x28.m_z = 0;
-	m_unk0x34 = 0;
+	m_followTarget = 0;
 	m_unk0x38 = 16.0f;
-	m_unk0x3c.m_x = 0;
-	m_unk0x3c.m_y = 0;
-	m_unk0x3c.m_z = 0;
-	m_unk0x48 = 0;
-	m_unk0x4c = 0;
-	m_unk0x50 = 0;
+	m_offset.m_x = 0;
+	m_offset.m_y = 0;
+	m_offset.m_z = 0;
+	m_spline = 0;
+	m_lookAtSpline = 0;
+	m_camera = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x45c6b0
-cCinematicOperator::cCinematicOperator() : m_unk0x04(0), m_unk0x08(0)
+cCinematicOperator::cCinematicOperator() : m_camera(0), m_unk0x08(0)
 {
 	m_replaySpeed = 1.0f;
 	m_unk0xdc.Set(0, 0, 1.0f);
@@ -116,8 +116,8 @@ Vector g_cineNearOffsets[8] = { Vector(0.0f, 1.7f, 5.0f), Vector(-8.0f, 1.7f, 5.
 // FUNCTION: LEGORACERS2 0x45c920
 void cCinematicOperator::InitShotObjectStatic()
 {
-	m_entry.m_unk0x50 = g_cineNullCamera;
-	m_entry.m_unk0x34 = m_entry.m_unk0x14;
+	m_entry.m_camera = g_cineNullCamera;
+	m_entry.m_followTarget = m_entry.m_lookAtTarget;
 	if (m_entry.m_unk0x18 == 10) {
 		m_entry.m_unk0x18 = 8;
 	}
@@ -133,7 +133,7 @@ void cCinematicOperator::InitShotObjectStatic()
 // FUNCTION: LEGORACERS2 0x45c990
 void cCinematicOperator::InitShotObjectObject()
 {
-	m_entry.m_unk0x50 = g_cineNullCamera;
+	m_entry.m_camera = g_cineNullCamera;
 	m_unk0xc0 = m_entry.m_unk0x1c;
 	m_unk0xcc = m_entry.m_unk0x28;
 	m_unk0xd8 = 0.25f;
@@ -142,9 +142,9 @@ void cCinematicOperator::InitShotObjectObject()
 // FUNCTION: LEGORACERS2 0x45c9e0
 void cCinematicOperator::InitShotPathObject()
 {
-	if (m_entry.m_unk0x50->HasTrackSpline()) {
-		m_unk0xf8 = m_entry.m_unk0x50->GetTrackPosition(m_entry.m_unk0x34->GetPos());
-		m_unk0xfc = m_entry.m_unk0x48->GetLength();
+	if (m_entry.m_camera->HasTrackSpline()) {
+		m_unk0xf8 = m_entry.m_camera->GetTrackPosition(m_entry.m_followTarget->GetPos());
+		m_unk0xfc = m_entry.m_spline->GetLength();
 		m_unk0xf4 = m_unk0xf8 = m_unk0xfc * m_unk0xf8;
 	}
 }
@@ -152,16 +152,16 @@ void cCinematicOperator::InitShotPathObject()
 // FUNCTION: LEGORACERS2 0x45ca30
 void cCinematicOperator::InitializeShot()
 {
-	(this->*g_cineInitTable[m_entry.m_unk0x00])();
-	m_unk0x14 = GetBoundingRadius(m_entry.m_unk0x34);
-	m_unk0x18 = GetBoundingRadius(m_entry.m_unk0x14);
-	float halfTime = m_entry.m_unk0x54 * 0.5f;
-	m_unk0x78 = 0;
-	m_unk0x90 = 1;
+	(this->*g_cineInitTable[m_entry.m_kind])();
+	m_unk0x14 = GetBoundingRadius(m_entry.m_followTarget);
+	m_unk0x18 = GetBoundingRadius(m_entry.m_lookAtTarget);
+	float halfTime = m_entry.m_minDuration * 0.5f;
+	m_time = 0;
+	m_firstUpdate = 1;
 	m_unk0x84 = halfTime;
 	m_unk0x88 = 1.0f / halfTime;
-	m_unk0x7c = 1.0f / m_entry.m_unk0x54;
-	m_unk0x80 = 1.0f / m_entry.m_unk0x58;
+	m_unk0x7c = 1.0f / m_entry.m_minDuration;
+	m_unk0x80 = 1.0f / m_entry.m_maxDuration;
 	InitializeCamTargetPosition();
 }
 
@@ -169,50 +169,50 @@ void cCinematicOperator::InitializeShot()
 int cCinematicOperator::UpdateShot(float p_dt)
 {
 	p_dt = p_dt * m_replaySpeed;
-	return (this->*g_cineUpdateTable[m_entry.m_unk0x00])(p_dt);
+	return (this->*g_cineUpdateTable[m_entry.m_kind])(p_dt);
 }
 
 // FUNCTION: LEGORACERS2 0x45cad0
 int cCinematicOperator::TimeCondition(float p_dt)
 {
-	if (m_unk0x90 != 0) {
-		cCineSlotObject* object = m_unk0x04;
-		m_unk0x90 = 0;
-		object->FUN_inline_Sub()->GetCameraMode();
-		object->m_unk0x348 = 2;
+	if (m_firstUpdate != 0) {
+		cCamera* object = m_camera;
+		m_firstUpdate = 0;
+		object->StoreOldPQ();
+		object->m_justTeleported = 2;
 		gTheGameManager.m_pReverbAreaManager->ListenerHasCutToNewPosition();
 	}
-	m_unk0x04->StoreCamVel();
-	if (m_entry.m_unk0x00 == 3 || m_entry.m_unk0x50->CanFilmPosition(m_unk0x94) != 0 || m_unk0x78 <= 1.5f) {
-		p_dt = p_dt + m_unk0x78;
-		m_unk0x78 = p_dt;
-		if (p_dt < m_entry.m_unk0x54) {
-			return 0;
+	m_camera->StoreCamVel();
+	if (m_entry.m_kind == tShotFixedPath || m_entry.m_camera->CanFilmPosition(m_unk0x94) != 0 || m_time <= 1.5f) {
+		p_dt = p_dt + m_time;
+		m_time = p_dt;
+		if (p_dt < m_entry.m_minDuration) {
+			return tShotKeep;
 		}
-		if (p_dt < m_entry.m_unk0x58) {
-			return 1;
+		if (p_dt < m_entry.m_maxDuration) {
+			return tShotMayChange;
 		}
 	}
-	return 2;
+	return tShotMustChange;
 }
 
 // FUNCTION: LEGORACERS2 0x45cb70
 void cCinematicOperator::SetZoom(float p_dist)
 {
-	float zoom = (this->*g_cineFovTable[m_entry.m_unk0x08])(p_dist);
+	float zoom = (this->*g_cineFovTable[m_entry.m_zoomMode])(p_dist);
 	if (zoom < 20.0f) {
 		zoom = 20.0f;
 	}
 	else if (zoom > 100.0f) {
 		zoom = 100.0f;
 	}
-	if (m_unk0x90 == 0) {
-		m_unk0x10 = (zoom - m_unk0x10) * 0.01f + m_unk0x10;
+	if (m_firstUpdate == 0) {
+		m_fov = (zoom - m_fov) * 0.01f + m_fov;
 	}
 	else {
-		m_unk0x10 = zoom;
+		m_fov = zoom;
 	}
-	SetCameraFov(m_unk0x04, m_unk0x10);
+	SetCameraFov(m_camera, m_fov);
 }
 
 // FUNCTION: LEGORACERS2 0x45cbe0
@@ -224,7 +224,7 @@ float cCinematicOperator::NoZoom(float p_unused)
 // FUNCTION: LEGORACERS2 0x45cbf0
 float cCinematicOperator::DefaultZoom(float p_unused)
 {
-	return m_unk0x0c;
+	return m_baseFov;
 }
 
 inline float RadiansToDegrees(float p_radians)
@@ -236,11 +236,11 @@ inline float RadiansToDegrees(float p_radians)
 float cCinematicOperator::ZoomInHold(float p_dist)
 {
 	float frac;
-	if (m_unk0x78 > m_unk0x84) {
+	if (m_time > m_unk0x84) {
 		frac = 1.0f;
 	}
 	else {
-		frac = m_unk0x88 * m_unk0x78;
+		frac = m_unk0x88 * m_time;
 	}
 	float angle = atanf(m_unk0x14 / p_dist);
 	return RadiansToDegrees(angle * (cCinematicOperator::MAX_ZOOM_FACTOR - cCinematicOperator::ZOOM_FACTOR_RANGE * frac));
@@ -250,11 +250,11 @@ float cCinematicOperator::ZoomInHold(float p_dist)
 float cCinematicOperator::ZoomIn(float p_dist)
 {
 	float frac;
-	if (m_unk0x78 > m_entry.m_unk0x54) {
+	if (m_time > m_entry.m_minDuration) {
 		frac = 1.0f;
 	}
 	else {
-		frac = m_unk0x7c * m_unk0x78;
+		frac = m_unk0x7c * m_time;
 	}
 	float angle = atanf(m_unk0x14 / p_dist);
 	return RadiansToDegrees(angle * (cCinematicOperator::MAX_ZOOM_FACTOR - cCinematicOperator::ZOOM_FACTOR_RANGE * frac));
@@ -264,11 +264,11 @@ float cCinematicOperator::ZoomIn(float p_dist)
 float cCinematicOperator::HoldZoomOut(float p_dist)
 {
 	float frac;
-	if (m_unk0x78 < m_unk0x84) {
+	if (m_time < m_unk0x84) {
 		frac = 1.0f;
 	}
-	else if (m_unk0x78 < m_entry.m_unk0x54) {
-		frac = (m_entry.m_unk0x54 - m_unk0x78) * m_unk0x88;
+	else if (m_time < m_entry.m_minDuration) {
+		frac = (m_entry.m_minDuration - m_time) * m_unk0x88;
 	}
 	else {
 		frac = 0.0f;
@@ -281,8 +281,8 @@ float cCinematicOperator::HoldZoomOut(float p_dist)
 float cCinematicOperator::ZoomOut(float p_dist)
 {
 	float frac;
-	if (m_unk0x78 < m_entry.m_unk0x54) {
-		frac = (m_entry.m_unk0x54 - m_unk0x78) * m_unk0x7c;
+	if (m_time < m_entry.m_minDuration) {
+		frac = (m_entry.m_minDuration - m_time) * m_unk0x7c;
 	}
 	else {
 		frac = 0.0f;
@@ -316,8 +316,8 @@ int cCinematicOperator::UpdateShotFixedStatic(float p_dt)
 	up.m_x = 0;
 	up.m_y = 1.0f;
 	up.m_z = 0;
-	m_unk0x04->PointAtThereFromHere(m_entry.m_unk0x50->m_unk0x58, m_entry.m_unk0x50->m_unk0x70, up);
-	SetCameraFov(m_unk0x04, m_unk0x0c);
+	m_camera->PointAtThereFromHere(m_entry.m_camera->m_unk0x58, m_entry.m_camera->m_unk0x70, up);
+	SetCameraFov(m_camera, m_baseFov);
 	return TimeCondition(p_dt);
 }
 
@@ -328,7 +328,7 @@ inline void AimAtTarget(cCinematicOperator* p_op, const Vector& p_from)
 	v.m_x = 0;
 	v.m_y = 1.0f;
 	v.m_z = 0;
-	p_op->m_unk0x04->PointAtThereFromHere(p_from, p_op->m_unk0xac, v);
+	p_op->m_camera->PointAtThereFromHere(p_from, p_op->m_unk0xac, v);
 	v = p_op->m_unk0xac;
 	float dx = v.m_x - p_from.m_x;
 	float dy = v.m_y - p_from.m_y;
@@ -340,7 +340,7 @@ inline void AimAtTarget(cCinematicOperator* p_op, const Vector& p_from)
 // FUNCTION: LEGORACERS2 0x45ce20
 int cCinematicOperator::UpdateShotFixedObject(float p_dt)
 {
-	Vector* camPos = &m_entry.m_unk0x50->m_unk0x58;
+	Vector* camPos = &m_entry.m_camera->m_unk0x58;
 	UpdateCamTargetPosition(p_dt);
 	AimAtTarget(this, *camPos);
 	return TimeCondition(p_dt);
@@ -349,10 +349,10 @@ int cCinematicOperator::UpdateShotFixedObject(float p_dt)
 // FUNCTION: LEGORACERS2 0x45ced0
 int cCinematicOperator::UpdateShotFixedPath(float p_dt)
 {
-	Vector from = m_entry.m_unk0x50->m_unk0x58;
-	Vector to = *m_entry.m_unk0x4c->GetPoint(m_unk0x80 * m_unk0x78);
-	m_unk0x04->PointAtThereFromHere(from, to, Vector(0.0f, 1.0f, 0.0f));
-	SetCameraFov(m_unk0x04, m_unk0x0c);
+	Vector from = m_entry.m_camera->m_unk0x58;
+	Vector to = *m_entry.m_lookAtSpline->GetPoint(m_unk0x80 * m_time);
+	m_camera->PointAtThereFromHere(from, to, Vector(0.0f, 1.0f, 0.0f));
+	SetCameraFov(m_camera, m_baseFov);
 	return TimeCondition(p_dt);
 }
 
@@ -366,10 +366,10 @@ int cCinematicOperator::UpdateShotObjectStatic(float p_dt)
 		UpdateCamTargetPosition(p_dt);
 		Vector pos;
 		GetObjectBoundCameraPosition(pos, p_dt);
-		if (cCinematicDirector::Instance()->GetViewportState(0) == 1 && ObjectStaticRayCast(pos)) {
-			m_entry.m_unk0x58 = m_entry.m_unk0x58 + 2.0f;
+		if (cCinematicDirector::Instance()->GetViewportState(0) == tViewportDirected && ObjectStaticRayCast(pos)) {
+			m_entry.m_maxDuration = m_entry.m_maxDuration + 2.0f;
 			m_entry.m_unk0x18 = 8;
-			m_unk0x90 = 1;
+			m_firstUpdate = 1;
 			DoFirstPersonView();
 		}
 		else {
@@ -392,8 +392,8 @@ int cCinematicOperator::UpdateShotObjectObject(float p_dt)
 // FUNCTION: LEGORACERS2 0x45d160
 int cCinematicOperator::UpdateShotObjectPath(float p_dt)
 {
-	Vector eye = *m_entry.m_unk0x14->GetPos();
-	Vector target = *m_entry.m_unk0x4c->GetPoint(m_unk0x80 * m_unk0x78);
+	Vector eye = *m_entry.m_lookAtTarget->GetPos();
+	Vector target = *m_entry.m_lookAtSpline->GetPoint(m_unk0x80 * m_time);
 	Vector dir = target;
 	dir -= eye;
 	dir.Normalise();
@@ -401,15 +401,15 @@ int cCinematicOperator::UpdateShotObjectPath(float p_dt)
 	eye.m_x += dir.m_x * (back = m_unk0x18);
 	eye.m_y += dir.m_y * back;
 	eye.m_z += dir.m_z * back;
-	m_unk0x04->PointAtThereFromHere(eye, target, Vector(0.0f, 1.0f, 0.0f));
-	SetCameraFov(m_unk0x04, m_unk0x0c);
+	m_camera->PointAtThereFromHere(eye, target, Vector(0.0f, 1.0f, 0.0f));
+	SetCameraFov(m_camera, m_baseFov);
 	return TimeCondition(p_dt);
 }
 
 // FUNCTION: LEGORACERS2 0x45d270
 int cCinematicOperator::UpdateShotNULL(float p_dt)
 {
-	return 2;
+	return tShotMustChange;
 }
 
 // FUNCTION: LEGORACERS2 0x45d280
@@ -417,19 +417,19 @@ int cCinematicOperator::UpdateShotPathObject(float p_dt)
 {
 	UpdateCamTargetPosition(p_dt);
 	Vector pos;
-	if (m_entry.m_unk0x50->HasTrackSpline() != 0) {
-		m_unk0xf4 = m_entry.m_unk0x50->GetTrackPosition(&m_unk0x94) * m_unk0xfc;
+	if (m_entry.m_camera->HasTrackSpline() != 0) {
+		m_unk0xf4 = m_entry.m_camera->GetTrackPosition(&m_unk0x94) * m_unk0xfc;
 		float param = (m_unk0xf4 - m_unk0xf8) * p_dt;
 		param = param + param + m_unk0xf8;
 		m_unk0xf8 = param;
 		int unused;
-		m_entry.m_unk0x48->GetDirection(&pos, param, &unused);
+		m_entry.m_spline->GetDirection(&pos, param, &unused);
 	}
 	else {
-		Vector* point = m_entry.m_unk0x48->GetPoint(m_unk0x80 * m_unk0x78);
+		Vector* point = m_entry.m_spline->GetPoint(m_unk0x80 * m_time);
 		pos = *point;
 	}
-	m_unk0x04->PointAtThereFromHere(pos, m_unk0xac, Vector(0.0f, 1.0f, 0.0f));
+	m_camera->PointAtThereFromHere(pos, m_unk0xac, Vector(0.0f, 1.0f, 0.0f));
 	Vector delta = m_unk0xac;
 	delta -= pos;
 	float distSq = delta.GetLengthSquared();
@@ -440,10 +440,10 @@ int cCinematicOperator::UpdateShotPathObject(float p_dt)
 // FUNCTION: LEGORACERS2 0x45d3b0
 int cCinematicOperator::UpdateShotPathPath(float p_dt)
 {
-	Vector from = *m_entry.m_unk0x48->GetPoint(m_unk0x78 * m_unk0x80);
-	Vector to = *m_entry.m_unk0x4c->GetPoint(m_unk0x78 * m_unk0x80);
-	m_unk0x04->PointAtThereFromHere(from, to, Vector(0.0f, 1.0f, 0.0f));
-	SetCameraFov(m_unk0x04, m_unk0x0c);
+	Vector from = *m_entry.m_spline->GetPoint(m_time * m_unk0x80);
+	Vector to = *m_entry.m_lookAtSpline->GetPoint(m_time * m_unk0x80);
+	m_camera->PointAtThereFromHere(from, to, Vector(0.0f, 1.0f, 0.0f));
+	SetCameraFov(m_camera, m_baseFov);
 	return TimeCondition(p_dt);
 }
 
@@ -459,7 +459,7 @@ float cCinematicOperator::GetBoundingRadius(const cCineTarget* p_target)
 // FUNCTION: LEGORACERS2 0x45d480
 void cCinematicOperator::UpdateCamTargetPosition(float p_dt)
 {
-	cCineTarget* target = m_entry.m_unk0x34;
+	cCineTarget* target = m_entry.m_followTarget;
 	Vector* targetPos = target->GetPos();
 	m_unk0x94 = *targetPos;
 	Vector* smooth = &m_unk0xa0;
@@ -471,7 +471,7 @@ void cCinematicOperator::UpdateCamTargetPosition(float p_dt)
 	smooth->m_y = delta.m_y * p_dt + smooth->m_y;
 	smooth->m_z = delta.m_z * p_dt + smooth->m_z;
 	if (m_unk0xbc != 0) {
-		Vector offset = m_entry.m_unk0x3c;
+		Vector offset = m_entry.m_offset;
 		offset *= *target->GetMatrix();
 		m_unk0xac = *smooth;
 		m_unk0xac += offset;
@@ -497,23 +497,23 @@ static inline int CineMoving(const Vector& p_v)
 // FUNCTION: LEGORACERS2 0x45d5c0
 void cCinematicOperator::InitializeCamTargetPosition()
 {
-	if (m_entry.m_unk0x34 != 0) {
-		m_unk0xa0 = *m_entry.m_unk0x34->GetPos();
+	if (m_entry.m_followTarget != 0) {
+		m_unk0xa0 = *m_entry.m_followTarget->GetPos();
 		m_unk0xb8 = m_entry.m_unk0x38;
-		m_unk0xbc = CineMoving(m_entry.m_unk0x3c);
+		m_unk0xbc = CineMoving(m_entry.m_offset);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x45d690
 void cCinematicOperator::GetObjectBoundCameraPosition(Vector& p_out, float p_dt)
 {
-	p_out = *m_entry.m_unk0x14->GetPos();
-	Matrix* m = m_entry.m_unk0x14->GetMatrix();
+	p_out = *m_entry.m_lookAtTarget->GetPos();
+	Matrix* m = m_entry.m_lookAtTarget->GetMatrix();
 	Vector fwd(m->Get(2), m->Get(5), m->Get(8));
 	if (fwd.m_y < 0.8f) {
 		m_unk0xe8 = fwd;
 	}
-	if (m_unk0x90 != 0) {
+	if (m_firstUpdate != 0) {
 		m_unk0xdc = fwd;
 		m_unk0xe8 = fwd;
 	}
@@ -546,7 +546,7 @@ void cCinematicOperator::GetObjectBoundCameraPosition(Vector& p_out, float p_dt)
 // FUNCTION: LEGORACERS2 0x45d920
 void cCinematicOperator::DoFirstPersonView()
 {
-	cCineTarget* target = m_entry.m_unk0x34;
+	cCineTarget* target = m_entry.m_followTarget;
 	sCineTargetQ* info = &(*target->m_unk0x08)->m_unk0x04;
 	float len;
 	if (info->m_unk0x14 != 0) {
@@ -556,7 +556,7 @@ void cCinematicOperator::DoFirstPersonView()
 		len = 2.0f;
 	}
 	Vector eye = *target->GetPos();
-	Matrix* mat = m_entry.m_unk0x14->GetMatrix();
+	Matrix* mat = m_entry.m_lookAtTarget->GetMatrix();
 	Vector fwd(mat->m_m[0][2], mat->m_m[1][2], mat->m_m[2][2]);
 	Vector up(mat->m_m[0][1], mat->m_m[1][1], mat->m_m[2][1]);
 	eye.m_x = up.m_x * 3.0f + eye.m_x;
@@ -571,8 +571,8 @@ void cCinematicOperator::DoFirstPersonView()
 	lookAt.m_y = fwd.m_y * 10.0f + lookAt.m_y;
 	lookAt.m_z = fwd.m_z * 10.0f + lookAt.m_z;
 	// The world up is eye temporary (PS2: const Vector& parameters); its slot is the dead column's.
-	m_unk0x04->PointAtThereFromHere(eye, lookAt, Vector(0.0f, 1.0f, 0.0f));
-	SetCameraFov(m_unk0x04, m_unk0x0c);
+	m_camera->PointAtThereFromHere(eye, lookAt, Vector(0.0f, 1.0f, 0.0f));
+	SetCameraFov(m_camera, m_baseFov);
 }
 
 // Result of a segment query (0x4c bytes); the object that was hit is at 0x28.
@@ -585,11 +585,11 @@ struct sCineHit {
 // FUNCTION: LEGORACERS2 0x45da90
 int cCinematicOperator::ObjectStaticRayCast(Vector& p_pos)
 {
-	Vector end = *m_entry.m_unk0x34->GetPos();
+	Vector end = *m_entry.m_followTarget->GetPos();
 	sCineHit hit;
 	ciCollisionSystem* collision = pCollisionSystem;
 	if (collision->RayIntersect(*(const_cast<Vector*>(&p_pos)), end, *(reinterpret_cast<sUnk0x4f53e0*>(&hit))) != 0) {
-		return hit.m_unk0x28 != m_entry.m_unk0x34;
+		return hit.m_unk0x28 != m_entry.m_followTarget;
 	}
 	return 0;
 }

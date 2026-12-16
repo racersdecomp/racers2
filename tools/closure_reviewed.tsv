@@ -114,3 +114,6 @@ cutscene.cpp	desc	open	note only: sCutsceneOverlayDesc is a fitted copy of sSpli
 network.cpp	desc	n/a	no object/init desc: sNetInit is the parameter block of the network initialise call	son158
 netsession.cpp	enum	case [45]:	sNetAddrParam types 4 and 5 are only skipped; no constructor passes them, so no evidence for names (card item 3)	son159
 netsession.cpp	desc	n/a	no object/init desc: sNetInit is the parameter block of the network initialise call	son159
+cinematicmanager.cpp	enum	m_priority == (10|8)	shot priority ranks from GetCinematicInterestRating, not states (card item 3)	son162
+cinematicmanager.cpp	enum	m_onlyHigherPriority == 1	boolean flag (card item 3)	son162
+cinematicmanager.cpp	desc	n/a	no desc struct in file (passes a plain sInitCObject static)	son162

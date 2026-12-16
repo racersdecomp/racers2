@@ -78,7 +78,7 @@ void cCinematicEvent::Execute()
 		m_shot.m_unk0x34 = o ? &o->m_pos : 0;
 	}
 
-	camera->FUN_0045bcc0(v, (sCineEntry*) &m_shot);
+	camera->SetViewportShot(v, (sCineEntry&) m_shot);
 }
 
 // FUNCTION: LEGORACERS2 0x4805d0
