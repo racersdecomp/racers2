@@ -149,7 +149,7 @@ int cArcticBonusGame::StateActive(float p_time)
 			if (m_unk0x160 > 1.0f) {
 				m_unk0x164 = 1;
 				cNPCTextManager* voice = gTheGameManager.m_pNPCTextManager;
-				voice->StartNPCText(tNPCType0, String24("BONUS_ARC1"), 7.5f, 0);
+				voice->StartNPCText(tNPCTypeSparky, String24("BONUS_ARC1"), 7.5f, 0);
 				return 1;
 			}
 			break;
@@ -157,7 +157,7 @@ int cArcticBonusGame::StateActive(float p_time)
 			if (m_unk0x160 > k_unk0x53446c) {
 				DropAllPickups();
 				cMobilePhysics::ChangeGravity(m_unk0x15c);
-				gTheGameManager.m_pNPCTextManager->RemoveNPCText(tNPCType0);
+				gTheGameManager.m_pNPCTextManager->RemoveNPCText(tNPCTypeSparky);
 				m_unk0x164 = 2;
 				return 1;
 			}

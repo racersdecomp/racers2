@@ -196,7 +196,7 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 	bubbleSize.m_y = 0.0f;
 	eTextBoxJibberFlags flag = tTextBoxJibberFlagNormal;
 
-	if (p_type != tNPCType0) {
+	if (p_type != tNPCTypeSparky) {
 		return;
 	}
 
@@ -320,7 +320,7 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 	gTheGameManager.m_pLocalisationStringsManager->GetString(textId, text);
 	m_time = p_time;
 	m_id = 0;
-	m_bubble = m_manager->StartTextBox(text, bubblePos, bubbleSize, tNPCType0, flag, 2, p_arg);
+	m_bubble = m_manager->StartTextBox(text, bubblePos, bubbleSize, tNPCTypeSparky, flag, 2, p_arg);
 }
 
 // FUNCTION: LEGORACERS2 0x45fe80

@@ -39,8 +39,24 @@ struct sTextBoxVoiceSet {
 
 struct sFeColour; // frontend.h
 
-// Speaker of a text box / NPC text. PS2 names the type; the enumerators are ours.
-enum eNPCType { tNPCTypeNone = -1, tNPCType0 = 0, tNPCType1 = 1, tNPCType2 = 2, tNPCType3 = 3, tNPCType4 = 4, tNPCType5 = 5, tNPCType6 = 6, tNPCType7 = 7, tNPCType8 = 8, tNPCType9 = 9, tNPCType10 = 10, tNPCType11 = 11, tNPCType12 = 12, tNPCType13 = 13, tNPCType14 = 14, tNPCType15 = 15, tNPCType16 = 16, tNPCType17 = 17, tNPCType18 = 18, tNPCType19 = 19, tNPCType20 = 20, tNPCType21 = 21, tNPCType22 = 22, tNPCType23 = 23, tNPCType24 = 24, tNPCType25 = 25, tNPCType26 = 26, tNPCType27 = 27, tNPCType28 = 28, tNPCType29 = 29, tNPCType30 = 30, tNPCType31 = 31, tNPCType32 = 32, tNPCType33 = 33, tNPCType34 = 34, tNPCType35 = 35, tNPCType36 = 36, tNPCType37 = 37, tNPCType38 = 38, tNPCType39 = 39, tNPCType40 = 40, tNPCType41 = 41, tNPCType42 = 42, tNPCType43 = 43, tNPCType44 = 44, tNPCType45 = 45, tNPCType46 = 46, tNPCType47 = 47, tNPCType48 = 48, tNPCType49 = 49, tNPCType50 = 50, tNPCType51 = 51, tNPCType52 = 52, tNPCType53 = 53, tNPCType54 = 54, tNPCType55 = 55, tNPCType56 = 56, tNPCType57 = 57, tNPCType58 = 58, tNPCType59 = 59, tNPCType60 = 60, tNPCTypePlayer1 = 61, tNPCTypePlayer2 = 62 };
+// Speaker of a text box / NPC text. PS2 names the type; the enumerators are ours (UNSURE-NAME), from the name
+// strings of the speaker table g_textBoxSpeakers (entry 38 has an empty name and keeps its number).
+enum eNPCType {
+	tNPCTypeNone = -1,
+	tNPCTypeSparky = 0, tNPCTypeMrCunningham = 1, tNPCTypePippin = 2, tNPCTypeBaronRosso = 3, tNPCTypeJohnnyThunder = 4, tNPCTypeCassiopeia = 5,
+	tNPCTypeMac = 6, tNPCTypeFrankieSolido = 7, tNPCTypeWorkman2 = 8, tNPCTypePostman = 9, tNPCTypeFireman = 10, tNPCTypePoliceman = 11,
+	tNPCTypeWorkman1 = 12, tNPCTypeWorkman3 = 13, tNPCTypeProfessor = 14, tNPCTypeForeman = 15, tNPCTypeDoctor = 16, tNPCTypeNurse = 17,
+	tNPCTypeLighthouseKeeper = 18, tNPCTypeJan = 19, tNPCTypeGillian = 20, tNPCTypeSuzie = 21, tNPCTypeSteve = 22, tNPCTypeGenericMale1 = 23,
+	tNPCTypeGenericMale2 = 24, tNPCTypeGenericMale3 = 25, tNPCTypeGenericFemale1 = 26, tNPCTypeGenericFemale2 = 27, tNPCTypeGenericFemale3 = 28, tNPCTypeCoastguard = 29,
+	tNPCTypeFisherman = 30, tNPCTypeSamSanister = 31, tNPCTypeSlyboots = 32, tNPCTypeAchu = 33, tNPCTypeTribesman1 = 34, tNPCTypeTribesman2 = 35,
+	tNPCTypeAlexisSanister = 36, tNPCTypeMike = 37, tNPCType38 = 38, tNPCTypeEskimo1 = 39, tNPCTypeEskimo2 = 40, tNPCTypeRoss = 41,
+	tNPCTypeCrystal = 42, tNPCTypeCosmo = 43, tNPCTypeScooter = 44, tNPCTypeArcticDoc = 45, tNPCTypeRigel = 46, tNPCTypeBB = 47,
+	tNPCTypeDoc = 48, tNPCTypeVega = 49, tNPCTypeAltair = 50, tNPCTypeScientist = 51, tNPCTypeAntares = 52, tNPCTypeRocketRacer = 53,
+	tNPCTypeLightor = 54, tNPCTypeWarrior = 55, tNPCTypeHalloween = 56, tNPCTypeXmas2 = 57, tNPCTypeBeigeRacer = 58, tNPCTypeXmas1 = 59,
+	tNPCTypeGreenRacer = 60,
+	tNPCTypePlayer1 = 61,
+	tNPCTypePlayer2 = 62
+};
 // UNSURE-ENUM (hsolve4): count from the 63-entry speaker table g_textBoxSpeakers (0..0x3c named speakers,
 // 0x3d / 0x3e = player 1 / 2 in cTextBox::Begin) and the -1 default of cTalkEvent; a trailing count enumerator unattested
 
