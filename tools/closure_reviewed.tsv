@@ -29,12 +29,12 @@ legocar.cpp	desc	done	sInitLegoCar : sCarDesc (D5); sCarDesc -> sInitCar belongs
 splineskeleton.cpp	enum	^\s*case [23]:	ConvertInitDataToNewFormat switch on the init-data command (2/3 = old description layouts), not a state	son129
 splineskeleton.cpp	desc	done	sSplineSkeletonDesc : sInitCObject (PS2 sInitSplineSkeleton); params now float members	son129
 aisupervisor.cpp	raw	\* 0x80;|m_unk0x1c0 - 1;|m_unk0x04 - 1|m_unk0x0c [+-] 1|m_unk0x08 \+ 1|m_unk0x1ac - [02]\.	counter / index / float arithmetic on members, not an offset	op138
-aisupervisor.cpp	desc	open	cLegoRacer ctor takes sObjectDesc* + (sInitLegoRacer*) casts; PS2 cLegoRacer(sInitLegoRacer*): D-lane change over aisupervisor/mech/bergai/unk447190 ctors + CreateARacer	op138
+aisupervisor.cpp	desc	done	cLegoRacer(sInitLegoRacer*) as PS2 HIGH; ctor reads p_desc directly, CreateARacer passes desc without casts	op141
 tipbox.cpp	desc	n/a	cMenuBox is not a factory object; no init desc	son130
 unk463b60.cpp	raw	Pick(Head|Torso|Legs)\(m_unk0x[0-9a-f]+ - 1	arithmetic on a count value (random-part index), not an offset view: 3 false positives	son132
 unk463b60.cpp	desc	n/a	no init desc of its own; sUnk0x44e420Desc is a typedef of sMiniFigDesc (minifigfactory.h)	son132
 carbuilder.cpp	enum	*4	corner index j (0..3) of the four pegs in ActivateANewBrick, not a state (card item 3)	son131
-carbuilder.cpp	desc	open	sCarBuilderDesc holds sInitCObject as member m_head and is downcast from sObjectDesc* (D-lane); note only	son131
+carbuilder.cpp	desc	done	sCarBuilderDesc head as sInitCObject base, cBrickManager(sCarBuilderDesc*) cast-free (PS2 has no cBrickManager ctor: sInit name unknown); left: (sObjectDesc*) at cGeneralStatic = D1 twin	op141
 oggutil.cpp	enum	*24	18 DirectSound HRESULT cases, 4 RIFF fourcc tags, case 8/16 sample bit depths; none a state (card item 3)	son133
 oggutil.cpp	inherent	pdw = \(unsigned int\*\)	WAV chunk walk by even-padded byte length (card item 2)	son133
 oggutil.cpp	desc	n/a	free functions, no factory object or desc struct	son133
@@ -49,15 +49,17 @@ cdaudio.cpp	enum	case 0x[0-9a-fA-F]+:	29 HRESULT error codes in the DirectSound/
 cdaudio.cpp	raw	MCI_MAKE_TMSF\(m_unk0x24860	CD track number + 1, value arithmetic, not an offset (card item 2)	son135
 cdaudio.cpp	desc	n/a	no desc struct / factory object in file	son135
 unk447190.cpp	raw	m_unk0x19c \+ 2\.0f	float timer add, not offset arithmetic (R3 false positive)	son137
-unk447190.cpp	desc	open	ctor takes sObjectDesc*; PS2 cLegoNormalRacer(sInitLegoRacer*): same D-lane change as cLegoRacer (aisupervisor.cpp row)	son137
+unk447190.cpp	desc	done	cLegoNormalRacer(sInitLegoRacer*) as PS2 HIGH	op141
 hud.cpp	enum	699	switch (i) on a loop index (car bonus counts), not a state (card item 3)	son138
 hud.cpp	enum	737	switch (j) on a loop index (car upgrade icons), not a state (card item 3)	son138
 hud.cpp	enum	1064	switch (i) on a loop index (race time rows), not a state (card item 3)	son138
 hud.cpp	enum	place == [23]	race place 2 / 3, a ranking, not a state (card item 3)	son138
 hud.cpp	enum	m_numberOfRacers == 2	racer count (card item 3)	son138
 hud.cpp	enum	number != 6	count-down step number (card item 3)	son138
-hud.cpp	desc	open	sHudDesc holds sInitCObject as a member m_head; hierarchy not applied (card note only)	son138
+hud.cpp	desc	done	sHudDesc -> PS2 sInitHUD (cHUD(sInitHUD*) HIGH), head as sInitCObject base (no PS2 layout; sInitAmbientLight pattern); left: (sGeneralMobileDesc*) at cGreenHudArrowThing = D1 twin, not this desc	op141
 overlay.cpp	desc	done	cOverlayManager takes the base sInitCObject* (PS2 cOverlayManager(sInitCObject*)); no own init struct; cOverlay / cTextString are not desc-built objects	op140
 foyer.cpp	desc	open	sInitFoyerManager : sInitCObject done; cPosRotObject reads its slot as an int view of m_placement.m_coF (no desc struct)	son140
 frontend.cpp	enum	*20	17 menu item indices (item enums with <2 evidenced names, back to numbers), m_state != 7 (7 is never stored by a known writer), memory card slot 2, controller-config row 0xe	son139
 frontend.cpp	desc	done	sInitMenuManager : sInitCObject	son139
+mech.cpp	desc	open	cLegoMechRacer(sInitLegoRacer*) done (op141); left: cMechBody (sSkeletonDesc*) &MechInit cast = D5 sInitSkeleton	op141
+bergai.cpp	desc	open	cLegoBergRacer(sInitLegoRacer*) done (op141); left: cBergBody (sSkeletonDesc*) &BergInitSkel cast = D5 sInitSkeleton	op141
