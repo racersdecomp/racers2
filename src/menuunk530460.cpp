@@ -264,7 +264,7 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 	}
 	case 1: {
 		int n;
-		wchar_t* chat = (wchar_t*) session->m_chat.GetEditLine(n);
+		wchar_t* chat = session->m_chat.GetEditLine(n)->m_text;
 		m_texts[i++]->SetText(chat, 8, 0);
 		n = (n != 0 && (FUN_inline_Session()->m_serverState == 2 || FUN_inline_Session()->m_clientState == 4) &&
 			FUN_inline_Session()->m_unk0x2a84 != 0);
@@ -287,7 +287,7 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 	}
 	case 2: {
 		for (int k = 0; k < 10; k++) {
-			wchar_t* line = (wchar_t*) session->m_chat.GetChatLine(k);
+			wchar_t* line = session->m_chat.GetChatLine(k)->m_text;
 			m_texts[i++]->SetText(line, 8, 0);
 		}
 		break;
