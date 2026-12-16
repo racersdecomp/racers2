@@ -32,24 +32,13 @@ extern int XalaxNPCs[];
 extern int g_unk0x543d34;
 extern int g_noVoiceList[];
 extern int g_unk0x543d38;
-// One set of voice samples: "<key>%d" are the sample names, "Game Data\Sounds\Voices\<stem>0%d.vag" the files.
-struct sVoiceSet {
-	int m_count;       // 0x00
-	const char* m_key; // 0x04
-	const char* m_stem; // 0x08
-};
-// 0x5436e0 is textbox.h g_textBoxVoices (the same 0x0c-byte entries; data in stubs_u16.cpp).
-struct sTextBoxVoiceSet;
+// The voice set and speaker tables (types: textbox.h; data: voiceplayer.cpp).
 extern sTextBoxVoiceSet g_textBoxVoices[];
-#define g_unk0x5436e0 ((sVoiceSet*) g_textBoxVoices)
-// 5 ints per voice sample; the first one is the bit index in the speaker mask (data at 0x543730).
-// 0x543730 is +0x08 of the speaker table at 0x543728 (textbox.h g_textBoxSpeakers, 0x14 = 5 ints per entry).
-struct sTextBoxSpeaker;
 extern sTextBoxSpeaker g_textBoxSpeakers[];
-#define g_unk0x543730 ((int*) ((char*) g_textBoxSpeakers + 8))
 
 // Kind of prompt for the first StartNPCText. PS2 names the type; the enumerators are ours.
-enum eNPCTextType { tNPCText0 = 0, tNPCText1 = 1, tNPCText2 = 2, tNPCText3 = 3, tNPCText4 = 4 }; // count: PS2 StartNPCText handles exactly 0..4 (a trailing count enumerator is unrecoverable)
+// UNSURE-NAME: from the string keys each prompt shows (NPC_PV_*) and its callers.
+enum eNPCTextType { tNPCTextSave = 0, tNPCTextTrack1 = 1, tNPCTextCharacterBuilder = 2, tNPCTextCarBuilder = 3, tNPCTextBonus = 4 }; // count: PS2 StartNPCText handles exactly 0..4 (a trailing count enumerator is unrecoverable)
 
 // PS2 sInitNPCTextManager (cNPCTextManager::cNPCTextManager(sInitNPCTextManager*)): the description is an sInitCObject head built as a temporary and copied in
 // (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
@@ -74,7 +63,7 @@ public:
 	void StartNPCText(eNPCType p_id, int p_textId, float p_time, int p_arg);
 	void RemoveNPCText(eNPCType p_id);
 	void RemoveNPCText();
-	int* GetNPCList(int p_speaker, int& p_count);       // does not use this
+	int* GetNPCList(int p_world, int& p_count);         // does not use this
 	unsigned int GetJibberMask(int p_speaker);             // does not use this
 	void LoadNPCs(int p_speaker);
 	void DestroyNPCs(int p_speaker);

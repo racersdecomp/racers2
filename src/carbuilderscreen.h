@@ -75,6 +75,21 @@ enum eCarBuilderRow {
 	CBR_GarageCar = 11   // MakeGarageCarMenuItem
 };
 
+// UNSURE-NAME: GetState's codes, the point of the screen the NPC talks about (named from the NPC_PV_* text each shows).
+enum eCarBuilderPrompt {
+	CBP_Intro = 0,
+	CBP_TopBar = 1,
+	CBP_PreBuiltCar = 2,
+	CBP_BuildStart = 3,
+	CBP_Chassis = 4,
+	CBP_Bricks = 5,
+	CBP_PlaceBrick = 6,
+	CBP_UseCar = 7,
+	CBP_SaveCar = 8,
+	CBP_GarageFull = 9,
+	CBP_Finished = 10
+};
+
 // SIZE 0x27e4
 class cCarBuilderManager {
 public:
