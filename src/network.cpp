@@ -1,5 +1,5 @@
 // DirectPlay networking, compilation unit 0x4f2fb0 - 0x4f4910 (strings "DirectPlay peer info",
-// "Asked to become the new host", "Network packets", "Network receive buffer"). The cNetwork
+// "Asked to become the new host", "Network packets", "Network receive buffer"). The cNetworkManager
 // class continues in the unit at 0x4b13e0 - 0x4b2940 (netsession.cpp). 0x4f2fb0 (jmp thunk) /
 // 0x4f2fc0: compiler-generated dynamic initialiser of this unit's copy of DOUBLE_PI (0x6e4e18),
 // from maths.h. Not annotated.
@@ -60,18 +60,18 @@ int WINAPI GetQueuedMessageSize(DWORD p_type, int p_flag);
 // FUNCTION: LEGORACERS2 0x4f2fd0
 HRESULT WINAPI NetMessageHandler(PVOID p_context, DWORD p_type, PVOID p_message)
 {
-	return g_network.HandleMessage(p_context, p_type, p_message, 0);
+	return NetworkManager.HandleMessage(p_context, p_type, p_message, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4f2ff0
 HRESULT WINAPI NetLobbyMessageHandler(PVOID p_context, DWORD p_type, PVOID p_message)
 {
-	g_network.HandleMessage(p_context, p_type, p_message, 1);
+	NetworkManager.HandleMessage(p_context, p_type, p_message, 1);
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4f3010
-HRESULT cNetwork::HandleMessage(void* p_context, DWORD p_type, void* p_message, int p_flag)
+HRESULT cNetworkManager::HandleMessage(void* p_context, DWORD p_type, void* p_message, int p_flag)
 {
 	int size = GetQueuedMessageSize(p_type, p_flag);
 	sNetEvent event = {p_context, p_type, p_message, size, p_flag};
@@ -113,7 +113,7 @@ int WINAPI GetQueuedMessageSize(DWORD p_type, int p_flag)
 // The DirectPlay message handler: called on the DirectPlay threads for the messages that need no
 // queueing (and from the service routine for the queued ones).
 // FUNCTION: LEGORACERS2 0x4f3100
-HRESULT cNetwork::ProcessMessage(sNetEvent* p_event)
+HRESULT cNetworkManager::ProcessMessage(sNetEvent* p_event)
 {
 	if (p_event->m_flag == 1) {
 		return 0;
@@ -131,7 +131,7 @@ HRESULT cNetwork::ProcessMessage(sNetEvent* p_event)
 			info->dwSize = sizeof(DPN_PLAYER_INFO);
 			result = m_peer->GetPeerInfo(message->dpnidPlayer, info, &bytes, 0);
 			if (result == 0) {
-				sNetPlayer* player = AddPlayer();
+				sDpnPlayer* player = AddPlayer();
 				player->m_dpnid = message->dpnidPlayer;
 				if (info->pwszName != NULL) {
 					WideCharToMultiByte(0, 0, info->pwszName, -1, player->m_name, 0x1f, NULL, NULL);
@@ -247,7 +247,7 @@ HRESULT cNetwork::ProcessMessage(sNetEvent* p_event)
 	}
 	case DPN_MSGID_RECEIVE: {
 		char* message = (char*) p_event->m_message;
-		sNetPlayer* player = FindPlayer(((DPNMSG_RECEIVE*) message)->dpnidSender);
+		sDpnPlayer* player = FindPlayer(((DPNMSG_RECEIVE*) message)->dpnidSender);
 		int* data = &((sQueuedReceive*) message)->m_data;
 		if (player != 0 && m_callback != 0) {
 			if (*data < 0) {
@@ -264,7 +264,7 @@ HRESULT cNetwork::ProcessMessage(sNetEvent* p_event)
 }
 
 // FUNCTION: LEGORACERS2 0x4f3550
-void cNetwork::ProcessPacket(int* p_packet, int p_size, int p_sender)
+void cNetworkManager::ProcessPacket(int* p_packet, int p_size, int p_sender)
 {
 	sNetPlayerIdPacket* idPacket = (sNetPlayerIdPacket*) p_packet;
 	switch (p_packet[0]) {
@@ -290,7 +290,7 @@ void cNetwork::ProcessPacket(int* p_packet, int p_size, int p_sender)
 }
 
 // FUNCTION: LEGORACERS2 0x4f3620
-void cNetwork::SendPlayerId(int p_a, int p_b)
+void cNetworkManager::SendPlayerId(int p_a, int p_b)
 {
 	sNetPlayerIdPacket packet;
 	packet.m_type = tPacketPlayerId;
@@ -301,13 +301,13 @@ void cNetwork::SendPlayerId(int p_a, int p_b)
 
 // 0x4047a0 is the shared "return 0" body (ICF; annotated once in third_party/strmbase/library_folds.txt).
 // FUNCTION: LEGORACERS2 0x4047a0 FOLDED
-int cNetwork::FUN_004047a0(int p_id)
+int cNetworkManager::FUN_004047a0(int p_id)
 {
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4f3670
-int cNetwork::TransmitMessage(void* p_data, int p_size, unsigned char p_flags, int p_target, DPNHANDLE* p_out)
+int cNetworkManager::TransmitMessage(void* p_data, int p_size, int p_flags, int p_target, int* p_out)
 {
 	DWORD sendFlags = DPNSEND_NOCOPY;
 	int dpnid;
@@ -381,13 +381,13 @@ int cNetwork::TransmitMessage(void* p_data, int p_size, unsigned char p_flags, i
 }
 
 // FUNCTION: LEGORACERS2 0x4f37d0
-int cNetwork::GetMessageStatus(int p_id)
+int cNetworkManager::GetMessageStatus(int p_id)
 {
 	return m_sends.GetStatus(p_id);
 }
 
 // FUNCTION: LEGORACERS2 0x4f37f0
-void cNetwork::FreeMessage(int p_id)
+void cNetworkManager::FreeMessage(int p_id)
 {
 	m_sends.Release(p_id);
 	m_pool.FreePacket(p_id, 0);
@@ -891,10 +891,10 @@ int cNetQueue::Pop(sNetEvent** p_event)
 // only; the host sends it to everybody, then forwards the frames it holds for the remote players
 // that have not been forwarded yet.
 // FUNCTION: LEGORACERS2 0x4f4190
-void cNetwork::BroadcastControlData(cController* p_record, sRawInput* p_state, unsigned int p_frame)
+void cNetworkManager::BroadcastControlData(cController* p_record, sRawInput* p_state, unsigned int p_frame)
 {
 	sNetInputPacket packet;
-	DPNHANDLE handle;
+	int handle;
 
 	if (GetLocalPlayer() == 0) {
 		return;
@@ -902,7 +902,7 @@ void cNetwork::BroadcastControlData(cController* p_record, sRawInput* p_state, u
 
 	int host = GetHostPlayerGameID();
 	if (GetLocalPlayerGameID() != host) {
-		sNetPlayer* self = GetLocalPlayer();
+		sDpnPlayer* self = GetLocalPlayer();
 		if (self->WasSent(p_frame)) {
 			return;
 		}
@@ -916,7 +916,7 @@ void cNetwork::BroadcastControlData(cController* p_record, sRawInput* p_state, u
 		}
 	}
 	else {
-		sNetPlayer* self = GetLocalPlayer();
+		sDpnPlayer* self = GetLocalPlayer();
 		if (self->WasSent(p_frame)) {
 			goto forward;
 		}
@@ -936,7 +936,7 @@ void cNetwork::BroadcastControlData(cController* p_record, sRawInput* p_state, u
 
 		for (int i = 0; i < m_numPlayers; i++) {
 			if (m_players[i].m_isHost == 0) {
-				sNetPlayer* player = &m_players[i];
+				sDpnPlayer* player = &m_players[i];
 				unsigned int sent = player->LatestSent();
 				unsigned int got = player->LatestReceived();
 
@@ -959,17 +959,17 @@ void cNetwork::BroadcastControlData(cController* p_record, sRawInput* p_state, u
 
 
 // FUNCTION: LEGORACERS2 0x4f4450
-void cNetwork::RequestControlData(cController* p_record, int p_value)
+void cNetworkManager::RequestControlData(cController* p_record, int p_value)
 {
 	sNetRequestPacket packet;
-	DPNHANDLE handle;
+	int handle;
 	packet.m_frame = p_value;
 	int i = 0;
 	int count = m_numPlayers;
 	packet.m_type = tPacketControlDataRequest;
 
 	if (0 < count) {
-		sNetPlayer* players = m_players;
+		sDpnPlayer* players = m_players;
 		for (; i < count; i++) {
 			if (players[i].m_record == p_record) {
 				goto found;
@@ -983,10 +983,10 @@ found:
 }
 
 // FUNCTION: LEGORACERS2 0x4f44c0
-void cNetwork::ProcessControlData(int* p_packet, int p_unused)
+void cNetworkManager::ProcessControlData(int* p_packet, int p_unused)
 {
 	sNetInputPacket* packet = (sNetInputPacket*) p_packet;
-	sNetPlayer* player;
+	sDpnPlayer* player;
 	cController* controller;
 	int i;
 	for (i = 0; i < m_numPlayers; i++) {
@@ -1006,7 +1006,7 @@ void cNetwork::ProcessControlData(int* p_packet, int p_unused)
 			}
 
 			sNetInputPacket out = *packet;
-			DPNHANDLE handle;
+			int handle;
 			TransmitMessage(&out, 0x10, 0x4a, 0, &handle);
 			player->AddSent(packet->m_frame);
 		}
@@ -1014,13 +1014,13 @@ void cNetwork::ProcessControlData(int* p_packet, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4600
-void cNetwork::ProcessControlDataRequest(int* p_packet, int p_sender)
+void cNetworkManager::ProcessControlDataRequest(int* p_packet, int p_sender)
 {
 	sNetInputPacket packet;
-	DPNHANDLE handle;
+	int handle;
 
 	sNetRequestPacket* request = (sNetRequestPacket*) p_packet;
-	sNetPlayer* self = GetLocalPlayer();
+	sDpnPlayer* self = GetLocalPlayer();
 	unsigned int latest = self->LatestSent();
 
 	if (latest >= (unsigned int) request->m_frame) {
@@ -1033,12 +1033,12 @@ void cNetwork::ProcessControlDataRequest(int* p_packet, int p_sender)
 }
 
 // FUNCTION: LEGORACERS2 0x4f46a0
-int cNetwork::IsFrameAvailable(cController* p_record, unsigned int p_frame)
+int cNetworkManager::IsFrameAvailable(cController* p_record, unsigned int p_frame)
 {
 	int result = 1;
 	for (int i = 0; i < m_numPlayers; i++) {
 		if (m_players[i].m_record == p_record) {
-			sNetPlayer* player = &m_players[i];
+			sDpnPlayer* player = &m_players[i];
 			int n = 0x40;
 			while (n--) {
 				if (player->m_seqA[n] == p_frame) {
@@ -1053,7 +1053,7 @@ int cNetwork::IsFrameAvailable(cController* p_record, unsigned int p_frame)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4710
-void cNetwork::StopForData(cController* p_record, unsigned int p_frame)
+void cNetworkManager::StopForData(cController* p_record, unsigned int p_frame)
 {
 	int count = m_numPlayers;
 	m_waitFrame = p_frame;
@@ -1062,7 +1062,7 @@ void cNetwork::StopForData(cController* p_record, unsigned int p_frame)
 	m_waitRecord = p_record;
 
 	if (0 < count) {
-		sNetPlayer* players = m_players;
+		sDpnPlayer* players = m_players;
 		for (; i < count; i++) {
 			if (players[i].m_record == p_record) {
 				m_waitPlayer = &players[i];
@@ -1082,9 +1082,9 @@ void cNetwork::StopForData(cController* p_record, unsigned int p_frame)
 }
 
 // FUNCTION: LEGORACERS2 0x4f47c0
-int cNetwork::CheckForData(int p_unused)
+int cNetworkManager::CheckForData(int p_unused)
 {
-	sNetPlayer* player = m_waitPlayer;
+	sDpnPlayer* player = m_waitPlayer;
 	if (player == 0) {
 		return 1;
 	}
@@ -1122,7 +1122,7 @@ void cNetHandleTable::Clear()
 }
 
 // FUNCTION: LEGORACERS2 0x4f4890
-DPNHANDLE* cNetHandleTable::Allocate()
+int* cNetHandleTable::Allocate()
 {
 	int i;
 	for (i = 0; i < 64; i++) {

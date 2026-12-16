@@ -568,7 +568,7 @@
 // CPosPassThru::~CPosPassThru
 
 // GUID constants from the DX8 SDK GUID libraries (strmiids.lib, dxguid.lib), referenced by the base classes
-// and by game code (DirectPlay 8 in cNetwork). Linked prebuilt: their names come from our PDB (b222).
+// and by game code (DirectPlay 8 in cNetworkManager). Linked prebuilt: their names come from our PDB (b222).
 // GLOBAL: LEGORACERS2 0x534b78
 extern "C" const GUID IID_IMediaEventSink;
 
