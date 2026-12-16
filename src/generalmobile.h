@@ -37,7 +37,7 @@ inline void FUN_inline_SetFade(cRenderObject* p_model, float p_fade)
 }
 
 // Description of a cGeneralMobile (PS2: sInitGeneralMobile). It ends at 0xf0 (stack-built copies,
-// descinit.h); every subclass adds its own fields from 0xf0 (sCarDesc, sWheelDesc, sSkeletonDesc,
+// descinit.h); every subclass adds its own fields from 0xf0 (sCarDesc, sWheelDesc, sInitSkeleton,
 // sThrusterMobileDesc, legobrick.cpp's sBrickDesc). Typeaudit SIZE row, ta2.
 // SIZE 0xf0
 struct sGeneralMobileDesc : public sObjectDesc {

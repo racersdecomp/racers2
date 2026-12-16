@@ -19,13 +19,6 @@
 typedef sMiniFigDesc sCharDesc;
 typedef cLegoMiniFig cCharacter;
 
-// Static description used by cStaticChar (0xf0 bytes, a general mobile description).
-struct sUnk0x56e2a0 {
-	char m_unk0x00[0xf0];
-};
-
-struct sBodyDescInit;
-
 // Second object kind, 0x2a4 bytes (constructor 0x4c1ee0): cSkeleton (skeleton.h).
 typedef cSkeleton cStaticChar;
 

@@ -141,7 +141,7 @@ int cActorFactory::NewSparky()
 cStaticChar* cActorFactory::NewBossMech()
 {
 	if (!m_obj2) {
-		m_obj2 = new cStaticChar(*(sSkeletonDesc*) &MechInit);
+		m_obj2 = new cStaticChar(MechInit);
 		m_obj2->GetControl().SetNoAutoDelete(1);
 		m_obj2->InitialiseObject();
 		cObjectControl& flags = m_obj2->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
@@ -200,7 +200,7 @@ int cActorFactory::NewRocketRacer()
 // The description of the static character in slot 5 (filled by the static initialiser 0x47bc10): a
 // character body description with the martian skeleton and the Berg's animation files.
 // GLOBAL: LEGORACERS2 0x572850
-sBodyDescInit InitBerg = sBodyDescInit(
+sInitSkeleton InitBerg = sInitSkeleton(
 	sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			5.0f, 0.3f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
@@ -212,7 +212,7 @@ sBodyDescInit InitBerg = sBodyDescInit(
 cStaticChar* cActorFactory::NewBerg()
 {
 	if (!m_obj5) {
-		m_obj5 = new cStaticChar(*(sSkeletonDesc*) &InitBerg);
+		m_obj5 = new cStaticChar(InitBerg);
 		m_obj5->InitialiseObject();
 		cObjectControl& flags = m_obj5->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.SetNoAutoDelete(1);

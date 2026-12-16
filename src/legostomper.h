@@ -66,7 +66,7 @@ struct sStomperStep {
 // VTABLE: LEGORACERS2 0x5341ec cMobilePhysics
 class cLegoStomperMech : public cSkeleton {
 public:
-	cLegoStomperMech(sSkeletonDesc* p_desc); // 0x491a60, out of line
+	cLegoStomperMech(sInitSkeleton& p_desc); // 0x491a60, out of line
 
 	void InitialiseObject();
 	int UpdateObject(float p_time); // VTable0x18
@@ -88,7 +88,7 @@ public:
 	cRegisterLegoStomperMech(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4933f0
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cLegoStomperMech((sSkeletonDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cLegoStomperMech(*(sInitSkeleton*) p_desc); }
 };
 
 extern cObjectFactory* g_unk0x5490ec;

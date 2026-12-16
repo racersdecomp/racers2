@@ -17,7 +17,7 @@
 char g_unk0x542298[] = "cBergAIObject";
 
 // GLOBAL: LEGORACERS2 0x56cdb8
-sBodyDescInit BergInitSkel = sBodyDescInit(
+sInitSkeleton BergInitSkel = sInitSkeleton(
 	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("BIG BERG RACER"), &String24(g_emptyName)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.8f, 0.1f, 0), 1000.0f, MatDiag(0.005f, 0.005f, 0.005f)),
@@ -35,7 +35,7 @@ const float cLegoBergRacer::m_RunScaleAddition = 0.05f;
 const float cLegoBergRacer::m_IdleToRunFade = 1.2f;
 
 // FUNCTION: LEGORACERS2 0x43e0c0
-cBergBody::cBergBody(sSkeletonDesc* p_desc) : cWalkerSkeleton(*p_desc)
+cBergBody::cBergBody(sInitSkeleton& p_desc) : cWalkerSkeleton(p_desc)
 {
 }
 
@@ -50,7 +50,7 @@ void cLegoBergRacer::InitialiseObject()
 	int created = 0;
 	if (!(GetControl().GetMemAlloced())) {
 		created = 1;
-		m_body = new cBergBody((sSkeletonDesc*) &BergInitSkel);
+		m_body = new cBergBody(BergInitSkel);
 		m_body->GetControl().SetNoAutoDelete(1);
 		m_body->m_ai = this;
 		SetupFootsteps();

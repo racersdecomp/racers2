@@ -17,7 +17,7 @@ class cLegoMechRacer;
 // VTABLE: LEGORACERS2 0x5316b8 cMobilePhysics
 class cMechBody : public cWalkerSkeleton {
 public:
-	cMechBody(sSkeletonDesc* p_desc); // 0x445ec0
+	cMechBody(sInitSkeleton& p_desc); // 0x445ec0 (PS2 cMechSkeleton)
 	// no ~cMechBody(): PS2 cMechSkeleton::~cMechSkeleton is a WEAK (multidef) symbol = implicit member (son117; removed from son106's empty ~cMechBody() {})
 
 	virtual void ProcessMessage(String24& p_name, void* p_data); // 0x4466c0 (cObject slot 15)
@@ -28,7 +28,6 @@ public:
 	cLegoMechRacer* m_unk0x39c;      // 0x39c
 };
 
-struct sBodyDescInit;
-extern sBodyDescInit MechInit;
+extern sInitSkeleton MechInit;
 
 #endif // MECH_H

@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "skeleton.h"
+#include "descinit.h"
 #include "unk5370a4.h"
 #include "animmaster.h"
 #include "file.h"
@@ -74,8 +75,8 @@ void cSkeleton::PreRenderFunc()
 }
 
 // FUNCTION: LEGORACERS2 0x4c1ee0
-cSkeleton::cSkeleton(sSkeletonDesc& p_desc)
-	: cUnk0x5308d0(9, &p_desc), m_unk0x1e4(0), m_params(*p_desc.FUN_inline_Params())
+cSkeleton::cSkeleton(sInitSkeleton& p_desc)
+	: cUnk0x5308d0(9, (sGeneralMobileDesc*) &p_desc), m_unk0x1e4(0), m_bsb(p_desc.m_bsb)
 {
 	m_skeletonDisplayOff = 0;
 }
@@ -99,7 +100,7 @@ void cSkeleton::InitialiseObject()
 	cBone* bones;
 
 	if (!GetControl().GetMemAlloced()) {
-		cFile file((const char*) &m_params, tFileRead, 0);
+		cFile file(m_bsb.m_name, tFileRead, 0);
 		int size = file.Size();
 		sSkelFileHeader* header = (sSkelFileHeader*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size, "skeleton buffer space");
 		file.Read(header, size, 1);
