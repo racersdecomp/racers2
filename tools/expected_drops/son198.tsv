@@ -1,1 +1,2 @@
-0x428650	cSecondaryManager::SetRaceData	99.24	98.22	w/son198 2026-12-16	G10 header count (renderer.h sMaterialColour -> typedef cRGBA, aitrack.h view struct removed); batch re-solve	full cmp.sh
+# address	old	mechanism	evidence
+0x4c3540	100*	G10 header count (renderer.h sMaterialColour -> typedef cRGBA)	real cRGBA type replaces cast view; 99.01 in full build against integration 05d8954a
