@@ -100,7 +100,7 @@ unk679e34.cpp	desc	n/a	free/static wrappers and contact code, no desc struct in 
 stealth.cpp	desc	done	cWeaponStealth(sInitLegoWeapon*) as PS2; (sInitSoundEffect*) sound-desc casts are the sound twin family, not this desc (open elsewhere)	op144
 pickup.cpp	desc	done	cLegoWeapon(sInitLegoWeapon*) as PS2 HIGH; sInitLegoWeapon (was descinit.h sWeaponDescInit) lives in pickup.h; DefaultWeaponInit / DefaultLegoWeaponInit typed sInitLegoWeapon	op144
 bloodhound.cpp	desc	done	cWeaponBloodhound(sInitLegoWeapon*) as PS2; DefaultLWBloodhoundInit sInitLegoWeapon; (sInitSoundEffect*) sound-desc casts are the sound twin family, not this desc (open elsewhere)	op144
-corkscrew.cpp	desc	done	cWeaponCorkScrew(sInitLegoWeapon*) as PS2; DefaultLWCorkScrewInit is an sInitWeaponSlizer (slizer-shaped extra copy on PS2 and PC; UNSURE); (sObjectDesc*) &MyInitSpinnerCO is the spinner desc (D5), not this one	op144
+corkscrew.cpp	desc	done	cWeaponCorkScrew(sInitLegoWeapon*) as PS2; DefaultLWCorkScrewInit is an sInitWeaponSlizer (slizer-shaped extra copy on PS2 and PC; UNSURE); spinner desc is sInitSpinner (PS2 cSpinner ctor), cast gone	son165
 icecrystal.cpp	desc	done	cWeaponIcespikes(sInitLegoWeapon*) as PS2; DefaultLWIcespikesInit sInitLegoWeapon	op144
 tornado.cpp	desc	done	cWeaponNemesis(sInitLegoWeapon*) as PS2; (sInitSoundEffect*) sound-desc casts are the sound twin family, not this desc (open elsewhere)	op144
 oilslick.cpp	desc	done	cWeaponOilslick(sInitLegoWeapon*) as PS2	op144
@@ -123,3 +123,5 @@ cinematicmanager.cpp	desc	n/a	no desc struct in file (passes a plain sInitCObjec
 cineslot.cpp	desc	n/a	no desc struct in file (card item 6)	son163
 controlconfig.cpp	enum	*7	binding-button index 2..8 mapping to label string ids in SetUpOptions; no action names attested (card item 3)	son164
 controlconfig.cpp	desc	n/a	cControllerConfig is not a factory object; sTextStringProps is a local text desc	son164
+corkscrew.cpp	raw	hit\.m_unk0x24 - 1\.2f	float arithmetic on the sContact distance member, not an offset	son165
+corkscrew.cpp	enum	m_trailFrame == 8	trail texture animation frame wrap (a count), not a state	son165

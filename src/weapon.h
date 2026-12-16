@@ -3,12 +3,6 @@
 
 #include "pickup.h"
 
-// Object at kart+0x1f8: a float at 0x22c.
-struct sWeaponKartExtra {
-	char m_unk0x00[0x22c];
-	float m_unk0x22c; // 0x22c
-};
-
 // The object that carries a weapon is the racer (aisupervisor.h cLegoRacer; pickup.h m_unk0x190).
 
 // Base class of the weapon objects (cWeaponSlizer, cWeaponStealth, cWeaponIcespikes ...): the pickup base

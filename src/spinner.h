@@ -5,17 +5,24 @@
 #include "maths.h"
 #include "objectfactory.h"
 
-// Description of a cSpinner (the type-specific part follows the common header of sObjectDesc).
-struct sSpinnerDesc {
-	cObjectControl m_flags;   // 0x00
-	String24 m_name;         // 0x04
-	String24 m_parentName;   // 0x1c
+// Description of a cSpinner (PS2 sInitSpinner). The corkscrew's is stored straight into a global (0x4835e0): the head is
+// copied from a temporary, the two vectors from inline-built temporaries, the floats as immediates.
+// SIZE 0x60
+struct sInitSpinner : public sInitCObject {
+	sInitSpinner(const sInitCObject& p_head, const Vector& p_axis, float p_speed, const Vector& p_direction,
+		float p_range, float p_moveSpeed, float p_start)
+		: sInitCObject(p_head), m_axis(p_axis), m_speed(p_speed), m_direction(p_direction), m_range(p_range),
+		  m_moveSpeed(p_moveSpeed), m_start(p_start)
+	{
+	}
+
 	Vector m_axis;           // 0x34 spin axis
 	float m_speed;          // 0x40 spin speed (revolutions per second at 60 frames per second?)
 	Vector m_direction;      // 0x44 direction of the back-and-forth movement
 	float m_range;          // 0x50 movement range (offsets are kept in 0 .. m_range)
 	float m_moveSpeed;      // 0x54 movement speed
 	float m_start;          // 0x58 starting offset
+	int m_unk0x5c;           // 0x5c (not set by the initialiser)
 };
 
 // Object that spins its parent about an axis and moves it back and forth, 0x90 bytes. The name is
@@ -24,14 +31,14 @@ struct sSpinnerDesc {
 class cSpinner : public cObject {
 public:
 	virtual void ShutDownObject(); // out of line (PS2)
-	cSpinner(sObjectDesc* p_desc);
+	cSpinner(sInitSpinner* p_desc);
 
 	void InitialiseObject();         // vtable+0x10
 	int UpdateObject(float p_dt); // VTable0x18: vtable+0x18: the per-frame update, returns 1
 
 	void CalculateRotationQuat();
 
-	sSpinnerDesc* FUN_inline_Desc() { return (sSpinnerDesc*) m_desc; }
+	sInitSpinner* FUN_inline_Desc() { return (sInitSpinner*) m_desc; }
 	cAtomPhysics* FUN_inline_Body() { return m_parent->m_pPhysicsObject; }
 
 	Vector m_axis;      // 0x58
@@ -50,7 +57,7 @@ public:
 	cRegisterSpinner() : cObjectFactory("cSpinner") {}
 
 	// FUNCTION: LEGORACERS2 0x4d7860
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSpinner((sObjectDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSpinner((sInitSpinner*) p_desc); }
 };
 
 extern cObjectFactory* g_unk0x54accc;

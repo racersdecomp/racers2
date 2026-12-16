@@ -15,8 +15,8 @@
 #define FRAME_TIME cAtomPhysics::PhysicsDeltaTime
 
 // FUNCTION: LEGORACERS2 0x4d73f0
-cSpinner::cSpinner(sObjectDesc* p_desc)
-	: cObject(tGeneralP4, p_desc, 0), m_axis(((sSpinnerDesc*) p_desc)->m_axis), m_speed(((sSpinnerDesc*) p_desc)->m_speed),
+cSpinner::cSpinner(sInitSpinner* p_desc)
+	: cObject(tGeneralP4, p_desc, 0), m_axis(p_desc->m_axis), m_speed(p_desc->m_speed),
 	  m_direction(1), m_offset(0), m_basePos(0, 0, 0)
 {
 }
@@ -96,7 +96,7 @@ int cSpinner::UpdateObject(float p_dt)
 				body->SetRot(rot);
 			}
 
-			sSpinnerDesc* desc = FUN_inline_Desc();
+			sInitSpinner* desc = FUN_inline_Desc();
 			int direction = m_direction;
 			if (direction) {
 				float step = direction * desc->m_moveSpeed * p_dt;

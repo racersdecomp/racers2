@@ -47,25 +47,4 @@ struct sInitSkeleton : public sInitGeneralMobile {
 
 // sInitLegoWeapon (the weapon / pickup description) lives in pickup.h, sInitWeaponSlizer in slizerdisk.h (op144, D3).
 
-// A cSpinner description (spinner.h sSpinnerDesc layout) stored straight into a global (0x4835e0): the head is
-// copied from a temporary, the two vectors from inline-built temporaries, the floats as immediates.
-// SIZE 0x60
-struct sSpinnerDescInit {
-	sSpinnerDescInit(const sInitCObject& p_head, const Vector& p_axis, float p_speed, const Vector& p_direction,
-		float p_range, float p_moveSpeed, float p_start)
-		: m_head(p_head), m_axis(p_axis), m_speed(p_speed), m_direction(p_direction), m_range(p_range),
-		  m_moveSpeed(p_moveSpeed), m_start(p_start)
-	{
-	}
-
-	sInitCObject m_head; // 0x00
-	Vector m_axis;             // 0x34
-	float m_speed;            // 0x40
-	Vector m_direction;        // 0x44
-	float m_range;            // 0x50
-	float m_moveSpeed;        // 0x54
-	float m_start;            // 0x58
-	int m_unk0x5c;            // 0x5c (not set by the initialiser)
-};
-
 #endif // DESCINIT_H
