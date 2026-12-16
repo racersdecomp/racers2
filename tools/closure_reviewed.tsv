@@ -133,3 +133,5 @@ model.cpp	enum	value [!=]= 0xf	4-bit "no coordinate set" sentinel, not a state (
 model.cpp	desc	n/a	no init/desc struct: cModel is read from a file; sModel*Record/Info are file records (card item 6)	son168
 hullgeom.cpp	desc	n/a	scShape is not a factory object (no init/desc struct) (card item 6)	op148
 event.cpp	desc	open	sEventDesc is one fitted struct for all event types (PS2: per-type sInit*Event : sInitScriptedEvent); note only	son170
+camerarig.cpp	enum	(p_slot|m_slot|m_toggle) == [01]	slot / toggle 0-1 flags, not states (card item 3)	son172
+camerarig.cpp	desc	open	note only: sRigCameraDesc is a fitted copy of sSplineSkeletonDesc, cast at the ctor call	son172

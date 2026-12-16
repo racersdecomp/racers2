@@ -8,6 +8,8 @@
 #include "splineskeleton.h"
 #include "objflags.h"
 #include "carbuilderwheel.h"
+#include "mobilebody.h"
+#include "anmcache.h"
 
 // The player is the AI object (cLegoNormalRacer, unk447190.h).
 
@@ -21,17 +23,18 @@
 // initialiser pairs of the globals below (compiler-generated, not annotated).
 
 // Sets the fade level: p_value counts up for slot 1 and down for the other slot.
-static inline void SetRigFade(cUnk0x4c55f0* p_display, float p_value, int p_slot)
+static inline void SetRigFade(cAnimMaster* p_display, float p_value, int p_slot)
 {
 	p_display->SetManualBlend(p_slot == 1 ? p_value : 1.0f - p_value);
 }
 
+// UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5331b8
-extern const float g_unk0x5331b8 = 0.4f;
+extern const float g_rigFadeTime = 0.4f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x572b30
-float g_rigFadeRate = 1.0f / g_unk0x5331b8;
+float g_rigFadeRate = 1.0f / g_rigFadeTime;
 
 // GLOBAL: LEGORACERS2 0x572b58
 float cScriptActor::m_Speed;
@@ -71,11 +74,11 @@ void cScriptActor::Initialise()
 	desc.m_unk0x6c = 0.0f;
 
 	cSplineSkeleton* camera = new cSplineSkeleton((sSplineSkeletonDesc*) &desc);
-	m_camera = (cUnk0x4d62b0*) camera;
+	m_camera = camera;
 	camera->InitialiseObject();
 	camera->GetControl().SetNoAutoDelete(1);
 	// Through a pointer to the field: the original reloads m_flags after this store (may-alias edge).
-	unsigned int* state = &((cUnk0x4d62b0*) camera)->m_unk0x9c;
+	unsigned int* state = &camera->m_unk0x9c;
 	*state &= ~2;
 	camera->GetControl().SetUpdateSleep(1);
 
@@ -113,9 +116,7 @@ void cScriptActor::Shutdown()
 
 	m_camera->ShutDownObject();
 
-	if (m_camera) {
-		m_camera->VTable0x00(1);
-	}
+	delete m_camera;
 
 	m_camera = 0;
 }
@@ -135,16 +136,16 @@ void cScriptActor::SetFaceTexturesRequired()
 // FUNCTION: LEGORACERS2 0x47c280
 void cScriptActor::StartScript()
 {
-	if (m_mode == 7 || m_mode == 8) {
+	if (m_mode == tActorSecondPlace || m_mode == tActorThirdPlace) {
 		SetupPodiumActor();
 	}
 
-	m_unk0x48 = 0;
+	m_animPending = 0;
 	m_slot = 0;
 	m_elapsed = 0.0f;
-	m_state = 10;
+	m_state = tExpressionNone;
 
-	cUnk0x4c55f0* display = m_owner->m_unk0x1e4;
+	cAnimMaster* display = m_owner->m_unk0x1e4;
 	display->m_mode = 1;
 	display->InitAnimIntoSlot(m_nameA.m_name, 0);
 	float rate0 = display->m_tracks[0]->m_speed;
@@ -154,7 +155,7 @@ void cScriptActor::StartScript()
 	float rate1 = display->m_tracks[1]->m_speed;
 	m_rate[1] = rate1;
 	m_scale[1] = 1.0f;
-	float duration = FUN_inline_TrackInfo(display->m_tracks[0])->m_unk0x144;
+	float duration = display->m_tracks[0]->m_entry->m_unk0x144;
 	m_duration = duration;
 	display->SetManualParameters(0, 1.0f, 0.0f, 0);
 	display->SetManualParameters(1, 1.0f, 1.0f, 0);
@@ -164,11 +165,7 @@ void cScriptActor::StartScript()
 	m_owner->HeadOverride(0);
 	m_following = 0;
 
-	unsigned int& flags = m_camera->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-
-	if (flags & 4) {
-		flags &= ~4;
-	}
+	m_camera->GetControl().SetUpdateSleep(0);
 }
 
 // FUNCTION: LEGORACERS2 0x47c370
@@ -176,35 +173,31 @@ void cScriptActor::EndScript()
 {
 	StopMotion();
 
-	cUnk0x4c55f0* display = m_owner->m_unk0x1e4;
+	cAnimMaster* display = m_owner->m_unk0x1e4;
 	display->InitAnimIntoSlot(m_nameA.m_name, 0);
 	display->InitAnimIntoSlot(m_nameA.m_name, 1);
 	display->SetManualSpeed(0, m_rate[0]);
 	display->SetManualSpeed(1, m_rate[1]);
 
-	unsigned int& flags = m_camera->m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
-
-	if ((flags & 4) != 4) {
-		flags |= 4;
-	}
+	m_camera->GetControl().SetUpdateSleep(1);
 }
 
 // FUNCTION: LEGORACERS2 0x47c3d0
 void cScriptActor::Update(float p_dt)
 {
-	cUnk0x4c55f0* display = m_owner->m_unk0x1e4;
+	cAnimMaster* display = m_owner->m_unk0x1e4;
 	m_owner->m_skeletonDisplayOff |= 0x4000;
 
 	m_elapsed = p_dt + m_elapsed;
 
-	if (m_elapsed < g_unk0x5331b8) {
+	if (m_elapsed < g_rigFadeTime) {
 		SetRigFade(display, g_rigFadeRate * m_elapsed, m_slot);
 	} else if (m_elapsed < m_duration) {
 		display->StopAnim(m_slot);
 
-		if (m_unk0x48) {
-			m_unk0x48 = 0;
-			SetNextAnim(m_nameB, m_unk0x40, m_unk0x44);
+		if (m_animPending) {
+			m_animPending = 0;
+			SetNextAnim(m_nameB, m_nextSpeed, m_nextDuration);
 		}
 	} else {
 		SetNextAnim(m_nameA, 1.0f, 3.4028235e38f);
@@ -213,17 +206,17 @@ void cScriptActor::Update(float p_dt)
 	display->SetManualSpeed(0, cScriptActor::m_Speed * m_scale[0]);
 	display->SetManualSpeed(1, cScriptActor::m_Speed * m_scale[1]);
 
-	if (m_state != 10) {
+	if (m_state != tExpressionNone) {
 		float st = p_dt + m_stateTime;
 		m_stateTime = st;
 
 		if (st < m_stateLength) {
-			if (m_state == 8) {
+			if (m_state == tExpressionTalk) {
 				if (st > m_nextTime) {
 					m_toggle = m_toggle == 0;
 					cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 					float r = rf->FUN_inline_Next01();
-					int v = r < 0.65f ? 1 : 6;
+					int v = r < 0.65f ? tExpressionHappy2 : tExpressionSurprised1;
 
 					m_nextExpression->PickExpression(m_toggle * v);
 
@@ -233,13 +226,13 @@ void cScriptActor::Update(float p_dt)
 						m_nextTime = cRandom::GetRandomWrapper()->m_float1.GetScaledRand(0.2f) + m_nextTime + 0.05f;
 					}
 				}
-			} else if (m_state == 9 && st > m_nextTime) {
+			} else if (m_state == tExpressionTalkSad && st > m_nextTime) {
 				m_toggle = m_toggle == 0;
 				cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 				int v = rf->FUN_inline_Next01() < 0.65f ? 1 : 4;
 
 				if (m_toggle) {
-					v = 2;
+					v = tExpressionSad1;
 				} else {
 					v += 2;
 				}
@@ -254,18 +247,18 @@ void cScriptActor::Update(float p_dt)
 				}
 			}
 		} else {
-			m_state = 10;
-			m_nextExpression->PickExpression(0);
+			m_state = tExpressionNone;
+			m_nextExpression->PickExpression(tExpressionHappy1);
 		}
 	}
 
 	if (m_following) {
-		Quaternion* rot = m_target->FUN_GetRot();
+		Quaternion* rot = m_target->GetRot();
 		Vector v = m_offset;
 		Matrix m;
 		m = *rot;
 		v *= m;
-		const Vector* pos = m_target->FUN_GetPos();
+		const Vector* pos = m_target->GetPos();
 		v += *pos;
 		m_owner->SetPos(v);
 		m_owner->SetRot(*rot);
@@ -275,20 +268,20 @@ void cScriptActor::Update(float p_dt)
 // FUNCTION: LEGORACERS2 0x47c780
 void cScriptActor::SetNextAnim(String24& p_name, float p_speed, float p_duration)
 {
-	if (m_elapsed < g_unk0x5331b8) {
+	if (m_elapsed < g_rigFadeTime) {
 		m_nameB = p_name;
-		m_unk0x40 = p_speed;
-		m_unk0x44 = p_duration;
-		m_unk0x48 = 1;
+		m_nextSpeed = p_speed;
+		m_nextDuration = p_duration;
+		m_animPending = 1;
 		return;
 	}
 
-	cUnk0x4c55f0* display = m_owner->m_unk0x1e4;
+	cAnimMaster* display = m_owner->m_unk0x1e4;
 	display->InitAnimIntoSlot(p_name.m_name, m_slot);
 	display->SetManualBlend(m_slot == 1 ? 1.0f : 0.0f);
 
 	if (p_duration == 0.0f) {
-		m_duration = FUN_inline_TrackInfo(display->m_tracks[m_slot])->m_unk0x144 / p_speed - g_unk0x5331b8;
+		m_duration = display->m_tracks[m_slot]->m_entry->m_unk0x144 / p_speed - g_rigFadeTime;
 	} else {
 		m_duration = p_duration;
 	}
@@ -307,10 +300,10 @@ void cScriptActor::SetNextExpression(int p_state, float p_length)
 	m_stateTime = 0.0f;
 	m_nextExpression = ((cLegoSkeleton*) m_owner)->m_unk0x39c;
 
-	if (p_state == 8 || p_state == 9) {
+	if (p_state == tExpressionTalk || p_state == tExpressionTalkSad) {
 		m_toggle = 0;
 		m_nextTime = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f + 0.1f;
-		m_nextExpression->PickExpression(0);
+		m_nextExpression->PickExpression(tExpressionHappy1);
 		return;
 	}
 
@@ -354,9 +347,9 @@ void cScriptActor::SetOrientation(const Quaternion& p_rot)
 }
 
 // FUNCTION: LEGORACERS2 0x47c9c0
-void cScriptActor::LinkToMobile(const cCamTarget* p_target, const Vector& p_offset)
+void cScriptActor::LinkToMobile(const cMobilePhysics* p_target, const Vector& p_offset)
 {
-	m_target = (cCamTarget*) p_target;
+	m_target = p_target;
 	m_offset = p_offset;
 	m_following = 1;
 	StopMotion();
@@ -365,8 +358,8 @@ void cScriptActor::LinkToMobile(const cCamTarget* p_target, const Vector& p_offs
 // FUNCTION: LEGORACERS2 0x47ca00
 void cScriptActor::SetupPodiumActor()
 {
-	sCamParams* params = gpRaceData;
-	int want = (m_mode != 7) + 2;
+	sRaceData* params = gpRaceData;
+	int want = (m_mode != tActorSecondPlace) + 2;
 	int count = params->m_numberOfRacers;
 
 	for (int i = 0; i < count; i++) {
