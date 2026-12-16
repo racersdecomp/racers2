@@ -142,7 +142,7 @@ class cSteamPoint : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cSteamPoint(sObjectDesc* p_desc);
+	cSteamPoint(sInitCObject* p_desc);
 
 	void InitialiseObject();           // slot 4 (0x4d02e0)
 	int UpdateObject(float p_time);  // VTable0x18: slot 6 (0x4d0480): update

@@ -9,22 +9,12 @@
 // Unit 0x4bcd90 - 0x4bd088: cGeneralMobile, its factory, the slot 0x30 function of a subclass
 // (cGeneralMobileFadable) and the static object gTheReplayChecker.
 
-// cAtomPhysics (stubs.h) with slot 0x14 typed: it returns the position (0x403940 in cAtomPhysics's own
-// vtable: return &m_pos). Fold into cAtomPhysics when merging.
-class cUnk0x54Pos {
-public:
-	virtual int IsMobile(int);
-	virtual void GetPhysicsGroup();
-	virtual void CanBePutToSleep();
-	virtual void GetSurfacePropsAtPos();
-	virtual void CollisionEffectCallBack();
-	virtual Vector* GetPos(); // position
-};
-
+// cAtomPhysics slot 0x14 returns the position (0x403940: return &m_pos); the placeholder class that
+// used to stand in for it is folded into cAtomPhysics (atomphysics.h).
 // Taking a reference (not a pointer) keeps the derived-to-base conversion free of a null check.
 inline Vector* FUN_inline_GetPos(cAtomPhysics& p_body)
 {
-	return ((cUnk0x54Pos&) p_body).GetPos();
+	return p_body.GetPos();
 }
 
 // The physical part of a cGeneralMobile, at +0x58: cMobilePhysics (mobilebody.h).

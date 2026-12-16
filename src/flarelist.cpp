@@ -69,7 +69,7 @@ void cEffectFlares::Render()
 				}
 
 				Vector screen;
-				cRenderer::Instance()->TransformAndProject(&node->GetPosition(), (float*) &screen);
+				cRenderer::Instance()->TransformAndProject(&node->GetPosition(), &screen.m_x);
 				float angle = (screen.m_x + screen.m_y) * g_pi * 0.5f;
 				node->m_angle = FloatToInt(angle * (256.0f / (g_pi * 2.0f))) & 0xff;
 				cRenderer* view = cRenderer::Instance();
@@ -132,8 +132,8 @@ int cEffectFlares::StartFlare(sFlareDesc& p_desc)
 		LoadFlareTexture((FlareEnum) p_desc.m_texture, 1);
 	}
 
-	node->FUN_0048b0c0(*(cBGRA*) &p_desc.m_color);
-	entry->m_color = p_desc.m_color.m_value;
+	node->FUN_0048b0c0(p_desc.m_color);
+	entry->m_color = p_desc.m_color;
 	node->m_transparency = tAdditiveColour;
 	node->FUN_inline_SetSize(p_desc.m_size, p_desc.m_size); // orig: fld size; fld size; fstp 0x38; fstp 0x3c
 	node->m_maxSize = 1.0f;
@@ -170,7 +170,7 @@ void cEffectFlares::StopFlare(int p_handle)
 // FUNCTION: LEGORACERS2 0x4773a0
 void cEffectFlares::SetBrightness(int p_handle, float p_alpha)
 {
-	cBGRA color = *(cBGRA*) &m_entries[p_handle].m_color;
+	cBGRA color = m_entries[p_handle].m_color;
 	color.FUN_inline_Scale(FUN_inline_ClampByte(FloatToInt(p_alpha * 255.0f)));
 	m_entries[p_handle].m_node->m_colour = color;
 }

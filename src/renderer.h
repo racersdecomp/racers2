@@ -9,6 +9,7 @@
 #include "vertexbuffer.h"
 #include "primitivebuffer.h"
 #include "textureblend.h"
+#include "rgba.h"
 #include "bgra.h" // cBGRA (SetBGRA, ConvertHSVToBGR)
 #include "viewport.h" // cRect (CreateViewport / SetViewport)
 
@@ -115,13 +116,8 @@ inline void cPrimitiveBuffer::FUN_inline_AddIndices(const unsigned short* p_src,
 struct cMaterial;
 typedef void (*tMaterialCallback)(cMaterial* p_material, int p_mode);
 
-// Four colour bytes (passed by value inside sMaterialParams).
-struct sMaterialColour {
-	unsigned char m_r;
-	unsigned char m_g;
-	unsigned char m_b;
-	unsigned char m_a;
-};
+// Four colour bytes (passed by value inside sMaterialParams): cRGBA.
+typedef cRGBA sMaterialColour;
 
 // Compact material description, passed by value (0x1c bytes) to sMaterialInfo::Convert
 // (call sites 0x4be050, 0x4ec2c0, 0x4f82c0, 0x4a8140).
@@ -486,15 +482,6 @@ inline float FUN_inline_Abs(float p_value)
 // The flag word of a mesh (low byte: flags, bit 8: hidden while the model's centre is outside the frustum). It
 // clears itself: the original orders this store against the mesh constructor's other stores, which is what a
 // member object's constructor gives (vc6_scheduling.md 7.5).
-struct sModelMeshFlags {
-	sModelMeshFlags() : m_word(0) {}
-
-	short m_word;
-};
-
-// The flag word bit by bit: per-draw render-state overrides (PS2 DWARF sRenderEffects, the type of PS2
-// cRenderGroup::Effects: 2-byte bitfield struct, same bit order). sModelMeshFlags above is the same word.
-// SIZE 0x2
 struct sRenderEffects {
 	unsigned short m_zBiased : 1;       // bit 0
 	unsigned short m_wireframe : 1;     // bit 1
@@ -508,6 +495,19 @@ struct sRenderEffects {
 	unsigned short m_vertexColour : 1;  // bit 9
 	unsigned short m_spare : 6;
 };
+
+struct sModelMeshFlags {
+	sModelMeshFlags() : m_word(0) {}
+
+	union {
+		short m_word;
+		sRenderEffects m_effects; // the same word bit by bit
+	};
+};
+
+// The flag word bit by bit: per-draw render-state overrides (PS2 DWARF sRenderEffects, the type of PS2
+// cRenderGroup::Effects: 2-byte bitfield struct, same bit order). sModelMeshFlags below holds the same word.
+// SIZE 0x2
 
 // SIZE 0x3c
 struct cRenderGroup {
@@ -534,11 +534,11 @@ struct cRenderGroup {
 	// no PS2 symbol, inlined everywhere). UNSURE-NAME.
 	int OpenIndices(int p_count, int p_flag) { return FUN_inline_GetIndices()->Open(0, p_count, p_flag); }
 	// The PS2 Effects NoClipping bit of the flag word (op63: was model.cpp's file-local SetMeshHidden). UNSURE-NAME.
-	void SetNoClipping(int p_value) { ((sRenderEffects*) &m_flags)->m_noClipping = p_value; }
+	void SetNoClipping(int p_value) { m_flags.m_effects.m_noClipping = p_value; }
 	cTextureBlends* FUN_inline_GetLayers() { return &m_layers; }         // pickupmanager.cpp
 	void FUN_inline_SetFlag(int p_flag) { m_flags.m_word |= p_flag; }
 	// The flag word as the PS2 Effects bits, by value (the renderer's draw re-reads the whole word at each test).
-	sRenderEffects GetEffects() const { return *(const sRenderEffects*) &m_flags; }
+	sRenderEffects GetEffects() const { return m_flags.m_effects; }
 	unsigned short FUN_inline_GetNumVertices() const { return m_numVertices; }
 	// Number of indices that draw m_numFaces primitives of the given type (PS2 cRenderGroup::GetNumIndices,
 	// Rendering.cpp; no default: platform-specific primitives are not counted).

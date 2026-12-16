@@ -11,33 +11,25 @@ struct sFlareDesc {
 	sFlareDesc()
 	{
 		m_attach = 0;
-		m_color.m_value = 0xffffffff;
+		m_color = cBGRA(0xffffffffu);
 		m_size = 0.5f;
 		m_texture = 0;
 	}
 
 	Vector m_pos;            // 0x00 position, or offset from m_attach
 	cObject* m_attach;      // 0x0c object the flare follows (0: fixed position)
-	union {
-		struct {
-			unsigned char m_b; // 0x10
-			unsigned char m_g; // 0x11
-			unsigned char m_r; // 0x12
-			unsigned char m_a; // 0x13
-		} m_bytes;
-		unsigned int m_value;
-	} m_color;              // 0x10
+	cBGRA m_color;          // 0x10
 	float m_size;           // 0x14
 	int m_texture;          // 0x18 index into cEffectFlares::m_textures
 };
 
-// One flare.
+// One flare. PS2 sFlareContainer (DWARF: pFlare, pParent, Position, Colour cBGRA).
 // SIZE 0x18
 struct sFlareEntry {
 	cParticle* m_node; // 0x00
 	cObject* m_attach;        // 0x04
 	Vector m_offset;           // 0x08
-	unsigned int m_color;     // 0x14
+	cBGRA m_color;     // 0x14
 };
 
 // Placement of a model instance (cObject::m_unk0x48) as the flares read it.

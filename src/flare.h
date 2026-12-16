@@ -56,10 +56,10 @@ public:
 			sFlareParams* params = (sFlareParams*) &desc->m_placement.m_rot;
 			flare.m_pos = desc->m_placement.m_pos;
 			flare.m_size = params->m_size;
-			flare.m_color.m_bytes.m_r = params->m_r;
-			flare.m_color.m_bytes.m_g = params->m_g;
-			flare.m_color.m_bytes.m_b = params->m_b;
-			flare.m_color.m_bytes.m_a = params->m_a;
+			flare.m_color.m_red = params->m_r;
+			flare.m_color.m_green = params->m_g;
+			flare.m_color.m_blue = params->m_b;
+			flare.m_color.m_alpha = params->m_a;
 			flare.m_texture = params->m_unk0x48;
 			cEffectFlares* list = gTheGameManager.m_pEffectsManager->m_pFXFlares;
 			m_handle = list->StartFlare(flare);
@@ -108,10 +108,10 @@ public:
 			sFlareCircleParams* params = (sFlareCircleParams*) &desc->m_placement.m_rot;
 			sFlareDesc flare;
 			flare.m_size = params->m_size;
-			flare.m_color.m_bytes.m_r = params->m_r;
-			flare.m_color.m_bytes.m_g = params->m_g;
-			flare.m_color.m_bytes.m_b = params->m_b;
-			flare.m_color.m_bytes.m_a = params->m_a;
+			flare.m_color.m_red = params->m_r;
+			flare.m_color.m_green = params->m_g;
+			flare.m_color.m_blue = params->m_b;
+			flare.m_color.m_alpha = params->m_a;
 			flare.m_texture = params->m_unk0x50;
 
 			int count = params->m_count;

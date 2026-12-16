@@ -49,9 +49,9 @@ void cThrusterMobile::InitialiseObject()
 		desc.m_unk0x74 = 1.0f;
 		desc.m_unk0x70 = 0.5f;
 		desc.m_rot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
-		m_steamPoint01 = new cSteamPoint((sObjectDesc*) &desc);
+		m_steamPoint01 = new cSteamPoint(&desc);
 		m_steamPoint01->InitialiseObject();
-		m_steamPoint02 = new cSteamPoint((sObjectDesc*) &desc);
+		m_steamPoint02 = new cSteamPoint(&desc);
 		m_steamPoint02->InitialiseObject();
 	}
 
@@ -62,13 +62,13 @@ void cThrusterMobile::InitialiseObject()
 		sFlareDesc flare;
 		// UNSURE-REF: reference local reproduces original order; author intent unverified
 		cRGBA& thruster = m_flareColour;
-		flare.m_color.m_value = 0xffffffff;
+		flare.m_color = cBGRA(0xffffffffu);
 		flare.m_texture = 0;
 		flare.m_attach = this;
-		flare.m_color.m_bytes.m_r = thruster.m_r;
-		flare.m_color.m_bytes.m_g = thruster.m_g;
-		flare.m_color.m_bytes.m_b = thruster.m_b;
-		flare.m_color.m_bytes.m_a = thruster.m_a;
+		flare.m_color.m_red = thruster.m_r;
+		flare.m_color.m_green = thruster.m_g;
+		flare.m_color.m_blue = thruster.m_b;
+		flare.m_color.m_alpha = thruster.m_a;
 		flare.m_size = 1.25f;
 		Vector pos;
 		GetEffectPosition(pos, "THRUSTERPOS01");
@@ -81,10 +81,10 @@ void cThrusterMobile::InitialiseObject()
 		m_steamPoint02->AttachToObject(this, pos);
 		if (GetEffectPosition(pos, "FLAREPOS01")) {
 			flare.m_pos = pos;
-			flare.m_color.m_bytes.m_r = m_engineFlareColour.m_r;
-			flare.m_color.m_bytes.m_g = m_engineFlareColour.m_g;
-			flare.m_color.m_bytes.m_b = m_engineFlareColour.m_b;
-			flare.m_color.m_bytes.m_a = m_engineFlareColour.m_a;
+			flare.m_color.m_red = m_engineFlareColour.m_r;
+			flare.m_color.m_green = m_engineFlareColour.m_g;
+			flare.m_color.m_blue = m_engineFlareColour.m_b;
+			flare.m_color.m_alpha = m_engineFlareColour.m_a;
 			flare.m_size = 6.0f;
 			flare.m_texture = m_engineFlareTexture;
 			gTheGameManager.m_pEffectsManager->m_pFXFlares->StartFlare(flare);

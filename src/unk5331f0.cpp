@@ -21,7 +21,7 @@ const char* g_unk0x548624 = "game data\\common\\textures\\speech bubble.ifl";
 sInitCObject g_triggerManagerInit = sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 
 // GLOBAL: LEGORACERS2 0x572bf0
-sSoundDescInline FF_SOUND_INIT = sSoundDescInline("FFSND", g_unk0x548620, "noname");
+sInitSoundEffect FF_SOUND_INIT = sInitSoundEffect("FFSND", g_unk0x548620, "noname");
 
 // GLOBAL: LEGORACERS2 0x572d08
 cTriggerManager* cTriggerManager::m_pInstance;
@@ -88,7 +88,7 @@ void cTriggerManager::InitialiseObject()
 		cSoundInterface* sound = (cSoundInterface*) cSoundInterface::GetSoundSystem(1);
 		FF_SOUND_INIT.m_unk0xd8 = 0;
 		FF_SOUND_INIT.m_unk0xf0 = 1;
-		sound->SfxAddSound((sInitSoundEffect*) &FF_SOUND_INIT, this, 0);
+		sound->SfxAddSound(&FF_SOUND_INIT, this, 0);
 		m_voice = sound->SfxGetSound(this, &String24("FFSND"));
 		m_voice->SetVol(0.25f, 0.25f);
 
@@ -144,7 +144,7 @@ int cTriggerManager::UpdateObject(float p_dt)
 			sVec2 pos;
 			pos.m_x = 0.0f;
 			*(int*) &pos.m_y = *(int*) &t;
-			(*sprite)->SetPosition(*((sVec2*) &pos));
+			(*sprite)->SetPosition(pos);
 			t += 0.33333334f;
 			if (t > 1.0f) {
 				t -= 1.0f;
