@@ -160,3 +160,4 @@ car.cpp	desc	done	sCarDesc -> PS2 sInitCar (cCar::cCar(sInitCar*)); sInitCarFloa
 oggutil.cpp	inherent	\(unsigned short\*\) pdw\)\[[01]\]	WAV chunk header words read from the DWORD chunk walk (same walk as the son133 entry; op157 sample)	op157
 gamemgr.cpp	raw	\(DWORD\*\) &p_set	INHERENT: RegQueryValueExA DWORD out parameter on the reused argument slot (SDK signature)	son190
 pickupmanager.cpp	raw	cGeneralMobile& mobile = \*\(cGeneralMobile\*\) p_object	INHERENT: RenderDirectly(void*) callback parameter downcast to the object it is given	son190
+carai.cpp	enum	m_tick (==|!=) (9|17|25)	m_tick is the 0..24 frame counter that spreads the AI work over 25 updates; 1/9/17/25 are schedule slots, not states	op158

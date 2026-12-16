@@ -73,20 +73,21 @@ public:
 	void MrHatesHatesYouAll();
 
 	int m_unk0x2a8;                  // 0x2a8
-	char m_unk0x2ac[4];              // 0x2ac
+	int m_unk0x2ac;                  // 0x2ac 1: the car is slow (FindNextPoint / GetAverageCurve argument)
 	int m_unk0x2b0;                  // 0x2b0
-	char m_unk0x2b4[0x2bc - 0x2b4];  // 0x2b4
+	int m_unk0x2b4;                  // 0x2b4
+	int m_unk0x2b8;                  // 0x2b8
 	int m_unk0x2bc;                  // 0x2bc
 	float m_unk0x2c0;                // 0x2c0
 	float m_unk0x2c4;                // 0x2c4
 	int m_unk0x2c8;                  // 0x2c8
 	float m_unk0x2cc;                // 0x2cc
 	float m_unk0x2d0; float m_unk0x2d4;
-	int m_unk0x2d8;                  // 0x2d8
-	char m_unk0x2dc[4];              // 0x2dc
+	float m_unk0x2d8;                // 0x2d8 timer
+	int m_unk0x2dc;                  // 0x2dc
 	float m_unk0x2e0;                // 0x2e0
 	float m_unk0x2e4;                // 0x2e4
-	char m_unk0x2e8[4];              // 0x2e8
+	float m_unk0x2e8;                // 0x2e8 timer
 	Vector m_unk0x2ec;                // 0x2ec
 	Vector m_unk0x2f8;                // 0x2f8
 	int m_unk0x304;                  // 0x304
@@ -95,9 +96,10 @@ public:
 	float m_unk0x310;                // 0x310
 	float m_unk0x314;                // 0x314
 	int m_unk0x318;                  // 0x318
-	int m_unk0x31c;                  // 0x31c
+	float m_unk0x31c;                // 0x31c timer, compared against m_unk0x320
 	float m_unk0x320;                // 0x320
-	char m_unk0x324[0x32c - 0x324];  // 0x324
+	int m_unk0x324;                  // 0x324 1 when the racer's type (cLegoRacer +0x64) is 5
+	cGeneralMobile* m_unk0x328;      // 0x328 the car being targeted (FindNextPoint's last argument)
 
 	static int RefCount; // 0x56f818
 	void DumpAIStateToDebug(); // PS2 (no PC body; return type assumed)
