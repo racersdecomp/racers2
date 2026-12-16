@@ -247,6 +247,11 @@ enum eSecLoadSaveState {
 struct sInitSecondaryManager : public sInitCObject {
 	sInitSecondaryManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };
+// Values of sInitRacerData::m_controlType (UNSURE-NAME: invented; named from behaviour in ChooseCars / SetRaceData:
+// human player, computer racer, copy of another racer's car = time-attack ghost). Kept here: in gamemanager.h the three
+// enumerators shift the G10 count of every unit that includes it (measured).
+enum eRacerControl { tRacerControlHuman = 1, tRacerControlComputer = 2, tRacerControlCopy = 4 };
+
 
 // VTABLE: LEGORACERS2 0x5304e0
 class cSecondaryManager : public cObject {
@@ -371,11 +376,11 @@ public:
 	void* m_pLanguageStrings[9];      // 0x4d4
 	const wchar_t* GetButtonString(const sLegoControllerMappings& p_mappings, int p_button); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
 public: // PS2-DECL block: PS2 method names; void placeholder where marked PS2-DECL: (UNSURE-SIG)
-	void CopyDataToSaveToBuffer(); // PS2-DECL: cSecondaryManager::CopyDataToSaveToBuffer()
-	void CopyLoadedDataFromBuffer(); // PS2-DECL: cSecondaryManager::CopyLoadedDataFromBuffer()
-	int GetNumberOfRacersForANormalRace(); // PS2-DECL (returns constant 6 in PS2; const/static unverified): cSecondaryManager::GetNumberOfRacersForANormalRace()
-	void SaveGame(); // PS2-DECL: cSecondaryManager::SaveGame()
-	void BeginLoadGame(); // PS2-DECL: cSecondaryManager::BeginLoadGame()
+	void CopyDataToSaveToBuffer(); // PS2-DECL: cSecondaryManager::CopyDataToSaveToBuffer(); PC does the same job in FUN_00428540 (no separate PC body; return type not in the MW mangling, void kept - UNVERIFIED)
+	void CopyLoadedDataFromBuffer(); // PS2-DECL: cSecondaryManager::CopyLoadedDataFromBuffer(); PC counterpart is FUN_004285a0 (returns int on PC: the load validity check; this PS2 declaration has no PC body)
+	int GetNumberOfRacersForANormalRace(); // PS2-DECL: cSecondaryManager::GetNumberOfRacersForANormalRace(); PC counterpart is FUN_00428bf0 (int, 4/6/8 by detail level and /cars); no PC body under this name
+	void SaveGame(); // PS2-DECL: cSecondaryManager::SaveGame(): absent from PC function list (PS2 only; no PC body, return type unknown)
+	void BeginLoadGame(); // PS2-DECL: cSecondaryManager::BeginLoadGame(): PS2 maps it to 0x427470 (a stub-sized empty PC function, no named PC body)
 };
 
 // cCarDisplay's default constructor takes the unique-brick table at 0x74 of this object.
