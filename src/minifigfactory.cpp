@@ -7,8 +7,9 @@
 // Static initialisers: 0x43c3a0/0x43c3b0 (2 pi, maths.h), 0x43c3c0/0x43c3d0, 0x43c3e0/0x43c3f0,
 // 0x43c410/0x43c420 (gamestatics.h), 0x43c440/0x43c450 (fig_init), 0x43c580/0x43c590 (factory).
 
-// Parameters of a cLegoMiniFig in its object description (overlaying sPlacementDesc).
-struct sMiniFigParams {
+// The object description of a cLegoMiniFig as the factory receives it: the object head, then these in place of the
+// placement. UNSURE-NAME
+struct sMiniFigParams : public sInitCObject {
 	int m_character; // 0x34 index into g_unk0x541f10
 	Vector m_unk0x38; // 0x38
 	Quaternion m_unk0x44; // 0x44
@@ -81,7 +82,7 @@ cObject* cRegisterMiniFig::MakeGameObj(int p_unused, void* p_desc)
 {
 	int result;
 	cBodypartManager* db = gTheGameManager.m_pBodypartManager;
-	char* name = g_unk0x541f10[((sMiniFigParams*) &((sObjectDesc*) p_desc)->m_placement)->m_character];
+	char* name = g_unk0x541f10[((sMiniFigParams*) p_desc)->m_character];
 
 	unsigned char layer = ((sObjectDesc*) p_desc)->m_flags.LayerNumber;
 	fig_init.m_flags.LayerNumber = layer;
@@ -98,7 +99,7 @@ cObject* cRegisterMiniFig::MakeGameObj(int p_unused, void* p_desc)
 	}
 
 	cLegoMiniFig* fig = new cLegoMiniFig(fig_init);
-	sMiniFigParams* params = (sMiniFigParams*) &((sObjectDesc*) p_desc)->m_placement;
+	sMiniFigParams* params = (sMiniFigParams*) p_desc;
 	(Vector&) fig->m_unk0xbc = params->m_unk0x38;
 	(Quaternion&) fig->m_unk0xc8 = params->m_unk0x44;
 	return fig;

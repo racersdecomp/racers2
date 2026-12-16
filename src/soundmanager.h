@@ -143,7 +143,7 @@ public:
 	unsigned int m_flags;        // 0xb8
 	cSoundSample* m_sample;      // 0xbc
 	LPDIRECTSOUNDBUFFER m_buffer; // 0xc0
-	int m_unk0xc4;               // 0xc4
+	IDirectSound3DBuffer* m_unk0xc4; // 0xc4 the voice's 3D buffer (QueryInterface result, released as IUnknown)
 	int m_unk0xc8;               // 0xc8
 	int m_frequency;             // 0xcc
 	cSoundVoice* m_next;         // 0xd0

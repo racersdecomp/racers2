@@ -49,9 +49,9 @@ void cThrusterMobile::InitialiseObject()
 		desc.m_unk0x74 = 1.0f;
 		desc.m_unk0x70 = 0.5f;
 		desc.m_rot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
-		m_steamPoint01 = new cSteamPoint((sObjectDesc*) &desc);
+		m_steamPoint01 = new cSteamPoint(&desc);
 		m_steamPoint01->InitialiseObject();
-		m_steamPoint02 = new cSteamPoint((sObjectDesc*) &desc);
+		m_steamPoint02 = new cSteamPoint(&desc);
 		m_steamPoint02->InitialiseObject();
 	}
 

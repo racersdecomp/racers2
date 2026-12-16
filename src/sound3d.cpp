@@ -425,7 +425,7 @@ void cSound3D::Update(cSoundInstance* p_sound)
 void cSound3D::FUN_004f02f0(cSoundInstance* p_voice)
 {
 	if (p_voice->m_owner) {
-		IDirectSound3DBuffer** buf3d = (IDirectSound3DBuffer**) &p_voice->m_unk0xc4;
+		IDirectSound3DBuffer** buf3d = &p_voice->m_unk0xc4;
 
 		if (!p_voice->m_buffer->QueryInterface(g_iidSound3DBuffer, (void**) buf3d)) {
 			if ((p_voice->m_minDistance > p_voice->m_unk0x88) || (p_voice->m_unk0x88 < 0.0f) || (p_voice->m_minDistance < 0.0f)) {
@@ -449,7 +449,7 @@ void cSound3D::VTable0x1c()
 	}
 
 	if (s_soundManager->FUN_004b0f90()) {
-		cObject** object = (cObject**) &s_soundManager->m_unk0x249fc[0].m_unk0x24;
+		cObject** object = &s_soundManager->m_unk0x249fc[0].m_unk0x24;
 		Vector front;
 		Vector top;
 		Vector side;
