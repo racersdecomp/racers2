@@ -58,7 +58,7 @@ void cWheel::InitialiseObject()
 void cWheel::YouveBeenLinked()
 {
 	m_unk0x1f4 = m_parent;
-	m_unk0x268 = *(Vector*) &m_offsetPos;
+	m_unk0x268 = m_offsetPos;
 }
 
 // FUNCTION: LEGORACERS2 0x4cca40
@@ -312,7 +312,7 @@ void cWheel::GetWheelDirection(Quaternion& p_out, int p_relative)
 		axis.m_y = sinf(angle);
 		axis.m_z = 0.0f;
 		Quaternion q;
-		*(Vector*) &q = axis;
+		q.Vector::operator=(axis);
 		q.m_w = cosf(angle);
 		p_out = q;
 		return;
@@ -325,7 +325,7 @@ void cWheel::GetWheelDirection(Quaternion& p_out, int p_relative)
 	axis.Set(m->m_m[0][1], m->m_m[1][1], m->m_m[2][1]);
 	axis *= s;
 	Quaternion q;
-	*(Vector*) &q = axis;
+	q.Vector::operator=(axis);
 	q.m_w = cosf(angle);
 	p_out = q;
 }
@@ -386,7 +386,7 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 	// Rolling rotation about the wheel's local x axis (the axle): (sin, 0, 0, cos).
 	v.Set(sinf(angle * 0.5f), 0.0f, 0.0f);
 	Quaternion spinQuat;
-	*(Vector*) &spinQuat = v;
+	spinQuat.Vector::operator=(v);
 	spinQuat.m_w = cosf(angle * 0.5f);
 
 	Quaternion q;
