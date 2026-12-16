@@ -19,6 +19,7 @@
 #include "gameflow.h"
 #include "menutype.h"
 #include "gamemanager.h"
+#include "cheatinput.h"
 
 // 0x4108b0 (jmp thunk) / 0x4108c0: dynamic initialiser of this unit's copy of DOUBLE_PI, from
 // maths.h. Not annotated. The other jmp thunk + initialiser pairs below (0x4108d0/0x4108e0,
@@ -54,11 +55,11 @@ void cStoryManager::SetDefaultValues()
 		SetPlayerName(gpGameData->m_playerName[i], i);
 	}
 	for (i = 0; i < m_numPlayers; i++) {
-		sSaveVec4 colour; // by-value temporary per iteration: gives the original's three zero registers (V1)
-		colour.m_x = 0;
-		colour.m_y = 0;
-		colour.m_z = 0;
-		colour.m_w = 0;
+		sCharacterInfo colour; // by-value temporary per iteration: gives the original's three zero registers (V1)
+		colour.m_headID = 0;
+		colour.m_faceID = 0;
+		colour.m_torsoID = 0;
+		colour.m_legsID = 0;
 		m_colours[i] = colour;
 	}
 	for (i = 0; i < m_numPlayers; i++) {
@@ -69,7 +70,7 @@ void cStoryManager::SetDefaultValues()
 	}
 	m_unk0x1de0 = 0;
 	m_unk0x1de4 = -1;
-	m_unk0x1de8 = 1;
+	m_unk0x1de8 = tStoryFinishNewWorld;
 	m_unk0x1dec = 10;
 	m_unk0x1df0 = 8;
 	m_unlocks.Reset();
@@ -83,11 +84,11 @@ void cStoryManager::SetDefaultValues()
 // FUNCTION: LEGORACERS2 0x410b60
 void cStoryManager::SetPlayerName(const sSaveName& p_name, int p_index)
 {
-	*(sSaveName*) &m_names[p_index] = p_name;
+	m_names[p_index] = p_name;
 }
 
 // FUNCTION: LEGORACERS2 0x410b80
-void cStoryManager::FUN_00410b80(const sSaveVec4* p_colour, int p_value, int p_index)
+void cStoryManager::FUN_00410b80(const sCharacterInfo* p_colour, int p_value, int p_index)
 {
 	m_colours[p_index] = *p_colour;
 	m_values[p_index] = p_value;
@@ -106,7 +107,7 @@ sSaveRecord* cStoryManager::GetCarCreationData(int p_world, int p_race)
 }
 
 // FUNCTION: LEGORACERS2 0x410c10
-sSaveVec4* cStoryManager::GetCharacter(int p_index, int& p_value)
+sCharacterInfo* cStoryManager::GetCharacter(int p_index, int& p_value)
 {
 	p_value = m_values[p_index];
 	return &m_colours[p_index];
@@ -218,14 +219,14 @@ int cCarUpgradeAwards::FUN_00410de0(int p_id)
 {
 	int result = -1;
 	switch (p_id) {
-	case 1:
-		result = 0;
+	case tWorldArctic:
+		result = tCarUpgradeWheels;
 		break;
-	case 2:
-		result = 2;
+	case tWorldDino:
+		result = tCarUpgradeEngine;
 		break;
-	case 3:
-		result = 1;
+	case tWorldMars:
+		result = tCarUpgradeShield;
 		break;
 	}
 	return result;
@@ -434,7 +435,7 @@ int cStoryManager::FUN_004112b0(cBonusVortex* p_obj)
 			found = 1;
 		}
 		int flag;
-		if (gTheGameManager.m_pFoyerManager->m_state == 9) {
+		if (gTheGameManager.m_pFoyerManager->m_state == tFoyerStateNone) {
 			flag = gTheGameManager.m_pFoyerManager->m_unk0xe8;
 		} else {
 			flag = gTheGameManager.m_pFoyerManager->m_unk0xe4;
@@ -561,17 +562,17 @@ void cStoryManager::ResetStoryData()
 // FUNCTION: LEGORACERS2 0x411690
 void cStoryManager::StartLoadedAdventure()
 {
-	*(sSaveData*) this = (sSaveData&) m_backup;
+	*(sSaveData*) this = m_backup;
 	for (int i = 0; i < m_numPlayers; i++) {
 		gpGameData->SetPlayerName(m_names[i], i);
 	}
 	gpRaceData->m_worldID = m_unk0x1de0;
 	gpRaceData->m_raceType = tRaceTypeFoyer;
-	m_unk0x1de8 = 0;
+	m_unk0x1de8 = tStoryFinishLoadedGame;
 }
 
 // FUNCTION: LEGORACERS2 0x411700
-int cStoryManager::NewStoryWorldAvailable(const sSaveData* p_data)
+int cStoryManager::SetLoadedStoryData(sSaveData* p_data)
 {
 	if (p_data->m_valid == 0) {
 		return 1;
@@ -579,14 +580,14 @@ int cStoryManager::NewStoryWorldAvailable(const sSaveData* p_data)
 	if (p_data->m_magic != 0xb00bface) {
 		return 0;
 	}
-	(sSaveData&) m_backup = *p_data;
+	m_backup = *p_data;
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x411740
-void cStoryManager::FUN_00411740()
+void cStoryManager::SaveStoryData()
 {
-	(sSaveData&) m_backup = *(sSaveData*) this;
+	m_backup = *(sSaveData*) this;
 }
 
 // FUNCTION: LEGORACERS2 0x411760
@@ -630,47 +631,47 @@ int cStoryManager::DoINeedToPlayTheCredits() const
 void cStoryManager::NotifySecondariesHaveFinished()
 {
 	switch (m_unk0x1de8) {
-	case 0:
-		m_unk0x1de8 = -1;
+	case tStoryFinishLoadedGame:
+		m_unk0x1de8 = tStoryFinishNone;
 		gpRaceData->m_raceType = tRaceTypeFoyer;
 		gTheGameManager.m_gameState = tGSLoadWorld;
 		gTheGameManager.m_waiting = 0;
 		break;
-	case 1: {
+	case tStoryFinishNewWorld: {
 		for (int i = 0; i < m_numPlayers; i++) {
 			if (gpRaceData->m_worldID == tWorldSandyBay) {
 				SetPlayerName(gpGameData->m_playerName[i], i);
-				FUN_00410b80((const sSaveVec4*) &gpRaceData->m_racerData[i].m_character, gpRaceData->m_racerData[i].m_male, i);
+				FUN_00410b80(&gpRaceData->m_racerData[i].m_character, gpRaceData->m_racerData[i].m_male, i);
 			}
-			FUN_00410bc0((const sSaveRecord*) &gpRaceData->m_racerData[i].m_bricks, i, gpRaceData->m_worldID);
+			FUN_00410bc0(&gpRaceData->m_racerData[i].m_bricks, i, gpRaceData->m_worldID);
 		}
-		m_unk0x1de8 = -1;
+		m_unk0x1de8 = tStoryFinishNone;
 		gpRaceData->m_raceType = tRaceTypeFoyer;
 		gTheGameManager.m_gameState = tGSLoadWorld;
 		gTheGameManager.m_waiting = 0;
 		break;
 	}
-	case 2:
-		m_unk0x1de8 = -1;
+	case tStoryFinishVisitedWorld:
+		m_unk0x1de8 = tStoryFinishNone;
 		gpRaceData->m_raceType = tRaceTypeFoyer;
 		gTheGameManager.m_gameState = tGSLoadWorld;
 		gTheGameManager.m_waiting = 0;
 		break;
-	case 3:
+	case tStoryFinishJumpPointSave:
 		if (m_unk0x1de4 > 6 && gpRaceData->m_worldID == tWorldSandyBay) {
-			m_unk0x1de8 = 4;
+			m_unk0x1de8 = tStoryFinishJumpPointHint;
 			gTheGameManager.m_pSecondaryManager->StartMenu(tMenuJumpPoint);
 			gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, 0x14f, -1.0f, 0);
 			return;
 		}
 		gTheGameManager.m_pNPCTextManager->RemoveNPCText(tNPCType0);
 		gTheGameManager.m_pFoyerManager->FreezePlayers(0);
-		m_unk0x1de8 = -1;
+		m_unk0x1de8 = tStoryFinishNone;
 		break;
-	case 4:
+	case tStoryFinishJumpPointHint:
 		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, 0x150, 8.0f, 0);
 		gTheGameManager.m_pFoyerManager->FreezePlayers(0);
-		m_unk0x1de8 = -1;
+		m_unk0x1de8 = tStoryFinishNone;
 		break;
 	}
 }
@@ -683,8 +684,8 @@ int cStoryManager::PlayStoryContinuationScript(int p_stage)
 	}
 	int result = 0;
 	switch (p_stage) {
-	case 1:
-	case 2:
+	case tStoryScriptIntro2:
+	case tStoryScriptIntro3:
 		if (p_stage != m_unk0x1de4) {
 			break;
 		}
@@ -692,10 +693,10 @@ int cStoryManager::PlayStoryContinuationScript(int p_stage)
 		result = 1;
 		gTheGameManager.m_pFoyerManager->NotifyScriptHasStarted(p_stage);
 		break;
-	case 3:
-	case 4:
-	case 5:
-	case 6:
+	case tStoryScriptWorkmanChallenge:
+	case tStoryScriptPostmanChallenge:
+	case tStoryScriptFiremanChallenge:
+	case tStoryScriptPolicemanChallenge:
 		if (p_stage > m_unk0x1de4) {
 			break;
 		}
@@ -717,7 +718,7 @@ int cStoryManager::GetJumpPointScript(int p_world)
 	}
 	int result = -1;
 	if (HasBossBeenDefeated(p_world)) {
-		if (p_world != 4) {
+		if (p_world != tWorldXalax) {
 			if (!m_unk0x1e00) {
 				result = 0xd;
 			}
@@ -725,9 +726,9 @@ int cStoryManager::GetJumpPointScript(int p_world)
 			result = 0xd;
 		}
 	} else if (!m_raceBits.HasWorldBeenVisited(p_world)) {
-		if (p_world == 0) {
-			result = 0;
-			m_unk0x1de4 = 1;
+		if (p_world == tWorldSandyBay) {
+			result = tStoryScriptIntro;
+			m_unk0x1de4 = tStoryScriptIntro2;
 		} else {
 			result = 0xc;
 		}
@@ -767,7 +768,7 @@ void cStoryManager::InformRaceResult(cLegoRacer* p_obj)
 					goto done;
 				}
 				m_unk0x1e24.UnlockCar(v);
-				gpGameData->m_carLockData.Merge(*(const cCarLockData*) &m_unk0x1e24.m_flags);
+				gpGameData->m_carLockData.Merge(m_unk0x1e24);
 			}
 		} else {
 			if (!m_unlocks.HasGoldenBrickRace(gpRaceData->m_worldID, gpRaceData->m_trackID)) {
@@ -777,7 +778,7 @@ void cStoryManager::InformRaceResult(cLegoRacer* p_obj)
 	done:
 		if (gpRaceData->m_worldID == tWorldSandyBay) {
 			int stage = m_unk0x1de4;
-			if (stage >= 3 && stage <= 6 && gpRaceData->m_trackID == stage - 2) {
+			if (stage >= tStoryScriptWorkmanChallenge && stage <= tStoryScriptPolicemanChallenge && gpRaceData->m_trackID == stage - 2) {
 				m_unk0x1de4 = stage + 1;
 				if (gpRaceData->m_trackID == 4) {
 					m_unk0x1dec = 10;
@@ -790,10 +791,10 @@ void cStoryManager::InformRaceResult(cLegoRacer* p_obj)
 // FUNCTION: LEGORACERS2 0x411c80
 int cStoryManager::HasBossBeenDefeated(int p_world)
 {
-	if (p_world == 0) {
+	if (p_world == tWorldSandyBay) {
 		return p_world;
 	}
-	if (p_world == 4) {
+	if (p_world == tWorldXalax) {
 		return m_unk0x1e00;
 	}
 	return m_medals.AwardCarUpgradeForWorld(p_world);
@@ -820,7 +821,7 @@ void cStoryManager::GetFoyerTarget(eStoryScript& p_stage, int& p_b)
 {
 	if (gpRaceData->m_worldID == tWorldSandyBay) {
 		int stage = m_unk0x1de4;
-		if (stage >= 1 && stage <= 6) {
+		if (stage >= tStoryScriptIntro2 && stage <= tStoryScriptPolicemanChallenge) {
 			p_stage = (eStoryScript) stage;
 		} else {
 			p_stage = tStoryScriptNone;
@@ -843,12 +844,12 @@ void cStoryManager::TeleportToWorld(int p_world)
 		gTheGameManager.m_waiting = 0;
 		gTheGameManager.m_pSecondaryManager->SetVideoToPlay(movie);
 		if (m_raceBits.HasWorldBeenVisited(p_world)) {
-			m_unk0x1de8 = 2;
+			m_unk0x1de8 = tStoryFinishVisitedWorld;
 		} else {
-			m_unk0x1de8 = 1;
+			m_unk0x1de8 = tStoryFinishNewWorld;
 		}
 	} else {
-		m_unk0x1de8 = -1;
+		m_unk0x1de8 = tStoryFinishNone;
 		gpRaceData->m_raceType = tRaceTypeFoyer;
 		gTheGameManager.m_gameState = tGSDestroyWorld;
 		gTheGameManager.m_waiting = 0;
@@ -860,7 +861,7 @@ void cStoryManager::TeleportToWorld(int p_world)
 void cStoryManager::AtJumpPointNotTeleporting()
 {
 	gTheGameManager.m_pFoyerManager->FreezePlayers(1);
-	m_unk0x1de8 = 3;
+	m_unk0x1de8 = tStoryFinishJumpPointSave;
 	gTheGameManager.m_pSecondaryManager->StartMenu(tMenuSparkySaveGame);
 	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, 0x35, -1.0f, 0);
 }
@@ -890,7 +891,7 @@ int cStoryManager::ActivateCheat(int p_i)
 	int result = 1;
 
 	switch (p_i) {
-	case 0:
+	case tLegoCheatAwardEverything:
 		bSetA = 1;
 		bRace = 1;
 		bFlags = 1;
@@ -900,27 +901,27 @@ int cStoryManager::ActivateCheat(int p_i)
 		bTwo = 1;
 		bBasics = 1;
 		break;
-	case 1:
+	case tLegoCheatUnlockAllTracks:
 		bSetA = 1;
 		bMedals = 1;
 		bTwo = 1;
 		bBasics = 1;
 		break;
-	case 2:
+	case tLegoCheatUnlockBonusGames:
 		bRace = 1;
 		break;
-	case 3:
+	case tLegoCheatAwardCarUpgrades:
 		bMedals = 1;
 		break;
-	case 4:
+	case tLegoCheatFindAllHiddenGoldenBricks:
 		bSetB = 1;
 		break;
-	case 5:
-	case 6:
-	case 7:
-	case 8:
+	case tLegoCheatUnlockArctic:
+	case tLegoCheatUnlockDino:
+	case tLegoCheatUnlockMars:
+	case tLegoCheatUnlockXalax:
 		stage = p_i - 4;
-		if (stage == 4) {
+		if (stage == tWorldXalax) {
 			bMedals = 1;
 		}
 		bTwo = 1;

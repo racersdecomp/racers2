@@ -31,3 +31,5 @@ splineskeleton.cpp	desc	done	sSplineSkeletonDesc : sInitCObject (PS2 sInitSpline
 tipbox.cpp	desc	n/a	cMenuBox is not a factory object; no init desc	son130
 unk463b60.cpp	raw	Pick(Head|Torso|Legs)\(m_unk0x[0-9a-f]+ - 1	arithmetic on a count value (random-part index), not an offset view: 3 false positives	son132
 unk463b60.cpp	desc	n/a	no init desc of its own; sUnk0x44e420Desc is a typedef of sMiniFigDesc (minifigfactory.h)	son132
+gameprogress.cpp	enum	*5	4 track numbers (boss race 5, last challenge race 4) and the 0xb00bface magic; not states (card item 3)	son134
+gameprogress.cpp	desc	n/a	cStoryManager is not built from a desc (card item 6)	son134

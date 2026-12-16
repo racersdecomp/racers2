@@ -2,6 +2,7 @@
 #define GAMEPROGRESS_H
 
 #include "brickcreation.h" // sBrickCreationWrapper, Vector
+#include "characterinfo.h"
 #include "gamemanager.h" // sPlayerName, cTrackLockData, cCarLockData, sGameData (0x53e3bc)
 
 // Saved game progress (0x4108b0 - 0x4120c0): the object behind the pointer at 0x554484 holds the
@@ -52,15 +53,6 @@ struct cCarUpgradeAwards {
 // Player name, wide characters (filled with '-'): gamemanager.h sPlayerName.
 typedef sPlayerName sSaveName;
 
-// Colour or position of a player, four dwords. SIZE 0x10
-struct sSaveVec4 {
-	sSaveVec4() : m_x(0), m_y(0), m_z(0), m_w(0) {}
-	int m_x; // 0x00
-	int m_y; // 0x04
-	int m_z; // 0x08
-	int m_w; // 0x0c
-};
-
 // One race record of the live block: the car saved for that race. It is the car record itself (PS2
 // sBrickCreationWrapper: same layout, BrickData = sBrickCreationInfo[36]). Its empty constructor is left out of
 // line at the live block's ten records (the shared 0x409190) and expanded for the backup block, whose brick
@@ -73,12 +65,12 @@ struct sSaveDataT {
 	int m_valid;              // 0x0000
 	int m_numPlayers;         // 0x0004
 	sSaveName m_names[2];   // 0x0008
-	sSaveVec4 m_colours[2];   // 0x0030
+	sCharacterInfo m_colours[2]; // 0x0030 PS2 StoredCharacters
 	int m_values[2];          // 0x0050
 	R m_records[10];          // 0x0058
 	int m_unk0x1de0;          // 0x1de0
 	int m_unk0x1de4;          // 0x1de4
-	int m_unk0x1de8;          // 0x1de8 state of NotifySecondariesHaveFinished
+	int m_unk0x1de8;          // 0x1de8 eStoryFinishAction
 	int m_unk0x1dec;          // 0x1dec
 	int m_unk0x1df0;          // 0x1df0
 	cGoldenBrickAwards m_unlocks;       // 0x1df4
@@ -105,8 +97,27 @@ class cBonusVortex;
 class cLegoRacer;
 
 // PS2 names the type; the enumerators are ours.
-enum eStoryScript { tStoryScriptNone = -1, tStoryScript0 = 0, tStoryScript1 = 1, tStoryScript2 = 2, tStoryScript3 = 3, tStoryScript4 = 4, tStoryScript5 = 5, tStoryScript6 = 6 };
-// UNSURE-ENUM (hsolve4): stages 1..6 (PlayStoryContinuationScript cases, GetFoyerTarget 1 <= stage <= 6), -1 none; 0 kept
+// The values index g_progressScriptNames, which names them.
+enum eStoryScript {
+	tStoryScriptNone = -1,
+	tStoryScriptIntro = 0,
+	tStoryScriptIntro2 = 1,
+	tStoryScriptIntro3 = 2,
+	tStoryScriptWorkmanChallenge = 3,
+	tStoryScriptPostmanChallenge = 4,
+	tStoryScriptFiremanChallenge = 5,
+	tStoryScriptPolicemanChallenge = 6
+};
+
+// m_unk0x1de8: what NotifySecondariesHaveFinished does next. UNSURE-NAME: ours, from behaviour.
+enum eStoryFinishAction {
+	tStoryFinishNone = -1,
+	tStoryFinishLoadedGame = 0,    // StartLoadedAdventure
+	tStoryFinishNewWorld = 1,      // first teleport to a world (and a new game)
+	tStoryFinishVisitedWorld = 2,  // teleport to a visited world
+	tStoryFinishJumpPointSave = 3, // the save prompt at a jump point
+	tStoryFinishJumpPointHint = 4  // the hint after it
+};
 
 // The Game Manager's m_unk0x8c (gTheGameManager.m_pStoryManager).
 // The saved game. The block at 0x1e34 is the backup of the one at 0. SIZE 0x3c74
@@ -118,10 +129,10 @@ public:
 	~cStoryManager();                                 // empty (FOLDED 0x479030)
 	void SetDefaultValues();                          // reset to a new game
 	void SetPlayerName(const sSaveName& p_name, int p_i);
-	void FUN_00410b80(const sSaveVec4* p_colour, int p_value, int p_i);
+	void FUN_00410b80(const sCharacterInfo* p_colour, int p_value, int p_i);
 	void FUN_00410bc0(const sSaveRecord* p_record, int p_a, int p_b);
 	sSaveRecord* GetCarCreationData(int p_a, int p_b);
-	sSaveVec4* GetCharacter(int p_i, int& p_value);
+	sCharacterInfo* GetCharacter(int p_i, int& p_value);
 	void StartAdventure();
 	void SetStoryRaceDifficulty();
 	int RegisterGoldenBrick(cGoldenBrick* p_obj);
@@ -134,8 +145,8 @@ public:
 	void SetNewUnlockedTracks();
 	void ResetStoryData();
 	void StartLoadedAdventure();                          // restore the backup
-	int NewStoryWorldAvailable(const sSaveData* p_data);    // load a block
-	void FUN_00411740();                          // back up
+	int SetLoadedStoryData(sSaveData* p_data);             // load a block (PS2 sStoryData = sSaveData)
+	void SaveStoryData();                                 // back up
 	int ShouldFireworksBeOn() const;
 	int DoINeedToPlayTheCredits() const;
 	void NotifySecondariesHaveFinished();
@@ -153,9 +164,6 @@ public:
 	sSaveDataT<sBrickCreationWrapper> m_backup; // 0x1e34
 	cGoldenBrick* m_tracked[3];       // 0x3c68
 	int IsBonusVortexActive(const cBonusVortex*); // PS2 (no PC body; return type assumed)
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void SaveStoryData(); // PS2-DECL: cStoryManager::SaveStoryData()
-	void SetLoadedStoryData(sSaveData* p_data); // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 sStoryData = sSaveData)
 };
 
 // 0x53eb08: the five movies of the career.

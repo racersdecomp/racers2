@@ -919,7 +919,7 @@ int cSecondaryManager::FUN_004285a0()
 		return 0;
 	}
 
-	return gTheGameManager.m_pStoryManager->NewStoryWorldAvailable(storyData);
+	return gTheGameManager.m_pStoryManager->SetLoadedStoryData(storyData);
 }
 
 // FUNCTION: LEGORACERS2 0x428620
@@ -1200,7 +1200,7 @@ void cSecondaryManager::ChooseCars()
 			else {
 				if (gpRaceData->m_adventureMode) {
 					cStoryManager* save = gTheGameManager.m_pStoryManager;
-					player->m_character = *(sCharacterInfo*) save->GetCharacter(i != 0, player->m_male);
+					player->m_character = *save->GetCharacter(i != 0, player->m_male);
 					if (gpRaceData->m_raceType == tRaceTypeBonusGame && gpRaceData->m_worldID == tWorldSandyBay) {
 						player->m_bricks = *m_pCarCreationData[0x2d];
 					}
@@ -1459,7 +1459,7 @@ void cSecondaryManager::LoadGame()
 	m_secState = tSSSave;
 	m_loadSaveState = tSecLSBegin;
 	if (gpRaceData->m_adventureMode) {
-		gTheGameManager.m_pStoryManager->FUN_00411740();
+		gTheGameManager.m_pStoryManager->SaveStoryData();
 	}
 
 	for (int i = 0; i < 0x277c; i++) {
