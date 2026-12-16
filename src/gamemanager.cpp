@@ -131,7 +131,7 @@ void cGameManager::InitialiseInitRaceData()
 		slot->m_racerID = i;
 		slot->m_networkID = -1;
 		slot->m_racerType = 1;
-		slot->m_controlType = 2;
+		slot->m_controlType = tRacerControlComputer;
 		slot->m_camera = -1;
 		slot->m_startGridPos = i + 1;
 		slot->m_ghostMode = 0;
@@ -153,7 +153,7 @@ void cGameManager::InitialiseInitRaceData()
 		slot->m_engineUpgrade = 0.0f;
 	}
 
-	gpRaceData->m_racerData[0].m_controlType = 1;
+	gpRaceData->m_racerData[0].m_controlType = tRacerControlHuman;
 	gpRaceData->m_racerData[0].m_camera = 0;
 }
 

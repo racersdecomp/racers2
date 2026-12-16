@@ -676,7 +676,7 @@ int cTextBox::CheckForDownPress()
 {
 	if (gTheGameManager.m_gameState != tGSSecondaries) {
 		for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-			if (gpRaceData->m_racerData[i].m_controlType == 1) {
+			if (gpRaceData->m_racerData[i].m_controlType == tRacerControlHuman) {
 				unsigned char* info = (unsigned char*) ((cLegoRacer*) gpRaceData->m_pRacer[i])->GetEdgeControlData(0);
 				if ((info[8] & 8) != 0) {
 					return 1;

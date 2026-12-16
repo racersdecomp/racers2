@@ -247,10 +247,6 @@ enum eSecLoadSaveState {
 struct sInitSecondaryManager : public sInitCObject {
 	sInitSecondaryManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };
-// Values of sInitRacerData::m_controlType (UNSURE-NAME: invented; named from behaviour in ChooseCars / SetRaceData:
-// human player, computer racer, copy of another racer's car = time-attack ghost). Kept here: in gamemanager.h the three
-// enumerators shift the G10 count of every unit that includes it (measured).
-enum eRacerControl { tRacerControlHuman = 1, tRacerControlComputer = 2, tRacerControlCopy = 4 };
 
 
 // VTABLE: LEGORACERS2 0x5304e0

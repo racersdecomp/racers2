@@ -837,7 +837,7 @@ void cRaceManager::AdjustDynamicDifficulty()
 	int i;
 	for (i = 0; i < count; i++, slot++) {
 		cLapTimer* record = GetRaceState(i)->m_timer;
-		if (slot->m_controlType == 1) {
+		if (slot->m_controlType == tRacerControlHuman) {
 			if (record->m_total.m_frac + record->m_total.m_sec < best) {
 				// the time is read again through the new best player (rule CSE-2: the sum is evaluated twice)
 				bestPlayer = i;
@@ -1111,7 +1111,7 @@ void cRaceManager::RemoveSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrr
 int cRaceManager::CheckHumanRacersForButtonPress(int p_mask)
 {
 	for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-		if (gpRaceData->m_racerData[i].m_controlType == 1) {
+		if (gpRaceData->m_racerData[i].m_controlType == tRacerControlHuman) {
 			sAIInput* input = ((cLegoRacer*) gpRaceData->m_pRacer[i])->GetControlData(1);
 			if (p_mask & ((input->m_unk0x00 << 8) | input->m_flags)) {
 				return 1;
