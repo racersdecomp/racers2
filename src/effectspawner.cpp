@@ -187,7 +187,7 @@ void cExplosionManager::Initialise()
 			item->ToggleDebrisObject(0);
 
 			sInitSoundEffect sound(SoundName, SoundFileName, ExplosionObjectGM.m_name);
-			sm->SfxAddSound((sInitSoundEffect*) &sound, item->GetHost(), 0);
+			sm->SfxAddSound(&sound, item->GetHost(), 0);
 			item->m_sound = sm->SfxGetSound(item->GetHost(), &SoundName);
 			SetVoiceFlags(item->m_sound, 0x180);
 			item->m_sound->SetObjectDistances(150.0f, 250.0f);
@@ -433,7 +433,7 @@ void cExplosionManager::InitiateVolanicBoulder(const Vector& p_pos, float p_a, f
 
 		cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) GetElement(&m_explosionSmokingDebris);
 		if (item != 0) {
-			item->Initiate(p_pos, model, 100.0f, 8, m_firetrailTexture, *(float*) &p_a, *(float*) &p_b);
+			item->Initiate(p_pos, model, 100.0f, 8, m_firetrailTexture, p_a, p_b);
 		}
 	}
 }
