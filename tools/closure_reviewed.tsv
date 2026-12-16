@@ -180,3 +180,7 @@ minifig.cpp	raw	cUnk0x5430f8\*\) &gLegoCollisionEffects	INHERENT for now: the or
 minifig.cpp	raw	\*\(float\*\) p_value	INHERENT: untyped void* message payload (cObject::ProcessMessage)	son195
 minifig.cpp	raw	sMiniFigColour\(const sMiniFigColour& p_other\)	INHERENT: 4-byte colour copied as one dword (match-only copy ctor, colour pack)	son195
 d3dbuffer.cpp	inherent	\*\(cTextureUV\*\) \(p_source\.m_cursor	source-buffer texture set i read through the vertex byte stride (cursor + i*8 + texCoordOffset), the form the original computes; was a (float*) view of the same address before the cTextureUV interface	op160
+shockwave.cpp	inherent	\*\(Vector\*\) node->m_userFloats	cParticle::m_userFloats is a generic per-effect float[5] scratch used as scalars in 12 units; shockwave stores a Vector into its first 3 floats - no member type replaces the view (particle.h)	sav16
+modelinstance.cpp	inherent	\*\(int\*\) &m_fade	float bit-pattern nonzero test (IsFading): VC6 emits a float compare for `!= 0.0f` (measured), so the original integer test is deliberate; PS2 cRenderObject::Fade is float, no member type replaces it	sav16
+localisation.cpp	inherent	\(char\*\) m_data \+ offset	variable-offset header read: numStrings sits after charTable[numChars] (offset = numChars*4 + 8), no fixed struct field exists (localisation.h documents the layout)	sav16
+localisation.cpp	inherent	m_records \+ m_StringLookupEntrySize	variable-size record walk: the int at the end of each m_StringLookupEntrySize-byte record is the string offset; no fixed struct replaces it	sav16

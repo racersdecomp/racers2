@@ -54,11 +54,19 @@ class cRegisterGeyser : public cObjectFactory {
 public:
 	cRegisterGeyser(const char* p_name) : cObjectFactory(p_name) {}
 
+	// PS2 object description for the geyser factory: the common head followed by the effect fields
+	// MakeGameObj reads. UNSURE-NAME (no PS2 type name found).
+	struct sInitGeyser : sInitCObject {
+		Vector m_pos;     // 0x34
+		float m_strength; // 0x40
+		cBGRA m_color;    // 0x44
+	};
+
 	// FUNCTION: LEGORACERS2 0x477520
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		char* desc = (char*) p_desc;
-		gTheGameManager.m_pEffectsManager->m_pGeysers->FUN_004780b0((const Vector*) (desc + 0x34), (const int*) (desc + 0x44), *(float*) (desc + 0x40)); // PS2? cRegisterGeyser::MakeGameObj
+		sInitGeyser* desc = (sInitGeyser*) p_desc;
+		gTheGameManager.m_pEffectsManager->m_pGeysers->FUN_004780b0(&desc->m_pos, &desc->m_color, desc->m_strength); // PS2? cRegisterGeyser::MakeGameObj
 		return (cObject*) 1;
 	}
 };
