@@ -196,6 +196,8 @@ generalmobile.cpp	inherent	\*\(unsigned int\*\) this = p_word	bit-field flags wo
 window.cpp	inherent	\(HBRUSH\) \(\(unsigned int\) p_background	opaque Win32 HBRUSH handle arithmetic (stock-brush index + 1): no member or type exists for a handle value	sav17
 watersheet.cpp	inherent	\*\(Vector\*\) vertex	byte stride walk of the locked vertex buffer (GetVector / GetNormalOffset / GetTextureCoordsOffset are runtime offsets): the vertex format is runtime data	sav17
 vizshapes.cpp	inherent	\*\(Vector\*\) data	vertex stride walk of an untyped vertex buffer (m_data stepped by m_stride), position read as Vector	sav17
+tornado.cpp	inherent	&(?:funnelCol|whispCol|clear)	colour byte pack: sTorColor bytes stored one by one and read back as one dword into m_col (packed 0xAARRGGBB); the original's form, no member type replaces it (V1, 14 hits)	sav18
+lightning.cpp	inherent	\*\(float\*\)\s*\(?out	byte stride walk of the locked vertex buffer (GetVertexOffset + GetVectorOffset, stride GetVertexSize): the vertex format is runtime data, so the position fields have no member type (V1, 12 hits)	sav18
 network.cpp	inherent	\*\(int\*\) write	ring-buffer serialization: the queue is a char ring with wraparound, the 4-byte length prefix written through int* is the real shape (no member type expresses it)	sav15
 network.cpp	inherent	\*\(int\*\) m_read	ring-buffer read of the same 4-byte length prefix, same reason	sav15
 commentaryplayer.cpp	inherent	\(float&\) p_a	float bits carried in the int ABI slot of the shared virtual cSoundInterface::StreamingSFXVol(int); retyping ripples into soundmanager.h/soundcommentary.cpp (out of block) and no PS2 pair decides float	sav15

@@ -64,9 +64,7 @@ void cLightningThread::Initialise(sLightningDesc& p_desc, int p_material, int p_
 
 	random = cRandom::GetRandomWrapper();
 	cRandqfloat& generator = random->m_float1; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	generator.m_seed = generator.m_seed * generator.m_mul + generator.m_add;
-	unsigned int bits = (generator.m_seed & generator.m_mask) | *(unsigned int*) &generator.m_scale;
-	float random01 = *(float*) &bits - 1.0f;
+	float random01 = generator.FUN_inline_Next01();
 	m_unk0x7c0 = ((random01 + random01 + 1.0f) * c_pi) / (float) m_desc->m_numPoints;
 
 	cRenderer* renderer;
@@ -192,7 +190,7 @@ void cLightningThread::UpdateBezier(int p_init)
 
 		for (int i = 0; i < m_desc->m_numPoints; i++, newer++, older++) {
 			GetBezierPoint(ControlPoints.m_points, 8, t, *newer);
-			*(Vector*) &m_unk0x300[i] = *older;
+			m_unk0x300[i] = *older;
 			m_unk0x480[i].m_x = (newer->m_x - older->m_x) * invPeriod;
 			m_unk0x480[i].m_y = 0.0f;
 			m_unk0x480[i].m_z = (newer->m_z - older->m_z) * invPeriod;
@@ -233,8 +231,8 @@ int cLightningThread::Update()
 
 	desc = m_desc;
 	Vector pos = desc->m_start;
-	*(Vector*) &m_unk0x610[0] = desc->m_start;
-	*(Vector*) &m_unk0x610[desc->m_numPoints - 1] = desc->m_end;
+	m_unk0x610[0] = desc->m_start;
+	m_unk0x610[desc->m_numPoints - 1] = desc->m_end;
 
 	int i = 1;
 	if (1 < m_desc->m_numPoints - 1) {
