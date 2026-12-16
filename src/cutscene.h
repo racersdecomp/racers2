@@ -17,6 +17,7 @@ class cSpline;
 class cGeneralMobile;
 class cEvent;
 class cScriptActor;
+class cEventObject; // event.h: position 0x58, rotation 0x64
 class cSplineLinker;
 
 // Four ints cleared from the last to the first (0xa2c - 0xa38 of cEventList).
@@ -51,34 +52,6 @@ struct sCutsceneSlot {
 
 // The state object at 0x554470: cSecondaryManager (unk554470.h).
 
-// Something with a position (0x58) and a rotation (0x64).
-struct sCutscenePlaced {
-	char m_unk0x00[0x58];
-	Vector m_pos; // 0x58
-	Quaternion m_rot; // 0x64
-};
-
-// Sub-object at 0x58 of the camera-like object (not decompiled); slot 0x20 sets the position,
-// slot 0x24 the rotation.
-class cCutsceneNodeInner {
-public:
-	virtual void IsMobile();
-	virtual void GetPhysicsGroup();
-	virtual void CanBePutToSleep();
-	virtual void GetSurfacePropsAtPos();
-	virtual void CollisionEffectCallBack();
-	virtual void GetPos();
-	virtual void GetMatrix();
-	virtual void GetRot();
-	virtual void SetPos(Vector* p_pos);
-	virtual void SetRot(Quaternion* p_rot);
-};
-
-class cCutsceneNode : public cObject {
-public:
-	cCutsceneNodeInner m_inner; // 0x58
-};
-
 // gTheGameManager.m_pNPCTextManager: cUnk0x554490 (bonusgame.h). gTheGameManager.m_pFoyerManager: cFoyerManager (foyerhotspot.h).
 
 // cScriptActor::m_Speed: camerarig.h.
@@ -107,6 +80,22 @@ enum eEventListResult {
 	tEventListResultSkipped = 1,
 	tEventListResultYes = 2,
 	tEventListResultNo = 3
+};
+
+// cEventList::m_state, named after the ProcessState* function UpdateObject runs. UNSURE-NAME
+enum eEventListState {
+	tEventListStateInactive = 0,
+	tEventListStateStart = 1,     // the lead-in is over: Start(), then Active
+	tEventListStateActive = 2,
+	tEventListStateYesNo = 3,
+	tEventListStateSparkyMenu = 4
+};
+
+// cEventList::m_unk0xa10, the hold-to-fast-forward button (ProcessFastForward). UNSURE-NAME
+enum eFastForwardState {
+	tFastForwardOff = 0,
+	tFastForwardPressed = 1, // held, not yet long enough
+	tFastForwardOn = 2
 };
 
 // SIZE 0xae0
@@ -209,9 +198,9 @@ public:
 	int m_unk0x9c8;                   // 0x9c8
 	int m_unk0x9cc;                   // 0x9cc
 	int m_unk0x9d0;                   // 0x9d0
-	sCutscenePlaced* m_unk0x9d4;      // 0x9d4
+	cEventObject* m_unk0x9d4;         // 0x9d4
 	Vector m_unk0x9d8;                // 0x9d8
-	sCutscenePlaced* m_unk0x9e4;      // 0x9e4
+	cEventObject* m_unk0x9e4;         // 0x9e4
 	int m_unk0x9e8;                   // 0x9e8
 	int m_unk0x9ec;                   // 0x9ec
 	int m_unk0x9f0;                   // 0x9f0

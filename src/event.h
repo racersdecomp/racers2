@@ -13,6 +13,26 @@ class cEventList;
 typedef cCinematicSpline cEventBuffer;
 typedef cScriptActor cEventActor;
 
+// cEvent::m_type, named after the subclass that passes it (8, 12, 16, 19: class not identified). UNSURE-NAME
+enum eEventType {
+	tEventSound = 0,
+	tEventCinematic = 1,
+	tEventTextBox = 2,
+	tEventAnimation = 3,
+	tEventExpression = 4,
+	tEventActorPosition = 5,
+	tEventActorMotion = 6,
+	tEventActorLink = 7,
+	tEventScreenFade = 9,
+	tEventCameraShake = 10,
+	tEventSmoke = 11,
+	tEventMobilePosition = 13,
+	tEventMobileMotion = 14,
+	tEventMobileFade = 15,
+	tEventJibber = 17,
+	tEventRenderSleep = 18
+};
+
 // The shot kind (the "$shot" tokens, 1 - 9): camera source (fixed / object / path) x look-at target (static /
 // object / path). The values are the indices of the PS2 UpdateShot<Source><Target> family (g_cineUpdateTable);
 // 7 (PathStatic) has no PC body and is promoted to 8 by cCinematicEvent::Initialise. UNSURE-NAME

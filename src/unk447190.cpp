@@ -18,15 +18,6 @@
 #include "minifig.h"
 #include "camera.h"
 
-// cLegoRacer::m_unk0xdc, named after the PS2 SetModeDriving / SetModeOnFoot / SetModeStanding and BeginCutScene that
-// write it (the mech's 6..8 are mech.cpp's eMechMode). UNSURE-NAME
-enum eRacerMode {
-	tRacerModeDriving = 1,
-	tRacerModeOnFoot = 2,
-	tRacerModeStanding = 4,
-	tRacerModeCutScene = 5
-};
-
 // cLegoRacer::m_unk0x64 = sInitRacerData::m_racerType; names from gameflow.cpp's choice by race type and boss world
 // and the class CreateARacer builds. UNSURE-NAME
 enum eRacerType {
