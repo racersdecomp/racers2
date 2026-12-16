@@ -213,7 +213,7 @@ struct scAABBtree {
 	int FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz) const; // three long axes
 	unsigned int FUN_0050ab60(float* p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1) const;
 	void Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue) const; // one long axis: expand an entry
-	inline void Subdivide2D(float p_min1, float p_min2, float p_max1, float p_max2, sNodeEntry* p_entry, sNodeQueue* p_queue) const; // two long axes (hullcells.h)
+	inline void Subdivide2D(float p_min1, float p_min2, float p_max1, float p_max2, const sNodeEntry* p_entry, sNodeQueue* p_queue) const; // two long axes (hullcells.h)
 	void Subdivide3D(float p_min1, float p_min2, float p_min3, float p_max1, float p_max2, float p_max3, const sNodeEntry* p_entry, sNodeQueue* p_queue) const; // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 scBranch = sNodeEntry, scStack = sNodeQueue)
 	int RayIntersect(const Vector& p_a, const Vector& p_b, sUnk0x50b380& p_c); // hullquery.cpp
 	void Intersect(const Vector& p_a, const Vector& p_b, sUnk0x50b380& p_c); // hullquery.cpp (stub)

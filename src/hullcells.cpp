@@ -245,11 +245,8 @@ int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_m
 
 	sNodeEntry* e = StackSpace2D.m_cur;
 	while (StackSpace2D.m_head != StackSpace2D.m_tail) {
-		unsigned short* tree = m_unk0x00;
-		unsigned int node = e->m_node;
-		unsigned short bits = tree[node];
-		if (bits == 0) {
-			FUN_0050a300(&tree[node + 1], &TriList);
+		if (m_unk0x00[e->m_node] == 0) {
+			FUN_0050a300(&m_unk0x00[e->m_node + 1], &TriList);
 		}
 		else {
 			if ((StackSpace2D.m_tail - StackSpace2D.m_head) + 8 > 0x100) {

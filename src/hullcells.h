@@ -177,11 +177,12 @@ inline void sNodeQueue::FUN_0050a280(float p_x, float p_y, float p_z)
 
 // Two long axes: queues the children of p_entry whose quarter of the node can reach the box p_min .. p_max.
 // PS2 scAABBtree::Subdivide2D(float, float, float, float, const scBranch*, scStack*) const (multidef = inline).
-inline void scAABBtree::Subdivide2D(float p_min1, float p_min2, float p_max1, float p_max2, sNodeEntry* p_entry, sNodeQueue* p_queue) const
+inline void scAABBtree::Subdivide2D(float p_min1, float p_min2, float p_max1, float p_max2, const sNodeEntry* p_entry, sNodeQueue* p_queue) const
 {
-	unsigned short* tree = m_unk0x00;
-	unsigned int node = p_entry->m_node;
-	unsigned short bits = tree[node];
+	// PS2 order (op134): the mask first, then the node's child bits and `mask &= hit` (the original's `and ebx,edx` on
+	// mask's register); the tree read written as m_unk0x00[p_entry->m_node] here and at the caller's leaf test (81.70 ->
+	// 83.73; with tree / node locals on either side 70.56). Open: the original shares the caller's leaf-test load
+	// (`mov dx; test dx,dx`) with this read, ours reloads it (no caller spelling changes that, 7 tried).
 	int mask = 0x1f;
 	if (p_entry->m_pos.m_x < p_min1) {
 		mask = 0x1a;
@@ -197,18 +198,18 @@ inline void scAABBtree::Subdivide2D(float p_min1, float p_min2, float p_max1, fl
 		mask &= 0x13;
 	}
 
-	unsigned int hit = bits;
-	unsigned int visit = mask & hit;
-	if (visit != 0) {
+	unsigned int hit = m_unk0x00[p_entry->m_node];
+	mask &= hit;
+	if (mask != 0) {
 		const float* off = m_unk0xb4[0];
 		int scale = p_entry->m_scale << 1;
 		sNodeEntry* out = p_queue->m_next;
-		unsigned short* child = &tree[node + 1];
+		unsigned short* child = &m_unk0x00[p_entry->m_node + 1];
 		int bit = 1;
 		float factor = 1.0f / (float) scale;
 		for (int k = 4; k != 0; k--) {
 			if (hit & bit) {
-				if (visit & bit) {
+				if (mask & bit) {
 					Vector* pos = &out->m_pos;
 					pos->m_x = factor * off[0] + p_entry->m_pos.m_x;
 					pos->m_y = factor * off[1] + p_entry->m_pos.m_y;
