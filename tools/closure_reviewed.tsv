@@ -36,3 +36,5 @@ carbuilder.cpp	desc	open	sCarBuilderDesc holds sInitCObject as member m_head and
 oggutil.cpp	enum	*24	18 DirectSound HRESULT cases, 4 RIFF fourcc tags, case 8/16 sample bit depths; none a state (card item 3)	son133
 oggutil.cpp	inherent	pdw = \(unsigned int\*\)	WAV chunk walk by even-padded byte length (card item 2)	son133
 oggutil.cpp	desc	n/a	free functions, no factory object or desc struct	son133
+gameprogress.cpp	enum	*5	4 track numbers (boss race 5, last challenge race 4) and the 0xb00bface magic; not states (card item 3)	son134
+gameprogress.cpp	desc	n/a	cStoryManager is not built from a desc (card item 6)	son134
