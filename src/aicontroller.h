@@ -45,17 +45,26 @@ struct sAIRaceView {
 	cCheckPointSupervisor* m_checkPoints; // 0x64
 };
 
-// The racing car as the AI sees it: a cGeneralMobile with the owner link at 0x39c (the object
-// passed as the event data of "PLAYER DEMANDS WEAPON" / "PLAYER FIRES WEAPON").
-struct sAICarView : public cGeneralMobile {
-	char m_unk0x180[0x39c - 0x180];
-	int m_unk0x39c; // 0x39c
-};
-
 // Pair passed as the data of the "PLAYER DEMANDS WEAPON" event.
 struct sAIEventData {
-	int m_a;
-	int m_b;
+	cObject* m_racer;
+	int m_weaponType;
+};
+
+// cObjectControl AIData (the object class the AI sees): 3 is set on a racer's car (unk447190.cpp),
+// 5 by checkpoint.cpp; 0 is the default, avoided as an obstacle. UNSURE-NAME
+enum eAIData {
+	tAIDataObstacle = 0,
+	tAIDataRacerCar = 3,
+	tAIDataCheckpoint = 5
+};
+
+// cAIController::m_state (the values 5 and 6 are only read, so they stay numbers). UNSURE-NAME
+enum eAIState {
+	tAIStateWaiting = 0,    // counting down to the start
+	tAIStateDriving = 1,    // following the track
+	tAIStateAvoiding = 2,   // timed avoidance manoeuvre
+	tAIStateRecovering = 7  // steering back to the quad
 };
 
 // The AI driver classes (PS2 vtables, Car AI.cpp / Mech AI.cpp / Berg AI.cpp / Bonusgame AI.cpp):
