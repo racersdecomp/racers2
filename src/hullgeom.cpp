@@ -382,9 +382,9 @@ int scShape::Intersect(scSphere& p_sphere)
 		hits.m_numA = 0;
 		hits.m_numB = 0;
 		hits.m_numC = 0;
-		hits.m_unk0x2c0[0] = -1;
-		hits.m_unk0x2c0[1] = -1;
-		hits.m_unk0x2c0[2] = -1;
+		hits.m_freeHeads[0] = -1;
+		hits.m_freeHeads[1] = -1;
+		hits.m_freeHeads[2] = -1;
 		if (m_unk0x00 ? m_unk0x00->Intersect(p_sphere, hits) : m_unk0x04->Intersect(p_sphere, hits)) {
 			result = 1;
 			ProcessContacts(hits, p_sphere.m_centre);
@@ -453,9 +453,9 @@ int scShape::Intersect(scOBox& p_box)
 		hits.m_numA = 0;
 		hits.m_numB = 0;
 		hits.m_numC = 0;
-		hits.m_unk0x2c0[0] = -1;
-		hits.m_unk0x2c0[1] = -1;
-		hits.m_unk0x2c0[2] = -1;
+		hits.m_freeHeads[0] = -1;
+		hits.m_freeHeads[1] = -1;
+		hits.m_freeHeads[2] = -1;
 		if (m_unk0x00 ? m_unk0x00->Intersect(p_box, hits) : m_unk0x04->Intersect(p_box, hits)) {
 			result = 1;
 			ProcessContacts(hits, p_box.m_centre);

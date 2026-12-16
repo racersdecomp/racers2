@@ -114,6 +114,8 @@ cutscene.cpp	desc	open	note only: sCutsceneOverlayDesc is a fitted copy of sSpli
 network.cpp	desc	n/a	no object/init desc: sNetInit is the parameter block of the network initialise call	son158
 netsession.cpp	enum	case [45]:	sNetAddrParam types 4 and 5 are only skipped; no constructor passes them, so no evidence for names (card item 3)	son159
 netsession.cpp	desc	n/a	no object/init desc: sNetInit is the parameter block of the network initialise call	son159
+hulltriangle.cpp	enum	*11	case 2..12 of scTriangle::Intersect(scOBox) = the SAT axis index from FastMinAxisOverlap (0 face, 1-3 box axes, 4-12 edge crosses; used arithmetically: kind - 4, / 3) - an index, not a state (card item 3)	op147
+hulltriangle.cpp	desc	n/a	scTriangle / scColl are not factory objects (no init/desc)	op147
 gamemanager.cpp	desc	done	sInitGameManager : sInitCObject (op66) and sInitLegoRacer : sInitCObject already follow the init/desc hierarchy	son161
 cinematicmanager.cpp	enum	m_priority == (10|8)	shot priority ranks from GetCinematicInterestRating, not states (card item 3)	son162
 cinematicmanager.cpp	enum	m_onlyHigherPriority == 1	boolean flag (card item 3)	son162
