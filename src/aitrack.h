@@ -112,7 +112,7 @@ public:
 	Vector m_size;           // 0x64 full extents
 	Vector m_halfSize;       // 0x70 half extents (set by InitialiseObject)
 	unsigned char m_group;  // 0x7c
-	float* m_verts;         // 0x80 8 corners (24 floats), development builds only
+	Vector* m_verts;        // 0x80 8 corners, development builds only
 };
 
 // Holds the kill volumes (64 of each). Found by name ("KillSphereSupervisor") by the volumes.

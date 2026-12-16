@@ -144,20 +144,20 @@ void cKillBox::InitialiseObject()
 {
 	if (!GetControl().GetMemAlloced()) {
 		if (cApplication::GetApp()->IsEditor()) {
-			m_verts = (float*) cMemorySystem::GetMemorySys()->GetMemory(0x60, "KillBox Vis Mesh vertices");
-			*(sKillBoxCorners*) m_verts = g_killBoxCorners;
+			m_verts = (Vector*) cMemorySystem::GetMemorySys()->GetMemory(0x60, "KillBox Vis Mesh vertices");
+			memcpy(m_verts, g_killBoxCorners.m_v, sizeof(g_killBoxCorners.m_v));
 
 			for (int i = 0; i < 8; i++) {
 				float mx = m_size.m_x;
 				float hx = mx * 0.5f;
-				m_verts[i * 3] *= hx;
-				m_verts[i * 3 + 1] *= m_size.m_y * 0.5f;
+				m_verts[i].m_x *= hx;
+				m_verts[i].m_y *= m_size.m_y * 0.5f;
 				float hz = m_size.m_z * 0.5f;
-				m_verts[i * 3 + 2] *= hz;
-				float* v = &m_verts[i * 3];
-				v[0] = v[0] + m_pos.m_x;
-				v[1] = v[1] + m_pos.m_y;
-				v[2] = v[2] + m_pos.m_z;
+				m_verts[i].m_z *= hz;
+				Vector* v = &m_verts[i];
+				v->m_x = v->m_x + m_pos.m_x;
+				v->m_y = v->m_y + m_pos.m_y;
+				v->m_z = v->m_z + m_pos.m_z;
 			}
 
 			GetControl().SetUpdateSleep(0);
@@ -201,7 +201,7 @@ int cKillBox::UpdateObject(float p_time)
 			vizSetOutline(0);
 			cRGBA colour(0x80, 0xc8, 0xff, 0x80);
 			vizSetColour(colour);
-			vizAddMesh((Vector*) m_verts, (unsigned short*) pIndices, 8, 12);
+			vizAddMesh(m_verts, (unsigned short*) pIndices, 8, 12);
 		}
 	}
 
