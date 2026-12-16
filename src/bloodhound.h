@@ -139,6 +139,8 @@ public:
 	cSoundVoice* m_unk0x4e4;         // 0x4e4 "Launch"
 	cSoundVoice* m_unk0x4e8;         // 0x4e8 "FlyLoop"
 	cSoundVoice* m_unk0x4ec;         // 0x4ec "Explode"
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
+	void GetTotalWeaponEffectTime(); // PS2-DECL: cWeaponBloodhound::GetTotalWeaponEffectTime()
 };
 
 struct sWeaponDescInit;

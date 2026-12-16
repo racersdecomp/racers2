@@ -44,6 +44,7 @@ public:
 	float m_timer;             // 0xb8
 	float m_interval;          // 0xbc
 	cModel* m_model;           // 0xc0
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 };
 
 // VTABLE: LEGORACERS2 0x532c20

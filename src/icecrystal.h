@@ -111,6 +111,8 @@ public:
 	Vector m_unk0x9dc;          // 0x9dc
 	Vector m_unk0x9e8;          // 0x9e8
 	int m_unk0x9f4;            // 0x9f4
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
+	void GetTotalWeaponEffectTime(); // PS2-DECL: cWeaponIcespikes::GetTotalWeaponEffectTime()
 };
 
 // 0x576f98 is g_hitAnIceSpike (eventnames.h).

@@ -14,6 +14,7 @@ public:
 	virtual void Begin(int p_flag);
 	virtual void Restart();
 	virtual void LoadTextures();
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 };
 
 #endif // BONUSXALAX_H

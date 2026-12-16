@@ -169,6 +169,8 @@ public:
 	int m_unk0x228;                 // 0x228
 	sCorkQuad m_unk0x22c[8];        // 0x22c
 	cSoundVoice* m_unk0x5ac[4];     // 0x5ac launch, fly loop, explode, drill
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
+	void GetTotalWeaponEffectTime(); // PS2-DECL: cWeaponCorkScrew::GetTotalWeaponEffectTime()
 };
 
 // 0x576fc8 is eventnames.h's g_hitByCorkScrew.

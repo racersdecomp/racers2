@@ -147,6 +147,8 @@ public:
 	cHudChoiceList* m_list2;      // 0x180
 	float m_unk0x184;             // 0x184
 	int m_waiting;                // 0x188
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
+	void GetMapping(sLegoControllerMappings&); // PS2-DECL: cControllerConfig::GetMapping(sLegoControllerMappings&)
 };
 extern wchar_t g_unk0x6ff400[];
 struct sFeColour; // frontend.h (front-end unit statics)

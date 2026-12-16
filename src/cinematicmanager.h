@@ -192,6 +192,8 @@ struct cCinematicDirectorImp {
 	int m_unk0xc14;                    // 0xc14
 	int m_unk0xc18;                    // 0xc18
 	int m_unk0xc1c;                    // 0xc1c
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
+	void VerifyProposedShot(int, sCineEntry*); // PS2-DECL: cCinematicDirectorImp::VerifyProposedShot(int,sCinematicShot*)
 };
 
 // Manager of the race cinematics, 0x5c bytes.
@@ -216,6 +218,8 @@ public:
 	int GetViewportState(int p_slot) const;
 
 	cCinematicDirectorImp* m_viewportState; // 0x58
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
+	void SetViewportShot(int, sCineEntry&); // PS2-DECL: cCinematicDirector::SetViewportShot(int,sCinematicShot&)
 };
 
 

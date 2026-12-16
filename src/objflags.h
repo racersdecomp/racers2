@@ -83,6 +83,7 @@ struct cObjectControl {
 	unsigned int NoRenderInterp : 1;
 	unsigned int EyeCandyness : 2;
 	unsigned int Padding : 4;
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 };
 
 // FUNCTION: LEGORACERS2 0x404150

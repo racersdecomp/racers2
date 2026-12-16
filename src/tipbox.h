@@ -89,6 +89,8 @@ public:
 	sPoint2 m_NextTabPos;            // 0xf0
 	sPoint2 m_extraSize;              // 0xf8
 	sPoint2 m_NextTabSize;           // 0x100
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
+	void ClearMenuBox(); // PS2-DECL: cMenuBox::ClearMenuBox()
 };
 
 // The Game Flow's m_unk0x84.

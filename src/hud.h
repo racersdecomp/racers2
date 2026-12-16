@@ -213,6 +213,8 @@ public:
 	cSoundVoice* m_pSFXPowerSpin;    // 0x1fc sound playing for this HUD
 	float m_screenProjectionScaleX;           // 0x200
 	float m_screenProjectionScaleY;           // 0x204
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
+	void CalcCountDownTimeForWeapon(cLegoWeapon*); // PS2-DECL: cHUD::CalcCountDownTimeForWeapon(cLegoWeapon*)
 };
 
 

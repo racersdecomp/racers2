@@ -231,6 +231,7 @@ public:
 	cSpecialCharManager* m_pSpecialCharManager;   // 0x2494c
 	void UnregisterSpecialCharManager(cSpecialCharManager* p_manager); // PS2, unreferenced (no PC code) (hdr28)
 	void CopyOverlay(cOverlay* p_overlay); // PS2 cOverlayManager::CopyOverlay(cOverlay*) (Overlay.cpp, unreferenced); declaration only, no PC body; return type not attested (op126)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 };
 
 extern cOverlayManager g_overlayManager;

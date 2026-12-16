@@ -117,6 +117,8 @@ public:
 	cObject* m_listeners[2];      // 0xac
 	int m_unk0xb4;                // 0xb4 PS2? CutToNewPosition
 	int m_unk0xb8;                // 0xb8
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
+	void SetReverbArea(int, const Vector&); // PS2-DECL: cReverbAreaManager::SetReverbArea(int,const Vector&)
 };
 
 

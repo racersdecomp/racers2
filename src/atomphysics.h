@@ -159,6 +159,7 @@ public:
 	void TryToSleep();
 	void GetRelativeAttachedPos(Vector& p_out);
 	void UnlinkFromParentPhysics(int p_flag);
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 };
 
 #endif // ATOMPHYSICS_H

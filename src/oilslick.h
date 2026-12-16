@@ -47,6 +47,8 @@ public:
 	sOilQuad m_quad;     // 0x198
 	Vector m_unk0x208;    // 0x208: centre
 	Vector m_unk0x214;    // 0x214: ground normal
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
+	void GetTotalWeaponEffectTime(); // PS2-DECL: cWeaponOilslick::GetTotalWeaponEffectTime()
 };
 
 #endif // OILSLICK_H

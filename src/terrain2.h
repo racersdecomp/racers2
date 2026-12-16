@@ -277,6 +277,7 @@ public:
 	void eSetHeight(int p_x, int p_z, const unsigned short& p_height); // PS2, unreferenced (no PC code) (hdr29)
 	void eSetOffset(int p_x, int p_z, short p_offset); // PS2, unreferenced (no PC code) (hdr29)
 	void eSetVertPosition(int p_x, int p_z, const Vector& p_pos); // PS2, unreferenced (no PC code) (hdr29)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 };
 
 // FUNCTION: LEGORACERS2 0x4c81b0

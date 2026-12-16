@@ -43,6 +43,8 @@ public:
 	cLegoWeapon* m_unk0x1a4;      // 0x1a4 the weapon being stolen
 	cSoundVoice* m_unk0x1a8;      // 0x1a8 "Stealth Loop"
 	cSoundVoice* m_unk0x1ac;      // 0x1ac "Stealth Steal"
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
+	void GetTotalWeaponEffectTime(); // PS2-DECL: cWeaponStealth::GetTotalWeaponEffectTime()
 };
 
 #endif // STEALTH_H

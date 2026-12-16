@@ -153,6 +153,8 @@ public:
 	sSaveDataT<sBrickCreationWrapper> m_backup; // 0x1e34
 	cGoldenBrick* m_tracked[3];       // 0x3c68
 	int IsBonusVortexActive(const cBonusVortex*); // PS2 (no PC body; return type assumed)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
+	void SaveStoryData(); // PS2-DECL: cStoryManager::SaveStoryData()
 };
 
 // 0x53eb08: the five movies of the career.
