@@ -183,7 +183,7 @@ def main():
 #   2 raw    raw offset accesses / cast views in the .cpp and its own .h (comments and strings stripped):
 #              R1 '(char*)' or '(unsigned char*)' cast followed by '+ <number>' in the same statement
 #              R2 '*(T*)((char*)' style: a deref of a cast of a char-pointer expression
-#              R3 'm_unk0x<hex> +/- n' arithmetic, or '(T*)&m_unk0x<hex>' reinterpretation
+#              R3 '(T*)&m_unk0x<hex>' reinterpretation (the 'm_unk0x<hex> +/- n' arithmetic part was dropped by op157: 1 of 12 sampled hits real)
 #              R4 '(int)x + <number>' / '(unsigned)x + <number>' address arithmetic
 #              V1 '*(T*) expr', '*((int*) p + n)': deref of a pointer cast (any T; includes '*(int*) &m', '*(Vector*) p')
 #              V2 '((int*) x)[n]' (primitive T only): cast then index
@@ -193,6 +193,9 @@ def main():
 #              V6 every use of a src/ function-like macro whose body hits one of the rules above (AT(), FLOAT_BITS())
 #            Plain pointer downcasts ('(cFoo*) GetObject()', '((cFoo*) p)->m') are NOT counted. Overlapping matches of
 #            several rules count once. COM out-params '(void**) &p' are not counted; other legit hits go in the ledger.
+#            AUTO-EXEMPT (op157, _AUTO/_auto below): clear inherent shapes print as 'auto' and do not count (xor swap, float
+#            sign/abs bit test, colour pun, p_desc downcast deref, literal-free stride walk, SDK call-argument cast, char byte view,
+#            deref of a downcast call result, same-type temporary, the view macro's own #define line).
 #   3 enum   numeric state labels (son97 census, rough): every 'case <int>:' except 0/1/-1, plus '==' / '!='
 #            compares of a member/variable against an integer literal other than 0, 1, -1, minus names that are
 #            plainly not states (loop index / count / size / width / bits / result codes). Enumerators never count.
@@ -227,7 +230,7 @@ _PRIMPTR = (r'(?:(?:const|volatile)\s+)*(?:(?:unsigned|signed)\s+)?(?:char|short
 _RAW = [re.compile(p) for p in (
     r'\(\s*(?:unsigned\s+)?char\s*\*\s*\)[^;{}]*\+\s*' + _NUM,                                  # R1
     r'\*\s*\(\s*[A-Za-z_][\w\s:]*\*\s*\)\s*\(+\s*(?:\(\s*)?(?:unsigned\s+)?char\s*\*',            # R2
-    r'\bm_unk0x[0-9a-fA-F]+\s*[+\-]\s*\(?' + _NUM + r'|\(\s*[A-Za-z_][\w\s:]*\*\s*\)\s*&\s*m_unk0x[0-9a-fA-F]+',  # R3
+    r'\(\s*[A-Za-z_][\w\s:]*\*\s*\)\s*&\s*m_unk0x[0-9a-fA-F]+',                                # R3 (op157: arithmetic part dropped)
     r'\(\s*(?:int|unsigned(?:\s+int)?|DWORD|uintptr_t)\s*\)\s*[\w>.\-]+\s*\+\s*' + _NUM,        # R4
     r'\*\s*\(+\s*' + _PTR + r'\)',                                                                # V1
     r'\(\s*\(\s*' + _PRIMPTR + r'\)(?:[^()\[\];{}]|\([^()]*\))*\)\s*\[',                          # V2
@@ -235,6 +238,20 @@ _RAW = [re.compile(p) for p in (
     r'(?<![\w>])\(\s*' + _TYPE + r'\s*[\s*]*&\s*\)\s*(?!const\b|throw\b)(?=[A-Za-z_(*])|\breinterpret_cast\s*<',  # V4
     r'\(\s*' + _PTR + r'\)\s*\(\s*(?:int|unsigned(?:\s+int)?|DWORD)\s*\)',                            # V5
 )]
+# op157 auto-exemptions: a raw/view hit whose match plus the rest of its line fits one of these is INHERENT and is
+# counted as 'auto' (not open, not in the ledger). Calibrated on a 140-hit stratified sample (notes/workers/op157.md).
+_AUTO = [(n, re.compile(p)) for n, p in (
+    ('sdk-out', r'^\(\s*(?:const\s+)?(?:BYTE|LPBYTE|I[A-Z][A-Za-z]*\d*[A-Za-z]*)\s*\*+\s*\)\s*&'),   # (BYTE*) &v, (IDirect3DTexture8**) &p
+    ('desc-downcast', r'^\*\s*\(+\s*(?:const\s+)?\w+\s*\*\s*\)\s*p_desc\b(?!\s*(?:->|\.|\[|\+|-))'),  # *(sInitFoo*) p_desc: real subclass
+    ('stride', r'^\*\s*\(+\s*[\w\s:]+(?:\*\s*)+\)\s*\((?=[^()]*\+)[^()0-9]*\)'),                          # *(T*) (base + stride * i + off), no literal
+    ('float-sign', r'^\*\s*\(+\s*(?:unsigned\s+)?int\s*\*\s*\)\s*&[^;]*?&=?\s*\(?\s*0x(?:7[fF]{7}|80000000)\b'),  # fabs / sign-bit test
+    ('byte-view', r'^\(\s*\(\s*(?:(?:const|volatile)\s+)?(?:(?:unsigned|signed)\s+)?char\s*\*\s*\)\s*&'),   # ((unsigned char*) &v)[n]
+    ('colour-pun', r'^\*\s*\(+\s*(?:const\s+)?(?:unsigned\s+int|int|DWORD)\s*\*\s*\)\s*&?\s*[\w.\->\[\]]*?col'),  # *(unsigned int*) &colour
+    ('same-type-temp', r'^\(\s*(?:const\s+)?(\w+)\s*&\s*\)\s*\1\s*\('),                              # (const String24&) String24(x)
+    ('deref-call', r'^\*\s*\(\s*\(\s*[\w\s:]+\*\s*\)\s*[\w.\->]+(?:\([^()]*\))?\s*\)\s*->\s*\w+\s*\('),  # *((cFoo*) p)->GetPos(): downcast, deref of a call result
+)]
+
+
 _INT = r'(-?' + _NUM + r')[uUlL]*'
 _CMP = re.compile(r'([A-Za-z_]\w*(?:\s*(?:->|\.|::)\s*[A-Za-z_]\w*|\s*\[[^\]\n]*\])*)(?:\(\))?\s*(==|!=)\s*' + _INT + r'(?![\w.])')
 _CASE = re.compile(r'\bcase\s+' + _INT + r'\s*:')
@@ -302,10 +319,32 @@ def _merge(spans):
     return out
 
 
-def _hits(stripped, raw, rxs):
+def _auto(stripped, a, b):
+    """op157: auto-exemption name for the merged hit stripped[a:b], or None (see _AUTO)"""
+    eol = stripped.find('\n', a)
+    rest = stripped[a:eol if eol >= 0 else len(stripped)]
+    before = stripped[:a].rstrip()[-1:]
+    line = stripped[stripped.rfind('\n', 0, a) + 1:eol if eol >= 0 else len(stripped)]
+    if re.search(r'\b(?:XorSwap|SWAP_BITS)\s*\(', line) or re.match(r'\*\s*\(\s*(?:unsigned\s+)?int\s*\*\s*\)\s*&[^;=]*\^=', rest):
+        return 'xor-swap'                                      # xor swap of floats / pointers through int: the cast is the idiom
+    if re.match(r'\s*#\s*define\b', stripped[stripped.rfind('\n', 0, a) + 1:a + 1]):
+        return 'macro-def'                                     # the view macro's own #define line: its uses count (V6)
+    for n, rx in _AUTO:
+        if rx.match(rest) and (not n.startswith('sdk') or before in '(,'):     # SDK casts only as call arguments
+            return n
+    return None
+
+
+def _hits(stripped, raw, rxs, auto=None):
+    """[(line_no, source_line)] of open hits; auto-exempt hits go to the 'auto' Counter when one is given"""
     lines = raw.split('\n')
     out = []
-    for a, _b in _merge([m.span() for rx in rxs for m in rx.finditer(stripped)]):
+    for a, b in _merge([m.span() for rx in rxs for m in rx.finditer(stripped)]):
+        n = _auto(stripped, a, b)
+        if n:
+            if auto is not None:
+                auto[n] += 1
+            continue
         ln = stripped.count('\n', 0, a) + 1
         out.append((ln, lines[ln - 1] if ln <= len(lines) else ''))
     return out
@@ -313,13 +352,19 @@ def _hits(stripped, raw, rxs):
 
 def _view_macros(src):
     """regex matching uses of function-like macros that wrap a raw access / cast view (not their #define lines)"""
-    names = set()
+    names = set(); defs = []
     for f in os.listdir(src):
         if f.endswith(('.cpp', '.h')):
             for m in re.finditer(r'^[ \t]*#[ \t]*define[ \t]+(\w+)\([^)\n]*\)((?:.*\\\n)*.*)',
                                  _strip(_read(os.path.join(src, f)).replace('\r\n', '\n')), re.M):
-                if any(rx.search(m.group(2)) for rx in _RAW):
-                    names.add(m.group(1))
+                defs.append((m.group(1), m.group(2)))
+    grew = True
+    while grew:                                                  # op157: transitive (F(T, off) = AT(T, this, off))
+        grew = False
+        for n, body in defs:
+            if n not in names and (any(rx.search(body) for rx in _RAW) or
+                                   any(re.search(r'\b%s\s*\(' % k, body) for k in names)):
+                names.add(n); grew = True
     return [re.compile(r'(?<!define )\b(?:%s)\s*\(' % '|'.join(sorted(names)))] if names else []
 
 
@@ -368,9 +413,9 @@ def closure_rows(only=None):
         ht = _strip(hraw)
         ents = reviewed.get(f, [])
         pat = lambda *items: [e[1] for e in ents if e[0] in items]
-        rawn = rawrev = inh_n = 0
+        rawn = rawrev = inh_n = 0; auto = collections.Counter()
         for st, rw in ((t, raw), (ht, hraw)):
-            hl = _hits(st, rw, rxs)
+            hl = _hits(st, rw, rxs, auto)
             o, r = _review(hl, pat('raw', 'inherent'))
             rawn += o; rawrev += r
             inh_n += _review(hl, pat('inherent'))[1]
@@ -399,7 +444,7 @@ def closure_rows(only=None):
         decl = sum(1 for l in hraw.split('\n')
                    if 'PS2-DECL block' not in l and 'absent from PS2' not in l and ('PS2-DECL' in l or 'UNSURE-SIG' in l))
         row = dict(file=f, rows=open_rows.get(f, 0), raw=rawn, enum=enum, pads=pads, decl=decl, desc=desc,
-                   rv_raw=rawrev - inh_n, rv_inh=inh_n, rv_enum=enumrev)
+                   rv_raw=rawrev - inh_n, rv_inh=inh_n, rv_enum=enumrev, rv_auto=sum(auto.values()), auto=dict(auto))
         row['closed'] = not (row['rows'] or rawn or enum or pads or decl) and desc != 'open'
         row['addrs'] = addrs.get(f, [])
         out.append(row)
@@ -443,6 +488,11 @@ def closure_main(argv):
                   r['rv_raw'] or r['rv_inh'] or r['rv_enum']) else ''))
     if not only:
         print('\nfiles closed (checks 1-5) of %d: %d' % (n, closed))
+        ac = collections.Counter()
+        for r in rows:
+            ac.update(r['auto'])
+        print('auto-exempt raw hits (inherent patterns, not counted): %d  (%s)' % (
+            sum(ac.values()), ', '.join('%s %d' % kv for kv in ac.most_common())))
         print('reviewed hits (not counted): raw %d, inherent %d, enum %d; desc n/a %d done %d open %d unrecorded %d' % (
             sum(r['rv_raw'] for r in rows), sum(r['rv_inh'] for r in rows), sum(r['rv_enum'] for r in rows),
             *(sum(1 for r in rows if r['desc'] == d) for d in ('n/a', 'done', 'open', '?'))))
