@@ -346,8 +346,8 @@ void cOcclusionDeterminer::SetupGridInformation(cTerrain2& p_terrain)
 					for (tx = 0; tx < 2; tx++) {
 						cOcclusionGridInfo* src =
 							FUN_inline_Cell(level - 1, x * 2 + tx, ty + y * 2);
-						GetMinVector(dst->m_centre, src->m_centre);
-						GetMaxVector(dst->m_half, src->m_half);
+						dst->m_centre.Min(src->m_centre);
+						dst->m_half.Max(src->m_half);
 					}
 				}
 			}

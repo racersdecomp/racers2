@@ -73,7 +73,7 @@ struct sDesc0x480400 : sEventDescHead {
 typedef cSoundEvent cEvent0x480400; // ctor 0x480400 (event.h)
 
 struct sDesc0x480440 : sEventDescHead {
-	// 0x480440 (sEventDesc::FUN_00480440) fills in the defaults. // PS2? sInitCinematicEvent::sInitCinematicEvent
+	// 0x480440 (sEventDesc::SetCinematicDefaults) fills in the defaults. // PS2? sInitCinematicEvent::sInitCinematicEvent
 	int m_unk0x08;        // 0x08
 	int m_unk0x0c;        // 0x0c
 	float m_unk0x10;      // 0x10

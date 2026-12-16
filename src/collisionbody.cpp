@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "collisionbody.h"
+#include "sphere.h"
 
 #include "carbuilderwheel.h"
 #include "unk679e34.h"
@@ -18,8 +19,8 @@ cCollisionShell::cCollisionShell(const scOBox& p_box)
 // FUNCTION: LEGORACERS2 0x4d7910
 void cCollisionShell::ResetBoundingBox(const scOBox& p_box)
 {
-	m_unk0x04.m_unk0x14 = 1;
-	*m_unk0x04.m_unk0x0c = p_box;
+	m_unk0x04.m_numBoxes = 1;
+	*m_unk0x04.m_boxes = p_box;
 	Vector tmp1;
 	Vector tmp2;
 	m_bounds = sUnk0x4d7bc0Bounds(m_unk0x04.GetPmin(), m_unk0x04.GetPmax());
@@ -194,8 +195,8 @@ int cCollisionObject::RayIntersect(const Vector& p_start, const Vector& p_dir, s
 // FUNCTION: LEGORACERS2 0x4d8300
 void cCollisionObject::UpdateBox(int p_index, const Vector& p_pos, const Quaternion& p_rot)
 {
-	if (p_index >= 0 && p_index <= m_model->m_unk0x04.m_unk0x10) {
-		m_model->m_unk0x04.m_unk0x08[p_index].m_pos = p_pos;
+	if (p_index >= 0 && p_index <= m_model->m_unk0x04.m_numSpheres) {
+		m_model->m_unk0x04.m_spheres[p_index].m_centre = p_pos;
 	}
 }
 
@@ -242,7 +243,7 @@ void cCollisionObject::GetOBox(scOBox& p_box) const
 // FUNCTION: LEGORACERS2 0x4d8460
 void cCollisionObject::SetupAsRay(const Vector& p_pos, const Vector& p_axis, float p_scale)
 {
-	scOBox* box = m_model->m_unk0x04.m_unk0x0c;
+	scOBox* box = m_model->m_unk0x04.m_boxes;
 	Matrix rot;
 	rot.CreateReorientationMatrix(Vector(1.0f, 0.0f, 0.0f), p_axis);
 

@@ -134,3 +134,5 @@ model.cpp	desc	n/a	no init/desc struct: cModel is read from a file; sModel*Recor
 racemanager.cpp	enum	m_trackID [!=]= 5\b	single track number (boss race of a world); no enum with >=2 evidenced names (card item 3)	son169
 racemanager.cpp	enum	p_c != -1	-1 = keep the lap count sentinel (card item 3)	son169
 racemanager.cpp	desc	done	sInitRaceManager : sInitCObject already follows the init/desc hierarchy	son169
+hullgeom.cpp	desc	n/a	scShape is not a factory object (no init/desc struct) (card item 6)	op148
+event.cpp	desc	open	sEventDesc is one fitted struct for all event types (PS2: per-type sInit*Event : sInitScriptedEvent); note only	son170

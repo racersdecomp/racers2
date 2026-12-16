@@ -17,9 +17,6 @@
 // geometry into the shared contact buffer; the lists they gather from the hull queries are kept in
 // a big stack object, scColl below (names are guesses).
 
-void FUN_004f9170(float* p_min, float* p_v);
-void FUN_004f91b0(float* p_max, float* p_v);
-
 // FUNCTION: LEGORACERS2 0x4f90e0
 int FindPowerOfTwo(int p_mask)
 {
@@ -46,48 +43,51 @@ scShape::scShape(cTerrain2* p_source)
 {
 	Reset();
 	Allocate(0, 0, 0, 1);
-	scTerrain* owner = m_unk0x04;
+	scTerrain* owner = m_terrain;
 	owner->m_mesh.Reset();
 	owner->m_unk0x00 = 0;
-	m_unk0x04->Build((cTerrain2*) p_source);
+	m_terrain->Build((cTerrain2*) p_source);
 }
 
 // FUNCTION: LEGORACERS2 0x4f9150
 void scShape::Reset()
 {
-	m_unk0x00 = 0;
-	m_unk0x04 = 0;
-	m_unk0x08 = 0;
-	m_unk0x0c = 0;
-	m_unk0x14 = 0;
-	m_unk0x10 = 0;
+	m_tree = 0;
+	m_terrain = 0;
+	m_spheres = 0;
+	m_boxes = 0;
+	m_numBoxes = 0;
+	m_numSpheres = 0;
 }
 
+// PS2 GetMinVector / GetMaxVector: componentwise minimum / maximum into p_a. The PS2 map has them only in
+// scShape.cpp (defined there, inlined by MW, dead copies kept), so they are this file's own functions, not header
+// inlines (op148; occlusion.cpp uses Vector::Min / Max). Operand order (p_b first) is the PC's (PS2 silent: c.lt only).
 // FUNCTION: LEGORACERS2 0x4f9170
-void FUN_004f9170(float* p_min, float* p_point)
+void GetMinVector(Vector& p_a, const Vector& p_b)
 {
-	if (p_point[0] < p_min[0]) {
-		p_min[0] = p_point[0];
+	if (p_b.m_x < p_a.m_x) {
+		p_a.m_x = p_b.m_x;
 	}
-	if (p_point[1] < p_min[1]) {
-		p_min[1] = p_point[1];
+	if (p_b.m_y < p_a.m_y) {
+		p_a.m_y = p_b.m_y;
 	}
-	if (p_point[2] < p_min[2]) {
-		p_min[2] = p_point[2];
+	if (p_b.m_z < p_a.m_z) {
+		p_a.m_z = p_b.m_z;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4f91b0
-void FUN_004f91b0(float* p_max, float* p_point)
+void GetMaxVector(Vector& p_a, const Vector& p_b)
 {
-	if (p_point[0] > p_max[0]) {
-		p_max[0] = p_point[0];
+	if (p_b.m_x > p_a.m_x) {
+		p_a.m_x = p_b.m_x;
 	}
-	if (p_point[1] > p_max[1]) {
-		p_max[1] = p_point[1];
+	if (p_b.m_y > p_a.m_y) {
+		p_a.m_y = p_b.m_y;
 	}
-	if (p_point[2] > p_max[2]) {
-		p_max[2] = p_point[2];
+	if (p_b.m_z > p_a.m_z) {
+		p_a.m_z = p_b.m_z;
 	}
 }
 
@@ -100,30 +100,29 @@ Vector scShape::GetPmin() const
 	min.m_z = 1e8f;
 	int i;
 
-	// UNSURE-SCOPE: the block ends corner's lifetime before the terrain query, so that call's
-	// temporary can reuse corner's stack slot (the original's slot is not reproduced since GetPmin/GetPmax
-	// return by value: 99.10, son148).
+	// UNSURE-SCOPE: `corner` lives in its own block round the hull test only: the box and terrain call temporaries
+	// then share its slot as in the original (op148; corner over all three loops 99.10, son148).
+	for (i = 0; i < m_numSpheres; i++) {
+		scSphere* sphere = &m_spheres[i];
+		Vector extent;
+		extent.Set(sphere->m_centre.m_x - sphere->m_radius, sphere->m_centre.m_y - sphere->m_radius, sphere->m_centre.m_z - sphere->m_radius);
+		GetMinVector(min, extent);
+	}
+	for (i = 0; i < m_numBoxes; i++) {
+		GetMinVector(min, m_boxes[i].GetPmin());
+	}
 	{
 		Vector corner;
-		for (i = 0; i < m_unk0x10; i++) {
-			float* sphere = (float*) ((char*) m_unk0x08 + i * 0x14);
-			Vector extent;
-			extent.Set(sphere[0] - sphere[3], sphere[1] - sphere[3], sphere[2] - sphere[3]);
-			FUN_004f9170((float*) &min, (float*) &extent);
-		}
-		for (i = 0; i < m_unk0x14; i++) {
-			FUN_004f9170((float*) &min, (float*) &m_unk0x0c[i].GetPmin());
-		}
-		scAABBtree* hull = m_unk0x00;
+		scAABBtree* hull = m_tree;
 		if (hull) {
 			Vector extent = hull->m_unk0x18;
 			extent -= hull->m_unk0x24;
 			corner = extent;
-			FUN_004f9170((float*) &min, (float*) &corner);
+			GetMinVector(min, corner);
 		}
 	}
-	if (m_unk0x04) {
-		FUN_004f9170((float*) &min, (float*) &m_unk0x04->GetPmin());
+	if (m_terrain) {
+		GetMinVector(min, m_terrain->GetPmin());
 	}
 	return min;
 }
@@ -137,91 +136,83 @@ Vector scShape::GetPmax() const
 	max.m_z = -1e8f;
 	int i;
 
-	// UNSURE-SCOPE: the block ends corner's lifetime before the terrain query, so that call's
-	// temporary can reuse corner's stack slot (the original's slot is not reproduced since GetPmin/GetPmax
-	// return by value: 99.10, son148).
+	// UNSURE-SCOPE: as GetPmin.
+	for (i = 0; i < m_numSpheres; i++) {
+		scSphere* sphere = &m_spheres[i];
+		Vector extent;
+		extent.Set(sphere->m_centre.m_x + sphere->m_radius, sphere->m_centre.m_y + sphere->m_radius, sphere->m_centre.m_z + sphere->m_radius);
+		GetMaxVector(max, extent);
+	}
+	for (i = 0; i < m_numBoxes; i++) {
+		GetMaxVector(max, m_boxes[i].GetPmax());
+	}
 	{
 		Vector corner;
-		for (i = 0; i < m_unk0x10; i++) {
-			float* sphere = (float*) &m_unk0x08[i];
-			Vector extent;
-			extent.Set(sphere[0] + sphere[3], sphere[1] + sphere[3], sphere[2] + sphere[3]);
-			FUN_004f91b0((float*) &max, (float*) &extent);
-		}
-		for (i = 0; i < m_unk0x14; i++) {
-			FUN_004f91b0((float*) &max, (float*) &m_unk0x0c[i].GetPmax());
-		}
-		scAABBtree* hull = m_unk0x00;
+		scAABBtree* hull = m_tree;
 		if (hull) {
 			Vector extent = hull->m_unk0x18;
 			extent += hull->m_unk0x24;
 			corner = extent;
-			FUN_004f91b0((float*) &max, (float*) &corner);
+			GetMaxVector(max, corner);
 		}
 	}
-	if (m_unk0x04) {
-		FUN_004f91b0((float*) &max, (float*) &m_unk0x04->GetPmax());
+	if (m_terrain) {
+		GetMaxVector(max, m_terrain->GetPmax());
 	}
 	return max;
 }
 
-// Allocates the parts: p_a spheres, p_b boxes, p_c a hull, p_d an owner instance.
-// File-local view for the sphere array `new` of Allocate: the original's element constructor is an empty
-// inline (PS2 scSphere::scSphere(); the array keeps the dead count of its emptied constructor loop).
-struct sHullSphereNew : public sUnk0x14 {
-	sHullSphereNew() {}
-};
-
+// Allocates the parts: p_numSpheres spheres, p_numBoxes boxes, the hull if p_tree, the terrain hull if p_terrain.
 // FUNCTION: LEGORACERS2 0x4f9490
-void scShape::Allocate(int p_a, int p_b, int p_c, int p_d)
+void scShape::Allocate(int p_numSpheres, int p_numBoxes, int p_tree, int p_terrain)
 {
 	Delete();
 
-	if (p_a > 0) {
-		m_unk0x08 = new sHullSphereNew[p_a];
+	if (p_numSpheres > 0) {
+		m_spheres = new scSphere[p_numSpheres];
 	}
 	else {
-		m_unk0x08 = 0;
+		m_spheres = 0;
 	}
 
-	if (p_b > 0) {
-		m_unk0x0c = new scOBox[p_b];
+	if (p_numBoxes > 0) {
+		m_boxes = new scOBox[p_numBoxes];
 	}
 	else {
-		m_unk0x0c = 0;
+		m_boxes = 0;
 	}
 
-	if (p_c) {
-		m_unk0x00 = new scAABBtree;
+	if (p_tree) {
+		m_tree = new scAABBtree;
 	}
 	else {
-		m_unk0x00 = 0;
+		m_tree = 0;
 	}
 
-	if (p_d) {
-		m_unk0x04 = new scTerrain;
+	if (p_terrain) {
+		m_terrain = new scTerrain;
 	}
 	else {
-		m_unk0x04 = 0;
+		m_terrain = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4f9640
 void scShape::Delete()
 {
-	scTerrain* owner = m_unk0x04;
+	scTerrain* owner = m_terrain;
 	if (owner) {
 		delete owner;
 	}
-	scAABBtree* hull = m_unk0x00;
+	scAABBtree* hull = m_tree;
 	if (hull) {
 		delete hull;
 	}
-	if (m_unk0x08) {
-		operator delete(m_unk0x08);
+	if (m_spheres) {
+		operator delete(m_spheres);
 	}
-	if (m_unk0x0c) {
-		operator delete(m_unk0x0c);
+	if (m_boxes) {
+		operator delete(m_boxes);
 	}
 	Reset();
 }
@@ -231,9 +222,9 @@ int scShape::Intersect(scShape* p_other)
 {
 	int result = 0;
 
-	if (p_other->m_unk0x10) {
-		sUnk0x14* sphere = p_other->m_unk0x08;
-		sUnk0x14* end = sphere + p_other->m_unk0x10;
+	if (p_other->m_numSpheres) {
+		scSphere* sphere = p_other->m_spheres;
+		scSphere* end = sphere + p_other->m_numSpheres;
 		if (sphere != end) {
 			scSphere local;
 			scSphere* dst = &local;
@@ -254,10 +245,10 @@ int scShape::Intersect(scShape* p_other)
 		}
 	}
 
-	if (p_other->m_unk0x14) {
+	if (p_other->m_numBoxes) {
 		scOBox local;
-		scOBox* box = p_other->m_unk0x0c;
-		scOBox* end = box + p_other->m_unk0x14;
+		scOBox* box = p_other->m_boxes;
+		scOBox* end = box + p_other->m_numBoxes;
 		if (box != end) {
 			do {
 				scPhysics* rel = &pCollisionManager->m_rel;
@@ -357,9 +348,9 @@ int scShape::Intersect(scSphere& p_sphere)
 	scColl hits;
 	int result = 0;
 
-	if (m_unk0x10 != 0) {
-		scSphere* s = (scSphere*) m_unk0x08;
-		scSphere* end = s + m_unk0x10;
+	if (m_numSpheres != 0) {
+		scSphere* s = m_spheres;
+		scSphere* end = s + m_numSpheres;
 		for (; s != end; s++) {
 			if (s->Intersect(p_sphere)) {
 				result = 1;
@@ -367,9 +358,9 @@ int scShape::Intersect(scSphere& p_sphere)
 		}
 	}
 
-	if (m_unk0x14 != 0) {
-		scOBox* b = m_unk0x0c;
-		scOBox* end = b + m_unk0x14;
+	if (m_numBoxes != 0) {
+		scOBox* b = m_boxes;
+		scOBox* end = b + m_numBoxes;
 		for (; b != end; b++) {
 			if (b->Intersect(p_sphere, 0)) {
 				result = 1;
@@ -377,7 +368,7 @@ int scShape::Intersect(scSphere& p_sphere)
 		}
 	}
 
-	if (m_unk0x00 != 0 || m_unk0x04 != 0) {
+	if (m_tree != 0 || m_terrain != 0) {
 		hits.m_box = 0;
 		hits.m_numA = 0;
 		hits.m_numB = 0;
@@ -385,7 +376,7 @@ int scShape::Intersect(scSphere& p_sphere)
 		hits.m_freeHeads[0] = -1;
 		hits.m_freeHeads[1] = -1;
 		hits.m_freeHeads[2] = -1;
-		if (m_unk0x00 ? m_unk0x00->Intersect(p_sphere, hits) : m_unk0x04->Intersect(p_sphere, hits)) {
+		if (m_tree ? m_tree->Intersect(p_sphere, hits) : m_terrain->Intersect(p_sphere, hits)) {
 			result = 1;
 			ProcessContacts(hits, p_sphere.m_centre);
 		}
@@ -428,19 +419,19 @@ int scShape::Intersect(scOBox& p_box)
 	scColl hits;
 	int result = 0;
 
-	if (m_unk0x10 != 0) {
-		sUnk0x14* s = m_unk0x08;
-		sUnk0x14* end = s + m_unk0x10;
+	if (m_numSpheres != 0) {
+		scSphere* s = m_spheres;
+		scSphere* end = s + m_numSpheres;
 		for (; s != end; s++) {
-			if (p_box.Intersect(*(scSphere*) s, 1)) {
+			if (p_box.Intersect(*s, 1)) {
 				result = 1;
 			}
 		}
 	}
 
-	if (m_unk0x14 != 0) {
-		scOBox* b = m_unk0x0c;
-		scOBox* end = b + m_unk0x14;
+	if (m_numBoxes != 0) {
+		scOBox* b = m_boxes;
+		scOBox* end = b + m_numBoxes;
 		for (; b != end; b++) {
 			if (b->Intersect(p_box)) {
 				result = 1;
@@ -448,7 +439,7 @@ int scShape::Intersect(scOBox& p_box)
 		}
 	}
 
-	if (m_unk0x00 != 0 || m_unk0x04 != 0) {
+	if (m_tree != 0 || m_terrain != 0) {
 		hits.m_box = &p_box;
 		hits.m_numA = 0;
 		hits.m_numB = 0;
@@ -456,7 +447,7 @@ int scShape::Intersect(scOBox& p_box)
 		hits.m_freeHeads[0] = -1;
 		hits.m_freeHeads[1] = -1;
 		hits.m_freeHeads[2] = -1;
-		if (m_unk0x00 ? m_unk0x00->Intersect(p_box, hits) : m_unk0x04->Intersect(p_box, hits)) {
+		if (m_tree ? m_tree->Intersect(p_box, hits) : m_terrain->Intersect(p_box, hits)) {
 			result = 1;
 			ProcessContacts(hits, p_box.m_centre);
 		}
@@ -471,22 +462,22 @@ int scShape::RayIntersect(const Vector& p_start, const Vector& p_dir, sUnk0x4d81
 {
 	int hit = 0;
 	int i = 0;
-	if (m_unk0x10 > 0) {
+	if (m_numSpheres > 0) {
 		do {
-			if (((scSphere*) &m_unk0x08[i])->RayIntersect(p_start, p_dir, *((sContact*) &p_out))) {
+			if (m_spheres[i].RayIntersect(p_start, p_dir, *((sContact*) &p_out))) {
 				hit = 1;
 			}
 			i++;
-		} while (i < m_unk0x10);
+		} while (i < m_numSpheres);
 	}
 
-	if (m_unk0x00 != 0 || m_unk0x04 != 0) {
+	if (m_tree != 0 || m_terrain != 0) {
 		int childHit;
-		if (m_unk0x00) {
-			childHit = m_unk0x00->RayIntersect(p_start, p_dir, *((sUnk0x50b380*) &p_out));
+		if (m_tree) {
+			childHit = m_tree->RayIntersect(p_start, p_dir, *((sUnk0x50b380*) &p_out));
 		}
 		else {
-			childHit = m_unk0x04->RayIntersect(p_start, p_dir, p_out);
+			childHit = m_terrain->RayIntersect(p_start, p_dir, p_out);
 		}
 		if (childHit) {
 			return 1;
@@ -512,18 +503,19 @@ static inline void SweepSphere(scSphere* p_sphere, const Vector* p_start, const 
 int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 {
 	int hit = 0;
-	float* box = (float*) &p_box;
-	// The half-length is read through the float view of the box: a value of its own for c2 (SUMWALK, op53), which
-	// is what puts the x term first in the three extent sums below.
-	float len = box[12];
+	// UNSURE-REF: reference local reproduces original order; author intent unverified. The half-length read through
+	// a fresh reference to the box is a value of its own for c2 (SUMWALK-ALIAS, op53 / op147): it puts the x term first
+	// in the three extent sums below (the old float view box[12] did the same; p_box.m_half.m_x direct 92.59).
+	const scOBox& box = p_box;
+	float len = box.m_half.m_x;
 	Vector* dir = &p_box.m_axis[0];
 	Vector sweep = *dir;
 	p_out.m_unk0x24 = 1.0f;
 	sweep *= len;
 
-	if (m_unk0x10 != 0) {
-		scSphere* s = (scSphere*) m_unk0x08;
-		scSphere* end = s + m_unk0x10;
+	if (m_numSpheres != 0) {
+		scSphere* s = m_spheres;
+		scSphere* end = s + m_numSpheres;
 		for (; s != end; s++) {
 			if (s->RayIntersect(p_box.m_centre, sweep, p_out)) {
 				hit = 1;
@@ -532,18 +524,18 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 	}
 
 	// The boxes of the model are walked without doing anything.
-	if (m_unk0x14 != 0) {
-		scOBox* b = m_unk0x0c;
-		scOBox* end = b + m_unk0x14;
+	if (m_numBoxes != 0) {
+		scOBox* b = m_boxes;
+		scOBox* end = b + m_numBoxes;
 		for (; b != end; b++) {
 		}
 	}
 
-	if (m_unk0x00 == 0 && m_unk0x04 == 0) {
+	if (m_tree == 0 && m_terrain == 0) {
 		return hit;
 	}
 
-	if (m_unk0x00 != 0) {
+	if (m_tree != 0) {
 		float ex = AbsBits(dir->m_x) * p_box.m_half.m_x + AbsBits(p_box.m_axis[1].m_x) * p_box.m_half.m_y + AbsBits(p_box.m_axis[2].m_x) * p_box.m_half.m_z;
 		float ey = AbsBits(dir->m_y) * p_box.m_half.m_x +AbsBits(p_box.m_axis[1].m_y) * p_box.m_half.m_y + AbsBits(p_box.m_axis[2].m_y) * p_box.m_half.m_z;
 		float ez = AbsBits(dir->m_z) * p_box.m_half.m_x +AbsBits(p_box.m_axis[1].m_z) * p_box.m_half.m_y + AbsBits(p_box.m_axis[2].m_z) * p_box.m_half.m_z;
@@ -555,15 +547,15 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 		hi.m_x += ex;
 		hi.m_y += ey;
 		hi.m_z += ez;
-		if (m_unk0x00->Intersect(lo, hi) && m_unk0x00->m_mesh.RayIntersect(*(const Vector*) box, sweep, *(sUnk0x4d81b0*) &p_out, scAABBtree::TriList)) {
+		if (m_tree->Intersect(lo, hi) && m_tree->m_mesh.RayIntersect(box.m_centre, sweep, *(sUnk0x4d81b0*) &p_out, scAABBtree::TriList)) {
 			hit = 1;
 		}
 	}
 
-	if (m_unk0x04 != 0) {
+	if (m_terrain != 0) {
 		scSphere probe;
 		SweepSphere(&probe, &p_box.m_centre, dir, &p_box);
-		if (m_unk0x04->Intersect(probe) && m_unk0x04->m_mesh.RayIntersect(*(const Vector*) box, sweep, *(sUnk0x4d81b0*) &p_out)) {
+		if (m_terrain->Intersect(probe) && m_terrain->m_mesh.RayIntersect(box.m_centre, sweep, *(sUnk0x4d81b0*) &p_out)) {
 			return 1;
 		}
 	}
