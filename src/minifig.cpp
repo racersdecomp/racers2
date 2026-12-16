@@ -50,15 +50,9 @@ const float g_unk0x531b3c = 1.75f;
 
 // FUNCTION: LEGORACERS2 0x44e420
 sMiniFigDesc::sMiniFigDesc(cLegoRacer* p_a, int p_b, int p_c, int p_d, int p_e, const String24& p_name)
-	: sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName))
+	: sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+	  m_unk0x34(p_a), m_unk0x38(p_b), m_unk0x3c(p_c), m_unk0x40(0), m_unk0x44(p_d), m_unk0x48(p_e), m_unk0x4c(p_name)
 {
-	m_unk0x34 = (int) p_a;
-	m_unk0x38 = p_b;
-	m_unk0x3c = p_c;
-	m_unk0x40 = 0;
-	m_unk0x44 = p_d;
-	m_unk0x48 = p_e;
-	m_unk0x4c = FUN_inline_NameData(p_name);
 }
 
 // Initialisers 0x44e4c0 (body), 0x44e6b0 (head), 0x44e850 (alien body) and 0x44ea40 (rama body). Built
@@ -138,7 +132,7 @@ void cLegoMiniFig::InitialiseObject()
 			m_unk0x80 = tRaceHuman;
 		}
 
-		desc->m_name = *(String24*) &m_unk0xa4;
+		desc->m_name = m_unk0xa4;
 		m_unk0x64 = new cLegoSkeleton(desc);
 		m_unk0x64->GetControl().SetNoAutoDelete(1);
 		sFileName model = *db->GetHeadModelName(m_unk0x84, m_unk0x80);
@@ -348,7 +342,7 @@ int cLegoMiniFig::UpdateObject(float p_time)
 
 // FUNCTION: LEGORACERS2 0x44f450
 cLegoMiniFig::cLegoMiniFig(sMiniFigDesc& p_desc)
-	: cObject(tGeneralP1, &p_desc, 0), m_state(p_desc.m_unk0x38), m_unk0x5c((cLegoRacer*) p_desc.m_unk0x34),
+	: cObject(tGeneralP1, &p_desc, 0), m_state(p_desc.m_unk0x38), m_unk0x5c(p_desc.m_unk0x34),
 	  m_unk0x70(p_desc.m_unk0x3c), m_unk0x74(p_desc.m_unk0x40), m_unk0x78(p_desc.m_unk0x44),
 	  m_unk0x7c(p_desc.m_unk0x48), m_unk0xa4(p_desc.m_unk0x4c)
 {
@@ -533,8 +527,8 @@ void cLegoMiniFig::ModeDriving(float p_time)
 	DoSeatPositionThing(0);
 	PositionFigHead();
 	MakeTheMiniFigLookSomewhereInteresting();
-	unsigned int input = *(unsigned int*) m_unk0x5c->GetControlData(0);
-	float axis = (float) ((signed char*) &input)[2] * (1.0f / 127.0f);
+	sAIInput input = *m_unk0x5c->GetControlData(0);
+	float axis = (float) input.m_steer * (1.0f / 127.0f);
 	if (axis < 0.0f) {
 		m_unk0xe4 = m_unk0xe4 - p_time * 4.0f;
 		if (m_unk0xe4 < -1.0f) {
@@ -853,7 +847,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 void cLegoMiniFig::ModeOnFoot(float p_time)
 {
 	float steer = 0.0f;
-	unsigned int input = *(unsigned int*) m_unk0x5c->GetControlData(0);
+	sAIInput input = *m_unk0x5c->GetControlData(0);
 	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
 	switch (m_unk0x11c) {
 	default:
@@ -865,7 +859,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 		}
 		break;
 	case tMiniFigRunRunning: {
-		if (input & 0x100) {
+		if (input.m_bit0) {
 			m_unk0x124 = m_unk0x124 + 0.05f;
 			if (m_unk0x124 > 1.0f) {
 				m_unk0x124 = 1.0f;
@@ -878,7 +872,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 			}
 		}
 
-		float axis = (float) ((signed char*) &input)[2] * (1.0f / 127.0f);
+		float axis = (float) input.m_steer * (1.0f / 127.0f);
 		float step = p_time * 3.0f;
 		if (axis > 0.1f) {
 			m_unk0x128 = m_unk0x128 - step;

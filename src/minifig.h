@@ -8,16 +8,6 @@
 
 // Character database (gTheGameManager.m_pBodypartManager, a cGameManager member, gamemanager.h): chardb.h.
 
-// A name stored without running String24's constructor (the original copies the bytes).
-struct sNameData {
-	char m_name[0x18];
-};
-
-inline const sNameData& FUN_inline_NameData(const String24& p_name)
-{
-	return *(const sNameData*) &p_name;
-}
-
 // Description of a cLegoMiniFig (constructor 0x44f450); laid out like sObjectDesc up to 0x34.
 // SIZE 0x64 (0x4297d0 frame: the description ends where the next stack object starts; the .bss copies are
 // 8-byte aligned, 0x68 apart; an original variable sits at 0x56cc94 = fig_init + 0x64)
@@ -26,13 +16,13 @@ inline const sNameData& FUN_inline_NameData(const String24& p_name)
 struct sMiniFigDesc : public sInitCObject {
 	sMiniFigDesc(cLegoRacer* p_a, int p_b, int p_c, int p_d, int p_e, const String24& p_name);
 
-	int m_unk0x34;              // 0x34
+	cLegoRacer* m_unk0x34;      // 0x34
 	int m_unk0x38;              // 0x38
 	int m_unk0x3c;              // 0x3c
 	int m_unk0x40;              // 0x40
 	int m_unk0x44;              // 0x44
 	int m_unk0x48;              // 0x48
-	sNameData m_unk0x4c;        // 0x4c
+	String24 m_unk0x4c;         // 0x4c
 };
 
 
@@ -89,9 +79,6 @@ extern cUnk0x5430f8* gpLegoCollisionEffects;
 // copies 0x3c/0x20/0x20 dwords to 0x56f020/0x56f110/0x56f190). This view is 0x260 because it derives
 // from sSkeletonDesc (0x170): its m_skn would sit at 0x1e0 instead of 0x170 - LEAD, not restructured.
 struct sMiniFigBodyDesc : public sSkeletonDesc {
-	// The "bsb" name starts at 0xf0, inside sGeneralMobileDesc's m_unk0xf0 - m_unk0xfc (the original's
-	// description of a general mobile is 0xf0 bytes long).
-	sFileName& FUN_inline_Bsb() { return *(sFileName*) &m_unk0xf0; } // 0xf0
 	char m_unk0x100[0x170 - 0x100];                                   // the rest of the bsb name
 	sFileName m_skn;                                                   // 0x170
 };
@@ -245,7 +232,7 @@ public:
 	int m_unk0x98;                // 0x98
 	int m_unk0x9c;                // 0x9c
 	int m_unk0xa0;                // 0xa0
-	sNameData m_unk0xa4;          // 0xa4
+	String24 m_unk0xa4;           // 0xa4
 	sMiniFigVec3 m_unk0xbc;      // 0xbc
 	sMiniFigQuat m_unk0xc8;      // 0xc8
 	int m_unk0xd8;                // 0xd8
