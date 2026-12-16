@@ -167,38 +167,38 @@ void sGameData::SetPlayerName(const sPlayerName& p_name, int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x40ad60
-void sLegoControllerMappings::MapController(cControlSink* p_sink)
+void sLegoControllerMappings::MapController(cController* p_controller)
 {
-	sInputEvent event;
-	p_sink->m_unk0x14 = 0;
-	event.FUN_inline_Init(m_chosenDevice, m_joystickDeviceIndex);
+	sControllerBinding binding;
+	p_controller->NumMappings = 0;
+	binding.SetDevice(m_chosenDevice, m_joystickDeviceIndex);
 	int i = 0;
 
 	if (m_chosenDevice == tJoystick) {
-		event.m_destControlType = tDestControlAxis;
-		event.m_unk0x04 = 0;
-		event.m_sourceControlType = m_analog ? tSourceControlAnalogAxis : tSourceControlDigitalAxis;
-		event.m_unk0x14 = 0;
-		p_sink->AddNewMapping(&event);
+		binding.m_destControlType = tDestControlAxis;
+		binding.m_targetIndex = 0;
+		binding.m_sourceControlType = m_analog ? tSourceControlAnalogAxis : tSourceControlDigitalAxis;
+		binding.m_inputIndex = 0;
+		p_controller->AddNewMapping(binding);
 	}
 	else {
 		do {
-			event.m_destControlType = (i & 1) ? tDestControlAxisPositive : tDestControlAxisNegative;
-			event.m_unk0x04 = ((unsigned int) i >> 1) & 1;
+			binding.m_destControlType = (i & 1) ? tDestControlAxisPositive : tDestControlAxisNegative;
+			binding.m_targetIndex = ((unsigned int) i >> 1) & 1;
 			switch (m_keyboardAxisMappings[i].m_kind) {
-			case 1:
-				event.m_sourceControlType = (eSourceControlType) ((m_analog ? 3 : 0) + 2);
+			case tMappingAxisPositive:
+				binding.m_sourceControlType = m_analog ? tSourceControlAnalogAxisPositive : tSourceControlDigitalAxisPositive;
 				break;
-			case 2:
-				event.m_sourceControlType = (eSourceControlType) ((m_analog ? 3 : 0) + 1);
+			case tMappingAxisNegative:
+				binding.m_sourceControlType = m_analog ? tSourceControlAnalogAxisNegative : tSourceControlDigitalAxisNegative;
 				break;
 			default:
-				event.m_sourceControlType = tSourceControlDigitalButton;
+				binding.m_sourceControlType = tSourceControlDigitalButton;
 				break;
 			}
 
-			event.m_unk0x14 = m_keyboardAxisMappings[i].m_value;
-			p_sink->AddNewMapping(&event);
+			binding.m_inputIndex = m_keyboardAxisMappings[i].m_value;
+			p_controller->AddNewMapping(binding);
 			i++;
 		} while (i < 2);
 		i = 0;
@@ -209,23 +209,23 @@ void sLegoControllerMappings::MapController(cControlSink* p_sink)
 		pair = m_joystickButtonMappings;
 	}
 
-	event.m_destControlType = tDestControlDigitalButton;
+	binding.m_destControlType = tDestControlDigitalButton;
 	do {
-		event.m_unk0x04 = i;
-		event.m_unk0x14 = pair->m_value;
+		binding.m_targetIndex = i;
+		binding.m_inputIndex = pair->m_value;
 		switch (pair->m_kind) {
-		case 1:
-			event.m_sourceControlType = (eSourceControlType) ((m_analog ? 3 : 0) + 2);
+		case tMappingAxisPositive:
+			binding.m_sourceControlType = m_analog ? tSourceControlAnalogAxisPositive : tSourceControlDigitalAxisPositive;
 			break;
-		case 2:
-			event.m_sourceControlType = (eSourceControlType) ((m_analog ? 3 : 0) + 1);
+		case tMappingAxisNegative:
+			binding.m_sourceControlType = m_analog ? tSourceControlAnalogAxisNegative : tSourceControlDigitalAxisNegative;
 			break;
 		default:
-			event.m_sourceControlType = tSourceControlDigitalButton;
+			binding.m_sourceControlType = tSourceControlDigitalButton;
 			break;
 		}
 
-		p_sink->AddNewMapping(&event);
+		p_controller->AddNewMapping(binding);
 		i++;
 		pair++;
 	} while (i < 9);
@@ -238,11 +238,11 @@ void sLegoControllerMappings::MapController(cControlSink* p_sink)
 		value = 8;
 	}
 
-	event.m_unk0x04 = 9;
-	event.m_unk0x14 = value;
-	event.m_destControlType = tDestControlDigitalButton;
-	event.m_sourceControlType = tSourceControlDigitalButton;
-	p_sink->AddNewMapping(&event);
+	binding.m_targetIndex = 9;
+	binding.m_inputIndex = value;
+	binding.m_destControlType = tDestControlDigitalButton;
+	binding.m_sourceControlType = tSourceControlDigitalButton;
+	p_controller->AddNewMapping(binding);
 }
 
 inline void FillDwords(unsigned int* p_dst, unsigned int p_value)
@@ -271,10 +271,10 @@ sPlayerName::sPlayerName(const char* p_name)
 // FUNCTION: LEGORACERS2 0x40af30
 sPlayerName::sPlayerName(const wchar_t* p_name)
 {
-	int diff = (char*) this - (char*) p_name;
+	int i = 0;
 	do {
-		*(wchar_t*) ((char*) p_name + diff) = *p_name;
-	} while (*p_name++ != 0);
+		m_chars[i] = p_name[i];
+	} while (p_name[i++] != 0);
 }
 
 // FUNCTION: LEGORACERS2 0x40af60
@@ -313,12 +313,12 @@ void cTrackLockData::LockAll()
 }
 
 // FUNCTION: LEGORACERS2 0x40b020
-void sSlotOrder::FUN_0040b020()
+void cTrackLockData::UnlockAll()
 {
-	m_unk0x00 = -1;
-	m_unk0x04 = -1;
+	m_trackLockData = 0xffffffff;
+	m_bonusLockData = 0xffffffff;
 	for (int i = 0; i < 5; i++) {
-		m_order[i] = i;
+		m_ids[i] = i;
 	}
 }
 
@@ -497,8 +497,8 @@ void cCarLockData::UnlockAll()
 void cCarLockData::UnlockCar(int p_id)
 {
 	int bit;
-	if (p_id != 0xf) {
-		if (p_id != 0x25) {
+	if (p_id != tCarBugatti) {
+		if (p_id != tCarRocketRacer) {
 			return;
 		}
 		bit = 0;
@@ -515,10 +515,10 @@ int cCarLockData::IsCarUnlocked(int p_id) const
 {
 	int bit = -1;
 	switch (p_id) {
-	case 0x25:
+	case tCarRocketRacer:
 		bit = 0;
 		break;
-	case 0xf:
+	case tCarBugatti:
 		bit = 1;
 		break;
 	}
@@ -530,5 +530,5 @@ int cCarLockData::IsCarUnlocked(int p_id) const
 // FUNCTION: LEGORACERS2 0x40b3d0
 void cCarLockData::Merge(const cCarLockData& p_other)
 {
-	m_flags |= *((const unsigned int*) &p_other);
+	m_flags |= p_other.m_flags;
 }

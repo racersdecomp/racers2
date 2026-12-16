@@ -44,6 +44,19 @@ struct sControllerBinding {
 		m_inputIndex = 0;
 	}
 
+	// UNSURE-NAME: the device a binding reads; only a joystick has an index.
+	void SetDevice(eDeviceType p_deviceType, int p_deviceId)
+	{
+		m_deviceId = 0;
+		m_deviceType = p_deviceType;
+		if (p_deviceType == tKeyboard) {
+			m_deviceId = 0;
+		}
+		else if (p_deviceType == tJoystick) {
+			m_deviceId = p_deviceId;
+		}
+	}
+
 	eDestControlType m_destControlType;     // 0x00 PS2 DestControlType
 	int m_targetIndex; // 0x04 axis or button number
 	eDeviceType m_deviceType; // 0x08 keyboard: manager device 0x5c, mouse: 0x60, joystick: input manager device

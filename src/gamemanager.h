@@ -112,7 +112,7 @@ struct sPlayerName {
 	sPlayerName();                          // 0x40aef0: fill with eight '-'
 	sPlayerName(const char* p_name);        // 0x40af10: widen p_name into this
 	sPlayerName(const wchar_t* p_name);     // 0x40af30
-	int operator==(const sPlayerName& p_other) const; // PS2 (dead there, no PC body; return type assumed) UNSURE-SIG
+	int operator==(const sPlayerName& p_other) const; // PS2 name; absent from PS2 function list and no PC body (return type assumed)
 
 	wchar_t m_chars[10]; // 0x00 (PS2 String)
 };
@@ -128,42 +128,11 @@ struct sBestTime {
 	float m_time;             // 0x14
 };
 
-// The thing a controller configuration is applied to (the vtable-less object at 0x4b7da0).
-struct sInputEvent {
-	void FUN_inline_Init(int p_mode, int p_value)
-	{
-		m_unk0x0c = 0;
-		m_unk0x08 = p_mode;
-		if (p_mode == 1) {
-			m_unk0x0c = 0;
-		}
-		else if (p_mode == 3) {
-			m_unk0x0c = p_value;
-		}
-	}
+// Values of sMapping::m_kind (PS2 sMapping::SourceAxisDir, an int). UNSURE-NAME: ours, from the source control
+// type MapController picks and the direction cControllerConfig reads from a pushed axis.
+enum eMappingKind { tMappingButton = 0, tMappingAxisPositive = 1, tMappingAxisNegative = 2 };
 
-	eDestControlType m_destControlType;     // 0x00
-	int m_unk0x04; // 0x04
-	int m_unk0x08; // 0x08
-	int m_unk0x0c; // 0x0c
-	eSourceControlType m_sourceControlType; // 0x10
-	int m_unk0x14; // 0x14
-};
-
-class cControlSink {
-public:
-	// A view of cController (controller.h); sInputEvent is its sControllerBinding.
-	void AddNewMapping(sInputEvent* p_event)
-	{
-		((cController*) this)->AddNewMapping(*((const sControllerBinding*) p_event));
-	}
-
-	char m_unk0x00[0x14];
-	int m_unk0x14; // 0x14
-};
-
-// { kind, value } of one binding (PS2 sMapping): kind 0 is a button (value: its number), 1 and 2 are the
-// negative and positive direction of an axis (value: the axis).
+// { kind, value } of one binding (PS2 sMapping): value is the button number, or the axis for an axis kind.
 // SIZE 0x08
 struct sMapping {
 	sMapping() : m_kind(0), m_value(0) {}
@@ -177,7 +146,7 @@ struct sMapping {
 struct sLegoControllerMappings {
 	// FUNCTION: LEGORACERS2 0x4071f0
 	sLegoControllerMappings() {}
-	void MapController(cControlSink* p_sink); // send the configuration to the sink
+	void MapController(cController* p_controller); // send the configuration to the controller
 
 	int m_joystickDeviceIndex;                // 0x00
 	eDeviceType m_chosenDevice;               // 0x04 keyboard or joystick
@@ -201,8 +170,8 @@ public:
 	sBestTime m_bestLapTimes[25];   // 0x000
 	sBestTime m_bestRaceTimes[25];  // 0x258
 	sBestTime m_bestBonusTimes[25]; // 0x4b0
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void GetBestRaceTime(int, int); // PS2-DECL: cBestTimes::GetBestRaceTime(int,int)
+public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder)
+	void GetBestRaceTime(int, int); // cBestTimes::GetBestRaceTime(int,int): absent from PS2 function list, no PC body
 };
 
 // Set of unlocked things, 0x20 bytes, at 0x350 of the Game Manager: two bit masks and a list of
@@ -210,7 +179,7 @@ public: // PS2-DECL block: PS2 method names; return types unknown (void placehol
 // SIZE 0x20
 struct cTrackLockData {
 	int IsWorldUnlocked(int p_world) const; // PS2 name (no PC body; return type not attested)
-	void UnlockAll(); // PS2 name (no PC body; return type not attested)
+	void UnlockAll(); // every track and bonus, every world in the list; PS2 name, UNSURE-NAME pairing
 	cTrackLockData() { LockAll(); } // PS2? sBrickCreationWrapper::sBrickCreationWrapper
 	void LockAll(); // reset // PS2? sBrickCreationWrapper::sBrickCreationWrapper
 	void UnlockAllBonuses();
@@ -236,17 +205,10 @@ struct cTrackLockData {
 	unsigned int m_visitedWorlds; // 0x1c
 };
 
-// Five slot numbers (reset to 0 - 4), 0x1c bytes.
-// SIZE 0x1c
-struct sSlotOrder {
-	void FUN_0040b020();
+// The cars that start locked, by their index in DefaultCarNames. UNSURE-NAME: from the .ccd file names.
+enum eLockableCar { tCarBugatti = 0xf, tCarRocketRacer = 0x25 };
 
-	int m_unk0x00;     // 0x00
-	int m_unk0x04;     // 0x04
-	int m_order[5];    // 0x08
-};
-
-// A set of flags of two things (ids 0x0f and 0x25).
+// A set of unlock flags, one for each eLockableCar.
 // SIZE 0x04
 struct cCarLockData {
 	cCarLockData() { LockAll(); }
