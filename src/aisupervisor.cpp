@@ -574,10 +574,10 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 			dir.m_z = 0.0f;
 			if (gpRaceData->m_raceType != tRaceTypeBonusGame && gpRaceData->m_raceType != tRaceTypeBattle) {
 				int track = gpRaceData->m_worldID;
-				if (track == 3) {
+				if (track == tWorldMars) {
 					dir.m_x = 1.0f;
 				}
-				else if (track == 1 || track == 2 || track == 4) {
+				else if (track == tWorldArctic || track == tWorldDino || track == tWorldXalax) {
 					dir.m_x = 0.0f;
 					dir.m_z = 1.0f;
 				}
@@ -773,7 +773,7 @@ void cLegoRacer::CheckRage(float p_time)
 {
 	if (m_unk0x198 != 0.0f) {
 		if (m_unk0x190 != 0.0f && m_unk0x194 == 0.0f) {
-			if (*(int*) &m_unk0x190 == 0x3f800000) {
+			if (m_unk0x190 == 1.0f) {
 				m_unk0x194 = 0.5f;
 			}
 			else {
@@ -876,9 +876,9 @@ sAIInput* cLegoRacer::GetControlData(int p_flag)
 sAIAnalog* cLegoRacer::GetEdgeControlData(int p_flag)
 {
 	if (p_flag || m_unk0x68 == tRacerControlHuman || m_unk0x68 == tRacerControlNetwork) {
-		return (sAIAnalog*) &m_unk0xb4;
+		return &m_unk0xb4;
 	}
-	return (sAIAnalog*) &m_unk0xc8;
+	return &m_unk0xc8;
 }
 
 // FUNCTION: LEGORACERS2 0x44a550
