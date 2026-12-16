@@ -271,7 +271,7 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 		j--;
 	} while (j != 0);
 
-	float height = (TextBoxArrowSize.m_y + TextBoxArrowOffset.m_y) + SplitUpText(p_text, *(sVec2*) &size.m_x);
+	float height = (TextBoxArrowSize.m_y + TextBoxArrowOffset.m_y) + SplitUpText(p_text, size);
 	if (height < (TextBoxHeadOffset.m_y + TextBoxHeadOffset.m_y) + TextBoxHeadSize.m_y) {
 		height = (TextBoxHeadOffset.m_y + TextBoxHeadOffset.m_y) + TextBoxHeadSize.m_y;
 	}
@@ -283,9 +283,9 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 	textPos.m_x = ((TextBoxHeadSize.m_x + TextBoxHeadOffset.m_x) + textPos.m_x) + TextBoxTextOffset.m_x;
 	textPos.m_y = textPos.m_y + TextBoxTextOffset.m_y;
 
-	if (p_speaker == 0x3d || p_speaker == 0x3e) {
+	if (p_speaker == tNPCTypePlayer1 || p_speaker == tNPCTypePlayer2) {
 		const char* name;
-		if (p_speaker == 0x3d) {
+		if (p_speaker == tNPCTypePlayer1) {
 			name = "~~1UP";
 		} else {
 			name = "~~2UP";
@@ -301,8 +301,8 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 
 	// The speaker's icon.
 	int icon;
-	if (p_speaker == 0x3d || p_speaker == 0x3e) {
-		icon = res->GetPlayerFaceIndex((int*) &gpRaceData->m_racerData[p_speaker - 0x3d].m_character);
+	if (p_speaker == tNPCTypePlayer1 || p_speaker == tNPCTypePlayer2) {
+		icon = res->GetPlayerFaceIndex((int*) &gpRaceData->m_racerData[p_speaker - tNPCTypePlayer1].m_character);
 	} else {
 		icon = g_textBoxSpeakers[p_speaker].m_icon;
 	}
@@ -401,7 +401,7 @@ float cTextBox::SplitUpText(wchar_t* p_text, const sVec2& p_width)
 		return 0.0f;
 	}
 
-	float maxWidth = ((*((float*) &p_width) - (TextBoxTextOffset.m_x + TextBoxTextOffset.m_x)) - TextBoxHeadOffset.m_x) - TextBoxHeadSize.m_x;
+	float maxWidth = ((p_width.m_x - (TextBoxTextOffset.m_x + TextBoxTextOffset.m_x)) - TextBoxHeadOffset.m_x) - TextBoxHeadSize.m_x;
 	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleTextBox];
 	float lineHeight = font->GetHeight() + g_unk0x530a00;
 	float spaceWidth = font->GetSpaceWidth();
@@ -455,7 +455,7 @@ float cTextBox::SplitUpText(wchar_t* p_text, const sVec2& p_width)
 		} else if (src[0] == '\\' && src[1] == 'n') {
 			newLine = 1;
 			src += 2;
-		} else if (src[0] == 10) {
+		} else if (src[0] == '\n') {
 			src += 1;
 		}
 
@@ -478,7 +478,7 @@ float cTextBox::SplitUpText(wchar_t* p_text, const sVec2& p_width)
 			numWords++;
 			wordWidth = 0;
 		} else {
-			if (src[0] == '_' || src[0] == 10) {
+			if (src[0] == '_' || src[0] == '\n') {
 				src[0] = ' ';
 			}
 			int length = 1;
@@ -632,7 +632,7 @@ int cTextBox::CheckForButtonString(const wchar_t* p_text, wchar_t*& p_out)
 		}
 		if (match) {
 			cControllerConfig* cfg = (cControllerConfig*) gTheGameManager.m_pSecondaryManager;
-			p_out = (wchar_t*) cfg->FUN_00415570((sLegoControllerMappings*) ((char*) gpGameData + m_player * 0xac + 0xb4), index);
+			p_out = (wchar_t*) cfg->FUN_00415570(&gpGameData->m_controllerMappings[m_player], index);
 			return length;
 		}
 		index++;
@@ -677,8 +677,8 @@ int cTextBox::CheckForDownPress()
 	if (gTheGameManager.m_gameState != tGSSecondaries) {
 		for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			if (gpRaceData->m_racerData[i].m_controlType == tRacerControlHuman) {
-				unsigned char* info = (unsigned char*) ((cLegoRacer*) gpRaceData->m_pRacer[i])->GetEdgeControlData(0);
-				if ((info[8] & 8) != 0) {
+				sAIAnalog* info = gpRaceData->m_pRacer[i]->GetEdgeControlData(0);
+				if ((info->m_unk0x08 & 8) != 0) {
 					return 1;
 				}
 			}
@@ -743,8 +743,8 @@ cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int& p_last)
 	int set;
 	if (m_mode == tTextBoxJibberFlagAngry) {
 		set = 5;
-	} else if (p_speaker == 0x3d || p_speaker == 0x3e) {
-		set = (gpRaceData->m_racerData[p_speaker - 0x3d].m_male != 0) + 1;
+	} else if (p_speaker == tNPCTypePlayer1 || p_speaker == tNPCTypePlayer2) {
+		set = (gpRaceData->m_racerData[p_speaker - tNPCTypePlayer1].m_male != 0) + 1;
 	} else {
 		set = g_textBoxSpeakers[p_speaker].m_voiceSet;
 	}
@@ -763,8 +763,8 @@ cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int& p_last)
 	p_last = pick;
 
 	String24 name;
-	sprintf((char*) &name, "%s%d", g_textBoxVoices[set].m_key, p_last + 1);
-	cObject* owner = (cObject*) gTheGameManager.m_pNPCTextManager;
+	sprintf(name.m_name, "%s%d", g_textBoxVoices[set].m_key, p_last + 1);
+	cObject* owner = gTheGameManager.m_pNPCTextManager;
 	return sound->SfxGetSound(owner, &name);
 }
 

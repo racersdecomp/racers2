@@ -661,15 +661,15 @@ void cStoryManager::NotifySecondariesHaveFinished()
 		if (m_unk0x1de4 > 6 && gpRaceData->m_worldID == tWorldSandyBay) {
 			m_unk0x1de8 = tStoryFinishJumpPointHint;
 			gTheGameManager.m_pSecondaryManager->StartMenu(tMenuJumpPoint);
-			gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, 0x14f, -1.0f, 0);
+			gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, 0x14f, -1.0f, 0);
 			return;
 		}
-		gTheGameManager.m_pNPCTextManager->RemoveNPCText(tNPCType0);
+		gTheGameManager.m_pNPCTextManager->RemoveNPCText(tNPCTypeSparky);
 		gTheGameManager.m_pFoyerManager->FreezePlayers(0);
 		m_unk0x1de8 = tStoryFinishNone;
 		break;
 	case tStoryFinishJumpPointHint:
-		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, 0x150, 8.0f, 0);
+		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, 0x150, 8.0f, 0);
 		gTheGameManager.m_pFoyerManager->FreezePlayers(0);
 		m_unk0x1de8 = tStoryFinishNone;
 		break;
@@ -863,7 +863,7 @@ void cStoryManager::AtJumpPointNotTeleporting()
 	gTheGameManager.m_pFoyerManager->FreezePlayers(1);
 	m_unk0x1de8 = tStoryFinishJumpPointSave;
 	gTheGameManager.m_pSecondaryManager->StartMenu(tMenuSparkySaveGame);
-	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, 0x35, -1.0f, 0);
+	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, 0x35, -1.0f, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x411e90
