@@ -503,10 +503,11 @@ static inline void SweepSphere(scSphere* p_sphere, const Vector* p_start, const 
 int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 {
 	int hit = 0;
-	float* box = (float*) &p_box;
-	// The half-length is read through the float view of the box: a value of its own for c2 (SUMWALK, op53), which
-	// is what puts the x term first in the three extent sums below.
-	float len = box[12];
+	// UNSURE-REF: reference local reproduces original order; author intent unverified. The half-length read through
+	// a fresh reference to the box is a value of its own for c2 (SUMWALK-ALIAS, op53 / op147): it puts the x term first
+	// in the three extent sums below (the old float view box[12] did the same; p_box.m_half.m_x direct 92.59).
+	const scOBox& box = p_box;
+	float len = box.m_half.m_x;
 	Vector* dir = &p_box.m_axis[0];
 	Vector sweep = *dir;
 	p_out.m_unk0x24 = 1.0f;
@@ -546,7 +547,7 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 		hi.m_x += ex;
 		hi.m_y += ey;
 		hi.m_z += ez;
-		if (m_unk0x00->Intersect(lo, hi) && m_unk0x00->m_mesh.RayIntersect(*(const Vector*) box, sweep, *(sUnk0x4d81b0*) &p_out, scAABBtree::TriList)) {
+		if (m_unk0x00->Intersect(lo, hi) && m_unk0x00->m_mesh.RayIntersect(box.m_centre, sweep, *(sUnk0x4d81b0*) &p_out, scAABBtree::TriList)) {
 			hit = 1;
 		}
 	}
@@ -554,7 +555,7 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 	if (m_unk0x04 != 0) {
 		scSphere probe;
 		SweepSphere(&probe, &p_box.m_centre, dir, &p_box);
-		if (m_unk0x04->Intersect(probe) && m_unk0x04->m_mesh.RayIntersect(*(const Vector*) box, sweep, *(sUnk0x4d81b0*) &p_out)) {
+		if (m_unk0x04->Intersect(probe) && m_unk0x04->m_mesh.RayIntersect(box.m_centre, sweep, *(sUnk0x4d81b0*) &p_out)) {
 			return 1;
 		}
 	}
