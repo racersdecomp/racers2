@@ -111,3 +111,4 @@ pickupmanager.cpp	desc	done	CreateAllWeaponsForThisGame passes the typed default
 scrollingmenu.cpp	enum	*4	wheel corner index 0..3 (loop counter) in SetTierIconPositions, not a state	son155
 scrollingmenu.cpp	desc	n/a	sItemDesc/sRowDesc are menu item/row descriptors, not object init descs	son155
 cutscene.cpp	desc	open	note only: sCutsceneOverlayDesc is a fitted copy of sSplineLinkerDesc, passed by cast to cSplineLinker	son156
+network.cpp	desc	n/a	no object/init desc: sNetInit is the parameter block of the network initialise call	son158
