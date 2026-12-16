@@ -1256,7 +1256,7 @@ int cLegoRacer::IsStealthy()
 	if (entity->m_unk0x180 != tWeaponStealth) {
 		return 0;
 	}
-	return entity->m_unk0x184 == 5;
+	return entity->m_state == tWeaponStateInUse;
 }
 
 // 90.0f that bonusai.cpp reads from memory (0x531938, this unit's .rdata; defined after any use here).

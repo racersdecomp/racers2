@@ -28,14 +28,41 @@ enum eWeaponKind {
 	tWeaponIceCrystal = 9
 };
 
-// States: 0 = waiting, 1 = taken, 2 = counting down, 3 = ready. Also the base of the weapons
+// cLegoWeapon::m_state. UNSURE-NAME: no PS2 enum (no DWARF for the weapon files); names from behaviour (op144):
+// the setters in pickup.cpp and the weapon units' UseWeapon, the HUD weapon status switch (hud.cpp) and the
+// weapons manager's pool tests (pickupmanager.cpp).
+enum eWeaponState {
+	tWeaponStateInactive = 0,  // in the manager's pool, no owner (InitialiseObject, DeactivateWeapon)
+	tWeaponStateStolen = 1,    // StealWeapon .. StealWeaponFinish (PS2 WeaponIsStolen / GiveRacerStolenWeapon)
+	tWeaponStateSelecting = 2, // ActivateWeapon: the selection timer runs (HUD "selecting")
+	tWeaponStateReady = 3,     // SelectWeapon / timer expired: can be used or stolen (HUD "ready")
+	tWeaponStateReleased = 4,  // the projectile has left the kart (bloodhound, corkscrew, icespikes UseWeapon;
+	                           // slizer / thunderball launch); the manager treats it as used up
+	tWeaponStateInUse = 5      // in use on the kart (nemesis, shockwave, stealth UseWeapon; slizer / thunderball
+	                           // charging); HUD "fired"
+};
+
+// PS2 sInitLegoWeapon (cLegoWeapon::cLegoWeapon(sInitLegoWeapon*) 0x4813c0 HIGH and every weapon ctor but the
+// slizer's). No DWARF; the PS2 DefaultWeaponInit / DefaultLW*Init are all 240 = 0xf0 bytes, so it adds no members
+// to sInitGeneralMobile (base by the sInitAmbientLight DWARF pattern). Built (0x481050, 0x481210, 0x481760,
+// 0x485ae0) from a mobile description temporary (plain sFileName model: built after the names), copied into the
+// global, then the name is replaced ("Weapon slizer").
+// SIZE 0xf0
+struct sInitLegoWeapon : public sInitGeneralMobile {
+	sInitLegoWeapon(const sInitGeneralMobile& p_desc, const char* p_name) : sInitGeneralMobile(p_desc)
+	{
+		m_name = String24(p_name);
+	}
+};
+
+// State: m_state (eWeaponState). Also the base of the weapons
 // (cWeapon, weapon.h: cWeaponSlizer, cWeaponStealth, cWeaponIcespikes ...) and of cWeaponOilslick.
 // SIZE 0x194
 // VTABLE: LEGORACERS2 0x5334ec cObject
 // VTABLE: LEGORACERS2 0x53349c cMobilePhysics
 class cLegoWeapon : public cGeneralMobile {
 public:
-	cLegoWeapon(sInitGeneralMobile* p_desc);
+	cLegoWeapon(sInitLegoWeapon* p_desc);
 	// No destructor of its own: the derived destructors call cGeneralMobile's (0x4bcea0).
 
 	void InitialiseObject();
@@ -58,10 +85,7 @@ public:
 	void StealWeaponFinish(cLegoRacer* p_a);
 
 	eWeaponKind m_unk0x180; // 0x180 kind
-	union {
-		int m_state;     // 0x184
-		int m_unk0x184;  // (weapon units' name)
-	};
+	eWeaponState m_state; // 0x184
 	int m_unk0x188;   // 0x188
 	union {
 		float m_timer;      // 0x18c
@@ -71,7 +95,6 @@ public:
 	cLegoRacer* m_unk0x190; // 0x190 the kart that owns / took it
 };
 
-struct sWeaponDescInit;
-extern sWeaponDescInit DefaultWeaponInit;
+extern sInitLegoWeapon DefaultWeaponInit;
 
 #endif // PICKUP_H

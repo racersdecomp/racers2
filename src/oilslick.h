@@ -29,7 +29,7 @@ public:
 	static float m_SplatSizeSQ; // PS2 cWeaponOilslick::m_SplatSizeSQ (0x5758d8)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cWeaponOilslick(sInitGeneralMobile* p_desc); // 0x488970
+	cWeaponOilslick(sInitLegoWeapon* p_desc); // 0x488970
 
 	void InitialiseObject();                 // slot 4: 0x4889f0
 	void ShutDownObject();                 // slot 7: 0x485f90 (shared with cWeaponIcespikes)

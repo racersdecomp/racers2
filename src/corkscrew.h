@@ -117,7 +117,7 @@ inline void FUN_inline_CorkColumn(Matrix& p_m, int p_c, float p_x, float p_y, fl
 // VTABLE: LEGORACERS2 0x533664 cMobilePhysics
 class cWeaponCorkScrew : public cWeapon {
 public:
-	cWeaponCorkScrew(sInitGeneralMobile* p_desc); // 0x483a50
+	cWeaponCorkScrew(sInitLegoWeapon* p_desc); // 0x483a50
 	~cWeaponCorkScrew();                          // 0x483b00 (0x483ae0 is the deleting destructor)
 
 	void InitialiseObject();             // slot 4: 0x483b20
@@ -173,7 +173,8 @@ public:
 
 // 0x576fc8 is eventnames.h's g_hitByCorkScrew.
 
-struct sInitGeneralMobile;
-extern sInitGeneralMobile DefaultLWCorkScrewInit;
+// An sInitWeaponSlizer (slizerdisk.h): the PS2 and PC initialisers have the slizer one's extra temporary -> global copy
+// (the bloodhound / icespikes ones construct in place), and its name is the slizer's ("Weapon slizer"). UNSURE (op144).
+extern sInitWeaponSlizer DefaultLWCorkScrewInit;
 
 #endif // CORKSCREW_H

@@ -13,19 +13,19 @@ const float g_unk0x533498 = 5.0f;
 
 
 // GLOBAL: LEGORACERS2 0x572fc0
-sWeaponDescInit DefaultWeaponInit = sWeaponDescInit(sInitGeneralMobile(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+sInitLegoWeapon DefaultWeaponInit = sInitLegoWeapon(sInitGeneralMobile(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\models\\pickups\\pickup.md2"), 0), "Weapon slizer");
 
 // GLOBAL: LEGORACERS2 0x5730b0
-sWeaponDescInit DefaultLegoWeaponInit = sWeaponDescInit(sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+sInitLegoWeapon DefaultLegoWeaponInit = sInitLegoWeapon(sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\pickups\\pickup.md2"), 1), "Weapon slizer");
 
 // FUNCTION: LEGORACERS2 0x4813c0
-cLegoWeapon::cLegoWeapon(sInitGeneralMobile* p_desc) : cGeneralMobile(11, p_desc), m_state(0)
+cLegoWeapon::cLegoWeapon(sInitLegoWeapon* p_desc) : cGeneralMobile(11, p_desc), m_state(tWeaponStateInactive)
 {
 }
 
@@ -33,7 +33,7 @@ cLegoWeapon::cLegoWeapon(sInitGeneralMobile* p_desc) : cGeneralMobile(11, p_desc
 void cLegoWeapon::InitialiseObject()
 {
 	cGeneralMobile::InitialiseObject();
-	m_state = 0;
+	m_state = tWeaponStateInactive;
 	m_unk0x190 = 0;
 	GetControl().SetUpdateSleep(1);
 
@@ -60,11 +60,11 @@ void cLegoWeapon::WakeWeaponCollision()
 int cLegoWeapon::UpdateObject(float p_dt)
 {
 	switch (m_state) {
-	case 2:
+	case tWeaponStateSelecting:
 		float time = m_timer - p_dt;
 		m_timer = time;
 		if (time <= 0.0f) {
-			m_state = 3;
+			m_state = tWeaponStateReady;
 		}
 
 		return 1;
@@ -76,7 +76,7 @@ int cLegoWeapon::UpdateObject(float p_dt)
 // FUNCTION: LEGORACERS2 0x4814b0
 void cLegoWeapon::ActivateWeapon(cLegoRacer* p_a)
 {
-	m_state = 2;
+	m_state = tWeaponStateSelecting;
 	m_timer = g_unk0x533498;
 	m_unk0x190 = (cLegoRacer*) p_a;
 	gTheGameManager.m_pWeaponsManager->WeaponIsActive(this, (cObject*) p_a);
@@ -86,13 +86,13 @@ void cLegoWeapon::ActivateWeapon(cLegoRacer* p_a)
 // FUNCTION: LEGORACERS2 0x4814f0
 void cLegoWeapon::SelectWeapon()
 {
-	m_state = 3;
+	m_state = tWeaponStateReady;
 }
 
 // FUNCTION: LEGORACERS2 0x481500
 void cLegoWeapon::DeactivateWeapon()
 {
-	m_state = 0;
+	m_state = tWeaponStateInactive;
 	gTheGameManager.m_pWeaponsManager->WeaponIsInactive(this, (cLegoRacer*) m_unk0x190);
 	GetControl().SetUpdateSleep(1);
 
@@ -102,11 +102,11 @@ void cLegoWeapon::DeactivateWeapon()
 // FUNCTION: LEGORACERS2 0x481540
 int cLegoWeapon::StealWeapon()
 {
-	if (m_state != 3) {
+	if (m_state != tWeaponStateReady) {
 		return 0;
 	}
 
-	m_state = 1;
+	m_state = tWeaponStateStolen;
 	gTheGameManager.m_pWeaponsManager->WeaponIsStolen(this, (cLegoRacer*) m_unk0x190);
 	return 1;
 }
@@ -114,8 +114,8 @@ int cLegoWeapon::StealWeapon()
 // FUNCTION: LEGORACERS2 0x481570
 void cLegoWeapon::StealWeaponFinish(cLegoRacer* p_a)
 {
-	if (m_state == 1) {
-		m_state = 3;
+	if (m_state == tWeaponStateStolen) {
+		m_state = tWeaponStateReady;
 		m_unk0x190 = (cLegoRacer*) p_a;
 		gTheGameManager.m_pWeaponsManager->GiveRacerStolenWeapon(this, (cObject*) p_a);
 	}

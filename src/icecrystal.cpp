@@ -58,13 +58,13 @@ sIceShardDirs cWeaponIcespikes::m_ShardPositions[16];
 // filled by the compiler's initialiser 0x485ae0.
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5740a8
-sWeaponDescInit DefaultLWIcespikesInit = sWeaponDescInit(sInitGeneralMobile(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+sInitLegoWeapon DefaultLWIcespikesInit = sInitLegoWeapon(sInitGeneralMobile(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 10.0f, MatDiag(0.1f, 0.1f, 0.1f)),
 	sFileName("game data\\arctic\\objects\\models\\bergs_icicle.md2"), 0), "Weapon slizer");
 
 // FUNCTION: LEGORACERS2 0x485c90
-cWeaponIcespikes::cWeaponIcespikes(sInitGeneralMobile* p_desc) : cWeapon(p_desc)
+cWeaponIcespikes::cWeaponIcespikes(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = tWeaponIceCrystal;
 	cWeaponIcespikes::m_PositionsSet = 0;
@@ -155,7 +155,7 @@ void cWeaponIcespikes::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x485fb0
 void cWeaponIcespikes::UseWeapon()
 {
-	m_unk0x184 = 4;
+	m_state = tWeaponStateReleased;
 
 	if (!DropASpike()) {
 		DeactivateWeapon();
@@ -191,7 +191,7 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 {
 	int result = cWeapon::UpdateObject(p_time);
 
-	if (m_unk0x184 >= 4) {
+	if (m_state >= tWeaponStateReleased) {
 		m_unk0x9e8 = m_unk0x9dc;
 		m_unk0x9e8.m_y = m_unk0x9d8 + m_unk0x9e8.m_y;
 
@@ -311,7 +311,7 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x4864c0
 void cWeaponIcespikes::Render()
 {
-	if (m_unk0x184 == 4 && m_unk0x188 > 1) {
+	if (m_state == tWeaponStateReleased && m_unk0x188 > 1) {
 		if (m_unk0x188 >= 5) {
 			sIceShard* shard = m_unk0x198;
 
@@ -446,7 +446,7 @@ int cWeaponIcespikes::UpdatePhysics()
 void cWeaponIcespikes::ActivateWeapon(cLegoRacer* p_a)
 {
 	cLegoWeapon::ActivateWeapon(p_a);
-	m_state = 3;
+	m_state = tWeaponStateReady;
 }
 
 // FUNCTION: LEGORACERS2 0x473140 FOLDED

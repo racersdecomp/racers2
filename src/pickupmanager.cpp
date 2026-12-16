@@ -149,9 +149,9 @@ void cWeaponsManager::ProcessMessage(String24& p_name, void* p_data)
 	} else if (name->FUN_inline_Equals(&LRMSG_PlayerFiresWeapon)) {
 		cLegoWeapon* item = DoesRacerHaveAWeapon((cObject*) p_data);
 		if (item) {
-			if (item->m_state == 2) {
+			if (item->m_state == tWeaponStateSelecting) {
 				item->SelectWeapon();
-			} else if (item->m_state == 3) {
+			} else if (item->m_state == tWeaponStateReady) {
 				item->UseWeapon();
 			}
 		}
@@ -197,7 +197,7 @@ cLegoWeapon* cWeaponsManager::DoesRacerHaveAWeapon(cObject* p_racer)
 		cObject** owner = &m_pairs[0].m_owner;
 		do {
 			cLegoWeapon* item = ((cLegoWeapon**) owner)[-1];
-			if (item->m_state != 4 && *owner == p_racer) {
+			if (item->m_state != tWeaponStateReleased && *owner == p_racer) {
 				return item;
 			}
 
@@ -378,7 +378,7 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 			int wanted = type + 1;
 			for (int i = 0; i < m_count; i++) {
 				cLegoWeapon* item = m_items[i];
-				if (item->m_unk0x180 == wanted && item->m_state == 0) {
+				if (item->m_unk0x180 == wanted && item->m_state == tWeaponStateInactive) {
 					found = item;
 					break;
 				}
@@ -405,7 +405,7 @@ void cWeaponsManager::WeaponInstantAllocator(cObject* p_racer, int p_type)
 {
 	for (int i = 0; i < m_count; i++) {
 		cLegoWeapon* item = m_items[i];
-		if (item->m_unk0x180 == p_type && item->m_state == 0) {
+		if (item->m_unk0x180 == p_type && item->m_state == tWeaponStateInactive) {
 			item->ActivateWeapon((cLegoRacer*) p_racer);
 			return;
 		}
@@ -466,7 +466,7 @@ void cWeaponsManager::FindProbabilitySpread(sLegoWeaponProbSpread& p_out, cLegoR
 void cWeaponsManager::DeActivateAllWeapons()
 {
 	for (int i = 0; i < m_count; i++) {
-		if (m_items[i]->m_state != 0) {
+		if (m_items[i]->m_state != tWeaponStateInactive) {
 			m_items[i]->DeactivateWeapon();
 		}
 	}

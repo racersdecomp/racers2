@@ -58,7 +58,7 @@ const float g_unk0x533bd0 = 10.0f;
 // Description of the disk object ("Weapon slizer", model "slizer disk.md2"), 0xf0 bytes; built by
 // 0x48b540 (descinit.h). The same shape as the pickup descs except for the two placement floats.
 // GLOBAL: LEGORACERS2 0x576490
-sInitGeneralMobile DefaultLWSlizerInit = sWeaponDescInit(sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+sInitWeaponSlizer DefaultLWSlizerInit = sInitLegoWeapon(sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.0f, 1.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\slizer disk\\slizer disk.md2"), 0), "Weapon slizer");
@@ -97,7 +97,7 @@ float g_slizerRampRate = 1.0f / g_slizerRampTime;
 float g_slizerDragRate = g_unk0x533bd4 * 30.0f;
 
 // FUNCTION: LEGORACERS2 0x48b850
-cWeaponSlizer::cWeaponSlizer(sInitGeneralMobile* p_desc) : cWeapon(p_desc)
+cWeaponSlizer::cWeaponSlizer(sInitWeaponSlizer* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = tWeaponSlizerDisk;
 }
@@ -177,7 +177,7 @@ void cWeaponSlizer::ActivateWeapon(cLegoRacer* p_a)
 // FUNCTION: LEGORACERS2 0x48bae0
 void cWeaponSlizer::UseWeapon()
 {
-	m_unk0x184 = 5;
+	m_state = tWeaponStateInUse;
 	m_unk0x194 = 0;
 	m_unk0x19c = 0;
 	m_unk0x198 = 0;
@@ -224,7 +224,7 @@ void cWeaponSlizer::Launch()
 	cObjectControl& sensorFlags = m_unk0x1dc->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	sensorFlags.SetPhysicsSleep(0);
 	m_unk0x1a0 = 1;
-	m_unk0x184 = 4;
+	m_state = tWeaponStateReleased;
 	cCollisionSystem::EnableCollisions(GetCollisionObject());
 	cCollisionSystem::EnableCollisions(m_unk0x1dc->cMobilePhysics::GetCollisionObject());
 	int& group = m_physicsGroup; // UNSURE-REF: reference local reproduces original order; author intent unverified
@@ -312,14 +312,14 @@ void cWeaponSlizer::DeactivateWeapon()
 int cWeaponSlizer::UpdateObject(float p_time)
 {
 	int result = cWeapon::UpdateObject(p_time);
-	switch (m_unk0x184) {
-	case 5:
+	switch (m_state) {
+	case tWeaponStateInUse:
 		m_unk0x194f = p_time + m_unk0x194f;
 		if (!(((unsigned char*) m_unk0x190->GetControlData(0))[1] & 8) || m_unk0x194f > g_unk0x533be0) {
 			Launch();
 		}
 		return 1;
-	case 4:
+	case tWeaponStateReleased:
 		m_unk0x19cf = p_time + m_unk0x19cf;
 		if (m_unk0x19cf > g_unk0x533bb0) {
 			m_unk0x19cf = m_unk0x19cf - g_unk0x533bb0;
@@ -425,7 +425,7 @@ void cWeaponSlizer::Render()
 // FUNCTION: LEGORACERS2 0x48c540
 int cWeaponSlizer::PreparePhysics()
 {
-	if (m_unk0x184 == 4) {
+	if (m_state == tWeaponStateReleased) {
 		m_t = Vector(0.0f, 0.0f, 0.0f);
 		m_w = Vector(0.0f, 0.0f, 0.0f);
 		m_l = Vector(0.0f, 0.0f, 0.0f);
@@ -454,7 +454,7 @@ int cWeaponSlizer::PreparePhysics()
 // FUNCTION: LEGORACERS2 0x48c740
 int cWeaponSlizer::UpdatePhysics()
 {
-	if (m_unk0x184 == 4) {
+	if (m_state == tWeaponStateReleased) {
 		Vector diff = m_unk0x1c0;
 		diff -= m_vel;
 		m_vel.AddScaled(diff, cMobilePhysics::DeltaTime * 10.0f);
@@ -472,14 +472,14 @@ int cWeaponSlizer::UpdatePhysics()
 void cWeaponSlizer::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys)
 {
 	sContact* contact = (sContact*) (int) p_info;
-	if (m_unk0x184 == 4) {
+	if (m_state == tWeaponStateReleased) {
 		cObject* other = contact->m_shapeA->m_owner;
 		if (other == this) {
 			other = contact->m_shapeB->m_owner;
 		}
 		other->ProcessMessage(g_hitBySlizer, this);
 	}
-	if (m_unk0x184 == 4) {
+	if (m_state == tWeaponStateReleased) {
 		if (++m_unk0x1d8 == 0x32) {
 			DeactivateWeapon();
 		} else {
@@ -491,7 +491,7 @@ void cWeaponSlizer::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& 
 // FUNCTION: LEGORACERS2 0x48c8f0
 int cWeaponSlizer::PreventCollisionImpulse(sContact* p_contact)
 {
-	return m_unk0x184 != 4;
+	return m_state != tWeaponStateReleased;
 }
 
 // FUNCTION: LEGORACERS2 0x48c910

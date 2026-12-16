@@ -33,7 +33,7 @@ void cWeaponOilslick::ShutDownObject()
 	gpRenderer->UnloadTexture(m_unk0x194, 1);
 }
 // FUNCTION: LEGORACERS2 0x488970
-cWeaponOilslick::cWeaponOilslick(sInitGeneralMobile* p_desc)
+cWeaponOilslick::cWeaponOilslick(sInitLegoWeapon* p_desc)
 	: cLegoWeapon(p_desc)
 {
 	m_unk0x180 = tWeaponOilSlick;
@@ -76,13 +76,13 @@ void cWeaponOilslick::InitialiseObject()
 void cWeaponOilslick::ActivateWeapon(cLegoRacer* p_a)
 {
 	cLegoWeapon::ActivateWeapon(p_a);
-	m_state = 3;
+	m_state = tWeaponStateReady;
 }
 
 // FUNCTION: LEGORACERS2 0x488b20
 void cWeaponOilslick::UseWeapon()
 {
-	m_state = 4;
+	m_state = tWeaponStateReleased;
 	m_unk0x188 = 1;
 	GetControl().SetUpdateSleep(0);
 
@@ -106,7 +106,7 @@ void cWeaponOilslick::DeactivateWeapon()
 int cWeaponOilslick::UpdateObject(float p_dt)
 {
 	int result = cLegoWeapon::UpdateObject(p_dt);
-	if (m_state >= 4) {
+	if (m_state >= tWeaponStateReleased) {
 		switch (m_unk0x188) {
 		case 2:
 			p_dt = p_dt + m_timer;
@@ -153,7 +153,7 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 // FUNCTION: LEGORACERS2 0x488d60
 void cWeaponOilslick::Render()
 {
-	if (m_state == 4 && m_unk0x188 != 1) {
+	if (m_state == tWeaponStateReleased && m_unk0x188 != 1) {
 		gpRenderer->m_caches[0]->Add(tPolygon, 0, &m_quad, 100);
 	}
 }

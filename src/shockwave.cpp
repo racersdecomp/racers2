@@ -38,7 +38,7 @@ const float g_unk0x533b9c = 0.06666667f;
 float cWeaponShockwave::m_NextShockTime = cWeaponShockwave::m_ShockFireTime * 0.0625f;
 
 // FUNCTION: LEGORACERS2 0x489ae0
-cWeaponShockwave::cWeaponShockwave(sInitGeneralMobile* p_desc) : cWeapon(p_desc)
+cWeaponShockwave::cWeaponShockwave(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = tWeaponShockwave;
 }
@@ -104,7 +104,7 @@ void cWeaponShockwave::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x48a260
 void cWeaponShockwave::UseWeapon()
 {
-	m_unk0x184 = 5;
+	m_state = tWeaponStateInUse;
 	GetControl().SetRenderSleep(0);
 
 	m_unk0x188 = 1;
@@ -127,7 +127,7 @@ void cWeaponShockwave::DeactivateWeapon()
 int cWeaponShockwave::UpdateObject(float p_time)
 {
 	int r = cWeapon::UpdateObject(p_time);
-	if (m_unk0x184 >= 5) {
+	if (m_state >= tWeaponStateInUse) {
 		Vector pos = ((cUnk0x48View*) m_unk0x190->GetCurrentMobile()->m_pRenderObject)->m_pos;
 		int i;
 
@@ -221,7 +221,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x48a650
 void cWeaponShockwave::Render()
 {
-	if (m_unk0x184 == 5 && m_unk0x188 != 1) {
+	if (m_state == tWeaponStateInUse && m_unk0x188 != 1) {
 		Vector raw = ((cUnk0x48View*) m_unk0x190->GetCurrentMobile()->m_pRenderObject)->m_pos;
 		Vector top = raw;
 		top.m_y = raw.m_y + 1.0f;

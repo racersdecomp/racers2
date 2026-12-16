@@ -45,16 +45,7 @@ struct sInitSkeleton : public sInitGeneralMobile {
 	sFileName m_skn; // 0x170 skin file
 };
 
-// A weapon / pickup description (0x481050, 0x481210, 0x481760, 0x485ae0): the mobile description is built
-// as a temporary (plain sFileName model: built after the names), copied into the global, then the name is
-// replaced ("Weapon slizer"). The weapon ctors take it as sInitGeneralMobile* (PS2 sInitLegoWeapon: block D3).
-// SIZE 0xf0
-struct sWeaponDescInit : public sInitGeneralMobile {
-	sWeaponDescInit(const sInitGeneralMobile& p_desc, const char* p_name) : sInitGeneralMobile(p_desc)
-	{
-		m_name = String24(p_name);
-	}
-};
+// sInitLegoWeapon (the weapon / pickup description) lives in pickup.h, sInitWeaponSlizer in slizerdisk.h (op144, D3).
 
 // A cSpinner description (spinner.h sSpinnerDesc layout) stored straight into a global (0x4835e0): the head is
 // copied from a temporary, the two vectors from inline-built temporaries, the floats as immediates.

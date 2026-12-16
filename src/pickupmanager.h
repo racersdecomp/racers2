@@ -15,7 +15,7 @@
 class cWeaponsManager;
 class cWeaponPickup;
 
-// The weapons the manager owns are cLegoWeapon (pickup.h; m_unk0x180 the kind 1 - 7, m_state 4 = used up).
+// The weapons the manager owns are cLegoWeapon (pickup.h; m_unk0x180 the kind 1 - 7, m_state eWeaponState, tWeaponStateReleased = used up).
 class cLegoWeapon;
 
 // The racer as far as the pickup weights are concerned.

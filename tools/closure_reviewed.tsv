@@ -93,5 +93,15 @@ textbox.cpp	raw	sprintf\(name\.m_name	string buffer plus printf argument, not an
 textbox.cpp	desc	open	cTextBox ctor takes sObjectDesc* (PS2 sInitTextBox*, not declared); (sObjectDesc*) &desc cast in the manager	son150
 stealth.cpp	raw	m_unk0x198 \+ 1	keyframe-table index arithmetic on a member value, not an offset (card item 2)	son152
 stealth.cpp	enum	n == 6	keyframe index into g_unk0x533d60 (8 keys), not a state (card item 3)	son152
-stealth.cpp	desc	n/a	no desc struct in file; the ctor takes sGeneralMobileDesc (PS2 sInitLegoWeapon), note only	son152
 gamemgr.cpp	desc	done	cGameManager(sInitGameManager*) as PS2; sub-manager desc casts belong to those classes (note only)	son151
+stealth.cpp	desc	done	cWeaponStealth(sInitLegoWeapon*) as PS2; (sInitSoundEffect*) sound-desc casts are the sound twin family, not this desc (open elsewhere)	op144
+pickup.cpp	desc	done	cLegoWeapon(sInitLegoWeapon*) as PS2 HIGH; sInitLegoWeapon (was descinit.h sWeaponDescInit) lives in pickup.h; DefaultWeaponInit / DefaultLegoWeaponInit typed sInitLegoWeapon	op144
+bloodhound.cpp	desc	done	cWeaponBloodhound(sInitLegoWeapon*) as PS2; DefaultLWBloodhoundInit sInitLegoWeapon; (sInitSoundEffect*) sound-desc casts are the sound twin family, not this desc (open elsewhere)	op144
+corkscrew.cpp	desc	done	cWeaponCorkScrew(sInitLegoWeapon*) as PS2; DefaultLWCorkScrewInit is an sInitWeaponSlizer (slizer-shaped extra copy on PS2 and PC; UNSURE); (sObjectDesc*) &MyInitSpinnerCO is the spinner desc (D5), not this one	op144
+icecrystal.cpp	desc	done	cWeaponIcespikes(sInitLegoWeapon*) as PS2; DefaultLWIcespikesInit sInitLegoWeapon	op144
+tornado.cpp	desc	done	cWeaponNemesis(sInitLegoWeapon*) as PS2; (sInitSoundEffect*) sound-desc casts are the sound twin family, not this desc (open elsewhere)	op144
+oilslick.cpp	desc	done	cWeaponOilslick(sInitLegoWeapon*) as PS2	op144
+shockwave.cpp	desc	done	cWeaponShockwave(sInitLegoWeapon*) as PS2; (sInitSoundEffect*) sound-desc casts are the sound twin family, not this desc (open elsewhere)	op144
+tbweapon.cpp	desc	done	cWeaponThunderBall(sInitLegoWeapon*) as PS2; (sInitSoundEffect*) sound-desc casts are the sound twin family, not this desc (open elsewhere)	op144
+slizerdisk.cpp	desc	done	cWeaponSlizer(sInitWeaponSlizer*) as PS2 (new struct in slizerdisk.h, 0xf0, no own members); DefaultLWSlizerInit typed sInitWeaponSlizer; DefaultSensorInit stays sInitGeneralMobile (cWeaponSensor); (sInitSoundEffect*) sound-desc casts are the sound twin family, not this desc (open elsewhere)	op144
+pickupmanager.cpp	desc	done	CreateAllWeaponsForThisGame passes the typed default descs to the 10 weapon ctors cast-free	op144
