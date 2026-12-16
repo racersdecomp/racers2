@@ -106,13 +106,13 @@ void cMiniFigSelect::Begin(int p_id, const sVec2& p_pos, float p_scale, int p_fl
 
 	SetUpViewPort(m_pos, m_size);
 	m_sprite->ChangeMiniFigMode(6);
-	m_sprite->m_unk0x64->SetPos(*((const Vector*) &g_racerSelectSpritePos));
+	m_sprite->m_unk0x64->SetPos(g_racerSelectSpritePos);
 	if (!m_unk0x48) {
 		FindMenuItemBounds();
 		sVec2 centre = HudMin();
 		centre += HudMax();
 		centre *= 0.5f;
-		SetUpArrowOverlays(*(const sVec2*) &centre, centre.m_x - HudMin().m_x, -1, 1.0f);
+		SetUpArrowOverlays(centre, centre.m_x - HudMin().m_x, -1, 1.0f);
 	}
 
 	FindMenuItemBounds();
@@ -209,12 +209,10 @@ void cMiniFigSelect::FUN_0042c810(int p_index)
 // FUNCTION: LEGORACERS2 0x42c880
 void cMiniFigSelect::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 {
-	float* min = (float*) &p_min;
-	float* max = (float*) &p_max;
 	cMenuItem::SetClipWindow(p_min, p_max);
-	sVec2 size = *(sVec2*) max;
-	size.m_x = size.m_x - min[0];
-	size.m_y = size.m_y - min[1];
+	sVec2 size = p_max;
+	size.m_x = size.m_x - p_min.m_x;
+	size.m_y = size.m_y - p_min.m_y;
 	if (size.m_x > m_size.m_x) {
 		size.m_x = m_size.m_x;
 	}

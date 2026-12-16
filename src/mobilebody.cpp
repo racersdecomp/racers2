@@ -408,7 +408,7 @@ Vector* cMobilePhysics::GetAttachedPos() const
 	rel.m_y = rel.m_y + parentPos->m_y;
 	rel.m_z = rel.m_z + parentPos->m_z;
 	static cVec3Static ReturnPos; // original: name from the PS2 build (ReturnPos$, Rigid Physics.cpp)
-	(Vector&) ReturnPos = rel;
+	ReturnPos.Vector::operator=(rel);
 	return &ReturnPos;
 }
 
@@ -457,7 +457,7 @@ Matrix* cMobilePhysics::GetAttachedMat() const
 Quaternion* cMobilePhysics::GetAttachedQ() const
 {
 	static cQuatStatic Temp; // original: PS2 name Temp; atexit stub 0x4a70b0
-	*(Quaternion*) &Temp = *m_pParentPhys->GetRot();
+	Temp.Quaternion::operator=(*m_pParentPhys->GetRot());
 	Temp *= m_offsetOri;
 	return &Temp;
 }

@@ -8,21 +8,21 @@
 // FUNCTION: LEGORACERS2 0x478110
 cLaserEffect::cLaserEffect(sLaserDesc* p_desc)
 	: cObject(tGeneral, p_desc, 0),
-	  m_start(p_desc->m_placement.m_pos),
-	  m_end(p_desc->m_placement.m_rot),
-	  m_unk0x8c(p_desc->m_placement.m_rot.m_w),
-	  m_color((unsigned char*) &p_desc->m_placement.m_coF), // the rgba bytes live in the placement's CoF dword
+	  m_start(p_desc->m_start),
+	  m_end(p_desc->m_end),
+	  m_unk0x8c(p_desc->m_curveType),
+	  m_color(p_desc->m_rgba),
 	  m_count(p_desc->m_unk0x68), m_unk0xb4(p_desc->m_unk0x6c), m_unk0xb8(p_desc->m_unk0x70),
 	  m_unk0xbc(p_desc->m_unk0x74)
 {
 	m_dir = m_end;
 	m_dir -= m_start;
 	m_dir.Normalise();
-	m_curve.m_type = *(int*) &p_desc->m_placement.m_rot.m_w;
-	m_curve.m_offset = p_desc->m_placement.m_coR;
-	m_curve.m_amplitude = *(float*) &p_desc->m_placement.m_surfaceIndex;
-	m_curve.m_phase = *(float*) p_desc->m_unk0x5c;
-	m_curve.m_frequency = p_desc->m_unk0x60;
+	m_curve.m_type = p_desc->m_curveType;
+	m_curve.m_offset = p_desc->m_offset;
+	m_curve.m_amplitude = p_desc->m_amplitude;
+	m_curve.m_phase = p_desc->m_phase;
+	m_curve.m_frequency = p_desc->m_frequency;
 	if (p_desc->m_unk0x64 != 0.0f) {
 		m_unk0xac = FloatToInt(255.0f / ((float) m_count * p_desc->m_unk0x64));
 	}
@@ -254,30 +254,30 @@ static inline float LaserLenSq(float p_x, float p_y, float p_z)
 // FUNCTION: LEGORACERS2 0x478a70
 void PerpendicularVector(Vector& p_out, const Vector& p_axis)
 {
-	float unit[3];
-	unit[0] = 0.0f;
-	unit[1] = 0.0f;
-	unit[2] = 0.0f;
-	float* pick = unit;
+	Vector unit;
+	unit.m_x = 0.0f;
+	unit.m_y = 0.0f;
+	unit.m_z = 0.0f;
+	float* pick = &unit.m_x;
 	float smallest = p_axis.m_x;
 	if (p_axis.m_y < smallest) {
 		smallest = p_axis.m_y;
-		pick = unit + 1;
+		pick = &unit.m_y;
 	}
 	if (p_axis.m_z < smallest) {
-		pick = unit + 2;
+		pick = &unit.m_z;
 	}
 	*pick = 1.0f;
 	float inv = 1.0f / LaserLenSq(p_axis.m_x, p_axis.m_y, p_axis.m_z);
-	float dot = unit[1] * p_axis.m_y;
-	dot += unit[2] * p_axis.m_z;
-	dot += unit[0] * p_axis.m_x;
+	float dot = unit.m_y * p_axis.m_y;
+	dot += unit.m_z * p_axis.m_z;
+	dot += unit.m_x * p_axis.m_x;
 	float scale = dot * inv * inv;
 	Vector along;
 	along.m_x = scale * p_axis.m_x;
 	along.m_y = scale * p_axis.m_y;
 	along.m_z = scale * p_axis.m_z;
-	p_out = *(Vector*) unit;
+	p_out = unit;
 	p_out -= along;
 	p_out.Normalise();
 }

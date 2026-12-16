@@ -78,10 +78,17 @@ void PerpendicularVector(Vector& p_out, const Vector& p_axis);
 typedef sWaveDesc sLaserCurve;
 typedef cWave cLaserCurveObj;
 
-// Description of a cLaserEffect: the common head, then the placement (start in the position, end in the
-// rotation xyz) and class-specific fields.
-struct sLaserDesc : public sObjectDesc {
-	float m_unk0x60;  // 0x60 (read as a dword)
+// Description of a cLaserEffect (PS2 sInitLaser): the common head, then the laser's own fields - it is not a
+// placement, so it derives from sInitCObject and not from sObjectDesc. Field names are UNSURE-NAME.
+struct sLaserDesc : public sInitCObject {
+	Vector m_start;          // 0x34
+	Vector m_end;            // 0x40
+	int m_curveType;         // 0x4c sWaveDesc::m_type; the same dword is copied to cLaserEffect::m_unk0x8c
+	unsigned char m_rgba[4]; // 0x50
+	float m_offset;          // 0x54
+	float m_amplitude;       // 0x58
+	float m_phase;           // 0x5c
+	float m_frequency;       // 0x60
 	float m_unk0x64;  // 0x64
 	int m_unk0x68;    // 0x68
 	float m_unk0x6c;  // 0x6c
@@ -107,7 +114,7 @@ public:
 	Vector m_start;            // 0x68
 	Vector m_end;              // 0x74
 	Vector m_dir;              // 0x80
-	float m_unk0x8c;          // 0x8c
+	int m_unk0x8c;            // 0x8c
 	sLaserColor m_color;      // 0x90
 	sLaserCurve m_curve;      // 0x94
 	cLaserCurveObj* m_curveObj; // 0xa8
