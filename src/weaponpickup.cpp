@@ -91,7 +91,7 @@ void cWeaponPickup::InitialiseObject()
 		SetStatus(zero);
 	}
 	else {
-		SetStatus(2);
+		SetStatus(tWeaponPickupAvailable);
 	}
 }
 
@@ -111,18 +111,18 @@ void cWeaponPickup::ShutDownObject()
 int cWeaponPickup::UpdateObject(float p_time)
 {
 	switch (m_state) {
-	case 0:
+	case tWeaponPickupDisabled:
 		return 0;
-	case 1:
+	case tWeaponPickupRespawning:
 		p_time = m_timer - p_time;
 		m_timer = p_time;
 		if (p_time < 0.0f) {
 			m_timer = 0.0f;
-			SetStatus(2);
+			SetStatus(tWeaponPickupAvailable);
 			return 0;
 		}
 		break;
-	case 2:
+	case tWeaponPickupAvailable:
 		UpdateFloatingBrick(p_time);
 		p_time = p_time + m_timer;
 		m_timer = p_time;
@@ -131,11 +131,11 @@ int cWeaponPickup::UpdateObject(float p_time)
 			return 0;
 		}
 		break;
-	case 3:
+	case tWeaponPickupCollected:
 		p_time = m_timer - p_time;
 		m_timer = p_time;
 		if (p_time < 0.0f) {
-			SetStatus(1);
+			SetStatus(tWeaponPickupRespawning);
 			return 0;
 		}
 		break;
@@ -149,29 +149,29 @@ void cWeaponPickup::SetStatus(int p_state)
 	cCollisionObject* handle = m_pCollObject;
 	switch (p_state) {
 	default:
-		m_state = 0;
+		m_state = tWeaponPickupDisabled;
 		m_timer = 0.0f;
 		GetControl().SetRenderSleep(1);
 		m_child->GetControl().SetRenderSleep(1);
 		cCollisionSystem::DisableCollisions((cCollisionObject*) handle);
 		return;
-	case 3:
+	case tWeaponPickupCollected:
 		GetControl().SetRenderSleep(1);
 		m_child->GetControl().SetRenderSleep(1);
 		m_timer = cWeaponPickup::m_WaitTime;
-		m_state = 3;
+		m_state = tWeaponPickupCollected;
 		cCollisionSystem::DisableCollisions((cCollisionObject*) handle);
 		return;
-	case 2:
+	case tWeaponPickupAvailable:
 		GetControl().SetRenderSleep(0);
 		m_child->GetControl().SetRenderSleep(0);
 		m_timer = 0.0f;
-		m_state = 2;
+		m_state = tWeaponPickupAvailable;
 		cCollisionSystem::EnableCollisions(handle);
 		UpdateFloatingBrick(0.0f);
 		return;
-	case 1:
-		m_state = 1;
+	case tWeaponPickupRespawning:
+		m_state = tWeaponPickupRespawning;
 		m_timer = cWeaponPickup::m_SpawnTime;
 		return;
 	}
