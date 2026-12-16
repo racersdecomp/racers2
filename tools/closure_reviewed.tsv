@@ -71,3 +71,5 @@ nameentry.cpp	enum	case 0x[34][0-9a-f]:|case 0x5[0-2]:	DirectInput keyboard scan
 nameentry.cpp	enum	(p_row|m_row|row) [!=]= 5	button row index; only one row is named, a single-enumerator enum stays a number (card item 3)	son143
 nameentry.cpp	enum	digit == 10	digit value 10 = the space bar sentinel, a number (card item 3)	son143
 nameentry.cpp	desc	n/a	no init desc; sNameTextDesc is a text-properties record (card item 6)	son143
+startlights.cpp	enum	*2	m_trackID == 5 (two sites): track number, no PS2 track enum (card item 3)	son146
+startlights.cpp	desc	open	note only: local sSlLightDesc duplicates light.h sLightDesc and is cast to sObjectDesc*	son146
