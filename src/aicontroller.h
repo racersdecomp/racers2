@@ -45,9 +45,11 @@ struct sAIEventData {
 };
 
 // cObjectControl AIData (the object class the AI sees): 3 is set on a racer's car (unk447190.cpp),
-// 5 by checkpoint.cpp; 0 is the default, avoided as an obstacle. UNSURE-NAME
+// 5 by checkpoint.cpp; 0 is the default, avoided as an obstacle; 1 (bricks, wheels, the HUD arrow) is
+// left out of the AI's perception. UNSURE-NAME
 enum eAIData {
 	tAIDataObstacle = 0,
+	tAIDataIgnored = 1,
 	tAIDataRacerCar = 3,
 	tAIDataCheckpoint = 5
 };

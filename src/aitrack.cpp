@@ -144,20 +144,20 @@ void cKillBox::InitialiseObject()
 {
 	if (!GetControl().GetMemAlloced()) {
 		if (cApplication::GetApp()->IsEditor()) {
-			m_verts = (float*) cMemorySystem::GetMemorySys()->GetMemory(0x60, "KillBox Vis Mesh vertices");
-			*(sKillBoxCorners*) m_verts = g_killBoxCorners;
+			m_verts = (Vector*) cMemorySystem::GetMemorySys()->GetMemory(0x60, "KillBox Vis Mesh vertices");
+			memcpy(m_verts, g_killBoxCorners.m_v, sizeof(g_killBoxCorners.m_v));
 
 			for (int i = 0; i < 8; i++) {
 				float mx = m_size.m_x;
 				float hx = mx * 0.5f;
-				m_verts[i * 3] *= hx;
-				m_verts[i * 3 + 1] *= m_size.m_y * 0.5f;
+				m_verts[i].m_x *= hx;
+				m_verts[i].m_y *= m_size.m_y * 0.5f;
 				float hz = m_size.m_z * 0.5f;
-				m_verts[i * 3 + 2] *= hz;
-				float* v = &m_verts[i * 3];
-				v[0] = v[0] + m_pos.m_x;
-				v[1] = v[1] + m_pos.m_y;
-				v[2] = v[2] + m_pos.m_z;
+				m_verts[i].m_z *= hz;
+				Vector* v = &m_verts[i];
+				v->m_x = v->m_x + m_pos.m_x;
+				v->m_y = v->m_y + m_pos.m_y;
+				v->m_z = v->m_z + m_pos.m_z;
 			}
 
 			GetControl().SetUpdateSleep(0);
@@ -201,7 +201,7 @@ int cKillBox::UpdateObject(float p_time)
 			vizSetOutline(0);
 			cRGBA colour(0x80, 0xc8, 0xff, 0x80);
 			vizSetColour(colour);
-			vizAddMesh((Vector*) m_verts, (unsigned short*) pIndices, 8, 12);
+			vizAddMesh(m_verts, (unsigned short*) pIndices, 8, 12);
 		}
 	}
 
@@ -209,9 +209,9 @@ int cKillBox::UpdateObject(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4b53a0
-int cKillBox::PointInBox(float* p_pos)
+int cKillBox::PointInBox(const Vector& p_pos)
 {
-	Vector offset = *(Vector*) p_pos;
+	Vector offset = p_pos;
 	offset.m_x -= m_pos.m_x;
 	offset.m_y -= m_pos.m_y;
 	offset.m_z -= m_pos.m_z;
@@ -327,7 +327,7 @@ int cKillSphereSupervisor::TestPosition(const Vector& p_pos)
 	for (i = 0; i < 0x40 && !found; i++) {
 		cKillSphere* sphere = m_spheres[i];
 		if (sphere) {
-			Vector offset = *(Vector*) ((float*) &p_pos);
+			Vector offset = p_pos;
 			offset -= sphere->m_pos;
 			float distSq = offset.GetLengthSquared();
 			if (distSq < sphere->m_radiusSq) {
@@ -338,7 +338,7 @@ int cKillSphereSupervisor::TestPosition(const Vector& p_pos)
 	}
 
 	for (i = 0; i < 0x40 && !found; i++) {
-		if (m_boxes[i] && m_boxes[i]->PointInBox(((float*) &p_pos))) {
+		if (m_boxes[i] && m_boxes[i]->PointInBox(p_pos)) {
 			found = 1;
 		}
 	}
@@ -351,7 +351,7 @@ int cKillSphereSupervisor::TestPosition(const Vector& p_pos)
 // ---------------------------------------------------------------------------
 
 // FUNCTION: LEGORACERS2 0x4b5680
-cAISection::cAISection(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0), m_index(((sAISectionDesc*) p_desc)->m_index), m_unk0xa0(((sAISectionDesc*) p_desc)->m_unk0x78), m_unk0xa2(((sAISectionDesc*) p_desc)->m_unk0x7a), m_unk0xa4(((sAISectionDesc*) p_desc)->m_unk0x7c)
+cAISection::cAISection(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0), m_index(((sAISectionDesc*) p_desc)->m_index), m_shortcut(((sAISectionDesc*) p_desc)->m_shortcut), m_unk0xa2(((sAISectionDesc*) p_desc)->m_unk0x7a), m_speedLimit(((sAISectionDesc*) p_desc)->m_speedLimit)
 {
 }
 
@@ -361,9 +361,9 @@ void cAISection::InitialiseObject()
 	cObject::InitialiseObject();
 	sAISectionDesc* desc = (sAISectionDesc*) m_desc;
 	m_index = desc->m_index;
-	m_unk0xa0 = desc->m_unk0x78;
+	m_shortcut = desc->m_shortcut;
 	m_unk0xa2 = desc->m_unk0x7a;
-	m_unk0xa4 = desc->m_unk0x7c;
+	m_speedLimit = desc->m_speedLimit;
 
 	int i;
 	for (i = 0; i < 8; i++) {
@@ -577,13 +577,13 @@ cObject* cAISupervisor::RegisterObject(cGeneralMobile* p_car, String24 p_classNa
 {
 	sInitCObject desc(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 	desc.m_name = p_className;
-	cObject* object = g_objectFactoryList.ObjectFactory(p_className, 0x34, (sObjectDesc*) &desc, 1);
+	cObject* object = g_objectFactoryList.ObjectFactory(p_className, 0x34, &desc, 1);
 	m_agents[m_agentCount] = (cAIObject*) object;
 	m_agents[m_agentCount]->m_supervisor = this;
 	m_agents[m_agentCount]->m_car = p_car;
 	m_agents[m_agentCount]->m_unk0x64 = p_extra;
 	m_agentCount++;
-	return (cObject*) m_agents[m_agentCount - 1];
+	return m_agents[m_agentCount - 1];
 }
 
 // FUNCTION: LEGORACERS2 0x4b61b0
@@ -760,7 +760,7 @@ void cAISupervisor::AdvanceSection(cAISection*& p_section, const Vector& p_pos, 
 				}
 
 				m_scratch[i] = dot;
-				if (candidate->m_unk0xa0 != 0 && agentSection == 0) {
+				if (candidate->m_shortcut != 0 && agentSection == 0) {
 					agentSection = list[i];
 					m_scratch[i] = 10000.0f;
 				}
@@ -1078,7 +1078,7 @@ void cAIObject::PerceiveEnvironment()
 	for (int n = cObjectList::NumCollidableObjects; n > 0; n--, list++) {
 		cObject* object = *list;
 		cAtomPhysics* body = object->m_pPhysicsObject;
-		if (body && (unsigned char) object->GetControl().GetAIData() != 1 && object->m_pRenderObject && body != carBody &&
+		if (body && (unsigned char) object->GetControl().GetAIData() != tAIDataIgnored && object->m_pRenderObject && body != carBody &&
 			(cAtomPhysics*) body->GetpParentPhysics() != carBody) {
 			Vector offset = *body->GetPos();
 			offset -= carPos;

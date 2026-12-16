@@ -106,13 +106,13 @@ public:
 	void ShutDownObject();      // unregister / free the mesh
 	int UpdateObject(float p_time); // VTable0x18: development builds: draw the box
 
-	int PointInBox(float* p_pos); // 1 if the point is inside the box
+	int PointInBox(const Vector& p_pos); // 1 if the point is inside the box
 
 	Vector m_pos;            // 0x58 centre
 	Vector m_size;           // 0x64 full extents
 	Vector m_halfSize;       // 0x70 half extents (set by InitialiseObject)
 	unsigned char m_group;  // 0x7c
-	float* m_verts;         // 0x80 8 corners (24 floats), development builds only
+	Vector* m_verts;        // 0x80 8 corners, development builds only
 };
 
 // Holds the kill volumes (64 of each). Found by name ("KillSphereSupervisor") by the volumes.
@@ -202,9 +202,9 @@ struct sAISectionDesc {
 	int m_index;          // 0x34 1-based index in the supervisor
 	int m_next[8];        // 0x38 successor section indices (0 = unused)
 	int m_prev[8];        // 0x58 predecessor section indices
-	short m_unk0x78;      // 0x78
+	short m_shortcut;     // 0x78 (cAISection::m_shortcut)
 	short m_unk0x7a;      // 0x7a
-	float m_unk0x7c;      // 0x7c speed limit (cAISection::m_unk0xa4)
+	float m_speedLimit;   // 0x7c (cAISection::m_speedLimit)
 	sAIQuadRec m_quads[8]; // 0x80
 };
 
@@ -235,9 +235,9 @@ public:
 	int m_index;                 // 0x5c 1-based
 	int m_next[8];               // 0x60 successor indices (compact: unused entries are 0)
 	int m_prev[8];               // 0x80 predecessor indices
-	short m_unk0xa0;             // 0xa0 nonzero: section has special handling
+	short m_shortcut;            // 0xa0 nonzero: branch taken only by agents that ask for it, else avoided. UNSURE-NAME
 	short m_unk0xa2;             // 0xa2
-	float m_unk0xa4;             // 0xa4 speed limit of the section (cCarAIObject)
+	float m_speedLimit;          // 0xa4 speed limit of the section (cCarAIObject). UNSURE-NAME
 	sAIQuadRec m_quads[8];       // 0xa8
 };
 

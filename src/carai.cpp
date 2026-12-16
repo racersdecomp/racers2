@@ -371,13 +371,13 @@ int cCarAIObject::UpdateObject(float p_time)
 		F(int, 0x1f8) = 0;
 	}
 	if (m_supervisor->m_count > 0 && m_section != 0) {
-		float limit = m_section->m_unk0xa4;
+		float limit = m_section->m_speedLimit;
 		if (m_car->GetPos()->m_y < limit) {
 			m_lastSection = m_section;
 			m_lastQuad = m_quad;
 			((cAISupervisor*) m_supervisor)->FindWhereIAm((cAISection**) &m_section, &m_quad,
 													 *m_car->GetPos());
-			limit = m_section->m_unk0xa4;
+			limit = m_section->m_speedLimit;
 			if (m_car->GetPos()->m_y < limit - 100.0f) {
 				PinkMe();
 			}
