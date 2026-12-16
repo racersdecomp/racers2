@@ -37,14 +37,21 @@ public:
 
 // The object at 0x5544a8 (cUnk0x5544a8, GetMaxTrackNameWidth): gameview.h / gamemanager.h.
 
-// A menu line of twelve texts and a sprite; m_state 0 - 2 picks the layout.
+// PS2 type name (Begin's third parameter); enumerator names from what each layout shows. UNSURE-NAME.
+enum eLobbyDetailsMode {
+	eLobbyDetailsRace = 0,      // player names, track, race type and world sprite
+	eLobbyDetailsChatEntry = 1, // the chat line being typed
+	eLobbyDetailsChatLog = 2    // the last ten chat lines
+};
+
+// A menu line of twelve texts and a sprite; m_state (eLobbyDetailsMode) picks the layout.
 // SIZE 0x88
 // VTABLE: LEGORACERS2 0x530460
 class cLobbyDetailsDisplay : public cMenuItem {
 public:
 	cLobbyDetailsDisplay();
 
-	void Begin(int p_id, const sVec2& p_pos, int p_state); // init
+	void Begin(int p_id, const sVec2& p_pos, eLobbyDetailsMode p_state); // init
 	void FindRaceDetailsTabBounds(sVec2& p_min, sVec2& p_max);                // bounds of the texts
 
 	virtual void FindMenuItemBounds();                                   // 0x426330: bounds

@@ -1466,20 +1466,20 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[8]->SetText(0xa8, 0, 0);
 		cLobbyDetailsDisplay* page = (cLobbyDetailsDisplay*) GetMenuItem(0xe);
 		if (page != 0) {
-			page->Begin(-1, sVec2(0.68f, 0.07f), 0);
+			page->Begin(-1, sVec2(0.68f, 0.07f), eLobbyDetailsRace);
 			page->m_needsMenuBox = 1;
 			page->m_needsTab = 1;
 			page->m_separateFromMenu = 1;
 		}
 		page = (cLobbyDetailsDisplay*) GetMenuItem(0xe);
 		if (page != 0) {
-			page->Begin(-1, sVec2(0.07f, 0.84f), 1);
+			page->Begin(-1, sVec2(0.07f, 0.84f), eLobbyDetailsChatEntry);
 			page->m_needsMenuBox = 1;
 			page->m_separateFromMenu = 1;
 		}
 		page = (cLobbyDetailsDisplay*) GetMenuItem(0xe);
 		if (page != 0) {
-			page->Begin(-1, sVec2(0.07f, 0.22f), 2);
+			page->Begin(-1, sVec2(0.07f, 0.22f), eLobbyDetailsChatLog);
 			page->m_needsMenuBox = 1;
 			page->m_separateFromMenu = 1;
 		}
@@ -1532,7 +1532,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		}
 		cLeagueTracks* page = (cLeagueTracks*) GetMenuItem(0x11);
 		if (page != 0) {
-			page->Begin(-1, sVec2(0.73f, 0.35f), 1);
+			page->Begin(-1, sVec2(0.73f, 0.35f), eLobbyDetailsChatEntry);
 			page->m_separateFromMenu = 1;
 		}
 		break;

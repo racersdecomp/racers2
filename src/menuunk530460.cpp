@@ -23,32 +23,34 @@ const sVec2 TrackNameOffset(0.18f, 0.17f);
 // GLOBAL: LEGORACERS2 0x561a08
 const sVec2 RaceTypeStringOffset(0.18f, 0.0f);
 
+// Layout constants; names UNSURE-NAME (from their use in Begin / FindMenuItemBounds).
+
 // GLOBAL: LEGORACERS2 0x53042c
-static const float k_unk0x53042c = 0.05f;
+static const float k_raceDetailsIndent = 0.05f;
 
 // GLOBAL: LEGORACERS2 0x530430
-static const float k_unk0x530430 = 0.05f;
+static const float k_raceDetailsLineStep = 0.05f;
 
 // GLOBAL: LEGORACERS2 0x530434
-static const float k_unk0x530434 = 0.5f;
+static const float k_trackNameScale = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x53043c
-static const float k_unk0x53043c = 0.05f;
+static const float k_chatLogLineStep = 0.05f;
 
 // GLOBAL: LEGORACERS2 0x53044c
-static const float k_unk0x53044c = 0.5f;
+static const float k_chatEntryWidth = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x530438
-static const float k_unk0x530438 = 0.5f;
+static const float k_raceTypeScale = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x530440
-static const float k_unk0x530440 = 0.75f;
+static const float k_chatEntryScale = 0.75f;
 
 // GLOBAL: LEGORACERS2 0x530444
-static const float k_unk0x530444 = 0.65f;
+static const float k_chatLogScale = 0.65f;
 
 // GLOBAL: LEGORACERS2 0x530450
-static const float k_unk0x530450 = 0.5f;
+static const float k_chatLogWidth = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x530454
 static const int GameModeTextIDs[3] = {104, 120, 121};
@@ -64,7 +66,7 @@ cLobbyDetailsDisplay::cLobbyDetailsDisplay() : cMenuItem(-1)
 }
 
 // FUNCTION: LEGORACERS2 0x425900
-void cLobbyDetailsDisplay::Begin(int p_id, const sVec2& p_pos, int p_state)
+void cLobbyDetailsDisplay::Begin(int p_id, const sVec2& p_pos, eLobbyDetailsMode p_state)
 {
 	cMenuItem::Begin();
 	m_id = p_id;
@@ -97,14 +99,14 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2& p_pos, int p_state)
 	m_sprite->SetLayer(8);
 
 	switch (m_state) {
-	case 0: {
+	case eLobbyDetailsRace: {
 		sVec2 pos = p_pos;
-		pos.m_x = k_unk0x53042c + pos.m_x;
+		pos.m_x = k_raceDetailsIndent + pos.m_x;
 		slot = m_texts;
 		i = 8;
 		do {
 			(*slot++)->SetPosition(pos, -1);
-			float stepY = k_unk0x530430;
+			float stepY = k_raceDetailsLineStep;
 			pos.m_y = stepY + pos.m_y;
 			i--;
 		} while (i);
@@ -122,17 +124,17 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2& p_pos, int p_state)
 		sVec2 textPos;
 		textPos = p_pos;
 		textPos += TrackNameOffset;
-		textPos += *(const sVec2*) &MenuTabOffset;
+		textPos += MenuTabOffset;
 		cTextString** text = &m_texts[8];
 		(*text)->SetPosition(textPos, -1);
-		(*text)->SetScale(k_unk0x530434);
+		(*text)->SetScale(k_trackNameScale);
 
 		sVec2 labelPos;
 		labelPos = p_pos;
 		labelPos += RaceTypeStringOffset;
-		labelPos += *(const sVec2*) &MenuTabOffset;
+		labelPos += MenuTabOffset;
 		m_texts[9]->SetPosition(labelPos, -1);
-		m_texts[9]->SetScale(k_unk0x530438);
+		m_texts[9]->SetScale(k_raceTypeScale);
 
 		FindMenuItemBounds();
 
@@ -149,22 +151,22 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2& p_pos, int p_state)
 		}
 		break;
 	}
-	case 1:
+	case eLobbyDetailsChatEntry:
 		m_texts[0]->SetPosition(p_pos, -1);
 		m_texts[0]->SetColour(*(const cBGRA*) &NiceRedColour);
-		m_texts[0]->SetScale(k_unk0x530440);
+		m_texts[0]->SetScale(k_chatEntryScale);
 		m_texts[1]->SetPosition(p_pos, -1);
 		m_texts[1]->SetColour(*(const cBGRA*) &NiceRedColour);
-		m_texts[1]->SetScale(k_unk0x530440);
+		m_texts[1]->SetScale(k_chatEntryScale);
 		break;
-	case 2: {
+	case eLobbyDetailsChatLog: {
 		sVec2 pos = p_pos;
 		slot = m_texts;
 		i = 10;
 		do {
-			(*slot)->SetScale(k_unk0x530444);
+			(*slot)->SetScale(k_chatLogScale);
 			(*slot)->SetPosition(pos, -1);
-			pos.m_y = k_unk0x53043c + pos.m_y;
+			pos.m_y = k_chatLogLineStep + pos.m_y;
 			slot++;
 			i--;
 		} while (i);
@@ -202,7 +204,7 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 	cNetworkControl* session = FUN_inline_Session();
 	int i = 0;
 	switch (m_state) {
-	case 0: {
+	case eLobbyDetailsRace: {
 		for (int k = 0; k < 8; k++) {
 			sPlayerName* name = session->GetPlayerName(k);
 			if (name) {
@@ -220,16 +222,16 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 			m_sprite->SetVisibility(1);
 			int base;
 			switch (type) {
-			case 1:
+			case tWorldArctic:
 				base = 0x8d;
 				break;
-			case 2:
+			case tWorldDino:
 				base = 0x97;
 				break;
-			case 3:
+			case tWorldMars:
 				base = 0x9c;
 				break;
-			case 4:
+			case tWorldXalax:
 				base = 0xa1;
 				break;
 			default:
@@ -239,13 +241,13 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 			m_texts[i++]->SetText(base + rank - 1, 9, 0);
 			int text;
 			switch (session->m_unk0x27f0) {
-			case 0:
+			case tRaceTypeArcade:
 				text = 0x68;
 				break;
-			case 2:
+			case tRaceTypeLeague:
 				text = 0x78;
 				break;
-			case 3:
+			case tRaceTypeBattle:
 				text = 0x79;
 				break;
 			default:
@@ -262,11 +264,11 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 		}
 		break;
 	}
-	case 1: {
+	case eLobbyDetailsChatEntry: {
 		int n;
 		wchar_t* chat = session->m_chat.GetEditLine(n)->m_text;
 		m_texts[i++]->SetText(chat, 8, 0);
-		n = (n != 0 && (FUN_inline_Session()->m_serverState == 2 || FUN_inline_Session()->m_clientState == 4) &&
+		n = (n != 0 && (FUN_inline_Session()->m_serverState == eNetServerStateLobby || FUN_inline_Session()->m_clientState == eNetClientStateLobby) &&
 			FUN_inline_Session()->m_unk0x2a84 != 0);
 		if (n) {
 			cTextString* line = m_texts[1];
@@ -285,7 +287,7 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 		}
 		break;
 	}
-	case 2: {
+	case eLobbyDetailsChatLog: {
 		for (int k = 0; k < 10; k++) {
 			wchar_t* line = session->m_chat.GetChatLine(k)->m_text;
 			m_texts[i++]->SetText(line, 8, 0);
@@ -309,10 +311,9 @@ void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sVec2& p_min, sVec2& p_max)
 	cTextString* text = m_texts[8];
 	sPoint2 tmin;
 	sPoint2 tmax;
-	const int* id = GameModeTextIDs;
-	do {
-		text->SetText(*id, 9, 0);
-		text->GetStringBounds(*((sVec2*) &tmin), *((sVec2*) &tmax));
+	for (int i = 0; i < 3; i++) {
+		text->SetText(GameModeTextIDs[i], 9, 0);
+		text->GetStringBounds(tmin, tmax);
 		if (tmin.m_x < p_min.m_x) {
 			p_min.m_x = tmin.m_x;
 		}
@@ -325,13 +326,12 @@ void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sVec2& p_min, sVec2& p_max)
 		if (tmax.m_y > p_max.m_y) {
 			p_max.m_y = tmax.m_y;
 		}
-		id++;
-	} while ((int) id < (int) &GameModeTextIDs[3]);
+	}
 	text->SetText(-1, 0, 0);
 
 	text = m_texts[9];
 	text->SetText(0x92, 9, 0);
-	text->GetStringBounds(*((sVec2*) &tmin), *((sVec2*) &tmax));
+	text->GetStringBounds(tmin, tmax);
 	if (tmin.m_x < p_min.m_x) {
 		p_min.m_x = tmin.m_x;
 	}
@@ -345,8 +345,8 @@ void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sVec2& p_min, sVec2& p_max)
 		p_max.m_y = tmax.m_y;
 	}
 
-	float width = gTheGameManager.m_pMenuManager->GetMaxTrackNameWidth(-1, text) * k_unk0x530434;
-	tmin = *(sPoint2*) &text->m_desc.m_pos;
+	float width = gTheGameManager.m_pMenuManager->GetMaxTrackNameWidth(-1, text) * k_trackNameScale;
+	tmin = text->m_desc.m_pos;
 	tmin.m_x -= width * 0.5f;
 	tmax = tmin;
 	tmax.m_x += width;
@@ -364,28 +364,28 @@ void cLobbyDetailsDisplay::FindMenuItemBounds()
 {
 	sPoint2 p;
 	switch (m_state) {
-	case 2:
+	case eLobbyDetailsChatLog:
 		p = m_pos;
 		m_boundsMin = p;
 		m_boundsMax = p;
-		m_boundsMax.m_x = k_unk0x530450 + m_boundsMax.m_x;
-		m_boundsMax.m_y = 9.0f * k_unk0x53043c + m_boundsMax.m_y;
+		m_boundsMax.m_x = k_chatLogWidth + m_boundsMax.m_x;
+		m_boundsMax.m_y = 9.0f * k_chatLogLineStep + m_boundsMax.m_y;
 		m_boundsMax.m_y = m_texts[11]->GetStringHeight() + m_boundsMax.m_y;
 		break;
-	case 1:
+	case eLobbyDetailsChatEntry:
 		p = m_pos;
 		m_boundsMin = p;
 		m_boundsMax = p;
-		m_boundsMax.m_x = k_unk0x53044c + m_boundsMax.m_x;
+		m_boundsMax.m_x = k_chatEntryWidth + m_boundsMax.m_x;
 		m_boundsMax.m_y = m_texts[0]->GetStringHeight() + m_boundsMax.m_y;
 		break;
-	case 0:
+	case eLobbyDetailsRace:
 		p = m_pos;
 		m_boundsMin = p;
 		m_boundsMax = p;
-		m_boundsMax.m_x = (k_unk0x53042c + k_unk0x53042c) + m_boundsMax.m_x;
-		m_boundsMax.m_y = 8.0f * k_unk0x530430 + m_boundsMax.m_y;
-		FindRaceDetailsTabBounds(*((sVec2*) &m_menuItemTabBoundMin), *((sVec2*) &m_menuItemTabBoundMax));
+		m_boundsMax.m_x = (k_raceDetailsIndent + k_raceDetailsIndent) + m_boundsMax.m_x;
+		m_boundsMax.m_y = 8.0f * k_raceDetailsLineStep + m_boundsMax.m_y;
+		FindRaceDetailsTabBounds(m_menuItemTabBoundMin, m_menuItemTabBoundMax);
 		break;
 	}
 }
