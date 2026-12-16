@@ -239,7 +239,7 @@ struct cActiveLights {
 	Vector m_globalDirection; // 0x04
 };
 
-// A cast view of cRenderObject (modelinstance.h) still used by fxclients / shockwave / tbweapon.
+// A cast view of cRenderObject (modelinstance.h) still used by fxclients / tbweapon.
 class cUnk0x48View {
 public:
 	int m_unk0x00;             // 0x00
