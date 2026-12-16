@@ -29,14 +29,14 @@ int scSphere::Intersect(scSphere& p_other)
 	scCollisionManager* buffer = pCollisionManager;
 	cCollisionInfo* contact = &buffer->m_contacts[buffer->m_count];
 	contact->m_unk0x4a &= 0xfffd;
-	contact->m_unk0x0c = m_centre;
-	contact->m_unk0x0c -= p_other.m_centre;
+	contact->m_normal = m_centre;
+	contact->m_normal -= p_other.m_centre;
 	float inv = 1.0f / len;
-	contact->m_unk0x0c *= inv;
-	contact->m_unk0x18 = contact->m_unk0x0c;
-	contact->m_unk0x24 = sum - len;
-	contact->m_unk0x00 = m_centre;
-	contact->m_unk0x00.AddScaled(contact->m_unk0x18, -m_radius);
+	contact->m_normal *= inv;
+	contact->m_depthDir = contact->m_normal;
+	contact->m_depth = sum - len;
+	contact->m_pointA = m_centre;
+	contact->m_pointA.AddScaled(contact->m_depthDir, -m_radius);
 
 	scCollisionManager* manager = pCollisionManager;
 	if (manager->m_count < 0xff) {
@@ -65,23 +65,23 @@ int scSphere::RayIntersect(const Vector& p_origin, const Vector& p_dir, cCollisi
 
 	float t = (-b - sqrtf(disc)) / (a + a);
 
-	if (t > p_contact.m_unk0x24 || t < 0.0f) {
+	if (t > p_contact.m_depth || t < 0.0f) {
 		return 0;
 	}
 
 	p_contact.m_unk0x4a &= 0xfffd;
-	p_contact.m_unk0x24 = t;
-	p_contact.m_unk0x00 = p_origin;
-	p_contact.m_unk0x00.m_x = (t * p_dir.m_x) + p_contact.m_unk0x00.m_x;
-	p_contact.m_unk0x00.m_y = (t * p_dir.m_y) + p_contact.m_unk0x00.m_y;
-	p_contact.m_unk0x00.m_z = (t * p_dir.m_z) + p_contact.m_unk0x00.m_z;
-	p_contact.m_unk0x0c = p_contact.m_unk0x00;
-	p_contact.m_unk0x0c -= m_centre;
+	p_contact.m_depth = t;
+	p_contact.m_pointA = p_origin;
+	p_contact.m_pointA.m_x = (t * p_dir.m_x) + p_contact.m_pointA.m_x;
+	p_contact.m_pointA.m_y = (t * p_dir.m_y) + p_contact.m_pointA.m_y;
+	p_contact.m_pointA.m_z = (t * p_dir.m_z) + p_contact.m_pointA.m_z;
+	p_contact.m_normal = p_contact.m_pointA;
+	p_contact.m_normal -= m_centre;
 	// original: the radius read into a named float first; m_radius is loaded before the 1.0f (X59 named scalar, X87-NAMED-ACCUM)
 	float radius = m_radius;
 	float inv = 1.0f / radius;
-	p_contact.m_unk0x0c *= inv;
-	p_contact.m_unk0x18 = p_contact.m_unk0x0c;
+	p_contact.m_normal *= inv;
+	p_contact.m_depthDir = p_contact.m_normal;
 	return 1;
 }
 

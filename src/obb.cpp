@@ -194,29 +194,29 @@ int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 			sgn = 1.0f;
 		}
 		float* depth = &pen[axis];
-		c->m_unk0x24 = *depth;
-		Vector* n0 = &c->m_unk0x0c;
+		c->m_depth = *depth;
+		Vector* n0 = &c->m_normal;
 		*n0 = axes[axis];
-		Vector* n1 = &c->m_unk0x18;
+		Vector* n1 = &c->m_depthDir;
 		n0->m_x = sgn * n0->m_x;
 		n0->m_y = sgn * n0->m_y;
 		n0->m_z = sgn * n0->m_z;
 		*n1 = *n0;
-		c->m_unk0x00 = p_sphere.m_centre;
+		c->m_pointA = p_sphere.m_centre;
 		c->m_unk0x4a &= 0xfffd;
 		float r = radius - *depth;
-		c->m_unk0x00.m_x = r * n0->m_x + c->m_unk0x00.m_x;
-		c->m_unk0x00.m_y = r * n0->m_y + c->m_unk0x00.m_y;
-		c->m_unk0x00.m_z = r * n0->m_z + c->m_unk0x00.m_z;
+		c->m_pointA.m_x = r * n0->m_x + c->m_pointA.m_x;
+		c->m_pointA.m_y = r * n0->m_y + c->m_pointA.m_y;
+		c->m_pointA.m_z = r * n0->m_z + c->m_pointA.m_z;
 		if (p_flag != 0) {
-			float d = c->m_unk0x24;
-			c->m_unk0x00.m_x = d * n1->m_x + c->m_unk0x00.m_x;
-			c->m_unk0x00.m_y = d * n1->m_y + c->m_unk0x00.m_y;
-			c->m_unk0x00.m_z = d * n1->m_z + c->m_unk0x00.m_z;
+			float d = c->m_depth;
+			c->m_pointA.m_x = d * n1->m_x + c->m_pointA.m_x;
+			c->m_pointA.m_y = d * n1->m_y + c->m_pointA.m_y;
+			c->m_pointA.m_z = d * n1->m_z + c->m_pointA.m_z;
 			n0->m_x = n0->m_x * -1.0f;
 			n0->m_y = n0->m_y * -1.0f;
 			n0->m_z = n0->m_z * -1.0f;
-			c->m_unk0x18 = c->m_unk0x0c;
+			c->m_depthDir = c->m_normal;
 		}
 		pCollisionManager->CountContact(); // PS2: each case counts its own contact (two inline copies, op47)
 		return 1;
@@ -256,27 +256,27 @@ int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 		rel.m_x = vx * inv;
 		rel.m_y *= inv;
 		rel.m_z *= inv;
-		Vector* n0 = &c->m_unk0x0c;
+		Vector* n0 = &c->m_normal;
 		*n0 = rel;
 		float depth = radius - len;
-		c->m_unk0x24 = depth;
-		Vector* n1 = &c->m_unk0x18;
+		c->m_depth = depth;
+		Vector* n1 = &c->m_depthDir;
 		*n1 = rel;
-		c->m_unk0x00 = p_sphere.m_centre;
+		c->m_pointA = p_sphere.m_centre;
 		float r = radius;
 		r -= depth;
-		c->m_unk0x00.m_x = r * n1->m_x + c->m_unk0x00.m_x;
-		c->m_unk0x00.m_y = r * n1->m_y + c->m_unk0x00.m_y;
-		c->m_unk0x00.m_z = r * n1->m_z + c->m_unk0x00.m_z;
+		c->m_pointA.m_x = r * n1->m_x + c->m_pointA.m_x;
+		c->m_pointA.m_y = r * n1->m_y + c->m_pointA.m_y;
+		c->m_pointA.m_z = r * n1->m_z + c->m_pointA.m_z;
 		c->m_unk0x4a &= 0xfffd;
 		if (p_flag != 0) {
-			c->m_unk0x00.m_x = depth * n1->m_x + c->m_unk0x00.m_x;
-			c->m_unk0x00.m_y = depth * n1->m_y + c->m_unk0x00.m_y;
-			c->m_unk0x00.m_z = depth * n1->m_z + c->m_unk0x00.m_z;
+			c->m_pointA.m_x = depth * n1->m_x + c->m_pointA.m_x;
+			c->m_pointA.m_y = depth * n1->m_y + c->m_pointA.m_y;
+			c->m_pointA.m_z = depth * n1->m_z + c->m_pointA.m_z;
 			n0->m_x = n0->m_x * -1.0f;
 			n0->m_y = n0->m_y * -1.0f;
 			n0->m_z = n0->m_z * -1.0f;
-			c->m_unk0x18 = c->m_unk0x0c;
+			c->m_depthDir = c->m_normal;
 		}
 		pCollisionManager->CountContact();
 		return 1;
@@ -516,26 +516,26 @@ int scOBox::Intersect(scOBox& p_other)
 		// op54 ID-SHIFT (G111 realised as named locals): point / dir / back are 3 user symbols first referenced before
 		// `n`, giving n id&7 = 0 - the X16 tie with the cross product's index-address temp then loads oaxes[ia] first
 		// as the original (98.08 -> 98.85; same score as 3 dead pads at the top).
-		Vector* point = &c->m_unk0x00;
+		Vector* point = &c->m_pointA;
 		const Vector* dir = &axis;
 		p_other.FindMax(*dir, point);
 		c->m_unk0x4a &= 0xfffd;
-		c->m_unk0x0c = axis;
-		c->m_unk0x18 = axis;
-		c->m_unk0x24 = depth;
+		c->m_normal = axis;
+		c->m_depthDir = axis;
+		c->m_depth = depth;
 		float back = -depth;
-		c->m_unk0x00.AddScaled(c->m_unk0x0c, back); // PS2: AddScaled through the stored normal
+		c->m_pointA.AddScaled(c->m_normal, back); // PS2: AddScaled through the stored normal
 		pCollisionManager->CountContact(); // PS2: each case counts its own contact (three inline copies, op47)
 		break;
 	}
 	case 3:
 	case 4:
 	case 5:
-		FindMin(axis, &c->m_unk0x00);
+		FindMin(axis, &c->m_pointA);
 		c->m_unk0x4a &= 0xfffd;
-		c->m_unk0x0c = axis;
-		c->m_unk0x18 = axis;
-		c->m_unk0x24 = depth;
+		c->m_normal = axis;
+		c->m_depthDir = axis;
+		c->m_depth = depth;
 		pCollisionManager->CountContact();
 		break;
 	case 6:
@@ -551,13 +551,13 @@ int scOBox::Intersect(scOBox& p_other)
 		int ia = k / 3;
 		int ib = k - ia * 3;
 		c->m_unk0x4a &= 0xfffd;
-		n = &c->m_unk0x0c;
+		n = &c->m_normal;
 		Vector pA;
 		Vector pB;
 
 		*n = axis;
-		c->m_unk0x18 = axis;
-		c->m_unk0x24 = depth;
+		c->m_depthDir = axis;
+		c->m_depth = depth;
 		FindMin(*n, &pA);
 		p_other.FindMax(*n, &pB);
 		// idx1 (IDX-FOLD): base-pointer locals with each element read spelled `axes[i].f` keep the member offset as a
@@ -572,11 +572,11 @@ int scOBox::Intersect(scOBox& p_other)
 		if (AbsBits(denom) < 1e-7f) {
 			return 0;
 		}
-		c->m_unk0x00 = pA;
+		c->m_pointA = pA;
 		// op59: PS2 scOBox::Intersect: the dots are written out x, y, z with the point (and the axis) as the first
 		// operand, pB.c - pA.c then the divide; no Vector dot inline exists on PS2. cx/cy/cz = (n x o).z/.x/.y.
 		float t = ((pB.m_x * cy + pB.m_y * cz + pB.m_z * cx) - (pA.m_x * cy + pA.m_y * cz + pA.m_z * cx)) / denom;
-		c->m_unk0x00.AddScaled(axes[ib], t);
+		c->m_pointA.AddScaled(axes[ib], t);
 		pCollisionManager->CountContact();
 		return 1;
 	}
@@ -792,20 +792,20 @@ int scEdge::ComputeDepthAndNormal(scOBox* p_box, cCollisionInfo* p_out)
 	}
 
 	if (m_d != 0 && m_c != 0) {
-		p_out->m_unk0x0c = m_c->m_normal;
-		p_out->m_unk0x0c += m_d->m_normal;
+		p_out->m_normal = m_c->m_normal;
+		p_out->m_normal += m_d->m_normal;
 	}
 	else {
-		p_out->m_unk0x0c = m_a->m_unk0x0c;
-		p_out->m_unk0x0c += m_b->m_unk0x0c;
+		p_out->m_normal = m_a->m_unk0x0c;
+		p_out->m_normal += m_b->m_unk0x0c;
 	}
-	float len = sqrtf(p_out->m_unk0x0c.GetLengthSquared());
+	float len = sqrtf(p_out->m_normal.GetLengthSquared());
 	if (len < 1e-4f) {
 		return 0;
 	}
-	p_out->m_unk0x0c *= 1.0f / len;
-	p_out->m_unk0x0c *= -1.0f;
-	p_out->m_unk0x18 = p_out->m_unk0x0c;
-	p_out->m_unk0x24 = p_box->FindCollisionDepth(p_out->m_unk0x00, p_out->m_unk0x0c);
+	p_out->m_normal *= 1.0f / len;
+	p_out->m_normal *= -1.0f;
+	p_out->m_depthDir = p_out->m_normal;
+	p_out->m_depth = p_box->FindCollisionDepth(p_out->m_pointA, p_out->m_normal);
 	return 1;
 }

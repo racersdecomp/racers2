@@ -27,27 +27,6 @@ public:
 	Vector m_unk0xc0;      // 0xc0
 };
 
-// What a contact's shapes are (a cAtomPhysics, stubs.h) with the one virtual this unit calls: slot 0x38,
-// told about the contact when both bodies of a contact are dynamic.
-class cForceShapeView {
-public:
-	virtual int IsMobile(int);
-	virtual void GetPhysicsGroup();
-	virtual void CanBePutToSleep();
-	virtual void GetSurfacePropsAtPos();
-	virtual void CollisionEffectCallBack();
-	virtual void GetPos();
-	virtual void GetMatrix();
-	virtual void GetRot();
-	virtual void SetPos();
-	virtual void SetRot();
-	virtual void GetpParentPhysics();
-	virtual void UpdatePhysics();
-	virtual void PreparePhysics();
-	virtual void PreventCollisionImpulse();
-	virtual void StoreSpecialContact(cCollisionInfo* p_contact); // contact notification
-};
-
 // List of constraints, one global instance at 0x67dd40 (constructed at 0x4e66c9). Vtable 0x536c50.
 // The name is a guess.
 // VTABLE: LEGORACERS2 0x536c50

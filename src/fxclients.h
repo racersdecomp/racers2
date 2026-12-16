@@ -196,10 +196,10 @@ public:
 	{
 		void* self = (void*) cObject::m_pPhysicsObject;
 		void* other;
-		if (contact->m_shapeA == self) {
-			other = contact->m_shapeB;
+		if (contact->m_objects[0] == self) {
+			other = contact->m_objects[1];
 		} else {
-			other = contact->m_shapeA;
+			other = contact->m_objects[0];
 		}
 
 		if (((cFxShapeView*) other)->IsMobile(0) == 0) {

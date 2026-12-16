@@ -584,7 +584,7 @@ int cCinematicOperator::ObjectStaticRayCast(Vector& p_pos)
 	cCollisionInfo hit;
 	ciCollisionSystem* collision = pCollisionSystem;
 	if (collision->RayIntersect(p_pos, end, hit) != 0) {
-		return hit.m_shapeA != m_entry.m_followTarget;
+		return hit.m_objects[0] != m_entry.m_followTarget;
 	}
 	return 0;
 }

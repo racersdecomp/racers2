@@ -52,16 +52,16 @@ void cCollisionInfo::SwapObjects(Vector* p_offset, cAtomPhysics* p_a, cAtomPhysi
 		offset = *p_offset;
 	}
 
-	float depth = m_unk0x24;
-	m_unk0x00.m_x = depth * m_unk0x18.m_x + m_unk0x00.m_x;
-	m_unk0x00.m_y = depth * m_unk0x18.m_y + m_unk0x00.m_y;
-	m_unk0x00.m_z = depth * m_unk0x18.m_z + m_unk0x00.m_z;
-	m_unk0x18 *= -1.0f;
-	m_unk0x0c *= -1.0f;
-	m_unk0x00 += offset;
-	cAtomPhysics* t = m_shapeA;
-	m_shapeA = m_shapeB;
-	m_shapeB = t;
+	float depth = m_depth;
+	m_pointA.m_x = depth * m_depthDir.m_x + m_pointA.m_x;
+	m_pointA.m_y = depth * m_depthDir.m_y + m_pointA.m_y;
+	m_pointA.m_z = depth * m_depthDir.m_z + m_pointA.m_z;
+	m_depthDir *= -1.0f;
+	m_normal *= -1.0f;
+	m_pointA += offset;
+	cAtomPhysics* t = m_objects[0];
+	m_objects[0] = m_objects[1];
+	m_objects[1] = t;
 }
 
 // FUNCTION: LEGORACERS2 0x4b97f0

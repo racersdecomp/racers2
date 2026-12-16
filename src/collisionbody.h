@@ -281,8 +281,6 @@ public:
 	// Bounding-sphere radius of the shell (no PS2 symbol: an author-plausible accessor, dfx2 lead).
 	float GetRadius() const { return m_model->m_bounds.m_radius; }
 
-	sCollisionShape* FUN_inline_GetShape() { return (sCollisionShape*) m_owner; }
-
 	void FUN_inline_UpdatePriority()
 	{
 		m_priority = 0;

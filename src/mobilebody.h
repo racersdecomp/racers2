@@ -71,7 +71,7 @@ public:
 	// Inline: the original's slot is 0x496120, the folded copy of `return m_pParentPhys` shared with
 	// cGameManager::FUN_00496120 (bonuspickup.cpp).
 	// FUNCTION: LEGORACERS2 0x496120 FOLDED
-	virtual int GetpParentPhysics() { return (int) m_pParentPhys; } // 0x28: 0x496120, the parent body
+	virtual cAtomPhysics* GetpParentPhysics() { return m_pParentPhys; } // 0x28: 0x496120, the parent body
 	// FUNCTION: LEGORACERS2 0x42f190
 	virtual void StoreOldPQ()                      // 0x40: 0x42f190, store the current state
 	{

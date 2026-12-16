@@ -4,7 +4,6 @@
 #include "maths.h"
 #include "collisionbody.h"
 
-struct sCollisionShape;
 struct cCollisionInfo;
 struct scPartitionerInfo;
 class scPartitionerMobile;
@@ -52,7 +51,10 @@ int ProcessRayVoxel(int p_x, int p_z);
 
 // PS2 cCollisionInfo: the one collision / ray-query result record (contacts in scCollisionManager, every
 // RayIntersect, the physics callbacks). Size 0x4c from the PS2 m_contacts[256] stride; member names are not in
-// the PS2 debug info. sHullContact (hullhits.h) is its POD twin for the scColl aggregate.
+// the PS2 debug info, so they are ours, from use (UNSURE-NAME): collisionupdate.cpp 0x4e6ad0 builds m_pointB and m_relVel
+// from m_pointA, m_normal and m_depth; SwapObjects 0x4b96f0 moves m_pointA by m_depth along m_depthDir; the body pair is
+// read indexed ([base + i*4 + 0x28] in SetupContactPoints 0x4cdb00), so it is an array. sHullContact (hullhits.h) is its
+// POD twin for the scColl aggregate.
 // SIZE 0x4c
 struct cCollisionInfo {
 	void SwapObjects(Vector* p_offset, cAtomPhysics* p_a, cAtomPhysics* p_b); // reverse the contact (swap the bodies)
@@ -61,15 +63,14 @@ struct cCollisionInfo {
 	void Draw(cCollisionInfo* p_info, int p_mode);
 	void Inverse();
 	void Transform(Matrix* p_rot, Vector* p_pos);
-	Vector m_unk0x00;            // 0x00
-	Vector m_unk0x0c;            // 0x0c
-	Vector m_unk0x18;            // 0x18
-	float m_unk0x24;            // 0x24
-	cAtomPhysics* m_shapeA;     // 0x28 (PS2 SwapObjects swaps them as cAtomPhysics*)
-	cAtomPhysics* m_shapeB;     // 0x2c
-	Vector m_unk0x30;            // 0x30 relative velocity of the contact points
-	Vector m_unk0x3c;            // 0x3c offset between the contact point on each body
-	unsigned short m_unk0x48;   // 0x48 flags: 0x40 ignore, 0x20 both bodies are told, 2 solve it
+	Vector m_pointA;             // 0x00 contact point relative to body m_objects[0] (ray queries: the hit point)
+	Vector m_normal;             // 0x0c contact normal
+	Vector m_depthDir;           // 0x18 direction m_depth is measured along
+	float m_depth;               // 0x24 penetration depth (ray queries: hit fraction along the ray)
+	cAtomPhysics* m_objects[2];  // 0x28 the two bodies (PS2 SwapObjects swaps them as cAtomPhysics*)
+	Vector m_relVel;             // 0x30 relative velocity of the contact points
+	Vector m_pointB;             // 0x3c contact point relative to body m_objects[1]
+	unsigned short m_flags;      // 0x48 response: 1 / 0x10 / 2 solve it, 0x20 both bodies are told, 0x40 ignore
 	union {
 		unsigned short m_unk0x4a;   // 0x4a bit 1 is cleared by the sphere tests
 		struct {                    // the same word as bit fields (the hull tests assign them as such)

@@ -160,7 +160,7 @@ int cLegoWheel::UpdatePhysics()
 	axis *= *bodyMatrix;
 	Vector carPos = *car->GetPos();
 	unsigned int other = 0;
-	if (m_ends[0].m_body == (cUnk0x54RigidView*) body) {
+	if (m_ends[0].m_body == body) {
 		other = 1;
 	}
 	cMaterialPoint* ground = &m_ends[other];
@@ -333,26 +333,26 @@ void cLegoWheel::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot
 // FUNCTION: LEGORACERS2 0x44bf50
 void cLegoWheel::StoreSpecialContact(cCollisionInfo* contact)
 {
-	cUnk0x54RigidView* shapeA = (cUnk0x54RigidView*) contact->m_shapeA;
-	cUnk0x54RigidView* shapeB = (cUnk0x54RigidView*) contact->m_shapeB;
+	cAtomPhysics* shapeA = contact->m_objects[0];
+	cAtomPhysics* shapeB = contact->m_objects[1];
 	cLegoCar* car = (cLegoCar*) m_parent;
 
 	if ((!shapeA->IsMobile(1) || !shapeB->IsMobile(1)) && m_unk0x23c != cAtomPhysics::UniqueFrameID) {
-		SetupContactPoints((sUnk0x4cdb00Desc*) contact);
+		SetupContactPoints(contact);
 		if (m_unk0x2ac == 0) {
-			if (contact->m_unk0x0c.m_y < 0.25f) {
+			if (contact->m_normal.m_y < 0.25f) {
 				return;
 			}
 		}
 		else {
 			Vector up = car->m_unk0x1bc->m_unk0xf8.m_unk0x0c;
-			float dy = up.m_y * contact->m_unk0x0c.m_y;
-			if ((up.m_z * contact->m_unk0x0c.m_z + dy) + up.m_x * contact->m_unk0x0c.m_x < 0.7f) {
+			float dy = up.m_y * contact->m_normal.m_y;
+			if ((up.m_z * contact->m_normal.m_z + dy) + up.m_x * contact->m_normal.m_x < 0.7f) {
 				return;
 			}
 		}
-		m_unk0x240 = contact->m_unk0x0c;
-		m_unk0x258 = contact->m_unk0x24;
+		m_unk0x240 = contact->m_normal;
+		m_unk0x258 = contact->m_depth;
 		m_unk0x23c = cAtomPhysics::UniqueFrameID;
 	}
 }
@@ -361,7 +361,7 @@ void cLegoWheel::StoreSpecialContact(cCollisionInfo* contact)
 // FUNCTION: LEGORACERS2 0x44c040
 int cLegoWheel::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
-	p_contact->m_unk0x48 = 0x20;
+	p_contact->m_flags = 0x20;
 	return 0;
 }
 
@@ -577,17 +577,17 @@ void cLegoWheel::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 	Vector vel;
 	if (m_unk0x238 == 0x40 || m_unk0x238 == 0x80) {
 		cCollisionInfo* contact = p_contact_arg;
-		cMobilePhysics* body = (cMobilePhysics*) contact->m_shapeA;
-		Vector worldPos = contact->m_unk0x00;
+		cMobilePhysics* body = (cMobilePhysics*) contact->m_objects[0];
+		Vector worldPos = contact->m_pointA;
 		Vector* pos = body->GetPos();
 		worldPos.m_x = worldPos.m_x + pos->m_x;
 		worldPos.m_y = worldPos.m_y + pos->m_y;
 		worldPos.m_z = worldPos.m_z + pos->m_z;
-		if (contact->m_shapeB == cObject::m_pPhysicsObject) {
-			float depth = contact->m_unk0x24;
-			worldPos.m_x = depth * contact->m_unk0x0c.m_x + worldPos.m_x;
-			worldPos.m_y = depth * contact->m_unk0x0c.m_y + worldPos.m_y;
-			worldPos.m_z = depth * contact->m_unk0x0c.m_z + worldPos.m_z;
+		if (contact->m_objects[1] == cObject::m_pPhysicsObject) {
+			float depth = contact->m_depth;
+			worldPos.m_x = depth * contact->m_normal.m_x + worldPos.m_x;
+			worldPos.m_y = depth * contact->m_normal.m_y + worldPos.m_y;
+			worldPos.m_z = depth * contact->m_normal.m_z + worldPos.m_z;
 		}
 
 		cLegoCar* car = (cLegoCar*) m_parent;

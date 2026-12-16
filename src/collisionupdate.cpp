@@ -166,20 +166,20 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 	if (count > 0) {
 		for (i = count; i != 0; i--, contacts++) {
 			cCollisionInfo* c = contacts;
-			cMobilePhysics* a = (cMobilePhysics*) c->m_shapeA;
-			cMobilePhysics* b = (cMobilePhysics*) c->m_shapeB;
+			cMobilePhysics* a = (cMobilePhysics*) c->m_objects[0];
+			cMobilePhysics* b = (cMobilePhysics*) c->m_objects[1];
 			if (!a->IsMobile(1)) {
 				c->SwapObjects(0, a, b);
 				b = a;
-				a = (cMobilePhysics*) c->m_shapeA;
+				a = (cMobilePhysics*) c->m_objects[0];
 			}
-			c->m_unk0x3c = *a->GetPos();
+			c->m_pointB = *a->GetPos();
 			Vector* pos = b->GetPos();
 			// rt6: three separate stages as in the original (the plain statements were forwarded into one
 			// regrouped sum: race culprit, 1-ulp player rotation at race frame 30)
-			c->m_unk0x3c -= *pos;
-			c->m_unk0x3c += c->m_unk0x00;
-			c->m_unk0x3c.AddScaled(c->m_unk0x0c, c->m_unk0x24);
+			c->m_pointB -= *pos;
+			c->m_pointB += c->m_pointA;
+			c->m_pointB.AddScaled(c->m_normal, c->m_depth);
 		}
 	}
 
@@ -193,30 +193,30 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 
 		for (i = count; i != 0; i--, contacts++) {
 			cCollisionInfo* c = contacts;
-			cMobilePhysics* a = (cMobilePhysics*) c->m_shapeA;
-			cMobilePhysics* b = (cMobilePhysics*) c->m_shapeB;
+			cMobilePhysics* a = (cMobilePhysics*) c->m_objects[0];
+			cMobilePhysics* b = (cMobilePhysics*) c->m_objects[1];
 
 			// velocity of the contact point on a, minus that on b
-			c->m_unk0x30.Cross(a->m_w, c->m_unk0x00);
-			c->m_unk0x30 += a->GetVel();
+			c->m_relVel.Cross(a->m_w, c->m_pointA);
+			c->m_relVel += a->GetVel();
 			if (b->IsMobile(0)) {
 				Vector vb;
-				vb.Cross(b->m_w, c->m_unk0x3c);
+				vb.Cross(b->m_w, c->m_pointB);
 				vb += b->GetVel();
-				c->m_unk0x30 -= vb;
+				c->m_relVel -= vb;
 			}
 
-			float approach = c->m_unk0x30.Dot(c->m_unk0x0c);
+			float approach = c->m_relVel.Dot(c->m_normal);
 			if (approach <= cPassiveForceObject::m_MaxContactNormalSpeed * -0.5f) {
-				c->m_unk0x48 = 1;
+				c->m_flags = 1;
 				a->m_unk0x0c &= ~2;
 				b->m_unk0x0c &= ~2;
 			}
 			else if (approach >= cPassiveForceObject::m_MaxContactNormalSpeed) {
-				c->m_unk0x48 = 0x10;
+				c->m_flags = 0x10;
 			}
 			else {
-				c->m_unk0x48 = 2;
+				c->m_flags = 2;
 			}
 
 			int veto = 0;
@@ -227,12 +227,12 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 				veto = 1;
 			}
 			if (veto) {
-				c->m_unk0x48 &= 0x40;
+				c->m_flags &= 0x40;
 			}
 			else {
 				a->CollisionEffectCallBack(c);
 				b->CollisionEffectCallBack(c);
-				if (c->m_unk0x48 == 1) {
+				if (c->m_flags == 1) {
 					cPhysicsCollInfo bodyA;
 					cPhysicsCollInfo bodyB;
 					cPhysicsCollInfo bodyC;

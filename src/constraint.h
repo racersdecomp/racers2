@@ -4,43 +4,15 @@
 #include "objectlist.h"
 
 #include "maths.h"
+#include "mobilebody.h"
 
-// A rigid body (the physical part of a mobile object, a cAtomPhysics subclass) as the constraint code
-// uses it. Slots and fields are named by offset; the meanings are guesses from the maths.
-class cUnk0x54RigidView {
-public:
-	virtual int IsMobile(int);              // nonzero: the body moves (is simulated)
-	virtual void GetPhysicsGroup();
-	virtual void CanBePutToSleep();
-	virtual void GetSurfacePropsAtPos();
-	virtual void CollisionEffectCallBack();
-	virtual Vector* GetPos();              // position
-	virtual Matrix* GetMatrix();          // orientation
-	virtual Quaternion* GetRot();             // rotation
-	virtual void SetPos();
-	virtual void SetRot();
-	virtual cUnk0x54RigidView* GetpParentPhysics(); // body this one is attached to, or 0
-
-	// Bits 1 and 4 of the owner's flags: the body is frozen (not integrated).
-	bool FUN_inline_IsFrozen()
-	{
-		cObjectControl& flags = m_owner->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
-		return flags.EditorSleepAll | flags.GetPhysicsSleep();
-	}
-
-	cObject* m_owner;          // 0x04
-	char m_unk0x08[0x98];      // 0x08
-	unsigned char m_unk0xa0;   // 0xa0 set to 1 to wake the body?
-	char m_unk0xa1[0x13];      // 0xa1
-	Vector m_unk0xb4;           // 0xb4 angular momentum?
-	Vector m_unk0xc0;           // 0xc0 linear velocity
-	Vector m_unk0xcc;           // 0xcc angular velocity
-	Matrix m_unk0xd8;       // 0xd8 world inverse inertia tensor
-	Vector m_unk0xfc;           // 0xfc accumulated force (impulse)
-	Vector m_unk0x108;          // 0x108 accumulated torque
-	char m_unk0x114[0x10];     // 0x114
-	float m_unk0x124;          // 0x124 inverse mass
-};
+// Bits 1 and 4 of a body owner's flags: the body is frozen (not integrated). UNSURE-NAME (no PS2 symbol; the
+// constraint code's form of the owner-flags sleep test).
+inline bool FUN_inline_IsFrozen(cAtomPhysics* p_body)
+{
+	cObjectControl& flags = p_body->m_owner->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+	return flags.EditorSleepAll | flags.GetPhysicsSleep();
+}
 
 // m = diag(d)
 inline void FUN_inline_SetDiagonal(Matrix* p_m, float p_d)
@@ -57,10 +29,11 @@ inline void FUN_inline_SetDiagonal(Matrix* p_m, float p_d)
 	}
 }
 
-// A body and a point on it, as passed to cMaterialPoint::InitialiseWR.
-struct sUnk0x4cdd70Attach {
-	cUnk0x54RigidView* m_body; // 0x00
-	Vector m_point;             // 0x04
+// A body and a point on it, as passed to cMaterialPoint::InitialiseWR (PS2 sInitMaterialPoint: InitialiseWR(sInitMaterialPoint*,
+// int)). Member names are ours (no PS2 debug info).
+struct sInitMaterialPoint {
+	cAtomPhysics* m_body; // 0x00
+	Vector m_point;       // 0x04
 };
 
 // One end of a two-body constraint, 0x2c bytes (functions 0x4cdd70 - 0x4ce3a0). The name is
@@ -68,8 +41,8 @@ struct sUnk0x4cdd70Attach {
 struct cMaterialPoint {
 	cMaterialPoint() : m_body(0), m_local(0, 0, 0), m_static(1) {}
 
-	void InitialiseWR(sUnk0x4cdd70Attach* p_attach, int p_static); // set
-	void Initialise(sUnk0x4cdd70Attach* p_attach);               // set, world point if static
+	void InitialiseWR(sInitMaterialPoint* p_attach, int p_static); // set
+	void Initialise(sInitMaterialPoint* p_attach);               // set, world point if static
 	void GetWorldPos(Vector& p_out);                                     // world position of the point
 	void CacheWorldRelPos();                                                 // update m_unk0x1c
 	void GetWorldVel(Vector& p_out);                                     // velocity of the point
@@ -77,20 +50,11 @@ struct cMaterialPoint {
 	void GetWorldAcceleration(Vector& p_out);                                     // acceleration of the point
 	void GetEffectiveInvMassMatrix(Matrix& p_out);                                 // inverse effective mass
 
-	cUnk0x54RigidView* m_body; // 0x00
+	cMobilePhysics* m_body; // 0x00 (UNSURE-TYPE: the members read here are cMobilePhysics's)
 	Vector m_local;         // 0x04 point in body space (world space when m_static)
 	Vector m_unk0x10;           // 0x10 velocity-dependent acceleration of the point PS2? WorldAcceleration
 	Vector m_unk0x1c;           // 0x1c point relative to the body, in world orientation
 	int m_static;              // 0x28 the body does not move
-};
-
-// Description handed to cPassiveForceObject::SetupContactPoints: two points and the bodies they are on.
-struct sUnk0x4cdb00Desc {
-	Vector m_point0;                // 0x00
-	char m_unk0x0c[0x1c];          // 0x0c
-	cUnk0x54RigidView* m_body[2];  // 0x28
-	char m_unk0x30[0x0c];          // 0x30
-	Vector m_point1;                // 0x3c
 };
 
 // A constraint between two bodies (functions 0x4cd7c0 - 0x4cdbff), 0x68
@@ -107,7 +71,7 @@ public:
 	void GetWorldPositionDiff(Vector& p_out);      // separation of the two points
 	void GetWorldVelocityDiff(Vector& p_out);      // relative velocity
 	void ApplyForce(int p_reverse);     // apply m_force as an impulse
-	void SetupContactPoints(sUnk0x4cdb00Desc* p_desc);
+	void SetupContactPoints(cCollisionInfo* p_info); // PS2 SetupContactPoints(cCollisionInfo*)
 
 	static const float m_MaxContactDepth;       // 0x5368d8
 	static const float m_MaxContactNormalSpeed; // 0x5368dc
