@@ -5,23 +5,28 @@
 #include "splineskeleton.h"
 #include "objectfactory.h"
 
-// Object description of a cSplineLinker (0x84 bytes); like cSplineSkeleton's, two names overlay
-// the placement at 0x34 and 0x4c.
-struct sSplineLinkerNames {
-	String24 m_splineName; // 0x34 (overlays m_placement)
-	String24 m_targetName; // 0x4c
-};
+// Object description of a cSplineLinker (PS2 name: cSplineLinker(sInitSplineLinker*)); like cSplineSkeleton's, the
+// head is followed by the names of the spline and of the object to move. The cut-scene overlays (cutscene.cpp) build
+// one as a static with the constructor below (PS2 builds a static there too).
+// SIZE 0x84
+struct sInitSplineLinker : public sInitCObject {
+	sInitSplineLinker(const sInitCObject& p_head, String24 p_splineName, String24 p_targetName)
+		: sInitCObject(p_head), m_splineName(p_splineName), m_targetName(p_targetName), m_distOffset(0.0f), m_unk0x68(1),
+		  m_unk0x6c(0.0f), m_unk0x70(0.0f), m_unk0x74(0.0f), m_unk0x78(0.0f), m_unk0x7c(0.0f), m_unk0x80(0)
+	{
+	}
+	~sInitSplineLinker() {}
 
-struct sSplineLinkerDesc : public sObjectDesc {
-	int m_unk0x60;     // 0x60
-	float m_unk0x64;   // 0x64
-	int m_unk0x68;     // 0x68
-	float m_unk0x6c;   // 0x6c
-	float m_unk0x70;   // 0x70
-	float m_unk0x74;   // 0x74
-	float m_unk0x78;   // 0x78
-	float m_unk0x7c;   // 0x7c
-	int m_unk0x80;     // 0x80
+	String24 m_splineName; // 0x34
+	String24 m_targetName; // 0x4c
+	float m_distOffset;    // 0x64 UNSURE-NAME: cSplineLinker::m_distOffsetReal
+	int m_unk0x68;         // 0x68
+	float m_unk0x6c;       // 0x6c
+	float m_unk0x70;       // 0x70
+	float m_unk0x74;       // 0x74
+	float m_unk0x78;       // 0x78
+	float m_unk0x7c;       // 0x7c
+	int m_unk0x80;         // 0x80
 };
 
 // Links an object to a spline, like cSplineSkeleton but the moved object is a static object.
@@ -30,7 +35,7 @@ struct sSplineLinkerDesc : public sObjectDesc {
 // VTABLE: LEGORACERS2 0x536ac0
 class cSplineLinker : public cObject {
 public:
-	cSplineLinker(sSplineLinkerDesc* p_desc); // 0x4d6b00, out of line
+	cSplineLinker(sInitSplineLinker* p_desc); // 0x4d6b00, out of line
 
 	void InitialiseObject();           // 0x4d6c00
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
@@ -65,7 +70,7 @@ public:
 	cRegisterSplineLinker(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4d7360
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSplineLinker((sSplineLinkerDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSplineLinker((sInitSplineLinker*) p_desc); }
 	int ConvertInitDataToNewFormat(void* p_aV, unsigned int& p_bV, int p_c, unsigned int p_dV);
 };
 
