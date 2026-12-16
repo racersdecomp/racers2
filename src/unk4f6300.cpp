@@ -22,7 +22,7 @@ int InitialiseEngine()
 		return 0;
 	}
 
-	gpControlInterface->Initialise(cAtomPhysics::PhysicsFPS, cApplication::GetApp()->GetVersionNum());
+	gpControlInterface->Initialise(cAtomPhysics::PhysicsFPS, cApplication::GetApp()->GetInputPhysicsTicks());
 	return 1;
 }
 

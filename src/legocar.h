@@ -153,7 +153,7 @@ public:
 	virtual int PreventCollisionImpulse(sContact* p_contact); // slot 13: 0x444d30
 	virtual void CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys);     // slot 15: 0x444a00, collision callback
 	virtual void ZeroKineticEnergy();                   // slot 19: 0x4449a0
-	void DamageChassis(float p_value);   // 0x4449e0
+	void RequestKillMotion(float p_value);   // 0x4449e0
 	int GetObjectSize(); // 0x440950
 
 	void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot); // slot 1: 0x4436e0
@@ -231,8 +231,6 @@ public:
 	int m_unk0x2cc;           // 0x2cc impact sound id (0x445990)
 	void PlayAttatchBrickSound(); // PS2 (no PC body; return type assumed)
 	void RemoveTheWheels(); // PS2 (no PC body; return type assumed)
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void RequestKillMotion(float); // PS2-DECL: cLegoCar::RequestKillMotion(float)
 };
 
 // FUNCTION: LEGORACERS2 0x440830

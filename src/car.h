@@ -41,7 +41,7 @@ public:
 	int UpdateObject(float p_time); // VTable0x18
 	int GetCameraMode(); // VTable0x40
 	virtual int GetObjectSize();
-	virtual void DamageChassis(float p_value);
+	virtual void RequestKillMotion(float p_value);
 
 	float GetEngineTorque(float p_a, float p_b);
 	float GetSteerAngle(float p_a);
@@ -60,7 +60,6 @@ public:
 	float m_unk0x1b0;       // 0x1b0
 	int m_unk0x1b4;         // 0x1b4
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void RequestKillMotion(float); // PS2-DECL: cCar::RequestKillMotion(float)
 	void OtherWheelOnAxleIsTouching(int); // PS2-DECL: cCar::OtherWheelOnAxleIsTouching(int)
 };
 

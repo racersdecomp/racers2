@@ -46,8 +46,8 @@ public:
 	int m_hoverRow;                // 0x1f0 key under the pointer
 	int m_hoverCol;                // 0x1f4
 	int m_lastKey;                 // 0x1f8 keyboard key held at the last poll
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void CheckForKeyboardTyping(int&, int&, int&); // PS2-DECL: cNameEntry::CheckForKeyboardTyping(int&,int&,int&)
+public: // PS2 method (void: PS2 body is a bare return)
+	void CheckForKeyboardTyping(int&, int&, int&); // PS2: cNameEntry::CheckForKeyboardTyping(int&,int&,int&)
 };
 
 #endif // NAMEENTRY_H

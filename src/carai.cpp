@@ -1321,7 +1321,7 @@ void cCarAIObject::PinkMe()
 		ai->SetOrientation(rotation, 0);
 		car->FUN_inline_MobileBody()->SetPos(position);
 		car->FUN_inline_MobileBody()->SetRot(rotation);
-		car->DamageChassis(cAtomPhysics::PhysicsDeltaTime * 4.0f);
+		car->RequestKillMotion(cAtomPhysics::PhysicsDeltaTime * 4.0f);
 		car->PinkEffectRepair();
 	}
 	if (gTheGameManager.m_gameState == tGSRace && 0 < m_supervisor->m_count) {

@@ -383,7 +383,7 @@ void cBonusAIObject::PinkMe()
 		car->m_unk0x1bc->SetOrientation(rot, 0);
 		car->FUN_inline_MobileBody()->SetPos(pos);
 		car->FUN_inline_MobileBody()->SetRot(rot);
-		car->DamageChassis(cAtomPhysics::PhysicsDeltaTime * 4.0f);
+		car->RequestKillMotion(cAtomPhysics::PhysicsDeltaTime * 4.0f);
 	}
 
 	m_unk0x260 = 1;

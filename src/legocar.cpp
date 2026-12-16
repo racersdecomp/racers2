@@ -1331,7 +1331,7 @@ void cLegoCar::EnableCar()
 	}
 	SetRot(*m_unk0x1bc->GetOrientation());
 	SetPos(*m_unk0x1bc->GetPosition());
-	DamageChassis(cAtomPhysics::PhysicsDeltaTime * 4.0f);
+	RequestKillMotion(cAtomPhysics::PhysicsDeltaTime * 4.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x444530
@@ -1488,7 +1488,7 @@ void cLegoCar::ZeroKineticEnergy()
 }
 
 // FUNCTION: LEGORACERS2 0x4449e0
-void cLegoCar::DamageChassis(float p_value)
+void cLegoCar::RequestKillMotion(float p_value)
 {
 	m_unk0x1b0 = p_value;
 	ZeroKineticEnergy();

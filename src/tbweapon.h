@@ -92,7 +92,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x48e510 FOLDED
 	virtual int GetObjectSize() { return sizeof(cWeaponThunderBall); }
 	// FUNCTION: LEGORACERS2 0x48e520
-	virtual float GetVersionNumber() const { return m_ThunderBuildTime + m_ThunderFireTime; }
+	virtual float GetTotalWeaponEffectTime() { return m_ThunderBuildTime + m_ThunderFireTime; }
 
 	static const float m_ThunderBuildTime; // PS2 names
 	static const float m_ThunderFireTime;
@@ -139,8 +139,6 @@ public:
 	cSoundVoice* m_fire;          // 0x24c "Fire"
 	cSoundVoice* m_drop;          // 0x250 "Drop"
 	cSoundVoice* m_charge;        // 0x254 "Charge"
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void GetTotalWeaponEffectTime(); // PS2-DECL: cWeaponThunderBall::GetTotalWeaponEffectTime()
 };
 
 #endif // TBWEAPON_H

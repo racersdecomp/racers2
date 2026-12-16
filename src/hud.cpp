@@ -1584,7 +1584,7 @@ float cHUD::CalcPulseTimeForWeapon(cLegoWeapon* p_weapon)
 {
 	float value = 0.0f;
 	if (p_weapon) {
-		value = p_weapon->GetVersionNumber();
+		value = p_weapon->GetTotalWeaponEffectTime();
 	}
 	if (value < g_unk0x53076c) {
 		value = g_unk0x53076c;

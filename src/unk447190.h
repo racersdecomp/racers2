@@ -65,8 +65,8 @@ public:
 	float m_unk0x200; // 0x200
 	cSpotLight* m_unk0x204; // 0x204 headlight
 	void DumpCarPhysics(); // PS2 (no PC body; return type assumed)
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void StartWheelie(float); // PS2-DECL: cLegoNormalRacer::StartWheelie(float)
+public: // PS2 method (void: PS2 body only stores, no v0/f0 result)
+	void StartWheelie(float); // PS2: cLegoNormalRacer::StartWheelie(float)
 };
 
 #endif // UNK447190_H

@@ -106,7 +106,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4819d0
 	int GetObjectSize() { return sizeof(cWeaponBloodhound); }
 	// FUNCTION: LEGORACERS2 0x4819e0
-	float GetVersionNumber() const { return m_LaunchTime; }
+	float GetTotalWeaponEffectTime() { return m_LaunchTime; }
 
 	static const float m_LaunchTime; // PS2 name
 	void ActivateWeapon(cLegoRacer* p_a);
@@ -139,8 +139,6 @@ public:
 	cSoundVoice* m_unk0x4e4;         // 0x4e4 "Launch"
 	cSoundVoice* m_unk0x4e8;         // 0x4e8 "FlyLoop"
 	cSoundVoice* m_unk0x4ec;         // 0x4ec "Explode"
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void GetTotalWeaponEffectTime(); // PS2-DECL: cWeaponBloodhound::GetTotalWeaponEffectTime()
 };
 
 struct sWeaponDescInit;

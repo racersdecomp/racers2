@@ -89,7 +89,7 @@ public:
 	// In-class: the original folds it with the inline cRegisterSea / cRegisterWaterSheet VTable0x08 (PS2 multidef
 	// GetVersionNum) at 0x49a730, apart from the out-of-line cCar / cSkeleton return 2 at 0x4c8150.
 	// FUNCTION: LEGORACERS2 0x49a730 FOLDED
-	virtual int GetVersionNum() { return 2; }             // 0x74
+	virtual int GetInputPhysicsTicks() const { return 2; }             // 0x74
 	virtual float GetSecondsPerFrame() const;                      // 0x78
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int IsNTSCBuild() { return 0; }             // VTable0x7c: 0x7c
@@ -108,7 +108,6 @@ public:
 	sDisplayMode m_mode; // 0x04
 	int m_unk0x10;       // 0x10
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void GetInputPhysicsTicks() const; // PS2-DECL: cApplication::GetInputPhysicsTicks() const
 	void GetGraphicsSettings() const; // PS2-DECL: cApplication::GetGraphicsSettings() const
 	void SetGraphicsSettings(const struct sAppGraphicsSettings& p_settings, int p_arg); // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 type, forward only)
 };
@@ -136,14 +135,12 @@ public:
 	int GetMaxcObjects() const;                                                            // 0x49a7c0
 	int GetPhysicsFPS() const;                                                          // 0x49a690
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	int GetVersionNum() { return 1; }                                               // 0x403920
+	int GetInputPhysicsTicks() const { return 1; }                                               // 0x403920
 	int IsNTSCBuild();                                                            // VTable0x7c: 0x486a70, not in this unit
 	void SetDisplayMode(const sDisplayMode* p_mode, int p_save);                 // 0x49b5a0, not in this unit
 	void RenderingOptions();                                                     // 0x49a800
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int RenderInBackground() { return 0; }                                               // VTable0x94: 0x403910
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void GetInputPhysicsTicks() const; // PS2-DECL: cLegoRacer2Application::GetInputPhysicsTicks() const
 };
 
 // FUNCTION: LEGORACERS2 0x49a640 FOLDED

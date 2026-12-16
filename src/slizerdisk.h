@@ -91,7 +91,7 @@ struct sSlizerTrail {
 class cWeaponSlizer : public cWeapon {
 public:
 	// FUNCTION: LEGORACERS2 0x485d30 FOLDED
-	virtual float GetVersionNumber() const { return 1.0f; }
+	virtual float GetTotalWeaponEffectTime() { return 1.0f; }
 	static int m_ParticleTextureIndex; // PS2 cWeaponSlizer::m_ParticleTextureIndex (0x548c80)
 	static int m_PolygonTextureIndex; // PS2 cWeaponSlizer::m_PolygonTextureIndex (0x548c84)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -150,8 +150,6 @@ public:
 	cSoundVoice* m_unk0x2cac;      // 0x2cac "SL_FLY"
 	cSoundVoice* m_unk0x2cb0;      // 0x2cb0 "SL_BOUNCE"
 	cSoundVoice* m_unk0x2cb4;      // 0x2cb4 "SL_EXPLODE"
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void GetTotalWeaponEffectTime(); // PS2-DECL: cWeaponSlizer::GetTotalWeaponEffectTime()
 };
 
 struct sInitGeneralMobile;

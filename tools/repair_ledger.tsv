@@ -685,3 +685,7 @@
 0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	100	96.24	w/op128 2026-12-15	G10/R9 header count: hud.h +sInitHUDManager (moved from gamemgr.h), objectlist.h sObjectDesc : sInitCObject	full cmp.sh; equiv EQUIVALENT 200
 0x4c3540	cFont::Load	100*	99.01	w/op128 2026-12-15	G10/R9 header count: D0 header batch shifts font.cpp D again (op126 repair)	full cmp.sh; equiv EQUIVALENT 200
 0x446790	cLegoMechRacer::SetupFootsteps	100	100*	w/op128 2026-12-15	G10/R9 header count: D0 header batch	full cmp.sh; equiv EQUIVALENT 200
+0x4297d0	cSecondaryManager::StartFrontEnd	100	100*	w/son108 2026-12-15	G10 header campaign HDR-3 (placeholder decls removed)	same
+0x49ae80	cLegoWorld::InitialiseObject	100	100*	w/son108 2026-12-15	G10 header campaign HDR-3	same
+0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	100	89.84	w/son108 2026-12-15	G10 header campaign HDR-3: hud pad needs batch re-solve	same
+0x4c5bb0	cModel::ProduceShadowInfo	99.30	98.77	w/son108 2026-12-15	G10 header campaign HDR-3	same

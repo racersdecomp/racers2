@@ -49,7 +49,7 @@ cWeaponStealth::cWeaponStealth(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x48db90
-float cWeaponStealth::GetVersionNumber() const
+float cWeaponStealth::GetTotalWeaponEffectTime()
 {
 	float total = g_unk0x533d60[0].m_value;
 	total += cWeaponStealth::m_StealthTime;
