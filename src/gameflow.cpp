@@ -1081,7 +1081,7 @@ void cSecondaryManager::SetRaceData()
 	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 		if (gpRaceData->m_racerData[i].m_controlType == tRacerControlHuman && pad < 2) {
 			gpRaceData->m_racerData[i].m_forceFeedback = gpGameData->m_rumbleOn[pad];
-			gpGameData->m_controllerMappings[pad].MapController((cControlSink*) gTheGameManager.m_pControllers[i]);
+			gpGameData->m_controllerMappings[pad].MapController(gTheGameManager.m_pControllers[i]);
 			pad++;
 		}
 		else {

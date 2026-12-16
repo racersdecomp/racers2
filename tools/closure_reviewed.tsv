@@ -114,3 +114,4 @@ cutscene.cpp	desc	open	note only: sCutsceneOverlayDesc is a fitted copy of sSpli
 network.cpp	desc	n/a	no object/init desc: sNetInit is the parameter block of the network initialise call	son158
 netsession.cpp	enum	case [45]:	sNetAddrParam types 4 and 5 are only skipped; no constructor passes them, so no evidence for names (card item 3)	son159
 netsession.cpp	desc	n/a	no object/init desc: sNetInit is the parameter block of the network initialise call	son159
+gamemanager.cpp	desc	done	sInitGameManager : sInitCObject (op66) and sInitLegoRacer : sInitCObject already follow the init/desc hierarchy	son161
