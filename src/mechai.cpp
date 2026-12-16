@@ -388,7 +388,7 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 			m_unk0x2a8 = 0.0f;
 		}
 
-		unsigned short extra = *(unsigned short*) &quad->m_unk0x20;
+		unsigned short extra = quad->m_slowDown;
 		if (extra > 0) {
 			float f = 1.0f - (float) extra * 0.00125f;
 			float lo = (g_unk45 - g_unk15) * f + g_unk15;

@@ -190,7 +190,8 @@ struct sAIQuadRec {
 	Vector m_dir;       // 0x0c direction along the track
 	float m_width0;    // 0x18
 	float m_width1;    // 0x1c
-	float m_unk0x20;   // 0x20
+	unsigned short m_slowDown; // 0x20 nonzero: lowers the AI speed limits in this quad (UNSURE-NAME)
+	unsigned short m_unk0x22;  // 0x22
 };
 
 // Description of a cAISection (common head, then these from 0x34).
