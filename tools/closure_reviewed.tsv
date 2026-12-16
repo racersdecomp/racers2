@@ -66,3 +66,7 @@ frontend.cpp	desc	done	sInitMenuManager : sInitCObject	son139
 gamenet.cpp	enum	m_state == 7	cNetworkControl::m_state: only 0/1/7 seen and nothing writes 7, so no evidenced name (card item 3)	son141
 gamenet.cpp	enum	m_clientState == 7 \|\| m_serverState == 5	client 7 / server 5: no writer in the PC code, no evidenced name (card item 3)	son141
 gamenet.cpp	desc	done	sInitNetworkControl : sInitCObject, cNetworkControl(sInitNetworkControl*) as PS2	son141
+nameentry.cpp	enum	case 0x[34][0-9a-f]:|case 0x5[0-2]:	DirectInput keyboard scancodes (space, numpad), not states (card item 3)	son143
+nameentry.cpp	enum	(p_row|m_row|row) [!=]= 5	button row index; only one row is named, a single-enumerator enum stays a number (card item 3)	son143
+nameentry.cpp	enum	digit == 10	digit value 10 = the space bar sentinel, a number (card item 3)	son143
+nameentry.cpp	desc	n/a	no init desc; sNameTextDesc is a text-properties record (card item 6)	son143
