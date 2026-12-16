@@ -91,21 +91,21 @@ void cCinematicEvent::Initialise()
 	m_shot.m_unk0x54 = m_shot.m_unk0x58;
 
 	switch (m_shot.m_kind) {
-	case 1:
-	case 2:
-	case 3:
+	case tShotFixedStatic:
+	case tShotFixedObject:
+	case tShotFixedPath:
 		m_shot.m_unk0x50 = (void*) m_unk0x6c;
 		break;
-	case 4:
-	case 5:
-	case 6:
+	case tShotObjectStatic:
+	case tShotObjectObject:
+	case tShotObjectPath:
 		if (m_unk0x6c > 0xc) {
 			m_shot.m_unk0x14 = ((cObject*) m_unk0x6c)->m_pPhysicsObject;
 		}
 		break;
-	case 7:
-	case 8:
-	case 9:
+	case tShotPathStatic:
+	case tShotPathObject:
+	case tShotPathPath:
 		m_shot.m_unk0x48 = MakePath((cObject*) m_unk0x6c);
 		m_unk0x74 = 1;
 		m_shot.m_unk0x50 = gpNULLCamera;
@@ -113,27 +113,27 @@ void cCinematicEvent::Initialise()
 	}
 
 	switch (m_shot.m_kind) {
-	case 1:
-		m_shot.m_kind = 2;
+	case tShotFixedStatic:
+		m_shot.m_kind = tShotFixedObject;
 		m_shot.m_unk0x34 = MakePhysics((cObject*) m_unk0x70);
 		m_unk0x78 = 1;
 		return;
-	case 7:
-		m_shot.m_kind = 8;
+	case tShotPathStatic:
+		m_shot.m_kind = tShotPathObject;
 		m_shot.m_unk0x34 = MakePhysics((cObject*) m_unk0x70);
 		m_unk0x78 = 1;
 		return;
-	case 2:
-	case 5:
-	case 8:
+	case tShotFixedObject:
+	case tShotObjectObject:
+	case tShotPathObject:
 		if (m_unk0x70 > 0xc) {
 			m_shot.m_unk0x34 = ((cObject*) m_unk0x70)->m_pPhysicsObject;
 			return;
 		}
 		break;
-	case 3:
-	case 6:
-	case 9:
+	case tShotFixedPath:
+	case tShotObjectPath:
+	case tShotPathPath:
 		m_shot.m_unk0x4c = MakePath((cObject*) m_unk0x70);
 		m_unk0x78 = 1;
 		break;
