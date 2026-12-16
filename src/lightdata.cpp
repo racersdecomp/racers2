@@ -28,15 +28,15 @@ inline void sLightSlot::SwitchOn()
 // FUNCTION: LEGORACERS2 0x4bece0
 void cLight::CreateLight()
 {
-	m_unk0x38 = GetDisplay()->FUN_004bf0a0();
+	m_internalID = GetDisplay()->FUN_004bf0a0();
 }
 
 // FUNCTION: LEGORACERS2 0x4bed00
 cLight::~cLight()
 {
-	if (m_unk0x38 != -1 && g_display.m_device) {
-		GetDisplay()->FUN_004bf0f0(m_unk0x38);
-		m_unk0x38 = -1;
+	if (m_internalID != -1 && g_display.m_device) {
+		GetDisplay()->FUN_004bf0f0(m_internalID);
+		m_internalID = -1;
 	}
 }
 
@@ -44,7 +44,7 @@ cLight::~cLight()
 void cLight::SwitchLight(int p_enable)
 {
 	if (p_enable == 1) {
-		sLightSlot* slot = GetDisplay()->FUN_004bf840(m_unk0x38);
+		sLightSlot* slot = GetDisplay()->FUN_004bf840(m_internalID);
 		if (!(slot->m_flags & 8)) {
 			g_display.m_device->LightEnable(slot->m_id, 1);
 			slot->m_flags |= 8;
@@ -52,14 +52,14 @@ void cLight::SwitchLight(int p_enable)
 		slot->m_flags |= 2;
 	}
 	else {
-		sLightSlot* slot = GetDisplay()->FUN_004bf840(m_unk0x38);
+		sLightSlot* slot = GetDisplay()->FUN_004bf840(m_internalID);
 		if (slot->m_flags & 8) {
 			g_display.m_device->LightEnable(slot->m_id, 0);
 			slot->m_flags &= 0xfff7;
 		}
 		slot->m_flags &= 0xfffd;
 	}
-	m_unk0x30 = p_enable;
+	m_switchedOn = p_enable;
 }
 
 
@@ -80,7 +80,7 @@ void cPointLight::SetLightInfo()
 {
 	D3DLIGHT8* light;
 
-	GetDisplay()->FUN_004bf7a0(m_unk0x38, &light);
+	GetDisplay()->FUN_004bf7a0(m_internalID, &light);
 	FUN_004beef0(light, this);
 	light->Type = D3DLIGHT_POINT;
 	light->Range = m_unk0xa0.m_x;
@@ -88,7 +88,7 @@ void cPointLight::SetLightInfo()
 	light->Attenuation1 = m_unk0xa0.m_z;
 	light->Attenuation2 = 0.0f;
 	light->Falloff = 1.0f;
-	GetDisplay()->FUN_004bf7c0(m_unk0x38, &m_position, &Vector(0.0f, 0.0f, 0.0f), m_unk0xa0.m_x);
+	GetDisplay()->FUN_004bf7c0(m_internalID, &m_position, &Vector(0.0f, 0.0f, 0.0f), m_unk0xa0.m_x);
 }
 
 // FUNCTION: LEGORACERS2 0x4beef0
@@ -115,13 +115,13 @@ void cDirectionalLight::SetLightInfo()
 	D3DLIGHT8* light;
 	Vector zero;
 
-	GetDisplay()->FUN_004bf7a0(m_unk0x38, &light);
+	GetDisplay()->FUN_004bf7a0(m_internalID, &light);
 	FUN_004beef0(light, this);
 	light->Type = D3DLIGHT_DIRECTIONAL;
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
 	zero.m_z = 0.0f;
-	GetDisplay()->FUN_004bf7c0(m_unk0x38, &zero, &m_direction, 2147483648.0f);
+	GetDisplay()->FUN_004bf7c0(m_internalID, &zero, &m_direction, 2147483648.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x4befe0
@@ -129,7 +129,7 @@ void cSpotLight::SetLightInfo()
 {
 	D3DLIGHT8* light;
 
-	GetDisplay()->FUN_004bf7a0(m_unk0x38, &light);
+	GetDisplay()->FUN_004bf7a0(m_internalID, &light);
 	FUN_004beef0(light, this);
 	light->Type = D3DLIGHT_SPOT;
 	light->Range = m_unk0xac.m_x;
@@ -139,7 +139,7 @@ void cSpotLight::SetLightInfo()
 	light->Theta = m_unk0xbc.m_x;
 	light->Phi = m_unk0xbc.m_y;
 	light->Falloff = m_unk0xbc.m_z;
-	GetDisplay()->FUN_004bf7c0(m_unk0x38, &m_position, &m_direction, m_unk0xac.m_x);
+	GetDisplay()->FUN_004bf7c0(m_internalID, &m_position, &m_direction, m_unk0xac.m_x);
 }
 
 // FUNCTION: LEGORACERS2 0x4bf0a0

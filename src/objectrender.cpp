@@ -74,7 +74,7 @@ int cObject::IsVisible()
 
 		if (!bounds->IsCircular()) {
 			int outside = -1;
-			for (Vector* corner = bounds->m_corners; corner != (Vector*) &bounds->m_unk0x60; corner++) {
+			for (Vector* corner = bounds->m_corners; corner != (Vector*) &bounds->m_circular; corner++) {
 				int outcode;
 				gpCurrentCamera->m_transCullingPlanes.IsPointInside(corner, outcode);
 				outside &= outcode;
