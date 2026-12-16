@@ -3,6 +3,8 @@
 #include "startlights.h"
 #include "maths.h"
 #include "eventlist.h"
+#include "camerarig.h"
+#include "cinematicmanager.h"
 
 #include <string.h>
 #include "cutscene.h"
@@ -11,14 +13,15 @@
 // 0x47ca80/0x47ca90 (g_noName), 0x47caa0/0x47cab0, 0x47cad0/0x47cae0, 0x47cb00/0x47cb10,
 // 0x47cb30/0x47cb40. The keyword tables are initialised data.
 
-// Name / value pair of the keyword tables (terminated by a null name).
+// Name / value pair of the keyword tables (terminated by a null name). The table names are the PS2 ones
+// (Script Key Value Pairs.cpp); the PS2 EffectTokens is the table read as tEventTableFade.
 struct sKeyword {
 	const char* m_name;
 	int m_value;
 };
 
 // GLOBAL: LEGORACERS2 0x547ae0
-sKeyword g_unk0x547ae0[] = {
+sKeyword NPCTokens[] = {
 	{"SPARKY", 0},
 	{"PROF_VOLTAGE", 14},
 	{"POSTMAN", 9},
@@ -80,82 +83,82 @@ sKeyword g_unk0x547ae0[] = {
 };
 
 // GLOBAL: LEGORACERS2 0x547cb0
-sKeyword g_unk0x547cb0[] = {
-	{"$global", 0},
-	{"$time", 1},
-	{"$sound", 2},
-	{"$subtitle", 3},
-	{"$actor", 4},
-	{"$cinematic", 5},
-	{"$shot", 6},
-	{"$zoom", 7},
-	{"$length", 8},
-	{"$startrelative", 11},
-	{"$endrelative", 12},
-	{"$targetoffset", 13},
-	{"$carposition", 9},
-	{"$figposition", 10},
-	{"$trigger", 14},
-	{"DELAY", 16},
-	{"ONCE", 15},
-	{"$animation", 18},
-	{"$setactor", 17},
-	{"$setsound", 19},
-	{"$sample", 20},
-	{"$bindto", 22},
-	{"$looped", 21},
-	{"$expression", 23},
-	{"$name", 24},
-	{"$position", 25},
-	{"$motion", 26},
-	{"$yesno", 27},
-	{"$savepositions", 28},
-	{"$effect", 29},
-	{"FADE", 30},
-	{"SHAKE", 31},
-	{"SMOKE", 32},
-	{"$story", 33},
-	{"$spinner", 34},
-	{"$tracking", 35},
-	{"$linkto", 36},
-	{"$mobile", 37},
-	{"$jibber", 38},
-	{"$nocancel", 39},
-	{"$rendersleep", 40},
-	{"$sparkymenu", 41},
-	{"$hotspot", 42},
-	{"$dontfade", 43},
+sKeyword PrimaryTokens[] = {
+	{"$global", tEventKeywordGlobal},
+	{"$time", tEventKeywordTime},
+	{"$sound", tEventKeywordSound},
+	{"$subtitle", tEventKeywordSubtitle},
+	{"$actor", tEventKeywordActor},
+	{"$cinematic", tEventKeywordCinematic},
+	{"$shot", tEventKeywordShot},
+	{"$zoom", tEventKeywordZoom},
+	{"$length", tEventKeywordLength},
+	{"$startrelative", tEventKeywordStartRelative},
+	{"$endrelative", tEventKeywordEndRelative},
+	{"$targetoffset", tEventKeywordTargetOffset},
+	{"$carposition", tEventKeywordCarPosition},
+	{"$figposition", tEventKeywordFigPosition},
+	{"$trigger", tEventKeywordTrigger},
+	{"DELAY", tEventKeywordDelay},
+	{"ONCE", tEventKeywordOnce},
+	{"$animation", tEventKeywordAnimation},
+	{"$setactor", tEventKeywordSetActor},
+	{"$setsound", tEventKeywordSetSound},
+	{"$sample", tEventKeywordSample},
+	{"$bindto", tEventKeywordBindTo},
+	{"$looped", tEventKeywordLooped},
+	{"$expression", tEventKeywordExpression},
+	{"$name", tEventKeywordName},
+	{"$position", tEventKeywordPosition},
+	{"$motion", tEventKeywordMotion},
+	{"$yesno", tEventKeywordYesNo},
+	{"$savepositions", tEventKeywordSavePositions},
+	{"$effect", tEventKeywordEffect},
+	{"FADE", tEventKeywordFade},
+	{"SHAKE", tEventKeywordShake},
+	{"SMOKE", tEventKeywordSmoke},
+	{"$story", tEventKeywordStory},
+	{"$spinner", tEventKeywordSpinner},
+	{"$tracking", tEventKeywordTracking},
+	{"$linkto", tEventKeywordLinkTo},
+	{"$mobile", tEventKeywordMobile},
+	{"$jibber", tEventKeywordJibber},
+	{"$nocancel", tEventKeywordNoCancel},
+	{"$rendersleep", tEventKeywordRenderSleep},
+	{"$sparkymenu", tEventKeywordSparkyMenu},
+	{"$hotspot", tEventKeywordHotspot},
+	{"$dontfade", tEventKeywordDontFade},
 	{0, 0},
 };
 
 // GLOBAL: LEGORACERS2 0x547e18
-sKeyword g_unk0x547e18[] = {
-	{"FIXED_TARGET", 1},
-	{"FIXED_OBJECT", 2},
-	{"FIXED_PATH", 3},
-	{"OBJECT_STATIC", 4},
-	{"OBJECT_OBJECT", 5},
-	{"OBJECT_PATH", 6},
-	{"PATH_TARGET", 7},
-	{"PATH_OBJECT", 8},
-	{"PATH_PATH", 9},
+sKeyword ShotTokens[] = {
+	{"FIXED_TARGET", tShotFixedStatic},
+	{"FIXED_OBJECT", tShotFixedObject},
+	{"FIXED_PATH", tShotFixedPath},
+	{"OBJECT_STATIC", tShotObjectStatic},
+	{"OBJECT_OBJECT", tShotObjectObject},
+	{"OBJECT_PATH", tShotObjectPath},
+	{"PATH_TARGET", tShotPathStatic},
+	{"PATH_OBJECT", tShotPathObject},
+	{"PATH_PATH", tShotPathPath},
 	{0, 0},
 };
 
 // GLOBAL: LEGORACERS2 0x547e68
-sKeyword g_unk0x547e68[] = {
-	{"DEFAULT_SIZE", 7},
-	{"CUSTOM_SIZE", 8},
-	{"VALUE", 6},
-	{"ZOOM_IN_HOLD", 2},
-	{"ZOOM_IN", 3},
-	{"HOLD_ZOOM_OUT", 4},
-	{"ZOOM_OUT", 5},
+sKeyword ZoomTokens[] = {
+	{"DEFAULT_SIZE", tEventZoomDefaultSize},
+	{"CUSTOM_SIZE", tEventZoomCustomSize},
+	{"VALUE", tEventZoomValue},
+	{"ZOOM_IN_HOLD", tEventZoomZoomInHold},
+	{"ZOOM_IN", tEventZoomZoomIn},
+	{"HOLD_ZOOM_OUT", tEventZoomHoldZoomOut},
+	{"ZOOM_OUT", tEventZoomZoomOut},
 	{0, 0},
 };
 
 // GLOBAL: LEGORACERS2 0x547ea8
-sKeyword g_unk0x547ea8[] = {
+sKeyword ActorTokens[] = {
 	{"PLAYER", 0},
 	{"SPARKY", 1},
 	{"BOSS_ALIEN", 3},
@@ -169,22 +172,22 @@ sKeyword g_unk0x547ea8[] = {
 };
 
 // GLOBAL: LEGORACERS2 0x547ef8
-sKeyword g_unk0x547ef8[] = {
-	{"HAPPY1", 0},
-	{"HAPPY2", 1},
-	{"SAD1", 2},
-	{"SAD2", 3},
-	{"ANGRY1", 4},
-	{"ANGRY2", 5},
-	{"SURPRISED1", 6},
-	{"SURPRISED2", 7},
-	{"TALK", 8},
-	{"TALK_SAD", 9},
+sKeyword ExpressionTokens[] = {
+	{"HAPPY1", tExpressionHappy1},
+	{"HAPPY2", tExpressionHappy2},
+	{"SAD1", tExpressionSad1},
+	{"SAD2", tExpressionSad2},
+	{"ANGRY1", tExpressionAngry1},
+	{"ANGRY2", tExpressionAngry2},
+	{"SURPRISED1", tExpressionSurprised1},
+	{"SURPRISED2", tExpressionSurprised2},
+	{"TALK", tExpressionTalk},
+	{"TALK_SAD", tExpressionTalkSad},
 	{0, 0},
 };
 
 // GLOBAL: LEGORACERS2 0x547f50
-sKeyword g_unk0x547f50[] = {
+sKeyword StoryTokens[] = {
 	{"INTRO", 0},
 	{"PRE_TOWN_HALL", 1},
 	{"TOWN_HALL", 2},
@@ -196,7 +199,7 @@ sKeyword g_unk0x547f50[] = {
 };
 
 // GLOBAL: LEGORACERS2 0x547f90
-sKeyword g_unk0x547f90[] = {
+sKeyword EffectTokens[] = {
 	{"UP", 2},
 	{"DOWN", 3},
 	{"IDLE", 0},
@@ -204,7 +207,7 @@ sKeyword g_unk0x547f90[] = {
 };
 
 // GLOBAL: LEGORACERS2 0x547fb0
-sKeyword g_unk0x547fb0[] = {
+sKeyword JibberTokens[] = {
 	{"NONE", 1},
 	{"DEFAULT", 0},
 	{"ANGRY", 2},
@@ -217,32 +220,32 @@ int cEventList::ValueForKey(int p_table)
 	sKeyword* entry;
 
 	switch (p_table) {
-	case 0:
-		entry = g_unk0x547ae0;
+	case tEventTableSpeaker:
+		entry = NPCTokens;
 		break;
-	case 3:
-		entry = g_unk0x547e18;
+	case tEventTableShot:
+		entry = ShotTokens;
 		break;
-	case 2:
-		entry = g_unk0x547e68;
+	case tEventTableZoom:
+		entry = ZoomTokens;
 		break;
-	case 4:
-		entry = g_unk0x547ef8;
+	case tEventTableExpression:
+		entry = ExpressionTokens;
 		break;
-	case 5:
-		entry = g_unk0x547ea8;
+	case tEventTableActor:
+		entry = ActorTokens;
 		break;
-	case 6:
-		entry = g_unk0x547f50;
+	case tEventTableStory:
+		entry = StoryTokens;
 		break;
-	case 7:
-		entry = g_unk0x547f90;
+	case tEventTableFade:
+		entry = EffectTokens;
 		break;
-	case 8:
-		entry = g_unk0x547fb0;
+	case tEventTableJibber:
+		entry = JibberTokens;
 		break;
 	default:
-		entry = g_unk0x547cb0;
+		entry = PrimaryTokens;
 		break;
 	}
 
