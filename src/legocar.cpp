@@ -87,15 +87,15 @@ int cLegoCar::GetObjectSize()
 // cLegoCar::`scalar deleting destructor'
 
 // Out of line in the original (PS2: cLegoCar::~cLegoCar is a global function of Lego Car.cpp; the other
-// cUnk0x5308d0 classes have only inline destructors). Its own and cCar's vptr stores are dead and dropped, so the
-// body is the inlined ~cUnk0x5308d0: two vptr stores and a jump to ~cGeneralMobile.
+// cGeneralMobileFadable classes have only inline destructors). Its own and cCar's vptr stores are dead and dropped, so the
+// body is the inlined ~cGeneralMobileFadable: two vptr stores and a jump to ~cGeneralMobile.
 // FUNCTION: LEGORACERS2 0x440980
 cLegoCar::~cLegoCar()
 {
 }
 
 // SYNTHETIC: LEGORACERS2 0x42f3a0
-// cUnk0x5308d0::`scalar deleting destructor'
+// cGeneralMobileFadable::`scalar deleting destructor'
 
 
 

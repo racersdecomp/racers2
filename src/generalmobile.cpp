@@ -12,11 +12,11 @@
 
 // Empty: the linker shares it with the other empty functions (0x479030).
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
-cUnk0x67a090::~cUnk0x67a090()
+cGeneralMobileReplayChecker::~cGeneralMobileReplayChecker()
 {
 }
 // FUNCTION: LEGORACERS2 0x4bcdb0
-cUnk0x67a090::cUnk0x67a090()
+cGeneralMobileReplayChecker::cGeneralMobileReplayChecker()
 {
 	SetMobileReplayCheckerMode(0);
 	m_unk0x04 = 0;
@@ -25,7 +25,7 @@ cUnk0x67a090::cUnk0x67a090()
 
 // Defined after its constructor: the initialiser 0x4bcde0 follows the constructor in the original.
 // GLOBAL: LEGORACERS2 0x67a090
-cUnk0x67a090 gTheReplayChecker;
+cGeneralMobileReplayChecker gTheReplayChecker;
 
 // FUNCTION: LEGORACERS2 0x4bce10
 cGeneralMobile::cGeneralMobile(cTypeId p_type, sInitGeneralMobile* p_desc)
@@ -74,7 +74,7 @@ void cGeneralMobile::RelinkToOcclusion(cOcclusionDeterminer* p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4bcf60
-void cUnk0x5308d0::Render()
+void cGeneralMobileFadable::Render()
 {
 	if (m_pRenderObject && (m_renderInAllCameras || gpCurrentCamera == m_pRenderCam)) {
 		if (IsVisible() == 1) {
@@ -106,12 +106,12 @@ cObjectFactory* g_unk0x54a430 = &g_generalMobileFactory;
 
 // Empty on PC; the linker shared the body with the other empty `ret 4` functions.
 // FUNCTION: LEGORACERS2 0x4ef550 FOLDED
-void cUnk0x67a090::SetMobileReplayCheckerMode(int)
+void cGeneralMobileReplayChecker::SetMobileReplayCheckerMode(int)
 {
 }
 
 // Empty on PC; shares the `ret 8` body kept in the weapon pickup unit.
 // FUNCTION: LEGORACERS2 0x489970 FOLDED
-void cUnk0x67a090::DoMobileReplayCheck(int, int)
+void cGeneralMobileReplayChecker::DoMobileReplayCheck(int, int)
 {
 }

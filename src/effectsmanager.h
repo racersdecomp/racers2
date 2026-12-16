@@ -88,7 +88,7 @@ public:
 	void ReinitialiseElements(int p_count, sFxPool* p_pool); // shut down the first p_count items of a pool (slot 5)
 	void Initialise(); // after the manager's init
 	int Update();  // update
-	void FUN_00473c60(); // draw
+	void Render(); // 0x473c60, PS2 name (elimination + body: renders every active element)
 	void Shutdown(); // shut down
 	cFxClient* GetElement(sFxPool* p_pool); // take a free item from the pool and make it active, or 0
 	void InitiateFireball(const Vector& p_pos, float p_scale);

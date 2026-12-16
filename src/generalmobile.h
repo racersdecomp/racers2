@@ -7,7 +7,7 @@
 #include "mobilebody.h"
 
 // Unit 0x4bcd90 - 0x4bd088: cGeneralMobile, its factory, the slot 0x30 function of a subclass
-// (cUnk0x5308d0) and the static object gTheReplayChecker.
+// (cGeneralMobileFadable) and the static object gTheReplayChecker.
 
 // cAtomPhysics (stubs.h) with slot 0x14 typed: it returns the position (0x403940 in cAtomPhysics's own
 // vtable: return &m_pos). Fold into cAtomPhysics when merging.
@@ -111,18 +111,18 @@ public:
 // SIZE 0x18c
 // VTABLE: LEGORACERS2 0x5308d0 cObject
 // VTABLE: LEGORACERS2 0x530880 cMobilePhysics
-class cUnk0x5308d0 : public cGeneralMobile {
+class cGeneralMobileFadable : public cGeneralMobile {
 public:
 	// Inline; the copy the compiler emits where it does not expand it is 0x43f8d0 (PS2: no out-of-line constructor).
 	// FUNCTION: LEGORACERS2 0x43f8d0
-	cUnk0x5308d0(cTypeId p_type, sInitGeneralMobile* p_desc)
+	cGeneralMobileFadable(cTypeId p_type, sInitGeneralMobile* p_desc)
 		: cGeneralMobile(p_type, p_desc), m_fadeValue(0), m_renderInAllCameras(1), m_pRenderCam(0)
 	{
 	}
 
 	// Inline everywhere (0x42f3a0 is the folded scalar deleting destructor of the classes without their own).
 	// 0x440980 is not a copy of it: it is cLegoCar::~cLegoCar (out of line, legocar.cpp; op68).
-	~cUnk0x5308d0() {}
+	~cGeneralMobileFadable() {}
 	void Render();
 
 	float m_fadeValue; // 0x180 fade
@@ -144,12 +144,12 @@ public:
 	}
 };
 
-// Static object at 0x67a090: PS2 cGeneralMobileReplayChecker (cObjectList::MoveAllObjects calls DoMobileReplayCheck). The
-// destructor is the shared empty function 0x479030. Provisional.
-class cUnk0x67a090 {
+// Static object at 0x67a090 (gTheReplayChecker; cObjectList::MoveAllObjects calls DoMobileReplayCheck). PS2 class name. The
+// destructor is the shared empty function 0x479030.
+class cGeneralMobileReplayChecker {
 public:
-	cUnk0x67a090();
-	~cUnk0x67a090();
+	cGeneralMobileReplayChecker();
+	~cGeneralMobileReplayChecker();
 	void SetMobileReplayCheckerMode(int p_mode); // empty on PC (shared bare ret 4 at 0x4ef550); PS2 cGeneralMobileReplayChecker
 	void DoMobileReplayCheck(int p_time, int p_a); // empty on PC (shared ret 8 at 0x489970)
 
@@ -167,7 +167,7 @@ public:
 	int m_unk0x10; // 0x10
 };
 
-extern cUnk0x67a090 gTheReplayChecker;
+extern cGeneralMobileReplayChecker gTheReplayChecker;
 
 extern cObjectFactory* g_unk0x54a430;
 

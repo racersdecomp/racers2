@@ -124,7 +124,7 @@
 0x486a70 ?GetPinCount@CBaseRenderer@@UAEHXZ FOLDED   # 3 members
 0x488b00 ?ActivateWeapon@cWeaponIcespikes@@UAEXPAVcLegoRacer@@@Z FOLDED   # 2 members
 0x489260 ??_EcWeaponPickup@@UAEPAXI@Z FOLDED   # 2 members
-0x489970 ?DoMobileReplayCheck@cUnk0x67a090@@QAEXHH@Z FOLDED   # 4 members
+0x489970 ?DoMobileReplayCheck@cGeneralMobileReplayChecker@@QAEXHH@Z FOLDED   # 4 members
 0x48d5c0 ??_EcWeaponSensor@@UAEPAXI@Z FOLDED   # 2 members
 0x48da40 ??_EcBoulderObject@@WFI@AEPAXI@Z FOLDED   # 9 members
 0x48dbb0 ??_EcWeaponStealth@@UAEPAXI@Z FOLDED   # 2 members

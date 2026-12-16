@@ -286,9 +286,9 @@ public:
 
 // Type 8.
 // VTABLE: LEGORACERS2 0x5333dc
-class cEvent0x5333dc : public cEvent {
+class cYesNoEvent : public cEvent {
 public:
-	cEvent0x5333dc(sEventDesc& p_desc);
+	cYesNoEvent(sEventDesc& p_desc);
 	void Execute();
 };
 
@@ -312,9 +312,9 @@ public:
 
 // Type 0xc.
 // VTABLE: LEGORACERS2 0x53340c
-class cEvent0x53340c : public cEvent {
+class cSpinnerEvent : public cEvent {
 public:
-	cEvent0x53340c(sEventDesc* p_desc);
+	cSpinnerEvent(sEventDesc* p_desc);
 	void Execute();
 
 	cEventMobile* m_unk0x10; // 0x10
@@ -380,9 +380,9 @@ public:
 
 // Type 0x13.
 // VTABLE: LEGORACERS2 0x53346c
-class cEvent0x53346c : public cEvent {
+class cSparkyMenuEvent : public cEvent {
 public:
-	cEvent0x53346c(sEventDesc& p_desc);
+	cSparkyMenuEvent(sEventDesc& p_desc);
 	void Execute();
 };
 

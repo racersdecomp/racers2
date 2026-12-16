@@ -1792,3 +1792,10 @@ N1:e	cLight::m_unk0x38	m_internalID
 N1:e	cBoundingBox::m_unk0x60	m_circular
 N1:a	g_unk0x533d60	StealthFadeTable
 N1:a	g_unk0x53fc4c	BonusMapTexture
+# op146 naming lane N1-4 / N1-7 (2026-12-16): LOW class pairs with a second source; elimination row with a body check
+N1:b	cEvent0x5333dc	cYesNoEvent
+N1:b	cEvent0x53340c	cSpinnerEvent
+N1:b	cEvent0x53346c	cSparkyMenuEvent
+N1:b	cUnk0x5308d0	cGeneralMobileFadable
+N1:b	cUnk0x67a090	cGeneralMobileReplayChecker
+N1:c	FUN_00473c60	Render

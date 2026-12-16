@@ -80,7 +80,7 @@ struct sInitSkeleton;
 // SIZE 0x2a4
 // VTABLE: LEGORACERS2 0x536550 cObject
 // VTABLE: LEGORACERS2 0x536500 cMobilePhysics
-class cSkeleton : public cUnk0x5308d0 {
+class cSkeleton : public cGeneralMobileFadable {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int CanBePutToSleep() { return 0; }

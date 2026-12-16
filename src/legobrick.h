@@ -56,13 +56,13 @@ struct sBrickRotations {
 	Quaternion m_q[4];
 };
 
-// A flying brick. A cUnk0x5308d0 with a pending impulse and a state word.
+// A flying brick. A cGeneralMobileFadable with a pending impulse and a state word.
 // m_unk0x1b0: bit 0 = on the car, bit 1 = coming back (timer), bit 2 = loose (physics), bit 3 = done,
 // bit 4 = fading in.
 // SIZE 0x1c0
 // VTABLE: LEGORACERS2 0x53150c cObject
 // VTABLE: LEGORACERS2 0x5314bc cMobilePhysics
-class cLegoCarBrick : public cUnk0x5308d0 {
+class cLegoCarBrick : public cGeneralMobileFadable {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14

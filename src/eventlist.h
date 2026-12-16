@@ -126,7 +126,7 @@ struct sDesc0x480ba0 : sEventDescHead {
 typedef cActorLinkEvent cEvent0x480ba0; // ctor 0x480ba0 (event.h)
 
 struct sDesc0x480c10 : sEventDescHead {};
-typedef cEvent0x5333dc cEvent0x480c10; // ctor 0x480c10 (event.h)
+typedef cYesNoEvent cEvent0x480c10; // ctor 0x480c10 (event.h)
 
 struct sDesc0x480c50 : sEventDescHead {
 	int m_unk0x08; // 0x08
@@ -139,7 +139,7 @@ struct sDesc0x480cf0 : sEventDescHead {
 	cObject* m_obj;  // 0x08
 	float m_unk0x0c; // 0x0c
 };
-typedef cEvent0x53340c cEvent0x480cf0; // ctor 0x480cf0 (event.h)
+typedef cSpinnerEvent cEvent0x480cf0; // ctor 0x480cf0 (event.h)
 
 struct sDesc0x480d40 : sEventDescHead {
 	int m_unk0x08;     // 0x08
@@ -169,7 +169,7 @@ typedef cRenderSleepEvent cEvent0x480e90; // ctor 0x480e90 (event.h)
 
 typedef cSmokeEvent cEvent0x480f40; // ctor 0x480f40 (event.h)
 
-typedef cEvent0x53346c cEvent0x480f90; // ctor 0x480f90 (event.h)
+typedef cSparkyMenuEvent cEvent0x480f90; // ctor 0x480f90 (event.h)
 
 struct sDesc0x480fd0 : sEventDescHead {
 	cObject* m_obj;  // 0x08

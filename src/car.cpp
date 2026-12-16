@@ -101,7 +101,7 @@ cObject* cRegisterCar::MakeGameObj(int p_unused, void* p_desc)
 
 // FUNCTION: LEGORACERS2 0x4c7c60
 cCar::cCar(sCarDesc* p_desc)
-	: cUnk0x5308d0(9, p_desc)
+	: cGeneralMobileFadable(9, p_desc)
 {
 }
 

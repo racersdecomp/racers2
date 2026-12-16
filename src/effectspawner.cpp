@@ -256,7 +256,7 @@ int cExplosionManager::Update()
 }
 
 // FUNCTION: LEGORACERS2 0x473c60
-void cExplosionManager::FUN_00473c60()
+void cExplosionManager::Render()
 {
 	sFxActive* cur = m_pElements;
 	sFxActive* end = cur + m_numElements;

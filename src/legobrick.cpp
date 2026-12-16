@@ -439,7 +439,7 @@ void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 
 // FUNCTION: LEGORACERS2 0x43f870
 cLegoCarBrick::cLegoCarBrick(sInitGeneralMobile& p_desc)
-	: cUnk0x5308d0(11, &p_desc), m_unk0x18c(((sBrickDesc*) &p_desc)->m_owner), m_initPosition(((sBrickDesc*) &p_desc)->m_entry)
+	: cGeneralMobileFadable(11, &p_desc), m_unk0x18c(((sBrickDesc*) &p_desc)->m_owner), m_initPosition(((sBrickDesc*) &p_desc)->m_entry)
 {
 	m_unk0x1ac = 0;
 	m_unk0x1bc = 0;

@@ -71,15 +71,15 @@ inline void FUN_inline_SetHidden(cObject* p_object, int p_visible)
 	p_object->GetControl().SetRenderSleep(p_visible == 0);
 }
 
-// 3D arrow object ("%s CPArrow"), a cUnk0x5308d0 (generalmobile.h) with a particle / effect handle.
+// 3D arrow object ("%s CPArrow"), a cGeneralMobileFadable (generalmobile.h) with a particle / effect handle.
 // SIZE 0x194
 // VTABLE: LEGORACERS2 0x530830 cObject
 // VTABLE: LEGORACERS2 0x5307e0 cMobilePhysics
-class cGreenHudArrowThing : public cUnk0x5308d0 {
+class cGreenHudArrowThing : public cGeneralMobileFadable {
 public:
 	// FUNCTION: LEGORACERS2 0x42f140
 	cGreenHudArrowThing(cTypeId p_type, sInitGeneralMobile* p_desc)
-		: cUnk0x5308d0(p_type, p_desc), m_onTop(0), m_materialIndex(-1)
+		: cGeneralMobileFadable(p_type, p_desc), m_onTop(0), m_materialIndex(-1)
 	{
 	}
 

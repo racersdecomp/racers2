@@ -371,7 +371,7 @@ void cHUD::InitialiseObject()
 	m_pSFXPowerSpin = sound->SfxGetSound(this, &sample);
 }
 
-// 0x42f3a0: scalar deleting destructor of cUnk0x5308d0 (the inline destructor is part of it).
+// 0x42f3a0: scalar deleting destructor of cGeneralMobileFadable (the inline destructor is part of it).
 
 // FUNCTION: LEGORACERS2 0x42f3f0
 void cHUD::ShutDownObject()

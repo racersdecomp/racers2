@@ -6,7 +6,7 @@
 
 // Unit 0x4c77b0 - 0x4c8160: cCar (factory name "cCar"; the create function loads
 // "Game Data\Objects\Cars\Rob's Mini\Mini Wheel.md2"), its factory (g_carFactory, 0x67b648) and a few
-// helpers. The class is a cUnk0x5308d0 (cGeneralMobile subclass); the +0x58 body vtable is 0x536680,
+// helpers. The class is a cGeneralMobileFadable (cGeneralMobile subclass); the +0x58 body vtable is 0x536680,
 // whose slot 19 is cCar::VTable0x4c (0x4c80d0, zeroes four vectors of the body).
 
 // Description of a cCar: sInitGeneralMobile plus five floats at 0xf0.
@@ -28,7 +28,7 @@ struct sCarDesc : public sInitGeneralMobile {
 // SIZE 0x1b8
 // VTABLE: LEGORACERS2 0x5366d0 cObject
 // VTABLE: LEGORACERS2 0x536680 cMobilePhysics
-class cCar : public cUnk0x5308d0 {
+class cCar : public cGeneralMobileFadable {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int CanBePutToSleep() { return 0; }

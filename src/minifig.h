@@ -73,7 +73,7 @@ public:
 extern cUnk0x5430f8* gpLegoCollisionEffects;
 
 // One model of a character (body, with an animated skeleton): a cWalkerSkeleton (skelmobile.h) plus
-// the character that owns it, 0x3a0 bytes. The head is a plain cUnk0x5308d0, which cLegoMiniFig also
+// the character that owns it, 0x3a0 bytes. The head is a plain cGeneralMobileFadable, which cLegoMiniFig also
 // types as cLegoSkeleton (provisional).
 // SIZE 0x3a0
 // VTABLE: LEGORACERS2 0x531b90 cObject
@@ -194,7 +194,7 @@ public:
 	void UpdateShield();
 	void ModeCarBuilder(float p_time);
 	void ShutdownShield();
-	void FUN_00451540(float p_a); // PS2? cBGRA::operator *=
+	void FUN_00451540(float p_a); // NOT PS2 cBGRA::operator *= (that MEDIUM C1 pair is wrong: the body starts the shield effect; op146)
 	void ShutdownFootsteps();
 
 	void TriggerShield(const cTextureBlend* p_a);

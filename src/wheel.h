@@ -9,7 +9,7 @@
 struct sContact;
 
 // Unit 0x4cc800 - 0x4cd7a0: cWheel (factory name "cWheel", g_wheelFactory at 0x67b690). A wheel of a
-// cCar: a cUnk0x5308d0 whose parent object (m_parent, +0x40) is the car. It is held to the ground
+// cCar: a cGeneralMobileFadable whose parent object (m_parent, +0x40) is the car. It is held to the ground
 // by a two-body constraint (the 0x68-byte cPassiveForceObject second base at +0x18c, vtable
 // 0x536810) and applies the suspension / friction impulses itself.
 
@@ -49,7 +49,7 @@ struct sWheelDesc : public sInitGeneralMobile {
 // VTABLE: LEGORACERS2 0x536864 cObject
 // VTABLE: LEGORACERS2 0x536814 cMobilePhysics
 // VTABLE: LEGORACERS2 0x536810
-class cWheel : public cUnk0x5308d0, public cPassiveForceObject {
+class cWheel : public cGeneralMobileFadable, public cPassiveForceObject {
 public:
 	cWheel(sWheelDesc* p_desc); // 0x4cc820, out of line
 

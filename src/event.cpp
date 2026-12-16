@@ -301,12 +301,12 @@ void cActorLinkEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480c10
-cEvent0x5333dc::cEvent0x5333dc(sEventDesc& p_desc) : cEvent(8, &p_desc)
+cYesNoEvent::cYesNoEvent(sEventDesc& p_desc) : cEvent(8, &p_desc)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480c40
-void cEvent0x5333dc::Execute()
+void cYesNoEvent::Execute()
 {
 	m_list->EnterYesNoState();
 }
@@ -334,12 +334,12 @@ void cCameraShakeEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480cf0
-cEvent0x53340c::cEvent0x53340c(sEventDesc* p_desc) : cEvent(12, p_desc), m_unk0x10((cEventMobile*) p_desc->m_unk0x08), m_unk0x14(*(float*) &p_desc->m_unk0x0c)
+cSpinnerEvent::cSpinnerEvent(sEventDesc* p_desc) : cEvent(12, p_desc), m_unk0x10((cEventMobile*) p_desc->m_unk0x08), m_unk0x14(*(float*) &p_desc->m_unk0x0c)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480d30
-void cEvent0x53340c::Execute()
+void cSpinnerEvent::Execute()
 {
 	cEventMobile* mobile = m_unk0x10;
 	float v = m_unk0x14;
@@ -427,12 +427,12 @@ void cSmokeEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480f90
-cEvent0x53346c::cEvent0x53346c(sEventDesc& p_desc) : cEvent(19, &p_desc)
+cSparkyMenuEvent::cSparkyMenuEvent(sEventDesc& p_desc) : cEvent(19, &p_desc)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480fc0
-void cEvent0x53346c::Execute()
+void cSparkyMenuEvent::Execute()
 {
 	m_list->EnterSparkyMenuState();
 }

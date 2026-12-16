@@ -122,7 +122,7 @@ void cEffectsManager::Render()
 {
 	m_pFXCarSmoke->Render();
 	m_pFXSparkles->Render();
-	m_pExplosionManager->FUN_00473c60();
+	m_pExplosionManager->Render();
 	m_pSkidmarks->Render();
 	m_pCorkFurrow->Render();
 	m_pIceCracks->Render();

@@ -44,7 +44,7 @@ scShape::scShape(int) 0x4f9110
 scShape::~scShape() 0x4f9640
 cBodypartManager::CacheFace(int, int, int) 0x44e190  # cUnk0x4d62b0 is the engine cluster's cSplineSkeleton (splineskeleton.h): drop these 3 stubs there.
 cUnk0x5544a4::DoesRacerHaveAWeapon(int) 0x490130  # g_unk0x53156c (30.0) is defined (annotated) in legocar.cpp.
-cUnk0x67a090::~cUnk0x67a090() -  # The 0x479030 copy (empty, shared): not annotated twice.
+cGeneralMobileReplayChecker::~cGeneralMobileReplayChecker() -  # The 0x479030 copy (empty, shared): not annotated twice.
 gpGameData 0x53e3bc
 gpRaceData 0x53e3c0  # Bonus games / chat box (sg7). Provisional.
 g_unk0x541b78 0x541b78  # cBonusVortex factory
