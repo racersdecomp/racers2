@@ -28,7 +28,7 @@ sIdleDemo Demos[5] = { { 0, 1 }, { 1, 1 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
 
 // FUNCTION: LEGORACERS2 0x406ab0
 cDemoManager::cDemoManager()
-	: cObject(tGeneral, (sObjectDesc*) &g_attractDesc, 0), m_state(0), m_text(0)
+	: cObject(tGeneral, &g_attractDesc, 0), m_state(0), m_text(0)
 {
 	m_demoIndex = (int) gpTimer()->GetTimeInMilliSeconds() % 5;
 }

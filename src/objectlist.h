@@ -29,16 +29,12 @@ public:
 	unsigned int m_bits[8]; // 0x00
 };
 
-// Object description passed to constructors.
-struct sObjectDesc {
-	cObjectControl m_flags;     // 0x00 PS2 State (the sInitCObject head)
-	String24 m_name;             // 0x04
-	String24 m_parentName;       // 0x1c
+// Object description read from the level files: the PS2 sInitCObject head (flags and names, 0x34 bytes, objflags.h)
+// then the placement. PS2 cObject takes the head as sInitCObject* (op128, D0 of initdesc_hierarchy_1215).
+struct sObjectDesc : public sInitCObject {
 	sPlacementDesc m_placement; // 0x34
 	char m_unk0x5c[4];          // 0x5c
 };
-
-// The head of an object description (flags and names, 0x34 bytes) is PS2 sInitCObject (objflags.h).
 
 // PS2 cOcclusionLink (Terrain Oclusion.cpp, cObject::OcclusionData): where an object sits in the occlusion map,
 // filled by cOcclusionDeterminer::GetOcclusionLink. Its inline constructor (cObject's init list) is what gives the
@@ -60,7 +56,7 @@ public:
 	float GetRadius() const { return m_radius; } // op63: was a file-local copy in objectrender.cpp. UNSURE-NAME
 	cObjectControl& GetControl() { return m_flags; } // UNSURE-NAME: the flags word is reached through one inline site (R0, 0x48bf10 / 0x487e20)
 	static cObject* GetcObject(const String24& p_name, int p_unused, cLayerMask* p_mask); // 0x4a37f0 (PS2 cObject::GetcObject)
-	cObject(cTypeId p_type, sObjectDesc* p_desc, cAtomPhysics* p_unk0x54);
+	cObject(cTypeId p_type, sInitCObject* p_desc, cAtomPhysics* p_unk0x54); // PS2 (eObjType, sInitCObject*, cAtomPhysics*)
 	virtual ~cObject();
 	virtual void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot); // vtable+0x04
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
@@ -120,7 +116,7 @@ public:
 	String24 m_name;            // 0x10
 	String24 m_parentName;      // 0x28
 	cObject* m_parent;         // 0x40
-	sObjectDesc* m_desc;       // 0x44
+	sInitCObject* m_desc;      // 0x44 PS2 pInitData
 	cRenderObject* m_pRenderObject;       // 0x48
 	cOcclusionLink m_occlusion; // 0x4c PS2 OcclusionData
 	float m_radius;           // 0x50

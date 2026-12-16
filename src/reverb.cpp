@@ -248,7 +248,7 @@ int cReverbArea::IsCrossed(const Vector* p_start, const Vector* p_dir, const Vec
 }
 
 // FUNCTION: LEGORACERS2 0x43d720
-cReverbAreaManager::cReverbAreaManager(sInitCObject* p_desc) : cObject(tGeneralP4, (sObjectDesc*) p_desc, 0)
+cReverbAreaManager::cReverbAreaManager(sInitCObject* p_desc) : cObject(tGeneralP4, p_desc, 0)
 {
 	Reset();
 }

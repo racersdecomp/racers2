@@ -27,7 +27,7 @@ sSoundDescInline FF_SOUND_INIT = sSoundDescInline("FFSND", g_unk0x548620, "nonam
 cTriggerManager* cTriggerManager::m_pInstance;
 
 // FUNCTION: LEGORACERS2 0x47e2f0
-cTriggerManager::cTriggerManager() : cObject(tGeneral, (sObjectDesc*) &g_triggerManagerInit, 0), m_active(0), m_time(0), m_phase(0)
+cTriggerManager::cTriggerManager() : cObject(tGeneral, &g_triggerManagerInit, 0), m_active(0), m_time(0), m_phase(0)
 {
 }
 

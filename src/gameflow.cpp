@@ -178,7 +178,7 @@ int pNVRResource;
 
 // FUNCTION: LEGORACERS2 0x426f20
 cSecondaryManager::cSecondaryManager(sInitSecondaryManager* p_desc)
-	: cObject(tGeneral, (sObjectDesc*) p_desc, 0), m_secState(tSSSleep), m_loadSaveState(tSecLSInactive), m_bootState(tSecBSInactive), m_frontEndStarted(0), m_pUniqueBlocksManager(0),
+	: cObject(tGeneral, p_desc, 0), m_secState(tSSSleep), m_loadSaveState(tSecLSInactive), m_bootState(tSecBSInactive), m_frontEndStarted(0), m_pUniqueBlocksManager(0),
 	  m_pControls(0), m_pMouseControl(0), m_miniFigKey(-1), m_ambLightKey(-1), m_pMiniFig(0), m_pAmbLight(0),
 	  m_pCheatDetector(0), m_loadSaveAborted(0), m_memoryCardSlot(1), m_formatAskCounter(0), m_interrogateCounter(0), m_newFileCreated(0),
 	  m_memCard1NotPresent(0), m_numAvailableScreenReses(0), m_cdCheckActive(0), m_keyboardLayoutLanguage(tLanguageEnglish), m_pLanguageStringsBuffer(0)

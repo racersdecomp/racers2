@@ -24,7 +24,13 @@ class cSoundVoice;
 enum eHUDMode { HUDModeRace = 0, HUDModeBonusGame = 1, HUDModeNeitherRaceNorBonusGame = 2 };
 
 class cGreenHudArrowThing;
-struct sInitHUDManager;
+// The "HUD Manager" (0x3f4 bytes, ctor 0x432e40), built from a description with one more field. PS2 name; the head
+// is the base, as in PS2 sInitAmbientLight (op128: moved here from gamemgr.h so cHUDManager's ctor sees the base).
+struct sInitHUDManager : public sInitCObject {
+	sInitHUDManager(const sInitCObject& p_head, int p_mode) : sInitCObject(p_head), m_mode(p_mode) {}
+
+	int m_mode;               // 0x34
+};
 class cHUDManager;
 
 // HUD element layout read from "HUD Positions<split><language>.txt". Embedded in cHUDManager at 0x64.

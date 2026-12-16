@@ -47,19 +47,13 @@ struct sAISupervisorDesc {
 };
 
 // Description of a cKillSphere (the common head, then the sphere at 0x34).
-struct sKillSphereDesc {
-	cObjectControl m_flags; // 0x00
-	String24 m_name;       // 0x04
-	String24 m_parentName; // 0x1c
+struct sKillSphereDesc : public sInitCObject { // 0x00 head (flags, names) = PS2 sInitCObject
 	Vector m_pos;          // 0x34
 	float m_radius;       // 0x40
 };
 
 // Description of a cKillBox.
-struct sKillBoxDesc {
-	cObjectControl m_flags; // 0x00
-	String24 m_name;       // 0x04
-	String24 m_parentName; // 0x1c
+struct sKillBoxDesc : public sInitCObject { // 0x00 head (flags, names) = PS2 sInitCObject
 	Vector m_pos;          // 0x34
 	Vector m_size;         // 0x40 full extents
 };
@@ -70,7 +64,7 @@ struct sKillBoxDesc {
 class cKillSphere : public cObject {
 public:
 	cKillSphere(sKillSphereDesc* p_desc)
-		: cObject(tGeneral, (sObjectDesc*) p_desc, 0)
+		: cObject(tGeneral, p_desc, 0)
 	{
 		m_pos = p_desc->m_pos;
 		float r = p_desc->m_radius;
@@ -98,7 +92,7 @@ public:
 class cKillBox : public cObject {
 public:
 	cKillBox(sKillBoxDesc* p_desc)
-		: cObject(tGeneral, (sObjectDesc*) p_desc, 0), m_verts(0)
+		: cObject(tGeneral, p_desc, 0), m_verts(0)
 	{
 		m_pos = p_desc->m_pos;
 		m_size = p_desc->m_size;

@@ -21,7 +21,7 @@ class cPauseModeController;
 // VTABLE: LEGORACERS2 0x5360d0
 class cPauseMode : public cObject {
 public:
-	cPauseMode(const sInitCObject& p_desc);
+	cPauseMode(sInitCObject& p_desc);
 
 	void RegisterPMController(cPauseModeController* p_listener); // set the listener
 	void UnregisterPMController(cPauseModeController* p_listener); // clear the listener (argument unused)

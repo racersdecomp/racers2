@@ -147,14 +147,13 @@ struct sInitWheel {
 // Description of the car's brick sub-object (cCarBrickManager, legobrick.cpp), 0x3c bytes. The original passes a
 // header it does not use (two name temporaries are built and dropped, 0x440e39) and builds its own.
 // SIZE 0x3c
-struct sInitCarBrickManager {
+struct sInitCarBrickManager : public sInitCObject { // 0x00 head as base (PS2 sInitX pattern, op128)
 	sInitCarBrickManager(const sInitCObject& p_unused, int p_layout, cLegoCar* p_car)
-		: m_head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_layout(p_layout),
+		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_layout(p_layout),
 		  m_car(p_car)
 	{
 	}
 
-	sInitCObject m_head; // 0x00
 	int m_layout;           // 0x34
 	cLegoCar* m_car;        // 0x38
 };

@@ -52,7 +52,7 @@ public:
 	{
 		if (m_handle == -1) {
 			sFlareDesc flare;
-			sObjectDesc* desc = m_desc;
+			sObjectDesc* desc = (sObjectDesc*) m_desc;
 			sFlareParams* params = (sFlareParams*) &desc->m_placement.m_rot;
 			flare.m_pos = desc->m_placement.m_pos;
 			flare.m_size = params->m_size;
@@ -104,7 +104,7 @@ public:
 	void InitialiseObject()
 	{
 		if (m_handles[0] == -1) {
-			sObjectDesc* desc = m_desc;
+			sObjectDesc* desc = (sObjectDesc*) m_desc;
 			sFlareCircleParams* params = (sFlareCircleParams*) &desc->m_placement.m_rot;
 			sFlareDesc flare;
 			flare.m_size = params->m_size;

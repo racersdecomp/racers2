@@ -20,7 +20,7 @@ cObjectFactory* g_unk0x54af24 = &g_layerManagerFactory;
 cRegisterLayerManager g_layerManagerFactory;
 
 // FUNCTION: LEGORACERS2 0x4e6540
-cLayerManager::cLayerManager(sInitLayerManager* p_desc) : cObject(tGeneral, (sObjectDesc*) p_desc, 0)
+cLayerManager::cLayerManager(sInitLayerManager* p_desc) : cObject(tGeneral, p_desc, 0)
 {
 	sInitLayerManager* desc = p_desc;
 	for (int i = 0; i < 10; i++) {
