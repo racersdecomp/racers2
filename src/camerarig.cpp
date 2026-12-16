@@ -80,7 +80,7 @@ void cScriptActor::Initialise()
 	camera->GetControl().SetUpdateSleep(1);
 
 	if (m_mode) {
-		m_owner = (cSkeleton*) cActorFactory::Instance()->NewActor(m_mode);
+		m_owner = cActorFactory::Instance()->NewActor(m_mode);
 	}
 
 	if (m_faceTexturesRequired) {

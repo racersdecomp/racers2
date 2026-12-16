@@ -6,7 +6,8 @@
 
 // Unit 0x47b4f0 - 0x47bf90: a reference-counted cache of six shared objects (four animated
 // characters, "sparky", "rigel", "rocket racer" and "sam sanister", and two static ones built from
-// static descriptions). All names below are guesses.
+// static descriptions). Class and method names are PS2 ("Actor Factory.cpp"); member names are UNSURE-NAME
+// (after the New* method that fills each slot).
 
 // Object lookup table at 0x554494: cBodypartManager (minifigfactory.h).
 
@@ -22,6 +23,16 @@ typedef cLegoMiniFig cCharacter;
 // Second object kind, 0x2a4 bytes (constructor 0x4c1ee0): cSkeleton (skeleton.h).
 typedef cSkeleton cStaticChar;
 
+// UNSURE-NAME: character ids of NewActor / DeleteActor (cScriptActor::m_mode), named after the PS2 New* methods.
+enum eActorType {
+	tActorSparky = 1,
+	tActorBossMech = 2,
+	tActorAlienQueen = 3,
+	tActorRocketRacer = 4,
+	tActorBerg = 5,
+	tActorSanister = 6,
+};
+
 // The cache. Slot n holds the object (+0) and its reference count (+4). Static instance inside
 // Instance.
 // SIZE 0x30
@@ -32,27 +43,27 @@ public:
 
 	static cActorFactory* Instance(); // GetMemorySys
 
-	void* NewActor(int p_which); // acquire
+	cSkeleton* NewActor(int p_which); // acquire
 	void DeleteActor(int p_which);  // release
-	int NewSparky();              // slot 1: sparky
+	cSkeleton* NewSparky();              // slot 1: sparky
 	cStaticChar* NewBossMech();     // slot 2
-	int NewAlienQueen();              // slot 3: rigel
-	int NewRocketRacer();              // slot 4: rocket racer
+	cSkeleton* NewAlienQueen();              // slot 3: rigel
+	cSkeleton* NewRocketRacer();              // slot 4: rocket racer
 	cStaticChar* NewBerg();     // slot 5
-	int NewSanister();              // slot 6: sam sanister
+	cSkeleton* NewSanister();              // slot 6: sam sanister
 
-	cCharacter* m_obj1; // 0x00
-	int m_count1;      // 0x04
-	cStaticChar* m_obj2; // 0x08
-	int m_count2;      // 0x0c
-	cCharacter* m_obj3; // 0x10
-	int m_count3;      // 0x14
-	cCharacter* m_obj4; // 0x18
-	int m_count4;      // 0x1c
-	cStaticChar* m_obj5; // 0x20
-	int m_count5;      // 0x24
-	cCharacter* m_obj6; // 0x28
-	int m_count6;      // 0x2c
+	cCharacter* m_sparky; // 0x00
+	int m_sparkyCount;      // 0x04
+	cStaticChar* m_bossMech; // 0x08
+	int m_bossMechCount;      // 0x0c
+	cCharacter* m_alienQueen; // 0x10
+	int m_alienQueenCount;      // 0x14
+	cCharacter* m_rocketRacer; // 0x18
+	int m_rocketRacerCount;      // 0x1c
+	cStaticChar* m_berg; // 0x20
+	int m_bergCount;      // 0x24
+	cCharacter* m_sanister; // 0x28
+	int m_sanisterCount;      // 0x2c
 };
 
 #endif // SHAREDCHARS_H
