@@ -54,24 +54,11 @@ public:
 	}
 };
 
+class cCheckPoint;
 class cStartLightsManager;
 
 // A sound voice (soundmanager.h).
 typedef cSoundVoice cStartLightsVoice;
-
-// The car the lights are for: a cObject whose +0x54 part is the body and whose +0x168 is its position.
-class cStartLightsCar : public cObject {
-public:
-	char m_unk0x58[0x168 - 0x58]; // 0x58
-	Vector m_unk0x168;             // 0x168
-};
-
-// The race manager's cars (0x554474 +0x64): the one the camera follows is m_cars[m_index].
-struct sStartLightsCars {
-	char m_unk0x00[0x68];        // 0x00
-	cStartLightsCar* m_cars[51]; // 0x68
-	int m_index;                 // 0x134
-};
 
 // The six particle nodes that make up the lights of a cStartLightsManager; embedded at 0x5c in it and
 // built inline by its constructor. The name is a guess.
@@ -92,7 +79,7 @@ public:
 	virtual void RenderDirectly(void* p_unused); // 0x0c: draw the nodes
 	virtual void Shutdown(); // 0x10: give the nodes back
 
-	void SetupLights();         // not virtual: place the six lights around the car
+	void SetupLights();         // not virtual: place the six lights above the start checkpoint gate
 
 	cParticle* m_nodes[6]; // 0x04
 	int m_count;                  // 0x1c
@@ -104,6 +91,25 @@ public:
 
 // The light source the start lights create (0xb0 bytes, vtable 0x52f914) is a cPointLight (light.h).
 typedef cPointLight cStartLightSource;
+
+// UNSURE-NAME: stages of the countdown (cStartLightsManager::m_state), named after the lights and sounds of each.
+enum eStartLightsState {
+	tStartLightsStateIdle = -1,
+	tStartLightsStateReady = 0,
+	tStartLightsStateLight1 = 1,
+	tStartLightsStateLight2 = 2,
+	tStartLightsStateLight3 = 3,
+	tStartLightsStateGo = 4,
+	tStartLightsStateGoFade = 5,
+	tStartLightsStateFinished = 6
+};
+
+// The PS2 build's name for the argument of SetLightColour; the enumerator names are UNSURE-NAME.
+enum eStartLightsColour {
+	tStartLightsColourOff = 0,
+	tStartLightsColourRed = 1,
+	tStartLightsColourGreen = 2
+};
 
 // The countdown lights of the race start.
 // SIZE 0xb8
@@ -121,16 +127,16 @@ public:
 	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void FUN_00410040();
-	void FUN_00410090(int p_which, int p_unused);
+	void SetLightColour(int p_which, eStartLightsColour p_colour); // 0x410090
 	float CalcCurrPossStartLinePower();
 	void RemoveStartSounds();
 	void Begin(int p_a);
 	void LoadStartSounds();          // creates the two sounds ("321" and "Go")
 
-	cStartLightsCar* m_unk0x58;     // 0x58 the car
+	cCheckPoint* m_startCheckPoint; // 0x58 the lights hang over its gate
 	cStartLights m_lights;        // 0x5c
 	cMaterial* m_unk0x8c[3];     // 0x8c the materials "LIGHT1" - "LIGHT3"
-	int m_unk0x98;                  // 0x98 state, -1 = none
+	int m_state;                    // 0x98 eStartLightsState
 	float m_unk0x9c;                // 0x9c
 	cStartLightsVoice* m_unk0xa0;   // 0xa0
 	cStartLightsVoice* m_unk0xa4;   // 0xa4
@@ -180,7 +186,7 @@ public:
 
 	void InitialiseObject();           // 0x4103c0
 	int UpdateObject(float p_time);  // VTable0x18: 0x4104a0
-	int GetStartOfRaceScript();            // starts the "/script" cutscene (ignores this)
+	cEventList* GetStartOfRaceScript();          // starts the "/script" cutscene (ignores this)
 	void ShutDownObject();           // 0x410470
 	// FUNCTION: LEGORACERS2 0x410380
 	virtual int GetObjectSize() { return sizeof(*this); }
@@ -191,7 +197,7 @@ public:
 	eStartOfRaceState m_state;           // 0x58
 	float m_time;          // 0x5c
 	cStartLightsManager* m_lights; // 0x60
-	void* m_unk0x64;        // 0x64 script started by GetStartOfRaceScript
+	cEventList* m_unk0x64;  // 0x64 script started by GetStartOfRaceScript
 };
 
 #endif // STARTLIGHTS_H

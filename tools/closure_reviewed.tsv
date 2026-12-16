@@ -79,3 +79,5 @@ aicontroller.cpp	enum	^\s*case [56]:	m_state 5/6 are only read (never assigned h
 aicontroller.cpp	desc	n/a	ctor passes sObjectDesc to cObject and reads no class fields	son145
 obb.cpp	enum	*19	switch labels on the box/sphere outside-axis bit mask and on the SAT axis index 0..14, not states (card item 3)	son148
 obb.cpp	desc	n/a	geometry class, no init/desc struct (card item 6)	son148
+startlights.cpp	enum	*2	m_trackID == 5 (two sites): track number, no PS2 track enum (card item 3)	son146
+startlights.cpp	desc	open	note only: local sSlLightDesc duplicates light.h sLightDesc and is cast to sObjectDesc*	son146

@@ -37,3 +37,4 @@
 0x4892a0:0x575a30 cWeaponPickup::InitialiseObject static spacing after PS2 static names (sco19)
 0x4e2850:0x67ca78  .bss placement only (sco31): original s_0067ca68[1] ends where s_opaqueStage0States starts; ours has guard $S43 and the placeholder s_unused2 between them. Present below 100 too (pad 0), surfaced when the header pad took the row to 100; no name-fit added
 0x4708c0:0x571c98 cEffectDustPuffs::UpdateParticle: two separate unit statics +0x8 apart (orig) vs +0xc (ours) after model.h +1 declaration (op90 FUN_inline_AllocGroups) moved VC6 static order; no runtime effect; header-count class, repair in R9 (repair_ledger)
+0x40f7e0:0x55e420 LoadStartSounds guard $S placement (D35): including checkpoint.h for the real cCheckPoint/cCheckPointSupervisor declares the class static VisualisationOn, which moves the guard from $S91 to $S92 and its .bss slot; no runtime effect; header-count class, restore at the header batch re-solve (repair_ledger, son146)
