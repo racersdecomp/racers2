@@ -19,20 +19,6 @@
 // 0x4d0bd0/0x4d0be0 (g_splineBasis), 0x4d0c00/0x4d0c10 (g_splineIdentity), 0x4d0c60/0x4d0c70 (the
 // model name). The unit ends at 0x4d2c90 with the occlusion unit's 2 pi pair.
 
-// 4 equal bytes copied as one dword.
-struct sSplineColour {
-	sSplineColour(unsigned char p_v)
-	{
-		m_c[0] = p_v;
-		m_c[1] = p_v;
-		m_c[2] = p_v;
-		m_c[3] = p_v;
-	}
-
-	unsigned char m_c[4];
-};
-
-
 // The spline points as the constructor allocates them: new[] of an inline default constructor (the orig's
 // null test + `xor eax, eax` arm and the `i <= count - 1` loop are the vector-new expansion).
 struct sSplinePointNew : public sSplinePoint {
@@ -379,9 +365,9 @@ void FUN_004d18c0(short* p_material, short* p_texture)
 {
 	sMaterialParams desc;
 	desc.m_emissive = 1.0f;
-	*(unsigned int*) &desc.m_diffuse = *(unsigned int*) &sSplineColour(0x2e);
-	*(unsigned int*) &desc.m_ambient = *(unsigned int*) &sSplineColour(0xff);
-	*(unsigned int*) &desc.m_specular = *(unsigned int*) &sSplineColour(0xff);
+	desc.m_diffuse = cRGBA(0x2e, 0x2e, 0x2e, 0x2e);
+	desc.m_ambient = cRGBA(0xff, 0xff, 0xff, 0xff);
+	desc.m_specular = cRGBA(0xff, 0xff, 0xff, 0xff);
 	desc.m_power = 0.2f;
 	desc.m_opacity = 0.0f;
 	desc.m_blend = tNotTransparent;

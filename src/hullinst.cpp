@@ -70,7 +70,7 @@ int scTerrain::RayIntersect(const Vector& p_start, const Vector& p_dir, cCollisi
 {
 	Vector end = p_start;
 	float hitFraction = 1.0f;
-	float length = p_info.m_unk0x24;
+	float length = p_info.m_depth;
 	end.m_x = length * p_dir.m_x + end.m_x;
 	end.m_y = length * p_dir.m_y + end.m_y;
 	end.m_z = length * p_dir.m_z + end.m_z;
@@ -80,8 +80,8 @@ int scTerrain::RayIntersect(const Vector& p_start, const Vector& p_dir, cCollisi
 		return 0;
 	}
 
-	p_info.m_unk0x00 = out1;
-	p_info.m_unk0x0c = out2;
-	p_info.m_unk0x24 = hitFraction * p_info.m_unk0x24;
+	p_info.m_pointA = out1;
+	p_info.m_normal = out2;
+	p_info.m_depth = hitFraction * p_info.m_depth;
 	return 1;
 }

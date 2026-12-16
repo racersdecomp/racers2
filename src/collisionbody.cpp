@@ -184,10 +184,10 @@ int cCollisionObject::RayIntersect(const Vector& p_start, const Vector& p_dir, c
 		result = 0;
 	}
 	else {
-		m_placement.FUN_inline_Transform(p_out.m_unk0x00);
-		p_out.m_unk0x0c *= m_placement.m_rot;
-		p_out.m_shapeA = m_owner;
-		p_out.m_shapeB = m_owner;
+		m_placement.FUN_inline_Transform(p_out.m_pointA);
+		p_out.m_normal *= m_placement.m_rot;
+		p_out.m_objects[0] = m_owner;
+		p_out.m_objects[1] = m_owner;
 		result = 1;
 	}
 	return result;

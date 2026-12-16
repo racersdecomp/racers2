@@ -11,13 +11,7 @@
 class cCollisionObject; // collision body (collisionbody.h)
 class scInfoList; // collisionworld.h
 
-// What a collision body's m_owner (0x34) points at; the queries collect these. Provisional view of
-// cAtomPhysics (whose m_unk0x08 is the body).
-struct sCollisionShape {
-	char m_unk0x00[0x04];          // 0x00
-	class cObject* m_owner;        // 0x04
-	cCollisionObject* m_unk0x08;       // 0x08
-};
+class cAtomPhysics; // atomphysics.h: what a collision body's m_owner (0x34) points at; the mobile queries collect these
 
 // Entry kept in the collision lists (the data of their nodes): a body's link into the collision
 // world (cCollisionObject::m_unk0x3c), or a query volume (0x4fb4d0 - 0x4fb7d0).
@@ -208,7 +202,7 @@ public:
 	float GetMax(scNodePtr* p_node);                     // 0x507c90
 	void FUN_00507ef0(scList32* p_pairs);                // collect overlapping pairs
 	void Update(scNodePtr* p_node);                      // 0x508010
-	int Query(scPartitionerInfo* p_box, sCollisionShape** p_out, int p_max); // 0x508290
+	int Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max); // 0x508290
 	scNodePtr* Add(scPartitionerInfo* p_entry);            // 0x508330
 	int CanCollide(scNodePtr*, scNodePtr*); // PS2 (no PC body; return type assumed)
 	int GetInfoTag(scNodePtr*); // PS2 (no PC body; return type assumed)
@@ -229,7 +223,7 @@ public:
 	float GetMax(scNodePtr* p_node);                     // 0x507cf0
 	void FUN_00507f80(scList32* p_pairs);                // collect overlapping pairs
 	void Update(scNodePtr* p_node);                      // 0x508100
-	int Query(scPartitionerInfo* p_box, sCollisionShape** p_out, int p_max); // 0x5081f0
+	int Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max); // 0x5081f0
 	scNodePtr* Add(scPartitionerInfo* p_entry);            // 0x5083e0
 	int CanCollide(scNodePtr*, scNodePtr*); // PS2 (no PC body; return type assumed)
 	int GetInfoTag(scNodePtr*); // PS2 (no PC body; return type assumed)
@@ -246,7 +240,7 @@ class scPartitionerMobile {
 public:
 	scPartitionerMobile(int p_capacity, scNodeBuffer* p_pool, scInfoList* p_list); // 0x507d10
 	void Update();                                                          // 0x507d60
-	int GetMobilesInArea(scPartitionerInfo* p_box, sCollisionShape** p_buf); // 0x507e10
+	int GetMobilesInArea(scPartitionerInfo* p_box, cAtomPhysics** p_buf); // 0x507e10
 	int RayIntersect(scPartitionerInfo* p_box, const Vector& p_a, const Vector& p_b, cCollisionInfo& p_c); // segment query
 	~scPartitionerMobile(); // PS2, unreferenced (no PC code)
 
@@ -258,13 +252,13 @@ public:
 	scInfoList* m_list;  // 0x6c
 };
 
-int FUN_00507d90(sCollisionShape* p_value, sCollisionShape** p_begin, sCollisionShape** p_end);
+int FUN_00507d90(cAtomPhysics* p_value, cAtomPhysics** p_begin, cAtomPhysics** p_end);
 int FUN_00507dc0(
-	sCollisionShape** p_out,
-	sCollisionShape** p_begin,
-	sCollisionShape** p_end,
-	sCollisionShape** p_setBegin,
-	sCollisionShape** p_setEnd
+	cAtomPhysics** p_out,
+	cAtomPhysics** p_begin,
+	cAtomPhysics** p_end,
+	cAtomPhysics** p_setBegin,
+	cAtomPhysics** p_setEnd
 );
 
 #endif // SCLIST32_H

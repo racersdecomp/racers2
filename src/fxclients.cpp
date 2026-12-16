@@ -262,8 +262,8 @@ void cExplosionHotFragments::Initiate(const Vector& p_pos, float p_a, float p_b,
 	m_duration = p_b;
 	m_color = p_colour;
 	m_color.m_alpha = 0xff;
-	*(int*) &m_time = 0;
-	*(int*) &m_phase = 0;
+	m_time = 0.0f;
+	m_phase = 0.0f;
 	m_phaseStep = (g_pi * 4.0f) * cAtomPhysics::PhysicsDeltaTime;
 	int detail = gpRenderer->m_detailLevel;
 	if (detail < 8) {
@@ -356,7 +356,7 @@ void cExplosionBlastRing::Render()
 	float angleStep = (g_pi + g_pi) * 0.041666668f;
 	float total = m_unk0xa9c + m_unk0xa94;
 	Vector* vertex = points;
-	int tex = ((int*) m_unk0xab8)[m_unk0xaac >> 16];
+	int tex = m_unk0xab8[m_unk0xaac >> 16];
 	float half = m_unk0xa98 * 0.5f;
 	if (m_unk0xac4 != 0) {
 		FX_TRAIL_POS = *m_unk0xac4;
@@ -387,10 +387,8 @@ void cExplosionBlastRing::Render()
 		fade = 1.0f - (m_unk0xa94 - half) / half;
 	}
 
-	unsigned char col1[4];
-	unsigned char col2[4];
-	*(unsigned int*) col1 = m_unk0xabc;
-	*(unsigned int*) col2 = m_unk0xac0;
+	cBGRA col1(m_unk0xabc);
+	cBGRA col2(m_unk0xac0);
 	unsigned int scale8 = FloatToInt(fade * 255.0f);
 	if ((scale8 & 0x80000000) != 0) {
 		scale8 = 0;
@@ -399,10 +397,10 @@ void cExplosionBlastRing::Render()
 		scale8 = 0xff;
 	}
 
-	col1[2] = (unsigned char) (col1[2] * scale8 >> 8);
-	col1[1] = (unsigned char) (col1[1] * scale8 >> 8);
-	col1[0] = (unsigned char) (col1[0] * scale8 >> 8);
-	col1[3] = (unsigned char) (col1[3] * scale8 >> 8);
+	col1.m_red = (unsigned char) (col1.m_red * scale8 >> 8);
+	col1.m_green = (unsigned char) (col1.m_green * scale8 >> 8);
+	col1.m_blue = (unsigned char) (col1.m_blue * scale8 >> 8);
+	col1.m_alpha = (unsigned char) (col1.m_alpha * scale8 >> 8);
 	scale8 = FloatToInt(fade * 255.0f);
 	if ((scale8 & 0x80000000) != 0) {
 		scale8 = 0;
@@ -411,10 +409,10 @@ void cExplosionBlastRing::Render()
 		scale8 = 0xff;
 	}
 
-	col2[2] = (unsigned char) (col2[2] * scale8 >> 8);
-	col2[1] = (unsigned char) (col2[1] * scale8 >> 8);
-	col2[0] = (unsigned char) (col2[0] * scale8 >> 8);
-	col2[3] = (unsigned char) (col2[3] * scale8 >> 8);
+	col2.m_red = (unsigned char) (col2.m_red * scale8 >> 8);
+	col2.m_green = (unsigned char) (col2.m_green * scale8 >> 8);
+	col2.m_blue = (unsigned char) (col2.m_blue * scale8 >> 8);
+	col2.m_alpha = (unsigned char) (col2.m_alpha * scale8 >> 8);
 	sFxTrailQuad* quad = m_quads;
 	Vector* pair = points;
 	for (int i = 24; i != 0; i--, pair += 2, quad++) {
@@ -424,7 +422,7 @@ void cExplosionBlastRing::Render()
 		quad->m_v[3].m_pos = pair[2];
 		quad->m_tex = tex;
 		for (unsigned int j = 0; (int) j < 4; j++) {
-			quad->m_v[j].m_colour = *(unsigned int*) ((j & 2) ? col1 : col2);
+			quad->m_v[j].m_colour = (j & 2) ? col1 : col2;
 		}
 
 		int key = gpRenderer->GetZOrder(&quad->m_v[0].m_pos);
@@ -465,7 +463,7 @@ void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, fl
 
 	m_unk0xab0 = step;
 	m_unk0xab4 = p_f << 16;
-	m_unk0xab8 = (int) p_g;
+	m_unk0xab8 = p_g;
 	if (*(unsigned int*) &p_col1 == FxZeroColor() && *(unsigned int*) &p_col2 == FxZeroColor()) {
 		cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 		int n = FloatToInt((rf->FUN_inline_Next() - 1.0f) * 4.0f);
@@ -566,7 +564,7 @@ int cExplosionSmokingDebris::Update()
 
 	b = m_unk0x1c4 - 60.0f;
 	if (a > b) {
-		*(float*) &m_host->m_unk0x184 = (a - b) * 0.016666668f;
+		m_host->m_unk0x184 = (a - b) * 0.016666668f;
 	}
 
 	cParticle** np = m_nodes;
@@ -701,17 +699,17 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 	m_unk0x1e0 = (p_c << 16) - 1;
 	m_unk0x1e4 = p_tex;
 	m_unk0x1c0 = 0.0f;
-	*(int*) &m_unk0x1c8 = 0;
-	*(int*) &m_unk0x1d0 = 0;
+	m_unk0x1c8 = 0.0f;
+	m_unk0x1d0 = 0.0f;
 	if (rate != 0) {
 		m_unk0x1cc = 50.0f;
-		*(unsigned int*) &m_unk0x1d4 = 0xffffffff;
+		m_unk0x1d4 = cBGRA(0xffffffff);
 		m_unk0x1c4 = (float) (int) cAtomPhysics::PhysicsFPS * 20.0f;
 		m_sound->StartSound();
 	}
 	else {
 		m_unk0x1cc = 10.0f;
-		*(unsigned int*) &m_unk0x1d4 = 0xffff8000;
+		m_unk0x1d4 = cBGRA(0xffff8000);
 		m_unk0x1c4 = (float) (int) cAtomPhysics::PhysicsFPS * 10.0f;
 	}
 
@@ -858,14 +856,14 @@ void cBoulderObject::Render()
 {
 	if (IsVisible() == 1) {
 		cRenderObject* inst = m_pRenderObject;
-		float opacity = *(float*) &m_unk0x184;
+		float opacity = m_unk0x184;
 		inst->m_fade = opacity;
 		cRenderObject* view = m_pRenderObject;
 		float distance = view->m_dist;
 		float radius = view->m_pModel->m_radius;
 		view->m_projectedRadius = gpRenderer->GetProjectedSize(radius, distance);
 		m_pRenderObject->m_lights.m_lightMask = -1;
-		if (*(float*) &m_unk0x184 == 0.0f) {
+		if (m_unk0x184 == 0.0f) {
 			RenderDirectly(0);
 		} else {
 			int key = gpRenderer->GetZOrder(FUN_inline_GetPos());

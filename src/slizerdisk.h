@@ -11,7 +11,7 @@ struct cCollisionInfo;
 class cPhysicsCollInfo;
 
 // gTheGameManager.m_pEffectsManager (flare.h) is the cEffectsManager; its m_unk0x64 (cExplosionManager) spawns the effects.
-// cCollisionInfo: collisiongrid.h (m_shapeA/m_shapeB->m_owner = the two objects); Vector: camera.h.
+// cCollisionInfo: collisiongrid.h (m_objects[0] / [1]->m_owner = the two objects); Vector: camera.h.
 
 // Two vectors (0x18 bytes); arrays of them are built by the vector constructor iterator, the
 // default constructor being the empty out-of-line 0x409190.

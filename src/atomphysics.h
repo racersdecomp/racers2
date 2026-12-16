@@ -89,7 +89,7 @@ public:
 	virtual void SetPos(const Vector& p_pos);         // 0x20: 0x4a63b0
 	virtual void SetRot(const Quaternion& p_rot);         // 0x24: 0x4a63f0
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int GetpParentPhysics() { return 0; }           // 0x28: 0x403910 (cMobilePhysics: the parent body)
+	virtual cAtomPhysics* GetpParentPhysics() { return 0; }           // 0x28: 0x403910 (cMobilePhysics: the parent body)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int UpdatePhysics() { return 0; }           // 0x2c: 0x403910 (same name as cObject's slot 8)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED

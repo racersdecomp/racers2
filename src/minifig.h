@@ -56,7 +56,7 @@ struct sMiniFigColour {
 // minifig units too: an inline (pick-any) COMDAT kept from legobrick, the first object that emits it).
 class cUnk0x4403a0 {
 public:
-	// FUNCTION: LEGORACERS2 0x4403a0
+	// FUNCTION: LEGORACERS2 0x4403a0 FOLDED
 	float FUN_004403a0()
 	{
 		Vector* v = (Vector*) this;

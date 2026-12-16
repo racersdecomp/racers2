@@ -191,9 +191,9 @@ void cBonusPickup::Render()
 // FUNCTION: LEGORACERS2 0x496160
 int cBonusPickup::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
-	cObject* other = p_contact->m_shapeA->m_owner;
+	cObject* other = p_contact->m_objects[0]->m_owner;
 	if (this == other) {
-		other = p_contact->m_shapeB->m_owner;
+		other = p_contact->m_objects[1]->m_owner;
 	}
 
 	if (other->m_pPhysicsObject->IsMobile(0)) {

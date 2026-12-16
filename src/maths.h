@@ -167,6 +167,7 @@ public:
 	// PS2 Vector::GetLength() const (inline). Through the CRT's inline float sqrtf and GetLengthSquared: the
 	// by-value float parameter is what keeps y and z on the FPU as copies popped after the fsqrt (rule X18;
 	// the old double-parameter length twins stood in for it). The term grouping is still the caller's.
+	// FUNCTION: LEGORACERS2 0x4403a0 FOLDED
 	float GetLength() const { return sqrtf(GetLengthSquared()); }
 	// this = a x b, returning *this (op65: its out-of-line copy is 0x4d5be0, emitted in occlusion.cpp after
 	// IsPolygonBackFacing and called by contactresponse / hulltriangle: `mov eax, ecx`, x and y computed first,

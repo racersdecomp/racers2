@@ -420,10 +420,10 @@ void cWeaponIcespikes::ShatterSpike()
 // FUNCTION: LEGORACERS2 0x486a20
 int cWeaponIcespikes::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
-	cObject* other = p_contact->m_shapeA->m_owner;
+	cObject* other = p_contact->m_objects[0]->m_owner;
 
 	if (this == other) {
-		other = p_contact->m_shapeB->m_owner;
+		other = p_contact->m_objects[1]->m_owner;
 	}
 
 	if (!other->m_pPhysicsObject->IsMobile(0)) {

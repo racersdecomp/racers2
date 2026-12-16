@@ -7,7 +7,7 @@
 // thunk) / 0x4cdd60: the compiler-generated maths.h 2 pi initialiser (not annotated).
 
 // FUNCTION: LEGORACERS2 0x4cdd70
-void cMaterialPoint::InitialiseWR(sUnk0x4cdd70Attach* p_attach, int p_static)
+void cMaterialPoint::InitialiseWR(sInitMaterialPoint* p_attach, int p_static)
 {
 	if (!p_attach) {
 		m_body = 0;
@@ -16,7 +16,7 @@ void cMaterialPoint::InitialiseWR(sUnk0x4cdd70Attach* p_attach, int p_static)
 		return;
 	}
 
-	m_body = p_attach->m_body;
+	m_body = (cMobilePhysics*) p_attach->m_body;
 	m_local = p_attach->m_point;
 	if (p_static) {
 		m_static = 1;
@@ -27,7 +27,7 @@ void cMaterialPoint::InitialiseWR(sUnk0x4cdd70Attach* p_attach, int p_static)
 }
 
 // FUNCTION: LEGORACERS2 0x4cde00
-void cMaterialPoint::Initialise(sUnk0x4cdd70Attach* p_attach)
+void cMaterialPoint::Initialise(sInitMaterialPoint* p_attach)
 {
 	if (p_attach) {
 		InitialiseWR(p_attach, 0);
@@ -71,9 +71,9 @@ void cMaterialPoint::GetWorldVel(Vector& p_out)
 	}
 
 	Vector offset = m_unk0x1c;
-	cUnk0x54RigidView* body = m_body;
-	p_out.Cross(body->m_unk0xcc, offset);
-	p_out += body->m_unk0xc0;
+	cMobilePhysics* body = m_body;
+	p_out.Cross(body->m_w, offset);
+	p_out += body->m_vel;
 }
 
 // FUNCTION: LEGORACERS2 0x4cdff0
@@ -84,16 +84,16 @@ void cMaterialPoint::CacheAccelVec()
 		return;
 	}
 
-	cUnk0x54RigidView* body = m_body;
+	cMobilePhysics* body = m_body;
 	Vector offset = m_unk0x1c;
 	Vector centripetal;
-	centripetal.Cross(body->m_unk0xcc, offset);
-	centripetal.Cross(body->m_unk0xcc, centripetal);
+	centripetal.Cross(body->m_w, offset);
+	centripetal.Cross(body->m_w, centripetal);
 	m_unk0x10 = centripetal;
 
 	Vector angularAccel;
-	angularAccel.Cross(body->m_unk0xb4, body->m_unk0xcc);
-	angularAccel *= body->m_unk0xd8;
+	angularAccel.Cross(body->m_l, body->m_w);
+	angularAccel *= body->m_invI;
 	Vector tangential;
 	tangential.Cross(angularAccel, offset);
 	m_unk0x10 += tangential;
@@ -102,23 +102,23 @@ void cMaterialPoint::CacheAccelVec()
 // FUNCTION: LEGORACERS2 0x4ce1c0
 void cMaterialPoint::GetWorldAcceleration(Vector& p_out)
 {
-	cUnk0x54RigidView* body = m_body;
-	if (m_static || body->FUN_inline_IsFrozen()) {
+	cMobilePhysics* body = m_body;
+	if (m_static || FUN_inline_IsFrozen(body)) {
 		p_out = Vector(0, 0, 0);
 		return;
 	}
 
-	float invMass = body->m_unk0x124;
-	p_out.m_x = invMass * body->m_unk0xfc.m_x;
-	p_out.m_y = invMass * body->m_unk0xfc.m_y;
-	p_out.m_z = invMass * body->m_unk0xfc.m_z;
+	float invMass = body->m_invMass;
+	p_out.m_x = invMass * body->m_f.m_x;
+	p_out.m_y = invMass * body->m_f.m_y;
+	p_out.m_z = invMass * body->m_f.m_z;
 	Vector offset = m_unk0x1c;
 	p_out.m_x = m_unk0x10.m_x + p_out.m_x;
 	p_out.m_y = m_unk0x10.m_y + p_out.m_y;
 	p_out.m_z = m_unk0x10.m_z + p_out.m_z;
 
-	Vector alpha = body->m_unk0x108;
-	alpha *= body->m_unk0xd8;
+	Vector alpha = body->m_t;
+	alpha *= body->m_invI;
 	Vector tangential;
 	tangential.Cross(alpha, offset);
 	p_out += tangential;
@@ -133,12 +133,12 @@ void cMaterialPoint::GetEffectiveInvMassMatrix(Matrix& p_out)
 	}
 
 	Vector offset = m_unk0x1c;
-	cUnk0x54RigidView* body = m_body;
+	cMobilePhysics* body = m_body;
 	Matrix skew;
 	skew.CreateSkewSymTransSquared(offset);
-	p_out.GetMatMul(body->m_unk0xd8, skew);
+	p_out.GetMatMul(body->m_invI, skew);
 
-	float invMass = body->m_unk0x124;
+	float invMass = body->m_invMass;
 	p_out.m_m[0][0] += invMass;
 	p_out.m_m[1][1] += invMass;
 	p_out.m_m[2][2] += invMass;

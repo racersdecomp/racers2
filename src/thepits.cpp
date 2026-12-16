@@ -42,9 +42,9 @@ void cThePits::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x451bf0
 int cThePits::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
-	cObject* other = p_contact->m_shapeA->m_owner;
+	cObject* other = p_contact->m_objects[0]->m_owner;
 	if (this == other) {
-		other = p_contact->m_shapeB->m_owner;
+		other = p_contact->m_objects[1]->m_owner;
 	}
 
 	float value = 0.3f;
