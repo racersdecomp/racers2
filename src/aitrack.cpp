@@ -209,9 +209,9 @@ int cKillBox::UpdateObject(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4b53a0
-int cKillBox::PointInBox(float* p_pos)
+int cKillBox::PointInBox(const Vector& p_pos)
 {
-	Vector offset = *(Vector*) p_pos;
+	Vector offset = p_pos;
 	offset.m_x -= m_pos.m_x;
 	offset.m_y -= m_pos.m_y;
 	offset.m_z -= m_pos.m_z;
@@ -327,7 +327,7 @@ int cKillSphereSupervisor::TestPosition(const Vector& p_pos)
 	for (i = 0; i < 0x40 && !found; i++) {
 		cKillSphere* sphere = m_spheres[i];
 		if (sphere) {
-			Vector offset = *(Vector*) ((float*) &p_pos);
+			Vector offset = p_pos;
 			offset -= sphere->m_pos;
 			float distSq = offset.GetLengthSquared();
 			if (distSq < sphere->m_radiusSq) {
@@ -338,7 +338,7 @@ int cKillSphereSupervisor::TestPosition(const Vector& p_pos)
 	}
 
 	for (i = 0; i < 0x40 && !found; i++) {
-		if (m_boxes[i] && m_boxes[i]->PointInBox(((float*) &p_pos))) {
+		if (m_boxes[i] && m_boxes[i]->PointInBox(p_pos)) {
 			found = 1;
 		}
 	}
@@ -577,13 +577,13 @@ cObject* cAISupervisor::RegisterObject(cGeneralMobile* p_car, String24 p_classNa
 {
 	sInitCObject desc(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 	desc.m_name = p_className;
-	cObject* object = g_objectFactoryList.ObjectFactory(p_className, 0x34, (sObjectDesc*) &desc, 1);
+	cObject* object = g_objectFactoryList.ObjectFactory(p_className, 0x34, &desc, 1);
 	m_agents[m_agentCount] = (cAIObject*) object;
 	m_agents[m_agentCount]->m_supervisor = this;
 	m_agents[m_agentCount]->m_car = p_car;
 	m_agents[m_agentCount]->m_unk0x64 = p_extra;
 	m_agentCount++;
-	return (cObject*) m_agents[m_agentCount - 1];
+	return m_agents[m_agentCount - 1];
 }
 
 // FUNCTION: LEGORACERS2 0x4b61b0
