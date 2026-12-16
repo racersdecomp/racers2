@@ -16,6 +16,16 @@
 // GLOBAL: LEGORACERS2 0x6fc190
 WAVEFORMATEX g_aiffFormat;
 
+// Body of the AIFF "COMM" chunk, fields big-endian. The sample rate is an 80-bit extended: two
+// exponent bytes, then the mantissa, of which only the top 16 bits are read.
+struct sAiffCommon {
+	unsigned short m_numChannels;        // 0x00
+	unsigned short m_numSampleFrames[2]; // 0x02
+	unsigned short m_sampleSize;         // 0x06
+	unsigned char m_rateExponent[2];     // 0x08
+	unsigned short m_rateMantissaHigh;   // 0x0a
+};
+
 // AIFF image (big-endian "FORM" ... "AIFF" with "COMM" and "SSND" chunks): mono 8 or 16-bit only.
 // The data pointer is the SSND body itself (its 8-byte offset/block-size header is included, the
 // length is reduced by 8), as in the original. The sample rate is taken from the top 16 bits of
@@ -23,7 +33,7 @@ WAVEFORMATEX g_aiffFormat;
 // FUNCTION: LEGORACERS2 0x502d10
 int FUN_00502d10(int* p_header, WAVEFORMATEX** p_format, void** p_data, int* p_length, int* p_bits)
 {
-	int* comm = 0;
+	sAiffCommon* comm = 0;
 	int* ssnd = 0;
 	int length = 0;
 	if (p_format) {
@@ -58,7 +68,7 @@ int FUN_00502d10(int* p_header, WAVEFORMATEX** p_format, void** p_data, int* p_l
 				left -= size;
 				chunk = (int*) ((char*) chunk + size);
 				if (memcmp(head, "COMM", 4) == 0 && (unsigned int) size >= 0x12 && !comm) {
-					comm = body;
+					comm = (sAiffCommon*) body;
 				}
 				if (memcmp(head, "SSND", 4) == 0 && !ssnd) {
 					ssnd = body;
@@ -67,9 +77,9 @@ int FUN_00502d10(int* p_header, WAVEFORMATEX** p_format, void** p_data, int* p_l
 			}
 
 			if (comm && ssnd && length > 0) {
-				unsigned int rate = (FUN_00502f20(*(unsigned short*) ((char*) comm + 10)) << *((unsigned char*) comm + 9)) >> 0xe;
-				int bits = FUN_00502f20(*(unsigned short*) ((char*) comm + 6));
-				int channels = FUN_00502f20(*(unsigned short*) comm);
+				unsigned int rate = (FUN_00502f20(comm->m_rateMantissaHigh) << comm->m_rateExponent[1]) >> 0xe;
+				int bits = FUN_00502f20(comm->m_sampleSize);
+				int channels = FUN_00502f20(comm->m_numChannels);
 				if (channels == 1 && (bits == 8 || bits == 16)) {
 					g_aiffFormat.wFormatTag = WAVE_FORMAT_PCM;
 					g_aiffFormat.nChannels = 1;
