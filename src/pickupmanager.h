@@ -14,6 +14,7 @@
 
 class cWeaponsManager;
 class cWeaponPickup;
+class cBonusPickup;
 
 // The weapons the manager owns are cLegoWeapon (pickup.h; m_unk0x180 the kind 1 - 7, m_state eWeaponState, tWeaponStateReleased = used up).
 class cLegoWeapon;
@@ -98,7 +99,7 @@ public:
 // An item and the racer it was given to (0x490170).
 struct sPickupPair {
 	cLegoWeapon* m_item;  // 0x00
-	cObject* m_owner;     // 0x04
+	cLegoRacer* m_owner;     // 0x04
 };
 
 // PS2 sInitWeaponsManager (cWeaponsManager::cWeaponsManager(sInitWeaponsManager*)): the description is an sInitCObject head built as a temporary and copied in
@@ -124,25 +125,25 @@ public:
 	virtual int GetObjectSize() { return sizeof(*this); }
 
 	void RegisterPickup(cWeaponPickup* p_a);
-	int GiveRacerAWeapon(cObject* p_racer);
-	int RacerDemandsAWeapon(cObject* p_racer, int p_type);
+	int GiveRacerAWeapon(cLegoRacer* p_racer);
+	int RacerDemandsAWeapon(cLegoRacer* p_racer, int p_type);
 	cLegoWeapon* DoesRacerHaveAWeapon(cObject* p_racer);
 	// ARG-CONVERT-OVERLOAD: the racers' own callers (AI, IsStealthy) copy the racer pointer before loading the manager.
 	cLegoWeapon* DoesRacerHaveAWeapon(cLegoRacer* p_racer) { return DoesRacerHaveAWeapon((cObject*) p_racer); }
-	void WeaponIsActive(cLegoWeapon* p_item, cObject* p_racer);
+	void WeaponIsActive(cLegoWeapon* p_item, cLegoRacer* p_racer);
 	void WeaponIsInactive(cLegoWeapon* p_item, cLegoRacer* p_unused);
 	void WeaponIsStolen(cLegoWeapon* p_item, cLegoRacer* p_unused);
 	// PS2, unreferenced (dead-stripped there, no PC code found): complete PS2 member set (hdr27 rule).
 	void RemoveWeaponFromActiveList(cLegoWeapon* p_weapon);
-	void GiveRacerStolenWeapon(cLegoWeapon* p_item, cObject* p_racer);
+	void GiveRacerStolenWeapon(cLegoWeapon* p_item, cLegoRacer* p_racer);
 	void CreateAllWeaponsForThisGame();
 	void DestroyAllWeaponsForThisGame();
-	int WeaponBlackBoxAllocator(cObject* p_racer);
-	void WeaponInstantAllocator(cObject* p_racer, int p_type);
+	int WeaponBlackBoxAllocator(cLegoRacer* p_racer);
+	void WeaponInstantAllocator(cLegoRacer* p_racer, int p_type);
 	void FindProbabilitySpread(sLegoWeaponProbSpread& p_out, cLegoRacer* p_racer);
 	void DeActivateAllWeapons();
-	void RenderPickupBand(cObject* p_object);
-	void RenderBonusPickup(cObject* p_object);
+	void RenderPickupBand(cWeaponPickup* p_object);
+	void RenderBonusPickup(cBonusPickup* p_object);
 
 	int m_count;                   // 0x58
 	cLegoWeapon* m_items[80];      // 0x5c

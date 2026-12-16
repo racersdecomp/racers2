@@ -9,6 +9,7 @@
 
 // -2.0f: a pooled literal the original placed in corkscrew.cpp (0x533728), named there.
 #include "weaponpickup.h"
+#include "bonuspickup.h"
 #include "aisupervisor.h"
 #include "aicontroller.h"
 #include "tornado.h"
@@ -141,14 +142,14 @@ void cWeaponsManager::ProcessMessage(String24& p_name, void* p_data)
 	const String24* name = &p_name;
 	if (name->FUN_inline_Equals(&LRMSG_PlayerWantsWeapon)) {
 		sAIMessage* message = (sAIMessage*) p_data;
-		if (GiveRacerAWeapon((cObject*) message->m_unk0x00) == 1 && message->m_unk0x04) {
+		if (GiveRacerAWeapon((cLegoRacer*) message->m_unk0x00) == 1 && message->m_unk0x04) {
 			((cWeaponPickup*) message->m_unk0x04)->PlayPickupSound();
 			((cWeaponPickup*) message->m_unk0x04)->SetStatus(tWeaponPickupCollected);
 
 		}
 	} else if (name->FUN_inline_Equals(&LRMSG_PlayerDemandsWeapon)) {
 		sAIEventData* data = (sAIEventData*) p_data;
-		RacerDemandsAWeapon(data->m_racer, data->m_weaponType);
+		RacerDemandsAWeapon((cLegoRacer*) data->m_racer, data->m_weaponType);
 	} else if (name->FUN_inline_Equals(&LRMSG_PlayerFiresWeapon)) {
 		cLegoWeapon* item = DoesRacerHaveAWeapon((cObject*) p_data);
 		if (item) {
@@ -171,7 +172,7 @@ void cWeaponsManager::RegisterPickup(cWeaponPickup* p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4900d0
-int cWeaponsManager::GiveRacerAWeapon(cObject* p_racer)
+int cWeaponsManager::GiveRacerAWeapon(cLegoRacer* p_racer)
 {
 	if (DoesRacerHaveAWeapon(p_racer)) {
 		return 0;
@@ -181,7 +182,7 @@ int cWeaponsManager::GiveRacerAWeapon(cObject* p_racer)
 }
 
 // FUNCTION: LEGORACERS2 0x490100
-int cWeaponsManager::RacerDemandsAWeapon(cObject* p_racer, int p_type)
+int cWeaponsManager::RacerDemandsAWeapon(cLegoRacer* p_racer, int p_type)
 {
 	if (DoesRacerHaveAWeapon(p_racer)) {
 		return 0;
@@ -205,7 +206,7 @@ cLegoWeapon* cWeaponsManager::DoesRacerHaveAWeapon(cObject* p_racer)
 }
 
 // FUNCTION: LEGORACERS2 0x490170
-void cWeaponsManager::WeaponIsActive(cLegoWeapon* p_item, cObject* p_racer)
+void cWeaponsManager::WeaponIsActive(cLegoWeapon* p_item, cLegoRacer* p_racer)
 {
 	m_pairs[m_pairCount].m_owner = p_racer;
 	m_pairs[m_pairCount].m_item = p_item;
@@ -246,7 +247,7 @@ void cWeaponsManager::WeaponIsStolen(cLegoWeapon* p_item, cLegoRacer* p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x490250
-void cWeaponsManager::GiveRacerStolenWeapon(cLegoWeapon* p_item, cObject* p_racer)
+void cWeaponsManager::GiveRacerStolenWeapon(cLegoWeapon* p_item, cLegoRacer* p_racer)
 {
 	for (int i = 0; i < m_pairCount; i++) {
 		if (m_pairs[i].m_item == p_item) {
@@ -346,11 +347,11 @@ void cWeaponsManager::DestroyAllWeaponsForThisGame()
 }
 
 // FUNCTION: LEGORACERS2 0x4905a0
-int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
+int cWeaponsManager::WeaponBlackBoxAllocator(cLegoRacer* p_racer)
 {
 	sLegoWeaponProbSpread weights;
 	cLegoWeapon* found;
-	FindProbabilitySpread(weights, (cLegoRacer*) p_racer);
+	FindProbabilitySpread(weights, p_racer);
 	float roll = FUN_inline_ScaledRandFloat(100.0f);
 
 	int type = 0;
@@ -369,7 +370,7 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 
 		roll -= weights.m_prob[type];
 		if (found) {
-			found->ActivateWeapon((cLegoRacer*) p_racer);
+			found->ActivateWeapon(p_racer);
 			return 1;
 		}
 
@@ -383,12 +384,12 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 }
 
 // FUNCTION: LEGORACERS2 0x4906a0
-void cWeaponsManager::WeaponInstantAllocator(cObject* p_racer, int p_type)
+void cWeaponsManager::WeaponInstantAllocator(cLegoRacer* p_racer, int p_type)
 {
 	for (int i = 0; i < m_count; i++) {
 		cLegoWeapon* item = m_items[i];
 		if (item->m_unk0x180 == p_type && item->m_state == tWeaponStateInactive) {
-			item->ActivateWeapon((cLegoRacer*) p_racer);
+			item->ActivateWeapon(p_racer);
 			return;
 		}
 	}
@@ -626,10 +627,9 @@ void cWeaponPickupBandRenderer::RenderDirectly(void* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x4911e0
-void cWeaponsManager::RenderPickupBand(cObject* p_object)
+void cWeaponsManager::RenderPickupBand(cWeaponPickup* p_object)
 {
-	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
-	int light = gpRenderer->GetZOrder(mobile.GetPos());
+	int light = gpRenderer->GetZOrder(p_object->GetPos());
 	gpRenderer->m_caches[0]->Add(tEffectRenderer, p_object, &m_fxA, light);
 }
 
@@ -736,9 +736,8 @@ void cBonusPickupRenderer::RenderDirectly(void* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x4917c0
-void cWeaponsManager::RenderBonusPickup(cObject* p_object)
+void cWeaponsManager::RenderBonusPickup(cBonusPickup* p_object)
 {
-	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
-	int light = gpRenderer->GetZOrder(mobile.GetPos());
+	int light = gpRenderer->GetZOrder(p_object->GetPos());
 	gpRenderer->m_caches[0]->Add(tEffectRenderer, p_object, &m_fxB, light);
 }
