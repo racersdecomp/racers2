@@ -653,7 +653,7 @@ void cFoyerManager::SetChallengePositions(int p_state)
 			// &c_unk0x530c78 only worked hooked (redirected to the original's .rdata): the standalone exe has no
 			// table after its float and crashed on a garbage name when a saved game with progress was continued.
 			String24 name(g_unk0x530c7c[slot + i * 2 - 1]);
-			cPosRotObject* spot = (cPosRotObject*) cObject::GetcObject(name, 1, 0);
+			cDirectionalObj* spot = (cDirectionalObj*) cObject::GetcObject(name, 1, 0);
 			character->SetPos(spot->m_pos);
 			character->SetRot(spot->m_rot);
 		} else {
@@ -669,7 +669,7 @@ void cFoyerManager::SetChallengePositions(int p_state)
 		if (story->m_raceBits.HasWorldBeenVisited(tWorldSandyBay)) {
 			cEventList* scene = cEventList::GetEventList("intro");
 			cGeneralMobile* node = (cGeneralMobile*) scene->GetActorSkeleton(1);
-			cPosRotObject* spot = (cPosRotObject*) cObject::GetcObject(String24("intro2_sparkypos"), 1, 0);
+			cDirectionalObj* spot = (cDirectionalObj*) cObject::GetcObject(String24("intro2_sparkypos"), 1, 0);
 			node->SetPos(spot->m_pos);
 			node->SetRot(spot->m_rot);
 		}

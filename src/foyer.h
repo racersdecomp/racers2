@@ -42,34 +42,33 @@ struct sFoyerVec3Zero : public Vector {
 	}
 };
 
-// Base of cFoyerStartPos: a position plus a rotation (0x78 bytes). The vtable at 0x530e00 is the
-// copy the linker kept; 0x40ed50 is this class's size getter. The name is a guess.
-// SIZE 0x78
+// PS2 cDirectionalObj (vtable symbol + multidef GetObjectSize / dtor in foyer.cpp): a position plus a rotation, base
+// of cFoyerStartPos (PS2 also of cRaceStartPos; on PC cRaceStartPos derives from cPositionalObj directly: its ctor
+// 0x40ecb0 stores two vptrs, not three). Its vtable 0x530e00 is foyer's copy; the size getter folds with
+// cRaceStartPos's (0x40ed50, both 0x74). Was our invented cPosRotObject (op155).
+// SIZE 0x74
 // VTABLE: LEGORACERS2 0x530e00
-class cPosRotObject : public cPositionalObj {
+class cDirectionalObj : public cPositionalObj {
 public:
-	cPosRotObject(sObjectDesc* p_desc)
-		: cPositionalObj(p_desc), m_rot(p_desc->m_placement.m_rot)
-	{
-		m_slot = *(int*) &p_desc->m_placement.m_coF;
-	}
+	cDirectionalObj(sObjectDesc* p_desc) : cPositionalObj(p_desc), m_rot(p_desc->m_placement.m_rot) {}
 
 	virtual int GetObjectSize() { return sizeof(*this); }
 
 	Quaternion m_rot; // 0x64
-	int m_slot;  // 0x74
 };
 
 // A place the player can start in the foyer; registers itself with the controller by slot.
 // SIZE 0x78
 // VTABLE: LEGORACERS2 0x530dac
-class cFoyerStartPos : public cPosRotObject {
+class cFoyerStartPos : public cDirectionalObj {
 public:
-	cFoyerStartPos(sObjectDesc* p_desc) : cPosRotObject(p_desc) {}
+	cFoyerStartPos(sObjectDesc* p_desc) : cDirectionalObj(p_desc), m_slot(*(int*) &p_desc->m_placement.m_coF) {}
 
 	int GetObjectSize();
 	void InitialiseObject();
 	void ShutDownObject();
+
+	int m_slot; // 0x74 (stored after the cDirectionalObj vptr, 0x43a279)
 };
 
 // VTABLE: LEGORACERS2 0x530d9c
