@@ -19,7 +19,7 @@ terrain2.cpp	enum	*	layer-index nibble switch (case 2/3) + xScale == 8/4/2 scale
 terrain2.cpp	desc	done	sInitTerrain2 : sInitCObject, cTerrain2(sInitTerrain2*) as PS2	op135
 minifig.cpp	raw	m_unk0x(124|60|174) [+-]	value arithmetic on a member, not an offset (card item 2)	son128
 minifig.cpp	enum	m_unk0x90 == -2	face-ID sentinel (-1 alien, -2 Rama body), not a state (card item 3)	son128
-minifig.cpp	desc	open	sMiniFigDesc : sInitCObject done; sMiniFigBodyDesc is still a cast view of sBodyDescInit (note only)	son128
+minifig.cpp	desc	open	sMiniFigDesc : sInitCObject done; sMiniFigBodyDesc twin gone, body descs are sInitSkeleton and cLegoSkeleton(sInitSkeleton&) (op142); left: (sGeneralMobileDesc*) &MyInitHeadGM = D1 twin	op142
 legocar.cpp	raw	m_unk0x[0-9a-f]+ [+-] ([0-9]+\.[0-9]+f|1\))	float / count arithmetic on a member (x + 1.0f, x - 0.1f, count - 1), not a byte offset (card item 2)	op137
 legocar.cpp	enum	188-200	switch on the wheel index i (0..3), not a state (card item 3)	op137
 legocar.cpp	enum	395-450	switch on the wheel index i (0..3) for wheel positions / directions, not a state (card item 3)	op137
@@ -63,8 +63,8 @@ soundmanager.cpp	raw	*5	float arithmetic on members (rand range + 1.0f, max dist
 soundmanager.cpp	desc	n/a	sInitSoundEffect is the SfxAddSound argument struct, not an init/desc hierarchy object	son142
 frontend.cpp	enum	*20	17 menu item indices (item enums with <2 evidenced names, back to numbers), m_state != 7 (7 is never stored by a known writer), memory card slot 2, controller-config row 0xe	son139
 frontend.cpp	desc	done	sInitMenuManager : sInitCObject	son139
-mech.cpp	desc	open	cLegoMechRacer(sInitLegoRacer*) done (op141); left: cMechBody (sSkeletonDesc*) &MechInit cast = D5 sInitSkeleton	op141
-bergai.cpp	desc	open	cLegoBergRacer(sInitLegoRacer*) done (op141); left: cBergBody (sSkeletonDesc*) &BergInitSkel cast = D5 sInitSkeleton	op141
+mech.cpp	desc	done	cLegoMechRacer(sInitLegoRacer*) (op141); cMechBody(sInitSkeleton&), MechInit is sInitSkeleton, no casts (op142, 100->100)	op142
+bergai.cpp	desc	done	cLegoBergRacer(sInitLegoRacer*) (op141); cBergBody(sInitSkeleton&), BergInitSkel is sInitSkeleton, no casts (op142, 100->100)	op142
 gamenet.cpp	enum	m_state == 7	cNetworkControl::m_state: only 0/1/7 seen and nothing writes 7, so no evidenced name (card item 3)	son141
 gamenet.cpp	enum	m_clientState == 7 \|\| m_serverState == 5	client 7 / server 5: no writer in the PC code, no evidenced name (card item 3)	son141
 gamenet.cpp	desc	done	sInitNetworkControl : sInitCObject, cNetworkControl(sInitNetworkControl*) as PS2	son141
@@ -73,10 +73,13 @@ nameentry.cpp	enum	case 0x[34][0-9a-f]:|case 0x5[0-2]:	DirectInput keyboard scan
 nameentry.cpp	enum	(p_row|m_row|row) [!=]= 5	button row index; only one row is named, a single-enumerator enum stays a number (card item 3)	son143
 nameentry.cpp	enum	digit == 10	digit value 10 = the space bar sentinel, a number (card item 3)	son143
 nameentry.cpp	desc	n/a	no init desc; sNameTextDesc is a text-properties record (card item 6)	son143
+skeleton.cpp	desc	open	cSkeleton(sInitSkeleton&) + m_bsb copy (op142); left: (sGeneralMobileDesc*) &p_desc at the cUnk0x5308d0 base call = D1 sInitGeneralMobile/sGeneralMobileDesc twin	op142
 aicontroller.cpp	raw	m_unk0x2(44|e4)\b	float member arithmetic, not an offset (false positive)	son145
 aicontroller.cpp	enum	m_tick ==	frame slots in the 25-frame work cycle, not states	son145
 aicontroller.cpp	enum	^\s*case [56]:	m_state 5/6 are only read (never assigned here), no evidence for a meaning	son145
 aicontroller.cpp	desc	n/a	ctor passes sObjectDesc to cObject and reads no class fields	son145
+obb.cpp	enum	*19	switch labels on the box/sphere outside-axis bit mask and on the SAT axis index 0..14, not states (card item 3)	son148
+obb.cpp	desc	n/a	geometry class, no init/desc struct (card item 6)	son148
 startlights.cpp	enum	*2	m_trackID == 5 (two sites): track number, no PS2 track enum (card item 3)	son146
 startlights.cpp	desc	open	note only: local sSlLightDesc duplicates light.h sLightDesc and is cast to sObjectDesc*	son146
 mechai.cpp	raw	*2	m_unk0x244 + 1.0f: float member arithmetic, not an offset	son147
@@ -84,3 +87,5 @@ mechai.cpp	enum	*5	m_tick 0x19 / 9 / 0x11 are frame slots; m_state 5/6 are only 
 mechai.cpp	desc	n/a	ctor passes sObjectDesc to cObject and reads no class fields	son147
 occlusion.cpp	enum	*6	m_level 7 (one named value only), loop bound 8, file version 3: not states (card item 3)	son149
 occlusion.cpp	desc	n/a	cOcclusionDeterminer is not a factory object	son149
+textbox.cpp	raw	sprintf\(name\.m_name	string buffer plus printf argument, not an offset (card item 2: false positive)	son150
+textbox.cpp	desc	open	cTextBox ctor takes sObjectDesc* (PS2 sInitTextBox*, not declared); (sObjectDesc*) &desc cast in the manager	son150

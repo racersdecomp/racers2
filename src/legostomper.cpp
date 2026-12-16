@@ -21,8 +21,8 @@
 cObjectFactory* g_unk0x5490ec = &g_legoStomperMechFactory;
 
 // FUNCTION: LEGORACERS2 0x491a60
-cLegoStomperMech::cLegoStomperMech(sSkeletonDesc* p_desc)
-	: cSkeleton(*p_desc), m_stepCount(0), m_stepIndex(0), m_unk0x2b0(0), m_wrapped(0), m_wrapTime(0)
+cLegoStomperMech::cLegoStomperMech(sInitSkeleton& p_desc)
+	: cSkeleton(p_desc), m_stepCount(0), m_stepIndex(0), m_unk0x2b0(0), m_wrapped(0), m_wrapTime(0)
 {
 }
 

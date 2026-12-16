@@ -101,7 +101,8 @@ Vector scShape::GetPmin() const
 	int i;
 
 	// UNSURE-SCOPE: the block ends corner's lifetime before the terrain query, so that call's
-	// temporary reuses corner's stack slot as in the original.
+	// temporary can reuse corner's stack slot (the original's slot is not reproduced since GetPmin/GetPmax
+	// return by value: 99.10, son148).
 	{
 		Vector corner;
 		for (i = 0; i < m_unk0x10; i++) {
@@ -111,7 +112,7 @@ Vector scShape::GetPmin() const
 			FUN_004f9170((float*) &min, (float*) &extent);
 		}
 		for (i = 0; i < m_unk0x14; i++) {
-			FUN_004f9170((float*) &min, (float*) m_unk0x0c[i].FUN_00506a30(&corner));
+			FUN_004f9170((float*) &min, (float*) &m_unk0x0c[i].GetPmin());
 		}
 		scAABBtree* hull = m_unk0x00;
 		if (hull) {
@@ -137,7 +138,8 @@ Vector scShape::GetPmax() const
 	int i;
 
 	// UNSURE-SCOPE: the block ends corner's lifetime before the terrain query, so that call's
-	// temporary reuses corner's stack slot as in the original.
+	// temporary can reuse corner's stack slot (the original's slot is not reproduced since GetPmin/GetPmax
+	// return by value: 99.10, son148).
 	{
 		Vector corner;
 		for (i = 0; i < m_unk0x10; i++) {
@@ -147,7 +149,7 @@ Vector scShape::GetPmax() const
 			FUN_004f91b0((float*) &max, (float*) &extent);
 		}
 		for (i = 0; i < m_unk0x14; i++) {
-			FUN_004f91b0((float*) &max, (float*) m_unk0x0c[i].FUN_00506b90(&corner));
+			FUN_004f91b0((float*) &max, (float*) &m_unk0x0c[i].GetPmax());
 		}
 		scAABBtree* hull = m_unk0x00;
 		if (hull) {

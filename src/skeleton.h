@@ -72,16 +72,8 @@ struct cBone {
 	void CalcWRPosFromBRPos(Vector& p_in, Vector& p_out); // PS2, unreferenced (no PC code) (hdr28)
 };
 
-// Tail of the description (copied into the object at 0x204).
-struct sSkeletonParams {
-	int m_data[0x20];
-};
-
-// Description of a cSkeleton: sGeneralMobileDesc plus 0x80 bytes at 0xf0.
-struct sSkeletonDesc : public sGeneralMobileDesc {
-	sSkeletonParams m_unk0xf0; // 0xf0
-	sSkeletonParams* FUN_inline_Params() { return &m_unk0xf0; }
-};
+// Description of a cSkeleton (PS2 sInitSkeleton, descinit.h): sInitGeneralMobile + the "bsb" and "skn" names.
+struct sInitSkeleton;
 
 // Engine constant 0x530c58 (1 / 180), defined in another unit.
 
@@ -92,7 +84,7 @@ class cSkeleton : public cUnk0x5308d0 {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int CanBePutToSleep() { return 0; }
-	cSkeleton(sSkeletonDesc& p_desc); // 0x4c1ee0, out of line
+	cSkeleton(sInitSkeleton& p_desc); // 0x4c1ee0, out of line
 
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int ReInitialisable() { return 1; } // VTable0x14: 0x403920
@@ -138,7 +130,7 @@ public:
 	int m_unk0x1e8;              // 0x1e8
 	Vector m_unk0x1ec;            // 0x1ec position offset of the root bone
 	Vector m_unk0x1f8;            // 0x1f8 velocity (in the body frame)
-	sSkeletonParams m_params;    // 0x204
+	sFileName m_bsb;             // 0x204 skeleton file (from the description)
 	cUnk0x284* m_unk0x284;       // 0x284
 	Vector m_unk0x288;            // 0x288
 	int m_unk0x294;              // 0x294
@@ -155,7 +147,7 @@ public:
 	cRegisterSkeleton(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4c2d90
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSkeleton(*(sSkeletonDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSkeleton(*(sInitSkeleton*) p_desc); }
 	// FUNCTION: LEGORACERS2 0x4c2dc0
 	int ConvertInitDataToNewFormat(void* p_aV, unsigned int& p_bV, int p_c, unsigned int p_dV)
 	{

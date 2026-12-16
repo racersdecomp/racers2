@@ -251,7 +251,7 @@ void cBonusGameManager::Begin(int p_flag)
 		m_state = tBonusStateIntro;
 	}
 	else {
-		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCTextBonus, -1.0f, 0);
+		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextBonus, -1.0f, 0);
 		m_state = tBonusStatePressWhenReady;
 		m_pRacer->FreezePlayer(1);
 		m_debounced = 0;
@@ -282,7 +282,7 @@ void cBonusGameManager::Restart()
 	InitMapHUDItems();
 	InitScoreHUDItems();
 	InitCarriedHUDItems();
-	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCTextBonus, -1.0f, 0);
+	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextBonus, -1.0f, 0);
 	m_state = tBonusStatePressWhenReady;
 	m_debounced = 0;
 	m_pRacer->FreezePlayer(1);
@@ -327,7 +327,7 @@ int cBonusGameManager::StateIntro(float p_time)
 		m_state = tBonusStatePressWhenReady;
 		m_debounced = 0;
 		m_pRacer->FreezePlayer(1);
-		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCTextBonus, -1.0f, 0);
+		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextBonus, -1.0f, 0);
 		return 1;
 	}
 	return 0;
