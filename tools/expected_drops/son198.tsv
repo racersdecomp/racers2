@@ -1,0 +1,1 @@
+0x428650	cSecondaryManager::SetRaceData	99.24	98.22	w/son198 2026-12-16	G10 header count (renderer.h sMaterialColour -> typedef cRGBA, aitrack.h view struct removed); batch re-solve	full cmp.sh
