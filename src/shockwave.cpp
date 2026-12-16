@@ -8,6 +8,7 @@
 #include "mathmacros.h"
 #include "random.h"
 #include "model.h"
+#include "modelinstance.h"
 #include "terrain.h"
 #include "objflags.h"
 #include "aisupervisor.h"
@@ -48,8 +49,8 @@ void cWeaponShockwave::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
 		m_ring.Initialise();
-		m_unk0x5b0 = gpRenderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
-		m_sparks.SetTexture(m_unk0x5b0);
+		m_texture = gpRenderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
+		m_sparks.SetTexture(m_texture);
 		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 		static String24 SFXName1("SWCharge"); // original: PS2 static names (ps2db Weapon Shockwave.cpp); the .bss order is a hash walk over them, D37
 		static String24 SFXName2("SWFire");
@@ -60,24 +61,24 @@ void cWeaponShockwave::InitialiseObject()
 		static sInitSoundEffect SFXCharge(SFXName1, SFXFile1, m_name);
 		static sInitSoundEffect SFXFire(SFXName2, SFXFile2, m_name);
 		static sInitSoundEffect SFXRumble(SFXName3, SFXFile3, m_name);
-		sm->SfxAddSound((sInitSoundEffect*) &SFXCharge, this, 0);
-		sm->SfxAddSound((sInitSoundEffect*) &SFXFire, this, 0);
-		sm->SfxAddSound((sInitSoundEffect*) &SFXRumble, this, 0);
-		m_unk0x6b0 = sm->SfxGetSound(this, &SFXName1);
-		m_unk0x6b4 = sm->SfxGetSound(this, &SFXName2);
-		m_unk0x6b8 = sm->SfxGetSound(this, &SFXName3);
-		m_unk0x6b0->SetVol(1.0f, 1.0f);
-		m_unk0x6b0->SetPitch(1.0f);
-		m_unk0x6b0->SetFlags(0x140);
-		m_unk0x6b0->StopSound();
-		m_unk0x6b4->SetVol(1.0f, 1.0f);
-		m_unk0x6b4->SetPitch(1.0f);
-		m_unk0x6b4->SetFlags(0x140);
-		m_unk0x6b4->StopSound();
-		m_unk0x6b8->SetVol(1.0f, 1.0f);
-		m_unk0x6b8->SetPitch(1.0f);
-		m_unk0x6b8->SetFlags(0x140);
-		m_unk0x6b8->StopSound();
+		sm->SfxAddSound(&SFXCharge, this, 0);
+		sm->SfxAddSound(&SFXFire, this, 0);
+		sm->SfxAddSound(&SFXRumble, this, 0);
+		m_pChargeSound = sm->SfxGetSound(this, &SFXName1);
+		m_pFireSound = sm->SfxGetSound(this, &SFXName2);
+		m_pRumbleSound = sm->SfxGetSound(this, &SFXName3);
+		m_pChargeSound->SetVol(1.0f, 1.0f);
+		m_pChargeSound->SetPitch(1.0f);
+		m_pChargeSound->SetFlags(0x140);
+		m_pChargeSound->StopSound();
+		m_pFireSound->SetVol(1.0f, 1.0f);
+		m_pFireSound->SetPitch(1.0f);
+		m_pFireSound->SetFlags(0x140);
+		m_pFireSound->StopSound();
+		m_pRumbleSound->SetVol(1.0f, 1.0f);
+		m_pRumbleSound->SetPitch(1.0f);
+		m_pRumbleSound->SetFlags(0x140);
+		m_pRumbleSound->StopSound();
 	}
 
 	cWeapon::InitialiseObject();
@@ -85,7 +86,7 @@ void cWeaponShockwave::InitialiseObject()
 
 	GetControl().SetUpdateSleep(1);
 
-	m_unk0x6ac = 0;
+	m_shockCount = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x48a1e0
@@ -93,10 +94,10 @@ void cWeaponShockwave::ShutDownObject()
 {
 	cWeapon::ShutDownObject();
 	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
-	sm->SfxRemoveSound(m_unk0x6b8);
-	sm->SfxRemoveSound(m_unk0x6b4);
-	sm->SfxRemoveSound(m_unk0x6b0);
-	gpRenderer->UnloadTexture(m_unk0x5b0, 1);
+	sm->SfxRemoveSound(m_pRumbleSound);
+	sm->SfxRemoveSound(m_pFireSound);
+	sm->SfxRemoveSound(m_pChargeSound);
+	gpRenderer->UnloadTexture(m_texture, 1);
 	m_ring.Shutdown();
 	m_sparks.Shutdown();
 }
@@ -107,11 +108,11 @@ void cWeaponShockwave::UseWeapon()
 	m_state = tWeaponStateInUse;
 	GetControl().SetRenderSleep(0);
 
-	m_unk0x188 = 1;
-	m_unk0x6a4 = 0;
-	m_unk0x6a8 = 0;
-	m_unk0x6ac = 0;
-	m_unk0x6b0->StartSound();
+	m_unk0x188 = tShockwavePhaseStart;
+	m_phaseTimer = 0;
+	m_shockTimer = 0;
+	m_shockCount = 0;
+	m_pChargeSound->StartSound();
 }
 
 // FUNCTION: LEGORACERS2 0x48a2b0
@@ -128,42 +129,42 @@ int cWeaponShockwave::UpdateObject(float p_time)
 {
 	int r = cWeapon::UpdateObject(p_time);
 	if (m_state >= tWeaponStateInUse) {
-		Vector pos = ((cUnk0x48View*) m_unk0x190->GetCurrentMobile()->m_pRenderObject)->m_pos;
+		Vector pos = m_unk0x190->GetCurrentMobile()->m_pRenderObject->m_pos;
 		int i;
 
 		switch (m_unk0x188) {
-		case 1:
+		case tShockwavePhaseStart:
 			for (i = 0; i < 6; i++) {
-				m_unk0x670[i] = (float) i * 10.0f + 80.0f;
-				m_unk0x688[i] = 0;
+				m_ringRadius[i] = (float) i * 10.0f + 80.0f;
+				m_ringNoisePhase[i] = 0;
 			}
 
-			m_unk0x6a0 = 0.75f;
+			m_ringSpeed = 0.75f;
 			m_sparks.Initialise(p_time, m_ShockBuildTime);
 			m_sparks.Update(0.0f, m_ShockBuildTime);
-			m_unk0x188 = 2;
+			m_unk0x188 = tShockwavePhaseBuild;
 			break;
-		case 2: {
-			m_unk0x6a4 = p_time + m_unk0x6a4;
+		case tShockwavePhaseBuild: {
+			m_phaseTimer = p_time + m_phaseTimer;
 			for (i = 0; i < 6; i++) {
-				m_unk0x688[i] += (i & 1) ? 1 : -1;
-				if (m_ShockBuildTime * 0.7f > m_unk0x6a4) {
-					m_unk0x670[i] = m_unk0x670[i] - m_unk0x6a0;
-					if (m_unk0x670[i] < 5.0f) {
-						m_unk0x670[i] = m_unk0x670[i] + 60.0f;
+				m_ringNoisePhase[i] += (i & 1) ? 1 : -1;
+				if (m_ShockBuildTime * 0.7f > m_phaseTimer) {
+					m_ringRadius[i] = m_ringRadius[i] - m_ringSpeed;
+					if (m_ringRadius[i] < 5.0f) {
+						m_ringRadius[i] = m_ringRadius[i] + 60.0f;
 					}
-				} else if (m_unk0x670[i] > 5.0f) {
-					m_unk0x670[i] = m_unk0x670[i] - m_unk0x6a0;
+				} else if (m_ringRadius[i] > 5.0f) {
+					m_ringRadius[i] = m_ringRadius[i] - m_ringSpeed;
 				}
 			}
 
-			m_unk0x6a0 *= 1.01f;
-			m_sparks.Update(m_unk0x6a4, m_ShockBuildTime);
-			if (m_unk0x6a4 >= m_ShockBuildTime) {
-				m_unk0x188 = 3;
-				m_unk0x6a4 = 0;
+			m_ringSpeed *= 1.01f;
+			m_sparks.Update(m_phaseTimer, m_ShockBuildTime);
+			if (m_phaseTimer >= m_ShockBuildTime) {
+				m_unk0x188 = tShockwavePhaseFire;
+				m_phaseTimer = 0;
 				gTheGameManager.m_pEffectsManager->m_pCameraShaker->StartGlobalShake(m_ShockFireTime, 10.0f, 0);
-				cUnk0x48View* model = ((cUnk0x48View*) m_unk0x190->GetCurrentMobile()->m_pRenderObject);
+				cRenderObject* model = m_unk0x190->GetCurrentMobile()->m_pRenderObject;
 				// effectspawner.cpp types the 5th argument int (0x3c23d70a = 0.01f) and the last one int (a position).
 				cBGRA orange(0xffff4000);
 				cBGRA yellow(0xffffff00);
@@ -171,39 +172,39 @@ int cWeaponShockwave::UpdateObject(float p_time)
 				up.m_x = 0;
 				up.m_y = 1.0f;
 				up.m_z = 0;
-				((cExplosionManager*) gTheGameManager.m_pEffectsManager->m_pExplosionManager)->InitiateBlastRing(*((Vector*) &up), 2.5f, 15.0f, 3.0f, 0.01f, yellow, orange, &model->m_pos);
+				gTheGameManager.m_pEffectsManager->m_pExplosionManager->InitiateBlastRing(up, 2.5f, 15.0f, 3.0f, 0.01f, yellow, orange, &model->m_pos);
 				cBGRA spark(0xffffff00);
-				((cExplosionManager*) gTheGameManager.m_pEffectsManager->m_pExplosionManager)->InitiateScreenFlash(spark, (Vector*) &pos, 2.0f, 500.0f);
+				gTheGameManager.m_pEffectsManager->m_pExplosionManager->InitiateScreenFlash(spark, &pos, 2.0f, 500.0f);
 				m_sparks.Shutdown();
-				m_unk0x6b4->StartSound();
+				m_pFireSound->StartSound();
 				break;
 			}
 
 			break;
 		}
-		case 3: {
+		case tShockwavePhaseFire: {
 			for (i = 0; i < 6; i++) {
-				m_unk0x688[i] += (i & 1) ? 1 : -1;
-				if (m_unk0x670[i] > 5.0f) {
-					m_unk0x670[i] = m_unk0x670[i] - m_unk0x6a0;
+				m_ringNoisePhase[i] += (i & 1) ? 1 : -1;
+				if (m_ringRadius[i] > 5.0f) {
+					m_ringRadius[i] = m_ringRadius[i] - m_ringSpeed;
 				}
 			}
 
-			m_unk0x6a0 *= 1.01f;
-			if (m_unk0x6ac < m_TotalShocks) {
-				if (m_unk0x6ac == 2) {
-					m_unk0x6b8->StartSound();
+			m_ringSpeed *= 1.01f;
+			if (m_shockCount < m_TotalShocks) {
+				if (m_shockCount == 2) {
+					m_pRumbleSound->StartSound();
 				}
 
-				m_unk0x6a8 = p_time + m_unk0x6a8;
-				if (m_unk0x6a8 >= m_NextShockTime) {
+				m_shockTimer = p_time + m_shockTimer;
+				if (m_shockTimer >= m_NextShockTime) {
 					ShockThemCars();
-					m_unk0x6a8 = m_unk0x6a8 - m_NextShockTime;
+					m_shockTimer = m_shockTimer - m_NextShockTime;
 				}
 			}
 
-			m_unk0x6a4 = p_time + m_unk0x6a4;
-			if (m_unk0x6a4 >= m_ShockFireTime) {
+			m_phaseTimer = p_time + m_phaseTimer;
+			if (m_phaseTimer >= m_ShockFireTime) {
 				DeactivateWeapon();
 				break;
 			}
@@ -221,14 +222,14 @@ int cWeaponShockwave::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x48a650
 void cWeaponShockwave::Render()
 {
-	if (m_state == tWeaponStateInUse && m_unk0x188 != 1) {
-		Vector raw = ((cUnk0x48View*) m_unk0x190->GetCurrentMobile()->m_pRenderObject)->m_pos;
+	if (m_state == tWeaponStateInUse && m_unk0x188 != tShockwavePhaseStart) {
+		Vector raw = m_unk0x190->GetCurrentMobile()->m_pRenderObject->m_pos;
 		Vector top = raw;
 		top.m_y = raw.m_y + 1.0f;
 
 		for (int i = 0; i < 6; i++) {
-			float scale = FMUL(FADD(FMUL(FMUL(m_unk0x670[i], 0.0125f), 0.5f), 0.5f), 30.0f);
-			m_ring.Render(m_unk0x670[i], scale, CalculateRingColour(m_unk0x670[i]), m_unk0x688[i], top);
+			float scale = FMUL(FADD(FMUL(FMUL(m_ringRadius[i], 0.0125f), 0.5f), 0.5f), 30.0f);
+			m_ring.Render(m_ringRadius[i], scale, CalculateRingColour(m_ringRadius[i]), m_ringNoisePhase[i], top);
 		}
 
 		m_sparks.Render(raw);
@@ -248,7 +249,7 @@ void cWeaponShockwave::ShockThemCars()
 		}
 	}
 
-	m_unk0x6ac++;
+	m_shockCount++;
 }
 
 // A colour value of the material description, built as a temporary and copied as one block.
@@ -278,7 +279,7 @@ void cShockwaveRing::Initialise()
 
 	m_mesh->FUN_inline_SetVertices(cRenderer::Instance()->CreateVertexBuffer(9, 0x63, 1, 1));
 	m_mesh->FUN_inline_SetIndices(cRenderer::Instance()->CreatePrimitiveBuffer(tTriangleListPrimitive, 0x180));
-	FillRingVertexBuffer((cShockVB*) m_mesh->FUN_inline_GetVertices(), 1.0f, 1.0f, 0, 0);
+	FillRingVertexBuffer(m_mesh->FUN_inline_GetVertices(), 1.0f, 1.0f, 0, 0);
 	if (m_mesh->FUN_inline_GetIndices()->Open(0, 0, 1) == 1) {
 		int base = 0;
 		unsigned short* out = m_mesh->FUN_inline_GetIndices()->m_vertexIndices;
@@ -318,11 +319,11 @@ void cShockwaveRing::RenderDirectly(void* p_a)
 	cActiveLights lights;
 	lights.m_lightMask = 0;
 	m_count = 0;
-	FillRingVertexBuffer((cShockVB*) m_mesh->FUN_inline_GetVertices(), entry->m_unk0x14, entry->m_unk0x18, 1, entry->m_unk0x0c);
-	float level = entry->m_unk0x10;
+	FillRingVertexBuffer(m_mesh->FUN_inline_GetVertices(), entry->m_radius, entry->m_height, 1, entry->m_noisePhase);
+	float level = entry->m_halfSize;
 	gpRenderer->GetMaterial(m_material)->m_emissive = sMaterialColourValue(level, level, 0.0f, level);
 
-	gpRenderer->SetWorldMatrix(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), &entry->m_unk0x00);
+	gpRenderer->SetWorldMatrix(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), &entry->m_position);
 	gpRenderer->SetupLights(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, lights);
 	gpRenderer->ProcessAndRenderGeometry(*m_mesh);
 }
@@ -342,7 +343,7 @@ void cShockwaveRing::Shutdown()
 
 // Builds the ring's strip of 33 columns of 3 vertices, each column displaced by the noise table.
 // FUNCTION: LEGORACERS2 0x48ab80
-void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_radius, float p_height, int p_lockFlags, int p_angle)
+void cShockwaveRing::FillRingVertexBuffer(cVertexBuffer* p_vb, float p_radius, float p_height, int p_lockFlags, int p_angle)
 {
 	float half = p_height * 0.5f;
 	p_height = half;
@@ -366,7 +367,7 @@ void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_radius, float 
 			float y = p_height;
 			for (int layer = 3; layer != 0; layer--) {
 				pos.m_y = y;
-				p_vb->SetVector(&pos);
+				p_vb->SetVector(pos);
 				p_vb->SetTextureCoord(0, uv);
 				p_vb->SetNextVertex();
 				y += step;
@@ -392,11 +393,11 @@ void cShockwaveRing::Render(float p_radius, float p_height, float p_size, int p_
 		return;
 	}
 
-	entry->m_unk0x14 = p_radius;
-	entry->m_unk0x10 = size;
-	entry->m_unk0x0c = p_angle;
-	entry->m_unk0x00 = p_pos;
-	entry->m_unk0x18 = p_height;
+	entry->m_radius = p_radius;
+	entry->m_halfSize = size;
+	entry->m_noisePhase = p_angle;
+	entry->m_position = p_pos;
+	entry->m_height = p_height;
 	int depth = gpRenderer->GetZOrder((Vector*) &p_pos);
 	gpRenderer->m_caches[0]->Add(tEffectRenderer, entry, this, depth);
 	m_count++;
@@ -435,10 +436,10 @@ void cShockwaveParticles::Initialise(float p_a, float p_b)
 	Shutdown();
 	m_count = 0;
 	Vector v(0.0f, 0.0f, 0.0f);
-	m_unk0x400 = v;
+	m_position = v;
 	v.Set(0.0f, 0.01f, 0.0f);
-	m_unk0x3f4 = v;
-	m_unk0x418 = 0.005f;
+	m_rotation = v;
+	m_spinRate = 0.005f;
 
 	for (int i = 0; i < 0xfa; i++) {
 		cParticle* node = gParticleManager.GetParticle();
@@ -497,10 +498,10 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 			colors[corner].FUN_inline_Scale(FUN_inline_ClampByte(FloatToInt(fade)));
 		}
 
-		m_unk0x3f4.m_y = m_unk0x3f4.m_y + m_unk0x418;
-		m_unk0x418 = m_unk0x418 + 0.0025f;
+		m_rotation.m_y = m_rotation.m_y + m_spinRate;
+		m_spinRate = m_spinRate + 0.0025f;
 		Matrix rot;
-		rot.RotAnglesToMatrix(m_unk0x3f4);
+		rot.RotAnglesToMatrix(m_rotation);
 		Vector axisX;
 		axisX.Set(rot.m_m[0][0], rot.m_m[1][0], rot.m_m[2][0]);
 		Vector axisZ;
@@ -517,7 +518,7 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 			nodes[i]->m_colour = colors[i & 3];
 		}
 
-		m_unk0x40c = Vector(0.0f, 0.0f, 0.0f);
+		m_positionDelta = Vector(0.0f, 0.0f, 0.0f);
 	}
 	return 1;
 }
@@ -525,8 +526,8 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 // FUNCTION: LEGORACERS2 0x48b2e0
 void cShockwaveParticles::Render(Vector& p_pos)
 {
-	m_unk0x400 = p_pos;
-	int z = gpRenderer->GetZOrder(&m_unk0x400);
+	m_position = p_pos;
+	int z = gpRenderer->GetZOrder(&m_position);
 	cRenderer* view = gpRenderer;
 	view->m_caches[0]->Add(tEffectRenderer, 0, this, z);
 }
@@ -534,9 +535,9 @@ void cShockwaveParticles::Render(Vector& p_pos)
 // FUNCTION: LEGORACERS2 0x48b330
 void cShockwaveParticles::RenderDirectly(void* p_a)
 {
-	Vector delta = m_unk0x400;
+	Vector delta = m_position;
 	cParticle** node = m_nodes;
-	delta -= m_unk0x40c;
+	delta -= m_positionDelta;
 	if (m_count > 0) {
 		gpRenderer->SetRenderPipeline(tParticleRendering);
 		gpRenderer->SetupParticleRendering(m_tex, (*node)->m_transparency, (*node)->FUN_inline_GetXSize(), (*node)->FUN_inline_GetMaxSize());
@@ -548,7 +549,7 @@ void cShockwaveParticles::RenderDirectly(void* p_a)
 		gpRenderer->SetRenderPipeline(tUndoParticleRendering);
 	}
 
-	m_unk0x40c = delta;
+	m_positionDelta = delta;
 }
 
 // FUNCTION: LEGORACERS2 0x48b440

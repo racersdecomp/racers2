@@ -2,6 +2,7 @@
 #define SHOCKWAVE_H
 
 struct cRenderGroup;
+class cVertexBuffer;
 
 #include "weapon.h"
 #include "particlepool.h"
@@ -15,74 +16,21 @@ class cSoundVoice;
 // 250 particle "spark" emitter at 0x194 (vtable 0x533b84) and a ring of up to six expanding
 // shockwave quads at 0x5b4 (vtable 0x533b70). All names are guesses from behaviour.
 
+// UNSURE-NAME: sub-state (cWeapon::m_unk0x188) of the shockwave, named after what UpdateObject does in each.
+enum eShockwavePhase {
+	tShockwavePhaseStart = 1,  // set up the ring radii and the sparks
+	tShockwavePhaseBuild = 2,  // m_ShockBuildTime: rings close in, sparks gather
+	tShockwavePhaseFire = 3    // m_ShockFireTime: the shocks
+};
+
 // One of the six shockwave rings queued for drawing by the ring effect (0x1c bytes).
 // SIZE 0x1c
-struct sShockRingEntry {
-	Vector m_unk0x00;     // 0x00 position
-	unsigned int m_unk0x0c; // 0x0c noise phase
-	float m_unk0x10;     // 0x10 half size
-	float m_unk0x14;     // 0x14 radius
-	float m_unk0x18;     // 0x18 height
-};
-
-// Vertex buffer of the ring mesh, with the slots this unit uses (renderer object).
-class cShockVB {
-public:
-	virtual void Delete();
-	virtual int Open(int p_a, int p_b, int p_c, int p_d); // lock
-	virtual void Close(int p_a);                           // unlock
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void Copy();
-	virtual void SetModifiable();
-	virtual void SetDirectAccess(int p_a);
-	virtual void Optimise();
-	virtual void GetHardwareBuffer();
-	virtual void GetFlags();
-	virtual void GetVertexSize();
-	virtual void GetNumVertices();
-	virtual void GetNumTextureCoords();
-	virtual void GetVertexOffset();
-	virtual void GetVectorOffset();
-	virtual void GetNormalOffset();
-	virtual void GetColourOffset();
-	virtual void GetTextureCoordsOffset();
-	virtual void SetVertex(int p_a);        // seek
-	virtual void SetNextVertex();               // next vertex
-	virtual void VTable0x54();
-	virtual void VTable0x58();
-	virtual void VTable0x5c();
-	virtual void VTable0x60();
-	virtual void VTable0x64();
-	virtual void VTable0x68();
-	virtual void VTable0x6c();
-	virtual void VTable0x70();
-	virtual void VTable0x74();
-	virtual void SetVector(const Vector* p_pos);          // set position
-	virtual void VTable0x7c();
-	virtual void VTable0x80();
-	virtual void VTable0x84();
-	virtual void VTable0x88();
-	virtual void VTable0x8c();
-	virtual void SetTextureCoord(int p_a, const float* p_uv);  // set texture coordinates
-};
-
-// Material description handed to the renderer's LoadMaterial (0x60 bytes; the fields the ring
-// sets are the only ones known).
-struct sShockMaterial {
-	float m_unk0x00[12]; // 0x00
-	float m_unk0x30;     // 0x30
-	float m_unk0x34;     // 0x34
-	float m_unk0x38;     // 0x38
-	float m_unk0x3c;     // 0x3c
-	float m_unk0x40;     // 0x40
-	float m_unk0x44;     // 0x44
-	int m_unk0x48;       // 0x48
-	int m_unk0x4c;       // 0x4c
-	int m_unk0x50;       // 0x50 4
-	char m_unk0x54;      // 0x54
-	char m_unk0x55[7];   // 0x55
-	int m_unk0x5c;      // 0x5c
+struct sShockRingEntry { // member names: UNSURE-NAME
+	Vector m_position;     // 0x00 position
+	unsigned int m_noisePhase; // 0x0c noise phase
+	float m_halfSize;     // 0x10 half size
+	float m_radius;     // 0x14 radius
+	float m_height;     // 0x18 height
 };
 
 // The effect spawner at gTheGameManager.m_pEffectsManager->m_unk0x64 is effectsmanager.h cExplosionManager (effectspawner.cpp).
@@ -102,7 +50,7 @@ public:
 	void Shutdown();         // 0x48ab40 shut down
 
 	// Builds the ring strip; the original passes this in ecx and does not use it.
-	void FillRingVertexBuffer(cShockVB* p_vb, float p_a, float p_b, int p_c, int p_d);
+	void FillRingVertexBuffer(cVertexBuffer* p_vb, float p_a, float p_b, int p_c, int p_d);
 	void Render(float p_a, float p_b, float p_c, int p_d, const Vector& p_pos);
 
 	cRenderGroup* m_mesh;             // 0x04
@@ -133,13 +81,14 @@ public:
 	int Update(float p_t, float p_total); // update them
 	void Render(Vector& p_pos);
 
+	// members from 0x3f4: UNSURE-NAME
 	cParticle* m_nodes[250];  // 0x004
 	int m_count;               // 0x3ec
 	int m_tex;                 // 0x3f0
-	Vector m_unk0x3f4;          // 0x3f4 rotation angles
-	Vector m_unk0x400;          // 0x400 current position
-	Vector m_unk0x40c;          // 0x40c last position delta
-	float m_unk0x418;          // 0x418 spin rate
+	Vector m_rotation;          // 0x3f4 rotation angles
+	Vector m_position;          // 0x400 current position
+	Vector m_positionDelta;          // 0x40c last position delta
+	float m_spinRate;          // 0x418 spin rate
 };
 
 // SIZE 0x6bc
@@ -177,18 +126,19 @@ public:
 	static const int m_TotalShocks;      // 0x533ab4 (PS2 dead-data list; the use is folded)
 	static float m_NextShockTime;        // 0x575cec (dynamic init)
 
+	// members below: UNSURE-NAME
 	cShockwaveParticles m_sparks;      // 0x194
-	int m_unk0x5b0;             // 0x5b0 texture
+	int m_texture;             // 0x5b0 texture
 	cShockwaveRing m_ring;          // 0x5b4
-	float m_unk0x670[6];        // 0x670 ring radii
-	int m_unk0x688[6];          // 0x688 ring noise phases
-	float m_unk0x6a0;           // 0x6a0 ring speed
-	float m_unk0x6a4;           // 0x6a4 timer
-	float m_unk0x6a8;           // 0x6a8 rumble timer
-	int m_unk0x6ac;             // 0x6ac rumble count
-	cSoundVoice* m_unk0x6b0;    // 0x6b0 "SWCharge"
-	cSoundVoice* m_unk0x6b4;    // 0x6b4 "SWFire"
-	cSoundVoice* m_unk0x6b8;    // 0x6b8 "SWRumble"
+	float m_ringRadius[6];        // 0x670 ring radii
+	int m_ringNoisePhase[6];          // 0x688 ring noise phases
+	float m_ringSpeed;           // 0x6a0 ring speed
+	float m_phaseTimer;           // 0x6a4 timer
+	float m_shockTimer;           // 0x6a8 rumble timer
+	int m_shockCount;             // 0x6ac rumble count
+	cSoundVoice* m_pChargeSound;    // 0x6b0 "SWCharge"
+	cSoundVoice* m_pFireSound;    // 0x6b4 "SWFire"
+	cSoundVoice* m_pRumbleSound;    // 0x6b8 "SWRumble"
 };
 
 #endif // SHOCKWAVE_H
