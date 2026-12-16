@@ -16,6 +16,7 @@
 #include "unk5544a8.h"
 #include "gamemanager.h"
 #include "hud.h"
+#include "legocar.h"
 
 
 
@@ -60,22 +61,7 @@ float TimeGateValues[] = {
 	0.5f, -1.0f
 };
 
-// A four byte colour whose constructor sets all channels to 255 (three instances, 0x578254,
-// 0x578498 and 0x57849c).
-struct sBonusColour {
-	sBonusColour()
-	{
-		m_r = 0xff;
-		m_g = 0xff;
-		m_b = 0xff;
-		m_a = 0xff;
-	}
-
-	unsigned char m_r;
-	unsigned char m_g;
-	unsigned char m_b;
-	unsigned char m_a;
-};
+// A four byte colour initialised to opaque white (three instances, 0x578254, 0x578498 and 0x57849c).
 
 // The constructor arguments are a macro because reccmp takes the last identifier followed by a
 // parenthesis in a GLOBAL declaration as the variable's name.
@@ -89,13 +75,13 @@ struct sBonusColour {
 const sVec2 g_bonusIconSize(0.02f, 0.026666667f);
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x578254
-sBonusColour g_playerOverlayColour;
+cBGRA g_playerOverlayColour(0xff, 0xff, 0xff, 0xff);
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x578498
-sBonusColour g_pickupOverlayColour;
+cBGRA g_pickupOverlayColour(0xff, 0xff, 0xff, 0xff);
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x57849c
-sBonusColour g_targetOverlayColour;
+cBGRA g_targetOverlayColour(0xff, 0xff, 0xff, 0xff);
 // Description of every bonus game object (only the head is read by cObject's constructor).
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x578218
@@ -446,7 +432,7 @@ void cBonusGameManager::DropAllPickups()
 				Vector spawn = *m_pRacer->GetPosition();
 				Vector up(0.0f, 1.0f, 0.0f);
 				Matrix m;
-				m = *(((cBonusPerson*) m_pRacer->m_unk0x1f8)->GetRot());
+				m = *m_pRacer->m_unk0x1f8->GetRot();
 				up *= m;
 				spawn.m_x += up.m_x;
 				spawn.m_y += up.m_y;
@@ -476,8 +462,7 @@ int cBonusGameManager::UpdateScoreHUDItems()
 {
 	int result = 0;
 	sBestTime* record = gpGameData->m_bestTimes.GetBestBonusTime(gpRaceData->m_worldID, m_difficulty);
-	int bits = *(int*) &record->m_time;
-	float time = *(float*) &bits;
+	float time = record->m_time;
 	float limit = m_startTime - m_gameTimer;
 
 	if (time < 0.0f || limit < time) {
@@ -600,8 +585,8 @@ void cBonusGameManager::SetUpHUD(sBonusGameHUDItems& p_items)
 void cBonusGameManager::InitMapHUDItems()
 {
 	cHUDPositions* config = &gTheGameManager.m_pHUDManager->m_positions;
-	*(sVec2*) &m_mapOrigin.m_x = *config->GetHUDPosition(0x41);
-	*(sVec2*) &m_mapSize.m_x = *config->GetHUDPosition(0x42);
+	m_mapOrigin = *config->GetHUDPosition(0x41);
+	m_mapSize = *config->GetHUDPosition(0x42);
 
 		cTerrain2* bounds;
 	bounds = gpRaceData->m_pBaseTerrain;
@@ -629,8 +614,8 @@ void cBonusGameManager::InitScoreHUDItems()
 
 // The sprite loops of VTable0x80: the position / size scratch is four floats.
 struct sBonusSpriteStep {
-	float m_pos[2];
-	float m_size[2];
+	sVec2 m_pos;
+	sVec2 m_size;
 };
 
 // FUNCTION: LEGORACERS2 0x497c80
@@ -638,16 +623,16 @@ void cBonusGameManager::InitCarriedHUDItems()
 {
 	cHUDPositions* config = &gTheGameManager.m_pHUDManager->m_positions;
 	sBonusSpriteStep step;
-	*(sVec2*) step.m_pos = *config->GetHUDPosition(0x47);
-	*(sVec2*) step.m_size = *config->GetHUDPosition(0x48);
+	step.m_pos = *config->GetHUDPosition(0x47);
+	step.m_size = *config->GetHUDPosition(0x48);
 
 	for (int i = 0; i < 5; i++) {
 		cOverlay* sprite = m_ppCarriedOverlays[i];
 		sprite->SetTexturePage(m_pickupIconOff);
-		sprite->SetPosition(*((sVec2*) step.m_pos));
-		sprite->SetSize(*(sVec2*) step.m_size);
+		sprite->SetPosition(step.m_pos);
+		sprite->SetSize(step.m_size);
 		sprite->SetVisibility(0);
-		step.m_pos[0] = step.m_size[0] + step.m_pos[0] + c_unk0x534564;
+		step.m_pos.m_x = step.m_size.m_x + step.m_pos.m_x + c_unk0x534564;
 	}
 }
 
@@ -664,7 +649,7 @@ void cBonusGameManager::UpdateHUD()
 // FUNCTION: LEGORACERS2 0x497d80
 void cBonusGameManager::UpdateMapHUDItems()
 {
-	float screen[2];
+	sVec2 screen;
 	Matrix m;
 
 	int i = 0;
@@ -673,8 +658,8 @@ void cBonusGameManager::UpdateMapHUDItems()
 			if (((cBonusPickup*) m_pickups[i])->m_unk0x180 == 1) {
 				cOverlay* sprite = m_ppPickupOverlays[i];
 				sprite->SetVisibility(1);
-				GetMapDotPosition(*((sVec2*) screen), *m_pickups[i]->GetPos());
-				sprite->SetPosition(*((sVec2*) screen));
+				GetMapDotPosition(screen, *m_pickups[i]->GetPos());
+				sprite->SetPosition(screen);
 			}
 			else {
 				m_ppPickupOverlays[i]->SetVisibility(0);
@@ -683,15 +668,15 @@ void cBonusGameManager::UpdateMapHUDItems()
 		} while (i < m_numPickups);
 	}
 
-	GetMapDotPosition(*((sVec2*) screen), *m_pRacer->GetPosition());
+	GetMapDotPosition(screen, *m_pRacer->GetPosition());
 	m = *m_pRacer->GetOrientation();
 	m_pPlayerOverlay->SetAngle((float) atan2(m.m_m[0][2], -m.m_m[2][2]) - g_pi * 0.5f);
-	m_pPlayerOverlay->SetPosition(*((sVec2*) screen));
+	m_pPlayerOverlay->SetPosition(screen);
 	m_pPlayerOverlay->SetVisibility(1);
 
 	if (m_bShowTarget != 0) {
-		GetMapDotPosition(*((sVec2*) screen), m_vTargetPos);
-		m_pTargetOverlay->SetPosition(*((sVec2*) screen));
+		GetMapDotPosition(screen, m_vTargetPos);
+		m_pTargetOverlay->SetPosition(screen);
 		m_pTargetOverlay->SetVisibility(1);
 	}
 	else {
@@ -731,16 +716,16 @@ void cBonusGameManager::LoadTextures()
 	m_pickupTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\pickup.tga", 0, -1, 1, 1);
 	m_targetTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\target.tga", 0, -1, 1, 1);
 
-	m_pPlayerOverlay->SetColour(*(const cBGRA*) &g_playerOverlayColour);
+	m_pPlayerOverlay->SetColour(g_playerOverlayColour);
 	m_pPlayerOverlay->SetSize(g_bonusIconSize);
 	m_pPlayerOverlay->SetTexturePage(m_playerTexture);
-	m_pTargetOverlay->SetColour(*(const cBGRA*) &g_targetOverlayColour);
+	m_pTargetOverlay->SetColour(g_targetOverlayColour);
 	m_pTargetOverlay->SetSize(g_bonusIconSize);
 	m_pTargetOverlay->SetTexturePage(m_targetTexture);
 
 	for (int i = 0; i < 16; i++) {
 		cOverlay* sprite = m_ppPickupOverlays[i];
-		sprite->SetColour(*(const cBGRA*) &g_pickupOverlayColour);
+		sprite->SetColour(g_pickupOverlayColour);
 		sprite->SetSize(g_bonusIconSize);
 		sprite->SetTexturePage(m_pickupTexture);
 		sprite->SetVisibility(0);
