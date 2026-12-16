@@ -6,3 +6,4 @@ tools/repair_ledger.tsv merge=union
 src/stubs_auto.cpp text eol=lf
 *.obj binary
 *.lib binary
+tools/closure_reviewed.tsv merge=union
