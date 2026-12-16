@@ -73,7 +73,7 @@ inline float GetRaceTime(int p_index)
 
 // FUNCTION: LEGORACERS2 0x40b9c0
 cRaceManager::cRaceManager(sInitRaceManager* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_time(0), m_unk0x60(0), m_unk0x64(0), m_unk0x6c(0), m_state(10)
+	: cObject(tGeneral, p_desc, 0), m_time(0), m_unk0x60(0), m_unk0x64(0), m_unk0x6c(0), m_state(tRaceManagerStateEnded)
 {
 }
 
@@ -121,7 +121,7 @@ int cRaceManager::UpdateObject(float p_time)
 	m_time = FSUM(p_time, m_time);
 
 	switch (m_state) {
-	case 0: {
+	case tRaceManagerStateStart: {
 		float fade = g_k0x52f73c;
 		gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(2, fade);
 		cCheckPointSupervisor* cps = m_unk0x64;
@@ -174,14 +174,14 @@ int cRaceManager::UpdateObject(float p_time)
 		cStartOfRace* lights = m_unk0x6c;
 		lights->m_state = tStartOfRaceStateBegin;
 		lights->m_time = 0;
-		m_state = 1;
+		m_state = tRaceManagerStateCountdown;
 		m_time = 0;
 		m_unk0x64->ResetTimers();
 		v = m_unk0x60;
 		FUN_inline_GetFrameTimer()->ResetTimer(v);
 		return 1;
 	}
-	case 1:
+	case tRaceManagerStateCountdown:
 		if (m_unk0x6c->m_state == tStartOfRaceStateGo) {
 			if (m_unk0x60 == 0 && gpRaceData->m_raceType != tRaceTypeDemo) {
 				gpInputSystem->SwitchAllForceFeedback(1);
@@ -189,13 +189,13 @@ int cRaceManager::UpdateObject(float p_time)
 
 			m_unk0x64->ResetTimers();
 			m_unk0x64->StartTimers();
-			m_state = (gpRaceData->m_raceType == tRaceTypeDemo) + 2;
+			m_state = (gpRaceData->m_raceType == tRaceTypeDemo) + 2; // Racing, or Demo when 1: arithmetic, enumerator form changes the codegen
 			m_time = 0;
 			gTheGameManager.PlayMusic(tMusicWorld, (gpRaceData->m_trackID != 5 ? -2 : 0) + 4);
 			return 1;
 		}
 		break;
-	case 2: {
+	case tRaceManagerStateRacing: {
 		AdjustDynamicCatchup();
 		sRaceData* gs = gpRaceData;
 		if (gs->m_raceType == tRaceTypeTimeAttack && (GetRaceState(0)->GetStateFlags() & 4) != 0) {
@@ -246,7 +246,7 @@ int cRaceManager::UpdateObject(float p_time)
 			}
 		}
 
-		m_state = 4;
+		m_state = tRaceManagerStateFinishing;
 		SetCinematicsEnabled(1);
 		cInputManager* input = gpInputSystem;
 		input->SwitchAllForceFeedback(0);
@@ -260,7 +260,7 @@ int cRaceManager::UpdateObject(float p_time)
 
 		if (m_unk0x60 != 0) {
 			gTheGameManager.m_pSecondaryManager->StartMenu(tMenuPostRace);
-			m_state = 8;
+			m_state = tRaceManagerStatePostRaceMenu;
 			m_time = g_k0x52f72c;
 		}
 		else {
@@ -273,7 +273,7 @@ int cRaceManager::UpdateObject(float p_time)
 			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 				gpRaceData->FUN_inline_Racer(i)->SetRacerControl(2);
 				if (FUN_inline_Session()->m_mode == 1) {
-					m_state = 5;
+					m_state = tRaceManagerStateNetWaitEnd;
 				}
 			}
 
@@ -282,7 +282,7 @@ int cRaceManager::UpdateObject(float p_time)
 
 		break;
 	}
-	case 12: {
+	case tRaceManagerStateCredits: {
 		cCredits* list = gTheGameManager.m_pEndCredits;
 		if (list != 0 && list->m_active == 0) {
 			list->InitText();
@@ -297,10 +297,10 @@ int cRaceManager::UpdateObject(float p_time)
 			}
 		}
 
-		m_state = 0;
+		m_state = tRaceManagerStateStart;
 		return 1;
 	}
-	case 3: {
+	case tRaceManagerStateDemo: {
 		AdjustDynamicCatchup();
 		int done = gTheGameManager.m_pSecondaryManager->GetButtonPressed(0xffffffff);
 		int over = GetRaceState(0)->GetLap() > GetRaceState(0)->GetNumLaps();
@@ -309,7 +309,7 @@ int cRaceManager::UpdateObject(float p_time)
 		}
 		if (done != 0 || over != 0) {
 			m_time = 0;
-			m_state = 9;
+			m_state = tRaceManagerStateDemoEnd;
 			float fade = g_k0x52f738;
 			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(3, fade);
 			gTheGameManager.m_pDemoManager->Sleep();
@@ -318,33 +318,33 @@ int cRaceManager::UpdateObject(float p_time)
 
 		break;
 	}
-	case 5:
+	case tRaceManagerStateNetWaitEnd:
 		AdjustDynamicCatchup();
 		if (FUN_inline_Session()->CanEndRace() != 0) {
 			m_time = 0;
-			m_state = 4;
+			m_state = tRaceManagerStateFinishing;
 			return 1;
 		}
 
 		break;
-	case 4:
+	case tRaceManagerStateFinishing:
 		AdjustDynamicCatchup();
 		if (m_time >= g_k0x52f72c) {
 			if (gpRaceData->m_gameType == tGameTypeNetwork && FUN_inline_Session()->m_mode == 2) {
-				m_state = 8;
+				m_state = tRaceManagerStatePostRaceMenu;
 				m_unk0x60 = 0;
 				m_time = 0;
 				return 1;
 			}
 
-			m_state = 6;
+			m_state = tRaceManagerStatePostRaceWait;
 			m_unk0x60 = 0;
 			m_time = 0;
 			return 1;
 		}
 
 		break;
-	case 6:
+	case tRaceManagerStatePostRaceWait:
 		AdjustDynamicCatchup();
 		if (CheckHumanRacersForButtonPress(-1) != 0) {
 			if (m_unk0x60 == 0) {
@@ -361,18 +361,18 @@ int cRaceManager::UpdateObject(float p_time)
 			if (m_unk0x74 != 0) {
 				StopRacersAndWeapons();
 				m_unk0x74->Activate((cLegoRacer*) gpRaceData->m_pRacer[0], 1);
-				m_state = 7;
+				m_state = tRaceManagerStateEndScript;
 				return 1;
 			}
 
 			gTheGameManager.m_pSecondaryManager->StartMenu(tMenuPostRace);
 			SetCinematicsEnabled(0);
-			m_state = 8;
+			m_state = tRaceManagerStatePostRaceMenu;
 			return 1;
 		}
 
 		break;
-	case 7:
+	case tRaceManagerStateEndScript:
 		if (m_unk0x74->IsRunning() == 0) {
 			gTheGameManager.m_pHUDManager->ClearAllHUDs();
 			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
@@ -388,15 +388,15 @@ int cRaceManager::UpdateObject(float p_time)
 
 			gTheGameManager.m_pSecondaryManager->StartMenu(tMenuPostRace);
 			SetCinematicsEnabled(0);
-			m_state = 8;
+			m_state = tRaceManagerStatePostRaceMenu;
 			return 1;
 		}
 
 		break;
-	case 8:
+	case tRaceManagerStatePostRaceMenu:
 		AdjustDynamicCatchup();
 		return 1;
-	case 9:
+	case tRaceManagerStateDemoEnd:
 		if (m_time > g_k0x52f738) {
 			QuitRace(1);
 		}
@@ -960,7 +960,7 @@ void cRaceManager::EndRace(int p_flag)
 		gpRaceData->FUN_inline_Racer(i)->FreezePlayer(1);
 	}
 
-	m_state = 10;
+	m_state = tRaceManagerStateEnded;
 	gTheGameManager.m_pWeaponsManager->DeActivateAllWeapons();
 	gTheGameManager.m_pEffectsManager->InitialiseObject();
 	if (p_flag != 0) {
@@ -976,7 +976,7 @@ void cRaceManager::RestartRace(int p_a)
 	m_unk0x60 = p_a;
 	EndRace(0);
 	cSoundInterface::GetSoundSystem(1)->FlushCache(2);
-	m_state = gTheGameManager.m_pStoryManager->DoINeedToPlayTheCredits() != 0 ? 12 : 0;
+	m_state = gTheGameManager.m_pStoryManager->DoINeedToPlayTheCredits() != 0 ? tRaceManagerStateCredits : tRaceManagerStateStart;
 }
 
 // FUNCTION: LEGORACERS2 0x40e870
@@ -1002,7 +1002,7 @@ void cRaceManager::NextRace(int p_world, int p_race, int p_c)
 // FUNCTION: LEGORACERS2 0x40e8e0
 void cRaceManager::QuitRace(int p_a)
 {
-	int eight = m_state == 8;
+	int eight = m_state == tRaceManagerStatePostRaceMenu;
 	EndRace(1);
 	if (gpRaceData->m_raceType == tRaceTypeAdventureRace) {
 		if (eight && p_a != 0) {

@@ -13,6 +13,22 @@
 // PS2 cRaceManager (was sUnk0x554474). The earlier names cGmObj0x7c (gamemgr.h), cGfG554474 (gameflow.h)
 // and cNetScreenB (gamenet.h) are all this class.
 
+// cRaceManager::m_state (UNSURE-NAME: names derived from what UpdateObject does in each state; no PS2 enum found)
+enum eRaceManagerState {
+	tRaceManagerStateStart = 0,        // restart: set up the race, then Countdown
+	tRaceManagerStateCountdown = 1,    // start lights running
+	tRaceManagerStateRacing = 2,
+	tRaceManagerStateDemo = 3,         // demo race (attract mode)
+	tRaceManagerStateFinishing = 4,    // delay after the race ends
+	tRaceManagerStateNetWaitEnd = 5,   // network: wait for CanEndRace
+	tRaceManagerStatePostRaceWait = 6, // wait for a button, then end-of-race script or menu
+	tRaceManagerStateEndScript = 7,    // end-of-race script playing
+	tRaceManagerStatePostRaceMenu = 8,
+	tRaceManagerStateDemoEnd = 9,
+	tRaceManagerStateEnded = 10,       // EndRace done (also the constructor value)
+	tRaceManagerStateCredits = 12
+};
+
 class cStartOfRace;
 class cCheckPointSupervisor;
 class cAISupervisor;
@@ -56,7 +72,7 @@ struct cRaceManager : public cObject {
 	void LoadSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr();
 	void RemoveSoundsThatNeedLoadingLastCosOfThePoxyPCSoundEngineGrrrrrrr();
 
-	int m_state;                             // 0x58
+	int m_state;                             // 0x58 eRaceManagerState (kept int: stores mix in arithmetic)
 	float m_time;                            // 0x5c
 	int m_unk0x60;                           // 0x60 non-zero: replay / second pass (no human control)
 	cCheckPointSupervisor* m_unk0x64;        // 0x64 the "CP Supervisor"

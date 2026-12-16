@@ -75,7 +75,7 @@ int cDemoManager::StateActive(float p_dt)
 		return 0;
 	}
 
-	int active = gTheGameManager.m_pRaceManager->m_state == 3;
+	int active = gTheGameManager.m_pRaceManager->m_state == tRaceManagerStateDemo;
 	if (m_text == 0 && active) {
 		sTextStringProps desc;
 		desc.m_layer = 9;

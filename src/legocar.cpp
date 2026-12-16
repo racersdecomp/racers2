@@ -591,7 +591,7 @@ int cLegoCar::UpdateObject(float p_time)
 		|| gTheGameManager.m_pRaceManager == 0) {
 		m_unk0x224 = 5.0f;
 	}
-	else if (gTheGameManager.m_pRaceManager->m_state >= 2) {
+	else if (gTheGameManager.m_pRaceManager->m_state >= tRaceManagerStateRacing) {
 		m_unk0x224 = p_time + m_unk0x224;
 	}
 	cLegoRacer* params = m_unk0x1bc;

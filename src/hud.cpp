@@ -758,12 +758,12 @@ int cHUD::UpdateObject(float p_time)
 		if (gTheGameManager.m_gameState != tGSRace) {
 			show = 1;
 		}
-		else if (race->m_state == 1) {
+		else if (race->m_state == tRaceManagerStateCountdown) {
 			if (race->m_unk0x6c->m_state > 2) {
 				show = 1;
 			}
 		}
-		else if (race->m_state == 2) {
+		else if (race->m_state == tRaceManagerStateRacing) {
 			show = 1;
 		}
 		if (show) {
@@ -905,7 +905,7 @@ int cHUD::UpdateObject(float p_time)
 			}
 			if (gTheGameManager.m_gameState == tGSRace) {
 				cRaceManager* race = gTheGameManager.m_pRaceManager;
-				done = race->m_state == 6;
+				done = race->m_state == tRaceManagerStatePostRaceWait;
 				if (race->m_unk0x60 != 0) {
 					done = 0;
 				}
@@ -1285,7 +1285,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	Vector view;
 	int changed = 0;
 	int wanted;
-	if (gTheGameManager.m_gameState == tGSRace && gTheGameManager.m_pRaceManager->m_state != 2) {
+	if (gTheGameManager.m_gameState == tGSRace && gTheGameManager.m_pRaceManager->m_state != tRaceManagerStateRacing) {
 		wanted = 0;
 	}
 	else if (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active & (1 << tLegoCheatTopDown)) {
