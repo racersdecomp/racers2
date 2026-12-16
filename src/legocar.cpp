@@ -598,12 +598,12 @@ int cLegoCar::UpdateObject(float p_time)
 	if (params) {
 		m_fadeValue = params->FUN_inline_GetUnk0x70();
 		int follow = params->m_unk0x80;
-		int camera = params->m_unk0x84;
+		cCamera* camera = params->m_unk0x84;
 		if (follow != 0) {
 			m_renderInAllCameras = 1;
 		}
 		else {
-			*(int*) &m_pRenderCam = camera;
+			m_pRenderCam = camera;
 			m_renderInAllCameras = 0;
 		}
 		if (params->CanHaveShield() == 1) {
@@ -626,12 +626,12 @@ int cLegoCar::UpdateObject(float p_time)
 			w->m_fadeValue = m_unk0x1bc->FUN_inline_GetUnk0x70();
 			cLegoRacer* p = m_unk0x1bc;
 			int wfollow = p->m_unk0x80;
-			int wcamera = p->m_unk0x84;
+			cCamera* wcamera = p->m_unk0x84;
 			if (wfollow != 0) {
 				w->m_renderInAllCameras = 1;
 			}
 			else {
-				*(int*) &w->m_pRenderCam = wcamera;
+				w->m_pRenderCam = wcamera;
 				w->m_renderInAllCameras = 0;
 			}
 			if (m_unk0x1bc->CanHaveShield() == 1) {

@@ -298,7 +298,7 @@ public:
 	float m_unk0x78;                   // 0x78
 	float m_unk0x7c;                   // 0x7c
 	int m_unk0x80;                     // 0x80
-	int m_unk0x84;                     // 0x84
+	cCamera* m_unk0x84;                // 0x84 the only camera to render in, when m_unk0x80 is 0
 	cAISupervisor* m_unk0x88;          // 0x88 (PS2 cAISupervisor)
 	cObject* m_unk0x8c;                // 0x8c
 	String24 m_unk0x90;                 // 0x90

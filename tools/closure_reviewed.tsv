@@ -87,3 +87,6 @@ mechai.cpp	enum	*5	m_tick 0x19 / 9 / 0x11 are frame slots; m_state 5/6 are only 
 mechai.cpp	desc	n/a	ctor passes sObjectDesc to cObject and reads no class fields	son147
 textbox.cpp	raw	sprintf\(name\.m_name	string buffer plus printf argument, not an offset (card item 2: false positive)	son150
 textbox.cpp	desc	open	cTextBox ctor takes sObjectDesc* (PS2 sInitTextBox*, not declared); (sObjectDesc*) &desc cast in the manager	son150
+stealth.cpp	raw	m_unk0x198 \+ 1	keyframe-table index arithmetic on a member value, not an offset (card item 2)	son152
+stealth.cpp	enum	n == 6	keyframe index into g_unk0x533d60 (8 keys), not a state (card item 3)	son152
+stealth.cpp	desc	n/a	no desc struct in file; the ctor takes sGeneralMobileDesc (PS2 sInitLegoWeapon), note only	son152

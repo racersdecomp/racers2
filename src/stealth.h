@@ -8,6 +8,14 @@ class cSoundVoice;
 
 // Object at 0x5544a4 (a pointer): bonuspickup.h.
 
+// UNSURE-NAME: cLegoWeapon::m_unk0x188 while the stealth weapon is in use; named after the PS2 constants
+// that time each phase (m_FadeDownTime, m_StealthTime, m_FadeUpTimeInv).
+enum eStealthState {
+	tStealthFadeDown = 0, // flickering out, along the keyframe table
+	tStealthActive = 1,   // hidden; can steal another racer's weapon
+	tStealthFadeUp = 2    // fading back in, then the weapon deactivates
+};
+
 // The stealth weapon ("Stealth Loop" / "Stealth Steal" sounds), 0x1b0 bytes. Created by hand, not
 // through an object factory.
 // VTABLE: LEGORACERS2 0x533df0 cObject
