@@ -13,6 +13,7 @@ typedef cModel sUnk0x48Inner;
 
 class cLegoBrickObject;
 class cLegoUniqueBlocks;
+class cGeneralStatic;
 
 
 // The lists of bricks that make up one world's brick set ("UniqueBricks<World>.txt"), one file name
@@ -173,7 +174,7 @@ public:
 	sBrickCell m_cells[0x24];                  // 0x70 grid position of each brick
 	int m_current;                             // 0x100 index of the brick being moved, or -1
 	cLegoBrickObject* m_currentBrick;          // 0x104
-	cLegoBrickObject* m_pegs[9][4];            // 0x108 the 36 "peg" bricks of the base plate
+	cGeneralStatic* m_pegs[9][4];              // 0x108 the 36 "peg" bricks of the base plate
 	int m_held;                                // 0x198 index of the brick the player holds, or -1
 	cLegoBrickObject* m_heldBrick;             // 0x19c
 	cLegoUniqueBlocks* m_uniqueBricks;             // 0x1a0
