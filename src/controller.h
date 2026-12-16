@@ -79,7 +79,7 @@ public:
 	virtual void CloseClient();
 	virtual void CloseServer();
 	virtual void ServerIsReady(int p_flag);
-	virtual void IsServerReady();
+	virtual int IsServerReady();
 	virtual int GetConnectionStatus();                                                        // session state (gamenet.cpp)
 	virtual int TransmitMessage(void* p_msg, int p_size, int p_type, int p_player, void* p_out); // send a message (chat box, gamenet.cpp)
 	virtual int GetMessageStatus(int p_handle);

@@ -100,31 +100,31 @@ struct sInitNetworkControl : public sInitCObject {
 	sInitNetworkControl(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };
 
-// UNSURE-NAME: enumerators named from what the session does in each state (no PS2 enum). Values not listed
-// (server 5, 7, 9; client 7, 9) have no evidenced meaning and stay numbers.
-enum eNetControlMode { tNetControlModeServer = 1, tNetControlModeClient = 2, tNetControlModeNone = 3 };
+// UNSURE-NAME: values of cNetworkControl::m_mode / m_serverState / m_clientState (the members stay int; no PS2 enum),
+// named from what gamenet.cpp does in each. Values not listed (server 5, 7, 9; client 7, 9) have no evidenced role.
+enum eNetControlMode { eNetControlModeServer = 1, eNetControlModeClient = 2, eNetControlModeNone = 3 };
 enum eNetServerState {
-	tNetServerStateIdle = 0,
-	tNetServerStateStarting = 1,       // server up, waiting for the local player id
-	tNetServerStateLobby = 2,
-	tNetServerStateLoading = 3,        // waiting for every player's data
-	tNetServerStateStartCountdown = 4, // then ServerStartingRace
-	tNetServerStateSyncCountdown = 6,  // then BroadcastSyncPulse
-	tNetServerStateRaceFinished = 8,
-	tNetServerStateNone = 0xb
+	eNetServerStateIdle = 0,
+	eNetServerStateCreating = 1,       // server up, waiting for the local player id
+	eNetServerStateLobby = 2,
+	eNetServerStateLoading = 3,        // waiting for every player's data
+	eNetServerStateStartCountdown = 4, // then ServerStartingRace
+	eNetServerStateSyncCountdown = 6,  // then BroadcastSyncPulse
+	eNetServerStateRaceFinished = 8,
+	eNetServerStateNone = 0xb
 };
 enum eNetClientState {
-	tNetClientStateIdle = 0,
-	tNetClientStateSearching = 1,  // enumerating sessions
-	tNetClientStateConnecting = 2,
-	tNetClientStateJoining = 3,    // connected, waiting for the local player id
-	tNetClientStateLobby = 4,
-	tNetClientStateLoading = 5,    // waiting for every player's data
-	tNetClientStateWaitStart = 6,
-	tNetClientStateWaitSync = 8,
-	tNetClientStateRaceFinished = 10,
-	tNetClientStateFinishSent = 0xb,
-	tNetClientStateNone = 0xd
+	eNetClientStateIdle = 0,
+	eNetClientStateEnumerating = 1,
+	eNetClientStateConnecting = 2,
+	eNetClientStateJoining = 3,        // connected, waiting for the local player id
+	eNetClientStateLobby = 4,
+	eNetClientStateLoading = 5,        // waiting for every player's data
+	eNetClientStateWaitStart = 6,
+	eNetClientStateWaitSync = 8,
+	eNetClientStateRaceFinished = 10,
+	eNetClientStateFinishSent = 0xb,
+	eNetClientStateNone = 0xd
 };
 
 // VTABLE: LEGORACERS2 0x5342bc
