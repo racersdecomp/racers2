@@ -8,6 +8,7 @@
 #include "menuitems.h"
 #include "nameentry.h"
 #include "vec2.h"
+#include "bgra.h"
 #include "menulist.h"     // cLeagueTracks (0x416b20)
 #include "hudiconselect.h" // cMiniFigSelect (0x42c410)
 
@@ -61,22 +62,10 @@ class cNetworkControl;
 #define FE_NET gTheGameManager.m_pNetControl
 
 
-// Colours of the unit's static initialisers (a byte-wise constructor, read as one 32 bit value).
-struct sFeColour {
-	unsigned int m_value;
-	sFeColour(unsigned char p_0, unsigned char p_1, unsigned char p_2, unsigned char p_3)
-	{
-		unsigned char* b = (unsigned char*) &m_value;
-		b[0] = p_0;
-		b[1] = p_1;
-		b[2] = p_2;
-		b[3] = p_3;
-	}
-};
 // A pair of floats with a constructor (the original initialises these dynamically).
 extern sVec2 MenuTabOffset; // offset added to the positions of the menu texts
-extern sFeColour NiceRedColour; // selected item colour (menuitems.cpp g_menuSelectedColor)
-extern sFeColour NiceBlueColour;
+extern cBGRA NiceRedColour; // selected item colour (menuitems.cpp g_menuSelectedColor)
+extern cBGRA NiceBlueColour;
 
 extern const float g_unk0x5302ac;
 

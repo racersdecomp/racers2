@@ -14,9 +14,7 @@
 // One point of the curve, 0x14 bytes.
 // SIZE 0x14
 struct sWaterPoint {
-	float m_x;      // 0x00
-	float m_y;      // 0x04
-	float m_z;      // 0x08
+	Vector m_pos;   // 0x00
 	float m_length; // 0x0c extent of the segment that starts here (texture v)
 	float m_width;  // 0x10 width of the ribbon here
 };
@@ -56,11 +54,11 @@ struct cWaterCourseGrid {
 	void SetVertices(cVertexBuffer* p_vertices) { m_vertices = p_vertices; }
 	void SetOrigin(const sVec2& p_uv)
 	{
-		*(sVec2*) &m_u1 = p_uv;
-		*(sVec2*) &m_u0 = p_uv;
+		m_uv1 = p_uv;
+		m_uv0 = p_uv;
 	}
-	void SetExtent(const sVec2& p_extent) { *(sVec2*) &m_extentU = p_extent; }
-	const sVec2& GetExtent() const { return *(const sVec2*) &m_extentU; }
+	void SetExtent(const sVec2& p_extent) { m_extent = p_extent; }
+	const sVec2& GetExtent() const { return m_extent; }
 	void SetGrid(int p_grid)
 	{
 		m_grid = p_grid;
@@ -69,15 +67,10 @@ struct cWaterCourseGrid {
 
 	cVertexBuffer* m_vertices; // 0x00
 	float* m_heights;               // 0x04 one per row ("Water course grid heights")
-	signed char m_cell;             // 0x08 visibility map cell, -1 = not looked up yet
-	unsigned char m_shift;          // 0x09
-	short m_offset;                 // 0x0a
-	float m_u0;                     // 0x0c texture u, layer 0
-	float m_v0;                     // 0x10 texture v, layer 0 (scrolls)
-	float m_u1;                     // 0x14 texture u, layer 1
-	float m_v1;                     // 0x18 texture v, layer 1 (scrolls)
-	float m_extentU;                // 0x1c
-	float m_extentV;                // 0x20
+	cOcclusionLink m_link;          // 0x08 visibility map cell, layer -1 = not looked up yet (UNSURE-NAME)
+	sVec2 m_uv0;                    // 0x0c texture coordinates, layer 0 (v scrolls)
+	sVec2 m_uv1;                    // 0x14 texture coordinates, layer 1 (v scrolls)
+	sVec2 m_extent;                 // 0x1c
 	int m_grid;                     // 0x24 vertices per side
 	Vector m_centre;                 // 0x28 bounding sphere
 	float m_radius;                 // 0x34

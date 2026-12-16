@@ -1092,10 +1092,10 @@ void cControllerConfig::HighlightOption(int p_index, int p_on)
 	cBGRA colour;
 	if (p_on != 0) {
 		if ((~gTheGameManager.m_pMenuManager->m_activePlayers & 1) == 0) {
-			colour = *(const cBGRA*) &NiceRedColour;
+			colour = NiceRedColour;
 		}
 		else {
-			colour = *(const cBGRA*) &NiceBlueColour;
+			colour = NiceBlueColour;
 		}
 
 		text->SetColour(colour);

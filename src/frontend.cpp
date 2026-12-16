@@ -42,24 +42,6 @@
 
 // sVec2 (a pair of floats with a constructor): frontend.h.
 
-// sFeColour (a colour with a byte-wise constructor): frontend.h.
-
-// Two colours built by one initialiser (highlight colours indexed by the screen style).
-struct sFeColourPair {
-	unsigned int m_v[2];
-	sFeColourPair()
-	{
-		unsigned char* b = (unsigned char*) m_v;
-		b[0] = 0xff;
-		b[1] = 0xff;
-		b[2] = 0xff;
-		b[3] = 0xff;
-		b[4] = 0xd2;
-		b[5] = 0x78;
-		b[6] = 0x14;
-		b[7] = 0xff;
-	}
-};
 
 // GLOBAL: LEGORACERS2 0x561750
 const sVec2 StandardMenuPos(0.7f, 0.5f);
@@ -99,16 +81,16 @@ const sVec2 DefaultHelpTextOutMenuPos(0.5f, 0.95f);
 sVec2 MenuTabOffset(0.04f, 0.02f);
 
 // GLOBAL: LEGORACERS2 0x561714
-sFeColour NiceRedColour(0x62, 0x6a, 0xff, 0xff);
+cBGRA NiceRedColour(0xff, 0x6a, 0x62, 0xff);
 
 // GLOBAL: LEGORACERS2 0x561238
-sFeColour NiceBlueColour(0xc8, 0x6a, 0x62, 0xff);
+cBGRA NiceBlueColour(0x62, 0x6a, 0xc8, 0xff);
 
 // GLOBAL: LEGORACERS2 0x561700
-sFeColour GreyedOutColour(0xff, 0xff, 0xff, 0x80);
+cBGRA GreyedOutColour(0xff, 0xff, 0xff, 0x80);
 
 // GLOBAL: LEGORACERS2 0x561748
-const sFeColourPair MenuTitleColours;
+const cBGRA MenuTitleColours[2] = {cBGRA(0xff, 0xff, 0xff, 0xff), cBGRA(0x14, 0x78, 0xd2, 0xff)};
 
 // GLOBAL: LEGORACERS2 0x561720
 const sVec2 SparkyFoyerMenuPos(0.3f, 0.5f);
@@ -512,15 +494,15 @@ eMenuReturnType cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sE
 					break;
 				}
 			}
-			float pos[2];
-			mouse->GetCursorPosition(*((sVec2*) pos));
-			bool mouseMoved = AbsBits(m_mousePosition.m_x - pos[0]) > 0.0001f || AbsBits(m_mousePosition.m_y - pos[1]) > 0.0001f;
+			sVec2 pos;
+			mouse->GetCursorPosition(pos);
+			bool mouseMoved = AbsBits(m_mousePosition.m_x - pos.m_x) > 0.0001f || AbsBits(m_mousePosition.m_y - pos.m_y) > 0.0001f;
 			if (mouseMoved) {
 				if (m_mouseActiveItem != -1) {
 					step = m_mouseActiveItem - sel;
 				}
-				m_mousePosition.m_x = pos[0];
-				m_mousePosition.m_y = pos[1];
+				m_mousePosition.m_x = pos.m_x;
+				m_mousePosition.m_y = pos.m_y;
 			}
 			if (clickLeft != 0 && m_mouseActiveItem != -1) {
 				step = m_mouseActiveItem - sel;
@@ -1073,7 +1055,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	float hintScale = g_unk0x5302a4;
 	float helpScale = g_unk0x5302a8;
 	sVec2 helpPos = DefaultHelpTextOutMenuPos;
-	int rec[4];
+	int rec[4]; // a sCharacterInfo local would zero it (its constructor); the original does not
 	m_menuHasTab = 0;
 	m_menuCancellable = 1;
 	m_mouseActiveItem = -1;
@@ -2092,7 +2074,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	FindNumMenuOptions();
 	for (i = 0; i < 5; i++) {
 		if (m_greyedOutOptions[i] != 0) {
-			m_texts[i]->SetColour(*(const cBGRA*) &GreyedOutColour);
+			m_texts[i]->SetColour(GreyedOutColour);
 		} else {
 			cBGRA white(0xffffffffu);
 			m_texts[i]->SetColour(white);
@@ -2122,7 +2104,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	m_texts[6]->SetScale(titleScale);
 	m_texts[6]->SetPosition(pos, 1);
 	if (style >= 0) {
-		m_texts[6]->SetColour(*(const cBGRA*) &MenuTitleColours.m_v[style]);
+		m_texts[6]->SetColour(MenuTitleColours[style]);
 	}
 	pos.m_y = pos.m_y + titleGap;
 	for (i = 0; i < 5; i++) {
@@ -2744,11 +2726,11 @@ int cMenuManager::SelectMenuItem()
 				HighlightItem(2, 0);
 				HighlightItem(1, 1);
 				m_greyedOutOptions[0] = 1;
-				m_texts[0]->SetColour(*(const cBGRA*) &GreyedOutColour);
+				m_texts[0]->SetColour(GreyedOutColour);
 				m_greyedOutOptions[2] = 1;
-				m_texts[2]->SetColour(*(const cBGRA*) &GreyedOutColour);
+				m_texts[2]->SetColour(GreyedOutColour);
 				m_greyedOutOptions[3] = 1;
-				m_texts[3]->SetColour(*(const cBGRA*) &GreyedOutColour);
+				m_texts[3]->SetColour(GreyedOutColour);
 			} else {
 				m_greyedOutOptions[1] = 0;
 				m_texts[1]->SetColour(cBGRA(0xffffffffu));
@@ -2807,9 +2789,9 @@ int cMenuManager::SelectMenuItem()
 				HighlightItem(4, 0);
 				HighlightItem(0, 1);
 				m_greyedOutOptions[4] = 1;
-				m_texts[4]->SetColour(*(const cBGRA*) &GreyedOutColour);
+				m_texts[4]->SetColour(GreyedOutColour);
 				m_greyedOutOptions[1] = 1;
-				m_texts[1]->SetColour(*(const cBGRA*) &GreyedOutColour);
+				m_texts[1]->SetColour(GreyedOutColour);
 			} else {
 				m_greyedOutOptions[0] = 0;
 				m_texts[0]->SetColour(cBGRA(0xffffffffu));
@@ -2986,7 +2968,7 @@ int cMenuManager::SelectMenuItem()
 		if (item == 0) {
 			if (gpRaceData->m_raceType == tRaceTypeBonusGame && gpRaceData->m_worldID == tWorldSandyBay) {
 				gpRaceData->m_racerData[~(unsigned int) m_activePlayers & 1].m_bricks =
-					*(sBrickCreationWrapper*) gTheGameManager.m_pSecondaryManager->m_pCarCreationData[0x2d]; // 0x234
+					*gTheGameManager.m_pSecondaryManager->m_pCarCreationData[0x2d]; // 0x234
 				PushMenu(tMenuConfirm, tMenuControlSameAsParent, 0);
 			} else {
 				PushMenu(tMenuChooseCar, tMenuControlSameAsParent, 0);
@@ -3435,7 +3417,7 @@ void cMenuManager::SaveMenuData()
 	case tMenuChooseRacer: {
 		unsigned int player = ~(unsigned int) m_activePlayers & 1;
 		sInitRacerData* rec = &gpRaceData->m_racerData[player];
-		gpGameData->m_lastSelectedCharacter[player] = GetMiniFigInfo(0, *(sCharacterInfo*) &rec->m_character);
+		gpGameData->m_lastSelectedCharacter[player] = GetMiniFigInfo(0, rec->m_character);
 		if (rec->m_character.m_faceID < 5) {
 			rec->m_male = 1;
 		} else {
@@ -3628,17 +3610,17 @@ void cMenuManager::SetUpNetworkSessionsMenu()
 				matched = 1;
 			}
 		}
-		unsigned int color;
+		cBGRA color;
 		if (name != "----------") {
 			m_greyedOutOptions[i] = 0;
-			color = sFeColour(0xff, 0xff, 0xff, 0xff).m_value;
+			color = cBGRA(0xff, 0xff, 0xff, 0xff);
 		} else {
 			m_greyedOutOptions[i] = 1;
-			color = GreyedOutColour.m_value;
+			color = GreyedOutColour;
 		}
 		if (!keep || sel != i) {
 			m_texts[i]->SetText(wide.m_chars, 1, 0);
-			m_texts[i]->SetColour(*(const cBGRA*) &color);
+			m_texts[i]->SetColour(color);
 		}
 	}
 	if (found == -1) {
@@ -3928,19 +3910,19 @@ void cMenuManager::HighlightItem(int p_index, int p_selected)
 {
 	cTextString* text = m_texts[p_index];
 	if (p_selected) {
+		cBGRA colour;
 		if ((~m_activePlayers & 1) == 0) {
-			p_index = NiceRedColour.m_value;
+			colour = NiceRedColour;
 		} else {
-			p_index = NiceBlueColour.m_value;
+			colour = NiceBlueColour;
 		}
-		text->SetColour(*(const cBGRA*) &p_index);
+		text->SetColour(colour);
 		if (m_numTexts > 1 && (m_menuFlags & 1) == 0) {
 			text->m_desc.m_flags |= 0x40;
 			return;
 		}
 	} else {
-		p_index = -1;
-		text->SetColour(*(const cBGRA*) &p_index);
+		text->SetColour(cBGRA(0xffffffffu));
 	}
 	text->m_desc.m_flags &= ~0x40;
 }

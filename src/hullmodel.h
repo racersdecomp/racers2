@@ -3,6 +3,7 @@
 
 #include "collisionbody.h"
 #include "unk679e34.h"
+#include "vec2.h"
 
 // Collision geometry that is loaded from a packed, relocatable block ("pack" at 0x4fab00 writes
 // it out, the unpack at 0x4fa930 / 0x4fa790 patches the pointers in place). The names below are
@@ -13,7 +14,6 @@ struct scAABBtree;
 struct scAABBox; // PS2 type (scAABBtree::SubdivideBox)
 struct scColl; // hullhits.h
 struct scTerrain;
-struct sUnk0x50b380; // hullquery.h
 struct sSatAxis;     // hullhits.h
 
 
@@ -107,16 +107,6 @@ struct sNodeQueue {
 // The terrain a terrain hull is built from (terrain2.h).
 class cTerrain2;
 
-// Result of a ray cast; only the fields used here are known.
-struct sRayHit {
-	Vector m_unk0x00;  // 0x00
-	Vector m_unk0x0c;  // 0x0c
-	float m_unk0x18;
-	float m_unk0x1c;
-	float m_unk0x20;
-	float m_unk0x24;  // 0x24 ray length
-};
-
 extern scTriangle* pTrianglesArray;
 
 // SIZE 0x10
@@ -132,8 +122,8 @@ struct scMesh {
 	int Intersect(scOBox& p_box, const scList16& p_cell, scColl& p_coll);
 	int Intersect(scSphere& p_sphere, scColl& p_coll);
 	int Intersect(scOBox& p_box, scColl& p_coll); // PS2 Intersect(scOBox&, scColl&)
-	int RayIntersect(const Vector& p_a, const Vector& p_b, sUnk0x4d81b0& p_c, const scList16& p_cell);
-	int RayIntersect(const Vector& p_a, const Vector& p_b, sUnk0x4d81b0& p_c);
+	int RayIntersect(const Vector& p_a, const Vector& p_b, sContact& p_c, const scList16& p_cell);
+	int RayIntersect(const Vector& p_a, const Vector& p_b, sContact& p_c);
 	void ResetTriangleIndices(sHullVertex* p_old);
 	char* Read(char* p_base);
 	char* Write(char* p_dst, int& p_size, int p_arg);
@@ -161,7 +151,7 @@ struct scTerrain {
 	void Build(cTerrain2* p_owner);
 	Vector GetPmin() const; // 0x4faf20
 	Vector GetPmax() const; // 0x4faf40
-	int RayIntersect(const Vector& p_a, const Vector& p_b, sUnk0x4d81b0& p_c);
+	int RayIntersect(const Vector& p_a, const Vector& p_b, sContact& p_c);
 	char* FUN_004fad30(char* p_base);
 	char* FUN_004fade0(char* p_dst, int& p_size, int p_arg);
 
@@ -178,9 +168,7 @@ struct scAABBtree {
 		Vector& min = m_unk0x18; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		m_unk0x24 = min = Vector(0.0f, 0.0f, 0.0f);
 		for (int i = 0; i < 4; i++) {
-			float* corner = m_unk0xb4[i];
-			corner[0] = 0;
-			corner[1] = 0;
+			m_unk0xb4[i].Set(0, 0);
 		}
 		Reset();
 	}
@@ -214,8 +202,8 @@ struct scAABBtree {
 	void Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue) const; // one long axis: expand an entry
 	inline void Subdivide2D(float p_min1, float p_min2, float p_max1, float p_max2, const sNodeEntry* p_entry, sNodeQueue* p_queue) const; // two long axes (hullcells.h)
 	void Subdivide3D(float p_min1, float p_min2, float p_min3, float p_max1, float p_max2, float p_max3, const sNodeEntry* p_entry, sNodeQueue* p_queue) const; // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 scBranch = sNodeEntry, scStack = sNodeQueue)
-	int RayIntersect(const Vector& p_a, const Vector& p_b, sUnk0x50b380& p_c); // hullquery.cpp
-	void Intersect(const Vector& p_a, const Vector& p_b, sUnk0x50b380& p_c); // hullquery.cpp (stub)
+	int RayIntersect(const Vector& p_a, const Vector& p_b, sContact& p_c); // hullquery.cpp
+	void Intersect(const Vector& p_a, const Vector& p_b, sContact& p_c); // hullquery.cpp (stub)
 	void FindBranchScale(float p_scale, Vector& p_out) const; // 0x50b380 (PS2 name): half extents of a child at p_scale
 	void SubdivideBox(const scAABBox& p_box, scAABBox* p_out) const; // PS2, unreferenced (no PC code)
 	// PS2 scDebug Output.cpp scAABBtree::DrawBranch(const scBranch*, const scPhysics*) const (scBranch = sNodeEntry):
@@ -247,18 +235,12 @@ struct scAABBtree {
 			Vector m_unk0xa8;             // box maximum
 		};
 	};
-	float m_unk0xb4[4][2];     // 0xb4 corners of a flat box in its plane
+	sVec2 m_unk0xb4[4];        // 0xb4 corners of a flat box in its plane
 	float m_unk0xd4[2];        // 0xd4 child offsets for one long axis
 	char m_unk0xdc[0x24];      // 0xdc
 };
 
 // The model (cCollisionShell = cUnk0x4fa8f0), its geometry (scShape, called cUnk0x4fa930 here
 // before) and node list (scChilds) are declared in collisionbody.h.
-
-// Bits of cCollisionObject::m_unk0x88 as scChilds::AddCollisionObjects writes them.
-struct sUnk0x88Bits {
-	unsigned int m_index : 31;
-	unsigned int m_fixed : 1;
-};
 
 #endif // HULLMODEL_H

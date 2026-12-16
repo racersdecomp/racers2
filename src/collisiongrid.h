@@ -54,6 +54,8 @@ class cMobilePhysics;
 struct sContact {
 	void SwapObjects(Vector* p_offset, cMobilePhysics* p_a, cMobilePhysics* p_b); // reverse the contact (swap the bodies)
 	// PS2 cCollisionInfo members, unreferenced (no PC code):
+	// PS2 scDebug Output.cpp cCollisionInfo::Draw(cCollisionInfo*, int): debug drawing, dead-stripped on PS2 too.
+	void Draw(sContact* p_info, int p_mode);
 	void Inverse();
 	void Transform(Matrix* p_rot, Vector* p_pos);
 	Vector m_unk0x00;            // 0x00

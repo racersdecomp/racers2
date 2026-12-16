@@ -166,3 +166,8 @@ displayrender.cpp	inherent	return \*\(int\*\) &p_f;	FloatBits(): the by-value FL
 displayrender.cpp	inherent	\*\(int\*\) &sprite->m_angle != 0	angle zero test as integer cmp in the original (listing 0x4df3db)	op159
 displayrender.cpp	inherent	\*\(unsigned short\*\) &(effects|flags)	sRenderEffects is bitfields only (PS2 DWARF: no whole-word member); the original reads the word (& 0xfeff, cached in m_unk0xc7a28)	op159
 displayrender.cpp	inherent	\(unsigned char\*\) &m_ambientColour	colour byte pack into the D3DCOLOR (D3DRS_AMBIENT)	op159
+hullgeom.cpp	raw	p_hits\.m_recs[ABC]\[i\]	INHERENT: sHullContact is the deliberate POD twin of sContact (scColl must be an aggregate, C2620 bars a union; PS2 scShape::Intersect emits no element ctors); the cast reads the record as cCollisionInfo (V1/V3)	son192
+hullmesh.cpp	raw	unsigned int bits = \*|absDist = \*\(float\*\) &bits	INHERENT: fabs through the sign bit of a float, written in statements (V1/V3; same shape as the float-sign auto exemption)	son192
+hullquery.cpp	raw	\*\(int\*\) &p_[ab] \^=	INHERENT: xor swap of floats through int (second operand of each line; the auto exemption only takes the first) (V1/V3)	son192
+watercourse.cpp	inherent	\(float\*\) \(?(leftVertex|rightVertex)	byte stride walk of the locked vertex buffer (GetVertexOffset / GetTextureCoordsOffset): vertex format is runtime data	son191
+frontend.cpp	raw	AddMiniFig\(\*\(\(sCharacterInfo\*\) rec\)\)	int[4] local: a sCharacterInfo local adds its zeroing ctor, which the original does not have (CreateMenu 100 -> 94.4 with it)	son191

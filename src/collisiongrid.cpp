@@ -258,7 +258,7 @@ int ProcessRayVoxel(int p_x, int p_z)
 		*pLastStatic = body;
 		pLastStatic++;
 
-		if (body->RayIntersect(*((const Vector*) pRayPos), *((const Vector*) pRayDir), *((sUnk0x4d81b0*) pCollInfo))) {
+		if (body->RayIntersect(*((const Vector*) pRayPos), *((const Vector*) pRayDir), *((sContact*) pCollInfo))) {
 			Occluded = 1;
 		}
 	}

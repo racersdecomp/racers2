@@ -241,13 +241,13 @@ public: // PS2-DECL block: PS2 method names; return types unknown (void placehol
 };
 
 // SIZE 0x70
-struct sUnk0x4d81b0;
+struct sContact;
 class scPartitionerMobile {
 public:
 	scPartitionerMobile(int p_capacity, scNodeBuffer* p_pool, scInfoList* p_list); // 0x507d10
 	void Update();                                                          // 0x507d60
 	int GetMobilesInArea(scPartitionerInfo* p_box, sCollisionShape** p_buf); // 0x507e10
-	int RayIntersect(scPartitionerInfo* p_box, const Vector& p_a, const Vector& p_b, sUnk0x4d81b0& p_c); // segment query
+	int RayIntersect(scPartitionerInfo* p_box, const Vector& p_a, const Vector& p_b, sContact& p_c); // segment query
 	~scPartitionerMobile(); // PS2, unreferenced (no PC code)
 
 	scXSpanList m_x;              // 0x00

@@ -731,3 +731,5 @@
 0x4c5bb0	cModel::ProduceShadowInfo	100*	98.81	w/op152 2026-12-16	G10 header count (same edits); batch re-solve	full cmp.sh
 0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	94.01	100	w/son179 2026-12-16	REPAIRED: g10solve --system --resolve-pads hudgraphics UNIT-COUNT-PAD 53 -> 46 (exact D 57,63)	full cmp.sh; no other row moves
 0x428650	cSecondaryManager::SetRaceData	99.24	98.22%	w/op159 2026-12-16	G10 tie (display.h count shift: cDisplay material block -> D3DMATERIAL8, sViewportRecord/sSpriteQuad removed); same 98.22/99.24 pair as the hdrsys1 and ipad3 rows	D3DMATERIAL8 is what cMaterial::FUN_004fb7f0 fills and SetMaterial takes; PS2 ClipOverlay(sOverlayProps&) (op159.md)
+0x428650	cSecondaryManager::SetRaceData	99.24	98.22	w/son191 2026-12-16	G10 header count (sFeColour struct + forward decls removed, frontend.h includes bgra.h); batch re-solve	full cmp.sh
+0x450e70	cLegoMiniFig::SetupLegodudeFootsteps	100	100*	w/son191 2026-12-16	G10 header count (same edits): one load scheduled later; batch re-solve	full cmp.sh

@@ -458,13 +458,13 @@ int scShape::Intersect(scOBox& p_box)
 
 // Ray test against the spheres and the hull.
 // FUNCTION: LEGORACERS2 0x4fa210
-int scShape::RayIntersect(const Vector& p_start, const Vector& p_dir, sUnk0x4d81b0& p_out)
+int scShape::RayIntersect(const Vector& p_start, const Vector& p_dir, sContact& p_out)
 {
 	int hit = 0;
 	int i = 0;
 	if (m_numSpheres > 0) {
 		do {
-			if (m_spheres[i].RayIntersect(p_start, p_dir, *((sContact*) &p_out))) {
+			if (m_spheres[i].RayIntersect(p_start, p_dir, p_out)) {
 				hit = 1;
 			}
 			i++;
@@ -474,7 +474,7 @@ int scShape::RayIntersect(const Vector& p_start, const Vector& p_dir, sUnk0x4d81
 	if (m_tree != 0 || m_terrain != 0) {
 		int childHit;
 		if (m_tree) {
-			childHit = m_tree->RayIntersect(p_start, p_dir, *((sUnk0x50b380*) &p_out));
+			childHit = m_tree->RayIntersect(p_start, p_dir, p_out);
 		}
 		else {
 			childHit = m_terrain->RayIntersect(p_start, p_dir, p_out);
@@ -547,7 +547,7 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 		hi.m_x += ex;
 		hi.m_y += ey;
 		hi.m_z += ez;
-		if (m_tree->Intersect(lo, hi) && m_tree->m_mesh.RayIntersect(box.m_centre, sweep, *(sUnk0x4d81b0*) &p_out, scAABBtree::TriList)) {
+		if (m_tree->Intersect(lo, hi) && m_tree->m_mesh.RayIntersect(box.m_centre, sweep, p_out, scAABBtree::TriList)) {
 			hit = 1;
 		}
 	}
@@ -555,7 +555,7 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 	if (m_terrain != 0) {
 		scSphere probe;
 		SweepSphere(&probe, &p_box.m_centre, dir, &p_box);
-		if (m_terrain->Intersect(probe) && m_terrain->m_mesh.RayIntersect(box.m_centre, sweep, *(sUnk0x4d81b0*) &p_out)) {
+		if (m_terrain->Intersect(probe) && m_terrain->m_mesh.RayIntersect(box.m_centre, sweep, p_out)) {
 			return 1;
 		}
 	}
