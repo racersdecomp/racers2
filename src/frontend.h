@@ -122,6 +122,17 @@ enum eGameOptionsItem { eGameOptionsItem_Sound, eGameOptionsItem_Controls, eGame
 enum eLoadSaveItem { eLoadSaveItem_Load, eLoadSaveItem_Save, eLoadSaveItem_Back = 5 };
 enum eChooseMCSlotItem { eChooseMCSlotItem_Slot1, eChooseMCSlotItem_Slot2, eChooseMCSlotItem_Back = 5 };
 enum eSoundItem { eSoundItem_SFXAdjust, eSoundItem_MusicAdjust, eSoundItem_SoundQuality, eSoundItem_Back = 5 };
+enum eControlsItem { eControlsItem_Player1, eControlsItem_Player2, eControlsItem_Back = 5 };
+enum eGraphicsItem { eGraphicsItem_Option0, eGraphicsItem_Option1, eGraphicsItem_Option2, eGraphicsItem_Option3, eGraphicsItem_Back = 5 };
+enum eLanguageItem { eLanguageItem_Language };
+enum eConfigureItem { eConfigureItem_ChooseButtons, eConfigureItem_Vibration, eConfigureItem_Back = 5 };
+enum eChooseButtonsItem { eChooseButtonsItem_Confirm };
+enum eSplitScreenItem { eSplitScreenItem_Arcade, eSplitScreenItem_League, eSplitScreenItem_Battle, eSplitScreenItem_Adventure, eSplitScreenItem_BonusGame, eSplitScreenItem_Back };
+enum eNetworkItem { eNetworkItem_Host, eNetworkItem_Join, eNetworkItem_Back = 5 };
+enum eHostItem { eHostItem_Arcade, eHostItem_League, eHostItem_Battle, eHostItem_Back = 5 };
+enum eChooseSessionItem { eChooseSessionItem_Session0, eChooseSessionItem_Session1, eChooseSessionItem_Session2, eChooseSessionItem_Session3, eChooseSessionItem_Session4, eChooseSessionItem_Back };
+enum eChooseP1OrP2Item { eChooseP1OrP2Item_Player1, eChooseP1OrP2Item_Player2, eChooseP1OrP2Item_Back = 5 };
+enum eAdventureItem { eAdventureItem_NewGame, eAdventureItem_Continue, eAdventureItem_Back = 5 };
 
 // SIZE 0x2b4
 // VTABLE: LEGORACERS2 0x5302fc
