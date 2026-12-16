@@ -116,7 +116,7 @@ inline cDirectionalLight::cDirectionalLight(sObjectDesc* p_desc, const sLightIni
 // VTABLE: LEGORACERS2 0x52f914 cPointLight
 class cPointLight : public cObject, public cLight {
 public:
-	cPointLight(sObjectDesc* p_desc)
+	cPointLight(sInitCObject* p_desc)
 		: cObject(tGeneral, p_desc, 0), cLight((sLightDesc*) p_desc), m_position(((sLightDesc*) p_desc)->m_unk0x64),
 		  m_unk0xa0(((sLightDesc*) p_desc)->m_unk0x70)
 	{

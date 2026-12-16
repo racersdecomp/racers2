@@ -116,7 +116,7 @@ enum eStartLightsColour {
 // VTABLE: LEGORACERS2 0x52f8ac
 class cStartLightsManager : public cObject {
 public:
-	cStartLightsManager(sObjectDesc* p_desc);
+	cStartLightsManager(sInitCObject* p_desc);
 	~cStartLightsManager();
 
 	void InitialiseObject();        // 0x40f3d0

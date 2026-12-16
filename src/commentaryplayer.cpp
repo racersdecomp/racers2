@@ -306,12 +306,12 @@ sAsyncRead* FUN_004f2730(int p_index)
 // FUNCTION: LEGORACERS2 0x4f2740
 void cUnk0x4f2110::FUN_004f2740()
 {
-	int bytes;
+	DWORD bytes;
 	ogg_sync_state* sync = &m_sync;
 	ogg_sync_init(sync);
 	char* buffer = ogg_sync_buffer(sync, 0x1000);
 	m_readBuffer = buffer;
-	if (!FUN_004f2610(FUN_004f25a0(m_file, m_unk0x1c, buffer, 0x1000), (DWORD*) &bytes)) {
+	if (!FUN_004f2610(FUN_004f25a0(m_file, m_unk0x1c, buffer, 0x1000), &bytes)) {
 		return;
 	}
 	m_unk0x1c += bytes;
@@ -362,7 +362,7 @@ void cUnk0x4f2110::FUN_004f2740()
 		}
 		buffer = ogg_sync_buffer(&m_sync, 0x1000);
 		m_readBuffer = buffer;
-		if (!FUN_004f2610(FUN_004f25a0(m_file, m_unk0x1c, buffer, 0x1000), (DWORD*) &bytes)) {
+		if (!FUN_004f2610(FUN_004f25a0(m_file, m_unk0x1c, buffer, 0x1000), &bytes)) {
 			__asm int 3
 			return;
 		}
