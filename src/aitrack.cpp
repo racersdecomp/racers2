@@ -239,7 +239,7 @@ int cKillBox::PointInBox(const Vector& p_pos)
 // ---------------------------------------------------------------------------
 
 // FUNCTION: LEGORACERS2 0x4b5460
-cKillSphereSupervisor::cKillSphereSupervisor(sObjectDesc& p_desc) : cObject(tGeneralM1, &p_desc, 0)
+cKillSphereSupervisor::cKillSphereSupervisor(sInitCObject& p_desc) : cObject(tGeneralM1, &p_desc, 0)
 {
 }
 

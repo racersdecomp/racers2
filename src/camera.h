@@ -28,13 +28,36 @@ struct sQuatC : public Quaternion {
 
 // cRect: viewport.h.
 
+// Bits of sCameraDesc +0x60.
+struct sCameraBits {
+	unsigned int m_camera : 3;
+	unsigned int m_b3 : 1;
+	unsigned int m_b4 : 1;
+	unsigned int m_b56 : 2;
+	unsigned int m_b7 : 1;
+};
+
 // Description of a camera as read from a world file (the factory casts sObjectDesc to it).
 // SIZE 0x68
 struct sCameraDesc : public sInitCObject { // 0x00 head (flags, names) = PS2 sInitCObject
-	cRect m_viewport;   // 0x34
-	Quaternion m_rot;            // 0x44
-	Vector m_pos;            // 0x54
-	unsigned int m_unk0x60; // 0x60 bits 0-4 cleared by the factory, bit 7 -> cCamera::m_perspective
+	sCameraDesc(const sInitCObject& p_head, cRect p_view, Quaternion p_rot, Vector p_pos, unsigned int p_camera,
+		int p_b3, int p_b4, unsigned char p_b56, int p_b7, float p_f)
+		: sInitCObject(p_head), m_viewport(p_view)
+	{
+		m_rot = p_rot;
+		m_pos = p_pos;
+		m_bits.m_camera = p_camera;
+		m_bits.m_b3 = p_b3;
+		m_bits.m_b4 = p_b4;
+		m_bits.m_b56 = p_b56;
+		m_bits.m_b7 = p_b7;
+		m_unk0x64 = p_f;
+	}
+
+	cRect m_viewport;       // 0x34
+	Quaternion m_rot;       // 0x44
+	Vector m_pos;           // 0x54
+	sCameraBits m_bits;     // 0x60 bits 0-4 cleared by the factory, bit 7 -> cCamera::m_perspective
 	float m_unk0x64;        // 0x64
 };
 
@@ -138,7 +161,9 @@ public:
 
 			CamInited = 1;
 			desc->m_viewport = cRect(0, 0, 0, 0);
-			desc->m_unk0x60 &= ~0x1f;
+			desc->m_bits.m_camera = 0;
+			desc->m_bits.m_b3 = 0;
+			desc->m_bits.m_b4 = 0;
 		}
 
 		return new cCamera(desc);

@@ -42,7 +42,7 @@ cCamera::cCamera(sCameraDesc* p_desc)
 	SetRot(p_desc->m_rot);
 	StoreOldPQ();
 	m_cameraIsActive = 1;
-	m_perspective = (p_desc->m_unk0x60 >> 7) & 1;
+	m_perspective = p_desc->m_bits.m_b7;
 	m_orthogonalZoom = p_desc->m_unk0x64;
 	m_shakeDelta = Vector(0.0f, 0.0f, 0.0f);
 	m_hostOffset = Vector(0.0f, 0.0f, 0.0f);

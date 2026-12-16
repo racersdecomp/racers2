@@ -302,7 +302,7 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 	// The speaker's icon.
 	int icon;
 	if (p_speaker == tNPCTypePlayer1 || p_speaker == tNPCTypePlayer2) {
-		icon = res->GetPlayerFaceIndex((int*) &gpRaceData->m_racerData[p_speaker - tNPCTypePlayer1].m_character);
+		icon = res->GetPlayerFaceIndex(&gpRaceData->m_racerData[p_speaker - tNPCTypePlayer1].m_character);
 	} else {
 		icon = g_textBoxSpeakers[p_speaker].m_icon;
 	}

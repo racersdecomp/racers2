@@ -513,11 +513,13 @@ void cWeaponPickupBandRenderer::Initialise()
 				normal = Vector(-c, 0.0f, (float) sin(angle));
 				vertices->SetVector(Vector(c * -0.95f, 0.15f, (float) sin(angle) * 0.95f));
 				vertices->SetNormal(normal);
-				vertices->SetTextureCoord(0, (float*) &cTextureUV(0.0f, v));
+				cTextureUV uv0(0.0f, v);
+				vertices->SetTextureCoord(0, &uv0.m_u);
 				vertices->SetNextVertex();
 				vertices->SetVector(Vector(c * -0.95f, -0.15f, (float) sin(angle) * 0.95f));
 				vertices->SetNormal(normal);
-				vertices->SetTextureCoord(0, (float*) &cTextureUV(1.0f, v));
+				cTextureUV uv1(1.0f, v);
+				vertices->SetTextureCoord(0, &uv1.m_u);
 				vertices->SetNextVertex();
 				v = vStep + v;
 				angle = angleStep + angle;

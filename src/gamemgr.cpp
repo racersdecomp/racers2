@@ -132,25 +132,26 @@ cGameManager::~cGameManager()
 
 
 
-// The Bodypart Manager's description: the header and the eight part list file names (plain data:
-// the original calls no sFileName constructor for them, it copies eight named file names in).
+// The Bodypart Manager's description: the head and the eight part list file names, copied in from named
+// sFileNames (copy construction only: the original calls no sFileName constructor for them).
+// UNSURE-NAME: the member names follow cBodypartManager's.
 struct sGmBodyDesc {
 	sGmBodyDesc(const sInitCObject& p_head, const sFileName& p_0, const sFileName& p_1, const sFileName& p_2,
 		const sFileName& p_3, const sFileName& p_4, const sFileName& p_5, const sFileName& p_6, const sFileName& p_7)
-		: m_head(p_head)
+		: m_head(p_head), m_headsFile(p_0), m_torsosFile(p_1), m_legsFile(p_2), m_facesFile(p_3), m_alienHeadsFile(p_4),
+		  m_alienTorsosFile(p_5), m_ramaHeadsFile(p_6), m_ramaTorsosFile(p_7)
 	{
-		*(sFileName*) m_names[0] = p_0;
-		*(sFileName*) m_names[1] = p_1;
-		*(sFileName*) m_names[2] = p_2;
-		*(sFileName*) m_names[3] = p_3;
-		*(sFileName*) m_names[4] = p_4;
-		*(sFileName*) m_names[5] = p_5;
-		*(sFileName*) m_names[6] = p_6;
-		*(sFileName*) m_names[7] = p_7;
 	}
 
 	sInitCObject m_head;  // 0x00
-	char m_names[8][0x80];     // 0x34
+	sFileName m_headsFile; // 0x34
+	sFileName m_torsosFile; // 0xb4
+	sFileName m_legsFile; // 0x134
+	sFileName m_facesFile; // 0x1b4
+	sFileName m_alienHeadsFile; // 0x234
+	sFileName m_alienTorsosFile; // 0x2b4
+	sFileName m_ramaHeadsFile; // 0x334
+	sFileName m_ramaTorsosFile; // 0x3b4
 };
 
 // FUNCTION: LEGORACERS2 0x407250
@@ -181,7 +182,7 @@ void cGameManager::InitialiseObject()
 		m_pFontManager->Initialise();
 
 		sInitCObject pauseDesc(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Pause Detector"), &String24(g_emptyName));
-		m_pPauseDetector = new cPauseDetector((sObjectDesc*) &pauseDesc);
+		m_pPauseDetector = new cPauseDetector(&pauseDesc);
 		m_pPauseDetector->GetControl().SetNoAutoDelete(1);
 		m_pPauseDetector->InitialiseObject();
 		m_pPauseController = new cLegoPauseController;
@@ -198,7 +199,7 @@ void cGameManager::InitialiseObject()
 		sFileName ramaTorsos("game data\\Ramas\\Rama bodies\\torsos.txt");
 		sGmBodyDesc bodyDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Bodypart Manager"), &String24(g_emptyName)), heads, torsos,
 			legs, faces, alienHeads, alienTorsos, ramaHeads, ramaTorsos);
-		m_pBodypartManager = new cBodypartManager((sObjectDesc*) &bodyDesc.m_head, (const sFileName*) bodyDesc.m_names);
+		m_pBodypartManager = new cBodypartManager(&bodyDesc.m_head, &bodyDesc.m_headsFile);
 		m_pBodypartManager->GetControl().SetNoAutoDelete(1);
 		m_pBodypartManager->InitialiseObject();
 
@@ -212,7 +213,7 @@ void cGameManager::InitialiseObject()
 		m_pSecondaryManager->InitialiseObject();
 
 		sInitCObject killDesc(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("KillSphereSupervisor"), &String24(g_emptyName));
-		m_pKillSphereSupervisor = new cKillSphereSupervisor(*(sObjectDesc*) &killDesc);
+		m_pKillSphereSupervisor = new cKillSphereSupervisor(killDesc);
 		m_pKillSphereSupervisor->GetControl().SetNoAutoDelete(1);
 		m_pKillSphereSupervisor->InitialiseObject();
 
@@ -291,7 +292,7 @@ void cGameManager::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x407f00
-cPauseModeDetector::cPauseModeDetector(sObjectDesc* p_desc)
+cPauseModeDetector::cPauseModeDetector(sInitCObject* p_desc)
 	: cObject(tGeneral, p_desc, 0)
 {
 }
@@ -738,9 +739,9 @@ sFileName& cGameManager::GetWorldName(int p_level)
 void cGameManager::CreateCamera(int p_index, const cRect& p_viewport, int p_a, int p_flag)
 {
 	sInitCObject head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
-	sGmCameraDesc desc(head, p_viewport, sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), p_index, 0, 0, 0, 1, 0.01f);
+	sCameraDesc desc(head, p_viewport, sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), p_index, 0, 0, 0, 1, 0.01f);
 
-	cCamera* camera = new cCamera((sCameraDesc*) &desc);
+	cCamera* camera = new cCamera(&desc);
 	m_pCameras[p_index] = camera;
 	camera->InitialiseObject();
 	camera->m_cameraIsActive = 0;
@@ -790,7 +791,7 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 	float bricksOffset = span * 0.7f;
 	sInitLegoUniqueBlocks bricks(noNameDesc, players, gpRaceData->m_numberOfRacers, second, bricksOffset + p_start,
 		UniqueBrickNamesFile, sFileName(g_emptyName), sFileName(g_emptyName));
-	m_pUniqueBlocksManager = new cLegoUniqueBlocks((sObjectDesc*) &bricks, (sUniqueBricksInit*) bricks.m_listName);
+	m_pUniqueBlocksManager = new cLegoUniqueBlocks(&bricks.m_head, (sUniqueBricksInit*) bricks.m_listName);
 	m_pUniqueBlocksManager->InitialiseObject();
 	m_pNPCTextManager->LoadNPCs(gpRaceData->m_worldID);
 	m_pLoadingScreensManager->SetLoadingProgress(span * 0.75f + p_start);
@@ -799,7 +800,7 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 	cOverlayTextureManager* list = gTheGameManager.m_pOverlayTextureManager;
 	for (int j = 0; j < gpRaceData->m_numberOfRacers; j++) {
 		if (gpRaceData->m_racerData[j].m_controlType == tRacerControlHuman) {
-			list->FUN_00435b40((int*) &gpRaceData->m_racerData[j].m_character);
+			list->FUN_00435b40(&gpRaceData->m_racerData[j].m_character);
 		}
 	}
 

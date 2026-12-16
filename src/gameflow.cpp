@@ -242,8 +242,8 @@ void cSecondaryManager::InitialiseObject()
 	m_pMouseControl->Initialise();
 
 	sInitCObject camHead(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
-	sGmCameraDesc desc(camHead, cRect(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
-	m_pCamera = new cCamera((sCameraDesc*) &desc);
+	sCameraDesc desc(camHead, cRect(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
+	m_pCamera = new cCamera(&desc);
 	m_pCamera->InitialiseObject();
 	cObjectControl* flags = &m_pCamera->GetControl();
 	flags->NoAutoDelete = 1; // direct bitfield write (PS2 byte RMW); the SetNoAutoDelete setter adds the one site too many (op77)
@@ -1672,9 +1672,9 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 
 	// The three cameras.
 	sInitCObject camHead(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
-	sGmCameraDesc desc(camHead, cRect(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
+	sCameraDesc desc(camHead, cRect(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
 	for (i = 0; i < 3; i++) {
-		m_pCamera3D[i] = new cCamera((sCameraDesc*) &desc);
+		m_pCamera3D[i] = new cCamera(&desc);
 		m_pCamera3D[i]->InitialiseObject();
 		cObjectControl& flags = m_pCamera3D[i]->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.SetNoAutoDelete(1);
