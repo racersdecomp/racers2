@@ -142,7 +142,7 @@ struct sMenuItem {
 	int m_unk0x48;        // 0x48
 	float m_scale;        // 0x4c
 	int m_unk0x50;        // 0x50
-	float m_offset[3];    // 0x54
+	Vector m_offset;      // 0x54
 	int m_values[5];      // 0x60
 };
 

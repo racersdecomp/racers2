@@ -346,7 +346,7 @@ void cScrollingMenu::AddItem(sItemDesc& p_desc, int p_mask)
 		}
 
 		item->m_scale = scale * item->m_scale;
-		item->m_offset[1] = p_desc.m_offsetY + item->m_offset[1];
+		item->m_offset.m_y = p_desc.m_offsetY + item->m_offset.m_y;
 		m_hasObjects = 1;
 	}
 	else {
@@ -368,7 +368,7 @@ void cScrollingMenu::AddItem(sItemDesc& p_desc, int p_mask)
 		offset.m_x = 0.0f;
 		offset.m_y = y;
 		offset.m_z = 0.0f;
-		*(Vector*) item->m_offset = offset;
+		item->m_offset = offset;
 		m_hasUnk0x1e60 = 1;
 	}
 	else {
@@ -1266,7 +1266,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_y -= c_unk0x532698 * p_y;
 				Vector v = pos;
 				cCamera* camera = m_camera;
-				v -= *(Vector*) camera->GetPos();
+				v -= *camera->GetPos();
 				Vector w = v;
 				float s = (1.0f - (size - cScrollingMenu::ICON_SIZE) * (1.0f - 1.0f / c_unk0x53269c) * cScrollingMenu::INV_GROW_SIZE) * p_item->m_scale - 1.0f;
 				float wx = w.m_x;
@@ -1276,9 +1276,9 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_x = pos.m_x + w.m_x;
 				pos.m_y = w.m_y + pos.m_y;
 				pos.m_z = w.m_z + pos.m_z;
-				pos.m_x = pos.m_x + p_item->m_offset[0];
-				pos.m_y = pos.m_y + p_item->m_offset[1];
-				pos.m_z = pos.m_z + p_item->m_offset[2];
+				pos.m_x = pos.m_x + p_item->m_offset.m_x;
+				pos.m_y = pos.m_y + p_item->m_offset.m_y;
+				pos.m_z = pos.m_z + p_item->m_offset.m_z;
 				obj->SetPos(pos);
 				Quaternion quat;
 				CalculateRotationQuat(quat, p_item->m_unk0x50);
@@ -1292,7 +1292,8 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 					cModel* wheel = cb->GetStoredWheelModel(entry->m_type);
 					if (wheel != 0) {
 						Quaternion flip;
-						*(Vector*) &flip = Vector(0.0f, 1.0f, 0.0f);
+						Vector& axis = flip; // UNSURE-REF: the Vector part of the quaternion
+						axis = Vector(0.0f, 1.0f, 0.0f);
 						flip.m_w = 0.0f;
 						flip *= quat;
 						for (int i = 0; i < 4; i++) {
@@ -1367,7 +1368,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_y -= c_unk0x532698 * p_y;
 				Vector v = pos;
 				cCamera* camera = m_camera;
-				v -= *(Vector*) camera->GetPos();
+				v -= *camera->GetPos();
 				Vector center;
 				FindCarDisplayOffset((sMenuBox*) p_item->m_unk0x30, center);
 				Vector w = v;
@@ -1382,9 +1383,9 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_x = center.m_x + pos.m_x;
 				pos.m_y = center.m_y + pos.m_y;
 				pos.m_z = pos.m_z + center.m_z;
-				pos.m_x = pos.m_x + p_item->m_offset[0];
-				pos.m_y = pos.m_y + p_item->m_offset[1];
-				pos.m_z = pos.m_z + p_item->m_offset[2];
+				pos.m_x = pos.m_x + p_item->m_offset.m_x;
+				pos.m_y = pos.m_y + p_item->m_offset.m_y;
+				pos.m_z = pos.m_z + p_item->m_offset.m_z;
 				Quaternion quat;
 				CalculateRotationQuat(quat, p_item->m_unk0x50);
 				effect->SetNewCar((sBrickCreationWrapper*) p_item->m_unk0x30, pos, quat, 0);
@@ -1400,13 +1401,13 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				cTextString* text = m_texts[m_numTexts];
 				m_numTexts++;
 				String24 name;
-				sprintf((char*) &name, "%d", p_item->m_values[dir]);
+				sprintf(name.m_name, "%d", p_item->m_values[dir]);
 				text->SetScale(0.7f);
 				sVec2 tpos;
 				tpos.m_x = x;
 				tpos.m_y = y - 0.04f;
 				text->SetPosition(tpos, -1);
-				text->SetText((unsigned char*) (char*) &name, 9, 0);
+				text->SetText((unsigned char*) name.m_name, 9, 0);
 			}
 		}
 		float limit = 1.1f - step;
@@ -1555,14 +1556,14 @@ void cScrollingMenu::DoTextCrossFade(float p_alpha)
 // FUNCTION: LEGORACERS2 0x463390
 void cScrollingMenu::FindModelParams(cModel* p_model, sMenuItem* p_item)
 {
-	float min[3];
-	float max[3];
-	min[0] = 3.4028235e+38f;
-	min[1] = 3.4028235e+38f;
-	min[2] = 3.4028235e+38f;
-	max[0] = -3.4028235e+38f;
-	max[1] = -3.4028235e+38f;
-	max[2] = -3.4028235e+38f;
+	Vector min;
+	Vector max;
+	min.m_x = 3.4028235e+38f;
+	min.m_y = 3.4028235e+38f;
+	min.m_z = 3.4028235e+38f;
+	max.m_x = -3.4028235e+38f;
+	max.m_y = -3.4028235e+38f;
+	max.m_z = -3.4028235e+38f;
 
 	int meshes = p_model->m_groups->m_numMeshes;
 	for (int i = 0; i < meshes; i++) {
@@ -1573,38 +1574,38 @@ void cScrollingMenu::FindModelParams(cModel* p_model, sMenuItem* p_item)
 		for (vert = 0; vert < count; vert++) {
 			vb->SetVertex(vert);
 			float* pos = (float*) vb->GetVector();
-			if (pos[0] > max[0]) {
-				max[0] = pos[0];
+			if (pos[0] > max.m_x) {
+				max.m_x = pos[0];
 			}
-			if (pos[0] < min[0]) {
-				min[0] = pos[0];
+			if (pos[0] < min.m_x) {
+				min.m_x = pos[0];
 			}
-			if (pos[1] > max[1]) {
-				max[1] = pos[1];
+			if (pos[1] > max.m_y) {
+				max.m_y = pos[1];
 			}
-			if (pos[1] < min[1]) {
-				min[1] = pos[1];
+			if (pos[1] < min.m_y) {
+				min.m_y = pos[1];
 			}
-			if (pos[2] > max[2]) {
-				max[2] = pos[2];
+			if (pos[2] > max.m_z) {
+				max.m_z = pos[2];
 			}
-			if (pos[2] < min[2]) {
-				min[2] = pos[2];
+			if (pos[2] < min.m_z) {
+				min.m_z = pos[2];
 			}
 		}
 		vb->Close(0);
 	}
 
-	float height = max[1] - min[1];
+	float height = max.m_y - min.m_y;
 	if (height > 0.24f) {
 		p_item->m_scale = height * 4.166667f;
 	}
 	else {
 		p_item->m_scale = 1.0f;
 	}
-	*(Vector*) p_item->m_offset = *(Vector*) min;
-	*(Vector*) p_item->m_offset += *(Vector*) max;
-	*(Vector*) p_item->m_offset *= -0.5f;
+	p_item->m_offset = min;
+	p_item->m_offset += max;
+	p_item->m_offset *= -0.5f;
 }
 
 // FUNCTION: LEGORACERS2 0x463550
@@ -1731,7 +1732,7 @@ void cScrollingTextString::ShutDown()
 // FUNCTION: LEGORACERS2 0x463920
 void cScrollingTextString::MovePosition(const sVec2* p_pos)
 {
-	sVec2 pos = *(sVec2*) &m_text->m_desc.m_pos;
+	sVec2 pos = m_text->m_desc.m_pos;
 
 	pos.m_x += p_pos->m_x;
 	pos.m_y += p_pos->m_y;
@@ -1744,7 +1745,7 @@ void cScrollingTextString::MovePosition(const sVec2* p_pos)
 		pos.m_x = 0.0f;
 	}
 
-	m_text->SetPosition(*((const sVec2*) &pos), -1);
+	m_text->SetPosition(pos, -1);
 }
 
 // FUNCTION: LEGORACERS2 0x4639a0
@@ -1764,17 +1765,19 @@ void cScrollingTextString::SetText(int p_id, int p_flags, float p_speed)
 	else {
 		cLocalisationStringsManager* localisation = g_unk0x679b70;
 
-		if (!localisation->GetString(p_id, *((wchar_t**) &p_id))) {
+		wchar_t* string;
+
+		if (!localisation->GetString(p_id, string)) {
 			return;
 		}
 
-		RepeatString((wchar_t*) p_id, p_flags, p_speed);
+		RepeatString(string, p_flags, p_speed);
 	}
 
-	sVec2 pos = *(sVec2*) &m_text->m_desc.m_pos;
+	sVec2 pos = m_text->m_desc.m_pos;
 
 	pos.m_x = 0.0f;
-	m_text->SetPosition(*((const sVec2*) &pos), -1);
+	m_text->SetPosition(pos, -1);
 	m_text->SetScale(m_scale);
 }
 

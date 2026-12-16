@@ -167,7 +167,7 @@ public:
 	void PlayMenuSound(int p_index); // calls slot 0x34 of the sound voice at 0x554470 + 0x154 + 4 * p_index
 	int IsOptionValid(int p_index);
 	void FindNumMenuOptions();
-	int FindMenuMaxStringWidth(float* p_pos, float* p_size);
+	int FindMenuMaxStringWidth(sVec2& p_pos, sVec2& p_size);
 	void GetMenuBounds(sVec2& p_pos, sVec2& p_size);
 	float GetMaxTrackNameWidth(int p_group, cTextString* p_text);
 	int GetParentMenuType();

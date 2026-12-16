@@ -3717,15 +3717,15 @@ void cMenuManager::FindNumMenuOptions()
 }
 
 // FUNCTION: LEGORACERS2 0x423090
-int cMenuManager::FindMenuMaxStringWidth(float* p_pos, float* p_size)
+int cMenuManager::FindMenuMaxStringWidth(sVec2& p_pos, sVec2& p_size)
 {
 	if (m_fadeMode == tMenuFadeModeFadeOut) {
 		return 0;
 	}
-	p_pos[0] = m_menuBoundMin.m_x;
-	p_pos[1] = m_menuBoundMin.m_y;
-	p_size[0] = m_menuBoundMax.m_x;
-	p_size[1] = m_menuBoundMax.m_y;
+	p_pos.m_x = m_menuBoundMin.m_x;
+	p_pos.m_y = m_menuBoundMin.m_y;
+	p_size.m_x = m_menuBoundMax.m_x;
+	p_size.m_y = m_menuBoundMax.m_y;
 	return 1;
 }
 

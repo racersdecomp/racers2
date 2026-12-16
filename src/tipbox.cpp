@@ -314,7 +314,7 @@ void cMenuBox::Update(float p_time)
 			SetUpShrinkGrow(tMenuBoxFadeModeShrinkTab);
 		}
 	}
-	else if ((kind == tMenuBoxModeMessageBox || kind == tMenuBoxModeYesNoSubMenu) && *(int*) m_source != 0) {
+	else if ((kind == tMenuBoxModeMessageBox || kind == tMenuBoxModeYesNoSubMenu) && ((cMessageBox*) m_source)->m_texts[0] != 0) {
 		GetMenuBoxPosAndSize(m_NextMenuBoxType, pos, size, m_NextTabPos, m_NextTabSize, m_NextMenuTrans);
 		if (m_phase == tMenuBoxFadeModeOff) {
 			curPos = m_pos;
@@ -729,7 +729,7 @@ int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2& p_pos, sPoint2& p_size,
 		switch (m_kind) {
 		case tMenuBoxModeMenu: {
 			cUnk0x5544a8* menu = (cUnk0x5544a8*) m_source;
-			if (!menu->FindMenuMaxStringWidth((float*) &min, (float*) &max)) {
+			if (!menu->FindMenuMaxStringWidth(min, max)) {
 				return 0;
 			}
 			if (menu->m_menuHasTab != 0) {
