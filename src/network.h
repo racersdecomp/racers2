@@ -10,7 +10,8 @@
 
 // DirectPlay networking (0x4f2fb0 - 0x4f4910). The network object g_network (class cNetwork,
 // vtable 0x535be8) is split over two units: the rest of the class is at 0x4b13e0 - 0x4b2940 (netsession.cpp). All
-// names here are guesses from behaviour. Method names in network.cpp's range (0x4f2fd0 - 0x4f48c0) are
+// names here are guesses from behaviour. The netsession.cpp virtuals take their cControllerSync (controller.h)
+// slot names and the other netsession methods are named from behaviour (UNSURE-NAME). Method names in network.cpp's range (0x4f2fd0 - 0x4f48c0) are
 // UNSURE-NAME (from behaviour and the cControllerSync slot names).
 
 // Event passed to the message handler.
@@ -215,6 +216,18 @@ struct sDpnPlayer {
 };
 typedef sDpnPlayer sNetPlayer; // old name, used by network.cpp / netsession.cpp
 
+// UNSURE-NAME: sNetAddrParam::m_type (what SelectServiceProvider does with the value).
+enum eNetAddrParamType { tNetAddrParamString = 1, tNetAddrParamNumber = 2, tNetAddrParamDevice = 3 };
+
+// UNSURE-NAME: sNetProvider::m_type, from the DirectPlay service provider CLSIDs.
+enum eNetProviderType {
+	tNetProviderTcpIp = 0,
+	tNetProviderIpx = 1,
+	tNetProviderSerial = 2,
+	tNetProviderModem = 3,
+	tNetProviderOther = 4
+};
+
 // Address component parameter of a service provider (the compound address keys the provider needs).
 // SIZE 0x204
 struct sNetAddrParam {
@@ -225,14 +238,14 @@ struct sNetAddrParam {
 	}
 
 	WCHAR m_key[256];  // 0x000
-	int m_type;        // 0x200 1 string, 2 number, 3 device index
+	int m_type;        // 0x200 eNetAddrParamType
 };
 
 // Service provider list entry. SIZE 0x9c
 struct sNetProvider {
 	GUID m_guid;                 // 0x00
 	char m_name[0x80];           // 0x10
-	int m_type;                  // 0x90 0 TCP/IP, 1 IPX, 2 serial, 3 modem, 4 other
+	int m_type;                  // 0x90 eNetProviderType
 	sNetAddrParam* m_params;     // 0x94
 	int m_numParams;             // 0x98
 };
@@ -264,14 +277,14 @@ struct sNetProviderInfo {  // SIZE 0x84
 	int m_type;
 };
 
-struct sNetStats {  // filled in by FUN_004b28e0
+struct sNetStats {  // filled in by GetStatistics
 	DWORD m_sendMessages;
 	DWORD m_sendBytes;
 	int m_queued;
 	int m_queuedBytes;
 };
 
-// Parameter block of cNetwork::FUN_004b1550.
+// Parameter block of cNetwork::Initialise.
 struct sNetInit {
 	int m_maxPlayers;     // 0x00
 	int m_maxSessions;    // 0x04
@@ -304,12 +317,12 @@ public:
 		m_numPlayers = 0;
 		m_nextId = 0;
 		m_lobbied = 0;
-		m_state = 0;
+		m_state = tSessionNone;
 		m_callback = 0;
 		m_providers = 0;
 		m_numProviders = 0;
-		m_addrA = 0;
-		m_addrB = 0;
+		m_hostAddress = 0;
+		m_deviceAddress = 0;
 		m_enumHandle = 0;
 		m_enumCounter = 0;
 		m_connectHandle = 0;
@@ -332,7 +345,7 @@ public:
 		m_sends.m_count = 0;
 		m_sends.m_used = 0;
 		m_listLock = 0;
-		m_gameFlag = 0;
+		m_serverReady = 0;
 	}
 
 	IDirectPlay8Peer* m_peer;             // 0x04
@@ -342,16 +355,16 @@ public:
 	int m_numPlayers;                     // 0x14
 	int m_nextId;                         // 0x18 (zeroed by the constructor, otherwise unused here)
 	int m_lobbied;                        // 0x1c started from a lobby
-	int m_state;                          // 0x20 0 none, 1 joining, 2 hosting
+	int m_state;                          // 0x20 eNetSessionState
 	int m_localDpnid;                     // 0x24 DirectPlay id of the local player
-	void(__cdecl* m_callback)(int*, int, int); // 0x28 passed to FUN_004b1550 (used by the message handler)
+	void(__cdecl* m_callback)(int*, int, int); // 0x28 passed to Initialise (used by the message handler)
 	tNetPlayerGone m_playerGone;          // 0x2c called when a player is removed
 	sNetProvider* m_providers;            // 0x30 "Network service providers"
 	int m_maxProviders;                   // 0x34
 	int m_numProviders;                   // 0x38
 	int m_selectedProvider;               // 0x3c
-	IDirectPlay8Address* m_addrA;         // 0x40 host address (provider only), passed to EnumHosts
-	IDirectPlay8Address* m_addrB;         // 0x44 device address, passed to EnumHosts and Host
+	IDirectPlay8Address* m_hostAddress;         // 0x40 host address (provider only), passed to EnumHosts
+	IDirectPlay8Address* m_deviceAddress;         // 0x44 device address, passed to EnumHosts and Host
 	DPNHANDLE m_enumHandle;               // 0x48 outstanding EnumHosts
 	int m_enumCounter;                    // 0x4c EnumHosts async context
 	sNetSession* m_sessions;              // 0x50 "Network sessions"
@@ -366,8 +379,8 @@ public:
 	cNetQueue m_queue;                    // 0x9c
 	cNetSendTable m_sends;                // 0xc0
 	volatile int m_listLock;              // 0xd4 spin lock around the session list
-	int m_gameFlag;                       // 0xd8
-	int m_enabled;                        // 0xdc networked game active
+	int m_serverReady;                       // 0xd8
+	int m_broadcasting;                        // 0xdc networked game active
 	unsigned int m_waitFrame;             // 0xe0
 	cController* m_waitRecord;      // 0xe4
 	sDpnPlayer* m_waitPlayer;             // 0xe8
@@ -380,41 +393,41 @@ class cNetwork : public cNetworkData {
 public:
 	cNetwork() {}
 
-	virtual int FUN_004b1550(sNetInit* p_init, void(__cdecl* p_callback)(int*, int, int));  // 0x00 initialise
-	virtual void FUN_004b14e0(tNetPlayerGone p_callback);          // 0x04 set the "player gone" callback
-	virtual void FUN_004b1700();                                   // 0x08 shut down
-	virtual int FUN_004b1db0(int p_provider);                      // 0x0c enumerate devices of a provider
-	virtual int FUN_004b2470(char* p_names, int* p_count);         // 0x10 device names
-	virtual int FUN_004b24f0(sNetProviderInfo* p_out, int* p_count); // 0x14 provider names
-	virtual int FUN_004b1fa0(int p_provider, int p_count, char** p_values); // 0x18 select provider
-	virtual void FUN_004b1ee0();                                   // 0x1c start enumerating sessions
-	virtual void FUN_004b1f80();                                   // 0x20 stop enumerating
-	virtual int FUN_004b2580(sNetSessionInfo* p_out, int* p_count); // 0x24 session list
-	virtual int FUN_004b2160(const char* p_name);                  // 0x28 host a session
-	virtual int FUN_004b22c0(int p_session);                       // 0x2c join a session
-	virtual int FUN_004b2340();                                    // 0x30 close the session
-	virtual int FUN_004b23e0();                                    // 0x34 close and re-initialise
-	virtual int FUN_004b2370();                                    // 0x38 terminate the session
-	virtual void FUN_004b14f0(int p_value);                        // 0x3c
-	virtual int FUN_004b1500();                                    // 0x40
-	virtual int FUN_004b1510();                                    // 0x44 session state
+	virtual int Initialise(sNetInit* p_init, void(__cdecl* p_callback)(int*, int, int));  // 0x00 initialise
+	virtual void SetDeadPlayerCallback(tNetPlayerGone p_callback);          // 0x04 set the "player gone" callback
+	virtual void Shutdown();                                   // 0x08 shut down
+	virtual int EnumerateDevices(int p_provider);                      // 0x0c enumerate devices of a provider
+	virtual int GetDevices(char* p_names, int* p_count);         // 0x10 device names
+	virtual int GetServiceProviders(sNetProviderInfo* p_out, int* p_count); // 0x14 provider names
+	virtual int SelectServiceProvider(int p_provider, int p_count, char** p_values); // 0x18 select provider
+	virtual void EnumerateSessions();                                   // 0x1c start enumerating sessions
+	virtual void CancelSessionEnumeration();                                   // 0x20 stop enumerating
+	virtual int GetSessions(sNetSessionInfo* p_out, int* p_count); // 0x24 session list
+	virtual int CreateSession(const char* p_name);                  // 0x28 host a session
+	virtual int ConnectToSession(int p_session);                       // 0x2c join a session
+	virtual int CloseSession();                                    // 0x30 close the session
+	virtual int CloseClient();                                    // 0x34 close and re-initialise
+	virtual int CloseServer();                                    // 0x38 terminate the session
+	virtual void ServerIsReady(int p_value);                        // 0x3c
+	virtual int IsServerReady();                                    // 0x40
+	virtual int GetConnectionStatus();                                    // 0x44 session state
 	virtual int TransmitMessage(void* p_data, int p_size, unsigned char p_flags, int p_target, DPNHANDLE* p_out); // 0x48 send
 	int FUN_004047a0(int p_id); // returns 0 (out of line; ICF group 0x4047a0, library_folds.txt)
 	virtual int GetMessageStatus(int p_id);                // 0x4c state of a send
 	virtual void FreeMessage(int p_id);               // 0x50 release a send
-	virtual int FUN_004b2410();                          // 0x54 service
-	virtual void FUN_004b2730(char* p_name);             // 0x58 set the local player's name
-	virtual sNetStats* FUN_004b28e0(sNetStats* p_out);  // 0x5c send statistics
-	virtual int FUN_004b27d0();                          // 0x60 local game player id
-	virtual int FUN_004b27f0();                          // 0x64 host game player id
-	virtual void FUN_004b2830(int* p_ids, int* p_count); // 0x68 player ids
-	virtual void FUN_004b2870(int p_id, cController* p_record); // 0x6c attach a controller record
+	virtual int Update();                          // 0x54 service
+	virtual void SetPlayerInfo(char* p_name);             // 0x58 set the local player's name
+	virtual sNetStats* GetStatistics(sNetStats* p_out);  // 0x5c send statistics
+	virtual int GetLocalPlayerGameID();                          // 0x60 local game player id
+	virtual int GetHostPlayerGameID();                          // 0x64 host game player id
+	virtual void GetActiveGameIDs(int* p_ids, int* p_count); // 0x68 player ids
+	virtual void RegisterController(int p_id, cController* p_record); // 0x6c attach a controller record
 	virtual void BroadcastControlData(cController* p_record, sRawInput* p_state, unsigned int p_frame); // 0x70 send input
 	virtual void RequestControlData(cController* p_record, int p_value); // 0x74
 	virtual int IsFrameAvailable(cController* p_record, unsigned int p_frame); // 0x78
 	virtual void StopForData(cController* p_record, unsigned int p_frame); // 0x7c
-	virtual int FUN_004b1520();                          // 0x80 networked game active
-	virtual void FUN_004b1530(int p_value);              // 0x84
+	virtual int AreWeBroadcastingControlData();                          // 0x80 networked game active
+	virtual void SetBroadcastingControlData(int p_value);              // 0x84
 
 	HRESULT HandleMessage(void* p_context, DWORD p_type, void* p_message, int p_flag);
 	HRESULT ProcessMessage(sNetEvent* p_event); // not decompiled
@@ -425,17 +438,17 @@ public:
 	int CheckForData(int p_unused);
 
 	// 0x4b1xxx - 0x4b2xxx
-	sDpnPlayer* FUN_004b17e0();
-	sDpnPlayer* FUN_004b1810(int p_dpnid);
-	void FUN_004b1850(int p_dpnid);
-	sNetSession* FUN_004b1910();
-	void FUN_004b1960(sNetSession* p_session);
-	int FUN_004b19f0();
-	int FUN_004b2670(int p_id);
-	int FUN_004b26b0();
-	sDpnPlayer* FUN_004b26f0();
-	void FUN_004b2790(int p_dpnid, int p_id);
-	int FUN_004b27e0();
+	sDpnPlayer* AddPlayer();
+	sDpnPlayer* FindPlayer(int p_dpnid);
+	void RemovePlayer(int p_dpnid);
+	sNetSession* AddSession();
+	void RemoveSession(sNetSession* p_session);
+	int EnumerateServiceProviders();
+	int GetPlayerDPNID(int p_id);
+	int GetHostDPNID();
+	sDpnPlayer* GetLocalPlayer();
+	void SetPlayerGameID(int p_dpnid, int p_id);
+	int GetLocalDPNID();
 
 };
 

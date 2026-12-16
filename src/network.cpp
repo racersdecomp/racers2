@@ -131,7 +131,7 @@ HRESULT cNetwork::ProcessMessage(sNetEvent* p_event)
 			info->dwSize = sizeof(DPN_PLAYER_INFO);
 			result = m_peer->GetPeerInfo(message->dpnidPlayer, info, &bytes, 0);
 			if (result == 0) {
-				sNetPlayer* player = FUN_004b17e0();
+				sNetPlayer* player = AddPlayer();
 				player->m_dpnid = message->dpnidPlayer;
 				if (info->pwszName != NULL) {
 					WideCharToMultiByte(0, 0, info->pwszName, -1, player->m_name, 0x1f, NULL, NULL);
@@ -155,7 +155,7 @@ HRESULT cNetwork::ProcessMessage(sNetEvent* p_event)
 				if ((info->dwPlayerFlags & DPNPLAYER_LOCAL) != 0) {
 					m_localDpnid = message->dpnidPlayer;
 				}
-				else if (FUN_004b26b0() == m_localDpnid) {
+				else if (GetHostDPNID() == m_localDpnid) {
 					SendPlayerId(message->dpnidPlayer, player->m_playerId);
 				}
 				cMemorySystem::GetMemorySys()->FreeMemory(info);
@@ -165,7 +165,7 @@ HRESULT cNetwork::ProcessMessage(sNetEvent* p_event)
 		break;
 	}
 	case DPN_MSGID_DESTROY_PLAYER:
-		FUN_004b1850(((DPNMSG_DESTROY_PLAYER*) p_event->m_message)->dpnidPlayer);
+		RemovePlayer(((DPNMSG_DESTROY_PLAYER*) p_event->m_message)->dpnidPlayer);
 		return 0;
 	case DPN_MSGID_HOST_MIGRATE:
 		if (((DPNMSG_HOST_MIGRATE*) p_event->m_message)->dpnidNewHost == m_localDpnid) {
@@ -179,7 +179,7 @@ HRESULT cNetwork::ProcessMessage(sNetEvent* p_event)
 
 	case DPN_MSGID_INDICATE_CONNECT:
 	case DPN_MSGID_ENUM_HOSTS_QUERY:
-		if (m_gameFlag == 0) {
+		if (m_serverReady == 0) {
 			return E_FAIL;
 		}
 		break;
@@ -210,16 +210,16 @@ HRESULT cNetwork::ProcessMessage(sNetEvent* p_event)
 			}
 		}
 		if (slot == 0) {
-			slot = FUN_004b1910();
+			slot = AddSession();
 		}
 
 		if (slot != 0) {
 			if (message->pAddressSender->Duplicate(&slot->m_host) != 0) {
-				FUN_004b1960(slot);
+				RemoveSession(slot);
 				return 0;
 			}
 			if (message->pAddressDevice->Duplicate(&slot->m_device) != 0) {
-				FUN_004b1960(slot);
+				RemoveSession(slot);
 				return 0;
 			}
 			const WCHAR* name = message->pApplicationDescription->pwszSessionName;
@@ -247,7 +247,7 @@ HRESULT cNetwork::ProcessMessage(sNetEvent* p_event)
 	}
 	case DPN_MSGID_RECEIVE: {
 		char* message = (char*) p_event->m_message;
-		sNetPlayer* player = FUN_004b1810(((DPNMSG_RECEIVE*) message)->dpnidSender);
+		sNetPlayer* player = FindPlayer(((DPNMSG_RECEIVE*) message)->dpnidSender);
 		int* data = &((sQueuedReceive*) message)->m_data;
 		if (player != 0 && m_callback != 0) {
 			if (*data < 0) {
@@ -275,15 +275,15 @@ void cNetwork::ProcessPacket(int* p_packet, int p_size, int p_sender)
 		ProcessControlDataRequest(p_packet, p_sender);
 		return;
 	case tPacketPlayerIdReply:
-		FUN_004b2790(idPacket->m_dpnid, idPacket->m_playerId);
+		SetPlayerGameID(idPacket->m_dpnid, idPacket->m_playerId);
 		return;
 	case tPacketPlayerId:
-		FUN_004b2790(idPacket->m_dpnid, idPacket->m_playerId);
-		if (FUN_004b27d0() != idPacket->m_playerId) {
+		SetPlayerGameID(idPacket->m_dpnid, idPacket->m_playerId);
+		if (GetLocalPlayerGameID() != idPacket->m_playerId) {
 			sNetPlayerIdPacket reply;
 			reply.m_type = tPacketPlayerIdReply;
-			reply.m_playerId = FUN_004b27d0();
-			reply.m_dpnid = FUN_004b27e0();
+			reply.m_playerId = GetLocalPlayerGameID();
+			reply.m_dpnid = GetLocalDPNID();
 			TransmitMessage(&reply, sizeof(reply), 3, idPacket->m_playerId, m_handles.Allocate());
 		}
 	}
@@ -322,10 +322,10 @@ int cNetwork::TransmitMessage(void* p_data, int p_size, unsigned char p_flags, i
 		dpnid = 0;
 	}
 	else if (p_flags & 0x10) {
-		dpnid = FUN_004b26b0();
+		dpnid = GetHostDPNID();
 	}
 	else {
-		dpnid = FUN_004b2670(p_target);
+		dpnid = GetPlayerDPNID(p_target);
 	}
 
 	packet = m_pool.CreatePacket(p_data, p_size);
@@ -896,43 +896,43 @@ void cNetwork::BroadcastControlData(cController* p_record, sRawInput* p_state, u
 	sNetInputPacket packet;
 	DPNHANDLE handle;
 
-	if (FUN_004b26f0() == 0) {
+	if (GetLocalPlayer() == 0) {
 		return;
 	}
 
-	int host = FUN_004b27f0();
-	if (FUN_004b27d0() != host) {
-		sNetPlayer* self = FUN_004b26f0();
+	int host = GetHostPlayerGameID();
+	if (GetLocalPlayerGameID() != host) {
+		sNetPlayer* self = GetLocalPlayer();
 		if (self->WasSent(p_frame)) {
 			return;
 		}
 
 		packet.m_frame = p_frame;
 		packet.m_state = *p_state;
-		packet.m_playerId = FUN_004b27d0();
+		packet.m_playerId = GetLocalPlayerGameID();
 		int result = TransmitMessage(&packet, 0x10, 0x12, 0, &handle);
 		if (result != tSendFailed && result != tSendSkipped) {
-			FUN_004b26f0()->AddSent(p_frame);
+			GetLocalPlayer()->AddSent(p_frame);
 		}
 	}
 	else {
-		sNetPlayer* self = FUN_004b26f0();
+		sNetPlayer* self = GetLocalPlayer();
 		if (self->WasSent(p_frame)) {
 			goto forward;
 		}
 
 		packet.m_frame = p_frame;
 		packet.m_state = *p_state;
-		packet.m_playerId = FUN_004b27d0();
+		packet.m_playerId = GetLocalPlayerGameID();
 		{
 			int result = TransmitMessage(&packet, 0x10, 0x4a, 0, &handle);
 			if (result != tSendFailed && result != tSendSkipped) {
-				FUN_004b26f0()->AddSent(p_frame);
+				GetLocalPlayer()->AddSent(p_frame);
 			}
 		}
 
 	forward:
-		unsigned int latest = FUN_004b26f0()->LatestSent();
+		unsigned int latest = GetLocalPlayer()->LatestSent();
 
 		for (int i = 0; i < m_numPlayers; i++) {
 			if (m_players[i].m_isHost == 0) {
@@ -1000,7 +1000,7 @@ void cNetwork::ProcessControlData(int* p_packet, int p_unused)
 		controller->AddNewData(&packet->m_state, packet->m_frame, packet->m_frame);
 		player->AddReceived(packet->m_frame);
 
-		if (FUN_004b27f0() == FUN_004b27d0()) {
+		if (GetHostPlayerGameID() == GetLocalPlayerGameID()) {
 			if (player->WasSent(packet->m_frame)) {
 				return;
 			}
@@ -1020,14 +1020,14 @@ void cNetwork::ProcessControlDataRequest(int* p_packet, int p_sender)
 	DPNHANDLE handle;
 
 	sNetRequestPacket* request = (sNetRequestPacket*) p_packet;
-	sNetPlayer* self = FUN_004b26f0();
+	sNetPlayer* self = GetLocalPlayer();
 	unsigned int latest = self->LatestSent();
 
 	if (latest >= (unsigned int) request->m_frame) {
 		packet.m_frame = request->m_frame;
-		cController* record = FUN_004b26f0()->m_record;
+		cController* record = GetLocalPlayer()->m_record;
 		packet.m_state = *record->GetData(request->m_frame);
-		packet.m_playerId = FUN_004b27d0();
+		packet.m_playerId = GetLocalPlayerGameID();
 		TransmitMessage(&packet, 0x10, 2, p_sender, &handle);
 	}
 }
@@ -1075,7 +1075,7 @@ void cNetwork::StopForData(cController* p_record, unsigned int p_frame)
 		gpControlInterface->FUN_004b8f40(1);
 		gpControlInterface->StartRetry();
 		while (!CheckForData(0)) {
-			FUN_004b2410();
+			Update();
 		}
 		gpControlInterface->FUN_004b8f40(0);
 	}
