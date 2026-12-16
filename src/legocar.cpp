@@ -1506,7 +1506,7 @@ const float cLegoCar::m_MinCollisionVelThreshold = 20.0f;
 void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys)
 {
 	sLegoCarContact* p_contact = (sLegoCarContact*) (int) p_info;
-	sUnk0x4fc050Body* p_impact = (sUnk0x4fc050Body*) (int) &p_phys;
+	cPhysicsCollInfo* p_impact = &p_phys;
 	int touching = 0;
 	cMobilePhysics* other = p_contact->m_a;
 	if (other == cObject::m_pPhysicsObject) {

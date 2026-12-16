@@ -22,8 +22,8 @@ public:
 	virtual void CanBePutToSleep();
 	virtual void GetSurfacePropsAtPos();
 	virtual void CollisionEffectCallBack();
-	virtual int GetPos();
-	virtual int GetMatrix();
+	virtual Vector* GetPos();
+	virtual Matrix* GetMatrix();
 
 	cObject* m_owner;           // 0x04
 	cCollisionObject* m_body;       // 0x08

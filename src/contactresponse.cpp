@@ -49,7 +49,7 @@ static inline void CrossZxy(sImpulseVec& p_out, const Vector& p_a, const Vector&
 // (the caller has already multiplied the restitution at +0x10 by the other body's). Checked
 // against the disassembly term by term (r x n, inertia, (I^-1 (r x n)) x r, j = k n, r x j).
 // FUNCTION: LEGORACERS2 0x4fc050
-void FUN_004fc050(sUnk0x4fc050Body* p_body, sUnk0x4fc050Contact* p_contact)
+void FUN_004fc050(cPhysicsCollInfo* p_body, sUnk0x4fc050Contact* p_contact)
 {
 	Vector zero(0.0f, 0.0f, 0.0f);
 	Vector* lin = &p_body->m_unk0x14;
@@ -75,7 +75,7 @@ void FUN_004fc050(sUnk0x4fc050Body* p_body, sUnk0x4fc050Contact* p_contact)
 // j = n * -(1 + e_a e_b)(n.v) / (inv_a + inv_b + n.((I_a^-1 (r_a x n)) x r_a) + n.((I_b^-1 (r_b x n)) x r_b));
 // a gets +j and r_a x j, b gets -j and -(r_b x j) (results at body+0x14 / +0x20).
 // FUNCTION: LEGORACERS2 0x4fc1f0
-void FUN_004fc1f0(sUnk0x4fc050Body* p_a, sUnk0x4fc050Body* p_b, sUnk0x4fc050Contact* p_contact)
+void FUN_004fc1f0(cPhysicsCollInfo* p_a, cPhysicsCollInfo* p_b, sUnk0x4fc050Contact* p_contact)
 {
 	Vector zero(0.0f, 0.0f, 0.0f);
 	Vector* linA = &p_a->m_unk0x14;
