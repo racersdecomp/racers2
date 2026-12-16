@@ -17,6 +17,9 @@ hullcells.cpp	raw	*	u16 node-array indexing on m_unk0x00 (unsigned short*), not 
 hullcells.cpp	desc	n/a	scAABBtree is not a factory object	op134
 terrain2.cpp	enum	*	layer-index nibble switch (case 2/3) + xScale == 8/4/2 scale values, no state labels (card item 3)	op135
 terrain2.cpp	desc	done	sInitTerrain2 : sInitCObject, cTerrain2(sInitTerrain2*) as PS2	op135
+minifig.cpp	raw	m_unk0x(124|60|174) [+-]	value arithmetic on a member, not an offset (card item 2)	son128
+minifig.cpp	enum	m_unk0x90 == -2	face-ID sentinel (-1 alien, -2 Rama body), not a state (card item 3)	son128
+minifig.cpp	desc	open	sMiniFigDesc : sInitCObject done; sMiniFigBodyDesc is still a cast view of sBodyDescInit (note only)	son128
 legocar.cpp	raw	m_unk0x[0-9a-f]+ [+-] ([0-9]+\.[0-9]+f|1\))	float / count arithmetic on a member (x + 1.0f, x - 0.1f, count - 1), not a byte offset (card item 2)	op137
 legocar.cpp	enum	188-200	switch on the wheel index i (0..3), not a state (card item 3)	op137
 legocar.cpp	enum	395-450	switch on the wheel index i (0..3) for wheel positions / directions, not a state (card item 3)	op137
@@ -28,3 +31,10 @@ splineskeleton.cpp	desc	done	sSplineSkeletonDesc : sInitCObject (PS2 sInitSpline
 aisupervisor.cpp	raw	\* 0x80;|m_unk0x1c0 - 1;|m_unk0x04 - 1|m_unk0x0c [+-] 1|m_unk0x08 \+ 1|m_unk0x1ac - [02]\.	counter / index / float arithmetic on members, not an offset	op138
 aisupervisor.cpp	desc	open	cLegoRacer ctor takes sObjectDesc* + (sInitLegoRacer*) casts; PS2 cLegoRacer(sInitLegoRacer*): D-lane change over aisupervisor/mech/bergai/unk447190 ctors + CreateARacer	op138
 tipbox.cpp	desc	n/a	cMenuBox is not a factory object; no init desc	son130
+unk463b60.cpp	raw	Pick(Head|Torso|Legs)\(m_unk0x[0-9a-f]+ - 1	arithmetic on a count value (random-part index), not an offset view: 3 false positives	son132
+unk463b60.cpp	desc	n/a	no init desc of its own; sUnk0x44e420Desc is a typedef of sMiniFigDesc (minifigfactory.h)	son132
+carbuilder.cpp	enum	*4	corner index j (0..3) of the four pegs in ActivateANewBrick, not a state (card item 3)	son131
+carbuilder.cpp	desc	open	sCarBuilderDesc holds sInitCObject as member m_head and is downcast from sObjectDesc* (D-lane); note only	son131
+oggutil.cpp	enum	*24	18 DirectSound HRESULT cases, 4 RIFF fourcc tags, case 8/16 sample bit depths; none a state (card item 3)	son133
+oggutil.cpp	inherent	pdw = \(unsigned int\*\)	WAV chunk walk by even-padded byte length (card item 2)	son133
+oggutil.cpp	desc	n/a	free functions, no factory object or desc struct	son133

@@ -85,7 +85,7 @@ cObject* cRegisterMiniFig::MakeGameObj(int p_unused, void* p_desc)
 
 	unsigned char layer = ((sObjectDesc*) p_desc)->m_flags.LayerNumber;
 	fig_init.m_flags.LayerNumber = layer;
-	fig_init.m_unk0x4c = FUN_inline_NameData(((sObjectDesc*) p_desc)->m_name);
+	fig_init.m_unk0x4c = ((sObjectDesc*) p_desc)->m_name;
 	fig_init.m_unk0x3c = db->GetHeadID(name, result);
 	fig_init.m_unk0x44 = db->GetTorsoID(name, result);
 

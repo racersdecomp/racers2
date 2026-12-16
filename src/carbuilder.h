@@ -13,6 +13,7 @@ typedef cModel sUnk0x48Inner;
 
 class cLegoBrickObject;
 class cLegoUniqueBlocks;
+class cGeneralStatic;
 
 
 // The lists of bricks that make up one world's brick set ("UniqueBricks<World>.txt"), one file name
@@ -65,6 +66,15 @@ struct sUniqueBrickRot {
 	Vector m_min;            // 0x04
 	Vector m_max;            // 0x10
 	Vector m_offset;         // 0x1c
+};
+
+// How a brick fits at a grid cell (CheckBrickCollision, FindBestGridPos). UNSURE-NAME: names from behaviour.
+enum eBrickFit {
+	eBrickFit_OutOfBounds = 0, // outside the grid (FindBestGridPos: nothing fits)
+	eBrickFit_Blocked = 1,     // overlaps a filled voxel
+	eBrickFit_AboveGrid = 2,   // fits, but sticks out of the top of the grid
+	eBrickFit_Unsupported = 3, // fits, but no pin holds it
+	eBrickFit_Supported = 4    // fits on a pin
 };
 
 // Controller state passed to Update.
@@ -173,7 +183,7 @@ public:
 	sBrickCell m_cells[0x24];                  // 0x70 grid position of each brick
 	int m_current;                             // 0x100 index of the brick being moved, or -1
 	cLegoBrickObject* m_currentBrick;          // 0x104
-	cLegoBrickObject* m_pegs[9][4];            // 0x108 the 36 "peg" bricks of the base plate
+	cGeneralStatic* m_pegs[9][4];              // 0x108 the 36 "peg" bricks of the base plate
 	int m_held;                                // 0x198 index of the brick the player holds, or -1
 	cLegoBrickObject* m_heldBrick;             // 0x19c
 	cLegoUniqueBlocks* m_uniqueBricks;             // 0x1a0
@@ -187,7 +197,7 @@ public:
 	sCarBuilderCell m_dims;                    // 0x544 size of the voxel grid
 	int m_voxelCount;                          // 0x548
 	unsigned char* m_voxels;                   // 0x54c
-	int GetCurrentChassisUniqueID(); // PS2 (no PC body; return type assumed)
+	int GetCurrentChassisUniqueID(); // absent from PS2 function list (no PC body; return type assumed)
 };
 
 struct sBrickFileList;

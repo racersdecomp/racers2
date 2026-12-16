@@ -8,16 +8,6 @@
 
 // Character database (gTheGameManager.m_pBodypartManager, a cGameManager member, gamemanager.h): chardb.h.
 
-// A name stored without running String24's constructor (the original copies the bytes).
-struct sNameData {
-	char m_name[0x18];
-};
-
-inline const sNameData& FUN_inline_NameData(const String24& p_name)
-{
-	return *(const sNameData*) &p_name;
-}
-
 // Description of a cLegoMiniFig (constructor 0x44f450); laid out like sObjectDesc up to 0x34.
 // SIZE 0x64 (0x4297d0 frame: the description ends where the next stack object starts; the .bss copies are
 // 8-byte aligned, 0x68 apart; an original variable sits at 0x56cc94 = fig_init + 0x64)
@@ -26,62 +16,17 @@ inline const sNameData& FUN_inline_NameData(const String24& p_name)
 struct sMiniFigDesc : public sInitCObject {
 	sMiniFigDesc(cLegoRacer* p_a, int p_b, int p_c, int p_d, int p_e, const String24& p_name);
 
-	int m_unk0x34;              // 0x34
+	cLegoRacer* m_unk0x34;      // 0x34
 	int m_unk0x38;              // 0x38
 	int m_unk0x3c;              // 0x3c
 	int m_unk0x40;              // 0x40
 	int m_unk0x44;              // 0x44
 	int m_unk0x48;              // 0x48
-	sNameData m_unk0x4c;        // 0x4c
+	String24 m_unk0x4c;         // 0x4c
 };
 
-
-// cObject::m_flags viewed on its own: bit 3 (0x08) is "visible"; 0x2000000 is set whenever it is
-// cleared.
-struct sMiniFigFlags {
-	// Layer bits of a character part: clear 0x1f2000, set 0xc000 (body) / clear 0x1fc000, set 0x2000 (head).
-	void FUN_inline_SetBody()
-	{
-		m_flags = m_flags & 0xffe0dfff | 0xc000;
-	}
-	void FUN_inline_SetHead()
-	{
-		m_flags = m_flags & 0xffe03fff | 0x2000;
-	}
-
-	void FUN_inline_SetBit2()
-	{
-		if ((m_flags & 2) != 2) {
-			m_flags |= 2;
-		}
-	}
-
-	unsigned int m_flags;
-};
 
 class cLegoMiniFig;
-
-// Description of the shield effect of a character (passed to the renderer's LoadMaterial).
-// SIZE 0x58
-struct sMiniFigShieldDesc {
-	sMiniFigShieldDesc()
-	{
-		for (int i = 0; i < 0x16; i++) {
-			m_data[i] = 0;
-		}
-
-		((float*) m_data)[0x0c] = 1.0f;
-		((float*) m_data)[0x0d] = 1.0f;
-		((float*) m_data)[0x0e] = 1.0f;
-		((float*) m_data)[0x0f] = 1.0f;
-		((float*) m_data)[0x11] = 0.5f;
-		m_data[0x12] = 1;
-	}
-
-	void SetAnimName(const char* p_name) { ((sAIShieldName*) this)->SetAnimName(p_name); } // sets the name (0x00 - 0x18; aisupervisor.h)
-
-	int m_data[0x16];
-};
 
 // Contact record handed to the body's collision slot (0x451640). Provisional.
 struct sMiniFigContact {
@@ -127,15 +72,6 @@ public:
 
 extern cUnk0x5430f8* gpLegoCollisionEffects;
 
-// What gTheGameManager.m_pEffectsManager->m_unk0x88 points at (0x4766c0: spawn a spray at a position). Provisional.
-class cEffectFlameTrails;
-typedef cEffectFlameTrails cUnk0x4766c0; // rageflame.h
-
-struct sUnk0x55449cView {
-	char m_unk0x00[0x88];       // 0x00
-	cUnk0x4766c0* m_unk0x88;    // 0x88
-};
-
 // Description of the body of a character (model, skeleton and animation files): a cSkeleton
 // description (sSkeletonDesc, skeleton.h: its 0x80 bytes at 0xf0 are the "bsb" skeleton file name)
 // plus the "skn" name at 0x170; the model is the "md2" in sGeneralMobileDesc.
@@ -143,9 +79,6 @@ struct sUnk0x55449cView {
 // copies 0x3c/0x20/0x20 dwords to 0x56f020/0x56f110/0x56f190). This view is 0x260 because it derives
 // from sSkeletonDesc (0x170): its m_skn would sit at 0x1e0 instead of 0x170 - LEAD, not restructured.
 struct sMiniFigBodyDesc : public sSkeletonDesc {
-	// The "bsb" name starts at 0xf0, inside sGeneralMobileDesc's m_unk0xf0 - m_unk0xfc (the original's
-	// description of a general mobile is 0xf0 bytes long).
-	sFileName& FUN_inline_Bsb() { return *(sFileName*) &m_unk0xf0; } // 0xf0
 	char m_unk0x100[0x170 - 0x100];                                   // the rest of the bsb name
 	sFileName m_skn;                                                   // 0x170
 };
@@ -165,8 +98,6 @@ public:
 	}
 	cLegoSkeleton(sSkeletonDesc* p_desc); // 0x44ec20
 
-	sMiniFigFlags* FUN_inline_Flags() { return (sMiniFigFlags*) &GetControl(); }
-
 	virtual int UpdatePhysics();                         // 0x4518d0 (and 0x451a80, the thunk for the body's slot)
 	virtual void ProcessMessage(String24& p_name, void* p_value); // 0x451960 (cObject slot 15)
 	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
@@ -179,50 +110,8 @@ public:
 
 	cLegoMiniFig* m_unk0x39c;              // 0x39c
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void SetFeedback(float); // PS2-DECL: cLegoSkeleton::SetFeedback(float)
+	void SetFeedback(float); // cLegoSkeleton::SetFeedback(float): absent from PS2 function list (declared in the PS2 class only; no body)
 };
-
-// The objects at 0x554470 (unk554470.h cSecondaryManager; its m_unk0x6c is the cCarBuilderManager), 0x5544b4
-// (bonusgame.h cBonusGameManager), 0x554474 (startlights.h cRaceManager) and 0x53e3c0 (gamemanager.h sRaceData)
-// seen from the character code.
-
-
-
-class cMiniFigGame {
-public:
-	char m_unk0x00[0xf8]; // 0x00
-	int m_unk0xf8;        // 0xf8
-};
-inline cMiniFigGame* FUN_inline_MiniFigGame() { return (cMiniFigGame*) gTheGameManager.m_pBonusGameManager; }
-
-// Provisional: the tracks table gTheGameManager.m_pRaceManager points at (checkpoint positions per index).
-struct sUnk0x554474Entry {
-	char m_unk0x00[0x168]; // 0x00
-	Vector m_unk0x168;      // 0x168
-};
-
-struct sUnk0x554474Inner {
-	char m_unk0x00[0x68];             // 0x00
-	sUnk0x554474Entry* m_unk0x68[8];  // 0x68
-	char m_unk0x88[0x134 - 0x88];     // 0x88
-	int m_unk0x134;                   // 0x134
-};
-
-class cMiniFigTracks {
-public:
-	char m_unk0x00[0x64];       // 0x00
-	sUnk0x554474Inner* m_unk0x64; // 0x64
-};
-inline cMiniFigTracks* FUN_inline_MiniFigTracks() { return (cMiniFigTracks*) gTheGameManager.m_pRaceManager; }
-
-
-// Provisional: object the car links to (m_unk0x14 is an index into gTheGameManager.m_pRaceManager's table).
-struct sCarLink {
-	char m_unk0x00[0x14]; // 0x00
-	int m_unk0x14;        // 0x14
-};
-
-// The vehicle a character stands next to or rides in is its racer (aisupervisor.h cLegoRacer).
 
 // Members of cLegoMiniFig with inline constructors (the original constructed them in the initialiser
 // list: zero vector, identity rotation).
@@ -252,6 +141,23 @@ struct sMiniFigQuat : public Quaternion {
 		*(Quaternion*) this = p_q;
 		return *this;
 	}
+};
+
+// UNSURE-NAME: cLegoMiniFig::m_state (ChangeMiniFigMode), named after the ModeInit* / Mode* function each value runs.
+enum eMiniFigMode {
+	tMiniFigModeDriving = 1,
+	tMiniFigModeOnFoot = 2,
+	tMiniFigModeBuilder = 3,
+	tMiniFigModeCarBuilder = 4,
+	tMiniFigModeNoAnimation = 5,
+	tMiniFigModeStanding = 6
+};
+
+// UNSURE-NAME: cLegoMiniFig::m_unk0x11c (ModeOnFoot), named after the animation each step plays.
+enum eMiniFigRunState {
+	tMiniFigRunInAir = 1,  // "INAIR_LOOP" until the skeleton reaches the ground
+	tMiniFigRunBlend = 2,  // blending into the run animations
+	tMiniFigRunRunning = 3
 };
 
 // LEGO character (unit around 0x44f450, vtable 0x531be4). Provisional declaration.
@@ -326,7 +232,7 @@ public:
 	int m_unk0x98;                // 0x98
 	int m_unk0x9c;                // 0x9c
 	int m_unk0xa0;                // 0xa0
-	sNameData m_unk0xa4;          // 0xa4
+	String24 m_unk0xa4;           // 0xa4
 	sMiniFigVec3 m_unk0xbc;      // 0xbc
 	sMiniFigQuat m_unk0xc8;      // 0xc8
 	int m_unk0xd8;                // 0xd8

@@ -111,7 +111,7 @@ void cBrickManager::InitialiseObject()
 		*(sFileName*) desc.m_model = gLegoWheelModelFileNames[wheel];
 		for (int corner = 0; corner < 4; corner++) {
 			cGeneralStatic* object = new cGeneralStatic(9, (sObjectDesc*) &desc);
-			m_pegs[wheel][corner] = (cLegoBrickObject*) object;
+			m_pegs[wheel][corner] = object;
 			object->InitialiseObject();
 			m_pegs[wheel][corner]->GetControl().SetNoAutoDelete(1);
 		}
@@ -133,11 +133,11 @@ void cBrickManager::ShutDownObject()
 		}
 	}
 
-	int offset = 0x8c;
+	int k = 0x23;
 	do {
-		DestroyALegoBrick(*(cLegoBrickObject**) ((char*) m_bricks + offset));
-		offset -= 4;
-	} while (offset >= 0);
+		DestroyALegoBrick(m_bricks[k]);
+		k--;
+	} while (k >= 0);
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	mm->FreeMemory(m_bricks);
@@ -216,7 +216,7 @@ void cBrickManager::Update(float p_time, sBrickInput& p_input)
 
 	int result = 2;
 	int kind = m_currentBrick->m_unk0xcc;
-	if (FindBestGridPos(kind, turned, cand, 0) >= 2) {
+	if (FindBestGridPos(kind, turned, cand, 0) >= eBrickFit_AboveGrid) {
 		// the requested step becomes the step actually taken (one variable per meaning, A3)
 		int dy;
 		CellDelta(cand, cur, dx, dy, dz);
@@ -234,7 +234,7 @@ void cBrickManager::Update(float p_time, sBrickInput& p_input)
 			sBrickCell placed = cand;
 			Vector pos;
 			int placedFit = FindFitAndPos(this, m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &placed, 1, &pos);
-			m_currentBrick->SetNewWireframeEffectPos(*(m_currentBrick->GetPos()), pos, placedFit == 4);
+			m_currentBrick->SetNewWireframeEffectPos(*(m_currentBrick->GetPos()), pos, placedFit == eBrickFit_Supported);
 		}
 
 		if (result == -1) {
@@ -274,7 +274,7 @@ int cBrickManager::ChangeBrickToNewUniqueBlock(int p_brick, int p_rot)
 	Vector undo = *offset;
 	undo *= -1.0f;
 	brick->MoveThisBrick(undo);
-	undo = *(Vector*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
+	undo = m_uniqueBricks->m_bricks[p_brick].GetVariants()[p_rot].m_offset;
 	brick->MoveThisBrick(undo);
 	*offset = undo;
 	return 1;
@@ -310,7 +310,7 @@ found:
 		sFileName name = *m_uniqueBricks->GetName(p_brick, category);
 		int chassis = gTheGameManager.m_pSecondaryManager->m_pCarBuilder->GetChassisIndexFromChassisName(name);
 		sCarBuilderEntry* info = WheelData + chassis;
-		Vector base = *(Vector*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
+		Vector base = m_uniqueBricks->m_bricks[p_brick].GetVariants()[p_rot].m_offset;
 
 		for (int row = 0; row < 9; row++) {
 			for (int corner = 0; corner < 4; corner++) {
@@ -319,12 +319,8 @@ found:
 		}
 
 		if (info->m_type <= 8) {
-			Quaternion flipped;
-			*(Vector*) &flipped = Vector(0.0f, 1.0f, 0.0f);
-			flipped.m_w = 0.0f;
-			Quaternion identity;
-			*(Vector*) &identity = Vector(0.0f, 0.0f, 0.0f);
-			identity.m_w = 1.0f;
+			Quaternion flipped(Vector(0.0f, 1.0f, 0.0f), 0.0f);
+			Quaternion identity(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 			for (int j = 0; j < 4; j++) {
 				Vector pos;
 				if (info->m_type >= 2 && info->m_type <= 8) {
@@ -373,7 +369,7 @@ found:
 				pos.m_x = base.m_x + pos.m_x;
 				pos.m_y = base.m_y + pos.m_y;
 				pos.m_z = base.m_z + pos.m_z;
-				cLegoBrickObject* peg = m_pegs[info->m_type][j];
+				cGeneralStatic* peg = m_pegs[info->m_type][j];
 				peg->SetPos(pos);
 				if (j & 1) {
 					peg->SetRot(identity);
@@ -588,7 +584,7 @@ int cBrickManager::GetCurrentChassisSeatPos(Vector& p_out, int p_absolute)
 
 	int result = m_uniqueBricks->FindSeatPosition(id, rot, p_out, 0);
 	if (p_absolute != 0 && result != 0) {
-		Vector* offset = (Vector*) ((char*) &m_uniqueBricks->m_bricks[id].m_unk0x8c[rot] + 0x1c);
+		Vector* offset = &m_uniqueBricks->m_bricks[id].GetVariants()[rot].m_offset;
 		Vector seatOffset = *offset;
 		p_out += seatOffset;
 	}
@@ -642,7 +638,7 @@ int cBrickManager::PlaceCurrentBrick()
 	int rot = m_currentBrick->m_unk0xd0;
 	sBrickCell cell = m_cells[m_current];
 	if (m_current != m_held) {
-		if (FindBestGridPos(brick, rot, cell, 1) != 4) {
+		if (FindBestGridPos(brick, rot, cell, 1) != eBrickFit_Supported) {
 			return 0;
 		}
 
@@ -693,7 +689,7 @@ void cBrickManager::PositionCurrentBrickInBestPos(const Vector& p_pos, int p_fla
 			int result = FindBestGridPos(brick, rot, cell, 1);
 			Vector target;
 			GetWorldPosFromGridPos(target, cell);
-			m_currentBrick->StartFadingWireframeEffect(*(m_currentBrick->GetPos()), target, result == 4);
+			m_currentBrick->StartFadingWireframeEffect(*(m_currentBrick->GetPos()), target, result == eBrickFit_Supported);
 		}
 	}
 }
@@ -733,24 +729,21 @@ void cBrickManager::FlagCoveredBricks(int p_brick, int p_rot, const sBrickCell& 
 }
 
 // FUNCTION: LEGORACERS2 0x402470
-int cBrickManager::BricksCoincideInXZ(int p_brickA, int p_rotA, const sBrickCell& p_cellARef, int p_brickB, int p_rotB, const sBrickCell& p_cellB)
+int cBrickManager::BricksCoincideInXZ(int p_brickA, int p_rotA, const sBrickCell& p_cellA, int p_brickB, int p_rotB, const sBrickCell& p_cellB)
 {
-	const sBrickCell* p_cellA = &p_cellARef;
 	cBrickCollisionData* collision = m_uniqueBricks->m_collision;
-	for (int n = 0; n < 0x69; n++) {
-		((int*) XZGridFlags)[n] = 0;
-	}
+	memset(XZGridFlags, 0, sizeof(XZGridFlags));
 
 	sBrickBounds box;
-	GetBrickBounds(p_brickA, p_rotA, *p_cellA, box);
-	sBrickCell* size = (sBrickCell*) &p_cellA;
-	size->m_x = (char) box.m_maxX - (char) box.m_minX + 1;
-	size->m_y = (char) box.m_maxY - (char) box.m_minY + 1;
-	size->m_z = (char) box.m_maxZ - (char) box.m_minZ + 1;
+	GetBrickBounds(p_brickA, p_rotA, p_cellA, box);
+	sBrickCell size;
+	size.m_x = (char) box.m_maxX - (char) box.m_minX + 1;
+	size.m_y = (char) box.m_maxY - (char) box.m_minY + 1;
+	size.m_z = (char) box.m_maxZ - (char) box.m_minZ + 1;
 	sBrickCell cell;
-	for (cell.m_y = 0; cell.m_y < size->m_y; cell.m_y++) {
-		for (cell.m_z = 0; cell.m_z < size->m_z; cell.m_z++) {
-			for (cell.m_x = 0; cell.m_x < size->m_x; cell.m_x++) {
+	for (cell.m_y = 0; cell.m_y < size.m_y; cell.m_y++) {
+		for (cell.m_z = 0; cell.m_z < size.m_z; cell.m_z++) {
+			for (cell.m_x = 0; cell.m_x < size.m_x; cell.m_x++) {
 				if (collision->GetVoxelFlags(p_brickA, p_rotA, cell) != 0) {
 					XZGridFlags[(cell.m_z + box.m_minZ) * 14 + box.m_minX + cell.m_x] = 1;
 				}
@@ -759,12 +752,12 @@ int cBrickManager::BricksCoincideInXZ(int p_brickA, int p_rotA, const sBrickCell
 	}
 
 	GetBrickBounds(p_brickB, p_rotB, p_cellB, box);
-	size->m_x = (char) box.m_maxX - (char) box.m_minX + 1;
-	size->m_y = (char) box.m_maxY - (char) box.m_minY + 1;
-	size->m_z = (char) box.m_maxZ - (char) box.m_minZ + 1;
-	for (cell.m_y = 0; cell.m_y < size->m_y; cell.m_y++) {
-		for (cell.m_z = 0; cell.m_z < size->m_z; cell.m_z++) {
-			for (cell.m_x = 0; cell.m_x < size->m_x; cell.m_x++) {
+	size.m_x = (char) box.m_maxX - (char) box.m_minX + 1;
+	size.m_y = (char) box.m_maxY - (char) box.m_minY + 1;
+	size.m_z = (char) box.m_maxZ - (char) box.m_minZ + 1;
+	for (cell.m_y = 0; cell.m_y < size.m_y; cell.m_y++) {
+		for (cell.m_z = 0; cell.m_z < size.m_z; cell.m_z++) {
+			for (cell.m_x = 0; cell.m_x < size.m_x; cell.m_x++) {
 				if (collision->GetVoxelFlags(p_brickB, p_rotB, cell) != 0 && XZGridFlags[(cell.m_z + box.m_minZ) * 14 + box.m_minX + cell.m_x] != 0) {
 					return 1;
 				}
@@ -904,15 +897,15 @@ void cBrickManager::RemoveBrickFromGrid(int p_brick, int p_rot, const sBrickCell
 // FUNCTION: LEGORACERS2 0x402b70
 int cBrickManager::CheckBrickCollision(int p_brick, int p_rot, const sBrickCell& p_cell)
 {
-	int result = 4;
+	int result = eBrickFit_Supported;
 	sBrickBounds box;
 	GetBrickBounds(p_brick, p_rot, p_cell, box);
 	if (box.m_minX < 0 || box.m_minY < 0 || box.m_minZ < 0 || box.m_maxX >= m_dims.m_x || box.m_maxZ >= m_dims.m_z) {
-		return 0;
+		return eBrickFit_OutOfBounds;
 	}
 
 	if (box.m_maxY >= m_dims.m_y) {
-		result = 2;
+		result = eBrickFit_AboveGrid;
 		box.m_maxY = m_dims.m_y - 1;
 	}
 
@@ -930,7 +923,7 @@ int cBrickManager::CheckBrickCollision(int p_brick, int p_rot, const sBrickCell&
 			for (cell.m_x = 0; cell.m_x < size.m_x; cell.m_x++) {
 				if (*voxel != 0) {
 					if (collision->GetVoxelFlags(p_brick, p_rot, cell) != 0) {
-						return 1;
+						return eBrickFit_Blocked;
 					}
 				}
 
@@ -943,9 +936,9 @@ int cBrickManager::CheckBrickCollision(int p_brick, int p_rot, const sBrickCell&
 		voxel += (m_dims.m_z - size.m_z) * m_dims.m_x;
 	}
 
-	if (result == 4) {
+	if (result == eBrickFit_Supported) {
 		if (CheckBrickPins(p_brick, p_rot, p_cell) == 0) {
-			result = 3;
+			result = eBrickFit_Unsupported;
 		}
 	}
 
@@ -958,7 +951,7 @@ int cBrickManager::CheckBrickCollision(int p_brick, int p_rot, const sBrickCell&
 // FUNCTION: LEGORACERS2 0x402d70
 int cBrickManager::FindBestGridPos(int p_brick, int p_rot, sBrickCell& p_cell, int p_commit)
 {
-	int result = 0;
+	int result = eBrickFit_OutOfBounds;
 	sBrickCollisionHeader* header = m_uniqueBricks->m_collision->m_headers[p_brick];
 	sBrickCell origin;
 	if (p_rot & 1) {
@@ -975,35 +968,35 @@ int cBrickManager::FindBestGridPos(int p_brick, int p_rot, sBrickCell& p_cell, i
 	int done = 0;
 	while (1) {
 		switch (CheckBrickCollision(p_brick, p_rot, cur)) {
-		case 0:
+		case eBrickFit_OutOfBounds:
 			if (cur.m_y <= origin.m_y) {
 				done = 1;
 			}
 			break;
-		case 1:
-			if (result == 0) {
-				result = 2;
+		case eBrickFit_Blocked:
+			if (result == eBrickFit_OutOfBounds) {
+				result = eBrickFit_AboveGrid;
 			}
 			done = 1;
 			break;
-		case 2:
-			if (result <= 2) {
-				result = 2;
+		case eBrickFit_AboveGrid:
+			if (result <= eBrickFit_AboveGrid) {
+				result = eBrickFit_AboveGrid;
 				if (cur.m_y >= top || p_commit) {
 					p_cell = cur;
 				}
 			}
 			break;
-		case 3:
-			if (result <= 3) {
-				result = 3;
+		case eBrickFit_Unsupported:
+			if (result <= eBrickFit_Unsupported) {
+				result = eBrickFit_Unsupported;
 				if (cur.m_y >= top || p_commit) {
 					p_cell = cur;
 				}
 			}
 			break;
-		case 4:
-			result = 4;
+		case eBrickFit_Supported:
+			result = eBrickFit_Supported;
 			if (cur.m_y >= top || p_commit) {
 				p_cell = cur;
 			}
@@ -1121,9 +1114,9 @@ void cBrickManager::CalcCarBounds(sBrickCreationWrapper* p_car)
 	hi.m_z = -3.4028235e+38f;
 	for (int i = 0; i < n; i++) {
 		sBrickCreationInfo& info = p_car->m_bricks[i]; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		Vector mn = *(Vector*) ((char*) m_uniqueBricks + info.m_brick * 0x13c + info.m_rot * 0x28 + 0x28c);
+		Vector mn = m_uniqueBricks->m_bricks[info.m_brick].GetVariants()[info.m_rot].m_min;
 		mn += info.m_pos;
-		Vector mx = *(Vector*) ((char*) m_uniqueBricks + info.m_brick * 0x13c + info.m_rot * 0x28 + 0x298);
+		Vector mx = m_uniqueBricks->m_bricks[info.m_brick].GetVariants()[info.m_rot].m_max;
 		mx += info.m_pos;
 		if (mn.m_x < lo.m_x) {
 			lo.m_x = mn.m_x;
