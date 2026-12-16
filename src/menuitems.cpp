@@ -1001,10 +1001,10 @@ void cYesNo::Begin(int p_id, const sVec2& p_pos, int p_selected, int p_text2, in
 
 	cBGRA color;
 	if (!(~gTheGameManager.m_pMenuManager->m_activePlayers & 1)) {
-		color = *(const cBGRA*) &NiceRedColour;
+		color = NiceRedColour;
 	}
 	else {
-		color = *(const cBGRA*) &NiceBlueColour;
+		color = NiceBlueColour;
 	}
 	if (p_selected != 0) {
 		m_texts[0]->SetColour(color);
@@ -1120,10 +1120,10 @@ int cYesNo::Update(int& p_changed, const sEdgeControlData& p_input)
 		int index = m_selected ? 0 : 2;
 		cBGRA color;
 		if (!(~gTheGameManager.m_pMenuManager->m_activePlayers & 1)) {
-			color = *(const cBGRA*) &NiceRedColour;
+			color = NiceRedColour;
 		}
 		else {
-			color = *(const cBGRA*) &NiceBlueColour;
+			color = NiceBlueColour;
 		}
 		m_texts[index]->SetColour(color);
 		old = -1;

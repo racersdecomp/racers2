@@ -276,7 +276,7 @@ void cLeagueTracks::HighlightString(int p_row, int p_selected)
 	cBGRA color;
 	int pulse = 0;
 	if (p_selected) {
-		color = cBGRA(NiceRedColour.m_value);
+		color = NiceRedColour;
 		pulse = 1;
 	}
 	else if (p_row >= gpRaceData->m_numLeagueRaces) {

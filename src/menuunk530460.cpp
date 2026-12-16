@@ -153,10 +153,10 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2& p_pos, eLobbyDetailsMode
 	}
 	case eLobbyDetailsChatEntry:
 		m_texts[0]->SetPosition(p_pos, -1);
-		m_texts[0]->SetColour(*(const cBGRA*) &NiceRedColour);
+		m_texts[0]->SetColour(NiceRedColour);
 		m_texts[0]->SetScale(k_chatEntryScale);
 		m_texts[1]->SetPosition(p_pos, -1);
-		m_texts[1]->SetColour(*(const cBGRA*) &NiceRedColour);
+		m_texts[1]->SetColour(NiceRedColour);
 		m_texts[1]->SetScale(k_chatEntryScale);
 		break;
 	case eLobbyDetailsChatLog: {

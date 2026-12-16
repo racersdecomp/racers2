@@ -146,6 +146,5 @@ public:
 	int m_waiting;                // 0x188
 };
 extern wchar_t g_unk0x6ff400[];
-struct sFeColour; // frontend.h (front-end unit statics)
 
 #endif // CONTROLCONFIG_H

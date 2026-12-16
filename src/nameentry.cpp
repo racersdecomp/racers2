@@ -326,10 +326,10 @@ void cNameEntry::HighlightActiveChars(int p_on)
 	cBGRA colour(0xffffffffu);
 	if (p_on != 0) {
 		if ((~gTheGameManager.m_pMenuManager->m_activePlayers & 1) == 0) {
-			colour = cBGRA(NiceRedColour.m_value);
+			colour = NiceRedColour;
 		}
 		else {
-			colour = cBGRA(NiceBlueColour.m_value);
+			colour = NiceBlueColour;
 		}
 	}
 
@@ -351,10 +351,10 @@ void cNameEntry::HighlightUnderString(int p_on)
 	cBGRA colour(0xffffffffu);
 	if (p_on != 0) {
 		if ((~gTheGameManager.m_pMenuManager->m_activePlayers & 1) == 0) {
-			colour = cBGRA(NiceRedColour.m_value);
+			colour = NiceRedColour;
 		}
 		else {
-			colour = cBGRA(NiceBlueColour.m_value);
+			colour = NiceBlueColour;
 		}
 	}
 
