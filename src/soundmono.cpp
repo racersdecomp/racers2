@@ -286,12 +286,12 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 				pos = p_sound->m_unk0x10;
 			}
 
-			sSoundListener* listener = 0;
+			cSoundUnk0x34* listener = 0;
 			s_sound->FUN_004b0ed0(&pos, &listener);
 
 			Vector listenerPos;
 			if (listener) {
-				FUN_004f11e0(listener->m_object, &listenerPos);
+				FUN_004f11e0(listener->m_unk0x24, &listenerPos);
 			}
 
 			pos.m_x = pos.m_x - listenerPos.m_x;

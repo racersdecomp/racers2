@@ -58,3 +58,5 @@ hud.cpp	enum	m_numberOfRacers == 2	racer count (card item 3)	son138
 hud.cpp	enum	number != 6	count-down step number (card item 3)	son138
 hud.cpp	desc	open	sHudDesc holds sInitCObject as a member m_head; hierarchy not applied (card note only)	son138
 foyer.cpp	desc	open	sInitFoyerManager : sInitCObject done; cPosRotObject reads its slot as an int view of m_placement.m_coF (no desc struct)	son140
+soundmanager.cpp	raw	*5	float arithmetic on members (rand range + 1.0f, max distance + 50.0f), not offsets (card item 2)	son142
+soundmanager.cpp	desc	n/a	sInitSoundEffect is the SfxAddSound argument struct, not an init/desc hierarchy object	son142

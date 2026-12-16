@@ -334,7 +334,7 @@ void cSound3D::Update(cSoundInstance* p_sound)
 			pos = p_sound->m_unk0x10;
 		}
 
-		s_updateManager->FUN_004b0ed0(&pos, (sSoundListener**) &listener);
+		s_updateManager->FUN_004b0ed0(&pos, &listener);
 
 		if (listener) {
 			if (!listener->m_unk0x08) {
