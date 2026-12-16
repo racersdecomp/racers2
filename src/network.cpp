@@ -18,43 +18,70 @@
 
 #include <string.h>
 
-// A receive message as the queue stores it: the message record (the original SDK's is 0x20 bytes, ours is
-// smaller, so the gap is padded), then the copied payload (cNetQueue::FUN_004f3f20 copies it behind the message).
+// The 8-byte header cNetPacketPool::CreatePacket puts in front of every packet it sends.
+struct sNetPacketHeader {
+	unsigned int m_size;        // 0x00 packet size, header included
+	unsigned short m_checksum;  // 0x04 byte sum of the packet with this field zero
+	unsigned short m_id;        // 0x06 send id
+};
+
+// A queued DPN_MSGID_RECEIVE: the message record, then the packet cNetQueue::Push copies behind it.
 struct sQueuedReceive {
-	DPNMSG_RECEIVE m_message;                             // 0x00
-	char m_unk0x18[0x20 - sizeof(DPNMSG_RECEIVE)];        // pad up to the original record size
-	int m_data;                                           // 0x20 first dword of the payload
+	DPNMSG_RECEIVE m_message;  // 0x00
+	sNetPacketHeader m_header; // 0x18
+	int m_data;                // 0x20 first dword of the game data
+};
+
+// UNSURE-NAME: the type word of the engine's own packets (all negative; other types go to the game's callback).
+enum eNetPacketType {
+	tPacketPlayerId = -1,            // a player's game id, answered with tPacketPlayerIdReply
+	tPacketPlayerIdReply = -10,
+	tPacketControlData = -100,       // one frame of controller state
+	tPacketControlDataRequest = -1000
+};
+
+// tPacketPlayerId / tPacketPlayerIdReply.
+struct sNetPlayerIdPacket {
+	int m_type;
+	int m_dpnid;     // whose id this is
+	int m_playerId;  // its game-level player id
+};
+
+// tPacketControlDataRequest.
+struct sNetRequestPacket {
+	int m_type;
+	int m_frame;
 };
 
 #pragma comment(lib, "winmm.lib")
 
-int WINAPI FUN_004f3080(DWORD p_type, int p_flag);
+int WINAPI GetQueuedMessageSize(DWORD p_type, int p_flag);
 
 // FUNCTION: LEGORACERS2 0x4f2fd0
-HRESULT WINAPI FUN_004f2fd0(PVOID p_context, DWORD p_type, PVOID p_message)
+HRESULT WINAPI NetMessageHandler(PVOID p_context, DWORD p_type, PVOID p_message)
 {
-	return g_network.FUN_004f3010(p_context, p_type, p_message, 0);
+	return g_network.HandleMessage(p_context, p_type, p_message, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4f2ff0
-HRESULT WINAPI FUN_004f2ff0(PVOID p_context, DWORD p_type, PVOID p_message)
+HRESULT WINAPI NetLobbyMessageHandler(PVOID p_context, DWORD p_type, PVOID p_message)
 {
-	g_network.FUN_004f3010(p_context, p_type, p_message, 1);
+	g_network.HandleMessage(p_context, p_type, p_message, 1);
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4f3010
-HRESULT cNetwork::FUN_004f3010(void* p_context, DWORD p_type, void* p_message, int p_flag)
+HRESULT cNetwork::HandleMessage(void* p_context, DWORD p_type, void* p_message, int p_flag)
 {
-	int size = FUN_004f3080(p_type, p_flag);
+	int size = GetQueuedMessageSize(p_type, p_flag);
 	sNetEvent event = {p_context, p_type, p_message, size, p_flag};
 
 	HRESULT result;
 	if (size > 0) {
-		m_queue.FUN_004f3f20(&event);
+		m_queue.Push(&event);
 		result = 0;
 	} else {
-		result = FUN_004f3100(&event);
+		result = ProcessMessage(&event);
 	}
 
 	return result;
@@ -62,20 +89,20 @@ HRESULT cNetwork::FUN_004f3010(void* p_context, DWORD p_type, void* p_message, i
 
 // Size of the message structure that must be queued rather than handled on the spot.
 // FUNCTION: LEGORACERS2 0x4f3080
-int WINAPI FUN_004f3080(DWORD p_type, int p_flag)
+int WINAPI GetQueuedMessageSize(DWORD p_type, int p_flag)
 {
 	if (p_flag != 1) {
 		switch (p_type) {
-		case 0xffff0007:
-		case 0xffff000d:
+		case DPN_MSGID_CREATE_PLAYER:
+		case DPN_MSGID_HOST_MIGRATE:
 			return 0xc;
-		case 0xffff0009:
-		case 0xffff0016:
+		case DPN_MSGID_DESTROY_PLAYER:
+		case DPN_MSGID_TERMINATE_SESSION:
 			return 0x10;
-		case 0xffff0005:
-		case 0xffff0011:
+		case DPN_MSGID_CONNECT_COMPLETE:
+		case DPN_MSGID_RECEIVE:
 			return 0x18;
-		case 0xffff0014:
+		case DPN_MSGID_SEND_COMPLETE:
 			return 0x14;
 		}
 	}
@@ -86,7 +113,7 @@ int WINAPI FUN_004f3080(DWORD p_type, int p_flag)
 // The DirectPlay message handler: called on the DirectPlay threads for the messages that need no
 // queueing (and from the service routine for the queued ones).
 // FUNCTION: LEGORACERS2 0x4f3100
-HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
+HRESULT cNetwork::ProcessMessage(sNetEvent* p_event)
 {
 	if (p_event->m_flag == 1) {
 		return 0;
@@ -129,7 +156,7 @@ HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 					m_localDpnid = message->dpnidPlayer;
 				}
 				else if (FUN_004b26b0() == m_localDpnid) {
-					FUN_004f3620(message->dpnidPlayer, player->m_playerId);
+					SendPlayerId(message->dpnidPlayer, player->m_playerId);
 				}
 				cMemorySystem::GetMemorySys()->FreeMemory(info);
 				return 0;
@@ -214,8 +241,8 @@ HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 	}
 	case DPN_MSGID_SEND_COMPLETE: {
 		DPNMSG_SEND_COMPLETE* message = (DPNMSG_SEND_COMPLETE*) p_event->m_message;
-		m_sends.FUN_004f3c90((short) (int) message->pvUserContext, message->hResultCode);
-		m_pool.FUN_004f3a90((short) (int) message->pvUserContext, 1);
+		m_sends.CompleteSend((short) (int) message->pvUserContext, message->hResultCode);
+		m_pool.FreePacket((short) (int) message->pvUserContext, 1);
 		return 0;
 	}
 	case DPN_MSGID_RECEIVE: {
@@ -224,11 +251,10 @@ HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 		int* data = &((sQueuedReceive*) message)->m_data;
 		if (player != 0 && m_callback != 0) {
 			if (*data < 0) {
-				FUN_004f3550(data, ((DPNMSG_RECEIVE*) message)->dwReceiveDataSize - 8, player->m_playerId);
+				ProcessPacket(data, ((DPNMSG_RECEIVE*) message)->dwReceiveDataSize - sizeof(sNetPacketHeader), player->m_playerId);
 				return 0;
 			}
-			((void(__cdecl*)(int*, int, int)) m_callback)(
-				data, ((DPNMSG_RECEIVE*) message)->dwReceiveDataSize - 8, player->m_playerId);
+			m_callback(data, ((DPNMSG_RECEIVE*) message)->dwReceiveDataSize - sizeof(sNetPacketHeader), player->m_playerId);
 		}
 		break;
 	}
@@ -238,38 +264,39 @@ HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 }
 
 // FUNCTION: LEGORACERS2 0x4f3550
-void cNetwork::FUN_004f3550(int* p_packet, int p_size, int p_sender)
+void cNetwork::ProcessPacket(int* p_packet, int p_size, int p_sender)
 {
+	sNetPlayerIdPacket* idPacket = (sNetPlayerIdPacket*) p_packet;
 	switch (p_packet[0]) {
-	case -100:
-		FUN_004f44c0(p_packet, p_sender);
+	case tPacketControlData:
+		ProcessControlData(p_packet, p_sender);
 		return;
-	case -1000:
-		FUN_004f4600(p_packet, p_sender);
+	case tPacketControlDataRequest:
+		ProcessControlDataRequest(p_packet, p_sender);
 		return;
-	case -10:
-		FUN_004b2790(p_packet[1], p_packet[2]);
+	case tPacketPlayerIdReply:
+		FUN_004b2790(idPacket->m_dpnid, idPacket->m_playerId);
 		return;
-	case -1:
-		FUN_004b2790(p_packet[1], p_packet[2]);
-		if (FUN_004b27d0() != p_packet[2]) {
-			int reply[3];
-			reply[0] = -10;
-			reply[2] = FUN_004b27d0();
-			reply[1] = FUN_004b27e0();
-			FUN_004f3670(reply, 0xc, 3, p_packet[2], m_handles.FUN_004f4890());
+	case tPacketPlayerId:
+		FUN_004b2790(idPacket->m_dpnid, idPacket->m_playerId);
+		if (FUN_004b27d0() != idPacket->m_playerId) {
+			sNetPlayerIdPacket reply;
+			reply.m_type = tPacketPlayerIdReply;
+			reply.m_playerId = FUN_004b27d0();
+			reply.m_dpnid = FUN_004b27e0();
+			TransmitMessage(&reply, sizeof(reply), 3, idPacket->m_playerId, m_handles.Allocate());
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4f3620
-void cNetwork::FUN_004f3620(int p_a, int p_b)
+void cNetwork::SendPlayerId(int p_a, int p_b)
 {
-	int packet[3];
-	packet[0] = -1;
-	packet[1] = p_a;
-	packet[2] = p_b;
-	FUN_004f3670(packet, 0xc, 0xb, p_b, m_handles.FUN_004f4890());
+	sNetPlayerIdPacket packet;
+	packet.m_type = tPacketPlayerId;
+	packet.m_dpnid = p_a;
+	packet.m_playerId = p_b;
+	TransmitMessage(&packet, sizeof(packet), 0xb, p_b, m_handles.Allocate());
 }
 
 // 0x4047a0 is the shared "return 0" body (ICF; annotated once in third_party/strmbase/library_folds.txt).
@@ -280,15 +307,15 @@ int cNetwork::FUN_004047a0(int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x4f3670
-int cNetwork::FUN_004f3670(void* p_data, int p_size, unsigned char p_flags, int p_target, DPNHANDLE* p_out)
+int cNetwork::TransmitMessage(void* p_data, int p_size, unsigned char p_flags, int p_target, DPNHANDLE* p_out)
 {
-	DWORD sendFlags = 1;
+	DWORD sendFlags = DPNSEND_NOCOPY;
 	int dpnid;
 	char* packet;
 	DPNHANDLE* handle;
 
 	if (m_state != tSessionHosting) {
-		return 3;
+		return tSendFailed;
 	}
 
 	if (p_flags & 8) {
@@ -301,73 +328,73 @@ int cNetwork::FUN_004f3670(void* p_data, int p_size, unsigned char p_flags, int 
 		dpnid = FUN_004b2670(p_target);
 	}
 
-	packet = m_pool.FUN_004f3980(p_data, p_size);
+	packet = m_pool.CreatePacket(p_data, p_size);
 	if (!packet) {
-		return 3;
+		return tSendFailed;
 	}
 
 	if (p_flags & 4) {
 		if (FUN_004047a0(dpnid) == 1) {
-			return 4;
+			return tSendSkipped;
 		}
 	}
 
 	if (p_flags & 0x20) {
 		handle = 0;
-		sendFlags = 0x80000001;
+		sendFlags = DPNSEND_SYNC | DPNSEND_NOCOPY;
 	}
 	else {
-		short packetId = *(short*) (packet + 6);
-		handle = &m_sends.FUN_004f3c20(packetId)->m_handle;
+		short packetId = ((sNetPacketHeader*) packet)->m_id;
+		handle = &m_sends.AddSend(packetId)->m_handle;
 	}
 
 	if (p_flags & 1) {
-		sendFlags |= 0xc;
+		sendFlags |= DPNSEND_GUARANTEED | DPNSEND_COMPLETEONPROCESS;
 	}
 	if (!(p_flags & 2)) {
-		sendFlags |= 0x10;
+		sendFlags |= DPNSEND_NONSEQUENTIAL;
 	}
 	if (p_flags & 0x40) {
-		sendFlags |= 0x20;
+		sendFlags |= DPNSEND_NOLOOPBACK;
 	}
 
 	DPN_BUFFER_DESC desc;
-	desc.dwBufferSize = *(DWORD*) packet;
+	desc.dwBufferSize = ((sNetPacketHeader*) packet)->m_size;
 	desc.pBufferData = (BYTE*) packet;
-	unsigned int id = *(unsigned short*) (packet + 6);
+	unsigned int id = ((sNetPacketHeader*) packet)->m_id;
 	*p_out = id;
 
 	HRESULT result = m_peer->SendTo(dpnid, &desc, 1, m_timeout, (void*) id, handle, sendFlags);
-	if (result != 0 && result != 0x15800e) {
-		return 3;
+	if (result != 0 && result != DPNSUCCESS_PENDING) {
+		return tSendFailed;
 	}
 
 	int status;
 	if (!handle) {
-		status = 2;
+		status = tSendDone;
 	}
 	else {
-		status = m_sends.FUN_004f3d00(*(short*) p_out);
+		status = m_sends.GetStatus(*(short*) p_out);
 	}
 
 	return status;
 }
 
 // FUNCTION: LEGORACERS2 0x4f37d0
-int cNetwork::FUN_004f37d0(int p_id)
+int cNetwork::GetMessageStatus(int p_id)
 {
-	return m_sends.FUN_004f3d00(p_id);
+	return m_sends.GetStatus(p_id);
 }
 
 // FUNCTION: LEGORACERS2 0x4f37f0
-void cNetwork::FUN_004f37f0(int p_id)
+void cNetwork::FreeMessage(int p_id)
 {
-	m_sends.FUN_004f3d60(p_id);
-	m_pool.FUN_004f3a90(p_id, 0);
+	m_sends.Release(p_id);
+	m_pool.FreePacket(p_id, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4f3820
-void cNetPacketPool::FUN_004f3820(unsigned int p_a, int p_b, int p_c)
+void cNetPacketPool::Initialise(unsigned int p_a, int p_b, int p_c)
 {
 	p_a &= ~3;
 	m_numSlots = p_a;
@@ -414,7 +441,7 @@ void cNetPacketPool::FUN_004f3820(unsigned int p_a, int p_b, int p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x4f3930
-void cNetPacketPool::FUN_004f3930()
+void cNetPacketPool::Shutdown()
 {
 	while (m_lock == 1) {
 	}
@@ -428,34 +455,34 @@ void cNetPacketPool::FUN_004f3930()
 }
 
 // FUNCTION: LEGORACERS2 0x4f3980
-char* cNetPacketPool::FUN_004f3980(const void* p_data, unsigned int p_size)
+char* cNetPacketPool::CreatePacket(const void* p_data, unsigned int p_size)
 {
-	unsigned int total = p_size + 8;
+	unsigned int total = p_size + sizeof(sNetPacketHeader);
 
 	while (m_lock == 1) {
 	}
 	m_lock = 1;
 
-	char* buffer = FUN_004f3a30(total);
+	char* buffer = AllocateSlot(total);
 	if (buffer) {
 		m_nextId++;
 		if (m_nextId < 0x10) {
 			m_nextId = 0x10;
 		}
 		unsigned short id = m_nextId;
-		*(unsigned int*) buffer = total;
-		*(unsigned short*) (buffer + 6) = id;
+		((sNetPacketHeader*) buffer)->m_size = total;
+		((sNetPacketHeader*) buffer)->m_id = id;
 
-		char* dst = buffer + 8;
+		char* dst = buffer + sizeof(sNetPacketHeader);
 		COPY_VARS(dst, p_data, p_size, copy);
 
 		int i;
 		unsigned short sum = 0;
-		*(unsigned short*) (buffer + 4) = 0;
-		for (i = 0; i < *(int*) buffer; i++) {
+		((sNetPacketHeader*) buffer)->m_checksum = 0;
+		for (i = 0; i < (int) ((sNetPacketHeader*) buffer)->m_size; i++) {
 			sum += (unsigned char) buffer[i];
 		}
-		*(unsigned short*) (buffer + 4) = sum;
+		((sNetPacketHeader*) buffer)->m_checksum = sum;
 
 	}
 
@@ -464,7 +491,7 @@ char* cNetPacketPool::FUN_004f3980(const void* p_data, unsigned int p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x4f3a30
-char* cNetPacketPool::FUN_004f3a30(int p_size)
+char* cNetPacketPool::AllocateSlot(int p_size)
 {
 	sNetPoolSlot* slot = m_slots;
 	sNetPoolSlot* end = slot + m_numSlots;
@@ -490,7 +517,7 @@ char* cNetPacketPool::FUN_004f3a30(int p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x4f3a90
-void cNetPacketPool::FUN_004f3a90(short p_id, int p_unused)
+void cNetPacketPool::FreePacket(short p_id, int p_unused)
 {
 	while (m_lock == 1) {
 	}
@@ -503,7 +530,7 @@ void cNetPacketPool::FUN_004f3a90(short p_id, int p_unused)
 		while (1) {
 			short id;
 			if (slot->m_inUse == 1) {
-				id = *(short*) (slot->m_data + 6);
+				id = ((sNetPacketHeader*) slot->m_data)->m_id;
 			}
 			else {
 				id = 0;
@@ -524,7 +551,7 @@ void cNetPacketPool::FUN_004f3a90(short p_id, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x4f3b00
-void sNetSendEntry::FUN_004f3b00(IDirectPlay8Peer* p_peer)
+void sNetSendEntry::Cancel(IDirectPlay8Peer* p_peer)
 {
 	if (m_state == tSendPending) {
 		p_peer->CancelAsyncOperation(m_handle, 0);
@@ -532,7 +559,7 @@ void sNetSendEntry::FUN_004f3b00(IDirectPlay8Peer* p_peer)
 }
 
 // FUNCTION: LEGORACERS2 0x4f3b20
-void sNetSendEntry::FUN_004f3b20(short p_id)
+void sNetSendEntry::Start(short p_id)
 {
 	m_id = p_id;
 	m_time = timeGetTime();
@@ -540,7 +567,7 @@ void sNetSendEntry::FUN_004f3b20(short p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x4f3b40
-void cNetSendTable::FUN_004f3b40(int p_count)
+void cNetSendTable::Initialise(int p_count)
 {
 	m_count = p_count;
 	m_used = 0;
@@ -549,21 +576,21 @@ void cNetSendTable::FUN_004f3b40(int p_count)
 }
 
 // FUNCTION: LEGORACERS2 0x4f3ba0
-void cNetSendTable::FUN_004f3ba0(IDirectPlay8Peer* p_peer)
+void cNetSendTable::Shutdown(IDirectPlay8Peer* p_peer)
 { sNetSendEntry* entry;
 	if (m_lock == (unsigned int) 1) do {
 	} while ((unsigned int) 1 == m_lock);
 	m_lock = 1; long i; entry = m_entries;
 	{ i = 0; if (i < m_count) do {
 		if (entry->m_state != (short) tSendFree) {
-			entry->FUN_004f3b00(p_peer);
+			entry->Cancel(p_peer);
 			entry->m_id = 0;
 			entry->m_handle = 0;
 			entry->m_state = tSendFree;
 		}
 		i += 1; entry += 1; } while (i < m_count); }
 
-	p_peer->CancelAsyncOperation(0, 4);
+	p_peer->CancelAsyncOperation(0, DPNCANCEL_SEND);
 	delete m_entries;
 	m_entries = 0;
 	m_used = 0;
@@ -572,7 +599,7 @@ void cNetSendTable::FUN_004f3ba0(IDirectPlay8Peer* p_peer)
 }
 
 // FUNCTION: LEGORACERS2 0x4f3c20
-sNetSendEntry* cNetSendTable::FUN_004f3c20(short p_id)
+sNetSendEntry* cNetSendTable::AddSend(short p_id)
 {
 	sNetSendEntry* result = 0;
 
@@ -584,7 +611,7 @@ sNetSendEntry* cNetSendTable::FUN_004f3c20(short p_id)
 	for (int i = 0; i < m_count; i++, entry++) {
 		if (entry->m_state == tSendFree) {
 			m_used++;
-			entry->FUN_004f3b20(p_id);
+			entry->Start(p_id);
 			result = entry;
 			break;
 		}
@@ -595,7 +622,7 @@ sNetSendEntry* cNetSendTable::FUN_004f3c20(short p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x4f3c90
-int cNetSendTable::FUN_004f3c90(short p_id, int p_ok)
+int cNetSendTable::CompleteSend(short p_id, int p_ok)
 {
 	int state = (p_ok != 0) + 2;
 
@@ -617,7 +644,7 @@ int cNetSendTable::FUN_004f3c90(short p_id, int p_ok)
 }
 
 // FUNCTION: LEGORACERS2 0x4f3d00
-int cNetSendTable::FUN_004f3d00(short p_id)
+int cNetSendTable::GetStatus(short p_id)
 {
 	int result = 0;
 
@@ -638,7 +665,7 @@ int cNetSendTable::FUN_004f3d00(short p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x4f3d60
-void cNetSendTable::FUN_004f3d60(short p_id)
+void cNetSendTable::Release(short p_id)
 {
 	while (m_lock == 1) {
 	}
@@ -659,7 +686,7 @@ void cNetSendTable::FUN_004f3d60(short p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x4f3dd0
-void cNetSendTable::FUN_004f3dd0()
+void cNetSendTable::ReleaseOldest()
 {
 	DWORD now = timeGetTime();
 
@@ -703,7 +730,7 @@ void cNetSendTable::FUN_004f3dd0()
 }
 
 // FUNCTION: LEGORACERS2 0x4f3e70
-void cNetQueue::FUN_004f3e70(int p_size)
+void cNetQueue::Initialise(int p_size)
 {
 	char* buffer = (char*) cMemorySystem::GetMemorySys()->GetMemory(p_size, "Network receive buffer");
 	m_write = buffer;
@@ -717,7 +744,7 @@ void cNetQueue::FUN_004f3e70(int p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x4f3eb0
-void cNetQueue::FUN_004f3eb0()
+void cNetQueue::Shutdown()
 {
 	while (m_lock == 1) {
 	}
@@ -729,7 +756,7 @@ void cNetQueue::FUN_004f3eb0()
 }
 
 // FUNCTION: LEGORACERS2 0x4f3ef0
-int cNetQueue::FUN_004f3ef0(int p_amount, int* p_total)
+int cNetQueue::Reserve(int p_amount, int* p_total)
 {
 	if (*p_total + p_amount <= m_size) {
 		*p_total += p_amount;
@@ -740,7 +767,7 @@ int cNetQueue::FUN_004f3ef0(int p_amount, int* p_total)
 }
 
 // FUNCTION: LEGORACERS2 0x4f3f20
-int cNetQueue::FUN_004f3f20(sNetEvent* p_event)
+int cNetQueue::Push(sNetEvent* p_event)
 {
 	int used;
 	char* write;
@@ -768,7 +795,7 @@ int cNetQueue::FUN_004f3f20(sNetEvent* p_event)
 	write = m_write;
 	message = p_event->m_message;
 
-	if (p_event->m_type == 0xffff0011) {
+	if (p_event->m_type == DPN_MSGID_RECEIVE) {
 		DPNMSG_RECEIVE* receive = (DPNMSG_RECEIVE*) message;
 		extra = receive->pReceiveData;
 		extraSize = receive->dwReceiveDataSize;
@@ -776,13 +803,13 @@ int cNetQueue::FUN_004f3f20(sNetEvent* p_event)
 	}
 
 	if ((unsigned int) (write + 4) > (unsigned int) m_end) {
-		if (!FUN_004f3ef0(m_end - write, &used)) {
+		if (!Reserve(m_end - write, &used)) {
 			m_lock = 0;
 			return 0;
 		}
 		write = m_buffer;
 	}
-	if (!FUN_004f3ef0(4, &used)) {
+	if (!Reserve(4, &used)) {
 		m_lock = 0;
 		return 0;
 	}
@@ -790,13 +817,13 @@ int cNetQueue::FUN_004f3f20(sNetEvent* p_event)
 	*(int*) write = total;
 	write += 4;
 	if ((unsigned int) (write + total) > (unsigned int) m_end) {
-		if (!FUN_004f3ef0(m_end - write, &used)) {
+		if (!Reserve(m_end - write, &used)) {
 			m_lock = 0;
 			return 0;
 		}
 		write = m_buffer;
 	}
-	if (!FUN_004f3ef0(total, &used)) {
+	if (!Reserve(total, &used)) {
 		m_lock = 0;
 		return 0;
 	}
@@ -821,7 +848,7 @@ int cNetQueue::FUN_004f3f20(sNetEvent* p_event)
 }
 
 // FUNCTION: LEGORACERS2 0x4f40d0
-int cNetQueue::FUN_004f40d0(sNetEvent** p_event)
+int cNetQueue::Pop(sNetEvent** p_event)
 {
 	while (m_lock == 1) {
 	}
@@ -863,20 +890,10 @@ int cNetQueue::FUN_004f40d0(sNetEvent** p_event)
 // Sends the local controller state of one frame (packet type -100). A client sends it to the host
 // only; the host sends it to everybody, then forwards the frames it holds for the remote players
 // that have not been forwarded yet.
-// The control-data message (type -100): the sender's player id, its cControlData and the frame number.
-struct sControlPacket {
-	sControlPacket() : m_type(-100) {}
-
-	int m_type;
-	int m_playerId;
-	sRawInput m_state;
-	unsigned int m_frame;
-};
-
 // FUNCTION: LEGORACERS2 0x4f4190
-void cNetwork::FUN_004f4190(cController* p_record, sRawInput* p_state, unsigned int p_frame)
+void cNetwork::BroadcastControlData(cController* p_record, sRawInput* p_state, unsigned int p_frame)
 {
-	sControlPacket packet;
+	sNetInputPacket packet;
 	DPNHANDLE handle;
 
 	if (FUN_004b26f0() == 0) {
@@ -893,8 +910,8 @@ void cNetwork::FUN_004f4190(cController* p_record, sRawInput* p_state, unsigned 
 		packet.m_frame = p_frame;
 		packet.m_state = *p_state;
 		packet.m_playerId = FUN_004b27d0();
-		int result = FUN_004f3670(&packet, 0x10, 0x12, 0, &handle);
-		if (result != 3 && result != 4) {
+		int result = TransmitMessage(&packet, 0x10, 0x12, 0, &handle);
+		if (result != tSendFailed && result != tSendSkipped) {
 			FUN_004b26f0()->AddSent(p_frame);
 		}
 	}
@@ -908,8 +925,8 @@ void cNetwork::FUN_004f4190(cController* p_record, sRawInput* p_state, unsigned 
 		packet.m_state = *p_state;
 		packet.m_playerId = FUN_004b27d0();
 		{
-			int result = FUN_004f3670(&packet, 0x10, 0x4a, 0, &handle);
-			if (result != 3 && result != 4) {
+			int result = TransmitMessage(&packet, 0x10, 0x4a, 0, &handle);
+			if (result != tSendFailed && result != tSendSkipped) {
 				FUN_004b26f0()->AddSent(p_frame);
 			}
 		}
@@ -925,7 +942,7 @@ void cNetwork::FUN_004f4190(cController* p_record, sRawInput* p_state, unsigned 
 
 				unsigned int frameOffset = gpControlInterface->m_frameOffset;
 				if (latest > frameOffset && got < latest - frameOffset) {
-					FUN_004f4710(player->m_record, got + 1);
+					StopForData(player->m_record, got + 1);
 				}
 				while (sent < got) {
 					sent++;
@@ -933,7 +950,7 @@ void cNetwork::FUN_004f4190(cController* p_record, sRawInput* p_state, unsigned 
 					packet.m_playerId = m_players[i].m_playerId;
 					cController* record = m_players[i].m_record;
 					packet.m_state = *record->GetData(sent);
-					FUN_004f3670(&packet, 0x10, 0x4a, 0, &handle);
+					TransmitMessage(&packet, 0x10, 0x4a, 0, &handle);
 				}
 			}
 		}
@@ -942,13 +959,14 @@ void cNetwork::FUN_004f4190(cController* p_record, sRawInput* p_state, unsigned 
 
 
 // FUNCTION: LEGORACERS2 0x4f4450
-void cNetwork::FUN_004f4450(cController* p_record, int p_value)
+void cNetwork::RequestControlData(cController* p_record, int p_value)
 {
-	int packet[2];
-	packet[1] = p_value;
+	sNetRequestPacket packet;
+	DPNHANDLE handle;
+	packet.m_frame = p_value;
 	int i = 0;
 	int count = m_numPlayers;
-	packet[0] = -1000;
+	packet.m_type = tPacketControlDataRequest;
 
 	if (0 < count) {
 		sNetPlayer* players = m_players;
@@ -961,11 +979,11 @@ void cNetwork::FUN_004f4450(cController* p_record, int p_value)
 	return;
 
 found:
-	FUN_004f3670(packet, 8, 2, m_players[i].m_playerId, (DPNHANDLE*) &p_value);
+	TransmitMessage(&packet, sizeof(packet), 2, m_players[i].m_playerId, &handle);
 }
 
 // FUNCTION: LEGORACERS2 0x4f44c0
-void cNetwork::FUN_004f44c0(int* p_packet, int p_unused)
+void cNetwork::ProcessControlData(int* p_packet, int p_unused)
 {
 	sNetInputPacket* packet = (sNetInputPacket*) p_packet;
 	sNetPlayer* player;
@@ -989,32 +1007,33 @@ void cNetwork::FUN_004f44c0(int* p_packet, int p_unused)
 
 			sNetInputPacket out = *packet;
 			DPNHANDLE handle;
-			FUN_004f3670(&out, 0x10, 0x4a, 0, &handle);
+			TransmitMessage(&out, 0x10, 0x4a, 0, &handle);
 			player->AddSent(packet->m_frame);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4f4600
-void cNetwork::FUN_004f4600(int* p_packet, int p_sender)
+void cNetwork::ProcessControlDataRequest(int* p_packet, int p_sender)
 {
 	sNetInputPacket packet;
 	DPNHANDLE handle;
 
+	sNetRequestPacket* request = (sNetRequestPacket*) p_packet;
 	sNetPlayer* self = FUN_004b26f0();
 	unsigned int latest = self->LatestSent();
 
-	if (latest >= (unsigned int) p_packet[1]) {
-		packet.m_frame = p_packet[1];
+	if (latest >= (unsigned int) request->m_frame) {
+		packet.m_frame = request->m_frame;
 		cController* record = FUN_004b26f0()->m_record;
-		packet.m_state = *record->GetData(p_packet[1]);
+		packet.m_state = *record->GetData(request->m_frame);
 		packet.m_playerId = FUN_004b27d0();
-		FUN_004f3670(&packet, 0x10, 2, p_sender, &handle);
+		TransmitMessage(&packet, 0x10, 2, p_sender, &handle);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4f46a0
-int cNetwork::FUN_004f46a0(cController* p_record, unsigned int p_frame)
+int cNetwork::IsFrameAvailable(cController* p_record, unsigned int p_frame)
 {
 	int result = 1;
 	for (int i = 0; i < m_numPlayers; i++) {
@@ -1034,7 +1053,7 @@ int cNetwork::FUN_004f46a0(cController* p_record, unsigned int p_frame)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4710
-void cNetwork::FUN_004f4710(cController* p_record, unsigned int p_frame)
+void cNetwork::StopForData(cController* p_record, unsigned int p_frame)
 {
 	int count = m_numPlayers;
 	m_waitFrame = p_frame;
@@ -1055,7 +1074,7 @@ void cNetwork::FUN_004f4710(cController* p_record, unsigned int p_frame)
 	if (m_waitPlayer) {
 		gpControlInterface->FUN_004b8f40(1);
 		gpControlInterface->StartRetry();
-		while (!FUN_004f47c0(0)) {
+		while (!CheckForData(0)) {
 			FUN_004b2410();
 		}
 		gpControlInterface->FUN_004b8f40(0);
@@ -1063,7 +1082,7 @@ void cNetwork::FUN_004f4710(cController* p_record, unsigned int p_frame)
 }
 
 // FUNCTION: LEGORACERS2 0x4f47c0
-int cNetwork::FUN_004f47c0(int p_unused)
+int cNetwork::CheckForData(int p_unused)
 {
 	sNetPlayer* player = m_waitPlayer;
 	if (player == 0) {
@@ -1083,7 +1102,7 @@ int cNetwork::FUN_004f47c0(int p_unused)
 	unsigned int micros;
 	gpControlInterface->GetRetryTime(&seconds, &micros);
 	if (seconds > 0 || micros > 90000) {
-		FUN_004f4450(m_waitRecord, m_waitFrame);
+		RequestControlData(m_waitRecord, m_waitFrame);
 		gpControlInterface->StartRetry();
 	}
 	return 0;
@@ -1094,7 +1113,7 @@ found:
 }
 
 // FUNCTION: LEGORACERS2 0x4f4870
-void cNetHandleTable::FUN_004f4870()
+void cNetHandleTable::Clear()
 {
 	for (int i = 0; i < 64; i++) {
 		m_handle[i] = 0;
@@ -1103,7 +1122,7 @@ void cNetHandleTable::FUN_004f4870()
 }
 
 // FUNCTION: LEGORACERS2 0x4f4890
-DPNHANDLE* cNetHandleTable::FUN_004f4890()
+DPNHANDLE* cNetHandleTable::Allocate()
 {
 	int i;
 	for (i = 0; i < 64; i++) {
@@ -1119,12 +1138,12 @@ found:
 }
 
 // FUNCTION: LEGORACERS2 0x4f48c0
-void cNetHandleTable::FUN_004f48c0()
+void cNetHandleTable::FreeFinished()
 {
 	for (int i = 0; i < 64; i++) {
 		if (m_used[i] == 1) {
-			if (((cNetwork*) gpNetworkManager)->FUN_004f37d0(m_handle[i]) > 1) {
-				((cNetwork*) gpNetworkManager)->FUN_004f37f0(m_handle[i]);
+			if (gpNetworkManager->GetMessageStatus(m_handle[i]) > tSendPending) {
+				gpNetworkManager->FreeMessage(m_handle[i]);
 				m_used[i] = 0;
 			}
 		}
