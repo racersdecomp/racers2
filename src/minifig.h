@@ -61,28 +61,6 @@ struct sMiniFigFlags {
 
 class cLegoMiniFig;
 
-// Description of the shield effect of a character (passed to the renderer's LoadMaterial).
-// SIZE 0x58
-struct sMiniFigShieldDesc {
-	sMiniFigShieldDesc()
-	{
-		for (int i = 0; i < 0x16; i++) {
-			m_data[i] = 0;
-		}
-
-		((float*) m_data)[0x0c] = 1.0f;
-		((float*) m_data)[0x0d] = 1.0f;
-		((float*) m_data)[0x0e] = 1.0f;
-		((float*) m_data)[0x0f] = 1.0f;
-		((float*) m_data)[0x11] = 0.5f;
-		m_data[0x12] = 1;
-	}
-
-	void SetAnimName(const char* p_name) { ((sAIShieldName*) this)->SetAnimName(p_name); } // sets the name (0x00 - 0x18; aisupervisor.h)
-
-	int m_data[0x16];
-};
-
 // Contact record handed to the body's collision slot (0x451640). Provisional.
 struct sMiniFigContact {
 	Vector m_unk0x00;               // 0x00
@@ -252,6 +230,23 @@ struct sMiniFigQuat : public Quaternion {
 		*(Quaternion*) this = p_q;
 		return *this;
 	}
+};
+
+// UNSURE-NAME: cLegoMiniFig::m_state (ChangeMiniFigMode), named after the ModeInit* / Mode* function each value runs.
+enum eMiniFigMode {
+	tMiniFigModeDriving = 1,
+	tMiniFigModeOnFoot = 2,
+	tMiniFigModeBuilder = 3,
+	tMiniFigModeCarBuilder = 4,
+	tMiniFigModeNoAnimation = 5,
+	tMiniFigModeStanding = 6
+};
+
+// UNSURE-NAME: cLegoMiniFig::m_unk0x11c (ModeOnFoot), named after the animation each step plays.
+enum eMiniFigRunState {
+	tMiniFigRunInAir = 1,  // "INAIR_LOOP" until the skeleton reaches the ground
+	tMiniFigRunBlend = 2,  // blending into the run animations
+	tMiniFigRunRunning = 3
 };
 
 // LEGO character (unit around 0x44f450, vtable 0x531be4). Provisional declaration.

@@ -121,17 +121,17 @@ void cLegoMiniFig::InitialiseObject()
 		sMiniFigBodyDesc* desc;
 		if (m_unk0x90 == -1) {
 			desc = (sMiniFigBodyDesc*) &MyMartianSkel;
-			m_unk0x80 = 1;
+			m_unk0x80 = tRaceAlien;
 			m_unk0x90 = 0;
 		}
 		else if (m_unk0x90 == -2) {
 			desc = (sMiniFigBodyDesc*) &MyRamaSkel;
-			m_unk0x80 = 2;
+			m_unk0x80 = tRaceRama;
 			m_unk0x90 = 0;
 		}
 		else {
 			desc = (sMiniFigBodyDesc*) &MyInitSkel;
-			m_unk0x80 = 0;
+			m_unk0x80 = tRaceHuman;
 		}
 
 		desc->m_name = *(String24*) &m_unk0xa4;
@@ -146,10 +146,10 @@ void cLegoMiniFig::InitialiseObject()
 		m_unk0xdc = -1;
 		m_unk0xe0 = -1;
 		switch (m_unk0x80) {
-		case 1:
+		case tRaceAlien:
 			m_unk0xd8 = gpRenderer->LoadTexture("game data\\Aliens\\alien bodies\\textures\\default body.tga", 0, -1, 1, 1);
 			break;
-		case 2:
+		case tRaceRama:
 			m_unk0xd8 = gpRenderer->LoadTexture("game data\\ramas\\rama bodies\\textures\\default body.tga", 0, -1, 1, 1);
 			break;
 		default:
@@ -159,7 +159,7 @@ void cLegoMiniFig::InitialiseObject()
 		}
 
 		db->CacheTorso(m_unk0x88, m_unk0x80, 1);
-		if (m_unk0x80 == 0) {
+		if (m_unk0x80 == tRaceHuman) {
 			db->CacheLegs(m_unk0x8c, 1);
 			db->CacheFace(m_unk0x90, 0, 1);
 		}
@@ -190,7 +190,7 @@ void cLegoMiniFig::InitialiseObject()
 	m_unk0x64->InitialiseWalkingValues(m_unk0x5c, 0);
 	m_unk0x68->InitialiseObject();
 	m_unk0x68->FUN_inline_Flags()->FUN_inline_SetHead();
-	if (m_unk0x80 == 0) {
+	if (m_unk0x80 == tRaceHuman) {
 		m_unk0x98 = m_unk0xd8;
 		m_unk0xa0 = m_unk0xdc;
 		m_unk0x9c = m_unk0xe0;
@@ -232,7 +232,7 @@ void cLegoMiniFig::ShutDownObject()
 	m_unk0x64->ShutDownObject();
 	cObject::ShutDownObject();
 	ShutdownFootsteps();
-	if (m_unk0x80 <= 0 || m_unk0x80 > 2) {
+	if (m_unk0x80 <= tRaceHuman || m_unk0x80 > tRaceRama) {
 		gpRenderer->UnloadTexture(m_unk0xe0, 1);
 		gpRenderer->UnloadTexture(m_unk0xdc, 1);
 	}
@@ -242,7 +242,7 @@ void cLegoMiniFig::ShutDownObject()
 	if (db) {
 		if (m_unk0x5c) {
 			int index = m_unk0x5c->m_unk0x58;
-			if (m_unk0x80 == 0) {
+			if (m_unk0x80 == tRaceHuman) {
 				db->CacheFace(gpRaceData->m_racerData[index].m_character.m_faceID, 0, 0);
 				db->CacheLegs(gpRaceData->m_racerData[index].m_character.m_legsID, 0);
 			}
@@ -250,7 +250,7 @@ void cLegoMiniFig::ShutDownObject()
 			db->CacheTorso(gpRaceData->m_racerData[index].m_character.m_torsoID, m_unk0x80, 0);
 		}
 		else {
-			if (m_unk0x80 == 0) {
+			if (m_unk0x80 == tRaceHuman) {
 				db->CacheFace(m_unk0x74, 0, 0);
 				db->CacheLegs(m_unk0x7c, 0);
 			}
@@ -319,22 +319,22 @@ int cLegoMiniFig::UpdateObject(float p_time)
 	}
 
 	switch (m_state) {
-	case 1:
+	case tMiniFigModeDriving:
 		ModeDriving(p_time);
 		return 1;
-	case 3:
+	case tMiniFigModeBuilder:
 		ModeBuilder(p_time);
 		return 1;
-	case 4:
+	case tMiniFigModeCarBuilder:
 		ModeCarBuilder(p_time);
 		return 1;
-	case 2:
+	case tMiniFigModeOnFoot:
 		ModeOnFoot(p_time);
 		return 1;
-	case 6:
+	case tMiniFigModeStanding:
 		ModeStanding(p_time);
 		return 1;
-	case 5:
+	case tMiniFigModeNoAnimation:
 	default:
 		ModeNoAnimation(p_time);
 		return 1;
@@ -411,7 +411,7 @@ void cLegoMiniFig::PickFace(int p_face)
 // FUNCTION: LEGORACERS2 0x44f6e0
 void cLegoMiniFig::ChangeMiniFigMode(int p_state)
 {
-	if (p_state == 5) {
+	if (p_state == tMiniFigModeNoAnimation) {
 		m_unk0x64->SetSkeletonDisplayOff(1);
 		m_unk0x68->GetControl().SetRenderSleep(1);
 
@@ -425,22 +425,22 @@ void cLegoMiniFig::ChangeMiniFigMode(int p_state)
 	}
 
 	switch (p_state) {
-	case 1:
+	case tMiniFigModeDriving:
 		ModeInitDriving();
 		return;
-	case 2:
+	case tMiniFigModeOnFoot:
 		ModeInitOnFoot();
 		return;
-	case 3:
+	case tMiniFigModeBuilder:
 		ModeInitBuilder();
 		return;
-	case 4:
+	case tMiniFigModeCarBuilder:
 		ModeInitCarBuilder();
 		return;
-	case 6:
+	case tMiniFigModeStanding:
 		ModeInitStanding();
 		return;
-	case 5:
+	case tMiniFigModeNoAnimation:
 	default:
 		ModeInitNoAnimation();
 		return;
@@ -451,7 +451,7 @@ void cLegoMiniFig::ChangeMiniFigMode(int p_state)
 void cLegoMiniFig::ForceMinifigPosition(const Vector& p_pos)
 {
 	Vector pos = p_pos;
-	if (m_state == 1) {
+	if (m_state == tMiniFigModeDriving) {
 		DoSeatPositionThing(&pos);
 		PositionFigHead();
 	}
@@ -495,7 +495,7 @@ void cLegoMiniFig::PositionFigHead()
 // FUNCTION: LEGORACERS2 0x44f960
 void cLegoMiniFig::ModeInitDriving()
 {
-	m_state = 1;
+	m_state = tMiniFigModeDriving;
 	m_unk0xec = 0;
 	m_unk0xe4 = 0.0f;
 	m_unk0xe8 = 0.0f;
@@ -654,7 +654,7 @@ void cLegoMiniFig::TellMiniFigAboutCarHit(Vector* p_vec)
 // FUNCTION: LEGORACERS2 0x44fec0
 void cLegoMiniFig::ModeInitBuilder()
 {
-	m_state = 3;
+	m_state = tMiniFigModeBuilder;
 	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
 	anim->m_mode = 1;
 	anim->InitAnimIntoSlot("IDLE_LOOP", 0);
@@ -775,7 +775,7 @@ void cLegoMiniFig::SetNextBuilderAnim(char* p_name, float p_speed, int p_headMod
 // FUNCTION: LEGORACERS2 0x4503e0
 void cLegoMiniFig::ModeInitCarBuilder()
 {
-	m_state = 4;
+	m_state = tMiniFigModeCarBuilder;
 	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
 	anim->m_mode = 1;
 	anim->InitAnimIntoSlot("DRIVE_CENTRE", 0);
@@ -809,7 +809,7 @@ void cLegoMiniFig::ModeCarBuilder(float p_time)
 // FUNCTION: LEGORACERS2 0x450500
 void cLegoMiniFig::ModeInitOnFoot()
 {
-	m_state = 2;
+	m_state = tMiniFigModeOnFoot;
 	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
 	anim->m_mode = 1;
 	anim->InitAnimIntoSlot("IDLE_LOOP", 0);
@@ -817,7 +817,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 	anim->SetManualParameters(0, 1.0f, 1.0f, 0);
 	anim->SetManualParameters(1, 1.0f, 0.0f, 0);
 	anim->SetManualBlend(0.0f);
-	m_unk0x11c = 1;
+	m_unk0x11c = tMiniFigRunInAir;
 	m_unk0x120 = 0;
 	m_unk0x128 = 0;
 	Vector pos = *m_unk0x5c->GetPosition();
@@ -854,13 +854,13 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 	switch (m_unk0x11c) {
 	default:
 		if (m_unk0x64->m_unk0x2a8 & 4) {
-			m_unk0x11c = 2;
+			m_unk0x11c = tMiniFigRunBlend;
 			m_unk0x124 = 0.0f;
 			m_unk0x120 = 0.0f;
 			m_unk0x12c = cLegoMiniFig::m_FigRunSpeedDefault;
 		}
 		break;
-	case 3: {
+	case tMiniFigRunRunning: {
 		if (input & 0x100) {
 			m_unk0x124 = m_unk0x124 + 0.05f;
 			if (m_unk0x124 > 1.0f) {
@@ -958,7 +958,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 		}
 		break;
 	}
-	case 2:
+	case tMiniFigRunBlend:
 		m_unk0x120 = p_time * 3.0f + m_unk0x120;
 		anim->SetManualBlend(m_unk0x120);
 		if (m_unk0x120 > 1.0f) {
@@ -969,7 +969,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 			anim->SetManualParameters(2, cLegoMiniFig::m_FigRunSpeedDefault, 0.0f, 0);
 			anim->SetManualParameters(3, cLegoMiniFig::m_FigRunSpeedDefault, 0.0f, 0);
 			anim->SetManualBlend(1.0f);
-			m_unk0x11c = 3;
+			m_unk0x11c = tMiniFigRunRunning;
 			m_unk0x120 = 0.0f;
 			m_unk0x64->m_physicsGroup = m_unk0x5c->m_unk0x60 + 1;
 		}
@@ -983,14 +983,14 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 // FUNCTION: LEGORACERS2 0x450c10
 void cLegoMiniFig::ModeInitNoAnimation()
 {
-	m_state = 5;
+	m_state = tMiniFigModeNoAnimation;
 	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x64->GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x450c30
 void cLegoMiniFig::ModeInitStanding()
 {
-	m_state = 6;
+	m_state = tMiniFigModeStanding;
 	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
 	anim->m_mode = 1;
 	anim->InitAnimIntoSlot("IDLE_LOOP", 0);
@@ -1327,7 +1327,7 @@ int cLegoSkeleton::UpdatePhysics()
 {
 	if (!m_unk0x300) {
 		cLegoRacer* car = m_unk0x39c->m_unk0x5c;
-		if (car && m_unk0x39c->m_state == 2) {
+		if (car && m_unk0x39c->m_state == tMiniFigModeOnFoot) {
 			car->m_unk0xe4.FUN_inline_ResetGrip();
 			car = m_unk0x39c->m_unk0x5c;
 			if (car) {
