@@ -58,8 +58,9 @@ void cMarsBonusGame::Restart()
 	m_bShowTarget = 1;
 }
 
-// FUNCTION: LEGORACERS2 0x4984f0
-void cBonusCollectGame::ProcessPickup(void* p_pickup)
+// PS2 has one copy per bonus game (identical bodies); the PC link folded them (ICF) into this one.
+// FUNCTION: LEGORACERS2 0x4984f0 FOLDED
+void cMarsBonusGame::ProcessPickup(void* p_pickup)
 {
 	if (m_numCarriedItems < m_maxCarriedItems && ((cBonusPickup*) p_pickup)->m_unk0x180 == 1) {
 		if (!((cBonusPickup*) p_pickup)->IgnoreRacerCollision()) {

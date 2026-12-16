@@ -1,9 +1,11 @@
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "bonusdino.h"
+#include "bonuspickup.h"
 
 #include "maths.h"
 #include "model.h"
+#include "soundmanager.h"
 
 // Unit 0x4953e0-0x4955e0. 0x4953e0/0x4953f0 are the maths.h initialiser; 0x495400/0x495410
 // (NoName), 0x495420/0x495430 and 0x495450/0x495460 are further dynamic initialisers.
@@ -68,4 +70,17 @@ void cAdventurersBonusGame::LoadTextures()
 
 	m_pickupIconOn = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\barrel.tga", 0, -1, 1, 1);
 	m_pickupIconOff = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\barrel0.tga", 0, -1, 1, 1);
+}
+
+// PS2 has one copy per bonus game (identical bodies in each game's file); the PC link folded them (ICF) into 0x4984f0.
+// FUNCTION: LEGORACERS2 0x4984f0 FOLDED
+void cAdventurersBonusGame::ProcessPickup(void* p_pickup)
+{
+	if (m_numCarriedItems < m_maxCarriedItems && ((cBonusPickup*) p_pickup)->m_unk0x180 == 1) {
+		if (!((cBonusPickup*) p_pickup)->IgnoreRacerCollision()) {
+			m_numCarriedItems++;
+			((cBonusPickup*) p_pickup)->SetState(2, 0, 0);
+			m_pScoreSound->StartSound();
+		}
+	}
 }
