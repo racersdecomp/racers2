@@ -155,3 +155,4 @@ uniquebricks.cpp	desc	open	sInitLegoUniqueBlocks holds sInitCObject as a member,
 thrustermobile.cpp	desc	done	sThrusterMobileDesc : sInitGeneralMobile (init/desc hierarchy)	son182
 splinelinker.cpp	desc	done	sSplineLinkerDesc (sObjectDesc + names view) -> PS2 sInitSplineLinker : sInitCObject with the two names; InitialiseObject reads them through m_desc downcast	op153
 eventkeywords.cpp	desc	n/a	no desc struct or factory object in file (card item 6)	son183
+slizerdisk.cpp	enum	*1	m_bounceCount == 0x32 is a bounce limit (50), not a state; other compares are -1 sentinels and loop indices	son184
