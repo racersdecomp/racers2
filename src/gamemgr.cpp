@@ -530,7 +530,7 @@ int cGameManager::UpdateObject(float p_time)
 
 		break;
 	}
-	case 3:
+	case tGSFoyer:
 		if (m_waiting == 0) {
 			LoadFoyer();
 			FUN_inline_GetFrameTimer()->ResetTimer(0);
@@ -540,7 +540,7 @@ int cGameManager::UpdateObject(float p_time)
 		}
 
 		break;
-	case 4: {
+	case tGSRace: {
 		cCredits* list = m_pEndCredits;
 		if (list && list->m_active) {
 			cTextString** it = list->m_items;
@@ -591,7 +591,7 @@ int cGameManager::UpdateObject(float p_time)
 
 		break;
 	}
-	case 5:
+	case tGSBattle:
 		if (m_waiting == 0) {
 			LoadTrack();
 			FUN_inline_GetFrameTimer()->ResetTimer(0);
@@ -603,7 +603,7 @@ int cGameManager::UpdateObject(float p_time)
 		}
 
 		break;
-	case 6:
+	case tGSBonus:
 		if (m_waiting == 0) {
 			LoadTrack();
 			FUN_inline_GetFrameTimer()->ResetTimer(0);

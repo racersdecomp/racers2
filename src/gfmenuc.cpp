@@ -508,7 +508,7 @@ int cCircularThing::SetUpIconsForMenu(eMenuType p_mode)
 	}
 
 	switch (p_mode) {
-	case 1:
+	case tMenuMainMenu:
 		ids[0] = 0xfa;
 		ids[1] = 0xfb;
 		ids[2] = 0xfc;
@@ -517,7 +517,7 @@ int cCircularThing::SetUpIconsForMenu(eMenuType p_mode)
 		ids[5] = 0x10b;
 		count = 6;
 		break;
-	case 2:
+	case tMenuOnePlayer:
 		count = 6;
 		ids[0] = 0xff;
 		ids[1] = 0x100;
@@ -528,15 +528,15 @@ int cCircularThing::SetUpIconsForMenu(eMenuType p_mode)
 		break;
 	default:
 		break;
-	case 0x13:
-	case 0x15:
+	case tMenuSplitScreen:
+	case tMenuHost:
 		count = 4;
 		ids[0] = 0x100;
 		ids[1] = 0x105;
 		ids[2] = 0x104;
 		ids[5] = 0x10b;
 		break;
-	case 0x1b:
+	case tMenuChooseWorld:
 		count = 6;
 		ids[0] = 0x106;
 		ids[3] = 0x107;
