@@ -717,3 +717,4 @@
 0x428650	cSecondaryManager::SetRaceData	99.24	98.22	w/son151	G10 symbol count: two typed-window classes removed from gamemgr.h	cCheckPointSupervisor / cTriggerManager members replace the windows
 0x4297d0	cSecondaryManager::StartFrontEnd	100	effective match only (100%*, no longer exact)	w/op144 2026-12-16	G10/R9 header-count: 100 -> 100%* (effective)	D3 weapon descs (sInitLegoWeapon in pickup.h, sInitWeaponSlizer) + eWeaponState (op144); equiv EQUIVALENT
 0x450e70	cLegoMiniFig::SetupLegodudeFootsteps	100	effective match only (100%*, no longer exact)	w/op144 2026-12-16	G10/R9 header-count: 100 -> 100%* (effective)	D3 weapon descs + eWeaponState (op144); equiv EQUIVALENT
+0x4c3540	cFont::Load	100*	99.01	w/son168 2026-12-16	G10/R9 header count: model.h dead method removed (PLAN 12-16 card)	full cmp.sh; equiv EQUIVALENT

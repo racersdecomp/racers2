@@ -98,7 +98,7 @@ class sShadowInfo {
 public:
 	sShadowInfo()
 		: m_pEdges(0), m_pNormals(0), m_numEdges(0), m_numNormals(0), m_visible(1), m_width(1.0f), m_length(1.0f),
-		  m_offset(0.0f), m_unk0x20(0.0f), m_unk0x24(0.0f), m_textureIndex(-1), m_projected(0), m_volumes(0), m_instance(0)
+		  m_offset(0.0f, 0.0f, 0.0f), m_textureIndex(-1), m_projected(0), m_volumes(0), m_instance(0)
 	{
 	}
 
@@ -114,9 +114,7 @@ public:
 	int m_visible;   // 0x10 shadow enabled
 	float m_width; // 0x14 half width of the projected shadow
 	float m_length; // 0x18 half depth of the projected shadow
-	float m_offset; // 0x1c centre x (float: x87 uses in 0x4c7740 / 0x4c75d0, typeaudit ta2)
-	float m_unk0x20; // 0x20 centre y
-	float m_unk0x24; // 0x24 centre z PS2? Corners
+	Vector m_offset; // 0x1c centre of the projected shadow (PS2 Offset)
 	int m_textureIndex;   // 0x28 texture id, -1 = the renderer's default
 	unsigned int m_projected; // 0x2c bit per user: the texture was loaded for that user
 	unsigned int m_volumes; // 0x30 bit per user: that user owns the edge / face data
@@ -188,7 +186,7 @@ public:
 // Two lists of resource ids sharing one allocation ("Model resources").
 // SIZE 0x08
 struct cModelResources {
-	cModelResources() : m_ids(0), NumTextureIndices(0), m_count1(0) {}
+	cModelResources() : m_indices(0), NumTextureIndices(0), m_numMaterialIndices(0) {}
 
 	void Initialise(int p_count0, int p_count1);
 	void Shutdown();
@@ -199,9 +197,9 @@ struct cModelResources {
 	void SetTexture(int p_index, int p_id);
 	void SetMaterial(int p_index, int p_id);
 
-	short* m_ids;   // 0x00
+	short* m_indices;   // 0x00
 	short NumTextureIndices; // 0x04
-	short m_count1; // 0x06
+	short m_numMaterialIndices; // 0x06
 };
 
 // The instance of a model in the world (cObject::m_unk0x48), as far as this unit uses it. Its
@@ -241,18 +239,9 @@ struct cActiveLights {
 	Vector m_globalDirection; // 0x04
 };
 
+// A cast view of cRenderObject (modelinstance.h) still used by fxclients / shockwave / tbweapon.
 class cUnk0x48View {
 public:
-	Vector FUN_inline_Offset(const Vector* p_offset)
-	{
-		Vector result;
-		result.m_x = m_pos.m_x;
-		result.m_x += p_offset->m_x;
-		result.m_y = p_offset->m_y + m_pos.m_y;
-		result.m_z = p_offset->m_z + m_pos.m_z;
-		return result;
-	}
-
 	int m_unk0x00;             // 0x00
 	cUnk0x48Sub* m_unk0x04;    // 0x04
 	cModel* m_model;           // 0x08
@@ -286,7 +275,7 @@ public:
 	int GetZOrder(float p_dist);
 	void Render(cRenderObject& p_inst);
 	void RenderDirectly(cRenderObject& p_obj) const; // PS2 RenderDirectly(cRenderObject&) const
-	void ResetCollData(cUnk0x4fa8f0* p_data, unsigned int p_size);
+	void ResetCollData(cCollisionShell* p_data, unsigned int p_size);
 	static cModel* Read(const char* p_name, int p_collision, int p_unique, int p_unk); // PS2? cModel::Read
 
 	// Mip selection (PS2 cModel statics, LR2.MAP Models.cpp; set by cRenderer::SetOptions). PS2 MAX_RADIUS is
@@ -355,10 +344,8 @@ public:
 	int m_allowFading;               // 0x24
 	sShadowInfo* m_shadow;          // 0x28
 	cModelResources m_resources; // 0x2c
-	int m_unitInertiaTensor;               // 0x34
-	int m_unk0x38;               // 0x38
-	int m_unk0x3c;               // 0x3c
-	cUnk0x4fa8f0* m_pCollData;     // 0x40 collision data
+	MatDiag m_unitInertiaTensor; // 0x34 PS2 UnitInertiaTensor
+	cCollisionShell* m_pCollData;     // 0x40 collision data
 	unsigned int m_collDataLen;      // 0x44 collision data size
 	void CalculateBoundingBox(Vector& p_min, Vector& p_max, Vector& p_centre, float& p_radius); // PS2, unreferenced (no PC code) (hdr28)
 	void FindSupportVertex(const Vector& p_dir, Vector& p_out) const; // PS2, unreferenced (no PC code) (hdr28)
