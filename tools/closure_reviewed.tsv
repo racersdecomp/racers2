@@ -26,3 +26,5 @@ legocar.cpp	desc	done	sInitLegoCar : sCarDesc (D5); sCarDesc -> sInitCar belongs
 splineskeleton.cpp	enum	^\s*case [23]:	ConvertInitDataToNewFormat switch on the init-data command (2/3 = old description layouts), not a state	son129
 splineskeleton.cpp	desc	done	sSplineSkeletonDesc : sInitCObject (PS2 sInitSplineSkeleton); params now float members	son129
 tipbox.cpp	desc	n/a	cMenuBox is not a factory object; no init desc	son130
+unk463b60.cpp	raw	Pick(Head|Torso|Legs)\(m_unk0x[0-9a-f]+ - 1	arithmetic on a count value (random-part index), not an offset view: 3 false positives	son132
+unk463b60.cpp	desc	n/a	no init desc of its own; sUnk0x44e420Desc is a typedef of sMiniFigDesc (minifigfactory.h)	son132

@@ -99,16 +99,9 @@ int g_unk0x5454f8 = 34;
 
 // FUNCTION: LEGORACERS2 0x463ec0
 cCharacterBuilderManager::cCharacterBuilderManager()
-	: m_unk0x00(-1), m_unk0x410(0x28)
+	: m_unk0x00(eBuilderInactive), m_unk0x410(0x28), m_unk0x2720(-1), m_unk0x2728(-1), m_unk0x2730(-1)
 {
-	m_unk0x2720 = -1;
-	m_unk0x2728 = -1;
-	m_unk0x2730 = -1;
-	m_unk0x2798 = 0;
-	m_unk0x279c = 0;
-	m_unk0x27a0 = 0;
-	m_unk0x27a4 = 0;
-	for (int i = 0; i < 2; i++) {
+		for (int i = 0; i < 2; i++) {
 		m_unk0x273c[i] = -1;
 	}
 }
@@ -165,7 +158,7 @@ void cCharacterBuilderManager::Initialise(cFont* p_font)
 	m_unk0x08 = p_font;
 	m_unk0x0c.Build(g_unk0x543f50, g_unk0x5445f4);
 	BuildScrollingMenu();
-	m_unk0x2770 = (int) m_unk0x08;
+	m_unk0x2770 = m_unk0x08;
 	sTextStringProps textDesc;
 	textDesc.m_font = m_unk0x08;
 	textDesc.m_scale = 0.71428573f;
@@ -230,60 +223,60 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	}
 
 	DrawPartOverlays(p_time);
-	if (m_unk0x00 != 5) {
+	if (m_unk0x00 != eBuilderFinished) {
 		cScrollingMenu* menu = &m_unk0x410;
 		if (menu->Update(p_time)) {
 			sMenuSelection selection;
 			menu->GetCurrentSelection(selection);
 			if (m_unk0x27ac) {
 				m_unk0x27ac = 0;
-				ApplyBodyPart(*(sUnk0x4653b0Msg*) &selection);
+				ApplyBodyPart(selection);
 			}
 
 			int select = input.m_pressed & 1;
 			int nav = 0;
 			if (select == 0) {
 				if (input.AxesBits & 1) {
-					nav = 1;
+					nav = eSlideLeft;
 				}
 				else if (input.AxesBits & 2) {
-					nav = 2;
+					nav = eSlideRight;
 				}
 				else if (cursor && cursor->m_enabled) {
 					switch (menu->CheckMouseActivation(cursor)) {
-					case 1:
-						nav = 1;
+					case eMouseLeftArrow:
+						nav = eSlideLeft;
 						break;
-					case 2:
-						nav = 2;
+					case eMouseRightArrow:
+						nav = eSlideRight;
 						break;
-					case 3:
+					case eMouseIcon:
 						select = 1;
 						break;
 					}
 				}
 			}
 
-			if (nav == 1) {
+			if (nav == eSlideLeft) {
 				if (menu->MoveLeft()) {
-					InitScrollingState(1, cScrollingMenu::LEFT_RIGHT_TIME);
+					InitScrollingState(eSlideLeft, cScrollingMenu::LEFT_RIGHT_TIME);
 					idx = 3;
 				}
 			}
-			else if (nav == 2) {
+			else if (nav == eSlideRight) {
 				if (menu->MoveRight()) {
-					InitScrollingState(2, cScrollingMenu::LEFT_RIGHT_TIME);
+					InitScrollingState(eSlideRight, cScrollingMenu::LEFT_RIGHT_TIME);
 					idx = 3;
 				}
 			}
 			else if (select) {
-				idx = SelectBodyPart(*(sUnk0x4653b0Msg*) &selection);
+				idx = SelectBodyPart(selection);
 			}
 			else if (input.m_pressed & 0x202) {
 				idx = 2;
 				if (selection.m_row != 0) {
 					menu->MoveUp();
-					InitScrollingState(3, cScrollingMenu::UP_DOWN_TIME);
+					InitScrollingState(eSlideUp, cScrollingMenu::UP_DOWN_TIME);
 					m_unk0x00--;
 					gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, (eNPCTextType) idx, -1.0f, m_unk0x04);
 				}
@@ -298,11 +291,10 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		if (m_unk0x27b0 > 5.0f || (input.m_pressed & 1)) {
 			result = 1;
 			sInitRacerData* player = &gpRaceData->m_racerData[m_unk0x04];
-			sCharacterInfo* choice = (sCharacterInfo*) &m_unk0x2798;
-			player->m_character = *choice;
+			player->m_character = m_character;
 			player->m_male = m_unk0x27a8;
 			int who = m_unk0x04;
-			gpGameData->m_storedCharacters[who] = *choice;
+			gpGameData->m_storedCharacters[who] = m_character;
 			gpGameData->m_lastSelectedCharacter[m_unk0x04] = who + 8;
 		}
 	}
@@ -334,7 +326,7 @@ static const float k_unk0x532738 = 0.005f;
 // FUNCTION: LEGORACERS2 0x4644d0
 void cCharacterBuilderManager::Begin(int p_player)
 {
-	m_unk0x00 = 0;
+	m_unk0x00 = eBuilderHead;
 	m_unk0x04 = p_player;
 	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCType0, tNPCText2, -1.0f, p_player);
 	m_unk0x0c.Show();
@@ -404,7 +396,7 @@ static const float k_unk0x532760 = 0.585f;
 // FUNCTION: LEGORACERS2 0x464700
 void cCharacterBuilderManager::End()
 {
-	m_unk0x00 = -1;
+	m_unk0x00 = eBuilderInactive;
 	cUnk0x554490* mgr = gTheGameManager.m_pNPCTextManager;
 	if (!mgr->m_id) {
 		mgr->RemoveNPCText(tNPCType0);
@@ -421,7 +413,7 @@ void cCharacterBuilderManager::End()
 	m_unk0x277c->SetText(-1, 0, 0);
 	m_unk0x2780->SetText(-1, 0, 0);
 	m_unk0x2784->SetText(-1, 0, 0);
-	m_unk0x00 = -1;
+	m_unk0x00 = eBuilderInactive;
 }
 
 // FUNCTION: LEGORACERS2 0x4647c0
@@ -524,9 +516,8 @@ void cCharacterBuilderManager::SetUpLights()
 	}
 	m_unk0x272c->m_desc.m_colour = CharacterBuilderAmbLightCol;
 	m_unk0x272c->SetLightInfo();
-	sLightInit* def = s_characterLights;
-	int i = 0;
-	for (; (int) &def->m_direction < (int) &s_characterLights[2].m_direction; def++, i++) {
+	for (int i = 0; i < 2; i++) {
+		sLightInit* def = &s_characterLights[i];
 		if (m_unk0x273c[i] == -1) {
 			m_unk0x273c[i] = FUN_inline_Unk554470()->GetDirectionalLight(m_unk0x2734[i]);
 			def->m_direction.Normalise();
@@ -570,13 +561,13 @@ void cCharacterBuilderManager::SetUpCamera()
 	int w = FloatToInt(fw * 0.34f);
 	int y = FloatToInt(fh * 0.338f);
 	int x = FloatToInt(fw * 0.055f);
-	((cUnk0x4ba810*) m_unk0x2724)->SetDimensions(sUnk0x4ba810Rect(x, y, w, h));
-	((cUnk0x4ba810*) m_unk0x2724)->m_fov = 47.5f;
-	((cUnk0x4ba810*) m_unk0x2724)->SetCameraActive();
+	m_unk0x2724->SetDimensions(sUnk0x4ba810Rect(x, y, w, h));
+	m_unk0x2724->m_fov = 47.5f;
+	m_unk0x2724->SetCameraActive();
 	Vector up(0.0f, 1.0f, 0.0f);
 	Vector target(0.0f, 0.5f, 0.0f);
 	Vector eye(-0.8f, 1.3f, 2.4f);
-	((cUnk0x4ba810*) m_unk0x2724)->PointAtThereFromHere(eye, target, up);
+	m_unk0x2724->PointAtThereFromHere(eye, target, up);
 }
 
 // FUNCTION: LEGORACERS2 0x464d30
@@ -603,22 +594,22 @@ void cCharacterBuilderManager::DrawPartOverlays(float p_time)
 		m_unk0x274c = m_unk0x274c - p_time;
 		float slide = m_unk0x274c * m_unk0x2754;
 		switch (m_unk0x2744) {
-		case 1:
+		case eSlideLeft:
 			posA.m_x = k_unk0x532750 - slide * 0.245f;
 			posB.m_x = (1.0f - slide) * 0.245f + posB.m_x;
 			break;
-		case 2:
+		case eSlideRight:
 			posA.m_x = slide * 0.245f + k_unk0x532750;
 			posB.m_x = posB.m_x - (1.0f - slide) * 0.245f;
 			break;
-		case 4: {
+		case eSlideDown: {
 			float gap = CB_TILE_HEIGHT;
 			float step = ((k_unk0x53274c - gap) - (k_unk0x532758 - gap * 0.5f)) + gap;
 			posA.m_y = step * slide + posA.m_y;
 			posB.m_y = posB.m_y - (1.0f - slide) * step;
 			break;
 		}
-		case 3: {
+		case eSlideUp: {
 			float gap = CB_TILE_HEIGHT;
 			float step = ((k_unk0x53274c - gap) - (k_unk0x532758 - gap * 0.5f)) + gap;
 			posA.m_y = posA.m_y - step * slide;
@@ -722,43 +713,43 @@ void cCharacterBuilderManager::InitScrollingState(int p_a, float p_b)
 
 
 // FUNCTION: LEGORACERS2 0x465240
-int cCharacterBuilderManager::SelectBodyPart(sUnk0x4653b0Msg& p_msg)
+int cCharacterBuilderManager::SelectBodyPart(sMenuSelection& p_item)
 {
 	int result = 5;
-	switch (p_msg.m_type) {
-	case 0:
+	switch (p_item.m_row) {
+	case eBuilderHead:
 		m_unk0x271c->SetNextBuilderAnim("CB_HEAD", 1.0f, 0);
 		m_unk0x410.MoveDown(-1);
-		InitScrollingState(4, cScrollingMenu::UP_DOWN_TIME);
+		InitScrollingState(eSlideDown, cScrollingMenu::UP_DOWN_TIME);
 		break;
-	case 1:
+	case eBuilderHat:
 		m_unk0x271c->SetNextBuilderAnim("CB_HAT", 1.0f, 0);
 		m_unk0x410.MoveDown(-1);
-		InitScrollingState(4, cScrollingMenu::UP_DOWN_TIME);
+		InitScrollingState(eSlideDown, cScrollingMenu::UP_DOWN_TIME);
 		break;
-	case 2:
+	case eBuilderTorso:
 		m_unk0x271c->SetNextBuilderAnim("CB_TORSO", 1.0f, 0);
 		m_unk0x410.MoveDown(-1);
-		InitScrollingState(4, cScrollingMenu::UP_DOWN_TIME);
+		InitScrollingState(eSlideDown, cScrollingMenu::UP_DOWN_TIME);
 		break;
-	case 3:
+	case eBuilderLegs:
 		m_unk0x271c->SetNextBuilderAnim("CB_LEGS", 0.66f, 0);
 		m_unk0x410.MoveDown(-1);
-		InitScrollingState(4, cScrollingMenu::UP_DOWN_TIME);
+		InitScrollingState(eSlideDown, cScrollingMenu::UP_DOWN_TIME);
 		break;
-	case 4:
-		switch (p_msg.m_value) {
-		case 0:
+	case eBuilderConfirm:
+		switch (p_item.m_id) {
+		case eConfirmAccept:
 			result = 0;
 			m_unk0x271c->SetNextBuilderAnim("CB_FINISHED", 1.0f, 0);
 			m_unk0x27b0 = 0;
 			break;
-		case 1:
+		case eConfirmRedo:
 			result = 2;
 			m_unk0x410.MoveDown(-1);
-			InitScrollingState(4, cScrollingMenu::UP_DOWN_TIME);
+			InitScrollingState(eSlideDown, cScrollingMenu::UP_DOWN_TIME);
 			m_unk0x410.SetDefaultSelection(4, 0, 0);
-			m_unk0x00 = 0;
+			m_unk0x00 = eBuilderHead;
 			goto done;
 		default:
 			goto done;
@@ -774,32 +765,32 @@ done:
 }
 
 // FUNCTION: LEGORACERS2 0x4653b0
-void cCharacterBuilderManager::ApplyBodyPart(sUnk0x4653b0Msg& p_msg)
+void cCharacterBuilderManager::ApplyBodyPart(sMenuSelection& p_item)
 {
 	int part;
-	switch (p_msg.m_type) {
-	case 0:
-		part = m_unk0x2794 + p_msg.m_value;
+	switch (p_item.m_row) {
+	case eBuilderHead:
+		part = m_unk0x2794 + p_item.m_id;
 		m_unk0x271c->PickFace(part);
 		m_unk0x271c->PickExpression(0);
-		m_unk0x279c = part;
-		m_unk0x27a8 = p_msg.m_value < 5;
+		m_character.m_faceID = part;
+		m_unk0x27a8 = p_item.m_id < 5;
 		return;
-	case 1:
-		part = m_unk0x2790 + p_msg.m_value;
+	case eBuilderHat:
+		part = m_unk0x2790 + p_item.m_id;
 		m_unk0x271c->PickHead(part);
-		m_unk0x271c->PickFace(m_unk0x279c);
+		m_unk0x271c->PickFace(m_character.m_faceID);
 		m_unk0x271c->PickExpression(0);
-		m_unk0x2798 = part;
+		m_character.m_headID = part;
 		return;
-	case 2:
-		part = m_unk0x2788 + p_msg.m_value;
+	case eBuilderTorso:
+		part = m_unk0x2788 + p_item.m_id;
 		m_unk0x271c->PickTorso(part, 0);
-		m_unk0x27a0 = part;
+		m_character.m_torsoID = part;
 		return;
-	case 3:
-		part = m_unk0x278c + p_msg.m_value;
+	case eBuilderLegs:
+		part = m_unk0x278c + p_item.m_id;
 		m_unk0x271c->PickLegs(part);
-		m_unk0x27a4 = part;
+		m_character.m_legsID = part;
 	}
 }
