@@ -185,6 +185,14 @@ def main():
 #              R2 '*(T*)((char*)' style: a deref of a cast of a char-pointer expression
 #              R3 'm_unk0x<hex> +/- n' arithmetic, or '(T*)&m_unk0x<hex>' reinterpretation
 #              R4 '(int)x + <number>' / '(unsigned)x + <number>' address arithmetic
+#              V1 '*(T*) expr', '*((int*) p + n)': deref of a pointer cast (any T; includes '*(int*) &m', '*(Vector*) p')
+#              V2 '((int*) x)[n]' (primitive T only): cast then index
+#              V3 '(T*) &x' (T not void): the address of an object viewed as another type
+#              V4 '(T&) x' / reinterpret_cast<>: reference / reinterpret views
+#              V5 '(T*)(int) x': double cast through an integer
+#              V6 every use of a src/ function-like macro whose body hits one of the rules above (AT(), FLOAT_BITS())
+#            Plain pointer downcasts ('(cFoo*) GetObject()', '((cFoo*) p)->m') are NOT counted. Overlapping matches of
+#            several rules count once. COM out-params '(void**) &p' are not counted; other legit hits go in the ledger.
 #   3 enum   numeric state labels (son97 census, rough): every 'case <int>:' except 0/1/-1, plus '==' / '!='
 #            compares of a member/variable against an integer literal other than 0, 1, -1, minus names that are
 #            plainly not states (loop index / count / size / width / bits / result codes). Enumerators never count.
@@ -212,11 +220,20 @@ def _strip(t):
 
 
 _NUM = r'(?:0[xX][0-9a-fA-F]+|\d+)'
+_TYPE = r'(?:(?:const|volatile|unsigned|signed|struct|class)\s+)*[A-Za-z_]\w*(?:\s*::\s*\w+)*(?:\s+(?:char|short|int|long))*'
+_PTR = _TYPE + r'(?:\s*\*\s*(?:const\s*)?)+'
+_PRIMPTR = (r'(?:(?:const|volatile)\s+)*(?:(?:unsigned|signed)\s+)?(?:char|short|int|long|float|double|unsigned|BYTE|WORD|DWORD|'
+            r'u8|u16|u32|s8|s16|s32)(?:\s*\*)+\s*')
 _RAW = [re.compile(p) for p in (
     r'\(\s*(?:unsigned\s+)?char\s*\*\s*\)[^;{}]*\+\s*' + _NUM,                                  # R1
     r'\*\s*\(\s*[A-Za-z_][\w\s:]*\*\s*\)\s*\(+\s*(?:\(\s*)?(?:unsigned\s+)?char\s*\*',            # R2
     r'\bm_unk0x[0-9a-fA-F]+\s*[+\-]\s*\(?' + _NUM + r'|\(\s*[A-Za-z_][\w\s:]*\*\s*\)\s*&\s*m_unk0x[0-9a-fA-F]+',  # R3
     r'\(\s*(?:int|unsigned(?:\s+int)?|DWORD|uintptr_t)\s*\)\s*[\w>.\-]+\s*\+\s*' + _NUM,        # R4
+    r'\*\s*\(+\s*' + _PTR + r'\)',                                                                # V1
+    r'\(\s*\(\s*' + _PRIMPTR + r'\)(?:[^()\[\];{}]|\([^()]*\))*\)\s*\[',                          # V2
+    r'\((?!\s*(?:const\s+)?(?:void|LPVOID)\b)\s*' + _PTR + r'\)\s*&(?!&)\s*(?=[A-Za-z_(])',          # V3
+    r'(?<![\w>])\(\s*' + _TYPE + r'\s*[\s*]*&\s*\)\s*(?!const\b|throw\b)(?=[A-Za-z_(*])|\breinterpret_cast\s*<',  # V4
+    r'\(\s*' + _PTR + r'\)\s*\(\s*(?:int|unsigned(?:\s+int)?|DWORD)\s*\)',                            # V5
 )]
 _INT = r'(-?' + _NUM + r')[uUlL]*'
 _CMP = re.compile(r'([A-Za-z_]\w*(?:\s*(?:->|\.|::)\s*[A-Za-z_]\w*|\s*\[[^\]\n]*\])*)(?:\(\))?\s*(==|!=)\s*' + _INT + r'(?![\w.])')
@@ -274,14 +291,36 @@ def _review(hits, pats):
     return len(hits) - rev, rev
 
 
+def _merge(spans):
+    """overlapping match spans (several rules on one expression) -> one hit each"""
+    out = []
+    for a, b in sorted(spans):
+        if out and a < out[-1][1]:
+            out[-1][1] = max(out[-1][1], b)
+        else:
+            out.append([a, b])
+    return out
+
+
 def _hits(stripped, raw, rxs):
     lines = raw.split('\n')
     out = []
-    for rx in rxs:
-        for m in rx.finditer(stripped):
-            ln = stripped.count('\n', 0, m.start()) + 1
-            out.append((ln, lines[ln - 1] if ln <= len(lines) else ''))
+    for a, _b in _merge([m.span() for rx in rxs for m in rx.finditer(stripped)]):
+        ln = stripped.count('\n', 0, a) + 1
+        out.append((ln, lines[ln - 1] if ln <= len(lines) else ''))
     return out
+
+
+def _view_macros(src):
+    """regex matching uses of function-like macros that wrap a raw access / cast view (not their #define lines)"""
+    names = set()
+    for f in os.listdir(src):
+        if f.endswith(('.cpp', '.h')):
+            for m in re.finditer(r'^[ \t]*#[ \t]*define[ \t]+(\w+)\([^)\n]*\)((?:.*\\\n)*.*)',
+                                 _strip(_read(os.path.join(src, f)).replace('\r\n', '\n')), re.M):
+                if any(rx.search(m.group(2)) for rx in _RAW):
+                    names.add(m.group(1))
+    return [re.compile(r'(?<!define )\b(?:%s)\s*\(' % '|'.join(sorted(names)))] if names else []
 
 
 def closure_rows(only=None):
@@ -317,6 +356,7 @@ def closure_rows(only=None):
                 continue
             f = a2f.get(a, '?')
             open_rows[f] += 1; addrs[f].append('0x%x' % a)
+    rxs = _RAW + _view_macros(src)
     out = []
     for f in cpps:
         stem = f[:-4]
@@ -330,7 +370,7 @@ def closure_rows(only=None):
         pat = lambda *items: [e[1] for e in ents if e[0] in items]
         rawn = rawrev = inh_n = 0
         for st, rw in ((t, raw), (ht, hraw)):
-            hl = _hits(st, rw, _RAW)
+            hl = _hits(st, rw, rxs)
             o, r = _review(hl, pat('raw', 'inherent'))
             rawn += o; rawrev += r
             inh_n += _review(hl, pat('inherent'))[1]
