@@ -52,6 +52,9 @@ public:
 	virtual void CdSetVol(float p_left, float p_right); // effects volume?
 };
 
+// UNSURE-NAME: non-zero results of cMenuItem::Update (0 nothing happened).
+enum eMenuItemResult { eMenuItemResultBack = 1, eMenuItemResultSelect = 2 };
+
 // Base class: two selection bracket sprites and the common state.
 // SIZE 0x48
 // VTABLE: LEGORACERS2 0x530200
