@@ -96,6 +96,23 @@ public:
 	float m_scale;        // 0x08
 };
 
+// sMenuItem::m_unk0x34 / sItemDesc::m_unk0x18: what the item is drawn as. UNSURE-NAME (from the draw branches)
+enum eScrollingMenuItemType {
+	eScrollingMenuItemType_Sprite = 0,
+	eScrollingMenuItemType_Model = 1,
+	eScrollingMenuItemType_CarDisplay = 2
+};
+
+// cScrollingMenu::m_state, and the queued move in m_pending. UNSURE-NAME (from what Update runs per value)
+enum eScrollingMenuState {
+	eScrollingMenuState_Idle = 0,
+	eScrollingMenuState_MoveLeft = 1,
+	eScrollingMenuState_MoveRight = 2,
+	eScrollingMenuState_MoveUp = 3,
+	eScrollingMenuState_MoveDown = 4,
+	eScrollingMenuState_FadeText = 5
+};
+
 // One item of a row; linked in each of the five directions. SIZE 0x74
 struct sMenuItem {
 	// The row a move goes to: the given one, or this item's link (op63: was scrollingmenu.cpp's file-local copy). UNSURE-NAME
@@ -117,7 +134,7 @@ struct sMenuItem {
 	int m_unk0x28;        // 0x28 colour / texture
 	cModel* m_model;      // 0x2c
 	int m_unk0x30;        // 0x30
-	int m_unk0x34;        // 0x34 kind: 0 sprite, 1 model, 2 other
+	int m_unk0x34;        // 0x34 eScrollingMenuItemType
 	int m_unk0x38;        // 0x38
 	int m_id;             // 0x3c
 	int m_unk0x40;        // 0x40

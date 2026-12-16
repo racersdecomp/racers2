@@ -462,8 +462,8 @@ void cScrollingMenu::Show(int p_texture, int p_keep)
 		m_flip = 0;
 		m_time = 0;
 		m_speed = 1.0f;
-		m_state = 0;
-		m_pending = 0;
+		m_state = eScrollingMenuState_Idle;
+		m_pending = eScrollingMenuState_Idle;
 		SetUpCamera();
 	}
 }
@@ -541,9 +541,9 @@ void cScrollingMenu::ReturnCamera()
 // FUNCTION: LEGORACERS2 0x461150
 void cScrollingMenu::ShowText()
 {
-	if (m_state == 0) {
+	if (m_state == eScrollingMenuState_Idle) {
 		m_flip = (m_flip == 0);
-		m_state = 5;
+		m_state = eScrollingMenuState_FadeText;
 		m_time = cScrollingMenu::FADE_TEXT_TIME;
 		m_invTime = 1.0f / cScrollingMenu::FADE_TEXT_TIME;
 		m_labels[0]->m_text->SetVisibility(1);
@@ -557,7 +557,7 @@ void cScrollingMenu::HideText()
 	m_flip = (m_flip == 0);
 	m_labels[m_flip]->SetText(-1, 0, 0);
 	m_labels[m_flip]->m_text->SetVisibility(1);
-	m_state = 5;
+	m_state = eScrollingMenuState_FadeText;
 	m_time = cScrollingMenu::FADE_TEXT_TIME;
 	m_invTime = 1.0f / cScrollingMenu::FADE_TEXT_TIME;
 }
@@ -645,9 +645,9 @@ void cScrollingMenu::Destroy()
 // FUNCTION: LEGORACERS2 0x461410
 int cScrollingMenu::MoveLeft()
 {
-	if (m_state != 0) {
-		if (m_pending == 0) {
-			m_pending = 1;
+	if (m_state != eScrollingMenuState_Idle) {
+		if (m_pending == eScrollingMenuState_Idle) {
+			m_pending = eScrollingMenuState_MoveLeft;
 		}
 
 		return 0;
@@ -685,7 +685,7 @@ int cScrollingMenu::MoveLeft()
 				}
 
 				m_arrows[0]->SetTexturePage(m_arrowTex1);
-				m_state = 1;
+				m_state = eScrollingMenuState_MoveLeft;
 				m_time = cScrollingMenu::LEFT_RIGHT_TIME;
 				m_invTime = 1.0f / cScrollingMenu::LEFT_RIGHT_TIME;
 
@@ -709,9 +709,9 @@ int cScrollingMenu::MoveLeft()
 // FUNCTION: LEGORACERS2 0x4615a0
 int cScrollingMenu::MoveRight()
 {
-	if (m_state != 0) {
-		if (m_pending == 0) {
-			m_pending = 2;
+	if (m_state != eScrollingMenuState_Idle) {
+		if (m_pending == eScrollingMenuState_Idle) {
+			m_pending = eScrollingMenuState_MoveRight;
 		}
 
 		return 0;
@@ -749,7 +749,7 @@ int cScrollingMenu::MoveRight()
 				}
 
 				m_arrows[1]->SetTexturePage(m_arrowTex1);
-				m_state = 2;
+				m_state = eScrollingMenuState_MoveRight;
 				m_time = cScrollingMenu::LEFT_RIGHT_TIME;
 				m_invTime = 1.0f / cScrollingMenu::LEFT_RIGHT_TIME;
 
@@ -773,9 +773,9 @@ int cScrollingMenu::MoveRight()
 // FUNCTION: LEGORACERS2 0x461740
 void cScrollingMenu::MoveUp()
 {
-	if (m_state != 0) {
-		if (m_pending == 0) {
-			m_pending = 3;
+	if (m_state != eScrollingMenuState_Idle) {
+		if (m_pending == eScrollingMenuState_Idle) {
+			m_pending = eScrollingMenuState_MoveUp;
 		}
 
 		return;
@@ -811,7 +811,7 @@ void cScrollingMenu::MoveUp()
 			m_labels[m_flip]->SetText(m_tiers[m_row].m_unk0x6c, 0, 0);
 		}
 		m_labels[m_flip]->m_text->SetVisibility(1);
-		m_state = 3;
+		m_state = eScrollingMenuState_MoveUp;
 		m_time = cScrollingMenu::UP_DOWN_TIME;
 		m_invTime = 1.0f / cScrollingMenu::UP_DOWN_TIME;
 		m_speed = 1.0f;
@@ -821,9 +821,9 @@ void cScrollingMenu::MoveUp()
 // FUNCTION: LEGORACERS2 0x4618d0
 void cScrollingMenu::MoveDown(int p_row)
 {
-	if (m_state != 0) {
-		if (m_pending == 0) {
-			m_pending = 4;
+	if (m_state != eScrollingMenuState_Idle) {
+		if (m_pending == eScrollingMenuState_Idle) {
+			m_pending = eScrollingMenuState_MoveDown;
 		}
 
 		return;
@@ -861,7 +861,7 @@ void cScrollingMenu::MoveDown(int p_row)
 			m_labels[m_flip]->SetText(m_tiers[m_row].m_unk0x6c, 0, 0);
 		}
 		m_labels[m_flip]->m_text->SetVisibility(1);
-		m_state = 4;
+		m_state = eScrollingMenuState_MoveDown;
 		m_time = cScrollingMenu::UP_DOWN_TIME;
 		m_invTime = 1.0f / cScrollingMenu::UP_DOWN_TIME;
 		m_speed = 1.0f;
@@ -1021,22 +1021,22 @@ int cScrollingMenu::Update(float p_dt)
 	if (m_time > p_dt) {
 		m_time = m_time - p_dt;
 		switch (m_state) {
-		case 1:
+		case eScrollingMenuState_MoveLeft:
 			DoMoveLeft();
 			break;
-		case 2:
+		case eScrollingMenuState_MoveRight:
 			DoMoveRight();
 			break;
-		case 3:
+		case eScrollingMenuState_MoveUp:
 			DoMoveUp();
 			break;
-		case 4:
+		case eScrollingMenuState_MoveDown:
 			DoMoveDown();
 			break;
-		case 5:
+		case eScrollingMenuState_FadeText:
 			DoFadeText();
 		}
-		if (m_state != 5) {
+		if (m_state != eScrollingMenuState_FadeText) {
 			FUN_inline_HideUnused();
 		}
 		return 0;
@@ -1046,26 +1046,26 @@ int cScrollingMenu::Update(float p_dt)
 	}
 	FUN_inline_HideUnused();
 	m_labels[m_flip == 0]->m_text->SetVisibility(0);
-	m_state = 0;
+	m_state = eScrollingMenuState_Idle;
 	cOverlay** arrow = m_arrows;
 	for (i = 2; i != 0; i--) {
 		(*arrow)->SetTexturePage(m_arrowTex0);
 		arrow++;
 	}
 	switch (m_pending) {
-	case 1:
+	case eScrollingMenuState_MoveLeft:
 		MoveLeft();
 		break;
-	case 2:
+	case eScrollingMenuState_MoveRight:
 		MoveRight();
 		break;
-	case 3:
+	case eScrollingMenuState_MoveUp:
 		MoveUp();
 		break;
-	case 4:
+	case eScrollingMenuState_MoveDown:
 		MoveDown(-1);
 	}
-	m_pending = 0;
+	m_pending = eScrollingMenuState_Idle;
 	return 1;
 }
 
@@ -1239,7 +1239,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 			if (0.5f - cScrollingMenu::SCALE_AREA_X <= x && x <= cScrollingMenu::SCALE_AREA_X + 0.5f) {
 				size = (((cScrollingMenu::SCALE_AREA_X - AbsBits(x - 0.5f)) * cScrollingMenu::INV_SCALE_AREA_X) * (cScrollingMenu::ENLARGED_ICON_SIZE - cScrollingMenu::ICON_SIZE)) + cScrollingMenu::ICON_SIZE;
 			}
-			if (p_item->m_unk0x34 == 0) {
+			if (p_item->m_unk0x34 == eScrollingMenuItemType_Sprite) {
 				cOverlay* sprite = m_sprites[m_numSprites];
 				{
 				sVec2 spos;
@@ -1255,7 +1255,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				sprite->SetSize(ssize);
 				sprite->SetVisibility(1);
 			}
-			else if (p_item->m_unk0x34 == 1) {
+			else if (p_item->m_unk0x34 == eScrollingMenuItemType_Model) {
 				cGeneralStatic* obj = m_objects[m_numObjects];
 				float fx = x;
 				fx -= 0.5f;
@@ -1358,7 +1358,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 					}
 				}
 			}
-			else if (p_item->m_unk0x34 == 2) {
+			else if (p_item->m_unk0x34 == eScrollingMenuItemType_CarDisplay) {
 				cCarDisplay* effect = m_tierIconPositions[m_numUnk0x1e60];
 				float fx = x - 0.5f;
 				m_numUnk0x1e60++;

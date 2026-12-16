@@ -1155,7 +1155,7 @@ void cCarBuilderManager::MakeTickMenuItem(int p_type, sItemDesc& p_desc)
 	p_desc.m_texture = "Game Data\\Frontend\\Ch Builder Bits\\tick.tga";
 	p_desc.m_model = 0;
 	p_desc.m_unk0x14 = 0;
-	p_desc.m_unk0x18 = 0;
+	p_desc.m_unk0x18 = eScrollingMenuItemType_Sprite;
 	p_desc.m_unk0x1c = 0x57;
 	p_desc.m_unk0x20 = -1;
 	p_desc.m_size = 0;
@@ -1177,7 +1177,7 @@ void cCarBuilderManager::MakePreBuiltCarMenuItem(int p_index, int p_car, sBrickC
 	p_desc.m_texture = 0;
 	p_desc.m_model = 0;
 	p_desc.m_unk0x14 = (int) p_bricks;
-	p_desc.m_unk0x18 = 2;
+	p_desc.m_unk0x18 = eScrollingMenuItemType_CarDisplay;
 	p_desc.m_size = CarDisplayInfo[p_car * 2];
 	p_desc.m_unk0x28 = 0xe1;
 	p_desc.m_offsetY = CarDisplayInfo[p_car * 2 + 1];
@@ -1195,7 +1195,7 @@ void cCarBuilderManager::MakeGarageCarMenuItem(int p_index, sBrickCreationWrappe
 	p_desc.m_texture = 0;
 	p_desc.m_model = 0;
 	p_desc.m_unk0x14 = (int) p_bricks;
-	p_desc.m_unk0x18 = 2;
+	p_desc.m_unk0x18 = eScrollingMenuItemType_CarDisplay;
 	p_desc.m_size = CarDisplayInfo[74];
 	p_desc.m_unk0x28 = 0xe1;
 	p_desc.m_offsetY = CarDisplayInfo[75];
@@ -1213,7 +1213,7 @@ void cCarBuilderManager::MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, char* p_
 	p_desc.m_texture = 0;
 	p_desc.m_model = p_name;
 	p_desc.m_unk0x14 = 0;
-	p_desc.m_unk0x18 = 1;
+	p_desc.m_unk0x18 = eScrollingMenuItemType_Model;
 	p_desc.m_size = p_bricks->GetBrickScale(p_id);
 	p_desc.m_unk0x28 = p_bricks->GetBrickOriIndex(p_id);
 	p_desc.m_offsetY = p_bricks->GetBrickOffset(p_id);

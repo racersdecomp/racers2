@@ -108,3 +108,5 @@ shockwave.cpp	desc	done	cWeaponShockwave(sInitLegoWeapon*) as PS2; (sInitSoundEf
 tbweapon.cpp	desc	done	cWeaponThunderBall(sInitLegoWeapon*) as PS2; (sInitSoundEffect*) sound-desc casts are the sound twin family, not this desc (open elsewhere)	op144
 slizerdisk.cpp	desc	done	cWeaponSlizer(sInitWeaponSlizer*) as PS2 (new struct in slizerdisk.h, 0xf0, no own members); DefaultLWSlizerInit typed sInitWeaponSlizer; DefaultSensorInit stays sInitGeneralMobile (cWeaponSensor); (sInitSoundEffect*) sound-desc casts are the sound twin family, not this desc (open elsewhere)	op144
 pickupmanager.cpp	desc	done	CreateAllWeaponsForThisGame passes the typed default descs to the 10 weapon ctors cast-free	op144
+scrollingmenu.cpp	enum	*4	wheel corner index 0..3 (loop counter) in SetTierIconPositions, not a state	son155
+scrollingmenu.cpp	desc	n/a	sItemDesc/sRowDesc are menu item/row descriptors, not object init descs	son155
