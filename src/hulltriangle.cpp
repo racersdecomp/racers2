@@ -753,8 +753,12 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	float e02z = p2->m_z - bz;
 	Vector rel(bx - p_box.m_centre.m_x, by - p_box.m_centre.m_y, bz - p_box.m_centre.m_z);
 
-	float e01a0 = (e01y * A0->m_y + e01x * A0->m_x) + e01z * A0->m_z;
-	float e02a0 = (e02y * A0->m_y + e02x * A0->m_x) + e02z * A0->m_z;
+	// UNSURE-REF: reference local reproduces original order; author intent unverified. A fresh reference at the
+	// first projections creates the axis address temps here (SUMWALK-ALIAS, op53): x term first as in the original,
+	// site exact (op147: 95.87 -> 96.36).
+	const Vector& a0 = *A0;
+	float e01a0 = (e01y * a0.m_y + e01x * a0.m_x) + e01z * a0.m_z;
+	float e02a0 = (e02y * a0.m_y + e02x * a0.m_x) + e02z * a0.m_z;
 	if (p_out->BoxAxis(A0, p_box.m_half.m_x, &rel, e01a0, e02a0)) {
 		return 0;
 	}
