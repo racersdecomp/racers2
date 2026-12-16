@@ -352,8 +352,8 @@ void cShockwaveRing::FillRingVertexBuffer(cVertexBuffer* p_vb, float p_radius, f
 	p_vb->SetDirectAccess(p_lockFlags);
 	if (p_vb->Open(0, 0, 1, 0) == 1) {
 		p_vb->SetVertex(0);
-		float uv[2];
-		uv[0] = 0.0f;
+		cTextureUV uv;
+		uv.m_u = 0.0f;
 		for (int i = 0x21; i != 0; i--) {
 			Vector pos;
 			pos.m_x = SineLookup(p_angle) * p_radius;
@@ -363,7 +363,7 @@ void cShockwaveRing::FillRingVertexBuffer(cVertexBuffer* p_vb, float p_radius, f
 			}
 
 			pos.m_z = SineLookup(j) * p_radius;
-			uv[1] = 0.0f;
+			uv.m_v = 0.0f;
 			float y = p_height;
 			for (int layer = 3; layer != 0; layer--) {
 				pos.m_y = y;
@@ -371,10 +371,10 @@ void cShockwaveRing::FillRingVertexBuffer(cVertexBuffer* p_vb, float p_radius, f
 				p_vb->SetTextureCoord(0, uv);
 				p_vb->SetNextVertex();
 				y += step;
-				uv[1] += 0.5f;
+				uv.m_v += 0.5f;
 			}
 
-			uv[0] += 0.25f;
+			uv.m_u += 0.25f;
 			p_angle = (p_angle + 8) & 0xff;
 		}
 

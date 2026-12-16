@@ -769,7 +769,7 @@ void cRenderer::MakeSphere(cRenderGroup*& p_out, int p_material, int p_texture, 
 			float ringRadius = sinf(angle) * p_radius;
 			for (int segment = 0; segment <= segments; segment++) {
 				Vector normal;
-				float uv[2];
+				cTextureUV uv;
 				float j = (float) segment;
 				normal.m_x = sinf(j * azimuthStep) * ringRadius;
 				normal.m_y = -(cosf(angle) * p_radius);
@@ -777,8 +777,8 @@ void cRenderer::MakeSphere(cRenderGroup*& p_out, int p_material, int p_texture, 
 				vertices->SetVector(normal);
 				normal.Normalise();
 				vertices->SetNormal(normal);
-				uv[0] = (j / fsegments) * p_vscale;
-				uv[1] = (float) ring / frings;
+				uv.m_u = (j / fsegments) * p_vscale;
+				uv.m_v = (float) ring / frings;
 				vertices->SetTextureCoord(0, uv);
 				vertices->SetNextVertex();
 			}

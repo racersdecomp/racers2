@@ -814,18 +814,18 @@ void cSpline::FUN_004d2670(cModel* p_model)
 			(mesh->FUN_inline_GetVertices())->SetVector(m_points[k].m_pos);
 			Vector normal(0.0f, 0.0f, 1.0f);
 			(mesh->FUN_inline_GetVertices())->SetNormal(normal);
-			float uv[2];
-			uv[0] = 0.0f;
-			uv[1] = 0.0f;
+			cTextureUV uv;
+			uv.m_u = 0.0f;
+			uv.m_v = 0.0f;
 			(mesh->FUN_inline_GetVertices())->SetTextureCoord(0, uv);
 			(mesh->FUN_inline_GetVertices())->SetNextVertex();
 			Vector end(m_points[k].m_up.m_x + m_points[k].m_pos.m_x, m_points[k].m_up.m_y + m_points[k].m_pos.m_y, m_points[k].m_up.m_z + m_points[k].m_pos.m_z);
 			(mesh->FUN_inline_GetVertices())->SetVector(end);
 			Vector normal2(0.0f, 0.0f, 1.0f);
 			(mesh->FUN_inline_GetVertices())->SetNormal(normal2);
-			float uv2[2];
-			uv2[0] = 0.0f;
-			uv2[1] = 0.0f;
+			cTextureUV uv2;
+			uv2.m_u = 0.0f;
+			uv2.m_v = 0.0f;
 			(mesh->FUN_inline_GetVertices())->SetTextureCoord(0, uv2);
 			(mesh->FUN_inline_GetVertices())->SetNextVertex();
 		}

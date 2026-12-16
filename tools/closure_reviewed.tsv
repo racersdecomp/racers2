@@ -171,3 +171,4 @@ hullmesh.cpp	raw	unsigned int bits = \*|absDist = \*\(float\*\) &bits	INHERENT: 
 hullquery.cpp	raw	\*\(int\*\) &p_[ab] \^=	INHERENT: xor swap of floats through int (second operand of each line; the auto exemption only takes the first) (V1/V3)	son192
 watercourse.cpp	inherent	\(float\*\) \(?(leftVertex|rightVertex)	byte stride walk of the locked vertex buffer (GetVertexOffset / GetTextureCoordsOffset): vertex format is runtime data	son191
 frontend.cpp	raw	AddMiniFig\(\*\(\(sCharacterInfo\*\) rec\)\)	int[4] local: a sCharacterInfo local adds its zeroing ctor, which the original does not have (CreateMenu 100 -> 94.4 with it)	son191
+d3dbuffer.cpp	inherent	\*\(cTextureUV\*\) \(p_source\.m_cursor	source-buffer texture set i read through the vertex byte stride (cursor + i*8 + texCoordOffset), the form the original computes; was a (float*) view of the same address before the cTextureUV interface	op160

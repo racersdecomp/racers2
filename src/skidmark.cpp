@@ -29,7 +29,7 @@ int sSkidQuad::SetQuad(cRenderGroup* p_mesh)
 	for (int i = 4; i != 0; i--) {
 		vb->SetVector(pos);
 		vb->SetColour(color);
-		vb->SetTextureCoord(0, uv);
+		vb->SetTextureCoord(0, *uv);
 		vb->SetNextVertex();
 		color++;
 		pos++;
@@ -220,7 +220,7 @@ void cEffectSkidmarks::Reset()
 			cTextureUV uv;
 			uv.m_u = 0;
 			uv.m_v = 0;
-			vb->SetTextureCoord(0, &uv);
+			vb->SetTextureCoord(0, uv);
 			vb->SetNextVertex();
 		}
 		vb->Close(1);

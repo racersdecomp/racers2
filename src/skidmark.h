@@ -76,7 +76,7 @@ public:
 	virtual void VTable0x84();
 	virtual void SetColour(const sSkidColor* p_color); // 0x88
 	virtual void VTable0x8c();
-	virtual void SetTextureCoord(int p_a, const cTextureUV* p_uv); // 0x90
+	virtual void SetTextureCoord(int p_a, const cTextureUV& p_uv); // 0x90
 };
 
 class cEffectSkidmarks;

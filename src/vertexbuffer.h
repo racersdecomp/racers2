@@ -1,6 +1,8 @@
 #ifndef VERTEXBUFFER_H
 #define VERTEXBUFFER_H
 
+#include "textureuv.h"
+
 class Vector;
 class cBGRA;
 class cSourceVertexBuffer; // d3dbuffer.h
@@ -42,16 +44,16 @@ public:
 	virtual Vector* GetNormal(int p_index) = 0;                                  // 0x5c
 	virtual cBGRA* GetColour() = 0;                                              // 0x68
 	virtual cBGRA* GetColour(int p_index) = 0;                                   // 0x64
-	virtual float* GetTextureCoord(int p_set) = 0;                               // 0x70 (PS2 cTextureUV*)
-	virtual float* GetTextureCoord(int p_index, int p_set) = 0;                  // 0x6c
+	virtual cTextureUV* GetTextureCoord(int p_set) = 0;                          // 0x70 (PS2 return type not recorded)
+	virtual cTextureUV* GetTextureCoord(int p_index, int p_set) = 0;             // 0x6c
 	virtual void SetVector(const Vector& p_pos) = 0;                             // 0x78
 	virtual void SetVector(int p_index, const Vector& p_pos) = 0;                // 0x74
 	virtual void SetNormal(const Vector& p_normal) = 0;                          // 0x80
 	virtual void SetNormal(int p_index, const Vector& p_normal) = 0;             // 0x7c
 	virtual void SetColour(const cBGRA& p_colour) = 0;                           // 0x88
 	virtual void SetColour(int p_index, const cBGRA& p_colour) = 0;              // 0x84
-	virtual void SetTextureCoord(int p_set, const float* p_uv) = 0;              // 0x90 (PS2 const cTextureUV&)
-	virtual void SetTextureCoord(int p_index, int p_set, const float* p_uv) = 0; // 0x8c
+	virtual void SetTextureCoord(int p_set, const cTextureUV& p_uv) = 0;              // 0x90 PS2 (int, const cTextureUV&)
+	virtual void SetTextureCoord(int p_index, int p_set, const cTextureUV& p_uv) = 0; // 0x8c PS2 (int, int, const cTextureUV&)
 
 	int m_modifiable; // 0x04 PS2 Modifiable (SetModifiable)
 };

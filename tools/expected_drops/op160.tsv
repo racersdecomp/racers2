@@ -1,0 +1,2 @@
+# address	old	mechanism	evidence of correctness
+0x4c5bb0	99.56	G10/tie (HDR row in g10_regress.tsv): operand-order flips [edi+eax] vs [eax+edi] after vertexbuffer.h includes textureuv.h; 99.56 -> 99.21, counting/tie class, not call shape	PS2 cPS2VertexBuffer::SetTextureCoord(int,const cTextureUV&) / (int,int,const cTextureUV&) (link map); interface retyped from const float*

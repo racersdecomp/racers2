@@ -239,13 +239,13 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 {
 	cRageVertexBuffer* vb = (cRageVertexBuffer*) m_mesh->m_pVertexBuffer;
 	cActiveLights lights;
-	float uvA[2];
-	float uvB[2];
+	cTextureUV uvA;
+	cTextureUV uvB;
 	Vector side;
-	uvA[0] = 0.0f;
-	uvA[1] = 0.0f;
-	uvB[0] = 0.0f;
-	uvB[1] = 0.9f;
+	uvA.m_u = 0.0f;
+	uvA.m_v = 0.0f;
+	uvB.m_u = 0.0f;
+	uvB.m_v = 0.9f;
 	int i;
 	if (UpdateIntensities == 1) {
 		sRageFlameTrail* trail;
@@ -281,8 +281,8 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 		float a = trail->m_unk0x20c;
 		float b = trail->m_unk0x210;
 		float u = trail->m_unk0x208;
-		uvB[0] = u;
-		uvA[0] = u;
+		uvB.m_u = u;
+		uvA.m_u = u;
 		float size = (float) trail->m_unk0x206 * cEffectFlameTrails::m_MaxSectionHeight;
 		vb->SetVertex(0);
 		sRageFlamePoint* point = trail->m_points;
@@ -320,8 +320,8 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 			vb->SetNextVertex();
 
 			point++;
-			uvA[0] = sRageFlameTrail::TextureScalar * point->m_dist + uvA[0];
-			uvB[0] = uvA[0];
+			uvA.m_u = sRageFlameTrail::TextureScalar * point->m_dist + uvA.m_u;
+			uvB.m_u = uvA.m_u;
 			if (k > 0) {
 				a = sRageFlameTrail::IntensityScalar1 * point->m_dist + a;
 				b = b - sRageFlameTrail::IntensityScalar2 * point->m_dist;

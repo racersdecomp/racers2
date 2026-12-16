@@ -250,22 +250,22 @@ void cLegoUniqueBlocks::RotateUniqueModel(sUniqueBrick* p_brick, int p_rot)
 			vb->SetVertex(0);
 			for (int n = vb->GetNumVertices(); n > 0; n--) {
 				vb->GetVector();
-				float* uv = vb->GetTextureCoord(set);
+				cTextureUV* uv = vb->GetTextureCoord(set);
 				switch (p_rot) {
 				case 3: {
-					float oldZ = uv[1];
-					uv[1] = uv[0];
-					uv[0] = -oldZ;
+					float oldZ = uv->m_v;
+					uv->m_v = uv->m_u;
+					uv->m_u = -oldZ;
 					break;
 				}
 				case 2:
-					uv[0] = -uv[0];
-					uv[1] = -uv[1];
+					uv->m_u = -uv->m_u;
+					uv->m_v = -uv->m_v;
 					break;
 				case 1: {
-					float oldZ = uv[1];
-					uv[1] = -uv[0];
-					uv[0] = oldZ;
+					float oldZ = uv->m_v;
+					uv->m_v = -uv->m_u;
+					uv->m_u = oldZ;
 					break;
 				}
 				}
