@@ -345,7 +345,7 @@ cModel::~cModel()
 	m_resources.UnloadResources();
 
 	if (m_pCollData) {
-		FUN_004b9890(&m_pCollData);
+		cCollisionSystem::FreeMemory(m_pCollData);
 		m_pCollData = 0;
 	}
 
@@ -409,7 +409,7 @@ cRenderGroup::~cRenderGroup()
 void cModel::ResetCollData(cUnk0x4fa8f0* p_data, unsigned int p_size)
 {
 	if (m_pCollData) {
-		FUN_004b9890(&m_pCollData);
+		cCollisionSystem::FreeMemory(m_pCollData);
 	}
 
 	m_pCollData = p_data;
@@ -552,7 +552,7 @@ int cModel::ReadCollisionData(cFile& p_file, unsigned int p_tag, int p_size)
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	m_pCollData = (cUnk0x4fa8f0*) mm->GetMemory(m_collDataLen, "New Collision Data");
 	p_file.Read(m_pCollData, m_collDataLen, 1);
-	return FUN_004b97f0(m_pCollData) != 0;
+	return cCollisionSystem::FixUpPointers(m_pCollData) != 0;
 }
 
 // Info read before the indices of a mesh (MDL1 and later).
@@ -1041,7 +1041,7 @@ cModel& cModel::operator=(const cModel& p_other)
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		m_pCollData = (cUnk0x4fa8f0*) mm->GetMemory(m_collDataLen, "New Collision Data");
 		FUN_inline_Memcpy((void*) m_pCollData, (void*) p_other.m_pCollData, m_collDataLen);
-		FUN_004b97f0(m_pCollData);
+		cCollisionSystem::FixUpPointers(m_pCollData);
 		return *this;
 	}
 

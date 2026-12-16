@@ -97,3 +97,4 @@ stealth.cpp	desc	n/a	no desc struct in file; the ctor takes sGeneralMobileDesc (
 gamemgr.cpp	desc	done	cGameManager(sInitGameManager*) as PS2; sub-manager desc casts belong to those classes (note only)	son151
 chardb.cpp	raw	GetMemoryHigh\(size \+ 0x40	void* allocator return cast, not an offset (card item 2: false positive)	son126/son154
 chardb.cpp	desc	n/a	no desc struct of its own: the ctor passes the base sObjectDesc plus an sFileName[8] array	son154
+unk679e34.cpp	desc	n/a	free/static wrappers and contact code, no desc struct in file	son153

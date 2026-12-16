@@ -151,7 +151,7 @@ void cTerrain2::InitialiseObject()
 
 		cAtomPhysics* body;
 		if (load != 0) {
-			cUnk0x4fa8f0* shell = FUN_004b98b0(this);
+			cUnk0x4fa8f0* shell = cCollisionSystem::AddTerrain(this);
 			body = cObject::m_pPhysicsObject;
 			m_unk0x4a80 = shell;
 			body->m_pCollObject = cCollisionSystem::Add((cCollisionShell*) shell, body);
@@ -266,7 +266,7 @@ void cTerrain2::InitialiseObject()
 			CreateMipEdges();
 			CreateMip4Accels(0);
 
-			cUnk0x4fa8f0* shell = FUN_004b98b0(this);
+			cUnk0x4fa8f0* shell = cCollisionSystem::AddTerrain(this);
 			body = cObject::m_pPhysicsObject;
 			m_unk0x4a80 = shell;
 			body->m_pCollObject = cCollisionSystem::Add((cCollisionShell*) shell, body);
@@ -341,7 +341,7 @@ void cTerrain2::ShutDownObject()
 		}
 
 		cCollisionSystem::Delete(cObject::m_pPhysicsObject->m_pCollObject);
-		FUN_004b9890(&m_unk0x4a80);
+		cCollisionSystem::FreeMemory(m_unk0x4a80);
 		int i;
 		for (i = 1; i < 0x100; i++) {
 			m_meshes[i].m_mesh.m_pPrimitiveBuffer = 0;

@@ -65,10 +65,10 @@ void sContact::SwapObjects(Vector* p_offset, cMobilePhysics* p_a, cMobilePhysics
 }
 
 // FUNCTION: LEGORACERS2 0x4b97f0
-cUnk0x4fa8f0* FUN_004b97f0(cUnk0x4fa8f0* p_buffer)
+cCollisionShell* cCollisionSystem::FixUpPointers(cCollisionShell* p_shell)
 {
 	InitCollisionSystem();
-	return pCollisionSystem->FixUpPointersInternal(p_buffer);
+	return pCollisionSystem->FixUpPointersInternal(p_shell);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9810
@@ -99,14 +99,14 @@ void cCollisionSystem::Delete(cCollisionObject*& p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4b9890
-int FUN_004b9890(cUnk0x4fa8f0** p_buffer)
+int cCollisionSystem::FreeMemory(cCollisionShell*& p_shell)
 {
 	InitCollisionSystem();
-	return pCollisionSystem->FreeMemoryInternal(*p_buffer);
+	return pCollisionSystem->FreeMemoryInternal(p_shell);
 }
 
 // FUNCTION: LEGORACERS2 0x4b98b0
-cUnk0x4fa8f0* FUN_004b98b0(cTerrain2* p_terrain)
+cCollisionShell* cCollisionSystem::AddTerrain(cTerrain2* p_terrain)
 {
 	InitCollisionSystem();
 	return pCollisionSystem->AddTerrainInternal(p_terrain);
@@ -128,6 +128,6 @@ cCollisionObject* ciCollisionSystem::ChangeShell(cCollisionObject* p_out, cColli
 	if (!p_out) {
 		return 0;
 	}
-	*(cCollisionShell**) p_out = p_value;
+	p_out->m_model = p_value;
 	return p_out;
 }
