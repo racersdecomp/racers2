@@ -365,7 +365,7 @@ void cLegoMiniFig::PickHead(int p_head)
 	}
 
 	m_unk0x68->m_pRenderObject->m_pModel->ReplaceTexture(m_unk0xa0, m_unk0xdc);
-	m_unk0x68->m_pRenderObject->m_pModel = (cModel*) db->GetHeadModel(p_head);
+	m_unk0x68->m_pRenderObject->m_pModel = db->GetHeadModel(p_head);
 	m_unk0xa0 = m_unk0xdc;
 }
 
@@ -518,7 +518,7 @@ void cLegoMiniFig::ModeInitDriving()
 	m_unk0xf4 = 1;
 	m_unk0xf0 = 1;
 	m_unk0x64->m_physicsGroup = m_unk0x5c->m_unk0x60;
-	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x64->GetCollisionObject());
+	cCollisionSystem::DisableCollisions(m_unk0x64->GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x44fac0
@@ -680,7 +680,7 @@ void cLegoMiniFig::ModeInitBuilder()
 	target.m_y = (lookY - 1.0f) * 0.3f - 0.25f;
 	target.m_z = 1.0f;
 	m_unk0x64->FUN_inline_SetHeadTarget(target);
-	cCollisionObject* collision = (cCollisionObject*) m_unk0x64->GetCollisionObject();
+	cCollisionObject* collision = m_unk0x64->GetCollisionObject();
 	cCollisionSystem::DisableCollisions(collision);
 }
 
@@ -787,7 +787,7 @@ void cLegoMiniFig::ModeInitCarBuilder()
 	pos.m_z = 0.0f;
 	m_unk0x64->SetPos(pos);
 	PositionFigHead();
-	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x64->GetCollisionObject());
+	cCollisionSystem::DisableCollisions(m_unk0x64->GetCollisionObject());
 }
 
 // GLOBAL: LEGORACERS2 0x531c8c
@@ -982,7 +982,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 void cLegoMiniFig::ModeInitNoAnimation()
 {
 	m_state = tMiniFigModeNoAnimation;
-	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x64->GetCollisionObject());
+	cCollisionSystem::DisableCollisions(m_unk0x64->GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x450c30

@@ -110,7 +110,7 @@ public:
 
 	cLegoMiniFig* m_unk0x39c;              // 0x39c
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void SetFeedback(float); // PS2-DECL: cLegoSkeleton::SetFeedback(float)
+	void SetFeedback(float); // cLegoSkeleton::SetFeedback(float): absent from PS2 function list (declared in the PS2 class only; no body)
 };
 
 // Members of cLegoMiniFig with inline constructors (the original constructed them in the initialiser
