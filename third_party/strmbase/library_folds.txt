@@ -175,7 +175,7 @@
 0x4bcef0 ?ShutDownObject@cGeneralMobile@@UAEXXZ FOLDED   # 2 members
 0x4c18c0 ??_EcLapTimer@@UAEPAXI@Z FOLDED   # 2 members
 0x4c1ce0 ??_EcUnk0x53648c@@UAEPAXI@Z FOLDED   # 4 members
-0x4c1d00 ?CreateResource@cUnk0x53648c@@UAEHHHHHHH@Z FOLDED   # 2 members
+0x4c1d00 ?CreateResource@cUnk0x53648c@@UAEHPBD00HH0@Z FOLDED   # 2 members
 0x4c1d20 ?ReadNVRFile@cUnk0x53648c@@UAEXHHH@Z FOLDED   # 3 members
 0x4c5200 ??_EcAnimMaster@@UAEPAXI@Z FOLDED   # 2 members
 0x4c8150 ?GetCameraMode@cCar@@UAEHXZ FOLDED   # 2 members

@@ -888,6 +888,8 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 	m_pMenuBoxManager->Update(p_time);
 }
 
+// The save image is read through sGameData / sSaveData views (PS2 CopyDataToSaveToBuffer / CopyLoadedDataFromBuffer
+// assign those types). UNSURE-FORM: view pointers as locals here vs a cast at each use is not evidenced (G10 count).
 // FUNCTION: LEGORACERS2 0x428540
 void cSecondaryManager::FUN_00428540()
 {
