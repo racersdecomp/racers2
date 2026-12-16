@@ -61,7 +61,7 @@ void FUN_0049a490()
 	g_unk0x543560->GetVersionNum();
 	g_unk0x5477e0->GetVersionNum();
 	g_unk0x5475d0->GetVersionNum();
-	g_unk0x543518->GetVersionNum();
+	pRegisterThrusterMobile->GetVersionNum();
 	g_unk0x542260->GetVersionNum();
 	g_unk0x542264->GetVersionNum();
 	g_unk0x54220c->GetVersionNum();
