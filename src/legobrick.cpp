@@ -118,15 +118,14 @@ void cDetachedBricksManager::FUN_0043eb10(cLegoCarBrick* p_brick)
 }
 
 // The description of the car's brick manager (legocar.cpp sInitCarBrickManager, 0x3c bytes): the reader's view.
-struct sInitCarBrickManager {
-	sInitCObject m_head; // 0x00
+struct sInitCarBrickManager : public sInitCObject { // 0x00 head as base (PS2 sInitX pattern, op128)
 	int m_layout;        // 0x34 the car's brick layout (sBrickList*)
 	cLegoCar* m_car;     // 0x38
 };
 
 // FUNCTION: LEGORACERS2 0x43eb40
 cCarBrickManager::cCarBrickManager(sInitCarBrickManager* p_desc)
-	: cObject(tGeneralP1, (sObjectDesc*) p_desc, 0), m_unk0x58(p_desc->m_car), m_unk0x5c((sBrickList*) p_desc->m_layout), m_unk0x68(0), m_unk0x6c(0)
+	: cObject(tGeneralP1, p_desc, 0), m_unk0x58(p_desc->m_car), m_unk0x5c((sBrickList*) p_desc->m_layout), m_unk0x68(0), m_unk0x6c(0)
 {
 }
 

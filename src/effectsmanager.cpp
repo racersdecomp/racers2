@@ -12,7 +12,7 @@
 // Compiler-generated: the maths.h 2 pi initialiser (0x470c60/0x470c70).
 
 // FUNCTION: LEGORACERS2 0x470c80
-cEffectsManager::cEffectsManager(sInitEffectsManager* p_desc) : cObject(tGeneral, (sObjectDesc*) p_desc, 0)
+cEffectsManager::cEffectsManager(sInitEffectsManager* p_desc) : cObject(tGeneral, p_desc, 0)
 {
 }
 

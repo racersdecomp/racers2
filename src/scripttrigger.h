@@ -57,8 +57,7 @@ public:
 
 // Description of a script trigger: the object description head, then the class-specific fields.
 // SIZE 0x148
-struct sScriptTriggerDesc {
-	char m_head[0x34];
+struct sScriptTriggerDesc : public sInitCObject { // 0x00 head = PS2 sInitCObject (op128)
 	Vector m_pos;         // 0x34
 	float m_radius;      // 0x40
 	sFileName m_name1;   // 0x44

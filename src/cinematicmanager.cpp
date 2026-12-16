@@ -32,7 +32,7 @@ cCinematicGameInterfaceLR2* cCinematicOperator::m_pGame;
 
 // FUNCTION: LEGORACERS2 0x45b920
 cCinematicDirector::cCinematicDirector()
-	: cObject(tGeneral, (sObjectDesc*) &g_cinematicManagerInit, 0)
+	: cObject(tGeneral, &g_cinematicManagerInit, 0)
 {
 	m_viewportState = new cCinematicDirectorImp;
 	m_viewportState->m_unk0x000 = 0;

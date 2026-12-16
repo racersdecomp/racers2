@@ -19,7 +19,7 @@
 static inline void FUN_inline_PadSites() {}
 
 // FUNCTION: LEGORACERS2 0x4f6f70
-cWaterSheet::cWaterSheet(sInitWaterSheet* p_desc) : cObject(tGeneral, (sObjectDesc*) p_desc, 0) // cast until cObject takes sInitCObject* (PS2; op127 initdesc_hierarchy_1215)
+cWaterSheet::cWaterSheet(sInitWaterSheet* p_desc) : cObject(tGeneral, p_desc, 0)
 {
 	m_desc = *p_desc;
 	int detail = cRenderer::Instance()->m_detailLevel;

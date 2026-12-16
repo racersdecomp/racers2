@@ -60,10 +60,7 @@ struct sSurfaceTable {
 };
 
 // Description passed to the surface manager's factory: the generic header, then the table.
-struct sSurfaceManagerDesc {
-	cObjectControl m_flags;   // 0x00
-	String24 m_name;         // 0x04
-	String24 m_parentName;   // 0x1c
+struct sSurfaceManagerDesc : public sInitCObject { // 0x00 head (flags, names) = PS2 sInitCObject
 	sSurfaceTable m_table;  // 0x34
 };
 
@@ -81,7 +78,7 @@ class cSurfaceManagerBase : public cObject {
 public:
 	static cSurfaceManagerBase* pSurfaceManager; // PS2 cSurfaceManagerBase::pSurfaceManager (0x6843dc)
 	cSurfaceManagerBase(int p_type, sSurfaceManagerDesc* p_desc)
-		: cObject(p_type, (sObjectDesc*) p_desc, 0)
+		: cObject(p_type, p_desc, 0)
 	{
 		cSurfaceManagerBase::pSurfaceManager = this;
 		m_table = p_desc->m_table;

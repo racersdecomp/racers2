@@ -73,7 +73,7 @@ inline float GetRaceTime(int p_index)
 
 // FUNCTION: LEGORACERS2 0x40b9c0
 cRaceManager::cRaceManager(sInitRaceManager* p_desc)
-	: cObject(tGeneral, (sObjectDesc*) p_desc, 0), m_time(0), m_unk0x60(0), m_unk0x64(0), m_unk0x6c(0), m_state(10)
+	: cObject(tGeneral, p_desc, 0), m_time(0), m_unk0x60(0), m_unk0x64(0), m_unk0x6c(0), m_state(10)
 {
 }
 

@@ -40,8 +40,8 @@ static inline int IsNameSet(const String24* p_name)
 void cSplineLinker::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_name = ((sSplineLinkerNames*) &m_desc->m_placement)->m_splineName;
-	m_targetName = ((sSplineLinkerNames*) &m_desc->m_placement)->m_targetName;
+	m_name = ((sSplineLinkerNames*) &((sObjectDesc*) m_desc)->m_placement)->m_splineName;
+	m_targetName = ((sSplineLinkerNames*) &((sObjectDesc*) m_desc)->m_placement)->m_targetName;
 	{
 		if (IsNameSet(&m_name)) {
 			m_spline = (cSplineObject*) cObject::GetcObject(m_name, 1, 0);
@@ -90,7 +90,7 @@ void cSplineLinker::InitialiseObject()
 				return;
 			}
 
-			Vector pos = m_target->m_desc->m_placement.m_pos;
+			Vector pos = ((sObjectDesc*) m_target->m_desc)->m_placement.m_pos;
 			Vector out;
 			spline->GetPoint(out, 0, 0);
 			Vector offset = pos;

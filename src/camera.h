@@ -30,10 +30,7 @@ struct sQuatC : public Quaternion {
 
 // Description of a camera as read from a world file (the factory casts sObjectDesc to it).
 // SIZE 0x68
-struct sCameraDesc {
-	cObjectControl m_flags;   // 0x00
-	String24 m_name;         // 0x04
-	String24 m_parentName;   // 0x1c
+struct sCameraDesc : public sInitCObject { // 0x00 head (flags, names) = PS2 sInitCObject
 	cRect m_viewport;   // 0x34
 	Quaternion m_rot;            // 0x44
 	Vector m_pos;            // 0x54

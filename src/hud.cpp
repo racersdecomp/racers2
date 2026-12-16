@@ -2001,7 +2001,7 @@ int cHUD::GetSTNDTHTextID(int p_place)
 
 // FUNCTION: LEGORACERS2 0x432e40
 cHUDManager::cHUDManager(sInitHUDManager* p_desc)
-	: cObject(tGeneral, (sObjectDesc*) p_desc, 0), HUDMode(*(eHUDMode*) &((sObjectDesc*) p_desc)->m_placement)
+	: cObject(tGeneral, p_desc, 0), HUDMode((eHUDMode) p_desc->m_mode)
 {
 	for (int i = 0; i < 2; i++) {
 		pHUDs[i] = 0;
