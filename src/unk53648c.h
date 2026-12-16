@@ -12,7 +12,7 @@ class cUnk0x5364c0 {
 public:
 	virtual ~cUnk0x5364c0() {}                                       // 0x00
 	virtual void OnBootCheck(int) = 0;                                 // 0x04
-	virtual int CreateResource(int, int, int, int, int, int) = 0;         // 0x08
+	virtual int CreateResource(const char*, const char*, const char*, int, int, const char*) = 0; // 0x08 (PS2: three names, two ints, a title)
 	virtual void DestroyResource(int) = 0;                                 // 0x0c
 	virtual int GetNVRStatusInfo(int, int, int, int) = 0;                   // 0x10
 	virtual void InterrorgateNVRDevice(int, int) = 0;                            // 0x14
@@ -38,7 +38,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void OnBootCheck(int) {}
 	// FUNCTION: LEGORACERS2 0x4c1d00
-	int CreateResource(int, int, int, int, int, int) { return 0; }
+	int CreateResource(const char*, const char*, const char*, int, int, const char*) { return 0; }
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void DestroyResource(int) {}
 	int GetNVRStatusInfo(int, int, int, int);

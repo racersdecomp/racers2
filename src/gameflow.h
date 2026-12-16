@@ -55,24 +55,12 @@ struct sBrickFileList;
 // gTheGameManager.m_bootVideosPlayed: gamemanager.h.
 extern int pNVRResource;
 
-struct sGfBlockA {
-	unsigned int m_d[0x1fef];
-};
-struct sGfSaveBuf {
-	unsigned int m_d[0x277c];
-};
-struct sGfBlockB {
-	unsigned int m_d[0x78d];
-};
-extern sGfSaveBuf LoadSaveDataBuffer; // the 0x9df0-byte GameSave file image
-// 0x569b14 / 0x569b18 / 0x569b1c / 0x56b94c are fields of that image (the file is read into it whole), not
-// separate globals: +0x7fb4 the 0xf00cf00c magic (the settings block's last dwords), +0x7fb8 the settings
-// checksum, +0x7fbc the progress block, +0x9dec its checksum. As separate globals the checks of 0x4285a0 always
-// failed, so a saved game's settings (texture detail etc.) were never loaded.
-#define g_unk0x569b14 (*(unsigned int*) ((char*) &LoadSaveDataBuffer + 0x7fb4))
-#define g_unk0x569b18 (*(int*) ((char*) &LoadSaveDataBuffer + 0x7fb8))
-#define g_unk0x569b1c (*(sGfBlockB*) ((char*) &LoadSaveDataBuffer + 0x7fbc))
-#define g_unk0x56b94c (*(int*) ((char*) &LoadSaveDataBuffer + 0x9dec))
+// The 0x9df0-byte GameSave file image (PS2 Secondaries.cpp LoadSaveDataBuffer, 40432 bytes .bss): the settings
+// block (sGameData, 0x7fbc: MagicNumber 0xf00cf00c at 0x7fb4, CheckSum at 0x7fb8) then the story block (sSaveData,
+// 0x1e34, its checksum in the last dword). Untyped storage, read through sGameData / sSaveData views (PS2 copies
+// them with sGameData / sStoryData assignment): neither build has a static initialiser for it, and both block types
+// have constructors (sPlayerName 0x40aef0). Defined in gameflow.cpp; no other unit uses it.
+extern unsigned int LoadSaveDataBuffer[0x277c];
 // gTheGameManager.m_pOverlayTextureManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG554488 is a view.
 extern const char* g_unk0x53eecc;
 extern const char* g_unk0x53eed0;
@@ -187,15 +175,7 @@ typedef cMessageBox cGfMenuD;
 // 0x6c is carbuilderscreen.h cCarBuilderManager (0x27e4 bytes).
 class cCarBuilderManager;
 typedef cCarBuilderManager cGfScreen6c;
-// The object returned by FUN_004c1d30: creates and releases a handle for the disc check.
-class cGfDisc {
-public:
-	virtual void VTable0x00();
-	virtual void OnBootCheck();
-	virtual int CreateResource(const char* p_a, const char* p_b, const char* p_c, int p_d, int p_e, const char* p_f);
-	virtual void DestroyResource(int p_handle);
-};
-// FUN_004c1d30 returns the disc object (unk53648c.h cUnk0x5364c0); cGfDisc is a view of it.
+// FUN_004c1d30 (PS2 cNVRInterface::GetNVRSystem) returns the NVR interface, unk53648c.h cUnk0x5364c0.
 // 0x17c is cheatinput.h cLegoCheatDetector.
 class cLegoCheatDetector;
 typedef cLegoCheatDetector cGfMenuE;
@@ -298,7 +278,7 @@ public:
 	void RestartMenu();
 	void StartYesNoSubMenu(const sVec2& p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
 	void FUN_00428540();
-	int CalculateCheckSum(unsigned char* p_data, int p_size);
+	int CalculateCheckSum(const void* p_data, int p_size); // PS2 signature
 
 	int FUN_004285a0();
 	int FUN_00429400();
