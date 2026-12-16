@@ -5,7 +5,6 @@
 #include "aisupervisor.h"
 
 class cObject;
-struct sObjectDesc;
 class cLegoCar;
 class cLegoMiniFig;
 
@@ -28,7 +27,7 @@ public:
 	static const float m_MaxWheelieTime; // PS2 cLegoNormalRacer::m_MaxWheelieTime (0x531804)
 	static const float m_WheelieUpTime; // PS2 cLegoNormalRacer::m_WheelieUpTime (0x531808)
 	static float m_WheelieInvUpTime; // PS2 cLegoNormalRacer::m_WheelieInvUpTime (0x56eb50)
-	cLegoNormalRacer(sObjectDesc* p_desc);
+	cLegoNormalRacer(sInitLegoRacer* p_desc);
 
 	virtual void InitialiseObject();
 	virtual int GetObjectSize();

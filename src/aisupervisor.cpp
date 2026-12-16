@@ -61,12 +61,12 @@ float cLegoRacer::m_CDOrigVolBeforeMute;
 cLegoRacer* cLegoRacer::m_CDMuteLastRacer;
 
 // FUNCTION: LEGORACERS2 0x4484b0
-cLegoRacer::cLegoRacer(sObjectDesc* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_unk0x58(((sInitLegoRacer*) p_desc)->m_racerID), m_unk0x5c(((sInitLegoRacer*) p_desc)->m_networkID),
-	  m_unk0x64(((sInitLegoRacer*) p_desc)->m_racerType), m_unk0x68(((sInitLegoRacer*) p_desc)->m_controlType),
-	  m_unk0x6c(((sInitLegoRacer*) p_desc)->m_controlType), m_unk0x70(0), m_unk0x74(((sInitLegoRacer*) p_desc)->m_wheelUpgrade),
-	  m_unk0x78(((sInitLegoRacer*) p_desc)->m_shieldUpgrade), m_unk0x7c(((sInitLegoRacer*) p_desc)->m_engineUpgrade), m_unk0x80(1),
-	  m_unk0x84(0), m_unk0x88(0), m_unk0x8c(0), m_unk0xa8((cCamera*) ((sInitLegoRacer*) p_desc)->m_pCamera), m_unk0xac(0),
+cLegoRacer::cLegoRacer(sInitLegoRacer* p_desc)
+	: cObject(tGeneral, p_desc, 0), m_unk0x58(p_desc->m_racerID), m_unk0x5c(p_desc->m_networkID),
+	  m_unk0x64(p_desc->m_racerType), m_unk0x68(p_desc->m_controlType),
+	  m_unk0x6c(p_desc->m_controlType), m_unk0x70(0), m_unk0x74(p_desc->m_wheelUpgrade),
+	  m_unk0x78(p_desc->m_shieldUpgrade), m_unk0x7c(p_desc->m_engineUpgrade), m_unk0x80(1),
+	  m_unk0x84(0), m_unk0x88(0), m_unk0x8c(0), m_unk0xa8((cCamera*) p_desc->m_pCamera), m_unk0xac(0),
 	  m_unk0xd8(0), m_unk0x110(0), m_unk0x120(0), m_unk0x124(0), m_unk0x128(1.0f), m_unk0x130(0.0f, 0.0f, 0.0f),
 	  m_tilt(Vector(0.0f, 0.0f, 0.0f), 1.0f), m_position(0.0f, 0.0f, 0.0f), m_orientation(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 	  m_unk0x190(0.0f), m_unk0x194(0.0f), m_unk0x198(0.0f), m_unk0x1b4(-1), m_unk0x1bc(1), m_unk0x1c0(0)
@@ -113,13 +113,13 @@ cLegoRacer* cLegoRacer::CreateARacer(int p_player)
 	case 3:
 	case 5:
 	case 6:
-		object = new cAIObject0x4472c0((sObjectDesc*) desc);
+		object = new cAIObject0x4472c0(desc);
 		break;
 	case 2:
-		object = new cLegoMechRacer((sObjectDesc*) desc);
+		object = new cLegoMechRacer(desc);
 		break;
 	case 4:
-		object = new cLegoBergRacer((sObjectDesc*) desc);
+		object = new cLegoBergRacer(desc);
 		break;
 	default:
 		object = 0;

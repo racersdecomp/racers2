@@ -112,10 +112,19 @@ enum eHUDState {
 	HUDStateInactive = 7
 };
 
+// The description of one HUD (PS2 sInitHUD: cHUD::cHUD(sInitHUD*), hud.cpp HIGH). No PS2 layout; the head is the base as
+// in PS2 sInitAmbientLight (DWARF) and every other sInitX here (op141).
+// SIZE 0x38
+struct sInitHUD : public sInitCObject {
+	sInitHUD(const sInitCObject& p_head, cHUDManager* p_owner) : sInitCObject(p_head), m_owner(p_owner) {}
+
+	cHUDManager* m_owner; // 0x34
+};
+
 // VTABLE: LEGORACERS2 0x530788
 class cHUD : public cObject {
 public:
-	cHUD(sObjectDesc* p_desc); // 0x42dfa0
+	cHUD(sInitHUD* p_desc); // 0x42dfa0
 	~cHUD();                   // 0x42e060, deleting destructor 0x42e040
 
 	void InitialiseObject();          // 0x42e070: build the HUD (4289 bytes)
@@ -183,14 +192,6 @@ public:
 	float m_screenProjectionScaleY;           // 0x204
 };
 
-
-// SIZE 0x38
-struct sHudDesc {
-	sHudDesc(const sInitCObject& p_head, cHUDManager* p_owner) : m_head(p_head), m_owner(p_owner) {}
-
-	sInitCObject m_head;  // 0x00
-	cHUDManager* m_owner; // 0x34
-};
 
 // The HUD manager (the Game Manager's m_unk0x88 "HUD Manager" = gTheGameManager.m_pHUDManager, gamemanager.h), creates
 // one cHUD per player ("HUD %d"); also holds the layout table and the map projection (mapmarker.cpp).

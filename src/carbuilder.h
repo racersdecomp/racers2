@@ -90,14 +90,15 @@ struct sBrickInput {
 
 // The description of a car builder (built by cCarBuilderManager::Initialise): the common head,
 // then the world mask, the origin and two cell sizes.
+// The head is the base as in PS2 sInitAmbientLight (DWARF); PS2 has no cBrickManager ctor (inlined), so its sInit name is
+// unknown (op141).
 // SIZE 0x4c
-struct sCarBuilderDesc {
+struct sCarBuilderDesc : public sInitCObject {
 	sCarBuilderDesc(const sInitCObject& p_head, unsigned int p_worlds, const Vector& p_origin, const sBrickCell& p_dims, const sBrickCell& p_cell)
-		: m_head(p_head), m_worlds(p_worlds), m_origin(p_origin), m_dims(p_dims), m_cell(p_cell)
+		: sInitCObject(p_head), m_worlds(p_worlds), m_origin(p_origin), m_dims(p_dims), m_cell(p_cell)
 	{
 	}
 
-	sInitCObject m_head; // 0x00
 	unsigned int m_worlds;    // 0x34
 	Vector m_origin;           // 0x38
 	sBrickCell m_dims;        // 0x44 size of the voxel grid
@@ -120,10 +121,10 @@ struct sCarBuilderCell : public sBrickCell {
 class cBrickManager : public cObject {
 public:
 	// INLINE (the only construction is in cCarBuilderManager::Initialise)
-	cBrickManager(sObjectDesc* p_desc)
-		: cObject(tGeneral, p_desc, 0), m_cellSize(0.4f), m_cellHeight(0.16f), m_worlds(((sCarBuilderDesc*) p_desc)->m_worlds),
-		  m_hasCar(0), m_origin(((sCarBuilderDesc*) p_desc)->m_origin), m_originCell(((sCarBuilderDesc*) p_desc)->m_cell),
-		  m_dims(((sCarBuilderDesc*) p_desc)->m_dims)
+	cBrickManager(sCarBuilderDesc* p_desc)
+		: cObject(tGeneral, p_desc, 0), m_cellSize(0.4f), m_cellHeight(0.16f), m_worlds(p_desc->m_worlds),
+		  m_hasCar(0), m_origin(p_desc->m_origin), m_originCell(p_desc->m_cell),
+		  m_dims(p_desc->m_dims)
 	{
 	}
 	virtual ~cBrickManager();                    // 0x467db0 (scalar deleting), carbuilderscreen.cpp
