@@ -10,6 +10,29 @@
 #include "frontend.h"
 #include "hudgraphics.h"
 
+// Frame style (m_style / m_NextMenuBoxType; int members on PS2). UNSURE-NAME: Standard / Pause / ViewPort follow the
+// PS2 names of the size constants; StandardAlt is ours (standard sizes, a second sprite set).
+enum eMenuBoxStyle {
+	tMenuBoxStyleNone = -1,
+	tMenuBoxStyleStandard = 0,
+	tMenuBoxStyleStandardAlt = 1,
+	tMenuBoxStylePause = 2,
+	tMenuBoxStyleViewPort = 3
+};
+
+// The nine frame sprites, by where SetUpMenuBoxOverlays places them. UNSURE-NAME.
+enum eMenuBoxPiece {
+	tMenuBoxPieceTopLeft = 0,
+	tMenuBoxPieceTopRight = 1,
+	tMenuBoxPieceBottomRight = 2,
+	tMenuBoxPieceBottomLeft = 3,
+	tMenuBoxPieceTop = 4,
+	tMenuBoxPieceRight = 5,
+	tMenuBoxPieceBottom = 6,
+	tMenuBoxPieceLeft = 7,
+	tMenuBoxPieceCentre = 8
+};
+
 // 0x417a00 (jmp thunk) / 0x417a10: dynamic initialiser of this unit's DOUBLE_PI (0x5611c0, maths.h).
 // Not annotated. The initialisers of the globals below (0x417a30 - 0x417cf0, each behind a jmp
 // thunk) are not annotated either. The ten sVec2 constants carry their PS2 Menu Box.cpp names.
@@ -89,9 +112,9 @@ void cMenuBox::ShutDown()
 	m_phase = tMenuBoxFadeModeOff;
 	m_velocity = sVec2(0.0f, 0.0f);
 	m_timer = 0.0f;
-	m_currMenuType = -1;
-	m_style = -1;
-	m_NextMenuBoxType = -1;
+	m_currMenuType = tMenuTypeInvalid;
+	m_style = tMenuBoxStyleNone;
+	m_NextMenuBoxType = tMenuBoxStyleNone;
 	m_pos = sVec2(0.0f, 0.0f);
 	m_NextMenuBoxPos = sVec2(0.0f, 0.0f);
 	m_size = sVec2(0.0f, 0.0f);
@@ -125,13 +148,13 @@ void cMenuBox::Begin(eMenuBoxMode p_kind, void* p_source)
 		int flag = item->m_separateFromMenu;
 		cUnk0x5544a8* mgr = gTheGameManager.m_pMenuManager;
 		if (flag == 0) {
-			m_NextMenuBoxType = 3;
+			m_NextMenuBoxType = tMenuBoxStyleViewPort;
 		}
 		else if ((~mgr->m_activePlayers & 1) == 0) {
-			m_NextMenuBoxType = 0;
+			m_NextMenuBoxType = tMenuBoxStyleStandard;
 		}
 		else {
-			m_NextMenuBoxType = 1;
+			m_NextMenuBoxType = tMenuBoxStyleStandardAlt;
 		}
 		m_NextTabActive = item->m_needsTab;
 		int type = 6;
@@ -148,10 +171,10 @@ void cMenuBox::Begin(eMenuBoxMode p_kind, void* p_source)
 		break;
 	}
 	case tMenuBoxModeYesNoSubMenu:
-		m_NextMenuBoxType = 0;
+		m_NextMenuBoxType = tMenuBoxStyleStandard;
 		m_NextTabActive = 0;
 		m_type = 10;
-		GetMenuBoxPosAndSize(0, m_NextMenuBoxPos, m_NextMenuBoxSize, m_NextTabPos, m_NextTabSize, m_NextMenuTrans);
+		GetMenuBoxPosAndSize(tMenuBoxStyleStandard, m_NextMenuBoxPos, m_NextMenuBoxSize, m_NextTabPos, m_NextTabSize, m_NextMenuTrans);
 		m_timer = g_menuBoxExpandTime;
 		m_phase = tMenuBoxFadeModeGrowBox;
 		SetUpShrinkGrow(tMenuBoxFadeModeGrowBox);
@@ -159,9 +182,9 @@ void cMenuBox::Begin(eMenuBoxMode p_kind, void* p_source)
 		extra = 0;
 		break;
 	case tMenuBoxModeMessageBox:
-		m_NextMenuBoxType = 0;
+		m_NextMenuBoxType = tMenuBoxStyleStandard;
 		m_NextTabActive = 0;
-		GetMenuBoxPosAndSize(0, m_NextMenuBoxPos, m_NextMenuBoxSize, m_NextTabPos, m_NextTabSize, m_NextMenuTrans);
+		GetMenuBoxPosAndSize(tMenuBoxStyleStandard, m_NextMenuBoxPos, m_NextMenuBoxSize, m_NextTabPos, m_NextTabSize, m_NextMenuTrans);
 		m_timer = g_menuBoxExpandTime;
 		m_phase = tMenuBoxFadeModeGrowBox;
 		SetUpShrinkGrow(tMenuBoxFadeModeGrowBox);
@@ -264,7 +287,7 @@ void cMenuBox::End()
 {
 	m_kind = tMenuBoxModeOff;
 	m_phase = tMenuBoxFadeModeOff;
-	FUN_004189a0();
+	ClearMenuBox();
 }
 
 // FUNCTION: LEGORACERS2 0x418280
@@ -285,7 +308,7 @@ void cMenuBox::Update(float p_time)
 	if (kind == tMenuBoxModeMenu) {
 		page = GetNextMenuType(m_NextMenuBoxType, m_NextTabActive);
 		if (page != m_currMenuType && gTheGameManager.m_pMenuManager->m_menuHasStarted != 0) {
-			m_currMenuType = page;
+			m_currMenuType = (eMenuType) page;
 			m_phase = tMenuBoxFadeModeShrinkTab;
 			m_timer = g_tipBoxOverallTime;
 			SetUpShrinkGrow(tMenuBoxFadeModeShrinkTab);
@@ -344,7 +367,7 @@ void cMenuBox::Update(float p_time)
 		if (m_timer < g_menuBoxExpandTime) {
 			step = (m_timer - g_menuBoxExpandTime) + p_time;
 		}
-		if (m_style != -1) {
+		if (m_style != tMenuBoxStyleNone) {
 			sPoint2 v = m_velocity;
 			v *= step;
 			m_size += v;
@@ -363,7 +386,7 @@ void cMenuBox::Update(float p_time)
 					m_phase = tMenuBoxFadeModeGrowBox;
 					SetUpShrinkGrow(tMenuBoxFadeModeGrowBox);
 					ReturnOverlays();
-					GrabOverlays(m_NextMenuBoxType != -1, m_NextTabActive);
+					GrabOverlays(m_NextMenuBoxType != tMenuBoxStyleNone, m_NextTabActive);
 				}
 			}
 			else {
@@ -376,7 +399,7 @@ void cMenuBox::Update(float p_time)
 		if (m_timer < g_menuBoxGrowEndTime) {
 			step = (m_timer - g_menuBoxGrowEndTime) + p_time;
 		}
-		if (m_style != -1) {
+		if (m_style != tMenuBoxStyleNone) {
 			sPoint2 v = m_velocity;
 			v *= step;
 			m_size += v;
@@ -418,10 +441,10 @@ void cMenuBox::SetClipWindow()
 	max += m_size;
 	sVec2 corner;
 	switch (m_style) {
-	case 2:
+	case tMenuBoxStylePause:
 		corner = MenuBoxPauseBorderSize;
 		break;
-	case 3:
+	case tMenuBoxStyleViewPort:
 		corner = MenuBoxViewPortBorderSize;
 		break;
 	default:
@@ -453,11 +476,11 @@ void cMenuBox::SetClipWindow()
 }
 
 // FUNCTION: LEGORACERS2 0x4189a0
-void cMenuBox::FUN_004189a0()
+void cMenuBox::ClearMenuBox()
 {
 	ReturnOverlays();
-	m_currMenuType = -1;
-	m_style = -1;
+	m_currMenuType = tMenuTypeInvalid;
+	m_style = tMenuBoxStyleNone;
 	m_size = sVec2(0.0f, 0.0f);
 	m_CurrTabActive = 0;
 	m_extraSize = sVec2(0.0f, 0.0f);
@@ -524,14 +547,14 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, const sPoint2& p_pos, const sPo
 		mainp = &m_extra[0];
 		shadowp = &m_pTabShadowOverlays[0];
 		origin = p_pos;
-		base = p_style == 1 ? 0xe0 : 0xd7;
+		base = p_style == tMenuBoxStyleStandardAlt ? 0xe0 : 0xd7;
 	}
 	else {
 		switch (p_style) {
-		case 2:
+		case tMenuBoxStylePause:
 			corner = MenuBoxPauseCornerSize;
 			break;
-		case 3:
+		case tMenuBoxStyleViewPort:
 			corner = MenuBoxViewPortCornerSize;
 			break;
 		default:
@@ -544,13 +567,13 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, const sPoint2& p_pos, const sPo
 		origin *= -0.5f;
 		origin += p_pos;
 		switch (p_style) {
-		case 1:
+		case tMenuBoxStyleStandardAlt:
 			base = 0xbc;
 			break;
-		case 2:
+		case tMenuBoxStylePause:
 			base = 0xc5;
 			break;
-		case 3:
+		case tMenuBoxStyleViewPort:
 			base = 0xce;
 			break;
 		default:
@@ -573,48 +596,48 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, const sPoint2& p_pos, const sPo
 	cOverlayTextureManager* mgr = gTheGameManager.m_pOverlayTextureManager;
 	for (i = 0; i < 9; i++, mainp++, shadowp++) {
 		switch (i) {
-		case 1:
+		case tMenuBoxPieceTopRight:
 			pos.m_x = (p_size.m_x - corner.m_x) + pos.m_x;
 			break;
-		case 2:
+		case tMenuBoxPieceBottomRight:
 			pos.m_y = (p_size.m_y - corner.m_y) + pos.m_y;
 			break;
-		case 3:
+		case tMenuBoxPieceBottomLeft:
 			pos.m_x = pos.m_x - (p_size.m_x - corner.m_x);
 			break;
-		case 4:
+		case tMenuBoxPieceTop:
 			pos = origin;
 			pos.m_x = origin.m_x + corner.m_x;
 			size.m_x = inner.m_x;
 			size.m_y = corner.m_y;
 			break;
-		case 5:
+		case tMenuBoxPieceRight:
 			pos = origin;
 			pos.m_x = (p_size.m_x - corner.m_x) + origin.m_x;
 			size.m_x = corner.m_x;
 			size.m_y = inner.m_y;
 			pos.m_y += corner.m_y;
 			break;
-		case 6:
+		case tMenuBoxPieceBottom:
 			pos = origin;
 			pos.m_x = origin.m_x + corner.m_x;
 			pos.m_y = (p_size.m_y - corner.m_y) + pos.m_y;
 			size.m_x = inner.m_x;
 			size.m_y = corner.m_y;
 			break;
-		case 7:
+		case tMenuBoxPieceLeft:
 			pos = origin;
 			pos.m_y = origin.m_y + corner.m_y;
 			size.m_x = corner.m_x;
 			size.m_y = inner.m_y;
 			break;
-		case 8:
+		case tMenuBoxPieceCentre:
 			pos = origin;
 			pos.m_x = origin.m_x + corner.m_x;
 			size = inner;
 			pos.m_y += corner.m_y;
 			break;
-		default:
+		default: // tMenuBoxPieceTopLeft
 			pos = origin;
 			size = corner;
 			break;
@@ -622,7 +645,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, const sPoint2& p_pos, const sPo
 		(*mainp)->SetPosition(pos);
 		(*mainp)->SetSize(size);
 		entry = mgr->FUN_inline_Entry(base + i);
-		*(cTextureRect*) ((char*) *mainp + 0x30) = *entry;
+		(*mainp)->SetTextureRect(*entry);
 		(*mainp)->SetVisibility(1);
 		if (m_CurrMenuTrans != 0) {
 			(*mainp)->SetAlpha(200);
@@ -634,7 +657,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, const sPoint2& p_pos, const sPo
 		shadowPos += shadow;
 		(*shadowp)->SetPosition(shadowPos);
 		(*shadowp)->SetSize(size);
-		*(cTextureRect*) ((char*) *shadowp + 0x30) = *entry;
+		(*shadowp)->SetTextureRect(*entry);
 		(*shadowp)->SetVisibility(1);
 	}
 }
@@ -644,29 +667,30 @@ int cMenuBox::GetNextMenuType(int& p_style, int& p_extra)
 {
 	cUnk0x5544a8* menu = (cUnk0x5544a8*) m_source;
 	int page = menu->m_target;
-	if (page >= 1 && page <= 0x22) {
+	if (page >= FirstSecondariesMenu && page <= LastSecondariesMenu) {
 		// char local + if/else (as 0x410d70): the if/else folds to `and 1` after the char's movsx is fixed
 		char c = ~menu->m_activePlayers;
 		if (c & 1) {
-			p_style = 1;
+			p_style = tMenuBoxStyleStandardAlt;
 		}
 		else {
-			p_style = 0;
+			p_style = tMenuBoxStyleStandard;
 		}
 		p_extra = menu->m_menuHasTab;
 		return page;
 	}
-	if ((page >= 0x23 && page <= 0x28) || page == 0x29) {
-		p_style = 2;
+	if ((page >= FirstPauseMenu && page <= LastPauseMenu) || page == tMenuPostRace) {
+		p_style = tMenuBoxStylePause;
 		p_extra = menu->m_menuHasTab;
 		return page;
 	}
-	if (page == 0x2b || page == 0x2d || page == 0x2e || page == 0x2f || page == 0x30) {
-		p_style = 0;
+	if (page == tMenuBootLoadGame || page == tMenuSparkyFoyer || page == tMenuSparkySaveGame || page == tMenuJumpPoint
+		|| page == tMenuBonusAward) {
+		p_style = tMenuBoxStyleStandard;
 		p_extra = menu->m_menuHasTab;
 		return page;
 	}
-	p_style = page != 0x2a ? -1 : 0;
+	p_style = page != tMenuLoadSaveYesNo ? tMenuBoxStyleNone : tMenuBoxStyleStandard;
 	p_extra = menu->m_menuHasTab;
 	return page;
 }
@@ -681,12 +705,12 @@ int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2& p_pos, sPoint2& p_size,
 	sPoint2 extraMin;
 	sPoint2 extraMax;
 	int hasExtra;
-	if (p_style != -1) {
+	if (p_style != tMenuBoxStyleNone) {
 		switch (p_style) {
-		case 2:
+		case tMenuBoxStylePause:
 			corner = MenuBoxPauseBorderSize;
 			break;
-		case 3:
+		case tMenuBoxStyleViewPort:
 			corner = MenuBoxViewPortBorderSize;
 			break;
 		default:
@@ -710,7 +734,7 @@ int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2& p_pos, sPoint2& p_size,
 			}
 			if (menu->m_menuHasTab != 0) {
 				hasExtra = 1;
-				menu->GetMenuBounds(*(sVec2*) &extraMin, *(sVec2*) &extraMax);
+				menu->GetMenuBounds(extraMin, extraMax);
 			}
 			p_dim = menu->m_menuTransparent;
 			break;
@@ -725,11 +749,11 @@ int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2& p_pos, sPoint2& p_size,
 				extraMin = item->m_menuItemTabBoundMin;
 				extraMax = item->m_menuItemTabBoundMax;
 			}
-			p_dim = (p_style == 3);
+			p_dim = (p_style == tMenuBoxStyleViewPort);
 			break;
 		}
 		case tMenuBoxModeMessageBox:
-			((cMessageBox*) m_source)->GetBounds(*((sVec2*) &min), *((sVec2*) &max));
+			((cMessageBox*) m_source)->GetBounds(min, max);
 			p_dim = 0;
 			break;
 		}
@@ -871,7 +895,7 @@ void cMenuBoxManager::Update(float p_time)
 		cMenuBox* box2 = m_boxes[2];
 		if (menu->m_yesNoSubMenuActive != 0) {
 			if (box2->m_kind == tMenuBoxModeOff) {
-				box2->Begin(tMenuBoxModeYesNoSubMenu, (void*) menu->m_pYesNoSubItem);
+				box2->Begin(tMenuBoxModeYesNoSubMenu, menu->m_pYesNoSubItem);
 			}
 		}
 		else if (box2->m_kind != tMenuBoxModeOff) {
