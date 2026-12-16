@@ -857,14 +857,14 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 void cBoulderObject::Render()
 {
 	if (IsVisible() == 1) {
-		cUnk0x48View* inst = (cUnk0x48View*) m_pRenderObject;
+		cRenderObject* inst = m_pRenderObject;
 		float opacity = *(float*) &m_unk0x184;
-		*(float*) &inst->m_unk0xc0 = opacity;
-		cUnk0x48View* view = (cUnk0x48View*) m_pRenderObject;
-		float distance = view->m_unk0xb8;
-		float radius = view->m_model->m_radius;
-		view->m_unk0xbc = gpRenderer->GetProjectedSize(radius, distance);
-		((cUnk0x48View*) m_pRenderObject)->m_unk0xd4.m_lightMask = -1;
+		inst->m_fade = opacity;
+		cRenderObject* view = m_pRenderObject;
+		float distance = view->m_dist;
+		float radius = view->m_pModel->m_radius;
+		view->m_projectedRadius = gpRenderer->GetProjectedSize(radius, distance);
+		m_pRenderObject->m_lights.m_lightMask = -1;
 		if (*(float*) &m_unk0x184 == 0.0f) {
 			RenderDirectly(0);
 		} else {

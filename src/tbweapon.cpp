@@ -513,7 +513,7 @@ void cWeaponThunderBall::RenderDirectly(void* p_a)
 	if (m_phase == 1 || m_state >= tThunderBallStateBlast) {
 		pos = m_pos;
 	} else {
-		pos = ((cUnk0x48View*) m_unk0x190->GetCurrentMobile()->m_pRenderObject)->m_pos;
+		pos = m_unk0x190->GetCurrentMobile()->m_pRenderObject->m_pos;
 	}
 	cRenderer::Instance()->SetWorldMatrix(&rot, &pos);
 	cRenderer::Instance()->ProcessAndRenderGeometry(*m_mesh);

@@ -202,30 +202,6 @@ struct cModelResources {
 	short m_numMaterialIndices; // 0x06
 };
 
-// The instance of a model in the world (cObject::m_unk0x48), as far as this unit uses it. Its
-// class (cRenderObject in stubs.h) is not decompiled yet.
-class cUnk0x48Sub {
-public:
-	virtual void VTable0x00() = 0;
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
-	virtual void VTable0x14() = 0;
-	virtual void VTable0x18() = 0;
-	virtual void VTable0x1c() = 0;
-	virtual void VTable0x20() = 0;
-	virtual void VTable0x24() = 0;
-	virtual void VTable0x28() = 0;
-	virtual void VTable0x2c() = 0;
-};
-
-struct sUnk0x48Flags {
-	unsigned int m_unk0 : 3;
-	unsigned int m_visible : 1; // 0x08
-	unsigned int m_unk4 : 1;    // 0x10
-};
-
 // The lights chosen for a placed object by the renderer's SetupLights (slot 0x3c): a mask of the lights
 // that are on (-1 = not chosen yet) and the direction the lighting comes from. PS2 cActiveLights (DWARF:
 // LightMask, GlobalDirection). Its constructor is inline; the out-of-line copy 0x43b880 is called where
@@ -237,26 +213,6 @@ struct cActiveLights {
 
 	unsigned int m_lightMask;  // 0x00
 	Vector m_globalDirection; // 0x04
-};
-
-// A cast view of cRenderObject (modelinstance.h) still used by fxclients / tbweapon.
-class cUnk0x48View {
-public:
-	int m_unk0x00;             // 0x00
-	cUnk0x48Sub* m_unk0x04;    // 0x04
-	cModel* m_model;           // 0x08
-	char m_unk0x0c[0x80];      // 0x0c
-	Quaternion m_rot;               // 0x8c
-	Vector m_pos;               // 0x9c
-	int m_unk0xa8;             // 0xa8 material override, -1 = none
-	cTextureBlend m_unk0xac;        // 0xac layer override, m_unk0x00 == -1 = none
-	sUnk0x48Flags m_unk0xb4;   // 0xb4
-	float m_unk0xb8;           // 0xb8
-	float m_unk0xbc;           // 0xbc distance to the camera?
-	int m_unk0xc0;             // 0xc0 opacity (float), 0 = opaque
-	char m_unk0xc4[0x0c];      // 0xc4
-	int m_unk0xd0;             // 0xd0
-	cActiveLights m_unk0xd4;   // 0xd4 active lights
 };
 
 // SIZE 0x48
