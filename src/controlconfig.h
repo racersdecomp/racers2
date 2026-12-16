@@ -53,8 +53,8 @@ struct sKeyChar {
 	// closure (0x4154d0, annotated in controlconfig.cpp).
 	sKeyChar(unsigned char p_ch = 0) : m_ch(p_ch), m_end(0) {}
 
-	short m_ch;  // 0x00
-	short m_end; // 0x02
+	wchar_t m_ch;  // 0x00
+	wchar_t m_end; // 0x02
 };
 
 // The character produced by one key for each of the nine languages.
@@ -80,26 +80,24 @@ struct sKeyMap {
 	sKeyChar m_chars[9]; // 0x04
 };
 
-// The input state the widget is given (a few members of what gpInputSystem / the controller
-// units produce).
-struct sCtlInput {
-	unsigned char m_flags0; // 0x00 bit 0: confirm still held
-	char m_unk0x01[3];
-	unsigned int m_buttons; // 0x04 bit 0: confirm, 1 and 9: cancel
-	int m_unk0x08;          // 0x08
-	unsigned int m_nav;     // 0x0c bit 2: up, bit 3: down
+// UNSURE-NAME: the rows of the screen (cControllerConfig::m_selected): the device list, the analogue list,
+// the bindings, "set defaults" and the done row.
+enum eControllerConfigRow {
+	tControllerConfigRowDevice = 0,
+	tControllerConfigRowAnalog = 1,
+	tControllerConfigRowFirstBinding = 2,
+	tControllerConfigRowLastBinding = 12,
+	tControllerConfigRowDefaults = 13,
+	tControllerConfigRowDone = 14,
+	tControllerConfigRowCount = 15
 };
 
-// View of the object at *0x554470 (cHudResources) members used here.
-struct sCtlResources {
-	char m_unk0x00[0x4cc];
-	eLanguageType m_language; // 0x4cc PS2 m_KeyboardLayoutLanguage
-};
-
-// View of the object at *0x5544a8.
-struct sCtlPlayerState {
-	char m_unk0x00[0x218];
-	unsigned int m_flags; // 0x218 bit 0: player two
+// UNSURE-NAME: the entries of the device list; an entry the other player holds is left out.
+enum eDeviceChoice {
+	tDeviceChoiceJoystick1 = 0,
+	tDeviceChoiceJoystick2 = 1,
+	tDeviceChoiceKeyboard = 2,
+	tDeviceChoiceCount = 3
 };
 
 // A widget (vtable 0x52fafc, 0xac bytes) that lets the player choose one of a few entries
@@ -129,11 +127,10 @@ public:
 	void HighlightOption(int p_index, int p_on);
 	float GetMaxOptionStringWidth();
 	float GetMaxButtonStringWidth();
-	void FUN_00416a80(sLegoControllerMappings* p_out);
+	void GetMapping(sLegoControllerMappings& p_out); // 0x416a80 (PS2 cControllerConfig::GetMapping)
 	int HasOtherPlayerAlreadyMappedThisButton(int p_value, int p_kind, eDeviceType p_type) const;
 
-	float m_posX;                 // 0x48
-	float m_posY;                 // 0x4c
+	sVec2 m_pos;                  // 0x48
 	float m_extentL;              // 0x50
 	float m_extentR;              // 0x54
 	sLegoControllerMappings m_config;          // 0x58
@@ -147,8 +144,6 @@ public:
 	cHudChoiceList* m_list2;      // 0x180
 	float m_unk0x184;             // 0x184
 	int m_waiting;                // 0x188
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void GetMapping(sLegoControllerMappings&); // PS2-DECL: cControllerConfig::GetMapping(sLegoControllerMappings&)
 };
 extern wchar_t g_unk0x6ff400[];
 struct sFeColour; // frontend.h (front-end unit statics)

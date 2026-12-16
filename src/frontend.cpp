@@ -4109,8 +4109,8 @@ int cMenuManager::GetControllerConfigMapping(int p_id, sLegoControllerMappings& 
 		cMenuItem* item = pMenuItems[i];
 		if (item->m_id == p_id) {
 			cControllerConfig* mode = (cControllerConfig*) item;
-			if (mode->m_selected == 0xe) {
-				mode->FUN_00416a80(&p_value);
+			if (mode->m_selected == tControllerConfigRowDone) {
+				mode->GetMapping(p_value);
 
 				return 1;
 			}

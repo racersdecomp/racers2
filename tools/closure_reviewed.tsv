@@ -119,3 +119,5 @@ cinematicmanager.cpp	enum	m_priority == (10|8)	shot priority ranks from GetCinem
 cinematicmanager.cpp	enum	m_onlyHigherPriority == 1	boolean flag (card item 3)	son162
 cinematicmanager.cpp	desc	n/a	no desc struct in file (passes a plain sInitCObject static)	son162
 cineslot.cpp	desc	n/a	no desc struct in file (card item 6)	son163
+controlconfig.cpp	enum	*7	binding-button index 2..8 mapping to label string ids in SetUpOptions; no action names attested (card item 3)	son164
+controlconfig.cpp	desc	n/a	cControllerConfig is not a factory object; sTextStringProps is a local text desc	son164
