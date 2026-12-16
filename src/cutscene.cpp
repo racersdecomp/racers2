@@ -14,6 +14,9 @@
 #include "eventlist.h"
 #include "splinelinker.h"
 #include "carbuilderwheel.h"
+#include "generalmobile.h"
+#include "minifig.h"
+#include "vec2.h"
 
 #include <string.h>
 
@@ -82,7 +85,7 @@ int cEventList::m_bAnyScriptActive = 0;
 
 // FUNCTION: LEGORACERS2 0x47efa0
 cEventList::cEventList(sFileName& p_name)
-	: cObject(tGeneralM2, &g_cutSceneInit, 0), m_state(0), m_validTriggerObject(0), m_actorCount(0), m_soundCount(0),
+	: cObject(tGeneralM2, &g_cutSceneInit, 0), m_state(tEventListStateInactive), m_validTriggerObject(0), m_actorCount(0), m_soundCount(0),
 	  m_numEvents(0), m_endTime(0), m_unk0x9c8(1), m_unk0x9cc(1), m_unk0x9e8(0), m_unk0x9ec(0), m_unk0x9f0(0),
 	  m_unk0xa2c(), m_name(p_name), m_unk0xac0("noname"), m_unk0xad8(0), m_unk0xadc(0)
 {
@@ -150,13 +153,13 @@ void cEventList::InitialiseObject()
 		}
 
 		for (i = 0; i < m_numEvents; i++) {
-			if (m_events[i]->m_type != 2) {
+			if (m_events[i]->m_type != tEventTextBox) {
 				m_events[i]->Initialise();
 			}
 		}
 
 		for (i = 0; i < m_numEvents; i++) {
-			if (m_events[i]->m_type == 2) {
+			if (m_events[i]->m_type == tEventTextBox) {
 				m_events[i]->Initialise();
 			}
 		}
@@ -208,16 +211,16 @@ void cEventList::ShutDownObject()
 int cEventList::UpdateObject(float p_time)
 {
 	switch (m_state) {
-	case 1:
+	case tEventListStateStart:
 		Start();
-		m_state = 2;
+		m_state = tEventListStateActive;
 		gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(2, 0);
 		return 1;
-	case 2:
+	case tEventListStateActive:
 		return ProcessStateActive(p_time);
-	case 3:
+	case tEventListStateYesNo:
 		return ProcessStateYesNo(p_time);
-	case 4:
+	case tEventListStateSparkyMenu:
 		return ProcessStateSparkyMenu(p_time);
 	default:
 		return 0;
@@ -242,18 +245,18 @@ int cEventList::ProcessStateActive(float p_time)
 			m_unk0x60->SetOrientation(m_unk0x9d4->m_rot, 0);
 			m_unk0x60->FreezePlayer(1);
 			if (m_unk0x9ec != 0) {
-				if (m_unk0x64 != 2) {
+				if (m_unk0x64 != tRacerModeOnFoot) {
 					((cLegoNormalRacer*) m_unk0x60)->SetModeStanding();
 				}
 
-				cCutsceneNode* node = (cCutsceneNode*) m_unk0x60->GetCurrentMobile();
-				node->m_inner.SetPos(&m_unk0x9e4->m_pos);
-				node->m_inner.SetRot(&m_unk0x9e4->m_rot);
+				cGeneralMobile* node = m_unk0x60->GetCurrentMobile();
+				node->SetPos(m_unk0x9e4->m_pos);
+				node->SetRot(m_unk0x9e4->m_rot);
 				node->GetControl().SetPhysicsSleep(1);
 			}
 
 			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(1, 0);
-			m_state = 1;
+			m_state = tEventListStateStart;
 			return 1;
 		}
 	}
@@ -274,11 +277,11 @@ int cEventList::ProcessStateYesNo(float p_time)
 	cSecondaryManager* state = FUN_inline_Unk554470();
 	if (state->IsYesNoSubMenuActive() == 0) {
 		if (state->GetLastYesNoSubMenuResult() != 0) {
-			m_state = 2;
-			m_unk0xa3c = 2;
+			m_state = tEventListStateActive;
+			m_unk0xa3c = tEventListResultYes;
 		}
 		else {
-			m_unk0xa3c = 3;
+			m_unk0xa3c = tEventListResultNo;
 			DeActivate();
 		}
 
@@ -294,7 +297,7 @@ int cEventList::ProcessStateSparkyMenu(float p_time)
 	UpdateActors(p_time);
 	cSecondaryManager* manager = FUN_inline_Unk554470();
 	if (manager->m_secState != tSSMenu && manager->m_secState != tSSLoad && manager->m_secState != tSSSave) {
-		m_state = 2;
+		m_state = tEventListStateActive;
 	}
 
 	return 1;
@@ -305,7 +308,7 @@ void cEventList::FlushPositionEvents()
 {
 	while (m_nextEvent < m_numEvents) {
 		cEvent* event = m_events[m_nextEvent];
-		if (event->m_type == 5) {
+		if (event->m_type == tEventActorPosition) {
 			event->Execute();
 		}
 
@@ -334,7 +337,7 @@ void cEventList::ExecutePendingEvents()
 			}
 			else if (buttons && m_unk0x9d0) {
 				if (!m_unk0xa3c) {
-					m_unk0xa3c = 1;
+					m_unk0xa3c = tEventListResultSkipped;
 				}
 				DeActivate();
 			}
@@ -415,7 +418,7 @@ void cEventList::Destroy(sFileName& p_name)
 cEventList* cEventList::GetEventList(const char* p_name)
 {
 	for (int i = 0; i < cEventList::m_numLoaded; i++) {
-		if (strcmp((const char*) cEventList::m_pEventTable[i]->m_unk0xac0.m_name, p_name) == 0) {
+		if (strcmp(cEventList::m_pEventTable[i]->m_unk0xac0.m_name, p_name) == 0) {
 			return cEventList::m_pEventTable[i];
 		}
 	}
@@ -432,16 +435,16 @@ void cEventList::Activate(cLegoRacer* p_target, int p_a)
 	}
 
 	if (p_target->m_unk0x64 == 1) {
-		m_state = 2;
+		m_state = tEventListStateActive;
 		m_unk0x60 = p_target;
 		m_unk0x64 = p_target->m_unk0xdc;
 		m_nextEvent = 0;
-		m_unk0xa10 = 0;
+		m_unk0xa10 = tFastForwardOff;
 		m_unk0xa3c = 0;
 		m_unk0x9d0 = 0;
 		SetSpeed(1.0f);
-		cObject* model = ((cLegoNormalRacer*) p_target)->m_unk0x1f4->m_unk0x64;
-		m_actors->SetSkeleton((cSkeleton*) model);
+		cLegoSkeleton* model = ((cLegoNormalRacer*) p_target)->m_unk0x1f4->m_unk0x64;
+		m_actors->SetSkeleton(model);
 		model->GetControl().SetPhysicsSleep(1);
 		cCinematicDirector* state = cCinematicDirector::Instance();
 		int viewport = gpRaceData->m_racerData[m_unk0x60->m_unk0x58].m_camera;
@@ -497,13 +500,13 @@ void cEventList::DeActivate()
 		m_unk0x60->StopPlayerMoving(0);
 		m_unk0x60->FreezePlayer(0);
 		m_unk0x60->EndCutScene();
-		if (m_unk0xa3c == 1 || m_unk0xa3c == 3 || m_unk0x9cc != 0) {
+		if (m_unk0xa3c == tEventListResultSkipped || m_unk0xa3c == tEventListResultNo || m_unk0x9cc != 0) {
 			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(2, 0);
 		}
 
 		if (m_unk0x9ec != 0) {
 			m_unk0x60->GetCurrentMobile()->GetControl().SetPhysicsSleep(0);
-			if (m_unk0x64 != 2) {
+			if (m_unk0x64 != tRacerModeOnFoot) {
 				((cLegoNormalRacer*) m_unk0x60)->SetModeDriving();
 			}
 			else {
@@ -519,7 +522,7 @@ void cEventList::DeActivate()
 
 	gTheGameManager.m_pHUDManager->SetHUDArrowEnabled(m_unk0x60, 1);
 	cTriggerManager::Instance()->SetFFEffectEnabled(0);
-	m_state = 0;
+	m_state = tEventListStateInactive;
 	cTriggerManager::Instance()->GetControl().SetRenderSleep(0);
 	cEventList::m_bAnyScriptActive = 0;
 	GetControl().SetUpdateSleep(1);
@@ -582,16 +585,16 @@ void cEventList::ProcessFastForward(float& p_time)
 	float q;
 	unsigned int bit = FUN_inline_Unk554470()->m_pControls->ReadButtons() & 1;
 	switch (m_unk0xa10) {
-	case 0:
+	case tFastForwardOff:
 		if (bit != 0) {
-			m_unk0xa10 = 1;
+			m_unk0xa10 = tFastForwardPressed;
 			m_unk0xa18 = 0;
 		}
 
 		break;
-	case 1:
+	case tFastForwardPressed:
 		if (bit == 0) {
-			m_unk0xa10 = 0;
+			m_unk0xa10 = tFastForwardOff;
 			return;
 		}
 
@@ -599,15 +602,15 @@ void cEventList::ProcessFastForward(float& p_time)
 		u += p_time;
 		m_unk0xa18 = u;
 		if (u > g_unk0x5332dc) {
-			m_unk0xa10 = 2;
+			m_unk0xa10 = tFastForwardOn;
 			m_unk0xa18 = 0;
 			cTriggerManager::Instance()->SetFFEffectEnabled(1);
 		}
 
 		break;
-	case 2:
+	case tFastForwardOn:
 		if (bit == 0) {
-			m_unk0xa10 = 0;
+			m_unk0xa10 = tFastForwardOff;
 			cTriggerManager::Instance()->SetFFEffectEnabled(0);
 			SetSpeed(1.0f);
 			return;
@@ -655,14 +658,13 @@ void cEventList::SetSpeed(float p_speed)
 // FUNCTION: LEGORACERS2 0x480060
 void cEventList::EnterYesNoState()
 {
-	float pos[2];
-	pos[0] = 0.5f;
-	pos[1] = 0.65f;
-	FUN_inline_Unk554470()->StartYesNoSubMenu(*(const sVec2*) pos, 0, -1, -1, -1, -1);
-	m_state = 3;
+	sVec2 pos;
+	pos.Set(0.5f, 0.65f);
+	FUN_inline_Unk554470()->StartYesNoSubMenu(pos, 0, -1, -1, -1, -1);
+	m_state = tEventListStateYesNo;
 	m_unk0xa2c.FUN_inline_Clear();
 	cTriggerManager::Instance()->SetFFEffectEnabled(0);
-	m_unk0xa10 = 0;
+	m_unk0xa10 = tFastForwardOff;
 	SetSpeed(1.0f);
 	gTheGameManager.m_pNPCTextManager->SetTimerSpeed(0.0f);
 }
@@ -671,9 +673,9 @@ void cEventList::EnterYesNoState()
 void cEventList::EnterSparkyMenuState()
 {
 	FUN_inline_Unk554470()->StartMenu(tMenuSparkyFoyer);
-	m_state = 4;
+	m_state = tEventListStateSparkyMenu;
 	cTriggerManager::Instance()->SetFFEffectEnabled(0);
-	m_unk0xa10 = 0;
+	m_unk0xa10 = tFastForwardOff;
 	SetSpeed(1.0f);
 	gTheGameManager.m_pNPCTextManager->SetTimerSpeed(0.0f);
 }
@@ -683,7 +685,7 @@ void cEventList::StartSplineLinker(int p_index, cGeneralMobile* p_a, cSpline* p_
 {
 	if (p_duration != 0.0f) {
 		m_unk0xa24[p_index] = p_duration;
-		m_overlays[p_index]->StartMotion((cSplineObject*) p_b, p_a, p_c, p_duration * m_unk0xa14);
+		m_overlays[p_index]->StartMotion(p_b, p_a, p_c, p_duration * m_unk0xa14);
 	}
 	else {
 		m_overlays[p_index]->StopMotion();
@@ -699,7 +701,8 @@ cObject* cEventList::GetActorSkeleton(int p_actor) const
 // FUNCTION: LEGORACERS2 0x4801c0
 int cEventList::IsRunning() const
 {
-	if (m_state == 1 || m_state == 2 || m_state == 3 || m_state == 4) {
+	if (m_state == tEventListStateStart || m_state == tEventListStateActive || m_state == tEventListStateYesNo
+		|| m_state == tEventListStateSparkyMenu) {
 		return 1;
 	}
 

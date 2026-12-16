@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "cutscene.h"
+#include "event.h"
 #include "textparse.h"
 #include "soundmanager.h"
 
@@ -339,7 +340,7 @@ void cEventList::KeywordGlobal()
 			break;
 		case tEventKeywordCarPosition: {
 			m_unk0x9e8 = 1;
-			m_unk0x9d4 = (sCutscenePlaced*) GetObject(1);
+			m_unk0x9d4 = (cEventObject*) GetObject(1);
 			Matrix matrix;
 			matrix = m_unk0x9d4->m_rot;
 			float x = matrix.m_m[0][2];
@@ -352,7 +353,7 @@ void cEventList::KeywordGlobal()
 		}
 		case tEventKeywordFigPosition:
 			m_unk0x9ec = 1;
-			m_unk0x9e4 = (sCutscenePlaced*) GetObject(1);
+			m_unk0x9e4 = (cEventObject*) GetObject(1);
 			break;
 		case tEventKeywordSetActor: {
 			cObject* obj = GetObject(0);
