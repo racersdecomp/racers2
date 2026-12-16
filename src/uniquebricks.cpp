@@ -57,7 +57,7 @@ void cLegoUniqueBlocks::InitialiseObject()
 		m_collision = 0;
 	}
 
-	InitialiseUniqueModelBlocks(m_unk0x1f0);
+	InitialiseUniqueModelBlocks(m_turnBricks);
 }
 
 // FUNCTION: LEGORACERS2 0x404420
@@ -242,13 +242,13 @@ int cLegoUniqueBlocks::UpdateObject(float p_time)
 void cLegoUniqueBlocks::AddName(const sBrickInfo& p_info)
 {
 	int i = m_count;
-	m_bricks[i].m_unk0x00 = 0;
+	m_bricks[i].m_inUse = 0;
 	m_bricks[i].m_name = p_info.m_name;
 	m_bricks[i].m_category = p_info.m_category;
 	m_bricks[i].m_scale = p_info.m_scale;
 	m_bricks[i].m_ori = p_info.m_ori;
 	m_bricks[i].m_offset = p_info.m_offset;
-	m_bricks[i].m_unk0x138 = 0;
+	m_bricks[i].m_worldMask = 0;
 	m_count++;
 }
 
@@ -282,7 +282,7 @@ int cLegoUniqueBlocks::IsBlockActive(int p_id)
 		Fatal("invalid name ID in uniqueblocknames");
 	}
 
-	return m_bricks[p_id].m_unk0x00;
+	return m_bricks[p_id].m_inUse;
 }
 
 // FUNCTION: LEGORACERS2 0x404920
@@ -322,7 +322,7 @@ int cLegoUniqueBlocks::GetWorldMask(int p_id)
 		Fatal("invalid name ID in uniqueblocknames");
 	}
 
-	return m_bricks[p_id].m_unk0x138;
+	return m_bricks[p_id].m_worldMask;
 }
 
 // SYNTHETIC: LEGORACERS2 0x4534e0

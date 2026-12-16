@@ -251,7 +251,7 @@ void cBrickManager::Update(float p_time, sBrickInput& p_input)
 // FUNCTION: LEGORACERS2 0x4016c0
 int cBrickManager::ChangeBrickToNewUniqueBlock(int p_brick, int p_rot)
 {
-	if (p_brick >= m_uniqueBricks->m_unk0x27a0c) {
+	if (p_brick >= m_uniqueBricks->m_numModels) {
 		return 0;
 	}
 
@@ -389,7 +389,7 @@ found:
 		}
 		p_brick++;
 		tries++;
-		if (p_brick >= m_uniqueBricks->m_unk0x27a0c) {
+		if (p_brick >= m_uniqueBricks->m_numModels) {
 			p_brick = 0;
 		}
 		if (tries > 0x64) {

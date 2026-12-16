@@ -31,30 +31,30 @@ int BlockMask[0x200];
 // FUNCTION: LEGORACERS2 0x404a40
 void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 {
-	float range = FDIFF(m_unk0x27a00, m_unk0x279fc);
+	float range = FDIFF(m_progressEnd, m_progressStart);
 	cLoadingScreensManager* progress = 0;
-	if (m_unk0x279fc >= 0.0f && m_unk0x27a00 >= 0.0f) {
+	if (m_progressStart >= 0.0f && m_progressEnd >= 0.0f) {
 		progress = gTheGameManager.m_pLoadingScreensManager;
 	}
 
 	for (int n = 0; n < m_count; n++) {
 		BlockMask[n] = 0;
 	}
-	SetUniqueBlockMask(m_unk0xe0, BlockMask, -1);
-	SetUniqueBlockMask(m_unk0x160, BlockMask, -1);
+	SetUniqueBlockMask(m_genericList, BlockMask, -1);
+	SetUniqueBlockMask(m_worldList, BlockMask, -1);
 
 	int i;
-	if (m_unk0x1ec + m_unk0x1e4 != 0) {
-		for (i = 0; i < m_unk0x1ec + m_unk0x1e4; i++) {
+	if (m_numGarageCars + m_numCars != 0) {
+		for (i = 0; i < m_numGarageCars + m_numCars; i++) {
 			sBrickCreationWrapper** list;
 			int index;
-			if (i < m_unk0x1e4) {
-				list = m_unk0x1e0;
+			if (i < m_numCars) {
+				list = m_cars;
 				index = i;
 			}
 			else {
-				list = m_unk0x1e8;
-				index = i - m_unk0x1e4;
+				list = m_garageCars;
+				index = i - m_numCars;
 			}
 			sBrickCreationWrapper* car = list[index];
 			for (int k = 0; k < car->m_count; k++) {
@@ -65,17 +65,17 @@ void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 	}
 
 	int count = m_count;
-	m_unk0x27a0c = count;
+	m_numModels = count;
 	float step = 0.8f / (float) count;
 	for (i = 0; i < m_count; i++) {
 		if (progress) {
-			progress->SetLoadingProgress((float) (i + 1) * step * range + m_unk0x279fc);
+			progress->SetLoadingProgress((float) (i + 1) * step * range + m_progressStart);
 			progress->Update(0);
 		}
 		sUniqueBrick* brick = &m_bricks[i];
 
 		if (BlockMask[i] == 0) {
-			brick->m_unk0x00 = 0;
+			brick->m_inUse = 0;
 			for (int v = 0; v < 4; v++) {
 				brick->m_variants[v].m_model = 0;
 			}
@@ -83,9 +83,9 @@ void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 		}
 
 		tBrickType category;
-		brick->m_unk0x00 = 1;
+		brick->m_inUse = 1;
 		brick->m_variants[0].m_model = cModel::Read((const char*) GetName(i, category), 1, 0, 1);
-		brick->m_unk0x84 = i;
+		brick->m_id = i;
 		CentreUniqueModel(brick);
 		cModel* model = brick->m_variants[0].m_model;
 		for (int v = 1; v < 4; v++) {
@@ -106,14 +106,14 @@ void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 	}
 
 	if (progress) {
-		progress->SetLoadingProgress(range * 0.9f + m_unk0x279fc);
+		progress->SetLoadingProgress(range * 0.9f + m_progressStart);
 		progress->Update(0);
 	}
 	if (m_useCollision) {
 		m_collision->ReadBrickCollisionData();
 	}
 	if (progress) {
-		progress->SetLoadingProgress(range + m_unk0x279fc);
+		progress->SetLoadingProgress(range + m_progressStart);
 		progress->Update(0);
 	}
 }
@@ -139,7 +139,7 @@ void cLegoUniqueBlocks::ShutDownUniqueModelBlocks()
 }
 
 // Reads a list of brick names and marks the bricks: all rotations in p_mask (when given) and the
-// slot's bit in the brick's m_unk0x138.
+// slot's bit in the brick's m_worldMask.
 // FUNCTION: LEGORACERS2 0x404e70
 int cLegoUniqueBlocks::SetUniqueBlockMask(const sFileName& p_name, int* p_mask, int p_slot)
 {
@@ -168,7 +168,7 @@ int cLegoUniqueBlocks::SetUniqueBlockMask(const sFileName& p_name, int* p_mask, 
 					p_mask[id] |= 0xf;
 				}
 				if (p_slot >= 0 && p_slot < 5) {
-					m_bricks[id].m_unk0x138 |= 1 << p_slot;
+					m_bricks[id].m_worldMask |= 1 << p_slot;
 				}
 			}
 		}
@@ -317,12 +317,12 @@ void cLegoUniqueBlocks::RotateUniqueModel(sUniqueBrick* p_brick, int p_rot)
 	p_brick->m_variants[p_rot].m_max = max;
 }
 
-// Snaps the rotation's box to the grid (m_unk0x58 across, m_unk0x5c high) around the stud / pin
+// Snaps the rotation's box to the grid (m_gridWidth across, m_gridHeight high) around the stud / pin
 // position and works out the offset of the model's origin from the grid.
 // FUNCTION: LEGORACERS2 0x405330
 void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 {
-	float invGrid = 1.0f / m_unk0x58;
+	float invGrid = 1.0f / m_gridWidth;
 	Vector shift;
 	shift.m_x = 0.0f;
 	shift.m_y = 0.0f;
@@ -331,14 +331,14 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 	int meshCount = model->m_groups->m_numMeshes;
 	Vector min = p_brick->m_variants[p_rot].m_min;
 	Vector size = p_brick->m_variants[p_rot].m_max;
-	float invHeight = 1.0f / m_unk0x5c;
+	float invHeight = 1.0f / m_gridHeight;
 	size -= min;
 
 	// Dead in the original too (the result is never read), but the compiler kept the loop.
 	int remainder[2];
 	for (int axis = 0; axis < 2; axis++) {
 		float comp = axis == 0 ? size.m_x : size.m_z;
-		if ((float) FloatToInt(comp * invGrid) * m_unk0x58 != comp) {
+		if ((float) FloatToInt(comp * invGrid) * m_gridWidth != comp) {
 			remainder[axis] = 0;
 		}
 	}
@@ -379,9 +379,9 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 			if (fracZ > 0.0f) {
 				fracZ = fracZ - 1.0f;
 			}
-			shift.m_x = fracX * m_unk0x58;
-			shift.m_y = fracY * m_unk0x5c;
-			shift.m_z = fracZ * m_unk0x58;
+			shift.m_x = fracX * m_gridWidth;
+			shift.m_y = fracY * m_gridHeight;
+			shift.m_z = fracZ * m_gridWidth;
 			found = 1;
 			break;
 		}
@@ -389,18 +389,18 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 	if (!found) {
 		float sx = size.m_x * invGrid;
 		if (FloatToInt(sx) & 1) {
-			shift.m_x = -(m_unk0x58 * 0.5f);
+			shift.m_x = -(m_gridWidth * 0.5f);
 		}
 		float sz = size.m_z * invGrid;
 		if (FloatToInt(sz) & 1) {
-			shift.m_z = -(m_unk0x58 * 0.5f);
+			shift.m_z = -(m_gridWidth * 0.5f);
 		}
 	}
 
-	if (p_brick->m_category == 0 && FindSeatPosition(p_brick->m_unk0x84, p_rot, base, 0)) {
+	if (p_brick->m_category == 0 && FindSeatPosition(p_brick->m_id, p_rot, base, 0)) {
 		float height = (base.m_y - min.m_y) * invHeight;
 		float rounded = (float) FloatToInt(height + 0.49f);
-		shift.m_y = -((rounded - height) * m_unk0x5c);
+		shift.m_y = -((rounded - height) * m_gridHeight);
 	}
 
 	// The snapped box: `lo` is the new minimum corner, `pos` (a new variable, F3) the new maximum corner.
@@ -411,12 +411,12 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 	float limit = p_brick->m_variants[p_rot].m_min.m_x + 0.01f;
 	if (limit < lo.m_x) {
 		do {
-			lo.m_x -= m_unk0x58;
+			lo.m_x -= m_gridWidth;
 		} while (lo.m_x > limit);
 	}
 	float limitZ = p_brick->m_variants[p_rot].m_min.m_z + 0.01f;
 	while (lo.m_z > limitZ) {
-		lo.m_z -= m_unk0x58;
+		lo.m_z -= m_gridWidth;
 	}
 	p_brick->m_variants[p_rot].m_min = lo;
 	Vector pos = centre;
@@ -425,15 +425,15 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 	float limitMaxX = p_brick->m_variants[p_rot].m_max.m_x - 0.01f;
 	if (limitMaxX > pos.m_x) {
 		do {
-			pos.m_x += m_unk0x58;
+			pos.m_x += m_gridWidth;
 		} while (pos.m_x < limitMaxX);
 	}
 	while (pos.m_y < p_brick->m_variants[p_rot].m_max.m_y) {
-		pos.m_y += m_unk0x5c;
+		pos.m_y += m_gridHeight;
 	}
 	float limitMaxZ = p_brick->m_variants[p_rot].m_max.m_z - 0.01f;
 	while (pos.m_z < limitMaxZ) {
-		pos.m_z += m_unk0x58;
+		pos.m_z += m_gridWidth;
 	}
 	p_brick->m_variants[p_rot].m_max = pos;
 
@@ -441,10 +441,10 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 	int cellsZ = FloatToInt((pos.m_z - lo.m_z) * invGrid);
 	p_brick->m_variants[p_rot].m_offset = lo;
 	p_brick->m_variants[p_rot].m_offset.m_x =
-		(float) (cellsX >> 1) * m_unk0x58 + p_brick->m_variants[p_rot].m_offset.m_x;
+		(float) (cellsX >> 1) * m_gridWidth + p_brick->m_variants[p_rot].m_offset.m_x;
 	p_brick->m_variants[p_rot].m_offset.m_y = shift.m_y + p_brick->m_variants[p_rot].m_offset.m_y;
 	p_brick->m_variants[p_rot].m_offset.m_z =
-		(float) (cellsZ >> 1) * m_unk0x58 + p_brick->m_variants[p_rot].m_offset.m_z;
+		(float) (cellsZ >> 1) * m_gridWidth + p_brick->m_variants[p_rot].m_offset.m_z;
 	p_brick->m_variants[p_rot].m_offset *= -1.0f;
 }
 
@@ -585,12 +585,12 @@ int cLegoUniqueBlocks::GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, Vecto
 		Vector size = max;
 		size -= min;
 
-		float cellsX = (1.0f / m_unk0x58) * size.m_x;
+		float cellsX = (1.0f / m_gridWidth) * size.m_x;
 		if (cellsX < 0.02f) {
 			return 0;
 		}
 		if (cellsX < 0.9f) {
-			p_out.m_x = m_unk0x58 * 0.5f + centre.m_x;
+			p_out.m_x = m_gridWidth * 0.5f + centre.m_x;
 		}
 		else {
 			if (fabs(cellsX - (float) FloatToInt(cellsX)) >= 0.05f) {
@@ -599,12 +599,12 @@ int cLegoUniqueBlocks::GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, Vecto
 			p_out.m_x = min.m_x;
 		}
 		p_out.m_y = max.m_y;
-		float cellsZ = (1.0f / m_unk0x58) * size.m_z;
+		float cellsZ = (1.0f / m_gridWidth) * size.m_z;
 		if (cellsZ < 0.02f) {
 			return 0;
 		}
 		if (cellsZ < 0.9f) {
-			p_out.m_z = m_unk0x58 * 0.5f + centre.m_z;
+			p_out.m_z = m_gridWidth * 0.5f + centre.m_z;
 			return 1;
 		}
 		if (fabs(cellsZ - (float) FloatToInt(cellsZ)) >= 0.05f) {
