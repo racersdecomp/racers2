@@ -89,6 +89,7 @@ public:
 		total += m_GrowTime;
 		return total;
 	}
+	void ActivateWeapon(cLegoRacer* p_a); // slot 22: 0x48e020 (folded shared body: cWeapon::ActivateWeapon)
 	void UseWeapon();
 	void DeactivateWeapon();
 
