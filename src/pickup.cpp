@@ -79,7 +79,7 @@ void cLegoWeapon::ActivateWeapon(cLegoRacer* p_a)
 	m_state = tWeaponStateSelecting;
 	m_timer = g_unk0x533498;
 	m_unk0x190 = (cLegoRacer*) p_a;
-	gTheGameManager.m_pWeaponsManager->WeaponIsActive(this, (cObject*) p_a);
+	gTheGameManager.m_pWeaponsManager->WeaponIsActive(this, (cLegoRacer*) p_a);
 	GetControl().SetUpdateSleep(0);
 }
 
@@ -117,7 +117,7 @@ void cLegoWeapon::StealWeaponFinish(cLegoRacer* p_a)
 	if (m_state == tWeaponStateStolen) {
 		m_state = tWeaponStateReady;
 		m_unk0x190 = (cLegoRacer*) p_a;
-		gTheGameManager.m_pWeaponsManager->GiveRacerStolenWeapon(this, (cObject*) p_a);
+		gTheGameManager.m_pWeaponsManager->GiveRacerStolenWeapon(this, (cLegoRacer*) p_a);
 	}
 }
 

@@ -146,3 +146,4 @@ gameflow.cpp	enum	m_trackID (==|!=) 5	m_trackID is the 1-based track number in a
 gameflow.cpp	enum	1262-1273	ChooseAIPlayers switch on m_trackID 2/3/4 (adventure track number -> NPC index): pure track-index labels	op152
 gameflow.cpp	enum	m_magicNumber	save image magic constant 0xf00cf00c (PS2 CopyLoadedDataFromBuffer tests the same), not a state	op152
 gameflow.cpp	enum	model == -2	g_textBoxSpeakers model sentinel: -2 = no fixed model, pick a generic one (i % count + base); not a state	op152
+menuunk530460.cpp	desc	n/a	no init desc in the file (sTextStringProps / sOverlayProps locals only)	son176

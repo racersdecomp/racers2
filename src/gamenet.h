@@ -2,6 +2,7 @@
 #define GAMENET_H
 
 #include "gamemanager.h"
+#include "network.h"
 #include "chatbox.h"
 #include "objectlist.h"
 #include "terrain.h"
@@ -9,8 +10,8 @@
 
 // Game-side network session / lobby object (unit 0x493450 - 0x494ea0). The object is created
 // elsewhere (its constructor has no caller in the code) and the global at 0x5544b0 points at it.
-// It talks to the engine's network layer through gpNetworkManager (cControllerSync in controller.h,
-// slots 0x04 - 0x68 typed there). The name cNetworkControl is a guess from the strings ("TEST SERVER",
+// It talks to the engine's network layer through gpNetworkManager (cNetworkManager, network.h). The name
+// cNetworkControl is PS2's (Network Control.cpp); it was first guessed from the strings ("TEST SERVER",
 // "xxx's Game", "TESTNAME", "Server thinks there are %d laps").
 
 // One player slot. m_id is the network id, -1 for an empty slot.
@@ -205,7 +206,7 @@ public:
 	int m_clientState;            // 0x64 eNetClientState
 	float m_timer;                // 0x68
 	char m_unk0x6c[0x830];        // 0x6c
-	char m_sessions[0x2bc];       // 0x89c session list
+	sNetSessionInfo m_sessions[5]; // 0x89c session list (PS2 GetSessions takes cNetworkSessionDescription*)
 	int m_maxSessions;            // 0xb58
 	String24 m_gameName;           // 0xb5c
 	cChatHandler m_chat;              // 0xb74

@@ -108,7 +108,7 @@ int cNetworkControl::StartServer()
 	m_gameName.m_name[0] = (char) gpGameData->m_playerName[0].m_chars[0];
 	m_gameName.m_name[1] = (char) gpGameData->m_playerName[0].m_chars[1];
 	m_gameName.m_name[2] = (char) gpGameData->m_playerName[0].m_chars[2];
-	int result = gpNetworkManager->CreateSession(&m_gameName);
+	int result = gpNetworkManager->CreateSession(m_gameName.m_name);
 	if (result != 0) {
 		m_serverState = eNetServerStateCreating;
 		gpNetworkManager->SetPlayerInfo("TESTNAME");
@@ -484,7 +484,7 @@ void cNetworkControl::ServerStartingRace()
 	int count;
 	int ids[8];
 	sNetMessage16 msg;
-	cControllerSync* net = gpNetworkManager;
+	cNetworkManager* net = gpNetworkManager;
 	net->GetActiveGameIDs(ids, &count);
 	int n = FloatToInt((cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 10.0f);
 	int i;
