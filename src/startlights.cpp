@@ -238,7 +238,7 @@ void cStartLights::SetupLights()
 }
 
 // FUNCTION: LEGORACERS2 0x40f320
-cStartLightsManager::cStartLightsManager(sObjectDesc* p_desc)
+cStartLightsManager::cStartLightsManager(sInitCObject* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_startCheckPoint(0), m_lights(this), m_state(tStartLightsStateIdle), m_unk0xa0(0), m_unk0xa4(0),
 	  m_unk0xa8(0)
 {
@@ -299,7 +299,7 @@ void cStartLightsManager::InitialiseObject()
 			Vector(0.0f, 0.0f, 0.0f),
 			sSlVec4(30.0f, 0.0f, 1.0f, 0.0f)
 		);
-		m_unk0xac = new cPointLight((sObjectDesc*) &desc);
+		m_unk0xac = new cPointLight(&desc.m_head);
 		m_unk0xac->InitialiseObject();
 	}
 
@@ -616,7 +616,7 @@ void cStartOfRace::InitialiseObject()
 	if (!(GetControl().GetMemAlloced())) {
 		sInitCObject head(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Start Lights Manager"), &String24(g_emptyName));
 		sInitCObject desc = head;
-		m_lights = new cStartLightsManager((sObjectDesc*) &desc);
+		m_lights = new cStartLightsManager(&desc);
 	}
 
 	cObject::InitialiseObject();

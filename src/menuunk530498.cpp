@@ -136,7 +136,7 @@ void cPostRaceInfo::FindMenuItemBounds()
 	int i = 6;
 	do {
 		if (*text && (*text)->m_text[0] != 0) {
-			(*text)->GetStringBounds(*((sVec2*) &min), *((sVec2*) &max));
+			(*text)->GetStringBounds(min, max);
 			if (min.m_x < m_boundsMin.m_x) {
 				m_boundsMin.m_x = min.m_x;
 			}

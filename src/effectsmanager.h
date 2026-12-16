@@ -148,7 +148,7 @@ public:
 	void FUN_00478050(); // shut down
 	int Update();  // update
 	void FUN_00478090(); // draw
-	void FUN_004780b0(const Vector* p_pos, const int* p_color, float p_strength); // start a geyser // PS2? cRegisterGeyser::MakeGameObj
+	void FUN_004780b0(const Vector* p_pos, const cBGRA* p_color, float p_strength); // start a geyser // PS2? cRegisterGeyser::MakeGameObj
 
 	int m_CurrentGeyserIndex;       // 0x00 geysers started so far (PS2 member names)
 	cGeyserObject* m_Geysers[8];    // 0x04

@@ -270,18 +270,6 @@ public:
 	char m_unk0x98[0x28];     // 0x98 not used by this unit
 };
 
-// Material description passed to the renderer's LoadMaterial (0x1c bytes): a view of sMaterialParams
-// (model.h, field names from m1).
-struct sRendererMaterialDesc {
-	int m_blend;        // 0x00
-	cRGBA m_diffuse;  // 0x04
-	cRGBA m_ambient;  // 0x08
-	cRGBA m_specular; // 0x0c
-	float m_emissive;   // 0x10
-	float m_power;      // 0x14
-	float m_opacity;    // 0x18
-};
-
 // The AI driver objects (cAIObject, aicontroller.h, and its subclasses) are what the supervisor calls agents.
 class cAIObject;
 
