@@ -1,5 +1,7 @@
 #include "wavstream.h"
 
+#include <mmreg.h>
+
 #include "maths.h"
 #include "sounddevice.h"
 
@@ -9,14 +11,14 @@
 // GLOBAL: LEGORACERS2 0x5382c8
 static const GUID g_iidDirectSoundNotify = {0xb0210783, 0x89cd, 0x11d0, {0xaf, 0x08, 0x00, 0xa0, 0xc9, 0x25, 0xcd, 0x16}};
 
-DWORD __stdcall FUN_004f1340(cWavStream* p_stream, void* p_unused);
+DWORD __stdcall WavStreamThreadLoop(cWavStream* p_stream, void* p_unused);
 
 // Thread entry point.
 // FUNCTION: LEGORACERS2 0x4f1320
-DWORD __stdcall FUN_004f1320(void* p_param)
+DWORD __stdcall WavStreamThreadProc(void* p_param)
 {
 	if (p_param) {
-		return FUN_004f1340((cWavStream*) p_param, p_param);
+		return WavStreamThreadLoop((cWavStream*) p_param, p_param);
 	}
 
 	return 0;
@@ -24,15 +26,15 @@ DWORD __stdcall FUN_004f1320(void* p_param)
 
 // Worker thread: wakes when a buffer segment has been played and refills it.
 // FUNCTION: LEGORACERS2 0x4f1340
-DWORD __stdcall FUN_004f1340(cWavStream* p_stream, void* p_unused)
+DWORD __stdcall WavStreamThreadLoop(cWavStream* p_stream, void* p_unused)
 {
 	int quit = 0;
 
 	do {
-		switch (MsgWaitForMultipleObjects(1, &p_stream->m_event, FALSE, INFINITE, 0xbf)) {
+		switch (MsgWaitForMultipleObjects(1, &p_stream->m_event, FALSE, INFINITE, QS_ALLEVENTS)) {
 		case WAIT_OBJECT_0:
 			if (p_stream->m_playing == 1) {
-				p_stream->FUN_004f19d0(2);
+				p_stream->FillBuffer(eWavFill_Segments);
 			}
 			break;
 		case WAIT_OBJECT_0 + 1:
@@ -55,15 +57,15 @@ cWavStream::cWavStream(const char* p_name, int p_loop, IDirectSound* p_ds)
 	  m_thread(0), m_busy(1)
 {
 	m_event = CreateEvent(0, FALSE, FALSE, 0);
-	m_thread = CreateThread(0, 0, FUN_004f1320, this, 0, &m_threadId);
+	m_thread = CreateThread(0, 0, WavStreamThreadProc, this, 0, &m_threadId);
 	SetThreadPriority(m_thread, THREAD_PRIORITY_HIGHEST);
-	FUN_004f14e0(p_name, p_loop, p_ds);
+	Open(p_name, p_loop, p_ds);
 }
 
 // FUNCTION: LEGORACERS2 0x4f1470
 cWavStream::~cWavStream()
 {
-	FUN_004f1800();
+	Close();
 
 	if (m_thread) {
 		PostThreadMessage(m_threadId, WM_QUIT, 0, 0);
@@ -82,7 +84,7 @@ cWavStream::~cWavStream()
 // rewinding), then allocates the decoder state and creates the streaming buffer. The chunk tag is
 // read into the p_name parameter's own stack slot.
 // FUNCTION: LEGORACERS2 0x4f14e0
-int cWavStream::FUN_004f14e0(const char* p_name, int p_loop, IDirectSound* p_ds)
+int cWavStream::Open(const char* p_name, int p_loop, IDirectSound* p_ds)
 {
 	int flags = 0;
 	DWORD chunkSize;
@@ -94,31 +96,31 @@ int cWavStream::FUN_004f14e0(const char* p_name, int p_loop, IDirectSound* p_ds)
 	}
 
 	m_filePos = 0;
-	FUN_004f2070(&p_name, 4);
-	if ((DWORD) p_name != 0x46464952) {
+	ReadBytes(&p_name, 4);
+	if ((DWORD) p_name != eRiffId_Riff) {
 		return 0;
 	}
 
-	FUN_004f2070(&riffSize, 4);
-	FUN_004f2070(&p_name, 4);
-	if ((DWORD) p_name != 0x45564157) {
+	ReadBytes(&riffSize, 4);
+	ReadBytes(&p_name, 4);
+	if ((DWORD) p_name != eRiffId_Wave) {
 		return 0;
 	}
 
-	while (FUN_004f2070(&p_name, 4)) {
+	while (ReadBytes(&p_name, 4)) {
 		switch ((DWORD) p_name) {
-		case 0x74636166:
-			FUN_004f2070(&chunkSize, 4);
+		case eRiffId_Fact:
+			ReadBytes(&chunkSize, 4);
 			if (chunkSize == 4) {
-				FUN_004f2070(&m_factSamples, chunkSize);
+				ReadBytes(&m_factSamples, chunkSize);
 			}
 			else {
-				FUN_004f20c0(chunkSize);
+				SkipBytes(chunkSize);
 			}
 			break;
-		case 0x61746164:
-			FUN_004f2070(&m_dataSize, 4);
-			if (m_formatTag == 2) {
+		case eRiffId_Data:
+			ReadBytes(&m_dataSize, 4);
+			if (m_formatTag == WAVE_FORMAT_ADPCM) {
 				if (m_dataSize % 2 != 0) {
 					m_dataSize++;
 				}
@@ -127,19 +129,19 @@ int cWavStream::FUN_004f14e0(const char* p_name, int p_loop, IDirectSound* p_ds)
 			flags |= 2;
 			m_dataStart = m_filePos;
 			if (flags != 3) {
-				FUN_004f20c0(m_dataSize);
+				SkipBytes(m_dataSize);
 			}
 			break;
-		case 0x20746d66:
-			FUN_004f2070(&chunkSize, 4);
+		case eRiffId_Fmt:
+			ReadBytes(&chunkSize, 4);
 			if (chunkSize > 0xe) {
 				FUN_005033c0(&m_formatTag, 0x34);
 				if (chunkSize < 0x34) {
-					FUN_004f2070(&m_formatTag, chunkSize);
+					ReadBytes(&m_formatTag, chunkSize);
 					m_extraBytes = 0;
 				}
 				else {
-					FUN_004f2070(&m_formatTag, 0x34);
+					ReadBytes(&m_formatTag, 0x34);
 					m_extraBytes = chunkSize - 0x34;
 				}
 
@@ -147,10 +149,10 @@ int cWavStream::FUN_004f14e0(const char* p_name, int p_loop, IDirectSound* p_ds)
 					m_extra = GlobalAlloc(0, m_extraBytes);
 					if (!m_extra) {
 						m_extraBytes = 0;
-						FUN_004f20c0(0);
+						SkipBytes(0);
 					}
 					else {
-						FUN_004f2070(m_extra, m_extraBytes);
+						ReadBytes(m_extra, m_extraBytes);
 					}
 				}
 
@@ -167,13 +169,13 @@ int cWavStream::FUN_004f14e0(const char* p_name, int p_loop, IDirectSound* p_ds)
 				}
 			}
 			else if (chunkSize == 0xe) {
-				FUN_004f2070(&m_formatTag, 0xe);
+				ReadBytes(&m_formatTag, 0xe);
 				m_extraBytes = 0;
 				m_bitsPerSample = 0;
 				m_extraSize = 0;
 			}
 			else {
-				FUN_004f20c0(chunkSize);
+				SkipBytes(chunkSize);
 			}
 
 			flags |= 1;
@@ -186,8 +188,8 @@ int cWavStream::FUN_004f14e0(const char* p_name, int p_loop, IDirectSound* p_ds)
 	}
 
 	int twice = m_samplesPerBlock * 2;
-	m_unk0xa4 = twice;
-	m_unk0xa0 = m_blockAlign - m_samplesPerBlock;
+	m_blockSamples = twice;
+	m_blockExtraBytes = m_blockAlign - m_samplesPerBlock;
 	int bytes = m_blockAlign + 0x1c + twice * 2;
 	m_decoder = (sAdpcmState*) GlobalAlloc(0, bytes);
 	if (!m_decoder) {
@@ -195,20 +197,20 @@ int cWavStream::FUN_004f14e0(const char* p_name, int p_loop, IDirectSound* p_ds)
 	}
 
 	FUN_005033c0(m_decoder, bytes);
-	FUN_004f1970();
+	Rewind();
 	m_decoder->m_compressed = m_decoder->m_buffer;
 	m_decoder->m_decoded = (short*) (m_decoder->m_buffer + m_blockAlign);
 	int size = m_dataSize;
 	int blocks = size / m_blockAlign;
-	m_unk0xa8 = blocks;
+	m_blockCount = blocks;
 	if (size % m_blockAlign != 0) {
-		m_unk0xa8 = blocks + 1;
+		m_blockCount = blocks + 1;
 	}
 
-	m_unk0xac = (size - m_unk0xa8 * m_unk0xa0) * 2;
+	m_totalSamples = (size - m_blockCount * m_blockExtraBytes) * 2;
 	m_wasPlaying = 0;
 	m_playing = 0;
-	FUN_004f1c00(p_ds, 0x5622, 1);
+	CreateBuffer(p_ds, 0x5622, 1);
 	m_loop = p_loop;
 	m_busy = 0;
 	m_pending = 0;
@@ -216,9 +218,9 @@ int cWavStream::FUN_004f14e0(const char* p_name, int p_loop, IDirectSound* p_ds)
 }
 
 // FUNCTION: LEGORACERS2 0x4f1800
-int cWavStream::FUN_004f1800()
+int cWavStream::Close()
 {
-	FUN_004f1bc0();
+	ReleaseBuffer();
 
 	if (m_decoder) {
 		GlobalFree(m_decoder);
@@ -244,10 +246,10 @@ int cWavStream::FUN_004f1800()
 }
 
 // FUNCTION: LEGORACERS2 0x4f1860
-int cWavStream::FUN_004f1860(int p_unused1, int p_unused2)
+int cWavStream::Play(int p_unused1, int p_unused2)
 {
 	if (m_buffer && !m_playing) {
-		FUN_004f19d0(1);
+		FillBuffer(eWavFill_WholeBuffer);
 		m_wasPlaying = 1;
 		m_playing = 1;
 		m_buffer->SetCurrentPosition(0);
@@ -258,7 +260,7 @@ int cWavStream::FUN_004f1860(int p_unused1, int p_unused2)
 }
 
 // FUNCTION: LEGORACERS2 0x4f18c0
-int cWavStream::FUN_004f18c0()
+int cWavStream::Stop()
 {
 	if (m_playing == 1) {
 		if (m_buffer) {
@@ -273,7 +275,7 @@ int cWavStream::FUN_004f18c0()
 }
 
 // FUNCTION: LEGORACERS2 0x4f1900
-int cWavStream::FUN_004f1900(int p_pause)
+int cWavStream::Pause(int p_pause)
 {
 	if (p_pause == 1) {
 		m_wasPlaying = m_playing;
@@ -288,14 +290,14 @@ int cWavStream::FUN_004f1900(int p_pause)
 		}
 	}
 	else if (m_wasPlaying == 1) {
-		FUN_004f1860(0, -1);
+		Play(0, -1);
 	}
 
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4f1970
-int cWavStream::FUN_004f1970()
+int cWavStream::Rewind()
 {
 	if (m_decoder) {
 		m_decoder->m_blocks = 0;
@@ -313,15 +315,15 @@ int cWavStream::FUN_004f1970()
 }
 
 // FUNCTION: LEGORACERS2 0x4f19b0
-int cWavStream::FUN_004f19b0()
+int cWavStream::StopAndRewind()
 {
-	FUN_004f18c0();
-	FUN_004f1970();
+	Stop();
+	Rewind();
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4f19d0
-int cWavStream::FUN_004f19d0(int p_mode)
+int cWavStream::FillBuffer(int p_mode)
 {
 	volatile LONG* busy = &m_busy;
 	DWORD position;
@@ -333,17 +335,17 @@ int cWavStream::FUN_004f19d0(int p_mode)
 
 	if (!InterlockedExchange((LONG*) busy, 1)) {
 		if (m_buffer) {
-			if (m_playing != 1 && p_mode != 1) {
+			if (m_playing != 1 && p_mode != eWavFill_WholeBuffer) {
 				goto done;
 			}
 
 			// one reset arm; c2's tail duplication (L19) copies it into the not-playing path
-			if (p_mode == 1) {
+			if (p_mode == eWavFill_WholeBuffer) {
 				bytes = m_bufferSize;
 				m_writePos = 0;
 				m_pending = 0;
 			}
-			else if (p_mode == 0) {
+			else if (p_mode == eWavFill_ToPlayCursor) {
 				if (m_buffer->GetCurrentPosition(&position, 0)) {
 					goto done;
 				}
@@ -356,7 +358,7 @@ int cWavStream::FUN_004f19d0(int p_mode)
 				}
 			}
 			else {
-				if (p_mode != 2) {
+				if (p_mode != eWavFill_Segments) {
 					goto done;
 				}
 
@@ -370,19 +372,19 @@ int cWavStream::FUN_004f19d0(int p_mode)
 
 			if (bytes > 0 && !m_buffer->Lock(m_writePos, bytes, &ptr1, &bytes1, &ptr2, &bytes2, 0)) {
 				if (ptr1) {
-					FUN_004f1fa0((short*) ptr1, bytes1 >> 1);
+					ReadSamples((short*) ptr1, bytes1 >> 1);
 				}
 
 				if (ptr2) {
-					FUN_004f1fa0((short*) ptr2, bytes2 >> 1);
+					ReadSamples((short*) ptr2, bytes2 >> 1);
 				}
 
 				m_buffer->Unlock(ptr1, bytes1, ptr2, bytes2);
 
-				if (p_mode == 0) {
+				if (p_mode == eWavFill_ToPlayCursor) {
 					m_writePos = position;
 				}
-				else if (p_mode == 2) {
+				else if (p_mode == eWavFill_Segments) {
 					m_writePos += bytes;
 
 					if ((DWORD) m_writePos >= (DWORD) m_bufferSize) {
@@ -397,7 +399,7 @@ int cWavStream::FUN_004f19d0(int p_mode)
 		return 1;
 	}
 
-	if (p_mode == 2) {
+	if (p_mode == eWavFill_Segments) {
 		InterlockedIncrement((LONG*) &m_pending);
 	}
 
@@ -405,9 +407,9 @@ int cWavStream::FUN_004f19d0(int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x4f1bc0
-void cWavStream::FUN_004f1bc0()
+void cWavStream::ReleaseBuffer()
 {
-	FUN_004f19b0();
+	StopAndRewind();
 
 	while (m_busy == 1) {
 	}
@@ -419,7 +421,7 @@ void cWavStream::FUN_004f1bc0()
 }
 
 // FUNCTION: LEGORACERS2 0x4f1c00
-void cWavStream::FUN_004f1c00(IDirectSound* p_ds, int p_unused1, int p_unused2)
+void cWavStream::CreateBuffer(IDirectSound* p_ds, int p_unused1, int p_unused2)
 {
 	IDirectSoundNotify* notify = 0;
 
@@ -457,14 +459,14 @@ void cWavStream::FUN_004f1c00(IDirectSound* p_ds, int p_unused1, int p_unused2)
 }
 
 // FUNCTION: LEGORACERS2 0x4f1d10
-void cWavStream::FUN_004f1d10(const char* p_name)
+void cWavStream::Reopen(const char* p_name)
 {
-	FUN_004f1800();
-	FUN_004f14e0(p_name, m_loop, (IDirectSound*) m_ds);
+	Close();
+	Open(p_name, m_loop, m_ds);
 }
 
 // FUNCTION: LEGORACERS2 0x4f1d40
-void cWavStream::FUN_004f1d40(float p_volume)
+void cWavStream::SetVolume(float p_volume)
 {
 	if (m_buffer) {
 		m_buffer->SetVolume((long) ((p_volume * 4.0f - 4.0f) * 1000.0f));
@@ -483,37 +485,37 @@ static const int g_adpcmCoef2[7] = {0, -256, 0, 64, 0, -208, -232};
 // interleaved): the block header gives the predictor, step and the first two samples of each
 // channel, the 4-bit codes follow.
 // FUNCTION: LEGORACERS2 0x4f1d70
-void cWavStream::FUN_004f1d70()
+void cWavStream::DecodeBlock()
 {
 	int st[4];
 	int channels = m_channels;
 	int mask = channels - 1;
-	int total = m_unk0xac - m_decoder->m_samplesDecoded;
-	int count = m_unk0xa4 < total ? m_unk0xa4 : total;
+	int total = m_totalSamples - m_decoder->m_samplesDecoded;
+	int count = m_blockSamples < total ? m_blockSamples : total;
 
 	int back = -channels;
 	int back2 = back * 2;
-	int bytes = count / channels + m_unk0xa0;
-	FUN_004f2070(m_decoder->m_compressed, bytes);
+	int bytes = count / channels + m_blockExtraBytes;
+	ReadBytes(m_decoder->m_compressed, bytes);
 	int header;
 	if (m_channels == 1) {
-		st[0] = m_decoder->m_compressed[0];
+		st[0] = ((sAdpcmMonoHeader*) m_decoder->m_compressed)->m_predictor;
 		st[3] = 0;
-		st[2] = *(short*) (m_decoder->m_compressed + 1);
-		m_decoder->m_decoded[1] = *(short*) (m_decoder->m_compressed + 3);
-		m_decoder->m_decoded[0] = *(short*) (m_decoder->m_compressed + 5);
-		header = 7;
+		st[2] = ((sAdpcmMonoHeader*) m_decoder->m_compressed)->m_delta;
+		m_decoder->m_decoded[1] = ((sAdpcmMonoHeader*) m_decoder->m_compressed)->m_sample1;
+		m_decoder->m_decoded[0] = ((sAdpcmMonoHeader*) m_decoder->m_compressed)->m_sample2;
+		header = sizeof(sAdpcmMonoHeader);
 	}
 	else {
-		st[0] = m_decoder->m_compressed[0];
-		st[1] = m_decoder->m_compressed[1];
-		st[2] = *(short*) (m_decoder->m_compressed + 2);
-		st[3] = *(short*) (m_decoder->m_compressed + 4);
-		m_decoder->m_decoded[2] = *(short*) (m_decoder->m_compressed + 6);
-		m_decoder->m_decoded[3] = *(short*) (m_decoder->m_compressed + 8);
-		m_decoder->m_decoded[0] = *(short*) (m_decoder->m_compressed + 10);
-		m_decoder->m_decoded[1] = *(short*) (m_decoder->m_compressed + 12);
-		header = 14;
+		st[0] = ((sAdpcmStereoHeader*) m_decoder->m_compressed)->m_predictor[0];
+		st[1] = ((sAdpcmStereoHeader*) m_decoder->m_compressed)->m_predictor[1];
+		st[2] = ((sAdpcmStereoHeader*) m_decoder->m_compressed)->m_delta[0];
+		st[3] = ((sAdpcmStereoHeader*) m_decoder->m_compressed)->m_delta[1];
+		m_decoder->m_decoded[2] = ((sAdpcmStereoHeader*) m_decoder->m_compressed)->m_sample1[0];
+		m_decoder->m_decoded[3] = ((sAdpcmStereoHeader*) m_decoder->m_compressed)->m_sample1[1];
+		m_decoder->m_decoded[0] = ((sAdpcmStereoHeader*) m_decoder->m_compressed)->m_sample2[0];
+		m_decoder->m_decoded[1] = ((sAdpcmStereoHeader*) m_decoder->m_compressed)->m_sample2[1];
+		header = sizeof(sAdpcmStereoHeader);
 	}
 
 	if (st[2] & 0x8000) {
@@ -580,22 +582,22 @@ void cWavStream::FUN_004f1d70()
 }
 
 // FUNCTION: LEGORACERS2 0x4f1fa0
-int cWavStream::FUN_004f1fa0(short* p_dst, int p_count)
+int cWavStream::ReadSamples(short* p_dst, int p_count)
 {
 	int done = 0;
 
 	while (done < p_count) {
-		if (m_decoder->m_samplesDecoded >= m_unk0xac) {
+		if (m_decoder->m_samplesDecoded >= m_totalSamples) {
 			if (!m_loop) {
 				FUN_005033c0(p_dst + done, (p_count - done) * 2);
 				return done;
 			}
 
-			FUN_004f1970();
+			Rewind();
 		}
 
 		if (m_decoder->m_readPos == 0) {
-			FUN_004f1d70();
+			DecodeBlock();
 		}
 
 		int count = p_count - done;
@@ -617,7 +619,7 @@ int cWavStream::FUN_004f1fa0(short* p_dst, int p_count)
 }
 
 // FUNCTION: LEGORACERS2 0x4f2070
-int cWavStream::FUN_004f2070(void* p_buffer, DWORD p_size)
+int cWavStream::ReadBytes(void* p_buffer, DWORD p_size)
 {
 	DWORD read;
 
@@ -634,7 +636,7 @@ int cWavStream::FUN_004f2070(void* p_buffer, DWORD p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x4f20c0
-void cWavStream::FUN_004f20c0(int p_count)
+void cWavStream::SkipBytes(int p_count)
 {
 	SetFilePointer(m_file, p_count, 0, FILE_CURRENT);
 	m_filePos += p_count;

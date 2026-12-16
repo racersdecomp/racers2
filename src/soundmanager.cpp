@@ -232,7 +232,7 @@ void cPS2SoundInterface::MasterPauseSounds(int p_flag)
 {
 	m_unk0x38 = p_flag != 0;
 	if (m_unk0x249f4) {
-		m_unk0x249f4->FUN_004f1900(p_flag);
+		m_unk0x249f4->Pause(p_flag);
 	}
 }
 
@@ -1250,7 +1250,7 @@ void cPS2SoundInterface::Suspend()
 		}
 
 		if (m_unk0x2486c != 0 && m_unk0x249f4 != 0) {
-			m_unk0x249f4->FUN_004f1bc0();
+			m_unk0x249f4->ReleaseBuffer();
 		}
 
 		int i;
@@ -1359,7 +1359,7 @@ void cPS2SoundInterface::Restore()
 		}
 
 		if (m_unk0x2486c != 0 && m_unk0x249f4 != 0) {
-			m_unk0x249f4->FUN_004f1c00((IDirectSound*) g_soundDriver->m_ds, 0x5622, 2);
+			m_unk0x249f4->CreateBuffer((IDirectSound*) g_soundDriver->m_ds, 0x5622, 2);
 		}
 
 		m_suspended = 0;

@@ -2,6 +2,8 @@
 #include "gamestatics.h"
 #include "corkscrew.h"
 #include "unk447190.h"
+#include "legocar.h"
+#include "skidmark.h"
 
 #include "maths.h"
 #include "objflags.h"
@@ -35,7 +37,7 @@ const float cWeaponCorkScrew::m_CorkFireTime = 0.0f;
 
 // Static description of the spinner that rides along (0x573a80).
 // GLOBAL: LEGORACERS2 0x573a80
-sSpinnerDescInit MyInitSpinnerCO = sSpinnerDescInit(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+sInitSpinner MyInitSpinnerCO = sInitSpinner(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 	Vector(0.0f, 0.0f, 1.0f), 600.0f, Vector(0.0f, 0.0f, 0.0f), 0.0f, 0.0f, 0.0f);
 
 // Static description of the drill model (0x573eb8).
@@ -56,7 +58,7 @@ sInitWeaponSlizer DefaultLWCorkScrewInit = sInitLegoWeapon(sInitGeneralMobile(sI
 cWeaponCorkScrew::cWeaponCorkScrew(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = tWeaponCorkscrew;
-	m_unk0x218[0] = -1;
+	m_trailTextures[0] = -1;
 }
 
 // SYNTHETIC: LEGORACERS2 0x483ae0
@@ -74,9 +76,9 @@ void cWeaponCorkScrew::InitialiseObject()
 	strcpy(MyInitDrillTipGM.m_parentName.m_name, m_name.m_name);
 	strcpy(MyInitDrillTipGM.m_name.m_name, m_name.m_name);
 	strcat(MyInitDrillTipGM.m_name.m_name, "Drill");
-	strcpy(MyInitSpinnerCO.m_head.m_parentName.m_name, MyInitDrillTipGM.m_name.m_name);
-	strcpy(MyInitSpinnerCO.m_head.m_name.m_name, MyInitDrillTipGM.m_name.m_name);
-	strcat(MyInitSpinnerCO.m_head.m_name.m_name, "SPN");
+	strcpy(MyInitSpinnerCO.m_parentName.m_name, MyInitDrillTipGM.m_name.m_name);
+	strcpy(MyInitSpinnerCO.m_name.m_name, MyInitDrillTipGM.m_name.m_name);
+	strcat(MyInitSpinnerCO.m_name.m_name, "SPN");
 
 	if (!(GetControl().GetMemAlloced())) {
 		cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
@@ -99,49 +101,49 @@ void cWeaponCorkScrew::InitialiseObject()
 		sound->SfxAddSound(&SFXExplode, this, 0);
 		sound->SfxAddSound(&SFXDrill, this, 0);
 
-		m_unk0x5ac[0] = sound->SfxGetSound(this, &launch);
-		m_unk0x5ac[0]->SetVol(1.0f, 1.0f);
-		m_unk0x5ac[0]->SetPitch(1.0f);
-		m_unk0x5ac[0]->SetFlags(0x1c0);
-		m_unk0x5ac[0]->StopSound();
+		m_sounds[0] = sound->SfxGetSound(this, &launch);
+		m_sounds[0]->SetVol(1.0f, 1.0f);
+		m_sounds[0]->SetPitch(1.0f);
+		m_sounds[0]->SetFlags(0x1c0);
+		m_sounds[0]->StopSound();
 
-		m_unk0x5ac[1] = sound->SfxGetSound(this, &flyLoop);
-		m_unk0x5ac[1]->SetVol(1.0f, 1.0f);
-		m_unk0x5ac[1]->SetPitch(1.0f);
-		m_unk0x5ac[1]->SetFlags(0x5c0);
-		m_unk0x5ac[1]->StopSound();
+		m_sounds[1] = sound->SfxGetSound(this, &flyLoop);
+		m_sounds[1]->SetVol(1.0f, 1.0f);
+		m_sounds[1]->SetPitch(1.0f);
+		m_sounds[1]->SetFlags(0x5c0);
+		m_sounds[1]->StopSound();
 
-		m_unk0x5ac[2] = sound->SfxGetSound(this, &explode);
-		m_unk0x5ac[2]->SetVol(1.0f, 1.0f);
-		m_unk0x5ac[2]->SetPitch(1.0f);
-		m_unk0x5ac[2]->SetFlags(0x1c0);
-		m_unk0x5ac[2]->StopSound();
+		m_sounds[2] = sound->SfxGetSound(this, &explode);
+		m_sounds[2]->SetVol(1.0f, 1.0f);
+		m_sounds[2]->SetPitch(1.0f);
+		m_sounds[2]->SetFlags(0x1c0);
+		m_sounds[2]->StopSound();
 
-		m_unk0x5ac[3] = sound->SfxGetSound(this, &drill);
-		m_unk0x5ac[3]->SetVol(1.0f, 1.0f);
-		m_unk0x5ac[3]->SetPitch(1.0f);
-		m_unk0x5ac[3]->SetFlags(0x5c0);
-		m_unk0x5ac[3]->StopSound();
+		m_sounds[3] = sound->SfxGetSound(this, &drill);
+		m_sounds[3]->SetVol(1.0f, 1.0f);
+		m_sounds[3]->SetPitch(1.0f);
+		m_sounds[3]->SetFlags(0x5c0);
+		m_sounds[3]->StopSound();
 
-		m_unk0x1f4 = new cGeneralMobile(12, &MyInitDrillTipGM);
-		m_unk0x1f4->GetControl().SetNoAutoDelete(1);
+		m_drill = new cGeneralMobile(12, &MyInitDrillTipGM);
+		m_drill->GetControl().SetNoAutoDelete(1);
 
-		m_unk0x1f8 = new cSpinner((sObjectDesc*) &MyInitSpinnerCO);
-		m_unk0x1f8->GetControl().SetNoAutoDelete(1);
+		m_spinner = new cSpinner(&MyInitSpinnerCO);
+		m_spinner->GetControl().SetNoAutoDelete(1);
 
-		if (m_unk0x218[0] == -1) {
-			m_unk0x218[0] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_01.tga", 0, -1, 1, 1);
-			m_unk0x218[1] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_02.tga", 0, -1, 1, 1);
-			m_unk0x218[2] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_03.tga", 0, -1, 1, 1);
-			m_unk0x218[3] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_04.tga", 0, -1, 1, 1);
+		if (m_trailTextures[0] == -1) {
+			m_trailTextures[0] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_01.tga", 0, -1, 1, 1);
+			m_trailTextures[1] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_02.tga", 0, -1, 1, 1);
+			m_trailTextures[2] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_03.tga", 0, -1, 1, 1);
+			m_trailTextures[3] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_04.tga", 0, -1, 1, 1);
 		}
 
-		m_unk0x208 = new cCorkscrewSensor;
-		m_unk0x208->GetControl().SetNoAutoDelete(1);
+		m_sensor = new cCorkscrewSensor;
+		m_sensor->GetControl().SetNoAutoDelete(1);
 	}
 
 	cWeapon::InitialiseObject();
-	m_unk0x208->InitialiseObject();
+	m_sensor->InitialiseObject();
 
 	GetControl().SetRenderSleep(1);
 
@@ -149,15 +151,15 @@ void cWeaponCorkScrew::InitialiseObject()
 
 	GetControl().SetPhysicsSleep(1);
 
-	cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
-	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x208->GetCollisionObject());
+	cCollisionSystem::DisableCollisions(GetCollisionObject());
+	cCollisionSystem::DisableCollisions(m_sensor->GetCollisionObject());
 	cObjectControl& flags = GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags.SetAIData(4);
-	m_unk0x1f4->InitialiseObject();
-	m_unk0x1f8->InitialiseObject();
+	m_drill->InitialiseObject();
+	m_spinner->InitialiseObject();
 
 	{
-		cObjectControl& flags = m_unk0x1f4->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+		cObjectControl& flags = m_drill->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		if (flags.GetRenderSleep() != 1) {
 			flags.RenderSleep = 1;
 
@@ -167,19 +169,19 @@ void cWeaponCorkScrew::InitialiseObject()
 		}
 	}
 	{
-		cObjectControl& flags = m_unk0x1f4->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+		cObjectControl& flags = m_drill->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.SetUpdateSleep(1);
 	}
 	{
-		cObjectControl& flags = m_unk0x1f4->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+		cObjectControl& flags = m_drill->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.SetPhysicsSleep(1);
 	}
 	{
-		cObjectControl& flags = m_unk0x208->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+		cObjectControl& flags = m_sensor->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.SetPhysicsSleep(1);
 	}
 	{
-		cObjectControl& flags = m_unk0x208->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+		cObjectControl& flags = m_sensor->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.SetUpdateSleep(1);
 	}
 
@@ -187,42 +189,42 @@ void cWeaponCorkScrew::InitialiseObject()
 	up.m_x = 0.0f;
 	up.m_y = 1.0f;
 	up.m_z = 0.0f;
-	m_unk0x1dc = up;
-	m_unk0x204 = -1;
+	m_trailDir = up;
+	m_skidmark = -1;
 	InitEngineEffect();
 }
 
 // FUNCTION: LEGORACERS2 0x4845b0
 void cWeaponCorkScrew::ShutDownObject()
 {
-	cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
-	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x208->GetCollisionObject());
-	m_unk0x1f8->ShutDownObject();
-	m_unk0x1f4->ShutDownObject();
-	m_unk0x208->ShutDownObject();
+	cCollisionSystem::DisableCollisions(GetCollisionObject());
+	cCollisionSystem::DisableCollisions(m_sensor->GetCollisionObject());
+	m_spinner->ShutDownObject();
+	m_drill->ShutDownObject();
+	m_sensor->ShutDownObject();
 	cWeapon::ShutDownObject();
-	gpRenderer->UnloadTexture(m_unk0x218[3], 1);
-	gpRenderer->UnloadTexture(m_unk0x218[2], 1);
-	gpRenderer->UnloadTexture(m_unk0x218[1], 1);
-	gpRenderer->UnloadTexture(m_unk0x218[0], 1);
+	gpRenderer->UnloadTexture(m_trailTextures[3], 1);
+	gpRenderer->UnloadTexture(m_trailTextures[2], 1);
+	gpRenderer->UnloadTexture(m_trailTextures[1], 1);
+	gpRenderer->UnloadTexture(m_trailTextures[0], 1);
 
-	if (m_unk0x208) {
-		delete m_unk0x208;
+	if (m_sensor) {
+		delete m_sensor;
 	}
 
-	if (m_unk0x1f8) {
-		delete m_unk0x1f8;
+	if (m_spinner) {
+		delete m_spinner;
 	}
 
-	if (m_unk0x1f4) {
-		delete m_unk0x1f4;
+	if (m_drill) {
+		delete m_drill;
 	}
 
 	cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-	sound->SfxRemoveSound(m_unk0x5ac[3]);
-	sound->SfxRemoveSound(m_unk0x5ac[2]);
-	sound->SfxRemoveSound(m_unk0x5ac[1]);
-	sound->SfxRemoveSound(m_unk0x5ac[0]);
+	sound->SfxRemoveSound(m_sounds[3]);
+	sound->SfxRemoveSound(m_sounds[2]);
+	sound->SfxRemoveSound(m_sounds[1]);
+	sound->SfxRemoveSound(m_sounds[0]);
 }
 
 // FUNCTION: LEGORACERS2 0x4846c0
@@ -230,77 +232,77 @@ void cWeaponCorkScrew::ActivateWeapon(cLegoRacer* p_owner)
 {
 	cWeapon::ActivateWeapon(p_owner);
 	cMobilePhysics::m_physicsGroup = m_unk0x190->m_unk0x60;
-	cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
-	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x1f4->GetCollisionObject());
-	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x208->GetCollisionObject());
+	cCollisionSystem::DisableCollisions(GetCollisionObject());
+	cCollisionSystem::DisableCollisions(m_drill->GetCollisionObject());
+	cCollisionSystem::DisableCollisions(m_sensor->GetCollisionObject());
 	cBGRA colour;
 	colour.m_blue = 0xff;
 	colour.m_green = 0xff;
 	colour.m_red = 0x80;
 	colour.m_alpha = 0x80;
-	m_unk0x1fc = colour;
+	m_ringColour1 = colour;
 	colour.m_blue = 0xff;
 	colour.m_green = 0xff;
 	colour.m_red = 0x10;
 	colour.m_alpha = 0x80;
-	m_unk0x200 = colour;
-	m_unk0x1a0 = 0;
+	m_ringColour2 = colour;
+	m_corkState = tCorkScrewStateIdle;
 }
 
 // FUNCTION: LEGORACERS2 0x484750
 void cWeaponCorkScrew::UseWeapon()
 {
 	m_state = tWeaponStateReleased;
-	m_unk0x19c = 0.0f;
-	m_unk0x1e8 = 50.0f;
-	m_unk0x1a0 = 1;
+	m_flightTime = 0.0f;
+	m_speed = 50.0f;
+	m_corkState = tCorkScrewStateLaunch;
 
 	GetControl().SetRenderSleep(0);
 	GetControl().SetPhysicsSleep(0);
-	m_unk0x1f4->GetControl().SetRenderSleep(0);
-	m_unk0x1f4->GetControl().SetPhysicsSleep(0);
-	m_unk0x208->GetControl().SetPhysicsSleep(0);
-	m_unk0x208->GetControl().SetUpdateSleep(0);
+	m_drill->GetControl().SetRenderSleep(0);
+	m_drill->GetControl().SetPhysicsSleep(0);
+	m_sensor->GetControl().SetPhysicsSleep(0);
+	m_sensor->GetControl().SetUpdateSleep(0);
 
-	m_unk0x1d0.m_z = 0.0f;
-	m_unk0x1d0.m_x = 0.0f;
-	m_unk0x1d0.m_y = 2.0f;
+	m_kartOffset.m_z = 0.0f;
+	m_kartOffset.m_x = 0.0f;
+	m_kartOffset.m_y = 2.0f;
 
 	Matrix mat;
 	mat = *m_unk0x190->GetOrientation();
 	// rt7, REAL BUG: the original reads columns 1 and 2 (mat + 4 / + 0x10 / + 0x1c and + 8 / + 0x14 / + 0x20);
 	// we read columns 0 and 1 (the demo's first divergence on Mars, frame 6544)
-	m_unk0x1ac.Set(mat.m_m[0][1], mat.m_m[1][1], mat.m_m[2][1]);
-	m_unk0x1c4.Set(mat.m_m[0][2], mat.m_m[1][2], mat.m_m[2][2]);
-	m_unk0x1c4 *= 1500.0f;
+	m_heading.Set(mat.m_m[0][1], mat.m_m[1][1], mat.m_m[2][1]);
+	m_thrust.Set(mat.m_m[0][2], mat.m_m[1][2], mat.m_m[2][2]);
+	m_thrust *= 1500.0f;
 
 	// The kart's velocity, scaled, becomes ours.
-	Vector* kartVel = &((cGeneralMobile*) m_unk0x190->GetCurrentMobile())->GetVel();
+	Vector* kartVel = &m_unk0x190->GetCurrentMobile()->GetVel();
 	*kartVel *= m_mass;
 	FUN_inline_MobileBody()->m_p = *kartVel;
 
 	cCollisionSystem::EnableCollisions(GetCollisionObject());
-	cCollisionSystem::EnableCollisions(m_unk0x208->GetCollisionObject());
+	cCollisionSystem::EnableCollisions(m_sensor->GetCollisionObject());
 	m_unk0x1f0 = 0;
-	m_unk0x1b8 = m_unk0x1ac;
-	m_unk0x5ac[0]->StartSound();
-	m_unk0x5ac[1]->StartSound();
-	m_unk0x5ac[1]->SetVol(0.0f, 0.0f);
-	m_unk0x228 = 0;
-	m_unk0x1a8 = 0;
+	m_wantedHeading = m_heading;
+	m_sounds[0]->StartSound();
+	m_sounds[1]->StartSound();
+	m_sounds[1]->SetVol(0.0f, 0.0f);
+	m_trailFrame = 0;
+	m_fireReleased = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x484960
 void cWeaponCorkScrew::DeactivateWeapon()
 {
-	cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
-	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x208->GetCollisionObject());
+	cCollisionSystem::DisableCollisions(GetCollisionObject());
+	cCollisionSystem::DisableCollisions(m_sensor->GetCollisionObject());
 
 	GetControl().SetRenderSleep(1);
 
 	GetControl().SetPhysicsSleep(1);
 
-	cObjectControl* drillFlags = &m_unk0x1f4->GetControl();
+	cObjectControl* drillFlags = &m_drill->GetControl();
 	if (drillFlags->GetRenderSleep() != 1) {
 		drillFlags->RenderSleep = 1;
 
@@ -309,10 +311,10 @@ void cWeaponCorkScrew::DeactivateWeapon()
 		}
 	}
 
-	drillFlags = &m_unk0x1f4->GetControl();
+	drillFlags = &m_drill->GetControl();
 	drillFlags->SetPhysicsSleep(1);
 
-	cObjectControl* sensorFlags = &m_unk0x208->GetControl();
+	cObjectControl* sensorFlags = &m_sensor->GetControl();
 	if (sensorFlags->GetRenderSleep() != 1) {
 		sensorFlags->RenderSleep = 1;
 
@@ -321,13 +323,13 @@ void cWeaponCorkScrew::DeactivateWeapon()
 		}
 	}
 
-	sensorFlags = &m_unk0x208->GetControl();
+	sensorFlags = &m_sensor->GetControl();
 	sensorFlags->SetPhysicsSleep(1);
 
 	cWeapon::DeactivateWeapon();
-	m_unk0x5ac[1]->StopSound();
-	m_unk0x5ac[3]->StopSound();
-	m_unk0x1a0 = 0;
+	m_sounds[1]->StopSound();
+	m_sounds[3]->StopSound();
+	m_corkState = tCorkScrewStateIdle;
 }
 
 // FUNCTION: LEGORACERS2 0x484a60
@@ -339,7 +341,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 
 	m_unk0x190->GetControlData(0);
 
-	if (m_unk0x190->m_unk0x68 != 1) {
+	if (m_unk0x190->m_unk0x68 != tRacerControlHuman) {
 		device = 0;
 	} else {
 		cController* record = gpControlInterface->GetController(m_unk0x190, 0, 0, 1);
@@ -355,28 +357,28 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		}
 	}
 
-	m_unk0x19c = p_time + m_unk0x19c;
-	if (m_unk0x19c <= 0.5f) {
-		float t = m_unk0x19c + 0.5f;
-		m_unk0x5ac[1]->SetVol(t, t);
-		m_unk0x5ac[1]->SetPitch(1.5f - m_unk0x19c);
+	m_flightTime = p_time + m_flightTime;
+	if (m_flightTime <= 0.5f) {
+		float t = m_flightTime + 0.5f;
+		m_sounds[1]->SetVol(t, t);
+		m_sounds[1]->SetPitch(1.5f - m_flightTime);
 	} else {
-		m_unk0x5ac[1]->SetVol(1.0f, 1.0f);
-		m_unk0x5ac[1]->SetPitch(1.0f);
+		m_sounds[1]->SetVol(1.0f, 1.0f);
+		m_sounds[1]->SetPitch(1.0f);
 	}
 
-	switch (m_unk0x1a0) {
-	case 1:
+	switch (m_corkState) {
+	case tCorkScrewStateLaunch:
 		this->SetRot(*m_unk0x190->GetOrientation());
-		m_unk0x1a0 = 2;
+		m_corkState = tCorkScrewStateRise;
 		if (device) {
 			device->ApplyJolt(1.0f);
 		}
-		m_unk0x208->m_physicsGroup = m_unk0x190->m_unk0x60;
+		m_sensor->m_physicsGroup = m_unk0x190->m_unk0x60;
 		// fall through
-	case 2: {
+	case tCorkScrewStateRise: {
 		Vector* pos = &m_pos;
-		*pos = m_unk0x1d0;
+		*pos = m_kartOffset;
 
 		ownerMat = *m_unk0x190->GetOrientation();
 		*pos *= ownerMat;
@@ -385,10 +387,10 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		pos->m_x = pos->m_x + ownerPos->m_x;
 		pos->m_y = ownerPos->m_y + pos->m_y;
 		pos->m_z = ownerPos->m_z + pos->m_z;
-		m_unk0x1d0.m_y = m_unk0x1d0.m_y + 0.1f;
+		m_kartOffset.m_y = m_kartOffset.m_y + 0.1f;
 
 		result = 1;
-		if (m_unk0x19c < 0.5f) {
+		if (m_flightTime < 0.5f) {
 			break;
 		}
 
@@ -396,30 +398,30 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 			device->ApplyJolt(0.5f);
 		}
 
-		m_p.m_x = p_time * m_unk0x1c4.m_x + m_p.m_x;
-		m_p.m_y = p_time * m_unk0x1c4.m_y + m_p.m_y;
-		m_p.m_z = p_time * m_unk0x1c4.m_z + m_p.m_z;
+		m_p.m_x = p_time * m_thrust.m_x + m_p.m_x;
+		m_p.m_y = p_time * m_thrust.m_y + m_p.m_y;
+		m_p.m_z = p_time * m_thrust.m_z + m_p.m_z;
 		Vector* vel = &m_vel;
 		FUN_inline_CorkScale(vel, &m_p, m_invMass);
-		m_unk0x1a0 = 3;
-		m_unk0x20c = m_vel;
-		m_unk0x1a4 = 0;
+		m_corkState = tCorkScrewStateFly;
+		m_wantedVel = m_vel;
+		m_hit = 0;
 
 		Vector probe = m_pos;
 		probe.m_x = p_time * vel->m_x + probe.m_x;
 		probe.m_y = p_time * vel->m_y + probe.m_y;
 		probe.m_z = p_time * vel->m_z + probe.m_z;
-		m_unk0x208->SetSensorPosition(probe, m_unk0x1ac, *vel);
+		m_sensor->SetSensorPosition(probe, m_heading, *vel);
 	}
 		// fall through
-	case 3: {
-		unsigned char* flags = (unsigned char*) m_unk0x190->GetControlData(0);
-		unsigned int keys = flags[1] | (flags[0] << 8);
+	case tCorkScrewStateFly: {
+		sAIInput* input = m_unk0x190->GetControlData(0);
+		unsigned int keys = input->m_flags | (input->m_unk0x00 << 8);
 
-		m_unk0x1ac.m_x = (m_unk0x1b8.m_x - m_unk0x1ac.m_x) * p_time * 10.0f + m_unk0x1ac.m_x;
-		m_unk0x1ac.m_y = (m_unk0x1b8.m_y - m_unk0x1ac.m_y) * p_time * 10.0f + m_unk0x1ac.m_y;
-		m_unk0x1ac.m_z = (m_unk0x1b8.m_z - m_unk0x1ac.m_z) * p_time * 10.0f + m_unk0x1ac.m_z;
-		Vector* dir = &m_unk0x1ac;
+		m_heading.m_x = (m_wantedHeading.m_x - m_heading.m_x) * p_time * 10.0f + m_heading.m_x;
+		m_heading.m_y = (m_wantedHeading.m_y - m_heading.m_y) * p_time * 10.0f + m_heading.m_y;
+		m_heading.m_z = (m_wantedHeading.m_z - m_heading.m_z) * p_time * 10.0f + m_heading.m_z;
+		Vector* dir = &m_heading;
 		dir->Normalise();
 
 		// Steer: take the heading in the body's frame without its sideways part, and rebuild the
@@ -446,7 +448,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		this->SetRot(rot);
 
 		if (keys & 8) {
-			if (m_unk0x19c > 0.6 && m_unk0x1a8 == 0) {
+			if (m_flightTime > 0.6 && m_fireReleased == 0) {
 				Quaternion saved = *this->GetRot();
 
 				Vector back;
@@ -463,27 +465,27 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 				m_unk0x190->SetOrientation(saved, 0);
 			}
 		} else {
-			m_unk0x1a8 = 1;
-			if (m_unk0x190->m_unk0xdc == 1) {
-				((sWeaponKartExtra*) ((cLegoNormalRacer*) m_unk0x190)->m_unk0x1f8)->m_unk0x22c = 0.5f;
+			m_fireReleased = 1;
+			if (m_unk0x190->m_unk0xdc == tRacerModeDriving) {
+				((cLegoNormalRacer*) m_unk0x190)->m_unk0x1f8->m_unk0x22c = 0.5f;
 			}
 		}
 
-		if (m_unk0x19c > 5.0f || m_unk0x1a4) {
+		if (m_flightTime > 5.0f || m_hit) {
 			StopFurrow();
 			DeactivateWeapon();
-			((cExplosionManager*) gTheGameManager.m_pEffectsManager->m_pExplosionManager)->InitiateBlastRing(m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_unk0x1fc, m_unk0x200, 0);
-			((cCorkSpawnerView*) gTheGameManager.m_pEffectsManager->m_pExplosionManager)->InitiateFireball(&m_pos, 1.0f);
+			gTheGameManager.m_pEffectsManager->m_pExplosionManager->InitiateBlastRing(m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_ringColour1, m_ringColour2, 0);
+			gTheGameManager.m_pEffectsManager->m_pExplosionManager->InitiateFireball(m_pos, 1.0f);
 
-			if (m_unk0x1a4 && gpRenderer->m_detailLevel >= 4) {
-				((cCorkSpawnerView*) gTheGameManager.m_pEffectsManager->m_pExplosionManager)->Initiate(&Vector(m_pos.m_x, m_pos.m_y + 1.0f, m_pos.m_z), 1.0f, 0x10);
+			if (m_hit && gpRenderer->m_detailLevel >= 4) {
+				gTheGameManager.m_pEffectsManager->m_pExplosionManager->Initiate(Vector(m_pos.m_x, m_pos.m_y + 1.0f, m_pos.m_z), 1.0f, 0x10);
 			}
 
-			m_unk0x5ac[2]->StartSound();
+			m_sounds[2]->StartSound();
 		}
 
-		float capped = m_unk0x19c < 4.0f ? m_unk0x19c : 4.0f;
-		m_unk0x1e8 = 50.0f - capped * 2.5f;
+		float capped = m_flightTime < 4.0f ? m_flightTime : 4.0f;
+		m_speed = 50.0f - capped * 2.5f;
 		UpdateEngineEffect();
 		result = 1;
 	}
@@ -495,13 +497,13 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x485110
 void cWeaponCorkScrew::Render()
 {
-	sCorkQuad* quad = m_unk0x22c;
+	sCorkQuad* quad = m_trailQuads;
 	cObject::Render();
 
-	if (m_unk0x1a0 == 3) {
+	if (m_corkState == tCorkScrewStateFly) {
 
 		for (int i = 8; i != 0; i--) {
-			int key = gpRenderer->GetZOrder(&quad->m_verts[0].m_unk0x00);
+			int key = gpRenderer->GetZOrder(&quad->m_verts[0].m_pos);
 			gpRenderer->m_caches[0]->Add(tPolygon, 0, quad, key);
 			quad++;
 		}
@@ -512,38 +514,37 @@ void cWeaponCorkScrew::Render()
 void cWeaponCorkScrew::AddFurrow(Vector* p_pos, int p_flag)
 {
 	Vector pos = *p_pos;
-	cCorkTrailView* trails = (cCorkTrailView*) gTheGameManager.m_pEffectsManager->m_pCorkFurrow;
+	cEffectSkidmarks* trails = gTheGameManager.m_pEffectsManager->m_pCorkFurrow;
 
-	if (m_unk0x204 == -1) {
-		m_unk0x204 = trails->StartSkidmark(1.5f, &pos, &m_unk0x1dc, (unsigned int*) &cBGRA(0x10, 0x10, 0x10, 0x20));
+	if (m_skidmark == -1) {
+		m_skidmark = trails->StartSkidmark(1.5f, pos, m_trailDir, cBGRA(0x10, 0x10, 0x10, 0x20));
 	}
 	else {
 		// one ternary of two colour temporaries: orig dark in the dead p_pos slot, grey in the p_flag slot (F8)
-		trails->AddSkidmark(m_unk0x204, &pos, &m_unk0x1dc, p_flag ? (unsigned int*) &cBGRA(0x10, 0x10, 0x10, 0x20) : (unsigned int*) &cBGRA(0x80, 0x80, 0x80, 0xff));
+		trails->AddSkidmark(m_skidmark, pos, m_trailDir, p_flag ? cBGRA(0x10, 0x10, 0x10, 0x20) : cBGRA(0x80, 0x80, 0x80, 0xff));
 	}
-	m_unk0x5ac[3]->StartSound();
+	m_sounds[3]->StartSound();
 }
 
 // FUNCTION: LEGORACERS2 0x485240
 void cWeaponCorkScrew::StopFurrow()
 {
-	if (m_unk0x204 != -1) {
-		((cCorkTrailView*) gTheGameManager.m_pEffectsManager->m_pCorkFurrow)->CloseSkidmark(&m_unk0x204);
-		m_unk0x5ac[3]->StopSound();
+	if (m_skidmark != -1) {
+		gTheGameManager.m_pEffectsManager->m_pCorkFurrow->CloseSkidmark(m_skidmark);
+		m_sounds[3]->StopSound();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x485270
 void cWeaponCorkScrew::InitEngineEffect()
 {
-	int texture = m_unk0x218[0];
+	int texture = m_trailTextures[0];
 	cBGRA col;
 	col.m_blue = 0xff;
 	col.m_green = 0xff;
 	col.m_red = 0xff;
 	col.m_alpha = 0xff;
-	unsigned int white = *(unsigned int*) &col;
-	sCorkQuad* quad = m_unk0x22c;
+	sCorkQuad* quad = m_trailQuads;
 
 	for (int i = 8; i != 0; i--) {
 		quad->m_unk0x04 = 2;
@@ -556,10 +557,10 @@ void cWeaponCorkScrew::InitEngineEffect()
 		quad->m_verts[1].m_v = 1.0f;
 		quad->m_verts[2].m_v = 0.0f;
 		quad->m_verts[3].m_v = 0.0f;
-		quad->m_verts[0].m_colour = white;
-		quad->m_verts[1].m_colour = white;
-		quad->m_verts[2].m_colour = white;
-		quad->m_verts[3].m_colour = white;
+		quad->m_verts[0].m_colour = col;
+		quad->m_verts[1].m_colour = col;
+		quad->m_verts[2].m_colour = col;
+		quad->m_verts[3].m_colour = col;
 		quad++;
 	}
 }
@@ -576,12 +577,12 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 	float half = 0.75f;
 	float depth = s_533728;
 	float step = (float) ((random & 0x1f) + 0x10) * 0.00390625f;
-	sCorkQuad* quad = m_unk0x22c;
+	sCorkQuad* quad = m_trailQuads;
 
 	for (int i = 8; i != 0; i--) {
 		Vector corner;
 
-		quad->m_texture = m_unk0x218[m_unk0x228 >> 1];
+		quad->m_texture = m_trailTextures[m_trailFrame >> 1];
 
 		corner.m_x = -half;
 		corner.m_y = half;
@@ -590,7 +591,7 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 		corner.m_x = corner.m_x + m_pos.m_x;
 		corner.m_y = corner.m_y + m_pos.m_y;
 		corner.m_z = corner.m_z + m_pos.m_z;
-		quad->m_verts[0].m_unk0x00 = corner;
+		quad->m_verts[0].m_pos = corner;
 
 		corner.m_x = half;
 		corner.m_y = half;
@@ -599,7 +600,7 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 		corner.m_x = corner.m_x + m_pos.m_x;
 		corner.m_y = corner.m_y + m_pos.m_y;
 		corner.m_z = corner.m_z + m_pos.m_z;
-		quad->m_verts[1].m_unk0x00 = corner;
+		quad->m_verts[1].m_pos = corner;
 
 		corner.m_x = -half;
 		corner.m_y = -half;
@@ -608,7 +609,7 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 		corner.m_x = corner.m_x + m_pos.m_x;
 		corner.m_y = corner.m_y + m_pos.m_y;
 		corner.m_z = corner.m_z + m_pos.m_z;
-		quad->m_verts[2].m_unk0x00 = corner;
+		quad->m_verts[2].m_pos = corner;
 
 		corner.m_x = half;
 		corner.m_y = -half;
@@ -617,16 +618,16 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 		corner.m_x = corner.m_x + m_pos.m_x;
 		corner.m_y = corner.m_y + m_pos.m_y;
 		corner.m_z = corner.m_z + m_pos.m_z;
-		quad->m_verts[3].m_unk0x00 = corner;
+		quad->m_verts[3].m_pos = corner;
 
 		depth = depth - step;
 		half = half - 0.09f;
 		quad++;
 	}
 
-	m_unk0x228++;
-	if (m_unk0x228 == 8) {
-		m_unk0x228 = 0;
+	m_trailFrame++;
+	if (m_trailFrame == 8) {
+		m_trailFrame = 0;
 	}
 }
 
@@ -635,34 +636,34 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 // FUNCTION: LEGORACERS2 0x485520
 int cWeaponCorkScrew::PreparePhysics()
 {
-	if (m_unk0x1a0 == 3) {
+	if (m_corkState == tCorkScrewStateFly) {
 		m_t = Vector(0.0f, 0.0f, 0.0f);
 		m_w = Vector(0.0f, 0.0f, 0.0f);
 		m_l = Vector(0.0f, 0.0f, 0.0f);
 		m_f = Vector(0.0f, 0.0f, 0.0f);
 
 		sContact hit;
-		if (m_unk0x208->GetSensorInfo(&hit)) {
-			m_unk0x1b8 = hit.m_unk0x0c;
+		if (m_sensor->GetSensorInfo(&hit)) {
+			m_wantedHeading = hit.m_unk0x0c;
 			float back = hit.m_unk0x24 - 1.2f;
 
-			Vector target = *m_unk0x208->GetPos();
-			target.AddScaled(m_unk0x208->m_unk0x194, -back);
+			Vector target = *m_sensor->GetPos();
+			target.AddScaled(m_sensor->m_unk0x194, -back);
 			target -= m_pos;
 			target.Normalise();
 
-			m_unk0x20c.SetScaled(target, m_unk0x1e8);
+			m_wantedVel.SetScaled(target, m_speed);
 
-			Vector trail = *m_unk0x208->GetPos();
-			trail.AddScaled(m_unk0x208->m_unk0x194, -hit.m_unk0x24);
-			m_unk0x1dc = m_unk0x1b8;
+			Vector trail = *m_sensor->GetPos();
+			trail.AddScaled(m_sensor->m_unk0x194, -hit.m_unk0x24);
+			m_trailDir = m_wantedHeading;
 			AddFurrow(&trail, 0);
 			return 0;
 		}
 
 		StopFurrow();
-		m_unk0x1a4 = 1;
-		m_unk0x20c = m_vel;
+		m_hit = 1;
+		m_wantedVel = m_vel;
 	}
 
 	return 0;
@@ -671,7 +672,7 @@ int cWeaponCorkScrew::PreparePhysics()
 // FUNCTION: LEGORACERS2 0x4857b0
 int cWeaponCorkScrew::UpdatePhysics()
 {
-	if (m_unk0x1a0 == 3) {
+	if (m_corkState == tCorkScrewStateFly) {
 		float jitter;
 		cRandom* random = cRandom::GetRandomWrapper();
 		if (random->m_unk0x48 == 0) {
@@ -680,7 +681,7 @@ int cWeaponCorkScrew::UpdatePhysics()
 			jitter = (random->m_float0.FUN_inline_Next() - 1.0f) * 0.5f;
 		}
 
-		Vector diff = m_unk0x20c;
+		Vector diff = m_wantedVel;
 		diff -= m_vel;
 		float step = cMobilePhysics::DeltaTime;
 		m_vel.AddScaled(diff, step * 10.0f);
@@ -693,7 +694,7 @@ int cWeaponCorkScrew::UpdatePhysics()
 
 		Vector ahead = m_pos;
 		ahead.AddScaled(m_vel, cMobilePhysics::DeltaTime);
-		m_unk0x208->SetSensorPosition(ahead, m_unk0x1ac, m_vel);
+		m_sensor->SetSensorPosition(ahead, m_heading, m_vel);
 		return 1;
 	}
 
@@ -703,7 +704,7 @@ int cWeaponCorkScrew::UpdatePhysics()
 // FUNCTION: LEGORACERS2 0x485980
 void cWeaponCorkScrew::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys)
 {
-	m_unk0x1a4 = 1;
+	m_hit = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x485990
@@ -718,7 +719,7 @@ int cWeaponCorkScrew::PreventCollisionImpulse(sContact* p_contact)
 
 	if (other->m_pPhysicsObject->IsMobile(0)) {
 		// char local + if/return (as 0x410d70): the if folds to `and 1` after the char's movsx is fixed
-		int flags = *(int*) &other->m_pPhysicsObject->m_unk0x0c;
+		int flags = other->m_pPhysicsObject->m_unk0x0c;
 		char notFlags = ~flags;
 		if (notFlags & 1) {
 			return 1;
