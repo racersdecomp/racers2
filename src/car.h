@@ -9,7 +9,8 @@
 // helpers. The class is a cGeneralMobileFadable (cGeneralMobile subclass); the +0x58 body vtable is 0x536680,
 // whose slot 19 is cCar::VTable0x4c (0x4c80d0, zeroes four vectors of the body).
 
-// Description of a cCar: sInitGeneralMobile plus five floats at 0xf0.
+// Description of a cCar (PS2 sInitCar: cCar::cCar(sInitCar*); no PS2 layout): sInitGeneralMobile plus five floats at 0xf0.
+// Base, not member: the PS2 cCar ctor passes the pointer unchanged to cGeneralMobile(eObjType, sInitGeneralMobile*).
 // sInitGeneralMobile 0xf0-0xfc read as floats by cCar.
 struct sCarDescFloats {
 	float m_unk0xf0; // 0xf0
@@ -18,7 +19,7 @@ struct sCarDescFloats {
 	float m_unk0xfc; // 0xfc
 };
 
-struct sCarDesc : public sInitGeneralMobile {
+struct sInitCar : public sInitGeneralMobile {
 	sCarDescFloats m_unk0xf0; // 0xf0
 	float m_unk0x100; // 0x100
 	sCarDescFloats* FUN_inline_Floats() { return &m_unk0xf0; }
@@ -33,7 +34,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int CanBePutToSleep() { return 0; }
 	virtual void ZeroKineticEnergy(); // cMobilePhysics slot 0x4c: zero the body (0x4c80d0)
-	cCar(sCarDesc* p_desc); // 0x4c7c60, out of line
+	cCar(sInitCar* p_desc); // 0x4c7c60, out of line
 
 	void InitialiseObject();
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED

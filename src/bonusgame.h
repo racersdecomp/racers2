@@ -166,13 +166,6 @@ public:
 	void StatePostRaceMenu(float); // PS2 (no PC body; return type assumed)
 };
 
-// Slot 0x68 (0x4984f0, in the unit of cMarsBonusGame) is shared by several bonus games. The original
-// source probably had a common class for it; the name is a guess.
-class cBonusCollectGame : public cBonusGameManager {
-public:
-	virtual void ProcessPickup(void* p_pickup);
-};
-
 int GetNumberOfRacers(int p_index);
 
 inline cLegoFontManager* FUN_inline_FontHolder() { return gTheGameManager.m_pFontManager; }

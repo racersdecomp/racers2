@@ -1,10 +1,12 @@
 #include "speedconv.h"
 #include "bonusxalax.h"
+#include "bonuspickup.h"
 
 #include "maths.h"
+#include "soundmanager.h"
 
 // Unit 0x4982a0-0x498400. 0x4982a0/0x4982b0 are the maths.h initialiser. Slot 0x68 (0x4984f0) is
-// shared with the other bonus games and is defined in bonusmars.cpp.
+// ICF-folded with the other bonus games' copies (the survivor is bonusmars.cpp's).
 
 // FUNCTION: LEGORACERS2 0x4982c0
 cCarCrazeBonusGame::cCarCrazeBonusGame()
@@ -66,4 +68,17 @@ void cCarCrazeBonusGame::LoadTextures()
 
 	m_pickupIconOn = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\power crystals full.tga", 0, -1, 1, 1);
 	m_pickupIconOff = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\power crystals grey.tga", 0, -1, 1, 1);
+}
+
+// PS2 has one copy per bonus game (identical bodies in each game's file); the PC link folded them (ICF) into 0x4984f0.
+// FUNCTION: LEGORACERS2 0x4984f0 FOLDED
+void cCarCrazeBonusGame::ProcessPickup(void* p_pickup)
+{
+	if (m_numCarriedItems < m_maxCarriedItems && ((cBonusPickup*) p_pickup)->m_unk0x180 == 1) {
+		if (!((cBonusPickup*) p_pickup)->IgnoreRacerCollision()) {
+			m_numCarriedItems++;
+			((cBonusPickup*) p_pickup)->SetState(2, 0, 0);
+			m_pScoreSound->StartSound();
+		}
+	}
 }

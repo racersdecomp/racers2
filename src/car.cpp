@@ -49,7 +49,7 @@ struct sCarWheelDesc {
 // FUNCTION: LEGORACERS2 0x4c7800
 cObject* cRegisterCar::MakeGameObj(int p_unused, void* p_desc)
 {
-	sCarDesc* desc = (sCarDesc*) p_desc;
+	sInitCar* desc = (sInitCar*) p_desc;
 	cApplication::GetApp()->IsEditor();
 	cCar* car = new cCar(desc);
 	if (cApplication::GetApp()->IsEditor()) {
@@ -100,7 +100,7 @@ cObject* cRegisterCar::MakeGameObj(int p_unused, void* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4c7c60
-cCar::cCar(sCarDesc* p_desc)
+cCar::cCar(sInitCar* p_desc)
 	: cGeneralMobileFadable(9, p_desc)
 {
 }
@@ -121,7 +121,7 @@ void cCar::RequestKillMotion(float p_value)
 void cCar::InitialiseObject()
 {
 	cGeneralMobile::InitialiseObject();
-	sCarDesc* desc = (sCarDesc*) m_desc;
+	sInitCar* desc = (sInitCar*) m_desc;
 	m_unk0x198 = desc->FUN_inline_Floats()->m_unk0xf8;
 	m_unk0x19c = desc->FUN_inline_Floats()->m_unk0xfc;
 	m_unk0x1a0 = desc->FUN_inline_Floats()->m_unk0xf0;

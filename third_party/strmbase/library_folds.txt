@@ -59,6 +59,7 @@
 0x40b340 ?Initialise@cEffectScreenFades@@QAEXXZ FOLDED   # 3 members
 0x40ba10 ??_EcRaceManager@@UAEPAXI@Z FOLDED   # 2 members
 0x40ec90 ?GetDisplayMode@cApplication@@UAEPAUsDisplayMode@@XZ FOLDED   # 2 members
+0x40ed50 ?GetObjectSize@cDirectionalObj@@UAEHXZ FOLDED   # 2 members
 0x40f3a0 ??_EcStartLightsManager@@UAEPAXI@Z FOLDED   # 2 members
 0x410390 ??_EcStartOfRace@@UAEPAXI@Z FOLDED   # 2 members
 0x416b80 ?Initialise@cDial@@UAEXPAUcFont@@@Z FOLDED   # 11 members
@@ -142,6 +143,7 @@
 0x4982e0 ??_EcCarCrazeBonusGame@@UAEPAXI@Z FOLDED   # 2 members
 0x4983b0 ?LoadTextures@cCarCrazeBonusGame@@UAEXXZ FOLDED   # 2 members
 0x498440 ??_EcMarsBonusGame@@UAEPAXI@Z FOLDED   # 2 members
+0x4984f0 ?ProcessPickup@cAdventurersBonusGame@@UAEXPAX@Z FOLDED   # 3 members
 0x498610 ??_EcSandyBonusGame@@UAEPAXI@Z FOLDED   # 2 members
 0x4999e0 ??_EcMovieRenderer@@UAEPAXI@Z FOLDED   # 2 members
 0x49a640 ?CanFilmPosition@cCinematicNullCamera@@UAEHABVVector@@@Z FOLDED   # 4 members

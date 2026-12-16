@@ -16,9 +16,10 @@ class cPhysicsCollInfo;
 // Unit 0x440610 - 0x445bd0: cLegoCar (factory name "cLegoCar"), a cCar (car.h) with four wheel
 // objects and a sub-object; the static wheel model names; and the car shell manager.
 
-// Description of a cLegoCar (PS2 sInitLegoCar, D5 of initdesc_hierarchy_1215): sCarDesc plus the driver and an int.
+// Description of a cLegoCar (PS2 sInitLegoCar, D5 of initdesc_hierarchy_1215): sInitCar plus the driver and an int.
+// PS2 cLegoCar(sInitLegoCar*) passes the pointer unchanged to cCar(sInitCar*) -> sInitLegoCar starts with sInitCar.
 class cLegoRacer;
-struct sInitLegoCar : public sCarDesc {
+struct sInitLegoCar : public sInitCar {
 	cLegoRacer* m_unk0x104; // 0x104
 	int m_unk0x108;   // 0x108
 };

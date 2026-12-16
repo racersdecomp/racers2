@@ -25,7 +25,7 @@ legocar.cpp	enum	188-200	switch on the wheel index i (0..3), not a state (card i
 legocar.cpp	enum	395-450	switch on the wheel index i (0..3) for wheel positions / directions, not a state (card item 3)	op137
 legocar.cpp	enum	228-256	wheel model type (sCarBuilderEntry m_type 1..13) -> engine sound; type names unknown (no PS2 enum, no data names) (card item 3)	op137
 legocar.cpp	enum	m_unk0x1d0->m_type != 0xd	wheel model type 13 (no skid sound); same unnamed wheel type ids (card item 3)	op137
-legocar.cpp	desc	done	sInitLegoCar : sCarDesc (D5); sCarDesc -> sInitCar belongs to car.cpp	op137
+legocar.cpp	desc	done	sInitLegoCar : sInitCar (D5; sCarDesc renamed to PS2 sInitCar by op156)	op137
 splineskeleton.cpp	enum	^\s*case [23]:	ConvertInitDataToNewFormat switch on the init-data command (2/3 = old description layouts), not a state	son129
 splineskeleton.cpp	desc	done	sInitSplineSkeleton : sInitCObject (PS2 name; renamed op154) with the default ctor cScriptActor::Initialise builds; params float members	op154
 aisupervisor.cpp	raw	\* 0x80;|m_unk0x1c0 - 1;|m_unk0x04 - 1|m_unk0x0c [+-] 1|m_unk0x08 \+ 1|m_unk0x1ac - [02]\.	counter / index / float arithmetic on members, not an offset	op138
@@ -156,3 +156,4 @@ thrustermobile.cpp	desc	done	sThrusterMobileDesc : sInitGeneralMobile (init/desc
 splinelinker.cpp	desc	done	sSplineLinkerDesc (sObjectDesc + names view) -> PS2 sInitSplineLinker : sInitCObject with the two names; InitialiseObject reads them through m_desc downcast	op153
 eventkeywords.cpp	desc	n/a	no desc struct or factory object in file (card item 6)	son183
 slizerdisk.cpp	enum	*1	m_bounceCount == 0x32 is a bounce limit (50), not a state; other compares are -1 sentinels and loop indices	son184
+car.cpp	desc	done	sCarDesc -> PS2 sInitCar (cCar::cCar(sInitCar*)); sInitCarFloats view sCarDescFloats kept (no PS2 layout)	op156
