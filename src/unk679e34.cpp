@@ -106,10 +106,10 @@ int FUN_004b9890(cUnk0x4fa8f0** p_buffer)
 }
 
 // FUNCTION: LEGORACERS2 0x4b98b0
-cUnk0x4fa8f0* FUN_004b98b0(int p_source)
+cUnk0x4fa8f0* FUN_004b98b0(cTerrain2* p_terrain)
 {
 	InitCollisionSystem();
-	return pCollisionSystem->AddTerrainInternal((cTerrain2*) p_source);
+	return pCollisionSystem->AddTerrainInternal(p_terrain);
 }
 
 // FUNCTION: LEGORACERS2 0x4b98d0

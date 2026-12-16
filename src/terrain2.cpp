@@ -149,7 +149,7 @@ void cTerrain2::InitialiseObject()
 
 		cAtomPhysics* body;
 		if (load != 0) {
-			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
+			cUnk0x4fa8f0* shell = FUN_004b98b0(this);
 			body = cObject::m_pPhysicsObject;
 			m_unk0x4a80 = shell;
 			body->m_pCollObject = cCollisionSystem::Add((cCollisionShell*) shell, body);
@@ -264,7 +264,7 @@ void cTerrain2::InitialiseObject()
 			CreateMipEdges();
 			CreateMip4Accels(0);
 
-			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
+			cUnk0x4fa8f0* shell = FUN_004b98b0(this);
 			body = cObject::m_pPhysicsObject;
 			m_unk0x4a80 = shell;
 			body->m_pCollObject = cCollisionSystem::Add((cCollisionShell*) shell, body);

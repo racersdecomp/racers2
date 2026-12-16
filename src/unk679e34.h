@@ -34,7 +34,7 @@ public: // PS2-DECL block: PS2 method names; return types unknown (void placehol
 };
 
 int FUN_004b9890(cUnk0x4fa8f0** p_buffer);
-cUnk0x4fa8f0* FUN_004b98b0(int p_source);
+cUnk0x4fa8f0* FUN_004b98b0(cTerrain2* p_terrain); // PS2 cCollisionSystem::AddTerrain(cTerrain2*)
 // ChangeShell: ciCollisionSystem::ChangeShell (collision.h)
 
 #endif // UNK679E34_H
