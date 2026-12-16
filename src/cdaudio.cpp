@@ -290,10 +290,10 @@ void cPS2SoundInterface::FUN_004ef3b0(int p_track)
 		FUN_004ef560(m_unk0x249f8, m_unk0x249f8);
 	}
 	else {
-		m_unk0x249f4->FUN_004f1d10(file);
+		m_unk0x249f4->Reopen(file);
 	}
 
-	m_unk0x249f4->FUN_004f1860(0, -1);
+	m_unk0x249f4->Play(0, -1);
 	m_unk0x24868 = 1;
 }
 
@@ -301,7 +301,7 @@ void cPS2SoundInterface::FUN_004ef3b0(int p_track)
 void cPS2SoundInterface::FUN_004ef520()
 {
 	if (m_unk0x24870 && m_unk0x24868) {
-		m_unk0x249f4->FUN_004f19b0();
+		m_unk0x249f4->StopAndRewind();
 		m_unk0x24868 = 0;
 	}
 }
@@ -316,7 +316,7 @@ void cPS2SoundInterface::FUN_004ef560(float p_left, float p_right)
 {
 	m_unk0x249f8 = FUN_00503340(p_left);
 	if (m_unk0x24870 && m_unk0x249f4) {
-		m_unk0x249f4->FUN_004f1d40(p_left);
+		m_unk0x249f4->SetVolume(p_left);
 	}
 }
 

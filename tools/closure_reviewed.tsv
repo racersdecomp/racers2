@@ -123,3 +123,5 @@ cinematicmanager.cpp	desc	n/a	no desc struct in file (passes a plain sInitCObjec
 cineslot.cpp	desc	n/a	no desc struct in file (card item 6)	son163
 controlconfig.cpp	enum	*7	binding-button index 2..8 mapping to label string ids in SetUpOptions; no action names attested (card item 3)	son164
 controlconfig.cpp	desc	n/a	cControllerConfig is not a factory object; sTextStringProps is a local text desc	son164
+wavstream.cpp	enum	m_bitsPerSample != 4	bit depth check, not a state (card item 3)	son166
+wavstream.cpp	desc	n/a	stream class takes a file name, no desc struct (card item 6)	son166
