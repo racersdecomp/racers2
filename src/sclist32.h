@@ -120,6 +120,7 @@ public:
 	void Intersect(const scList32& p_other) const;                 // contacts for pairs in both lists
 	cCollisionObject* GetBody(int p_index) const;           // 0x507bc0
 	scPartitionerInfo* GetEntry(int p_index);               // 0x507bd0
+	void InsertItem(int p_key, sScEntry*& p_node); // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 scNode32 = sScEntry, UNSURE)
 
 	// Add p_key in order; returns 0 when full (or a duplicate in a unique list). Each arm (empty list / walk)
 	// stores the key and returns by itself.

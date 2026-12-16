@@ -46,6 +46,7 @@ public:
 	int m_unk0x248;        // 0x248
 	cKeyQueue m_keys;      // 0x24c
 	void ScrollEmUp(); // PS2 (no PC body; return type assumed)
+	void AddNewLine(struct sPacket_ChatMessage* p_msg, int p_arg); // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 network packet type, forward only)
 };
 
 // Pool of 0x80 slots with in-use flags, 0x280 bytes.

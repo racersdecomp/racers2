@@ -155,6 +155,7 @@ public:
 	int IsBonusVortexActive(const cBonusVortex*); // PS2 (no PC body; return type assumed)
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void SaveStoryData(); // PS2-DECL: cStoryManager::SaveStoryData()
+	void SetLoadedStoryData(sSaveData* p_data); // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 sStoryData = sSaveData)
 };
 
 // 0x53eb08: the five movies of the career.

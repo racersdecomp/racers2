@@ -102,6 +102,7 @@ public:
 	void GetDriverPos(Vector& p_out);
 	// Helpers that fill a menu item description (members: the callers load ecx = this; they do not use it).
 	void MakeTickMenuItem(int p_a, sCarBuilderItemDesc& p_desc);
+	void MakeDividerMenuItem(int p_a, int* p_b, sCarBuilderItemDesc& p_desc); // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 sInitScrollingMenuItem = sCarBuilderItemDesc here, like its siblings)
 	// PS2: MakePreBuiltCarMenuItem(int,int,sBrickCreationWrapper*,sInitScrollingMenuItem&) and
 	// MakeGarageCarMenuItem(int,sBrickCreationWrapper*,sInitScrollingMenuItem&) (global, Car Builder.cpp).
 	void MakePreBuiltCarMenuItem(int p_index, int p_car, sBrickCreationWrapper* p_bricks, sCarBuilderItemDesc& p_desc);

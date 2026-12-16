@@ -110,6 +110,7 @@ public:
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void GetInputPhysicsTicks() const; // PS2-DECL: cApplication::GetInputPhysicsTicks() const
 	void GetGraphicsSettings() const; // PS2-DECL: cApplication::GetGraphicsSettings() const
+	void SetGraphicsSettings(const struct sAppGraphicsSettings& p_settings, int p_arg); // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 type, forward only)
 };
 
 // VTABLE: LEGORACERS2 0x534994

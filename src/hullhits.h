@@ -59,6 +59,10 @@ struct sHullContact {
 // SIZE 0x1a9c
 struct scColl {
 	sContact* AddPointCollision(const sHullVertex* p_v);                 // a new vertex feature, 0 if there is one already or no room
+	void FindEdgeWithPoint(const sHullVertex* p_v) const; // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 scVertex = sHullVertex; maybe FUN_0050bbd0)
+	void FindPoint(const sHullVertex* p_v) const; // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (maybe FUN_0050bc00)
+	void AddEdgeCollision(const sHullVertex* p_a, const sHullVertex* p_b, const scTriangle* p_tri); // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4
+	void FindPlaneWithPoint(const sHullVertex* p_v) const; // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (maybe FUN_0050ca30)
 	int FUN_0050bbd0(const sHullVertex* p_v);                       // edge slot that has p_v as an end, -1
 	int FUN_0050bc00(const sHullVertex* p_v);                       // vertex slot of p_v, -1
 	void FUN_0050bc30(int p_i);                               // free edge slot p_i
