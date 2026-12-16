@@ -44,36 +44,18 @@ cScriptActor::cScriptActor() : m_owner(0), m_mode(0), m_nameA(), m_faceTexturesR
 {
 }
 
-// The description the rig builds for its camera object: the header and the two names of a
-// cSplineSkeleton description, then three zeroed fields and a fourth one (0x70) that the
-// constructor reads and the original leaves unset (0x74 bytes).
-
-struct sRigCameraDesc : public sInitCObject {
-	sRigCameraDesc()
-		: sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
-		  m_splineName(g_emptyName), m_targetName(g_emptyName)
-	{
-	}
-
-	String24 m_splineName; // 0x34
-	String24 m_targetName; // 0x4c
-	float m_unk0x64;      // 0x64 orientation quaternion x, y, z (float zero stores: rule CR1)
-	float m_unk0x68;      // 0x68
-	float m_unk0x6c;      // 0x6c
-	int m_unk0x70;        // 0x70 w: read by the constructor, not initialised in the original
-};
-
 // Create the camera object (a cSplineSkeleton with an empty description), mark it, get the shared
-// character for the rig's mode and load the face textures of the character's group.
+// character for the rig's mode and load the face textures of the character's group. The description's
+// run speed (0x70) is read by the constructor and left unset here, as in the original.
 // FUNCTION: LEGORACERS2 0x47c090
 void cScriptActor::Initialise()
 {
-	sRigCameraDesc desc;
-	desc.m_unk0x64 = 0.0f;
-	desc.m_unk0x68 = 0.0f;
-	desc.m_unk0x6c = 0.0f;
+	sInitSplineSkeleton desc;
+	desc.m_offsetX = 0.0f;
+	desc.m_offsetY = 0.0f;
+	desc.m_startPercent = 0.0f;
 
-	cSplineSkeleton* camera = new cSplineSkeleton((sSplineSkeletonDesc*) &desc);
+	cSplineSkeleton* camera = new cSplineSkeleton(&desc);
 	m_camera = camera;
 	camera->InitialiseObject();
 	camera->GetControl().SetNoAutoDelete(1);

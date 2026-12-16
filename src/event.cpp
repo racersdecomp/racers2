@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "event.h"
+#include "foyer.h"
 #include "cutscene.h"
 
 
@@ -16,7 +17,7 @@
 // Static initialisers: 0x480370 (2 pi, maths.h), 0x480390 / 0x4803b0 / 0x4803e0 (gamestatics.h).
 
 // FUNCTION: LEGORACERS2 0x480400
-cSoundEvent::cSoundEvent(sInitSoundEvent& p_desc) : cEvent(tEventSound, p_desc), m_soundIndex(p_desc.m_soundIndex)
+cSoundEvent::cSoundEvent(sInitSoundEvent& p_desc) : cScriptedEvent(tEventSound, p_desc), m_soundIndex(p_desc.m_soundIndex)
 {
 }
 
@@ -48,7 +49,7 @@ sInitCinematicEvent::sInitCinematicEvent()
 
 // FUNCTION: LEGORACERS2 0x480480
 cCinematicEvent::cCinematicEvent(sInitCinematicEvent& p_desc)
-	: cEvent(tEventCinematic, p_desc), m_shot(cCinematicOperator::m_ClearShot), m_firstObject(p_desc.m_firstObject), m_secondObject(p_desc.m_secondObject),
+	: cScriptedEvent(tEventCinematic, p_desc), m_shot(cCinematicOperator::m_ClearShot), m_firstObject(p_desc.m_firstObject), m_secondObject(p_desc.m_secondObject),
 	  m_ownsFirstPath(0), m_ownsSecond(0)
 {
 	m_shot.m_kind = p_desc.m_kind;
@@ -146,7 +147,7 @@ void cCinematicEvent::Initialise()
 cAtomPhysics* cCinematicEvent::MakePhysics(cObject* p_object)
 {
 	if (p_object != 0) {
-		sPlacementDesc desc(((cEventObject*) p_object)->m_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0);
+		sPlacementDesc desc(((cPositionalObj*) p_object)->m_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0);
 		return new cAtomPhysics(p_object, &desc);
 	}
 	return 0;
@@ -191,7 +192,7 @@ void cCinematicEvent::Stretch(float p_scale)
 
 // FUNCTION: LEGORACERS2 0x480880
 cTextBoxEvent::cTextBoxEvent(sInitTextBoxEvent& p_desc)
-	: cEvent(tEventTextBox, p_desc), m_speaker(p_desc.m_speaker), m_name(p_desc.m_name),
+	: cScriptedEvent(tEventTextBox, p_desc), m_speaker(p_desc.m_speaker), m_name(p_desc.m_name),
 	  m_duration(p_desc.m_duration)
 {
 }
@@ -228,7 +229,7 @@ void cTextBoxEvent::Execute()
 
 // FUNCTION: LEGORACERS2 0x4809e0
 cAnimationEvent::cAnimationEvent(sInitAnimationEvent& p_desc)
-	: cEvent(tEventAnimation, p_desc), m_actor(p_desc.m_actor), m_name(p_desc.m_name),
+	: cScriptedEvent(tEventAnimation, p_desc), m_actor(p_desc.m_actor), m_name(p_desc.m_name),
 	  m_duration(p_desc.m_duration), m_speed(p_desc.m_speed)
 {
 }
@@ -247,7 +248,7 @@ void cAnimationEvent::Stretch(float p_scale)
 }
 
 // FUNCTION: LEGORACERS2 0x480a70
-cExpressionEvent::cExpressionEvent(sInitExpressionEvent& p_desc) : cEvent(tEventExpression, p_desc), m_actor(p_desc.m_actor), m_expression(p_desc.m_expression), m_length(p_desc.m_length)
+cExpressionEvent::cExpressionEvent(sInitExpressionEvent& p_desc) : cScriptedEvent(tEventExpression, p_desc), m_actor(p_desc.m_actor), m_expression(p_desc.m_expression), m_length(p_desc.m_length)
 {
 }
 
@@ -264,7 +265,7 @@ void cExpressionEvent::Stretch(float p_scale)
 }
 
 // FUNCTION: LEGORACERS2 0x480ae0
-cActorPositionEvent::cActorPositionEvent(sInitActorPositionEvent& p_desc) : cEvent(tEventActorPosition, p_desc), m_actor(p_desc.m_actor), m_marker(p_desc.m_marker)
+cActorPositionEvent::cActorPositionEvent(sInitActorPositionEvent& p_desc) : cScriptedEvent(tEventActorPosition, p_desc), m_actor(p_desc.m_actor), m_marker(p_desc.m_marker)
 {
 }
 
@@ -276,7 +277,7 @@ void cActorPositionEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480b50
-cActorMotionEvent::cActorMotionEvent(sInitActorMotionEvent& p_desc) : cEvent(tEventActorMotion, p_desc), m_actor(p_desc.m_actor), m_spline(p_desc.m_spline)
+cActorMotionEvent::cActorMotionEvent(sInitActorMotionEvent& p_desc) : cScriptedEvent(tEventActorMotion, p_desc), m_actor(p_desc.m_actor), m_spline(p_desc.m_spline)
 {
 }
 
@@ -287,7 +288,7 @@ void cActorMotionEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480ba0
-cActorLinkEvent::cActorLinkEvent(sInitActorLinkEvent& p_desc) : cEvent(tEventActorLink, p_desc), m_actor(p_desc.m_actor), m_mobile(p_desc.m_mobile), m_offset(p_desc.m_offset)
+cActorLinkEvent::cActorLinkEvent(sInitActorLinkEvent& p_desc) : cScriptedEvent(tEventActorLink, p_desc), m_actor(p_desc.m_actor), m_mobile(p_desc.m_mobile), m_offset(p_desc.m_offset)
 {
 }
 
@@ -298,7 +299,7 @@ void cActorLinkEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480c10
-cYesNoEvent::cYesNoEvent(sInitScriptedEvent& p_desc) : cEvent(tEventYesNo, p_desc)
+cYesNoEvent::cYesNoEvent(sInitScriptedEvent& p_desc) : cScriptedEvent(tEventYesNo, p_desc)
 {
 }
 
@@ -309,7 +310,7 @@ void cYesNoEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480c50
-cScreenFadeEvent::cScreenFadeEvent(sInitScreenFadeEvent& p_desc) : cEvent(tEventScreenFade, p_desc), m_fadeDirection(p_desc.m_fadeDirection)
+cScreenFadeEvent::cScreenFadeEvent(sInitScreenFadeEvent& p_desc) : cScriptedEvent(tEventScreenFade, p_desc), m_fadeDirection(p_desc.m_fadeDirection)
 {
 }
 
@@ -320,7 +321,7 @@ void cScreenFadeEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480ca0
-cCameraShakeEvent::cCameraShakeEvent(sInitScriptedEvent& p_desc) : cEvent(tEventCameraShake, p_desc)
+cCameraShakeEvent::cCameraShakeEvent(sInitScriptedEvent& p_desc) : cScriptedEvent(tEventCameraShake, p_desc)
 {
 }
 
@@ -331,7 +332,7 @@ void cCameraShakeEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480cf0
-cSpinnerEvent::cSpinnerEvent(sInitSpinnerEvent& p_desc) : cEvent(tEventSpinner, p_desc), m_spinner(p_desc.m_spinner), m_speed(p_desc.m_speed)
+cSpinnerEvent::cSpinnerEvent(sInitSpinnerEvent& p_desc) : cScriptedEvent(tEventSpinner, p_desc), m_spinner(p_desc.m_spinner), m_speed(p_desc.m_speed)
 {
 }
 
@@ -345,7 +346,7 @@ void cSpinnerEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480d40
-cMobileMotionEvent::cMobileMotionEvent(sInitMobileMotionEvent& p_desc) : cEvent(tEventMobileMotion, p_desc), m_linker(p_desc.m_linker), m_mobile(p_desc.m_mobile), m_spline(p_desc.m_spline), m_unk0x1c(p_desc.m_flag), m_duration(p_desc.m_duration)
+cMobileMotionEvent::cMobileMotionEvent(sInitMobileMotionEvent& p_desc) : cScriptedEvent(tEventMobileMotion, p_desc), m_linker(p_desc.m_linker), m_mobile(p_desc.m_mobile), m_spline(p_desc.m_spline), m_unk0x1c(p_desc.m_flag), m_duration(p_desc.m_duration)
 {
 }
 
@@ -362,7 +363,7 @@ void cMobileMotionEvent::Stretch(float p_scale)
 }
 
 // FUNCTION: LEGORACERS2 0x480dc0
-cMobilePositionEvent::cMobilePositionEvent(sInitMobilePositionEvent& p_desc) : cEvent(tEventMobilePosition, p_desc), m_mobile(p_desc.m_mobile), m_marker(p_desc.m_marker)
+cMobilePositionEvent::cMobilePositionEvent(sInitMobilePositionEvent& p_desc) : cScriptedEvent(tEventMobilePosition, p_desc), m_mobile(p_desc.m_mobile), m_marker(p_desc.m_marker)
 {
 }
 
@@ -378,7 +379,7 @@ void cMobilePositionEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480e50
-cJibberEvent::cJibberEvent(sInitJibberEvent& p_desc) : cEvent(tEventJibber, p_desc), m_jibber(p_desc.m_jibber)
+cJibberEvent::cJibberEvent(sInitJibberEvent& p_desc) : cScriptedEvent(tEventJibber, p_desc), m_jibber(p_desc.m_jibber)
 {
 }
 
@@ -389,7 +390,7 @@ void cJibberEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480e90
-cRenderSleepEvent::cRenderSleepEvent(sInitRenderSleepEvent& p_desc) : cEvent(tEventRenderSleep, p_desc), m_object(p_desc.m_object), m_renderSleep(p_desc.m_renderSleep)
+cRenderSleepEvent::cRenderSleepEvent(sInitRenderSleepEvent& p_desc) : cScriptedEvent(tEventRenderSleep, p_desc), m_object(p_desc.m_object), m_renderSleep(p_desc.m_renderSleep)
 {
 }
 
@@ -403,7 +404,7 @@ void cRenderSleepEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480f40
-cSmokeEvent::cSmokeEvent(sInitSmokeEvent& p_desc) : cEvent(tEventSmoke, p_desc), m_marker(p_desc.m_marker)
+cSmokeEvent::cSmokeEvent(sInitSmokeEvent& p_desc) : cScriptedEvent(tEventSmoke, p_desc), m_marker(p_desc.m_marker)
 {
 }
 
@@ -414,7 +415,7 @@ void cSmokeEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480f90
-cSparkyMenuEvent::cSparkyMenuEvent(sInitScriptedEvent& p_desc) : cEvent(tEventSparkyMenu, p_desc)
+cSparkyMenuEvent::cSparkyMenuEvent(sInitScriptedEvent& p_desc) : cScriptedEvent(tEventSparkyMenu, p_desc)
 {
 }
 
@@ -425,7 +426,7 @@ void cSparkyMenuEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480fd0
-cMobileFadeEvent::cMobileFadeEvent(sInitMobileFadeEvent& p_desc) : cEvent(tEventMobileFade, p_desc), m_object(p_desc.m_object), m_fading(p_desc.m_fading)
+cMobileFadeEvent::cMobileFadeEvent(sInitMobileFadeEvent& p_desc) : cScriptedEvent(tEventMobileFade, p_desc), m_object(p_desc.m_object), m_fading(p_desc.m_fading)
 {
 }
 

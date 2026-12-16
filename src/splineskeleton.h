@@ -22,9 +22,17 @@ inline void FUN_inline_SyncBody(cAtomPhysics* p_body)
 // The moved object (PS2 SetSplineAndSkeleton(cSpline*, cSkeleton*)): skeleton.h.
 class cSkeleton;
 
-// Object description of a cSplineSkeleton: two names (a spline and a target object) overlay the
-// placement, then parameters.
-struct sSplineSkeletonDesc : public sInitCObject {
+// Object description of a cSplineSkeleton (PS2 name: cSplineSkeleton(sInitSplineSkeleton*), LR2.MAP; no DWARF):
+// two names (a spline and a target object) after the head, then parameters. 0x74 bytes.
+// The default constructor is the one cScriptActor::Initialise builds its camera with (PS2 builds the same local and
+// passes it straight to the constructor): head temporaries, then two empty names; the parameters are left to the caller.
+struct sInitSplineSkeleton : public sInitCObject {
+	sInitSplineSkeleton()
+		: sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
+		  m_splineName(g_emptyName), m_targetName(g_emptyName)
+	{
+	}
+
 	String24 m_splineName;   // 0x34
 	String24 m_targetName;   // 0x4c
 	float m_offsetX;       // 0x64 UNSURE-NAME: sideways offset from the spline
@@ -39,7 +47,7 @@ struct sSplineSkeletonDesc : public sInitCObject {
 // VTABLE: LEGORACERS2 0x536a54
 class cSplineSkeleton : public cObject {
 public:
-	cSplineSkeleton(sSplineSkeletonDesc* p_desc); // 0x4d62b0, out of line
+	cSplineSkeleton(sInitSplineSkeleton* p_desc); // 0x4d62b0, out of line
 
 	void InitialiseObject();
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
@@ -73,7 +81,7 @@ public:
 	cRegisterSplineSkeleton(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4d6a00
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSplineSkeleton((sSplineSkeletonDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSplineSkeleton((sInitSplineSkeleton*) p_desc); }
 	int ConvertInitDataToNewFormat(void* p_aV, unsigned int& p_bV, int p_c, unsigned int p_dV);
 };
 

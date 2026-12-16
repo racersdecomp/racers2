@@ -13,7 +13,7 @@ class cEventList;
 typedef cCinematicSpline cEventBuffer;
 typedef cScriptActor cEventActor;
 
-// cEvent::m_type, named after the subclass that passes it (16: class not identified). UNSURE-NAME
+// cScriptedEvent::m_type, named after the subclass that passes it (16: class not identified). UNSURE-NAME
 enum eEventType {
 	tEventSound = 0,
 	tEventCinematic = 1,
@@ -45,19 +45,17 @@ struct sFlagBits {
 	unsigned int m_bit4 : 1;
 };
 
-// Object with a position at +0x58 (the event list's actors).
-class cEventObject : public cObject {
-public:
-	virtual int GetObjectSize() { return 0; }
-	Vector m_pos; // 0x58
-	Quaternion m_rot; // 0x64
-};
+// Script position markers ("$position" / "$carposition" / "$figposition" / "$smoke" name an object read for its
+// position 0x58 and rotation 0x64): world objects of class cFoyerStartPos (foyer.h; game data: every
+// $carposition marker and most of the others name one). UNSURE-TYPE: PS2 reads the members directly, no call
+// names the class.
+class cFoyerStartPos;
 
 // Unit 0x480360 - 0x481020: the event classes of the cinematic / animation script ("$shot", "$sound",
 // "$trigger" ... in the script files under GAME DATA\SCRIPTS). The script parser (0x47c000 - 0x480360)
 // fills in an sInit*Event on the stack and constructs one of these (each constructor is out of line and
-// returns this); the base class is called cEvent after the script source's cEventList / cEvent (the
-// list, cutscene.h). The subclass names are the PS2 ones.
+// returns this). The base class is the PS2 cScriptedEvent (LR2.MAP: __NewEvent(cScriptedEvent*), its
+// Initialise / Shutdown / Stretch); the subclass names are the PS2 ones.
 
 // Descriptions of the events as built by the parser (eventlist.cpp), one per event type. The names are the PS2
 // ones (constructor signatures in the PS2 map: every event constructor takes its sInit*Event by reference; no
@@ -122,7 +120,7 @@ struct sInitExpressionEvent : public sInitScriptedEvent {
 // SIZE 0x10
 struct sInitActorPositionEvent : public sInitScriptedEvent {
 	cScriptActor* m_actor;   // 0x08
-	cEventObject* m_marker;  // 0x0c
+	cFoyerStartPos* m_marker;  // 0x0c
 };
 
 // SIZE 0x10
@@ -161,7 +159,7 @@ struct sInitMobileMotionEvent : public sInitScriptedEvent {
 // SIZE 0x10
 struct sInitMobilePositionEvent : public sInitScriptedEvent {
 	cGeneralMobile* m_mobile; // 0x08
-	cEventObject* m_marker;   // 0x0c
+	cFoyerStartPos* m_marker;   // 0x0c
 };
 
 // SIZE 0xc
@@ -177,7 +175,7 @@ struct sInitRenderSleepEvent : public sInitScriptedEvent {
 
 // SIZE 0xc
 struct sInitSmokeEvent : public sInitScriptedEvent {
-	cEventObject* m_marker; // 0x08
+	cFoyerStartPos* m_marker; // 0x08
 };
 
 // SIZE 0x10
@@ -189,9 +187,9 @@ struct sInitMobileFadeEvent : public sInitScriptedEvent {
 // Base of the events, vtable 0x53335c (slot 0 is pure).
 // SIZE 0x10
 // VTABLE: LEGORACERS2 0x53335c
-class cEvent {
+class cScriptedEvent {
 public:
-	cEvent(int p_type, sInitScriptedEvent& p_desc) : m_type(p_type), m_time(p_desc.m_time), m_list(p_desc.m_list) {}
+	cScriptedEvent(int p_type, sInitScriptedEvent& p_desc) : m_type(p_type), m_time(p_desc.m_time), m_list(p_desc.m_list) {}
 
 	virtual void Execute() = 0; // run
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
@@ -210,7 +208,7 @@ public:
 
 // Type 0.
 // VTABLE: LEGORACERS2 0x53334c
-class cSoundEvent : public cEvent {
+class cSoundEvent : public cScriptedEvent {
 public:
 	cSoundEvent(sInitSoundEvent& p_desc);
 	void Execute();
@@ -222,7 +220,7 @@ public:
 // cCinematicOperator::m_ClearShot (cinematicmanager.h).
 // SIZE 0x7c
 // VTABLE: LEGORACERS2 0x53336c
-class cCinematicEvent : public cEvent {
+class cCinematicEvent : public cScriptedEvent {
 public:
 	cCinematicEvent(sInitCinematicEvent& p_desc);
 	void Execute();
@@ -242,7 +240,7 @@ public:
 
 // Type 2.
 // VTABLE: LEGORACERS2 0x53337c
-class cTextBoxEvent : public cEvent {
+class cTextBoxEvent : public cScriptedEvent {
 public:
 	cTextBoxEvent(sInitTextBoxEvent& p_desc);
 	void Execute();
@@ -255,7 +253,7 @@ public:
 
 // Type 3.
 // VTABLE: LEGORACERS2 0x53338c
-class cAnimationEvent : public cEvent {
+class cAnimationEvent : public cScriptedEvent {
 public:
 	cAnimationEvent(sInitAnimationEvent& p_desc);
 	void Execute();
@@ -269,7 +267,7 @@ public:
 
 // Type 4.
 // VTABLE: LEGORACERS2 0x53339c
-class cExpressionEvent : public cEvent {
+class cExpressionEvent : public cScriptedEvent {
 public:
 	cExpressionEvent(sInitExpressionEvent& p_desc);
 	void Execute();
@@ -282,18 +280,18 @@ public:
 
 // Type 5.
 // VTABLE: LEGORACERS2 0x5333ac
-class cActorPositionEvent : public cEvent {
+class cActorPositionEvent : public cScriptedEvent {
 public:
 	cActorPositionEvent(sInitActorPositionEvent& p_desc);
 	void Execute();
 
 	cEventActor* m_actor; // 0x10 // UNSURE-NAME
-	cEventObject* m_marker; // 0x14 // UNSURE-NAME
+	cFoyerStartPos* m_marker; // 0x14 // UNSURE-NAME
 };
 
 // Type 6.
 // VTABLE: LEGORACERS2 0x5333bc
-class cActorMotionEvent : public cEvent {
+class cActorMotionEvent : public cScriptedEvent {
 public:
 	cActorMotionEvent(sInitActorMotionEvent& p_desc);
 	void Execute();
@@ -304,7 +302,7 @@ public:
 
 // Type 7.
 // VTABLE: LEGORACERS2 0x5333cc
-class cActorLinkEvent : public cEvent {
+class cActorLinkEvent : public cScriptedEvent {
 public:
 	cActorLinkEvent(sInitActorLinkEvent& p_desc);
 	void Execute();
@@ -316,7 +314,7 @@ public:
 
 // Type 8.
 // VTABLE: LEGORACERS2 0x5333dc
-class cYesNoEvent : public cEvent {
+class cYesNoEvent : public cScriptedEvent {
 public:
 	cYesNoEvent(sInitScriptedEvent& p_desc);
 	void Execute();
@@ -324,7 +322,7 @@ public:
 
 // Type 9.
 // VTABLE: LEGORACERS2 0x5333ec
-class cScreenFadeEvent : public cEvent {
+class cScreenFadeEvent : public cScriptedEvent {
 public:
 	cScreenFadeEvent(sInitScreenFadeEvent& p_desc);
 	void Execute();
@@ -334,7 +332,7 @@ public:
 
 // Type 10.
 // VTABLE: LEGORACERS2 0x5333fc
-class cCameraShakeEvent : public cEvent {
+class cCameraShakeEvent : public cScriptedEvent {
 public:
 	cCameraShakeEvent(sInitScriptedEvent& p_desc);
 	void Execute();
@@ -342,7 +340,7 @@ public:
 
 // Type 0xc.
 // VTABLE: LEGORACERS2 0x53340c
-class cSpinnerEvent : public cEvent {
+class cSpinnerEvent : public cScriptedEvent {
 public:
 	cSpinnerEvent(sInitSpinnerEvent& p_desc);
 	void Execute();
@@ -353,7 +351,7 @@ public:
 
 // Type 0xe.
 // VTABLE: LEGORACERS2 0x53341c
-class cMobileMotionEvent : public cEvent {
+class cMobileMotionEvent : public cScriptedEvent {
 public:
 	cMobileMotionEvent(sInitMobileMotionEvent& p_desc);
 	void Execute();
@@ -368,18 +366,18 @@ public:
 
 // Type 0xd.
 // VTABLE: LEGORACERS2 0x53342c
-class cMobilePositionEvent : public cEvent {
+class cMobilePositionEvent : public cScriptedEvent {
 public:
 	cMobilePositionEvent(sInitMobilePositionEvent& p_desc);
 	void Execute();
 
 	cGeneralMobile* m_mobile; // 0x10 the mobile moved (PS2 Execute: SetPosition / SetOrientation through its cMobilePhysics) // UNSURE-NAME
-	cEventObject* m_marker; // 0x14 // UNSURE-NAME
+	cFoyerStartPos* m_marker; // 0x14 // UNSURE-NAME
 };
 
 // Type 0x11.
 // VTABLE: LEGORACERS2 0x53343c
-class cJibberEvent : public cEvent {
+class cJibberEvent : public cScriptedEvent {
 public:
 	cJibberEvent(sInitJibberEvent& p_desc);
 	void Execute();
@@ -389,7 +387,7 @@ public:
 
 // Type 0x12.
 // VTABLE: LEGORACERS2 0x53344c
-class cRenderSleepEvent : public cEvent {
+class cRenderSleepEvent : public cScriptedEvent {
 public:
 	cRenderSleepEvent(sInitRenderSleepEvent& p_desc);
 	void Execute();
@@ -400,17 +398,17 @@ public:
 
 // Type 0xb.
 // VTABLE: LEGORACERS2 0x53345c
-class cSmokeEvent : public cEvent {
+class cSmokeEvent : public cScriptedEvent {
 public:
 	cSmokeEvent(sInitSmokeEvent& p_desc);
 	void Execute();
 
-	cEventObject* m_marker; // 0x10 // UNSURE-NAME
+	cFoyerStartPos* m_marker; // 0x10 // UNSURE-NAME
 };
 
 // Type 0x13.
 // VTABLE: LEGORACERS2 0x53346c
-class cSparkyMenuEvent : public cEvent {
+class cSparkyMenuEvent : public cScriptedEvent {
 public:
 	cSparkyMenuEvent(sInitScriptedEvent& p_desc);
 	void Execute();
@@ -418,7 +416,7 @@ public:
 
 // Type 0xf.
 // VTABLE: LEGORACERS2 0x53347c
-class cMobileFadeEvent : public cEvent {
+class cMobileFadeEvent : public cScriptedEvent {
 public:
 	cMobileFadeEvent(sInitMobileFadeEvent& p_desc);
 	void Execute();

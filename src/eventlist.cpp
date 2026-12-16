@@ -14,6 +14,7 @@
 #include <string.h>
 #include "cutscene.h"
 #include "event.h"
+#include "foyer.h"
 #include "textparse.h"
 #include "soundmanager.h"
 
@@ -24,7 +25,7 @@
 // cutscene.cpp: PS2 Scripted Event List.cpp, and the PC .bss block of that unit (gtu1).
 
 // FUNCTION: LEGORACERS2 0x47ccd0
-void cEventList::__NewEvent(cEvent* p_event)
+void cEventList::__NewEvent(cScriptedEvent* p_event)
 {
 	m_events[m_numEvents] = p_event;
 	m_numEvents++;
@@ -164,10 +165,10 @@ float cEventList::GetNextEventTime(float p_time, int p_type) const
 {
 	int i = 0;
 	int count = m_numEvents;
-	cEvent* event;
+	cScriptedEvent* event;
 
 	if (0 < count) {
-		cEvent* const* slot = m_events;
+		cScriptedEvent* const* slot = m_events;
 		for (; i < count; i++, slot++) {
 			event = *slot;
 			if (event->m_type == p_type && event->m_time > p_time) {
@@ -229,7 +230,7 @@ void cEventList::KeywordActor()
 			desc.m_time = cEventList::m_TimeStamp;
 			desc.m_list = this;
 			desc.m_actor = &m_actors[actor];
-			desc.m_marker = (cEventObject*) GetObject(1);
+			desc.m_marker = (cFoyerStartPos*) GetObject(1);
 			__NewEvent(new cActorPositionEvent(desc));
 			break;
 		}
@@ -331,21 +332,21 @@ void cEventList::KeywordGlobal()
 			m_endTime = GetFloat();
 			break;
 		case tEventKeywordCarPosition: {
-			m_unk0x9e8 = 1;
-			m_unk0x9d4 = (cEventObject*) GetObject(1);
+			m_hasCarPosition = 1;
+			m_carPosition = (cFoyerStartPos*) GetObject(1);
 			Matrix matrix;
-			matrix = m_unk0x9d4->m_rot;
+			matrix = m_carPosition->m_rot;
 			float x = matrix.m_m[0][2];
-			m_unk0x9d8.m_x = x;
+			m_carDirection.m_x = x;
 			float y = matrix.m_m[1][2];
-			m_unk0x9d8.m_y = y;
+			m_carDirection.m_y = y;
 			float z = matrix.m_m[2][2];
-			m_unk0x9d8.m_z = z;
+			m_carDirection.m_z = z;
 			break;
 		}
 		case tEventKeywordFigPosition:
-			m_unk0x9ec = 1;
-			m_unk0x9e4 = (cEventObject*) GetObject(1);
+			m_hasFigPosition = 1;
+			m_figPosition = (cFoyerStartPos*) GetObject(1);
 			break;
 		case tEventKeywordSetActor: {
 			cObject* obj = GetObject(0);
@@ -527,7 +528,7 @@ void cEventList::KeywordSmoke()
 	sInitSmokeEvent desc;
 	desc.m_list = this;
 	desc.m_time = cEventList::m_TimeStamp;
-	desc.m_marker = (cEventObject*) GetObject(1);
+	desc.m_marker = (cFoyerStartPos*) GetObject(1);
 	__NewEvent(new cSmokeEvent(desc));
 }
 
@@ -548,7 +549,7 @@ void cEventList::KeywordMobile()
 	cObject* obj = GetObject(1);
 
 	while (FUN_0047cee0()) {
-		cEvent* ev;
+		cScriptedEvent* ev;
 
 		switch (ValueForKey(tEventTableKeyword)) {
 		default:
@@ -580,7 +581,7 @@ void cEventList::KeywordMobile()
 			desc.m_time = cEventList::m_TimeStamp;
 			desc.m_list = this;
 			desc.m_mobile = (cGeneralMobile*) obj;
-			desc.m_marker = (cEventObject*) GetObject(1);
+			desc.m_marker = (cFoyerStartPos*) GetObject(1);
 			ev = new cMobilePositionEvent(desc);
 			break;
 		}

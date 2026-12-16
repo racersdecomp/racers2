@@ -27,7 +27,7 @@ legocar.cpp	enum	228-256	wheel model type (sCarBuilderEntry m_type 1..13) -> eng
 legocar.cpp	enum	m_unk0x1d0->m_type != 0xd	wheel model type 13 (no skid sound); same unnamed wheel type ids (card item 3)	op137
 legocar.cpp	desc	done	sInitLegoCar : sCarDesc (D5); sCarDesc -> sInitCar belongs to car.cpp	op137
 splineskeleton.cpp	enum	^\s*case [23]:	ConvertInitDataToNewFormat switch on the init-data command (2/3 = old description layouts), not a state	son129
-splineskeleton.cpp	desc	done	sSplineSkeletonDesc : sInitCObject (PS2 sInitSplineSkeleton); params now float members	son129
+splineskeleton.cpp	desc	done	sInitSplineSkeleton : sInitCObject (PS2 name; renamed op154) with the default ctor cScriptActor::Initialise builds; params float members	op154
 aisupervisor.cpp	raw	\* 0x80;|m_unk0x1c0 - 1;|m_unk0x04 - 1|m_unk0x0c [+-] 1|m_unk0x08 \+ 1|m_unk0x1ac - [02]\.	counter / index / float arithmetic on members, not an offset	op138
 aisupervisor.cpp	desc	done	cLegoRacer(sInitLegoRacer*) as PS2 HIGH; ctor reads p_desc directly, CreateARacer passes desc without casts	op141
 tipbox.cpp	desc	n/a	cMenuBox is not a factory object; no init desc	son130
@@ -139,7 +139,7 @@ event.cpp	desc	done	sEventDesc split into PS2 sInitScriptedEvent + 16 per-type s
 chatbox.cpp	enum	0x40|m_current == 10	ring-buffer sizes (key queue 0x40, history 10), not states (card item 3)	son171
 chatbox.cpp	desc	n/a	no factory object or desc struct in file	son171
 camerarig.cpp	enum	(p_slot|m_slot|m_toggle) == [01]	slot / toggle 0-1 flags, not states (card item 3)	son172
-camerarig.cpp	desc	open	note only: sRigCameraDesc is a fitted copy of sSplineSkeletonDesc, cast at the ctor call	son172
+camerarig.cpp	desc	done	sRigCameraDesc removed: the camera desc is a local sInitSplineSkeleton (PS2 passes its local straight to cSplineSkeleton(sInitSplineSkeleton*)), no cast	op154
 aitrack.cpp	enum	*8	layer 0xfc = all layers, last quad index 7, step count 9 = not found, recursion depth 5: no states (card item 3)	son173
 aitrack.cpp	desc	open	sAISectionDesc/sAISupervisorDesc/sAIQuadDesc repeat the sInitCObject head instead of deriving (card item 6)	son173
 gameflow.cpp	enum	m_trackID (==|!=) 5	m_trackID is the 1-based track number in a world; 5 = the boss track is its only value with a role (one meaningful enumerator: stays a number per plan_1216 decision; also carai/gameprogress/racemanager/startlights)	op152
