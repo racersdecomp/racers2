@@ -112,6 +112,17 @@ struct sInitMenuManager : public sInitCObject {
 	sInitMenuManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };
 
+// Per-screen item indices for SelectMenuItem (UNSURE-NAME: no PS2 enum; named from what each item does).
+enum eFirstMenuItem { eFirstMenuItem_Slot0, eFirstMenuItem_Slot1, eFirstMenuItem_Slot2, eFirstMenuItem_Slot3 };
+enum eMainMenuItem { eMainMenuItem_OnePlayer, eMainMenuItem_SplitScreen, eMainMenuItem_ChooseP1OrP2, eMainMenuItem_GameOptions, eMainMenuItem_LoadSave, eMainMenuItem_QuitGame };
+enum eOnePlayerItem { eOnePlayerItem_Adventure, eOnePlayerItem_Arcade, eOnePlayerItem_NoRaceType, eOnePlayerItem_TimeAttack, eOnePlayerItem_BonusGame, eOnePlayerItem_Back };
+enum eMultiPlayerItem { eMultiPlayerItem_SplitScreen, eMultiPlayerItem_Network, eMultiPlayerItem_Back = 5 };
+enum eBuilderItem { eBuilderItem_CharacterBuilder, eBuilderItem_ChooseWorld, eBuilderItem_Back = 5 };
+enum eGameOptionsItem { eGameOptionsItem_Sound, eGameOptionsItem_Controls, eGameOptionsItem_Graphics, eGameOptionsItem_Language, eGameOptionsItem_CatchUp, eGameOptionsItem_Back };
+enum eLoadSaveItem { eLoadSaveItem_Load, eLoadSaveItem_Save, eLoadSaveItem_Back = 5 };
+enum eChooseMCSlotItem { eChooseMCSlotItem_Slot1, eChooseMCSlotItem_Slot2, eChooseMCSlotItem_Back = 5 };
+enum eSoundItem { eSoundItem_SFXAdjust, eSoundItem_MusicAdjust, eSoundItem_SoundQuality, eSoundItem_Back = 5 };
+
 // SIZE 0x2b4
 // VTABLE: LEGORACERS2 0x5302fc
 class cMenuManager : public cObject {
