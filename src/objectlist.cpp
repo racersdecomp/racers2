@@ -388,7 +388,7 @@ void cObjectList::InitialiseAllObjects()
 	for (unsigned int i = 0; i < NumOfWorldObjects; i++) {
 		cObject* object = MainpObjectList[i];
 		if (object->GetControl().GetNeedsIniting()) {
-			cApplication::GetApp()->DisplayStatus(&object->m_name);
+			cApplication::GetApp()->DisplayStatus(object->m_name.m_name);
 			object->InitialiseObject();
 		}
 	}
@@ -428,7 +428,7 @@ void cObjectList::ReInitialiseAllObjects()
 	for (i = 0; i < NumOfWorldObjects; i++) {
 		cObject* object = MainpObjectList[i];
 		if ((object->GetControl().GetNeedsIniting()) && object->ReInitialisable()) {
-			cApplication::GetApp()->DisplayStatus(&object->m_name);
+			cApplication::GetApp()->DisplayStatus(object->m_name.m_name);
 			object->InitialiseObject();
 		}
 	}

@@ -46,7 +46,7 @@ public:
 	virtual ~cApplication() {}                                 // 0x08
 	virtual float GetVersionNumber() const { return 0.0f; }        // 0x0c: 0x4038d0 (a bare ret) in the original
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void __cdecl DisplayStatus(String24* p_name) {} // VTable0x10: 0x10
+	virtual void DisplayStatus(const char* p_format, ...) const {} // 0x10 PS2 cApplication::DisplayStatus(char*,...) const
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int IsEditor() { return 0; }             // 0x14: nonzero = development build?
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED

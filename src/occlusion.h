@@ -3,6 +3,7 @@
 
 #include "maths.h"
 #include "cullingplanes.h"
+#include "objectlist.h"
 
 class cSourceVertexBuffer;
 
@@ -19,6 +20,14 @@ struct cRenderGroup;
 
 // UNSURE-NAME: results of CompareGridToFrustum: inside the view, outside it, or look at the next level.
 enum eOcclusionCellState { tCellInside = 0, tCellOutside = 4, tCellPartial = 8 };
+
+// UNSURE-NAME (no PS2 enum): the 2-bit visibility of a box from a viewer cell; Mixed = look one level down.
+enum eOcclusionVisibility {
+	tVisibilityVisible = 0,
+	tVisibilityPartial = 1,
+	tVisibilityHidden = 2,
+	tVisibilityMixed = 3
+};
 
 // Box of one cell at one level of the tree (0x20 bytes). While the bounds are built, [0..2] is the
 // minimum and [4..6] the maximum; afterwards [0..2] is the centre, m_radius the half diagonal and
@@ -58,7 +67,7 @@ struct sOcclusionRow {
 	}
 };
 
-// A terrain grid that is not drawn (tile type 0xe or 0xf), with the index of its group.
+// A terrain grid that is not drawn (its tile's m_level is not 7), with the index of its group.
 // SIZE 0x10
 struct sOcclusionGrid {
 	int m_x;     // 0x00
@@ -76,10 +85,10 @@ class cOcclusionDeterminer {
 public:
 	// Whether a link's grid cell is marked occluded (2) in the viewer's rows (op63: was watercourse.cpp's file-local
 	// copy). UNSURE-NAME
-	int IsLinkOccluded(unsigned char* p_link)
+	int IsLinkOccluded(const cOcclusionLink& p_link)
 	{
-		int cell = (signed char) p_link[0];
-		return cell >= 0 && ((m_unk0xb0[cell].m_cells[*(short*) (p_link + 2)] >> p_link[1]) & 3) == 2;
+		int cell = p_link.m_layer;
+		return cell >= 0 && ((m_unk0xb0[cell].m_cells[p_link.m_index] >> p_link.m_bitShift) & 3) == tVisibilityHidden;
 	}
 	static cOcclusionDeterminer* pOcclusionDeter; // PS2 cOcclusionDeterminer::pOcclusionDeter (0x67bafc)
 	cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, int p_maxSize, int p_generate); // 0x4d2cb0
@@ -103,7 +112,7 @@ public:
 	void CreateStaticInformation(cTerrain2& p_terrain, int p_x1, int p_y1, int p_x2, int p_y2);
 	int CreateStaticInformation2(cTerrain2& p_terrain, int p_x1, int p_y1, int p_x2, int p_y2);
 	void GetPolygons(cTerrain2& p_terrain, int p_x, int p_y, int& p_count);
-	int IsPolygonBackFacing(int p_quad, float* p_point);
+	int IsPolygonBackFacing(int p_quad, Vector& p_point); // PS2 signature
 	int GetWorldGridCoordinates(int p_x, int p_y, Vector* p_out);
 	void SaveInformation(char* p_file);
 	int LoadInformation(char* p_file);
@@ -150,9 +159,8 @@ public:
 	cSourceVertexBuffer* m_vbA;           // 0x1ac terrain grid vertices
 	cSourceVertexBuffer* m_vbB;           // 0x1b0 quads
 	void CalculateStatistics(); // PS2, unreferenced (no PC code) (hdr28)
+	void DrawBoundingBoxes(); // PS2 link map only (dead-stripped: no body, return type unknown, void assumed)
 	int GetGridInfo(int p_x, int p_z, int p_level); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void DrawBoundingBoxes(); // PS2-DECL: cOcclusionDeterminer::DrawBoundingBoxes()
 };
 
 
