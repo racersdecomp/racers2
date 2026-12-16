@@ -204,7 +204,7 @@ public:
 	void Execute();
 
 	cEventActor* m_actor; // 0x10 // UNSURE-NAME
-	cCamTarget* m_mobile;  // 0x14 // UNSURE-NAME
+	cMobilePhysics* m_mobile;  // 0x14 // UNSURE-NAME
 	Vector m_offset;        // 0x18 // UNSURE-NAME
 };
 

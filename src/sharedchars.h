@@ -31,6 +31,8 @@ enum eActorType {
 	tActorRocketRacer = 4,
 	tActorBerg = 5,
 	tActorSanister = 6,
+	tActorSecondPlace = 7, // script keyword "2ND_PLACE"
+	tActorThirdPlace = 8,  // script keyword "3RD_PLACE"
 };
 
 // The cache. Slot n holds the object (+0) and its reference count (+4). Static instance inside

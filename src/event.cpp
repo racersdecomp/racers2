@@ -288,7 +288,7 @@ void cActorMotionEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480ba0
-cActorLinkEvent::cActorLinkEvent(sEventDesc& p_desc) : cEvent(tEventActorLink, &p_desc), m_actor((cEventActor*) p_desc.m_unk0x08), m_mobile((cCamTarget*) p_desc.m_unk0x0c), m_offset(*(Vector*) &p_desc.m_unk0x10)
+cActorLinkEvent::cActorLinkEvent(sEventDesc& p_desc) : cEvent(tEventActorLink, &p_desc), m_actor((cEventActor*) p_desc.m_unk0x08), m_mobile((cMobilePhysics*) p_desc.m_unk0x0c), m_offset(*(Vector*) &p_desc.m_unk0x10)
 {
 }
 
