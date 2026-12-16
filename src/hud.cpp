@@ -414,7 +414,7 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 	cCheckPointSupervisor* table;
 	float height;
 	if (m_manager->HUDMode == HUDModeRace && gTheGameManager.m_gameState == tGSRace) {
-		table = gTheGameManager.m_pRaceManager->m_unk0x64;
+		table = gTheGameManager.m_pRaceManager->m_checkPointSupervisor;
 		if (!table) {
 			return;
 		}
@@ -460,7 +460,7 @@ void cHUD::SetUpHUD()
 	float scale;
 	switch (m_hudState) {
 	case HUDStateFinished: {
-		if (m_manager->HUDMode != HUDModeRace || gTheGameManager.m_gameState != tGSRace || gTheGameManager.m_pRaceManager->m_unk0x60 != 0) {
+		if (m_manager->HUDMode != HUDModeRace || gTheGameManager.m_gameState != tGSRace || gTheGameManager.m_pRaceManager->m_isReplay != 0) {
 			return;
 		}
 		cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal];
@@ -784,7 +784,7 @@ int cHUD::UpdateObject(float p_time)
 			show = 1;
 		}
 		else if (race->m_state == tRaceManagerStateCountdown) {
-			if (race->m_unk0x6c->m_state > tStartOfRaceStateScript) {
+			if (race->m_startOfRace->m_state > tStartOfRaceStateScript) {
 				show = 1;
 			}
 		}
@@ -793,7 +793,7 @@ int cHUD::UpdateObject(float p_time)
 		}
 		if (show) {
 			m_timer = 0;
-			if (race != 0 && race->m_unk0x60 != 0) {
+			if (race != 0 && race->m_isReplay != 0) {
 				m_hudState = HUDStateReplay;
 			}
 			else {
@@ -834,7 +834,7 @@ int cHUD::UpdateObject(float p_time)
 	case HUDStateStartRace:
 		m_timer = p_time + m_timer;
 		if (m_manager->HUDMode == HUDModeRace && gTheGameManager.m_gameState == tGSRace) {
-			eStartOfRaceState state = gTheGameManager.m_pRaceManager->m_unk0x6c->m_state;
+			eStartOfRaceState state = gTheGameManager.m_pRaceManager->m_startOfRace->m_state;
 			if (state > tStartOfRaceStateScript && state < tStartOfRaceStateGo) {
 				UpdateCPArrow(p_time);
 			}
@@ -931,7 +931,7 @@ int cHUD::UpdateObject(float p_time)
 			if (gTheGameManager.m_gameState == tGSRace) {
 				cRaceManager* race = gTheGameManager.m_pRaceManager;
 				done = race->m_state == tRaceManagerStatePostRaceWait;
-				if (race->m_unk0x60 != 0) {
+				if (race->m_isReplay != 0) {
 					done = 0;
 				}
 			}
@@ -970,7 +970,7 @@ void cHUD::UpdateNetworkRaceResultsText()
 	int count = gpRaceData->m_numberOfRacers;
 	sVec2 namePos = *m_manager->GetHUDPosition(0x35);
 	sVec2 timePos = *m_manager->GetHUDPosition(0x37);
-	cCheckPointSupervisor* table = gTheGameManager.m_pRaceManager->m_unk0x64;
+	cCheckPointSupervisor* table = gTheGameManager.m_pRaceManager->m_checkPointSupervisor;
 	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal];
 	// The matching racer and player persist across places (the original leaves them stale when nobody
 	// finished in a given place, and never initialises them - as here).
@@ -1298,7 +1298,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		delta = *m_pCPObjectInfo->GetCPDir();
 		dist = m_pCPObjectInfo->m_distance;
 		targetIndex = m_pCPObjectInfo->NearestCPIndex;
-		cCheckPoint* checkPoint = gTheGameManager.m_pRaceManager->m_unk0x64->m_checkPoints[targetIndex - 1];
+		cCheckPoint* checkPoint = gTheGameManager.m_pRaceManager->m_checkPointSupervisor->m_checkPoints[targetIndex - 1];
 		targetMatrix = *checkPoint->GetMatrix();
 		targetPos = checkPoint->m_gate.m_centre;
 		threshold = checkPoint->m_radius;

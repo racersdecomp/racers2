@@ -620,7 +620,7 @@ int cStoryManager::DoINeedToPlayTheCredits() const
 	if (gTheGameManager.m_gameState != tGSRace) {
 		return 0;
 	}
-	cLegoRacer* progress = gTheGameManager.m_pRaceManager->m_unk0x70;
+	cLegoRacer* progress = gTheGameManager.m_pRaceManager->m_winner;
 	if (!progress) {
 		return 0;
 	}

@@ -1034,10 +1034,10 @@ void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 			int index = link->NearestCPIndex;
 			cRaceManager* tracks = gTheGameManager.m_pRaceManager;
 			if (!index) {
-				index = tracks->m_unk0x64->m_start;
+				index = tracks->m_checkPointSupervisor->m_start;
 			}
 
-			Vector* trackPos = &tracks->m_unk0x64->m_checkPoints[index - 1]->GetGateCentre();
+			Vector* trackPos = &tracks->m_checkPointSupervisor->m_checkPoints[index - 1]->GetGateCentre();
 			Vector target = *trackPos;
 			m_unk0x64->HeadOverride(1);
 			m_unk0x64->FUN_inline_SetHeadTarget(target);

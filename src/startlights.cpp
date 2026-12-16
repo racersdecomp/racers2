@@ -392,7 +392,7 @@ void cStartLightsManager::Begin(int p_a)
 		}
 	}
 	else {
-			cCheckPointSupervisor* supervisor = gTheGameManager.m_pRaceManager->m_unk0x64;
+			cCheckPointSupervisor* supervisor = gTheGameManager.m_pRaceManager->m_checkPointSupervisor;
 			m_startCheckPoint = supervisor->m_checkPoints[supervisor->m_start - 1];
 
 			Matrix matrix = *m_startCheckPoint->cObject::m_pPhysicsObject->GetMatrix();
@@ -440,7 +440,7 @@ int cStartLightsManager::UpdateObject(float p_time)
 {
 	m_unk0xb4 = 1.0f;
 	if (m_unk0xa8 == 0) {
-		cCheckPointSupervisor* supervisor = gTheGameManager.m_pRaceManager->m_unk0x64;
+		cCheckPointSupervisor* supervisor = gTheGameManager.m_pRaceManager->m_checkPointSupervisor;
 		if (supervisor == 0) {
 			return 0;
 		}
@@ -659,7 +659,7 @@ int cStartOfRace::UpdateObject(float p_time)
 		if (m_time >= g_k0x52f7b8) {
 			gTheGameManager.SetCamerasActive();
 			m_time = 0.0f;
-			if (gTheGameManager.m_pRaceManager->m_unk0x60 != 0) {
+			if (gTheGameManager.m_pRaceManager->m_isReplay != 0) {
 				m_state = tStartOfRaceStateDelay;
 				RestartTimersAndObjects();
 			}
@@ -761,7 +761,7 @@ void cStartOfRace::End()
 void cStartOfRace::RestartTimersAndObjects()
 {
 	gTheGameManager.ReinitialiseObjectsAndManagers();
-	int v = gTheGameManager.m_pRaceManager->m_unk0x60;
+	int v = gTheGameManager.m_pRaceManager->m_isReplay;
 	FUN_inline_GetFrameTimer()->ResetTimer(v);
 }
 

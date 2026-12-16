@@ -544,16 +544,16 @@ int cGameManager::UpdateObject(float p_time)
 	case tGSRace: {
 		cCredits* list = m_pEndCredits;
 		if (list && list->m_active) {
-			cTextString** it = list->m_items;
+			sCreditsString* it = list->m_items;
 			for (int i = 0; i < list->m_count; it++, i++) {
 				// original: the text is moved before its pointer is tested for null
-				sVec2 delta(0.0f, list->m_unk0x2e8);
-				(*it)->MovePosition(delta);
-				cTextString* item = *it;
+				sVec2 delta(0.0f, list->m_scrollStep);
+				it->m_text->MovePosition(delta);
+				cTextString* item = it->m_text;
 				int visible;
 				if (item) {
 					float top = item->m_desc.m_pos.m_y;
-					if (item->GetStringHeight() + item->m_desc.m_pos.m_y > list->m_unk0x2d8.m_y && top < list->m_unk0x2e0.m_y) {
+					if (item->GetStringHeight() + item->m_desc.m_pos.m_y > list->m_windowMin.m_y && top < list->m_windowMax.m_y) {
 						visible = 1;
 					}
 					else {
@@ -568,15 +568,15 @@ int cGameManager::UpdateObject(float p_time)
 			}
 
 			float bottom;
-			cTextString** last = &list->m_items[list->m_count - 1];
-			if (!*last) {
+			sCreditsString* last = &list->m_items[list->m_count - 1];
+			if (!last->m_text) {
 				bottom = -1.0f;
 			}
 			else {
-				bottom = (*last)->GetStringHeight() + (*last)->m_desc.m_pos.m_y;
+				bottom = last->m_text->GetStringHeight() + last->m_text->m_desc.m_pos.m_y;
 			}
 
-			if (bottom < list->m_unk0x2d8.m_y) {
+			if (bottom < list->m_windowMin.m_y) {
 				list->Stop();
 			}
 		}
@@ -622,9 +622,9 @@ int cGameManager::UpdateObject(float p_time)
 void cCredits::Stop()
 {
 	if (m_active) {
-		cTextString** item = m_items;
+		sCreditsString* item = m_items;
 		for (int i = 0; i < m_count; item++, i++) {
-			(*item)->Free();
+			item->m_text->Free();
 		}
 
 		m_active = 0;
@@ -1131,7 +1131,7 @@ void cGameManager::LoadTrack()
 
 		cObject* supervisor = cObject::GetcObject(aiName, 1, 0);
 		if (m_pRaceManager) {
-			m_pRaceManager->m_unk0x68 = (cAISupervisor*) supervisor;
+			m_pRaceManager->m_aiSupervisor = (cAISupervisor*) supervisor;
 		}
 	}
 
@@ -1139,7 +1139,7 @@ void cGameManager::LoadTrack()
 		String24 cpName;
 		sprintf(cpName.m_name, "CP Supervisor Track %d", gpRaceData->m_trackID);
 		cCheckPointSupervisor* cp = (cCheckPointSupervisor*) cObject::GetcObject(cpName, 1, 0);
-		m_pRaceManager->m_unk0x64 = cp;
+		m_pRaceManager->m_checkPointSupervisor = cp;
 		SetupCpSupervisor(cp, gpRaceData->m_numberOfLaps, gpRaceData->m_raceType == tRaceTypeTimeAttack);
 		if (gpRaceData->m_raceType == tRaceTypeAdventureRace) {
 			gTheGameManager.m_pStoryManager->SetStoryRaceDifficulty();

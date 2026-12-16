@@ -177,7 +177,7 @@ struct sDotColour {
 void cHUD::UpdateMap()
 {
 	if (gTheGameManager.m_gameState != tGSBattle) {
-		cCheckPointSupervisor* supervisor = gTheGameManager.m_pRaceManager->m_unk0x64;
+		cCheckPointSupervisor* supervisor = gTheGameManager.m_pRaceManager->m_checkPointSupervisor;
 		for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			cOverlay* dot = m_sprites[0x12 + i];
 			cRacerGhostCar* replay = ((cLegoRacer*) gpRaceData->m_pRacer[i])->m_unk0x11c;

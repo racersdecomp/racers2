@@ -22,9 +22,10 @@ struct sTextStringProps;
 
 // The address of one entry of cCredits::m_items: the helpers of the race manager unit take it as
 // their this (the previous entry is at this[-1]).
-struct sGmTextSlot {
-	inline void FUN_0040e360(int p_id, const sTextStringProps* p_desc, float p_delta, int p_flag); // create a text under the previous one
-	inline float FUN_0040e430();                                                                    // bottom edge of the text
+// PS2 sCreditsString (Race Control.cpp); Create / GetBottom are our names (UNSURE-NAME).
+struct sCreditsString {
+	inline void Create(int p_id, const sTextStringProps* p_desc, float p_delta, int p_flag); // create a text under the previous one
+	inline float GetBottom();                                                                    // bottom edge of the text
 	inline void FitToScreenWidth();                                                                     // shrink it to fit the screen
 
 	cTextString* m_text; // 0x00
@@ -38,7 +39,7 @@ public:
 	cCredits()
 	{
 		for (int i = 0; i < 180; i++) {
-			m_items[i] = 0;
+			m_items[i].m_text = 0;
 		}
 
 		m_count = 0;
@@ -49,11 +50,11 @@ public:
 	void InitText(); // credits: create the texts (racemanager.cpp)
 
 	int m_count;                 // 0x00
-	cTextString* m_items[180];  // 0x04
-	float m_unk0x2d4;            // 0x2d4 top of the first text
-	sVec2 m_unk0x2d8;            // 0x2d8 visible window, top left (texts whose bottom edge is above m_y are hidden)
-	sVec2 m_unk0x2e0;            // 0x2e0 visible window, bottom right (texts whose top edge is below m_y are hidden)
-	float m_unk0x2e8;            // 0x2e8 scroll step per frame
+	sCreditsString m_items[180]; // 0x04
+	float m_top;            // 0x2d4 top of the first text
+	sVec2 m_windowMin;            // 0x2d8 visible window, top left (texts whose bottom edge is above m_y are hidden)
+	sVec2 m_windowMax;            // 0x2e0 visible window, bottom right (texts whose top edge is below m_y are hidden)
+	float m_scrollStep;            // 0x2e8 scroll step per frame
 	int m_active;                // 0x2ec
 };
 

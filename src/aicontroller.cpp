@@ -682,7 +682,7 @@ void cAIController::CheckpointTest(float p_time)
 		return;
 	}
 
-	cCheckPointSupervisor* race = gTheGameManager.m_pRaceManager->m_unk0x64;
+	cCheckPointSupervisor* race = gTheGameManager.m_pRaceManager->m_checkPointSupervisor;
 	if (race == 0) {
 		return;
 	}
@@ -727,7 +727,7 @@ void cAIController::CheckpointTest(float p_time)
 void cAIController::FUN_00454b00()
 {
 	if (gTheGameManager.m_gameState == tGSRace) {
-		cCheckPointSupervisor* race = gTheGameManager.m_pRaceManager->m_unk0x64;
+		cCheckPointSupervisor* race = gTheGameManager.m_pRaceManager->m_checkPointSupervisor;
 		if (race != 0) {
 			cCheckPointObjectInfo* progress = race->FUN_inline_Find(m_car);
 			if (progress != 0 && progress->GetLap() > progress->GetNumLaps()) {

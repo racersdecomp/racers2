@@ -271,7 +271,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		SetRot(rot);
 		m_matrix = m_rot;
 		m_unk0x1d8 = cWeaponBloodhound::m_LaunchStartVel;
-		cAIObject* entity = gTheGameManager.m_pRaceManager->m_unk0x68->GetAIObject(m_unk0x190->GetCurrentMobile());
+		cAIObject* entity = gTheGameManager.m_pRaceManager->m_aiSupervisor->GetAIObject(m_unk0x190->GetCurrentMobile());
 		m_unk0x4c4 = entity->m_section;
 		m_unk0x4c8 = entity->m_quad;
 		m_unk0x188 = tBloodhoundClimb;
@@ -520,7 +520,7 @@ void cWeaponBloodhound::Render()
 // FUNCTION: LEGORACERS2 0x482de0
 int cWeaponBloodhound::TrackTarget()
 {
-	cAISupervisor* ai = gTheGameManager.m_pRaceManager->m_unk0x68;
+	cAISupervisor* ai = gTheGameManager.m_pRaceManager->m_aiSupervisor;
 	cGeneralMobile* target = 0;
 	if (m_unk0x4cc != 0) {
 		if (m_unk0x4cc->m_unk0xd8 & 0x80) {

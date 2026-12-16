@@ -40,7 +40,7 @@ int cPauseDetector::UpdateObject(float p_dt)
 	int result = 0;
 	switch (gTheGameManager.m_gameState) {
 	case tGSRace:
-		if (gTheGameManager.m_pRaceManager->m_unk0x60 == 0 && gTheGameManager.m_pRaceManager->m_state >= tRaceManagerStateCountdown && gTheGameManager.m_pRaceManager->m_state <= tRaceManagerStateRacing &&
+		if (gTheGameManager.m_pRaceManager->m_isReplay == 0 && gTheGameManager.m_pRaceManager->m_state >= tRaceManagerStateCountdown && gTheGameManager.m_pRaceManager->m_state <= tRaceManagerStateRacing &&
 			gpRaceData->m_raceType != tRaceTypeDemo) {
 			pause = 1;
 		}

@@ -716,7 +716,7 @@ void cMechAIObject::CheckpointTest(float p_time)
 		return;
 	}
 
-	cCheckPointSupervisor* race = gTheGameManager.m_pRaceManager->m_unk0x64;
+	cCheckPointSupervisor* race = gTheGameManager.m_pRaceManager->m_checkPointSupervisor;
 	if (race == 0) {
 		return;
 	}
