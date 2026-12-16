@@ -549,9 +549,9 @@ int cOverlayTextureManager::GetPlayerFaceIndex(int* p_pos)
 	int table[8];
 	table[0] = 7;
 	cBodypartManager* db = gTheGameManager.m_pBodypartManager;
-	int x = (p_pos[0] - db->m_unk0x458) + 8;
+	int x = (p_pos[0] - db->m_headCount) + 8;
 	table[1] = 6;
-	int y = (p_pos[1] - db->m_unk0x470) + 8;
+	int y = (p_pos[1] - db->m_faceGroupCount) + 8;
 	table[2] = 4;
 	table[3] = 3;
 	table[4] = 2;
