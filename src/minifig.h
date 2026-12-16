@@ -36,29 +36,6 @@ struct sMiniFigDesc : public sInitCObject {
 };
 
 
-// cObject::m_flags viewed on its own: bit 3 (0x08) is "visible"; 0x2000000 is set whenever it is
-// cleared.
-struct sMiniFigFlags {
-	// Layer bits of a character part: clear 0x1f2000, set 0xc000 (body) / clear 0x1fc000, set 0x2000 (head).
-	void FUN_inline_SetBody()
-	{
-		m_flags = m_flags & 0xffe0dfff | 0xc000;
-	}
-	void FUN_inline_SetHead()
-	{
-		m_flags = m_flags & 0xffe03fff | 0x2000;
-	}
-
-	void FUN_inline_SetBit2()
-	{
-		if ((m_flags & 2) != 2) {
-			m_flags |= 2;
-		}
-	}
-
-	unsigned int m_flags;
-};
-
 class cLegoMiniFig;
 
 // Contact record handed to the body's collision slot (0x451640). Provisional.
@@ -105,15 +82,6 @@ public:
 
 extern cUnk0x5430f8* gpLegoCollisionEffects;
 
-// What gTheGameManager.m_pEffectsManager->m_unk0x88 points at (0x4766c0: spawn a spray at a position). Provisional.
-class cEffectFlameTrails;
-typedef cEffectFlameTrails cUnk0x4766c0; // rageflame.h
-
-struct sUnk0x55449cView {
-	char m_unk0x00[0x88];       // 0x00
-	cUnk0x4766c0* m_unk0x88;    // 0x88
-};
-
 // Description of the body of a character (model, skeleton and animation files): a cSkeleton
 // description (sSkeletonDesc, skeleton.h: its 0x80 bytes at 0xf0 are the "bsb" skeleton file name)
 // plus the "skn" name at 0x170; the model is the "md2" in sGeneralMobileDesc.
@@ -143,8 +111,6 @@ public:
 	}
 	cLegoSkeleton(sSkeletonDesc* p_desc); // 0x44ec20
 
-	sMiniFigFlags* FUN_inline_Flags() { return (sMiniFigFlags*) &GetControl(); }
-
 	virtual int UpdatePhysics();                         // 0x4518d0 (and 0x451a80, the thunk for the body's slot)
 	virtual void ProcessMessage(String24& p_name, void* p_value); // 0x451960 (cObject slot 15)
 	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
@@ -159,48 +125,6 @@ public:
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void SetFeedback(float); // PS2-DECL: cLegoSkeleton::SetFeedback(float)
 };
-
-// The objects at 0x554470 (unk554470.h cSecondaryManager; its m_unk0x6c is the cCarBuilderManager), 0x5544b4
-// (bonusgame.h cBonusGameManager), 0x554474 (startlights.h cRaceManager) and 0x53e3c0 (gamemanager.h sRaceData)
-// seen from the character code.
-
-
-
-class cMiniFigGame {
-public:
-	char m_unk0x00[0xf8]; // 0x00
-	int m_unk0xf8;        // 0xf8
-};
-inline cMiniFigGame* FUN_inline_MiniFigGame() { return (cMiniFigGame*) gTheGameManager.m_pBonusGameManager; }
-
-// Provisional: the tracks table gTheGameManager.m_pRaceManager points at (checkpoint positions per index).
-struct sUnk0x554474Entry {
-	char m_unk0x00[0x168]; // 0x00
-	Vector m_unk0x168;      // 0x168
-};
-
-struct sUnk0x554474Inner {
-	char m_unk0x00[0x68];             // 0x00
-	sUnk0x554474Entry* m_unk0x68[8];  // 0x68
-	char m_unk0x88[0x134 - 0x88];     // 0x88
-	int m_unk0x134;                   // 0x134
-};
-
-class cMiniFigTracks {
-public:
-	char m_unk0x00[0x64];       // 0x00
-	sUnk0x554474Inner* m_unk0x64; // 0x64
-};
-inline cMiniFigTracks* FUN_inline_MiniFigTracks() { return (cMiniFigTracks*) gTheGameManager.m_pRaceManager; }
-
-
-// Provisional: object the car links to (m_unk0x14 is an index into gTheGameManager.m_pRaceManager's table).
-struct sCarLink {
-	char m_unk0x00[0x14]; // 0x00
-	int m_unk0x14;        // 0x14
-};
-
-// The vehicle a character stands next to or rides in is its racer (aisupervisor.h cLegoRacer).
 
 // Members of cLegoMiniFig with inline constructors (the original constructed them in the initialiser
 // list: zero vector, identity rotation).

@@ -20,6 +20,10 @@
 #include "surfacemanager.h"
 #include "eventnames.h"
 #include "chardb.h"
+#include "bonusgame.h"
+#include "checkpoint.h"
+#include "effectsmanager.h"
+#include "racemanager.h"
 #include "mathmacros.h"
 #include "random.h"
 #include "unk679e34.h"
@@ -183,13 +187,13 @@ void cLegoMiniFig::InitialiseObject()
 	m_unk0x170 = 0;
 	ResetForcedTexture();
 	ResetForcedMaterial();
-	m_unk0x64->FUN_inline_Flags()->FUN_inline_SetBody();
+	m_unk0x64->GetControl().SetAIData(6);
 	m_unk0x64->m_unk0x39c = this;
 	m_unk0x64->SetPos(m_unk0xbc);
 	m_unk0x64->SetRot(m_unk0xc8);
 	m_unk0x64->InitialiseWalkingValues(m_unk0x5c, 0);
 	m_unk0x68->InitialiseObject();
-	m_unk0x68->FUN_inline_Flags()->FUN_inline_SetHead();
+	m_unk0x68->GetControl().SetAIData(1);
 	if (m_unk0x80 == tRaceHuman) {
 		m_unk0x98 = m_unk0xd8;
 		m_unk0xa0 = m_unk0xdc;
@@ -939,7 +943,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 			if (dir.m_y > 0.25f) {
 				Vector pos = m_unk0x18c;
 				pos.m_y += 0.2f;
-				((sUnk0x55449cView*) gTheGameManager.m_pEffectsManager)->m_unk0x88->DropTrail(pos, dir, m_pPhysicsObject, 1);
+				gTheGameManager.m_pEffectsManager->m_pFlameTrails->DropTrail(pos, dir, m_pPhysicsObject, 1);
 			}
 		}
 		else {
@@ -1001,7 +1005,7 @@ void cLegoMiniFig::ModeInitStanding()
 	anim->SetManualBlend(1.0f);
 	cCollisionSystem::EnableCollisions(m_unk0x64->GetCollisionObject());
 	m_unk0x64->FUN_inline_SyncMobile();
-	m_unk0x64->FUN_inline_Flags()->FUN_inline_SetBit2();
+	m_unk0x64->GetControl().SetPhysicsSleep(1);
 	m_unk0x64->SetForwardDirFromQuat(m_unk0xc8);
 }
 
@@ -1010,9 +1014,9 @@ void cLegoMiniFig::ModeStanding(float p_time)
 {
 	PositionFigHead();
 	if (gTheGameManager.m_gameState == tGSBonus) {
-		int value = FUN_inline_MiniFigGame()->m_unk0xf8;
+		int value = gTheGameManager.m_pBonusGameManager->m_state;
 		if (gpRaceData->m_worldID == tWorldSandyBay && m_unk0x5c == 0) {
-			if (value == 1 || value == 2) {
+			if (value == tBonusStatePressWhenReady || value == tBonusStateActive) {
 				m_unk0x64->MoveWalkerSkeleton(1.0f, 1);
 			}
 		}
@@ -1031,15 +1035,15 @@ void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 		}
 	}
 	else if (gTheGameManager.m_gameState == tGSRace) {
-		sCarLink* link = (sCarLink*) m_unk0x5c->m_unk0x120;
+		cCheckPointObjectInfo* link = m_unk0x5c->m_unk0x120;
 		if (link) {
-			int index = link->m_unk0x14;
-			cMiniFigTracks* tracks = FUN_inline_MiniFigTracks();
+			int index = link->NearestCPIndex;
+			cRaceManager* tracks = gTheGameManager.m_pRaceManager;
 			if (!index) {
-				index = tracks->m_unk0x64->m_unk0x134;
+				index = tracks->m_unk0x64->m_start;
 			}
 
-			Vector* trackPos = &tracks->m_unk0x64->m_unk0x68[index]->m_unk0x168;
+			Vector* trackPos = &tracks->m_unk0x64->m_checkPoints[index - 1]->GetGateCentre();
 			Vector target = *trackPos;
 			m_unk0x64->HeadOverride(1);
 			m_unk0x64->FUN_inline_SetHeadTarget(target);
