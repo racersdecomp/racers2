@@ -158,3 +158,4 @@ eventkeywords.cpp	desc	n/a	no desc struct or factory object in file (card item 6
 slizerdisk.cpp	enum	*1	m_bounceCount == 0x32 is a bounce limit (50), not a state; other compares are -1 sentinels and loop indices	son184
 car.cpp	desc	done	sCarDesc -> PS2 sInitCar (cCar::cCar(sInitCar*)); sInitCarFloats view sCarDescFloats kept (no PS2 layout)	op156
 oggutil.cpp	inherent	\(unsigned short\*\) pdw\)\[[01]\]	WAV chunk header words read from the DWORD chunk walk (same walk as the son133 entry; op157 sample)	op157
+carai.cpp	enum	m_tick (==|!=) (9|17|25)	m_tick is the 0..24 frame counter that spreads the AI work over 25 updates; 1/9/17/25 are schedule slots, not states	op158

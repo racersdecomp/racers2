@@ -160,7 +160,7 @@ public:
 	int m_hasSaved2;             // 0x218 nonzero: use m_savedPos2 / m_savedRot2 to respawn
 	Vector m_savedPos2;          // 0x21c
 	Quaternion m_savedRot2;      // 0x228
-	float m_unk0x238;            // 0x238
+	int m_unk0x238;              // 0x238 counter (cCarAIObject: reset after 2)
 	float m_unk0x23c;            // 0x23c countdown to the next save (2.0)
 	float m_unk0x240;            // 0x240 AI skill (copied from the game state)
 	float m_unk0x244;            // 0x244 0.3
