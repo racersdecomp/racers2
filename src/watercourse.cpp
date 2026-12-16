@@ -34,7 +34,7 @@ sWaterCourseDesc::sWaterCourseDesc()
 
 	Vector p(-15.0f, 0.0f, 0.0f);
 	for (int i = 0; i < m_numPoints; i++) {
-		*(Vector*) &m_points[i].m_x = p;
+		m_points[i].m_pos = p;
 		m_points[i].m_length = 1.0f;
 		m_points[i].m_width = 5.0f;
 		p += Vector(10.0f, 0.0f, 0.0f);
@@ -113,7 +113,7 @@ void cWaterCourse::InitialiseObject()
 
 	if (pathVertices->Open(0, 0, 1, 0) == 1) {
 		for (i = 0; i < m_desc.m_numPoints; i++) {
-			pathVertices->SetVector(i, *(const Vector*) &m_desc.m_points[i]);
+			pathVertices->SetVector(i, m_desc.m_points[i].m_pos);
 			Vector normal;
 			normal.Set(0.0f, 0.0f, -1.0f);
 			pathVertices->SetNormal(i, normal);
@@ -218,13 +218,8 @@ void cWaterCourse::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x500d20
-cWaterCourseGrid::cWaterCourseGrid()
+cWaterCourseGrid::cWaterCourseGrid() : m_vertices(0), m_heights(0)
 {
-	m_vertices = 0;
-	m_heights = 0;
-	m_cell = -1;
-	m_shift = 0;
-	m_offset = 0;
 	m_radius = 0.0f;
 	m_built = 0;
 }
@@ -279,20 +274,20 @@ int cWaterCourse::UpdateObject(float p_time)
 		cWaterCourseGrid* seg = (cWaterCourseGrid*) ((char*) m_segments + i * 0x3c);
 		float scroll = m_desc.m_scrollSpeed0 * 0.001f;
 		if (m_desc.m_reverse == 0) {
-			seg->m_v0 = scroll + seg->m_v0;
-			seg->m_v1 = m_desc.m_scrollSpeed1 * 0.001f + seg->m_v1;
+			seg->m_uv0.m_y = scroll + seg->m_uv0.m_y;
+			seg->m_uv1.m_y = m_desc.m_scrollSpeed1 * 0.001f + seg->m_uv1.m_y;
 		}
 		else {
-			seg->m_v0 -= m_desc.m_scrollSpeed0 * 0.001f;
-			seg->m_v1 -= m_desc.m_scrollSpeed1 * 0.001f;
+			seg->m_uv0.m_y -= m_desc.m_scrollSpeed0 * 0.001f;
+			seg->m_uv1.m_y -= m_desc.m_scrollSpeed1 * 0.001f;
 		}
 
-		if (seg->m_v0 >= 8.0f) {
-			seg->m_v0 = seg->m_v0 - 8.0f;
+		if (seg->m_uv0.m_y >= 8.0f) {
+			seg->m_uv0.m_y = seg->m_uv0.m_y - 8.0f;
 		}
 
-		if (seg->m_v1 >= 8.0f) {
-			seg->m_v1 = seg->m_v1 - 8.0f;
+		if (seg->m_uv1.m_y >= 8.0f) {
+			seg->m_uv1.m_y = seg->m_uv1.m_y - 8.0f;
 		}
 
 		seg->m_built = 0;
@@ -307,22 +302,22 @@ void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, floa
 	if (p_mode == 1) {
 		// Texture coordinates of both layers, with a ripple in u.
 		if (m_vertices->Open(0, 0, 0, 0) == 1) {
-			sVec2 uv0 = *(sVec2*) &m_u0;
-			sVec2 uv1 = *(sVec2*) &m_u1;
-			sVec2 step(1.0f / (float) (m_grid - 1), m_extentV / (float) (m_grid - 1));
+			sVec2 uv0 = m_uv0;
+			sVec2 uv1 = m_uv1;
+			sVec2 step(1.0f / (float) (m_grid - 1), m_extent.m_y / (float) (m_grid - 1));
 			m_vertices->SetVertex(0);
 			for (int row = 0; row < m_grid; row++) {
-				uv0.m_x = m_u0;
-				uv1.m_x = m_u1;
+				uv0.m_x = m_uv0.m_x;
+				uv1.m_x = m_uv1.m_x;
 				for (int col = 0; col < m_grid; col++) {
 					sVec2 uv = uv0;
 					uv.m_x = sinf(((float) g_waterOctaves[col & 3] * 1.52587890625e-05f) *
 										(float) ((m_grid - 1) * p_index + row)) * p_amplitude + uv0.m_x;
-					m_vertices->SetTextureCoord(0, (float*) &uv);
+					m_vertices->SetTextureCoord(0, &uv.m_x);
 					uv = uv1;
 					uv.m_x = sinf(((float) g_waterOctaves[(col + 1) & 3] * 1.52587890625e-05f) *
 										(float) ((m_grid - 1) * p_index + row)) * p_amplitude + uv1.m_x;
-					m_vertices->SetTextureCoord(1, (float*) &uv);
+					m_vertices->SetTextureCoord(1, &uv.m_x);
 					m_vertices->SetNextVertex();
 					uv0.m_x = step.m_x + uv0.m_x;
 					uv1.m_x = step.m_x + uv1.m_x;
@@ -339,9 +334,9 @@ void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, floa
 	else if (m_built == 0) {
 		// Heights, and the scrolled texture coordinates of the second vertex stream.
 		if (m_vertices->Open(0, 0, 0, 0) == 1) {
-			float x = m_v0;
-			float z = m_v1;
-			float dv = m_extentV / (float) (m_grid - 1);
+			float x = m_uv0.m_y;
+			float z = m_uv1.m_y;
+			float dv = m_extent.m_y / (float) (m_grid - 1);
 			char* leftVertex = m_vertices->GetVertexOffset(0);
 			char* rightVertex = m_vertices->GetVertexOffset(0) + m_vertices->GetTextureCoordsOffset() + 4;
 			int stride = m_vertices->GetVertexSize();
@@ -392,9 +387,9 @@ void cWaterCourse::RenderDirectly(void* p_unused)
 	float amplitude = m_desc.m_rippleScale * 0.1f;
 	int i;
 	cWaterCourseGrid* seg;
-	if (map && m_segments[0].m_cell == -1) {
+	if (map && m_segments[0].m_link.m_layer == -1) {
 		for (i = 0, seg = m_segments; i < m_desc.m_numPoints; i++, seg++) {
-			((cUnk0x4d40a0*) map)->GetOcclusionLink(seg->m_centre, seg->m_radius, *(cOcclusionLink*) &seg->m_cell);
+			((cUnk0x4d40a0*) map)->GetOcclusionLink(seg->m_centre, seg->m_radius, seg->m_link);
 		}
 	}
 
@@ -404,7 +399,7 @@ void cWaterCourse::RenderDirectly(void* p_unused)
 			continue;
 		}
 
-		if (map && map->IsLinkOccluded(*(cOcclusionLink*) &seg->m_cell)) {
+		if (map && map->IsLinkOccluded(seg->m_link)) {
 			continue;
 		}
 
@@ -453,9 +448,9 @@ void cWaterCourse::GetBezierPoint(sWaterCourseDesc& p_desc, Vector& p_pos, float
 		float weight = binomial * powf(p_t, i);
 		weight *= powf(1.0f - p_t, n - i);
 		// Indexed, not a cursor: c2 strength-reduces m_points[i] to a cursor biased one element ahead.
-		p_pos.m_x = weight * p_desc.m_points[i].m_x + p_pos.m_x;
-		p_pos.m_y = weight * p_desc.m_points[i].m_y + p_pos.m_y;
-		p_pos.m_z = weight * p_desc.m_points[i].m_z + p_pos.m_z;
+		p_pos.m_x = weight * p_desc.m_points[i].m_pos.m_x + p_pos.m_x;
+		p_pos.m_y = weight * p_desc.m_points[i].m_pos.m_y + p_pos.m_y;
+		p_pos.m_z = weight * p_desc.m_points[i].m_pos.m_z + p_pos.m_z;
 		p_width = weight * p_desc.m_points[i].m_width + p_width;
 	}
 }

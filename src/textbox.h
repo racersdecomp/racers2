@@ -37,7 +37,6 @@ struct sTextBoxVoiceSet {
 	const char* m_stem; // 0x08 file stem
 };
 
-struct sFeColour; // frontend.h
 
 // Speaker of a text box / NPC text. PS2 names the type; the enumerators are ours (UNSURE-NAME), from the name
 // strings of the speaker table g_textBoxSpeakers (entry 38 has an empty name string; named from its name text key NPC_NM_BERG "The Berg", op149).
