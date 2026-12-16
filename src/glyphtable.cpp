@@ -157,7 +157,7 @@ void cSpecialCharManager::SetPlayerName(const sPlayerName& p_name, int p_index)
 {
 	sSpecialCharString* str = m_stringStore + p_index;
 	wchar_t* dst = str->m_string;
-	const wchar_t* src = (const wchar_t*) &p_name;
+	const wchar_t* src = p_name.m_chars;
 	do {
 		*dst++ = *src;
 	} while (*src++ != 0);

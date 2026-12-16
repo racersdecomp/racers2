@@ -21,7 +21,7 @@ unsigned short g_fpuControlWord;
 int g_messageBoxOk;
 
 // FUNCTION: LEGORACERS2 0x4e7ae0
-void cObjectList::DoNetworkStoreRecall(int* p_frame)
+void cObjectList::DoNetworkStoreRecall(unsigned int* p_frame)
 {
 	if (!cApplication::GetApp()->IsEditor()) {
 		gpControlInterface->m_unk0x18 = *p_frame;

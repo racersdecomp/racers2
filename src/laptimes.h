@@ -45,7 +45,7 @@ struct sLapTime {
 // VTABLE: LEGORACERS2 0x5363d8
 class cLapTimer : public cObject {
 public:
-	cLapTimer(sObjectDesc* p_desc);
+	cLapTimer(sLapTimerDesc* p_desc);
 	~cLapTimer();
 
 	void InitialiseObject();        // vtable+0x10: reset
