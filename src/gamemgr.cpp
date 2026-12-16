@@ -797,7 +797,7 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 
 	cOverlayTextureManager* list = gTheGameManager.m_pOverlayTextureManager;
 	for (int j = 0; j < gpRaceData->m_numberOfRacers; j++) {
-		if (gpRaceData->m_racerData[j].m_controlType == 1) {
+		if (gpRaceData->m_racerData[j].m_controlType == tRacerControlHuman) {
 			list->FUN_00435b40((int*) &gpRaceData->m_racerData[j].m_character);
 		}
 	}
@@ -1161,7 +1161,7 @@ void cGameManager::LoadTrack()
 	int humans = 0;
 	for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 		if (gpRaceData->m_pRacer[i] == 0) {
-			if (gpRaceData->m_racerData[i].m_controlType == 1) {
+			if (gpRaceData->m_racerData[i].m_controlType == tRacerControlHuman) {
 				gpRaceData->m_racerData[i].m_camera = humans;
 				humans++;
 			}
