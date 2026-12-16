@@ -40,10 +40,11 @@ struct sRainSplash {
 	int m_active;        // 0x18
 };
 
-// Description of a cWorldRainManager record: the common head followed by the number of drops.
+// Description of a cWorldRainManager record: the common head followed by the number of drops (PS2 sInitRain, the
+// cWorldRain constructor parameter).
 // SIZE 0x38
-struct sWorldRainDesc : public sInitCObject {
-	sWorldRainDesc() : sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)) {}
+struct sInitRain : public sInitCObject {
+	sInitRain() : sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)) {}
 
 	int m_numDrops; // 0x34
 };
@@ -52,7 +53,7 @@ struct sWorldRainDesc : public sInitCObject {
 // SIZE 0x40c
 class cWorldRain : public cEffectRenderer {
 public:
-	cWorldRain(sWorldRainDesc* p_desc, cObject* p_owner);
+	cWorldRain(sInitRain* p_desc, cCamera* p_owner); // PS2 cWorldRain::cWorldRain(sInitRain*,cCamera*)
 	~cWorldRain() {}
 
 	void Initialise();        // 0x46b4d0 init
@@ -105,7 +106,7 @@ public:
 
 	cWorldRain* m_rain[4];            // 0x58
 	int m_count;                 // 0x68
-	sWorldRainDesc m_desc;       // 0x6c
+	sInitRain m_desc;       // 0x6c
 };
 
 // VTABLE: LEGORACERS2 0x532abc

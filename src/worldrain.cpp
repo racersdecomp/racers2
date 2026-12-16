@@ -45,11 +45,11 @@ void sRainSplash::FUN_0046b310(float p_aspect)
 }
 
 // FUNCTION: LEGORACERS2 0x46b470
-cWorldRain::cWorldRain(sWorldRainDesc* p_desc, cObject* p_owner)
+cWorldRain::cWorldRain(sInitRain* p_desc, cCamera* p_owner)
 	: m_drops(0), m_flash(0), m_lines(0), m_quads(0)
 {
 	m_numDrops = p_desc->m_numDrops;
-	m_owner = (cCamera*) p_owner;
+	m_owner = p_owner;
 }
 
 // The thunder sounds are shared by all rains (function-local statics of cWorldRain::VTable0x00 in
@@ -264,7 +264,7 @@ void cWorldRain::Initialise()
 	sInitSoundEffect* descs = &s_descs.m_a;
 	String24* names = &s_names.m_a;
 	for (i = 0; i < 3; i++) {
-		sound->SfxAddSound(&descs[i], (cObject*) (void*) this, 0);
+		sound->SfxAddSound(&descs[i], this, 0);
 		cSoundVoice* voice = sound->SfxGetSound((cObject*) (void*) this, &names[i]);
 		m_sounds[i] = voice;
 		voice->SetFlags(0x100);
@@ -694,7 +694,7 @@ void cWorldRain::SetupRainDrops()
 cWorldRainManager::cWorldRainManager(sObjectDesc* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_count(0)
 {
-	m_desc = *(sWorldRainDesc*) p_desc;
+	m_desc = *(sInitRain*) p_desc;
 }
 
 // FUNCTION: LEGORACERS2 0x46d5d0
