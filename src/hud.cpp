@@ -125,7 +125,7 @@ cHUD::~cHUD()
 
 
 // GLOBAL: LEGORACERS2 0x53fc4c
-const char* g_unk0x53fc4c = "Game Data\\HUD\\Bonus Games\\map.tga";
+const char* BonusMapTexture = "Game Data\\HUD\\Bonus Games\\map.tga";
 
 // The description of the HUD's 3D arrow, built from temporaries (descinit.h sInitGeneralMobile).
 // The placement temporary is an sPlacementDesc (PS2 sInitAtomPhysics): its int SurfaceIndex is why the last
@@ -331,7 +331,7 @@ void cHUD::InitialiseObject()
 		map.m_texture.m_uv[0].m_y = 1.0f;
 		map.m_texture.m_uv[1].m_x = 1.0f;
 		map.m_texture.m_uv[1].m_y = 0.0f;
-		int texture = gpRenderer->LoadTexture(g_unk0x53fc4c, 0, -1, 1, 1);
+		int texture = gpRenderer->LoadTexture(BonusMapTexture, 0, -1, 1, 1);
 		map.m_texture.m_page = texture;
 		map.m_transparency = tAdditiveAlphaOptimised;
 		map.m_color = cBGRA(0xff, 0xff, 0xff, 0);

@@ -92,7 +92,7 @@ generalstatic.cpp	desc	done	cGeneralStatic(cTypeId, sInitGeneralStatic*) (PS2 HI
 textbox.cpp	raw	sprintf\(name\.m_name	string buffer plus printf argument, not an offset (card item 2: false positive)	son150
 textbox.cpp	desc	open	cTextBox ctor takes sObjectDesc* (PS2 sInitTextBox*, not declared); (sObjectDesc*) &desc cast in the manager	son150
 stealth.cpp	raw	m_unk0x198 \+ 1	keyframe-table index arithmetic on a member value, not an offset (card item 2)	son152
-stealth.cpp	enum	n == 6	keyframe index into g_unk0x533d60 (8 keys), not a state (card item 3)	son152
+stealth.cpp	enum	n == 6	keyframe index into StealthFadeTable (8 keys), not a state (card item 3)	son152
 gamemgr.cpp	desc	done	cGameManager(sInitGameManager*) as PS2; sub-manager desc casts belong to those classes (note only)	son151
 chardb.cpp	raw	GetMemoryHigh\(size \+ 0x40	void* allocator return cast, not an offset (card item 2: false positive)	son126/son154
 chardb.cpp	desc	n/a	no desc struct of its own: the ctor passes the base sObjectDesc plus an sFileName[8] array	son154

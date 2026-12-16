@@ -1785,3 +1785,10 @@ AB:v	cUnk0x54:VTable0x0c	GetSurfacePropsAtPos
 AB:v	cUnk0x54:VTable0x38	StoreSpecialContact
 AB:v	cUnk0x67a318Client:VTable0x04	Update
 AB:v	cUnk0x67a318Client:VTable0x08	Render
+# op145 naming lane N1 stage 1 (2026-12-16): class-scoped members (PS2 DWARF, exact layout) keyed Class::old; globals by token
+N1:e	cLight::m_unk0x30	m_switchedOn
+N1:e	cLight::m_unk0x34	m_pertinent
+N1:e	cLight::m_unk0x38	m_internalID
+N1:e	cBoundingBox::m_unk0x60	m_circular
+N1:a	g_unk0x533d60	StealthFadeTable
+N1:a	g_unk0x53fc4c	BonusMapTexture

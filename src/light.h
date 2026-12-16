@@ -33,14 +33,14 @@ struct sLightDesc {
 	char m_model[4];        // 0x98
 };
 
-// Second base class of every light object (at 0x58, 0x3c bytes); the constructor is inline. The name is a guess.
+// Second base class of every light object (at 0x58, 0x3c bytes); the constructor is inline. Name and layout: PS2 DWARF cLight.
 class cLight {
 public:
 	cLight(sLightDesc* p_desc)
 		: m_ambient(p_desc->m_ambient), m_diffuse(p_desc->m_diffuse), m_specular(p_desc->m_specular)
 	{
-		m_unk0x30 = 0;
-		m_unk0x38 = -1;
+		m_switchedOn = 0;
+		m_internalID = -1;
 	}
 	// The front end's lights are built from an init block (w/g38, inlined at 0x4297d0).
 	cLight(const struct sLightInit* p_init);
@@ -52,9 +52,9 @@ public:
 	sColour m_ambient;  // 0x00
 	sColour m_diffuse;  // 0x10
 	sColour m_specular; // 0x20
-	int m_unk0x30;    // 0x30
-	int m_unk0x34;    // 0x34
-	int m_unk0x38;    // 0x38
+	int m_switchedOn;   // 0x30 PS2 cLight::SwitchedOn
+	int m_pertinent;    // 0x34 PS2 cLight::Pertinent
+	int m_internalID;   // 0x38 PS2 cLight::InternalID (unsigned int on PS2)
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void DeleteLight(); // PS2-DECL: cLight::DeleteLight()
 };
@@ -103,8 +103,8 @@ struct sLightInit {
 inline cLight::cLight(const sLightInit* p_init)
 	: m_ambient(p_init->m_ambient), m_diffuse(p_init->m_diffuse), m_specular(p_init->m_specular)
 {
-	m_unk0x30 = 0;
-	m_unk0x38 = -1;
+	m_switchedOn = 0;
+	m_internalID = -1;
 }
 
 inline cDirectionalLight::cDirectionalLight(sObjectDesc* p_desc, const sLightInit* p_init)

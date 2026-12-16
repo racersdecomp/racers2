@@ -41,13 +41,13 @@ struct sModelGroup {
 	cRenderGroup* GetRenderGroups() { return m_meshes; }
 };
 
-// Bounding box: the 8 corners, their centre and radius. The name is a guess.
+// Bounding box: the 8 corners, their centre and radius. Name and layout: PS2 DWARF cBoundingBox.
 // SIZE 0x74
 struct cBoundingBox {
-	cBoundingBox() : m_unk0x60(1), m_radius(0) {}
+	cBoundingBox() : m_circular(1), m_radius(0) {}
 	// No PS2 symbol (a one-line getter is inlined everywhere); the radius is copied box to box through the FPU.
 	float GetRadius() const { return m_radius; }
-	int IsCircular() const { return m_unk0x60; } // PS2 cBoundingBox::Circular
+	int IsCircular() const { return m_circular; }
 	inline void SetFromBox(const Vector& p_min, const Vector& p_max, const Matrix& p_matrix, const Vector& p_translation); // model.cpp (op64 UNSURE-NAME)
 	// The smallest and largest corner coordinates of the box (the loop of CalculateCircular; also used by
 	// cCarBrickManager::InitialiseBody). One definition for both sites. UNSURE-NAME: no PS2 symbol (MW inlines it).
@@ -67,7 +67,7 @@ struct cBoundingBox {
 	// FUNCTION: LEGORACERS2 0x4a8ed0
 	void CalculateCircular()
 	{
-		m_unk0x60 = 1;
+		m_circular = 1;
 
 		Vector min;
 		Vector max;
@@ -78,16 +78,16 @@ struct cBoundingBox {
 
 		if (dx < dz) {
 			if (dz > 0.0f && dx / dz > 0.5f) {
-				m_unk0x60 = 0;
+				m_circular = 0;
 			}
 		}
 		else if (dx > 0.0f && dz / dx > 0.5f) {
-			m_unk0x60 = 0;
+			m_circular = 0;
 		}
 	}
 
 	Vector m_corners[8]; // 0x00
-	int m_unk0x60;      // 0x60 cleared when the box is flat (x/z extents differ by more than 2x) PS2? Circular
+	int m_circular;      // 0x60 PS2 cBoundingBox::Circular; cleared when the box is flat (x/z extents differ by more than 2x)
 	Vector m_centre;     // 0x64
 	float m_radius;     // 0x70
 };
