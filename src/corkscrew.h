@@ -117,7 +117,7 @@ inline void FUN_inline_CorkColumn(Matrix& p_m, int p_c, float p_x, float p_y, fl
 // VTABLE: LEGORACERS2 0x533664 cMobilePhysics
 class cWeaponCorkScrew : public cWeapon {
 public:
-	cWeaponCorkScrew(sGeneralMobileDesc* p_desc); // 0x483a50
+	cWeaponCorkScrew(sInitGeneralMobile* p_desc); // 0x483a50
 	~cWeaponCorkScrew();                          // 0x483b00 (0x483ae0 is the deleting destructor)
 
 	void InitialiseObject();             // slot 4: 0x483b20

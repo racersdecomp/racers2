@@ -35,7 +35,7 @@ enum eWeaponKind {
 // VTABLE: LEGORACERS2 0x53349c cMobilePhysics
 class cLegoWeapon : public cGeneralMobile {
 public:
-	cLegoWeapon(sGeneralMobileDesc* p_desc);
+	cLegoWeapon(sInitGeneralMobile* p_desc);
 	// No destructor of its own: the derived destructors call cGeneralMobile's (0x4bcea0).
 
 	void InitialiseObject();

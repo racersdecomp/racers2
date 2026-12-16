@@ -21,7 +21,7 @@
 const float g_unk0x52f314 = 0.3f;
 
 // FUNCTION: LEGORACERS2 0x403890
-cLegoBrickObject::cLegoBrickObject(sObjectDesc& p_desc) : cGeneralStatic(9, &p_desc), m_origModel(0)
+cLegoBrickObject::cLegoBrickObject(sInitLegoBrickObject& p_desc) : cGeneralStatic(9, &p_desc), m_origModel(0)
 {
 }
 

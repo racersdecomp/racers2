@@ -19,7 +19,7 @@ terrain2.cpp	enum	*	layer-index nibble switch (case 2/3) + xScale == 8/4/2 scale
 terrain2.cpp	desc	done	sInitTerrain2 : sInitCObject, cTerrain2(sInitTerrain2*) as PS2	op135
 minifig.cpp	raw	m_unk0x(124|60|174) [+-]	value arithmetic on a member, not an offset (card item 2)	son128
 minifig.cpp	enum	m_unk0x90 == -2	face-ID sentinel (-1 alien, -2 Rama body), not a state (card item 3)	son128
-minifig.cpp	desc	open	sMiniFigDesc : sInitCObject done; sMiniFigBodyDesc twin gone, body descs are sInitSkeleton and cLegoSkeleton(sInitSkeleton&) (op142); left: (sGeneralMobileDesc*) &MyInitHeadGM = D1 twin	op142
+minifig.cpp	desc	done	sMiniFigDesc : sInitCObject; body descs sInitSkeleton (op142); MyInitHeadGM is sInitGeneralMobile, cUnk0x5308d0(8, &MyInitHeadGM) cast-free (op143 D1 twin collapse)	op143
 legocar.cpp	raw	m_unk0x[0-9a-f]+ [+-] ([0-9]+\.[0-9]+f|1\))	float / count arithmetic on a member (x + 1.0f, x - 0.1f, count - 1), not a byte offset (card item 2)	op137
 legocar.cpp	enum	188-200	switch on the wheel index i (0..3), not a state (card item 3)	op137
 legocar.cpp	enum	395-450	switch on the wheel index i (0..3) for wheel positions / directions, not a state (card item 3)	op137
@@ -34,7 +34,7 @@ tipbox.cpp	desc	n/a	cMenuBox is not a factory object; no init desc	son130
 unk463b60.cpp	raw	Pick(Head|Torso|Legs)\(m_unk0x[0-9a-f]+ - 1	arithmetic on a count value (random-part index), not an offset view: 3 false positives	son132
 unk463b60.cpp	desc	n/a	no init desc of its own; sUnk0x44e420Desc is a typedef of sMiniFigDesc (minifigfactory.h)	son132
 carbuilder.cpp	enum	*4	corner index j (0..3) of the four pegs in ActivateANewBrick, not a state (card item 3)	son131
-carbuilder.cpp	desc	done	sCarBuilderDesc head as sInitCObject base, cBrickManager(sCarBuilderDesc*) cast-free (PS2 has no cBrickManager ctor: sInit name unknown); left: (sObjectDesc*) at cGeneralStatic = D1 twin	op141
+carbuilder.cpp	desc	done	sCarBuilderDesc head as sInitCObject base, cBrickManager(sCarBuilderDesc*) cast-free (op141); cGeneralStatic(9, &desc) cast-free after the D1 collapse (cGeneralStatic takes sInitGeneralStatic*, op143)	op143
 oggutil.cpp	enum	*24	18 DirectSound HRESULT cases, 4 RIFF fourcc tags, case 8/16 sample bit depths; none a state (card item 3)	son133
 oggutil.cpp	inherent	pdw = \(unsigned int\*\)	WAV chunk walk by even-padded byte length (card item 2)	son133
 oggutil.cpp	desc	n/a	free functions, no factory object or desc struct	son133
@@ -56,7 +56,7 @@ hud.cpp	enum	1064	switch (i) on a loop index (race time rows), not a state (card
 hud.cpp	enum	place == [23]	race place 2 / 3, a ranking, not a state (card item 3)	son138
 hud.cpp	enum	m_numberOfRacers == 2	racer count (card item 3)	son138
 hud.cpp	enum	number != 6	count-down step number (card item 3)	son138
-hud.cpp	desc	done	sHudDesc -> PS2 sInitHUD (cHUD(sInitHUD*) HIGH), head as sInitCObject base (no PS2 layout; sInitAmbientLight pattern); left: (sGeneralMobileDesc*) at cGreenHudArrowThing = D1 twin, not this desc	op141
+hud.cpp	desc	done	sHudDesc -> PS2 sInitHUD (op141); cGreenHudArrowThing(9, &desc) cast-free after the D1 collapse (sInitGeneralMobile, op143)	op143
 overlay.cpp	desc	done	cOverlayManager takes the base sInitCObject* (PS2 cOverlayManager(sInitCObject*)); no own init struct; cOverlay / cTextString are not desc-built objects	op140
 foyer.cpp	desc	open	sInitFoyerManager : sInitCObject done; cPosRotObject reads its slot as an int view of m_placement.m_coF (no desc struct)	son140
 soundmanager.cpp	raw	*5	float arithmetic on members (rand range + 1.0f, max distance + 50.0f), not offsets (card item 2)	son142
@@ -73,7 +73,7 @@ nameentry.cpp	enum	case 0x[34][0-9a-f]:|case 0x5[0-2]:	DirectInput keyboard scan
 nameentry.cpp	enum	(p_row|m_row|row) [!=]= 5	button row index; only one row is named, a single-enumerator enum stays a number (card item 3)	son143
 nameentry.cpp	enum	digit == 10	digit value 10 = the space bar sentinel, a number (card item 3)	son143
 nameentry.cpp	desc	n/a	no init desc; sNameTextDesc is a text-properties record (card item 6)	son143
-skeleton.cpp	desc	open	cSkeleton(sInitSkeleton&) + m_bsb copy (op142); left: (sGeneralMobileDesc*) &p_desc at the cUnk0x5308d0 base call = D1 sInitGeneralMobile/sGeneralMobileDesc twin	op142
+skeleton.cpp	desc	done	cSkeleton(sInitSkeleton&) + m_bsb (op142); base call cUnk0x5308d0(9, &p_desc) cast-free after the D1 collapse (sInitSkeleton : sInitGeneralMobile, op143); the (sInitBone*) at InitialiseObject is bone file data, not this desc	op143
 aicontroller.cpp	raw	m_unk0x2(44|e4)\b	float member arithmetic, not an offset (false positive)	son145
 aicontroller.cpp	enum	m_tick ==	frame slots in the 25-frame work cycle, not states	son145
 aicontroller.cpp	enum	^\s*case [56]:	m_state 5/6 are only read (never assigned here), no evidence for a meaning	son145
@@ -87,5 +87,7 @@ mechai.cpp	enum	*5	m_tick 0x19 / 9 / 0x11 are frame slots; m_state 5/6 are only 
 mechai.cpp	desc	n/a	ctor passes sObjectDesc to cObject and reads no class fields	son147
 occlusion.cpp	enum	*6	m_level 7 (one named value only), loop bound 8, file version 3: not states (card item 3)	son149
 occlusion.cpp	desc	n/a	cOcclusionDeterminer is not a factory object	son149
+generalmobile.cpp	desc	done	cGeneralMobile(cTypeId, sInitGeneralMobile*) (PS2 HIGH); reader twin sGeneralMobileDesc gone, sInitGeneralMobile (head as sInitCObject base) moved to generalmobile.h; reads m_body / m_model / m_mobileFlags.m_bit0 cast-free	op143
+generalstatic.cpp	desc	done	cGeneralStatic(cTypeId, sInitGeneralStatic*) (PS2 HIGH); reader twin sObjectDescModel gone, sInitGeneralStatic (head as base) moved to generalstatic.h; m_model stays raw char storage (lint3), read through one sFileName cast	op143
 textbox.cpp	raw	sprintf\(name\.m_name	string buffer plus printf argument, not an offset (card item 2: false positive)	son150
 textbox.cpp	desc	open	cTextBox ctor takes sObjectDesc* (PS2 sInitTextBox*, not declared); (sObjectDesc*) &desc cast in the manager	son150

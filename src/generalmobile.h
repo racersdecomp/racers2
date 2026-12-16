@@ -36,14 +36,49 @@ inline void FUN_inline_SetFade(cRenderObject* p_model, float p_fade)
 	p_model->m_fade = p_fade;
 }
 
-// Description of a cGeneralMobile (PS2: sInitGeneralMobile). It ends at 0xf0 (stack-built copies,
-// descinit.h); every subclass adds its own fields from 0xf0 (sCarDesc, sWheelDesc, sInitSkeleton,
-// sThrusterMobileDesc, legobrick.cpp's sBrickDesc). Typeaudit SIZE row, ta2.
+// The mobile flags word (description + 0xec), like cObjectControl: a bit-field constructor and a whole-word one.
+// A description built with the bit form gets the read-modify-write sequence of the original (0x44e6b0:
+// `and al,0xfe; xor eax,1; and al,0xfd; and eax,3`: a signed-bit-field store form, op143 - with the unsigned m_bit0 the
+// reader needs, ours gives `or al,1` there: no source lever found (UNVERIFIED); 0x489090 the same without the xor); the word form is one
+// store (0x44e4c0 `mov [desc+0xec], 1`, the body / weapon / brick / wheel descriptions).
+struct sDescMobileFlags {
+	sDescMobileFlags(unsigned int p_word) { *(unsigned int*) this = p_word; }
+	sDescMobileFlags(unsigned int p_bit0, unsigned int p_bit1, unsigned int p_rest)
+	{
+		m_bit0 = p_bit0;
+		m_bit1 = p_bit1;
+		m_rest = p_rest;
+	}
+
+	unsigned int m_bit0 : 1; // the model flag cGeneralMobile passes to CreateRenderObject (0x4bce10 `and edx,1`; PS2 lbu + andi 1)
+	unsigned int m_bit1 : 1;
+	unsigned int m_rest : 30;
+};
+
+// PS2 sInitGeneralMobile (cGeneralMobile::cGeneralMobile(eObjType, sInitGeneralMobile*) [0x4bce10 HIGH],
+// cBonusPickup::cBonusPickup(sInitGeneralMobile*)): the object head, the physics description, the model file name
+// and the mobile flags. No PS2 DWARF layout: the head is the sInitCObject base by the sInitAmbientLight DWARF
+// pattern (like sObjectDesc, sInitSkeleton). The one description type of every mobile: the stack / static-built
+// descriptions (was sMobileDescInit, effectspawner sBoulderDesc, hud sHudArrowDesc, legobrick sBrickDescHead, legocar
+// sLcWheelHead; lint2) and the reader's view (was sGeneralMobileDesc : sObjectDesc; op143). Subclass descriptions add
+// their fields from 0xf0 (sCarDesc, sWheelDesc, sInitSkeleton, sThrusterMobileDesc, legobrick.cpp's sBrickDesc).
 // SIZE 0xf0
-struct sGeneralMobileDesc : public sObjectDesc {
-	char m_unk0x60[0x6c - 0x60]; // 0x60
-	sFileName m_model;           // 0x6c
-	unsigned int m_mobileFlags;  // 0xec
+struct sInitGeneralMobile : public sInitCObject {
+	sInitGeneralMobile(const sInitCObject& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model,
+		const sDescMobileFlags& p_mobileFlags = 0)
+		: sInitCObject(p_head), m_body(p_body), m_model(p_model), m_mobileFlags(p_mobileFlags)
+	{
+	}
+	// The flag bits set in place (the descriptions built straight into a global or a local: 0x44e6b0, 0x489090).
+	sInitGeneralMobile(const sInitCObject& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model,
+		unsigned int p_bit0, unsigned int p_bit1, unsigned int p_rest)
+		: sInitCObject(p_head), m_body(p_body), m_model(p_model), m_mobileFlags(p_bit0, p_bit1, p_rest)
+	{
+	}
+
+	sInitMobilePhysics m_body;      // 0x34
+	sFileName m_model;              // 0x6c
+	sDescMobileFlags m_mobileFlags; // 0xec
 };
 
 // The object FUN_004bcf30 calls is the occlusion map (occlusion.h).
@@ -58,7 +93,7 @@ typedef cOcclusionDeterminer cUnk0x4d40a0;
 // VTABLE: LEGORACERS2 0x536264 cMobilePhysics
 class cGeneralMobile : public cObject, public cMobilePhysics {
 public:
-	cGeneralMobile(cTypeId p_type, sGeneralMobileDesc* p_desc);
+	cGeneralMobile(cTypeId p_type, sInitGeneralMobile* p_desc);
 	~cGeneralMobile();
 
 	void InitialiseObject();
@@ -80,7 +115,7 @@ class cUnk0x5308d0 : public cGeneralMobile {
 public:
 	// Inline; the copy the compiler emits where it does not expand it is 0x43f8d0 (PS2: no out-of-line constructor).
 	// FUNCTION: LEGORACERS2 0x43f8d0
-	cUnk0x5308d0(cTypeId p_type, sGeneralMobileDesc* p_desc)
+	cUnk0x5308d0(cTypeId p_type, sInitGeneralMobile* p_desc)
 		: cGeneralMobile(p_type, p_desc), m_fadeValue(0), m_renderInAllCameras(1), m_pRenderCam(0)
 	{
 	}
@@ -105,7 +140,7 @@ public:
 	{
 		((sObjectDesc*) p_desc)->m_flags.SetUpdateSleep(1);
 
-		return new cGeneralMobile(9, (sGeneralMobileDesc*) p_desc);
+		return new cGeneralMobile(9, (sInitGeneralMobile*) p_desc);
 	}
 };
 

@@ -38,7 +38,7 @@ const float g_unk0x533b9c = 0.06666667f;
 float cWeaponShockwave::m_NextShockTime = cWeaponShockwave::m_ShockFireTime * 0.0625f;
 
 // FUNCTION: LEGORACERS2 0x489ae0
-cWeaponShockwave::cWeaponShockwave(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
+cWeaponShockwave::cWeaponShockwave(sInitGeneralMobile* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = tWeaponShockwave;
 }

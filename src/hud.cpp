@@ -149,8 +149,8 @@ void cHUD::InitialiseObject()
 			sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24(name), &String24(g_emptyName)),
 			sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
 			"game data\\HUD\\3D arrow\\3d arrow.md2", 0, 0, 0);
-		desc.m_head.m_flags.SetAIData(1); // PS2: AIData = 1, a bitfield store into the built head
-		pCPArrow = new cGreenHudArrowThing(9, (sGeneralMobileDesc*) &desc);
+		desc.m_flags.SetAIData(1); // PS2: AIData = 1, a bitfield store into the built head
+		pCPArrow = new cGreenHudArrowThing(9, &desc);
 		pCPArrow->InitialiseObject();
 		cObjectControl& flags = pCPArrow->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.SetNoAutoDelete(1);

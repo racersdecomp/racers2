@@ -78,7 +78,7 @@ inline void FUN_inline_SetHidden(cObject* p_object, int p_visible)
 class cGreenHudArrowThing : public cUnk0x5308d0 {
 public:
 	// FUNCTION: LEGORACERS2 0x42f140
-	cGreenHudArrowThing(cTypeId p_type, sGeneralMobileDesc* p_desc)
+	cGreenHudArrowThing(cTypeId p_type, sInitGeneralMobile* p_desc)
 		: cUnk0x5308d0(p_type, p_desc), m_onTop(0), m_materialIndex(-1)
 	{
 	}

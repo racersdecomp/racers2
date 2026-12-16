@@ -57,7 +57,7 @@ cDetachedBricksManager gDetachedBricksManager;
 // A function-local static of 0x43eb90 (0x56d148, 0xf8 bytes): the description every brick is built
 // from. The original builds it from temporaries like effectspawner.cpp's boulder description (and car.cpp's
 // wheel description): the model file name, the placement + mass + scale block and the name block are
-// each built on the stack (in that order), copied into one 0xf0-byte sGeneralMobileDesc head, and that
+// each built on the stack (in that order), copied into one 0xf0-byte sInitGeneralMobile head, and that
 // is copied into the static; then the manager (+0xf0) and the layout entry (+0xf4) are stored. Its
 // (empty) destructor is registered with atexit.
 
@@ -211,8 +211,8 @@ void cCarBrickManager::InitialiseObject()
 					DefaultBrick.m_entry = entry;
 					DefaultBrick.m_owner = this;
 					sprintf(name, "LegoBrick%d", BrickID++);
-					strcpy(DefaultBrick.m_head.m_head.m_name.m_name, name);
-					cLegoCarBrick* brick = new cLegoCarBrick(*((sGeneralMobileDesc*) &DefaultBrick));
+					strcpy(DefaultBrick.m_head.m_name.m_name, name);
+					cLegoCarBrick* brick = new cLegoCarBrick(DefaultBrick.m_head);
 					*bricks = brick;
 					brick->GetControl().SetNoAutoDelete(1);
 					int brickId = entry->m_brickId;
@@ -438,7 +438,7 @@ void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x43f870
-cLegoCarBrick::cLegoCarBrick(sGeneralMobileDesc& p_desc)
+cLegoCarBrick::cLegoCarBrick(sInitGeneralMobile& p_desc)
 	: cUnk0x5308d0(11, &p_desc), m_unk0x18c(((sBrickDesc*) &p_desc)->m_owner), m_initPosition(((sBrickDesc*) &p_desc)->m_entry)
 {
 	m_unk0x1ac = 0;

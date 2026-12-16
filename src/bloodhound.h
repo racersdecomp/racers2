@@ -94,7 +94,7 @@ public:
 	static float m_FlareStartTime; // PS2 cWeaponBloodhound::m_FlareStartTime (0x573790)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cWeaponBloodhound(sGeneralMobileDesc* p_desc);
+	cWeaponBloodhound(sInitGeneralMobile* p_desc);
 	virtual void CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys); // cMobilePhysics slot 0x3c only: MSVC enters it with this = the cMobilePhysics base (+0x58)
 
 	void InitialiseObject();

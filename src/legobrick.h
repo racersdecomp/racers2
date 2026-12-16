@@ -66,7 +66,7 @@ class cLegoCarBrick : public cUnk0x5308d0 {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cLegoCarBrick(sGeneralMobileDesc& p_desc); // 0x43f870, out of line
+	cLegoCarBrick(sInitGeneralMobile& p_desc); // 0x43f870, out of line
 
 	void InitialiseObject();               // slot 4: 0x43f920
 	int UpdateObject(float p_time);      // VTable0x18: slot 6: 0x43f9b0

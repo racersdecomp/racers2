@@ -71,8 +71,7 @@ struct sCheckPointGate {
 };
 
 // Description of a cCheckPoint: a cGeneralStatic description (model name at 0x5c) plus these.
-struct sCheckPointDesc : public sObjectDesc {
-	char m_unk0x60[0xdc - 0x60]; // 0x60
+struct sCheckPointDesc : public sInitGeneralStatic {
 	int m_index;                 // 0xdc
 	int m_next[4];               // 0xe0
 	float m_weight[4];           // 0xf0

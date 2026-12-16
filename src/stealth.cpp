@@ -43,7 +43,7 @@ float cWeaponStealth::m_FadeDownTimeInv = 1.0f / cWeaponStealth::m_FadeDownTime;
 float cWeaponStealth::m_FadeUpTimeInv = 1.0f / g_unk0x533d60[0].m_value;
 
 // FUNCTION: LEGORACERS2 0x48db50
-cWeaponStealth::cWeaponStealth(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
+cWeaponStealth::cWeaponStealth(sInitGeneralMobile* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = tWeaponStealth;
 }

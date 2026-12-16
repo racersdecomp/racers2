@@ -40,7 +40,7 @@ struct sWheelParams {
 	unsigned int m_unk0x130;   // 0x130 -> 0x238 flags
 };
 
-struct sWheelDesc : public sGeneralMobileDesc {
+struct sWheelDesc : public sInitGeneralMobile {
 	sWheelParams m_unk0xf0; // 0xf0 (PS2 sInitWheel)
 	sWheelParams* FUN_inline_Params() { return &m_unk0xf0; }
 };

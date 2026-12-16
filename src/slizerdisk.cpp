@@ -97,7 +97,7 @@ float g_slizerRampRate = 1.0f / g_slizerRampTime;
 float g_slizerDragRate = g_unk0x533bd4 * 30.0f;
 
 // FUNCTION: LEGORACERS2 0x48b850
-cWeaponSlizer::cWeaponSlizer(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
+cWeaponSlizer::cWeaponSlizer(sInitGeneralMobile* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = tWeaponSlizerDisk;
 }
@@ -665,7 +665,7 @@ sInitGeneralMobile DefaultSensorInit = sInitGeneralMobile(sInitCObject(cObjectCo
 	sFileName("game data\\common\\weapons\\slizer disk\\disk sensor.md2"), 0, 0, 0);
 
 // FUNCTION: LEGORACERS2 0x48d590
-cWeaponSensor::cWeaponSensor() : cGeneralMobile(11, (sGeneralMobileDesc*) &DefaultSensorInit)
+cWeaponSensor::cWeaponSensor() : cGeneralMobile(11, &DefaultSensorInit)
 {
 }
 

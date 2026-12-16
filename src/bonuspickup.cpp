@@ -43,8 +43,8 @@ static float g_bobRate = 1.0f / k_unk0x534480;
 static float g_spinRate = 1.0f / k_unk0x534488;
 
 // FUNCTION: LEGORACERS2 0x495b10
-cBonusPickup::cBonusPickup(sObjectDesc* p_desc)
-	: cGeneralMobile(10, (sGeneralMobileDesc*) p_desc)
+cBonusPickup::cBonusPickup(sInitGeneralMobile* p_desc)
+	: cGeneralMobile(10, p_desc)
 {
 	m_unk0x180 = 0;
 	m_unk0x184 = 0;
@@ -72,7 +72,7 @@ void cBonusPickup::InitialiseObject()
 		sFileName name(gTheGameManager.m_pBonusGameManager->m_pickupModel);
 		myGenMobInit.m_model = name;
 
-		cGeneralMobile* child = new cGeneralMobile(8, (sGeneralMobileDesc*) &myGenMobInit);
+		cGeneralMobile* child = new cGeneralMobile(8, &myGenMobInit);
 		m_unk0x184 = child;
 		child->GetControl().SetNoAutoDelete(1);
 
@@ -290,7 +290,7 @@ public:
 // FUNCTION: LEGORACERS2 0x496450
 cObject* cRegisterBonusPickup::MakeGameObj(int p_unused, void* p_desc)
 {
-	return new cBonusPickup((sObjectDesc*) p_desc);
+	return new cBonusPickup((sInitGeneralMobile*) p_desc);
 }
 
 // GLOBAL: LEGORACERS2 0x5781f8

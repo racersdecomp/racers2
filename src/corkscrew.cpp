@@ -53,7 +53,7 @@ sInitGeneralMobile DefaultLWCorkScrewInit = sWeaponDescInit(sInitGeneralMobile(s
 	sFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_rocket.md2"), 0), "Weapon slizer");
 
 // FUNCTION: LEGORACERS2 0x483a50
-cWeaponCorkScrew::cWeaponCorkScrew(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
+cWeaponCorkScrew::cWeaponCorkScrew(sInitGeneralMobile* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = tWeaponCorkscrew;
 	m_unk0x218[0] = -1;
@@ -71,11 +71,11 @@ cWeaponCorkScrew::~cWeaponCorkScrew()
 void cWeaponCorkScrew::InitialiseObject()
 {
 	// The drill and the spinner are named after the weapon.
-	strcpy(MyInitDrillTipGM.m_head.m_parentName.m_name, m_name.m_name);
-	strcpy(MyInitDrillTipGM.m_head.m_name.m_name, m_name.m_name);
-	strcat(MyInitDrillTipGM.m_head.m_name.m_name, "Drill");
-	strcpy(MyInitSpinnerCO.m_head.m_parentName.m_name, MyInitDrillTipGM.m_head.m_name.m_name);
-	strcpy(MyInitSpinnerCO.m_head.m_name.m_name, MyInitDrillTipGM.m_head.m_name.m_name);
+	strcpy(MyInitDrillTipGM.m_parentName.m_name, m_name.m_name);
+	strcpy(MyInitDrillTipGM.m_name.m_name, m_name.m_name);
+	strcat(MyInitDrillTipGM.m_name.m_name, "Drill");
+	strcpy(MyInitSpinnerCO.m_head.m_parentName.m_name, MyInitDrillTipGM.m_name.m_name);
+	strcpy(MyInitSpinnerCO.m_head.m_name.m_name, MyInitDrillTipGM.m_name.m_name);
 	strcat(MyInitSpinnerCO.m_head.m_name.m_name, "SPN");
 
 	if (!(GetControl().GetMemAlloced())) {
@@ -123,7 +123,7 @@ void cWeaponCorkScrew::InitialiseObject()
 		m_unk0x5ac[3]->SetFlags(0x5c0);
 		m_unk0x5ac[3]->StopSound();
 
-		m_unk0x1f4 = new cGeneralMobile(12, (sGeneralMobileDesc*) &MyInitDrillTipGM);
+		m_unk0x1f4 = new cGeneralMobile(12, &MyInitDrillTipGM);
 		m_unk0x1f4->GetControl().SetNoAutoDelete(1);
 
 		m_unk0x1f8 = new cSpinner((sObjectDesc*) &MyInitSpinnerCO);

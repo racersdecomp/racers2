@@ -80,7 +80,7 @@ float cWeaponBloodhound::m_FastAngleRemainder;
 // The frame time scale (engine global).
 
 // FUNCTION: LEGORACERS2 0x481910
-cWeaponBloodhound::cWeaponBloodhound(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
+cWeaponBloodhound::cWeaponBloodhound(sInitGeneralMobile* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = tWeaponBloodhound;
 	float radian = g_pi * 0.0055555557f;

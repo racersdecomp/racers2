@@ -4,6 +4,15 @@
 #include "generalstatic.h"
 #include "model.h"
 
+// PS2 sInitLegoBrickObject (cLegoBrickObject::cLegoBrickObject(sInitLegoBrickObject&) [0x403890 MEDIUM]). No PS2 DWARF
+// layout. CreateALegoBrick (0x403fd0) builds an sInitGeneralStatic temporary and copies it (0x37 dwords = 0xdc) into
+// its 0xdc local, so the struct adds no members and is constructed from an sInitGeneralStatic (op143; base by the
+// sInitAmbientLight DWARF pattern).
+// SIZE 0xdc
+struct sInitLegoBrickObject : public sInitGeneralStatic {
+	sInitLegoBrickObject(const sInitGeneralStatic& p_desc) : sInitGeneralStatic(p_desc) {}
+};
+
 // A brick (or wheel, see CreateALegoBrick) shown in the car builder. It can be hidden, highlighted and
 // animated up and down between two heights (StartFadingWireframeEffect / SetNewWireframeEffectPos). The methods at
 // 0x4037b0 - 0x403850 are in the previous unit. The name is a guess.
@@ -12,7 +21,7 @@
 // VTABLE: LEGORACERS2 0x52f318 cAtomPhysics
 class cLegoBrickObject : public cGeneralStatic {
 public:
-	cLegoBrickObject(sObjectDesc& p_desc);
+	cLegoBrickObject(sInitLegoBrickObject& p_desc);
 	~cLegoBrickObject();
 
 	void InitialiseObject();                          // vtable+0x10

@@ -64,7 +64,7 @@ sWeaponDescInit DefaultLWIcespikesInit = sWeaponDescInit(sInitGeneralMobile(sIni
 	sFileName("game data\\arctic\\objects\\models\\bergs_icicle.md2"), 0), "Weapon slizer");
 
 // FUNCTION: LEGORACERS2 0x485c90
-cWeaponIcespikes::cWeaponIcespikes(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
+cWeaponIcespikes::cWeaponIcespikes(sInitGeneralMobile* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = tWeaponIceCrystal;
 	cWeaponIcespikes::m_PositionsSet = 0;

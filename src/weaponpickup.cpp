@@ -32,7 +32,7 @@ sInitGeneralMobile MyInitSpinBrickGM = sInitGeneralMobile(sInitCObject(cObjectCo
 	sDescFileName("game data\\common\\models\\pickups\\yellow_brick.md2"), 0, 0, 0);
 
 // FUNCTION: LEGORACERS2 0x489220
-cWeaponPickup::cWeaponPickup(sObjectDesc* p_desc)
+cWeaponPickup::cWeaponPickup(sInitGeneralStatic* p_desc)
 	: cGeneralStatic(9, p_desc)
 {
 }
@@ -45,7 +45,7 @@ cWeaponPickup::~cWeaponPickup()
 {
 }
 
-// The description of the brick model child (the original is 0xf0 bytes: an sGeneralMobileDesc up to its
+// The description of the brick model child (the original is 0xf0 bytes: an sInitGeneralMobile up to its
 // m_mobileFlags). Built at start-up by 0x489090 (no callers: a compiler-generated dynamic
 // initialiser): flags 2, name "PowerupBrick", no parent, placement at the origin facing straight,
 // scale 1.
@@ -57,7 +57,7 @@ void cWeaponPickup::InitialiseObject()
 {
 	int zero = 0;
 	if (!(GetControl().GetMemAlloced())) {
-		m_child = new cGeneralMobile(8, (sGeneralMobileDesc*) &MyInitSpinBrickGM);
+		m_child = new cGeneralMobile(8, &MyInitSpinBrickGM);
 		m_child->GetControl().SetNoAutoDelete(1);
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		static String24 String1 = String24("Rev");

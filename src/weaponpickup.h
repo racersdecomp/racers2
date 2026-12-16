@@ -39,7 +39,7 @@ public:
 	virtual void ProcessMessage(String24& p_event, void* p_data); // out of line empty (PS2)
 	static const float m_SpawnTime; // PS2 cWeaponPickup::m_SpawnTime (0x5339e0)
 	static const float m_WaitTime; // PS2 cWeaponPickup::m_WaitTime (0x5339e4)
-	cWeaponPickup(sObjectDesc* p_desc);
+	cWeaponPickup(sInitGeneralStatic* p_desc);
 	~cWeaponPickup();
 
 	void InitialiseObject();        // slot 4 (0x4892a0): initialise
@@ -69,7 +69,7 @@ public:
 	cRegisterWeaponPickup(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4899d0
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWeaponPickup((sObjectDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWeaponPickup((sInitGeneralStatic*) p_desc); }
 };
 
 extern cRegisterWeaponPickup g_weaponPickupFactory;

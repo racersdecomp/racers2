@@ -61,7 +61,7 @@ public:
 };
 
 // FUNCTION: LEGORACERS2 0x4395b0
-cBonusVortex::cBonusVortex(sObjectDesc* p_desc)
+cBonusVortex::cBonusVortex(sInitGeneralStatic* p_desc)
 	: cGeneralStatic(9, p_desc), m_unk0xb4(*(int*) ((char*) p_desc + 0xdc)), m_unk0xb8(-2), m_active(0)
 {
 }

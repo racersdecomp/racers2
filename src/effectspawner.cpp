@@ -19,7 +19,7 @@
 // idle clients it creates. The statics at 0x571ca8 - 0x571e60 are this unit's.
 
 // The description of the rock the explosion boulders are built from: the head of a
-// sGeneralMobileDesc up to and including the mobile flags (0xf0 bytes; the static ends at 0x571e3c).
+// sInitGeneralMobile up to and including the mobile flags (0xf0 bytes; the static ends at 0x571e3c).
 // The original builds it from temporaries: the name block, the placement + mass + scale block and
 // the model file name are each built on the stack and copied in.
 
@@ -179,14 +179,14 @@ void cExplosionManager::Initialise()
 		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 		for (i = 0; i < 0x20; i++) {
 			cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_explosionSmokingDebris.FUN_00473b30(i);
-			sprintf(ExplosionObjectGM.m_head.m_name.GetString(), "Explosion Boulder %d", i);
-			item->m_host = new cBoulderObject(8, (sGeneralMobileDesc*) &ExplosionObjectGM);
+			sprintf(ExplosionObjectGM.m_name.GetString(), "Explosion Boulder %d", i);
+			item->m_host = new cBoulderObject(8, &ExplosionObjectGM);
 			item->GetHost()->InitialiseObject();
 			cObjectControl& flags = item->GetHost()->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 			flags.SetNoAutoDelete(1);
 			item->ToggleDebrisObject(0);
 
-			sInitSoundEffect sound(SoundName, SoundFileName, ExplosionObjectGM.m_head.m_name);
+			sInitSoundEffect sound(SoundName, SoundFileName, ExplosionObjectGM.m_name);
 			sm->SfxAddSound((sInitSoundEffect*) &sound, item->GetHost(), 0);
 			item->m_sound = sm->SfxGetSound(item->GetHost(), &SoundName);
 			SetVoiceFlags(item->m_sound, 0x180);

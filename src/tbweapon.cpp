@@ -52,7 +52,7 @@ float g_ringStep = (g_pi * 2.0f) * 0.0625f;
 float g_ringLatitudeStep = g_pi * 0.0625f;
 
 // FUNCTION: LEGORACERS2 0x48e4f0
-cWeaponThunderBall::cWeaponThunderBall(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
+cWeaponThunderBall::cWeaponThunderBall(sInitGeneralMobile* p_desc) : cWeapon(p_desc)
 {
 }
 

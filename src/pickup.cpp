@@ -25,7 +25,7 @@ sWeaponDescInit DefaultLegoWeaponInit = sWeaponDescInit(sInitGeneralMobile(sInit
 	sFileName("game data\\common\\pickups\\pickup.md2"), 1), "Weapon slizer");
 
 // FUNCTION: LEGORACERS2 0x4813c0
-cLegoWeapon::cLegoWeapon(sGeneralMobileDesc* p_desc) : cGeneralMobile(11, p_desc), m_state(0)
+cLegoWeapon::cLegoWeapon(sInitGeneralMobile* p_desc) : cGeneralMobile(11, p_desc), m_state(0)
 {
 }
 
