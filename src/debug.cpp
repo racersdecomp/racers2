@@ -45,7 +45,7 @@ void Fatal(const char* p_format, ...)
 // FUNCTION: LEGORACERS2 0x4ab310
 void WriteErrorMessage(const char* p_message, int p_fatal)
 {
-	if (cFile::UserFunc_GetFileSysMode() != 3) {
+	if (cFile::UserFunc_GetFileSysMode() != tFileSysModeCD) {
 		InitialiseErrorFile();
 		cFile file(gDebugFilename, tFileAppend, NULL);
 		file.Write(p_message, strlen(p_message));

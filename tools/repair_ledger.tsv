@@ -727,3 +727,7 @@
 0x446790	cLegoMechRacer::SetupFootsteps	100*	100	w/op150 2026-12-16	REPAIRED (no edit): exact 100 on integration c935aec1 (mech.cpp class A at D 0; son168 model.h -1 put it back); no pad in mech.cpp	full cmp.sh
 0x4c5bb0	cModel::ProduceShadowInfo	99.30	100*	w/op150 2026-12-16	REPAIRED (effective, no edit): 100* on integration c935aec1 after son168; shadowvolume.cpp has no pad and no D reaches 100 (scan best J 99.56 at D 0-2): ordinary matching row with a count component (plan_1216 2.2), no pad added	full cmp.sh
 0x4c3540	cFont::Load	100*	99.01	w/op150 2026-12-16	OPEN (decided, no pad): font.cpp has no pad; never 100 at any D (scan: B 99.86 at D 18-32, A 99.01 elsewhere; g10solve --plan memops.h=+18 compiled FLIP -> B 99.86). The 100* it held rested on the invented cUnk0x48View::FUN_inline_Offset that son168 removed (A 100% ON WRONG HEADERS IS NOT EVIDENCE); a count pad would only buy 100*, so per plan_1216 2.2 it stays an ordinary matching row	full cmp.sh; g10solve --system --plan
+0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	100	94.01	w/op152 2026-12-16	G10 header count (gamemanager.h +7, carbuilderscreen.h +4, file.h +3, gameflow.h -6); batch re-solve	full cmp.sh
+0x4c5bb0	cModel::ProduceShadowInfo	100*	98.81	w/op152 2026-12-16	G10 header count (same edits); batch re-solve	full cmp.sh
+0x4297d0	cSecondaryManager::StartFrontEnd	100	100*	w/op152 2026-12-16	G10 header count (gameflow.h -6); batch re-solve	full cmp.sh
+0x446790	cLegoMechRacer::SetupFootsteps	100	100*	w/op152 2026-12-16	G10 header count (same edits); batch re-solve	full cmp.sh

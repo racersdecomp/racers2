@@ -65,6 +65,14 @@ enum eCarBuilderState {
 	CBS_Finished = 3    // car chosen: NPC text, then Update returns 1
 };
 
+// Update's return value (UNSURE-NAME, op152): named from what Update returns them for and what
+// cSecondaryManager::UpdateObject does with them (finished -> next screen / race; back -> character builder or menu).
+enum eCarBuilderResult {
+	CBRes_None = 0,     // still running
+	CBRes_Finished = 1, // car chosen and the closing NPC text is done
+	CBRes_Back = 2      // the back button (0x202) in the intro or on the top row
+};
+
 // Menu rows (sMenuSelection::m_row) the screen tests, named from the Make*MenuItem helpers and Update's behaviour;
 // rows 4-8 are the other brick categories (p_flag + 3), 0 and 2 are not identified.
 enum eCarBuilderRow {

@@ -219,7 +219,7 @@ BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lP
 // FUNCTION: LEGORACERS2 0x49ada0
 int cFile::UserFunc_GetFileSysMode()
 {
-	return 3;
+	return tFileSysModeCD;
 }
 
 // FUNCTION: LEGORACERS2 0x49adb0

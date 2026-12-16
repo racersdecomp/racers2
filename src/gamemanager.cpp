@@ -130,7 +130,7 @@ void cGameManager::InitialiseInitRaceData()
 		sInitRacerData* slot = &gpRaceData->m_racerData[i];
 		slot->m_racerID = i;
 		slot->m_networkID = -1;
-		slot->m_racerType = 1;
+		slot->m_racerType = tRacerTypeNormal;
 		slot->m_controlType = tRacerControlComputer;
 		slot->m_camera = -1;
 		slot->m_startGridPos = i + 1;

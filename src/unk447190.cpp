@@ -18,16 +18,7 @@
 #include "minifig.h"
 #include "camera.h"
 
-// cLegoRacer::m_unk0x64 = sInitRacerData::m_racerType; names from gameflow.cpp's choice by race type and boss world
-// and the class CreateARacer builds. UNSURE-NAME
-enum eRacerType {
-	tRacerTypeNormal = 1,
-	tRacerTypeMarsBoss = 2,
-	tRacerTypeBonusGame = 3,
-	tRacerTypeArcticBoss = 4,
-	tRacerTypeDinoBoss = 5,
-	tRacerTypeXalaxBoss = 6
-};
+// cLegoRacer::m_unk0x64 = sInitRacerData::m_racerType: eRacerType (gamemanager.h).
 
 // The data of a tornado hit (HitRacerWithWeapon, tWeaponTornado): the record tornado.cpp fills (its sTorForce).
 struct sRacerHitForce {
