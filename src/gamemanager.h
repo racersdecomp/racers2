@@ -478,7 +478,7 @@ public:
 	void DestroyInGameManagers();
 	void LoadWorld();
 	void DestroyWorld();
-	char* GetWorldName(int p_level);
+	sFileName& GetWorldName(int p_level);
 	void SetDefaultControllerMappings(sLegoControllerMappings* p_config, eDeviceType p_mode, int p_index);
 	void PlayMusic(eMusicType p_track, int p_fade);
 	void PlayBootVideos();

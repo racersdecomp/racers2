@@ -711,3 +711,4 @@
 0x4f9340	scShape::GetPmax	100	99.10%	w/son148@80c429dd 2026-12-16	stack slot of the third temporary (99.10)	scOBox::GetPmin/GetPmax return Vector by value as on PS2 (result pointer in a0, this in a1); one stack slot differs, equiv EQUIVALENT 200
 0x4297d0	cSecondaryManager::StartFrontEnd	100	effective match only (100%*, no longer exact)	w/op142 2026-12-16	G10/R9 header-count: 100 -> 100%* (effective)	sInitSkeleton collapse (op142 D5): one PS2 desc type replaces sSkeletonDesc/sBodyDescInit/sMiniFigBodyDesc twins
 0x450e70	cLegoMiniFig::SetupLegodudeFootsteps	100	effective match only (100%*, no longer exact)	w/op142@81a090bd 2026-12-16	G10/R9 header-count: 100 -> 100%* (effective)	sInitSkeleton collapse (op142 D5): one PS2 desc replaces six
+0x428650	cSecondaryManager::SetRaceData	99.24	98.22	w/son151	G10 symbol count: two typed-window classes removed from gamemgr.h	cCheckPointSupervisor / cTriggerManager members replace the windows

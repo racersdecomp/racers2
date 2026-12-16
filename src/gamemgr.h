@@ -57,12 +57,7 @@ public:
 	int m_active;                // 0x2ec
 };
 
-// Typed windows on objects that are decompiled elsewhere (or not at all yet). Their methods and
-// constructors are placeholders in stubs.cpp (// STUB:) and go when the owning units are merged;
-// the sizes are those allocated by the Game Manager's init function (0x407250) and the pads keep
-// them. Classes derived from cObject get a placeholder constructor that only runs cObject's.
-
-
+// Objects the Game Manager creates whose classes live in other units (sizes are those allocated in 0x407250).
 
 // The "Race Manager" (0x7c bytes, ctor 0x40b9c0) is racemanager.h cRaceManager (cGmObj0x7c is a typedef).
 
@@ -86,24 +81,6 @@ public:
 
 
 // The HUD Manager (0x88) is hud.h cHUDManager (SIZE 0x3f4, ctor 0x432e40); its description sInitHUDManager is in hud.h.
-
-// The "CP Supervisor" (an object found by name).
-class cGmCpSupervisor : public cObject {
-public:
-	char m_unk0x58[0x60 - 0x58];
-	int m_unk0x60;               // 0x60
-	int m_unk0x64;               // 0x64
-};
-
-// The object FUN_0047e360 returns: a mode and a player.
-class cGmObj0x47e360 {
-public:
-	char m_unk0x00[0x58];
-	int m_unk0x58;               // 0x58
-	void* m_unk0x5c;             // 0x5c
-};
-
-// FUN_0047e360 is unk5331f0.h's (returns cTriggerManager*, viewed as cGmObj0x47e360).
 
 
 
@@ -179,9 +156,8 @@ struct sGmCameraBits {
 struct sGmCameraDesc {
 	sGmCameraDesc(const sInitCObject& p_head, cRect p_view, Quaternion p_rot, Vector p_pos, unsigned int p_camera,
 		int p_b3, int p_b4, unsigned char p_b56, int p_b7, float p_f)
+		: m_head(p_head), m_viewport(p_view)
 	{
-		*(sInitCObject*) m_head = p_head;
-		*(cRect*) m_viewport = p_view;
 		m_rot = p_rot;
 		m_pos = p_pos;
 		m_bits.m_camera = p_camera;
@@ -192,8 +168,8 @@ struct sGmCameraDesc {
 		m_unk0x64 = p_f;
 	}
 
-	char m_head[0x34];     // 0x00 an sInitCObject
-	int m_viewport[4];     // 0x34 x, y, width, height
+	sInitCObject m_head;   // 0x00
+	cRect m_viewport;      // 0x34
 	Quaternion m_rot;           // 0x44
 	Vector m_pos;           // 0x54
 	sGmCameraBits m_bits;  // 0x60

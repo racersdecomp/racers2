@@ -37,6 +37,7 @@
 // ci-ui merge: gamemgr.h placeholders forward to the real classes (inline, so calls name the real functions).
 #include "gamenet.h"
 #include "aitrack.h"
+#include "checkpoint.h"
 #include "minifig.h"
 #include "unk5331f0.h" // (also stubs_g6.h: Instance)
 #include "racemanager.h"
@@ -61,10 +62,10 @@
 
 // Initialised pointers into the manager (+0x130 settings, +0x80ec game state).
 // GLOBAL: LEGORACERS2 0x53e3bc
-sGameData* gpGameData = (sGameData*) ((char*) &gTheGameManager + 0x130);
+sGameData* gpGameData = &gTheGameManager.m_gameData;
 
 // GLOBAL: LEGORACERS2 0x53e3c0
-sRaceData* gpRaceData = (sRaceData*) ((char*) &gTheGameManager + 0x80ec);
+sRaceData* gpRaceData = &gTheGameManager.m_raceData;
 
 // The unit's initialised data is laid out in declaration order (notes/vc6_data_order.md): the language file
 // extensions follow the two pointers, and the registry key / value names follow them as char arrays (two keys
@@ -264,9 +265,9 @@ void cGameManager::InitialiseObject()
 
 		// One record per player, copied out of the game data (0x344 bytes apart from 0x4c).
 		sInitLegoRacer** slot = m_pRacerInitData;
-		for (int offset = 0; offset < 0x1a20; offset += 0x344) {
+		for (int racer = 0; racer < 8; racer++) {
 			*slot = new sInitLegoRacer(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("EMPTY"), &String24(g_emptyName)),
-				*(sInitRacerData*) ((char*) gpRaceData->m_racerData + offset));
+				gpRaceData->m_racerData[racer]);
 			slot++;
 		}
 
@@ -582,7 +583,7 @@ int cGameManager::UpdateObject(float p_time)
 
 		if (m_waiting == 0) {
 			LoadTrack();
-			if (m_pNetControl->m_mode == 3) {
+			if (m_pNetControl->m_mode == eNetControlModeNone) {
 				m_pRaceManager->m_state = tRaceManagerStateStart;
 			}
 
@@ -595,7 +596,7 @@ int cGameManager::UpdateObject(float p_time)
 		if (m_waiting == 0) {
 			LoadTrack();
 			FUN_inline_GetFrameTimer()->ResetTimer(0);
-			if (m_pNetControl->m_mode == 3) {
+			if (m_pNetControl->m_mode == eNetControlModeNone) {
 				m_pBattleManager->m_state = 0;
 			}
 
@@ -666,7 +667,7 @@ void cGameManager::LoadWorld()
 	cTriggerManager::Instance();
 	progress->SetLoadingProgress(0.21f);
 	progress->Update(0);
-	m_pWorld = new cLegoWorld(*(sFileName*) GetWorldName(gpRaceData->m_worldID));
+	m_pWorld = new cLegoWorld(GetWorldName(gpRaceData->m_worldID));
 	m_pWorld->InitialiseObject();
 	progress->SetLoadingProgress(0.22f);
 	progress->Update(0);
@@ -697,7 +698,7 @@ void cGameManager::DestroyWorld()
 }
 
 // FUNCTION: LEGORACERS2 0x408910
-char* cGameManager::GetWorldName(int p_level)
+sFileName& cGameManager::GetWorldName(int p_level)
 {
 	char name[0x40];
 
@@ -706,16 +707,16 @@ char* cGameManager::GetWorldName(int p_level)
 	}
 	else {
 		switch (p_level) {
-		case 1:
+		case tWorldArctic:
 			strcpy(name, "arctic");
 			break;
-		case 2:
+		case tWorldDino:
 			strcpy(name, "dino");
 			break;
-		case 3:
+		case tWorldMars:
 			strcpy(name, "mars");
 			break;
-		case 4:
+		case tWorldXalax:
 			strcpy(name, "carcraze");
 			break;
 		default:
@@ -724,13 +725,13 @@ char* cGameManager::GetWorldName(int p_level)
 	}
 
 	// static local at 0x55e108 (not a reccmp GLOBAL: D8)
-	// ?$S34@?8??GetWorldName@cGameManager@@QAEPADH@Z@4EA
+	// ?$S34@?8??GetWorldName@cGameManager@@QAEAAUsFileName@@H@Z@4EA
 
 	// static local at 0x55e060 (not a reccmp GLOBAL: D8)
-	// ?WorldName@?8??GetWorldName@cGameManager@@QAEPADH@Z@4UsFileName@@A
+	// ?WorldName@?8??GetWorldName@cGameManager@@QAEAAUsFileName@@H@Z@4U2@A
 	static sFileName WorldName;
 	sprintf(WorldName.m_name, "Game Data\\Saved Worlds\\%s.wrl", name);
-	return WorldName.m_name;
+	return WorldName;
 }
 
 // FUNCTION: LEGORACERS2 0x408a10
@@ -866,7 +867,7 @@ void cGameManager::DestroyInGameManagers()
 		m_pBonusGameManager = 0;
 	}
 
-	gTheGameManager.m_pOverlayTextureManager->RemovePlayerFaceTextures((sCharacterInfo*) &gpRaceData->m_racerData[0].m_character);
+	gTheGameManager.m_pOverlayTextureManager->RemovePlayerFaceTextures(&gpRaceData->m_racerData[0].m_character);
 	m_pNPCTextManager->DestroyNPCs(m_loadedWorldID);
 
 	if (m_pUniqueBlocksManager) {
@@ -908,7 +909,7 @@ void cGameManager::CreateCameras()
 		CreateCamera(2, cRect(0, 0, fullWidth, fullHeight), tOverlayCameraFull, 0);
 		break;
 	}
-	case tGSDestroyWorld: {
+	case tViewportVertical: {
 		int half = (unsigned int) gpDisplayChars->m_width >> 1;
 		int height = gpDisplayChars->m_height;
 		CreateCamera(0, cRect(0, 0, half, height), tOverlayCameraSplitscreen1, 1);
@@ -941,7 +942,7 @@ void cGameManager::ResetCameraViewports()
 		m_pCameras[2]->SetDimensions(cRect(0, 0, fullWidth, fullHeight));
 		break;
 	}
-	case tGSDestroyWorld: {
+	case tViewportVertical: {
 		int half = (unsigned int) gpDisplayChars->m_width >> 1;
 		int height = gpDisplayChars->m_height;
 		m_pCameras[0]->SetDimensions(cRect(0, 0, half, height));
@@ -1002,7 +1003,7 @@ void cGameManager::LoadFoyer()
 	m_pLoadingScreensManager->Update(0);
 	m_pWorld->InitialiseGameObjects(0.25f, 0.8f);
 
-	sInitHUDManager hudDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("HUD Manager"), &String24(g_emptyName)), 2);
+	sInitHUDManager hudDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("HUD Manager"), &String24(g_emptyName)), HUDModeNeitherRaceNorBonusGame);
 	m_pHUDManager = new cHUDManager(&hudDesc);
 	m_pHUDManager->InitialiseObject();
 	cObjectControl* hudFlags = &m_pHUDManager->GetControl();
@@ -1011,7 +1012,7 @@ void cGameManager::LoadFoyer()
 	m_pLoadingScreensManager->Update(0);
 	gpRaceData->m_racerData[0].m_camera = 0;
 	gpRaceData->m_pRacer[0] = cLegoRacer::CreateARacer(0);
-	m_pFoyerManager->m_unk0x64 = (cLegoRacer*) gpRaceData->m_pRacer[0];
+	m_pFoyerManager->m_unk0x64 = gpRaceData->m_pRacer[0];
 	m_pLoadingScreensManager->SetLoadingProgress(0.95f);
 	m_pLoadingScreensManager->Update(0);
 	CachePlayerExpressions(1);
@@ -1021,7 +1022,7 @@ void cGameManager::LoadFoyer()
 		m_pFoyerManager->LoadJumpPointScripts(m_loadedWorldID);
 	}
 
-	cGmObj0x47e360* mode = (cGmObj0x47e360*) cTriggerManager::Instance();
+	cTriggerManager* mode = cTriggerManager::Instance();
 	mode->m_unk0x58 = 1;
 	mode->m_unk0x5c = gpRaceData->m_pRacer[0];
 	m_pLoadingScreensManager->SetLoadingProgress(0.99f);
@@ -1066,10 +1067,10 @@ void cGameManager::DestroyFoyer()
 
 
 // Track mode setup of the checkpoint supervisor: the lap count and the battle flag (arguments evaluated at the call).
-static inline void SetupCpSupervisor(cGmCpSupervisor* p_cp, int p_laps, int p_battle)
+static inline void SetupCpSupervisor(cCheckPointSupervisor* p_cp, int p_laps, int p_battle)
 {
-	p_cp->m_unk0x60 = p_laps;
-	p_cp->m_unk0x64 = p_battle;
+	p_cp->m_laps = p_laps;
+	p_cp->m_loop = p_battle;
 }
 
 // FUNCTION: LEGORACERS2 0x409950
@@ -1111,9 +1112,9 @@ void cGameManager::LoadTrack()
 	m_pLoadingScreensManager->Update(0);
 	m_pWorld->InitialiseGameObjects(0.25f, 0.85f);
 
-	sInitHUDManager hudDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("HUD Manager"), &String24(g_emptyName)), 0);
+	sInitHUDManager hudDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("HUD Manager"), &String24(g_emptyName)), HUDModeRace);
 	if (m_gameState == tGSBonus) {
-		hudDesc.m_mode = 1;
+		hudDesc.m_mode = HUDModeBonusGame;
 	}
 	m_pHUDManager = new cHUDManager(&hudDesc);
 	m_pHUDManager->InitialiseObject();
@@ -1137,8 +1138,8 @@ void cGameManager::LoadTrack()
 	if (m_gameState == tGSRace) {
 		String24 cpName;
 		sprintf(cpName.m_name, "CP Supervisor Track %d", gpRaceData->m_trackID);
-		cGmCpSupervisor* cp = (cGmCpSupervisor*) cObject::GetcObject(cpName, 1, 0);
-		m_pRaceManager->m_unk0x64 = (cCheckPointSupervisor*) cp;
+		cCheckPointSupervisor* cp = (cCheckPointSupervisor*) cObject::GetcObject(cpName, 1, 0);
+		m_pRaceManager->m_unk0x64 = cp;
 		SetupCpSupervisor(cp, gpRaceData->m_numberOfLaps, gpRaceData->m_raceType == tRaceTypeTimeAttack);
 		if (gpRaceData->m_raceType == tRaceTypeAdventureRace) {
 			gTheGameManager.m_pStoryManager->SetStoryRaceDifficulty();
@@ -1178,7 +1179,7 @@ void cGameManager::LoadTrack()
 	CachePlayerExpressions(1);
 	m_pLoadingScreensManager->SetLoadingProgress(0.98f);
 	m_pLoadingScreensManager->Update(0);
-	cGmObj0x47e360* mode = (cGmObj0x47e360*) cTriggerManager::Instance();
+	cTriggerManager* mode = cTriggerManager::Instance();
 	if (gpRaceData->m_adventureMode != 0) {
 		mode->m_unk0x58 = 1;
 		mode->m_unk0x5c = gpRaceData->m_pRacer[0];
@@ -1189,7 +1190,7 @@ void cGameManager::LoadTrack()
 
 	cFireWorkManager* effects = m_pEffectsManager->m_pFireWorks;
 	effects->SwitchFireWorks((int) m_pStoryManager->ShouldFireworksBeOn());
-	if (m_pNetControl->m_mode != 3) {
+	if (m_pNetControl->m_mode != eNetControlModeNone) {
 		m_pNetControl->LoadingComplete();
 	}
 
