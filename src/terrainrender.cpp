@@ -14,10 +14,6 @@
 
 // The thunk at 0x4ea530 and the 2 pi initialiser at 0x4ea540 are compiler-generated.
 
-// Raw access to the members of cTerrain2 and its tiles that terrain2.h does not name.
-#define FIELD(p_type, p_base, p_offset) (*(p_type*) ((char*) (p_base) + (p_offset)))
-#define TILE_LOD(p_tile) FIELD(signed char, p_tile, 0x11c)
-
 // One terrain vertex, 0x24 bytes.
 struct sTerrainVertex {
 	float m_x;           // 0x00
@@ -102,7 +98,7 @@ void FUN_004ea550(cTerrain2* p_terrain)
 {
 	int x = 0;
 	int rows = p_terrain->m_tilesY;
-	char* tile = (char*) p_terrain->m_tiles;
+	sTerrainTile* tile = p_terrain->m_tiles;
 	int tilesY = rows;
 	sTerrainEdgeFlags flags;
 
@@ -112,15 +108,15 @@ void FUN_004ea550(cTerrain2* p_terrain)
 
 			if (0 < rows) {
 				do {
-					int lod = TILE_LOD(tile);
+					int lod = tile->m_lod;
 
 					if (lod != -1 && lod < p_terrain->m_unk0x1d4 - 1) {
 						int other;
 
-						*(int*) &flags = 0;
+						memset(&flags, 0, sizeof(flags));
 
 						if (0 < x) {
-							other = TILE_LOD(tile - tilesY * 0x120);
+							other = tile[-tilesY].m_lod;
 
 							if (other != -1 && other > lod) {
 								flags.m_unk0x00 = 1;
@@ -128,7 +124,7 @@ void FUN_004ea550(cTerrain2* p_terrain)
 						}
 
 						if (x < p_terrain->m_tilesX - 1) {
-							other = TILE_LOD(tile + tilesY * 0x120);
+							other = tile[tilesY].m_lod;
 
 							if (other != -1 && other > lod) {
 								flags.m_unk0x02 = 1;
@@ -136,7 +132,7 @@ void FUN_004ea550(cTerrain2* p_terrain)
 						}
 
 						if (0 < y) {
-							other = TILE_LOD(tile - 0x120);
+							other = tile[-1].m_lod;
 
 							if (other != -1 && other > lod) {
 								flags.m_unk0x01 = 1;
@@ -144,19 +140,19 @@ void FUN_004ea550(cTerrain2* p_terrain)
 						}
 
 						if (y < rows - 1) {
-							other = TILE_LOD(tile + 0x120);
+							other = tile[1].m_lod;
 
 							if (other != -1 && other > lod) {
 								flags.m_unk0x03 = 1;
 							}
 						}
 
-						((sMapGrid*) (tile + 0x90 + lod * 0x20))->SetMipEdges((signed char*) &flags);
+						tile->m_mip[lod].SetMipEdges((signed char*) &flags);
 					}
 
 					rows = p_terrain->m_tilesY;
 					y++;
-					tile += 0x120;
+					tile++;
 				} while (y < rows);
 			}
 
@@ -189,11 +185,11 @@ inline void SetVertexScale(float p_x, float p_y, float p_z)
 // FUNCTION: LEGORACERS2 0x4ea690
 void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 {
-	sFloat4 saved = *(sFloat4*) m_unk0x24578;
+	sFloat4 saved = m_unk0x24578;
 	cActiveLights light;
 	float diffuse[4];
 	int layerIds[16];
-	char* batch[32];
+	sTerrainTile* batch[32];
 	int i;
 
 	diffuse[3] = 1.0f;
@@ -256,8 +252,8 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 	g_texScaleV = 1.0f / (float) (height - 1);
 	g_texOffsetU = 0;
 	g_texOffsetV = 0;
-	g_texScaleU = (FIELD(float, p_terrain, 0x4a00) - FIELD(float, p_terrain, 0x49f8)) * g_texScaleU;
-	g_texScaleV = (FIELD(float, p_terrain, 0x4a04) - FIELD(float, p_terrain, 0x49fc)) * g_texScaleV;
+	g_texScaleU = (p_terrain->m_unk0x49f8[2] - p_terrain->m_unk0x49f8[0]) * g_texScaleU;
+	g_texScaleV = (p_terrain->m_unk0x49f8[3] - p_terrain->m_unk0x49f8[1]) * g_texScaleV;
 	g_normalScaleX = 0.007874016f;
 	g_normalScaleY = 0.007874016f;
 	g_normalScaleZ = 0.007874016f;
@@ -266,7 +262,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 	int visible = 0;
 	int lodBias = 0;
 	int indexLimit = m_unk0xc7ee8->m_maxIndices;
-	char* cursor = (char*) p_terrain->m_tiles;
+	sTerrainTile* cursor = p_terrain->m_tiles;
 	float bias = p_terrain->m_unk0x1ec; // X3: the original loads the terrain bias first
 	float depthBias = m_transforms.m_matrices[5].m_m[14] - bias;
 	int maxLod = p_terrain->m_unk0x1d4 - 1;
@@ -308,7 +304,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 					int lod = maxLod;
 					float* f = thresholds;
 
-					TransformVector((float*) cursor, distance);
+					TransformVector(&cursor->m_centre.m_x, distance);
 					float distSq = (distance[2] * distance[2] + distance[1] * distance[1]) + distance[0] * distance[0]; // X1: orig squares [1] first
 
 					while (distSq < *f) {
@@ -321,25 +317,25 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 					}
 
 					signed char level = (signed char) (lodBias + lod);
-					signed char maxLevel = FIELD(signed char, cursor, 0x11e) >> 1;
+					signed char maxLevel = cursor->m_level;
 
 					if (level >= maxLevel) {
 						level = maxLevel;
 					}
 
-					TILE_LOD(cursor) = level;
+					cursor->m_lod = level;
 					visible++;
 				}
 				else {
-					TILE_LOD(cursor) = -1;
+					cursor->m_lod = -1;
 				}
 			}
 			else {
-				TILE_LOD(cursor) = -1;
+				cursor->m_lod = -1;
 			}
 
 			i++;
-			cursor += 0x120;
+			cursor++;
 		} while (i < p_terrain->m_tileCount);
 
 		if (0 < visible) {
@@ -354,7 +350,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 			int vertexCount = 0;
 			int tileCount = p_terrain->m_tileCount;
 			int maxVertices = m_numVertices - 0x121;
-			char** list = (char**) p_terrain->m_textureOrder;
+			sTerrainTile** list = p_terrain->m_textureOrder;
 
 			if (0 < p_terrain->m_numTexLayers) {
 				memcpy(layerIds, p_terrain->m_layerIds, p_terrain->m_numTexLayers * 4);
@@ -366,13 +362,13 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 					if (i < tileCount) {
 						cursor = list[i];
 
-						if (TILE_LOD(cursor) < 0) {
-							mode = mode & ((signed char) (FIELD(char, cursor, 0x11e) << 7) >> 7);
+						if (cursor->m_lod < 0) {
+							mode = mode & cursor->m_same;
 							goto next;
 						}
 
 						if (mode == -1) {
-							mode = (signed char) (FIELD(char, cursor, 0x11e) << 7) >> 7;
+							mode = cursor->m_same;
 						}
 
 						if (mode == 0 || count == 0x20 || vertexCount > maxVertices) {
@@ -384,12 +380,12 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 
 				flush:
 					if (0 < count) {
-						int layerCount = FIELD(signed char, batch[0], 0x11f);
-						char** batchEnd = batch + count;
-						char** it;
+						int layerCount = (signed char) batch[0]->m_layerCount;
+						sTerrainTile** batchEnd = batch + count;
+						sTerrainTile** it;
 
 						if (m_unk0xc7ee8->Open(0, indexLimit, 1) == 1) {
-							BindTexture(m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118)]]);
+							BindTexture(m_unk0x22cdc[layerIds[batch[0]->m_layers[0]]]);
 							char* data;
 							char* write;
 
@@ -397,12 +393,12 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 								write = data;
 
 								for (it = batch; it < batchEnd; it++) {
-									char* t = *it;
+									sTerrainTile* t = *it;
 
-									g_tileOffsetX = (float) (FIELD(short, t, 0xc) - halfWidth);
-									g_tileOffsetZ = (float) (FIELD(short, t, 0xe) - halfHeight);
-									FUN_004eb530(&write, (sMapGrid*) (t + TILE_LOD(t) * 0x20 + 0x90), TILE_LOD(t), &indexPos, &vertexBase,
-												 FIELD(signed char, t, 0x11e) >> 1);
+									g_tileOffsetX = (float) (t->m_originX - halfWidth);
+									g_tileOffsetZ = (float) (t->m_originY - halfHeight);
+									FUN_004eb530(&write, &t->m_mip[t->m_lod], t->m_lod, &indexPos, &vertexBase,
+												 t->m_level);
 								}
 
 								m_unk0xc7ee0->Unlock();
@@ -425,13 +421,13 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 									for (k = 1; k < layerCount; k++) {
 										// The nibble shift of this layer, read by the asm shade loop.
 										shift = k * 4;
-										BindTexture(m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118 + k)]]);
+										BindTexture(m_unk0x22cdc[layerIds[batch[0]->m_layers[k]]]);
 
 										if (m_unk0xc7ee0->Lock(0, vertexCount * 0x24, (BYTE**) &data, 0x800) == 0) {
 											write = data;
 
 											for (it = batch; it < batchEnd; it++) {
-												sMapGrid* mip = (sMapGrid*) (*it + TILE_LOD(*it) * 0x20 + 0x90);
+												sMapGrid* mip = &(*it)->m_mip[(*it)->m_lod];
 												point = mip->m_data;
 												char* end = write + mip->m_height * mip->m_width * 0x24;
 
@@ -467,13 +463,13 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 
 									for (k = 1; k < layerCount; k++) {
 										shift = k * 4;
-										BindTexture(m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118 + k)]]);
+										BindTexture(m_unk0x22cdc[layerIds[batch[0]->m_layers[k]]]);
 
 										if (m_unk0xc7ee4->Lock(0, vertexCount * 0x1c, (BYTE**) &data, 0x800) == 0) {
 											char* vertex = data;
 
 											for (it = batch; it < batchEnd; it++) {
-												sMapGrid* mip = (sMapGrid*) (*it + TILE_LOD(*it) * 0x20 + 0x90);
+												sMapGrid* mip = &(*it)->m_mip[(*it)->m_lod];
 												point = mip->m_data;
 												char* end = vertex + mip->m_height * mip->m_width * 0x1c;
 
@@ -533,7 +529,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 				add:
 					batch[count] = cursor;
 					count++;
-					vertexCount += ((sMapGrid*) (cursor + TILE_LOD(cursor) * 0x20 + 0x90))->GetNumPoints();
+					vertexCount += cursor->m_mip[cursor->m_lod].GetNumPoints();
 
 				next:
 					i++;
@@ -916,14 +912,14 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, float* p_out, const floa
 
 	Vector scale = p_terrain->m_scale;
 	cVertexBuffer* source = p_group.m_pVertexBuffer;
-	char* indexObject = (char*) p_group.m_pPrimitiveBuffer;
+	cPrimitiveBuffer* indexObject = p_group.m_pPrimitiveBuffer;
 	int capacity = source->GetNumVertices();
 	int stride = source->GetVertexSize();
 
 	p_group.m_numFaces = 0;
 	p_group.m_numVertices = 0;
 
-	unsigned short* out = FIELD(unsigned short*, indexObject, 0x10);
+	unsigned short* out = indexObject->m_vertexIndices;
 	unsigned short* indices = out;
 	sTerrainTile* origin = p_terrain->GetGridInfo(0, 0);
 	float invX = 1.0f / (origin->m_corner[2].m_pos.m_x - origin->m_corner[0].m_pos.m_x);
@@ -1025,7 +1021,7 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, float* p_out, const floa
 					level = 0;
 				}
 				else {
-					level = TILE_LOD(tile);
+					level = tile->m_lod;
 
 					if (level <= -1) {
 						continue;

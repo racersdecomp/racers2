@@ -40,3 +40,6 @@ oggutil.cpp	inherent	pdw = \(unsigned int\*\)	WAV chunk walk by even-padded byte
 oggutil.cpp	desc	n/a	free functions, no factory object or desc struct	son133
 gameprogress.cpp	enum	*5	4 track numbers (boss race 5, last challenge race 4) and the 0xb00bface magic; not states (card item 3)	son134
 gameprogress.cpp	desc	n/a	cStoryManager is not built from a desc (card item 6)	son134
+terrainrender.cpp	raw	m_unk0x1(b4|b8|d4) [*-]	value arithmetic on a member, not an offset (card item 2: false positive)	son136
+terrainrender.cpp	enum	*2	batch size 0x20 and tile max-mip level 7 (7 = no holes, regular strip), not states (card item 3)	son136
+terrainrender.cpp	desc	n/a	no desc struct in file	son136
