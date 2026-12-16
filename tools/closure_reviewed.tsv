@@ -118,3 +118,5 @@ gamemanager.cpp	desc	done	sInitGameManager : sInitCObject (op66) and sInitLegoRa
 cinematicmanager.cpp	enum	m_priority == (10|8)	shot priority ranks from GetCinematicInterestRating, not states (card item 3)	son162
 cinematicmanager.cpp	enum	m_onlyHigherPriority == 1	boolean flag (card item 3)	son162
 cinematicmanager.cpp	desc	n/a	no desc struct in file (passes a plain sInitCObject static)	son162
+controlconfig.cpp	enum	*7	binding-button index 2..8 mapping to label string ids in SetUpOptions; no action names attested (card item 3)	son164
+controlconfig.cpp	desc	n/a	cControllerConfig is not a factory object; sTextStringProps is a local text desc	son164
