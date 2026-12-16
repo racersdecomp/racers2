@@ -17,6 +17,12 @@ hullcells.cpp	raw	*	u16 node-array indexing on m_unk0x00 (unsigned short*), not 
 hullcells.cpp	desc	n/a	scAABBtree is not a factory object	op134
 terrain2.cpp	enum	*	layer-index nibble switch (case 2/3) + xScale == 8/4/2 scale values, no state labels (card item 3)	op135
 terrain2.cpp	desc	done	sInitTerrain2 : sInitCObject, cTerrain2(sInitTerrain2*) as PS2	op135
+legocar.cpp	raw	m_unk0x[0-9a-f]+ [+-] ([0-9]+\.[0-9]+f|1\))	float / count arithmetic on a member (x + 1.0f, x - 0.1f, count - 1), not a byte offset (card item 2)	op137
+legocar.cpp	enum	188-200	switch on the wheel index i (0..3), not a state (card item 3)	op137
+legocar.cpp	enum	395-450	switch on the wheel index i (0..3) for wheel positions / directions, not a state (card item 3)	op137
+legocar.cpp	enum	228-256	wheel model type (sCarBuilderEntry m_type 1..13) -> engine sound; type names unknown (no PS2 enum, no data names) (card item 3)	op137
+legocar.cpp	enum	m_unk0x1d0->m_type != 0xd	wheel model type 13 (no skid sound); same unnamed wheel type ids (card item 3)	op137
+legocar.cpp	desc	done	sInitLegoCar : sCarDesc (D5); sCarDesc -> sInitCar belongs to car.cpp	op137
 splineskeleton.cpp	enum	^\s*case [23]:	ConvertInitDataToNewFormat switch on the init-data command (2/3 = old description layouts), not a state	son129
 splineskeleton.cpp	desc	done	sSplineSkeletonDesc : sInitCObject (PS2 sInitSplineSkeleton); params now float members	son129
 tipbox.cpp	desc	n/a	cMenuBox is not a factory object; no init desc	son130

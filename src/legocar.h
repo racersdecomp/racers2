@@ -16,9 +16,9 @@ class cPhysicsCollInfo;
 // Unit 0x440610 - 0x445bd0: cLegoCar (factory name "cLegoCar"), a cCar (car.h) with four wheel
 // objects and a sub-object; the static wheel model names; and the car shell manager.
 
-// Description of a cLegoCar: sCarDesc plus a parameter block pointer and an int.
+// Description of a cLegoCar (PS2 sInitLegoCar, D5 of initdesc_hierarchy_1215): sCarDesc plus the driver and an int.
 class cLegoRacer;
-struct sLegoCarDesc : public sCarDesc {
+struct sInitLegoCar : public sCarDesc {
 	cLegoRacer* m_unk0x104; // 0x104
 	int m_unk0x108;   // 0x108
 };
@@ -132,13 +132,24 @@ public:
 // VTABLE: LEGORACERS2 0x5315b4 cMobilePhysics
 class cLegoCar : public cCar {
 public:
+	// The engine sound set (m_unk0x228), chosen from the wheel type at creation; the names follow the looped engine
+	// samples each value loads in CreateSounds (op137). No PS2 enum: UNSURE-NAME.
+	enum eEngineSound {
+		eEngineTwoStroke = 0,   // 2strrev / 2stidle
+		eEngineSmallDiesel = 1, // smaldrev / smaldidl
+		eEngineBigDiesel = 2,   // bigdrev / bigdidle (also the default)
+		eEnginePetrol1 = 3,     // revpet1 / idlepet2
+		eEnginePetrol2 = 4,     // revpet2 / idlepet2
+		eEngineUfo = 5,         // mars ufo02 / blueeng
+		eEngineLandYacht = 6    // landyat / gravel
+	};
 	static cObject* CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vector& p_pos); // 0x443360 (PS2 cLegoCar::CreateALegoCar)
 	static const float m_CloseCamDist; // PS2 cLegoCar::m_CloseCamDist (0x531590)
 	static const float m_TurboCamDist; // PS2 cLegoCar::m_TurboCamDist (0x531594)
 	static const float m_cMaxPitTimer; // PS2 cLegoCar::m_cMaxPitTimer (0x531598)
 	static const float m_cMaxPitHumVol; // PS2 cLegoCar::m_cMaxPitHumVol (0x53159c)
 	static const float m_MinCollisionVelThreshold; // PS2 cLegoCar::m_MinCollisionVelThreshold (0x5315a0)
-	cLegoCar(sLegoCarDesc* p_desc); // 0x4408a0, out of line
+	cLegoCar(sInitLegoCar* p_desc); // 0x4408a0, out of line
 	~cLegoCar(); // 0x440980, out of line (PS2 cLegoCar::~cLegoCar is global in Lego Car.cpp)
 
 	void InitialiseObject(); // slot 4: 0x4409a0
@@ -200,7 +211,7 @@ public:
 	float m_unk0x21c;         // 0x21c the driver's 0x74
 	float m_unk0x220;         // 0x220 the driver's 0x78
 	float m_unk0x224;         // 0x224 engine time (0.3 at init, counts up to 5)
-	int m_unk0x228;           // 0x228
+	int m_unk0x228;           // 0x228 eEngineSound
 	float m_unk0x22c;         // 0x22c collision sound hold-off (0.2 s)
 	float m_unk0x230;         // 0x230 collision strength
 	Vector m_unk0x234;        // 0x234 collision normal
@@ -236,7 +247,7 @@ public:
 // FUNCTION: LEGORACERS2 0x440830
 inline cObject* cRegisterLegoCar::MakeGameObj(int p_unused, void* p_desc)
 {
-	sLegoCarDesc* desc = (sLegoCarDesc*) p_desc;
+	sInitLegoCar* desc = (sInitLegoCar*) p_desc;
 	*(Vector*) &((sGeneralMobileDesc*) desc)->m_unk0x60 = Vector(0.44036695f, 0.35294116f, 1.0666666f);
 	desc->m_unk0xf0.m_unk0xf8 = 0.5f;
 	return new cLegoCar(desc);
