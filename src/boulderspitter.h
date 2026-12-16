@@ -9,10 +9,22 @@ class cModel;
 // Unit 0x46f720 - 0x46fab0: cBoulderSpitter, a game object that periodically spawns rock
 // particles ("game data\common\effects\explosions\models\rock2.md2") around a point.
 
+// Parameters of a cBoulderSpitter in its description: where sInitAtomPhysics has the rotation,
+// CoF, CoR and surface index. Offsets are relative to the description (0x98 = m_rot.m_x on the object).
+struct sBoulderSpitterParams {
+	float m_unk0x00;  // 0x98 (unused)
+	Vector m_center;   // 0x9c
+	float m_radius;   // 0xa8
+	float m_unk0x14;    // 0xac
+	float m_unk0x18;    // 0xb0
+	float m_rate;     // 0xb4 (sObjectDesc::m_unk0x5c)
+};
+
 // A copy of the object description held by the object. Plain data apart from the constructor:
 // the constructor takes plain strings and passes String24 temporaries (evaluated right to left) to
 // an inline Set - its `this` is computed before the temporaries and held across their constructors
 // (0x46f740: `lea ebp,[ebx+0x58]` before the first String24 call; b103).
+// The description's tail is the boulder parameters, not a rotation / scale.
 // SIZE 0x60
 struct sObjectDescMember : public sInitCObject {
 	sObjectDescMember(const cObjectControl& p_state, const char* p_name, const char* p_parentName)
@@ -20,8 +32,8 @@ struct sObjectDescMember : public sInitCObject {
 	{
 	}
 
-	sPlacementDesc m_placement; // 0x34
-	char m_unk0x5c[4];          // 0x5c
+	Vector m_pos;                   // 0x34 the placement position (sInitAtomPhysics::m_pos)
+	sBoulderSpitterParams m_params; // 0x40
 };
 
 // Model cache: cModel, cModelCache, ModelTracker (model.h).

@@ -302,9 +302,7 @@ int vizCameraInCylinder(const Vector& p_pos, const Vector& p_dir, float p_radius
 {
 	if (p_radius >= 0.0001f && p_height >= 0.0001f) {
 		Vector pos = p_pos;
-		Quaternion rot;
-		*(Vector*) &rot = p_dir;
-		rot.m_w = 1.0f;
+		Quaternion rot(p_dir, 1.0f);
 		rot.Normalise();
 
 		Matrix rotMatrix;

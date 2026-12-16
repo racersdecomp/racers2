@@ -218,7 +218,7 @@ void cWeaponPickup::UpdateFloatingBrick(float p_dt)
 	m_unk0xc4 = p_dt;
 	pos.m_y = sinf(t * 3.0f) * 0.2f + pos.m_y;
 	Quaternion rot;
-	(Vector&) rot = Vector(0.0f, cosf(p_dt), 0.0f);
+	static_cast<Vector&>(rot) = Vector(0.0f, cosf(p_dt), 0.0f);
 	rot.m_w = sinf(p_dt);
 	m_child->SetPos(pos);
 	m_child->SetRot(rot);
