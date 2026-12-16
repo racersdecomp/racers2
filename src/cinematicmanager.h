@@ -6,6 +6,52 @@
 class cCinematicCamera;
 class cCinematicSpline;
 
+// sCineEntry::m_kind: the shot kind (the "$shot" tokens, 1 - 9): camera source (fixed / object / path) x look-at
+// target (static / object / path). The values index g_cineUpdateTable (PS2 UpdateShot<Source><Target>; 0 is
+// UpdateShotNULL); 7 (PathStatic) has no PC body and is promoted to 8 by cCinematicEvent::Initialise. UNSURE-NAME
+enum eShotKind {
+	tShotNone = 0,
+	tShotFixedStatic,
+	tShotFixedObject,
+	tShotFixedPath,
+	tShotObjectStatic,
+	tShotObjectObject,
+	tShotObjectPath,
+	tShotPathStatic,
+	tShotPathObject,
+	tShotPathPath
+};
+
+// sCineEntry::m_zoomMode: index into g_cineFovTable, named after the PS2 zoom methods; 0 is also "not chosen
+// yet" (SetShotParameters then picks one by range). UNSURE-NAME
+enum eShotZoom {
+	tZoomNone = 0,
+	tZoomDefault,
+	tZoomInHold,
+	tZoomIn,
+	tZoomHoldOut,
+	tZoomOut,
+	tZoomFixedValue,
+	tZoomFixedSize,
+	tZoomCustomSize
+};
+
+// cCinematicOperator::m_state: who drives a viewport's camera (cRaceManager switches Off / Directed, the event
+// scripts use External). UNSURE-NAME
+enum eViewportState {
+	tViewportOff = 0,
+	tViewportDirected,
+	tViewportExternal
+};
+
+// Result of UpdateShot / TimeCondition: keep the shot, past its minimum duration (a higher priority shot may
+// replace it), or it must be replaced. UNSURE-NAME
+enum eShotStatus {
+	tShotKeep = 0,
+	tShotMayChange,
+	tShotMustChange
+};
+
 struct sCineEntry;
 
 // Abstract interface the manager uses to ask the game about the cinematic slots (PS2:
@@ -18,7 +64,7 @@ public:
 	virtual void InitGameInterface() = 0; // VTable0x04
 	virtual void ShutdownGameInterface() = 0; // VTable0x08
 	virtual int GetNumViewports() = 0;
-	virtual int GetViewportCamera(int p_slot) = 0;
+	virtual cCamera* GetViewportCamera(int p_slot) = 0;
 	virtual int BuildShotList(int p_slot, int p_count, sCineEntry* p_entries) = 0;
 };
 
@@ -32,33 +78,16 @@ public:
 	virtual void InitGameInterface(); // VTable0x04: 0x479030 (shared; cinecontroller.cpp)
 	virtual void ShutdownGameInterface(); // VTable0x08: 0x479030 (shared)
 	virtual int GetNumViewports();
-	virtual int GetViewportCamera(int p_slot);
+	virtual cCamera* GetViewportCamera(int p_slot);
 	virtual int BuildShotList(int p_slot, int p_count, sCineEntry* p_entries);
 
 	int m_unk0x04; // 0x04
 };
 
-// Object a slot controls: the race camera (camera.h cCamera; the methods forward to it).
-class cCineSlotObject : public cObject {
-public:
-	void StoreCamVel() { ((cCamera*) this)->StoreCamVel(); }
-	void PointAtThereFromHere(const Vector& p_from, const Vector& p_to, const Vector& p_up) // look at
-	{
-		((cCamera*) this)->PointAtThereFromHere(p_from, p_to, p_up);
-	}
-
-	cObject* FUN_inline_Sub() { return reinterpret_cast<cObject*>(m_unk0x58); }
-
-	char m_unk0x58[0x1a4 - 0x58];
-	float m_unk0x1a4; // 0x1a4
-	char m_unk0x1a8[0x348 - 0x1a8];
-	int m_unk0x348;   // 0x348
-};
-
 // Passing the value through a float parameter makes the copy use the FPU (shared with cineslot.cpp). UNSURE-NAME
-inline void SetCameraFov(cCineSlotObject* p_object, float p_value)
+inline void SetCameraFov(cCamera* p_camera, float p_value)
 {
-	p_object->m_unk0x1a4 = p_value;
+	p_camera->m_fov = p_value;
 }
 
 // A candidate cinematic (0x5c bytes); cCinematicOperator::m_ClearShot is the default value (w/g15 cineslot.cpp).
@@ -66,23 +95,23 @@ class cCineTarget; // cineslot.h
 struct sCineEntry {
 	sCineEntry(); // 0x45c660
 
-	int m_unk0x00;               // 0x00 mode
-	int m_unk0x04;               // 0x04 priority
-	int m_unk0x08;               // 0x08 field of view mode
+	int m_kind;                  // 0x00 eShotKind
+	int m_priority;              // 0x04
+	int m_zoomMode;              // 0x08 eShotZoom
 	float m_unk0x0c;             // 0x0c
 	int m_unk0x10;               // 0x10
-	cCineTarget* m_unk0x14;      // 0x14 look at target
+	cCineTarget* m_lookAtTarget; // 0x14
 	int m_unk0x18;               // 0x18 state
 	Vector m_unk0x1c;             // 0x1c
 	Vector m_unk0x28;             // 0x28
-	cCineTarget* m_unk0x34;      // 0x34 followed object
+	cCineTarget* m_followTarget; // 0x34
 	float m_unk0x38;             // 0x38
-	Vector m_unk0x3c;             // 0x3c offset
-	cCinematicSpline* m_unk0x48;     // 0x48 spline path
-	cCinematicSpline* m_unk0x4c;     // 0x4c second spline path
-	cCinematicCamera* m_unk0x50; // 0x50
-	float m_unk0x54;             // 0x54 duration
-	float m_unk0x58;             // 0x58 end time
+	Vector m_offset;             // 0x3c
+	cCinematicSpline* m_spline;       // 0x48 camera path
+	cCinematicSpline* m_lookAtSpline; // 0x4c look-at path
+	cCinematicCamera* m_camera;  // 0x50
+	float m_minDuration;         // 0x54
+	float m_maxDuration;         // 0x58
 };
 
 
@@ -138,21 +167,21 @@ struct cCinematicOperator {
 	int ObjectStaticRayCast(Vector& p_pos);
 	void FUN_00479030(); // the shared empty function 0x479030 (cineslot.cpp, not annotated)
 
-	int m_state;                // 0x00 mode
-	cCineSlotObject* m_unk0x04;   // 0x04
+	int m_state;                  // 0x00 eViewportState
+	cCamera* m_camera;            // 0x04
 	int m_unk0x08;                // 0x08
-	float m_unk0x0c;              // 0x0c
-	float m_unk0x10;              // 0x10 current field of view
+	float m_baseFov;              // 0x0c restored when the director lets go of the camera
+	float m_fov;                  // 0x10 current field of view
 	float m_unk0x14;              // 0x14
 	float m_unk0x18;              // 0x18
 	sCineEntry m_entry;           // 0x1c
-	float m_unk0x78;              // 0x78 time
+	float m_time;                 // 0x78
 	float m_unk0x7c;              // 0x7c
 	float m_unk0x80;              // 0x80
 	float m_unk0x84;              // 0x84
 	float m_unk0x88;              // 0x88
 	float m_replaySpeed;              // 0x8c
-	int m_unk0x90;                // 0x90
+	int m_firstUpdate;            // 0x90
 	Vector m_unk0x94;              // 0x94
 	Vector m_unk0xa0;              // 0xa0
 	Vector m_unk0xac;              // 0xac
@@ -170,17 +199,17 @@ struct cCinematicOperator {
 
 // State of the manager (0xc20 bytes).
 struct cCinematicDirectorImp {
-	void SelectShot(int p_shot); // PS2 name (no PC body; return type not attested)
+	void SelectShot(int p_slot);
 	void InitOperators();
 	void SortShotList();
 	void SelectObjectBoundShot(int p_slot);
-	int FUN_0045bda0(int p_slot, sCineEntry* p_entry);
+	// UNSURE-NAME: dead-stripped on PS2 (inlined into SelectShot); paired by signature
+	int VerifyProposedShot(int p_slot, sCineEntry* p_entry);
 	cCinematicCamera* FindCameraForShot(sCineEntry* p_entry);
-	void FUN_0045c100(int p_slot);
-	void FUN_0045c160(sCineEntry* p_entry); // PS2? cCinematicDirectorImp::SetShotParameters
+	void SetShotParameters(sCineEntry* p_entry);
 	int RangeForDistanceSquared(float p_value);
 
-	cCinematicGameInterfaceLR2* m_unk0x000;       // 0x000
+	cCinematicGameInterfaceLR2* m_pGame;       // 0x000
 	cCinematicOperator m_slots[4];              // 0x004
 	int m_slotCount;                   // 0x404
 	cCinematicCamera* m_cameras[0x40]; // 0x408
@@ -189,11 +218,9 @@ struct cCinematicDirectorImp {
 	sCineEntry m_entries[16];          // 0x610
 	sCineEntry* m_sorted[16];          // 0xbd0
 	int m_sortedCount;                 // 0xc10
-	int m_unk0xc14;                    // 0xc14
-	int m_unk0xc18;                    // 0xc18
-	int m_unk0xc1c;                    // 0xc1c
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void VerifyProposedShot(int, sCineEntry*); // PS2-DECL: cCinematicDirectorImp::VerifyProposedShot(int,sCinematicShot*)
+	int m_onlyHigherPriority;          // 0xc14 the current shot may only give way to a higher priority one
+	int m_targetRange;                 // 0xc18 RangeForDistanceSquared of the camera to the followed object
+	int m_aheadRange;                  // 0xc1c ... and to the look-ahead point
 };
 
 // Manager of the race cinematics, 0x5c bytes.
@@ -213,13 +240,11 @@ public:
 	void RegisterCamera(cCinematicCamera* p_camera);
 	void SetViewportState(int p_slot, int p_mode);
 	void SetViewportReplaySpeed(int p_slot, float p_value);
-	void FUN_0045bcc0(int p_slot, sCineEntry* p_entry);
+	void SetViewportShot(int p_slot, sCineEntry& p_entry);
 	virtual int UpdateObject(float p_time); // VTable0x18: 0x45bcf0
 	int GetViewportState(int p_slot) const;
 
 	cCinematicDirectorImp* m_viewportState; // 0x58
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void SetViewportShot(int, sCineEntry&); // PS2-DECL: cCinematicDirector::SetViewportShot(int,sCinematicShot&)
 };
 
 

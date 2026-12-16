@@ -33,22 +33,7 @@ enum eEventType {
 	tEventRenderSleep = 18
 };
 
-// The shot kind (the "$shot" tokens, 1 - 9): camera source (fixed / object / path) x look-at target (static /
-// object / path). The values are the indices of the PS2 UpdateShot<Source><Target> family (g_cineUpdateTable);
-// 7 (PathStatic) has no PC body and is promoted to 8 by cCinematicEvent::Initialise. UNSURE-NAME
-enum eShotKind {
-	tShotFixedStatic = 1,
-	tShotFixedObject,
-	tShotFixedPath,
-	tShotObjectStatic,
-	tShotObjectObject,
-	tShotObjectPath,
-	tShotPathStatic,
-	tShotPathObject,
-	tShotPathPath
-};
-
-// Camera state copied by cCinematicCamera::FUN_0045bcc0, 0x5c bytes; it is also the state of a shot
+// Camera state copied by cCinematicDirector::SetViewportShot, 0x5c bytes; it is also the state of a shot
 // event (cCinematicEvent::m_shot). The first dword is the shot kind (1 - 9 = the "$shot" tokens).
 // SIZE 0x5c
 struct sShotStateData {

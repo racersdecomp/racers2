@@ -538,7 +538,7 @@ void cEventList::Start()
 	}
 
 	int id = gpRaceData->m_racerData[m_unk0x60->m_unk0x58].m_camera;
-	cCinematicDirector::Instance()->SetViewportState(id, 2);
+	cCinematicDirector::Instance()->SetViewportState(id, tViewportExternal);
 	for (i = 0; i < 2; i++) {
 		m_unk0xa24[i] = 0.0f;
 	}
