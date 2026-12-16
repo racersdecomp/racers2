@@ -31,3 +31,5 @@ splineskeleton.cpp	desc	done	sSplineSkeletonDesc : sInitCObject (PS2 sInitSpline
 tipbox.cpp	desc	n/a	cMenuBox is not a factory object; no init desc	son130
 unk463b60.cpp	raw	Pick(Head|Torso|Legs)\(m_unk0x[0-9a-f]+ - 1	arithmetic on a count value (random-part index), not an offset view: 3 false positives	son132
 unk463b60.cpp	desc	n/a	no init desc of its own; sUnk0x44e420Desc is a typedef of sMiniFigDesc (minifigfactory.h)	son132
+carbuilder.cpp	enum	*4	corner index j (0..3) of the four pegs in ActivateANewBrick, not a state (card item 3)	son131
+carbuilder.cpp	desc	open	sCarBuilderDesc holds sInitCObject as member m_head and is downcast from sObjectDesc* (D-lane); note only	son131

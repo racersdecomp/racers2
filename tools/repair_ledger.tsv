@@ -696,3 +696,5 @@
 0x428650	cSecondaryManager::SetRaceData	98.22	98.22	w/son112 2026-12-15	OPEN (no pad fixes it): gameflow class A 98.22 at D 0-15,42-63; 99.24 needs D 16-41 = more gameflow-closure declarations (own unit, not a pad)	g10solve --system
 0x4c3540	cFont::Load	100*	100*	w/son112 2026-12-15	OPEN-OK: font.cpp class B 99.86 -> cmp 100* at D 0-11,61-63; never 100 at any D (own unit)	g10solve --system
 0x46c360	cWorldRain::Update	93.12	97.00	w/op133	REPAIRED: plain drop move (drop->m_x += m_vel.m_x), ilsolve vz local removed; same VN-temp parity as BodyOf	equiv EQUIVALENT; workers/op133.md
+0x428650	cSecondaryManager::SetRaceData	99.24	98.22	w/son131 2026-12-16	G10/R9: carbuilder.h enum eBrickFit (+6 symbols)	full cmp.sh v6 (no enum) 99.24 / v7 98.22
+0x402470	cBrickManager::BricksCoincideInXZ	100	effective match only (100%*, no longer exact)	w/son131@a4737608 2026-12-16	scheduling: two byte loads swap order (100 -> 100*)	the cast of the p_cellA parameter slot to sBrickCell* became a plain local sBrickCell (as in AddBrickToGrid)
