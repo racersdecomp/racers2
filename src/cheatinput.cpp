@@ -249,7 +249,7 @@ void cLegoCheatDetector::ActivateCheat(eLegoCheats p_cheat)
 	switch (p_cheat) {
 	case tLegoCheatAwardEverything:
 	case tLegoCheatUnlockAllTracks:
-		((sSlotOrder*) &gpGameData->m_trackLockData)->FUN_0040b020();
+		gpGameData->m_trackLockData.UnlockAll();
 		if (p_cheat == tLegoCheatAwardEverything) {
 			gpGameData->m_carLockData.UnlockAll();
 		}

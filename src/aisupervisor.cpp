@@ -547,7 +547,7 @@ void cLegoRacer::StartSequenceInitiated()
 // FUNCTION: LEGORACERS2 0x449750
 int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float p_distance, float p_height)
 {
-	if (cCinematicDirector::Instance()->GetViewportState(m_unk0x58) == 1) {
+	if (cCinematicDirector::Instance()->GetViewportState(m_unk0x58) == tViewportDirected) {
 		return 0;
 	}
 	float raise;		// also the sideways offset below: one variable in the original (res5, ilsolve E1)
