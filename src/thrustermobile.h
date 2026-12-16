@@ -2,13 +2,17 @@
 #define THRUSTERMOBILE_H
 
 #include "generalmobile.h"
+#include "rgba.h"
 
-// Description of a cThrusterMobile: sInitGeneralMobile plus four dwords.
+class cSteamPoint;
+
+// Description of a cThrusterMobile: sInitGeneralMobile plus three colours and a flare texture.
+// Member names from behaviour (UNSURE-NAME).
 struct sThrusterMobileDesc : public sInitGeneralMobile {
-	unsigned int m_unk0xf0; // 0xf0
-	unsigned int m_unk0xf4; // 0xf4
-	unsigned int m_unk0xf8; // 0xf8
-	unsigned int m_unk0xfc; // 0xfc
+	cRGBA m_flareColour;       // 0xf0 the two thruster flares
+	cRGBA m_steamColour;       // 0xf4 the two steam points
+	cRGBA m_engineFlareColour; // 0xf8
+	int m_engineFlareTexture;  // 0xfc FlareEnum
 };
 
 // Mobile object with two thruster flares ("cThrusterMobile"), 0x19c bytes.
@@ -24,16 +28,17 @@ public:
 
 	int GetEffectPosition(Vector& p_out, char* p_name);
 
-	int m_unk0x180;          // 0x180 set once the flares exist
-	cObject* m_unk0x184;     // 0x184 second thruster flare
-	cObject* m_unk0x188;     // 0x188 first thruster flare
-	unsigned int m_unk0x18c; // 0x18c
-	unsigned int m_unk0x190; // 0x190
-	unsigned int m_unk0x194; // 0x194
-	unsigned int m_unk0x198; // 0x198
+	// Member names from behaviour (UNSURE-NAME).
+	int m_flaresAdded;           // 0x180 set once the flares exist
+	cSteamPoint* m_steamPoint01; // 0x184 at THRUSTERPOS01
+	cSteamPoint* m_steamPoint02; // 0x188 at THRUSTERPOS02
+	cRGBA m_flareColour;         // 0x18c
+	cRGBA m_steamColour;         // 0x190
+	cRGBA m_engineFlareColour;   // 0x194
+	int m_engineFlareTexture;    // 0x198
 };
 
 class cObjectFactory;
-extern cObjectFactory* g_unk0x543518;
+extern cObjectFactory* pRegisterThrusterMobile;
 
 #endif // THRUSTERMOBILE_H

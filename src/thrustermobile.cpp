@@ -15,8 +15,9 @@
 
 // FUNCTION: LEGORACERS2 0x451cd0
 cThrusterMobile::cThrusterMobile(sThrusterMobileDesc* p_desc)
-	: cGeneralMobile(9, p_desc), m_unk0x180(0), m_unk0x18c(p_desc->m_unk0xf0), m_unk0x190(p_desc->m_unk0xf4),
-	  m_unk0x194(p_desc->m_unk0xf8), m_unk0x198(p_desc->m_unk0xfc)
+	: cGeneralMobile(9, p_desc), m_flaresAdded(0), m_flareColour(p_desc->m_flareColour),
+	  m_steamColour(p_desc->m_steamColour), m_engineFlareColour(p_desc->m_engineFlareColour),
+	  m_engineFlareTexture(p_desc->m_engineFlareTexture)
 {
 }
 
@@ -37,7 +38,7 @@ void cThrusterMobile::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
 		sSteamPointDesc desc;
-		*(unsigned int*) &desc.m_color = m_unk0x190;
+		desc.m_color = m_steamColour;
 		desc.m_unk0x68 = 1.0f;
 		desc.m_unk0x58 = -0.45f;
 		desc.m_unk0x54 = 0.5f;
@@ -48,44 +49,44 @@ void cThrusterMobile::InitialiseObject()
 		desc.m_unk0x74 = 1.0f;
 		desc.m_unk0x70 = 0.5f;
 		desc.m_rot = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
-		m_unk0x184 = new cSteamPoint((sObjectDesc*) &desc);
-		m_unk0x184->InitialiseObject();
-		m_unk0x188 = new cSteamPoint((sObjectDesc*) &desc);
-		m_unk0x188->InitialiseObject();
+		m_steamPoint01 = new cSteamPoint((sObjectDesc*) &desc);
+		m_steamPoint01->InitialiseObject();
+		m_steamPoint02 = new cSteamPoint((sObjectDesc*) &desc);
+		m_steamPoint02->InitialiseObject();
 	}
 
 	cGeneralMobile::InitialiseObject();
 	GetControl().SetAIData(tAIDataIgnored);
-	if (m_unk0x180 == 0) {
-		m_unk0x180 = 1;
+	if (m_flaresAdded == 0) {
+		m_flaresAdded = 1;
 		sFlareDesc flare;
-		unsigned char* thruster = (unsigned char*) &m_unk0x18c;
+		// UNSURE-REF: reference local reproduces original order; author intent unverified
+		cRGBA& thruster = m_flareColour;
 		flare.m_color.m_value = 0xffffffff;
 		flare.m_texture = 0;
 		flare.m_attach = this;
-		flare.m_color.m_bytes.m_r = thruster[0];
-		flare.m_color.m_bytes.m_g = thruster[1];
-		flare.m_color.m_bytes.m_b = thruster[2];
-		flare.m_color.m_bytes.m_a = thruster[3];
+		flare.m_color.m_bytes.m_r = thruster.m_r;
+		flare.m_color.m_bytes.m_g = thruster.m_g;
+		flare.m_color.m_bytes.m_b = thruster.m_b;
+		flare.m_color.m_bytes.m_a = thruster.m_a;
 		flare.m_size = 1.25f;
 		Vector pos;
 		GetEffectPosition(pos, "THRUSTERPOS01");
 		flare.m_pos = pos;
 		gTheGameManager.m_pEffectsManager->m_pFXFlares->StartFlare(flare);
-		((cSteamPoint*) m_unk0x184)->AttachToObject((cAtomPhysics*) (cMobilePhysics*) this, pos);
+		m_steamPoint01->AttachToObject(this, pos);
 		GetEffectPosition(pos, "THRUSTERPOS02");
 		flare.m_pos = pos;
 		gTheGameManager.m_pEffectsManager->m_pFXFlares->StartFlare(flare);
-		((cSteamPoint*) m_unk0x188)->AttachToObject((cAtomPhysics*) (cMobilePhysics*) this, pos);
+		m_steamPoint02->AttachToObject(this, pos);
 		if (GetEffectPosition(pos, "FLAREPOS01")) {
 			flare.m_pos = pos;
-			unsigned char* engine = (unsigned char*) &m_unk0x194;
-			flare.m_color.m_bytes.m_r = engine[0];
-			flare.m_color.m_bytes.m_g = engine[1];
-			flare.m_color.m_bytes.m_b = engine[2];
-			flare.m_color.m_bytes.m_a = engine[3];
+			flare.m_color.m_bytes.m_r = m_engineFlareColour.m_r;
+			flare.m_color.m_bytes.m_g = m_engineFlareColour.m_g;
+			flare.m_color.m_bytes.m_b = m_engineFlareColour.m_b;
+			flare.m_color.m_bytes.m_a = m_engineFlareColour.m_a;
 			flare.m_size = 6.0f;
-			flare.m_texture = m_unk0x198;
+			flare.m_texture = m_engineFlareTexture;
 			gTheGameManager.m_pEffectsManager->m_pFXFlares->StartFlare(flare);
 		}
 	}
@@ -95,10 +96,10 @@ void cThrusterMobile::InitialiseObject()
 void cThrusterMobile::ShutDownObject()
 {
 	cGeneralMobile::ShutDownObject();
-	m_unk0x188->ShutDownObject();
-	delete m_unk0x188;
-	m_unk0x184->ShutDownObject();
-	delete m_unk0x184;
+	m_steamPoint02->ShutDownObject();
+	delete m_steamPoint02;
+	m_steamPoint01->ShutDownObject();
+	delete m_steamPoint01;
 }
 
 // Finds the mesh of the model whose material texture has the base name p_name and returns the
@@ -114,9 +115,8 @@ int cThrusterMobile::GetEffectPosition(Vector& p_out, char* p_name)
 	cModel* model = m_pRenderObject->m_pModel;
 	int count = model->m_groups->m_numMeshes;
 	int i;
-	int offset = 0;
-	for (i = 0; i < count; i++, offset += 0x3c) {
-		cRenderGroup* mesh = (cRenderGroup*) ((char*) model->m_groups->m_meshes + offset);
+	for (i = 0; i < count; i++) {
+		cRenderGroup* mesh = &model->m_groups->m_meshes[i];
 		cTextureBlend* layer = mesh->FUN_inline_FindLayer(0);
 		int id;
 		if (layer) {
@@ -176,7 +176,7 @@ cObject* cRegisterThrusterMobile::MakeGameObj(int p_unused, void* p_desc)
 cRegisterThrusterMobile g_thrusterMobileFactory;
 
 // GLOBAL: LEGORACERS2 0x543518
-cObjectFactory* g_unk0x543518 = &g_thrusterMobileFactory;
+cObjectFactory* pRegisterThrusterMobile = &g_thrusterMobileFactory;
 
 // FUNCTION: LEGORACERS2 0x4047a0 FOLDED
 int cThrusterMobile::UpdateObject(float p_time)

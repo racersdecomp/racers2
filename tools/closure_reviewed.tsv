@@ -152,4 +152,5 @@ uniquebrickmodels.cpp	desc	n/a	no desc struct of its own (sInitLegoUniqueBlocks 
 uniquebrickmodels.cpp	raw	GetMemory\(size \+ 0x40	void* to char* cast of an allocation of size + 0x40, not an offset access	son175
 uniquebricks.cpp	raw	temp buffer for ubnames	allocator return cast, not an offset (card item 2: false positive)	son177
 uniquebricks.cpp	desc	open	sInitLegoUniqueBlocks holds sInitCObject as a member, not a base; passed through casts (note only)	son177
+thrustermobile.cpp	desc	done	sThrusterMobileDesc : sInitGeneralMobile (init/desc hierarchy)	son182
 splinelinker.cpp	desc	done	sSplineLinkerDesc (sObjectDesc + names view) -> PS2 sInitSplineLinker : sInitCObject with the two names; InitialiseObject reads them through m_desc downcast	op153
