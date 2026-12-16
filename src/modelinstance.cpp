@@ -145,25 +145,21 @@ void cRenderObject::RenderShadow()
 }
 
 // Zero vector with a constructor; only used for the static below.
-struct sZeroVec3 {
-	sZeroVec3() : m_x(0), m_y(0), m_z(0) {}
+struct sZeroVec3 : Vector {
+	sZeroVec3() : Vector(0.0f, 0.0f, 0.0f) {}
 	~sZeroVec3() {}
-
-	float m_x; // 0x00
-	float m_y; // 0x04
-	float m_z; // 0x08
 };
 
 // FUNCTION: LEGORACERS2 0x4a9d20
 Vector* cRenderObject::GetCentreOffset() const
 {
-	static const sZeroVec3 Centre;
+	static sZeroVec3 Centre;
 
 	if (m_bounds) {
 		return &m_bounds->m_centre;
 	}
 
-	return (Vector*) &Centre;
+	return &Centre;
 }
 
 // Atexit destructor of the static above, 0x4a9d80 (compiler-generated).

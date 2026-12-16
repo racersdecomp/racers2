@@ -398,7 +398,7 @@ void cShockwaveRing::Render(float p_radius, float p_height, float p_size, int p_
 	entry->m_noisePhase = p_angle;
 	entry->m_position = p_pos;
 	entry->m_height = p_height;
-	int depth = gpRenderer->GetZOrder((Vector*) &p_pos);
+	int depth = gpRenderer->GetZOrder(&p_pos);
 	gpRenderer->m_caches[0]->Add(tEffectRenderer, entry, this, depth);
 	m_count++;
 }
