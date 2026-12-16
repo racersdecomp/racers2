@@ -29,7 +29,7 @@ struct sRainMaterialDesc {
 struct sRainSplash {
 	sRainSplash() : m_a(0), m_b(0) {}
 
-	void FUN_0046b310(float p_aspect); // restart at a random position
+	void FUN_0046b310(float p_aspect); // restart at a random position; absent from PS2 function list (PS2 Update expands it)
 
 	cOverlay* m_a; // 0x00
 	cOverlay* m_b; // 0x04
@@ -97,7 +97,7 @@ class cWorldRainManager : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cWorldRainManager(sObjectDesc* p_desc);
+	cWorldRainManager(sObjectDesc* p_desc); // absent from PS2 function list (expanded in cRegisterWorldRain::MakeGameObj, 476 B)
 
 	void InitialiseObject();             // slot 4 (0x46d5d0): create the cRains
 	int UpdateObject(float p_time);    // VTable0x18: slot 6 (0x46d6f0): update them

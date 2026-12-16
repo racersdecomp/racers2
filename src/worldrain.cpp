@@ -503,9 +503,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 	cMaterial* material = gpRenderer->GetMaterial(m_material);
 
 	sMaterialColourValue color(0.75f, 0.75f, 1.0f, 1.0f);
-	Quaternion identity;
-	*(Vector*) &identity = Vector(0.0f, 0.0f, 0.0f);
-	identity.m_w = 1.0f;
+	Quaternion identity(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	Vector zero(0.0f, 0.0f, 0.0f);
 	gpRenderer->SetWorldMatrix(&identity, &zero);
 
