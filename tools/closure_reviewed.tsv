@@ -1,0 +1,19 @@
+# Reviewed hits for tools/progress_data.py --closure (see the comment block above closure_rows).
+# file<TAB>item<TAB>line-or-pattern<TAB>reason<TAB>card tag.  item: enum | raw | inherent | desc (3rd col n/a|done|open).
+# Only hits a FILE CARD explicitly classified go here; cite the card tag. Prefer a regex over line numbers.
+displaytexture.cpp	enum	*	42 hits are bit depths / bytes per pixel / D3D face index / sentinels (card item 3)	son121
+displaytexture.cpp	raw	Temporary bitmap info	allocator return cast, not an offset (card item 2: false positive)	son121
+displaytexture.cpp	desc	n/a	no desc in file; sMipOptions is a parsed options record	son121
+display.cpp	enum	*	72 hits all D3D format / DeviceId / mask / count, none a state (card item 3)	son124
+display.cpp	desc	n/a	sDisplayOptions is a registry-options struct, not an init desc	son124
+carbuilderscreen.cpp	enum	*	remaining hits are bit flags / sound ids / counts after m_state + menu rows were named (card item 3)	son120
+carbuilderscreen.cpp	desc	done	sCarBuilderItemDesc replaced by sItemDesc	son120
+gameflow.cpp	enum	2140-2164	LANID switch (value & 0x3ff): Windows language ids, not states (card item 3)	son122
+gameflow.cpp	desc	open	note only (card Left)	son122
+eventlist.cpp	desc	open	note only: sDesc0x4xxxxx placeholders cast to sEventDesc (fitted views)	son119
+worldrain.cpp	enum	*	no state labels: flags, a sound index, a numeric detail scale (card item 3)	op133
+worldrain.cpp	desc	done	sInitRain : sInitCObject (D5); manager downcast stays with the D-lane	op133
+hullcells.cpp	raw	*	u16 node-array indexing on m_unk0x00 (unsigned short*), not byte offsets (card item 2)	op134
+hullcells.cpp	desc	n/a	scAABBtree is not a factory object	op134
+terrain2.cpp	enum	*	layer-index nibble switch (case 2/3) + xScale == 8/4/2 scale values, no state labels (card item 3)	op135
+terrain2.cpp	desc	done	sInitTerrain2 : sInitCObject, cTerrain2(sInitTerrain2*) as PS2	op135

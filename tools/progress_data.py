@@ -192,8 +192,16 @@ def main():
 #            an 'a..b' range or 'inltrace' on the same line), plus UNIT-COUNT-PAD / TEMP-HEADER-PAD tag lines with no number
 #   5 decl   PS2-DECL / UNSURE-SIG lines in the file's own header (src/<stem>.h); block-marker lines and lines that
 #            say 'absent from PS2 function list' are not counted. Every PS2-DECL line counts as open until its tag goes.
-#   6 desc   left for manual (init/desc hierarchy): printed as '?'
-# CLOSED = columns 1-5 all 0 (item 6 is not machine-checked, so the total is "closed on checks 1-5").
+#   6 desc   init/desc hierarchy: 'n/a | done | open' from a 'desc' entry of tools/closure_reviewed.tsv, else '?'
+# CLOSED = columns 1-5 all 0 and desc not 'open' ('?' = not recorded, does not block).
+# REVIEWED HITS (tools/closure_reviewed.tsv, tab separated, '#' comments): a card that classified a regex hit as NOT a
+#   state / NOT a raw offset records it here and the hit stops counting; reviewed counts print separately.
+#     file<TAB>item<TAB>line-or-pattern<TAB>reason<TAB>card tag
+#   file     the .cpp name (also covers hits in its own .h)
+#   item     enum | raw | inherent (raw-offset arithmetic that is the real shape, e.g. vertex-stride math; shown as 'inh')
+#            | desc (3rd column is then n/a, done or open)
+#   3rd col  a line number or 'a-b' line range (fragile), a regex searched in the hit's source line, '*' = every hit of that item in the
+#            file, or '*N' = every hit while there are <= N of them (extra hits stay open)
 # ---------------------------------------------------------------------------------------------
 def _strip(t):
     t = re.sub(r'/\*.*?\*/', lambda m: re.sub(r'[^\n]', '', m.group()), t, flags=re.S)
@@ -234,7 +242,50 @@ def _read(p):
     return open(p, encoding='latin1', errors='replace').read()
 
 
+def _load_reviewed():
+    ent = collections.defaultdict(list)
+    p = os.path.join(ROOT, 'tools', 'closure_reviewed.tsv')
+    if os.path.exists(p):
+        for l in open(p, encoding='utf-8', errors='replace'):
+            if not l.strip() or l.lstrip().startswith('#'):
+                continue
+            c = l.rstrip('\n').split('\t')
+            if len(c) >= 3:
+                ent[c[0]].append((c[1].strip(), c[2].strip()))
+    return ent
+
+
+def _review(hits, pats):
+    """hits = [(line_no, source_line)]; pats = third-column values. Returns (open, reviewed)."""
+    if not pats:
+        return len(hits), 0
+    if '*' in pats or any(re.fullmatch(r'\*\d+', p) and len(hits) <= int(p[1:]) for p in pats):
+        return 0, len(hits)
+    rev = 0
+    for ln, tx in hits:
+        for p in pats:
+            if p.startswith('*'):
+                continue
+            rg = re.fullmatch(r'(\d+)-(\d+)', p)
+            if (p.isdigit() and int(p) == ln) or (rg and int(rg.group(1)) <= ln <= int(rg.group(2))) or (
+                    not p.isdigit() and not rg and re.search(p, tx)):
+                rev += 1
+                break
+    return len(hits) - rev, rev
+
+
+def _hits(stripped, raw, rxs):
+    lines = raw.split('\n')
+    out = []
+    for rx in rxs:
+        for m in rx.finditer(stripped):
+            ln = stripped.count('\n', 0, m.start()) + 1
+            out.append((ln, lines[ln - 1] if ln <= len(lines) else ''))
+    return out
+
+
 def closure_rows(only=None):
+    reviewed = _load_reviewed()
     shared = _shared_root()
     src = os.path.join(ROOT, 'src')
     rc = os.path.join(ROOT, 'build', 'reccmp.json')
@@ -275,9 +326,24 @@ def closure_rows(only=None):
         hp = os.path.join(src, stem + '.h')
         hraw = _read(hp) if os.path.exists(hp) else ''
         ht = _strip(hraw)
-        rawn = sum(len(rx.findall(x)) for rx in _RAW for x in (t, ht))
-        enum = sum(1 for m in _CASE.finditer(t) if m.group(1) not in ('0', '1', '-1')) + sum(
-            1 for m in _CMP.finditer(t) if m.group(3) not in ('0', '1', '-1') and not _NOTSTATE.search(m.group(1)))
+        ents = reviewed.get(f, [])
+        pat = lambda *items: [e[1] for e in ents if e[0] in items]
+        rawn = rawrev = inh_n = 0
+        for st, rw in ((t, raw), (ht, hraw)):
+            hl = _hits(st, rw, _RAW)
+            o, r = _review(hl, pat('raw', 'inherent'))
+            rawn += o; rawrev += r
+            inh_n += _review(hl, pat('inherent'))[1]
+        lines = raw.split('\n')
+        enumh = []
+        for rx, ok in ((_CASE, lambda m: m.group(1) not in ('0', '1', '-1')),
+                       (_CMP, lambda m: m.group(3) not in ('0', '1', '-1') and not _NOTSTATE.search(m.group(1)))):
+            for m in rx.finditer(t):
+                if ok(m):
+                    ln = t.count('\n', 0, m.start()) + 1
+                    enumh.append((ln, lines[ln - 1]))
+        enum, enumrev = _review(enumh, pat('enum'))
+        desc = next((e[1] for e in ents if e[0] == 'desc' and e[1] in ('n/a', 'done', 'open')), '?')
         pads = 0
         for l in raw.split('\n'):
             if 'FUN_inline_Pad' not in l and 'COUNT-PAD' not in l and 'HEADER-PAD' not in l:
@@ -292,11 +358,21 @@ def closure_rows(only=None):
                 pads += 1
         decl = sum(1 for l in hraw.split('\n')
                    if 'PS2-DECL block' not in l and 'absent from PS2' not in l and ('PS2-DECL' in l or 'UNSURE-SIG' in l))
-        row = dict(file=f, rows=open_rows.get(f, 0), raw=rawn, enum=enum, pads=pads, decl=decl, desc='?')
-        row['closed'] = not (row['rows'] or rawn or enum or pads or decl)
+        row = dict(file=f, rows=open_rows.get(f, 0), raw=rawn, enum=enum, pads=pads, decl=decl, desc=desc,
+                   rv_raw=rawrev - inh_n, rv_inh=inh_n, rv_enum=enumrev)
+        row['closed'] = not (row['rows'] or rawn or enum or pads or decl) and desc != 'open'
         row['addrs'] = addrs.get(f, [])
         out.append(row)
     return out
+
+
+def _rv(a, inh=0, lab=''):
+    out = ''
+    if a:
+        out += ' %s%d rev' % (lab, a)
+    if inh:
+        out += ' %s%d inh' % (lab if not a else '', inh)
+    return (' (' + out.strip() + ')') if out and not lab else out
 
 
 def closure_main(argv):
@@ -311,19 +387,25 @@ def closure_main(argv):
         os.makedirs(OUT, exist_ok=True)
         json.dump({'files': n, 'closed': closed, 'rows': rows}, open(os.path.join(OUT, 'closure.json'), 'w'), indent=1)
     if '--md' in argv:
-        print('**Files closed (machine checks 1-5; item 6, the desc hierarchy, is manual): %d of %d**\n' % (closed, n))
+        print('**Files closed (machine checks 1-5 + desc not open): %d of %d**  (reviewed hits: tools/closure_reviewed.tsv)\n' % (closed, n))
         print('| file | open rows | raw offsets | numeric states | pads w/o window | PS2-DECL open | desc | closed |')
         print('|---|---|---|---|---|---|---|---|')
         for r in rows:
-            print('| %s | %d | %d | %d | %d | %d | ? | %s |' % (r['file'], r['rows'], r['raw'], r['enum'], r['pads'],
-                                                            r['decl'], 'yes' if r['closed'] else 'no'))
+            print('| %s | %d | %d%s | %d%s | %d | %d | %s | %s |' % (
+                r['file'], r['rows'], r['raw'], _rv(r['rv_raw'], r['rv_inh']), r['enum'], _rv(r['rv_enum']),
+                r['pads'], r['decl'], r['desc'], 'yes' if r['closed'] else 'no'))
         return
     print('%-26s %5s %5s %5s %5s %5s %5s  %s' % ('file', 'rows', 'raw', 'enum', 'pads', 'decl', 'desc', 'CLOSED'))
     for r in rows:
-        print('%-26s %5d %5d %5d %5d %5d %5s  %s%s' % (r['file'], r['rows'], r['raw'], r['enum'], r['pads'], r['decl'], '?',
-              'yes' if r['closed'] else 'no', ('  ' + ' '.join(r['addrs'])) if only and r['addrs'] else ''))
+        print('%-26s %5d %5d %5d %5d %5d %5s  %s%s%s' % (r['file'], r['rows'], r['raw'], r['enum'], r['pads'], r['decl'], r['desc'],
+              'yes' if r['closed'] else 'no', ('  ' + ' '.join(r['addrs'])) if only and r['addrs'] else '',
+              ('  reviewed:' + _rv(r['rv_raw'], r['rv_inh'], 'raw ') + _rv(r['rv_enum'], 0, 'enum ')) if (
+                  r['rv_raw'] or r['rv_inh'] or r['rv_enum']) else ''))
     if not only:
         print('\nfiles closed (checks 1-5) of %d: %d' % (n, closed))
+        print('reviewed hits (not counted): raw %d, inherent %d, enum %d; desc n/a %d done %d open %d unrecorded %d' % (
+            sum(r['rv_raw'] for r in rows), sum(r['rv_inh'] for r in rows), sum(r['rv_enum'] for r in rows),
+            *(sum(1 for r in rows if r['desc'] == d) for d in ('n/a', 'done', 'open', '?'))))
         print('open items: ' + ', '.join('%s %d (%d files)' % (c, sum(r[c] for r in rows), sum(1 for r in rows if r[c]))
                                          for c in cols))
         print('top 10 open by count:')
