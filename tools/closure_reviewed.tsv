@@ -132,3 +132,4 @@ model.cpp	enum	0x(30414853|304e4b53|444c4f43|30473250|304f4547|314f4547)	FourCC 
 model.cpp	enum	value [!=]= 0xf	4-bit "no coordinate set" sentinel, not a state (card item 3)	son168
 model.cpp	desc	n/a	no init/desc struct: cModel is read from a file; sModel*Record/Info are file records (card item 6)	son168
 hullgeom.cpp	desc	n/a	scShape is not a factory object (no init/desc struct) (card item 6)	op148
+event.cpp	desc	open	sEventDesc is one fitted struct for all event types (PS2: per-type sInit*Event : sInitScriptedEvent); note only	son170

@@ -16,18 +16,18 @@
 // Static initialisers: 0x480370 (2 pi, maths.h), 0x480390 / 0x4803b0 / 0x4803e0 (gamestatics.h).
 
 // FUNCTION: LEGORACERS2 0x480400
-cSoundEvent::cSoundEvent(sEventDesc* p_desc) : cEvent(tEventSound, p_desc), m_unk0x10(p_desc->m_unk0x08)
+cSoundEvent::cSoundEvent(sEventDesc* p_desc) : cEvent(tEventSound, p_desc), m_soundIndex(p_desc->m_unk0x08)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480430
 void cSoundEvent::Execute()
 {
-	m_list->StartSound(m_unk0x10);
+	m_list->StartSound(m_soundIndex);
 }
 
 // FUNCTION: LEGORACERS2 0x480440
-sEventDesc* sEventDesc::FUN_00480440()
+sEventDesc* sEventDesc::SetCinematicDefaults()
 {
 	m_unk0x08 = 0;
 	m_unk0x0c = 1;
@@ -49,18 +49,18 @@ sEventDesc* sEventDesc::FUN_00480440()
 
 // FUNCTION: LEGORACERS2 0x480480
 cCinematicEvent::cCinematicEvent(sEventDesc& p_desc)
-	: cEvent(tEventCinematic, &p_desc), m_shot(), m_unk0x6c(p_desc.m_unk0x14), m_unk0x70(p_desc.m_unk0x18),
-	  m_unk0x74(0), m_unk0x78(0)
+	: cEvent(tEventCinematic, &p_desc), m_shot(cCinematicOperator::m_ClearShot), m_firstObject(p_desc.m_unk0x14), m_secondObject(p_desc.m_unk0x18),
+	  m_ownsFirstPath(0), m_ownsSecond(0)
 {
 	m_shot.m_kind = p_desc.m_unk0x08;
-	m_shot.m_unk0x08 = p_desc.m_unk0x0c;
-	m_shot.m_unk0x0c = p_desc.m_unk0x10;
-	m_shot.m_unk0x58 = p_desc.m_unk0x1c;
-	m_shot.m_unk0x1c = p_desc.m_unk0x24;
-	m_shot.m_unk0x28 = p_desc.m_unk0x30;
-	m_shot.m_unk0x3c = p_desc.m_unk0x3c;
-	m_shot.m_unk0x18 = p_desc.m_unk0x20;
-	m_shot.m_unk0x38 = p_desc.m_unk0x48;
+	m_shot.m_zoomMode = p_desc.m_unk0x0c;
+	m_shot.m_zoomValue = *(float*) &p_desc.m_unk0x10;
+	m_shot.m_maxDuration = p_desc.m_unk0x1c;
+	m_shot.m_startOffset = p_desc.m_unk0x24;
+	m_shot.m_endOffset = p_desc.m_unk0x30;
+	m_shot.m_offset = p_desc.m_unk0x3c;
+	m_shot.m_startMode = p_desc.m_unk0x20;
+	m_shot.m_trackingRate = p_desc.m_unk0x48;
 }
 
 // FUNCTION: LEGORACERS2 0x480540
@@ -68,74 +68,72 @@ void cCinematicEvent::Execute()
 {
 	cCinematicDirector* camera = cCinematicDirector::Instance();
 	int v = gpRaceData->m_racerData[m_list->m_unk0x60->m_unk0x58].m_camera;
-	if (m_unk0x6c < 0xc) {
-		cEventObject* o = (cEventObject*) m_list->GetActorSkeleton(m_unk0x6c);
-		m_shot.m_unk0x14 = o ? &o->m_pos : 0;
+	if (m_firstObject < 0xc) {
+		m_shot.m_lookAtTarget = (cGeneralMobile*) m_list->GetActorSkeleton(m_firstObject);
 	}
 
-	if (m_unk0x70 < 0xc) {
-		cEventObject* o = (cEventObject*) m_list->GetActorSkeleton(m_unk0x70);
-		m_shot.m_unk0x34 = o ? &o->m_pos : 0;
+	if (m_secondObject < 0xc) {
+		m_shot.m_followTarget = (cGeneralMobile*) m_list->GetActorSkeleton(m_secondObject);
 	}
 
-	camera->SetViewportShot(v, (sCineEntry&) m_shot);
+	camera->SetViewportShot(v, m_shot);
 }
 
 // FUNCTION: LEGORACERS2 0x4805d0
 void cCinematicEvent::Initialise()
 {
-	if (m_shot.m_unk0x58 == 0.0f) {
-		m_shot.m_unk0x58 = m_list->GetNextEventTime(m_time, 1) - m_time;
+	if (m_shot.m_maxDuration == 0.0f) {
+		m_shot.m_maxDuration = m_list->GetNextEventTime(m_time, 1) - m_time;
 	}
 
-	m_shot.m_unk0x54 = m_shot.m_unk0x58;
+	m_shot.m_minDuration = m_shot.m_maxDuration;
 
 	switch (m_shot.m_kind) {
 	case tShotFixedStatic:
 	case tShotFixedObject:
 	case tShotFixedPath:
-		m_shot.m_unk0x50 = (void*) m_unk0x6c;
+		m_shot.m_camera = (cCinematicCamera*) m_firstObject;
 		break;
 	case tShotObjectStatic:
 	case tShotObjectObject:
 	case tShotObjectPath:
-		if (m_unk0x6c > 0xc) {
-			m_shot.m_unk0x14 = ((cObject*) m_unk0x6c)->m_pPhysicsObject;
+		if (m_firstObject > 0xc) {
+			m_shot.m_lookAtTarget = ((cObject*) m_firstObject)->m_pPhysicsObject;
 		}
 		break;
 	case tShotPathStatic:
 	case tShotPathObject:
 	case tShotPathPath:
-		m_shot.m_unk0x48 = MakePath((cObject*) m_unk0x6c);
-		m_unk0x74 = 1;
-		m_shot.m_unk0x50 = gpNULLCamera;
+		m_shot.m_spline = MakePath((cObject*) m_firstObject);
+		m_ownsFirstPath = 1;
+		m_shot.m_camera = (cCinematicCamera*) gpNULLCamera;
 		break;
 	}
 
 	switch (m_shot.m_kind) {
 	case tShotFixedStatic:
 		m_shot.m_kind = tShotFixedObject;
-		m_shot.m_unk0x34 = MakePhysics((cObject*) m_unk0x70);
-		m_unk0x78 = 1;
+		m_shot.m_followTarget = MakePhysics((cObject*) m_secondObject);
+		m_ownsSecond = 1;
 		return;
 	case tShotPathStatic:
 		m_shot.m_kind = tShotPathObject;
-		m_shot.m_unk0x34 = MakePhysics((cObject*) m_unk0x70);
-		m_unk0x78 = 1;
+		m_shot.m_followTarget = MakePhysics((cObject*) m_secondObject);
+		m_ownsSecond = 1;
 		return;
 	case tShotFixedObject:
 	case tShotObjectObject:
 	case tShotPathObject:
-		if (m_unk0x70 > 0xc) {
-			m_shot.m_unk0x34 = ((cObject*) m_unk0x70)->m_pPhysicsObject;
+		if (m_secondObject > 0xc) {
+			m_shot.m_followTarget = ((cObject*) m_secondObject)->m_pPhysicsObject;
 			return;
 		}
 		break;
 	case tShotFixedPath:
 	case tShotObjectPath:
 	case tShotPathPath:
-		m_shot.m_unk0x4c = MakePath((cObject*) m_unk0x70);
-		m_unk0x78 = 1;
+		m_shot.m_lookAtSpline = MakePath((cObject*) m_secondObject);
+		m_ownsSecond = 1;
 		break;
 	}
 }
@@ -159,28 +157,28 @@ cAtomPhysics* cCinematicEvent::MakePhysics(cObject* p_object)
 cEventBuffer* cCinematicEvent::MakePath(cObject* p_a)
 {
 	cEventBuffer* buffer = new cEventBuffer;
-	buffer->SetSpline((cObject*) p_a);
+	buffer->SetSpline(p_a);
 	return buffer;
 }
 
 // FUNCTION: LEGORACERS2 0x480800
 void cCinematicEvent::Shutdown()
 {
-	if (m_shot.m_unk0x4c && m_unk0x78) {
-		if (m_shot.m_unk0x4c) {
-			delete (cEventBuffer*) m_shot.m_unk0x4c;
+	if (m_shot.m_lookAtSpline && m_ownsSecond) {
+		if (m_shot.m_lookAtSpline) {
+			delete m_shot.m_lookAtSpline;
 		}
 	}
 
-	if (m_shot.m_unk0x34 && m_unk0x78) {
-		if (m_shot.m_unk0x34) {
-			delete (cShotTarget*) m_shot.m_unk0x34;
+	if (m_shot.m_followTarget && m_ownsSecond) {
+		if (m_shot.m_followTarget) {
+			delete m_shot.m_followTarget;
 		}
 	}
 
-	if (m_shot.m_unk0x48 && m_unk0x74) {
-		if (m_shot.m_unk0x48) {
-			delete (cEventBuffer*) m_shot.m_unk0x48;
+	if (m_shot.m_spline && m_ownsFirstPath) {
+		if (m_shot.m_spline) {
+			delete m_shot.m_spline;
 		}
 	}
 }
@@ -188,22 +186,22 @@ void cCinematicEvent::Shutdown()
 // FUNCTION: LEGORACERS2 0x480860
 void cCinematicEvent::Stretch(float p_scale)
 {
-	m_shot.m_unk0x54 = p_scale * m_shot.m_unk0x54;
-	m_shot.m_unk0x58 = p_scale * m_shot.m_unk0x58;
+	m_shot.m_minDuration = p_scale * m_shot.m_minDuration;
+	m_shot.m_maxDuration = p_scale * m_shot.m_maxDuration;
 }
 
 // FUNCTION: LEGORACERS2 0x480880
 cTextBoxEvent::cTextBoxEvent(sEventDesc& p_desc)
-	: cEvent(tEventTextBox, &p_desc), m_unk0x10(p_desc.m_unk0x08), m_name(*(String24*) &p_desc.m_unk0x0c),
-	  m_unk0x2c(p_desc.m_unk0x24.m_x)
+	: cEvent(tEventTextBox, &p_desc), m_speaker(p_desc.m_unk0x08), m_name(*(String24*) &p_desc.m_unk0x0c),
+	  m_duration(p_desc.m_unk0x24.m_x)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x4808d0
 void cTextBoxEvent::Initialise()
 {
-	if (m_unk0x2c < 0.0f) {
-		m_unk0x2c = m_list->GetNextEventTime(m_time, 2) - m_unk0x2c;
+	if (m_duration < 0.0f) {
+		m_duration = m_list->GetNextEventTime(m_time, 2) - m_duration;
 	}
 
 	cLocalisationStringsManager* table = g_unk0x679b70;
@@ -211,97 +209,97 @@ void cTextBoxEvent::Initialise()
 	int out;
 	table->GetString(m_name, *(wchar_t**) &out);
 	f = mywcslen((wchar_t*) out) * f;
-	if (m_unk0x2c - 0.5f < f) {
+	if (m_duration - 0.5f < f) {
 		f = f + 0.5f;
-		m_list->PushEvents(m_unk0x2c + m_time, f - m_unk0x2c);
-		m_list->StretchEvents(m_time, m_time + m_unk0x2c, f + m_time);
-		m_unk0x2c = f;
+		m_list->PushEvents(m_duration + m_time, f - m_duration);
+		m_list->StretchEvents(m_time, m_time + m_duration, f + m_time);
+		m_duration = f;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4809b0
 void cTextBoxEvent::Execute()
 {
-	if (m_unk0x10 == -1) {
-		m_unk0x10 = 0x3d;
+	if (m_speaker == tNPCTypeNone) {
+		m_speaker = tNPCTypePlayer1;
 	}
 
-	gTheGameManager.m_pNPCTextManager->StartNPCText((eNPCType) m_unk0x10, m_name, m_unk0x2c, 0);
+	gTheGameManager.m_pNPCTextManager->StartNPCText((eNPCType) m_speaker, m_name, m_duration, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4809e0
 cAnimationEvent::cAnimationEvent(sEventDesc& p_desc)
-	: cEvent(tEventAnimation, &p_desc), m_unk0x10((cEventActor*) p_desc.m_unk0x08), m_name(*(String24*) &p_desc.m_unk0x0c),
-	  m_unk0x2c(p_desc.m_unk0x24.m_x), m_unk0x30(p_desc.m_unk0x24.m_y)
+	: cEvent(tEventAnimation, &p_desc), m_actor((cEventActor*) p_desc.m_unk0x08), m_name(*(String24*) &p_desc.m_unk0x0c),
+	  m_duration(p_desc.m_unk0x24.m_x), m_speed(p_desc.m_unk0x24.m_y)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480a30
 void cAnimationEvent::Execute()
 {
-	m_unk0x10->SetNextAnim(m_name, m_unk0x30, m_unk0x2c);
+	m_actor->SetNextAnim(m_name, m_speed, m_duration);
 }
 
 // FUNCTION: LEGORACERS2 0x480a50
 void cAnimationEvent::Stretch(float p_scale)
 {
-	m_unk0x2c = p_scale * m_unk0x2c;
-	m_unk0x30 = m_unk0x30 / p_scale;
+	m_duration = p_scale * m_duration;
+	m_speed = m_speed / p_scale;
 }
 
 // FUNCTION: LEGORACERS2 0x480a70
-cExpressionEvent::cExpressionEvent(sEventDesc& p_desc) : cEvent(tEventExpression, &p_desc), m_unk0x10((cEventActor*) p_desc.m_unk0x08), m_unk0x14(p_desc.m_unk0x0c), m_unk0x18(*(float*) &p_desc.m_unk0x10)
+cExpressionEvent::cExpressionEvent(sEventDesc& p_desc) : cEvent(tEventExpression, &p_desc), m_actor((cEventActor*) p_desc.m_unk0x08), m_expression(p_desc.m_unk0x0c), m_length(*(float*) &p_desc.m_unk0x10)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480ab0
 void cExpressionEvent::Execute()
 {
-	m_unk0x10->SetNextExpression(m_unk0x14, m_unk0x18);
+	m_actor->SetNextExpression(m_expression, m_length);
 }
 
 // FUNCTION: LEGORACERS2 0x480ad0
 void cExpressionEvent::Stretch(float p_scale)
 {
-	m_unk0x18 = p_scale * m_unk0x18;
+	m_length = p_scale * m_length;
 }
 
 // FUNCTION: LEGORACERS2 0x480ae0
-cActorPositionEvent::cActorPositionEvent(sEventDesc& p_desc) : cEvent(tEventActorPosition, &p_desc), m_unk0x10((cEventActor*) p_desc.m_unk0x08), m_unk0x14((cEventObject*) p_desc.m_unk0x0c)
+cActorPositionEvent::cActorPositionEvent(sEventDesc& p_desc) : cEvent(tEventActorPosition, &p_desc), m_actor((cEventActor*) p_desc.m_unk0x08), m_marker((cEventObject*) p_desc.m_unk0x0c)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480b20
 void cActorPositionEvent::Execute()
 {
-	m_unk0x10->SetPosition(m_unk0x14->m_pos);
-	m_unk0x10->SetOrientation(m_unk0x14->m_rot);
+	m_actor->SetPosition(m_marker->m_pos);
+	m_actor->SetOrientation(m_marker->m_rot);
 }
 
 // FUNCTION: LEGORACERS2 0x480b50
-cActorMotionEvent::cActorMotionEvent(sEventDesc& p_desc) : cEvent(tEventActorMotion, &p_desc), m_unk0x10((cEventActor*) p_desc.m_unk0x08), m_unk0x14((cSpline*) p_desc.m_unk0x0c)
+cActorMotionEvent::cActorMotionEvent(sEventDesc& p_desc) : cEvent(tEventActorMotion, &p_desc), m_actor((cEventActor*) p_desc.m_unk0x08), m_spline((cSpline*) p_desc.m_unk0x0c)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480b90
 void cActorMotionEvent::Execute()
 {
-	m_unk0x10->StartMotion(m_unk0x14);
+	m_actor->StartMotion(m_spline);
 }
 
 // FUNCTION: LEGORACERS2 0x480ba0
-cActorLinkEvent::cActorLinkEvent(sEventDesc& p_desc) : cEvent(tEventActorLink, &p_desc), m_unk0x10((cEventActor*) p_desc.m_unk0x08), m_unk0x14(p_desc.m_unk0x0c), m_unk0x18(*(Vector*) &p_desc.m_unk0x10)
+cActorLinkEvent::cActorLinkEvent(sEventDesc& p_desc) : cEvent(tEventActorLink, &p_desc), m_actor((cEventActor*) p_desc.m_unk0x08), m_mobile((cCamTarget*) p_desc.m_unk0x0c), m_offset(*(Vector*) &p_desc.m_unk0x10)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480bf0
 void cActorLinkEvent::Execute()
 {
-	m_unk0x10->LinkToMobile((cCamTarget*) m_unk0x14, m_unk0x18);
+	m_actor->LinkToMobile(m_mobile, m_offset);
 }
 
 // FUNCTION: LEGORACERS2 0x480c10
-cYesNoEvent::cYesNoEvent(sEventDesc& p_desc) : cEvent(8, &p_desc)
+cYesNoEvent::cYesNoEvent(sEventDesc& p_desc) : cEvent(tEventYesNo, &p_desc)
 {
 }
 
@@ -312,14 +310,14 @@ void cYesNoEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480c50
-cScreenFadeEvent::cScreenFadeEvent(sEventDesc* p_desc) : cEvent(tEventScreenFade, p_desc), m_unk0x10(p_desc->m_unk0x08)
+cScreenFadeEvent::cScreenFadeEvent(sEventDesc* p_desc) : cEvent(tEventScreenFade, p_desc), m_fadeDirection(p_desc->m_unk0x08)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480c80
 void cScreenFadeEvent::Execute()
 {
-	gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(m_unk0x10, 0);
+	gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(m_fadeDirection, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x480ca0
@@ -334,100 +332,90 @@ void cCameraShakeEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480cf0
-cSpinnerEvent::cSpinnerEvent(sEventDesc* p_desc) : cEvent(12, p_desc), m_unk0x10((cEventMobile*) p_desc->m_unk0x08), m_unk0x14(*(float*) &p_desc->m_unk0x0c)
+cSpinnerEvent::cSpinnerEvent(sEventDesc* p_desc) : cEvent(tEventSpinner, p_desc), m_spinner((cSpinner*) p_desc->m_unk0x08), m_speed(*(float*) &p_desc->m_unk0x0c)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480d30
 void cSpinnerEvent::Execute()
 {
-	cEventMobile* mobile = m_unk0x10;
-	float v = m_unk0x14;
-	mobile->m_unk0x64 = v;
+	cSpinner* mobile = m_spinner;
+	float v = m_speed;
+	mobile->m_speed = v;
 	mobile->CalculateRotationQuat();
 }
 
 // FUNCTION: LEGORACERS2 0x480d40
-cMobileMotionEvent::cMobileMotionEvent(sEventDesc* p_desc) : cEvent(tEventMobileMotion, p_desc), m_unk0x10(p_desc->m_unk0x08), m_unk0x14(p_desc->m_unk0x0c), m_unk0x18(p_desc->m_unk0x10), m_unk0x1c(p_desc->m_unk0x14), m_unk0x20(*(float*) &p_desc->m_unk0x18)
+cMobileMotionEvent::cMobileMotionEvent(sEventDesc* p_desc) : cEvent(tEventMobileMotion, p_desc), m_linker(p_desc->m_unk0x08), m_mobile((cGeneralMobile*) p_desc->m_unk0x0c), m_spline((cSpline*) p_desc->m_unk0x10), m_unk0x1c(p_desc->m_unk0x14), m_duration(*(float*) &p_desc->m_unk0x18)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480d90
 void cMobileMotionEvent::Execute()
 {
-	m_list->StartSplineLinker(m_unk0x10, (cGeneralMobile*) m_unk0x14, (cSpline*) m_unk0x18, m_unk0x1c, m_unk0x20);
+	m_list->StartSplineLinker(m_linker, m_mobile, m_spline, m_unk0x1c, m_duration);
 }
 
 // FUNCTION: LEGORACERS2 0x480db0
 void cMobileMotionEvent::Stretch(float p_scale)
 {
-	m_unk0x20 = m_unk0x20 / p_scale;
+	m_duration = m_duration / p_scale;
 }
 
 // FUNCTION: LEGORACERS2 0x480dc0
-cMobilePositionEvent::cMobilePositionEvent(sEventDesc* p_desc) : cEvent(tEventMobilePosition, p_desc), m_unk0x10((cGeneralMobile*) p_desc->m_unk0x08), m_unk0x14((cEventObject*) p_desc->m_unk0x0c)
+cMobilePositionEvent::cMobilePositionEvent(sEventDesc* p_desc) : cEvent(tEventMobilePosition, p_desc), m_mobile((cGeneralMobile*) p_desc->m_unk0x08), m_marker((cEventObject*) p_desc->m_unk0x0c)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480e00
 void cMobilePositionEvent::Execute()
 {
-	m_unk0x10->SetPos(m_unk0x14->m_pos);
-	m_unk0x10->SetRot(m_unk0x14->m_rot);
-	cObjectControl& flags = m_unk0x10->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+	m_mobile->SetPos(m_marker->m_pos);
+	m_mobile->SetRot(m_marker->m_rot);
+	cObjectControl& flags = m_mobile->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags.SetPhysicsSleep(1);
 
-	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x10->GetCollisionObject());
+	cCollisionSystem::DisableCollisions((cCollisionObject*) m_mobile->GetCollisionObject());
 }
 
 // FUNCTION: LEGORACERS2 0x480e50
-cJibberEvent::cJibberEvent(sEventDesc* p_desc) : cEvent(tEventJibber, p_desc), m_unk0x10(p_desc->m_unk0x08)
+cJibberEvent::cJibberEvent(sEventDesc* p_desc) : cEvent(tEventJibber, p_desc), m_jibber(p_desc->m_unk0x08)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480e80
 void cJibberEvent::Execute()
 {
-	gTheGameManager.m_pNPCTextManager->m_unk0x6c = (eTextBoxJibberFlags) m_unk0x10;
+	gTheGameManager.m_pNPCTextManager->m_unk0x6c = (eTextBoxJibberFlags) m_jibber;
 }
 
 // FUNCTION: LEGORACERS2 0x480e90
-cRenderSleepEvent::cRenderSleepEvent(sEventDesc* p_desc) : cEvent(tEventRenderSleep, p_desc), m_unk0x10((cEventMobile*) p_desc->m_unk0x08), m_unk0x14(p_desc->m_unk0x0c)
+cRenderSleepEvent::cRenderSleepEvent(sEventDesc* p_desc) : cEvent(tEventRenderSleep, p_desc), m_object((cObject*) p_desc->m_unk0x08), m_renderSleep(p_desc->m_unk0x0c)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480ed0
 void cRenderSleepEvent::Execute()
 {
-	sFlagBits* flags = (sFlagBits*) &m_unk0x10->GetControl();
-	unsigned int on = m_unk0x14 != 0;
-	if (flags->m_bit3 != on) {
-		flags->m_bit3 = on;
-		if (!flags->m_bit3) {
-			*(unsigned int*) flags |= 0x2000000;
-		}
-	}
-
-	flags = (sFlagBits*) &m_unk0x10->GetControl();
-	on = m_unk0x14 != 0;
-	if (flags->m_bit2 != on) {
-		flags->m_bit2 = on;
-	}
+	cObjectControl& render = m_object->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+	render.SetRenderSleep(m_renderSleep != 0);
+	cObjectControl& update = m_object->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+	update.SetUpdateSleep(m_renderSleep != 0);
 }
 
 // FUNCTION: LEGORACERS2 0x480f40
-cSmokeEvent::cSmokeEvent(sEventDesc* p_desc) : cEvent(tEventSmoke, p_desc), m_unk0x10((cEventObject*) p_desc->m_unk0x08)
+cSmokeEvent::cSmokeEvent(sEventDesc* p_desc) : cEvent(tEventSmoke, p_desc), m_marker((cEventObject*) p_desc->m_unk0x08)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480f70
 void cSmokeEvent::Execute()
 {
-	gTheGameManager.m_pEffectsManager->m_pFXCarSmoke->MakeSmokeCloud(m_unk0x10->m_pos);
+	gTheGameManager.m_pEffectsManager->m_pFXCarSmoke->MakeSmokeCloud(m_marker->m_pos);
 }
 
 // FUNCTION: LEGORACERS2 0x480f90
-cSparkyMenuEvent::cSparkyMenuEvent(sEventDesc& p_desc) : cEvent(19, &p_desc)
+cSparkyMenuEvent::cSparkyMenuEvent(sEventDesc& p_desc) : cEvent(tEventSparkyMenu, &p_desc)
 {
 }
 
@@ -438,12 +426,12 @@ void cSparkyMenuEvent::Execute()
 }
 
 // FUNCTION: LEGORACERS2 0x480fd0
-cMobileFadeEvent::cMobileFadeEvent(sEventDesc* p_desc) : cEvent(tEventMobileFade, p_desc), m_unk0x10((cObject*) p_desc->m_unk0x08), m_unk0x14(p_desc->m_unk0x0c)
+cMobileFadeEvent::cMobileFadeEvent(sEventDesc* p_desc) : cEvent(tEventMobileFade, p_desc), m_object((cObject*) p_desc->m_unk0x08), m_fading(p_desc->m_unk0x0c)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x481010
 void cMobileFadeEvent::Execute()
 {
-	m_unk0x10->SetFading(m_unk0x14);
+	m_object->SetFading(m_fading);
 }

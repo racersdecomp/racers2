@@ -739,7 +739,7 @@ void cEventList::PushEvents(float p_after, float p_delta)
 				j++;
 				event++;
 				float time = entry->m_time;
-				entry->FUN_inline_SetTime(time + p_delta);
+				entry->SetTime(time + p_delta);
 			} while (j < m_numEvents);
 		}
 	}
@@ -759,7 +759,7 @@ void cEventList::StretchEvents(float p_from, float p_to, float p_new)
 		float scale = (p_new - p_from) / (p_to - p_from);
 		float time = event->m_time;
 		while (time < p_to) {
-			event->FUN_inline_SetTime((time - p_from) * scale + p_from);
+			event->SetTime((time - p_from) * scale + p_from);
 			event->Stretch(scale);
 			i++;
 			slot++;
