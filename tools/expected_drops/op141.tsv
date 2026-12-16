@@ -1,1 +1,2 @@
-0x446790	100	100*	G10 header count: sInitLegoRacer ctor signatures (op141 D2)
+# address	old	mechanism	evidence of correctness
+0x446790	100	G10/R9 header-count: 100 -> 100%* (effective)	sInitLegoRacer ctor signatures as on PS2 (op141 D2): real types replace casts
