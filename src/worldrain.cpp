@@ -45,11 +45,11 @@ void sRainSplash::FUN_0046b310(float p_aspect)
 }
 
 // FUNCTION: LEGORACERS2 0x46b470
-cWorldRain::cWorldRain(sWorldRainDesc* p_desc, cObject* p_owner)
+cWorldRain::cWorldRain(sInitRain* p_desc, cCamera* p_owner)
 	: m_drops(0), m_flash(0), m_lines(0), m_quads(0)
 {
 	m_numDrops = p_desc->m_numDrops;
-	m_owner = (cCamera*) p_owner;
+	m_owner = p_owner;
 }
 
 // The thunder sounds are shared by all rains (function-local statics of cWorldRain::VTable0x00 in
@@ -264,7 +264,7 @@ void cWorldRain::Initialise()
 	sInitSoundEffect* descs = &s_descs.m_a;
 	String24* names = &s_names.m_a;
 	for (i = 0; i < 3; i++) {
-		sound->SfxAddSound(&descs[i], (cObject*) (void*) this, 0);
+		sound->SfxAddSound(&descs[i], this, 0);
 		cSoundVoice* voice = sound->SfxGetSound((cObject*) (void*) this, &names[i]);
 		m_sounds[i] = voice;
 		voice->SetFlags(0x100);
@@ -344,10 +344,9 @@ int cWorldRain::Update()
 		else if (drop->m_z < lo.m_z) {
 			drop->m_z = drop->m_z + 20.0f;
 		}
-		drop->m_x = drop->m_x + m_vel.m_x;
-		drop->m_y = m_vel.m_y + drop->m_y;
-		float vz = m_vel.m_z;
-		drop->m_z = drop->m_z + vz;
+		drop->m_x += m_vel.m_x;
+		drop->m_y += m_vel.m_y;
+		drop->m_z += m_vel.m_z;
 	}
 
 	if (m_owner != 0) {
@@ -504,9 +503,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 	cMaterial* material = gpRenderer->GetMaterial(m_material);
 
 	sMaterialColourValue color(0.75f, 0.75f, 1.0f, 1.0f);
-	Quaternion identity;
-	*(Vector*) &identity = Vector(0.0f, 0.0f, 0.0f);
-	identity.m_w = 1.0f;
+	Quaternion identity(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	Vector zero(0.0f, 0.0f, 0.0f);
 	gpRenderer->SetWorldMatrix(&identity, &zero);
 
@@ -695,7 +692,7 @@ void cWorldRain::SetupRainDrops()
 cWorldRainManager::cWorldRainManager(sObjectDesc* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_count(0)
 {
-	m_desc = *(sWorldRainDesc*) p_desc;
+	m_desc = *(sInitRain*) p_desc;
 }
 
 // FUNCTION: LEGORACERS2 0x46d5d0
