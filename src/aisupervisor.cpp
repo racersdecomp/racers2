@@ -34,9 +34,6 @@ inline void sAIAnalog::CalculateEdgeValues(const sAIInput* p_state) { ((sEdgeCon
 // The concrete class made for kinds 1, 3, 5, 6 (constructor 0x4472c0).
 typedef cLegoNormalRacer cAIObject0x4472c0;
 
-// Raw access to the members that have no name yet.
-#define AT(T, p, off) (*(T*) ((char*) (p) + (off)))
-#define AF(T, off) AT(T, this, off)
 
 // Unit 0x4483b0 - 0x44b0d0. 0x4483b0 / 0x4483c0 are the maths.h initialiser; 0x4483d0 .. 0x448490
 // are the dynamic initialisers of the globals below (a String24, three divisions and 0.8 * 3 - 0.8),
@@ -133,44 +130,18 @@ cLegoRacer* cLegoRacer::CreateARacer(int p_player)
 		cRacerGhostCar* replay = new cRacerGhostCar(desc->m_ghostMode);
 		object->m_unk0x11c = replay;
 		if (replay != 0) {
-			AT(int, object, 0x114) = replay->m_unk0x46534;
-			AT(int, object, 0x118) = replay->m_unk0x46530;
+			object->m_unk0x114 = replay->m_unk0x46534;
+			object->m_unk0x118 = replay->m_unk0x46530;
 			if ((desc->m_ghostMode & 0x18) == 0x10) {
-				int value = AT(int, gpRaceData->m_pRacer[desc->m_ghostMode & 3], 0x60);
-				AT(int, object, 0x60) = value;
-				AT(float, object, 0x70) = 1.0f;
+				int value = gpRaceData->m_pRacer[desc->m_ghostMode & 3]->m_unk0x60;
+				object->m_unk0x60 = value;
+				object->m_unk0x70 = 1.0f;
 			}
 		}
 	}
 	object->InitialiseObject();
 	return object;
 }
-
-// Two bytes and a word, built in place (the original constructs a temporary and copies it as a dword).
-struct sAIButtonState {
-	sAIButtonState(unsigned char p_a, unsigned char p_b, short p_c)
-	{
-		m_c = p_c;
-		m_a = p_a;
-		m_b = p_b;
-	}
-	unsigned char m_a;
-	unsigned char m_b;
-	short m_c;
-};
-
-// The 16-byte record at +0xb4 / +0xc8 with its clear as a member: through the record's own `this` the four
-// stores schedule as the original's in 0x448980; written flat they do not. File-local (not on sAIAnalog in
-// the header) because the header form cost three unrelated 100% functions their exact match (cx19).
-struct sAIAnalogC : sAIAnalog {
-	void FUN_inline_Clear()
-	{
-		m_unk0x0c = 0;
-		m_unk0x08 = 0;
-		m_unk0x04 = 0;
-		m_unk0x00 = 0;
-	}
-};
 
 // FUNCTION: LEGORACERS2 0x448980
 void cLegoRacer::InitialiseObject()
@@ -222,7 +193,7 @@ void cLegoRacer::InitialiseObject()
 		m_unk0x88->SetAIObjectSleeping((cGeneralMobile*) m_currentMobile, 1);
 	}
 	if (m_unk0xa8 != 0) {
-		AT(int, m_unk0xa8, 0x180) = (int) m_currentMobile;
+		m_unk0xa8->m_pTarget = m_currentMobile;
 	}
 	int idx = m_unk0x58;
 	m_unk0xd8 = 0;
@@ -242,24 +213,24 @@ void cLegoRacer::InitialiseObject()
 	m_unk0xe4.m_colour.m_a = zero;
 	m_unk0xe4.m_type = 0;
 	m_unk0x110 = 0;
-	AF(cAITilt, 0xf8).FUN_0044cb90();
-	AF(cLegoRacer*, 0x100) = this;
-	AF(int, 0x190) = 0;
+	m_unk0xf8.FUN_0044cb90();
+	m_unk0xf8.m_unk0x08 = this;
+	m_unk0x190 = 0.0f;
 	m_unk0x128 = 1.0f;
-	AF(int, 0x194) = 0;
-	AF(int, 0x198) = 0;
-	AF(int, 0x19c) = 0;
-	AF(int, 0x1a0) = 0;
-	AF(int, 0x1a4) = 0;
+	m_unk0x194 = 0.0f;
+	m_unk0x198 = 0.0f;
+	m_unk0x19c = 0.0f;
+	m_unk0x1a0 = 0.0f;
+	m_unk0x1a4 = 0.0f;
 	if (m_unk0x68 != 4) {
 		m_unk0x70 = 0;
 	}
 	m_unk0x80 = 1;
-	AF(sAIButtonState, 0xb0) = sAIButtonState(0, 0, 0);
-	AF(sAIButtonState, 0xc4) = sAIButtonState(0, 0, 0);
-	AF(sAIAnalogC, 0xb4).FUN_inline_Clear();
-	AF(sAIAnalogC, 0xc8).FUN_inline_Clear();
-	AF(Vector, 0x130) = Vector(0.0f, 0.0f, 0.0f);
+	m_unk0xb0 = sRawInput();
+	m_unk0xc4 = sRawInput();
+	m_unk0xb4.Clear();
+	m_unk0xc8.Clear();
+	m_unk0x130 = Vector(0.0f, 0.0f, 0.0f);
 	(Quaternion&) m_tilt = sAIQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	eGameStateType mode = gTheGameManager.m_gameState;
 	if (mode == tGSRace) {
@@ -303,7 +274,7 @@ void cLegoRacer::InitialiseObject()
 	}
 	sBrickCreationInfo* brick = setup->m_bricks.GetLastBrick();
 	gTheGameManager.m_pUniqueBlocksManager->FindSeatPosition(brick->m_brick, brick->m_rot, setup->m_seatPos, 0);
-	AF(Vector, 0x180) = Vector(0.0f, 200.0f, 0.0f);
+	m_unk0x180 = Vector(0.0f, 200.0f, 0.0f);
 	m_unk0x1c0 = 0;
 	m_unk0x1bc = 1;
 	cLegoRacer::m_CDMutedForFanfare = 0.0f;
@@ -313,20 +284,20 @@ void cLegoRacer::InitialiseObject()
 		m_unk0x11c->ResetGhostCar((sAIReplayTarget*) this);
 	}
 	if (m_unk0x68 != 1) {
-		AF(int, 0x1f0) = 0;
+		m_unk0x1ec.m_device = 0;
 		return;
 	}
 	cController* record = gpControlInterface->GetController(this, 0, 0, 1);
 	if (record == 0) {
-		AF(int, 0x1f0) = 0;
+		m_unk0x1ec.m_device = 0;
 		return;
 	}
 	cInputDevice* device = record->GetRealDevice();
 	if (device == 0) {
-		AF(int, 0x1f0) = 0;
+		m_unk0x1ec.m_device = 0;
 		return;
 	}
-	AF(cInputDevice*, 0x1f0) = device->IsAForceFeedbackDevice() ? device : 0;
+	m_unk0x1ec.m_device = device->IsAForceFeedbackDevice() ? device : 0;
 }
 
 // FUNCTION: LEGORACERS2 0x448f40
@@ -360,39 +331,39 @@ int cLegoRacer::UpdateObject(float p_time)
 		if (m_unk0x6c == tRacerControlHuman) {
 			sRawInput state;
 			gpControlInterface->ReadController(this, state, 0, 1);
-			AF(sAIAnalog, 0xb4).CalculateEdgeValues((sAIInput*) &state);
-			AF(int, 0xb0) = *(int*) &state;
+			m_unk0xb4.CalculateEdgeValues((sAIInput*) &state);
+			m_unk0xb0 = state;
 		}
 		else {
-			AF(int, 0xc0) = 0;
-			AF(int, 0xbc) = 0;
-			AF(int, 0xb8) = 0;
-			AF(int, 0xb4) = 0;
+			m_unk0xb4.m_unk0x0c = 0;
+			m_unk0xb4.m_unk0x08 = 0;
+			m_unk0xb4.m_unk0x04 = 0;
+			m_unk0xb4.m_unk0x00 = 0;
 			sRawInput state;
-			AF(int, 0xb0) = *(int*) &state;
+			m_unk0xb0 = state;
 		}
 	}
 	else {
 		sRawInput state;
 		gpControlInterface->ReadController(this, state, 0, 0);
-		AF(sAIAnalog, 0xb4).CalculateEdgeValues((sAIInput*) &state);
-		AF(int, 0xb0) = *(int*) &state;
+		m_unk0xb4.CalculateEdgeValues((sAIInput*) &state);
+		m_unk0xb0 = state;
 	}
 	int mode = m_unk0x68;
 	if (mode != 1 && mode != 3 && mode != 4) {
 		sRawInput state;
 		cAIObject* agent = m_unk0x88->GetAIObject(GetCurrentMobile());
 		*(int*) &state = *(int*) &agent->m_input;
-		AF(sAIAnalog, 0xc8).CalculateEdgeValues((sAIInput*) &state);
-		AF(int, 0xc4) = *(int*) &state;
+		m_unk0xc8.CalculateEdgeValues((sAIInput*) &state);
+		m_unk0xc4 = state;
 	}
 	else {
-		AF(int, 0xd4) = 0;
-		AF(int, 0xd0) = 0;
-		AF(int, 0xcc) = 0;
-		AF(int, 0xc8) = 0;
+		m_unk0xc8.m_unk0x0c = 0;
+		m_unk0xc8.m_unk0x08 = 0;
+		m_unk0xc8.m_unk0x04 = 0;
+		m_unk0xc8.m_unk0x00 = 0;
 		sRawInput state;
-		AF(int, 0xc4) = *(int*) &state;
+		m_unk0xc4 = state;
 		cRacerGhostCar* replay = m_unk0x11c;
 		if (replay != 0) {
 			if (replay->m_unk0x46530 == 2) {
@@ -425,20 +396,20 @@ int cLegoRacer::UpdateObject(float p_time)
 		}
 	}
 	UpdateShield();
-	AF(cAITilt, 0xf8).Update();
+	m_unk0xf8.Update();
 	CheckRage(p_time);
 	if (m_unk0x19c > 0.0f) {
 		m_unk0x19c = m_unk0x19c - p_time;
 		if (m_unk0x19c < 0.0f) {
-			AF(int, 0x19c) = 0;
+			m_unk0x19c = 0.0f;
 			m_unk0xd8 = m_unk0xd8 & 0xfffffffd;
 		}
 	}
 	FUN_inline_CountDown(m_unk0x1a0, p_time);
 	FUN_inline_CountDown(m_unk0x1a4, p_time);
-	if (AF(float, 0x110) > 0.0f) {
-		AF(float, 0x110) -= p_time * 0.4f;
-		if (AF(float, 0x110) < 0.0f) {
+	if (m_unk0x110 > 0.0f) {
+		m_unk0x110 -= p_time * 0.4f;
+		if (m_unk0x110 < 0.0f) {
 			m_unk0x110 = 0;
 		}
 	}
@@ -649,14 +620,14 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 			}
 			else {
 				target *= 0.1f;
-				AF(Vector, 0x180) *= 0.9f;
-				target += AF(Vector, 0x180);
+				m_unk0x180 *= 0.9f;
+				target += m_unk0x180;
 			}
 			p_camera->SetPos(target);
-			Vector* prev = &AF(Vector, 0x180);
+			Vector* prev = &m_unk0x180;
 			*prev = target;
 			*prev = *p_camera->GetPos();
-			Vector* delta = &AF(Vector, 0x168);
+			Vector* delta = &m_unk0x168;
 			*delta = target;
 			*delta -= position;
 			p_result = 1;
@@ -691,7 +662,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 	lift.m_y = 1.0f;
 	lift.m_z = 0.0f;
 	if ((m_unk0xd8 & 4) != 0) {
-		float s = AF(float, 0xfc);
+		float s = m_unk0xf8.m_unk0x04;
 		if (s == 1.0f) {
 			lift = up;
 		}
@@ -708,12 +679,12 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 		forward = Vector(0.0f, 0.0f, -1.0f);
 	}
 	else {
-		AF(Vector, 0x174) = forward;
+		m_unk0x174 = forward;
 	}
 	pos.m_x = lift.m_x * 3.0f + pos.m_x;
 	pos.m_y = lift.m_y * 3.0f + pos.m_y;
 	pos.m_z = lift.m_z * 3.0f + pos.m_z;
-	Vector* prev = &AF(Vector, 0x180);
+	Vector* prev = &m_unk0x180;
 	int snap = m_unk0xac;
 	Vector current = *prev;
 	raise = (p_distance * p_height) * 0.5f;
@@ -774,17 +745,17 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 		if (1.0f < speed) {
 			speed = 1.0f;
 		}
-		float fov = (speed * 50.0f + 90.0f) * 0.25f + AF(float, 300) * 0.75f;
-		AF(float, 300) = fov;
+		float fov = (speed * 50.0f + 90.0f) * 0.25f + m_unk0x12c * 0.75f;
+		m_unk0x12c = fov;
 		p_camera->m_fov = fov;
-		Vector* delta = &AF(Vector, 0x168);
+		Vector* delta = &m_unk0x168;
 		*delta = want;
 		*delta -= pos;
 		p_result = 1;
 		return 1;
 	}
 	p_camera->m_fov = 90.0f;
-	Vector* delta = &AF(Vector, 0x168);
+	Vector* delta = &m_unk0x168;
 	*delta = want;
 	*delta -= pos;
 	p_result = 1;

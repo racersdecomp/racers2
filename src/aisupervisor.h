@@ -114,6 +114,15 @@ public:
 // The processed controller state at +0xb4 / +0xc8 (16 bytes; 0x4b92b0 is another unit).
 struct sAIAnalog {
 	void CalculateEdgeValues(const sAIInput* p_state); // 0x4b92b0
+	// Zeroes the record from the last field down (InitialiseObject; the PS2 constructor stores 0xc0 .. 0xb4 in the
+	// same order). UNSURE-NAME
+	void Clear()
+	{
+		m_unk0x0c = 0;
+		m_unk0x08 = 0;
+		m_unk0x04 = 0;
+		m_unk0x00 = 0;
+	}
 	int m_unk0x00;
 	int m_unk0x04;
 	int m_unk0x08;
@@ -308,7 +317,10 @@ public:
 	sAIQuat m_tilt;                // 0x13c
 	Vector m_position;                // 0x14c
 	sAIQuat m_orientation;                // 0x158
-	char m_unk0x168[0x190 - 0x168];    // 0x168
+	Vector m_unk0x168;                 // 0x168 follow camera: eye - target of the last frame (ProcessNormalRacerCamera)
+	Vector m_unk0x174;                 // 0x174 follow camera: last car forward not parallel to the lift vector
+	Vector m_unk0x180;                 // 0x180 follow camera: last eye position ((0, 200, 0) at init)
+	int m_unk0x18c;                    // 0x18c
 	float m_unk0x190;                  // 0x190
 	float m_unk0x194;                  // 0x194
 	float m_unk0x198;                  // 0x198
