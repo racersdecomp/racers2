@@ -17,3 +17,5 @@ hullcells.cpp	raw	*	u16 node-array indexing on m_unk0x00 (unsigned short*), not 
 hullcells.cpp	desc	n/a	scAABBtree is not a factory object	op134
 terrain2.cpp	enum	*	layer-index nibble switch (case 2/3) + xScale == 8/4/2 scale values, no state labels (card item 3)	op135
 terrain2.cpp	desc	done	sInitTerrain2 : sInitCObject, cTerrain2(sInitTerrain2*) as PS2	op135
+splineskeleton.cpp	enum	^\s*case [23]:	ConvertInitDataToNewFormat switch on the init-data command (2/3 = old description layouts), not a state	son129
+splineskeleton.cpp	desc	done	sSplineSkeletonDesc : sInitCObject (PS2 sInitSplineSkeleton); params now float members	son129

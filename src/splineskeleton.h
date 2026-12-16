@@ -27,10 +27,10 @@ class cSkeleton;
 struct sSplineSkeletonDesc : public sInitCObject {
 	String24 m_splineName;   // 0x34
 	String24 m_targetName;   // 0x4c
-	int m_unk0x64;     // 0x64
-	int m_unk0x68;     // 0x68
-	int m_unk0x6c;     // 0x6c
-	int m_unk0x70;     // 0x70
+	float m_offsetX;       // 0x64 UNSURE-NAME: sideways offset from the spline
+	float m_offsetY;       // 0x68 UNSURE-NAME
+	float m_startPercent;  // 0x6c UNSURE-NAME: start position, percent of the length
+	float m_runSpeed;      // 0x70 UNSURE-NAME: copied to cAnimMaster::m_runSpeed
 };
 
 // Moves an object along a spline. The names of the spline and of the object to move are in
@@ -56,16 +56,14 @@ public:
 	cSplineObject* m_spline;  // 0x88
 	cSkeleton* m_target;      // 0x8c
 	float m_length;           // 0x90
-	int m_unk0x94;            // 0x94
-	float m_unk0x98;          // 0x98
-	unsigned int m_unk0x9c;   // 0x9c flags
-	int m_unk0xa0;            // 0xa0
-	int m_unk0xa4;            // 0xa4
-	int m_unk0xa8;            // 0xa8
-	int m_unk0xac;            // 0xac
-	int m_unk0xb0;          // 0xb0
-	int m_unk0xb4;          // 0xb4
-	int m_unk0xb8;          // 0xb8
+	float m_speed;             // 0x94 UNSURE-NAME: along-spline speed (the target's z velocity)
+	float m_distance;          // 0x98 UNSURE-NAME: distance along the spline
+	unsigned int m_unk0x9c;    // 0x9c flags
+	Vector m_drift;            // 0xa0 UNSURE-NAME: accumulated sideways movement
+	float m_offsetX;           // 0xac UNSURE-NAME
+	float m_offsetY;           // 0xb0 UNSURE-NAME
+	float m_startPercent;      // 0xb4 UNSURE-NAME
+	float m_runSpeed;          // 0xb8 UNSURE-NAME
 	int m_unk0xbc;            // 0xbc
 };
 
