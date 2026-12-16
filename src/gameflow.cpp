@@ -581,7 +581,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 		if (gpRaceData->m_adventureMode) {
 			m_videoName.m_name[0] = 0;
 			int slot = gpRaceData->m_worldID;
-			if (*(int*) gTheGameManager.m_pStoryManager->GetCarCreationData(0, slot) == 0) {
+			if (gTheGameManager.m_pStoryManager->GetCarCreationData(0, slot)->m_count == 0) {
 				StartFrontEnd(gpRaceData->m_worldID);
 				StartCarBuilder(0, gpRaceData->m_worldID);
 			}
@@ -1028,7 +1028,7 @@ void cSecondaryManager::SetRaceData()
 
 	if (gpRaceData->m_gameType != tGameTypeNetwork) {
 		for (i = 0; i < humans; i++) {
-			gpRaceData->m_racerData[i].m_controlType = 1;
+			gpRaceData->m_racerData[i].m_controlType = tRacerControlHuman;
 			gpRaceData->m_racerData[i].m_racerType = 1;
 			gpRaceData->m_racerData[i].m_ghostMode = 0;
 			if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
@@ -1038,11 +1038,11 @@ void cSecondaryManager::SetRaceData()
 
 		for (; i < gpRaceData->m_numberOfRacers; i++) {
 			if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
-				gpRaceData->m_racerData[i].m_controlType = 4;
+				gpRaceData->m_racerData[i].m_controlType = tRacerControlCopy;
 				gpRaceData->m_racerData[i].m_ghostMode = 0x10;
 			}
 			else {
-				gpRaceData->m_racerData[i].m_controlType = 2;
+				gpRaceData->m_racerData[i].m_controlType = tRacerControlComputer;
 				gpRaceData->m_racerData[i].m_ghostMode = 0;
 			}
 
@@ -1079,7 +1079,7 @@ void cSecondaryManager::SetRaceData()
 
 	int pad = 0;
 	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-		if (gpRaceData->m_racerData[i].m_controlType == 1 && pad < 2) {
+		if (gpRaceData->m_racerData[i].m_controlType == tRacerControlHuman && pad < 2) {
 			gpRaceData->m_racerData[i].m_forceFeedback = gpGameData->m_rumbleOn[pad];
 			gpGameData->m_controllerMappings[pad].MapController((cControlSink*) gTheGameManager.m_pControllers[i]);
 			pad++;
@@ -1108,7 +1108,7 @@ void cSecondaryManager::SetRaceData()
 
 	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 		sInitRacerData* player = &gpRaceData->m_racerData[i];
-		if (player->m_controlType == 1) {
+		if (player->m_controlType == tRacerControlHuman) {
 			if (gpRaceData->m_adventureMode != 0) {
 				cCarUpgradeAwards* sub = &gTheGameManager.m_pStoryManager->m_medals;
 				player->m_wheelUpgrade = sub->GetUpgradeValue(tCarUpgradeWheels);
@@ -1152,7 +1152,7 @@ void cSecondaryManager::SetRaceData()
 	}
 
 	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-		if (gpRaceData->m_racerData[i].m_racerType == 2 && gpRaceData->m_racerData[i].m_controlType != 1) {
+		if (gpRaceData->m_racerData[i].m_racerType == 2 && gpRaceData->m_racerData[i].m_controlType != tRacerControlHuman) {
 			gpRaceData->m_racerData[i].m_startGridPos = 6;
 		}
 		else {
@@ -1192,7 +1192,7 @@ void cSecondaryManager::ChooseCars()
 	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 		sInitRacerData* player = &gpRaceData->m_racerData[i];
 		int type = player->m_controlType;
-		if (type == 1) {
+		if (type == tRacerControlHuman) {
 			if (forced) {
 				player->m_bricks = *m_pCarCreationData[models[i]];
 				player->m_character = colors[i];
@@ -1205,16 +1205,16 @@ void cSecondaryManager::ChooseCars()
 						player->m_bricks = *m_pCarCreationData[0x2d];
 					}
 					else {
-						player->m_bricks = *(sBrickCreationWrapper*) gTheGameManager.m_pStoryManager->GetCarCreationData(i != 0, gpRaceData->m_worldID);
+						player->m_bricks = *gTheGameManager.m_pStoryManager->GetCarCreationData(i != 0, gpRaceData->m_worldID);
 					}
 				}
 			}
 		}
-		else if (type == 2) {
+		else if (type == tRacerControlComputer) {
 			player->m_bricks = *m_pCarCreationData[models[i]];
 			player->m_character = colors[i];
 		}
-		else if (type == 4) {
+		else if (type == tRacerControlCopy) {
 			int src = player->m_ghostMode & 3;
 			player->m_bricks = gpRaceData->m_racerData[src].m_bricks;
 			player->m_character = gpRaceData->m_racerData[src].m_character;
@@ -1235,7 +1235,7 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 	int count = NumCarsPerWorld[gpRaceData->m_worldID];
 	int i;
 	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-		if (gpRaceData->m_racerData[i].m_controlType == 2) {
+		if (gpRaceData->m_racerData[i].m_controlType == tRacerControlComputer) {
 			sCharacterInfo* pc = &p_characters[i];
 			int* pm = &p_models[i];
 			int index;
@@ -1299,7 +1299,7 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 	sCharacterInfo color;
 	characters->GetCharacterInfo((char*) g_textBoxSpeakers[5].m_name, color);
 	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-		if (gpRaceData->m_racerData[i].m_controlType == 1) {
+		if (gpRaceData->m_racerData[i].m_controlType == tRacerControlHuman) {
 			p_characters[i] = color;
 			p_models[i] = 0x1a;
 		}
