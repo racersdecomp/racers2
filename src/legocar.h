@@ -132,6 +132,17 @@ public:
 // VTABLE: LEGORACERS2 0x5315b4 cMobilePhysics
 class cLegoCar : public cCar {
 public:
+	// The engine sound set (m_unk0x228), chosen from the wheel type at creation; the names follow the looped engine
+	// samples each value loads in CreateSounds (op137). No PS2 enum: UNSURE-NAME.
+	enum eEngineSound {
+		eEngineTwoStroke = 0,   // 2strrev / 2stidle
+		eEngineSmallDiesel = 1, // smaldrev / smaldidl
+		eEngineBigDiesel = 2,   // bigdrev / bigdidle (also the default)
+		eEnginePetrol1 = 3,     // revpet1 / idlepet2
+		eEnginePetrol2 = 4,     // revpet2 / idlepet2
+		eEngineUfo = 5,         // mars ufo02 / blueeng
+		eEngineLandYacht = 6    // landyat / gravel
+	};
 	static cObject* CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vector& p_pos); // 0x443360 (PS2 cLegoCar::CreateALegoCar)
 	static const float m_CloseCamDist; // PS2 cLegoCar::m_CloseCamDist (0x531590)
 	static const float m_TurboCamDist; // PS2 cLegoCar::m_TurboCamDist (0x531594)
@@ -200,7 +211,7 @@ public:
 	float m_unk0x21c;         // 0x21c the driver's 0x74
 	float m_unk0x220;         // 0x220 the driver's 0x78
 	float m_unk0x224;         // 0x224 engine time (0.3 at init, counts up to 5)
-	int m_unk0x228;           // 0x228
+	int m_unk0x228;           // 0x228 eEngineSound
 	float m_unk0x22c;         // 0x22c collision sound hold-off (0.2 s)
 	float m_unk0x230;         // 0x230 collision strength
 	Vector m_unk0x234;        // 0x234 collision normal

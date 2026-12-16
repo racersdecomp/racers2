@@ -229,7 +229,7 @@ void cLegoCar::InitialiseObject()
 			if (i == 0) {
 				switch (m_unk0x1d0->m_type) {
 				case 1:
-					m_unk0x228 = 4;
+					m_unk0x228 = eEnginePetrol2;
 					break;
 				case 2:
 				case 3:
@@ -237,23 +237,23 @@ void cLegoCar::InitialiseObject()
 				case 5:
 				case 6:
 				case 7:
-					m_unk0x228 = 3;
+					m_unk0x228 = eEnginePetrol1;
 					break;
 				case 9:
 				case 11:
-					m_unk0x228 = 0;
+					m_unk0x228 = eEngineTwoStroke;
 					break;
 				case 10:
-					m_unk0x228 = 6;
+					m_unk0x228 = eEngineLandYacht;
 					break;
 				case 13:
-					m_unk0x228 = 5;
+					m_unk0x228 = eEngineUfo;
 					break;
 				case 12:
-					m_unk0x228 = 2;
+					m_unk0x228 = eEngineBigDiesel;
 					break;
 				default:
-					m_unk0x228 = 1;
+					m_unk0x228 = eEngineSmallDiesel;
 					break;
 				}
 			}
@@ -276,27 +276,27 @@ void cLegoCar::InitialiseObject()
 		static sLcFileName Filename1;
 		static sLcFileName Filename2;
 		switch (m_unk0x228) {
-		case 0:
+		case eEngineTwoStroke:
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\2strrev.vag");
 			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\2stidle.vag");
 			break;
-		case 1:
+		case eEngineSmallDiesel:
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\smaldrev.vag");
 			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\smaldidl.vag");
 			break;
-		case 3:
+		case eEnginePetrol1:
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\revpet1.vag");
 			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\idlepet2.vag");
 			break;
-		case 4:
+		case eEnginePetrol2:
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\revpet2.vag");
 			Filename2 = sFileName("Game Data\\sounds\\engines\\looped\\idlepet2.vag");
 			break;
-		case 5:
+		case eEngineUfo:
 			Filename1 = sFileName("Game Data\\sounds\\mars\\ufo02.vag");
 			Filename2 = sFileName("Game Data\\sounds\\mars\\blueeng.vag");
 			break;
-		case 6:
+		case eEngineLandYacht:
 			Filename1 = sFileName("Game Data\\sounds\\engines\\looped\\landyat.vag");
 			Filename2 = sFileName("Game Data\\sounds\\car effects\\looped\\gravel.vag");
 			break;
@@ -1574,10 +1574,10 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 			case tGSBonus:
 				break;
 			default: {
-				int type = gpRaceData->m_raceType;
-				if (type != 5) {
+				int type = gpRaceData->m_raceType; // int: an eRaceType local drops this row 99.20 -> 82.97 (op137)
+				if (type != tRaceTypeTimeAttack) {
 					float f = (1.0f / cLegoCar::m_MinCollisionVelThreshold) * speed;
-					if (type == 6 || type == 7) {
+					if (type == tRaceTypeAdventureRace || type == tRaceTypeFoyer) {
 						f = (1.0f - m_unk0x220 * 0.9f) * f;
 					}
 					m_unk0x230 = f;
@@ -1626,18 +1626,18 @@ void cLegoCar::ProcessSounds()
 	int mode = m_unk0x228;
 	float pitchBase = speed * 0.0125f;
 	float engineVolume0 = 0.8f - pitchBase;
-	if (mode == 1 || mode == 2) {
+	if (mode == eEngineSmallDiesel || mode == eEngineBigDiesel) {
 		float pitch = speed * 0.011764706f;
 		m_voices[0]->SetPitch(pitch + 0.75f);
 		m_voices[1]->SetPitch(pitchBase + 0.6f);
 	}
-	else if (mode == 0) {
+	else if (mode == eEngineTwoStroke) {
 		// REAL BUG fixed (L3o): the original stores this product into t, so voice 1 gets t + 0.3f of the new t.
 		pitchBase = speed * 0.011111111f;
 		m_voices[0]->SetPitch(pitchBase + 0.7f);
 		m_voices[1]->SetPitch(pitchBase + 0.3f);
 	}
-	else if (mode == 6) {
+	else if (mode == eEngineLandYacht) {
 		// REAL BUG fixed (L3o): the original stores this into engineVolume1 (voice 1's volume), not into slip.
 		engineVolume1 = (m_unk0x224 * 0.1f) * 0.2f + speed * 0.016666668f;
 		engineVolume0 = 0.0f;
@@ -1645,7 +1645,7 @@ void cLegoCar::ProcessSounds()
 		m_voices[1]->SetPitch(speed * 0.011111111f + 0.5f);
 	}
 	else {
-		if (mode == 5) {
+		if (mode == eEngineUfo) {
 			engineVolume0 = (m_unk0x224 * 0.2f) * 0.2f + speed * 0.005f;
 			engineVolume1 = (m_unk0x224 * 0.1f) * 0.2f + speed * 0.0078125f;
 		}
@@ -1774,7 +1774,7 @@ void cCarShellManager::InitialiseObject(cLegoCar* p_car)
 	m_unk0x18 = Vector(-2.0f, 0.0f, -2.0f);
 	m_unk0x24 = Vector(2.0f, 3.0f, 2.0f);
 	m_unk0x08 = p_car->m_pCollObject;
-	m_unk0x0c = *(cCollisionShell**) (*(int*) ((char*) p_car->m_pRenderObject + 8) + 0x40);
+	m_unk0x0c = p_car->m_pRenderObject->m_pModel->m_pCollData;
 	m_unk0x10 = cCollisionSystem::Add(m_unk0x0c, 0);
 	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x10);
 	cCarBrickManager* sub = p_car->m_unk0x298;
@@ -1833,11 +1833,11 @@ void cCarShellManager::AttachBrick(int p_index, cLegoShellBrick* p_brick)
 // FUNCTION: LEGORACERS2 0x445560
 void cCarShellManager::SetShellSize()
 {
-	float* box = *(float**) ((char*) m_unk0x14 + 0x10);
-	Vector ext = *(Vector*) (box + 12);
-	Vector lo = *(Vector*) box;
+	scOBox* box = m_unk0x14->m_unk0x04.m_unk0x0c;
+	Vector ext = box->m_half;
+	Vector lo = box->m_centre;
 	lo -= ext;
-	Vector hi = *(Vector*) box;
+	Vector hi = box->m_centre;
 	hi += ext;
 	float loLenSq = lo.GetLengthSquared();
 	float hiLenSq = hi.GetLengthSquared();
@@ -1995,18 +1995,18 @@ void cLegoCar::CollisionEffectCallBack(sContact* p_a)
 void cLegoCar::ManageTextureAnimation(int p_enable, cRenderObject* p_model)
 {
 	int count;
-	char* base = *(char**) ((char*) p_model + 8);
-	count = *(int*) (*(char**) ((char*) p_model + 8) + 0x20);
+	cModel* base = p_model->m_pModel;
+	count = p_model->m_pModel->m_numGroups;
 	char tracks[] = "TRACKS";
 	for (int i = 0; i < count; i++) {
-		char* group = *(char**) (base + 0xc) + i * 0x14;
-		int numEntries = *(int*) (group + 8);
-		char* entry = *(char**) (group + 0x10);
-		for (; numEntries > 0; numEntries--, entry += 0x3c) {
-			cMaterial* material = gpRenderer->GetMaterial(*(short*) (entry + 4));
+		sModelGroup* group = &base->m_groups[i];
+		int numEntries = group->m_numMeshes;
+		cRenderGroup* entry = group->m_meshes;
+		for (; numEntries > 0; numEntries--, entry++) {
+			cMaterial* material = gpRenderer->GetMaterial(entry->m_material);
 			if (material && !strcmp(&material->m_animName, tracks)) {
 				if (p_enable == 1) {
-					gTheGameManager.AddToTankTrackAnimator((cRenderObject*) p_model, this ? (cMobilePhysics*) this : 0, *(short*) (entry + 0x20));
+					gTheGameManager.AddToTankTrackAnimator((cRenderObject*) p_model, this ? (cMobilePhysics*) this : 0, entry->m_layers.m_blends[0].m_textureIndex);
 				}
 				else {
 					gTheGameManager.RemoveFromTankTrackAnimator((cRenderObject*) p_model);
