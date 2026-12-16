@@ -158,7 +158,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x489b40
 	virtual int GetObjectSize() { return sizeof(cWeaponShockwave); }
 	// FUNCTION: LEGORACERS2 0x489b50
-	virtual float GetVersionNumber() const
+	virtual float GetTotalWeaponEffectTime()
 	{
 		float r = m_ShockFireTime;
 		r += m_ShockBuildTime;
@@ -189,8 +189,6 @@ public:
 	cSoundVoice* m_unk0x6b0;    // 0x6b0 "SWCharge"
 	cSoundVoice* m_unk0x6b4;    // 0x6b4 "SWFire"
 	cSoundVoice* m_unk0x6b8;    // 0x6b8 "SWRumble"
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void GetTotalWeaponEffectTime(); // PS2-DECL: cWeaponShockwave::GetTotalWeaponEffectTime()
 };
 
 #endif // SHOCKWAVE_H

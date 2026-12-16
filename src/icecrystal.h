@@ -97,7 +97,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x485d20
 	virtual int GetObjectSize() { return sizeof(*this); }
 	// FUNCTION: LEGORACERS2 0x485d30 FOLDED
-	virtual float GetVersionNumber() const { return 1.0f; }
+	virtual float GetTotalWeaponEffectTime() { return 1.0f; }
 	virtual void ActivateWeapon(cLegoRacer* p_a); // 0x488b00 (not in this unit)
 	virtual void UseWeapon();     // 0x485fb0
 	virtual void DeactivateWeapon();     // 0x486030
@@ -111,8 +111,6 @@ public:
 	Vector m_unk0x9dc;          // 0x9dc
 	Vector m_unk0x9e8;          // 0x9e8
 	int m_unk0x9f4;            // 0x9f4
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void GetTotalWeaponEffectTime(); // PS2-DECL: cWeaponIcespikes::GetTotalWeaponEffectTime()
 };
 
 // 0x576f98 is g_hitAnIceSpike (eventnames.h).

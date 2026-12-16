@@ -55,7 +55,7 @@
 0x406b00 ??_EcDemoManager@@UAEPAXI@Z FOLDED   # 2 members
 0x406cd0 ?IsEffectAvailable@cDisplay@@UAEHH@Z FOLDED   # 2 members
 0x4071d0 ??_EcGameManager@@UAEPAXI@Z FOLDED   # 2 members
-0x409190 ??0Vector@@QAE@XZ FOLDED   # 15 members
+0x409190 ??0Vector@@QAE@XZ FOLDED   # 14 members
 0x40b340 ?Initialise@cEffectScreenFades@@QAEXXZ FOLDED   # 3 members
 0x40ba10 ??_EcRaceManager@@UAEPAXI@Z FOLDED   # 2 members
 0x40ec90 ?GetDisplayMode@cApplication@@UAEPAUsDisplayMode@@XZ FOLDED   # 2 members
@@ -68,13 +68,13 @@
 0x42a330 ??_EcDirectionalLight@@UAEPAXI@Z FOLDED   # 6 members
 0x42d260 ?GetObjectSize@cFoyerHotSpot@@UAEHXZ FOLDED   # 2 members
 0x42e040 ??_EcHUD@@UAEPAXI@Z FOLDED   # 2 members
-0x42f3a0 ??_EcBergBody@@UAEPAXI@Z FOLDED   # 22 members
+0x42f3a0 ??_EcBergBody@@UAEPAXI@Z FOLDED   # 20 members
 0x432e90 ??_EcHUDManager@@UAEPAXI@Z FOLDED   # 2 members
 0x437a00 ??_EcTextBox@@UAEPAXI@Z FOLDED   # 2 members
 0x438e90 ??_EcTextBoxManager@@UAEPAXI@Z FOLDED   # 2 members
 0x4391c0 ??_EcAwardDisplay@@UAEPAXI@Z FOLDED   # 10 members
 0x43a390 ??_EcFoyerManager@@UAEPAXI@Z FOLDED   # 2 members
-0x43a3c0 ?InitialiseObject@cBattleManager@@UAEXXZ FOLDED   # 2 members
+0x43a3c0 ?InitialiseObject@cBattleManager@@UAEXXZ FOLDED   # 3 members
 0x43b8a0 ??_EcRenderObject@@UAEPAXI@Z FOLDED   # 4 members
 0x43ce60 ??_EcReverbArea@@UAEPAXI@Z FOLDED   # 2 members
 0x43d290 ??_EcReverbGateway@@UAEPAXI@Z FOLDED   # 2 members
@@ -119,7 +119,7 @@
 0x47e330 ??_EcTriggerManager@@UAEPAXI@Z FOLDED   # 2 members
 0x47f080 ??_EcEventList@@UAEPAXI@Z FOLDED   # 2 members
 0x483ae0 ??_EcWeaponCorkScrew@@UAEPAXI@Z FOLDED   # 2 members
-0x485d30 ?GetVersionNumber@cWeaponIcespikes@@UBEMXZ FOLDED   # 3 members
+0x485d30 ?GetTotalWeaponEffectTime@cWeaponIcespikes@@UAEMXZ FOLDED   # 3 members
 0x485f90 ?ShutDownObject@cWeaponIcespikes@@UAEXXZ FOLDED   # 2 members
 0x486a70 ?GetPinCount@CBaseRenderer@@UAEHXZ FOLDED   # 3 members
 0x488b00 ?ActivateWeapon@cWeaponIcespikes@@UAEXPAVcLegoRacer@@@Z FOLDED   # 2 members
@@ -128,10 +128,10 @@
 0x48d5c0 ??_EcWeaponSensor@@UAEPAXI@Z FOLDED   # 2 members
 0x48da40 ??_EcBoulderObject@@WFI@AEPAXI@Z FOLDED   # 9 members
 0x48dbb0 ??_EcWeaponStealth@@UAEPAXI@Z FOLDED   # 2 members
-0x48e020 ?ActivateWeapon@cWeaponShockwave@@UAEXPAVcLegoRacer@@@Z FOLDED   # 2 members
+0x48e020 ?ActivateWeapon@cWeaponNemesis@@UAEXPAVcLegoRacer@@@Z FOLDED   # 3 members
 0x48e530 ??_EcWeaponThunderBall@@UAEPAXI@Z FOLDED   # 2 members
 0x48fe70 ??_EcWeaponsManager@@UAEPAXI@Z FOLDED   # 2 members
-0x493440 ??_EcBergBody@@WFI@AEPAXI@Z FOLDED   # 11 members
+0x493440 ??_EcBergBody@@WFI@AEPAXI@Z FOLDED   # 10 members
 0x493690 ??_EcNetworkControl@@UAEPAXI@Z FOLDED   # 2 members
 0x4954a0 ?GetObjectSize@cBonusGameManager@@UAEHXZ FOLDED   # 2 members
 0x4954c0 ??_EcAdventurersBonusGame@@UAEPAXI@Z FOLDED   # 2 members
@@ -147,7 +147,7 @@
 0x49a640 ?CanFilmPosition@cCinematicNullCamera@@UAEHABVVector@@@Z FOLDED   # 4 members
 0x49a6a0 ?DrawOverdrawMap@cLegoRacer2Application@@UBEHXZ FOLDED   # 2 members
 0x49a6b0 ??_EcApplication@@UAEPAXI@Z FOLDED   # 4 members
-0x49a730 ?GetVersionNum@cApplication@@UAEHXZ FOLDED   # 3 members
+0x49a730 ?GetInputPhysicsTicks@cApplication@@UBEHXZ FOLDED   # 3 members
 0x49ba30 ??_ECBaseRenderer@@UAEPAXI@Z FOLDED   # 2 members
 0x49cd30 ??_ECRendererInputPin@@UAEPAXI@Z FOLDED   # 2 members
 0x49d110 ??_ECBaseVideoRenderer@@UAEPAXI@Z FOLDED   # 2 members

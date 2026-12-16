@@ -22,7 +22,7 @@ public:
 class cWeaponOilslick : public cLegoWeapon {
 public:
 	// FUNCTION: LEGORACERS2 0x485d30 FOLDED
-	virtual float GetVersionNumber() const { return 1.0f; }
+	virtual float GetTotalWeaponEffectTime() { return 1.0f; }
 	static const float m_MaxOilTime; // PS2 cWeaponOilslick::m_MaxOilTime (0x533910)
 	static const float m_FadeDownTime; // PS2 cWeaponOilslick::m_FadeDownTime (0x533914)
 	static float m_SplatSize; // PS2 cWeaponOilslick::m_SplatSize (0x533918)
@@ -47,8 +47,6 @@ public:
 	sOilQuad m_quad;     // 0x198
 	Vector m_unk0x208;    // 0x208: centre
 	Vector m_unk0x214;    // 0x214: ground normal
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void GetTotalWeaponEffectTime(); // PS2-DECL: cWeaponOilslick::GetTotalWeaponEffectTime()
 };
 
 #endif // OILSLICK_H

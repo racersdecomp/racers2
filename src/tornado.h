@@ -82,7 +82,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x486c30
 	int GetObjectSize() { return sizeof(cWeaponNemesis); }
 	// FUNCTION: LEGORACERS2 0x486c40
-	float GetVersionNumber() const
+	float GetTotalWeaponEffectTime()
 	{
 		float total = m_FadeTime;
 		total += m_ReleaseTime;
@@ -117,8 +117,6 @@ public:
 	cSoundVoice* m_unk0x459c;        // 0x459c "Loop"
 	cSoundVoice* m_unk0x45a0;        // 0x45a0 "Fade"
 	cSoundVoice* m_unk0x45a4;        // 0x45a4 "Drop"
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void GetTotalWeaponEffectTime(); // PS2-DECL: cWeaponNemesis::GetTotalWeaponEffectTime()
 };
 
 #endif // TORNADO_H

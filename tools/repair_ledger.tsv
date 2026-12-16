@@ -681,3 +681,7 @@
 0x4297d0	cSecondaryManager::StartFrontEnd	100	100*	w/son106 2026-12-15	G10 header campaign HDR-2	same
 0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	100	89.84	w/son106 2026-12-15	G10 header campaign HDR-2: hudgraphics TEMP-HEADER-PAD needs batch re-solve	same
 0x4c5bb0	cModel::ProduceShadowInfo	99.30	98.77	w/son106 2026-12-15	G10 header campaign HDR-2	same
+0x4297d0	cSecondaryManager::StartFrontEnd	100	100*	w/son108 2026-12-15	G10 header campaign HDR-3 (placeholder decls removed)	same
+0x49ae80	cLegoWorld::InitialiseObject	100	100*	w/son108 2026-12-15	G10 header campaign HDR-3	same
+0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	100	89.84	w/son108 2026-12-15	G10 header campaign HDR-3: hud pad needs batch re-solve	same
+0x4c5bb0	cModel::ProduceShadowInfo	99.30	98.77	w/son108 2026-12-15	G10 header campaign HDR-3	same
