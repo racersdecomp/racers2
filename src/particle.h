@@ -54,7 +54,7 @@ public:
 
 // PS2 cEffectRenderer (size 4, vptr only): the common base of the effect renderers the particle manager
 // registers (RegisterRenderer). The effects manager calls all five slots, the pool calls Update and Render.
-// Its empty inline ctor is a nested inline site of the derived ctors (cFxClient, fxclients.h).
+// Its empty inline ctor is a nested inline site of the derived ctors (cExplosionRenderer, fxclients.h).
 // VTABLE: LEGORACERS2 0x532a3c
 class cEffectRenderer {
 public:

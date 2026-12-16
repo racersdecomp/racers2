@@ -1839,3 +1839,8 @@ N1:e	cNetworkControl::m_unk0x2ae0	m_leagueNumLaps
 N1:e	cNetworkControl::m_unk0x2b08	m_randomSeed
 N1:b	cEvent	cScriptedEvent
 N1:b	sSplineSkeletonDesc	sInitSplineSkeleton
+N1:b	cFxClient	cExplosionRenderer
+N1:b	cGeneralStaticFactory	cRegisterGenStatic
+N1:b	cMergedGeneralStaticFactory	cRegisterMergedGenStatic
+N1:a	g_generalStaticFactory	g_registerGenStatic
+N1:a	g_mergedGeneralStaticFactory	g_registerMergedGenStatic

@@ -33,7 +33,7 @@
 // Idle clients (vtables 0x532d98 and 0x532d68): every slot does nothing and the update ends the
 // effect.
 // VTABLE: LEGORACERS2 0x532d98
-class cFxIdleA : public cFxClient {
+class cFxIdleA : public cExplosionRenderer {
 public:
 	cFxIdleA() {} // PS2 multidef cExplosionCampFire::cExplosionCampFire()
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
@@ -51,9 +51,9 @@ public:
 };
 
 // A sibling of cFxIdleA, not a subclass: the original's pool 0x6c element construction stores only this vptr
-// after the cFxClient constructor (no 0x532d98 store in between), and PS2 has a separate class per pool.
+// after the cExplosionRenderer constructor (no 0x532d98 store in between), and PS2 has a separate class per pool.
 // VTABLE: LEGORACERS2 0x532d68
-class cFxIdleB : public cFxClient {
+class cFxIdleB : public cExplosionRenderer {
 public:
 	cFxIdleB() {} // PS2 multidef cExplosionSparks::cExplosionSparks()
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
@@ -94,7 +94,7 @@ void cExplosionManager::ReinitialiseElements(int p_count, sFxPool* p_pool)
 // other five directly (fx44: HotFragments direct gives the original's `mov ecx,[stride]; imul ecx,esi` operand order,
 // 99.35 -> 99.67; IdleA direct puts its `lea` after the `new` as the original, -> 99.84; BlastRing direct 99.10).
 // p_data is a cExplosionRenderer* as PS2 cExplosionList::pList.
-inline void sFxPool::Init(cFxClient* p_data, int p_stride, int p_count)
+inline void sFxPool::Init(cExplosionRenderer* p_data, int p_stride, int p_count)
 {
 	m_data = p_data;
 	m_stride = p_stride;
@@ -226,7 +226,7 @@ void cExplosionManager::Initialise()
 	}
 }
 
-// (0x473ab0 cBoulderObject::cBoulderObject, cFxClient::cFxClient 0x473aa0, cExplosionBlastRing::cExplosionBlastRing 0x473b80 and cExplosionSmokingDebris's 0x473be0 are
+// (0x473ab0 cBoulderObject::cBoulderObject, cExplosionRenderer::cExplosionRenderer 0x473aa0, cExplosionBlastRing::cExplosionBlastRing 0x473b80 and cExplosionSmokingDebris's 0x473be0 are
 // inline constructors the compiler emits here: see fxclients.h.)
 
 // FUNCTION: LEGORACERS2 0x473bf0
@@ -318,10 +318,10 @@ inline void sFxPool::FUN_00473ec0()
 }
 
 // Take the first free item of a pool and mark it used, or 0.
-static inline cFxClient* TakeFree(sFxPool* p_pool)
+static inline cExplosionRenderer* TakeFree(sFxPool* p_pool)
 {
 	int count = p_pool->m_count;
-	cFxClient* item = (cFxClient*) p_pool->m_data;
+	cExplosionRenderer* item = (cExplosionRenderer*) p_pool->m_data;
 	if (p_pool->m_used == count) {
 		return 0;
 	}
@@ -330,19 +330,19 @@ static inline cFxClient* TakeFree(sFxPool* p_pool)
 			item->m_unk0x04 = 1;
 			return item;
 		}
-		item = (cFxClient*) ((char*) item + p_pool->m_stride);
+		item = (cExplosionRenderer*) ((char*) item + p_pool->m_stride);
 	}
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x473f00
-cFxClient* cExplosionManager::GetElement(sFxPool* p_pool)
+cExplosionRenderer* cExplosionManager::GetElement(sFxPool* p_pool)
 {
 	if (m_numElements == m_maxElements) {
 		return 0;
 	}
 
-	cFxClient* item = TakeFree(p_pool);
+	cExplosionRenderer* item = TakeFree(p_pool);
 	if (item != 0) {
 		m_pElements[m_numElements].m_pool = p_pool;
 		m_pElements[m_numElements].m_item = item;

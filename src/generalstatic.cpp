@@ -29,35 +29,35 @@ void cGeneralStatic::InitialiseObject()
 
 // Slot 1 of both factories (the original shares this one body between the two vtables).
 // VTABLE: LEGORACERS2 0x53533c
-class cGeneralStaticFactory : public cObjectFactory {
+class cRegisterGenStatic : public cObjectFactory {
 public:
-	cGeneralStaticFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterGenStatic(const char* p_name) : cObjectFactory(p_name) {}
 	cObject* MakeGameObj(int p_unused, void* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x578c18
-cGeneralStaticFactory g_generalStaticFactory = cGeneralStaticFactory("cGeneralStatic");
+cRegisterGenStatic g_registerGenStatic = cRegisterGenStatic("cGeneralStatic");
 
 // The second factory is a class of its own (its own vtable, 0x53534c, stored by the initialiser
 // 0x4a3e40) that inherits every slot, the create function 0x4a3e60 included.
 // VTABLE: LEGORACERS2 0x53534c
-class cMergedGeneralStaticFactory : public cGeneralStaticFactory {
+class cRegisterMergedGenStatic : public cRegisterGenStatic {
 public:
-	cMergedGeneralStaticFactory(const char* p_name) : cGeneralStaticFactory(p_name) {}
+	cRegisterMergedGenStatic(const char* p_name) : cRegisterGenStatic(p_name) {}
 };
 
 // GLOBAL: LEGORACERS2 0x578c38
-cMergedGeneralStaticFactory g_mergedGeneralStaticFactory = cMergedGeneralStaticFactory("cMergedGeneralStatic");
+cRegisterMergedGenStatic g_registerMergedGenStatic = cRegisterMergedGenStatic("cMergedGeneralStatic");
 
 // The factory initialisers (0x4a3e10, 0x4a3e40) precede the create function: the globals are defined first.
 // GLOBAL: LEGORACERS2 0x549a74
-cObjectFactory* g_unk0x549a74 = &g_generalStaticFactory;
+cObjectFactory* g_unk0x549a74 = &g_registerGenStatic;
 
 // GLOBAL: LEGORACERS2 0x549a78
-cObjectFactory* g_unk0x549a78 = &g_mergedGeneralStaticFactory;
+cObjectFactory* g_unk0x549a78 = &g_registerMergedGenStatic;
 
 // FUNCTION: LEGORACERS2 0x4a3e60
-cObject* cGeneralStaticFactory::MakeGameObj(int p_unused, void* p_desc)
+cObject* cRegisterGenStatic::MakeGameObj(int p_unused, void* p_desc)
 {
 	((sInitGeneralStatic*) p_desc)->m_flags.SetUpdateSleep(1);
 
