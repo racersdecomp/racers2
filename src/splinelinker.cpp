@@ -5,8 +5,8 @@
 // Static initialisers: 0x4d6ae0/0x4d6af0 (2 pi, from maths.h), 0x4d7330/0x4d7340 (the factory).
 
 // FUNCTION: LEGORACERS2 0x4d6b00
-cSplineLinker::cSplineLinker(sSplineLinkerDesc* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_spline(0), m_target(0), m_distOffsetReal(p_desc->m_unk0x64), m_unk0xa0(p_desc->m_unk0x6c),
+cSplineLinker::cSplineLinker(sInitSplineLinker* p_desc)
+	: cObject(tGeneral, p_desc, 0), m_spline(0), m_target(0), m_distOffsetReal(p_desc->m_distOffset), m_unk0xa0(p_desc->m_unk0x6c),
 	  m_unk0xa4(p_desc->m_unk0x70), m_unk0xa8(p_desc->m_unk0x74), m_unk0xac(p_desc->m_unk0x78),
 	  m_unk0xb0(p_desc->m_unk0x7c)
 {
@@ -40,8 +40,8 @@ static inline int IsNameSet(const String24* p_name)
 void cSplineLinker::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_name = ((sSplineLinkerNames*) &((sObjectDesc*) m_desc)->m_placement)->m_splineName;
-	m_targetName = ((sSplineLinkerNames*) &((sObjectDesc*) m_desc)->m_placement)->m_targetName;
+	m_name = ((sInitSplineLinker*) m_desc)->m_splineName;
+	m_targetName = ((sInitSplineLinker*) m_desc)->m_targetName;
 	{
 		if (IsNameSet(&m_name)) {
 			m_spline = (cSplineObject*) cObject::GetcObject(m_name, 1, 0);
@@ -249,7 +249,7 @@ int cRegisterSplineLinker::ConvertInitDataToNewFormat(void* p_aV, unsigned int& 
 	int p_a = (int) p_aV;
 	int p_b = (int) &p_bV;
 	int p_d = (int) p_dV;
-	sSplineLinkerDesc* desc = (sSplineLinkerDesc*) p_a;
+	sInitSplineLinker* desc = (sInitSplineLinker*) p_a;
 	switch (p_command) {
 	case 2:
 		if ((unsigned int) p_d < 0x84) {

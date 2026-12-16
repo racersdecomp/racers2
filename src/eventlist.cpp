@@ -190,73 +190,66 @@ void cEventList::KeywordActor()
 	while (FUN_0047cee0()) {
 		switch (ValueForKey(tEventTableKeyword)) {
 		case tEventKeywordAnimation: {
-			sDesc0x4809e0 desc;
+			sInitAnimationEvent desc;
 			desc.m_time = cEventList::m_TimeStamp;
 			desc.m_list = this;
 			desc.m_actor = &m_actors[actor];
 			cAsciiParser::GetNextString(cEventList::m_pCurrent, cEventList::m_pEnd, cEventList::m_Keyword, 0, 1, 1);
 			if (strcmp(cEventList::m_Keyword, "CB_IDLE") != 0) {
-				desc.m_anim = String24(cEventList::m_Keyword);
+				desc.m_name = String24(cEventList::m_Keyword);
 			}
 			else {
-				desc.m_anim = String24("IDLE_LOOP");
+				desc.m_name = String24("IDLE_LOOP");
 			}
 
-			desc.m_unk0x24 = GetFloat();
-			desc.m_unk0x28 = GetFloat();
-			__NewEvent(new cEvent0x4809e0(*(sEventDesc*) &desc));
+			desc.m_duration = GetFloat();
+			desc.m_speed = GetFloat();
+			__NewEvent(new cAnimationEvent(desc));
 			break;
 		}
 		default:
 			FUN_00479030();
 			break;
 		case tEventKeywordExpression: {
-			sDesc0x480a70 desc;
+			sInitExpressionEvent desc;
 			desc.m_time = cEventList::m_TimeStamp;
 			desc.m_list = this;
 			desc.m_actor = &m_actors[actor];
-			desc.m_unk0x0c = GetValue(tEventTableExpression);
-			desc.m_unk0x10 = GetFloat();
+			desc.m_expression = GetValue(tEventTableExpression);
+			desc.m_length = GetFloat();
 			if (actor != 0) {
 				desc.m_actor->SetFaceTexturesRequired();
 			}
 
-			__NewEvent(new cEvent0x480a70(*(sEventDesc*) &desc));
+			__NewEvent(new cExpressionEvent(desc));
 			break;
 		}
 		case tEventKeywordPosition: {
-			sDesc0x480ae0 desc;
+			sInitActorPositionEvent desc;
 			desc.m_time = cEventList::m_TimeStamp;
 			desc.m_list = this;
 			desc.m_actor = &m_actors[actor];
-			desc.m_obj = GetObject(1);
-			__NewEvent(new cEvent0x480ae0((sEventDesc&) desc));
+			desc.m_marker = (cEventObject*) GetObject(1);
+			__NewEvent(new cActorPositionEvent(desc));
 			break;
 		}
 		case tEventKeywordMotion: {
-			sDesc0x480ae0 desc;
+			sInitActorMotionEvent desc;
 			desc.m_time = cEventList::m_TimeStamp;
 			desc.m_list = this;
 			desc.m_actor = &m_actors[actor];
-			desc.m_obj = GetObject(1);
-			__NewEvent(new cEvent0x480b50((sEventDesc&) desc));
+			desc.m_spline = (cSpline*) GetObject(1);
+			__NewEvent(new cActorMotionEvent(desc));
 			break;
 		}
 		case tEventKeywordLinkTo: {
-			sDesc0x480ba0 desc;
+			sInitActorLinkEvent desc;
 			desc.m_time = cEventList::m_TimeStamp;
 			desc.m_list = this;
 			desc.m_actor = &m_actors[actor];
-			cObject* obj = GetObject(1);
-			if (obj) {
-				desc.m_pos = &((cPositionalObj*) obj)->m_pos;
-			}
-			else {
-				desc.m_pos = 0;
-			}
-
-			GetVector(&desc.m_unk0x10.m_x);
-			__NewEvent(new cEvent0x480ba0((sEventDesc&) desc));
+			desc.m_mobile = (cGeneralMobile*) GetObject(1);
+			GetVector(&desc.m_offset.m_x);
+			__NewEvent(new cActorLinkEvent(desc));
 			break;
 		}
 		}
@@ -266,51 +259,50 @@ void cEventList::KeywordActor()
 // FUNCTION: LEGORACERS2 0x47d420
 void cEventList::KeywordCinematic()
 {
-	sDesc0x480440 desc;
-	((sEventDesc*) &desc)->SetCinematicDefaults();
+	sInitCinematicEvent desc;
 	desc.m_time = cEventList::m_TimeStamp;
 	desc.m_list = this;
 
 	while (FUN_0047cee0()) {
 		switch (ValueForKey(tEventTableKeyword)) {
 		case tEventKeywordShot: {
-			desc.m_unk0x08 = GetValue(tEventTableShot);
+			desc.m_kind = GetValue(tEventTableShot);
 			int firstActor = (int) GetObject(0);
 			if (!firstActor) {
 				firstActor = GetActor();
 			}
-			desc.m_unk0x14 = firstActor;
+			desc.m_firstObject = firstActor;
 
-			if (desc.m_unk0x08 != tShotObjectStatic) {
+			if (desc.m_kind != tShotObjectStatic) {
 				int secondActor = (int) GetObject(0);
 				if (!secondActor) {
 					secondActor = GetActor();
 				}
-				desc.m_unk0x18 = secondActor;
+				desc.m_secondObject = secondActor;
 			}
 			break;
 		}
 		case tEventKeywordZoom:
-			desc.m_unk0x0c = GetValue(tEventTableZoom);
-			if (desc.m_unk0x0c == tEventZoomValue || desc.m_unk0x0c == tEventZoomCustomSize) {
-				desc.m_unk0x10 = GetFloat();
+			desc.m_zoomMode = GetValue(tEventTableZoom);
+			if (desc.m_zoomMode == tEventZoomValue || desc.m_zoomMode == tEventZoomCustomSize) {
+				desc.m_zoomValue = GetFloat();
 			}
 			break;
 		case tEventKeywordLength:
-			desc.m_unk0x1c = GetFloat();
+			desc.m_maxDuration = GetFloat();
 			break;
 		case tEventKeywordTracking:
-			desc.m_unk0x48 = GetFloat();
+			desc.m_trackingRate = GetFloat();
 			break;
 		case tEventKeywordStartRelative:
-			desc.m_unk0x20 = tShotStartRelative;
-			GetVector(&desc.m_unk0x24.m_x);
+			desc.m_startMode = tShotStartRelative;
+			GetVector(&desc.m_startOffset.m_x);
 			break;
 		case tEventKeywordEndRelative:
-			GetVector(&desc.m_unk0x30.m_x);
+			GetVector(&desc.m_endOffset.m_x);
 			break;
 		case tEventKeywordTargetOffset:
-			GetVector(&desc.m_unk0x3c.m_x);
+			GetVector(&desc.m_offset.m_x);
 			break;
 		default:
 			FUN_00479030();
@@ -318,12 +310,12 @@ void cEventList::KeywordCinematic()
 		}
 	}
 
-	if (AbsBits(-desc.m_unk0x30.m_x) <= 0.0001f && AbsBits(-desc.m_unk0x30.m_y) <= 0.0001f
-		&& AbsBits(-desc.m_unk0x30.m_z) <= 0.0001f) {
-		desc.m_unk0x30 = desc.m_unk0x24;
+	if (AbsBits(-desc.m_endOffset.m_x) <= 0.0001f && AbsBits(-desc.m_endOffset.m_y) <= 0.0001f
+		&& AbsBits(-desc.m_endOffset.m_z) <= 0.0001f) {
+		desc.m_endOffset = desc.m_startOffset;
 	}
 
-	__NewEvent(new cEvent0x480480((sEventDesc&) desc));
+	__NewEvent(new cCinematicEvent(desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47d650
@@ -443,7 +435,7 @@ void cEventList::KeywordSetSound()
 // FUNCTION: LEGORACERS2 0x47db60
 void cEventList::KeywordSound()
 {
-	sDesc0x480400 desc;
+	sInitSoundEvent desc;
 	cAsciiParser::GetNextString(cEventList::m_pCurrent, cEventList::m_pEnd, cEventList::m_Keyword, 0, 1, 1);
 	String24 name(cEventList::m_Keyword);
 
@@ -455,8 +447,8 @@ void cEventList::KeywordSound()
 			if (name.FUN_inline_Equals(&entry->m_name)) {
 				desc.m_time = cEventList::m_TimeStamp;
 				desc.m_list = this;
-				desc.m_index = i;
-				__NewEvent(new cEvent0x480400((sEventDesc*) &desc));
+				desc.m_soundIndex = i;
+				__NewEvent(new cSoundEvent(desc));
 				return;
 			}
 
@@ -469,14 +461,14 @@ void cEventList::KeywordSound()
 // FUNCTION: LEGORACERS2 0x47dc30
 void cEventList::KeywordSubtitle()
 {
-	sDesc0x480880 desc;
+	sInitTextBoxEvent desc;
 	desc.m_time = cEventList::m_TimeStamp;
 	desc.m_list = this;
-	desc.m_unk0x08 = GetValue(tEventTableSpeaker);
+	desc.m_speaker = GetValue(tEventTableSpeaker);
 	cAsciiParser::GetNextString(cEventList::m_pCurrent, cEventList::m_pEnd, cEventList::m_Keyword, 0, 1, 1);
 	desc.m_name = String24(cEventList::m_Keyword);
-	desc.m_unk0x24 = GetFloat();
-	__NewEvent(new cEvent0x480880((sEventDesc&) desc));
+	desc.m_duration = GetFloat();
+	__NewEvent(new cTextBoxEvent(desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47dce0
@@ -488,10 +480,10 @@ void cEventList::KeywordTime()
 // FUNCTION: LEGORACERS2 0x47dcf0
 void cEventList::KeywordYesNo()
 {
-	sDesc0x480c10 desc;
+	sInitScriptedEvent desc;
 	desc.m_list = this;
 	desc.m_time = cEventList::m_TimeStamp;
-	__NewEvent(new cEvent0x480c10((sEventDesc&) desc));
+	__NewEvent(new cYesNoEvent(desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47dd40
@@ -513,41 +505,41 @@ void cEventList::KeywordEffect()
 // FUNCTION: LEGORACERS2 0x47dd70
 void cEventList::KeywordFade()
 {
-	sDesc0x480c50 desc;
+	sInitScreenFadeEvent desc;
 	desc.m_list = this;
 	desc.m_time = cEventList::m_TimeStamp;
-	desc.m_unk0x08 = GetValue(tEventTableFade);
-	__NewEvent(new cEvent0x480c50((sEventDesc*) &desc));
+	desc.m_fadeDirection = GetValue(tEventTableFade);
+	__NewEvent(new cScreenFadeEvent(desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47ddd0
 void cEventList::KeywordShake()
 {
-	sDesc0x480c10 desc;
+	sInitScriptedEvent desc;
 	desc.m_list = this;
 	desc.m_time = cEventList::m_TimeStamp;
-	__NewEvent(new cEvent0x480ca0((sEventDesc&) desc));
+	__NewEvent(new cCameraShakeEvent(desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47de20
 void cEventList::KeywordSmoke()
 {
-	sDesc0x480e50 desc;
+	sInitSmokeEvent desc;
 	desc.m_list = this;
 	desc.m_time = cEventList::m_TimeStamp;
-	desc.m_unk0x08 = (int) GetObject(1);
-	__NewEvent(new cEvent0x480f40((sEventDesc*) &desc));
+	desc.m_marker = (cEventObject*) GetObject(1);
+	__NewEvent(new cSmokeEvent(desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47de80
 void cEventList::KeywordSpinner()
 {
-	sDesc0x480cf0 desc;
+	sInitSpinnerEvent desc;
 	desc.m_list = this;
 	desc.m_time = cEventList::m_TimeStamp;
-	desc.m_obj = GetObject(1);
-	desc.m_unk0x0c = GetFloat();
-	__NewEvent(new cEvent0x480cf0((sEventDesc*) &desc));
+	desc.m_spinner = (cSpinner*) GetObject(1);
+	desc.m_speed = GetFloat();
+	__NewEvent(new cSpinnerEvent(desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47dee0
@@ -563,33 +555,33 @@ void cEventList::KeywordMobile()
 			FUN_00479030();
 			continue;
 		case tEventKeywordFade: {
-			sDesc0x480fd0 desc;
+			sInitMobileFadeEvent desc;
 			desc.m_time = cEventList::m_TimeStamp;
 			desc.m_list = this;
-			desc.m_obj = obj;
-			desc.m_unk0x0c = GetInt();
-			ev = new cEvent0x480fd0((sEventDesc*) &desc);
+			desc.m_object = obj;
+			desc.m_fading = GetInt();
+			ev = new cMobileFadeEvent(desc);
 			break;
 		}
 		case tEventKeywordMotion: {
-			sDesc0x480d40 desc;
+			sInitMobileMotionEvent desc;
 			desc.m_time = cEventList::m_TimeStamp;
 			desc.m_list = this;
-			desc.m_unk0x08 = GetInt();
-			desc.m_obj = obj;
-			desc.m_obj2 = GetObject(1);
-			desc.m_unk0x14 = GetInt();
-			desc.m_unk0x18 = GetFloat();
-			ev = new cEvent0x480d40((sEventDesc*) &desc);
+			desc.m_linker = GetInt();
+			desc.m_mobile = (cGeneralMobile*) obj;
+			desc.m_spline = (cSpline*) GetObject(1);
+			desc.m_flag = GetInt();
+			desc.m_duration = GetFloat();
+			ev = new cMobileMotionEvent(desc);
 			break;
 		}
 		case tEventKeywordPosition: {
-			sDesc0x480dc0 desc;
+			sInitMobilePositionEvent desc;
 			desc.m_time = cEventList::m_TimeStamp;
 			desc.m_list = this;
-			desc.m_obj = obj;
-			desc.m_obj2 = GetObject(1);
-			ev = new cEvent0x480dc0((sEventDesc*) &desc);
+			desc.m_mobile = (cGeneralMobile*) obj;
+			desc.m_marker = (cEventObject*) GetObject(1);
+			ev = new cMobilePositionEvent(desc);
 			break;
 		}
 		}
@@ -601,31 +593,31 @@ void cEventList::KeywordMobile()
 // FUNCTION: LEGORACERS2 0x47e020
 void cEventList::KeywordJibber()
 {
-	sDesc0x480e50 desc;
+	sInitJibberEvent desc;
 	desc.m_time = cEventList::m_TimeStamp;
 	desc.m_list = this;
-	desc.m_unk0x08 = GetValue(tEventTableJibber);
-	__NewEvent(new cEvent0x480e50((sEventDesc*) &desc));
+	desc.m_jibber = GetValue(tEventTableJibber);
+	__NewEvent(new cJibberEvent(desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47e080
 void cEventList::KeywordRenderSleep()
 {
-	sDesc0x480e90 desc;
+	sInitRenderSleepEvent desc;
 	desc.m_time = cEventList::m_TimeStamp;
 	desc.m_list = this;
-	desc.m_obj = GetObject(1);
-	desc.m_unk0x0c = GetInt();
-	__NewEvent(new cEvent0x480e90((sEventDesc*) &desc));
+	desc.m_object = GetObject(1);
+	desc.m_renderSleep = GetInt();
+	__NewEvent(new cRenderSleepEvent(desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47e0e0
 void cEventList::KeywordSparkyMenu()
 {
-	sDesc0x480c10 desc;
+	sInitScriptedEvent desc;
 	desc.m_time = cEventList::m_TimeStamp;
 	desc.m_list = this;
-	__NewEvent(new cEvent0x480f90((sEventDesc&) desc));
+	__NewEvent(new cSparkyMenuEvent(desc));
 }
 
 // Empty on PC (no PS2 call at these points: a debug hook compiled out); shared with the other empty functions.
