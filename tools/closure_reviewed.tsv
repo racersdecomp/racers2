@@ -95,3 +95,5 @@ stealth.cpp	raw	m_unk0x198 \+ 1	keyframe-table index arithmetic on a member valu
 stealth.cpp	enum	n == 6	keyframe index into g_unk0x533d60 (8 keys), not a state (card item 3)	son152
 stealth.cpp	desc	n/a	no desc struct in file; the ctor takes sGeneralMobileDesc (PS2 sInitLegoWeapon), note only	son152
 gamemgr.cpp	desc	done	cGameManager(sInitGameManager*) as PS2; sub-manager desc casts belong to those classes (note only)	son151
+chardb.cpp	raw	GetMemoryHigh\(size \+ 0x40	void* allocator return cast, not an offset (card item 2: false positive)	son126/son154
+chardb.cpp	desc	n/a	no desc struct of its own: the ctor passes the base sObjectDesc plus an sFileName[8] array	son154

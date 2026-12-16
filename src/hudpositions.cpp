@@ -96,7 +96,7 @@ void cHUDPositions::ReadHUDPositionsFromFile(const sFileName& p_name)
 	while (cursor < end) {
 		char* lineStart = cursor;
 
-		if (cAsciiParser::LineChecker(cursor, end) == 0) {
+		if (cAsciiParser::LineChecker(cursor, end) == tLineKindWord) {
 			int count = 0;
 			char token[0x100];
 

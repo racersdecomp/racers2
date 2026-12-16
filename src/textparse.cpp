@@ -50,16 +50,16 @@ unsigned int cAsciiParser::LineChecker(char*& p_pos, char* p_end)
 		}
 
 		if (hasComment) {
-			return 2;
+			return tLineKindComment;
 		}
 		if (hasWord) {
-			return 0;
+			return tLineKindWord;
 		}
 		if (hasBlank) {
-			return 1;
+			return tLineKindBlank;
 		}
 	}
-	return 3;
+	return tLineKindEnd;
 }
 
 // Characters allowed in a word.
@@ -127,7 +127,7 @@ void cAsciiParser::GetNextString(char*& p_pos, char* p_end, char* p_out, int p_k
 			continue;
 		}
 		if (c == '#' && p_comments == 1) {
-			if (cAsciiParser::LineChecker(p_pos, p_end) == 3) {
+			if (cAsciiParser::LineChecker(p_pos, p_end) == tLineKindEnd) {
 				*p_out = 0;
 				return;
 			}

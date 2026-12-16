@@ -87,8 +87,8 @@ void cBodypartManager::InitialiseObject()
 		char* end = buffer + size - 1;
 		int count = 0;
 		unsigned int kind;
-		while (cursor < end && (kind = cAsciiParser::LineChecker(cursor, end)) != 3) {
-			if (kind == 0) {
+		while (cursor < end && (kind = cAsciiParser::LineChecker(cursor, end)) != tLineKindEnd) {
+			if (kind == tLineKindWord) {
 				count++;
 			}
 		}
@@ -471,7 +471,7 @@ void cBodypartManager::CacheAllTheThingsThatNeedCaching()
 	CacheAllHeadsThatNeedIt();
 	end = m_torsoCount;
 	for (i = end - 9; i < end; i++) {
-		CacheTorso(i, 0, 1);
+		CacheTorso(i, tRaceHuman, 1);
 	}
 	end = m_legCount;
 	for (i = end - 9; i < end; i++) {
@@ -500,7 +500,7 @@ void cBodypartManager::TrashAllTheThingsThatNeedTrashing()
 		CacheLegs(i, 0);
 	}
 	for (i = m_torsoCount - 1, end1 = m_torsoCount - 9; i >= end1; i--) {
-		CacheTorso(i, 0, 0);
+		CacheTorso(i, tRaceHuman, 0);
 	}
 	ClearHeadCache();
 }

@@ -7,6 +7,14 @@ int IsWhiteSpace(char p_c);
 void FUN_0045df40(char* p_dst, char* p_src);
 void PreCatString(char* p_dst, char* p_src);
 
+// What cAsciiParser::LineChecker found on the line it skipped (UNSURE-NAME: no PS2 enum).
+enum eLineKind {
+	tLineKindWord = 0,
+	tLineKindBlank = 1,
+	tLineKindComment = 2,
+	tLineKindEnd = 3
+};
+
 // PS2 cAsciiParser: a class of static helpers on PS2.
 class cAsciiParser {
 public:
