@@ -31,6 +31,14 @@ struct sHitInfo {
 	sHitParty* m_b; // 0x2c
 };
 
+// cWeaponPickup::m_state / SetStatus. UNSURE-NAME: no PS2 enum; names from what SetStatus and UpdateObject do.
+enum eWeaponPickupStatus {
+	tWeaponPickupDisabled = 0,   // hidden for good (time attack)
+	tWeaponPickupRespawning = 1, // waits m_SpawnTime, then available
+	tWeaponPickupAvailable = 2,  // floating brick shown, collisions on
+	tWeaponPickupCollected = 3   // hidden for m_WaitTime, then respawning
+};
+
 // SIZE 0xd0
 // VTABLE: LEGORACERS2 0x533a38 cObject
 // VTABLE: LEGORACERS2 0x5339e8 cAtomPhysics

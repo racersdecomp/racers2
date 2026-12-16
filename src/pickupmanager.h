@@ -18,20 +18,12 @@ class cWeaponPickup;
 // The weapons the manager owns are cLegoWeapon (pickup.h; m_unk0x180 the kind 1 - 7, m_state eWeaponState, tWeaponStateReleased = used up).
 class cLegoWeapon;
 
-// The racer as far as the pickup weights are concerned.
 // PS2 name; one probability per weapon kind.
 struct sLegoWeaponProbSpread {
 	float m_prob[7];
 };
 
 class cLegoRacer;
-
-struct sPickupRacer {
-	char m_unk0x00[0x68];
-	int m_unk0x68;                 // 0x68
-	char m_unk0x6c[0x120 - 0x6c];
-	struct cCheckPointObjectInfo* m_progress; // 0x120
-};
 
 // The "pickup band" / "pickup shell" glow (a PS2 cEffectRenderer).
 // SIZE 0xd8

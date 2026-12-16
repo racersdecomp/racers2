@@ -9,6 +9,8 @@
 
 // -2.0f: a pooled literal the original placed in corkscrew.cpp (0x533728), named there.
 #include "weaponpickup.h"
+#include "aisupervisor.h"
+#include "aicontroller.h"
 #include "tornado.h"
 #include "shockwave.h"
 #include "tbweapon.h"
@@ -136,16 +138,17 @@ int cWeaponsManager::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x48ffb0
 void cWeaponsManager::ProcessMessage(String24& p_name, void* p_data)
 {
-	String24* name = (String24*) &p_name;
-	int* data = (int*) p_data;
+	const String24* name = &p_name;
 	if (name->FUN_inline_Equals(&LRMSG_PlayerWantsWeapon)) {
-		if (GiveRacerAWeapon((cObject*) data[0]) == 1 && data[1]) {
-			((cWeaponPickup*) data[1])->PlayPickupSound();
-			((cWeaponPickup*) data[1])->SetStatus(3);
+		sAIMessage* message = (sAIMessage*) p_data;
+		if (GiveRacerAWeapon((cObject*) message->m_unk0x00) == 1 && message->m_unk0x04) {
+			((cWeaponPickup*) message->m_unk0x04)->PlayPickupSound();
+			((cWeaponPickup*) message->m_unk0x04)->SetStatus(tWeaponPickupCollected);
 
 		}
 	} else if (name->FUN_inline_Equals(&LRMSG_PlayerDemandsWeapon)) {
-		RacerDemandsAWeapon((cObject*) data[0], data[1]);
+		sAIEventData* data = (sAIEventData*) p_data;
+		RacerDemandsAWeapon(data->m_racer, data->m_weaponType);
 	} else if (name->FUN_inline_Equals(&LRMSG_PlayerFiresWeapon)) {
 		cLegoWeapon* item = DoesRacerHaveAWeapon((cObject*) p_data);
 		if (item) {
@@ -191,19 +194,11 @@ int cWeaponsManager::RacerDemandsAWeapon(cObject* p_racer, int p_type)
 // FUNCTION: LEGORACERS2 0x490130
 cLegoWeapon* cWeaponsManager::DoesRacerHaveAWeapon(cObject* p_racer)
 {
-	int count = m_pairCount;
-	int i = 0;
-	if (i < count) {
-		cObject** owner = &m_pairs[0].m_owner;
-		do {
-			cLegoWeapon* item = ((cLegoWeapon**) owner)[-1];
-			if (item->m_state != tWeaponStateReleased && *owner == p_racer) {
-				return item;
-			}
-
-			i++;
-			owner += 2;
-		} while (i < count);
+	for (int i = 0; i < m_pairCount; i++) {
+		cLegoWeapon* item = m_pairs[i].m_item;
+		if (item->m_state != tWeaponStateReleased && m_pairs[i].m_owner == p_racer) {
+			return item;
+		}
 	}
 
 	return 0;
@@ -268,25 +263,25 @@ void cWeaponsManager::GiveRacerStolenWeapon(cLegoWeapon* p_item, cObject* p_race
 void cWeaponsManager::CreateAllWeaponsForThisGame()
 {
 	int i;
-	cObject* object;
+	cLegoWeapon* object;
 	for (i = 2; i != 0; i--) {
 		object = new cWeaponNemesis(&DefaultWeaponInit);
 		object->GetControl().SetNoAutoDelete(1);
-		m_items[m_count] = (cLegoWeapon*) object;
+		m_items[m_count] = object;
 		m_count++;
 	}
 
 	for (i = 2; i != 0; i--) {
 		object = new cWeaponShockwave(&DefaultWeaponInit);
 		object->GetControl().SetNoAutoDelete(1);
-		m_items[m_count] = (cLegoWeapon*) object;
+		m_items[m_count] = object;
 		m_count++;
 	}
 
 	for (i = 4; i != 0; i--) {
 		object = new cWeaponThunderBall(&DefaultWeaponInit);
 		object->GetControl().SetNoAutoDelete(1);
-		m_items[m_count] = (cLegoWeapon*) object;
+		m_items[m_count] = object;
 		m_count++;
 	}
 
@@ -298,7 +293,7 @@ void cWeaponsManager::CreateAllWeaponsForThisGame()
 		strcat(DefaultLWCorkScrewInit.m_name.m_name, *suffix);
 		object = new cWeaponCorkScrew(&DefaultLWCorkScrewInit);
 		object->GetControl().SetNoAutoDelete(1);
-		m_items[m_count] = (cLegoWeapon*) object;
+		m_items[m_count] = object;
 		n--;
 		m_count++;
 		suffix++;
@@ -307,35 +302,35 @@ void cWeaponsManager::CreateAllWeaponsForThisGame()
 	for (i = 8; i != 0; i--) {
 		object = new cWeaponSlizer(&DefaultLWSlizerInit);
 		object->GetControl().SetNoAutoDelete(1);
-		m_items[m_count] = (cLegoWeapon*) object;
+		m_items[m_count] = object;
 		m_count++;
 	}
 
 	for (i = 4; i != 0; i--) {
 		object = new cWeaponBloodhound(&DefaultLWBloodhoundInit);
 		object->GetControl().SetNoAutoDelete(1);
-		m_items[m_count] = (cLegoWeapon*) object;
+		m_items[m_count] = object;
 		m_count++;
 	}
 
 	for (i = 4; i != 0; i--) {
 		object = new cWeaponStealth(&DefaultWeaponInit);
 		object->GetControl().SetNoAutoDelete(1);
-		m_items[m_count] = (cLegoWeapon*) object;
+		m_items[m_count] = object;
 		m_count++;
 	}
 
 	for (i = 8; i != 0; i--) {
 		object = new cWeaponOilslick(&DefaultWeaponInit);
 		object->GetControl().SetNoAutoDelete(1);
-		m_items[m_count] = (cLegoWeapon*) object;
+		m_items[m_count] = object;
 		m_count++;
 	}
 
 	for (i = 8; i != 0; i--) {
 		object = new cWeaponIcespikes(&DefaultLWIcespikesInit);
 		object->GetControl().SetNoAutoDelete(1);
-		m_items[m_count] = (cLegoWeapon*) object;
+		m_items[m_count] = object;
 		m_count++;
 	}
 }
@@ -356,20 +351,7 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 	sLegoWeaponProbSpread weights;
 	cLegoWeapon* found;
 	FindProbabilitySpread(weights, (cLegoRacer*) p_racer);
-	cRandom* random = cRandom::GetRandomWrapper();
-	float roll;
-	if (random->m_unk0x48 == 0) {
-		roll = 0.0f;
-	} else {
-		cRandqfloat* generator = &random->m_float0;
-		generator->m_seed = generator->m_mul * generator->m_seed + generator->m_add;
-		union {
-			unsigned int u;
-			float f;
-		} v;
-		v.u = (generator->m_mask & generator->m_seed) | *(unsigned int*) &generator->m_scale;
-		roll = (v.f - 1.0f) * 100.0f;
-	}
+	float roll = FUN_inline_ScaledRandFloat(100.0f);
 
 	int type = 0;
 	found = 0;
@@ -443,7 +425,7 @@ void cWeaponsManager::FindProbabilitySpread(sLegoWeaponProbSpread& p_out, cLegoR
 		p_out.m_prob[6] = 0.0f;
 		break;
 	default: {
-		int place = ((sPickupRacer*) p_racer)->m_progress->GetRacePosition() - 1;
+		int place = p_racer->m_unk0x120->GetRacePosition() - 1;
 		for (i = 0; i < 7; i++) {
 			if (gpRaceData->m_numberOfRacers <= 4) {
 				p_out.m_prob[i] = gWeaponPercentagesFourRacers[place][i];
@@ -454,7 +436,7 @@ void cWeaponsManager::FindProbabilitySpread(sLegoWeaponProbSpread& p_out, cLegoR
 			}
 		}
 
-		if (((sPickupRacer*) p_racer)->m_unk0x68 == 2) {
+		if (p_racer->m_unk0x68 == tRacerControlComputer) {
 			p_out.m_prob[3] += p_out.m_prob[1];
 			p_out.m_prob[1] = 0.0f;
 		}
@@ -740,15 +722,15 @@ void cBonusPickupRenderer::RenderDirectly(void* p_object)
 {
 	float fade = ((cGeneralMobile*) p_object)->m_pRenderObject->m_fade;
 	float intensity = 1.0f - fade;
-	sMaterialColourValue colour = *(sMaterialColourValue*) &m_colourA;
+	sMaterialColourValue colour = m_colourA;
 	colour *= intensity;
-	*(sMaterialColourValue*) &m_unk0x78->m_emissive = colour;
+	m_unk0x78->m_emissive = colour;
 	cGeneralMobile* mobile = (cGeneralMobile*) p_object;
 	gpRenderer->SetWorldMatrix(&m_matrixA, mobile->GetPos());
 	gpRenderer->ProcessAndRenderGeometry(*m_unk0x74);
-	colour = *(sMaterialColourValue*) &m_colourB;
+	colour = m_colourB;
 	colour *= intensity;
-	*(sMaterialColourValue*) &m_unk0x78->m_emissive = colour;
+	m_unk0x78->m_emissive = colour;
 	gpRenderer->SetWorldMatrix(&m_matrixB, mobile->GetPos());
 	gpRenderer->ProcessAndRenderGeometry(*m_unk0x74);
 }
