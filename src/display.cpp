@@ -238,15 +238,13 @@ void cD3DVertexBuffer::SetNormal(int p_index, const Vector& p_normal)
 // FUNCTION: LEGORACERS2 0x4ab7b0
 void cD3DVertexBuffer::SetColour(const cBGRA& p_colour)
 {
-	const int* src = (const int*) &p_colour;
-	*(int*) (m_cursor + m_diffuseOffset) = *src;
+	*(cBGRA*) (m_cursor + m_diffuseOffset) = p_colour;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab7d0
 void cD3DVertexBuffer::SetColour(int p_index, const cBGRA& p_colour)
 {
-	const int* src = (const int*) &p_colour;
-	*(int*) (m_data + m_stride * p_index + m_diffuseOffset) = *src;
+	*(cBGRA*) (m_data + m_stride * p_index + m_diffuseOffset) = p_colour;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab7f0
@@ -1392,9 +1390,9 @@ void cDisplay::FUN_004ae480(int* p_viewport)
 
 	FILL_MEMORY(m_transforms.m_matrices[4].m_m, 0, 0x40, fillMatrix);
 	m_transforms.m_matrices[4].m_m[5] = -m_view.m_halfSize.m_y;
-	*(int*) &m_transforms.m_matrices[4].m_m[10] = 0x3f800000;
-	*(int*) &m_transforms.m_matrices[4].m_m[15] = 0x3f800000;
-	*(int*) &m_transforms.m_matrices[4].m_m[0] = *(int*) &m_view.m_halfSize.m_x;
+	m_transforms.m_matrices[4].m_m[10] = 1.0f;
+	m_transforms.m_matrices[4].m_m[15] = 1.0f;
+	m_transforms.m_matrices[4].m_m[0] = m_view.m_halfSize.m_x;
 	float vx = m_view.m_pos.m_x;
 	m_transforms.m_matrices[4].m_m[12] = vx + m_view.m_halfSize.m_x;
 	float vy = m_view.m_pos.m_y;
