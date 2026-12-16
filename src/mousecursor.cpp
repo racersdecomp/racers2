@@ -59,7 +59,7 @@ void cMouseControl::Update(const sRawInput& p_input)
 {
 	if (m_enabled) {
 		sPoint2 pos;
-		GetCursorPosition(*((sVec2*) &pos));
+		GetCursorPosition(pos);
 
 		pos.m_x += p_input.GetAxis(0) * g_cursorSpeed;
 		if (pos.m_x < 0.0f) {
@@ -75,7 +75,7 @@ void cMouseControl::Update(const sRawInput& p_input)
 		else if (pos.m_y > 1.0f) {
 			pos.m_y = 1.0f;
 		}
-		SetCursorPosition(*((sVec2*) &pos));
+		SetCursorPosition(pos);
 
 		unsigned int prev = m_buttons;
 		m_buttons = (p_input.m_buttons[0] << 8) | p_input.m_buttons[1];
@@ -112,8 +112,8 @@ int cMouseControl::IsCursorWithinStringBounds(const cTextString* p_text) const
 	sPoint2 min;
 	sPoint2 max;
 	sPoint2 pos;
-	p_text->GetStringBounds(*((sVec2*) &min), *((sVec2*) &max));
-	GetCursorPosition(*((sVec2*) &pos));
+	p_text->GetStringBounds(min, max);
+	GetCursorPosition(pos);
 	return min.m_x <= pos.m_x && max.m_x >= pos.m_x && min.m_y <= pos.m_y && max.m_y >= pos.m_y;
 }
 
@@ -123,7 +123,7 @@ int cMouseControl::IsCursorWithinOverlayBounds(const cOverlay* p_sprite) const
 	sPoint2 min;
 	sPoint2 max;
 	sPoint2 pos;
-	p_sprite->GetOverlayBounds(*((sVec2*) &min), *((sVec2*) &max));
-	GetCursorPosition(*((sVec2*) &pos));
+	p_sprite->GetOverlayBounds(min, max);
+	GetCursorPosition(pos);
 	return min.m_x <= pos.m_x && max.m_x >= pos.m_x && min.m_y <= pos.m_y && max.m_y >= pos.m_y;
 }

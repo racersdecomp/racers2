@@ -47,8 +47,7 @@ cObjectFactory* g_unk0x547248 = &g_sunFlareFactory;
 // FUNCTION: LEGORACERS2 0x46ebc0
 cSunFlare::cSunFlare(sObjectDesc* p_desc) : cObject(tGeneralP4, p_desc, 0)
 {
-	const Quaternion* q = (const Quaternion*) &p_desc->m_placement;
-	m_rot = *q;
+	m_rot = ((sInitSunFlare*) p_desc)->m_rot;
 }
 
 // FUNCTION: LEGORACERS2 0x46ec10
@@ -77,8 +76,8 @@ void cSunFlare::InitialiseObject()
 	m_texture[3] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare3.tga", 0, -1, 1, 1);
 
 	for (i = 0; i < 21; i++) {
-		*(sVec2*) m_size[i] = sVec2(c_sunFlareSize[i], c_sunFlareSize[i]);
-		m_color[i] = *(unsigned int*) &FlareColours[i];
+		m_size[i] = sVec2(c_sunFlareSize[i], c_sunFlareSize[i]);
+		m_color[i] = FlareColours[i];
 
 		desc.m_angle = 0.0f;
 		desc.m_rect[0] = sVec2(0.0f, 0.0f);
@@ -139,31 +138,26 @@ int cSunFlare::UpdateObject(float p_time)
 	return 0;
 }
 
-// The flare's 4-byte colour (cBGRA's layout): a grey of one byte (the constructor stores alpha first),
-// modulated by another colour, or set to another colour scaled by a byte. The products are unsigned (shr).
-struct sSunFlareColor {
+// The flare's colour with the two operations Render builds in place: a grey of one byte (the constructor stores
+// alpha first), modulated by another colour, or set to another colour scaled by a byte. The products are unsigned (shr).
+struct sSunFlareColor : public cBGRA {
 	sSunFlareColor() {}
-	sSunFlareColor(unsigned char p_v) { m_a = p_v; m_b = p_v; m_g = p_v; m_r = p_v; }
+	sSunFlareColor(unsigned char p_v) { m_alpha = p_v; m_blue = p_v; m_green = p_v; m_red = p_v; }
 
-	void FUN_inline_Modulate(sSunFlareColor p_c)
+	void FUN_inline_Modulate(cBGRA p_c)
 	{
-		m_r = (m_r * (unsigned int) p_c.m_r) >> 8;
-		m_g = (m_g * (unsigned int) p_c.m_g) >> 8;
-		m_b = (m_b * (unsigned int) p_c.m_b) >> 8;
-		m_a = (m_a * (unsigned int) p_c.m_a) >> 8;
+		m_red = (m_red * (unsigned int) p_c.m_red) >> 8;
+		m_green = (m_green * (unsigned int) p_c.m_green) >> 8;
+		m_blue = (m_blue * (unsigned int) p_c.m_blue) >> 8;
+		m_alpha = (m_alpha * (unsigned int) p_c.m_alpha) >> 8;
 	}
-	void FUN_inline_SetScaled(sSunFlareColor p_c, unsigned int p_s)
+	void FUN_inline_SetScaled(cBGRA p_c, unsigned int p_s)
 	{
-		m_r = (p_c.m_r * p_s) >> 8;
-		m_g = (p_c.m_g * p_s) >> 8;
-		m_b = (p_c.m_b * p_s) >> 8;
-		m_a = (p_c.m_a * p_s) >> 8;
+		m_red = (p_c.m_red * p_s) >> 8;
+		m_green = (p_c.m_green * p_s) >> 8;
+		m_blue = (p_c.m_blue * p_s) >> 8;
+		m_alpha = (p_c.m_alpha * p_s) >> 8;
 	}
-
-	unsigned char m_b; // 0x00
-	unsigned char m_g; // 0x01
-	unsigned char m_r; // 0x02
-	unsigned char m_a; // 0x03
 };
 // The ray test's result record: 0x4c bytes (the layout of collisiongrid.h's sContact; the frame size
 // and the slot order of the original need the full record).
@@ -189,7 +183,7 @@ void cSunFlare::Render()
 		cOcclusionDeterminer* occlusion = cOcclusionDeterminer::pOcclusionDeter;
 		// x, y and a third float: the original's frame has it, and the original copies it onto itself after
 		// the * 0.5f / * -0.5f below (not reproduced; the two instructions are the rest of the diff).
-		float screen[3];
+		Vector screen;
 		int i;
 		sSunFlareHit hit;
 		sVec2 pos[21];
@@ -208,11 +202,11 @@ void cSunFlare::Render()
 		}
 		m_visible = 0;
 
-		if (gpRenderer->TransformAndProject(&dir, screen) > 0.0f) {
+		if (gpRenderer->TransformAndProject(&dir, &screen.m_x) > 0.0f) {
 			// windows.h max(): the original evaluates each abs twice (compare, then the chosen side).
-			float edge = 1.0f - max(AbsBits(screen[0]), AbsBits(screen[1])) * 0.5f;
+			float edge = 1.0f - max(AbsBits(screen.m_x), AbsBits(screen.m_y)) * 0.5f;
 			if (edge > 0.0f) {
-				if (gpRenderer->SunIsVisibleAt(screen[0], screen[1], &m_visible) == 0) {
+				if (gpRenderer->SunIsVisibleAt(screen.m_x, screen.m_y, &m_visible) == 0) {
 					Vector* camPos = gpCurrentCamera->GetPos();
 					m_visible = pCollisionSystem->RayIntersect(*camPos, dir, hit) != 1;
 				}
@@ -222,29 +216,29 @@ void cSunFlare::Render()
 
 				if (m_fade > 0.0f) {
 					edge = edge * m_fade;
-					float v = max((1.0f - max(AbsBits(screen[0]), AbsBits(screen[1]))) * m_fade, 0.0f);
+					float v = max((1.0f - max(AbsBits(screen.m_x), AbsBits(screen.m_y))) * m_fade, 0.0f);
 
 					sSunFlareColor scale;
 					scale = sSunFlareColor((unsigned char) FloatToInt(edge * 255.0f));
 					sSunFlareColor scale2((unsigned char) FloatToInt(v * 255.0f));
 
-					MultiplyComponents(*(Vector*) screen, Vector(0.5f, -0.5f, 1.0f));
-					sVec2 d((screen[0] * 0.0625f) + (screen[0] * 0.0625f), (screen[1] * 0.0625f) + (screen[1] * 0.0625f));
-					screen[0] = screen[0] + 0.5f;
-					screen[1] = screen[1] + 0.5f;
-					pos[0] = sVec2(screen[0], screen[1]);
+					MultiplyComponents(screen, Vector(0.5f, -0.5f, 1.0f));
+					sVec2 d((screen.m_x * 0.0625f) + (screen.m_x * 0.0625f), (screen.m_y * 0.0625f) + (screen.m_y * 0.0625f));
+					screen.m_x = screen.m_x + 0.5f;
+					screen.m_y = screen.m_y + 0.5f;
+					pos[0] = sVec2(screen.m_x, screen.m_y);
 					for (i = 1; i < 21; i++) {
 						pos[i] = pos[i - 1];
 						pos[i] -= d;
 					}
 
 					for (i = 0; i < 21; i++) {
-						sVec2 size((m_size[i][0] + m_size[i][0]) * aspect, m_size[i][1] + m_size[i][1]);
+						sVec2 size((m_size[i].m_x + m_size[i].m_x) * aspect, m_size[i].m_y + m_size[i].m_y);
 						sSunFlareColor c = scale;
-						c.FUN_inline_Modulate(*(sSunFlareColor*) &m_color[i]);
+						c.FUN_inline_Modulate(m_color[i]);
 						m_sprite[i]->SetPosition(pos[i]);
 						m_sprite[i]->SetSize(size);
-						m_sprite[i]->SetColour(*(const cBGRA*) &c);
+						m_sprite[i]->SetColour(c);
 						m_sprite[i]->SetVisibility(1);
 						scale = scale2;
 					}
@@ -252,8 +246,8 @@ void cSunFlare::Render()
 					if (edge > 0.75f) {
 						unsigned int a = FloatToInt(((edge - 0.75f) * 4.0f) * 255.0f) & 0xff;
 						sSunFlareColor c;
-						c.FUN_inline_SetScaled(*(sSunFlareColor*) &m_color[0], a);
-						m_sprite[21]->SetColour(*(const cBGRA*) &c);
+						c.FUN_inline_SetScaled(m_color[0], a);
+						m_sprite[21]->SetColour(c);
 						m_sprite[21]->SetVisibility(1);
 					}
 				}
