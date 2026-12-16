@@ -59,7 +59,7 @@ struct sHullContact {
 // SIZE 0x1a9c
 struct scColl {
 	sContact* AddPointCollision(const sHullVertex* p_v);                 // a new vertex feature, 0 if there is one already or no room
-	void AddEdgeCollision(const sHullVertex* p_a, const sHullVertex* p_b, const scTriangle* p_tri); // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4
+	sContact* AddEdgeCollision(sHullVertex* p_a, sHullVertex* p_b, const scTriangle* p_tri); // PS2 AddEdgeCollision(const scVertex*, const scVertex*, const scTriangle*) (multidef: inline in hulltriangle.cpp)
 	int FindEdgeWithPoint(const sHullVertex* p_v) const;                 // PS2 FindEdgeWithPoint(const scVertex*) const: edge slot that has p_v as an end, -1
 	int FindPoint(const sHullVertex* p_v) const;                         // PS2 FindPoint(const scVertex*) const: vertex slot of p_v, -1
 	void FreeEdge(int p_i);                                              // free edge slot p_i (UNSURE-NAME; PS2 frees inline, no symbol)

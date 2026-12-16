@@ -194,54 +194,54 @@ inline void scColl::FreeEdgeCollision(sContact* p_rec)
 // PS2 scColl::AddEdgeCollision(const scVertex*, const scVertex*, const scTriangle*) (multidef in scTriangle.cpp =
 // inline): a new edge feature a - b, 0 when the edge is known, an edge of a feature face or the list is full. The
 // sphere test passes no triangle (PS2 0x22ad74: a3 = 0); the box test passes the triangle, which links a known edge.
-inline sContact* AddTriangleEdgeContact(scColl* p_h, sHullVertex* p_a, sHullVertex* p_b, const scTriangle* p_tri)
+inline sContact* scColl::AddEdgeCollision(sHullVertex* p_a, sHullVertex* p_b, const scTriangle* p_tri)
 {
-	int known = p_h->FindEdge(p_a, p_b);
+	int known = FindEdge(p_a, p_b);
 	if (p_tri == 0) {
 		if (known >= 0) {
 			return 0;
 		}
-		if (p_h->FindPlaneWithEdge(p_a, p_b) >= 0) {
+		if (FindPlaneWithEdge(p_a, p_b) >= 0) {
 			return 0;
 		}
-		int n = p_h->m_numC;
+		int n = m_numC;
 		if (n >= 0x20) {
 			return 0;
 		}
 		int idx = n;
-		if (p_h->m_freeHeads[0] >= 0) {
-			idx = p_h->m_freeHeads[0];
-			p_h->m_freeHeads[0] = (int) p_h->m_edges[idx].m_a;
+		if (m_freeHeads[0] >= 0) {
+			idx = m_freeHeads[0];
+			m_freeHeads[0] = (int) m_edges[idx].m_a;
 		}
-		p_h->m_numC = n + 1;
-		p_h->m_edges[idx].m_a = p_a;
-		p_h->m_edges[idx].m_b = p_b;
-		p_h->DeleteEdgeLinks(p_a, p_b);
-		return (sContact*) &p_h->m_recsC[idx];
+		m_numC = n + 1;
+		m_edges[idx].m_a = p_a;
+		m_edges[idx].m_b = p_b;
+		DeleteEdgeLinks(p_a, p_b);
+		return (sContact*) &m_recsC[idx];
 	}
-	if (p_h->FindPlaneWithEdge(p_a, p_b) >= 0) {
+	if (FindPlaneWithEdge(p_a, p_b) >= 0) {
 		return 0;
 	}
 	if (known >= 0) {
-		p_h->m_edges[known].m_d = p_tri;
+		m_edges[known].m_d = p_tri;
 		return 0;
 	}
-	int n = p_h->m_numC;
+	int n = m_numC;
 	if (n >= 0x20) {
 		return 0;
 	}
 	int idx = n;
-	if (p_h->m_freeHeads[0] >= 0) {
-		idx = p_h->m_freeHeads[0];
-		p_h->m_freeHeads[0] = (int) p_h->m_edges[idx].m_a;
+	if (m_freeHeads[0] >= 0) {
+		idx = m_freeHeads[0];
+		m_freeHeads[0] = (int) m_edges[idx].m_a;
 	}
-	p_h->m_numC = n + 1;
-	p_h->m_edges[idx].m_a = p_a;
-	p_h->m_edges[idx].m_b = p_b;
-	p_h->m_edges[idx].m_c = p_tri;
-	p_h->m_edges[idx].m_d = 0;
-	p_h->DeleteEdgeLinks(p_a, p_b);
-	return (sContact*) &p_h->m_recsC[idx];
+	m_numC = n + 1;
+	m_edges[idx].m_a = p_a;
+	m_edges[idx].m_b = p_b;
+	m_edges[idx].m_c = p_tri;
+	m_edges[idx].m_d = 0;
+	DeleteEdgeLinks(p_a, p_b);
+	return (sContact*) &m_recsC[idx];
 }
 
 // this = a * (1 - t) + b * t
@@ -264,7 +264,7 @@ inline int sHullVertex::Interpolate(sHullVertex* p_v0, sHullVertex* p_v1, float 
 // FUNCTION: LEGORACERS2 0x50bc70
 int AddSphereEdgeContact(const scTriangle* p_tri, const scSphere* p_sphere, sHullVertex* p_v0, sHullVertex* p_v1, const Vector* p_unused2, sHullVertex* p_unused3, float p_t, scColl* p_hits)
 {
-	sContact* rec = AddTriangleEdgeContact(p_hits, p_v0, p_v1, 0);
+	sContact* rec = p_hits->AddEdgeCollision(p_v0, p_v1, 0);
 	if (rec == 0) {
 		return 0;
 	}
@@ -521,7 +521,7 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 		int k = edge - axisIdx * 3;
 		sHullVertex* vb = m_verts[second[k]];
 		sHullVertex* va = m_verts[first[k]];
-		sContact* rec = AddTriangleEdgeContact(&p_coll, vb, va, this);
+		sContact* rec = p_coll.AddEdgeCollision(vb, va, this);
 		if (rec != 0) {
 			Vector corner;
 			p_box.FindMax(axis, &corner);
