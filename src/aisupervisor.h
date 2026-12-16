@@ -196,6 +196,14 @@ struct sAIQuat : public Quaternion {
 	}
 };
 
+// The follow camera's state of the last frame (ProcessNormalRacerCamera), inside cLegoRacer at 0x168.
+// SIZE 0x24
+struct sRacerFollowCamera {
+	Vector m_delta;   // 0x00 eye - target of the last frame
+	Vector m_forward; // 0x0c last car forward not parallel to the lift vector
+	Vector m_eye;     // 0x18 last eye position ((0, 200, 0) at init)
+};
+
 // SIZE 0x1f4
 // VTABLE: LEGORACERS2 0x5318b0
 class cLegoRacer : public cObject {
@@ -317,9 +325,7 @@ public:
 	sAIQuat m_tilt;                // 0x13c
 	Vector m_position;                // 0x14c
 	sAIQuat m_orientation;                // 0x158
-	Vector m_unk0x168;                 // 0x168 follow camera: eye - target of the last frame (ProcessNormalRacerCamera)
-	Vector m_unk0x174;                 // 0x174 follow camera: last car forward not parallel to the lift vector
-	Vector m_unk0x180;                 // 0x180 follow camera: last eye position ((0, 200, 0) at init)
+	sRacerFollowCamera m_followCamera; // 0x168
 	int m_unk0x18c;                    // 0x18c
 	float m_unk0x190;                  // 0x190
 	float m_unk0x194;                  // 0x194

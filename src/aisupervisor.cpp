@@ -274,7 +274,7 @@ void cLegoRacer::InitialiseObject()
 	}
 	sBrickCreationInfo* brick = setup->m_bricks.GetLastBrick();
 	gTheGameManager.m_pUniqueBlocksManager->FindSeatPosition(brick->m_brick, brick->m_rot, setup->m_seatPos, 0);
-	m_unk0x180 = Vector(0.0f, 200.0f, 0.0f);
+	m_followCamera.m_eye = Vector(0.0f, 200.0f, 0.0f);
 	m_unk0x1c0 = 0;
 	m_unk0x1bc = 1;
 	cLegoRacer::m_CDMutedForFanfare = 0.0f;
@@ -612,14 +612,14 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 			}
 			else {
 				target *= 0.1f;
-				m_unk0x180 *= 0.9f;
-				target += m_unk0x180;
+				m_followCamera.m_eye *= 0.9f;
+				target += m_followCamera.m_eye;
 			}
 			p_camera->SetPos(target);
-			Vector* prev = &m_unk0x180;
+			Vector* prev = &m_followCamera.m_eye;
 			*prev = target;
 			*prev = *p_camera->GetPos();
-			Vector* delta = &m_unk0x168;
+			Vector* delta = &m_followCamera.m_delta;
 			*delta = target;
 			*delta -= position;
 			p_result = 1;
@@ -671,12 +671,12 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 		forward = Vector(0.0f, 0.0f, -1.0f);
 	}
 	else {
-		m_unk0x174 = forward;
+		m_followCamera.m_forward = forward;
 	}
 	pos.m_x = lift.m_x * 3.0f + pos.m_x;
 	pos.m_y = lift.m_y * 3.0f + pos.m_y;
 	pos.m_z = lift.m_z * 3.0f + pos.m_z;
-	Vector* prev = &m_unk0x180;
+	Vector* prev = &m_followCamera.m_eye;
 	int snap = m_unk0xac;
 	Vector current = *prev;
 	raise = (p_distance * p_height) * 0.5f;
@@ -740,14 +740,14 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 		float fov = (speed * 50.0f + 90.0f) * 0.25f + m_unk0x12c * 0.75f;
 		m_unk0x12c = fov;
 		p_camera->m_fov = fov;
-		Vector* delta = &m_unk0x168;
+		Vector* delta = &m_followCamera.m_delta;
 		*delta = want;
 		*delta -= pos;
 		p_result = 1;
 		return 1;
 	}
 	p_camera->m_fov = 90.0f;
-	Vector* delta = &m_unk0x168;
+	Vector* delta = &m_followCamera.m_delta;
 	*delta = want;
 	*delta -= pos;
 	p_result = 1;
