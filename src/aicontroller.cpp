@@ -2,6 +2,9 @@
 #include "gamestatics.h"
 #include "startlights.h"
 #include "aicontroller.h"
+#include "bergai.h"
+#include "pickupmanager.h"
+#include "racemanager.h"
 
 #include "aitrack.h" // (u12's aisupervisor.h)
 #include "inputstate.h"
@@ -65,9 +68,9 @@ const float g_unk20 = 20.0f;
 const float g_unk5 = 5.0f;
 
 // Object classes (cObject flags >> 13) that ExaminePerception tries to avoid, in order of preference:
-// 5 (bonus objects), 0 (cars).
+// 5 (checkpoints), 0 (other obstacles).
 // GLOBAL: LEGORACERS2 0x531f18
-const int g_unk0x531f18[2] = {5, 0};
+const int g_unk0x531f18[2] = {tAIDataCheckpoint, tAIDataObstacle};
 
 // GLOBAL: LEGORACERS2 0x56f748
 cRegisterBergAIObject g_aiControllerFactory = cRegisterBergAIObject("cBergAIObject");
@@ -105,7 +108,7 @@ void cAIController::ResetObject()
 	m_aiReachedTarget = 1;
 	m_unk0x2e4 = 10000.0f;
 	m_tick = 1;
-	m_state = 0;
+	m_state = tAIStateWaiting;
 	m_speed = 0.0f;
 	m_unk0x2c0 = 0.0f;
 	m_unk0x2ac = 0;
@@ -188,12 +191,12 @@ int cAIController::UpdateObject(float p_time)
 	}
 
 	if (m_supervisor->m_count > 0 && m_section != 0) {
-		float limit = *(float*) &m_section->m_unk0xa4;
+		float limit = m_section->m_unk0xa4;
 		if (m_car->GetPos()->m_y < limit) {
 			m_lastSection = m_section;
 			m_lastQuad = m_quad;
 			m_supervisor->FindWhereIAm(&m_section, &m_quad, *m_car->GetPos());
-			float limit2 = *(float*) &m_section->m_unk0xa4;
+			float limit2 = m_section->m_unk0xa4;
 			if (m_car->GetPos()->m_y < limit2 - 100.0f) {
 				PinkMe();
 			}
@@ -217,21 +220,21 @@ int cAIController::UpdateObject(float p_time)
 	}
 
 	switch (m_state) {
-	case 7:
+	case tAIStateRecovering:
 		Recovering();
 		break;
-	case 2:
+	case tAIStateAvoiding:
 	case 5:
 	case 6:
 		m_unk0x2a8 -= p_time;
 		if (m_unk0x2a8 < 0.0f) {
-			m_state = 1;
+			m_state = tAIStateDriving;
 			m_unk0x26c = 0;
 		}
 		break;
 	}
 
-	if (m_state != 0 && m_state != 7 && m_supervisor->m_count > 0 && m_section != 0) {
+	if (m_state != tAIStateWaiting && m_state != tAIStateRecovering && m_supervisor->m_count > 0 && m_section != 0) {
 		if (m_lastSection == m_section && m_lastQuad == m_quad) {
 			m_unk0x2c0 += p_time;
 		}
@@ -239,10 +242,10 @@ int cAIController::UpdateObject(float p_time)
 			m_unk0x2c0 = 0.0f;
 		}
 	}
-	if (m_state == 0) {
+	if (m_state == tAIStateWaiting) {
 		m_unk0x2a8 -= p_time;
 		if (m_unk0x2a8 < 0.0f) {
-			m_state = 1;
+			m_state = tAIStateDriving;
 			m_unk0x26c = 0;
 		}
 	}
@@ -278,7 +281,7 @@ void cAIController::DecideWhereToGo(float p_time)
 	}
 
 	Vector target;
-	if (m_state == 1) {
+	if (m_state == tAIStateDriving) {
 		Matrix* matrix = m_car->GetMatrix();
 		Vector forward = Vector(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		if (m_supervisor->m_count > 0 && m_section != 0) {
@@ -333,7 +336,7 @@ void cAIController::DecideWhereToGo(float p_time)
 		steer = -steer;
 	}
 
-	if (m_state == 1 && quad != 0) {
+	if (m_state == tAIStateDriving && quad != 0) {
 		fwd = quad->m_pos;
 		fwd -= *m_car->GetPos();
 		fwd.m_y = 0.0f;
@@ -390,7 +393,7 @@ void cAIController::DecideWhereToGo(float p_time)
 			m_unk0x2a8 = 0.0f;
 		}
 
-		unsigned short extra = *(unsigned short*) &quad->m_unk0x20;
+		unsigned short extra = quad->m_slowDown;
 		if (extra > 0) {
 			float f = 1.0f - (float) extra * 0.00125f;
 			float lo = (g_unk42 - g_unk15) * f + g_unk15;
@@ -411,7 +414,7 @@ void cAIController::DecideWhereToGo(float p_time)
 			m_lastSection = m_section;
 			m_lastQuad = m_quad;
 			m_supervisor->FindWhereIAm(&m_section, &m_quad, *m_car->GetPos());
-			m_state = 7;
+			m_state = tAIStateRecovering;
 		}
 	}
 
@@ -431,7 +434,7 @@ void cAIController::DecideWhereToGo(float p_time)
 // FUNCTION: LEGORACERS2 0x454070
 void cAIController::ExaminePerception()
 {
-	if ((unsigned char) m_car->GetControl().GetAIData() == 3 && m_nearCount != 0) {
+	if ((unsigned char) m_car->GetControl().GetAIData() == tAIDataRacerCar && m_nearCount != 0) {
 		if (m_nearCount > 1) {
 			int swapped;
 			do {
@@ -457,12 +460,12 @@ void cAIController::ExaminePerception()
 				m_target = body;
 				if (cls == g_unk0x531f18[k]) {
 					switch (cls) {
-					case 5:
+					case tAIDataCheckpoint:
 						if (m_near[i].m_dist < m_radiusSq * 0.5f) {
 							found = DoCheckpointInteraction();
 						}
 						break;
-					case 0:
+					case tAIDataObstacle:
 						if (m_near[i].m_dist < m_radiusSq * 0.5f) {
 							found = DoObstacleAvoid();
 						}
@@ -515,7 +518,7 @@ int cAIController::DoObstacleAvoid()
 	Vector fwd;
 	fwd.Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	Vector dir;
-	if (m_state == 1 && m_supervisor->m_count > 0 && m_section != 0) {
+	if (m_state == tAIStateDriving && m_supervisor->m_count > 0 && m_section != 0) {
 		m_supervisor->GetAverageCurve(&m_section, &m_quad, *m_car->GetPos(), m_forward, dir, 0, fwd);
 	}
 	else {
@@ -535,7 +538,7 @@ int cAIController::DoObstacleAvoid()
 	scale = scale + 0.5f;
 	RotVectorAroundAnAxis(dir, up, scale * angle, 0);
 	m_dir = dir;
-	m_state = 2;
+	m_state = tAIStateAvoiding;
 	m_unk0x2a8 = g_unk0x0210;
 	m_input.SetBit0(1);
 	m_input.SetBit1(0);
@@ -602,7 +605,7 @@ int cAIController::DoCheckpointInteraction()
 			float angle = (perp.Dot(fwd) >= 0.0f) ? (g_pi * (1.0f / 180.0f)) * -90.0f : (g_pi * (1.0f / 180.0f)) * 90.0f;
 
 			RotVectorAroundAnAxis(fwd, axis, (d * 0.5f) * angle, 0);
-			m_state = 2;
+			m_state = tAIStateAvoiding;
 			m_dir = fwd;
 			m_unk0x2a8 = g_unk0x0210;
 			m_input.SetBit0(1);
@@ -626,10 +629,8 @@ int cAIController::DoCheckpointInteraction()
 void cAIController::PinkMe()
 {
 	Vector pos;
-	Quaternion rot;
 	Vector up(0.0f, 1.0f, 0.0f);
-	(Vector&) rot = Vector(0.0f, 0.0f, 0.0f);
-	rot.m_w = 1.0f;
+	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	Vector dir;
 
 	if (m_hasSaved2 != 0) {
@@ -660,7 +661,7 @@ void cAIController::PinkMe()
 	m_car->FUN_inline_MobileBody()->SetPos(pos);
 	m_car->FUN_inline_MobileBody()->SetRot(rot);
 	m_car->FUN_inline_MobileBody()->ZeroKineticEnergy();
-	m_state = 1;
+	m_state = tAIStateDriving;
 	m_unk0x26c = 0;
 	m_input.SetBit0(0);
 	m_input.SetBit1(0);
@@ -681,7 +682,7 @@ void cAIController::CheckpointTest(float p_time)
 		return;
 	}
 
-	cCheckPointSupervisor* race = ((sAIRaceView*) gTheGameManager.m_pRaceManager)->m_checkPoints;
+	cCheckPointSupervisor* race = gTheGameManager.m_pRaceManager->m_unk0x64;
 	if (race == 0) {
 		return;
 	}
@@ -726,7 +727,7 @@ void cAIController::CheckpointTest(float p_time)
 void cAIController::FUN_00454b00()
 {
 	if (gTheGameManager.m_gameState == tGSRace) {
-		cCheckPointSupervisor* race = ((sAIRaceView*) gTheGameManager.m_pRaceManager)->m_checkPoints;
+		cCheckPointSupervisor* race = gTheGameManager.m_pRaceManager->m_unk0x64;
 		if (race != 0) {
 			cCheckPointObjectInfo* progress = race->FUN_inline_Find(m_car);
 			if (progress != 0 && progress->GetLap() > progress->GetNumLaps()) {
@@ -736,10 +737,10 @@ void cAIController::FUN_00454b00()
 	}
 
 	sAIEventData data;
-	data.m_a = ((sAICarView*) m_car)->m_unk0x39c;
-	data.m_b = 9;
-	((cObject*) gTheGameManager.m_pWeaponsManager)->ProcessMessage(LRMSG_PlayerDemandsWeapon, &data);
-	((cObject*) gTheGameManager.m_pWeaponsManager)->ProcessMessage(LRMSG_PlayerFiresWeapon, (void*) ((sAICarView*) m_car)->m_unk0x39c);
+	data.m_racer = ((cBergBody*) m_car)->m_ai;
+	data.m_weaponType = 9;
+	gTheGameManager.m_pWeaponsManager->ProcessMessage(LRMSG_PlayerDemandsWeapon, &data);
+	gTheGameManager.m_pWeaponsManager->ProcessMessage(LRMSG_PlayerFiresWeapon, ((cBergBody*) m_car)->m_ai);
 	m_unk0x2e0 = 0.0f;
 	m_unk0x2e4 = m_unk0x2e4 - 0.05f;
 	if (m_unk0x2e4 < 1.0f) {
@@ -780,7 +781,7 @@ void cAIController::Recovering()
 		float dist = m_dir.Normalise();
 		float width = __min(quad->m_width0, quad->m_width1);
 		if (dist < width) {
-			m_state = 1;
+			m_state = tAIStateDriving;
 			m_unk0x2c0 = 0.0f;
 		}
 		else if (width * 4.0f > dist) {
