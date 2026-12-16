@@ -164,7 +164,7 @@ int cRaceManager::UpdateObject(float p_time)
 		}
 
 		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-			if (gpRaceData->FUN_inline_Racer(i)->m_unk0x68 == 1) {
+			if (gpRaceData->FUN_inline_Racer(i)->m_unk0x68 == tRacerControlHuman) {
 				gTheGameManager.m_pHUDManager->GetHUDForRacer(gpRaceData->m_pRacer[i]);
 			}
 		}
@@ -211,7 +211,7 @@ int cRaceManager::UpdateObject(float p_time)
 		count = 0;
 		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
-			if (racer->m_unk0x68 == 1 || racer->m_unk0x68 == 3) {
+			if (racer->m_unk0x68 == tRacerControlHuman || racer->m_unk0x68 == tRacerControlNetwork) {
 				cCheckPointObjectInfo* state = racer->m_unk0x120;
 				if (state->GetLap() > state->GetNumLaps()) {
 					if ((FUN_inline_Session()->m_serverState >= 7 && FUN_inline_Session()->m_serverState < 10) ||
@@ -220,7 +220,7 @@ int cRaceManager::UpdateObject(float p_time)
 					}
 					else {
 						gTheGameManager.SetHumanInputRecorded(racer, 0);
-						racer->SetRacerControl(2);
+						racer->SetRacerControl(tRacerControlComputer);
 					}
 				}
 				else {
@@ -271,7 +271,7 @@ int cRaceManager::UpdateObject(float p_time)
 
 		if (gpRaceData->m_gameType == tGameTypeNetwork) {
 			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-				gpRaceData->FUN_inline_Racer(i)->SetRacerControl(2);
+				gpRaceData->FUN_inline_Racer(i)->SetRacerControl(tRacerControlComputer);
 				if (FUN_inline_Session()->m_mode == 1) {
 					m_state = tRaceManagerStateNetWaitEnd;
 				}

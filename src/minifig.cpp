@@ -1293,7 +1293,7 @@ void cLegoSkeleton::FUN_00451800(float p_speed)
 {
 	if (m_unk0x39c) {
 		cLegoRacer* car = m_unk0x39c->m_unk0x5c;
-		if (car && car->m_unk0x68 == 1) {
+		if (car && car->m_unk0x68 == tRacerControlHuman) {
 			cController* record = gpControlInterface->GetController(car, 0, 0, 1);
 			if (record) {
 				cInputDevice* device = record->GetRealDevice();

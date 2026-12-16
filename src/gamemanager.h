@@ -262,7 +262,9 @@ struct cCarLockData {
 
 // Values of sInitRacerData::m_controlType (UNSURE-NAME: invented; named from behaviour in ChooseCars / SetRaceData:
 // human player, computer racer, copy of another racer's car = time-attack ghost).
-enum eRacerControl { tRacerControlHuman = 1, tRacerControlComputer = 2, tRacerControlCopy = 4 };
+// tRacerControlNetwork (UNSURE-NAME, op138): a racer driven by network packets; gamenet hands every racer in this
+// state to the computer when the host stops answering, and UpdateObject reads the controller for it like a human.
+enum eRacerControl { tRacerControlHuman = 1, tRacerControlComputer = 2, tRacerControlNetwork = 3, tRacerControlCopy = 4 };
 
 // sRaceData::RacerData, PS2 sInitRacerData[8] (ps2_types: same layout and member names).
 // SIZE 0x344

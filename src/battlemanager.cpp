@@ -66,7 +66,7 @@ int cBattleManager::UpdateObject(float p_dt)
 
 		m_nextScore = -1000.0f;
 		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-			if (gpRaceData->FUN_inline_Racer(i)->m_unk0x68 == 1) {
+			if (gpRaceData->FUN_inline_Racer(i)->m_unk0x68 == tRacerControlHuman) {
 				gTheGameManager.m_pHUDManager->GetHUDForRacer(gpRaceData->m_pRacer[i]);
 			}
 		}
@@ -110,7 +110,7 @@ int cBattleManager::UpdateObject(float p_dt)
 					m_slots[i].m_out = 1;
 					m_slots[i].m_score = m_nextScore;
 					m_nextScore = m_nextScore + 100.0f;
-					gpRaceData->FUN_inline_Racer(i)->SetRacerControl(2);
+					gpRaceData->FUN_inline_Racer(i)->SetRacerControl(tRacerControlComputer);
 					gTheGameManager.SetHumanInputRecorded(gpRaceData->m_pRacer[i], 0);
 					if ((FUN_inline_Session()->m_serverState >= 7 && FUN_inline_Session()->m_serverState < 10) ||
 						(FUN_inline_Session()->m_clientState >= 9 && FUN_inline_Session()->m_clientState < 12)) {
@@ -129,7 +129,7 @@ int cBattleManager::UpdateObject(float p_dt)
 			gpInputSystem->SwitchAllForceFeedback(0);
 			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 				if (m_slots[i].m_out == 0) {
-					gpRaceData->FUN_inline_Racer(i)->SetRacerControl(2);
+					gpRaceData->FUN_inline_Racer(i)->SetRacerControl(tRacerControlComputer);
 					gTheGameManager.SetHumanInputRecorded(gpRaceData->m_pRacer[i], 0);
 				}
 			}

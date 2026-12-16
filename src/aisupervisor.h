@@ -114,6 +114,15 @@ public:
 // The processed controller state at +0xb4 / +0xc8 (16 bytes; 0x4b92b0 is another unit).
 struct sAIAnalog {
 	void CalculateEdgeValues(const sAIInput* p_state); // 0x4b92b0
+	// Zeroes the record from the last field down (InitialiseObject; the PS2 constructor stores 0xc0 .. 0xb4 in the
+	// same order). UNSURE-NAME
+	void Clear()
+	{
+		m_unk0x0c = 0;
+		m_unk0x08 = 0;
+		m_unk0x04 = 0;
+		m_unk0x00 = 0;
+	}
 	int m_unk0x00;
 	int m_unk0x04;
 	int m_unk0x08;
@@ -185,6 +194,14 @@ struct sAIQuat : public Quaternion {
 		*(Vector*) this = p_v;
 		m_w = p_w;
 	}
+};
+
+// The follow camera's state of the last frame (ProcessNormalRacerCamera), inside cLegoRacer at 0x168.
+// SIZE 0x24
+struct sRacerFollowCamera {
+	Vector m_delta;   // 0x00 eye - target of the last frame
+	Vector m_forward; // 0x0c last car forward not parallel to the lift vector
+	Vector m_eye;     // 0x18 last eye position ((0, 200, 0) at init)
 };
 
 // SIZE 0x1f4
@@ -308,7 +325,8 @@ public:
 	sAIQuat m_tilt;                // 0x13c
 	Vector m_position;                // 0x14c
 	sAIQuat m_orientation;                // 0x158
-	char m_unk0x168[0x190 - 0x168];    // 0x168
+	sRacerFollowCamera m_followCamera; // 0x168
+	int m_unk0x18c;                    // 0x18c
 	float m_unk0x190;                  // 0x190
 	float m_unk0x194;                  // 0x194
 	float m_unk0x198;                  // 0x198
@@ -327,8 +345,9 @@ public:
 	cSoundVoice* m_unk0x1d0[6];        // 0x1d0
 	cGeneralMobile* m_currentMobile;        // 0x1e8 the current mobile (ChangeCurrentMobile)
 	sLegoCarForceFeedback m_unk0x1ec;  // 0x1ec force-feedback record (m_device at 0x1f0: the controller device when IsAForceFeedbackDevice)
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void HasAIReachedTarget(); // PS2-DECL: cLegoRacer::HasAIReachedTarget()
+	// PS2 cLegoRacer::HasAIReachedTarget() (dead-stripped on PS2, no PC body); int as the AI objects' own
+	// HasAIReachedTarget (aicontroller.h, carai.h).
+	int HasAIReachedTarget();
 };
 
 // Concrete AI object classes made by FUN_004487b0 (0x4472c0 is unk447190.h cLegoNormalRacer; the other two are
