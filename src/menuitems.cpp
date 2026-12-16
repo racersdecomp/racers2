@@ -82,7 +82,7 @@ void cMenuItem::SetUpArrowOverlays(const sVec2& p_pos, float p_width, int p_laye
 	size.m_y = scaleY * c_bracketScaleY;
 	desc.m_clip[0] = sVec2(0.0f, 0.0f);
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
-	desc.m_mode = 1;
+	desc.m_mode = tOverlayFlagCentred;
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
 	desc.m_rect[1] = sVec2(0.0f, 0.0f);
 
@@ -303,7 +303,7 @@ void cDial::Begin(int p_id, const sVec2& p_pos, float p_value, int p_flags, floa
 
 	sOverlayProps desc;
 	desc.m_layer = 9;
-	desc.m_mode = 1;
+	desc.m_mode = tOverlayFlagCentred;
 	cOverlayTextureManager* table = SpriteTable();
 	int i = 0;
 	do {
@@ -509,7 +509,7 @@ void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, c
 
 	cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
 	sOverlayProps desc;
-	desc.m_mode = 1;
+	desc.m_mode = tOverlayFlagCentred;
 	int i;
 	for (i = 0; i < 4; i++) {
 		m_sprites[i] = g_overlayManager.GetOverlay(desc);

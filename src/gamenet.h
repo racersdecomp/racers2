@@ -100,6 +100,18 @@ struct sInitNetworkControl : public sInitCObject {
 	sInitNetworkControl(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };
 
+// UNSURE-NAME: values of cNetworkControl::m_mode / m_serverState / m_clientState (the members stay int), named from
+// what gamenet.cpp does in each. Only the states with a clear role are listed.
+enum eNetControlMode { eNetControlModeServer = 1, eNetControlModeClient = 2, eNetControlModeNone = 3 };
+enum eNetServerState { eNetServerStateIdle = 0, eNetServerStateCreating = 1, eNetServerStateLobby = 2, eNetServerStateLoading = 3 };
+enum eNetClientState {
+	eNetClientStateIdle = 0,
+	eNetClientStateEnumerating = 1,
+	eNetClientStateConnecting = 2,
+	eNetClientStateJoining = 3,
+	eNetClientStateLobby = 4
+};
+
 // VTABLE: LEGORACERS2 0x5342bc
 // SIZE 0x2b0c
 class cNetworkControl : public cObject {

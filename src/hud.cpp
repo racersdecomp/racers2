@@ -266,7 +266,7 @@ void cHUD::InitialiseObject()
 		desc.m_transparency = tAdditiveAlphaOptimised;
 		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 		desc.m_angle = 0;
-		desc.m_mode = 1;
+		desc.m_mode = tOverlayFlagCentred;
 		m_sprites[14] = g_overlayManager.GetOverlay(desc);
 		m_sprites[14]->SetVisibility(0);
 		m_sprites[14]->SetLayer(2);
@@ -278,7 +278,7 @@ void cHUD::InitialiseObject()
 		desc.m_rect[1] += *m_manager->GetHUDPosition(0x11);
 		desc.m_texture = *table->FUN_inline_Entry(27);
 		desc.m_transparency = tAdditiveAlphaOptimised;
-		desc.m_mode = 1;
+		desc.m_mode = tOverlayFlagCentred;
 		m_sprites[16] = g_overlayManager.GetOverlay(desc);
 		m_sprites[16]->SetVisibility(0);
 		m_sprites[16]->SetLayer(2);
@@ -295,7 +295,7 @@ void cHUD::InitialiseObject()
 		desc.m_texture = *table->FUN_inline_Entry(28);
 		desc.m_transparency = tAdditiveAlphaOptimised;
 		desc.m_angle = 0;
-		desc.m_mode = 1;
+		desc.m_mode = tOverlayFlagCentred;
 		m_sprites[17] = g_overlayManager.GetOverlay(desc);
 		m_sprites[17]->SetVisibility(0);
 		m_sprites[17]->SetLayer(2);
@@ -306,14 +306,14 @@ void cHUD::InitialiseObject()
 		desc.m_transparency = tAdditiveAlphaOptimised;
 		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0);
 		desc.m_angle = 0;
-		desc.m_mode = 1;
+		desc.m_mode = tOverlayFlagCentred;
 		for (i = 0; i < 8; i++) {
 			m_sprites[18 + i] = g_overlayManager.GetOverlay(desc);
 			m_sprites[18 + i]->SetVisibility(0);
 			m_sprites[18 + i]->SetLayer(3);
 		}
 		desc.m_transparency = tAdditiveAlphaOptimised;
-		desc.m_mode = 1;
+		desc.m_mode = tOverlayFlagCentred;
 		for (i = 0; i < 8; i++) {
 			m_sprites[26 + i] = g_overlayManager.GetOverlay(desc);
 			m_sprites[26 + i]->SetVisibility(0);

@@ -91,7 +91,7 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2& p_pos, int p_state)
 	} while (i);
 
 	sOverlayProps spriteDesc;
-	spriteDesc.m_mode = 1;
+	spriteDesc.m_mode = tOverlayFlagCentred;
 	m_sprite = g_overlayManager.GetOverlay(spriteDesc);
 	m_sprite->SetVisibility(0);
 	m_sprite->SetLayer(8);

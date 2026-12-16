@@ -57,6 +57,9 @@ hud.cpp	enum	place == [23]	race place 2 / 3, a ranking, not a state (card item 3
 hud.cpp	enum	m_numberOfRacers == 2	racer count (card item 3)	son138
 hud.cpp	enum	number != 6	count-down step number (card item 3)	son138
 hud.cpp	desc	open	sHudDesc holds sInitCObject as a member m_head; hierarchy not applied (card note only)	son138
+overlay.cpp	desc	done	cOverlayManager takes the base sInitCObject* (PS2 cOverlayManager(sInitCObject*)); no own init struct; cOverlay / cTextString are not desc-built objects	op140
 foyer.cpp	desc	open	sInitFoyerManager : sInitCObject done; cPosRotObject reads its slot as an int view of m_placement.m_coF (no desc struct)	son140
 soundmanager.cpp	raw	*5	float arithmetic on members (rand range + 1.0f, max distance + 50.0f), not offsets (card item 2)	son142
 soundmanager.cpp	desc	n/a	sInitSoundEffect is the SfxAddSound argument struct, not an init/desc hierarchy object	son142
+frontend.cpp	enum	*20	17 menu item indices (item enums with <2 evidenced names, back to numbers), m_state != 7 (7 is never stored by a known writer), memory card slot 2, controller-config row 0xe	son139
+frontend.cpp	desc	done	sInitMenuManager : sInitCObject	son139
