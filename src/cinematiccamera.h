@@ -9,7 +9,7 @@
 // at 0x45daf0, w/g15 cinespline.cpp). The name is unknown.
 class cSpline; // the spline (spline.h)
 typedef cSpline cUnk0x4d1d90;
-class cCineTarget;  // cineslot.h
+class cAtomPhysics;
 class cCinematicSpline {
 public:
 	cCinematicSpline() : m_unk0x10(0) {}
@@ -26,7 +26,7 @@ public:
 	Vector m_unk0x04;         // 0x04
 	int m_unk0x10;           // 0x10
 	char m_unk0x14[0x20 - 0x14];
-	cCineTarget* m_unk0x20;  // 0x20
+	cAtomPhysics* m_unk0x20;  // 0x20
 	char m_unk0x24[0x30 - 0x24];
 	void AttachLastCP(cAtomPhysics* p_physics, Vector& p_offset); // PS2, unreferenced (no PC code) (hdr28)
 };

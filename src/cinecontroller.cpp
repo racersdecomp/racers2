@@ -46,7 +46,7 @@ int cCinematicGameInterfaceLR2::BuildShotList(int p_slot, int p_count, sCineEntr
 		if (p_slot == player->m_unk0x58 && priority < 8) {
 			priority = 8;
 		}
-		entry[i].m_followTarget = player->GetCurrentMobile() ? (cCineTarget*) ((char*) player->GetCurrentMobile() + 0x58) : 0;
+		entry[i].m_followTarget = player->GetCurrentMobile() ? player->GetCurrentMobile() : 0;
 		entry[i].m_priority = priority;
 		entry[i].m_maxDuration = 7.5f;
 		if (priority == 9) {

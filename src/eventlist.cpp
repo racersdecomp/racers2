@@ -303,7 +303,7 @@ void cEventList::KeywordCinematic()
 			desc.m_unk0x48 = GetFloat();
 			break;
 		case tEventKeywordStartRelative:
-			desc.m_unk0x20 = 9;
+			desc.m_unk0x20 = tShotStartRelative;
 			GetVector(&desc.m_unk0x24.m_x);
 			break;
 		case tEventKeywordEndRelative:

@@ -197,7 +197,7 @@ cCinematicCamera* cCinematicDirectorImp::FindCameraForShot(sCineEntry* p_entry)
 	float bestDist = cCinematicCamera::MAX_DISTANCE_TO_CAMERA;
 	float bestAhead = cCinematicCamera::MAX_DISTANCE_TO_CAMERA;
 	cCinematicCamera* best = 0;
-	cCineTarget* target = p_entry->m_followTarget;
+	cAtomPhysics* target = p_entry->m_followTarget;
 
 	for (int i = 0; i < m_cameraCount; i++) {
 		Vector pos = *target->GetPos();
@@ -210,7 +210,7 @@ cCinematicCamera* cCinematicDirectorImp::FindCameraForShot(sCineEntry* p_entry)
 		ahead.m_y = pos.m_y;
 		ahead.m_z = pos.m_z;
 		if (target->IsMobile(0)) {
-			// cCineTarget is the physics body itself (cMobilePhysics slots)
+			// a mobile body is a cMobilePhysics
 			ahead.m_x = ((cMobilePhysics*) target)->m_vel.m_x * 1.5f + ahead.m_x;
 			ahead.m_y = ((cMobilePhysics*) target)->m_vel.m_y * 1.5f + ahead.m_y;
 			ahead.m_z = ((cMobilePhysics*) target)->m_vel.m_z * 1.5f + ahead.m_z;

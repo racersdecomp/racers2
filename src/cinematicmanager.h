@@ -44,6 +44,14 @@ enum eViewportState {
 	tViewportExternal
 };
 
+// sCineEntry::m_startMode (object / static shots): look from the followed car, or start at the "$startrelative"
+// offset; the default becomes first person. UNSURE-NAME
+enum eShotStart {
+	tShotStartFirstPerson = 8,
+	tShotStartRelative,
+	tShotStartDefault
+};
+
 // Result of UpdateShot / TimeCondition: keep the shot, past its minimum duration (a higher priority shot may
 // replace it), or it must be replaced. UNSURE-NAME
 enum eShotStatus {
@@ -91,21 +99,20 @@ inline void SetCameraFov(cCamera* p_camera, float p_value)
 }
 
 // A candidate cinematic (0x5c bytes); cCinematicOperator::m_ClearShot is the default value (w/g15 cineslot.cpp).
-class cCineTarget; // cineslot.h
 struct sCineEntry {
 	sCineEntry(); // 0x45c660
 
 	int m_kind;                  // 0x00 eShotKind
 	int m_priority;              // 0x04
 	int m_zoomMode;              // 0x08 eShotZoom
-	float m_unk0x0c;             // 0x0c
+	float m_zoomValue;             // 0x0c
 	int m_unk0x10;               // 0x10
-	cCineTarget* m_lookAtTarget; // 0x14
-	int m_unk0x18;               // 0x18 state
-	Vector m_unk0x1c;             // 0x1c
-	Vector m_unk0x28;             // 0x28
-	cCineTarget* m_followTarget; // 0x34
-	float m_unk0x38;             // 0x38
+	cAtomPhysics* m_lookAtTarget; // 0x14
+	int m_startMode;             // 0x18 eShotStart
+	Vector m_startOffset;             // 0x1c
+	Vector m_endOffset;             // 0x28
+	cAtomPhysics* m_followTarget; // 0x34
+	float m_trackingRate;             // 0x38
 	Vector m_offset;             // 0x3c
 	cCinematicSpline* m_spline;       // 0x48 camera path
 	cCinematicSpline* m_lookAtSpline; // 0x4c look-at path
@@ -129,7 +136,6 @@ struct cCinematicOperator {
 	static const Vector WORLD_UP_VECTOR;
 	static cCinematicCamera* m_pNULLCam; // UNSURE type: pointee not recorded
 	static const float INV_INTERPOLATE_TIME; // PS2 (dead on PC: SetZoom uses a literal; UNSURE type: a float by its use)
-	void InitShotNULL(); // PS2 name (no PC body; return type not attested)
 	cCinematicOperator();  // 0x45c6b0
 	~cCinematicOperator(); // 0x479030
 
@@ -159,42 +165,42 @@ struct cCinematicOperator {
 	int UpdateShotNULL(float p_dt);
 	int UpdateShotPathObject(float p_dt);
 	int UpdateShotPathPath(float p_dt);
-	float GetBoundingRadius(const cCineTarget* p_target);
+	float GetBoundingRadius(const cAtomPhysics* p_target);
 	void UpdateCamTargetPosition(float p_dt);
 	void InitializeCamTargetPosition();
 	void GetObjectBoundCameraPosition(Vector& p_out, float p_dt);
 	void DoFirstPersonView();
 	int ObjectStaticRayCast(Vector& p_pos);
-	void FUN_00479030(); // the shared empty function 0x479030 (cineslot.cpp, not annotated)
+	void InitShotNULL(); // PS2 name; the shared empty function 0x479030
 
 	int m_state;                  // 0x00 eViewportState
 	cCamera* m_camera;            // 0x04
 	int m_unk0x08;                // 0x08
 	float m_baseFov;              // 0x0c restored when the director lets go of the camera
 	float m_fov;                  // 0x10 current field of view
-	float m_unk0x14;              // 0x14
-	float m_unk0x18;              // 0x18
+	float m_followRadius;              // 0x14
+	float m_lookAtRadius;              // 0x18
 	sCineEntry m_entry;           // 0x1c
 	float m_time;                 // 0x78
-	float m_unk0x7c;              // 0x7c
-	float m_unk0x80;              // 0x80
-	float m_unk0x84;              // 0x84
-	float m_unk0x88;              // 0x88
+	float m_invMinDuration;              // 0x7c
+	float m_invMaxDuration;              // 0x80
+	float m_halfMinDuration;              // 0x84
+	float m_invHalfMinDuration;              // 0x88
 	float m_replaySpeed;              // 0x8c
 	int m_firstUpdate;            // 0x90
-	Vector m_unk0x94;              // 0x94
-	Vector m_unk0xa0;              // 0xa0
-	Vector m_unk0xac;              // 0xac
-	float m_unk0xb8;              // 0xb8
-	int m_unk0xbc;                // 0xbc
-	Vector m_unk0xc0;              // 0xc0
-	Vector m_unk0xcc;              // 0xcc
-	float m_unk0xd8;              // 0xd8
-	Vector m_unk0xdc;              // 0xdc
-	Vector m_unk0xe8;              // 0xe8
-	float m_unk0xf4;              // 0xf4
-	float m_unk0xf8;              // 0xf8
-	float m_unk0xfc;              // 0xfc
+	Vector m_followPos;              // 0x94
+	Vector m_smoothPos;              // 0xa0
+	Vector m_lookAtPos;              // 0xac
+	float m_smoothRate;              // 0xb8
+	int m_hasOffset;                // 0xbc
+	Vector m_camOffset;              // 0xc0
+	Vector m_camEndOffset;              // 0xcc
+	float m_camOffsetRate;              // 0xd8
+	Vector m_forward;              // 0xdc
+	Vector m_targetForward;              // 0xe8
+	float m_pathTargetDist;              // 0xf4
+	float m_pathDist;              // 0xf8
+	float m_pathLength;              // 0xfc
 };
 
 // State of the manager (0xc20 bytes).
