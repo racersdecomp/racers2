@@ -47,7 +47,7 @@ static inline void Scale(Vector* p_dest, float p_s, const Vector& p_v)
 }
 
 // FUNCTION: LEGORACERS2 0x452460
-cWalkerSkeleton::cWalkerSkeleton(sSkeletonDesc& p_desc)
+cWalkerSkeleton::cWalkerSkeleton(sInitSkeleton& p_desc)
 	: cSkeleton(p_desc), m_unk0x2e8(1), m_unk0x2a4(0)
 {
 	m_footsteps.m_on = 0;

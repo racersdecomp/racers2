@@ -49,10 +49,10 @@ const float cLegoMechRacer::m_RunScaleAddition = 0.05f;
 // GLOBAL: LEGORACERS2 0x5316b4
 const float cLegoMechRacer::m_IdleToRunFade = 1.2f;
 
-// The description of the body: sMiniFigBodyDesc (skn, bsb, md2) with the object's name.
+// The description of the body: sInitSkeleton (skn, bsb, md2) with the object's name.
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56e2a0
-sBodyDescInit MechInit = sBodyDescInit(
+sInitSkeleton MechInit = sInitSkeleton(
 	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("BIG STOMPY MECH RACER"), &String24(g_emptyName)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 2000.0f, MatDiag(0.005f, 0.005f, 0.005f)),
@@ -61,7 +61,7 @@ sBodyDescInit MechInit = sBodyDescInit(
 	sDescFileName("game data\\animation\\bluemech\\bluemech.skn"));
 
 // FUNCTION: LEGORACERS2 0x445ec0
-cMechBody::cMechBody(sSkeletonDesc* p_desc) : cWalkerSkeleton(*p_desc)
+cMechBody::cMechBody(sInitSkeleton& p_desc) : cWalkerSkeleton(p_desc)
 {
 }
 
@@ -82,7 +82,7 @@ void cLegoMechRacer::InitialiseObject()
 	int created = 0;
 	if (!(GetControl().GetMemAlloced())) {
 		created = 1;
-		m_unk0x1f4 = new cMechBody((sSkeletonDesc*) &MechInit);
+		m_unk0x1f4 = new cMechBody(MechInit);
 		m_unk0x1f4->GetControl().SetNoAutoDelete(1);
 		m_unk0x1f4->m_unk0x39c = this;
 		SetupFootsteps();

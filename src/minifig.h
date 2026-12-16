@@ -72,17 +72,6 @@ public:
 
 extern cUnk0x5430f8* gpLegoCollisionEffects;
 
-// Description of the body of a character (model, skeleton and animation files): a cSkeleton
-// description (sSkeletonDesc, skeleton.h: its 0x80 bytes at 0xf0 are the "bsb" skeleton file name)
-// plus the "skn" name at 0x170; the model is the "md2" in sGeneralMobileDesc.
-// SIZE 0x1f0 as the real desc object (sBodyDescInit: 0xf0 mobile desc + 0x80 bsb + 0x80 skn, 0x44e4c0
-// copies 0x3c/0x20/0x20 dwords to 0x56f020/0x56f110/0x56f190). This view is 0x260 because it derives
-// from sSkeletonDesc (0x170): its m_skn would sit at 0x1e0 instead of 0x170 - LEAD, not restructured.
-struct sMiniFigBodyDesc : public sSkeletonDesc {
-	char m_unk0x100[0x170 - 0x100];                                   // the rest of the bsb name
-	sFileName m_skn;                                                   // 0x170
-};
-
 // One model of a character (body, with an animated skeleton): a cWalkerSkeleton (skelmobile.h) plus
 // the character that owns it, 0x3a0 bytes. The head is a plain cUnk0x5308d0, which cLegoMiniFig also
 // types as cLegoSkeleton (provisional).
@@ -96,7 +85,7 @@ public:
 		m_pRenderCam = p_camera;
 		m_renderInAllCameras = 0;
 	}
-	cLegoSkeleton(sSkeletonDesc* p_desc); // 0x44ec20
+	cLegoSkeleton(sInitSkeleton& p_desc); // 0x44ec20
 
 	virtual int UpdatePhysics();                         // 0x4518d0 (and 0x451a80, the thunk for the body's slot)
 	virtual void ProcessMessage(String24& p_name, void* p_value); // 0x451960 (cObject slot 15)

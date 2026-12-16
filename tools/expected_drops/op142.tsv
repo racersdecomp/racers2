@@ -1,0 +1,2 @@
+# address	old	mechanism	evidence of correctness
+0x4297d0	100	tie (G10 header shift): exact -> effective match (100%*), gameflow.cpp untouched; skeleton.h/descinit.h/minifig.h/sharedchars.h declaration counts changed (sInitSkeleton collapse)	same row flips in tex3/vec2/vtn2; diff.sh shows an address shift only, same instructions

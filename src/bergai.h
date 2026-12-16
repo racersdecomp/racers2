@@ -54,8 +54,7 @@ struct sBergVoice {
 
 class cLegoBergRacer;
 // The Berg's body description (bergai.cpp; dynamic initialiser 0x43dee0, see descinit.h).
-struct sBodyDescInit;
-extern sBodyDescInit BergInitSkel;
+extern sInitSkeleton BergInitSkel;
 
 // The Berg's body is a cWalkerSkeleton (constructor 0x452460, skelmobile.h); 0x3a0 bytes in total.
 // SIZE 0x3a0
@@ -64,7 +63,7 @@ extern sBodyDescInit BergInitSkel;
 class cBergBody : public cWalkerSkeleton {
 public:
 	virtual void ProcessMessage(String24& p_event, void* p_data); // out of line empty (PS2)
-	cBergBody(sSkeletonDesc* p_desc);                         // 0x43e0c0
+	cBergBody(sInitSkeleton& p_desc);                         // 0x43e0c0
 	// no ~cBergBody(): PS2 cBergSkeleton::~cBergSkeleton is a WEAK (multidef) symbol = implicit member (son117; removed from son106's empty ~cBergBody() {})
 	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); }        // VTable0x50: 0x445ee0
