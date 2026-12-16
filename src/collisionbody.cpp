@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "collisionbody.h"
+#include "sphere.h"
 
 #include "carbuilderwheel.h"
 #include "unk679e34.h"
@@ -195,7 +196,7 @@ int cCollisionObject::RayIntersect(const Vector& p_start, const Vector& p_dir, s
 void cCollisionObject::UpdateBox(int p_index, const Vector& p_pos, const Quaternion& p_rot)
 {
 	if (p_index >= 0 && p_index <= m_model->m_unk0x04.m_unk0x10) {
-		m_model->m_unk0x04.m_unk0x08[p_index].m_pos = p_pos;
+		m_model->m_unk0x04.m_unk0x08[p_index].m_centre = p_pos;
 	}
 }
 

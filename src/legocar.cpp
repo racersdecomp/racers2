@@ -21,6 +21,7 @@
 #include "constraint.h"
 #include "legowheel.h"
 #include "collisionbody.h"
+#include "sphere.h"
 #include "collision.h"
 #include "unk679e34.h"
 #include "debug.h"
@@ -457,12 +458,12 @@ void cLegoCar::InitialiseObject()
 		if (m_unk0x248 != 0) {
 			cCollisionShell* shell = ((cCollisionObject*) w->GetCollisionObject())->m_model;
 			if (shell->m_unk0x04.m_unk0x10 < 1) {
-				shell->m_unk0x04.m_unk0x08 = (sUnk0x14*) m_unk0x24c[i];
+				shell->m_unk0x04.m_unk0x08 = (scSphere*) m_unk0x24c[i];
 				shell->m_unk0x04.m_unk0x10 = 1;
 			}
-			shell->m_unk0x04.m_unk0x08->m_pos = Vector(0.0f, 0.0f, 0.0f);
-			shell->m_unk0x04.m_unk0x08->m_unk0x0c = 0.5f;
-			shell->m_unk0x04.m_unk0x08->m_unk0x10 = 0.2f;
+			shell->m_unk0x04.m_unk0x08->m_centre = Vector(0.0f, 0.0f, 0.0f);
+			shell->m_unk0x04.m_unk0x08->m_radius = 0.5f;
+			shell->m_unk0x04.m_unk0x08->m_radiusSq = 0.2f;
 		}
 		if (created == 1) {
 			if (m_unk0x1d0->m_type <= 8 && gpRenderer->UsesShadowVolumes() == 1) {

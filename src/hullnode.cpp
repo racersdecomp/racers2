@@ -31,7 +31,7 @@ char* scShape::Read(char* p_base)
 		p_base += 0x14;
 	}
 
-	m_unk0x08 = (sUnk0x14*) (m_unk0x10 ? p_base : 0);
+	m_unk0x08 = (scSphere*) (m_unk0x10 ? p_base : 0);
 	char* next = p_base + m_unk0x10 * 0x14;
 	m_unk0x0c = (scOBox*) (m_unk0x14 ? next : 0);
 	char* end = next + m_unk0x14 * 0x3c;

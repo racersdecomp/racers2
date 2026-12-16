@@ -106,13 +106,6 @@ struct sUnk0x4d81b0 {
 	cAtomPhysics* m_unk0x2c;    // 0x2c
 };
 
-// A collision sphere of a shell (0x14 bytes): centre, radius and a second float (the car wheels write 0.5 / 0.2, 0x4409a0).
-struct sUnk0x14 {
-	Vector m_pos;      // 0x00
-	float m_unk0x0c;  // 0x0c radius
-	float m_unk0x10;  // 0x10
-};
-
 // Collision geometry of a model (0x4f9100 - ~0x4fa5e0).
 // SIZE 0x18
 struct scAABBtree;
@@ -140,7 +133,7 @@ public:
 
 	scAABBtree* m_unk0x00;    // 0x00
 	scTerrain* m_unk0x04;    // 0x04
-	sUnk0x14* m_unk0x08;        // 0x08
+	scSphere* m_unk0x08;        // 0x08 the spheres (PS2: scShape.cpp constructs scSphere[], op148)
 	scOBox* m_unk0x0c;    // 0x0c
 	int m_unk0x10;              // 0x10 last index of m_unk0x08
 	int m_unk0x14;              // 0x14

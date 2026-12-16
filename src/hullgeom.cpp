@@ -17,9 +17,6 @@
 // geometry into the shared contact buffer; the lists they gather from the hull queries are kept in
 // a big stack object, scColl below (names are guesses).
 
-void FUN_004f9170(float* p_min, float* p_v);
-void FUN_004f91b0(float* p_max, float* p_v);
-
 // FUNCTION: LEGORACERS2 0x4f90e0
 int FindPowerOfTwo(int p_mask)
 {
@@ -63,31 +60,34 @@ void scShape::Reset()
 	m_unk0x10 = 0;
 }
 
+// PS2 GetMinVector / GetMaxVector: componentwise minimum / maximum into p_a. The PS2 map has them only in
+// scShape.cpp (defined there, inlined by MW, dead copies kept), so they are this file's own functions, not header
+// inlines (op148; occlusion.cpp uses Vector::Min / Max). Operand order (p_b first) is the PC's (PS2 silent: c.lt only).
 // FUNCTION: LEGORACERS2 0x4f9170
-void FUN_004f9170(float* p_min, float* p_point)
+void GetMinVector(Vector& p_a, const Vector& p_b)
 {
-	if (p_point[0] < p_min[0]) {
-		p_min[0] = p_point[0];
+	if (p_b.m_x < p_a.m_x) {
+		p_a.m_x = p_b.m_x;
 	}
-	if (p_point[1] < p_min[1]) {
-		p_min[1] = p_point[1];
+	if (p_b.m_y < p_a.m_y) {
+		p_a.m_y = p_b.m_y;
 	}
-	if (p_point[2] < p_min[2]) {
-		p_min[2] = p_point[2];
+	if (p_b.m_z < p_a.m_z) {
+		p_a.m_z = p_b.m_z;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4f91b0
-void FUN_004f91b0(float* p_max, float* p_point)
+void GetMaxVector(Vector& p_a, const Vector& p_b)
 {
-	if (p_point[0] > p_max[0]) {
-		p_max[0] = p_point[0];
+	if (p_b.m_x > p_a.m_x) {
+		p_a.m_x = p_b.m_x;
 	}
-	if (p_point[1] > p_max[1]) {
-		p_max[1] = p_point[1];
+	if (p_b.m_y > p_a.m_y) {
+		p_a.m_y = p_b.m_y;
 	}
-	if (p_point[2] > p_max[2]) {
-		p_max[2] = p_point[2];
+	if (p_b.m_z > p_a.m_z) {
+		p_a.m_z = p_b.m_z;
 	}
 }
 
@@ -106,24 +106,24 @@ Vector scShape::GetPmin() const
 	{
 		Vector corner;
 		for (i = 0; i < m_unk0x10; i++) {
-			float* sphere = (float*) ((char*) m_unk0x08 + i * 0x14);
+			scSphere* sphere = &m_unk0x08[i];
 			Vector extent;
-			extent.Set(sphere[0] - sphere[3], sphere[1] - sphere[3], sphere[2] - sphere[3]);
-			FUN_004f9170((float*) &min, (float*) &extent);
+			extent.Set(sphere->m_centre.m_x - sphere->m_radius, sphere->m_centre.m_y - sphere->m_radius, sphere->m_centre.m_z - sphere->m_radius);
+			GetMinVector(min, extent);
 		}
 		for (i = 0; i < m_unk0x14; i++) {
-			FUN_004f9170((float*) &min, (float*) &m_unk0x0c[i].GetPmin());
+			GetMinVector(min, m_unk0x0c[i].GetPmin());
 		}
 		scAABBtree* hull = m_unk0x00;
 		if (hull) {
 			Vector extent = hull->m_unk0x18;
 			extent -= hull->m_unk0x24;
 			corner = extent;
-			FUN_004f9170((float*) &min, (float*) &corner);
+			GetMinVector(min, corner);
 		}
 	}
 	if (m_unk0x04) {
-		FUN_004f9170((float*) &min, (float*) &m_unk0x04->GetPmin());
+		GetMinVector(min, m_unk0x04->GetPmin());
 	}
 	return min;
 }
@@ -143,24 +143,24 @@ Vector scShape::GetPmax() const
 	{
 		Vector corner;
 		for (i = 0; i < m_unk0x10; i++) {
-			float* sphere = (float*) &m_unk0x08[i];
+			scSphere* sphere = &m_unk0x08[i];
 			Vector extent;
-			extent.Set(sphere[0] + sphere[3], sphere[1] + sphere[3], sphere[2] + sphere[3]);
-			FUN_004f91b0((float*) &max, (float*) &extent);
+			extent.Set(sphere->m_centre.m_x + sphere->m_radius, sphere->m_centre.m_y + sphere->m_radius, sphere->m_centre.m_z + sphere->m_radius);
+			GetMaxVector(max, extent);
 		}
 		for (i = 0; i < m_unk0x14; i++) {
-			FUN_004f91b0((float*) &max, (float*) &m_unk0x0c[i].GetPmax());
+			GetMaxVector(max, m_unk0x0c[i].GetPmax());
 		}
 		scAABBtree* hull = m_unk0x00;
 		if (hull) {
 			Vector extent = hull->m_unk0x18;
 			extent += hull->m_unk0x24;
 			corner = extent;
-			FUN_004f91b0((float*) &max, (float*) &corner);
+			GetMaxVector(max, corner);
 		}
 	}
 	if (m_unk0x04) {
-		FUN_004f91b0((float*) &max, (float*) &m_unk0x04->GetPmax());
+		GetMaxVector(max, m_unk0x04->GetPmax());
 	}
 	return max;
 }
@@ -168,7 +168,7 @@ Vector scShape::GetPmax() const
 // Allocates the parts: p_a spheres, p_b boxes, p_c a hull, p_d an owner instance.
 // File-local view for the sphere array `new` of Allocate: the original's element constructor is an empty
 // inline (PS2 scSphere::scSphere(); the array keeps the dead count of its emptied constructor loop).
-struct sHullSphereNew : public sUnk0x14 {
+struct sHullSphereNew : public scSphere {
 	sHullSphereNew() {}
 };
 
@@ -232,8 +232,8 @@ int scShape::Intersect(scShape* p_other)
 	int result = 0;
 
 	if (p_other->m_unk0x10) {
-		sUnk0x14* sphere = p_other->m_unk0x08;
-		sUnk0x14* end = sphere + p_other->m_unk0x10;
+		scSphere* sphere = p_other->m_unk0x08;
+		scSphere* end = sphere + p_other->m_unk0x10;
 		if (sphere != end) {
 			scSphere local;
 			scSphere* dst = &local;
@@ -358,7 +358,7 @@ int scShape::Intersect(scSphere& p_sphere)
 	int result = 0;
 
 	if (m_unk0x10 != 0) {
-		scSphere* s = (scSphere*) m_unk0x08;
+		scSphere* s = m_unk0x08;
 		scSphere* end = s + m_unk0x10;
 		for (; s != end; s++) {
 			if (s->Intersect(p_sphere)) {
@@ -429,10 +429,10 @@ int scShape::Intersect(scOBox& p_box)
 	int result = 0;
 
 	if (m_unk0x10 != 0) {
-		sUnk0x14* s = m_unk0x08;
-		sUnk0x14* end = s + m_unk0x10;
+		scSphere* s = m_unk0x08;
+		scSphere* end = s + m_unk0x10;
 		for (; s != end; s++) {
-			if (p_box.Intersect(*(scSphere*) s, 1)) {
+			if (p_box.Intersect(*s, 1)) {
 				result = 1;
 			}
 		}
@@ -473,7 +473,7 @@ int scShape::RayIntersect(const Vector& p_start, const Vector& p_dir, sUnk0x4d81
 	int i = 0;
 	if (m_unk0x10 > 0) {
 		do {
-			if (((scSphere*) &m_unk0x08[i])->RayIntersect(p_start, p_dir, *((sContact*) &p_out))) {
+			if (m_unk0x08[i].RayIntersect(p_start, p_dir, *((sContact*) &p_out))) {
 				hit = 1;
 			}
 			i++;
@@ -522,7 +522,7 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, sContact& p_out)
 	sweep *= len;
 
 	if (m_unk0x10 != 0) {
-		scSphere* s = (scSphere*) m_unk0x08;
+		scSphere* s = m_unk0x08;
 		scSphere* end = s + m_unk0x10;
 		for (; s != end; s++) {
 			if (s->RayIntersect(p_box.m_centre, sweep, p_out)) {
