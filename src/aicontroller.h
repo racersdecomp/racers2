@@ -38,13 +38,6 @@ struct sAINear {
 // The 4-byte control state of a car (built by 0x427470; m_flags bit 0: accelerate, bit 1: brake /
 // reverse, bit 2: set while the car is being reset, bit 3: cleared when m_unk0x2d8 runs out): aiinput.h.
 
-// Views of objects of other units that this class reads.
-// The race state at +0x64 of the object behind 0x554474 is the cCheckPointSupervisor.
-struct sAIRaceView {
-	char m_unk0x00[0x64];
-	cCheckPointSupervisor* m_checkPoints; // 0x64
-};
-
 // Pair passed as the data of the "PLAYER DEMANDS WEAPON" event.
 struct sAIEventData {
 	cObject* m_racer;
@@ -59,7 +52,7 @@ enum eAIData {
 	tAIDataCheckpoint = 5
 };
 
-// cAIController::m_state (the values 5 and 6 are only read, so they stay numbers). UNSURE-NAME
+// cAIController / cMechAIObject::m_state (the values 5 and 6 are only read, so they stay numbers). UNSURE-NAME
 enum eAIState {
 	tAIStateWaiting = 0,    // counting down to the start
 	tAIStateDriving = 1,    // following the track
