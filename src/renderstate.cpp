@@ -396,7 +396,7 @@ int sRenderPass::FUN_004e2160(cTextureBlends* p_tex)
 				break;
 			case 4:
 				{
-				alpha = FloatToInt(g_display.m_unk0x24538[3] * 255.0f);
+				alpha = FloatToInt(g_display.m_drawMaterial.Ambient.a * 255.0f);
 				state = rs->m_state;
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, AlphaColour(alpha));
 				}
@@ -411,7 +411,7 @@ int sRenderPass::FUN_004e2160(cTextureBlends* p_tex)
 			case 6:
 				g_display.SetRenderState(
 					(D3DRENDERSTATETYPE) rs->m_state,
-					AlphaColour(FloatToInt((1.0f - g_display.GetFade()) * g_display.m_unk0x24538[3] * 255.0f))
+					AlphaColour(FloatToInt((1.0f - g_display.GetFade()) * g_display.m_drawMaterial.Ambient.a * 255.0f))
 				);
 				break;
 			}

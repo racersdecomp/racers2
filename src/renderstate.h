@@ -12,7 +12,7 @@
 // D3DTEXTURESTAGESTATETYPE (1 COLOROP, 2 COLORARG1, 4 ALPHAOP, 18 MIPFILTER, 24
 // TEXTURETRANSFORMFLAGS ...) for type 1.
 // The m_type values 2 - 6 of a computed render state (sRenderPass::FUN_004e2160): 2 and 3 read cDisplay::FUN_004dff90 /
-// FUN_004dffa0, 4 = the alpha of cDisplay::m_unk0x24538 as the top byte, 5 = that alpha scaled by cDisplay::m_customAlpha,
+// FUN_004dffa0, 4 = the alpha of cDisplay::m_drawMaterial.Ambient as the top byte, 5 = that alpha scaled by cDisplay::m_customAlpha,
 // 6 = scaled by 1 - m_customAlpha. Names are ours.
 enum eRenderStateSource {
 	c_renderStateSource2 = 2,

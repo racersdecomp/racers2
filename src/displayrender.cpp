@@ -6,7 +6,6 @@
 #include "model.h"
 #include "overlayprops.h"
 #include "particle.h" // cParticle (RenderParticle / RenderParticleSetup)
-#include "spriteclip.h" // FUN_004fb880
 #include "window.h"
 #include "textureuv.h"
 
@@ -14,6 +13,10 @@
 #include <string.h>
 #include <windows.h>
 
+
+// A float read through its bit pattern, as the original does: ordered compares of non-negative values and
+// zero tests (the material Power, particle sizes). Inherent: the original compiles these to integer cmp / test.
+#define FLOAT_BITS(p_f) (*(int*) &(p_f))
 
 // Hand-written fill (same macro as in display.cpp): constant size, value replicated into bytes.
 #define FILL_MEMORY(p_dst, p_value, p_size, p_label)                                              \
@@ -125,7 +128,7 @@ IDirect3DSurface8* g_savedRenderTarget = 0;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67bd6c
-sViewportRecord* g_savedViewport = 0;
+D3DVIEWPORT8* g_savedViewport = 0;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67bd70
@@ -387,18 +390,18 @@ void cDisplay::FUN_004dcf30(cRenderGroup& p_group)
 	if (material->m_pCallback != 0) {
 		material->m_pCallback(material, 0);
 	}
-	material->FUN_004fb7f0(m_unk0x24528);
+	material->FUN_004fb7f0(&m_drawMaterial);
 	if (m_materialColourOverride == 1) {
-		m_unk0x24568 = 0;
-		*(sFloat4*) m_unk0x24538 = *(sFloat4*) m_unk0xc6278;
-		*(sFloat4*) m_unk0x24528 = *(sFloat4*) m_unk0xc6278;
-		*(sFloat4*) m_unk0x24558 = *(sFloat4*) m_unk0xc6278;
+		m_drawMaterial.Power = 0.0f;
+		m_drawMaterial.Ambient = m_overrideColour;
+		m_drawMaterial.Diffuse = m_overrideColour;
+		m_drawMaterial.Emissive = m_overrideColour;
 		SetRenderState((D3DRENDERSTATETYPE) 0x94, 0);
 		SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
 	}
-	m_device->SetMaterial((D3DMATERIAL8*) m_unk0x24528);
+	m_device->SetMaterial(&m_drawMaterial);
 	int value;
-	if (m_unk0x24568 == 0) {
+	if (FLOAT_BITS(m_drawMaterial.Power) == 0) {
 		value = 0;
 	}
 	else {
@@ -412,10 +415,10 @@ void cDisplay::FUN_004dcf30(cRenderGroup& p_group)
 void cDisplay::FUN_004dd0b0(int p_index)
 {
 	cMaterial* material = GetMaterial(p_index);
-	material->FUN_004fb7f0(m_unk0x24528);
-	m_device->SetMaterial((D3DMATERIAL8*) m_unk0x24528);
+	material->FUN_004fb7f0(&m_drawMaterial);
+	m_device->SetMaterial(&m_drawMaterial);
 	int value;
-	if (m_unk0x24568 == 0) {
+	if (FLOAT_BITS(m_drawMaterial.Power) == 0) {
 		value = 0;
 	}
 	else {
@@ -1174,7 +1177,7 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 	else {
 		// Scroll the texture coordinates of the stage of kind 3 along a slowly rotating direction,
 		// projected on the two per-vertex vectors in m_unk0x08.
-		float* vectors = (float*) p_call->m_pBumpData;
+		Vector* vectors = (Vector*) p_call->m_pBumpData; // per vertex: tangent, binormal (0x4de460 writes them)
 		cTextureBlends* tex = &p_call->m_layers;
 		cTextureBlend* stage = tex->FUN_004dede0(0);
 		int baseSet;
@@ -1224,12 +1227,12 @@ void cDisplay::FUN_004de990(cRenderGroup* p_call)
 		if (source->Open(0, p_call->FUN_inline_GetNumVertices(), 0, 0) == 1) {
 			source->SetVertex(0);
 			for (unsigned int v = 0; v < p_call->m_numVertices; v++) {
-				float* a = vectors;
-				vectors += 3;
-				float s = dir.Dot(*(Vector*) a);
-				float* b = vectors;
-				vectors += 3;
-				float t = dir.Dot(*(Vector*) b);
+				Vector* a = vectors;
+				vectors++;
+				float s = dir.Dot(*a);
+				Vector* b = vectors;
+				vectors++;
+				float t = dir.Dot(*b);
 				cTextureUV uv = *(cTextureUV*) source->GetTextureCoord(baseSet);
 				float du = s * scaleU;
 				uv.m_u = du + uv.m_u;
@@ -1359,10 +1362,10 @@ void cDisplay::SetStencilWriteOp(int p_which, unsigned int p_op, int p_ref)
 void cDisplay::SetMaterialColourOverride(sColour4 p_colour)
 {
 	m_materialColourOverride = 1;
-	m_unk0xc6278[0] = (int) p_colour.m_r * 0.003921569f; // 1 / 255 (0x5325a0)
-	m_unk0xc6278[1] = (int) p_colour.m_g * 0.003921569f; // 1 / 255 (0x5325a0)
-	m_unk0xc6278[2] = (int) p_colour.m_b * 0.003921569f; // 1 / 255 (0x5325a0)
-	m_unk0xc6278[3] = (int) p_colour.m_a * 0.003921569f; // 1 / 255 (0x5325a0)
+	m_overrideColour.r = (int) p_colour.m_r * 0.003921569f; // 1 / 255 (0x5325a0)
+	m_overrideColour.g = (int) p_colour.m_g * 0.003921569f; // 1 / 255 (0x5325a0)
+	m_overrideColour.b = (int) p_colour.m_b * 0.003921569f; // 1 / 255 (0x5325a0)
+	m_overrideColour.a = (int) p_colour.m_a * 0.003921569f; // 1 / 255 (0x5325a0)
 }
 
 // FUNCTION: LEGORACERS2 0x4df220
@@ -1394,7 +1397,7 @@ void cDisplay::RenderOverlay(sOverlayProps* p_sprite, cTextureBlends& p_blends)
 	sOverlayProps* sprite = p_sprite;
 	if (sprite->IsClipped()) {
 		clipped = *p_sprite;
-		if (FUN_004fb880((sSpriteQuad*) &clipped) == 0) {
+		if (ClipOverlay(clipped) == 0) {
 			return;
 		}
 		sprite = &clipped;
@@ -1507,9 +1510,7 @@ void cDisplay::FUN_004df760()
 	}
 }
 
-// Float compared through its bit pattern (valid for non-negative values), as the original does.
-#define FLOAT_BITS(p_f) (*(int*) &(p_f))
-// The same through a by-value copy: the original stores each edge sum twice (the edge and a shared
+// FLOAT_BITS through a by-value copy: the original stores each edge sum twice (the edge and a shared
 // temporary that is compared), i.e. an inline function's parameter.
 static inline int FloatBits(float p_f)
 {
@@ -1666,6 +1667,8 @@ void cDisplay::RenderParticle(cParticle& p_particle)
 	}
 	float rhw = 1.0f / screen.m_z;
 	DWORD colour = *(const DWORD*) &p_particle.m_colour; // the cBGRA is the D3DCOLOR
+	// Integer copies in the original; the float forms (chained, split, copy from the stored corner) all go
+	// through fld / fst / fstp (op159: 93.08 / 90.08 / 93.08).
 	FLOAT_BITS(v[0].m_u) = FLOAT_BITS(v[2].m_u) = FLOAT_BITS(p_particle.m_texture.m_uv[0].m_x);
 	FLOAT_BITS(v[0].m_v) = FLOAT_BITS(v[1].m_v) = FLOAT_BITS(p_particle.m_texture.m_uv[0].m_y);
 	FLOAT_BITS(v[1].m_u) = FLOAT_BITS(v[3].m_u) = FLOAT_BITS(p_particle.m_texture.m_uv[1].m_x);
@@ -1744,8 +1747,8 @@ void cDisplay::SetRenderTarget(cTexture* p_texture)
 	cTexture* texture = p_texture;
 	if (texture == 0) {
 		m_device->SetRenderTarget(g_savedRenderTarget, depth);
-		m_device->SetViewport((D3DVIEWPORT8*) g_savedViewport);
-		FUN_004ae480((int*) g_savedViewport);
+		m_device->SetViewport(g_savedViewport);
+		FUN_004ae480(g_savedViewport);
 		g_savedRenderTarget = 0;
 		g_savedViewport = 0;
 	}
@@ -1754,11 +1757,11 @@ void cDisplay::SetRenderTarget(cTexture* p_texture)
 			m_device->GetRenderTarget(&g_savedRenderTarget);
 		}
 		if (g_savedViewport == 0) {
-			g_savedViewport = (sViewportRecord*) &m_viewports[m_unk0x24524].m_viewport;
+			g_savedViewport = &m_viewports[m_unk0x24524].m_viewport;
 		}
-		// The surface goes into the (now dead) parameter slot.
-		((IDirect3DTexture8*) texture->m_d3dTextures[1])->GetSurfaceLevel(0, (IDirect3DSurface8**) &p_texture);
-		m_device->SetRenderTarget((IDirect3DSurface8*) p_texture, depth);
+		IDirect3DSurface8* surface;
+		((IDirect3DTexture8*) texture->m_d3dTextures[1])->GetSurfaceLevel(0, &surface);
+		m_device->SetRenderTarget(surface, depth);
 		D3DVIEWPORT8 viewport;
 		viewport.Width = texture->m_width;
 		viewport.Height = texture->m_height;
@@ -1767,7 +1770,7 @@ void cDisplay::SetRenderTarget(cTexture* p_texture)
 		viewport.MinZ = 0.0f;
 		viewport.MaxZ = 1.0f;
 		m_device->SetViewport(&viewport);
-		FUN_004ae480((int*) &viewport);
+		FUN_004ae480(&viewport);
 	}
 }
 
@@ -1775,12 +1778,12 @@ void cDisplay::SetRenderTarget(cTexture* p_texture)
 void cDisplay::FUN_004dfec0(float* p_colour)
 {
 	memcpy(&m_unk0x24578, p_colour, 0x10);
-	unsigned char* bgra = (unsigned char*) &m_unk0x24598;
+	unsigned char* bgra = (unsigned char*) &m_ambientColour;
 	bgra[2] = (unsigned char) FloatToInt(p_colour[0] * 255.0f);
 	bgra[1] = (unsigned char) FloatToInt(p_colour[1] * 255.0f);
 	bgra[0] = (unsigned char) FloatToInt(p_colour[2] * 255.0f);
 	bgra[3] = (unsigned char) FloatToInt(p_colour[3] * 255.0f);
-	SetRenderState((D3DRENDERSTATETYPE) 0x8b, m_unk0x24598);
+	SetRenderState((D3DRENDERSTATETYPE) 0x8b, m_ambientColour);
 }
 
 // FUNCTION: LEGORACERS2 0x4dff90
@@ -1877,21 +1880,21 @@ void cDisplay::RenderTriangleList(const void* p_vertices, int p_count)
 	}
 	FUN_004e1e60(-1);
 	cMaterial* material = GetMaterial(0);
-	material->FUN_004fb7f0(m_unk0x24528);
-	sFloat4 zero;
-	zero.m_v[0] = 0.0f;
-	zero.m_v[1] = 0.0f;
-	zero.m_v[2] = 0.0f;
-	zero.m_v[3] = 0.0f;
-	*(sFloat4*) m_unk0x24538 = zero;
-	sFloat4 one;
-	one.m_v[0] = 1.0f;
-	one.m_v[1] = 1.0f;
-	one.m_v[2] = 1.0f;
-	one.m_v[3] = 1.0f;
-	*(sFloat4*) m_unk0x24528 = one;
-	*(sFloat4*) m_unk0x24558 = zero;
-	m_device->SetMaterial((D3DMATERIAL8*) m_unk0x24528);
+	material->FUN_004fb7f0(&m_drawMaterial);
+	D3DCOLORVALUE zero;
+	zero.r = 0.0f;
+	zero.g = 0.0f;
+	zero.b = 0.0f;
+	zero.a = 0.0f;
+	m_drawMaterial.Ambient = zero;
+	D3DCOLORVALUE one;
+	one.r = 1.0f;
+	one.g = 1.0f;
+	one.b = 1.0f;
+	one.a = 1.0f;
+	m_drawMaterial.Diffuse = one;
+	m_drawMaterial.Emissive = zero;
+	m_device->SetMaterial(&m_drawMaterial);
 	SetRenderState((D3DRENDERSTATETYPE) 0x1d, 0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
 	SetTransparency(tNotTransparent);

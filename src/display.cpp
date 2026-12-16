@@ -1284,7 +1284,7 @@ void cDisplay::ResetStates()
 		SetRenderState(D3DRS_NORMALIZENORMALS, FALSE);
 		SetRenderState(D3DRS_VERTEXBLEND, D3DVBF_DISABLE);
 		SetRenderState(D3DRS_CLIPPLANEENABLE, 0);
-		SetRenderState(D3DRS_AMBIENT, m_unk0x24598);
+		SetRenderState(D3DRS_AMBIENT, m_ambientColour);
 
 		if (m_presentParams.MultiSampleType != D3DMULTISAMPLE_NONE) {
 			SetRenderState(D3DRS_MULTISAMPLEANTIALIAS, TRUE);
@@ -1371,18 +1371,18 @@ void cDisplay::SetCurrentViewport(int p_index)
 
 	g_createDeviceResult = m_device->SetViewport(&slot->m_viewport);
 	m_unk0x24524 = p_index;
-	FUN_004ae480((int*) &slot->m_viewport);
+	FUN_004ae480(&slot->m_viewport);
 }
 
-// Caches the viewport rectangle (x, y, x + width, y + height, width, height, half sizes) and
+// Caches the viewport rectangle (signed: fild; x, y, x + width, y + height, width, height, half sizes) and
 // rebuilds the matrix at m_transforms.m_matrices[4], which maps clip space to the viewport.
 // FUNCTION: LEGORACERS2 0x4ae480
-void cDisplay::FUN_004ae480(int* p_viewport)
+void cDisplay::FUN_004ae480(const D3DVIEWPORT8* p_viewport)
 {
-	m_view.m_pos.m_x = (float) p_viewport[0];
-	m_view.m_pos.m_y = (float) p_viewport[1];
-	m_view.m_size.m_x = (float) p_viewport[2];
-	m_view.m_size.m_y = (float) p_viewport[3];
+	m_view.m_pos.m_x = (float) (int) p_viewport->X;
+	m_view.m_pos.m_y = (float) (int) p_viewport->Y;
+	m_view.m_size.m_x = (float) (int) p_viewport->Width;
+	m_view.m_size.m_y = (float) (int) p_viewport->Height;
 	m_view.m_halfSize = m_view.m_size;
 	m_view.m_halfSize *= 0.5f;
 	m_view.m_max.m_x = m_view.m_size.m_x + m_view.m_pos.m_x;

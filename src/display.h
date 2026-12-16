@@ -11,7 +11,6 @@
 #include "vec2.h" // the cached viewport rectangle
 struct Matrix;
 struct sOverlayProps;
-struct sSpriteQuad;
 struct cBitmap;     // image.h
 struct cTGABitmap;
 struct cRenderGroup;
@@ -271,11 +270,6 @@ struct sFloat4 {
 	float m_v[4];
 };
 
-// SIZE 0x1c
-struct sViewportRecord {
-	char m_unk0x00[0x1c];
-};
-
 // One of the display's 16 viewport slots, 0x1c bytes.
 struct sViewportSlot {
 	sViewportSlot() : m_used(0) {}
@@ -522,7 +516,7 @@ struct sMaterial;
 class cDisplay : public cRenderer {
 public:
 	cDisplay();           // 0x4ab9e0
-	float GetAmbientAlpha() { return m_unk0x24538[3]; } // material ambient alpha (used by renderstate.cpp)
+	float GetAmbientAlpha() { return m_drawMaterial.Ambient.a; } // material ambient alpha (used by renderstate.cpp)
 	float GetFade() { return m_customAlpha; }                // (used by renderstate.cpp)
 	// No destructor of its own: the compiler's teardown of g_display (0x4ab470, registered with atexit
 	// by 0x4ab460) runs the member arrays' destructors (d3dbuffer.h, defined in display.cpp).
@@ -671,7 +665,7 @@ public:
 	float FUN_004bf860();
 	int FUN_004d9160(cTexture* p_texture);
 	void FUN_004db9c0();
-	void FUN_004ae480(int* p_viewport);
+	void FUN_004ae480(const D3DVIEWPORT8* p_viewport);
 	void FUN_004dcf30(cRenderGroup& p_group); // sets up the group's material
 	void FUN_004dfb60(cTextureBlend* p_ref, int p_stage);
 	void FUN_004de990(cRenderGroup* p_call);
@@ -681,7 +675,7 @@ public:
 	void SetDrawFlags(sRenderEffects p_flags); // displayrender.cpp, expanded in VTable0x4c
 	void SetGeometry(cD3DVertexBuffer* p_source, cPrimitiveBuffer* p_indices); // displayrender.cpp, both draw virtuals
 	HRESULT DrawGroup(cRenderGroup* p_call, cPrimitiveBuffer* p_indices);      // displayrender.cpp, VTable0x4c (2 sites)
-	int FUN_004fb880(sSpriteQuad* p_quad); // 0x4fb880 (spriteclip.cpp): clips a quad; this is unused (RenderOverlay passes ecx)
+	int ClipOverlay(sOverlayProps& p_props); // 0x4fb880 (spriteclip.cpp; PS2 cPS2Renderer::ClipOverlay(sOverlayProps&)); this unused
 	// Sets the vertex stream (0 = none) and the vertex shader, skipping what is already set. A header inline (op64):
 	// terrainrender.cpp's RenderTerrain expands it; 0x4e0d40 is the out-of-line copy displayrender.cpp keeps.
 	// FUNCTION: LEGORACERS2 0x4e0d40
@@ -758,17 +752,14 @@ public:
 	sViewportSlot m_viewports[16];               // 0x24360 saved viewports
 	int m_unk0x24520;                             // 0x24520
 	int m_unk0x24524;                             // 0x24524 index into m_unk0x24364
-	float m_unk0x24528[4];                        // 0x24528 D3DMATERIAL8 Diffuse
-	float m_unk0x24538[4];                        // 0x24538 Ambient PS2? AmbientAlpha
-	float m_unk0x24548[4];                        // 0x24548 Specular
-	float m_unk0x24558[4];                        // 0x24558 Emissive
-	int m_unk0x24568;                             // 0x24568 Power
+	D3DMATERIAL8 m_drawMaterial;                  // 0x24528 the material being drawn, as SetMaterial gets it (cMaterial::
+	                                              //   FUN_004fb7f0 fills it; Power is tested as bits). UNSURE-NAME
 	DWORD m_vbUsage;                              // 0x2456c 0 or D3DUSAGE_WRITEONLY
 	int m_stencilBufferPresent;                             // 0x24570
 	int m_unk0x24574;                             // 0x24574
 	sFloat4 m_unk0x24578;                         // 0x24578
 	char m_unk0x24588[0x24598 - 0x24588];         // 0x24588
-	int m_unk0x24598;                             // 0x24598
+	D3DCOLOR m_ambientColour;                     // 0x24598 D3DRS_AMBIENT (FUN_004dfec0 packs it from floats). UNSURE-NAME
 	int m_unk0x2459c;                             // 0x2459c
 	D3DMATERIAL8 m_material;                       // 0x245a0 (Diffuse 0x245a0, Ambient 0x245b0 = the clear colour, ... Power 0x245e0)
 	int m_unk0x245e4;                             // 0x245e4
@@ -782,7 +773,7 @@ public:
 	int m_fillMode;                               // 0xc626c D3DFILL_SOLID, D3DFILL_WIREFRAME with "/wireframe"
 	int m_unk0xc6270;                             // 0xc6270
 	int m_materialColourOverride;                             // 0xc6274
-	float m_unk0xc6278[4];                        // 0xc6278
+	D3DCOLORVALUE m_overrideColour;               // 0xc6278 SetMaterialColourOverride's colour (0..1). UNSURE-NAME
 	int m_transparencyOverride;                             // 0xc6288
 	eTransparencyType m_unk0xc628c;                             // 0xc628c
 	sLightSlot m_lights[32];                      // 0xc6290
@@ -868,7 +859,7 @@ unsigned int FUN_004ae9d0(unsigned int p_max);
 
 extern const int g_unk0x536bac[6];
 extern IDirect3DSurface8* g_savedRenderTarget;
-extern sViewportRecord* g_savedViewport;
+extern D3DVIEWPORT8* g_savedViewport;
 extern HRESULT g_createDeviceResult;
 extern HRESULT g_createCubeTextureResult;
 extern sDisplayOptions* gpDisplayChars;

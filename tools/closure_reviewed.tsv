@@ -161,3 +161,8 @@ oggutil.cpp	inherent	\(unsigned short\*\) pdw\)\[[01]\]	WAV chunk header words r
 gamemgr.cpp	raw	\(DWORD\*\) &p_set	INHERENT: RegQueryValueExA DWORD out parameter on the reused argument slot (SDK signature)	son190
 pickupmanager.cpp	raw	cGeneralMobile& mobile = \*\(cGeneralMobile\*\) p_object	INHERENT: RenderDirectly(void*) callback parameter downcast to the object it is given	son190
 carai.cpp	enum	m_tick (==|!=) (9|17|25)	m_tick is the 0..24 frame counter that spreads the AI work over 25 updates; 1/9/17/25 are schedule slots, not states	op158
+displayrender.cpp	inherent	FLOAT_BITS\(	float read as its bit pattern: the original compiles these to integer cmp / test / mov (Power zero test 0x4dcf30/0x4dd0b0, particle size compares, particle UV integer copies; float forms measured 90-96)	op159
+displayrender.cpp	inherent	return \*\(int\*\) &p_f;	FloatBits(): the by-value FLOAT_BITS (same integer compare idiom)	op159
+displayrender.cpp	inherent	\*\(int\*\) &sprite->m_angle != 0	angle zero test as integer cmp in the original (listing 0x4df3db)	op159
+displayrender.cpp	inherent	\*\(unsigned short\*\) &(effects|flags)	sRenderEffects is bitfields only (PS2 DWARF: no whole-word member); the original reads the word (& 0xfeff, cached in m_unk0xc7a28)	op159
+displayrender.cpp	inherent	\(unsigned char\*\) &m_ambientColour	colour byte pack into the D3DCOLOR (D3DRS_AMBIENT)	op159
