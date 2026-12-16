@@ -25,3 +25,5 @@ legocar.cpp	enum	m_unk0x1d0->m_type != 0xd	wheel model type 13 (no skid sound); 
 legocar.cpp	desc	done	sInitLegoCar : sCarDesc (D5); sCarDesc -> sInitCar belongs to car.cpp	op137
 splineskeleton.cpp	enum	^\s*case [23]:	ConvertInitDataToNewFormat switch on the init-data command (2/3 = old description layouts), not a state	son129
 splineskeleton.cpp	desc	done	sSplineSkeletonDesc : sInitCObject (PS2 sInitSplineSkeleton); params now float members	son129
+aisupervisor.cpp	raw	\* 0x80;|m_unk0x1c0 - 1;|m_unk0x04 - 1|m_unk0x0c [+-] 1|m_unk0x08 \+ 1|m_unk0x1ac - [02]\.	counter / index / float arithmetic on members, not an offset	op138
+aisupervisor.cpp	desc	open	cLegoRacer ctor takes sObjectDesc* + (sInitLegoRacer*) casts; PS2 cLegoRacer(sInitLegoRacer*): D-lane change over aisupervisor/mech/bergai/unk447190 ctors + CreateARacer	op138

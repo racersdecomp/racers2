@@ -696,3 +696,5 @@
 0x428650	cSecondaryManager::SetRaceData	98.22	98.22	w/son112 2026-12-15	OPEN (no pad fixes it): gameflow class A 98.22 at D 0-15,42-63; 99.24 needs D 16-41 = more gameflow-closure declarations (own unit, not a pad)	g10solve --system
 0x4c3540	cFont::Load	100*	100*	w/son112 2026-12-15	OPEN-OK: font.cpp class B 99.86 -> cmp 100* at D 0-11,61-63; never 100 at any D (own unit)	g10solve --system
 0x46c360	cWorldRain::Update	93.12	97.00	w/op133	REPAIRED: plain drop move (drop->m_x += m_vel.m_x), ilsolve vz local removed; same VN-temp parity as BodyOf	equiv EQUIVALENT; workers/op133.md
+0x4484b0	cLegoRacer::cLegoRacer	100	95.08%	w/op138	OPEN: inline budget (3 Vector members' empty ctor sites at 0x168..0x188 refuse sRawInput::ClearData); 2 Vectors + float[3] restores 100 = the original has one fewer ctor site there (which member is not ctor-bearing: unknown)	fscore v5 'two' 100.00; workers/op138.md
+0x4360d0	cOverlayTextureManager::LoadMenuBoxTextures	100	94.01%	w/op138	OPEN: G10 gamemanager.h +1 enumerator (batch re-solve)	g10solve --plan
