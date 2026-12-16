@@ -1284,14 +1284,14 @@ void sMapGrid::CreateMipEdgeData(sMapGrid* p_next)
 }
 
 // FUNCTION: LEGORACERS2 0x4cb340
-void sMapGrid::SetMipEdges(signed char* p_flags)
+void sMapGrid::SetMipEdges(sTerrainEdgeFlags* p_flags)
 {
 	if (*(const int*) p_flags != *(const int*) &m_flags) {
 		int i;
 		unsigned short* src;
 		char flag;
 
-		flag = p_flags[0];
+		flag = p_flags->m_unk0x00;
 		if (flag != m_flags.m_unk0x00) {
 			int offset = m_unk0x0c;
 			if (flag != 0) {
@@ -1304,7 +1304,7 @@ void sMapGrid::SetMipEdges(signed char* p_flags)
 			}
 		}
 
-		flag = p_flags[2];
+		flag = p_flags->m_unk0x02;
 		if (flag != m_flags.m_unk0x02) {
 			int offset = m_unk0x10;
 			if (flag != 0) {
@@ -1317,7 +1317,7 @@ void sMapGrid::SetMipEdges(signed char* p_flags)
 			}
 		}
 
-		flag = p_flags[1];
+		flag = p_flags->m_unk0x01;
 		if (flag != m_flags.m_unk0x01) {
 			int offset = m_unk0x0e;
 			if (flag != 0) {
@@ -1330,7 +1330,7 @@ void sMapGrid::SetMipEdges(signed char* p_flags)
 			}
 		}
 
-		flag = p_flags[3];
+		flag = p_flags->m_unk0x03;
 		if (flag != m_flags.m_unk0x03) {
 			int offset = m_unk0x12;
 			if (flag != 0) {
@@ -1423,7 +1423,7 @@ sTerrainPoint* cTerrain2::GetHeightmapPoint(int p_x, int p_y) const
 	sMapGrid* mip = &tile->m_mip[0];
 	int dx = p_x - tile->m_originX;
 	int dy = p_y - tile->m_originY;
-	mip->SetMipEdges((signed char*) &g_terrainNoEdges);
+	mip->SetMipEdges(&g_terrainNoEdges);
 	return &mip->m_data[mip->m_width * dy + dx];
 }
 

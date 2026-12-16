@@ -113,7 +113,7 @@ sD3DVertexBuffer* cDisplay::FUN_004e9640(int p_flags, int p_count, int p_texCoun
 	sD3DVertexBuffer* entry = m_vertexBuffers;
 
 	for (int i = 0; i < 0x80; i++, entry++) {
-		if ((~*(unsigned int*) &entry->m_flags & 1) == 1) {
+		if ((~entry->m_flagsRaw & 1) == 1) {
 			break;
 		}
 	}
@@ -154,7 +154,7 @@ int cD3DVertexBuffer::Open(int p_first, int p_count, int p_mode, int p_discard)
 	m_count = p_count;
 	m_flags.m_locked = (p_mode == 1) ? 2 : 1;
 
-	if ((*(unsigned int*) &m_flags & 2) == 2) {
+	if ((m_flagsRaw & 2) == 2) {
 		m_savedData = m_data;
 		m_savedStride = GetVertexSize();
 		char* data = (char*) m_entry->FUN_004ea220(m_entryFirst + p_first, p_count, p_mode, p_discard);
@@ -169,7 +169,7 @@ int cD3DVertexBuffer::Open(int p_first, int p_count, int p_mode, int p_discard)
 // FUNCTION: LEGORACERS2 0x4e9810
 void cD3DVertexBuffer::Close(int p_flag)
 {
-	unsigned int& flags = *(unsigned int*) &m_flags; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	unsigned int& flags = m_flagsRaw; // UNSURE-REF: reference local reproduces original order; author intent unverified
 
 	if (flags & 0x30) {
 		if ((flags & 2) == 2) {
@@ -348,7 +348,7 @@ void cDisplay::FinaliseRenderGroup(cRenderGroup& p_group)
 	}
 
 	if (p_group.m_pVertexBuffer->GetFlags() & 4) {
-		((sRenderEffects&) p_group.m_flags).m_vertexColour = 1;
+		p_group.m_flags.m_effects.m_vertexColour = 1;
 	}
 
 	CreateRenderSetup(p_group);
@@ -399,7 +399,7 @@ cPrimitiveBuffer* cDisplay::CreatePrimitiveBuffer(ePrimitiveType p_type, int p_c
 	i = 0;
 	slot = m_indexBuffers;
 	for (; i < 0x1388; i++, slot++) {
-		if ((~*(unsigned int*) &slot->m_flags & 1) == 1) {
+		if ((~slot->m_flagsRaw & 1) == 1) {
 			cD3DPrimitiveBuffer* buffer = slot;
 			slot->SetIndexData(p_type, p_count, (unsigned short*) allocation);
 			buffer->m_buffer = 0;
