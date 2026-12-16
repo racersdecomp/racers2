@@ -97,7 +97,7 @@ public:
 // SIZE 0x18
 struct sFxTrailVertex {
 	Vector m_pos;          // 0x00
-	unsigned int m_colour; // 0x0c
+	cBGRA m_colour;        // 0x0c
 	float m_u;            // 0x10
 	float m_v;            // 0x14
 };
@@ -153,7 +153,7 @@ public:
 	int m_unk0xaac;                       // 0xaac
 	int m_unk0xab0;                       // 0xab0
 	int m_unk0xab4;                       // 0xab4
-	int m_unk0xab8;                       // 0xab8
+	int* m_unk0xab8;                      // 0xab8 texture handle table (Initiate's p_g)
 	unsigned int m_unk0xabc;              // 0xabc colour
 	unsigned int m_unk0xac0;              // 0xac0 colour
 	Vector* m_unk0xac4;                    // 0xac4 position to follow
@@ -212,7 +212,7 @@ public:
 	Vector* FUN_inline_GetPos() { return GetPos(); } // the cMobilePhysics base (+0x58) answers slot 5
 
 	int m_unk0x180;        // 0x180
-	int m_unk0x184;        // 0x184
+	float m_unk0x184;      // 0x184 fade amount, 0..1 (read as a float everywhere in fxclients.cpp)
 };
 
 // An effect attached to a game object (vtable 0x532eb0): 110 pool nodes.
