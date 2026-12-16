@@ -562,7 +562,8 @@ void cStoryManager::ResetStoryData()
 // FUNCTION: LEGORACERS2 0x411690
 void cStoryManager::StartLoadedAdventure()
 {
-	*(sSaveData*) this = m_backup;
+	sSaveData* save = this;
+	*save = m_backup;
 	for (int i = 0; i < m_numPlayers; i++) {
 		gpGameData->SetPlayerName(m_names[i], i);
 	}
@@ -587,7 +588,8 @@ int cStoryManager::SetLoadedStoryData(sSaveData* p_data)
 // FUNCTION: LEGORACERS2 0x411740
 void cStoryManager::SaveStoryData()
 {
-	m_backup = *(sSaveData*) this;
+	sSaveData* save = this;
+	m_backup = *save;
 }
 
 // FUNCTION: LEGORACERS2 0x411760

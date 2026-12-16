@@ -180,3 +180,8 @@ minifig.cpp	raw	cUnk0x5430f8\*\) &gLegoCollisionEffects	INHERENT for now: the or
 minifig.cpp	raw	\*\(float\*\) p_value	INHERENT: untyped void* message payload (cObject::ProcessMessage)	son195
 minifig.cpp	raw	sMiniFigColour\(const sMiniFigColour& p_other\)	INHERENT: 4-byte colour copied as one dword (match-only copy ctor, colour pack)	son195
 d3dbuffer.cpp	inherent	\*\(cTextureUV\*\) \(p_source\.m_cursor	source-buffer texture set i read through the vertex byte stride (cursor + i*8 + texCoordOffset), the form the original computes; was a (float*) view of the same address before the cTextureUV interface	op160
+generalstatic.cpp	inherent	\*\(sFileName\*\)	sInitGeneralStatic::m_model is unconstructed char[0x80] storage: 0x404260 copies it with rep movsd and sFileName() is out of line, so a real sFileName member would add a constructor call the original does not have (same as gameflow sInitLegoUniqueBlocks)	sav17
+generalmobile.cpp	inherent	\*\(unsigned int\*\) this = p_word	bit-field flags word packed in one store (sDescMobileFlags: the bitfields are the real layout; op143 documents the read-modify-write forms at the bit sites)	sav17
+window.cpp	inherent	\(HBRUSH\) \(\(unsigned int\) p_background	opaque Win32 HBRUSH handle arithmetic (stock-brush index + 1): no member or type exists for a handle value	sav17
+watersheet.cpp	inherent	\*\(Vector\*\) vertex	byte stride walk of the locked vertex buffer (GetVector / GetNormalOffset / GetTextureCoordsOffset are runtime offsets): the vertex format is runtime data	sav17
+vizshapes.cpp	inherent	\*\(Vector\*\) data	vertex stride walk of an untyped vertex buffer (m_data stepped by m_stride), position read as Vector	sav17

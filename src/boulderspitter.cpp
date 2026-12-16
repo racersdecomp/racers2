@@ -6,16 +6,6 @@
 
 #include <math.h>
 
-// Parameters in the description (overlaying sPlacementDesc::m_rot onwards).
-struct sBoulderSpitterParams {
-	float m_unk0x00;  // 0x98 (unused)
-	Vector m_center;   // 0x9c
-	float m_radius;   // 0xa8
-	float m_unk0x14;    // 0xac
-	float m_unk0x18;    // 0xb0
-	float m_rate;     // 0xb4 (sObjectDesc::m_unk0x5c)
-};
-
 // Static initialisers: 0x46f720/0x46f730 (2 pi, from maths.h), 0x46fa50/0x46fa60 (the factory).
 
 // Out-of-unit callees.
@@ -42,7 +32,7 @@ void cBoulderSpitter::InitialiseObject()
 		m_model = cModel::Read("game data\\common\\effects\\explosions\\models\\rock2.md2", 1, 0, 0);
 		cRenderer* renderer = gpRenderer;
 		if (renderer->m_detailLevel < 5) {
-			sBoulderSpitterParams* params = (sBoulderSpitterParams*) &m_desc2.m_placement.m_rot;
+			sBoulderSpitterParams* params = &m_desc2.m_params;
 			params->m_rate = (5.0f / (float) renderer->m_detailLevel) * params->m_rate;
 		}
 	}
@@ -55,7 +45,7 @@ void cBoulderSpitter::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x46f840
 int cBoulderSpitter::UpdateObject(float p_time)
 {
-	sBoulderSpitterParams* params = (sBoulderSpitterParams*) &m_desc2.m_placement.m_rot;
+	sBoulderSpitterParams* params = &m_desc2.m_params;
 
 	m_timer = cAtomPhysics::PhysicsDeltaMS + m_timer;
 	if (m_interval <= m_timer) {
