@@ -11,7 +11,6 @@
 
 void InitCollisionSystem(); // create the singletons
 
-cUnk0x4fa8f0* FUN_004b97f0(cUnk0x4fa8f0* p_buffer);
 // PS2 cCollisionSystem (scInterface.cpp): the static wrappers around pCollisionSystem.
 class cCollisionSystem {
 public:
@@ -20,10 +19,10 @@ public:
 	static void EnableCollisions(cCollisionObject* p_a);
 	static void Delete(cCollisionObject*& p_a);
 	static void GenerateBoundingBox(cCollisionShell*& p_shell, cCollisionObject** p_a, int p_b, const Vector* p_c, const Vector* p_d);
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void FixUpPointers(cCollisionShell*); // PS2-DECL: cCollisionSystem::FixUpPointers(cCollisionShell*)
-	void FreeMemory(cCollisionShell*&); // PS2-DECL: cCollisionSystem::FreeMemory(cCollisionShell*&)
-	void AddTerrain(cTerrain2*); // PS2-DECL: cCollisionSystem::AddTerrain(cTerrain2*)
+	static cCollisionShell* FixUpPointers(cCollisionShell* p_shell);
+	static int FreeMemory(cCollisionShell*& p_shell);
+	static cCollisionShell* AddTerrain(cTerrain2* p_terrain);
+public: // PS2-DECL block: dead-stripped in PS2 (listed in the map, no body); void return is a placeholder, UNSURE-SIG
 	void IsUpToDate(cCollisionShell*); // PS2-DECL: cCollisionSystem::IsUpToDate(cCollisionShell*)
 	void NewZone(float, cAtomPhysics*); // PS2-DECL: cCollisionSystem::NewZone(float,cAtomPhysics*)
 	void DeleteZone(cCollisionObject*&); // PS2-DECL: cCollisionSystem::DeleteZone(cCollisionObject*&)
@@ -33,8 +32,6 @@ public: // PS2-DECL block: PS2 method names; return types unknown (void placehol
 	void Visualise(cCollisionObject*); // PS2-DECL: cCollisionSystem::Visualise(cCollisionObject*)
 };
 
-int FUN_004b9890(cUnk0x4fa8f0** p_buffer);
-cUnk0x4fa8f0* FUN_004b98b0(cTerrain2* p_terrain); // PS2 cCollisionSystem::AddTerrain(cTerrain2*)
 // ChangeShell: ciCollisionSystem::ChangeShell (collision.h)
 
 #endif // UNK679E34_H

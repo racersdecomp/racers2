@@ -22,7 +22,7 @@ scChilds::~scChilds()
 {
 	if (m_unk0x0c) {
 		for (int i = 0; i < m_unk0x10; i++) {
-			FUN_004b9890(&m_unk0x0c[i]);
+			cCollisionSystem::FreeMemory(m_unk0x0c[i]);
 		}
 		delete m_unk0x0c;
 	}

@@ -1790,7 +1790,7 @@ void cCarShellManager::InitialiseObject(cLegoCar* p_car)
 void cCarShellManager::DeleteBricks()
 {
 	ShutDownObject();
-	FUN_004b9890(&m_unk0x14);
+	cCollisionSystem::FreeMemory(m_unk0x14);
 	FatalIfShutdown();
 	cCollisionSystem::Delete(m_unk0x10);
 	pCollisionSystem->ChangeShell(m_unk0x08, m_unk0x0c);

@@ -95,3 +95,4 @@ stealth.cpp	raw	m_unk0x198 \+ 1	keyframe-table index arithmetic on a member valu
 stealth.cpp	enum	n == 6	keyframe index into g_unk0x533d60 (8 keys), not a state (card item 3)	son152
 stealth.cpp	desc	n/a	no desc struct in file; the ctor takes sGeneralMobileDesc (PS2 sInitLegoWeapon), note only	son152
 gamemgr.cpp	desc	done	cGameManager(sInitGameManager*) as PS2; sub-manager desc casts belong to those classes (note only)	son151
+unk679e34.cpp	desc	n/a	free/static wrappers and contact code, no desc struct in file	son153
