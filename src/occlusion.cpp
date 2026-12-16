@@ -178,8 +178,8 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 	if (smaller >= 2) {
 		int tiles = p_terrain.m_tilesX / m_width;
 		m_tilesPerCell = tiles;
-		m_cellSizeX = (float) ((p_terrain.m_tileW - 1) * tiles) * p_terrain.m_scaleX;
-		m_cellSizeZ = (float) ((p_terrain.m_tileH - 1) * tiles) * p_terrain.m_scaleZ;
+		m_cellSizeX = (float) ((p_terrain.m_tileW - 1) * tiles) * p_terrain.m_scale.m_x;
+		m_cellSizeZ = (float) ((p_terrain.m_tileH - 1) * tiles) * p_terrain.m_scale.m_z;
 		m_invSizeX = 1.0f / m_cellSizeX;
 		m_invSizeZ = 1.0f / m_cellSizeZ;
 
@@ -1303,8 +1303,8 @@ int cTerrain2::RayOccluded(const Vector& p_start, const Vector& p_end, float& p_
 		return 0;
 	}
 	cTerrain2* terrain = this;
-	float scaleX = 1.0f / terrain->m_scaleX;
-	float scaleZ = 1.0f / terrain->m_scaleZ;
+	float scaleX = 1.0f / terrain->m_scale.m_x;
+	float scaleZ = 1.0f / terrain->m_scale.m_z;
 	float az = p_start.m_z;
 	float ax = p_start.m_x;
 	Rasterise(ax * scaleX + TERRAIN_FLOAT(this, 0x164), az * scaleZ + TERRAIN_FLOAT(this, 0x168),

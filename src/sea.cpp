@@ -441,7 +441,7 @@ void cSea::CreateRequiredGrids()
 			cAtomPhysics& body = *m_unk0x248; // the cAtomPhysics base, without the null test of a pointer conversion
 			float seaTop = top + body.GetPos()->m_y;
 			sTerrainTile* tile;
-			m_unk0x228 = m_unk0x248->m_scaleY;
+			m_unk0x228 = m_unk0x248->m_scale.m_y;
 
 			// The tiles (in steps of two) that have a corner below the top of the waves.
 			int i;

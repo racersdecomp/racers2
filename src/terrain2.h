@@ -143,7 +143,7 @@ struct sTerrainDesc {
 	char m_head[0x5c];            // 0x00 sObjectDesc head
 	sFileName m_dir;              // 0x5c
 	char m_unk0xdc[4];            // 0xdc
-	float m_scale[3];             // 0xe0
+	Vector m_scale;               // 0xe0
 	int m_tilesX;                 // 0xec
 	int m_tilesY;                 // 0xf0
 	int m_unk0xf4[4];             // 0xf4
@@ -209,15 +209,9 @@ public:
 
 	sFileName m_dir;                  // 0xb4
 	int m_unk0x134;                   // 0x134 number of texture layers
-	float m_scaleX;                   // 0x138
-	float m_scaleY;                   // 0x13c
-	float m_scaleZ;                   // 0x140
-	float m_unk0x144;                 // 0x144 1 / m_scaleX
-	float m_unk0x148;                 // 0x148 1 / m_scaleY (before the height scale)
-	float m_unk0x14c;                 // 0x14c 1 / m_scaleZ
-	float m_unk0x150;                 // 0x150 the scale before the height scale
-	float m_unk0x154;                 // 0x154
-	float m_unk0x158;                 // 0x158
+	Vector m_scale;                   // 0x138 grid cell size (x, height unit, z)
+	Vector m_invScale;                // 0x144 1 / m_scale per axis. UNSURE-NAME
+	Vector m_baseScale;               // 0x150 m_scale before the height scale. UNSURE-NAME
 	int m_width;                      // 0x15c
 	int m_height;                     // 0x160
 	float m_unk0x164;                 // 0x164 offset of the grid origin PS2? CornerPoints

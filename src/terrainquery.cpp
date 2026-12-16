@@ -48,10 +48,10 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, Vector* p_out)
 		tile = 0;
 	}
 
-	float x0 = ((float) p_x - m_unk0x164) * m_scaleX;
-	float x1 = x0 + m_scaleX;
-	float z0 = ((float) p_z - m_unk0x168) * m_scaleZ;
-	float z1 = z0 + m_scaleZ;
+	float x0 = ((float) p_x - m_unk0x164) * m_scale.m_x;
+	float x1 = x0 + m_scale.m_x;
+	float z0 = ((float) p_z - m_unk0x168) * m_scale.m_z;
+	float z1 = z0 + m_scale.m_z;
 	// The four corners as ONE local array: elements 0, 2 and 3 live in registers, element 1 in its own slot;
 	// the frame keeps all 16 bytes (rule AGG-FRAME).
 	sTerrainPoint* corners[4];
@@ -74,19 +74,19 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, Vector* p_out)
 
 	p_out->m_x = x0;
 	p_out->m_z = z0;
-	p_out->m_y = (float) corners[0]->m_height * m_scaleY;
+	p_out->m_y = (float) corners[0]->m_height * m_scale.m_y;
 	p_out++;
 	p_out->m_x = x0;
 	p_out->m_z = z1;
-	p_out->m_y = (float) corners[1]->m_height * m_scaleY;
+	p_out->m_y = (float) corners[1]->m_height * m_scale.m_y;
 	p_out++;
 	p_out->m_x = x1;
 	p_out->m_z = z0;
-	p_out->m_y = (float) corners[2]->m_height * m_scaleY;
+	p_out->m_y = (float) corners[2]->m_height * m_scale.m_y;
 	p_out++;
 	p_out->m_x = x1;
 	p_out->m_z = z1;
-	p_out->m_y = (float) corners[3]->m_height * m_scaleY;
+	p_out->m_y = (float) corners[3]->m_height * m_scale.m_y;
 	return !(corners[3]->m_flags & 1);
 }
 
@@ -95,9 +95,9 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, Vector* p_out)
 Vector cTerrain2::GetPmin() const
 {
 	cTerrain2* terrain = (cTerrain2*) this;
-	float z = (float) -((terrain->m_height + 1) / 2) * terrain->m_scaleZ;
-	float y = (float) terrain->m_unk0x16c * terrain->m_scaleY;
-	float x = (float) -((terrain->m_width + 1) / 2) * terrain->m_scaleX;
+	float z = (float) -((terrain->m_height + 1) / 2) * terrain->m_scale.m_z;
+	float y = (float) terrain->m_unk0x16c * terrain->m_scale.m_y;
+	float x = (float) -((terrain->m_width + 1) / 2) * terrain->m_scale.m_x;
 	return Vector(x, y, z);
 }
 
@@ -106,9 +106,9 @@ Vector cTerrain2::GetPmin() const
 Vector cTerrain2::GetPmax() const
 {
 	cTerrain2* terrain = (cTerrain2*) this;
-	float z = (float) ((terrain->m_height + 1) / 2) * terrain->m_scaleZ;
-	float y = (float) terrain->m_unk0x170 * terrain->m_scaleY;
-	float x = (float) ((terrain->m_width + 1) / 2) * terrain->m_scaleX;
+	float z = (float) ((terrain->m_height + 1) / 2) * terrain->m_scale.m_z;
+	float y = (float) terrain->m_unk0x170 * terrain->m_scale.m_y;
+	float x = (float) ((terrain->m_width + 1) / 2) * terrain->m_scale.m_x;
 	return Vector(x, y, z);
 }
 
@@ -153,9 +153,9 @@ int cTerrain2::GetSupportPoint(const Vector& p_pos, Vector& p_a, Vector& p_b)
 		for (int z = zMin; z <= zMin + 1; z++) {
 			sTerrainPoint* point = terrain->GetHeightmapPoint(x, z);
 			*pp = point;
-			v->m_x = ((float) x - terrain->m_unk0x164) * terrain->m_scaleX;
-			v->m_y = (float) point->m_height * terrain->m_scaleY;
-			v->m_z = ((float) z - terrain->m_unk0x168) * terrain->m_scaleZ;
+			v->m_x = ((float) x - terrain->m_unk0x164) * terrain->m_scale.m_x;
+			v->m_y = (float) point->m_height * terrain->m_scale.m_y;
+			v->m_z = ((float) z - terrain->m_unk0x168) * terrain->m_scale.m_z;
 			pp++;
 			v++;
 		}
@@ -218,9 +218,9 @@ int cTerrain2::BuildCollisionVertices(scTerrain& p_hull, int p_x0, int p_z0, int
 
 	p_hull.m_mesh.m_numVerts = (p_x1 - p_x0 + 1) * (p_z1 - p_z0 + 1);
 	vert = p_hull.m_mesh.m_verts;
-	float scaleX = m_scaleX;
-	float scaleY = m_scaleY;
-	float scaleZ = m_scaleZ;
+	float scaleX = m_scale.m_x;
+	float scaleY = m_scale.m_y;
+	float scaleZ = m_scale.m_z;
 	open = 0;
 	prevTile = 0;
 	prevMip = 0;
@@ -433,10 +433,10 @@ void cTerrain2::BuildCollisionTerrain(scTerrain& p_hull, const Vector& p_centre,
 int cTerrain2::GetTerrainCoverage(const Vector& p_pos, float p_radius, int& p_xMin, int& p_zMin, int& p_xMax, int& p_zMax)
 {
 	Vector pos = p_pos;
-	float cx = (pos.m_x * m_unk0x144) + m_unk0x164;
-	float cz = pos.m_z * m_unk0x14c + m_unk0x168;
-	float rx = p_radius * m_unk0x144;
-	float rz = p_radius * m_unk0x14c;
+	float cx = (pos.m_x * m_invScale.m_x) + m_unk0x164;
+	float cz = pos.m_z * m_invScale.m_z + m_unk0x168;
+	float rx = p_radius * m_invScale.m_x;
+	float rz = p_radius * m_invScale.m_z;
 	int outside;
 
 	p_xMin = FloatToInt((cx - rx) - 0.5f);

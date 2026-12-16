@@ -248,7 +248,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 		mat->m_ambient = material;
 	}
 
-	SetVertexScale(p_terrain->m_scaleX, p_terrain->m_scaleY, p_terrain->m_scaleZ);
+	SetVertexScale(p_terrain->m_scale.m_x, p_terrain->m_scale.m_y, p_terrain->m_scale.m_z);
 	g_vertexOffsetZ = 0;
 	int width = p_terrain->m_tileW;
 	int height = p_terrain->m_tileH;
@@ -914,7 +914,7 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, float* p_out, const floa
 	max.m_y = -2147483648.0f;
 	max.m_z = -2147483648.0f;
 
-	Vector scale = *(Vector*) &p_terrain->m_scaleX;
+	Vector scale = p_terrain->m_scale;
 	cVertexBuffer* source = p_group.m_pVertexBuffer;
 	char* indexObject = (char*) p_group.m_pPrimitiveBuffer;
 	int capacity = source->GetNumVertices();
