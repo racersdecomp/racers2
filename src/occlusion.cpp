@@ -52,7 +52,7 @@ sOcclusionGrid gInvisibleGrids[0x20];
 struct sOcclusionCorners {
 	~sOcclusionCorners() {}
 
-	float m_corner[8][3]; // x, y, z; no element constructor (the original has no constructor loop, CTOR-ARRAY-ITER)
+	sTerrainPos m_corner[8]; // no element constructor (the original has no constructor loop, CTOR-ARRAY-ITER)
 };
 
 // Triangle test in gridtrace.cpp (0x4f8470; PS2 RayTriangleIntersect, Raytracing.cpp).
@@ -652,7 +652,7 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 // FUNCTION: LEGORACERS2 0x4d4520
 int cOcclusionDeterminer::CompareGridToFrustum(cOcclusionGridInfo* p_info)
 {
-#define DIST(n, pt, p) (((p)[0] - (pt).m_x) * (n).m_x + ((p)[1] - (pt).m_y) * (n).m_y + ((p)[2] - (pt).m_z) * (n).m_z)
+#define DIST(n, pt, p) (((p)->m_x - (pt).m_x) * (n).m_x + ((p)->m_y - (pt).m_y) * (n).m_y + ((p)->m_z - (pt).m_z) * (n).m_z)
 	cCullingPlanes* frustum = &m_frustum;
 	float negRadius = -p_info->m_radius;
 	int i;
@@ -666,15 +666,15 @@ int cOcclusionDeterminer::CompareGridToFrustum(cOcclusionGridInfo* p_info)
 
 	// Names and declaration order from the PS2 symbol data; the two flag accumulators are statics as well.
 	static sOcclusionCorners Corners;
-	static float* pCorner;
-	static float* pCornerEnd = &Corners.m_corner[7][0];
+	static sTerrainPos* pCorner;
+	static sTerrainPos* pCornerEnd = &Corners.m_corner[7];
 	static int ClipFlags;
 	static int ClipFlagsOr;
 	static int ClipFlagsAnd;
 	ClipFlagsOr = 0;
 	ClipFlagsAnd = -1;
 	p_info->SetupCorners((Vector*) Corners.m_corner);
-	for (pCorner = (float*) Corners.m_corner; pCorner <= pCornerEnd; pCorner += 3) {
+	for (pCorner = Corners.m_corner; pCorner <= pCornerEnd; pCorner++) {
 		for (i = 0; i < frustum->m_count; i++) {
 			float dist = DIST(frustum->m_normals[i], frustum->m_points[i], pCorner);
 			if ((*(unsigned int*) &dist & 0x80000000) != 0) {
