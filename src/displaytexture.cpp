@@ -962,7 +962,7 @@ int cDisplay::UploadTexture(int p_id, cTGABitmap& p_source, int p_type, char* p_
 	}
 	if (!CreateSystemTexture(texture, bits)) {
 		texture->Remove();
-		texture->m_unk0x06 &= 0xfffe;
+		texture->m_statusWord &= 0xfffe;
 		return 0;
 	}
 	if (m_createImmediately == 1) {
@@ -1008,7 +1008,7 @@ int cDisplay::UploadCubeTexture(int p_id, cTGABitmap& p_source, char* p_name, in
 		}
 		if (!CreateSystemTexture(texture, bits)) {
 			texture->Remove();
-			texture->m_unk0x06 &= 0xfffe;
+			texture->m_statusWord &= 0xfffe;
 			return 0;
 		}
 		if (m_createImmediately == 1) {
@@ -1051,7 +1051,7 @@ int cDisplay::CreateTexture(int p_mode, int p_id, unsigned int p_width, unsigned
 	}
 	if (!CreateSystemTexture(texture, 0)) {
 		texture->Remove();
-		texture->m_unk0x06 &= 0xfffe;
+		texture->m_statusWord &= 0xfffe;
 		return 0;
 	}
 	if (m_createImmediately == 1) {
@@ -1693,7 +1693,7 @@ void cDisplay::ReleaseDeviceResources()
 {
 	int i;
 	for (i = 0; i < 800; i++) {
-		if (m_textures[i].m_unk0x06 & 1) {
+		if (m_textures[i].m_statusWord & 1) {
 			m_textures[i].ReleaseSystemCopy();
 		}
 	}
@@ -1808,7 +1808,7 @@ void cDisplay::RefreshSkyBoxTextures()
 	}
 	cTexture* texture = m_textures;
 	for (int n = 800; n != 0; n--, texture++) {
-		if ((texture->m_unk0x06 & 1) == 0 || texture->UsesDefaultSkyBox() == 0) {
+		if ((texture->m_statusWord & 1) == 0 || texture->UsesDefaultSkyBox() == 0) {
 			continue;
 		}
 		int index;
@@ -1923,7 +1923,7 @@ int cDisplay::RestoreDeviceResources()
 	int restoredIndexBuffers = 0;
 	int i;
 	for (i = 0; i < 800; i++) {
-		if (m_textures[i].m_unk0x06 & 1) {
+		if (m_textures[i].m_statusWord & 1) {
 			if (m_textures[i].m_d3d.m_bit2 == 1) {
 				if (!CreateVideoTexture(&m_textures[i])) {
 					return 0;
@@ -1957,7 +1957,7 @@ int cDisplay::RestoreDeviceResources()
 		}
 	}
 	for (i = 0; i < 800; i++) {
-		if ((m_textures[i].m_unk0x06 & 1) && m_textures[i].m_d3d.m_bit2 == 0 && m_textures[i].m_d3d.m_bit0 == 0) {
+		if ((m_textures[i].m_statusWord & 1) && m_textures[i].m_d3d.m_bit2 == 0 && m_textures[i].m_d3d.m_bit0 == 0) {
 			if (!CreateVideoTexture(&m_textures[i])) {
 				return 0;
 			}
@@ -2069,7 +2069,7 @@ int cDisplay::DegradeVideoRAMScheme()
 		m_videoRAMScheme = tVRAMLowerMIPLevel;
 		cTexture* texture = m_textures;
 		for (int n = 800; n != 0; n--, texture++) {
-			if (texture->m_unk0x06 & 1) {
+			if (texture->m_statusWord & 1) {
 				texture->DropTopMipLevel();
 			}
 		}

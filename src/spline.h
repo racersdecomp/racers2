@@ -30,8 +30,8 @@ public:
 	float m_d[16]; // 0x40 derivative rows (0, c1, 2 c2, 3 c3)
 	int m_type;    // 0x80
 	float m_param; // 0x84
-	float CalcLenIntegral(float p_a, float p_b, float p_c, float p_d); // PS2, unreferenced (no PC code) (hdr28)
-	float GetCurve(int p_index, float p_t); // PS2, unreferenced (no PC code) (hdr28)
+	float CalcLenIntegral(float p_a, float p_b, float p_c, float p_d); // PS2, unreferenced (no PC code)
+	float GetCurve(int p_index, float p_t); // PS2, unreferenced (no PC code)
 };
 
 // One control point of a spline (0x20 bytes, also the layout in the object description).
@@ -44,7 +44,7 @@ struct sSplinePoint {
 };
 
 // Object description of a cSpline (PS2 sInitSpline): the head, then from 0x34 on (not the sObjectDesc placement).
-// SIZE 0x64 (0x44 header + 0x20 per point; 0x4d0c80 lea [desc+0x44], add 0x20 per point; one point declared)
+// SIZE 0x64 (0x44 header + 0x20 per point; one point declared)
 struct sInitSpline : public sInitCObject {
 	int m_closed;           // 0x34
 	int m_count;            // 0x38
@@ -85,9 +85,9 @@ public:
 	int m_count;            // 0x60
 	float m_tension;        // 0x64
 	float m_length;         // 0x68
-	int m_unk0x6c;          // 0x6c segment of the cached samples, -1 = none
-	int m_unk0x70;          // 0x70 number of valid cached samples, -1 = none
-	Vector m_cache[16];      // 0x74 points sampled along m_unk0x6c in steps of 1/16
+	int m_cacheSegment;     // 0x6c segment of the cached samples, -1 = none. UNSURE-NAME
+	int m_cacheLast;        // 0x70 index of the last valid cached sample, -1 = none. UNSURE-NAME
+	Vector m_cache[16];      // 0x74 points sampled along m_cacheSegment in steps of 1/16
 	float m_cacheLen[16];   // 0x134 distance from the previous sample
 	cCubicSpline* m_basis;  // 0x174
 	cModel* m_model;        // 0x178 model drawn in the editor
@@ -103,8 +103,8 @@ public:
 		}
 		return next;
 	}
-	void GetDirection(Vector& p_out, sSplinePoint* p_p0, sSplinePoint* p_p1, sSplinePoint* p_p2, sSplinePoint* p_p3, float p_t) const; // PS2, unreferenced (no PC code) (hdr28)
-	void UpdateNormal(Vector& p_normal, Vector* p_up); // PS2, unreferenced (no PC code) (hdr28)
+	void GetDirection(Vector& p_out, sSplinePoint* p_p0, sSplinePoint* p_p1, sSplinePoint* p_p2, sSplinePoint* p_p3, float p_t) const; // PS2, unreferenced (no PC code)
+	void UpdateNormal(Vector& p_normal, Vector* p_up); // PS2, unreferenced (no PC code)
 };
 
 // VTABLE: LEGORACERS2 0x5369d8
