@@ -259,7 +259,7 @@ public:
 	int m_racerControl;                     // 0x68 who drives now (eRacerControl, SetRacerControl); UNSURE-NAME
 	int m_controlType;                      // 0x6c who drives according to the race setup (eRacerControl); UNSURE-NAME
 	float m_fadeValue;                      // 0x70 fade of the car and driver models (ghost playback writes 1.0 / 0.75); UNSURE-NAME
-	float m_unk0x74;                        // 0x74 description wheel upgrade, never read
+	float m_wheelUpgrade;                   // 0x74 copied to cLegoCar::m_gripBonus; UNSURE-NAME
 	float m_shieldUpgrade;                  // 0x78 shield upgrade: above 0 allows a shield in adventure mode; UNSURE-NAME
 	float m_engineUpgrade;                  // 0x7c engine upgrade: scales the AI and car speed; UNSURE-NAME
 	int m_renderInAllCameras;               // 0x80 the racer models render in all cameras; UNSURE-NAME

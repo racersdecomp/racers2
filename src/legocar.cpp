@@ -435,7 +435,7 @@ void cLegoCar::InitialiseObject()
 	m_wheelsOnGround = 0;
 	m_unk0x1e0 = 0;
 	m_torqueBonus = params->m_engineUpgrade + params->m_engineUpgrade;
-	float f74 = params->m_unk0x74;
+	float f74 = params->m_wheelUpgrade;
 	m_gripBonus = f74;
 	float f78 = params->m_shieldUpgrade;
 	m_damageResistance = f78;
