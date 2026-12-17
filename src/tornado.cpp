@@ -490,8 +490,8 @@ void cWeaponNemesis::Render()
 			const Quaternion& rot = *m_unk0x190->GetOrientation();
 			mat = rot;
 			off *= mat;
-			// X87-FIRST-REF (son229): x is base + off, y / z as written; off is filled through Set
-			base.m_x = base.m_x + off.m_x;
+			// UNSURE-FORM (X87-FIRST-REF): written out rather than `base += off` (92.89); off is filled through Set
+			base.m_x = off.m_x + base.m_x;
 			base.m_y = off.m_y + base.m_y;
 			base.m_z = off.m_z + base.m_z;
 			pos = base;
