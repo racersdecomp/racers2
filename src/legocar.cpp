@@ -1638,7 +1638,7 @@ void cCarShellManager::SetBricks(cLegoShellBrick** p_bricks, int p_count)
 	m_items[p_count] = m_chassisCollObject;
 	for (int i = 0; i < p_count; i++) {
 		Matrix rotMat;
-		rotMat = *p_bricks[i]->GetInitialRotation();
+		rotMat = *p_bricks[i]->GetInitOrientation();
 		cLegoShellBrick* brick = p_bricks[i];
 		pCollisionSystem->UpdatePosition(brick->m_pCollObject, *brick->GetInitPosition(), rotMat, 1);
 		m_items[i] = p_bricks[i]->m_pCollObject;
@@ -1705,7 +1705,7 @@ void cCarShellManager::AttachBrick(int p_index, cLegoShellBrick* p_brick)
 	}
 	m_items[p_index] = p_brick->m_pCollObject;
 	Matrix rotMat;
-	Quaternion* rot = p_brick->GetInitialRotation();
+	Quaternion* rot = p_brick->GetInitOrientation();
 	rotMat = *rot;
 	pCollisionSystem->UpdatePosition(m_items[p_index], *p_brick->GetInitPosition(), rotMat, 1);
 	cCollisionSystem::GenerateBoundingBox(m_boundsShell, m_items, m_count, &m_minBounds, &m_maxBounds);

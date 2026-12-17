@@ -4,12 +4,13 @@
 #include "objectlist.h"
 
 // Small accessors on game objects and their cAtomPhysics part, used by the sound code (0x4f1180 unit).
-// The names are guesses.
-cObject* FindObject(String24 p_name); // UNSURE-NAME
-int HasPhysics(cObject* p_object); // has a physics part. UNSURE-NAME
-void GetObjectPosition(cObject* p_object, Vector* p_out); // zero if no physics part. UNSURE-NAME
-void GetObjectVelocity(cObject* p_object, Vector* p_out); // UNSURE-NAME
-void GetObjectAxes(cObject* p_object, Vector* p_x, Vector* p_y, Vector* p_z); // matrix columns. UNSURE-NAME
-float GetPhysicsFrameTime(); // 1 / physics FPS. UNSURE-NAME
+// PS2 names: cSoundInterface's Sound Engine External.cpp functions, in the same order. PC calls them without a
+// this pointer, so they are free functions here.
+cObject* ObjectGetFromName(String24 p_name);
+int ObjectHasPhysics(cObject* p_object);
+void ObjectGetPositionVector(cObject* p_object, Vector* p_out); // zero if no physics part
+void ObjectGetVelocityVector(cObject* p_object, Vector* p_out);
+void ObjectGetOrientMat(cObject* p_object, Vector* p_x, Vector* p_y, Vector* p_z); // matrix columns
+float GetSecondsPerFrame(); // 1 / physics FPS
 
 #endif // OBJECTACCESS_H

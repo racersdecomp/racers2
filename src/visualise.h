@@ -39,11 +39,11 @@ struct sVisTarget {
 };
 
 int vizEnabled();
-void vizShutDown(int p_a, int p_b, int p_c);
-void vizStartup(int p_a, int p_b, int p_c);
+void vizSetVertexPack(int p_data, int p_count, int p_stride); // PS2 vizSetVertexPack(Vector*,int,int)
+void vizSetTrianglePack(int p_data, int p_count, int p_stride); // PS2 vizSetTrianglePack(unsigned short*,int,int)
 void vizAddMesh(const Vector& p_pos, const Matrix& p_rot, const Vector& p_scale, int p_unused);
 void vizReset();
-void vizDrawShape(const Vector* p_pos, const Matrix* p_rot, const Vector* p_scale, void* p_vertices, int p_vertexCount, void* p_indices, int p_indexCount, int p_unused); // UNSURE-NAME
+void AddMesh(const Vector* p_pos, const Matrix* p_rot, const Vector* p_scale, void* p_vertices, int p_vertexCount, void* p_indices, int p_indexCount, int p_unused); // PS2 AddMesh: the same eight parameters
 void vizAddMesh(Vector* p_a, unsigned short* p_b, int p_c, int p_d);
 void vizAddCylinder(const Vector& p_pos, const Vector& p_dir, float p_a, float p_b);
 void vizAddSphere(const Vector& p_pos, float p_radius);

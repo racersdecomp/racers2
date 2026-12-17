@@ -181,8 +181,8 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 			if (!p_sound->m_hasOwnerObject) {
 				pos = p_sound->m_position;
 			}
-			else if (HasPhysics(p_sound->m_owner)) {
-				GetObjectPosition(p_sound->m_owner, &pos);
+			else if (ObjectHasPhysics(p_sound->m_owner)) {
+				ObjectGetPositionVector(p_sound->m_owner, &pos);
 			}
 			else {
 				pos = p_sound->m_position;
@@ -193,13 +193,13 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 
 			if (listener) {
 				Vector listenerPos;
-				GetObjectPosition(listener->m_object, &listenerPos);
+				ObjectGetPositionVector(listener->m_object, &listenerPos);
 
 				Vector delta = pos;
 				delta -= listenerPos;
 
 				Vector axis[3];
-				GetObjectAxes(listener->m_object, &axis[0], &axis[1], &axis[2]);
+				ObjectGetOrientMat(listener->m_object, &axis[0], &axis[1], &axis[2]);
 
 				Vector local;
 				local.m_x = Dot(&delta, &axis[0]);

@@ -129,7 +129,7 @@ void cMiniFigSelect::AddMiniFig(const sCharacterInfo& p_entry)
 void cMiniFigSelect::SetCurrMiniFig(int p_index)
 {
 	m_current = p_index;
-	PickMiniFig(p_index);
+	PickMiniFigParts(p_index);
 }
 
 // FUNCTION: LEGORACERS2 0x42c6d0
@@ -166,7 +166,7 @@ int cMiniFigSelect::Update(int& p_out, const sEdgeControlData& p_input)
 			} while ((entry->m_headID < 0 || entry->m_faceID < 0 || entry->m_torsoID < 0 || entry->m_legsID < 0) && cur != start);
 
 			if (m_current != start) {
-				PickMiniFig(m_current);
+				PickMiniFigParts(m_current);
 				p_out = 3;
 			}
 		}
@@ -197,7 +197,7 @@ void cMiniFigSelect::End()
 }
 
 // FUNCTION: LEGORACERS2 0x42c810
-void cMiniFigSelect::PickMiniFig(int p_index)
+void cMiniFigSelect::PickMiniFigParts(int p_index)
 {
 	m_sprite->PickHead(m_entries[p_index].m_headID);
 	m_sprite->PickFace(m_entries[p_index].m_faceID);

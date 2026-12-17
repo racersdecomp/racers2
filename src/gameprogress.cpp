@@ -83,22 +83,22 @@ void cStoryManager::SetPlayerName(const sSaveName& p_name, int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x410b80
-void cStoryManager::SetRacerCharacter(const sCharacterInfo* p_colour, int p_value, int p_index)
+void cStoryManager::SetCharacter(const sCharacterInfo* p_colour, int p_value, int p_index)
 {
 	m_colours[p_index] = *p_colour;
 	m_values[p_index] = p_value;
 }
 
 // FUNCTION: LEGORACERS2 0x410bc0
-void cStoryManager::SetSaveRecord(const sSaveRecord* p_record, int p_world, int p_race)
+void cStoryManager::SetCarCreationData(const sSaveRecord* p_record, int p_player, int p_world)
 {
-	m_records[p_world * 5 + p_race] = *p_record;
+	m_records[p_player * 5 + p_world] = *p_record;
 }
 
 // FUNCTION: LEGORACERS2 0x410bf0
-sSaveRecord* cStoryManager::GetCarCreationData(int p_world, int p_race)
+sSaveRecord* cStoryManager::GetCarCreationData(int p_player, int p_world)
 {
-	return &m_records[p_world * 5 + p_race];
+	return &m_records[p_player * 5 + p_world];
 }
 
 // FUNCTION: LEGORACERS2 0x410c10
@@ -210,7 +210,7 @@ int cGoldenBrickAwards::HasGoldenBrickHidden(int p_world, int p_brick) const
 }
 
 // FUNCTION: LEGORACERS2 0x410de0
-int cCarUpgradeAwards::GetCarUpgradeFromWorld(int p_id)
+int cCarUpgradeAwards::GetCarUpgradeFromWorld(int p_id) const
 {
 	int result = -1;
 	switch (p_id) {
@@ -233,7 +233,7 @@ void cCarUpgradeAwards::AwardAll()
 	for (int i = 0; i < 3; i++) {
 		AwardCarUpgrade(i);
 		for (int j = 0; j < 10; j++) {
-			AddCarBonus(i);
+			AwardCarBonus((eCarUpgradeType) i);
 		}
 	}
 }
@@ -256,15 +256,15 @@ int cCarUpgradeAwards::HasCarUpgrade(eCarUpgradeType p_world) const
 }
 
 // FUNCTION: LEGORACERS2 0x410e90
-void cCarUpgradeAwards::AwardCarBonus(int p_id)
+void cCarUpgradeAwards::AwardCarUpgradeForWorld(int p_world)
 {
-	AwardCarUpgrade(GetCarUpgradeFromWorld(p_id));
+	AwardCarUpgrade(GetCarUpgradeFromWorld(p_world));
 }
 
 // FUNCTION: LEGORACERS2 0x410eb0
-int cCarUpgradeAwards::AwardCarUpgradeForWorld(int p_id)
+int cCarUpgradeAwards::HasCarUpgradeForWorld(int p_world) const
 {
-	int i = GetCarUpgradeFromWorld(p_id);
+	int i = GetCarUpgradeFromWorld(p_world);
 	if (i == -1) {
 		return 0;
 	}
@@ -284,11 +284,11 @@ int cCarUpgradeAwards::GetNumCarUpgrades()
 }
 
 // FUNCTION: LEGORACERS2 0x410f10
-void cCarUpgradeAwards::AddCarBonus(int p_world)
+void cCarUpgradeAwards::AwardCarBonus(eCarUpgradeType p_type)
 {
-	int count = GetNumCarBonuses((eCarUpgradeType) p_world);
+	int count = GetNumCarBonuses(p_type);
 	if (count < 10) {
-		int shift = p_world * 5;
+		int shift = p_type * 5;
 		m_bits = (m_bits & ~(0xf << shift)) | (((count + 1) & 0xf) << shift);
 	}
 }
@@ -407,7 +407,7 @@ void cStoryManager::GoldenBrickCollected(cGoldenBrick* p_obj)
 }
 
 // FUNCTION: LEGORACERS2 0x4112b0
-int cStoryManager::GetBonusVortexState(cBonusVortex* p_obj)
+int cStoryManager::IsBonusVortexActive(const cBonusVortex* p_obj)
 {
 	if (!gpRaceData->m_adventureMode) {
 		return -2;
@@ -496,7 +496,7 @@ void cStoryManager::AwardCarBonus(int p_world)
 {
 	cCarUpgradeAwards* medals = &m_medals;
 	if (medals->GetNumCarBonuses((eCarUpgradeType) p_world) < 10) {
-		medals->AddCarBonus(p_world);
+		medals->AwardCarBonus((eCarUpgradeType) p_world);
 	}
 }
 
@@ -638,9 +638,9 @@ void cStoryManager::NotifySecondariesHaveFinished()
 		for (int i = 0; i < m_numPlayers; i++) {
 			if (gpRaceData->m_worldID == tWorldSandyBay) {
 				SetPlayerName(gpGameData->m_playerName[i], i);
-				SetRacerCharacter(&gpRaceData->m_racerData[i].m_character, gpRaceData->m_racerData[i].m_male, i);
+				SetCharacter(&gpRaceData->m_racerData[i].m_character, gpRaceData->m_racerData[i].m_male, i);
 			}
-			SetSaveRecord(&gpRaceData->m_racerData[i].m_bricks, i, gpRaceData->m_worldID);
+			SetCarCreationData(&gpRaceData->m_racerData[i].m_bricks, i, gpRaceData->m_worldID);
 		}
 		m_unk0x1de8 = tStoryFinishNone;
 		gpRaceData->m_raceType = tRaceTypeFoyer;
@@ -742,8 +742,8 @@ void cStoryManager::InformRaceResult(cLegoRacer* p_obj)
 			if (gpRaceData->m_worldID == tWorldXalax) {
 				m_unk0x1e00 = 1;
 			} else {
-				if (!m_medals.AwardCarUpgradeForWorld(gpRaceData->m_worldID)) {
-					m_medals.AwardCarBonus(gpRaceData->m_worldID);
+				if (!m_medals.HasCarUpgradeForWorld(gpRaceData->m_worldID)) {
+					m_medals.AwardCarUpgradeForWorld(gpRaceData->m_worldID);
 					int best = 999999;
 					int bestIdx = -1;
 					for (int j = 1; j < 5; j++) {
@@ -794,7 +794,7 @@ int cStoryManager::HasBossBeenDefeated(int p_world)
 	if (p_world == tWorldXalax) {
 		return m_unk0x1e00;
 	}
-	return m_medals.AwardCarUpgradeForWorld(p_world);
+	return m_medals.HasCarUpgradeForWorld(p_world);
 }
 
 // FUNCTION: LEGORACERS2 0x411cb0

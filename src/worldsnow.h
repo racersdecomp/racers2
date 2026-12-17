@@ -19,8 +19,8 @@ class cCamera;
 struct sSnowSlot {
 	sSnowSlot() : m_sprite(0) {}
 
-	void Restart(float p_aspect); // restart at a random position. UNSURE-NAME
-	float RandomScreenCoord(); // UNSURE-NAME
+	void Regenerate(float p_aspect); // PS2 name: restart at a random position
+	float GetRandomPos(); // PS2 name (cScreenSnow): a random screen coordinate
 
 	cOverlay* m_sprite; // 0x00
 	int m_age;                // 0x04 updates since the last change of m_target
@@ -55,7 +55,7 @@ public:
 
 	void GetRandomVelocity(Vector* p_out); // random flake velocity. UNSURE-NAME
 	void SetupParticles();             // scatter all flakes around the camera
-	float GetRandomOffset(); // random flake offset. UNSURE-NAME
+	float GetRandomPos(); // PS2 name: a random flake offset
 
 	cCamera* m_owner;            // 0x004 the camera this snow is drawn for
 	cParticle** m_flakes; // 0x008 array of m_numFlakes pool nodes
@@ -73,7 +73,6 @@ public:
 	float m_aspect;              // 0x058 camera aspect ratio
 	sSnowSlot m_slots[15];       // 0x05c
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void GetRandomPos(); // stripped on PS2, absent from PS2 function list (unused in LR2.MAP): cWorldSnow::GetRandomPos()
 	void SetupParticle(cParticle*); // stripped on PS2, absent from PS2 function list (unused in LR2.MAP): cWorldSnow::SetupParticle(cParticle*)
 };
 

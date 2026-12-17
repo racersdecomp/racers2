@@ -80,10 +80,10 @@ public:
 	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50
 	void CollisionEffectCallBack(cCollisionInfo* p_contact);    // cMobilePhysics slot 4: 0x4402b0 (a spark where the brick hits)
 
-	void ClearImpulse(); // clear the pending impulse. UNSURE-NAME
+	void ClearOverrides(); // PS2 name: clear the pending impulse
 	void ManageTextureAnimation(int p_flag, cLegoCar* p_car); // tell the car's shell code about the model
 	Vector* GetInitPosition() const;                // the layout entry's position
-	Quaternion* GetInitialRotation(); // rotation of the brick placement. UNSURE-NAME
+	Quaternion* GetInitOrientation() const; // PS2 name: rotation of the brick placement
 
 	cCarBrickManager* m_unk0x18c;     // 0x18c the manager (from the description, +0xf0)
 	sBrickCreationInfo* m_initPosition;      // 0x190 the layout entry (from the description, +0xf4)

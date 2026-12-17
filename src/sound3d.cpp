@@ -325,8 +325,8 @@ void cSound3D::Update(cSoundInstance* p_sound)
 		if (!p_sound->m_hasOwnerObject) {
 			pos = p_sound->m_position;
 		}
-		else if (HasPhysics(p_sound->m_owner)) {
-			GetObjectPosition(p_sound->m_owner, &pos);
+		else if (ObjectHasPhysics(p_sound->m_owner)) {
+			ObjectGetPositionVector(p_sound->m_owner, &pos);
 		}
 		else {
 			pos = p_sound->m_position;
@@ -338,7 +338,7 @@ void cSound3D::Update(cSoundInstance* p_sound)
 			if (!listener->m_index) {
 				Vector listenerPos;
 				buf3d->SetPosition(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
-				GetObjectPosition(listener->m_object, &listenerPos);
+				ObjectGetPositionVector(listener->m_object, &listenerPos);
 				pos.m_x = pos.m_x - listenerPos.m_x;
 				pos.m_y = pos.m_y - listenerPos.m_y;
 				pos.m_z = pos.m_z - listenerPos.m_z;
@@ -356,8 +356,8 @@ void cSound3D::Update(cSoundInstance* p_sound)
 			else {
 				Vector mainPos;
 				Vector listenerPos;
-				GetObjectPosition(s_updateManager->m_listeners[0].m_object, &mainPos);
-				GetObjectPosition(listener->m_object, &listenerPos);
+				ObjectGetPositionVector(s_updateManager->m_listeners[0].m_object, &mainPos);
+				ObjectGetPositionVector(listener->m_object, &listenerPos);
 				pos.m_x = pos.m_x - listenerPos.m_x;
 				pos.m_y = pos.m_y - listenerPos.m_y;
 				pos.m_z = pos.m_z - listenerPos.m_z;
@@ -386,15 +386,15 @@ void cSound3D::Update(cSoundInstance* p_sound)
 				pos = p_sound->m_velocity;
 				buf3d->SetVelocity(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
 			}
-			else if (HasPhysics(p_sound->m_owner)) {
+			else if (ObjectHasPhysics(p_sound->m_owner)) {
 				if (p_sound->m_flags & 0x40) {
-					GetObjectVelocity(p_sound->m_owner, &pos);
+					ObjectGetVelocityVector(p_sound->m_owner, &pos);
 					buf3d->SetVelocity(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
 				}
 				else {
 					listener = &s_updateManager->m_listeners[0];
 					if (listener && listener->m_active) {
-						GetObjectVelocity(listener->m_object, &pos);
+						ObjectGetVelocityVector(listener->m_object, &pos);
 						buf3d->SetVelocity(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
 					}
 				}
@@ -409,9 +409,9 @@ void cSound3D::Update(cSoundInstance* p_sound)
 		listener = &s_updateManager->m_listeners[0];
 		if (listener && listener->m_active) {
 			Vector mainPos;
-			GetObjectPosition(listener->m_object, &mainPos);
+			ObjectGetPositionVector(listener->m_object, &mainPos);
 			buf3d->SetPosition(mainPos.m_x, mainPos.m_y, mainPos.m_z, DS3D_DEFERRED);
-			GetObjectVelocity(listener->m_object, &mainPos);
+			ObjectGetVelocityVector(listener->m_object, &mainPos);
 			buf3d->SetVelocity(mainPos.m_x, mainPos.m_y, mainPos.m_z, DS3D_DEFERRED);
 		}
 	}
@@ -452,14 +452,14 @@ void cSound3D::VTable0x1c()
 		Vector top;
 		Vector side;
 
-		GetObjectPosition(*object, &front);
+		ObjectGetPositionVector(*object, &front);
 		LPDIRECTSOUND3DLISTENER listener = m_listener;
 
 		if (listener) {
 			listener->SetPosition(front.m_x, front.m_y, front.m_z, DS3D_DEFERRED);
-			GetObjectVelocity(*object, &front);
+			ObjectGetVelocityVector(*object, &front);
 			m_listener->SetVelocity(front.m_x, front.m_y, front.m_z, DS3D_DEFERRED);
-			GetObjectAxes(*object, &side, &top, &front);
+			ObjectGetOrientMat(*object, &side, &top, &front);
 			m_listener->SetOrientation(front.m_x, front.m_y, front.m_z, top.m_x, top.m_y, top.m_z, DS3D_DEFERRED);
 			listener = m_listener;
 			int result = listener->CommitDeferredSettings();

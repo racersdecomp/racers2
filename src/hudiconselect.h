@@ -27,7 +27,7 @@ public:
 	void Begin(int p_id, const sVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
 	void AddMiniFig(const sCharacterInfo& p_entry);
 	void SetCurrMiniFig(int p_index);
-	void PickMiniFig(int p_index); // show the parts of entry p_index. UNSURE-NAME
+	void PickMiniFigParts(int p_index); // PS2 name: show the parts of entry p_index
 	int GetMiniFigInfo(sCharacterInfo& p_out);
 	void SetUpLights();
 	void RemoveLights();
@@ -47,7 +47,6 @@ public:
 	int m_lightHandles[2];            // 0x114
 	sVec2 m_size;                  // 0x11c
 	sVec2 m_pos;                   // 0x124
-	void PickMiniFigParts(int); // PS2 (no PC body; return type assumed)
 };
 
 #endif // HUDICONSELECT_H

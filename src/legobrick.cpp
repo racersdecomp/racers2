@@ -414,7 +414,7 @@ void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 	brick->GetControl().SetPhysicsSleep(0);
 	brick->GetControl().SetRenderSleep(0);
 	brick->GetControl().SetUpdateSleep(0);
-	brick->ClearImpulse();
+	brick->ClearOverrides();
 	brick->m_unk0x1b0 &= ~4;
 	unsigned int state = brick->m_unk0x1b0;
 	if (p_time == 0.0f) {
@@ -665,7 +665,7 @@ int cLegoCarBrick::PreparePhysics()
 }
 
 // FUNCTION: LEGORACERS2 0x43ffe0
-void cLegoCarBrick::ClearImpulse()
+void cLegoCarBrick::ClearOverrides()
 {
 	m_unk0x194 = Vector(0.0f, 0.0f, 0.0f);
 	m_unk0x1a0 = Vector(0.0f, 0.0f, 0.0f);
@@ -679,7 +679,7 @@ Vector* cLegoCarBrick::GetInitPosition() const
 }
 
 // FUNCTION: LEGORACERS2 0x440070
-Quaternion* cLegoCarBrick::GetInitialRotation()
+Quaternion* cLegoCarBrick::GetInitOrientation() const
 {
 	static sBrickRotations2 BrickRots;
 	int index = m_initPosition->m_rot;
