@@ -111,7 +111,7 @@ struct sInitSteamPoint : public sInitCObject {
 	float m_opacity;           // 0x74 opacity of the colour
 	String24 m_target;         // 0x78 name of the object the point is attached to
 	Vector m_offset;           // 0x90 offset from that object
-	int m_visible;             // 0x9c nonzero = render and update
+	int m_startAsleep;         // 0x9c nonzero = the point starts with render and update asleep. UNSURE-NAME
 };
 
 // SIZE 0x150

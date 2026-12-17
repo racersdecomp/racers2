@@ -811,12 +811,12 @@ void cSteamPoint::InitialiseObject()
 		m_attached = object->m_pPhysicsObject;
 	}
 
-	unsigned int visible = m_desc.m_visible != 0;
+	unsigned int asleep = m_desc.m_startAsleep != 0;
 	cObjectControl& flags = GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
-	flags.SetRenderSleep(visible);
+	flags.SetRenderSleep(asleep);
 
-	visible = m_desc.m_visible != 0;
-	flags.SetUpdateSleep(visible);
+	asleep = m_desc.m_startAsleep != 0;
+	flags.SetUpdateSleep(asleep);
 }
 
 // FUNCTION: LEGORACERS2 0x4d0400
