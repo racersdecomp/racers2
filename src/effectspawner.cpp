@@ -326,8 +326,8 @@ static inline cExplosionRenderer* TakeFree(sFxPool* p_pool)
 		return 0;
 	}
 	for (int i = 0; i < count; i++) {
-		if (item->m_unk0x04 == 0) {
-			item->m_unk0x04 = 1;
+		if (item->m_inUse == 0) {
+			item->m_inUse = 1;
 			return item;
 		}
 		item = (cExplosionRenderer*) ((char*) item + p_pool->m_stride);
