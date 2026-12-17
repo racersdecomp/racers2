@@ -12,17 +12,14 @@
 // GLOBAL: LEGORACERS2 0x53ae04
 // c_dfDIJoystick
 
-// The DirectInput joystick and its force-feedback effects (0x4ec650 - 0x4ee6b0). The unit starts
-// with the maths.h initialiser (0x4ec650 thunk, 0x4ec660).
+// The DirectInput joystick and its force-feedback effects.
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4634
 HRESULT g_effectResult;
 
-// The (empty) destructor of cForceEffect is the shared empty function 0x479030 in the original (D4).
-// NECESSARY (linker difference, UNVERIFIED): our linker does not fold it, so the destructor calls the annotated copy of that function
-// (cSecondaryEffectsManager::Render, secondaryfxmanager.cpp) directly. The real class is included
-// (a local one-slot redeclaration was an ODR conflict, 0x4 vs 0x5c bytes; typeaudit ta2).
+// cForceEffect's destructor is empty; the original folds it with cSecondaryEffectsManager::Render, whose
+// header is included for that pairing.
 #include "secondaryfxmanager.h"
 
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
@@ -37,9 +34,9 @@ cJoystick* g_pJoystick;
 // FUNCTION: LEGORACERS2 0x4ec670
 cForceEffect::cForceEffect()
 {
-	m_unk0x0c = 0;
+	m_numAxes = 0;
 	m_effect = NULL;
-	m_unk0x08 = 0;
+	m_playing = 0;
 	m_device = NULL;
 }
 
@@ -60,58 +57,56 @@ cForceEffect::cForceEffect()
 // GUID_Square
 
 // FUNCTION: LEGORACERS2 0x4ec680
-cForceEffect::cForceEffect(LPDIRECTINPUTDEVICE8 p_device, unsigned int p_type, unsigned int p_count)
+cForceEffect::cForceEffect(LPDIRECTINPUTDEVICE8 p_device, unsigned int p_type, unsigned int p_numAxes)
 {
-	if (p_count > 2) {
-		p_count = 2;
+	if (p_numAxes > 2) {
+		p_numAxes = 2;
 	}
 
-	m_unk0x0c = p_count;
+	m_numAxes = p_numAxes;
 	m_unk0xe0 = 0;
 	m_effect = NULL;
-	m_unk0x08 = 0;
+	m_playing = 0;
 	m_device = p_device;
 
 	if (p_device) {
 		LPCDIEFFECT effect;
 		switch (p_type) {
 		case tForceEffectConstant:
-			effect = FUN_004ec820(p_count, 0, 0);
+			effect = BuildConstantForceEffect(p_numAxes, 0, 0);
 			g_effectResult = p_device->CreateEffect(GUID_ConstantForce, effect, &m_effect, NULL);
 			break;
 		case tForceEffectFriction:
-			effect = FUN_004ecbe0(p_count, 0);
+			effect = BuildFrictionEffect(p_numAxes, 0);
 			g_effectResult = p_device->CreateEffect(GUID_Friction, effect, &m_effect, NULL);
 			break;
 		case tForceEffectSpring:
-			effect = FUN_004eca50(p_count, 0);
+			effect = BuildSpringEffect(p_numAxes, 0);
 			g_effectResult = p_device->CreateEffect(GUID_Spring, effect, &m_effect, NULL);
 			break;
 		case tForceEffectSine:
-			effect = FUN_004ed030(p_count, 1.0f, 0);
+			effect = BuildSineEffect(p_numAxes, 1.0f, 0);
 			g_effectResult = p_device->CreateEffect(GUID_Sine, effect, &m_effect, NULL);
 			break;
 		case tForceEffectSquare:
-			effect = FUN_00473140(p_count, 1.0f, 0, 0.5f);
+			effect = BuildSquareEffect(p_numAxes, 1.0f, 0, 0.5f);
 			g_effectResult = p_device->CreateEffect(GUID_Square, effect, &m_effect, NULL);
 			break;
 		case tForceEffectJolt:
-			effect = FUN_004ecd70(p_count, 0, 0);
+			effect = BuildJoltEffect(p_numAxes, 0, 0);
 			g_effectResult = p_device->CreateEffect(GUID_ConstantForce, effect, &m_effect, NULL);
 			break;
 		case tForceEffectRumble:
-			effect = FUN_004ed250(p_count, 0, 0, 0);
+			effect = BuildRumbleEffect(p_numAxes, 0, 0, 0);
 			g_effectResult = p_device->CreateEffect(GUID_Sine, effect, &m_effect, NULL);
 			break;
 		}
 	}
 }
 
-// The DIEFFECT builders write every field through the static pointer (reloaded per store, as the
-// original does) and clear the effect with a hand-written dword/byte fill.
-// The DIEFFECT builders. Each keeps its effect structure in a static buffer reached through a data
-// pointer plus an "initialise once" flag, with the type-specific parameters placed behind the
-// 0x38-byte (DX5-sized) effect. rgdwAxes is shared (X, Y).
+// The DIEFFECT builders. Each keeps its effect in a static buffer, initialised once, with the
+// type-specific parameters behind the 0x38-byte (DX5-sized) structure; rgdwAxes is shared (X, Y).
+// Every field is written through the static pointer, which must be reloaded per store.
 // GLOBAL: LEGORACERS2 0x54b0fc
 static DWORD s_effectAxes[2] = {0, 4};
 
@@ -126,7 +121,7 @@ static DWORD s_effectAxes[2] = {0, 4};
 	}
 
 // FUNCTION: LEGORACERS2 0x4ec820
-LPCDIEFFECT FUN_004ec820(int p_type, float p_x, float p_y)
+LPCDIEFFECT BuildConstantForceEffect(int p_numAxes, float p_x, float p_y)
 {
 	static char s_buf[0x44];
 	static char* s_eff = s_buf;
@@ -167,14 +162,14 @@ LPCDIEFFECT FUN_004ec820(int p_type, float p_x, float p_y)
 		((DIEFFECT_DX5*) s_eff)->rglDirection = s_dir;
 	}
 
-	if (p_type == 1) {
+	if (p_numAxes == 1) {
 		p_x = p_x * 10000.0f;
-		((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
+		((DIEFFECT_DX5*) s_eff)->cAxes = p_numAxes;
 		((DIEFFECT_DX5*) s_eff)->rglDirection[0] = 0;
 		FIST(*s_mag, p_x);
 		return (LPCDIEFFECT) s_eff;
 	}
-	((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
+	((DIEFFECT_DX5*) s_eff)->cAxes = p_numAxes;
 	*s_mag = FloatToInt((float) sqrt(p_y * p_y + p_x * p_x) * 10000.0f);
 	((DIEFFECT_DX5*) s_eff)->rglDirection[0] = FloatToInt(p_x * 10000.0f);
 	((DIEFFECT_DX5*) s_eff)->rglDirection[1] = FloatToInt(p_y * 10000.0f);
@@ -182,7 +177,7 @@ LPCDIEFFECT FUN_004ec820(int p_type, float p_x, float p_y)
 }
 
 // FUNCTION: LEGORACERS2 0x4eca50
-LPCDIEFFECT FUN_004eca50(int p_type, float p_coefficient)
+LPCDIEFFECT BuildSpringEffect(int p_numAxes, float p_coefficient)
 {
 	static char s_buf[0x58];
 	static char* s_eff = s_buf;
@@ -203,7 +198,7 @@ LPCDIEFFECT FUN_004eca50(int p_type, float p_coefficient)
 		((DIEFFECT_DX5*) s_eff)->dwTriggerRepeatInterval = 0;
 		((DIEFFECT_DX5*) s_eff)->rglDirection = s_dir;
 		((DIEFFECT_DX5*) s_eff)->rgdwAxes = s_effectAxes;
-		((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
+		((DIEFFECT_DX5*) s_eff)->cAxes = p_numAxes;
 		((DIEFFECT_DX5*) s_eff)->lpEnvelope = NULL;
 		((DIEFFECT*) s_eff)->dwStartDelay = 0;
 		((DIEFFECT_DX5*) s_eff)->lpvTypeSpecificParams = s_cond;
@@ -222,7 +217,7 @@ LPCDIEFFECT FUN_004eca50(int p_type, float p_coefficient)
 }
 
 // FUNCTION: LEGORACERS2 0x4ecbe0
-LPCDIEFFECT FUN_004ecbe0(int p_type, float p_coefficient)
+LPCDIEFFECT BuildFrictionEffect(int p_numAxes, float p_coefficient)
 {
 	static char s_buf[0x58];
 	static char* s_eff = s_buf;
@@ -243,7 +238,7 @@ LPCDIEFFECT FUN_004ecbe0(int p_type, float p_coefficient)
 		((DIEFFECT_DX5*) s_eff)->dwTriggerRepeatInterval = 0;
 		((DIEFFECT_DX5*) s_eff)->rglDirection = s_dir;
 		((DIEFFECT_DX5*) s_eff)->rgdwAxes = s_effectAxes;
-		((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
+		((DIEFFECT_DX5*) s_eff)->cAxes = p_numAxes;
 		((DIEFFECT_DX5*) s_eff)->lpEnvelope = NULL;
 		((DIEFFECT*) s_eff)->dwStartDelay = 0;
 		((DIEFFECT_DX5*) s_eff)->lpvTypeSpecificParams = s_cond;
@@ -262,7 +257,7 @@ LPCDIEFFECT FUN_004ecbe0(int p_type, float p_coefficient)
 }
 
 // FUNCTION: LEGORACERS2 0x4ecd70
-LPCDIEFFECT FUN_004ecd70(int p_type, float p_x, float p_y)
+LPCDIEFFECT BuildJoltEffect(int p_numAxes, float p_x, float p_y)
 {
 	static char s_buf[0x38 + 4 + 0x14 + 8];
 	static char* s_eff = s_buf;
@@ -311,14 +306,14 @@ LPCDIEFFECT FUN_004ecd70(int p_type, float p_x, float p_y)
 		s_env[3] = 100;
 	}
 
-	if (p_type == 1) {
+	if (p_numAxes == 1) {
 		p_x = p_x * 10000.0f;
-		((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
+		((DIEFFECT_DX5*) s_eff)->cAxes = p_numAxes;
 		((DIEFFECT_DX5*) s_eff)->rglDirection[0] = 0;
 		FIST(*s_mag, p_x);
 		return (LPCDIEFFECT) s_eff;
 	}
-	((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
+	((DIEFFECT_DX5*) s_eff)->cAxes = p_numAxes;
 	*s_mag = FloatToInt((float) sqrt(p_y * p_y + p_x * p_x) * 10000.0f);
 	((DIEFFECT_DX5*) s_eff)->rglDirection[0] = FloatToInt(p_x * 10000.0f);
 	((DIEFFECT_DX5*) s_eff)->rglDirection[1] = FloatToInt(p_y * 10000.0f);
@@ -326,7 +321,7 @@ LPCDIEFFECT FUN_004ecd70(int p_type, float p_x, float p_y)
 }
 
 // FUNCTION: LEGORACERS2 0x4ed030
-LPCDIEFFECT FUN_004ed030(int p_type, float p_frequency, float p_magnitude)
+LPCDIEFFECT BuildSineEffect(int p_numAxes, float p_frequency, float p_magnitude)
 {
 	static char s_buf[0x38 + 0x10 + 0xc];
 	static char* s_eff = s_buf;
@@ -347,7 +342,7 @@ LPCDIEFFECT FUN_004ed030(int p_type, float p_frequency, float p_magnitude)
 		((DIEFFECT_DX5*) s_eff)->dwTriggerRepeatInterval = 0;
 		((DIEFFECT_DX5*) s_eff)->rglDirection = s_dir;
 		((DIEFFECT_DX5*) s_eff)->rgdwAxes = s_effectAxes;
-		((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
+		((DIEFFECT_DX5*) s_eff)->cAxes = p_numAxes;
 		((DIEFFECT_DX5*) s_eff)->lpEnvelope = NULL;
 		((DIEFFECT*) s_eff)->dwStartDelay = 0;
 		((DIEFFECT_DX5*) s_eff)->lpvTypeSpecificParams = s_per;
@@ -377,7 +372,7 @@ LPCDIEFFECT FUN_004ed030(int p_type, float p_frequency, float p_magnitude)
 }
 
 // FUNCTION: LEGORACERS2 0x4ed250
-LPCDIEFFECT FUN_004ed250(int p_type, float p_frequency, float p_magnitude, float p_duration)
+LPCDIEFFECT BuildRumbleEffect(int p_numAxes, float p_frequency, float p_magnitude, float p_duration)
 {
 	static char s_buf[0x38 + 0x10 + 0x14 + 0xc];
 	static char* s_eff = s_buf;
@@ -399,7 +394,7 @@ LPCDIEFFECT FUN_004ed250(int p_type, float p_frequency, float p_magnitude, float
 		((DIEFFECT_DX5*) s_eff)->dwTriggerRepeatInterval = 0;
 		((DIEFFECT_DX5*) s_eff)->rglDirection = s_dir;
 		((DIEFFECT_DX5*) s_eff)->rgdwAxes = s_effectAxes;
-		((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
+		((DIEFFECT_DX5*) s_eff)->cAxes = p_numAxes;
 		((DIEFFECT*) s_eff)->dwStartDelay = 0;
 		((DIEFFECT_DX5*) s_eff)->lpEnvelope = NULL;
 		((DIEFFECT_DX5*) s_eff)->lpvTypeSpecificParams = s_per;
@@ -439,121 +434,121 @@ LPCDIEFFECT FUN_004ed250(int p_type, float p_frequency, float p_magnitude, float
 }
 
 // FUNCTION: LEGORACERS2 0x4ed520
-void cForceEffect::FUN_004ed520(float p_x, float p_y)
+void cForceEffect::SetConstantForce(float p_x, float p_y)
 {
 	LR2_DEAD_DEBUG_ASM();
-	LPCDIEFFECT effect = FUN_004ec820(m_unk0x0c, p_x, p_y);
+	LPCDIEFFECT effect = BuildConstantForceEffect(m_numAxes, p_x, p_y);
 	g_effectResult = m_effect->SetParameters(effect, 0x20000140);
 	if (g_effectResult != 0) {
-		FUN_004aed00(m_device, g_effectResult, "IDirectInputEffect_SetParameters");
+		CheckDirectInputResult(m_device, g_effectResult, "IDirectInputEffect_SetParameters");
 	}
 	else {
-		m_unk0x08 = 1;
+		m_playing = 1;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ed580
-void cForceEffect::FUN_004ed580(float p_coefficient)
+void cForceEffect::SetSpring(float p_coefficient)
 {
 	LR2_DEAD_DEBUG_ASM();
 	if (m_effect) {
-		LPCDIEFFECT effect = FUN_004eca50(m_unk0x0c, p_coefficient);
+		LPCDIEFFECT effect = BuildSpringEffect(m_numAxes, p_coefficient);
 		g_effectResult = m_effect->SetParameters(effect, 0x20000100);
 		if (g_effectResult != 0) {
-			FUN_004aed00(m_device, g_effectResult, "IDirectInputEffect_SetParameters");
+			CheckDirectInputResult(m_device, g_effectResult, "IDirectInputEffect_SetParameters");
 		}
 		else {
-			m_unk0x08 = 1;
+			m_playing = 1;
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ed5e0
-void cForceEffect::FUN_004ed5e0(float p_coefficient)
+void cForceEffect::SetFriction(float p_coefficient)
 {
 	LR2_DEAD_DEBUG_ASM();
 	if (m_effect) {
-		LPCDIEFFECT effect = FUN_004ecbe0(m_unk0x0c, p_coefficient);
+		LPCDIEFFECT effect = BuildFrictionEffect(m_numAxes, p_coefficient);
 		g_effectResult = m_effect->SetParameters(effect, 0x20000100);
 		if (g_effectResult != 0) {
-			FUN_004aed00(m_device, g_effectResult, "IDirectInputEffect_SetParameters");
+			CheckDirectInputResult(m_device, g_effectResult, "IDirectInputEffect_SetParameters");
 		}
 		else {
-			m_unk0x08 = 1;
+			m_playing = 1;
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ed640
-void cForceEffect::FUN_004ed640(float p_x, float p_y)
+void cForceEffect::SetJolt(float p_x, float p_y)
 {
 	if (m_effect) {
-		LPCDIEFFECT effect = FUN_004ecd70(m_unk0x0c, p_x, p_y);
+		LPCDIEFFECT effect = BuildJoltEffect(m_numAxes, p_x, p_y);
 		g_effectResult = m_effect->SetParameters(effect, 0x20000141);
 		if (g_effectResult != 0) {
-			FUN_004aed00(m_device, g_effectResult, "IDirectInputEffect_SetParameters");
+			CheckDirectInputResult(m_device, g_effectResult, "IDirectInputEffect_SetParameters");
 		}
 		else {
-			m_unk0x08 = 1;
+			m_playing = 1;
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ed6a0
-void cForceEffect::FUN_004ed6a0(float p_frequency, float p_magnitude)
+void cForceEffect::SetSine(float p_frequency, float p_magnitude)
 {
 	LR2_DEAD_DEBUG_ASM();
 	if (m_effect) {
-		LPCDIEFFECT effect = FUN_004ed030(m_unk0x0c, p_frequency, p_magnitude);
+		LPCDIEFFECT effect = BuildSineEffect(m_numAxes, p_frequency, p_magnitude);
 		g_effectResult = m_effect->SetParameters(effect, 0x20000100);
 		if (g_effectResult != 0) {
-			FUN_004aed00(m_device, g_effectResult, "IDirectInputEffect_SetParameters");
+			CheckDirectInputResult(m_device, g_effectResult, "IDirectInputEffect_SetParameters");
 		}
 		else {
-			m_unk0x08 = 1;
+			m_playing = 1;
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ed700
-void cForceEffect::FUN_004ed700(float p_frequency, float p_magnitude, float p_duration)
+void cForceEffect::SetRumble(float p_frequency, float p_magnitude, float p_duration)
 {
 	if (m_effect) {
-		LPCDIEFFECT effect = FUN_004ed250(m_unk0x0c, p_frequency, p_magnitude, p_duration);
+		LPCDIEFFECT effect = BuildRumbleEffect(m_numAxes, p_frequency, p_magnitude, p_duration);
 		g_effectResult = m_effect->SetParameters(effect, 0x20000101);
 		if (g_effectResult != 0) {
-			FUN_004aed00(m_device, g_effectResult, "IDirectInputEffect_SetParameters");
+			CheckDirectInputResult(m_device, g_effectResult, "IDirectInputEffect_SetParameters");
 		}
 		else {
-			m_unk0x08 = 1;
+			m_playing = 1;
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ed760
-void cForceEffect::FUN_004ed760(float p_a, float p_b, float p_c)
+void cForceEffect::SetSquare(float p_a, float p_b, float p_c)
 {
 	if (m_effect) {
-		LPCDIEFFECT effect = FUN_00473140(m_unk0x0c, p_a, p_b, p_c);
+		LPCDIEFFECT effect = BuildSquareEffect(m_numAxes, p_a, p_b, p_c);
 		g_effectResult = m_effect->SetParameters(effect, 0x20000140);
 		if (g_effectResult != 0) {
-			FUN_004aed00(m_device, g_effectResult, "IDirectInputEffect_SetParameters");
+			CheckDirectInputResult(m_device, g_effectResult, "IDirectInputEffect_SetParameters");
 		}
 		else {
-			m_unk0x08 = 1;
+			m_playing = 1;
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ed7c0
-int cForceEffect::FUN_004ed7c0()
+int cForceEffect::Stop()
 {
-	if (m_effect == NULL || m_unk0x08 == 0) {
+	if (m_effect == NULL || m_playing == 0) {
 		return 0;
 	}
 
 	g_effectResult = m_effect->Stop();
-	m_unk0x08 = 0;
+	m_playing = 0;
 	for (int i = 0; i < 2; i++) {
 		m_unk0xe0 = 0;
 	}
@@ -561,7 +556,7 @@ int cForceEffect::FUN_004ed7c0()
 }
 
 // FUNCTION: LEGORACERS2 0x4ed810
-int cForceEffect::FUN_004ed810()
+int cForceEffect::Release()
 {
 	if (m_effect) {
 		m_effect->Unload();
@@ -570,8 +565,8 @@ int cForceEffect::FUN_004ed810()
 	}
 
 	m_device = NULL;
-	m_unk0x08 = 0;
-	m_unk0x0c = 0;
+	m_playing = 0;
+	m_numAxes = 0;
 	return 1;
 }
 
@@ -579,25 +574,25 @@ int cForceEffect::FUN_004ed810()
 void cJoystick::Shutdown()
 {
 	SetForegroundWindow(g_appState.m_hwnd);
-	FUN_004ee0c0();
-	FUN_004ee600();
-	FUN_004ee660(1);
-	FUN_004ee110();
+	Acquire();
+	ReleaseForceEffects();
+	SetAutoCentre(1);
+	Unacquire();
 	if (m_device) {
 		m_device->Release();
 		m_device = NULL;
 	}
 
-	m_unk0x2118 = 0;
+	m_initialised = 0;
 	m_numAxes = 0;
 	m_numForceAxes = 0;
-	m_unk0x211c = 0;
+	m_seenInput = 0;
 	m_forceEnabled = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4ed8c0
 cJoystick::cJoystick()
-	: m_numAxes(0), m_numForceAxes(0), m_acquired(0), m_unk0x2118(0), m_forceEnabled(0)
+	: m_numAxes(0), m_numForceAxes(0), m_acquired(0), m_initialised(0), m_forceEnabled(0)
 {
 	m_type = tJoystick;
 }
@@ -609,40 +604,40 @@ int cJoystick::IsAForceFeedbackDevice()
 }
 
 // FUNCTION: LEGORACERS2 0x4ed950
-void cJoystick::FUN_004ed950()
+void cJoystick::InitialiseAxes()
 {
 	m_numAxes = 6;
 	for (int i = 0; i < m_numAxes; i++) {
-		m_axes[i].FUN_004edc10((int) &m_state, i * 4, m_device);
+		m_axes[i].Initialise((int) &m_state, i * 4, m_device);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ed9a0
-int cJoystick::FUN_004ed9a0(const DIDEVICEINSTANCE* p_instance)
+int cJoystick::Initialise(const DIDEVICEINSTANCE* p_instance)
 {
 	LPDIRECTINPUTDEVICE8 device;
 	DIDEVCAPS* caps;
 
 	SetForegroundWindow(g_appState.m_hwnd);
-	if (m_unk0x2118) {
+	if (m_initialised) {
 		Shutdown();
 	}
 
 	m_type = tJoystick;
-	m_unk0x2118 = 1;
-	m_unk0x211c = 0;
+	m_initialised = 1;
+	m_seenInput = 0;
 	m_forceEnabled = 0;
 
 	caps = &m_caps;
 	g_effectResult = g_inputManager.m_directInput->CreateDevice(p_instance->guidInstance, &device, NULL);
-	FUN_004aed00(device, g_effectResult, "CreateDevice");
+	CheckDirectInputResult(device, g_effectResult, "CreateDevice");
 	m_device = device;
 
 	g_effectResult = m_device->SetDataFormat(&c_dfDIJoystick);
-	FUN_004aed00(m_device, g_effectResult, "IDirectInputDevice8_SetDataFormat");
+	CheckDirectInputResult(m_device, g_effectResult, "IDirectInputDevice8_SetDataFormat");
 
 	g_effectResult = m_device->SetCooperativeLevel(g_appState.m_hwnd, DISCL_EXCLUSIVE | DISCL_FOREGROUND);
-	FUN_004aed00(m_device, g_effectResult, "IDirectInputDevice8_SetCooperativeLevel");
+	CheckDirectInputResult(m_device, g_effectResult, "IDirectInputDevice8_SetCooperativeLevel");
 
 	__asm {
 		mov edx, 0x2c
@@ -670,29 +665,29 @@ int cJoystick::FUN_004ed9a0(const DIDEVICEINSTANCE* p_instance)
 	caps->dwSize = sizeof(DIDEVCAPS);
 
 	g_effectResult = m_device->GetCapabilities(caps);
-	FUN_004aed00(m_device, g_effectResult, "IDirectInputDevice8_GetCapabilities");
+	CheckDirectInputResult(m_device, g_effectResult, "IDirectInputDevice8_GetCapabilities");
 
 	m_numAxes = 0;
 	m_numForceAxes = 0;
-	FUN_004ee0c0();
+	Acquire();
 
-	g_effectResult = m_device->EnumObjects(FUN_004edbd0, this, DIDFT_AXIS);
-	FUN_004aed00(m_device, g_effectResult, "IDirectInputDevice8_EnumObjects");
+	g_effectResult = m_device->EnumObjects(EnumJoystickAxesCallback, this, DIDFT_AXIS);
+	CheckDirectInputResult(m_device, g_effectResult, "IDirectInputDevice8_EnumObjects");
 
 	g_pJoystick = this;
-	FUN_004ed950();
+	InitialiseAxes();
 	if (caps->dwFlags & DIDC_FORCEFEEDBACK) {
-		FUN_004ee190(this);
+		CreateForceEffects(this);
 	}
 
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4edb50
-BOOL CALLBACK FUN_004edb50(const DIDEVICEINSTANCE* p_instance, void* p_ref)
+BOOL CALLBACK EnumJoysticksCallback(const DIDEVICEINSTANCE* p_instance, void* p_ref)
 {
 	cJoystick* joystick = new cJoystick();
-	if (joystick->FUN_004ed9a0(p_instance) == 1) {
+	if (joystick->Initialise(p_instance) == 1) {
 		g_inputManager.FUN_004af090(joystick);
 	}
 	else if (joystick) {
@@ -703,16 +698,16 @@ BOOL CALLBACK FUN_004edb50(const DIDEVICEINSTANCE* p_instance, void* p_ref)
 }
 
 // FUNCTION: LEGORACERS2 0x4edbd0
-BOOL CALLBACK FUN_004edbd0(const DIDEVICEOBJECTINSTANCE* p_object, void* p_ref)
+BOOL CALLBACK EnumJoystickAxesCallback(const DIDEVICEOBJECTINSTANCE* p_object, void* p_ref)
 {
-	return ((cJoystick*) p_ref)->FUN_004edd20(p_object);
+	return ((cJoystick*) p_ref)->EnumAxis(p_object);
 }
 
 // FUNCTION: LEGORACERS2 0x4edbf0
 cJoystickAxis::cJoystickAxis()
 {
 	m_offset = 0;
-	m_unk0x08 = 0;
+	m_rangeSet = 0;
 	m_value = NULL;
 	m_device = NULL;
 	m_range = 1.0f;
@@ -721,16 +716,16 @@ cJoystickAxis::cJoystickAxis()
 }
 
 // FUNCTION: LEGORACERS2 0x4edc10
-void cJoystickAxis::FUN_004edc10(int p_state, int p_offset, LPDIRECTINPUTDEVICE8 p_device)
+void cJoystickAxis::Initialise(int p_state, int p_offset, LPDIRECTINPUTDEVICE8 p_device)
 {
 	m_device = p_device;
 	m_offset = p_offset;
 	m_value = (int*) (p_state + p_offset);
-	m_unk0x08 = FUN_004edc50(-255.0f, 255.0f);
+	m_rangeSet = SetRange(-255.0f, 255.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x4edc50
-int cJoystickAxis::FUN_004edc50(float p_min, float p_max)
+int cJoystickAxis::SetRange(float p_min, float p_max)
 {
 	DIPROPRANGE range;
 	int tmp;
@@ -753,21 +748,21 @@ int cJoystickAxis::FUN_004edc50(float p_min, float p_max)
 	if (g_effectResult != 0) {
 		m_min = p_min;
 		m_max = p_max;
-		m_unk0x08 = 0;
+		m_rangeSet = 0;
 	}
 	else {
 		m_min = (float) range.lMin;
 		m_max = (float) range.lMax;
-		m_unk0x08 = 1;
+		m_rangeSet = 1;
 	}
 	UpdateRange();
-	return m_unk0x08;
+	return m_rangeSet;
 }
 
 // FUNCTION: LEGORACERS2 0x4edcf0
-float cJoystickAxis::FUN_004edcf0()
+float cJoystickAxis::GetPosition()
 {
-	if (m_unk0x08 == 0) {
+	if (m_rangeSet == 0) {
 		return 0.0f;
 	}
 
@@ -776,7 +771,7 @@ float cJoystickAxis::FUN_004edcf0()
 }
 
 // FUNCTION: LEGORACERS2 0x4edd20
-int cJoystick::FUN_004edd20(const DIDEVICEOBJECTINSTANCE* p_object)
+int cJoystick::EnumAxis(const DIDEVICEOBJECTINSTANCE* p_object)
 {
 	if (m_numAxes >= 0x20) {
 		return 0;
@@ -877,7 +872,7 @@ int cJoystick::UpdateFromHardware(int p_flag)
 	}
 
 done:
-	FUN_004edf20();
+	CalibrateAxes();
 	return 1;
 }
 
@@ -885,7 +880,7 @@ done:
 void cJoystick::RemoveAllForces()
 {
 	for (int i = 0; i < 7; i++) {
-		m_effects[i].FUN_004ed7c0();
+		m_effects[i].Stop();
 	}
 }
 
@@ -908,18 +903,18 @@ int cJoystick::GetAxesNum()
 }
 
 // FUNCTION: LEGORACERS2 0x4edf20
-void cJoystick::FUN_004edf20()
+void cJoystick::CalibrateAxes()
 {
 	DIDEVCAPS* caps = &m_caps;
 
-	if (m_unk0x211c == 0 && m_device != NULL) {
+	if (m_seenInput == 0 && m_device != NULL) {
 		if (m_state.lX | m_state.lY | m_state.lZ | m_state.lRx | m_state.lRy | m_state.lRz | m_state.rglSlider[0] | m_state.rglSlider[1]) {
-			m_unk0x211c = 1;
+			m_seenInput = 1;
 			if (caps->dwAxes > 2) {
 				if (m_numAxes > 1) {
 					int i = 1;
 					do {
-						m_axes[i].FUN_004edfc0();
+						m_axes[i].ExtendRange();
 						i++;
 					} while (i < m_numAxes);
 				}
@@ -929,9 +924,9 @@ void cJoystick::FUN_004edf20()
 }
 
 // FUNCTION: LEGORACERS2 0x4edfc0
-void cJoystickAxis::FUN_004edfc0()
+void cJoystickAxis::ExtendRange()
 {
-	if (m_unk0x08 != 0) {
+	if (m_rangeSet != 0) {
 		float pos = ((float) *m_value - m_min) / m_range;
 		pos = (pos + pos) - 1.0f;
 		if (pos > 0.5f) {
@@ -970,59 +965,59 @@ float cJoystick::GetButton(int p_button)
 float cJoystick::GetAxisPosition(int p_axis)
 {
 	if (p_axis < m_numAxes && p_axis >= 0) {
-		return m_axes[p_axis].FUN_004edcf0();
+		return m_axes[p_axis].GetPosition();
 	}
 
 	return 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x4ee0c0
-int cJoystick::FUN_004ee0c0()
+int cJoystick::Acquire()
 {
 	g_effectResult = m_device->Acquire();
 	m_acquired = 1;
-	FUN_004aed00(m_device, g_effectResult, "IDirectInputDevice8_Acquire");
+	CheckDirectInputResult(m_device, g_effectResult, "IDirectInputDevice8_Acquire");
 	return g_effectResult == 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4ee110
-int cJoystick::FUN_004ee110()
+int cJoystick::Unacquire()
 {
 	m_acquired = 0;
 	g_effectResult = m_device->Unacquire();
-	FUN_004aed00(m_device, g_effectResult, "IDirectInputDevice8_Unacquire");
+	CheckDirectInputResult(m_device, g_effectResult, "IDirectInputDevice8_Unacquire");
 	return g_effectResult == 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4ee160
-void cJoystick::FUN_004ee160()
+void cJoystick::ResetForceFeedback()
 {
 	g_effectResult = m_device->SendForceFeedbackCommand(1);
-	FUN_004aed00(m_device, g_effectResult, "IDirectInputDevice8_SendForceFeedbackCommand");
+	CheckDirectInputResult(m_device, g_effectResult, "IDirectInputDevice8_SendForceFeedbackCommand");
 }
 
 // FUNCTION: LEGORACERS2 0x4ee190
-void cJoystick::FUN_004ee190(cJoystick* p_joystick)
+void cJoystick::CreateForceEffects(cJoystick* p_joystick)
 {
-	FUN_004ee160();
+	ResetForceFeedback();
 
 	m_effects[tForceEffectConstant] = cForceEffect(GetDevice(), tForceEffectConstant, m_numForceAxes);
-	FUN_004aed00(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
+	CheckDirectInputResult(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
 	m_effects[tForceEffectSine] = cForceEffect(GetDevice(), tForceEffectSine, m_numForceAxes);
-	FUN_004aed00(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
+	CheckDirectInputResult(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
 	m_effects[tForceEffectFriction] = cForceEffect(GetDevice(), tForceEffectFriction, m_numForceAxes);
-	FUN_004aed00(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
+	CheckDirectInputResult(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
 	m_effects[tForceEffectSpring] = cForceEffect(GetDevice(), tForceEffectSpring, m_numForceAxes);
-	FUN_004aed00(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
+	CheckDirectInputResult(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
 	m_effects[tForceEffectSquare] = cForceEffect(GetDevice(), tForceEffectSquare, m_numForceAxes);
-	FUN_004aed00(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
+	CheckDirectInputResult(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
 	m_effects[tForceEffectJolt] = cForceEffect(GetDevice(), tForceEffectJolt, m_numForceAxes);
-	FUN_004aed00(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
+	CheckDirectInputResult(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
 	m_effects[tForceEffectRumble] = cForceEffect(GetDevice(), tForceEffectRumble, m_numForceAxes);
-	FUN_004aed00(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
+	CheckDirectInputResult(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
 
-	FUN_004ee110();
-	FUN_004ee660(0);
+	Unacquire();
+	SetAutoCentre(0);
 }
 
 // FUNCTION: LEGORACERS2 0x4ee3d0
@@ -1032,12 +1027,12 @@ void cJoystick::ApplyConstantForce(int p_motor, float p_value)
 		switch (p_motor) {
 		case 0:
 			if (m_numAxes > 0) {
-				m_effects[tForceEffectConstant].FUN_004ed520(p_value, 0);
+				m_effects[tForceEffectConstant].SetConstantForce(p_value, 0);
 			}
 			break;
 		case 1:
 			if (m_numAxes > 1) {
-				m_effects[tForceEffectConstant].FUN_004ed520(0, p_value);
+				m_effects[tForceEffectConstant].SetConstantForce(0, p_value);
 			}
 			break;
 		}
@@ -1048,7 +1043,7 @@ void cJoystick::ApplyConstantForce(int p_motor, float p_value)
 void cJoystick::ApplySpring(float p_coefficient)
 {
 	if (m_forceEnabled) {
-		m_effects[tForceEffectSpring].FUN_004ed580(p_coefficient);
+		m_effects[tForceEffectSpring].SetSpring(p_coefficient);
 	}
 }
 
@@ -1056,7 +1051,7 @@ void cJoystick::ApplySpring(float p_coefficient)
 void cJoystick::ApplyFriction(float p_coefficient)
 {
 	if (m_forceEnabled) {
-		m_effects[tForceEffectFriction].FUN_004ed5e0(p_coefficient);
+		m_effects[tForceEffectFriction].SetFriction(p_coefficient);
 	}
 }
 
@@ -1064,7 +1059,7 @@ void cJoystick::ApplyFriction(float p_coefficient)
 void cJoystick::ApplySinePeriodic(float p_frequency, float p_magnitude)
 {
 	if (m_forceEnabled) {
-		m_effects[tForceEffectSine].FUN_004ed6a0(p_frequency, p_magnitude);
+		m_effects[tForceEffectSine].SetSine(p_frequency, p_magnitude);
 	}
 }
 
@@ -1072,7 +1067,7 @@ void cJoystick::ApplySinePeriodic(float p_frequency, float p_magnitude)
 void cJoystick::ApplyJolt(float p_strength)
 {
 	if (m_forceEnabled) {
-		m_effects[tForceEffectJolt].FUN_004ed640(p_strength, p_strength);
+		m_effects[tForceEffectJolt].SetJolt(p_strength, p_strength);
 	}
 }
 
@@ -1080,7 +1075,7 @@ void cJoystick::ApplyJolt(float p_strength)
 void cJoystick::ApplySquarePeriodic(float p_a, float p_b, float p_c)
 {
 	if (m_forceEnabled) {
-		m_effects[tForceEffectSquare].FUN_004ed760(p_a, p_b, p_c);
+		m_effects[tForceEffectSquare].SetSquare(p_a, p_b, p_c);
 	}
 }
 
@@ -1088,7 +1083,7 @@ void cJoystick::ApplySquarePeriodic(float p_a, float p_b, float p_c)
 void cJoystick::ApplyRumble(float p_frequency, float p_magnitude, float p_duration)
 {
 	if (m_forceEnabled) {
-		m_effects[tForceEffectRumble].FUN_004ed700(p_frequency, p_magnitude, p_duration);
+		m_effects[tForceEffectRumble].SetRumble(p_frequency, p_magnitude, p_duration);
 	}
 }
 
@@ -1096,7 +1091,7 @@ void cJoystick::ApplyRumble(float p_frequency, float p_magnitude, float p_durati
 void cJoystick::RemoveConstantForce()
 {
 	if (m_forceEnabled) {
-		m_effects[tForceEffectConstant].FUN_004ed7c0();
+		m_effects[tForceEffectConstant].Stop();
 	}
 }
 
@@ -1104,7 +1099,7 @@ void cJoystick::RemoveConstantForce()
 void cJoystick::RemoveRumble()
 {
 	if (m_forceEnabled) {
-		m_effects[tForceEffectRumble].FUN_004ed7c0();
+		m_effects[tForceEffectRumble].Stop();
 	}
 }
 
@@ -1112,7 +1107,7 @@ void cJoystick::RemoveRumble()
 void cJoystick::RemoveSpring()
 {
 	if (m_forceEnabled) {
-		m_effects[tForceEffectSpring].FUN_004ed7c0();
+		m_effects[tForceEffectSpring].Stop();
 	}
 }
 
@@ -1120,7 +1115,7 @@ void cJoystick::RemoveSpring()
 void cJoystick::RemoveFriction()
 {
 	if (m_forceEnabled) {
-		m_effects[tForceEffectFriction].FUN_004ed7c0();
+		m_effects[tForceEffectFriction].Stop();
 	}
 }
 
@@ -1128,7 +1123,7 @@ void cJoystick::RemoveFriction()
 void cJoystick::RemoveSinePeriodic()
 {
 	if (m_forceEnabled) {
-		m_effects[tForceEffectSine].FUN_004ed7c0();
+		m_effects[tForceEffectSine].Stop();
 	}
 }
 
@@ -1136,7 +1131,7 @@ void cJoystick::RemoveSinePeriodic()
 void cJoystick::RemoveSquarePeriodic()
 {
 	if (m_forceEnabled) {
-		m_effects[tForceEffectSquare].FUN_004ed7c0();
+		m_effects[tForceEffectSquare].Stop();
 	}
 }
 
@@ -1144,24 +1139,24 @@ void cJoystick::RemoveSquarePeriodic()
 void cJoystick::RemoveJolt()
 {
 	if (m_forceEnabled) {
-		m_effects[tForceEffectJolt].FUN_004ed7c0();
+		m_effects[tForceEffectJolt].Stop();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ee600
-void cJoystick::FUN_004ee600()
+void cJoystick::ReleaseForceEffects()
 {
 	g_effectResult = m_device->SendForceFeedbackCommand(2);
-	FUN_004aed00(m_device, g_effectResult, "IDirectInputDevice8_SendForceFeedbackCommand");
+	CheckDirectInputResult(m_device, g_effectResult, "IDirectInputDevice8_SendForceFeedbackCommand");
 	for (int i = 0; i < 7; i++) {
-		m_effects[i].FUN_004ed810();
+		m_effects[i].Release();
 	}
 
-	FUN_004ee160();
+	ResetForceFeedback();
 }
 
 // FUNCTION: LEGORACERS2 0x4ee660
-void cJoystick::FUN_004ee660(int p_flag)
+void cJoystick::SetAutoCentre(int p_flag)
 {
 	DIPROPDWORD prop;
 	prop.diph.dwSize = sizeof(DIPROPDWORD);
@@ -1173,10 +1168,9 @@ void cJoystick::FUN_004ee660(int p_flag)
 	g_effectResult = m_device->SetProperty(DIPROP_AUTOCENTER, &prop.diph);
 }
 
-// Effect table lookup that returns no effect: the shared `return 0` 0x473140 (folded; annotated in
-// third_party/strmbase/library_folds.txt).
+// The square-wave builder returns no effect (folded with the other `return 0` functions).
 // FUNCTION: LEGORACERS2 0x473140 FOLDED
-const DIEFFECT* FUN_00473140(int, float, float, float)
+const DIEFFECT* BuildSquareEffect(int, float, float, float)
 {
 	return 0;
 }
