@@ -9,8 +9,7 @@
 #include "terrain2.h"
 #include "terrain.h"
 
-// Unit 0x4888a0-0x489060. 0x4888a0/0x4888b0 are the maths.h initialiser; 0x4888c0 (NoName),
-// 0x4888e0, 0x488910 and 0x488940 are further dynamic initialisers.
+// Unit 0x4888a0-0x489060. It starts with the maths.h initialiser and further dynamic initialisers.
 
 // GLOBAL: LEGORACERS2 0x533910
 const float cWeaponOilslick::m_MaxOilTime = 20.0f;
@@ -25,32 +24,32 @@ float cWeaponOilslick::m_SplatSize = 3.5f; // external linkage: stores through p
 float cWeaponOilslick::m_SplatSizeSQ = cWeaponOilslick::m_SplatSize * cWeaponOilslick::m_SplatSize;
 
 
-// Same code as cWeaponIcespikes::ShutDownObject (0x485f90), which the original's vtable shares.
+// Same code as cWeaponIcespikes::ShutDownObject, which the original's vtable shares.
 // FUNCTION: LEGORACERS2 0x485f90 FOLDED
 void cWeaponOilslick::ShutDownObject()
 {
 	cLegoWeapon::ShutDownObject();
-	gpRenderer->UnloadTexture(m_unk0x194, 1);
+	gpRenderer->UnloadTexture(m_texture, 1);
 }
 // FUNCTION: LEGORACERS2 0x488970
 cWeaponOilslick::cWeaponOilslick(sInitLegoWeapon* p_desc)
 	: cLegoWeapon(p_desc)
 {
-	m_unk0x180 = tWeaponOilSlick;
+	m_kind = tWeaponOilSlick;
 }
 
 // FUNCTION: LEGORACERS2 0x4889f0
 void cWeaponOilslick::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		m_unk0x194 = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\oilslick.tga", 0, -1, 1, 1);
+		m_texture = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\oilslick.tga", 0, -1, 1, 1);
 	}
 
 	cLegoWeapon::InitialiseObject();
 	sOilColour col;
 	col.m_r = col.m_g = col.m_b = col.m_a = FloatToInt(255.0f);
 	sOilQuad& q = m_quad; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	q.m_unk0x0c = m_unk0x194;
+	q.m_texture = m_texture;
 	q.m_v[1].m_uv[0].m_x = 1.0f;
 	q.m_v[3].m_uv[0].m_x = 1.0f;
 	q.m_v[2].m_uv[0].m_y = 1.0f;
@@ -59,7 +58,7 @@ void cWeaponOilslick::InitialiseObject()
 	q.m_v[2].m_uv[0].m_x = 0;
 	q.m_v[0].m_uv[0].m_y = 0;
 	q.m_v[1].m_uv[0].m_y = 0;
-	q.m_unk0x04 = 5;
+	q.m_blend = 5;
 	q.m_v[0].m_colour = col;
 	q.m_v[1].m_colour = col;
 	q.m_v[2].m_colour = col;
@@ -83,7 +82,7 @@ void cWeaponOilslick::ActivateWeapon(cLegoRacer* p_a)
 void cWeaponOilslick::UseWeapon()
 {
 	m_state = tWeaponStateReleased;
-	m_unk0x188 = tOilSlickDropping;
+	m_subState = tOilSlickDropping;
 	GetControl().SetUpdateSleep(0);
 
 	GetControl().SetRenderSleep(0);
@@ -107,7 +106,7 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 {
 	int result = cLegoWeapon::UpdateObject(p_dt);
 	if (m_state >= tWeaponStateReleased) {
-		switch (m_unk0x188) {
+		switch (m_subState) {
 		case tOilSlickOnGround:
 			p_dt = p_dt + m_timer;
 			m_timer = p_dt;
@@ -123,7 +122,7 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 			break;
 		default:
 			m_timer = 0;
-			m_unk0x188 = tOilSlickOnGround;
+			m_subState = tOilSlickOnGround;
 		}
 
 		int count = gpRaceData->m_numberOfRacers;
@@ -131,11 +130,11 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 			int i;
 			for (i = 0; i < count; i++) {
 				cLegoRacer* kart = gpRaceData->m_pRacer[i];
-				cLegoRacer* owner = (cLegoRacer*) m_unk0x190;
+				cLegoRacer* owner = (cLegoRacer*) m_ownerRacer;
 				if (kart->m_mode == tRacerModeDriving && kart != owner) {
 					cGeneralMobile* mobile = (cGeneralMobile*) kart->GetCurrentMobile();
 					Vector p = *mobile->GetPos();
-					p -= m_unk0x208;
+					p -= m_centre;
 					float distSq = p.GetLengthSquared();
 					if (distSq <= cWeaponOilslick::m_SplatSizeSQ && kart->m_gripLoss < 1.0f) {
 						kart->m_gripLoss = 1.0f;
@@ -153,12 +152,12 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 // FUNCTION: LEGORACERS2 0x488d60
 void cWeaponOilslick::Render()
 {
-	if (m_state == tWeaponStateReleased && m_unk0x188 != tOilSlickDropping) {
+	if (m_state == tWeaponStateReleased && m_subState != tOilSlickDropping) {
 		gpRenderer->m_caches[0]->Add(tPolygon, 0, &m_quad, 100);
 	}
 }
 
-// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+// UNSURE-NAME file-local cross product; writing it out at the site does not reproduce the original.
 static inline void OilCross(Vector& p_out, const Vector& p_a, const Vector& p_b) // HELPER-FIT
 {
 	float x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
@@ -173,15 +172,15 @@ int cWeaponOilslick::DropASplat()
 {
 	Vector n;
 	Vector hit;
-	Vector from = *m_unk0x190->GetPosition();
+	Vector from = *m_ownerRacer->GetPosition();
 	hit = from;
 	Vector u;
 	Vector w;
-	if (m_unk0x190->m_racerType != tRacerTypeNormal && m_unk0x190->m_racerType != tRacerTypeDinoBoss) {
+	if (m_ownerRacer->m_racerType != tRacerTypeNormal && m_ownerRacer->m_racerType != tRacerTypeDinoBoss) {
 		return 0;
 	}
 
-	if (!(((cOilOwnerPart*) ((cLegoNormalRacer*) m_unk0x190)->m_pCar)->m_unk0x214 & 8)) {
+	if (!(((cOilOwnerPart*) ((cLegoNormalRacer*) m_ownerRacer)->m_pCar)->m_carFlags & 8)) {
 		return 0;
 	}
 
@@ -191,10 +190,10 @@ int cWeaponOilslick::DropASplat()
 
 	gpRaceData->m_pBaseTerrain->GetSupportPoint(from, hit, n);
 
-	Vector* pos = &m_unk0x208;
+	Vector* pos = &m_centre;
 	*pos = n;
-	m_unk0x208 *= 0.1f;
-	m_unk0x208 += hit;
+	m_centre *= 0.1f;
+	m_centre += hit;
 	w.m_x = 0.0f;
 	w.m_z = 1.0f;
 	w.m_y = 0.0f;

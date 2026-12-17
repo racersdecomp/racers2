@@ -65,7 +65,7 @@ struct sIceShardDirs {
 };
 
 
-// Values of cLegoWeapon::m_unk0x188: the life of the spike after UseWeapon. UNSURE-NAME
+// Values of cLegoWeapon::m_subState: the life of the spike after UseWeapon. UNSURE-NAME
 enum eIceSpikeState {
 	tIceSpikeStateStart = 1,
 	tIceSpikeStateRising = 2,

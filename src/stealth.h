@@ -8,7 +8,7 @@ class cSoundVoice;
 
 // Object at 0x5544a4 (a pointer): bonuspickup.h.
 
-// UNSURE-NAME: cLegoWeapon::m_unk0x188 while the stealth weapon is in use; named after the PS2 constants
+// UNSURE-NAME: cLegoWeapon::m_subState while the stealth weapon is in use; named after the PS2 constants
 // that time each phase (m_FadeDownTime, m_StealthTime, m_FadeUpTimeInv).
 enum eStealthState {
 	tStealthFadeDown = 0, // flickering out, along the keyframe table

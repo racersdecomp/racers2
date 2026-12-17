@@ -72,7 +72,7 @@ struct sWhorlCircles {
 // FUNCTION: LEGORACERS2 0x486b90
 cWeaponNemesis::cWeaponNemesis(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
 {
-	m_unk0x180 = tWeaponTornado;
+	m_kind = tWeaponTornado;
 }
 
 // FUNCTION: LEGORACERS2 0x486c60
@@ -223,9 +223,9 @@ void cWeaponNemesis::UseWeapon()
 	m_state = tWeaponStateInUse;
 	GetControl().SetRenderSleep(0);
 	GetControl().SetPhysicsSleep(0);
-	m_unk0x188 = tTornadoLaunch;
+	m_subState = tTornadoLaunch;
 	m_phaseTime = 0.0f;
-	m_centre = *m_unk0x190->GetPosition();
+	m_centre = *m_ownerRacer->GetPosition();
 	m_whorlSize = 0.0f;
 	m_swayAngle = 0.0f;
 	m_ringAngle = 0.0f;
@@ -281,12 +281,12 @@ int cWeaponNemesis::UpdateObject(float p_time)
 			}
 		}
 		if (m_attachFlags & 1) {
-			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->GetCurrentMobile();
+			cGeneralMobile* kart = (cGeneralMobile*) m_ownerRacer->GetCurrentMobile();
 			Vector base = *kart->GetPos();
 			Vector off;
 			off.Set(0.0f, 0.0f, -3.0f);
 			Matrix mat;
-			const Quaternion& rot = *m_unk0x190->GetOrientation();
+			const Quaternion& rot = *m_ownerRacer->GetOrientation();
 			mat = rot;
 			off *= mat;
 			base += off;
@@ -300,7 +300,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 			*w = (float) v * p_time * 1.1f + *w;
 			w--;
 		} while (n >= 0);
-		switch (m_unk0x188) {
+		switch (m_subState) {
 		case tTornadoLoop:
 			m_phaseTime = p_time + m_phaseTime;
 			if (m_phaseTime > m_ReleaseTime) {
@@ -308,13 +308,13 @@ int cWeaponNemesis::UpdateObject(float p_time)
 				force.m_kind = 1;
 				force.m_mag = 15.0f;
 				force.m_dir = Vector(0.0f, 0.0f, 0.0f);
-				m_unk0x190->HitRacerWithWeapon(m_unk0x180, 0, &force);
-				m_unk0x188 = tTornadoFade;
+				m_ownerRacer->HitRacerWithWeapon(m_kind, 0, &force);
+				m_subState = tTornadoFade;
 				m_phaseTime = 0.0f;
 				m_whorlSizeRate = m_whorlSize / m_FadeTime;
 			}
-			if (!(m_unk0x190->GetControlData(0)->m_buttons[1] & 8)) {
-				m_unk0x188 = tTornadoDrop;
+			if (!(m_ownerRacer->GetControlData(0)->m_buttons[1] & 8)) {
+				m_subState = tTornadoDrop;
 				m_attachFlags &= ~1;
 				m_dropSound->StartSound();
 			}
@@ -328,7 +328,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 				}
 			}
 			if (m_phaseTime > m_ReleaseTime) {
-				m_unk0x188 = tTornadoFade;
+				m_subState = tTornadoFade;
 				m_phaseTime = 0.0f;
 				m_whorlSizeRate = m_whorlSize / m_FadeTime;
 			}
@@ -344,12 +344,12 @@ int cWeaponNemesis::UpdateObject(float p_time)
 			}
 			break;
 		default:
-			m_unk0x188 = tTornadoGrow;
+			m_subState = tTornadoGrow;
 		case tTornadoGrow:
 			m_phaseTime = p_time + m_phaseTime;
 			m_whorlSize = p_time * m_whorlSizeRate + m_whorlSize;
 			if (m_phaseTime > m_GrowTime) {
-				m_unk0x188 = tTornadoLoop;
+				m_subState = tTornadoLoop;
 				m_phaseTime = 0.0f;
 			}
 		}
@@ -386,7 +386,7 @@ int cWeaponNemesis::PreparePhysics()
 	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 		sTorForce force;
 		cLegoRacer* racer = (cLegoRacer*) gpRaceData->m_pRacer[i];
-		if (racer != (cLegoRacer*) m_unk0x190) {
+		if (racer != (cLegoRacer*) m_ownerRacer) {
 			cGeneralMobile* kart = (cGeneralMobile*) racer->GetCurrentMobile();
 			Vector d = *kart->GetPos();
 			d -= m_centre;
@@ -408,7 +408,7 @@ int cWeaponNemesis::PreparePhysics()
 				force.m_dir.m_x = d.m_x;
 				force.m_dir.m_y = d.m_y;
 				force.m_dir.m_z = d.m_z;
-				racer->HitRacerWithWeapon(m_unk0x180, 0, &force);
+				racer->HitRacerWithWeapon(m_kind, 0, &force);
 			}
 		}
 	}
@@ -479,15 +479,15 @@ int cWeaponNemesis::PreparePhysics()
 // FUNCTION: LEGORACERS2 0x4882e0
 void cWeaponNemesis::Render()
 {
-	if (m_state == tWeaponStateInUse && m_unk0x188 != tTornadoLaunch) {
+	if (m_state == tWeaponStateInUse && m_subState != tTornadoLaunch) {
 		Vector pos;
 		if (m_attachFlags & 1) {
-			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->GetCurrentMobile();
+			cGeneralMobile* kart = (cGeneralMobile*) m_ownerRacer->GetCurrentMobile();
 			Vector base = kart->m_pRenderObject->m_pos;
 			Vector off;
 			off.Set(0.0f, 0.0f, -3.0f);
 			Matrix mat;
-			const Quaternion& rot = *m_unk0x190->GetOrientation();
+			const Quaternion& rot = *m_ownerRacer->GetOrientation();
 			mat = rot;
 			off *= mat;
 			// UNSURE-FORM (X87-FIRST-REF): written out rather than `base += off`; off is filled through Set

@@ -123,7 +123,7 @@ void cBonusVortex::InitialiseObject()
 	int n;
 	for (ring = 0; ring < 5; ring++) {
 		for (n = 0; n < 16; n++) {
-			m_funnel[ring * 16 + n].m_unk0x0c = m_funnelTex[0];
+			m_funnel[ring * 16 + n].m_texture = m_funnelTex[0];
 			m_funnel[ring * 16 + n].m_v[0].m_uv[0].m_x = 0.0f;
 			m_funnel[ring * 16 + n].m_v[1].m_uv[0].m_x = 1.0f;
 			m_funnel[ring * 16 + n].m_v[2].m_uv[0].m_x = 0.0f;
@@ -132,7 +132,7 @@ void cBonusVortex::InitialiseObject()
 			m_funnel[ring * 16 + n].m_v[1].m_uv[0].m_y = 0.0f;
 			m_funnel[ring * 16 + n].m_v[2].m_uv[0].m_y = 1.0f;
 			m_funnel[ring * 16 + n].m_v[3].m_uv[0].m_y = 1.0f;
-			m_funnel[ring * 16 + n].m_unk0x04 = 1;
+			m_funnel[ring * 16 + n].m_blend = 1;
 			m_funnel[ring * 16 + n].m_v[0].m_colour = colA;
 			m_funnel[ring * 16 + n].m_v[1].m_colour = colA;
 			m_funnel[ring * 16 + n].m_v[2].m_colour = colA;
@@ -153,7 +153,7 @@ void cBonusVortex::InitialiseObject()
 	for (ring = 0; ring < 5; ring++) {
 		sOilQuad* q = &m_cone[ring * 6];
 		for (i = 0; i < 6; i++, q++) {
-			q->m_unk0x0c = m_coneTex[i];
+			q->m_texture = m_coneTex[i];
 			memset(&q->m_v[0].m_uv[0], 0, 8);
 			q->m_v[1].m_uv[0].m_x = 1.0f;
 			q->m_v[2].m_uv[0].m_x = 0.0f;
@@ -161,7 +161,7 @@ void cBonusVortex::InitialiseObject()
 			q->m_v[1].m_uv[0].m_y = 0.0f;
 			q->m_v[2].m_uv[0].m_y = 1.0f;
 			q->m_v[3].m_uv[0].m_y = 1.0f;
-			q->m_unk0x04 = 2;
+			q->m_blend = 2;
 			q->m_v[0].m_colour = colB;
 			q->m_v[1].m_colour = colB;
 			q->m_v[2].m_colour = colB;
@@ -361,7 +361,7 @@ void cBonusVortex::Render()
 				quad->m_v[2].m_pos = WhorlPoints[r + 1][j];
 				quad->m_v[1].m_pos = WhorlPoints[r][next];
 				quad->m_v[3].m_pos = WhorlPoints[r + 1][next];
-				quad->m_unk0x0c = m_funnelTex[(m_frame + r) % 16];
+				quad->m_texture = m_funnelTex[(m_frame + r) % 16];
 				cRenderer* renderer = gpRenderer;
 				renderer->m_caches[0]->Add(tPolygon, 0, quad, 100);
 			}

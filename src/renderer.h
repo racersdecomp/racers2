@@ -148,8 +148,7 @@ struct sMaterialParams {
 struct sMaterialColourValue {
 	sMaterialColourValue() {}
 	sMaterialColourValue(float p_r, float p_g, float p_b, float p_a) : m_r(p_r), m_g(p_g), m_b(p_b), m_a(p_a) {}
-	// Scales all four components (inlined; a colour local reused across two scalings keeps the
-	// original's operand order, 0x491040 / 0x48f850).
+	// Scales all four components.
 	void operator*=(float p_s)
 	{
 		m_r *= p_s;
@@ -213,15 +212,15 @@ struct sMaterialInfo {
 	float m_power;                   // 0x40
 	float m_transparency;            // 0x44 opacity
 	eTransparencyType m_transparencyType; // 0x48 nonzero = blended
-	char m_animName;                 // 0x4c name (8 bytes); nonzero = in the list at 0xa0
-	char m_unk0x4d[7];
+	char m_animName;                 // 0x4c name (8 bytes); nonzero = listed in m_pAnimatedMaterials
+	char m_animNameRest[7];          // 0x4d the rest of PS2 AnimName[8]. UNSURE-NAME
 	tMaterialCallback m_pCallback;   // 0x54 callback
 };
 
-// PS2 cMaterial: a material slot of the renderer (0x7d of them at cRenderer::m_unk0x88).
+// PS2 cMaterial: a material slot of the renderer (0x7d of them at cRenderer::m_pMaterials).
 // SIZE 0x5c
 struct cMaterial : public sMaterialInfo {
-	cMaterial* AddRef() // op63: was a file-local copy in texture.cpp. UNSURE-NAME
+	cMaterial* AddRef() // UNSURE-NAME
 	{
 		m_referenceCount++;
 		return this;
@@ -254,7 +253,7 @@ public:
 	// Inline: expanded in the display's constructor, called where the renderer creates its sequences.
 	// p_flags is an int: only its low byte is read (`mov cl,[esp+4]; and ecx,0xf`), computed in 32 bits.
 	// FUNCTION: LEGORACERS2 0x4be2f0
-	cTextureObject(int p_flags) { m_unk0x06 = (p_flags & 0xf) << 2 | (m_unk0x06 & 0xc000); }
+	cTextureObject(int p_flags) { m_statusWord = (p_flags & 0xf) << 2 | (m_statusWord & 0xc000); }
 
 	virtual int Initialise(const char* p_name) = 0;         // init (0x49a640 / 0x4c0070)
 	virtual int Load() = 0;                                 // load (0x4bfd70 / 0x4c00c0)
@@ -267,7 +266,7 @@ public:
 	short m_id; // 0x04
 	union {
 		unsigned char m_flags;    // 0x06 bit 1: needs a call on VTable0x04 when the flag is cleared
-		unsigned short m_unk0x06; // 0x06 bit 0 in use, bit 1 load pending, bits 6-13 name hash
+		unsigned short m_statusWord; // 0x06 PS2 InUse:1, Delayed:1, Type:4, NameHash:8. UNSURE-NAME
 	};
 	char m_name[0x80]; // 0x08
 };
@@ -334,11 +333,11 @@ enum eMapType {
 class cRenderer {
 public:
 	// The renderer singleton (gpRenderer). PS2 has no getter (it reads gpRenderer directly); the PC effect,
-	// camera, overlay and model code reached it through an inline accessor (rep4/rep5: the inline sites the
-	// original needs), named like the PS2 singletons cTriggerManager/cCinematicDirector/cActorFactory::Instance().
+	// camera, overlay and model code reach it through this accessor,
+	// named like the PS2 singletons cTriggerManager/cCinematicDirector/cActorFactory::Instance().
 	static cRenderer* Instance() { return gpRenderer; }
 
-	// Builds the mesh of a shadow-blob sphere (0x4be8d0, rendergroupcache.cpp). A plain (thiscall) member:
+	// Builds the mesh of a shadow-blob sphere. A plain (thiscall) member:
 	// both callers load gpRenderer into ecx before the call, the body never reads this (PS2 cRenderer::MakeSphere).
 	void MakeSphere(cRenderGroup*& p_out, int p_material, int p_texture, int p_count, float p_radius, float p_vscale);
 
@@ -508,9 +507,9 @@ public:
 	int m_defaultSkyBox;                       // 0x4dc 1: sky box faces found
 	int m_defaultSkyBoxTextures[6];            // 0x4e0 sky box face texture ids
 	int m_defaultEnvironmentMap;               // 0x4f8
-	void AddTexture(cTextureObject* p_texture, int p_index); // PS2, unreferenced (no PC code) (hdr28)
-	void UnloadAllTextures(); // PS2, unreferenced (no PC code) (hdr28)
-	int LoadMaterial(int p_id); // PS2, unreferenced (no PC code) (hdr29)
+	void AddTexture(cTextureObject* p_texture, int p_index); // PS2, unreferenced (no PC code)
+	void UnloadAllTextures(); // PS2, unreferenced (no PC code)
+	int LoadMaterial(int p_id); // PS2, unreferenced (no PC code)
 };
 
 inline float FUN_inline_Abs(float p_value)
@@ -520,8 +519,7 @@ inline float FUN_inline_Abs(float p_value)
 }
 
 // The flag word of a mesh (low byte: flags, bit 8: hidden while the model's centre is outside the frustum). It
-// clears itself: the original orders this store against the mesh constructor's other stores, which is what a
-// member object's constructor gives (vc6_scheduling.md 7.5).
+// clears itself: a member object's constructor keeps this store in order with the mesh constructor's.
 struct sRenderEffects {
 	unsigned short m_zBiased : 1;       // bit 0
 	unsigned short m_wireframe : 1;     // bit 1
@@ -557,7 +555,7 @@ struct cRenderGroup {
 	cRenderGroup& CopyWithOffset(const cRenderGroup& p_other, const Vector& p_offset);
 	cRenderGroup& operator=(const cRenderGroup& p_other);
 
-	cTextureBlend* FUN_inline_FindLayer(int p_id) { return m_layers.FUN_inline_FindBlend(p_id); } // op63: delegates (model.cpp's form)
+	cTextureBlend* FUN_inline_FindLayer(int p_id) { return m_layers.FUN_inline_FindBlend(p_id); }
 
 	// Field accessors (the original reloads the mesh pointer for every field and narrows the int arguments at
 	// the store).
@@ -570,10 +568,10 @@ struct cRenderGroup {
 	void FUN_inline_SetMaterial(int p_material) { m_material = (short) p_material; }
 	int FUN_inline_GetMaterial() { return m_material; }
 	unsigned short FUN_inline_GetNumPrims() const { return m_numFaces; }    // aitrack.cpp, spline.cpp, displayrender.cpp (the draw widens it: unsigned short)
-	// Opens the group's index buffer for p_count indices (op63: was a file-local copy in aitrack.cpp and spline.cpp;
-	// no PS2 symbol, inlined everywhere). UNSURE-NAME.
+	// Opens the group's index buffer for p_count indices.
+	// UNSURE-NAME: no PS2 symbol.
 	int OpenIndices(int p_count, int p_flag) { return FUN_inline_GetIndices()->Open(0, p_count, p_flag); }
-	// The PS2 Effects NoClipping bit of the flag word (op63: was model.cpp's file-local SetMeshHidden). UNSURE-NAME.
+	// The PS2 Effects NoClipping bit of the flag word. UNSURE-NAME.
 	void SetNoClipping(int p_value) { m_flags.m_effects.m_noClipping = p_value; }
 	cTextureBlends* FUN_inline_GetLayers() { return &m_layers; }         // pickupmanager.cpp
 	void FUN_inline_SetFlag(int p_flag) { m_flags.m_word |= p_flag; }
@@ -614,8 +612,8 @@ struct cRenderGroup {
 	cVertexBuffer* m_pVertexBuffer; // 0x0c
 	cPrimitiveBuffer* m_pPrimitiveBuffer; // 0x10
 	cTextureBlends m_layers;        // 0x14
-	void FindSupportVertex(const Vector& p_dir, Vector& p_out, float& p_dot) const; // PS2, unreferenced (no PC code) (hdr28)
-	void Setup(int p_a, int p_b, unsigned short* p_indices, int p_count, cVertexBuffer* p_buffer); // PS2, unreferenced (no PC code) (hdr28)
+	void FindSupportVertex(const Vector& p_dir, Vector& p_out, float& p_dot) const; // PS2, unreferenced (no PC code)
+	void Setup(int p_a, int p_b, unsigned short* p_indices, int p_count, cVertexBuffer* p_buffer); // PS2, unreferenced (no PC code)
 };
 
 #endif // RENDERER_H

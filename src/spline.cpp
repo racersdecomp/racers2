@@ -19,8 +19,7 @@
 // 0x4d0bd0/0x4d0be0 (g_splineBasis), 0x4d0c00/0x4d0c10 (g_splineIdentity), 0x4d0c60/0x4d0c70 (the
 // model name). The unit ends at 0x4d2c90 with the occlusion unit's 2 pi pair.
 
-// The spline points as the constructor allocates them: new[] of an inline default constructor (the orig's
-// null test + `xor eax, eax` arm and the `i <= count - 1` loop are the vector-new expansion).
+// The spline points as the constructor allocates them: new[] of an inline default constructor.
 struct sSplinePointNew : public sSplinePoint {
 	sSplinePointNew()
 	{
@@ -59,8 +58,8 @@ cSpline::cSpline(sInitSpline* p_desc)
 	  m_model(0)
 {
 	// members in the init list: the orig stores the vptr after them
-	m_unk0x70 = -1;
-	m_unk0x6c = -1;
+	m_cacheLast = -1;
+	m_cacheSegment = -1;
 	int count = m_count;
 
 	m_points = new sSplinePointNew[count];
@@ -96,8 +95,8 @@ void cSpline::InitialiseObject()
 	}
 
 	CalculateSplineLength();
-	m_unk0x70 = -1;
-	m_unk0x6c = -1;
+	m_cacheLast = -1;
+	m_cacheSegment = -1;
 }
 
 // SYNTHETIC: LEGORACERS2 0x4d0e70
@@ -440,11 +439,11 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 		return 0.0f;
 	}
 
-	if (p_index != m_unk0x6c) {
-		m_unk0x70 = -1;
+	if (p_index != m_cacheSegment) {
+		m_cacheLast = -1;
 	}
 
-	m_unk0x6c = p_index;
+	m_cacheSegment = p_index;
 	sSplinePoint* point = &m_points[p_index];
 	Vector delta = point->m_pos;
 	int next = GetNextIndex(p_index);
@@ -473,7 +472,7 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 	}
 
 	// A curve: summed in steps, the steps of the last query are cached.
-	const float k_step = 0.0625f; // original: the listing has a guarded dynamic init of `step` with an immediate store (0x4d1bf6 mov [0x67b79c],0x3d800000; guard byte 0x67b6f8): a named const initialiser
+	const float k_step = 0.0625f; // the static below is initialised at run time from this constant
 	static float step = k_step;
 	float total = 0.0f;
 	float s = p_t0;
@@ -488,7 +487,7 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 				s = p_t;
 			}
 
-			if (i <= m_unk0x70 && inRange) {
+			if (i <= m_cacheLast && inRange) {
 				pos = m_cache[i];
 				total = total + m_cacheLen[i];
 			}
@@ -503,7 +502,7 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 				if (inRange) {
 					m_cache[i] = cur;
 					m_cacheLen[i] = seg;
-					m_unk0x70 = i;
+					m_cacheLast = i;
 				}
 			}
 
@@ -545,8 +544,7 @@ float cSpline::GetPointAtDistance(Vector& p_out, float p_distance, int& p_index)
 		count--;
 	}
 
-	// PS2 form: p_distance is wrapped/clamped in place; the found segment's start is its own local, set
-	// only by the search loop.
+	// p_distance is wrapped or clamped in place; only the search loop sets the found segment\'s start.
 	float start;
 	while (acc <= p_distance) {
 		start = acc;
@@ -620,7 +618,7 @@ void cSpline::MakeInitialVertices(int* p_cursor)
 // FUNCTION: LEGORACERS2 0x4d1fc0
 void cSpline::AddVerticesForCrossSection(int& p_cursor, const Vector& p_pos, const Vector& p_tangent, const Vector& p_up) const
 {
-	Vector t; // one scratch vector for every position, negated normal and uv pair (the original reuses one slot)
+	Vector t; // one scratch vector for every position, negated normal and uv pair 
 	Vector side;
 		side.Cross(p_tangent, p_up);
 	if (side.GetLengthSquared() == 0.0f) {
@@ -722,7 +720,7 @@ void cSpline::MakeModel(cModel* p_model)
 
 	cRenderGroup* mesh = p_model->GetGroups()->GetRenderGroups();
 	mesh->FUN_inline_SetVertices(gpRenderer->CreateVertexBuffer(0xb, mesh->FUN_inline_GetNumVertices(), 1, 1));
-	unsigned short k; // one counter for the three index / vertex loops (one slot in the original)
+	unsigned short k; // one counter for the three index / vertex loops
 	int cursor = 0;
 	if (m_closed == 0) {
 		MakeInitialVertices(&cursor);

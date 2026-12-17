@@ -80,7 +80,7 @@ float cWeaponBloodhound::m_FastAngleRemainder;
 // FUNCTION: LEGORACERS2 0x481910
 cWeaponBloodhound::cWeaponBloodhound(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
 {
-	m_unk0x180 = tWeaponBloodhound;
+	m_kind = tWeaponBloodhound;
 	float radian = g_pi * 0.0055555557f;
 	cWeaponBloodhound::m_BestAngleDot = cosf(radian * 4.0f);
 	cWeaponBloodhound::m_BestAngleRemainder = sqrtf(1.0f - cWeaponBloodhound::m_BestAngleDot * cWeaponBloodhound::m_BestAngleDot);
@@ -185,9 +185,9 @@ void cWeaponBloodhound::ShutDownObject()
 void cWeaponBloodhound::ActivateWeapon(cLegoRacer* p_a)
 {
 	cWeapon::ActivateWeapon(p_a);
-	m_physicsGroup = m_unk0x190->m_physicsGroup;
+	m_physicsGroup = m_ownerRacer->m_physicsGroup;
 	m_target = 0;
-	m_unk0x188 = tBloodhoundLaunch;
+	m_subState = tBloodhoundLaunch;
 	CheckForTargettingChange(1);
 	m_flare = -1;
 }
@@ -204,7 +204,7 @@ void cWeaponBloodhound::UseWeapon()
 	m_engineLevel = 0;
 	m_engineFlicker = 0;
 	m_newTextures = 0;
-	cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->GetCurrentMobile();
+	cGeneralMobile* kart = (cGeneralMobile*) m_ownerRacer->GetCurrentMobile();
 	m_vel = kart->GetVel();
 	Matrix* matrix = kart->GetMatrix();
 	m_up.m_x = matrix->Get(1);
@@ -214,7 +214,7 @@ void cWeaponBloodhound::UseWeapon()
 	m_flySpeed = speed;
 	SetRot(*kart->GetRot());
 	m_matrix = m_rot;
-	SetPos(*m_unk0x190->GetPosition());
+	SetPos(*m_ownerRacer->GetPosition());
 	{
 		cEffectFlares* list = gTheGameManager.m_pEffectsManager->m_pFXFlares;
 		sInitFlare flare;
@@ -257,10 +257,10 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		}
 		return 1;
 	}
-	switch (m_unk0x188) {
+	switch (m_subState) {
 	case tBloodhoundLaunch: {
-		Vector pos = *m_unk0x190->GetCurrentMobile()->GetPos();
-		Quaternion rot = *m_unk0x190->GetCurrentMobile()->GetRot();
+		Vector pos = *m_ownerRacer->GetCurrentMobile()->GetPos();
+		Quaternion rot = *m_ownerRacer->GetCurrentMobile()->GetRot();
 		pos.m_x = pos.m_x + m_up.m_x;
 		pos.m_y = pos.m_y + m_up.m_y;
 		pos.m_z = pos.m_z + m_up.m_z;
@@ -268,10 +268,10 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		SetRot(rot);
 		m_matrix = m_rot;
 		m_launchVel = cWeaponBloodhound::m_LaunchStartVel;
-		cAIObject* entity = gTheGameManager.m_pRaceManager->m_aiSupervisor->GetAIObject(m_unk0x190->GetCurrentMobile());
+		cAIObject* entity = gTheGameManager.m_pRaceManager->m_aiSupervisor->GetAIObject(m_ownerRacer->GetCurrentMobile());
 		m_trackSection = entity->m_section;
 		m_trackQuad = entity->m_quad;
-		m_unk0x188 = tBloodhoundClimb;
+		m_subState = tBloodhoundClimb;
 	}
 	case tBloodhoundClimb:
 		if (m_stateTime > cWeaponBloodhound::m_FlareStartTime) {
@@ -289,7 +289,7 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 		} else {
 			m_launchVel = cWeaponBloodhound::m_LaunchVelStep * p_time + m_launchVel;
 		}
-		SetRot(*m_unk0x190->GetCurrentMobile()->GetRot());
+		SetRot(*m_ownerRacer->GetCurrentMobile()->GetRot());
 		m_matrix = m_rot;
 		m_stateTime = p_time + m_stateTime;
 		if (m_stateTime > m_LaunchTime) {
@@ -301,27 +301,27 @@ int cWeaponBloodhound::UpdateObject(float p_time)
 			m_vel = zero;
 			m_launchVel = 0;
 			m_stateTime = 0;
-			m_unk0x188 = tBloodhoundSeek;
+			m_subState = tBloodhoundSeek;
 		}
 		break;
 	case tBloodhoundSeek: {
 		int closeEnough = TrackTarget();
 		if (m_stateTime > cWeaponBloodhound::m_MinFlyTime && closeEnough) {
-			m_unk0x188 = tBloodhoundApproach;
+			m_subState = tBloodhoundApproach;
 		}
 		m_stateTime = p_time + m_stateTime;
 		if (m_stateTime > cWeaponBloodhound::m_MaxFlyTime) {
-			m_unk0x188 = tBloodhoundExplode;
+			m_subState = tBloodhoundExplode;
 		}
 		break;
 	}
 	case tBloodhoundApproach:
 		if (AttackTarget()) {
-			m_unk0x188 = tBloodhoundExplode;
+			m_subState = tBloodhoundExplode;
 		}
 		m_stateTime = p_time + m_stateTime;
 		if (m_stateTime > cWeaponBloodhound::m_MaxFlyTime) {
-			m_unk0x188 = tBloodhoundExplode;
+			m_subState = tBloodhoundExplode;
 		}
 		break;
 	case tBloodhoundExplode:
@@ -344,7 +344,7 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 	} else if (p_direction == 0 && gpRaceData->m_numberOfRacers <= 2) {
 		return;
 	}
-	unsigned int flags = m_unk0x190->GetEdgeControlData(0)->m_pressed;
+	unsigned int flags = m_ownerRacer->GetEdgeControlData(0)->m_pressed;
 	if (p_direction == 0 && (flags & 0x80) == 0) {
 		if ((flags & 0x100) == 0) {
 			return;
@@ -357,7 +357,7 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 	if (m_target != 0) {
 		index = m_target->m_raceProgress->GetRacePosition();
 	} else {
-		index = m_unk0x190->m_raceProgress->GetRacePosition();
+		index = m_ownerRacer->m_raceProgress->GetRacePosition();
 	}
 	sRaceData* state = gpRaceData;
 	int remaining = state->m_numberOfRacers;
@@ -373,7 +373,7 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 		for (int i = 0; i < state->m_numberOfRacers; i++) {
 			cLegoRacer* racer = state->m_pRacer[i];
 			if (racer->m_raceProgress->GetRacePosition() == index) {
-				if (racer != m_unk0x190 && racer->m_mode == 1) {
+				if (racer != m_ownerRacer && racer->m_mode == 1) {
 					if (racer->IsStealthy() == 0) {
 						m_target = racer;
 						return;
@@ -390,7 +390,7 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 // FUNCTION: LEGORACERS2 0x4828f0
 int cWeaponBloodhound::PreparePhysics()
 {
-	if (m_unk0x188 < tBloodhoundSeek) {
+	if (m_subState < tBloodhoundSeek) {
 		m_f = Vector(0.0f, 0.0f, 0.0f);
 		return 0;
 	}
@@ -409,10 +409,10 @@ int cWeaponBloodhound::PreparePhysics()
 int cWeaponBloodhound::UpdatePhysics()
 {
 	if (m_state >= tWeaponStateReleased) {
-		switch (m_unk0x188) {
+		switch (m_subState) {
 		case tBloodhoundClimb:
 			float step = m_launchVel;
-			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->GetCurrentMobile();
+			cGeneralMobile* kart = (cGeneralMobile*) m_ownerRacer->GetCurrentMobile();
 			Vector* pos = &m_vel;
 			*pos = kart->GetVel();
 			pos->m_x += step * m_up.m_x;
@@ -431,7 +431,7 @@ int cWeaponBloodhound::UpdatePhysics()
 // FUNCTION: LEGORACERS2 0x482b00
 void cWeaponBloodhound::Render()
 {
-	if (m_state >= tWeaponStateReleased && m_unk0x188 > tBloodhoundLaunch) {
+	if (m_state >= tWeaponStateReleased && m_subState > tBloodhoundLaunch) {
 		cObject::Render();
 		cRenderObject* placement = m_pRenderObject;
 		Vector pos = placement->m_pos;
@@ -554,7 +554,7 @@ int cWeaponBloodhound::AttackTarget()
 	toAim -= m_pos;
 	float distSq = toAim.GetLengthSquared();
 	if (distSq < 3.0f) {
-		m_unk0x188 = tBloodhoundExplode;
+		m_subState = tBloodhoundExplode;
 		m_target->ProcessMessage(LRMSG_HitByBloodhound, this);
 	}
 	return 0;
@@ -629,7 +629,7 @@ void cWeaponBloodhound::CollisionCallBack(cCollisionInfo* p_contact, cPhysicsCol
 		other = p_contact->m_objects[1]->m_owner;
 	}
 	if (other == gpRaceData->m_pBaseTerrain || other->m_pPhysicsObject->GetPhysicsGroup() == 0 || other->m_pPhysicsObject->GetPhysicsGroup() >= 0x400) {
-		m_unk0x188 = tBloodhoundExplode;
+		m_subState = tBloodhoundExplode;
 		other->ProcessMessage(LRMSG_HitByBloodhound, this);
 	}
 }
@@ -637,7 +637,7 @@ void cWeaponBloodhound::CollisionCallBack(cCollisionInfo* p_contact, cPhysicsCol
 // FUNCTION: LEGORACERS2 0x4834c0
 int cWeaponBloodhound::GetWeaponTarget(cLegoRacer*& p_target)
 {
-	if (m_unk0x190->m_mode != 1) {
+	if (m_ownerRacer->m_mode != 1) {
 		return 0;
 	}
 	if (!(m_state > tWeaponStateSelecting)) {

@@ -53,9 +53,8 @@ const char* const Racers[4] = {"workman2", "postman", "fireman", "policeman"};
 // The tables above are declared before Positions: the strings of data initialisers are emitted in reverse
 // declaration order, and the original has Positions's strings first (D14).
 
-// (rt10) Keep this float directly before Positions, as in the original: 0x43b1f0's 1-based index into the
-// name table compiles to [c_unk0x530c78 + 4 * k], and the hook harness redirects that operand by the object it
-// points at (with MF_IntoRunTime there it read the original's 0x541c0c table and crashed hooked runs).
+// Keep this float directly before Positions: the 1-based index into the name table compiles to an address
+// relative to it, which the hook harness redirects by the object pointed at.
 // GLOBAL: LEGORACERS2 0x530c78
 const float c_unk0x530c78 = 0.7f;
 
@@ -102,8 +101,8 @@ void cFoyerStartPos::ShutDownObject()
 
 // FUNCTION: LEGORACERS2 0x43a2f0
 cFoyerManager::cFoyerManager(sInitFoyerManager* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_state(tFoyerStateNone), m_nextState(tFoyerStateNone), m_hotSpot(-1), m_unk0x64(0), m_hasPos(0),
-	  m_unk0xe0(-1), m_unk0xe4(0), m_unk0xe8(0), m_scriptList(0), m_script(-1)
+	: cObject(tGeneral, p_desc, 0), m_state(tFoyerStateNone), m_nextState(tFoyerStateNone), m_hotSpot(-1), m_racer(0), m_hasPos(0),
+	  m_teleportWorld(-1), m_exploreMode(0), m_exploreRequested(0), m_scriptList(0), m_script(-1)
 {
 	int i;
 	for (i = 0; i < 13; i++) {
@@ -138,8 +137,8 @@ void cFoyerManager::InitialiseObject()
 void cFoyerManager::Begin()
 {
 	m_state = tFoyerStateStart;
-	m_unk0xe4 = m_unk0xe8;
-	m_unk0xe8 = 0;
+	m_exploreMode = m_exploreRequested;
+	m_exploreRequested = 0;
 	gTheGameManager.m_pSecondaryEffectsManager->FadeScreen(2, c_unk0x530c78);
 }
 
@@ -180,7 +179,7 @@ int cFoyerManager::UpdateObject(float p_time)
 	case tFoyerStateStart: {
 		m_hotSpot = -1;
 		int slot;
-		if (gpRaceData->m_adventureMode != 0 && m_unk0xe4 == 0) {
+		if (gpRaceData->m_adventureMode != 0 && m_exploreMode == 0) {
 			slot = gTheGameManager.m_pStoryManager->m_foyerStartSlot;
 		}
 		else {
@@ -188,9 +187,9 @@ int cFoyerManager::UpdateObject(float p_time)
 		}
 
 		cFoyerStartPos* start = m_startPos[slot];
-		m_unk0x64->SetPosition(start->m_pos, 1);
-		m_unk0x64->SetOrientation(start->m_rot, 1);
-		gTheGameManager.m_pHUDManager->GetHUDForRacer(m_unk0x64);
+		m_racer->SetPosition(start->m_pos, 1);
+		m_racer->SetOrientation(start->m_rot, 1);
+		gTheGameManager.m_pHUDManager->GetHUDForRacer(m_racer);
 		SetTargetPos(1);
 		m_scriptList = 0;
 		cStoryManager* save = gTheGameManager.m_pStoryManager;
@@ -207,7 +206,7 @@ int cFoyerManager::UpdateObject(float p_time)
 				m_scriptList = cEventList::GetEventList(g_progressScriptNames[scene].m_name);
 			}
 			if (m_scriptList) {
-				m_scriptList->Activate(m_unk0x64, 1);
+				m_scriptList->Activate(m_racer, 1);
 				m_state = tFoyerStateScript;
 				SetTargetPos(0);
 			}
@@ -235,7 +234,7 @@ int cFoyerManager::UpdateObject(float p_time)
 		int spot = -1;
 		for (int i = 0; i < 13; i++) {
 			if (m_hotSpots[i]) {
-				if (m_hotSpots[i]->CheckObjectActivation(*(m_unk0x64->GetPosition()))) {
+				if (m_hotSpots[i]->CheckObjectActivation(*(m_racer->GetPosition()))) {
 					spot = m_hotSpots[i]->m_index;
 					break;
 				}
@@ -265,7 +264,7 @@ int cFoyerManager::UpdateObject(float p_time)
 				int index = gTheGameManager.m_pStoryManager->GetStartOfFoyerScript(tWorldSandyBay);
 				cEventList* scene = m_jumps[0][index - tFoyerScriptJumpShort];
 				if (scene) {
-					scene->Activate(m_unk0x64, 1);
+					scene->Activate(m_racer, 1);
 					m_script = index;
 					m_scriptList = scene;
 					m_state = tFoyerStateScript;
@@ -350,8 +349,8 @@ int cFoyerManager::UpdateObject(float p_time)
 	}
 	case tFoyerStateTeleport:
 		EndFoyer();
-		gTheGameManager.m_pStoryManager->TeleportToWorld(m_unk0xe0);
-		m_unk0xe0 = -1;
+		gTheGameManager.m_pStoryManager->TeleportToWorld(m_teleportWorld);
+		m_teleportWorld = -1;
 		return 1;
 	case tFoyerStateStartBonus: {
 		EndFoyer();
@@ -375,7 +374,7 @@ int cFoyerManager::UpdateObject(float p_time)
 	}
 	case tFoyerStateQuit:
 		EndFoyer();
-		if (m_unk0xe4 == 0 && m_unk0xe8 == 0) {
+		if (m_exploreMode == 0 && m_exploreRequested == 0) {
 			gTheGameManager.m_gameState = tGSDestroyWorld;
 			gTheGameManager.m_waiting = 0;
 			return 1;
@@ -395,7 +394,7 @@ void cFoyerManager::EndFoyer()
 {
 	gTheGameManager.StopMusic();
 	gpInputSystem->SwitchAllForceFeedback(0);
-	m_unk0x64->FreezePlayer(1);
+	m_racer->FreezePlayer(1);
 	gTheGameManager.m_pHUDManager->ClearAllHUDs();
 	gTheGameManager.DestroyFoyer();
 	m_state = tFoyerStateNone;
@@ -411,7 +410,7 @@ void cFoyerManager::QuitFoyer()
 void cFoyerManager::GoToWorld(int p_a)
 {
 	m_state = tFoyerStateTeleport;
-	m_unk0xe0 = p_a;
+	m_teleportWorld = p_a;
 	gTheGameManager.m_pStoryManager->m_foyerStartSlot = gpRaceData->m_worldID + tFoyerHotSpotJumpPoint;
 }
 
@@ -448,7 +447,7 @@ void cFoyerManager::DoScreenFade(eFoyerStateType p_nextState)
 void cFoyerManager::FreezePlayers(int p_freeze)
 {
 	for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-		m_unk0x64->FreezePlayer(p_freeze);
+		m_racer->FreezePlayer(p_freeze);
 	}
 
 	SetTargetPos(p_freeze == 0);
@@ -470,7 +469,7 @@ void cFoyerManager::SetTargetPos(int p_a)
 {
 	int other;
 	eStoryScript script;
-	if (gpRaceData->m_adventureMode != 0 && m_unk0xe4 == 0) {
+	if (gpRaceData->m_adventureMode != 0 && m_exploreMode == 0) {
 		if (p_a != 0) {
 			m_hasPos = 1;
 			gTheGameManager.m_pStoryManager->GetFoyerTarget(script, other);
@@ -594,7 +593,7 @@ void cFoyerManager::ActivateJumpPointScript(int p_world)
 	cEventList* cutscene = m_jumps[p_world][trigger - tFoyerScriptJumpShort];
 	if (cutscene) {
 		if (!cutscene->IsRunning()) {
-			cutscene->Activate(m_unk0x64, 1);
+			cutscene->Activate(m_racer, 1);
 			m_script = trigger;
 			m_scriptList = cutscene;
 			m_state = tFoyerStateScript;
@@ -607,7 +606,7 @@ void cFoyerManager::ActivateJumpPointScript(int p_world)
 // FUNCTION: LEGORACERS2 0x43b070
 void cFoyerManager::SetBossGate()
 {
-	if (gpRaceData->m_worldID != tWorldSandyBay && m_unk0xe4 == 0) {
+	if (gpRaceData->m_worldID != tWorldSandyBay && m_exploreMode == 0) {
 		cStoryManager* save = gTheGameManager.m_pStoryManager;
 		cObject* barrier = cObject::GetcObject(String24("boss_barrier"), 0, 0);
 		cObject* barrier2 = cObject::GetcObject(String24("boss_barrier2"), 0, 0);
@@ -649,9 +648,7 @@ void cFoyerManager::SetChallengePositions(int p_state)
 		int slot = entry[i * 2];
 		if (slot != 0) {
 			// The name table Positions starts one entry after c_unk0x530c78; the entry is never 0 here (1-based).
-			// The original addresses it as 0x530c78 + 4 * (entry + index). (rt10) Indexing through
-			// &c_unk0x530c78 only worked hooked (redirected to the original's .rdata): the standalone exe has no
-			// table after its float and crashed on a garbage name when a saved game with progress was continued.
+			// Index the table itself, not &c_unk0x530c78: the standalone exe has no table after its float.
 			String24 name(Positions[slot + i * 2 - 1]);
 			cDirectionalObj* spot = (cDirectionalObj*) cObject::GetcObject(name, 1, 0);
 			character->SetPos(spot->m_pos);
