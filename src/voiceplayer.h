@@ -10,12 +10,10 @@
 // are guesses from behaviour; the classes it uses are not decompiled yet.
 
 // A bubble created by the speech bubble system: the text box (textbox.h); m_active is non-zero while it exists.
-typedef cTextBox cUnk0x438fd0Bubble;
 
 // The speech bubble system: the Game Manager's "Text Box Manager" (m_unk0x94, gTheGameManager.m_pTextBoxManager;
 // 0x5c bytes, ctor 0x438e50).
 // It is textbox.h's cTextBoxManager (w/u16).
-typedef cTextBoxManager cUnk0x55448c;
 
 // The HUD manager gTheGameManager.m_pHUDManager (cHUDManager, hud.h), the localisation gTheGameManager.m_pLocalisationStringsManager: gamemanager.h.
 
@@ -68,9 +66,9 @@ public:
 	void LoadNPCs(int p_speaker);
 	void DestroyNPCs(int p_speaker);
 
-	cUnk0x55448c* m_manager;     // 0x58
+	cTextBoxManager* m_manager;     // 0x58
 	int m_id;                    // 0x5c -1 when idle
-	cUnk0x438fd0Bubble* m_bubble; // 0x60
+	cTextBox* m_bubble; // 0x60
 	float m_time;                // 0x64 time left
 	float m_speed;               // 0x68
 	eTextBoxJibberFlags m_unk0x6c; // 0x6c voice mode of the bubbles

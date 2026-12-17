@@ -37,7 +37,7 @@ int g_commentaryCount;
 unsigned int g_unk0x54b728 = 0x1000;
 
 // FUNCTION: LEGORACERS2 0x4f2110
-cUnk0x4f2110::cUnk0x4f2110(int p_file, LPDIRECTSOUND p_dsound, int p_rate, int p_channels)
+cCommentaryPlayer::cCommentaryPlayer(int p_file, LPDIRECTSOUND p_dsound, int p_rate, int p_channels)
 {
 	m_unk0x14 = 0;
 	m_unk0x08 = 0;
@@ -83,7 +83,7 @@ cUnk0x4f2110::cUnk0x4f2110(int p_file, LPDIRECTSOUND p_dsound, int p_rate, int p
 }
 
 // FUNCTION: LEGORACERS2 0x4f2250
-cUnk0x4f2110::~cUnk0x4f2110()
+cCommentaryPlayer::~cCommentaryPlayer()
 {
 	FUN_004f24e0();
 	m_buffer->Release();
@@ -91,7 +91,7 @@ cUnk0x4f2110::~cUnk0x4f2110()
 }
 
 // FUNCTION: LEGORACERS2 0x4f2270
-void cUnk0x4f2110::FUN_004f2270()
+void cCommentaryPlayer::FUN_004f2270()
 {
 	if (m_unk0x00) {
 		DWORD write = 0;
@@ -153,7 +153,7 @@ void cUnk0x4f2110::FUN_004f2270()
 }
 
 // FUNCTION: LEGORACERS2 0x4f2450
-void cUnk0x4f2110::FUN_004f2450(int p_a, int p_b)
+void cCommentaryPlayer::FUN_004f2450(int p_a, int p_b)
 {
 	if (p_b == -1) {
 		p_b = GetFileSize(m_file, NULL);
@@ -182,7 +182,7 @@ void cUnk0x4f2110::FUN_004f2450(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4f24e0
-void cUnk0x4f2110::FUN_004f24e0()
+void cCommentaryPlayer::FUN_004f24e0()
 {
 	m_unk0x04 = 0;
 	m_buffer->Stop();
@@ -195,13 +195,13 @@ void cUnk0x4f2110::FUN_004f24e0()
 }
 
 // FUNCTION: LEGORACERS2 0x4f2560
-void cUnk0x4f2110::FUN_004f2560(float p_volume)
+void cCommentaryPlayer::FUN_004f2560(float p_volume)
 {
 	m_buffer->SetVolume((long) (((p_volume * 4.0f) - 4.0f) * 1000.0f));
 }
 
 // FUNCTION: LEGORACERS2 0x4f2590
-int cUnk0x4f2110::FUN_004f2590()
+int cCommentaryPlayer::FUN_004f2590()
 {
 	return m_unk0x14;
 }
@@ -304,7 +304,7 @@ sAsyncRead* FUN_004f2730(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4f2740
-void cUnk0x4f2110::FUN_004f2740()
+void cCommentaryPlayer::FUN_004f2740()
 {
 	DWORD bytes;
 	ogg_sync_state* sync = &m_sync;
@@ -381,7 +381,7 @@ void cUnk0x4f2110::FUN_004f2740()
 }
 
 // FUNCTION: LEGORACERS2 0x4f2990
-void cUnk0x4f2110::FUN_004f2990()
+void cCommentaryPlayer::FUN_004f2990()
 {
 	m_unk0x00 = 0;
 	ogg_stream_clear(&m_stream);
@@ -403,7 +403,7 @@ inline int vorbis_ftoi(double p_f)
 
 // Decodes one packet of the stream into p_dest (0x4f29f0 has this twice, inlined). Returns 1 when
 // p_dest is full: the caller returns at once. p_full stays set for the rest of the call.
-inline void DecodePacket(cUnk0x4f2110* p_this, char* p_dest, int p_size, int& p_done, bool& p_full, float**& pcm, int& ch)
+inline void DecodePacket(cCommentaryPlayer* p_this, char* p_dest, int p_size, int& p_done, bool& p_full, float**& pcm, int& ch)
 {
 	if (vorbis_synthesis(&p_this->m_block, &p_this->m_packet) == 0) {
 		vorbis_synthesis_blockin(&p_this->m_dsp, &p_this->m_block);
@@ -446,7 +446,7 @@ inline void DecodePacket(cUnk0x4f2110* p_this, char* p_dest, int p_size, int& p_
 }
 
 // FUNCTION: LEGORACERS2 0x4f29f0
-int cUnk0x4f2110::FUN_004f29f0(char* p_dest, int p_size)
+int cCommentaryPlayer::FUN_004f29f0(char* p_dest, int p_size)
 {
 	int eof = 0;
 	int done = 0;
@@ -531,7 +531,7 @@ int cUnk0x4f2110::FUN_004f29f0(char* p_dest, int p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x4f2ea0
-void cUnk0x4f2110::FUN_004f2ea0()
+void cCommentaryPlayer::FUN_004f2ea0()
 {
 	FUN_004f24e0();
 	m_buffer->Release();
@@ -539,7 +539,7 @@ void cUnk0x4f2110::FUN_004f2ea0()
 }
 
 // FUNCTION: LEGORACERS2 0x4f2ec0
-void cUnk0x4f2110::FUN_004f2ec0(LPDIRECTSOUND p_dsound, int p_rate, int p_channels)
+void cCommentaryPlayer::FUN_004f2ec0(LPDIRECTSOUND p_dsound, int p_rate, int p_channels)
 {
 	WAVEFORMATEX format;
 	memset(&format, 0, sizeof(format));

@@ -97,6 +97,5 @@ public:
 };
 
 // objectlist.cpp still uses the old placeholder name for the model.
-typedef cModel sUnk0x48Inner;
 
 #endif // MODELINSTANCE_H

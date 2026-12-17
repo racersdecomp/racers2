@@ -14,11 +14,12 @@
 // commentaryplayer.cpp; decoding is the stock libvorbis decoder (decoder_example.c pattern).
 // The Ogg/Vorbis state starts at 0x2028; ogg_stream_state holds 64-bit fields, so the class is
 // 8-byte aligned (0x2028 + sizeof(ogg_sync_state) 0x1c is padded to 0x2048).
+// Name from the file and the owner's m_commentaryPlayer; PS2 has no counterpart (cPS2SoundInterface::StreamingSFX*). UNSURE-NAME
 // SIZE 0x42f8
-class cUnk0x4f2110 {
+class cCommentaryPlayer {
 public:
-	cUnk0x4f2110(int p_file, LPDIRECTSOUND p_dsound, int p_rate, int p_channels); // 0x4f2110
-	~cUnk0x4f2110();                                                              // 0x4f2250
+	cCommentaryPlayer(int p_file, LPDIRECTSOUND p_dsound, int p_rate, int p_channels); // 0x4f2110
+	~cCommentaryPlayer();                                                              // 0x4f2250
 
 	void FUN_004f2270();                 // top up the DirectSound buffer
 	void FUN_004f2450(int p_a, int p_b); // play a sample

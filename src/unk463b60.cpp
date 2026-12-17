@@ -23,7 +23,7 @@ static float g_scrollLimitX = k_unk0x532730 - 0.05f;
 
 // UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x570d00
-static sUnk0x44e420Desc fig_init(0, 5, 0, 0, 0, NoName);
+static sInitLegoMiniFig fig_init(0, 5, 0, 0, 0, NoName);
 
 // GLOBAL: LEGORACERS2 0x570cf8
 static cRGBA CharacterBuilderAmbLightCol(0x96, 0x96, 0x96, 0xff);
@@ -397,7 +397,7 @@ static const float k_unk0x532760 = 0.585f;
 void cCharacterBuilderManager::End()
 {
 	m_unk0x00 = eBuilderInactive;
-	cUnk0x554490* mgr = gTheGameManager.m_pNPCTextManager;
+	cNPCTextManager* mgr = gTheGameManager.m_pNPCTextManager;
 	if (!mgr->m_id) {
 		mgr->RemoveNPCText(tNPCTypeSparky);
 	}
@@ -561,7 +561,7 @@ void cCharacterBuilderManager::SetUpCamera()
 	int w = FloatToInt(fw * 0.34f);
 	int y = FloatToInt(fh * 0.338f);
 	int x = FloatToInt(fw * 0.055f);
-	m_unk0x2724->SetDimensions(sUnk0x4ba810Rect(x, y, w, h));
+	m_unk0x2724->SetDimensions(cRect(x, y, w, h));
 	m_unk0x2724->m_fov = 47.5f;
 	m_unk0x2724->SetCameraActive();
 	Vector up(0.0f, 1.0f, 0.0f);

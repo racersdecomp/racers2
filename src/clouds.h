@@ -13,27 +13,27 @@
 
 // The description's flag word: cObjectControl (objflags.h; constructor 0x404150).
 
-// One vertex of a cloud / laser quad (PS2 cPolygonVertex, UNSURE): position, colour (PS2 cQuadRing::Build passes a
-// cBGRA) and one texture coordinate pair (the pair sits in
-// a one-element array, which is why the constructor goes through the vector constructor iterator).
+// One vertex of a polygon handed to the renderer (PS2 cPolygonVertex: its constructor is the same empty element loop
+// over a one-element 8-byte array at 0x10, size 0x18): position, colour and one texture coordinate pair.
 // SIZE 0x18
-struct sCloudVertex {
+struct cPolygonVertex {
 	Vector m_pos;       // 0x00
 	cBGRA m_color;     // 0x0c
 	sVec2 m_uv[1];     // 0x10
 };
 
-// The quad handed to the renderer (gpRenderer->m_unk0x7c, slot 0; PS2 cPS2Renderer::RenderPolygon(cPolygon&), so
-// probably PS2 cPolygon, UNSURE). The constructor is out of line (0x46ae60). The laser's cQuadRing uses it too.
+// A quad handed to the renderer's RenderPolygon (PS2 cPS2Renderer::RenderPolygon(cPolygon&); the clouds and the
+// laser's cQuadRing use it). The constructor is out of line (0x46ae60). display.h sPrimitive / sPrimVertex are the
+// same records seen from the renderer (open twin).
 // SIZE 0x70
-struct sCloudMesh {
-	sCloudMesh(); // 0x46ae60
+struct cPolygon {
+	cPolygon(); // 0x46ae60
 
 	int m_unk0x00;           // 0x00
 	int m_flags;             // 0x04 6 when the description's flag is set, else 2
 	short m_unk0x08;         // 0x08
 	int m_texture;           // 0x0c
-	sCloudVertex m_verts[4]; // 0x10
+	cPolygonVertex m_verts[4]; // 0x10
 };
 
 // The camera position (the camera pointer goes through a local: the global is reloaded at every
@@ -52,7 +52,7 @@ struct sCloud {
 	float m_alpha;      // 0x08
 	Vector m_pos;        // 0x0c
 	Vector m_vel;        // 0x18
-	sCloudMesh m_mesh;  // 0x24
+	cPolygon m_mesh;  // 0x24
 };
 
 // The description of a cClouds object. It is longer than sObjectDesc: the object keeps a copy of

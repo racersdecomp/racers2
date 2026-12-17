@@ -7,7 +7,7 @@
 
 // Collision geometry that is loaded from a packed, relocatable block ("pack" at 0x4fab00 writes
 // it out, the unpack at 0x4fa930 / 0x4fa790 patches the pointers in place). The names below are
-// all guesses from the code: the data are a tree of nodes (scChilds -> cCollisionShell (= cUnk0x4fa8f0) ->
+// all guesses from the code: the data are a tree of nodes (scChilds -> cCollisionShell ->
 // scShape + a nested scChilds), each with a convex hull of triangles.
 
 struct scAABBtree;
@@ -240,7 +240,6 @@ struct scAABBtree {
 	char m_unk0xdc[0x24];      // 0xdc
 };
 
-// The model (cCollisionShell = cUnk0x4fa8f0), its geometry (scShape, called cUnk0x4fa930 here
-// before) and node list (scChilds) are declared in collisionbody.h.
+// The model (cCollisionShell), its geometry (scShape) and node list (scChilds) are declared in collisionbody.h.
 
 #endif // HULLMODEL_H

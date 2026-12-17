@@ -16,7 +16,6 @@ class cFireWorkManager; // firework.h
 // Unit 0x4700f0: the smoke particles (cEffectCarSmoke, smokeparticles.h). Constructed inline by the
 // effects manager.
 class cEffectCarSmoke;
-typedef cEffectCarSmoke cUnk0x532d28;
 
 // Unit 0x47b210.
 // SIZE 0x3c
@@ -39,7 +38,6 @@ public:
 };
 
 // Unit 0x47a9c0: the star effect (cEffectSparkles, starfx.h). Constructed inline by the effects manager.
-typedef cEffectSparkles cUnk0x532d14;
 
 // A pool of equal-sized effect clients (cExplosionRenderer subclasses, fxclients.h) owned by the spawner.
 // Item +4 is the in-use flag. m_used is decremented when an item is released but never
@@ -121,19 +119,19 @@ public:
 // No vtable: cEffectCameraShaker (unk0x684.h), unit 0x46fab0.
 
 // Unit 0x479ba0: the skid marks (cEffectSkidmarks, skidmark.h; vtable set by its constructor 0x47a2d0).
-typedef cEffectSkidmarks cUnk0x47a2d0;
 
-// Subclasses without overrides, constructed inline by the effects manager.
+// Skid-mark trails of the cork screw and the ice spikes (PS2 class names): subclasses without overrides, constructed
+// inline by the effects manager.
 // VTABLE: LEGORACERS2 0x532d00
-class cUnk0x532d00 : public cUnk0x47a2d0 {
+class cEffectCorkFurrow : public cEffectSkidmarks {
 public:
-	cUnk0x532d00() : cUnk0x47a2d0(tCorkScrewTrail, 0x80, 0x10) {}
+	cEffectCorkFurrow() : cEffectSkidmarks(tCorkScrewTrail, 0x80, 0x10) {}
 };
 
 // VTABLE: LEGORACERS2 0x532cec
-class cUnk0x532cec : public cUnk0x47a2d0 {
+class cEffectIceCracks : public cEffectSkidmarks {
 public:
-	cUnk0x532cec() : cUnk0x47a2d0(tIceCracks, 0x80, 0x10) {}
+	cEffectIceCracks() : cEffectSkidmarks(tIceCracks, 0x80, 0x10) {}
 };
 
 // PS2 cEffectGeyser (ps2_types: size 0x24, cEffectsManager 0x7c m_pGeysers). The geysers (unit 0x4774e0): eight cGeyserObject objects created up front. m_unk0x7c of the effects
@@ -159,7 +157,6 @@ public:
 
 // Unit 0x475bb0: the rage flame (cEffectFlameTrails, rageflame.h).
 class cEffectFlameTrails;
-typedef cEffectFlameTrails cUnk0x475c90;
 
 
 class cEffectDustPuffs;
@@ -188,19 +185,19 @@ public:
 	void Render();         // vtable+0x30
 	cExplosionManager* FUN_00496130(); // 0x496130: returns m_pExplosionManager
 
-	cUnk0x532d28* m_pFXCarSmoke;  // 0x58
+	cEffectCarSmoke* m_pFXCarSmoke;  // 0x58
 	cEffectWind* m_pFXWind;  // 0x5c
-	cUnk0x532d14* m_pFXSparkles;  // 0x60
+	cEffectSparkles* m_pFXSparkles;  // 0x60
 	cExplosionManager* m_pExplosionManager;  // 0x64
 	cEffectCameraShaker* m_pCameraShaker;     // 0x68
-	cUnk0x47a2d0* m_pSkidmarks;  // 0x6c
-	cUnk0x47a2d0* m_pCorkFurrow;  // 0x70 (a cUnk0x532d00)
-	cUnk0x47a2d0* m_pIceCracks;  // 0x74 (a cUnk0x532cec)
+	cEffectSkidmarks* m_pSkidmarks;  // 0x6c
+	cEffectSkidmarks* m_pCorkFurrow;  // 0x70 (a cEffectCorkFurrow)
+	cEffectSkidmarks* m_pIceCracks;  // 0x74 (a cEffectIceCracks)
 	cEffectDustPuffs* m_pDustPuffs;    // 0x78
 	cEffectGeyser* m_pGeysers;  // 0x7c
 	cFireWorkManager* m_pFireWorks;  // 0x80
 	cEffectFlares* m_pFXFlares;  // 0x84 flares
-	cUnk0x475c90* m_pFlameTrails;  // 0x88
+	cEffectFlameTrails* m_pFlameTrails;  // 0x88
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 };
 

@@ -194,7 +194,7 @@ class cWavStream; // streamed music player (0xb0 bytes, 0x4f13e0 - 0x4f2110): wa
 
 // Speech commentary player (Ogg Vorbis stream, 0x42f8 bytes, 0x4f2110 - 0x4f2ec0),
 // cPS2SoundInterface::m_commentaryPlayer: commentaryplayer.h.
-class cUnk0x4f2110;
+class cCommentaryPlayer;
 
 class cPS2SoundInterface;
 
@@ -375,7 +375,7 @@ public:
 	cSoundUnk0x34 m_listeners[8];    // 0x249fc
 	int m_listenerCount; // 0x24b9c
 	int m_commentaryRunning; // 0x24ba0
-	cUnk0x4f2110* m_commentaryPlayer;       // 0x24ba4 commentary player
+	cCommentaryPlayer* m_commentaryPlayer;       // 0x24ba4 commentary player
 	int m_queueHead; // 0x24ba8 commentary queue: first entry
 	int m_queueCount; // 0x24bac entries queued
 	int m_queueLength[8]; // 0x24bb0 bytes to play, -1 = to the end of the file

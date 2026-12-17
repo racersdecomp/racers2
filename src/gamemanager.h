@@ -74,14 +74,12 @@ class cSecondaryManager;         // 0x78 the front-end / game flow manager (ctor
 typedef cSecondaryManager cHudResources;
 struct cRaceManager;     // 0x7c "Race Manager" (ctor 0x40b9c0)
 class cBattleManager;    // 0x80 "Battle Manager" (ctor 0x406040; battlemanager.h)
-typedef cBattleManager cUnk0x554478;
 class cFoyerManager;      // 0x84 "Foyer Manager" (ctor 0x43a2f0; foyer.h)
 class cStoryManager;         // 0x8c game progress / save data (ctor 0x410fc0; gameprogress.h)
 class cHUDManager;       // 0x88 "HUD Manager" (ctor 0x432e40; hud.h)
 class cOverlayTextureManager; // 0x90 PS2 pOverlayTextureManager (ctor 0x434240; hudgraphics.h)
 class cNPCTextManager;      // 0x98 "NPC Text Manager" (ctor 0x45f9e0; voiceplayer.h)
 class cTextBoxManager;   // 0x94 "Text Box Manager" (ctor 0x438e50; textbox.h)
-typedef cTextBoxManager cUnk0x55448c;
 class cBodypartManager;      // 0x9c "Bodypart Manager"
 class cEffectsManager;   // 0xa4 "Effects Manager" (ctor 0x470c80)
 class cSecondaryEffectsManager; // 0xa8 "SecondaryFX Manager" (ctor 0x478f30; secondaryfxmanager.h)
@@ -305,7 +303,7 @@ class cFoyerManager;
 class cWeaponsManager;
 class cStoryManager;
 class cOverlayTextureManager;
-class cTextBoxManager; typedef cTextBoxManager cUnk0x55448c; // textbox.h
+class cTextBoxManager;
 class cNPCTextManager;
 class cKillSphereSupervisor;
 class cMenuManager;
@@ -490,7 +488,7 @@ public:
 	cHUDManager* m_pHUDManager;      // 0x88 PS2 pHUDManager
 	cStoryManager* m_pStoryManager;       // 0x8c
 	cOverlayTextureManager* m_pOverlayTextureManager; // 0x90 PS2 pOverlayTextureManager
-	cUnk0x55448c* m_pTextBoxManager;       // 0x94
+	cTextBoxManager* m_pTextBoxManager;       // 0x94
 	cNPCTextManager* m_pNPCTextManager;       // 0x98
 	cBodypartManager* m_pBodypartManager; // 0x9c PS2 pBodypartManager
 	cLegoUniqueBlocks* m_pUniqueBlocksManager; // 0xa0 PS2 pUniqueBlocksManager

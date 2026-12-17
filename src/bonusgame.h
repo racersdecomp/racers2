@@ -21,7 +21,7 @@ typedef cWalkerSkeleton cBonusPerson; // (bonussupport.h)
 // derived games (0x495480 ..., 0x4985e0 ...) live in other units. The unit starts with the
 // maths.h 2 pi initialiser (0x4964d0 / 0x4964e0).
 
-// gTheGameManager.m_pNPCTextManager: cUnk0x554490 (unk554490.h).
+// gTheGameManager.m_pNPCTextManager: cNPCTextManager (unk554490.h).
 
 // The racer the bonus games drive: cLegoNormalRacer (unk447190.h; PS2 cBonusGameManager::m_pRacer).
 class cLegoNormalRacer;
@@ -32,7 +32,7 @@ class cLegoNormalRacer;
 // gTheGameManager.m_pHUDManager is the HUD manager cHUDManager (hud.h; m_positions at 0x64 is its cHUDPositions).
 
 
-// gTheGameManager.m_pSecondaryManager: cSecondaryManager (cutscene.h). gTheGameManager.m_pStoryManager: cUnk0x554484 (startlights.h).
+// gTheGameManager.m_pSecondaryManager: cSecondaryManager (cutscene.h). gTheGameManager.m_pStoryManager: cStoryManager (gameprogress.h).
 // gTheGameManager.m_pSecondaryEffectsManager: cSecondaryEffectsManager (its m_targetScore is the cEffectScreenFades). cEventList::GetEventList returns the
 // cEventList (cBonusSound, bonussupport.h).
 

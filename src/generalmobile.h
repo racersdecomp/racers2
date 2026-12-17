@@ -74,7 +74,6 @@ struct sInitGeneralMobile : public sInitCObject {
 // The object cGeneralMobile::RelinkToOcclusion (0x4bcf30) calls is the occlusion map (occlusion.h).
 class cOcclusionDeterminer;
 #include "objectfactory.h"
-typedef cOcclusionDeterminer cUnk0x4d40a0;
 
 // Moving scenery object. Its cObject vtable is shared by the subclasses (0x532e48 ...), which
 // keep slots 4, 7, 8, 9 and 0x13.

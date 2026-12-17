@@ -158,22 +158,23 @@ public:
 	void Write(char*, int&, int); // PS2 (no PC body; return type assumed)
 };
 
-// Bounding sphere radius and box corners of a model.
+// Bounding sphere radius and box corners of a model: the data of scBoundingVolume. A separate base, not flat
+// members (the flat form was measured: notes/classes/sUnk0x1c.md NEG); no PS2 name for it.
 struct sUnk0x1c {
 	float m_radius; // 0x00
 	Vector m_min;    // 0x04
 	Vector m_max;    // 0x10
 };
 
-// scBoundingVolume (PS2: inline ctor scBoundingVolume(const Vector& min, const Vector& max), out-of-line copy kept by
-// scInterface Implementation.cpp; ResetBoundingBox and cCollisionShell(cTerrain2*) inline it).
-struct sUnk0x4d7bc0Bounds : public sUnk0x1c {
-	sUnk0x4d7bc0Bounds()
+// Bounds of a collision shell (PS2 scBoundingVolume: the same inline ctor (const Vector& min, const Vector& max); PS2
+// keeps an out-of-line copy in scInterface Implementation.cpp, PC inlines it in ResetBoundingBox and cCollisionShell(cTerrain2*)).
+struct scBoundingVolume : public sUnk0x1c {
+	scBoundingVolume()
 	{
 		m_radius = 0;
 		m_min.m_x = m_max.m_x = m_min.m_y = m_max.m_y = m_min.m_z = m_max.m_z = 0;
 	}
-	sUnk0x4d7bc0Bounds(const Vector& p_min, const Vector& p_max)
+	scBoundingVolume(const Vector& p_min, const Vector& p_max)
 	{
 		m_max = p_max;
 		m_min = p_min;
@@ -232,7 +233,7 @@ public:
 
 	int m_unk0x00;                // 0x00
 	scShape m_unk0x04;       // 0x04
-	sUnk0x4d7bc0Bounds m_bounds;  // 0x1c
+	scBoundingVolume m_bounds;  // 0x1c
 	scChilds m_unk0x38;       // 0x38
 	int m_unk0x4c;                // 0x4c
 };
@@ -330,6 +331,5 @@ public:
 
 // The packed / unpacked model block that the model resource keeps (model.h) and the collision
 // interface builds (collision.cpp).
-typedef cCollisionShell cUnk0x4fa8f0;
 
 #endif // COLLISIONBODY_H

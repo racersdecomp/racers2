@@ -30,7 +30,7 @@ void cPS2SoundInterface::StreamingSFXInit(int p_a, int p_unused1, int p_unused2)
 		m_queueUsed[i] = 0;
 	}
 
-	m_commentaryPlayer = new cUnk0x4f2110(p_a, g_soundDriver->m_ds, 0x5622, 1);
+	m_commentaryPlayer = new cCommentaryPlayer(p_a, g_soundDriver->m_ds, 0x5622, 1);
 	if (m_commentaryPlayer) {
 		m_commentaryRunning = 1;
 	}

@@ -144,12 +144,12 @@ struct sControllerTime {
 	unsigned int m_gameTicks; // 0x14
 };
 
-// The data of the controller manager: a base without virtuals, so the manager's vtable pointer comes first
-// (offset 0) and these members follow at 0x04; the original's initialiser 0x4b93e0 stores the vtable pointer
-// after this constructor's stores.
-struct sUnk0x54a330Data {
+// The data of the controller manager cControlInterface (its only use; name ours, UNSURE-NAME): a base without
+// virtuals, so the manager's vtable pointer comes first (offset 0) and these members follow at 0x04; the original's
+// initialiser 0x4b93e0 stores the vtable pointer after this constructor's stores.
+struct sControlInterfaceData {
 	// Inline; run by the static initialiser 0x4b93e0 on g_controlInterface before the vtable store.
-	sUnk0x54a330Data()
+	sControlInterfaceData()
 	{
 		m_frame = (unsigned int) -1;
 		m_rate = 0;
@@ -228,7 +228,7 @@ struct sUnk0x54a330Data {
 
 // The controller manager gpControlInterface points at (0x679d48).
 // VTABLE: LEGORACERS2 0x535f84
-class cControlInterface : public sUnk0x54a330Data {
+class cControlInterface : public sControlInterfaceData {
 public:
 	int ReplayAllowed(); // no record has wrapped its history
 	virtual int InitialiseThread();              // 0x4b9500 start

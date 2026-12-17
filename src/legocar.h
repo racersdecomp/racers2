@@ -77,7 +77,7 @@ public:
 	cCollisionObject* m_carCollObject; // 0x08 the car's collision object. UNSURE-NAME
 	cCollisionShell* m_carShell; // 0x0c the car model's collision shell, restored on delete. UNSURE-NAME
 	cCollisionObject* m_chassisCollObject; // 0x10 object made from m_carShell, last entry of m_items. UNSURE-NAME
-	cUnk0x4fa8f0* m_boundsShell; // 0x14 bounding shell of m_items, put on the car. UNSURE-NAME
+	cCollisionShell* m_boundsShell; // 0x14 bounding shell of m_items, put on the car. UNSURE-NAME
 	Vector m_minBounds; // 0x18 lower limit for the bounding box. UNSURE-NAME
 	Vector m_maxBounds; // 0x24 upper limit for the bounding box. UNSURE-NAME
 	float m_radius; // 0x30 distance of the farthest box corner; scales collision impulses. UNSURE-NAME

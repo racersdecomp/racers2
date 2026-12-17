@@ -17,7 +17,7 @@ class cLegoMiniFig;
 
 // The base class is cLegoRacer (aisupervisor.h, constructor 0x4484b0, 0x1f4 bytes).
 
-// Game object holder behind 0x5544a4: cUnk0x5544a4 (bonuspickup.h).
+// Game object holder behind 0x5544a4: cWeaponsManager (pickupmanager.h).
 
 // SIZE 0x208
 // VTABLE: LEGORACERS2 0x53180c

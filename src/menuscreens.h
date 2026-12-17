@@ -35,7 +35,7 @@ public:
 	cTextString* m_texts[6]; // 0x48
 };
 
-// The object at 0x5544a8 (cUnk0x5544a8, GetMaxTrackNameWidth): gameview.h / gamemanager.h.
+// The object at 0x5544a8 (cMenuManager, GetMaxTrackNameWidth): gameview.h / gamemanager.h.
 
 // PS2 type name (Begin's third parameter); enumerator names from what each layout shows. UNSURE-NAME.
 enum eLobbyDetailsMode {

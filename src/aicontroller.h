@@ -25,7 +25,6 @@ class cCheckPointSupervisor;
 
 class cAISupervisor;
 class cAISection;
-class cUnk0x5544a4;
 struct cRaceManager;
 
 // One object near an AI car, see cAIController::PerceiveEnvironment.

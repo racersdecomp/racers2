@@ -19,7 +19,7 @@ class cTextString;
 // sOverlayProps and sTextStringProps have the layouts of sOverlayProps and
 // sTextStringProps, but the constructor shapes seen in 0x4e74c0 (a texture handle at 0x2c with the
 // out-of-line constructor 0x40b840 = PS2 cTextureRect); overlay.h's descriptions should adopt them,
-// after which these go. cUnk0x4c3540 is probably overlay.h's cFont.
+// after which these go.
 // The corners at 0x00 are an sVec2[2] array like PS2 sOverlayProps::Positions (rep2): the budget expands
 // its (empty) vector constructor iterator and has too little left for the clip array's, which 0x4e74c0
 // calls (0x401020) as the original does - no extra inline sites needed.
@@ -29,7 +29,6 @@ class cTextString;
 // 4-byte colour: rgba.h cRGBA (its twin sColor was folded into it, sic9).
 
 // The font class (cFont, overlay.h; unit 0x4c3450, font.cpp).
-typedef cFont cUnk0x4c3540;
 
 void TimeBar_UserFunc_SetParams(float& p_scale, int& p_enabled, sFileName& p_fontName);
 
@@ -62,7 +61,7 @@ public:
 
 	sTimeBarHandle m_timers[10];    // 0x000
 	float m_scale;                 // 0x208 bar width in ms
-	cUnk0x4c3540* m_font;          // 0x20c
+	cFont* m_font;          // 0x20c
 	cOverlay* m_markers[0x14]; // 0x210
 };
 

@@ -12,14 +12,7 @@ class cAnimMaster;
 
 class cRenderSkin; // model.h
 
-// Singleton at 0x4f5d60: slot 1 takes a cRenderSkin.
-class cUnk0x4f5d60 {
-public:
-	virtual void VTable0x00();
-	virtual int SkeletalPreRender(cRenderSkin* p_object);
-
-	static cUnk0x4f5d60* GetPlatformSpecificAccelerator();
-};
+// The skinning hook GetPlatformSpecificAccelerator (0x4f5d60): unk5370a4.h.
 
 // Header of the skeleton file (loaded into "skeleton buffer space").
 struct sSkelFileHeader {

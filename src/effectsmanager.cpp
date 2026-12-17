@@ -33,17 +33,17 @@ void cEffectsManager::InitialiseObject()
 		}
 
 		m_pFXWind = new cEffectWind;
-		m_pFXCarSmoke = new cUnk0x532d28;
+		m_pFXCarSmoke = new cEffectCarSmoke;
 		m_pFXCarSmoke->Initialise();
-		m_pFXSparkles = new cUnk0x532d14;
+		m_pFXSparkles = new cEffectSparkles;
 		m_pFXSparkles->Initialise();
 		m_pCameraShaker = new cEffectCameraShaker;
 		m_pCameraShaker->FUN_00479030a();
-		m_pSkidmarks = new cUnk0x47a2d0(tTyreSkidmarks, 0x200, 0x20);
+		m_pSkidmarks = new cEffectSkidmarks(tTyreSkidmarks, 0x200, 0x20);
 		m_pSkidmarks->Initialise();
-		m_pCorkFurrow = new cUnk0x532d00;
+		m_pCorkFurrow = new cEffectCorkFurrow;
 		m_pCorkFurrow->Initialise();
-		m_pIceCracks = new cUnk0x532cec;
+		m_pIceCracks = new cEffectIceCracks;
 		m_pIceCracks->Initialise();
 		m_pDustPuffs = new cEffectDustPuffs;
 		m_pDustPuffs->Initialise();
@@ -53,7 +53,7 @@ void cEffectsManager::InitialiseObject()
 		m_pFireWorks->Initialise();
 		m_pFXFlares = new cEffectFlares;
 		m_pFXFlares->Initialise();
-		m_pFlameTrails = new cUnk0x475c90;
+		m_pFlameTrails = new cEffectFlameTrails;
 		m_pFlameTrails->Initialise();
 		m_pExplosionManager = new cExplosionManager;
 	}

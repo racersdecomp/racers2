@@ -1,16 +1,16 @@
 #ifndef UNK53648C_H
 #define UNK53648C_H
 
-// Unit 0x4c1cb0 - 0x4c1d80: an abstract interface (vtable 0x5364c0, twelve pure virtual slots
-// after the destructor) and a do-nothing implementation of it (vtable 0x53648c) whose only
-// instance is the function-local static in FUN_004c1d30. What the interface is for is unknown;
-// the slot signatures below are only what the implementations' ret sizes show.
+// Unit 0x4c1cb0 - 0x4c1d80: the save-device (NVR, memory card) interface (PS2 cNVRInterface: the same thirteen
+// slots, the base vtable all pure after the destructor) and the PC implementation, which does nothing (PS2 name
+// cPS2NVRInterface kept). Its only instance is the function-local static of GetNVRSystem.
+// The slot parameter types are what the implementations' ret sizes show; PS2 passes an sResource*.
 
 // VTABLE: LEGORACERS2 0x5364c0
 // SIZE 0x04
-class cUnk0x5364c0 {
+class cNVRInterface {
 public:
-	virtual ~cUnk0x5364c0() {}                                       // 0x00
+	virtual ~cNVRInterface() {}                                       // 0x00
 	virtual void OnBootCheck(int) = 0;                                 // 0x04
 	virtual int CreateResource(const char*, const char*, const char*, int, int, const char*) = 0; // 0x08 (PS2: three names, two ints, a title)
 	virtual void DestroyResource(int) = 0;                                 // 0x0c
@@ -23,6 +23,8 @@ public:
 	virtual void FormatNVRDevice(int) = 0;                                 // 0x28
 	virtual void CloseNVRFile(int) = 0;                                 // 0x2c
 	virtual void ResourceSync() = 0;                                    // 0x30
+
+	static cNVRInterface* GetNVRSystem(); // the single PC implementation (a function-local static)
 };
 
 // The do-nothing implementation. Slots 0x04, 0x0c, 0x14, 0x18, 0x28, 0x2c and 0x30 point at
@@ -31,9 +33,9 @@ public:
 // 0x4c1d20.
 // VTABLE: LEGORACERS2 0x53648c
 // SIZE 0x04
-class cUnk0x53648c : public cUnk0x5364c0 {
+class cPS2NVRInterface : public cNVRInterface {
 public:
-	cUnk0x53648c();
+	cPS2NVRInterface();
 
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void OnBootCheck(int) {}
@@ -56,7 +58,5 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void ResourceSync() {}
 };
-
-cUnk0x5364c0* FUN_004c1d30();
 
 #endif // UNK53648C_H

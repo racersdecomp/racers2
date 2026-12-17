@@ -64,7 +64,7 @@ struct sIdleDemo {
 // The players (sRaceData::m_pRacer, PS2 sRaceData::pRacer) are aisupervisor.h cLegoRacer.
 
 // The mode objects at 0x55447c, 0x5544a0, 0x5544b0, 0x5544b4 and 0x5544bc (only the members used
-// here); 0x554478 is battlemanager.h cBattleManager (typedef cUnk0x554478 in gamemanager.h).
+// here); 0x554478 is battlemanager.h cBattleManager.
 
 // cFoyerManager (0x55447c, state at 0x58): foyerhotspot.h.
 
