@@ -5,13 +5,12 @@
 
 // MakeVector: maths.h.
 
-// Spline follower created by cCinematicCamera::SetSpline (0x30 bytes; its methods are the unit
-// at 0x45daf0, w/g15 cinespline.cpp). The name is unknown.
-class cSpline; // the spline (spline.h)
+// Camera path follower (cCinematicCamera::SetSpline, cCinematicEvent::MakePath). 0x30 bytes.
+class cSpline; // spline.h
 class cAtomPhysics;
 class cCinematicSpline {
 public:
-	cCinematicSpline() : m_unk0x10(0) {}
+	cCinematicSpline() : m_isLastCPAttached(0) {}
 	~cCinematicSpline() {}
 
 	Vector* GetPoint(float p_t);
@@ -21,13 +20,13 @@ public:
 	float GetLength();
 	void GetDirection(Vector* p_out, float p_t, int* p_cp);
 
-	cSpline* m_spline; // 0x00
-	Vector m_unk0x04;         // 0x04
-	int m_unk0x10;           // 0x10
+	cSpline* m_spline;       // 0x00
+	Vector m_point;          // 0x04 UNSURE-NAME: the point GetPoint returns
+	int m_isLastCPAttached;  // 0x10 UNSURE-NAME: GetPoint first moves the last control point
 	char m_unk0x14[0x20 - 0x14];
-	cAtomPhysics* m_unk0x20;  // 0x20
+	cAtomPhysics* m_lastCPPhysics;  // 0x20 UNSURE-NAME: the object the last control point trails
 	char m_unk0x24[0x30 - 0x24];
-	void AttachLastCP(cAtomPhysics* p_physics, Vector& p_offset); // PS2, unreferenced (no PC code) (hdr28)
+	void AttachLastCP(cAtomPhysics* p_physics, Vector& p_offset); // PS2, unreferenced (no PC code)
 };
 
 class cSpline; // spline.h
@@ -52,15 +51,15 @@ public:
 	void SetTrackSpline(const cSpline* p_target);
 	float GetTrackPosition(const Vector* p_pos);
 
-	Vector m_unk0x58;           // 0x58
-	Vector m_unk0x64;           // 0x64 horizontal direction
-	Vector m_unk0x70;           // 0x70
-	cCinematicSpline* m_spline;   // 0x7c
+	Vector m_position;              // 0x58 UNSURE-NAME
+	Vector m_direction;             // 0x64 UNSURE-NAME: horizontal facing direction
+	Vector m_lookAtPos;             // 0x70 UNSURE-NAME: a point one unit ahead of the camera
+	cCinematicSpline* m_spline;     // 0x7c
 	const cSpline* m_trackSpline;   // 0x80
-	Vector m_unk0x84;           // 0x84
-	Vector m_unk0x90;           // 0x90
-	float m_unk0x9c;           // 0x9c
-	int m_unk0xa0;             // 0xa0
+	Vector m_trackStart;            // 0x84 UNSURE-NAME: first control point of the track spline
+	Vector m_trackDirection;        // 0x90 UNSURE-NAME: second control point minus the first
+	float m_trackInvLengthSq;       // 0x9c UNSURE-NAME
+	int m_noRegister;               // 0xa0 UNSURE-NAME: not registered with the cinematic director
 };
 
 // Marker object for a camera or target position ("cCinematicTarget"), 0x64 bytes.

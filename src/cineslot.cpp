@@ -317,7 +317,7 @@ int cCinematicOperator::UpdateShotFixedStatic(float p_dt)
 	up.m_x = 0;
 	up.m_y = 1.0f;
 	up.m_z = 0;
-	m_camera->PointAtThereFromHere(m_entry.m_camera->m_unk0x58, m_entry.m_camera->m_unk0x70, up);
+	m_camera->PointAtThereFromHere(m_entry.m_camera->m_position, m_entry.m_camera->m_lookAtPos, up);
 	SetCameraFov(m_camera, m_baseFov);
 	return TimeCondition(p_dt);
 }
@@ -341,7 +341,7 @@ inline void AimAtTarget(cCinematicOperator* p_op, const Vector& p_from)
 // FUNCTION: LEGORACERS2 0x45ce20
 int cCinematicOperator::UpdateShotFixedObject(float p_dt)
 {
-	Vector* camPos = &m_entry.m_camera->m_unk0x58;
+	Vector* camPos = &m_entry.m_camera->m_position;
 	UpdateCamTargetPosition(p_dt);
 	AimAtTarget(this, *camPos);
 	return TimeCondition(p_dt);
@@ -350,7 +350,7 @@ int cCinematicOperator::UpdateShotFixedObject(float p_dt)
 // FUNCTION: LEGORACERS2 0x45ced0
 int cCinematicOperator::UpdateShotFixedPath(float p_dt)
 {
-	Vector from = m_entry.m_camera->m_unk0x58;
+	Vector from = m_entry.m_camera->m_position;
 	Vector to = *m_entry.m_lookAtSpline->GetPoint(m_invMaxDuration * m_time);
 	m_camera->PointAtThereFromHere(from, to, Vector(0.0f, 1.0f, 0.0f));
 	SetCameraFov(m_camera, m_baseFov);

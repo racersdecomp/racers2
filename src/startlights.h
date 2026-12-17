@@ -9,22 +9,16 @@ struct cMaterial;
 class cPointLight;
 class cSoundVoice;
 
-// The race-start (start line power) constants. This is the original's Race Start header (PS2 Race Start.cpp pairs
-// startlights.cpp): StartLightRenderGroupIndex is a header static whose per-file copies sit in exactly the 38 PS2
-// files that are the 38 units with the RS_* start-up initialisers on PC (hsolve4 fingerprint, hsolve5 include graph:
-// notes/research/include_graph.md). Every including unit gets its own copies: the two plain consts in .rdata and,
-// for the two derived values, a start-up initialiser each (in this order) and a .bss copy.
-// - Readers: cStartLightsManager::CalcCurrPossStartLinePower reads the derived pair (x * k - bias, then * rate);
-//   cCarAIObject::StartSequenceInitiated and the Berg / Mech AI overrides read the plain pair.
-// - The PS2 build folded the four RS_* values (no symbols), so their names are UNVERIFIED. The derived values' names
-//   put them where the original units have them in .bss (rule D10): RS_PowerRate before MF_IntoRunBlend,
-//   RS_PowerBias between MF_IntoRunBlend and MF_BuilderAnimBlend (gamestatics.h).
+// The start line power constants (PS2 Race Start.cpp). Every unit that includes this header gets its own copy of them,
+// and a start-up initialiser for each of the two derived values, so include order sets the initialiser order.
+// cStartLightsManager::CalcCurrPossStartLinePower reads the derived pair; cCarAIObject::StartSequenceInitiated and
+// the Berg / Mech AI overrides read the plain pair.
+// UNSURE-NAME: all four names (the PS2 build has no symbols for the values); the order of the names matters for .bss.
 const float RS_PowerWindowTime = 0.8f;
 const float RS_PowerBias = RS_PowerWindowTime * 3.0f - RS_PowerWindowTime;
 const float RS_PowerStepTime = 0.25f;
 const float RS_PowerRate = 1.0f / RS_PowerStepTime;
-// PS2 name: an unreferenced local data symbol in exactly the 38 original files that include this header (LR2.MAP).
-// Never read on either platform; type and initial value are not attested, position in the header UNSURE.
+// Never read. UNSURE: type, initial value and position in the header are not attested.
 static int StartLightRenderGroupIndex;
 
 // Race start position (a position and a rotation). The description's rotation is copied inline.
@@ -60,8 +54,7 @@ class cStartLightsManager;
 // A sound voice (soundmanager.h).
 typedef cSoundVoice cStartLightsVoice;
 
-// The six particle nodes that make up the lights of a cStartLightsManager; embedded at 0x5c in it and
-// built inline by its constructor. The name is a guess.
+// The six particle nodes that make up the lights of a cStartLightsManager (its m_lights member).
 // SIZE 0x30
 // VTABLE: LEGORACERS2 0x52f900
 class cStartLights : public cEffectRenderer {
@@ -74,7 +67,7 @@ public:
 	}
 
 	virtual void Initialise(); // 0x00: take the six nodes from the pool
-	virtual int Update();  // 0x04: set the colour from m_unk0x28 and the owner's state
+	virtual int Update();  // 0x04: colour the nodes by the owner's state and m_brightness
 	virtual void Render(); // 0x08: draw the first node if it is in view
 	virtual void RenderDirectly(void* p_unused); // 0x0c: draw the nodes
 	virtual void Shutdown(); // 0x10: give the nodes back
@@ -82,11 +75,11 @@ public:
 	void SetupLights();         // not virtual: place the six lights above the start checkpoint gate
 
 	cParticle* m_nodes[6]; // 0x04
-	int m_count;                  // 0x1c
+	int m_count;                  // 0x1c nodes taken from the pool
 	int m_unk0x20;                // 0x20
-	int m_flag;                   // 0x24
-	float m_unk0x28;              // 0x28
-	cStartLightsManager* m_owner;        // 0x2c
+	int m_flag;                   // 0x24 the lights are placed and drawn
+	float m_brightness;           // 0x28 UNSURE-NAME: 0..1
+	cStartLightsManager* m_owner; // 0x2c
 };
 
 // The light source the start lights create (0xb0 bytes, vtable 0x52f914) is a cPointLight (light.h).
@@ -133,17 +126,17 @@ public:
 	void Begin(int p_a);
 	void LoadStartSounds();          // creates the two sounds ("321" and "Go")
 
-	cCheckPoint* m_startCheckPoint; // 0x58 the lights hang over its gate
-	cStartLights m_lights;        // 0x5c
-	cMaterial* m_unk0x8c[3];     // 0x8c the materials "LIGHT1" - "LIGHT3"
-	int m_state;                    // 0x98 eStartLightsState
-	float m_unk0x9c;                // 0x9c
-	cStartLightsVoice* m_unk0xa0;   // 0xa0
-	cStartLightsVoice* m_unk0xa4;   // 0xa4
-	int m_unk0xa8;                  // 0xa8
-	cStartLightSource* m_unk0xac;   // 0xac light source
-	int m_unk0xb0;                  // 0xb0 texture handle
-	float m_unk0xb4;                // 0xb4
+	cCheckPoint* m_startCheckPoint;    // 0x58 the lights hang over its gate
+	cStartLights m_lights;             // 0x5c
+	cMaterial* m_lightMaterials[3];    // 0x8c UNSURE-NAME: the materials "LIGHT1" - "LIGHT3"
+	int m_state;                       // 0x98 eStartLightsState
+	float m_stageTimeLeft;             // 0x9c UNSURE-NAME: seconds until the next state
+	cStartLightsVoice* m_countSound;   // 0xa0 UNSURE-NAME: the "321" sound
+	cStartLightsVoice* m_goSound;      // 0xa4 UNSURE-NAME: the "Go" sound
+	int m_isSetUp;                     // 0xa8 UNSURE-NAME: the first update has run
+	cStartLightSource* m_lightSource;  // 0xac UNSURE-NAME: point light shining from the lights
+	int m_flareTexture;                // 0xb0 UNSURE-NAME: texture handle of the light particles
+	float m_brightness;                // 0xb4 UNSURE-NAME: 0..1, scales the materials and the particles
 };
 
 // sInitCObject: objectlist.h.
@@ -156,11 +149,8 @@ class cEventList;
 // The global at 0x554484 is the saved game cStoryManager (gameprogress.h; awarddisplay.cpp reads its
 // unlock sets at +0x1df4 / +0x1dfc).
 
-// The description cStartOfRace is created from: the object description head and nothing
-// more, but a type of its own that is built from a head (the PS2 build names it sInitStartOfRace
-// and the constructor takes a pointer to one). Being a separate object copied from the head
-// temporary is what gives 0x40ba40 its second 0x34-byte stack slot. (Moved here from
-// racemanager.cpp by hdrsys2: its own class's header.)
+// The description cStartOfRace is created from: only the object description head, but a type of its own that is
+// copy-constructed from a head (the separate object is what the original's stack frame shows).
 struct sInitStartOfRace : public sInitCObject {
 	sInitStartOfRace(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };
@@ -197,7 +187,7 @@ public:
 	eStartOfRaceState m_state;           // 0x58
 	float m_time;          // 0x5c
 	cStartLightsManager* m_lights; // 0x60
-	cEventList* m_unk0x64;  // 0x64 script started by GetStartOfRaceScript
+	cEventList* m_script;  // 0x64 UNSURE-NAME: the intro script, from GetStartOfRaceScript
 };
 
 #endif // STARTLIGHTS_H
