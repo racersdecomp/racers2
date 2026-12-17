@@ -44,16 +44,16 @@ struct cMaterialPoint {
 	void InitialiseWR(sInitMaterialPoint* p_attach, int p_static); // set
 	void Initialise(sInitMaterialPoint* p_attach);               // set, world point if static
 	void GetWorldPos(Vector& p_out);                                     // world position of the point
-	void CacheWorldRelPos();                                                 // update m_unk0x1c
+	void CacheWorldRelPos();                                                 // update m_worldRelPos
 	void GetWorldVel(Vector& p_out);                                     // velocity of the point
-	void CacheAccelVec();                                                 // update m_unk0x10
+	void CacheAccelVec();                                                 // update m_accelVec
 	void GetWorldAcceleration(Vector& p_out);                                     // acceleration of the point
 	void GetEffectiveInvMassMatrix(Matrix& p_out);                                 // inverse effective mass
 
 	cMobilePhysics* m_body; // 0x00 (UNSURE-TYPE: the members read here are cMobilePhysics's)
 	Vector m_local;         // 0x04 point in body space (world space when m_static)
-	Vector m_unk0x10;           // 0x10 velocity-dependent acceleration of the point PS2? WorldAcceleration
-	Vector m_unk0x1c;           // 0x1c point relative to the body, in world orientation
+	Vector m_accelVec;      // 0x10 velocity-dependent acceleration of the point. UNSURE-NAME
+	Vector m_worldRelPos;   // 0x1c point relative to the body, in world orientation. UNSURE-NAME
 	int m_static;              // 0x28 the body does not move
 };
 
@@ -88,16 +88,16 @@ public:
 // VTABLE: LEGORACERS2 0x5368e0
 class cReactiveForceObject : public cPassiveForceObject {
 public:
-	cReactiveForceObject() : m_unk0xbc(0) {}
+	cReactiveForceObject() : m_justPrepared(0) {}
 
 	void GetWorldAccelDiff(Vector& p_out);      // relative acceleration
 	void GetWorldForceToProduceAccelerationInDirection(Vector& p_out, const Vector& p_target, const Vector& p_dir);
 	void CacheMassMatrix(int p_invert);      // build the effective mass matrix
 
-	Matrix m_unk0x68;  // 0x68 PS2? WorldForceToProduceAccelerationInDirection
-	Matrix m_unk0x8c;  // 0x8c inverse of m_unk0x68
+	Matrix m_invMassMatrix;  // 0x68: the points' summed inverse effective mass. UNSURE-NAME
+	Matrix m_massMatrix;    // 0x8c inverse of m_invMassMatrix. UNSURE-NAME
 	char m_unk0xb0[0x0c]; // 0xb0
-	int m_unk0xbc;        // 0xbc set to 1 by PreparePhysics
+	int m_justPrepared;     // 0xbc set by PreparePhysics, cleared by the first update after it. UNSURE-NAME
 	int GetWorldForceToProduceAcceleration(Vector&, Vector&); // PS2 (no PC body; return type assumed)
 };
 

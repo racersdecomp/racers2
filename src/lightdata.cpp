@@ -4,7 +4,7 @@
 #include "renderstate.h"
 
 // The light handle code of the display / light objects (0x4becc0 - 0x4bf900): the second base
-// class cLight of the light objects (s5 branch, light.h), the 32-slot Direct3D light table of
+// class cLight of the light objects (light.h), the 32-slot Direct3D light table of
 // cDisplay (0xc6290) and the helpers that fill a D3DLIGHT8 from a light object.
 
 // Hand-written fill (see display.cpp): size immediate, destination in a spilled local.
@@ -83,12 +83,12 @@ void cPointLight::SetLightInfo()
 	GetDisplay()->GetLightData(m_internalID, &light);
 	FillD3DLight(light, this);
 	light->Type = D3DLIGHT_POINT;
-	light->Range = m_unk0xa0.m_x;
+	light->Range = m_rangeAttenuation.m_x;
 	light->Attenuation0 = 0.0f;
-	light->Attenuation1 = m_unk0xa0.m_z;
+	light->Attenuation1 = m_rangeAttenuation.m_z;
 	light->Attenuation2 = 0.0f;
 	light->Falloff = 1.0f;
-	GetDisplay()->SetLightTransform(m_internalID, &m_position, &Vector(0.0f, 0.0f, 0.0f), m_unk0xa0.m_x);
+	GetDisplay()->SetLightTransform(m_internalID, &m_position, &Vector(0.0f, 0.0f, 0.0f), m_rangeAttenuation.m_x);
 }
 
 // FUNCTION: LEGORACERS2 0x4beef0
@@ -132,14 +132,14 @@ void cSpotLight::SetLightInfo()
 	GetDisplay()->GetLightData(m_internalID, &light);
 	FillD3DLight(light, this);
 	light->Type = D3DLIGHT_SPOT;
-	light->Range = m_unk0xac.m_x;
+	light->Range = m_rangeAttenuation.m_x;
 	light->Attenuation0 = 0.0f;
-	light->Attenuation1 = m_unk0xac.m_z;
+	light->Attenuation1 = m_rangeAttenuation.m_z;
 	light->Attenuation2 = 0.0f;
-	light->Theta = m_unk0xbc.m_x;
-	light->Phi = m_unk0xbc.m_y;
-	light->Falloff = m_unk0xbc.m_z;
-	GetDisplay()->SetLightTransform(m_internalID, &m_position, &m_direction, m_unk0xac.m_x);
+	light->Theta = m_cone.m_x;
+	light->Phi = m_cone.m_y;
+	light->Falloff = m_cone.m_z;
+	GetDisplay()->SetLightTransform(m_internalID, &m_position, &m_direction, m_rangeAttenuation.m_x);
 }
 
 // FUNCTION: LEGORACERS2 0x4bf0a0
@@ -222,12 +222,12 @@ void cDisplay::SetupLights(const Vector* p_pos, float p_range, int p_computeDir,
 	slot = lights;
 	for (i = 0; i < m_numLights; i++, slot++) {
 		if ((slot->m_flags & 2) == 2) {
-			// A range of 2^31 means "always on". Read into a float local: compared in place, c2 turns the
-			// literal compare into an integer `cmp [m], 0x4f000000`; the original fcomps the pooled 2^31.
+			// A range of 2^31 means "always on". Read into a float local so that the
+			// compare is a float compare, not an integer one.
 			float range = lights[i].m_range;
 			if (range == 2147483648.0f) {
 				if (p_computeDir == 1) {
-					// vector += (not three statements): gives the original's x, y, z x87 order
+					// vector += (not three statements): keeps x, y, z evaluation order
 					sum += *(Vector*) &lights[i].m_light.Direction;
 				}
 
@@ -246,8 +246,7 @@ void cDisplay::SetupLights(const Vector* p_pos, float p_range, int p_computeDir,
 				float reach = range + p_range;
 				float reachSq = reach * reach;
 				if (reachSq > distSq) {
-					// The length is evaluated again here (XR1: the original keeps the first evaluation on the x87
-					// stack for this compare and pops it on the side exits), and distSq is reused for the weight.
+					// The length is evaluated again here, and distSq is reused for the weight.
 					if (p_computeDir == 1 && d.GetLengthSquared() > 0.001f) {
 						distSq = 1.0f - distSq / reachSq;
 						if (lights[i].m_light.Type == D3DLIGHT_SPOT) {

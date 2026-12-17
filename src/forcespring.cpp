@@ -29,7 +29,7 @@ int cForceContact::PreparePhysics()
 	} while (n);
 
 	CacheMassMatrix(0);
-	m_unk0xbc = 1;
+	m_justPrepared = 1;
 	m_force = Vector(0, 0, 0);
 	return 0;
 }
@@ -42,19 +42,19 @@ int cForceContact::UpdatePhysics()
 		return 0;
 	}
 
-	if (m_unk0xbc == 0) {
+	if (m_justPrepared == 0) {
 		ApplyForce(1);
 	}
 
-	m_unk0xbc = 0;
+	m_justPrepared = 0;
 
 	Vector* dir;
 	{
-		// own scope: the original reuses this vector's stack slot for `normal` below
+		// own scope: `normal` below shares this vector's stack slot
 		Vector sep;
 		GetWorldPositionDiff(sep);
 		dir = &m_unk0xc0;
-		// rt6: the chains below are written with the original's grouping (race culprit)
+		// the grouping of the terms below matters: regrouping changes race behaviour
 		scale = ((sep.m_y * dir->m_y) + (sep.m_z * dir->m_z)) + (sep.m_x * dir->m_x);
 	}
 	if (scale < 0.0f) {
@@ -66,7 +66,7 @@ int cForceContact::UpdatePhysics()
 
 	Vector push(0.0f, 0.0f, 0.0f);
 	// UNSURE-REF: reference local reproduces original order; author intent unverified. Reading the normal through
-	// its own reference gives this sum fresh address temps (SUMWALK, op53): the original's z, y, x term order.
+	// its own reference gives this sum the z, y, x term order.
 	const Vector& normalDir = m_unk0xc0;
 	float v = (rel.m_x * normalDir.m_x) + (rel.m_y * normalDir.m_y) + (rel.m_z * normalDir.m_z);
 	Vector normal;

@@ -37,7 +37,7 @@ struct sAnimOwner {
 	cAnimMaster* m_animMaster;   // 0x1e4
 	int m_unk0x1e8;              // 0x1e8
 	Vector m_pos;                 // 0x1ec
-	Vector m_unk0x1f8;            // 0x1f8
+	Vector m_velocity;            // 0x1f8 as cSkeleton::m_velocity. UNSURE-NAME
 	char m_animFile[0x100];      // 0x204 path of the animation list
 };
 
