@@ -163,7 +163,7 @@ void cLegoPauseController::BeginPauseMode(cObject* p_a)
 		m_sprite->SetLayer(0);
 	}
 	gTheGameManager.m_pReverbAreaManager->EnterPauseMode();
-	gpControlInterface->m_unk0x68 = 0;
+	gpControlInterface->m_mirrorSteering = 0;
 }
 
 // cTextureRect's constructor (overlay.h) has its out-of-line COMDAT copy here, 0x40b840.
@@ -179,6 +179,6 @@ void cLegoPauseController::EndPauseMode()
 	gPauseMode.SetTimeBlock(0.3f);
 	unsigned int bit = (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active >> tLegoCheatMirrorMode) & 1;
 	cRenderer::Instance()->SetMirrored(bit);
-	gpControlInterface->m_unk0x68 = bit;
+	gpControlInterface->m_mirrorSteering = bit;
 	((scListPtr*) this)->Init(); // 0x5075d0 (m_unk0x04 = 0), folded with scListPtr::Init
 }

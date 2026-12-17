@@ -507,7 +507,7 @@ int cGameManager::UpdateObject(float p_time)
 		LoadWorld();
 		unsigned int option = (m_pSecondaryManager->m_pCheatDetector->m_active >> tLegoCheatMirrorMode) & 1;
 		gpRenderer->SetMirrored(option);
-		gpControlInterface->m_unk0x68 = option;
+		gpControlInterface->m_mirrorSteering = option;
 		break;
 	}
 	case tGSDestroyWorld: {
@@ -527,7 +527,7 @@ int cGameManager::UpdateObject(float p_time)
 			m_gameState = tGSSecondaries;
 			m_waiting = 0;
 			gpRenderer->SetMirrored(0);
-			gpControlInterface->m_unk0x68 = 0;
+			gpControlInterface->m_mirrorSteering = 0;
 		}
 
 		break;

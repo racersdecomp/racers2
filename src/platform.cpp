@@ -24,7 +24,7 @@ int g_messageBoxOk;
 void cObjectList::DoNetworkStoreRecall(unsigned int* p_frame)
 {
 	if (!cApplication::GetApp()->IsEditor()) {
-		gpControlInterface->m_unk0x18 = *p_frame;
+		gpControlInterface->m_physicsTick = *p_frame;
 	}
 }
 
