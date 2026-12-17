@@ -490,7 +490,7 @@ void RotVectorAroundAnAxis(Vector& p_v, const Vector& p_axis, float p_angle, uns
 	axis.m_y *= s;
 	axis.m_z *= s;
 	Quaternion q;
-	(Vector&) q = axis;
+	q.Vector::operator=(axis);
 	q.m_w = cosf(half);
 	Matrix m;
 	m = q;

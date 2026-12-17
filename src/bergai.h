@@ -37,21 +37,6 @@ public:
 	virtual void SetRot(Quaternion* p_rot);
 };
 
-// Footstep sound state at body+0x304.
-struct sBergVoice {
-	int m_unk0x00;           // 0x00
-	int m_unk0x04;           // 0x04
-	cSoundVoice* m_voice;    // 0x08
-	char m_unk0x0c[0x34 - 0x0c];
-	int m_unk0x34;           // 0x34
-	int m_unk0x38;           // 0x38
-	float m_unk0x3c;         // 0x3c
-	int m_unk0x40;           // 0x40
-	float m_unk0x44;         // 0x44
-	float m_unk0x48;         // 0x48
-	int m_unk0x4c;           // 0x4c
-};
-
 class cLegoBergRacer;
 // The Berg's body description (bergai.cpp; dynamic initialiser 0x43dee0, see descinit.h).
 extern sInitSkeleton BergInitSkel;
@@ -69,8 +54,7 @@ public:
 	virtual int GetObjectSize() { return sizeof(*this); }        // VTable0x50: 0x445ee0
 	int SpecialCameraControl(cCamera* p_camera, int& p_result);                         // VTable0x44: 0x43e450
 
-	// The footstep sound state overlays cWalkerSkeleton's 0x304 - 0x354.
-	sBergVoice* FUN_inline_Voice() { return (sBergVoice*) &m_footsteps; }
+	sSkelFootsteps* FUN_inline_Voice() { return &m_footsteps; } // UNSURE-NAME
 
 	cLegoBergRacer* m_ai; // 0x39c
 };

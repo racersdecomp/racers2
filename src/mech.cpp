@@ -174,8 +174,8 @@ int cLegoMechRacer::UpdateObject(float p_time)
 		break;
 	}
 
-	unsigned int bits = *(unsigned int*) GetControlData(0);
-	int analog = ((signed char*) &bits)[2];
+	sAIInput input = *GetControlData(0);
+	int analog = input.m_steer;
 	float value = analog * 0.007874016f;
 	float steer = 0.0f;
 	if (value > 0.1f) {
@@ -265,11 +265,11 @@ void cLegoMechRacer::ModeRunning(float p_time)
 		m_unk0x1f8->SetManualParameters(0, 1.0f, 1.0f - m_unk0x224, 0);
 	}
 
-	unsigned int buttons = *(unsigned int*) GetControlData(0);
-	if (buttons & 0x200) {
+	sAIInput input = *GetControlData(0);
+	if (input.m_bit1) {
 		m_unk0x220 = m_unk0x220 - m_RunScaleAddition * 3.0f;
 	}
-	else if (buttons & 0x100) {
+	else if (input.m_bit0) {
 		if (m_unk0x220 < m_MaxRunScale) {
 			m_unk0x220 = m_RunScaleAddition + m_unk0x220;
 			if (m_unk0x220 > m_MaxRunScale) {

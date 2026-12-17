@@ -30,7 +30,7 @@ sInitMobilePhysics CamPhysInit = sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 
 
 // FUNCTION: LEGORACERS2 0x4b9e40
 cCamera::cCamera(sCameraDesc* p_desc)
-	: cObject(tCamera, p_desc, (cAtomPhysics*) (cMobilePhysics*) this), cMobilePhysics(this, (sInitMobilePhysics*) &CamPhysInit),
+	: cObject(tCamera, p_desc, (cAtomPhysics*) (cMobilePhysics*) this), cMobilePhysics(this, &CamPhysInit),
 	  m_pTarget(0), m_pos(p_desc->m_pos), m_rot(p_desc->m_rot), m_viewOverlaysType(0), m_bViewObjects(1), m_variableAspect(1),
 	  m_hasListenerAttached(0)
 {
@@ -225,7 +225,7 @@ void cCamera::SetCameraActive()
 		point.m_y += m_pos.m_y;
 		point.m_z += m_pos.m_z;
 		world->m_normals[i] = normal;
-		(Vector&) world->m_points[i] = point;
+		world->m_points[i] = point;
 	}
 }
 
