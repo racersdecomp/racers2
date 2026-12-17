@@ -404,10 +404,10 @@ sMaterial::sMaterial()
 		sRenderPass* pass = &m_passes[i];
 
 		pass->m_head = 0;
-		pass->m_unk0x2c = 1;
+		pass->m_drawsGeometry = 1;
 		pass->m_maxIndex = 0;
 		for (int j = 0; j < 8; j++) {
-			pass->m_unk0x00[j] = -1;
+			pass->m_stageMapTypes[j] = -1;
 		}
 	}
 	m_numPasses = 0;
@@ -763,7 +763,7 @@ int cDisplay::Init()
 		sColour4 black;
 		black.m_r = black.m_g = black.m_b = black.m_a = (unsigned char) FloatToInt(0.0f);
 		SetBackgroundColour(black);
-		m_materialList.FUN_004e1960();
+		m_materialList.InitializeTables();
 		ResetStates();
 
 		m_device->LightEnable(0x1f, TRUE);
