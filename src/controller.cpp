@@ -63,7 +63,7 @@ int cControlInterface::Restart(int p_keep)
 	m_pausedTicks = 0;
 	m_pausedTime.m_sec = 0;
 	m_pausedTime.m_usec = 0;
-	m_unk0x18 = 0;
+	m_physicsTick = 0;
 
 	int i;
 	for (i = 0; i < m_numRecords; i++) {
@@ -132,9 +132,9 @@ cInputDevice* cController::GetRealDevice()
 
 	switch (binding->m_deviceType) {
 	case tKeyboard:
-		return gpControlInterface->m_unk0x5c;
+		return gpControlInterface->m_keyboard;
 	case tMouse:
-		return gpControlInterface->m_unk0x60;
+		return gpControlInterface->m_mouse;
 	case tJoystick:
 		return gpInputSystem->GetNextDevice(binding->m_deviceId, tJoystick);
 	}
@@ -292,7 +292,7 @@ void cControlInterface::ReadController(cObject* p_owner, sRawInput& p_state, int
 {
 	static sRawInput NullData;
 
-	unsigned int frame = m_unk0x18 / m_ticksPerFrame;
+	unsigned int frame = m_physicsTick / m_ticksPerFrame;
 	cController* record = GetController(p_owner, p_device, 0, 1);
 	p_state = NullData;
 
@@ -336,7 +336,7 @@ void cControlInterface::ReadController(cObject* p_owner, sRawInput& p_state, int
 		}
 	}
 
-	if (m_unk0x68 == 1) {
+	if (m_mirrorSteering == 1) {
 		float axis = p_state.m_d[0] * (-1.0f / 127.0f);
 		if (axis < -1.0f) {
 			axis = -1.0f;
@@ -432,8 +432,8 @@ int cControlInterface::PollInputDevices(int p_force)
 
 	int i;
 	if (newFrames | p_force) {
-		m_unk0x5c = gpInputSystem->GetNextDevice(0, tKeyboard);
-		m_unk0x60 = gpInputSystem->GetNextDevice(0, tMouse);
+		m_keyboard = gpInputSystem->GetNextDevice(0, tKeyboard);
+		m_mouse = gpInputSystem->GetNextDevice(0, tMouse);
 		gpInputSystem->Update();
 
 		for (i = 0; i < m_numRecords; i++) {
@@ -487,8 +487,8 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 	cControlInterface* mgr = this;
 	sRawInput latest = *p_record->GetLastUsedData();
 	float frames = (float) (int) p_frames;
-	float rampStep = frames * m_unk0x20;
-	float returnStep = frames * m_unk0x24;
+	float rampStep = frames * m_keyRampStep;
+	float returnStep = frames * m_keyReturnStep;
 
 	if (p_record->m_isRemote != 0) {
 		return 0;
@@ -517,10 +517,10 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 		if (!device) {
 			switch (binding->m_deviceType) {
 			case tKeyboard:
-				device = mgr->m_unk0x5c;
+				device = mgr->m_keyboard;
 				break;
 			case tMouse:
-				device = mgr->m_unk0x60;
+				device = mgr->m_mouse;
 				break;
 			case tJoystick:
 				device = gpInputSystem->GetNextDevice(binding->m_deviceId, tJoystick);
@@ -714,7 +714,7 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 				value[i] = 0.0f;
 			}
 			else {
-				switch (mgr->m_unk0x28) {
+				switch (mgr->m_axisReturnMode) {
 				case tAxisReturnStep:
 					if (value[i] < 0.0f) {
 						float v = returnStep + value[i];
@@ -782,23 +782,23 @@ void cControlInterface::FUN_004b8f40(int p_paused)
 // FUNCTION: LEGORACERS2 0x4b9030
 void cControlInterface::StartRetry()
 {
-	GetTime(m_unk0x9c);
+	GetTime(m_retryStart);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9040
 void cControlInterface::GetRetryTime(unsigned int* p_sec, unsigned int* p_usec)
 {
-	gpTimer()->GetTimeInMicroSeconds(&m_unk0xb4.m_sec, &m_unk0xb4.m_usec);
-	unsigned int* usec = &m_unk0xb4.m_usec;
-	sControllerTimeVal* t = &m_unk0xb4;
-	t->m_usec -= m_unk0x9c.m_real.m_usec;
+	gpTimer()->GetTimeInMicroSeconds(&m_retryElapsed.m_sec, &m_retryElapsed.m_usec);
+	unsigned int* usec = &m_retryElapsed.m_usec;
+	sControllerTimeVal* t = &m_retryElapsed;
+	t->m_usec -= m_retryStart.m_real.m_usec;
 	while (t->m_usec & 0x80000000) {
 		t->m_usec += 1000000;
 		t->m_sec--;
 	}
 
-	t->m_sec -= m_unk0x9c.m_real.m_sec;
-	*p_sec = m_unk0xb4.m_sec;
+	t->m_sec -= m_retryStart.m_real.m_sec;
+	*p_sec = m_retryElapsed.m_sec;
 	*p_usec = *usec;
 }
 
@@ -913,7 +913,7 @@ void sEdgeControlData::MergeControlData(const sEdgeControlData& p_other)
 	EdgeAxesBits |= p_other.EdgeAxesBits;
 }
 
-// Empty on PC (cControlInterface::Restart calls it on every record; no PS2 call there: compiled out).
+// Empty on PC (cControlInterface::Restart calls it on every record).
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
 void cController::FUN_00479030()
 {

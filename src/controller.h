@@ -8,10 +8,9 @@
 // Controller input recording / playback (0x4b7b60 - 0x4b93b0). One cController per input
 // owner (a racer, the camera, ...) samples its bindings once per game frame into a 0x4000-frame
 // history ("Controller Data"); the manager (gpControlInterface) owns up to 12 records and the game
-// clock. The class names are guesses; the manager's vtable (0x535f84) and its virtual functions
-// are in the next unit ("ATDControlInterfacePollMutex").
+// clock. The manager's vtable (0x535f84) and its virtual functions are in controlpoll.cpp.
 
-// cControlInterface::m_unk0x28: how a released key axis goes back to 0, by m_unk0x24 per step or by halving.
+// cControlInterface::m_axisReturnMode: how a released key axis goes back to 0, by m_keyReturnStep per step or by halving.
 // UNSURE-NAME
 enum eAxisReturnMode {
 	tAxisReturnStep = 1,
@@ -66,15 +65,15 @@ struct sControllerBinding {
 
 	eDestControlType m_destControlType;     // 0x00 PS2 DestControlType
 	int m_targetIndex; // 0x04 axis or button number
-	eDeviceType m_deviceType; // 0x08 keyboard: manager device 0x5c, mouse: 0x60, joystick: input manager device
+	eDeviceType m_deviceType; // 0x08 keyboard: manager m_keyboard, mouse: m_mouse, joystick: input manager device
 	int m_deviceId;    // 0x0c
 	eSourceControlType m_sourceControlType; // 0x10 analogue: device vtable +0x0c; digital: vtable +0x08
 	int m_inputIndex;  // 0x14
 };
 
 class cController;
-class cControllerMapper; // PS2 type (hdr28)
-class cObject;           // objectlist.h (hdr28)
+class cControllerMapper; // PS2 type
+class cObject;           // objectlist.h
 
 // SIZE 0x17c
 class cController {
@@ -103,15 +102,14 @@ public:
 	int m_record;                        // 0x170
 	int m_doesNotReplay;                      // 0x174 = !m_record
 	int m_isRemote;                      // 0x178
-	void ChangeMapping(int p_index, const cControllerMapper& p_mapper); // PS2, unreferenced (no PC code) (hdr28)
-	void WrapBuffer(); // PS2, unreferenced (no PC code) (hdr28)
-	void ResetBuffer(); // PS2 cController::ResetBuffer() (Control Generic.cpp, unreferenced); declaration only, no PC body (op126)
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
+	void ChangeMapping(int p_index, const cControllerMapper& p_mapper); // PS2, unreferenced (no PC code)
+	void WrapBuffer(); // PS2, unreferenced (no PC code)
+	void ResetBuffer(); // PS2 cController::ResetBuffer(), unreferenced: no PC body
 };
 
 // SIZE 0x08
 struct sControllerTimeVal {
-	// Microsecond-normalised subtract / add (op63: were file-local in controller.cpp; no PS2 symbol). UNSURE-NAME
+	// Microsecond-normalised subtract / add. UNSURE-NAME
 	void Subtract(const sControllerTimeVal& p_other)
 	{
 		m_usec -= p_other.m_usec;
@@ -158,12 +156,12 @@ struct sUnk0x54a330Data {
 		m_ticksPerFrame = 0;
 		m_numRecords = 0;
 		m_unk0x14 = 0;
-		m_unk0x18 = 0;
-		m_unk0x20 = 0.1f;
-		m_unk0x24 = 0.1f;
-		m_unk0x28 = tAxisReturnHalve;
+		m_physicsTick = 0;
+		m_keyRampStep = 0.1f;
+		m_keyReturnStep = 0.1f;
+		m_axisReturnMode = tAxisReturnHalve;
 		m_paused = 0;
-		m_unk0x68 = 0;
+		m_mirrorSteering = 0;
 		m_pauseTime.m_real.m_sec = 0;
 		m_pauseTime.m_real.m_usec = 0;
 		m_pauseTime.m_game.m_sec = 0;
@@ -176,14 +174,14 @@ struct sUnk0x54a330Data {
 		m_unk0x90 = 0;
 		m_pausedTicks = 0;
 		m_unk0x98 = 0;
-		m_unk0x9c.m_real.m_sec = 0;
-		m_unk0x9c.m_real.m_usec = 0;
-		m_unk0x9c.m_game.m_sec = 0;
-		m_unk0x9c.m_game.m_usec = 0;
-		m_unk0x9c.m_ticks = 0;
-		m_unk0x9c.m_gameTicks = 0;
-		m_unk0xb4.m_sec = 0;
-		m_unk0xb4.m_usec = 0;
+		m_retryStart.m_real.m_sec = 0;
+		m_retryStart.m_real.m_usec = 0;
+		m_retryStart.m_game.m_sec = 0;
+		m_retryStart.m_game.m_usec = 0;
+		m_retryStart.m_ticks = 0;
+		m_retryStart.m_gameTicks = 0;
+		m_retryElapsed.m_sec = 0;
+		m_retryElapsed.m_usec = 0;
 		m_unk0xbc = 0;
 		m_unk0xc0 = 0;
 		m_unk0xc4 = 0;
@@ -193,46 +191,46 @@ struct sUnk0x54a330Data {
 		}
 	}
 
-	volatile unsigned int m_frame;       // 0x04 last sampled frame, -1 for none
-	unsigned int GetFrame() { return m_frame; } // op63 (controller.cpp's file-local copy). UNSURE-NAME
-	unsigned int m_rate;                 // 0x08 ticks per second
-	unsigned int m_ticksPerFrame;        // 0x0c
-	int m_numRecords;                    // 0x10
-	int m_unk0x14;                       // 0x14
-	volatile unsigned int m_unk0x18;     // 0x18 frame counter, set by cObjectList::DoNetworkStoreRecall
-	unsigned int m_frameOffset;          // 0x1c
-	float m_unk0x20;                     // 0x20 0.1, analogue key ramp per frame
-	float m_unk0x24;                     // 0x24 0.1, analogue key return per frame
-	int m_unk0x28;                       // 0x28 2, key axis return mode
-	cController* m_records[12];    // 0x2c
-	cInputDevice* m_unk0x5c;   // 0x5c device (0, 1)
-	cInputDevice* m_unk0x60;   // 0x60 device (0, 2)
-	volatile int m_paused;               // 0x64
-	int m_unk0x68;                       // 0x68 invert steering
-	sControllerTime m_pauseTime;         // 0x6c
-	sControllerTimeVal m_pausedTime;     // 0x84 time spent paused
-	int m_unk0x8c;                       // 0x8c
-	int m_unk0x90;                       // 0x90
-	unsigned int m_pausedTicks;          // 0x94
-	int m_unk0x98;                       // 0x98
-	sControllerTime m_unk0x9c;           // 0x9c
-	sControllerTimeVal m_unk0xb4;        // 0xb4
-	int m_unk0xbc;                       // 0xbc
-	int m_unk0xc0;                       // 0xc0
-	int m_unk0xc4;                       // 0xc4
-	int m_unk0xc8;                       // 0xc8
-	MMRESULT m_timer;                    // 0xcc polling timer event (controlpoll.cpp)
-	int m_unk0xd0;                       // 0xd0
-	int m_unk0xd4;                       // 0xd4
-	HANDLE m_mutex;                      // 0xd8 "ATDControlInterfacePollMutex"
-	int m_unk0xdc;                       // 0xdc
+	volatile unsigned int m_frame;          // 0x04 last sampled frame, -1 for none
+	unsigned int GetFrame() { return m_frame; } // UNSURE-NAME
+	unsigned int m_rate;                    // 0x08 ticks per second
+	unsigned int m_ticksPerFrame;           // 0x0c
+	int m_numRecords;                       // 0x10
+	int m_unk0x14;                          // 0x14
+	volatile unsigned int m_physicsTick;    // 0x18 physics tick being simulated; selects the input frame to read. UNSURE-NAME
+	unsigned int m_frameOffset;             // 0x1c
+	float m_keyRampStep;                    // 0x20 0.1: key axis ramp per input frame. UNSURE-NAME
+	float m_keyReturnStep;                  // 0x24 0.1: released key axis return per input frame. UNSURE-NAME
+	int m_axisReturnMode;                   // 0x28 eAxisReturnMode, starts as halve. UNSURE-NAME
+	cController* m_records[12];             // 0x2c
+	cInputDevice* m_keyboard;               // 0x5c device of the keyboard bindings. UNSURE-NAME
+	cInputDevice* m_mouse;                  // 0x60 device of the mouse bindings. UNSURE-NAME
+	volatile int m_paused;                  // 0x64
+	int m_mirrorSteering;                   // 0x68 negate axis 0 (mirror mode cheat). UNSURE-NAME
+	sControllerTime m_pauseTime;            // 0x6c
+	sControllerTimeVal m_pausedTime;        // 0x84 time spent paused
+	int m_unk0x8c;                          // 0x8c
+	int m_unk0x90;                          // 0x90
+	unsigned int m_pausedTicks;             // 0x94
+	int m_unk0x98;                          // 0x98
+	sControllerTime m_retryStart;           // 0x9c time the retry interval started. UNSURE-NAME
+	sControllerTimeVal m_retryElapsed;      // 0xb4 real time since m_retryStart. UNSURE-NAME
+	int m_unk0xbc;                          // 0xbc
+	int m_unk0xc0;                          // 0xc0
+	int m_unk0xc4;                          // 0xc4
+	int m_unk0xc8;                          // 0xc8
+	MMRESULT m_timer;                       // 0xcc polling timer event (controlpoll.cpp)
+	int m_unk0xd0;                          // 0xd0
+	int m_unk0xd4;                          // 0xd4
+	HANDLE m_mutex;                         // 0xd8 "ATDControlInterfacePollMutex"
+	int m_unk0xdc;                          // 0xdc
 };
 
 // The controller manager gpControlInterface points at (0x679d48).
 // VTABLE: LEGORACERS2 0x535f84
 class cControlInterface : public sUnk0x54a330Data {
 public:
-	int ReplayAllowed(); // (w/g36 frontend.cpp)
+	int ReplayAllowed(); // no record has wrapped its history
 	virtual int InitialiseThread();              // 0x4b9500 start
 	virtual void ShutdownThread();             // 0x4b9560 stop
 	virtual HANDLE LockControlInterface();           // 0x4b94c0 lock, returns the poll mutex or 0
@@ -240,7 +238,7 @@ public:
 
 	void Initialise(unsigned int p_rate, unsigned int p_ticksPerFrame);
 	int Restart(int p_keep);
-	void FUN_004b7d40();
+	void FUN_004b7d40(); // stop polling and delete every record
 	cController* GetController(cObject* p_owner, int p_device, int p_create, int p_record);
 	void ReassignController(cObject* p_owner, cObject* p_newOwner, int p_device, int p_newDevice);
 	void AssignControls(cObject* p_owner, int p_device, int p_record, int p_defaults);
@@ -250,14 +248,14 @@ public:
 	void GetCompletelyRealTimePhysicsFrame(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks);
 	unsigned int GetRealTimeInputFrame();
 	int PollInputDevices(int p_force);
-	void FUN_004b8f40(int p_paused); // pause / resume the game clock (not in this unit)
-	void StartRetry();                                  // restart the interval timer (not in this unit)
-	void GetRetryTime(unsigned int* p_sec, unsigned int* p_usec); // interval timer elapsed (not in this unit)
+	void FUN_004b8f40(int p_paused);                     // pause / resume the game clock
+	void StartRetry();                                  // restart the interval timer
+	void GetRetryTime(unsigned int* p_sec, unsigned int* p_usec); // interval timer elapsed
 	int PollInputDevice(cController* p_record, unsigned int p_frames);
 	void LoadController(int p_a, const char* p_name); // load the control data file (racemanager.cpp)
 	void SaveController(int p_a, const char* p_name); // save it
-	void ChangeMapping(cObject* p_object, int p_a, int p_b, const cControllerMapper& p_mapper); // PS2, unreferenced (no PC code) (hdr28)
-	void GetRealTimePhysicsFrame(unsigned int& p_a, unsigned int& p_b, unsigned int& p_c); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
+	void ChangeMapping(cObject* p_object, int p_a, int p_b, const cControllerMapper& p_mapper); // PS2, unreferenced (no PC code)
+	void GetRealTimePhysicsFrame(unsigned int& p_a, unsigned int& p_b, unsigned int& p_c); // PS2 (no PC pair: dropped or inlined on PC)
 	void SetPaused(int); // PS2 (no PC body; return type assumed)
 	void Shutdown(); // PS2 (no PC body; return type assumed)
 };
