@@ -768,7 +768,7 @@ static inline int IsBlack(const sMaterialColourValue& p_c)
 // specular * 0.75, emissive = ambient * scale (or the scale itself without an ambient colour),
 // power * 192.
 // FUNCTION: LEGORACERS2 0x4c11e0
-void sMaterialInfo::Convert(sMaterialParams p_params)
+void sMaterialInfo::Convert(cShadeProps p_params)
 {
 	p_params.m_diffuse.m_r &= 0xf0;
 	p_params.m_diffuse.m_g &= 0xf0;

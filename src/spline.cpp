@@ -361,7 +361,7 @@ void MakeUpPerpendicular(Vector* p_tangent, Vector* p_up)
 // FUNCTION: LEGORACERS2 0x4d18c0
 void LoadSplineMaterial(short* p_material, short* p_texture)
 {
-	sMaterialParams desc;
+	cShadeProps desc;
 	desc.m_emissive = 1.0f;
 	desc.m_diffuse = cRGBA(0x2e, 0x2e, 0x2e, 0x2e);
 	desc.m_ambient = cRGBA(0xff, 0xff, 0xff, 0xff);

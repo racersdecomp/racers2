@@ -137,7 +137,7 @@ struct sWaterSheetFile {
 	float m_dropStrength;         // 0x148
 	int m_dropInterval;           // 0x14c
 	float m_damping;         // 0x150
-	sMaterialParams m_params; // 0x154
+	cShadeProps m_params; // 0x154
 	float m_reflectStrength;         // 0x170
 	float m_waveSpeed;         // 0x174
 	Quaternion m_rot;              // 0x178

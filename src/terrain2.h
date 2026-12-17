@@ -147,7 +147,7 @@ struct sInitTerrain2 : public sInitCObject {
 	int m_tilesX;                 // 0xec
 	int m_tilesY;                 // 0xf0
 	float m_unk0xf4[4];           // 0xf4
-	sMaterialParams m_material;   // 0x104
+	cShadeProps m_material;   // 0x104
 	unsigned int m_flags;         // 0x120
 	int m_unk0x124[16];           // 0x124
 };
@@ -243,7 +243,7 @@ public:
 	int m_unk0x4a14;                  // 0x4a14
 	int m_layerIds[16];               // 0x4a18 renderer handles, one per texture layer
 	int m_rockTextureId;              // 0x4a58 DRILLER_ROCK.TGA, put on the rock debris model. UNSURE-NAME
-	sMaterialParams m_material;      // 0x4a5c
+	cShadeProps m_material;      // 0x4a5c
 	sHMapPoint* GetPoint(int p_x, int p_y) { return &m_points[p_y * m_width + p_x]; } // op64 (terrain2.cpp). UNSURE-NAME
 	sHMapPoint* m_points;          // 0x4a78
 	sTerrainTile** m_textureOrder;    // 0x4a7c tiles sorted by texture layers ("Texture ordering for terrain"). UNSURE-NAME

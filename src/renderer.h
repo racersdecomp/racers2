@@ -124,16 +124,16 @@ enum eMaterialCallbackMode {
 };
 typedef void (*tMaterialCallback)(cMaterial* p_material, int p_mode);
 
-// Four colour bytes (passed by value inside sMaterialParams): cRGBA.
+// Four colour bytes (passed by value inside cShadeProps): cRGBA.
 typedef cRGBA sMaterialColour;
 
 // Compact material description, passed by value (0x1c bytes) to sMaterialInfo::Convert
 // (call sites 0x4be050, 0x4ec2c0, 0x4f82c0, 0x4a8140).
 // SIZE 0x1c
-struct sMaterialParams {
+struct cShadeProps {
 	// Clears the blend flag (the model loader's record before reading it, 0x4c81e0; cTerrain2's material among its
 	// member initialisers).
-	sMaterialParams() { m_blend = tNotTransparent; }
+	cShadeProps() { m_blend = tNotTransparent; }
 
 	eTransparencyType m_blend;  // 0x00
 	sMaterialColour m_diffuse;  // 0x04
@@ -187,7 +187,7 @@ struct sMaterialInfo {
 	}
 
 	void SetAnimName(char* p_name);
-	void Convert(sMaterialParams p_params);
+	void Convert(cShadeProps p_params);
 	sMaterialInfo* Init(); // the constructor's stores, out of line. UNSURE-NAME
 	// Address of the first dword of the D3DMATERIAL8 part that differs from p_other, or 0 (inline; 0x4c05e0).
 	int* FindDifference(const sMaterialInfo* p_other)
@@ -457,7 +457,7 @@ public:
 	int GetZOrder(float p_dist);
 	cMaterial* GetMaterial(int p_id);
 	cTextureObject* CreateTGATexture(const char* p_name, eMapType p_type, int p_index, int p_mode, int p_flags, int p_load);
-	int LoadMaterial(const sMaterialParams& p_params, int p_shared); // create a material from sMaterialParams
+	int LoadMaterial(const cShadeProps& p_params, int p_shared); // create a material from cShadeProps
 	int LoadMaterial(const sMaterialInfo& p_desc, int p_shared);      // create a material; returns its id
 	cTextureObject* CreateMultiFrameTexture(const char* p_name, int p_load);     // find or create an .IFL sequence
 	int LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture

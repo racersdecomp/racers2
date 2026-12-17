@@ -101,7 +101,7 @@ void cWorldRain::Initialise()
 	m_drops = (Vector*) mm->GetMemory(m_numDrops * 0xc, "Rain drops");
 	SetupRainDrops();
 
-	sMaterialParams materialDesc;
+	cShadeProps materialDesc;
 	materialDesc.m_diffuse = cRGBA(0, 0, 0, 0);
 	materialDesc.m_ambient = cRGBA(0, 0, 0, 0);
 	materialDesc.m_specular = cRGBA(0, 0, 0, 0);

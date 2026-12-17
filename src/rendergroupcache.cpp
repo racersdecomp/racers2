@@ -444,7 +444,7 @@ void cPrimitiveBuffer::AddIndicesFromFile(cFile& p_file, int p_count)
 
 // Create a material from compact parameters (see sMaterialInfo::Convert); returns its id.
 // FUNCTION: LEGORACERS2 0x4be050
-int cRenderer::LoadMaterial(const sMaterialParams& p_params, int p_shared)
+int cRenderer::LoadMaterial(const cShadeProps& p_params, int p_shared)
 {
 	sMaterialInfo desc;
 	desc.Convert(p_params);

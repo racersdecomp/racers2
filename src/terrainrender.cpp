@@ -1251,7 +1251,7 @@ void cDisplay::SetupTerrainResources(int p_value)
 {
 	if (p_value == 1) {
 		sMaterialInfo material; // the inline constructor clears 0x48, 0x54 and 0x4c
-		sMaterialParams params;
+		cShadeProps params;
 
 		unsigned char black = FloatToInt(0.0f);
 		params.m_diffuse.m_a = black;

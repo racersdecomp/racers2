@@ -903,7 +903,7 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 
 	// Materials
 	for (i = 0; i < numMaterials; i++) {
-		sMaterialParams params;
+		cShadeProps params;
 		sMaterialInfo material;
 		if (m_magic >= 0x324c444d) {
 			file->Read(&material, 0x58, 1);

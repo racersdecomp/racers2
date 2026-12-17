@@ -474,7 +474,7 @@ cAIQuad::~cAIQuad()
 // FUNCTION: LEGORACERS2 0x4b5a60
 void cAIQuad::MakeModel()
 {
-	sMaterialParams material;
+	cShadeProps material;
 	material.m_diffuse = cRGBA(255, 255, 255, 255);
 	material.m_ambient = cRGBA(255, 255, 255, 255);
 	material.m_specular = cRGBA(255, 255, 255, 255);

@@ -808,7 +808,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	ib->Close(1, 1);
 	cMemorySystem::GetMemorySys()->FreeMemory(indices);
 
-	sMaterialParams params;
+	cShadeProps params;
 	params.m_blend = tNotTransparent;
 	params.m_diffuse = MakeMaterialColour(0, 0, 0, 0);
 	params.m_ambient = MakeMaterialColour(0x70, 0x70, 0x70, 0x70);
