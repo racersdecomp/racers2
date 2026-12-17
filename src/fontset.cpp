@@ -79,6 +79,11 @@ void cLegoFontManager::LoadFonts(eLegoFontMode FontMode)
 	int FirstFont;
 	int LastFont;
 	switch (FontMode) {
+	case tLegoFontModeSecondaries:
+	default:
+		FirstFont = 0;
+		LastFont = 2;
+		break;
 	case tLegoFontModeRace:
 		FirstFont = 0;
 		LastFont = 3;
@@ -86,10 +91,6 @@ void cLegoFontManager::LoadFonts(eLegoFontMode FontMode)
 	case tLegoFontModeBootCDCheck:
 		FirstFont = 1;
 		LastFont = 1;
-		break;
-	default:
-		FirstFont = 0;
-		LastFont = 2;
 		break;
 	}
 	for (int i = FirstFont; i <= LastFont; i++) {
@@ -117,6 +118,11 @@ void cLegoFontManager::DestroyFonts(eLegoFontMode FontMode)
 	int FirstFont;
 	int LastFont;
 	switch (FontMode) {
+	case tLegoFontModeSecondaries:
+	default:
+		FirstFont = 0;
+		LastFont = 2;
+		break;
 	case tLegoFontModeRace:
 		FirstFont = 0;
 		LastFont = 3;
@@ -124,10 +130,6 @@ void cLegoFontManager::DestroyFonts(eLegoFontMode FontMode)
 	case tLegoFontModeBootCDCheck:
 		FirstFont = 1;
 		LastFont = 1;
-		break;
-	default:
-		FirstFont = 0;
-		LastFont = 2;
 		break;
 	}
 	for (int i = LastFont; i >= FirstFont; i--) {
