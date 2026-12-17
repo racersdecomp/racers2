@@ -684,14 +684,14 @@ int cLegoCar::UpdateObject(float p_time)
 		ZeroKineticEnergy();
 		return changed;
 	}
-	sAIInput input = *m_unk0x1bc->GetControlData(0);
+	sRawInput input = *m_unk0x1bc->GetControlData(0);
 	float speed = m_vel.GetLength();
 	float s = 0.0f;
 	if (speed < 28.0f) {
 		s = (28.0f - speed) * 0.035714287f;
 	}
 	float oldSteer = m_steerAngle;
-	m_steerAngle = (s * 0.3f + 0.5f) * m_unk0x198 * (float) input.m_steer * 0.007874016f;
+	m_steerAngle = (s * 0.3f + 0.5f) * m_unk0x198 * (float) input.m_d[0] * 0.007874016f;
 	if ((m_unk0x1bc->m_unk0xd8 & 1) == 1) {
 		m_steerAngle = 0.0f;
 	}
@@ -706,7 +706,7 @@ int cLegoCar::UpdateObject(float p_time)
 		f13 = (m_unk0x1f4 + 1.0f) * limit;
 		// match-only: FLOAT-PAREN-BARRIER grouping (likely a macro in the original; c2 does not fold float consts across a
 		// paren layer)
-		float f3 = (float) ((input.m_flags >> 2) & 1) * 0.1f + ((float) (input.m_flags & 1) * -0.1f);
+		float f3 = (float) ((input.m_buttons[1] >> 2) & 1) * 0.1f + ((float) (input.m_buttons[1] & 1) * -0.1f);
 		float w = m_unk0x1a4;
 		float f1 = m_unk0x1bc->m_unk0x194;
 		float f12 = m_unk0x218 + 1.0f;
@@ -751,7 +751,7 @@ int cLegoCar::UpdateObject(float p_time)
 		m_brakeTorqueMagnitude = m_unk0x1a8;
 	}
 	else {
-		m_brakeTorqueMagnitude = (float) ((input.m_flags >> 1) & 1) * m_unk0x1a8;
+		m_brakeTorqueMagnitude = (float) ((input.m_buttons[1] >> 1) & 1) * m_unk0x1a8;
 	}
 	if (m_brakeTorqueMagnitude != 0.0f) {
 		m_engineTorque = 0.0f;

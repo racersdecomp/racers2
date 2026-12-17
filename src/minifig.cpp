@@ -528,8 +528,8 @@ void cLegoMiniFig::ModeDriving(float p_time)
 	DoSeatPositionThing(0);
 	PositionFigHead();
 	MakeTheMiniFigLookSomewhereInteresting();
-	sAIInput input = *m_unk0x5c->GetControlData(0);
-	float axis = (float) input.m_steer * (1.0f / 127.0f);
+	sRawInput input = *m_unk0x5c->GetControlData(0);
+	float axis = (float) input.m_d[0] * (1.0f / 127.0f);
 	if (axis < 0.0f) {
 		m_unk0xe4 = m_unk0xe4 - p_time * 4.0f;
 		if (m_unk0xe4 < -1.0f) {
@@ -848,7 +848,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 void cLegoMiniFig::ModeOnFoot(float p_time)
 {
 	float steer = 0.0f;
-	sAIInput input = *m_unk0x5c->GetControlData(0);
+	sRawInput input = *m_unk0x5c->GetControlData(0);
 	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
 	switch (m_unk0x11c) {
 	default:
@@ -873,7 +873,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 			}
 		}
 
-		float axis = (float) input.m_steer * (1.0f / 127.0f);
+		float axis = (float) input.m_d[0] * (1.0f / 127.0f);
 		float step = p_time * 3.0f;
 		if (axis > 0.1f) {
 			m_unk0x128 = m_unk0x128 - step;

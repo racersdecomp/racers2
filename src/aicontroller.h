@@ -4,7 +4,7 @@
 #include "generalmobile.h"
 
 #include "objectfactory.h"
-#include "aiinput.h"
+#include "inputstate.h"
 
 class cCheckPointSupervisor;
 
@@ -36,7 +36,7 @@ struct sAINear {
 };
 
 // The 4-byte control state of a car (built by 0x427470; m_flags bit 0: accelerate, bit 1: brake /
-// reverse, bit 2: set while the car is being reset, bit 3: cleared when m_unk0x2d8 runs out): aiinput.h.
+// reverse, bit 2: set while the car is being reset, bit 3: cleared when m_unk0x2d8 runs out): inputstate.h sRawInput (PS2 cControlData).
 
 // Pair passed as the data of the "PLAYER DEMANDS WEAPON" event.
 struct sAIEventData {
@@ -136,7 +136,7 @@ public:
 	}
 
 	cGeneralMobile* m_car;       // 0x58 the controlled car
-	sAIInput m_input;            // 0x5c the output: steering and buttons
+	sRawInput m_input;            // 0x5c the output: steering and buttons
 	cAISupervisor* m_supervisor; // 0x60
 	int m_unk0x64;               // 0x64 (the last argument of RegisterObject)
 	cAISection* m_section;       // 0x68 the section the car is in (0 = none)

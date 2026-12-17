@@ -230,7 +230,7 @@ void cLegoMechRacer::InitModeStanding()
 // FUNCTION: LEGORACERS2 0x446420
 void cLegoMechRacer::ModeStanding(float p_time)
 {
-	sAIInput in = *GetControlData(0);
+	sRawInput in = *GetControlData(0);
 	if (in.m_bit0) {
 		ChangeMechMode(7);
 	}

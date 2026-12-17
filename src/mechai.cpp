@@ -133,8 +133,8 @@ void cMechAIObject::ResetObject()
 	m_input.SetBit0(0);
 	m_input.SetBit1(0);
 	m_input.SetBit2(0);
-	m_input.m_steer = 0;
-	m_input.m_unk0x03 = 0;
+	m_input.m_d[0] = 0;
+	m_input.m_d[1] = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x459ab0
@@ -245,7 +245,7 @@ int cMechAIObject::UpdateObject(float p_time)
 		}
 	}
 	else if (m_unk0x2c0 > g_unk2p5) {
-		m_input.m_steer = 0x7f;
+		m_input.m_d[0] = 0x7f;
 		m_input.SetBit0(0);
 		m_input.SetBit2(1);
 		PinkMe();
@@ -419,7 +419,7 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 		out = 1.0f;
 	}
 
-	m_input.m_steer = (signed char) (out * 127.0f);
+	m_input.m_d[0] = (signed char) (out * 127.0f);
 }
 
 // State 7 (recovering): steer towards the centre of the current quad until the car is within the

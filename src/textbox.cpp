@@ -677,8 +677,8 @@ int cTextBox::CheckForDownPress()
 	if (gTheGameManager.m_gameState != tGSSecondaries) {
 		for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			if (gpRaceData->m_racerData[i].m_controlType == tRacerControlHuman) {
-				sAIAnalog* info = gpRaceData->m_pRacer[i]->GetEdgeControlData(0);
-				if ((info->m_unk0x08 & 8) != 0) {
+				sEdgeControlData* info = gpRaceData->m_pRacer[i]->GetEdgeControlData(0);
+				if ((info->AxesBits & 8) != 0) {
 					return 1;
 				}
 			}

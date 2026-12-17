@@ -1113,8 +1113,8 @@ int cRaceManager::CheckHumanRacersForButtonPress(int p_mask)
 {
 	for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 		if (gpRaceData->m_racerData[i].m_controlType == tRacerControlHuman) {
-			sAIInput* input = gpRaceData->m_pRacer[i]->GetControlData(1);
-			if (p_mask & ((input->m_unk0x00 << 8) | input->m_flags)) {
+			sRawInput* input = gpRaceData->m_pRacer[i]->GetControlData(1);
+			if (p_mask & ((input->m_buttons[0] << 8) | input->m_buttons[1])) {
 				return 1;
 			}
 		}

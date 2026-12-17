@@ -314,7 +314,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 				m_unk0x194 = 0.0f;
 				m_unk0x1a8 = m_unk0x1a4 / m_FadeTime;
 			}
-			if (!(m_unk0x190->GetControlData(0)->m_flags & 8)) {
+			if (!(m_unk0x190->GetControlData(0)->m_buttons[1] & 8)) {
 				m_unk0x188 = tTornadoDrop;
 				m_unk0x4594 &= ~1;
 				m_unk0x45a4->StartSound();
