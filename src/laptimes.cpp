@@ -50,8 +50,8 @@ void cTimerText::ConvertTimeToText(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4c17b0
-cLapTimer::cLapTimer(sLapTimerDesc* p_desc)
-	: cObject(tGeneral, &p_desc->m_header, 0), m_paused(1), m_total(0, 0), m_lap(0, 0), m_lastLap(0),
+cLapTimer::cLapTimer(sInitLapTimer* p_desc)
+	: cObject(tGeneral, p_desc, 0), m_paused(1), m_total(0, 0), m_lap(0, 0), m_lastLap(0),
 	  m_splitTime(0), m_maxLaps(p_desc->m_maxLaps), m_numLaps(0), m_laps(0),
 	  m_maxBest(p_desc->m_maxBest), m_numBest(0), m_best(0)
 {
@@ -70,8 +70,8 @@ void cLapTimer::InitialiseObject()
 	m_numBest = 0;
 	m_laps = 0;
 	m_best = 0;
-	m_maxBest = ((sLapTimerDesc*) m_desc)->m_maxBest;
-	m_maxLaps = ((sLapTimerDesc*) m_desc)->m_maxLaps;
+	m_maxBest = ((sInitLapTimer*) m_desc)->m_maxBest;
+	m_maxLaps = ((sInitLapTimer*) m_desc)->m_maxLaps;
 }
 
 // SYNTHETIC: LEGORACERS2 0x4c18c0
@@ -137,13 +137,13 @@ void cLapTimerManager::InitialiseObject()
 		m_pool = (float*) cMemorySystem::GetMemorySys()->GetMemory(0x1e0, "LapTimesMemStore");
 
 		sInitCObject header(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24(g_emptyName), &m_name);
-		sLapTimerDesc desc(header);
+		sInitLapTimer desc(header);
 		desc.m_maxLaps = 0;
 		desc.m_maxBest = 0;
 
 		for (int i = 0; i < 8; i++) {
 			sprintf(name, "Lap Timer %d", i);
-			desc.m_header.m_name = String24(name);
+			desc.m_name = String24(name);
 			m_timers[i] = new cLapTimer(&desc);
 			m_timers[i]->GetControl().SetNoAutoDelete(1);
 		}

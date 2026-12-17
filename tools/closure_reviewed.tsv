@@ -189,7 +189,6 @@ terrainrender.cpp	inherent	\*\(int\*\) &params\.m_ambient = -1	colour pun: the f
 d3dbuffer.cpp	inherent	\*\(cTextureUV\*\) \(p_source\.m_cursor	source-buffer texture set i read through the vertex byte stride (cursor + i*8 + texCoordOffset), the form the original computes; was a (float*) view of the same address before the cTextureUV interface	op160
 rageflame.cpp	inherent	\*\(unsigned int\*\) life	INHERENT: float sign-bit test / liveness OR on m_life (float member): the original works on the float's bit pattern; no member or type replaces it (V1, 3 hits)	sav14
 overlay.cpp	inherent	&p_id	INHERENT: the int parameter's stack slot doubles as the wide-string buffer (p_id zeroed, its address passed as the empty string, GetString writes the string pointer into the same slot). A separate local gets its own slot: 0x4b3b10 100 -> 66.67 (V1/V3, original 0x4b3b10)	sav14
-flare.cpp	inherent	&desc->m_placement\.m_rot	INHERENT: the level-data format packs the flare parameters into the placement rotation bytes; PS2 names only the runtime sInitFlare (StartFlare), no attested object-desc type for this overlay (V3, 2 hits)	sav14
 generalstatic.cpp	debt	\*\(sFileName\*\)	DEBT: sInitGeneralStatic::m_model char[0x80] vs sFileName (plan_1217 decision 6); owner: Opus structure slot (plan_1217 4.3). Was: sInitGeneralStatic::m_model is unconstructed char[0x80] storage: 0x404260 copies it with rep movsd and sFileName() is out of line, so a real sFileName member would add a constructor call the original does not have (same as gameflow sInitLegoUniqueBlocks)	sav17
 generalmobile.cpp	inherent	\*\(unsigned int\*\) this = p_word	bit-field flags word packed in one store (sDescMobileFlags: the bitfields are the real layout; op143 documents the read-modify-write forms at the bit sites)	sav17
 window.cpp	inherent	\(HBRUSH\) \(\(unsigned int\) p_background	opaque Win32 HBRUSH handle arithmetic (stock-brush index + 1): no member or type exists for a handle value	sav17
@@ -272,7 +271,7 @@ shadowvolume.cpp	enum	0x30414853	file chunk FourCC 'SHA0' (data value)	son210
 reverb.cpp	enum	p_group [!=]= 0xfc	layer group data value (mask of all layers)	son210
 app.cpp	desc	n/a	no init desc ctor: cLegoWorld(sFileName&) (PS2 HIGH 0x49ae10), cApplication() takes none; the sObjectDesc casts read raw level-file records	son213
 attractmode.cpp	desc	n/a	cDemoManager() takes no desc (PS2 HIGH 0x406ab0); g_attractDesc is a plain sInitCObject static	son213
-awarddisplay.cpp	desc	open	cAwardDisplay takes sInitGeneralStatic* and overlays sAwardDisplayParams on m_model (cast view); needs a derived sInit struct, no PS2 ctor symbol	son213
+awarddisplay.cpp	desc	done	cAwardDisplay(sInitAwardDisplay*) (new : sInitGeneralStatic + m_model2 0xdc + m_type 0x15c, UNSURE-NAME, no PS2 ctor symbol); the sAwardDisplayParams overlay is gone; byte-neutral	op168
 battlemanager.cpp	desc	done	sInitBattleManager : sInitCObject, cBattleManager(sInitBattleManager*) (PS2 HIGH 0x406040)	son213
 bonusai.cpp	desc	n/a	cBonusAIObject ctor passes sObjectDesc to cLegoAIObject and reads no class fields (no PS2 ctor symbol)	son213
 bonusgame.cpp	desc	n/a	cBonusGameManager() takes no desc (PS2 HIGH 0x496700); plain sInitCObject static; sInitSoundEffect is an argument struct	son213
@@ -285,18 +284,18 @@ camera.cpp	desc	done	cCamera(sInitCamera*) as PS2 (HIGH); sInitCamera : sInitCOb
 light.cpp	desc	done	sInitLight : sInitCObject -> sInitDirectionalLight / sInitPointLight -> sInitSpotLight -> sInitModelAndSpotLight (UNSURE-NAME, PS2 inlines these ctors; sInitAmbientLight pattern); ctors take them, the sLightDesc head twin is gone	op167
 gamemgr.cpp	debt	\(sUniqueBricksInit\*\) bricks\.m_listName	DEBT: the sUniqueBricksInit twin of sInitLegoUniqueBlocks's tail (cast at the cLegoUniqueBlocks construction); owner: Opus structure slot. op167 measured the base-class form cLegoUniqueBlocks(sInitLegoUniqueBlocks*): 0x408bf0 100 -> 97.76 (sUniqueBrick ctor stops inlining), held back. The char[0x80] names themselves are decided (op166 AsFileName)	op167
 geyser.cpp	desc	done	cRegisterGeyser::sInitGeyser : sInitCObject (factory-only effect desc; no PS2 ctor takes one; type name UNSURE-NAME)	son214
-goldenbrick.cpp	desc	open	PS2 cGoldenBrick(sInitGoldenBrick*) MEDIUM; ours takes sInitGeneralStatic*; needs a new struct sInitGoldenBrick	son214
+goldenbrick.cpp	desc	done	cGoldenBrick(sInitGoldenBrick*) as PS2 (MEDIUM); sInitGoldenBrick : sInitGeneralStatic, no own fields (ctor reads none); byte-neutral	op168
 impactsounds.cpp	desc	done	cCollisionSFXManager(sInitCObject*) = PS2 ctor HIGH; sounds built as sInitSoundEffect	son214
-laptimes.cpp	desc	open	sLapTimerDesc holds the head as member m_header (casts of m_desc); no PS2 type or ctor for cLapTimer; a base change is needed	son214
+laptimes.cpp	desc	done	sInitLapTimer : sInitCObject (was sLapTimerDesc with member m_header; UNSURE-NAME, no PS2 symbol); cLapTimer(sInitLapTimer*); m_desc reads are the sInitCObject* -> sInitLapTimer* downcast; byte-neutral	op168
 laser.cpp	desc	done	sLaserDesc renamed sInitLaser : sInitCObject, cLaserEffect(sInitLaser*) = PS2 ctor HIGH	son214
-layermanager.cpp	desc	open	sInitLayerManager (PS2 ctor HIGH) derives sObjectDesc and pads over the placement; base unproven (likely sInitCObject), needs a base change	son214
+layermanager.cpp	desc	done	sInitLayerManager (PS2 HIGH) now : sInitCObject (the PS2 and PC ctors read only 0x2f8 / 0x438, no placement); byte-neutral	op168
 legobrick.cpp	desc	done	sInitCarBrickManager twin (legocar.cpp/legobrick.cpp) merged into legobrick.h, PS2 ctor HIGH; sInitLegoCarBrick : sInitGeneralMobile	son214
 legostomper.cpp	desc	done	cLegoStomperMech(sInitSkeleton&), cSkeleton(sInitSkeleton&) PS2 HIGH; the sStomperSound twin is the separate debt row	son214
 constraint.cpp	desc	n/a	no desc-taking ctor or factory; the only sInit use is a local sInitMaterialPoint record passed to InitialiseWR (PS2 parameter type)	son216
 constraintend.cpp	desc	done	InitialiseWR/Initialise take sInitMaterialPoint* as PS2 (MEDIUM 0x4cdd70/0x4cde00)	son216
 effectsmanager.cpp	desc	done	cEffectsManager(sInitEffectsManager*) : sInitCObject, PS2 HIGH 0x470c80	son216
 effectspawner.cpp	desc	done	boulder description is a sInitGeneralMobile; cBoulderObject forwards it as sInitGeneralMobile* to cGeneralMobile (PS2 name)	son216
-flare.cpp	desc	open	cFlare/cFlareCircle take sObjectDesc* and read sFlareParams/sFlareCircleParams overlaid on m_placement.m_rot (flare.h); no PS2 ctor symbol; a class desc would be a new struct	son216
+flare.cpp	desc	done	sInitFlareObject / sInitFlareCircle : sInitCObject + pos + flare fields (UNSURE-NAME; sInitFlare is the PS2 StartFlare record); ctors take them, the placement-rotation overlays are gone; byte-neutral	op168
 flarelist.cpp	desc	done	converted sFlareDesc -> sInitFlare, PS2 StartFlare(sInitFlare&) HIGH 0x477170	son216
 forcespring.cpp	desc	n/a	both factories return 0 (0x4038f0); no desc is read	son216
 foyerhotspot.cpp	desc	n/a	cFoyerHotSpot reads only the placement of sObjectDesc (rotation dword already ledgered inherent); no PS2 ctor symbol or class desc type	son216
@@ -304,16 +303,16 @@ fxclients.cpp	desc	done	cBoulderObject(cTypeId, sInitGeneralMobile*) as cGeneral
 legoterrain.cpp	desc	done	cLegoTerrain(sInitTerrain2*) forwards to cTerrain; type per PS2 cTerrain2 ctor HIGH 0x4c81e0	son216
 pausescreen.cpp	desc	done	cPauseModeDetector/cPauseDetector take the head-only sInitCObject* and read no class fields	son218
 profile.cpp	desc	n/a	no desc-taking ctor or factory; the p_desc hit is a sTextStringProps overlay argument	son218
-reverb.cpp	desc	open	cReverbArea takes sObjectDesc* and casts to sInitReverbArea, cReverbInit overlays sReverbInitParams on m_desc; no PS2 ctor symbol for either	son218
+reverb.cpp	desc	done	cReverbArea(sInitReverbArea*), cReverbInit(sInitReverbInit*) (new, UNSURE-NAME; no PS2 ctor symbols); cReverbGateway keeps sObjectDesc (placed: reads pos/rot/CoF/CoR/surface); byte-neutral	op168
 screenprinter.cpp	desc	done	cScreenPrint(sInitScreenPrint&) : sInitCObject, PS2 HIGH 0x45f770	son218
 scripttrigger.cpp	desc	done	converted sScriptTriggerDesc -> sInitScriptTrigger : sInitCObject, PS2 ctor HIGH 0x47e8d0	son218
-sea.cpp	desc	open	cSea takes sObjectDesc* and copies it as sSeaDesc (: sInitCObject); no PS2 ctor symbol	son218
+sea.cpp	desc	done	sSeaDesc -> sInitSea (UNSURE-NAME; no PS2 symbol), cSea(sInitSea*), copy and ConvertInitData without casts; byte-neutral	op168
 secondaryfxmanager.cpp	desc	done	cSecondaryEffectsManager(sInitSecondaryEffectsManager*) : sInitCObject, PS2 HIGH 0x478f30	son218
-shootingstars.cpp	desc	open	sShootingStarsDesc holds the sInitCObject head as member m_head, ctor casts sObjectDesc*; no PS2 ctor symbol; base change needed	son218
+shootingstars.cpp	desc	done	sInitShootingStars : sInitCObject (was sShootingStarsDesc with member m_head; UNSURE-NAME, no PS2 symbol); cShootingStars(sInitShootingStars*); byte-neutral	op168
 skelbone.cpp	desc	done	cBone::Initialise(sInitBone*, cSkeleton*) as PS2 (MEDIUM 0x4f60f0)	son218
 skelmobile.cpp	desc	done	cWalkerSkeleton(sInitSkeleton&) : sInitGeneralMobile, PS2 MEDIUM 0x452460 (base cSkeleton HIGH)	son218
 bonusvortex.cpp	desc	done	cBonusVortex(sInitBonusVortex*) : sInitGeneralStatic as PS2 (MEDIUM 0x4395b0)	son215
-boulderspitter.cpp	desc	open	ctor takes sObjectDesc* and copies it as the stand-in sObjectDescMember; no PS2 ctor symbol, needs a real desc struct	son215
+boulderspitter.cpp	desc	done	sInitBoulderSpitter : sInitCObject (was the stand-in sObjectDescMember; UNSURE-NAME, no PS2 ctor symbol); ctor takes it, copy without cast; byte-neutral	op168
 camera.cpp	desc	done	sCameraDesc renamed to sInitCamera : sInitCObject; cCamera(sInitCamera*) PS2 HIGH 0x4b9e40	son215
 carai.cpp	desc	n/a	cCarAIObject passes sObjectDesc to cLegoAIObject and reads no class fields; no PS2 ctor symbol	son215
 carbrickdisplay.cpp	desc	done	builds a local sInitGeneralStatic for cGeneralStatic as PS2 (HIGH); no desc ctor of its own	son215

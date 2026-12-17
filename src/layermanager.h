@@ -6,9 +6,12 @@
 
 #include <string.h>
 
-// Object description of a cLayerManager.
-struct sInitLayerManager : public sObjectDesc {
-	char m_unk0x60[0x298];    // 0x060
+// Object description of a cLayerManager (PS2 cLayerManager::cLayerManager(sInitLayerManager*), HIGH). The layer
+// manager is not placed: the ctor (PC and PS2 alike) reads only the masks at 0x2f8 and the names at 0x438, so the
+// head is the bare sInitCObject that cObject takes (op168; was sObjectDesc with the placement in the padding).
+// SIZE 0x528
+struct sInitLayerManager : public sInitCObject {
+	char m_unk0x34[0x2c4];     // 0x034
 	cLayerMask m_masks[10];      // 0x2f8
 	String24 m_layerNames[10]; // 0x438
 };

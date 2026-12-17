@@ -18,18 +18,25 @@ typedef cEffectsManager cUnk0x55449c;
 
 // FloatToInt: maths.h (PS2 FloatToInt(float), a header inline).
 
-// Parameters of a cFlare in its description (overlaying sPlacementDesc::m_rot).
-struct sFlareParams {
+// Description of a cFlare: the sInitCObject head, the position, then the flare's size, colour and texture where a
+// placed object has its rotation. UNSURE-NAME: PS2 names no cFlare ctor or desc type, and sInitFlare is the runtime
+// flare record StartFlare takes (flarelist.h). Was sObjectDesc + the sFlareParams overlay on m_placement.m_rot (op168).
+// SIZE 0x4c
+struct sInitFlareObject : public sInitCObject {
+	Vector m_pos;        // 0x34
 	float m_size;        // 0x40
 	unsigned char m_r;   // 0x44
 	unsigned char m_g;   // 0x45
 	unsigned char m_b;   // 0x46
 	unsigned char m_a;   // 0x47
-	int m_unk0x48;       // 0x48
+	int m_texture;       // 0x48
 };
 
-// Parameters of a cFlareCircle in its description.
-struct sFlareCircleParams {
+// Description of a cFlareCircle: head, centre, then the ring's radius, flare count and the flare's size, colour and
+// texture. UNSURE-NAME (no PS2 ctor symbol). Was sObjectDesc + the sFlareCircleParams overlay (op168).
+// SIZE 0x54
+struct sInitFlareCircle : public sInitCObject {
+	Vector m_pos;        // 0x34 centre
 	float m_radius;      // 0x40
 	int m_count;         // 0x44
 	float m_size;        // 0x48
@@ -37,30 +44,29 @@ struct sFlareCircleParams {
 	unsigned char m_g;   // 0x4d
 	unsigned char m_b;   // 0x4e
 	unsigned char m_a;   // 0x4f
-	int m_unk0x50;       // 0x50
+	int m_texture;       // 0x50
 };
 
-// Single flare; the description's rotation fields hold the size, the colour and one more value.
+// Single flare.
 // SIZE 0x5c
 // VTABLE: LEGORACERS2 0x531054
 class cFlare : public cObject {
 public:
-	cFlare(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0), m_handle(-1) {}
+	cFlare(sInitFlareObject* p_desc) : cObject(tGeneral, p_desc, 0), m_handle(-1) {}
 
 	// FUNCTION: LEGORACERS2 0x43c650
 	void InitialiseObject()
 	{
 		if (m_handle == -1) {
 			sInitFlare flare;
-			sObjectDesc* desc = (sObjectDesc*) m_desc;
-			sFlareParams* params = (sFlareParams*) &desc->m_placement.m_rot;
-			flare.m_pos = desc->m_placement.m_pos;
-			flare.m_size = params->m_size;
-			flare.m_color.m_red = params->m_r;
-			flare.m_color.m_green = params->m_g;
-			flare.m_color.m_blue = params->m_b;
-			flare.m_color.m_alpha = params->m_a;
-			flare.m_texture = params->m_unk0x48;
+			sInitFlareObject* desc = (sInitFlareObject*) m_desc;
+			flare.m_pos = desc->m_pos;
+			flare.m_size = desc->m_size;
+			flare.m_color.m_red = desc->m_r;
+			flare.m_color.m_green = desc->m_g;
+			flare.m_color.m_blue = desc->m_b;
+			flare.m_color.m_alpha = desc->m_a;
+			flare.m_texture = desc->m_texture;
 			cEffectFlares* list = gTheGameManager.m_pEffectsManager->m_pFXFlares;
 			m_handle = list->StartFlare(flare);
 		}
@@ -93,7 +99,7 @@ public:
 // VTABLE: LEGORACERS2 0x5310b4
 class cFlareCircle : public cObject {
 public:
-	cFlareCircle(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0) 
+	cFlareCircle(sInitFlareCircle* p_desc) : cObject(tGeneral, p_desc, 0)
 	{
 		for (int i = 0; i < 0x80; i++) {
 			m_handles[i] = -1;
@@ -104,17 +110,16 @@ public:
 	void InitialiseObject()
 	{
 		if (m_handles[0] == -1) {
-			sObjectDesc* desc = (sObjectDesc*) m_desc;
-			sFlareCircleParams* params = (sFlareCircleParams*) &desc->m_placement.m_rot;
+			sInitFlareCircle* desc = (sInitFlareCircle*) m_desc;
 			sInitFlare flare;
-			flare.m_size = params->m_size;
-			flare.m_color.m_red = params->m_r;
-			flare.m_color.m_green = params->m_g;
-			flare.m_color.m_blue = params->m_b;
-			flare.m_color.m_alpha = params->m_a;
-			flare.m_texture = params->m_unk0x50;
+			flare.m_size = desc->m_size;
+			flare.m_color.m_red = desc->m_r;
+			flare.m_color.m_green = desc->m_g;
+			flare.m_color.m_blue = desc->m_b;
+			flare.m_color.m_alpha = desc->m_a;
+			flare.m_texture = desc->m_texture;
 
-			int count = params->m_count;
+			int count = desc->m_count;
 			m_count = count;
 			if (gpRenderer->m_detailLevel < 7) {
 				m_count = FloatToInt((float) (gpRenderer->m_detailLevel + 3) * count * 0.1f);
@@ -123,9 +128,9 @@ public:
 			float step = (g_pi + g_pi) / m_count;
 			float angle = 0.0f;
 			for (int i = 0; i < m_count; i++, angle += step) {
-				flare.m_pos = desc->m_placement.m_pos;
-				flare.m_pos.m_x += cosf(angle) * params->m_radius;
-				flare.m_pos.m_z += sinf(angle) * params->m_radius;
+				flare.m_pos = desc->m_pos;
+				flare.m_pos.m_x += cosf(angle) * desc->m_radius;
+				flare.m_pos.m_z += sinf(angle) * desc->m_radius;
 				cEffectFlares* list = gTheGameManager.m_pEffectsManager->m_pFXFlares;
 				m_handles[i] = list->StartFlare(flare);
 			}
@@ -156,7 +161,7 @@ public:
 	cRegisterFlare(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x43c600
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cFlare((sObjectDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cFlare((sInitFlareObject*) p_desc); }
 };
 
 // VTABLE: LEGORACERS2 0x5310a4
@@ -165,7 +170,7 @@ public:
 	cRegisterFlareCircle(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x43c750
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cFlareCircle((sObjectDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cFlareCircle((sInitFlareCircle*) p_desc); }
 };
 
 extern cObjectFactory* g_unk0x54220c;

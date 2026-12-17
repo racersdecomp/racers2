@@ -20,14 +20,16 @@ struct sBoulderSpitterParams {
 	float m_rate;     // 0xb4 (sObjectDesc::m_unk0x5c)
 };
 
-// A copy of the object description held by the object. Plain data apart from the constructor:
+// Description of a cBoulderSpitter; the object also keeps a copy of it (m_desc2). UNSURE-NAME: PS2 names no
+// cBoulderSpitter ctor or desc type; sInit<Class> deriving sInitCObject is the PS2 pattern (was the stand-in
+// sObjectDescMember, op168). Plain data apart from the constructor:
 // the constructor takes plain strings and passes String24 temporaries (evaluated right to left) to
 // an inline Set - its `this` is computed before the temporaries and held across their constructors
 // (0x46f740: `lea ebp,[ebx+0x58]` before the first String24 call; b103).
 // The description's tail is the boulder parameters, not a rotation / scale.
 // SIZE 0x60
-struct sObjectDescMember : public sInitCObject {
-	sObjectDescMember(const cObjectControl& p_state, const char* p_name, const char* p_parentName)
+struct sInitBoulderSpitter : public sInitCObject {
+	sInitBoulderSpitter(const cObjectControl& p_state, const char* p_name, const char* p_parentName)
 		: sInitCObject(p_state, &String24(p_name), &String24(p_parentName))
 	{
 	}
@@ -46,13 +48,13 @@ struct sObjectDescMember : public sInitCObject {
 class cBoulderSpitter : public cObject {
 public:
 	void Render() {}
-	cBoulderSpitter(sObjectDesc* p_desc); // 0x46f740
+	cBoulderSpitter(sInitBoulderSpitter* p_desc); // 0x46f740
 
 	void InitialiseObject();
 	int UpdateObject(float p_time); // VTable0x18
 	void ShutDownObject();
 
-	sObjectDescMember m_desc2; // 0x58 copy of the description (its last field is the spawn rate)
+	sInitBoulderSpitter m_desc2; // 0x58 copy of the description (its last field is the spawn rate)
 	float m_timer;             // 0xb8
 	float m_interval;          // 0xbc
 	cModel* m_model;           // 0xc0
@@ -65,7 +67,7 @@ public:
 	cRegisterBoulderSpitter(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x46fa80
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cBoulderSpitter((sObjectDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cBoulderSpitter((sInitBoulderSpitter*) p_desc); }
 };
 
 extern cObjectFactory* g_unk0x547358;
