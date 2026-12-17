@@ -35,24 +35,19 @@ struct scEdge {
 	const scTriangle* m_d; // 0x0c
 };
 
-// A contact record as the hull search stores it: the engine contact's layout (cCollisionInfo, 0x4c) as
-// plain data. It has no constructor, so scColl is an aggregate and the big stack object is built
-// without element-ctor loops. PS2 scShape::Intersect(scSphere&) (0x262280) and Intersect(scOBox&)
-// (0x262b80) emit none for scColl, while cCollisionInfo's array in scCollisionManager does
-// (0x228cb0) and a Vector[8] local in scShape::Allocate does (0x261e0c); VC6 also refuses a union
-// with a class-type member (C2620), so the records themselves must be POD.
+// Storage for one contact record of the hull search: cCollisionInfo's bytes (0x4c) without its constructor, so
+// scColl stays an aggregate and the big stack object is built without element-ctor loops. Measured both ways:
+// PS2 scShape::Intersect(scSphere&) (0x262280) and Intersect(scOBox&) (0x262b80) emit no element ctors for scColl
+// while cCollisionInfo's array in scCollisionManager does (0x228cb0); on PC, typing the three arrays cCollisionInfo
+// drops 0x4f97f0 / 0x4f9d50 98.87 -> 27 (frame 0x1abc -> 0x1aa0) and inlines the out-of-line
+// RemoveSpuriousCollisions 0x4f9cb0 away (op166). VC6 refuses a union with a class-type member (C2620). Every
+// use reads the record as cCollisionInfo, so the storage has no members of its own: the Add*Collision slot
+// allocators hand a slot out as cCollisionInfo* and ProcessContacts (hullgeom.cpp) copies it as one. A named inline
+// accessor instead of those casts costs inliner budget (op166: 0x4f97f0 43.87, 0x4f9d50 54.75, 0x50ba00 94.04).
+// UNSURE-NAME
 // SIZE 0x4c
-struct sHullContact {
-	// member names as cCollisionInfo's (collisiongrid.h)
-	float m_pointA[3];           // 0x00
-	float m_normal[3];           // 0x0c
-	float m_depthDir[3];         // 0x18
-	float m_depth;               // 0x24
-	cAtomPhysics* m_objects[2];  // 0x28
-	float m_relVel[3];           // 0x30
-	float m_pointB[3];           // 0x3c
-	unsigned short m_flags;      // 0x48
-	unsigned short m_unk0x4a;   // 0x4a bit 1 is cleared by the sphere tests
+struct sCollisionInfoSlot {
+	char m_bytes[0x4c];
 };
 
 // PS2 scColl (scTriangle.cpp: AddPointCollision, FindCoplanarPlane).
@@ -78,9 +73,9 @@ struct scColl {
 	const scTriangle* m_tris[0x10]; // 0x280
 	int m_freeHeads[3];        // 0x2c0 free list heads of the edge, vertex and triangle slots (-1) (UNSURE-NAME)
 	scOBox* m_box;        // 0x2cc the box being tested (0 for a sphere)
-	sHullContact m_recsC[0x20];     // 0x2d0 contacts of the edge slots
-	sHullContact m_recsA[0x10];     // 0xc50 contacts of the triangle slots
-	sHullContact m_recsB[0x20];     // 0x1110 contacts of the vertex slots
+	sCollisionInfoSlot m_recsC[0x20];     // 0x2d0 contacts of the edge slots
+	sCollisionInfoSlot m_recsA[0x10];     // 0xc50 contacts of the triangle slots
+	sCollisionInfoSlot m_recsB[0x20];     // 0x1110 contacts of the vertex slots
 	int m_numA;                 // 0x1a90 triangles
 	int m_numC;                 // 0x1a94 edges
 	int m_numB;                 // 0x1a98 vertices

@@ -166,7 +166,6 @@ displayrender.cpp	inherent	return \*\(int\*\) &p_f;	FloatBits(): the by-value FL
 displayrender.cpp	inherent	\*\(int\*\) &sprite->m_angle != 0	angle zero test as integer cmp in the original (listing 0x4df3db)	op159
 displayrender.cpp	inherent	\*\(unsigned short\*\) &(effects|flags)	sRenderEffects is bitfields only (PS2 DWARF: no whole-word member); the original reads the word (& 0xfeff, cached in m_unk0xc7a28)	op159
 displayrender.cpp	inherent	\(unsigned char\*\) &m_ambientColour	colour byte pack into the D3DCOLOR (D3DRS_AMBIENT)	op159
-hullgeom.cpp	raw	p_hits\.m_recs[ABC]\[i\]	INHERENT: sHullContact is the deliberate POD twin of sContact (scColl must be an aggregate, C2620 bars a union; PS2 scShape::Intersect emits no element ctors); the cast reads the record as cCollisionInfo (V1/V3)	son192
 hullmesh.cpp	raw	unsigned int bits = \*|absDist = \*\(float\*\) &bits	INHERENT: fabs through the sign bit of a float, written in statements (V1/V3; same shape as the float-sign auto exemption)	son192
 hullquery.cpp	raw	\*\(int\*\) &p_[ab] \^=	INHERENT: xor swap of floats through int (second operand of each line; the auto exemption only takes the first) (V1/V3)	son192
 watercourse.cpp	inherent	\(float\*\) \(?(leftVertex|rightVertex)	byte stride walk of the locked vertex buffer (GetVertexOffset / GetTextureCoordsOffset): vertex format is runtime data	son191
@@ -268,3 +267,5 @@ carbrickdisplay.cpp	enum	case [23]:	corner loop index	son210
 shadowvolume.cpp	enum	[ab] == 3	triangle vertex count (search ran off the end)	son210
 shadowvolume.cpp	enum	0x30414853	file chunk FourCC 'SHA0' (data value)	son210
 reverb.cpp	enum	p_group [!=]= 0xfc	layer group data value (mask of all layers)	son210
+hullgeom.cpp	inherent	\(cCollisionInfo\*\) &p_hits\.m_recs[ABC]\[i\]	INHERENT (storage, measured): scColl keeps its contact records in constructor-free sCollisionInfoSlot storage (PS2 emits no element ctors for scColl; on PC cCollisionInfo-typed arrays drop 0x4f97f0/0x4f9d50 98.87 -> 27 and inline RemoveSpuriousCollisions away; a named inline accessor costs 0x4f97f0 43.87). ProcessContacts reads each used slot as the record (sHullContact layout twin deleted)	op166
+hulltriangle.cpp	inherent	\(cCollisionInfo\*\) &?m_recs[ABC]	INHERENT (storage, measured): scColl keeps its contact records in constructor-free sCollisionInfoSlot storage (PS2 emits no element ctors for scColl; on PC cCollisionInfo-typed arrays drop 0x4f97f0/0x4f9d50 98.87 -> 27 and inline RemoveSpuriousCollisions away; a named inline accessor costs 0x4f97f0 43.87). the Add*Collision slot allocators return the slot as cCollisionInfo*; FreeEdgeCollision maps the record back to its slot index	op166
