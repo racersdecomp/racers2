@@ -791,7 +791,7 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 	float bricksOffset = span * 0.7f;
 	sInitLegoUniqueBlocks bricks(noNameDesc, players, gpRaceData->m_numberOfRacers, second, bricksOffset + p_start,
 		UniqueBrickNamesFile, sFileName(g_emptyName), sFileName(g_emptyName));
-	m_pUniqueBlocksManager = new cLegoUniqueBlocks(&bricks.m_head, &bricks);
+	m_pUniqueBlocksManager = new cLegoUniqueBlocks(&bricks);
 	m_pUniqueBlocksManager->InitialiseObject();
 	m_pNPCTextManager->LoadNPCs(gpRaceData->m_worldID);
 	m_pLoadingScreensManager->SetLoadingProgress(span * 0.75f + p_start);
