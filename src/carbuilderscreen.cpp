@@ -962,7 +962,7 @@ void cCarBuilderManager::Destroy()
 // FUNCTION: LEGORACERS2 0x468f40
 void cCarBuilderManager::BuildScrollingMenu()
 {
-	sItemDesc desc;
+	cScrollingMenu::sInitScrollingMenuItem desc;
 	int cols[5];
 	int pos[5];
 	int counts[5];
@@ -1134,7 +1134,7 @@ void cCarBuilderManager::BuildScrollingMenu()
 }
 
 // FUNCTION: LEGORACERS2 0x469450
-void cCarBuilderManager::MakeTickMenuItem(int p_type, sItemDesc& p_desc)
+void cCarBuilderManager::MakeTickMenuItem(int p_type, cScrollingMenu::sInitScrollingMenuItem& p_desc)
 {
 	p_desc.m_row = p_type;
 	p_desc.m_link = 9;
@@ -1152,7 +1152,7 @@ void cCarBuilderManager::MakeTickMenuItem(int p_type, sItemDesc& p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4694b0
-void cCarBuilderManager::MakePreBuiltCarMenuItem(int p_index, int p_car, sBrickCreationWrapper* p_bricks, sItemDesc& p_desc)
+void cCarBuilderManager::MakePreBuiltCarMenuItem(int p_index, int p_car, sBrickCreationWrapper* p_bricks, cScrollingMenu::sInitScrollingMenuItem& p_desc)
 {
 	if (p_car > 0x25) {
 		p_car = 0x25;
@@ -1173,7 +1173,7 @@ void cCarBuilderManager::MakePreBuiltCarMenuItem(int p_index, int p_car, sBrickC
 }
 
 // FUNCTION: LEGORACERS2 0x469530
-void cCarBuilderManager::MakeGarageCarMenuItem(int p_index, sBrickCreationWrapper* p_bricks, sItemDesc& p_desc)
+void cCarBuilderManager::MakeGarageCarMenuItem(int p_index, sBrickCreationWrapper* p_bricks, cScrollingMenu::sInitScrollingMenuItem& p_desc)
 {
 	p_desc.m_row = CBR_GarageCar;
 	p_desc.m_link = -1;
@@ -1191,7 +1191,7 @@ void cCarBuilderManager::MakeGarageCarMenuItem(int p_index, sBrickCreationWrappe
 }
 
 // FUNCTION: LEGORACERS2 0x469590
-void cCarBuilderManager::MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, char* p_name, tBrickType p_flag, int p_id, sItemDesc& p_desc)
+void cCarBuilderManager::MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, char* p_name, tBrickType p_flag, int p_id, cScrollingMenu::sInitScrollingMenuItem& p_desc)
 {
 	p_desc.m_row = p_flag + CBR_Chassis;
 	p_desc.m_link = 9;

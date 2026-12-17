@@ -18,23 +18,6 @@ class cModel;
 // functions of 600 bytes or less are decompiled; the larger ones are in scrollingmenu.cpp as stubs.
 // All names are guesses.
 
-// Description of an item for cScrollingMenu::AddItem. SIZE 0x44
-struct sItemDesc {
-	int m_row;              // 0x00
-	int m_link;             // 0x04 row the item leads to
-	int m_id;               // 0x08
-	const char* m_texture;  // 0x0c
-	const char* m_model;    // 0x10
-	int m_unk0x14;          // 0x14
-	int m_unk0x18;          // 0x18
-	int m_unk0x1c;          // 0x1c
-	int m_unk0x20;          // 0x20
-	float m_size;           // 0x24
-	int m_unk0x28;          // 0x28
-	float m_offsetY;        // 0x2c
-	int m_values[5];        // 0x30
-};
-
 // One entry of the table that cStaticOverlayManager::Build builds sprites from.
 // SIZE 0x44
 struct sIconDesc {
@@ -96,7 +79,7 @@ public:
 	float m_scale;        // 0x08
 };
 
-// sMenuItem::m_unk0x34 / sItemDesc::m_unk0x18: what the item is drawn as. UNSURE-NAME (from the draw branches)
+// sMenuItem::m_unk0x34 / cScrollingMenu::sInitScrollingMenuItem::m_unk0x18: what the item is drawn as. UNSURE-NAME (from the draw branches)
 enum eScrollingMenuItemType {
 	eScrollingMenuItemType_Sprite = 0,
 	eScrollingMenuItemType_Model = 1,
@@ -188,8 +171,8 @@ struct sMenuSelection {
 	float m_scale; // 0x18
 };
 
-// Description of a row for AddTier.
-struct sRowDesc {
+// Description of a row for AddTier (PS2 sInitScrollingMenuTier, MEDIUM 0x460b10).
+struct sInitScrollingMenuTier {
 	int m_row;      // 0x00
 	int m_parent;   // 0x04
 	int m_unk0x6c;  // 0x08
@@ -207,6 +190,23 @@ struct sMenuBox {
 // SIZE 0x230c at least
 class cScrollingMenu {
 public:
+	// Description of an item for AddItem (PS2 cScrollingMenu::sInitScrollingMenuItem, HIGH 0x460b60). SIZE 0x44
+	struct sInitScrollingMenuItem {
+		int m_row;              // 0x00
+		int m_link;             // 0x04 row the item leads to
+		int m_id;               // 0x08
+		const char* m_texture;  // 0x0c
+		const char* m_model;    // 0x10
+		int m_unk0x14;          // 0x14
+		int m_unk0x18;          // 0x18
+		int m_unk0x1c;          // 0x1c
+		int m_unk0x20;          // 0x20
+		float m_size;           // 0x24
+		int m_unk0x28;          // 0x28
+		float m_offsetY;        // 0x2c
+		int m_values[5];        // 0x30
+	};
+
 	static const float ENLARGED_ICON_SIZE; // PS2 cScrollingMenu::ENLARGED_ICON_SIZE (0x5326a8)
 	static const float ICON_Y_POSITION; // PS2 cScrollingMenu::ICON_Y_POSITION (0x5326bc)
 	static const float LEFT_RIGHT_TIME; // PS2 cScrollingMenu::LEFT_RIGHT_TIME (0x5326c0)
@@ -228,8 +228,8 @@ public:
 	cScrollingMenu(int p_capacity);                 // 0x4609e0
 	~cScrollingMenu();                              // 0x460a50 (destroys m_icons)
 	void BeginBuild();                            // allocate
-	void AddTier(sRowDesc& p_desc);            // set up a row
-	void AddItem(sItemDesc& p_desc, int p_mask); // add an item
+	void AddTier(sInitScrollingMenuTier& p_desc);            // set up a row
+	void AddItem(sInitScrollingMenuItem& p_desc, int p_mask); // add an item
 	void SetFont(cFont* p_font);
 	void FindModelParams(cModel* p_model, sMenuItem* p_item); // measure a model (does not use this)
 	void FindCarDisplayOffset(sMenuBox* p_box, Vector& p_out);

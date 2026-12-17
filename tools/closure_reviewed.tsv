@@ -7,7 +7,7 @@ displaytexture.cpp	desc	n/a	no desc in file; sMipOptions is a parsed options rec
 display.cpp	enum	*72	72 hits all D3D format / DeviceId / mask / count, none a state (card item 3)	son124
 display.cpp	desc	n/a	sDisplayOptions is a registry-options struct, not an init desc	son124
 carbuilderscreen.cpp	enum	*18	remaining hits are bit flags / sound ids / counts after m_state + menu rows were named (card item 3)	son120
-carbuilderscreen.cpp	desc	done	sCarBuilderItemDesc replaced by sItemDesc	son120
+carbuilderscreen.cpp	desc	done	sCarBuilderItemDesc replaced by cScrollingMenu::sInitScrollingMenuItem	son120
 gameflow.cpp	enum	^\s*case (9|6|0x13|0xc|7|8|0x10|3|10|0x2d|0x1d):\s*$	LANID switch (value & 0x3ff): Windows language ids, not states (card item 3)	son122
 gameflow.cpp	desc	done	cSecondaryManager takes sInitSecondaryManager : sInitCObject (PS2 ctor param, initdesc_hierarchy_1215 row 0x426f20); cameras use sInitCamera, lights sInitAmbientLight / sInitDirectionalLight (op167); the cLegoUniqueBlocks desc is uniquebricks.cpp's open item	op152
 eventlist.cpp	desc	done	parser fills the PS2 per-type sInit*Event and passes it by reference to the event ctor (no casts, no cEvent0x typedefs)	op153
@@ -108,7 +108,7 @@ tbweapon.cpp	desc	done	cWeaponThunderBall(sInitLegoWeapon*) as PS2; (sInitSoundE
 slizerdisk.cpp	desc	done	cWeaponSlizer(sInitWeaponSlizer*) as PS2 (new struct in slizerdisk.h, 0xf0, no own members); DefaultLWSlizerInit typed sInitWeaponSlizer; DefaultSensorInit stays sInitGeneralMobile (cWeaponSensor); (sInitSoundEffect*) sound-desc casts are the sound twin family, not this desc (open elsewhere)	op144
 pickupmanager.cpp	desc	done	CreateAllWeaponsForThisGame passes the typed default descs to the 10 weapon ctors cast-free	op144
 scrollingmenu.cpp	enum	*4	wheel corner index 0..3 (loop counter) in SetTierIconPositions, not a state	son155
-scrollingmenu.cpp	desc	n/a	sItemDesc/sRowDesc are menu item/row descriptors, not object init descs	son155
+scrollingmenu.cpp	desc	n/a	cScrollingMenu::sInitScrollingMenuItem / sInitScrollingMenuTier are menu item/row descriptors, not object init descs	son155
 cutscene.cpp	desc	done	overlay static is the PS2 sInitSplineLinker (one struct with splinelinker.h; cast gone)	op153
 network.cpp	desc	n/a	no object/init desc: sNetInit is the parameter block of the network initialise call	son158
 netsession.cpp	enum	case [45]:	sNetAddrParam types 4 and 5 are only skipped; no constructor passes them, so no evidence for names (card item 3)	son159
@@ -363,5 +363,5 @@ sunflare.cpp	desc	done	cSunFlare(sInitSunFlare*), sInitSunFlare : sInitCObject; 
 surfacemanager.cpp	desc	done	sSurfaceManagerDesc : sInitCObject passed typed to the ctors; factory void* cast only (file stays open on its debt row)	son219
 texture.cpp	desc	n/a	sMaterialInfo is the LoadMaterial argument record, not an object init desc; no desc ctor or factory	son219
 thepits.cpp	desc	done	cThePits(sInitGeneralStatic*) : cGeneralStatic; factory void* casts only	son219
-unk4654c0.cpp	desc	open	static sRowDesc / sItemDesc menu tables; PS2 sInitScrollingMenuTier / cScrollingMenu::sInitScrollingMenuItem (twin collapse, plan D8)	son219
+unk4654c0.cpp	desc	done	static menu tables of sInitScrollingMenuTier / cScrollingMenu::sInitScrollingMenuItem (PS2 names); no object head, so no sInitCObject base	son228
 skeleton.cpp	debt	\(sSkinOwner\*\) this	cRenderSkin::m_unk0x00 is typed sSkinOwner*, a twin of cSkeleton (m_numBones 0x190 / m_bones 0x194; sSkinBone = cBone); blendvertices.cpp and unk5370a4.cpp read through it; collapsing needs skeleton.h in those engine units, not tried	son224

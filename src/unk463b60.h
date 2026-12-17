@@ -22,10 +22,9 @@ typedef sInitLegoMiniFig sUnk0x44e420Desc;
 
 // The sprite list (0x404 bytes, ctor 0x460680) and the scrolling menu (0x230c, ctor 0x4609e0) are
 // scrollingmenu.h's cStaticOverlayManager / cScrollingMenu; the two tables the menu is filled from hold its
-// sRowDesc (0x544b98, count at 0x544be8) and sItemDesc (0x544bf0, count at 0x5454f8) entries.
+// sInitScrollingMenuTier (0x544b98, count at 0x544be8) and cScrollingMenu::sInitScrollingMenuItem
+// (0x544bf0, count at 0x5454f8) entries.
 typedef cStaticOverlayManager cUnk0x460680;
-typedef sRowDesc sUnk0x544b98;
-typedef sItemDesc sUnk0x544bf0;
 
 // Pixel rectangle passed by value to the camera: cRect (camera.h).
 typedef cRect sUnk0x4ba810Rect;
@@ -41,9 +40,9 @@ struct sGameData; // gamesettings.h
 // Object behind 0x554490: cUnk0x554490 (unk554490.h; +0x5c: an int).
 
 extern int g_unk0x544be8;
-extern sUnk0x544b98 CharacterBuilderMenuTiers[];
+extern sInitScrollingMenuTier CharacterBuilderMenuTiers[];
 extern int g_unk0x5454f8;
-extern sUnk0x544bf0 g_unk0x544bf0[];
+extern cScrollingMenu::sInitScrollingMenuItem g_unk0x544bf0[];
 
 
 // SIZE 0x27b4 (0x4270a0 pushes exactly this for `new cCharacterBuilderManager`)

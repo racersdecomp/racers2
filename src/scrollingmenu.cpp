@@ -300,7 +300,7 @@ void cScrollingMenu::BeginBuild()
 }
 
 // FUNCTION: LEGORACERS2 0x460b10
-void cScrollingMenu::AddTier(sRowDesc& p_desc)
+void cScrollingMenu::AddTier(sInitScrollingMenuTier& p_desc)
 {
 	sScrollingMenuTier* tier = &m_tiers[p_desc.m_row];
 	int i;
@@ -320,7 +320,7 @@ void cScrollingMenu::AddTier(sRowDesc& p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x460b60
-void cScrollingMenu::AddItem(sItemDesc& p_desc, int p_mask)
+void cScrollingMenu::AddItem(cScrollingMenu::sInitScrollingMenuItem& p_desc, int p_mask)
 {
 	int link = p_desc.m_link;
 	int row = p_desc.m_row;

@@ -45,7 +45,7 @@ static sLightInit s_characterLights[2] = {
 
 // The rows and items of the character builder menu (cCharacterBuilderManager::BuildScrollingMenu).
 // GLOBAL: LEGORACERS2 0x544b98
-sUnk0x544b98 CharacterBuilderMenuTiers[5] = {
+sInitScrollingMenuTier CharacterBuilderMenuTiers[5] = {
 	{ 0, -1, 83, 1 },
 	{ 1, 0, 84, 1 },
 	{ 2, 1, 85, 1 },
@@ -57,7 +57,7 @@ sUnk0x544b98 CharacterBuilderMenuTiers[5] = {
 int g_unk0x544be8 = 5;
 
 // GLOBAL: LEGORACERS2 0x544bf0
-sUnk0x544bf0 g_unk0x544bf0[34] = {
+cScrollingMenu::sInitScrollingMenuItem g_unk0x544bf0[34] = {
 	{ 0, 1, 0, "Game Data\\Frontend\\Body Parts\\head_goofy.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
 	{ 0, 1, 1, "Game Data\\Frontend\\Body Parts\\head_sanister.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
 	{ 0, 1, 2, "Game Data\\Frontend\\Body Parts\\head_rock_raider.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
@@ -437,7 +437,7 @@ void cCharacterBuilderManager::BuildScrollingMenu()
 	m_unk0x410.BeginBuild();
 	int i = 0;
 	if (0 < g_unk0x544be8) {
-		sUnk0x544b98* tier = CharacterBuilderMenuTiers;
+		sInitScrollingMenuTier* tier = CharacterBuilderMenuTiers;
 		do {
 			m_unk0x410.AddTier(*tier);
 			i++;
@@ -446,7 +446,7 @@ void cCharacterBuilderManager::BuildScrollingMenu()
 	}
 	i = 0;
 	if (0 < g_unk0x5454f8) {
-		sUnk0x544bf0* item = g_unk0x544bf0;
+		cScrollingMenu::sInitScrollingMenuItem* item = g_unk0x544bf0;
 		do {
 			m_unk0x410.AddItem(*item, 1);
 			i++;

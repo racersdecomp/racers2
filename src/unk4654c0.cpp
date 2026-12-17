@@ -8,7 +8,7 @@
 // 0x4654e0 of the item table (see g_unk0x545c34).
 
 // GLOBAL: LEGORACERS2 0x545b70
-sRowDesc CarBuilderMenuTiers[12] = {
+sInitScrollingMenuTier CarBuilderMenuTiers[12] = {
 	{ 0, -1, 3, 0 },
 	{ 1, 0, 89, 1 },
 	{ 9, 0, 89, 0 },
@@ -40,7 +40,7 @@ const char* g_unk0x545c34[7] = {
 	0
 };
 // GLOBAL: LEGORACERS2 0x545c50
-sItemDesc g_unk0x545c50[13] = {
+cScrollingMenu::sInitScrollingMenuItem g_unk0x545c50[13] = {
 	{ 0, 2, 1, "Game Data\\Frontend\\Car Builder Bits\\Chassis logo.tga", 0, 0, eScrollingMenuItemType_Sprite, 95, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
 	{ 0, 1, 0, 0, "Game Data\\Frontend\\Car Builder Bits\\Meshes for headers\\garage.MD2", 0, eScrollingMenuItemType_Model, 96, -1, 1.4f, 225, 0.0f, { -1, -1, -1, -1, -1 } },
 	{ 9, -1, 0, "Game Data\\Frontend\\Ch Builder Bits\\tick.tga", 0, 0, eScrollingMenuItemType_Sprite, 87, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },

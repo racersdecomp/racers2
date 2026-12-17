@@ -46,7 +46,7 @@ struct sCarBuilderIds {
 	int m_ids[5];
 };
 
-// The menu item description the Make*MenuItem helpers fill in is sItemDesc (scrollingmenu.h; PS2 sInitScrollingMenuItem).
+// The menu item description the Make*MenuItem helpers fill in is cScrollingMenu::sInitScrollingMenuItem (scrollingmenu.h).
 
 // Sub-objects of the screen: the icon set (m_menuA) and the scrolling menu (m_menuB) of
 // scrollingmenu.h. The resource tracker gTheGameManager.m_pSecondaryManager is cHudResources (hudwidget.h), the object
@@ -125,13 +125,13 @@ public:
 	void ReturnCameras();
 	void GetDriverPos(Vector& p_out);
 	// Helpers that fill a menu item description (members: the callers load ecx = this; they do not use it).
-	void MakeTickMenuItem(int p_a, sItemDesc& p_desc);
-	void MakeDividerMenuItem(int p_a, int* p_b, sItemDesc& p_desc); // PS2 MakeDividerMenuItem(int,int*,sInitScrollingMenuItem&) per the mangled name (sInitScrollingMenuItem = sItemDesc); no PC body, so the return type is assumed
+	void MakeTickMenuItem(int p_a, cScrollingMenu::sInitScrollingMenuItem& p_desc);
+	void MakeDividerMenuItem(int p_a, int* p_b, cScrollingMenu::sInitScrollingMenuItem& p_desc); // PS2 MakeDividerMenuItem(int,int*,sInitScrollingMenuItem&) per the mangled name; no PC body, so the return type is assumed
 	// PS2: MakePreBuiltCarMenuItem(int,int,sBrickCreationWrapper*,sInitScrollingMenuItem&) and
 	// MakeGarageCarMenuItem(int,sBrickCreationWrapper*,sInitScrollingMenuItem&) (global, Car Builder.cpp).
-	void MakePreBuiltCarMenuItem(int p_index, int p_car, sBrickCreationWrapper* p_bricks, sItemDesc& p_desc);
-	void MakeGarageCarMenuItem(int p_index, sBrickCreationWrapper* p_bricks, sItemDesc& p_desc);
-	void MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, char* p_name, tBrickType p_flag, int p_id, sItemDesc& p_desc);
+	void MakePreBuiltCarMenuItem(int p_index, int p_car, sBrickCreationWrapper* p_bricks, cScrollingMenu::sInitScrollingMenuItem& p_desc);
+	void MakeGarageCarMenuItem(int p_index, sBrickCreationWrapper* p_bricks, cScrollingMenu::sInitScrollingMenuItem& p_desc);
+	void MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, char* p_name, tBrickType p_flag, int p_id, cScrollingMenu::sInitScrollingMenuItem& p_desc);
 	void GoBackToScrollingMenu();
 	void DisableMenuItems();
 	void SetBricksLeftText();
