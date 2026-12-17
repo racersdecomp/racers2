@@ -11,7 +11,8 @@
 // VTABLE: LEGORACERS2 0x52f848
 class cPositionalObj : public cObject {
 public:
-	cPositionalObj(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0), m_pos(p_desc->m_placement.m_pos) {}
+	// The head plus the position from the subclass's own description (UNSURE-SIG: PS2 inlines this ctor; op169).
+	cPositionalObj(sInitCObject* p_desc, const Vector& p_pos) : cObject(tGeneral, p_desc, 0), m_pos(p_pos) {}
 
 	// Returns sizeof(*this); every subclass overrides it (0x40ed40 here).
 	// FUNCTION: LEGORACERS2 0x40ed40

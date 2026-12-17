@@ -50,7 +50,7 @@ struct sFoyerVec3Zero : public Vector {
 // VTABLE: LEGORACERS2 0x530e00
 class cDirectionalObj : public cPositionalObj {
 public:
-	cDirectionalObj(sObjectDesc* p_desc) : cPositionalObj(p_desc), m_rot(p_desc->m_placement.m_rot) {}
+	cDirectionalObj(sObjectDesc* p_desc) : cPositionalObj(p_desc, p_desc->m_placement.m_pos), m_rot(p_desc->m_placement.m_rot) {}
 
 	// FUNCTION: LEGORACERS2 0x40ed50 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); }
