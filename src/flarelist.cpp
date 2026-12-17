@@ -104,7 +104,7 @@ void cEffectFlares::LoadFlareTexture(FlareEnum p_index, int p_load)
 }
 
 // FUNCTION: LEGORACERS2 0x477170
-int cEffectFlares::StartFlare(sFlareDesc& p_desc)
+int cEffectFlares::StartFlare(sInitFlare& p_desc)
 {
 	sFlareEntry* entry = m_entries;
 	int i;

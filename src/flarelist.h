@@ -7,8 +7,8 @@ class cObject;
 
 // Flare description passed to cEffectFlares::StartFlare (cFlare builds it inline).
 // SIZE 0x1c
-struct sFlareDesc {
-	sFlareDesc()
+struct sInitFlare {
+	sInitFlare()
 	{
 		m_attach = 0;
 		m_color = cBGRA(0xffffffffu);
@@ -59,7 +59,7 @@ public:
 	void Shutdown();        // shut down
 
 	void LoadFlareTexture(FlareEnum p_index, int p_load);  // load or release a texture
-	int StartFlare(sFlareDesc& p_desc);        // add a flare, returns its handle or -1
+	int StartFlare(sInitFlare& p_desc);        // add a flare, returns its handle or -1
 	void StopFlare(int p_handle);             // remove a flare
 	void SetBrightness(int p_handle, float p_alpha); // fade a flare
 	void PositionFlareAtParent(sFlareEntry* p_entry);     // follow the attached object

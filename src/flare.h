@@ -11,7 +11,7 @@
 #include <math.h>
 #include <string.h>
 
-// sFlareDesc and the flare list cEffectFlares: flarelist.h. The owner of the flare list (pointer at
+// sInitFlare and the flare list cEffectFlares: flarelist.h. The owner of the flare list (pointer at
 // 0x55449c) is the effects manager (effectsmanager.h).
 typedef cEffectsManager cUnk0x55449c;
 
@@ -51,7 +51,7 @@ public:
 	void InitialiseObject()
 	{
 		if (m_handle == -1) {
-			sFlareDesc flare;
+			sInitFlare flare;
 			sObjectDesc* desc = (sObjectDesc*) m_desc;
 			sFlareParams* params = (sFlareParams*) &desc->m_placement.m_rot;
 			flare.m_pos = desc->m_placement.m_pos;
@@ -106,7 +106,7 @@ public:
 		if (m_handles[0] == -1) {
 			sObjectDesc* desc = (sObjectDesc*) m_desc;
 			sFlareCircleParams* params = (sFlareCircleParams*) &desc->m_placement.m_rot;
-			sFlareDesc flare;
+			sInitFlare flare;
 			flare.m_size = params->m_size;
 			flare.m_color.m_red = params->m_r;
 			flare.m_color.m_green = params->m_g;

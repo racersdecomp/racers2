@@ -291,3 +291,13 @@ laser.cpp	desc	done	sLaserDesc renamed sInitLaser : sInitCObject, cLaserEffect(s
 layermanager.cpp	desc	open	sInitLayerManager (PS2 ctor HIGH) derives sObjectDesc and pads over the placement; base unproven (likely sInitCObject), needs a base change	son214
 legobrick.cpp	desc	done	sInitCarBrickManager twin (legocar.cpp/legobrick.cpp) merged into legobrick.h, PS2 ctor HIGH; sInitLegoCarBrick : sInitGeneralMobile	son214
 legostomper.cpp	desc	done	cLegoStomperMech(sInitSkeleton&), cSkeleton(sInitSkeleton&) PS2 HIGH; the sStomperSound twin is the separate debt row	son214
+constraint.cpp	desc	n/a	no desc-taking ctor or factory; the only sInit use is a local sInitMaterialPoint record passed to InitialiseWR (PS2 parameter type)	son216
+constraintend.cpp	desc	done	InitialiseWR/Initialise take sInitMaterialPoint* as PS2 (MEDIUM 0x4cdd70/0x4cde00)	son216
+effectsmanager.cpp	desc	done	cEffectsManager(sInitEffectsManager*) : sInitCObject, PS2 HIGH 0x470c80	son216
+effectspawner.cpp	desc	done	boulder description is a sInitGeneralMobile; cBoulderObject forwards it as sInitGeneralMobile* to cGeneralMobile (PS2 name)	son216
+flare.cpp	desc	open	cFlare/cFlareCircle take sObjectDesc* and read sFlareParams/sFlareCircleParams overlaid on m_placement.m_rot (flare.h); no PS2 ctor symbol; a class desc would be a new struct	son216
+flarelist.cpp	desc	done	converted sFlareDesc -> sInitFlare, PS2 StartFlare(sInitFlare&) HIGH 0x477170	son216
+forcespring.cpp	desc	n/a	both factories return 0 (0x4038f0); no desc is read	son216
+foyerhotspot.cpp	desc	n/a	cFoyerHotSpot reads only the placement of sObjectDesc (rotation dword already ledgered inherent); no PS2 ctor symbol or class desc type	son216
+fxclients.cpp	desc	done	cBoulderObject(cTypeId, sInitGeneralMobile*) as cGeneralMobile (PS2 name)	son216
+legoterrain.cpp	desc	done	cLegoTerrain(sInitTerrain2*) forwards to cTerrain; type per PS2 cTerrain2 ctor HIGH 0x4c81e0	son216
