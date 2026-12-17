@@ -36,7 +36,7 @@ struct sCorkVertex {
 struct sCorkQuadHead {
 	sCorkQuadHead(int p_type) : m_type(p_type) {}
 
-	int m_type;                // 0x00 ePrimitiveType (UNSURE-NAME)
+	int m_type;                // 0x00 eRenderPrimitive (UNSURE-NAME)
 	int m_blend;               // 0x04 transparency mode (UNSURE-NAME)
 };
 // One of the eight trail quads (0x70 bytes); the renderer takes the whole record (queue type 3).
