@@ -38,8 +38,8 @@ void Fatal(const char* p_format, ...)
 	}
 
 	WriteErrorMessage(buffer, 1);
-	FUN_004e7b50(buffer);
-	FUN_004e7b80();
+	ShowErrorBox(buffer);
+	BreakIntoDebugger();
 }
 
 // FUNCTION: LEGORACERS2 0x4ab310

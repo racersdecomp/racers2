@@ -17,13 +17,13 @@ cControlInterface* gpControlInterface = &g_controlInterface;
 // FUNCTION: LEGORACERS2 0x4b94c0
 HANDLE cControlInterface::LockControlInterface()
 {
-	return g_pTimer->FUN_004f4bb0("ATDControlInterfacePollMutex", 0);
+	return g_pTimer->LockNamedMutex("ATDControlInterfacePollMutex", 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4b94e0
 void cControlInterface::UnlockControlInterface(HANDLE p_mutex)
 {
-	g_pTimer->FUN_004f4c00(&p_mutex);
+	g_pTimer->UnlockNamedMutex(&p_mutex);
 }
 
 void CALLBACK FUN_004b95b0(UINT p_id, UINT p_msg, DWORD p_user, DWORD p_dw1, DWORD p_dw2);
@@ -31,9 +31,9 @@ void CALLBACK FUN_004b95b0(UINT p_id, UINT p_msg, DWORD p_user, DWORD p_dw1, DWO
 // FUNCTION: LEGORACERS2 0x4b9500
 int cControlInterface::InitialiseThread()
 {
-	cMMTimer::FUN_004f4a40();
-	g_pTimer->FUN_004f4b60("ATDControlInterfacePollMutex", &m_mutex);
-	g_pTimer->FUN_004f4b10(&m_timer, FUN_004b95b0, m_ticksPerFrame * 1000 / m_rate - 5);
+	cMMTimer::Start();
+	g_pTimer->CreateNamedMutex("ATDControlInterfacePollMutex", &m_mutex);
+	g_pTimer->StartPeriodicEvent(&m_timer, FUN_004b95b0, m_ticksPerFrame * 1000 / m_rate - 5);
 	PollInputDevices(1);
 	return 1;
 }
@@ -46,10 +46,10 @@ void cControlInterface::ShutdownThread()
 		mutex = LockControlInterface();
 	}
 
-	g_pTimer->FUN_004f4b40(&m_timer);
+	g_pTimer->KillPeriodicEvent(&m_timer);
 	UnlockControlInterface(mutex);
-	g_pTimer->FUN_004f4b90(&m_mutex);
-	cMMTimer::FUN_004f4ad0();
+	g_pTimer->CloseMutex(&m_mutex);
+	cMMTimer::Stop();
 }
 
 // Multimedia timer callback: polls the controllers once per frame.

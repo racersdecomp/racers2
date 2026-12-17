@@ -55,7 +55,7 @@ enum eAIData {
 	tAIDataWalker = 6
 };
 
-// What the car is doing: cCarAIObject::m_unk0x2c8 and cLegoAIObject::m_carState (cBonusAIObject uses 0, 1,
+// What the car is doing: cCarAIObject::m_state and cLegoAIObject::m_carState (cBonusAIObject uses 0, 1,
 // 3 and 7). Named from the handlers UpdateObject runs and the input bits it sets. No PS2 enum. UNSURE-NAME
 enum eCarAIState {
 	tCarAIStateWaiting = 0,         // before the start

@@ -76,7 +76,7 @@ cMemorySystem::cMemorySystem()
 	m_heap = NULL;
 	sMemBlock* mem;
 	do {
-		mem = (sMemBlock*) FUN_004e7b90(size, 16);
+		mem = (sMemBlock*) AllocAligned(size, 16);
 		m_heap = mem;
 		if (!mem) {
 			size -= 0x2000;

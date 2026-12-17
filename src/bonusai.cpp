@@ -15,8 +15,7 @@
 #include "legocar.h"
 #include "cutscene.h"
 
-// m_supervisor is the cAISupervisor (aitrack.h): its path calls are made on it directly, as the original's argument
-// order shows (the pushes come before the GetPos call; an inline forwarding wrapper evaluated GetPos first).
+// Path calls are made on m_supervisor directly; a forwarding wrapper would evaluate GetPos before the pushes.
 
 // Unit 0x454be0 - 0x455ae0. 0x454be0 / 0x454bf0 are the maths.h initialiser; 0x454c00 .. 0x454c80
 // are the dynamic initialisers of the globals below.
@@ -50,10 +49,10 @@ int cBonusAIObject::RefCount = 0;
 // FUNCTION: LEGORACERS2 0x454ce0
 cBonusAIObject::cBonusAIObject(sObjectDesc* p_desc) : cLegoAIObject(p_desc)
 {
-	m_unk0x2a8 = ++RefCount;
+	m_bonusNumber = ++RefCount;
 }
 
-// PS2 cBonusAIObject::InitialiseObject: the same body as cCarAIObject's, folded into it by the linker.
+// The same body as cCarAIObject's; the linker folded the two.
 // FUNCTION: LEGORACERS2 0x455d60 FOLDED
 void cBonusAIObject::InitialiseObject()
 {
@@ -75,12 +74,12 @@ void cBonusAIObject::ResetObject()
 	delay = m_maxSpeed = randomised + delay;
 	m_dir = Vector(0.0f, 0.0f, 1.0f);
 	m_carState = tCarAIStateWaiting;
-	m_tick = m_unk0x2a8;
+	m_tick = m_bonusNumber;
 	m_bonusStateTimer = 1.0f;
 	m_carSpeed = 0;
 	m_airTime = 0;
-	m_unk0x2ac = 0;
-	m_unk0x2b0 = 0;
+	m_recoverTime = 0;
+	m_chaseCooldown = 0;
 	m_lastTargetDist = 0;
 	m_savedPos = *m_car->GetPos();
 	m_savedRot = *m_car->GetRot();
@@ -113,8 +112,7 @@ int cBonusAIObject::UpdateObject(float p_time)
 		}
 		else {
 			Vector velocity = m_car->GetVel();
-			// The parens round the y product are a paren layer: they set the x87 term order (SUMWALK); the terms
-			// keep PS2's x, y, z order.
+			// the parentheses round the y product set the order of the float terms
 			if (velocity.m_x * velocity.m_x + (velocity.m_y * velocity.m_y) + velocity.m_z * velocity.m_z <
 				0.001f) {
 				m_carSpeed = 0;
@@ -153,8 +151,8 @@ int cBonusAIObject::UpdateObject(float p_time)
 		}
 	}
 
-	if (m_unk0x2b0 > 0.0f) {
-		m_unk0x2b0 -= p_time;
+	if (m_chaseCooldown > 0.0f) {
+		m_chaseCooldown -= p_time;
 	}
 	return 1;
 }
@@ -163,7 +161,6 @@ int cBonusAIObject::UpdateObject(float p_time)
 // target direction), the angle between that and the car's heading (scaled to -1 .. 1 over 90
 // degrees, signed by which side the target is on), corrects it by how far the car is to either side
 // of the current node's line, sets the control bits and writes the steering axis (-127 .. 127).
-// 90.0 is a literal: it pairs with the shared pool constant 0x531938 (g_pi is read through memory, so the product is not folded).
 
 // FUNCTION: LEGORACERS2 0x455070
 void cBonusAIObject::DecideWhereToGo(float p_time)
@@ -278,8 +275,8 @@ void cBonusAIObject::Recovering()
 	if (len < limit) {
 		m_carState = tCarAIStateDriving;
 	}
-	m_unk0x2ac = cMobilePhysics::DeltaTime + m_unk0x2ac;
-	if (m_unk0x2ac > 5.0f) {
+	m_recoverTime = cMobilePhysics::DeltaTime + m_recoverTime;
+	if (m_recoverTime > 5.0f) {
 		PinkMe();
 	}
 	m_input.SetBit0(1);
@@ -317,8 +314,8 @@ void cBonusAIObject::Following(float p_time)
 		quadrant = FindQuadrant(fwd, m_dir, up);
 	}
 	if (m_bonusStateTimer < 0.0f || quadrant) {
-		m_unk0x2ac = 0;
-		m_unk0x2b0 = 10.0f;
+		m_recoverTime = 0;
+		m_chaseCooldown = 10.0f;
 		m_carState = tCarAIStateRecovering;
 	}
 	m_input.SetBit0(1);
@@ -332,7 +329,7 @@ void cBonusAIObject::Following(float p_time)
 // FUNCTION: LEGORACERS2 0x4557a0
 void cBonusAIObject::ChaseStuff()
 {
-	if (cEventList::m_bAnyScriptActive == 0 && m_unk0x2b0 <= 0.0f) {
+	if (cEventList::m_bAnyScriptActive == 0 && m_chaseCooldown <= 0.0f) {
 		m_target = (cAtomPhysics*) gpRaceData->m_pRacer[0]->GetCurrentMobile()->cObject::m_pPhysicsObject;
 		Vector* target = m_target->GetPos();
 		Vector toTarget;

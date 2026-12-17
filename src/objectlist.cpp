@@ -603,7 +603,7 @@ void AppMainLoop()
 
 	cGameLoopTimeController* frameTimer = FUN_inline_GetLoopTimeController();
 
-	FUN_004e7b10();
+	InitFpu();
 
 	while (frameTimer->UpdateNewFrame(dt)) {
 		sTimeBarHandle* handle = TimeBar_Start(String24("Move All Time"));
