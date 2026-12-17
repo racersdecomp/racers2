@@ -875,7 +875,7 @@ int cHUD::UpdateObject(float p_time)
 			}
 		}
 		else if (gTheGameManager.m_gameState == tGSBattle) {
-			if (gTheGameManager.m_pBattleManager->m_state < 4) {
+			if (gTheGameManager.m_pBattleManager->m_state < tBattleStateResult) {
 				if (gpRaceData->m_numberOfRacers == 2) {
 					UpdateCPArrow(p_time);
 				}
@@ -937,7 +937,7 @@ int cHUD::UpdateObject(float p_time)
 				}
 			}
 			else {
-				done = gTheGameManager.m_pBattleManager->m_state == 6;
+				done = gTheGameManager.m_pBattleManager->m_state == tBattleStateWaitButton;
 			}
 			if (done) {
 				m_texts[2]->SetFont(*gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal]);

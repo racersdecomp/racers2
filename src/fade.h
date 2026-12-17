@@ -3,6 +3,14 @@
 
 struct cOverlay;
 
+// UNSURE-NAME: cEffectScreenFades::ScreenFade's p_mode, also kept in m_mode.
+enum eScreenFadeMode {
+	tScreenFadeOff = 0,
+	tScreenFadeBlack = 1,
+	tScreenFadeIn = 2,
+	tScreenFadeOut = 3
+};
+
 // Full-screen fade (0x478bc0 - 0x478f10, follows cLaserEffect): one black overlay sprite whose alpha is
 // ramped over a duration. The class name is a guess; there is no constructor in this unit.
 // SIZE 0x18 or more

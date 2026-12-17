@@ -33,6 +33,20 @@ enum eThunderBallState {
 	tThunderBallStateFading = 4
 };
 
+// UNSURE-NAME: the charge phases of cWeaponThunderBall::m_phase.
+enum eThunderBallPhase {
+	tThunderBallPhaseWaiting = 0,
+	tThunderBallPhaseReleased = 1,
+	tThunderBallPhaseCharging = 2
+};
+
+// UNSURE-NAME: GenerateVertices' p_mode: build the sphere, wobble it, or scale it evenly.
+enum eThunderBallMesh {
+	tThunderBallMeshBuild = 0,
+	tThunderBallMeshWobble = 1,
+	tThunderBallMeshSmooth = 2
+};
+
 // SIZE 0x258
 // VTABLE: LEGORACERS2 0x533ed8 cObject
 // VTABLE: LEGORACERS2 0x533e88 cMobilePhysics

@@ -48,17 +48,17 @@ int cPauseDetector::UpdateObject(float p_dt)
 		}
 		break;
 	case tGSBattle:
-		if (gTheGameManager.m_pBattleManager->m_state == 3) {
+		if (gTheGameManager.m_pBattleManager->m_state == tBattleStatePlaying) {
 			pause = 1;
 		}
 		break;
 	case tGSBonus:
-		if (gTheGameManager.m_pBonusGameManager->m_state == 2) {
+		if (gTheGameManager.m_pBonusGameManager->m_state == tBonusStateActive) {
 			pause = 1;
 		}
 		break;
 	case tGSFoyer:
-		if (gTheGameManager.m_pFoyerManager->m_state == 1 && gTheGameManager.m_pSecondaryManager->m_secState != tSSMenu) {
+		if (gTheGameManager.m_pFoyerManager->m_state == tFoyerStateIdle && gTheGameManager.m_pSecondaryManager->m_secState != tSSMenu) {
 			pause = 1;
 		}
 		break;
@@ -128,7 +128,7 @@ static inline int IsLoadSaveState(cSecondaryManager* p_mgr)
 void cLegoPauseController::UpdatePauseMode(float p_dt)
 {
 	cPauseModeController::UpdatePauseMode(p_dt);
-	if (gTheGameManager.m_pNetControl->m_mode != 3) {
+	if (gTheGameManager.m_pNetControl->m_mode != eNetControlModeNone) {
 		gTheGameManager.m_pNetControl->UpdateObject(p_dt);
 		return;
 	}

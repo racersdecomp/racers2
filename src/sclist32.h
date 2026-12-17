@@ -13,6 +13,17 @@ class scInfoList; // collisionworld.h
 
 class cAtomPhysics; // atomphysics.h: what a collision body's m_owner (0x34) points at; the mobile queries collect these
 
+// UNSURE-NAME: the special values of scPartitionerInfo::m_type (the body's physics group). Positive values are
+// mobile group ids. Frozen / Pathed are set by cObject::UpdateCollObjectPosition, Wheel by the car; no setter of -3 is
+// decompiled: a pair with it reports a contact without a shape test (scCollisionManager::Intersect).
+enum ePhysicsGroup {
+	tPhysicsGroupWheel = -4,
+	tPhysicsGroupAlwaysHit = -3,
+	tPhysicsGroupPathed = -2,
+	tPhysicsGroupFrozen = -1,
+	tPhysicsGroupStatic = 0
+};
+
 // Entry kept in the collision lists (the data of their nodes): a body's link into the collision
 // world (cCollisionObject::m_unk0x3c), or a query volume (0x4fb4d0 - 0x4fb7d0).
 // SIZE 0x34

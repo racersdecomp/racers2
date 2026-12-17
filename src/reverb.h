@@ -12,6 +12,12 @@
 class cReverbArea;
 class cReverbGateway;
 
+// UNSURE-NAME: cReverbGateway::m_unk0xa0.
+enum eReverbGatewayMode {
+	tReverbGatewayNeverCrossed = 1,
+	tReverbGatewayAlwaysInside = 2
+};
+
 // Description of a cReverbArea. UNSURE-NAME
 struct sInitReverbArea : public sInitCObject {
 	float m_unk0x34;     // 0x34 reverb parameter (passed to the sound manager)
