@@ -158,7 +158,7 @@ static inline int IsCar(cObject* p_object)
 static inline cLegoRacer* Driver(cGeneralMobile* p_car)
 {
 	if (!IsCar(p_car)) {
-		return ((cLegoSkeleton*) p_car)->m_unk0x39c->m_unk0x5c;
+		return ((cLegoSkeleton*) p_car)->m_miniFig->m_racer;
 	}
 	return ((cLegoCar*) p_car)->m_unk0x1bc;
 }
@@ -274,7 +274,7 @@ static inline int NotDriven(cGeneralMobile* p_car)
 	if (IsCar(p_car)) {
 		return ((cLegoCar*) p_car)->m_unk0x1bc->m_unk0x68 != tRacerControlComputer;
 	}
-	return ((cLegoSkeleton*) p_car)->m_unk0x39c->m_unk0x5c->m_unk0x68 != tRacerControlComputer;
+	return ((cLegoSkeleton*) p_car)->m_miniFig->m_racer->m_unk0x68 != tRacerControlComputer;
 }
 
 
@@ -1309,7 +1309,7 @@ void cCarAIObject::PinkMe()
 		m_car->FUN_inline_MobileBody()->SetPos(position);
 		m_car->FUN_inline_MobileBody()->SetRot(rotation);
 		m_car->FUN_inline_MobileBody()->ZeroKineticEnergy();
-		driver = ((cLegoSkeleton*) m_car)->m_unk0x39c->m_unk0x5c;
+		driver = ((cLegoSkeleton*) m_car)->m_miniFig->m_racer;
 	}
 	else {
 		cLegoRacer* ai = car->m_unk0x1bc;

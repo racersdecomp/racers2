@@ -1384,7 +1384,7 @@ void cSecondaryManager::ReturnMiniFig(cLegoMiniFig*& p_out, int p_unused)
 	m_miniFigKey = -1;
 	p_out = 0;
 	m_pMiniFig->ChangeMiniFigMode(5);
-	m_pMiniFig->m_unk0x64->HeadOverride(0);
+	m_pMiniFig->m_body->HeadOverride(0);
 }
 
 // FUNCTION: LEGORACERS2 0x429220

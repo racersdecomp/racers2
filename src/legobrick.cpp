@@ -720,19 +720,19 @@ int cLegoCarBrick::UpdatePhysics()
 void cLegoCarBrick::CollisionEffectCallBack(cCollisionInfo* p_contact)
 {
 	sMiniFigContact* contact = (sMiniFigContact*) p_contact;
-	cMobilePhysics* mine = contact->m_unk0x28;
-	cMobilePhysics* other = contact->m_unk0x2c;
-	Vector point = contact->m_unk0x00;
+	cMobilePhysics* mine = contact->m_mobileA;
+	cMobilePhysics* other = contact->m_mobileB;
+	Vector point = contact->m_relPos;
 	Vector* pos = mine->GetPos();
 	point.m_x = point.m_x + pos->m_x;
 	point.m_y = point.m_y + pos->m_y;
 	point.m_z = point.m_z + pos->m_z;
-	if (contact->m_unk0x2c == (cMobilePhysics*) cObject::m_pPhysicsObject) {
-		other = contact->m_unk0x28;
+	if (contact->m_mobileB == (cMobilePhysics*) cObject::m_pPhysicsObject) {
+		other = contact->m_mobileA;
 	}
 	sSurface params;
 	other->GetSurfacePropsAtPos(params, point, 1.0f);
-	gpLegoCollisionEffects->FUN_004403f0(&point, contact->m_unk0x30.GetLength(), params.m_colour, params.m_unk0x08);
+	gpLegoCollisionEffects->SpawnSparks(&point, contact->m_impact.GetLength(), params.m_colour, params.m_unk0x08);
 }
 
 // FUNCTION: LEGORACERS2 0x4403d0
@@ -745,7 +745,7 @@ cBGRA::cBGRA(const cRGBA& p_colour)
 }
 
 // FUNCTION: LEGORACERS2 0x4403f0
-void cLegoCollisionEffects::FUN_004403f0(const Vector* p_pos, float p_strength, cBGRA p_colour, float p_scale)
+void cLegoCollisionEffects::SpawnSparks(const Vector* p_pos, float p_strength, cBGRA p_colour, float p_scale)
 {
 	if (p_strength >= 10.0f) {
 		if (p_strength > 30.0f) {
