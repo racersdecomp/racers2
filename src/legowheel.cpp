@@ -130,7 +130,7 @@ int cLegoWheel::UpdatePhysics()
 {
 	cLegoCar* car = (cLegoCar*) m_parent;
 	cLegoRacer* params = car->m_racer;
-	sSurface* surface = &params->m_surface; // the racer's surface record
+	sPhysicalSurfaceProps* surface = &params->m_surface; // the racer's surface record
 
 	if (car->m_killMotionTime > 0.0f) {
 		ZeroKineticEnergy();
@@ -163,7 +163,7 @@ int cLegoWheel::UpdatePhysics()
 
 	if (surface) {
 		cTerrain2* terrain = gpRaceData->m_pBaseTerrain;
-		sSurface impulse;
+		sPhysicalSurfaceProps impulse;
 		if (terrain && m_touchedObject == terrain && !(car->m_carFlags & 1)) {
 			car->m_carFlags |= 1;
 			terrain->GetSurfacePropsAtPos(impulse, carPos, 1.0f);
@@ -172,7 +172,7 @@ int cLegoWheel::UpdatePhysics()
 			}
 		}
 		if (!(car->m_carFlags & 1)) {
-			sSurface* record = ((cAtomPhysics*) m_touchedObject->m_pPhysicsObject)->GetSurfaceProps();
+			sPhysicalSurfaceProps* record = ((cAtomPhysics*) m_touchedObject->m_pPhysicsObject)->GetSurfaceProps();
 			if (record) {
 				if (record->m_type == 100) {
 					m_specialSurfaceFrames = 5;
@@ -581,7 +581,7 @@ void cLegoWheel::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 		}
 
 		cLegoCar* car = (cLegoCar*) m_parent;
-		sSurface* surface = &car->m_racer->m_surface;
+		sPhysicalSurfaceProps* surface = &car->m_racer->m_surface;
 		if (surface->m_effectScale >= 0.1f) {
 			if (car) {
 				vel = car->GetVel();

@@ -1156,7 +1156,7 @@ struct sShMat {
 // FUNCTION: LEGORACERS2 0x4512a0
 void cLegoMiniFig::InitialiseShield()
 {
-	sMaterialInfo desc;
+	cMaterialProps desc;
 	desc.m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	desc.m_emissive = sMaterialColourValue(1.0f, 1.0f, 1.0f, 1.0f);
 	desc.m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
@@ -1250,7 +1250,7 @@ void cLegoSkeleton::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 	sMiniFigContact* contact = (sMiniFigContact*) p_contact_arg;
 	if (cEventList::m_bAnyScriptActive == 0) {
 		cMobilePhysics* mine = contact->m_mobileA;
-		sSurface params;
+		sPhysicalSurfaceProps params;
 		cMobilePhysics* other = contact->m_mobileB;
 		if (other == (cMobilePhysics*) cObject::m_pPhysicsObject) {
 			mine = other;

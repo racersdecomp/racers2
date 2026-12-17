@@ -11,7 +11,7 @@
 // camera-facing ribbon of quads whose points wander along a Bezier curve (GetBezierPoint) and are
 // displaced by a sine wave.
 
-// 0x58-byte zeroed block; nothing in this unit uses it (InitialiseObject builds an sMaterialInfo).
+// 0x58-byte zeroed block; nothing in this unit uses it (InitialiseObject builds an cMaterialProps).
 struct sLightningMaterial {
 	sLightningMaterial() { for (int i = 0; i < 22; i++) m_dw[i] = 0; }
 

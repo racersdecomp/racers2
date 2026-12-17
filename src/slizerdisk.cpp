@@ -497,7 +497,7 @@ int cWeaponSlizer::PreventCollisionImpulse(cCollisionInfo* p_contact)
 // FUNCTION: LEGORACERS2 0x48c910
 void cWeaponSlizer::InitTrailParticles()
 {
-	cTextureRect tex(cWeaponSlizer::m_ParticleTextureIndex, sPoint(0.0f, 1.0f), sPoint(1.0f, 0.0f));
+	cTextureRect tex(cWeaponSlizer::m_ParticleTextureIndex, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 	cParticle** slot = m_particles;
 	for (int i = 0x30; i != 0; i--) {
 		cParticle* node = gParticleManager.GetParticle();

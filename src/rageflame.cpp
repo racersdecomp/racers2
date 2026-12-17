@@ -53,13 +53,13 @@ const float cEffectFlameTrails::m_Hold = 0.5f;
 const float cEffectFlameTrails::m_SegWidth = 0.4f;
 
 // GLOBAL: LEGORACERS2 0x532f34
-const float sRageFlameTrail::TextureScalar = 0.25f;
+const float sFlameTrail::TextureScalar = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x532f38
-const float sRageFlameTrail::IntensityScalar1 = 0.05f;
+const float sFlameTrail::IntensityScalar1 = 0.05f;
 
 // GLOBAL: LEGORACERS2 0x532f3c
-const float sRageFlameTrail::IntensityScalar2 = 0.2f;
+const float sFlameTrail::IntensityScalar2 = 0.2f;
 
 
 // A colour value of the material description, built as a temporary and copied as one block.
@@ -69,7 +69,7 @@ const float sRageFlameTrail::IntensityScalar2 = 0.2f;
 void cEffectFlameTrails::Initialise()
 {
 	int i = 0;
-	sMaterialInfo material;
+	cMaterialProps material;
 	char name[] = "game data\\common\\textures\\rageflame_01.tga";
 	material.m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
@@ -161,7 +161,7 @@ int cEffectFlameTrails::Update()
 	int tex = m_textures[m_frame >> 16];
 	m_mesh->FUN_inline_GetLayers()->m_blends[0].m_textureIndex = (short) tex;
 	int i = 0;
-	sRageFlameTrail* trail = m_Trails;
+	sFlameTrail* trail = m_Trails;
 	if (m_count > 0) {
 		do {
 			unsigned int alive = 0;
@@ -179,10 +179,10 @@ int cEffectFlameTrails::Update()
 			if (alive == 0) {
 				if (m_count > 1) {
 					int j = 0;
-					sRageFlameTrail* last = &m_Trails[m_count - 1];
+					sFlameTrail* last = &m_Trails[m_count - 1];
 					if (m_count > 0) {
-						sRageFlameTrail** nq = &m_Trails[0].m_prev;
-						sRageFlameTrail* other = m_Trails;
+						sFlameTrail** nq = &m_Trails[0].m_prev;
+						sFlameTrail* other = m_Trails;
 						do {
 							if (other != trail) {
 								if (nq[0] == trail) {
@@ -200,7 +200,7 @@ int cEffectFlameTrails::Update()
 
 							j++;
 							other++;
-							nq += sizeof(sRageFlameTrail) / sizeof(*nq);
+							nq += sizeof(sFlameTrail) / sizeof(*nq);
 						} while (j < m_count);
 					}
 
@@ -247,14 +247,14 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 	uvB.m_v = 0.9f;
 	int i;
 	if (UpdateIntensities == 1) {
-		sRageFlameTrail* trail;
+		sFlameTrail* trail;
 		UpdateIntensities = 0;
 		for (i = 0, trail = m_Trails; i < m_count; i++, trail++) {
 			if (trail->m_next == 0) {
 				float total = 0.0f;
-				for (sRageFlameTrail* t = trail; t; t = t->m_prev) {
+				for (sFlameTrail* t = trail; t; t = t->m_prev) {
 					for (int k = t->m_count - 1; k > 0; k--) {
-						total = sRageFlameTrail::IntensityScalar2 * t->m_points[k].m_dist + total;
+						total = sFlameTrail::IntensityScalar2 * t->m_points[k].m_dist + total;
 					}
 
 					t->m_endIntensity = total;
@@ -267,7 +267,7 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 	gpRenderer->SetupLights(&Vector(0.0f, 0.0f, 0.0f), 0, 0, lights);
 	cRenderer* renderer = gpRenderer;
 	renderer->SetNoWorldMatrix();
-	sRageFlameTrail* trail = m_Trails;
+	sFlameTrail* trail = m_Trails;
 	for (i = 0; i < m_count; i++, trail++) {
 		if (trail->m_count < 2) {
 			continue;
@@ -318,11 +318,11 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 			vb->SetNextVertex();
 
 			point++;
-			uvA.m_u = sRageFlameTrail::TextureScalar * point->m_dist + uvA.m_u;
+			uvA.m_u = sFlameTrail::TextureScalar * point->m_dist + uvA.m_u;
 			uvB.m_u = uvA.m_u;
 			if (k > 0) {
-				a = sRageFlameTrail::IntensityScalar1 * point->m_dist + a;
-				b = b - sRageFlameTrail::IntensityScalar2 * point->m_dist;
+				a = sFlameTrail::IntensityScalar1 * point->m_dist + a;
+				b = b - sFlameTrail::IntensityScalar2 * point->m_dist;
 			}
 		}
 
@@ -340,7 +340,7 @@ void cEffectFlameTrails::DropTrail(Vector& p_pos, Vector& p_dir, cAtomPhysics* p
 {
 	int i = 0;
 	UpdateIntensities = 1;
-	sRageFlameTrail* trail = m_Trails;
+	sFlameTrail* trail = m_Trails;
 	for (; i < m_count; i++, trail++) {
 		if (trail->m_status == eFTS_Open && trail->m_id == (int) p_owner) {
 			Vector delta = p_pos;
@@ -368,13 +368,13 @@ void cEffectFlameTrails::DropTrail(Vector& p_pos, Vector& p_dir, cAtomPhysics* p
 
 // Starts a new trail, continuing prev if there is one.
 // FUNCTION: LEGORACERS2 0x4767c0
-void cEffectFlameTrails::StartANewTrail(Vector& p_pos, Vector& p_dir, cAtomPhysics* p_owner, int p_flag, sRageFlameTrail* p_prev)
+void cEffectFlameTrails::StartANewTrail(Vector& p_pos, Vector& p_dir, cAtomPhysics* p_owner, int p_flag, sFlameTrail* p_prev)
 {
 	if (m_count == 0x20) {
 		return;
 	}
 
-	sRageFlameTrail* trail = &m_Trails[m_count];
+	sFlameTrail* trail = &m_Trails[m_count];
 	m_count++;
 	sRageFlamePoint* point = trail->m_points;
 	trail->m_status = eFTS_Open;
@@ -391,8 +391,8 @@ void cEffectFlameTrails::StartANewTrail(Vector& p_pos, Vector& p_dir, cAtomPhysi
 		trail->m_startIntensity = p_prev->m_startIntensity;
 		p_prev->m_next = trail;
 		for (int k = 1; k < p_prev->m_count; k++) {
-			trail->m_u = sRageFlameTrail::TextureScalar * p_prev->m_points[k].m_dist + trail->m_u;
-			trail->m_startIntensity = sRageFlameTrail::IntensityScalar1 * p_prev->m_points[k].m_dist + trail->m_startIntensity;
+			trail->m_u = sFlameTrail::TextureScalar * p_prev->m_points[k].m_dist + trail->m_u;
+			trail->m_startIntensity = sFlameTrail::IntensityScalar1 * p_prev->m_points[k].m_dist + trail->m_startIntensity;
 		}
 
 		trail->m_u = (float) fmod(trail->m_u, 1.0);
@@ -444,7 +444,7 @@ void cEffectFlameTrails::StartANewTrail(Vector& p_pos, Vector& p_dir, cAtomPhysi
 
 // Appends a point to an existing trail, or replaces its last one when it is close.
 // FUNCTION: LEGORACERS2 0x476a90
-void cEffectFlameTrails::ExtendTrail(Vector& p_pos, Vector& p_dir, int p_flag, sRageFlameTrail* p_trail)
+void cEffectFlameTrails::ExtendTrail(Vector& p_pos, Vector& p_dir, int p_flag, sFlameTrail* p_trail)
 {
 	short count = p_trail->m_count;
 	sRageFlamePoint* second = &p_trail->m_points[count - 2];
@@ -522,7 +522,7 @@ int cEffectFlameTrails::IsFlameVertical(Vector p_dir)
 }
 
 // FUNCTION: LEGORACERS2 0x476dd0
-void cEffectFlameTrails::UpdateFlamePoint(Vector& p_dir, sRageFlameTrail* p_trail)
+void cEffectFlameTrails::UpdateFlamePoint(Vector& p_dir, sFlameTrail* p_trail)
 {
 	sRageFlamePoint* point = &p_trail->m_points[p_trail->m_count - 1];
 	Vector delta = point->m_pos;

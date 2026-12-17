@@ -122,7 +122,7 @@ void cWorldSnow::Initialise()
 	desc.m_mode = 0;
 	desc.m_transparency = tAdditiveColour;
 	desc.m_viewport = tOverlayCameraWorldView;
-	desc.m_texture = cTextureRect(m_tex1, sPoint(0.0f, 0.0f), sPoint(1.0f, 1.0f));
+	desc.m_texture = cTextureRect(m_tex1, cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f));
 	for (i = 0; i < 15; i++) {
 		desc.m_rect[0] = desc.m_rect[1] = sPoint(0.0f, 0.0f);
 		desc.m_rect[1] += sPoint(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
@@ -452,7 +452,7 @@ void cWorldSnow::SetupParticles()
 				node->m_ySize = 0.5f;
 				flake[-1]->m_maxSize = 0.04f;
 				flake[-1]->GetPosition() += Vector(x, y, z);
-				flake[-1]->m_texture = cTextureRect(tex, sPoint(0.0f, 1.0f), sPoint(1.0f, 0.0f));
+				flake[-1]->m_texture = cTextureRect(tex, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 				i++;
 			} while (i < (m_numFlakes >> 1));
 		}

@@ -29,7 +29,7 @@ struct cOverlay {
 	void SetSize(const sPoint& p_size);                               // negative components are kept
 	void GetSize(sPoint& p_size);
 	void GetOverlayBounds(sPoint& p_min, sPoint& p_max) const;
-	void SetTexture(const sPoint& p_uv0, const sPoint& p_uv1, int p_texture); // texture -1: keep
+	void SetTexture(const cTextureUV& p_uv0, const cTextureUV& p_uv1, int p_texture); // texture -1: keep
 	void SetTexturePage(int p_texture);
 	void SetTextureRect(const cTextureRect& p_rect) { m_desc.m_texture = p_rect; } // inline; 0x419cb0 and 0x433c50 count it
 	void SetColour(const cBGRA& p_color);

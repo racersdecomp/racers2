@@ -10,7 +10,7 @@
 cSurfaceManagerBase* cSurfaceManagerBase::pSurfaceManager;
 
 // FUNCTION: LEGORACERS2 0x4e7de0
-sSurface* cSurfaceManager::GetpSurface(int p_index)
+sPhysicalSurfaceProps* cSurfaceManager::GetpSurface(int p_index)
 {
 	return &m_table.m_surfaces[p_index];
 }

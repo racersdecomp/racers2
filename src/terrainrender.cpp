@@ -409,7 +409,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 							if (0 < primitives) {
 								int k;
 								// Named by the two hand-written shade loops below (kept in memory by the original).
-								sTerrainPoint* point;
+								sHMapPoint* point;
 								int shift;
 
 								if (UsingHardwareTransformation() == 1) {
@@ -547,7 +547,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 // One vertex from one height-field point: u and x from the column, y from the height, the normal from
 // the three signed bytes, diffuse from the 16-entry colour table (index = low nibble).
 // original hand-written asm (x87 interleaved with fxch; the only `fild word` users in the game).
-inline void TerrainVertexTable(sTerrainVertex* p_v, sTerrainPoint* p_point, int p_col)
+inline void TerrainVertexTable(sTerrainVertex* p_v, sHMapPoint* p_point, int p_col)
 {
 	int nx;
 	int ny;
@@ -594,7 +594,7 @@ inline void TerrainVertexTable(sTerrainVertex* p_v, sTerrainPoint* p_point, int 
 
 // The same with the nibble as alpha over white (no hardware transform and lighting).
 // original hand-written asm
-inline void TerrainVertexAlpha(sTerrainVertex* p_v, sTerrainPoint* p_point, int p_col)
+inline void TerrainVertexAlpha(sTerrainVertex* p_v, sHMapPoint* p_point, int p_col)
 {
 	int nx;
 	int ny;
@@ -670,7 +670,7 @@ void cDisplay::WriteTerrainTile(char** p_cursor, sMapGrid* p_mip, int p_level, i
 	unsigned short base = (unsigned short) *p_vertexBase;
 	unsigned short next = width + base;
 	unsigned short* indices = m_terrainIndexBuffer->m_vertexIndices + *p_indexPos;
-	sTerrainPoint* point = p_mip->m_data;
+	sHMapPoint* point = p_mip->m_data;
 	int step = 1 << p_level;
 	int rows = height << p_level;
 	int cols = width << p_level;
@@ -742,7 +742,7 @@ void cDisplay::WriteTerrainTile(char** p_cursor, sMapGrid* p_mip, int p_level, i
 		}
 
 		unsigned short* start = indices;
-		sTerrainPoint* cell = p_mip->m_data + width + 1;
+		sHMapPoint* cell = p_mip->m_data + width + 1;
 		unsigned int prev = cell->m_flags >> 7;
 
 		for (int y = 0; y < lastRow; y++) {
@@ -993,7 +993,7 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 	if (highInside | lowInside) {
 		Vector centre = min;
 		sTerrainTile* tile;
-		sTerrainPoint* point;
+		sHMapPoint* point;
 		int lastX;
 		int lastZ;
 		int cx0;
@@ -1112,7 +1112,7 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 							int b = w + a;
 							int zn = z + 1;
 
-							sTerrainPoint* next = mip->GetPoint(cx0, zn) + 1;
+							sHMapPoint* next = mip->GetPoint(cx0, zn) + 1;
 
 							if (cx0 < cx1) {
 								int a1 = a + 1;
@@ -1250,8 +1250,8 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 void cDisplay::SetupTerrainResources(int p_value)
 {
 	if (p_value == 1) {
-		sMaterialInfo material; // the inline constructor clears 0x48, 0x54 and 0x4c
-		sMaterialParams params;
+		cMaterialProps material; // the inline constructor clears 0x48, 0x54 and 0x4c
+		cShadeProps params;
 
 		unsigned char black = FloatToInt(0.0f);
 		params.m_diffuse.m_a = black;

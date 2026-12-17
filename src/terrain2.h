@@ -11,7 +11,7 @@
 // cTGABitmap (the .tga loader, unit 0x4f5480 - 0x4f5d40): image.h.
 
 struct cTGABitmap;
-struct sSurface;
+struct sPhysicalSurfaceProps;
 class cCollisionShell;
 class cOcclusionDeterminer;
 class cSourceVertexBuffer;
@@ -21,7 +21,7 @@ struct scTerrain;
 typedef cOcclusionDeterminer sTerrainFreed;
 
 // One cell of the height map, 8 bytes.
-struct sTerrainPoint {
+struct sHMapPoint {
 	unsigned short m_height;  // 0x00
 	char m_normalX;           // 0x02 surface normal scaled by 127. UNSURE-NAME
 	char m_normalY;           // 0x03 UNSURE-NAME
@@ -54,12 +54,12 @@ struct sTerrainEdgeFlags {
 // One mip level of one terrain tile, 0x20 bytes (tile + 0x90 + 0x20 * level).
 struct sMapGrid {
 	// UNSURE-NAME
-	sTerrainPoint* GetPoint(int p_x, int p_z) { return &m_data[p_z * m_width + p_x]; }
+	sHMapPoint* GetPoint(int p_x, int p_z) { return &m_data[p_z * m_width + p_x]; }
 	int GetNumPoints() { return m_height * m_width; }
 	void CreateMipEdgeData(sMapGrid* p_next);               // 0x4cb100
 	void SetMipEdges(sTerrainEdgeFlags* p_flags); // 0x4cb340
 
-	sTerrainPoint* m_data;    // 0x00
+	sHMapPoint* m_data;    // 0x00
 	short m_width;            // 0x04
 	short m_height;           // 0x06
 	unsigned short* m_edges;  // 0x08
@@ -75,7 +75,7 @@ struct sMapGrid {
 };
 
 void CreateMipVertex(sMapGrid* p_dst, sMapGrid* p_src, int p_x, int p_y);
-void InterpolateHMapPoints(sTerrainPoint* p_out, sTerrainPoint** p_points, int* p_weights, int p_count, int p_centre);
+void InterpolateHMapPoints(sHMapPoint* p_out, sHMapPoint** p_points, int* p_weights, int p_count, int p_centre);
 // Weighted average of p_count edge heights; p_centre is passed but never read. PS2 name
 void InterpolateHMapHeights(unsigned short* p_out, const unsigned short* p_in, const int* p_weights, int p_count, int p_centre);
 
@@ -147,7 +147,7 @@ struct sInitTerrain2 : public sInitCObject {
 	int m_tilesX;                 // 0xec
 	int m_tilesY;                 // 0xf0
 	float m_unk0xf4[4];           // 0xf4
-	sMaterialParams m_material;   // 0x104
+	cShadeProps m_material;   // 0x104
 	unsigned int m_flags;         // 0x120
 	int m_unk0x124[16];           // 0x124
 };
@@ -190,9 +190,9 @@ public:
 	void CreateMipEdges();
 	void SetupMipDists();
 	void SetupDynamicMipDists();
-	sTerrainPoint* GetHeightmapPoint(int p_x, int p_y) const;
+	sHMapPoint* GetHeightmapPoint(int p_x, int p_y) const;
 	sTerrainTile* GetHeightMapGrid(int p_x, int p_y) const;
-	void GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSurface& p_out);
+	void GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sPhysicalSurfaceProps& p_out);
 	void GetSurfaceProps(cTGABitmap* p_image, int p_index, int p_value);
 	void ApplyOffsetHeights();
 	void GetTerrainHoles();
@@ -200,7 +200,7 @@ public:
 	void CreateGridInfo(unsigned char** p_levels);
 	void CreateMip4Accels(class cFile* p_file);
 	void GetGridVertices(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int& p_width, int& p_height); // grid vertices of a tile
-	virtual void GetSurfacePropsAtPos(sSurface& p_out, const Vector& p_pos, float p_radius); // 0x4cb6d0: the surface under a sphere (cAtomPhysics slot 3)
+	virtual void GetSurfacePropsAtPos(sPhysicalSurfaceProps& p_out, const Vector& p_pos, float p_radius); // 0x4cb6d0: the surface under a sphere (cAtomPhysics slot 3)
 	void WriteTerrainData();
 	void eWriteDataToDisk(int p_a);
 	void eInitEditorData();
@@ -243,9 +243,9 @@ public:
 	int m_unk0x4a14;                  // 0x4a14
 	int m_layerIds[16];               // 0x4a18 renderer handles, one per texture layer
 	int m_rockTextureId;              // 0x4a58 DRILLER_ROCK.TGA, put on the rock debris model. UNSURE-NAME
-	sMaterialParams m_material;      // 0x4a5c
-	sTerrainPoint* GetPoint(int p_x, int p_y) { return &m_points[p_y * m_width + p_x]; } // op64 (terrain2.cpp). UNSURE-NAME
-	sTerrainPoint* m_points;          // 0x4a78
+	cShadeProps m_material;      // 0x4a5c
+	sHMapPoint* GetPoint(int p_x, int p_y) { return &m_points[p_y * m_width + p_x]; } // op64 (terrain2.cpp). UNSURE-NAME
+	sHMapPoint* m_points;          // 0x4a78
 	sTerrainTile** m_textureOrder;    // 0x4a7c tiles sorted by texture layers ("Texture ordering for terrain"). UNSURE-NAME
 	cCollisionShell* m_collisionShell;   // 0x4a80 UNSURE-NAME
 	sTerrainFreed* m_occlusion;       // 0x4a84 which tiles are hidden from where. UNSURE-NAME

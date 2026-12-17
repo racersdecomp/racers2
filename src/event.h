@@ -231,7 +231,7 @@ public:
 	cAtomPhysics* MakePhysics(cObject* p_object);
 	cEventBuffer* MakePath(cObject* p_a);
 
-	sCineEntry m_shot; // 0x10
+	sCinematicShot m_shot; // 0x10
 	unsigned int m_firstObject; // 0x6c // UNSURE-NAME
 	unsigned int m_secondObject; // 0x70 // UNSURE-NAME
 	int m_ownsFirstPath;     // 0x74 // UNSURE-NAME

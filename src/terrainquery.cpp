@@ -54,7 +54,7 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, Vector* p_out)
 	float z1 = z0 + m_scale.m_z;
 	// The four corners as ONE local array: elements 0, 2 and 3 live in registers, element 1 in its own slot;
 	// the frame keeps all 16 bytes (rule AGG-FRAME).
-	sTerrainPoint* corners[4];
+	sHMapPoint* corners[4];
 
 	if (tile == 0) {
 		corners[0] = GetHeightmapPoint(p_x, p_z);
@@ -144,14 +144,14 @@ int cTerrain2::GetSupportPoint(const Vector& p_pos, Vector& p_a, Vector& p_b)
 		return 0;
 	}
 
-	sTerrainPoint* points[4];
+	sHMapPoint* points[4];
 	Vector verts[4];
-	sTerrainPoint** pp = points;
+	sHMapPoint** pp = points;
 	Vector* v = verts;
 
 	for (int x = xMin; x <= xMin + 1; x++) {
 		for (int z = zMin; z <= zMin + 1; z++) {
-			sTerrainPoint* point = terrain->GetHeightmapPoint(x, z);
+			sHMapPoint* point = terrain->GetHeightmapPoint(x, z);
 			*pp = point;
 			v->m_x = ((float) x - terrain->m_halfWidth) * terrain->m_scale.m_x;
 			v->m_y = (float) point->m_height * terrain->m_scale.m_y;
@@ -265,7 +265,7 @@ int cTerrain2::BuildCollisionVertices(scTerrain& p_hull, int p_x0, int p_z0, int
 				mip->SetMipEdges(&NullMipQuery);
 			}
 
-			sTerrainPoint* pt = mip->m_data + ((z - tile->m_originY) * mip->m_width - tile->m_originX + x);
+			sHMapPoint* pt = mip->m_data + ((z - tile->m_originY) * mip->m_width - tile->m_originX + x);
 			*flag = pt->m_flags & 1;
 
 			if (*flag == 0) {

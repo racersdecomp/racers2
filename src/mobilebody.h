@@ -4,7 +4,7 @@
 #include "objectlist.h"
 #include "maths.h"
 
-struct sSurface;
+struct sPhysicalSurfaceProps;
 
 // The physical body of moving objects (cGeneralMobile, cCamera ...): a rigid body with mass,
 // momentum, velocity and an inverse inertia tensor. Its own functions are in mobilebody.cpp

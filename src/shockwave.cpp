@@ -257,7 +257,7 @@ void cWeaponShockwave::ShockThemCars()
 // FUNCTION: LEGORACERS2 0x48a7a0
 void cShockwaveRing::Initialise()
 {
-	sMaterialInfo mat;
+	cMaterialProps mat;
 	mat.m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	mat.m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	mat.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
@@ -432,7 +432,7 @@ static inline void ShockScale(Vector& p_v, const float& p_s)
 // FUNCTION: LEGORACERS2 0x48ae20
 void cShockwaveParticles::Initialise(float p_a, float p_b)
 {
-	cTextureRect tex(m_tex, sPoint(0.0f, 1.0f), sPoint(1.0f, 0.0f));
+	cTextureRect tex(m_tex, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 	Shutdown();
 	m_count = 0;
 	Vector v(0.0f, 0.0f, 0.0f);

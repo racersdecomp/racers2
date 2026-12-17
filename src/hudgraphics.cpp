@@ -12,8 +12,8 @@
 #include <stdio.h>
 #include <string.h>
 
-// UNIT-COUNT-PAD: 14 symbols; the file-context tie (G10) of LoadMenuBoxTextures 0x4360d0 (tools/header_pads.tsv).
-extern int g_tempHudPad0, g_tempHudPad1, g_tempHudPad2, g_tempHudPad3, g_tempHudPad4, g_tempHudPad5, g_tempHudPad6, g_tempHudPad7, g_tempHudPad8, g_tempHudPad9, g_tempHudPad10, g_tempHudPad11, g_tempHudPad12, g_tempHudPad13;
+// UNIT-COUNT-PAD: 10 symbols; the file-context tie (G10) of LoadMenuBoxTextures 0x4360d0 (tools/header_pads.tsv).
+extern int g_tempHudPad0, g_tempHudPad1, g_tempHudPad2, g_tempHudPad3, g_tempHudPad4, g_tempHudPad5, g_tempHudPad6, g_tempHudPad7, g_tempHudPad8, g_tempHudPad9;
 
 // Unit 0x4341a0 - 0x4377b0. 0x4341a0/0x4341b0 is maths.h's initialiser pair (not annotated); the
 // thunks at 0x4341c0, 0x4341e0 and 0x434210 and the initialisers behind them build the globals
@@ -30,10 +30,10 @@ char MapName[0x20];
 // alias class above), so the next call's pushes go first - 0x437430's loop and 0x4342a0's weapon icons.
 inline void SetFullTexture(cTextureRect* p_sprite)
 {
-	p_sprite->m_uv[0].m_x = 0.0f;
-	p_sprite->m_uv[0].m_y = 1.0f;
-	p_sprite->m_uv[1].m_x = 1.0f;
-	p_sprite->m_uv[1].m_y = 0.0f;
+	p_sprite->m_uv[0].m_u = 0.0f;
+	p_sprite->m_uv[0].m_v = 1.0f;
+	p_sprite->m_uv[1].m_u = 1.0f;
+	p_sprite->m_uv[1].m_v = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x434240
@@ -195,10 +195,10 @@ void cOverlayTextureManager::LoadHUDTextures(int p_owner)
 // FUNCTION: LEGORACERS2 0x434b00
 void cTextureRect::SetWholeTexture()
 {
-	m_uv[0].m_x = 0.0f;
-	m_uv[0].m_y = 1.0f;
-	m_uv[1].m_x = 1.0f;
-	m_uv[1].m_y = 0.0f;
+	m_uv[0].m_u = 0.0f;
+	m_uv[0].m_v = 1.0f;
+	m_uv[1].m_u = 1.0f;
+	m_uv[1].m_v = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x434b20
@@ -255,19 +255,19 @@ void cOverlayTextureManager::LoadTextBoxTextures()
 // FUNCTION: LEGORACERS2 0x434d90
 void cOverlayTextureManager::SetTextureRect(int p_x0, int p_y0, int p_x1, int p_y1, int p_idx, float p_sx, float p_sy)
 {
-	TextureInfo[p_idx].m_uv[0].m_x = ((float) p_x0 + 0.49f) * p_sx;
-	TextureInfo[p_idx].m_uv[0].m_y = 1.0f - ((float) p_y0 + 0.49f) * p_sy;
-	TextureInfo[p_idx].m_uv[1].m_x = ((float) p_x1 - 0.49f) * p_sx;
-	TextureInfo[p_idx].m_uv[1].m_y = 1.0f - ((float) p_y1 - 0.49f) * p_sy;
+	TextureInfo[p_idx].m_uv[0].m_u = ((float) p_x0 + 0.49f) * p_sx;
+	TextureInfo[p_idx].m_uv[0].m_v = 1.0f - ((float) p_y0 + 0.49f) * p_sy;
+	TextureInfo[p_idx].m_uv[1].m_u = ((float) p_x1 - 0.49f) * p_sx;
+	TextureInfo[p_idx].m_uv[1].m_v = 1.0f - ((float) p_y1 - 0.49f) * p_sy;
 }
 
 // FUNCTION: LEGORACERS2 0x434e00
 void cOverlayTextureManager::SetWholeTexture(int p_idx)
 {
-	TextureInfo[p_idx].m_uv[0].m_x = 0.0f;
-	TextureInfo[p_idx].m_uv[0].m_y = 1.0f;
-	TextureInfo[p_idx].m_uv[1].m_x = 1.0f;
-	TextureInfo[p_idx].m_uv[1].m_y = 0.0f;
+	TextureInfo[p_idx].m_uv[0].m_u = 0.0f;
+	TextureInfo[p_idx].m_uv[0].m_v = 1.0f;
+	TextureInfo[p_idx].m_uv[1].m_u = 1.0f;
+	TextureInfo[p_idx].m_uv[1].m_v = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x434e30
@@ -572,10 +572,10 @@ void cOverlayTextureManager::LoadPlayerFace(unsigned int p_idx)
 	unsigned char x = (quadrant & 1) * 0x80;
 	unsigned char y = ((quadrant >> 1) & 1) * 0x80;
 	TextureInfo[p_idx].m_page = cRenderer::Instance()->LoadTexture(name.m_name, 0, -1, 1, 1);
-	TextureInfo[p_idx].m_uv[0].m_x = ((float) x + 0.49f) * (1.0f / 256.0f);
-	TextureInfo[p_idx].m_uv[0].m_y = 1.0f - ((float) y + 0.49f) * (1.0f / 256.0f);
-	TextureInfo[p_idx].m_uv[1].m_x = ((float) (unsigned char) (x + 0x7f) - 0.49f) * (1.0f / 256.0f);
-	TextureInfo[p_idx].m_uv[1].m_y = 1.0f - ((float) (unsigned char) (y + 0x7f) - 0.49f) * (1.0f / 256.0f);
+	TextureInfo[p_idx].m_uv[0].m_u = ((float) x + 0.49f) * (1.0f / 256.0f);
+	TextureInfo[p_idx].m_uv[0].m_v = 1.0f - ((float) y + 0.49f) * (1.0f / 256.0f);
+	TextureInfo[p_idx].m_uv[1].m_u = ((float) (unsigned char) (x + 0x7f) - 0.49f) * (1.0f / 256.0f);
+	TextureInfo[p_idx].m_uv[1].m_v = 1.0f - ((float) (unsigned char) (y + 0x7f) - 0.49f) * (1.0f / 256.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x435b40
@@ -979,10 +979,10 @@ void cOverlayTextureManager::LoadSecondaryBackGroundTextures()
 			for (int i = 0; i < 4; i++) {
 				name.m_name[len - 5] = (char) i + '1'; // the '1' before ".tga"
 				TextureInfo[idx].m_page = cRenderer::Instance()->LoadTexture(name.m_name, 0, -1, 1, 1);
-				TextureInfo[idx].m_uv[0].m_x = 0.0f;
-				TextureInfo[idx].m_uv[0].m_y = 1.0f;
-				TextureInfo[idx].m_uv[1].m_x = 1.0f;
-				TextureInfo[idx].m_uv[1].m_y = 0.0f;
+				TextureInfo[idx].m_uv[0].m_u = 0.0f;
+				TextureInfo[idx].m_uv[0].m_v = 1.0f;
+				TextureInfo[idx].m_uv[1].m_u = 1.0f;
+				TextureInfo[idx].m_uv[1].m_v = 0.0f;
 				idx++;
 			}
 		}

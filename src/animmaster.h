@@ -73,12 +73,12 @@ public:
 	void ResetAnimations();
 	void BlendActiveAnims(int p_flag);                         // blend the tracks into the owner
 	void ApplyFrameToSkeleton(int p_flag, cAnimPlayer* p_track);    // apply a pose (0: the blended one)
-	void BlendTwoFrames(sAnimPose& p_a, sAnimPose& p_b, float p_t, int p_flag); // m_pose = blend
+	void BlendTwoFrames(sAnimFrame& p_a, sAnimFrame& p_b, float p_t, int p_flag); // m_pose = blend
 	void ProcessAutoAnimation(float p_dt);                         // start the run loop
 
 	int m_unk0x58;            // 0x58
 	sAnimOwner* m_owner;      // 0x5c
-	sAnimPose m_pose;         // 0x60 blended pose
+	sAnimFrame m_pose;         // 0x60 blended pose
 	int m_numBones;           // 0x80
 	int m_mode;               // 0x84 1 or 2; 2 starts "RUN_LOOP" on the first update
 	int m_runState;           // 0x88

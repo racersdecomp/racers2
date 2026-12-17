@@ -244,7 +244,7 @@ void cEffectSkidmarks::Initialise()
 	m_counter = 0;
 	m_used = 0;
 
-	sMaterialParams desc;
+	cShadeProps desc;
 	desc.m_diffuse = cRGBA(0, 0, 0, 0);
 	desc.m_ambient = cRGBA(0, 0, 0, 0);
 	desc.m_specular = cRGBA(0, 0, 0, 0);

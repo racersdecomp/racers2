@@ -126,7 +126,7 @@ void cOverlay::GetOverlayBounds(sPoint& p_min, sPoint& p_max) const
 }
 
 // FUNCTION: LEGORACERS2 0x4b3000
-void cOverlay::SetTexture(const sPoint& p_uv0, const sPoint& p_uv1, int p_texture)
+void cOverlay::SetTexture(const cTextureUV& p_uv0, const cTextureUV& p_uv1, int p_texture)
 {
 	if (p_texture != -1) {
 		m_desc.m_texture.m_page = p_texture;

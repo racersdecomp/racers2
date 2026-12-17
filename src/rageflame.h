@@ -34,7 +34,7 @@ enum eFlameTrailStatus {
 	eFTS_Complete = 2
 };
 
-struct sRageFlameTrail {
+struct sFlameTrail {
 	sRageFlamePoint m_points[c_flameTrailPoints]; // 0x000
 	eFlameTrailStatus m_status;   // 0x200 PS2 Status
 	short m_count;                // 0x204 points in use
@@ -43,8 +43,8 @@ struct sRageFlameTrail {
 	float m_startIntensity;       // 0x20c rises along the trail from here. PS2 StartIntensity
 	float m_endIntensity;         // 0x210 falls along the trail from here. PS2 EndIntensity
 	int m_id;                     // 0x214
-	sRageFlameTrail* m_prev;      // 0x218
-	sRageFlameTrail* m_next;      // 0x21c
+	sFlameTrail* m_prev;      // 0x218
+	sFlameTrail* m_next;      // 0x21c
 
 	// PS2 sFlameTrail statics (Flame Trail.cpp dead-data list, same order as this unit's constants)
 	static const float TextureScalar;    // 0.25: texture U per unit of trail length
@@ -67,12 +67,12 @@ public:
 	void Reset();
 	int IsFlameVertical(Vector p_dir);                           // direction is too steep
 	void DropTrail(Vector& p_pos, Vector& p_dir, cAtomPhysics* p_owner, int p_flag);  // add a point to the owner's trail
-	void StartANewTrail(Vector& p_pos, Vector& p_dir, cAtomPhysics* p_owner, int p_flag, sRageFlameTrail* p_prev); // start a trail
-	void ExtendTrail(Vector& p_pos, Vector& p_dir, int p_flag, sRageFlameTrail* p_trail); // extend a trail
-	void UpdateFlamePoint(Vector& p_dir, sRageFlameTrail* p_trail); // the sideways vector of the last point
+	void StartANewTrail(Vector& p_pos, Vector& p_dir, cAtomPhysics* p_owner, int p_flag, sFlameTrail* p_prev); // start a trail
+	void ExtendTrail(Vector& p_pos, Vector& p_dir, int p_flag, sFlameTrail* p_trail); // extend a trail
+	void UpdateFlamePoint(Vector& p_dir, sFlameTrail* p_trail); // the sideways vector of the last point
 
 	int m_count;                 // 0x0004
-	sRageFlameTrail m_Trails[c_flameTrails]; // 0x0008
+	sFlameTrail m_Trails[c_flameTrails]; // 0x0008
 	int m_textures[8];           // 0x4408
 	cRenderGroup* m_mesh;          // 0x4428
 	int m_material;              // 0x442c

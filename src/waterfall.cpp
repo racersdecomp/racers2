@@ -470,7 +470,7 @@ void cWaterFall::CreateWaterSplashes()
 				pos -= m_points[segment].m_pos;
 				pos *= fraction;
 				pos += m_points[segment].m_pos;
-				node->m_texture = cTextureRect(m_texSmoke, sPoint(0.0f, 0.0f), sPoint(1.0f, 1.0f));
+				node->m_texture = cTextureRect(m_texSmoke, cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f));
 				node->GetPosition() = pos;
 				node->SetColour(0);
 				node->m_userInts[0] = 0;
@@ -510,7 +510,7 @@ void cWaterFall::CreateWaterSplashes()
 				pos -= m_points[segment].m_pos;
 				pos *= fraction;
 				pos += m_points[segment].m_pos;
-				node->m_texture = cTextureRect(m_texSmoke, sPoint(0.0f, 0.0f), sPoint(1.0f, 1.0f));
+				node->m_texture = cTextureRect(m_texSmoke, cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f));
 				node->GetPosition() = pos;
 				node->SetColour(m_color);
 				cRandom* rnd = cRandom::GetRandomWrapper();
@@ -617,7 +617,7 @@ void cWaterFall::CreateWaterDrops()
 					float jz = r * 0.05f;
 					vel.m_z = (jz - 0.025f) + m_points[segment].m_dir.m_z * 0.15f;
 					vel *= scale;
-					node->m_texture = cTextureRect(m_texDrop, sPoint(0.0f, 1.0f), sPoint(1.0f, 0.0f));
+					node->m_texture = cTextureRect(m_texDrop, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 					node->GetPosition() = pos;
 					node->GetVelocity() = vel;
 					node->SetColour(m_color);
@@ -871,7 +871,7 @@ int cSteamPoint::UpdateObject(float p_time)
 					cRandom* random2 = cRandom::GetRandomWrapper();
 					float radius = m_desc.m_emitRadius;
 					float distance = (random2->m_float1.rand() * radius);
-					node->m_texture = cTextureRect(m_texture, sPoint(0.0f, 0.0f), sPoint(1.0f, 1.0f));
+					node->m_texture = cTextureRect(m_texture, cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f));
 					pos.m_x = (sinf(angle) * distance) + pos.m_x;
 					pos.m_z = (cosf(angle) * distance) + pos.m_z;
 					node->GetPosition() = pos;

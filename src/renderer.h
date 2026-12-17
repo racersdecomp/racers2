@@ -124,16 +124,16 @@ enum eMaterialCallbackMode {
 };
 typedef void (*tMaterialCallback)(cMaterial* p_material, int p_mode);
 
-// Four colour bytes (passed by value inside sMaterialParams): cRGBA.
+// Four colour bytes (passed by value inside cShadeProps): cRGBA.
 typedef cRGBA sMaterialColour;
 
-// Compact material description, passed by value (0x1c bytes) to sMaterialInfo::Convert
+// Compact material description, passed by value (0x1c bytes) to cMaterialProps::Convert
 // (call sites 0x4be050, 0x4ec2c0, 0x4f82c0, 0x4a8140).
 // SIZE 0x1c
-struct sMaterialParams {
+struct cShadeProps {
 	// Clears the blend flag (the model loader's record before reading it, 0x4c81e0; cTerrain2's material among its
 	// member initialisers).
-	sMaterialParams() { m_blend = tNotTransparent; }
+	cShadeProps() { m_blend = tNotTransparent; }
 
 	eTransparencyType m_blend;  // 0x00
 	sMaterialColour m_diffuse;  // 0x04
@@ -178,8 +178,8 @@ inline void SetBGRA(sMaterialColourValue& p_dst, const cBGRA& p_c)
 // callers build it on the stack (0x58 bytes); the inline constructor clears the three fields
 // 0x4be050 clears.
 // SIZE 0x58
-struct sMaterialInfo {
-	sMaterialInfo()
+struct cMaterialProps {
+	cMaterialProps()
 	{
 		m_transparencyType = tNotTransparent;
 		m_pCallback = 0;
@@ -187,10 +187,10 @@ struct sMaterialInfo {
 	}
 
 	void SetAnimName(char* p_name);
-	void Convert(sMaterialParams p_params);
-	sMaterialInfo* Init(); // the constructor's stores, out of line. UNSURE-NAME
+	void Convert(cShadeProps p_params);
+	cMaterialProps* Init(); // the constructor's stores, out of line. UNSURE-NAME
 	// Address of the first dword of the D3DMATERIAL8 part that differs from p_other, or 0 (inline; 0x4c05e0).
-	int* FindDifference(const sMaterialInfo* p_other)
+	int* FindDifference(const cMaterialProps* p_other)
 	{
 		int* a = (int*) this;
 		int* b = (int*) p_other;
@@ -218,15 +218,15 @@ struct sMaterialInfo {
 
 // PS2 cMaterial: a material slot of the renderer (0x7d of them at cRenderer::m_pMaterials).
 // SIZE 0x5c
-struct cMaterial : public sMaterialInfo {
+struct cMaterial : public cMaterialProps {
 	cMaterial* AddRef() // UNSURE-NAME
 	{
 		m_referenceCount++;
 		return this;
 	}
 	void CopyToD3DMaterial(void* p_out); // copies the material into a D3DMATERIAL8. UNSURE-NAME
-	void Allocate(const sMaterialInfo* p_desc, unsigned char p_shared); // PS2 name
-	int IsMaterialTheSame(const sMaterialInfo* p_desc); // PS2 name
+	void Allocate(const cMaterialProps* p_desc, unsigned char p_shared); // PS2 name
+	int IsMaterialTheSame(const cMaterialProps* p_desc); // PS2 name
 	int SetUpdateCallback(tMaterialCallback p_callback); // PS2 name
 	int RemoveUpdateCallback(tMaterialCallback p_callback); // PS2 name
 
@@ -457,8 +457,8 @@ public:
 	int GetZOrder(float p_dist);
 	cMaterial* GetMaterial(int p_id);
 	cTextureObject* CreateTGATexture(const char* p_name, eMapType p_type, int p_index, int p_mode, int p_flags, int p_load);
-	int LoadMaterial(const sMaterialParams& p_params, int p_shared); // create a material from sMaterialParams
-	int LoadMaterial(const sMaterialInfo& p_desc, int p_shared);      // create a material; returns its id
+	int LoadMaterial(const cShadeProps& p_params, int p_shared); // create a material from cShadeProps
+	int LoadMaterial(const cMaterialProps& p_desc, int p_shared);      // create a material; returns its id
 	cTextureObject* CreateMultiFrameTexture(const char* p_name, int p_load);     // find or create an .IFL sequence
 	int LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
 	void SetDefaultEnvironmentMap(const struct cModelResources& p_resources, int p_value); // find the six sky box faces

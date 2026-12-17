@@ -10,7 +10,7 @@ class cPhysicsCollInfo;
 
 class cObject;
 class cCollisionObject;
-struct sSurface; // surfacemanager.h
+struct sPhysicalSurfaceProps; // surfacemanager.h
 struct cCollisionInfo;
 
 // Placement part of an object description: PS2 sInitAtomPhysics (Pos, Q, CoF, CoR, SurfaceIndex) with its
@@ -72,7 +72,7 @@ public:
 	virtual int CanBePutToSleep() { return 1; }             // 0x08: 0x403920
 	// PS2 GetSurfacePropsAtPos(sPhysicalSurfaceProps&, const Vector&, float); the base version copies the
 	// surface m_surfaceIndex and ignores the position and radius.
-	virtual void GetSurfacePropsAtPos(sSurface& p_out, const Vector& p_pos, float p_radius); // 0x0c: 0x4a6460 (mobilebody.cpp)
+	virtual void GetSurfacePropsAtPos(sPhysicalSurfaceProps& p_out, const Vector& p_pos, float p_radius); // 0x0c: 0x4a6460 (mobilebody.cpp)
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void CollisionEffectCallBack(cCollisionInfo*) {}                  // 0x10: 0x403930
 	// FUNCTION: LEGORACERS2 0x403940
@@ -155,7 +155,7 @@ public:
 
 		m_pathedMobile = on;
 	}
-	sSurface* GetSurfaceProps();                      // mobilebody.cpp: cSurfaceManagerBase::pSurfaceManager->GetpSurface(m_surfaceIndex)
+	sPhysicalSurfaceProps* GetSurfaceProps();                      // mobilebody.cpp: cSurfaceManagerBase::pSurfaceManager->GetpSurface(m_surfaceIndex)
 	int eGetSurfaceIndex(); // PS2 cAtomPhysics::eGetSurfaceIndex() (unreferenced); declaration only, no PC body; return type not attested (op126)
 	void LinkToParentPhysics(cAtomPhysics* p_other, int p_flag);
 	void TryToSleep();

@@ -57,7 +57,7 @@ struct sSpecialBrickFileList {
 
 // sBrickCreationInfo / sBrickCreationWrapper: brickcreation.h.
 
-// One rotation of a brick in cLegoUniqueBlocks (the 0x28-byte records at sUniqueBrick::m_variants): the
+// One rotation of a brick in cLegoUniqueBlocks (the 0x28-byte records at sUniqueBlockData::m_variants): the
 // model and the model's bounding box and offset (seen through the car builder only).
 // SIZE 0x28
 struct sUniqueBrickRot {
@@ -85,22 +85,22 @@ enum eBrickFit {
 // unknown (op141).
 // SIZE 0x4c
 struct sCarBuilderDesc : public sInitCObject {
-	sCarBuilderDesc(const sInitCObject& p_head, unsigned int p_worlds, const Vector& p_origin, const sBrickCell& p_dims, const sBrickCell& p_cell)
+	sCarBuilderDesc(const sInitCObject& p_head, unsigned int p_worlds, const Vector& p_origin, const sBCDGridVector& p_dims, const sBCDGridVector& p_cell)
 		: sInitCObject(p_head), m_worlds(p_worlds), m_origin(p_origin), m_dims(p_dims), m_cell(p_cell)
 	{
 	}
 
 	unsigned int m_worlds;    // 0x34
 	Vector m_origin;           // 0x38
-	sBrickCell m_dims;        // 0x44 size of the voxel grid
-	sBrickCell m_cell;        // 0x48 size of the origin cell
+	sBCDGridVector m_dims;        // 0x44 size of the voxel grid
+	sBCDGridVector m_cell;        // 0x48 size of the origin cell
 };
 
 // match-only (I2): a grid cell copied with an inline copy constructor (the original's cBrickManager constructor counts these two copies as
 // inline call sites: with them the brick records of m_saved are built through the vector constructor iterator).
-// SIZE 0x04 (sBrickCell is 4: three bytes and a pad, copied as a dword)
-struct sCarBuilderCell : public sBrickCell {
-	sCarBuilderCell(const sBrickCell& p_cell) : sBrickCell(p_cell) {}
+// SIZE 0x04 (sBCDGridVector is 4: three bytes and a pad, copied as a dword)
+struct sCarBuilderCell : public sBCDGridVector {
+	sCarBuilderCell(const sBCDGridVector& p_cell) : sBCDGridVector(p_cell) {}
 };
 
 // The car builder: a cObject that lets the player pick up, move, rotate and drop bricks on a grid
@@ -143,21 +143,21 @@ public:
 	int PlaceCurrentBrick();
 	void RemoveCurrentBrick();
 	void PositionCurrentBrickInBestPos(const Vector& p_pos, int p_flag);
-	void FlagCoveredBricks(int p_brick, int p_rot, const sBrickCell& p_cell, int p_add);
-	int BricksCoincideInXZ(int p_brickA, int p_rotA, const sBrickCell& p_cellA, int p_brickB, int p_rotB, const sBrickCell& p_cellB);
+	void FlagCoveredBricks(int p_brick, int p_rot, const sBCDGridVector& p_cell, int p_add);
+	int BricksCoincideInXZ(int p_brickA, int p_rotA, const sBCDGridVector& p_cellA, int p_brickB, int p_rotB, const sBCDGridVector& p_cellB);
 	// PS2 cBrickManager::sBrickBounds: cell box of a placed brick (member names ours)
 	struct sBrickBounds {
 		int m_minX, m_minY, m_minZ;
 		int m_maxX, m_maxY, m_maxZ;
 	};
-	void GetBrickBounds(int p_brick, int p_rot, const sBrickCell& p_cell, sBrickBounds& p_out);
-	void GetGridPosFromWorldPos(const Vector& p_pos, sBrickCell& p_cell);
-	void GetWorldPosFromGridPos(Vector& p_pos, const sBrickCell& p_cell);
-	void AddBrickToGrid(int p_brick, int p_rot, const sBrickCell& p_cell);
-	void RemoveBrickFromGrid(int p_brick, int p_rot, const sBrickCell& p_cell);
-	int CheckBrickCollision(int p_brick, int p_rot, const sBrickCell& p_cell);
-	int FindBestGridPos(int p_brick, int p_rot, sBrickCell& p_cell, int p_unk);
-	int CheckBrickPins(int p_brick, int p_rot, const sBrickCell& p_cell);
+	void GetBrickBounds(int p_brick, int p_rot, const sBCDGridVector& p_cell, sBrickBounds& p_out);
+	void GetGridPosFromWorldPos(const Vector& p_pos, sBCDGridVector& p_cell);
+	void GetWorldPosFromGridPos(Vector& p_pos, const sBCDGridVector& p_cell);
+	void AddBrickToGrid(int p_brick, int p_rot, const sBCDGridVector& p_cell);
+	void RemoveBrickFromGrid(int p_brick, int p_rot, const sBCDGridVector& p_cell);
+	int CheckBrickCollision(int p_brick, int p_rot, const sBCDGridVector& p_cell);
+	int FindBestGridPos(int p_brick, int p_rot, sBCDGridVector& p_cell, int p_unk);
+	int CheckBrickPins(int p_brick, int p_rot, const sBCDGridVector& p_cell);
 	void StoreOutCarCreationData(int p_save);
 	void CalcCarBounds(sBrickCreationWrapper* p_car);
 	void CreateEscapeList();
@@ -172,7 +172,7 @@ public:
 	int m_numBricks;                           // 0x64 bricks in m_bricks (0x24)
 	int m_numActive;                           // 0x68 bricks placed
 	cLegoBrickObject** m_bricks;               // 0x6c array of 0x24 bricks
-	sBrickCell m_cells[0x24];                  // 0x70 grid position of each brick
+	sBCDGridVector m_cells[0x24];                  // 0x70 grid position of each brick
 	int m_current;                             // 0x100 index of the brick being moved, or -1
 	cLegoBrickObject* m_currentBrick;          // 0x104
 	cGeneralStatic* m_pegs[9][4];              // 0x108 the 36 "peg" bricks of the base plate

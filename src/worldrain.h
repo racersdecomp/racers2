@@ -17,7 +17,7 @@ struct cOverlay;
 class cCamera;
 struct cRenderGroup;
 
-// Material description passed to the renderer's LoadMaterial (7 ints, the first is 2): a view of sMaterialParams (model.h).
+// Material description passed to the renderer's LoadMaterial (7 ints, the first is 2): a view of cShadeProps (model.h).
 // SIZE 0x1c
 struct sRainMaterialDesc {
 	int m_type;     // 0x00

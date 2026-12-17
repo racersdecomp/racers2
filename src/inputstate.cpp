@@ -57,7 +57,7 @@ void cSecondaryControls::Initialise()
 			switch (device) {
 			case tSecControllerJoystick1:
 			case tSecControllerJoystick2: {
-				sControllerBinding binding;
+				cControllerMapper binding;
 				binding.m_deviceType = tJoystick;
 				binding.m_deviceId = device;
 				for (int j = 0; j < 11; j++) {
@@ -78,7 +78,7 @@ void cSecondaryControls::Initialise()
 				break;
 			}
 			case tSecControllerKeyboard: {
-				sControllerBinding binding;
+				cControllerMapper binding;
 				binding.m_deviceType = tKeyboard;
 				binding.m_deviceId = 0;
 				binding.m_sourceControlType = tSourceControlDigitalButton;
@@ -102,7 +102,7 @@ void cSecondaryControls::Initialise()
 				break;
 			}
 			case tSecControllerMouse: {
-				sControllerBinding binding;
+				cControllerMapper binding;
 				binding.m_deviceType = tMouse;
 				binding.m_deviceId = 0;
 				for (int j = 0; j < 14; j++) {

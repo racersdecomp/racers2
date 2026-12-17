@@ -352,13 +352,13 @@ void cMultiFrameTexture::SetAnimationFrame(unsigned int p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x4c04e0
-void sMaterialInfo::SetAnimName(char* p_name)
+void cMaterialProps::SetAnimName(char* p_name)
 {
 	strcpy(m_animName, p_name);
 }
 
 // FUNCTION: LEGORACERS2 0x4c0510
-void cMaterial::Allocate(const sMaterialInfo* p_desc, unsigned char p_shared)
+void cMaterial::Allocate(const cMaterialProps* p_desc, unsigned char p_shared)
 {
 	m_inUse = 1;
 	m_referenceCount = 0;
@@ -375,7 +375,7 @@ void cMaterial::Allocate(const sMaterialInfo* p_desc, unsigned char p_shared)
 }
 
 // FUNCTION: LEGORACERS2 0x4c05e0
-int cMaterial::IsMaterialTheSame(const sMaterialInfo* p_desc)
+int cMaterial::IsMaterialTheSame(const cMaterialProps* p_desc)
 {
 	if (m_inUse == 0 || m_shared == 0) {
 		return 0;
@@ -439,7 +439,7 @@ found:
 // 0x7d slots are in use.
 
 // FUNCTION: LEGORACERS2 0x4c0770
-int cRenderer::LoadMaterial(const sMaterialInfo& p_desc, int p_shared)
+int cRenderer::LoadMaterial(const cMaterialProps& p_desc, int p_shared)
 {
 	int i;
 	int j;
@@ -768,7 +768,7 @@ static inline int IsBlack(const sMaterialColourValue& p_c)
 // specular * 0.75, emissive = ambient * scale (or the scale itself without an ambient colour),
 // power * 192.
 // FUNCTION: LEGORACERS2 0x4c11e0
-void sMaterialInfo::Convert(sMaterialParams p_params)
+void cMaterialProps::Convert(cShadeProps p_params)
 {
 	p_params.m_diffuse.m_r &= 0xf0;
 	p_params.m_diffuse.m_g &= 0xf0;

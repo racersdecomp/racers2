@@ -442,11 +442,11 @@ void cPrimitiveBuffer::AddIndicesFromFile(cFile& p_file, int p_count)
 	m_currentIndices += p_count;
 }
 
-// Create a material from compact parameters (see sMaterialInfo::Convert); returns its id.
+// Create a material from compact parameters (see cMaterialProps::Convert); returns its id.
 // FUNCTION: LEGORACERS2 0x4be050
-int cRenderer::LoadMaterial(const sMaterialParams& p_params, int p_shared)
+int cRenderer::LoadMaterial(const cShadeProps& p_params, int p_shared)
 {
-	sMaterialInfo desc;
+	cMaterialProps desc;
 	desc.Convert(p_params);
 	return LoadMaterial(desc, p_shared);
 }
@@ -532,7 +532,7 @@ int cRenderer::InitialiseGeneric()
 // 0x4be2f0: cTextureObject's inline base constructor (model.h), emitted after its first user above.
 
 // FUNCTION: LEGORACERS2 0x4be320
-sMaterialInfo* sMaterialInfo::Init()
+cMaterialProps* cMaterialProps::Init()
 {
 	m_transparencyType = tNotTransparent;
 	m_pCallback = 0;
@@ -695,7 +695,7 @@ void cRenderer::RemoveTerrainFromShadowList(cObject* p_object)
 // FUNCTION: LEGORACERS2 0x4be650
 void cRenderer::InitialiseProjectedShadows()
 {
-	sMaterialInfo desc;
+	cMaterialProps desc;
 	if (m_numProjectedShadows == 0) {
 		desc.m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		desc.m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);

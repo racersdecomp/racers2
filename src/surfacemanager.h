@@ -4,11 +4,11 @@
 #include "objectlist.h"
 #include "rgba.h"
 
-// One surface description, 0x14 bytes (PS2 sPhysicalSurfaceProps): the surface manager's table entries and what
+// One surface description, 0x14 bytes: the surface manager's table entries and what
 // cAtomPhysics::GetSurfacePropsAtPos fills in. Every contact handler starts from the same defaults: the inline
 // default constructor.
-struct sSurface {
-	sSurface() : m_grip(1.0f), m_unk0x04(0.0f), m_effectScale(0.0f), m_colour(0, 0, 0, 0), m_type(0)
+struct sPhysicalSurfaceProps {
+	sPhysicalSurfaceProps() : m_grip(1.0f), m_unk0x04(0.0f), m_effectScale(0.0f), m_colour(0, 0, 0, 0), m_type(0)
 	{
 		m_flags.m_bit0 = 0;
 		m_flags.m_bit1 = 1;
@@ -40,9 +40,9 @@ struct sSurface {
 };
 
 // The surface table of the object description (PS2 sSurfaceManagerData), copied wholesale by cSurfaceManager's
-// init list, so the sSurface elements run no default constructor.
+// init list, so the sPhysicalSurfaceProps elements run no default constructor.
 struct sSurfaceTable {
-	sSurface m_surfaces[0x40];     // 0x00
+	sPhysicalSurfaceProps m_surfaces[0x40];     // 0x00
 	char m_unk0x500[0x600];    // 0x500
 };
 
@@ -69,7 +69,7 @@ public:
 	}
 
 	virtual ~cSurfaceManagerBase() { cSurfaceManagerBase::pSurfaceManager = 0; }
-	virtual sSurface* GetpSurface(int p_index) = 0; // vtable+0x50
+	virtual sPhysicalSurfaceProps* GetpSurface(int p_index) = 0; // vtable+0x50
 	virtual void CheatMode_RallySurfaces() = 0;               // vtable+0x54
 };
 
@@ -80,7 +80,7 @@ public:
 		: cSurfaceManagerBase(p_type, p_desc), m_table(p_desc->m_table)
 	{
 	}
-	virtual sSurface* GetpSurface(int p_index); // vtable+0x50
+	virtual sPhysicalSurfaceProps* GetpSurface(int p_index); // vtable+0x50
 	virtual void CheatMode_RallySurfaces();     // vtable+0x54: remaps every surface's grip
 	// FUNCTION: LEGORACERS2 0x4e7e80
 	virtual int GetSize() { return 0xb58; }

@@ -199,7 +199,7 @@ int cGoldenBrick::UpdateObject(float p_time)
 				node->m_maxSize = 0.5f;
 				node->m_colourStore = cBGRA(0xffffff00);
 				node->m_transparency = tSaturativeColour;
-				node->m_texture = cTextureRect(m_texture, sPoint(0.0f, 1.0f), sPoint(1.0f, 0.0f));
+				node->m_texture = cTextureRect(m_texture, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 				node->m_userInts[0] = 0x800000;
 				int life = FloatToInt(cAtomPhysics::Physics30FPSRatio * 50.0f);
 				node->m_userInts[1] = node->m_userInts[0] / life;

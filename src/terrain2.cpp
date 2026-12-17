@@ -157,7 +157,7 @@ void cTerrain2::InitialiseObject()
 			m_halfWidth = (float) (m_width >> 1);
 			m_halfHeight = (float) (m_height >> 1);
 			cMemorySystem* mm = cMemorySystem::GetMemorySys();
-			m_points = (sTerrainPoint*) mm->GetMemoryHigh(m_height * m_width * 8, "Terrain Height Data");
+			m_points = (sHMapPoint*) mm->GetMemoryHigh(m_height * m_width * 8, "Terrain Height Data");
 
 			unsigned char* pixels = tga.GetMipMapData(0);
 			int x;
@@ -209,7 +209,7 @@ void cTerrain2::InitialiseObject()
 				for (y = 0; y < m_height; y++) {
 					CalcSurfaceNormal(normal, x, y);
 					normal *= 127.0f;
-					sTerrainPoint* point = GetPoint(x, y);
+					sHMapPoint* point = GetPoint(x, y);
 					point->m_normalX = (char) (int) normal.m_x;
 					point->m_normalY = (char) (int) normal.m_y;
 					point->m_normalZ = (char) (int) normal.m_z;
@@ -294,7 +294,7 @@ void cTerrain2::InitialiseObject()
 	for (x = 0; x < m_width; x++) {
 		int y;
 		for (y = 0; y < m_height; y++) {
-			sTerrainPoint* point = GetHeightmapPoint(x, y);
+			sHMapPoint* point = GetHeightmapPoint(x, y);
 			if (point->m_height < m_minHeight) {
 				m_minHeight = point->m_height;
 			}
@@ -392,7 +392,7 @@ cTerrain2::~cTerrain2()
 // FUNCTION: LEGORACERS2 0x4c9260
 void cTerrain2::CalcSurfaceNormal(Vector& p_out, int p_x, int p_y)
 {
-	sTerrainPoint* point = m_points + (m_width * p_y + p_x);
+	sHMapPoint* point = m_points + (m_width * p_y + p_x);
 	unsigned int centre = point->m_height;
 	unsigned int left;
 	unsigned int up;
@@ -543,7 +543,7 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 		unsigned short minH = 0xffff;
 		for (x = tile->m_originX; x < tile->m_originX + m_tileW; x++) {
 			for (z = tile->m_originY; z < tile->m_originY + m_tileH; z++) {
-				sTerrainPoint* point = &m_points[z * m_width + x];
+				sHMapPoint* point = &m_points[z * m_width + x];
 				unsigned short h = point->m_height;
 				if (h > maxH) {
 					maxH = h;
@@ -573,7 +573,7 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 	int cells = tileH * tileW;
 	tile = m_tiles;
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	sTerrainPoint* data = (sTerrainPoint*) mm->GetMemory(cells * m_tileCount * 8, "Mip0 sHMapPoint Data");
+	sHMapPoint* data = (sHMapPoint*) mm->GetMemory(cells * m_tileCount * 8, "Mip0 sHMapPoint Data");
 	m_mip0Data = data;
 	int total = 0;
 	for (t = 0; t < (unsigned int) m_tileCount; t++, tile++) {
@@ -615,7 +615,7 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 		}
 
 		GetSurfaceProps(&alpha, t, count);
-		sTerrainPoint* dest = &data[t * cells];
+		sHMapPoint* dest = &data[t * cells];
 		tile->m_mip[0].m_data = dest;
 		total += count;
 		tile->m_mip[0].m_width = (short) m_tileW;
@@ -808,7 +808,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	ib->Close(1, 1);
 	cMemorySystem::GetMemorySys()->FreeMemory(indices);
 
-	sMaterialParams params;
+	cShadeProps params;
 	params.m_blend = tNotTransparent;
 	params.m_diffuse = MakeMaterialColour(0, 0, 0, 0);
 	params.m_ambient = MakeMaterialColour(0x70, 0x70, 0x70, 0x70);
@@ -883,7 +883,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 						break;
 					}
 
-					sTerrainPoint* point = tile->m_mip[3].m_data + tile->m_mip[3].m_width * zi + xi;
+					sHMapPoint* point = tile->m_mip[3].m_data + tile->m_mip[3].m_width * zi + xi;
 					int x = tile->m_originX + xi * 8;
 					int z = tile->m_originY + zi * 8;
 					Vector pos;
@@ -960,7 +960,7 @@ void cTerrain2::CreateMipLevels()
 		int mipWidth = (prev->m_width - 1) / 2 + 1;
 		int mipHeight = (prev->m_height - 1) / 2 + 1;
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		sTerrainPoint* data = (sTerrainPoint*) mm->GetMemory(mipHeight * mipWidth * m_tileCount * 8, "MipX sHMapPoint Data");
+		sHMapPoint* data = (sHMapPoint*) mm->GetMemory(mipHeight * mipWidth * m_tileCount * 8, "MipX sHMapPoint Data");
 		sTerrainTile* tile = m_tiles;
 		for (int tileIndex = 0; tileIndex < m_tileCount; tileIndex++, tile++) {
 			sMapGrid* mip = &tile->m_mip[level];
@@ -998,7 +998,7 @@ void cTerrain2::GetGridVertices(cSourceVertexBuffer* p_out, int p_level, int p_x
 	unsigned int level = p_level & ((p_level < 0) - 1);
 	sMapGrid* mip = &tile->m_mip[level];
 	int originX = tile->m_originX - (m_width >> 1);
-	sTerrainPoint* points = mip->m_data;
+	sHMapPoint* points = mip->m_data;
 	int originZ = tile->m_originY - (m_height >> 1);
 	p_width = mip->m_width;
 	p_height = mip->m_height;
@@ -1043,7 +1043,7 @@ void CreateMipVertex(sMapGrid* p_dst, sMapGrid* p_src, int p_x, int p_y)
 {
 	int kernel[9];
 	int weights[9];
-	sTerrainPoint* points[9];
+	sHMapPoint* points[9];
 	int count = 0;
 	int centre;
 
@@ -1082,7 +1082,7 @@ void CreateMipVertex(sMapGrid* p_dst, sMapGrid* p_src, int p_x, int p_y)
 }
 
 // FUNCTION: LEGORACERS2 0x4cace0
-void InterpolateHMapPoints(sTerrainPoint* p_out, sTerrainPoint** p_points, int* p_weights, int p_count, int p_centre)
+void InterpolateHMapPoints(sHMapPoint* p_out, sHMapPoint** p_points, int* p_weights, int p_count, int p_centre)
 {
 	int sumHeight = 0;
 	int total = 0;
@@ -1096,7 +1096,7 @@ void InterpolateHMapPoints(sTerrainPoint* p_out, sTerrainPoint** p_points, int* 
 
 	for (int i = 0; i < p_count; i++) {
 		int weight = p_weights[i];
-		sTerrainPoint* pt = p_points[i];
+		sHMapPoint* pt = p_points[i];
 		total += weight;
 		sumHeight += pt->m_height * weight;
 		sum2 += pt->m_normalX * weight;
@@ -1393,7 +1393,7 @@ void cTerrain2::SetupDynamicMipDists()
 }
 
 // FUNCTION: LEGORACERS2 0x4cb630
-sTerrainPoint* cTerrain2::GetHeightmapPoint(int p_x, int p_y) const
+sHMapPoint* cTerrain2::GetHeightmapPoint(int p_x, int p_y) const
 {
 	sTerrainTile* tile = GetHeightMapGrid(p_x, p_y);
 	sMapGrid* mip = &tile->m_mip[0];
@@ -1412,7 +1412,7 @@ sTerrainTile* cTerrain2::GetHeightMapGrid(int p_x, int p_y) const
 
 // The surface under a sphere, blended from the texture layers of the cells it covers (cAtomPhysics virtual).
 // FUNCTION: LEGORACERS2 0x4cb6d0
-void cTerrain2::GetSurfacePropsAtPos(sSurface& p_out, const Vector& p_pos, float p_radius)
+void cTerrain2::GetSurfacePropsAtPos(sPhysicalSurfaceProps& p_out, const Vector& p_pos, float p_radius)
 {
 	Vector local = p_pos;
 	Vector* origin = cObject::m_pPhysicsObject->GetPos();
@@ -1427,7 +1427,7 @@ void cTerrain2::GetSurfacePropsAtPos(sSurface& p_out, const Vector& p_pos, float
 }
 
 // FUNCTION: LEGORACERS2 0x4cb780
-void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSurface& p_out)
+void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sPhysicalSurfaceProps& p_out)
 {
 	float nx = 0.0f;
 	float ny = 0.0f;
@@ -1444,7 +1444,7 @@ void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int 
 	float best = -1.0f;
 	for (int x = p_xMin; x <= p_xMax; x++) {
 		for (int z = p_zMin; z <= p_zMax; z++) {
-			sTerrainPoint* point = GetHeightmapPoint(x, z);
+			sHMapPoint* point = GetHeightmapPoint(x, z);
 			sTerrainTile* tile = GetHeightMapGrid(x, z);
 			for (int i = 0; i < 4; i++) {
 				int layer = tile->m_layers[i];
@@ -1469,7 +1469,7 @@ void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int 
 
 				float weight = (float) (int) nibble;
 				total = weight + total;
-				sSurface* surface = ((cSurfaceManagerBase*) cSurfaceManagerBase::pSurfaceManager)->GetpSurface(m_surfacePropsCoverage[layer]);
+				sPhysicalSurfaceProps* surface = ((cSurfaceManagerBase*) cSurfaceManagerBase::pSurfaceManager)->GetpSurface(m_surfacePropsCoverage[layer]);
 				nx = weight * surface->m_grip + nx;
 				ny = weight * surface->m_unk0x04 + ny;
 				nz = weight * surface->m_effectScale + nz;
@@ -1499,7 +1499,7 @@ void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int 
 	}
 
 	if (total < 0.0001f) {
-		p_out = sSurface();
+		p_out = sPhysicalSurfaceProps();
 		return;
 	}
 
@@ -1636,7 +1636,7 @@ void cTerrain2::GetTerrainHoles()
 				int y = 0;
 				if (m_height > 0) {
 					do {
-						sTerrainPoint* point = &m_points[m_width * y + x];
+						sHMapPoint* point = &m_points[m_width * y + x];
 						point->m_flags &= 0x7e;
 						y++;
 					} while (y < m_height);
@@ -1667,7 +1667,7 @@ void cTerrain2::GetTerrainHoles()
 				int y = 0;
 				if (gridHeight > 0) {
 					do {
-						sTerrainPoint* point = &m_points[m_width * y + x];
+						sHMapPoint* point = &m_points[m_width * y + x];
 						if (x == 0 || y == 0) {
 							point->m_flags &= 0x7e;
 						}

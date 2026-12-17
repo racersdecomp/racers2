@@ -75,12 +75,6 @@ inline cAIOverlay* FUN_inline_AIOverlay() { return (cAIOverlay*) gTheGameManager
 // 0x56ec44 / 0x56ec48 / 0x56ec4c: the strongest sound being played, its volume and the object
 
 
-// The racer as the ghost recorder sees it: only the fade value.
-struct sAIReplayTarget {
-	char m_unk0x00[0x70];
-	float m_fadeValue; // 0x70 UNSURE-NAME
-};
-
 // One recorded frame: a position and a packed rotation.
 // SIZE 0x10
 struct sAIReplayEntry {
@@ -94,8 +88,8 @@ struct sAIReplayEntry {
 class cRacerGhostCar {
 public:
 	cRacerGhostCar(unsigned int p_flags);              // 0x44a590
-	void ResetGhostCar(sAIReplayTarget* p_object);  // restart
-	void OverlayGhostDataForFrame(sAIReplayTarget* p_object);          // play back one frame
+	void ResetGhostCar(cLegoRacer* p_object);       // restart
+	void OverlayGhostDataForFrame(cLegoRacer* p_object);          // play back one frame
 	void GenerateGhostDataForFrame();                           // record one frame
 	void GhostLapChecker(int p_save);                 // finish recording
 
@@ -118,7 +112,7 @@ struct sAIShieldName {
 	void SetAnimName(const char* p_name) { ((cMaterial*) this)->SetAnimName((char*) p_name); } // 0x4c04e0 (model.h)
 };
 struct sAIShieldDesc {
-	int m_unk[27]; // 0x6c bytes; the name is copied to +0x4c (sMaterialInfo)
+	int m_unk[27]; // 0x6c bytes; the name is copied to +0x4c (cMaterialProps)
 };
 
 // (0x45ba20 is cCinematicDirector::Instance, the singleton accessor)
@@ -276,7 +270,7 @@ public:
 	unsigned int m_racerFlags;              // 0xd8 bits: 1 ignore the controller, 2 set by tornado / disk hits, 4 on magnet track, 0x100 look-back camera; UNSURE-NAME
 	int m_mode;                             // 0xdc eRacerMode (bosses use their own values); UNSURE-NAME
 	int m_modeBeforeCutScene;               // 0xe0 m_mode saved by BeginCutScene; UNSURE-NAME
-	sSurface m_surface;                     // 0xe4 the surface under the racer (PS2 sPhysicalSurfaceProps); UNSURE-NAME
+	sPhysicalSurfaceProps m_surface;                     // 0xe4 the surface under the racer; UNSURE-NAME
 	cMagnaTrack m_magnaTrack;               // 0xf8 magnet track state; UNSURE-NAME
 	float m_gripLoss;                       // 0x110 loss of wheel grip, 0 - 1, fades out (set by the tornado); UNSURE-NAME
 	int m_unk0x114;                    // 0x114

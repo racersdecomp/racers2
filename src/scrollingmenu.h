@@ -75,7 +75,7 @@ public:
 	float m_scale;        // 0x08
 };
 
-// sMenuItem::m_type / cScrollingMenu::sInitScrollingMenuItem::m_type: what the item is drawn as. UNSURE-NAME (from the draw branches)
+// cScrollingMenu::sMenuItemInternal::m_type / cScrollingMenu::sInitScrollingMenuItem::m_type: what the item is drawn as. UNSURE-NAME (from the draw branches)
 enum eScrollingMenuItemType {
 	eScrollingMenuItemType_Sprite = 0,
 	eScrollingMenuItemType_Model = 1,
@@ -90,53 +90,6 @@ enum eScrollingMenuState {
 	eScrollingMenuState_MoveUp = 3,
 	eScrollingMenuState_MoveDown = 4,
 	eScrollingMenuState_FadeText = 5
-};
-
-// One item of a row; linked in each of the five directions. SIZE 0x74
-struct sMenuItem {
-	// The row a move goes to: the given one, or this item's link. UNSURE-NAME
-	int GetTargetRow(int p_row) const
-	{
-		int target;
-
-		if (p_row == -1) {
-			target = m_link;
-		}
-		else {
-			target = p_row;
-		}
-
-		return target;
-	}
-	sMenuItem* m_prev[5]; // 0x00
-	sMenuItem* m_next[5]; // 0x14
-	int m_texture;        // 0x28 icon texture page, -1: none; UNSURE-NAME
-	cModel* m_model;      // 0x2c
-	int m_creation;       // 0x30 sBrickCreationWrapper* of a car item, else 0; UNSURE-NAME
-	int m_type;           // 0x34 eScrollingMenuItemType; UNSURE-NAME
-	int m_textId;         // 0x38 label string, -1: use the row's; UNSURE-NAME
-	int m_id;             // 0x3c
-	int m_link;           // 0x40 row the item leads to, -1: none; UNSURE-NAME
-	unsigned int m_mask;  // 0x44 directions in which the item is reachable
-	int m_chassisIndex;   // 0x48 WheelData entry whose wheels are drawn on the model, -1: none; UNSURE-NAME
-	float m_scale;        // 0x4c
-	int m_rotation;       // 0x50 turn about the vertical axis, in degrees; UNSURE-NAME
-	Vector m_offset;      // 0x54
-	int m_values[5];      // 0x60 per direction: number drawn under the icon; an item with one >= 0 cannot be selected
-};
-
-// One row ("tier") of the menu: the items in each of the five directions. SIZE 0x74
-// UNSURE-NAME (struct and field names; PS2 debug info does not cover the menu)
-struct sScrollingMenuTier {
-	int m_parent;          // 0x00 row to go back to, -1: none
-	int m_count[5];        // 0x04 items in the direction, -1: row unused
-	int m_active[5];       // 0x18 items with their mask bit set
-	int m_dir;             // 0x2c current direction
-	sMenuItem* m_cur[5];   // 0x30 current item
-	sMenuItem* m_head[5];  // 0x44 first item
-	sMenuItem* m_tail[5];  // 0x58 last item
-	int m_textId;          // 0x6c label string for items without their own; UNSURE-NAME
-	int m_loop;            // 0x70 the list wraps around
 };
 
 // The menu's camera comes from the Game Manager's cHudResources (gTheGameManager.m_pSecondaryManager).
@@ -155,7 +108,7 @@ inline void FUN_inline_ShowObject(cObject* p_object)
 
 
 // What cScrollingMenu::GetCurrentSelection reports about the current item. SIZE 0x1c
-struct sMenuSelection {
+struct sScrollingMenuItem {
 	int m_row;        // 0x00
 	int m_link;       // 0x04 UNSURE-NAME
 	int m_id;         // 0x08
@@ -201,6 +154,54 @@ public:
 		int m_values[5];        // 0x30
 	};
 
+	// One item of a row; linked in each of the five directions. SIZE 0x74
+	struct sMenuItemInternal {
+		// The row a move goes to: the given one, or this item's link. UNSURE-NAME
+		int GetTargetRow(int p_row) const
+		{
+			int target;
+
+			if (p_row == -1) {
+				target = m_link;
+			}
+			else {
+				target = p_row;
+			}
+
+			return target;
+		}
+		sMenuItemInternal* m_prev[5]; // 0x00
+		sMenuItemInternal* m_next[5]; // 0x14
+		int m_texture;        // 0x28 icon texture page, -1: none; UNSURE-NAME
+		cModel* m_model;      // 0x2c
+		int m_creation;       // 0x30 sBrickCreationWrapper* of a car item, else 0; UNSURE-NAME
+		int m_type;           // 0x34 eScrollingMenuItemType; UNSURE-NAME
+		int m_textId;         // 0x38 label string, -1: use the row's; UNSURE-NAME
+		int m_id;             // 0x3c
+		int m_link;           // 0x40 row the item leads to, -1: none; UNSURE-NAME
+		unsigned int m_mask;  // 0x44 directions in which the item is reachable
+		int m_chassisIndex;   // 0x48 WheelData entry whose wheels are drawn on the model, -1: none; UNSURE-NAME
+		float m_scale;        // 0x4c
+		int m_rotation;       // 0x50 turn about the vertical axis, in degrees; UNSURE-NAME
+		Vector m_offset;      // 0x54
+		int m_values[5];      // 0x60 per direction: number drawn under the icon; an item with one >= 0 cannot be selected
+	};
+
+	// One row ("tier") of the menu: the items in each of the five directions. SIZE 0x74
+	// UNSURE-NAME (struct and field names; PS2 debug info does not cover the menu). Nested like
+	// sMenuItemInternal, whose pointers it holds: UNSURE (PS2 names no function taking it)
+	struct sScrollingMenuTier {
+		int m_parent;          // 0x00 row to go back to, -1: none
+		int m_count[5];        // 0x04 items in the direction, -1: row unused
+		int m_active[5];       // 0x18 items with their mask bit set
+		int m_dir;             // 0x2c current direction
+		sMenuItemInternal* m_cur[5];   // 0x30 current item
+		sMenuItemInternal* m_head[5];  // 0x44 first item
+		sMenuItemInternal* m_tail[5];  // 0x58 last item
+		int m_textId;          // 0x6c label string for items without their own; UNSURE-NAME
+		int m_loop;            // 0x70 the list wraps around
+	};
+
 	static const float ENLARGED_ICON_SIZE;
 	static const float ICON_Y_POSITION;
 	static const float LEFT_RIGHT_TIME;
@@ -225,7 +226,7 @@ public:
 	void AddTier(sInitScrollingMenuTier& p_desc);            // set up a row
 	void AddItem(sInitScrollingMenuItem& p_desc, int p_mask); // add an item
 	void SetFont(cFont* p_font);
-	void FindModelParams(cModel* p_model, sMenuItem* p_item); // scale and offset from the model's bounds
+	void FindModelParams(cModel* p_model, sMenuItemInternal* p_item); // scale and offset from the model's bounds
 	void FindCarDisplayOffset(sMenuBox* p_box, Vector& p_out);
 	void CalculateRotationQuat(Quaternion& p_out, int p_degrees);
 	void EndBuild();
@@ -242,7 +243,7 @@ public:
 	void MoveUp();
 	void MoveDown(int p_a);
 	void MakeSureCurrentItemIsEnabled();
-	int GetCurrentSelection(sMenuSelection& p_out);
+	int GetCurrentSelection(sScrollingMenuItem& p_out);
 	void SetDefaultSelection(int p_row, int p_id, int p_dir);
 	void SetCurrList(int p_row, int p_dir);
 	void SetItemEnabled(int p_row, int p_id, int p_set, int p_dir);
@@ -278,13 +279,13 @@ public:
 			}
 		}
 	}
-	sMenuItem* GetNewItem();
-	void NewLinkedListEntry(int p_row, sMenuItem* p_item, int p_mask);
-	sMenuItem* FindTierItemWithId(int p_row, int p_id, int p_dir);
+	sMenuItemInternal* GetNewItem();
+	void NewLinkedListEntry(int p_row, sMenuItemInternal* p_item, int p_mask);
+	sMenuItemInternal* FindTierItemWithId(int p_row, int p_id, int p_dir);
 	void InitIconOverlays();
 	void InitIconObjects();
 	void InitIconCarDisplays();
-	void SetTierIconPositions(int p_row, sMenuItem* p_item, float p_x, float p_y);
+	void SetTierIconPositions(int p_row, sMenuItemInternal* p_item, float p_x, float p_y);
 	void DoMoveLeft();
 	void DoMoveRight();
 	void DoMoveUp();
@@ -295,7 +296,7 @@ public:
 	void ShutDownArrows();
 
 	sScrollingMenuTier m_tiers[0x40]; // 0x0000
-	sMenuItem* m_items;               // 0x1d00 block of m_capacity items
+	sMenuItemInternal* m_items;               // 0x1d00 block of m_capacity items
 	int m_numItems;                   // 0x1d04
 	int m_capacity;                   // 0x1d08
 	cOverlay* m_sprites[0x20];  // 0x1d0c
@@ -314,14 +315,14 @@ public:
 	cModel* m_iconModel;              // 0x1ebc icon objects' own model, restored before shutdown; UNSURE-NAME
 	cCamera* m_camera;                // 0x1ec0
 	int m_upCamera;                  // 0x1ec4
-	sMenuItem* m_current;             // 0x1ec8
+	sMenuItemInternal* m_current;             // 0x1ec8
 	int m_row;                        // 0x1ecc
 	int m_state;                      // 0x1ed0
 	int m_pending;                    // 0x1ed4
 	float m_time;                     // 0x1ed8
 	float m_invTime;                  // 0x1edc
 	float m_speed;                    // 0x1ee0
-	sMenuItem* m_previous;            // 0x1ee4
+	sMenuItemInternal* m_previous;            // 0x1ee4
 	int m_previousRow;                // 0x1ee8
 	cScrollingTextString* m_labels[2];           // 0x1eec
 	unsigned int m_flip;              // 0x1ef4 index into m_labels is m_flip == 0

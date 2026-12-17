@@ -74,8 +74,8 @@ void cTriggerManager::InitialiseObject()
 		desc.m_transparency = tAdditiveAlpha;
 		desc.m_rect[0] = sPoint(0.0f, 0.0f);
 		desc.m_rect[1] = sPoint(1.0f, 0.1f);
-		desc.m_texture.m_uv[0] = sPoint(0.0f, 1.0f);
-		desc.m_texture.m_uv[1] = sPoint(1.0f, 0.0f);
+		desc.m_texture.m_uv[0] = cTextureUV(0.0f, 1.0f);
+		desc.m_texture.m_uv[1] = cTextureUV(1.0f, 0.0f);
 		desc.m_texture.m_page = -1;
 
 		for (i = 0; i < 3; i++) {

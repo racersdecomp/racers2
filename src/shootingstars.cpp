@@ -35,7 +35,7 @@ cShootingStars::cShootingStars(sInitShootingStars* p_desc) : cObject(tGeneral, p
 // FUNCTION: LEGORACERS2 0x479100
 void cShootingStars::InitialiseObject()
 {
-	sMaterialInfo material;
+	cMaterialProps material;
 	int i;
 
 	cObject::InitialiseObject();

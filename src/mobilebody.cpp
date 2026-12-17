@@ -178,14 +178,14 @@ void cAtomPhysics::SetRot(const Quaternion& p_rot)
 }
 
 // FUNCTION: LEGORACERS2 0x4a6440
-sSurface* cAtomPhysics::GetSurfaceProps()
+sPhysicalSurfaceProps* cAtomPhysics::GetSurfaceProps()
 {
 	cSurfaceManagerBase* manager = cSurfaceManagerBase::pSurfaceManager;
 	return manager->GetpSurface(m_surfaceIndex);
 }
 
 // FUNCTION: LEGORACERS2 0x4a6460
-void cAtomPhysics::GetSurfacePropsAtPos(sSurface& p_out, const Vector& p_pos, float p_radius)
+void cAtomPhysics::GetSurfacePropsAtPos(sPhysicalSurfaceProps& p_out, const Vector& p_pos, float p_radius)
 {
 	p_out = *GetSurfaceProps();
 }

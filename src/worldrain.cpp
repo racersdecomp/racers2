@@ -101,7 +101,7 @@ void cWorldRain::Initialise()
 	m_drops = (Vector*) mm->GetMemory(m_numDrops * 0xc, "Rain drops");
 	SetupRainDrops();
 
-	sMaterialParams materialDesc;
+	cShadeProps materialDesc;
 	materialDesc.m_diffuse = cRGBA(0, 0, 0, 0);
 	materialDesc.m_ambient = cRGBA(0, 0, 0, 0);
 	materialDesc.m_specular = cRGBA(0, 0, 0, 0);
@@ -213,7 +213,7 @@ void cWorldRain::Initialise()
 	desc.m_color = 0xffffffff;
 	desc.m_mode = 0;
 	desc.m_viewport = tOverlayCameraWorldView;
-	desc.m_texture = cTextureRect(m_texDrop1, sPoint(0.0f, 1.0f), sPoint(1.0f, 0.0f));
+	desc.m_texture = cTextureRect(m_texDrop1, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 	desc.m_angle = 0.0f;
 	for (i = 0; i < 32; i++) {
 		desc.m_rect[0] = desc.m_rect[1] = sPoint(0.0f, 0.0f);
