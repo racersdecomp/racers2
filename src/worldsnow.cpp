@@ -150,7 +150,7 @@ int cWorldSnow::Update()
 	Vector oldVel = m_vel;
 
 	if (cOcclusionDeterminer::pOcclusionDeter != 0) {
-		m_outside = ((int*) cOcclusionDeterminer::pOcclusionDeter)[3] != 1;
+		m_outside = cOcclusionDeterminer::pOcclusionDeter->m_hidden != 1;
 	}
 
 	int fade = 0;
@@ -349,9 +349,7 @@ void cWorldSnow::RenderDirectly(void* p_a)
 		}
 
 		if (m_intensity > 0.0f) {
-			Quaternion identity;
-			(Vector&) identity = Vector(0.0f, 0.0f, 0.0f);
-			identity.m_w = 1.0f;
+			Quaternion identity(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 			gpRenderer->SetWorldMatrix(&identity, &Vector(0.0f, 0.0f, 0.0f));
 
 			cParticle** flake = m_flakes;
@@ -420,7 +418,7 @@ void cWorldSnow::SetupParticles()
 	cBGRA color = FlakeColour((unsigned char) FloatToInt(m_intensity * 255.0f));
 
 	if (cOcclusionDeterminer::pOcclusionDeter != 0) {
-		m_outside = ((int*) cOcclusionDeterminer::pOcclusionDeter)[3] != 1;
+		m_outside = cOcclusionDeterminer::pOcclusionDeter->m_hidden != 1;
 	}
 	if (m_outside == 1) {
 		m_outside = gTheGameManager.m_pReverbAreaManager->IsOutsideAllAreas(m_owner);
