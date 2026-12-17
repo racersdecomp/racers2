@@ -2,7 +2,6 @@
 #define UNK4337B0_H
 
 #include "menulist.h" // AbsBits
-#include "vizshapes.h" // cVizBatch::FUN_00502a10
 
 struct cOverlay;
 class cPauseMode;
@@ -32,7 +31,7 @@ public:
 	float GetCurrentTimeInSeconds() { return ((cPauseMode*) this)->GetCurrentTimeInSeconds(); }
 	void SetOverlayPositions();     // position the sprites
 	void SetBrickPositionAndSize(int p_bar, float p_level);
-	// 0x502a10 (store a value; folded with cVizBatch::FUN_00502a10, vizshapes.h, which is annotated).
+	// 0x502a10 (store a value; the link folds it with cVizBatch::FUN_00502a10, vizshapes.cpp).
 	void SetLoadingProgress(float p_a); // PS2 name
 
 	int m_active;            // 0x00
@@ -45,15 +44,5 @@ public:
 	float m_rate[5];         // 0x3c
 	cOverlay* m_sprites[18]; // 0x50
 };
-
-// The "set value" is folded with cVizBatch::FUN_00502a10 (annotated there): every caller goes
-// through this inline so that none binds to an empty generated stub of cLoadingScreensManager::SetLoadingProgress.
-typedef void (cLoadingScreensManager::*tUnk0x4338c0SetFloat)(float);
-inline void cLoadingScreensManager::SetLoadingProgress(float p_a)
-{
-	void (cVizBatch::*set)(void*) = &cVizBatch::FUN_00502a10;
-	(this->*(*(tUnk0x4338c0SetFloat*) &set))(p_a);
-}
-
 
 #endif // UNK4337B0_H

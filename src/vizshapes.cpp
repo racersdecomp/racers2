@@ -415,7 +415,7 @@ cVizBatch::cVizBatch()
 	FUN_005028d0(0, 0, 0);
 }
 
-// FUNCTION: LEGORACERS2 0x502a10
+// FUNCTION: LEGORACERS2 0x502a10 FOLDED
 void cVizBatch::FUN_00502a10(void* p_buffer)
 {
 	m_buffer = p_buffer;

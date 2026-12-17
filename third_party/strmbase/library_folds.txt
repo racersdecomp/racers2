@@ -194,6 +194,7 @@
 0x4f5da0 ??_EcPS2PlatformSpecificAccelerator@@UAEPAXI@Z FOLDED   # 4 members
 0x4f71c0 ??_EcWaterSheet@@UAEPAXI@Z FOLDED   # 2 members
 0x5000e0 ??_EcModelAndSpotLight@@UAEPAXI@Z FOLDED   # 2 members
+0x502a10 ?FUN_00502a10@cVizBatch@@QAEXPAX@Z FOLDED   # 2 members
 0x5078b0 ?GetHeadPositionI@CBaseList@@QBEPAU__POSITION@@XZ FOLDED   # 2 members
 0x507ca0 ?Remove@scXSpanList@@QAEHPAUscNodePtr@@@Z FOLDED   # 2 members
 # END foldpins
