@@ -175,7 +175,6 @@ gameflow.cpp	debt	\(sUniqueBricksInit\*\) bricks\.m_listName	DEBT: the sUniqueBr
 random.cpp	inherent	bits	float composed from random mantissa bits OR-ed with the exponent of m_scale (int<->float bit puns in random.h): the generator algorithm itself	son196
 mobilebody.cpp	raw	return \((Vector|Matrix|Quaternion)\*\) &m_	FALSE: only removes const in a const getter (same type as the member; same form in atomphysics.h)	son196
 minifig.cpp	raw	\*\(float\*\) p_value	INHERENT: untyped void* message payload (cObject::ProcessMessage)	son195
-minifig.cpp	debt	sMiniFigColour\(const sMiniFigColour& p_other\)	DEBT: the copy ctor of the sMiniFigColour twin of cBGRA (see legobrick.cpp debt row); owner: structure slot	son223
 slizerdisk.cpp	raw	\*\(unsigned int\*\) bytes	INHERENT: four alpha bytes packed into one vertex colour dword (colour pun; V1)	son198
 slizerdisk.cpp	raw	&node->m_ySize = \*\(int\*\) &size	INHERENT: float copied as an integer word, as the original (V1/V3; match-only, no source lever found, UNVERIFIED)	son198
 minifigfactory.cpp	raw	\((Vector|Quaternion)&\) fig->m_unk0x	FALSE: derived-to-base reference upcast (sMiniFigVec3 / sMiniFigQuat), not a view (V4)	son198
@@ -218,7 +217,6 @@ legocar.cpp	inherent	\*\(float\*\) p_value	ProcessMessage gets a void* payload; 
 terrain2.cpp	debt	\*\(\(Vector\*\) &tile->m_corner	DEBT: sTerrainPos is a ctor-free twin of Vector (owner: structure slot). Constraint: a Vector element emits the nested ctor iterator (0x4cc300 100->93.40, 0x4c95b0 99.49->88.99), so the fix needs untyped storage or a POD base, not a plain Vector	son223
 terrain2.cpp	inherent	\*\(int\*\) &mip	INHERENT: pointer<->file-offset relocation for the TerrData.tdf serialization (levelData[] holds the addresses as int); the int view is the operation, no member type replaces it (V1+V3, 6 hits)	sav23
 terrain2.cpp	inherent	\(\(int\*\) m_textureOrder\)\[j\]	INHERENT: the same file-offset relocation applied to the texture-order pointer array (written to the file as offsets) (V2, 3 hits)	sav23
-legobrick.cpp	debt	\*\(const cBGRA\*\) p_colour\.m_bytes	DEBT: sMiniFigColour is a match-only twin of cBGRA (its user copy ctor builds by-value args in place; cBGRA must have none, bgra.h); MakeDustParticle takes const cBGRA&. Owner: structure slot	son223
 fxclients.cpp	inherent	return \*\(unsigned int\*\) &c	FxZeroColor packs the 4-byte cRGBA zero colour into a dword for the callers' dword colour compares; cRGBA has no packed accessor (colour pun)	sav22
 fxclients.cpp	inherent	\*\(int\*\) &m_unk0xa9[8c]	float bit copy into the float members: the original uses integer movs; direct float assignment measured 0x471f40 100 -> 97.04 (x87 fld/fstp), so the pun is the real shape	sav22
 spline.cpp	inherent	\*\(const sVec2\*\) &t	INHERENT (scratch-storage pun, both types real: Vector, sVec2): one stack Vector is reused for position / normal / UV; a typed cTextureUV temporary adds a slot (0x4d1fc0 100 -> 49.59). No source lever found (UNVERIFIED); untried: Vector deriving from sVec2	son223

@@ -53,6 +53,10 @@ public:
 		m_alpha = p_rgba[3];
 	}
 
+	// From a cRGBA, out of line (0x4403d0, legobrick.cpp; the collision spark colour of 0x4403f0). Its callers build
+	// the by-value cBGRA argument in place in the argument slot (reserve a dword, mov ecx, esp, call).
+	cBGRA(const cRGBA& p_colour);
+
 	// From a cRGBA (sea / waterfall / steam point description colour).
 	void FUN_inline_SetRGBA(const cRGBA& p_rgba)
 	{

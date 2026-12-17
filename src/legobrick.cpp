@@ -732,20 +732,20 @@ void cLegoCarBrick::CollisionEffectCallBack(cCollisionInfo* p_contact)
 	}
 	sSurface params;
 	other->GetSurfacePropsAtPos(params, point, 1.0f);
-	gpLegoCollisionEffects->FUN_004403f0(&point, contact->m_unk0x30.GetLength(), sMiniFigColour(params.m_colour), params.m_unk0x08);
+	gpLegoCollisionEffects->FUN_004403f0(&point, contact->m_unk0x30.GetLength(), cBGRA(params.m_colour), params.m_unk0x08);
 }
 
 // FUNCTION: LEGORACERS2 0x4403d0
-sMiniFigColour::sMiniFigColour(const cRGBA& p_colour)
+cBGRA::cBGRA(const cRGBA& p_colour)
 {
-	m_bytes[2] = p_colour.m_r;
-	m_bytes[1] = p_colour.m_g;
-	m_bytes[0] = p_colour.m_b;
-	m_bytes[3] = p_colour.m_a;
+	m_red = p_colour.m_r;
+	m_green = p_colour.m_g;
+	m_blue = p_colour.m_b;
+	m_alpha = p_colour.m_a;
 }
 
 // FUNCTION: LEGORACERS2 0x4403f0
-void cLegoCollisionEffects::FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigColour p_colour, float p_scale)
+void cLegoCollisionEffects::FUN_004403f0(const Vector* p_pos, float p_strength, cBGRA p_colour, float p_scale)
 {
 	if (p_strength >= 10.0f) {
 		if (p_strength > 30.0f) {
@@ -768,15 +768,12 @@ void cLegoCollisionEffects::FUN_004403f0(const Vector* p_pos, float p_strength, 
 		else if (alpha > 0xff) {
 			alpha = 0xff;
 		}
-		p_colour.m_bytes[2] = (p_colour.m_bytes[2] * alpha) >> 8;
-		p_colour.m_bytes[1] = (p_colour.m_bytes[1] * alpha) >> 8;
-		p_colour.m_bytes[0] = (p_colour.m_bytes[0] * alpha) >> 8;
-		p_colour.m_bytes[3] = (p_colour.m_bytes[3] * alpha) >> 8;
+		p_colour.FUN_inline_Scale(alpha);
 		Vector at = *p_pos;
 		at.m_x += (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
 		at.m_z += (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
 		at.m_y = p_strength * 0.5f + at.m_y;
-		gTheGameManager.m_pEffectsManager->m_pDustPuffs->MakeDustParticle(at, *(const cBGRA*) p_colour.m_bytes, p_strength, 0.0f);
+		gTheGameManager.m_pEffectsManager->m_pDustPuffs->MakeDustParticle(at, p_colour, p_strength, 0.0f);
 	}
 }
 
