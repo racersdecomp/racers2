@@ -6,6 +6,7 @@
 #include "maths.h"
 #include "soundmanager.h"
 #include "unk679e34.h"
+#include "aicontroller.h"
 
 // Static initialisers of this unit: 0x43ddd0/0x43dde0 (2 pi, from maths.h), 0x43ddf0/0x43de00
 // ("noname"), 0x43de10/0x43de20, 0x43de40/0x43de50, 0x43de70/0x43de80, 0x43dea0/0x43deb0 (the
@@ -66,7 +67,7 @@ void cLegoBergRacer::InitialiseObject()
 	}
 	m_body->m_physicsGroup = m_unk0x60;
 	cObjectControl* flags = &m_body->GetControl();
-	flags->SetAIData(6);
+	flags->SetAIData(tAIDataWalker);
 	cCollisionSystem::EnableCollisions(m_body->GetCollisionObject());
 	{
 		String24 name(g_unk0x542298);
