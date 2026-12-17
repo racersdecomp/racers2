@@ -124,7 +124,7 @@ void cWeaponSlizer::InitialiseObject()
 	GetControl().SetRenderSleep(1);
 	GetControl().SetUpdateSleep(1);
 	GetControl().SetPhysicsSleep(1);
-	GetControl().SetAIData(4);
+	GetControl().SetAIData(tAIDataWeapon);
 	sSlizerVertex* vert = m_polys;
 	int handle = cWeaponSlizer::m_PolygonTextureIndex;
 	int i;

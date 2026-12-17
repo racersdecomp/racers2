@@ -30,7 +30,7 @@ struct sLightDesc {
 	sColour m_unk0x70;        // 0x70
 	Vector m_unk0x80;        // 0x80
 	Vector m_unk0x8c;        // 0x8c
-	char m_model[4];        // 0x98
+	sFileName m_model;       // 0x98
 };
 
 // Second base class of every light object (at 0x58, 0x3c bytes); the constructor is inline. Name and layout: PS2 DWARF cLight.
@@ -166,22 +166,13 @@ public:
 	Vector m_unk0xbc;    // 0xbc
 };
 
-// Quaternion with an inline (vector, w) constructor (maths.h's Quaternion has none).
-struct sLightQuat : public Quaternion {
-	sLightQuat(const Vector& p_vector, float p_w)
-	{
-		*(Vector*) this = p_vector;
-		m_w = p_w;
-	}
-};
-
 // VTABLE: LEGORACERS2 0x5373c8 cModelAndSpotLight
 class cModelAndSpotLight : public cSpotLight {
 public:
 	cModelAndSpotLight(sObjectDesc* p_desc)
 		: cSpotLight(p_desc), m_rotation(Vector(0.0f, 0.0f, 0.0f), 1.0f)
 	{
-		CreateRenderObject(*(sFileName*) ((sLightDesc*) p_desc)->m_model, &m_position, &m_rotation, 0);
+		CreateRenderObject(((sLightDesc*) p_desc)->m_model, &m_position, &m_rotation, 0);
 	}
 	virtual ~cModelAndSpotLight() { DeleteRenderObject(); }
 
@@ -219,7 +210,7 @@ public:
 		m_pRenderObject->ShutDown();
 	}
 
-	sLightQuat m_rotation; // 0xc8
+	Quaternion m_rotation; // 0xc8
 	Vector m_up;       // 0xd8
 };
 

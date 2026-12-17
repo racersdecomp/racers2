@@ -198,41 +198,25 @@ cTextureUV* cD3DVertexBuffer::GetTextureCoord(int p_index, int p_set)
 // FUNCTION: LEGORACERS2 0x4ab710
 void cD3DVertexBuffer::SetVector(const Vector& p_pos)
 {
-	const int* src = (const int*) &p_pos;
-	int* dst = (int*) (m_cursor + m_positionOffset);
-	dst[0] = src[0];
-	dst[1] = src[1];
-	dst[2] = src[2];
+	*(Vector*) (m_cursor + m_positionOffset) = p_pos;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab730
 void cD3DVertexBuffer::SetVector(int p_index, const Vector& p_pos)
 {
-	const int* src = (const int*) &p_pos;
-	int* dst = (int*) (m_data + m_stride * p_index + m_positionOffset);
-	dst[0] = src[0];
-	dst[1] = src[1];
-	dst[2] = src[2];
+	*(Vector*) (m_data + m_stride * p_index + m_positionOffset) = p_pos;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab760
 void cD3DVertexBuffer::SetNormal(const Vector& p_normal)
 {
-	const int* src = (const int*) &p_normal;
-	int* dst = (int*) (m_cursor + m_normalOffset);
-	dst[0] = src[0];
-	dst[1] = src[1];
-	dst[2] = src[2];
+	*(Vector*) (m_cursor + m_normalOffset) = p_normal;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab780
 void cD3DVertexBuffer::SetNormal(int p_index, const Vector& p_normal)
 {
-	const int* src = (const int*) &p_normal;
-	int* dst = (int*) (m_data + m_stride * p_index + m_normalOffset);
-	dst[0] = src[0];
-	dst[1] = src[1];
-	dst[2] = src[2];
+	*(Vector*) (m_data + m_stride * p_index + m_normalOffset) = p_normal;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab7b0
@@ -1229,7 +1213,7 @@ void cDisplay::ResetStates()
 		m_renderStates[i] = 0x12345678;
 	}
 	for (i = 0; i < 0x100; i++) {
-		((DWORD*) m_stageStates)[i] = 0x12345678;
+		m_stageStates[0][i] = 0x12345678;
 	}
 	for (i = 0; i < 8; i++) {
 		m_stageTextures[i] = (IDirect3DBaseTexture8*) 0x12345678;

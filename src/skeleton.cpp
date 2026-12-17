@@ -269,9 +269,7 @@ void cSkeleton::HeadOverride(int p_enable)
 {
 	if (m_unk0x198 >= 0) {
 		if (p_enable) {
-			Quaternion identity;
-			(Vector&) identity = Vector(0.0f, 0.0f, 0.0f);
-			identity.m_w = 1.0f;
+			Quaternion identity(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 			m_unk0x1bc = identity;
 			m_unk0x1b4 = 1;
 			m_unk0x1cc = 1.0f;
@@ -308,9 +306,7 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 	matrix = inv;
 	target *= matrix;
 
-	Quaternion result;
-	*(Vector*) &result = Vector(0, 0, 0);
-	result.m_w = 1.0f;
+	Quaternion result(Vector(0, 0, 0), 1.0f);
 
 	Quaternion parentInv = parent->m_worldRot;
 	parentInv.m_x = -parentInv.m_x;

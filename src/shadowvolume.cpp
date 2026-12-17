@@ -386,15 +386,6 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 // GLOBAL: LEGORACERS2 0x67a698
 float Facing[1000];
 
-// Scales each colour byte by p_alpha / 256 (blue, green, red, alpha order of the original).
-inline void ScaleColour(unsigned char* p_colour, unsigned int p_alpha)
-{
-	p_colour[2] = (unsigned char) ((p_colour[2] * p_alpha) >> 8);
-	p_colour[1] = (unsigned char) ((p_colour[1] * p_alpha) >> 8);
-	p_colour[0] = (unsigned char) ((p_colour[0] * p_alpha) >> 8);
-	p_colour[3] = (unsigned char) ((p_colour[3] * p_alpha) >> 8);
-}
-
 // Draws the shadow volume of an instance: for every edge on the silhouette (one face towards the
 // light, the other away) a quad from the edge to the edge pushed 50 units along the light.
 // FUNCTION: LEGORACERS2 0x4c6980
@@ -584,10 +575,10 @@ void cModel::ReadShadowInfo(cFile& p_file, unsigned int p_tag, int p_size)
 // FUNCTION: LEGORACERS2 0x4c6fe0
 void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 {
-	unsigned int colour = 0xa0a0a0a0;
+	cBGRA colour = 0xa0a0a0a0;
 	Vector ox;
 	Vector flat;
-	unsigned int colour2;
+	cBGRA colour2;
 	Vector fwd;
 	Vector q;
 	Vector r;
@@ -623,7 +614,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 				alpha = 0xff;
 			}
 
-			ScaleColour((unsigned char*) &colour, alpha);
+			colour.FUN_inline_Scale(alpha);
 			fwd.m_x = matrix.Get(2);
 			fwd.m_y = 0;
 			fwd.m_z = matrix.Get(8);
@@ -677,7 +668,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 					m_pShadowRenderGroup->m_numFaces = 0;
 					if (vb->Open(0, 0, 0, 0) == 1) {
 						if (ib->Open(0, 0, 1) == 1) {
-							GetTerrainGeometry((cTerrain2*) object, (float*) &q, (const float*) corners, 4, *m_pShadowRenderGroup, 0);
+							GetTerrainGeometry((cTerrain2*) object, &q, corners, 4, *m_pShadowRenderGroup, 0);
 							int n = (unsigned short) m_pShadowRenderGroup->m_numVertices;
 							q *= objectMatrix;
 							// X87-FIRST-REF (xfr1): q and ox are first plainly referenced here (the corner loop
@@ -707,7 +698,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 									alpha2 = 0xff;
 								}
 
-								ScaleColour((unsigned char*) &colour2, alpha2);
+								colour2.FUN_inline_Scale(alpha2);
 								vb->SetVertex(0);
 								do {
 									r = *vb->GetVector();
@@ -718,7 +709,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 									uv.m_u = (((r.m_x * side.m_x + r.m_z * side.m_z) + r.m_y * side.m_y) * up.m_x) + 0.5f;
 									uv.m_v = (((r.m_y * fwd.m_y + r.m_x * fwd.m_x) + r.m_z * fwd.m_z) * up.m_z) + 0.5f;
 									vb->SetTextureCoord(0, uv);
-									vb->SetColour(*(cBGRA*) &colour2);
+									vb->SetColour(colour2);
 									vb->SetNextVertex();
 									n--;
 								} while (n != 0);

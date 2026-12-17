@@ -46,12 +46,26 @@ struct sAIEventData {
 
 // cObjectControl AIData (the object class the AI sees): 3 is set on a racer's car (unk447190.cpp),
 // 5 by checkpoint.cpp; 0 is the default, avoided as an obstacle; 1 (bricks, wheels, the HUD arrow) is
-// left out of the AI's perception. UNSURE-NAME
+// left out of the AI's perception; 2 weapon pickups (weaponpickup.cpp); 4 weapons in flight (corkscrew,
+// slizer disk, tornado); 6 figures and walkers (minifig, mech, berg). UNSURE-NAME
 enum eAIData {
 	tAIDataObstacle = 0,
 	tAIDataIgnored = 1,
+	tAIDataPickup = 2,
 	tAIDataRacerCar = 3,
-	tAIDataCheckpoint = 5
+	tAIDataWeapon = 4,
+	tAIDataCheckpoint = 5,
+	tAIDataWalker = 6
+};
+
+// cAIObject::FindQuadrant's result: where a direction lies about a reference, in 90 degree sectors (names after
+// the function's rotated left / right vectors). UNSURE-NAME
+enum eAIQuadrant {
+	tAIQuadrantAhead = 0,
+	tAIQuadrantLeft = 1,
+	tAIQuadrantBehind = 2,
+	tAIQuadrantRight = 3,
+	tAIQuadrantNone = 4
 };
 
 // cAIController / cMechAIObject::m_state (the values 5 and 6 are only read, so they stay numbers). UNSURE-NAME

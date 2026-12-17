@@ -104,8 +104,8 @@ public:
 	void ModeRunning(float p_time);
 	void SetupFootsteps();
 	void ShutdownFootsteps();
-	void* GetLastGroundContact();
-	void* GetSurfaceNormal();
+	Vector* GetLastGroundContact();
+	Vector* GetSurfaceNormal();
 	// cLegoRacer's other slots (not decompiled for this class; empty here).
 	void SetPosition(const Vector& p_pos, int p_flag); // 0x446640 (the original shares cLegoMechRacer's function)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED

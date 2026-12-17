@@ -60,9 +60,9 @@ public:
 	virtual int GetTextureCoordsOffset() = 0; // offset of the texture coordinates
 	virtual void SetVertex() = 0;
 	virtual void SetNextVertex() = 0;
-	virtual float* GetVector(int p_index) = 0; // position of a vertex
+	virtual Vector* GetVector(int p_index) = 0; // position of a vertex
 	virtual void VTable0x58() = 0;
-	virtual float* GetNormal(int p_index) = 0; // normal of a vertex
+	virtual Vector* GetNormal(int p_index) = 0; // normal of a vertex
 };
 
 // SIZE 0x4dc

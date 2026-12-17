@@ -568,7 +568,7 @@ int cAIController::DoCheckpointInteraction()
 	fwd.m_z = FUN_inline_MGet(matrix, 2, 2);
 	Vector diff = *m_target->GetPos();
 	diff -= *m_car->GetPos();
-	if (FindQuadrant(fwd, diff, Vector(0.0f, 1.0f, 0.0f)) == 0) {
+	if (FindQuadrant(fwd, diff, Vector(0.0f, 1.0f, 0.0f)) == tAIQuadrantAhead) {
 		Matrix* targetMatrix = m_target->GetMatrix();
 		Vector tf;
 		tf.m_x = FUN_inline_MGet(targetMatrix, 0, 2);
@@ -584,7 +584,7 @@ int cAIController::DoCheckpointInteraction()
 		negDiff.m_x = -diff.m_x;
 		negDiff.m_y = -diff.m_y;
 		negDiff.m_z = -diff.m_z;
-		if (FindQuadrant(tf, negDiff, Vector(0.0f, 1.0f, 0.0f)) == 0) {
+		if (FindQuadrant(tf, negDiff, Vector(0.0f, 1.0f, 0.0f)) == tAIQuadrantAhead) {
 			Vector tp = *m_target->GetPos();
 			float radius = m_target->m_owner->m_radius;
 			float d = ApproxCollisionPredict(tp, radius);

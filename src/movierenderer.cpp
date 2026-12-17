@@ -321,18 +321,13 @@ HRESULT cMovieRenderer::SetMediaType(const CMediaType* p_type)
 	surface->GetDesc(&m_desc);
 	surface->Release();
 
-	unsigned char specular[4];
-	specular[0] = 0;
-	specular[1] = 0;
-	specular[2] = 0;
-	specular[3] = 0;
-	unsigned int specularColour = *(unsigned int*) specular;
+	cBGRA specular(0, 0, 0, 0);
 
 	for (int v = 0; v < 4; v++) {
 		m_vertices[v].m_z = 0.5f;
 		m_vertices[v].m_rhw = 2.0f;
 		m_vertices[v].m_diffuse = 0xffffffff;
-		m_vertices[v].m_specular = specularColour;
+		m_vertices[v].m_specular = specular;
 	}
 
 	m_ready = 1;
@@ -548,16 +543,16 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 	return 0;
 }
 
-// Polls the filter graph's event queue: true unless the event is EC_COMPLETE (the code is stored in
-// the parameter's own slot, see idioms: spilled locals in parameter slots).
+// Polls the filter graph's event queue: true unless the event is EC_COMPLETE (the compiler keeps the
+// code in the parameter's slot).
 // FUNCTION: LEGORACERS2 0x49a1e0
 int cMovieRenderer::FUN_0049a1e0(IMediaEvent* p_events)
 {
 	LONG_PTR param2;
 	LONG_PTR param1;
 
-	p_events->GetEvent((long*) &p_events, &param1, &param2, 0);
-	long code = (long) p_events;
+	long code;
+	p_events->GetEvent(&code, &param1, &param2, 0);
 	return 1 != code;
 }
 
