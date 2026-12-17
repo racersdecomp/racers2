@@ -17,12 +17,13 @@ struct cTimerText {
 	char m_text[9]; // 0x00
 };
 
-// Description of a lap timer: the usual header and the sizes of its two lists.
+// Description of a lap timer: the sInitCObject head and the sizes of its two lists. UNSURE-NAME: PS2 names no
+// cLapTimer ctor or desc type; sInit<Class> deriving sInitCObject is the PS2 pattern (sInitAmbientLight DWARF). Was
+// sLapTimerDesc with the head as member m_header (op168).
 // SIZE 0x3c
-struct sLapTimerDesc {
-	sLapTimerDesc(const sInitCObject& p_header) : m_header(p_header) {}
+struct sInitLapTimer : public sInitCObject {
+	sInitLapTimer(const sInitCObject& p_head) : sInitCObject(p_head) {}
 
-	sInitCObject m_header; // 0x00
 	int m_maxLaps;              // 0x34
 	int m_maxBest;              // 0x38
 };
@@ -45,7 +46,7 @@ struct sLapTime {
 // VTABLE: LEGORACERS2 0x5363d8
 class cLapTimer : public cObject {
 public:
-	cLapTimer(sLapTimerDesc* p_desc);
+	cLapTimer(sInitLapTimer* p_desc);
 	~cLapTimer();
 
 	void InitialiseObject();        // vtable+0x10: reset
