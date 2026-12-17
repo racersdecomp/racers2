@@ -195,9 +195,9 @@ void cUnk0x4f2110::FUN_004f24e0()
 }
 
 // FUNCTION: LEGORACERS2 0x4f2560
-void cUnk0x4f2110::FUN_004f2560(int p_a)
+void cUnk0x4f2110::FUN_004f2560(float p_volume)
 {
-	m_buffer->SetVolume((long) ((((float&) p_a * 4.0f) - 4.0f) * 1000.0f));
+	m_buffer->SetVolume((long) (((p_volume * 4.0f) - 4.0f) * 1000.0f));
 }
 
 // FUNCTION: LEGORACERS2 0x4f2590

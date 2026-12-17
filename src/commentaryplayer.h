@@ -23,7 +23,7 @@ public:
 	void FUN_004f2270();                 // top up the DirectSound buffer
 	void FUN_004f2450(int p_a, int p_b); // play a sample
 	void FUN_004f24e0();                 // stop
-	void FUN_004f2560(int p_a);          // set volume (p_a is a float's bits)
+	void FUN_004f2560(float p_volume);   // set volume (PS2 StreamingSFXVol(float) forwards it)
 	int FUN_004f2590();                  // busy
 	void FUN_004f2740();                 // read the Vorbis headers
 	void FUN_004f2990();                 // release the Vorbis state
