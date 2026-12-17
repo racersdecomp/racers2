@@ -108,7 +108,7 @@ void cBrickManager::InitialiseObject()
 	sInitGeneralStatic desc(sInitCObject(cObjectControl(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 		sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0));
 	for (int wheel = 0; wheel < 9; wheel++) {
-		*(sFileName*) desc.m_model = gLegoWheelModelFileNames[wheel];
+		AsFileName(desc.m_model) = gLegoWheelModelFileNames[wheel];
 		for (int corner = 0; corner < 4; corner++) {
 			cGeneralStatic* object = new cGeneralStatic(9, &desc);
 			m_pegs[wheel][corner] = object;

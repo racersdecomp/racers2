@@ -1,0 +1,2 @@
+0x446790	100	G10 header count (name.h +1 AsFileName inline, op166 debt c): 100 -> 100* (effective); mech.cpp unchanged; hudgraphics UNIT-COUNT-PAD re-solved 57 -> 53 (0x4360d0 stays 100)	UNSURE: tie, not a source change in the unit; G10-watch row
+0x4c5bb0	99.56	G10 header count (name.h +1 AsFileName inline, op166 debt c): 99.56* -> 99.30* (still effective); shadowvolume.cpp unchanged	UNSURE: tie, not a source change in the unit; G10-watch row
