@@ -541,10 +541,9 @@ inline void cDisplay::SetDrawFlags(sRenderEffects effects)
 	}
 }
 
-// The vertex buffer's stream record (an inline accessor: 0x4dd900 expands it, 0x4dd460 calls the
-// out-of-line copy emitted right after it, from inside SetGeometry).
+// The vertex buffer's stream source: Direct3D buffer, base vertex index, stride and FVF.
 // FUNCTION: LEGORACERS2 0x4dd8d0
-inline void cD3DVertexBuffer::FUN_004dd8d0(sSurfaceInfo* p_out)
+inline void cD3DVertexBuffer::GetStreamInfo(sSurfaceInfo* p_out)
 {
 	p_out->m_vertexBuffer = (int) m_entry->m_buffer;
 	p_out->m_baseVertexIndex = m_entryFirst;
@@ -557,7 +556,7 @@ inline void cD3DVertexBuffer::FUN_004dd8d0(sSurfaceInfo* p_out)
 inline void cDisplay::SetGeometry(cD3DVertexBuffer* p_source, cPrimitiveBuffer* p_indices)
 {
 	sSurfaceInfo info;
-	p_source->FUN_004dd8d0(&info);
+	p_source->GetStreamInfo(&info);
 	if (m_streamSource != info.m_vertexBuffer) {
 		m_streamSource = info.m_vertexBuffer;
 		m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) info.m_vertexBuffer, info.m_stride);
