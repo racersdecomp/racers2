@@ -36,7 +36,7 @@ struct sUniqueBrickVariant {
 
 // One brick of the list.
 // SIZE 0x13c
-struct sUniqueBrick {
+struct sUniqueBlockData {
 	int m_inUse;                         // 0x00 UNSURE-NAME: cleared by AddName, set when its model is loaded (IsBlockActive)
 	sFileName m_name;                    // 0x04
 	int m_id;                            // 0x84 UNSURE-NAME: own index (passed to FindSeatPosition)
@@ -133,9 +133,9 @@ public:
 	int GetWorldMask(int p_id);
 
 	int SetUniqueBlockMask(const sFileName& p_name, int* p_mask, int p_slot); // marks the bricks listed in a file (PS2 signature; return type ours)
-	void RotateUniqueModel(sUniqueBrick* p_brick, int p_rot);  // turn the copy of the model, rotate its box
-	void GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot);  // snap the box to the grid, work out the offset
-	void CentreUniqueModel(sUniqueBrick* p_brick);             // bounding box of rotation 0
+	void RotateUniqueModel(sUniqueBlockData* p_brick, int p_rot);  // turn the copy of the model, rotate its box
+	void GridAlignUniqueModel(sUniqueBlockData* p_brick, int p_rot);  // snap the box to the grid, work out the offset
+	void CentreUniqueModel(sUniqueBlockData* p_brick);             // bounding box of rotation 0
 	int UniquePinTypeTextureExists(cRenderGroup* p_mesh);                 // vertex count of a pin / hole mesh, else 0
 	int GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, Vector& p_out);   // a mesh's stud position
 	int UniqueSeatPosTextureExists(cRenderGroup* p_mesh);                 // vertex count of the SEAT_POS mesh, else 0
@@ -157,7 +157,7 @@ public:
 	int m_turnBricks;                    // 0x1f0 UNSURE-NAME: InitialiseUniqueModelBlocks makes the turned copies
 	int m_useCollision;                  // 0x1f4 load the car builder collision data
 	int m_count;                         // 0x1f8
-	sUniqueBrick m_bricks[0x200];        // 0x1fc
+	sUniqueBlockData m_bricks[0x200];        // 0x1fc
 	float m_progressStart;               // 0x279fc UNSURE-NAME: loading bar fraction at the start (0.34)
 	float m_progressEnd;                 // 0x27a00 UNSURE-NAME: loading bar fraction at the end (0.7)
 	cBrickCollisionData* m_collision;   // 0x27a04

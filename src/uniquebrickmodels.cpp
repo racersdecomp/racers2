@@ -72,7 +72,7 @@ void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 			progress->SetLoadingProgress((float) (i + 1) * step * range + m_progressStart);
 			progress->Update(0);
 		}
-		sUniqueBrick* brick = &m_bricks[i];
+		sUniqueBlockData* brick = &m_bricks[i];
 
 		if (BlockMask[i] == 0) {
 			brick->m_inUse = 0;
@@ -123,7 +123,7 @@ void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 void cLegoUniqueBlocks::ShutDownUniqueModelBlocks()
 {
 	for (int i = m_count - 1; i >= 0; i--) {
-		sUniqueBrick* brick = &m_bricks[i];
+		sUniqueBlockData* brick = &m_bricks[i];
 		for (int variant = 3; variant >= 0; variant--) {
 			cModel* model = brick->m_variants[variant].m_model;
 			if (model) {
@@ -197,7 +197,7 @@ cModel* cLegoUniqueBlocks::GetUniqueModel(int p_brick, int p_rot)
 // Turns the copy of the model by p_rot quarter turns about the vertical axis (positions, normals and
 // the texture coordinates of the pin / hole meshes) and rotates the bounding box.
 // FUNCTION: LEGORACERS2 0x404ff0
-void cLegoUniqueBlocks::RotateUniqueModel(sUniqueBrick* p_brick, int p_rot)
+void cLegoUniqueBlocks::RotateUniqueModel(sUniqueBlockData* p_brick, int p_rot)
 {
 	cModel* model = p_brick->m_variants[p_rot].m_model;
 	int meshCount = model->m_groups->m_numMeshes;
@@ -320,7 +320,7 @@ void cLegoUniqueBlocks::RotateUniqueModel(sUniqueBrick* p_brick, int p_rot)
 // Snaps the rotation's box to the grid (m_gridWidth across, m_gridHeight high) around the stud / pin
 // position and works out the offset of the model's origin from the grid.
 // FUNCTION: LEGORACERS2 0x405330
-void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
+void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBlockData* p_brick, int p_rot)
 {
 	float invGrid = 1.0f / m_gridWidth;
 	Vector shift;
@@ -450,7 +450,7 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 
 // The bounding box of rotation 0 over every vertex of every mesh.
 // FUNCTION: LEGORACERS2 0x405820
-void cLegoUniqueBlocks::CentreUniqueModel(sUniqueBrick* p_brick)
+void cLegoUniqueBlocks::CentreUniqueModel(sUniqueBlockData* p_brick)
 {
 	Vector min;
 	Vector max;
@@ -622,7 +622,7 @@ int cLegoUniqueBlocks::GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, Vecto
 int cLegoUniqueBlocks::FindSeatPosition(int p_brick, int p_rot, Vector& p_out, int p_flag)
 {
 	p_out = Vector(0.0f, 0.0f, 0.0f);
-	sUniqueBrick* brick = &m_bricks[p_brick];
+	sUniqueBlockData* brick = &m_bricks[p_brick];
 	if (brick->m_category != 0) {
 		return 0;
 	}
