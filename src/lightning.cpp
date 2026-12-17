@@ -22,6 +22,10 @@ static const float c_twoPi = c_pi * 2.0f;
 #include "cullingplanes.h"
 #include <math.h>
 
+// UNIT-COUNT-PAD: 3 static members; the $S counter (rule D35) for UpdateBezier 0x4fcba0: moves the unit's guards
+// $S47 -> $S50 (tools/header_pads.tsv, s10system).
+struct sLightningCountPad { static int s_pad0, s_pad1, s_pad2; };
+
 
 // One compilation unit (0x4fc750 - 0x4fdd10): cLightning. It opens with the maths.h initialiser
 // (0x4fc750 jmp -> 0x4fc760, copy of DOUBLE_PI at 0x6f9a50, c_twoPi above). 0x4fce50 is the
