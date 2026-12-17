@@ -75,12 +75,6 @@ inline cAIOverlay* FUN_inline_AIOverlay() { return (cAIOverlay*) gTheGameManager
 // 0x56ec44 / 0x56ec48 / 0x56ec4c: the strongest sound being played, its volume and the object
 
 
-// The racer as the ghost recorder sees it: only the fade value.
-struct sAIReplayTarget {
-	char m_unk0x00[0x70];
-	float m_fadeValue; // 0x70 UNSURE-NAME
-};
-
 // One recorded frame: a position and a packed rotation.
 // SIZE 0x10
 struct sAIReplayEntry {
@@ -94,8 +88,8 @@ struct sAIReplayEntry {
 class cRacerGhostCar {
 public:
 	cRacerGhostCar(unsigned int p_flags);              // 0x44a590
-	void ResetGhostCar(sAIReplayTarget* p_object);  // restart
-	void OverlayGhostDataForFrame(sAIReplayTarget* p_object);          // play back one frame
+	void ResetGhostCar(cLegoRacer* p_object);       // restart
+	void OverlayGhostDataForFrame(cLegoRacer* p_object);          // play back one frame
 	void GenerateGhostDataForFrame();                           // record one frame
 	void GhostLapChecker(int p_save);                 // finish recording
 

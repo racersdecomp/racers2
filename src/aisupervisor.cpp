@@ -292,7 +292,7 @@ void cLegoRacer::InitialiseObject()
 	cLegoRacer::m_CDOrigVolBeforeMute = 0.0f;
 	cLegoRacer::m_CDMuteLastRacer = 0;
 	if (m_ghostCar != 0) {
-		m_ghostCar->ResetGhostCar((sAIReplayTarget*) this);
+		m_ghostCar->ResetGhostCar(this);
 	}
 	if (m_racerControl != tRacerControlHuman) {
 		m_forceFeedback.m_device = 0;
@@ -371,7 +371,7 @@ int cLegoRacer::UpdateObject(float p_time)
 		if (replay != 0) {
 			if (replay->m_ghostMode == tGhostModePlayback) {
 				if (replay->m_playing == 1) {
-					replay->OverlayGhostDataForFrame((sAIReplayTarget*) this);
+					replay->OverlayGhostDataForFrame(this);
 					SetPosition(m_ghostCar->m_pos, 1);
 					SetOrientation(m_ghostCar->m_rot, 1);
 				}
@@ -916,7 +916,7 @@ cRacerGhostCar::cRacerGhostCar(unsigned int p_flags)
 }
 
 // FUNCTION: LEGORACERS2 0x44a5c0
-void cRacerGhostCar::ResetGhostCar(sAIReplayTarget* p_object)
+void cRacerGhostCar::ResetGhostCar(cLegoRacer* p_object)
 {
 	m_playing = 0;
 	m_frame = 0;
@@ -928,7 +928,7 @@ void cRacerGhostCar::ResetGhostCar(sAIReplayTarget* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x44a5f0
-void cRacerGhostCar::OverlayGhostDataForFrame(sAIReplayTarget* p_object)
+void cRacerGhostCar::OverlayGhostDataForFrame(cLegoRacer* p_object)
 {
 	unsigned int count = m_entryIndex;
 	if (count == m_numRecorded) {
