@@ -90,7 +90,7 @@ int cMDTimer::GetCPURating()
 // FUNCTION: LEGORACERS2 0x4b2b70
 void cMDTimer::ResetTimers()
 {
-	m_last = FUN_004b2c00();
+	m_last = ReadTimeStampCounter();
 	m_start = m_last;
 }
 
@@ -129,7 +129,7 @@ __int64 cMDTimer::StopTiming()
 }
 
 // FUNCTION: LEGORACERS2 0x4b2c00
-__int64 cMDTimer::FUN_004b2c00()
+__int64 cMDTimer::ReadTimeStampCounter()
 {
 	__int64 ticks;
 	__asm {
@@ -156,7 +156,7 @@ unsigned long cMDTimer::GetTimeInMilliSeconds() // one `jmp [timeGetTime]` in bo
 // FUNCTION: LEGORACERS2 0x4b2c40
 void cMDTimer::GetTimeInMicroSeconds(unsigned int* p_sec, unsigned int* p_usec)
 {
-	__int64 ticks = FUN_004b2c00() - m_start;
+	__int64 ticks = ReadTimeStampCounter() - m_start;
 	__int64 sec = ticks / m_ticksPerSec;
 	__int64 usec = (ticks - sec * m_ticksPerSec) * 1000000 / m_ticksPerSec;
 	*p_sec = (unsigned int) sec;
@@ -166,7 +166,7 @@ void cMDTimer::GetTimeInMicroSeconds(unsigned int* p_sec, unsigned int* p_usec)
 // FUNCTION: LEGORACERS2 0x4b2cc0
 __int64 cMDTimer::GetRelativeTimeInMicroSeconds()
 {
-	__int64 now = FUN_004b2c00();
+	__int64 now = ReadTimeStampCounter();
 	__int64 usec = (now - m_last) * 1000000 / m_ticksPerSec;
 	m_last = now;
 	return usec;

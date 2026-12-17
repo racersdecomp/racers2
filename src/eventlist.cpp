@@ -97,7 +97,7 @@ void cEventList::Build()
 }
 
 // FUNCTION: LEGORACERS2 0x47cee0
-int cEventList::FUN_0047cee0()
+int cEventList::GetSecondaryKeyword()
 {
 	cAsciiParser::GetNextString(cEventList::m_pCurrent, cEventList::m_pEnd, cEventList::m_Keyword, 0, 1, 1);
 	return strcmp(cEventList::m_Keyword, "$end") != 0;
@@ -188,7 +188,7 @@ void cEventList::KeywordActor()
 {
 	int actor = GetInt();
 
-	while (FUN_0047cee0()) {
+	while (GetSecondaryKeyword()) {
 		switch (ValueForKey(tEventTableKeyword)) {
 		case tEventKeywordAnimation: {
 			sInitAnimationEvent desc;
@@ -264,7 +264,7 @@ void cEventList::KeywordCinematic()
 	desc.m_time = cEventList::m_TimeStamp;
 	desc.m_list = this;
 
-	while (FUN_0047cee0()) {
+	while (GetSecondaryKeyword()) {
 		switch (ValueForKey(tEventTableKeyword)) {
 		case tEventKeywordShot: {
 			desc.m_kind = GetValue(tEventTableShot);
@@ -322,7 +322,7 @@ void cEventList::KeywordCinematic()
 // FUNCTION: LEGORACERS2 0x47d650
 void cEventList::KeywordGlobal()
 {
-	while (FUN_0047cee0()) {
+	while (GetSecondaryKeyword()) {
 		switch (ValueForKey(tEventTableKeyword)) {
 		case tEventKeywordName:
 			cAsciiParser::GetNextString(cEventList::m_pCurrent, cEventList::m_pEnd, cEventList::m_Keyword, 1, 1, 1);
@@ -404,7 +404,7 @@ void cEventList::KeywordSetSound()
 	cAsciiParser::GetNextString(cEventList::m_pCurrent, cEventList::m_pEnd, cEventList::m_Keyword, 0, 1, 1);
 	entry->m_name = String24(cEventList::m_Keyword);
 
-	while (FUN_0047cee0()) {
+	while (GetSecondaryKeyword()) {
 		switch (ValueForKey(tEventTableKeyword)) {
 		case tEventKeywordSample:
 			cAsciiParser::GetNextString(cEventList::m_pCurrent, cEventList::m_pEnd, cEventList::m_Keyword, 1, 1, 1);
@@ -548,7 +548,7 @@ void cEventList::KeywordMobile()
 {
 	cObject* obj = GetObject(1);
 
-	while (FUN_0047cee0()) {
+	while (GetSecondaryKeyword()) {
 		cScriptedEvent* ev;
 
 		switch (ValueForKey(tEventTableKeyword)) {

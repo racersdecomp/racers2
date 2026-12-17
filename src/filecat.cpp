@@ -170,7 +170,7 @@ void sFileName::GetSmallerName(String24& p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4a2460
-void sFileName::FUN_004a2460()
+void sFileName::ConvertToUpperCase()
 {
 	for (int i = 0; i < 0x80; i++) {
 		if (m_name[i] >= 'a' && m_name[i] <= 'z') {
@@ -243,7 +243,7 @@ void cFileCat::Initialise(int p_force)
 			m_numEntries = size / 0x88;
 
 			for (i = 0; i < m_numEntries; i++) {
-				m_entries[i].FUN_004a2460();
+				m_entries[i].ConvertToUpperCase();
 			}
 
 			sFileEntry* entry = m_entries;
@@ -274,7 +274,7 @@ void cFileCat::Initialise(int p_force)
 		m_numEntries = size / 0x88;
 
 		for (i = 0; i < m_numEntries; i++) {
-			m_entries[i].FUN_004a2460();
+			m_entries[i].ConvertToUpperCase();
 		}
 
 		m_dataFile.OpenFile(m_dataName, tFileRead, 0);
@@ -373,7 +373,7 @@ int cFileCat::OpenReleaseFile(const char* p_name, int& p_found, cFile* p_file)
 		start--;
 	}
 
-	name.FUN_004a2460();
+	name.ConvertToUpperCase();
 
 	sFileEntry* entry = 0;
 	for (int i = 0; i < m_numEntries; i++) {
@@ -438,13 +438,13 @@ int cFileCat::GetFileSize(cFile* p_file)
 int cFileCat::FileExists(const char* p_name)
 {
 	if (m_mode < tFileSysModeCompressed || m_flags & 1) {
-		return cFile::FUN_004a4b80(p_name);
+		return cFile::FindFileExists(p_name);
 	}
 
 	Initialise(0);
 
 	sFileName name(p_name);
-	name.FUN_004a2460();
+	name.ConvertToUpperCase();
 
 	for (int i = 0; i < m_numEntries; i++) {
 		if (name == m_entries[i]) {
@@ -473,7 +473,7 @@ int cFileCat::SeekCurrent(cFile* p_file, int p_delta)
 }
 
 // FUNCTION: LEGORACERS2 0x4a2d80
-void cFileCat::FUN_004a2d80(unsigned int p_mask, int p_set)
+void cFileCat::SetFlags(unsigned int p_mask, int p_set)
 {
 	if (p_set) {
 		m_flags |= p_mask;

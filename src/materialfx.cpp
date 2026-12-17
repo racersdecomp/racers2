@@ -603,12 +603,12 @@ void cGameManager::RegisterMaterialAnimators()
 // FUNCTION: LEGORACERS2 0x45f6c0
 void cGameManager::UnregisterMaterialAnimators()
 {
-	gpRenderer->FUN_004c1150((tMaterialCallback) PortalMaterialAnimator);
-	gpRenderer->FUN_004c1150((tMaterialCallback) TankTrackMaterialAnimator);
-	gpRenderer->FUN_004c1150((tMaterialCallback) ShaftsMaterialAnimator);
-	gpRenderer->FUN_004c1150((tMaterialCallback) MechShieldMaterialAnimator);
-	gpRenderer->FUN_004c1150((tMaterialCallback) ShieldMaterialAnimator);
-	gpRenderer->FUN_004c1150((tMaterialCallback) CrystalMaterialAnimator2);
-	gpRenderer->FUN_004c1150((tMaterialCallback) FUN_0045e2b0);
-	gpRenderer->FUN_004c1150((tMaterialCallback) CrystalMaterialAnimator);
+	gpRenderer->UnregisterMaterialAnimator((tMaterialCallback) PortalMaterialAnimator);
+	gpRenderer->UnregisterMaterialAnimator((tMaterialCallback) TankTrackMaterialAnimator);
+	gpRenderer->UnregisterMaterialAnimator((tMaterialCallback) ShaftsMaterialAnimator);
+	gpRenderer->UnregisterMaterialAnimator((tMaterialCallback) MechShieldMaterialAnimator);
+	gpRenderer->UnregisterMaterialAnimator((tMaterialCallback) ShieldMaterialAnimator);
+	gpRenderer->UnregisterMaterialAnimator((tMaterialCallback) CrystalMaterialAnimator2);
+	gpRenderer->UnregisterMaterialAnimator((tMaterialCallback) FUN_0045e2b0);
+	gpRenderer->UnregisterMaterialAnimator((tMaterialCallback) CrystalMaterialAnimator);
 }

@@ -35,7 +35,7 @@ struct sLaserRing {
 
 void PerpendicularVector(Vector& p_out, const Vector& p_axis);
 
-// The animation curve object made by FUN_0047ad80 (unit 0x47ad60): cWave / sWaveDesc (wave.h).
+// The animation curve object made by CreateWave (unit 0x47ad60): cWave / sWaveDesc (wave.h).
 typedef sWaveDesc sLaserCurve;
 typedef cWave cLaserCurveObj;
 

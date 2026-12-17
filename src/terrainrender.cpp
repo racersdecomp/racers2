@@ -94,7 +94,7 @@ float g_tileOffsetX;
 float g_tileOffsetZ;
 
 // FUNCTION: LEGORACERS2 0x4ea550
-void FUN_004ea550(cTerrain2* p_terrain)
+void MarkCoarserNeighbours(cTerrain2* p_terrain)
 {
 	int x = 0;
 	int rows = p_terrain->m_tilesY;
@@ -338,7 +338,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 		} while (i < p_terrain->m_tileCount);
 
 		if (0 < visible) {
-			FUN_004ea550(p_terrain);
+			MarkCoarserNeighbours(p_terrain);
 
 			int halfWidth = p_terrain->m_width >> 1;
 			int halfHeight = p_terrain->m_height >> 1;

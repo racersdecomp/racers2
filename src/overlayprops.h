@@ -21,7 +21,7 @@ struct cTextureRect {
 		m_uv[1] = p_uv1;
 	}
 
-	void FUN_00434b00(); // whole texture: (0, 1) - (1, 0); hudgraphics.cpp
+	void SetWholeTexture(); // uv (0, 1) - (1, 0). UNSURE-NAME
 
 	int m_page;     // 0x00 PS2 Index
 	sVec2 m_uv[2];  // 0x04 PS2 Coords

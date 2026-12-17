@@ -111,7 +111,7 @@ scList32::scList32(int p_capacity, scInfoList* p_owner)
 // FUNCTION: LEGORACERS2 0x507910
 int scList32::Add(int p_a, int p_b)
 {
-	if (!FUN_00507a00(p_a, p_b)) {
+	if (!CanCollide(p_a, p_b)) {
 		return 1;
 	}
 
@@ -120,7 +120,7 @@ int scList32::Add(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x507a00
-int scList32::FUN_00507a00(int p_indexA, int p_indexB)
+int scList32::CanCollide(int p_indexA, int p_indexB)
 {
 	scPartitionerInfo* entryB = GetEntry(p_indexB);
 	return GetEntry(p_indexA)->CanCollide(entryB);
@@ -172,7 +172,7 @@ void scList32::Intersect(const scList32& p_other) const
 // FUNCTION: LEGORACERS2 0x507bc0
 cCollisionObject* scList32::GetBody(int p_index) const
 {
-	return m_owner->FUN_004f51a0(p_index);
+	return m_owner->GetCollisionObject(p_index);
 }
 
 // FUNCTION: LEGORACERS2 0x507bd0
@@ -194,7 +194,7 @@ float scXSpanList::GetMin(scNodePtr* p_node)
 }
 
 // FUNCTION: LEGORACERS2 0x507c20
-int cAxisList::FUN_00507c20(scNodePtr* p_a, scNodePtr* p_b)
+int cAxisList::CanCollide(scNodePtr* p_a, scNodePtr* p_b)
 {
 	return ENTRY(p_a)->CanCollide(ENTRY(p_b));
 }
@@ -252,13 +252,13 @@ scPartitionerMobile::scPartitionerMobile(int p_capacity, scNodeBuffer* p_pool, s
 // FUNCTION: LEGORACERS2 0x507d60
 void scPartitionerMobile::Update()
 {
-	m_x.FUN_00507ef0(&m_pairsX);
-	m_z.FUN_00507f80(&m_pairsZ);
+	m_x.Intersect(&m_pairsX);
+	m_z.Intersect(&m_pairsZ);
 	m_pairsX.Intersect(m_pairsZ);
 }
 
 // FUNCTION: LEGORACERS2 0x507d90
-int FUN_00507d90(cAtomPhysics* p_value, cAtomPhysics** p_begin, cAtomPhysics** p_end)
+int ContainsValue(cAtomPhysics* p_value, cAtomPhysics** p_begin, cAtomPhysics** p_end)
 {
 	for (; p_begin != p_end; p_begin++) {
 		if (*p_begin == p_value) {
@@ -270,7 +270,7 @@ int FUN_00507d90(cAtomPhysics* p_value, cAtomPhysics** p_begin, cAtomPhysics** p
 }
 
 // FUNCTION: LEGORACERS2 0x507dc0
-int FUN_00507dc0(
+int MergeMatchingValues(
 	cAtomPhysics** p_out,
 	cAtomPhysics** p_begin,
 	cAtomPhysics** p_end,
@@ -281,7 +281,7 @@ int FUN_00507dc0(
 	cAtomPhysics** out = p_out;
 
 	for (; p_begin != p_end; p_begin++) {
-		if (FUN_00507d90(*p_begin, p_setBegin, p_setEnd)) {
+		if (ContainsValue(*p_begin, p_setBegin, p_setEnd)) {
 			*out++ = *p_begin;
 		}
 	}
@@ -296,7 +296,7 @@ int scPartitionerMobile::GetMobilesInArea(scPartitionerInfo* p_box, cAtomPhysics
 	int countX = m_x.Query(p_box, p_buf, max);
 	cAtomPhysics** rest = p_buf + countX;
 	int countZ = m_z.Query(p_box, rest, max - countX);
-	return FUN_00507dc0(p_buf, p_buf, rest, rest, rest + countZ);
+	return MergeMatchingValues(p_buf, p_buf, rest, rest, rest + countZ);
 }
 
 // FUNCTION: LEGORACERS2 0x507e60
@@ -322,7 +322,7 @@ int scPartitionerMobile::RayIntersect(scPartitionerInfo* p_box, const Vector& p_
 }
 
 // FUNCTION: LEGORACERS2 0x507ef0
-void scXSpanList::FUN_00507ef0(scList32* p_pairs)
+void scXSpanList::Intersect(scList32* p_pairs)
 {
 	p_pairs->Clear();
 
@@ -330,7 +330,7 @@ void scXSpanList::FUN_00507ef0(scList32* p_pairs)
 		float max = GetMax(node);
 
 		for (scNodePtr* other = node->m_next; other && GetMin(other) <= max; other = other->m_next) {
-			if (FUN_00507c20(node, other)) {
+			if (CanCollide(node, other)) {
 				if (!p_pairs->Add(GetIndex(node), GetIndex(other))) {
 					return;
 				}
@@ -340,7 +340,7 @@ void scXSpanList::FUN_00507ef0(scList32* p_pairs)
 }
 
 // FUNCTION: LEGORACERS2 0x507f80
-void scZSpanList::FUN_00507f80(scList32* p_pairs)
+void scZSpanList::Intersect(scList32* p_pairs)
 {
 	p_pairs->Clear();
 
@@ -348,7 +348,7 @@ void scZSpanList::FUN_00507f80(scList32* p_pairs)
 		float max = GetMax(node);
 
 		for (scNodePtr* other = node->m_next; other && GetMin(other) <= max; other = other->m_next) {
-			if (FUN_00507c20(node, other)) {
+			if (CanCollide(node, other)) {
 				if (!p_pairs->Add(GetIndex(node), GetIndex(other))) {
 					return;
 				}
@@ -432,7 +432,7 @@ int scZSpanList::Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max
 				break;
 			}
 
-			*out++ = m_owner->FUN_004f51a0(GetIndex(node))->m_owner;
+			*out++ = m_owner->GetCollisionObject(GetIndex(node))->m_owner;
 		}
 	}
 
@@ -458,7 +458,7 @@ int scXSpanList::Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max
 				break;
 			}
 
-			*out++ = m_owner->FUN_004f51a0(GetIndex(node))->m_owner;
+			*out++ = m_owner->GetCollisionObject(GetIndex(node))->m_owner;
 		}
 	}
 

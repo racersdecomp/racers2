@@ -1198,7 +1198,7 @@ void cYesNo::FindMenuItemBounds()
 }
 
 // FUNCTION: LEGORACERS2 0x41b840
-void cNumberSelect::FUN_0041b840()
+void cNumberSelect::ConvertValueToText()
 {
 	int value = m_value;
 	int digit = value % 10;
@@ -1233,7 +1233,7 @@ void cNumberSelect::Begin(int p_id, const sVec2& p_pos, int p_value, int p_min, 
 	desc.m_font = m_font;
 	desc.m_layer = 9;
 	m_text = g_overlayManager.GetTextString(desc, -1);
-	FUN_0041b840();
+	ConvertValueToText();
 	m_text->SetPosition(p_pos, -1);
 	m_text->SetText((unsigned char*) m_digits, 1, 0);
 	if (m_min < m_max) {
@@ -1285,7 +1285,7 @@ int cNumberSelect::Update(int& p_changed, const sEdgeControlData& p_input)
 			}
 		}
 		if (m_value != old) {
-			FUN_0041b840();
+			ConvertValueToText();
 			cTextString* text = m_text;
 			text->SetText((unsigned char*) m_digits, 1, 0);
 			p_changed = 3;
@@ -1309,7 +1309,7 @@ void cNumberSelect::FindMenuItemBounds()
 	cMenuItem::FindMenuItemBounds();
 	int saved = m_value;
 	m_value = m_max;
-	FUN_0041b840();
+	ConvertValueToText();
 	m_text->SetText((unsigned char*) m_digits, 1, 0);
 	cTextString* item = m_text;
 	sPoint2 min = item->m_desc.m_pos;
@@ -1332,7 +1332,7 @@ void cNumberSelect::FindMenuItemBounds()
 		m_boundsMax.m_y = max.m_y;
 	}
 	m_value = saved;
-	FUN_0041b840();
+	ConvertValueToText();
 	m_text->SetText((unsigned char*) m_digits, 1, 0);
 }
 

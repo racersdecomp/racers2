@@ -151,7 +151,7 @@ void cBonusPickup::StateInAir(float p_time)
 
 	if (m_unk0x188 > k_unk0x534488) {
 		SetState(tBonusPickupStateHidden, 0, 0);
-		gTheGameManager.FUN_00496120()->FUN_00496130()->InitiateHotFragments(*m_unk0x184->GetPos(), 0.75f, 3.0f, 0x50, 0xffff00, 1.0f);
+		gTheGameManager.GetEffectsManager()->GetExplosionManager()->InitiateHotFragments(*m_unk0x184->GetPos(), 0.75f, 3.0f, 0x50, 0xffff00, 1.0f);
 		return;
 	}
 
@@ -169,13 +169,13 @@ void cBonusPickup::StateInAir(float p_time)
 // Inline, defined after its one caller (0x495ff0), so that caller keeps the call and the body is a
 // COMDAT the link folds with cMobilePhysics::GetpParentPhysics (the original's cMobilePhysics slot 0x28 is 0x496120).
 // FUNCTION: LEGORACERS2 0x496120 FOLDED
-inline cEffectsManager* cGameManager::FUN_00496120()
+inline cEffectsManager* cGameManager::GetEffectsManager()
 {
 	return m_pEffectsManager; // the "Effects Manager"
 }
 
 // FUNCTION: LEGORACERS2 0x496130
-cExplosionManager* cEffectsManager::FUN_00496130()
+cExplosionManager* cEffectsManager::GetExplosionManager()
 {
 	return m_pExplosionManager;
 }

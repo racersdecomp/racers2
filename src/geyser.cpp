@@ -149,7 +149,7 @@ int cGeyserObject::Update()
 				if (c.m_blue > 0) {
 					c.m_blue--;
 				}
-				p->FUN_0048b0c0(c);
+				p->SetColour(c);
 
 				Vector oldPos = p->GetPosition();
 				Vector& pos = p->GetPosition() += p->GetVelocity(); // UNSURE-REF: reference local reproduces original order; author intent unverified
@@ -195,7 +195,7 @@ int cGeyserObject::Update()
 
 			cBGRA c = p->GetColourStore();
 			c.m_blue = (cRandom::GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f) + 0x80;
-			p->FUN_0048b0c0(c);
+			p->SetColour(c);
 
 			if ((i & 0xf) == 0) {
 				float size = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
@@ -308,7 +308,7 @@ void cEffectGeyser::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x478050
-void cEffectGeyser::FUN_00478050()
+void cEffectGeyser::Shutdown()
 {
 	for (int i = 7; i >= 0; i--) {
 		m_Geysers[i]->Shutdown();
@@ -325,7 +325,7 @@ int cEffectGeyser::Update()
 }
 
 // FUNCTION: LEGORACERS2 0x478090
-void cEffectGeyser::FUN_00478090()
+void cEffectGeyser::Render()
 {
 	for (int i = 0; i < 8; i++) {
 		m_Geysers[i]->Render();
@@ -333,7 +333,7 @@ void cEffectGeyser::FUN_00478090()
 }
 
 // FUNCTION: LEGORACERS2 0x4780b0
-void cEffectGeyser::FUN_004780b0(const Vector* p_pos, const cBGRA* p_color, float p_strength)
+void cEffectGeyser::MakeGeyser(const Vector* p_pos, const cBGRA* p_color, float p_strength)
 {
 	cGeyserObject* geyser;
 

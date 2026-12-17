@@ -145,7 +145,7 @@ public:
 	int HasATerrain();
 	int IsEmpty();
 
-	char* FUN_004fa670(char* p_dst, int& p_size, int p_arg);                // pack
+	char* Write(char* p_dst, int& p_size, int p_arg);                // PS2 name: pack
 	char* Read(char* p_base);                                       // unpack
 	cCollisionObject** AddCollisionObjects(cCollisionObject* p_parent, int& p_count); // create the sub-bodies
 	scPhysics* GetPhysics(int p_index) const;                   // placement of a sub-body
@@ -155,7 +155,6 @@ public:
 	int m_unk0x08;              // 0x08 number of sub-bodies
 	cCollisionShell** m_unk0x0c;   // 0x0c models
 	int m_unk0x10;              // 0x10 number of models
-	void Write(char*, int&, int); // PS2 (no PC body; return type assumed)
 };
 
 // Bounding sphere radius and box corners of a model: the data of scBoundingVolume. A separate base, not flat

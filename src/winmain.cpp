@@ -25,7 +25,7 @@ sAppState g_appState;
 static LONG WINAPI FUN_004c32b0(EXCEPTION_POINTERS* p_info);
 
 // FUNCTION: LEGORACERS2 0x4c3020
-int FUN_004c3020()
+int ShutDownApp()
 {
 	g_appState.m_active = 0;
 	ShutDownEngine();
@@ -57,7 +57,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
 	cApplication::GetApp()->PerformPreEngineInit();
 
-	if (!SetWinMainArgs(hInstance, FUN_004c32c0, lpCmdLine)) {
+	if (!SetWinMainArgs(hInstance, WindowProc, lpCmdLine)) {
 		return 0;
 	}
 
@@ -104,14 +104,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		if (!got || cApplication::GetApp()->ForceMainLoop()) {
 			if (g_appState.m_active) {
 				if (GetAsyncKeyState(VK_F10) & 1) {
-					FUN_004bb210();
+					TakeScreenShot();
 				}
 				AppMainLoop();
 			}
 		}
 
 		if (g_appState.m_destroyRequested == 1) {
-			FUN_004c3020();
+			ShutDownApp();
 			DestroyWindow(g_appState.m_hwnd);
 			g_appState.m_destroyRequested = 0;
 		}
@@ -128,7 +128,7 @@ static LONG WINAPI FUN_004c32b0(EXCEPTION_POINTERS* p_info)
 }
 
 // FUNCTION: LEGORACERS2 0x4c32c0
-LRESULT CALLBACK FUN_004c32c0(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
+LRESULT CALLBACK WindowProc(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
 {
 	if (!cApplication::GetApp()->WindowProcessor(p_hwnd, p_msg, p_wParam, p_lParam)) {
 		return 0;
@@ -139,11 +139,11 @@ LRESULT CALLBACK FUN_004c32c0(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p
 		PostQuitMessage(0);
 		return 0;
 	case WM_CLOSE:
-		FUN_004c3020();
+		ShutDownApp();
 		DestroyWindow(g_appState.m_hwnd);
 		return 0;
 	case WM_GETMINMAXINFO:
-		FUN_004c33b0(p_hwnd, (MINMAXINFO*) p_lParam);
+		OnGetMinMaxInfo(p_hwnd, (MINMAXINFO*) p_lParam);
 		return 0;
 	case WM_SYSCOMMAND:
 		if (p_wParam == SC_SCREENSAVE || p_wParam == SC_MONITORPOWER) {
@@ -153,7 +153,7 @@ LRESULT CALLBACK FUN_004c32c0(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p
 	case WM_POWERBROADCAST:
 		return BROADCAST_QUERY_DENY;
 	case MM_MCINOTIFY:
-		FUN_004c33f0(p_wParam, p_lParam);
+		OnMCINotify(p_wParam, p_lParam);
 		return 0;
 	}
 
@@ -161,7 +161,7 @@ LRESULT CALLBACK FUN_004c32c0(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p
 }
 
 // FUNCTION: LEGORACERS2 0x4c33b0
-int FUN_004c33b0(HWND p_hwnd, MINMAXINFO* p_info)
+int OnGetMinMaxInfo(HWND p_hwnd, MINMAXINFO* p_info)
 {
 	p_info->ptMinTrackSize.x = gpDisplayChars->m_width;
 	p_info->ptMinTrackSize.y = gpDisplayChars->m_height;
@@ -171,7 +171,7 @@ int FUN_004c33b0(HWND p_hwnd, MINMAXINFO* p_info)
 }
 
 // FUNCTION: LEGORACERS2 0x4c33f0
-void FUN_004c33f0(WPARAM p_wParam, LPARAM p_lParam)
+void OnMCINotify(WPARAM p_wParam, LPARAM p_lParam)
 {
 	int status;
 

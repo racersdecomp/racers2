@@ -19,7 +19,7 @@ static const float c_twoPi = c_pi * 2.0f;
 // destructor 0x47aed0 (identical for cWave and all subclasses, folded).
 
 // FUNCTION: LEGORACERS2 0x47ad80
-cWave* FUN_0047ad80(const sWaveDesc* p_desc)
+cWave* CreateWave(const sWaveDesc* p_desc)
 {
 	switch (p_desc->m_type) {
 	case tWaveTypeTriangle:

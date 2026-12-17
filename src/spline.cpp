@@ -82,7 +82,7 @@ cSpline::cSpline(sInitSpline* p_desc)
 		CreateRenderObject(g_splineModelName, &zero, &g_splineIdentity, 1);
 		cModel* model = new cModel;
 		m_model = model;
-		FUN_004d2670(model);
+		MakeModel(model);
 		m_pRenderObject->m_pModel = m_model;
 	}
 }
@@ -345,7 +345,7 @@ void cCubicSpline::CreateFirstDerivative()
 }
 
 // FUNCTION: LEGORACERS2 0x4d1800
-void FUN_004d1800(Vector* p_tangent, Vector* p_up)
+void MakeUpPerpendicular(Vector* p_tangent, Vector* p_up)
 {
 	Vector saved = *p_up;
 	Vector c;
@@ -360,7 +360,7 @@ void FUN_004d1800(Vector* p_tangent, Vector* p_up)
 }
 
 // FUNCTION: LEGORACERS2 0x4d18c0
-void FUN_004d18c0(short* p_material, short* p_texture)
+void CreatePathMaterial(short* p_material, short* p_texture)
 {
 	sMaterialParams desc;
 	desc.m_emissive = 1.0f;
@@ -386,7 +386,7 @@ void cSpline::MakeSectionVertices(int& p_cursor, int p_index) const
 		GetPoint(pos, p_index, t);
 		GetNormal(up, p_index, t);
 		GetDirection(tangent, p_index, t);
-		FUN_004d1800(&tangent, &up);
+		MakeUpPerpendicular(&tangent, &up);
 		AddVerticesForCrossSection(p_cursor, pos, tangent, up);
 	}
 }
@@ -694,13 +694,13 @@ void cSpline::AddVerticesForCrossSection(int& p_cursor, const Vector& p_pos, con
 // 10000.0f, the radius of the generated models (defined in aitrack.cpp); loaded, not folded, in the original.
 
 // FUNCTION: LEGORACERS2 0x4d2670
-void cSpline::FUN_004d2670(cModel* p_model)
+void cSpline::MakeModel(cModel* p_model)
 {
 	if (m_count < 2) {
 		return;
 	}
 
-	FUN_004d18c0(&MaterialIndex, &BitMapNum);
+	CreatePathMaterial(&MaterialIndex, &BitMapNum);
 	p_model->m_magic = 0x314c444d;
 	p_model->SetNumGroups(1);
 	p_model->GetGroups()->m_numMeshes = 2;

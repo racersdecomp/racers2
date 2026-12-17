@@ -83,7 +83,7 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 					if (AbsBits(den) >= 0.00001f) {
 						float f = num / den;
 						p_hit = p_start;
-						p_hit.FUN_004f88c0(f, &p_dir);
+						p_hit.AddScaled(f, &p_dir);
 						p_t = f / p_t;
 						return 1;
 					}
@@ -96,7 +96,7 @@ int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, con
 }
 
 // FUNCTION: LEGORACERS2 0x4f88c0
-Vector& Vector::FUN_004f88c0(float p_scale, const Vector* p_other)
+Vector& Vector::AddScaled(float p_scale, const Vector* p_other)
 {
 	m_x += p_scale * p_other->m_x;
 	m_y += p_scale * p_other->m_y;
@@ -173,7 +173,7 @@ int Clip(float* p_x, float* p_y, float* p_dx, float* p_dy, float p_w, float p_h)
 		float max0;
 		float min1;
 		float max1;
-		if (FUN_004f8c40(*p_x, dx, p_w, &min0, &max0) && FUN_004f8c40(*p_y, *p_dy, p_h, &min1, &max1) &&
+		if (ClipSpan(*p_x, dx, p_w, &min0, &max0) && ClipSpan(*p_y, *p_dy, p_h, &min1, &max1) &&
 			min0 <= max1 && !(max0 < min1)) {
 			float lo = min0 > min1 ? min0 : min1;
 			float hi = max0 < max1 ? max0 : max1;
@@ -205,7 +205,7 @@ int Clip(float* p_x, float* p_y, float* p_dx, float* p_dy, float p_w, float p_h)
 }
 
 // FUNCTION: LEGORACERS2 0x4f8c40
-int FUN_004f8c40(float p_pos, float p_dir, float p_size, float* p_min, float* p_max)
+int ClipSpan(float p_pos, float p_dir, float p_size, float* p_min, float* p_max)
 {
 	float edge = p_size - 0.5f;
 	if (p_dir > k_gridEpsilon) {
@@ -265,7 +265,7 @@ int FUN_004f8c40(float p_pos, float p_dir, float p_size, float* p_min, float* p_
 }
 
 // FUNCTION: LEGORACERS2 0x4f8da0
-void FUN_004f8da0(float p_x0, float p_z0, float p_x1, float p_z1, float p_originX, float p_originZ, float p_sizeX,
+void RasteriseWorldSegment(float p_x0, float p_z0, float p_x1, float p_z1, float p_originX, float p_originZ, float p_sizeX,
 	float p_sizeZ, int p_cellsX, int p_cellsZ, int (*p_callback)(int, int))
 {
 	float scaleX = (float) p_cellsX / p_sizeX;

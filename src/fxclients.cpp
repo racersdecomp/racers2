@@ -101,7 +101,7 @@ void cExplosionFireball::Initiate(const Vector& p_pos, float p_speed, int p_fram
 		// particle through the by-value setter (PS2 copies col into the argument temporary first).
 		cBGRA col;
 		col.m_red = col.m_green = col.m_blue = col.m_alpha = FloatToInt(255.0f);
-		m_node->FUN_0048b0c0(col);
+		m_node->SetColour(col);
 		m_node->GetPosition() = m_pos;
 		m_node->m_texture = cTextureRect(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 		m_node->m_transparency = tSaturativeColour;

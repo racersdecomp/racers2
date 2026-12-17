@@ -12,7 +12,7 @@ class cMouseDevice : public cInputDevice {
 public:
 	cMouseDevice() { m_type = tMouse; }
 
-	int FUN_004ec3f0(const DIDEVICEOBJECTINSTANCE* p_object); // EnumObjects callback body: axis range
+	int SetAxisRange(const DIDEVICEOBJECTINSTANCE* p_object); // EnumObjects callback body: axis range -255..255. UNSURE-NAME
 	int UpdateFromHardware(int p_flag);                                // poll
 	int IsButtonDown(unsigned int p_button);                     // button down
 	float GetAxisPosition(int p_axis);                              // axis, -1 to 1
@@ -20,6 +20,6 @@ public:
 	DIMOUSESTATE m_state; // 0xbc
 };
 
-BOOL CALLBACK FUN_004ec450(LPCDIDEVICEOBJECTINSTANCE p_object, LPVOID p_ref);
+BOOL CALLBACK EnumMouseObjectsCallback(LPCDIDEVICEOBJECTINSTANCE p_object, LPVOID p_ref); // UNSURE-NAME
 
 #endif // MOUSE_H

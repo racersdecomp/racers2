@@ -394,8 +394,8 @@ void cObjectList::InitialiseAllObjects()
 	}
 
 	m_unk0x00 = 1;
-	FUN_004e7080();
-	FUN_0049a490();
+	ForceEngineObjectLinking();
+	ForceGameObjectLinking();
 }
 
 // FUNCTION: LEGORACERS2 0x4a35f0
@@ -446,7 +446,7 @@ void cObjectList::UpdateAllObjects(float p_time)
 		}
 	}
 
-	gpRenderer->FUN_004c0910();
+	gpRenderer->UpdateResources();
 }
 
 // FUNCTION: LEGORACERS2 0x4a3710

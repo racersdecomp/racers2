@@ -69,7 +69,7 @@ public:
 	virtual void SetPos(const Vector& p_pos);
 	virtual void SetRot(const Quaternion& p_rot);
 	// Inline: the original's slot is 0x496120, the folded copy of `return m_pParentPhys` shared with
-	// cGameManager::FUN_00496120 (bonuspickup.cpp).
+	// cGameManager::GetEffectsManager (bonuspickup.cpp).
 	// FUNCTION: LEGORACERS2 0x496120 FOLDED
 	virtual cAtomPhysics* GetpParentPhysics() { return m_pParentPhys; } // 0x28: 0x496120, the parent body
 	// FUNCTION: LEGORACERS2 0x42f190
@@ -131,7 +131,7 @@ public:
 	}
 	int AttachedPreparePhysics();                    // attached body: nothing to do, returns 0 (PS2 name; folded `return 0` 0x473140)
 	int StandardPreparePhysics();                    // collect gravity (and clear forces when fixed); returns 0
-	void FUN_004a6710();                   // sleep test
+	void CheckIfObjectCanSleepNow();                   // PS2 name: sleep when resting
 	int AttachedUpdatePhysics();                    // attached body: nothing to do, returns 0 (PS2 name; folded `return 0` 0x473140)
 	int StandardUpdatePhysics();                    // integrate one step; returns 1 if the body moved
 	void GetOffsetFromParentVelWS(Vector& p_rel, Vector& p_out); // velocity of the point p_rel (in this body's frame) of the parent
@@ -174,7 +174,6 @@ public:
 	MatDiag m_invIBody;                  // 0x114 inverse inertia (body frame diagonal)
 	float m_mass;                   // 0x120 mass
 	float m_invMass;                   // 0x124 1 / mass
-	void CheckIfObjectCanSleepNow(); // PS2, unreferenced (no PC code) (hdr29)
 };
 
 // The slots 0x14 - 0x24 are inline but defined after the class: the original emits them after the in-class

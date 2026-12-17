@@ -32,7 +32,7 @@ void cObjectList::MoveAllObjects(float p_time)
 	// The step goes through a local: the original loads and stores it on the x87 stack.
 	float step = p_time;
 	cMobilePhysics::DeltaTime = step;
-	FUN_004e6aa0();
+	PassPositionInfoToCollisionSystem();
 	{
 		// Its own block: the original keeps `contacts` in the dead parameter's stack slot.
 		cCollisionInfo* contacts;
@@ -134,7 +134,7 @@ void cObject::UpdateCollObjectPosition()
 }
 
 // FUNCTION: LEGORACERS2 0x4e6aa0
-void cObjectList::FUN_004e6aa0()
+void cObjectList::PassPositionInfoToCollisionSystem()
 {
 	cObject** end = MainpCollidableList + NumCollidableObjects;
 

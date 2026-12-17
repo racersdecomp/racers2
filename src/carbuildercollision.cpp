@@ -47,7 +47,7 @@ cBrickCollisionData::~cBrickCollisionData()
 
 // Rotates a cell position by p_rot quarter turns about the vertical axis inside a brick of size p_size.
 // FUNCTION: LEGORACERS2 0x403530
-void cBrickCollisionData::FUN_00403530(sBrickCell* p_size, sBrickCell* p_out, const sBrickCell* p_in, int p_rot)
+void cBrickCollisionData::RotateGridCoords(sBrickCell* p_size, sBrickCell* p_out, const sBrickCell* p_in, int p_rot)
 {
 	switch (p_rot) {
 	case 1:
@@ -100,17 +100,17 @@ void cBrickCollisionData::ReadBrickCollisionData()
 }
 
 // FUNCTION: LEGORACERS2 0x4036d0
-unsigned char* cBrickCollisionData::FUN_004036d0(int p_brick, int p_rot, const sBrickCell* p_cell)
+unsigned char* cBrickCollisionData::FindVoxelFlags(int p_brick, int p_rot, const sBrickCell* p_cell)
 {
 	sBrickCell size;
 	size = m_headers[p_brick]->m_size;
 	sBrickCell cell;
-	FUN_00403530(&size, &cell, p_cell, 4 - p_rot);
+	RotateGridCoords(&size, &cell, p_cell, 4 - p_rot);
 	return m_cells[p_brick] + (cell.m_y * size.m_z + cell.m_z) * size.m_x + cell.m_x;
 }
 
 // FUNCTION: LEGORACERS2 0x403770
 unsigned char cBrickCollisionData::GetVoxelFlags(int p_brick, int p_rot, const sBrickCell& p_cell)
 {
-	return *FUN_004036d0(p_brick, p_rot, &p_cell);
+	return *FindVoxelFlags(p_brick, p_rot, &p_cell);
 }

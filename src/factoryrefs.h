@@ -5,6 +5,6 @@
 // The global object at 0x5543f8 is the Game Manager (cGameManager, gamemanager.h).
 
 
-void FUN_0049a490(); // 0x49a490 (factoryrefs.cpp)
+void ForceGameObjectLinking(); // PS2 name: references every game object factory
 
 #endif // FACTORYREFS_H

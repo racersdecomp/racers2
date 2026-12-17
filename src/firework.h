@@ -64,8 +64,8 @@ public:
 	cFireWorkManager();
 	~cFireWorkManager();     // 0x475a90
 	void Initialise(); // init
-	void FUN_00475ad0(); // shut down
-	int FUN_00475af0();  // update
+	void Shutdown(); // PS2 name
+	int Update(); // PS2 name
 	void Render(); // draw
 	void MakeFireWork(Vector* p_pos, float p_delay); // launch the first idle firework
 	void SwitchFireWorks(int p_enable);                 // start (or stop) all four

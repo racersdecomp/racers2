@@ -31,18 +31,17 @@ enum eCarUpgradeType { tCarUpgradeWheels = 0, tCarUpgradeShield = 1, tCarUpgrade
 
 // Three 5-bit fields (a count 0-10 in the low four bits, a flag in bit 4) at 0x1dfc. SIZE 0x04
 struct cCarUpgradeAwards {
-	int GetCarUpgradeFromWorld(int p_world) const; // PS2 name (no PC body; return type not attested)
 	int HasCarUpgradeForWorld(int p_world) const; // PS2 name (no PC body; return type not attested)
 	void Reset(); // m_bits = 0 (FOLDED 0x40b340 with cCarLockData::LockAll)
 	cCarUpgradeAwards() { Reset(); }
-	int FUN_00410de0(int p_id);   // maps 1, 2, 3 to field 0, 2, 1; anything else gives -1
+	int GetCarUpgradeFromWorld(int p_id);   // PS2 name: maps 1, 2, 3 to field 0, 2, 1; anything else gives -1
 	void AwardAll();          // set every flag and bump every count ten times
 	void AwardCarUpgrade(int p_i);   // set flag i
 	int HasCarUpgrade(eCarUpgradeType p_i) const;    // test flag i
-	void AwardCarBonus(int p_id);  // set flag of FUN_00410de0(p_id)
-	int AwardCarUpgradeForWorld(int p_id);   // test flag of FUN_00410de0(p_id), 0 for an unknown id
+	void AwardCarBonus(int p_id);  // set flag of GetCarUpgradeFromWorld(p_id)
+	int AwardCarUpgradeForWorld(int p_id);   // test flag of GetCarUpgradeFromWorld(p_id), 0 for an unknown id
 	int GetNumCarUpgrades();           // number of flags set
-	void FUN_00410f10(int p_i);   // count i = min(count + 1, 10)
+	void AddCarBonus(int p_i); // count p_i = min(count + 1, 10). UNSURE-NAME
 	int GetNumCarBonuses(eCarUpgradeType p_i) const;    // count i
 	float GetUpgradeValue(eCarUpgradeType p_i) const;  // count * 0.08 plus 0.2 when the flag is set
 
@@ -129,8 +128,8 @@ public:
 	~cStoryManager();                                 // empty (FOLDED 0x479030)
 	void SetDefaultValues();                          // reset to a new game
 	void SetPlayerName(const sSaveName& p_name, int p_i);
-	void FUN_00410b80(const sCharacterInfo* p_colour, int p_value, int p_i);
-	void FUN_00410bc0(const sSaveRecord* p_record, int p_a, int p_b);
+	void SetRacerCharacter(const sCharacterInfo* p_colour, int p_value, int p_i); // UNSURE-NAME
+	void SetSaveRecord(const sSaveRecord* p_record, int p_a, int p_b); // record of world p_a, race p_b. UNSURE-NAME
 	sSaveRecord* GetCarCreationData(int p_a, int p_b);
 	sCharacterInfo* GetCharacter(int p_i, int& p_value);
 	void StartAdventure();
@@ -138,7 +137,7 @@ public:
 	int RegisterGoldenBrick(cGoldenBrick* p_obj);
 	void UnregisterGoldenBrick(cGoldenBrick* p_obj);
 	void GoldenBrickCollected(cGoldenBrick* p_obj);
-	int FUN_004112b0(cBonusVortex* p_obj);
+	int GetBonusVortexState(cBonusVortex* p_obj); // -2 outside adventure mode, else the vortex unlock state. UNSURE-NAME
 	void BonusVortexActivated(const cBonusVortex* p_obj);
 	int NotifyBonusGameWon();
 	void AwardCarBonus(int p_i);

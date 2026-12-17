@@ -309,7 +309,7 @@ cLoadingScreensManager::~cLoadingScreensManager()
 {
 }
 
-// The loading progress (0..1) the bars move towards. Its body is the same as cVizBatch::FUN_00502a10's (one store at
+// The loading progress (0..1) the bars move towards. Its body is the same as cVizBatch::SetBuffer's (one store at
 // +8), so the original link folded the two into 0x502a10 (ICF).
 // FUNCTION: LEGORACERS2 0x502a10 FOLDED
 void cLoadingScreensManager::SetLoadingProgress(float p_a)

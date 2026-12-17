@@ -120,7 +120,7 @@ public:
 	virtual void SetClipWindow(const sVec2& p_a, const sVec2& p_b);                    // 0x416090 slot 5
 
 	// PS2: a member that ignores this; called on the Game Manager's +0x78 object (0x438ac0).
-	const wchar_t* FUN_00415570(sLegoControllerMappings* p_config, int p_index); // 0x415570
+	const wchar_t* GetButtonText(sLegoControllerMappings* p_config, int p_index); // text of button p_index in the chosen device's mapping. UNSURE-NAME
 	void Begin(int p_id, const sVec2& p_pos, int p_index, const sLegoControllerMappings& p_config, const sLegoControllerMappings* p_other,
 	                  int p_wrap);
 	void SetUpOptions();

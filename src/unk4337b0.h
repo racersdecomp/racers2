@@ -31,7 +31,7 @@ public:
 	float GetCurrentTimeInSeconds() { return ((cPauseMode*) this)->GetCurrentTimeInSeconds(); }
 	void SetOverlayPositions();     // position the sprites
 	void SetBrickPositionAndSize(int p_bar, float p_level);
-	// 0x502a10 (store a value; the link folds it with cVizBatch::FUN_00502a10, vizshapes.cpp).
+	// 0x502a10 (store a value; the link folds it with cVizBatch::SetBuffer, vizshapes.cpp).
 	void SetLoadingProgress(float p_a); // PS2 name
 
 	int m_active;            // 0x00

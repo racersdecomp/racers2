@@ -25,7 +25,7 @@ struct sVortexColour : public sOilColour {
 // is a cGeneralStatic with a collision part at +0x58 whose only job is to tell the other body
 // "HIT A GOLDEN BRICK" while m_active is 1 (VTable0x34 of the cAtomPhysics vtable).
 //
-// m_unk0xb4 is the save game record number (description +0xdc); FUN_004112b0 of the save game
+// m_unk0xb4 is the save game record number (description +0xdc); GetBonusVortexState of the save game
 // maps it to m_unk0xb8: 0 / 1 pick one of two colour schemes, -1 the third, -2 = not available
 // (the vortex stays inactive, m_active 0).
 //
@@ -62,7 +62,7 @@ public:
 	int PreventCollisionImpulse(cCollisionInfo* p_contact);
 
 	int m_unk0xb4;           // 0xb4 save game record (description +0xdc)
-	int m_unk0xb8;           // 0xb8 result of FUN_004112b0 (-2 .. 1)
+	int m_unk0xb8;           // 0xb8 result of GetBonusVortexState (-2 .. 1)
 	int m_active;            // 0xbc
 	Vector m_pos;             // 0xc0 where the vortex stands (3.5 below the placement)
 	float m_scale;           // 0xcc 1.0

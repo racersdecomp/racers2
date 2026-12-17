@@ -18,7 +18,7 @@ class cModel;
 // One sprite of a table that cStaticOverlayManager::Build creates. UNSURE-NAME (member names)
 // SIZE 0x44
 struct sInitOverlayProps {
-	const char* m_name;    // 0x00 looked up by FindOverlay
+	const char* m_name;    // 0x00 looked up by GetOverlay
 	float m_x;             // 0x04 UNSURE-NAME
 	float m_y;             // 0x08 UNSURE-NAME
 	float m_width;         // 0x0c UNSURE-NAME
@@ -49,12 +49,11 @@ public:
 	void Show();                              // show all
 	void Hide();                              // hide all
 	void Destroy();                              // free all
-	cOverlay* FindOverlay(const char* p_name); // find by name; UNSURE-NAME
+	cOverlay* GetOverlay(const char* p_name); // PS2 name: find by name
 
 	cOverlay* m_sprites[0x80]; // 0x000
 	const char* m_names[0x80];       // 0x200
 	int m_count;                     // 0x400
-	int GetOverlay(char*); // PS2 (no PC body; return type assumed)
 };
 
 // A text with its width, used for the two label slots. SIZE 0x0c

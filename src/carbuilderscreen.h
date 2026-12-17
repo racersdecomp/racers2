@@ -117,7 +117,7 @@ public:
 	cModel* GetStoredWheelModel(int p_index);
 	void LoadPreBuiltCars();
 	void DestroyPreBuiltCars();
-	void FUN_00467f80(int p_slot); // PS2? sBrickCreationWrapper::operator =
+	void SaveCarToGarage(int p_slot); // PS2 name: store the car in garage slot p_slot (-1: first free)
 	void End();
 	void Destroy();
 	void ReturnMiniFig();
@@ -172,7 +172,6 @@ public:
 	cModel** m_wheelModels;             // 0x27e0
 	int GetBrickRootName(char*, char*); // PS2 (no PC body; return type assumed)
 	int GetCarBuilderWorldDir(int, char*); // PS2 (no PC body; return type assumed)
-	void SaveCarToGarage(int); // PS2 (no PC body; return type assumed)
 };
 
 

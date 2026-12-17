@@ -40,8 +40,8 @@ public:
 	HRESULT CheckMediaType(const CMediaType* p_type);       // 0x499a70
 	HRESULT SetMediaType(const CMediaType* p_type);         // 0x499ac0
 	HRESULT DoRenderSample(IMediaSample* p_sample);         // 0x499d30
-	int FUN_0049a1e0(IMediaEvent* p_events);                // 0x49a1e0
-	void FUN_0049a210();                                    // 0x49a210
+	int IsPlaying(IMediaEvent* p_events); // false once EC_COMPLETE arrives. UNSURE-NAME
+	void CopyFrame(); // copy the frame into the textures. UNSURE-NAME
 
 	LONG m_width;                         // 0x148
 	LONG m_height;                        // 0x14c
@@ -62,6 +62,6 @@ public:
 	int m_unk0x274;                       // 0x274
 };
 
-int FUN_00499500(const char* p_file, int p_skippable);
+int PlayMovieFile(const char* p_file, int p_skippable); // UNSURE-NAME
 
 #endif // MOVIERENDERER_H

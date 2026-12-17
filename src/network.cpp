@@ -1072,12 +1072,12 @@ void cNetworkManager::StopForData(cController* p_record, unsigned int p_frame)
 	}
 
 	if (m_waitPlayer) {
-		gpControlInterface->FUN_004b8f40(1);
+		gpControlInterface->SetPaused(1);
 		gpControlInterface->StartRetry();
 		while (!CheckForData(0)) {
 			Update();
 		}
-		gpControlInterface->FUN_004b8f40(0);
+		gpControlInterface->SetPaused(0);
 	}
 }
 

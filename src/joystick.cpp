@@ -688,7 +688,7 @@ BOOL CALLBACK EnumJoysticksCallback(const DIDEVICEINSTANCE* p_instance, void* p_
 {
 	cJoystick* joystick = new cJoystick();
 	if (joystick->Initialise(p_instance) == 1) {
-		g_inputManager.FUN_004af090(joystick);
+		g_inputManager.AddDevice(joystick);
 	}
 	else if (joystick) {
 		delete joystick;

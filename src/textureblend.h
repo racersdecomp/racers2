@@ -17,7 +17,7 @@ struct cTextureBlend {
 	// (0x4b5fd0 is its out-of-line copy, emitted in the cAITrack unit: cAIQuad::MakeModel calls it), expanded
 	// elsewhere.
 	// FUNCTION: LEGORACERS2 0x4b5fd0
-	void FUN_004b5fd0(int p_effect, short p_texture, unsigned char p_coord, unsigned char p_tiling)
+	void Set(int p_effect, short p_texture, unsigned char p_coord, unsigned char p_tiling)
 	{
 		m_effect = p_effect;
 		m_textureIndex = p_texture;
@@ -77,12 +77,12 @@ struct cTextureBlends {
 	void FUN_inline_AddLayer(int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
 	{
 		if (m_numEffects < 4) {
-			m_blends[m_numEffects++].FUN_004b5fd0(p_id, p_texture, p_a, p_b);
+			m_blends[m_numEffects++].Set(p_id, p_texture, p_a, p_b);
 			m_effects |= 1 << p_id;
 		}
 	}
 
-	inline void FUN_004e2750(unsigned int p_id);           // remove the entry with this effect and clear its bit (renderstate.cpp)
+	inline void RemoveEffect(unsigned int p_id); // remove the entry with this effect and clear its bit. UNSURE-NAME
 	inline void KeepKinds(unsigned int p_mask); // remove every entry whose effect is not in the mask (renderstate.cpp)
 	// The lowest channel (0..3) no layer uses; raises the channel count to cover it (op63: was model.cpp's file-local
 	// copy). UNSURE-NAME
@@ -111,7 +111,7 @@ struct cTextureBlends {
 	// The entry with that effect, or 0. Expanded at every site but two in 0x4de990, which call 0x4dede0 (the plain
 	// function in displayrender.cpp with the same body): the original has both forms (call / expansion / call, one
 	// budget cannot give that). UNSURE-NAME (both).
-	cTextureBlend* FUN_004dede0(int p_id); // displayrender.cpp
+	cTextureBlend* FindEffect(int p_id); // UNSURE-NAME
 	cTextureBlend* FUN_inline_FindBlend(int p_id) // HELPER-FIT
 	{
 		for (short i = 0; i < m_numEffects; i++) {

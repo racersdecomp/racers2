@@ -99,7 +99,7 @@ public:
 	void LinkToParent(cObject* p_parent, int p_flag);
 	void UnlinkFromParent(int p_flag);
 	// PS2 name: an empty function, the one thing ForceEngineObjectLinking() calls. On PC that call (first one in
-	// FUN_004e7080) goes to the folded empty function 0x479030. The return type is a guess.
+	// ForceEngineObjectLinking) goes to the folded empty function 0x479030. The return type is a guess.
 	void DontUnlinkMe();
 	void SetFading(int p_a);
 	void UpdateCollObjectPosition();
@@ -148,7 +148,7 @@ public:
 	void MoveAllObjects(float p_time);
 	int RespondToCollisions(struct cCollisionInfo*& p_out); // PS2 signature; collect the contacts and resolve them; returns their number
 	void StoreOldPQ();
-	void FUN_004e6aa0(); // update the collision bodies of the collidable objects
+	void PassPositionInfoToCollisionSystem(); // PS2 name: update the collision bodies of the collidable objects
 	void DoNetworkStoreRecall(unsigned int* p_frame); // platform.cpp
 	void MoveRenderObjectsToSubFrame(float p_dt); // objectrender.cpp
 	void RenderAllObjects(float p_dt);

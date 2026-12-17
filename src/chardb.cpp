@@ -150,7 +150,7 @@ void cBodypartManager::InitialiseObject()
 				}
 			}
 
-			FUN_0045df40(word, path);
+			PrependString(word, path);
 			switch (list) {
 			case tListTorsos:
 				PreCatString(word, " torso.TGA");

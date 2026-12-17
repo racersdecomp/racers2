@@ -29,7 +29,7 @@ struct sRainMaterialDesc {
 struct sRainSplash {
 	sRainSplash() : m_a(0), m_b(0) {}
 
-	void FUN_0046b310(float p_aspect); // restart at a random position; absent from PS2 function list (PS2 Update expands it)
+	void Restart(float p_aspect); // restart at a random position. UNSURE-NAME
 
 	cOverlay* m_a; // 0x00
 	cOverlay* m_b; // 0x04

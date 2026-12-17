@@ -279,8 +279,8 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 			if (!p_sound->m_hasOwnerObject) {
 				pos = p_sound->m_position;
 			}
-			else if (FUN_004f11c0(p_sound->m_owner)) {
-				FUN_004f11e0(p_sound->m_owner, &pos);
+			else if (HasPhysics(p_sound->m_owner)) {
+				GetObjectPosition(p_sound->m_owner, &pos);
 			}
 			else {
 				pos = p_sound->m_position;
@@ -291,14 +291,14 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 
 			Vector listenerPos;
 			if (listener) {
-				FUN_004f11e0(listener->m_object, &listenerPos);
+				GetObjectPosition(listener->m_object, &listenerPos);
 			}
 
 			pos.m_x = pos.m_x - listenerPos.m_x;
 			pos.m_y = pos.m_y - listenerPos.m_y;
 			pos.m_z = pos.m_z - listenerPos.m_z;
 
-			float ratio = (s_unk0x537048 - pos.FUN_004af2b0()) * 0.005f;
+			float ratio = (s_unk0x537048 - pos.Magnitude()) * 0.005f;
 
 			if (ratio > 1.0f) {
 				ratio = 1.0f;

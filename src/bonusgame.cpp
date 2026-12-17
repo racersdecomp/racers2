@@ -299,7 +299,7 @@ void cBonusGameManager::QuitBonus(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x497280
-void cBonusGameManager::CheckForNewRecordTime()
+void cBonusGameManager::NotifyBonusHasBeenAwarded()
 {
 	m_state = tBonusStatePostAwardMenu;
 	m_timer = 0;
@@ -458,7 +458,7 @@ void cBonusGameManager::DropAllPickups()
 }
 
 // FUNCTION: LEGORACERS2 0x497780
-int cBonusGameManager::UpdateScoreHUDItems()
+int cBonusGameManager::CheckForNewRecordTime()
 {
 	int result = 0;
 	sBestTime* record = gpGameData->m_bestTimes.GetBestBonusTime(gpRaceData->m_worldID, m_difficulty);
@@ -477,7 +477,7 @@ int cBonusGameManager::UpdateScoreHUDItems()
 void cBonusGameManager::PrepareEndState(int p_a)
 {
 	if (m_bSuccess == 1) {
-		UpdateScoreHUDItems();
+		CheckForNewRecordTime();
 	}
 
 	m_state = tBonusStateEndPause;
@@ -637,7 +637,7 @@ void cBonusGameManager::InitCarriedHUDItems()
 }
 
 // FUNCTION: LEGORACERS2 0x497d20
-void cBonusGameManager::UpdateHUD()
+void cBonusGameManager::UpdateScoreHUDItems()
 {
 	char text[16];
 	sprintf(text, "%d/%d", m_score, m_targetScore);
@@ -747,9 +747,9 @@ void cBonusGameManager::FreeTextures()
 }
 
 // FUNCTION: LEGORACERS2 0x498100
-void cBonusGameManager::FUN_00498100()
+void cBonusGameManager::UpdateHUD()
 {
-	UpdateHUD();
+	UpdateScoreHUDItems();
 	UpdateMapHUDItems();
 	UpdateCarriedHUDItems();
 }

@@ -126,7 +126,7 @@ class scList32 {
 public:
 	scList32(int p_capacity, scInfoList* p_owner);   // 0x5078c0
 	int Add(int p_a, int p_b);                            // 0x507910
-	int FUN_00507a00(int p_a, int p_b);                   // may the two entries collide
+	int CanCollide(int p_a, int p_b); // may the two entries collide. UNSURE-NAME
 	void Intersect(const scList32& p_other) const;                 // contacts for pairs in both lists
 	cCollisionObject* GetBody(int p_index) const;           // 0x507bc0
 	scPartitionerInfo* GetEntry(int p_index);               // 0x507bd0
@@ -202,7 +202,7 @@ class __declspec(novtable) cAxisList : public scListPtr {
 public:
 	cAxisList(scNodeBuffer* p_pool) : scListPtr(p_pool, 0) {}
 
-	int FUN_00507c20(scNodePtr* p_a, scNodePtr* p_b); // may the two entries collide
+	int CanCollide(scNodePtr* p_a, scNodePtr* p_b); // PS2 name (scXSpanList / scZSpanList)
 	int GetIndex(scNodePtr* p_node);                  // 0x507d00
 
 	scInfoList* m_owner; // 0x10
@@ -216,11 +216,10 @@ public:
 	scXSpanList(scInfoList* p_owner, scNodeBuffer* p_pool); // 0x507be0
 	float GetMin(scNodePtr* p_node);                     // 0x507c10
 	float GetMax(scNodePtr* p_node);                     // 0x507c90
-	void FUN_00507ef0(scList32* p_pairs);                // collect overlapping pairs
+	void Intersect(scList32* p_pairs); // PS2 name: collect overlapping pairs
 	void Update(scNodePtr* p_node);                      // 0x508010
 	int Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max); // 0x508290
 	scNodePtr* Add(scPartitionerInfo* p_entry);            // 0x508330
-	int CanCollide(scNodePtr*, scNodePtr*); // PS2 (no PC body; return type assumed)
 	int GetInfoTag(scNodePtr*); // PS2 (no PC body; return type assumed)
 	int GetXmax(scNodePtr*); // PS2 (no PC body; return type assumed)
 	int GetXmin(scNodePtr*); // PS2 (no PC body; return type assumed)
@@ -236,11 +235,10 @@ public:
 	scZSpanList(scInfoList* p_owner, scNodeBuffer* p_pool); // 0x507cb0
 	float GetMin(scNodePtr* p_node);                     // 0x507ce0
 	float GetMax(scNodePtr* p_node);                     // 0x507cf0
-	void FUN_00507f80(scList32* p_pairs);                // collect overlapping pairs
+	void Intersect(scList32* p_pairs); // PS2 name: collect overlapping pairs
 	void Update(scNodePtr* p_node);                      // 0x508100
 	int Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max); // 0x5081f0
 	scNodePtr* Add(scPartitionerInfo* p_entry);            // 0x5083e0
-	int CanCollide(scNodePtr*, scNodePtr*); // PS2 (no PC body; return type assumed)
 	int GetInfoTag(scNodePtr*); // PS2 (no PC body; return type assumed)
 	int GetZmax(scNodePtr*); // PS2 (no PC body; return type assumed)
 	int GetZmin(scNodePtr*); // PS2 (no PC body; return type assumed)
@@ -266,8 +264,8 @@ public:
 	scInfoList* m_list;  // 0x6c
 };
 
-int FUN_00507d90(cAtomPhysics* p_value, cAtomPhysics** p_begin, cAtomPhysics** p_end);
-int FUN_00507dc0(
+int ContainsValue(cAtomPhysics* p_value, cAtomPhysics** p_begin, cAtomPhysics** p_end); // UNSURE-NAME
+int MergeMatchingValues(
 	cAtomPhysics** p_out,
 	cAtomPhysics** p_begin,
 	cAtomPhysics** p_end,

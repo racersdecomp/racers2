@@ -40,7 +40,7 @@ int cTexture::LoadNormalMapMIPFile(char* p_name, cTGABitmap* p_image)
 		}
 		strcpy(suffix, "_NM.TGA");
 		gpRenderer->CreateNormalMap(name, p_image);
-		p_image->FUN_004f59c0();
+		p_image->ReleaseBitmap();
 		return LoadMIPFile(name, *p_image);
 	}
 	return 1;
@@ -58,7 +58,7 @@ int cTexture::LoadMIPFile(const char* p_name, cTGABitmap& p_image)
 			return 0;
 		}
 		gpRenderer->CreateMipMaps(p_name, MIPExtention, &p_image);
-		p_image.FUN_004f59c0();
+		p_image.ReleaseBitmap();
 		if (p_image.LoadFile(name, 0) == 0) {
 			return 0;
 		}
@@ -142,7 +142,7 @@ int cTexture::Load()
 					return 0;
 				}
 				gpRenderer->UploadCubeTexture(m_id, image, name, face);
-				image.FUN_004f59c0();
+				image.ReleaseBitmap();
 			}
 		}
 		else {
@@ -154,13 +154,13 @@ int cTexture::Load()
 					return 0;
 				}
 				gpRenderer->UploadTexture(m_id, image, m_mapType, m_name);
-				image.FUN_004f59c0();
+				image.ReleaseBitmap();
 			}
 			else {
 				result = LoadMIPFile(m_name, image);
 				if (result == 1) {
 					gpRenderer->UploadTexture(m_id, image, m_mapType, m_name);
-					image.FUN_004f59c0();
+					image.ReleaseBitmap();
 				}
 				else {
 					return 0;
@@ -362,7 +362,7 @@ void sMaterialInfo::SetAnimName(char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4c0510
-void cMaterial::FUN_004c0510(const sMaterialInfo* p_desc, unsigned char p_shared)
+void cMaterial::Allocate(const sMaterialInfo* p_desc, unsigned char p_shared)
 {
 	m_inUse = 1;
 	m_referenceCount = 0;
@@ -379,7 +379,7 @@ void cMaterial::FUN_004c0510(const sMaterialInfo* p_desc, unsigned char p_shared
 }
 
 // FUNCTION: LEGORACERS2 0x4c05e0
-int cMaterial::FUN_004c05e0(const sMaterialInfo* p_desc)
+int cMaterial::IsMaterialTheSame(const sMaterialInfo* p_desc)
 {
 	if (m_inUse == 0 || m_shared == 0) {
 		return 0;
@@ -391,7 +391,7 @@ int cMaterial::FUN_004c05e0(const sMaterialInfo* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4c0670
-int cMaterial::FUN_004c0670(tMaterialCallback p_callback)
+int cMaterial::SetUpdateCallback(tMaterialCallback p_callback)
 {
 	if (m_animName == 0) {
 		return 0;
@@ -404,7 +404,7 @@ int cMaterial::FUN_004c0670(tMaterialCallback p_callback)
 }
 
 // FUNCTION: LEGORACERS2 0x4c06a0
-int cMaterial::FUN_004c06a0(tMaterialCallback p_callback)
+int cMaterial::RemoveUpdateCallback(tMaterialCallback p_callback)
 {
 	if (m_animName == 0) {
 		return 0;
@@ -449,7 +449,7 @@ int cRenderer::LoadMaterial(const sMaterialInfo& p_desc, int p_shared)
 	int j;
 	if (p_shared == 1) {
 		for (i = 0; i < 0x7d; i++) {
-			if (m_pMaterials[i].FUN_004c05e0(&p_desc) != 0) {
+			if (m_pMaterials[i].IsMaterialTheSame(&p_desc) != 0) {
 				m_pMaterials[i].AddRef();
 				return i;
 			}
@@ -457,14 +457,14 @@ int cRenderer::LoadMaterial(const sMaterialInfo& p_desc, int p_shared)
 	}
 	for (i = 0; i < 0x7d; i++) {
 		if (m_pMaterials[i].m_inUse == 0) {
-			m_pMaterials[i].FUN_004c0510(&p_desc, p_shared);
+			m_pMaterials[i].Allocate(&p_desc, p_shared);
 			m_pMaterials[i].AddRef();
 			if (p_desc.m_animName != 0) {
 				m_pAnimatedMaterials[m_numAnimatedMaterials] = &m_pMaterials[i];
 				m_numAnimatedMaterials++;
 				for (j = 0; j < m_numMaterialAnimators; j++) {
 					if (strcmp(m_pMaterialAnimators[j].m_name, &m_pMaterials[i].m_animName) == 0) {
-						m_pMaterials[i].FUN_004c0670(m_pMaterialAnimators[j].m_callback);
+						m_pMaterials[i].SetUpdateCallback(m_pMaterialAnimators[j].m_callback);
 						cMaterial* material = &m_pMaterials[i];
 						if (material->m_pCallback != 0) {
 							material->m_pCallback(material, tMaterialCallbackCreate);
@@ -480,7 +480,7 @@ int cRenderer::LoadMaterial(const sMaterialInfo& p_desc, int p_shared)
 }
 
 // FUNCTION: LEGORACERS2 0x4c0910
-void cRenderer::FUN_004c0910()
+void cRenderer::UpdateResources()
 {
 	int i = 0;
 	if (0 < m_numAnimatedTextures) {
@@ -740,18 +740,18 @@ void cRenderer::RegisterMaterialAnimator(unsigned char* p_name, tMaterialCallbac
 	m_numMaterialAnimators++;
 	material = GetMaterial(p_name);
 	if (material != 0) {
-		material->FUN_004c0670(p_callback);
+		material->SetUpdateCallback(p_callback);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4c1150
-void cRenderer::FUN_004c1150(tMaterialCallback p_callback)
+void cRenderer::UnregisterMaterialAnimator(tMaterialCallback p_callback)
 {
 	for (int i = 0; i < m_numMaterialAnimators; i++) {
 		if (m_pMaterialAnimators[i].m_callback == p_callback) {
 			cMaterial* material = GetMaterial((unsigned char*) m_pMaterialAnimators[i].m_name);
 			if (material != 0) {
-				material->FUN_004c06a0(p_callback);
+				material->RemoveUpdateCallback(p_callback);
 			}
 			m_numMaterialAnimators--;
 			if (i < m_numMaterialAnimators) {

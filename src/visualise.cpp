@@ -125,7 +125,7 @@ int vizEnabled()
 void vizShutDown(int p_a, int p_b, int p_c)
 {
 	if (vizEnabled()) {
-		vizVertexPack.FUN_005028d0(p_b, (void*) p_a, p_c);
+		vizVertexPack.Set(p_b, (void*) p_a, p_c);
 	}
 }
 
@@ -133,7 +133,7 @@ void vizShutDown(int p_a, int p_b, int p_c)
 void vizStartup(int p_a, int p_b, int p_c)
 {
 	if (vizEnabled()) {
-		vizTrianglePack.FUN_005028d0(p_b, (void*) p_a, p_c);
+		vizTrianglePack.Set(p_b, (void*) p_a, p_c);
 	}
 }
 
@@ -153,8 +153,8 @@ void vizAddMesh(const Vector& p_pos, const Matrix& p_rot, const Vector& p_scale,
 			buffer->m_flags &= 0xfff9;
 		}
 
-		vizVertexPack.FUN_00502a10(vertices);
-		vizTrianglePack.FUN_00502a10(indices);
+		vizVertexPack.SetBuffer(vertices);
+		vizTrianglePack.SetBuffer(indices);
 
 		int vertexCount = buffer->m_vertexCount;
 		int triangleCount = buffer->m_triangleCount;
@@ -183,8 +183,8 @@ void vizReset()
 {
 	if (vizEnabled()) {
 		vizSetToDefault(1);
-		vizVertexPack.FUN_005028d0(0, 0, 0);
-		vizTrianglePack.FUN_005028d0(0, 0, 0);
+		vizVertexPack.Set(0, 0, 0);
+		vizTrianglePack.Set(0, 0, 0);
 
 		if (pvizModel) {
 			sVisBuffer* buffer = pvizModel->m_unk0x0c->m_unk0x10;
@@ -197,7 +197,7 @@ void vizReset()
 }
 
 // FUNCTION: LEGORACERS2 0x4e8890
-void FUN_004e8890(const Vector* p_pos, const Matrix* p_rot, const Vector* p_scale, void* p_vertices, int p_vertexCount, void* p_indices, int p_indexCount, int p_unused)
+void vizDrawShape(const Vector* p_pos, const Matrix* p_rot, const Vector* p_scale, void* p_vertices, int p_vertexCount, void* p_indices, int p_indexCount, int p_unused)
 {
 	if (vizEnabled()) {
 		vizShutDown((int) p_vertices, p_vertexCount, 0xc);
@@ -245,7 +245,7 @@ void vizAddCylinder(const Vector& p_pos, const Vector& p_dir, float p_radius, fl
 		Matrix rot;
 		rot.CreateReorientationMatrix(up, p_dir);
 		int visible = vizCameraInCylinder(p_pos, p_dir, p_radius, p_height);
-		FUN_004e8890(&p_pos, &rot, &scale, vzCylinderV, vzCylinderVnum, vzCylinderI, vzCylinderInum, visible);
+		vizDrawShape(&p_pos, &rot, &scale, vzCylinderV, vzCylinderVnum, vzCylinderI, vzCylinderInum, visible);
 	}
 }
 
@@ -261,7 +261,7 @@ void vizAddSphere(const Vector& p_pos, float p_radius)
 		scale.m_y = p_radius;
 		scale.m_z = p_radius;
 		int visible = vizCameraInSphere(p_pos, p_radius);
-		FUN_004e8890(&p_pos, &identity, &scale, vzSphereV, vzSphereVnum, vzSphereI, vzSphereInum, visible);
+		vizDrawShape(&p_pos, &identity, &scale, vzSphereV, vzSphereVnum, vzSphereI, vzSphereInum, visible);
 	}
 }
 

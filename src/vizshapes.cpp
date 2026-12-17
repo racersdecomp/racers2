@@ -374,7 +374,7 @@ int ConeInitialised = VizConeGeneric((sVizVertex*) vzConeV, vzConeVnum, (unsigne
 int ArrowInitialised = VizArrowGeneric((sVizVertex*) vzArrowV, vzArrowVnum, (unsigned short*) vzArrowI, vzArrowInum);
 
 // FUNCTION: LEGORACERS2 0x5028d0
-void cVizBatch::FUN_005028d0(int p_count, void* p_data, int p_stride)
+void cVizBatch::Set(int p_count, void* p_data, int p_stride)
 {
 	m_count = p_count;
 	m_data = p_data;
@@ -412,11 +412,11 @@ void vzVertexPack::Build(int p_a, cRGBA p_colour, vzPhysics* p_transform, vzPhys
 // FUNCTION: LEGORACERS2 0x5029f0
 cVizBatch::cVizBatch()
 {
-	FUN_005028d0(0, 0, 0);
+	Set(0, 0, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x502a10 FOLDED
-void cVizBatch::FUN_00502a10(void* p_buffer)
+void cVizBatch::SetBuffer(void* p_buffer)
 {
 	m_buffer = p_buffer;
 }

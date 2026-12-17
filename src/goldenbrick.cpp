@@ -79,7 +79,7 @@ void cGoldenBrick::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
 		if (((cStoryManager*) gTheGameManager.m_pStoryManager)->RegisterGoldenBrick(this)) {
-			FUN_0043c140(1);
+			StartFade(1);
 
 			m_inst = new cRenderObject(this, g_emptyName);
 
@@ -360,7 +360,7 @@ int cGoldenBrick::PreventCollisionImpulse(cCollisionInfo* p_contact)
 }
 
 // FUNCTION: LEGORACERS2 0x43c140
-void cGoldenBrick::FUN_0043c140(int p_collected)
+void cGoldenBrick::StartFade(int p_collected)
 {
 	if (p_collected != 0) {
 		SwitchVisOnOff(1);
@@ -376,7 +376,7 @@ void cGoldenBrick::FUN_0043c140(int p_collected)
 // FUNCTION: LEGORACERS2 0x43c190
 void cGoldenBrick::GoldenBrickCollected()
 {
-	FUN_0043c140(0);
+	StartFade(0);
 }
 
 // FUNCTION: LEGORACERS2 0x43c1a0

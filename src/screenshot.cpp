@@ -23,14 +23,14 @@ int g_screenShotPending = 0;
 
 
 // FUNCTION: LEGORACERS2 0x4bb1f0
-void FUN_004bb1f0(const sFileName* p_dir)
+void SetScreenShotDirectory(const sFileName* p_dir)
 {
 	g_screenShotDir = *p_dir;
 	g_screenShotPending = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb210
-void FUN_004bb210()
+void TakeScreenShot()
 {
 	IDirect3DSurface8* surface = 0;
 	unsigned short screenWidth = GetSystemMetrics(SM_CXSCREEN);
@@ -120,7 +120,7 @@ void FUN_004bb210()
 	infoHeader.biClrImportant = 0;
 
 	CreateDirectoryA(g_screenShotDir.m_name, NULL);
-	cFileCat::GetFileCat()->FUN_004a2d80(1, 1);
+	cFileCat::GetFileCat()->SetFlags(1, 1);
 
 	int found = 0;
 	char path[0x80];
@@ -146,7 +146,7 @@ void FUN_004bb210()
 		file.CloseFile();
 	}
 
-	cFileCat::GetFileCat()->FUN_004a2d80(1, 0);
+	cFileCat::GetFileCat()->SetFlags(1, 0);
 	free(pixels);
 	surface->UnlockRect();
 	if (surface) {

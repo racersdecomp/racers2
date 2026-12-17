@@ -23,7 +23,7 @@ public:
 	virtual __int64 GetVFrame() { return 0; }
 	virtual int GetCPURating();                                        // CPU speed score (m_speed)
 
-	__int64 FUN_004b2c00(); // read the time stamp counter
+	__int64 ReadTimeStampCounter(); // rdtsc. UNSURE-NAME
 
 	int m_depth;          // 0x04 entries used in m_stack
 	__int64 m_stack[10];  // 0x08

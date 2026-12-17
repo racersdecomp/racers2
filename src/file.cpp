@@ -277,7 +277,7 @@ void cFile::InternalCloseFile()
 }
 
 // FUNCTION: LEGORACERS2 0x4a4b80
-int cFile::FUN_004a4b80(const char* p_name)
+int cFile::FindFileExists(const char* p_name)
 {
 	WIN32_FIND_DATAA data;
 	HANDLE find = FindFirstFileA(p_name, &data);
@@ -291,7 +291,7 @@ int cFile::FUN_004a4b80(const char* p_name)
 
 // Drive type of the drive p_path starts with ("X:\").
 // FUNCTION: LEGORACERS2 0x4a4bc0
-int FUN_004a4bc0(const char* p_path)
+int GetPathDriveType(const char* p_path)
 {
 	char root[12];
 	char* dst = root;

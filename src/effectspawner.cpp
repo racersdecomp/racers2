@@ -1,4 +1,4 @@
-// fxclients.h before effectsmanager.h: the original flushes sFxPool::FUN_00473b30 after cBoulderObject's inlines.
+// fxclients.h before effectsmanager.h: the original flushes sFxPool::GetItem after cBoulderObject's inlines.
 #include "speedconv.h"
 #include "gamestatics.h"
 #include "fxclients.h"
@@ -84,7 +84,7 @@ cExplosionManager::cExplosionManager()
 void cExplosionManager::ReinitialiseElements(int p_count, sFxPool* p_pool)
 {
 	for (int i = 0; i < p_count; i++) {
-		p_pool->FUN_00473b30(i)->Reinitialise();
+		p_pool->GetItem(i)->Reinitialise();
 	}
 }
 
@@ -101,7 +101,7 @@ inline void sFxPool::Init(cExplosionRenderer* p_data, int p_stride, int p_count)
 	m_count = p_count;
 	m_used = 0;
 	for (int i = 0; i < m_count; i++) {
-		FUN_00473b30(i)->Initialise();
+		GetItem(i)->Initialise();
 	}
 }
 
@@ -178,7 +178,7 @@ void cExplosionManager::Initialise()
 
 		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 		for (i = 0; i < 0x20; i++) {
-			cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_explosionSmokingDebris.FUN_00473b30(i);
+			cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_explosionSmokingDebris.GetItem(i);
 			sprintf(ExplosionObjectGM.m_name.GetString(), "Explosion Boulder %d", i);
 			item->m_host = new cBoulderObject(8, &ExplosionObjectGM);
 			item->GetHost()->InitialiseObject();
@@ -193,7 +193,7 @@ void cExplosionManager::Initialise()
 			item->m_sound->SetObjectDistances(150.0f, 250.0f);
 		}
 
-		cExplosionSmokingDebris* first = (cExplosionSmokingDebris*) m_explosionSmokingDebris.FUN_00473b30(0);
+		cExplosionSmokingDebris* first = (cExplosionSmokingDebris*) m_explosionSmokingDebris.GetItem(0);
 		m_pRockModel = first->GetHost()->m_pRenderObject->m_pModel;
 	}
 	else {
@@ -271,7 +271,7 @@ void cExplosionManager::Shutdown()
 	int i;
 	cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 	for (i = 0x1f; i >= 0; i--) {
-		cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_explosionSmokingDebris.FUN_00473b30(i);
+		cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_explosionSmokingDebris.GetItem(i);
 		sm->SfxRemoveSound(item->m_sound);
 		item->m_host->m_pRenderObject->m_pModel = m_pRockModel;
 		item->m_host->ShutDownObject();
@@ -288,13 +288,13 @@ void cExplosionManager::Shutdown()
 	cRenderer::Instance()->UnloadTexture(m_firetrailTexture, 1);
 	cRenderer::Instance()->UnloadTexture(m_fireballTexture, 1);
 
-	m_explosionSparks.FUN_00473ec0();
-	m_explosionScreenFlash.FUN_00473ec0();
-	m_explosionSmokingDebris.FUN_00473ec0();
-	m_explosionCampFires.FUN_00473ec0();
-	m_explosionBlastRings.FUN_00473ec0();
-	m_explosionHotFragments.FUN_00473ec0();
-	m_explosionFireballs.FUN_00473ec0();
+	m_explosionSparks.Shutdown();
+	m_explosionScreenFlash.Shutdown();
+	m_explosionSmokingDebris.Shutdown();
+	m_explosionCampFires.Shutdown();
+	m_explosionBlastRings.Shutdown();
+	m_explosionHotFragments.Shutdown();
+	m_explosionFireballs.Shutdown();
 
 	if (m_pElements != 0) {
 		operator delete(m_pElements);
@@ -306,11 +306,11 @@ void cExplosionManager::Shutdown()
 // Inline: the spawner's shut-down 0x473c80 expands it for six pools and calls this out-of-line copy for the
 // seventh (inline budget, rules I1/I2).
 // FUNCTION: LEGORACERS2 0x473ec0
-inline void sFxPool::FUN_00473ec0()
+inline void sFxPool::Shutdown()
 {
 	if (m_data != 0) {
 		for (int i = m_count - 1; i >= 0; i--) {
-			FUN_00473b30(i)->Shutdown();
+			GetItem(i)->Shutdown();
 		}
 		operator delete(m_data);
 		m_data = 0;

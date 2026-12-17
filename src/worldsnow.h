@@ -19,8 +19,8 @@ class cCamera;
 struct sSnowSlot {
 	sSnowSlot() : m_sprite(0) {}
 
-	void FUN_0046d880(float p_aspect); // restart at a random position
-	float FUN_0046d7f0();              // random screen coordinate
+	void Restart(float p_aspect); // restart at a random position. UNSURE-NAME
+	float RandomScreenCoord(); // UNSURE-NAME
 
 	cOverlay* m_sprite; // 0x00
 	int m_age;                // 0x04 updates since the last change of m_target
@@ -53,9 +53,9 @@ public:
 	void RenderDirectly(void* p_a); // 0x46e3a0 draw
 	void Shutdown();        // 0x46e5c0 shut down
 
-	void FUN_0046e650(Vector* p_out); // random flake velocity
+	void GetRandomVelocity(Vector* p_out); // random flake velocity. UNSURE-NAME
 	void SetupParticles();             // scatter all flakes around the camera
-	float FUN_0046d9e0();            // random flake offset
+	float GetRandomOffset(); // random flake offset. UNSURE-NAME
 
 	cCamera* m_owner;            // 0x004 the camera this snow is drawn for
 	cParticle** m_flakes; // 0x008 array of m_numFlakes pool nodes
