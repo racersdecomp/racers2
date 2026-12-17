@@ -91,7 +91,7 @@ public:
 		if (!p_a) {
 			return 1;
 		}
-		return ~m_unk0x0c & 1;
+		return !m_pathedMobile;
 	}
 	// FUNCTION: LEGORACERS2 0x42f230
 	virtual int GetPhysicsGroup()

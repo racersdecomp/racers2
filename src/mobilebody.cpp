@@ -127,7 +127,7 @@ void cMobilePhysics::BumpMobilePhysicsValue()
 void cMobilePhysics::InitMobilePhysics(cObject* p_owner)
 {
 	Vector zero(0.0f, 0.0f, 0.0f);
-	m_unk0x0c &= ~2;
+	m_foundContact = 0;
 	m_p = zero;
 	m_l = zero;
 	m_vel = zero;
@@ -148,7 +148,7 @@ void cMobilePhysics::InitMobilePhysics(cObject* p_owner)
 			if (!IsMobile(0)) {
 				fixed = 0;
 			}
-			m_unk0x0cBits.m_bit0 = fixed;
+			m_pathedMobile = fixed;
 		}
 		m_pos = m_pInitDataStore->m_placement.m_pos;
 		m_rot = m_pInitDataStore->m_placement.m_rot;
@@ -256,7 +256,7 @@ int cMobilePhysics::StandardPreparePhysics()
 	m_t.SetScaled(m_l, PhysicsDampingConst);
 	m_f.SetScaled(m_p, PhysicsDampingConst);
 	m_f.m_y = AccelDueToGravity * m_mass + m_f.m_y;
-	if (m_unk0x0c & 1) {
+	if (m_pathedMobile) {
 		m_t = Vector(0.0f, 0.0f, 0.0f);
 		m_f = Vector(0.0f, 0.0f, 0.0f);
 	}
@@ -266,11 +266,11 @@ int cMobilePhysics::StandardPreparePhysics()
 // FUNCTION: LEGORACERS2 0x4a6710
 void cMobilePhysics::FUN_004a6710()
 {
-	if ((m_unk0x0c & 2) && m_vel.GetLengthSquared() < 0.01f && m_w.GetLengthSquared() < 0.5f) {
+	if (m_foundContact && m_vel.GetLengthSquared() < 0.01f && m_w.GetLengthSquared() < 0.5f) {
 		cObjectControl& flags = m_owner->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		flags.SetPhysicsSleep(1);
 	}
-	m_unk0x0c &= ~2;
+	m_foundContact = 0;
 }
 
 
@@ -286,7 +286,7 @@ int cMobilePhysics::StandardUpdatePhysics()
 	if (ownerFlags.EditorSleepAll | ownerFlags.GetPhysicsSleep()) {
 		return 0;
 	}
-	if (m_unk0x0c & 1) {
+	if (m_pathedMobile) {
 		return 0;
 	}
 
@@ -330,7 +330,7 @@ void cAtomPhysics::TryToSleep()
 		if (self->m_vel.GetLengthSquared() <= cMobilePhysics::m_SleepingMinVelSq) {
 			float spin = self->m_w.GetLengthSquared();
 			if (spin < cMobilePhysics::m_SleepingMinwSq) {
-				self->m_unk0x0c |= 2;
+				self->m_foundContact = 1;
 				return;
 			}
 			if (spin < cMobilePhysics::m_DampingMinwSq) {
@@ -341,7 +341,7 @@ void cAtomPhysics::TryToSleep()
 			}
 		}
 	}
-	self->m_unk0x0c &= ~2;
+	self->m_foundContact = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a6bb0

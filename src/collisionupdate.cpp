@@ -120,7 +120,7 @@ void cObject::UpdateCollObjectPosition()
 	cAtomPhysics* body = m_pPhysicsObject;
 	int handle;
 
-	if (body->m_unk0x0cBits.m_bit0) {
+	if (body->m_pathedMobile) {
 		handle = -2;
 	}
 	else if (body->IsMobile(0) && FUN_inline_ObjectFrozen(&body->m_owner->GetControl())) {
@@ -209,8 +209,8 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 			float approach = c->m_relVel.Dot(c->m_normal);
 			if (approach <= cPassiveForceObject::m_MaxContactNormalSpeed * -0.5f) {
 				c->m_flags = 1;
-				a->m_unk0x0c &= ~2;
-				b->m_unk0x0c &= ~2;
+				a->m_foundContact = 0;
+				b->m_foundContact = 0;
 			}
 			else if (approach >= cPassiveForceObject::m_MaxContactNormalSpeed) {
 				c->m_flags = 0x10;
