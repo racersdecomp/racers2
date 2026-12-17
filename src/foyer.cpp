@@ -181,7 +181,7 @@ int cFoyerManager::UpdateObject(float p_time)
 		m_hotSpot = -1;
 		int slot;
 		if (gpRaceData->m_adventureMode != 0 && m_unk0xe4 == 0) {
-			slot = gTheGameManager.m_pStoryManager->m_unk0x1df0;
+			slot = gTheGameManager.m_pStoryManager->m_foyerStartSlot;
 		}
 		else {
 			slot = tFoyerHotSpotJumpPoint;
@@ -225,7 +225,7 @@ int cFoyerManager::UpdateObject(float p_time)
 		gpInputSystem->SwitchAllForceFeedback(1);
 		SetBossGate();
 		if (gpRaceData->m_worldID == tWorldSandyBay) {
-			SetChallengePositions(gTheGameManager.m_pStoryManager->m_unk0x1de4);
+			SetChallengePositions(gTheGameManager.m_pStoryManager->m_storyScript);
 		}
 
 		FUN_inline_GetLoopTimeController()->ResetTimer(0);
@@ -412,7 +412,7 @@ void cFoyerManager::GoToWorld(int p_a)
 {
 	m_state = tFoyerStateTeleport;
 	m_unk0xe0 = p_a;
-	gTheGameManager.m_pStoryManager->m_unk0x1df0 = gpRaceData->m_worldID + tFoyerHotSpotJumpPoint;
+	gTheGameManager.m_pStoryManager->m_foyerStartSlot = gpRaceData->m_worldID + tFoyerHotSpotJumpPoint;
 }
 
 // FUNCTION: LEGORACERS2 0x43aaf0
@@ -421,10 +421,10 @@ void cFoyerManager::GoToRace(int p_raceNumber)
 	gpRaceData->m_trackID = p_raceNumber;
 	if (gpRaceData->m_worldID) {
 		DoScreenFade(tFoyerStateStartRace);
-		gTheGameManager.m_pStoryManager->m_unk0x1df0 = p_raceNumber - 1;
+		gTheGameManager.m_pStoryManager->m_foyerStartSlot = p_raceNumber - 1;
 	} else {
 		m_state = tFoyerStateStartRace;
-		gTheGameManager.m_pStoryManager->m_unk0x1df0 = p_raceNumber - 1;
+		gTheGameManager.m_pStoryManager->m_foyerStartSlot = p_raceNumber - 1;
 	}
 }
 
@@ -433,7 +433,7 @@ void cFoyerManager::GoToBonus(int p_a, int p_b)
 {
 	gpRaceData->m_trackID = p_a + 1;
 	DoScreenFade(tFoyerStateStartBonus);
-	gTheGameManager.m_pStoryManager->m_unk0x1df0 = p_b + tFoyerHotSpotBonus;
+	gTheGameManager.m_pStoryManager->m_foyerStartSlot = p_b + tFoyerHotSpotBonus;
 }
 
 // FUNCTION: LEGORACERS2 0x43ab70

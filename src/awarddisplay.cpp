@@ -80,7 +80,7 @@ int cAwardDisplay::IsAwardOn()
 	}
 
 	if (gpRaceData->m_worldID == tWorldXalax) {
-		return gTheGameManager.m_pStoryManager->m_unk0x1e00;
+		return gTheGameManager.m_pStoryManager->m_xalaxBossBeaten;
 	}
 
 	return gTheGameManager.m_pStoryManager->m_medals.HasCarUpgradeForWorld(gpRaceData->m_worldID);

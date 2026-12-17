@@ -61,7 +61,7 @@ int cObject::IsVisible()
 	if (map) {
 		RelinkToOcclusion((cOcclusionDeterminer*) map);
 		int row = m_occlusion.m_layer;
-		if (row >= 0 && ((map->m_unk0xb0[row].m_cells[m_occlusion.m_index] >> m_occlusion.m_bitShift) & 3) == 2) {
+		if (row >= 0 && ((map->m_viewerRows[row].m_cells[m_occlusion.m_index] >> m_occlusion.m_bitShift) & 3) == 2) {
 			return 0;
 		}
 	}

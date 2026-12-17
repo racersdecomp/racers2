@@ -7,7 +7,7 @@
 
 // Saved game progress (0x4108b0 - 0x4120c0): the object behind the pointer at 0x554484 holds the
 // per-player records, the unlock bit sets and the career state, with a backup copy of the whole
-// 0x1e34 byte block that is restored by StartLoadedAdventure. All names here are guesses from behaviour.
+// 0x1e34 byte block that is restored by StartLoadedAdventure.
 
 // Bit sets of the career (0x1df4). SIZE 0x08
 struct cGoldenBrickAwards {
@@ -52,9 +52,9 @@ struct cCarUpgradeAwards {
 typedef sPlayerName sSaveName;
 
 // One race record of the live block: the car saved for that race. It is the car record itself (PS2
-// sBrickCreationWrapper: same layout, BrickData = sBrickCreationInfo[36]). Its empty constructor is left out of
+// sBrickCreationWrapper: same layout, BrickData = sBrickCreationInfo[36]). Its empty constructor is out of
 // line at the live block's ten records (the shared 0x409190) and expanded for the backup block, whose brick
-// arrays run the vector constructor iterator. The brick array member is what two former INLINE-PADs stood for.
+// arrays run the vector constructor iterator.
 typedef sBrickCreationWrapper sSaveRecord;
 
 // The block copied to and from the backup. SIZE 0x1e34
@@ -66,19 +66,19 @@ struct sSaveDataT {
 	sCharacterInfo m_colours[2]; // 0x0030 PS2 StoredCharacters
 	int m_values[2];          // 0x0050
 	R m_records[10];          // 0x0058
-	int m_unk0x1de0;          // 0x1de0
-	int m_unk0x1de4;          // 0x1de4
-	int m_unk0x1de8;          // 0x1de8 eStoryFinishAction
-	int m_unk0x1dec;          // 0x1dec
-	int m_unk0x1df0;          // 0x1df0
+	int m_worldID;              // 0x1de0 world to resume in (UNSURE-NAME)
+	int m_storyScript;          // 0x1de4 eStoryScript reached (UNSURE-NAME)
+	int m_finishAction;         // 0x1de8 eStoryFinishAction (UNSURE-NAME)
+	int m_targetJumpPoint;      // 0x1dec foyer target after SetTargetJumpPoint (UNSURE-NAME)
+	int m_foyerStartSlot;       // 0x1df0 foyer start position to return to (UNSURE-NAME)
 	cGoldenBrickAwards m_unlocks;       // 0x1df4
 	cCarUpgradeAwards m_medals;         // 0x1dfc
-	int m_unk0x1e00;          // 0x1e00
+	int m_xalaxBossBeaten;      // 0x1e00 (UNSURE-NAME)
 	cTrackLockData m_raceBits; // 0x1e04
-	cCarLockData m_unk0x1e24; // 0x1e24
-	float m_unk0x1e28;        // 0x1e28
+	cCarLockData m_wonCars;     // 0x1e24 cars won from bosses (UNSURE-NAME)
+	float m_difficultyOffset;   // 0x1e28 adjusted from lap times (UNSURE-NAME)
 	int m_magic;              // 0x1e2c 0xb00bface
-	int m_unk0x1e30;          // 0x1e30
+	int m_checkSum;             // 0x1e30 of the first 0x1e30 bytes, for the save file (UNSURE-NAME)
 };
 typedef sSaveDataT<sSaveRecord> sSaveData;
 
@@ -107,7 +107,7 @@ enum eStoryScript {
 	tStoryScriptPolicemanChallenge = 6
 };
 
-// m_unk0x1de8: what NotifySecondariesHaveFinished does next. UNSURE-NAME: ours, from behaviour.
+// m_finishAction: what NotifySecondariesHaveFinished does next. UNSURE-NAME: ours, from behaviour.
 enum eStoryFinishAction {
 	tStoryFinishNone = -1,
 	tStoryFinishLoadedGame = 0,    // StartLoadedAdventure
@@ -117,7 +117,7 @@ enum eStoryFinishAction {
 	tStoryFinishJumpPointHint = 4  // the hint after it
 };
 
-// The Game Manager's m_unk0x8c (gTheGameManager.m_pStoryManager).
+// Held by the Game Manager (gTheGameManager.m_pStoryManager).
 // The saved game. The block at 0x1e34 is the backup of the one at 0. SIZE 0x3c74
 class cStoryManager : public sSaveData {
 public:

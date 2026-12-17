@@ -888,7 +888,7 @@ void cRaceManager::AdjustDynamicDifficulty()
 				change = -g_k0x52f734;
 			}
 
-			gTheGameManager.m_pStoryManager->m_unk0x1e28 = change + gTheGameManager.m_pStoryManager->m_unk0x1e28;
+			gTheGameManager.m_pStoryManager->m_difficultyOffset = change + gTheGameManager.m_pStoryManager->m_difficultyOffset;
 		}
 	}
 }

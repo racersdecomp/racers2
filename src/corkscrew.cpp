@@ -271,8 +271,7 @@ void cWeaponCorkScrew::UseWeapon()
 
 	Matrix mat;
 	mat = *m_unk0x190->GetOrientation();
-	// rt7, REAL BUG: the original reads columns 1 and 2 (mat + 4 / + 0x10 / + 0x1c and + 8 / + 0x14 / + 0x20);
-	// we read columns 0 and 1 (the demo's first divergence on Mars, frame 6544)
+	// Heading and thrust come from columns 1 and 2 of the kart's orientation.
 	m_heading.Set(mat.m_m[0][1], mat.m_m[1][1], mat.m_m[2][1]);
 	m_thrust.Set(mat.m_m[0][2], mat.m_m[1][2], mat.m_m[2][2]);
 	m_thrust *= 1500.0f;
@@ -521,7 +520,7 @@ void cWeaponCorkScrew::AddFurrow(Vector* p_pos, int p_flag)
 		m_skidmark = trails->StartSkidmark(1.5f, pos, m_trailDir, cBGRA(0x10, 0x10, 0x10, 0x20));
 	}
 	else {
-		// one ternary of two colour temporaries: orig dark in the dead p_pos slot, grey in the p_flag slot (F8)
+		// One ternary of two colour temporaries (two separate calls compile differently).
 		trails->AddSkidmark(m_skidmark, pos, m_trailDir, p_flag ? cBGRA(0x10, 0x10, 0x10, 0x20) : cBGRA(0x80, 0x80, 0x80, 0xff));
 	}
 	m_sounds[3]->StartSound();
@@ -548,7 +547,7 @@ void cWeaponCorkScrew::InitEngineEffect()
 	sCorkQuad* quad = m_trailQuads;
 
 	for (int i = 8; i != 0; i--) {
-		quad->m_unk0x04 = 2;
+		quad->m_blend = 2;
 		quad->m_texture = texture;
 		quad->m_verts[0].m_u = 0.0f;
 		quad->m_verts[1].m_u = 1.0f;

@@ -48,10 +48,10 @@ struct cOcclusionGridInfo {
 struct sOcclusionRow {
 	unsigned char* m_cells;    // 0x00
 	unsigned char m_level;     // 0x04
-	char m_log2Width;          // 0x05 signed: 0x4d4a50 loads it with movsx
+	char m_log2Width;          // 0x05 signed
 	short m_unk0x06;           // 0x06
 
-	// The 2-bit visibility of cell (p_x, p_y) (op64: were file-local in occlusion.cpp). UNSURE-NAME
+	// The 2-bit visibility of cell (p_x, p_y). UNSURE-NAME
 	unsigned int GetVisibility(int p_x, int p_y) const
 	{
 		int index = (p_y << m_log2Width) + p_x;
@@ -83,20 +83,18 @@ struct sOcclusionGrid {
 // SIZE 0x1b4
 class cOcclusionDeterminer {
 public:
-	// Whether a link's grid cell is marked occluded (2) in the viewer's rows (op63: was watercourse.cpp's file-local
-	// copy). UNSURE-NAME
+	// Whether a link's grid cell is marked occluded (2) in the viewer's rows. UNSURE-NAME
 	int IsLinkOccluded(const cOcclusionLink& p_link)
 	{
 		int cell = p_link.m_layer;
-		return cell >= 0 && ((m_unk0xb0[cell].m_cells[p_link.m_index] >> p_link.m_bitShift) & 3) == tVisibilityHidden;
+		return cell >= 0 && ((m_viewerRows[cell].m_cells[p_link.m_index] >> p_link.m_bitShift) & 3) == tVisibilityHidden;
 	}
 	static cOcclusionDeterminer* pOcclusionDeter; // PS2 cOcclusionDeterminer::pOcclusionDeter (0x67bafc)
 	cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, int p_maxSize, int p_generate); // 0x4d2cb0
 	~cOcclusionDeterminer();                                                                      // 0x4d34d0
 
 	void SetupGridInformation(cTerrain2& p_terrain);
-	// The box at (x, y) of a level (PS2 GetGridInfo(int,int,int), inline; SetupGridInformation reads the level below
-	// through it: `level - 1` stays a value).
+	// The box at (x, y) of a level (PS2 GetGridInfo(int,int,int), inline).
 	cOcclusionGridInfo* GetGridInfo(int p_level, int p_x, int p_y)
 	{
 		return &m_grid[p_level][(p_y << (m_log2Width - p_level)) + p_x];
@@ -131,14 +129,14 @@ public:
 	int m_levelBytes[8];                  // 0x88 bytes of visibility data per viewer cell and level
 	int m_log2Width;                      // 0xa8
 	sOcclusionRow* m_rowsBase;            // 0xac one row per level per viewer cell, plus a default
-	sOcclusionRow* m_unk0xb0;             // 0xb0 the rows of the viewer's cell (objectrender.cpp)
-	sOcclusionRow* m_unk0xb4;             // 0xb4 the default (outside the map) rows
+	sOcclusionRow* m_viewerRows;          // 0xb0 the rows of the viewer's cell (UNSURE-NAME)
+	sOcclusionRow* m_defaultRows;         // 0xb4 the rows used outside the map (UNSURE-NAME)
 	unsigned char* m_visData;             // 0xb8
 	int m_numRows;                        // 0xbc viewer cells + 1
 	int m_numLevels;                      // 0xc0
 	int m_visSize;                        // 0xc4
-	float m_unk0xc8;                      // 0xc8 5.0
-	float m_unk0xcc;                      // 0xcc 10.0
+	float m_viewerExtraHeight;            // 0xc8 added above the viewer's box (5.0) (UNSURE-NAME)
+	float m_targetExtraHeight;            // 0xcc added above a looked-at box (10.0) (UNSURE-NAME)
 	int m_width;                          // 0xd0 cells
 	int m_height;                         // 0xd4
 	float m_cellSizeX;                    // 0xd8
@@ -148,7 +146,7 @@ public:
 	int m_tilesPerCell;                   // 0xe8
 	int m_unk0xec;                        // 0xec height - 1
 	int m_log2Height;                     // 0xf0
-	int m_unk0xf4;                        // 0xf4 log2 of m_tilesPerCell PS2? Polygons
+	int m_log2TilesPerCell;               // 0xf4 (UNSURE-NAME)
 	sOcclusionGrid* m_invisible;          // 0xf8
 	int m_invisibleCount;                 // 0xfc
 	sOcclusionRow** m_visibleList;        // 0x100 rows of the invisible grids that can be seen
@@ -159,7 +157,7 @@ public:
 	int m_unk0x1a8;                       // 0x1a8
 	cSourceVertexBuffer* m_vbA;           // 0x1ac terrain grid vertices
 	cSourceVertexBuffer* m_vbB;           // 0x1b0 quads
-	void CalculateStatistics(); // PS2, unreferenced (no PC code) (hdr28)
+	void CalculateStatistics(); // PS2, unreferenced (no PC code)
 	void DrawBoundingBoxes(); // PS2 link map only (dead-stripped: no body, return type unknown, void assumed)
 };
 
