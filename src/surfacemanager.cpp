@@ -13,7 +13,7 @@ cSurfaceManagerBase* cSurfaceManagerBase::pSurfaceManager;
 // FUNCTION: LEGORACERS2 0x4e7de0
 sSurface* cSurfaceManager::GetpSurface(int p_index)
 {
-	return (sSurface*) &m_table.m_surfaces[p_index];
+	return &m_table.m_surfaces[p_index];
 }
 
 // VTABLE: LEGORACERS2 0x536cf8
