@@ -83,7 +83,7 @@ struct sSeaGrid {
 	int m_rows;         // 0x04
 	int m_vertices;     // 0x08
 	int m_indices;      // 0x0c
-	sVec2 m_step;       // 0x10 x, y step in the cell (InitialiseObject assigns it whole)
+	sPoint m_step;       // 0x10 x, y step in the cell (InitialiseObject assigns it whole)
 };
 
 // The eight corner points the terrain reports for a tile. The empty destructor is required by the
@@ -137,7 +137,7 @@ public:
 	float m_wavePhase;                     // 0x22c radians (UNSURE-NAME)
 	float m_waveHeight;                    // 0x230 current height offset from the level (UNSURE-NAME)
 	float m_fadeDepth;                     // 0x234 water deeper than this is opaque (UNSURE-NAME)
-	sVec2 m_textureScroll;                 // 0x238 added to each cell's texture coordinates (UNSURE-NAME)
+	sPoint m_textureScroll;                 // 0x238 added to each cell's texture coordinates (UNSURE-NAME)
 	cBGRA m_vertexColour;                  // 0x240 (UNSURE-NAME)
 	unsigned short* m_indexCursor;         // 0x244 index write pointer (UNSURE-NAME)
 	cTerrain2* m_terrain;                  // 0x248 (UNSURE-NAME)

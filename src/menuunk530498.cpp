@@ -34,7 +34,7 @@ cPostRaceInfo::cPostRaceInfo() : cMenuItem(-1)
 }
 
 // FUNCTION: LEGORACERS2 0x426460
-void cPostRaceInfo::Begin(int p_id, const sVec2& p_pos)
+void cPostRaceInfo::Begin(int p_id, const sPoint& p_pos)
 {
 	cMenuItem::Begin();
 	int i = 0;
@@ -45,13 +45,13 @@ void cPostRaceInfo::Begin(int p_id, const sVec2& p_pos)
 	desc.m_scale = 1.0f;
 	desc.m_speed = 0;
 	desc.m_viewport = tOverlayCameraFull;
-	desc.m_clip[0] = sVec2(0.0f, 0.0f);
-	desc.m_clip[1] = sVec2(1.0f, 1.0f);
+	desc.m_clip[0] = sPoint(0.0f, 0.0f);
+	desc.m_clip[1] = sPoint(1.0f, 1.0f);
 	desc.m_font = m_font;
 	desc.m_layer = 9;
 	switch (gpRaceData->m_raceType) {
 	case tRaceTypeLeague: {
-		sVec2 pos = p_pos;
+		sPoint pos = p_pos;
 		m_texts[0] = g_overlayManager.GetTextString(desc, -1);
 		m_texts[0]->SetScale(k_unk0x530494);
 		int id;
@@ -111,7 +111,7 @@ void cPostRaceInfo::End()
 }
 
 // FUNCTION: LEGORACERS2 0x426690
-void cPostRaceInfo::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
+void cPostRaceInfo::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
 	cTextString** text = m_texts;
@@ -128,10 +128,10 @@ void cPostRaceInfo::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 // FUNCTION: LEGORACERS2 0x4266d0
 void cPostRaceInfo::FindMenuItemBounds()
 {
-	m_boundsMin = sVec2(1.0f, 1.0f);
-	m_boundsMax = sVec2(0.0f, 0.0f);
-	sPoint2 min;
-	sPoint2 max;
+	m_boundsMin = sPoint(1.0f, 1.0f);
+	m_boundsMax = sPoint(0.0f, 0.0f);
+	sPoint min;
+	sPoint max;
 	cTextString** text = m_texts;
 	int i = 6;
 	do {

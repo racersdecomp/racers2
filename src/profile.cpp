@@ -48,21 +48,21 @@ inline void cTimeBar::SetScale(float p_scale)
 	float offset;
 
 	for (i = 0; i < 4; i++) {
-		sVec2 pos((c_profileRight - c_profileLeft) * ((float) i * c_profile60Hz / m_scale) + c_profileLeft, c_profileTop);
+		sPoint pos((c_profileRight - c_profileLeft) * ((float) i * c_profile60Hz / m_scale) + c_profileLeft, c_profileTop);
 		m_markers[i]->SetPosition(pos);
 
-		sVec2 size(0.01f, 0.02f);
+		sPoint size(0.01f, 0.02f);
 		m_markers[i]->SetSize(size);
 	}
 
 	for (i = 0; i < 4; i++) {
-		sVec2 pos(
+		sPoint pos(
 			(c_profileRight - c_profileLeft) * (((float) i * c_profile60Hz + c_profile120Hz) / m_scale) + c_profileLeft,
 			c_profileTop
 		);
 		m_markers[4 + i]->SetPosition(pos);
 
-		sVec2 size(0.005f, 0.02f);
+		sPoint size(0.005f, 0.02f);
 		m_markers[4 + i]->SetSize(size);
 	}
 
@@ -70,14 +70,14 @@ inline void cTimeBar::SetScale(float p_scale)
 		offset = (float) i * c_profile60Hz;
 
 		for (j = 0; j < 2; j++) {
-			sVec2 pos(
+			sPoint pos(
 				(c_profileRight - c_profileLeft) * ((((float) j * c_profile120Hz + offset) + c_profile240Hz) / m_scale) +
 					c_profileLeft,
 				c_profileTop
 			);
 			m_markers[8 + i * 2 + j]->SetPosition(pos);
 
-			sVec2 size(0.005f, 0.01f);
+			sPoint size(0.005f, 0.01f);
 			m_markers[8 + i * 2 + j]->SetSize(size);
 		}
 	}
@@ -169,17 +169,17 @@ cTimeBar::cTimeBar()
 
 	float y = c_profileTop + 0.05f;
 	int i;
-	sVec2 labelPos;
+	sPoint labelPos;
 	labelPos.m_x = 0.05f;
 
 	for (i = 0; i < 10; i++) {
 		m_timers[i].m_bar = CreateOverlay(&spriteDesc);
 		m_timers[i].m_bar->SetVisibility(0);
 
-		sVec2 pos(c_profileLeft, y);
+		sPoint pos(c_profileLeft, y);
 		m_timers[i].m_bar->SetPosition(pos);
 
-		sVec2 size(0.0f, c_profileRowHeight * 0.5f);
+		sPoint size(0.0f, c_profileRowHeight * 0.5f);
 		m_timers[i].m_bar->SetSize(size);
 
 		labelPos.m_y = y - c_profileRowHeight * 0.5f;
@@ -195,10 +195,10 @@ cTimeBar::cTimeBar()
 		m_markers[i] = CreateOverlay(&spriteDesc);
 		m_markers[i]->SetVisibility(1);
 
-		sVec2 pos(0.0f, c_profileTop);
+		sPoint pos(0.0f, c_profileTop);
 		m_markers[i]->SetPosition(pos);
 
-		sVec2 size(0.01f, 0.01f);
+		sPoint size(0.01f, 0.01f);
 		m_markers[i]->SetSize(size);
 	}
 }
@@ -220,7 +220,7 @@ void TimeBar_Stop(sTimeBarHandle* p_handle)
 		timer->m_time = (c_profileRight - c_profileLeft) * timer->m_time;
 		timer->m_running = 0;
 
-		sVec2 size(timer->m_time, c_profileRowHeight * 0.5f);
+		sPoint size(timer->m_time, c_profileRowHeight * 0.5f);
 		timer->m_bar->SetSize(size);
 		timer->m_bar->SetVisibility(1);
 	}

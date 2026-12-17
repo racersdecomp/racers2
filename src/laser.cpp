@@ -183,7 +183,7 @@ void cQuadRing::Render()
 
 // The texture rectangle every laser quad uses: no texture, the whole image (cTextureRect, overlay.h).
 // GLOBAL: LEGORACERS2 0x5726e8
-cTextureRect g_laserQuadDefaults = cTextureRect(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+cTextureRect g_laserQuadDefaults = cTextureRect(-1, sPoint(0.0f, 1.0f), sPoint(1.0f, 0.0f));
 
 // FUNCTION: LEGORACERS2 0x478890
 void cQuadRing::Build(const Vector& p_ringARef, const Vector& p_ringBRef, const cBGRA& p_color)

@@ -35,7 +35,7 @@ enum eMenuBoxPiece {
 
 // 0x417a00 (jmp thunk) / 0x417a10: dynamic initialiser of this unit's DOUBLE_PI (0x5611c0, maths.h).
 // Not annotated. The initialisers of the globals below (0x417a30 - 0x417cf0, each behind a jmp
-// thunk) are not annotated either. The ten sVec2 constants carry their PS2 Menu Box.cpp names.
+// thunk) are not annotated either. The ten sPoint constants carry their PS2 Menu Box.cpp names.
 
 // GLOBAL: LEGORACERS2 0x5301d4
 const float c_tipHalf = 0.5f;
@@ -63,34 +63,34 @@ const float g_menuBoxGrowEndTime = g_menuBoxExpandTime - g_menuBoxMainTime;
 // Corner/border sizes of the frame styles (standard, pause, viewport, tab), tab offset and shadow scale
 // (PS2 Menu Box.cpp .rodata 0x38c030-0x38c078).
 // GLOBAL: LEGORACERS2 0x5611d8
-const sVec2 MenuBoxStandardCornerSize = sVec2(1.0f / 16.0f, 1.0f / 12.0f);
+const sPoint MenuBoxStandardCornerSize = sPoint(1.0f / 16.0f, 1.0f / 12.0f);
 
 // GLOBAL: LEGORACERS2 0x561160
-const sVec2 MenuBoxStandardBorderSize = sVec2(0.04f, 0.04f);
+const sPoint MenuBoxStandardBorderSize = sPoint(0.04f, 0.04f);
 
 // GLOBAL: LEGORACERS2 0x5611b8
-const sVec2 MenuBoxPauseCornerSize = sVec2(0.125f, 1.0f / 6.0f);
+const sPoint MenuBoxPauseCornerSize = sPoint(0.125f, 1.0f / 6.0f);
 
 // GLOBAL: LEGORACERS2 0x561168
-const sVec2 MenuBoxPauseBorderSize = sVec2(0.1f, 0.1f);
+const sPoint MenuBoxPauseBorderSize = sPoint(0.1f, 0.1f);
 
 // GLOBAL: LEGORACERS2 0x561198
-const sVec2 MenuBoxViewPortCornerSize = sVec2(1.0f / 32.0f, 1.0f / 24.0f);
+const sPoint MenuBoxViewPortCornerSize = sPoint(1.0f / 32.0f, 1.0f / 24.0f);
 
 // GLOBAL: LEGORACERS2 0x5611c8
-const sVec2 MenuBoxViewPortBorderSize = sVec2(0.01f, 0.01f);
+const sPoint MenuBoxViewPortBorderSize = sPoint(0.01f, 0.01f);
 
 // GLOBAL: LEGORACERS2 0x561178
-const sVec2 MenuBoxTabCornerSize = sVec2(1.0f / 16.0f, 1.0f / 12.0f);
+const sPoint MenuBoxTabCornerSize = sPoint(1.0f / 16.0f, 1.0f / 12.0f);
 
 // GLOBAL: LEGORACERS2 0x5611a8
-const sVec2 MenuBoxTabBorderSize = sVec2(0.02f, 0.02f);
+const sPoint MenuBoxTabBorderSize = sPoint(0.02f, 0.02f);
 
 // GLOBAL: LEGORACERS2 0x561180
-const sVec2 MenuBoxTabOffset = sVec2(-0.01f, 0.0f);
+const sPoint MenuBoxTabOffset = sPoint(-0.01f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x561190
-const sVec2 MenuBoxShadowOffsetMult = sVec2(0.015f, 0.015f);
+const sPoint MenuBoxShadowOffsetMult = sPoint(0.015f, 0.015f);
 
 // FUNCTION: LEGORACERS2 0x417d10
 cMenuBox::cMenuBox()
@@ -110,23 +110,23 @@ void cMenuBox::ShutDown()
 	m_kind = tMenuBoxModeOff;
 	m_source = 0;
 	m_phase = tMenuBoxFadeModeOff;
-	m_velocity = sVec2(0.0f, 0.0f);
+	m_velocity = sPoint(0.0f, 0.0f);
 	m_timer = 0.0f;
 	m_currMenuType = tMenuTypeInvalid;
 	m_style = tMenuBoxStyleNone;
 	m_NextMenuBoxType = tMenuBoxStyleNone;
-	m_pos = sVec2(0.0f, 0.0f);
-	m_NextMenuBoxPos = sVec2(0.0f, 0.0f);
-	m_size = sVec2(0.0f, 0.0f);
-	m_NextMenuBoxSize = sVec2(0.0f, 0.0f);
+	m_pos = sPoint(0.0f, 0.0f);
+	m_NextMenuBoxPos = sPoint(0.0f, 0.0f);
+	m_size = sPoint(0.0f, 0.0f);
+	m_NextMenuBoxSize = sPoint(0.0f, 0.0f);
 	m_CurrMenuTrans = 0;
 	m_NextMenuTrans = 0;
 	m_CurrTabActive = 0;
 	m_NextTabActive = 0;
-	m_CurrTabPos = sVec2(0.0f, 0.0f);
-	m_NextTabPos = sVec2(0.0f, 0.0f);
-	m_extraSize = sVec2(0.0f, 0.0f);
-	m_NextTabSize = sVec2(0.0f, 0.0f);
+	m_CurrTabPos = sPoint(0.0f, 0.0f);
+	m_NextTabPos = sPoint(0.0f, 0.0f);
+	m_extraSize = sPoint(0.0f, 0.0f);
+	m_NextTabSize = sPoint(0.0f, 0.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x417e30
@@ -298,10 +298,10 @@ void cMenuBox::Update(float p_time)
 	float dt;
 	float step;
 	int page;
-	sPoint2 pos;
-	sPoint2 size;
-	sPoint2 curPos;
-	sPoint2 curSize;
+	sPoint pos;
+	sPoint size;
+	sPoint curPos;
+	sPoint curSize;
 	if (kind == tMenuBoxModeOff) {
 		return;
 	}
@@ -345,7 +345,7 @@ void cMenuBox::Update(float p_time)
 			step = (dt - g_menuBoxMainStart) + p_time;
 		}
 		if (m_CurrTabActive) {
-			sPoint2 v = m_velocity;
+			sPoint v = m_velocity;
 			v *= step;
 			m_extraSize += v;
 			if (m_extraSize.m_x < 0.0f) {
@@ -368,7 +368,7 @@ void cMenuBox::Update(float p_time)
 			step = (m_timer - g_menuBoxExpandTime) + p_time;
 		}
 		if (m_style != tMenuBoxStyleNone) {
-			sPoint2 v = m_velocity;
+			sPoint v = m_velocity;
 			v *= step;
 			m_size += v;
 			if (m_size.m_x < 0.0f) {
@@ -400,7 +400,7 @@ void cMenuBox::Update(float p_time)
 			step = (m_timer - g_menuBoxGrowEndTime) + p_time;
 		}
 		if (m_style != tMenuBoxStyleNone) {
-			sPoint2 v = m_velocity;
+			sPoint v = m_velocity;
 			v *= step;
 			m_size += v;
 			SetUpMenuBoxOverlays(m_style, m_pos, m_size, 0);
@@ -417,7 +417,7 @@ void cMenuBox::Update(float p_time)
 			step = p_time + m_timer;
 		}
 		if (m_CurrTabActive) {
-			sPoint2 v = m_velocity;
+			sPoint v = m_velocity;
 			v *= step;
 			m_extraSize += v;
 			SetUpMenuBoxOverlays(m_style, m_CurrTabPos, m_extraSize, 1);
@@ -434,12 +434,12 @@ void cMenuBox::Update(float p_time)
 // FUNCTION: LEGORACERS2 0x4187f0
 void cMenuBox::SetClipWindow()
 {
-	sVec2 min = m_size;
+	sPoint min = m_size;
 	min *= -0.5f;
 	min += m_pos;
-	sVec2 max = min;
+	sPoint max = min;
 	max += m_size;
-	sVec2 corner;
+	sPoint corner;
 	switch (m_style) {
 	case tMenuBoxStylePause:
 		corner = MenuBoxPauseBorderSize;
@@ -458,8 +458,8 @@ void cMenuBox::SetClipWindow()
 		cMenuManager* mgr = (cMenuManager*) m_source;
 		mgr->SetMenuClipWindow(min, max);
 		if (m_CurrTabActive) {
-			sVec2 extraMin = m_CurrTabPos;
-			sVec2 extraMax = extraMin;
+			sPoint extraMin = m_CurrTabPos;
+			sPoint extraMax = extraMin;
 			extraMax += m_extraSize;
 			mgr->SetTabClipWindow(extraMin, extraMax);
 		}
@@ -481,25 +481,25 @@ void cMenuBox::ClearMenuBox()
 	ReturnOverlays();
 	m_currMenuType = tMenuTypeInvalid;
 	m_style = tMenuBoxStyleNone;
-	m_size = sVec2(0.0f, 0.0f);
+	m_size = sPoint(0.0f, 0.0f);
 	m_CurrTabActive = 0;
-	m_extraSize = sVec2(0.0f, 0.0f);
+	m_extraSize = sPoint(0.0f, 0.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x418a10
 void cMenuBox::SetUpShrinkGrow(eMenuBoxFadeMode p_phase)
 {
-	sVec2 target;
-	sVec2 cur;
+	sPoint target;
+	sPoint cur;
 	float inv;
 	switch (p_phase) {
 	case tMenuBoxFadeModeShrinkTab:
-		target = sVec2(0.0f, m_extraSize.m_y);
+		target = sPoint(0.0f, m_extraSize.m_y);
 		cur = m_extraSize;
 		inv = 1.0f / g_menuBoxTabDuration;
 		break;
 	case tMenuBoxFadeModeShrinkBox:
-		target = sVec2(m_size.m_x, 0.0f);
+		target = sPoint(m_size.m_x, 0.0f);
 		cur = m_size;
 		inv = 1.0f / g_menuBoxMainTime;
 		break;
@@ -533,10 +533,10 @@ void cMenuBox::SetUpShrinkGrow(eMenuBoxFadeMode p_phase)
 }
 
 // FUNCTION: LEGORACERS2 0x418ba0
-void cMenuBox::SetUpMenuBoxOverlays(int p_style, const sPoint2& p_pos, const sPoint2& p_size, int p_second)
+void cMenuBox::SetUpMenuBoxOverlays(int p_style, const sPoint& p_pos, const sPoint& p_size, int p_second)
 {
-	sVec2 corner;
-	sVec2 origin;
+	sPoint corner;
+	sPoint origin;
 	cOverlay** mainp;
 	cOverlay** shadowp;
 	int base;
@@ -587,10 +587,10 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, const sPoint2& p_pos, const sPo
 	if (corner.m_y > p_size.m_y * 0.5f) {
 		corner.m_y = p_size.m_y * 0.5f;
 	}
-	sVec2 inner(p_size.m_x - (corner.m_x + corner.m_x), p_size.m_y - (corner.m_y + corner.m_y));
-	sVec2 pos(0.0f, 0.0f);
-	sVec2 size(0.0f, 0.0f);
-	sVec2 shadow = p_size;
+	sPoint inner(p_size.m_x - (corner.m_x + corner.m_x), p_size.m_y - (corner.m_y + corner.m_y));
+	sPoint pos(0.0f, 0.0f);
+	sPoint size(0.0f, 0.0f);
+	sPoint shadow = p_size;
 	shadow.m_x = MenuBoxShadowOffsetMult.m_x * shadow.m_x;
 	shadow.m_y = MenuBoxShadowOffsetMult.m_y * shadow.m_y;
 	cOverlayTextureManager* mgr = gTheGameManager.m_pOverlayTextureManager;
@@ -653,7 +653,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, const sPoint2& p_pos, const sPo
 		else {
 			(*mainp)->SetAlpha(0xff);
 		}
-		sVec2 shadowPos = pos;
+		sPoint shadowPos = pos;
 		shadowPos += shadow;
 		(*shadowp)->SetPosition(shadowPos);
 		(*shadowp)->SetSize(size);
@@ -696,14 +696,14 @@ int cMenuBox::GetNextMenuType(int& p_style, int& p_extra)
 }
 
 // FUNCTION: LEGORACERS2 0x419090
-int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2& p_pos, sPoint2& p_size, sPoint2& p_extraPos,
-	sPoint2& p_extraSize, int& p_dim)
+int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint& p_pos, sPoint& p_size, sPoint& p_extraPos,
+	sPoint& p_extraSize, int& p_dim)
 {
-	sPoint2 corner;
-	sPoint2 min;
-	sPoint2 max;
-	sPoint2 extraMin;
-	sPoint2 extraMax;
+	sPoint corner;
+	sPoint min;
+	sPoint max;
+	sPoint extraMin;
+	sPoint extraMax;
 	int hasExtra;
 	if (p_style != tMenuBoxStyleNone) {
 		switch (p_style) {
@@ -783,15 +783,15 @@ int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2& p_pos, sPoint2& p_size,
 			p_extraSize.m_y = p_extraSize.m_y + MenuBoxTabBorderSize.m_y;
 			return 1;
 		}
-		p_extraPos = sVec2(0.0f, 0.0f);
-		p_extraSize = sVec2(0.0f, 0.0f);
+		p_extraPos = sPoint(0.0f, 0.0f);
+		p_extraSize = sPoint(0.0f, 0.0f);
 		return 1;
 	}
 	else {
-		p_pos = sVec2(0.0f, 0.0f);
-		p_size = sVec2(0.0f, 0.0f);
-		p_extraPos = sVec2(0.0f, 0.0f);
-		p_extraSize = sVec2(0.0f, 0.0f);
+		p_pos = sPoint(0.0f, 0.0f);
+		p_size = sPoint(0.0f, 0.0f);
+		p_extraPos = sPoint(0.0f, 0.0f);
+		p_extraSize = sPoint(0.0f, 0.0f);
 		p_dim = 0;
 		return 1;
 	}

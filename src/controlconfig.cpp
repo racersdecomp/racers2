@@ -481,7 +481,7 @@ void cControllerConfig::ShutDown()
 }
 
 // FUNCTION: LEGORACERS2 0x415930
-void cControllerConfig::Begin(int p_id, const sVec2& p_pos, int p_index, const sLegoControllerMappings& p_config,
+void cControllerConfig::Begin(int p_id, const sPoint& p_pos, int p_index, const sLegoControllerMappings& p_config,
                                   const sLegoControllerMappings* p_other, int p_wrap)
 {
 	cMenuItem::Begin();
@@ -832,7 +832,7 @@ int cControllerConfig::Update(int& p_out, const sEdgeControlData& p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x416090
-void cControllerConfig::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
+void cControllerConfig::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
 	cTextString** text = m_texts;
@@ -861,8 +861,8 @@ void cControllerConfig::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 // FUNCTION: LEGORACERS2 0x416130
 void cControllerConfig::FindMenuItemBounds()
 {
-	m_menuItemTabBoundMin = sVec2(1.0f, 1.0f);
-	m_menuItemTabBoundMax = sVec2(0.0f, 0.0f);
+	m_menuItemTabBoundMin = sPoint(1.0f, 1.0f);
+	m_menuItemTabBoundMax = sPoint(0.0f, 0.0f);
 	float width = GetMaxOptionStringWidth();
 	float height = GetMaxButtonStringWidth();
 	float diff = (width - height) * 0.5f;
@@ -895,7 +895,7 @@ void cControllerConfig::SetUpOptions()
 	number[0] = m_index + 0x31;
 	number[1] = 0;
 	cTextString* title = m_texts[0];
-	sVec2 pos(left, m_pos.m_y);
+	sPoint pos(left, m_pos.m_y);
 	pos.m_y = (g_ccTitleGap + pos.m_y) + g_ccLineGap;
 	title->SetText(0xa9, 0xd, 0);
 	title->CatText(number, 1);

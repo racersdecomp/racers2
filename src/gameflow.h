@@ -226,7 +226,7 @@ public:
 	void Begin();
 	void StartMenu(eMenuType p_a);
 	void RestartMenu();
-	void StartYesNoSubMenu(const sVec2& p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
+	void StartYesNoSubMenu(const sPoint& p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
 	void CopyDataToSaveToBuffer(); // PS2 name (op152: PS2 body copies sGameData + story data into the save buffer)
 	int CalculateCheckSum(const void* p_data, int p_size); // PS2 signature
 

@@ -161,9 +161,9 @@ static String24 g_secSounds[10] = {
 };
 
 // PS2 Secondaries.cpp: MemCardMessageBoxPos, an 8-byte const sPoint (.rodata); the PC copy is built by the
-// 0x426ef0 initialiser (sVec2 has a constructor). Passed to cMessageBox::Begin(int, const sPoint&, float).
+// 0x426ef0 initialiser (sPoint has a constructor). Passed to cMessageBox::Begin(int, const sPoint&, float).
 // GLOBAL: LEGORACERS2 0x561b30
-const sVec2 MemCardMessageBoxPos = sVec2(0.5f, 0.5f);
+const sPoint MemCardMessageBoxPos = sPoint(0.5f, 0.5f);
 
 // GLOBAL: LEGORACERS2 0x561b60
 unsigned int LoadSaveDataBuffer[0x277c];
@@ -625,7 +625,7 @@ void cSecondaryManager::RestartMenu()
 }
 
 // FUNCTION: LEGORACERS2 0x427e40
-void cSecondaryManager::StartYesNoSubMenu(const sVec2& p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
+void cSecondaryManager::StartYesNoSubMenu(const sPoint& p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
 {
 	m_secState = tSSMenu;
 	gTheGameManager.m_pMenuManager->StartYesNoSubMenu(p_a, p_b, p_c, p_d, p_e, p_f);
@@ -2201,7 +2201,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 				}
 
 				m_pCDCheckStrings[0]->SetScale(scale);
-				m_pCDCheckStrings[0]->SetPosition(sVec2(0.5f, 0.45f), -1);
+				m_pCDCheckStrings[0]->SetPosition(sPoint(0.5f, 0.45f), -1);
 				m_pCDCheckStrings[0]->SetText(0x39f, 9, 0);
 
 				scale = 0.5f;
@@ -2213,7 +2213,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 				}
 
 				m_pCDCheckStrings[1]->SetScale(scale);
-				m_pCDCheckStrings[1]->SetPosition(sVec2(0.5f, 0.52f), -1);
+				m_pCDCheckStrings[1]->SetPosition(sPoint(0.5f, 0.52f), -1);
 				m_pCDCheckStrings[1]->SetText(0x2b, 9, 0);
 			}
 

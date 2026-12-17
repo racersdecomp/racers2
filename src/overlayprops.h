@@ -4,18 +4,18 @@
 #include "renderer.h" // eTransparencyType
 #include <string.h>
 
-#include "vec2.h" // sVec2
+#include "vec2.h" // sPoint
 #include "bgra.h" // cBGRA (sOverlayProps Colour)
 
 // A texture page and the two corners of the area used (PS2 cTextureRect, size 0x14; Coords is cTextureUV[2],
-// here sVec2). The constructor is inline; where the inliner declines it, callers call its COMDAT copy 0x40b840
+// here sPoint). The constructor is inline; where the inliner declines it, callers call its COMDAT copy 0x40b840
 // (PS2 sOverlayProps::sOverlayProps runs it for Texture after Colour's). One type for every texture handle +
 // rectangle record: the HUD sprite table (PS2 cOverlayTextureManager::TextureInfo), particle nodes, geysers, fireworks.
 // SIZE 0x14
 struct cTextureRect {
 	// FUNCTION: LEGORACERS2 0x40b840
 	cTextureRect() : m_page(0) {}
-	cTextureRect(int p_page, const sVec2& p_uv0, const sVec2& p_uv1) : m_page(p_page)
+	cTextureRect(int p_page, const sPoint& p_uv0, const sPoint& p_uv1) : m_page(p_page)
 	{
 		m_uv[0] = p_uv0;
 		m_uv[1] = p_uv1;
@@ -24,7 +24,7 @@ struct cTextureRect {
 	void SetWholeTexture(); // uv (0, 1) - (1, 0). UNSURE-NAME
 
 	int m_page;     // 0x00 PS2 Index
-	sVec2 m_uv[2];  // 0x04 PS2 Coords
+	sPoint m_uv[2];  // 0x04 PS2 Coords
 };
 
 // PS2 eOverlayCamera (sOverlayProps / sTextStringProps::OverlayCamera).
@@ -56,9 +56,9 @@ struct sOverlayProps {
 		m_mode = 0;
 		m_viewport = tOverlayCameraFull;
 		m_layer = 0;
-		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
+		m_rect[0] = m_rect[1] = sPoint(0.0f, 0.0f);
+		m_clip[0] = sPoint(0.0f, 0.0f);
+		m_clip[1] = sPoint(1.0f, 1.0f);
 	}
 
 	// PS2 has a sOverlayProps::operator= (Overlay.cpp, 200 bytes, out of line). On PC it is an inline site: the
@@ -85,9 +85,9 @@ struct sOverlayProps {
 			&& m_rect[0].m_y <= m_clip[1].m_y;
 	}
 
-	sVec2 m_rect[2];        // 0x00 PS2 Positions: top left, bottom right (screen fractions)
-	sVec2 m_clip[2];        // 0x10 PS2 ClipWindow: drawn only when m_rect overlaps this
-	sVec2 m_tile;           // 0x20 PS2 TileSize: tile size for m_mode 2
+	sPoint m_rect[2];        // 0x00 PS2 Positions: top left, bottom right (screen fractions)
+	sPoint m_clip[2];        // 0x10 PS2 ClipWindow: drawn only when m_rect overlaps this
+	sPoint m_tile;           // 0x20 PS2 TileSize: tile size for m_mode 2
 	cBGRA m_color;          // 0x28 PS2 Colour: white from the packed word (PS2 ctor: one store of -1)
 	cTextureRect m_texture; // 0x2c PS2 Texture
 	float m_angle;          // 0x40 PS2 Angle

@@ -178,7 +178,7 @@ int cNetworkControl::ConnectToServer(int p_index)
 	gpNetworkManager->CancelSessionEnumeration();
 	gpNetworkManager->ConnectToSession(p_index);
 	m_clientState = eNetClientStateConnecting;
-	sVec2 pos(0.5f, 0.5f);
+	sPoint pos(0.5f, 0.5f);
 	FUN_inline_SecondaryManager()->m_pMessageBox->Begin(0x10e, pos, 0.8f);
 	m_timer = 10000.0f;
 	return 1;
@@ -327,7 +327,7 @@ void cNetworkControl::ProcessClient(float p_time)
 
 		if (state == tSessionNone) {
 			{
-				sVec2 pos(0.5f, 0.5f);
+				sPoint pos(0.5f, 0.5f);
 				FUN_inline_SecondaryManager()->m_pMessageBox->Begin(0x10d, pos, 0.8f);
 				m_timer = 5.0f;
 			}
@@ -574,7 +574,7 @@ void cNetworkControl::MaintainPlayerData(float p_time)
 						if (m_clientState == eNetClientStateLobby) {
 							SendPingResponse();
 							gTheGameManager.m_pMenuManager->PopMenu(1, 1);
-							sVec2 pos(0.5f, 0.5f);
+							sPoint pos(0.5f, 0.5f);
 							FUN_inline_SecondaryManager()->m_pMessageBox->Begin(0x10c, pos, 0.8f);
 							m_timer = 5.0f;
 						}
@@ -586,7 +586,7 @@ void cNetworkControl::MaintainPlayerData(float p_time)
 							}
 
 							m_isHostLost = 1;
-							sVec2 pos(0.5f, 0.5f);
+							sPoint pos(0.5f, 0.5f);
 							FUN_inline_SecondaryManager()->m_pMessageBox->Begin(0x10c, pos, 0.8f);
 							m_timer = 5.0f;
 						}

@@ -60,8 +60,8 @@ void sSnowSlot::Regenerate(float p_aspect)
 	float size = (rnd - 1.0f) * 0.03f + 0.05f;
 	float y = GetRandomPos();
 	float x = GetRandomPos();
-	m_sprite->SetPosition(sVec2(x, y));
-	m_sprite->SetSize(sVec2(size, size * p_aspect));
+	m_sprite->SetPosition(sPoint(x, y));
+	m_sprite->SetSize(sPoint(size, size * p_aspect));
 
 	m_sprite->SetAngle(FUN_inline_NonCriticalScaled(g_pi + g_pi));
 
@@ -122,10 +122,10 @@ void cWorldSnow::Initialise()
 	desc.m_mode = 0;
 	desc.m_transparency = tAdditiveColour;
 	desc.m_viewport = tOverlayCameraWorldView;
-	desc.m_texture = cTextureRect(m_tex1, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
+	desc.m_texture = cTextureRect(m_tex1, sPoint(0.0f, 0.0f), sPoint(1.0f, 1.0f));
 	for (i = 0; i < 15; i++) {
-		desc.m_rect[0] = desc.m_rect[1] = sVec2(0.0f, 0.0f);
-		desc.m_rect[1] += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
+		desc.m_rect[0] = desc.m_rect[1] = sPoint(0.0f, 0.0f);
+		desc.m_rect[1] += sPoint(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
 		desc.m_angle = 0.0f;
 		m_slots[i].m_sprite = g_overlayManager.GetOverlay(desc);
 		m_slots[i].m_sprite->SetVisibility(0);
@@ -289,7 +289,7 @@ slots:
 				s->m_cur--;
 			}
 
-			sVec2 move(0.0f, (float) s->m_cur * 0.000125f);
+			sPoint move(0.0f, (float) s->m_cur * 0.000125f);
 			s->m_sprite->MovePosition(move);
 			SetSpriteSpin(s->m_sprite, (0.00390625f * (float) s->m_cur) * s->m_spin + s->m_sprite->GetAngle());
 
@@ -452,7 +452,7 @@ void cWorldSnow::SetupParticles()
 				node->m_ySize = 0.5f;
 				flake[-1]->m_maxSize = 0.04f;
 				flake[-1]->GetPosition() += Vector(x, y, z);
-				flake[-1]->m_texture = cTextureRect(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+				flake[-1]->m_texture = cTextureRect(tex, sPoint(0.0f, 1.0f), sPoint(1.0f, 0.0f));
 				i++;
 			} while (i < (m_numFlakes >> 1));
 		}

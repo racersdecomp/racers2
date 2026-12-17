@@ -39,7 +39,7 @@ void cLeagueTracks::Initialise(cFont* p_font)
 }
 
 // FUNCTION: LEGORACERS2 0x416b90
-void cLeagueTracks::Begin(int p_a, const sVec2& p_pos, int p_b)
+void cLeagueTracks::Begin(int p_a, const sPoint& p_pos, int p_b)
 {
 	cMenuItem::Begin();
 	m_id = p_a;
@@ -66,9 +66,9 @@ void cLeagueTracks::Begin(int p_a, const sVec2& p_pos, int p_b)
 		m_values[i] = g_overlayManager.GetTextString(desc, -1);
 	}
 	float halfName = m_unk0xb4 * 0.5f;
-	sPoint2 left = p_pos;
+	sPoint left = p_pos;
 	left.m_x = left.m_x - halfName;
-	sPoint2 right = left;
+	sPoint right = left;
 	right.m_x = m_unk0xb0 * 0.5f + right.m_x;
 	for (i = 0; i < 10; i++) {
 		m_labels[i]->SetPosition(left, -1);
@@ -136,7 +136,7 @@ int cLeagueTracks::Update(int& p_out, const sMenuInput& p_input)
 			if (m_hover != -1) {
 				cursor->SetCursorActive(1);
 			}
-			sPoint2 pos;
+			sPoint pos;
 			cursor->GetCursorPosition(pos);
 			if (AbsBits(m_mouse.m_x - pos.m_x) > 0.0001f || AbsBits(m_mouse.m_y - pos.m_y) > 0.0001f) {
 				if (m_hover != -1) {
@@ -217,9 +217,9 @@ void cLeagueTracks::SetTrackStrings()
 {
 	int rows = gpRaceData->m_numLeagueRaces;
 	float halfName = m_unk0xb4 * 0.5f;
-	sPoint2 left = m_pos;
+	sPoint left = m_pos;
 	left.m_x = left.m_x - halfName;
-	sPoint2 right = left;
+	sPoint right = left;
 	int selected = m_selected;
 	right.m_x = m_unk0xb0 * 0.5f + right.m_x;
 	if (m_active == 0) {
@@ -302,7 +302,7 @@ void cLeagueTracks::HighlightString(int p_row, int p_selected)
 }
 
 // FUNCTION: LEGORACERS2 0x417300
-void cLeagueTracks::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
+void cLeagueTracks::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
 	cMenuBase::SetClipWindow(p_min, p_max);
 	for (int i = 0; i < 10; i++) {
@@ -318,12 +318,12 @@ void cLeagueTracks::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 // FUNCTION: LEGORACERS2 0x417350
 void cLeagueTracks::FindMenuItemBounds()
 {
-	m_boundsMin = sVec2(1.0f, 1.0f);
-	m_boundsMax = sVec2(0.0f, 0.0f);
+	m_boundsMin = sPoint(1.0f, 1.0f);
+	m_boundsMax = sPoint(0.0f, 0.0f);
 	for (int i = 0; i < 10; i++) {
 		if (m_labels[i]->m_text[0] != 0) {
-			sPoint2 min;
-			sPoint2 max;
+			sPoint min;
+			sPoint max;
 			m_labels[i]->GetStringBounds(min, max);
 			if (min.m_y < m_boundsMin.m_y) {
 				m_boundsMin.m_y = min.m_y;
@@ -351,15 +351,15 @@ void cLeagueTracks::GetMouseActiveOption(int& p_row, const cMouseControl* p_curs
 }
 
 // FUNCTION: LEGORACERS2 0x417450
-void cLeagueTracks::SetNewPosition(const sVec2& p_pos)
+void cLeagueTracks::SetNewPosition(const sPoint& p_pos)
 {
 	if (AbsBits(m_pos.m_x - p_pos.m_x) <= 0.0001f && AbsBits(m_pos.m_y - p_pos.m_y) <= 0.0001f) {
 		return;
 	}
 	float halfValue = m_unk0xb4 * 0.5f;
 	m_pos = p_pos;
-	sPoint2 left = p_pos;
-	sPoint2 right = p_pos;
+	sPoint left = p_pos;
+	sPoint right = p_pos;
 	left.m_x = left.m_x - halfValue;
 	right.m_x = m_unk0xb0 * 0.5f + right.m_x;
 	for (int i = 0; i < 10; i++) {

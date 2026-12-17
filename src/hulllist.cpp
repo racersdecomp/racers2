@@ -113,10 +113,10 @@ void scAABBtree::GetSubdivisionInfo()
 		m_corners[1] = Vector(h.m_x, -h.m_y, 0.0f);
 		m_corners[2] = Vector(-h.m_x, h.m_y, 0.0f);
 		m_corners[3] = Vector(h.m_x, h.m_y, 0.0f);
-		m_flatCorners[0] = sVec2(-h.m_x, -h.m_y);
-		m_flatCorners[1] = sVec2(h.m_x, -h.m_y);
-		m_flatCorners[2] = sVec2(-h.m_x, h.m_y);
-		m_flatCorners[3] = sVec2(h.m_x, h.m_y);
+		m_flatCorners[0] = sPoint(-h.m_x, -h.m_y);
+		m_flatCorners[1] = sPoint(h.m_x, -h.m_y);
+		m_flatCorners[2] = sPoint(-h.m_x, h.m_y);
+		m_flatCorners[3] = sPoint(h.m_x, h.m_y);
 		break;
 	case eLongAxisX | eLongAxisZ:
 		m_numCorners = 4;
@@ -124,10 +124,10 @@ void scAABBtree::GetSubdivisionInfo()
 		m_corners[1] = Vector(h.m_x, 0.0f, -h.m_z);
 		m_corners[2] = Vector(-h.m_x, 0.0f, h.m_z);
 		m_corners[3] = Vector(h.m_x, 0.0f, h.m_z);
-		m_flatCorners[0] = sVec2(-h.m_x, -h.m_z);
-		m_flatCorners[1] = sVec2(h.m_x, -h.m_z);
-		m_flatCorners[2] = sVec2(-h.m_x, h.m_z);
-		m_flatCorners[3] = sVec2(h.m_x, h.m_z);
+		m_flatCorners[0] = sPoint(-h.m_x, -h.m_z);
+		m_flatCorners[1] = sPoint(h.m_x, -h.m_z);
+		m_flatCorners[2] = sPoint(-h.m_x, h.m_z);
+		m_flatCorners[3] = sPoint(h.m_x, h.m_z);
 		break;
 	case eLongAxisY | eLongAxisZ:
 		m_numCorners = 4;
@@ -135,10 +135,10 @@ void scAABBtree::GetSubdivisionInfo()
 		m_corners[1] = Vector(0.0f, h.m_y, -h.m_z);
 		m_corners[2] = Vector(0.0f, -h.m_y, h.m_z);
 		m_corners[3] = Vector(0.0f, h.m_y, h.m_z);
-		m_flatCorners[0] = sVec2(-h.m_y, -h.m_z);
-		m_flatCorners[1] = sVec2(h.m_y, -h.m_z);
-		m_flatCorners[2] = sVec2(-h.m_y, h.m_z);
-		m_flatCorners[3] = sVec2(h.m_y, h.m_z);
+		m_flatCorners[0] = sPoint(-h.m_y, -h.m_z);
+		m_flatCorners[1] = sPoint(h.m_y, -h.m_z);
+		m_flatCorners[2] = sPoint(-h.m_y, h.m_z);
+		m_flatCorners[3] = sPoint(h.m_y, h.m_z);
 		break;
 	case eLongAxisZ:
 	case eLongAxisY:

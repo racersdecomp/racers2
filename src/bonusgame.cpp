@@ -72,7 +72,7 @@ float TimeGateValues[] = {
 // 0x4966a0; the thunks and initialisers are compiler-generated).
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5784a8
-const sVec2 g_bonusIconSize(0.02f, 0.026666667f);
+const sPoint g_bonusIconSize(0.02f, 0.026666667f);
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x578254
 cBGRA g_playerOverlayColour(0xff, 0xff, 0xff, 0xff);
@@ -138,7 +138,7 @@ void cBonusGameManager::InitialiseObject()
 	if (!(GetControl().GetMemAlloced())) {
 		sTextStringProps textDesc;
 		m_pEndString = g_overlayManager.GetTextString(textDesc, -1);
-		sVec2 pos(0.5f, 0.5f);
+		sPoint pos(0.5f, 0.5f);
 		m_pEndString->SetPosition(pos, -1);
 		m_pEndString->SetFont(*gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle]);
 
@@ -482,7 +482,7 @@ void cBonusGameManager::PrepareEndState(int p_a)
 
 	m_state = tBonusStateEndPause;
 	m_pEndString->SetText(p_a, 1, 0);
-	sVec2 pos(0.5f, 0.5f);
+	sPoint pos(0.5f, 0.5f);
 	m_pEndString->SetPosition(pos, -1);
 	m_timer = 0;
 	m_pRacer->SetIgnoreControllerInputs(1);
@@ -614,8 +614,8 @@ void cBonusGameManager::InitScoreHUDItems()
 
 // The sprite loops of VTable0x80: the position / size scratch is four floats.
 struct sBonusSpriteStep {
-	sVec2 m_pos;
-	sVec2 m_size;
+	sPoint m_pos;
+	sPoint m_size;
 };
 
 // FUNCTION: LEGORACERS2 0x497c80
@@ -649,7 +649,7 @@ void cBonusGameManager::UpdateScoreHUDItems()
 // FUNCTION: LEGORACERS2 0x497d80
 void cBonusGameManager::UpdateMapHUDItems()
 {
-	sVec2 screen;
+	sPoint screen;
 	Matrix m;
 
 	int i = 0;
@@ -775,7 +775,7 @@ void cBonusGameManager::LoadPickups()
 }
 
 // FUNCTION: LEGORACERS2 0x4981d0
-void cBonusGameManager::GetMapDotPosition(sVec2& p_out, const Vector& p_pos)
+void cBonusGameManager::GetMapDotPosition(sPoint& p_out, const Vector& p_pos)
 {
 	float z = (1.0f - (p_pos.m_z - m_terrainMinz) * m_invTerrainSizez) - 0.5f;
 	z = -z;
@@ -784,7 +784,7 @@ void cBonusGameManager::GetMapDotPosition(sVec2& p_out, const Vector& p_pos)
 	float x = (((p_pos.m_x - m_terrainMinx) * m_invTerrainSizex) - 0.5f) + 0.5f;
 	x = x * 0.8f + 0.05f;
 	float b = x * m_mapSize.m_y;
-	sVec2 off(a, b);
+	sPoint off(a, b);
 	p_out.m_x = m_mapOrigin.m_x;
 	p_out.m_y = m_mapOrigin.m_y;
 	p_out += off;

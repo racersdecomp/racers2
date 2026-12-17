@@ -41,7 +41,7 @@ public:
 	float m_fade;                  // 0x6c
 	int m_texture[4];              // 0x70
 	cOverlay* m_sprite[22];  // 0x80 21 flares and the glow
-	sVec2 m_size[21];              // 0xd8
+	sPoint m_size[21];              // 0xd8
 	cBGRA m_color[21];             // 0x180
 	int m_visible;                 // 0x1d4 the sun is not hidden
 	int m_time;                    // 0x1d8

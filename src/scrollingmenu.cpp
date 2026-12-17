@@ -127,11 +127,11 @@ const Vector IconObjectCamUpDir(0.0f, 1.0f, 0.0f);
 
 // 0x460620 / 0x460630
 // GLOBAL: LEGORACERS2 0x570c88
-const sVec2 IconObjectCamViewPortPos(0.0f, 0.13f);
+const sPoint IconObjectCamViewPortPos(0.0f, 0.13f);
 
 // 0x460650 / 0x460660
 // GLOBAL: LEGORACERS2 0x570c58
-const sVec2 IconObjectCamViewPortSize(1.0f, 0.12f);
+const sPoint IconObjectCamViewPortSize(1.0f, 0.12f);
 
 // The next three initialisers (0x462120 / 0x462130, 0x462150 / 0x462160, 0x462180 / 0x462190)
 // are in the middle of the unit; they are defined further down.
@@ -175,15 +175,15 @@ void cStaticOverlayManager::Build(sInitOverlayProps* p_descs, int p_count)
 
 	for (i = 0; i < p_count; i++, p_descs++) {
 		cBGRA color(p_descs->m_b, p_descs->m_g, p_descs->m_r, p_descs->m_a);
-		sVec2 uv0(p_descs->m_u0, p_descs->m_v0);
-		sVec2 uv1(p_descs->m_u1, p_descs->m_v1);
+		sPoint uv0(p_descs->m_u0, p_descs->m_v0);
+		sPoint uv1(p_descs->m_u1, p_descs->m_v1);
 		desc.m_color = color;
 		desc.m_texture.m_uv[0] = uv0;
 		desc.m_texture.m_uv[1] = uv1;
 		desc.m_texture.m_page = gpRenderer->LoadTexture(p_descs->m_texture, 0, -1, 1, 1);
-		sVec2 pos(p_descs->m_x, p_descs->m_y);
-		sVec2 size(p_descs->m_width, p_descs->m_height);
-		sVec2 tile(p_descs->m_tileX, p_descs->m_tileY);
+		sPoint pos(p_descs->m_x, p_descs->m_y);
+		sPoint size(p_descs->m_width, p_descs->m_height);
+		sPoint tile(p_descs->m_tileX, p_descs->m_tileY);
 		desc.m_angle = p_descs->m_angle;
 		desc.m_transparency = (eTransparencyType) p_descs->m_transparency;
 		desc.m_rect[0] = pos;
@@ -412,7 +412,7 @@ void cScrollingMenu::EndBuild()
 	m_backgroundTexture = background->m_desc.m_texture.m_page;
 
 	cBGRA color(0xff, 0xff, 0xff, 0xff);
-	sVec2 pos;
+	sPoint pos;
 	float y = cScrollingMenu::TEXT_Y_POSITION;
 	pos.m_y = y;
 	pos.m_x = 0.0f;
@@ -996,7 +996,7 @@ int cScrollingMenu::CheckMouseActivation(cMouseControl* p_in)
 	float x1 = cScrollingMenu::ENLARGED_ICON_SIZE + x0;
 	float y0 = cScrollingMenu::ICON_Y_POSITION - half;
 	float y1 = cScrollingMenu::ENLARGED_ICON_SIZE + y0;
-	sVec2 pos;
+	sPoint pos;
 	p_in->GetCursorPosition(pos);
 	if ((((pos.m_x >= x0) && (pos.m_x <= x1)) && (pos.m_y >= y0)) && ((pos.m_y <= y1 && (p_in->SetCursorActive(1), pressed != 0)))) {
 		result = 3;
@@ -1078,7 +1078,7 @@ float cScrollingMenu::INV_SCALE_AREA_X = 1.0f / cScrollingMenu::SCALE_AREA_X;
 
 // 0x462180 / 0x462190
 // GLOBAL: LEGORACERS2 0x570c60
-const sVec2 cScrollingMenu::ARROW_SIZE = sVec2(0.0537f, 0.1224f);
+const sPoint cScrollingMenu::ARROW_SIZE = sPoint(0.0537f, 0.1224f);
 
 // FUNCTION: LEGORACERS2 0x4621b0
 sMenuItem* cScrollingMenu::GetNewItem()
@@ -1155,18 +1155,18 @@ void cScrollingMenu::InitIconOverlays()
 	sOverlayProps desc;
 	int i;
 
-	desc.m_clip[0] = sVec2(0.0f, 0.0f);
-	desc.m_clip[1] = sVec2(1.0f, 1.0f);
-	desc.m_rect[0] = sVec2(0.0f, 0.0f);
-	desc.m_rect[1] = sVec2(cScrollingMenu::ICON_SIZE, cScrollingMenu::ICON_SIZE * cScrollingMenu::ASPECT_RATIO);
+	desc.m_clip[0] = sPoint(0.0f, 0.0f);
+	desc.m_clip[1] = sPoint(1.0f, 1.0f);
+	desc.m_rect[0] = sPoint(0.0f, 0.0f);
+	desc.m_rect[1] = sPoint(cScrollingMenu::ICON_SIZE, cScrollingMenu::ICON_SIZE * cScrollingMenu::ASPECT_RATIO);
 	desc.m_color = cBGRA(0xff, 0xff, 0xff, 0xff);
 	desc.m_texture.m_page = -1;
 	desc.m_angle = 0;
 	desc.m_viewport = tOverlayCameraFull;
 	desc.m_layer = 0;
 	desc.m_mode = tOverlayFlagCentred;
-	desc.m_texture.m_uv[0] = sVec2(0.0f, 1.0f);
-	desc.m_texture.m_uv[1] = sVec2(1.0f, 0.0f);
+	desc.m_texture.m_uv[0] = sPoint(0.0f, 1.0f);
+	desc.m_texture.m_uv[1] = sPoint(1.0f, 0.0f);
 	desc.m_transparency = tAdditiveAlphaOptimised;
 
 	cOverlay** sprite = m_sprites;
@@ -1240,14 +1240,14 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 			if (p_item->m_type == eScrollingMenuItemType_Sprite) {
 				cOverlay* sprite = m_sprites[m_numSprites];
 				{
-				sVec2 spos;
+				sPoint spos;
 				spos.m_x = x;
 				m_numSprites++;
 				spos.m_y = y;
 				sprite->SetPosition(spos);
 				}
 				sprite->SetTexturePage(p_item->m_texture);
-				sVec2 ssize;
+				sPoint ssize;
 				ssize.m_y = FMUL(cScrollingMenu::ASPECT_RATIO, size);     // aspect scaling
 				ssize.m_x = size;
 				sprite->SetSize(ssize);
@@ -1401,7 +1401,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				String24 name;
 				sprintf(name.m_name, "%d", p_item->m_values[dir]);
 				text->SetScale(0.7f);
-				sVec2 tpos;
+				sPoint tpos;
 				tpos.m_x = x;
 				tpos.m_y = y - 0.04f;
 				text->SetPosition(tpos, -1);
@@ -1628,7 +1628,7 @@ void cScrollingMenu::InitArrows()
 
 	sOverlayProps desc;
 
-	desc.m_rect[1] = desc.m_rect[0] = sVec2(0.0f, 0.0f);
+	desc.m_rect[1] = desc.m_rect[0] = sPoint(0.0f, 0.0f);
 	desc.m_rect[1] += cScrollingMenu::ARROW_SIZE;
 	desc.m_mode = tOverlayFlagCentred;
 	desc.m_texture.m_page = m_arrowTex0;
@@ -1643,14 +1643,14 @@ void cScrollingMenu::InitArrows()
 			x = c_unk0x5326f0;
 		}
 
-		desc.m_texture.m_uv[0] = sVec2(x * 0.0078125f, 0.1328125f);
-		desc.m_texture.m_uv[1] = sVec2((x + 55.0f) * 0.0078125f, 0.8671875f);
+		desc.m_texture.m_uv[0] = sPoint(x * 0.0078125f, 0.1328125f);
+		desc.m_texture.m_uv[1] = sPoint((x + 55.0f) * 0.0078125f, 0.8671875f);
 
 		m_arrows[i] = g_overlayManager.GetOverlay(desc);
 		m_arrows[i]->SetLayer(0xe);
 		m_arrows[i]->SetVisibility(0);
 
-		sVec2 pos;
+		sPoint pos;
 		pos.m_x = ((cScrollingMenu::ICON_SIZE + cScrollingMenu::ENLARGED_ICON_SIZE) * 0.5f + cScrollingMenu::ICON_SPACING) * 0.5f;
 
 		if (i == 0) {
@@ -1706,13 +1706,13 @@ void cScrollingTextString::Initialise()
 
 	desc.m_font = 0;
 	desc.m_color = 0xffffffff;
-	desc.m_clip[0] = sVec2(0.0f, 0.0f);
+	desc.m_clip[0] = sPoint(0.0f, 0.0f);
 	desc.m_flags = 0;
 	desc.m_layer = 0;
 	desc.m_scale = 1.0f;
 	desc.m_speed = 0.0f;
 	desc.m_viewport = tOverlayCameraFull;
-	desc.m_clip[1] = sVec2(1.0f, 1.0f);
+	desc.m_clip[1] = sPoint(1.0f, 1.0f);
 
 	m_text = g_overlayManager.GetTextString(desc, -1);
 	m_width = 0.0f;
@@ -1728,9 +1728,9 @@ void cScrollingTextString::ShutDown()
 }
 
 // FUNCTION: LEGORACERS2 0x463920
-void cScrollingTextString::MovePosition(const sVec2* p_pos)
+void cScrollingTextString::MovePosition(const sPoint* p_pos)
 {
-	sVec2 pos = m_text->m_desc.m_pos;
+	sPoint pos = m_text->m_desc.m_pos;
 
 	pos.m_x += p_pos->m_x;
 	pos.m_y += p_pos->m_y;
@@ -1772,7 +1772,7 @@ void cScrollingTextString::SetText(int p_id, int p_flags, float p_speed)
 		RepeatString(string, p_flags, p_speed);
 	}
 
-	sVec2 pos = m_text->m_desc.m_pos;
+	sPoint pos = m_text->m_desc.m_pos;
 
 	pos.m_x = 0.0f;
 	m_text->SetPosition(pos, -1);
@@ -1805,7 +1805,7 @@ void cScrollingTextString::Update(float p_dt)
 
 	delta[0] = cScrollingTextString::TEXT_SCROLL_SPEED * p_dt;
 	delta[1] = 0.0f;
-	MovePosition((const sVec2*) delta);
+	MovePosition((const sPoint*) delta);
 }
 
 // FUNCTION: LEGORACERS2 0x479030 FOLDED

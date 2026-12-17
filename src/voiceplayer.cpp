@@ -188,8 +188,8 @@ const float g_unk0x532624 = 0.0f;
 void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p_time, int p_arg)
 {
 	int textId;
-	sVec2 bubblePos;
-	sVec2 bubbleSize;
+	sPoint bubblePos;
+	sPoint bubbleSize;
 	bubblePos.m_x = 0.0f;
 	bubblePos.m_y = 0.0f;
 	bubbleSize.m_x = 0.0f;
@@ -203,8 +203,8 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 	switch (p_kind) {
 	case tNPCTextSave:
 		textId = 0x35;
-		bubblePos = sVec2(0.2f, 0.2f);
-		bubbleSize = sVec2(0.6f, 0.0f);
+		bubblePos = sPoint(0.2f, 0.2f);
+		bubbleSize = sPoint(0.6f, 0.0f);
 		break;
 	case tNPCTextTrack1:
 		textId = 0x34;
@@ -241,8 +241,8 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 		default:
 			return;
 		}
-		bubblePos = sVec2(0.45f, 0.8f);
-		bubbleSize = sVec2(0.5f, 0.0f);
+		bubblePos = sPoint(0.45f, 0.8f);
+		bubbleSize = sPoint(0.5f, 0.0f);
 		flag = tTextBoxJibberFlagNoJibber;
 		break;
 	case tNPCTextCarBuilder: {
@@ -306,8 +306,8 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 		default:
 			return;
 		}
-		bubblePos = sVec2(g_unk0x532618, g_unk0x53261c);
-		bubbleSize = sVec2(g_unk0x532620, g_unk0x532624);
+		bubblePos = sPoint(g_unk0x532618, g_unk0x53261c);
+		bubbleSize = sPoint(g_unk0x532620, g_unk0x532624);
 		flag = tTextBoxJibberFlagNoJibber;
 		break;
 	}
@@ -337,8 +337,8 @@ int mywcslen(wchar_t* p_text)
 void cNPCTextManager::StartNPCText(eNPCType p_id, const String24& p_key, float p_time, int p_arg)
 {
 	cHUDPositions* list = &gTheGameManager.m_pHUDManager->m_positions;
-	sVec2 bubblePos = *list->GetHUDPosition(10);
-	sVec2 bubbleSize = *list->GetHUDPosition(11);
+	sPoint bubblePos = *list->GetHUDPosition(10);
+	sPoint bubbleSize = *list->GetHUDPosition(11);
 	RemoveNPCText();
 	wchar_t* text = 0;
 	gTheGameManager.m_pLocalisationStringsManager->GetString(p_key, text);
@@ -356,8 +356,8 @@ void cNPCTextManager::StartNPCText(eNPCType p_id, const String24& p_key, float p
 void cNPCTextManager::StartNPCText(eNPCType p_id, int p_textId, float p_time, int p_arg)
 {
 	cHUDPositions* list = &gTheGameManager.m_pHUDManager->m_positions;
-	sVec2 bubblePos = *list->GetHUDPosition(10);
-	sVec2 bubbleSize = *list->GetHUDPosition(11);
+	sPoint bubblePos = *list->GetHUDPosition(10);
+	sPoint bubbleSize = *list->GetHUDPosition(11);
 	RemoveNPCText();
 	wchar_t* text = 0;
 	gTheGameManager.m_pLocalisationStringsManager->GetString(p_textId, text);

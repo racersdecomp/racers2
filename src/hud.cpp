@@ -201,10 +201,10 @@ void cHUD::InitialiseObject()
 	m_sprites[2]->SetLayer(2);
 
 	// Six speedometer digits.
-	sVec2 size = *m_manager->GetHUDPosition(7);
+	sPoint size = *m_manager->GetHUDPosition(7);
 	size.m_x *= 0.2f;
 	desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(6);
-	sVec2& max = desc.m_rect[1]; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	sPoint& max = desc.m_rect[1]; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	max.m_x += size.m_x;
 	max.m_y += size.m_y;
 	desc.m_texture = *table->FUN_inline_Entry(21);
@@ -225,7 +225,7 @@ void cHUD::InitialiseObject()
 	// Three digits (m_sprites[10 - 12]).
 	// A second size variable (not `size` reused): its later symbol id gives the original's operand order in the
 	// x sums below (orig loads size.x first here, rect.x first in the six-digit loop; X16).
-	sVec2 size3 = *m_manager->GetHUDPosition(0x13);
+	sPoint size3 = *m_manager->GetHUDPosition(0x13);
 	size3.m_x *= (1.0f / 3.0f);
 	desc.m_rect[1] = desc.m_rect[0] = *m_manager->GetHUDPosition(0x12);
 	desc.m_rect[1].m_x += size3.m_x;
@@ -275,7 +275,7 @@ void cHUD::InitialiseObject()
 		m_sprites[15]->SetVisibility(0);
 		m_sprites[15]->SetLayer(2);
 
-		desc.m_rect[1] = desc.m_rect[0] = sVec2(0.0f, 0.0f);
+		desc.m_rect[1] = desc.m_rect[0] = sPoint(0.0f, 0.0f);
 		desc.m_rect[1] += *m_manager->GetHUDPosition(0x11);
 		desc.m_texture = *table->FUN_inline_Entry(27);
 		desc.m_transparency = tAdditiveAlphaOptimised;
@@ -301,7 +301,7 @@ void cHUD::InitialiseObject()
 		m_sprites[17]->SetVisibility(0);
 		m_sprites[17]->SetLayer(2);
 
-		desc.m_rect[1] = desc.m_rect[0] = sVec2(0.0f, 0.0f);
+		desc.m_rect[1] = desc.m_rect[0] = sPoint(0.0f, 0.0f);
 		desc.m_rect[1] += *m_manager->GetHUDPosition(0x10);
 		desc.m_texture = *table->FUN_inline_Entry(29);
 		desc.m_transparency = tAdditiveAlphaOptimised;
@@ -521,7 +521,7 @@ void cHUD::SetUpHUD()
 			if (laps > 9) {
 				laps = 9;
 			}
-			sVec2 pos = *m_manager->GetHUDPosition(0x37);
+			sPoint pos = *m_manager->GetHUDPosition(0x37);
 			float step = 0.055f;
 			if (gpRaceData->m_gameType != tGameTypeSplitScreen) {
 				step = 0.04f;
@@ -566,7 +566,7 @@ void cHUD::SetUpHUD()
 				m_sprites[9]->SetVisibility(1);
 				m_texts[16]->SetFont(*font);
 				m_texts[16]->SetLayer(4);
-				sVec2 pos = *m_manager->GetHUDPosition(8);
+				sPoint pos = *m_manager->GetHUDPosition(8);
 				pos += *m_manager->GetHUDPosition(0x2d);
 				m_texts[16]->SetPosition(pos, -1);
 				m_texts[16]->SetScale(m_manager->GetHUDPosition(0x2e)->m_x);
@@ -606,7 +606,7 @@ void cHUD::SetUpHUD()
 				float placeScale = m_manager->GetHUDPosition(0x20)->m_x;
 				cTextString* last = m_texts[6];
 				float gap = placeScale * (font->m_spaceWidth * font->m_xScale); // plain: the accessor adds an inline site the original lacks (99.08)
-				sVec2 pos = last->m_desc.m_pos;
+				sPoint pos = last->m_desc.m_pos;
 				float lastWidth = last->StringWidth;
 				pos.m_x = (gap + gap) + (lastWidth + pos.m_x);
 				m_texts[10]->SetFont(*font);
@@ -711,7 +711,7 @@ void cHUD::SetUpCarUpgrades()
 			m_texts[index]->SetText((unsigned char*) buffer, 4, 0);
 		}
 		cHUDManager* m1 = m_manager;
-		sVec2 pos = *m1->m_positions.GetHUDPosition(0);
+		sPoint pos = *m1->m_positions.GetHUDPosition(0);
 		cHUDManager* m2 = m_manager;
 		pos += *m2->m_positions.GetHUDPosition(0x29);
 		m_texts[1]->SetPosition(pos, -1);
@@ -969,8 +969,8 @@ inline float GetClockSeconds(const sLapTime* p_clock)
 void cHUD::UpdateNetworkRaceResultsText()
 {
 	int count = gpRaceData->m_numberOfRacers;
-	sVec2 namePos = *m_manager->GetHUDPosition(0x35);
-	sVec2 timePos = *m_manager->GetHUDPosition(0x37);
+	sPoint namePos = *m_manager->GetHUDPosition(0x35);
+	sPoint timePos = *m_manager->GetHUDPosition(0x37);
 	cCheckPointSupervisor* table = gTheGameManager.m_pRaceManager->m_checkPointSupervisor;
 	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal];
 	// The matching racer and player persist across places (the original leaves them stale when nobody
@@ -1136,9 +1136,9 @@ void cHUD::SetRecordText()
 		m_texts[12]->SetLayer(4);
 		m_texts[13]->SetLayer(4);
 		cHUDManager* m1 = m_manager;
-		sVec2 start = *m1->m_positions.GetHUDPosition(0x23);
+		sPoint start = *m1->m_positions.GetHUDPosition(0x23);
 		cHUDManager* m2 = m_manager;
-		sVec2 end = *m2->m_positions.GetHUDPosition(0x24);
+		sPoint end = *m2->m_positions.GetHUDPosition(0x24);
 		m_texts[12]->SetPosition(start, -1);
 		m_texts[13]->SetPosition(end, -1);
 		cHUDManager* m3 = m_manager;
@@ -1551,9 +1551,9 @@ void cHUD::UpdateRageGauge(float p_time)
 		}
 		float fill = m_rageValue;
 		cHUDManager* mgr = m_manager;
-		sVec2 pos = *mgr->m_positions.GetHUDPosition(6);
+		sPoint pos = *mgr->m_positions.GetHUDPosition(6);
 		mgr = m_manager;
-		sVec2 size = *mgr->m_positions.GetHUDPosition(7);
+		sPoint size = *mgr->m_positions.GetHUDPosition(7);
 		size.m_x *= 0.2f;
 		m_sprites[8]->SetVisibility(0);
 		for (int i = 0; i < 5; i++) {
@@ -1567,18 +1567,18 @@ void cHUD::UpdateRageGauge(float p_time)
 			}
 			else {
 				float frac = fill * 5.0f;
-				sVec2 part = size;
+				sPoint part = size;
 				part.m_x = frac * size.m_x;
 				m_sprites[3 + i]->SetSize(part);
 				cTextureRect rect = *gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(22 + i);
 				rect.m_uv[1].m_x = (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * frac;
 				rect.m_uv[1].m_x += rect.m_uv[0].m_x;
 				m_sprites[3 + i]->SetTextureRect(rect);
-				sVec2 rest = pos;
+				sPoint rest = pos;
 				float partWidth = frac * size.m_x;
 				rest.m_x = partWidth + pos.m_x;
 				m_sprites[8]->SetPosition(rest);
-				sVec2 restSize = size;
+				sPoint restSize = size;
 				restSize.m_x = size.m_x - part.m_x;
 				m_sprites[8]->SetSize(restSize);
 				rect = *gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(21);
@@ -1849,8 +1849,8 @@ void cHUD::UpdateWeaponIcon(float p_time)
 	m_sprites[14]->SetAlpha((int) (alphaA * 255.0f));
 	m_sprites[15]->SetAlpha((int) (alphaB * 255.0f));
 	cHUDManager* mgr = m_manager;
-	sVec2 sizeA = *mgr->m_positions.GetHUDPosition(0xd);
-	sVec2 sizeB = sizeA;
+	sPoint sizeA = *mgr->m_positions.GetHUDPosition(0xd);
+	sPoint sizeB = sizeA;
 	sizeA *= scaleA;
 	sizeB *= scaleB;
 	m_sprites[14]->SetSize(sizeA);
@@ -1892,7 +1892,7 @@ void cHUD::UpdateStealWeaponIcons()
 			int show = 0;
 			cOverlay* sprite = m_sprites[26 + i];
 			cLegoWeapon* player;
-			sVec2 pos;
+			sPoint pos;
 			float distance;
 			if (!hide && (player = table->DoesRacerHaveAWeapon(car)) != 0 && player->m_state == tWeaponStateReady) {
 				cObject* body = car->GetCurrentMobile();
@@ -1908,7 +1908,7 @@ void cHUD::UpdateStealWeaponIcons()
 					pos.m_y = pos.m_y - g_unk0x530784 * scale;
 					sprite->SetPosition(pos);
 					cHUDManager* mgr = m_manager;
-					sVec2 size = *mgr->m_positions.GetHUDPosition(0xd);
+					sPoint size = *mgr->m_positions.GetHUDPosition(0xd);
 					size *= scale;
 					sprite->SetSize(size);
 					sprite->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(7 + player->m_kind));
@@ -1931,7 +1931,7 @@ void cHUD::UpdateTarget()
 	if (player) {
 		cLegoRacer* car;
 		if (player->GetWeaponTarget(car)) {
-			sVec2 pos;
+			sPoint pos;
 			float distance;
 			cObject* target = car->GetCurrentMobile();
 			if (CalcScreenPosOfObject(target, pos, distance)) {
@@ -1963,7 +1963,7 @@ void cHUD::UpdateTarget()
 const double g_unk0x530938 = 0.001f; // the original widens the float constant
 
 // FUNCTION: LEGORACERS2 0x432c30
-int cHUD::CalcScreenPosOfObject(cObject* p_object, sVec2& p_screen, float& p_distance)
+int cHUD::CalcScreenPosOfObject(cObject* p_object, sPoint& p_screen, float& p_distance)
 {
 	m_pCamera->Use();
 	if (p_object->IsVisible() != 0 && p_object->m_pPhysicsObject != 0) {

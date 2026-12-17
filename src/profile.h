@@ -5,7 +5,7 @@
 
 #include "name.h"
 
-struct sVec2;
+struct sPoint;
 
 struct cFont;
 struct cOverlay;
@@ -20,12 +20,12 @@ class cTextString;
 // sTextStringProps, but the constructor shapes seen in 0x4e74c0 (a texture handle at 0x2c with the
 // out-of-line constructor 0x40b840 = PS2 cTextureRect); overlay.h's descriptions should adopt them,
 // after which these go.
-// The corners at 0x00 are an sVec2[2] array like PS2 sOverlayProps::Positions (rep2): the budget expands
+// The corners at 0x00 are an sPoint[2] array like PS2 sOverlayProps::Positions (rep2): the budget expands
 // its (empty) vector constructor iterator and has too little left for the clip array's, which 0x4e74c0
 // calls (0x401020) as the original does - no extra inline sites needed.
 // ---------------------------------------------------------------------------
 
-// Two floats without a constructor (members that the descriptions fill from sVec2 temporaries).
+// Two floats without a constructor (members that the descriptions fill from sPoint temporaries).
 // 4-byte colour: rgba.h cRGBA (its twin sColor was folded into it, sic9).
 
 // The font class (cFont, overlay.h; unit 0x4c3450, font.cpp).

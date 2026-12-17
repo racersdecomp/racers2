@@ -165,7 +165,7 @@ void cEffectDustPuffs::MakeDustParticle(const Vector& p_pos, const cBGRA& p_colo
 			node->GetPosition() = p_pos;
 			node->m_userInts[0] = 0;
 			node->m_transparency = tAdditiveColour;
-			node->m_texture = cTextureRect(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
+			node->m_texture = cTextureRect(m_texture, sPoint(0.0f, 0.0f), sPoint(1.0f, 1.0f));
 		}
 	}
 }

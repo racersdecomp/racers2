@@ -42,11 +42,11 @@ void cMessageBox::End()
 }
 
 // FUNCTION: LEGORACERS2 0x423a30
-void cMessageBox::Begin(int p_id, const sVec2& p_pos, float p_maxWidth)
+void cMessageBox::Begin(int p_id, const sPoint& p_pos, float p_maxWidth)
 {
 	cTextString** text = m_texts;
 	int i = 2;
-	sPoint2 pos;
+	sPoint pos;
 	do {
 		if (*text == 0) {
 			sTextStringProps desc;
@@ -123,7 +123,7 @@ void cMessageBox::Begin(int p_id, const sVec2& p_pos, float p_maxWidth)
 }
 
 // FUNCTION: LEGORACERS2 0x423d00
-void cMessageBox::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
+void cMessageBox::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
 	cTextString** text = m_texts;
 	int i = 2;
@@ -137,11 +137,11 @@ void cMessageBox::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x423d30
-void cMessageBox::GetBounds(sVec2& p_min, sVec2& p_max)
+void cMessageBox::GetBounds(sPoint& p_min, sPoint& p_max)
 {
 	if (m_texts[0] == 0) {
-		p_min = sVec2(1.0f, 1.0f);
-		p_max = sVec2(0.0f, 0.0f);
+		p_min = sPoint(1.0f, 1.0f);
+		p_max = sPoint(0.0f, 0.0f);
 		return;
 	}
 
@@ -149,8 +149,8 @@ void cMessageBox::GetBounds(sVec2& p_min, sVec2& p_max)
 	int i = 2;
 	do {
 		if (*text && (*text)->m_text[0]) {
-			sPoint2 tmin;
-			sPoint2 tmax;
+			sPoint tmin;
+			sPoint tmax;
 			(*text)->GetStringBounds(tmin, tmax);
 			if (tmin.m_x < p_min.m_x) {
 				p_min.m_x = tmin.m_x;

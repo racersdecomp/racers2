@@ -45,8 +45,8 @@ public:
 	int m_count;                 // 0x00
 	sCreditsString m_items[180]; // 0x04
 	float m_top;            // 0x2d4 top of the first text
-	sVec2 m_windowMin;            // 0x2d8 visible window, top left (texts whose bottom edge is above m_y are hidden)
-	sVec2 m_windowMax;            // 0x2e0 visible window, bottom right (texts whose top edge is below m_y are hidden)
+	sPoint m_windowMin;            // 0x2d8 visible window, top left (texts whose bottom edge is above m_y are hidden)
+	sPoint m_windowMax;            // 0x2e0 visible window, bottom right (texts whose top edge is below m_y are hidden)
 	float m_scrollStep;            // 0x2e8 scroll step per frame
 	int m_active;                // 0x2ec
 };

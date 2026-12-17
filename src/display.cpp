@@ -1119,13 +1119,13 @@ int cDisplay::SetScreenResolution(int p_width, int p_height, int p_bpp, int p_re
 			cTextureRect texture;
 			int tex = m_loadingTexture;
 			texture.m_page = tex;
-			sVec2 uv0(0.0f, 1.0f);
-			sVec2 uv1(1.0f, 0.0f);
+			sPoint uv0(0.0f, 1.0f);
+			sPoint uv1(1.0f, 0.0f);
 			texture.m_uv[0] = uv0;
 			texture.m_uv[1] = uv1;
 			desc.m_texture = texture;
-			desc.m_rect[0] = sVec2(0.375f, 0.47f);
-			desc.m_rect[1] = sVec2(0.625f, 0.53f);
+			desc.m_rect[0] = sPoint(0.375f, 0.47f);
+			desc.m_rect[1] = sPoint(0.625f, 0.53f);
 			state.FUN_inline_Reset(1);
 			state.FUN_inline_AddLayer(0, tex, 0, 0);
 

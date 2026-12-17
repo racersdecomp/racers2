@@ -22,17 +22,17 @@
 
 // Layout constants, screen fractions.
 // GLOBAL: LEGORACERS2 0x56c028
-const sVec2 TextBoxCornerSize(0.0225f, 0.0299f);  // frame piece size
+const sPoint TextBoxCornerSize(0.0225f, 0.0299f);  // frame piece size
 // GLOBAL: LEGORACERS2 0x56c2d8
-const sVec2 TextBoxHeadSize(0.1104f, 0.1224f);  // icon size
+const sPoint TextBoxHeadSize(0.1104f, 0.1224f);  // icon size
 // GLOBAL: LEGORACERS2 0x56c020
-const sVec2 TextBoxHeadOffset(0.0146f, 0.0182f);  // icon offset
+const sPoint TextBoxHeadOffset(0.0146f, 0.0182f);  // icon offset
 // GLOBAL: LEGORACERS2 0x56c2d0
-const sVec2 TextBoxTextOffset(0.01f, 0.02f);      // text offset
+const sPoint TextBoxTextOffset(0.01f, 0.02f);      // text offset
 // GLOBAL: LEGORACERS2 0x56bfd0
-const sVec2 TextBoxArrowSize(0.0186f, 0.0221f);  // "more text" cursor size
+const sPoint TextBoxArrowSize(0.0186f, 0.0221f);  // "more text" cursor size
 // GLOBAL: LEGORACERS2 0x56bfc8
-const sVec2 TextBoxArrowOffset(0.0f, 0.01f);       // cursor offset
+const sPoint TextBoxArrowOffset(0.0f, 0.01f);       // cursor offset
 
 // GLOBAL: LEGORACERS2 0x530a00
 const float g_textBoxLineSpacing = 0.0f; // extra space between text lines. UNSURE-NAME
@@ -156,11 +156,11 @@ int cTextBox::UpdateObject(float p_dt)
 			m_lineTexts[index]->SetText(m_lines[line], 0, 0);
 		}
 
-		sVec2 pos;
+		sPoint pos;
 		if (m_curLine >= m_maxLines) {
 			for (int i = 0; i < m_maxLines; i++) {
 				if (i != next) {
-					pos = sVec2(0.0f, -lineHeight);
+					pos = sPoint(0.0f, -lineHeight);
 					m_lineTexts[i]->MovePosition(pos);
 				}
 			}
@@ -204,10 +204,10 @@ static inline float FrameSpan(float p_size, float p_piece)
 }
 
 // FUNCTION: LEGORACERS2 0x437dc0
-void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, int p_speaker,
+void cTextBox::Begin(wchar_t* p_text, const sPoint& p_pos, const sPoint& p_size, int p_speaker,
 							eTextBoxJibberFlags p_mode, int p_maxLines, int p_player)
 {
-	sVec2 size = p_size;
+	sPoint size = p_size;
 	cOverlayTextureManager* res = gTheGameManager.m_pOverlayTextureManager;
 
 	m_speaker = p_speaker;
@@ -225,7 +225,7 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 
 	// The nine frame pieces, the icon and the cursor are sprites made from the templates.
 	sOverlayProps desc;
-	desc.m_rect[0] = sVec2(0.0f, 0.0f);
+	desc.m_rect[0] = sPoint(0.0f, 0.0f);
 	desc.m_rect[1] = TextBoxCornerSize;
 	desc.m_transparency = tAdditiveAlphaOptimised;
 
@@ -279,7 +279,7 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 		size.m_y = height;
 	}
 
-	sVec2 textPos = m_pos;
+	sPoint textPos = m_pos;
 	textPos.m_x = ((TextBoxHeadSize.m_x + TextBoxHeadOffset.m_x) + textPos.m_x) + TextBoxTextOffset.m_x;
 	textPos.m_y = textPos.m_y + TextBoxTextOffset.m_y;
 
@@ -309,8 +309,8 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 	if (icon == -1) {
 		m_sprites[9]->SetVisibility(0);
 	} else {
-		sVec2 iconSize = TextBoxHeadSize;
-		sVec2 iconPos = p_pos;
+		sPoint iconSize = TextBoxHeadSize;
+		sPoint iconPos = p_pos;
 		iconPos += TextBoxHeadOffset;
 		m_sprites[9]->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(icon));
 		m_sprites[9]->SetPosition(iconPos);
@@ -318,7 +318,7 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 	}
 
 	// The frame: corners 0 - 3, top 4, right 5, bottom 6, left 7, centre 8.
-	sVec2 pos = p_pos;
+	sPoint pos = p_pos;
 	m_sprites[0]->SetPosition(pos);
 	pos.m_x = FrameSpan(size.m_x, TextBoxCornerSize.m_x) + pos.m_x;
 	m_sprites[1]->SetPosition(pos);
@@ -327,7 +327,7 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 	pos.m_x = p_pos.m_x;
 	m_sprites[3]->SetPosition(pos);
 
-	sVec2 edge;
+	sPoint edge;
 	edge.m_x = size.m_x - (TextBoxCornerSize.m_x + TextBoxCornerSize.m_x);
 	edge.m_y = TextBoxCornerSize.m_y;
 	pos = p_pos;
@@ -356,8 +356,8 @@ void cTextBox::Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, i
 	m_sprites[8]->SetSize(edge);
 
 	// The cursor in the lower right corner.
-	sVec2 cursorPos = p_pos;
-	sVec2 cursorSize = TextBoxArrowSize;
+	sPoint cursorPos = p_pos;
+	sPoint cursorSize = TextBoxArrowSize;
 	cursorPos.m_x = ((size.m_x - TextBoxArrowSize.m_x) * 0.5f + cursorPos.m_x) + TextBoxArrowOffset.m_x;
 	cursorPos.m_y = ((size.m_y - TextBoxArrowSize.m_y) - TextBoxArrowOffset.m_y) + cursorPos.m_y;
 	m_sprites[10]->SetPosition(cursorPos);
@@ -395,7 +395,7 @@ void cTextBox::End()
 }
 
 // FUNCTION: LEGORACERS2 0x4385c0
-float cTextBox::SplitUpText(wchar_t* p_text, const sVec2& p_width)
+float cTextBox::SplitUpText(wchar_t* p_text, const sPoint& p_width)
 {
 	if (p_text == 0) {
 		return 0.0f;
@@ -814,7 +814,7 @@ void cTextBoxManager::ShutDownObject()
 
 // Show a text in the first free box; returns the box, or 0 when all are in use.
 // FUNCTION: LEGORACERS2 0x438fd0
-cTextBox* cTextBoxManager::StartTextBox(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, eNPCType p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg)
+cTextBox* cTextBoxManager::StartTextBox(wchar_t* p_text, const sPoint& p_pos, const sPoint& p_size, eNPCType p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg)
 {
 	for (int i = 0; i < 1; i++) {
 		if (m_boxes[i]->m_active == 0) {

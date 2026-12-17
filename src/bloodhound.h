@@ -26,7 +26,7 @@ struct sBhVertex {
 
 	Vector m_pos;       // 0x00
 	cBGRA m_col;        // 0x0c
-	sVec2 m_uv;         // 0x10
+	sPoint m_uv;         // 0x10
 };
 
 // The first two fields of a quad, in a base with its own constructor (two constructors write the quad, which fixes the

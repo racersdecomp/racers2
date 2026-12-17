@@ -7,7 +7,7 @@
 #include "camera.h"
 #include "generalmobile.h"
 #include "memmanager.h"
-#include "overlay.h" // sVec2
+#include "overlay.h" // sPoint
 #include <math.h>
 #include <string.h>
 #include "occlusion.h"
@@ -178,7 +178,7 @@ void cWaterCourse::InitialiseObject()
 		cVertexBuffer* vb = gpRenderer->CreateVertexBuffer(0xb, vertexCount, 2, 1);
 		seg->SetVertices(vb);
 		seg->SetOrigin(uv);
-		seg->SetExtent(sVec2(0.0f, m_desc.m_points[i].m_length));
+		seg->SetExtent(sPoint(0.0f, m_desc.m_points[i].m_length));
 
 		float t = prevT;
 		float nextT = (1.0f / (float) m_desc.m_numPoints) * (float) (i + 1);
@@ -305,7 +305,7 @@ void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, floa
 		if (m_vertices->Open(0, 0, 0, 0) == 1) {
 			cTextureUV uv0 = m_uv0;
 			cTextureUV uv1 = m_uv1;
-			sVec2 step(1.0f / (float) (m_grid - 1), m_extent.m_y / (float) (m_grid - 1));
+			sPoint step(1.0f / (float) (m_grid - 1), m_extent.m_y / (float) (m_grid - 1));
 			m_vertices->SetVertex(0);
 			for (int row = 0; row < m_grid; row++) {
 				uv0.m_u = m_uv0.m_u;

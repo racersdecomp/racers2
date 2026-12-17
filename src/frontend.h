@@ -28,9 +28,6 @@
 typedef cNameEntry sPageFlag;
 // Menu item 13 (0x18c bytes, built by 0x415760) is cControllerConfig (controlconfig.h).
 
-// The front-end's two-float point is the shared sVec2 (inline empty ctor, implicit copy).
-typedef sVec2 sFrontEndPoint;
-
 // The input record the manager forwards is inputstate.h sEdgeControlData (m_buttons, m_pressed
 // (bit 0 accept, 0x202 back, 0x42 ...), AxesBits, EdgeAxesBits (bit 2 up, bit 3 down)); the input
 // manager is cSecondaryControls; the mouse (cSecondaryManager + 0x7c) cMouseControl.
@@ -63,7 +60,7 @@ class cNetworkControl;
 
 
 // A pair of floats with a constructor (the original initialises these dynamically).
-extern sVec2 MenuTabOffset; // offset added to the positions of the menu texts
+extern sPoint MenuTabOffset; // offset added to the positions of the menu texts
 extern cBGRA NiceRedColour; // selected item colour (menuitems.cpp g_menuSelectedColor)
 extern cBGRA NiceBlueColour;
 
@@ -131,7 +128,7 @@ public:
 	eMenuReturnType UpdateMenu(float p_dt, eMenuControllers p_item, sEdgeControlData* p_extra, cSecondaryControls* p_input);
 	eMenuReturnType UpdateMenuFade(float p_dt);
 	void UpdateMenuTab(int p_flag);
-	void SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_pos, sVec2& p_size);
+	void SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sPoint& p_pos, sPoint& p_size);
 	void PushMenu(eMenuType p_screen, eMenuControllers p_item, int p_transient);
 	void PopMenu(int p_flag, int p_count);
 	void ClearMenuStack();
@@ -156,8 +153,8 @@ public:
 	void PlayMenuSound(int p_index); // calls slot 0x34 of the sound voice at 0x554470 + 0x154 + 4 * p_index
 	int IsOptionValid(int p_index);
 	void FindNumMenuOptions();
-	int GetMenuBounds(sVec2& p_pos, sVec2& p_size); // menu bounds, 0 while fading out. UNSURE-NAME
-	void GetMenuTabBounds(sVec2& p_pos, sVec2& p_size); // PS2 name
+	int GetMenuBounds(sPoint& p_pos, sPoint& p_size); // menu bounds, 0 while fading out. UNSURE-NAME
+	void GetMenuTabBounds(sPoint& p_pos, sPoint& p_size); // PS2 name
 	float GetMaxTrackNameWidth(int p_group, cTextString* p_text);
 	int GetParentMenuType();
 	int GetGrannyMenuType();
@@ -165,9 +162,9 @@ public:
 	void FindMenuBounds(); // 721 bytes, not attempted (parameters unknown)
 	float FindMenuMaxStringWidth(float p_a, float p_b); // PS2 name: widest menu text (texts 6 and 7 scaled)
 	void HighlightItem(int p_index, int p_selected);
-	void StartYesNoSubMenu(const sVec2& p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
-	void SetMenuClipWindow(const sVec2& p_min, const sVec2& p_max);
-	void SetTabClipWindow(const sVec2& p_min, const sVec2& p_max);
+	void StartYesNoSubMenu(const sPoint& p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
+	void SetMenuClipWindow(const sPoint& p_min, const sPoint& p_max);
+	void SetTabClipWindow(const sPoint& p_min, const sPoint& p_max);
 	float GetDialValue(int p_id);
 	float GetSliderValue(int p_id);
 	int GetOnOffValue(int p_id);
@@ -186,11 +183,11 @@ public:
 	int m_menuHasStarted;               // 0x1a4
 	eMenuFadeMode m_fadeMode;     // 0x1a8 PS2 FadeMode
 	float m_timer;                // 0x1ac
-	sVec2 m_menuPos;             // 0x1b0 centre of the screen's text column (x, y)
-	sVec2 m_menuBoundMin;         // 0x1b8
-	sVec2 m_menuBoundMax;         // 0x1c0
-	sVec2 m_menuTabBoundMin;      // 0x1c8
-	sVec2 m_menuTabBoundMax;      // 0x1d0
+	sPoint m_menuPos;             // 0x1b0 centre of the screen's text column (x, y)
+	sPoint m_menuBoundMin;         // 0x1b8
+	sPoint m_menuBoundMax;         // 0x1c0
+	sPoint m_menuTabBoundMin;      // 0x1c8
+	sPoint m_menuTabBoundMax;      // 0x1d0
 	eMenuReturnType m_menuReturnVal;   // 0x1d8 result handed back once the fade ends
 	int m_menuHasTab;               // 0x1dc
 	unsigned int m_menuFlags;      // 0x1e0 flags (named m_flags in w/g36; renamed: it hid cObject::m_flags)
@@ -205,7 +202,7 @@ public:
 	eYesNoSubMenuTasks m_yesNoSubMenuCurrTask; // 0x214
 	int m_activePlayers;               // 0x218 flags (bit 0: the second player; menuitems.cpp)
 	int m_nextActivePlayers;               // 0x21c
-	sVec2 m_mousePosition;             // 0x220 mouse position (PS2 DWARF: an sPoint member)
+	sPoint m_mousePosition;             // 0x220 mouse position (PS2 DWARF: an sPoint member)
 	int m_mouseActiveItem;               // 0x228
 	int m_numTexts;               // 0x22c number of texts that hold something
 	cTextString* m_texts[14];    // 0x230

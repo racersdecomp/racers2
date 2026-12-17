@@ -184,7 +184,7 @@ inline void scAABBtree::Subdivide2D(float p_min1, float p_min2, float p_max1, fl
 	unsigned int hit = m_nodes[p_entry->m_node];
 	mask &= hit;
 	if (mask != 0) {
-		const sVec2* off = m_flatCorners;
+		const sPoint* off = m_flatCorners;
 		int scale = p_entry->m_scale << 1;
 		sNodeEntry* out = p_queue->m_next;
 		unsigned short* child = &m_nodes[p_entry->m_node + 1];

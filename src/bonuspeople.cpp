@@ -355,7 +355,7 @@ void cSandyBonusGame::UpdateMapHUDItems()
 {
 	int i = 0;
 	float posBuf[2];
-	sVec2* pos = (sVec2*) posBuf;
+	sPoint* pos = (sPoint*) posBuf;
 	Matrix rot;
 
 	if (0 < m_numPickups) {

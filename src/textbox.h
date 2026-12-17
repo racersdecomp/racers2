@@ -88,10 +88,10 @@ public:
 	// FUNCTION: LEGORACERS2 0x4379f0
 	virtual int GetObjectSize() { return sizeof(*this); }
 
-	void Begin(wchar_t* p_text, const sVec2& p_pos, const sVec2& p_size, int p_speaker, eTextBoxJibberFlags p_mode,
+	void Begin(wchar_t* p_text, const sPoint& p_pos, const sPoint& p_size, int p_speaker, eTextBoxJibberFlags p_mode,
 					  int p_maxLines, int p_player);                          // show a text
 	void End();                                                      // hide (not in this unit's scope)
-	float SplitUpText(wchar_t* p_text, const sVec2& p_width);                // lay out; returns the height
+	float SplitUpText(wchar_t* p_text, const sPoint& p_width);                // lay out; returns the height
 	void CopyOverText(wchar_t* p_text, wchar_t* p_out, int p_max, int& p_consumed, int& p_copied);
 	int CheckForButtonString(const wchar_t* p_text, wchar_t*& p_out);           // "~~ACC" etc: control text
 	void SetTextSpeed(float p_speed);
@@ -118,7 +118,7 @@ public:
 	int m_maxLines;                      // 0x18c0 lines shown at a time
 	int m_numLines;                      // 0x18c4
 	int m_curLine;                       // 0x18c8 next line to show
-	sVec2 m_pos;                         // 0x18cc (PS2 sPoint)
+	sPoint m_pos;                         // 0x18cc (PS2 sPoint)
 	float m_timer;                       // 0x18d4
 	float m_wait;                        // 0x18d8 time until the next line
 	float m_baseSpeed;                   // 0x18dc seconds per character
@@ -142,7 +142,7 @@ public:
 	virtual int GetObjectSize() { return sizeof(*this); }
 
 	// The speech bubble calls of the voice player (voiceplayer.cpp; stubs in stubs_ui.cpp).
-	cTextBox* StartTextBox(wchar_t* p_text, const sVec2& p_a, const sVec2& p_b, eNPCType p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg);
+	cTextBox* StartTextBox(wchar_t* p_text, const sPoint& p_a, const sPoint& p_b, eNPCType p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg);
 	void EndAllTextBoxes(); // PS2 name: ends the active box
 	void SetTextSpeed(float p_speed);
 	void OverrideTextBoxCharTime(float p_speed);
