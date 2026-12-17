@@ -32,7 +32,7 @@ cTextureObject* cDisplay::CreateAVIVideoFile(char* p_name, int p_load)
 	for (i = 0; i < 4; i++) {
 		if ((m_movieTextures[i].m_flags & 1) == 0) {
 			cDisplayMovieTexture* movie = &m_movieTextures[i];
-			movie->m_unk0x06 |= 3;
+			movie->m_statusWord |= 3;
 			movie->cTextureObject::Initialise(p_name);
 			if (p_load != 0) {
 				movie->Load();

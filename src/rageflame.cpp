@@ -84,9 +84,8 @@ void cEffectFlameTrails::Initialise()
 		m_textures[i] = gpRenderer->LoadTexture(name, 0, -1, 1, 1);
 	}
 
-	// The mesh is filled through the cRenderGroup / layer-list inline members of model.h (base1): each is an
-	// inline call site after the `new`, which is what makes the original call the vector constructor iterator
-	// for the layer array (plain field stores: 81%).
+	// The mesh is filled through the cRenderGroup / layer-list inline members; each inline call site after the
+	// `new` matters for how the layer array is constructed.
 	m_mesh = new cRenderGroup;
 	m_mesh->FUN_inline_SetNumVertices(0x30);
 	m_mesh->FUN_inline_SetNumPrims(0x3c);
@@ -258,7 +257,7 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 						total = sRageFlameTrail::IntensityScalar2 * t->m_points[k].m_dist + total;
 					}
 
-					t->m_unk0x210 = total;
+					t->m_endIntensity = total;
 				}
 			}
 		}
@@ -278,12 +277,12 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 			continue;
 		}
 
-		float a = trail->m_unk0x20c;
-		float b = trail->m_unk0x210;
-		float u = trail->m_unk0x208;
+		float a = trail->m_startIntensity;
+		float b = trail->m_endIntensity;
+		float u = trail->m_u;
 		uvB.m_u = u;
 		uvA.m_u = u;
-		float size = (float) trail->m_unk0x206 * cEffectFlameTrails::m_MaxSectionHeight;
+		float size = (float) trail->m_trailSize * cEffectFlameTrails::m_MaxSectionHeight;
 		vb->SetVertex(0);
 		sRageFlamePoint* point = trail->m_points;
 		for (int k = trail->m_count - 1; k >= 0; k--) {
@@ -379,24 +378,24 @@ void cEffectFlameTrails::StartANewTrail(Vector& p_pos, Vector& p_dir, cAtomPhysi
 	m_count++;
 	sRageFlamePoint* point = trail->m_points;
 	trail->m_status = eFTS_Open;
-	trail->m_unk0x206 = (p_flag != 1) + 1;
+	trail->m_trailSize = (p_flag != 1) + 1;
 	trail->m_id = (int) p_owner;
-	trail->m_unk0x208 = 0.0f;
-	trail->m_unk0x20c = 0.0f;
-	trail->m_unk0x210 = 0.0f;
+	trail->m_u = 0.0f;
+	trail->m_startIntensity = 0.0f;
+	trail->m_endIntensity = 0.0f;
 	trail->m_prev = p_prev;
 	trail->m_next = 0;
 	if (p_prev) {
 		point = &trail->m_points[1];
-		trail->m_unk0x208 = p_prev->m_unk0x208;
-		trail->m_unk0x20c = p_prev->m_unk0x20c;
+		trail->m_u = p_prev->m_u;
+		trail->m_startIntensity = p_prev->m_startIntensity;
 		p_prev->m_next = trail;
 		for (int k = 1; k < p_prev->m_count; k++) {
-			trail->m_unk0x208 = sRageFlameTrail::TextureScalar * p_prev->m_points[k].m_dist + trail->m_unk0x208;
-			trail->m_unk0x20c = sRageFlameTrail::IntensityScalar1 * p_prev->m_points[k].m_dist + trail->m_unk0x20c;
+			trail->m_u = sRageFlameTrail::TextureScalar * p_prev->m_points[k].m_dist + trail->m_u;
+			trail->m_startIntensity = sRageFlameTrail::IntensityScalar1 * p_prev->m_points[k].m_dist + trail->m_startIntensity;
 		}
 
-		trail->m_unk0x208 = (float) fmod(trail->m_unk0x208, 1.0);
+		trail->m_u = (float) fmod(trail->m_u, 1.0);
 	}
 
 	point->m_pos = p_pos;
@@ -417,12 +416,11 @@ void cEffectFlameTrails::StartANewTrail(Vector& p_pos, Vector& p_dir, cAtomPhysi
 		}
 
 		// UNSURE: the named z (read before the length, used in the scale below) keeps the inline length's y/z
-		// load order (one more fp-pseudo entry, rule Q25).
+		// load order.
 		float z = delta.m_z;
 		float len = delta.GetLength();
 		if (len > cEffectFlameTrails::m_MaxSectionLength) {
-			// The scale is assigned inside its first use (res1, rule FP-A1): the inline operator*= at the same spot
-			// gives `fld st(0); fmul [y]` for the second component, the original reads the register local.
+			// The scale is assigned inside its first use; a separate operator*= changes the x87 code.
 			float scale;
 			delta.m_x *= (scale = cEffectFlameTrails::m_MaxSectionLength / len);
 			delta.m_y *= scale;

@@ -9,24 +9,20 @@ class cModel;
 // Unit 0x46f720 - 0x46fab0: cBoulderSpitter, a game object that periodically spawns rock
 // particles ("game data\common\effects\explosions\models\rock2.md2") around a point.
 
-// Parameters of a cBoulderSpitter in its description: where sInitAtomPhysics has the rotation,
-// CoF, CoR and surface index. Offsets are relative to the description (0x98 = m_rot.m_x on the object).
+// Parameters of a cBoulderSpitter in its description, where sInitAtomPhysics has the rotation,
+// CoF, CoR and surface index. Offsets below are on the object's copy.
 struct sBoulderSpitterParams {
 	float m_unk0x00;  // 0x98 (unused)
 	Vector m_center;   // 0x9c
 	float m_radius;   // 0xa8
-	float m_unk0x14;    // 0xac
-	float m_unk0x18;    // 0xb0
-	float m_rate;     // 0xb4 (sObjectDesc::m_unk0x5c)
+	float m_speed;    // 0xac launch speed of the boulders. UNSURE-NAME
+	float m_spread;   // 0xb0 half-angle of the random launch cone. UNSURE-NAME
+	float m_rate;     // 0xb4 scales the spawn interval (seconds)
 };
 
-// Description of a cBoulderSpitter; the object also keeps a copy of it (m_desc2). UNSURE-NAME: PS2 names no
-// cBoulderSpitter ctor or desc type; sInit<Class> deriving sInitCObject is the PS2 pattern (was the stand-in
-// sObjectDescMember, op168). Plain data apart from the constructor:
-// the constructor takes plain strings and passes String24 temporaries (evaluated right to left) to
-// an inline Set - its `this` is computed before the temporaries and held across their constructors
-// (0x46f740: `lea ebp,[ebx+0x58]` before the first String24 call; b103).
-// The description's tail is the boulder parameters, not a rotation / scale.
+// Description of a cBoulderSpitter; the object also keeps a copy of it (m_desc2). The constructor takes
+// plain strings and passes String24 temporaries to an inline Set. The tail is the boulder parameters, not
+// a rotation / scale. UNSURE-NAME: PS2 names no cBoulderSpitter ctor or desc type.
 // SIZE 0x60
 struct sInitBoulderSpitter : public sInitCObject {
 	sInitBoulderSpitter(const cObjectControl& p_state, const char* p_name, const char* p_parentName)
@@ -37,11 +33,6 @@ struct sInitBoulderSpitter : public sInitCObject {
 	Vector m_pos;                   // 0x34 the placement position (sInitAtomPhysics::m_pos)
 	sBoulderSpitterParams m_params; // 0x40
 };
-
-// Model cache: cModel, cModelCache, ModelTracker (model.h).
-
-// Particle spawner at gTheGameManager.m_pEffectsManager->m_unk0x64: cExplosionManager::InitiateVolanicBoulder (effectsmanager.h).
-
 
 // SIZE 0xc4
 // VTABLE: LEGORACERS2 0x532bcc

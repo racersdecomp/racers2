@@ -92,14 +92,14 @@ cTextureObject* cRenderer::CreateTGATexture(const char* p_name, eMapType p_type,
 		cTexture* slot = GetTexture(i);
 		if ((slot->m_flags & 1) == 0) {
 			item = GetTexture(i);
-			item->m_unk0x06 |= 3;
+			item->m_statusWord |= 3;
 			item->Initialise(p_name, p_type, p_mode);
 			item->m_id = i;
 			if (p_load == 0 || item->Load() != 0) {
 				m_pHashTable[hash] = item;
 				return item;
 			}
-			item->m_unk0x06 &= 0xfffe;
+			item->m_statusWord &= 0xfffe;
 			break;
 		}
 	}
@@ -116,13 +116,13 @@ void cTexture::Initialise(const char* p_name, eMapType p_type, int p_flag)
 	m_mapType = p_type;
 	m_alphaMapType = 0;
 	hash = ComputeHash(m_name);
-	m_unk0x06 = (hash << 6) | (m_unk0x06 & 0xc03f);
+	m_statusWord = (hash << 6) | (m_statusWord & 0xc03f);
 }
 
 // FUNCTION: LEGORACERS2 0x4bfd70
 int cTexture::Load()
 {
-	m_unk0x06 &= 0xfffd;
+	m_statusWord &= 0xfffd;
 	if (m_name[0] != 0) {
 		int len = strlen(m_name);
 		cTGABitmap image;
@@ -186,7 +186,7 @@ int ComputeHash(const char* p_str)
 // FUNCTION: LEGORACERS2 0x4bffd0
 int cTexture::IsTextureTheSame(const char* p_name, unsigned int p_hash, eMapType p_type)
 {
-	if ((m_unk0x06 & 1) != 0 && (m_shared & 1) != 0 && ((m_unk0x06 & 0x3fc0) >> 6) == p_hash) {
+	if ((m_statusWord & 1) != 0 && (m_shared & 1) != 0 && ((m_statusWord & 0x3fc0) >> 6) == p_hash) {
 		if (strcmp(m_name, p_name) == 0 && m_mapType == p_type) {
 			return 1;
 		}
@@ -238,7 +238,7 @@ int cMultiFrameTexture::Load()
 	buf = (char*) memory->GetMemoryHigh(file.Size(), "Temporary IFL file");
 	end = buf + file.Size();
 	cursor = buf;
-	m_unk0x06 &= 0xfffd;
+	m_statusWord &= 0xfffd;
 	name = path;
 	m_pos = 0;
 	NumFrames = 0;
@@ -524,7 +524,7 @@ cTextureObject* cRenderer::CreateMultiFrameTexture(const char* p_name, int p_loa
 	for (i = 0; i < 0x20; i++) {
 		if ((list[i].m_flags & 1) == 0) {
 			cMultiFrameTexture* sequence = &list[i];
-			sequence->m_unk0x06 |= 3; // 16-bit OR (VC6 narrows it to `or byte ptr`)
+			sequence->m_statusWord |= 3; // 16-bit OR (VC6 narrows it to `or byte ptr`)
 			sequence->Initialise((char*) p_name);
 			if (p_load != 0) {
 				sequence->Load();
@@ -687,13 +687,13 @@ void cRenderer::UnloadTexture(int p_id, int p_flag)
 					}
 				}
 			}
-			cTextureObject** slot = &m_pHashTable[(object->m_unk0x06 >> 6) & 0xff];
+			cTextureObject** slot = &m_pHashTable[(object->m_statusWord >> 6) & 0xff];
 			if (*slot == object) {
 				*slot = 0;
 			}
 			object->Remove();
 			entry = GetTextureBind(p_id, p_flag);
-			entry->m_object->m_unk0x06 &= 0xfffe;
+			entry->m_object->m_statusWord &= 0xfffe;
 		}
 		sModelTextureEntry* last = &m_pBaseTextures[m_numBaseTextures - 1];
 		if (entry < last) {
