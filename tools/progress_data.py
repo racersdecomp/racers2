@@ -9,7 +9,7 @@ functions_matched and code_bytes_matched count identical functions of that set (
 agree with treemap.json and verification.json. functions_found/functions_game/functions_library keep their older
 meaning (all Ghidra functions; all non-library functions incl. thunks; library code).
 
-usage: python tools/progress_data.py      (env LR2_PROGRESS_OUT redirects the output directory)
+usage: python tools/progress_data.py [--closure | --register [--md]]      (env LR2_PROGRESS_OUT redirects the output directory)
 """
 import collections, csv, datetime, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -549,8 +549,208 @@ def closure_main(argv):
                 r['file'], sum(r[c] for c in cols), r['rows'], r['raw'], r['enum'], r['pads'], r['decl'], r['debt']))
 
 
+# ---------------------------------------------------------------------------------------------
+# --register: plan_1218 decision 9, the "not known to be author code" list (son277).
+#   python tools/progress_data.py --register          (print it)
+#   python tools/progress_data.py --register --md     (write notes/register.md in the main checkout)
+#   python tools/progress_data.py --register --selftest
+# One entry per tagged line of src/**/*.{c,cpp,h} (a line with several tags is one entry, counted under each) plus one
+# per 'debt' row of tools/closure_reviewed.tsv. Tags: every UNSURE-* except UNSURE-NAME (lines counted only), DOUBLE-AUTHOR,
+# match-only, NAME-FIT, PS2-DECL, INLINE-PAD / DEAD-DEBUG-PAD (a 'match-only <pad>' tag or a FUN_inline_Pad*() call; prose
+# about removed pads does not count), UNIT-COUNT-PAD / TEMP-HEADER-PAD (the tag opening a comment).
+# The reason is the source comment on / around the line, cut to _REASON characters.
+# ---------------------------------------------------------------------------------------------
+_REG_PLAIN = [('DOUBLE-AUTHOR', re.compile(r'\bDOUBLE-AUTHOR\b')),
+              ('match-only', re.compile(r'\bmatch-only\b', re.I)),
+              ('NAME-FIT', re.compile(r'\bNAME-FIT\b')),
+              ('PS2-DECL', re.compile(r'\bPS2-DECL\b'))]
+_REG_PAD = [('INLINE-PAD', re.compile(r'match-only INLINE-PAD\b', re.I)),
+            ('DEAD-DEBUG-PAD', re.compile(r'match-only DEAD-DEBUG-PAD\b', re.I)),
+            ('UNIT-COUNT-PAD', re.compile(r'//\s*(?:match-only\s+)?UNIT-COUNT-PAD\b')),
+            ('TEMP-HEADER-PAD', re.compile(r'//\s*(?:match-only\s+)?TEMP-HEADER-PAD\b'))]
+_REG_UNSURE = re.compile(r'\bUNSURE-[A-Z0-9]+(?:-[A-Z0-9]+)*')
+_REG_ORDER = ('UNSURE-FORM', 'UNSURE-TYPE', 'UNSURE-INIT', 'UNSURE-SIG', 'UNSURE-REF', 'DOUBLE-AUTHOR', 'match-only',
+              'NAME-FIT', 'PS2-DECL', 'INLINE-PAD', 'DEAD-DEBUG-PAD', 'UNIT-COUNT-PAD', 'TEMP-HEADER-PAD', 'debt')
+_ANNOT = re.compile(r'^\s*//\s*(?:FUNCTION|GLOBAL|STUB|VTABLE|SIZE|SYNTHETIC|TEMPLATE|LIBRARY|STRING)\b')
+_REASON = 300
+
+
+def _comment_of(line):
+    # the // comment of a source line ('' if none); string literals are blanked so a "//" inside one is ignored
+    blank = re.sub(r'"(\\.|[^"\\])*"' + r"|'(\\.|[^'\\])*'", lambda m: '_' * len(m.group()), line)
+    i = blank.find('//')
+    return line[i + 2:].strip() if i >= 0 else ''
+
+
+def _reason(lines, i):
+    def whole(j):
+        return 0 <= j < len(lines) and lines[j].lstrip().startswith('//') and not _ANNOT.match(lines[j])
+
+    def block(a, b):
+        while whole(a - 1):
+            a -= 1
+        while whole(b + 1):
+            b += 1
+        return [_comment_of(lines[j]) for j in range(a, b + 1)], a
+
+    def bare(t):  # tags and punctuation only: states no reason
+        return len(re.sub(r'\b(?:UNSURE-[A-Z0-9-]+|DOUBLE-AUTHOR|match-only|NAME-FIT)\b|\W', '', t)) < 12
+
+    own = _comment_of(lines[i])
+    if whole(i):
+        parts, a = block(i, i)
+        text = ' '.join(parts)
+        if len(text) > _REASON:  # long block: start at the sentence that holds the tag line (the one before if bare)
+            at = len(' '.join(parts[:i - a])) + (1 if i > a else 0)
+            dot = text.rfind('. ', 0, at + 1)
+            if dot >= 0 and bare(text[dot + 2:]):
+                dot = text.rfind('. ', 0, dot)
+            text = text[dot + 2 if dot >= 0 else 0:]
+    else:
+        text = own
+    if bare(text):  # the comment above (past annotation lines), else the code
+        j = i - 1
+        while j >= 0 and _ANNOT.match(lines[j]):
+            j -= 1
+        above = ' '.join(block(j, j)[0]) if whole(j) and not (whole(i) and j == i - 1) else ''
+        if not above:
+            k = i
+            while k < len(lines) - 1 and lines[k].lstrip().startswith('//'):
+                k += 1
+            above = '| code: ' + lines[k].split('//')[0].strip()
+        text = text + ' ' + above
+    text = ' '.join(text.split())
+    return text if len(text) <= _REASON else text[:_REASON - 3].rstrip() + '...'
+
+
+def _line_kinds(line):
+    cm = _comment_of(line)
+    kinds = [k for k in _REG_UNSURE.findall(cm) if k != 'UNSURE-NAME']
+    kinds += [k for k, rx in _REG_PLAIN if rx.search(cm)]
+    for k, rx in _REG_PAD:
+        if rx.search(line):
+            kinds.append(k)
+    if 'INLINE-PAD' not in kinds and _PADCALL.search(line.split('//')[0]) and not _PADDEF.search(line):
+        kinds.append('INLINE-PAD')
+    return list(dict.fromkeys(kinds))
+
+
+def register_rows(root=None):
+    # -> (rows, unsure_name_lines); row = dict(file, line (0 = no hit), kinds, reason)
+    root = root or ROOT
+    rows = []; names = 0; texts = {}
+    for d, subs, files in os.walk(os.path.join(root, 'src')):
+        subs.sort()
+        for f in sorted(files):
+            if not f.endswith(('.c', '.cpp', '.h')):
+                continue
+            p = os.path.join(d, f)
+            rel = os.path.relpath(p, root).replace('\\', '/')
+            lines = texts[rel] = _read(p).split('\n')
+            for i, l in enumerate(lines):
+                if 'UNSURE-NAME' in l:
+                    names += 1
+                kinds = _line_kinds(l)
+                if kinds:
+                    rows.append(dict(file=rel, line=i + 1, kinds=kinds, reason=_reason(lines, i)))
+    tsv = os.path.join(root, 'tools', 'closure_reviewed.tsv')
+    if os.path.exists(tsv):
+        for l in open(tsv, encoding='utf-8', errors='replace'):
+            c = l.rstrip('\r\n').split('\t')
+            if l.lstrip().startswith('#') or len(c) < 4 or c[1].strip() != 'debt':
+                continue
+            pat = c[2].strip()
+            hit = ('src/' + c[0], 0)
+            if pat not in ('-', '*'):
+                for rel in ('src/' + c[0], 'src/' + c[0][:-4] + '.h'):
+                    n = next((i + 1 for i, s in enumerate(texts.get(rel, ())) if (
+                        _LINEROW.match(pat) and str(i + 1) == pat.split('-')[0]) or (
+                        not _LINEROW.match(pat) and re.search(pat, s))), 0)
+                    if n:
+                        hit = (rel, n)
+                        break
+            rows.append(dict(file=hit[0], line=hit[1], kinds=['debt'],
+                             reason=' '.join(c[3].split()) + (' [%s]' % c[4].strip() if len(c) > 4 else '')))
+    return rows, names
+
+
+def register_counts(rows):
+    c = collections.Counter(k for r in rows for k in r['kinds'])
+    order = [k for k in _REG_ORDER if k in c or k != 'TEMP-HEADER-PAD']
+    order[5:5] = sorted(k for k in c if k not in _REG_ORDER)  # other UNSURE-* after the usual ones
+    return [(k, c[k]) for k in order]
+
+
+def _where(r):
+    return '%s:%d' % (r['file'], r['line']) if r['line'] else r['file']
+
+
+def register_md(rows, names):
+    out = ['# Open-question register: what is not known to be author code', '',
+           'Generated by `python tools/progress_data.py --register --md` (plan_1218 decision 9). Do not edit.', '',
+           '| kind | lines |', '|---|---|']
+    out += ['| %s | %d |' % kv for kv in register_counts(rows)]
+    out += ['| UNSURE-NAME (counted, not listed) | %d |' % names, '',
+            '%d entries below (a line with several tags is one entry, counted under each kind).' % len(rows), '',
+            '| file:line | kind | reason |', '|---|---|---|']
+    out += ['| %s | %s | %s |' % (_where(r), ', '.join(r['kinds']), r['reason'].replace('|', '\\|')) for r in rows]
+    return '\n'.join(out) + '\n'
+
+
+def register_selftest():
+    import shutil, tempfile
+    d = tempfile.mkdtemp(prefix='register_st_')
+    try:
+        os.makedirs(os.path.join(d, 'src')); os.makedirs(os.path.join(d, 'tools'))
+        src = ['// Long story about the form.', '// UNSURE-FORM: not evidenced.', '// FUNCTION: LEGORACERS2 0x401000',
+               'int m_a; // UNSURE-NAME', 'const char* s = "// UNSURE-TYPE";', '// match-only INLINE-PAD: stands in.',
+               'static inline void FUN_inline_PadSites() {}', '\tFUN_inline_PadSites(); FUN_inline_PadSites();',
+               '// the old INLINE-PADs stood for this', 'double inv; // DOUBLE-AUTHOR', 'sStandIn* p;',
+               '// UNIT-COUNT-PAD: 4 symbols.']
+        with open(os.path.join(d, 'src', 'a.cpp'), 'w') as fh:
+            fh.write('\n'.join(src) + '\n')
+        with open(os.path.join(d, 'tools', 'closure_reviewed.tsv'), 'w') as fh:
+            fh.write('a.cpp\tdebt\tsStandIn\thas a real type\tt1\na.cpp\tenum\t*1\tnot a state\tt1\n')
+        rows, names = register_rows(d)
+        got = [(r['line'], r['kinds']) for r in rows]
+        want = [(2, ['UNSURE-FORM']), (6, ['match-only', 'INLINE-PAD']), (8, ['INLINE-PAD']), (10, ['DOUBLE-AUTHOR']),
+                (12, ['UNIT-COUNT-PAD']), (11, ['debt'])]
+        assert got == want, got
+        assert names == 1, names
+        assert rows[0]['reason'].startswith('Long story about the form. UNSURE-FORM'), rows[0]['reason']
+        assert rows[3]['reason'] == 'DOUBLE-AUTHOR the old INLINE-PADs stood for this', rows[3]['reason']
+        c = dict(register_counts(rows))
+        assert c['INLINE-PAD'] == 2 and c['debt'] == 1 and c['UNSURE-TYPE'] == 0, c
+        md = register_md(rows, names)
+        assert '| src/a.cpp:2 | UNSURE-FORM |' in md and '\\| code:' in md, md
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    print('register selftest: OK')
+
+
+def register_main(argv):
+    if '--selftest' in argv:
+        return register_selftest()
+    rows, names = register_rows()
+    if '--md' in argv:
+        p = os.path.join(_shared_root(), 'notes', 'register.md')
+        with open(p, 'w', encoding='utf-8', newline='\n') as fh:
+            fh.write(register_md(rows, names))
+        print('wrote %s (%d entries)' % (p, len(rows)))
+    else:
+        sys.stdout.reconfigure(errors='replace')
+        for r in rows:
+            print('%s  %s  %s' % (_where(r), ','.join(r['kinds']), r['reason']))
+        print()
+    for k, n in register_counts(rows):
+        print('%-18s %5d' % (k, n))
+    print('%-18s %5d  (counted, not listed)' % ('UNSURE-NAME', names))
+
+
 if __name__ == '__main__':
-    if '--closure' in sys.argv:
+    if '--register' in sys.argv:
+        register_main(sys.argv)
+    elif '--closure' in sys.argv:
         closure_main(sys.argv)
     else:
         main()

@@ -120,7 +120,7 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `poolsweep.py` - is a function's operand-order residue an ABSOLUTE-ID tie?
 - `progmap.py` - the program map (classes, hierarchy, header homes, ownership, statics, modules) plus a structural lint.
 - `progress_common.py` - shared definitions for the dashboard data generators.
-- `progress_data.py` - build the JSON files behind the progress dashboard.
+- `progress_data.py` - build the JSON files behind the progress dashboard. `--closure`: per-file checklist. `--register [--md]`: every line not known to be author code (tags and ledger debts), with counts; `--md` writes notes/register.md.
 - `progress_extra.py` - extra dashboard datasets: exe_score, causes, checks, names, endgame, layout.
 - `progress_forecast.py` - projected finish dates (`notes/progress/forecast.json`).
 - `progress_history.py` - the dashboard's time-series and verification datasets.

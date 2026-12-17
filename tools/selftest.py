@@ -24,6 +24,7 @@ TESTS = [
     ('iltools', ['iltools_selftest.py']),
     ('objlink', ['objlink_selftest.py']),
     ('queue', ['queue_selftest.py']),
+    ('register', ['progress_data.py', '--register', '--selftest']),
     ('regression_gate', ['regression_gate_selftest.py']),
     ('slots', ['slots.py', 'selftest']),
 ]
