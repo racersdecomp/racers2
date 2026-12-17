@@ -420,7 +420,7 @@ void cSandyBonusGame::PutThePassengerInTheTaxi()
 // FUNCTION: LEGORACERS2 0x499100
 void cSandyBonusGame::MakeThePassengerSitDown()
 {
-	cBonusLoops* loops = ((cBonusPerson*) m_pickups[m_unk0x1f8])->m_unk0x1e4;
+	cBonusLoops* loops = ((cBonusPerson*) m_pickups[m_unk0x1f8])->m_pAnimMaster;
 
 	loops->InitAnimIntoSlot("DRIVE_CENTRE", 0);
 	loops->InitAnimIntoSlot("DRIVE_CENTRE", 1);
@@ -445,7 +445,7 @@ void cSandyBonusGame::MakeThePassengerStandUpAgain()
 	body->m_pathedMobile = on;
 	cCollisionSystem::EnableCollisions(person->cMobilePhysics::GetCollisionObject());
 
-	cBonusLoops* loops = person->m_unk0x1e4;
+	cBonusLoops* loops = person->m_pAnimMaster;
 
 	loops->InitAnimIntoSlot("IDLE_LOOP", 0);
 	loops->InitAnimIntoSlot("IDLE_LOOP", 1);
@@ -495,7 +495,7 @@ void cSandyBonusGame::RemoveMinifigAndUpdateScore()
 void cSandyBonusGame::PingThePassengerOutOfTheTaxi()
 {
 	cBonusPerson* person = (cBonusPerson*) m_pickups[m_unk0x1f8];
-	cBonusLoops* loops = person->m_unk0x1e4;
+	cBonusLoops* loops = person->m_pAnimMaster;
 
 	cCollisionSystem::EnableCollisions(person->cMobilePhysics::GetCollisionObject());
 

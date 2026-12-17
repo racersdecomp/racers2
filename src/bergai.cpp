@@ -73,7 +73,7 @@ void cLegoBergRacer::InitialiseObject()
 		String24 name(g_unk0x542298);
 		m_aiObjectClass = name;
 	}
-	m_anim = (cAnimMaster*) m_body->m_unk0x1e4;
+	m_anim = (cAnimMaster*) m_body->m_pAnimMaster;
 	m_anim->m_mode = 1;
 	m_unk0x1fc = m_anim->FindAnimationID("IDLE_LOOP", 1);
 	m_unk0x204 = m_anim->FindAnimationID("RUN_LOOP", 1);

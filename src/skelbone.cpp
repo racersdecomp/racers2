@@ -46,7 +46,7 @@ void cBone::CalcBonePos()
 		pos += m_parent->m_worldPos;
 	}
 	else {
-		pos += m_owner->m_unk0x1ec;
+		pos += m_owner->m_rootBoneOffset;
 		matrix = *(m_owner->GetRot());
 		pos *= matrix;
 	}

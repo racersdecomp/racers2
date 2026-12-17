@@ -21,7 +21,7 @@
 
 
 // Defined further down, where the original has its initialiser 0x4c2d70: its name string follows the
-// strings of the functions before it (D14).
+// strings of the functions before it.
 
 // GLOBAL: LEGORACERS2 0x54a620
 cObjectFactory* g_unk0x54a620 = &g_skeletonFactory;
@@ -34,13 +34,13 @@ int cSkeleton::UpdateObject(float p_time)
 	}
 
 	RefreshSkeletonForNewFrame();
-	if (m_unk0x1b4 == 1) {
+	if (m_headLookAtEnabled == 1) {
 		CalculateHeadPoint(p_time);
 	}
 
 	m_skeletonDisplayOff |= 2;
-	if (m_unk0x284) {
-		m_unk0x284->m_unk0x14 = 1;
+	if (m_pRenderSkin) {
+		m_pRenderSkin->m_unk0x14 = 1;
 		m_skeletonDisplayOff |= 0x2000;
 	}
 
@@ -65,10 +65,10 @@ void cSkeleton::PreRenderFunc()
 {
 	unsigned int flags = (m_skeletonDisplayOff |= 0x4000);
 	if ((flags & 0x2000) && (flags & 0x1000) && (flags & 4) != 1) {
-		if (m_unk0x284) {
-			if (!GetPlatformSpecificAccelerator()->SkeletalPreRender(m_unk0x284)) {
-				m_unk0x284->ProcessBlendVertices();
-				m_unk0x284->UpdateModel();
+		if (m_pRenderSkin) {
+			if (!GetPlatformSpecificAccelerator()->SkeletalPreRender(m_pRenderSkin)) {
+				m_pRenderSkin->ProcessBlendVertices();
+				m_pRenderSkin->UpdateModel();
 			}
 		}
 		m_skeletonDisplayOff &= ~0x2000;
@@ -77,7 +77,7 @@ void cSkeleton::PreRenderFunc()
 
 // FUNCTION: LEGORACERS2 0x4c1ee0
 cSkeleton::cSkeleton(sInitSkeleton& p_desc)
-	: cGeneralMobileFadable(9, &p_desc), m_unk0x1e4(0), m_bsb(p_desc.m_bsb)
+	: cGeneralMobileFadable(9, &p_desc), m_pAnimMaster(0), m_bsb(p_desc.m_bsb)
 {
 	m_skeletonDisplayOff = 0;
 }
@@ -106,21 +106,21 @@ void cSkeleton::InitialiseObject()
 		sSkelFileHeader* header = (sSkelFileHeader*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size, "skeleton buffer space");
 		file.Read(header, size, 1);
 
-		m_unk0x190 = header->m_numBones;
-		m_unk0x198 = header->m_root;
-		bones = new cBone[m_unk0x190];
-		m_unk0x194 = bones;
+		m_numBones = header->m_numBones;
+		m_headBoneIndex = header->m_root;
+		bones = new cBone[m_numBones];
+		m_bones = bones;
 
 		const short* entry = (const short*) ((char*) header + header->m_boneOffset);
-		for (int i = m_unk0x190; i > 0; i--) {
+		for (int i = m_numBones; i > 0; i--) {
 			bones->Initialise((sInitBone*) entry, this);
 			bones++;
 			entry += 0x10;
 		}
 
-		m_unk0x1e4 = new cAnimMaster(this, (unsigned char*) header);
-		m_unk0x1e4->InitialiseObject();
-		cObjectControl* flags = &m_unk0x1e4->GetControl();
+		m_pAnimMaster = new cAnimMaster(this, (unsigned char*) header);
+		m_pAnimMaster->InitialiseObject();
+		cObjectControl* flags = &m_pAnimMaster->GetControl();
 		flags->SetNoAutoDelete(1);
 
 		cMemorySystem::GetMemorySys()->FreeMemory(header);
@@ -128,19 +128,19 @@ void cSkeleton::InitialiseObject()
 
 	cGeneralMobile::InitialiseObject();
 	m_skeletonDisplayOff &= ~1;
-	m_unk0x1ec = Vector(0, 0, 0);
-	m_unk0x1f8 = Vector(0, 0, 0);
+	m_rootBoneOffset = Vector(0, 0, 0);
+	m_velocity = Vector(0, 0, 0);
 	RefreshSkeletonForNewFrame();
 
-	m_unk0x284 = m_pRenderObject->m_pModel->m_pRenderSkin;
-	if (m_unk0x284) {
-		m_unk0x284->m_unk0x00 = this;
-		m_unk0x284->m_unk0x14 = 1;
+	m_pRenderSkin = m_pRenderObject->m_pModel->m_pRenderSkin;
+	if (m_pRenderSkin) {
+		m_pRenderSkin->m_unk0x00 = this;
+		m_pRenderSkin->m_unk0x14 = 1;
 		m_skeletonDisplayOff |= 0x1000;
 	}
 
-	if (m_unk0x198 > 0) {
-		cBone* root = &m_unk0x194[m_unk0x198];
+	if (m_headBoneIndex > 0) {
+		cBone* root = &m_bones[m_headBoneIndex];
 		Matrix matrix;
 		matrix = root->m_worldRot;
 		Vector axis(matrix.m_m[0][0], matrix.m_m[1][0], matrix.m_m[2][0]);
@@ -153,13 +153,13 @@ void cSkeleton::InitialiseObject()
 		parentMatrix = parentInv;
 		axis *= parentMatrix;
 
-		m_unk0x1a8 = axis;
-		m_unk0x1cc = 0.0f;
-		m_unk0x1b8 = 0.0f;
-		m_unk0x1b4 = 0;
+		m_headUp = axis;
+		m_headBlendTime = 0.0f;
+		m_headMaxViewCos = 0.0f;
+		m_headLookAtEnabled = 0;
 		m_unk0x1d0 = 0;
-		m_unk0x19c = Vector(0, 0, 0);
-		m_unk0x1bc = Quaternion(Vector(0, 0, 0), 1.0f);
+		m_headTarget = Vector(0, 0, 0);
+		m_lastHeadRot = Quaternion(Vector(0, 0, 0), 1.0f);
 	}
 }
 
@@ -167,30 +167,30 @@ void cSkeleton::InitialiseObject()
 void cSkeleton::ShutDownObject()
 {
 	cGeneralMobile::ShutDownObject();
-	m_unk0x1e4->ShutDownObject();
-	delete m_unk0x1e4;
-	delete m_unk0x194;
+	m_pAnimMaster->ShutDownObject();
+	delete m_pAnimMaster;
+	delete m_bones;
 }
 
 // FUNCTION: LEGORACERS2 0x4c22c0
 void cSkeleton::RefreshSkeletonForNewFrame()
 {
-	cBone* bones = m_unk0x194;
+	cBone* bones = m_bones;
 	Vector offset = bones[0].m_offset;
 	Quaternion rot = bones[0].m_rot;
-	offset += m_unk0x1ec;
+	offset += m_rootBoneOffset;
 	bones[0].m_worldRot = rot;
 	bones[0].m_worldPos = offset;
 	Vector pos = offset;
 
 	int i = 1;
-	if (m_unk0x190 > i) {
+	if (m_numBones > i) {
 		cBone* bone = bones;
 		do {
 			bone++;
 			offset = bone->m_offset;
 			if (bone->m_parentIndex != i - 1) {
-				cBone* parent = &m_unk0x194[bone->m_parentIndex];
+				cBone* parent = &m_bones[bone->m_parentIndex];
 				rot = parent->m_worldRot;
 				pos = parent->m_worldPos;
 			}
@@ -203,7 +203,7 @@ void cSkeleton::RefreshSkeletonForNewFrame()
 			bone->m_worldRot = rot;
 			bone->m_worldPos = offset;
 			pos = offset;
-		} while (i < m_unk0x190);
+		} while (i < m_numBones);
 	}
 }
 
@@ -242,7 +242,7 @@ int cSkeleton::UpdatePhysics()
 
 	cMobilePhysics* body = FUN_inline_MobileBody();
 	Vector pos = *body->GetPos();
-	Vector vel = m_unk0x1f8;
+	Vector vel = m_velocity;
 	Matrix matrix;
 	matrix = *body->GetRot();
 	vel *= matrix;
@@ -268,35 +268,35 @@ int cSkeleton::PreparePhysics()
 // FUNCTION: LEGORACERS2 0x4c26e0
 void cSkeleton::HeadOverride(int p_enable)
 {
-	if (m_unk0x198 >= 0) {
+	if (m_headBoneIndex >= 0) {
 		if (p_enable) {
 			Quaternion identity(Vector(0.0f, 0.0f, 0.0f), 1.0f);
-			m_unk0x1bc = identity;
-			m_unk0x1b4 = 1;
-			m_unk0x1cc = 1.0f;
+			m_lastHeadRot = identity;
+			m_headLookAtEnabled = 1;
+			m_headBlendTime = 1.0f;
 			return;
 		}
-		m_unk0x1b4 = 0;
+		m_headLookAtEnabled = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4c2770
 void cSkeleton::SetHeadMaxViewAngle(float p_angle)
 {
-	m_unk0x1b8 = (float) cos((g_pi * p_angle) * 0.0055555557f);
+	m_headMaxViewCos = (float) cos((g_pi * p_angle) * 0.0055555557f);
 }
 
 // FUNCTION: LEGORACERS2 0x4c2790
 void cSkeleton::CalculateHeadPoint(float p_time)
 {
-	if (m_unk0x198 < 0) {
+	if (m_headBoneIndex < 0) {
 		return;
 	}
 
-	cBone* root = &m_unk0x194[m_unk0x198];
-	cBone* parent = &m_unk0x194[root->m_parentIndex];
+	cBone* root = &m_bones[m_headBoneIndex];
+	cBone* parent = &m_bones[root->m_parentIndex];
 
-	Vector target = m_unk0x19c;
+	Vector target = m_headTarget;
 	target -= *GetPos();
 
 	Quaternion inv = *GetRot();
@@ -317,43 +317,43 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 	target *= matrix;
 	target.Normalise();
 
-	result.CreateLineOfSightOri(target, Vector(0.0f, 0.0f, 0.0f), m_unk0x1a8, 1);
+	result.CreateLineOfSightOri(target, Vector(0.0f, 0.0f, 0.0f), m_headUp, 1);
 
 	Vector forward(0.0f, 0.0f, 1.0f);
 	matrix = parentInv;
 	forward *= matrix;
 
 	float dot = target.Dot(forward);
-	if (dot < m_unk0x1b8) {
+	if (dot < m_headMaxViewCos) {
 		if (m_unk0x1d0 & 1) {
-			m_unk0x1cc = 0.0f;
+			m_headBlendTime = 0.0f;
 			m_unk0x1d0 &= ~1;
 		}
 
-		float blend = m_unk0x1cc;
+		float blend = m_headBlendTime;
 		if (blend < 1.0f) {
 			Quaternion from = root->m_rot;
-			Quaternion last = m_unk0x1bc;
+			Quaternion last = m_lastHeadRot;
 			result.LinearInterpolatation(from, last, blend);
-			m_unk0x1cc = p_time + m_unk0x1cc;
+			m_headBlendTime = p_time + m_headBlendTime;
 		}
 		else {
 			result = root->m_rot;
 		}
 	}
-	else if (m_unk0x1cc > 0.0f) {
-		m_unk0x1cc = m_unk0x1cc - p_time;
-		if (m_unk0x1cc < 0.0f) {
-			m_unk0x1cc = 0.0f;
+	else if (m_headBlendTime > 0.0f) {
+		m_headBlendTime = m_headBlendTime - p_time;
+		if (m_headBlendTime < 0.0f) {
+			m_headBlendTime = 0.0f;
 		}
-		Quaternion last = m_unk0x1bc;
+		Quaternion last = m_lastHeadRot;
 		Quaternion current = result;
-		result.LinearInterpolatation(last, current, m_unk0x1cc);
+		result.LinearInterpolatation(last, current, m_headBlendTime);
 	}
 
 	root->m_rot = result;
 	root->CalcBonePos();
-	m_unk0x1bc = result;
+	m_lastHeadRot = result;
 	m_unk0x1d4 = result;
 }
 
@@ -365,7 +365,7 @@ void cSkeleton::GetHeadPosAndOrient(Vector& p_pos, Quaternion& p_rot)
 {
 
 	Quaternion bodyRot = *GetRot();
-	cBone* root = &m_unk0x194[m_unk0x198];
+	cBone* root = &m_bones[m_headBoneIndex];
 	Quaternion boneRot = root->m_worldRot;
 	Quaternion combined = bodyRot;
 	combined *= boneRot;

@@ -94,7 +94,7 @@ static inline void ScaleNeg(Vector& p_v, float p_len) // HELPER-FIT
 // FUNCTION: LEGORACERS2 0x4525b0
 void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 {
-	Vector v = m_unk0x1f8;
+	Vector v = m_velocity;
 	Matrix mat;
 	mat = *GetRot();
 	v *= mat;
@@ -333,7 +333,7 @@ int cWalkerSkeleton::UpdatePhysics()
 void cWalkerSkeleton::ProcessFootsteps(int p_index)
 {
 	if (m_footsteps.m_on != 0) {
-		cAnimPlayer* track = m_unk0x1e4->m_tracks[p_index];
+		cAnimPlayer* track = m_pAnimMaster->m_tracks[p_index];
 		float time = track->m_pose.m_frame;
 		float rate;
 		if (track->m_entry) {

@@ -127,7 +127,7 @@ void cScriptActor::StartScript()
 	m_elapsed = 0.0f;
 	m_state = tExpressionNone;
 
-	cAnimMaster* display = m_owner->m_unk0x1e4;
+	cAnimMaster* display = m_owner->m_pAnimMaster;
 	display->m_mode = 1;
 	display->InitAnimIntoSlot(m_nameA.m_name, 0);
 	float rate0 = display->m_tracks[0]->m_speed;
@@ -155,7 +155,7 @@ void cScriptActor::EndScript()
 {
 	StopMotion();
 
-	cAnimMaster* display = m_owner->m_unk0x1e4;
+	cAnimMaster* display = m_owner->m_pAnimMaster;
 	display->InitAnimIntoSlot(m_nameA.m_name, 0);
 	display->InitAnimIntoSlot(m_nameA.m_name, 1);
 	display->SetManualSpeed(0, m_rate[0]);
@@ -167,7 +167,7 @@ void cScriptActor::EndScript()
 // FUNCTION: LEGORACERS2 0x47c3d0
 void cScriptActor::Update(float p_dt)
 {
-	cAnimMaster* display = m_owner->m_unk0x1e4;
+	cAnimMaster* display = m_owner->m_pAnimMaster;
 	m_owner->m_skeletonDisplayOff |= 0x4000;
 
 	m_elapsed = p_dt + m_elapsed;
@@ -258,7 +258,7 @@ void cScriptActor::SetNextAnim(String24& p_name, float p_speed, float p_duration
 		return;
 	}
 
-	cAnimMaster* display = m_owner->m_unk0x1e4;
+	cAnimMaster* display = m_owner->m_pAnimMaster;
 	display->InitAnimIntoSlot(p_name.m_name, m_slot);
 	display->SetManualBlend(m_slot == 1 ? 1.0f : 0.0f);
 

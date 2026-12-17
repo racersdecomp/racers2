@@ -102,7 +102,7 @@ void cLegoMechRacer::InitialiseObject()
 	flags.SetAIData(tAIDataWalker);
 	cCollisionSystem::EnableCollisions(m_body->cMobilePhysics::GetCollisionObject());
 	m_aiObjectClass = g_unk0x542af0;
-	m_anim = m_body->m_unk0x1e4;
+	m_anim = m_body->m_pAnimMaster;
 	m_anim->m_mode = 1;
 	m_idleAnimID = m_anim->FindAnimationID("IDLE_LOOP", 1);
 	m_runAnimID = m_anim->FindAnimationID("SUPERRUN_LOOP", 1);

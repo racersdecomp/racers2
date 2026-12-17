@@ -766,5 +766,5 @@ int cEventList::FindEventWithTime(float p_time)
 // FUNCTION: LEGORACERS2 0x480340
 void OnFootHack(cLegoRacer* p_target)
 {
-	((cLegoNormalRacer*) p_target)->m_unk0x1f4->m_body->m_unk0x1e4->InitAnimIntoSlot("RUN_LOOP", 1);
+	((cLegoNormalRacer*) p_target)->m_unk0x1f4->m_body->m_pAnimMaster->InitAnimIntoSlot("RUN_LOOP", 1);
 }

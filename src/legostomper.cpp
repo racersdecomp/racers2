@@ -203,7 +203,7 @@ int cLegoStomperMech::UpdateObject(float p_time)
 {
 	int result = cSkeleton::UpdateObject(p_time);
 	if (m_type) {
-		cAnimPlayer* anim = m_unk0x1e4->m_tracks[0]; // the current animation
+		cAnimPlayer* anim = m_pAnimMaster->m_tracks[0]; // the current animation
 		float frame = anim->m_pose.m_frame;
 		float rate = anim->m_entry ? anim->m_entry->m_unk0x138 : 30.0f;
 		float animTime = (30.0f / rate) * frame;

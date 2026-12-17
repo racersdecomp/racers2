@@ -499,7 +499,7 @@ void cLegoMiniFig::ModeInitDriving()
 	m_crashBlend = 0.0f;
 	m_crashTime = 0.0f;
 	m_crashBlendStep = 0.0f;
-	cAnimMaster* anim = m_body->m_unk0x1e4;
+	cAnimMaster* anim = m_body->m_pAnimMaster;
 	anim->m_mode = 1;
 	m_crashFrontAnim = anim->FindAnimationID("CRASH_FRONT", 1);
 	m_crashRearAnim = anim->FindAnimationID("CRASH_REAR", 1);
@@ -542,7 +542,7 @@ void cLegoMiniFig::ModeDriving(float p_time)
 		}
 	}
 
-	cAnimMaster* anim = m_body->m_unk0x1e4;
+	cAnimMaster* anim = m_body->m_pAnimMaster;
 	if (m_steerBlend < 0.0f) {
 		if (m_steerSlotAnim != 0) {
 			anim->InitAnimIDIntoSlot(m_driveLeftAnim, 1);
@@ -653,7 +653,7 @@ void cLegoMiniFig::TellMiniFigAboutCarHit(Vector* p_vec)
 void cLegoMiniFig::ModeInitBuilder()
 {
 	m_state = tMiniFigModeBuilder;
-	cAnimMaster* anim = m_body->m_unk0x1e4;
+	cAnimMaster* anim = m_body->m_pAnimMaster;
 	anim->m_mode = 1;
 	anim->InitAnimIntoSlot("IDLE_LOOP", 0);
 	anim->SetManualParameters(0, 1.0f, 0.0f, 0);
@@ -687,7 +687,7 @@ void cLegoMiniFig::ModeInitBuilder()
 // FUNCTION: LEGORACERS2 0x450070
 void cLegoMiniFig::ModeBuilder(float p_time)
 {
-	cAnimMaster* anim = m_body->m_unk0x1e4;
+	cAnimMaster* anim = m_body->m_pAnimMaster;
 	m_builderAnimTime = p_time + m_builderAnimTime;
 	if (m_builderAnimTime <= MF_BuilderAnimTime) {
 		float blend = m_builderAnimTime * MF_BuilderAnimBlend;
@@ -752,7 +752,7 @@ void cLegoMiniFig::SetNextBuilderAnim(char* p_name, float p_speed, int p_headMod
 		return;
 	}
 
-	cAnimMaster* anim = m_body->m_unk0x1e4;
+	cAnimMaster* anim = m_body->m_pAnimMaster;
 	anim->InitAnimIntoSlot(p_name, m_builderAnimSlot);
 	float on = 1.0f;
 	if (m_builderAnimSlot != 1) {
@@ -774,7 +774,7 @@ void cLegoMiniFig::SetNextBuilderAnim(char* p_name, float p_speed, int p_headMod
 void cLegoMiniFig::ModeInitCarBuilder()
 {
 	m_state = tMiniFigModeCarBuilder;
-	cAnimMaster* anim = m_body->m_unk0x1e4;
+	cAnimMaster* anim = m_body->m_pAnimMaster;
 	anim->m_mode = 1;
 	anim->InitAnimIntoSlot("DRIVE_CENTRE", 0);
 	anim->SetManualParameters(0, 1.0f, 1.0f, 0);
@@ -808,7 +808,7 @@ void cLegoMiniFig::ModeCarBuilder(float p_time)
 void cLegoMiniFig::ModeInitOnFoot()
 {
 	m_state = tMiniFigModeOnFoot;
-	cAnimMaster* anim = m_body->m_unk0x1e4;
+	cAnimMaster* anim = m_body->m_pAnimMaster;
 	anim->m_mode = 1;
 	anim->InitAnimIntoSlot("IDLE_LOOP", 0);
 	anim->InitAnimIntoSlot("INAIR_LOOP", 1);
@@ -848,7 +848,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 {
 	float steer = 0.0f;
 	sRawInput input = *m_racer->GetControlData(0);
-	cAnimMaster* anim = m_body->m_unk0x1e4;
+	cAnimMaster* anim = m_body->m_pAnimMaster;
 	switch (m_runState) {
 	default:
 		if (m_body->m_unk0x2a8 & 4) {
@@ -989,7 +989,7 @@ void cLegoMiniFig::ModeInitNoAnimation()
 void cLegoMiniFig::ModeInitStanding()
 {
 	m_state = tMiniFigModeStanding;
-	cAnimMaster* anim = m_body->m_unk0x1e4;
+	cAnimMaster* anim = m_body->m_pAnimMaster;
 	anim->m_mode = 1;
 	anim->InitAnimIntoSlot("IDLE_LOOP", 0);
 	anim->InitAnimIntoSlot("IDLE_LOOP", 1);
