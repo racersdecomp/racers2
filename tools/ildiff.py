@@ -132,7 +132,20 @@ def mangled_name(meta, addr):
     return cache[k]
 
 
+def annotated_name(u, addr):
+    """member / function name under `// FUNCTION: LEGORACERS2 addr` in the source the set was captured from, or None"""
+    p = os.path.join(u.dir, 'src', u.meta['unit'])
+    if not os.path.exists(p):
+        return None
+    m = re.search(r'FUNCTION:\s*LEGORACERS2\s+0x0*%x\b[^\n]*\n(?:[ \t]*//[^\n]*\n)*[^\n(]*?\b(\w+)\s*\(' % addr,
+                  open(p, encoding='latin-1').read(), re.I)
+    return m.group(1) if m else None
+
+
 def find_fn(u, fn):
+    if isinstance(fn, str) and re.match(r'^0x[0-9a-fA-F]+$', fn):
+        fn = int(fn, 16)
+    addr = fn if isinstance(fn, int) else None
     if isinstance(fn, int):
         fn = '0x%x' % fn
     if re.match(r'^0x[0-9a-fA-F]+$', fn):
@@ -143,6 +156,11 @@ def find_fn(u, fn):
         # have the same member under another class name: accept a unique match on the bare member name
         stem = fn[:fn.index('@') + 1]
         alt = [f for f in u.funcs if f.f['name'].startswith(stem)]
+        if len(alt) == 1:
+            hit = alt
+    if not hit and addr is not None:     # renamed since the set's source: use the name that source annotates
+        old = annotated_name(u, addr)
+        alt = [f for f in u.funcs if old and f.f['name'].startswith('?%s@' % old)]
         if len(alt) == 1:
             hit = alt
     if not hit:

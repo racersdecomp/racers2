@@ -303,34 +303,30 @@ def search(addr, target, src=None, budget=150, beam=3, steps=3, jobs=3, confirm=
 
 
 # (unit, addr, commit whose change to the unit is reverted to get the start source); the target is the current src/
-SELF = [('legocar', 0x445a80, 'b7d6c1d2'), ('worldrain', 0x46d3c0, 'b7d6c1d2'), ('displaytexture', 0x4d8950, 'b7d6c1d2'),
-        ('hulltriangle', 0x50bea0, 'b7d6c1d2')]
+SELF = [('legocar', 0x445a80), ('worldrain', 0x46d3c0), ('displaytexture', 0x4d8950), ('hulltriangle', 0x50bea0)]
 
 
 def selftest(a):
-    """start = the unit with the fixing commit's hunks reverted (rebuilt from git: ilgens.write_prefix), target = a
-    capture of the current src/ unit; the search must reach distance 0. Default: 0x445a80 only (about 4 compiles);
+    """start = the unit with the landed fix undone (iltools_selftest.unfix), target = a capture of the current src/ unit; the search must reach distance 0. Default: 0x445a80 only (about 4 compiles);
     --selftest-all: all four (0x46d3c0 0x445a80 0x4d8950 required, 0x50bea0 informative)."""
     rows = []
     sel = SELF if a.selftest_all else SELF[:1]
-    for u, ad, commit in sel:
+    for u, ad in sel:
         cur = os.path.join(HERE, 'sets', u + '.cur')
         import c2replay
         c2replay.ensure(u + '.cpp', out=cur)
-        pre, ok, bad = G.write_prefix(commit, u + '.cpp', os.path.join(HERE, 'pre', '%x' % ad), near='LEGORACERS2 0x%x' % ad)
-        if not ok or bad:
-            print('SELFTEST 0x%x: reverting %s on %s.cpp applied %d hunks, %d failed' % (ad, commit, u, ok, bad))
+        import iltools_selftest as S
+        pre = S.unfix(ad, os.path.join(HERE, 'pre', '%x' % ad), u + '.cpp')
         r = search(ad, cur, src=pre, budget=a.budget, beam=a.beam, steps=a.steps, jobs=a.jobs, confirm=not a.no_confirm,
                    out=os.path.join(HERE, 'inv', 'self_0x%x' % ad))
-        r['revert_ok'] = bool(ok) and not bad
         rows.append(r)
     ok = sum(1 for r in rows if r.get('distance') == 0)
     need = {0x46d3c0, 0x445a80, 0x4d8950}
-    # not vacuous: the revert applied and the start was NOT already at the target
-    good = all(r.get('distance') == 0 and r['revert_ok'] and (r.get('start_distance') or 0) > 0
+    # not vacuous: the start was NOT already at the target
+    good = all(r.get('distance') == 0 and (r.get('start_distance') or 0) > 0
                for r in rows if int(r['addr'], 16) in need)
     print('SELFTEST: %d of %d rediscovered at distance 0 (required: %s)' % (
-        ok, len(rows), ' '.join('0x%x' % x for _, x, _ in sel if x in need)))
+        ok, len(rows), ' '.join('0x%x' % x for _, x in sel if x in need)))
     print('SELFTEST', 'PASS' if good else 'FAIL')
     return 0 if good else 1
 

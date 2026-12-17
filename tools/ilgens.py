@@ -741,20 +741,25 @@ def all_vars(path, addr, families=None, file_text=None, errors=None):
 
 
 def selftest():
-    """every family must give at least one edit for 0x501230 (watercourse Render, current src/)"""
-    import fscore
+    """every family must give at least one edit for 0x501230 (watercourse Render with its landed fix undone: the fixed
+    function may offer a family nothing to edit)"""
+    import iltools_selftest as S
     from collections import Counter
     addr = 0x501230
-    path = os.path.join(ROOT, 'src', os.path.basename(fscore.find_unit(addr, os.path.join(ROOT, 'src'))[0]))
+    rd = S.run_dir(os.path.join(ROOT, 'build', 'work-ilgens'), 'ilgens')
+    path = S.unfix(addr, rd)
     errs = []
-    vs = all_vars(path, addr, errors=errs)
+    # one family at a time: all_vars over all of them drops a text an earlier family already made (own:nameglob = nb)
+    vs = [v for fam in FAMILIES for v in all_vars(path, addr, families=[fam], errors=errs)]
     c = Counter(v.family for v in vs)
     for fam in FAMILIES:
         print('  %-6s %3d  %s' % (fam, c.get(fam, 0), ' '.join(sorted({v.kind for v in vs if v.family == fam}))))
     for e in errs:
         print('  generator error', e)
     good = all(c.get(f) for f in FAMILIES) and not errs
-    print('SELFTEST', 'PASS' if good else 'FAIL')
+    if good:
+        S.done_dir(rd)
+    print('SELFTEST', 'PASS' if good else 'FAIL (kept %s)' % rd)
     return 0 if good else 1
 
 

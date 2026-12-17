@@ -1107,14 +1107,14 @@ def sweep(addr, a, lock):
 
 
 def selftest(a):
-    """0x4d8950 displaytexture: the pre-fix copy (b7d6c1d2 reverted, rebuilt from git) has stepX / stepY / y declared
+    """0x4d8950 displaytexture: the pre-fix copy (b7d6c1d2 undone: iltools_selftest.unfix) has stepX / stepY / y declared
     in both bpp branches; the fix declares them once at function scope (deep1 LS23). Kind a + depth 2 must find 100."""
     import shutil
     sys.path.insert(0, TOOLDIR)
-    import ilgens as G
+    import iltools_selftest as S
     d = os.path.join(HERE, 'selftest_%d' % os.getpid())
-    pre, ok, bad = G.write_prefix('b7d6c1d2', 'displaytexture.cpp', d, near='LEGORACERS2 0x4d8950')
-    print('pre-fix copy %s (%d hunks reverted, %d failed)' % (pre, ok, bad))
+    pre = S.unfix(0x4d8950, d)
+    print('pre-fix copy %s' % pre)
     a.src, a.kinds, a.out, a.depth2 = pre, 'a', os.path.join(d, 'self.tsv'), max(a.depth2, 3)
     a.skip = a.only = a.desc = ''
     a.max = 0
@@ -1127,8 +1127,8 @@ def selftest(a):
             hit.append(r)
             print('  100: %s %s (%s) others %s' % (f[3], f[4], f[8], f[7] or '-'))
     base = float(rows[0].split('\t')[2]) if rows and rows[0].split('\t')[2] else 100.0
-    good = bool(hit) and ok >= 1 and bad == 0 and base < 99.995     # not vacuous: the revert applied, base below 100
-    print('SELFTEST', 'PASS' if good else 'FAIL (revert %d/%d, base %.2f)' % (ok, bad, base))
+    good = bool(hit) and base < 99.995     # not vacuous: base below 100
+    print('SELFTEST', 'PASS' if good else 'FAIL (base %.2f)' % base)
     if good:
         shutil.rmtree(d, ignore_errors=True)
     return 0 if good else 1

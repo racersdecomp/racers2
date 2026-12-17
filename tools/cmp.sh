@@ -117,6 +117,12 @@ _lap autostub+foldsyms
 if [ -n "$1" ]; then reccmp-reccmp --target LEGORACERS2 --verbose "$1" 2>&1 | sed 's/\x1b\[[0-9;]*m//g'
 elif python "$root/tools/reccmp_fresh.py" "$bdir" "$proj"; then
   echo "reccmp: $bdir/reccmp.json is up to date (nothing it reads changed since it ran; LR2_RECCMP_ALWAYS=1 reruns it)"
-else touch "$bdir/reccmp.start"; reccmp-reccmp --target LEGORACERS2 --json "$bdir/reccmp.json" 2>&1 | sed 's/\x1b\[[0-9;]*m//g'; fi
+else touch "$bdir/reccmp.start"; reccmp-reccmp --target LEGORACERS2 --json "$bdir/reccmp.json" 2>&1 | sed 's/\x1b\[[0-9;]*m//g'
+  # reccmp's "functions are aligned" is a property of this BUILD, not of the source: LINK picks which copy of one folded
+  # 16-byte thunk to keep according to the objects' .debug$S (the paths of the worktree that compiled them, so fresh and
+  # cached objects differ), and that moves the figure by 33 (son264, son279). Say which layout the figure belongs to.
+  kept=$(awk '/[?]PreparePhysics@cWeaponIcespikes@@W/ { print $NF; exit }' "$bdir/LEGORacers2.map" 2>/dev/null)
+  if [ -n "$kept" ]; then echo "(aligned: layout variant $kept - compare the figure only between builds of the same variant)"; fi
+fi
 _lap reccmp
 echo "cmp.sh timing:$_times total $(( $(date +%s) - _t0 ))s"

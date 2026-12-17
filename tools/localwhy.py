@@ -132,7 +132,8 @@ def collect(addr, src=None, variant=None):
             if len(rep) >= 2 and not rep[0].endswith('.h'):
                 t = t.replace(rep[0], rep[1], *(rep[2:3] or []))
         text = t
-    ui = rw.parse_ours(rw.our_listing(unit, name, text))
+    import iltools_selftest
+    ui = rw.parse_ours(rw.our_listing(unit, name, text, headers=iltools_selftest.side_headers(src)))
     oi = rw.parse_orig(addr)
     if text is None:
         text = open(upath, errors='replace').read()
