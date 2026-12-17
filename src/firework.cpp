@@ -62,11 +62,11 @@ void cFireWork::Initialise()
 	static sInitSoundEffect SFXExplode2(explode2Name, SFXFile4, String24("NON C OBJECT"));
 	static sInitSoundEffect SFXCrackle(crackleName, SFXFile5, String24("NON C OBJECT"));
 
-	sm->SfxAddSound((sInitSoundEffect*) &SFXLaunch, (cObject*) this, 0);
-	sm->SfxAddSound((sInitSoundEffect*) &SFXSqueal, (cObject*) this, 0);
-	sm->SfxAddSound((sInitSoundEffect*) &SFXExplode1, (cObject*) this, 0);
-	sm->SfxAddSound((sInitSoundEffect*) &SFXExplode2, (cObject*) this, 0);
-	sm->SfxAddSound((sInitSoundEffect*) &SFXCrackle, (cObject*) this, 0);
+	sm->SfxAddSound(&SFXLaunch, this, 0);
+	sm->SfxAddSound(&SFXSqueal, this, 0);
+	sm->SfxAddSound(&SFXExplode1, this, 0);
+	sm->SfxAddSound(&SFXExplode2, this, 0);
+	sm->SfxAddSound(&SFXCrackle, this, 0);
 
 	m_voices[0] = sm->SfxGetSound((cObject*) this, &launchName);
 	m_voices[0]->SetVol(1.0f, 1.0f);

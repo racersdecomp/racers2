@@ -377,12 +377,10 @@ void cDisplay::FUN_004bf7a0(int p_id, D3DLIGHT8** p_out)
 // FUNCTION: LEGORACERS2 0x4bf7c0
 void cDisplay::FUN_004bf7c0(int p_id, const Vector* p_position, const Vector* p_direction, float p_range)
 {
-	// Addressed from the display base plus the slot offset: the original keeps 0xc6290 as a displacement.
-	char* base = (char*) this + p_id * 0x70;
-	*(float*) (base + 0xc6294) = p_range;
-	*(Vector*) (base + 0xc62cc) = *p_position;
-	*(Vector*) (base + 0xc62d8) = *p_direction;
-	m_device->SetLight(p_id, (D3DLIGHT8*) (base + 0xc6298));
+	m_lights[p_id].m_range = p_range;
+	*(Vector*) &m_lights[p_id].m_light.Position = *p_position;
+	*(Vector*) &m_lights[p_id].m_light.Direction = *p_direction;
+	m_device->SetLight(p_id, &m_lights[p_id].m_light);
 }
 
 // FUNCTION: LEGORACERS2 0x4bf840

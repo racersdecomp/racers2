@@ -34,8 +34,7 @@ struct sIceShardHead {
 struct sIceVertex {
 	Vector m_pos;
 	unsigned int m_color;
-	float m_u;
-	float m_v;
+	cTextureUV m_uv;
 };
 
 // One of the 16 shards (0x84 bytes).

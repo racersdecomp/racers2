@@ -238,6 +238,7 @@ legostomper.cpp	inherent	SfxAddSound\(\(sInitSoundEffect\*\)	the static sound de
 fxclients.cpp	inherent	return \*\(unsigned int\*\) &c	FxZeroColor packs the 4-byte cRGBA zero colour into a dword for the callers' dword colour compares; cRGBA has no packed accessor (colour pun)	sav22
 fxclients.cpp	inherent	\*\(int\*\) &m_unk0xa9[8c]	float bit copy into the float members: the original uses integer movs; direct float assignment measured 0x471f40 100 -> 97.04 (x87 fld/fstp), so the pun is the real shape	sav22
 spline.cpp	inherent	\*\(const sVec2\*\) &t	UV pair read from the first two floats of the one reused scratch Vector (position / normal / uv share the slot); a typed cTextureUV temporary measured 0x4d1fc0 100 -> 49.59 (extra stack slot), and op160 confirms the interface type is cTextureUV	sav22
+lightdata.cpp	inherent	\*\(Vector\*\) &.*m_light\.(Position|Direction)	D3DLIGHT8 Position / Direction are the SDK D3DVECTOR, copied and summed as the engine Vector (SDK payload shape, INHERENT)	son202
 carai.cpp	enum	mode == 4 && !flags	mode is cLegoCar::m_unk0x1d8, the count of wheels touching the ground: a count, not a state	son200
 carai.cpp	enum	m_trackID == 5	track index within the world (Dino / Xalax track 5): an index, no name source	son200
 hudgraphics.cpp	enum	^\s*case (1[0-2]|[2-9]):\s*$	bit number 0..12 of the face mask (sheet "face frame N+1"): an index	son200
