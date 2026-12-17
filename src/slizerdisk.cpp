@@ -138,7 +138,7 @@ void cWeaponSlizer::InitialiseObject()
 		vert->m_corners[1].m_v = 1.0f;
 		vert->m_corners[2].m_v = 0.0f;
 		vert->m_corners[3].m_v = 0.0f;
-		vert->m_unk0x04 = 2;
+		vert->m_blend = 2;
 	}
 	for (i = 0; i < 0x30; i++) {
 		m_particles[i] = 0;
@@ -187,7 +187,7 @@ void cWeaponSlizer::UseWeapon()
 
 
 // Column p_c of a matrix (file-local inline; 0x48bb00).
-// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+// UNSURE-NAME file-local helper (writing it out at the site does not reproduce the code).
 static inline void GetMatrixColumn(Vector& p_out, const Matrix* p_m, int p_c) // HELPER-FIT
 {
 	p_out.m_x = p_m->Get(p_c);
@@ -243,9 +243,8 @@ void cWeaponSlizer::Launch()
 }
 
 // Fifteen angle constants built by 0x48be10; nothing reads them. The factors are float literals
-// (pooled constants, X2). The original loads both -0.25 factors from 0x52f7a4 (racemanager.cpp's
-// constant): the two diagonal angles are one and three quarter-pi steps, (pi * n) * k (a literal k
-// there would fold n * k; the parenthesised n also gives the load order for n = 1).
+// (pooled; both -0.25 factors are the constant at 0x52f7a4). The two diagonal angles are one and three
+// quarter-pi steps, (pi * n) * k: the parentheses stop n * k folding.
 struct sSlizerAngles {
 	sSlizerAngles()
 	{
@@ -583,8 +582,7 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 			float size = g_slizerParticleGrowRate * p_time + node->m_userFloats[0];
 			node->m_userFloats[0] = size;
 			node->m_xSize = size;
-			// integer copy of the float, as the original; float member / SetSize / chained forms give 96.10-96.43
-			// (no source lever found, UNVERIFIED)
+			// copied as an integer (a float assignment does not give the same code)
 			*(int*) &node->m_ySize = *(int*) &size;
 			float step = p_time * 4.0f;
 			Vector move = node->GetVelocity();
@@ -738,8 +736,8 @@ int cWeaponSensor::GetSensorInfo(cCollisionInfo* p_out)
 }
 
 // Dot product as a macro: the PS2 link map has no Vector dot inline in any translation unit (only GetLength /
-// GetLengthSquared), so the original spelled dot products out or through a macro. The macro's outer layer is the
-// fp-pseudo the original's scheduling window shows here (psv1/psv2 DOUBLE-PAREN lead; 0x48d8d0 -> 100).
+// GetLengthSquared), so dot products were written out or done through a macro. The extra outer parentheses change the
+// x87 scheduling here (DOUBLE-PAREN).
 #define VDOT(a, b) (((a).m_x * (b).m_x) + ((a).m_y * (b).m_y) + ((a).m_z * (b).m_z))
 
 // FUNCTION: LEGORACERS2 0x48d8d0

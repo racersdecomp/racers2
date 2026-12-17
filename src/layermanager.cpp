@@ -14,7 +14,7 @@
 // strings of the functions before it (D14).
 
 // GLOBAL: LEGORACERS2 0x54af24
-cObjectFactory* g_unk0x54af24 = &g_layerManagerFactory;
+cObjectFactory* pRegisterLayerManager = &g_layerManagerFactory;
 
 // GLOBAL: LEGORACERS2 0x67dd20
 cRegisterLayerManager g_layerManagerFactory;

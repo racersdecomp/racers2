@@ -748,5 +748,5 @@ void cSea::CreateRequiredGrids()
 cRegisterSea g_seaFactory = cRegisterSea("cSea");
 
 // GLOBAL: LEGORACERS2 0x54b9ac
-cObjectFactory* g_unk0x54b9ac = &g_seaFactory;
+cObjectFactory* pRegisterSea = &g_seaFactory;
 

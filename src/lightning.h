@@ -101,6 +101,6 @@ public:
 	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cLightning((sInitLightning*) p_desc); }
 };
 
-extern cObjectFactory* g_unk0x54b974;
+extern cObjectFactory* pRegisterLightning;
 
 #endif // LIGHTNING_H

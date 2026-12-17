@@ -70,5 +70,5 @@ public:
 static cRegisterSpotLightLinker g_spotLightLinkerFactory;
 
 // GLOBAL: LEGORACERS2 0x54ba8c
-cObjectFactory* g_unk0x54ba8c = &g_spotLightLinkerFactory;
+cObjectFactory* pRegisterSpotLightLinker = &g_spotLightLinkerFactory;
 

@@ -1654,13 +1654,13 @@ int cDisplay::UsesShadowVolumes()
 // FUNCTION: LEGORACERS2 0x4aebb0
 int cDisplay::ChooseDepthStencilFormat()
 {
-	const int* formats = g_unk0x549e1c.m_formats;
-	int count = g_unk0x549e1c.m_count;
+	const int* formats = g_depthFormats32.m_formats;
+	int count = g_depthFormats32.m_count;
 	int i;
 
 	if (m_bpp <= 16) {
-		formats = g_unk0x549e00.m_formats;
-		count = g_unk0x549e00.m_count;
+		formats = g_depthFormats16.m_formats;
+		count = g_depthFormats16.m_count;
 	}
 
 	m_unk0x24574 = 0;
@@ -1698,10 +1698,10 @@ int cDisplay::SupportsMultiTexture()
 }
 
 // GLOBAL: LEGORACERS2 0x549e00
-sDepthFormats g_unk0x549e00 = { { 0x50, 0x49, 0x4b, 0x4f, 0x47, 0x4d }, 6 };
+sDepthFormats g_depthFormats16 = { { 0x50, 0x49, 0x4b, 0x4f, 0x47, 0x4d }, 6 }; // tried in order when m_bpp <= 16. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x549e1c
-sDepthFormats g_unk0x549e1c = { { 0x4b, 0x4f, 0x47, 0x4d, 0x50, 0x49 }, 6 };
+sDepthFormats g_depthFormats32 = { { 0x4b, 0x4f, 0x47, 0x4d, 0x50, 0x49 }, 6 }; // tried in order above 16 bpp. UNSURE-NAME
 
 // The destructors of the display's member arrays. They are only run by the compiler's teardown of
 // g_display (0x4ab470: index buffers, vertex buffers, vertex buffer objects, then m_counters, the

@@ -418,5 +418,5 @@ void cWaterSheet::RenderDirectly(void* p_a)
 cRegisterWaterSheet g_waterSheetFactory = cRegisterWaterSheet("cWaterSheet");
 
 // GLOBAL: LEGORACERS2 0x54b940
-cObjectFactory* g_unk0x54b940 = &g_waterSheetFactory;
+cObjectFactory* pRegisterWaterSheet = &g_waterSheetFactory;
 

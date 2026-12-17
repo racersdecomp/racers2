@@ -53,7 +53,7 @@ const float g_brickSpinSpeed = g_pi * 2.0f * 2.0;
 cRegisterGoldenBrick g_goldenBrickFactory = cRegisterGoldenBrick("cGoldenBrick");
 
 // GLOBAL: LEGORACERS2 0x541e68
-cObjectFactory* g_unk0x541e68 = &g_goldenBrickFactory;
+cObjectFactory* pRegisterGoldenBrick = &g_goldenBrickFactory;
 
 // 0x43b860 (cTextureBlend::cTextureBlend) and 0x43b880 (the tail of cRenderObject's constructor) are out-of-line
 // copies of inline constructors, shared with 18 other units; 0x43b8a0 is cRenderObject's scalar deleting

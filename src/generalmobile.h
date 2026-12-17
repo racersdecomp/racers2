@@ -158,6 +158,6 @@ public:
 
 extern cGeneralMobileReplayChecker gTheReplayChecker;
 
-extern cObjectFactory* g_unk0x54a430;
+extern cObjectFactory* pRegisterGenMobile;
 
 #endif // GENERALMOBILE_H

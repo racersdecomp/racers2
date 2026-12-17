@@ -89,6 +89,6 @@ public:
 };
 
 class cObjectFactory;
-extern cObjectFactory* g_unk0x54af40;
+extern cObjectFactory* pRegisterSurfaceManager;
 
 #endif // SURFACEMANAGER_H

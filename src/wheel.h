@@ -132,6 +132,6 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWheel((sInitWheel*) p_desc); }
 };
 
-extern cObjectFactory* g_unk0x54aa94;
+extern cObjectFactory* pRegisterWheel;
 
 #endif // WHEEL_H

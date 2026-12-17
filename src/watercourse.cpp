@@ -582,5 +582,5 @@ void cWaterCourseGrid::CentreGeometry(Vector& p_offset)
 cRegisterWaterCourse g_waterCourseFactory = cRegisterWaterCourse("cWaterCourse");
 
 // GLOBAL: LEGORACERS2 0x54ba5c
-cObjectFactory* g_unk0x54ba5c = &g_waterCourseFactory;
+cObjectFactory* pRegisterWaterCourse = &g_waterCourseFactory;
 

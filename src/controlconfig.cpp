@@ -386,7 +386,7 @@ inline wchar_t* GetKeyName(sMenuString* p_entry, int p_index, eDeviceType p_type
 		text = p_entry->m_text;
 	}
 	else {
-		g_unk0x679b70->GetString(p_entry->m_id, text);
+		g_overlayManager.m_pLocalisationManager->GetString(p_entry->m_id, text);
 		if ((p_entry->m_id == 0x23c || p_entry->m_id == 0x390) && p_type == tJoystick && p_index != -1) {
 			int number = p_index + 1;
 			wchar_t* dest = s_keyName;

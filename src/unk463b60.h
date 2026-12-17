@@ -19,10 +19,10 @@ class cSecondaryControls;
 
 struct sGameData; // gamesettings.h
 
-extern int g_unk0x544be8;
+extern int NumCharacterBuilderMenuTiers;
 extern sInitScrollingMenuTier CharacterBuilderMenuTiers[];
-extern int g_unk0x5454f8;
-extern cScrollingMenu::sInitScrollingMenuItem g_unk0x544bf0[];
+extern int NumCharacterBuilderMenuItems;
+extern cScrollingMenu::sInitScrollingMenuItem CharacterBuilderMenuItems[];
 
 
 // SIZE 0x27b4

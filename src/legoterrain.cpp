@@ -41,7 +41,7 @@ public:
 cRegisterLegoTerrain g_legoTerrainFactory;
 
 // GLOBAL: LEGORACERS2 0x542ee0
-cObjectFactory* g_unk0x542ee0 = &g_legoTerrainFactory;
+cObjectFactory* pRegisterLegoTerrain = &g_legoTerrainFactory;
 
 // SYNTHETIC: LEGORACERS2 0x44b190
 // cLegoTerrain::`scalar deleting destructor'

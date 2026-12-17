@@ -411,4 +411,4 @@ void cWheel::ZeroKineticEnergy()
 cRegisterWheel g_wheelFactory = cRegisterWheel("cWheel");
 
 // GLOBAL: LEGORACERS2 0x54aa94
-cObjectFactory* g_unk0x54aa94 = &g_wheelFactory;
+cObjectFactory* pRegisterWheel = &g_wheelFactory;

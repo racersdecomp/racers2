@@ -75,7 +75,7 @@ void cPassiveForceObject::ApplyForce(int p_reverse)
 				}
 
 				body->m_f += impulse;
-				Vector offset = m_ends[i].m_unk0x1c;
+				Vector offset = m_ends[i].m_worldRelPos;
 				Vector torque;
 				torque.Cross(offset, impulse);
 				body->m_t += torque;
@@ -145,7 +145,7 @@ void cReactiveForceObject::GetWorldAccelDiff(Vector& p_out)
 void cReactiveForceObject::GetWorldForceToProduceAccelerationInDirection(Vector& p_out, const Vector& p_target, const Vector& p_dir)
 {
 	p_out = p_dir;
-	p_out *= m_unk0x68;
+	p_out *= m_invMassMatrix;
 	Vector response = p_out;
 	float scale = p_target.Dot(p_dir) / response.Dot(p_dir);
 	p_out.m_x = scale * p_dir.m_x;
@@ -157,10 +157,10 @@ void cReactiveForceObject::GetWorldForceToProduceAccelerationInDirection(Vector&
 void cReactiveForceObject::CacheMassMatrix(int p_invert)
 {
 	Matrix otherInvMass;
-	m_ends[0].GetEffectiveInvMassMatrix(m_unk0x68);
+	m_ends[0].GetEffectiveInvMassMatrix(m_invMassMatrix);
 	m_ends[1].GetEffectiveInvMassMatrix(otherInvMass);
-	m_unk0x68 += otherInvMass;
+	m_invMassMatrix += otherInvMass;
 	if (p_invert) {
-		m_unk0x8c.Invert(m_unk0x68);
+		m_massMatrix.Invert(m_invMassMatrix);
 	}
 }

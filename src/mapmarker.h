@@ -43,6 +43,6 @@ public:
 	}
 };
 
-extern cObjectFactory* g_unk0x53fb90;
+extern cObjectFactory* pRegisterMapMarker;
 
 #endif // MAPMARKER_H

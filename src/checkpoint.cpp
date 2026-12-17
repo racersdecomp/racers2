@@ -31,13 +31,13 @@ static const float c_cpTwoPi = c_pi * 2.0f;
 // strings of the functions before it (D14).
 
 // GLOBAL: LEGORACERS2 0x54a3dc
-cObjectFactory* g_unk0x54a3dc = &g_checkPointSupervisorFactory;
+cObjectFactory* pRegisterCheckPointSupervisor = &g_checkPointSupervisorFactory;
 
 // Defined further down, where the original has its initialiser 0x4bccc0: its name string follows the
 // strings of the functions before it (D14).
 
 // GLOBAL: LEGORACERS2 0x54a3e0
-cObjectFactory* g_unk0x54a3e0 = &g_checkPointFactory;
+cObjectFactory* pRegisterCheckPoint = &g_checkPointFactory;
 
 // Racer indices in race order (s_order[place - 1]), rebuilt by cCheckPointSupervisor::VTable0x18.
 // GLOBAL: LEGORACERS2 0x67a048

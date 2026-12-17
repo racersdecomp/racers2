@@ -551,7 +551,7 @@ void cTextBox::CopyOverText(wchar_t* p_text, wchar_t* p_out, int p_max, int& p_c
 	p_consumed = 0;
 	p_copied = 0;
 	int inside = 0;
-	cSpecialCharManager* glyphs = g_unk0x679b74;
+	cSpecialCharManager* glyphs = g_overlayManager.m_pSpecialCharManager;
 	int full = 0;
 
 	for (;;) {

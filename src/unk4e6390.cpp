@@ -1,7 +1,7 @@
 // Unit 0x4e6390 - 0x4e64c0, between renderstate.cpp and layermanager.cpp: the object-file loader of the world
 // base class. Like every includer of maths.h it starts with the 2 pi initialiser 0x4e6390 / 0x4e63a0
 // (compiler-generated, not annotated), reading this unit's pi 0x536bd0 and writing its 2 pi copy 0x67dd14. Its one
-// string ("Load Temp Buffer ...", 0x54aed4) is followed in .data by layermanager.cpp's g_unk0x54af24.
+// string ("Load Temp Buffer ...", 0x54aed4) is followed in .data by layermanager.cpp's pRegisterLayerManager.
 
 #include "speedconv.h"
 #include "layermanager.h"

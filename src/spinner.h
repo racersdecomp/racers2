@@ -60,6 +60,6 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSpinner((sInitSpinner*) p_desc); }
 };
 
-extern cObjectFactory* g_unk0x54accc;
+extern cObjectFactory* pRegisterSpinner;
 
 #endif // SPINNER_H

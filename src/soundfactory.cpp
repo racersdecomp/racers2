@@ -14,5 +14,5 @@
 cRegisterSound g_soundFactory = cRegisterSound("Sound");
 
 // GLOBAL: LEGORACERS2 0x54b9cc
-cObjectFactory* g_unk0x54b9cc = &g_soundFactory;
+cObjectFactory* pRegisterSound = &g_soundFactory;
 

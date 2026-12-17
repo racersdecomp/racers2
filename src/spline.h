@@ -126,6 +126,6 @@ void LoadSplineMaterial(short* p_material, short* p_texture); // PS2 LoadSplineM
 
 extern Quaternion g_splineIdentity;
 
-extern cObjectFactory* g_unk0x54ab28;
+extern cObjectFactory* pRegisterSpline;
 
 #endif // SPLINE_H

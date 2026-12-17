@@ -82,7 +82,7 @@ inline void SetMatrixElement(float* p_dst, float p_value)
 float g_unk0x54add0[16] = {1.0f, 0, 0, 0, 0, -1.0f, 0, 0, 0, 0, 1.0f, 0, 0, 0, 0, 1.0f};
 
 // GLOBAL: LEGORACERS2 0x54ae10
-int g_unk0x54ae10[8] = {0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17}; // D3DTS_TEXTURE0 + stage
+int g_textureTransformStates[8] = {0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17}; // D3DTS_TEXTURE0 + stage. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x54ae30
 float g_unk0x54ae30[16] = {0.25f, 0, 0, 0, 0, 0.25f, 0, 0, 0, 0, 1.0f, 0, 0.5f, 0.5f, 0, 1.0f};
@@ -94,7 +94,7 @@ float g_unk0x54ae70[16] = {0.5f, 0, 0, 0, 0, 0.5f, 0, 0, 0, 0, 1.0f, 0, 0.5f, 0.
 const float g_unk0x536bc4 = 400.0f;
 
 // GLOBAL: LEGORACERS2 0x536bac
-const int g_unk0x536bac[6] = {4, 5, 6, 2, 3, 1};
+const int g_d3dPrimitiveTypes[6] = {4, 5, 6, 2, 3, 1}; // D3DPRIMITIVETYPE per our primitive type. UNSURE-NAME
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x67bc78
@@ -573,7 +573,7 @@ inline void cDisplay::SetGeometry(cD3DVertexBuffer* p_source, cPrimitiveBuffer* 
 // identical draws; 0x4dd900 writes its own and keeps the result).
 inline HRESULT cDisplay::DrawGroup(cRenderGroup* p_call, cPrimitiveBuffer* p_indices)
 {
-	return m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[p_indices->m_primitiveType], 0, p_call->m_numVertices, 0, p_call->m_numFaces);
+	return m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_d3dPrimitiveTypes[p_indices->m_primitiveType], 0, p_call->m_numVertices, 0, p_call->m_numFaces);
 }
 
 // A material's emissive colour and opacity as a byte colour (the wireframe overlay's colour override,
@@ -659,7 +659,7 @@ void cDisplay::ProcessAndRenderGeometryNoSetup(cRenderGroup& p_group)
 	cD3DVertexBuffer* source = (cD3DVertexBuffer*) p_group.m_pVertexBuffer;
 	cPrimitiveBuffer* indices = p_group.m_pPrimitiveBuffer;
 	SetGeometry(source, indices);
-	D3DPRIMITIVETYPE type = (D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_primitiveType];
+	D3DPRIMITIVETYPE type = (D3DPRIMITIVETYPE) g_d3dPrimitiveTypes[indices->m_primitiveType];
 	g_clearResult = m_device->DrawIndexedPrimitive(type, 0, p_group.FUN_inline_GetNumVertices(), 0, p_group.FUN_inline_GetNumPrims());
 }
 
@@ -1696,22 +1696,22 @@ void cDisplay::SetStageTextureTransform(cTextureBlend* p_ref, int p_stage)
 			if (slot != 0) {
 				COPY_MEMORY2(local, m_transforms.m_matrices, 0x40, copy1)
 				MultiplyMatrixInPlace(local, slot->m_m);
-				m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_unk0x54ae10[p_stage], (D3DMATRIX*) local);
+				m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_textureTransformStates[p_stage], (D3DMATRIX*) local);
 				return;
 			}
-			m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_unk0x54ae10[p_stage], (D3DMATRIX*) m_transforms.m_matrices);
+			m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_textureTransformStates[p_stage], (D3DMATRIX*) m_transforms.m_matrices);
 			return;
 		}
 		if (slot != 0) {
 			COPY_GLOBAL(local, g_unk0x54ae70, 0x40, copy2)
 			MultiplyMatrixInPlace(local, slot->m_m);
-			m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_unk0x54ae10[p_stage], (D3DMATRIX*) local);
+			m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_textureTransformStates[p_stage], (D3DMATRIX*) local);
 			return;
 		}
-		m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_unk0x54ae10[p_stage], (D3DMATRIX*) g_unk0x54ae30);
+		m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_textureTransformStates[p_stage], (D3DMATRIX*) g_unk0x54ae30);
 	}
 	else if (slot != 0) {
-		m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_unk0x54ae10[p_stage], (D3DMATRIX*) slot->m_m);
+		m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_textureTransformStates[p_stage], (D3DMATRIX*) slot->m_m);
 	}
 }
 

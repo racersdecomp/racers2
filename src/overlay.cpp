@@ -491,7 +491,7 @@ void cTextString::SetText(wchar_t* p_text, int p_flags, float p_speed)
 		m_desc.m_speed = g_pi * 2.0f / p_speed;
 	}
 
-	cSpecialCharManager* glyphs = g_unk0x679b74;
+	cSpecialCharManager* glyphs = g_overlayManager.m_pSpecialCharManager;
 	do {
 		int length = 1;
 
@@ -544,7 +544,7 @@ void cTextString::SetText(int p_id, int p_flags, float p_speed)
 		return;
 	}
 
-	cLocalisationStringsManager* localisation = g_unk0x679b70;
+	cLocalisationStringsManager* localisation = g_overlayManager.m_pLocalisationManager;
 	if (localisation->GetString(p_id, *((wchar_t**) &p_id))) {
 		SetText((wchar_t*) p_id, p_flags, p_speed);
 	}
@@ -576,7 +576,7 @@ void cTextString::CatText(wchar_t* p_text, int p_space)
 		next = m_markers[0];
 	}
 
-	cSpecialCharManager* glyphs = g_unk0x679b74;
+	cSpecialCharManager* glyphs = g_overlayManager.m_pSpecialCharManager;
 	while (*src) {
 		if (i == next) {
 			marker++;
@@ -616,7 +616,7 @@ void cTextString::CatText(const int p_id, int p_space)
 {
 	cLocalisationStringsManager* localisation;
 	wchar_t* string;
-	if (p_id != -1 && (localisation = g_unk0x679b70)->GetString(p_id, string)) {
+	if (p_id != -1 && (localisation = g_overlayManager.m_pLocalisationManager)->GetString(p_id, string)) {
 		CatText(string, p_space);
 	}
 }
@@ -756,7 +756,7 @@ void cTextString::GetStringBounds(sVec2& p_min, sVec2& p_max) const
 
 // Draws the text glyph by glyph from the pen position (m_desc.m_x, m_desc.m_y): '\n' moves the pen
 // down a line, '\r' back to the left edge, ' ' right by the space width; special glyphs (marker
-// positions) come from g_unk0x679b74. Scaling, the wave (0x20) and pulse (0x40) effects and the
+// positions) come from g_overlayManager.m_pSpecialCharManager. Scaling, the wave (0x20) and pulse (0x40) effects and the
 // fixed digit width (4) follow m_desc.m_flags.
 // match-only INLINE-PAD: stands in for a missing real inline (op140; see the call site in Render).
 static inline void FUN_inline_PadSites() {}
@@ -777,7 +777,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 	float xScale = 1.0f;
 	float yScale = 1.0f;
 	cBGRA color = m_desc.m_color;
-	cSpecialCharManager* glyphs = g_unk0x679b74;
+	cSpecialCharManager* glyphs = g_overlayManager.m_pSpecialCharManager;
 	float width;
 
 	int scaled = (m_desc.m_flags >> 3) & 1;
@@ -786,7 +786,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 	}
 
 	if (m_desc.m_viewport != tOverlayCameraFull) {
-		if (g_unk0x679b6c != 0) {
+		if (g_overlayManager.m_bSplitScreenHorizontal != 0) {
 			yScale = yScale + yScale;
 			scaled = 1;
 		}
@@ -932,7 +932,7 @@ void cTextString::Update(float p_dt)
 float cTextString::CalcStringWidth()
 {
 	wchar_t* text = m_text;
-	cSpecialCharManager* glyphs = g_unk0x679b74;
+	cSpecialCharManager* glyphs = g_overlayManager.m_pSpecialCharManager;
 	int next = -1;
 	int marker = 0;
 
@@ -950,7 +950,7 @@ float cTextString::CalcStringWidth()
 		scale = m_desc.m_scale;
 	}
 
-	if (m_desc.m_viewport && !g_unk0x679b6c) {
+	if (m_desc.m_viewport && !g_overlayManager.m_bSplitScreenHorizontal) {
 		scale += scale;
 		scaled = 1;
 	}

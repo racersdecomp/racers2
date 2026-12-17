@@ -18,7 +18,7 @@
 // strings of the functions before it (D14).
 
 // GLOBAL: LEGORACERS2 0x5490ec
-cObjectFactory* g_unk0x5490ec = &g_legoStomperMechFactory;
+cObjectFactory* pRegisterLegoStomperMech = &g_legoStomperMechFactory;
 
 // FUNCTION: LEGORACERS2 0x491a60
 cLegoStomperMech::cLegoStomperMech(sInitSkeleton& p_desc)

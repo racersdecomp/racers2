@@ -51,10 +51,10 @@ cRegisterMergedGenStatic g_registerMergedGenStatic = cRegisterMergedGenStatic("c
 
 // The factory initialisers (0x4a3e10, 0x4a3e40) precede the create function: the globals are defined first.
 // GLOBAL: LEGORACERS2 0x549a74
-cObjectFactory* g_unk0x549a74 = &g_registerGenStatic;
+cObjectFactory* pRegisterGenStatic = &g_registerGenStatic;
 
 // GLOBAL: LEGORACERS2 0x549a78
-cObjectFactory* g_unk0x549a78 = &g_registerMergedGenStatic;
+cObjectFactory* pRegisterMergedGenStatic = &g_registerMergedGenStatic;
 
 // FUNCTION: LEGORACERS2 0x4a3e60
 cObject* cRegisterGenStatic::MakeGameObj(int p_unused, void* p_desc)

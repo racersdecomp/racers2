@@ -29,9 +29,9 @@ struct cPolygonVertex {
 struct cPolygon {
 	cPolygon(); // 0x46ae60
 
-	int m_unk0x00;           // 0x00
-	int m_flags;             // 0x04 6 when the description's flag is set, else 2
-	short m_unk0x08;         // 0x08
+	int m_type;              // 0x00 2 (as sPrimitive). UNSURE-NAME
+	int m_blend;             // 0x04 transparency mode: 6 when the description's flag is set, else 2. UNSURE-NAME
+	short m_flags;           // 0x08 0 (as sPrimitive). UNSURE-NAME
 	int m_texture;           // 0x0c
 	cPolygonVertex m_verts[4]; // 0x10
 };
@@ -67,8 +67,8 @@ struct sInitClouds : public sInitCObject {
 	int m_counts[3];       // 0x34 clouds per layer
 	float m_unk0x40[3];    // 0x40 per layer
 	float m_heights[3];    // 0x4c per layer
-	float m_unk0x58;       // 0x58
-	float m_unk0x5c;       // 0x5c
+	float m_halfWidth;     // 0x58 largest cloud half width. UNSURE-NAME
+	float m_halfHeight;    // 0x5c largest cloud half height. UNSURE-NAME
 	float m_extent;        // 0x60
 	float m_unk0x64;       // 0x64
 	float m_unk0x68;       // 0x68
@@ -107,6 +107,6 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cClouds((sInitClouds*) p_desc); }
 };
 
-extern cObjectFactory* g_unk0x546fb8;
+extern cObjectFactory* pRegisterClouds;
 
 #endif // CLOUDS_H

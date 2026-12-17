@@ -67,7 +67,7 @@ const int g_unk0x532254[2] = {tAIDataCheckpoint, tAIDataObstacle};
 cRegisterMechAIObject g_mechAIObjectFactory = cRegisterMechAIObject("cMechAIObject");
 
 // GLOBAL: LEGORACERS2 0x5435a8
-cObjectFactory* g_unk0x5435a8 = &g_mechAIObjectFactory;
+cObjectFactory* pMechAIObj = &g_mechAIObjectFactory;
 
 // FUNCTION: LEGORACERS2 0x4598e0
 cObject* cRegisterMechAIObject::MakeGameObj(int p_unused, void* p_desc)

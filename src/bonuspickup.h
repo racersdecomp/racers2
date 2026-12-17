@@ -57,6 +57,6 @@ public:
 };
 
 class cObjectFactory;
-extern cObjectFactory* g_unk0x549334;
+extern cObjectFactory* pRegisterBonusPickup;
 
 #endif // BONUSPICKUP_H

@@ -38,7 +38,7 @@ public:
 };
 
 class cObjectFactory;
-extern cObjectFactory* g_unk0x549a74;
-extern cObjectFactory* g_unk0x549a78;
+extern cObjectFactory* pRegisterGenStatic;
+extern cObjectFactory* pRegisterMergedGenStatic;
 
 #endif // GENERALSTATIC_H

@@ -185,6 +185,6 @@ public:
 	}
 };
 
-extern cObjectFactory* g_unk0x54b940;
+extern cObjectFactory* pRegisterWaterSheet;
 
 #endif // WATERSHEET_H

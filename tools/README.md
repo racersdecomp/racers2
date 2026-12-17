@@ -232,7 +232,7 @@ reaches them (KEEP set of 2026-12-11). Grouped by the question they answer.
 - `initpairs.py` - pair compiler-generated functions with no source line (same hook, after `staticpairs`).
 - `layoutscore.py` - how far is the LAYOUT of our exe from the original's?
 - `ordercheck.py` - did a statement move carry a memory load/store across a call in a different direction than the original?
-- `staticorder.py` - predict / verify the order of static objects from their decorated names (bucket shown); `obj` and `all` check it against real object offsets.
+- `staticorder.py` - predict / verify the order of static objects from their decorated names (bucket shown); `obj` and `all` check it against real object offsets. `globals BUILD --rename a=b` predicts whether global renames change a unit's .bss order (D10; replaces attic/globalorder.py, op187).
 - `staticpairs.py` - pair the anonymous "function-local static" operands of matched functions (installed into reccmp by `pysite/sitecustomize.py`).
 
 
@@ -440,7 +440,7 @@ to `tools/attic/`. Data files that went with them are at the end.
 - `g10regress.py` - regression set for the G10 header-system predictor. - notes: header_system.md; tooling.md; research/TRACKS.md
 - `ghidra_fn.sh` - print the Ghidra pseudo-C of one original function. - notes: big_brief.md; match_brief.md; queue.md
 - `ghidra_sync.sh` - import our names / types / signatures into Ghidra. - notes: match_brief.md; queue.md; tooling.md
-- `globalorder.py` - predict the `.bss` order of file-scope and class statics under renames (rule D10). - notes: naming_pass.md; queue.md; workers/names1.md
+- `globalorder.py` (attic) - superseded by `staticorder.py globals` (op187). - notes: naming_pass.md; queue.md; workers/names1.md
 - `gtc.py` - GAMEDATA.GTC extractor.
 - `gyscan.py` - decide per unit whether the ORIGINAL object was compiled with `/Gy` (function-level COMDATs). - notes: layout_rules.md; queue.md; state_of_the_art.md
 - `gytry.sh` - build one `/Gy` variant in a private build dir and print what moves against the main build. - notes: layout_rules.md; state_of_the_art.md; scratch_keep/al1/scratch-al1/sota_head.md

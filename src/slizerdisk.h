@@ -25,20 +25,19 @@ struct sSlizerVecPair {
 	float m_v;        // v
 };
 
-// Author form (A6, crk1 PLAUSIBLE): the first two fields sit in a base with its own constructor, so the type store and
-// the store at +0x08 belong to two constructors (the original orders the vector-constructor pushes among them;
-// vc6_scheduling.md 7.5). Which of the two fields was the sub-object in the original is a guess.
+// The first two fields sit in a base with its own constructor, so the type store and the store at +0x08
+// belong to two constructors. Which fields formed the base is a guess.
 struct sSlizerVertexHead {
-	sSlizerVertexHead(int p_type) : m_unk0x00(p_type) {}
+	sSlizerVertexHead(int p_type) : m_type(p_type) {}
 
-	int m_unk0x00;                // 0x00 2
-	int m_unk0x04;                // 0x04 2
+	int m_type;                   // 0x00 2 (the record is a cPolygon). UNSURE-NAME
+	int m_blend;                  // 0x04 2, transparency mode. UNSURE-NAME
 };
 // One of the 0x40 vertex records of the disk's trail ribbon (0x70 bytes).
 struct sSlizerVertex : public sSlizerVertexHead {
-	sSlizerVertex() : sSlizerVertexHead(2), m_unk0x08(0) {}
+	sSlizerVertex() : sSlizerVertexHead(2), m_flags(0) {}
 
-	short m_unk0x08;              // 0x08
+	short m_flags;                // 0x08 0. UNSURE-NAME
 	short m_unk0x0a;              // 0x0a
 	int m_texture;                // 0x0c effect handle
 	sSlizerVecPair m_corners[4];  // 0x10

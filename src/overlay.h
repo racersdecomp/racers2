@@ -242,16 +242,4 @@ inline cOverlay* CreateOverlay(const sOverlayProps* p_desc)
 	return g_overlayManager.GetOverlay(*p_desc);
 }
 
-// ---------------------------------------------------------------------------
-// Not decompiled yet; provisional declarations for this unit.
-// ---------------------------------------------------------------------------
-
-
-// 0x679b6c / 0x679b70 / 0x679b74 are the last members of g_overlayManager (0x655228 + 0x24944 / 0x24948 /
-// 0x2494c), read by absolute address all over the game; separate globals were never set (the overlay
-// manager's setters write its members): null localisation in the standalone build (notes/workers/sb1.md).
-#define g_unk0x679b6c (g_overlayManager.m_bSplitScreenHorizontal)
-#define g_unk0x679b70 (g_overlayManager.m_pLocalisationManager)
-#define g_unk0x679b74 (g_overlayManager.m_pSpecialCharManager)
-
 #endif // OVERLAY_H
