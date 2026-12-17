@@ -17,7 +17,7 @@ struct sColour {
 	float m_w; // 0x0c
 };
 
-// Light object descriptions (op167, init/desc hierarchy as PS2 sInitAmbientLight: sInitCObject base + the class's
+// Light object descriptions (init/desc hierarchy as PS2 sInitAmbientLight: sInitCObject base + the class's
 // fields). The PS2 build inlines these lights' ctors, so the names are ours (UNSURE-NAME, pattern sInit<Class>);
 // the layouts are what cLight and each light class read (the front end builds a 0x70-byte directional and the
 // start lights a 0x80-byte point light description on the stack).
@@ -48,18 +48,18 @@ struct sInitDirectionalLight : public sInitLight {
 struct sInitPointLight : public sInitLight {
 	sInitPointLight(const sInitCObject& p_head, const sColour& p_ambient, const sColour& p_diffuse,
 		const sColour& p_specular, const Vector& p_position, const sColour& p_unk0x70)
-		: sInitLight(p_head, p_ambient, p_diffuse, p_specular), m_position(p_position), m_unk0x70(p_unk0x70)
+		: sInitLight(p_head, p_ambient, p_diffuse, p_specular), m_position(p_position), m_rangeAttenuation(p_unk0x70)
 	{
 	}
 
 	Vector m_position;        // 0x64
-	sColour m_unk0x70;        // 0x70
+	sColour m_rangeAttenuation; // 0x70 x = range, z = linear attenuation. UNSURE-NAME
 };
 
 // SIZE 0x98 (world data only; never built in code)
 struct sInitSpotLight : public sInitPointLight {
 	Vector m_direction;       // 0x80
-	Vector m_unk0x8c;         // 0x8c
+	Vector m_cone;            // 0x8c x = theta, y = phi, z = falloff. UNSURE-NAME
 };
 
 // SIZE 0x118 (world data only)
@@ -76,7 +76,7 @@ public:
 		m_switchedOn = 0;
 		m_internalID = -1;
 	}
-	// The front end's lights are built from an init block (w/g38, inlined at 0x4297d0).
+	// The front end's lights are built from an init block (inlined at 0x4297d0).
 	cLight(const struct sLightInit* p_init);
 	~cLight(); // 0x4bed00
 
@@ -151,15 +151,15 @@ inline cDirectionalLight::cDirectionalLight(sObjectDesc* p_desc, const sLightIni
 class cPointLight : public cObject, public cLight {
 public:
 	cPointLight(sInitPointLight* p_desc)
-		: cObject(tGeneral, p_desc, 0), cLight(p_desc), m_position(p_desc->m_position), m_unk0xa0(p_desc->m_unk0x70)
+		: cObject(tGeneral, p_desc, 0), cLight(p_desc), m_position(p_desc->m_position), m_rangeAttenuation(p_desc->m_rangeAttenuation)
 	{
 	}
 
-	void InitialiseObject(); // vtable+0x10: 0x40f740 (startlights.cpp, g16's cStartLightSource)
+	void InitialiseObject(); // vtable+0x10: 0x40f740 (startlights.cpp, cStartLightSource)
 	void SetLightInfo();
 
 	Vector m_position;   // 0x94
-	sColour m_unk0xa0;    // 0xa0
+	sColour m_rangeAttenuation; // 0xa0 x = range, z = linear attenuation. UNSURE-NAME
 };
 
 // VTABLE: LEGORACERS2 0x537364 cSpotLight
@@ -167,7 +167,7 @@ class cSpotLight : public cObject, public cLight {
 public:
 	cSpotLight(sInitSpotLight* p_desc)
 		: cObject(tGeneral, p_desc, 0), cLight(p_desc), m_position(p_desc->m_position), m_direction(p_desc->m_direction),
-		  m_unk0xac(p_desc->m_unk0x70), m_unk0xbc(p_desc->m_unk0x8c)
+		  m_rangeAttenuation(p_desc->m_rangeAttenuation), m_cone(p_desc->m_cone)
 	{
 		m_direction.Normalise();
 	}
@@ -194,8 +194,8 @@ public:
 
 	Vector m_position;   // 0x94
 	Vector m_direction;  // 0xa0
-	sColour m_unk0xac;    // 0xac
-	Vector m_unk0xbc;    // 0xbc
+	sColour m_rangeAttenuation; // 0xac x = range, z = linear attenuation. UNSURE-NAME
+	Vector m_cone;             // 0xbc x = theta, y = phi, z = falloff. UNSURE-NAME
 };
 
 // VTABLE: LEGORACERS2 0x5373c8 cModelAndSpotLight
@@ -234,7 +234,7 @@ public:
 	}
 
 	// An in-class (inline) definition: the PS2 map has it multidef in Lighting.cpp. Being an inline COMDAT,
-	// it is not folded with the identical out-of-line cGeneralMobile::ShutDownObject 0x4bcef0 (lay5 LINK rule 1).
+	// it is not folded with the identical out-of-line cGeneralMobile::ShutDownObject 0x4bcef0.
 	// FUNCTION: LEGORACERS2 0x5000c0
 	virtual void ShutDownObject()
 	{

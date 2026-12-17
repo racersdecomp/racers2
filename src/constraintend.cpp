@@ -46,7 +46,7 @@ void cMaterialPoint::GetWorldPos(Vector& p_out)
 		return;
 	}
 
-	p_out = m_unk0x1c;
+	p_out = m_worldRelPos;
 	p_out += *m_body->GetPos();
 }
 
@@ -54,12 +54,12 @@ void cMaterialPoint::GetWorldPos(Vector& p_out)
 void cMaterialPoint::CacheWorldRelPos()
 {
 	if (m_static) {
-		m_unk0x1c = m_local;
+		m_worldRelPos = m_local;
 		return;
 	}
 
-	m_unk0x1c = m_local;
-	m_unk0x1c *= *m_body->GetMatrix();
+	m_worldRelPos = m_local;
+	m_worldRelPos *= *m_body->GetMatrix();
 }
 
 // FUNCTION: LEGORACERS2 0x4cdf10
@@ -70,7 +70,7 @@ void cMaterialPoint::GetWorldVel(Vector& p_out)
 		return;
 	}
 
-	Vector offset = m_unk0x1c;
+	Vector offset = m_worldRelPos;
 	cMobilePhysics* body = m_body;
 	p_out.Cross(body->m_w, offset);
 	p_out += body->m_vel;
@@ -80,23 +80,23 @@ void cMaterialPoint::GetWorldVel(Vector& p_out)
 void cMaterialPoint::CacheAccelVec()
 {
 	if (m_static) {
-		m_unk0x10 = Vector(0, 0, 0);
+		m_accelVec = Vector(0, 0, 0);
 		return;
 	}
 
 	cMobilePhysics* body = m_body;
-	Vector offset = m_unk0x1c;
+	Vector offset = m_worldRelPos;
 	Vector centripetal;
 	centripetal.Cross(body->m_w, offset);
 	centripetal.Cross(body->m_w, centripetal);
-	m_unk0x10 = centripetal;
+	m_accelVec = centripetal;
 
 	Vector angularAccel;
 	angularAccel.Cross(body->m_l, body->m_w);
 	angularAccel *= body->m_invI;
 	Vector tangential;
 	tangential.Cross(angularAccel, offset);
-	m_unk0x10 += tangential;
+	m_accelVec += tangential;
 }
 
 // FUNCTION: LEGORACERS2 0x4ce1c0
@@ -112,10 +112,10 @@ void cMaterialPoint::GetWorldAcceleration(Vector& p_out)
 	p_out.m_x = invMass * body->m_f.m_x;
 	p_out.m_y = invMass * body->m_f.m_y;
 	p_out.m_z = invMass * body->m_f.m_z;
-	Vector offset = m_unk0x1c;
-	p_out.m_x = m_unk0x10.m_x + p_out.m_x;
-	p_out.m_y = m_unk0x10.m_y + p_out.m_y;
-	p_out.m_z = m_unk0x10.m_z + p_out.m_z;
+	Vector offset = m_worldRelPos;
+	p_out.m_x = m_accelVec.m_x + p_out.m_x;
+	p_out.m_y = m_accelVec.m_y + p_out.m_y;
+	p_out.m_z = m_accelVec.m_z + p_out.m_z;
 
 	Vector alpha = body->m_t;
 	alpha *= body->m_invI;
@@ -132,7 +132,7 @@ void cMaterialPoint::GetEffectiveInvMassMatrix(Matrix& p_out)
 		return;
 	}
 
-	Vector offset = m_unk0x1c;
+	Vector offset = m_worldRelPos;
 	cMobilePhysics* body = m_body;
 	Matrix skew;
 	skew.CreateSkewSymTransSquared(offset);
