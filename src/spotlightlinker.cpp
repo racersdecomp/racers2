@@ -3,8 +3,8 @@
 #include "maths.h"
 
 // FUNCTION: LEGORACERS2 0x501b40
-cSpotLightLinker::cSpotLightLinker(sObjectDesc* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_unk0x58(g_emptyName), m_unk0x7c(((sSpotLightLinkerDesc*) p_desc)->m_unk0x4c), m_unk0x80(0), m_unk0x84(((sSpotLightLinkerDesc*) p_desc)->m_unk0x50), m_unk0x88(0)
+cSpotLightLinker::cSpotLightLinker(sInitSpotLightLinker* p_desc)
+	: cObject(tGeneral, p_desc, 0), m_unk0x58(g_emptyName), m_unk0x7c(p_desc->m_unk0x4c), m_unk0x80(0), m_unk0x84(p_desc->m_unk0x50), m_unk0x88(0)
 {
 }
 
@@ -12,14 +12,14 @@ cSpotLightLinker::cSpotLightLinker(sObjectDesc* p_desc)
 void cSpotLightLinker::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_unk0x58 = ((sSpotLightLinkerDesc*) m_desc)->m_lightName;
+	m_unk0x58 = ((sInitSpotLightLinker*) m_desc)->m_lightName;
 	String24 empty(g_emptyName);
 	if (m_unk0x58.FUN_inline_Equals(&empty)) {
 		m_unk0x88 |= 0x80;
 	}
 	else {
 		m_unk0x74 = (cSpotLight*) cObject::GetcObject(m_unk0x58, 1, 0);
-		m_unk0x70 = (cUnk0x4d1d90*) m_parent;
+		m_unk0x70 = (cSpline*) m_parent;
 		SetLength(m_unk0x70->m_length);
 	}
 }
@@ -36,7 +36,7 @@ int cSpotLightLinker::UpdateObject(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x501c70
-void cSpotLightLinker::FollowSpline(cUnk0x4d1d90* p_curve, cSpotLight* p_light, float p_time)
+void cSpotLightLinker::FollowSpline(cSpline* p_curve, cSpotLight* p_light, float p_time)
 {
 	float t = p_time * m_unk0x7c + m_unk0x80;
 	if (t >= m_unk0x78) {
@@ -63,7 +63,7 @@ class cRegisterSpotLightLinker : public cObjectFactory {
 public:
 	cRegisterSpotLightLinker() : cObjectFactory("cSpotLightLinker") {}
 	// FUNCTION: LEGORACERS2 0x501d80
-	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSpotLightLinker((sObjectDesc*) p_desc); }
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSpotLightLinker((sInitSpotLightLinker*) p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x6f9bc8

@@ -48,46 +48,10 @@ public:
 // A wheel (cLegoWheel, legowheel.h): a cWheel of 0x2c8 bytes, constructor 0x44b2f0.
 
 
-// A virtual object at 0x5544b4 (bonusgame.h cBonusGameManager; slot 0x74 returns a float), viewed here.
-class cUnk0x5544b4 {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c();
-	virtual void VTable0x40();
-	virtual void VTable0x44();
-	virtual void VTable0x48();
-	virtual void VTable0x4c();
-	virtual void VTable0x50();
-	virtual void VTable0x54();
-	virtual void VTable0x58();
-	virtual void VTable0x5c();
-	virtual void VTable0x60();
-	virtual void VTable0x64();
-	virtual void VTable0x68();
-	virtual void VTable0x6c();
-	virtual void VTable0x70(float p_speed);
-	virtual float VTable0x74();
-};
 class cBonusGameManager;
-inline cUnk0x5544b4* FUN_inline_CarGame() { return (cUnk0x5544b4*) gTheGameManager.m_pBonusGameManager; }
+inline cBonusGameManager* FUN_inline_CarGame() { return gTheGameManager.m_pBonusGameManager; }
 struct cRaceManager;
 
-// Sub-object at cLegoRacer + 0xf8 (unk44ca50.h).
-typedef sUnk0x44cb90 cUnk0x44cb90;
 
 
 // Name strings in the table at 0x576f50: eventnames.h.

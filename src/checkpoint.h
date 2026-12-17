@@ -81,8 +81,8 @@ struct sInitCheckPoint : public sInitGeneralStatic {
 };
 
 // The grown (0xfc) init data of ConvertInitDataToNewFormat: the 0x3c-byte old form followed by 8 names.
-struct sCheckPointGrownDesc {
-	char m_old[0x3c];     // 0x00
+struct sCheckPointGrownDesc : public sInitCObject {
+	char m_unk0x34[8];    // 0x34 UNSURE-LAYOUT: the rest of the 0x3c-byte old form
 	String24 m_names[8]; // 0x3c
 };
 

@@ -3,6 +3,7 @@
 #include "startlights.h"
 #include "unk44ca50.h"
 #include "mobilebody.h"
+#include "aisupervisor.h"
 
 #include "maths.h"
 
@@ -24,22 +25,22 @@ cMagnaTrack::cMagnaTrack()
 }
 
 // FUNCTION: LEGORACERS2 0x44cb90
-void sUnk0x44cb90::FUN_0044cb90()
+void cMagnaTrack::Reset()
 {
-	m_unk0x00 = 0;
-	m_unk0x04 = 0;
+	m_timer = 0;
+	m_fade = 0;
 	Vector v;
 	v.m_x = 0;
 	v.m_y = 1.0f;
 	v.m_z = 0;
-	m_unk0x0c = v;
+	m_up = v;
 }
 
 // FUNCTION: LEGORACERS2 0x44cbe0
 void cMagnaTrack::Update()
 {
-	if (m_owner->m_unk0xf4 == 100) {
-		m_owner->m_flags |= 4;
+	if (m_owner->m_unk0xe4.m_type == 100) {
+		m_owner->m_unk0xd8 |= 4;
 		m_timer = m_MaxTimer;
 	}
 
@@ -48,7 +49,7 @@ void cMagnaTrack::Update()
 		if (m_timer < 0) {
 			m_timer = 0;
 			if (m_owner) {
-				m_owner->m_flags &= ~4;
+				m_owner->m_unk0xd8 &= ~4;
 			}
 		}
 

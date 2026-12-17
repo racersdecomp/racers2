@@ -113,21 +113,6 @@ public:
 
 class cInputDevice; // inputdevice.h
 
-// The sub-object at +0xf8 of the AI object (0x44cb80 / 0x44cb90 / 0x44cbe0, another unit).
-class cLegoRacer;
-class cAITilt {
-public:
-	// unk44ca50.cpp: 0x44cb80 is the cMagnaTrack constructor, 0x44cb90 / 0x44cbe0 the reset / update.
-	void FUN_0044cb80() { ((cMagnaTrack*) this)->cMagnaTrack::cMagnaTrack(); }
-	void FUN_0044cb90() { ((sUnk0x44cb90*) this)->FUN_0044cb90(); }
-	void Update() { ((cMagnaTrack*) this)->Update(); }
-
-	float m_unk0x00;
-	float m_unk0x04;
-	cLegoRacer* m_unk0x08; // the owner
-	Vector m_unk0x0c;
-};
-
 // Material description of the shield (0x58 bytes; 0x4c04e0 sets the name).
 struct sAIShieldName {
 	void SetAnimName(const char* p_name) { ((cMaterial*) this)->SetAnimName((char*) p_name); } // 0x4c04e0 (model.h)
@@ -141,10 +126,6 @@ struct sAIShieldDesc {
 
 // Member types of cLegoRacer with the inline constructors the original's constructor 0x4484b0 expands
 // (members in the init list, the vptr stored after them, K1).
-// The sub-object at +0xf8, its leading vector cleared by 0x44cb80.
-struct sAITiltRec : public cAITilt {
-	sAITiltRec() { FUN_0044cb80(); } // PS2? cMagnaTrack::cMagnaTrack
-};
 // The force-feedback record at +0x1ec: the sine-periodic force flag and the device (PS2 stores through the
 // sub-object pointer, 0x445640). Its two inline members are defined in legocar.cpp, their only user.
 struct sLegoCarForceFeedback {
@@ -296,7 +277,7 @@ public:
 	int m_unk0xdc;                     // 0xdc
 	int m_unk0xe0;                     // 0xe0
 	sSurface m_unk0xe4;                // 0xe4 the surface under the racer (PS2 sPhysicalSurfaceProps), written by cWalkerSkeleton 0x452b30
-	sAITiltRec m_unk0xf8;              // 0xf8 (its +4 is read by cWalkerSkeleton 0x452dd0)
+	cMagnaTrack m_unk0xf8;             // 0xf8 (its +4 is read by cWalkerSkeleton 0x452dd0)
 	float m_unk0x110;                 // 0x110 (stun / slip, 0 - 1)
 	int m_unk0x114;                    // 0x114
 	int m_unk0x118;                    // 0x118

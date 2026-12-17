@@ -63,7 +63,7 @@ void cLoadingScreensManager::Begin(int LoadingSecondaries)
 	else {
 		m_worldLoading = gpRaceData->m_worldID;
 	}
-	((cUnk0x478bc0*) gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades)->ScreenFade(0, 0);
+	gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(0, 0);
 	m_loadProgress = 0;
 	m_time = 0;
 	int i = 5;

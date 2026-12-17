@@ -14,7 +14,7 @@ void ciCollisionSystem::ClearAll()
 	scNodePtr* node = pPartitioner->m_unk0x08->m_head;
 	while (node) {
 		scNodePtr* next = node->m_next;
-		((sUnk0x4f4c50*) node->m_data)->m_body->Disable();
+		((scPartitionerInfo*) node->m_data)->m_body->Disable();
 		node = next;
 	}
 }
@@ -174,8 +174,8 @@ void ciCollisionSystem::GenerateBoundingBoxInternal(cCollisionShell*& p_shell, c
 			(cUnk0x4fa8f0*) cMemorySystem::GetMemorySys()->GetMemory(0x8c, "Creating a new Bounding box shell.");
 		cCollisionShell* builder = new cCollisionShell(box);
 		p_shell = builder;
-		*(int*) &p_d = 0;
-		builder->Write((char*) shellBuffer, *(int*) &p_d, 0x8c);
+		int size = 0;
+		builder->Write((char*) shellBuffer, size, 0x8c);
 		shellBuffer->Read((char*) shellBuffer);
 		delete p_shell;
 		p_shell = shellBuffer;

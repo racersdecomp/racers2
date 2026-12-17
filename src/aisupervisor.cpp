@@ -224,8 +224,8 @@ void cLegoRacer::InitialiseObject()
 	m_unk0xe4.m_colour.m_a = zero;
 	m_unk0xe4.m_type = 0;
 	m_unk0x110 = 0;
-	m_unk0xf8.FUN_0044cb90();
-	m_unk0xf8.m_unk0x08 = this;
+	m_unk0xf8.Reset();
+	m_unk0xf8.m_owner = this;
 	m_unk0x190 = 0.0f;
 	m_unk0x128 = 1.0f;
 	m_unk0x194 = 0.0f;
@@ -665,7 +665,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 	lift.m_y = 1.0f;
 	lift.m_z = 0.0f;
 	if ((m_unk0xd8 & 4) != 0) {
-		float s = m_unk0xf8.m_unk0x04;
+		float s = m_unk0xf8.m_fade;
 		if (s == 1.0f) {
 			lift = up;
 		}

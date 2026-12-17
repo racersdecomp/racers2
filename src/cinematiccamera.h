@@ -8,7 +8,6 @@
 // Spline follower created by cCinematicCamera::SetSpline (0x30 bytes; its methods are the unit
 // at 0x45daf0, w/g15 cinespline.cpp). The name is unknown.
 class cSpline; // the spline (spline.h)
-typedef cSpline cUnk0x4d1d90;
 class cAtomPhysics;
 class cCinematicSpline {
 public:
@@ -22,7 +21,7 @@ public:
 	float GetLength();
 	void GetDirection(Vector* p_out, float p_t, int* p_cp);
 
-	cUnk0x4d1d90* m_spline; // 0x00
+	cSpline* m_spline; // 0x00
 	Vector m_unk0x04;         // 0x04
 	int m_unk0x10;           // 0x10
 	char m_unk0x14[0x20 - 0x14];

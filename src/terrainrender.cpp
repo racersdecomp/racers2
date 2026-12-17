@@ -164,9 +164,9 @@ void FUN_004ea550(cTerrain2* p_terrain)
 // Binds the Direct3D texture of the cDisplay texture slot p_index to stage 0, unless it is already bound.
 inline void cDisplay::BindTexture(int p_slot)
 {
-	IDirect3DBaseTexture8** stage = &m_stageTextures[0];
-	if ((int) *stage != p_slot) {
-		*stage = (IDirect3DBaseTexture8*) p_slot;
+	int* stage = &m_stageTextures[0];
+	if (*stage != p_slot) {
+		*stage = p_slot;
 		m_device->SetTexture(0, m_textures[p_slot].m_d3dTextures[1]);
 	}
 }

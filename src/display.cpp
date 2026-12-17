@@ -1216,7 +1216,7 @@ void cDisplay::ResetStates()
 		m_stageStates[0][i] = 0x12345678;
 	}
 	for (i = 0; i < 8; i++) {
-		m_stageTextures[i] = (IDirect3DBaseTexture8*) 0x12345678;
+		m_stageTextures[i] = 0x12345678;
 	}
 
 	m_unk0xc7620 = 0;
@@ -1289,7 +1289,7 @@ void cDisplay::ResetTextureStages()
 	if (m_device) {
 		for (int i = 0; i < 8; i++) {
 			m_device->SetTexture(i, NULL);
-			m_stageTextures[i] = (IDirect3DBaseTexture8*) 0x12345678;
+			m_stageTextures[i] = 0x12345678;
 
 			SetTextureStageState(i, D3DTSS_COLOROP, D3DTOP_DISABLE);
 			SetTextureStageState(i, D3DTSS_COLORARG1, D3DTA_TEXTURE);

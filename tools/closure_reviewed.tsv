@@ -348,8 +348,7 @@ fxclients.cpp	enum	^\s*case 2:	random pick index 0..3 (FloatToInt of a random) c
 hullnode.cpp	enum	0x82	sentinel: the one type tag stored first in a serialized collision model; no second named value	son222
 legocar.cpp	enum	m_type != 100	sentinel: sSurface::m_type is a surface priority from data, 100 = magnetic surface; no second named value	son222
 skelmobile.cpp	enum	m_type == 100	sentinel: sSurface::m_type 100 = magnetic surface, same value as legocar; no second named value	son222
-unk44ca50.cpp	enum	m_unk0xf4 == 100	sentinel: the owner surface record m_type (sSurface at +0xe4), 100 = magnetic surface	son222
-unk44ca50.cpp	debt	sUnk0x44cbe0Owner\*? m_owner|->m_unk0xf4	DEBT: sUnk0x44cbe0Owner is a stand-in for the racer car physics params (+0xd8 flags, +0xf4 = sSurface::m_type); owner: structure slot	son222
+unk44ca50.cpp	enum	m_unk0xe4\.m_type == 100	sentinel: the owner surface record m_type (sSurface at +0xe4), 100 = magnetic surface	son222
 maths.cpp	enum	^\s*case 2: \{	index of the largest matrix diagonal element (0..2), not a state	son222
 mouse.cpp	enum	^\s*case 2:	p_axis is an axis index (0 X, 1 Y, 2 Z), not a state	son222
 splinelinker.cpp	enum	^\s*case 2:	ConvertInitDataToNewFormat switch on the init-data command, not a state (as splineskeleton)	son222

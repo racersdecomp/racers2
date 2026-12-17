@@ -15,6 +15,7 @@
 #include "terrain2.h"
 #include "terrain.h"
 #include "gamemanager.h"
+#include "bonusgame.h"
 #include "eventnames.h"
 #include "random.h"
 #include "impactsounds.h"
@@ -749,7 +750,7 @@ int cLegoCar::UpdateObject(float p_time)
 	SetFeedback(speed);
 	params = m_unk0x1bc;
 	if ((params->m_unk0xd8 & 4) && m_unk0x1d8 != 0 && params->m_unk0xe4.m_type != 100) {
-		params->m_unk0xf8.FUN_0044cb90();
+		params->m_unk0xf8.Reset();
 		m_unk0x1bc->m_unk0xd8 &= 0xfffffffb;
 	}
 	return changed;
@@ -766,7 +767,7 @@ int cLegoCar::PreparePhysics()
 	Vector* force = &m_f;
 	Vector* torque = &m_t;
 	if (params->m_unk0xd8 & 4) {
-		float normalShare = params->m_unk0xf8.m_unk0x04;
+		float normalShare = params->m_unk0xf8.m_fade;
 		Vector sum;
 		cLegoWheel** wheel = m_wheels;
 		sum.Set(0.0f, 1.0f, 0.0f);
@@ -782,13 +783,13 @@ int cLegoCar::PreparePhysics()
 			n--;
 		} while (n != 0);
 		if (touching == 0) {
-			sum = params->m_unk0xf8.m_unk0x0c;
+			sum = params->m_unk0xf8.m_up;
 		}
 		else if (touching > 1) {
 			sum.Normalise();
 		}
 		params = m_unk0x1bc;
-		params->m_unk0xf8.m_unk0x0c = sum;
+		params->m_unk0xf8.m_up = sum;
 		float drag = cMobilePhysics::PhysicsDampingConst;
 		torque->m_x = drag * angular->m_x;
 		torque->m_y = drag * angular->m_y;
@@ -815,7 +816,7 @@ int cLegoCar::PreparePhysics()
 		force->m_x = drag * velocity->m_x;
 		force->m_y = drag * velocity->m_y;
 		force->m_z = drag * velocity->m_z;
-		float gravity = FUN_inline_CarGame()->VTable0x74();
+		float gravity = FUN_inline_CarGame()->BonusGameGravity();
 		force->m_y = gravity * m_mass + force->m_y;
 		return 0;
 	}
@@ -1122,7 +1123,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		}
 		cLegoRacer* params = m_unk0x1bc;
 		if (params->m_unk0xd8 & 4) {
-			up = params->m_unk0xf8.m_unk0x0c;
+			up = params->m_unk0xf8.m_up;
 		}
 		else if (gpRaceData->m_pBaseTerrain != 0) {
 			Vector pos = *GetPos();
@@ -1481,7 +1482,7 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 					other->m_owner->ProcessMessage(LRMSG_HitRacer, 0);
 				}
 				else {
-					FUN_inline_CarGame()->VTable0x70(speed);
+					FUN_inline_CarGame()->StaticCollision(speed);
 				}
 				return;
 			}

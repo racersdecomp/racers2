@@ -17,16 +17,14 @@ const float g_unk0x537234 = 0.39999998f; // 0x3ecccccc
 // The unit's inline vector helpers. The cross product by value stores z, x, y; the dot product sums
 // ((z + y) + x). op65: the in-place cross is Vector::Cross (out-of-line copy 0x4d5be0); the by-value cross clears
 // its result first and the dot's sum is not Vector::Dot's, so no Vector member reproduces these two (open).
-struct sImpulseVec : public Vector {
-	float FUN_inline_Dot(const Vector& p_other) const
-	{
-		return (m_z * p_other.m_z + m_y * p_other.m_y) + m_x * p_other.m_x;
-	}
-};
-
-static inline sImpulseVec CrossZxy(const Vector& p_a, const Vector& p_b) // HELPER-FIT
+static inline float ImpulseDot(const Vector& p_a, const Vector& p_b) // HELPER-FIT
 {
-	sImpulseVec r;
+	return (p_a.m_z * p_b.m_z + p_a.m_y * p_b.m_y) + p_a.m_x * p_b.m_x;
+}
+
+static inline Vector CrossZxy(const Vector& p_a, const Vector& p_b) // HELPER-FIT
+{
+	Vector r;
 	// original: the result is cleared in member order before the z, x, y products; the dead stores number its
 	// pieces first, so the dot of the result leads with z (X87-DOT-AFTER-CROSS)
 	r.m_x = 0.0f;
@@ -40,7 +38,7 @@ static inline sImpulseVec CrossZxy(const Vector& p_a, const Vector& p_b) // HELP
 
 // The same product written into a caller's vector (0x4fc1f0 keeps ONE such vector and ONE copy of it for
 // both bodies: both share stack slots with nothing else of their kind, which fixes the frame order).
-static inline void CrossZxy(sImpulseVec& p_out, const Vector& p_a, const Vector& p_b) // HELPER-FIT
+static inline void CrossZxy(Vector& p_out, const Vector& p_a, const Vector& p_b) // HELPER-FIT
 {
 	p_out.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
 	p_out.m_x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
@@ -60,10 +58,10 @@ void cCollisionPhysics::TrackCollisionImpulse(cPhysicsCollInfo& p_body, cCollisi
 	*ang = zero;
 	cCollisionInfo* c = &p_contact;
 
-	float dot = ((sImpulseVec*) &c->m_relVel)->FUN_inline_Dot(c->m_normal);
+	float dot = ImpulseDot(c->m_relVel, c->m_normal);
 	if (dot < 0.0f) {
 		float t = -((p_body.m_coR + 1.0f) * dot);
-		sImpulseVec u = CrossZxy(c->m_pointA, c->m_normal);
+		Vector u = CrossZxy(c->m_pointA, c->m_normal);
 		u *= *p_body.m_pInvInertia;
 		float k = t / (CrossZxy(u, c->m_pointA).Dot(c->m_normal) + p_body.m_invMass);
 		*lin = c->m_normal;
@@ -89,18 +87,18 @@ void cCollisionPhysics::ObjectCollisionImpulse(cPhysicsCollInfo& p_a, cPhysicsCo
 	Vector* angB = &p_b.m_angularImpulse;
 	*angB = zero;
 	cCollisionInfo* c = &p_contact;
-	float dot = ((sImpulseVec*) &c->m_relVel)->FUN_inline_Dot(c->m_normal);
+	float dot = ImpulseDot(c->m_relVel, c->m_normal);
 	if (dot < 0.0f) {
 		float t = -((p_a.m_coR * p_b.m_coR + 1.0f) * dot);
-		sImpulseVec r;
-		sImpulseVec u;
+		Vector r;
+		Vector u;
 
 		float termA;
 		{
 			CrossZxy(r, c->m_pointA, c->m_normal);
 			u = r;
 			u *= *p_a.m_pInvInertia;
-			termA = CrossZxy(u, c->m_pointA).FUN_inline_Dot(c->m_normal) + p_a.m_invMass;
+			termA = ImpulseDot(CrossZxy(u, c->m_pointA), c->m_normal) + p_a.m_invMass;
 		}
 		Vector* rb = &c->m_pointB;
 		float k;
@@ -108,7 +106,7 @@ void cCollisionPhysics::ObjectCollisionImpulse(cPhysicsCollInfo& p_a, cPhysicsCo
 			CrossZxy(r, *rb, c->m_normal);
 			u = r;
 			u *= *p_b.m_pInvInertia;
-			float termB = CrossZxy(u, *rb).FUN_inline_Dot(c->m_normal) + p_b.m_invMass;
+			float termB = ImpulseDot(CrossZxy(u, *rb), c->m_normal) + p_b.m_invMass;
 			k = t / (termA + termB);
 		}
 

@@ -94,7 +94,7 @@ void scPartitionerInfo::Enable()
 }
 
 // FUNCTION: LEGORACERS2 0x4fb740
-void scPartitionerInfo::SetGroup(int* p_flag)
+void scPartitionerInfo::SetGroup(const int* p_flag)
 {
 	if (m_index != -1) {
 		if ((*p_flag == 0) ^ (m_type == 0)) {

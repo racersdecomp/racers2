@@ -36,7 +36,7 @@ struct scPartitionerInfo {
 	void Disable(); // remove
 	void CalculateBoundingSquare(); // bounds from the body
 	void Enable(); // insert
-	void SetGroup(int* p_flag); // PS2? scPartitionerInfo::Update
+	void SetGroup(const int* p_flag); // PS2? scPartitionerInfo::Update
 	void Update();
 
 	// Which entry types may collide, indexed by m_type + 4 (types outside -4..1 are clamped).

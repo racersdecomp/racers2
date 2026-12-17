@@ -277,7 +277,7 @@ void cDisplay::FUN_004e1e60(int p_value)
 	FUN_004e1fa0();
 
 	int texture = m_textureRedirection[p_value];
-	int* cache = (int*) m_stageTextures;
+	int* cache = m_stageTextures;
 	if (cache[0] != texture) {
 		cache[0] = texture;
 		m_device->SetTexture(0, m_textures[texture].m_d3dTextures[1]);
@@ -331,7 +331,7 @@ int cDisplay::DoesMapTypeModifyVertices(int p_value)
 void cDisplay::FUN_004e1fa0()
 {
 	int texture = m_unk0x22cd8;
-	int* cache = (int*) m_stageTextures;
+	int* cache = m_stageTextures;
 	if (cache[0] != texture) {
 		cache[0] = texture;
 		m_device->SetTexture(0, m_textures[texture].m_d3dTextures[1]);
@@ -416,7 +416,7 @@ int sRenderPass::FUN_004e2160(cTextureBlends* p_tex)
 	int stage = m_maxIndex;
 	if (stage >= 0) {
 		int* slot = &m_unk0x00[stage];
-		int* cache = (int*) &g_display.m_stageTextures[stage];
+		int* cache = &g_display.m_stageTextures[stage];
 		do {
 			if (*slot != -1) {
 				cTextureBlend* entry = p_tex->FUN_inline_FindBlend(*slot);

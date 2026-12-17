@@ -118,7 +118,7 @@ cCollisionObject::~cCollisionObject()
 void cCollisionObject::Update(const Vector& p_pos, const Matrix& p_rot, const int& p_c)
 {
 	m_placement.FUN_inline_Set(p_pos, p_rot);
-	m_unk0x3c.SetGroup((int*) &p_c);
+	m_unk0x3c.SetGroup(&p_c);
 	m_unk0x3c.Update();
 	if (m_numChildren) {
 		for (int i = 0; i < m_numChildren; i++) {
@@ -135,7 +135,7 @@ void cCollisionObject::Update(const Vector& p_pos, const Matrix& p_rot, const in
 void cCollisionObject::Update(const scPhysics& p_parent, const scPhysics& p_local, const int& p_c)
 {
 	m_placement.FUN_inline_Combine(p_parent, p_local);
-	m_unk0x3c.SetGroup((int*) &p_c);
+	m_unk0x3c.SetGroup(&p_c);
 	m_unk0x3c.Update();
 }
 

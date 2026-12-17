@@ -345,7 +345,7 @@ void cLegoWheel::StoreSpecialContact(cCollisionInfo* contact)
 			}
 		}
 		else {
-			Vector up = car->m_unk0x1bc->m_unk0xf8.m_unk0x0c;
+			Vector up = car->m_unk0x1bc->m_unk0xf8.m_up;
 			float dy = up.m_y * contact->m_normal.m_y;
 			if ((up.m_z * contact->m_normal.m_z + dy) + up.m_x * contact->m_normal.m_x < 0.7f) {
 				return;

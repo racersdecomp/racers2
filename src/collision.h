@@ -13,11 +13,6 @@ class cAtomPhysics;
 // cCollisionObject (collision body), cCollisionShell (collision model) and scOBox (oriented box):
 // collisionbody.h.
 
-// Data handed to the list walk in ciCollisionSystem::VTable0x18.
-struct sUnk0x4f4c50 {
-	cCollisionObject* m_body; // 0x00
-};
-
 // Object whose position (at 0x04) is moved by ciCollisionSystem::VTable0x1c.
 struct sUnk0x4f4eb0 {
 	int m_unk0x00; // 0x00

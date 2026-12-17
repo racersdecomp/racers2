@@ -794,7 +794,7 @@ public:
 	int m_unk0xc70a0;                             // 0xc70a0
 	sMatrixSlot m_unk0xc70a4[10];                 // 0xc70a4 (the constructor clears 10, FUN_004dcf30 9)
 	DWORD m_renderStates[0xac];                   // 0xc734c cache, indexed by D3DRENDERSTATETYPE
-	IDirect3DBaseTexture8* m_stageTextures[8];    // 0xc75fc cache
+	int m_stageTextures[8];                      // 0xc75fc cache: the texture slot bound to each stage
 	int m_unk0xc761c;                             // 0xc761c
 	int m_unk0xc7620;                             // 0xc7620
 	DWORD m_stageStates[8][32];                   // 0xc7624 cache, [stage][D3DTEXTURESTAGESTATETYPE]

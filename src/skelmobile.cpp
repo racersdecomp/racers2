@@ -277,7 +277,7 @@ int cWalkerSkeleton::PreparePhysics()
 		return 0;
 	}
 	m_f = Vector(0.0f, 0.0f, 0.0f);
-	float mass = owner->m_unk0xf8.m_unk0x04;
+	float mass = owner->m_unk0xf8.m_fade;
 	Scale(&m_t, cMobilePhysics::PhysicsDampingConst, m_l);
 	Scale(&m_f, cMobilePhysics::PhysicsDampingConst, m_p);
 	float gravity = cMobilePhysics::AccelDueToGravity * m_mass;

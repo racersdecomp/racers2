@@ -1685,7 +1685,7 @@ int cDisplay::DisplayBackSurface()
 {
 	m_device->Present(0, 0, 0, 0);
 	for (int i = 0; i < 8; i++) {
-		m_stageTextures[i] = (IDirect3DBaseTexture8*) 0x12345678;
+		m_stageTextures[i] = 0x12345678;
 	}
 	return 1;
 }
@@ -2053,8 +2053,8 @@ inline void cDisplay::SetVertexFormat(int p_format, DWORD p_fvf)
 inline void cDisplay::SetStageTexture(int p_stage, int p_index)
 {
 	int slot = m_textureRedirection[p_index];
-	if ((int) m_stageTextures[p_stage] != slot) {
-		m_stageTextures[p_stage] = (IDirect3DBaseTexture8*) slot;
+	if (m_stageTextures[p_stage] != slot) {
+		m_stageTextures[p_stage] = slot;
 		m_device->SetTexture(p_stage, m_textures[slot].m_d3dTextures[1]);
 	}
 }
