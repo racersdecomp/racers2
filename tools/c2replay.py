@@ -397,11 +397,15 @@ def run(d, obj=None, files=None, wrap=None, tag='run', timeout=900, env_extra=No
     made = os.path.join(d, oname)
     if os.path.exists(made):
         os.remove(made)
+    pr = subprocess.Popen(cmd, cwd=d, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors='replace',
+                          env=env, creationflags=NOWIN)
     try:
-        r = subprocess.run(cmd, cwd=d, capture_output=True, text=True, errors='replace', env=env,
-                           creationflags=NOWIN, timeout=timeout)
-        rc, log = r.returncode, r.stdout + r.stderr
+        so, se = pr.communicate(timeout=timeout)
+        rc, log = pr.returncode, so + se
     except subprocess.TimeoutExpired:
+        # kill the whole tree: under wrap (c2force) a hung c2drv grandchild survives and keeps the object locked (son231)
+        subprocess.run(['taskkill', '/T', '/F', '/PID', str(pr.pid)], capture_output=True, creationflags=NOWIN)
+        pr.communicate()
         rc, log = -999, 'timeout'
     res = None
     if os.path.exists(made) and os.path.getsize(made):
