@@ -351,17 +351,14 @@ def write_text(path, text):
 def resolve_pad_conflicts(wt, files):
     """A conflicted file with pad lines (or header_pads.tsv): give base and theirs integration's pad lines and merge
     again. -> the files still conflicted (those resolved are staged)."""
-    g10 = pad_helpers()
     left = []
     for f in files:
         base, ours, theirs = (show_bytes(wt, ':%d:%s' % (n, f)) for n in (1, 2, 3))
-        if None in (base, ours, theirs):
+        if None in (base, ours, theirs) or not (f == PAD_TSV or 'UNIT-COUNT-PAD:' in ours):
             left.append(f)
             continue
-        fix = g10.restore_pad_rows if f == PAD_TSV else g10.restore_pad if g10.pad_lines(ours) else None
-        if fix is None:
-            left.append(f)
-            continue
+        g10 = pad_helpers()      # only when a pad file is involved (a tool copy without g10system.py still lands)
+        fix = g10.restore_pad_rows if f == PAD_TSV else g10.restore_pad
         tmp = []
         for tag, text in (('ours', ours), ('base', fix(ours, base)), ('theirs', fix(ours, theirs))):
             tmp.append(os.path.join(git_dir(wt), 'land_pad_' + tag))
@@ -382,12 +379,14 @@ def resolve_pads(wt, orig):
     """after the merge, before the gate: integration's pad lines, then the re-solve -> (files to commit, note)"""
     if not os.path.exists(os.path.join(wt, 'tools', 'g10system.py')):
         return [], ''
-    g10 = pad_helpers()
     before = set(git(wt, 'diff', '--name-only').splitlines())
     changed = git(wt, 'diff', '--name-only', orig, 'HEAD').splitlines() + sorted(before)
     padded = []
     for f in git(wt, 'grep', '-l', 'UNIT-COUNT-PAD:', orig, '--', 'src/*.cpp').splitlines():
         padded.append(f.split(':', 1)[-1])
+    if not padded:
+        return [], ''
+    g10 = pad_helpers()
     for f in padded + [PAD_TSV]:
         path = os.path.join(wt, f)
         ours = show_bytes(wt, '%s:%s' % (orig, f))
