@@ -35,36 +35,6 @@ struct sWaterFallPoint {
 	float m_dist;  // 0x18
 };
 
-// Vertex buffer of a model mesh, as cWaterFall reads it (cVertexBuffer in model.h types some
-// of these slots differently).
-class cWaterFallVertices {
-public:
-	virtual void Delete() = 0;
-	virtual int Open(int p_start, int p_count, int p_flags, int p_unk) = 0; // lock
-	virtual void Close(int p_flag) = 0;                                      // unlock
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
-	virtual void Copy() = 0;
-	virtual void SetModifiable() = 0;
-	virtual void SetDirectAccess() = 0;
-	virtual void Optimise() = 0;
-	virtual void GetHardwareBuffer() = 0;
-	virtual void GetFlags() = 0;
-	virtual int GetVertexSize() = 0; // vertex size
-	virtual int GetNumVertices() = 0; // vertex count
-	virtual int GetNumTextureCoords() = 0; // texture coordinate sets
-	virtual char* GetVertexOffset(int p_index) = 0; // vertex data
-	virtual void GetVectorOffset() = 0;
-	virtual void GetNormalOffset() = 0;
-	virtual void GetColourOffset() = 0;
-	virtual int GetTextureCoordsOffset() = 0; // offset of the texture coordinates
-	virtual void SetVertex() = 0;
-	virtual void SetNextVertex() = 0;
-	virtual Vector* GetVector(int p_index) = 0; // position of a vertex
-	virtual void VTable0x58() = 0;
-	virtual Vector* GetNormal(int p_index) = 0; // normal of a vertex
-};
-
 // SIZE 0x4dc
 // VTABLE: LEGORACERS2 0x5368fc
 class cWaterFall : public cObject {

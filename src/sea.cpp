@@ -114,9 +114,9 @@ void cSea::InitialiseObject()
 	m_unk0x1bc->FUN_inline_SetFlag(0x40);
 	renderer = gpRenderer;
 	renderer->FinaliseRenderGroup(*m_unk0x1bc);
-	m_unk0x1c0 = (cSeaVertexBuffer*) m_unk0x1bc->FUN_inline_GetVertices();
+	m_unk0x1c0 = m_unk0x1bc->FUN_inline_GetVertices();
 	m_unk0x1c4 = (cSeaIndexBuffer*) m_unk0x1bc->FUN_inline_GetIndices();
-	cSeaVertexBuffer* vb = m_unk0x1c0;
+	cVertexBuffer* vb = m_unk0x1c0;
 	int colourEnd = vb->GetColourOffset();
 	int start = vb->GetVectorOffset();
 	vb = m_unk0x1c0;
@@ -127,9 +127,8 @@ void cSea::InitialiseObject()
 	m_unk0x258 = m_unk0x1c0->GetVertexSize();
 	if (m_unk0x1c0->Open(0, 1, 0, 0) == 1) {
 		m_unk0x1c0->SetVertex(0);
-		m_unk0x1c0->SetColour(&m_unk0x240);
-		int* colour = m_unk0x1c0->GetColour();
-		*(int*) &m_unk0x240 = *colour;
+		m_unk0x1c0->SetColour(m_unk0x240);
+		m_unk0x240 = *m_unk0x1c0->GetColour();
 		m_unk0x1c0->Close(0);
 	}
 
@@ -195,7 +194,7 @@ void cSea::RenderDirectly(void* p_a)
 	m_unk0x1c4->SetDirectAccess(1);
 	m_unk0x1c0->Open(0, 0, 1, 0);
 	m_unk0x1c4->Open(0, 0, 1);
-	cSeaVertexBuffer* vb = m_unk0x1c0;
+	cVertexBuffer* vb = m_unk0x1c0;
 	m_unk0x25c = vb->GetVertexOffset(0) + vb->GetVectorOffset();
 	m_unk0x244 = m_unk0x1c4->m_unk0x10;
 	if (shell) {

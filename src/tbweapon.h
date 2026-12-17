@@ -14,49 +14,6 @@ class cSoundVoice;
 // 0x258 bytes, four of them are made by hand (not through a factory) by the pool at 0x48e4f0's
 // caller. Names are guesses.
 
-// Texture coordinate pair.
-// The vertex buffer (cRenderGroup::m_unk0x0c) with the slots this unit uses (cVertexBuffer stops at 0x58).
-class cTBVertexBuffer {
-public:
-	virtual void Delete() = 0;
-	virtual int Open(int p_start, int p_count, int p_flags, int p_unk) = 0; // lock
-	virtual void Close(int p_flag) = 0;                                     // unlock
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
-	virtual void Copy() = 0;
-	virtual void SetModifiable() = 0;
-	virtual void SetDirectAccess() = 0;
-	virtual void Optimise() = 0;
-	virtual void GetHardwareBuffer() = 0;
-	virtual void GetFlags() = 0;
-	virtual void GetVertexSize() = 0;
-	virtual void GetNumVertices() = 0;
-	virtual void GetNumTextureCoords() = 0;
-	virtual void GetVertexOffset() = 0;
-	virtual void GetVectorOffset() = 0;
-	virtual void GetNormalOffset() = 0;
-	virtual void GetColourOffset() = 0;
-	virtual void GetTextureCoordsOffset() = 0;
-	virtual void SetVertex(int p_index) = 0; // seek
-	virtual void SetNextVertex() = 0;            // next vertex
-	virtual void VTable0x54() = 0;
-	virtual void VTable0x58() = 0;
-	virtual void VTable0x5c() = 0;
-	virtual Vector* GetNormal() = 0;            // the current vertex's normal
-	virtual void VTable0x64() = 0;
-	virtual void VTable0x68() = 0;
-	virtual void VTable0x6c() = 0;
-	virtual void VTable0x70() = 0;
-	virtual void VTable0x74() = 0;
-	virtual void SetVector(const Vector* p_pos) = 0;      // set the position
-	virtual void VTable0x7c() = 0;
-	virtual void SetNormal(const Vector* p_normal) = 0;   // set the normal
-	virtual void VTable0x84() = 0;
-	virtual void VTable0x88() = 0;
-	virtual void VTable0x8c() = 0;
-	virtual void SetTextureCoord(int p_set, const cTextureUV& p_uv) = 0; // set a texture coordinate pair
-};
-
 // cMobilePhysics (the part at +0x58 of a cGeneralMobile) with the method this unit calls.
 class cTBBody : public cMobilePhysics {
 public:

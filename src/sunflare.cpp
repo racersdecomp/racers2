@@ -8,7 +8,7 @@
 #include "occlusion.h"
 #include "model.h"
 #include "particlepool.h"
-#include "v4renderer.h"
+#include "overlay.h"
 
 
 // The camera position object at gpCurrentCamera + 0x58 (slot 5 returns the position).

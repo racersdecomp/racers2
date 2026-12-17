@@ -390,7 +390,7 @@ int cWeaponThunderBall::RadiusCollisionCheck(int p_state, int p_value)
 void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 {
 	int i;
-	cTBVertexBuffer* vb = (cTBVertexBuffer*) m_mesh->m_pVertexBuffer;
+	cVertexBuffer* vb = m_mesh->m_pVertexBuffer;
 	m_params = (float*) gpRenderer->GetMaterial(m_material);
 	sMaterialColourValue c = m_color0;
 	c *= m_fade;
@@ -417,9 +417,9 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 				pos.m_x = sinf((float) j * g_ringStep) * ring;
 				pos.m_y = -(cosf(g_ringLatitudeStep * fi) * p_radius);
 				pos.m_z = -(cosf((float) j * g_ringStep) * ring);
-				vb->SetVector(&pos);
+				vb->SetVector(pos);
 				pos.Normalise();
-				vb->SetNormal(&pos);
+				vb->SetNormal(pos);
 				cTextureUV uv;
 				uv.m_u = u;
 				uv.m_v = v;
@@ -473,7 +473,7 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 				pos.m_x = pos.m_x * scale;
 				pos.m_y = pos.m_y * scale;
 				pos.m_z = pos.m_z * scale;
-				vb->SetVector(&pos);
+				vb->SetVector(pos);
 				vb->SetNextVertex();
 				phase++;
 				phase &= 0xf;

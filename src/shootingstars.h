@@ -2,6 +2,7 @@
 #define SHOOTINGSTARS_H
 
 #include "model.h"
+#include "bgra.h"
 #include "objectlist.h"
 #include "objectfactory.h"
 
@@ -48,7 +49,7 @@ public:
 	sShootingStar* m_stars;        // 0x98
 	Vector m_dir;                   // 0x9c direction the streaks move in
 	int m_material;                // 0xa8
-	unsigned int m_color;          // 0xac
+	cBGRA m_color;                 // 0xac UNSURE-NAME type: vertex colour (SetColour)
 	float m_threshold;             // 0xb0 a spawn needs a random value above this
 };
 
