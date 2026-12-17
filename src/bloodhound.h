@@ -60,11 +60,11 @@ struct sBhStaticColour {
 	unsigned int m_c;
 };
 
-// UNSURE-NAME: cBloodhoundWeapon's sub-state m_unk0x188 (the pickup base declares it int).
+// UNSURE-NAME: cBloodhoundWeapon's sub-state m_subState (the pickup base declares it int).
 enum eBloodhoundPhase { tBloodhoundLaunch = 1, tBloodhoundClimb = 2, tBloodhoundSeek = 3, tBloodhoundApproach = 4, tBloodhoundExplode = 5 };
 
 // The bloodhound weapon, 0x4f0 bytes. State (m_state) tWeaponStateReleased once fired; its
-// sub-state m_unk0x188: 1 = launch, 2 = climb, 3 = fly towards the target, 4 = final approach,
+// sub-state m_subState: 1 = launch, 2 = climb, 3 = fly towards the target, 4 = final approach,
 // 5 = explode.
 // SIZE 0x4f0
 // VTABLE: LEGORACERS2 0x5335e0 cObject

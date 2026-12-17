@@ -8,13 +8,13 @@
 // descriptions of pickup objects built by the static initialisers 0x481050 and 0x481210. The class
 // name is a guess from the model strings ("game data\common\pickups\pickup.md2").
 
-// Manager the pickup tells about its state changes (pointer at 0x5544a4): cWeaponsManager (pickupmanager.h).
+// The weapon tells cWeaponsManager (pickupmanager.h) about its state changes.
 
 class cWeaponsManager; // pickupmanager.h
 
 class cLegoRacer; // aisupervisor.h
 
-// UNSURE-NAME: cLegoWeapon::m_unk0x180, one value per weapon class (each constructor stores its own).
+// UNSURE-NAME: cLegoWeapon::m_kind, one value per weapon class (each constructor stores its own).
 enum eWeaponKind {
 	tWeaponTornado = 1,
 	tWeaponShockwave = 2,
@@ -27,9 +27,7 @@ enum eWeaponKind {
 	tWeaponIceCrystal = 9
 };
 
-// cLegoWeapon::m_state. UNSURE-NAME: no PS2 enum (no DWARF for the weapon files); names from behaviour (op144):
-// the setters in pickup.cpp and the weapon units' UseWeapon, the HUD weapon status switch (hud.cpp) and the
-// weapons manager's pool tests (pickupmanager.cpp).
+// cLegoWeapon::m_state. UNSURE-NAME: names from behaviour.
 enum eWeaponState {
 	tWeaponStateInactive = 0,  // in the manager's pool, no owner (InitialiseObject, DeactivateWeapon)
 	tWeaponStateStolen = 1,    // StealWeapon .. StealWeaponFinish (PS2 WeaponIsStolen / GiveRacerStolenWeapon)
@@ -41,11 +39,8 @@ enum eWeaponState {
 	                           // charging); HUD "fired"
 };
 
-// PS2 sInitLegoWeapon (cLegoWeapon::cLegoWeapon(sInitLegoWeapon*) 0x4813c0 HIGH and every weapon ctor but the
-// slizer's). No DWARF; the PS2 DefaultWeaponInit / DefaultLW*Init are all 240 = 0xf0 bytes, so it adds no members
-// to sInitGeneralMobile (base by the sInitAmbientLight DWARF pattern). Built (0x481050, 0x481210, 0x481760,
-// 0x485ae0) from a mobile description temporary (plain sFileName model: built after the names), copied into the
-// global, then the name is replaced ("Weapon slizer").
+// Description of a weapon: sInitGeneralMobile with no added members. Built from a mobile description temporary,
+// then the name is replaced.
 // SIZE 0xf0
 struct sInitLegoWeapon : public sInitGeneralMobile {
 	sInitLegoWeapon(const sInitGeneralMobile& p_desc, const char* p_name) : sInitGeneralMobile(p_desc)
@@ -83,15 +78,11 @@ public:
 	int StealWeapon();
 	void StealWeaponFinish(cLegoRacer* p_a);
 
-	eWeaponKind m_unk0x180; // 0x180 kind
+	eWeaponKind m_kind;   // 0x180 UNSURE-NAME
 	eWeaponState m_state; // 0x184
-	int m_unk0x188;   // 0x188
-	union {
-		float m_timer;      // 0x18c
-		float m_unk0x18c;   // (ice crystal)
-		int m_unk0x18cInt;  // (stealth)
-	};
-	cLegoRacer* m_unk0x190; // 0x190 the kart that owns / took it
+	int m_subState;       // 0x188 each weapon class's own phase enum. UNSURE-NAME
+	float m_timer;        // 0x18c
+	cLegoRacer* m_ownerRacer; // 0x190 the kart that owns / took it. UNSURE-NAME
 };
 
 extern sInitLegoWeapon DefaultWeaponInit;

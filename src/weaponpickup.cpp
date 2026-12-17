@@ -13,7 +13,7 @@
 // Static initialisers: 0x489070 (2 pi, from maths.h), 0x489090 (builds the brick's description
 // MyInitSpinBrickGM, descinit.h), 0x4899b0 (the factory),
 // 0x489a20 (a second copy of the 2 pi initialiser).
-// 0x489590 / 0x4895a0 are the atexit destructors of the two function-local statics in 0x4892a0.
+// 0x489590 / 0x4895a0 are the atexit destructors of InitialiseObject's two function-local statics.
 
 // Seconds spent in states 1 and 3.
 // GLOBAL: LEGORACERS2 0x5339e0
@@ -46,13 +46,9 @@ cWeaponPickup::~cWeaponPickup()
 {
 }
 
-// The description of the brick model child (the original is 0xf0 bytes: an sInitGeneralMobile up to its
-// m_mobileFlags). Built at start-up by 0x489090 (no callers: a compiler-generated dynamic
-// initialiser): flags 2, name "PowerupBrick", no parent, placement at the origin facing straight,
-// scale 1.
 // Creates the brick model (a cGeneralMobile made from the description above) and the pickup sound
-// the first time, registers the pickup with the pickup manager, and starts in state 2 (hidden,
-// waiting) - or state 0 in the "race" game state.
+// the first time, registers the pickup with the pickup manager, and starts it available, or disabled
+// in time attack.
 // FUNCTION: LEGORACERS2 0x4892a0
 void cWeaponPickup::InitialiseObject()
 {
@@ -86,8 +82,8 @@ void cWeaponPickup::InitialiseObject()
 	m_child->InitialiseObject();
 	cCollisionSystem::DisableCollisions(m_child->m_pCollObject);
 	m_unk0xbc = zero;
-	m_unk0xc4 = (float) zero;
-	m_unk0xc8 = (float) zero;
+	m_spinAngle = (float) zero;
+	m_bobTime = (float) zero;
 	if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
 		SetStatus(zero);
 	}
@@ -195,8 +191,7 @@ struct sPickupRot {
 	float m_d;
 };
 
-// Slot 13 (0x34) of the cAtomPhysics vtable at 0x5339e8 (an override from the second base, so `this`
-// arrives as the object + 0x58): tells the other party of a collision about the pickup.
+// Tells the other party of a collision about the pickup (an override from the second base).
 // FUNCTION: LEGORACERS2 0x489860
 int cWeaponPickup::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
@@ -213,10 +208,10 @@ int cWeaponPickup::PreventCollisionImpulse(cCollisionInfo* p_contact)
 void cWeaponPickup::UpdateFloatingBrick(float p_dt)
 {
 	Vector pos = *GetPos();
-	float t = p_dt + m_unk0xc8;
-	m_unk0xc8 = t;
-	p_dt = p_dt + m_unk0xc4;
-	m_unk0xc4 = p_dt;
+	float t = p_dt + m_bobTime;
+	m_bobTime = t;
+	p_dt = p_dt + m_spinAngle;
+	m_spinAngle = p_dt;
 	pos.m_y = sinf(t * 3.0f) * 0.2f + pos.m_y;
 	Quaternion rot;
 	static_cast<Vector&>(rot) = Vector(0.0f, cosf(p_dt), 0.0f);

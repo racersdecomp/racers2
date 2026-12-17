@@ -58,7 +58,7 @@ sInitWeaponSlizer DefaultLWCorkScrewInit = sInitLegoWeapon(sInitGeneralMobile(sI
 // FUNCTION: LEGORACERS2 0x483a50
 cWeaponCorkScrew::cWeaponCorkScrew(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
 {
-	m_unk0x180 = tWeaponCorkscrew;
+	m_kind = tWeaponCorkscrew;
 	m_trailTextures[0] = -1;
 }
 
@@ -232,7 +232,7 @@ void cWeaponCorkScrew::ShutDownObject()
 void cWeaponCorkScrew::ActivateWeapon(cLegoRacer* p_owner)
 {
 	cWeapon::ActivateWeapon(p_owner);
-	cMobilePhysics::m_physicsGroup = m_unk0x190->m_physicsGroup;
+	cMobilePhysics::m_physicsGroup = m_ownerRacer->m_physicsGroup;
 	cCollisionSystem::DisableCollisions(GetCollisionObject());
 	cCollisionSystem::DisableCollisions(m_drill->GetCollisionObject());
 	cCollisionSystem::DisableCollisions(m_sensor->GetCollisionObject());
@@ -270,14 +270,14 @@ void cWeaponCorkScrew::UseWeapon()
 	m_kartOffset.m_y = 2.0f;
 
 	Matrix mat;
-	mat = *m_unk0x190->GetOrientation();
+	mat = *m_ownerRacer->GetOrientation();
 	// Heading and thrust come from columns 1 and 2 of the kart's orientation.
 	m_heading.Set(mat.m_m[0][1], mat.m_m[1][1], mat.m_m[2][1]);
 	m_thrust.Set(mat.m_m[0][2], mat.m_m[1][2], mat.m_m[2][2]);
 	m_thrust *= 1500.0f;
 
 	// The kart's velocity, scaled, becomes ours.
-	Vector* kartVel = &m_unk0x190->GetCurrentMobile()->GetVel();
+	Vector* kartVel = &m_ownerRacer->GetCurrentMobile()->GetVel();
 	*kartVel *= m_mass;
 	FUN_inline_MobileBody()->m_p = *kartVel;
 
@@ -339,12 +339,12 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 	cInputDevice* device;
 	Matrix ownerMat;
 
-	m_unk0x190->GetControlData(0);
+	m_ownerRacer->GetControlData(0);
 
-	if (m_unk0x190->m_racerControl != tRacerControlHuman) {
+	if (m_ownerRacer->m_racerControl != tRacerControlHuman) {
 		device = 0;
 	} else {
-		cController* record = gpControlInterface->GetController(m_unk0x190, 0, 0, 1);
+		cController* record = gpControlInterface->GetController(m_ownerRacer, 0, 0, 1);
 		if (!record) {
 			device = 0;
 		} else {
@@ -369,21 +369,21 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 
 	switch (m_corkState) {
 	case tCorkScrewStateLaunch:
-		this->SetRot(*m_unk0x190->GetOrientation());
+		this->SetRot(*m_ownerRacer->GetOrientation());
 		m_corkState = tCorkScrewStateRise;
 		if (device) {
 			device->ApplyJolt(1.0f);
 		}
-		m_sensor->m_physicsGroup = m_unk0x190->m_physicsGroup;
+		m_sensor->m_physicsGroup = m_ownerRacer->m_physicsGroup;
 		// fall through
 	case tCorkScrewStateRise: {
 		Vector* pos = &m_pos;
 		*pos = m_kartOffset;
 
-		ownerMat = *m_unk0x190->GetOrientation();
+		ownerMat = *m_ownerRacer->GetOrientation();
 		*pos *= ownerMat;
 
-		Vector* ownerPos = m_unk0x190->GetPosition();
+		Vector* ownerPos = m_ownerRacer->GetPosition();
 		pos->m_x = pos->m_x + ownerPos->m_x;
 		pos->m_y = ownerPos->m_y + pos->m_y;
 		pos->m_z = ownerPos->m_z + pos->m_z;
@@ -415,7 +415,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 	}
 		// fall through
 	case tCorkScrewStateFly: {
-		sRawInput* input = m_unk0x190->GetControlData(0);
+		sRawInput* input = m_ownerRacer->GetControlData(0);
 		unsigned int keys = input->m_buttons[1] | (input->m_buttons[0] << 8);
 
 		m_heading.m_x = (m_wantedHeading.m_x - m_heading.m_x) * p_time * 10.0f + m_heading.m_x;
@@ -461,13 +461,13 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 				back.m_x = back.m_x + pos->m_x;
 				back.m_y = back.m_y + pos->m_y;
 				back.m_z = back.m_z + pos->m_z;
-				m_unk0x190->SetPosition(back, 0);
-				m_unk0x190->SetOrientation(saved, 0);
+				m_ownerRacer->SetPosition(back, 0);
+				m_ownerRacer->SetOrientation(saved, 0);
 			}
 		} else {
 			m_fireReleased = 1;
-			if (m_unk0x190->m_mode == tRacerModeDriving) {
-				((cLegoNormalRacer*) m_unk0x190)->m_unk0x1f8->m_hitCooldown = 0.5f;
+			if (m_ownerRacer->m_mode == tRacerModeDriving) {
+				((cLegoNormalRacer*) m_ownerRacer)->m_unk0x1f8->m_hitCooldown = 0.5f;
 			}
 		}
 

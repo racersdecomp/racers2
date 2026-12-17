@@ -519,7 +519,7 @@ void cLegoNormalRacer::SetWeaponFiredTimer()
 		m_weaponFiredTimer = 0.0f;
 		return;
 	}
-	switch (weapon->m_unk0x180) {
+	switch (weapon->m_kind) {
 	case tWeaponThunderBall:
 		m_weaponFiredTimer = 7.0f;
 		return;

@@ -361,7 +361,7 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cLegoRacer* p_racer)
 			int wanted = type + 1;
 			for (int i = 0; i < m_count; i++) {
 				cLegoWeapon* item = m_items[i];
-				if (item->m_unk0x180 == wanted && item->m_state == tWeaponStateInactive) {
+				if (item->m_kind == wanted && item->m_state == tWeaponStateInactive) {
 					found = item;
 					break;
 				}
@@ -388,7 +388,7 @@ void cWeaponsManager::WeaponInstantAllocator(cLegoRacer* p_racer, int p_type)
 {
 	for (int i = 0; i < m_count; i++) {
 		cLegoWeapon* item = m_items[i];
-		if (item->m_unk0x180 == p_type && item->m_state == tWeaponStateInactive) {
+		if (item->m_kind == p_type && item->m_state == tWeaponStateInactive) {
 			item->ActivateWeapon(p_racer);
 			return;
 		}

@@ -41,7 +41,7 @@ float cWeaponShockwave::m_NextShockTime = cWeaponShockwave::m_ShockFireTime * 0.
 // FUNCTION: LEGORACERS2 0x489ae0
 cWeaponShockwave::cWeaponShockwave(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
 {
-	m_unk0x180 = tWeaponShockwave;
+	m_kind = tWeaponShockwave;
 }
 
 // FUNCTION: LEGORACERS2 0x489b60
@@ -108,7 +108,7 @@ void cWeaponShockwave::UseWeapon()
 	m_state = tWeaponStateInUse;
 	GetControl().SetRenderSleep(0);
 
-	m_unk0x188 = tShockwavePhaseStart;
+	m_subState = tShockwavePhaseStart;
 	m_phaseTimer = 0;
 	m_shockTimer = 0;
 	m_shockCount = 0;
@@ -129,10 +129,10 @@ int cWeaponShockwave::UpdateObject(float p_time)
 {
 	int r = cWeapon::UpdateObject(p_time);
 	if (m_state >= tWeaponStateInUse) {
-		Vector pos = m_unk0x190->GetCurrentMobile()->m_pRenderObject->m_pos;
+		Vector pos = m_ownerRacer->GetCurrentMobile()->m_pRenderObject->m_pos;
 		int i;
 
-		switch (m_unk0x188) {
+		switch (m_subState) {
 		case tShockwavePhaseStart:
 			for (i = 0; i < 6; i++) {
 				m_ringRadius[i] = (float) i * 10.0f + 80.0f;
@@ -142,7 +142,7 @@ int cWeaponShockwave::UpdateObject(float p_time)
 			m_ringSpeed = 0.75f;
 			m_sparks.Initialise(p_time, m_ShockBuildTime);
 			m_sparks.Update(0.0f, m_ShockBuildTime);
-			m_unk0x188 = tShockwavePhaseBuild;
+			m_subState = tShockwavePhaseBuild;
 			break;
 		case tShockwavePhaseBuild: {
 			m_phaseTimer = p_time + m_phaseTimer;
@@ -161,10 +161,10 @@ int cWeaponShockwave::UpdateObject(float p_time)
 			m_ringSpeed *= 1.01f;
 			m_sparks.Update(m_phaseTimer, m_ShockBuildTime);
 			if (m_phaseTimer >= m_ShockBuildTime) {
-				m_unk0x188 = tShockwavePhaseFire;
+				m_subState = tShockwavePhaseFire;
 				m_phaseTimer = 0;
 				gTheGameManager.m_pEffectsManager->m_pCameraShaker->StartGlobalShake(m_ShockFireTime, 10.0f, 0);
-				cRenderObject* model = m_unk0x190->GetCurrentMobile()->m_pRenderObject;
+				cRenderObject* model = m_ownerRacer->GetCurrentMobile()->m_pRenderObject;
 				// effectspawner.cpp types the 5th argument int (0x3c23d70a = 0.01f) and the last one int (a position).
 				cBGRA orange(0xffff4000);
 				cBGRA yellow(0xffffff00);
@@ -222,8 +222,8 @@ int cWeaponShockwave::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x48a650
 void cWeaponShockwave::Render()
 {
-	if (m_state == tWeaponStateInUse && m_unk0x188 != tShockwavePhaseStart) {
-		Vector raw = m_unk0x190->GetCurrentMobile()->m_pRenderObject->m_pos;
+	if (m_state == tWeaponStateInUse && m_subState != tShockwavePhaseStart) {
+		Vector raw = m_ownerRacer->GetCurrentMobile()->m_pRenderObject->m_pos;
 		Vector top = raw;
 		top.m_y = raw.m_y + 1.0f;
 
@@ -243,8 +243,8 @@ void cWeaponShockwave::ShockThemCars()
 	if (count > 0) {
 		for (int i = 0; i < count; i++) {
 			cLegoRacer* kart = gpRaceData->m_pRacer[i];
-			if (kart != m_unk0x190) {
-				kart->HitRacerWithWeapon(m_unk0x180, 0.0f, 0);
+			if (kart != m_ownerRacer) {
+				kart->HitRacerWithWeapon(m_kind, 0.0f, 0);
 			}
 		}
 	}

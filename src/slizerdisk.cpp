@@ -101,7 +101,7 @@ float g_slizerDragRate = g_slizerMaxSpeed * 30.0f;
 // FUNCTION: LEGORACERS2 0x48b850
 cWeaponSlizer::cWeaponSlizer(sInitWeaponSlizer* p_desc) : cWeapon(p_desc)
 {
-	m_unk0x180 = tWeaponSlizerDisk;
+	m_kind = tWeaponSlizerDisk;
 }
 
 // FUNCTION: LEGORACERS2 0x48b8d0
@@ -198,7 +198,7 @@ static inline void GetMatrixColumn(Vector& p_out, const Matrix* p_m, int p_c) //
 // FUNCTION: LEGORACERS2 0x48bb00
 void cWeaponSlizer::Launch()
 {
-	Matrix* kartMat = m_unk0x190->GetCurrentMobile()->GetMatrix();
+	Matrix* kartMat = m_ownerRacer->GetCurrentMobile()->GetMatrix();
 	GetMatrixColumn(m_launchDir, kartMat, 2);
 	GetMatrixColumn(m_up, kartMat, 1);
 	m_vel = m_launchDir;
@@ -207,19 +207,19 @@ void cWeaponSlizer::Launch()
 		RotVectorAroundAnAxis(m_launchDir, m_up, angle, 0);
 	}
 	m_launchDir *= g_slizerDragRate * cMobilePhysics::DeltaTime;
-	Vector* kartVel = &m_unk0x190->GetCurrentMobile()->GetVel();
+	Vector* kartVel = &m_ownerRacer->GetCurrentMobile()->GetVel();
 	*kartVel *= m_mass;
 	m_p = *kartVel;
 	m_p += m_launchDir;
 	m_vel = m_p;
 	m_targetVel = m_p;
-	m_pos = *m_unk0x190->GetPosition();
+	m_pos = *m_ownerRacer->GetPosition();
 	Vector offset = SLIZER_CARRIED_OFFSET;
 	Matrix ownerMat;
-	ownerMat = *m_unk0x190->GetOrientation();
+	ownerMat = *m_ownerRacer->GetOrientation();
 	offset *= ownerMat;
 	m_pos += offset;
-	SetRot(*m_unk0x190->GetOrientation());
+	SetRot(*m_ownerRacer->GetOrientation());
 	m_targetUp = m_up;
 	GetControl().SetRenderSleep(0);
 	GetControl().SetPhysicsSleep(0);
@@ -230,8 +230,8 @@ void cWeaponSlizer::Launch()
 	cCollisionSystem::EnableCollisions(GetCollisionObject());
 	cCollisionSystem::EnableCollisions(m_pSensor->cMobilePhysics::GetCollisionObject());
 	int& group = m_physicsGroup; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	group = m_unk0x190->m_physicsGroup;
-	m_pSensor->m_physicsGroup = m_unk0x190->m_physicsGroup;
+	group = m_ownerRacer->m_physicsGroup;
+	m_pSensor->m_physicsGroup = m_ownerRacer->m_physicsGroup;
 	Vector next = m_pos;
 	next.AddScaled(m_vel, cMobilePhysics::DeltaTime);
 	m_pSensor->SetSensorPosition(next, m_up, m_vel);
@@ -275,7 +275,7 @@ sSlizerAngles g_slizerAngles;
 // FUNCTION: LEGORACERS2 0x48bee0
 float cWeaponSlizer::GetLaunchRotation()
 {
-	if (m_unk0x190->GetControlData(1)->m_buttons[1] & 0x40) {
+	if (m_ownerRacer->GetControlData(1)->m_buttons[1] & 0x40) {
 		return -g_pi;
 	}
 	return 0.0f;
@@ -285,7 +285,7 @@ float cWeaponSlizer::GetLaunchRotation()
 // FUNCTION: LEGORACERS2 0x48bf10
 void cWeaponSlizer::DeactivateWeapon()
 {
-	Vector* ownerPos = m_unk0x190->GetPosition();
+	Vector* ownerPos = m_ownerRacer->GetPosition();
 	Vector* pos = GetPos();
 	if (pos->DistanceSquared(*ownerPos) < 1000000.0f) {
 		Vector* at = &FUN_inline_MobileBody()->m_pos;
@@ -317,7 +317,7 @@ int cWeaponSlizer::UpdateObject(float p_time)
 	switch (m_state) {
 	case tWeaponStateInUse:
 		m_time = p_time + m_time;
-		if (!(m_unk0x190->GetControlData(0)->m_buttons[1] & 8) || m_time > g_slizerMaxHoldTime) {
+		if (!(m_ownerRacer->GetControlData(0)->m_buttons[1] & 8) || m_time > g_slizerMaxHoldTime) {
 			Launch();
 		}
 		return 1;
@@ -353,7 +353,7 @@ int cWeaponSlizer::UpdateObject(float p_time)
 		if (m_time > g_slizerLifeTime) {
 			DeactivateWeapon();
 		}
-		cGeneralMobile* kart = m_unk0x190->GetCurrentMobile();
+		cGeneralMobile* kart = m_ownerRacer->GetCurrentMobile();
 		Vector* kartPos = kart->GetPos();
 		Vector* pos = GetPos();
 		Vector d = *pos;

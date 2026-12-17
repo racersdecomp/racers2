@@ -9,10 +9,7 @@ class cGeneralMobile;
 class cSoundVoice;
 
 // Unit 0x489060 - 0x489a10: cWeaponPickup, the floating weapon brick ("PowerupBrick").
-// It is a cGeneralStatic (constructor 0x489220 calls 0x4a3cd0) that overrides a few slots.
-
-// Object at 0x5544a4 (pickup manager): cWeaponsManager (pickupmanager.h); slot 4 of 0x4892a0 registers,
-// 0x4911e0 draws a pickup. cCollisionSystem::DisableCollisions: unk679e34.h (frees a collision body).
+// The brick registers with cWeaponsManager (pickupmanager.h), which also draws its band.
 
 // The brick's visual child object at +0xc0 (an object created from a description).
 class cPickupChild : public cObject {
@@ -66,8 +63,8 @@ public:
 	float m_timer;    // 0xb8
 	int m_unk0xbc;    // 0xbc
 	cGeneralMobile* m_child; // 0xc0 the spinning brick model
-	float m_unk0xc4;  // 0xc4
-	float m_unk0xc8;  // 0xc8
+	float m_spinAngle; // 0xc4 angle of the brick's spin about the vertical. UNSURE-NAME
+	float m_bobTime;  // 0xc8 phase of the up-and-down bobbing. UNSURE-NAME
 	cSoundVoice* m_sound; // 0xcc
 };
 

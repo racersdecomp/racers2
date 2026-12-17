@@ -19,9 +19,8 @@ class cSoundVoice;
 // bytes; 0x43e0e0 calls 0x4484b0, and its vtable 0x5313c4 keeps cLegoRacer's slots 15 and 20 - 22 like the mech
 // driver cLegoMechRacer's 0x53175c). The AI object (cLegoBergRacer: 0x43e100 names the object "cBergAIObject")
 // owns a body object (cBergBody, a cWalkerSkeleton, 0x3a0 bytes) that it creates, plus two animation loops (IDLE_LOOP,
-// RUN_LOOP) it blends between. The factory registered under the same string (0x543564) creates the racing driver
-// cAIController (aicontroller.h), a different class: which of the two the original called cLegoBergRacer is open.
-// All other class names are guesses.
+// RUN_LOOP) it blends between. The factory registered under the same string creates the racing driver
+// cAIController (aicontroller.h), a different class. UNSURE-NAME: the other class names.
 
 
 // The animation controller at body+0x1e4 (also AI object +0x1f8) is a cAnimMaster.
@@ -42,7 +41,7 @@ class cBergBody : public cWalkerSkeleton {
 public:
 	virtual void ProcessMessage(String24& p_event, void* p_data); // out of line empty (PS2)
 	cBergBody(sInitSkeleton& p_desc);                         // 0x43e0c0
-	// no ~cBergBody(): PS2 cBergSkeleton::~cBergSkeleton is a WEAK (multidef) symbol = implicit member (son117; removed from son106's empty ~cBergBody() {})
+	// No declared destructor: the original's is the implicit one.
 	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); }        // VTable0x50: 0x445ee0
 	int SpecialCameraControl(cCamera* p_camera, int& p_result);                         // VTable0x44: 0x43e450
@@ -98,13 +97,13 @@ public:
 
 	cBergBody* m_body;    // 0x1f4
 	cAnimMaster* m_anim; // 0x1f8
-	int m_unk0x1fc;      // 0x1fc IDLE_LOOP handle
+	int m_idleAnimID;    // 0x1fc IDLE_LOOP animation. UNSURE-NAME
 	int m_unk0x200;      // 0x200
-	int m_unk0x204;      // 0x204 RUN_LOOP handle
+	int m_runAnimID;     // 0x204 RUN_LOOP animation. UNSURE-NAME
 	char m_unk0x208[0x214 - 0x208];
 	Vector m_unk0x214;    // 0x214
-	float m_unk0x220;    // 0x220
-	float m_unk0x224;    // 0x224
+	float m_runScale;    // 0x220 playback speed of the run animation. UNSURE-NAME
+	float m_runBlend;    // 0x224 idle to run blend, 0 - 1. UNSURE-NAME
 };
 
 #endif // BERGAI_H

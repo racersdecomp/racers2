@@ -34,7 +34,7 @@ void cLegoWeapon::InitialiseObject()
 {
 	cGeneralMobile::InitialiseObject();
 	m_state = tWeaponStateInactive;
-	m_unk0x190 = 0;
+	m_ownerRacer = 0;
 	GetControl().SetUpdateSleep(1);
 
 	SleepWeaponCollision();
@@ -78,7 +78,7 @@ void cLegoWeapon::ActivateWeapon(cLegoRacer* p_a)
 {
 	m_state = tWeaponStateSelecting;
 	m_timer = g_unk0x533498;
-	m_unk0x190 = (cLegoRacer*) p_a;
+	m_ownerRacer = (cLegoRacer*) p_a;
 	gTheGameManager.m_pWeaponsManager->WeaponIsActive(this, (cLegoRacer*) p_a);
 	GetControl().SetUpdateSleep(0);
 }
@@ -93,7 +93,7 @@ void cLegoWeapon::SelectWeapon()
 void cLegoWeapon::DeactivateWeapon()
 {
 	m_state = tWeaponStateInactive;
-	gTheGameManager.m_pWeaponsManager->WeaponIsInactive(this, (cLegoRacer*) m_unk0x190);
+	gTheGameManager.m_pWeaponsManager->WeaponIsInactive(this, (cLegoRacer*) m_ownerRacer);
 	GetControl().SetUpdateSleep(1);
 
 	SleepWeaponCollision();
@@ -107,7 +107,7 @@ int cLegoWeapon::StealWeapon()
 	}
 
 	m_state = tWeaponStateStolen;
-	gTheGameManager.m_pWeaponsManager->WeaponIsStolen(this, (cLegoRacer*) m_unk0x190);
+	gTheGameManager.m_pWeaponsManager->WeaponIsStolen(this, (cLegoRacer*) m_ownerRacer);
 	return 1;
 }
 
@@ -116,21 +116,19 @@ void cLegoWeapon::StealWeaponFinish(cLegoRacer* p_a)
 {
 	if (m_state == tWeaponStateStolen) {
 		m_state = tWeaponStateReady;
-		m_unk0x190 = (cLegoRacer*) p_a;
+		m_ownerRacer = (cLegoRacer*) p_a;
 		gTheGameManager.m_pWeaponsManager->GiveRacerStolenWeapon(this, (cLegoRacer*) p_a);
 	}
 }
 
-// Out of line and not annotated: the original's copy is folded into the shared function named in the comment
-// (an inline body folds into a different shared group in our link).
-// Slot 0x54: 0x4ba130 (cCamera::GetTargetInterpolant, `return 0.0f`).
+// Out of line: an inline body folds into a different shared group in our link.
 // FUNCTION: LEGORACERS2 0x4ba130 FOLDED
 float cLegoWeapon::GetTotalWeaponEffectTime()
 {
 	return 0;
 }
 
-// Empty; vtable slot 0x5c of the weapons that do not override it, and called by cWeaponBloodhound::UseWeapon.
+// Empty: used by the weapons that do not override it, and called by cWeaponBloodhound::UseWeapon.
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
 void cLegoWeapon::UseWeapon()
 {

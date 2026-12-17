@@ -45,7 +45,7 @@ float cWeaponStealth::m_FadeUpTimeInv = 1.0f / StealthFadeTable[0].m_value;
 // FUNCTION: LEGORACERS2 0x48db50
 cWeaponStealth::cWeaponStealth(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
 {
-	m_unk0x180 = tWeaponStealth;
+	m_kind = tWeaponStealth;
 }
 
 // FUNCTION: LEGORACERS2 0x48db90
@@ -114,9 +114,9 @@ void cWeaponStealth::ActivateWeapon(cLegoRacer* p_a)
 void cWeaponStealth::UseWeapon()
 {
 	m_state = tWeaponStateInUse;
-	m_unk0x188 = tStealthFadeDown;
-	m_unk0x190->m_fadeValue = 0;
-	m_unk0x190->m_racerFlags |= 0x80;
+	m_subState = tStealthFadeDown;
+	m_ownerRacer->m_fadeValue = 0;
+	m_ownerRacer->m_racerFlags |= 0x80;
 	m_unk0x194 = 0;
 	m_unk0x198 = 0;
 	m_unk0x19c = 0;
@@ -131,11 +131,11 @@ void cWeaponStealth::DeactivateWeapon()
 	GetControl().SetRenderSleep(1);
 	GetControl().SetPhysicsSleep(1);
 	cWeapon::DeactivateWeapon();
-	if (m_unk0x190) {
-		m_unk0x190->m_fadeValue = 0;
-		m_unk0x190->m_renderInAllCameras = 1;
+	if (m_ownerRacer) {
+		m_ownerRacer->m_fadeValue = 0;
+		m_ownerRacer->m_renderInAllCameras = 1;
 	}
-	m_unk0x190->m_racerFlags &= ~0x80;
+	m_ownerRacer->m_racerFlags &= ~0x80;
 	m_unk0x1a8->StopSound();
 	m_unk0x1ac->StopSound();
 }
@@ -145,9 +145,9 @@ int cWeaponStealth::UpdateObject(float p_time)
 {
 	int result = cWeapon::UpdateObject(p_time);
 	if (m_state >= tWeaponStateInUse) {
-		SetPos(*m_unk0x190->GetPosition());
+		SetPos(*m_ownerRacer->GetPosition());
 		int one = 1;
-		switch (m_unk0x188) {
+		switch (m_subState) {
 		case tStealthFadeUp:
 			m_unk0x194 += p_time;
 			p_time = CalcFadeValue(m_unk0x19c, m_unk0x1a0, m_unk0x194 * cWeaponStealth::m_FadeUpTimeInv);
@@ -155,19 +155,19 @@ int cWeaponStealth::UpdateObject(float p_time)
 				p_time = 0;
 				DeactivateWeapon();
 				if (m_unk0x1a4) {
-					m_unk0x1a4->StealWeaponFinish(m_unk0x190);
+					m_unk0x1a4->StealWeaponFinish(m_ownerRacer);
 				}
 			}
-			m_unk0x190->m_fadeValue = p_time;
+			m_ownerRacer->m_fadeValue = p_time;
 			break;
 		case tStealthActive:
 			m_unk0x194 += p_time;
 			if (m_unk0x194 > cWeaponStealth::m_StealthTime) {
-				m_unk0x188 = tStealthFadeUp;
+				m_subState = tStealthFadeUp;
 				m_unk0x194 = 0;
-				m_unk0x19c = m_unk0x190->FUN_inline_GetFadeValue();
+				m_unk0x19c = m_ownerRacer->FUN_inline_GetFadeValue();
 				m_unk0x1a0 = 0;
-				m_unk0x190->m_renderInAllCameras = one;
+				m_ownerRacer->m_renderInAllCameras = one;
 				break;
 			}
 			break;
@@ -181,13 +181,13 @@ int cWeaponStealth::UpdateObject(float p_time)
 						m_unk0x19c = StealthFadeTable[n].m_value;
 						m_unk0x1a0 = StealthFadeTable[n + 1].m_value;
 						if (n == 6) {
-							cLegoRacer* owner = m_unk0x190;
+							cLegoRacer* owner = m_ownerRacer;
 							cCamera* camera = owner->m_camera;
 							owner->m_renderInAllCameras = 0;
 							owner->m_renderCamera = camera;
 						}
 					} else {
-						m_unk0x188 = one;
+						m_subState = one;
 						m_unk0x194 = 0;
 						m_unk0x1a0 = StealthFadeTable[7].m_value;
 						m_unk0x19c = StealthFadeTable[7].m_value;
@@ -198,7 +198,7 @@ int cWeaponStealth::UpdateObject(float p_time)
 			if (m_unk0x198 <= 6) {
 				p_time = (cWeaponStealth::m_FadeDownTimeInv * m_unk0x194 - StealthFadeTable[m_unk0x198].m_time) /
 					(StealthFadeTable[m_unk0x198 + 1].m_time - StealthFadeTable[m_unk0x198].m_time);
-				m_unk0x190->m_fadeValue = CalcFadeValue(m_unk0x19c, m_unk0x1a0, p_time);
+				m_ownerRacer->m_fadeValue = CalcFadeValue(m_unk0x19c, m_unk0x1a0, p_time);
 			}
 			break;
 		}
@@ -232,15 +232,15 @@ void cWeaponStealth::ProcessMessage(String24& p_event, void* p_data)
 			}
 		} while (i < 0x18);
 		{
-			if (m_unk0x188 == tStealthActive && !m_unk0x1a4) {
+			if (m_subState == tStealthActive && !m_unk0x1a4) {
 				cLegoWeapon* victim = gTheGameManager.m_pWeaponsManager->DoesRacerHaveAWeapon((cLegoRacer*) p_data);
 				if (victim && victim->StealWeapon()) {
 					m_unk0x1a4 = victim;
-					m_unk0x188 = tStealthFadeUp;
+					m_subState = tStealthFadeUp;
 					m_unk0x194 = 0;
-					m_unk0x19c = m_unk0x190->FUN_inline_GetFadeValue();
+					m_unk0x19c = m_ownerRacer->FUN_inline_GetFadeValue();
 					m_unk0x1a0 = 0;
-					m_unk0x190->m_renderInAllCameras = 1;
+					m_ownerRacer->m_renderInAllCameras = 1;
 					m_unk0x1a8->StopSound();
 					m_unk0x1ac->StartSound();
 				}

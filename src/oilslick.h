@@ -4,17 +4,14 @@
 #include "pickup.h"
 #include "quadprim.h"
 
-// What the oil slick's owner (the racer that dropped it) looks like from here. Provisional.
-// 0x4c4200 is cTerrain2::GetSupportPoint (the race terrain, gpRaceData->m_pBaseTerrain).
-
+// Stand-in view of the owner's car (cLegoCar) for its flags byte.
 class cOilOwnerPart {
 public:
 	char m_unk0x00[0x214];     // 0x00
-	unsigned char m_unk0x214;  // 0x214
+	unsigned char m_carFlags;  // 0x214 cLegoCar::m_carFlags; bit 8 is tested before a splat. UNSURE-NAME
 };
 
-// (the owner is the racer: aisupervisor.h cLegoRacer / unk447190.h cLegoNormalRacer, whose 0x1f8 is this part)/n
-// cWeaponOilslick::m_unk0x188: falling until DropASplat has laid the quad, then on the ground (timed, then
+// cWeaponOilslick::m_subState: falling until DropASplat has laid the quad, then on the ground (timed, then
 // faded out). UNSURE-NAME
 enum eOilSlickState {
 	tOilSlickDropping = 1,
@@ -22,7 +19,7 @@ enum eOilSlickState {
 };
 
 // The oil slick weapon: a quad lying on the ground that spins out karts driving over it. Name
-// from the texture "oilslick.tga". A cLegoWeapon subclass (states 4 = active). Vtable 0x53396c.
+// from the texture "oilslick.tga".
 // SIZE 0x220
 // VTABLE: LEGORACERS2 0x53396c cObject
 // VTABLE: LEGORACERS2 0x53391c cMobilePhysics
@@ -36,24 +33,24 @@ public:
 	static float m_SplatSizeSQ; // PS2 cWeaponOilslick::m_SplatSizeSQ (0x5758d8)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cWeaponOilslick(sInitLegoWeapon* p_desc); // 0x488970
+	cWeaponOilslick(sInitLegoWeapon* p_desc);
 
-	void InitialiseObject();                 // slot 4: 0x4889f0
-	void ShutDownObject();                 // slot 7: 0x485f90 (shared with cWeaponIcespikes)
-	int UpdateObject(float p_dt);          // VTable0x18: slot 6: 0x488bb0
+	void InitialiseObject();
+	void ShutDownObject();                 // shared with cWeaponIcespikes
+	int UpdateObject(float p_dt);
 	// FUNCTION: LEGORACERS2 0x4889e0
 	virtual int GetObjectSize() { return sizeof(*this); }
-	virtual void ActivateWeapon(cLegoRacer* p_a);    // 0x488b00
-	virtual void UseWeapon();           // 0x488b20
-	virtual void DeactivateWeapon();           // 0x488b70
-	void Render();                 // slot 12: 0x488d60
+	virtual void ActivateWeapon(cLegoRacer* p_a);
+	virtual void UseWeapon();
+	virtual void DeactivateWeapon();
+	void Render();
 
 	int DropASplat();
 
-	int m_unk0x194;      // 0x194: texture handle
+	int m_texture;       // 0x194 texture handle. UNSURE-NAME
 	sOilQuad m_quad;     // 0x198
-	Vector m_unk0x208;    // 0x208: centre
-	Vector m_unk0x214;    // 0x214: ground normal
+	Vector m_centre;     // 0x208 centre of the slick, just above the ground. UNSURE-NAME
+	Vector m_unk0x214;   // 0x214 ground normal under the slick (written, never read)
 };
 
 #endif // OILSLICK_H

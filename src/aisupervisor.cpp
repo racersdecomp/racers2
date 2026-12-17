@@ -1008,7 +1008,7 @@ void cRacerGhostCar::GhostLapChecker(int p_save)
 int cLegoRacer::GetCinematicInterestRating()
 {
 	cLegoWeapon* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(this);
-	if (entity != 0 && entity->m_unk0x180 == tWeaponStealth) {
+	if (entity != 0 && entity->m_kind == tWeaponStealth) {
 		return 0;
 	}
 	if (m_hitTimer > 0.0f) {
@@ -1263,7 +1263,7 @@ int cLegoRacer::IsStealthy()
 	if (entity == 0) {
 		return 0;
 	}
-	if (entity->m_unk0x180 != tWeaponStealth) {
+	if (entity->m_kind != tWeaponStealth) {
 		return 0;
 	}
 	return entity->m_state == tWeaponStateInUse;

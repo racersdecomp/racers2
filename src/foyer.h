@@ -8,8 +8,7 @@
 // Unit 0x43a0d0 - 0x43b370: the foyer (the hub the player walks around in between races): its
 // start positions (cFoyerStartPos), the hot spots registered with it (cFoyerHotSpot, in
 // foyerhotspot.h) and the foyer controller object that the pointer at 0x55447c points at. The
-// controller's name is not known; it keeps its provisional name cFoyerManager. Names of members are
-// guesses from behaviour. Callee classes below are minimal declarations of code in other units.
+// UNSURE-NAME: member names are from behaviour.
 
 class cFoyerHotSpot;
 class cEventList;
@@ -42,15 +41,12 @@ struct sFoyerVec3Zero : public Vector {
 	}
 };
 
-// PS2 cDirectionalObj (vtable symbol + multidef GetObjectSize / dtor in foyer.cpp): a position plus a rotation, base
-// of cFoyerStartPos (PS2 also of cRaceStartPos; on PC cRaceStartPos derives from cPositionalObj directly: its ctor
-// 0x40ecb0 stores two vptrs, not three). Its vtable 0x530e00 is foyer's copy; the size getter folds with
-// cRaceStartPos's (0x40ed50, both 0x74). Was our invented cPosRotObject (op155).
+// A position plus a rotation; base of cFoyerStartPos (cRaceStartPos derives from cPositionalObj directly).
 // SIZE 0x74
 // VTABLE: LEGORACERS2 0x530e00
 class cDirectionalObj : public cPositionalObj {
 public:
-	// UNSURE-SIG: cDirectionalObj ctor absent from PS2 function list (inlined); head + the subclass description's position and rotation (op169).
+	// UNSURE-SIG: ctor absent from the PS2 function list (inlined).
 	cDirectionalObj(sInitCObject* p_desc, const Vector& p_pos, const Quaternion& p_rot) : cPositionalObj(p_desc, p_pos), m_rot(p_rot) {}
 
 	// FUNCTION: LEGORACERS2 0x40ed50 FOLDED
@@ -60,7 +56,7 @@ public:
 };
 
 // A cFoyerStartPos's description: the common head, position, rotation, then the start slot in the dword the placement
-// reader calls CoF. UNSURE-NAME (no PS2 ctor or layout; op169).
+// reader calls CoF. UNSURE-NAME
 struct sInitFoyerStartPos : public sInitCObject {
 	Vector m_pos;     // 0x34
 	Quaternion m_rot; // 0x40
@@ -78,7 +74,7 @@ public:
 	void InitialiseObject();
 	void ShutDownObject();
 
-	int m_slot; // 0x74 (stored after the cDirectionalObj vptr, 0x43a279)
+	int m_slot; // 0x74
 };
 
 // VTABLE: LEGORACERS2 0x530d9c
@@ -95,14 +91,12 @@ public:
 	}
 };
 
-// PS2 sInitFoyerManager (cFoyerManager::cFoyerManager(sInitFoyerManager*)): the description is an sInitCObject head built as a temporary and copied in
-// (op66, plan S2: these ctor heads were the invented ManagerDesc helper). UNSURE-NAME (no PS2 cFoyerManager ctor in the map; named like its siblings)
+// The controller's description: an sInitCObject head built as a temporary and copied in. UNSURE-NAME
 struct sInitFoyerManager : public sInitCObject {
 	sInitFoyerManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };
 
-// PS2 names the type (cFoyerManager::DoScreenFade(eFoyerStateType)); UNSURE-NAME: the enumerators are ours, from
-// what UpdateObject does in each state.
+// The state machine's states. UNSURE-NAME: the enumerators are from what UpdateObject does in each.
 enum eFoyerStateType {
 	tFoyerStateStart = 0,
 	tFoyerStateIdle = 1,
@@ -116,7 +110,7 @@ enum eFoyerStateType {
 	tFoyerStateNone = 9
 };
 
-// UNSURE-NAME (PS2 names the type only: SetFoyerTargetHotSpot(eFoyerHotSpotType)). One index space for the hot spots
+// UNSURE-NAME: one index space for the hot spots
 // and the start positions: races (track = spot - Race + 1; the fifth is the boss), bonus games, then one jump point
 // per world. Each name is the first of its group.
 enum eFoyerHotSpotType {
@@ -138,7 +132,7 @@ enum eFoyerScript {
 	tFoyerScriptWorldCompleted = 13
 };
 
-// The foyer controller: the Game Manager's "Foyer Manager" (m_unk0x84, ctor 0x43a2f0; a state machine over eFoyerStateType).
+// The foyer controller (the Game Manager's m_pFoyerManager): a state machine over eFoyerStateType.
 // SIZE 0x15c
 // VTABLE: LEGORACERS2 0x530e54
 class cFoyerManager : public cObject {
@@ -182,15 +176,15 @@ public:
 	eFoyerStateType m_state;                 // 0x58
 	eFoyerStateType m_nextState;             // 0x5c
 	int m_hotSpot;               // 0x60 eFoyerHotSpotType under the player (UNSURE-NAME)
-	cLegoRacer* m_unk0x64;      // 0x64
+	cLegoRacer* m_racer;      // 0x64 the player walking around the foyer. UNSURE-NAME
 	cFoyerHotSpot* m_hotSpots[13]; // 0x68
 	cFoyerStartPos* m_startPos[13]; // 0x9c
 	sFoyerVec3Zero m_pos;        // 0xd0
 	int m_hasPos;                // 0xdc
-	int m_unk0xe0;               // 0xe0
-	int m_unk0xe4;               // 0xe4
-	int m_unk0xe8;               // 0xe8
-	cEventList* m_jumps[5][5];    // 0xec [level][GetStartOfFoyerScript result - 7] (0x43a480 / 0x43b000 index it from 0xd0 + 4 * (5 * level + result))
+	int m_teleportWorld;         // 0xe0 destination of the teleport state. UNSURE-NAME
+	int m_exploreMode;           // 0xe4 this visit is an "Explore" visit: no story targets or boss gate. UNSURE-NAME
+	int m_exploreRequested;      // 0xe8 the next visit should be an "Explore" one. UNSURE-NAME
+	cEventList* m_jumps[5][5];    // 0xec [world][GetStartOfFoyerScript result - tFoyerScriptJumpShort]
 	cEventList* m_scriptList;     // 0x150 the running script (UNSURE-NAME)
 	int m_script;                // 0x154 its id: eStoryScript / eFoyerScript (UNSURE-NAME)
 	float m_unk0x158;            // 0x158

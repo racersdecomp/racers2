@@ -54,11 +54,11 @@ struct sTornadoQuad : public sTornadoQuadHead {
 	sTornadoVertex m_v[4];   // 0x10
 };
 
-// UNSURE-NAME: the tornado's sub-state m_unk0x188 (the pickup base declares it int).
+// UNSURE-NAME: the tornado's sub-state m_subState (the pickup base declares it int).
 enum eTornadoPhase { tTornadoLaunch = 1, tTornadoGrow = 2, tTornadoLoop = 3, tTornadoDrop = 4, tTornadoFade = 5 };
 
 // The tornado weapon, 0x45a8 bytes. State (m_state) tWeaponStateInUse once fired; its
-// sub-state m_unk0x188: 1 = launch, 2 = grow, 3 = loop (attached to the kart), 4 = dropped, 5 = fade.
+// sub-state m_subState: 1 = launch, 2 = grow, 3 = loop (attached to the kart), 4 = dropped, 5 = fade.
 // SIZE 0x45a8
 // VTABLE: LEGORACERS2 0x533898 cObject
 // VTABLE: LEGORACERS2 0x533848 cMobilePhysics
