@@ -21,9 +21,9 @@
 // The shared sine table the original builds on first use (g_sineTable 0x578cc0, guard 0x5790c0; maths.cpp).
 
 // FUNCTION: LEGORACERS2 0x4ce3c0
-cWaterFall::cWaterFall(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
+cWaterFall::cWaterFall(sInitWaterFall* p_desc) : cObject(tGeneral, p_desc, 0)
 {
-	m_desc = *(sWaterFallDesc*) p_desc;
+	m_desc = *p_desc;
 	m_target = 0;
 	m_target2 = 0;
 	m_scrollU = 0.0f;
@@ -733,7 +733,7 @@ class cRegisterWaterFall : public cObjectFactory {
 public:
 	cRegisterWaterFall(const char* p_name) : cObjectFactory(p_name) {}
 	// FUNCTION: LEGORACERS2 0x4cfe30
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWaterFall((sObjectDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWaterFall((sInitWaterFall*) p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x67b6d8
@@ -743,9 +743,9 @@ cRegisterWaterFall g_waterFallFactory = cRegisterWaterFall("cWaterFall");
 cObjectFactory* g_unk0x54aaa0 = &g_waterFallFactory;
 
 // FUNCTION: LEGORACERS2 0x4cfe60
-cSteamPoint::cSteamPoint(sInitCObject* p_desc) : cObject(tGeneral, p_desc, 0)
+cSteamPoint::cSteamPoint(sInitSteamPoint* p_desc) : cObject(tGeneral, p_desc, 0)
 {
-	m_desc = *(sSteamPointDesc*) p_desc;
+	m_desc = *p_desc;
 	m_color.FUN_inline_SetRGBA(m_desc.m_color);
 	m_color.m_alpha = 0xff;
 
@@ -1010,7 +1010,7 @@ class cRegisterSteamPoint : public cObjectFactory {
 public:
 	cRegisterSteamPoint(const char* p_name) : cObjectFactory(p_name) {}
 	// FUNCTION: LEGORACERS2 0x4d0b10
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSteamPoint((sObjectDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSteamPoint((sInitSteamPoint*) p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x67b6b8

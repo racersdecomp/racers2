@@ -11,7 +11,7 @@
 // names are guesses from behaviour.
 
 #include "objflags.h"
-// sWaterFallDesc::m_mode: the direction the texture scrolls (cWaterFall::UpdateModel). UNSURE-NAME
+// sInitWaterFall::m_mode: the direction the texture scrolls (cWaterFall::UpdateModel). UNSURE-NAME
 enum eWaterFallScroll {
 	tWaterFallScrollU = 0,
 	tWaterFallScrollV = 1,
@@ -20,8 +20,8 @@ enum eWaterFallScroll {
 };
 
 // SIZE 0x7c
-struct sWaterFallDesc : public sInitCObject {
-	sWaterFallDesc()
+struct sInitWaterFall : public sInitCObject {
+	sInitWaterFall()
 		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName))
 	{
 	}
@@ -49,7 +49,7 @@ class cWaterFall : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cWaterFall(sObjectDesc* p_desc);
+	cWaterFall(sInitWaterFall* p_desc);
 
 	void InitialiseObject();           // slot 4 (0x4ce500): create the textures, find the model, build the path
 	int UpdateObject(float p_time);  // VTable0x18: slot 6 (0x4ce6c0): update
@@ -66,7 +66,7 @@ public:
 	void CreateWaterDrops();
 	void UpdateWaterDrops();
 
-	sWaterFallDesc m_desc;                // 0x058
+	sInitWaterFall m_desc;                // 0x058
 	cObject* m_target;                    // 0x0d4 object found by m_desc.m_source
 	cObject* m_target2;                   // 0x0d8 object found by m_desc.m_second
 	cParticle* m_spray[0x20];      // 0x0dc
@@ -91,8 +91,8 @@ public:
 
 // Description of a steam point, 0xa0 bytes (the object keeps a copy at +0x58).
 // SIZE 0xa0
-struct sSteamPointDesc : public sInitCObject {
-	sSteamPointDesc()
+struct sInitSteamPoint : public sInitCObject {
+	sInitSteamPoint()
 		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName))
 	{
 	}
@@ -120,7 +120,7 @@ class cSteamPoint : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cSteamPoint(sInitCObject* p_desc);
+	cSteamPoint(sInitSteamPoint* p_desc);
 
 	void InitialiseObject();           // slot 4 (0x4d02e0)
 	int UpdateObject(float p_time);  // VTable0x18: slot 6 (0x4d0480): update
@@ -131,7 +131,7 @@ public:
 	void AttachToObject(cAtomPhysics* p_object, Vector& p_offset); // attach to the physics part of an object
 	void UpdatePosAndOri();
 
-	sSteamPointDesc m_desc;               // 0x058
+	sInitSteamPoint m_desc;               // 0x058
 	cParticle** m_particles;       // 0x0f8
 	int m_numParticles;                   // 0x0fc
 	int m_texture;                        // 0x100
