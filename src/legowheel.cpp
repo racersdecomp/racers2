@@ -118,7 +118,7 @@ inline void cLegoWheel::ScaleContact(cMaterialPoint* own)
 inline void cLegoWheel::ApplyWheelForce(cLegoCar* car, const Vector& force, const Vector& side)
 {
 	m_force = force;
-	if ((car->m_unk0x1ac & 8) != 8) {
+	if ((car->m_controlFlags & 8) != 8) {
 		m_force += side;
 	}
 	ApplyForce(0);
@@ -133,13 +133,13 @@ int cLegoWheel::UpdatePhysics()
 	cLegoRacer* params = car->m_racer;
 	sSurface* surface = &params->m_surface; // the racer's surface record
 
-	if (car->m_unk0x1b0 > 0.0f) {
+	if (car->m_killMotionTime > 0.0f) {
 		ZeroKineticEnergy();
 	}
 	if (m_unk0x2ac > 0) {
 		m_unk0x2ac--;
 	}
-	if (!(m_wheelBit & car->m_unk0x1b4)) {
+	if (!(m_wheelBit & car->m_contactWheelBits)) {
 		MoveTheWheel(m_restCompression, 0);
 		m_touchedObject = 0;
 		m_slipSpeed = 0;
@@ -369,7 +369,7 @@ int cLegoWheel::PreparePhysics()
 		}
 		m_inContact = 0;
 		m_stateFrames = 0;
-		car->m_unk0x1b4 &= ~m_wheelBit;
+		car->m_contactWheelBits &= ~m_wheelBit;
 		return 0;
 	}
 
@@ -379,7 +379,7 @@ int cLegoWheel::PreparePhysics()
 	else {
 		m_inContact = 1;
 		m_stateFrames = 0;
-		car->m_unk0x1b4 |= m_wheelBit;
+		car->m_contactWheelBits |= m_wheelBit;
 	}
 	m_ends[0].CacheWorldRelPos();
 	m_ends[1].CacheWorldRelPos();

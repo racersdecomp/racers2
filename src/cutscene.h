@@ -6,11 +6,9 @@
 
 class cSoundVoice;
 
-// Unit 0x47ee30 - 0x480360: a game object (type category 7, 0xae0 bytes) that owns a time line of
-// up to 256 events (sorted by time), a set of up to 8 named slots with sound handles, an array of
-// 12 sub-objects and two overlay objects, and switches between four states (1 - 4). It looks like
-// a cutscene / intro sequence player; the name and all member names are guesses. A global list
-// (0x572e1c, count 0x572f80) holds the instances by name (0x47f820 finds or creates one).
+// Unit 0x47ee30 - 0x480360: cEventList, a scripted cutscene. It is parsed from a script into a time line of up
+// to 256 events, drives up to 12 actors, 8 named sounds and two spline linkers, and can pause for a yes/no
+// question or the Sparky menu. Loaded lists are kept in a global table and found by script name.
 
 class cLegoRacer;
 class cSpline;
@@ -24,8 +22,7 @@ class cSplineLinker;
 struct sCutsceneZero4 {
 	sCutsceneZero4() { FUN_inline_Clear(); }
 
-	// The clear as a member: its stores then may alias the caller's own member stores for the scheduler, which is
-	// the order the original has in 0x480060 (vc6_scheduling.md 7.5).
+	// A member rather than loose stores, so the stores may alias the caller's own member stores.
 	void FUN_inline_Clear()
 	{
 		m_i[3] = 0;
@@ -64,8 +61,6 @@ extern const float g_unk0x533338;
 
 // gTheGameManager.m_pSecondaryEffectsManager: cSecondaryEffectsManager (secondaryfxmanager.h); its m_unk0x58 is the cEffectScreenFades.
 
-// Overlay object (0xc0 bytes) held at 0xa1c / 0xa20 (cSplineLinker, defined in cutscene.cpp).
-
 // Flag helpers FUN_inline_SetFlag / FUN_inline_ClearFlag: objflags.h.
 
 // cHUDManager (gTheGameManager.m_pHUDManager): bonusgame.h.
@@ -75,7 +70,7 @@ extern const float g_unk0x533338;
 
 // The object a cutscene is attached to is the racer (aisupervisor.h cLegoRacer; PS2 cEventList::Activate(cLegoRacer*, int)).
 
-// UNSURE-NAME: cEventList::m_unk0xa3c, how the script ended (skip button; "$yesno" answer).
+// UNSURE-NAME: cEventList::m_result, how the script ended (skip button; "$yesno" answer).
 enum eEventListResult {
 	tEventListResultSkipped = 1,
 	tEventListResultYes = 2,
@@ -91,7 +86,7 @@ enum eEventListState {
 	tEventListStateSparkyMenu = 4
 };
 
-// cEventList::m_unk0xa10, the hold-to-fast-forward button (ProcessFastForward). UNSURE-NAME
+// cEventList::m_fastForwardState, the hold-to-fast-forward button (ProcessFastForward). UNSURE-NAME
 enum eFastForwardState {
 	tFastForwardOff = 0,
 	tFastForwardPressed = 1, // held, not yet long enough
@@ -106,10 +101,8 @@ public:
 	static void Destroy(sFileName& p_name); // 0x47f910 (PS2 cEventList::Destroy)
 	static cEventList* Create(sFileName& p_name); // 0x47f820 (PS2 cEventList::Create)
 	static char m_Keyword[0x40]; // PS2 cEventList::m_Keyword (0x572f28)
-	// PS2 cEventList::m_pListsLoaded (0x572e1c). The PC identifier is UNVERIFIED: the VC6 .bss walk
-	// hashes the decorated name, and ?m_pListsLoaded@cEventList@@2PAPAV1@A gives bucket 0x327, which
-	// would sort after NoName; the original's address order (0x572e1c between MF_IntoRunBlend and
-	// RS_PowerBias) needs bucket 0xcf..0xd1 (rule D10). m_pEventTable is the D10-fitting stand-in.
+	// PS2 cEventList::m_pListsLoaded (0x572e1c). This stand-in identifier is UNVERIFIED: its decorated name is
+	// chosen so the array lands at the original .bss position (the PS2 name would sort elsewhere).
 	static cEventList* m_pEventTable[64];
 	static int m_numLoaded; // PS2 cEventList::m_numLoaded (0x572f80)
 	static char* m_pBuffer; // PS2 cEventList::m_pBuffer (0x572f84)
@@ -151,7 +144,7 @@ public:
 	// The script parser (eventkeywords.cpp: unit 0x47ca60; eventlist.cpp: unit 0x47cc30).
 	int ValueForKey(int p_table); // keyword lookup in a table (unit 0x47ca60)
 
-	void FUN_00479030(); // empty on PC (eventlist.cpp; folded into the shared ret 0x479030; no PS2 call)
+	void Barf(); // unknown keyword; empty (folded into the shared ret 0x479030)
 
 	void __NewEvent(cScriptedEvent* p_event); // add an event
 	void Build();                       // Build
@@ -182,9 +175,9 @@ public:
 	void KeywordSparkyMenu();
 
 	int m_state;                      // 0x58
-	int m_unk0x5c;                    // 0x5c
-	cLegoRacer* m_unk0x60;            // 0x60
-	int m_unk0x64;                    // 0x64
+	int m_viewportState;                    // 0x5c the racer's viewport state before the cutscene, restored after. UNSURE-NAME
+	cLegoRacer* m_racer;            // 0x60 the racer the cutscene is activated on. UNSURE-NAME
+	int m_racerMode;                    // 0x64 that racer's mode on activation. UNSURE-NAME
 	int m_validTriggerObject;                    // 0x68 an object (by name), else an actor index
 	cScriptActor* m_actors;           // 0x6c array of 12
 	int m_actorCount;                 // 0x70
@@ -195,29 +188,28 @@ public:
 	int m_nextEvent;                  // 0x9bc
 	float m_endTime;                  // 0x9c0
 	float m_time;                     // 0x9c4
-	int m_unk0x9c8;                   // 0x9c8
-	int m_unk0x9cc;                   // 0x9cc
-	int m_unk0x9d0;                   // 0x9d0
+	int m_canCancel;                   // 0x9c8 the skip buttons end the script; cleared by "$nocancel". UNSURE-NAME
+	int m_fadeIn;                   // 0x9cc fade in on ending even when not skipped; cleared by "$dontfade". UNSURE-NAME
+	int m_skipArmed;                   // 0x9d0 the skip buttons have been seen released. UNSURE-NAME
 	cFoyerStartPos* m_carPosition;    // 0x9d4 UNSURE-NAME: "$carposition" marker
 	Vector m_carDirection;            // 0x9d8 UNSURE-NAME: z axis of the marker's rotation
 	cFoyerStartPos* m_figPosition;    // 0x9e4 UNSURE-NAME: "$figposition" marker
 	int m_hasCarPosition;             // 0x9e8 UNSURE-NAME
 	int m_hasFigPosition;             // 0x9ec UNSURE-NAME
-	int m_unk0x9f0;                   // 0x9f0
-	Vector m_unk0x9f4;                 // 0x9f4
-	Quaternion m_unk0xa00;                 // 0xa00
-	int m_unk0xa10;                   // 0xa10
-	float m_unk0xa14;                 // 0xa14
-	float m_unk0xa18;                 // 0xa18
+	int m_savePositions;                   // 0x9f0 "$savepositions": put the racer back afterwards. UNSURE-NAME
+	Vector m_savedPosition;                 // 0x9f4 UNSURE-NAME
+	Quaternion m_savedOrientation;                 // 0xa00 UNSURE-NAME
+	int m_fastForwardState;                   // 0xa10 eFastForwardState. UNSURE-NAME
+	float m_speed;                 // 0xa14 playback rate (1.0 normal). UNSURE-NAME
+	float m_fastForwardTime;                 // 0xa18 how long the button has been held in the current state. UNSURE-NAME
 	cSplineLinker* m_overlays[2];      // 0xa1c
-	float m_unk0xa24[2];              // 0xa24
+	float m_linkerSpeeds[2];              // 0xa24 each spline linker's unscaled speed. UNSURE-NAME
 	sCutsceneZero4 m_unk0xa2c;        // 0xa2c
-	int m_unk0xa3c;                   // 0xa3c
+	int m_result;                   // 0xa3c eEventListResult. UNSURE-NAME
 	sFileName m_name;                 // 0xa40
-	String24 m_unk0xac0;               // 0xac0
-	int m_unk0xad8;                   // 0xad8
-	int m_unk0xadc;                   // 0xadc
-	void Barf(); // PS2 (no PC body; return type assumed)
+	String24 m_scriptName;               // 0xac0 "$name", the GetEventList key. UNSURE-NAME
+	int m_storyScript;                   // 0xad8 "$story": story continuation script to play first. UNSURE-NAME
+	int m_jumpPointWorld;                   // 0xadc "$hotspot": activating runs that jump point's script instead. UNSURE-NAME
 };
 
 

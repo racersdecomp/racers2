@@ -131,7 +131,7 @@ int cScriptTrigger::UpdateObject(float p_dt)
 void cScriptTrigger::Activate()
 {
 	cStoryManager* checker = gTheGameManager.m_pStoryManager;
-	int arg = m_cutscene1->m_unk0xad8;
+	int arg = m_cutscene1->m_storyScript;
 	void* player = cTriggerManager::Instance()->m_unk0x5c;
 	if (arg != 0) {
 		if (checker->PlayStoryContinuationScript(arg) != 0) {

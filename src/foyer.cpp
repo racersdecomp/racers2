@@ -297,7 +297,7 @@ int cFoyerManager::UpdateObject(float p_time)
 			break;
 		case tFoyerScriptJumpShort:
 		case tFoyerScriptJumpFull: {
-			int result = scene->m_unk0xa3c;
+			int result = scene->m_result;
 			if (result == tEventListResultYes) {
 				GoToWorld(m_hotSpot - tFoyerHotSpotJumpPoint);
 			}

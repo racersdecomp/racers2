@@ -21,8 +21,7 @@
 // Unit 0x47cc30 - 0x47e130. Static initialisers: 0x47cc30/0x47cc40 (2 pi, from maths.h),
 // 0x47cc50/0x47cc60 (NoName), 0x47cc70/0x47cc80, 0x47cca0/0x47ccb0.
 
-// cEventList's statics (0x572f28 token, 0x572f84 - 0x572f90 buffer / cursor / end / time) are defined in
-// cutscene.cpp: PS2 Scripted Event List.cpp, and the PC .bss block of that unit (gtu1).
+// cEventList's statics are defined in cutscene.cpp (PS2 Scripted Event List.cpp).
 
 // FUNCTION: LEGORACERS2 0x47ccd0
 void cEventList::__NewEvent(cScriptedEvent* p_event)
@@ -64,7 +63,7 @@ void cEventList::Build()
 			KeywordSubtitle();
 			break;
 		default:
-			FUN_00479030();
+			Barf();
 			break;
 		case tEventKeywordYesNo:
 			KeywordYesNo();
@@ -209,7 +208,7 @@ void cEventList::KeywordActor()
 			break;
 		}
 		default:
-			FUN_00479030();
+			Barf();
 			break;
 		case tEventKeywordExpression: {
 			sInitExpressionEvent desc;
@@ -306,7 +305,7 @@ void cEventList::KeywordCinematic()
 			GetVector(&desc.m_offset.m_x);
 			break;
 		default:
-			FUN_00479030();
+			Barf();
 			break;
 		}
 	}
@@ -326,7 +325,7 @@ void cEventList::KeywordGlobal()
 		switch (ValueForKey(tEventTableKeyword)) {
 		case tEventKeywordName:
 			cAsciiParser::GetNextString(cEventList::m_pCurrent, cEventList::m_pEnd, cEventList::m_Keyword, 1, 1, 1);
-			m_unk0xac0 = String24(cEventList::m_Keyword);
+			m_scriptName = String24(cEventList::m_Keyword);
 			break;
 		case tEventKeywordLength:
 			m_endTime = GetFloat();
@@ -370,13 +369,13 @@ void cEventList::KeywordGlobal()
 			KeywordSetSound();
 			break;
 		case tEventKeywordSavePositions:
-			m_unk0x9f0 = 1;
+			m_savePositions = 1;
 			break;
 		case tEventKeywordStory:
-			m_unk0xad8 = GetValue(tEventTableStory);
+			m_storyScript = GetValue(tEventTableStory);
 			break;
 		case tEventKeywordNoCancel:
-			m_unk0x9c8 = 0;
+			m_canCancel = 0;
 			break;
 		case tEventKeywordTrigger:
 			m_validTriggerObject = (int) GetObject(0);
@@ -385,13 +384,13 @@ void cEventList::KeywordGlobal()
 			}
 			break;
 		case tEventKeywordHotspot:
-			m_unk0xadc = GetInt();
+			m_jumpPointWorld = GetInt();
 			break;
 		case tEventKeywordDontFade:
-			m_unk0x9cc = 0;
+			m_fadeIn = 0;
 			break;
 		default:
-			FUN_00479030();
+			Barf();
 			break;
 		}
 	}
@@ -420,7 +419,7 @@ void cEventList::KeywordSetSound()
 			break;
 		}
 		default:
-			FUN_00479030();
+			Barf();
 			break;
 		}
 	}
@@ -553,7 +552,7 @@ void cEventList::KeywordMobile()
 
 		switch (ValueForKey(tEventTableKeyword)) {
 		default:
-			FUN_00479030();
+			Barf();
 			continue;
 		case tEventKeywordFade: {
 			sInitMobileFadeEvent desc;
@@ -621,8 +620,8 @@ void cEventList::KeywordSparkyMenu()
 	__NewEvent(new cSparkyMenuEvent(desc));
 }
 
-// Empty on PC (no PS2 call at these points: a debug hook compiled out); shared with the other empty functions.
+// Called for a keyword the parser does not expect; empty, and shared with the other empty functions.
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cEventList::FUN_00479030()
+void cEventList::Barf()
 {
 }

@@ -444,7 +444,7 @@ void cLegoCar::InitialiseObject()
 	m_maxHealth = 15.0f;
 	m_health = 15.0f;
 	m_camDistance = cLegoCar::m_CloseCamDist;
-	int count = m_brickManager->m_unk0x60;
+	int count = m_brickManager->m_numBricks;
 	if (count == 0) {
 		count = 1;
 	}
@@ -603,13 +603,13 @@ int cLegoCar::UpdateObject(float p_time)
 	else {
 		ProcessSounds();
 	}
-	if (m_unk0x1b0 > 0.0f) {
-		m_unk0x1b0 = m_unk0x1b0 - p_time;
+	if (m_killMotionTime > 0.0f) {
+		m_killMotionTime = m_killMotionTime - p_time;
 	}
 	else {
-		m_unk0x1b0 = 0.0f;
+		m_killMotionTime = 0.0f;
 	}
-	if (m_unk0x1b0 > 0.0f) {
+	if (m_killMotionTime > 0.0f) {
 		if (m_steerAngle != 0.0f) {
 			changed = 1;
 		}
@@ -629,22 +629,22 @@ int cLegoCar::UpdateObject(float p_time)
 		s = (28.0f - speed) * 0.035714287f;
 	}
 	float oldSteer = m_steerAngle;
-	m_steerAngle = (s * 0.3f + 0.5f) * m_unk0x198 * (float) input.m_d[0] * 0.007874016f;
+	m_steerAngle = (s * 0.3f + 0.5f) * m_maxSteerAngle * (float) input.m_d[0] * 0.007874016f;
 	if ((m_racer->m_racerFlags & 1) == 1) {
 		m_steerAngle = 0.0f;
 	}
 	float oldSpeed = m_engineTorque;
-	if ((m_unk0x1ac & 2) == 2) {
+	if ((m_controlFlags & 2) == 2) {
 		m_engineTorque = 0.0f;
 	}
 	else {
 		float limit = (s * 10000.0f) + 10000.0f;
-		m_unk0x1a0 = limit;
+		m_maxEngineTorque = limit;
 		// (forward + 1) * limit is rounded into f13 before the product with f12.
 		f13 = (m_turboBoost + 1.0f) * limit;
 		// match-only: FLOAT-PAREN-BARRIER grouping (likely a macro in the original).
 		float f3 = (float) ((input.m_buttons[1] >> 2) & 1) * 0.1f + ((float) (input.m_buttons[1] & 1) * -0.1f);
-		float w = m_unk0x1a4;
+		float w = m_engineTorqueRate;
 		float f1 = m_racer->m_rageBoost;
 		float f12 = m_torqueBonus + 1.0f;
 		if (f1 != 0.0f) {
@@ -684,11 +684,11 @@ int cLegoCar::UpdateObject(float p_time)
 		f2 = speed * 0.035714287f;
 	}
 	m_engineTorque = (2.0f - f2 * m_surface->m_unk0x04) * m_engineTorque * 0.5f;
-	if ((m_unk0x1ac & 4) == 4) {
-		m_brakeTorqueMagnitude = m_unk0x1a8;
+	if ((m_controlFlags & 4) == 4) {
+		m_brakeTorqueMagnitude = m_maxBrakeTorque;
 	}
 	else {
-		m_brakeTorqueMagnitude = (float) ((input.m_buttons[1] >> 1) & 1) * m_unk0x1a8;
+		m_brakeTorqueMagnitude = (float) ((input.m_buttons[1] >> 1) & 1) * m_maxBrakeTorque;
 	}
 	if (m_brakeTorqueMagnitude != 0.0f) {
 		m_engineTorque = 0.0f;
@@ -810,11 +810,11 @@ int cLegoCar::PreparePhysics()
 // FUNCTION: LEGORACERS2 0x4431a0
 int cLegoCar::UpdatePhysics()
 {
-	unsigned int& flags = m_unk0x1ac; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	unsigned int& flags = m_controlFlags; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	float throttle = m_engineTorque;
 	flags &= ~8;
 	Vector* vel = &m_vel;
-	if (throttle == 0.0f && (m_unk0x1b4 & 0xf0) == 0xf0 && vel->GetLengthSquared() < 0.15f) {
+	if (throttle == 0.0f && (m_contactWheelBits & 0xf0) == 0xf0 && vel->GetLengthSquared() < 0.15f) {
 		*vel = Vector(0, 0, 0);
 		m_p = Vector(0, 0, 0);
 		m_f = Vector(0, 0, 0);
@@ -880,7 +880,7 @@ cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vect
 	sBrickCreationWrapper* entry = &gpRaceData->m_racerData[p_params->m_racerID].m_bricks;
 	CarInit.m_name = String24(p_name);
 	LegoCarInit.m_name = String24(p_name);
-	CarInit.m_unk0xf0.m_unk0xf0 = 10000.0f;
+	CarInit.m_driveValues.m_maxEngineTorque = 10000.0f;
 	LegoCarInit.m_bricks = entry;
 	LegoCarInit.m_racer = p_params;
 	return g_objectFactoryList.ObjectFactory(String24("cLegoCar"), sizeof(sInitLegoCar), &LegoCarInit, 1);
@@ -1294,7 +1294,7 @@ void cLegoCar::FixCar(float p_amount)
 			p_amount = cur - m_bareChassisHealth;
 			float delay = 3.0f;
 			float target = end - m_bareChassisHealth;
-			float limit = (float) m_brickManager->m_unk0x70 * m_healthPerBrick;
+			float limit = (float) m_brickManager->m_numBricksOnCar * m_healthPerBrick;
 			while (p_amount != target) {
 				float chunk = target - p_amount;
 				if (m_healthPerBrick < chunk) {
@@ -1337,7 +1337,7 @@ void cLegoCar::DamageCar(float p_amount)
 			}
 			p_amount = m_health - m_bareChassisHealth;
 			float target = end - m_bareChassisHealth;
-			float limit = (float) (m_brickManager->m_unk0x70 - 1) * m_healthPerBrick;
+			float limit = (float) (m_brickManager->m_numBricksOnCar - 1) * m_healthPerBrick;
 			while (p_amount != target) {
 				float chunk = p_amount - target;
 				if (m_healthPerBrick < chunk) {
@@ -1385,7 +1385,7 @@ void cLegoCar::ZeroKineticEnergy()
 // FUNCTION: LEGORACERS2 0x4449e0
 void cLegoCar::RequestKillMotion(float p_value)
 {
-	m_unk0x1b0 = p_value;
+	m_killMotionTime = p_value;
 	ZeroKineticEnergy();
 }
 
@@ -1662,7 +1662,7 @@ void cCarShellManager::InitialiseObject(cLegoCar* p_car)
 	m_chassisCollObject = cCollisionSystem::Add(m_carShell, 0);
 	cCollisionSystem::DisableCollisions((cCollisionObject*) m_chassisCollObject);
 	cCarBrickManager* sub = p_car->m_brickManager;
-	SetBricks(sub->m_unk0x64, sub->m_unk0x60);
+	SetBricks(sub->m_bricks, sub->m_numBricks);
 	cCollisionSystem::GenerateBoundingBox(m_boundsShell, m_items, m_count, &m_minBounds, &m_maxBounds);
 	SetShellSize();
 	pCollisionSystem->ChangeShell(m_carCollObject, m_boundsShell);

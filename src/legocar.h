@@ -205,7 +205,7 @@ inline cObject* cRegisterLegoCar::MakeGameObj(int p_unused, void* p_desc)
 {
 	sInitLegoCar* desc = (sInitLegoCar*) p_desc;
 	desc->m_body.m_unitInvIBody = MatDiag(0.44036695f, 0.35294116f, 1.0666666f);
-	desc->m_unk0xf0.m_unk0xf8 = 0.5f;
+	desc->m_driveValues.m_maxSteerAngle = 0.5f;
 	return new cLegoCar(desc);
 }
 
