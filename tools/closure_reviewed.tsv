@@ -20,9 +20,9 @@ minifig.cpp	raw	m_unk0x(124|60|174) [+-]	value arithmetic on a member, not an of
 minifig.cpp	enum	m_unk0x90 == -2	face-ID sentinel (-1 alien, -2 Rama body), not a state (card item 3)	son128
 minifig.cpp	desc	done	sMiniFigDesc : sInitCObject; body descs sInitSkeleton (op142); MyInitHeadGM is sInitGeneralMobile, cGeneralMobileFadable(8, &MyInitHeadGM) cast-free (op143 D1 twin collapse)	op143
 legocar.cpp	raw	m_unk0x[0-9a-f]+ [+-] ([0-9]+\.[0-9]+f|1\))	float / count arithmetic on a member (x + 1.0f, x - 0.1f, count - 1), not a byte offset (card item 2)	op137
-legocar.cpp	enum	154-166	switch on the wheel index i (0..3), not a state (card item 3)	op137
-legocar.cpp	enum	361-416	switch on the wheel index i (0..3) for wheel positions / directions, not a state (card item 3)	op137
-legocar.cpp	enum	194-222	wheel model type (sCarBuilderEntry m_type 1..13) -> engine sound; type names unknown (no PS2 enum, no data names) (card item 3)	op137
+legocar.cpp	enum	140-152	switch on the wheel index i (0..3), not a state (card item 3)	op137
+legocar.cpp	enum	347-402	switch on the wheel index i (0..3) for wheel positions / directions, not a state (card item 3)	op137
+legocar.cpp	enum	180-208	wheel model type (sCarBuilderEntry m_type 1..13) -> engine sound; type names unknown (no PS2 enum, no data names) (card item 3)	op137
 legocar.cpp	enum	m_unk0x1d0->m_type != 0xd	wheel model type 13 (no skid sound); same unnamed wheel type ids (card item 3)	op137
 legocar.cpp	desc	done	sInitLegoCar : sInitCar (D5; sCarDesc renamed to PS2 sInitCar by op156)	op137
 splineskeleton.cpp	enum	^\s*case [23]:	ConvertInitDataToNewFormat switch on the init-data command (2/3 = old description layouts), not a state	son129
@@ -284,3 +284,31 @@ name.cpp	inherent	\*\(sFileName\*\) p_storage	AsFileName (name.h): the one view 
 camera.cpp	desc	done	cCamera(sInitCamera*) as PS2 (HIGH); sInitCamera : sInitCObject with the PS2 ctor signature (was sCameraDesc)	op167
 light.cpp	desc	done	sInitLight : sInitCObject -> sInitDirectionalLight / sInitPointLight -> sInitSpotLight -> sInitModelAndSpotLight (UNSURE-NAME, PS2 inlines these ctors; sInitAmbientLight pattern); ctors take them, the sLightDesc head twin is gone	op167
 gamemgr.cpp	debt	\(sUniqueBricksInit\*\) bricks\.m_listName	DEBT: the sUniqueBricksInit twin of sInitLegoUniqueBlocks's tail (cast at the cLegoUniqueBlocks construction); owner: Opus structure slot. op167 measured the base-class form cLegoUniqueBlocks(sInitLegoUniqueBlocks*): 0x408bf0 100 -> 97.76 (sUniqueBrick ctor stops inlining), held back. The char[0x80] names themselves are decided (op166 AsFileName)	op167
+geyser.cpp	desc	done	cRegisterGeyser::sInitGeyser : sInitCObject (factory-only effect desc; no PS2 ctor takes one; type name UNSURE-NAME)	son214
+goldenbrick.cpp	desc	open	PS2 cGoldenBrick(sInitGoldenBrick*) MEDIUM; ours takes sInitGeneralStatic*; needs a new struct sInitGoldenBrick	son214
+impactsounds.cpp	desc	done	cCollisionSFXManager(sInitCObject*) = PS2 ctor HIGH; sounds built as sInitSoundEffect	son214
+laptimes.cpp	desc	open	sLapTimerDesc holds the head as member m_header (casts of m_desc); no PS2 type or ctor for cLapTimer; a base change is needed	son214
+laser.cpp	desc	done	sLaserDesc renamed sInitLaser : sInitCObject, cLaserEffect(sInitLaser*) = PS2 ctor HIGH	son214
+layermanager.cpp	desc	open	sInitLayerManager (PS2 ctor HIGH) derives sObjectDesc and pads over the placement; base unproven (likely sInitCObject), needs a base change	son214
+legobrick.cpp	desc	done	sInitCarBrickManager twin (legocar.cpp/legobrick.cpp) merged into legobrick.h, PS2 ctor HIGH; sInitLegoCarBrick : sInitGeneralMobile	son214
+legostomper.cpp	desc	done	cLegoStomperMech(sInitSkeleton&), cSkeleton(sInitSkeleton&) PS2 HIGH; the sStomperSound twin is the separate debt row	son214
+constraint.cpp	desc	n/a	no desc-taking ctor or factory; the only sInit use is a local sInitMaterialPoint record passed to InitialiseWR (PS2 parameter type)	son216
+constraintend.cpp	desc	done	InitialiseWR/Initialise take sInitMaterialPoint* as PS2 (MEDIUM 0x4cdd70/0x4cde00)	son216
+effectsmanager.cpp	desc	done	cEffectsManager(sInitEffectsManager*) : sInitCObject, PS2 HIGH 0x470c80	son216
+effectspawner.cpp	desc	done	boulder description is a sInitGeneralMobile; cBoulderObject forwards it as sInitGeneralMobile* to cGeneralMobile (PS2 name)	son216
+flare.cpp	desc	open	cFlare/cFlareCircle take sObjectDesc* and read sFlareParams/sFlareCircleParams overlaid on m_placement.m_rot (flare.h); no PS2 ctor symbol; a class desc would be a new struct	son216
+flarelist.cpp	desc	done	converted sFlareDesc -> sInitFlare, PS2 StartFlare(sInitFlare&) HIGH 0x477170	son216
+forcespring.cpp	desc	n/a	both factories return 0 (0x4038f0); no desc is read	son216
+foyerhotspot.cpp	desc	n/a	cFoyerHotSpot reads only the placement of sObjectDesc (rotation dword already ledgered inherent); no PS2 ctor symbol or class desc type	son216
+fxclients.cpp	desc	done	cBoulderObject(cTypeId, sInitGeneralMobile*) as cGeneralMobile (PS2 name)	son216
+legoterrain.cpp	desc	done	cLegoTerrain(sInitTerrain2*) forwards to cTerrain; type per PS2 cTerrain2 ctor HIGH 0x4c81e0	son216
+bonusvortex.cpp	desc	done	cBonusVortex(sInitBonusVortex*) : sInitGeneralStatic as PS2 (MEDIUM 0x4395b0)	son215
+boulderspitter.cpp	desc	open	ctor takes sObjectDesc* and copies it as the stand-in sObjectDescMember; no PS2 ctor symbol, needs a real desc struct	son215
+camera.cpp	desc	done	sCameraDesc renamed to sInitCamera : sInitCObject; cCamera(sInitCamera*) PS2 HIGH 0x4b9e40	son215
+carai.cpp	desc	n/a	cCarAIObject passes sObjectDesc to cLegoAIObject and reads no class fields; no PS2 ctor symbol	son215
+carbrickdisplay.cpp	desc	done	builds a local sInitGeneralStatic for cGeneralStatic as PS2 (HIGH); no desc ctor of its own	son215
+carbuilderbrick.cpp	desc	done	cLegoBrickObject(sInitLegoBrickObject&) : sInitGeneralStatic as PS2 (MEDIUM 0x403890)	son215
+carbuilderwheel.cpp	desc	done	builds sInitGeneralStatic then sInitLegoBrickObject; matches the hierarchy	son215
+checkpoint.cpp	desc	done	cCheckPoint(sInitCheckPoint&) and cCheckPointSupervisor(sInitCheckPointSupervisor&) as PS2 HIGH 0x4bb9f0 0x4bbf60	son215
+cinematiccamera.cpp	desc	done	cCinematicCamera(sInitCinematicCamera*) PS2 HIGH 0x45b2b0; cCinematicTarget reads only the placement (no PS2 ctor symbol)	son215
+clouds.cpp	desc	done	sCloudsDesc renamed to sInitClouds : sInitCObject; cClouds(sInitClouds*) PS2 HIGH 0x46a940	son215

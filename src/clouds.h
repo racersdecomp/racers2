@@ -68,8 +68,8 @@ struct sCloud {
 // The description of a cClouds object. It is longer than sObjectDesc: the object keeps a copy of
 // the whole 0x180 bytes. The head is built like sObjectDesc (flags, name, parent name).
 // SIZE 0x180
-struct sCloudsDesc : public sInitCObject {
-	sCloudsDesc()
+struct sInitClouds : public sInitCObject {
+	sInitClouds()
 		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName))
 	{
 	}
@@ -94,14 +94,14 @@ class cClouds : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cClouds(sObjectDesc* p_desc);
+	cClouds(sInitClouds* p_desc);
 	~cClouds();
 	void InitialiseObject();
 	int UpdateObject(float p_time); // VTable0x18
 	void ShutDownObject();
 	void Render();
 
-	sCloudsDesc m_desc; // 0x58
+	sInitClouds m_desc; // 0x58
 	sCloud* m_clouds;   // 0x1d8
 	int m_total;        // 0x1dc
 	int m_tex0;         // 0x1e0
@@ -114,7 +114,7 @@ public:
 	cRegisterClouds(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x46b2c0
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cClouds((sObjectDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cClouds((sInitClouds*) p_desc); }
 };
 
 extern cObjectFactory* g_unk0x546fb8;

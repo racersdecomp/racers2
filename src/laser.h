@@ -80,7 +80,7 @@ typedef cWave cLaserCurveObj;
 
 // Description of a cLaserEffect (PS2 sInitLaser): the common head, then the laser's own fields - it is not a
 // placement, so it derives from sInitCObject and not from sObjectDesc. Field names are UNSURE-NAME.
-struct sLaserDesc : public sInitCObject {
+struct sInitLaser : public sInitCObject {
 	Vector m_start;          // 0x34
 	Vector m_end;            // 0x40
 	int m_curveType;         // 0x4c sWaveDesc::m_type; the same dword is copied to cLaserEffect::m_unk0x8c
@@ -100,7 +100,7 @@ struct sLaserDesc : public sInitCObject {
 // VTABLE: LEGORACERS2 0x532fa8
 class cLaserEffect : public cObject {
 public:
-	cLaserEffect(sLaserDesc* p_desc);
+	cLaserEffect(sInitLaser* p_desc);
 	~cLaserEffect();
 
 	void InitialiseObject();

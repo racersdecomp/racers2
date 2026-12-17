@@ -23,7 +23,7 @@ class cRegisterCinematicCamera : public cObjectFactory {
 public:
 	cRegisterCinematicCamera() : cObjectFactory("cCinematicCamera") {}
 	// FUNCTION: LEGORACERS2 0x45b220
-	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cCinematicCamera((sObjectDesc*) p_desc); }
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cCinematicCamera((sInitCinematicCamera*) p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x56f868
@@ -62,7 +62,7 @@ struct sInitCinematicCamera : public sInitCObject {
 		m_unk0x50 = 1;
 	}
 
-	sObjectDesc* Get() { return (sObjectDesc*) this; }
+	sInitCinematicCamera* Get() { return this; }
 
 	Vector m_pos;     // 0x34
 	Quaternion m_rot; // 0x40
@@ -70,14 +70,14 @@ struct sInitCinematicCamera : public sInitCObject {
 };
 
 // FUNCTION: LEGORACERS2 0x45b2b0
-cCinematicCamera::cCinematicCamera(sObjectDesc* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_spline(0), m_trackSpline(0), m_unk0xa0(((sInitCinematicCamera*) p_desc)->m_unk0x50)
+cCinematicCamera::cCinematicCamera(sInitCinematicCamera* p_desc)
+	: cObject(tGeneral, p_desc, 0), m_spline(0), m_trackSpline(0), m_unk0xa0(p_desc->m_unk0x50)
 {
 	Matrix matrix;
-	const Quaternion& rot = p_desc->m_placement.m_rot; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	const Quaternion& rot = p_desc->m_rot; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	matrix = rot;
 	m_unk0x64.Set(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
-	const Vector& pos = p_desc->m_placement.m_pos; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	const Vector& pos = p_desc->m_pos; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	m_unk0x58 = pos;
 	m_unk0x70 = pos;
 	m_unk0x70 += m_unk0x64;
