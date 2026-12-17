@@ -310,7 +310,7 @@ void cAnimMaster::ApplyFrameToSkeleton(int p_flag, cAnimPlayer* p_track)
 	}
 
 	m_owner->m_pos = pos;
-	m_owner->m_unk0x1f8 = velocity;
+	m_owner->m_velocity = velocity;
 
 	if (p_flag) {
 		for (int i = m_numBones; i > 0; i--) {
