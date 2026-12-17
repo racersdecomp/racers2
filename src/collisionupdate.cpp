@@ -117,20 +117,20 @@ void cObjectList::StoreOldPQ()
 // FUNCTION: LEGORACERS2 0x4e6a30
 void cObject::UpdateCollObjectPosition()
 {
-	cUnk0x54CollisionView* unk = (cUnk0x54CollisionView*) m_pPhysicsObject;
+	cAtomPhysics* body = m_pPhysicsObject;
 	int handle;
 
-	if (unk->m_unk0x0c.m_bit0) {
+	if (body->m_unk0x0cBits.m_bit0) {
 		handle = -2;
 	}
-	else if (unk->IsMobile(0) && FUN_inline_ObjectFrozen(&unk->m_owner->GetControl())) {
+	else if (body->IsMobile(0) && FUN_inline_ObjectFrozen(&body->m_owner->GetControl())) {
 		handle = -1;
 	}
 	else {
-		handle = unk->GetPhysicsGroup();
+		handle = body->GetPhysicsGroup();
 	}
 
-	unk->m_body->Update(*unk->GetPos(), *unk->GetMatrix(), handle);
+	body->m_pCollObject->Update(*body->GetPos(), *body->GetMatrix(), handle);
 }
 
 // FUNCTION: LEGORACERS2 0x4e6aa0
@@ -240,9 +240,9 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 					SetBodyRecord(&bodyA, &a->m_p, &a->m_l, a->m_invMass, &a->m_invI, a->m_coR);
 					if (b->IsMobile(0)) {
 						if (b->IsMobile(1)) {
-							FUN_004fc580((cUnk0x4fc580Body*) a, (cUnk0x4fc580Body*) b, (sUnk0x4fc580Contact*) c);
+							cCollisionPhysics::MoveEmbeddedMobiles(a, b, *c);
 							SetBodyRecord(&bodyB, &b->m_p, &b->m_l, b->m_invMass, &b->m_invI, b->m_coR);
-							FUN_004fc1f0(&bodyA, &bodyB, (sUnk0x4fc050Contact*) c);
+							cCollisionPhysics::ObjectCollisionImpulse(bodyA, bodyB, *c);
 							a->CollisionCallBack(c, bodyA);
 							b->CollisionCallBack(c, bodyB);
 							b->m_p += bodyB.m_unk0x14;
@@ -252,18 +252,18 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 							b->UpdateVelAndw();
 						}
 						else {
-							FUN_004fc680((cUnk0x4fc580Body*) a, (sUnk0x4fc580Contact*) c);
+							cCollisionPhysics::MoveEmbeddedObject(a, *c);
 							SetBodyRecord(&bodyC, &b->m_p, &b->m_l, b->m_invMass, &b->m_invI, b->m_coR);
-							FUN_004fc1f0(&bodyA, &bodyC, (sUnk0x4fc050Contact*) c);
+							cCollisionPhysics::ObjectCollisionImpulse(bodyA, bodyC, *c);
 							a->CollisionCallBack(c, bodyA);
 							b->CollisionCallBack(c, bodyC);
 						}
 					}
 					else {
-						FUN_004fc680((cUnk0x4fc580Body*) a, (sUnk0x4fc580Contact*) c);
+						cCollisionPhysics::MoveEmbeddedObject(a, *c);
 						float coR = b->m_coR;
 						bodyA.m_unk0x10 *= coR;
-						FUN_004fc050(&bodyA, (sUnk0x4fc050Contact*) c);
+						cCollisionPhysics::TrackCollisionImpulse(bodyA, *c);
 						a->CollisionCallBack(c, bodyA);
 					}
 

@@ -147,6 +147,10 @@ public:
 	Vector& FUN_inline_GetForce() { return m_f; } // the force accumulator (no PS2 name; was mislabelled GetVel)
 	// cMobilePhysics::GetVel (PS2 inline, out-of-line copy kept only in Minifigs.cpp: `return this + 0xc0`) [car3: 0x444a00]
 	Vector& GetVel() { return m_vel; }
+	// Mass (PS2 member Mass 0x120). UNSURE-NAME: no PS2 symbol (inline). Read through it by
+	// cCollisionPhysics::MoveEmbeddedMobiles: the original loads both masses on the x87 stack (fld / fstp) for the
+	// by-value float arguments, the form of an inline float return; derived classes read m_mass directly. [0x4fc580]
+	float GetMass() const { return m_mass; }
 	Vector* FUN_inline_GetPos() { return !m_pParentPhys ? &m_pos : GetAttachedPos(); }
 	Quaternion* FUN_inline_GetRot() { return !m_pParentPhys ? &m_rot : GetAttachedQ(); }
 
