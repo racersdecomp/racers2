@@ -7,36 +7,23 @@
 struct cOverlay;
 struct sVec2;
 
-// Declarations of not-yet-decompiled classes that the bonus-game units (cSandyBonusGame ...) call
-// into. Names and signatures are guesses from the call sites. Placeholder bodies are in
-// stubs_g14.cpp.
+// Types the bonus-game units (cSandyBonusGame ...) use from elsewhere, under the names those units call them.
 
 // Sound / animation loop object of a person (the pointer at +0x1e4).
 typedef cAnimMaster cBonusLoops; // animmaster.h
 
-// A character that is picked up and dropped off (name "pickup%i"), the kart's driver (cLegoNormalRacer
-// 0x1f8) and the drop-off markers ("target%i", only their position / rotation is read): walking
-// skeleton objects, cWalkerSkeleton (skelmobile.h; the concrete subclass is not known). bonusgame.h /
-// bonuspeople.h declare the pointers through this name.
+// A walking skeleton character: the passenger that is picked up and dropped off, the kart's driver and the
+// drop-off markers (of which only position and rotation are read).
 typedef cWalkerSkeleton cBonusPerson;
 
-// Sound or speech playing object returned by cEventList::GetEventList (0x47f990).
+// Sound or speech playing object returned by cEventList::GetEventList.
 class cEventList;
 typedef cEventList cBonusSound; // (scripttrigger.h; g13's cutscene.h)
 
+// View of the particle that cTriggerManager::m_node points to (the marker over the nearest passenger).
 struct sBonusListener {
 	char m_unk0x00[0x10]; // 0x00
-	Vector m_unk0x10;      // 0x10
+	Vector m_position;     // 0x10 cParticle position. UNSURE-NAME
 };
-
-// cTriggerManager::Instance (0x47e360, unk5331f0.h) returns the marker singleton; its m_node (0x7c) is read as an sBonusListener.
-
-// cEventList::GetEventList (0x47f990, cutscene.h) returns a cBonusSound.
-
-// Per-player slot of the structure at 0x53e3c0, 0x344 bytes.
-
-
-// gpRaceData: sRaceData (terrain.h; m_count, m_players, m_unk0x360).
-
 
 #endif // BONUSSUPPORT_H

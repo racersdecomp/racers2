@@ -7,7 +7,7 @@
 // Compilation unit 0x50b480 - 0x50d840: the triangles of a collision hull (scTriangle, built in
 // hullmesh.cpp) against a sphere, a ray or a box, and the bookkeeping of the contact features the
 // search keeps (scColl). It opens with the maths.h initialiser (0x50b480 jmp -> 0x50b490, copy at
-// 0x6ff01c ...). A found feature is a contact record whose bits 2.. of m_unk0x4a hold the triangle's
+// 0x6ff01c ...). A found feature is a contact record whose bits 2.. of m_featureFlags hold the triangle's
 // index in the mesh (pTrianglesArray is the mesh's triangle array).
 
 // A found feature is marked by its two bit fields (m_tri, m_index), written out at each site (no helper: it
@@ -383,8 +383,8 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, cColli
 						p_out.m_normal = m_normal;
 						p_out.m_pointA = hitPos;
 						// the ray hit sets the flags word directly (its update is not held behind the stores above)
-						p_out.m_unk0x4a |= 2;
-						p_out.m_unk0x4a = (unsigned short) ((this - pTrianglesArray) * 4) | (p_out.m_unk0x4a & 3);
+						p_out.m_featureFlags |= 2;
+						p_out.m_featureFlags = (unsigned short) ((this - pTrianglesArray) * 4) | (p_out.m_featureFlags & 3);
 						p_out.m_depthDir = m_normal;
 						// match-only DEAD-DEBUG-PAD: compiled-out debug drawing of the hit triangle (PS2 scTriangle::Draw).
 						// Nothing executes; its size raises the inline budget so the cross products below inline as in the original.

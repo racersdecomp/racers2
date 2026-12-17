@@ -374,7 +374,7 @@ void cLegoWorld::LoadLayerMask(const String24& p_name, int p_a)
 {
 	m_frames[NumLayerMasksLoaded].m_name = p_name;
 	m_frames[NumLayerMasksLoaded].m_first = m_numObjects;
-	m_frames[NumLayerMasksLoaded].m_unk0x20 = p_a;
+	m_frames[NumLayerMasksLoaded].m_universal = p_a;
 
 	cLayerMask mask;
 	for (int j = 0; j < 8; j++) {
@@ -473,7 +473,7 @@ void cLegoWorld::InitialiseGameObjects(float p_from, float p_to)
 
 		pLayerManager->GetLayerMask(frame->m_name, mask);
 
-		if (mask.IsLayerOn(0xfd) != frame->m_unk0x20) {
+		if (mask.IsLayerOn(0xfd) != frame->m_universal) {
 			mask.FlipLayer(0xfd);
 		}
 
@@ -506,7 +506,7 @@ void cLegoWorld::ShutdownGameObjects()
 
 		pLayerManager->GetLayerMask(frame->m_name, mask);
 
-		if (mask.IsLayerOn(0xfd) != frame->m_unk0x20) {
+		if (mask.IsLayerOn(0xfd) != frame->m_universal) {
 			mask.FlipLayer(0xfd);
 		}
 

@@ -12,17 +12,11 @@
 class cTextString;
 struct sTextStringProps;
 
-// Unit 0x406dd0 - 0x40a870: the "Game Manager" object (gTheGameManager, a cObject built at 0x406fa0)
-// and the helpers that set up and tear down a race. This header holds only the parts of the
-// manager and of the structures it contains that this unit touches; the unit at 0x40a870 -
-// 0x40b3e0 (branch w/g2, src/gamemanager.h) defines the same class from the other side, so the
-// two class definitions have to be merged (this one is a superset of the layout; names agree).
+// The "Game Manager" object (gTheGameManager) and the helpers that set up and tear down a race. Only the
+// structures those helpers touch are declared here; the manager class itself is in gamemanager.h.
 
-// cPauseModeDetector (vtable 0x52f63c, ctor 0x407f00 in this unit): pausescreen.h, the base of cPauseDetector.
-
-// The address of one entry of cCredits::m_items: the helpers of the race manager unit take it as
-// their this (the previous entry is at this[-1]).
-// PS2 sCreditsString (Race Control.cpp); Create / GetBottom are our names (UNSURE-NAME).
+// One entry of cCredits::m_items. Its methods take the entry's address as this, so the previous entry is
+// at this[-1]. PS2 sCreditsString; Create / GetBottom / FitToScreenWidth are our names (UNSURE-NAME).
 struct sCreditsString {
 	inline void Create(int p_id, const sTextStringProps* p_desc, float p_delta, int p_flag); // create a text under the previous one
 	inline float GetBottom();                                                                    // bottom edge of the text
@@ -31,8 +25,7 @@ struct sCreditsString {
 	cTextString* m_text; // 0x00
 };
 
-// A set of overlay texts that a screen owns (count, pointers, a scroll window, and a flag at 0x2ec).
-// PS2 cCredits (Race Control.cpp: InitText, Stop).
+// The overlay texts of a credits screen: count, pointers, a scroll window and an active flag. PS2 cCredits.
 // SIZE 0x2f0
 class cCredits {
 public:
@@ -58,38 +51,8 @@ public:
 	int m_active;                // 0x2ec
 };
 
-// Objects the Game Manager creates whose classes live in other units (sizes are those allocated in 0x407250).
-
-// The "Race Manager" (0x7c bytes, ctor 0x40b9c0) is racemanager.h cRaceManager (cGmObj0x7c is a typedef).
-
-// The "Battle Manager" (0xc4 bytes, ctor 0x406040) is battlemanager.h cBattleManager.
-
-
-
-// The "Bodypart Manager" (0x49c bytes, vtable 0x52f584) is chardb.h cBodypartManager; its inline constructor is
-// expanded in 0x407250.
-
-// The "Menu Manager" (0x2b4 bytes, ctor 0x41c310) is frontend.h cMenuManager.
-
-// The "Network App Layer" (0x2b0c bytes, ctor 0x4935b0) at m_unk0xb8 is cNetworkControl (gamenet.h).
-
-// The font manager (0x20 bytes, ctor 0x42ce60) at m_unk0xcc is fontset.h cLegoFontManager.
-
-// The saved game (0x3c74 bytes, ctor 0x410fc0): gameprogress.h cStoryManager.
-
-
-// The "Pause Detector" (cPauseModeDetector's constructor, then its own vtable 0x52f5ec): pausescreen.h cPauseDetector.
-
-
-// The HUD Manager (0x88) is hud.h cHUDManager (SIZE 0x3f4, ctor 0x432e40); its description sInitHUDManager is in hud.h.
-
-
-
-// The movie player cGmMoviePlayer / GetVideoPlayer: gameflow.h.
-
-// One object record of a world file (.WRL): the record header (tag 'OBMG', class name, description
-// version), the description size, then the description itself (m_descSize bytes, of which only the
-// common head is typed here). See notes/workers/z1.md for the file format.
+// One object record of a world file (.WRL): the record header (tag 'OBMG', class name), the description
+// size, then the description itself (m_descSize bytes, of which only the common head is typed here).
 struct sGmWorldRecord {
 	sObjectRecordHeader m_header; // 0x00
 	int m_descSize;               // 0x20
@@ -119,7 +82,7 @@ public:
 		String24 m_name; // 0x00 layer name ("Static", "Track 1", "Foyer", ...)
 		int m_first;    // 0x18 index of its first object in the object list
 		int m_count;    // 0x1c number of objects it owns
-		int m_unk0x20;  // 0x20 wanted state of layer bit 0xfd (1 for "Static")
+		int m_universal; // 0x20 wanted state of layer bit 0xfd (1 for "Static"). PS2 Universal. UNSURE-NAME
 	};
 
 	// m_fileName (0x58, from the base): the world file name

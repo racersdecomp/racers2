@@ -8,8 +8,7 @@ struct cCollisionInfo;
 struct scPartitionerInfo;
 class scPartitionerMobile;
 
-// Collision grid and contact buffer (0x508490 - 0x508d70). The unit references no strings; the
-// names are guesses.
+// The static collision grid and the contact buffer.
 
 // Head of the list of entries overlapping one grid cell.
 // SIZE 0x04
@@ -49,12 +48,10 @@ public:
 
 int ProcessRayVoxel(int p_x, int p_z);
 
-// PS2 cCollisionInfo: the one collision / ray-query result record (contacts in scCollisionManager, every
-// RayIntersect, the physics callbacks). Size 0x4c from the PS2 m_contacts[256] stride; member names are not in
-// the PS2 debug info, so they are ours, from use (UNSURE-NAME): collisionupdate.cpp 0x4e6ad0 builds m_pointB and m_relVel
-// from m_pointA, m_normal and m_depth; SwapObjects 0x4b96f0 moves m_pointA by m_depth along m_depthDir; the body pair is
-// read indexed ([base + i*4 + 0x28] in SetupContactPoints 0x4cdb00), so it is an array. scColl (hullhits.h) keeps
-// its records in the constructor-free record sCollisionInfoSlot (hullhits.h; sVec3 members, UNSURE-TYPE), viewed as cCollisionInfo.
+// The one collision / ray-query result record (contacts in scCollisionManager, every RayIntersect, the
+// physics callbacks). The member names are ours (UNSURE-NAME). The two bodies are an array because they are
+// read by index. scColl keeps its records in the constructor-free sCollisionInfoSlot (hullhits.h; UNSURE-TYPE),
+// viewed as cCollisionInfo.
 // SIZE 0x4c
 struct cCollisionInfo {
 	void SwapObjects(Vector* p_offset, cAtomPhysics* p_a, cAtomPhysics* p_b); // reverse the contact (swap the bodies)
@@ -72,7 +69,7 @@ struct cCollisionInfo {
 	Vector m_pointB;             // 0x3c contact point relative to body m_objects[1]
 	unsigned short m_flags;      // 0x48 response: 1 / 0x10 / 2 solve it, 0x20 both bodies are told, 0x40 ignore
 	union {
-		unsigned short m_unk0x4a;   // 0x4a bit 1 is cleared by the sphere tests
+		unsigned short m_featureFlags; // 0x4a bit 0 side, bit 1 triangle feature, bits 2+ triangle index. UNSURE-NAME
 		struct {                    // the same word as bit fields (the hull tests assign them as such)
 			unsigned short Side : 1;    // which side of the pair
 			unsigned short m_tri : 1;   // a triangle feature
@@ -84,7 +81,7 @@ struct cCollisionInfo {
 // Contact buffer (0x4c70 bytes); the instance is at *pCollisionManager, created by 0x4b95e0.
 class scCollisionManager {
 public:
-	// Keeps the contact just written (the count saturates at 0xff; op63: was obb.cpp's file-local copy). UNSURE-NAME
+	// Keeps the contact just written (the count saturates at 0xff). UNSURE-NAME
 	void CountContact()
 	{
 		if (m_count < 0xff) {

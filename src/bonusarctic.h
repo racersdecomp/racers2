@@ -3,8 +3,7 @@
 
 #include "bonusgame.h"
 
-// Bonus game with the "bonus_arctic.md2" model and the balloon HUD graphics. The name is a guess
-// from the model name. Vtable 0x5343dc (36 slots).
+// Bonus game with the "bonus_arctic.md2" model and the balloon HUD graphics.
 // VTABLE: LEGORACERS2 0x5343dc
 class cArcticBonusGame : public cBonusGameManager {
 public:
@@ -18,9 +17,9 @@ public:
 	virtual float BonusGameGravity();
 	virtual int StateActive(float p_time);
 
-	float m_unk0x15c; // 0x15c
-	float m_unk0x160; // 0x160
-	int m_unk0x164;   // 0x164
+	float m_baseGravity;   // 0x15c gravity before the balloon scaling. UNSURE-NAME
+	float m_fullLoadTime;  // 0x160 time spent carrying the maximum load. UNSURE-NAME
+	int m_fullLoadState;   // 0x164 0 = warning pending, 1 = warned, 2 = load dropped. UNSURE-NAME
 	void Reset(); // PS2 (no PC body; return type assumed)
 };
 
