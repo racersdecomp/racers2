@@ -70,11 +70,9 @@ public:
 	// Sparks, hit reactions and the foot contact point (0x451640).
 	virtual void CollisionEffectCallBack(cCollisionInfo* p_contact);
 
-	void UpdateForceFeedback(float p_speed); // spring / engine rumble on the driver's controller. UNSURE-NAME
+	void SetFeedback(float p_speed); // PS2 name: spring / engine rumble on the driver's controller
 
 	cLegoMiniFig* m_miniFig;               // 0x39c UNSURE-NAME
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void SetFeedback(float); // cLegoSkeleton::SetFeedback(float): absent from PS2 function list (declared in the PS2 class only; no body)
 };
 
 // Members of cLegoMiniFig that construct themselves to a zero vector and the identity rotation.
@@ -168,11 +166,11 @@ public:
 	void UpdateShield();
 	void ModeCarBuilder(float p_time);
 	void ShutdownShield();
-	void ActivateShield(float p_duration); // UNSURE-NAME
+	void TriggerShield(float p_duration); // PS2 name: raise the shield for p_duration seconds
 	void ShutdownFootsteps();
 
-	void TriggerShield(const cTextureBlend* p_a);
-	void SetForcedMaterial(int p_material); // UNSURE-NAME
+	void SetForcedTexture(cTextureBlend& p_texture); // PS2 name: texture forced onto the figure
+	void SetForcedMaterial(int p_material); // PS2 name: material forced onto the figure
 	void ResetForcedTexture();
 	void ResetForcedMaterial();
 
@@ -240,7 +238,6 @@ public:
 	cTextureBlend m_forcedTexture;          // 0x180
 	int m_forcedMaterial;               // 0x188
 	Vector m_footContactPos;       // 0x18c last ground contact of the body; flame trails start here. UNSURE-NAME
-	void SetForcedTexture(cTextureBlend&); // PS2 (no PC body; return type assumed)
 };
 
 #endif // MINIFIG_H

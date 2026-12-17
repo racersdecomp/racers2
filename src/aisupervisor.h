@@ -252,16 +252,16 @@ public:
 		return 0;
 	}
 
-	int m_racerID;                          // 0x58 player index; UNSURE-NAME
-	int m_networkID;                        // 0x5c network player id; UNSURE-NAME
+	int m_racerID;                          // 0x58 player index; PS2 sInitRacerData::RacerID
+	int m_networkID;                        // 0x5c network player id; PS2 sInitRacerData::NetworkID
 	int m_physicsGroup;                     // 0x60 physics group given to the car, driver figure and detached bricks; UNSURE-NAME
-	int m_racerType;                        // 0x64 eRacerType; UNSURE-NAME
-	int m_racerControl;                     // 0x68 who drives now (eRacerControl, SetRacerControl); UNSURE-NAME
-	int m_controlType;                      // 0x6c who drives according to the race setup (eRacerControl); UNSURE-NAME
+	int m_racerType;                        // 0x64 eRacerType; PS2 sInitRacerData::RacerType
+	int m_racerControl;                     // 0x68 who drives now (eRacerControl); PS2 SetRacerControl(int) writes it
+	int m_controlType;                      // 0x6c who drives according to the race setup (eRacerControl); PS2 sInitRacerData::ControlType
 	float m_fadeValue;                      // 0x70 fade of the car and driver models (ghost playback writes 1.0 / 0.75); UNSURE-NAME
 	float m_wheelUpgrade;                   // 0x74 copied to cLegoCar::m_gripBonus; UNSURE-NAME
-	float m_shieldUpgrade;                  // 0x78 shield upgrade: above 0 allows a shield in adventure mode; UNSURE-NAME
-	float m_engineUpgrade;                  // 0x7c engine upgrade: scales the AI and car speed; UNSURE-NAME
+	float m_shieldUpgrade;                  // 0x78 shield upgrade: above 0 allows a shield in adventure mode; PS2 sInitRacerData::ShieldUpgrade
+	float m_engineUpgrade;                  // 0x7c engine upgrade: scales the AI and car speed; PS2 sInitRacerData::EngineUpgrade
 	int m_renderInAllCameras;               // 0x80 the racer models render in all cameras; UNSURE-NAME
 	cCamera* m_renderCamera;                // 0x84 the only camera to render in when m_renderInAllCameras is 0; UNSURE-NAME
 	cAISupervisor* m_aiSupervisor;          // 0x88 the track's AI supervisor; UNSURE-NAME
@@ -352,7 +352,7 @@ public:
 	void ChangeMechMode(int p_mode);
 	void InitModeStanding();
 	void ModeStanding(float p_time);
-	void InitModeRunning(); // UNSURE-NAME
+	void InitModeRunning(); // PS2 name
 	void ModeRunning(float p_time);
 	void InitModeJumping();
 	void SetupFootsteps();

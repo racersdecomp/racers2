@@ -64,7 +64,7 @@ public:
 
 	void FatalIfInitialised() const;
 	void ShutDownObject();
-	void SetBricks(cLegoShellBrick** p_bricks, int p_count); // UNSURE-NAME
+	void SetBricks(cLegoShellBrick** p_bricks, int p_count); // PS2 name
 	void FatalIfShutdown();
 	void InitialiseObject(cLegoCar* p_car);
 	void DeleteBricks();
@@ -141,7 +141,7 @@ public:
 	void SndCalcBestWheelSlip();
 	void StopSounds();
 	float GetSurfaceGrip();
-	void DamageChassis(float p_a); // UNSURE-NAME
+	void DamageChassis(float p_a); // PS2 name
 	void RepairTheCarTotally();
 	void NotifyPitFix(float p_a);
 	void RepairChassis(float p_a);

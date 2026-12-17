@@ -1120,7 +1120,7 @@ void InterpolateHMapPoints(sTerrainPoint* p_out, sTerrainPoint** p_points, int* 
 }
 
 // FUNCTION: LEGORACERS2 0x4cae70
-void InterpolateEdgeHeights(unsigned short* p_out, const unsigned short* p_in, const int* p_weights, int p_count, int p_centre)
+void InterpolateHMapHeights(unsigned short* p_out, const unsigned short* p_in, const int* p_weights, int p_count, int p_centre)
 {
 	int sum = 0;
 	int total = 0;
@@ -1233,7 +1233,7 @@ void sMapGrid::CreateMipEdgeData(sMapGrid* p_next)
 		weights[1] = 1;
 		pair[0] = p_next->m_data[(i / 2 + 1) * p_next->m_width - 1].m_height;
 		pair[1] = p_next->m_data[((i + 1) / 2 + 1) * p_next->m_width - 1].m_height;
-		InterpolateEdgeHeights(&edge[i], pair, weights, 2, 1);
+		InterpolateHMapHeights(&edge[i], pair, weights, 2, 1);
 		edge[i] = edge[i] + 1;
 	}
 
@@ -1254,7 +1254,7 @@ void sMapGrid::CreateMipEdgeData(sMapGrid* p_next)
 		weights[1] = 1;
 		pair[0] = p_next->m_data[i / 2 + row].m_height;
 		pair[1] = p_next->m_data[(i + 1) / 2 + row].m_height;
-		InterpolateEdgeHeights(&edge2[i], pair, weights, 2, 1);
+		InterpolateHMapHeights(&edge2[i], pair, weights, 2, 1);
 		edge2[i] = edge2[i] + 1;
 	}
 }

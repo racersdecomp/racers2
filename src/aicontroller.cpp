@@ -158,7 +158,7 @@ int cAIController::UpdateObject(float p_time)
 
 	m_weaponTimer += p_time;
 	if (m_weaponTimer > m_weaponInterval) {
-		UseWeapon();
+		BergSMASH();
 	}
 
 	m_tick++;
@@ -721,7 +721,7 @@ void cAIController::CheckpointTest(float p_time)
 // Sends "PLAYER DEMANDS WEAPON" and "PLAYER FIRES WEAPON" for the car's racer, unless the car has already
 // finished the race, and shortens the interval to the next use (not below 1).
 // FUNCTION: LEGORACERS2 0x454b00
-void cAIController::UseWeapon()
+void cAIController::BergSMASH()
 {
 	if (gTheGameManager.m_gameState == tGSRace) {
 		cCheckPointSupervisor* race = gTheGameManager.m_pRaceManager->m_checkPointSupervisor;
