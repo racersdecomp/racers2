@@ -12,7 +12,7 @@
 class cReverbArea;
 class cReverbGateway;
 
-// UNSURE-NAME: cReverbGateway::m_unk0xa0.
+// UNSURE-NAME: cReverbGateway::m_mode.
 enum eReverbGatewayMode {
 	tReverbGatewayNeverCrossed = 1,
 	tReverbGatewayAlwaysInside = 2
@@ -27,8 +27,7 @@ struct sInitReverbArea : public sInitCObject {
 };
 
 // Description of a cReverbInit: the sInitCObject head, 0x18 bytes the object never reads, then the world's default
-// reverb. UNSURE-NAME: PS2 names no cReverbInit ctor or desc type; sInit<Class> deriving sInitCObject is the PS2
-// pattern. Was the sReverbInitParams overlay on m_desc (op168).
+// reverb. UNSURE-NAME: PS2 names no cReverbInit ctor or desc type; sInit<Class> deriving sInitCObject is the PS2 pattern.
 // SIZE 0x58
 struct sInitReverbInit : public sInitCObject {
 	char m_unk0x34[0x18]; // 0x34
@@ -58,7 +57,7 @@ public:
 	Vector m_pos;         // 0x58 centre
 	Vector m_corners[4];  // 0x64
 	Vector m_normal;      // 0x94
-	int m_unk0xa0;       // 0xa0 1 = never crossed, 2 = always inside
+	int m_mode;          // 0xa0 eReverbGatewayMode: 1 = never crossed, 2 = always inside
 	float m_radiusSq;    // 0xa4 squared radius around the centre outside of which the quad is not tested
 };
 
@@ -73,11 +72,11 @@ public:
 	int Contains(const Vector* p_pos, int p_flag);
 	int IsCrossed(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t);
 
-	float m_unk0x58;                 // 0x58
-	float m_unk0x5c;                 // 0x5c
-	int m_effect;                  // 0x60
-	int m_unk0x64;                 // 0x64
-	int m_numGateways;             // 0x68
+	float m_reverbParam0;         // 0x58 first MasterSetReverb argument
+	float m_reverbParam1;         // 0x5c second MasterSetReverb argument
+	int m_effect;                 // 0x60
+	int m_belowGroundFlag;        // 0x64 area applies when the listener is on this side of the terrain
+	int m_numGateways;            // 0x68
 	cReverbGateway* m_gateways[8]; // 0x6c
 };
 
@@ -94,7 +93,6 @@ public:
 
 struct sInitCObject;
 // Keeps track of the reverb areas and which one each listener is in (the object at 0x5544bc).
-// The name is a guess.
 // SIZE 0xbc
 // VTABLE: LEGORACERS2 0x531248
 class cReverbAreaManager : public cObject {
@@ -116,22 +114,22 @@ public:
 
 	int m_numAreas;               // 0x58
 	cReverbArea* m_areas[8];      // 0x5c
-	float m_unk0x7c;                // 0x7c default reverb parameter
-	float m_unk0x80;                // 0x80 default reverb parameter
+	float m_defaultReverbParam0;  // 0x7c default reverb parameter, first MasterSetReverb argument
+	float m_defaultReverbParam1;  // 0x80 default reverb parameter, second MasterSetReverb argument
 	int m_defaultEffect;          // 0x84
 	int m_currentEffect;          // 0x88
 	cReverbArea* m_current[2];    // 0x8c area each listener is in
 	Vector m_lastPos[2];           // 0x94
 	cObject* m_listeners[2];      // 0xac
-	int m_unk0xb4;                // 0xb4 PS2? CutToNewPosition
-	int m_unk0xb8;                // 0xb8
+	int m_listenerCut;            // 0xb4 a listener jumped: skip the crossing test this update
+	int m_graceFrames;            // 0xb8 updates left before the crossing tests resume
 };
 
 
-// Sets the default reverb when the world starts and clears it when it ends (0x58 bytes).
-// SIZE 0x58
-extern int gDefaultReverb; // reverb.cpp (PS2 name)
+// Default reverb effect, restored when no area is active (PS2 name).
+extern int gDefaultReverb;
 
+// Sets the default reverb when the world starts and clears it when it ends.
 // VTABLE: LEGORACERS2 0x5312a8
 class cReverbInit : public cObject {
 public:
