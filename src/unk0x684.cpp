@@ -40,8 +40,8 @@ void cEffectCameraShaker::Update(float p_time)
 	for (i = 0; i < m_count; i++) {
 		item = &m_items[i];
 		switch (item->m_kind) {
-		case 2:
-		case 4:
+		case tShakeGlobalConstant:
+		case tShakeLocalConstant:
 			item->m_unk0x20 = item->m_unk0x1c;
 			break;
 		default:
@@ -74,25 +74,26 @@ void cEffectCameraShaker::Update(float p_time)
 				Vector sum(0.0f, 0.0f, 0.0f);
 				for (int j = 0; j < m_count; j++) {
 					sUnk0x684Item* item = &m_items[j];
-					Vector push;
-					if (item->m_kind >= 3 && item->m_kind <= 4) {
-						Vector d = item->m_pos;
+					sShakerVec push;
+					if (item->m_kind >= tShakeLocalFading && item->m_kind <= tShakeLocalConstant) {
+						sShakerVec d;
+						d.Vector::operator=(item->m_pos);
 						Vector* pos = car->m_unk0x58.GetPos();
 						d -= *pos;
-						float dist = ((const sShakerVec&) d).LengthSqZyx();
+						float dist = d.LengthSqZyx();
 						dist = (float) sqrt(dist);
 						if (!(dist < item->m_unk0x18)) {
 							continue;
 						}
 
 						float f = (item->m_unk0x18 - dist) / item->m_unk0x18;
-						push = item->m_vel;
+						push.Vector::operator=(item->m_vel);
 						push *= item->m_unk0x20;
 						push *= f;
 					}
 					else {
 						float s = item->m_unk0x20;
-						push = item->m_vel;
+						push.Vector::operator=(item->m_vel);
 						push *= s;
 					}
 
@@ -108,7 +109,7 @@ void cEffectCameraShaker::Update(float p_time)
 									cInputDevice* rumble = kart->m_unk0x1f0;
 									float life = item->m_unk0x10;
 									if (rumble) {
-										float mag = (float) sqrt(((const sShakerVec&) push).LengthSqZyx());
+										float mag = (float) sqrt(push.LengthSqZyx());
 										if (mag >= 0.05f) {
 											float t = (mag - 0.05f) * 1.0526316f;
 											if (t < 0.3f) {
@@ -140,7 +141,7 @@ void cEffectCameraShaker::StartGlobalShake(float p_a, float p_b, cLegoRacer* p_c
 	if (item) {
 		item->m_unk0x14 = item->m_unk0x10 = p_a;
 		item->m_unk0x20 = item->m_unk0x1c = p_b;
-		item->m_kind = 1;
+		item->m_kind = tShakeGlobalFading;
 		Vector zero;
 		zero.m_x = 0;
 		zero.m_y = 0;

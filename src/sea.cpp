@@ -1,7 +1,7 @@
 #include "speedconv.h"
 #include "maths.h"
 #include "sea.h"
-#include "seaviews.h"
+#include "primitivebuffer.h"
 #include "terrain2.h"
 #include "occlusion.h"
 
@@ -47,7 +47,7 @@ cSea::cSea(sObjectDesc* p_desc)
 // FUNCTION: LEGORACERS2 0x4fde10
 void cSea::InitialiseObject()
 {
-	sSeaMaterial material;
+	sMaterialInfo material;
 
 	cObject::InitialiseObject();
 	m_unk0x22c = 0.0f;
@@ -82,19 +82,19 @@ void cSea::InitialiseObject()
 	m_unk0x224 = 0.015625f;
 	CreateRequiredGrids();
 
-	material.m_diffuse = sSeaColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_ambient = sSeaColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_specular = sSeaColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_emissive = sSeaColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_emissive = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_power = 0.0f;
-	material.m_unk0x48 = 1;
+	material.m_transparencyType = tAdditiveAlpha;
 	cRenderer* renderer;
-	m_unk0x1d8 = gpRenderer->LoadMaterial((sMaterialInfo&) material, 1);
+	m_unk0x1d8 = gpRenderer->LoadMaterial(material, 1);
 	m_unk0x1e0 = -1;
 	m_unk0x1dc = -1;
-	m_unk0x1dc = gpRenderer->LoadTexture((const char*) &m_desc.m_texture, 0, -1, 1, 1);
+	m_unk0x1dc = gpRenderer->LoadTexture(m_desc.m_texture.m_name, 0, -1, 1, 1);
 	if (m_desc.m_texture2.m_name[0]) {
-		m_unk0x1e0 = gpRenderer->LoadTexture((const char*) &m_desc.m_texture2, 4, m_unk0x1dc, 1, 1);
+		m_unk0x1e0 = gpRenderer->LoadTexture(m_desc.m_texture2.m_name, 4, m_unk0x1dc, 1, 1);
 	}
 
 	m_unk0x1bc = new cRenderGroup;
@@ -114,9 +114,9 @@ void cSea::InitialiseObject()
 	m_unk0x1bc->FUN_inline_SetFlag(0x40);
 	renderer = gpRenderer;
 	renderer->FinaliseRenderGroup(*m_unk0x1bc);
-	m_unk0x1c0 = (cSeaVertexBuffer*) m_unk0x1bc->FUN_inline_GetVertices();
-	m_unk0x1c4 = (cSeaIndexBuffer*) m_unk0x1bc->FUN_inline_GetIndices();
-	cSeaVertexBuffer* vb = m_unk0x1c0;
+	m_unk0x1c0 = m_unk0x1bc->FUN_inline_GetVertices();
+	m_unk0x1c4 = m_unk0x1bc->FUN_inline_GetIndices();
+	cVertexBuffer* vb = m_unk0x1c0;
 	int colourEnd = vb->GetColourOffset();
 	int start = vb->GetVectorOffset();
 	vb = m_unk0x1c0;
@@ -127,9 +127,8 @@ void cSea::InitialiseObject()
 	m_unk0x258 = m_unk0x1c0->GetVertexSize();
 	if (m_unk0x1c0->Open(0, 1, 0, 0) == 1) {
 		m_unk0x1c0->SetVertex(0);
-		m_unk0x1c0->SetColour(&m_unk0x240);
-		int* colour = m_unk0x1c0->GetColour();
-		*(int*) &m_unk0x240 = *colour;
+		m_unk0x1c0->SetColour(m_unk0x240);
+		m_unk0x240 = *m_unk0x1c0->GetColour();
 		m_unk0x1c0->Close(0);
 	}
 
@@ -195,9 +194,9 @@ void cSea::RenderDirectly(void* p_a)
 	m_unk0x1c4->SetDirectAccess(1);
 	m_unk0x1c0->Open(0, 0, 1, 0);
 	m_unk0x1c4->Open(0, 0, 1);
-	cSeaVertexBuffer* vb = m_unk0x1c0;
+	cVertexBuffer* vb = m_unk0x1c0;
 	m_unk0x25c = vb->GetVertexOffset(0) + vb->GetVectorOffset();
-	m_unk0x244 = m_unk0x1c4->m_unk0x10;
+	m_unk0x244 = m_unk0x1c4->m_vertexIndices;
 	if (shell) {
 		sSeaCell* cell;
 		int i;
@@ -250,7 +249,7 @@ void cSea::FlushVertexBatch()
 	m_unk0x214 = 0;
 	m_unk0x21c = 0;
 	m_unk0x25c = m_unk0x1c0->GetVertexOffset(0) + m_unk0x1c0->GetVectorOffset();
-	m_unk0x244 = m_unk0x1c4->m_unk0x10;
+	m_unk0x244 = m_unk0x1c4->m_vertexIndices;
 }
 
 // FUNCTION: LEGORACERS2 0x4fe700
@@ -281,7 +280,7 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 	int addIndices = grid->m_indices;
 	pos.m_y = m_unk0x230 + m_desc.m_level;
 	pos.m_z = p_cell->m_pos.m_z;
-	cTextureUV cellUv = *(cTextureUV*) &p_cell->m_u;
+	cTextureUV cellUv = p_cell->m_uv;
 	step.m_x = p_cell->m_size.m_x * grid->m_step.m_x;
 	int columns = grid->m_columns;
 	step.m_y = p_cell->m_size.m_z * grid->m_step.m_y;
@@ -743,8 +742,8 @@ void cSea::CreateRequiredGrids()
 			for (i = 0; i < m_unk0x1c8; i++, cells++) {
 				short u = (short) FloatToInt(m_unk0x224 * cells->m_pos.m_x * 65536.0f);
 				short w = (short) FloatToInt(cells->m_pos.m_z * m_unk0x224 * 65536.0f);
-				cells->m_u = (float) u * 1.52587890625e-05f;
-				cells->m_v = (float) w * 1.52587890625e-05f;
+				cells->m_uv.m_u = (float) u * 1.52587890625e-05f;
+				cells->m_uv.m_v = (float) w * 1.52587890625e-05f;
 			}
 		}
 	}

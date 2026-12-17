@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "skidmark.h"
+#include "vertexbuffer.h"
 #include "mathmacros.h"
 #include "rgba.h"
 #include "debug.h"
@@ -16,7 +17,7 @@ int sSkidQuad::SetQuad(cRenderGroup* p_mesh)
 		return 0;
 	}
 
-	cSkidVB* vb = (cSkidVB*) p_mesh->FUN_inline_GetVertices();
+	cVertexBuffer* vb = p_mesh->FUN_inline_GetVertices();
 	int bytes = m_id << 2;
 	if (!vb->Open(bytes, 4, 1, 0)) {
 		return 0;
@@ -25,10 +26,10 @@ int sSkidQuad::SetQuad(cRenderGroup* p_mesh)
 
 	const Vector* pos = m_pos;
 	const cTextureUV* uv = m_uv;
-	const sSkidColor* color = m_color;
+	const cBGRA* color = m_color;
 	for (int i = 4; i != 0; i--) {
-		vb->SetVector(pos);
-		vb->SetColour(color);
+		vb->SetVector(*pos);
+		vb->SetColour(*color);
 		vb->SetTextureCoord(0, *uv);
 		vb->SetNextVertex();
 		color++;
@@ -83,7 +84,7 @@ cWheelTrack::cWheelTrack()
 	m_width = 0.0f;
 	m_a = Vector(0.0f, 0.0f, 0.0f);
 	m_b = Vector(0.0f, 0.0f, 0.0f);
-	m_color = sSkidColor(0, 0, 0, 0);
+	m_color = cBGRA(0, 0, 0, 0);
 	m_last = Vector(0.0f, 0.0f, 0.0f);
 	Side = Vector(0.0f, 0.0f, 0.0f);
 	Dir = Vector(0.0f, 0.0f, 0.0f);
@@ -93,7 +94,7 @@ cWheelTrack::cWheelTrack()
 }
 
 // FUNCTION: LEGORACERS2 0x479f30
-void cWheelTrack::Open(float p_width, const Vector* p_pos, int p_unused, const sSkidColor* p_color, cEffectSkidmarks* p_skid)
+void cWheelTrack::Open(float p_width, const Vector* p_pos, int p_unused, const cBGRA* p_color, cEffectSkidmarks* p_skid)
 {
 	m_width = p_width;
 	m_a = *p_pos;
@@ -134,8 +135,8 @@ int cWheelTrack::GenerateStrip(sSkidQuad& p_quad, const Vector& p_pos, const Vec
 	p_quad.m_pos[3] += side;
 	p_quad.m_color[0] = m_color;
 	p_quad.m_color[1] = m_color;
-	p_quad.m_color[2] = *(const sSkidColor*) &p_color;
-	p_quad.m_color[3] = *(const sSkidColor*) &p_color;
+	p_quad.m_color[2] = p_color;
+	p_quad.m_color[3] = p_color;
 	p_quad.m_uv[0] = sSkidUVC(0.0f, m_age);
 	p_quad.m_uv[1] = sSkidUVC(1.0f, m_age);
 	p_quad.m_uv[2] = sSkidUVC(0.0f, t);
@@ -161,7 +162,7 @@ void cWheelTrack::Close()
 	m_last = Vector(0.0f, 0.0f, 0.0f);
 	Side = Vector(0.0f, 0.0f, 0.0f);
 	Dir = Vector(0.0f, 0.0f, 0.0f);
-	m_color = sSkidColor(0, 0, 0, 0);
+	m_color = cBGRA(0, 0, 0, 0);
 	m_active = 0;
 	m_index = 0;
 }
@@ -201,7 +202,7 @@ void cEffectSkidmarks::Reset()
 {
 	m_used = 0;
 	m_counter = 0;
-	cSkidVB* vb = (cSkidVB*) m_mesh->FUN_inline_GetVertices();
+	cVertexBuffer* vb = m_mesh->FUN_inline_GetVertices();
 	int count = m_maxQuads * 4;
 	if (vb->Open(0, count, 1, 0) == 1) {
 		vb->SetVertex(0);
@@ -210,13 +211,13 @@ void cEffectSkidmarks::Reset()
 			pos.m_x = 0;
 			pos.m_y = 0;
 			pos.m_z = 0;
-			vb->SetVector(&pos);
-			sSkidColor color;
-			color.m_b = 0;
-			color.m_g = 0;
-			color.m_r = 0;
-			color.m_a = 0;
-			vb->SetColour(&color);
+			vb->SetVector(pos);
+			cBGRA color;
+			color.m_blue = 0;
+			color.m_green = 0;
+			color.m_red = 0;
+			color.m_alpha = 0;
+			vb->SetColour(color);
 			cTextureUV uv;
 			uv.m_u = 0;
 			uv.m_v = 0;
@@ -229,19 +230,6 @@ void cEffectSkidmarks::Reset()
 
 #include "profile.h"
 #include "textureuv.h"
-
-// The material parameters as this unit fills them (layout of sMaterialParams: the three colours as
-// byte quads built as temporaries).
-// SIZE 0x1c
-struct sSkidMaterialParams {
-	int m_blend;          // 0x00
-	cRGBA m_diffuse;  // 0x04
-	cRGBA m_ambient;  // 0x08
-	cRGBA m_specular; // 0x0c
-	float m_emissive;     // 0x10
-	float m_power;        // 0x14
-	float m_opacity;      // 0x18
-};
 
 // Initialise the effect: the segment pool, the material, the texture(s), and the mesh with its
 // vertex buffer (4 vertices per quad) and index buffer (6 indices per quad).
@@ -256,15 +244,15 @@ void cEffectSkidmarks::Initialise()
 	m_counter = 0;
 	m_used = 0;
 
-	sSkidMaterialParams desc;
+	sMaterialParams desc;
 	desc.m_diffuse = cRGBA(0, 0, 0, 0);
 	desc.m_ambient = cRGBA(0, 0, 0, 0);
 	desc.m_specular = cRGBA(0, 0, 0, 0);
 	desc.m_emissive = 0.0f;
 	desc.m_opacity = 1.0f;
-	desc.m_blend = 6;
+	desc.m_blend = tSubtractiveColour;
 	desc.m_power = 0.0f;
-	m_tex = gpRenderer->LoadMaterial((sMaterialParams&) desc, 0);
+	m_tex = gpRenderer->LoadMaterial(desc, 0);
 
 	switch (m_type) {
 	case tIceCracks:
@@ -345,14 +333,14 @@ int cEffectSkidmarks::StartSkidmark(float p_life, const Vector& p_pos, const Vec
 	int i;
 	for (i = 0; i < used; i++) {
 		if (WheelTracks[i].m_active == 0) {
-			WheelTracks[i].Open(p_life, &p_pos, (int) &p_dir, (const sSkidColor*) &p_colour, this);
+			WheelTracks[i].Open(p_life, &p_pos, (int) &p_dir, &p_colour, this);
 			return i;
 		}
 	}
 	if (used >= m_capacity) {
 		return -1;
 	}
-	WheelTracks[used].Open(p_life, &p_pos, (int) &p_dir, (const sSkidColor*) &p_colour, this);
+	WheelTracks[used].Open(p_life, &p_pos, (int) &p_dir, &p_colour, this);
 	m_used++;
 	return used;
 }

@@ -52,49 +52,6 @@ struct sRageFlameTrail {
 	static const float IntensityScalar2; // 0.2
 };
 
-// The vertex buffer of the flame mesh (a renderer object, reached through its vtable).
-class cRageVertexBuffer {
-public:
-	virtual void Delete() = 0;
-	virtual int Open(int p_start, int p_count, int p_flags, int p_unk) = 0; // lock
-	virtual void Close(int p_flag) = 0; // unlock
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
-	virtual void Copy() = 0;
-	virtual void SetModifiable() = 0;
-	virtual void SetDirectAccess() = 0;
-	virtual void Optimise() = 0;
-	virtual void GetHardwareBuffer() = 0;
-	virtual void GetFlags() = 0;
-	virtual void GetVertexSize() = 0;
-	virtual void GetNumVertices() = 0;
-	virtual void GetNumTextureCoords() = 0;
-	virtual void GetVertexOffset() = 0;
-	virtual void GetVectorOffset() = 0;
-	virtual void GetNormalOffset() = 0;
-	virtual void GetColourOffset() = 0;
-	virtual void GetTextureCoordsOffset() = 0;
-	virtual void SetVertex(int p_index) = 0; // seek
-	virtual void SetNextVertex() = 0; // next vertex
-	virtual void VTable0x54() = 0;
-	virtual void VTable0x58() = 0;
-	virtual void VTable0x5c() = 0;
-	virtual void VTable0x60() = 0;
-	virtual void VTable0x64() = 0;
-	virtual void VTable0x68() = 0;
-	virtual void VTable0x6c() = 0;
-	virtual void VTable0x70() = 0;
-	virtual void VTable0x74() = 0;
-	virtual void SetVector(const Vector* p_pos) = 0; // set the position of the current vertex
-	virtual void VTable0x7c() = 0;
-	virtual void VTable0x80() = 0;
-	virtual void VTable0x84() = 0;
-	virtual void SetColour(const cBGRA* p_colour) = 0; // set the colour
-	virtual void VTable0x8c() = 0;
-	virtual void SetTextureCoord(int p_stage, const cTextureUV& p_uv) = 0; // set the texture coordinates
-	virtual void VTable0x94() = 0;
-};
-
 // SIZE 0x4440
 // VTABLE: LEGORACERS2 0x532f40
 class cEffectFlameTrails : public cEffectRenderer {

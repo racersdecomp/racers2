@@ -10,6 +10,16 @@
 
 #include <string.h>
 
+// What GetCameraMode returns: how a camera follows its target (cCamera::UpdatePhysics). UNSURE-NAME (from the
+// methods it dispatches to).
+enum eCameraMode {
+	tCameraModeObjectCentre = 0,
+	tCameraModeOnPole = 1,
+	tCameraModeBackAbove = 2,
+	tCameraModeFly = 3,
+	tCameraModeFromHost = 4
+};
+
 // Camera game object ("cCamera", 0x4b9a20 - 0x4bb1a8). World files (RC2W) carry cCamera records
 // named "Camera 1" .. "Camera 4"; the factory renames the old names "Camera", "Camera (2)" ..
 // "Camera (4)" on load.
@@ -86,7 +96,7 @@ public:
 	// In-class (PS2 cCamera::GetCameraMode multidef): the original folds it with the inline register
 	// VTable0x08s at 0x4ba110, apart from the out-of-line UserFunc_GetFileSysMode 0x49ada0.
 	// FUNCTION: LEGORACERS2 0x4ba110 FOLDED
-	int GetCameraMode() { return 3; }           // VTable0x40: vtable+0x40
+	int GetCameraMode() { return tCameraModeFly; } // VTable0x40: vtable+0x40
 
 	virtual int GetObjectSize();                                // 0x50: sizeof(cCamera)
 	virtual int GetTargetCameraMode();                                // 0x54: mode, from m_pTarget

@@ -48,7 +48,7 @@ int cDemoManager::UpdateObject(float p_dt)
 	case 1:
 		return StateCountdown(p_dt);
 	case 3:
-		return StateMenu(*(int*) &p_dt);
+		return StateMenu(p_dt);
 	case 2:
 		return StateActive(p_dt);
 	case 0:
@@ -91,6 +91,12 @@ int cDemoManager::StateActive(float p_dt)
 	if (m_text != 0 && !active) {
 		m_text->SetVisibility(0);
 	}
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x406cd0 FOLDED
+int cDemoManager::StateMenu(float p_dt)
+{
 	return 1;
 }
 

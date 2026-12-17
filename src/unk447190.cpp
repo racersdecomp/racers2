@@ -91,7 +91,7 @@ void cLegoNormalRacer::InitialiseObject()
 	cObjectControl& flags2 = m_unk0x1f8->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags2.SetNoAutoDelete(1);
 	cObjectControl& flags3 = m_unk0x1f8->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
-	flags3.SetAIData(3);
+	flags3.SetAIData(tAIDataRacerCar);
 	m_unk0x1f8->m_unk0x264 = 0.0f;
 	m_currentMobile = m_unk0x1f8;
 	m_unk0x1fc = 0;
@@ -199,11 +199,11 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 					m_unk0x1f8->m_unk0x1bc->TriggerShield(0.0f);
 					UpdateRage(0.2f);
 				}
-				if (GetEdgeControlData(0)->m_unk0x04 & 8) {
+				if (GetEdgeControlData(0)->m_pressed & 8) {
 					FUN_inline_AIEvents()->ProcessMessage(LRMSG_PlayerFiresWeapon, this);
 					SetWeaponFiredTimer();
 				}
-				if (GetControlData(0)->m_flags & 0x10) {
+				if (GetControlData(0)->m_buttons[1] & 0x10) {
 					m_unk0x198 = 1.0f;
 				}
 				if (m_unk0x1f8->m_unk0x2bc / m_unk0x1f8->m_unk0x2b0 == 0.0f) {
@@ -217,7 +217,7 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 			if (m_unk0x1f8->m_unk0x2bc / m_unk0x1f8->m_unk0x2b0 != 0.0f) {
 				SetModeDriving();
 			}
-			if (GetControlData(0)->m_flags & 0x10) {
+			if (GetControlData(0)->m_buttons[1] & 0x10) {
 				m_unk0x198 = 1.0f;
 			}
 		}

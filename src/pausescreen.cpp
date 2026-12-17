@@ -16,6 +16,8 @@
 #include "gameflow.h"
 #include "ptrlist.h"
 #include "gamemanager.h"
+#include "secondaryfxmanager.h"
+#include "fade.h"
 
 // The unit starts with maths.h's DOUBLE_PI initialiser (0x40b3e0 jmp -> 0x40b3f0, not annotated),
 // followed by compiler-generated initialisers of derived constants (0x40b400 - 0x40b4c0, not
@@ -46,17 +48,17 @@ int cPauseDetector::UpdateObject(float p_dt)
 		}
 		break;
 	case tGSBattle:
-		if (gTheGameManager.m_pBattleManager->m_state == 3) {
+		if (gTheGameManager.m_pBattleManager->m_state == tBattleStatePlaying) {
 			pause = 1;
 		}
 		break;
 	case tGSBonus:
-		if (gTheGameManager.m_pBonusGameManager->m_state == 2) {
+		if (gTheGameManager.m_pBonusGameManager->m_state == tBonusStateActive) {
 			pause = 1;
 		}
 		break;
 	case tGSFoyer:
-		if (gTheGameManager.m_pFoyerManager->m_state == 1 && gTheGameManager.m_pSecondaryManager->m_secState != tSSMenu) {
+		if (gTheGameManager.m_pFoyerManager->m_state == tFoyerStateIdle && gTheGameManager.m_pSecondaryManager->m_secState != tSSMenu) {
 			pause = 1;
 		}
 		break;
@@ -65,7 +67,7 @@ int cPauseDetector::UpdateObject(float p_dt)
 		pause = 0;
 	}
 
-	if (*((sUnk0x5544a0View*) gTheGameManager.m_pSecondaryEffectsManager)->m_unk0x58 != 0) {
+	if (gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->m_mode != 0) {
 		pause = 0;
 	}
 
@@ -77,7 +79,7 @@ int cPauseDetector::UpdateObject(float p_dt)
 		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			cLegoRacer* candidate = gpRaceData->m_pRacer[i];
 			if (candidate != 0 && candidate->m_unk0x6c == 1) {
-				if ((candidate->GetEdgeControlData(0)->m_unk0x04 & 0x200) != 0) {
+				if ((candidate->GetEdgeControlData(0)->m_pressed & 0x200) != 0) {
 					found = 1;
 					player = candidate;
 					break;
@@ -126,7 +128,7 @@ static inline int IsLoadSaveState(cSecondaryManager* p_mgr)
 void cLegoPauseController::UpdatePauseMode(float p_dt)
 {
 	cPauseModeController::UpdatePauseMode(p_dt);
-	if (gTheGameManager.m_pNetControl->m_mode != 3) {
+	if (gTheGameManager.m_pNetControl->m_mode != eNetControlModeNone) {
 		gTheGameManager.m_pNetControl->UpdateObject(p_dt);
 		return;
 	}

@@ -16,7 +16,7 @@ inline void FUN_inline_SyncBody(cAtomPhysics* p_body)
 		on = 0;
 	}
 
-	p_body->m_unk0x0cBits.m_bit0 = on;
+	p_body->m_pathedMobile = on;
 }
 
 // The moved object (PS2 SetSplineAndSkeleton(cSpline*, cSkeleton*)): skeleton.h.

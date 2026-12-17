@@ -22,6 +22,7 @@
 #include "random.h"
 #include "smokeparticles.h"
 #include "soundmanager.h"
+#include "aicontroller.h"
 
 // GLOBAL: LEGORACERS2 0x533830
 const float cWeaponNemesis::m_EffectRadius = 30.0f;
@@ -196,7 +197,7 @@ void cWeaponNemesis::InitialiseObject()
 		}
 		row += 6;
 	}
-	GetControl().SetAIData(4);
+	GetControl().SetAIData(tAIDataWeapon);
 }
 
 // FUNCTION: LEGORACERS2 0x487690
@@ -314,7 +315,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 				m_unk0x194 = 0.0f;
 				m_unk0x1a8 = m_unk0x1a4 / m_FadeTime;
 			}
-			if (!(m_unk0x190->GetControlData(0)->m_flags & 8)) {
+			if (!(m_unk0x190->GetControlData(0)->m_buttons[1] & 8)) {
 				m_unk0x188 = tTornadoDrop;
 				m_unk0x4594 &= ~1;
 				m_unk0x45a4->StartSound();

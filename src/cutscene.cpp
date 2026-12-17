@@ -190,7 +190,7 @@ int cEventList::UpdateObject(float p_time)
 	case tEventListStateStart:
 		Start();
 		m_state = tEventListStateActive;
-		gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(2, 0);
+		gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(tScreenFadeIn, 0);
 		return 1;
 	case tEventListStateActive:
 		return ProcessStateActive(p_time);
@@ -231,7 +231,7 @@ int cEventList::ProcessStateActive(float p_time)
 				node->GetControl().SetPhysicsSleep(1);
 			}
 
-			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(1, 0);
+			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(tScreenFadeBlack, 0);
 			m_state = tEventListStateStart;
 			return 1;
 		}
@@ -477,7 +477,7 @@ void cEventList::DeActivate()
 		m_unk0x60->FreezePlayer(0);
 		m_unk0x60->EndCutScene();
 		if (m_unk0xa3c == tEventListResultSkipped || m_unk0xa3c == tEventListResultNo || m_unk0x9cc != 0) {
-			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(2, 0);
+			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(tScreenFadeIn, 0);
 		}
 
 		if (m_hasFigPosition != 0) {

@@ -91,17 +91,17 @@ void cWeaponIcespikes::InitialiseObject()
 		col[1] = (unsigned char) i255;
 		col[2] = (unsigned char) i255;
 		unsigned int color = *(unsigned int*) col;
-		sVec2 uv0(0.0f, 1.0f);
-		sVec2 uv1(1.0f, 1.0f);
-		sVec2 uv2(1.0f, 0.0f);
+		cTextureUV uv0(0.0f, 1.0f);
+		cTextureUV uv1(1.0f, 1.0f);
+		cTextureUV uv2(1.0f, 0.0f);
 
 		sIceShard* shard = m_unk0x198;
 		for (int i = 16; i != 0; i--) {
 			sIceVertex* v = shard->FUN_inline_Vertices();
 			shard->m_unk0x00.m_unk0x04 = 2;
-			*(sVec2*) &v[0].m_u = uv0;
-			*(sVec2*) &v[1].m_u = uv1;
-			*(sVec2*) &v[2].m_u = uv2;
+			v[0].m_uv = uv0;
+			v[1].m_uv = uv1;
+			v[2].m_uv = uv2;
 			v[0].m_color = color;
 			v[1].m_color = color;
 			v[2].m_color = color;
@@ -162,7 +162,7 @@ void cWeaponIcespikes::UseWeapon()
 		return;
 	}
 
-	m_unk0x188 = 1;
+	m_unk0x188 = tIceSpikeStateStart;
 
 	GetControl().SetUpdateSleep(0);
 
@@ -197,7 +197,7 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 
 		int state = m_unk0x188;
 		switch (state) {
-		case 2: {
+		case tIceSpikeStateRising: {
 			float time = p_time + m_unk0x18c;
 			m_unk0x18c = time;
 			float rise = time * (1.0f / cWeaponIcespikes::m_RiseTime);
@@ -205,7 +205,7 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 
 			if (time > cWeaponIcespikes::m_RiseTime) {
 				m_unk0x18c = 0.0f;
-				m_unk0x188 = 3;
+				m_unk0x188 = tIceSpikeStateHolding;
 				m_unk0x9d8 = cWeaponIcespikes::m_MaxHeight;
 			}
 
@@ -213,17 +213,17 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 			m_unk0x9dc.m_z = cRandom::GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_unk0x9dc.m_z;
 			break;
 		}
-		case 3: {
+		case tIceSpikeStateHolding: {
 			float time = p_time + m_unk0x18c;
 			m_unk0x18c = time;
 
 			if (time > cWeaponIcespikes::m_HoldTime) {
 				m_unk0x18c = 0.0f;
-				m_unk0x188 = 4;
+				m_unk0x188 = tIceSpikeStateMelting;
 			}
 			break;
 		}
-		case 4: {
+		case tIceSpikeStateMelting: {
 			float time = p_time + m_unk0x18c;
 			m_unk0x18c = time;
 			float invMelt = 1.0f / cWeaponIcespikes::m_MeltTime;
@@ -235,7 +235,7 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 			}
 			break;
 		}
-		case 5: {
+		case tIceSpikeStateShattered: {
 			float time = p_time + m_unk0x18c;
 			m_unk0x18c = time;
 			float offset = (1.0f - (2.0f / cWeaponIcespikes::m_MeltTime) * time) * cWeaponIcespikes::m_MaxHeight;
@@ -297,7 +297,7 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 		}
 		default:
 			m_unk0x18c = 0.0f;
-			m_unk0x188 = 2;
+			m_unk0x188 = tIceSpikeStateRising;
 			break;
 		}
 
@@ -311,8 +311,8 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x4864c0
 void cWeaponIcespikes::Render()
 {
-	if (m_state == tWeaponStateReleased && m_unk0x188 > 1) {
-		if (m_unk0x188 >= 5) {
+	if (m_state == tWeaponStateReleased && m_unk0x188 > tIceSpikeStateStart) {
+		if (m_unk0x188 >= tIceSpikeStateShattered) {
 			sIceShard* shard = m_unk0x198;
 
 			for (int i = 16; i != 0; i--) {
@@ -342,13 +342,13 @@ int cWeaponIcespikes::DropASpike()
 {
 	cLegoRacer* owner = m_unk0x190;
 
-	if (owner->m_unk0x64 != 4) {
+	if (owner->m_unk0x64 != tRacerTypeArcticBoss) {
 		return 0;
 	}
 
 	Vector position = *owner->GetPosition();
-	Vector spikePos = *(Vector*) ((cLegoBergRacer*) owner)->GetLastGroundContact();
-	Vector direction = *(Vector*) ((cLegoBergRacer*) owner)->GetSurfaceNormal();
+	Vector spikePos = *((cLegoBergRacer*) owner)->GetLastGroundContact();
+	Vector direction = *((cLegoBergRacer*) owner)->GetSurfaceNormal();
 	Vector delta = position;
 	delta -= spikePos;
 
@@ -373,7 +373,7 @@ int cWeaponIcespikes::DropASpike()
 // FUNCTION: LEGORACERS2 0x486700
 void cWeaponIcespikes::ShatterSpike()
 {
-	m_unk0x188 = 5;
+	m_unk0x188 = tIceSpikeStateShattered;
 	m_unk0x18c = 0.0f;
 	SleepWeaponCollision();
 

@@ -6,7 +6,7 @@
 #include "gamemanager.h"
 #include "textureblend.h"
 #include "aicommon.h"
-#include "aiinput.h"
+#include "inputstate.h"
 #include "objectlist.h"
 #include "unk44ca50.h"
 #include "surfacemanager.h"
@@ -111,24 +111,6 @@ public:
 	int m_unk0x46534;                 // 0x46534
 };
 
-// The processed controller state at +0xb4 / +0xc8 (16 bytes; 0x4b92b0 is another unit).
-struct sAIAnalog {
-	void CalculateEdgeValues(const sAIInput* p_state); // 0x4b92b0
-	// Zeroes the record from the last field down (InitialiseObject; the PS2 constructor stores 0xc0 .. 0xb4 in the
-	// same order). UNSURE-NAME
-	void Clear()
-	{
-		m_unk0x0c = 0;
-		m_unk0x08 = 0;
-		m_unk0x04 = 0;
-		m_unk0x00 = 0;
-	}
-	int m_unk0x00;
-	int m_unk0x04;
-	int m_unk0x08;
-	int m_unk0x0c;
-};
-
 class cInputDevice; // inputdevice.h
 
 // The sub-object at +0xf8 of the AI object (0x44cb80 / 0x44cb90 / 0x44cbe0, another unit).
@@ -159,16 +141,6 @@ struct sAIShieldDesc {
 
 // Member types of cLegoRacer with the inline constructors the original's constructor 0x4484b0 expands
 // (members in the init list, the vptr stored after them, K1).
-// The analog state at +0xb4 / +0xc8: cleared from the last field down.
-struct sAIAnalogRec : public sAIAnalog {
-	sAIAnalogRec()
-	{
-		m_unk0x0c = 0;
-		m_unk0x08 = 0;
-		m_unk0x04 = 0;
-		m_unk0x00 = 0;
-	}
-};
 // The sub-object at +0xf8, its leading vector cleared by 0x44cb80.
 struct sAITiltRec : public cAITilt {
 	sAITiltRec() { FUN_0044cb80(); } // PS2? cMagnaTrack::cMagnaTrack
@@ -191,7 +163,7 @@ struct sLegoCarForceFeedback {
 struct sAIQuat : public Quaternion {
 	sAIQuat(const Vector& p_v, float p_w)
 	{
-		*(Vector*) this = p_v;
+		Vector::operator=(p_v);
 		m_w = p_w;
 	}
 };
@@ -203,6 +175,9 @@ struct sRacerFollowCamera {
 	Vector m_forward; // 0x0c last car forward not parallel to the lift vector
 	Vector m_eye;     // 0x18 last eye position ((0, 200, 0) at init)
 };
+
+// cRacerGhostCar::m_unk0x46530 (bits 3-4 of the ghost mode flags): 1 records a ghost, 2 plays it back. UNSURE-NAME
+enum eGhostMode { tGhostModeRecord = 1, tGhostModePlayback = 2 };
 
 // cLegoRacer::m_unk0xdc, named after the PS2 SetModeDriving / SetModeOnFoot / SetModeStanding and BeginCutScene that
 // write it (the mech's 6..8 are mech.cpp's eMechMode). UNSURE-NAME
@@ -264,8 +239,8 @@ public:
 	void CheckRage(float p_time);
 	void BeginCutScene();
 	void EndCutScene();
-	sAIInput* GetControlData(int p_flag);
-	sAIAnalog* GetEdgeControlData(int p_flag);
+	sRawInput* GetControlData(int p_flag);            // PS2 cControlData* (HIGH)
+	sEdgeControlData* GetEdgeControlData(int p_flag); // PS2 sEdgeControlData* (HIGH)
 	void SetIgnoreControllerInputs(int p_flag);
 	int GetCinematicInterestRating();
 	void RemoveSounds();
@@ -289,7 +264,7 @@ public:
 		if (p_timer > 0.0f) {
 			p_timer = p_timer - p_dt;
 			if (p_timer < 0.0f) {
-				*(int*) &p_timer = 0;
+				p_timer = 0.0f;
 				return 1;
 			}
 		}
@@ -314,9 +289,9 @@ public:
 	cCamera* m_unk0xa8;                // 0xa8 the racer's camera (bonus games: SetCameraActive)
 	int m_unk0xac;                     // 0xac
 	sRawInput m_unk0xb0;               // 0xb0
-	sAIAnalogRec m_unk0xb4;            // 0xb4
+	sEdgeControlData m_unk0xb4;        // 0xb4
 	sRawInput m_unk0xc4;               // 0xc4
-	sAIAnalogRec m_unk0xc8;            // 0xc8
+	sEdgeControlData m_unk0xc8;        // 0xc8
 	unsigned int m_unk0xd8;            // 0xd8
 	int m_unk0xdc;                     // 0xdc
 	int m_unk0xe0;                     // 0xe0

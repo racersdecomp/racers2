@@ -36,7 +36,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x455cf0
 	virtual void EndCutScene()
 	{
-		m_unk0x2c8 = 1;
+		m_unk0x2c8 = tCarAIStateDriving;
 		m_unk0x26c = 0;
 	}
 	// FUNCTION: LEGORACERS2 0x455d10 FOLDED

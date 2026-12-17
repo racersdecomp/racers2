@@ -5,6 +5,13 @@
 #include "skelmobile.h"
 #include "aisupervisor.h"
 
+// cLegoRacer::m_unk0xdc of the berg racer (cLegoBergRacer::ChangeBergMode). UNSURE-NAME (from InitModeStanding /
+// ModeStanding / ModeRunning).
+enum eBergMode {
+	tBergModeStanding = 9,
+	tBergModeRunning = 10
+};
+
 class cSoundVoice;
 
 // Unit 0x43ddd0 - 0x43e9f0: "The Berg" (theberg.skn / .bsb / .md2, "BIG BERG RACER"), a character that
@@ -20,7 +27,7 @@ class cSoundVoice;
 // The animation controller at body+0x1e4 (also AI object +0x1f8; skelmobile.h m_unk0x1e4).
 typedef cAnimMaster cUnk0x1e4Anim;
 
-// The state of the AI's controls (GetControlData returns it): aiinput.h sAIInput.
+// The state of the AI's controls (GetControlData returns it): inputstate.h sRawInput (PS2 cControlData).
 
 // The position / rotation part of a body (at +0x58 of the body, the secondary vtable 0x531320).
 class cUnk0x58Part {
@@ -35,21 +42,6 @@ public:
 	virtual Quaternion* GetRot(); // rotation
 	virtual void SetPos(Vector* p_pos);
 	virtual void SetRot(Quaternion* p_rot);
-};
-
-// Footstep sound state at body+0x304.
-struct sBergVoice {
-	int m_unk0x00;           // 0x00
-	int m_unk0x04;           // 0x04
-	cSoundVoice* m_voice;    // 0x08
-	char m_unk0x0c[0x34 - 0x0c];
-	int m_unk0x34;           // 0x34
-	int m_unk0x38;           // 0x38
-	float m_unk0x3c;         // 0x3c
-	int m_unk0x40;           // 0x40
-	float m_unk0x44;         // 0x44
-	float m_unk0x48;         // 0x48
-	int m_unk0x4c;           // 0x4c
 };
 
 class cLegoBergRacer;
@@ -69,8 +61,7 @@ public:
 	virtual int GetObjectSize() { return sizeof(*this); }        // VTable0x50: 0x445ee0
 	int SpecialCameraControl(cCamera* p_camera, int& p_result);                         // VTable0x44: 0x43e450
 
-	// The footstep sound state overlays cWalkerSkeleton's 0x304 - 0x354.
-	sBergVoice* FUN_inline_Voice() { return (sBergVoice*) &m_footsteps; }
+	sSkelFootsteps* FUN_inline_Voice() { return &m_footsteps; } // UNSURE-NAME
 
 	cLegoBergRacer* m_ai; // 0x39c
 };
@@ -104,8 +95,8 @@ public:
 	void ModeRunning(float p_time);
 	void SetupFootsteps();
 	void ShutdownFootsteps();
-	void* GetLastGroundContact();
-	void* GetSurfaceNormal();
+	Vector* GetLastGroundContact();
+	Vector* GetSurfaceNormal();
 	// cLegoRacer's other slots (not decompiled for this class; empty here).
 	void SetPosition(const Vector& p_pos, int p_flag); // 0x446640 (the original shares cLegoMechRacer's function)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED

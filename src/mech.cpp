@@ -22,6 +22,7 @@ static const float c_mechTau = c_mechPi * 2.0f;
 #include "animmaster.h"
 #include "soundmanager.h"
 #include "unk679e34.h"
+#include "aicontroller.h"
 
 // The mech's movement modes (m_unk0xdc; ChangeMechMode, PS2).
 enum eMechMode {
@@ -98,7 +99,7 @@ void cLegoMechRacer::InitialiseObject()
 	}
 
 	cObjectControl& flags = m_unk0x1f4->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
-	flags.SetAIData(6);
+	flags.SetAIData(tAIDataWalker);
 	cCollisionSystem::EnableCollisions(m_unk0x1f4->cMobilePhysics::GetCollisionObject());
 	m_unk0x90 = g_unk0x542af0;
 	m_unk0x1f8 = m_unk0x1f4->m_unk0x1e4;
@@ -173,8 +174,8 @@ int cLegoMechRacer::UpdateObject(float p_time)
 		break;
 	}
 
-	unsigned int bits = *(unsigned int*) GetControlData(0);
-	int analog = ((signed char*) &bits)[2];
+	sRawInput input = *GetControlData(0);
+	int analog = input.m_d[0];
 	float value = analog * 0.007874016f;
 	float steer = 0.0f;
 	if (value > 0.1f) {
@@ -230,7 +231,7 @@ void cLegoMechRacer::InitModeStanding()
 // FUNCTION: LEGORACERS2 0x446420
 void cLegoMechRacer::ModeStanding(float p_time)
 {
-	sAIInput in = *GetControlData(0);
+	sRawInput in = *GetControlData(0);
 	if (in.m_bit0) {
 		ChangeMechMode(7);
 	}
@@ -264,11 +265,11 @@ void cLegoMechRacer::ModeRunning(float p_time)
 		m_unk0x1f8->SetManualParameters(0, 1.0f, 1.0f - m_unk0x224, 0);
 	}
 
-	unsigned int buttons = *(unsigned int*) GetControlData(0);
-	if (buttons & 0x200) {
+	sRawInput input = *GetControlData(0);
+	if (input.m_bit1) {
 		m_unk0x220 = m_unk0x220 - m_RunScaleAddition * 3.0f;
 	}
-	else if (buttons & 0x100) {
+	else if (input.m_bit0) {
 		if (m_unk0x220 < m_MaxRunScale) {
 			m_unk0x220 = m_RunScaleAddition + m_unk0x220;
 			if (m_unk0x220 > m_MaxRunScale) {

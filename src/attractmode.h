@@ -22,7 +22,8 @@ public:
 
 	int StateCountdown(float p_dt);  // state 1: count down the timer
 	int StateActive(float p_dt);  // state 2: show or hide the prompt
-	int StateMenu(int p_a);  // state 3 (a folded `return 1`; the front-end calls it with an int)
+	int StateMenu(float p_dt); // state 3 (PS2 signature; a folded `return 1`)
+	int StateMenu(int p_a);    // what the front-end calls with an int (same folded code). UNSURE-NAME
 	void StartDemoRace();           // start the next demo
 	void Sleep();           // go to state 0
 	void StartTimer();           // go to state 1

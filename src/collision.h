@@ -35,7 +35,7 @@ struct sUnk0x4f4eb0 {
 class cUnk0x535fc0 {
 public:
 	virtual ~cUnk0x535fc0() {} // 0x4b96d0 (scalar deleting destructor)
-	virtual int FindCollision(scCollisionManager*& p_out) = 0;
+	virtual int FindCollision(cCollisionInfo*& p_out) = 0; // PS2 FindCollision(cCollisionInfo*&)
 	virtual int GetClosestMobiles(const Vector& p_centre, float p_radius, void* p_a) = 0;
 	virtual int RayIntersect(const Vector& p_start, const Vector& p_end, cCollisionInfo& p_result) = 0;
 	virtual void UpdatePosition(cCollisionObject* p_body, const Vector& p_pos, const Matrix& p_rot, int p_c) = 0;
@@ -60,7 +60,7 @@ public:
 	void DisableObjectInternal(cCollisionObject* p_body);
 	void EnableObjectInternal(cCollisionObject* p_body);
 	int FreeMemoryInternal(cUnk0x4fa8f0*& p_buffer);                // free
-	int FindCollision(scCollisionManager*& p_out);
+	int FindCollision(cCollisionInfo*& p_out);
 	int GetClosestMobiles(const Vector& p_centre, float p_radius, void* p_a);
 	int RayIntersect(const Vector& p_start, const Vector& p_end, cCollisionInfo& p_result);
 	float RestObject(sUnk0x4f4eb0* p_object, const Vector& p_dir, float p_epsilon);

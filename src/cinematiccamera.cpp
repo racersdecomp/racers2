@@ -46,9 +46,32 @@ cRegisterCinematicTarget g_cinematicTargetFactory;
 // GLOBAL: LEGORACERS2 0x5435c0
 cObjectFactory* g_unk0x5435c0 = &g_cinematicTargetFactory;
 
+// cCinematicCamera's description (PS2 sInit naming; UNSURE-NAME, no PS2 layout): identity placement and an int,
+// m_unk0x50, read back by the ctor. The default values are the null camera's: name "NoName", parent "",
+// m_unk0x50 = 1. One expression: the two name temporaries are arguments (both slots live at once, parent built
+// first); the object is 0x54 bytes.
+struct sInitCinematicCamera : public sInitCObject {
+	sInitCinematicCamera(const String24& p_name, const String24& p_parent)
+		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &p_name, &p_parent)
+	{
+		m_pos.m_x = 0;
+		m_pos.m_y = 0;
+		m_pos.m_z = 0;
+		m_rot.Vector::operator=(Vector(0.0f, 0.0f, 0.0f));
+		m_rot.m_w = 1.0f;
+		m_unk0x50 = 1;
+	}
+
+	sObjectDesc* Get() { return (sObjectDesc*) this; }
+
+	Vector m_pos;     // 0x34
+	Quaternion m_rot; // 0x40
+	int m_unk0x50;    // 0x50
+};
+
 // FUNCTION: LEGORACERS2 0x45b2b0
 cCinematicCamera::cCinematicCamera(sObjectDesc* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_spline(0), m_trackSpline(0), m_unk0xa0(*(int*) &p_desc->m_placement.m_coF)
+	: cObject(tGeneral, p_desc, 0), m_spline(0), m_trackSpline(0), m_unk0xa0(((sInitCinematicCamera*) p_desc)->m_unk0x50)
 {
 	Matrix matrix;
 	const Quaternion& rot = p_desc->m_placement.m_rot; // UNSURE-REF: reference local reproduces original order; author intent unverified
@@ -168,38 +191,9 @@ cCinematicTarget::cCinematicTarget(sObjectDesc* p_desc)
 }
 
 
-// The null camera's description: name "NoName", parent "", identity placement, m_unk0x1c = 1 (an
-// int, read back as such by cCinematicCamera). Raw name arrays, so nothing is default-constructed:
-// the original fills the frame directly (two String24 temporaries copied in). One expression: the two
-// name temporaries are arguments (both slots live at once, parent built first); the rotation's
-// vector part goes through its own zero temporary (b49 a); the frame object is 0x54 bytes.
-struct sCinematicNullDesc {
-	sCinematicNullDesc(const String24& p_name, const String24& p_parent)
-		: m_flags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-	{
-		*(String24*) m_name = p_name;
-		*(String24*) m_parentName = p_parent;
-		m_pos.m_x = 0;
-		m_pos.m_y = 0;
-		m_pos.m_z = 0;
-		*(Vector*) &m_rot = Vector(0.0f, 0.0f, 0.0f);
-		m_rot.m_w = 1.0f;
-		m_unk0x50 = 1;
-	}
-
-	sObjectDesc* Get() { return (sObjectDesc*) this; }
-
-	cObjectControl m_flags;       // 0x00
-	char m_name[0x18];          // 0x04
-	char m_parentName[0x18];    // 0x1c
-	Vector m_pos;                // 0x34
-	Quaternion m_rot;                // 0x40
-	int m_unk0x50;              // 0x50
-};
-
 // FUNCTION: LEGORACERS2 0x45b780
 cCinematicNullCamera::cCinematicNullCamera()
-	: cCinematicCamera(sCinematicNullDesc(String24("NoName"), String24(g_emptyName)).Get())
+	: cCinematicCamera(sInitCinematicCamera(String24("NoName"), String24(g_emptyName)).Get())
 {
 }
 

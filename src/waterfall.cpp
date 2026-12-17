@@ -185,7 +185,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 		Vector dir;
 		Vector min;
 		int bestIndex = 0;
-		cWaterFallVertices* vertices = (cWaterFallVertices*) model->m_groups->m_meshes->m_pVertexBuffer;
+		cVertexBuffer* vertices = model->m_groups->m_meshes->m_pVertexBuffer;
 		Matrix matrix;
 		matrix = m_target->m_pRenderObject->m_rot;
 		float bestLength = 0.0f;
@@ -201,14 +201,14 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 			sModelGroup* group = &model->m_groups[i];
 			for (m = 0; m < group->m_numMeshes; m++) {
 				cRenderGroup* mesh = &group->m_meshes[m];
-				*(unsigned char*) &mesh->m_flags.m_word |= 0x20;
+				mesh->m_flags.m_effects.m_noCulling = 1;
 			}
 		}
 
 		if (vertices->Open(0, 0, 1, 0) == 1) {
 			sWaterFallPoint* points = m_points;
 			for (i = 0; i < count; i++) {
-				float y = vertices->GetVector(i)[1];
+				float y = vertices->GetVector(i)->m_y;
 				if (y < m_minY) {
 					m_minY = y;
 				}
@@ -216,20 +216,20 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 
 			for (i = 0; i < count; i++) {
 				if (m_numPoints < 0x10) {
-					if (AbsBits(m_minY - vertices->GetVector(i)[1]) < 0.05f) {
+					if (AbsBits(m_minY - vertices->GetVector(i)->m_y) < 0.05f) {
 						int j;
 						for (j = 0; j < m_numPoints; j++) {
-							float* w = vertices->GetVector(i);
-							if (AbsBits(w[0] - points[j].m_pos.m_x) <= 0.0001f &&
-								AbsBits(w[1] - points[j].m_pos.m_y) <= 0.0001f &&
-								AbsBits(w[2] - points[j].m_pos.m_z) <= 0.0001f) {
+							Vector* w = vertices->GetVector(i);
+							if (AbsBits(w->m_x - points[j].m_pos.m_x) <= 0.0001f &&
+								AbsBits(w->m_y - points[j].m_pos.m_y) <= 0.0001f &&
+								AbsBits(w->m_z - points[j].m_pos.m_z) <= 0.0001f) {
 								break;
 							}
 						}
 
 						if (j == m_numPoints) {
-							points[m_numPoints].m_pos = *(Vector*) vertices->GetVector(i);
-							dir = *(Vector*) vertices->GetNormal(i);
+							points[m_numPoints].m_pos = *vertices->GetVector(i);
+							dir = *vertices->GetNormal(i);
 							dir.m_y = 0.0f;
 							if (dir.m_z * dir.m_z + dir.m_x * dir.m_x > 0.01f) {
 								dir.Normalise();
@@ -361,27 +361,27 @@ void cWaterFall::UpdateModel()
 {
 	sModelGroup* group = m_target->m_pRenderObject->m_pModel->FUN_inline_FindGroup(1);
 	cRenderGroup* meshes = group ? group->m_meshes : 0;
-	cWaterFallVertices* vertices = (cWaterFallVertices*) meshes->m_pVertexBuffer;
+	cVertexBuffer* vertices = meshes->m_pVertexBuffer;
 	float deltaU;
 	float deltaV;
 	int offset;
 	switch (m_desc.m_mode) {
-	case 0:
+	case tWaterFallScrollU:
 		deltaU = m_desc.m_scroll[0];
 		deltaV = m_desc.m_scroll[1];
 		offset = vertices->GetTextureCoordsOffset();
 		break;
-	case 1:
+	case tWaterFallScrollV:
 		deltaU = m_desc.m_scroll[0];
 		deltaV = m_desc.m_scroll[1];
 		offset = vertices->GetTextureCoordsOffset() + 4;
 		break;
-	case 2:
+	case tWaterFallScrollReverseU:
 		deltaU = -m_desc.m_scroll[0];
 		deltaV = -m_desc.m_scroll[1];
 		offset = vertices->GetTextureCoordsOffset();
 		break;
-	case 3:
+	case tWaterFallScrollReverseV:
 		deltaU = -m_desc.m_scroll[0];
 		deltaV = -m_desc.m_scroll[1];
 		offset = vertices->GetTextureCoordsOffset() + 4;
@@ -795,16 +795,6 @@ done:
 	m_attached = 0;
 }
 
-// Bit fields of cObject::m_flags (0x4d02e0).
-struct sSteamPointFlags {
-	unsigned int m_bit0 : 1;
-	unsigned int m_bit1 : 1;
-	unsigned int m_bit2 : 1;
-	unsigned int m_bit3 : 1;
-	unsigned int m_unk4 : 21;
-	unsigned int m_changed : 1; // 0x2000000
-};
-
 // FUNCTION: LEGORACERS2 0x4d02e0
 void cSteamPoint::InitialiseObject()
 {
@@ -825,18 +815,11 @@ void cSteamPoint::InitialiseObject()
 	}
 
 	unsigned int visible = m_desc.m_unk0x9c != 0;
-	sSteamPointFlags& flags = (sSteamPointFlags&) GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
-	if (flags.m_bit3 != visible) {
-		flags.m_bit3 = visible;
-		if (flags.m_bit3 == 0) {
-			flags.m_changed = 1;
-		}
-	}
+	cObjectControl& flags = GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
+	flags.SetRenderSleep(visible);
 
 	visible = m_desc.m_unk0x9c != 0;
-	if (flags.m_bit2 != visible) {
-		flags.m_bit2 = visible;
-	}
+	flags.SetUpdateSleep(visible);
 }
 
 // FUNCTION: LEGORACERS2 0x4d0400

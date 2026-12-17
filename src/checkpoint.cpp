@@ -18,6 +18,7 @@ static const float c_cpTwoPi = c_pi * 2.0f;
 #include "visualise.h"
 #include "laptimes.h"
 #include "unk679e34.h"
+#include "aicontroller.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -91,7 +92,7 @@ int cCheckPoint::GetObjectSize()
 void cCheckPoint::InitialiseObject()
 {
 	cGeneralStatic::InitialiseObject();
-	GetControl().SetAIData(5);
+	GetControl().SetAIData(tAIDataCheckpoint);
 	cModel* model = m_pRenderObject->m_pModel;
 	m_model = model;
 	m_activeModel = model;
@@ -113,7 +114,7 @@ struct sGateVec : public Vector {};
 static inline sGateVec GateSub(const Vector& p_a, const Vector& p_b) // HELPER-FIT
 {
 	sGateVec r;
-	*(Vector*) &r = p_a;
+	r.Vector::operator=(p_a);
 	r -= p_b;
 	return r;
 }
@@ -195,7 +196,8 @@ int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p
 // FUNCTION: LEGORACERS2 0x4bbf60
 cCheckPointSupervisor::cCheckPointSupervisor(sObjectDesc& p_desc)
 	: cObject(tGeneral, &p_desc, 0), m_lapTimer(0), m_reset(1), m_laps(1), m_loop(0),
-	  m_count(*(int*) &p_desc.m_placement.m_pos.m_y), m_start(*(int*) &p_desc.m_placement.m_pos.m_x),
+	  m_count(static_cast<sInitCheckPointSupervisor&>(static_cast<sInitCObject&>(p_desc)).m_count),
+	  m_start(static_cast<sInitCheckPointSupervisor&>(static_cast<sInitCObject&>(p_desc)).m_start),
 	  m_racerCount(0), m_humanCount(0), m_finished(0), m_unk0x364(0)
 {
 	for (int i = 0; i < 50; i++) {
@@ -595,7 +597,7 @@ Vector* cCheckPointObjectInfo::GetCPDir()
 			up.m_y = 0;
 			up.m_z = 1.0f;
 			NearestCPDirNormalised = 1;
-			(Vector&) m_direction = up;
+			m_direction = up;
 		}
 	}
 
@@ -614,7 +616,7 @@ void cCheckPointObjectInfo::ResetInfo()
 	zero.m_y = 0;
 	zero.m_z = 0;
 	CurrentCPIndex = 0;
-	(Vector&) m_direction = zero;
+	m_direction = zero;
 	m_distance = 0;
 	m_lap = 0;
 	m_progress = 0;

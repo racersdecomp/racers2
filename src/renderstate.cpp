@@ -18,7 +18,7 @@
 #include "display.h"
 #include "renderstate.h"
 
-// UNIT-COUNT-PAD: 12 symbols; the file-context tie (G10) of the material builder 0x4e2850 (tools/header_pads.tsv).
+// UNIT-COUNT-PAD: 14 symbols; the file-context tie (G10) of the material builder 0x4e2850 (tools/header_pads.tsv).
 // op126 (header batch 12-15), full cmp.sh per size after son96's bgra.h -1: 0 = 97.59, 9 = 95.00, 10..12 = 97.16,
 // 13 = 94.76, 14 and 15 = 100.00, 16/17 = 99.81. The closure has no missing PS2 declaration (son98's cMaterial /
 // cRenderer / cRenderCache candidates are already declared under FUN_ names). op130: 14 -> 30 because the 16
@@ -29,8 +29,9 @@
 // resolve-pads (g10solve --resolve-pads): was 2, exact D = 3,14-17,20,22,42-43,51,53,57-58
 // resolve-pads (g10solve --resolve-pads): was 5, exact D = 6-9,12,14,34-35,43,45,49-50,59
 // resolve-pads (g10solve --resolve-pads): was 2, exact D = 2,13-16,19,21,41-42,50,52,56-57
-// resolve-pads (g10solve --resolve-pads): was 4, exact D = 8-9,17,19,23-24,33,44-47,50,52
-extern int g_tempRsPad0, g_tempRsPad1, g_tempRsPad2, g_tempRsPad3, g_tempRsPad4, g_tempRsPad5, g_tempRsPad6, g_tempRsPad7, g_tempRsPad8, g_tempRsPad9, g_tempRsPad10, g_tempRsPad11;
+// resolve-pads (g10solve --resolve-pads): was 4, exact D = 2,13-16,19,21,41-42,50,52,56-57
+// resolve-pads (g10solve --resolve-pads): was 6, exact D = 8-9,17,19,23-24,33,44-47,50,52
+extern int g_tempRsPad0, g_tempRsPad1, g_tempRsPad2, g_tempRsPad3, g_tempRsPad4, g_tempRsPad5, g_tempRsPad6, g_tempRsPad7, g_tempRsPad8, g_tempRsPad9, g_tempRsPad10, g_tempRsPad11, g_tempRsPad12, g_tempRsPad13;
 
 
 // FUNCTION: LEGORACERS2 0x4e1950

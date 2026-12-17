@@ -228,12 +228,12 @@ void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
 	if (p_entry.m_type == tRenderGroup) {
 		inst = (cRenderObject*) p_entry.m_transform;
 		mesh = (cRenderGroup*) p_entry.m_data;
-		((sRenderEffects*) &mesh->m_flags)->m_noClipping = ~(inst->m_flags >> 3) & 1;
+		mesh->SetNoClipping(~(inst->m_flags >> 3) & 1);
 		::SetRenderPipeline(this, tGenericRendering);
 
 		if (m_pLastRenderObject != inst) {
 			m_pLastRenderObject = inst;
-			SetWorldMatrix((Quaternion*) &inst->m_rot, &inst->m_pos);
+			SetWorldMatrix(&inst->m_rot, &inst->m_pos);
 			float radius = inst->m_pModel->m_radius;
 			SetupLights(&inst->m_pos, radius, inst->m_pModel->m_globalLight, inst->m_lights);
 		}

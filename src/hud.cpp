@@ -875,7 +875,7 @@ int cHUD::UpdateObject(float p_time)
 			}
 		}
 		else if (gTheGameManager.m_gameState == tGSBattle) {
-			if (gTheGameManager.m_pBattleManager->m_state < 4) {
+			if (gTheGameManager.m_pBattleManager->m_state < tBattleStateResult) {
 				if (gpRaceData->m_numberOfRacers == 2) {
 					UpdateCPArrow(p_time);
 				}
@@ -937,7 +937,7 @@ int cHUD::UpdateObject(float p_time)
 				}
 			}
 			else {
-				done = gTheGameManager.m_pBattleManager->m_state == 6;
+				done = gTheGameManager.m_pBattleManager->m_state == tBattleStateWaitButton;
 			}
 			if (done) {
 				m_texts[2]->SetFont(*gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal]);
@@ -2189,7 +2189,7 @@ void cGreenHudArrowThing::SetZTesting(int p_a)
 		cRenderGroup* meshes = group->m_meshes;
 		int numMeshes = group->m_numMeshes;
 		for (int j = 0; j < numMeshes; j++) {
-			((sRenderEffects*) &meshes[j].m_flags)->m_noZTesting = (p_a == 0);
+			meshes[j].m_flags.m_effects.m_noZTesting = (p_a == 0);
 			meshes[j].FUN_inline_SetMaterial(m_materialIndex);
 		}
 	}

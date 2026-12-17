@@ -7,6 +7,7 @@
 #include "gamemanager.h"
 #include "terrain.h"
 #include "soundmanager.h"
+#include "aicontroller.h"
 #include <math.h>
 
 // Static initialisers: 0x489070 (2 pi, from maths.h), 0x489090 (builds the brick's description
@@ -81,7 +82,7 @@ void cWeaponPickup::InitialiseObject()
 	cGeneralStatic::InitialiseObject();
 	cObject::m_radius = 1.0f;
 	gTheGameManager.m_pWeaponsManager->RegisterPickup(this);
-	GetControl().SetAIData(2);
+	GetControl().SetAIData(tAIDataPickup);
 	m_child->InitialiseObject();
 	cCollisionSystem::DisableCollisions(m_child->m_pCollObject);
 	m_unk0xbc = zero;

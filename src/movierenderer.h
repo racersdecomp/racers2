@@ -5,6 +5,7 @@
 
 #include <d3d8.h>
 
+#include "bgra.h"
 #include "display.h" // cTextureEntrySub
 
 // Unit 0x4994e0 - 0x49a370: the game's DirectShow video renderer (see movierenderer.cpp).
@@ -13,25 +14,14 @@
 // One corner of a tile's screen-space quad (FVF 0x1c4: XYZRHW | DIFFUSE | SPECULAR | TEX1).
 // SIZE 0x20
 struct sMovieVertex {
-	sMovieVertex() : m_z(0.0f)
-	{
-		unsigned char* colours = (unsigned char*) &m_diffuse;
-		colours[0] = 0;
-		colours[1] = 0;
-		colours[2] = 0;
-		colours[3] = 0;
-		colours[4] = 0;
-		colours[5] = 0;
-		colours[6] = 0;
-		colours[7] = 0;
-	}
+	sMovieVertex() : m_z(0.0f), m_diffuse(0, 0, 0, 0), m_specular(0, 0, 0, 0) {}
 
 	float m_x;                // 0x00
 	float m_y;                // 0x04
 	float m_z;                // 0x08
 	float m_rhw;              // 0x0c
-	unsigned int m_diffuse;   // 0x10
-	unsigned int m_specular;  // 0x14
+	cBGRA m_diffuse;          // 0x10
+	cBGRA m_specular;         // 0x14
 	float m_tu;               // 0x18
 	float m_tv;               // 0x1c
 };

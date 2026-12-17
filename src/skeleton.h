@@ -152,15 +152,14 @@ public:
 	int ConvertInitDataToNewFormat(void* p_aV, unsigned int& p_bV, int p_c, unsigned int p_dV)
 	{
 		int p_a = (int) p_aV;
-		int p_b = (int) &p_bV;
 		int p_d = (int) p_dV;
 		if (p_c == 0) {
-			if (*(int*) p_b == 0x1f8) {
-				*(int*) p_b = 0x1f0;
+			if (p_bV == 0x1f8) {
+				p_bV = 0x1f0;
 				return 1;
 			}
 
-			if (*(int*) p_b == 0x1f0) {
+			if (p_bV == 0x1f0) {
 				return 1;
 			}
 		}

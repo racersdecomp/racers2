@@ -139,7 +139,7 @@ char* sFileName::GetFileExtension() const
 		return NULL;
 	}
 
-	return (char*) &m_name[i + 1];
+	return const_cast<char*>(&m_name[i + 1]);
 }
 
 // FUNCTION: LEGORACERS2 0x4a23e0
@@ -265,8 +265,8 @@ void cFileCat::Initialise(int p_force)
 		}
 		break;
 	}
-	case 2:
-	case 3: {
+	case tFileSysModeCompressed:
+	case tFileSysModeCD: {
 		cFile list(m_listName, tFileRead, 0);
 		int size = list.Size();
 		m_entries = (sFileEntry*) cMemorySystem::GetMemorySys()->GetMemory(size, "cFileCat: File entry list");
@@ -316,7 +316,7 @@ void cFileCat::RegisterFileForReading(const char* p_name, cFile* p_file)
 
 			int size = p_file->Size();
 			sFileEntry entry;
-			(sFileName&) entry = name;
+			entry.sFileName::operator=(name);
 			entry.m_offset = m_dataSize;
 			entry.m_size = size;
 
@@ -345,7 +345,7 @@ void cFileCat::RegisterFileForReading(const char* p_name, cFile* p_file)
 // FUNCTION: LEGORACERS2 0x4a2a30
 int cFileCat::OpenReleaseFile(const char* p_name, int& p_found, cFile* p_file)
 {
-	if (m_mode < 2) {
+	if (m_mode < tFileSysModeCompressed) {
 		return 0;
 	}
 
@@ -437,7 +437,7 @@ int cFileCat::GetFileSize(cFile* p_file)
 // FUNCTION: LEGORACERS2 0x4a2c60
 int cFileCat::FileExists(const char* p_name)
 {
-	if (m_mode < 2 || m_flags & 1) {
+	if (m_mode < tFileSysModeCompressed || m_flags & 1) {
 		return cFile::FUN_004a4b80(p_name);
 	}
 

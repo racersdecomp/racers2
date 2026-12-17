@@ -108,10 +108,10 @@ int ciCollisionSystem::FreeMemoryInternal(cUnk0x4fa8f0*& p_buffer)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e40
-int ciCollisionSystem::FindCollision(scCollisionManager*& p_out)
+int ciCollisionSystem::FindCollision(cCollisionInfo*& p_out)
 {
 	pPartitioner->Intersect();
-	p_out = pCollisionManager;
+	p_out = pCollisionManager->m_contacts;
 	return pCollisionManager->m_count;
 }
 

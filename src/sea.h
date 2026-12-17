@@ -6,12 +6,13 @@
 #include "rgba.h"
 #include "vec2.h"
 #include "objectfactory.h"
+#include "textureuv.h"
 
 struct cRenderGroup;
 
 class cTerrain2;
-class cSeaVertexBuffer;
-class cSeaIndexBuffer;
+class cVertexBuffer;
+class cPrimitiveBuffer;
 
 // Unit 0x4fdd20 - 0x4ff8f0. The boundary at 0x4ff8e0 / 0x4ff8f0 belongs to the next unit, whose
 // first function is the pi initialiser of the sound unit; 0x4fdd10 / 0x4fdd20 is this unit's own.
@@ -70,8 +71,7 @@ struct sSeaCell {
 
 	sSeaVec2 m_pos;             // 0x00 x, z
 	sSeaVec2 m_size;            // 0x08 width, depth
-	float m_u;                  // 0x10
-	float m_v;                  // 0x14
+	cTextureUV m_uv;            // 0x10 texture coordinates
 	signed char m_tileX;        // 0x18
 	signed char m_tileY;        // 0x19
 	signed char m_type;         // 0x1a 0 = inner, 1 = edge, 2 = skirt
@@ -97,39 +97,6 @@ struct sSeaCorners {
 	Vector m_points[8];
 };
 
-// Description LoadMaterial of the renderer takes to create the water material: all zero except a
-// flag. 0x58 bytes on the stack.
-// A D3DCOLORVALUE built in place (the original assigns each colour from a temporary).
-struct sSeaColourValue {
-	sSeaColourValue() {}
-	sSeaColourValue(float p_r, float p_g, float p_b, float p_a) : m_r(p_r), m_g(p_g), m_b(p_b), m_a(p_a) {}
-
-	float m_r;
-	float m_g;
-	float m_b;
-	float m_a;
-};
-
-struct sSeaMaterial {
-	sSeaMaterial()
-	{
-		m_unk0x48 = 0;
-		m_unk0x54 = 0;
-		m_unk0x4c = 0;
-	}
-
-	sSeaColourValue m_diffuse;  // 0x00
-	sSeaColourValue m_ambient;  // 0x10
-	sSeaColourValue m_specular; // 0x20
-	sSeaColourValue m_emissive; // 0x30
-	float m_power;              // 0x40
-	int m_unk0x44;      // 0x44
-	int m_unk0x48;      // 0x48 set to 1
-	char m_unk0x4c;     // 0x4c
-	int m_unk0x50;      // 0x50
-	int m_unk0x54;      // 0x54
-};
-
 // SIZE 0x260
 // VTABLE: LEGORACERS2 0x5372b0
 class cSea : public cObject {
@@ -152,8 +119,8 @@ public:
 	sSeaCell* m_unk0x1b4;          // 0x1b4 cells
 	int m_unk0x1b8;                // 0x1b8
 	cRenderGroup* m_unk0x1bc;        // 0x1bc
-	cSeaVertexBuffer* m_unk0x1c0;  // 0x1c0
-	cSeaIndexBuffer* m_unk0x1c4;   // 0x1c4
+	cVertexBuffer* m_unk0x1c0;  // 0x1c0
+	cPrimitiveBuffer* m_unk0x1c4;   // 0x1c4
 	int m_unk0x1c8;                // 0x1c8 number of cells
 	int m_unk0x1cc;                // 0x1cc number of inner cells
 	int m_unk0x1d0;                // 0x1d0 number of edge cells
@@ -176,7 +143,7 @@ public:
 	float m_unk0x234;              // 0x234 fade distance
 	sVec2 m_unk0x238;              // 0x238 texture scroll (u, v), added to each cell's uv pair
 	cBGRA m_unk0x240;         // 0x240 vertex colour
-	short* m_unk0x244;             // 0x244 index write pointer
+	unsigned short* m_unk0x244;    // 0x244 index write pointer
 	cTerrain2* m_unk0x248;         // 0x248
 	int m_unk0x24c;                // 0x24c
 	int m_unk0x250;                // 0x250 colour offset within a vertex

@@ -11,6 +11,13 @@
 // clock. The class names are guesses; the manager's vtable (0x535f84) and its virtual functions
 // are in the next unit ("ATDControlInterfacePollMutex").
 
+// cControlInterface::m_unk0x28: how a released key axis goes back to 0, by m_unk0x24 per step or by halving.
+// UNSURE-NAME
+enum eAxisReturnMode {
+	tAxisReturnStep = 1,
+	tAxisReturnHalve = 2
+};
+
 // PS2 enums of a mapping (cControllerMapper::DestControlType / SourceControlType).
 enum eDestControlType {
 	tDestControlAxis = 0,
@@ -154,7 +161,7 @@ struct sUnk0x54a330Data {
 		m_unk0x18 = 0;
 		m_unk0x20 = 0.1f;
 		m_unk0x24 = 0.1f;
-		m_unk0x28 = 2;
+		m_unk0x28 = tAxisReturnHalve;
 		m_paused = 0;
 		m_unk0x68 = 0;
 		m_pauseTime.m_real.m_sec = 0;

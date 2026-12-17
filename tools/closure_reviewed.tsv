@@ -21,9 +21,9 @@ minifig.cpp	raw	m_unk0x(124|60|174) [+-]	value arithmetic on a member, not an of
 minifig.cpp	enum	m_unk0x90 == -2	face-ID sentinel (-1 alien, -2 Rama body), not a state (card item 3)	son128
 minifig.cpp	desc	done	sMiniFigDesc : sInitCObject; body descs sInitSkeleton (op142); MyInitHeadGM is sInitGeneralMobile, cGeneralMobileFadable(8, &MyInitHeadGM) cast-free (op143 D1 twin collapse)	op143
 legocar.cpp	raw	m_unk0x[0-9a-f]+ [+-] ([0-9]+\.[0-9]+f|1\))	float / count arithmetic on a member (x + 1.0f, x - 0.1f, count - 1), not a byte offset (card item 2)	op137
-legocar.cpp	enum	188-200	switch on the wheel index i (0..3), not a state (card item 3)	op137
-legocar.cpp	enum	395-450	switch on the wheel index i (0..3) for wheel positions / directions, not a state (card item 3)	op137
-legocar.cpp	enum	228-256	wheel model type (sCarBuilderEntry m_type 1..13) -> engine sound; type names unknown (no PS2 enum, no data names) (card item 3)	op137
+legocar.cpp	enum	154-166	switch on the wheel index i (0..3), not a state (card item 3)	op137
+legocar.cpp	enum	361-416	switch on the wheel index i (0..3) for wheel positions / directions, not a state (card item 3)	op137
+legocar.cpp	enum	194-222	wheel model type (sCarBuilderEntry m_type 1..13) -> engine sound; type names unknown (no PS2 enum, no data names) (card item 3)	op137
 legocar.cpp	enum	m_unk0x1d0->m_type != 0xd	wheel model type 13 (no skid sound); same unnamed wheel type ids (card item 3)	op137
 legocar.cpp	desc	done	sInitLegoCar : sInitCar (D5; sCarDesc renamed to PS2 sInitCar by op156)	op137
 splineskeleton.cpp	enum	^\s*case [23]:	ConvertInitDataToNewFormat switch on the init-data command (2/3 = old description layouts), not a state	son129
@@ -219,6 +219,11 @@ shockwave.cpp	inherent	\*\(Vector\*\) node->m_userFloats	cParticle::m_userFloats
 modelinstance.cpp	inherent	\*\(int\*\) &m_fade	float bit-pattern nonzero test (IsFading): VC6 emits a float compare for `!= 0.0f` (measured), so the original integer test is deliberate; PS2 cRenderObject::Fade is float, no member type replaces it	sav16
 localisation.cpp	inherent	\(char\*\) m_data \+ offset	variable-offset header read: numStrings sits after charTable[numChars] (offset = numChars*4 + 8), no fixed struct field exists (localisation.h documents the layout)	sav16
 localisation.cpp	inherent	m_records \+ m_StringLookupEntrySize	variable-size record walk: the int at the end of each m_StringLookupEntrySize-byte record is the string offset; no fixed struct replaces it	sav16
+aisupervisor.cpp	inherent	\(char\*\) &target->m_unk0x14	COPY_VARS takes a char* destination and copies the 18000-entry replay array bytewise; the raw pointer is the macro's interface, not an offset	sav24
+sea.cpp	inherent	p_sea->m_unk0x25c	vertex-batch write cursor (char* into a D3D vertex buffer) with runtime field offsets 0x250 / 0x254 / 0x258; stride/byte-buffer walk, no fixed member type	sav24
+sea.cpp	inherent	\*\(int\*\) &m_unk0x240	m_unk0x240 is cBGRA and the renderer returns the vertex colour as a packed int word; the dword copy is the colour pun (cBGRA has no packed accessor)	sav24
+sea.cpp	inherent	\(unsigned int&\) depth	float sign-bit test (depth < 0); the bit view is the real shape, same family as op157's float-sign auto-exemption (rule S17)	sav24
+legocar.cpp	inherent	\*\(float\*\) p_value	ProcessMessage gets a void* payload; the pit-surface message's payload is a float and the int local is the pointer slot; the typed read through void* is the API's real shape	sav24
 terrain2.cpp	inherent	\*\(\(Vector\*\) &tile->m_corner	INHERENT: corner storage must stay ctor-free POD (a Vector corner emits the nested constructor iterator: measured 0x4cc300 100->93.40, 0x4c95b0 99.49->88.99) while GetVertexPos is PS2 cTerrain2::GetVertexPos(int,int,unsigned short,Vector&); the cast is the bridge (V1+V3, 8 hits)	sav23
 terrain2.cpp	inherent	\*\(int\*\) &mip	INHERENT: pointer<->file-offset relocation for the TerrData.tdf serialization (levelData[] holds the addresses as int); the int view is the operation, no member type replaces it (V1+V3, 6 hits)	sav23
 terrain2.cpp	inherent	\(\(int\*\) m_textureOrder\)\[j\]	INHERENT: the same file-offset relocation applied to the texture-order pointer array (written to the file as offsets) (V2, 3 hits)	sav23
@@ -229,3 +234,42 @@ fxclients.cpp	inherent	\*\(int\*\) &m_unk0xa9[8c]	float bit copy into the float 
 spline.cpp	inherent	\*\(const sVec2\*\) &t	UV pair read from the first two floats of the one reused scratch Vector (position / normal / uv share the slot); a typed cTextureUV temporary measured 0x4d1fc0 100 -> 49.59 (extra stack slot), and op160 confirms the interface type is cTextureUV	sav22
 displayrender.cpp	enum	(baseSet|set) == 0xf	0xf = no texture coordinate set (4-bit sentinel of m_coordIndex), not a state	son199
 displayrender.cpp	enum	m_alpha == 0xff	fully opaque alpha byte value, not a state	son199
+lightdata.cpp	inherent	\*\(Vector\*\) &.*m_light\.(Position|Direction)	D3DLIGHT8 Position / Direction are the SDK D3DVECTOR, copied and summed as the engine Vector (SDK payload shape, INHERENT)	son202
+mapmarker.cpp	raw	GetPosition\(\)	FALSE: deref of a call result after a real-subclass downcast (deref-call shape with an [i] index)	son203
+light.cpp	inherent	\*\(cRGBA\*\) p_buffer	serialized payload: the old-format buffer (void*) is one cRGBA (ConvertInitDataToNewFormat)	son203
+carai.cpp	enum	mode == 4 && !flags	mode is cLegoCar::m_unk0x1d8, the count of wheels touching the ground: a count, not a state	son200
+carai.cpp	enum	m_trackID == 5	track index within the world (Dino / Xalax track 5): an index, no name source	son200
+hudgraphics.cpp	enum	^\s*case (1[0-2]|[2-9]):\s*$	bit number 0..12 of the face mask (sheet "face frame N+1"): an index	son200
+shadowvolume.cpp	inherent	\*\(Vector\*\) dst = 	vertex positions written through a byte cursor advanced by the runtime vertex size of the locked buffer (interleaved format); no typed element exists	son201
+rendergroupcache.cpp	inherent	\(sRenderGroupEntry\*\*\*\) &m_lookup	the base-class lookup table is typed for cache A (list heads); cache B stores order-table slot pointers in it (PS2 one table, two uses)	son201
+rendergroupcache.cpp	inherent	\*\(cRenderObject\*\) entry->m_transform	real downcast of the void* link payload (PS2 pTransformData), type selected by m_type	son201
+rendergroupcache.cpp	inherent	\*\(cParticle\*\) data	real downcast of the void* link payload (PS2 pRenderData), type selected by m_type	son201
+rendergroupcache.cpp	inherent	\*\(int\*\) &inst->m_fade == 0	float bit test: the original does an integer cmp dword 0, not an x87 compare	son201
+rendergroupcache.cpp	inherent	\*\(cObject\*\*\) slot = p_object	cSimpleList is a byte buffer with a runtime element size; the slot store is a typed write into it	son201
+maths.cpp	inherent	\*\(float\*\) &bits	float bit pun (AbsBits: sign bit masked off a copy of the bits)	son208
+shootingstars.cpp	inherent	&cRGBA\(0, 0xb0	colour bit pun: a cRGBA dword loaded into the packed cBGRA form	son208
+app.cpp	inherent	int descSize = \*\(int\*\) next;	serialized payload: variable-length records walked in the loaded world file	son208
+blendvertices.cpp	inherent	\*\(Vector\*\) dst = blend\[	vertex-buffer walk with a runtime stride (GetVertexSize)	son208
+image.cpp	enum	case (0x18|0x20):|case (3|4):	bit depths / bytes per pixel, not states	son209
+image.cpp	enum	0xff000000	colour value test	son209
+icecrystal.cpp	enum	^\s*case 2:\s*$	vertex index of the shard triangle loop (j < 3)	son209
+bonusai.cpp	enum	m_tick ==	frame counter value, work spread over ticks	son209
+awarddisplay.cpp	enum	*6	m_type is the award slot index from the description (race bricks 0-3, hidden bricks 4-6, 7 upgrade): index labels	son209
+rendergroupcache.cpp	enum	case 0x(400|800|c00|1000|1400):	HSV sector in fixed point (computed hue value)	son209
+movierenderer.cpp	enum	case 0x(18|20):|m_bytes == (2|4)	bit depths / bytes per pixel	son209
+legowheel.cpp	enum	m_type == 100	sSurface priority value from data, not a state	son209
+worldsnow.cpp	enum	m_gustTimer == -300	countdown timer end value	son209
+file.cpp	enum	pos != 0xffffffff	SDK error return of SetFilePointer, not a state; the VC6 SDK has no name for it (INVALID_SET_FILE_POINTER is newer)	son211
+lightdata.cpp	enum	m_lightMask != 0xffffffff	sentinel: all bits set = no light mask computed yet, not a state	son211
+controller.cpp	enum	header\[0\] == 0x12344321	file magic number (data value)	son211
+hud.cpp	enum	\bp(_p)?lace == [23]\b	race finishing position (1st/2nd/3rd)	son210
+hud.cpp	enum	^\s*case 2:	loop index of a three-row switch	son210
+hud.cpp	enum	m_numberOfRacers == 2	racer count	son210
+hud.cpp	enum	number != 6	countdown tick count (data value)	son210
+tbweapon.cpp	enum	col == 0x10	mesh column count (XComplexity)	son210
+font.cpp	enum	case (8|32):	bits per pixel	son210
+font.cpp	enum	!= 0xff	empty pixel / unmapped glyph sentinel	son210
+carbrickdisplay.cpp	enum	case [23]:	corner loop index	son210
+shadowvolume.cpp	enum	[ab] == 3	triangle vertex count (search ran off the end)	son210
+shadowvolume.cpp	enum	0x30414853	file chunk FourCC 'SHA0' (data value)	son210
+reverb.cpp	enum	p_group [!=]= 0xfc	layer group data value (mask of all layers)	son210

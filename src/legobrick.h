@@ -81,7 +81,7 @@ public:
 
 	void FUN_0043ffe0();               // clear the pending impulse
 	void ManageTextureAnimation(int p_flag, cLegoCar* p_car); // tell the car's shell code about the model
-	int GetInitPosition() const;                // the layout entry
+	Vector* GetInitPosition() const;                // the layout entry's position
 	Quaternion* FUN_00440070();             // the rotation of the entry
 
 	cCarBrickManager* m_unk0x18c;     // 0x18c the manager (from the description, +0xf0)
@@ -103,16 +103,13 @@ public:
 	static const float m_FadeTime;  // PS2 cDetachedBricksManager::m_FadeTime (0x53145c): and is gone at this age
 
 	cDetachedBricksManager();                    // 0x43eab0
-	void FUN_0043eac0();             // clear
-	void FUN_0043eae0(cLegoCarBrick* p_brick); // add (marks the one it replaces)
-	void FUN_0043eb10(cLegoCarBrick* p_brick); // remove
+	// PS2 names (dead-stripped there, so the void returns come from the PC code)
+	void Clear();                             // 0x43eac0
+	void AddBrick(cLegoCarBrick* p_brick);    // 0x43eae0 marks the one it replaces
+	void RemoveBrick(cLegoCarBrick* p_brick); // 0x43eb10
 
 	cLegoCarBrick* m_items[16]; // 0x00
 	unsigned int m_head;     // 0x40
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void Clear(); // PS2-DECL: cDetachedBricksManager::Clear()
-	void AddBrick(cLegoCarBrick*); // PS2-DECL: cDetachedBricksManager::AddBrick(cLegoCarBrick*)
-	void RemoveBrick(cLegoCarBrick*); // PS2-DECL: cDetachedBricksManager::RemoveBrick(cLegoCarBrick*)
 };
 
 // The brick manager of a car. Description (read by the constructor): +0x34 the layout, +0x38 the car.

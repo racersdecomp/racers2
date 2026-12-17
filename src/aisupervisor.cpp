@@ -7,7 +7,6 @@
 #include "cinematicmanager.h"
 #include "gamenet.h"
 #include "inputstate.h"
-inline void sAIAnalog::CalculateEdgeValues(const sAIInput* p_state) { ((sEdgeControlData*) this)->CalculateEdgeValues(*((sRawInput*) p_state)); }
 #include "bergai.h"
 
 #include <math.h>
@@ -21,6 +20,7 @@ inline void sAIAnalog::CalculateEdgeValues(const sAIInput* p_state) { ((sEdgeCon
 #include "factoryrefs.h"
 #include "maths.h"
 #include "reverb.h"
+#include "racemanager.h"
 #include "model.h"
 #include "window.h"
 #include "unk447190.h"
@@ -171,7 +171,7 @@ void cLegoRacer::InitialiseObject()
 				device->SwitchForceFeedBack(1);
 			}
 		}
-		if (gTheGameManager.m_pNetControl->m_mode != 3) {
+		if (gTheGameManager.m_pNetControl->m_mode != eNetControlModeNone) {
 			gpNetworkManager->RegisterController(m_unk0x5c, gpControlInterface->GetController(this, 0, 0, 1));
 		}
 		if (m_unk0x88 != 0) {
@@ -231,7 +231,7 @@ void cLegoRacer::InitialiseObject()
 	m_unk0xb4.Clear();
 	m_unk0xc8.Clear();
 	m_unk0x130 = Vector(0.0f, 0.0f, 0.0f);
-	(Quaternion&) m_tilt = sAIQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+	m_tilt = sAIQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	eGameStateType mode = gTheGameManager.m_gameState;
 	if (mode == tGSRace) {
 		FreezePlayer(1);
@@ -331,7 +331,7 @@ int cLegoRacer::UpdateObject(float p_time)
 		if (m_unk0x6c == tRacerControlHuman) {
 			sRawInput state;
 			gpControlInterface->ReadController(this, state, 0, 1);
-			m_unk0xb4.CalculateEdgeValues((sAIInput*) &state);
+			m_unk0xb4.CalculateEdgeValues(state);
 			m_unk0xb0 = state;
 		}
 		else {
@@ -342,15 +342,15 @@ int cLegoRacer::UpdateObject(float p_time)
 	else {
 		sRawInput state;
 		gpControlInterface->ReadController(this, state, 0, 0);
-		m_unk0xb4.CalculateEdgeValues((sAIInput*) &state);
+		m_unk0xb4.CalculateEdgeValues(state);
 		m_unk0xb0 = state;
 	}
 	int mode = m_unk0x68;
 	if (mode != tRacerControlHuman && mode != tRacerControlNetwork && mode != tRacerControlCopy) {
 		sRawInput state;
 		cAIObject* agent = m_unk0x88->GetAIObject(GetCurrentMobile());
-		*(int*) &state = *(int*) &agent->m_input;
-		m_unk0xc8.CalculateEdgeValues((sAIInput*) &state);
+		state = agent->m_input;
+		m_unk0xc8.CalculateEdgeValues(state);
 		m_unk0xc4 = state;
 	}
 	else {
@@ -358,7 +358,7 @@ int cLegoRacer::UpdateObject(float p_time)
 		m_unk0xc4 = sRawInput();
 		cRacerGhostCar* replay = m_unk0x11c;
 		if (replay != 0) {
-			if (replay->m_unk0x46530 == 2) {
+			if (replay->m_unk0x46530 == tGhostModePlayback) {
 				if (replay->m_unk0x00 == 1) {
 					replay->OverlayGhostDataForFrame((sAIReplayTarget*) this);
 					SetPosition(m_unk0x11c->m_unk0x46514, 1);
@@ -406,7 +406,7 @@ int cLegoRacer::UpdateObject(float p_time)
 		}
 	}
 	unsigned int flags;
-	if (m_unk0x68 == tRacerControlHuman && (GetControlData(0)->m_flags & 0x40) != 0) {
+	if (m_unk0x68 == tRacerControlHuman && (GetControlData(0)->m_buttons[1] & 0x40) != 0) {
 		flags = m_unk0xd8 | 0x100;
 	}
 	else {
@@ -799,7 +799,7 @@ void cLegoRacer::ProcessMessage(String24& p_name, void* p_data)
 {
 	const String24* name = &p_name;
 	if (name->FUN_inline_Equals(&g_hitAPickup)) {
-		if (m_unk0x11c == 0 || m_unk0x11c->m_unk0x46530 != 2) {
+		if (m_unk0x11c == 0 || m_unk0x11c->m_unk0x46530 != tGhostModePlayback) {
 			sAIMessage message;
 			message.m_unk0x00 = this;
 			message.m_unk0x04 = (void*) p_data;
@@ -864,16 +864,16 @@ void cLegoRacer::EndCutScene()
 }
 
 // FUNCTION: LEGORACERS2 0x44a4f0
-sAIInput* cLegoRacer::GetControlData(int p_flag)
+sRawInput* cLegoRacer::GetControlData(int p_flag)
 {
 	if (p_flag || m_unk0x68 == tRacerControlHuman || m_unk0x68 == tRacerControlNetwork) {
-		return (sAIInput*) &m_unk0xb0;
+		return &m_unk0xb0;
 	}
-	return (sAIInput*) &m_unk0xc4;
+	return &m_unk0xc4;
 }
 
 // FUNCTION: LEGORACERS2 0x44a520
-sAIAnalog* cLegoRacer::GetEdgeControlData(int p_flag)
+sEdgeControlData* cLegoRacer::GetEdgeControlData(int p_flag)
 {
 	if (p_flag || m_unk0x68 == tRacerControlHuman || m_unk0x68 == tRacerControlNetwork) {
 		return &m_unk0xb4;
@@ -913,7 +913,7 @@ void cRacerGhostCar::ResetGhostCar(sAIReplayTarget* p_object)
 	m_unk0x08 = 0;
 	m_unk0x0c = 0;
 	m_unk0x04 = 0;
-	if (m_unk0x46530 == 2) {
+	if (m_unk0x46530 == tGhostModePlayback) {
 		p_object->m_unk0x70 = 1.0f;
 	}
 }
@@ -951,7 +951,7 @@ void cRacerGhostCar::OverlayGhostDataForFrame(sAIReplayTarget* p_object)
 // FUNCTION: LEGORACERS2 0x44a710
 void cRacerGhostCar::GenerateGhostDataForFrame()
 {
-	if (FUN_inline_AIMode()->m_unk0x58 == 2 && m_unk0x0c < 18000) {
+	if (FUN_inline_AIMode()->m_unk0x58 == tRaceManagerStateRacing && m_unk0x0c < 18000) {
 		if (m_unk0x08 % 3 == 0) {
 			m_unk0x14[m_unk0x0c].m_pos = m_unk0x46514;
 			sPackedQuat* packed = &m_unk0x14[m_unk0x0c].m_rot;
@@ -967,7 +967,7 @@ void cRacerGhostCar::GhostLapChecker(int p_save)
 {
 	cRacerGhostCar* target;
 	char* copyDestination;
-	if (m_unk0x46530 == 1) {
+	if (m_unk0x46530 == tGhostModeRecord) {
 		m_unk0x10 = m_unk0x08 % 3;
 		if (m_unk0x10 == 0) {
 			m_unk0x10 = 3;
@@ -1014,7 +1014,7 @@ int cLegoRacer::GetCinematicInterestRating()
 	if (m_unk0x1a4 > 0.0f) {
 		return 5;
 	}
-	if (m_unk0xdc != 2) {
+	if (m_unk0xdc != tRacerModeOnFoot) {
 		return m_unk0x120->GetRacePosition() != 1 ? 4 : 7;
 	}
 	return 3;

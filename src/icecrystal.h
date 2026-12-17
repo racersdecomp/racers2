@@ -34,8 +34,7 @@ struct sIceShardHead {
 struct sIceVertex {
 	Vector m_pos;
 	unsigned int m_color;
-	float m_u;
-	float m_v;
+	cTextureUV m_uv;
 };
 
 // One of the 16 shards (0x84 bytes).
@@ -65,6 +64,15 @@ struct sIceShardDirs {
 	Vector m_inner;  // 0x24
 };
 
+
+// cWeaponIcespikes::m_unk0x188, the life of the spike after UseWeapon. UNSURE-NAME
+enum eIceSpikeState {
+	tIceSpikeStateStart = 1,
+	tIceSpikeStateRising = 2,
+	tIceSpikeStateHolding = 3,
+	tIceSpikeStateMelting = 4,
+	tIceSpikeStateShattered = 5
+};
 
 // SIZE 0x9f8
 // VTABLE: LEGORACERS2 0x5337b4 cObject

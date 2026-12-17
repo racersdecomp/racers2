@@ -146,7 +146,7 @@ public:
 	cObject* GetcObject(const String24* p_name, int p_unused, cLayerMask* p_mask);
 
 	void MoveAllObjects(float p_time);
-	int RespondToCollisions(class scCollisionManager*& p_out); // collect the contacts and resolve them; returns their number
+	int RespondToCollisions(struct cCollisionInfo*& p_out); // PS2 signature; collect the contacts and resolve them; returns their number
 	void StoreOldPQ();
 	void FUN_004e6aa0(); // update the collision bodies of the collidable objects
 	void DoNetworkStoreRecall(unsigned int* p_frame); // platform.cpp

@@ -19,7 +19,20 @@ struct sCarDescFloats {
 	float m_unk0xfc; // 0xfc
 };
 
+// The constructor / empty destructor are legocar.cpp's function-local static's (CreateALegoCar 0x443360; op165: was
+// legocar.cpp's sLcLegoCarDesc twin with the head as a member).
+// SIZE 0x104
 struct sInitCar : public sInitGeneralMobile {
+	sInitCar(const sInitGeneralMobile& p_head) : sInitGeneralMobile(p_head)
+	{
+		m_unk0xf0.m_unk0xf0 = 10000.0f;
+		m_unk0xf0.m_unk0xf4 = 1.0f;
+		m_unk0xf0.m_unk0xf8 = 0.8f;
+		m_unk0xf0.m_unk0xfc = 1.0f;
+		m_unk0x100 = 2000.0f;
+	}
+	~sInitCar() {}
+
 	sCarDescFloats m_unk0xf0; // 0xf0
 	float m_unk0x100; // 0x100
 	sCarDescFloats* FUN_inline_Floats() { return &m_unk0xf0; }

@@ -6,6 +6,7 @@
 #include "maths.h"
 #include "soundmanager.h"
 #include "unk679e34.h"
+#include "aicontroller.h"
 
 // Static initialisers of this unit: 0x43ddd0/0x43dde0 (2 pi, from maths.h), 0x43ddf0/0x43de00
 // ("noname"), 0x43de10/0x43de20, 0x43de40/0x43de50, 0x43de70/0x43de80, 0x43dea0/0x43deb0 (the
@@ -66,7 +67,7 @@ void cLegoBergRacer::InitialiseObject()
 	}
 	m_body->m_physicsGroup = m_unk0x60;
 	cObjectControl* flags = &m_body->GetControl();
-	flags->SetAIData(6);
+	flags->SetAIData(tAIDataWalker);
 	cCollisionSystem::EnableCollisions(m_body->GetCollisionObject());
 	{
 		String24 name(g_unk0x542298);
@@ -106,14 +107,14 @@ int cLegoBergRacer::UpdateObject(float p_time)
 {
 	int result = cLegoRacer::UpdateObject(p_time);
 	switch (m_unk0xdc) {
-	case 9:
+	case tBergModeStanding:
 		ModeStanding(p_time);
 		break;
-	case 10:
+	case tBergModeRunning:
 		ModeRunning(p_time);
 		break;
 	}
-	float axis = (float) (signed char) GetControlData(0)->m_unk0x02 * (1.0f / 127.0f);
+	float axis = (float) GetControlData(0)->m_d[0] * (1.0f / 127.0f);
 	float turn = 0.0f;
 	if (axis > 0.1f) {
 		turn = 100.0f;
@@ -137,7 +138,7 @@ int cBergBody::SpecialCameraControl(cCamera* p_camera, int& p_result)
 // FUNCTION: LEGORACERS2 0x43e480
 void cLegoBergRacer::ChangeBergMode(int p_state)
 {
-	if (p_state != 10) {
+	if (p_state != tBergModeRunning) {
 		InitModeStanding();
 	} else {
 		FUN_0043e5b0();
@@ -156,14 +157,14 @@ void cLegoBergRacer::SetDefaultMode()
 // FUNCTION: LEGORACERS2 0x43e500
 void cLegoBergRacer::InitModeStanding()
 {
-	m_unk0xdc = 9;
+	m_unk0xdc = tBergModeStanding;
 }
 
 // FUNCTION: LEGORACERS2 0x43e510
 void cLegoBergRacer::ModeStanding(float p_time)
 {
-	sAIInput input = *GetControlData(0);
-	if (input.m_flags & 1) {
+	sRawInput input = *GetControlData(0);
+	if (input.m_buttons[1] & 1) {
 		ChangeBergMode(10);
 	}
 	if (m_unk0x224 > 0.0f) {
@@ -179,7 +180,7 @@ void cLegoBergRacer::ModeStanding(float p_time)
 // FUNCTION: LEGORACERS2 0x43e5b0
 void cLegoBergRacer::FUN_0043e5b0()
 {
-	m_unk0xdc = 10;
+	m_unk0xdc = tBergModeRunning;
 }
 
 // FUNCTION: LEGORACERS2 0x43e5c0
@@ -192,10 +193,10 @@ void cLegoBergRacer::ModeRunning(float p_time)
 		}
 		m_anim->SetManualParameters(0, 1.0f, 1.0f - m_unk0x224, 0);
 	}
-	unsigned int flags = *(unsigned int*) GetControlData(0);
-	if (flags & 0x200) {
+	sRawInput state = *GetControlData(0);
+	if (state.m_bit1) {
 		m_unk0x220 = m_unk0x220 - cLegoBergRacer::m_RunScaleAddition * 3.0f;
-	} else if (flags & 0x100) {
+	} else if (state.m_bit0) {
 		if (m_unk0x220 < cLegoBergRacer::m_MaxRunScale) {
 			m_unk0x220 = cLegoBergRacer::m_RunScaleAddition + m_unk0x220;
 			if (m_unk0x220 > cLegoBergRacer::m_MaxRunScale) {
@@ -220,7 +221,7 @@ void cLegoBergRacer::SetOrientation(const Quaternion& p_rot, int p_update)
 {
 	m_body->SetRot(p_rot);
 	if (p_update) {
-		(Quaternion&) m_orientation = *m_body->GetRot();
+		m_orientation.Quaternion::operator=(*m_body->GetRot());
 		m_orientation *= m_tilt;
 	}
 }
@@ -229,43 +230,43 @@ void cLegoBergRacer::SetOrientation(const Quaternion& p_rot, int p_update)
 void cLegoBergRacer::SetupFootsteps()
 {
 	cBergBody* body = m_body;
-	sBergVoice* voice = body->FUN_inline_Voice();
-	voice->m_unk0x00 = 1;
+	sSkelFootsteps* voice = body->FUN_inline_Voice();
+	voice->m_on = 1;
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 	String24* owner = &m_body->m_name;
 	// static local at 0x56cfd8 (not a reccmp GLOBAL: D8)
 	static sInitSoundEffect BergSound1("Thud", "game data\\sounds\\footstep\\grass07.vag", *owner);
 	sound->SfxAddSound(&BergSound1, m_body, 0);
-	voice->m_voice = sound->SfxGetSound(m_body, &String24("Thud"));
-	voice->m_unk0x04 = 1;
-	voice->m_voice->SetVol(0.5f, 0.5f);
-	voice->m_voice->SetPitch(1.0f);
-	voice->m_voice->SetFlags(0x80);
-	voice->m_voice->StopSound();
-	voice->m_unk0x3c = 1.0f;
-	voice->m_unk0x48 = 1.0f;
-	voice->m_unk0x34 = 2;
-	voice->m_unk0x38 = 0;
-	voice->m_unk0x40 = 0;
-	voice->m_unk0x44 = 15.0f;
-	voice->m_unk0x4c = 0;
+	voice->m_voices[0] = sound->SfxGetSound(m_body, &String24("Thud"));
+	voice->m_numVoices = 1;
+	voice->m_voices[0]->SetVol(0.5f, 0.5f);
+	voice->m_voices[0]->SetPitch(1.0f);
+	voice->m_voices[0]->SetFlags(0x80);
+	voice->m_voices[0]->StopSound();
+	voice->m_steps[0].m_unk0x04 = 1.0f;
+	voice->m_steps[1].m_unk0x04 = 1.0f;
+	voice->m_numSteps = 2;
+	voice->m_steps[0].m_unk0x00 = 0;
+	voice->m_steps[0].m_unk0x08 = 0;
+	voice->m_steps[1].m_unk0x00 = 15.0f;
+	voice->m_steps[1].m_unk0x08 = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x43e980
 void cLegoBergRacer::ShutdownFootsteps()
 {
 	cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
-	sound->SfxRemoveSound(m_body->FUN_inline_Voice()->m_voice);
+	sound->SfxRemoveSound(m_body->FUN_inline_Voice()->m_voices[0]);
 }
 
 // FUNCTION: LEGORACERS2 0x43e9b0
-void* cLegoBergRacer::GetLastGroundContact()
+Vector* cLegoBergRacer::GetLastGroundContact()
 {
 	return &m_body->m_lastGroundContact;
 }
 
 // FUNCTION: LEGORACERS2 0x43e9c0
-void* cLegoBergRacer::GetSurfaceNormal()
+Vector* cLegoBergRacer::GetSurfaceNormal()
 {
 	return &m_body->m_surfaceNormal;
 }

@@ -130,8 +130,8 @@ void cAIController::ResetObject()
 	m_input.SetBit0(0); // the orig keeps the byte in al across the three clears (no volatile reloads)
 	m_input.SetBit1(0);
 	m_input.SetBit2(0);
-	m_input.m_steer = 0;
-	m_input.m_unk0x03 = 0;
+	m_input.m_d[0] = 0;
+	m_input.m_d[1] = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x453620
@@ -250,7 +250,7 @@ int cAIController::UpdateObject(float p_time)
 		}
 	}
 	else if (m_unk0x2c0 > g_unk2p5) {
-		m_input.m_steer = 0x7f;
+		m_input.m_d[0] = 0x7f;
 		m_input.SetBit0(0);
 		m_input.SetBit2(1);
 		PinkMe();
@@ -426,7 +426,7 @@ void cAIController::DecideWhereToGo(float p_time)
 		out = 1.0f;
 	}
 
-	m_input.m_steer = (signed char) (out * 127.0f);
+	m_input.m_d[0] = (signed char) (out * 127.0f);
 }
 
 // Choose which nearby object to avoid: sort the list by m_dot, then look for an object of each
@@ -568,7 +568,7 @@ int cAIController::DoCheckpointInteraction()
 	fwd.m_z = FUN_inline_MGet(matrix, 2, 2);
 	Vector diff = *m_target->GetPos();
 	diff -= *m_car->GetPos();
-	if (FindQuadrant(fwd, diff, Vector(0.0f, 1.0f, 0.0f)) == 0) {
+	if (FindQuadrant(fwd, diff, Vector(0.0f, 1.0f, 0.0f)) == tAIQuadrantAhead) {
 		Matrix* targetMatrix = m_target->GetMatrix();
 		Vector tf;
 		tf.m_x = FUN_inline_MGet(targetMatrix, 0, 2);
@@ -584,7 +584,7 @@ int cAIController::DoCheckpointInteraction()
 		negDiff.m_x = -diff.m_x;
 		negDiff.m_y = -diff.m_y;
 		negDiff.m_z = -diff.m_z;
-		if (FindQuadrant(tf, negDiff, Vector(0.0f, 1.0f, 0.0f)) == 0) {
+		if (FindQuadrant(tf, negDiff, Vector(0.0f, 1.0f, 0.0f)) == tAIQuadrantAhead) {
 			Vector tp = *m_target->GetPos();
 			float radius = m_target->m_owner->m_radius;
 			float d = ApproxCollisionPredict(tp, radius);

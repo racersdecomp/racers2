@@ -78,20 +78,6 @@ struct sThunderDescs {
 	sInitSoundEffect m_a, m_b, m_c;
 };
 
-// Material description passed to the renderer's LoadMaterial (layout of sMaterialParams, the
-// three colours as byte quads and the three values stored as integers).
-// SIZE 0x1c
-struct sRainMaterialParams {
-	int m_blend;       // 0x00
-	cRGBA m_diffuse;  // 0x04
-	cRGBA m_ambient;  // 0x08
-	cRGBA m_specular; // 0x0c
-	int m_emissive;    // 0x10
-	int m_power;       // 0x14
-	int m_opacity;     // 0x18
-};
-
-
 // FUNCTION: LEGORACERS2 0x46b4d0
 void cWorldRain::Initialise()
 {
@@ -115,15 +101,15 @@ void cWorldRain::Initialise()
 	m_drops = (Vector*) mm->GetMemory(m_numDrops * 0xc, "Rain drops");
 	SetupRainDrops();
 
-	sRainMaterialParams materialDesc;
+	sMaterialParams materialDesc;
 	materialDesc.m_diffuse = cRGBA(0, 0, 0, 0);
 	materialDesc.m_ambient = cRGBA(0, 0, 0, 0);
 	materialDesc.m_specular = cRGBA(0, 0, 0, 0);
 	materialDesc.m_emissive = 0;
 	materialDesc.m_power = 0;
 	materialDesc.m_opacity = 0;
-	materialDesc.m_blend = 2;
-	m_material = gpRenderer->LoadMaterial((sMaterialParams&) materialDesc, 0);
+	materialDesc.m_blend = tAdditiveColour;
+	m_material = gpRenderer->LoadMaterial(materialDesc, 0);
 	m_texScale = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\rain scale.tga", 0, -1, 1, 1);
 
 	// The line mesh: one line (two vertices) per drop, in a vertex buffer with room for six

@@ -483,7 +483,7 @@ struct sDisplayLightDir : public Vector {
 
 	sDisplayLightDir& operator=(const Vector& p_v)
 	{
-		*(Vector*) this = p_v;
+		Vector::operator=(p_v);
 		return *this;
 	}
 };
@@ -595,7 +595,7 @@ public:
 	virtual void SetRenderTarget(cTexture*);                                         // 0x0f0: 0x4dfd80
 	virtual void RenderOverlay(sOverlayProps* p_sprite, cTextureBlends& p_blends); // 0x0f4: 0x4df260 draw a screen quad (PS2 RenderOverlay)
 	virtual void RenderTerrain(cTerrain2* p_terrain);                      // 0x0f8: draw the terrain tiles
-	virtual void GetTerrainGeometry(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, cRenderGroup& p_group, int p_mode); // 0x0fc: build a mesh of the terrain under a set of points
+	virtual void GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vector* p_points, int p_count, cRenderGroup& p_group, int p_mode); // 0x0fc: build a mesh of the terrain under a set of points
 	virtual cPrimitiveBuffer* CreatePrimitiveBuffer(ePrimitiveType p_type, int p_count);  // 0x100
 	virtual void SetFog(int);                                         // 0x104: 0x4dc6e0
 	virtual void SetFogColour(sColour3 p_colour);                                         // 0x108: 0x4dc740
@@ -852,7 +852,7 @@ void FUN_004ddeb0(float* p_a, const float* p_b); // a = a * b (4x4 matrices)
 // FUNCTION: LEGORACERS2 0x4ae310
 inline void cDisplay::SetTextureStageState(DWORD p_stage, D3DTEXTURESTAGESTATETYPE p_type, DWORD p_value)
 {
-	DWORD* state = &((DWORD*) m_stageStates)[p_stage << 5 | p_type];
+	DWORD* state = &m_stageStates[0][p_stage << 5 | p_type];
 	if (*state != p_value) {
 		*state = p_value;
 		m_device->SetTextureStageState(p_stage, p_type, p_value);

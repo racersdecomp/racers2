@@ -13,6 +13,7 @@
 #include "random.h"
 #include "soundmanager.h"
 #include "textureuv.h"
+#include "aicontroller.h"
 
 #include <math.h>
 
@@ -84,10 +85,10 @@ void cWeaponThunderBall::InitialiseObject()
 		m_tex2 = gpRenderer->LoadTexture("game data\\common\\skybox\\default sky box.tga", 9, m_tex1, 1, 1);
 
 		// The material description: the two colours, flag 2 at 0x48, the rest cleared.
-		*(sMaterialColourValue*) m_color0 = sMaterialColourValue(0.75f, 0.75f, 0.75f, 0.0f);
-		*(sMaterialColourValue*) m_color1 = sMaterialColourValue(1.0f, 1.0f, 1.0f, 0.0f);
-		material.m_diffuse = *(sMaterialColourValue*) m_color0;
-		material.m_ambient = *(sMaterialColourValue*) m_color1;
+		m_color0 = sMaterialColourValue(0.75f, 0.75f, 0.75f, 0.0f);
+		m_color1 = sMaterialColourValue(1.0f, 1.0f, 1.0f, 0.0f);
+		material.m_diffuse = m_color0;
+		material.m_ambient = m_color1;
 		material.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		material.m_emissive = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		material.m_power = 0.0f; // original: the opacity (0x44) is left unset
@@ -105,7 +106,7 @@ void cWeaponThunderBall::InitialiseObject()
 		m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(9, m_tex2, 1, 0);
 		m_mesh->FUN_inline_SetFlag(0x20);
 
-		GenerateVertices(cObject::m_radius, 0);
+		GenerateVertices(cObject::m_radius, tThunderBallMeshBuild);
 
 		cPrimitiveBuffer* ib = m_mesh->FUN_inline_GetIndices();
 		if (ib->Open(0, m_NumIndices, 1) == 1) {
@@ -141,9 +142,9 @@ void cWeaponThunderBall::InitialiseObject()
 		static sInitSoundEffect fireDesc(fireName, fireFile, m_name);
 		static sInitSoundEffect dropDesc(dropName, dropFile, m_name);
 		static sInitSoundEffect chargeDesc(chargeName, chargeFile, m_name);
-		sm->SfxAddSound((sInitSoundEffect*) &fireDesc, this, 0);
-		sm->SfxAddSound((sInitSoundEffect*) &dropDesc, this, 0);
-		sm->SfxAddSound((sInitSoundEffect*) &chargeDesc, this, 0);
+		sm->SfxAddSound(&fireDesc, this, 0);
+		sm->SfxAddSound(&dropDesc, this, 0);
+		sm->SfxAddSound(&chargeDesc, this, 0);
 		m_fire = sm->SfxGetSound(this, &fireName);
 		m_fire->SetVol(1.0f, 1.0f);
 		m_fire->SetPitch(1.0f);
@@ -163,7 +164,7 @@ void cWeaponThunderBall::InitialiseObject()
 	GetControl().SetRenderSleep(1);
 	GetControl().SetUpdateSleep(1);
 	cWeapon::InitialiseObject();
-	GetControl().SetAIData(0);
+	GetControl().SetAIData(tAIDataObstacle);
 }
 
 // FUNCTION: LEGORACERS2 0x48efc0
@@ -211,7 +212,7 @@ void cWeaponThunderBall::UseWeapon()
 	}
 	m_time = 0.0f;
 	m_state = tThunderBallStateCharging;
-	m_phase = 2;
+	m_phase = tThunderBallPhaseCharging;
 	m_charge->StartSound();
 	Vector* pos = ((cGeneralMobile*) m_unk0x190->GetCurrentMobile())->GetPos();
 	m_pos = *pos;
@@ -257,14 +258,14 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 		}
 	}
 
-	if (m_phase == 2 && !(buttons & 8)) {
+	if (m_phase == tThunderBallPhaseCharging && !(buttons & 8)) {
 		float time = m_time;
 		if (time >= 1.0f) {
 			m_drop->StartSound();
-			m_phase = 1;
+			m_phase = tThunderBallPhaseReleased;
 		}
 		else {
-			m_phase = 0;
+			m_phase = tThunderBallPhaseWaiting;
 		}
 	}
 	m_time = p_time + m_time;
@@ -278,14 +279,14 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 		}
 		m_fire->StartSound();
 		m_charge->StopSound();
-		if (m_phase == 2) {
+		if (m_phase == tThunderBallPhaseCharging) {
 			m_unk0x190->HitRacerWithWeapon(6, 255.0f, 0);
 		}
 		cLegoWeapon::m_state = tWeaponStateReleased;
 		m_state = tThunderBallStateFading;
 		// fall through
 	case tThunderBallStateFading:
-		GenerateVertices(m_radius, 2);
+		GenerateVertices(m_radius, tThunderBallMeshSmooth);
 		m_radius = m_radius + m_radiusSpeed;
 		m_radiusSpeed *= 0.98f;
 		if (m_radius > 50.0f) {
@@ -296,7 +297,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 		return r;
 	case tThunderBallStateCharging: {
 		Vector vel;
-		if (m_phase != 1) {
+		if (m_phase != tThunderBallPhaseReleased) {
 			// The cMobilePhysics part at +0x58 (no null check in the original).
 			cGeneralMobile* car = (cGeneralMobile*) m_unk0x190->GetCurrentMobile();
 			vel = car->GetVel();
@@ -337,7 +338,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 			charge2->SetPitch(1.0f);
 			m_fire->SetPitch(1.0f);
 		}
-		GenerateVertices(m_radius, 1);
+		GenerateVertices(m_radius, tThunderBallMeshWobble);
 		if (m_fade < 1.0f) {
 			m_fade = 1.0f / ((float) (int) cAtomPhysics::PhysicsFPS + (float) (int) cAtomPhysics::PhysicsFPS) + m_fade;
 		}
@@ -390,12 +391,12 @@ int cWeaponThunderBall::RadiusCollisionCheck(int p_state, int p_value)
 void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 {
 	int i;
-	cTBVertexBuffer* vb = (cTBVertexBuffer*) m_mesh->m_pVertexBuffer;
+	cVertexBuffer* vb = m_mesh->m_pVertexBuffer;
 	m_params = (float*) gpRenderer->GetMaterial(m_material);
-	sMaterialColourValue c = *(sMaterialColourValue*) m_color0;
+	sMaterialColourValue c = m_color0;
 	c *= m_fade;
 	((sMaterialColourValue*) m_params)[0] = c;
-	c = *(sMaterialColourValue*) m_color1;
+	c = m_color1;
 	c *= m_fade;
 	((sMaterialColourValue*) m_params)[1] = c;
 
@@ -403,7 +404,7 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 		return;
 	}
 	vb->SetVertex(0);
-	if (p_mode == 0) {
+	if (p_mode == tThunderBallMeshBuild) {
 		// A unit sphere of 17 x 17 vertices, with the normals and the texture coordinates.
 		float v = 0.0f;
 		i = 0;
@@ -417,9 +418,9 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 				pos.m_x = sinf((float) j * g_ringStep) * ring;
 				pos.m_y = -(cosf(g_ringLatitudeStep * fi) * p_radius);
 				pos.m_z = -(cosf((float) j * g_ringStep) * ring);
-				vb->SetVector(&pos);
+				vb->SetVector(pos);
 				pos.Normalise();
-				vb->SetNormal(&pos);
+				vb->SetNormal(pos);
 				cTextureUV uv;
 				uv.m_u = u;
 				uv.m_v = v;
@@ -465,7 +466,7 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 				Vector* normal = vb->GetNormal();
 				Vector pos = *normal;
 				float scale;
-				if (p_mode == 2) {
+				if (p_mode == tThunderBallMeshSmooth) {
 					scale = p_radius;
 				} else {
 					scale = (float) k * step + (p_radius - shrink);
@@ -473,7 +474,7 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 				pos.m_x = pos.m_x * scale;
 				pos.m_y = pos.m_y * scale;
 				pos.m_z = pos.m_z * scale;
-				vb->SetVector(&pos);
+				vb->SetVector(pos);
 				vb->SetNextVertex();
 				phase++;
 				phase &= 0xf;
@@ -510,7 +511,7 @@ void cWeaponThunderBall::RenderDirectly(void* p_a)
 	Matrix rot;
 	rot.RotAnglesToMatrix(m_angle);
 	Vector pos;
-	if (m_phase == 1 || m_state >= tThunderBallStateBlast) {
+	if (m_phase == tThunderBallPhaseReleased || m_state >= tThunderBallStateBlast) {
 		pos = m_pos;
 	} else {
 		pos = m_unk0x190->GetCurrentMobile()->m_pRenderObject->m_pos;

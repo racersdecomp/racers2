@@ -54,8 +54,8 @@ inline float WheelDot(const Vector& p_a, const Vector& p_b)
 static inline void FUN_inline_PadDot() {}
 
 // FUNCTION: LEGORACERS2 0x44b2f0
-cLegoWheel::cLegoWheel(sObjectDesc* p_desc)
-	: cWheel((sWheelDesc*) p_desc), m_unk0x2ac(0), m_unk0x2b0(0.3f, 0.8f, 8.0f, 15.0f)
+cLegoWheel::cLegoWheel(sInitWheel* p_desc)
+	: cWheel(p_desc), m_unk0x2ac(0), m_unk0x2b0(0.3f, 0.8f, 8.0f, 15.0f)
 {
 }
 
@@ -282,7 +282,7 @@ int cLegoWheel::UpdatePhysics()
 
 	ScaleContact(own);
 
-	int front = m_unk0x238 == 0x40 || m_unk0x238 == 0x80;
+	int front = m_unk0x238 == tWheelBitFront0 || m_unk0x238 == tWheelBitFront1;
 	ApplyWheelForce(car, force, v);
 
 	TyreMarks(car, groundPoint, normal, front);
@@ -402,7 +402,7 @@ void cLegoWheel::ProcessMessage(String24& p_name, void* p_data)
 		return;
 	}
 	int p_value = (int) p_data;
-	String24* name = (String24*) &p_name;
+	String24* name = &p_name;
 	if (name->FUN_inline_Equals(&g_hitAPickup)) {
 		car->m_unk0x1bc->ProcessMessage(g_hitAPickup, (void*) p_value);
 		return;
@@ -575,7 +575,7 @@ void cLegoTyreMarks::AddIceCracks(const Vector& p_pos, const Vector& p_dir)
 void cLegoWheel::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 {
 	Vector vel;
-	if (m_unk0x238 == 0x40 || m_unk0x238 == 0x80) {
+	if (m_unk0x238 == tWheelBitFront0 || m_unk0x238 == tWheelBitFront1) {
 		cCollisionInfo* contact = p_contact_arg;
 		cMobilePhysics* body = (cMobilePhysics*) contact->m_objects[0];
 		Vector worldPos = contact->m_pointA;
@@ -599,7 +599,7 @@ void cLegoWheel::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 			else {
 				vel = m_vel;
 			}
-			gpLegoCollisionEffects->FUN_004403f0(&worldPos, ((cUnk0x4403a0*) &vel)->FUN_004403a0(), sMiniFigColour(surface->m_colour), surface->m_unk0x08);
+			gpLegoCollisionEffects->FUN_004403f0(&worldPos, vel.GetLength(), sMiniFigColour(surface->m_colour), surface->m_unk0x08);
 		}
 	}
 }
@@ -649,7 +649,7 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 	}
 
 	float angle = m_unk0x25c;
-	if (m_unk0x238 & 0x50) {
+	if (m_unk0x238 & (tWheelBitRear0 | tWheelBitFront0)) {
 		angle = (g_pi + g_pi) - m_unk0x25c;
 	}
 
@@ -662,9 +662,7 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 
 	// Rolling rotation about the wheel's local x axis (the axle): (sin, 0, 0, cos).
 	axis.Set(sinf(angle * 0.5f), 0.0f, 0.0f);
-	Quaternion spinQuat;
-	*(Vector*) &spinQuat = axis;
-	spinQuat.m_w = cosf(angle * 0.5f);
+	Quaternion spinQuat(axis, cosf(angle * 0.5f));
 
 	Quaternion orientation;
 	GetWheelDirection(orientation, 1);

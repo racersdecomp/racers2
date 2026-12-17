@@ -30,7 +30,7 @@ sInitMobilePhysics CamPhysInit = sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 
 
 // FUNCTION: LEGORACERS2 0x4b9e40
 cCamera::cCamera(sCameraDesc* p_desc)
-	: cObject(tCamera, p_desc, (cAtomPhysics*) (cMobilePhysics*) this), cMobilePhysics(this, (sInitMobilePhysics*) &CamPhysInit),
+	: cObject(tCamera, p_desc, (cAtomPhysics*) (cMobilePhysics*) this), cMobilePhysics(this, &CamPhysInit),
 	  m_pTarget(0), m_pos(p_desc->m_pos), m_rot(p_desc->m_rot), m_viewOverlaysType(0), m_bViewObjects(1), m_variableAspect(1),
 	  m_hasListenerAttached(0)
 {
@@ -225,7 +225,7 @@ void cCamera::SetCameraActive()
 		point.m_y += m_pos.m_y;
 		point.m_z += m_pos.m_z;
 		world->m_normals[i] = normal;
-		(Vector&) world->m_points[i] = point;
+		world->m_points[i] = point;
 	}
 }
 
@@ -264,15 +264,15 @@ int cCamera::UpdatePhysics()
 		cMobilePhysics* target = (cMobilePhysics*) m_pTarget->m_pPhysicsObject;
 		if (target) {
 			switch (GetTargetCameraMode()) {
-			case 0:
+			case tCameraModeObjectCentre:
 				return LookFromObjectCentre(target);
-			case 1:
+			case tCameraModeOnPole:
 				return CameraOnPole(target);
-			case 3:
+			case tCameraModeFly:
 				return FlyCamera();
-			case 2:
+			case tCameraModeBackAbove:
 				return CameraBackAbove(target);
-			case 4: {
+			case tCameraModeFromHost: {
 				cMobilePhysics* other = (cMobilePhysics*) m_pHost->m_pPhysicsObject;
 				return PointAtObjectFromHost(other, target);
 			}

@@ -168,7 +168,7 @@ void cLegoMiniFig::InitialiseObject()
 
 	cObject::InitialiseObject();
 	cObjectControl& flags = GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
-	flags.SetAIData(6);
+	flags.SetAIData(tAIDataWalker);
 	m_unk0x94 = 0;
 	m_unk0x6c = 0;
 	m_unk0x64->InitialiseObject();
@@ -182,7 +182,7 @@ void cLegoMiniFig::InitialiseObject()
 	m_unk0x170 = 0;
 	ResetForcedTexture();
 	ResetForcedMaterial();
-	m_unk0x64->GetControl().SetAIData(6);
+	m_unk0x64->GetControl().SetAIData(tAIDataWalker);
 	m_unk0x64->m_unk0x39c = this;
 	m_unk0x64->SetPos(m_unk0xbc);
 	m_unk0x64->SetRot(m_unk0xc8);
@@ -528,8 +528,8 @@ void cLegoMiniFig::ModeDriving(float p_time)
 	DoSeatPositionThing(0);
 	PositionFigHead();
 	MakeTheMiniFigLookSomewhereInteresting();
-	sAIInput input = *m_unk0x5c->GetControlData(0);
-	float axis = (float) input.m_steer * (1.0f / 127.0f);
+	sRawInput input = *m_unk0x5c->GetControlData(0);
+	float axis = (float) input.m_d[0] * (1.0f / 127.0f);
 	if (axis < 0.0f) {
 		m_unk0xe4 = m_unk0xe4 - p_time * 4.0f;
 		if (m_unk0xe4 < -1.0f) {
@@ -848,7 +848,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 void cLegoMiniFig::ModeOnFoot(float p_time)
 {
 	float steer = 0.0f;
-	sAIInput input = *m_unk0x5c->GetControlData(0);
+	sRawInput input = *m_unk0x5c->GetControlData(0);
 	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
 	switch (m_unk0x11c) {
 	default:
@@ -873,7 +873,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 			}
 		}
 
-		float axis = (float) input.m_steer * (1.0f / 127.0f);
+		float axis = (float) input.m_d[0] * (1.0f / 127.0f);
 		float step = p_time * 3.0f;
 		if (axis > 0.1f) {
 			m_unk0x128 = m_unk0x128 - step;
@@ -1269,7 +1269,7 @@ void cLegoSkeleton::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 		point.m_z = point.m_z + pos->m_z;
 		other->GetSurfacePropsAtPos(params, point, 1.0f);
 		Vector* normal = &contact->m_unk0x30;
-		gpLegoCollisionEffects->FUN_004403f0(&point, ((cUnk0x4403a0*) normal)->FUN_004403a0(), sMiniFigColour(params.m_colour), params.m_unk0x08);
+		gpLegoCollisionEffects->FUN_004403f0(&point, normal->GetLength(), sMiniFigColour(params.m_colour), params.m_unk0x08);
 		if (m_unk0x39c) {
 			if (other->IsMobile(0)
 				&& normal->m_z * contact->m_unk0x0c.m_z + normal->m_y * contact->m_unk0x0c.m_y + contact->m_unk0x0c.m_x * normal->m_x

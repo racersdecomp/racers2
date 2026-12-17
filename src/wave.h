@@ -17,6 +17,16 @@ struct sWaveDesc {
 	float m_frequency;  // 0x10
 };
 
+// UNSURE-NAME (no PS2 enum): sWaveDesc::m_type, named after the class FUN_0047ad80 makes for each value.
+enum eWaveType {
+	tWaveTypeSine = 0, // and any unknown value
+	tWaveTypeTriangle = 1,
+	tWaveTypeSquare = 2,
+	tWaveTypeSawUp = 3,
+	tWaveTypeSawDown = 4,
+	tWaveTypeNoisySine = 5
+};
+
 // SIZE 0x18
 // VTABLE: LEGORACERS2 0x533174
 class cWave {

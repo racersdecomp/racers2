@@ -16,7 +16,7 @@
 
 inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_pos(p_desc->m_placement.m_pos),
-	  m_unk0xa0(*(int*) &p_desc->m_placement.m_surfaceIndex),
+	  m_unk0xa0(p_desc->m_placement.m_surfaceIndex),
 	  m_radiusSq(-1.0f)
 {
 	InitQuad(p_desc);
@@ -90,10 +90,9 @@ int gDefaultReverb = 1; // the default reverb effect
 
 // FUNCTION: LEGORACERS2 0x43ce00
 cReverbArea::cReverbArea(sObjectDesc* p_desc)
-	: cObject(tGeneral, p_desc, 0), m_unk0x58(((sReverbAreaParams*) &p_desc->m_placement)->m_unk0x34),
-	  m_unk0x5c(((sReverbAreaParams*) &p_desc->m_placement)->m_unk0x38),
-	  m_effect(((sReverbAreaParams*) &p_desc->m_placement)->m_effect),
-	  m_unk0x64(((sReverbAreaParams*) &p_desc->m_placement)->m_unk0x40), m_numGateways(0)
+	: cObject(tGeneral, p_desc, 0), m_unk0x58(((sInitReverbArea*) p_desc)->m_unk0x34),
+	  m_unk0x5c(((sInitReverbArea*) p_desc)->m_unk0x38), m_effect(((sInitReverbArea*) p_desc)->m_effect),
+	  m_unk0x64(((sInitReverbArea*) p_desc)->m_unk0x40), m_numGateways(0)
 {
 	cReverbAreaManager* manager = gTheGameManager.m_pReverbAreaManager;
 	manager->m_areas[manager->m_numAreas] = this;
@@ -141,7 +140,7 @@ int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, con
 {
 	Vector d;
 
-	if (m_unk0xa0 != 1) {
+	if (m_unk0xa0 != tReverbGatewayNeverCrossed) {
 		d = *p_start;
 		d -= m_pos;
 		if (d.GetLengthSquared() <= m_radiusSq) {
@@ -202,7 +201,7 @@ int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, con
 // FUNCTION: LEGORACERS2 0x43d5d0
 int cReverbGateway::Contains(const Vector* p_pos)
 {
-	if (m_unk0xa0 == 2) {
+	if (m_unk0xa0 == tReverbGatewayAlwaysInside) {
 		return 1;
 	}
 

@@ -65,7 +65,7 @@ void cMessageBox::Begin(int p_id, const sVec2& p_pos, float p_maxWidth)
 		pos = p_pos;
 		float scale = k_unk0x5303b8;
 		m_texts[0]->SetScale(scale);
-		m_texts[0]->SetPosition(*((sVec2*) &pos), -1);
+		m_texts[0]->SetPosition(pos, -1);
 		m_texts[0]->SetText(str, 9, 0);
 		if (m_texts[0]->StringWidth > p_maxWidth) {
 			int len = 0;
@@ -77,11 +77,11 @@ void cMessageBox::Begin(int p_id, const sVec2& p_pos, float p_maxWidth)
 			int split = len >> 1;
 			wchar_t* mid = &str[len >> 1];
 			for (int j = 0; j <= (len >> 1); j++) {
-				if (mid[j] == 0x20) {
+				if (mid[j] == L' ') {
 					split = (len >> 1) + j;
 					break;
 				}
-				if (mid[-j] == 0x20) {
+				if (mid[-j] == L' ') {
 					split = (len >> 1) - j;
 					break;
 				}
@@ -112,11 +112,11 @@ void cMessageBox::Begin(int p_id, const sVec2& p_pos, float p_maxWidth)
 				scale = (p_maxWidth / w1) * scale;
 			}
 			m_texts[0]->SetScale(scale);
-			m_texts[0]->SetPosition(*((sVec2*) &pos), -1);
+			m_texts[0]->SetPosition(pos, -1);
 			m_texts[0]->SetText(MessageTextBuffer, 9, 0);
 			pos.m_y = k_unk0x5303bc * scale + pos.m_y;
 			m_texts[1]->SetScale(scale);
-			m_texts[1]->SetPosition(*((sVec2*) &pos), -1);
+			m_texts[1]->SetPosition(pos, -1);
 			m_texts[1]->SetText(second, 9, 0);
 		}
 	}
@@ -151,7 +151,7 @@ void cMessageBox::GetBounds(sVec2& p_min, sVec2& p_max)
 		if (*text && (*text)->m_text[0]) {
 			sPoint2 tmin;
 			sPoint2 tmax;
-			(*text)->GetStringBounds(*((sVec2*) &tmin), *((sVec2*) &tmax));
+			(*text)->GetStringBounds(tmin, tmax);
 			if (tmin.m_x < p_min.m_x) {
 				p_min.m_x = tmin.m_x;
 			}

@@ -71,8 +71,8 @@ int cLegoBrickObject::UpdateObject(float p_time)
 			m_timer = g_unk0x52f314;
 		}
 		else {
-			float step = *(float*) &p_time;
-			if (*(float*) &p_time > m_timer) {
+			float step = p_time;
+			if (p_time > m_timer) {
 				step = m_timer;
 			}
 
@@ -122,7 +122,8 @@ void cLegoBrickObject::Render()
 				int count = model->m_groups[i].m_numMeshes;
 				cRenderGroup* mesh = model->m_groups[i].m_meshes;
 				for (j = 0; j < count; j++) {
-					(unsigned short&) mesh[j].m_flags.m_word |= 6;
+					mesh[j].m_flags.m_effects.m_wireframe = 1;
+					mesh[j].m_flags.m_effects.m_noPolygons = 1;
 				}
 			}
 
@@ -137,7 +138,8 @@ void cLegoBrickObject::Render()
 				int count = model->m_groups[i].m_numMeshes;
 				cRenderGroup* mesh = model->m_groups[i].m_meshes;
 				for (j = 0; j < count; j++) {
-					(unsigned short&) mesh[j].m_flags.m_word &= ~6; // unsigned in the original
+					mesh[j].m_flags.m_effects.m_wireframe = 0;
+					mesh[j].m_flags.m_effects.m_noPolygons = 0;
 				}
 			}
 

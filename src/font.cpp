@@ -111,8 +111,8 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 	cBitmap surf;
 	cTGABitmap image;
 
-	for (i = 0; i < 0x40; i++) {
-		((int*) charmap)[i] = -1;
+	for (i = 0; i < 0x100; i++) {
+		charmap[i] = 0xff;
 	}
 
 	if (p_charset == 0) {

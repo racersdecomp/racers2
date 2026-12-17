@@ -12,8 +12,14 @@
 class cReverbArea;
 class cReverbGateway;
 
-// Parameters of a cReverbArea / cReverbGateway in their descriptions (overlaying sPlacementDesc).
-struct sReverbAreaParams {
+// UNSURE-NAME: cReverbGateway::m_unk0xa0.
+enum eReverbGatewayMode {
+	tReverbGatewayNeverCrossed = 1,
+	tReverbGatewayAlwaysInside = 2
+};
+
+// Description of a cReverbArea. UNSURE-NAME
+struct sInitReverbArea : public sInitCObject {
 	float m_unk0x34;     // 0x34 reverb parameter (passed to the sound manager)
 	float m_unk0x38;     // 0x38 reverb parameter
 	int m_effect;      // 0x3c reverb effect

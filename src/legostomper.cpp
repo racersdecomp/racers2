@@ -46,26 +46,26 @@ void cLegoStomperMech::InitialiseObject()
 		char first = buf[0];
 		char second = buf[1];
 		if (first == 'B' && second == 'L' && buf[2] == 'U' && buf[3] == 'E') {
-			m_type = 1;
+			m_type = tStomperTypeBlue;
 		}
 		else if (buf[0] == 'H' && buf[1] == 'O' && buf[2] == 'P' && buf[3] == 'P' && buf[4] == 'E' && buf[5] == 'R') {
-			m_type = 2;
+			m_type = tStomperTypeHopper;
 		}
 		else if (first == 'B' && second == 'E' && buf[2] == 'A' && buf[3] == 'S' && buf[4] == 'T') {
-			m_type = 3;
+			m_type = tStomperTypeBeast;
 		}
 		else if (buf[0] == 'T' && buf[1] == 'R' && buf[2] == 'E' && buf[3] == 'X') {
-			m_type = 4;
+			m_type = tStomperTypeTRex;
 		}
 		else if (buf[0] == 'S' && buf[1] == 'T' && buf[2] == 'E' && buf[3] == 'G') {
-			m_type = 5;
+			m_type = tStomperTypeSteg;
 		}
 		else {
-			m_type = 0;
+			m_type = tStomperTypeUnknown;
 		}
 
 		switch (m_type) {
-		case 1: {
+		case tStomperTypeBlue: {
 			m_stepCount = 6;
 			static sStomperSound thud(m_name, "Thud", "game data\\sounds\\mars\\bluemech\\foot.vag");
 			static sStomperSound piston(m_name, "Piston", "game data\\sounds\\mars\\bluemech\\pressure.vag");
@@ -105,7 +105,7 @@ void cLegoStomperMech::InitialiseObject()
 			m_steps[5].m_dust = 0.0f;
 			break;
 		}
-		case 3: {
+		case tStomperTypeBeast: {
 			m_stepCount = 4;
 			static sStomperSound lift(m_name, "BLift", "game data\\sounds\\mars\\scorleg.vag");
 			static sStomperSound bthud(m_name, "BThud", "game data\\sounds\\mars\\bluemech\\foot.vag");
@@ -133,7 +133,7 @@ void cLegoStomperMech::InitialiseObject()
 			m_steps[3].m_dust = 10.0f;
 			break;
 		}
-		case 2: {
+		case tStomperTypeHopper: {
 			m_stepCount = 2;
 			static sStomperSound hop(m_name, "FHop", "game data\\sounds\\mars\\froghop.vag");
 			static sStomperSound fthud(m_name, "FThud", "game data\\sounds\\mars\\frogfoot.vag");
@@ -149,7 +149,7 @@ void cLegoStomperMech::InitialiseObject()
 			m_steps[1].m_dust = 4.0f;
 			break;
 		}
-		case 4: {
+		case tStomperTypeTRex: {
 			m_stepCount = 2;
 			static sStomperSound foot(m_name, "Foot", "game data\\sounds\\mars\\bluemech\\foot.vag");
 			sm->SfxAddSound((sInitSoundEffect*) &foot, this, 0);
@@ -162,7 +162,7 @@ void cLegoStomperMech::InitialiseObject()
 			m_steps[1].m_dust = 5.0f;
 			break;
 		}
-		case 5: {
+		case tStomperTypeSteg: {
 			m_stepCount = 2;
 			static sStomperSound foot(m_name, "Foot", "game data\\sounds\\mars\\bluemech\\foot.vag");
 			sm->SfxAddSound((sInitSoundEffect*) &foot, this, 0);
@@ -229,7 +229,7 @@ int cLegoStomperMech::UpdateObject(float p_time)
 
 			float dust = step->m_dust;
 			if (dust != 0.0f) {
-				gTheGameManager.m_pEffectsManager->m_pCameraShaker->MakeAShake(3, pos, 0.2f, 45.0f, dust, 0);
+				gTheGameManager.m_pEffectsManager->m_pCameraShaker->MakeAShake(tShakeLocalFading, pos, 0.2f, 45.0f, dust, 0);
 			}
 		}
 

@@ -110,40 +110,6 @@ cLegoCar::~cLegoCar()
 // SIZE 0x38
 
 
-// SIZE 0x134
-struct sInitWheel {
-	sInitWheel(const sInitGeneralMobile& p_head, const Vector& p_unk0xfc, const Vector& p_unk0x108) : m_head(p_head)
-	{
-		m_unk0xf0.m_x = 0.0f;
-		m_unk0xf0.m_y = 0.0f;
-		m_unk0xf0.m_z = 0.0f;
-		m_unk0x114 = 0.375f;
-		m_unk0x118 = 50000.0f;
-		m_unk0x11c = 7000.0f;
-		m_unk0x120 = 0.3f;
-		m_unk0x124 = 0.75f;
-		m_unk0x128 = 2.5f;
-		m_unk0x12c = 0.02f;
-		m_unk0x130 = 1;
-		m_unk0xfc = p_unk0xfc;
-		m_unk0x108 = p_unk0x108;
-	}
-	~sInitWheel() {}
-
-	sInitGeneralMobile m_head;     // 0x00
-	Vector m_unk0xf0;         // 0xf0
-	Vector m_unk0xfc;         // 0xfc
-	Vector m_unk0x108;        // 0x108
-	float m_unk0x114;        // 0x114
-	float m_unk0x118;        // 0x118
-	float m_unk0x11c;        // 0x11c
-	float m_unk0x120;        // 0x120
-	float m_unk0x124;        // 0x124
-	float m_unk0x128;        // 0x128
-	float m_unk0x12c;        // 0x12c
-	unsigned int m_unk0x130; // 0x130 wheel bit (0x10, 0x20, 0x40, 0x80)
-};
-
 
 // Description of the car's brick sub-object (cCarBrickManager, legobrick.cpp), 0x3c bytes. The original passes a
 // header it does not use (two name temporaries are built and dropped, 0x440e39) and builds its own.
@@ -167,7 +133,7 @@ struct sInitCarBrickManager : public sInitCObject { // 0x00 head as base (PS2 sI
 struct sLcFileName : public sFileName {
 	sLcFileName() {}
 	sLcFileName(const char* p_name) : sFileName(p_name) {}
-	void operator=(const sFileName& p_other) { *(sFileName*) this = p_other; }
+	void operator=(const sFileName& p_other) { sFileName::operator=(p_other); }
 	~sLcFileName() {}
 };
 
@@ -217,12 +183,12 @@ void cLegoCar::InitialiseObject()
 			WheelIniter.m_unk0x11c = 4000.0f;
 			WheelIniter.m_unk0x120 = 0.6f;
 			WheelIniter.m_unk0x114 = 0.45f;
-			WheelIniter.m_head.m_name = String24("Car x Wheel x");
+			WheelIniter.m_name = String24("Car x Wheel x");
 			int digit = m_unk0x1bc->m_unk0x58 + '0';
-			WheelIniter.m_head.m_name.m_name[4] = (char) digit;
-			WheelIniter.m_head.m_name.m_name[0xc] = (char) i + '0';
-			WheelIniter.m_head.m_model = gLegoWheelModelFileNames[gpRaceData->m_racerData[m_unk0x1bc->m_unk0x58].m_pWheelData->m_type];
-			m_wheels[i] = new cLegoWheel((sObjectDesc*) &WheelIniter);
+			WheelIniter.m_name.m_name[4] = (char) digit;
+			WheelIniter.m_name.m_name[0xc] = (char) i + '0';
+			WheelIniter.m_model = gLegoWheelModelFileNames[gpRaceData->m_racerData[m_unk0x1bc->m_unk0x58].m_pWheelData->m_type];
+			m_wheels[i] = new cLegoWheel(&WheelIniter);
 			if (m_unk0x1d0->m_type != 0 && m_unk0x1d0->m_type <= 8) {
 				m_unk0x24c[i] = operator new(0x14);
 				m_unk0x248 = 1;
@@ -452,7 +418,7 @@ void cLegoCar::InitialiseObject()
 		}
 		w->m_unk0x2a0 = dir;
 		w->m_unk0x294 = pos;
-		WheelIniter.m_head.m_body.m_placement.m_pos = dir;
+		WheelIniter.m_body.m_placement.m_pos = dir;
 		w->InitialiseObject();
 		w->LinkToParent(this, 0);
 		if (m_unk0x248 != 0) {
@@ -473,7 +439,7 @@ void cLegoCar::InitialiseObject()
 				gTheGameManager.AddToShieldAnimator(w->m_pRenderObject, 0);
 			}
 		}
-		w->m_physicsGroup = -4;
+		w->m_physicsGroup = tPhysicsGroupWheel;
 		if (m_unk0x1d0->m_type <= 8) {
 			w->GetControl().SetRenderSleep(0);
 		}
@@ -684,14 +650,14 @@ int cLegoCar::UpdateObject(float p_time)
 		ZeroKineticEnergy();
 		return changed;
 	}
-	sAIInput input = *m_unk0x1bc->GetControlData(0);
+	sRawInput input = *m_unk0x1bc->GetControlData(0);
 	float speed = m_vel.GetLength();
 	float s = 0.0f;
 	if (speed < 28.0f) {
 		s = (28.0f - speed) * 0.035714287f;
 	}
 	float oldSteer = m_steerAngle;
-	m_steerAngle = (s * 0.3f + 0.5f) * m_unk0x198 * (float) input.m_steer * 0.007874016f;
+	m_steerAngle = (s * 0.3f + 0.5f) * m_unk0x198 * (float) input.m_d[0] * 0.007874016f;
 	if ((m_unk0x1bc->m_unk0xd8 & 1) == 1) {
 		m_steerAngle = 0.0f;
 	}
@@ -706,7 +672,7 @@ int cLegoCar::UpdateObject(float p_time)
 		f13 = (m_unk0x1f4 + 1.0f) * limit;
 		// match-only: FLOAT-PAREN-BARRIER grouping (likely a macro in the original; c2 does not fold float consts across a
 		// paren layer)
-		float f3 = (float) ((input.m_flags >> 2) & 1) * 0.1f + ((float) (input.m_flags & 1) * -0.1f);
+		float f3 = (float) ((input.m_buttons[1] >> 2) & 1) * 0.1f + ((float) (input.m_buttons[1] & 1) * -0.1f);
 		float w = m_unk0x1a4;
 		float f1 = m_unk0x1bc->m_unk0x194;
 		float f12 = m_unk0x218 + 1.0f;
@@ -751,7 +717,7 @@ int cLegoCar::UpdateObject(float p_time)
 		m_brakeTorqueMagnitude = m_unk0x1a8;
 	}
 	else {
-		m_brakeTorqueMagnitude = (float) ((input.m_flags >> 1) & 1) * m_unk0x1a8;
+		m_brakeTorqueMagnitude = (float) ((input.m_buttons[1] >> 1) & 1) * m_unk0x1a8;
 	}
 	if (m_brakeTorqueMagnitude != 0.0f) {
 		m_engineTorque = 0.0f;
@@ -922,26 +888,6 @@ struct sLcDefaultHeader : public sInitCObject {
 	sLcDefaultHeader(const cObjectControl& p_state) : sInitCObject(p_state, &String24("NoName"), &String24(g_emptyName)) {}
 };
 
-// SIZE 0x104
-struct sLcLegoCarDesc {
-	sLcLegoCarDesc(const sInitGeneralMobile& p_head) : m_head(p_head)
-	{
-		m_unk0xf0 = 10000.0f;
-		m_unk0xf4 = 1.0f;
-		m_unk0xf8 = 0.8f;
-		m_unk0xfc = 1.0f;
-		m_unk0x100 = 2000.0f;
-	}
-	~sLcLegoCarDesc() {}
-
-	sInitGeneralMobile m_head; // 0x00
-	float m_unk0xf0;     // 0xf0
-	float m_unk0xf4;     // 0xf4
-	float m_unk0xf8;     // 0xf8
-	float m_unk0xfc;     // 0xfc
-	float m_unk0x100;    // 0x100
-};
-
 // SIZE 0x0c
 struct scHandling : public Vector {
 	scHandling(float p_x, float p_y, float p_z)
@@ -953,21 +899,6 @@ struct scHandling : public Vector {
 	~scHandling() {}
 };
 
-// What the "cLegoCar" factory receives.
-// SIZE 0x110
-struct sLcFullDesc {
-	sLcFullDesc(const sLcLegoCarDesc& p_desc, cLegoRacer* p_params, void* p_entry, scHandling* p_extra)
-		: m_desc(p_desc), m_params(p_params), m_entry(p_entry), m_extra(p_extra)
-	{
-	}
-	~sLcFullDesc() {}
-
-	sLcLegoCarDesc m_desc;        // 0x00
-	cLegoRacer* m_params; // 0x104
-	void* m_entry;            // 0x108 the car's settings entry (gpRaceData table)
-	scHandling* m_extra;     // 0x10c
-};
-
 // Creates a "cLegoCar" object from the parameter block p_params at the position *p_pos, named
 // p_name. The description lives in function-local statics (initialised once, guard bits at
 // 0x56e290): the position of the FIRST call stays in them.
@@ -976,19 +907,19 @@ cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vect
 {
 	static sLcPlacementDesc DefaultLegoCarAtomPhysics(p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
 	static scChassisPhysics DefaultLegoCarPhysics(DefaultLegoCarAtomPhysics, 1000.0f, MatDiag(0.001f, 0.001f, 0.001f));
-	static sLcLegoCarDesc CarInit(sInitGeneralMobile(
+	static sInitCar CarInit(sInitGeneralMobile(
 		sLcDefaultHeader(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)), DefaultLegoCarPhysics,
 		"game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2"
 	));
 	static scHandling DefaultHandling(2.4f, 2.4f, 0.7f);
-	static sLcFullDesc LegoCarInit(CarInit, p_params, 0, &DefaultHandling);
-	void* entry = &gpRaceData->m_racerData[p_params->m_unk0x58].m_bricks;
-	CarInit.m_head.m_name = String24(p_name);
-	LegoCarInit.m_desc.m_head.m_name = String24(p_name);
-	CarInit.m_unk0xf0 = 10000.0f;
-	LegoCarInit.m_entry = entry;
-	LegoCarInit.m_params = p_params;
-	return g_objectFactoryList.ObjectFactory(String24("cLegoCar"), 0x110, (sObjectDesc*) &LegoCarInit, 1);
+	static sInitLegoCar LegoCarInit(CarInit, p_params, 0, &DefaultHandling);
+	int entry = (int) &gpRaceData->m_racerData[p_params->m_unk0x58].m_bricks;
+	CarInit.m_name = String24(p_name);
+	LegoCarInit.m_name = String24(p_name);
+	CarInit.m_unk0xf0.m_unk0xf0 = 10000.0f;
+	LegoCarInit.m_unk0x108 = entry;
+	LegoCarInit.m_unk0x104 = p_params;
+	return g_objectFactoryList.ObjectFactory(String24("cLegoCar"), sizeof(sInitLegoCar), &LegoCarInit, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4436e0
@@ -1060,7 +991,7 @@ void cLegoCar::CalcWheeliePosOffset(Vector& p_out, Quaternion& p_rot)
 void cLegoCar::ProcessMessage(String24& p_name, void* p_data)
 {
 	int p_value = (int) p_data;
-	String24* name = (String24*) &p_name;
+	String24* name = &p_name;
 	if (name->FUN_inline_Equals(&g_hitAPickup)) {
 		m_unk0x1bc->ProcessMessage(g_hitAPickup, (void*) p_value);
 		return;
@@ -1151,7 +1082,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	fwd.m_y = fy;
 	float fz = m->m_m[2][2];
 	fwd.m_z = fz;
-	*(Vector*) &target = Vector(0.0f, 0.0f, 0.0f);
+	target.Vector::operator=(Vector(0.0f, 0.0f, 0.0f));
 	target.m_w = 1.0f;
 	Quaternion rot = *GetRot();
 	int backwards = 0;
@@ -1210,9 +1141,9 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		else if (gpRaceData->m_pBaseTerrain != 0) {
 			Vector pos = *GetPos();
 			Vector hit;
-			char scratch[12];
+			Vector scratch;
 			// called on the terrain directly (the object is loaded before the arguments: scratch rotation, G4)
-			if (gpRaceData->m_pBaseTerrain->GetSupportPoint(pos, *((Vector*) scratch), hit) != 0) {
+			if (gpRaceData->m_pBaseTerrain->GetSupportPoint(pos, scratch, hit) != 0) {
 				up = hit;
 			}
 		}
@@ -1505,12 +1436,11 @@ const float cLegoCar::m_MinCollisionVelThreshold = 20.0f;
 // FUNCTION: LEGORACERS2 0x444a00
 void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys)
 {
-	sLegoCarContact* p_contact = (sLegoCarContact*) (int) p_info;
 	cPhysicsCollInfo* p_impact = &p_phys;
 	int touching = 0;
-	cMobilePhysics* other = p_contact->m_a;
+	cAtomPhysics* other = p_info->m_objects[0];
 	if (other == cObject::m_pPhysicsObject) {
-		other = p_contact->m_b;
+		other = p_info->m_objects[1];
 	}
 	float scale = m_unk0x29c->m_unk0x30;
 	scale = 1.0f / scale;
@@ -1520,24 +1450,24 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 	else if (scale < 0.2f) {
 		scale = 0.2f;
 	}
-	p_impact->m_unk0x14 *= scale;
-	p_impact->m_unk0x20 *= scale;
+	p_impact->m_linearImpulse *= scale;
+	p_impact->m_angularImpulse *= scale;
 	float ratio = 1.0f;
 	if (other->IsMobile(0) != 0) {
 		float mine = m_mass;
-		float theirs = other->m_mass;
+		float theirs = ((cMobilePhysics*) other)->m_mass;
 		if (mine + theirs > 0.1f) {
 			ratio = theirs / (mine + theirs);
 		}
 	}
-	float speed = p_contact->m_unk0x30.GetLength() * ratio;
+	float speed = p_info->m_relVel.GetLength() * ratio;
 	if (m_unk0x1bc->m_unk0x1b4 != -1 && other->IsMobile(0) != 0 && speed > cLegoCar::m_MinCollisionVelThreshold) {
 		m_unk0x1bc->TriggerShield(5.0f);
 	}
-	p_contact->m_a->GetPos();
-	((cAtomPhysics*) other)->GetSurfaceProps(); // mobilebody.cpp
+	p_info->m_objects[0]->GetPos();
+	other->GetSurfaceProps(); // mobilebody.cpp
 	if ((GetGameState() == tGSBonus || speed >= cLegoCar::m_MinCollisionVelThreshold) && GetGameState() != tGSFoyer && m_unk0x22c == 0.0f) {
-		Vector normal = p_contact->m_normal;
+		Vector normal = p_info->m_normal;
 		Vector vel = FUN_inline_MobileBody()->GetVel();
 		// PS2: Vector::GetLength / dot inlined (sqrt.s of x*x + y*y + z*z; normal.x * vel.x first). The original's
 		// y/z kept on the x87 stack and popped after fsqrt are vel's scalarised fields as residents, not doubles.
@@ -1583,7 +1513,7 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 					}
 					m_unk0x230 = f;
 					m_unk0x22c = 0.2f;
-					m_unk0x234 = p_contact->m_normal;
+					m_unk0x234 = p_info->m_normal;
 				}
 			}
 			}
@@ -1595,10 +1525,9 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 int cLegoCar::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
 	int params = (int) m_unk0x1bc;
-	sLegoCarContact* contact = (sLegoCarContact*) p_contact;
-	cObject* other = contact->m_a->m_owner;
+	cObject* other = p_contact->m_objects[0]->m_owner;
 	if (this == other) {
-		other = contact->m_b->m_owner;
+		other = p_contact->m_objects[1]->m_owner;
 	}
 	other->ProcessMessage(LRMSG_HitRacer, (void*) params);
 	return 0;
@@ -1757,7 +1686,7 @@ void cCarShellManager::FUN_00445240(cLegoShellBrick** p_bricks, int p_count)
 		Matrix rotMat;
 		rotMat = *p_bricks[i]->FUN_00440070();
 		cLegoShellBrick* brick = p_bricks[i];
-		pCollisionSystem->UpdatePosition(brick->m_pCollObject, *(const Vector*) brick->GetInitPosition(), rotMat, 1);
+		pCollisionSystem->UpdatePosition(brick->m_pCollObject, *brick->GetInitPosition(), rotMat, 1);
 		m_items[i] = p_bricks[i]->m_pCollObject;
 	}
 }
@@ -1824,7 +1753,7 @@ void cCarShellManager::AttachBrick(int p_index, cLegoShellBrick* p_brick)
 	Matrix rotMat;
 	Quaternion* rot = p_brick->FUN_00440070();
 	rotMat = *rot;
-	pCollisionSystem->UpdatePosition(m_items[p_index], *(const Vector*) p_brick->GetInitPosition(), rotMat, 1);
+	pCollisionSystem->UpdatePosition(m_items[p_index], *p_brick->GetInitPosition(), rotMat, 1);
 	cCollisionSystem::GenerateBoundingBox(m_unk0x14, m_items, m_count, &m_unk0x18, &m_unk0x24);
 	SetShellSize();
 	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x08);
@@ -1972,15 +1901,14 @@ void cLegoCar::SetFeedback(float p_feedback)
 // FUNCTION: LEGORACERS2 0x445990
 void cLegoCar::CollisionEffectCallBack(cCollisionInfo* p_a)
 {
-	sLegoCarContact* contact = (sLegoCarContact*) p_a;
-	cMobilePhysics* other = contact->m_b;
+	cAtomPhysics* other = p_a->m_objects[1];
 	if (other == cObject::m_pPhysicsObject) {
-		other = contact->m_a;
+		other = p_a->m_objects[0];
 	}
-	float impact = -contact->m_unk0x30.Dot(contact->m_normal);
+	float impact = -p_a->m_relVel.Dot(p_a->m_normal);
 	m_unk0x2c8 = impact + m_unk0x2c8;
 	if (other->IsMobile(0) != 0) {
-		float otherMass = other->m_mass;
+		float otherMass = ((cMobilePhysics*) other)->m_mass;
 		float myMass = m_mass;
 		impact = (otherMass / (myMass + otherMass)) * impact;
 	}

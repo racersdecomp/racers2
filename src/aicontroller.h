@@ -4,7 +4,7 @@
 #include "generalmobile.h"
 
 #include "objectfactory.h"
-#include "aiinput.h"
+#include "inputstate.h"
 
 class cCheckPointSupervisor;
 
@@ -36,7 +36,7 @@ struct sAINear {
 };
 
 // The 4-byte control state of a car (built by 0x427470; m_flags bit 0: accelerate, bit 1: brake /
-// reverse, bit 2: set while the car is being reset, bit 3: cleared when m_unk0x2d8 runs out): aiinput.h.
+// reverse, bit 2: set while the car is being reset, bit 3: cleared when m_unk0x2d8 runs out): inputstate.h sRawInput (PS2 cControlData).
 
 // Pair passed as the data of the "PLAYER DEMANDS WEAPON" event.
 struct sAIEventData {
@@ -46,12 +46,40 @@ struct sAIEventData {
 
 // cObjectControl AIData (the object class the AI sees): 3 is set on a racer's car (unk447190.cpp),
 // 5 by checkpoint.cpp; 0 is the default, avoided as an obstacle; 1 (bricks, wheels, the HUD arrow) is
-// left out of the AI's perception. UNSURE-NAME
+// left out of the AI's perception; 2 weapon pickups (weaponpickup.cpp); 4 weapons in flight (corkscrew,
+// slizer disk, tornado); 6 figures and walkers (minifig, mech, berg). UNSURE-NAME
 enum eAIData {
 	tAIDataObstacle = 0,
 	tAIDataIgnored = 1,
+	tAIDataPickup = 2,
 	tAIDataRacerCar = 3,
-	tAIDataCheckpoint = 5
+	tAIDataWeapon = 4,
+	tAIDataCheckpoint = 5,
+	tAIDataWalker = 6
+};
+
+// cCarAIObject::m_unk0x2c8 and cLegoAIObject::m_unk0x260 (cBonusAIObject uses 0, 1, 3, 7), what the car is doing (named from the handlers UpdateObject runs and the input bits
+// it sets: 0 accelerate, 1 brake, 2 reverse). No PS2 enum. UNSURE-NAME
+enum eCarAIState {
+	tCarAIStateWaiting = 0,         // before the start
+	tCarAIStateDriving = 1,         // following the track
+	tCarAIStateAvoiding = 2,        // timed obstacle avoidance
+	tCarAIStateFollowing = 3,       // Following()
+	tCarAIStateStopping = 5,        // braking before backing out
+	tCarAIStateReversing = 6,       // backing out of a stuck position
+	tCarAIStateRecovering = 7,      // steering back to the quad
+	tCarAIStateMovingToPoint = 9,   // DoMoveToPoint()
+	tCarAIStateAvoidingToPoint = 10 // timed avoidance, then back to the point
+};
+
+// cAIObject::FindQuadrant's result: where a direction lies about a reference, in 90 degree sectors (names after
+// the function's rotated left / right vectors). UNSURE-NAME
+enum eAIQuadrant {
+	tAIQuadrantAhead = 0,
+	tAIQuadrantLeft = 1,
+	tAIQuadrantBehind = 2,
+	tAIQuadrantRight = 3,
+	tAIQuadrantNone = 4
 };
 
 // cAIController / cMechAIObject::m_state (the values 5 and 6 are only read, so they stay numbers). UNSURE-NAME
@@ -122,7 +150,7 @@ public:
 	}
 
 	cGeneralMobile* m_car;       // 0x58 the controlled car
-	sAIInput m_input;            // 0x5c the output: steering and buttons
+	sRawInput m_input;            // 0x5c the output: steering and buttons
 	cAISupervisor* m_supervisor; // 0x60
 	int m_unk0x64;               // 0x64 (the last argument of RegisterObject)
 	cAISection* m_section;       // 0x68 the section the car is in (0 = none)
@@ -148,7 +176,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4534b0 FOLDED
 	virtual void EndCutScene()
 	{
-		m_unk0x260 = 1;
+		m_unk0x260 = tCarAIStateDriving;
 		m_unk0x26c = 0;
 	}
 	// FUNCTION: LEGORACERS2 0x455d10 FOLDED
