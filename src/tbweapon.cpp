@@ -73,7 +73,7 @@ void cWeaponThunderBall::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
 		sMaterialInfo material;
-		m_unk0x180 = tWeaponThunderBall;
+		m_kind = tWeaponThunderBall;
 		m_mesh = new cRenderGroup;
 
 		m_pos = *GetPos();
@@ -214,7 +214,7 @@ void cWeaponThunderBall::UseWeapon()
 	m_state = tThunderBallStateCharging;
 	m_phase = tThunderBallPhaseCharging;
 	m_charge->StartSound();
-	Vector* pos = ((cGeneralMobile*) m_unk0x190->GetCurrentMobile())->GetPos();
+	Vector* pos = ((cGeneralMobile*) m_ownerRacer->GetCurrentMobile())->GetPos();
 	m_pos = *pos;
 	m_radiusSpeed = 1.2f;
 	m_fade = 0.0f;
@@ -234,16 +234,16 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 	int r = cWeapon::UpdateObject(p_time);
 	int hit = 0;
 	// The two input bytes as one word, first byte high (orig: xor ebx; mov bh,[eax]; mov bl,[eax+1]).
-	unsigned char* in = (unsigned char*) m_unk0x190->GetControlData(0);
+	unsigned char* in = (unsigned char*) m_ownerRacer->GetControlData(0);
 	unsigned short buttons = (unsigned short) (in[0] << 8 | in[1]);
 
 	// The owner's input device, if it is a human player's and has force feedback.
 	cInputDevice* dev;
-	if (m_unk0x190->m_racerControl != 1) {
+	if (m_ownerRacer->m_racerControl != 1) {
 		dev = 0;
 	}
 	else {
-		cController* rec = gpControlInterface->GetController(m_unk0x190, 0, 0, 1);
+		cController* rec = gpControlInterface->GetController(m_ownerRacer, 0, 0, 1);
 		if (!rec) {
 			dev = 0;
 		}
@@ -280,7 +280,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 		m_fire->StartSound();
 		m_charge->StopSound();
 		if (m_phase == tThunderBallPhaseCharging) {
-			m_unk0x190->HitRacerWithWeapon(6, 255.0f, 0);
+			m_ownerRacer->HitRacerWithWeapon(6, 255.0f, 0);
 		}
 		cLegoWeapon::m_state = tWeaponStateReleased;
 		m_state = tThunderBallStateFading;
@@ -299,7 +299,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 		Vector vel;
 		if (m_phase != tThunderBallPhaseReleased) {
 			// The cMobilePhysics part at +0x58 (no null check in the original).
-			cGeneralMobile* car = (cGeneralMobile*) m_unk0x190->GetCurrentMobile();
+			cGeneralMobile* car = (cGeneralMobile*) m_ownerRacer->GetCurrentMobile();
 			vel = car->GetVel();
 			m_pos = *car->GetPos();
 			SetPos(m_pos);
@@ -366,7 +366,7 @@ int cWeaponThunderBall::RadiusCollisionCheck(int p_state, int p_value)
 	int count = gpRaceData->m_numberOfRacers;
 	for (int i = 0; i < count; i++) {
 		cLegoRacer* other = (cLegoRacer*) gpRaceData->m_pRacer[i];
-		if (other && other != (cLegoRacer*) m_unk0x190) {
+		if (other && other != (cLegoRacer*) m_ownerRacer) {
 			Vector d = m_pos;
 			d -= *((cGeneralMobile*) other->GetCurrentMobile())->GetPos();
 			float len = sqrtf(d.GetLengthSquared());
@@ -514,7 +514,7 @@ void cWeaponThunderBall::RenderDirectly(void* p_a)
 	if (m_phase == tThunderBallPhaseReleased || m_state >= tThunderBallStateBlast) {
 		pos = m_pos;
 	} else {
-		pos = m_unk0x190->GetCurrentMobile()->m_pRenderObject->m_pos;
+		pos = m_ownerRacer->GetCurrentMobile()->m_pRenderObject->m_pos;
 	}
 	cRenderer::Instance()->SetWorldMatrix(&rot, &pos);
 	cRenderer::Instance()->ProcessAndRenderGeometry(*m_mesh);

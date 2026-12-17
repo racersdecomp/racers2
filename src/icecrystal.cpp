@@ -65,7 +65,7 @@ sInitLegoWeapon DefaultLWIcespikesInit = sInitLegoWeapon(sInitGeneralMobile(sIni
 // FUNCTION: LEGORACERS2 0x485c90
 cWeaponIcespikes::cWeaponIcespikes(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
 {
-	m_unk0x180 = tWeaponIceCrystal;
+	m_kind = tWeaponIceCrystal;
 	cWeaponIcespikes::m_PositionsSet = 0;
 }
 
@@ -161,7 +161,7 @@ void cWeaponIcespikes::UseWeapon()
 		return;
 	}
 
-	m_unk0x188 = tIceSpikeStateStart;
+	m_subState = tIceSpikeStateStart;
 
 	GetControl().SetUpdateSleep(0);
 
@@ -169,7 +169,7 @@ void cWeaponIcespikes::UseWeapon()
 
 	GetControl().SetPhysicsSleep(0);
 
-	m_physicsGroup = m_unk0x190->m_physicsGroup;
+	m_physicsGroup = m_ownerRacer->m_physicsGroup;
 	WakeWeaponCollision();
 }
 
@@ -194,17 +194,17 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 		m_spikePosition = m_basePosition;
 		m_spikePosition.m_y = m_heightOffset + m_spikePosition.m_y;
 
-		int state = m_unk0x188;
+		int state = m_subState;
 		switch (state) {
 		case tIceSpikeStateRising: {
-			float time = p_time + m_unk0x18c;
-			m_unk0x18c = time;
+			float time = p_time + m_timer;
+			m_timer = time;
 			float rise = time * (1.0f / cWeaponIcespikes::m_RiseTime);
 			m_heightOffset = rise * cWeaponIcespikes::m_MaxHeight;
 
 			if (time > cWeaponIcespikes::m_RiseTime) {
-				m_unk0x18c = 0.0f;
-				m_unk0x188 = tIceSpikeStateHolding;
+				m_timer = 0.0f;
+				m_subState = tIceSpikeStateHolding;
 				m_heightOffset = cWeaponIcespikes::m_MaxHeight;
 			}
 
@@ -213,18 +213,18 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 			break;
 		}
 		case tIceSpikeStateHolding: {
-			float time = p_time + m_unk0x18c;
-			m_unk0x18c = time;
+			float time = p_time + m_timer;
+			m_timer = time;
 
 			if (time > cWeaponIcespikes::m_HoldTime) {
-				m_unk0x18c = 0.0f;
-				m_unk0x188 = tIceSpikeStateMelting;
+				m_timer = 0.0f;
+				m_subState = tIceSpikeStateMelting;
 			}
 			break;
 		}
 		case tIceSpikeStateMelting: {
-			float time = p_time + m_unk0x18c;
-			m_unk0x18c = time;
+			float time = p_time + m_timer;
+			m_timer = time;
 			float invMelt = 1.0f / cWeaponIcespikes::m_MeltTime;
 			float frac = invMelt * time;
 			m_heightOffset = (1.0f - frac) * cWeaponIcespikes::m_MaxHeight;
@@ -235,8 +235,8 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 			break;
 		}
 		case tIceSpikeStateShattered: {
-			float time = p_time + m_unk0x18c;
-			m_unk0x18c = time;
+			float time = p_time + m_timer;
+			m_timer = time;
 			float offset = (1.0f - (2.0f / cWeaponIcespikes::m_MeltTime) * time) * cWeaponIcespikes::m_MaxHeight;
 			m_heightOffset = offset;
 
@@ -248,7 +248,7 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 				DeactivateWeapon();
 			}
 
-			float fade = 2.0f - (2.0f / cWeaponIcespikes::m_MeltTime) * m_unk0x18c;
+			float fade = 2.0f - (2.0f / cWeaponIcespikes::m_MeltTime) * m_timer;
 			if (fade > 1.0f) {
 				fade = 1.0f;
 			}
@@ -295,8 +295,8 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 			break;
 		}
 		default:
-			m_unk0x18c = 0.0f;
-			m_unk0x188 = tIceSpikeStateRising;
+			m_timer = 0.0f;
+			m_subState = tIceSpikeStateRising;
 			break;
 		}
 
@@ -310,8 +310,8 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x4864c0
 void cWeaponIcespikes::Render()
 {
-	if (m_state == tWeaponStateReleased && m_unk0x188 > tIceSpikeStateStart) {
-		if (m_unk0x188 >= tIceSpikeStateShattered) {
+	if (m_state == tWeaponStateReleased && m_subState > tIceSpikeStateStart) {
+		if (m_subState >= tIceSpikeStateShattered) {
 			sIceShard* shard = m_shards;
 
 			for (int i = 16; i != 0; i--) {
@@ -339,7 +339,7 @@ struct sIceStaticVec : public Vector {
 // FUNCTION: LEGORACERS2 0x486510
 int cWeaponIcespikes::DropASpike()
 {
-	cLegoRacer* owner = m_unk0x190;
+	cLegoRacer* owner = m_ownerRacer;
 
 	if (owner->m_racerType != tRacerTypeArcticBoss) {
 		return 0;
@@ -372,8 +372,8 @@ int cWeaponIcespikes::DropASpike()
 // FUNCTION: LEGORACERS2 0x486700
 void cWeaponIcespikes::ShatterSpike()
 {
-	m_unk0x188 = tIceSpikeStateShattered;
-	m_unk0x18c = 0.0f;
+	m_subState = tIceSpikeStateShattered;
+	m_timer = 0.0f;
 	SleepWeaponCollision();
 
 	sIceShard* shard = m_shards;

@@ -994,7 +994,7 @@ void cGameManager::SetCamerasActive()
 // FUNCTION: LEGORACERS2 0x4095e0
 void cGameManager::LoadFoyer()
 {
-	if (m_pFoyerManager->m_unk0xe8) {
+	if (m_pFoyerManager->m_exploreRequested) {
 		m_pWorld->LoadLayerMask(String24("Explore"), 1);
 	}
 	else {
@@ -1013,13 +1013,13 @@ void cGameManager::LoadFoyer()
 	m_pLoadingScreensManager->Update(0);
 	gpRaceData->m_racerData[0].m_camera = 0;
 	gpRaceData->m_pRacer[0] = cLegoRacer::CreateARacer(0);
-	m_pFoyerManager->m_unk0x64 = gpRaceData->m_pRacer[0];
+	m_pFoyerManager->m_racer = gpRaceData->m_pRacer[0];
 	m_pLoadingScreensManager->SetLoadingProgress(0.95f);
 	m_pLoadingScreensManager->Update(0);
 	CachePlayerExpressions(1);
 	m_pLoadingScreensManager->SetLoadingProgress(0.97f);
 	m_pLoadingScreensManager->Update(0);
-	if (!m_pFoyerManager->m_unk0xe8) {
+	if (!m_pFoyerManager->m_exploreRequested) {
 		m_pFoyerManager->LoadJumpPointScripts(m_loadedWorldID);
 	}
 
@@ -1046,7 +1046,7 @@ void cGameManager::LoadFoyer()
 // FUNCTION: LEGORACERS2 0x409880
 void cGameManager::DestroyFoyer()
 {
-	if (!m_pFoyerManager->m_unk0xe4) {
+	if (!m_pFoyerManager->m_exploreMode) {
 		m_pFoyerManager->DestroyJumpPointScripts(m_loadedWorldID);
 	}
 
@@ -1058,7 +1058,7 @@ void cGameManager::DestroyFoyer()
 	delete m_pHUDManager;
 	m_pHUDManager = 0;
 	m_pWorld->ShutdownGameObjects();
-	if (m_pFoyerManager->m_unk0xe4) {
+	if (m_pFoyerManager->m_exploreMode) {
 		m_pWorld->RemoveLayerMask(String24("Explore"));
 	}
 	else {

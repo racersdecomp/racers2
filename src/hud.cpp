@@ -1658,7 +1658,7 @@ void cHUD::UpdateWeaponIcon(float p_time)
 	int flag;
 	int kind = tHUDWeaponStatusNone;
 	if (player) {
-		icon = player->m_unk0x180;
+		icon = player->m_kind;
 		switch (player->m_state) {
 		case tWeaponStateSelecting:
 			kind = tHUDWeaponStatusSelecting;
@@ -1879,10 +1879,10 @@ void cHUD::UpdateStealWeaponIcons()
 		hide = 1;
 	}
 	else {
-		if (me->m_unk0x180 != tWeaponStealth) {
+		if (me->m_kind != tWeaponStealth) {
 			hide = 1;
 		}
-		if (me->m_state != tWeaponStateInUse || me->m_unk0x188 != 1) {
+		if (me->m_state != tWeaponStateInUse || me->m_subState != 1) {
 			hide = 1;
 		}
 	}
@@ -1911,7 +1911,7 @@ void cHUD::UpdateStealWeaponIcons()
 					sVec2 size = *mgr->m_positions.GetHUDPosition(0xd);
 					size *= scale;
 					sprite->SetSize(size);
-					sprite->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(7 + player->m_unk0x180));
+					sprite->SetTextureRect(*gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(7 + player->m_kind));
 					sprite->SetAlpha(0x7f);
 					show = 1;
 				}

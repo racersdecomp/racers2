@@ -16,7 +16,7 @@ class cSoundVoice;
 // 250 particle "spark" emitter at 0x194 (vtable 0x533b84) and a ring of up to six expanding
 // shockwave quads at 0x5b4 (vtable 0x533b70). All names are guesses from behaviour.
 
-// UNSURE-NAME: sub-state (cWeapon::m_unk0x188) of the shockwave, named after what UpdateObject does in each.
+// UNSURE-NAME: sub-state (cWeapon::m_subState) of the shockwave, named after what UpdateObject does in each.
 enum eShockwavePhase {
 	tShockwavePhaseStart = 1,  // set up the ring radii and the sparks
 	tShockwavePhaseBuild = 2,  // m_ShockBuildTime: rings close in, sparks gather

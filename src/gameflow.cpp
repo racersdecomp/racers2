@@ -740,7 +740,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		idle = 1;
 		break;
 	case tMenuReturnExplore:
-		GfFoyer()->m_unk0xe8 = 1;
+		GfFoyer()->m_exploreRequested = 1;
 		if (gTheGameManager.m_gameState == tGSFoyer) {
 			GfFoyer()->QuitFoyer();
 		}
@@ -940,12 +940,12 @@ void cSecondaryManager::SetRaceData()
 	int i;
 	if (HasCommandLineSwitch("/foyer")) {
 		gpRaceData->m_raceType = tRaceTypeFoyer;
-		GfFoyer()->m_unk0xe8 = 0;
+		GfFoyer()->m_exploreRequested = 0;
 	}
 
 	if (HasCommandLineSwitch("/explore")) {
 		gpRaceData->m_raceType = tRaceTypeFoyer;
-		GfFoyer()->m_unk0xe8 = 1;
+		GfFoyer()->m_exploreRequested = 1;
 	}
 
 	if (gpRaceData->m_gameType == tGameTypeSplitScreen) {

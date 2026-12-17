@@ -555,7 +555,7 @@ void cRenderer::ShutdownGeneric()
 			else {
 				GetTexture(i)->Remove();
 				cTextureObject* tex = GetTexture(i);
-				tex->m_unk0x06 &= ~1;
+				tex->m_statusWord &= ~1;
 			}
 		}
 	}

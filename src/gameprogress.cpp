@@ -431,9 +431,9 @@ int cStoryManager::IsBonusVortexActive(const cBonusVortex* p_obj)
 		}
 		int flag;
 		if (gTheGameManager.m_pFoyerManager->m_state == tFoyerStateNone) {
-			flag = gTheGameManager.m_pFoyerManager->m_unk0xe8;
+			flag = gTheGameManager.m_pFoyerManager->m_exploreRequested;
 		} else {
-			flag = gTheGameManager.m_pFoyerManager->m_unk0xe4;
+			flag = gTheGameManager.m_pFoyerManager->m_exploreMode;
 		}
 		if (flag) {
 			found = 1;
@@ -710,7 +710,7 @@ int cStoryManager::GetJumpPointScript(int p_world)
 	if (!gpRaceData->m_adventureMode) {
 		return -1;
 	}
-	if (gTheGameManager.m_pFoyerManager->m_unk0xe4) {
+	if (gTheGameManager.m_pFoyerManager->m_exploreMode) {
 		return -1;
 	}
 	int result = -1;

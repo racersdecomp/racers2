@@ -1380,7 +1380,7 @@ void cCarAIObject::DoRageUsage()
 	cLegoRacer* racer = car->m_racer;
 	cWeaponsManager* weapons = FUN_inline_AIEvents();
 	cLegoWeapon* aux = weapons->DoesRacerHaveAWeapon(racer);
-	if (aux && aux->m_unk0x180 == tWeaponCorkscrew && (m_input.m_buttons[1] & 8)) {
+	if (aux && aux->m_kind == tWeaponCorkscrew && (m_input.m_buttons[1] & 8)) {
 		// The count of named locals sets the RNG imul operand tie (matching_rules X15).
 		float roll = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();
 		if (roll < 0.2f) {
@@ -1457,7 +1457,7 @@ void cCarAIObject::DoWeaponUsage(cLegoWeapon* p_aux)
 {
 	if (!(m_input.m_buttons[1] & 8)) {
 		int big = m_powerSkill > 0.6f;
-		switch (p_aux->m_unk0x180) {
+		switch (p_aux->m_kind) {
 		case tWeaponTornado:
 			UseNemesis(big);
 			return;

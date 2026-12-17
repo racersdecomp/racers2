@@ -1129,7 +1129,7 @@ int cDisplay::SetScreenResolution(int p_width, int p_height, int p_bpp, int p_re
 			state.FUN_inline_Reset(1);
 			state.FUN_inline_AddLayer(0, tex, 0, 0);
 
-			if (m_loadingTexture != -1 && (m_textures[m_loadingTexture].m_unk0x06 & 1)) {
+			if (m_loadingTexture != -1 && (m_textures[m_loadingTexture].m_statusWord & 1)) {
 				CreateVideoTexture(&m_textures[m_loadingTexture]);
 				m_textures[m_loadingTexture].UpdateVideoTexture();
 			}
@@ -1144,7 +1144,7 @@ int cDisplay::SetScreenResolution(int p_width, int p_height, int p_bpp, int p_re
 				DisplayBackSurface();
 			}
 
-			if (m_loadingTexture != -1 && (m_textures[m_loadingTexture].m_unk0x06 & 1)) {
+			if (m_loadingTexture != -1 && (m_textures[m_loadingTexture].m_statusWord & 1)) {
 				m_textures[m_loadingTexture].ReleaseSystemCopy();
 			}
 

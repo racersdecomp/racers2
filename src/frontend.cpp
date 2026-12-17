@@ -1834,7 +1834,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[2]->SetText(9, 0, 0);
 		m_texts[3]->SetText(0x19, 0, 0);
 		int id;
-		if (gTheGameManager.m_pFoyerManager->m_unk0xe4 != 0) {
+		if (gTheGameManager.m_pFoyerManager->m_exploreMode != 0) {
 			id = 0x247;
 		} else {
 			id = 0x23a;
@@ -1897,7 +1897,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			m_texts[6]->SetText(0x16, 0, 0);
 			switch (gpRaceData->m_raceType) {
 			case tRaceTypeFoyer:
-				id = gTheGameManager.m_pFoyerManager->m_unk0xe4 != 0 ? 0x247 : 0x23a;
+				id = gTheGameManager.m_pFoyerManager->m_exploreMode != 0 ? 0x247 : 0x23a;
 				break;
 			case tRaceTypeBattle:
 				id = 0x33c;

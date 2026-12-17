@@ -17,7 +17,7 @@ class cWeaponsManager;
 class cWeaponPickup;
 class cBonusPickup;
 
-// The weapons the manager owns are cLegoWeapon (pickup.h; m_unk0x180 the kind 1 - 7, m_state eWeaponState, tWeaponStateReleased = used up).
+// The weapons the manager owns are cLegoWeapon (pickup.h; m_kind the kind 1 - 7, m_state eWeaponState, tWeaponStateReleased = used up).
 class cLegoWeapon;
 
 // PS2 name; one probability per weapon kind.
