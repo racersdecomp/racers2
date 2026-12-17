@@ -331,3 +331,13 @@ objectfactory.cpp	desc	n/a	MakeGameObj(int, void*) as PS2; names no desc struct	
 objectlist.cpp	desc	done	cObject(eObjType, sInitCObject*, cAtomPhysics*) as PS2 (HIGH 0x4a2e20); sObjectDesc : sInitCObject	son217
 patch.cpp	desc	done	g_patchInit is sInitCObject; factory passes sInitGeneralStatic* to cGeneralStatic	son217
 pausemode.cpp	desc	done	cPauseMode(sInitCObject&): head-only desc, no PS2 ctor symbol	son217
+skybox.cpp	desc	open	sInitSkyBox : sInitCObject exists but cSkyBox(sObjectDesc*) and its factory cast to it; no PS2 ctor symbol	son219
+soundfactory.cpp	desc	done	sSoundObjectDesc : sInitCObject + sInitSoundEffect; factory-only (PS2 cRegisterSound::MakeGameObj(int,void*)), one void* cast	son219
+spinner.cpp	desc	done	cSpinner(sInitSpinner*) : sInitCObject, PS2 HIGH 0x4d73f0	son219
+spline.cpp	desc	open	cSpline(sInitSpline*) as PS2 HIGH 0x4d0c80, but the head is char m_head[0x34]; needs base sInitCObject	son219
+spotlightlinker.cpp	desc	open	sSpotLightLinkerDesc repeats the head as members; ctor takes sObjectDesc* and casts; no PS2 ctor symbol	son219
+sunflare.cpp	desc	open	sInitSunFlare : sInitCObject exists but cSunFlare(sObjectDesc*) casts to it; no PS2 ctor symbol	son219
+surfacemanager.cpp	desc	done	sSurfaceManagerDesc : sInitCObject passed typed to the ctors; factory void* cast only (file stays open on its debt row)	son219
+texture.cpp	desc	n/a	sMaterialInfo is the LoadMaterial argument record, not an object init desc; no desc ctor or factory	son219
+thepits.cpp	desc	done	cThePits(sInitGeneralStatic*) : cGeneralStatic; factory void* casts only	son219
+unk4654c0.cpp	desc	open	static sRowDesc / sItemDesc menu tables; PS2 sInitScrollingMenuTier / cScrollingMenu::sInitScrollingMenuItem (twin collapse, plan D8)	son219
