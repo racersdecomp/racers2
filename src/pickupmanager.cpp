@@ -466,7 +466,7 @@ void cWeaponPickupBandRenderer::Initialise()
 {
 	m_bandHue = 0;
 	m_bandAngles = Vector(0.0f, 0.0f, 0.0f);
-	sMaterialInfo material;
+	cMaterialProps material;
 	m_bandHueSpeed = 0x1680000 / (int) (cAtomPhysics::PhysicsFPS * 5);
 	m_bandAngleSpeed = Vector(g_pi, -2.0f * g_pi, 0.0f);
 	m_bandAngleSpeed *= 1.0f / ((float) (int) cAtomPhysics::PhysicsFPS + (float) (int) cAtomPhysics::PhysicsFPS);
@@ -637,7 +637,7 @@ void cWeaponsManager::RenderPickupBand(cWeaponPickup* p_object)
 // FUNCTION: LEGORACERS2 0x491220
 void cBonusPickupRenderer::Initialise()
 {
-	sMaterialInfo material;
+	cMaterialProps material;
 	m_angle = 0xb40000;
 	m_rot = Vector(0.0f, 0.0f, 0.0f);
 	m_angleSpeed = 0x1680000 / (int) (cAtomPhysics::PhysicsFPS * 5);

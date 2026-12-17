@@ -1161,7 +1161,7 @@ void cLegoRacer::ResetForcedMaterial()
 void cLegoRacer::InitialiseShield()
 {
 	if (CanHaveShield() == 1) {
-		sMaterialInfo desc;
+		cMaterialProps desc;
 		desc.m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		desc.m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		desc.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);

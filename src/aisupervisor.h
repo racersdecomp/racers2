@@ -118,7 +118,7 @@ struct sAIShieldName {
 	void SetAnimName(const char* p_name) { ((cMaterial*) this)->SetAnimName((char*) p_name); } // 0x4c04e0 (model.h)
 };
 struct sAIShieldDesc {
-	int m_unk[27]; // 0x6c bytes; the name is copied to +0x4c (sMaterialInfo)
+	int m_unk[27]; // 0x6c bytes; the name is copied to +0x4c (cMaterialProps)
 };
 
 // (0x45ba20 is cCinematicDirector::Instance, the singleton accessor)

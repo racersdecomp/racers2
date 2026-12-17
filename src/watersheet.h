@@ -31,7 +31,7 @@ struct sInitWaterSheet : public sInitCObject {
 	float m_dropStrength; // 0x168 strength of a drop
 	int m_dropInterval;   // 0x16c interval of the drops, 0 = none
 	float m_damping; // 0x170 damping
-	sMaterialInfo m_material; // 0x174 (ambient 0x184 - 0x18c, opacity 0x1b8, blend flag 0x1bc)
+	cMaterialProps m_material; // 0x174 (ambient 0x184 - 0x18c, opacity 0x1b8, blend flag 0x1bc)
 	float m_reflectStrength; // 0x1cc
 	float m_waveSpeed; // 0x1d0
 };

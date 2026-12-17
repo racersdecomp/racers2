@@ -1250,7 +1250,7 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 void cDisplay::SetupTerrainResources(int p_value)
 {
 	if (p_value == 1) {
-		sMaterialInfo material; // the inline constructor clears 0x48, 0x54 and 0x4c
+		cMaterialProps material; // the inline constructor clears 0x48, 0x54 and 0x4c
 		cShadeProps params;
 
 		unsigned char black = FloatToInt(0.0f);

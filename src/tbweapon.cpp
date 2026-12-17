@@ -72,7 +72,7 @@ cWeaponThunderBall::~cWeaponThunderBall()
 void cWeaponThunderBall::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		sMaterialInfo material;
+		cMaterialProps material;
 		m_kind = tWeaponThunderBall;
 		m_mesh = new cRenderGroup;
 

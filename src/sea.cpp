@@ -41,7 +41,7 @@ cSea::cSea(sInitSea* p_desc)
 // FUNCTION: LEGORACERS2 0x4fde10
 void cSea::InitialiseObject()
 {
-	sMaterialInfo material;
+	cMaterialProps material;
 
 	cObject::InitialiseObject();
 	m_wavePhase = 0.0f;

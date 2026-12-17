@@ -69,7 +69,7 @@ const float sFlameTrail::IntensityScalar2 = 0.2f;
 void cEffectFlameTrails::Initialise()
 {
 	int i = 0;
-	sMaterialInfo material;
+	cMaterialProps material;
 	char name[] = "game data\\common\\textures\\rageflame_01.tga";
 	material.m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);

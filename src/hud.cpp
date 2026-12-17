@@ -2134,7 +2134,7 @@ void cHUDManager::NotifyBonusHasBeenAwarded()
 // FUNCTION: LEGORACERS2 0x433160
 void cGreenHudArrowThing::InitialiseObject()
 {
-	sMaterialInfo material;
+	cMaterialProps material;
 	cGeneralMobile::InitialiseObject();
 	material.m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_ambient = sMaterialColourValue(2.0f, 2.0f, 2.0f, 2.0f);

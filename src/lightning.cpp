@@ -388,7 +388,7 @@ cLightning::cLightning(sInitLightning* p_desc) : cObject(tGeneral, p_desc, 0)
 void cLightning::InitialiseObject()
 {
 	int i;
-	sMaterialInfo material;
+	cMaterialProps material;
 
 	cObject::InitialiseObject();
 

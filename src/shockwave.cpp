@@ -257,7 +257,7 @@ void cWeaponShockwave::ShockThemCars()
 // FUNCTION: LEGORACERS2 0x48a7a0
 void cShockwaveRing::Initialise()
 {
-	sMaterialInfo mat;
+	cMaterialProps mat;
 	mat.m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	mat.m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	mat.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);

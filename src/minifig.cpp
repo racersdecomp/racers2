@@ -1156,7 +1156,7 @@ struct sShMat {
 // FUNCTION: LEGORACERS2 0x4512a0
 void cLegoMiniFig::InitialiseShield()
 {
-	sMaterialInfo desc;
+	cMaterialProps desc;
 	desc.m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	desc.m_emissive = sMaterialColourValue(1.0f, 1.0f, 1.0f, 1.0f);
 	desc.m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);

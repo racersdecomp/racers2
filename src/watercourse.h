@@ -29,7 +29,7 @@ struct sInitWaterCourse : public sInitCObject {
 	sFileName m_texture0;      // 0x034 texture of layer 0 (empty = none)
 	sFileName m_texture1;      // 0x0b4 texture of layer 4 (empty = none)
 	Vector m_origin;           // 0x134 position of the course
-	sMaterialInfo m_material;  // 0x140 handed to the renderer to make the material; its blend
+	cMaterialProps m_material;  // 0x140 handed to the renderer to make the material; its blend
 	                           //       flag (0x188) nonzero = draw through the renderer's queue
 	float m_scrollSpeed0;      // 0x198 texture scroll speed, layer 0 (x 0.001 per frame)
 	float m_scrollSpeed1;      // 0x19c texture scroll speed, layer 1
