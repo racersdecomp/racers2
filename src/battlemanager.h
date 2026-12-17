@@ -20,6 +20,19 @@ struct sInitBattleManager : public sInitCObject {
 	sInitBattleManager(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };
 
+// cBattleManager::m_state. UNSURE-NAME: invented, named from what UpdateObject does in each state.
+enum eBattleState {
+	tBattleStateStart = 0,       // start the round
+	tBattleStateIntro = 1,       // 5 s
+	tBattleStateWaitToPlay = 2,  // 1 s
+	tBattleStatePlaying = 3,     // until all but one are out
+	tBattleStateResult = 4,      // show the result (5 s)
+	tBattleStateNetWaitEnd = 5,  // wait for the network session
+	tBattleStateWaitButton = 6,
+	tBattleStateFinished = 7,
+	tBattleStateEnded = 8        // EndBattle done
+};
+
 // The "Battle Manager" (gTheGameManager.m_pBattleManager, member 0x80 of the Game Manager): runs a battle mode round
 // (last car standing). It has no factory; the Game Manager creates it. The state machine:
 // 0 start the round, 1 intro (5 s), 2 wait 1 s, 3 play (until all but one are out), 4 show the

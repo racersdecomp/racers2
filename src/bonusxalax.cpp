@@ -77,7 +77,7 @@ void cCarCrazeBonusGame::ProcessPickup(void* p_pickup)
 	if (m_numCarriedItems < m_maxCarriedItems && ((cBonusPickup*) p_pickup)->m_unk0x180 == 1) {
 		if (!((cBonusPickup*) p_pickup)->IgnoreRacerCollision()) {
 			m_numCarriedItems++;
-			((cBonusPickup*) p_pickup)->SetState(2, 0, 0);
+			((cBonusPickup*) p_pickup)->SetState(tBonusPickupStateCarried, 0, 0);
 			m_pScoreSound->StartSound();
 		}
 	}

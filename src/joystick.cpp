@@ -75,31 +75,31 @@ cForceEffect::cForceEffect(LPDIRECTINPUTDEVICE8 p_device, unsigned int p_type, u
 	if (p_device) {
 		LPCDIEFFECT effect;
 		switch (p_type) {
-		case 0:
+		case tForceEffectConstant:
 			effect = FUN_004ec820(p_count, 0, 0);
 			g_effectResult = p_device->CreateEffect(GUID_ConstantForce, effect, &m_effect, NULL);
 			break;
-		case 1:
+		case tForceEffectFriction:
 			effect = FUN_004ecbe0(p_count, 0);
 			g_effectResult = p_device->CreateEffect(GUID_Friction, effect, &m_effect, NULL);
 			break;
-		case 2:
+		case tForceEffectSpring:
 			effect = FUN_004eca50(p_count, 0);
 			g_effectResult = p_device->CreateEffect(GUID_Spring, effect, &m_effect, NULL);
 			break;
-		case 3:
+		case tForceEffectSine:
 			effect = FUN_004ed030(p_count, 1.0f, 0);
 			g_effectResult = p_device->CreateEffect(GUID_Sine, effect, &m_effect, NULL);
 			break;
-		case 4:
+		case tForceEffectSquare:
 			effect = FUN_00473140(p_count, 1.0f, 0, 0.5f);
 			g_effectResult = p_device->CreateEffect(GUID_Square, effect, &m_effect, NULL);
 			break;
-		case 5:
+		case tForceEffectJolt:
 			effect = FUN_004ecd70(p_count, 0, 0);
 			g_effectResult = p_device->CreateEffect(GUID_ConstantForce, effect, &m_effect, NULL);
 			break;
-		case 6:
+		case tForceEffectRumble:
 			effect = FUN_004ed250(p_count, 0, 0, 0);
 			g_effectResult = p_device->CreateEffect(GUID_Sine, effect, &m_effect, NULL);
 			break;
@@ -1006,19 +1006,19 @@ void cJoystick::FUN_004ee190(cJoystick* p_joystick)
 {
 	FUN_004ee160();
 
-	m_effects[0] = cForceEffect(GetDevice(), 0, m_numForceAxes);
+	m_effects[tForceEffectConstant] = cForceEffect(GetDevice(), tForceEffectConstant, m_numForceAxes);
 	FUN_004aed00(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
-	m_effects[3] = cForceEffect(GetDevice(), 3, m_numForceAxes);
+	m_effects[tForceEffectSine] = cForceEffect(GetDevice(), tForceEffectSine, m_numForceAxes);
 	FUN_004aed00(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
-	m_effects[1] = cForceEffect(GetDevice(), 1, m_numForceAxes);
+	m_effects[tForceEffectFriction] = cForceEffect(GetDevice(), tForceEffectFriction, m_numForceAxes);
 	FUN_004aed00(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
-	m_effects[2] = cForceEffect(GetDevice(), 2, m_numForceAxes);
+	m_effects[tForceEffectSpring] = cForceEffect(GetDevice(), tForceEffectSpring, m_numForceAxes);
 	FUN_004aed00(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
-	m_effects[4] = cForceEffect(GetDevice(), 4, m_numForceAxes);
+	m_effects[tForceEffectSquare] = cForceEffect(GetDevice(), tForceEffectSquare, m_numForceAxes);
 	FUN_004aed00(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
-	m_effects[5] = cForceEffect(GetDevice(), 5, m_numForceAxes);
+	m_effects[tForceEffectJolt] = cForceEffect(GetDevice(), tForceEffectJolt, m_numForceAxes);
 	FUN_004aed00(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
-	m_effects[6] = cForceEffect(GetDevice(), 6, m_numForceAxes);
+	m_effects[tForceEffectRumble] = cForceEffect(GetDevice(), tForceEffectRumble, m_numForceAxes);
 	FUN_004aed00(GetDevice(), g_effectResult, "IDirectInputDevice8_CreateEffect");
 
 	FUN_004ee110();
@@ -1032,12 +1032,12 @@ void cJoystick::ApplyConstantForce(int p_motor, float p_value)
 		switch (p_motor) {
 		case 0:
 			if (m_numAxes > 0) {
-				m_effects[0].FUN_004ed520(p_value, 0);
+				m_effects[tForceEffectConstant].FUN_004ed520(p_value, 0);
 			}
 			break;
 		case 1:
 			if (m_numAxes > 1) {
-				m_effects[0].FUN_004ed520(0, p_value);
+				m_effects[tForceEffectConstant].FUN_004ed520(0, p_value);
 			}
 			break;
 		}
@@ -1048,7 +1048,7 @@ void cJoystick::ApplyConstantForce(int p_motor, float p_value)
 void cJoystick::ApplySpring(float p_coefficient)
 {
 	if (m_forceEnabled) {
-		m_effects[2].FUN_004ed580(p_coefficient);
+		m_effects[tForceEffectSpring].FUN_004ed580(p_coefficient);
 	}
 }
 
@@ -1056,7 +1056,7 @@ void cJoystick::ApplySpring(float p_coefficient)
 void cJoystick::ApplyFriction(float p_coefficient)
 {
 	if (m_forceEnabled) {
-		m_effects[1].FUN_004ed5e0(p_coefficient);
+		m_effects[tForceEffectFriction].FUN_004ed5e0(p_coefficient);
 	}
 }
 
@@ -1064,7 +1064,7 @@ void cJoystick::ApplyFriction(float p_coefficient)
 void cJoystick::ApplySinePeriodic(float p_frequency, float p_magnitude)
 {
 	if (m_forceEnabled) {
-		m_effects[3].FUN_004ed6a0(p_frequency, p_magnitude);
+		m_effects[tForceEffectSine].FUN_004ed6a0(p_frequency, p_magnitude);
 	}
 }
 
@@ -1072,7 +1072,7 @@ void cJoystick::ApplySinePeriodic(float p_frequency, float p_magnitude)
 void cJoystick::ApplyJolt(float p_strength)
 {
 	if (m_forceEnabled) {
-		m_effects[5].FUN_004ed640(p_strength, p_strength);
+		m_effects[tForceEffectJolt].FUN_004ed640(p_strength, p_strength);
 	}
 }
 
@@ -1080,7 +1080,7 @@ void cJoystick::ApplyJolt(float p_strength)
 void cJoystick::ApplySquarePeriodic(float p_a, float p_b, float p_c)
 {
 	if (m_forceEnabled) {
-		m_effects[4].FUN_004ed760(p_a, p_b, p_c);
+		m_effects[tForceEffectSquare].FUN_004ed760(p_a, p_b, p_c);
 	}
 }
 
@@ -1088,7 +1088,7 @@ void cJoystick::ApplySquarePeriodic(float p_a, float p_b, float p_c)
 void cJoystick::ApplyRumble(float p_frequency, float p_magnitude, float p_duration)
 {
 	if (m_forceEnabled) {
-		m_effects[6].FUN_004ed700(p_frequency, p_magnitude, p_duration);
+		m_effects[tForceEffectRumble].FUN_004ed700(p_frequency, p_magnitude, p_duration);
 	}
 }
 
@@ -1096,7 +1096,7 @@ void cJoystick::ApplyRumble(float p_frequency, float p_magnitude, float p_durati
 void cJoystick::RemoveConstantForce()
 {
 	if (m_forceEnabled) {
-		m_effects[0].FUN_004ed7c0();
+		m_effects[tForceEffectConstant].FUN_004ed7c0();
 	}
 }
 
@@ -1104,7 +1104,7 @@ void cJoystick::RemoveConstantForce()
 void cJoystick::RemoveRumble()
 {
 	if (m_forceEnabled) {
-		m_effects[6].FUN_004ed7c0();
+		m_effects[tForceEffectRumble].FUN_004ed7c0();
 	}
 }
 
@@ -1112,7 +1112,7 @@ void cJoystick::RemoveRumble()
 void cJoystick::RemoveSpring()
 {
 	if (m_forceEnabled) {
-		m_effects[2].FUN_004ed7c0();
+		m_effects[tForceEffectSpring].FUN_004ed7c0();
 	}
 }
 
@@ -1120,7 +1120,7 @@ void cJoystick::RemoveSpring()
 void cJoystick::RemoveFriction()
 {
 	if (m_forceEnabled) {
-		m_effects[1].FUN_004ed7c0();
+		m_effects[tForceEffectFriction].FUN_004ed7c0();
 	}
 }
 
@@ -1128,7 +1128,7 @@ void cJoystick::RemoveFriction()
 void cJoystick::RemoveSinePeriodic()
 {
 	if (m_forceEnabled) {
-		m_effects[3].FUN_004ed7c0();
+		m_effects[tForceEffectSine].FUN_004ed7c0();
 	}
 }
 
@@ -1136,7 +1136,7 @@ void cJoystick::RemoveSinePeriodic()
 void cJoystick::RemoveSquarePeriodic()
 {
 	if (m_forceEnabled) {
-		m_effects[4].FUN_004ed7c0();
+		m_effects[tForceEffectSquare].FUN_004ed7c0();
 	}
 }
 
@@ -1144,7 +1144,7 @@ void cJoystick::RemoveSquarePeriodic()
 void cJoystick::RemoveJolt()
 {
 	if (m_forceEnabled) {
-		m_effects[5].FUN_004ed7c0();
+		m_effects[tForceEffectJolt].FUN_004ed7c0();
 	}
 }
 

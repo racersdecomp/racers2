@@ -21,6 +21,7 @@ inline void sAIAnalog::CalculateEdgeValues(const sAIInput* p_state) { ((sEdgeCon
 #include "factoryrefs.h"
 #include "maths.h"
 #include "reverb.h"
+#include "racemanager.h"
 #include "model.h"
 #include "window.h"
 #include "unk447190.h"
@@ -171,7 +172,7 @@ void cLegoRacer::InitialiseObject()
 				device->SwitchForceFeedBack(1);
 			}
 		}
-		if (gTheGameManager.m_pNetControl->m_mode != 3) {
+		if (gTheGameManager.m_pNetControl->m_mode != eNetControlModeNone) {
 			gpNetworkManager->RegisterController(m_unk0x5c, gpControlInterface->GetController(this, 0, 0, 1));
 		}
 		if (m_unk0x88 != 0) {
@@ -358,7 +359,7 @@ int cLegoRacer::UpdateObject(float p_time)
 		m_unk0xc4 = sRawInput();
 		cRacerGhostCar* replay = m_unk0x11c;
 		if (replay != 0) {
-			if (replay->m_unk0x46530 == 2) {
+			if (replay->m_unk0x46530 == tGhostModePlayback) {
 				if (replay->m_unk0x00 == 1) {
 					replay->OverlayGhostDataForFrame((sAIReplayTarget*) this);
 					SetPosition(m_unk0x11c->m_unk0x46514, 1);
@@ -799,7 +800,7 @@ void cLegoRacer::ProcessMessage(String24& p_name, void* p_data)
 {
 	const String24* name = &p_name;
 	if (name->FUN_inline_Equals(&g_hitAPickup)) {
-		if (m_unk0x11c == 0 || m_unk0x11c->m_unk0x46530 != 2) {
+		if (m_unk0x11c == 0 || m_unk0x11c->m_unk0x46530 != tGhostModePlayback) {
 			sAIMessage message;
 			message.m_unk0x00 = this;
 			message.m_unk0x04 = (void*) p_data;
@@ -913,7 +914,7 @@ void cRacerGhostCar::ResetGhostCar(sAIReplayTarget* p_object)
 	m_unk0x08 = 0;
 	m_unk0x0c = 0;
 	m_unk0x04 = 0;
-	if (m_unk0x46530 == 2) {
+	if (m_unk0x46530 == tGhostModePlayback) {
 		p_object->m_unk0x70 = 1.0f;
 	}
 }
@@ -951,7 +952,7 @@ void cRacerGhostCar::OverlayGhostDataForFrame(sAIReplayTarget* p_object)
 // FUNCTION: LEGORACERS2 0x44a710
 void cRacerGhostCar::GenerateGhostDataForFrame()
 {
-	if (FUN_inline_AIMode()->m_unk0x58 == 2 && m_unk0x0c < 18000) {
+	if (FUN_inline_AIMode()->m_unk0x58 == tRaceManagerStateRacing && m_unk0x0c < 18000) {
 		if (m_unk0x08 % 3 == 0) {
 			m_unk0x14[m_unk0x0c].m_pos = m_unk0x46514;
 			sPackedQuat* packed = &m_unk0x14[m_unk0x0c].m_rot;
@@ -967,7 +968,7 @@ void cRacerGhostCar::GhostLapChecker(int p_save)
 {
 	cRacerGhostCar* target;
 	char* copyDestination;
-	if (m_unk0x46530 == 1) {
+	if (m_unk0x46530 == tGhostModeRecord) {
 		m_unk0x10 = m_unk0x08 % 3;
 		if (m_unk0x10 == 0) {
 			m_unk0x10 = 3;
@@ -1014,7 +1015,7 @@ int cLegoRacer::GetCinematicInterestRating()
 	if (m_unk0x1a4 > 0.0f) {
 		return 5;
 	}
-	if (m_unk0xdc != 2) {
+	if (m_unk0xdc != tRacerModeOnFoot) {
 		return m_unk0x120->GetRacePosition() != 1 ? 4 : 7;
 	}
 	return 3;
