@@ -35,7 +35,7 @@ void cGmMoviePlayer::PlayVideo(const char* p_name, int p_loop)
 		gpRenderer->DisplayBackSurface();
 	}
 
-	g_display.FUN_004e1e60(-1);
+	g_display.SetClampedTexture(-1);
 	cMemorySystem::GetMemorySys()->FreeSpaceRemaining();
 	cMemorySystem::GetMemorySys()->m_useCrt = 1;
 	FUN_00499500(p_name, p_loop);

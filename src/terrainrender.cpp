@@ -171,8 +171,7 @@ inline void cDisplay::BindTexture(int p_slot)
 	}
 }
 
-// The vertex scale of the terrain vertex set-up (by-value floats: the original loads z, y, x and stores x, y, z;
-// X6 evidence of an inline boundary, op64 restored).
+// Sets the vertex scale of the terrain vertex set-up. The floats must stay by-value parameters.
 inline void SetVertexScale(float p_x, float p_y, float p_z)
 {
 	g_vertexScaleX = p_x;
@@ -185,7 +184,7 @@ inline void SetVertexScale(float p_x, float p_y, float p_z)
 // FUNCTION: LEGORACERS2 0x4ea690
 void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 {
-	sFloat4 saved = m_unk0x24578;
+	sFloat4 saved = m_ambientValues;
 	cActiveLights light;
 	float diffuse[4];
 	int layerIds[16];
@@ -201,17 +200,17 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 	Matrix* rot = p_terrain->cObject::m_pPhysicsObject->GetMatrix();
 	SetWorldMatrix(rot, pos);
 	CalculateMatrices();
-	FUN_004dd0b0(m_unk0xc7ed8);
-	FUN_004dfec0(diffuse);
+	ApplyMaterial(m_terrainMaterial);
+	SetAmbientColour(diffuse);
 	SetZBuffer(1);
 	SetRenderState((D3DRENDERSTATETYPE) 0x93, 1);
 	SetRenderState((D3DRENDERSTATETYPE) 0x91, 1);
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 1);
-	FUN_004e0d40((int) m_unk0xc7ee0, 0x24, 0x152);
+	SetVertexStream((int) m_terrainVertexBuffer, 0x24, 0x152);
 
 	IDirect3DDevice8* device = m_device;
-	device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ee8->GetHardwareBuffer(), 0);
-	FUN_004e1e60(-1);
+	device->SetIndices((IDirect3DIndexBuffer8*) m_terrainIndexBuffer->GetHardwareBuffer(), 0);
+	SetClampedTexture(-1);
 
 	for (i = 0; i < 8; i++) {
 		SetTextureStageState(i, (D3DTEXTURESTAGESTATETYPE) 0xd, 1);
@@ -223,14 +222,14 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 	SetupLights(eye, 1000.0f, 0, light);
 
 	if (UsingHardwareTransformation() == 0) {
-		float intensity = FUN_004bf860();
+		float intensity = GetDirectionalLightIntensity();
 		sMaterialColourValue material;
 
 		material.m_r = 1.0f;
 		material.m_g = 1.0f;
 		material.m_b = 1.0f;
 		material.m_a = 1.0f;
-		cMaterial* mat = GetMaterial(m_unk0xc7ed8);
+		cMaterial* mat = GetMaterial(m_terrainMaterial);
 
 		if (intensity > 1.0f) {
 			// The white material is scaled by the intensity: c2 folds 1.0 * intensity but keeps it an FPU
@@ -261,7 +260,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 
 	int visible = 0;
 	int lodBias = 0;
-	int indexLimit = m_unk0xc7ee8->m_maxIndices;
+	int indexLimit = m_terrainIndexBuffer->m_maxIndices;
 	sTerrainTile* cursor = p_terrain->m_tiles;
 	float bias = p_terrain->m_unk0x1ec; // X3: the original loads the terrain bias first
 	float depthBias = m_transforms.m_matrices[5].m_m[14] - bias;
@@ -384,12 +383,12 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 						sTerrainTile** batchEnd = batch + count;
 						sTerrainTile** it;
 
-						if (m_unk0xc7ee8->Open(0, indexLimit, 1) == 1) {
+						if (m_terrainIndexBuffer->Open(0, indexLimit, 1) == 1) {
 							BindTexture(m_textureRedirection[layerIds[batch[0]->m_layers[0]]]);
 							char* data;
 							char* write;
 
-							if (m_unk0xc7ee0->Lock(0, vertexCount * 0x24, (BYTE**) &data, 0x2800) == 0) {
+							if (m_terrainVertexBuffer->Lock(0, vertexCount * 0x24, (BYTE**) &data, 0x2800) == 0) {
 								write = data;
 
 								for (it = batch; it < batchEnd; it++) {
@@ -397,14 +396,14 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 
 									g_tileOffsetX = (float) (t->m_originX - halfWidth);
 									g_tileOffsetZ = (float) (t->m_originY - halfHeight);
-									FUN_004eb530(&write, &t->m_mip[t->m_lod], t->m_lod, &indexPos, &vertexBase,
+									WriteTerrainTile(&write, &t->m_mip[t->m_lod], t->m_lod, &indexPos, &vertexBase,
 												 t->m_level);
 								}
 
-								m_unk0xc7ee0->Unlock();
+								m_terrainVertexBuffer->Unlock();
 							}
 
-							m_unk0xc7ee8->Close(1, 1);
+							m_terrainIndexBuffer->Close(1, 1);
 							int primitives = indexPos - 3;
 
 							if (0 < primitives) {
@@ -423,7 +422,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 										shift = k * 4;
 										BindTexture(m_textureRedirection[layerIds[batch[0]->m_layers[k]]]);
 
-										if (m_unk0xc7ee0->Lock(0, vertexCount * 0x24, (BYTE**) &data, 0x800) == 0) {
+										if (m_terrainVertexBuffer->Lock(0, vertexCount * 0x24, (BYTE**) &data, 0x800) == 0) {
 											write = data;
 
 											for (it = batch; it < batchEnd; it++) {
@@ -449,14 +448,14 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 												}
 											}
 
-											m_unk0xc7ee0->Unlock();
+											m_terrainVertexBuffer->Unlock();
 											m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
 										}
 									}
 								}
 								else {
-									m_device->ProcessVertices(0, 0, vertexBase, (IDirect3DVertexBuffer8*) m_unk0xc7ee4, 0);
-									FUN_004e0d40((int) m_unk0xc7ee4, 0x1c, 0x144);
+									m_device->ProcessVertices(0, 0, vertexBase, (IDirect3DVertexBuffer8*) m_terrainProcessedBuffer, 0);
+									SetVertexStream((int) m_terrainProcessedBuffer, 0x1c, 0x144);
 									SetRenderState((D3DRENDERSTATETYPE) 0x14, 1);
 									m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
 									SetRenderState((D3DRENDERSTATETYPE) 0x14, 2);
@@ -465,7 +464,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 										shift = k * 4;
 										BindTexture(m_textureRedirection[layerIds[batch[0]->m_layers[k]]]);
 
-										if (m_unk0xc7ee4->Lock(0, vertexCount * 0x1c, (BYTE**) &data, 0x800) == 0) {
+										if (m_terrainProcessedBuffer->Lock(0, vertexCount * 0x1c, (BYTE**) &data, 0x800) == 0) {
 											char* vertex = data;
 
 											for (it = batch; it < batchEnd; it++) {
@@ -489,12 +488,12 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 												}
 											}
 
-											m_unk0xc7ee4->Unlock();
+											m_terrainProcessedBuffer->Unlock();
 											m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
 										}
 									}
 
-									FUN_004e0d40((int) m_unk0xc7ee0, 0x24, 0x152);
+									SetVertexStream((int) m_terrainVertexBuffer, 0x24, 0x152);
 								}
 
 								if (cApplication::GetApp()->DrawLines() != 0) {
@@ -503,14 +502,14 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 									// sColour4 local costs a frame slot it does not have).
 									unsigned int wire = 0xff00ffff;
 									SetMaterialColourOverride(*(sColour4*) &wire);
-									FUN_004dd0b0(m_unk0xc7ed8);
+									ApplyMaterial(m_terrainMaterial);
 									SetRenderState((D3DRENDERSTATETYPE) 0x1b, 0);
-									BindTexture(m_unk0x22cd8);
+									BindTexture(m_whiteTexture);
 									SetZBufferBias(2);
 									m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
 									SetZBufferBias(0);
 									RemoveMaterialColourOverride();
-									FUN_004dd0b0(m_unk0xc7ed8);
+									ApplyMaterial(m_terrainMaterial);
 									SetRenderState((D3DRENDERSTATETYPE) 0x8d, 1);
 									SetZBuffer(1);
 									SetRenderState((D3DRENDERSTATETYPE) 8, m_fillMode);
@@ -542,7 +541,7 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 	SetRenderState((D3DRENDERSTATETYPE) 0x93, 0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x91, 0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
-	FUN_004dfec0(saved.m_v);
+	SetAmbientColour(saved.m_v);
 }
 
 // One vertex from one height-field point: u and x from the column, y from the height, the normal from
@@ -662,7 +661,7 @@ inline void TerrainRow(sTerrainVertex* p_v, int p_row)
 // Writes the vertices and the triangle strip indices of one terrain tile (level p_level) at the write
 // cursors; p_mode is the tile's flag byte shifted right once (7 = regular grid strip).
 // FUNCTION: LEGORACERS2 0x4eb530
-void cDisplay::FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* p_indexPos, int* p_vertexBase, int p_mode)
+void cDisplay::WriteTerrainTile(char** p_cursor, sMapGrid* p_mip, int p_level, int* p_indexPos, int* p_vertexBase, int p_mode)
 {
 	int width = p_mip->m_width;
 	int height = p_mip->m_height;
@@ -670,7 +669,7 @@ void cDisplay::FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* 
 	int lastRow = height - 1;
 	unsigned short base = (unsigned short) *p_vertexBase;
 	unsigned short next = width + base;
-	unsigned short* indices = m_unk0xc7ee8->m_vertexIndices + *p_indexPos;
+	unsigned short* indices = m_terrainIndexBuffer->m_vertexIndices + *p_indexPos;
 	sTerrainPoint* point = p_mip->m_data;
 	int step = 1 << p_level;
 	int rows = height << p_level;
@@ -863,9 +862,7 @@ static inline void TerrainLocal(cTerrain2* p_terrain, Vector& p_v)
 
 // Builds a triangle list of the terrain cells under the bounding box of p_count points into the vertex
 // and index buffers of p_group, and returns in p_out the point of the terrain below the box's centre.
-// Small helpers of GetTerrainGeometry. The original has them as inline calls too: its cut inside
-// TerrainLocal (first -= inlined, second called) needs about 30 more inline call sites after the
-// points loop than the same code written out (inlprobe; ibud4/ibud5 IBUD-SITE-WINDOW).
+// Small helpers of GetTerrainGeometry. They must stay inline calls (not written out).
 // Appends one index to a triangle list.
 static inline void AppendIndex(unsigned short*& p_out, int p_index)
 {
@@ -1250,7 +1247,7 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 }
 
 // FUNCTION: LEGORACERS2 0x4ec2c0
-void cDisplay::FUN_004ec2c0(int p_value)
+void cDisplay::SetupTerrainResources(int p_value)
 {
 	if (p_value == 1) {
 		sMaterialInfo material; // the inline constructor clears 0x48, 0x54 and 0x4c
@@ -1272,13 +1269,13 @@ void cDisplay::FUN_004ec2c0(int p_value)
 		params.m_opacity = 0.0f;
 		params.m_blend = (UsingHardwareTransformation() == 1) ? tSaturativeColour : tSaturativeAlpha;
 		material.Convert(params);
-		m_unk0xc7ed8 = LoadMaterial(material, 0);
+		m_terrainMaterial = LoadMaterial(material, 0);
 		m_numVertices = 0x2420;
-		m_unk0xc7ee8 = CreatePrimitiveBuffer(tTriangleStripPrimitive, 0x4a60);
-		m_unk0xc7ee8->SetDirectAccess(1);
+		m_terrainIndexBuffer = CreatePrimitiveBuffer(tTriangleStripPrimitive, 0x4a60);
+		m_terrainIndexBuffer->SetDirectAccess(1);
 	}
 	else {
-		m_unk0xc7ee8->SetDirectAccess(0);
-		m_unk0xc7ee8->Delete();
+		m_terrainIndexBuffer->SetDirectAccess(0);
+		m_terrainIndexBuffer->Delete();
 	}
 }

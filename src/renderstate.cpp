@@ -272,9 +272,9 @@ int cMaterialList::FUN_004e1e20(cTextureBlends* p_tex, int p_pass)
 }
 
 // FUNCTION: LEGORACERS2 0x4e1e60
-void cDisplay::FUN_004e1e60(int p_value)
+void cDisplay::SetClampedTexture(int p_value)
 {
-	FUN_004e1fa0();
+	SetUntexturedStages();
 
 	int texture = m_textureRedirection[p_value];
 	int* cache = m_stageTextures;
@@ -294,7 +294,7 @@ int cDisplay::DoesMapTypeUseAlphaChannel(int p_value)
 	case tMapTypeGloss:
 		return 1;
 	case tMapTypeBump:
-		return FUN_004e6380() != 1;
+		return SupportsDotProduct3() != 1;
 	}
 	return 0;
 }
@@ -306,7 +306,7 @@ int cDisplay::DoesMapTypeHaveCoordSet(int p_value)
 	case tMapTypeSpecular:
 		return 0;
 	case tMapTypeBump:
-		return FUN_004e6380() != 1;
+		return SupportsDotProduct3() != 1;
 	case tMapTypeReflect:
 		return 0;
 	}
@@ -328,9 +328,9 @@ int cDisplay::DoesMapTypeModifyVertices(int p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4e1fa0
-void cDisplay::FUN_004e1fa0()
+void cDisplay::SetUntexturedStages()
 {
-	int texture = m_unk0x22cd8;
+	int texture = m_whiteTexture;
 	int* cache = m_stageTextures;
 	if (cache[0] != texture) {
 		cache[0] = texture;
@@ -427,10 +427,10 @@ int sRenderPass::FUN_004e2160(cTextureBlends* p_tex)
 					g_display.m_device->SetTexture(stage, g_display.m_textures[texture].m_d3dTextures[1]);
 				}
 
-				g_display.SetTextureStageState(stage, D3DTSS_ADDRESSU, g_display.m_unk0x4fc[entry->m_tilingInfo & 5]);
-				g_display.SetTextureStageState(stage, D3DTSS_ADDRESSV, g_display.m_unk0x4fc[entry->m_tilingInfo & 10]);
+				g_display.SetTextureStageState(stage, D3DTSS_ADDRESSU, g_display.m_addressModes[entry->m_tilingInfo & 5]);
+				g_display.SetTextureStageState(stage, D3DTSS_ADDRESSV, g_display.m_addressModes[entry->m_tilingInfo & 10]);
 				g_display.SetTextureStageState(stage, D3DTSS_TEXCOORDINDEX, texcoord);
-				g_display.FUN_004dfb60(entry, stage);
+				g_display.SetStageTextureTransform(entry, stage);
 			}
 			stage--, slot--, cache--;
 		} while (stage >= 0);
@@ -459,11 +459,8 @@ sMaterial* cMaterialList::FUN_004e24c0(int p_id)
 	return 0;
 }
 
-// The material id read through a small inline accessor (fx23): the material builders pass
-// GetMaterialId(&p_group->m_layers) to FUN_004e27c0. An inline call is different IL from the direct field read: it
-// fixes the scratch register of the argument load in both builders (0x4e4fd0 97.7 -> 100) and, with its extra
-// caller IL, the inliner budget and `this`'s register priority in 0x4e2850 (95.9 -> 98.7). Probably an inline
-// member of cTextureBlends in the original (same IL); kept file-local so the header is untouched.
+// The material id read through an inline accessor (it must be a call, not a direct field read). Probably an inline
+// member of cTextureBlends in the original. UNSURE-NAME
 inline int GetMaterialId(cTextureBlends* p_tex) { return p_tex->m_effects; }
 
 // FUNCTION: LEGORACERS2 0x4e2750
@@ -488,10 +485,7 @@ inline void cTextureBlends::FUN_004e2750(unsigned int p_id)
 	m_effects = m_effects & ~(1 << p_id);
 }
 
-// Drops every texture whose kind is not in the mask, then narrows the mask. One helper used three times by
-// 0x4e24f0 (nih1): the nested inline share (I2, ibud2 rule 4) calls the removal at the first two uses and
-// expands it at the third, where the entry copy is called. The shares need the GetMaterialId reads in
-// 0x4e24f0's retry loop (candidate sites after the third use).
+// Drops every texture whose map type is not in the mask. Must stay one helper shared by its uses.
 inline void cTextureBlends::KeepKinds(unsigned int p_mask)
 {
 	for (short i = 0; i < m_numEffects; i++) {
@@ -921,7 +915,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 		}
 		break;
 	case (1 << tMapTypeBase) | (1 << tMapTypeAlphaMorph) | (1 << tMapTypeReflect): {
-		if (g_display.FUN_004aec70() == 1) {
+		if (g_display.SupportsMultiTexture() == 1) {
 			static sRenderState s_0067bd78[18] = {
 				sRenderState(1, 4, 0),
 				sRenderState(2, 2, 0),
@@ -1311,7 +1305,7 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 		return FUN_004e5f30(material, p_group, 1);
 	}
 	case (1 << tMapTypeBase) | (1 << tMapTypeGloss) | (1 << tMapTypeReflect):
-		if (g_display.FUN_004aec70() == 1) {
+		if (g_display.SupportsMultiTexture() == 1) {
 			static sRenderState s_0067d4b0[15] = {
 				sRenderState(1, 4, 0),
 				sRenderState(2, 2, 0),
@@ -1419,7 +1413,7 @@ void cMaterialList::FUN_004e5eb0(sMaterial* p_material, int p_pass, const sRende
 // FUNCTION: LEGORACERS2 0x4e5f30
 int cMaterialList::FUN_004e5f30(sMaterial* p_material, cRenderGroup* p_group, int p_flag)
 {
-	if (!g_display.FUN_004e5f90(p_material, p_group, p_flag)) {
+	if (!g_display.ValidateMaterial(p_material, p_group, p_flag)) {
 		m_numMaterials = m_savedNumMaterials;
 		m_numNodes = m_savedNumNodes;
 		m_index[p_group->m_layers.m_effects] = 0xff;
@@ -1433,7 +1427,7 @@ int cMaterialList::FUN_004e5f30(sMaterial* p_material, cRenderGroup* p_group, in
 // Direct3D whether it can render it (ValidateDevice), dropping the mip filter setting if it cannot.
 // Returns 0 when the device cannot do the material. With p_flag 1 nothing is tested.
 // FUNCTION: LEGORACERS2 0x4e5f90
-int cDisplay::FUN_004e5f90(sMaterial* p_material, cRenderGroup* p_group, int p_flag)
+int cDisplay::ValidateMaterial(sMaterial* p_material, cRenderGroup* p_group, int p_flag)
 {
 	int result;
 	if (p_flag == 1) {
@@ -1480,16 +1474,16 @@ int cDisplay::FUN_004e5f90(sMaterial* p_material, cRenderGroup* p_group, int p_f
 		int shader = source->m_entry->m_fvf;
 		int stride = source->GetVertexSize();
 		if (vertexBuffer == 0) {
-			m_unk0xc761c = 0;
-			if (m_unk0xc7620 != shader) {
-				m_unk0xc7620 = shader;
+			m_streamSource = 0;
+			if (m_vertexShader != shader) {
+				m_vertexShader = shader;
 				m_device->SetVertexShader(shader);
 			}
-		} else if ((IDirect3DVertexBuffer8*) m_unk0xc761c != vertexBuffer) {
-			m_unk0xc761c = (int) vertexBuffer;
+		} else if ((IDirect3DVertexBuffer8*) m_streamSource != vertexBuffer) {
+			m_streamSource = (int) vertexBuffer;
 			m_device->SetStreamSource(0, vertexBuffer, stride);
-			if (m_unk0xc7620 != shader) {
-				m_unk0xc7620 = shader;
+			if (m_vertexShader != shader) {
+				m_vertexShader = shader;
 				m_device->SetVertexShader(shader);
 			}
 		}
@@ -1500,8 +1494,8 @@ int cDisplay::FUN_004e5f90(sMaterial* p_material, cRenderGroup* p_group, int p_f
 				cTexture* texture = &m_textures[m_textureRedirection[tex->m_blends[i].m_textureIndex]];
 				saved[i] = texture->m_d3dTextures[1];
 				if (saved[i] == 0) {
-					FUN_004d9160(texture);
-					texture->FUN_004da020();
+					CreateVideoTexture(texture);
+					texture->UpdateVideoTexture();
 				}
 			}
 		}
@@ -1530,9 +1524,9 @@ int cDisplay::FUN_004e5f90(sMaterial* p_material, cRenderGroup* p_group, int p_f
 
 		indexBuffer->Release();
 		vertexBuffer->Release();
-		m_unk0xc761c = 0;
-		if (m_unk0xc7620 != (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1)) {
-			m_unk0xc7620 = D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1;
+		m_streamSource = 0;
+		if (m_vertexShader != (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1)) {
+			m_vertexShader = D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1;
 			m_device->SetVertexShader(D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1);
 		}
 		m_device->SetIndices(0, 0);
@@ -1547,7 +1541,7 @@ void cMaterialList::FUN_004e6360(int p_id, int p_other)
 }
 
 // FUNCTION: LEGORACERS2 0x4e6380
-int cDisplay::FUN_004e6380()
+int cDisplay::SupportsDotProduct3()
 {
 	return m_materialList.FUN_004e1c80(0x18);
 }

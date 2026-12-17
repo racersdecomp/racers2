@@ -13,11 +13,11 @@
 // The thunk at 0x4e9400 and the 2 pi initialiser at 0x4e9410 are compiler-generated.
 
 // FUNCTION: LEGORACERS2 0x4e9420
-int cDisplay::FUN_004e9420(int p_flags, int p_count, int p_texCount, int p_dynamic, cD3DVertexBuffer* p_vertexBuffer)
+int cDisplay::ReuseVertexBuffer(int p_flags, int p_count, int p_texCount, int p_dynamic, cD3DVertexBuffer* p_vertexBuffer)
 {
 	int i;
-	unsigned int fvf = g_display.FUN_004e9fd0(p_flags, p_texCount);
-	int size = g_display.FUN_004ea000(fvf) * p_count;
+	unsigned int fvf = g_display.GetFVF(p_flags, p_texCount);
+	int size = g_display.GetFVFVertexSize(fvf) * p_count;
 	sD3DVertexBuffer* entry;
 
 	for (i = 0, entry = m_vertexBuffers; i < 0x80; i++, entry++) {
@@ -41,7 +41,7 @@ cVertexBuffer* cDisplay::CreateVertexBuffer(int p_flags, int p_count, int p_texC
 		if (!m_vertexBufferObjects[i].m_entry) {
 			cD3DVertexBuffer* vertexBuffer = &m_vertexBufferObjects[i];
 
-			if (!FUN_004e9420(p_flags, p_count, p_texCount, p_dynamic, vertexBuffer)) {
+			if (!ReuseVertexBuffer(p_flags, p_count, p_texCount, p_dynamic, vertexBuffer)) {
 				vertexBuffer->FUN_004e9560(p_flags, p_count, p_texCount, p_dynamic);
 			}
 
@@ -100,7 +100,7 @@ int cD3DVertexBuffer::FUN_004e9560(int p_flags, int p_count, int p_texCount, int
 
 	m_stride = (m_stride + 3) & ~3;
 	m_modifiable = p_dynamic;
-	m_entry = g_display.FUN_004e9640(p_flags, p_count, p_texCount, p_dynamic);
+	m_entry = g_display.AllocateVertexBuffer(p_flags, p_count, p_texCount, p_dynamic);
 	m_entry->FUN_004ea1e0(p_count, &m_entryFirst, (void**) &m_data);
 	m_unk0x3c = 0;
 	SetDirectAccess(0);
@@ -108,7 +108,7 @@ int cD3DVertexBuffer::FUN_004e9560(int p_flags, int p_count, int p_texCount, int
 }
 
 // FUNCTION: LEGORACERS2 0x4e9640
-sD3DVertexBuffer* cDisplay::FUN_004e9640(int p_flags, int p_count, int p_texCount, int p_dynamic)
+sD3DVertexBuffer* cDisplay::AllocateVertexBuffer(int p_flags, int p_count, int p_texCount, int p_dynamic)
 {
 	sD3DVertexBuffer* entry = m_vertexBuffers;
 
@@ -120,7 +120,7 @@ sD3DVertexBuffer* cDisplay::FUN_004e9640(int p_flags, int p_count, int p_texCoun
 
 	entry->FUN_004ea080(p_flags, p_count, p_texCount, p_dynamic);
 
-	if (m_unk0xc7ed4 == 1) {
+	if (m_createImmediately == 1) {
 		entry->FUN_004ea130();
 	}
 
@@ -335,7 +335,7 @@ void cD3DVertexBuffer::SetDirectAccess(int p_a)
 	m_flags.m_bit0 = p_a & 1;
 	m_flags.m_bit1 = p_a & 1;
 
-	if (!g_display.m_unk0xc7ed0) {
+	if (!g_display.m_resourcesLoaded) {
 		m_flags.m_bit1 = 0;
 	}
 }
@@ -408,7 +408,7 @@ cPrimitiveBuffer* cDisplay::CreatePrimitiveBuffer(ePrimitiveType p_type, int p_c
 			buffer->m_flags.m_bit2 = 0;
 			buffer->m_flags.m_bit0 = 1;
 
-			if (m_unk0xc7ed4 == 1) {
+			if (m_createImmediately == 1) {
 				buffer->FUN_004e9ef0();
 			}
 
@@ -464,13 +464,13 @@ void cD3DPrimitiveBuffer::SetDirectAccess(int p_direct)
 	m_flags.m_bit1 = p_direct & 1;
 	m_flags.m_bit2 = p_direct & 1;
 
-	if (!g_display.m_unk0xc7ed0) {
+	if (!g_display.m_resourcesLoaded) {
 		m_flags.m_bit2 = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4e9fd0
-unsigned int cDisplay::FUN_004e9fd0(unsigned int p_flags, int p_texCount)
+unsigned int cDisplay::GetFVF(unsigned int p_flags, int p_texCount)
 {
 	unsigned int fvf = p_texCount << 8;
 
@@ -490,7 +490,7 @@ unsigned int cDisplay::FUN_004e9fd0(unsigned int p_flags, int p_texCount)
 }
 
 // FUNCTION: LEGORACERS2 0x4ea000
-int cDisplay::FUN_004ea000(unsigned int p_fvf)
+int cDisplay::GetFVFVertexSize(unsigned int p_fvf)
 {
 	int size = 0;
 
@@ -546,8 +546,8 @@ int sD3DVertexBuffer::FUN_004ea080(int p_flags, int p_count, int p_texCount, int
 {
 	m_flags.m_used = 1;
 	m_refs = 0;
-	m_fvf = g_display.FUN_004e9fd0(p_flags, p_texCount);
-	int stride = g_display.FUN_004ea000(m_fvf);
+	m_fvf = g_display.GetFVF(p_flags, p_texCount);
+	int stride = g_display.GetFVFVertexSize(m_fvf);
 	m_flags.m_dynamic = p_dynamic & 1;
 	m_stride = stride;
 
@@ -698,8 +698,7 @@ void sD3DAlloc::FUN_004ea3e0()
 	}
 }
 
-// UNVERIFIED owner: an unreferenced 0x60004-byte file-scope object. In the original it sits at 0x684504 right after
-// DOUBLE_PI (0x684500) of this unit and nothing in .text or .data refers to it (lay6, notes/layout_rules.md section 3);
-// the name, element type and owning unit are not known, only the size and position are reproduced.
+// UNVERIFIED owner: an unreferenced 0x60004-byte object after this unit's constants; name, element type and owning
+// unit are not known, only the size and position are reproduced.
 // UNSURE-NAME
 char g_dynamicBufferData[0x60004];
