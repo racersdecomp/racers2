@@ -2189,7 +2189,7 @@ void cGreenHudArrowThing::SetZTesting(int p_a)
 		cRenderGroup* meshes = group->m_meshes;
 		int numMeshes = group->m_numMeshes;
 		for (int j = 0; j < numMeshes; j++) {
-			((sRenderEffects*) &meshes[j].m_flags)->m_noZTesting = (p_a == 0);
+			meshes[j].m_flags.m_effects.m_noZTesting = (p_a == 0);
 			meshes[j].FUN_inline_SetMaterial(m_materialIndex);
 		}
 	}

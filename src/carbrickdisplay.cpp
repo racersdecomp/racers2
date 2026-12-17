@@ -121,7 +121,7 @@ void cCarDisplay::BuildCar(sBrickCreationWrapper* p_data, const Vector& p_pos, c
 		Quaternion flipped;
 		Vector pos;
 		pos.Set(0.0f, 1.0f, 0.0f);
-		*(Vector*) &flipped = pos;
+		flipped.Vector::operator=(pos);
 		flipped.m_w = 0.0f;
 		flipped *= p_rot;
 		for (int j = 0; j < 4; j++) {

@@ -158,7 +158,7 @@ struct sSkinInfluence {
 // SIZE 0x30
 struct sSkinVertex {
 	sSkinInfluence m_inf[2]; // 0x00
-	float m_out[3];          // 0x20 the skinned position
+	Vector m_out;            // 0x20 the skinned position
 	short m_count;           // 0x2c number of influences
 	short m_unk0x2e;         // 0x2e cleared
 };

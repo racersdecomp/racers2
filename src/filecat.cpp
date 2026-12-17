@@ -139,7 +139,7 @@ char* sFileName::GetFileExtension() const
 		return NULL;
 	}
 
-	return (char*) &m_name[i + 1];
+	return const_cast<char*>(&m_name[i + 1]);
 }
 
 // FUNCTION: LEGORACERS2 0x4a23e0
@@ -316,7 +316,7 @@ void cFileCat::RegisterFileForReading(const char* p_name, cFile* p_file)
 
 			int size = p_file->Size();
 			sFileEntry entry;
-			(sFileName&) entry = name;
+			entry.sFileName::operator=(name);
 			entry.m_offset = m_dataSize;
 			entry.m_size = size;
 

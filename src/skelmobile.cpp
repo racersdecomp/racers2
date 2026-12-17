@@ -188,7 +188,7 @@ void cWalkerSkeleton::SteerWalkerSkeletonByAngle(float p_time)
 	Vector v = m_unk0x2c4;
 	v *= p_time;
 	Quaternion q;
-	(Vector&) q = v;
+	q.Vector::operator=(v);
 	q.m_w = c;
 	Matrix m;
 	m = q;
@@ -215,8 +215,8 @@ int cWalkerSkeleton::PreventCollisionImpulse(cCollisionInfo* p_contact)
 		if (other == gpRaceData->m_pBaseTerrain) {
 			Vector pos = *GetPos();
 			Vector out;
-			char scratch[12];
-			gpRaceData->m_pBaseTerrain->GetSupportPoint(pos, *((Vector*) scratch), out);
+			Vector scratch;
+			gpRaceData->m_pBaseTerrain->GetSupportPoint(pos, scratch, out);
 			m_surfaceNormal = out;
 			m_unk0x2a8 |= 2;
 			if (m_unk0x2ec) {

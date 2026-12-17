@@ -98,7 +98,7 @@ void cRenderSkin::ProcessBlendVertices()
 				out.AddScaled(v, w);
 			}
 		}
-		*(Vector*) vertex->m_out = out;
+		vertex->m_out = out;
 	}
 }
 
@@ -115,13 +115,13 @@ void cRenderSkin::UpdateModel()
 
 		if (vb->Open(0, count, 1, 0) == 1) {
 			short* lookup = vertex->m_lookup;
-			char* blend = (char*) m_blend;
+			sSkinVertex* blend = (sSkinVertex*) m_blend;
 			vb->SetVertex(0);
 			char* dst = (char*) vb->GetVector();
 			int stride = vb->GetVertexSize();
 
 			for (int j = count; j > 0; j--) {
-				*(Vector*) dst = *(Vector*) (blend + *lookup * 0x30 + 0x20);
+				*(Vector*) dst = blend[*lookup].m_out;
 				dst += stride;
 				lookup++;
 			}

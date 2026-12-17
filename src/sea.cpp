@@ -1,7 +1,7 @@
 #include "speedconv.h"
 #include "maths.h"
 #include "sea.h"
-#include "seaviews.h"
+#include "primitivebuffer.h"
 #include "terrain2.h"
 #include "occlusion.h"
 
@@ -115,7 +115,7 @@ void cSea::InitialiseObject()
 	renderer = gpRenderer;
 	renderer->FinaliseRenderGroup(*m_unk0x1bc);
 	m_unk0x1c0 = m_unk0x1bc->FUN_inline_GetVertices();
-	m_unk0x1c4 = (cSeaIndexBuffer*) m_unk0x1bc->FUN_inline_GetIndices();
+	m_unk0x1c4 = m_unk0x1bc->FUN_inline_GetIndices();
 	cVertexBuffer* vb = m_unk0x1c0;
 	int colourEnd = vb->GetColourOffset();
 	int start = vb->GetVectorOffset();
@@ -196,7 +196,7 @@ void cSea::RenderDirectly(void* p_a)
 	m_unk0x1c4->Open(0, 0, 1);
 	cVertexBuffer* vb = m_unk0x1c0;
 	m_unk0x25c = vb->GetVertexOffset(0) + vb->GetVectorOffset();
-	m_unk0x244 = m_unk0x1c4->m_unk0x10;
+	m_unk0x244 = m_unk0x1c4->m_vertexIndices;
 	if (shell) {
 		sSeaCell* cell;
 		int i;
@@ -249,7 +249,7 @@ void cSea::FlushVertexBatch()
 	m_unk0x214 = 0;
 	m_unk0x21c = 0;
 	m_unk0x25c = m_unk0x1c0->GetVertexOffset(0) + m_unk0x1c0->GetVectorOffset();
-	m_unk0x244 = m_unk0x1c4->m_unk0x10;
+	m_unk0x244 = m_unk0x1c4->m_vertexIndices;
 }
 
 // FUNCTION: LEGORACERS2 0x4fe700
