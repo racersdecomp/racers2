@@ -129,7 +129,7 @@ int cWheel::PreparePhysics()
 		m_inContact = 0;
 		m_stateFrames = 0;
 		if (car) {
-			car->m_unk0x1b4 &= ~m_wheelBit;
+			car->m_contactWheelBits &= ~m_wheelBit;
 		}
 	}
 	else {
@@ -140,7 +140,7 @@ int cWheel::PreparePhysics()
 			m_inContact = 1;
 			m_stateFrames = 0;
 			if (car) {
-				car->m_unk0x1b4 |= m_wheelBit;
+				car->m_contactWheelBits |= m_wheelBit;
 			}
 		}
 		m_ends[0].CacheWorldRelPos();
@@ -157,11 +157,11 @@ int cWheel::UpdatePhysics()
 	}
 
 	cCar* car = GetpCar();
-	if (car->m_unk0x1b0 > 0.0f) {
+	if (car->m_killMotionTime > 0.0f) {
 		ZeroKineticEnergy();
 	}
 
-	if (!(car->m_unk0x1b4 & m_wheelBit)) {
+	if (!(car->m_contactWheelBits & m_wheelBit)) {
 		MoveTheWheel(m_restCompression, 0);
 		m_touchedObject = 0;
 		m_slipSpeed = 0;
