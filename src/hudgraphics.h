@@ -50,10 +50,10 @@ public:
 	// next load interleave as in the original (rule Q10; 0x437430). Name ours.
 	void SetTextureUVs(int p_idx, float p_u0, float p_v0, float p_u1, float p_v1)
 	{
-		TextureInfo[p_idx].m_uv[0].m_x = p_u0;
-		TextureInfo[p_idx].m_uv[0].m_y = p_v0;
-		TextureInfo[p_idx].m_uv[1].m_x = p_u1;
-		TextureInfo[p_idx].m_uv[1].m_y = p_v1;
+		TextureInfo[p_idx].m_uv[0].m_u = p_u0;
+		TextureInfo[p_idx].m_uv[0].m_v = p_v0;
+		TextureInfo[p_idx].m_uv[1].m_u = p_u1;
+		TextureInfo[p_idx].m_uv[1].m_v = p_v1;
 	}
 
 	cTextureRect* FUN_inline_Entry(int p_index) { return &TextureInfo[p_index]; }

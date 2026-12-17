@@ -27,10 +27,10 @@ void cEffectScreenFades::GetOverlay()
 		desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] = sVec2(1.0f, 1.0f);
 		desc.m_texture.m_page = -1;
-		desc.m_texture.m_uv[0].m_x = 0.0f;
-		desc.m_texture.m_uv[0].m_y = 1.0f;
-		desc.m_texture.m_uv[1].m_x = 1.0f;
-		desc.m_texture.m_uv[1].m_y = 0.0f;
+		desc.m_texture.m_uv[0].m_u = 0.0f;
+		desc.m_texture.m_uv[0].m_v = 1.0f;
+		desc.m_texture.m_uv[1].m_u = 1.0f;
+		desc.m_texture.m_uv[1].m_v = 0.0f;
 		desc.m_transparency = tAdditiveAlphaOptimised;
 		desc.m_layer = 10;
 		m_sprite = g_overlayManager.GetOverlay(desc);

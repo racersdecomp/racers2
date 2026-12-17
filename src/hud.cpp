@@ -328,10 +328,10 @@ void cHUD::InitialiseObject()
 		map.m_rect[1] = map.m_rect[0] = *m_manager->GetHUDPosition(0x41);
 		map.m_rect[1] += *m_manager->GetHUDPosition(0x42);
 		map.m_mode = 0;
-		map.m_texture.m_uv[0].m_x = 0.0f;
-		map.m_texture.m_uv[0].m_y = 1.0f;
-		map.m_texture.m_uv[1].m_x = 1.0f;
-		map.m_texture.m_uv[1].m_y = 0.0f;
+		map.m_texture.m_uv[0].m_u = 0.0f;
+		map.m_texture.m_uv[0].m_v = 1.0f;
+		map.m_texture.m_uv[1].m_u = 1.0f;
+		map.m_texture.m_uv[1].m_v = 0.0f;
 		int texture = gpRenderer->LoadTexture(BonusMapTexture, 0, -1, 1, 1);
 		map.m_texture.m_page = texture;
 		map.m_transparency = tAdditiveAlphaOptimised;
@@ -1571,8 +1571,8 @@ void cHUD::UpdateRageGauge(float p_time)
 				part.m_x = frac * size.m_x;
 				m_sprites[3 + i]->SetSize(part);
 				cTextureRect rect = *gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(22 + i);
-				rect.m_uv[1].m_x = (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * frac;
-				rect.m_uv[1].m_x += rect.m_uv[0].m_x;
+				rect.m_uv[1].m_u = (rect.m_uv[1].m_u - rect.m_uv[0].m_u) * frac;
+				rect.m_uv[1].m_u += rect.m_uv[0].m_u;
 				m_sprites[3 + i]->SetTextureRect(rect);
 				sVec2 rest = pos;
 				float partWidth = frac * size.m_x;
@@ -1582,7 +1582,7 @@ void cHUD::UpdateRageGauge(float p_time)
 				restSize.m_x = size.m_x - part.m_x;
 				m_sprites[8]->SetSize(restSize);
 				rect = *gTheGameManager.m_pOverlayTextureManager->FUN_inline_Entry(21);
-				rect.m_uv[0].m_x = (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * frac + rect.m_uv[0].m_x;
+				rect.m_uv[0].m_u = (rect.m_uv[1].m_u - rect.m_uv[0].m_u) * frac + rect.m_uv[0].m_u;
 				m_sprites[8]->SetTextureRect(rect);
 				m_sprites[8]->SetVisibility(1);
 			}

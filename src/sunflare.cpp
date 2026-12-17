@@ -86,8 +86,8 @@ void cSunFlare::InitialiseObject()
 		desc.m_mode = tOverlayFlagCentred;
 		desc.m_transparency = tSaturativeColour;
 		desc.m_texture.m_page = m_texture[c_sunFlareTexture[i]];
-		desc.m_texture.m_uv[0] = sVec2(0.0f, 0.0f);
-		desc.m_texture.m_uv[1] = sVec2(1.0f, 1.0f);
+		desc.m_texture.m_uv[0] = cTextureUV(0.0f, 0.0f);
+		desc.m_texture.m_uv[1] = cTextureUV(1.0f, 1.0f);
 		m_sprite[i] = g_overlayManager.GetOverlay(desc);
 		m_sprite[i]->SetVisibility(0);
 	}
@@ -99,8 +99,8 @@ void cSunFlare::InitialiseObject()
 	desc.m_mode = 0;
 	desc.m_transparency = tAdditiveColour;
 	desc.m_texture.m_page = -1;
-	desc.m_texture.m_uv[0] = sVec2(0.0f, 0.0f);
-	desc.m_texture.m_uv[1] = sVec2(1.0f, 1.0f);
+	desc.m_texture.m_uv[0] = cTextureUV(0.0f, 0.0f);
+	desc.m_texture.m_uv[1] = cTextureUV(1.0f, 1.0f);
 	m_sprite[i] = g_overlayManager.GetOverlay(desc);
 	m_sprite[i]->SetVisibility(0);
 

@@ -635,11 +635,12 @@ void cCharacterBuilderManager::DrawPartOverlays(float p_time)
 // FUNCTION: LEGORACERS2 0x464ff0
 void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 {
-	sVec2 uv0, uv1, pos, size;
-	uv0.m_x = 0.0f;
-	uv0.m_y = 1.0f;
-	uv1.m_x = 1.0f;
-	uv1.m_y = 0.0f;
+	cTextureUV uv0, uv1;
+	sVec2 pos, size;
+	uv0.m_u = 0.0f;
+	uv0.m_v = 1.0f;
+	uv1.m_u = 1.0f;
+	uv1.m_v = 0.0f;
 	pos = p_sprite->GetPosition();
 	size.m_x = 0.25f;
 	size.m_y = CB_TILE_HEIGHT;
@@ -650,8 +651,8 @@ void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 			p_sprite->SetVisibility(0);
 			return;
 		}
-		uv0.m_x = d * 4.0f;
-		size.m_x = (1.0f - uv0.m_x) * 0.25f;
+		uv0.m_u = d * 4.0f;
+		size.m_x = (1.0f - uv0.m_u) * 0.25f;
 		pos.m_x = pos.m_x + d;
 	} else if (pos.m_x > k_unk0x53275c) {
 		d = pos.m_x - k_unk0x53275c;
@@ -659,8 +660,8 @@ void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 			p_sprite->SetVisibility(0);
 			return;
 		}
-		uv1.m_x = 1.0f - d * 4.0f;
-		size.m_x = uv1.m_x * 0.25f;
+		uv1.m_u = 1.0f - d * 4.0f;
+		size.m_x = uv1.m_u * 0.25f;
 	}
 	if (pos.m_y < 0.338f) {
 		d = 0.338f - pos.m_y;
@@ -668,8 +669,8 @@ void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 			p_sprite->SetVisibility(0);
 			return;
 		}
-		uv0.m_y = 1.0f - (1.0f / CB_TILE_HEIGHT) * d;
-		size.m_y = size.m_y * uv0.m_y;
+		uv0.m_v = 1.0f - (1.0f / CB_TILE_HEIGHT) * d;
+		size.m_y = size.m_y * uv0.m_v;
 		pos.m_y = pos.m_y + d;
 	} else {
 		float limit = k_unk0x53274c - CB_TILE_HEIGHT;
@@ -679,8 +680,8 @@ void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 				p_sprite->SetVisibility(0);
 				return;
 			}
-			uv1.m_y = (1.0f / CB_TILE_HEIGHT) * d;
-			size.m_y = (1.0f - uv1.m_y) * size.m_y;
+			uv1.m_v = (1.0f / CB_TILE_HEIGHT) * d;
+			size.m_y = (1.0f - uv1.m_v) * size.m_y;
 		}
 	}
 	p_sprite->SetPosition(pos);

@@ -32,7 +32,7 @@ int cDisplay::ClipOverlay(sOverlayProps& p_props)
 		}
 
 		p_props.m_rect[0].m_x = p_props.m_clip[0].m_x;
-		p_props.m_texture.m_uv[0].m_x = (p_props.m_texture.m_uv[1].m_x - p_props.m_texture.m_uv[0].m_x) * t + p_props.m_texture.m_uv[0].m_x;
+		p_props.m_texture.m_uv[0].m_u = (p_props.m_texture.m_uv[1].m_u - p_props.m_texture.m_uv[0].m_u) * t + p_props.m_texture.m_uv[0].m_u;
 	}
 
 	if (p_props.m_rect[1].m_x > p_props.m_clip[1].m_x) {
@@ -42,7 +42,7 @@ int cDisplay::ClipOverlay(sOverlayProps& p_props)
 			return 0;
 		}
 
-		p_props.m_texture.m_uv[1].m_x = p_props.m_texture.m_uv[1].m_x - (p_props.m_texture.m_uv[1].m_x - p_props.m_texture.m_uv[0].m_x) * t;
+		p_props.m_texture.m_uv[1].m_u = p_props.m_texture.m_uv[1].m_u - (p_props.m_texture.m_uv[1].m_u - p_props.m_texture.m_uv[0].m_u) * t;
 		p_props.m_rect[1].m_x = p_props.m_clip[1].m_x;
 	}
 
@@ -54,7 +54,7 @@ int cDisplay::ClipOverlay(sOverlayProps& p_props)
 		}
 
 		p_props.m_rect[0].m_y = p_props.m_clip[0].m_y;
-		p_props.m_texture.m_uv[0].m_y = (p_props.m_texture.m_uv[1].m_y - p_props.m_texture.m_uv[0].m_y) * t + p_props.m_texture.m_uv[0].m_y;
+		p_props.m_texture.m_uv[0].m_v = (p_props.m_texture.m_uv[1].m_v - p_props.m_texture.m_uv[0].m_v) * t + p_props.m_texture.m_uv[0].m_v;
 	}
 
 	if (p_props.m_rect[1].m_y > p_props.m_clip[1].m_y) {
@@ -65,7 +65,7 @@ int cDisplay::ClipOverlay(sOverlayProps& p_props)
 		}
 
 		p_props.m_rect[1].m_y = p_props.m_clip[1].m_y;
-		p_props.m_texture.m_uv[1].m_y = p_props.m_texture.m_uv[1].m_y - (p_props.m_texture.m_uv[1].m_y - p_props.m_texture.m_uv[0].m_y) * t;
+		p_props.m_texture.m_uv[1].m_v = p_props.m_texture.m_uv[1].m_v - (p_props.m_texture.m_uv[1].m_v - p_props.m_texture.m_uv[0].m_v) * t;
 	}
 
 	return 1;

@@ -194,7 +194,7 @@ void cMenuManager::ModeInitialise(eMenuMode p_flag)
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
 	desc.m_rect[1] = sVec2(0.0f, 0.0f);
-	desc.m_texture = cTextureRect(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	desc.m_texture = cTextureRect(-1, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 	desc.m_mode = tOverlayFlagCentred;
 	desc.m_layer = 8;
 	m_sprite = g_overlayManager.GetOverlay(desc);

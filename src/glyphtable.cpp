@@ -129,10 +129,10 @@ void cSpecialCharManager::LoadTextures()
 	cTextureRect tex;
 
 	tex.m_page = 0;
-	tex.m_uv[0].m_x = 0.0f;
-	tex.m_uv[0].m_y = 1.0f;
-	tex.m_uv[1].m_x = 1.0f;
-	tex.m_uv[1].m_y = 0.0f;
+	tex.m_uv[0].m_u = 0.0f;
+	tex.m_uv[0].m_v = 1.0f;
+	tex.m_uv[1].m_u = 1.0f;
+	tex.m_uv[1].m_v = 0.0f;
 	for (i = 0; i < NumInitSpecialCharIcons; i++) {
 		tex.m_page = gpRenderer->LoadTexture(InitSpecialCharIcons[i].m_file, 0, -1, 1, 1);
 		SetNewSpecialCharIconTexture(i, tex);

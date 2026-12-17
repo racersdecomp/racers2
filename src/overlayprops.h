@@ -5,17 +5,18 @@
 #include <string.h>
 
 #include "vec2.h" // sVec2
+#include "textureuv.h" // cTextureUV (Coords)
 #include "bgra.h" // cBGRA (sOverlayProps Colour)
 
-// A texture page and the two corners of the area used (PS2 cTextureRect, size 0x14; Coords is cTextureUV[2],
-// here sVec2). The constructor is inline; where the inliner declines it, callers call its COMDAT copy 0x40b840
+// A texture page and the two corners of the area used (PS2 cTextureRect, size 0x14; Coords is cTextureUV[2]).
+// The constructor is inline; where the inliner declines it, callers call its COMDAT copy 0x40b840
 // (PS2 sOverlayProps::sOverlayProps runs it for Texture after Colour's). One type for every texture handle +
 // rectangle record: the HUD sprite table (PS2 cOverlayTextureManager::TextureInfo), particle nodes, geysers, fireworks.
 // SIZE 0x14
 struct cTextureRect {
 	// FUNCTION: LEGORACERS2 0x40b840
 	cTextureRect() : m_page(0) {}
-	cTextureRect(int p_page, const sVec2& p_uv0, const sVec2& p_uv1) : m_page(p_page)
+	cTextureRect(int p_page, const cTextureUV& p_uv0, const cTextureUV& p_uv1) : m_page(p_page)
 	{
 		m_uv[0] = p_uv0;
 		m_uv[1] = p_uv1;
@@ -24,7 +25,7 @@ struct cTextureRect {
 	void SetWholeTexture(); // uv (0, 1) - (1, 0). UNSURE-NAME
 
 	int m_page;     // 0x00 PS2 Index
-	sVec2 m_uv[2];  // 0x04 PS2 Coords
+	cTextureUV m_uv[2]; // 0x04 PS2 Coords
 };
 
 // PS2 eOverlayCamera (sOverlayProps / sTextStringProps::OverlayCamera).

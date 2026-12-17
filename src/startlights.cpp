@@ -224,7 +224,7 @@ void cStartLights::SetupLights()
 			(*node)->m_colour = cBGRA(0, 0, 0, 0);
 			(*node)->m_position = pos;
 			(*node)->FUN_inline_SetSize(1.2f, 1.2f);
-			(*node)->m_texture = cTextureRect(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+			(*node)->m_texture = cTextureRect(tex, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 			(*node)->m_transparency = tSaturativeColour;
 			(*node)->m_zBias = -0.001f;
 		}

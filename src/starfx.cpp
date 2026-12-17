@@ -106,8 +106,8 @@ void cEffectSparkles::StartSparkle(Vector& p_pos)
 			node->GetVelocity() = Vector(0.0f, 0.01f, 0.0f);
 			node->m_xSize = 0.2f;
 			node->m_ySize = 0.2f;
-			sVec2 uv0(0.0f, 1.0f);
-			sVec2 uv1(1.0f, 0.0f);
+			cTextureUV uv0(0.0f, 1.0f);
+			cTextureUV uv1(1.0f, 0.0f);
 			cTextureRect tex;
 			tex.m_page = m_tex;
 			tex.m_uv[0] = uv0;

@@ -175,8 +175,8 @@ void cStaticOverlayManager::Build(sInitOverlayProps* p_descs, int p_count)
 
 	for (i = 0; i < p_count; i++, p_descs++) {
 		cBGRA color(p_descs->m_b, p_descs->m_g, p_descs->m_r, p_descs->m_a);
-		sVec2 uv0(p_descs->m_u0, p_descs->m_v0);
-		sVec2 uv1(p_descs->m_u1, p_descs->m_v1);
+		cTextureUV uv0(p_descs->m_u0, p_descs->m_v0);
+		cTextureUV uv1(p_descs->m_u1, p_descs->m_v1);
 		desc.m_color = color;
 		desc.m_texture.m_uv[0] = uv0;
 		desc.m_texture.m_uv[1] = uv1;
@@ -1165,8 +1165,8 @@ void cScrollingMenu::InitIconOverlays()
 	desc.m_viewport = tOverlayCameraFull;
 	desc.m_layer = 0;
 	desc.m_mode = tOverlayFlagCentred;
-	desc.m_texture.m_uv[0] = sVec2(0.0f, 1.0f);
-	desc.m_texture.m_uv[1] = sVec2(1.0f, 0.0f);
+	desc.m_texture.m_uv[0] = cTextureUV(0.0f, 1.0f);
+	desc.m_texture.m_uv[1] = cTextureUV(1.0f, 0.0f);
 	desc.m_transparency = tAdditiveAlphaOptimised;
 
 	cOverlay** sprite = m_sprites;
@@ -1643,8 +1643,8 @@ void cScrollingMenu::InitArrows()
 			x = c_unk0x5326f0;
 		}
 
-		desc.m_texture.m_uv[0] = sVec2(x * 0.0078125f, 0.1328125f);
-		desc.m_texture.m_uv[1] = sVec2((x + 55.0f) * 0.0078125f, 0.8671875f);
+		desc.m_texture.m_uv[0] = cTextureUV(x * 0.0078125f, 0.1328125f);
+		desc.m_texture.m_uv[1] = cTextureUV((x + 55.0f) * 0.0078125f, 0.8671875f);
 
 		m_arrows[i] = g_overlayManager.GetOverlay(desc);
 		m_arrows[i]->SetLayer(0xe);

@@ -149,7 +149,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector& p_pos, float p_life, unsigned in
 	node->m_ySize = size;
 	node->m_maxSize = 1.0f / 3.0f;
 
-	node->m_texture = cTextureRect(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	node->m_texture = cTextureRect(m_texture, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 
 	cEffectsManager* effects = gTheGameManager.m_pEffectsManager;
 	Vector* offset = effects->m_pFXWind->GetGust(3.0f);

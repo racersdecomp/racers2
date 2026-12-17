@@ -1446,14 +1446,14 @@ void cDisplay::RenderOverlay(sOverlayProps* p_sprite, cTextureBlends& p_blends)
 		vertices[2].m_y = bottom;
 		vertices[3].m_y = bottom;
 	}
-	vertices[0].m_u = sprite->m_texture.m_uv[0].m_x;
-	vertices[0].m_v = sprite->m_texture.m_uv[0].m_y;
-	vertices[1].m_u = sprite->m_texture.m_uv[1].m_x;
-	vertices[1].m_v = sprite->m_texture.m_uv[0].m_y;
-	vertices[2].m_u = sprite->m_texture.m_uv[0].m_x;
-	vertices[2].m_v = sprite->m_texture.m_uv[1].m_y;
-	vertices[3].m_u = sprite->m_texture.m_uv[1].m_x;
-	vertices[3].m_v = sprite->m_texture.m_uv[1].m_y;
+	vertices[0].m_u = sprite->m_texture.m_uv[0].m_u;
+	vertices[0].m_v = sprite->m_texture.m_uv[0].m_v;
+	vertices[1].m_u = sprite->m_texture.m_uv[1].m_u;
+	vertices[1].m_v = sprite->m_texture.m_uv[0].m_v;
+	vertices[2].m_u = sprite->m_texture.m_uv[0].m_u;
+	vertices[2].m_v = sprite->m_texture.m_uv[1].m_v;
+	vertices[3].m_u = sprite->m_texture.m_uv[1].m_u;
+	vertices[3].m_v = sprite->m_texture.m_uv[1].m_v;
 	cBGRA diffuse(sprite->m_color);
 	cBGRA specular(0, 0, 0, 0);
 	for (int i = 0; i < 4; i++) {
@@ -1661,10 +1661,10 @@ void cDisplay::RenderParticle(cParticle& p_particle)
 	float rhw = 1.0f / screen.m_z;
 	DWORD colour = *(const DWORD*) &p_particle.m_colour; // the cBGRA is the D3DCOLOR
 	// The texture coordinates must be copied as integers.
-	FLOAT_BITS(v[0].m_u) = FLOAT_BITS(v[2].m_u) = FLOAT_BITS(p_particle.m_texture.m_uv[0].m_x);
-	FLOAT_BITS(v[0].m_v) = FLOAT_BITS(v[1].m_v) = FLOAT_BITS(p_particle.m_texture.m_uv[0].m_y);
-	FLOAT_BITS(v[1].m_u) = FLOAT_BITS(v[3].m_u) = FLOAT_BITS(p_particle.m_texture.m_uv[1].m_x);
-	FLOAT_BITS(v[2].m_v) = FLOAT_BITS(v[3].m_v) = FLOAT_BITS(p_particle.m_texture.m_uv[1].m_y);
+	FLOAT_BITS(v[0].m_u) = FLOAT_BITS(v[2].m_u) = FLOAT_BITS(p_particle.m_texture.m_uv[0].m_u);
+	FLOAT_BITS(v[0].m_v) = FLOAT_BITS(v[1].m_v) = FLOAT_BITS(p_particle.m_texture.m_uv[0].m_v);
+	FLOAT_BITS(v[1].m_u) = FLOAT_BITS(v[3].m_u) = FLOAT_BITS(p_particle.m_texture.m_uv[1].m_u);
+	FLOAT_BITS(v[2].m_v) = FLOAT_BITS(v[3].m_v) = FLOAT_BITS(p_particle.m_texture.m_uv[1].m_v);
 	for (sBatchVertex* p = &v[3]; p >= v; p--) {
 		p->m_colour = colour;
 		p->m_z = screen.m_z;

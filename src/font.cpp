@@ -340,10 +340,10 @@ int cFont::GetCharacter(wchar_t p_char, sOverlayProps& p_quad, float& p_width)
 	sFontGlyph* glyph = &m_glyphs[CharacterLookup[p_char]];
 
 	p_quad.m_texture.m_page = glyph->m_texture;
-	p_quad.m_texture.m_uv[0].m_x = glyph->m_u;
-	p_quad.m_texture.m_uv[0].m_y = glyph->m_v;
-	p_quad.m_texture.m_uv[1].m_x = glyph->m_du + glyph->m_u;
-	p_quad.m_texture.m_uv[1].m_y = glyph->m_dv + glyph->m_v;
+	p_quad.m_texture.m_uv[0].m_u = glyph->m_u;
+	p_quad.m_texture.m_uv[0].m_v = glyph->m_v;
+	p_quad.m_texture.m_uv[1].m_u = glyph->m_du + glyph->m_u;
+	p_quad.m_texture.m_uv[1].m_v = glyph->m_dv + glyph->m_v;
 	p_width = (m_pixelsBetweenCharacters + glyph->m_w) * m_xScale;
 	p_quad.m_rect[1].m_x = glyph->m_w * m_xScale + p_quad.m_rect[0].m_x;
 	p_quad.m_rect[1].m_y = glyph->m_h * m_yScale + p_quad.m_rect[0].m_y;

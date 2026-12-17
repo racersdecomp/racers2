@@ -314,7 +314,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 
 				state.FUN_inline_Reset(1);
 				state.FUN_inline_AddLayer(0, -1, 0, 0);
-				quad.m_texture = cTextureRect(-1, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
+				quad.m_texture = cTextureRect(-1, cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f));
 				quad.m_transparency = tNotTransparent;
 				quad.m_color = 0xffffffff;
 

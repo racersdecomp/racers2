@@ -99,7 +99,7 @@ void cFireWork::Initialise()
 	m_voices[4]->SetDirection(1.0f, 0.0f, 0.0f);
 
 	m_texture = gpRenderer->LoadTexture("game data\\common\\textures\\Firework_ember.tga", 0, -1, 1, 1);
-	cTextureRect tex(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	cTextureRect tex(m_texture, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
 	m_tex = tex;
 	Vector zero;
 	zero.m_x = 0.0f;
