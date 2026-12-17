@@ -50,7 +50,7 @@ void cSplineSkeleton::InitialiseObject()
 			len = len * startPercent;
 			m_unk0xbc = 1;
 			m_distance = len * 0.01f;
-			if (m_target->m_unk0x1e4) {
+			if (m_target->m_pAnimMaster) {
 				ResetAnimParams();
 			}
 			Vector zero;
@@ -106,12 +106,12 @@ int cSplineSkeleton::UpdateObject(float p_time)
 		return 0;
 	}
 
-	if (m_unk0xbc && m_target->m_unk0x1e4) {
+	if (m_unk0xbc && m_target->m_pAnimMaster) {
 		ResetAnimParams();
 	}
 
 	// x, y: sideways drift speeds; z: speed along the spline
-	Vector drift = m_target->m_unk0x1f8;
+	Vector drift = m_target->m_velocity;
 	m_speed = drift.m_z;
 	m_drift.m_x = drift.m_x * p_time + m_drift.m_x;
 	m_drift.m_y = drift.m_y * p_time + m_drift.m_y;
@@ -212,8 +212,8 @@ int cRegisterSplineSkeleton::ConvertInitDataToNewFormat(void* p_aV, unsigned int
 // FUNCTION: LEGORACERS2 0x4d6aa0
 void cSplineSkeleton::ResetAnimParams()
 {
-	m_target->m_unk0x1e4->ResetAnimations();
+	m_target->m_pAnimMaster->ResetAnimations();
 	float runSpeed = m_runSpeed;
-	m_target->m_unk0x1e4->m_runSpeed = runSpeed;
+	m_target->m_pAnimMaster->m_runSpeed = runSpeed;
 	m_unk0xbc = 0;
 }

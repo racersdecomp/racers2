@@ -37,8 +37,8 @@ int cPS2PlatformSpecificAccelerator::SkeletalPreRender(cRenderSkin* p_skin)
 	p_skin->m_unk0x14 = 0;
 	Vector* transp = trans;
 
-	cBone* bone = p_skin->m_unk0x00->m_unk0x194;
-	int numBones = p_skin->m_unk0x00->m_unk0x190;
+	cBone* bone = p_skin->m_unk0x00->m_bones;
+	int numBones = p_skin->m_unk0x00->m_numBones;
 	Matrix* rw = rots;
 	Vector* tw = trans;
 	for (int b = numBones; b > 0; b--, bone++, rw++, tw++) {

@@ -65,8 +65,8 @@ void cRenderSkin::ProcessBlendVertices()
 	}
 	m_unk0x14 = 0;
 
-	cBone* bone = m_unk0x00->m_unk0x194;
-	int numBones = m_unk0x00->m_unk0x190;
+	cBone* bone = m_unk0x00->m_bones;
+	int numBones = m_unk0x00->m_numBones;
 	Matrix* rot = rots;
 	Vector* tr = trans;
 	for (int b = 0; b < numBones; b++, bone++, rot++, tr++) {
