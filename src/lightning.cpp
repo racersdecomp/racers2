@@ -45,8 +45,7 @@ struct sLightningTexture {
 	float m_uv[4];
 };
 
-// A vector that is not (nearly) parallel to the direction, to build the side vector from. Written as a helper:
-// inline, it reproduces the original's symbol numbering (operand order of the cross products after it).
+// A vector that is not (nearly) parallel to the direction, to build the side vector from.
 inline void PickReferenceAxis(Vector& p_ref, const Vector& p_dir)
 {
 	p_ref = Vector(0.0f, 0.0f, 1.0f);
@@ -63,39 +62,39 @@ void cLightningThread::Initialise(sInitLightning& p_desc, int p_material, int p_
 
 	cRandom* random = cRandom::GetRandomWrapper();
 	float twoPi = c_pi + c_pi;
-	m_unk0x7b8 = (random->m_float1.FUN_inline_Next() - 1.0f) * twoPi;
-	m_unk0x7bc = c_pi * 0.016666668f;
+	m_wavePhase = (random->m_float1.FUN_inline_Next() - 1.0f) * twoPi;
+	m_wavePhaseStep = c_pi * 0.016666668f;
 
 	random = cRandom::GetRandomWrapper();
 	cRandqfloat& generator = random->m_float1; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	float random01 = generator.FUN_inline_Next01();
-	m_unk0x7c0 = ((random01 + random01 + 1.0f) * c_pi) / (float) m_desc->m_numPoints;
+	m_wavePointStep = ((random01 + random01 + 1.0f) * c_pi) / (float) m_desc->m_numPoints;
 
 	cRenderer* renderer;
 	int i;
 	cRenderGroup* mesh = new cRenderGroup;
-	m_unk0x7c8 = mesh;
-	m_unk0x7d0 = m_desc->m_numPoints << 2;
-	m_unk0x7cc = m_desc->m_numPoints * 4 - 4;
-	int indexCount = m_unk0x7cc * 3;
+	m_mesh = mesh;
+	m_numVertices = m_desc->m_numPoints << 2;
+	m_numPrims = m_desc->m_numPoints * 4 - 4;
+	int indexCount = m_numPrims * 3;
 	mesh->FUN_inline_SetMaterial(p_material);
-	m_unk0x7c8->FUN_inline_SetNumPrims(m_unk0x7cc);
-	m_unk0x7c8->FUN_inline_SetNumVertices(m_unk0x7d0);
+	m_mesh->FUN_inline_SetNumPrims(m_numPrims);
+	m_mesh->FUN_inline_SetNumVertices(m_numVertices);
 
 	renderer = gpRenderer;
-	m_unk0x7c8->FUN_inline_SetVertices(renderer->CreateVertexBuffer(9, m_unk0x7d0, 1, 1));
+	m_mesh->FUN_inline_SetVertices(renderer->CreateVertexBuffer(9, m_numVertices, 1, 1));
 	renderer = gpRenderer;
-	m_unk0x7c8->FUN_inline_SetIndices(renderer->CreatePrimitiveBuffer(tTriangleListPrimitive, indexCount));
-	m_unk0x7c8->FUN_inline_SetFlag(0x20);
-	m_unk0x7c8->FUN_inline_GetLayers()->FUN_inline_Reset(1);
-	m_unk0x7c8->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, p_texture, 0, 3);
+	m_mesh->FUN_inline_SetIndices(renderer->CreatePrimitiveBuffer(tTriangleListPrimitive, indexCount));
+	m_mesh->FUN_inline_SetFlag(0x20);
+	m_mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, p_texture, 0, 3);
 
 	i = 0;
-	cPrimitiveBuffer* indexBuffer = m_unk0x7c8->FUN_inline_GetIndices();
+	cPrimitiveBuffer* indexBuffer = m_mesh->FUN_inline_GetIndices();
 	if (indexBuffer->Open(0, 0, 1) == 1) {
 		unsigned short* indices = (unsigned short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(indexCount * 2, "Temp indices");
 		unsigned short* index = indices;
-		for (i = 0; i < (m_unk0x7cc >> 2); i++) {
+		for (i = 0; i < (m_numPrims >> 2); i++) {
 			short base = (short) (i * 4);
 			*index++ = base;
 			*index++ = (short) (base + 1);
@@ -117,10 +116,10 @@ void cLightningThread::Initialise(sInitLightning& p_desc, int p_material, int p_
 	}
 
 	i = 0;
-	cVertexBuffer* vertices = m_unk0x7c8->FUN_inline_GetVertices();
+	cVertexBuffer* vertices = m_mesh->FUN_inline_GetVertices();
 	if (vertices->Open(0, 0, 1, 0) == 1) {
 		vertices->SetVertex(0);
-		for (i = 0; i < (m_unk0x7d0 >> 2); i++) {
+		for (i = 0; i < (m_numVertices >> 2); i++) {
 			cTextureUV uv0(0.0f, 0.0f);
 			vertices->SetTextureCoord(0, uv0);
 			vertices->SetNextVertex();
@@ -140,14 +139,14 @@ void cLightningThread::Initialise(sInitLightning& p_desc, int p_material, int p_
 	}
 
 	renderer = gpRenderer;
-	renderer->FinaliseRenderGroup(*m_unk0x7c8);
-	m_unk0x7c4 = i;
-	m_unk0x604 = FloatToInt((float) (int) cAtomPhysics::PhysicsFPS * m_desc->m_unk0x60);
-	m_unk0x608 = i;
+	renderer->FinaliseRenderGroup(*m_mesh);
+	m_verticesValid = i;
+	m_framesPerCurve = FloatToInt((float) (int) cAtomPhysics::PhysicsFPS * m_desc->m_unk0x60);
+	m_newerCurve = i;
 
 	int n = 2;
 	do {
-		m_unk0x600 = i;
+		m_framesLeft = i;
 		UpdateBezier(1);
 		n--;
 	} while (n);
@@ -156,17 +155,15 @@ void cLightningThread::Initialise(sInitLightning& p_desc, int p_material, int p_
 // FUNCTION: LEGORACERS2 0x4fcba0
 void cLightningThread::UpdateBezier(int p_init)
 {
-	if (m_unk0x600 == 0) {
+	if (m_framesLeft == 0) {
 		float t = 0.0f;
-		// Named intermediates (last, span, period): same code, they set the RNG imul operand tie of the
-		// second Random01 below (matching_rules X15).
 		int last = m_desc->m_numPoints - 1;
 		float span = (float) last;
 		float step = 1.0f / span;
-		float period = (float) m_unk0x604;
+		float period = (float) m_framesPerCurve;
 		float invPeriod = 1.0f / period;
 		static sLightningControlPoints ControlPoints;
-		float extent = m_desc->m_unk0x5c;
+		float extent = m_desc->m_controlExtent;
 		float half = extent * 0.5f;
 		for (int point = 0; point < 8; point++) {
 			ControlPoints.m_points[point].m_x = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * extent - half;
@@ -174,9 +171,9 @@ void cLightningThread::UpdateBezier(int p_init)
 			ControlPoints.m_points[point].m_z = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * extent - half;
 		}
 
-		m_unk0x608 ^= 1;
-		Vector* newer = (Vector*) ((char*) this + m_unk0x608 * 0x180);
-		Vector* older = (Vector*) ((char*) this + (m_unk0x608 ^ 1) * 0x180);
+		m_newerCurve ^= 1;
+		Vector* newer = (Vector*) ((char*) this + m_newerCurve * 0x180);
+		Vector* older = (Vector*) ((char*) this + (m_newerCurve ^ 1) * 0x180);
 		if (p_init == 1) {
 			int i = 0;
 			if (0 < m_desc->m_numPoints) {
@@ -188,31 +185,31 @@ void cLightningThread::UpdateBezier(int p_init)
 				} while (i < m_desc->m_numPoints);
 			}
 
-			older = (Vector*) ((char*) this + (m_unk0x608 ^ 1) * 0x180);
+			older = (Vector*) ((char*) this + (m_newerCurve ^ 1) * 0x180);
 			t = 0.0f;
 		}
 
 		for (int i = 0; i < m_desc->m_numPoints; i++, newer++, older++) {
 			GetBezierPoint(ControlPoints.m_points, 8, t, *newer);
-			m_unk0x300[i] = *older;
-			m_unk0x480[i].m_x = (newer->m_x - older->m_x) * invPeriod;
-			m_unk0x480[i].m_y = 0.0f;
-			m_unk0x480[i].m_z = (newer->m_z - older->m_z) * invPeriod;
+			m_offsets[i] = *older;
+			m_offsetSteps[i].m_x = (newer->m_x - older->m_x) * invPeriod;
+			m_offsetSteps[i].m_y = 0.0f;
+			m_offsetSteps[i].m_z = (newer->m_z - older->m_z) * invPeriod;
 			t += step;
 		}
 
-		m_unk0x600 = m_unk0x604;
+		m_framesLeft = m_framesPerCurve;
 	}
 	else {
 		for (int i = 0; i < m_desc->m_numPoints; i++) {
-			m_unk0x300[i] += m_unk0x480[i];
+			m_offsets[i] += m_offsetSteps[i];
 		}
 
-		m_unk0x600--;
+		m_framesLeft--;
 	}
 }
 
-// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+// p_out = p_a x p_b. UNSURE-NAME
 static inline void BoltCross(Vector& p_out, const Vector& p_a, const Vector& p_b) // HELPER-FIT
 {
 	p_out.m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
@@ -223,7 +220,7 @@ static inline void BoltCross(Vector& p_out, const Vector& p_a, const Vector& p_b
 // FUNCTION: LEGORACERS2 0x4fce60
 int cLightningThread::Update()
 {
-	float half = m_desc->m_unk0x64 * 0.5f;
+	float half = m_desc->m_scatter * 0.5f;
 	UpdateBezier(0);
 
 	sInitLightning* desc = m_desc;
@@ -235,31 +232,30 @@ int cLightningThread::Update()
 
 	desc = m_desc;
 	Vector pos = desc->m_start;
-	m_unk0x610[0] = desc->m_start;
-	m_unk0x610[desc->m_numPoints - 1] = desc->m_end;
+	m_points[0] = desc->m_start;
+	m_points[desc->m_numPoints - 1] = desc->m_end;
 
 	int i = 1;
 	if (1 < m_desc->m_numPoints - 1) {
 		do {
 			pos += step;
-			// One r / w pair for the three components: the original reuses a single pair
-			// per axis (X16 user-symbol count).
+			// One r / w pair of locals is reused for the three components.
 			cRandom* r;
 			float w;
 			{
 				r = cRandom::GetRandomWrapper();
-				w = m_desc->m_unk0x64;
-				m_unk0x610[i].m_x = ((r->m_float1.FUN_inline_Next() - 1.0f) * w + pos.m_x) - half;
+				w = m_desc->m_scatter;
+				m_points[i].m_x = ((r->m_float1.FUN_inline_Next() - 1.0f) * w + pos.m_x) - half;
 			}
 			{
 				r = cRandom::GetRandomWrapper();
-				w = m_desc->m_unk0x64;
-				m_unk0x610[i].m_y = ((r->m_float1.FUN_inline_Next() - 1.0f) * w + pos.m_y) - half;
+				w = m_desc->m_scatter;
+				m_points[i].m_y = ((r->m_float1.FUN_inline_Next() - 1.0f) * w + pos.m_y) - half;
 			}
 			{
 				r = cRandom::GetRandomWrapper();
-				w = m_desc->m_unk0x64;
-				m_unk0x610[i].m_z = ((r->m_float1.FUN_inline_Next() - 1.0f) * w + pos.m_z) - half;
+				w = m_desc->m_scatter;
+				m_points[i].m_z = ((r->m_float1.FUN_inline_Next() - 1.0f) * w + pos.m_z) - half;
 			}
 			i++;
 		} while (i < m_desc->m_numPoints - 1);
@@ -268,22 +264,22 @@ int cLightningThread::Update()
 	Vector ref;
 	PickReferenceAxis(ref, dir);
 
-	BoltCross(m_unk0x790, ref, dir);
-	m_unk0x790.Normalise();
-	m_unk0x79c.Cross(m_unk0x790, dir);
-	m_unk0x79c.Normalise();
+	BoltCross(m_side, ref, dir);
+	m_side.Normalise();
+	m_up.Cross(m_side, dir);
+	m_up.Normalise();
 
-	m_unk0x7d4.SetColumn(0, m_unk0x790);
-	m_unk0x7d4.SetColumn(1, dir);
-	m_unk0x7d4.SetColumn(2, m_unk0x79c);
+	m_basis.SetColumn(0, m_side);
+	m_basis.SetColumn(1, dir);
+	m_basis.SetColumn(2, m_up);
 
 	Vector offset;
 	int phaseIndex = 0;
 	int n = m_desc->m_numPoints;
 	int phaseStep = 0x800000 / (n - 1);
-	half = m_unk0x7b8;		// the wave phase reuses `half` (one variable in the original; res5, ilsolve E1)
+	half = m_wavePhase;		// `half` is reused for the wave phase
 	Vector base;
-	base.m_x = m_desc->m_unk0x58;
+	base.m_x = m_desc->m_waveAmplitude;
 	base.m_y = 0.0f;
 	base.m_z = 0.0f;
 	i = 0;
@@ -291,14 +287,13 @@ int cLightningThread::Update()
 		do {
 			float wave = sinf(half) * SineLookup(phaseIndex >> 16);
 			phaseIndex += phaseStep;
-			half += m_unk0x7c0;
-			// The wave's offset of the point, (base + in) * wave, and the add written out: the loop's
-			// strength-reduced pointer then anchors at the point's z as in the original (ANC1).
-			offset.m_x = (base.m_x + m_unk0x300[i].m_x) * wave;
-			offset.m_y = (base.m_y + m_unk0x300[i].m_y) * wave;
-			offset.m_z = (base.m_z + m_unk0x300[i].m_z) * wave;
-			offset *= m_unk0x7d4;
-			Vector& pt = m_unk0x610[i]; // UNSURE-REF: reference local reproduces original order; author intent unverified
+			half += m_wavePointStep;
+			// The wave's offset of the point; keep the multiply and the add written per component.
+			offset.m_x = (base.m_x + m_offsets[i].m_x) * wave;
+			offset.m_y = (base.m_y + m_offsets[i].m_y) * wave;
+			offset.m_z = (base.m_z + m_offsets[i].m_z) * wave;
+			offset *= m_basis;
+			Vector& pt = m_points[i]; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			pt.m_x += offset.m_x;
 			pt.m_y += offset.m_y;
 			pt.m_z += offset.m_z;
@@ -307,49 +302,49 @@ int cLightningThread::Update()
 	}
 
 	desc = m_desc;
-	m_unk0x7b8 = m_unk0x7bc + m_unk0x7b8;
-	m_unk0x7a8 = desc->m_end;
-	m_unk0x7a8 -= desc->m_start;
-	m_unk0x7a8 *= 0.5f;
+	m_wavePhase = m_wavePhaseStep + m_wavePhase;
+	m_center = desc->m_end;
+	m_center -= desc->m_start;
+	m_center *= 0.5f;
 	desc = m_desc;
-	// A max macro: the original evaluates the length twice and keeps the other operand in a stack temporary.
-	float radius = FMAX(m_unk0x7a8.GetLength(), desc->m_unk0x64 * 0.5f + desc->m_unk0x5c + desc->m_unk0x58);
+	// Keep FMAX: the length is evaluated twice.
+	float radius = FMAX(m_center.GetLength(), desc->m_scatter * 0.5f + desc->m_controlExtent + desc->m_waveAmplitude);
 
-	m_unk0x7b4 = desc->m_unk0x6c + desc->m_unk0x6c + radius;
-	m_unk0x7a8 += desc->m_start;
-	m_unk0x7c4 = 0;
+	m_radius = desc->m_flareSize + desc->m_flareSize + radius;
+	m_center += desc->m_start;
+	m_verticesValid = 0;
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4fd400
 void cLightningThread::UpdateVertexBuffer()
 {
-	if (m_unk0x7c4 == 0) {
-		cVertexBuffer* vertices = m_unk0x7c8->m_pVertexBuffer;
-		m_unk0x790 *= m_desc->m_unk0x54;
-		m_unk0x79c *= m_desc->m_unk0x54;
+	if (m_verticesValid == 0) {
+		cVertexBuffer* vertices = m_mesh->m_pVertexBuffer;
+		m_side *= m_desc->m_unk0x54;
+		m_up *= m_desc->m_unk0x54;
 		if (vertices->Open(0, 0, 1, 0) == 1) {
 			char* out = vertices->GetVertexOffset(0) + vertices->GetVectorOffset();
 			int stride = vertices->GetVertexSize();
 			int n = m_desc->m_numPoints;
-			Vector* point = m_unk0x610;
+			Vector* point = m_points;
 			if (0 < n) {
 				do {
-					*(float*) out = point->m_x + m_unk0x790.m_x;
-					*(float*) (out + 4) = m_unk0x790.m_y + point->m_y;
-					*(float*) (out + 8) = point->m_z + m_unk0x790.m_z;
+					*(float*) out = point->m_x + m_side.m_x;
+					*(float*) (out + 4) = m_side.m_y + point->m_y;
+					*(float*) (out + 8) = point->m_z + m_side.m_z;
 					out += stride;
-					*(float*) out = point->m_x - m_unk0x790.m_x;
-					*(float*) (out + 4) = point->m_y - m_unk0x790.m_y;
-					*(float*) (out + 8) = point->m_z - m_unk0x790.m_z;
+					*(float*) out = point->m_x - m_side.m_x;
+					*(float*) (out + 4) = point->m_y - m_side.m_y;
+					*(float*) (out + 8) = point->m_z - m_side.m_z;
 					out += stride;
-					*(float*) out = point->m_x + m_unk0x79c.m_x;
-					*(float*) (out + 4) = m_unk0x79c.m_y + point->m_y;
-					*(float*) (out + 8) = point->m_z + m_unk0x79c.m_z;
+					*(float*) out = point->m_x + m_up.m_x;
+					*(float*) (out + 4) = m_up.m_y + point->m_y;
+					*(float*) (out + 8) = point->m_z + m_up.m_z;
 					out += stride;
-					*(float*) out = point->m_x - m_unk0x79c.m_x;
-					*(float*) (out + 4) = point->m_y - m_unk0x79c.m_y;
-					*(float*) (out + 8) = point->m_z - m_unk0x79c.m_z;
+					*(float*) out = point->m_x - m_up.m_x;
+					*(float*) (out + 4) = point->m_y - m_up.m_y;
+					*(float*) (out + 8) = point->m_z - m_up.m_z;
 					out += stride;
 					point++;
 					n--;
@@ -359,27 +354,27 @@ void cLightningThread::UpdateVertexBuffer()
 			vertices->Close(1);
 		}
 
-		m_unk0x7c4 = 1;
+		m_verticesValid = 1;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4fd580
 void cLightningThread::Render()
 {
-	if (gpCurrentCamera->m_transCullingPlanes.IsSphereInside(&m_unk0x7a8, m_unk0x7b4)) {
+	if (gpCurrentCamera->m_transCullingPlanes.IsSphereInside(&m_center, m_radius)) {
 		UpdateVertexBuffer();
 		cRenderer* renderer = gpRenderer;
-		renderer->ProcessAndRenderGeometry(*m_unk0x7c8);
+		renderer->ProcessAndRenderGeometry(*m_mesh);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4fd600
 void cLightningThread::Shutdown()
 {
-	cRenderGroup* mesh = m_unk0x7c8;
+	cRenderGroup* mesh = m_mesh;
 	if (mesh) {
 		delete mesh;
-		m_unk0x7c8 = 0;
+		m_mesh = 0;
 	}
 }
 
@@ -388,8 +383,6 @@ cLightning::cLightning(sInitLightning* p_desc) : cObject(tGeneral, p_desc, 0)
 {
 	m_desc = *p_desc;
 }
-
-// A colour value of the material description, built as a temporary and copied as one block.
 
 // FUNCTION: LEGORACERS2 0x4fd730
 void cLightning::InitialiseObject()
@@ -406,38 +399,38 @@ void cLightning::InitialiseObject()
 	material.m_power = 0.0f;
 	material.m_transparency = 0.0f;
 	material.m_transparencyType = tSaturativeColour;
-	m_unk0x20b4 = 1;
-	m_unk0x20a8 = gpRenderer->LoadMaterial(material, 0);
-	m_unk0x20ac = gpRenderer
+	m_visible = 1;
+	m_material = gpRenderer->LoadMaterial(material, 0);
+	m_boltTexture = gpRenderer
 					  ->LoadTexture("game data\\common\\textures\\lightning.tga", 0, -1, 1, 1);
-	m_unk0x20b0 = gpRenderer
+	m_flareTexture = gpRenderer
 					  ->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", 0, -1, 1, 1);
 
 	Vector delta = m_desc.m_end;
 	delta -= m_desc.m_start;
 	if (delta.GetLengthSquared() < 0.001f) {
 		m_desc.m_end = m_desc.m_start;
-		m_desc.m_end += Vector(1.0f, 0.0f, 0.0f); // y / z self-copies in the original (L3m)
+		m_desc.m_end += Vector(1.0f, 0.0f, 0.0f); // start and end coincide: give the bolt length 1
 	}
 
 	for (i = 0; i < 2; i++) {
-		m_unk0x20b8[i] = gParticleManager.GetParticle();
-		if (m_unk0x20b8[i]) {
+		m_flares[i] = gParticleManager.GetParticle();
+		if (m_flares[i]) {
 			if (i == 0) {
-				m_unk0x20b8[i]->GetPosition() = m_desc.m_start;
+				m_flares[i]->GetPosition() = m_desc.m_start;
 			}
 			else {
-				m_unk0x20b8[i]->GetPosition() = m_desc.m_end;
+				m_flares[i]->GetPosition() = m_desc.m_end;
 			}
-			m_unk0x20b8[i]->m_texture = cTextureRect(m_unk0x20b0, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-			m_unk0x20b8[i]->FUN_inline_SetSize(m_desc.m_unk0x6c, m_desc.m_unk0x6c);
-			m_unk0x20b8[i]->m_transparency = tSaturativeColour;
-			m_unk0x20b8[i]->m_zBias = -0.01f;
+			m_flares[i]->m_texture = cTextureRect(m_flareTexture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+			m_flares[i]->FUN_inline_SetSize(m_desc.m_flareSize, m_desc.m_flareSize);
+			m_flares[i]->m_transparency = tSaturativeColour;
+			m_flares[i]->m_zBias = -0.01f;
 		}
 	}
 
 	for (i = 0; i < m_desc.m_numBolts; i++) {
-		m_unk0x058[i].Initialise(m_desc, m_unk0x20a8, m_unk0x20ac);
+		m_threads[i].Initialise(m_desc, m_material, m_boltTexture);
 	}
 
 	UpdateObject(0.0f);
@@ -446,20 +439,20 @@ void cLightning::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4fda30
 int cLightning::UpdateObject(float p_time)
 {
-	float scale = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * m_desc.m_unk0x6c) + m_desc.m_unk0x6c;
+	float scale = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * m_desc.m_flareSize) + m_desc.m_flareSize;
 	int i;
 	for (i = 0; i < m_desc.m_numBolts; i++) {
-		m_unk0x058[i].Update();
+		m_threads[i].Update();
 	}
 
 	for (i = 0; i < 2; i++) {
-		if (m_unk0x20b8[i]) {
-			m_unk0x20b8[i]->FUN_inline_SetSize(scale, scale);
+		if (m_flares[i]) {
+			m_flares[i]->FUN_inline_SetSize(scale, scale);
 		}
 	}
 
 	if (m_desc.m_unk0x68 != 1.0f && cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() < m_desc.m_unk0x68) {
-		m_unk0x20b4 ^= 1;
+		m_visible ^= 1;
 	}
 
 	return 0;
@@ -468,28 +461,27 @@ int cLightning::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x4fdb20
 void cLightning::Render()
 {
-	if (m_unk0x20b4) {
-		if (m_unk0x20b8[0]) {
+	if (m_visible) {
+		if (m_flares[0]) {
 			cRenderer* renderer = gpRenderer;
 			int dist = gpRenderer->GetZOrder(&m_desc.m_start);
 			renderer = gpRenderer;
 			renderer->m_caches[0]->Add(tGenericObject, 0, this, dist);
 		}
 
-		// A second test of the same particle (not nested in the first): the start address is
-		// computed again for this call (nesting lets c2 keep it in a register across both).
-		if (m_unk0x20b8[0]) {
+		// A second, separate test of the same flare: keep it un-nested.
+		if (m_flares[0]) {
 			cRenderer* renderer = gpRenderer;
 			int dist = gpRenderer->GetZOrder(&m_desc.m_start);
 			renderer = gpRenderer;
-			renderer->m_caches[0]->Add(tParticle, 0, m_unk0x20b8[0], dist);
+			renderer->m_caches[0]->Add(tParticle, 0, m_flares[0], dist);
 		}
 
-		if (m_unk0x20b8[1]) {
+		if (m_flares[1]) {
 			cRenderer* renderer = gpRenderer;
 			int dist = gpRenderer->GetZOrder(&m_desc.m_end);
 			renderer = gpRenderer;
-			renderer->m_caches[0]->Add(tParticle, 0, m_unk0x20b8[1], dist);
+			renderer->m_caches[0]->Add(tParticle, 0, m_flares[1], dist);
 		}
 	}
 }
@@ -502,7 +494,7 @@ void cLightning::RenderDirectly(void* p_a)
 	int i = 0;
 	if (0 < m_desc.m_numBolts) {
 		do {
-			m_unk0x058[i].Render();
+			m_threads[i].Render();
 			i++;
 		} while (i < m_desc.m_numBolts);
 	}
@@ -512,23 +504,23 @@ void cLightning::RenderDirectly(void* p_a)
 void cLightning::ShutDownObject()
 {
 	for (int i = m_desc.m_numBolts - 1; i >= 0; i--) {
-		m_unk0x058[i].Shutdown();
+		m_threads[i].Shutdown();
 	}
 
-	if (m_unk0x20b8[1]) {
-		gParticleManager.FreeParticle(m_unk0x20b8[1]);
+	if (m_flares[1]) {
+		gParticleManager.FreeParticle(m_flares[1]);
 	}
 
-	if (m_unk0x20b8[0]) {
-		gParticleManager.FreeParticle(m_unk0x20b8[0]);
+	if (m_flares[0]) {
+		gParticleManager.FreeParticle(m_flares[0]);
 	}
 
 	cRenderer* renderer = gpRenderer;
-	renderer->UnloadTexture(m_unk0x20b0, 1);
+	renderer->UnloadTexture(m_flareTexture, 1);
 	renderer = gpRenderer;
-	renderer->UnloadTexture(m_unk0x20ac, 1);
+	renderer->UnloadTexture(m_boltTexture, 1);
 	renderer = gpRenderer;
-	renderer->UnloadMaterial(m_unk0x20a8);
+	renderer->UnloadMaterial(m_material);
 	cObject::ShutDownObject();
 }
 
