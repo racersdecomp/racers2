@@ -7,11 +7,12 @@
 #include "chardb.h"
 #include "terrain.h"
 #include "renderer.h"
+#include "tipbox.h"
 
 #include <stdio.h>
 #include <string.h>
 
-// UNIT-COUNT-PAD: 32 symbols; the file-context tie (G10) of LoadMenuBoxTextures 0x4360d0 (tools/header_pads.tsv).
+// UNIT-COUNT-PAD: 47 symbols; the file-context tie (G10) of LoadMenuBoxTextures 0x4360d0 (tools/header_pads.tsv).
 // op126 (header batch 12-15): with the PS2 dead declarations SetEditorSleepAll / ResetBuffer / CopyOverlay /
 // eGetSurfaceIndex (+6 here) the exact sizes are 25 and 31 (g10solve --system; full build 25 = 100.00, was 54).
 // son104 (PS2-DECL batch, 65 PS2 method declarations): exact sizes become 22 and 28 (full build 22 = 100.00 on the merged tree).
@@ -28,7 +29,8 @@
 // resolve-pads (g10solve --resolve-pads): was 27, exact D = 57,63
 // resolve-pads (g10solve --resolve-pads): was 20, exact D = 11,17
 // resolve-pads (g10solve --resolve-pads): was 31, exact D = 1,7
-extern int g_tempHudPad0, g_tempHudPad1, g_tempHudPad2, g_tempHudPad3, g_tempHudPad4, g_tempHudPad5, g_tempHudPad6, g_tempHudPad7, g_tempHudPad8, g_tempHudPad9, g_tempHudPad10, g_tempHudPad11, g_tempHudPad12, g_tempHudPad13, g_tempHudPad14, g_tempHudPad15, g_tempHudPad16, g_tempHudPad17, g_tempHudPad18, g_tempHudPad19, g_tempHudPad20, g_tempHudPad21, g_tempHudPad22, g_tempHudPad23, g_tempHudPad24, g_tempHudPad25, g_tempHudPad26, g_tempHudPad27, g_tempHudPad28, g_tempHudPad29, g_tempHudPad30, g_tempHudPad31;
+// resolve-pads (g10solve --resolve-pads): was 32, exact D = 15,21
+extern int g_tempHudPad0, g_tempHudPad1, g_tempHudPad2, g_tempHudPad3, g_tempHudPad4, g_tempHudPad5, g_tempHudPad6, g_tempHudPad7, g_tempHudPad8, g_tempHudPad9, g_tempHudPad10, g_tempHudPad11, g_tempHudPad12, g_tempHudPad13, g_tempHudPad14, g_tempHudPad15, g_tempHudPad16, g_tempHudPad17, g_tempHudPad18, g_tempHudPad19, g_tempHudPad20, g_tempHudPad21, g_tempHudPad22, g_tempHudPad23, g_tempHudPad24, g_tempHudPad25, g_tempHudPad26, g_tempHudPad27, g_tempHudPad28, g_tempHudPad29, g_tempHudPad30, g_tempHudPad31, g_tempHudPad32, g_tempHudPad33, g_tempHudPad34, g_tempHudPad35, g_tempHudPad36, g_tempHudPad37, g_tempHudPad38, g_tempHudPad39, g_tempHudPad40, g_tempHudPad41, g_tempHudPad42, g_tempHudPad43, g_tempHudPad44, g_tempHudPad45, g_tempHudPad46;
 
 // Unit 0x4341a0 - 0x4377b0. 0x4341a0/0x4341b0 is maths.h's initialiser pair (not annotated); the
 // thunks at 0x4341c0, 0x4341e0 and 0x434210 and the initialisers behind them build the globals
@@ -295,20 +297,20 @@ void cOverlayTextureManager::RemoveTextBoxTextures()
 	}
 }
 
-// The set of face groups used by a character set, one bit each.
+// The set of face groups used by a world's characters, one bit each.
 // FUNCTION: LEGORACERS2 0x434e70
-unsigned int cOverlayTextureManager::LoadPlayerFace(int p_set)
+unsigned int cOverlayTextureManager::LoadPlayerFace(int p_world)
 {
-	switch (p_set) {
-	case 0:
+	switch (p_world) {
+	case tWorldSandyBay:
 		return 0xfc;
-	case 1:
+	case tWorldArctic:
 		return 0x380;
-	case 2:
+	case tWorldDino:
 		return 0x1083;
-	case 3:
+	case tWorldMars:
 		return 0x1c00;
-	case 4:
+	case tWorldXalax:
 		return 0xa0a;
 	default:
 		return 0x90;
@@ -790,7 +792,7 @@ void cOverlayTextureManager::LoadMenuBoxTextures(int p_mode)
 		SetTextureUVs(186, u00, v20, u01, v21);
 		TextureInfo[187].m_page = tex;
 		SetTextureUVs(187, u20, v20, u21, v21);
-		if (p_mode == 1) {
+		if (p_mode == tMBMModeSecondaries) {
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Standard\\Menu Box Red.tga", 0, -1, 1, 1);
 			TextureInfo[188].m_page = tex;
 			SetTextureUVs(188, u00, v00, u01, v01);
@@ -893,7 +895,7 @@ void cOverlayTextureManager::LoadMenuBoxTextures(int p_mode)
 			GetWorldCharacterFaceMask(0xe8);
 			return;
 		}
-		if (p_mode == 2) {
+		if (p_mode == tMBMModeRace) {
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Top left.tga", 0, -1, 1, 1);
 			TextureInfo[197].m_page = tex;
 			GetWorldCharacterFaceMask(0xc5);
@@ -934,7 +936,7 @@ void cOverlayTextureManager::RemoveMenuBoxTextures(int p_mode)
 	}
 
 	m_flags &= 0xffffffdf;
-	if (p_mode == 1) {
+	if (p_mode == tMBMModeSecondaries) {
 			cRenderer::Instance()->UnloadTexture(TextureInfo[232].m_page, 1);
 			cRenderer::Instance()->UnloadTexture(TextureInfo[231].m_page, 1);
 			cRenderer::Instance()->UnloadTexture(TextureInfo[230].m_page, 1);
@@ -964,7 +966,7 @@ void cOverlayTextureManager::RemoveMenuBoxTextures(int p_mode)
 			cRenderer::Instance()->UnloadTexture(TextureInfo[206].m_page, 1);
 		cRenderer::Instance()->UnloadTexture(TextureInfo[188].m_page, 1);
 	}
-	else if (p_mode == 2) {
+	else if (p_mode == tMBMModeRace) {
 			cRenderer::Instance()->UnloadTexture(TextureInfo[205].m_page, 1);
 			cRenderer::Instance()->UnloadTexture(TextureInfo[204].m_page, 1);
 			cRenderer::Instance()->UnloadTexture(TextureInfo[203].m_page, 1);

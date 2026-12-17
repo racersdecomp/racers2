@@ -168,7 +168,7 @@ void cLegoMiniFig::InitialiseObject()
 
 	cObject::InitialiseObject();
 	cObjectControl& flags = GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
-	flags.SetAIData(6);
+	flags.SetAIData(tAIDataWalker);
 	m_unk0x94 = 0;
 	m_unk0x6c = 0;
 	m_unk0x64->InitialiseObject();
@@ -182,7 +182,7 @@ void cLegoMiniFig::InitialiseObject()
 	m_unk0x170 = 0;
 	ResetForcedTexture();
 	ResetForcedMaterial();
-	m_unk0x64->GetControl().SetAIData(6);
+	m_unk0x64->GetControl().SetAIData(tAIDataWalker);
 	m_unk0x64->m_unk0x39c = this;
 	m_unk0x64->SetPos(m_unk0xbc);
 	m_unk0x64->SetRot(m_unk0xc8);
