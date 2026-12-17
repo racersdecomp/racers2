@@ -1736,9 +1736,9 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	}
 
 	sInitLegoUniqueBlocks bricks(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)));
-	*(sFileName*) bricks.m_listName = UniqueBrickNamesFile;
-	*(sFileName*) bricks.m_genericList = *nameC;
-	*(sFileName*) bricks.m_worldList = *nameD;
+	AsFileName(bricks.m_listName) = UniqueBrickNamesFile;
+	AsFileName(bricks.m_genericList) = *nameC;
+	AsFileName(bricks.m_worldList) = *nameD;
 	bricks.m_cars = m_pCarCreationData;
 	bricks.m_numCars = 0x2e;
 	bricks.m_garageCars = list;

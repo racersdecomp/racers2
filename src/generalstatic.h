@@ -19,7 +19,7 @@ struct sInitGeneralStatic : public sInitCObject {
 	sInitGeneralStatic(const sInitCObject& p_head, const sPlacementDesc& p_placement, sFileName p_model)
 		: sInitCObject(p_head), m_placement(p_placement)
 	{
-		*(sFileName*) m_model = p_model;
+		AsFileName(m_model) = p_model;
 	}
 
 	sPlacementDesc m_placement; // 0x34

@@ -27,7 +27,9 @@ inline void operator delete(void*, void*) {}
 // mobile description plus the wheel's parameters from 0xf0. No PS2 DWARF layout; the head is the sInitGeneralMobile base
 // (sInitX pattern). op165: one type for wheel.h's sWheelDesc / sWheelParams and legocar.cpp's sInitWheel (head member).
 // The constructor / empty destructor are legocar.cpp's function-local static's (0x4409a0, atexit 0x442590).
-// SIZE 0x134
+// SIZE 0x138 (op166): car.cpp 0x4c7800 keeps a 0x138 temporary for it (frame 0x3f0), and legocar.cpp's static
+// (0x56e098, m_unk0x130 at 0x56e1c8) is followed by 4 unreferenced bytes before the next static (guard 0x56e1d0).
+// car.cpp's sCarWheelDesc (0x138, a head member + the same fields) was a twin.
 struct sInitWheel : public sInitGeneralMobile {
 	sInitWheel(const sInitGeneralMobile& p_head, const Vector& p_unk0xfc, const Vector& p_unk0x108) : sInitGeneralMobile(p_head)
 	{
@@ -58,6 +60,7 @@ struct sInitWheel : public sInitGeneralMobile {
 	float m_unk0x128;        // 0x128 -> 0x22c
 	float m_unk0x12c;        // 0x12c -> 0x230
 	unsigned int m_unk0x130; // 0x130 -> 0x238 wheel bit (0x10, 0x20, 0x40, 0x80)
+	int m_unk0x134;          // 0x134 not read or written on PC; it sizes the record 0x138 (see SIZE)
 };
 
 // cWheel::m_unk0x238 (sWheelParams::m_unk0x130): the bit a wheel sets in the car's m_unk0x1b4 while touching. UNSURE-NAME

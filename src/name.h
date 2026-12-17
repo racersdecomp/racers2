@@ -86,6 +86,15 @@ struct sFileName {
 	void MakeNamePermanent(); // PS2, unreferenced (no PC code) (hdr28)
 };
 
+// A file name kept in raw char[0x80] storage, read or assigned as an sFileName. Description records that are built
+// on the stack keep their names this way (sInitGeneralStatic::m_model, sInitLegoUniqueBlocks): the original runs no
+// sFileName constructor for them (0x404260 copies the model with rep movsd; sFileName() is out of line, 0x4a2360).
+// Measured PC form, recorded in research/pc_ps2_divergence.md (op166). UNSURE-NAME
+inline sFileName& AsFileName(char* p_storage)
+{
+	return *(sFileName*) p_storage;
+}
+
 // Pooled empty string literal (0x553888, defined in carbuilder.cpp). C linkage: the C vorbis
 // code (third_party/xiph time0.c) returns this same empty name.
 extern "C" char g_emptyName[];
