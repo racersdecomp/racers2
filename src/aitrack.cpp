@@ -620,8 +620,7 @@ cAIObject* cAISupervisor::GetAIObject(cGeneralMobile* p_car)
 	return result;
 }
 
-// X62: each difference is an in-place `-=` on a named copy read by the member LengthSqZyx(); that keeps the
-// original's store of the last piece (fst [e.z]) - a by-value Diff helper or a free LenSq forwards it away.
+// Each difference is an in-place `-=` on a named copy: that keeps the original's store of the last component.
 // FUNCTION: LEGORACERS2 0x4b6230
 void cAISupervisor::FindNextPoint(cAISection** p_section, int* p_quad, const Vector& p_pos, Vector& p_dir, int p_forward, int p_a6, cGeneralMobile* p_a7)
 {
@@ -676,7 +675,7 @@ void cAISupervisor::FindNextPoint(cAISection** p_section, int* p_quad, const Vec
 			t *= -1.0f;
 		}
 
-		// written out: x87 term order needs these operand orders (SUMWALK sweep, 4 exact forms)
+		// written out: the x87 term order depends on these operand orders
 		if (d.m_x * t.m_x + t.m_y * d.m_y + t.m_z * d.m_z < 0.0f) {
 			break;
 		}
@@ -861,7 +860,7 @@ void cAISupervisor::GetAverageCurve(cAISection** p_section, int* p_quad, const V
 {
 	cAISection* section = *p_section;
 	int quad = *p_quad;
-	Vector sum(0.0f, 0.0f, 0.0f); // PS2: zeroed, then += the first quad's direction
+	Vector sum(0.0f, 0.0f, 0.0f);
 	sum += section->m_quads[quad].m_dir;
 	for (int i = 4; i != 0; i--) {
 		if (p_forward != 0) {

@@ -12,19 +12,15 @@
 
 class cModel;
 
-// Unit 0x4b4ef0 - 0x4b7530: the AI track description and the kill volumes.
+// The AI track description and the kill volumes (unit 0x4b4ef0 - 0x4b7530).
 //
 // AI track: cAISupervisor (one per track, parent of the sections), cAISection (a stretch of track
 // with up to 8 predecessors / successors and 8 quads describing its centre line) and cAIQuad (a
-// debug quad, drawn as a textured model in development builds). Racing AI controllers (the
-// 0x453330 unit) find where they are on the track with the helper functions of cAISupervisor
-// (0x4b6230 - 0x4b6bc0), which take section pointers and quad indices by reference.
+// debug quad, drawn as a textured model in development builds). The AI drivers find where they are
+// on the track with the cAISupervisor search methods, which update a section / quad pair in place.
 //
 // Kill volumes: cKillSphere and cKillBox register with cKillSphereSupervisor (looked up by the name
 // "KillSphereSupervisor"); TestPosition asks whether a point is inside any of them.
-//
-// Class names are guesses taken from the factory names (cAISupervisor, cAISection, cAIQuad,
-// cKillSphere, cKillBox, cKillSphereSupervisor).
 
 class cAISupervisor;
 class cAISection;
@@ -35,8 +31,8 @@ class cKillBox;
 // Kill volumes
 // ---------------------------------------------------------------------------
 
-// Description of a cAISupervisor (the common head, then four counts).
-struct sInitAISupervisor : public sInitCObject { // UNSURE-NAME (op169: was sAISupervisorDesc with a copied head)
+// Description of a cAISupervisor (the common head, then four ints).
+struct sInitAISupervisor : public sInitCObject { // UNSURE-NAME
 	int m_unk0x34;         // 0x34
 	int m_unk0x38;         // 0x38
 	int m_unk0x3c;         // 0x3c
@@ -44,13 +40,13 @@ struct sInitAISupervisor : public sInitCObject { // UNSURE-NAME (op169: was sAIS
 };
 
 // Description of a cKillSphere (the common head, then the sphere at 0x34).
-struct sKillSphereDesc : public sInitCObject { // 0x00 head (flags, names) = PS2 sInitCObject
+struct sKillSphereDesc : public sInitCObject {
 	Vector m_pos;          // 0x34
 	float m_radius;       // 0x40
 };
 
 // Description of a cKillBox.
-struct sKillBoxDesc : public sInitCObject { // 0x00 head (flags, names) = PS2 sInitCObject
+struct sKillBoxDesc : public sInitCObject {
 	Vector m_pos;          // 0x34
 	Vector m_size;         // 0x40 full extents
 };
@@ -75,7 +71,7 @@ public:
 
 	void InitialiseObject();      // register with the supervisor
 	void ShutDownObject();      // unregister
-	int UpdateObject(float p_time); // VTable0x18: development builds: draw the sphere
+	int UpdateObject(float p_time); // development builds: draw the sphere
 
 	Vector m_pos;            // 0x58
 	float m_radius;         // 0x64
@@ -101,7 +97,7 @@ public:
 
 	void InitialiseObject();      // register with the supervisor, or build the corner mesh
 	void ShutDownObject();      // unregister / free the mesh
-	int UpdateObject(float p_time); // VTable0x18: development builds: draw the box
+	int UpdateObject(float p_time); // development builds: draw the box
 
 	int PointInBox(const Vector& p_pos); // 1 if the point is inside the box
 
@@ -192,7 +188,7 @@ struct sAIQuadRec {
 };
 
 // Description of a cAISection (common head, then these from 0x34).
-struct sInitAISection : public sInitCObject { // UNSURE-NAME (op169: was sAISectionDesc with a copied head)
+struct sInitAISection : public sInitCObject { // UNSURE-NAME
 	int m_index;          // 0x34 1-based index in the supervisor
 	int m_next[8];        // 0x38 successor section indices (0 = unused)
 	int m_prev[8];        // 0x58 predecessor section indices
@@ -203,7 +199,7 @@ struct sInitAISection : public sInitCObject { // UNSURE-NAME (op169: was sAISect
 };
 
 // Description of a cAIQuad.
-struct sInitAIQuad : public sInitCObject { // UNSURE-NAME (op169: was sAIQuadDesc with a copied head)
+struct sInitAIQuad : public sInitCObject { // UNSURE-NAME
 	Vector m_corners[4];   // 0x34
 	Vector m_unk0x64;      // 0x64
 	char m_unk0x70[0x96 - 0x70]; // 0x70
@@ -227,13 +223,13 @@ public:
 	int m_next[8];               // 0x60 successor indices (compact: unused entries are 0)
 	int m_prev[8];               // 0x80 predecessor indices
 	short m_shortcut;            // 0xa0 nonzero: branch taken only by agents that ask for it, else avoided. UNSURE-NAME
-	short m_unk0xa2;             // 0xa2
+	short m_unk0xa2;             // 0xa2 copied from the description, never read
 	float m_speedLimit;          // 0xa4 speed limit of the section (cCarAIObject). UNSURE-NAME
 	sAIQuadRec m_quads[8];       // 0xa8
 };
 
-// A cAIQuad corner: an Vector whose default constructor copies the default offset g_defaultPosition (globalvecs.cpp).
-// The original builds m_corners with the member-array construction loop BEFORE the vptr store.
+// A cAIQuad corner: a Vector whose default constructor copies g_defaultPosition. The type makes
+// m_corners be built by the member-array construction loop, before the vptr store.
 struct sAIQuadCorner : public Vector {
 	sAIQuadCorner() { *(Vector*) this = g_defaultPosition; }
 };
@@ -257,7 +253,7 @@ public:
 
 	cModel* m_model;          // 0x58
 	sAIQuadCorner m_corners[4]; // 0x5c each starts as g_defaultPosition (member-array construction loop)
-	Vector m_unk0x8c;          // 0x8c copied from the description at 0x64
+	Vector m_unk0x8c;          // 0x8c copied from the description at 0x64, never read
 	char m_unk0x98[0x28];     // 0x98 not used by this unit
 };
 
@@ -299,23 +295,19 @@ public:
 	// Nearest quad to p_pos over all sections (starts from the current pair).
 	void FindWhereIAm(cAISection** p_section, int* p_quad, const Vector& p_pos);
 	int IsPointInFront(cAISection* p_a, int p_quadA, cAISection* p_b, int p_quadB, int p_unused, int p_flag);
-	// Classify p_dir against the p_pos direction rotated 45 degrees either way about p_axis: a region
-	// number 0 - 4. The original is a thiscall that does not use `this` (it is stdcall-like: ret 0xc),
-	// so it is declared here although the supervisor is not involved.
-	// 0x4b73d0 is cAIController::FindQuadrant (aicontroller.h).
 	int RecurseIPIFForward(cAISection* p_from, cAISection* p_to, int p_depth); // steps forwards from p_from to p_to, 9 = not found
 	int RecurseIPIFBackward(cAISection* p_from, cAISection* p_to, int p_depth); // steps backwards
 
 	int m_count;                      // 0x58 number of sections
 	cAISection* m_sections[256];      // 0x5c
-	int m_unk0x45c;                   // 0x45c
-	int m_unk0x460;                   // 0x460
+	int m_unk0x45c;                   // 0x45c description 0x3c, never read
+	int m_unk0x460;                   // 0x460 description 0x38, never read
 	char m_unk0x464[0x400];           // 0x464
-	int m_unk0x864;                   // 0x864
+	int m_unk0x864;                   // 0x864 description 0x34, never read
 	float m_scratch[8];               // 0x868 AdvanceSection's per-neighbour scores
 	int m_agentCount;                 // 0x888
 	cAIObject* m_agents[32];           // 0x88c
-	void ResetObject(cGeneralMobile* p_object); // PS2, unreferenced (no PC code) (hdr28)
+	void ResetObject(cGeneralMobile* p_object); // PS2-DECL: no PC code
 };
 
 // VTABLE: LEGORACERS2 0x535e68
