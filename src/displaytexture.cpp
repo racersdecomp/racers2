@@ -61,19 +61,19 @@ D3DCUBEMAP_FACES g_unk0x54acdc[6] = {
 HRESULT g_createCubeTextureResult;
 
 // FUNCTION: LEGORACERS2 0x4d8800
-void cDisplay::FUN_004d8800(int p_value)
+void cDisplay::AddTextureFormat(int p_value)
 {
 	sTextureEntry* entry = &m_entries[m_numEntries];
 	if (m_numEntries < 0x40) {
-		entry->m_unk0x04 = 0;
-		entry->m_unk0x00 = p_value;
-		entry->m_sub.FUN_004ae660(p_value);
+		entry->m_compressed = 0;
+		entry->m_format = p_value;
+		entry->m_sub.SetFormat(p_value);
 		m_numEntries++;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4d8840
-int cDisplay::FUN_004d8840()
+int cDisplay::EnumTextureFormats()
 {
 	int formats[13] = {
 		D3DFMT_R8G8B8, D3DFMT_A8R8G8B8, D3DFMT_X8R8G8B8, D3DFMT_R5G6B5, D3DFMT_X1R5G5B5, D3DFMT_A1R5G5B5,
@@ -83,15 +83,15 @@ int cDisplay::FUN_004d8840()
 	for (int n = 13; n != 0; n--, format++) {
 		int type = *format;
 		if (m_d3d->CheckDeviceFormat(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, m_mode.Format, 0, D3DRTYPE_TEXTURE, (D3DFORMAT) type) == 0) {
-			FUN_004d8800(type);
+			AddTextureFormat(type);
 		}
 	}
 	for (int i = 0; i < 8; i++) {
-		int index = FUN_004da240(i, 1, 0);
+		int index = ChooseTextureFormat(i, 1, 0);
 		sTextureEntry* entry = &m_entries[index];
-		m_unk0x824[8 + i] = entry;
-		index = FUN_004da240(i, 0, entry->m_unk0x04);
-		m_unk0x824[i] = &m_entries[index];
+		m_textureFormats[8 + i] = entry;
+		index = ChooseTextureFormat(i, 0, entry->m_compressed);
+		m_textureFormats[i] = &m_entries[index];
 	}
 	return 1;
 }
@@ -108,7 +108,7 @@ inline short MipHeight(const cBitmap* p_image, short p_level)
 }
 
 // FUNCTION: LEGORACERS2 0x4d8950
-void cDisplay::FUN_004d8950(const cBitmap* p_src, cBitmap* p_dst)
+void cDisplay::ResizeBitmap(const cBitmap* p_src, cBitmap* p_dst)
 {
 	// Point-sampled resize of every mip level of p_src into p_dst (8 or 32 bits per pixel).
 	int levels;
@@ -164,7 +164,7 @@ void cDisplay::FUN_004d8950(const cBitmap* p_src, cBitmap* p_dst)
 }
 
 // FUNCTION: LEGORACERS2 0x4d8c90
-void cDisplay::FUN_004d8c90(int p_level, cBitmap* p_source, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect)
+void cDisplay::CopyMipToSurface(int p_level, cBitmap* p_source, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect)
 {
 	// Converts one mip level of a 32-bit (RGBA or BGRA byte order) or 8-bit palettised source
 	// image into the locked surface, in the 16- or 32-bit format described by p_entry.
@@ -469,7 +469,7 @@ void cDisplay::FUN_004d8c90(int p_level, cBitmap* p_source, sTextureEntry* p_ent
 }
 
 // FUNCTION: LEGORACERS2 0x4d9030
-int cDisplay::FUN_004d9030(unsigned int p_width, unsigned int p_height)
+int cDisplay::GetMipLevelCount(unsigned int p_width, unsigned int p_height)
 {
 	if (p_width < p_height) {
 		p_height = p_width;
@@ -482,7 +482,7 @@ int cDisplay::FUN_004d9030(unsigned int p_width, unsigned int p_height)
 }
 
 // FUNCTION: LEGORACERS2 0x4d9050
-int cDisplay::FUN_004d9050(cTexture* p_texture, int p_flag)
+int cDisplay::CreateSystemTexture(cTexture* p_texture, int p_flag)
 {
 	if (p_texture->m_d3d.m_cube == 1 || p_texture->m_d3d.m_bit2 == 1) {
 		p_flag = 0;
@@ -491,21 +491,21 @@ int cDisplay::FUN_004d9050(cTexture* p_texture, int p_flag)
 		p_texture->m_d3d.m_bit4 = 0;
 	}
 	else {
-		sTextureEntry* entry = m_unk0x824[p_texture->m_d3d.m_format];
+		sTextureEntry* entry = m_textureFormats[p_texture->m_d3d.m_format];
 		sTextureEntry* other;
 		if (p_flag == 1) {
-			other = m_unk0x824[8 + p_texture->m_d3d.m_format];
+			other = m_textureFormats[8 + p_texture->m_d3d.m_format];
 		}
 		else {
 			other = entry;
 		}
 		p_texture->m_d3d.m_bit4 = other != entry;
 		if (p_texture->m_d3d.m_cube == 1) {
-			g_createCubeTextureResult = m_device->CreateCubeTexture(p_texture->m_width, p_texture->m_shared >> 9, 0, (D3DFORMAT) entry->m_unk0x00, D3DPOOL_SYSTEMMEM,
+			g_createCubeTextureResult = m_device->CreateCubeTexture(p_texture->m_width, p_texture->m_shared >> 9, 0, (D3DFORMAT) entry->m_format, D3DPOOL_SYSTEMMEM,
 													  (IDirect3DCubeTexture8**) &p_texture->m_d3dTextures[0]);
 		}
 		else {
-			g_createCubeTextureResult = m_device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_shared >> 9, 0, (D3DFORMAT) entry->m_unk0x00,
+			g_createCubeTextureResult = m_device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_shared >> 9, 0, (D3DFORMAT) entry->m_format,
 												  D3DPOOL_SYSTEMMEM, (IDirect3DTexture8**) &p_texture->m_d3dTextures[0]);
 		}
 		if (g_createCubeTextureResult != 0) {
@@ -516,7 +516,7 @@ int cDisplay::FUN_004d9050(cTexture* p_texture, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4d9160
-int cDisplay::FUN_004d9160(cTexture* p_texture)
+int cDisplay::CreateVideoTexture(cTexture* p_texture)
 {
 	if (p_texture->m_d3dTextures[0] && !p_texture->m_d3dTextures[1]) {
 		if (p_texture->m_d3d.m_bit2 == 1) {
@@ -536,18 +536,18 @@ int cDisplay::FUN_004d9160(cTexture* p_texture)
 		else {
 			sTextureEntry* entry;
 			if (p_texture->m_d3d.m_bit4 == 1) {
-				entry = m_unk0x824[8 + p_texture->m_d3d.m_format];
+				entry = m_textureFormats[8 + p_texture->m_d3d.m_format];
 			}
 			else {
-				entry = m_unk0x824[p_texture->m_d3d.m_format];
+				entry = m_textureFormats[p_texture->m_d3d.m_format];
 			}
 			int result;
 			if (p_texture->m_d3d.m_cube == 1) {
-				result = m_device->CreateCubeTexture(p_texture->m_width, p_texture->m_shared >> 9, 0, (D3DFORMAT) entry->m_unk0x00, D3DPOOL_DEFAULT,
+				result = m_device->CreateCubeTexture(p_texture->m_width, p_texture->m_shared >> 9, 0, (D3DFORMAT) entry->m_format, D3DPOOL_DEFAULT,
 												   (IDirect3DCubeTexture8**) &p_texture->m_d3dTextures[1]);
 			}
 			else {
-				result = m_device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_shared >> 9, 0, (D3DFORMAT) entry->m_unk0x00,
+				result = m_device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_shared >> 9, 0, (D3DFORMAT) entry->m_format,
 											   D3DPOOL_DEFAULT, (IDirect3DTexture8**) &p_texture->m_d3dTextures[1]);
 			}
 			if (result != 0) {
@@ -559,7 +559,7 @@ int cDisplay::FUN_004d9160(cTexture* p_texture)
 }
 
 // FUNCTION: LEGORACERS2 0x4d92a0
-int cDisplay::FUN_004d92a0(cTexture* p_texture, cBitmap* p_source, int p_mode)
+int cDisplay::CopyBitmapToTexture(cTexture* p_texture, cBitmap* p_source, int p_mode)
 {
 	// Uploads the image into every mip level of the texture (or of cube face p_mode). When no
 	// source mip level has the texture's size, the image is first rescaled into a temporary copy.
@@ -586,8 +586,7 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, cBitmap* p_source, int p_mode)
 			image.m_width = width << start;
 			image.m_height = p_texture->m_height << start;
 			int n = 0;
-			// The copy's just-written short fields, read directly (acs2: int GetWidth()/GetHeight() here 74.5 -> 37.4,
-			// short locals 36.5; the original compares the two stored shorts).
+			// Reads the copy's stored short fields directly, not through GetWidth() / GetHeight().
 			for (int s = image.m_width < image.m_height ? image.m_width : image.m_height; s > 0; s >>= 1) {
 				n++;
 			}
@@ -599,7 +598,7 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, cBitmap* p_source, int p_mode)
 
 			image.m_levels = levels;
 			image.m_data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(image.GetRequiredMemory(0), "Temporary scaled bitmap");
-			FUN_004d8950(p_source, &image);
+			ResizeBitmap(p_source, &image);
 		}
 	}
 
@@ -633,9 +632,9 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, cBitmap* p_source, int p_mode)
 		}
 		for (level = 0; level < (p_texture->m_shared >> 9); level++) {
 			((IDirect3DCubeTexture8*) p_texture->m_d3dTextures[0])->GetCubeMapSurface(face, level, &surface);
-			if (FUN_004aeac0(0, surface, &rect) == 1) {
-				FUN_004d8c90(level + start, &image, m_unk0x824[p_texture->m_d3d.m_format], &rect);
-				FUN_004aeaf0(surface);
+			if (LockSurface(0, surface, &rect) == 1) {
+				CopyMipToSurface(level + start, &image, m_textureFormats[p_texture->m_d3d.m_format], &rect);
+				UnlockSurface(surface);
 			}
 			surface->Release();
 		}
@@ -643,9 +642,9 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, cBitmap* p_source, int p_mode)
 	else {
 		for (level = 0; level < (p_texture->m_shared >> 9); level++) {
 			((IDirect3DTexture8*) p_texture->m_d3dTextures[0])->GetSurfaceLevel(level, &surface);
-			if (FUN_004aeac0(0, surface, &rect) == 1) {
-				FUN_004d8c90(level + start, &image, m_unk0x824[p_texture->m_d3d.m_format], &rect);
-				FUN_004aeaf0(surface);
+			if (LockSurface(0, surface, &rect) == 1) {
+				CopyMipToSurface(level + start, &image, m_textureFormats[p_texture->m_d3d.m_format], &rect);
+				UnlockSurface(surface);
 			}
 			surface->Release();
 		}
@@ -657,7 +656,7 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, cBitmap* p_source, int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x4d9610
-void cTexture::FUN_004d9610()
+void cTexture::DropTopMipLevel()
 {
 	// Drops the largest mip level: recreates the Direct3D texture at half size and copies mip
 	// levels 1.. of the old texture into levels 0.. of the new one.
@@ -679,7 +678,7 @@ void cTexture::FUN_004d9610()
 	int y;
 	if (m_d3d.m_cube == 1) {
 		IDirect3DCubeTexture8* oldCube = (IDirect3DCubeTexture8*) m_d3dTextures[0];
-		GetDisplay()->FUN_004d9050(this, m_d3d.m_bit4);
+		GetDisplay()->CreateSystemTexture(this, m_d3d.m_bit4);
 		if (oldCube == 0) {
 			return;
 		}
@@ -715,16 +714,16 @@ void cTexture::FUN_004d9610()
 				D3DLOCKED_RECT rect[2];
 				oldCube->GetCubeMapSurface(d3dFace, j + 1, &surface[0]);
 				((IDirect3DCubeTexture8*) m_d3dTextures[0])->GetCubeMapSurface(d3dFace, j, &surface[1]);
-				if (GetDisplay()->FUN_004aeac0(0, surface[0], &rect[0]) == 1) {
-					if (GetDisplay()->FUN_004aeac0(0, surface[1], &rect[1]) == 1) {
+				if (GetDisplay()->LockSurface(0, surface[0], &rect[0]) == 1) {
+					if (GetDisplay()->LockSurface(0, surface[1], &rect[1]) == 1) {
 						for (y = (m_height >> j) - 1; y >= 0; y--) {
 							cubeSrc = (char*) rect[0].pBits + rect[0].Pitch * y;
 							cubeDst = (char*) rect[1].pBits + rect[1].Pitch * y;
 							COPY_VARS(cubeDst, cubeSrc, rect[0].Pitch, cubeCopy);
 						}
-						GetDisplay()->FUN_004aeaf0(surface[1]);
+						GetDisplay()->UnlockSurface(surface[1]);
 					}
-					GetDisplay()->FUN_004aeaf0(surface[0]);
+					GetDisplay()->UnlockSurface(surface[0]);
 				}
 				surface[1]->Release();
 				surface[0]->Release();
@@ -736,7 +735,7 @@ void cTexture::FUN_004d9610()
 		IDirect3DTexture8* oldTexture = (IDirect3DTexture8*) m_d3dTextures[0];
 		char* texDst;
 		char* texSrc;
-		GetDisplay()->FUN_004d9050(this, m_d3d.m_bit4);
+		GetDisplay()->CreateSystemTexture(this, m_d3d.m_bit4);
 		if (oldTexture == 0) {
 			return;
 		}
@@ -745,16 +744,16 @@ void cTexture::FUN_004d9610()
 			D3DLOCKED_RECT rect[2];
 			oldTexture->GetSurfaceLevel(i + 1, &surface[0]);
 			((IDirect3DTexture8*) m_d3dTextures[0])->GetSurfaceLevel(i, &surface[1]);
-			if (GetDisplay()->FUN_004aeac0(0, surface[0], &rect[0]) == 1) {
-				if (GetDisplay()->FUN_004aeac0(0, surface[1], &rect[1]) == 1) {
+			if (GetDisplay()->LockSurface(0, surface[0], &rect[0]) == 1) {
+				if (GetDisplay()->LockSurface(0, surface[1], &rect[1]) == 1) {
 					for (y = (m_height >> i) - 1; y >= 0; y--) {
 						texSrc = (char*) rect[0].pBits + rect[0].Pitch * y;
 						texDst = (char*) rect[1].pBits + rect[1].Pitch * y;
 						COPY_VARS(texDst, texSrc, rect[0].Pitch, texCopy);
 					}
-					GetDisplay()->FUN_004aeaf0(surface[1]);
+					GetDisplay()->UnlockSurface(surface[1]);
 				}
-				GetDisplay()->FUN_004aeaf0(surface[0]);
+				GetDisplay()->UnlockSurface(surface[0]);
 			}
 			surface[1]->Release();
 			surface[0]->Release();
@@ -764,7 +763,7 @@ void cTexture::FUN_004d9610()
 }
 
 // FUNCTION: LEGORACERS2 0x4d9970
-int cDisplay::FUN_004d9970(cTexture* p_texture, unsigned int p_width, unsigned int p_height, unsigned int p_levels, unsigned int p_flag1,
+int cDisplay::SetupTexture(cTexture* p_texture, unsigned int p_width, unsigned int p_height, unsigned int p_levels, unsigned int p_flag1,
 						   unsigned int p_byte, unsigned int p_flag2)
 {
 	int halved = 0;
@@ -788,12 +787,12 @@ int cDisplay::FUN_004d9970(cTexture* p_texture, unsigned int p_width, unsigned i
 chosen:
 	int width = p_width;
 	int height = p_height;
-	FUN_004d9ae0(&width, &height, p_flag2);
+	ClampTextureSize(&width, &height, p_flag2);
 	if (levels == 0) {
 		levels = 100;
 	}
-	if (levels >= (unsigned int) FUN_004d9030(width, height)) {
-		levels = FUN_004d9030(width, height);
+	if (levels >= (unsigned int) GetMipLevelCount(width, height)) {
+		levels = GetMipLevelCount(width, height);
 	}
 	if ((GetVideoRAMScheme() >= tVRAMLowerMIPLevel || m_compressionLevel >= 8) && levels > 4) {
 		width >>= 1;
@@ -815,7 +814,7 @@ chosen:
 }
 
 // FUNCTION: LEGORACERS2 0x4d9ae0
-void cDisplay::FUN_004d9ae0(int* p_width, int* p_height, int p_unused)
+void cDisplay::ClampTextureSize(int* p_width, int* p_height, int p_unused)
 {
 	unsigned int limit = m_curAdapter->m_caps.MaxTextureHeight;
 	if (limit >= 0x400) {
@@ -854,7 +853,7 @@ void cDisplay::FUN_004d9ae0(int* p_width, int* p_height, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x4d9b70
-void cDisplay::FUN_004d9b70(cBitmap* p_source)
+void cDisplay::ExpandBitmapTo32Bit(cBitmap* p_source)
 {
 	// Expands 16-bit (X1R5G5B5, bit 15 set = transparent) or 24-bit pixels to 32 bits in place,
 	// all mip levels, working backwards from the end of the buffer. The two pixel loops are
@@ -945,10 +944,10 @@ int cDisplay::UploadTexture(int p_id, cTGABitmap& p_source, int p_type, char* p_
 {
 	SetupTextureRedirection(p_id, p_id);
 	cTexture* texture = &m_textures[p_id];
-	if (!FUN_004d9970(texture, p_source.GetWidth(), p_source.GetHeight(), p_source.GetLevels(), 0, p_source.GetBitsPerPixel(), 0)) {
+	if (!SetupTexture(texture, p_source.GetWidth(), p_source.GetHeight(), p_source.GetLevels(), 0, p_source.GetBitsPerPixel(), 0)) {
 		return 0;
 	}
-	texture->FUN_004db920(&p_source, m_totalPhys);
+	texture->SetFormatIndex(&p_source, m_totalPhys);
 	unsigned int bits;
 	if (GetVideoRAMScheme() < tVRAMCompressAll && m_compressionLevel < 6) {
 		bits = (p_source.m_flagBits >> 9) & 1;
@@ -961,19 +960,19 @@ int cDisplay::UploadTexture(int p_id, cTGABitmap& p_source, int p_type, char* p_
 			bits = 0;
 		}
 	}
-	if (!FUN_004d9050(texture, bits)) {
+	if (!CreateSystemTexture(texture, bits)) {
 		texture->Remove();
 		texture->m_unk0x06 &= 0xfffe;
 		return 0;
 	}
-	if (m_unk0xc7ed4 == 1) {
-		FUN_004d9160(texture);
+	if (m_createImmediately == 1) {
+		CreateVideoTexture(texture);
 	}
-	FUN_004d9b70(&p_source);
-	if (!FUN_004d92a0(texture, &p_source, 0)) {
+	ExpandBitmapTo32Bit(&p_source);
+	if (!CopyBitmapToTexture(texture, &p_source, 0)) {
 		return 0;
 	}
-	texture->FUN_004da020();
+	texture->UpdateVideoTexture();
 	return 1;
 }
 
@@ -984,7 +983,7 @@ int cDisplay::UploadCubeTexture(int p_id, cTGABitmap& p_source, char* p_name, in
 	cTexture* texture;
 	if (p_mode == 0) {
 		texture = &m_textures[p_id];
-		if (!FUN_004d9970(texture, p_source.GetWidth(), p_source.GetHeight(), p_source.GetLevels(), 0, p_source.GetBitsPerPixel(), 1)) {
+		if (!SetupTexture(texture, p_source.GetWidth(), p_source.GetHeight(), p_source.GetLevels(), 0, p_source.GetBitsPerPixel(), 1)) {
 			return 0;
 		}
 		short width = texture->m_width;
@@ -994,7 +993,7 @@ int cDisplay::UploadCubeTexture(int p_id, cTGABitmap& p_source, char* p_name, in
 		if (width < texture->m_height) {
 			texture->m_width = texture->m_height;
 		}
-		texture->FUN_004db920(&p_source, m_totalPhys);
+		texture->SetFormatIndex(&p_source, m_totalPhys);
 		unsigned int bits;
 		if (GetVideoRAMScheme() < tVRAMCompressAll && m_compressionLevel < 6) {
 			bits = (p_source.m_flagBits >> 9) & 1;
@@ -1007,23 +1006,23 @@ int cDisplay::UploadCubeTexture(int p_id, cTGABitmap& p_source, char* p_name, in
 				bits = 0;
 			}
 		}
-		if (!FUN_004d9050(texture, bits)) {
+		if (!CreateSystemTexture(texture, bits)) {
 			texture->Remove();
 			texture->m_unk0x06 &= 0xfffe;
 			return 0;
 		}
-		if (m_unk0xc7ed4 == 1) {
-			FUN_004d9160(texture);
+		if (m_createImmediately == 1) {
+			CreateVideoTexture(texture);
 		}
 	}
 	else {
 		texture = &m_textures[p_id];
 	}
-	FUN_004d9b70(&p_source);
-	if (!FUN_004d92a0(texture, &p_source, p_mode)) {
+	ExpandBitmapTo32Bit(&p_source);
+	if (!CopyBitmapToTexture(texture, &p_source, p_mode)) {
 		return 0;
 	}
-	texture->FUN_004da020();
+	texture->UpdateVideoTexture();
 	return 1;
 }
 
@@ -1032,7 +1031,7 @@ int cDisplay::CreateTexture(int p_mode, int p_id, unsigned int p_width, unsigned
 {
 	SetupTextureRedirection(p_id, p_id);
 	cTexture* texture = &m_textures[p_id];
-	if (!FUN_004d9970(texture, p_width, p_height, p_levels, p_flag, 0, 0)) {
+	if (!SetupTexture(texture, p_width, p_height, p_levels, p_flag, 0, 0)) {
 		return 0;
 	}
 	*p_out = 0;
@@ -1042,7 +1041,7 @@ int cDisplay::CreateTexture(int p_mode, int p_id, unsigned int p_width, unsigned
 		break;
 	case 1:
 		texture->m_d3d.m_format = 7;
-		if (m_unk0x824[texture->m_d3d.m_format]->m_unk0x00 == 0x15) {
+		if (m_textureFormats[texture->m_d3d.m_format]->m_format == 0x15) {
 			*p_out = 1;
 		}
 		break;
@@ -1050,19 +1049,19 @@ int cDisplay::CreateTexture(int p_mode, int p_id, unsigned int p_width, unsigned
 		texture->m_d3d.m_format = 3;
 		break;
 	}
-	if (!FUN_004d9050(texture, 0)) {
+	if (!CreateSystemTexture(texture, 0)) {
 		texture->Remove();
 		texture->m_unk0x06 &= 0xfffe;
 		return 0;
 	}
-	if (m_unk0xc7ed4 == 1) {
-		FUN_004d9160(texture);
+	if (m_createImmediately == 1) {
+		CreateVideoTexture(texture);
 	}
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4da020
-void cTexture::FUN_004da020()
+void cTexture::UpdateVideoTexture()
 {
 	// Pushes the system-memory copy (m_d3dTextures[0]) to the video-memory texture
 	// (m_d3dTextures[1]). With flag 0x10 the levels go through a temporary system texture in the
@@ -1136,7 +1135,7 @@ void cDisplay::RemoveTexture(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4da240
-int cDisplay::FUN_004da240(int p_flags, int p_compressed, int p_exact)
+int cDisplay::ChooseTextureFormat(int p_flags, int p_compressed, int p_exact)
 {
 	// Chooses the texture format (index into m_entries). p_flags bits 0-1: wanted depth (16, 16,
 	// 24, 32), bit 2: needs alpha. p_compressed 1: prefer a DXTn format the device offers.
@@ -1181,8 +1180,8 @@ int cDisplay::FUN_004da240(int p_flags, int p_compressed, int p_exact)
 		for (int f = 0; f < 5; f++, formats++) {
 			sTextureEntry* entry = m_entries;
 			for (i = 0; i < m_numEntries; i++, entry++) {
-				if (entry->m_unk0x00 == *formats) {
-					entry->m_unk0x04 = 1;
+				if (entry->m_format == *formats) {
+					entry->m_compressed = 1;
 					return i;
 				}
 			}
@@ -1228,7 +1227,7 @@ int cTexture::Lock(void** p_bits, int p_unused, int* p_pitch)
 	D3DLOCKED_RECT rect;
 
 	((IDirect3DTexture8*) m_d3dTextures[0])->GetSurfaceLevel(0, &surface);
-	if (!GetDisplay()->FUN_004aeac0(0, surface, &rect)) {
+	if (!GetDisplay()->LockSurface(0, surface, &rect)) {
 		surface->Release();
 		return 0;
 	}
@@ -1244,9 +1243,9 @@ void cTexture::Unlock(int p_unused)
 	IDirect3DSurface8* surface;
 
 	((IDirect3DTexture8*) m_d3dTextures[0])->GetSurfaceLevel(0, &surface);
-	GetDisplay()->FUN_004aeaf0(surface);
+	GetDisplay()->UnlockSurface(surface);
 	surface->Release();
-	FUN_004da020();
+	UpdateVideoTexture();
 }
 
 // FUNCTION: LEGORACERS2 0x4da540
@@ -1255,18 +1254,18 @@ void cTexture::UploadBitmap(cBitmap& p_bitmap)
 	IDirect3DSurface8* surface;
 	D3DLOCKED_RECT rect;
 	int flag = 0;
-	sTextureEntry* table = GetDisplay()->m_unk0x824[m_d3d.m_format];
+	sTextureEntry* table = GetDisplay()->m_textureFormats[m_d3d.m_format];
 
 	((IDirect3DTexture8*) m_d3dTextures[0])->GetSurfaceLevel(0, &surface);
 	if (m_d3d.m_bit5 == 1) {
 		flag = 1;
 	}
-	if (GetDisplay()->FUN_004aeac0(0, surface, &rect) == 1) {
-		GetDisplay()->FUN_004d8c90(flag, &p_bitmap, table, &rect);
-		GetDisplay()->FUN_004aeaf0(surface);
+	if (GetDisplay()->LockSurface(0, surface, &rect) == 1) {
+		GetDisplay()->CopyMipToSurface(flag, &p_bitmap, table, &rect);
+		GetDisplay()->UnlockSurface(surface);
 	}
 	surface->Release();
-	FUN_004da020();
+	UpdateVideoTexture();
 }
 
 // FUNCTION: LEGORACERS2 0x4da5e0
@@ -1369,7 +1368,7 @@ flags:
 		}
 	}
 	for (i = 1; i < image.GetLevels(); i++) {
-		FUN_004dac90(i, &image);
+		BuildMipLevel(i, &image);
 	}
 	image.LoadHeader(path);
 	for (i = strlen(path); i > 0; i--) {
@@ -1471,7 +1470,7 @@ int FUN_004dabe0(const char* p_haystack, const char* p_needle, int* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4dac90
-int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
+int cDisplay::BuildMipLevel(int p_level, cTGABitmap* p_image)
 {
 	// Builds mip level p_level of the image from level p_level - 1 with a 2x2 box filter
 	// (8-bit images: average of the palette colours, mapped back to the nearest palette entry).
@@ -1499,7 +1498,7 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 				colour.m_green = (unsigned int) (c0.m_green + c1.m_green + c2.m_green + c3.m_green) >> 2;
 				colour.m_blue = (unsigned int) (c0.m_blue + c1.m_blue + c2.m_blue + c3.m_blue) >> 2;
 				colour.m_alpha = (unsigned int) (c0.m_alpha + c1.m_alpha + c2.m_alpha + c3.m_alpha) >> 2;
-				*dst++ = FUN_004db5c0((const unsigned char*) palette, colour);
+				*dst++ = FindNearestPaletteEntry((const unsigned char*) palette, colour);
 				src += 2;
 			}
 		}
@@ -1563,7 +1562,7 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 // has 256 four-byte entries. The alpha byte of the colour and the best index are kept in the
 // parameter slots (best lands in the dead p_palette home slot).
 // FUNCTION: LEGORACERS2 0x4db5c0
-unsigned char cDisplay::FUN_004db5c0(const unsigned char* p_palette, cBGRA p_colour)
+unsigned char cDisplay::FindNearestPaletteEntry(const unsigned char* p_palette, cBGRA p_colour)
 {
 	unsigned int bestDistance = 0xffffffff;
 	int best;
@@ -1662,7 +1661,7 @@ void cDisplay::SetupTextureRedirection(int p_index, int p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4db920
-void cTexture::FUN_004db920(const cBitmap* p_source, int p_totalPhys)
+void cTexture::SetFormatIndex(const cBitmap* p_source, int p_totalPhys)
 {
 	int bpp = p_source->GetBitsPerPixel();
 	switch (bpp) {
@@ -1690,7 +1689,7 @@ void cTexture::FUN_004db920(const cBitmap* p_source, int p_totalPhys)
 }
 
 // FUNCTION: LEGORACERS2 0x4db9c0
-void cDisplay::FUN_004db9c0()
+void cDisplay::ReleaseDeviceResources()
 {
 	int i;
 	for (i = 0; i < 800; i++) {
@@ -1712,23 +1711,23 @@ void cDisplay::FUN_004db9c0()
 	for (i = 0; i < 5000; i++) {
 		m_vertexBufferObjects[i].m_flagsRaw &= 0xfffffffd;
 	}
-	if (m_unk0xc7ee0) {
-		m_unk0xc7ee0->Release();
-		m_unk0xc7ee0 = 0;
+	if (m_terrainVertexBuffer) {
+		m_terrainVertexBuffer->Release();
+		m_terrainVertexBuffer = 0;
 	}
-	if (m_unk0xc7ee4) {
-		m_unk0xc7ee4->Release();
-		m_unk0xc7ee4 = 0;
+	if (m_terrainProcessedBuffer) {
+		m_terrainProcessedBuffer->Release();
+		m_terrainProcessedBuffer = 0;
 	}
-	if (m_unk0xc7ef8) {
-		m_unk0xc7ef8->Release();
-		m_unk0xc7ef8 = 0;
+	if (m_particleVertexBuffer) {
+		m_particleVertexBuffer->Release();
+		m_particleVertexBuffer = 0;
 	}
 }
 
 // SetLoadingState modes, named from what each does (callers: gameflow.cpp / gamemgr.cpp). UNSURE-NAME
 enum eLoadingMode {
-	eLoadingRelease = 0, // frees the loading-time resources (FUN_004db9c0), marks them unloaded
+	eLoadingRelease = 0, // frees the loading-time resources (ReleaseDeviceResources), marks them unloaded
 	eLoadingEnd = 1,     // marks the resources loaded again
 	eLoadingRebuild = 2  // recreates resources and vertex buffers, degrading the VRAM scheme until it fits
 };
@@ -1737,32 +1736,32 @@ enum eLoadingMode {
 int cDisplay::SetLoadingState(int p_mode)
 {
 	int result = 1;
-	if (m_unk0xc7ed4 == 0) {
+	if (m_createImmediately == 0) {
 		switch (p_mode) {
 		case eLoadingRelease:
-			FUN_004db9c0();
+			ReleaseDeviceResources();
 			m_unk0xc7ecc = 1;
-			m_unk0xc7ed0 = 0;
+			m_resourcesLoaded = 0;
 			break;
 		case eLoadingEnd:
 			m_unk0xc7ecc = 1;
-			m_unk0xc7ed0 = 1;
+			m_resourcesLoaded = 1;
 			break;
 		case eLoadingRebuild:
-			if (m_unk0xc7ed0 == 1) {
-				FUN_004db9c0();
+			if (m_resourcesLoaded == 1) {
+				ReleaseDeviceResources();
 			}
-			FUN_004dbbe0();
+			RefreshSkyBoxTextures();
 			CreateVertexBuffers();
-			while (!FUN_004dc000()) {
-				FUN_004db9c0();
+			while (!RestoreDeviceResources()) {
+				ReleaseDeviceResources();
 				if (DegradeVideoRAMScheme() == 1) {
 					if (m_device->TestCooperativeLevel() == D3DERR_DEVICELOST) {
 						return result;
 					}
 					m_device->Reset(&m_presentParams);
 					m_device->TestCooperativeLevel();
-					FUN_004bf6e0();
+					UploadLights();
 					ResetStates();
 				}
 				if (GetVideoRAMScheme() == 8) {
@@ -1770,7 +1769,7 @@ int cDisplay::SetLoadingState(int p_mode)
 				}
 				CreateVertexBuffers();
 			}
-			m_unk0xc7ed0 = 1;
+			m_resourcesLoaded = 1;
 			m_unk0xc7ecc = 0;
 			break;
 		}
@@ -1799,7 +1798,7 @@ inline D3DCUBEMAP_FACES GetCubeFace(int p_face)
 }
 
 // FUNCTION: LEGORACERS2 0x4dbbe0
-void cDisplay::FUN_004dbbe0()
+void cDisplay::RefreshSkyBoxTextures()
 {
 	// With a sky box: refreshes every texture whose VTable0x18 says it mirrors the sky (cube
 	// textures from the six face textures m_unk0x4e0, others from m_defaultEnvironmentMap): same format as the
@@ -1831,13 +1830,13 @@ void cDisplay::FUN_004dbbe0()
 		if (((sflags ^ tflags) & 0x3fffc0) != 0) {
 			int hadVideo = texture->m_d3dTextures[1] != 0;
 			for (int i = 0; i < 2; i++) {
-				texture->FUN_004dbfb0(i);
+				texture->ReleaseD3DTexture(i);
 			}
 			unsigned short format = (unsigned short) (source->m_d3dFlags >> 6);
 			texture->m_d3dFlags = (texture->m_d3dFlags & 0xffc0003f) | (format << 6);
-			FUN_004d9050(texture, 1);
+			CreateSystemTexture(texture, 1);
 			if (hadVideo) {
-				FUN_004d9160(texture);
+				CreateVideoTexture(texture);
 			}
 		}
 		int start = 0;
@@ -1860,15 +1859,15 @@ void cDisplay::FUN_004dbbe0()
 				for (level = 0; level < (texture->m_shared >> 9); level++) {
 					((IDirect3DTexture8*) source->m_d3dTextures[0])->GetSurfaceLevel(start + level, &src);
 					((IDirect3DCubeTexture8*) texture->m_d3dTextures[0])->GetCubeMapSurface(GetCubeFace(face), level, &dst);
-					FUN_004aeac0(0, src, &srcLocked);
-					FUN_004aeac0(0, dst, &dstLocked);
-					FUN_004aeb10(&srcDesc, src);
-					FUN_004aeb10(&dstDesc, dst);
+					LockSurface(0, src, &srcLocked);
+					LockSurface(0, dst, &dstLocked);
+					GetSurfaceDesc(&srcDesc, src);
+					GetSurfaceDesc(&dstDesc, dst);
 					if (srcDesc.Size == dstDesc.Size) {
 						COPY_VARS(dstLocked.pBits, srcLocked.pBits, srcDesc.Size, cubeCopy);
 					}
-					FUN_004aeaf0(dst);
-					FUN_004aeaf0(src);
+					UnlockSurface(dst);
+					UnlockSurface(src);
 					dst->Release();
 					src->Release();
 				}
@@ -1879,27 +1878,27 @@ void cDisplay::FUN_004dbbe0()
 			for (level = 0; level < (texture->m_shared >> 9); level++) {
 				((IDirect3DTexture8*) source->m_d3dTextures[0])->GetSurfaceLevel(start + level, &src);
 				((IDirect3DTexture8*) texture->m_d3dTextures[0])->GetSurfaceLevel(level, &dst);
-				FUN_004aeac0(0, src, &srcLocked);
-				FUN_004aeac0(0, dst, &dstLocked);
-				FUN_004aeb10(&srcDesc, src);
-				FUN_004aeb10(&dstDesc, dst);
+				LockSurface(0, src, &srcLocked);
+				LockSurface(0, dst, &dstLocked);
+				GetSurfaceDesc(&srcDesc, src);
+				GetSurfaceDesc(&dstDesc, dst);
 				if (srcDesc.Size == dstDesc.Size) {
 					COPY_VARS(dstLocked.pBits, srcLocked.pBits, srcDesc.Size, texCopy);
 				}
-				FUN_004aeaf0(dst);
-				FUN_004aeaf0(src);
+				UnlockSurface(dst);
+				UnlockSurface(src);
 				dst->Release();
 				src->Release();
 			}
 		}
 		if (texture->m_d3dTextures[1] != 0) {
-			texture->FUN_004da020();
+			texture->UpdateVideoTexture();
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4dbfb0
-void cTexture::FUN_004dbfb0(int p_index)
+void cTexture::ReleaseD3DTexture(int p_index)
 {
 	IDirect3DBaseTexture8* object = m_d3dTextures[p_index];
 	if (object) {
@@ -1915,7 +1914,7 @@ void cTexture::FUN_004dbfb0(int p_index)
 
 // Restores the device resources after a reset.
 // FUNCTION: LEGORACERS2 0x4dc000
-int cDisplay::FUN_004dc000()
+int cDisplay::RestoreDeviceResources()
 {
 	// Restored-buffer counters, never read. c2 keeps a never-read counter's increment in every loop but the LAST
 	// one that bumps it (rule DEAD-IV-KEEP), so the original's kept `inc` in the first vertex / index buffer pass
@@ -1926,15 +1925,15 @@ int cDisplay::FUN_004dc000()
 	for (i = 0; i < 800; i++) {
 		if (m_textures[i].m_unk0x06 & 1) {
 			if (m_textures[i].m_d3d.m_bit2 == 1) {
-				if (!FUN_004d9160(&m_textures[i])) {
+				if (!CreateVideoTexture(&m_textures[i])) {
 					return 0;
 				}
 			}
 			else if (m_textures[i].m_d3d.m_bit0 == 1) {
-				if (!FUN_004d9160(&m_textures[i])) {
+				if (!CreateVideoTexture(&m_textures[i])) {
 					return 0;
 				}
-				m_textures[i].FUN_004da020();
+				m_textures[i].UpdateVideoTexture();
 			}
 		}
 	}
@@ -1959,10 +1958,10 @@ int cDisplay::FUN_004dc000()
 	}
 	for (i = 0; i < 800; i++) {
 		if ((m_textures[i].m_unk0x06 & 1) && m_textures[i].m_d3d.m_bit2 == 0 && m_textures[i].m_d3d.m_bit0 == 0) {
-			if (!FUN_004d9160(&m_textures[i])) {
+			if (!CreateVideoTexture(&m_textures[i])) {
 				return 0;
 			}
-			m_textures[i].FUN_004da020();
+			m_textures[i].UpdateVideoTexture();
 		}
 	}
 	for (i = 0; i < 0x80; i++) {
@@ -1994,7 +1993,7 @@ int cDisplay::FUN_004dc000()
 }
 
 // FUNCTION: LEGORACERS2 0x4dc210
-int cDisplay::FUN_004dc210(D3DFORMAT p_format)
+int cDisplay::IsTextureFormatSupported(D3DFORMAT p_format)
 {
 	return m_d3d->CheckDeviceFormat(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, m_mode.Format, 0, D3DRTYPE_TEXTURE, p_format) == 0;
 }
@@ -2026,11 +2025,11 @@ int cDisplay::DegradeVideoRAMScheme()
 	case tVRAMCompressAppropriate: {
 		m_videoRAMScheme = tVRAMCompressAll;
 		for (int i = 0; i < 8; i++) {
-			int index = FUN_004da240(i, 1, 0);
+			int index = ChooseTextureFormat(i, 1, 0);
 			sTextureEntry* entry = &m_entries[index];
-			m_unk0x824[i + 8] = entry;
-			index = FUN_004da240(i, 0, entry->m_unk0x04);
-			m_unk0x824[i] = &m_entries[index];
+			m_textureFormats[i + 8] = entry;
+			index = ChooseTextureFormat(i, 0, entry->m_compressed);
+			m_textureFormats[i] = &m_entries[index];
 		}
 		return 0;
 	}
@@ -2049,10 +2048,10 @@ int cDisplay::DegradeVideoRAMScheme()
 							m_presentParams.BackBufferWidth = m_mode.Width;
 							m_presentParams.BackBufferHeight = m_mode.Height;
 							m_presentParams.BackBufferFormat = m_mode.Format;
-							FUN_004aebb0();
+							ChooseDepthStencilFormat();
 							gpDisplayChars->SetMode(m_mode.Width, m_mode.Height, m_bpp, gpDisplayChars->m_fullscreen);
 							cRect rect(0, 0, m_mode.Width, m_mode.Height);
-							SetViewport(m_unk0x24520, rect);
+							SetViewport(m_fullScreenViewport, rect);
 							return 1;
 						}
 						if (refresh == 0) {
@@ -2071,7 +2070,7 @@ int cDisplay::DegradeVideoRAMScheme()
 		cTexture* texture = m_textures;
 		for (int n = 800; n != 0; n--, texture++) {
 			if (texture->m_unk0x06 & 1) {
-				texture->FUN_004d9610();
+				texture->DropTopMipLevel();
 			}
 		}
 		return 0;
@@ -2103,10 +2102,10 @@ void cDisplay::SetVideoRAMScheme(eVideoRAMScheme p_value)
 {
 	m_videoRAMScheme = p_value;
 	for (int i = 0; i < 8; i++) {
-		int index = FUN_004da240(i, 1, 0);
+		int index = ChooseTextureFormat(i, 1, 0);
 		sTextureEntry* entry = &m_entries[index];
-		m_unk0x824[8 + i] = entry;
-		index = FUN_004da240(i, 0, entry->m_unk0x04);
-		m_unk0x824[i] = &m_entries[index];
+		m_textureFormats[8 + i] = entry;
+		index = ChooseTextureFormat(i, 0, entry->m_compressed);
+		m_textureFormats[i] = &m_entries[index];
 	}
 }

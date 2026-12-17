@@ -24,14 +24,14 @@ cTextureObject* cDisplay::CreateAVIVideoFile(char* p_name, int p_load)
 {
 	int i;
 	for (i = 0; i < 4; i++) {
-		if ((m_unk0xc7a30[i].m_flags & 1) != 0 && strcmp(p_name, m_unk0xc7a30[i].m_name) == 0) {
-			return &m_unk0xc7a30[i];
+		if ((m_movieTextures[i].m_flags & 1) != 0 && strcmp(p_name, m_movieTextures[i].m_name) == 0) {
+			return &m_movieTextures[i];
 		}
 	}
 
 	for (i = 0; i < 4; i++) {
-		if ((m_unk0xc7a30[i].m_flags & 1) == 0) {
-			cDisplayMovieTexture* movie = &m_unk0xc7a30[i];
+		if ((m_movieTextures[i].m_flags & 1) == 0) {
+			cDisplayMovieTexture* movie = &m_movieTextures[i];
 			movie->m_unk0x06 |= 3;
 			movie->cTextureObject::Initialise(p_name);
 			if (p_load != 0) {

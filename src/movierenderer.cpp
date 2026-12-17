@@ -273,7 +273,7 @@ HRESULT cMovieRenderer::SetMediaType(const CMediaType* p_type)
 
 	int* candidate = formats;
 	for (; i < 7; i++, candidate++) {
-		if (g_display.FUN_004dc210((D3DFORMAT) *candidate) == 1) {
+		if (g_display.IsTextureFormatSupported((D3DFORMAT) *candidate) == 1) {
 			m_format = (D3DFORMAT) formats[i];
 			break;
 		}
@@ -283,13 +283,13 @@ HRESULT cMovieRenderer::SetMediaType(const CMediaType* p_type)
 		return 0;
 	}
 
-	m_formatInfo.FUN_004ae660(m_format);
+	m_formatInfo.SetFormat(m_format);
 	m_width = info->bmiHeader.biWidth;
 	m_height = abs(info->bmiHeader.biHeight);
 	m_tileWidth = m_width;
 	m_pitch = (m_bytesPerPixel * m_width + 3) & ~3;
 	m_tileHeight = m_height;
-	g_display.FUN_004d9ae0(&m_tileWidth, &m_tileHeight, 0);
+	g_display.ClampTextureSize(&m_tileWidth, &m_tileHeight, 0);
 
 	m_rows = 0;
 	m_cols = 0;
@@ -459,9 +459,9 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 
 			g_display.SetRenderState(D3DRS_ALPHATESTENABLE, 0);
 
-			g_display.m_unk0xc761c = 0;
-			if (g_display.m_unk0xc7620 != (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1)) {
-				g_display.m_unk0xc7620 = (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1);
+			g_display.m_streamSource = 0;
+			if (g_display.m_vertexShader != (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1)) {
+				g_display.m_vertexShader = (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1);
 				g_display.m_device->SetVertexShader((D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1));
 			}
 

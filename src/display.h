@@ -20,11 +20,8 @@ class cTerrain2;
 struct sMapGrid;
 struct cMaterial;
 
-// Direct3D 8 display / renderer. One instance lives at 0x58b140 (constructed by the static
-// initialiser 0x4ab450 -> 0x4ab9e0, destroyed by 0x4ab470). The constructor first sets the
-// abstract base vtable 0x535728 (103 slots, mostly _purecall) and then this class's vtable
-// 0x535554 (also 103 slots; Ghidra splits it at 0x5355e8). Methods live in 0x4ab860 - 0x4ae9xx
-// (this unit) and 0x4d9xxx - 0x4e2xxx (other units). All names are guesses unless noted.
+// Direct3D 8 display / renderer, a single global instance. Method names not from the PS2 build are
+// named after the Direct3D calls they make.
 
 // Display options (allocated with new, 0x3c bytes, by cDisplay::Init). The names of 0x18 - 0x34
 // follow the registry values read by 0x49a820 from "Software\Attention To Detail\Rendering
@@ -39,8 +36,7 @@ struct sDisplayOptions {
 	{
 	}
 
-	// Stores a display mode (aspect = height / width). op63: was a file-local copy in display.cpp and
-	// displaytexture.cpp; no PS2 symbol (PC-only D3D options). UNSURE-NAME
+	// Stores a display mode (aspect = height / width). UNSURE-NAME
 	void SetMode(int p_width, int p_height, int p_bpp, int p_fullscreen)
 	{
 		m_width = p_width;
@@ -91,7 +87,7 @@ struct sColour4 {
 	unsigned char m_a;
 };
 
-// Vertex of the sprite batch at cDisplay::m_unk0xc7f00 (4 per sprite).
+// Vertex of the particle batch at cDisplay::m_particleVertices (4 per particle).
 // SIZE 0x20
 struct sBatchVertex {
 	float m_x;           // 0x00
@@ -99,12 +95,12 @@ struct sBatchVertex {
 	float m_z;           // 0x08
 	float m_rhw;         // 0x0c
 	DWORD m_colour;      // 0x10
-	DWORD m_unk0x14;     // 0x14
+	DWORD m_specular;    // 0x14
 	float m_u;           // 0x18
 	float m_v;           // 0x1c
 };
 
-// Vertex of RenderShadow's full-screen shade quad (both colours by cBGRA(int), called out of line: bgra.h).
+// Vertex of RenderShadow's full-screen shade quad.
 // SIZE 0x20
 struct sShadeVertex {
 	sShadeVertex() : m_z(0), m_diffuse(0), m_specular(0) {}
@@ -134,7 +130,6 @@ struct sSpriteVertex {
 	float m_v;           // 0x1c
 };
 
-// One of nine slots at cDisplay+0xc70a4, set by SetMapTypeTransform.
 // Vertex of an untransformed single-texture primitive (sPrimitive types 0, 2, 4, 6).
 // SIZE 0x18
 struct sPrimVertex {
@@ -162,8 +157,8 @@ struct sPrimVertex2 {
 	float m_v1;      // 0x1c
 };
 
-// Screen-space vertices built by RenderPolygon for types 4 - 7 (D3DFVF_XYZRHW). Function-local
-// static arrays of these register atexit destructors (the empty 0x4e1860 - 0x4e1890).
+// Screen-space vertices built by RenderPolygon for types 4 - 7 (D3DFVF_XYZRHW). The empty destructor
+// is needed: function-local static arrays of these register atexit destructors.
 // SIZE 0x1c
 struct sScreenVertex {
 	~sScreenVertex() {}
@@ -228,7 +223,7 @@ struct sPrimitive2 {
 	short m_unk0x0a;             // 0x0a
 	short m_texture0;            // 0x0c
 	short m_texture1;            // 0x0e
-	int m_unk0x10;               // 0x10 stored as the type of the second stage of the binding
+	int m_effect1;               // 0x10 map type of the second texture stage
 	sPrimVertex2 m_vertices[4];  // 0x14
 };
 
@@ -245,36 +240,35 @@ struct sMatrix44 {
 	float m_m[16];
 };
 
-// The display's transform block (cDisplay + 0x53c): the matrices, the projection's near / far values and the
-// flag that says whether the products (5 = world * view, 6 = 5 * projection, 7 = 6 * matrix 4) are current.
-// 0x4dd9f0 and 0x4e0560 address the flag from the block (`[block + 0x24c]`) and call the multiply on it.
+// The display's transforms: the matrices, the projection's near / far values and the flag that says
+// whether the products (5 = world * view, 6 = 5 * projection, 7 = 6 * viewport matrix 4) are current.
 // SIZE 0x250
 struct sDisplayTransforms {
-	void FUN_004ddad0(float* p_dst, const float* p_a, const float* p_b); // dst = a * b (does not use this)
+	void Multiply(float* p_dst, const float* p_a, const float* p_b); // dst = a * b (does not use this)
 	void FUN_inline_UpdateProducts()
 	{
 		if (m_productsValid == 0) {
-			FUN_004ddad0(m_matrices[5].m_m, m_matrices[1].m_m, m_matrices[2].m_m);
-			FUN_004ddad0(m_matrices[6].m_m, m_matrices[5].m_m, m_matrices[3].m_m);
-			FUN_004ddad0(m_matrices[7].m_m, m_matrices[6].m_m, m_matrices[4].m_m);
+			Multiply(m_matrices[5].m_m, m_matrices[1].m_m, m_matrices[2].m_m);
+			Multiply(m_matrices[6].m_m, m_matrices[5].m_m, m_matrices[3].m_m);
+			Multiply(m_matrices[7].m_m, m_matrices[6].m_m, m_matrices[4].m_m);
 			m_productsValid = 1;
 		}
 	}
 
 	sMatrix44 m_matrices[8]; // 0x000 4x4 matrices: 1 world, 2 view, 3 projection, 5 to 7 products
 	float m_identity[16];    // 0x200 identity matrix
-	float m_unk0x240;        // 0x240
-	float m_unk0x244;        // 0x244
-	float m_unk0x248;        // 0x248
+	float m_near;            // 0x240 projection near plane
+	float m_far;             // 0x244 projection far plane
+	float m_screenScale;     // 0x248 projected size per unit (screen width / 640 * projection x)
 	int m_productsValid;     // 0x24c matrix products need recomputing when 0
 };
 
-// Four values read from a cD3DVertexBuffer.
+// What SetStreamSource / SetIndices / SetVertexShader take from a cD3DVertexBuffer.
 struct sSurfaceInfo {
-	int m_unk0x00; // 0x00
-	int m_unk0x04; // 0x04
-	int m_unk0x08; // 0x08
-	int m_unk0x0c; // 0x0c
+	int m_vertexBuffer;    // 0x00 IDirect3DVertexBuffer8*
+	int m_baseVertexIndex; // 0x04
+	int m_stride;          // 0x08
+	int m_fvf;             // 0x0c
 };
 
 // Four floats copied as one block.
@@ -290,13 +284,13 @@ struct sViewportSlot {
 	D3DVIEWPORT8 m_viewport;  // 0x04
 };
 
-// Entry of cDisplay's table at 0x23960 (0x40 of them, count at 0x2395c), 0x28 bytes. The name is a guess.
+// Channel layout of a D3DFORMAT (the tail of sTextureEntry). The name is a guess.
 // SIZE 0x20
 class cTextureEntrySub {
 public:
-	void FUN_004ae660(int p_format); // fills the channel masks for a D3DFORMAT
+	void SetFormat(int p_format); // fills the channel masks for a D3DFORMAT
 
-	unsigned char m_rBits; // 0x00 bits lost against 8 (0x4ae9d0 of the mask shifted down)
+	unsigned char m_rBits; // 0x00 bits lost against 8
 	unsigned char m_rShift; // 0x01
 	unsigned char m_gBits;  // 0x02
 	unsigned char m_gShift; // 0x03
@@ -313,21 +307,20 @@ public:
 };
 
 struct sTextureEntry {
-	int m_unk0x00;              // 0x00 format
-	int m_unk0x04;              // 0x04
+	int m_format;               // 0x00 D3DFORMAT
+	int m_compressed;           // 0x04 set when chosen as a DXTn format
 	cTextureEntrySub m_sub;     // 0x08
 };
 
-// cTexture+0x9c. The original's code is bit-field code: a 1-bit store masks the value with 1 before
-// the shift, a field compare tests the field in place (`and 0x3fffc0; cmp 0x40`, `xor; test 0x3fffc0`).
+// Direct3D flags of a texture. These must stay bit-fields (the original's access code is bit-field code).
 struct sTextureD3DFlags {
 	unsigned int m_bit0 : 1;    // bit 0
 	unsigned int m_bit1 : 1;    // bit 1
 	unsigned int m_bit2 : 1;    // bit 2
 	unsigned int m_cube : 1;    // bit 3: cube texture
-	unsigned int m_bit4 : 1;    // bit 4: system copy format differs (FUN_004d9050)
+	unsigned int m_bit4 : 1;    // bit 4: system copy format differs (CreateSystemTexture)
 	unsigned int m_bit5 : 1;    // bit 5
-	unsigned int m_format : 16; // bits 6-21: index into cDisplay::m_unk0x824 (bpp code); bits 22-31 unused
+	unsigned int m_format : 16; // bits 6-21: index into cDisplay::m_textureFormats (bpp code); bits 22-31 unused
 };
 
 // cTexture+0x90.
@@ -364,7 +357,7 @@ public:
 	virtual void Unlock(int p_unused);                             // 0x20
 	virtual void UploadBitmap(cBitmap& p_bitmap);                               // 0x24
 
-	int FUN_004bf920(char* p_name, cTGABitmap* p_image); // load "<name>_NM.MIP", making it if needed // PS2? cTexture::Load
+	int LoadNormalMapMIPFile(char* p_name, cTGABitmap* p_image); // load "<name>_NM.MIP", making it if needed // PS2? cTexture::Load
 	int LoadMIPFile(const char* p_name, cTGABitmap& p_image); // load "<name>.MIP", making it if needed (PS2 signature)
 	void Initialise(const char* p_name, eMapType p_type, int p_flag);
 	int IsTextureTheSame(const char* p_name, unsigned int p_hash, eMapType p_type); // PS2 IsTextureTheSame
@@ -382,10 +375,10 @@ public:
 			m_d3dTextures[1] = 0;
 		}
 	}
-	void FUN_004d9610(); // drop the largest mip level
-	void FUN_004da020();
-	void FUN_004db920(const cBitmap* p_source, int p_totalPhys);
-	void FUN_004dbfb0(int p_index);
+	void DropTopMipLevel(); // drop the largest mip level
+	void UpdateVideoTexture();
+	void SetFormatIndex(const cBitmap* p_source, int p_totalPhys);
+	void ReleaseD3DTexture(int p_index);
 
 	short m_width;                        // 0x88
 	short m_height;                       // 0x8a
@@ -404,20 +397,19 @@ public:
 	void LoadNormalMapFile(const char*, cTGABitmap&); // PS2 (no PC body; return type assumed)
 };
 
-// cDisplay+0x28768: 5000 cD3DVertexBuffer (constructor 0x4abde0); +0x8b3e8: 5000 cD3DPrimitiveBuffer
-// (constructor 0x4abe30). d3dbuffer.h.
+// The vertex and index buffer objects are declared in d3dbuffer.h.
 
 class Vector;
 
-// One of the 32 Direct3D light slots of cDisplay (at 0xc6290). m_flags: bit 0 in use, bit 1
+// One of the 32 Direct3D light slots of cDisplay. m_flags: bit 0 in use, bit 1
 // requested on, bit 2 set when uploaded, bit 3 enabled on the device.
 // SIZE 0x70
 struct sLightSlot {
 	sLightSlot() : m_flags(0) {}
 
-	void FUN_004bf680(int p_enable);
+	void SetEnabled(int p_enable);
 	void SwitchOn(); // defined with the code that uses it (lightdata.cpp)
-	// op63: were file-local in display.cpp (the constructor's numbering loop) and lightdata.cpp. UNSURE-NAME
+	// UNSURE-NAME
 	void SetId(int p_id) { m_id = p_id; }
 	void SetFlags(unsigned short p_flags) { m_flags = p_flags; }
 
@@ -427,16 +419,15 @@ struct sLightSlot {
 	D3DLIGHT8 m_light;      // 0x08
 };
 
-// Six rates computed once a second by cUnk0x245e8::FUN_004dd240 (per elapsed unit of m_unk0x04).
+// Six rates computed once a second by cUnk0x245e8::UpdateStats (per elapsed unit of m_unk0x04).
 // SIZE 0x18
 struct sDisplayStats {
-	float m_unk0x00[6];
+	float m_rates[6];
 };
 
 // SIZE 0x08
 struct sCounterPair {
-	// Inline: expanded for the first array of the display's counters, the out-of-line copy is the element
-	// constructor the vector constructor iterator calls for the others (nested inline share).
+	// Must stay inline: the constructor is both expanded and emitted out of line.
 	// FUNCTION: LEGORACERS2 0x4abe90
 	sCounterPair() : m_count(0), m_unk0x04(0) {}
 
@@ -444,21 +435,17 @@ struct sCounterPair {
 	int m_unk0x04;        // 0x04
 };
 
-// Sub-object at cDisplay+0x245e8: counters of the renderer (what they count is not identified; the
-// arrays have one entry per D3DRENDERSTATETYPE and per texture stage, like m_renderStates and
-// m_stageTextures) at 0x000, and the copy taken at the last rate update at 0x5b0. The members are flat,
-// not two instances of one counters struct: the original constructor expands the first 0xac-entry
-// array inline, leaves the other three to the vector constructor iterator and expands the two tail
-// pairs in member order, all inside cDisplay's constructor (0x4ab9e0); a nested struct with its own
-// constructor runs out of inline budget there (its second instance becomes a call). The copy at 0x5b0
-// keeps its first two counters unset.
+// Counters of the renderer (what they count is not identified; the arrays have one entry per
+// D3DRENDERSTATETYPE and per texture stage) at 0x000, and the copy taken at the last rate update at
+// 0x5b0. The members must stay flat (a nested counters struct changes the constructor); the copy's
+// first two counters stay unset.
 // SIZE 0xb60
 class cUnk0x245e8 {
 public:
 	cUnk0x245e8() : m_unk0x00(0), m_unk0x04(0) {}
-	~cUnk0x245e8(); // the shared empty function 0x479030 (display.cpp)
+	~cUnk0x245e8(); // empty
 
-	void FUN_004dd240(sDisplayStats* p_out);
+	void UpdateStats(sDisplayStats* p_out);
 
 	int m_unk0x00;                  // 0x000
 	int m_unk0x04;                  // 0x004
@@ -488,7 +475,7 @@ struct sDisplayLightDir : public Vector {
 	}
 };
 
-// The current viewport rectangle in screen pixels, cached by cDisplay::FUN_004ae480.
+// The current viewport rectangle in screen pixels, cached by cDisplay::SetViewRect.
 // SIZE 0x20
 struct sViewRect {
 	sVec2 m_pos;      // 0x00 x, y
@@ -497,8 +484,7 @@ struct sViewRect {
 	sVec2 m_halfSize; // 0x18 half width, half height
 };
 
-// The four named (.AVI) textures at cDisplay+0xc7a30 (CreateAVIVideoFile). The base is cTextureObject (vtable
-// 0x53570c, constructor 0x4be2f0 expanded); slot 0 stays pure in the original (_purecall in 0x5356f0).
+// One of the four named (.AVI) textures of the display (CreateAVIVideoFile). Slot 0 stays pure.
 // VTABLE: LEGORACERS2 0x5356f0
 // SIZE 0x124
 class cDisplayMovieTexture : public cTextureObject {
@@ -528,10 +514,9 @@ struct sMaterial;
 class cDisplay : public cRenderer {
 public:
 	cDisplay();           // 0x4ab9e0
-	float GetAmbientAlpha() { return m_drawMaterial.Ambient.a; } // material ambient alpha (used by renderstate.cpp)
-	float GetFade() { return m_customAlpha; }                // (used by renderstate.cpp)
-	// No destructor of its own: the compiler's teardown of g_display (0x4ab470, registered with atexit
-	// by 0x4ab460) runs the member arrays' destructors (d3dbuffer.h, defined in display.cpp).
+	float GetAmbientAlpha() { return m_drawMaterial.Ambient.a; } // material ambient alpha
+	float GetFade() { return m_customAlpha; }
+	// No destructor of its own: the compiler-generated teardown of g_display runs the member arrays'.
 
 	virtual int Init();                                                 // 0x000: 0x4ac130
 	virtual void Shutdown();                                            // 0x004: 0x4ad060
@@ -637,7 +622,7 @@ public:
 	virtual int GetTextureMemory();                                          // 0x194: 0x4aec60 (texture memory in MB)
 	virtual int UsingHardwareTransformation();                                        // 0x198: 0x4ac120
 
-	cTextureBlends* FUN_inline_TexSet() { return &m_unk0xc7f04; }
+	cTextureBlends* FUN_inline_TexSet() { return &m_primitiveBlends; }
 
 	void CheckNVidia();
 	int CreateVertexBuffers();
@@ -649,94 +634,94 @@ public:
 	void SetRenderState(D3DRENDERSTATETYPE p_state, int p_value);
 	void SetTextureStageState(DWORD p_stage, D3DTEXTURESTAGESTATETYPE p_type, DWORD p_value);
 	void ResetTextureStages();                                          // 0x4ae010
-	int FUN_004aebb0();                                                  // picks the depth/stencil format
-	int FUN_004aec70();
-	int FUN_004bf0a0();
-	void FUN_004bf0f0(int p_id);
-	void FUN_004bf6e0();
-	void FUN_004dfec0(float* p_colour);
-	void FUN_004d8800(int p_value);
-	int FUN_004d92a0(cTexture* p_texture, cBitmap* p_source, int p_mode);
-	void FUN_004d9b70(cBitmap* p_source);
-	int FUN_004d9030(unsigned int p_a, unsigned int p_b);
-	void FUN_004d9ae0(int* p_width, int* p_height, int p_unused);
-	int FUN_004d9970(cTexture* p_texture, unsigned int p_width, unsigned int p_height, unsigned int p_levels, unsigned int p_flag1,
+	int ChooseDepthStencilFormat();                                                  // picks the depth/stencil format
+	int SupportsMultiTexture(); // two adapter caps: no separate texture memories, 2+ stages. UNSURE-NAME
+	int AllocateLight();
+	void FreeLight(int p_id);
+	void UploadLights();
+	void SetAmbientColour(float* p_colour);
+	void AddTextureFormat(int p_value);
+	int CopyBitmapToTexture(cTexture* p_texture, cBitmap* p_source, int p_mode);
+	void ExpandBitmapTo32Bit(cBitmap* p_source);
+	int GetMipLevelCount(unsigned int p_a, unsigned int p_b);
+	void ClampTextureSize(int* p_width, int* p_height, int p_unused);
+	int SetupTexture(cTexture* p_texture, unsigned int p_width, unsigned int p_height, unsigned int p_levels, unsigned int p_flag1,
 					 unsigned int p_byte, unsigned int p_flag2);
-	int FUN_004dc210(D3DFORMAT p_format);
-	int FUN_004da240(int p_flags, int p_compressed, int p_exact);
-	int FUN_004aeac0(int p_rect, IDirect3DSurface8* p_surface, D3DLOCKED_RECT* p_out);
-	int FUN_004aeaf0(IDirect3DSurface8* p_surface);
-	void FUN_004d8950(const cBitmap* p_src, cBitmap* p_dst);
-	int FUN_004dac90(int p_level, cTGABitmap* p_image); // box-filter mip level p_level
-	unsigned char FUN_004db5c0(const unsigned char* p_palette, class cBGRA p_colour); // nearest palette entry
-	int FUN_004aeb10(D3DSURFACE_DESC* p_desc, IDirect3DSurface8* p_surface);
-	void FUN_004d8c90(int p_level, cBitmap* p_source, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect);
-	void FUN_004bf7a0(int p_id, D3DLIGHT8** p_out);
-	void FUN_004bf7c0(int p_id, const Vector* p_position, const Vector* p_direction, float p_range);
-	sLightSlot* FUN_004bf840(int p_id);
-	float FUN_004bf860();
-	int FUN_004d9160(cTexture* p_texture);
-	void FUN_004db9c0();
-	void FUN_004ae480(const D3DVIEWPORT8* p_viewport);
-	void FUN_004dcf30(cRenderGroup& p_group); // sets up the group's material
-	void FUN_004dfb60(cTextureBlend* p_ref, int p_stage);
-	void FUN_004de990(cRenderGroup* p_call);
-	void FUN_004dd0b0(int p_index);
-	unsigned char* FUN_004df720();
-	void FUN_004df760();
+	int IsTextureFormatSupported(D3DFORMAT p_format);
+	int ChooseTextureFormat(int p_flags, int p_compressed, int p_exact);
+	int LockSurface(int p_rect, IDirect3DSurface8* p_surface, D3DLOCKED_RECT* p_out);
+	int UnlockSurface(IDirect3DSurface8* p_surface);
+	void ResizeBitmap(const cBitmap* p_src, cBitmap* p_dst);
+	int BuildMipLevel(int p_level, cTGABitmap* p_image); // box-filter mip level p_level
+	unsigned char FindNearestPaletteEntry(const unsigned char* p_palette, class cBGRA p_colour); // nearest palette entry
+	int GetSurfaceDesc(D3DSURFACE_DESC* p_desc, IDirect3DSurface8* p_surface);
+	void CopyMipToSurface(int p_level, cBitmap* p_source, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect);
+	void GetLightData(int p_id, D3DLIGHT8** p_out);
+	void SetLightTransform(int p_id, const Vector* p_position, const Vector* p_direction, float p_range);
+	sLightSlot* GetLightSlot(int p_id);
+	float GetDirectionalLightIntensity();
+	int CreateVideoTexture(cTexture* p_texture);
+	void ReleaseDeviceResources();
+	void SetViewRect(const D3DVIEWPORT8* p_viewport);
+	void SetGroupMaterial(cRenderGroup& p_group); // sets up the group's material
+	void SetStageTextureTransform(cTextureBlend* p_ref, int p_stage);
+	void UpdateBumpMapVertices(cRenderGroup* p_call);
+	void ApplyMaterial(int p_index);
+	unsigned char* AllocParticleVertices();
+	void FlushParticles();
 	void SetDrawFlags(sRenderEffects p_flags); // displayrender.cpp, expanded in VTable0x4c
 	void SetGeometry(cD3DVertexBuffer* p_source, cPrimitiveBuffer* p_indices); // displayrender.cpp, both draw virtuals
 	HRESULT DrawGroup(cRenderGroup* p_call, cPrimitiveBuffer* p_indices);      // displayrender.cpp, VTable0x4c (2 sites)
-	int ClipOverlay(sOverlayProps& p_props); // 0x4fb880 (spriteclip.cpp; PS2 cPS2Renderer::ClipOverlay(sOverlayProps&)); this unused
-	// Sets the vertex stream (0 = none) and the vertex shader, skipping what is already set. A header inline (op64):
-	// terrainrender.cpp's RenderTerrain expands it; 0x4e0d40 is the out-of-line copy displayrender.cpp keeps.
+	int ClipOverlay(sOverlayProps& p_props); // clips an overlay (PS2 cPS2Renderer::ClipOverlay); this unused
+	// Sets the vertex stream (0 = none) and the vertex shader, skipping what is already set. Must stay a
+	// header inline: it is both expanded and emitted out of line.
 	// FUNCTION: LEGORACERS2 0x4e0d40
-	void FUN_004e0d40(int p_buffer, int p_stride, int p_shader)
+	void SetVertexStream(int p_buffer, int p_stride, int p_shader)
 	{
 		if (p_buffer == 0) {
-			m_unk0xc761c = 0;
-			if (m_unk0xc7620 != p_shader) {
-				m_unk0xc7620 = p_shader;
+			m_streamSource = 0;
+			if (m_vertexShader != p_shader) {
+				m_vertexShader = p_shader;
 				m_device->SetVertexShader(p_shader);
 			}
 		}
-		else if (m_unk0xc761c != p_buffer) {
-			m_unk0xc761c = p_buffer;
+		else if (m_streamSource != p_buffer) {
+			m_streamSource = p_buffer;
 			m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) p_buffer, p_stride);
-			if (m_unk0xc7620 != p_shader) {
-				m_unk0xc7620 = p_shader;
+			if (m_vertexShader != p_shader) {
+				m_vertexShader = p_shader;
 				m_device->SetVertexShader(p_shader);
 			}
 		}
 	}
-	void BindTexture(int p_slot); // terrainrender.cpp (op64, UNSURE-NAME): bind texture slot p_slot to stage 0
-	void FUN_004e1e60(int p_value);
+	void BindTexture(int p_slot); // bind texture slot p_slot to stage 0. UNSURE-NAME
+	void SetClampedTexture(int p_value);
 	void SetVertexFormat(int p_format, DWORD p_fvf);
 	void SetStageTexture(int p_stage, int p_index);
-	void FUN_004e1fa0();
-	int FUN_004e5f90(sMaterial* p_material, cRenderGroup* p_group, int p_flag);
-	int FUN_004e6380();
+	void SetUntexturedStages();
+	int ValidateMaterial(sMaterial* p_material, cRenderGroup* p_group, int p_flag);
+	int SupportsDotProduct3();
 	int FUN_004dff90();
-	void FUN_00479030(); // empty on PC (FOLDED; sRenderPass 0x4e2160 calls it)
+	void FUN_00479030(); // empty on PC (FOLDED; the render pass calls it)
 	unsigned int FUN_004dffa0();
-	void FUN_004dbbe0();
-	int FUN_004d8840();
-	int FUN_004d9050(cTexture* p_texture, int p_flag);
-	int FUN_004dc000();
-	void FUN_004dc590(int p_value);
-	void FUN_004ec2c0(int p_value);
-	void FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* p_indexPos, int* p_vertexBase, int p_mode);
+	void RefreshSkyBoxTextures();
+	int EnumTextureFormats();
+	int CreateSystemTexture(cTexture* p_texture, int p_flag);
+	int RestoreDeviceResources();
+	void SetLinearFiltering(int p_value);
+	void SetupTerrainResources(int p_value);
+	void WriteTerrainTile(char** p_cursor, sMapGrid* p_mip, int p_level, int* p_indexPos, int* p_vertexBase, int p_mode);
 
-	// Vertex / index buffer management (0x4e9400 - 0x4ea420, d3dbuffer.cpp).
-	int FUN_004e9420(int p_flags, int p_count, int p_texCount, int p_dynamic, cD3DVertexBuffer* p_vertexBuffer);
-	sD3DVertexBuffer* FUN_004e9640(int p_flags, int p_count, int p_texCount, int p_dynamic);
-	unsigned int FUN_004e9fd0(unsigned int p_flags, int p_texCount); // FVF for the flags
-	int FUN_004ea000(unsigned int p_fvf);                             // vertex size of an FVF
+	// Vertex / index buffer management.
+	int ReuseVertexBuffer(int p_flags, int p_count, int p_texCount, int p_dynamic, cD3DVertexBuffer* p_vertexBuffer);
+	sD3DVertexBuffer* AllocateVertexBuffer(int p_flags, int p_count, int p_texCount, int p_dynamic);
+	unsigned int GetFVF(unsigned int p_flags, int p_texCount); // FVF for the vertex flags
+	int GetFVFVertexSize(unsigned int p_fvf);                             // vertex size of an FVF
 
-	// 0x0004 - 0x04fc: cRenderer (model.h)
-	int m_unk0x4fc[16];                           // 0x04fc
+	// 0x0004 - 0x04fc: cRenderer
+	int m_addressModes[16];                       // 0x04fc D3DTEXTUREADDRESS by texture tiling bits
 	sDisplayTransforms m_transforms;              // 0x053c
-	sViewRect m_view;                             // 0x078c the current viewport rectangle (FUN_004ae480)
+	sViewRect m_view;                             // 0x078c the current viewport rectangle
 	IDirect3D8* m_d3d;                            // 0x07ac
 	IDirect3DDevice8* m_device;                   // 0x07b0
 	int m_adapter;                                // 0x07b4 -1 = not chosen
@@ -745,7 +730,7 @@ public:
 	DWORD m_behaviorFlags;                        // 0x07f0 D3DCREATE_*
 	int m_fullscreen;                             // 0x07f4
 	D3DDISPLAYMODE m_mode;                        // 0x07f8
-	D3DFORMAT GetModeFormat() { return m_mode.Format; } // op63 (displaytexture.cpp's file-local copy). UNSURE-NAME
+	D3DFORMAT GetModeFormat() { return m_mode.Format; } // UNSURE-NAME
 	int m_bpp;                                    // 0x0808
 	int m_mirrored;                               // 0x080c
 	int m_loadingTexture;                               // 0x0810 texture index or -1
@@ -753,81 +738,78 @@ public:
 	int m_unk0x818;                               // 0x0818
 	DWORD m_totalPhys;                            // 0x081c
 	sAdapterInfo* m_curAdapter;                   // 0x0820
-	sTextureEntry* m_unk0x824[16];               // 0x0824 [0-7] and [8-15] point into the table at 0x23960
+	sTextureEntry* m_textureFormats[16];          // 0x0824 chosen entries of m_entries: [0-7] plain, [8-15] compressed
 	sAdapterInfo m_adapters[10];                  // 0x0864
 	int m_numAdapters;                            // 0x38d4
 	cTexture m_textures[800];                     // 0x38d8
-	int m_unk0x22cd8;                             // 0x22cd8
-	int m_textureRedirection[800];                        // 0x22cdc
+	int m_whiteTexture;                           // 0x22cd8 4x4 white texture slot
+	int m_textureRedirection[800];                // 0x22cdc
 	int m_numEntries;                             // 0x2395c
 	sTextureEntry m_entries[0x40];                // 0x23960
 	sViewportSlot m_viewports[16];               // 0x24360 saved viewports
-	int m_unk0x24520;                             // 0x24520
-	int m_unk0x24524;                             // 0x24524 index into m_unk0x24364
-	D3DMATERIAL8 m_drawMaterial;                  // 0x24528 the material being drawn, as SetMaterial gets it (cMaterial::
-	                                              //   FUN_004fb7f0 fills it; Power is tested as bits). UNSURE-NAME
+	int m_fullScreenViewport;                     // 0x24520
+	int m_currentViewport;                        // 0x24524 index into m_viewports
+	D3DMATERIAL8 m_drawMaterial;                  // 0x24528 the material being drawn, as SetMaterial gets it (filled from
+	                                              //   the cMaterial; Power is tested as bits). UNSURE-NAME
 	DWORD m_vbUsage;                              // 0x2456c 0 or D3DUSAGE_WRITEONLY
 	int m_stencilBufferPresent;                             // 0x24570
 	int m_unk0x24574;                             // 0x24574
-	sFloat4 m_unk0x24578;                         // 0x24578
+	sFloat4 m_ambientValues;                      // 0x24578; the ambient colour as floats
 	char m_unk0x24588[0x24598 - 0x24588];         // 0x24588
-	D3DCOLOR m_ambientColour;                     // 0x24598 D3DRS_AMBIENT (FUN_004dfec0 packs it from floats). UNSURE-NAME
+	D3DCOLOR m_ambientColour;                     // 0x24598 D3DRS_AMBIENT (SetAmbientColour packs it from floats). UNSURE-NAME
 	int m_unk0x2459c;                             // 0x2459c
 	D3DMATERIAL8 m_material;                       // 0x245a0 (Diffuse 0x245a0, Ambient 0x245b0 = the clear colour, ... Power 0x245e0)
 	int m_unk0x245e4;                             // 0x245e4
-	cUnk0x245e8 m_unk0x245e8;                     // 0x245e8
+	cUnk0x245e8 m_counters;                       // 0x245e8
 	cMaterialList m_materialList;                 // 0x25148
 	cD3DVertexBuffer m_vertexBufferObjects[5000];    // 0x28768
 	sD3DVertexBuffer m_vertexBuffers[0x80];       // 0x8a1e8
 	cD3DPrimitiveBuffer m_indexBuffers[5000];         // 0x8b3e8
 	sD3DAlloc m_allocs[0x40];                     // 0xc5d68
-	unsigned int m_unk0xc6268;                    // 0xc6268
+	unsigned int m_skyBoxClearsZBuffer;           // 0xc6268
 	int m_fillMode;                               // 0xc626c D3DFILL_SOLID, D3DFILL_WIREFRAME with "/wireframe"
-	int m_unk0xc6270;                             // 0xc6270
+	int m_specularEnabled;                        // 0xc6270
 	int m_materialColourOverride;                             // 0xc6274
 	D3DCOLORVALUE m_overrideColour;               // 0xc6278 SetMaterialColourOverride's colour (0..1). UNSURE-NAME
 	int m_transparencyOverride;                             // 0xc6288
-	eTransparencyType m_unk0xc628c;                             // 0xc628c
+	eTransparencyType m_overrideTransparency;     // 0xc628c
 	sLightSlot m_lights[32];                      // 0xc6290
 	int m_numLights;                              // 0xc7090 highest used slot + 1
 	sDisplayLightDir m_lightDir;                  // 0xc7094 direction the lighting comes from (VTable0x3c)
-	int m_unk0xc70a0;                             // 0xc70a0
-	sMatrixSlot m_unk0xc70a4[10];                 // 0xc70a4 (the constructor clears 10, FUN_004dcf30 9)
+	int m_mapTransformsSet;                       // 0xc70a0
+	sMatrixSlot m_mapTransforms[10];              // 0xc70a4 (the constructor clears 10, SetGroupMaterial 9)
 	DWORD m_renderStates[0xac];                   // 0xc734c cache, indexed by D3DRENDERSTATETYPE
 	int m_stageTextures[8];                      // 0xc75fc cache: the texture slot bound to each stage
-	int m_unk0xc761c;                             // 0xc761c
-	int m_unk0xc7620;                             // 0xc7620
+	int m_streamSource;                           // 0xc761c
+	int m_vertexShader;                           // 0xc7620
 	DWORD m_stageStates[8][32];                   // 0xc7624 cache, [stage][D3DTEXTURESTAGESTATETYPE]
-	int m_unk0xc7a24;                             // 0xc7a24 vertex format of the last RenderPolygon primitive
-	unsigned short m_unk0xc7a28;                  // 0xc7a28 flags of the draw call VTable0x4c is drawing
+	int m_primVertexFormat;                       // 0xc7a24 vertex format of the last RenderPolygon primitive
+	unsigned short m_drawEffects;                 // 0xc7a28 flags of the draw call VTable0x4c is drawing
 	char m_unk0xc7a2a[0xc7a2c - 0xc7a2a];         // 0xc7a2a
-	float m_customAlpha;                           // 0xc7a2c
-	cDisplayMovieTexture m_unk0xc7a30[4];         // 0xc7a30
+	float m_customAlpha;                          // 0xc7a2c
+	cDisplayMovieTexture m_movieTextures[4];      // 0xc7a30
 	int m_unk0xc7ec0;                             // 0xc7ec0
 	int m_nvidia;                                 // 0xc7ec4 NVIDIA chip with a known device id
-	int m_unk0xc7ec8;                             // 0xc7ec8
+	int m_stencilUsedByContours;                  // 0xc7ec8; contour passes own the stencil buffer. UNSURE-NAME
 	int m_unk0xc7ecc;                             // 0xc7ecc
-	int m_unk0xc7ed0;                             // 0xc7ed0
-	int m_unk0xc7ed4;                             // 0xc7ed4
-	int m_unk0xc7ed8;                             // 0xc7ed8 material id of the terrain
+	int m_resourcesLoaded;                        // 0xc7ed0; device resources exist. UNSURE-NAME
+	int m_createImmediately;                      // 0xc7ed4; set in the editor: create device objects at once. UNSURE-NAME
+	int m_terrainMaterial;                        // 0xc7ed8 material id of the terrain
 	int m_numVertices;                            // 0xc7edc
-	IDirect3DVertexBuffer8* m_unk0xc7ee0;         // 0xc7ee0
-	IDirect3DVertexBuffer8* m_unk0xc7ee4;         // 0xc7ee4
-	cPrimitiveBuffer* m_unk0xc7ee8;                // 0xc7ee8 index buffer of the terrain
-	cVertexBuffer* m_pShadowBuffer;                  // 0xc7eec shadow volume vertices (PS2 GetShadowBuffer)
-	cPrimitiveBuffer* m_unk0xc7ef0;                // 0xc7ef0 index buffer of quads (3000 quads)
-	int m_unk0xc7ef4;                             // 0xc7ef4
-	IDirect3DVertexBuffer8* m_unk0xc7ef8;         // 0xc7ef8
-	cPrimitiveBuffer* m_unk0xc7efc;                // 0xc7efc index buffer of quads (512 quads)
-	unsigned char* m_unk0xc7f00;                  // 0xc7f00 locked vertex data
-	cTextureBlends m_unk0xc7f04;                // 0xc7f04 (= cTextureBlends), constructor expanded
+	IDirect3DVertexBuffer8* m_terrainVertexBuffer; // 0xc7ee0
+	IDirect3DVertexBuffer8* m_terrainProcessedBuffer; // 0xc7ee4
+	cPrimitiveBuffer* m_terrainIndexBuffer;       // 0xc7ee8 index buffer of the terrain
+	cVertexBuffer* m_pShadowBuffer;               // 0xc7eec shadow volume vertices (PS2 GetShadowBuffer)
+	cPrimitiveBuffer* m_shadowIndexBuffer;        // 0xc7ef0 index buffer of quads (3000 quads)
+	int m_numParticleVertices;                    // 0xc7ef4
+	IDirect3DVertexBuffer8* m_particleVertexBuffer; // 0xc7ef8
+	cPrimitiveBuffer* m_particleIndexBuffer;      // 0xc7efc index buffer of quads (512 quads)
+	unsigned char* m_particleVertices;            // 0xc7f00 locked vertex data
+	cTextureBlends m_primitiveBlends;             // 0xc7f04 (= cTextureBlends), constructor expanded
 };
 
-// Out-of-line copy at 0x4adfe0, emitted after its first user (0x4adba0), where VC6 stopped
-// inlining it after the first 19 calls (inliner budget). The value parameter is an int (callers
-// pass int members): the int -> DWORD conversions make the body 76 IL, the only size that gives
-// both the original's 19 inline calls in 0x4adba0 (budget 1514) and 13 in 0x4dccc0 (the 1000
-// floor; the 13th is tail-merged with case 2's copy). notes/workers/hl4.md.
+// Sets a render state if it changed. Must stay a header inline with an int value: the int -> DWORD conversion
+// decides where calls to it are expanded.
 // FUNCTION: LEGORACERS2 0x4adfe0
 inline void cDisplay::SetRenderState(D3DRENDERSTATETYPE p_state, int p_value)
 {
@@ -845,8 +827,8 @@ inline cDisplay* GetDisplay()
 	return &g_display;
 }
 
-void FUN_004dddc0(const Vector* p_angles, float* p_out); // 4x4 rotation matrix from Euler angles
-void FUN_004ddeb0(float* p_a, const float* p_b); // a = a * b (4x4 matrices)
+void BuildRotationMatrix(const Vector* p_angles, float* p_out); // 4x4 rotation matrix from Euler angles
+void MultiplyMatrixInPlace(float* p_a, const float* p_b); // a = a * b (4x4 matrices)
 
 // Out-of-line copy at 0x4ae310 (emitted after its first user, 0x4ae010).
 // FUNCTION: LEGORACERS2 0x4ae310
@@ -867,7 +849,7 @@ struct sDepthFormats {
 extern sDepthFormats g_unk0x549e00;
 extern sDepthFormats g_unk0x549e1c;
 
-unsigned int FUN_004ae9d0(unsigned int p_max);
+unsigned int GetChannelLostBits(unsigned int p_max);
 
 extern const int g_unk0x536bac[6];
 extern IDirect3DSurface8* g_savedRenderTarget;
