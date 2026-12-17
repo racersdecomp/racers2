@@ -26,7 +26,7 @@ char* g_unk0x54a50c[6] = {"_RT.TGA", "_LF.TGA", "_DN.TGA", "_UP.TGA", "_BK.TGA",
 char* g_unk0x54a524[6] = {"_RT.", "_LF.", "_DN.", "_UP.", "_BK.", "_FR."};
 
 // FUNCTION: LEGORACERS2 0x4bf920
-int cTexture::FUN_004bf920(char* p_name, cTGABitmap* p_image)
+int cTexture::LoadNormalMapMIPFile(char* p_name, cTGABitmap* p_image)
 {
 	char name[0x88];
 	int len = strlen(p_name);
@@ -88,8 +88,7 @@ cTextureObject* cRenderer::CreateTGATexture(const char* p_name, eMapType p_type,
 		}
 	}
 	for (i = 0; i < 800; i++) {
-		// The flag test through its own local, the slot fetched again for the item (ilsolve callname, deep10:
-		// 81.16 -> 100; fetching once and reusing it is 70.07).
+		// The flag test goes through its own local and the slot is fetched again for the item.
 		cTexture* slot = GetTexture(i);
 		if ((slot->m_flags & 1) == 0) {
 			item = GetTexture(i);
@@ -150,7 +149,7 @@ int cTexture::Load()
 			int result;
 			// DUP-TAIL (fr8): the check / upload / release tail is written in both arms
 			if (m_mapType == tMapTypeBump) {
-				result = FUN_004bf920(m_name, &image);
+				result = LoadNormalMapMIPFile(m_name, &image);
 				if (result != 1) {
 					return 0;
 				}
