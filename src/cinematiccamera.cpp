@@ -3,6 +3,7 @@
 
 #include "cinematicmanager.h"
 #include "maths.h"
+#include "spline.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -110,7 +111,7 @@ void cCinematicCamera::InitialiseObject()
 		sprintf(buffer, "cine_track%i", index);
 		cObject* track = cObject::GetcObject(String24(buffer), 0, 0);
 		if (track) {
-			SetTrackSpline((cUnk0x45b5d0Obj*) track);
+			SetTrackSpline((cSpline*) track);
 		}
 	}
 
@@ -155,11 +156,11 @@ cCinematicSpline* cCinematicCamera::GetSpline()
 }
 
 // FUNCTION: LEGORACERS2 0x45b5d0
-void cCinematicCamera::SetTrackSpline(const cUnk0x45b5d0Obj* p_target)
+void cCinematicCamera::SetTrackSpline(const cSpline* p_target)
 {
-	m_trackSpline = (cUnk0x45b5d0Obj*) p_target;
-	m_unk0x84 = p_target->m_unk0x58->m_unk0x00;
-	m_unk0x90 = p_target->m_unk0x58->m_unk0x20;
+	m_trackSpline = p_target;
+	m_unk0x84 = p_target->m_points[0].m_pos;
+	m_unk0x90 = p_target->m_points[1].m_pos;
 	m_unk0x90 -= m_unk0x84;
 	m_unk0x9c = 1.0f / m_unk0x90.GetLengthSquared();
 }

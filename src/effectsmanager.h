@@ -186,6 +186,7 @@ public:
 	int UpdateObject(float p_time);  // VTable0x18: vtable+0x18
 	void ShutDownObject();         // vtable+0x1c
 	void Render();         // vtable+0x30
+	cExplosionManager* FUN_00496130(); // 0x496130: returns m_pExplosionManager
 
 	cUnk0x532d28* m_pFXCarSmoke;  // 0x58
 	cEffectWind* m_pFXWind;  // 0x5c

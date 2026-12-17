@@ -169,15 +169,15 @@ void cBonusPickup::StateInAir(float p_time)
 // Inline, defined after its one caller (0x495ff0), so that caller keeps the call and the body is a
 // COMDAT the link folds with cMobilePhysics::GetpParentPhysics (the original's cMobilePhysics slot 0x28 is 0x496120).
 // FUNCTION: LEGORACERS2 0x496120 FOLDED
-inline cUnk0x496120* cGameManager::FUN_00496120()
+inline cEffectsManager* cGameManager::FUN_00496120()
 {
-	return (cUnk0x496120*) m_pEffectsManager; // the "Effects Manager"
+	return m_pEffectsManager; // the "Effects Manager"
 }
 
 // FUNCTION: LEGORACERS2 0x496130
-cUnk0x496130* cUnk0x496120::FUN_00496130()
+cExplosionManager* cEffectsManager::FUN_00496130()
 {
-	return m_unk0x64;
+	return m_pExplosionManager;
 }
 
 // FUNCTION: LEGORACERS2 0x496140

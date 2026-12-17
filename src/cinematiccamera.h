@@ -31,17 +31,7 @@ public:
 	void AttachLastCP(cAtomPhysics* p_physics, Vector& p_offset); // PS2, unreferenced (no PC code) (hdr28)
 };
 
-// The object a camera tracks: only the pointer at +0x58 is used, to two positions.
-struct sUnk0x45b5d0State {
-	Vector m_unk0x00;     // 0x00
-	char m_unk0x0c[0x14]; // 0x0c
-	Vector m_unk0x20;     // 0x20
-};
-
-class cUnk0x45b5d0Obj : public cObject {
-public:
-	sUnk0x45b5d0State* m_unk0x58; // 0x58
-};
+class cSpline; // spline.h
 
 // Camera used by the race cinematics ("cCinematicCamera"), 0xa4 bytes.
 // VTABLE: LEGORACERS2 0x532310
@@ -60,14 +50,14 @@ public:
 
 	void SetSpline(cObject* p_spline);
 	cCinematicSpline* GetSpline();
-	void SetTrackSpline(const cUnk0x45b5d0Obj* p_target);
+	void SetTrackSpline(const cSpline* p_target);
 	float GetTrackPosition(const Vector* p_pos);
 
 	Vector m_unk0x58;           // 0x58
 	Vector m_unk0x64;           // 0x64 horizontal direction
 	Vector m_unk0x70;           // 0x70
 	cCinematicSpline* m_spline;   // 0x7c
-	cUnk0x45b5d0Obj* m_trackSpline; // 0x80
+	const cSpline* m_trackSpline;   // 0x80
 	Vector m_unk0x84;           // 0x84
 	Vector m_unk0x90;           // 0x90
 	float m_unk0x9c;           // 0x9c

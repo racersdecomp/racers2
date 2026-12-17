@@ -9,6 +9,8 @@
 #include "mobilebody.h"
 #include "controller.h"
 #include "inputdevice.h"
+#include "aisupervisor.h"
+#include "camera.h"
 #include <math.h>
 
 #define AT(T, p, off) (*(T*) ((char*) (p) + (off)))
@@ -66,9 +68,9 @@ void cEffectCameraShaker::Update(float p_time)
 
 	// Sum the push on each car.
 	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-		sUnk0x684Kart* kart = (sUnk0x684Kart*) gpRaceData->m_pRacer[i];
+		cLegoRacer* kart = gpRaceData->m_pRacer[i];
 		if (kart) {
-			sUnk0x684Car* car = kart->m_unk0xa8;
+			cCamera* car = kart->m_unk0xa8;
 			if (car) {
 				// zeroed by the constructor: sum's pieces are numbered at the add below, after push's (X16)
 				Vector sum(0.0f, 0.0f, 0.0f);
@@ -78,7 +80,7 @@ void cEffectCameraShaker::Update(float p_time)
 					if (item->m_kind >= tShakeLocalFading && item->m_kind <= tShakeLocalConstant) {
 						sShakerVec d;
 						d.Vector::operator=(item->m_pos);
-						Vector* pos = car->m_unk0x58.GetPos();
+						Vector* pos = car->GetPos();
 						d -= *pos;
 						float dist = d.LengthSqZyx();
 						dist = (float) sqrt(dist);
@@ -101,12 +103,12 @@ void cEffectCameraShaker::Update(float p_time)
 
 					// Rumble on the first frame of an entry.
 					if (kart->m_unk0x68 == 1) {
-						cController* record = gpControlInterface->GetController((cObject*) kart, 0, 0, 1);
+						cController* record = gpControlInterface->GetController(kart, 0, 0, 1);
 						if (record) {
 							cInputDevice* device = record->GetRealDevice();
 							if (device && device->IsAForceFeedbackDevice()) {
 								if (p_time + item->m_unk0x14 == item->m_unk0x10) {
-									cInputDevice* rumble = kart->m_unk0x1f0;
+									cInputDevice* rumble = kart->m_unk0x1ec.m_device;
 									float life = item->m_unk0x10;
 									if (rumble) {
 										float mag = (float) sqrt(push.LengthSqZyx());
@@ -128,7 +130,7 @@ void cEffectCameraShaker::Update(float p_time)
 					}
 				}
 
-				car->m_unk0x330 = sum;
+				car->m_shakeDelta = sum;
 			}
 		}
 	}

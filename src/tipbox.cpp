@@ -146,7 +146,7 @@ void cMenuBox::Begin(eMenuBoxMode p_kind, void* p_source)
 	case tMenuBoxModeMenuItem: {
 		cMenuItem* item = (cMenuItem*) p_source;
 		int flag = item->m_separateFromMenu;
-		cUnk0x5544a8* mgr = gTheGameManager.m_pMenuManager;
+		cMenuManager* mgr = gTheGameManager.m_pMenuManager;
 		if (flag == 0) {
 			m_NextMenuBoxType = tMenuBoxStyleViewPort;
 		}
@@ -455,7 +455,7 @@ void cMenuBox::SetClipWindow()
 	max -= corner;
 	switch (m_kind) {
 	case tMenuBoxModeMenu: {
-		cUnk0x5544a8* mgr = (cUnk0x5544a8*) m_source;
+		cMenuManager* mgr = (cMenuManager*) m_source;
 		mgr->SetMenuClipWindow(min, max);
 		if (m_CurrTabActive) {
 			sVec2 extraMin = m_CurrTabPos;
@@ -665,7 +665,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, const sPoint2& p_pos, const sPo
 // FUNCTION: LEGORACERS2 0x418fd0
 int cMenuBox::GetNextMenuType(int& p_style, int& p_extra)
 {
-	cUnk0x5544a8* menu = (cUnk0x5544a8*) m_source;
+	cMenuManager* menu = (cMenuManager*) m_source;
 	int page = menu->m_target;
 	if (page >= FirstSecondariesMenu && page <= LastSecondariesMenu) {
 		// char local + if/else (as 0x410d70): the if/else folds to `and 1` after the char's movsx is fixed
@@ -728,7 +728,7 @@ int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2& p_pos, sPoint2& p_size,
 		hasExtra = 0;
 		switch (m_kind) {
 		case tMenuBoxModeMenu: {
-			cUnk0x5544a8* menu = (cUnk0x5544a8*) m_source;
+			cMenuManager* menu = (cMenuManager*) m_source;
 			if (!menu->FindMenuMaxStringWidth(min, max)) {
 				return 0;
 			}
@@ -866,7 +866,7 @@ void cMenuBoxManager::End()
 void cMenuBoxManager::Update(float p_time)
 {
 	if (m_enabled && m_Mode) {
-		cUnk0x5544a8* menu = gTheGameManager.m_pMenuManager;
+		cMenuManager* menu = gTheGameManager.m_pMenuManager;
 		if (menu->m_screen != m_CurrMenuType) {
 			m_CurrMenuType = menu->m_screen;
 			int count = 3;

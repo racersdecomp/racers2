@@ -319,7 +319,6 @@ struct sInitLegoRacer;
 class cScreenPrint;
 class cCamera;
 // cHudResources (0x78): gamemanager.h typedef of cSecondaryManager.
-class cUnk0x496120;
 class cLegoRacer;
 struct cRect;
 
@@ -425,7 +424,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4071c0
 	virtual int GetObjectSize() { return 0x9be0; } // slot 20
 
-	cUnk0x496120* FUN_00496120(); // 0x496120: returns m_pEffectsManager (bonuspickup.h)
+	cEffectsManager* FUN_00496120(); // 0x496120: returns m_pEffectsManager (bonuspickup.cpp)
 
 	// Empty: 0x479030, the shared bare ret the original link folded many empty functions into.
 	// It is annotated as cSecondaryEffectsManager::Render, so call that copy.

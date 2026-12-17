@@ -435,7 +435,7 @@ void cWeaponBloodhound::Render()
 {
 	if (m_state >= tWeaponStateReleased && m_unk0x188 > tBloodhoundLaunch) {
 		cObject::Render();
-		sUnk0x48Placement* placement = (sUnk0x48Placement*) m_pRenderObject;
+		cRenderObject* placement = m_pRenderObject;
 		Vector pos = placement->m_pos;
 		float fade = m_unk0x1f0;
 		float scaled = fade * 255.0f;

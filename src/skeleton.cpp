@@ -66,7 +66,7 @@ void cSkeleton::PreRenderFunc()
 	unsigned int flags = (m_skeletonDisplayOff |= 0x4000);
 	if ((flags & 0x2000) && (flags & 0x1000) && (flags & 4) != 1) {
 		if (m_unk0x284) {
-			if (!GetPlatformSpecificAccelerator()->SkeletalPreRender((cRenderSkin*) m_unk0x284)) {
+			if (!GetPlatformSpecificAccelerator()->SkeletalPreRender(m_unk0x284)) {
 				m_unk0x284->ProcessBlendVertices();
 				m_unk0x284->UpdateModel();
 			}
@@ -132,9 +132,9 @@ void cSkeleton::InitialiseObject()
 	m_unk0x1f8 = Vector(0, 0, 0);
 	RefreshSkeletonForNewFrame();
 
-	m_unk0x284 = (cUnk0x284*) m_pRenderObject->m_pModel->m_pRenderSkin;
+	m_unk0x284 = m_pRenderObject->m_pModel->m_pRenderSkin;
 	if (m_unk0x284) {
-		m_unk0x284->m_unk0x00 = (int) this;
+		m_unk0x284->m_unk0x00 = (sSkinOwner*) this;
 		m_unk0x284->m_unk0x14 = 1;
 		m_skeletonDisplayOff |= 0x1000;
 	}
