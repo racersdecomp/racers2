@@ -1687,7 +1687,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	progress->Update(0);
 
 	// The character.
-	sMiniFigDesc figure(0, 5, 0, 0, 0, NoName);
+	sInitLegoMiniFig figure(0, 5, 0, 0, 0, NoName);
 	m_pMiniFig = new cLegoMiniFig(figure);
 	m_pMiniFig->InitialiseObject();
 	progress->SetLoadingProgress(0.33f);

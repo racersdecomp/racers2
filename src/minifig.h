@@ -13,8 +13,8 @@
 // 8-byte aligned, 0x68 apart; an original variable sits at 0x56cc94 = fig_init + 0x64)
 // PS2 sInitLegoMiniFig (Minifigs.cpp): an sInitCObject head built with cObjectControl(1, 0, ...) (= word 2; op63, was a
 // raw-int flag union with an invented head helper).
-struct sMiniFigDesc : public sInitCObject {
-	sMiniFigDesc(cLegoRacer* p_a, int p_b, int p_c, int p_d, int p_e, const String24& p_name);
+struct sInitLegoMiniFig : public sInitCObject {
+	sInitLegoMiniFig(cLegoRacer* p_a, int p_b, int p_c, int p_d, int p_e, const String24& p_name);
 
 	cLegoRacer* m_unk0x34;      // 0x34
 	int m_unk0x38;              // 0x38
@@ -145,7 +145,7 @@ public:
 	static const float m_FigRunSpeedHigh; // PS2 cLegoMiniFig::m_FigRunSpeedHigh (0x531b34)
 	static const float m_FigRunSpeedHighest; // PS2 cLegoMiniFig::m_FigRunSpeedHighest (0x531b38)
 	void ModeNoAnimation(float p_time); // PS2 name (no PC body; return type not attested)
-	cLegoMiniFig(sMiniFigDesc& p_desc); // 0x44f450
+	cLegoMiniFig(sInitLegoMiniFig& p_desc); // 0x44f450
 	~cLegoMiniFig();                    // 0x44f560
 	int UpdateObject(float p_time);   // VTable0x18: vtable+0x18 (0x44f250)
 	void InitialiseObject();            // vtable+0x10 (0x44ec50)

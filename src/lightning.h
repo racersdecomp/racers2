@@ -20,8 +20,8 @@ struct sLightningMaterial {
 };
 
 // Description of a lightning object, 0x70 bytes; the object keeps a copy at +0x2038.
-struct sLightningDesc {
-	sLightningDesc() : m_head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)) {}
+struct sInitLightning {
+	sInitLightning() : m_head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)) {}
 
 	sInitCObject m_head; // 0x00
 	Vector m_start;            // 0x34
@@ -42,7 +42,7 @@ class cLightningThread {
 public:
 	cLightningThread() : m_unk0x7c8(0) {}
 
-	void Initialise(sLightningDesc& p_desc, int p_material, int p_texture); // build the mesh
+	void Initialise(sInitLightning& p_desc, int p_material, int p_texture); // build the mesh
 	void UpdateBezier(int p_init);                                              // next set of random control points
 	int Update();                                                         // update the points, 1
 	void UpdateVertexBuffer();                                                        // write the vertices
@@ -55,7 +55,7 @@ public:
 	int m_unk0x600;                 // 0x600 frames left before new control points
 	int m_unk0x604;                 // 0x604 frames per curve
 	int m_unk0x608;                 // 0x608 which curve is the newer
-	sLightningDesc* m_desc;         // 0x60c
+	sInitLightning* m_desc;         // 0x60c
 	Vector m_unk0x610[0x20];        // 0x610 points of the bolt
 	Vector m_unk0x790;               // 0x790 side vector
 	Vector m_unk0x79c;               // 0x79c up vector
@@ -86,7 +86,7 @@ public:
 	virtual void RenderDirectly(void* p_a);      // VTable0x34: 0x4fdbd0
 
 	cLightningThread m_unk0x058[4];   // 0x058
-	sLightningDesc m_desc;          // 0x2038
+	sInitLightning m_desc;          // 0x2038
 	int m_unk0x20a8;                // 0x20a8 material
 	int m_unk0x20ac;                // 0x20ac bolt texture
 	int m_unk0x20b0;                // 0x20b0 flare texture

@@ -321,3 +321,13 @@ carbuilderwheel.cpp	desc	done	builds sInitGeneralStatic then sInitLegoBrickObjec
 checkpoint.cpp	desc	done	cCheckPoint(sInitCheckPoint&) and cCheckPointSupervisor(sInitCheckPointSupervisor&) as PS2 HIGH 0x4bb9f0 0x4bbf60	son215
 cinematiccamera.cpp	desc	done	cCinematicCamera(sInitCinematicCamera*) PS2 HIGH 0x45b2b0; cCinematicTarget reads only the placement (no PS2 ctor symbol)	son215
 clouds.cpp	desc	done	sCloudsDesc renamed to sInitClouds : sInitCObject; cClouds(sInitClouds*) PS2 HIGH 0x46a940	son215
+legowheel.cpp	desc	done	cLegoWheel(sInitWheel*) as PS2 (HIGH); sInitWheel : sInitGeneralMobile	son217
+light.cpp	desc	open	sLightDesc repeats the sInitCObject head and light ctors cast desc to it; needs sLightDesc : sInitCObject / per-class sInit*; no PS2 ctor symbol	son217
+lightning.cpp	desc	open	renamed to sInitLightning (Initialise PS2 HIGH); head still a member and cLightning(sObjectDesc*) casts to it; no PS2 ctor symbol	son217
+mapmarker.cpp	desc	open	sInitMapMarker : sInitCObject exists but cMapMarker(sObjectDesc*) casts to it; no PS2 ctor symbol	son217
+minifigfactory.cpp	desc	done	fig_init is sInitLegoMiniFig (PS2 HIGH 0x44f450); factory record sMiniFigParams : sInitCObject, sObjectDesc casts gone	son217
+mobilebody.cpp	desc	open	cMobilePhysics takes sInitMobilePhysics (HIGH) but cWorldProperties casts sObjectDesc to sWorldPropertiesDesc (head copied, not a base); no PS2 ctor symbol	son217
+objectfactory.cpp	desc	n/a	MakeGameObj(int, void*) as PS2; names no desc struct	son217
+objectlist.cpp	desc	done	cObject(eObjType, sInitCObject*, cAtomPhysics*) as PS2 (HIGH 0x4a2e20); sObjectDesc : sInitCObject	son217
+patch.cpp	desc	done	g_patchInit is sInitCObject; factory passes sInitGeneralStatic* to cGeneralStatic	son217
+pausemode.cpp	desc	done	cPauseMode(sInitCObject&): head-only desc, no PS2 ctor symbol	son217
