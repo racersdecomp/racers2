@@ -13,24 +13,6 @@
 #include <string.h>
 
 // UNIT-COUNT-PAD: 48 symbols; the file-context tie (G10) of LoadMenuBoxTextures 0x4360d0 (tools/header_pads.tsv).
-// op126 (header batch 12-15): with the PS2 dead declarations SetEditorSleepAll / ResetBuffer / CopyOverlay /
-// eGetSurfaceIndex (+6 here) the exact sizes are 25 and 31 (g10solve --system; full build 25 = 100.00, was 54).
-// son104 (PS2-DECL batch, 65 PS2 method declarations): exact sizes become 22 and 28 (full build 22 = 100.00 on the merged tree).
-// son112 (final batch re-solve after HDR-1..4 + D0 + son104): g10solve --system exact at D=0 and D=58 -> sizes 22 and 16; full build pad 16 = 100.00, no other row moves vs pad 22 (smallest exact kept).
-// The real declarations are not identified.
-// resolve-pads (g10solve --resolve-pads): was 16, exact D = 50,56
-// resolve-pads (g10solve --resolve-pads): was 2, exact D = 2,60
-// resolve-pads (g10solve --resolve-pads): was 4, exact D = 57,63
-// resolve-pads (g10solve --resolve-pads): was 3, exact D = 54,60
-// resolve-pads (g10solve --resolve-pads): was 57, exact D = 46,52
-// resolve-pads (g10solve --resolve-pads): was 39, exact D = 14,20
-// resolve-pads (g10solve --resolve-pads): was 53, exact D = 57,63
-// resolve-pads (g10solve --resolve-pads): was 46, exact D = 45,51
-// resolve-pads (g10solve --resolve-pads): was 27, exact D = 57,63
-// resolve-pads (g10solve --resolve-pads): was 20, exact D = 11,17
-// resolve-pads (g10solve --resolve-pads): was 31, exact D = 1,7
-// resolve-pads (g10solve --resolve-pads): was 32, exact D = 15,21
-// resolve-pads (g10solve --resolve-pads): was 47, exact D = 1,7
 extern int g_tempHudPad0, g_tempHudPad1, g_tempHudPad2, g_tempHudPad3, g_tempHudPad4, g_tempHudPad5, g_tempHudPad6, g_tempHudPad7, g_tempHudPad8, g_tempHudPad9, g_tempHudPad10, g_tempHudPad11, g_tempHudPad12, g_tempHudPad13, g_tempHudPad14, g_tempHudPad15, g_tempHudPad16, g_tempHudPad17, g_tempHudPad18, g_tempHudPad19, g_tempHudPad20, g_tempHudPad21, g_tempHudPad22, g_tempHudPad23, g_tempHudPad24, g_tempHudPad25, g_tempHudPad26, g_tempHudPad27, g_tempHudPad28, g_tempHudPad29, g_tempHudPad30, g_tempHudPad31, g_tempHudPad32, g_tempHudPad33, g_tempHudPad34, g_tempHudPad35, g_tempHudPad36, g_tempHudPad37, g_tempHudPad38, g_tempHudPad39, g_tempHudPad40, g_tempHudPad41, g_tempHudPad42, g_tempHudPad43, g_tempHudPad44, g_tempHudPad45, g_tempHudPad46, g_tempHudPad47;
 
 // Unit 0x4341a0 - 0x4377b0. 0x4341a0/0x4341b0 is maths.h's initialiser pair (not annotated); the
