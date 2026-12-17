@@ -12,15 +12,15 @@ cParticleManager gParticleManager;
 // FUNCTION: LEGORACERS2 0x4bd2e0
 void cParticleManager::InitialiseObject()
 {
-	cParticle* prev = 0;
+	cParticleLink* prev = 0;
 
 	cObject::InitialiseObject();
 
-	m_pool = new cParticle[4000];
+	m_pool = new cParticleLink[4000];
 	m_used = 0;
 	m_free = m_pool;
 
-	cParticle* node = m_pool;
+	cParticleLink* node = m_pool;
 	for (int i = 0; i < 4000; i++) {
 		node->m_prev = prev;
 		prev = node;
@@ -106,7 +106,7 @@ void cParticleManager::UnregisterRenderer(cEffectRenderer* p_client)
 // FUNCTION: LEGORACERS2 0x4bd4f0
 cParticle* cParticleManager::GetParticle()
 {
-	cParticle* node = m_free;
+	cParticleLink* node = m_free;
 	if (node == 0) {
 		return 0;
 	}
@@ -136,8 +136,9 @@ cParticle* cParticleManager::GetParticle()
 void cParticleManager::FreeParticle(cParticle* p_node)
 {
 	if (p_node) {
-		cParticle* next = p_node->m_next;
-		cParticle* prev = p_node->m_prev;
+		cParticleLink* link = static_cast<cParticleLink*>(p_node);
+		cParticleLink* next = link->m_next;
+		cParticleLink* prev = link->m_prev;
 		if (next) {
 			next->m_prev = prev;
 		}
@@ -147,9 +148,9 @@ void cParticleManager::FreeParticle(cParticle* p_node)
 		else {
 			m_used = next;
 		}
-		p_node->m_next = m_free;
-		p_node->m_prev = 0;
-		m_free = p_node;
+		link->m_next = m_free;
+		link->m_prev = 0;
+		m_free = link;
 	}
 }
 

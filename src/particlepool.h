@@ -32,9 +32,9 @@ public:
 
 	int m_count;                         // 0x58
 	cEffectRenderer* m_clients[16];   // 0x5c
-	cParticle* m_pool;            // 0x9c
-	cParticle* m_used;            // 0xa0
-	cParticle* m_free;            // 0xa4
+	cParticleLink* m_pool;        // 0x9c
+	cParticleLink* m_used;        // 0xa0
+	cParticleLink* m_free;        // 0xa4
 };
 
 extern cParticleManager gParticleManager;

@@ -7,10 +7,9 @@
 #include "bgra.h"         // cBGRA (cParticle Colour / ColourStore)
 
 // PS2 name cParticle (Particles.cpp; the pool is cParticleManager)
-// SIZE 0x68
+// SIZE 0x60
 class cParticle {
 public:
-	cParticle() : m_prev(0), m_next(0) {}
 
 	// Inline colour setter (PS2 inlines it everywhere). VC6 does not inline an inline function whose by-value class
 	// argument comes from an implicit conversion and builds that argument in the argument slot: the three callers
@@ -48,8 +47,17 @@ public:
 		float m_userFloats[5]; // 0x4c
 		int m_userInts[5];     // 0x4c
 	};
-	cParticle* m_prev;  // 0x60
-	cParticle* m_next;  // 0x64
+};
+
+// PS2 cParticleLink (Particles.cpp; its ctor zeroes +0x60 / +0x64): a cParticle plus the free / used list
+// links. cParticleManager's pool is an array of these. Base vs leading member is not attested (no PS2 DWARF).
+// SIZE 0x68
+class cParticleLink : public cParticle {
+public:
+	cParticleLink() : m_prev(0), m_next(0) {}
+
+	cParticleLink* m_prev; // 0x60
+	cParticleLink* m_next; // 0x64
 };
 
 // PS2 cEffectRenderer (size 4, vptr only): the common base of the effect renderers the particle manager
