@@ -76,11 +76,11 @@ void cLaserEffect::InitialiseObject()
 			offsetB *= m_spiralRadius;
 			centreB += offsetB;
 
-			sLaserRing ringA;
-			sLaserRing ringB;
+			cVectorRing ringA;
+			cVectorRing ringB;
 			ringA.Build(centreA, m_dir, m_tubeRadius);
 			ringB.Build(centreB, m_dir, m_tubeRadius);
-			m_bolts[i].Build(*ringA.m_pts, *ringB.m_pts, m_color);
+			m_bolts[i].Build(ringA, ringB, m_color);
 		}
 
 		if (m_tailAlphaStep == 0) {
@@ -186,20 +186,18 @@ void cQuadRing::Render()
 cTextureRect g_laserQuadDefaults = cTextureRect(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
 // FUNCTION: LEGORACERS2 0x478890
-void cQuadRing::Build(const Vector& p_ringARef, const Vector& p_ringBRef, const cBGRA& p_color)
+void cQuadRing::Build(const cVectorRing& p_ringA, const cVectorRing& p_ringB, const cBGRA& p_color)
 {
-	const Vector* p_ringA = &p_ringARef;
-	const Vector* p_ringB = &p_ringBRef;
 	cPolygon* quad = m_quads;
 	for (int i = 0; i < 8; i++, quad++) {
 		int j = i - 1;
 		if (i == 0) {
 			j = 7;
 		}
-		quad->m_verts[0].m_pos = p_ringA[i];
-		quad->m_verts[1].m_pos = p_ringB[i];
-		quad->m_verts[2].m_pos = p_ringA[j];
-		quad->m_verts[3].m_pos = p_ringB[j];
+		quad->m_verts[0].m_pos = p_ringA.m_pts[i];
+		quad->m_verts[1].m_pos = p_ringB.m_pts[i];
+		quad->m_verts[2].m_pos = p_ringA.m_pts[j];
+		quad->m_verts[3].m_pos = p_ringB.m_pts[j];
 		cBGRA color = p_color;
 		quad->m_verts[0].m_color = color;
 		quad->m_verts[1].m_color = color;
@@ -223,7 +221,7 @@ void cQuadRing::Build(const Vector& p_ringARef, const Vector& p_ringBRef, const 
 }
 
 // FUNCTION: LEGORACERS2 0x4789b0
-void sLaserRing::Build(const Vector& p_centre, const Vector& p_axis, float p_radius)
+void cVectorRing::Build(const Vector& p_centre, const Vector& p_axis, float p_radius)
 {
 	float step = DOUBLE_PI * 0.125f;
 	Vector start;

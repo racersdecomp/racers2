@@ -10,25 +10,25 @@
 // Unit 0x4780f0 - 0x478bc0: cLaserEffect, a beam drawn as a chain of 8-sided tubes ("bolts") between
 // two points, its factory and a few helpers.
 
+// Eight points around a circle (a ring of the tube).
+// SIZE 0x60
+struct cVectorRing {
+	void Build(const Vector& p_centre, const Vector& p_axis, float p_radius);
+
+	Vector m_pts[8]; // 0x00
+};
+
 // The 8 quads that wrap one segment of the beam, plus one spare dword.
 // SIZE 0x384
 struct cQuadRing {
 	cQuadRing() {}
 
 	void SetAlpha(unsigned char p_alpha);
-	void Build(const Vector& p_ringA, const Vector& p_ringB, const cBGRA& p_color);
+	void Build(const cVectorRing& p_ringA, const cVectorRing& p_ringB, const cBGRA& p_color);
 	void Render();
 
 	cPolygon m_quads[8]; // 0x00
 	unsigned char m_alpha; // 0x380
-};
-
-// Eight points around a circle (a ring of the tube).
-// SIZE 0x60
-struct sLaserRing {
-	void Build(const Vector& p_centre, const Vector& p_axis, float p_radius);
-
-	Vector m_pts[8]; // 0x00
 };
 
 void PerpendicularVector(Vector& p_out, const Vector& p_axis);
