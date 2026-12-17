@@ -39,7 +39,7 @@
 
 // The application GUID passed to DirectPlay (EnumHosts / Host).
 // Hand-written zero fill with the destination in a function-level local named zeroDst (it lives in
-// memory, which also forces an ebp frame); same sequence as FUN_inline_ZeroMemory in rendergroupcache.h.
+// memory, which also forces an ebp frame); same sequence as fmemclear in rendergroupcache.h.
 #define ZERO_ASM(p_size, p_label)                                                                      	{                                                                                                   		__asm mov edx, p_size __asm mov eax, 0 __asm mov ecx, edx __asm mov edi, zeroDst               		__asm shr ecx, 2 __asm jecxz p_label##_bytes __asm rep stosd __asm p_label##_bytes:             		__asm mov ecx, edx __asm and ecx, 3 __asm je p_label##_done __asm rep stosb                    		__asm p_label##_done:                                                                           	}
 
 // GLOBAL: LEGORACERS2 0x535bd8

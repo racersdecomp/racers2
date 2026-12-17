@@ -342,16 +342,16 @@ void cMechBody::ProcessMessage(String24& p_name, void* p_data)
 {
 	cLegoRacer* driver = m_unk0x2a4;
 	if (driver && driver->m_racerType == tRacerTypeMarsBoss) {
-		if (p_name.FUN_inline_Equals(&g_hitByCorkScrew)) {
+		if (p_name == g_hitByCorkScrew) {
 			driver->HitRacerWithWeapon(4, 255.0f, 0);
 		}
 
-		if (p_name.FUN_inline_Equals(&g_hitBySlizer)) {
+		if (p_name == g_hitBySlizer) {
 			m_unk0x2a4->HitRacerWithWeapon(5, 0.0f, 0);
 			((cLegoWeapon*) p_data)->DeactivateWeapon();
 		}
 
-		if (p_name.FUN_inline_Equals(&LRMSG_HitByBloodhound)) {
+		if (p_name == LRMSG_HitByBloodhound) {
 			m_unk0x2a4->HitRacerWithWeapon(3, 170.0f, 0);
 		}
 	}

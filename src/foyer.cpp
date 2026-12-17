@@ -228,7 +228,7 @@ int cFoyerManager::UpdateObject(float p_time)
 			SetChallengePositions(gTheGameManager.m_pStoryManager->m_unk0x1de4);
 		}
 
-		FUN_inline_GetFrameTimer()->ResetTimer(0);
+		FUN_inline_GetLoopTimeController()->ResetTimer(0);
 		return 1;
 	}
 	case tFoyerStateIdle: {
@@ -341,7 +341,7 @@ int cFoyerManager::UpdateObject(float p_time)
 	case tFoyerStateStartRace: {
 		EndFoyer();
 		gpRaceData->m_raceType = tRaceTypeAdventureRace;
-		FUN_inline_Unk554470()->SetRaceData();
+		FUN_inline_SecondaryManager()->SetRaceData();
 		int next = gpRaceData->m_worldID;
 		gTheGameManager.m_gameState = tGSDestroyWorld;
 		gTheGameManager.m_waiting = 0;
@@ -356,7 +356,7 @@ int cFoyerManager::UpdateObject(float p_time)
 	case tFoyerStateStartBonus: {
 		EndFoyer();
 		gpRaceData->m_raceType = tRaceTypeBonusGame;
-		FUN_inline_Unk554470()->SetRaceData();
+		FUN_inline_SecondaryManager()->SetRaceData();
 		int next = gpRaceData->m_worldID;
 		gTheGameManager.m_gameState = tGSDestroyWorld;
 		gTheGameManager.m_waiting = 0;
@@ -364,7 +364,7 @@ int cFoyerManager::UpdateObject(float p_time)
 		return 1;
 	}
 	case tFoyerStatePrompt: {
-		unsigned int buttons = FUN_inline_Unk554470()->m_pControls->ReadButtons() & 0x202;
+		unsigned int buttons = FUN_inline_SecondaryManager()->m_pControls->ReadButtons() & 0x202;
 		m_unk0x158 = m_unk0x158 - p_time;
 		if (m_unk0x158 < 0.0f || buttons != 0) {
 			gTheGameManager.m_pNPCTextManager->RemoveNPCText();

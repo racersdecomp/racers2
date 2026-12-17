@@ -29,14 +29,14 @@ void cSplineSkeleton::InitialiseObject()
 	int same;
 	{
 		String24 empty(g_emptyName);
-		same = m_name.FUN_inline_Equals(&empty);
+		same = m_name == empty;
 	}
 
 	if (!same) {
 		m_spline = (cSplineObject*) cObject::GetcObject(m_name, 1, 0);
 		{
 			String24 empty(g_emptyName);
-			same = m_targetName.FUN_inline_Equals(&empty);
+			same = m_targetName == empty;
 		}
 
 		if (!same) {

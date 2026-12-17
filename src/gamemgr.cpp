@@ -535,7 +535,7 @@ int cGameManager::UpdateObject(float p_time)
 	case tGSFoyer:
 		if (m_waiting == 0) {
 			LoadFoyer();
-			FUN_inline_GetFrameTimer()->ResetTimer(0);
+			FUN_inline_GetLoopTimeController()->ResetTimer(0);
 			gTheGameManager.SetCamerasActive();
 			m_pFoyerManager->Begin();
 			m_waiting = 1;
@@ -596,7 +596,7 @@ int cGameManager::UpdateObject(float p_time)
 	case tGSBattle:
 		if (m_waiting == 0) {
 			LoadTrack();
-			FUN_inline_GetFrameTimer()->ResetTimer(0);
+			FUN_inline_GetLoopTimeController()->ResetTimer(0);
 			if (m_pNetControl->m_mode == eNetControlModeNone) {
 				m_pBattleManager->m_state = 0;
 			}
@@ -608,7 +608,7 @@ int cGameManager::UpdateObject(float p_time)
 	case tGSBonus:
 		if (m_waiting == 0) {
 			LoadTrack();
-			FUN_inline_GetFrameTimer()->ResetTimer(0);
+			FUN_inline_GetLoopTimeController()->ResetTimer(0);
 			m_pBonusGameManager->Begin(gpRaceData->m_trackID - 1);
 			m_waiting = 1;
 		}
@@ -1471,7 +1471,7 @@ void cGameManager::PlayBootVideos()
 		player->PlayVideo(path.m_name, i != 0);
 	}
 
-	FUN_inline_GetFrameTimer()->ResetTimer(0);
+	FUN_inline_GetLoopTimeController()->ResetTimer(0);
 	sound->Restore();
 }
 

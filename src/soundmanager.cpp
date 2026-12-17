@@ -580,7 +580,7 @@ cSoundVoice* cPS2SoundInterface::SfxGetSound(cObject* p_owner, const String24* p
 	if (p_owner) {
 		for (int i = 0; i < 0x200; i++) {
 			cSoundVoice* voice = &m_voices[i];
-			if (voice->m_active && voice->m_owner == p_owner && voice->m_name.FUN_inline_Equals(p_name)) {
+			if (voice->m_active && voice->m_owner == p_owner && voice->m_name == *p_name) {
 				return voice;
 			}
 		}

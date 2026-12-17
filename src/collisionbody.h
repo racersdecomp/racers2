@@ -159,8 +159,8 @@ public:
 };
 
 // Bounding sphere radius and box corners of a model: the data of scBoundingVolume. A separate base, not flat
-// members (the flat form was measured: notes/classes/sUnk0x1c.md NEG); no PS2 name for it.
-struct sUnk0x1c {
+// members (the flat form was measured: notes/classes/sUnk0x1c.md NEG); no PS2 name for it. UNSURE-NAME
+struct sBoundingVolumeData {
 	float m_radius; // 0x00
 	Vector m_min;    // 0x04
 	Vector m_max;    // 0x10
@@ -168,7 +168,7 @@ struct sUnk0x1c {
 
 // Bounds of a collision shell (PS2 scBoundingVolume: the same inline ctor (const Vector& min, const Vector& max); PS2
 // keeps an out-of-line copy in scInterface Implementation.cpp, PC inlines it in ResetBoundingBox and cCollisionShell(cTerrain2*)).
-struct scBoundingVolume : public sUnk0x1c {
+struct scBoundingVolume : public sBoundingVolumeData {
 	scBoundingVolume()
 	{
 		m_radius = 0;

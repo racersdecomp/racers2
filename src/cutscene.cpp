@@ -250,7 +250,7 @@ int cEventList::ProcessStateActive(float p_time)
 int cEventList::ProcessStateYesNo(float p_time)
 {
 	UpdateActors(p_time);
-	cSecondaryManager* state = FUN_inline_Unk554470();
+	cSecondaryManager* state = FUN_inline_SecondaryManager();
 	if (state->IsYesNoSubMenuActive() == 0) {
 		if (state->GetLastYesNoSubMenuResult() != 0) {
 			m_state = tEventListStateActive;
@@ -271,7 +271,7 @@ int cEventList::ProcessStateYesNo(float p_time)
 int cEventList::ProcessStateSparkyMenu(float p_time)
 {
 	UpdateActors(p_time);
-	cSecondaryManager* manager = FUN_inline_Unk554470();
+	cSecondaryManager* manager = FUN_inline_SecondaryManager();
 	if (manager->m_secState != tSSMenu && manager->m_secState != tSSLoad && manager->m_secState != tSSSave) {
 		m_state = tEventListStateActive;
 	}
@@ -307,7 +307,7 @@ void cEventList::ExecutePendingEvents()
 		}
 
 		if (m_unk0x9c8) {
-			unsigned int buttons = FUN_inline_Unk554470()->m_pControls->ReadButtons() & 0x202;
+			unsigned int buttons = FUN_inline_SecondaryManager()->m_pControls->ReadButtons() & 0x202;
 			if (!buttons && !m_unk0x9d0) {
 				m_unk0x9d0 = 1;
 			}
@@ -559,7 +559,7 @@ void cEventList::ProcessFastForward(float& p_time)
 	float t;
 	float f;
 	float q;
-	unsigned int bit = FUN_inline_Unk554470()->m_pControls->ReadButtons() & 1;
+	unsigned int bit = FUN_inline_SecondaryManager()->m_pControls->ReadButtons() & 1;
 	switch (m_unk0xa10) {
 	case tFastForwardOff:
 		if (bit != 0) {
@@ -636,7 +636,7 @@ void cEventList::EnterYesNoState()
 {
 	sVec2 pos;
 	pos.Set(0.5f, 0.65f);
-	FUN_inline_Unk554470()->StartYesNoSubMenu(pos, 0, -1, -1, -1, -1);
+	FUN_inline_SecondaryManager()->StartYesNoSubMenu(pos, 0, -1, -1, -1, -1);
 	m_state = tEventListStateYesNo;
 	m_unk0xa2c.FUN_inline_Clear();
 	cTriggerManager::Instance()->SetFFEffectEnabled(0);
@@ -648,7 +648,7 @@ void cEventList::EnterYesNoState()
 // FUNCTION: LEGORACERS2 0x4800f0
 void cEventList::EnterSparkyMenuState()
 {
-	FUN_inline_Unk554470()->StartMenu(tMenuSparkyFoyer);
+	FUN_inline_SecondaryManager()->StartMenu(tMenuSparkyFoyer);
 	m_state = tEventListStateSparkyMenu;
 	cTriggerManager::Instance()->SetFFEffectEnabled(0);
 	m_unk0xa10 = tFastForwardOff;

@@ -347,7 +347,7 @@ void cOcclusionDeterminer::SetupGridInformation(cTerrain2& p_terrain)
 				for (ty = 0; ty < 2; ty++) {
 					for (tx = 0; tx < 2; tx++) {
 						cOcclusionGridInfo* src =
-							FUN_inline_Cell(level - 1, x * 2 + tx, ty + y * 2);
+							GetGridInfo(level - 1, x * 2 + tx, ty + y * 2);
 						dst->m_centre.Min(src->m_centre);
 						dst->m_half.Max(src->m_half);
 					}
@@ -503,7 +503,7 @@ void cOcclusionDeterminer::SetupVisibleGridList(const Vector& p_pos)
 	for (int i = 0; i < m_invisibleCount; i++, entry++) {
 		int gx = entry->m_x;
 		int gy = entry->m_y;
-		cOcclusionGridInfo* cell = FUN_inline_Cell(0, gx, gy);
+		cOcclusionGridInfo* cell = GetGridInfo(0, gx, gy);
 		float top = cell->m_half.m_y + cell->m_centre.m_y;
 		if ((GetTerrainGridVisibility(gx, gy) & 4) == 0) {
 			gExitCluster = GetGridCluster(gx, gy);
@@ -555,7 +555,7 @@ int cOcclusionDeterminer::GetOcclusionLink(const Vector& p_pos, float p_radius, 
 			float maxZ = pos.m_z + p_radius;
 			float top = pos.m_y + p_radius;
 			for (level = 0; level < m_numLevels; level++, cellX = cellX >> 1, cellZ = cellZ >> 1) {
-				cOcclusionGridInfo* cell = FUN_inline_Cell(level, cellX, cellZ);
+				cOcclusionGridInfo* cell = GetGridInfo(level, cellX, cellZ);
 				Vector& centre = cell->m_centre; // UNSURE-REF: reference local reproduces original order; author intent unverified
 				Vector min;
 				min.m_x = centre.m_x - cell->m_half.m_x;
@@ -608,7 +608,7 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 	unsigned int state; // read unassigned when there are no levels, as in the original
 	int i;
 	for (i = m_numLevels - 1; i >= 0; i--) {
-		state = FUN_inline_Cell(i, x >> i, p_y >> i)->m_state; // PS2: the inline GetGridInfo(int,int,int)
+		state = GetGridInfo(i, x >> i, p_y >> i)->m_state;
 		if (state != tCellPartial) {
 			break;
 		}
@@ -711,7 +711,7 @@ int cOcclusionDeterminer::CreateViewingFrustumInformation(cCamera& p_camera)
 	int below = level - 1;
 	int width = m_width >> level;
 	int height = m_height >> level;
-	cOcclusionGridInfo* cell = FUN_inline_Cell(level, 0, 0);
+	cOcclusionGridInfo* cell = GetGridInfo(level, 0, 0);
 	Vector pos = p_camera.m_pos;
 	Matrix camera;
 	camera = p_camera.m_rot;
@@ -757,7 +757,7 @@ void cOcclusionDeterminer::CreateViewingFrustumInformation(int p_level, int p_x,
 	int next = p_level - 1;
 	int nextX = p_x + 1;
 	int nextY = p_y + 1;
-	cOcclusionGridInfo* cell = FUN_inline_Cell(p_level, p_x, p_y);
+	cOcclusionGridInfo* cell = GetGridInfo(p_level, p_x, p_y);
 	if (next >= 0) {
 		cell->m_state = CompareGridToFrustum(cell);
 		if (cell->m_state == tCellPartial) {

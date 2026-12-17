@@ -243,7 +243,7 @@ void cBonusGameManager::Begin(int p_flag)
 		m_debounced = 0;
 	}
 
-	FUN_inline_GetFrameTimer()->ResetTimer(0);
+	FUN_inline_GetLoopTimeController()->ResetTimer(0);
 }
 
 // FUNCTION: LEGORACERS2 0x497090
@@ -263,7 +263,7 @@ void cBonusGameManager::Restart()
 	gTheGameManager.m_pHUDManager->GetHUDForRacer(m_pRacer);
 	m_pRacer->m_camera->SetCameraActive();
 	m_pRacer->FreezePlayer(1);
-	FUN_inline_GetFrameTimer()->ResetTimer(0);
+	FUN_inline_GetLoopTimeController()->ResetTimer(0);
 	gTheGameManager.ReinitialiseObjectsAndManagers();
 	InitMapHUDItems();
 	InitScoreHUDItems();
@@ -290,7 +290,7 @@ void cBonusGameManager::QuitBonus(int p_a)
 	}
 
 	gpRaceData->m_raceType = tRaceTypeFoyer;
-	FUN_inline_Unk554470()->SetRaceData();
+	FUN_inline_SecondaryManager()->SetRaceData();
 	int pending = gpRaceData->m_worldID;
 	gTheGameManager.m_gameState = tGSDestroyWorld;
 	gTheGameManager.m_waiting = 0;
@@ -520,12 +520,12 @@ int cBonusGameManager::StateEndPause(float p_time)
 	}
 	else {
 		if (m_bSuccess == 0 || m_bBonusAwarded == 0) {
-			FUN_inline_Unk554470()->StartMenu(tMenuPostRace);
+			FUN_inline_SecondaryManager()->StartMenu(tMenuPostRace);
 			m_state = tBonusStatePostRaceMenu;
 		}
 		else {
 			m_state = tBonusStateBonusAwardMenu;
-			FUN_inline_Unk554470()->StartMenu(tMenuBonusAward);
+			FUN_inline_SecondaryManager()->StartMenu(tMenuBonusAward);
 			m_pRacer->SetIgnoreControllerInputs(1);
 			m_pRacer->StopPlayerMoving(1);
 		}
@@ -541,12 +541,12 @@ int cBonusGameManager::StateOutro(float p_time)
 		m_pRacer->SetIgnoreControllerInputs(1);
 		m_pRacer->StopPlayerMoving(1);
 		if (m_bSuccess == 0 || m_bBonusAwarded == 0) {
-			FUN_inline_Unk554470()->StartMenu(tMenuPostRace);
+			FUN_inline_SecondaryManager()->StartMenu(tMenuPostRace);
 			m_state = tBonusStatePostRaceMenu;
 			return 1;
 		}
 		m_state = tBonusStateBonusAwardMenu;
-		FUN_inline_Unk554470()->StartMenu(tMenuBonusAward);
+		FUN_inline_SecondaryManager()->StartMenu(tMenuBonusAward);
 		return 1;
 	}
 	return 0;
@@ -558,7 +558,7 @@ int cBonusGameManager::StatePostAwardMenu(float p_time)
 	p_time = p_time + m_timer;
 	m_timer = p_time;
 	if (p_time > c_unk0x534560) {
-		FUN_inline_Unk554470()->StartMenu(tMenuPostRace);
+		FUN_inline_SecondaryManager()->StartMenu(tMenuPostRace);
 		m_state = tBonusStatePostRaceMenu;
 	}
 	return 1;

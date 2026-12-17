@@ -33,7 +33,7 @@ cSplineLinker::cSplineLinker(sInitSplineLinker* p_desc)
 static inline int IsNameSet(const String24* p_name)
 {
 	String24 empty(g_emptyName);
-	return !p_name->FUN_inline_Equals(&empty);
+	return !(*p_name == empty);
 }
 
 // FUNCTION: LEGORACERS2 0x4d6c00

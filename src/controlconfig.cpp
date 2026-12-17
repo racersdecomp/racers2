@@ -374,7 +374,7 @@ const wchar_t* cControllerConfig::FUN_00415570(sLegoControllerMappings* p_config
 // pad buttons of the pad type (3) get their number appended (in the function-local buffer
 // s_keyName). The function has external linkage (plain inline, not static): its static then lands
 // in the common block at the end of .bss (0x6ff400, right before cObjectList's frame timer guard),
-// like FUN_inline_GetFrameTimer's in objectlist.h.
+// like FUN_inline_GetLoopTimeController's in objectlist.h.
 inline wchar_t* GetKeyName(sMenuString* p_entry, int p_index, eDeviceType p_type)
 {
 	// GLOBAL: LEGORACERS2 0x6ff400

@@ -21,7 +21,7 @@
 // Static initialisers: 0x40eb70 (2 pi, from maths.h), 0x40eb90, 0x40ebc0, 0x40ebf0, 0x40ec10,
 // 0x40ec40 and 0x40ec70 (the cRaceStartPos factory).
 
-// The frame timer (FUN_inline_GetFrameTimer, objectlist.h) is a function-local static shared with
+// The frame timer (FUN_inline_GetLoopTimeController, objectlist.h) is a function-local static shared with
 // cObjectList's frame function (0x6ff520, guard 0x6ff500).
 
 // GLOBAL: LEGORACERS2 0x52f7d4
@@ -740,7 +740,7 @@ void cStartOfRace::RestartTimersAndObjects()
 {
 	gTheGameManager.ReinitialiseObjectsAndManagers();
 	int v = gTheGameManager.m_pRaceManager->m_isReplay;
-	FUN_inline_GetFrameTimer()->ResetTimer(v);
+	FUN_inline_GetLoopTimeController()->ResetTimer(v);
 }
 
 // FUNCTION: LEGORACERS2 0x410810

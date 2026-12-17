@@ -10,8 +10,7 @@
 //   0 setup, 1 wait for the start lights, 2 racing, 3 (winner cutscene wait, 60 s limit),
 //   4 finish delay, 5 network wait, 6 finish (choose a cutscene), 7 cutscene, 8 leave,
 //   9 fade out then leave, 10 shut down, 12 restart.
-// PS2 cRaceManager (was sUnk0x554474). The earlier names cGmObj0x7c (gamemgr.h), cGfG554474 (gameflow.h)
-// and cNetScreenB (gamenet.h) are all this class.
+// PS2 cRaceManager.
 
 // cRaceManager::m_state (UNSURE-NAME: names derived from what UpdateObject does in each state; no PS2 enum found)
 enum eRaceManagerState {

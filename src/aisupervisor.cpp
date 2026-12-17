@@ -807,7 +807,7 @@ void cLegoRacer::CheckRage(float p_time)
 void cLegoRacer::ProcessMessage(String24& p_name, void* p_data)
 {
 	const String24* name = &p_name;
-	if (name->FUN_inline_Equals(&g_hitAPickup)) {
+	if (*name == g_hitAPickup) {
 		if (m_ghostCar == 0 || m_ghostCar->m_ghostMode != tGhostModePlayback) {
 			sAIMessage message;
 			message.m_racer = this;
@@ -815,7 +815,7 @@ void cLegoRacer::ProcessMessage(String24& p_name, void* p_data)
 			FUN_inline_AIEvents()->ProcessMessage(LRMSG_PlayerWantsWeapon, &message);
 		}
 	}
-	if (name->FUN_inline_Equals(&LRMSG_HitRacer)) {
+	if (*name == LRMSG_HitRacer) {
 		if (gTheGameManager.m_gameState == tGSBonus) {
 			FUN_inline_AIOverlay()->VTable0x6c();
 			return;
@@ -827,31 +827,31 @@ void cLegoRacer::ProcessMessage(String24& p_name, void* p_data)
 		entity->ProcessMessage(LRMSG_HitRacer, (void*) p_data);
 		return;
 	}
-	if (name->FUN_inline_Equals(&g_hitAGoldenBrick)) {
+	if (*name == g_hitAGoldenBrick) {
 		if (m_racerControl == tRacerControlHuman) {
 			PlaySound(tSoundGold);
 			gTheGameManager.m_pStoryManager->GoldenBrickCollected((cGoldenBrick*) p_data);
 		}
 	}
-	if (name->FUN_inline_Equals(&g_hitABonusVortex)) {
+	if (*name == g_hitABonusVortex) {
 		if (m_racerControl == tRacerControlHuman) {
 			gTheGameManager.m_pStoryManager->BonusVortexActivated((cBonusVortex*) p_data);
 		}
 	}
-	if (name->FUN_inline_Equals(&g_hitByCorkScrew)) {
+	if (*name == g_hitByCorkScrew) {
 		HitRacerWithWeapon(4, 255.0f, 0);
 	}
-	if (name->FUN_inline_Equals(&g_hitBySlizer)) {
+	if (*name == g_hitBySlizer) {
 		HitRacerWithWeapon(5, 0.0f, 0);
 		((cLegoAIObject*) p_data)->PinkMe();
 	}
-	if (name->FUN_inline_Equals(&LRMSG_HitByBloodhound)) {
+	if (*name == LRMSG_HitByBloodhound) {
 		HitRacerWithWeapon(3, 170.0f, 0);
 	}
-	if (name->FUN_inline_Equals(&g_hitAnIceSpike)) {
+	if (*name == g_hitAnIceSpike) {
 		HitRacerWithWeapon(9, 200.0f, 0);
 	}
-	if (name->FUN_inline_Equals(&g_hitABonusPickup)) {
+	if (*name == g_hitABonusPickup) {
 		if (m_racerControl == tRacerControlHuman) {
 			FUN_inline_AIOverlay()->VTable0x68((void*) p_data);
 		}

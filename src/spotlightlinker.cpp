@@ -14,7 +14,7 @@ void cSpotLightLinker::InitialiseObject()
 	cObject::InitialiseObject();
 	m_unk0x58 = ((sInitSpotLightLinker*) m_desc)->m_lightName;
 	String24 empty(g_emptyName);
-	if (m_unk0x58.FUN_inline_Equals(&empty)) {
+	if (m_unk0x58 == empty) {
 		m_unk0x88 |= 0x80;
 	}
 	else {

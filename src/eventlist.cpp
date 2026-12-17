@@ -445,7 +445,7 @@ void cEventList::KeywordSound()
 
 	if (0 < m_soundCount) {
 		do {
-			if (name.FUN_inline_Equals(&entry->m_name)) {
+			if (name == entry->m_name) {
 				desc.m_time = cEventList::m_TimeStamp;
 				desc.m_list = this;
 				desc.m_soundIndex = i;
