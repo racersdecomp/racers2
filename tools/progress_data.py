@@ -203,16 +203,22 @@ def main():
 #            an 'a..b' range or 'inltrace' on the same line), plus UNIT-COUNT-PAD / TEMP-HEADER-PAD tag lines with no number
 #   5 decl   PS2-DECL / UNSURE-SIG lines in the file's own header (src/<stem>.h); block-marker lines and lines that
 #            say 'absent from PS2 function list' are not counted. Every PS2-DECL line counts as open until its tag goes.
-#   6 desc   init/desc hierarchy: 'n/a | done | open' from a 'desc' entry of tools/closure_reviewed.tsv, else '?'
-# CLOSED = columns 1-5 all 0 and desc not 'open' ('?' = not recorded, does not block).
+#   6 desc   init/desc hierarchy: 'n/a | done | open' from a 'desc' entry of tools/closure_reviewed.tsv; else '?'
+#   7 debt   known structure debts: the 'debt' rows of tools/closure_reviewed.tsv for this file
+# CLOSED = columns 1-5 and 7 all 0 and desc not 'open' ('?' = not recorded, does not block).
 # REVIEWED HITS (tools/closure_reviewed.tsv, tab separated, '#' comments): a card that classified a regex hit as NOT a
 #   state / NOT a raw offset records it here and the hit stops counting; reviewed counts print separately.
 #     file<TAB>item<TAB>line-or-pattern<TAB>reason<TAB>card tag
 #   file     the .cpp name (also covers hits in its own .h)
 #   item     enum | raw | inherent (raw-offset arithmetic that is the real shape, e.g. vertex-stride math; shown as 'inh')
+#            | debt (a structure debt: a stand-in / twin / desc cast that has a real type. 3rd col = regex on the source
+#            line, '-' when no hit shows it; the reason names the real type and the owner. Its hits stop counting as
+#            raw / enum but the row keeps the file open until it is removed)
 #            | desc (3rd column is then n/a, done or open)
 #   3rd col  a line number or 'a-b' line range (fragile), a regex searched in the hit's source line, '*' = every hit of that item in the
-#            file, or '*N' = every hit while there are <= N of them (extra hits stay open)
+#            file, or '*N' = every hit while there are <= N of them (extra hits stay open). A bare '*' is REJECTED (its
+#            hits stay open); line-number rows are flagged (they rot). Both print as warnings, as does a debt row whose
+#            pattern matches nothing (fixed? drop the row).
 # ---------------------------------------------------------------------------------------------
 def _strip(t):
     t = re.sub(r'/\*.*?\*/', lambda m: re.sub(r'[^\n]', '', m.group()), t, flags=re.S)
@@ -289,11 +295,14 @@ def _load_reviewed():
     return ent
 
 
+_LINEROW = re.compile(r'\d+(?:-\d+)?$')
+
+
 def _review(hits, pats):
     """hits = [(line_no, source_line)]; pats = third-column values. Returns (open, reviewed)."""
     if not pats:
         return len(hits), 0
-    if '*' in pats or any(re.fullmatch(r'\*\d+', p) and len(hits) <= int(p[1:]) for p in pats):
+    if any(re.fullmatch(r'\*\d+', p) and len(hits) <= int(p[1:]) for p in pats):
         return 0, len(hits)
     rev = 0
     for ln, tx in hits:
@@ -403,6 +412,7 @@ def closure_rows(only=None):
             open_rows[f] += 1; addrs[f].append('0x%x' % a)
     rxs = _RAW + _view_macros(src)
     out = []
+    warns = []
     for f in cpps:
         stem = f[:-4]
         if only and only not in (stem, f):
@@ -412,13 +422,22 @@ def closure_rows(only=None):
         hraw = _read(hp) if os.path.exists(hp) else ''
         ht = _strip(hraw)
         ents = reviewed.get(f, [])
-        pat = lambda *items: [e[1] for e in ents if e[0] in items]
-        rawn = rawrev = inh_n = 0; auto = collections.Counter()
+        pat = lambda *items: [e[1] for e in ents if e[0] in items and e[1] not in ('*', '-')]
+        debts = pat('debt') + [e[1] for e in ents if e == ('debt', '-')]
+        for item, p in ents:
+            if p == '*':
+                warns.append('%s %s: unbounded * row REJECTED (use *N)' % (f, item))
+            elif item != 'desc' and _LINEROW.match(p):
+                warns.append('%s %s %s: line-number row (use a regex)' % (f, item, p))
+            elif item == 'debt' and p != '-' and not any(re.search(p, l) for l in (raw + '\n' + hraw).split('\n')):
+                warns.append('%s debt %s: matches nothing (fixed? drop the row)' % (f, p))
+        rawn = rawrev = inh_n = debt_n = 0; auto = collections.Counter()
         for st, rw in ((t, raw), (ht, hraw)):
             hl = _hits(st, rw, rxs, auto)
-            o, r = _review(hl, pat('raw', 'inherent'))
+            o, r = _review(hl, pat('raw', 'inherent', 'debt'))
             rawn += o; rawrev += r
             inh_n += _review(hl, pat('inherent'))[1]
+            debt_n += _review(hl, pat('debt'))[1]
         lines = raw.split('\n')
         enumh = []
         for rx, ok in ((_CASE, lambda m: m.group(1) not in ('0', '1', '-1')),
@@ -427,7 +446,8 @@ def closure_rows(only=None):
                 if ok(m):
                     ln = t.count('\n', 0, m.start()) + 1
                     enumh.append((ln, lines[ln - 1]))
-        enum, enumrev = _review(enumh, pat('enum'))
+        enum, enumrev = _review(enumh, pat('enum', 'debt'))
+        enumdebt = _review(enumh, pat('debt'))[1]
         desc = next((e[1] for e in ents if e[0] == 'desc' and e[1] in ('n/a', 'done', 'open')), '?')
         pads = 0
         for l in raw.split('\n'):
@@ -443,11 +463,16 @@ def closure_rows(only=None):
                 pads += 1
         decl = sum(1 for l in hraw.split('\n')
                    if 'PS2-DECL block' not in l and 'absent from PS2' not in l and ('PS2-DECL' in l or 'UNSURE-SIG' in l))
-        row = dict(file=f, rows=open_rows.get(f, 0), raw=rawn, enum=enum, pads=pads, decl=decl, desc=desc,
-                   rv_raw=rawrev - inh_n, rv_inh=inh_n, rv_enum=enumrev, rv_auto=sum(auto.values()), auto=dict(auto))
-        row['closed'] = not (row['rows'] or rawn or enum or pads or decl) and desc != 'open'
+        row = dict(file=f, rows=open_rows.get(f, 0), raw=rawn, enum=enum, pads=pads, decl=decl, debt=len(debts),
+                   desc=desc, rv_raw=rawrev - inh_n - debt_n, rv_inh=inh_n, rv_enum=enumrev - enumdebt, rv_auto=sum(auto.values()), auto=dict(auto))
+        row['closed'] = not (row['rows'] or rawn or enum or pads or decl or debts) and desc != 'open'
         row['addrs'] = addrs.get(f, [])
         out.append(row)
+    if not only:
+        for f in sorted(set(reviewed) - set(cpps)):
+            warns.append('%s: ledger rows for a file that does not exist' % f)
+    for w in warns:
+        print('closure ledger WARNING: ' + w, file=sys.stderr)
     return out
 
 
@@ -467,27 +492,27 @@ def closure_main(argv):
         only = only[:-4] if only.endswith('.cpp') else only
     rows = closure_rows(only)
     n = len(rows); closed = sum(1 for r in rows if r['closed'])
-    cols = ('rows', 'raw', 'enum', 'pads', 'decl')
+    cols = ('rows', 'raw', 'enum', 'pads', 'decl', 'debt')
     if '--json' in argv:
         os.makedirs(OUT, exist_ok=True)
         json.dump({'files': n, 'closed': closed, 'rows': rows}, open(os.path.join(OUT, 'closure.json'), 'w'), indent=1)
     if '--md' in argv:
-        print('**Files closed (machine checks 1-5 + desc not open): %d of %d**  (reviewed hits: tools/closure_reviewed.tsv)\n' % (closed, n))
-        print('| file | open rows | raw offsets | numeric states | pads w/o window | PS2-DECL open | desc | closed |')
-        print('|---|---|---|---|---|---|---|---|')
+        print('**Files closed (machine checks 1-5, no debt, desc not open): %d of %d**  (reviewed hits: tools/closure_reviewed.tsv)\n' % (closed, n))
+        print('| file | open rows | raw offsets | numeric states | pads w/o window | PS2-DECL open | debts | desc | closed |')
+        print('|---|---|---|---|---|---|---|---|---|')
         for r in rows:
-            print('| %s | %d | %d%s | %d%s | %d | %d | %s | %s |' % (
+            print('| %s | %d | %d%s | %d%s | %d | %d | %d | %s | %s |' % (
                 r['file'], r['rows'], r['raw'], _rv(r['rv_raw'], r['rv_inh']), r['enum'], _rv(r['rv_enum']),
-                r['pads'], r['decl'], r['desc'], 'yes' if r['closed'] else 'no'))
+                r['pads'], r['decl'], r['debt'], r['desc'], 'yes' if r['closed'] else 'no'))
         return
-    print('%-26s %5s %5s %5s %5s %5s %5s  %s' % ('file', 'rows', 'raw', 'enum', 'pads', 'decl', 'desc', 'CLOSED'))
+    print('%-26s %5s %5s %5s %5s %5s %5s %5s  %s' % ('file', 'rows', 'raw', 'enum', 'pads', 'decl', 'debt', 'desc', 'CLOSED'))
     for r in rows:
-        print('%-26s %5d %5d %5d %5d %5d %5s  %s%s%s' % (r['file'], r['rows'], r['raw'], r['enum'], r['pads'], r['decl'], r['desc'],
+        print('%-26s %5d %5d %5d %5d %5d %5d %5s  %s%s%s' % (r['file'], r['rows'], r['raw'], r['enum'], r['pads'], r['decl'], r['debt'], r['desc'],
               'yes' if r['closed'] else 'no', ('  ' + ' '.join(r['addrs'])) if only and r['addrs'] else '',
               ('  reviewed:' + _rv(r['rv_raw'], r['rv_inh'], 'raw ') + _rv(r['rv_enum'], 0, 'enum ')) if (
                   r['rv_raw'] or r['rv_inh'] or r['rv_enum']) else ''))
     if not only:
-        print('\nfiles closed (checks 1-5) of %d: %d' % (n, closed))
+        print('\nfiles closed (checks 1-5, no debt, desc not open) of %d: %d' % (n, closed))
         ac = collections.Counter()
         for r in rows:
             ac.update(r['auto'])
@@ -500,8 +525,8 @@ def closure_main(argv):
                                          for c in cols))
         print('top 10 open by count:')
         for r in sorted(rows, key=lambda r: -sum(r[c] for c in cols))[:10]:
-            print('  %-24s %4d  (rows %d raw %d enum %d pads %d decl %d)' % (
-                r['file'], sum(r[c] for c in cols), r['rows'], r['raw'], r['enum'], r['pads'], r['decl']))
+            print('  %-24s %4d  (rows %d raw %d enum %d pads %d decl %d debt %d)' % (
+                r['file'], sum(r[c] for c in cols), r['rows'], r['raw'], r['enum'], r['pads'], r['decl'], r['debt']))
 
 
 if __name__ == '__main__':
