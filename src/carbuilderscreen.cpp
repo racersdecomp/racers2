@@ -196,11 +196,11 @@ const Vector CarBuilderCarPosition(0.0f, -10.0f, 10.0f);
 
 // 0x467520
 // GLOBAL: LEGORACERS2 0x5714a8
-sBrickCell CarBuilderGridSize(10, 27, 17);
+sBCDGridVector CarBuilderGridSize(10, 27, 17);
 
 // 0x467550
 // GLOBAL: LEGORACERS2 0x571610
-sBrickCell CarBuilderGridCentre(5, 0, 8);
+sBCDGridVector CarBuilderGridCentre(5, 0, 8);
 
 // 0x467580
 // GLOBAL: LEGORACERS2 0x571488
