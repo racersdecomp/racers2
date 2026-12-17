@@ -227,3 +227,5 @@ legostomper.cpp	inherent	SfxAddSound\(\(sInitSoundEffect\*\)	the static sound de
 fxclients.cpp	inherent	return \*\(unsigned int\*\) &c	FxZeroColor packs the 4-byte cRGBA zero colour into a dword for the callers' dword colour compares; cRGBA has no packed accessor (colour pun)	sav22
 fxclients.cpp	inherent	\*\(int\*\) &m_unk0xa9[8c]	float bit copy into the float members: the original uses integer movs; direct float assignment measured 0x471f40 100 -> 97.04 (x87 fld/fstp), so the pun is the real shape	sav22
 spline.cpp	inherent	\*\(const sVec2\*\) &t	UV pair read from the first two floats of the one reused scratch Vector (position / normal / uv share the slot); a typed cTextureUV temporary measured 0x4d1fc0 100 -> 49.59 (extra stack slot), and op160 confirms the interface type is cTextureUV	sav22
+displayrender.cpp	enum	(baseSet|set) == 0xf	0xf = no texture coordinate set (4-bit sentinel of m_coordIndex), not a state	son199
+displayrender.cpp	enum	m_alpha == 0xff	fully opaque alpha byte value, not a state	son199
