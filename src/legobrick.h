@@ -2,6 +2,8 @@
 #define LEGOBRICK_H
 
 #include "generalmobile.h"
+#include "name.h"
+#include "objflags.h"
 
 // Unit 0x43e9f0 - 0x440610: the bricks that fly off a damaged car. cCarBrickManager is the manager owned
 // by a cLegoCar (cLegoCar::m_unk0x298); it builds one cLegoCarBrick per brick of the car's layout, takes
@@ -10,10 +12,23 @@
 
 class cLegoCar;
 class cLegoCarBrick;
-struct sInitCarBrickManager;
 struct sInitLegoCarBrick;
 class cCarBrickManager;
 class cLegoUniqueBlocks;
+
+// Description of the car's brick sub-object (cCarBrickManager, legobrick.cpp), 0x3c bytes. The original passes a
+// header it does not use (two name temporaries are built and dropped, 0x440e39) and builds its own.
+// SIZE 0x3c
+struct sInitCarBrickManager : public sInitCObject { // 0x00 head as base (PS2 sInitX pattern, op128)
+	sInitCarBrickManager(const sInitCObject& p_unused, int p_layout, cLegoCar* p_car)
+		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_layout(p_layout),
+		  m_car(p_car)
+	{
+	}
+
+	int m_layout;           // 0x34
+	cLegoCar* m_car;        // 0x38
+};
 
 // One brick of a car layout.
 // SIZE 0x14

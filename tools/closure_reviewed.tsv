@@ -20,9 +20,9 @@ minifig.cpp	raw	m_unk0x(124|60|174) [+-]	value arithmetic on a member, not an of
 minifig.cpp	enum	m_unk0x90 == -2	face-ID sentinel (-1 alien, -2 Rama body), not a state (card item 3)	son128
 minifig.cpp	desc	done	sMiniFigDesc : sInitCObject; body descs sInitSkeleton (op142); MyInitHeadGM is sInitGeneralMobile, cGeneralMobileFadable(8, &MyInitHeadGM) cast-free (op143 D1 twin collapse)	op143
 legocar.cpp	raw	m_unk0x[0-9a-f]+ [+-] ([0-9]+\.[0-9]+f|1\))	float / count arithmetic on a member (x + 1.0f, x - 0.1f, count - 1), not a byte offset (card item 2)	op137
-legocar.cpp	enum	154-166	switch on the wheel index i (0..3), not a state (card item 3)	op137
-legocar.cpp	enum	361-416	switch on the wheel index i (0..3) for wheel positions / directions, not a state (card item 3)	op137
-legocar.cpp	enum	194-222	wheel model type (sCarBuilderEntry m_type 1..13) -> engine sound; type names unknown (no PS2 enum, no data names) (card item 3)	op137
+legocar.cpp	enum	140-152	switch on the wheel index i (0..3), not a state (card item 3)	op137
+legocar.cpp	enum	347-402	switch on the wheel index i (0..3) for wheel positions / directions, not a state (card item 3)	op137
+legocar.cpp	enum	180-208	wheel model type (sCarBuilderEntry m_type 1..13) -> engine sound; type names unknown (no PS2 enum, no data names) (card item 3)	op137
 legocar.cpp	enum	m_unk0x1d0->m_type != 0xd	wheel model type 13 (no skid sound); same unnamed wheel type ids (card item 3)	op137
 legocar.cpp	desc	done	sInitLegoCar : sInitCar (D5; sCarDesc renamed to PS2 sInitCar by op156)	op137
 splineskeleton.cpp	enum	^\s*case [23]:	ConvertInitDataToNewFormat switch on the init-data command (2/3 = old description layouts), not a state	son129
@@ -272,3 +272,11 @@ carbrickdisplay.cpp	enum	case [23]:	corner loop index	son210
 shadowvolume.cpp	enum	[ab] == 3	triangle vertex count (search ran off the end)	son210
 shadowvolume.cpp	enum	0x30414853	file chunk FourCC 'SHA0' (data value)	son210
 reverb.cpp	enum	p_group [!=]= 0xfc	layer group data value (mask of all layers)	son210
+geyser.cpp	desc	done	cRegisterGeyser::sInitGeyser : sInitCObject (factory-only effect desc; no PS2 ctor takes one; type name UNSURE-NAME)	son214
+goldenbrick.cpp	desc	open	PS2 cGoldenBrick(sInitGoldenBrick*) MEDIUM; ours takes sInitGeneralStatic*; needs a new struct sInitGoldenBrick	son214
+impactsounds.cpp	desc	done	cCollisionSFXManager(sInitCObject*) = PS2 ctor HIGH; sounds built as sInitSoundEffect	son214
+laptimes.cpp	desc	open	sLapTimerDesc holds the head as member m_header (casts of m_desc); no PS2 type or ctor for cLapTimer; a base change is needed	son214
+laser.cpp	desc	done	sLaserDesc renamed sInitLaser : sInitCObject, cLaserEffect(sInitLaser*) = PS2 ctor HIGH	son214
+layermanager.cpp	desc	open	sInitLayerManager (PS2 ctor HIGH) derives sObjectDesc and pads over the placement; base unproven (likely sInitCObject), needs a base change	son214
+legobrick.cpp	desc	done	sInitCarBrickManager twin (legocar.cpp/legobrick.cpp) merged into legobrick.h, PS2 ctor HIGH; sInitLegoCarBrick : sInitGeneralMobile	son214
+legostomper.cpp	desc	done	cLegoStomperMech(sInitSkeleton&), cSkeleton(sInitSkeleton&) PS2 HIGH; the sStomperSound twin is the separate debt row	son214

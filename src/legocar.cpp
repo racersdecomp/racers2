@@ -111,20 +111,6 @@ cLegoCar::~cLegoCar()
 
 
 
-// Description of the car's brick sub-object (cCarBrickManager, legobrick.cpp), 0x3c bytes. The original passes a
-// header it does not use (two name temporaries are built and dropped, 0x440e39) and builds its own.
-// SIZE 0x3c
-struct sInitCarBrickManager : public sInitCObject { // 0x00 head as base (PS2 sInitX pattern, op128)
-	sInitCarBrickManager(const sInitCObject& p_unused, int p_layout, cLegoCar* p_car)
-		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_layout(p_layout),
-		  m_car(p_car)
-	{
-	}
-
-	int m_layout;           // 0x34
-	cLegoCar* m_car;        // 0x38
-};
-
 // The sound file names of 0x4409a0 are function-local statics whose type has an (empty) destructor: each one
 // registers an atexit thunk that is a plain `ret` (0x442500 - 0x442580). sFileName itself has none (the
 // gLegoWheelModelFileNames array registers nothing), so this is a separate type in the original.
