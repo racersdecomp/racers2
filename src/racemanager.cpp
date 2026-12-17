@@ -291,7 +291,7 @@ int cRaceManager::UpdateObject(float p_time)
 			float dy = bottom - list->m_items[0].m_text->m_desc.m_pos.m_y;
 			sCreditsString* item = list->m_items;
 			for (i = 0; i < list->m_count; item++, i++) {
-				sVec2 delta(0.0f, dy);
+				sPoint delta(0.0f, dy);
 				item->m_text->MovePosition(delta);
 				item->m_text->SetVisibility(0);
 			}
@@ -415,14 +415,14 @@ void cCredits::InitText()
 {
 	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleHUDNormal];
 
-	m_windowMin = sVec2(0.0f, 0.0f);
-	m_windowMax = sVec2(1.0f, 1.0f);
+	m_windowMin = sPoint(0.0f, 0.0f);
+	m_windowMax = sPoint(1.0f, 1.0f);
 	m_top = 0.55f;
 
 	sTextStringProps red;
 	// the constructor already sets the clip window (PS2 stores it once per description)
 	red.m_font = font;
-	red.m_pos = sVec2(0.5f, 0.0f);
+	red.m_pos = sPoint(0.5f, 0.0f);
 	red.m_color = cBGRA(0xff, 0x5a, 0x5a, 0xff);
 	red.m_flags = 9;
 	red.m_scale = 1.3f;
@@ -431,10 +431,10 @@ void cCredits::InitText()
 	red.m_viewport = tOverlayCameraFull;
 
 	sTextStringProps blue;
-	blue.m_clip[0] = sVec2(0.0f, 0.0f);
-	blue.m_clip[1] = sVec2(1.0f, 1.0f);
+	blue.m_clip[0] = sPoint(0.0f, 0.0f);
+	blue.m_clip[1] = sPoint(1.0f, 1.0f);
 	blue.m_font = font;
-	blue.m_pos = sVec2(0.5f, 0.0f);
+	blue.m_pos = sPoint(0.5f, 0.0f);
 	blue.m_color = cBGRA(0xc3, 0xc3, 0xff, 0xff);
 	blue.m_flags = 9;
 	blue.m_scale = 1.0f;
@@ -443,10 +443,10 @@ void cCredits::InitText()
 	blue.m_viewport = tOverlayCameraFull;
 
 	sTextStringProps orange;
-	orange.m_clip[0] = sVec2(0.0f, 0.0f);
-	orange.m_clip[1] = sVec2(1.0f, 1.0f);
+	orange.m_clip[0] = sPoint(0.0f, 0.0f);
+	orange.m_clip[1] = sPoint(1.0f, 1.0f);
 	orange.m_font = font;
-	orange.m_pos = sVec2(0.5f, 0.0f);
+	orange.m_pos = sPoint(0.5f, 0.0f);
 	orange.m_color = cBGRA(0xff, 0xa0, 0, 0xff);
 	orange.m_flags = 9;
 	orange.m_scale = 1.2f;
@@ -787,7 +787,7 @@ void cCredits::InitText()
 // FUNCTION: LEGORACERS2 0x40e360
 inline void sCreditsString::Create(int p_id, const sTextStringProps* p_desc, float p_delta, int p_flag)
 {
-	sVec2 pos = p_desc->m_pos;
+	sPoint pos = p_desc->m_pos;
 	if (p_flag == 0) {
 		pos.m_y = this[-1].GetBottom() + p_delta;
 	}

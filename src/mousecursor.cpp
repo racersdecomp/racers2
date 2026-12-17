@@ -10,19 +10,19 @@
 
 // 0x423e10 (jmp thunk) / 0x423e20: dynamic initialiser of this unit's DOUBLE_PI (0x5619d8), from
 // maths.h. Not annotated. 0x423e30 / 0x423e60 / 0x423e90 are the thunks of the initialisers
-// (0x423e40, 0x423e70, 0x423ea0) of the three sVec2 globals below; not annotated either.
+// (0x423e40, 0x423e70, 0x423ea0) of the three sPoint globals below; not annotated either.
 
 // Initial position of the pointer.
 // GLOBAL: LEGORACERS2 0x5619c8
-const sVec2 g_cursorStart(0.9f, 0.1f);
+const sPoint g_cursorStart(0.9f, 0.1f);
 
 // Size of the pointer sprite.
 // GLOBAL: LEGORACERS2 0x5619c0
-const sVec2 g_cursorSize(25.0f / 512.0f, 1.0f / 12.0f);
+const sPoint g_cursorSize(25.0f / 512.0f, 1.0f / 12.0f);
 
 // Offset of the hot spot from the sprite's top left corner.
 // GLOBAL: LEGORACERS2 0x5619d0
-const sVec2 CursorActivePointOffset(3.0f / 512.0f, 1.0f / 192.0f);
+const sPoint CursorActivePointOffset(3.0f / 512.0f, 1.0f / 192.0f);
 
 // FUNCTION: LEGORACERS2 0x423ec0
 void cMouseControl::Begin()
@@ -58,7 +58,7 @@ const float g_cursorSpeed = 0.25f;
 void cMouseControl::Update(const sRawInput& p_input)
 {
 	if (m_enabled) {
-		sPoint2 pos;
+		sPoint pos;
 		GetCursorPosition(pos);
 
 		pos.m_x += p_input.GetAxis(0) * g_cursorSpeed;
@@ -84,15 +84,15 @@ void cMouseControl::Update(const sRawInput& p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x4240e0
-void cMouseControl::SetCursorPosition(const sVec2& p_pos)
+void cMouseControl::SetCursorPosition(const sPoint& p_pos)
 {
-	sVec2 pos = p_pos;
+	sPoint pos = p_pos;
 	pos -= CursorActivePointOffset;
 	m_sprite->SetPosition(pos);
 }
 
 // FUNCTION: LEGORACERS2 0x424130
-void cMouseControl::GetCursorPosition(sVec2& p_pos) const
+void cMouseControl::GetCursorPosition(sPoint& p_pos) const
 {
 	p_pos = m_sprite->GetPosition();
 	p_pos += CursorActivePointOffset;
@@ -109,9 +109,9 @@ void cMouseControl::SetCursorActive(int p_pressed)
 // FUNCTION: LEGORACERS2 0x4241a0
 int cMouseControl::IsCursorWithinStringBounds(const cTextString* p_text) const
 {
-	sPoint2 min;
-	sPoint2 max;
-	sPoint2 pos;
+	sPoint min;
+	sPoint max;
+	sPoint pos;
 	p_text->GetStringBounds(min, max);
 	GetCursorPosition(pos);
 	return min.m_x <= pos.m_x && max.m_x >= pos.m_x && min.m_y <= pos.m_y && max.m_y >= pos.m_y;
@@ -120,9 +120,9 @@ int cMouseControl::IsCursorWithinStringBounds(const cTextString* p_text) const
 // FUNCTION: LEGORACERS2 0x424220
 int cMouseControl::IsCursorWithinOverlayBounds(const cOverlay* p_sprite) const
 {
-	sPoint2 min;
-	sPoint2 max;
-	sPoint2 pos;
+	sPoint min;
+	sPoint max;
+	sPoint pos;
 	p_sprite->GetOverlayBounds(min, max);
 	GetCursorPosition(pos);
 	return min.m_x <= pos.m_x && max.m_x >= pos.m_x && min.m_y <= pos.m_y && max.m_y >= pos.m_y;

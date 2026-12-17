@@ -152,9 +152,9 @@ void cWeaponBloodhound::InitialiseObject()
 	colour.m_blue = byte;
 	colour.m_green = byte;
 	colour.m_red = byte;
-	sVec2 uv0(0.0f, 1.0f);
-	sVec2 uv1(1.0f, 1.0f);
-	sVec2 uv2(1.0f, 0.0f);
+	sPoint uv0(0.0f, 1.0f);
+	sPoint uv1(1.0f, 1.0f);
+	sPoint uv2(1.0f, 0.0f);
 	for (i = 0; i < 8; i++) {
 		sBhQuad* quad = &m_exhaustQuads[i];
 		quad->m_v[0].m_uv = uv0;

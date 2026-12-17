@@ -19,7 +19,7 @@
 struct cPolygonVertex {
 	Vector m_pos;       // 0x00
 	cBGRA m_color;     // 0x0c
-	sVec2 m_uv[1];     // 0x10
+	sPoint m_uv[1];     // 0x10
 };
 
 // A quad handed to the renderer's RenderPolygon (PS2 cPS2Renderer::RenderPolygon(cPolygon&); the clouds and the

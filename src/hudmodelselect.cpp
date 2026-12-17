@@ -17,7 +17,7 @@
 // GLOBAL: LEGORACERS2 0x53063c
 const float g_unk0x53063c = 25.0f;
 // GLOBAL: LEGORACERS2 0x56b990
-const sVec2 CarSelectViewPortSize(0.4f, 0.5f);
+const sPoint CarSelectViewPortSize(0.4f, 0.5f);
 // GLOBAL: LEGORACERS2 0x56b9d0
 const Vector CarSelectPos(100.0f, 0.0f, 0.0f);
 // UNSURE-NAME
@@ -88,7 +88,7 @@ void cCarSelect::ShutDown()
 }
 
 // FUNCTION: LEGORACERS2 0x42b7c0
-void cCarSelect::Begin(int p_id, const sVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
+void cCarSelect::Begin(int p_id, const sPoint& p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
 {
 	cMenuItem::Begin();
 	m_id = p_id;
@@ -110,7 +110,7 @@ void cCarSelect::Begin(int p_id, const sVec2& p_pos, float p_scale, int p_flag, 
 	SetUpViewPort(m_pos, m_size);
 	if (!m_unk0x48) {
 		FindMenuItemBounds();
-		sVec2 centre = HudMin();
+		sPoint centre = HudMin();
 		centre += HudMax();
 		centre *= 0.5f;
 		SetUpArrowOverlays(centre, centre.m_x - HudMin().m_x, -1, 1.0f);
@@ -194,10 +194,10 @@ void cCarSelect::End()
 }
 
 // FUNCTION: LEGORACERS2 0x42bb00
-void cCarSelect::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
+void cCarSelect::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
-	sVec2 size = p_max;
+	sPoint size = p_max;
 	size.m_x = size.m_x - p_min.m_x;
 	size.m_y = size.m_y - p_min.m_y;
 	if (size.m_x > m_size.m_x) {
@@ -214,8 +214,8 @@ void cCarSelect::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 // FUNCTION: LEGORACERS2 0x42bb90
 void cCarSelect::FindMenuItemBounds()
 {
-	sVec2 min;
-	sVec2 max;
+	sPoint min;
+	sPoint max;
 	cMenuItem::FindMenuItemBounds();
 	min.m_x = (float) gpDisplayChars->m_width;
 	max.m_x = (float) gpDisplayChars->m_height;
@@ -224,7 +224,7 @@ void cCarSelect::FindMenuItemBounds()
 		max.m_x = 1.0f / max.m_x;
 		min.m_x = m_camera->m_windowCoords.m_x * invW;
 		min.m_y = m_camera->m_windowCoords.m_y * max.m_x;
-		sVec2 size(invW * m_camera->m_windowCoords.m_width, m_camera->m_windowCoords.m_height * max.m_x);
+		sPoint size(invW * m_camera->m_windowCoords.m_width, m_camera->m_windowCoords.m_height * max.m_x);
 		size += min;
 		if (min.m_x < HudMin().m_x) {
 			HudMin().m_x = min.m_x;
@@ -298,14 +298,14 @@ void cCarSelect::RemoveLights()
 }
 
 // FUNCTION: LEGORACERS2 0x42bf00
-void cCarSelect::SetUpViewPort(const sVec2& p_pos, const sVec2& p_size)
+void cCarSelect::SetUpViewPort(const sPoint& p_pos, const sPoint& p_size)
 {
 	Vector target;
 	Vector eye;
 	if (m_camera) {
 		if (p_size.m_x >= 0.01f && p_size.m_y >= 0.01f) {
 			{
-				sVec2 corner = p_size;
+				sPoint corner = p_size;
 				corner *= -0.5f;
 				corner += p_pos;
 				float screenWidth = (float) gpDisplayChars->m_width;

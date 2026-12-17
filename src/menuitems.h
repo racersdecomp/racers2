@@ -12,7 +12,7 @@ struct sEdgeControlData;
 // subclasses, each built from overlay sprites and texts and driven by the input record of a
 // device. All class names are guesses from behaviour; the vtable addresses are the evidence.
 
-// sEdgeControlData: inputstate.h. sPoint2, cTextureRect, the sprite table cOverlayTextureManager and
+// sEdgeControlData: inputstate.h. sPoint, cTextureRect, the sprite table cOverlayTextureManager and
 // cMouseControl: mousecursor.h. The globals 0x554470 (cHudResources, hudwidget.h), 0x554488 and
 // 0x5544a8 (cMenuManager, gameview.h) are Game Manager members: gamemanager.h.
 // Colours of the front-end unit (frontend.cpp statics; cBGRA, frontend.h): 0x561714 selected, 0x561238.
@@ -63,7 +63,7 @@ public:
 	~cMenuItem();
 
 	void Begin();                                                                   // begin init
-	void SetUpArrowOverlays(const sVec2& p_pos, float p_width, int p_layer, float p_scale);     // create the brackets
+	void SetUpArrowOverlays(const sPoint& p_pos, float p_width, int p_layer, float p_scale);     // create the brackets
 	void RemoveArrowOverlays();                                                                   // free the brackets
 	int UpdateArrows(const sEdgeControlData& p_input, int p_axis);                             // -1 / 0 / 1 from input
 
@@ -77,7 +77,7 @@ public:
 	virtual void End();                                              // 0x419760: shut down
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input) { return 0; } // 0x4038f0
-	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);       // 0x419a00: clip
+	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max);       // 0x419a00: clip
 
 	cOverlay* m_brackets[2]; // 0x04
 	int m_active;                  // 0x0c
@@ -87,10 +87,10 @@ public:
 	int m_needsMenuBox;                 // 0x1c
 	int m_needsTab;                 // 0x20
 	int m_separateFromMenu;                 // 0x24
-	sPoint2 m_boundsMin;           // 0x28
-	sPoint2 m_boundsMax;           // 0x30
-	sPoint2 m_menuItemTabBoundMin;             // 0x38
-	sPoint2 m_menuItemTabBoundMax;             // 0x40
+	sPoint m_boundsMin;           // 0x28
+	sPoint m_boundsMax;           // 0x30
+	sPoint m_menuItemTabBoundMin;             // 0x38
+	sPoint m_menuItemTabBoundMax;             // 0x40
 };
 
 // Volume slider: a text, a bar and its markers.
@@ -100,7 +100,7 @@ class cDial : public cMenuItem {
 public:
 	cDial();
 
-	void Begin(int p_id, const sVec2& p_pos, float p_value, int p_flags, float p_step);
+	void Begin(int p_id, const sPoint& p_pos, float p_value, int p_flags, float p_step);
 	void SetDotPosition();                                        // place the knob
 
 	virtual void FindMenuItemBounds();                                   // 0x41a170
@@ -108,13 +108,13 @@ public:
 	virtual void ShutDown(); // slot 2: out of line empty (PS2)
 	virtual void End();                                   // 0x419fa0
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x419ff0
-	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);     // 0x41a120
+	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max);     // 0x41a120
 
 	float m_value;               // 0x48
 	float m_step;                // 0x4c
 	int m_flags;                 // 0x50 bit 0: effects volume, bit 1: music volume
 	cTextString* m_text;        // 0x54
-	sVec2 m_pos;                 // 0x58 PS2 sPoint
+	sPoint m_pos;                 // 0x58 PS2 sPoint
 	cOverlay* m_sprites[4]; // 0x60
 };
 
@@ -125,7 +125,7 @@ class cSlider : public cMenuItem {
 public:
 	cSlider();
 
-	void Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, const void* p_labels,
+	void Begin(int p_id, const sPoint* p_pos, float p_value, float p_step, const void* p_labels,
 		int p_leftText, int p_rightText, float p_width);
 	void SetSliderPosition();                      // place the thumb
 	float FindMouseSliderVal();                     // mouse position on the track, 0 - 1
@@ -137,9 +137,9 @@ public:
 	virtual void ShutDown(); // slot 2: out of line empty (PS2)
 	virtual void End();                                   // 0x41a760
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x41a810
-	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);     // 0x41aa50
+	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max);     // 0x41aa50
 
-	sVec2 m_pos;                  // 0x48
+	sPoint m_pos;                  // 0x48
 	float m_width;                // 0x50
 	float m_value;                // 0x54
 	float m_step;                 // 0x58
@@ -157,15 +157,15 @@ public:
 class cOnOff : public cMenuItem {
 public:
 	cOnOff() : cMenuItem(-1), m_text(0) {} // inline in the front-end (0x41c890)
-	void Begin(int p_id, const sVec2& p_pos, int p_state, int p_noCentre, int p_wrap);
-	void FindMaxOnOffStringBounds(sVec2& p_min, sVec2& p_max); // bounds over both states
+	void Begin(int p_id, const sPoint& p_pos, int p_state, int p_noCentre, int p_wrap);
+	void FindMaxOnOffStringBounds(sPoint& p_min, sPoint& p_max); // bounds over both states
 
 	virtual void FindMenuItemBounds();                                   // 0x41b000
 	virtual void Initialise(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
 	virtual void ShutDown(); // slot 2: out of line empty (PS2)
 	virtual void End();                                   // 0x41ae40
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x41ae70
-	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);     // 0x41afd0
+	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max);     // 0x41afd0
 
 	int m_state;          // 0x48
 	cTextString* m_text; // 0x4c
@@ -179,7 +179,7 @@ public:
 	cYesNo();
 	~cYesNo();
 
-	void Begin(int p_id, const sVec2& p_pos, int p_selected, int p_a, int p_b, int p_textA,
+	void Begin(int p_id, const sPoint& p_pos, int p_selected, int p_a, int p_b, int p_textA,
 		int p_textB, float p_width, int p_d, int p_wrap);
 	void GetMouseActiveOption(int& p_out, const cMouseControl* p_cursor); // which option the pointer is over
 
@@ -188,11 +188,11 @@ public:
 	virtual void ShutDown(); // slot 2: out of line empty (PS2)
 	virtual void End();                                   // 0x41b510
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x41b550
-	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);     // 0x41b740
+	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max);     // 0x41b740
 
 	int m_selected;               // 0x48
 	cTextString* m_texts[5];     // 0x4c
-	sVec2 m_mouse;                // 0x60
+	sPoint m_mouse;                // 0x60
 	int m_hover;                  // 0x68
 };
 
@@ -203,14 +203,14 @@ class cNumberSelect : public cMenuItem {
 public:
 	cNumberSelect() : cMenuItem(-1), m_text(0) {} // inline in the front-end (0x41c890)
 	void ConvertValueToText();                                  // PS2 name: format m_value into m_digits
-	void Begin(int p_id, const sVec2& p_pos, int p_value, int p_min, int p_max, int p_wrap);
+	void Begin(int p_id, const sPoint& p_pos, int p_value, int p_min, int p_max, int p_wrap);
 
 	virtual void FindMenuItemBounds();                                   // 0x41bae0
 	virtual void Initialise(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
 	virtual void ShutDown(); // slot 2: out of line empty (PS2)
 	virtual void End();                                   // 0x41ba00
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x41ba30
-	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);     // 0x41bab0
+	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max);     // 0x41bab0
 
 	int m_min;            // 0x48
 	int m_max;            // 0x4c
@@ -228,7 +228,7 @@ public:
 	cStringSelect() : cMenuItem(-1), m_count(0), m_selected(0), m_text(0) {} // inline in the front-end (0x41c890)
 	~cStringSelect() {}
 	void SetText(int p_index);                      // show an entry
-	void Begin(int p_id, const sVec2& p_pos, int* p_labels, int p_count, int p_selected,
+	void Begin(int p_id, const sPoint& p_pos, int* p_labels, int p_count, int p_selected,
 		int* p_numbers, int p_noCentre, float p_scale, float p_width, int p_wrap);
 
 	virtual void FindMenuItemBounds();                                   // 0x41bef0
@@ -236,7 +236,7 @@ public:
 	virtual void ShutDown(); // slot 2: out of line empty (PS2)
 	virtual void End();                                   // 0x41be00
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x41be30
-	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);     // 0x41bec0
+	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max);     // 0x41bec0
 
 	int m_labels[10];     // 0x48
 	int m_numbers[10];    // 0x70

@@ -22,7 +22,7 @@ static float g_halfSafeMargin = (1.0f - g_safeAreaScale) * 0.5f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56bb48
-static sVec2 g_safeAreaOffset(g_halfSafeMargin, g_halfSafeMargin);
+static sPoint g_safeAreaOffset(g_halfSafeMargin, g_halfSafeMargin);
 
 // GLOBAL: LEGORACERS2 0x56bb58
 char SplitScreen[16];
@@ -173,7 +173,7 @@ float cHUDPositions::ConvertStringToFloat(const char* p_str)
 }
 
 // FUNCTION: LEGORACERS2 0x42dd40
-sVec2* cHUDPositions::GetHUDPosition(int p_index)
+sPoint* cHUDPositions::GetHUDPosition(int p_index)
 {
-	return (sVec2*) (m_pos + p_index);
+	return (sPoint*) (m_pos + p_index);
 }

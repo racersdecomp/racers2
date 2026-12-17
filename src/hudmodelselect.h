@@ -22,15 +22,15 @@ public:
 	virtual void ShutDown();                                 // 0x42b770 slot 2
 	virtual void End();                                 // 0x42baa0 slot 3
 	virtual int Update(int& p_out, const sEdgeControlData& p_a);               // 0x42b990 slot 4
-	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);           // 0x42bb00 slot 5
+	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max);           // 0x42bb00 slot 5
 
-	void Begin(int p_id, const sVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
+	void Begin(int p_id, const sPoint& p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
 	void AddCar(sBrickCreationWrapper* p_model);
 	void SetCurrCar(int p_index);
 	int GetCCData(sBrickCreationWrapper*& p_out);
 	void SetUpLights();
 	void RemoveLights();
-	void SetUpViewPort(const sVec2& p_pos, const sVec2& p_size);
+	void SetUpViewPort(const sPoint& p_pos, const sPoint& p_size);
 
 	int m_unk0x48;                    // 0x48
 	sBrickCreationWrapper* m_models[80];      // 0x4c
@@ -43,8 +43,8 @@ public:
 	int m_sceneHandle;                // 0x1a4
 	cDirectionalLight* m_lights[2]; // 0x1a8
 	int m_lightHandles[2];            // 0x1b0
-	sVec2 m_size;                  // 0x1b8
-	sVec2 m_pos;                   // 0x1c0
+	sPoint m_size;                  // 0x1b8
+	sPoint m_pos;                   // 0x1c0
 };
 
 #endif // HUDMODELSELECT_H

@@ -5,7 +5,7 @@
 #include "skelmobile.h"
 
 struct cOverlay;
-struct sVec2;
+struct sPoint;
 
 // Types the bonus-game units (cSandyBonusGame ...) use from elsewhere, under the names those units call them.
 

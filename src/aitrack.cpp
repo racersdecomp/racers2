@@ -506,19 +506,19 @@ void cAIQuad::MakeModel()
 
 	source.SetVector(0, m_corners[0]);
 	source.SetNormal(0, up);
-	source.SetTextureCoord(0, sVec2(0.0f, 0.0f));
+	source.SetTextureCoord(0, sPoint(0.0f, 0.0f));
 
 	source.SetVector(1, m_corners[1]);
 	source.SetNormal(1, up);
-	source.SetTextureCoord(1, sVec2(1.0f, 0.0f));
+	source.SetTextureCoord(1, sPoint(1.0f, 0.0f));
 
 	source.SetVector(2, m_corners[2]);
 	source.SetNormal(2, up);
-	source.SetTextureCoord(2, sVec2(1.0f, 1.0f));
+	source.SetTextureCoord(2, sPoint(1.0f, 1.0f));
 
 	source.SetVector(3, m_corners[3]);
 	source.SetNormal(3, up);
-	source.SetTextureCoord(3, sVec2(0.0f, 1.0f));
+	source.SetTextureCoord(3, sPoint(0.0f, 1.0f));
 
 	(m_model->m_groups[0].m_meshes[0].FUN_inline_GetVertices())->AddVertices(source, 0);
 	static const float c_aiQuadRadius = 10000.0f;

@@ -65,7 +65,7 @@ public:
 	void Initialise();             // create the text
 	void Update(float p_dt);   // scroll
 	void ShutDown();             // free the text
-	void MovePosition(const sVec2* p_pos);
+	void MovePosition(const sPoint* p_pos);
 	void SetFontAndSize(cFont* p_font, float p_scale);
 	void SetText(int p_id, int p_flags, float p_speed);
 	void RepeatString(wchar_t* p_text, int p_flags, float p_speed);
@@ -212,7 +212,7 @@ public:
 	static const char* DISABLED_ICON_NAME;
 	static const char* ARROW_INACTIVE_NAME;
 	static const char* ARROW_ACTIVE_NAME;
-	static const sVec2 ARROW_SIZE;
+	static const sPoint ARROW_SIZE;
 	static const float ICON_SIZE;
 	static const float SCALE_AREA_X;
 	static const float ICON_SPACING;

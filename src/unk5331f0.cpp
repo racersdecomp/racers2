@@ -72,8 +72,8 @@ void cTriggerManager::InitialiseObject()
 		desc.m_color = cBGRA(0xff, 0xff, 0xff, 0x20);
 		desc.m_mode = 0;
 		desc.m_transparency = tAdditiveAlpha;
-		desc.m_rect[0] = sVec2(0.0f, 0.0f);
-		desc.m_rect[1] = sVec2(1.0f, 0.1f);
+		desc.m_rect[0] = sPoint(0.0f, 0.0f);
+		desc.m_rect[1] = sPoint(1.0f, 0.1f);
 		desc.m_texture.m_uv[0] = cTextureUV(0.0f, 1.0f);
 		desc.m_texture.m_uv[1] = cTextureUV(1.0f, 0.0f);
 		desc.m_texture.m_page = -1;
@@ -141,7 +141,7 @@ int cTriggerManager::UpdateObject(float p_dt)
 		float t = m_phase;
 		cOverlay** sprite = m_sprites;
 		for (int i = 3; i != 0; i--) {
-			sVec2 pos;
+			sPoint pos;
 			pos.m_x = 0.0f;
 			*(int*) &pos.m_y = *(int*) &t;
 			(*sprite)->SetPosition(pos);

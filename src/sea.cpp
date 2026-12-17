@@ -66,9 +66,9 @@ void cSea::InitialiseObject()
 	m_outerGrid.m_indices = (m_outerGrid.m_columns * 2 + 1) * (m_outerGrid.m_rows - 1);
 	m_innerGrid.m_indices = (m_innerGrid.m_columns * 2 + 1) * (m_innerGrid.m_rows - 1);
 	m_outerGrid.m_step =
-		sVec2(1.0f / (float) (m_outerGrid.m_columns - 1), 1.0f / (float) (m_outerGrid.m_rows - 1));
+		sPoint(1.0f / (float) (m_outerGrid.m_columns - 1), 1.0f / (float) (m_outerGrid.m_rows - 1));
 	m_innerGrid.m_step =
-		sVec2(1.0f / (float) (m_innerGrid.m_columns - 1), 1.0f / (float) (m_innerGrid.m_rows - 1));
+		sPoint(1.0f / (float) (m_innerGrid.m_columns - 1), 1.0f / (float) (m_innerGrid.m_rows - 1));
 	m_numBatchVertices = 0;
 	m_maxBatchVertices = m_innerGrid.m_vertices * 16;
 	m_numBatchIndices = 0;

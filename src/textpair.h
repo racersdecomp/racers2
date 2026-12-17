@@ -17,9 +17,9 @@ public:
 	void ShutDown(); // PS2 name (no PC body; return type not attested)
 
 	void End();                                                      // free
-	void Begin(int p_id, const sVec2& p_pos, float p_maxWidth);              // show
-	void SetClipWindow(const sVec2& p_min, const sVec2& p_max);                // clip rectangle
-	void GetBounds(sVec2& p_min, sVec2& p_max);                            // bounds
+	void Begin(int p_id, const sPoint& p_pos, float p_maxWidth);              // show
+	void SetClipWindow(const sPoint& p_min, const sPoint& p_max);                // clip rectangle
+	void GetBounds(sPoint& p_min, sPoint& p_max);                            // bounds
 
 	cTextString* m_texts[2]; // 0x00
 };

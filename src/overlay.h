@@ -23,12 +23,12 @@ struct cOverlay {
 	void ReInitialise(const sOverlayProps* p_desc);                  // init
 	void Free();                                                  // free
 	void SetVisibility(int p_visible);
-	void SetPosition(const sVec2& p_pos);
-	const sVec2& GetPosition() const { return m_desc.m_rect[0]; } // PS2 Positions[0] (pure inline: not in the PS2 symbols)
-	void MovePosition(const sVec2& p_delta);
-	void SetSize(const sVec2& p_size);                               // negative components are kept
-	void GetSize(sVec2& p_size);
-	void GetOverlayBounds(sVec2& p_min, sVec2& p_max) const;
+	void SetPosition(const sPoint& p_pos);
+	const sPoint& GetPosition() const { return m_desc.m_rect[0]; } // PS2 Positions[0] (pure inline: not in the PS2 symbols)
+	void MovePosition(const sPoint& p_delta);
+	void SetSize(const sPoint& p_size);                               // negative components are kept
+	void GetSize(sPoint& p_size);
+	void GetOverlayBounds(sPoint& p_min, sPoint& p_max) const;
 	void SetTexture(const cTextureUV& p_uv0, const cTextureUV& p_uv1, int p_texture); // texture -1: keep
 	void SetTexturePage(int p_texture);
 	void SetTextureRect(const cTextureRect& p_rect) { m_desc.m_texture = p_rect; } // inline; 0x419cb0 and 0x433c50 count it
@@ -37,17 +37,17 @@ struct cOverlay {
 	void SetAngle(float p_unk);
 	float GetAngle() const { return m_desc.m_angle; } // op64 (worldsnow.cpp). UNSURE-NAME
 	void SetLayer(int p_layer);
-	void SetClipWindow(const sVec2& p_min, const sVec2& p_max);           // clip rectangle
+	void SetClipWindow(const sPoint& p_min, const sPoint& p_max);           // clip rectangle
 
 	unsigned int m_flags;      // 0x00 bit 0: in use, bit 1: visible
 	sOverlayProps m_desc; // 0x04
-	void GetClipWindow(sVec2& p_min, sVec2& p_max); // PS2, unreferenced (no PC code) (hdr28)
+	void GetClipWindow(sPoint& p_min, sPoint& p_max); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 // Description of a text (PS2 sTextStringProps, size 0x34; no out-of-line constructor in the PS2 build).
 // SIZE 0x34
 struct sTextStringProps {
-	void SetPosition(float p_x, float p_y) { m_pos = sVec2(p_x, p_y); } // op63: was a file-local copy in screenprinter.cpp. UNSURE-NAME
+	void SetPosition(float p_x, float p_y) { m_pos = sPoint(p_x, p_y); } // op63: was a file-local copy in screenprinter.cpp. UNSURE-NAME
 	sTextStringProps() : m_font(0), m_color(0xffffffffu)
 	{
 		m_flags = 0;
@@ -55,14 +55,14 @@ struct sTextStringProps {
 		m_scale = 1.0f;
 		m_speed = 0;
 		m_viewport = tOverlayCameraFull;
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
+		m_clip[0] = sPoint(0.0f, 0.0f);
+		m_clip[1] = sPoint(1.0f, 1.0f);
 	}
 
 	struct cFont* m_font;  // 0x00
 	cBGRA m_color;         // 0x04 PS2 Colour
-	sVec2 m_pos;           // 0x08 PS2 Position
-	sVec2 m_clip[2];       // 0x10 PS2 ClipWindow
+	sPoint m_pos;           // 0x08 PS2 Position
+	sPoint m_clip[2];       // 0x10 PS2 ClipWindow
 	unsigned int m_flags;  // 0x20 bits 0-1: alignment (1 centre, 2 right), 2: fixed width digits,
 	                       //      3: scaled, 4: typewriter, 5: wave, 6: pulse
 	int m_layer;           // 0x24
@@ -159,8 +159,8 @@ public:
 	void CatText(wchar_t* p_text, int p_space);       // append
 	void CatText(const int p_id, int p_space);
 	void CatText(unsigned char* p_text, int p_space);
-	void SetPosition(const sVec2& p_pos, int p_align);          // align -1: keep
-	void MovePosition(const sVec2& p_delta);
+	void SetPosition(const sPoint& p_pos, int p_align);          // align -1: keep
+	void MovePosition(const sPoint& p_delta);
 	void SetColour(const cBGRA& p_color);
 	void SetAlpha(unsigned char p_alpha);
 	void SetLayer(int p_layer);
@@ -168,9 +168,9 @@ public:
 	void SetScale(float p_scale);
 	float GetScale() const;                                        // scale
 	float GetStringHeight() const;                                        // height
-	void SetClipWindow(const sVec2& p_min, const sVec2& p_max);   // clip rectangle
+	void SetClipWindow(const sPoint& p_min, const sPoint& p_max);   // clip rectangle
 	int GetNumChars() const;                                          // length
-	void GetStringBounds(sVec2& p_min, sVec2& p_max) const;               // bounds
+	void GetStringBounds(sPoint& p_min, sPoint& p_max) const;               // bounds
 
 	wchar_t m_text[0x100];          // 0x004
 	unsigned int m_flags;           // 0x204 bit 0: in use, bit 1: visible
@@ -180,7 +180,7 @@ public:
 	float m_time;                   // 0x248
 	int Counter;                        // 0x24c PS2 Counter: typewriter position
 	float StringWidth;              // 0x250 PS2 StringWidth
-	void GetClipWindow(sVec2& p_min, sVec2& p_max); // PS2, unreferenced (no PC code) (hdr28)
+	void GetClipWindow(sPoint& p_min, sPoint& p_max); // PS2, unreferenced (no PC code) (hdr28)
 };
 
 // SIZE 0x08

@@ -4,7 +4,7 @@
 #include "renderer.h" // eTransparencyType
 #include <string.h>
 
-#include "vec2.h" // sVec2
+#include "vec2.h" // sPoint
 #include "textureuv.h" // cTextureUV (Coords)
 #include "bgra.h" // cBGRA (sOverlayProps Colour)
 
@@ -57,9 +57,9 @@ struct sOverlayProps {
 		m_mode = 0;
 		m_viewport = tOverlayCameraFull;
 		m_layer = 0;
-		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
+		m_rect[0] = m_rect[1] = sPoint(0.0f, 0.0f);
+		m_clip[0] = sPoint(0.0f, 0.0f);
+		m_clip[1] = sPoint(1.0f, 1.0f);
 	}
 
 	// PS2 has a sOverlayProps::operator= (Overlay.cpp, 200 bytes, out of line). On PC it is an inline site: the
@@ -86,9 +86,9 @@ struct sOverlayProps {
 			&& m_rect[0].m_y <= m_clip[1].m_y;
 	}
 
-	sVec2 m_rect[2];        // 0x00 PS2 Positions: top left, bottom right (screen fractions)
-	sVec2 m_clip[2];        // 0x10 PS2 ClipWindow: drawn only when m_rect overlaps this
-	sVec2 m_tile;           // 0x20 PS2 TileSize: tile size for m_mode 2
+	sPoint m_rect[2];        // 0x00 PS2 Positions: top left, bottom right (screen fractions)
+	sPoint m_clip[2];        // 0x10 PS2 ClipWindow: drawn only when m_rect overlaps this
+	sPoint m_tile;           // 0x20 PS2 TileSize: tile size for m_mode 2
 	cBGRA m_color;          // 0x28 PS2 Colour: white from the packed word (PS2 ctor: one store of -1)
 	cTextureRect m_texture; // 0x2c PS2 Texture
 	float m_angle;          // 0x40 PS2 Angle

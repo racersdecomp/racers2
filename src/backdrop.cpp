@@ -121,14 +121,14 @@ void cSecondaryBackGroundManager::Begin()
 		m_TexturesLoaded = 1;
 		gTheGameManager.m_pOverlayTextureManager->LoadSecondaryBackGroundTextures();
 		sOverlayProps desc;
-		desc.m_rect[0] = sVec2(0.0f, 0.0f);
-		desc.m_rect[1] = sVec2(0.5f, 0.5f);
+		desc.m_rect[0] = sPoint(0.0f, 0.0f);
+		desc.m_rect[1] = sPoint(0.5f, 0.5f);
 		desc.m_transparency = tAdditiveAlphaOptimised;
 		desc.m_layer = 0;
 		for (int i = 0; i < 8; i++) {
 			m_sprites[i] = g_overlayManager.GetOverlay(desc);
 			m_sprites[i]->SetVisibility(0);
-			sVec2 pos;
+			sPoint pos;
 			pos.m_x = 0.5f;
 			if ((i & 1) == 0) {
 				pos.m_x = 0.0f;

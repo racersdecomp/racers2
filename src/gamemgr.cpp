@@ -548,7 +548,7 @@ int cGameManager::UpdateObject(float p_time)
 			sCreditsString* it = list->m_items;
 			for (int i = 0; i < list->m_count; it++, i++) {
 				// original: the text is moved before its pointer is tested for null
-				sVec2 delta(0.0f, list->m_scrollStep);
+				sPoint delta(0.0f, list->m_scrollStep);
 				it->m_text->MovePosition(delta);
 				cTextString* item = it->m_text;
 				int visible;
@@ -833,7 +833,7 @@ struct sGmUnk0x24 {
 	char m_unk0x00[0x14];
 };
 
-// 0x409190 is the shared empty constructor, annotated as sVec2::sVec2 (stubs.cpp).
+// 0x409190 is the shared empty constructor, annotated as sPoint::sPoint (stubs.cpp).
 // FUNCTION: LEGORACERS2 0x460680 FOLDED
 sGmUnk0x24::sGmUnk0x24()
 {

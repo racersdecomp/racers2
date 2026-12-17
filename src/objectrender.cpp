@@ -320,16 +320,16 @@ void cObjectList::RenderAllObjects(float p_dt)
 
 				gpRenderer->SetZBuffer(0);
 				for (i = 0; i < 32; i++) {
-					quad.m_rect[0] = sVec2(0.0f, (float) i * 0.03125f);
-					quad.m_rect[1] = sVec2(0.02349624f, (float) (i + 1) * 0.03125f);
+					quad.m_rect[0] = sPoint(0.0f, (float) i * 0.03125f);
+					quad.m_rect[1] = sPoint(0.02349624f, (float) (i + 1) * 0.03125f);
 					SetSamplers(2, i);
 					gpRenderer->RenderOverlay(&quad, state);
 				}
 
 				SetSamplers(0, i);
 
-				quad.m_rect[0] = sVec2(0.0f, 0.0f);
-				quad.m_rect[1] = sVec2(1.0f, 1.0f);
+				quad.m_rect[0] = sPoint(0.0f, 0.0f);
+				quad.m_rect[1] = sPoint(1.0f, 1.0f);
 				gpRenderer->SetRenderPipeline(tContourRendering);
 				for (j = 0; j < 32; j++) {
 					quad.m_color = gpRenderer->ConvertHSVToBGR((j + 18) * 8 % 360, 0x3ff, 0x3ff);

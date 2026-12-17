@@ -26,26 +26,26 @@ public:
 	virtual void ShutDown(); // slot 2: out of line empty (PS2)
 	virtual void End();                                  // 0x416da0: free the texts
 	virtual int Update(int& p_out, const sMenuInput& p_input);    // 0x416df0: update
-	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max); // 0x417300: clip
+	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max); // 0x417300: clip
 
-	void Begin(int p_a, const sVec2& p_pos, int p_b);          // create the texts
+	void Begin(int p_a, const sPoint& p_pos, int p_b);          // create the texts
 	void SetControlsActive(int p_active);
 	void SetTrackStrings();                                        // refresh the rows
 	void HighlightString(int p_row, int p_selected);               // row colour
 	void GetMouseActiveOption(int& p_row, const cMouseControl* p_cursor);      // row under the pointer
-	void SetNewPosition(const sVec2& p_pos);                      // move
+	void SetNewPosition(const sPoint& p_pos);                      // move
 
 	// 0x28 / 0x30: the bounds of the rows are cMenuItem::m_boundsMin / m_boundsMax.
 	int m_active;                // 0x48
 	int m_selected;              // 0x4c
-	sPoint2 m_pos;               // 0x50
+	sPoint m_pos;               // 0x50
 	int m_controlsActive;               // 0x58
 	cTextString* m_labels[10];  // 0x5c
 	cTextString* m_values[10];  // 0x84
 	cTextString* m_title;       // 0xac
 	float m_unk0xb0;             // 0xb0 width of a value
 	float m_unk0xb4;             // 0xb4
-	sVec2 m_mouse;          // 0xb8 last pointer position
+	sPoint m_mouse;          // 0xb8 last pointer position
 	int m_hover;                 // 0xc0 row under the pointer
 };
 

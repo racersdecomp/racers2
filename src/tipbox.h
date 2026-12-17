@@ -58,10 +58,10 @@ public:
 	void SetClipWindow();                              // clip the source to the box
 	void ClearMenuBox();                              // free and reset the geometry
 	void SetUpShrinkGrow(eMenuBoxFadeMode p_phase);      // start a phase
-	void SetUpMenuBoxOverlays(int p_style, const sPoint2& p_pos, const sPoint2& p_size, int p_second); // lay out the frame
+	void SetUpMenuBoxOverlays(int p_style, const sPoint& p_pos, const sPoint& p_size, int p_second); // lay out the frame
 	int GetNextMenuType(int& p_style, int& p_extra);     // style of the menu manager's current page
-	int GetMenuBoxPosAndSize(int p_style, sPoint2& p_pos, sPoint2& p_size, sPoint2& p_extraPos,
-		sPoint2& p_extraSize, int& p_dim);            // geometry of the source
+	int GetMenuBoxPosAndSize(int p_style, sPoint& p_pos, sPoint& p_size, sPoint& p_extraPos,
+		sPoint& p_extraSize, int& p_dim);            // geometry of the source
 
 	int m_type;                       // 0x00 layer of the frame sprites (6, 7 or 10)
 	cOverlay* m_pOverlays[9];        // 0x04
@@ -69,25 +69,25 @@ public:
 	eMenuBoxMode m_kind;              // 0x4c PS2 m_Mode: what the box frames (m_source's kind)
 	void* m_source;                   // 0x50
 	eMenuBoxFadeMode m_phase;         // 0x54 PS2 m_FadeMode (tab = the "extra" frame)
-	sPoint2 m_velocity;               // 0x58
+	sPoint m_velocity;               // 0x58
 	float m_timer;                    // 0x60
 	eMenuType m_currMenuType;         // 0x64
 	int m_style;                      // 0x68 frame style (corner size / sprites)
 	int m_NextMenuBoxType;                   // 0x6c
-	sPoint2 m_pos;                    // 0x70 centre
-	sPoint2 m_NextMenuBoxPos;                 // 0x78
-	sPoint2 m_size;                   // 0x80
-	sPoint2 m_NextMenuBoxSize;                // 0x88
+	sPoint m_pos;                    // 0x70 centre
+	sPoint m_NextMenuBoxPos;                 // 0x78
+	sPoint m_size;                   // 0x80
+	sPoint m_NextMenuBoxSize;                // 0x88
 	int m_CurrMenuTrans;                        // 0x90
 	int m_NextMenuTrans;                     // 0x94
 	cOverlay* m_extra[9];       // 0x98
 	cOverlay* m_pTabShadowOverlays[9]; // 0xbc
 	int m_CurrTabActive;                   // 0xe0
 	int m_NextTabActive;                // 0xe4
-	sPoint2 m_CurrTabPos;               // 0xe8
-	sPoint2 m_NextTabPos;            // 0xf0
-	sPoint2 m_extraSize;              // 0xf8
-	sPoint2 m_NextTabSize;           // 0x100
+	sPoint m_CurrTabPos;               // 0xe8
+	sPoint m_NextTabPos;            // 0xf0
+	sPoint m_extraSize;              // 0xf8
+	sPoint m_NextTabSize;           // 0x100
 };
 
 // The Game Flow's m_unk0x84.

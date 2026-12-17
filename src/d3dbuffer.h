@@ -184,7 +184,7 @@ public:
 	int GetNumTextureCoords() const { return m_texCount; }
 	void SetVector(int p_index, const Vector& p_v) { *(Vector*) (m_data + m_stride * p_index + m_positionOffset) = p_v; }
 	void SetNormal(int p_index, const Vector& p_v) { *(Vector*) (m_data + m_stride * p_index + m_normalOffset) = p_v; }
-	void SetTextureCoord(int p_index, const sVec2& p_uv) { *(sVec2*) (m_data + m_stride * p_index + m_texCoordOffset) = p_uv; }
+	void SetTextureCoord(int p_index, const sPoint& p_uv) { *(sPoint*) (m_data + m_stride * p_index + m_texCoordOffset) = p_uv; }
 
 	int m_positionOffset;       // 0x00
 	int m_normalOffset;         // 0x04

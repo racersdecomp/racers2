@@ -56,8 +56,8 @@ struct cWaterCourseGrid {
 		m_uv1 = p_uv;
 		m_uv0 = p_uv;
 	}
-	void SetExtent(const sVec2& p_extent) { m_extent = p_extent; }
-	const sVec2& GetExtent() const { return m_extent; }
+	void SetExtent(const sPoint& p_extent) { m_extent = p_extent; }
+	const sPoint& GetExtent() const { return m_extent; }
 	void SetGrid(int p_grid)
 	{
 		m_grid = p_grid;
@@ -69,7 +69,7 @@ struct cWaterCourseGrid {
 	cOcclusionLink m_link;          // 0x08 visibility map cell, layer -1 = not looked up yet (UNSURE-NAME)
 	cTextureUV m_uv0;               // 0x0c texture coordinates, layer 0 (v scrolls)
 	cTextureUV m_uv1;               // 0x14 texture coordinates, layer 1 (v scrolls)
-	sVec2 m_extent;                 // 0x1c
+	sPoint m_extent;                 // 0x1c
 	int m_grid;                     // 0x24 vertices per side
 	Vector m_centre;                 // 0x28 bounding sphere
 	float m_radius;                 // 0x34

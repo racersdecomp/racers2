@@ -876,8 +876,8 @@ void cExplosionScreenFlash::Initialise()
 	desc.m_mode = 0;
 	desc.m_viewport = tOverlayCameraWorldView;
 	desc.m_texture = cTextureRect(-1, cTextureUV(0.0f, 1.0f), cTextureUV(1.0f, 0.0f));
-	desc.m_rect[0] = sVec2(0.0f, 0.0f);
-	desc.m_rect[1] = sVec2(1.0f, 1.0f);
+	desc.m_rect[0] = sPoint(0.0f, 0.0f);
+	desc.m_rect[1] = sPoint(1.0f, 1.0f);
 	desc.m_transparency = tSaturativeAlpha;
 	m_sprite = g_overlayManager.GetOverlay(desc);
 	m_sprite->SetVisibility(0);
