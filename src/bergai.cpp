@@ -193,7 +193,7 @@ void cLegoBergRacer::ModeRunning(float p_time)
 		}
 		m_anim->SetManualParameters(0, 1.0f, 1.0f - m_unk0x224, 0);
 	}
-	sAIInput state = *GetControlData(0);
+	sRawInput state = *GetControlData(0);
 	if (state.m_bit1) {
 		m_unk0x220 = m_unk0x220 - cLegoBergRacer::m_RunScaleAddition * 3.0f;
 	} else if (state.m_bit0) {

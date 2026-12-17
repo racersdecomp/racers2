@@ -174,8 +174,8 @@ int cLegoMechRacer::UpdateObject(float p_time)
 		break;
 	}
 
-	sAIInput input = *GetControlData(0);
-	int analog = input.m_steer;
+	sRawInput input = *GetControlData(0);
+	int analog = input.m_d[0];
 	float value = analog * 0.007874016f;
 	float steer = 0.0f;
 	if (value > 0.1f) {
@@ -265,7 +265,7 @@ void cLegoMechRacer::ModeRunning(float p_time)
 		m_unk0x1f8->SetManualParameters(0, 1.0f, 1.0f - m_unk0x224, 0);
 	}
 
-	sAIInput input = *GetControlData(0);
+	sRawInput input = *GetControlData(0);
 	if (input.m_bit1) {
 		m_unk0x220 = m_unk0x220 - m_RunScaleAddition * 3.0f;
 	}
