@@ -13,19 +13,19 @@
 // The vertex and index tables of the shapes (zeroed data at the addresses below), their sizes and
 // the pointers the visualisation code reads them through (initialised data).
 // GLOBAL: LEGORACERS2 0x6fb5f0
-sVizVertex vzCylinderVdata[34];
+Vector vzCylinderVdata[34];
 
 // GLOBAL: LEGORACERS2 0x6f9be8
-sVizVertex vzArrowVdata[18];
+Vector vzArrowVdata[18];
 
 // GLOBAL: LEGORACERS2 0x6fc100
-sVizVertex vzCubeVdata[8];
+Vector vzCubeVdata[8];
 
 // GLOBAL: LEGORACERS2 0x6fb8a0
-sVizVertex vzSphereVdata[144];
+Vector vzSphereVdata[144];
 
 // GLOBAL: LEGORACERS2 0x6f9cc0
-sVizVertex vzConeVdata[10];
+Vector vzConeVdata[10];
 
 // GLOBAL: LEGORACERS2 0x6fbf78
 unsigned short vzCylinderIdata[0xc0];
@@ -105,17 +105,17 @@ int vzConeInum;
 
 
 // FUNCTION: LEGORACERS2 0x501e70
-int VizCubeGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short* p_indices, int& p_indexCount)
+int VizCubeGeneric(Vector* p_vertices, int& p_vertexCount, unsigned short* p_indices, int& p_indexCount)
 {
-	static sVizVertex V[8] = {
-		sVizVertex(-1.0f, -1.0f, -1.0f),
-		sVizVertex(1.0f, -1.0f, -1.0f),
-		sVizVertex(1.0f, -1.0f, 1.0f),
-		sVizVertex(-1.0f, -1.0f, 1.0f),
-		sVizVertex(-1.0f, 1.0f, -1.0f),
-		sVizVertex(1.0f, 1.0f, -1.0f),
-		sVizVertex(1.0f, 1.0f, 1.0f),
-		sVizVertex(-1.0f, 1.0f, 1.0f),
+	static Vector V[8] = {
+		Vector(-1.0f, -1.0f, -1.0f),
+		Vector(1.0f, -1.0f, -1.0f),
+		Vector(1.0f, -1.0f, 1.0f),
+		Vector(-1.0f, -1.0f, 1.0f),
+		Vector(-1.0f, 1.0f, -1.0f),
+		Vector(1.0f, 1.0f, -1.0f),
+		Vector(1.0f, 1.0f, 1.0f),
+		Vector(-1.0f, 1.0f, 1.0f),
 	};
 	static const unsigned short s_indices[36] = {
 		0, 1, 2, 2, 3, 0, 6, 5, 4, 7, 6, 4, 2, 6, 7, 2, 7, 3,
@@ -142,13 +142,13 @@ int VizCubeGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short* p
 // A cone: a ring of 8 vertices, the apex above and the centre of the base, 8 side and 8 base
 // triangles.
 // FUNCTION: LEGORACERS2 0x502000
-int VizConeGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short* p_indices, int& p_indexCount)
+int VizConeGeneric(Vector* p_vertices, int& p_vertexCount, unsigned short* p_indices, int& p_indexCount)
 {
 	float angle = 0.0f;
 	p_indexCount = 0;
 	p_vertexCount = 0;
 	do {
-		p_vertices[*&p_vertexCount] = sVizVertex((float) cos(angle), 0.0f, (float) sin(angle));
+		p_vertices[*&p_vertexCount] = Vector((float) cos(angle), 0.0f, (float) sin(angle));
 		angle = g_pi * 0.25f + angle;
 		(p_vertexCount)++;
 	} while (p_vertexCount < 8);
@@ -157,10 +157,10 @@ int VizConeGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short* p
 		Fatal("Wrong Number Of Vertices.");
 	}
 
-	sVizVertex apex(0.0f, 1.0f, 0.0f);
+	Vector apex(0.0f, 1.0f, 0.0f);
 	p_vertices[*&p_vertexCount] = apex;
 	(p_vertexCount)++;
-	sVizVertex centre(0.0f, 0.0f, 0.0f);
+	Vector centre(0.0f, 0.0f, 0.0f);
 	p_vertices[*&p_vertexCount] = centre;
 	(p_vertexCount)++;
 
@@ -185,7 +185,7 @@ int VizConeGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short* p
 
 // A sphere: 9 rings of 16 vertices, as 128 quads.
 // FUNCTION: LEGORACERS2 0x502180
-int VizSphereGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short* p_indices, int& p_indexCount)
+int VizSphereGeneric(Vector* p_vertices, int& p_vertexCount, unsigned short* p_indices, int& p_indexCount)
 {
 	int ring;
 	int segment;
@@ -199,7 +199,7 @@ int VizSphereGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short*
 		float ringCos = (float) cos(ringAngle);
 		for (segment = 0; segment < 16; segment++) {
 			float angle = (float) segment * segmentStep;
-			p_vertices[*&p_vertexCount] = sVizVertex((float) sin(angle) * ringSin, -ringCos, (-(float) cos(angle)) * ringSin);
+			p_vertices[*&p_vertexCount] = Vector((float) sin(angle) * ringSin, -ringCos, (-(float) cos(angle)) * ringSin);
 			(p_vertexCount)++;
 			if (p_vertexCount > 0x90) {
 				Fatal("Wrong Number Of Vertices.");
@@ -233,11 +233,11 @@ int VizSphereGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short*
 
 // A cone on top of a box (the arrow shape): the cone scaled and moved up, the box scaled.
 // FUNCTION: LEGORACERS2 0x502340
-int VizArrowGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short* p_indices, int& p_indexCount)
+int VizArrowGeneric(Vector* p_vertices, int& p_vertexCount, unsigned short* p_indices, int& p_indexCount)
 {
-	sVizVertex coneVertices[10];
+	Vector coneVertices[10];
 	unsigned short coneIndices[48];
-	sVizVertex boxVertices[8];
+	Vector boxVertices[8];
 	unsigned short boxIndices[36];
 	int coneVertexCount = 0;
 	int coneIndexCount = 0;
@@ -252,7 +252,7 @@ int VizArrowGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short* 
 		coneVertices[i].m_x = coneVertices[i].m_x * 0.05f;
 		coneVertices[i].m_y = coneVertices[i].m_y * 0.2f;
 		coneVertices[i].m_z = coneVertices[i].m_z * 0.05f;
-		coneVertices[i] += sVizVertex(0.0f, 0.8f, 0.0f);
+		coneVertices[i] += Vector(0.0f, 0.8f, 0.0f);
 		p_vertices[*&p_vertexCount] = coneVertices[i];
 		(p_vertexCount)++;
 	}
@@ -262,7 +262,7 @@ int VizArrowGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short* 
 		boxVertices[i].m_x = boxVertices[i].m_x * 0.01f;
 		boxVertices[i].m_y = boxVertices[i].m_y * 0.4f;
 		boxVertices[i].m_z = boxVertices[i].m_z * 0.01f;
-		boxVertices[i] += sVizVertex(0.0f, 0.4f, 0.0f);
+		boxVertices[i] += Vector(0.0f, 0.4f, 0.0f);
 		p_vertices[*&p_vertexCount] = boxVertices[i];
 		(p_vertexCount)++;
 	}
@@ -288,25 +288,25 @@ int VizArrowGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short* 
 // A cylinder: two rings of 16 vertices (the top one 1 above the bottom) and the two centres, the
 // side as 16 quads and the two ends as 16 triangles each.
 // FUNCTION: LEGORACERS2 0x502550
-int VizCylinderGeneric(sVizVertex* p_vertices, int& p_vertexCountRef, unsigned short* p_indices, int& p_indexCount)
+int VizCylinderGeneric(Vector* p_vertices, int& p_vertexCountRef, unsigned short* p_indices, int& p_indexCount)
 {
 	int* p_vertexCount = &p_vertexCountRef;
 	float angle = 0.0f;
 	p_indexCount = 0;
 	*p_vertexCount = 0;
 	do {
-		p_vertices[*p_vertexCount] = sVizVertex((float) cos(angle), 0.0f, (float) sin(angle));
+		p_vertices[*p_vertexCount] = Vector((float) cos(angle), 0.0f, (float) sin(angle));
 		p_vertices[*p_vertexCount + 0x10] = p_vertices[*p_vertexCount];
-		p_vertices[*p_vertexCount + 0x10] += sVizVertex(0.0f, 1.0f, 0.0f);
+		p_vertices[*p_vertexCount + 0x10] += Vector(0.0f, 1.0f, 0.0f);
 		angle = g_pi * 0.125f + angle;
 		(*p_vertexCount)++;
 	} while (*p_vertexCount < 0x10);
 
 	*p_vertexCount += 0x10;
-	sVizVertex bottom(0.0f, 0.0f, 0.0f);
+	Vector bottom(0.0f, 0.0f, 0.0f);
 	p_vertices[*p_vertexCount] = bottom;
 	(*p_vertexCount)++;
-	sVizVertex top(0.0f, 1.0f, 0.0f);
+	Vector top(0.0f, 1.0f, 0.0f);
 	p_vertices[*p_vertexCount] = top;
 	(*p_vertexCount)++;
 
@@ -359,19 +359,19 @@ int VizCylinderGeneric(sVizVertex* p_vertices, int& p_vertexCountRef, unsigned s
 
 // Each shape builds its tables when the program starts.
 // GLOBAL: LEGORACERS2 0x6fb5a0
-int CubeInitialised = VizCubeGeneric((sVizVertex*) vzCubeV, vzCubeVnum, (unsigned short*) vzCubeI, vzCubeInum);
+int CubeInitialised = VizCubeGeneric((Vector*) vzCubeV, vzCubeVnum, (unsigned short*) vzCubeI, vzCubeInum);
 
 // GLOBAL: LEGORACERS2 0x6fbf60
-int CylinderInitialised = VizCylinderGeneric((sVizVertex*) vzCylinderV, vzCylinderVnum, (unsigned short*) vzCylinderI, vzCylinderInum);
+int CylinderInitialised = VizCylinderGeneric((Vector*) vzCylinderV, vzCylinderVnum, (unsigned short*) vzCylinderI, vzCylinderInum);
 
 // GLOBAL: LEGORACERS2 0x6fc0f8
-int SphereInitialised = VizSphereGeneric((sVizVertex*) vzSphereV, vzSphereVnum, (unsigned short*) vzSphereI, vzSphereInum);
+int SphereInitialised = VizSphereGeneric((Vector*) vzSphereV, vzSphereVnum, (unsigned short*) vzSphereI, vzSphereInum);
 
 // GLOBAL: LEGORACERS2 0x6f9d98
-int ConeInitialised = VizConeGeneric((sVizVertex*) vzConeV, vzConeVnum, (unsigned short*) vzConeI, vzConeInum);
+int ConeInitialised = VizConeGeneric((Vector*) vzConeV, vzConeVnum, (unsigned short*) vzConeI, vzConeInum);
 
 // GLOBAL: LEGORACERS2 0x6fb788
-int ArrowInitialised = VizArrowGeneric((sVizVertex*) vzArrowV, vzArrowVnum, (unsigned short*) vzArrowI, vzArrowInum);
+int ArrowInitialised = VizArrowGeneric((Vector*) vzArrowV, vzArrowVnum, (unsigned short*) vzArrowI, vzArrowInum);
 
 // FUNCTION: LEGORACERS2 0x5028d0
 void cVizBatch::Reset(int p_count, void* p_data, int p_stride)

@@ -10,27 +10,7 @@
 // triangle index buffer. All names in this file are guesses.
 
 
-// A shape vertex (position only). The empty destructor makes static tables of these register an
-// (empty) atexit function, as the original does.
-struct sVizVertex {
-	sVizVertex() {}
-	sVizVertex(float p_x, float p_y, float p_z) : m_x(p_x), m_y(p_y), m_z(p_z) {}
-	~sVizVertex() {}
-	// op65: was VizAdd / VizAdd2 (two spellings, one body: both sites byte-identical with this). UNSURE-NAME
-	sVizVertex& operator+=(const sVizVertex& p_o)
-	{
-		m_x += p_o.m_x;
-		m_y += p_o.m_y;
-		m_z += p_o.m_z;
-		return *this;
-	}
-
-	float m_x; // 0x00
-	float m_y; // 0x04
-	float m_z; // 0x08
-};
-
-int VizCubeGeneric(sVizVertex* p_vertices, int& p_vertexCount, unsigned short* p_indices, int& p_indexCount);
+int VizCubeGeneric(Vector* p_vertices, int& p_vertexCount, unsigned short* p_indices, int& p_indexCount);
 
 
 struct Matrix;
