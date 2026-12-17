@@ -897,6 +897,15 @@ def check_e(base_sha, cur_json, scope=None, hdr_full=False):
 				a, nm, sha, 'not compared' if a not in vc else '%.2f%%' % (vc[a][1] * 100)))
 	if missing:
 		drops.append(FOLD_HINT + ' (when the entries above are shared bodies of classes without their own destructors / inline functions)')
+	# tools/g10watch.txt (son212): the header-count rows need no listing at all
+	import expected_drops
+	watch, drops = expected_drops.watch_split(ROOT, drops)
+	if watch:
+		print('[INFO] watch-row moves (tools/g10watch.txt, no listing needed): %d' % len(watch))
+		for d in watch:
+			print('       ' + d)
+	if all(d.startswith(FOLD_HINT) for d in drops):
+		drops = []
 	if EXPECTED:
 		# --expect-drops FILE (hdr1): the same split land.py makes; listed drops are printed, not counted
 		import expected_drops

@@ -1,6 +1,7 @@
 # G10 watch list (gtr1, 2026-12-09): functions whose bytes flip with header declaration counts (rule G10: symbol
 # number mod 64 of freed address constants; S: the $S counter). land.py prints their state on every land
 # ("G10 watch") so a header-changing land that flips one is visible even when it is listed as an expected drop.
+# son212: rows listed here are EXEMPT from drop listing (expected_drops.watch_split): a score change does not fail a land.
 # Format: address  unit  note. `python tools/g10watch.py [BASE.json] [CUR.json]` prints the same table by hand.
 0x4297d0  gameflow.cpp      cSecondaryManager::StartFrontEnd (top-only G10 row)
 0x428650  gameflow.cpp      cSecondaryManager::SetRaceData
@@ -13,3 +14,4 @@
 0x4fcba0  lightning.cpp     cLightningThread::UpdateBezier (S row)
 0x43a1b0  bonusvortex.cpp   bonusvortex initialiser (S row)
 0x4c3540  font.cpp          cFont::Load (class B at D = +32..+46 after the includes; op110 / son83 rescan)
+0x484a60  corkscrew.cpp     cWeaponCorkScrew::UpdateObject

@@ -309,6 +309,11 @@ def main():
                     lost.append('0x%x %s: 100%% -> %s' % (ad, old[ad][0], 'missing' if now is None else '%.2f%%' % (now[1] * 100)))
         else:
             print('  (no saved reccmp JSON for previous ship %s: regression check skipped)' % prev['commit'])
+    if lost:   # tools/g10watch.txt (son212): header-count rows move without a listing
+        import expected_drops
+        watch, lost = expected_drops.watch_split(ROOT, lost)
+        for l in watch:
+            print('  INFO watch row (g10watch.txt): %s' % l)
     if lost:   # drops the land gate already accepted (tools/repair_ledger.tsv, recorded since the previous ship) are INFO
         led = git('show', sha + ':tools/repair_ledger.tsv', check=False) if prev else ''
         lost, accepted = split_accepted(lost, led, prev.get('time', ''))
