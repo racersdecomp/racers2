@@ -280,7 +280,7 @@ void cScrollingMenu::BeginBuild()
 	int i;
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_items = (sMenuItem*) mm->GetMemory(m_capacity * sizeof(sMenuItem), "Memory for cScrollingMenu");
+	m_items = (sMenuItemInternal*) mm->GetMemory(m_capacity * sizeof(sMenuItemInternal), "Memory for cScrollingMenu");
 	m_numItems = 0;
 	m_hasObjects = 0;
 	m_hasCarDisplays = 0;
@@ -323,7 +323,7 @@ void cScrollingMenu::AddItem(cScrollingMenu::sInitScrollingMenuItem& p_desc, int
 {
 	int link = p_desc.m_link;
 	int row = p_desc.m_row;
-	sMenuItem* item = GetNewItem();
+	sMenuItemInternal* item = GetNewItem();
 
 	NewLinkedListEntry(row, item, p_mask);
 
@@ -617,7 +617,7 @@ void cScrollingMenu::Destroy()
 
 	gpRenderer->UnloadTexture(m_disabledIconTexture, 1);
 
-	sMenuItem* items = m_items;
+	sMenuItemInternal* items = m_items;
 
 	for (i = m_numItems - 1; i >= 0; i--) {
 		cModel* model = items[i].m_model;
@@ -652,10 +652,10 @@ int cScrollingMenu::MoveLeft()
 		return 0;
 	}
 
-	sMenuItem* start = m_current;
+	sMenuItemInternal* start = m_current;
 	int found = 0;
 	int dir = m_tiers[m_row].m_dir;
-	sMenuItem* item = start->m_prev[dir];
+	sMenuItemInternal* item = start->m_prev[dir];
 
 	if (item) {
 		do {
@@ -716,10 +716,10 @@ int cScrollingMenu::MoveRight()
 		return 0;
 	}
 
-	sMenuItem* start = m_current;
+	sMenuItemInternal* start = m_current;
 	int found = 0;
 	int dir = m_tiers[m_row].m_dir;
-	sMenuItem* item = start->m_next[dir];
+	sMenuItemInternal* item = start->m_next[dir];
 
 	if (item) {
 		do {
@@ -870,9 +870,9 @@ void cScrollingMenu::MoveDown(int p_row)
 // FUNCTION: LEGORACERS2 0x461aa0
 void cScrollingMenu::MakeSureCurrentItemIsEnabled()
 {
-	sMenuItem* start = m_current;
+	sMenuItemInternal* start = m_current;
 	int dir = m_tiers[m_row].m_dir;
-	sMenuItem* item = start;
+	sMenuItemInternal* item = start;
 
 	while (!(item->m_mask & (1 << dir)) || item->m_values[dir] >= 0) {
 		item = item->m_next[dir];
@@ -919,7 +919,7 @@ int cScrollingMenu::GetCurrentSelection(sScrollingMenuItem& p_out)
 // FUNCTION: LEGORACERS2 0x461b80
 void cScrollingMenu::SetDefaultSelection(int p_row, int p_id, int p_dir)
 {
-	sMenuItem* item;
+	sMenuItemInternal* item;
 
 	if (m_tiers[p_row].m_count[p_dir] != 0) {
 		if (p_id == -1) {
@@ -948,7 +948,7 @@ void cScrollingMenu::SetCurrList(int p_row, int p_dir)
 // FUNCTION: LEGORACERS2 0x461c20
 void cScrollingMenu::SetItemEnabled(int p_row, int p_id, int p_set, int p_dir)
 {
-	sMenuItem* item = m_tiers[p_row].m_head[p_dir];
+	sMenuItemInternal* item = m_tiers[p_row].m_head[p_dir];
 	int i = 0;
 	int step = p_set ? 1 : -1;
 
@@ -1081,13 +1081,13 @@ float cScrollingMenu::INV_SCALE_AREA_X = 1.0f / cScrollingMenu::SCALE_AREA_X;
 const sVec2 cScrollingMenu::ARROW_SIZE = sVec2(0.0537f, 0.1224f);
 
 // FUNCTION: LEGORACERS2 0x4621b0
-sMenuItem* cScrollingMenu::GetNewItem()
+cScrollingMenu::sMenuItemInternal* cScrollingMenu::GetNewItem()
 {
 	return &m_items[m_numItems++];
 }
 
 // FUNCTION: LEGORACERS2 0x4621e0
-void cScrollingMenu::NewLinkedListEntry(int p_row, sMenuItem* p_item, int p_mask)
+void cScrollingMenu::NewLinkedListEntry(int p_row, sMenuItemInternal* p_item, int p_mask)
 {
 	int dir;
 
@@ -1107,8 +1107,8 @@ void cScrollingMenu::NewLinkedListEntry(int p_row, sMenuItem* p_item, int p_mask
 				}
 			}
 			else {
-				sMenuItem* head = m_tiers[p_row].m_head[dir];
-				sMenuItem* last = m_tiers[p_row].m_tail[dir];
+				sMenuItemInternal* head = m_tiers[p_row].m_head[dir];
+				sMenuItemInternal* last = m_tiers[p_row].m_tail[dir];
 
 				last->m_next[dir] = p_item;
 				p_item->m_prev[dir] = last;
@@ -1131,10 +1131,10 @@ void cScrollingMenu::NewLinkedListEntry(int p_row, sMenuItem* p_item, int p_mask
 }
 
 // FUNCTION: LEGORACERS2 0x462310
-sMenuItem* cScrollingMenu::FindTierItemWithId(int p_row, int p_id, int p_dir)
+cScrollingMenu::sMenuItemInternal* cScrollingMenu::FindTierItemWithId(int p_row, int p_id, int p_dir)
 {
 	int i = 0;
-	sMenuItem* item = m_tiers[p_row].m_head[p_dir];
+	sMenuItemInternal* item = m_tiers[p_row].m_head[p_dir];
 	int count = m_tiers[p_row].m_count[p_dir];
 
 	while (i < count) {
@@ -1220,11 +1220,11 @@ void cScrollingMenu::InitIconCarDisplays()
 }
 
 // FUNCTION: LEGORACERS2 0x4626e0
-void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_x, float p_y)
+void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItemInternal* p_item, float p_x, float p_y)
 {
 	float y = cScrollingMenu::ICON_Y_POSITION + p_y;
 	float x = p_x + 0.5f;
-	sMenuItem* startItem = p_item;
+	sMenuItemInternal* startItem = p_item;
 	float step = cScrollingMenu::ICON_SIZE + cScrollingMenu::ICON_SPACING;
 	int dir = m_tiers[p_row].m_dir;
 	float startX = x;
@@ -1552,7 +1552,7 @@ void cScrollingMenu::DoTextCrossFade(float p_alpha)
 }
 
 // FUNCTION: LEGORACERS2 0x463390
-void cScrollingMenu::FindModelParams(cModel* p_model, sMenuItem* p_item)
+void cScrollingMenu::FindModelParams(cModel* p_model, sMenuItemInternal* p_item)
 {
 	Vector min;
 	Vector max;
