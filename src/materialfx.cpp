@@ -499,7 +499,7 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 			int count = model->m_groups[i].m_numMeshes;
 			for (int j = 0; j < count; j++) {
 						cMaterial* material = gpRenderer->GetMaterial(mesh->m_material);
-						if (material != 0 && strcmp(&material->m_animName, name) == 0) {
+						if (material != 0 && strcmp(material->m_animName, name) == 0) {
 							cVertexBuffer* vb = mesh->m_pVertexBuffer;
 							mesh->m_flags.m_word |= 0x20;
 							if (vb->Open(0, 0, 0, 0) == 1) {

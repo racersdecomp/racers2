@@ -354,7 +354,7 @@ void cMultiFrameTexture::SetAnimationFrame(unsigned int p_pos)
 // FUNCTION: LEGORACERS2 0x4c04e0
 void sMaterialInfo::SetAnimName(char* p_name)
 {
-	strcpy(&m_animName, p_name);
+	strcpy(m_animName, p_name);
 }
 
 // FUNCTION: LEGORACERS2 0x4c0510
@@ -369,7 +369,7 @@ void cMaterial::Allocate(const sMaterialInfo* p_desc, unsigned char p_shared)
 	m_power = p_desc->m_power;
 	m_transparency = p_desc->m_transparency;
 	m_transparencyType = p_desc->m_transparencyType;
-	strcpy(&m_animName, &p_desc->m_animName);
+	strcpy(m_animName, p_desc->m_animName);
 	m_pCallback = 0;
 	m_shared = p_shared;
 }
@@ -383,13 +383,13 @@ int cMaterial::IsMaterialTheSame(const sMaterialInfo* p_desc)
 	if (FindDifference(p_desc) != 0) {
 		return 0;
 	}
-	return strcmp(&m_animName, &p_desc->m_animName) == 0;
+	return strcmp(m_animName, p_desc->m_animName) == 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4c0670
 int cMaterial::SetUpdateCallback(tMaterialCallback p_callback)
 {
-	if (m_animName == 0) {
+	if (m_animName[0] == 0) {
 		return 0;
 	}
 	if (m_pCallback != 0) {
@@ -402,7 +402,7 @@ int cMaterial::SetUpdateCallback(tMaterialCallback p_callback)
 // FUNCTION: LEGORACERS2 0x4c06a0
 int cMaterial::RemoveUpdateCallback(tMaterialCallback p_callback)
 {
-	if (m_animName == 0) {
+	if (m_animName[0] == 0) {
 		return 0;
 	}
 	if (m_pCallback != p_callback) {
@@ -422,7 +422,7 @@ cMaterial* cRenderer::GetMaterial(int p_id)
 cMaterial* cRenderer::GetMaterial(unsigned char* p_name)
 {
 	int i = 0;
-	char* name = &m_pMaterials->m_animName;
+	char* name = m_pMaterials->m_animName;
 	for (; i < 0x7d; i++, name += 0x5c) {
 		if (name[0xc] != 0) {
 			if (strcmp(name, (char*) p_name) == 0) {
@@ -455,11 +455,11 @@ int cRenderer::LoadMaterial(const sMaterialInfo& p_desc, int p_shared)
 		if (m_pMaterials[i].m_inUse == 0) {
 			m_pMaterials[i].Allocate(&p_desc, p_shared);
 			m_pMaterials[i].AddRef();
-			if (p_desc.m_animName != 0) {
+			if (p_desc.m_animName[0] != 0) {
 				m_pAnimatedMaterials[m_numAnimatedMaterials] = &m_pMaterials[i];
 				m_numAnimatedMaterials++;
 				for (j = 0; j < m_numMaterialAnimators; j++) {
-					if (strcmp(m_pMaterialAnimators[j].m_name, &m_pMaterials[i].m_animName) == 0) {
+					if (strcmp(m_pMaterialAnimators[j].m_name, m_pMaterials[i].m_animName) == 0) {
 						m_pMaterials[i].SetUpdateCallback(m_pMaterialAnimators[j].m_callback);
 						cMaterial* material = &m_pMaterials[i];
 						if (material->m_pCallback != 0) {
@@ -713,7 +713,7 @@ void cRenderer::UnloadMaterial(int p_id)
 	if (p_id != -1) {
 		cMaterial* material = &m_pMaterials[p_id];
 		if (material->m_inUse != 0 && --material->m_referenceCount == 0) {
-			if (material->m_animName != 0) {
+			if (material->m_animName[0] != 0) {
 				for (int i = 0; i < m_numAnimatedMaterials; i++) {
 					if (m_pAnimatedMaterials[i] == material) {
 						m_numAnimatedMaterials--;
@@ -829,7 +829,7 @@ void sMaterialInfo::Convert(sMaterialParams p_params)
 	if (p_params.m_opacity == 0.0f && p_params.m_blend == tAdditiveAlpha) {
 		m_transparencyType = tNotTransparent;
 	}
-	m_animName = 0;
+	m_animName[0] = 0;
 	m_pCallback = 0;
 }
 

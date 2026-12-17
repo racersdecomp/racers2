@@ -1886,7 +1886,7 @@ void cLegoCar::ManageTextureAnimation(int p_enable, cRenderObject* p_model)
 		cRenderGroup* entry = group->m_meshes;
 		for (; numEntries > 0; numEntries--, entry++) {
 			cMaterial* material = gpRenderer->GetMaterial(entry->m_material);
-			if (material && !strcmp(&material->m_animName, tracks)) {
+			if (material && !strcmp(material->m_animName, tracks)) {
 				if (p_enable == 1) {
 					gTheGameManager.AddToTankTrackAnimator((cRenderObject*) p_model, this ? (cMobilePhysics*) this : 0, entry->m_layers.m_blends[0].m_textureIndex);
 				}

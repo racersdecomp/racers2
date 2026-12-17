@@ -536,7 +536,7 @@ sMaterialInfo* sMaterialInfo::Init()
 {
 	m_transparencyType = tNotTransparent;
 	m_pCallback = 0;
-	m_animName = 0;
+	m_animName[0] = 0;
 	return this;
 }
 

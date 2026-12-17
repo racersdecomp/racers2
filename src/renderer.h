@@ -183,7 +183,7 @@ struct sMaterialInfo {
 	{
 		m_transparencyType = tNotTransparent;
 		m_pCallback = 0;
-		m_animName = 0;
+		m_animName[0] = 0;
 	}
 
 	void SetAnimName(char* p_name);
@@ -194,7 +194,7 @@ struct sMaterialInfo {
 	{
 		int* a = (int*) this;
 		int* b = (int*) p_other;
-		int* end = (int*) &m_animName;
+		int* end = (int*) m_animName;
 		while (a != end) {
 			if (*a != *b) {
 				return a;
@@ -212,8 +212,7 @@ struct sMaterialInfo {
 	float m_power;                   // 0x40
 	float m_transparency;            // 0x44 opacity
 	eTransparencyType m_transparencyType; // 0x48 nonzero = blended
-	char m_animName;                 // 0x4c name (8 bytes); nonzero = listed in m_pAnimatedMaterials
-	char m_animNameRest[7];          // 0x4d the rest of PS2 AnimName[8]. UNSURE-NAME
+	char m_animName[8];              // 0x4c name; nonzero first byte = listed in m_pAnimatedMaterials
 	tMaterialCallback m_pCallback;   // 0x54 callback
 };
 
