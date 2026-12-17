@@ -191,7 +191,7 @@ struct sLegoCarForceFeedback {
 struct sAIQuat : public Quaternion {
 	sAIQuat(const Vector& p_v, float p_w)
 	{
-		*(Vector*) this = p_v;
+		Vector::operator=(p_v);
 		m_w = p_w;
 	}
 };
@@ -289,7 +289,7 @@ public:
 		if (p_timer > 0.0f) {
 			p_timer = p_timer - p_dt;
 			if (p_timer < 0.0f) {
-				*(int*) &p_timer = 0;
+				p_timer = 0.0f;
 				return 1;
 			}
 		}

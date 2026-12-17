@@ -167,7 +167,7 @@ struct sInitCarBrickManager : public sInitCObject { // 0x00 head as base (PS2 sI
 struct sLcFileName : public sFileName {
 	sLcFileName() {}
 	sLcFileName(const char* p_name) : sFileName(p_name) {}
-	void operator=(const sFileName& p_other) { *(sFileName*) this = p_other; }
+	void operator=(const sFileName& p_other) { sFileName::operator=(p_other); }
 	~sLcFileName() {}
 };
 
@@ -1060,7 +1060,7 @@ void cLegoCar::CalcWheeliePosOffset(Vector& p_out, Quaternion& p_rot)
 void cLegoCar::ProcessMessage(String24& p_name, void* p_data)
 {
 	int p_value = (int) p_data;
-	String24* name = (String24*) &p_name;
+	String24* name = &p_name;
 	if (name->FUN_inline_Equals(&g_hitAPickup)) {
 		m_unk0x1bc->ProcessMessage(g_hitAPickup, (void*) p_value);
 		return;
@@ -1151,7 +1151,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	fwd.m_y = fy;
 	float fz = m->m_m[2][2];
 	fwd.m_z = fz;
-	*(Vector*) &target = Vector(0.0f, 0.0f, 0.0f);
+	target.Vector::operator=(Vector(0.0f, 0.0f, 0.0f));
 	target.m_w = 1.0f;
 	Quaternion rot = *GetRot();
 	int backwards = 0;
@@ -1210,9 +1210,9 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		else if (gpRaceData->m_pBaseTerrain != 0) {
 			Vector pos = *GetPos();
 			Vector hit;
-			char scratch[12];
+			Vector scratch;
 			// called on the terrain directly (the object is loaded before the arguments: scratch rotation, G4)
-			if (gpRaceData->m_pBaseTerrain->GetSupportPoint(pos, *((Vector*) scratch), hit) != 0) {
+			if (gpRaceData->m_pBaseTerrain->GetSupportPoint(pos, scratch, hit) != 0) {
 				up = hit;
 			}
 		}
@@ -1757,7 +1757,7 @@ void cCarShellManager::FUN_00445240(cLegoShellBrick** p_bricks, int p_count)
 		Matrix rotMat;
 		rotMat = *p_bricks[i]->FUN_00440070();
 		cLegoShellBrick* brick = p_bricks[i];
-		pCollisionSystem->UpdatePosition(brick->m_pCollObject, *(const Vector*) brick->GetInitPosition(), rotMat, 1);
+		pCollisionSystem->UpdatePosition(brick->m_pCollObject, *brick->GetInitPosition(), rotMat, 1);
 		m_items[i] = p_bricks[i]->m_pCollObject;
 	}
 }
@@ -1824,7 +1824,7 @@ void cCarShellManager::AttachBrick(int p_index, cLegoShellBrick* p_brick)
 	Matrix rotMat;
 	Quaternion* rot = p_brick->FUN_00440070();
 	rotMat = *rot;
-	pCollisionSystem->UpdatePosition(m_items[p_index], *(const Vector*) p_brick->GetInitPosition(), rotMat, 1);
+	pCollisionSystem->UpdatePosition(m_items[p_index], *p_brick->GetInitPosition(), rotMat, 1);
 	cCollisionSystem::GenerateBoundingBox(m_unk0x14, m_items, m_count, &m_unk0x18, &m_unk0x24);
 	SetShellSize();
 	cCollisionSystem::DisableCollisions((cCollisionObject*) m_unk0x08);
