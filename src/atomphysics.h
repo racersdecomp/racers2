@@ -17,7 +17,7 @@ struct cCollisionInfo;
 // constructor sInitAtomPhysics(const Vector&, const Quaternion&, float, float, int) (PS2 Lego Car.cpp).
 // Inline; carbuilderwheel.cpp's copy is the out-of-line one at 0x404210. The empty default constructor is
 // not in the PS2 symbols (an empty inline one never is) but descriptions that leave the placement unset
-// (boulderspitter.h sObjectDescMember) need it.
+// need it.
 // SIZE 0x28
 struct sInitAtomPhysics {
 	sInitAtomPhysics() {}
