@@ -123,7 +123,7 @@ int cRaceManager::UpdateObject(float p_time)
 	switch (m_state) {
 	case tRaceManagerStateStart: {
 		float fade = g_k0x52f73c;
-		gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(2, fade);
+		gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(tScreenFadeIn, fade);
 		cCheckPointSupervisor* cps = m_checkPointSupervisor;
 		sRaceData* gs = gpRaceData;
 		int loop = gs->m_raceType == tRaceTypeTimeAttack;
@@ -311,7 +311,7 @@ int cRaceManager::UpdateObject(float p_time)
 			m_time = 0;
 			m_state = tRaceManagerStateDemoEnd;
 			float fade = g_k0x52f738;
-			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(3, fade);
+			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(tScreenFadeOut, fade);
 			gTheGameManager.m_pDemoManager->Sleep();
 			return 1;
 		}

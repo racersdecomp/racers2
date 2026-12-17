@@ -196,7 +196,7 @@ void scPartitionerStatic::Intersect(scPartitionerMobile* p_broadPhase)
 		scPartitionerInfo* entry = (scPartitionerInfo*) node->m_data;
 		int type = entry->m_type;
 
-		if (type != -1 && type != -2 && type != -3) {
+		if (type != tPhysicsGroupFrozen && type != tPhysicsGroupPathed && type != tPhysicsGroupAlwaysHit) {
 			Intersect(entry);
 		}
 	}
@@ -273,7 +273,7 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 	m_b = p_objB;
 	m_unk0x4c6c = 0;
 
-	if (p_objA->m_unk0x3c.m_type == -3 || p_objB->m_unk0x3c.m_type == -3) {
+	if (p_objA->m_unk0x3c.m_type == tPhysicsGroupAlwaysHit || p_objB->m_unk0x3c.m_type == tPhysicsGroupAlwaysHit) {
 		cCollisionInfo* contact = &m_contacts[m_count];
 		Vector up;
 

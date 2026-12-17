@@ -61,6 +61,16 @@ struct sStomperStep {
 	float m_time;           // 0x08
 };
 
+// UNSURE-NAME: cLegoStomperMech::m_type, named after the model-name prefixes InitialiseObject tests.
+enum eStomperType {
+	tStomperTypeUnknown = 0,
+	tStomperTypeBlue = 1,
+	tStomperTypeHopper = 2,
+	tStomperTypeBeast = 3,
+	tStomperTypeTRex = 4,
+	tStomperTypeSteg = 5
+};
+
 // SIZE 0x31c
 // VTABLE: LEGORACERS2 0x53423c cObject
 // VTABLE: LEGORACERS2 0x5341ec cMobilePhysics

@@ -141,7 +141,7 @@ int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, con
 {
 	Vector d;
 
-	if (m_unk0xa0 != 1) {
+	if (m_unk0xa0 != tReverbGatewayNeverCrossed) {
 		d = *p_start;
 		d -= m_pos;
 		if (d.GetLengthSquared() <= m_radiusSq) {
@@ -202,7 +202,7 @@ int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, con
 // FUNCTION: LEGORACERS2 0x43d5d0
 int cReverbGateway::Contains(const Vector* p_pos)
 {
-	if (m_unk0xa0 == 2) {
+	if (m_unk0xa0 == tReverbGatewayAlwaysInside) {
 		return 1;
 	}
 

@@ -473,7 +473,7 @@ void cLegoCar::InitialiseObject()
 				gTheGameManager.AddToShieldAnimator(w->m_pRenderObject, 0);
 			}
 		}
-		w->m_physicsGroup = -4;
+		w->m_physicsGroup = tPhysicsGroupWheel;
 		if (m_unk0x1d0->m_type <= 8) {
 			w->GetControl().SetRenderSleep(0);
 		}

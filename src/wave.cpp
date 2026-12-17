@@ -22,15 +22,15 @@ static const float c_twoPi = c_pi * 2.0f;
 cWave* FUN_0047ad80(const sWaveDesc* p_desc)
 {
 	switch (p_desc->m_type) {
-	case 1:
+	case tWaveTypeTriangle:
 		return new cWaveTriangle(p_desc);
-	case 2:
+	case tWaveTypeSquare:
 		return new cWaveSquare(p_desc);
-	case 3:
+	case tWaveTypeSawUp:
 		return new cWaveSawUp(p_desc);
-	case 4:
+	case tWaveTypeSawDown:
 		return new cWaveSawDown(p_desc);
-	case 5:
+	case tWaveTypeNoisySine:
 		return new cWaveNoisySine(p_desc);
 	default:
 		return new cWaveSine(p_desc);

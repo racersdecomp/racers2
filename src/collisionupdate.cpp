@@ -121,10 +121,10 @@ void cObject::UpdateCollObjectPosition()
 	int handle;
 
 	if (body->m_pathedMobile) {
-		handle = -2;
+		handle = tPhysicsGroupPathed;
 	}
 	else if (body->IsMobile(0) && FUN_inline_ObjectFrozen(&body->m_owner->GetControl())) {
-		handle = -1;
+		handle = tPhysicsGroupFrozen;
 	}
 	else {
 		handle = body->GetPhysicsGroup();

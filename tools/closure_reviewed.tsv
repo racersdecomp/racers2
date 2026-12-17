@@ -259,3 +259,14 @@ rendergroupcache.cpp	enum	case 0x(400|800|c00|1000|1400):	HSV sector in fixed po
 movierenderer.cpp	enum	case 0x(18|20):|m_bytes == (2|4)	bit depths / bytes per pixel	son209
 legowheel.cpp	enum	m_type == 100	sSurface priority value from data, not a state	son209
 worldsnow.cpp	enum	m_gustTimer == -300	countdown timer end value	son209
+hud.cpp	enum	\bp(_p)?lace == [23]\b	race finishing position (1st/2nd/3rd)	son210
+hud.cpp	enum	^\s*case 2:	loop index of a three-row switch	son210
+hud.cpp	enum	m_numberOfRacers == 2	racer count	son210
+hud.cpp	enum	number != 6	countdown tick count (data value)	son210
+tbweapon.cpp	enum	col == 0x10	mesh column count (XComplexity)	son210
+font.cpp	enum	case (8|32):	bits per pixel	son210
+font.cpp	enum	!= 0xff	empty pixel / unmapped glyph sentinel	son210
+carbrickdisplay.cpp	enum	case [23]:	corner loop index	son210
+shadowvolume.cpp	enum	[ab] == 3	triangle vertex count (search ran off the end)	son210
+shadowvolume.cpp	enum	0x30414853	file chunk FourCC 'SHA0' (data value)	son210
+reverb.cpp	enum	p_group [!=]= 0xfc	layer group data value (mask of all layers)	son210
