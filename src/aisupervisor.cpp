@@ -4,6 +4,8 @@
 #include "maths.h"
 
 #include "aisupervisor.h"
+#include "gameflow.h"
+#include "cheatinput.h"
 #include "cinematicmanager.h"
 #include "gamenet.h"
 #include "inputstate.h"
@@ -34,6 +36,14 @@
 
 // The concrete class made for kinds 1, 3, 5, 6 (constructor 0x4472c0).
 typedef cLegoNormalRacer cAIObject0x4472c0;
+
+// The active-cheat mask (cLegoCheatDetector::m_active, via the Secondary Manager). UNSURE-NAME (op170): an inline
+// helper here, not a direct read: written out, 0x449750 drops 97.46 -> 94.74 (Vector::Dot gets inlined; the
+// original calls it), so the original read it through one inline at each site. Other units read m_active directly.
+inline unsigned int FUN_inline_ActiveCheats()
+{
+	return gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active;
+}
 
 
 // Unit 0x4483b0 - 0x44b0d0. 0x4483b0 / 0x4483c0 are the maths.h initialiser; 0x4483d0 .. 0x448490
@@ -553,7 +563,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 	}
 	float raise;		// also the sideways offset below: one variable in the original (res5, ilsolve E1)
 	// The car (m_currentMobile) is re-read at every use in the original.
-	if ((FUN_inline_AIView()->m_unk0x17c->m_unk0x178 & 0x400) != 0) {
+	if ((FUN_inline_ActiveCheats() & (1 << tLegoCheatTopDown)) != 0) {
 		Vector position = *((cGeneralMobile*) m_currentMobile)->GetPos();
 		cReverbAreaManager* reverb = gTheGameManager.m_pReverbAreaManager;
 		int blocked = (int) reverb->GetReverbArea(position);
@@ -731,8 +741,8 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 		pos.m_z = pos.m_z - forward.m_z * 10.0f;
 		p_camera->PointAtThereFromHere(want, pos, lift);
 	}
-	unsigned int cameraFlags = FUN_inline_AIView()->m_unk0x17c->m_unk0x178;
-	if ((cameraFlags & 0x1000) != 0 && (cameraFlags & 0x400) == 0) {
+	unsigned int cheats = FUN_inline_ActiveCheats();
+	if ((cheats & (1 << tLegoCheatWideAngleCam)) != 0 && (cheats & (1 << tLegoCheatTopDown)) == 0) {
 		Vector* v = &((cGeneralMobile*) m_currentMobile)->GetVel();
 		float speed = (v->GetLength() * g_mpsToMph) * 0.0076923077f;
 		if (1.0f < speed) {

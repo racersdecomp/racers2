@@ -11,17 +11,8 @@ class cAISupervisor;
 // The race / battle mode objects are read directly: gTheGameManager.m_pRaceManager (racemanager.h)
 // and m_pBattleManager (battlemanager.h); the old sAIMode view of them is gone (op167).
 
-// The view object at 0x554470: +0x17c points at a record whose +0x178 holds flags.
-struct sAIViewRecord {
-	char m_unk0x00[0x178];
-	unsigned int m_unk0x178; // 0x178 flags
-};
-struct sAIView {
-	char m_unk0x00[0x17c];
-	sAIViewRecord* m_unk0x17c; // 0x17c
-};
-// cHudResources: gamemanager.h (cSecondaryManager).
-inline sAIView* FUN_inline_AIView() { return (sAIView*) gTheGameManager.m_pSecondaryManager; }
+// The camera code tests the active cheats: gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active
+// (gameflow.h cSecondaryManager, cheatinput.h cLegoCheatDetector); the old sAIView view of it is gone (op170).
 
 // The object at 0x5544b0 is cNetworkControl (gamenet.h; m_mode).
 
