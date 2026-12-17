@@ -314,8 +314,7 @@ void cGoldenBrick::RenderDirectly(void* p_a)
 			if (age > 0) {
 				cBGRA color = (*p)->GetColourStore();
 				int index = (age >> 16) & 0xff;
-				unsigned int alpha = FUN_inline_ClampByte(FloatToInt(SineLookup(index) * 255.0f));
-				color.FUN_inline_Scale(alpha);
+				color *= SineLookup(index);
 				(*p)->m_colour = color;
 				cRenderer::Instance()->RenderParticle(**p);
 			}

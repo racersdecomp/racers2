@@ -437,19 +437,9 @@ void cWeaponBloodhound::Render()
 		cObject::Render();
 		cRenderObject* placement = m_pRenderObject;
 		Vector pos = placement->m_pos;
-		float fade = m_unk0x1f0;
-		float scaled = fade * 255.0f;
 		Quaternion rot = placement->m_rot;
 		cBGRA colour = cWeaponBloodhound::m_EngineColour.m_c;
-		unsigned int alpha = FloatToInt(scaled);
-		if (alpha & 0x80000000) {
-			alpha = 0;
-		}
-		else if (alpha > 0xff) {
-			alpha = 0xff;
-		}
-
-		colour.FUN_inline_Scale(alpha);
+		colour *= m_unk0x1f0;
 		if (m_unk0x1e8 != -1) {
 			gTheGameManager.m_pEffectsManager->m_pFXFlares->SetBrightness(m_unk0x1e8, m_unk0x1f0);
 		}

@@ -52,7 +52,7 @@ struct sCutsceneSlot {
 
 // The state object at 0x554470: cSecondaryManager (unk554470.h).
 
-// gTheGameManager.m_pNPCTextManager: cUnk0x554490 (bonusgame.h). gTheGameManager.m_pFoyerManager: cFoyerManager (foyerhotspot.h).
+// gTheGameManager.m_pNPCTextManager: cNPCTextManager (bonusgame.h). gTheGameManager.m_pFoyerManager: cFoyerManager (foyerhotspot.h).
 
 // cScriptActor::m_Speed: camerarig.h.
 extern const float g_unk0x5332d8;
@@ -70,7 +70,7 @@ extern const float g_unk0x533338;
 
 // cHUDManager (gTheGameManager.m_pHUDManager): bonusgame.h.
 
-// cUnk0x5544a8: unk5544a8.h.
+// cMenuManager: unk5544a8.h.
 
 
 // The object a cutscene is attached to is the racer (aisupervisor.h cLegoRacer; PS2 cEventList::Activate(cLegoRacer*, int)).

@@ -31,10 +31,10 @@ BOOL CALLBACK AddChildWindowBounds(HWND p_wnd, LPARAM p_rect);
 void FitWindowToChildren(HWND p_wnd);
 int ScreenRectToClient(HWND p_wnd, RECT* p_rect);
 
-// Main window state (0x67a4a0), defined in winmain.cpp. UNSURE-NAME
+// Main window and application state (g_appState, 0x67a4a0), defined in winmain.cpp. UNSURE-NAME
 // SIZE 0x64
-struct sUnk0x67a4a0 {
-	sUnk0x67a4a0()
+struct sAppState {
+	sAppState()
 	{
 		m_hwnd = 0;
 		m_hInstance = 0;
@@ -56,7 +56,7 @@ struct sUnk0x67a4a0 {
 	int m_destroyRequested; // 0x60 set by game code: WinMain destroys the window
 };
 
-extern sUnk0x67a4a0 g_appState;
+extern sAppState g_appState;
 
 HWND GetMainWindowHandle(); // g_appState.m_hwnd
 

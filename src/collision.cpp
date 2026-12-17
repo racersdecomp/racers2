@@ -36,7 +36,7 @@ void ciCollisionSystem::UpdatePosition(cCollisionObject* p_body, const Vector& p
 }
 
 // FUNCTION: LEGORACERS2 0x4f4cc0
-cUnk0x4fa8f0* ciCollisionSystem::FixUpPointersInternal(cUnk0x4fa8f0* p_buffer)
+cCollisionShell* ciCollisionSystem::FixUpPointersInternal(cCollisionShell* p_buffer)
 {
 	if (!p_buffer) {
 		return 0;
@@ -56,13 +56,13 @@ cCollisionObject* ciCollisionSystem::AddInternal(cCollisionShell* p_model, cAtom
 }
 
 // FUNCTION: LEGORACERS2 0x4f4d30
-cUnk0x4fa8f0* ciCollisionSystem::AddTerrainInternal(cTerrain2* p_source)
+cCollisionShell* ciCollisionSystem::AddTerrainInternal(cTerrain2* p_source)
 {
 	if (!p_source) {
 		return 0;
 	}
 
-	cUnk0x4fa8f0* buffer = (cUnk0x4fa8f0*) cMemorySystem::GetMemorySys()->GetMemory(0x1894, "Creating a new terrain.");
+	cCollisionShell* buffer = (cCollisionShell*) cMemorySystem::GetMemorySys()->GetMemory(0x1894, "Creating a new terrain.");
 	cCollisionShell* builder = new cCollisionShell(p_source);
 	int offset = 0;
 	builder->Write((char*) buffer, offset, 0x1894);
@@ -96,7 +96,7 @@ void ciCollisionSystem::EnableObjectInternal(cCollisionObject* p_body)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e10
-int ciCollisionSystem::FreeMemoryInternal(cUnk0x4fa8f0*& p_buffer)
+int ciCollisionSystem::FreeMemoryInternal(cCollisionShell*& p_buffer)
 {
 	if (p_buffer) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
@@ -131,7 +131,7 @@ int ciCollisionSystem::RayIntersect(const Vector& p_start, const Vector& p_end, 
 // Moves p_object back along p_dir in halving steps (starting at 0.1) and returns the distance.
 // The position is restored before returning.
 // FUNCTION: LEGORACERS2 0x4f4eb0
-float ciCollisionSystem::RestObject(sUnk0x4f4eb0* p_object, const Vector& p_dir, float p_epsilon)
+float ciCollisionSystem::RestObject(cCollisionObject* p_object, const Vector& p_dir, float p_epsilon)
 {
 	if (!p_object) {
 		return 0.0f;
@@ -141,7 +141,7 @@ float ciCollisionSystem::RestObject(sUnk0x4f4eb0* p_object, const Vector& p_dir,
 		p_epsilon = 0.0001f;
 	}
 
-	Vector* pos = &p_object->m_pos;
+	Vector* pos = &p_object->m_placement.m_pos;
 	float distance = 0.0f;
 	float step = 0.1f;
 	Vector saved = *pos;
@@ -170,8 +170,8 @@ void ciCollisionSystem::GenerateBoundingBoxInternal(cCollisionShell*& p_shell, c
 	box.BuildBoundingBox(p_a, p_b, p_c, p_d);
 
 	if (!p_shell) {
-		cUnk0x4fa8f0* shellBuffer =
-			(cUnk0x4fa8f0*) cMemorySystem::GetMemorySys()->GetMemory(0x8c, "Creating a new Bounding box shell.");
+		cCollisionShell* shellBuffer =
+			(cCollisionShell*) cMemorySystem::GetMemorySys()->GetMemory(0x8c, "Creating a new Bounding box shell.");
 		cCollisionShell* builder = new cCollisionShell(box);
 		p_shell = builder;
 		int size = 0;
@@ -186,11 +186,11 @@ void ciCollisionSystem::GenerateBoundingBoxInternal(cCollisionShell*& p_shell, c
 }
 
 // SYNTHETIC: LEGORACERS2 0x4b96d0
-// cUnk0x535fc0::`scalar deleting destructor'
+// cCollisionSystem::`scalar deleting destructor'
 
 // The shared "return 0" function 0x4047a0 (folded; annotated in third_party/strmbase/library_folds.txt).
 // FUNCTION: LEGORACERS2 0x4047a0 FOLDED
-int ciCollisionSystem::FUN_004047a0(sUnk0x4f4eb0*)
+int ciCollisionSystem::FUN_004047a0(cCollisionObject*)
 {
 	return 0;
 }

@@ -12,7 +12,6 @@ class cFile;
 class cModel;
 class cSkeleton;
 class cCollisionShell;
-typedef cCollisionShell cUnk0x4fa8f0;
 
 // PS2 eGeometryDetail (cDetailLevel::Type).
 enum eGeometryDetail {

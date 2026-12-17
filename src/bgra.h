@@ -7,6 +7,7 @@
 // copies into inline setters stay in a register (dust puffs, flares, waterfall). One type for the particle colour
 // (the former particlepool.h sColorBGRA, geyser.h sGeyserColor, starfx.h sStarColor ... twins).
 #include "rgba.h"
+#include "maths.h" // FloatToInt
 
 class cBGRA {
 public:
@@ -69,7 +70,24 @@ public:
 		m_alpha = p_rgba.m_a;
 	}
 
-	// Scales all four channels by p_scale / 256.
+	// Scales all four channels by p_scale (0..1), taken as a byte fraction clamped to 0..255 (PS2 operator*=(float)).
+	cBGRA& operator*=(float p_scale)
+	{
+		unsigned int scale = FloatToInt(p_scale * 255.0f);
+		if (scale & 0x80000000) {
+			scale = 0;
+		}
+		else if (scale > 0xff) {
+			scale = 0xff;
+		}
+		m_red = (m_red * scale) >> 8;
+		m_green = (m_green * scale) >> 8;
+		m_blue = (m_blue * scale) >> 8;
+		m_alpha = (m_alpha * scale) >> 8;
+		return *this;
+	}
+
+	// Scales all four channels by p_scale / 256 (a fixed-point or precomputed byte scale).
 	void FUN_inline_Scale(unsigned int p_scale)
 	{
 		m_red = (m_red * p_scale) >> 8;

@@ -28,10 +28,10 @@ void cEffectCameraShaker::Update(float p_time)
 	int i;
 
 	// Age the entries and drop the expired ones.
-	sUnk0x684Item* item = m_items;
+	sCamShake* item = m_items;
 	for (i = 0; i < m_count; i++, item++) {
-		item->m_unk0x14 -= p_time;
-		if (item->m_unk0x14 < 0.0f) {
+		item->m_timeLeft -= p_time;
+		if (item->m_timeLeft < 0.0f) {
 			StopAShake(i);
 			item--;
 			i--;
@@ -41,29 +41,29 @@ void cEffectCameraShaker::Update(float p_time)
 	// Scale and accelerate the velocities.
 	for (i = 0; i < m_count; i++) {
 		item = &m_items[i];
-		switch (item->m_kind) {
+		switch (item->m_type) {
 		case tShakeGlobalConstant:
 		case tShakeLocalConstant:
-			item->m_unk0x20 = item->m_unk0x1c;
+			item->m_currentMag = item->m_initialMag;
 			break;
 		default:
-			item->m_unk0x20 = (item->m_unk0x14 / item->m_unk0x10) * item->m_unk0x1c;
+			item->m_currentMag = (item->m_timeLeft / item->m_ttl) * item->m_initialMag;
 			break;
 		}
 
-		float scale = item->m_unk0x20 * 0.01f;
+		float scale = item->m_currentMag * 0.01f;
 		cRandom* rnd = cRandom::GetRandomWrapper();
 		float r = rnd->m_float1.rand();
-		item->m_vel.m_x = ((r * scale + r * scale) - scale) + item->m_vel.m_x;
+		item->m_shaker.m_x = ((r * scale + r * scale) - scale) + item->m_shaker.m_x;
 
 		cRandqfloat& f1 = cRandom::GetRandomWrapper()->m_float1; // named: orders the seed multiply as the original (X16) // UNSURE-REF: reference local reproduces original order; author intent unverified
 		float r2 = (f1.FUN_inline_Next() - 1.0f) * scale;
-		item->m_vel.m_y = ((r2 + r2) - scale) + item->m_vel.m_y;
+		item->m_shaker.m_y = ((r2 + r2) - scale) + item->m_shaker.m_y;
 
 		float r3 = (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
-		item->m_vel.m_z = ((r3 + r3) - scale) + item->m_vel.m_z;
+		item->m_shaker.m_z = ((r3 + r3) - scale) + item->m_shaker.m_z;
 
-		item->m_vel *= 0.8f;
+		item->m_shaker *= 0.8f;
 	}
 
 	// Sum the push on each car.
@@ -75,27 +75,27 @@ void cEffectCameraShaker::Update(float p_time)
 				// zeroed by the constructor: sum's pieces are numbered at the add below, after push's (X16)
 				Vector sum(0.0f, 0.0f, 0.0f);
 				for (int j = 0; j < m_count; j++) {
-					sUnk0x684Item* item = &m_items[j];
+					sCamShake* item = &m_items[j];
 					sShakerVec push;
-					if (item->m_kind >= tShakeLocalFading && item->m_kind <= tShakeLocalConstant) {
+					if (item->m_type >= tShakeLocalFading && item->m_type <= tShakeLocalConstant) {
 						sShakerVec d;
 						d.Vector::operator=(item->m_pos);
 						Vector* pos = car->GetPos();
 						d -= *pos;
 						float dist = d.LengthSqZyx();
 						dist = (float) sqrt(dist);
-						if (!(dist < item->m_unk0x18)) {
+						if (!(dist < item->m_radius)) {
 							continue;
 						}
 
-						float f = (item->m_unk0x18 - dist) / item->m_unk0x18;
-						push.Vector::operator=(item->m_vel);
-						push *= item->m_unk0x20;
+						float f = (item->m_radius - dist) / item->m_radius;
+						push.Vector::operator=(item->m_shaker);
+						push *= item->m_currentMag;
 						push *= f;
 					}
 					else {
-						float s = item->m_unk0x20;
-						push.Vector::operator=(item->m_vel);
+						float s = item->m_currentMag;
+						push.Vector::operator=(item->m_shaker);
 						push *= s;
 					}
 
@@ -107,9 +107,9 @@ void cEffectCameraShaker::Update(float p_time)
 						if (record) {
 							cInputDevice* device = record->GetRealDevice();
 							if (device && device->IsAForceFeedbackDevice()) {
-								if (p_time + item->m_unk0x14 == item->m_unk0x10) {
+								if (p_time + item->m_timeLeft == item->m_ttl) {
 									cInputDevice* rumble = kart->m_forceFeedback.m_device;
-									float life = item->m_unk0x10;
+									float life = item->m_ttl;
 									if (rumble) {
 										float mag = (float) sqrt(push.LengthSqZyx());
 										if (mag >= 0.05f) {
@@ -139,43 +139,43 @@ void cEffectCameraShaker::Update(float p_time)
 // FUNCTION: LEGORACERS2 0x46ff90
 void cEffectCameraShaker::StartGlobalShake(float p_a, float p_b, cLegoRacer* p_c)
 {
-	sUnk0x684Item* item = GetNextShake();
+	sCamShake* item = GetNextShake();
 	if (item) {
-		item->m_unk0x14 = item->m_unk0x10 = p_a;
-		item->m_unk0x20 = item->m_unk0x1c = p_b;
-		item->m_kind = tShakeGlobalFading;
+		item->m_timeLeft = item->m_ttl = p_a;
+		item->m_currentMag = item->m_initialMag = p_b;
+		item->m_type = tShakeGlobalFading;
 		Vector zero;
 		zero.m_x = 0;
 		zero.m_y = 0;
 		zero.m_z = 0;
-		item->m_vel = zero;
-		item->m_unk0x30 = p_c;
+		item->m_shaker = zero;
+		item->m_exclude = p_c;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x470000
 void cEffectCameraShaker::MakeAShake(int p_kind, Vector& p_pos, float p_a, float p_b, float p_c, cLegoRacer* p_d)
 {
-	sUnk0x684Item* item = GetNextShake();
+	sCamShake* item = GetNextShake();
 	if (item) {
 		Vector zero;
 		zero.m_x = 0;
 		zero.m_y = 0;
 		zero.m_z = 0;
-		item->m_kind = p_kind;
+		item->m_type = p_kind;
 		item->m_pos = p_pos;
-		item->m_unk0x10 = p_a;
-		item->m_unk0x14 = p_a;
-		item->m_unk0x18 = p_b;
-		item->m_unk0x1c = p_c;
-		item->m_unk0x20 = p_c;
-		item->m_vel = zero;
-		item->m_unk0x30 = p_d;
+		item->m_ttl = p_a;
+		item->m_timeLeft = p_a;
+		item->m_radius = p_b;
+		item->m_initialMag = p_c;
+		item->m_currentMag = p_c;
+		item->m_shaker = zero;
+		item->m_exclude = p_d;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x470090
-sUnk0x684Item* cEffectCameraShaker::GetNextShake()
+sCamShake* cEffectCameraShaker::GetNextShake()
 {
 	if (m_count == 32) {
 		return 0;

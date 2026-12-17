@@ -233,7 +233,7 @@ void cGameManager::InitialiseObject()
 		m_pFoyerManager->InitialiseObject();
 
 		sInitTextBoxManager textBoxDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Text Box Manager"), &String24(g_emptyName)));
-		m_pTextBoxManager = new cUnk0x55448c(&textBoxDesc);
+		m_pTextBoxManager = new cTextBoxManager(&textBoxDesc);
 		m_pTextBoxManager->GetControl().SetNoAutoDelete(1);
 		m_pTextBoxManager->InitialiseObject();
 

@@ -8,8 +8,7 @@
 // descriptions of pickup objects built by the static initialisers 0x481050 and 0x481210. The class
 // name is a guess from the model strings ("game data\common\pickups\pickup.md2").
 
-// Manager the pickup tells about its state changes (pointer at 0x5544a4): cWeaponsManager =
-// cUnk0x5544a4 (bonuspickup.h, see stubs_g6.h).
+// Manager the pickup tells about its state changes (pointer at 0x5544a4): cWeaponsManager (pickupmanager.h).
 
 class cWeaponsManager; // pickupmanager.h
 

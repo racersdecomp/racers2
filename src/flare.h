@@ -13,7 +13,6 @@
 
 // sInitFlare and the flare list cEffectFlares: flarelist.h. The owner of the flare list (pointer at
 // 0x55449c) is the effects manager (effectsmanager.h).
-typedef cEffectsManager cUnk0x55449c;
 
 
 // FloatToInt: maths.h (PS2 FloatToInt(float), a header inline).
@@ -79,7 +78,7 @@ public:
 		cObject::ShutDownObject();
 
 		if (m_handle != -1) {
-			cUnk0x55449c* owner = gTheGameManager.m_pEffectsManager;
+			cEffectsManager* owner = gTheGameManager.m_pEffectsManager;
 			if (owner) {
 				cEffectFlares* list = owner->m_pFXFlares;
 				if (list) {

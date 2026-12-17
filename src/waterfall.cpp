@@ -749,11 +749,8 @@ cSteamPoint::cSteamPoint(sInitSteamPoint* p_desc) : cObject(tGeneral, p_desc, 0)
 	m_color.FUN_inline_SetRGBA(m_desc.m_color);
 	m_color.m_alpha = 0xff;
 
-	float scaled = m_desc.m_unk0x74;
-	scaled *= 255.0f;
 	m_color2 = m_color;
-	unsigned int alpha = FUN_inline_ClampByte(FloatToInt(scaled));
-	m_color2.FUN_inline_Scale(alpha);
+	m_color2 *= m_desc.m_unk0x74;
 
 	m_numParticles = FloatToInt(m_desc.m_unk0x68 * 16.0f);
 	m_rate = m_desc.m_unk0x64 / ((float) (int) cAtomPhysics::PhysicsFPS * m_desc.m_unk0x54);

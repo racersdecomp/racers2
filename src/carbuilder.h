@@ -2,7 +2,6 @@
 #define CARBUILDER_H
 
 class cModel;
-typedef cModel sUnk0x48Inner;
 
 #include "brickcreation.h"
 #include "carbuilderwheel.h"
@@ -62,7 +61,7 @@ struct sSpecialBrickFileList {
 // model and the model's bounding box and offset (seen through the car builder only).
 // SIZE 0x28
 struct sUniqueBrickRot {
-	sUnk0x48Inner* m_model; // 0x00
+	cModel* m_model; // 0x00
 	Vector m_min;            // 0x04
 	Vector m_max;            // 0x10
 	Vector m_offset;         // 0x1c

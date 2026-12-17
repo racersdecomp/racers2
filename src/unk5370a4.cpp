@@ -10,7 +10,7 @@
 // function of the static in GetPlatformSpecificAccelerator (not annotated).
 
 // FUNCTION: LEGORACERS2 0x4f5d60
-cUnk0x5370a4* GetPlatformSpecificAccelerator()
+cPlatformSpecificAccelerator* GetPlatformSpecificAccelerator()
 {
 	// The guard of Accelerator.
 	// static local at 0x6e4e80 (not a reccmp GLOBAL: D8)
@@ -223,4 +223,4 @@ int cPS2PlatformSpecificAccelerator::SkeletalPreRender(cRenderSkin* p_skin)
 }
 
 // SYNTHETIC: LEGORACERS2 0x4f5da0
-// cUnk0x5370a4::`scalar deleting destructor'
+// cPlatformSpecificAccelerator::`scalar deleting destructor'

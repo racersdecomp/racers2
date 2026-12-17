@@ -16,7 +16,7 @@ class cEventList;
 
 // Pieces of other units: the game state gpRaceData (gamemanager.h sRaceData), the saved game
 // gTheGameManager.m_pStoryManager (gameprogress.h cStoryManager), the SecondaryFX manager gTheGameManager.m_pSecondaryEffectsManager (secondaryfxmanager.h;
-// its +0x58 is secondaryfxmanager.h cUnk0x478bc0) and the HUD manager gTheGameManager.m_pHUDManager (hud.h cHUDManager)
+// its +0x58 is secondaryfxmanager.h cEffectScreenFades) and the HUD manager gTheGameManager.m_pHUDManager (hud.h cHUDManager)
 // are Game Manager members (gamemanager.h).
 
 // The object at +0x64 of the controller is the racer (aisupervisor.h cLegoRacer).

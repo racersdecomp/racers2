@@ -154,7 +154,7 @@ cTimeBar::cTimeBar()
 
 	TimeBar_UserFunc_SetParams(scale, enabled, fontName);
 
-	cUnk0x4c3540* font = new cUnk0x4c3540(0x62, fontName.m_name, 0, 0x2e, 0);
+	cFont* font = new cFont(0x62, fontName.m_name, 0, 0x2e, 0);
 	m_font = font;
 	font->m_xScale = 0.3f / 640.0f;
 	font->m_yScale = 0.3f / 480.0f;

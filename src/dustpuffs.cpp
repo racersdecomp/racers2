@@ -113,10 +113,8 @@ int cEffectDustPuffs::UpdateParticle(cParticle* p_node)
 		fade = 1.0f - (age - 5) * LifeTimeReciprocal;
 	}
 
-	fade *= 255.0f;
 	cBGRA color = p_node->GetColourStore();
-	unsigned int alpha = FUN_inline_ClampByte(FloatToInt(fade));
-	color.FUN_inline_Scale(alpha);
+	color *= fade;
 	p_node->m_colour = color;
 	p_node->m_userInts[0]++;
 	return 1;

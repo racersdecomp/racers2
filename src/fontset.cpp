@@ -71,7 +71,7 @@ inline cFont::~cFont()
 void cLegoFontManager::ShutDown()
 {
 	for (int i = 3; i >= 0; i--) {
-		cUnk0x4c3540* font = m_pFonts[i];
+		cFont* font = m_pFonts[i];
 		if (font != 0) {
 			delete font;
 			m_pFonts[i] = 0;
@@ -89,14 +89,14 @@ void cLegoFontManager::LoadFonts(eLegoFontMode FontMode)
 		if (m_pFonts[i] == 0) {
 			const sFontDef* def = &g_unk0x53fa20[i];
 			if (def->m_parent == -1) {
-				m_pFonts[i] = new cUnk0x4c3540(i, def->m_file, (unsigned char*) g_unk0x53fa18[def->m_kind], def->m_a, def->m_b);
+				m_pFonts[i] = new cFont(i, def->m_file, (unsigned char*) g_unk0x53fa18[def->m_kind], def->m_a, def->m_b);
 				m_FontCharOrderIndex[i] = def->m_kind;
 			}
 			else {
-				m_pFonts[i] = new cUnk0x4c3540(2, m_pFonts[def->m_parent]);
+				m_pFonts[i] = new cFont(2, m_pFonts[def->m_parent]);
 				m_FontCharOrderIndex[i] = g_unk0x53fa20[def->m_parent].m_kind;
 			}
-			cUnk0x4c3540* font = m_pFonts[i];
+			cFont* font = m_pFonts[i];
 			font->SetSize(def->m_scale, def->m_scale);
 			float unk = def->m_unk0x14;
 			m_pFonts[i]->m_pixelsBetweenCharacters = unk;
@@ -111,7 +111,7 @@ void cLegoFontManager::DestroyFonts(eLegoFontMode FontMode)
 	int LastFont;
 	GetFontRange(FontMode, &FirstFont, &LastFont);
 	for (int i = LastFont; i >= FirstFont; i--) {
-		cUnk0x4c3540* font = m_pFonts[i];
+		cFont* font = m_pFonts[i];
 		if (font != 0) {
 			delete font;
 			m_pFonts[i] = 0;

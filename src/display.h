@@ -419,7 +419,7 @@ struct sLightSlot {
 	D3DLIGHT8 m_light;      // 0x08
 };
 
-// Six rates computed once a second by cUnk0x245e8::UpdateStats (per elapsed unit of m_unk0x04).
+// Six rates computed once a second by cDisplayCounters::UpdateStats (per elapsed unit of m_unk0x04).
 // SIZE 0x18
 struct sDisplayStats {
 	float m_rates[6];
@@ -435,15 +435,15 @@ struct sCounterPair {
 	int m_unk0x04;        // 0x04
 };
 
-// Counters of the renderer (what they count is not identified; the arrays have one entry per
-// D3DRENDERSTATETYPE and per texture stage) at 0x000, and the copy taken at the last rate update at
-// 0x5b0. The members must stay flat (a nested counters struct changes the constructor); the copy's
-// first two counters stay unset.
+// Renderer counters (cDisplay::m_counters; UpdateStats turns them into the sDisplayStats rates). UNSURE-NAME
+// What they count is not identified; the arrays have one entry per D3DRENDERSTATETYPE and per texture stage, at
+// 0x000, and the copy taken at the last rate update at 0x5b0. The members must stay flat (a nested counters struct
+// changes the constructor); the copy's first two counters stay unset.
 // SIZE 0xb60
-class cUnk0x245e8 {
+class cDisplayCounters {
 public:
-	cUnk0x245e8() : m_unk0x00(0), m_unk0x04(0) {}
-	~cUnk0x245e8(); // empty
+	cDisplayCounters() : m_unk0x00(0), m_unk0x04(0) {}
+	~cDisplayCounters(); // empty
 
 	void UpdateStats(sDisplayStats* p_out);
 
@@ -760,7 +760,7 @@ public:
 	int m_unk0x2459c;                             // 0x2459c
 	D3DMATERIAL8 m_material;                       // 0x245a0 (Diffuse 0x245a0, Ambient 0x245b0 = the clear colour, ... Power 0x245e0)
 	int m_unk0x245e4;                             // 0x245e4
-	cUnk0x245e8 m_counters;                       // 0x245e8
+	cDisplayCounters m_counters;                       // 0x245e8
 	cMaterialList m_materialList;                 // 0x25148
 	cD3DVertexBuffer m_vertexBufferObjects[5000];    // 0x28768
 	sD3DVertexBuffer m_vertexBuffers[0x80];       // 0x8a1e8

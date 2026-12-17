@@ -24,25 +24,11 @@ class cSoundVoice;
 // All other class names are guesses.
 
 
-// The animation controller at body+0x1e4 (also AI object +0x1f8; skelmobile.h m_unk0x1e4).
-typedef cAnimMaster cUnk0x1e4Anim;
+// The animation controller at body+0x1e4 (also AI object +0x1f8) is a cAnimMaster.
 
 // The state of the AI's controls (GetControlData returns it): inputstate.h sRawInput (PS2 cControlData).
 
-// The position / rotation part of a body (at +0x58 of the body, the secondary vtable 0x531320).
-class cUnk0x58Part {
-public:
-	virtual void IsMobile();
-	virtual void GetPhysicsGroup();
-	virtual void CanBePutToSleep();
-	virtual void GetSurfacePropsAtPos();
-	virtual void CollisionEffectCallBack();
-	virtual Vector* GetPos(); // position
-	virtual void GetMatrix();
-	virtual Quaternion* GetRot(); // rotation
-	virtual void SetPos(Vector* p_pos);
-	virtual void SetRot(Quaternion* p_rot);
-};
+// The position / rotation part of a body (+0x58, the secondary vtable 0x531320) is its cMobilePhysics base.
 
 class cLegoBergRacer;
 // The Berg's body description (bergai.cpp; dynamic initialiser 0x43dee0, see descinit.h).
@@ -111,7 +97,7 @@ public:
 	void HitRacerWithWeapon(int p_a, float p_b, void* p_c) {}
 
 	cBergBody* m_body;    // 0x1f4
-	cUnk0x1e4Anim* m_anim; // 0x1f8
+	cAnimMaster* m_anim; // 0x1f8
 	int m_unk0x1fc;      // 0x1fc IDLE_LOOP handle
 	int m_unk0x200;      // 0x200
 	int m_unk0x204;      // 0x204 RUN_LOOP handle

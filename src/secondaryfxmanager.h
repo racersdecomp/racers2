@@ -5,7 +5,6 @@
 #include "fade.h"
 
 // Unit 0x478bc0: the screen fade (fade.h), owned by cSecondaryEffectsManager. Constructed inline.
-typedef cEffectScreenFades cUnk0x478bc0;
 
 // PS2 sInitSecondaryEffectsManager (cSecondaryEffectsManager::cSecondaryEffectsManager(sInitSecondaryEffectsManager*)): the description is an sInitCObject head built as a temporary and copied in
 // (op66, plan S2: these ctor heads were the invented ManagerDesc helper).
@@ -31,7 +30,7 @@ public:
 	// Starts a screen fade (shared by foyer.cpp and bonusgame.cpp; by-value float gives the original fld/fstp). UNSURE-NAME
 	void FadeScreen(int p_mode, float p_time) { m_pScreenFades->ScreenFade(p_mode, p_time); }
 
-	cUnk0x478bc0* m_pScreenFades; // 0x58
+	cEffectScreenFades* m_pScreenFades; // 0x58
 };
 
 #endif // SECONDARYFXMANAGER_H

@@ -4,18 +4,18 @@
 
 class cRenderSkin;
 
-// A tiny polymorphic base and one subclass, only instantiated as a function-local static in
-// 0x4f5d60. Names are placeholders: nothing identifies what the objects are for.
+// Platform hook for skinned meshes (PS2 class names): the base does nothing; the one subclass skins the vertices.
+// Its only instance is the function-local static of GetPlatformSpecificAccelerator (0x4f5d60).
 // VTABLE: LEGORACERS2 0x5370a4
-class cUnk0x5370a4 {
+class cPlatformSpecificAccelerator {
 public:
-	virtual ~cUnk0x5370a4() {}
+	virtual ~cPlatformSpecificAccelerator() {}
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
 	virtual int SkeletalPreRender(cRenderSkin*) { return 0; } // 0x403900
 };
 
 // VTABLE: LEGORACERS2 0x53709c
-class cPS2PlatformSpecificAccelerator : public cUnk0x5370a4 {
+class cPS2PlatformSpecificAccelerator : public cPlatformSpecificAccelerator {
 public:
 	// Declared in-class (the PS2 map has it multidef): the original emits ??_G (0x4f5da0) before the atexit
 	// function of the local static in GetPlatformSpecificAccelerator (0x4f5dc0); the implicit one comes after it.
@@ -24,6 +24,6 @@ public:
 	virtual int SkeletalPreRender(cRenderSkin* p_skin); // 0x4f5dd0: skin the vertices and copy them into the meshes
 };
 
-cUnk0x5370a4* GetPlatformSpecificAccelerator();
+cPlatformSpecificAccelerator* GetPlatformSpecificAccelerator();
 
 #endif // UNK5370A4_H

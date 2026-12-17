@@ -260,7 +260,7 @@ int cBrickManager::ChangeBrickToNewUniqueBlock(int p_brick, int p_rot)
 	}
 
 	cLegoBrickObject* brick = m_currentBrick;
-	sUnk0x48Inner* model = m_uniqueBricks->GetUniqueModel(p_brick, p_rot);
+	cModel* model = m_uniqueBricks->GetUniqueModel(p_brick, p_rot);
 	if (brick == m_heldBrick) {
 		if (m_uniqueBricks->m_bricks[p_brick].m_category != 0) {
 			return 0;

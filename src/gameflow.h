@@ -125,7 +125,7 @@ typedef cMessageBox cGfMenuD;
 // 0x6c is carbuilderscreen.h cCarBuilderManager (0x27e4 bytes).
 class cCarBuilderManager;
 typedef cCarBuilderManager cGfScreen6c;
-// FUN_004c1d30 (PS2 cNVRInterface::GetNVRSystem) returns the NVR interface, unk53648c.h cUnk0x5364c0.
+// cNVRInterface::GetNVRSystem (unk53648c.h) returns the NVR interface.
 // 0x17c is cheatinput.h cLegoCheatDetector.
 class cLegoCheatDetector;
 typedef cLegoCheatDetector cGfMenuE;

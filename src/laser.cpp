@@ -174,7 +174,7 @@ void cQuadRing::SetAlpha(unsigned char p_alpha)
 // FUNCTION: LEGORACERS2 0x4787e0
 void cQuadRing::Render()
 {
-	sCloudMesh* quad = m_quads;
+	cPolygon* quad = m_quads;
 	for (int i = 0; i < 8; i++, quad++) {
 		int handle = gpRenderer->GetZOrder(&quad->m_verts[0].m_pos);
 		gpRenderer->m_caches[0]->Add(tPolygon, 0, quad, handle);
@@ -190,7 +190,7 @@ void cQuadRing::Build(const Vector& p_ringARef, const Vector& p_ringBRef, const 
 {
 	const Vector* p_ringA = &p_ringARef;
 	const Vector* p_ringB = &p_ringBRef;
-	sCloudMesh* quad = m_quads;
+	cPolygon* quad = m_quads;
 	for (int i = 0; i < 8; i++, quad++) {
 		int j = i - 1;
 		if (i == 0) {
