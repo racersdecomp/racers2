@@ -671,9 +671,9 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 		}
 		else {
 			lift *= 1.0f - s;
-			lift.m_x = up.m_x * s + lift.m_x;
-			lift.m_y = up.m_y * s + lift.m_y;
-			lift.m_z = up.m_z * s + lift.m_z;
+			// UNSURE-FORM (son229): same bytes written out; this call keeps the inline-site count that the
+			// per-component add to `current` below takes away (without it Vector::Dot is inlined)
+			lift.AddScaled(up, s);
 			lift.Normalise();
 		}
 	}
@@ -716,7 +716,10 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 			blend = blend + 0.04f;
 		}
 		offset *= blend;
-		current += offset;
+		// X87-FIRST-REF (son229): offset.x is numbered before current.x, so current.x loads first
+		current.m_x = offset.m_x + current.m_x;
+		current.m_y = current.m_y + offset.m_y;
+		current.m_z = current.m_z + offset.m_z;
 		Vector rel = current;
 		rel -= pos;
 		float length = rel.GetLength();

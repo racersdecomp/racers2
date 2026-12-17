@@ -284,9 +284,7 @@ int cWeaponNemesis::UpdateObject(float p_time)
 			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->GetCurrentMobile();
 			Vector base = *kart->GetPos();
 			Vector off;
-			off.m_x = 0.0f;
-			off.m_y = 0.0f;
-			off.m_z = -3.0f;
+			off.Set(0.0f, 0.0f, -3.0f);
 			Matrix mat;
 			const Quaternion& rot = *m_unk0x190->GetOrientation();
 			mat = rot;
@@ -487,16 +485,15 @@ void cWeaponNemesis::Render()
 			cGeneralMobile* kart = (cGeneralMobile*) m_unk0x190->GetCurrentMobile();
 			Vector base = kart->m_pRenderObject->m_pos;
 			Vector off;
-			off.m_x = 0.0f;
-			off.m_y = 0.0f;
-			off.m_z = -3.0f;
+			off.Set(0.0f, 0.0f, -3.0f);
 			Matrix mat;
 			const Quaternion& rot = *m_unk0x190->GetOrientation();
 			mat = rot;
 			off *= mat;
-			base.m_x = off.m_x + base.m_x;
-			base.m_y = base.m_y + off.m_y;
-			base.m_z = base.m_z + off.m_z;
+			// X87-FIRST-REF (son229): x is base + off, y / z as written; off is filled through Set
+			base.m_x = base.m_x + off.m_x;
+			base.m_y = off.m_y + base.m_y;
+			base.m_z = off.m_z + base.m_z;
 			pos = base;
 		}
 		else {
