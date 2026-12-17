@@ -22,7 +22,7 @@ struct sFontDef {
 };
 
 // GLOBAL: LEGORACERS2 0x53fa18
-char* g_unk0x53fa18[2] = {
+char* FontCharOrder[2] = {
 	"ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!\"?,.+=()[]#*\\'`;-/:\xc0\xc1\xc2\xc4\xc5\xc6\xdf\xc7\xc8\xc9\xca\xcb\xcc\xcd\xce\xcf\xd1\xd2\xd3\xd4\xd6\xd8\x8c\xd9\xda\xdb\xdc\xa1\xbf\xba\xbd\xb4\xa8^<$&\xb2_@\xa7",
 	"ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!\"?,.+=()[]#*\\'`;-/:\xc0\xc1\xc2\xc4\xc5\xc6\xdf\xc7\xc8\xc9\xca\xcb\xcc\xcd\xce\xcf\xd1\xd2\xd3\xd4\xd6\xd8\x8c\xd9\xda\xdb\xdc\xa1\xbf\xba"
 };
@@ -33,24 +33,6 @@ sFontDef LegoFontInitData[4] = {
 	{ g_emptyName, 0, -1, 30, 1, 1.0f, 1.0f },
 	{ g_emptyName, 1, -1, 60, 1, -1.0f, 0.3f }
 };
-
-inline void GetFontRange(int p_mode, int* p_first, int* p_last)
-{
-	switch (p_mode) {
-	case tLegoFontModeRace:
-		*p_first = 0;
-		*p_last = 3;
-		break;
-	case tLegoFontModeBootCDCheck:
-		*p_first = 1;
-		*p_last = 1;
-		break;
-	default:
-		*p_first = 0;
-		*p_last = 2;
-		break;
-	}
-}
 
 // FUNCTION: LEGORACERS2 0x42ce60
 cLegoFontManager::cLegoFontManager()
@@ -84,12 +66,25 @@ void cLegoFontManager::LoadFonts(eLegoFontMode FontMode)
 {
 	int FirstFont;
 	int LastFont;
-	GetFontRange(FontMode, &FirstFont, &LastFont);
+	switch (FontMode) {
+	case tLegoFontModeRace:
+		FirstFont = 0;
+		LastFont = 3;
+		break;
+	case tLegoFontModeBootCDCheck:
+		FirstFont = 1;
+		LastFont = 1;
+		break;
+	default:
+		FirstFont = 0;
+		LastFont = 2;
+		break;
+	}
 	for (int i = FirstFont; i <= LastFont; i++) {
 		if (m_pFonts[i] == 0) {
 			const sFontDef* def = &LegoFontInitData[i];
 			if (def->m_parent == -1) {
-				m_pFonts[i] = new cFont(i, def->m_file, (unsigned char*) g_unk0x53fa18[def->m_kind], def->m_a, def->m_b);
+				m_pFonts[i] = new cFont(i, def->m_file, (unsigned char*) FontCharOrder[def->m_kind], def->m_a, def->m_b);
 				m_FontCharOrderIndex[i] = def->m_kind;
 			}
 			else {
@@ -109,7 +104,20 @@ void cLegoFontManager::DestroyFonts(eLegoFontMode FontMode)
 {
 	int FirstFont;
 	int LastFont;
-	GetFontRange(FontMode, &FirstFont, &LastFont);
+	switch (FontMode) {
+	case tLegoFontModeRace:
+		FirstFont = 0;
+		LastFont = 3;
+		break;
+	case tLegoFontModeBootCDCheck:
+		FirstFont = 1;
+		LastFont = 1;
+		break;
+	default:
+		FirstFont = 0;
+		LastFont = 2;
+		break;
+	}
 	for (int i = LastFont; i >= FirstFont; i--) {
 		cFont* font = m_pFonts[i];
 		if (font != 0) {
