@@ -346,7 +346,7 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 	} else if (p_direction == 0 && gpRaceData->m_numberOfRacers <= 2) {
 		return;
 	}
-	unsigned int flags = m_unk0x190->GetEdgeControlData(0)->m_unk0x04;
+	unsigned int flags = m_unk0x190->GetEdgeControlData(0)->m_pressed;
 	if (p_direction == 0 && (flags & 0x80) == 0) {
 		if ((flags & 0x100) == 0) {
 			return;

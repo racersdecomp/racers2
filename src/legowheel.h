@@ -43,7 +43,7 @@ struct cLegoTyreMarks {
 // VTABLE: LEGORACERS2 0x531a34
 class cLegoWheel : public cWheel {
 public:
-	cLegoWheel(sObjectDesc* p_desc); // 0x44b2f0, out of line
+	cLegoWheel(sInitWheel* p_desc); // 0x44b2f0, out of line (PS2 sInitWheel*, HIGH)
 
 	virtual void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot);  // slot 1: 0x44bde0
 	virtual void InitialiseObject();                      // slot 4: 0x44bdc0

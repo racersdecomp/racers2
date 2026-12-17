@@ -87,8 +87,8 @@ void cBonusAIObject::ResetObject()
 	m_input.SetBit0(0);
 	m_input.SetBit1(0);
 	m_input.SetBit2(0);
-	m_input.m_unk0x02 = 0;
-	m_input.m_unk0x03 = 0;
+	m_input.m_d[0] = 0;
+	m_input.m_d[1] = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x454eb0
@@ -261,7 +261,7 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 	else if (out > 1.0f) {
 		out = 1.0f;
 	}
-	m_input.m_unk0x02 = (unsigned char) (int) (out * 127.0f);
+	m_input.m_d[0] = (unsigned char) (int) (out * 127.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x4554e0

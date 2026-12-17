@@ -20,7 +20,7 @@ class cSoundVoice;
 // The animation controller at body+0x1e4 (also AI object +0x1f8; skelmobile.h m_unk0x1e4).
 typedef cAnimMaster cUnk0x1e4Anim;
 
-// The state of the AI's controls (GetControlData returns it): aiinput.h sAIInput.
+// The state of the AI's controls (GetControlData returns it): inputstate.h sRawInput (PS2 cControlData).
 
 // The position / rotation part of a body (at +0x58 of the body, the secondary vtable 0x531320).
 class cUnk0x58Part {
