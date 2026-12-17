@@ -432,7 +432,7 @@ void cBonusGameManager::DropAllPickups()
 				Vector spawn = *m_pRacer->GetPosition();
 				Vector up(0.0f, 1.0f, 0.0f);
 				Matrix m;
-				m = *m_pRacer->m_unk0x1f8->GetRot();
+				m = *m_pRacer->m_pCar->GetRot();
 				up *= m;
 				spawn.m_x += up.m_x;
 				spawn.m_y += up.m_y;

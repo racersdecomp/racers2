@@ -209,13 +209,13 @@ void cBrickManager::Update(float p_time, sEdgeControlData& p_input)
 		}
 	}
 
-	int turned = m_currentBrick->m_unk0xd0 + rot;
+	int turned = m_currentBrick->m_rotation + rot;
 	if (turned >= 4) {
 		turned -= 4;
 	}
 
 	int result = 2;
-	int kind = m_currentBrick->m_unk0xcc;
+	int kind = m_currentBrick->m_brickId;
 	if (FindBestGridPos(kind, turned, cand, 0) >= eBrickFit_AboveGrid) {
 		// the requested step becomes the step actually taken (one variable per meaning, A3)
 		int dy;
@@ -233,7 +233,7 @@ void cBrickManager::Update(float p_time, sEdgeControlData& p_input)
 		if ((rot | dz | dx) != 0) {
 			sBrickCell placed = cand;
 			Vector pos;
-			int placedFit = FindFitAndPos(this, m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &placed, 1, &pos);
+			int placedFit = FindFitAndPos(this, m_currentBrick->m_brickId, m_currentBrick->m_rotation, &placed, 1, &pos);
 			m_currentBrick->SetNewWireframeEffectPos(*(m_currentBrick->GetPos()), pos, placedFit == eBrickFit_Supported);
 		}
 
@@ -475,10 +475,10 @@ void cBrickManager::CycleThruActiveBricks(int p_step)
 		}
 
 		m_currentBrick = bricks[cur];
-	} while (!(m_currentBrick->m_state & 0x10) || m_currentBrick->m_unk0xdc > 0);
+	} while (!(m_currentBrick->m_state & 0x10) || m_currentBrick->m_coverCount > 0);
 
 	m_current = cur;
-	if (m_uniqueBricks->m_bricks[m_currentBrick->m_unk0xcc].m_category == 0) {
+	if (m_uniqueBricks->m_bricks[m_currentBrick->m_brickId].m_category == 0) {
 		m_held = cur;
 		m_heldBrick = m_currentBrick;
 	}
@@ -525,8 +525,8 @@ void cBrickManager::RotateSelectedBrick(int p_step)
 {
 	if (m_current >= 0 && m_current != m_held) {
 		cLegoBrickObject* brick = m_currentBrick;
-		int id = brick->m_unk0xcc;
-		int rot = brick->m_unk0xd0 + p_step;
+		int id = brick->m_brickId;
+		int rot = brick->m_rotation + p_step;
 		if (rot < 0) {
 			rot += 4;
 		}
@@ -571,15 +571,15 @@ int cBrickManager::GetCurrentChassisSeatPos(Vector& p_out, int p_absolute)
 	int id;
 	int rot;
 	if (m_hasCar != 0) {
-		id = m_car[m_carCount - 1]->m_unk0xcc;
-		rot = m_car[m_carCount - 1]->m_unk0xd0;
+		id = m_car[m_carCount - 1]->m_brickId;
+		rot = m_car[m_carCount - 1]->m_rotation;
 	} else {
 		if (m_held < 0) {
 			return 0;
 		}
 
-		id = m_heldBrick->m_unk0xcc;
-		rot = m_heldBrick->m_unk0xd0;
+		id = m_heldBrick->m_brickId;
+		rot = m_heldBrick->m_rotation;
 	}
 
 	int result = m_uniqueBricks->FindSeatPosition(id, rot, p_out, 0);
@@ -599,7 +599,7 @@ int cBrickManager::GetCurrentBrickUniqueID()
 		return -1;
 	}
 
-	return m_currentBrick->m_unk0xcc;
+	return m_currentBrick->m_brickId;
 }
 
 // FUNCTION: LEGORACERS2 0x402070
@@ -634,8 +634,8 @@ int cBrickManager::PlaceCurrentBrick()
 		return 0;
 	}
 
-	int brick = m_currentBrick->m_unk0xcc;
-	int rot = m_currentBrick->m_unk0xd0;
+	int brick = m_currentBrick->m_brickId;
+	int rot = m_currentBrick->m_rotation;
 	sBrickCell cell = m_cells[m_current];
 	if (m_current != m_held) {
 		if (FindBestGridPos(brick, rot, cell, 1) != eBrickFit_Supported) {
@@ -658,8 +658,8 @@ int cBrickManager::PlaceCurrentBrick()
 void cBrickManager::RemoveCurrentBrick()
 {
 	if (m_current >= 0) {
-		int brick = m_currentBrick->m_unk0xcc;
-		int rot = m_currentBrick->m_unk0xd0;
+		int brick = m_currentBrick->m_brickId;
+		int rot = m_currentBrick->m_rotation;
 		sBrickCell cell = m_cells[m_current];
 		RemoveBrickFromGrid(brick, rot, cell);
 		FlagCoveredBricks(brick, rot, cell, 0);
@@ -676,7 +676,7 @@ void cBrickManager::PositionCurrentBrickInBestPos(const Vector& p_pos, int p_fla
 		} else {
 			sBrickCell cell;
 			GetGridPosFromWorldPos(p_pos, cell);
-			FindBestGridPos(m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, cell, p_flag);
+			FindBestGridPos(m_currentBrick->m_brickId, m_currentBrick->m_rotation, cell, p_flag);
 			GetWorldPosFromGridPos(pos, cell);
 		}
 
@@ -684,8 +684,8 @@ void cBrickManager::PositionCurrentBrickInBestPos(const Vector& p_pos, int p_fla
 		if (m_currentBrick != m_heldBrick) {
 			sBrickCell cell;
 			GetGridPosFromWorldPos(p_pos, cell);
-			int rot = m_currentBrick->m_unk0xd0;
-			int brick = m_currentBrick->m_unk0xcc;
+			int rot = m_currentBrick->m_rotation;
+			int brick = m_currentBrick->m_brickId;
 			int result = FindBestGridPos(brick, rot, cell, 1);
 			Vector target;
 			GetWorldPosFromGridPos(target, cell);
@@ -709,13 +709,13 @@ void cBrickManager::FlagCoveredBricks(int p_brick, int p_rot, const sBrickCell& 
 				cLegoBrickObject* other = *bricks;
 				if (other->m_state & 0x10) {
 					int id;
-					id = other->m_unk0xcc;
-					int rot = other->m_unk0xd0;
+					id = other->m_brickId;
+					int rot = other->m_rotation;
 					sBrickBounds box2;
 					GetBrickBounds(id, rot, *cell, box2);
 					if (box2.m_minX <= box.m_maxX && box2.m_maxX >= box.m_minX && box2.m_minZ <= box.m_maxZ && box2.m_maxZ >= box.m_minZ) {
 						if (BricksCoincideInXZ(p_brick, p_rot, p_cell, id, rot, *cell) != 0) {
-							other->m_unk0xdc += step;
+							other->m_coverCount += step;
 						}
 					}
 				}
@@ -1084,8 +1084,8 @@ void cBrickManager::StoreOutCarCreationData(int p_save)
 		cLegoBrickObject* brick = m_car[i];
 		saved->m_pos = *brick->GetPos();
 		saved->m_pos -= first;
-		saved->m_brick = brick->m_unk0xcc;
-		saved->m_rot = brick->m_unk0xd0;
+		saved->m_brick = brick->m_brickId;
+		saved->m_rot = brick->m_rotation;
 	}
 
 	tBrickType category;

@@ -9,9 +9,8 @@
 // Unit 0x4bcd90 - 0x4bd088: cGeneralMobile, its factory, the slot 0x30 function of a subclass
 // (cGeneralMobileFadable) and the static object gTheReplayChecker.
 
-// cAtomPhysics slot 0x14 returns the position (0x403940: return &m_pos); the placeholder class that
-// used to stand in for it is folded into cAtomPhysics (atomphysics.h).
-// Taking a reference (not a pointer) keeps the derived-to-base conversion free of a null check.
+// cAtomPhysics slot 0x14 returns the position; taking a reference (not a pointer) keeps the
+// derived-to-base conversion free of a null check.
 inline Vector* FUN_inline_GetPos(cAtomPhysics& p_body)
 {
 	return p_body.GetPos();
@@ -19,18 +18,16 @@ inline Vector* FUN_inline_GetPos(cAtomPhysics& p_body)
 
 // The physical part of a cGeneralMobile, at +0x58: cMobilePhysics (mobilebody.h).
 
-// Fade setter for the model instance (cRenderObject is in modelinstance.h); passing the value through a
-// float parameter is what makes the original copy it with fld / fstp.
+// Fade setter for the model instance (cRenderObject is in modelinstance.h); the float parameter is
+// what makes the original copy the value with fld / fstp.
 inline void FUN_inline_SetFade(cRenderObject* p_model, float p_fade)
 {
 	p_model->m_fade = p_fade;
 }
 
-// The mobile flags word (description + 0xec), like cObjectControl: a bit-field constructor and a whole-word one.
-// A description built with the bit form gets the read-modify-write sequence of the original (0x44e6b0:
-// `and al,0xfe; xor eax,1; and al,0xfd; and eax,3`: a signed-bit-field store form, op143 - with the unsigned m_bit0 the
-// reader needs, ours gives `or al,1` there: no source lever found (UNVERIFIED); 0x489090 the same without the xor); the word form is one
-// store (0x44e4c0 `mov [desc+0xec], 1`, the body / weapon / brick / wheel descriptions).
+// The mobile flags word (description + 0xec), like cObjectControl: a bit-field constructor and a
+// whole-word one. The bit form gets the read-modify-write sequence of the original (a signed-bit-field
+// store form); the word form is one store, used by the body / weapon / brick / wheel descriptions.
 struct sDescMobileFlags {
 	sDescMobileFlags(unsigned int p_word) { *(unsigned int*) this = p_word; }
 	sDescMobileFlags(unsigned int p_bit0, unsigned int p_bit1, unsigned int p_rest)
@@ -40,18 +37,16 @@ struct sDescMobileFlags {
 		m_rest = p_rest;
 	}
 
-	unsigned int m_bit0 : 1; // the model flag cGeneralMobile passes to CreateRenderObject (0x4bce10 `and edx,1`; PS2 lbu + andi 1)
+	unsigned int m_bit0 : 1; // the model flag cGeneralMobile passes to CreateRenderObject (PS2 lbu + andi 1)
 	unsigned int m_bit1 : 1;
 	unsigned int m_rest : 30;
 };
 
-// PS2 sInitGeneralMobile (cGeneralMobile::cGeneralMobile(eObjType, sInitGeneralMobile*) [0x4bce10 HIGH],
-// cBonusPickup::cBonusPickup(sInitGeneralMobile*)): the object head, the physics description, the model file name
-// and the mobile flags. No PS2 DWARF layout: the head is the sInitCObject base by the sInitAmbientLight DWARF
-// pattern (like sObjectDesc, sInitSkeleton). The one description type of every mobile: the stack / static-built
-// descriptions (was sMobileDescInit, effectspawner sBoulderDesc, hud sHudArrowDesc, legobrick sBrickDescHead, legocar
-// sLcWheelHead; lint2) and the reader's view (was sGeneralMobileDesc : sObjectDesc; op143). Subclass descriptions add
-// their fields from 0xf0 (sInitCar, sInitWheel, sInitSkeleton, sThrusterMobileDesc, legobrick.cpp's sBrickDesc).
+// PS2 sInitGeneralMobile (cGeneralMobile::cGeneralMobile(eObjType, sInitGeneralMobile*),
+// cBonusPickup::cBonusPickup(sInitGeneralMobile*)): the object head, the physics description, the model
+// file name and the mobile flags. No PS2 DWARF layout: the head is the sInitCObject base (like
+// sObjectDesc, sInitSkeleton). One description type for every mobile; subclass descriptions add their
+// fields from 0xf0 (sInitCar, sInitWheel, sInitSkeleton, sThrusterMobileDesc, legobrick.cpp's sBrickDesc).
 // SIZE 0xf0
 struct sInitGeneralMobile : public sInitCObject {
 	sInitGeneralMobile(const sInitCObject& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model,
@@ -59,7 +54,7 @@ struct sInitGeneralMobile : public sInitCObject {
 		: sInitCObject(p_head), m_body(p_body), m_model(p_model), m_mobileFlags(p_mobileFlags)
 	{
 	}
-	// The flag bits set in place (the descriptions built straight into a global or a local: 0x44e6b0, 0x489090).
+	// The flag bits set in place, for descriptions built straight into a global or a local.
 	sInitGeneralMobile(const sInitCObject& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model,
 		unsigned int p_bit0, unsigned int p_bit1, unsigned int p_rest)
 		: sInitCObject(p_head), m_body(p_body), m_model(p_model), m_mobileFlags(p_bit0, p_bit1, p_rest)
@@ -71,12 +66,12 @@ struct sInitGeneralMobile : public sInitCObject {
 	sDescMobileFlags m_mobileFlags; // 0xec
 };
 
-// The object cGeneralMobile::RelinkToOcclusion (0x4bcf30) calls is the occlusion map (occlusion.h).
+// The object cGeneralMobile::RelinkToOcclusion calls is the occlusion map (occlusion.h).
 class cOcclusionDeterminer;
 #include "objectfactory.h"
 
-// Moving scenery object. Its cObject vtable is shared by the subclasses (0x532e48 ...), which
-// keep slots 4, 7, 8, 9 and 0x13.
+// Moving scenery object. Its cObject vtable is shared by the subclasses, which keep slots 4, 7, 8, 9
+// and 0x13.
 // SIZE 0x180
 // VTABLE: LEGORACERS2 0x5362b4 cObject
 // VTABLE: LEGORACERS2 0x536264 cMobilePhysics
@@ -95,22 +90,21 @@ public:
 
 };
 
-// Subclass of cGeneralMobile with an inline constructor (emitted elsewhere, e.g. 0x43f8d0) whose
-// slot 0x30 is defined in this unit; most of the game's mobile classes derive from it.
+// Subclass of cGeneralMobile with an inline constructor whose slot 0x30 is defined in this unit;
+// most of the game's mobile classes derive from it.
 // SIZE 0x18c
 // VTABLE: LEGORACERS2 0x5308d0 cObject
 // VTABLE: LEGORACERS2 0x530880 cMobilePhysics
 class cGeneralMobileFadable : public cGeneralMobile {
 public:
-	// Inline; the copy the compiler emits where it does not expand it is 0x43f8d0 (PS2: no out-of-line constructor).
+	// Inline; the out-of-line copy is 0x43f8d0 (PS2: no out-of-line constructor).
 	// FUNCTION: LEGORACERS2 0x43f8d0
 	cGeneralMobileFadable(cTypeId p_type, sInitGeneralMobile* p_desc)
 		: cGeneralMobile(p_type, p_desc), m_fadeValue(0), m_renderInAllCameras(1), m_pRenderCam(0)
 	{
 	}
 
-	// Inline everywhere (0x42f3a0 is the folded scalar deleting destructor of the classes without their own).
-	// 0x440980 is not a copy of it: it is cLegoCar::~cLegoCar (out of line, legocar.cpp; op68).
+	// Inline everywhere; 0x440980 is cLegoCar's destructor (out of line, legocar.cpp), not this one.
 	~cGeneralMobileFadable() {}
 	void Render();
 
@@ -133,17 +127,17 @@ public:
 	}
 };
 
-// Static object at 0x67a090 (gTheReplayChecker; cObjectList::MoveAllObjects calls DoMobileReplayCheck). PS2 class name. The
-// destructor is the shared empty function 0x479030.
+// Static object at 0x67a090 (gTheReplayChecker), checked from cObjectList::MoveAllObjects. PS2 class
+// name; the destructor is a shared empty function.
 class cGeneralMobileReplayChecker {
 public:
 	cGeneralMobileReplayChecker();
 	~cGeneralMobileReplayChecker();
-	void SetMobileReplayCheckerMode(int p_mode); // empty on PC (shared bare ret 4 at 0x4ef550); PS2 cGeneralMobileReplayChecker
-	void DoMobileReplayCheck(int p_time, int p_a); // empty on PC (shared ret 8 at 0x489970)
+	void SetMobileReplayCheckerMode(int p_mode); // empty on PC (shared bare ret 4); PS2 cGeneralMobileReplayChecker
+	void DoMobileReplayCheck(int p_time, int p_a); // empty on PC (shared ret 8)
 
-	// PS2 cGeneralMobileReplayChecker statics (LR2.MAP, GenMobile.cpp, dead-stripped); no PC use, never defined
-	// here. Types not recorded (UNSURE: counts / flags).
+	// PS2 cGeneralMobileReplayChecker statics (GenMobile.cpp, dead-stripped on PC); no PC use, never
+	// defined here. Types not recorded (UNSURE: counts / flags).
 	static int m_MaxChunks;
 	static int m_MaxReplayMobiles;
 	static int m_ReplaysAreGo;

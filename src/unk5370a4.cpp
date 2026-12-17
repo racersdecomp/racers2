@@ -30,15 +30,15 @@ int cPS2PlatformSpecificAccelerator::SkeletalPreRender(cRenderSkin* p_skin)
 	float scale = 0.00390625f;
 	float dummy;
 
-	if (p_skin->m_unk0x14 == 0) {
+	if (p_skin->m_blendDirty == 0) {
 		return 1;
 	}
 	Matrix* rotp = rots;
-	p_skin->m_unk0x14 = 0;
+	p_skin->m_blendDirty = 0;
 	Vector* transp = trans;
 
-	cBone* bone = p_skin->m_unk0x00->m_bones;
-	int numBones = p_skin->m_unk0x00->m_numBones;
+	cBone* bone = p_skin->m_pSkeleton->m_bones;
+	int numBones = p_skin->m_pSkeleton->m_numBones;
 	Matrix* rw = rots;
 	Vector* tw = trans;
 	for (int b = numBones; b > 0; b--, bone++, rw++, tw++) {
@@ -47,7 +47,7 @@ int cPS2PlatformSpecificAccelerator::SkeletalPreRender(cRenderSkin* p_skin)
 	}
 
 	sSkinVertex* vertex = ((sSkinVertex*) p_skin->m_blend);
-	for (int i = p_skin->m_unk0x0c; i > 0; i--, vertex++) {
+	for (int i = p_skin->m_numBlendVertices; i > 0; i--, vertex++) {
 		sSkinInfluence* inf = &vertex->m_inf[0];
 		Matrix* r = &rots[inf->m_bone];
 		Vector* t = &trans[inf->m_bone];

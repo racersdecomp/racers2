@@ -8,16 +8,17 @@ class cObject;
 class cLegoCar;
 class cLegoMiniFig;
 
-// Unit 0x447190 - 0x4483b0: an AI-controlled object (the string "cBonusAIObject" / "cCarAIObject"
-// are the names it gives its car). All class names here are guesses.
+// Unit 0x447190 - 0x4483b0: cLegoNormalRacer, the AI-controlled racer that owns a mini-figure and a
+// car (it registers as "cCarAIObject", or "cBonusAIObject" in a bonus game).
+// UNSURE-NAME: the class names in this unit are behaviour guesses.
 
 #ifndef FUN_INLINE_QUAT4
 #define FUN_INLINE_QUAT4 // also in sharedchars.h / unk447190.h
 #endif
 
-// The base class is cLegoRacer (aisupervisor.h, constructor 0x4484b0, 0x1f4 bytes).
+// Base: cLegoRacer (aisupervisor.h), 0x1f4 bytes.
 
-// Game object holder behind 0x5544a4: cWeaponsManager (pickupmanager.h).
+// The weapons manager (cWeaponsManager, pickupmanager.h) sits behind 0x5544a4.
 
 // SIZE 0x208
 // VTABLE: LEGORACERS2 0x53180c
@@ -33,32 +34,33 @@ public:
 	virtual int GetObjectSize();
 	virtual void ShutDownObject();
 	virtual int UpdateObject(float p_time); // VTable0x18
-	virtual void SetPosition(const Vector& p_a, int p_b);  // 0x447a40
-	virtual void SetOrientation(const Quaternion& p_a, int p_b);  // 0x447ac0
-	virtual void RepairRacer();                     // 0x447b90
-	virtual void HitThePits(float p_a);            // 0x447c10
-	virtual void TurboBoost(float p_a);            // 0x447bb0
-	virtual void SetDefaultMode();                     // 0x447920
-	virtual void StopPlayerMoving(int p_a);              // 0x447b20
-	virtual void KillPlayerMotion();                     // 0x447b70
-	virtual void SetIgnorePlayerInputs(int p_flag) { SetIgnoreControllerInputs(p_flag); } // VTable0x7c: 0x446630 (same code as cLegoMechRacer's)
-	virtual void HitRacerWithWeapon(int p_a, float p_b, void* p_c); // 0x447e50
+	virtual void SetPosition(const Vector& p_pos, int p_copy); // move the car and the mini-figure
+	virtual void SetOrientation(const Quaternion& p_rot, int p_copy);
+	virtual void RepairRacer();
+	virtual void HitThePits(float p_amount);
+	virtual void TurboBoost(float p_boost);
+	virtual void SetDefaultMode();
+	virtual void StopPlayerMoving(int p_on);
+	virtual void KillPlayerMotion();
+	// VTable0x7c: the same code as cLegoMechRacer's slot.
+	virtual void SetIgnorePlayerInputs(int p_flag) { SetIgnoreControllerInputs(p_flag); }
+	virtual void HitRacerWithWeapon(int p_kind, float p_scale, void* p_data);
 
-	void SetModeOnFoot();
+	void SetModeOnFoot();   // the mini-figure becomes the driven mobile
 	void SetModeDriving();
 	void SetModeStanding();
-	void StartWheelie(float p_a); // PS2 name: sets the wheelie time
-	void DoWheelie(float p_a);
-	void UpdateWheelie(float p_a);
+	void StartWheelie(float p_time); // sets the wheelie time left
+	void DoWheelie(float p_time);    // adds to the wheelie time left
+	void UpdateWheelie(float p_dt);
 	void SetWeaponFiredTimer();
 
-	cLegoMiniFig* m_unk0x1f4; // 0x1f4 the driver's figure PS2? ModeStanding
-	cLegoCar* m_unk0x1f8;      // 0x1f8 the car (PS2 CreateALegoCar) PS2? Orientation
-	float m_unk0x1fc; // 0x1fc
-	float m_unk0x200; // 0x200
-	cSpotLight* m_unk0x204; // 0x204 headlight
-	void DumpCarPhysics(); // PS2 (no PC body; return type assumed)
-public: // PS2 method (void: PS2 body only stores, no v0/f0 result)
+	cLegoMiniFig* m_pMiniFig; // 0x1f4 the driver's figure (UNSURE-NAME)
+	cLegoCar* m_pCar;         // 0x1f8 the car (UNSURE-NAME)
+	float m_wheelieTime;      // 0x1fc wheelie time left, counted down by UpdateWheelie (UNSURE-NAME)
+	float m_wheelieAmount;    // 0x200 wheelie amount 0..1, scaled by m_MaxWheelieAngle for the tilt (UNSURE-NAME)
+	cSpotLight* m_pHeadlight;  // 0x204 headlight (UNSURE-NAME)
+	void DumpCarPhysics(); // PS2-only declaration: no PC body, return type assumed
+public: // PS2 method names (void: the PS2 body only stores, no v0/f0 result)
 };
 
 #endif // UNK447190_H

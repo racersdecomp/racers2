@@ -15,8 +15,8 @@ void cLegoBrickObject::ChangeBrickModel(int p_a, int p_b, cModel* p_model)
 	if (p_model != 0) {
 		m_pRenderObject->m_pModel = p_model;
 		m_model = p_model;
-		m_unk0xcc = p_a;
-		m_unk0xd0 = p_b;
+		m_brickId = p_a;
+		m_rotation = p_b;
 	}
 }
 

@@ -40,7 +40,7 @@ int cSkeleton::UpdateObject(float p_time)
 
 	m_skeletonDisplayOff |= 2;
 	if (m_pRenderSkin) {
-		m_pRenderSkin->m_unk0x14 = 1;
+		m_pRenderSkin->m_blendDirty = 1;
 		m_skeletonDisplayOff |= 0x2000;
 	}
 
@@ -134,8 +134,8 @@ void cSkeleton::InitialiseObject()
 
 	m_pRenderSkin = m_pRenderObject->m_pModel->m_pRenderSkin;
 	if (m_pRenderSkin) {
-		m_pRenderSkin->m_unk0x00 = this;
-		m_pRenderSkin->m_unk0x14 = 1;
+		m_pRenderSkin->m_pSkeleton = this;
+		m_pRenderSkin->m_blendDirty = 1;
 		m_skeletonDisplayOff |= 0x1000;
 	}
 
