@@ -24,19 +24,14 @@
 #include "aicontroller.h"
 
 
-// Unit 0x43e9f0 - 0x440610: the bricks that fly off a damaged car. Static initialisers: 2 pi
-// (0x43e9f0/0x43ea00, maths.h), the statics of gamestatics.h (0x43ea10 - 0x43ea70) and the ring
-// gDetachedBricksManager (0x43ea90/0x43eaa0).
+// The bricks that fly off a damaged car. Static initialisers: 2 pi (0x43e9f0/0x43ea00, maths.h), the statics of
+// gamestatics.h (0x43ea10 - 0x43ea70) and gDetachedBricksManager (0x43ea90/0x43eaa0).
 
-// Engine constants of the 0x531448 pool that belong to this unit.
 // GLOBAL: LEGORACERS2 0x531458
 const float cDetachedBricksManager::m_SleepTime = 5.0f;
 // GLOBAL: LEGORACERS2 0x53145c
 const float cDetachedBricksManager::m_FadeTime = 7.0f;
-// 0x5314b4 (1/3) is the linker-folded literal shared with joystick.cpp (0x4ed250): written as a literal in both.
-// 0x5314b8 (8000.0) is a float literal (rule X2: x * 8000.0f loads local before 8000.0f).
-// 0x531560 (1.3) is the linker-folded literal shared with worldrain.cpp (0x46b4d0): written as a literal in both (G92).
-// 0x531564 (360.0) is a float literal (rule X2: t * 360.0f loads t before 360.0f).
+// 1/3, 8000.0, 1.3 and 360.0 must be literals, not named constants (operand load order and literal sharing).
 // GLOBAL: LEGORACERS2 0x531568
 const float g_unk0x531568 = 0.6f;
 
@@ -55,18 +50,7 @@ int BrickID;
 // GLOBAL: LEGORACERS2 0x56d100
 cDetachedBricksManager gDetachedBricksManager;
 
-// A function-local static of 0x43eb90 (0x56d148, 0xf8 bytes): the description every brick is built
-// from. The original builds it from temporaries like effectspawner.cpp's boulder description (and car.cpp's
-// wheel description): the model file name, the placement + mass + scale block and the name block are
-// each built on the stack (in that order), copied into one 0xf0-byte sInitGeneralMobile head, and that
-// is copied into the static; then the manager (+0xf0) and the layout entry (+0xf4) are stored. Its
-// (empty) destructor is registered with atexit.
-
-
-
-// SIZE 0x38
-
-
+// Description every brick is built from (a static of cCarBrickManager::InitialiseObject).
 // SIZE 0xf8
 struct sInitLegoCarBrick : public sInitGeneralMobile {
 	sInitLegoCarBrick(const sInitGeneralMobile& p_head, cCarBrickManager* p_owner) : sInitGeneralMobile(p_head), m_owner(p_owner), m_entry(0) {}
@@ -96,7 +80,7 @@ void cDetachedBricksManager::AddBrick(cLegoCarBrick* p_brick)
 {
 	cLegoCarBrick* old = m_items[m_head];
 	if (old) {
-		old->m_unk0x1b0 |= 0x10;
+		old->m_state |= 0x10;
 	}
 	m_items[m_head] = p_brick;
 	m_head = (m_head + 1) & 0xf;
@@ -105,7 +89,7 @@ void cDetachedBricksManager::AddBrick(cLegoCarBrick* p_brick)
 // FUNCTION: LEGORACERS2 0x43eb10
 void cDetachedBricksManager::RemoveBrick(cLegoCarBrick* p_brick)
 {
-	// The original does not advance the slot (it only ever looks at the oldest entry).
+	// The slot is never advanced: only the oldest entry is checked.
 	int i = 0;
 	cLegoCarBrick** slot = &m_items[m_head];
 	while (i < 16) {
@@ -119,7 +103,7 @@ void cDetachedBricksManager::RemoveBrick(cLegoCarBrick* p_brick)
 
 // FUNCTION: LEGORACERS2 0x43eb40
 cCarBrickManager::cCarBrickManager(sInitCarBrickManager* p_desc)
-	: cObject(tGeneralP1, p_desc, 0), m_unk0x58(p_desc->m_car), m_unk0x5c(p_desc->m_layout), m_unk0x68(0), m_unk0x6c(0)
+	: cObject(tGeneralP1, p_desc, 0), m_car(p_desc->m_car), m_layout(p_desc->m_layout), m_carModel(0), m_unk0x6c(0)
 {
 }
 
@@ -130,10 +114,10 @@ inline void cCarBrickManager::InitialiseBody(sBrickCreationInfo* p_entry, cLegoU
 	cModel* model = p_unique->GetUniqueModel(p_entry->m_brick, 0);
 	tBrickType category;
 	sFileName* name = p_unique->GetName(p_entry->m_brick, category);
-	cRenderObject* inst = m_unk0x58->m_pRenderObject;
+	cRenderObject* inst = m_car->m_pRenderObject;
 	int length = strlen(name->m_name);
 	char* shadow = 0;
-	m_unk0x68 = (int) inst->m_pModel;
+	m_carModel = (int) inst->m_pModel;
 	inst->m_pModel = model;
 	int index = length;
 	while (index >= 0 && name->m_name[index] != '\\') {
@@ -174,7 +158,7 @@ inline void cCarBrickManager::InitialiseBody(sBrickCreationInfo* p_entry, cLegoU
 		depth = 5.0f;
 	}
 	model->m_shadow->SetDimensions(*model->m_bounds, 2.0f - (width - 2.0f) * 0.33333334f,
-								  1.5f - (float) ((depth - 2.0f) * 0.33333334f) * 0.5f); // D27: the cast keeps both fmuls
+								  1.5f - (float) ((depth - 2.0f) * 0.33333334f) * 0.5f); // the cast keeps both multiplies
 }
 
 // FUNCTION: LEGORACERS2 0x43eb90
@@ -187,21 +171,21 @@ void cCarBrickManager::InitialiseObject()
 		this);
 
 	if (!GetControl().GetMemAlloced()) {
-		m_unk0x60 = 0;
+		m_numBricks = 0;
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		m_unk0x64 = (cLegoCarBrick**) mm->GetMemory(m_unk0x5c->m_count * 4, "array of GM ptrs for carbricks");
-		cLegoCarBrick** bricks = m_unk0x64;
+		m_bricks = (cLegoCarBrick**) mm->GetMemory(m_layout->m_count * 4, "array of GM ptrs for carbricks");
+		cLegoCarBrick** bricks = m_bricks;
 		cLegoUniqueBlocks* unique = gTheGameManager.m_pUniqueBlocksManager;
-		int count = m_unk0x5c->m_count;
+		int count = m_layout->m_count;
 		if (count > 0) {
 			for (int n = 0; n < count; n++, bricks++) {
-				sBrickCreationInfo* entry = &m_unk0x5c->m_bricks[n];
-				if (entry == &m_unk0x5c->m_bricks[m_unk0x5c->m_count - 1]) {
+				sBrickCreationInfo* entry = &m_layout->m_bricks[n];
+				if (entry == &m_layout->m_bricks[m_layout->m_count - 1]) {
 					// the car body: show the shell model on the car and give it a shadow
 					InitialiseBody(entry, unique);
 				}
 				else {
-					char name[0x18]; // orig: 24 bytes, it shares the quaternion temporary's slot (frame 0x264)
+					char name[0x18]; // must be 24 bytes: it shares a temporary's stack slot
 					DefaultBrick.m_entry = entry;
 					DefaultBrick.m_owner = this;
 					sprintf(name, "LegoBrick%d", BrickID++);
@@ -215,48 +199,47 @@ void cCarBrickManager::InitialiseObject()
 					if (gpRenderer->UsesShadowVolumes() == 1) {
 						model->SetShadowable(1, 0, 1);
 					}
-					brick->ManageTextureAnimation(1, m_unk0x58);
-					m_unk0x60++;
+					brick->ManageTextureAnimation(1, m_car);
+					m_numBricks++;
 				}
 			}
 		}
-		m_unk0x58->m_shellManager = new cCarShellManager;
-		m_unk0x58->m_shellManager->InitialiseObject(m_unk0x58);
+		m_car->m_shellManager = new cCarShellManager;
+		m_car->m_shellManager->InitialiseObject(m_car);
 	}
 
 	cObject::InitialiseObject();
-	m_unk0x70 = 0;
-	int count = m_unk0x5c->m_count;
-	cLegoCarBrick** bricks = m_unk0x64;
+	m_numBricksOnCar = 0;
+	int count = m_layout->m_count;
+	cLegoCarBrick** bricks = m_bricks;
 	for (int i = 0; i < count; i++, bricks++) {
-		if (&m_unk0x5c->m_bricks[i] != &m_unk0x5c->m_bricks[m_unk0x5c->m_count - 1]) {
+		if (&m_layout->m_bricks[i] != &m_layout->m_bricks[m_layout->m_count - 1]) {
 			cLegoCarBrick* b = *bricks;
 			b->InitialiseObject();
-			b->m_unk0x1b0 = 0;
+			b->m_state = 0;
 			AttatchBrickToCar(i, 0.0f);
 		}
 	}
 	m_unk0x74 = 0;
 }
 
-// 0x43f1c0 / 0x43f200: out-of-line copies of the inline Vector::Min / Vector::Max (maths.h), refused inside
-// cBoundingBox::GetExtents (model.h) inside InitialiseBody (op93).
+// 0x43f1c0 / 0x43f200 are the out-of-line copies of Vector::Min / Max used by InitialiseBody.
 
 // 0x43f240 is the empty destructor registered for DefaultBrick of 0x43eb90 (compiler-generated).
 
 // FUNCTION: LEGORACERS2 0x43f250
 void cCarBrickManager::ShutDownObject()
 {
-	int count = m_unk0x5c->m_count;
+	int count = m_layout->m_count;
 	int last = count - 1;
-	cLegoCarBrick** slots = m_unk0x64;
+	cLegoCarBrick** slots = m_bricks;
 	int i;
 	for (i = last; i >= 0; i--) {
-		if (&m_unk0x5c->m_bricks[i] != &m_unk0x5c->m_bricks[m_unk0x5c->m_count - 1]) {
+		if (&m_layout->m_bricks[i] != &m_layout->m_bricks[m_layout->m_count - 1]) {
 			cLegoCarBrick* brick = slots[i];
 			cRenderObject* inst = brick->m_pRenderObject;
 			cModel* model = inst->m_pModel;
-			brick->ManageTextureAnimation(0, m_unk0x58);
+			brick->ManageTextureAnimation(0, m_car);
 			if (gpRenderer->UsesShadowVolumes() == 1) {
 				model->SetShadowable(0, 0, 1);
 			}
@@ -268,27 +251,27 @@ void cCarBrickManager::ShutDownObject()
 			brick->ShutDownObject();
 		}
 	}
-	m_unk0x58->m_pRenderObject->m_pModel = 0;
+	m_car->m_pRenderObject->m_pModel = 0;
 	cObject::ShutDownObject();
 	if (GetControl().GetMemAlloced()) {
-		m_unk0x58->m_shellManager->DeleteBricks();
-		cCarShellManager* shell = m_unk0x58->m_shellManager;
+		m_car->m_shellManager->DeleteBricks();
+		cCarShellManager* shell = m_car->m_shellManager;
 		if (shell) {
 			delete shell;
 		}
-		m_unk0x58->m_shellManager = 0;
-		cLegoCarBrick** slot = &m_unk0x64[count - 1];
+		m_car->m_shellManager = 0;
+		cLegoCarBrick** slot = &m_bricks[count - 1];
 		cLegoUniqueBlocks* unique = gTheGameManager.m_pUniqueBlocksManager;
 		if (last >= 0) {
 			int offset = last * 0x14;
 			int remaining = last + 1;
 			do {
-				sBrickCreationInfo* entry = (sBrickCreationInfo*) ((char*) m_unk0x5c->m_bricks + offset);
-				if (entry == &m_unk0x5c->m_bricks[m_unk0x5c->m_count - 1]) {
+				sBrickCreationInfo* entry = (sBrickCreationInfo*) ((char*) m_layout->m_bricks + offset);
+				if (entry == &m_layout->m_bricks[m_layout->m_count - 1]) {
 					unsigned int brickId = entry->m_brick;
 					cModel* model = unique->GetUniqueModel(brickId, 0);
 					model->SetShadowable(0, 0, 1);
-					m_unk0x58->m_pRenderObject->m_pModel = (cModel*) m_unk0x68;
+					m_car->m_pRenderObject->m_pModel = (cModel*) m_carModel;
 				}
 				else {
 					unique->GetUniqueModel(entry->m_brick, 0);
@@ -302,24 +285,24 @@ void cCarBrickManager::ShutDownObject()
 			} while (remaining != 0);
 		}
 		cMemorySystem* mem = cMemorySystem::GetMemorySys();
-		mem->FreeMemory(m_unk0x64);
+		mem->FreeMemory(m_bricks);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x43f430
 int cCarBrickManager::UpdateObject(float p_time)
 {
-	int count = m_unk0x60;
-	cLegoCarBrick** slot = m_unk0x64;
+	int count = m_numBricks;
+	cLegoCarBrick** slot = m_bricks;
 	if (count > 0) {
 		int n = count;
 		do {
 			cLegoCarBrick* brick = *slot;
-			if ((brick->m_unk0x1b0 & 2) != 0) {
-				brick->m_unk0x1b8 -= p_time;
-				if (brick->m_unk0x1b8 < 0.0f) {
-					brick->m_unk0x1b0 = (brick->m_unk0x1b0 & ~2) | 1;
-					m_unk0x58->PutWheelsBackOn();
+			if ((brick->m_state & 2) != 0) {
+				brick->m_returnTime -= p_time;
+				if (brick->m_returnTime < 0.0f) {
+					brick->m_state = (brick->m_state & ~2) | 1;
+					m_car->PutWheelsBackOn();
 				}
 			}
 			slot++;
@@ -332,9 +315,9 @@ int cCarBrickManager::UpdateObject(float p_time)
 // FUNCTION: LEGORACERS2 0x43f4a0
 void cCarBrickManager::DetatchAllBricks(float p_a)
 {
-	for (int i = 0; i < m_unk0x60; i++) {
-		cLegoCarBrick* brick = m_unk0x64[i];
-		if (!(brick->m_unk0x1b0 & 4) && !(brick->m_unk0x1b0 & 8)) { // neither loose nor done
+	for (int i = 0; i < m_numBricks; i++) {
+		cLegoCarBrick* brick = m_bricks[i];
+		if (!(brick->m_state & 4) && !(brick->m_state & 8)) { // neither loose nor done
 			DetatchBrickFromCar(i, p_a);
 		}
 	}
@@ -343,8 +326,8 @@ void cCarBrickManager::DetatchAllBricks(float p_a)
 // FUNCTION: LEGORACERS2 0x43f4e0
 int cCarBrickManager::DetatchNextBrick(float p_a)
 {
-	for (int i = 0; i < m_unk0x60; i++) {
-		if (((m_unk0x64[i]->m_unk0x1b0) & 1) != 0) {
+	for (int i = 0; i < m_numBricks; i++) {
+		if (((m_bricks[i]->m_state) & 1) != 0) {
 			DetatchBrickFromCar(i, p_a);
 			return 1;
 		}
@@ -355,8 +338,8 @@ int cCarBrickManager::DetatchNextBrick(float p_a)
 // FUNCTION: LEGORACERS2 0x43f520
 int cCarBrickManager::AttatchNextBrick(float p_a)
 {
-	for (int i = m_unk0x60; i > 0; i--) {
-		if ((m_unk0x64[i - 1]->m_unk0x1b0 & 4) != 0) {
+	for (int i = m_numBricks; i > 0; i--) {
+		if ((m_bricks[i - 1]->m_state & 4) != 0) {
 			AttatchBrickToCar(i - 1, p_a);
 			return 1;
 		}
@@ -364,8 +347,7 @@ int cCarBrickManager::AttatchNextBrick(float p_a)
 	return 0;
 }
 
-// m_unk0x1b0 state updates. The original writes them through a reference parameter: the store then stays
-// above the loads that follow it (REF-1; a direct member update lets c2 hoist those loads above it).
+// m_state updates. They go through a reference parameter so the store stays ahead of the following loads.
 static inline void SetBrickLoose(unsigned int& p_state)
 {
 	p_state = (p_state & ~1) | 4;
@@ -379,13 +361,13 @@ static inline void ClearBrickDone(unsigned int& p_state)
 // FUNCTION: LEGORACERS2 0x43f560
 void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 {
-	cLegoCar* car = m_unk0x58;
+	cLegoCar* car = m_car;
 	car->PlayDetatchBrickSound();
-	cLegoCarBrick* brick = m_unk0x64[p_index];
-	brick->m_unk0x1b0 = (brick->m_unk0x1b0 & ~1) | 4;
-	brick->m_unk0x1b4 = 0.0f;
+	cLegoCarBrick* brick = m_bricks[p_index];
+	brick->m_state = (brick->m_state & ~1) | 4;
+	brick->m_looseTime = 0.0f;
 	cCollisionSystem::EnableCollisions(brick->GetCollisionObject());
-	cLegoRacer* p = m_unk0x58->m_racer;
+	cLegoRacer* p = m_car->m_racer;
 	int t = p->m_physicsGroup;
 	brick->m_physicsGroup = t + 2;
 	Vector v;
@@ -393,49 +375,49 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	v.m_x = rx - 0.5f;
 	v.m_y = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();
 	v.m_z = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();
-	brick->m_unk0x1a0 = m_unk0x58->GetVel();
+	brick->m_overrideVelocity = m_car->GetVel();
 	v.m_z -= 0.5f;
 	v *= 8000.0f;
-	brick->m_unk0x194 = v;
-	brick->m_unk0x1ac |= 3;
-	m_unk0x58->m_shellManager->DetachBrick(p_index);
+	brick->m_overrideForce = v;
+	brick->m_overrideFlags |= 3;
+	m_car->m_shellManager->DetachBrick(p_index);
 	gDetachedBricksManager.AddBrick(brick);
-	m_unk0x70--;
+	m_numBricksOnCar--;
 }
 
 // FUNCTION: LEGORACERS2 0x43f710
 void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 {
-	cLegoCarBrick* brick = m_unk0x64[p_index];
+	cLegoCarBrick* brick = m_bricks[p_index];
 	gDetachedBricksManager.RemoveBrick(brick);
 	cCollisionSystem::DisableCollisions((cCollisionObject*) brick->GetCollisionObject());
-	brick->m_physicsGroup = m_unk0x58->m_racer->m_physicsGroup;
-	ClearBrickDone(brick->m_unk0x1b0);
+	brick->m_physicsGroup = m_car->m_racer->m_physicsGroup;
+	ClearBrickDone(brick->m_state);
 	brick->GetControl().SetPhysicsSleep(0);
 	brick->GetControl().SetRenderSleep(0);
 	brick->GetControl().SetUpdateSleep(0);
 	brick->ClearOverrides();
-	brick->m_unk0x1b0 &= ~4;
-	unsigned int state = brick->m_unk0x1b0;
+	brick->m_state &= ~4;
+	unsigned int state = brick->m_state;
 	if (p_time == 0.0f) {
-		brick->m_unk0x1b0 = state | 1;
+		brick->m_state = state | 1;
 	}
 	else {
-		brick->m_unk0x194 = Vector(0.0f, 0.0f, 0.0f);
-		brick->m_unk0x1a0 = Vector(0.0f, 0.0f, 0.0f);
-		brick->m_unk0x1ac |= 3;
-		brick->m_unk0x1b0 = state | 2;
-		brick->m_unk0x1b8 = p_time;
+		brick->m_overrideForce = Vector(0.0f, 0.0f, 0.0f);
+		brick->m_overrideVelocity = Vector(0.0f, 0.0f, 0.0f);
+		brick->m_overrideFlags |= 3;
+		brick->m_state = state | 2;
+		brick->m_returnTime = p_time;
 	}
-	m_unk0x58->m_shellManager->AttachBrick(p_index, brick);
-	m_unk0x70++;
+	m_car->m_shellManager->AttachBrick(p_index, brick);
+	m_numBricksOnCar++;
 }
 
 // FUNCTION: LEGORACERS2 0x43f870
 cLegoCarBrick::cLegoCarBrick(sInitLegoCarBrick& p_desc)
-	: cGeneralMobileFadable(11, &p_desc), m_unk0x18c(p_desc.m_owner), m_initPosition(p_desc.m_entry)
+	: cGeneralMobileFadable(11, &p_desc), m_manager(p_desc.m_owner), m_initPosition(p_desc.m_entry)
 {
-	m_unk0x1ac = 0;
+	m_overrideFlags = 0;
 	m_unk0x1bc = 0;
 }
 
@@ -447,7 +429,7 @@ void cLegoCarBrick::InitialiseObject()
 	cGeneralMobile::InitialiseObject();
 	GetControl().SetAIData(tAIDataIgnored);
 	if (!GetControl().GetMemAlloced()) {
-		if (m_unk0x18c->m_unk0x58->m_racer->CanHaveShield() == 1) {
+		if (m_manager->m_car->m_racer->CanHaveShield() == 1) {
 			gTheGameManager.AddToShieldAnimator(m_pRenderObject, 0);
 		}
 	}
@@ -456,13 +438,13 @@ void cLegoCarBrick::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x43f970
 void cLegoCarBrick::ShutDownObject()
 {
-	if (m_unk0x18c->m_unk0x58->m_racer->CanHaveShield() == 1) {
+	if (m_manager->m_car->m_racer->CanHaveShield() == 1) {
 		gTheGameManager.RemoveFromShieldAnimator(m_pRenderObject);
 	}
 	cGeneralMobile::ShutDownObject();
 }
 
-// The statics of 0x43f9b0 / 0x440070: four quaternions built from constant temporaries.
+// sBrickRotations with the code shape the two static tables need.
 struct sBrickRotations2 {
 	sBrickRotations2()
 	{
@@ -504,38 +486,35 @@ struct sBrickRotations2 {
 	Quaternion m_q[4];
 };
 
-// Float copies of two car-parameter fields: the original copies them through the FPU, which a
-// by-value inline getter reproduces (a direct member read compiles to an integer mov).
-
 // FUNCTION: LEGORACERS2 0x43f9b0
 int cLegoCarBrick::UpdateObject(float p_time)
 {
-	unsigned int state = m_unk0x1b0;
+	unsigned int state = m_state;
 	if ((state & 4) != 0) {
 		// loose: it fades in and out of the world
-		m_unk0x1b4 = p_time + m_unk0x1b4;
+		m_looseTime = p_time + m_looseTime;
 		int fading = (state >> 4) & 1;
-		if (m_unk0x1b4 < cDetachedBricksManager::m_SleepTime && !fading) {
+		if (m_looseTime < cDetachedBricksManager::m_SleepTime && !fading) {
 			goto check;
 		}
-		if (m_unk0x1b4 < cDetachedBricksManager::m_SleepTime && fading) {
-			m_unk0x1b4 = cDetachedBricksManager::m_SleepTime;
+		if (m_looseTime < cDetachedBricksManager::m_SleepTime && fading) {
+			m_looseTime = cDetachedBricksManager::m_SleepTime;
 		}
 		cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
 		{
-			p_time = (m_unk0x1b4 - cDetachedBricksManager::m_SleepTime) / (cDetachedBricksManager::m_FadeTime - cDetachedBricksManager::m_SleepTime);
+			p_time = (m_looseTime - cDetachedBricksManager::m_SleepTime) / (cDetachedBricksManager::m_FadeTime - cDetachedBricksManager::m_SleepTime);
 			SetFading(0);
 			m_fadeValue = p_time;
 		}
 		GetControl().SetPhysicsSleep(1);
 	check:
-		state = m_unk0x1b0;
+		state = m_state;
 		int done = (state >> 3) & 1;
-		if (m_unk0x1b4 >= cDetachedBricksManager::m_FadeTime) {
+		if (m_looseTime >= cDetachedBricksManager::m_FadeTime) {
 			done = 1;
 		}
 		if (done) {
-			m_unk0x1b0 = (state & 0xffffffef) | 8;
+			m_state = (state & 0xffffffef) | 8;
 			GetControl().SetPhysicsSleep(1);
 			GetControl().SetRenderSleep(1);
 			GetControl().SetUpdateSleep(1);
@@ -552,14 +531,14 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			return 1;
 		}
 		static sBrickRotations2 BrickRots;
-		cLegoCar* car = m_unk0x18c->m_unk0x58;
+		cLegoCar* car = m_manager->m_car;
 		cLegoRacer* params = car->m_racer;
 		Vector base = *car->GetPos();
 		base += params->m_positionOffset;
 		Quaternion rot = *car->GetRot();
 		rot *= params->FUN_inline_GetTilt();
-		params = m_unk0x18c->m_unk0x58->m_racer;
-		if (m_unk0x1b0 & 1) {
+		params = m_manager->m_car->m_racer;
+		if (m_state & 1) {
 			if (params != 0) {
 				m_fadeValue = params->FUN_inline_GetFadeValue();
 				if (params->CanHaveShield() == 1) {
@@ -608,14 +587,14 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		if (m_initPosition->m_rot != 0) {
 			rot *= BrickRots.m_q[m_initPosition->m_rot];
 		}
-		if (m_unk0x1b0 & 1) {
+		if (m_state & 1) {
 			SetPos(pos);
 			SetRot(rot);
 			return 1;
 		}
 
 		// coming back: spiral in towards the place on the car
-		float t = m_unk0x1b8;
+		float t = m_returnTime;
 		Vector offset;
 		float rise = t * 1.5f;
 		offset.m_y = rise;
@@ -658,7 +637,7 @@ void cRenderObject::UpdateMaterialFlag()
 // FUNCTION: LEGORACERS2 0x43ffc0
 int cLegoCarBrick::PreparePhysics()
 {
-	if (m_unk0x1b0 & 4) {
+	if (m_state & 4) {
 		return cGeneralMobile::PreparePhysics();
 	}
 	return 0;
@@ -667,9 +646,9 @@ int cLegoCarBrick::PreparePhysics()
 // FUNCTION: LEGORACERS2 0x43ffe0
 void cLegoCarBrick::ClearOverrides()
 {
-	m_unk0x194 = Vector(0.0f, 0.0f, 0.0f);
-	m_unk0x1a0 = Vector(0.0f, 0.0f, 0.0f);
-	m_unk0x1ac = 0;
+	m_overrideForce = Vector(0.0f, 0.0f, 0.0f);
+	m_overrideVelocity = Vector(0.0f, 0.0f, 0.0f);
+	m_overrideFlags = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x440060
@@ -694,24 +673,24 @@ Quaternion* cLegoCarBrick::GetInitOrientation() const
 // FUNCTION: LEGORACERS2 0x4401e0
 int cLegoCarBrick::UpdatePhysics()
 {
-	if ((m_unk0x1b0 & 4) == 0) {
+	if ((m_state & 4) == 0) {
 		return 0;
 	}
-	if (m_unk0x1ac != 0) {
-		if (m_unk0x1ac & 1) {
+	if (m_overrideFlags != 0) {
+		if (m_overrideFlags & 1) {
 			Vector& dst = m_f; // UNSURE-REF: reference local reproduces original order; author intent unverified
-			Vector& src = m_unk0x194; // UNSURE-REF: reference local reproduces original order; author intent unverified
+			Vector& src = m_overrideForce; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			dst = src;
 		}
-		if (m_unk0x1ac & 2) {
-			Vector& src = m_unk0x1a0; // UNSURE-REF: reference local reproduces original order; author intent unverified
+		if (m_overrideFlags & 2) {
+			Vector& src = m_overrideVelocity; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			Vector& dst = m_vel; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			Vector v = src;
 			dst = v;
 			v *= m_mass;
 			m_p = v;
 		}
-		m_unk0x1ac = 0;
+		m_overrideFlags = 0;
 	}
 	return cGeneralMobile::UpdatePhysics();
 }

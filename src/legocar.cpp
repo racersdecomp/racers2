@@ -444,7 +444,7 @@ void cLegoCar::InitialiseObject()
 	m_maxHealth = 15.0f;
 	m_health = 15.0f;
 	m_camDistance = cLegoCar::m_CloseCamDist;
-	int count = m_brickManager->m_unk0x60;
+	int count = m_brickManager->m_numBricks;
 	if (count == 0) {
 		count = 1;
 	}
@@ -1294,7 +1294,7 @@ void cLegoCar::FixCar(float p_amount)
 			p_amount = cur - m_bareChassisHealth;
 			float delay = 3.0f;
 			float target = end - m_bareChassisHealth;
-			float limit = (float) m_brickManager->m_unk0x70 * m_healthPerBrick;
+			float limit = (float) m_brickManager->m_numBricksOnCar * m_healthPerBrick;
 			while (p_amount != target) {
 				float chunk = target - p_amount;
 				if (m_healthPerBrick < chunk) {
@@ -1337,7 +1337,7 @@ void cLegoCar::DamageCar(float p_amount)
 			}
 			p_amount = m_health - m_bareChassisHealth;
 			float target = end - m_bareChassisHealth;
-			float limit = (float) (m_brickManager->m_unk0x70 - 1) * m_healthPerBrick;
+			float limit = (float) (m_brickManager->m_numBricksOnCar - 1) * m_healthPerBrick;
 			while (p_amount != target) {
 				float chunk = p_amount - target;
 				if (m_healthPerBrick < chunk) {
@@ -1662,7 +1662,7 @@ void cCarShellManager::InitialiseObject(cLegoCar* p_car)
 	m_chassisCollObject = cCollisionSystem::Add(m_carShell, 0);
 	cCollisionSystem::DisableCollisions((cCollisionObject*) m_chassisCollObject);
 	cCarBrickManager* sub = p_car->m_brickManager;
-	SetBricks(sub->m_unk0x64, sub->m_unk0x60);
+	SetBricks(sub->m_bricks, sub->m_numBricks);
 	cCollisionSystem::GenerateBoundingBox(m_boundsShell, m_items, m_count, &m_minBounds, &m_maxBounds);
 	SetShellSize();
 	pCollisionSystem->ChangeShell(m_carCollObject, m_boundsShell);

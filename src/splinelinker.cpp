@@ -7,25 +7,25 @@
 // FUNCTION: LEGORACERS2 0x4d6b00
 cSplineLinker::cSplineLinker(sInitSplineLinker* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_spline(0), m_target(0), m_distOffsetReal(p_desc->m_distOffset), m_unk0xa0(p_desc->m_unk0x6c),
-	  m_unk0xa4(p_desc->m_unk0x70), m_unk0xa8(p_desc->m_unk0x74), m_unk0xac(p_desc->m_unk0x78),
-	  m_unk0xb0(p_desc->m_unk0x7c)
+	  m_unk0xa4(p_desc->m_unk0x70), m_offsetX(p_desc->m_offsetX), m_offsetY(p_desc->m_offsetY),
+	  m_startPercent(p_desc->m_startPercent)
 {
-	m_unk0x98 = 0;
-	m_unk0x9c = 0;
-	if (p_desc->m_unk0x68) {
-		m_unk0x9c = 4;
+	m_distance = 0;
+	m_flags = 0;
+	if (p_desc->m_orientToSpline) {
+		m_flags = 4;
 	}
 
 	if (m_unk0xa0 != 0.0f) {
-		m_unk0x9c |= 2;
+		m_flags |= 2;
 	}
 
 	if (m_unk0xa4 != 0.0f) {
-		m_unk0x9c |= 8;
+		m_flags |= 8;
 	}
 
-	if (p_desc->m_unk0x80) {
-		m_unk0x9c |= 0x10;
+	if (p_desc->m_keepOffset) {
+		m_flags |= 0x10;
 	}
 }
 
@@ -46,7 +46,7 @@ void cSplineLinker::InitialiseObject()
 		if (IsNameSet(&m_name)) {
 			m_spline = (cSplineObject*) cObject::GetcObject(m_name, 1, 0);
 		} else {
-			m_unk0x9c |= 0x80;
+			m_flags |= 0x80;
 		}
 	}
 
@@ -63,7 +63,7 @@ void cSplineLinker::InitialiseObject()
 				m_length = 0;
 			}
 
-			if (m_unk0x9c & 8) {
+			if (m_flags & 8) {
 				if (m_unk0xa4 > 0.0f) {
 					float halfLength = m_length * 0.5f;
 					if (halfLength < m_unk0xa4) {
@@ -77,8 +77,8 @@ void cSplineLinker::InitialiseObject()
 				}
 			}
 
-			m_unk0x98 = m_unk0xb0 * m_length * 0.01f;
-			if (!(m_unk0x9c & 0x10)) {
+			m_distance = m_startPercent * m_length * 0.01f;
+			if (!(m_flags & 0x10)) {
 				return;
 			}
 
@@ -95,27 +95,24 @@ void cSplineLinker::InitialiseObject()
 			spline->GetPoint(out, 0, 0);
 			Vector offset = pos;
 			offset -= out;
-			m_unk0xb4 = offset;
+			m_initialOffset = offset;
 			return;
 		}
 
-		m_unk0x9c |= 0x80;
+		m_flags |= 0x80;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4d6e30
 int cSplineLinker::UpdateObject(float p_time)
 {
-	if (m_unk0x9c & 0x80) {
+	if (m_flags & 0x80) {
 		return 0;
 	}
 
 	FollowSpline(m_spline, m_target, p_time);
 	return 1;
 }
-
-// A rotation from a vector part and w (inline constructor).
-
 
 // The velocity that takes the body to p_pos in p_time.
 inline void AimVelocity(cGeneralMobile* p_body, Vector& p_velocity, const Vector& p_pos, float p_time)
@@ -126,7 +123,7 @@ inline void AimVelocity(cGeneralMobile* p_body, Vector& p_velocity, const Vector
 	p_velocity = delta;
 }
 
-// SyncBody for a body reached through its owner: members through the derived pointer (no base conversion).
+// Sync a mobile's body through the derived pointer, without a base conversion.
 inline void FUN_inline_SyncBody(cGeneralMobile* p_body)
 {
 	p_body->FUN_inline_SyncMobile();
@@ -142,7 +139,7 @@ inline void SetMomenta(cGeneralMobile* p_target, const Vector& p_angular)
 // FUNCTION: LEGORACERS2 0x4d6e60
 void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_target, float p_time)
 {
-	float distance = p_time * m_distOffsetReal + m_unk0x98;
+	float distance = p_time * m_distOffsetReal + m_distance;
 	if (distance >= m_length) {
 		distance = distance - m_length;
 	}
@@ -153,14 +150,14 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_targ
 	Vector point;
 	int segment;
 	float fraction = p_spline->GetPointAtDistance(point, distance, segment);
-	m_unk0x98 = distance;
+	m_distance = distance;
 
 	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
-	if (m_unk0x9c & 4) {
+	if (m_flags & 4) {
 		Vector from;
 		Vector to;
 		Vector up;
-		if (m_unk0x9c & 8) {
+		if (m_flags & 8) {
 			// 'to' stays unset on this path, as in the original.
 			p_spline->GetPointAtDistance(from, distance, segment);
 		}
@@ -177,13 +174,13 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_targ
 		rot.CreateLineOfSightOri(from, to, up, 0);
 	}
 
-	Vector pos(m_unk0xa8, m_unk0xac, 0.0f);
+	Vector pos(m_offsetX, m_offsetY, 0.0f);
 	Matrix matrix;
 	matrix = rot;
 	pos *= matrix;
 	pos += point;
-	if (m_unk0x9c & 0x10) {
-		pos += m_unk0xb4;
+	if (m_flags & 0x10) {
+		pos += m_initialOffset;
 	}
 
 	if (p_target->IsMobile(0)) {
@@ -197,7 +194,7 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralMobile* p_targ
 	AimVelocity(p_target, p_target->GetVel(), pos, p_time);
 
 	p_target->SetPos(pos);
-	if (m_unk0x9c & 4) {
+	if (m_flags & 4) {
 		p_target->SetRot(rot);
 	}
 }
@@ -212,9 +209,9 @@ void cSplineLinker::SetDistOffsetReal(float p_speed)
 void cSplineLinker::StartMotion(cSplineObject* p_spline, cGeneralMobile* p_target, int p_flag, float p_speed)
 {
 	if (p_flag) {
-		m_unk0x9c = 4;
+		m_flags = 4;
 	} else {
-		m_unk0x9c = 0;
+		m_flags = 0;
 	}
 
 	m_distOffsetReal = p_speed;
@@ -223,7 +220,7 @@ void cSplineLinker::StartMotion(cSplineObject* p_spline, cGeneralMobile* p_targe
 	FUN_inline_SyncBody(p_target);
 	float len = m_spline->m_length;
 	m_length = len;
-	m_unk0x98 = 0;
+	m_distance = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4d7300
@@ -234,7 +231,7 @@ void cSplineLinker::StopMotion()
 		target->SetPathedMobile(0);
 	}
 
-	m_unk0x9c |= 0x80;
+	m_flags |= 0x80;
 }
 
 // GLOBAL: LEGORACERS2 0x67bb20
@@ -256,9 +253,9 @@ int cRegisterSplineLinker::ConvertInitDataToNewFormat(void* p_aV, unsigned int& 
 		}
 
 		p_bV = 0x84;
-		desc->m_unk0x74 = 0;
-		desc->m_unk0x78 = 0;
-		desc->m_unk0x7c = 0;
+		desc->m_offsetX = 0;
+		desc->m_offsetY = 0;
+		desc->m_startPercent = 0;
 		return 1;
 	}
 
