@@ -1520,8 +1520,8 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 	else if (scale < 0.2f) {
 		scale = 0.2f;
 	}
-	p_impact->m_unk0x14 *= scale;
-	p_impact->m_unk0x20 *= scale;
+	p_impact->m_linearImpulse *= scale;
+	p_impact->m_angularImpulse *= scale;
 	float ratio = 1.0f;
 	if (other->IsMobile(0) != 0) {
 		float mine = m_mass;

@@ -143,13 +143,13 @@ void cObjectList::FUN_004e6aa0()
 	}
 }
 
-inline void SetBodyRecord(cPhysicsCollInfo* p_r, Vector* p_lin, Vector* p_ang, float p_invMass, Matrix* p_inertia, float p_k)
+inline void SetBodyRecord(cPhysicsCollInfo* p_r, Vector* p_lin, Vector* p_ang, float p_invMass, Matrix* p_inertia, float p_coR)
 {
-	p_r->m_unk0x00 = (int) p_lin;
-	p_r->m_unk0x04 = (int) p_ang;
-	p_r->m_unk0x08 = p_invMass;
-	p_r->m_unk0x0c = p_inertia;
-	p_r->m_unk0x10 = p_k;
+	p_r->m_pLinearMomentum = p_lin;
+	p_r->m_pAngularMomentum = p_ang;
+	p_r->m_invMass = p_invMass;
+	p_r->m_pInvInertia = p_inertia;
+	p_r->m_coR = p_coR;
 }
 
 
@@ -245,10 +245,10 @@ int cObjectList::RespondToCollisions(cCollisionInfo*& p_out)
 							cCollisionPhysics::ObjectCollisionImpulse(bodyA, bodyB, *c);
 							a->CollisionCallBack(c, bodyA);
 							b->CollisionCallBack(c, bodyB);
-							b->m_p += bodyB.m_unk0x14;
-							b->m_l.m_x = bodyB.m_unk0x20.m_x + b->m_l.m_x;
-							b->m_l.m_y = bodyB.m_unk0x20.m_y + b->m_l.m_y;
-							b->m_l.m_z = bodyB.m_unk0x20.m_z + b->m_l.m_z;
+							b->m_p += bodyB.m_linearImpulse;
+							b->m_l.m_x = bodyB.m_angularImpulse.m_x + b->m_l.m_x;
+							b->m_l.m_y = bodyB.m_angularImpulse.m_y + b->m_l.m_y;
+							b->m_l.m_z = bodyB.m_angularImpulse.m_z + b->m_l.m_z;
 							b->UpdateVelAndw();
 						}
 						else {
@@ -262,17 +262,17 @@ int cObjectList::RespondToCollisions(cCollisionInfo*& p_out)
 					else {
 						cCollisionPhysics::MoveEmbeddedObject(a, *c);
 						float coR = b->m_coR;
-						bodyA.m_unk0x10 *= coR;
+						bodyA.m_coR *= coR;
 						cCollisionPhysics::TrackCollisionImpulse(bodyA, *c);
 						a->CollisionCallBack(c, bodyA);
 					}
 
-					a->m_p.m_x = bodyA.m_unk0x14.m_x + a->m_p.m_x;
-					a->m_p.m_y = bodyA.m_unk0x14.m_y + a->m_p.m_y;
-					a->m_p.m_z = bodyA.m_unk0x14.m_z + a->m_p.m_z;
-					a->m_l.m_x = bodyA.m_unk0x20.m_x + a->m_l.m_x;
-					a->m_l.m_y = bodyA.m_unk0x20.m_y + a->m_l.m_y;
-					a->m_l.m_z = bodyA.m_unk0x20.m_z + a->m_l.m_z;
+					a->m_p.m_x = bodyA.m_linearImpulse.m_x + a->m_p.m_x;
+					a->m_p.m_y = bodyA.m_linearImpulse.m_y + a->m_p.m_y;
+					a->m_p.m_z = bodyA.m_linearImpulse.m_z + a->m_p.m_z;
+					a->m_l.m_x = bodyA.m_angularImpulse.m_x + a->m_l.m_x;
+					a->m_l.m_y = bodyA.m_angularImpulse.m_y + a->m_l.m_y;
+					a->m_l.m_z = bodyA.m_angularImpulse.m_z + a->m_l.m_z;
 					a->UpdateVelAndw();
 
 					a->m_owner->GetControl().SetPhysicsSleep(0);
