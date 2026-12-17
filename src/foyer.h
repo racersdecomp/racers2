@@ -50,7 +50,7 @@ struct sFoyerVec3Zero : public Vector {
 // VTABLE: LEGORACERS2 0x530e00
 class cDirectionalObj : public cPositionalObj {
 public:
-	// UNSURE-SIG: PS2 inlines this ctor; head + the subclass description's position and rotation (op169).
+	// UNSURE-SIG: cDirectionalObj ctor absent from PS2 function list (inlined); head + the subclass description's position and rotation (op169).
 	cDirectionalObj(sInitCObject* p_desc, const Vector& p_pos, const Quaternion& p_rot) : cPositionalObj(p_desc, p_pos), m_rot(p_rot) {}
 
 	// FUNCTION: LEGORACERS2 0x40ed50 FOLDED
