@@ -4,6 +4,13 @@
   python tools/ps2/dwarf1.py --show cMenuManager sPoint   # print layouts to stdout
   python tools/ps2/dwarf1.py --diff [--build DIR] [--typeaudit-json F] [--out FILE (default: <build>/ps2_types_diff.md)]
   python tools/ps2/dwarf1.py --counts             # DIE / type counts and any unknown encodings
+  python tools/ps2/dwarf1.py --lines [--rows]     # per file: each function's source line span, in code order
+  python tools/ps2/dwarf1.py --selftest           # line-table parser on synthetic bytes (no disc needed)
+
+--lines reads `.line` (one table per function CU, AT_stmt_list): u32 length, u32 base address, then 10-byte rows
+(u32 line, u16 column, u32 address delta); a line-0 row ends the table. There is no file index. MW gives inlined
+code the call site's line. A non-leaf function's first row is its opening brace (the prologue) and its last row the
+closing brace; a leaf's first row is its first statement. `gap` = first line - previous function's last line.
 
 SLUS_200.42 carries a Metrowerks DWARF v1 `.debug` section for two game files (Overlay\\Font.cpp,
 Overlay\\Loading Screens.cpp) plus three gcc_wrapper.c stubs: every class / struct / enum those files could
@@ -741,6 +748,70 @@ def classmap_default():
     return None
 
 
+# ---------------------------------------------------------------- line tables
+
+def line_table(sec, off):
+    """[(address, line)] of the .line table at byte `off`; the terminating line-0 row is dropped."""
+    length, base = struct.unpack_from('<II', sec, off)
+    rows = []
+    for p in range(off + 8, off + length - 9, 10):
+        line, _col, delta = struct.unpack_from('<IHI', sec, p)
+        if line:
+            rows.append((base + delta, line))
+    return rows
+
+
+def line_functions(dw):
+    """{source file: [dict(name, lo, hi, first, last, rows)]} for every function CU with a line table, by address."""
+    sec = next(s for s in dw.elf.sections if s.name == '.line')
+    raw = dw.elf.data[sec.offset:sec.offset + sec.size]
+    out = collections.defaultdict(list)
+    for d in dw.order:
+        if d.tag not in (0x06, 0x14) or d.cu is None or AT_STMT not in d.cu.at:
+            continue
+        rows = line_table(raw, d.cu.at[AT_STMT])
+        if not rows:
+            continue
+        mg = d.at.get(MW_MANGLED, d.name)
+        m = re.search(r'__(\d+)', mg or '')
+        cls = mg[m.end():m.end() + int(m.group(1))] if m else ''
+        short = {'__ct': cls, '__dt': '~' + cls}.get(d.name, d.name)
+        out[d.cu.name].append(dict(name='%s::%s' % (cls, short) if cls else short,
+                                   lo=d.cu.at.get(AT_LOWPC), hi=d.cu.at.get(AT_HIGHPC),
+                                   first=min(l for _a, l in rows), last=max(l for _a, l in rows), rows=rows))
+    for v in out.values():
+        v.sort(key=lambda f: f['lo'])
+    return out
+
+
+def print_lines(dw, show_rows):
+    for path, funcs in sorted(line_functions(dw).items()):
+        if 'Lego Racers 2' not in path:
+            continue
+        print(path.split('\\')[-1])
+        print('  %-10s %5s %5s %5s %5s  %s' % ('address', 'first', 'last', 'span', 'gap', 'function'))
+        prev = 0
+        for f in funcs:
+            print('  %#-10x %5d %5d %5d %5d  %s' % (f['lo'], f['first'], f['last'], f['last'] - f['first'] + 1,
+                                                    f['first'] - prev, f['name']))
+            prev = f['last']
+            if show_rows:
+                seq = []
+                for _a, l in f['rows']:
+                    if not seq or seq[-1] != l:
+                        seq.append(l)
+                print('             ' + ' '.join(map(str, seq)))
+
+
+def selftest():
+    rows = [(10, 0), (12, 8), (0, 16)]
+    body = b''.join(struct.pack('<IHI', l, 0xffff, d) for l, d in rows)
+    sec = b'xx' + struct.pack('<II', 8 + len(body), 0x1000) + body
+    got = line_table(sec, 2)
+    assert got == [(0x1000, 10), (0x1008, 12)], got
+    print('dwarf1 selftest OK')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--elf', default=ELF)
@@ -752,8 +823,17 @@ def main():
     ap.add_argument('--typeaudit-json', help='typeaudit.py --json output for the same build (else it is run)')
     ap.add_argument('--no-typeaudit', action='store_true')
     ap.add_argument('--classmap', default=None, help='ps2_names_classes.tsv (default: build/ps1, then ps1\'s tree)')
+    ap.add_argument('--lines', action='store_true')
+    ap.add_argument('--rows', action='store_true', help='with --lines: each function\'s line sequence in code order')
+    ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args()
+    if a.selftest:
+        selftest()
+        return
     dw = Dwarf(a.elf)
+    if a.lines:
+        print_lines(dw, a.rows)
+        return
     if a.show:
         for n in a.show:
             if n in dw.classes:
