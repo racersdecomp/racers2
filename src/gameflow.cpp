@@ -1732,7 +1732,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	bricks.m_useCollision = 1;
 	bricks.m_progressStart = 0.34f;
 	bricks.m_progressEnd = 0.7f;
-	m_pUniqueBlocksManager = new cLegoUniqueBlocks(&bricks.m_head, (sUniqueBricksInit*) bricks.m_listName);
+	m_pUniqueBlocksManager = new cLegoUniqueBlocks(&bricks.m_head, &bricks);
 	m_pUniqueBlocksManager->InitialiseObject();
 
 	m_pCarBuilder->Initialise(gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle], p_world);
