@@ -9,7 +9,7 @@ class cSoundVoice;
 // Unit 0x486aa0 - 0x4888a0: the tornado weapon. Evidence: the textures
 // "game data\common\effects\common\textures\tornado\test01.tga" / "whisp01.tga" and the sounds
 // "ncharge.vag" (Grow), "cavewind.vag" (Loop), "ndissap.vag" (Fade), "ndrop.vag" (Drop). It derives
-// cWeapon (= cLegoWeapon, 0x4813c0) like the bloodhound. The name cWeaponNemesis is a guess. The pickup
+// cWeapon (= cLegoWeapon, 0x4813c0) like the bloodhound. cWeaponNemesis is the PS2 class name. The pickup
 // manager creates two of them (0x490290) from the description at 0x572fc0.
 
 // One vertex of a quad (0x18 bytes). The default constructor is the shared empty function 0x409190.
@@ -23,19 +23,18 @@ struct sTornadoVertex {
 	float m_v;          // 0x14
 };
 
-// Author form (A6, crk1 PLAUSIBLE): the first two fields sit in a base with its own constructor, so the type store and
-// the store at +0x08 belong to two constructors (the original orders the vector-constructor pushes among them;
-// vc6_scheduling.md 7.5). Which of the two fields was the sub-object in the original is a guess.
+// The first two fields of a quad, in a base with its own constructor (two constructors write the quad, which fixes the
+// order of the vector-constructor pushes). Which two fields formed the original sub-object is a guess.
 struct sTornadoQuadHead {
-	sTornadoQuadHead(int p_type) : m_unk0x00(p_type) {}
+	sTornadoQuadHead(int p_type) : m_type(p_type) {}
 
-	int m_unk0x00;           // 0x00
-	int m_unk0x04;           // 0x04 2
+	int m_type;           // 0x00 sPrimitive type (UNSURE-NAME)
+	int m_blend;          // 0x04 transparency mode, 2 (UNSURE-NAME)
 };
 // One quad of the funnel / the whisps (0x70 bytes), queued to the renderer as a primitive.
 // SIZE 0x70
 struct sTornadoQuad : public sTornadoQuadHead {
-	// Unit texture coordinates (op63: was tornado.cpp's file-local copy). UNSURE-NAME
+	// Unit texture coordinates. UNSURE-NAME
 	void SetUnitUVs()
 	{
 		m_v[0].m_u = 0.0f;
@@ -47,9 +46,9 @@ struct sTornadoQuad : public sTornadoQuadHead {
 		m_v[2].m_v = 1.0f;
 		m_v[3].m_v = 1.0f;
 	}
-	sTornadoQuad() : sTornadoQuadHead(2), m_unk0x08(0) {}
+	sTornadoQuad() : sTornadoQuadHead(2), m_flags(0) {}
 
-	short m_unk0x08;         // 0x08
+	short m_flags;        // 0x08 sPrimitive flags, 0 (UNSURE-NAME)
 	short m_unk0x0a;         // 0x0a
 	int m_texture;           // 0x0c
 	sTornadoVertex m_v[4];   // 0x10
@@ -59,7 +58,7 @@ struct sTornadoQuad : public sTornadoQuadHead {
 enum eTornadoPhase { tTornadoLaunch = 1, tTornadoGrow = 2, tTornadoLoop = 3, tTornadoDrop = 4, tTornadoFade = 5 };
 
 // The tornado weapon, 0x45a8 bytes. State (m_state) tWeaponStateInUse once fired; its
-// sub-state m_unk0x188: 1 = launch, 2 = grow, 3 = loop, 4 = drop?, 5 = fade.
+// sub-state m_unk0x188: 1 = launch, 2 = grow, 3 = loop (attached to the kart), 4 = dropped, 5 = fade.
 // SIZE 0x45a8
 // VTABLE: LEGORACERS2 0x533898 cObject
 // VTABLE: LEGORACERS2 0x533848 cMobilePhysics
@@ -98,25 +97,25 @@ public:
 	static const float m_ReleaseTime; // 0x533838
 	static const float m_FadeTime;    // 0x53383c
 
-	float m_unk0x194;                // 0x194 time in the sub-state
-	Vector m_unk0x198;                // 0x198 position
-	float m_unk0x1a4;                // 0x1a4 size
-	float m_unk0x1a8;                // 0x1a8 growth rate
-	float m_unk0x1ac;                // 0x1ac frame accumulator
-	int m_unk0x1b0;                  // 0x1b0 frame
-	float m_unk0x1b4;                // 0x1b4 angle
-	float m_unk0x1b8;                // 0x1b8 angle
-	float m_unk0x1bc;                // 0x1bc angle
-	float m_unk0x1c0[7];             // 0x1c0 whisp angles
-	sTornadoQuad m_unk0x1dc[112];    // 0x1dc funnel quads (7 rings of 16)
-	int m_unk0x32dc[16];             // 0x32dc funnel textures
-	sTornadoQuad m_unk0x331c[42];    // 0x331c whisp quads (7 of 6)
-	int m_unk0x457c[6];              // 0x457c whisp textures
-	unsigned int m_unk0x4594;        // 0x4594 flags (bit 0: attached to the kart)
-	cSoundVoice* m_unk0x4598;        // 0x4598 "Grow"
-	cSoundVoice* m_unk0x459c;        // 0x459c "Loop"
-	cSoundVoice* m_unk0x45a0;        // 0x45a0 "Fade"
-	cSoundVoice* m_unk0x45a4;        // 0x45a4 "Drop"
+	float m_phaseTime;               // 0x194 seconds in the sub-state (UNSURE-NAME)
+	Vector m_centre;                 // 0x198 foot of the funnel: pulls racers and objects (UNSURE-NAME)
+	float m_whorlSize;               // 0x1a4 funnel size (UNSURE-NAME)
+	float m_whorlSizeRate;           // 0x1a8 size change per second (UNSURE-NAME)
+	float m_frameTime;               // 0x1ac fraction of the next texture frame (UNSURE-NAME)
+	int m_frame;                     // 0x1b0 funnel texture frame, 0 - 15 (UNSURE-NAME)
+	float m_swayAngle;               // 0x1b4 sway of the ring centres (UNSURE-NAME)
+	float m_ringAngle;               // 0x1b8 spin of the funnel rings (UNSURE-NAME)
+	float m_bobAngle;                // 0x1bc vertical wobble of ring and whisp points (UNSURE-NAME)
+	float m_whispAngles[7];          // 0x1c0 start angle of each level's whisps (UNSURE-NAME)
+	sTornadoQuad m_whorlQuads[112];  // 0x1dc funnel: 7 rings of 16 (UNSURE-NAME)
+	int m_whorlTextures[16];         // 0x32dc (UNSURE-NAME)
+	sTornadoQuad m_whispQuads[42];   // 0x331c 7 levels of 6 (UNSURE-NAME)
+	int m_whispTextures[6];          // 0x457c (UNSURE-NAME)
+	unsigned int m_attachFlags;      // 0x4594 bit 0: the funnel follows the kart (UNSURE-NAME)
+	cSoundVoice* m_growSound;        // 0x4598 "Grow" (UNSURE-NAME)
+	cSoundVoice* m_loopSound;        // 0x459c "Loop" (UNSURE-NAME)
+	cSoundVoice* m_fadeSound;        // 0x45a0 "Fade" (UNSURE-NAME)
+	cSoundVoice* m_dropSound;        // 0x45a4 "Drop" (UNSURE-NAME)
 };
 
 #endif // TORNADO_H
