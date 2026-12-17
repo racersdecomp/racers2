@@ -97,7 +97,7 @@ class cWorldRainManager : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cWorldRainManager(sObjectDesc* p_desc); // absent from PS2 function list (expanded in cRegisterWorldRain::MakeGameObj, 476 B)
+	cWorldRainManager(sInitRain* p_desc); // absent from PS2 function list (expanded in cRegisterWorldRain::MakeGameObj, 476 B)
 
 	void InitialiseObject();             // slot 4 (0x46d5d0): create the cRains
 	int UpdateObject(float p_time);    // VTable0x18: slot 6 (0x46d6f0): update them
@@ -115,7 +115,7 @@ public:
 	cRegisterWorldRain(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x46d7a0
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWorldRainManager((sObjectDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWorldRainManager((sInitRain*) p_desc); }
 };
 
 extern cObjectFactory* g_unk0x546fc4;
