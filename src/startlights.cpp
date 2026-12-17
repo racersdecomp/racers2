@@ -710,12 +710,12 @@ int cStartOfRace::UpdateObject(float p_time)
 			cLegoRacer* player = (cLegoRacer*) gpRaceData->m_pRacer[i];
 			float* boostTime = &player->m_unk0x124;
 			if (*boostTime == 0.0f) {
-				if (player->GetControlData(0)->m_flags & 1) {
+				if (player->GetControlData(0)->m_buttons[1] & 1) {
 					*boostTime = m_lights->CalcCurrPossStartLinePower();
 				}
 			}
 			else {
-				if (!(player->GetControlData(0)->m_flags & 1)) {
+				if (!(player->GetControlData(0)->m_buttons[1] & 1)) {
 					*boostTime = 0.0f;
 				}
 			}

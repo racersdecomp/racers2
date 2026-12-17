@@ -23,26 +23,41 @@ inline void operator delete(void*, void*) {}
 #endif
 
 
-// Parameters of a cWheel description at 0xf0 (read as raw dwords by the constructor).
-struct sWheelParams {
-	float m_unk0xf0;           // 0xf0 -> 0x1f8
-	float m_unk0xf4;           // 0xf4 -> 0x1fc
-	float m_unk0xf8;           // 0xf8 -> 0x200
-	Vector m_unk0xfc;           // 0xfc -> 0x204 axis in the car's frame
-	Vector m_unk0x108;          // 0x108 -> 0x210
-	float m_unk0x114;          // 0x114 -> 0x21c
-	float m_unk0x118;          // 0x118 -> 0x220 (negated)
-	float m_unk0x11c;          // 0x11c -> 0x224 (negated)
-	float m_unk0x120;          // 0x120 -> 0x228
-	float m_unk0x124;          // 0x124 -> 0x234
-	float m_unk0x128;          // 0x128 -> 0x22c
-	float m_unk0x12c;          // 0x12c -> 0x230
-	unsigned int m_unk0x130;   // 0x130 -> 0x238 flags
-};
+// PS2 sInitWheel (cWheel::cWheel(sInitWheel*) [0x4cc820 HIGH], cLegoWheel::cLegoWheel(sInitWheel*) [0x44b2f0 HIGH]): the
+// mobile description plus the wheel's parameters from 0xf0. No PS2 DWARF layout; the head is the sInitGeneralMobile base
+// (sInitX pattern). op165: one type for wheel.h's sWheelDesc / sWheelParams and legocar.cpp's sInitWheel (head member).
+// The constructor / empty destructor are legocar.cpp's function-local static's (0x4409a0, atexit 0x442590).
+// SIZE 0x134
+struct sInitWheel : public sInitGeneralMobile {
+	sInitWheel(const sInitGeneralMobile& p_head, const Vector& p_unk0xfc, const Vector& p_unk0x108) : sInitGeneralMobile(p_head)
+	{
+		m_unk0xf0.m_x = 0.0f;
+		m_unk0xf0.m_y = 0.0f;
+		m_unk0xf0.m_z = 0.0f;
+		m_unk0x114 = 0.375f;
+		m_unk0x118 = 50000.0f;
+		m_unk0x11c = 7000.0f;
+		m_unk0x120 = 0.3f;
+		m_unk0x124 = 0.75f;
+		m_unk0x128 = 2.5f;
+		m_unk0x12c = 0.02f;
+		m_unk0x130 = 1;
+		m_unk0xfc = p_unk0xfc;
+		m_unk0x108 = p_unk0x108;
+	}
+	~sInitWheel() {}
 
-struct sWheelDesc : public sInitGeneralMobile {
-	sWheelParams m_unk0xf0; // 0xf0 (PS2 sInitWheel)
-	sWheelParams* FUN_inline_Params() { return &m_unk0xf0; }
+	Vector m_unk0xf0;         // 0xf0 -> cWheel 0x1f8 / 0x1fc / 0x200
+	Vector m_unk0xfc;         // 0xfc -> 0x204 axis in the car's frame
+	Vector m_unk0x108;        // 0x108 -> 0x210
+	float m_unk0x114;        // 0x114 -> 0x21c
+	float m_unk0x118;        // 0x118 -> 0x220 (negated)
+	float m_unk0x11c;        // 0x11c -> 0x224 (negated)
+	float m_unk0x120;        // 0x120 -> 0x228
+	float m_unk0x124;        // 0x124 -> 0x234
+	float m_unk0x128;        // 0x128 -> 0x22c
+	float m_unk0x12c;        // 0x12c -> 0x230
+	unsigned int m_unk0x130; // 0x130 -> 0x238 wheel bit (0x10, 0x20, 0x40, 0x80)
 };
 
 // cWheel::m_unk0x238 (sWheelParams::m_unk0x130): the bit a wheel sets in the car's m_unk0x1b4 while touching. UNSURE-NAME
@@ -59,7 +74,7 @@ enum eWheelBit {
 // VTABLE: LEGORACERS2 0x536810
 class cWheel : public cGeneralMobileFadable, public cPassiveForceObject {
 public:
-	cWheel(sWheelDesc* p_desc); // 0x4cc820, out of line
+	cWheel(sInitWheel* p_desc); // 0x4cc820, out of line
 
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int ReInitialisable() { return 1; } // VTable0x14: 0x403920
@@ -116,7 +131,7 @@ public:
 	cRegisterWheel(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4cd750
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWheel((sWheelDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWheel((sInitWheel*) p_desc); }
 };
 
 extern cObjectFactory* g_unk0x54aa94;

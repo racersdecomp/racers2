@@ -130,8 +130,8 @@ void cAIController::ResetObject()
 	m_input.SetBit0(0); // the orig keeps the byte in al across the three clears (no volatile reloads)
 	m_input.SetBit1(0);
 	m_input.SetBit2(0);
-	m_input.m_steer = 0;
-	m_input.m_unk0x03 = 0;
+	m_input.m_d[0] = 0;
+	m_input.m_d[1] = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x453620
@@ -250,7 +250,7 @@ int cAIController::UpdateObject(float p_time)
 		}
 	}
 	else if (m_unk0x2c0 > g_unk2p5) {
-		m_input.m_steer = 0x7f;
+		m_input.m_d[0] = 0x7f;
 		m_input.SetBit0(0);
 		m_input.SetBit2(1);
 		PinkMe();
@@ -426,7 +426,7 @@ void cAIController::DecideWhereToGo(float p_time)
 		out = 1.0f;
 	}
 
-	m_input.m_steer = (signed char) (out * 127.0f);
+	m_input.m_d[0] = (signed char) (out * 127.0f);
 }
 
 // Choose which nearby object to avoid: sort the list by m_dot, then look for an object of each

@@ -18,10 +18,21 @@ class cPhysicsCollInfo;
 
 // Description of a cLegoCar (PS2 sInitLegoCar, D5 of initdesc_hierarchy_1215): sInitCar plus the driver and an int.
 // PS2 cLegoCar(sInitLegoCar*) passes the pointer unchanged to cCar(sInitCar*) -> sInitLegoCar starts with sInitCar.
+// The constructor / empty destructor are CreateALegoCar's function-local static's (0x443360; op165: was legocar.cpp's
+// sLcFullDesc twin with an sInitCar-shaped member head). The factory size is 0x110.
 class cLegoRacer;
+struct scHandling; // legocar.cpp
+// SIZE 0x110
 struct sInitLegoCar : public sInitCar {
-	cLegoRacer* m_unk0x104; // 0x104
-	int m_unk0x108;   // 0x108
+	sInitLegoCar(const sInitCar& p_car, cLegoRacer* p_driver, int p_bricks, scHandling* p_handling)
+		: sInitCar(p_car), m_unk0x104(p_driver), m_unk0x108(p_bricks), m_unk0x10c(p_handling)
+	{
+	}
+	~sInitLegoCar() {}
+
+	cLegoRacer* m_unk0x104;  // 0x104 the driver
+	int m_unk0x108;          // 0x108 the car's brick set (gpRaceData racer entry m_bricks; cLegoCar::m_unk0x294)
+	scHandling* m_unk0x10c;  // 0x10c
 };
 
 // VTABLE: LEGORACERS2 0x5315a4
@@ -35,16 +46,6 @@ public:
 // The car's driver (description 0x104, cLegoCar::m_unk0x1bc) is aisupervisor.h cLegoRacer (PS2 CreateALegoCar(cLegoRacer*, ...)).
 
 // A wheel (cLegoWheel, legowheel.h): a cWheel of 0x2c8 bytes, constructor 0x44b2f0.
-
-// Contact record passed to the body's slot 13 (0x34): the two bodies involved.
-struct sLegoCarContact {
-	char m_unk0x00[0x0c];  // 0x00
-	Vector m_normal;        // 0x0c
-	char m_unk0x18[0x28 - 0x18]; // 0x18
-	cMobilePhysics* m_a;      // 0x28
-	cMobilePhysics* m_b;      // 0x2c
-	Vector m_unk0x30;       // 0x30 relative velocity
-};
 
 
 // A virtual object at 0x5544b4 (bonusgame.h cBonusGameManager; slot 0x74 returns a float), viewed here.

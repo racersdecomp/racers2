@@ -228,8 +228,8 @@ void cCarAIObject::ResetObject()
 	m_unk0x248 = AIParam(p, 2);
 	m_unk0x24c = AIParam(p, 3) * gpRaceData->m_currentDifficulty;
 	m_unk0x250 = AIParam(p, 4);
-	m_input.m_unk0x02 = 0;
-	m_input.m_unk0x03 = 0;
+	m_input.m_d[0] = 0;
+	m_input.m_d[1] = 0;
 	m_input.SetBit0(0);
 	m_input.SetBit1(0);
 	m_input.SetBit2(0);
@@ -281,10 +281,10 @@ static inline int NotDriven(cGeneralMobile* p_car)
 int cCarAIObject::UpdateObject(float p_time)
 {
 	cLegoCar* car = (cLegoCar*) m_car;
-	m_input.m_unk0x02 = 0;
-	m_input.m_unk0x03 = 0;
-	m_input.m_flags = 0;
-	m_input.m_unk0x00 = 0;
+	m_input.m_d[0] = 0;
+	m_input.m_d[1] = 0;
+	m_input.m_buttons[1] = 0;
+	m_input.m_buttons[0] = 0;
 	int other = NotDriven(car);
 	if (m_unk0x324 != 0) {
 		m_unk0x31c += p_time;
@@ -468,7 +468,7 @@ int cCarAIObject::UpdateObject(float p_time)
 			IAmStuckHelpMe();
 			break;
 		case tCarAIStateStopping:
-			m_input.m_unk0x02 = 0;
+			m_input.m_d[0] = 0;
 			m_input.SetBit0(0);
 			m_input.SetBit1(0);
 			m_input.SetBit2(1);
@@ -479,7 +479,7 @@ int cCarAIObject::UpdateObject(float p_time)
 			m_unk0x2d8 = 0.0f;
 			break;
 		default:
-			m_input.m_unk0x02 = 0;
+			m_input.m_d[0] = 0;
 			m_input.SetBit1(1);
 			m_input.SetBit0(0);
 			m_input.SetBit2(1);
@@ -531,10 +531,10 @@ int cCarAIObject::UpdateObject(float p_time)
 	}
 	cLegoRacer* owner = Driver(m_car);
 	if (((owner->m_unk0xd8 & 1) == 1 && m_unk0x2c8 != tCarAIStateWaiting) || cEventList::m_bAnyScriptActive != 0) {
-		m_input.m_unk0x02 = 0;
-		m_input.m_unk0x03 = 0;
-		m_input.m_unk0x00 = 0;
-		m_input.m_flags = 0;
+		m_input.m_d[0] = 0;
+		m_input.m_d[1] = 0;
+		m_input.m_buttons[0] = 0;
+		m_input.m_buttons[1] = 0;
 	}
 	return 1;
 }
@@ -665,7 +665,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 			lat = -lat;
 		}
 		if (absLat < 10.0f && lat > k_unk0x532068 && m_unk0x2cc > k_unk0x532090) {
-			m_input.m_flags = m_input.m_flags | 2;
+			m_input.m_buttons[1] = m_input.m_buttons[1] | 2;
 			steer = (m_unk0x244 + 1.0f) * steer;
 			m_unk0x2c0 += p_time;
 		}
@@ -716,7 +716,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		if (IsCar(m_car) && low < m_unk0x2cc && ((cLegoCar*) m_car)->m_unk0x260 > 4.0f) {
 			m_input.SetBit0(0);
 		}
-		if ((m_input.m_flags & 0x10) == 0 && m_unk0x2cc > m_unk0x254) {
+		if ((m_input.m_buttons[1] & 0x10) == 0 && m_unk0x2cc > m_unk0x254) {
 			m_input.SetBit0(0);
 		}
 		if (m_unk0x2c0 > k_unk0x532074) {
@@ -744,7 +744,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	else if (steer > 1.0f) {
 		out = 1.0f;
 	}
-	m_input.m_unk0x02 = (char) (int) (out * 127.0f);
+	m_input.m_d[0] = (char) (int) (out * 127.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x457260
@@ -1387,7 +1387,7 @@ void cCarAIObject::DoRageUsage()
 	cLegoRacer* racer = car->m_unk0x1bc;
 	cWeaponsManager* weapons = FUN_inline_AIEvents();
 	cLegoWeapon* aux = weapons->DoesRacerHaveAWeapon(racer);
-	if (aux && aux->m_unk0x180 == tWeaponCorkscrew && (m_input.m_flags & 8)) {
+	if (aux && aux->m_unk0x180 == tWeaponCorkscrew && (m_input.m_buttons[1] & 8)) {
 		// The count of named locals sets the RNG imul operand tie (matching_rules X15).
 		float roll = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();
 		if (roll < 0.2f) {
@@ -1462,7 +1462,7 @@ void cCarAIObject::UpdateLockedState()
 // FUNCTION: LEGORACERS2 0x458dc0
 void cCarAIObject::DoWeaponUsage(cLegoWeapon* p_aux)
 {
-	if (!(m_input.m_flags & 8)) {
+	if (!(m_input.m_buttons[1] & 8)) {
 		int big = m_unk0x24c > 0.6f;
 		switch (p_aux->m_unk0x180) {
 		case tWeaponTornado:
@@ -1544,7 +1544,7 @@ void cCarAIObject::UseCorkscrew(int p_flag)
 {
 	StandardProjectileUsage();
 	float scaled = k_unk0x532084 * m_unk0x244;
-	if (p_flag && !(m_input.m_flags & 8) && scaled + k_unk0x532084 * 0.75f < m_unk0x2e0) {
+	if (p_flag && !(m_input.m_buttons[1] & 8) && scaled + k_unk0x532084 * 0.75f < m_unk0x2e0) {
 		m_input.SetBit3(1);
 		m_unk0x2e4 = 1.0f;
 	}
@@ -1670,7 +1670,7 @@ void cCarAIObject::StandardProjectileUsage()
 				dot = -1.0f;
 			}
 			if (dot > PickupMaxDotP) {
-				m_input.m_flags = m_input.m_flags | 8;
+				m_input.m_buttons[1] = m_input.m_buttons[1] | 8;
 				m_unk0x2e4 = k_unk0x5320b4;
 				return;
 			}
@@ -1753,10 +1753,10 @@ void cCarAIObject::DoMoveToPoint(float p_time)
 		} while (i < m_nearCount);
 	}
 	if (m_unk0x2cc > high) {
-		m_input.m_flags = m_input.m_flags | 2;
+		m_input.m_buttons[1] = m_input.m_buttons[1] | 2;
 	}
 	else if (m_unk0x2cc > low) {
-		m_input.m_flags = m_input.m_flags & 0xfe;
+		m_input.m_buttons[1] = m_input.m_buttons[1] & 0xfe;
 	}
 	if (m_unk0x2a0 != 0) {
 		if (dist < 8.0f) {

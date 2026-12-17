@@ -79,7 +79,7 @@ int cPauseDetector::UpdateObject(float p_dt)
 		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			cLegoRacer* candidate = gpRaceData->m_pRacer[i];
 			if (candidate != 0 && candidate->m_unk0x6c == 1) {
-				if ((candidate->GetEdgeControlData(0)->m_unk0x04 & 0x200) != 0) {
+				if ((candidate->GetEdgeControlData(0)->m_pressed & 0x200) != 0) {
 					found = 1;
 					player = candidate;
 					break;

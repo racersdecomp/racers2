@@ -416,8 +416,8 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 	}
 		// fall through
 	case tCorkScrewStateFly: {
-		sAIInput* input = m_unk0x190->GetControlData(0);
-		unsigned int keys = input->m_flags | (input->m_unk0x00 << 8);
+		sRawInput* input = m_unk0x190->GetControlData(0);
+		unsigned int keys = input->m_buttons[1] | (input->m_buttons[0] << 8);
 
 		m_heading.m_x = (m_wantedHeading.m_x - m_heading.m_x) * p_time * 10.0f + m_heading.m_x;
 		m_heading.m_y = (m_wantedHeading.m_y - m_heading.m_y) * p_time * 10.0f + m_heading.m_y;
