@@ -58,7 +58,7 @@ void cCollisionPhysics::TrackCollisionImpulse(cPhysicsCollInfo& p_body, cCollisi
 	*ang = zero;
 	cCollisionInfo* c = &p_contact;
 
-	float dot = ImpulseDot(c->m_relVel, c->m_normal);
+	float dot = ImpulseDot(c->m_normal, c->m_relVel);
 	if (dot < 0.0f) {
 		float t = -((p_body.m_coR + 1.0f) * dot);
 		Vector u = CrossZxy(c->m_pointA, c->m_normal);
@@ -87,7 +87,7 @@ void cCollisionPhysics::ObjectCollisionImpulse(cPhysicsCollInfo& p_a, cPhysicsCo
 	Vector* angB = &p_b.m_angularImpulse;
 	*angB = zero;
 	cCollisionInfo* c = &p_contact;
-	float dot = ImpulseDot(c->m_relVel, c->m_normal);
+	float dot = ImpulseDot(c->m_normal, c->m_relVel);
 	if (dot < 0.0f) {
 		float t = -((p_a.m_coR * p_b.m_coR + 1.0f) * dot);
 		Vector r;
