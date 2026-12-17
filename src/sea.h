@@ -23,8 +23,9 @@ class cPrimitiveBuffer;
 // Object description, 0x15c bytes. The default constructor builds the default one ("NoName", no
 // parent) the way the original does before the real description is copied over it.
 // SIZE 0x15c
-struct sSeaDesc : public sInitCObject { // PS2 sInitSea (no PS2 cSea)
-	sSeaDesc()
+// UNSURE-NAME: no PS2 cSea ctor or sInitSea symbol; sInit<Class> is the PS2 pattern (was sSeaDesc, op168).
+struct sInitSea : public sInitCObject {
+	sInitSea()
 		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName))
 	{
 	}
@@ -101,7 +102,7 @@ struct sSeaCorners {
 // VTABLE: LEGORACERS2 0x5372b0
 class cSea : public cObject {
 public:
-	cSea(sObjectDesc* p_desc); // 0x4fdd30, out of line
+	cSea(sInitSea* p_desc); // 0x4fdd30, out of line
 
 	virtual void InitialiseObject();           // 0x4fde10 initialise
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -115,7 +116,7 @@ public:
 	void RenderGrid(sSeaCell* p_cell);   // add a cell to the batch
 	void CreateRequiredGrids();                   // find the cells
 
-	sSeaDesc m_desc;               // 0x58
+	sInitSea m_desc;               // 0x58
 	sSeaCell* m_unk0x1b4;          // 0x1b4 cells
 	int m_unk0x1b8;                // 0x1b8
 	cRenderGroup* m_unk0x1bc;        // 0x1bc
@@ -158,15 +159,15 @@ public:
 	cRegisterSea(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4ff880
-	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSea((sObjectDesc*) p_desc); }
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSea((sInitSea*) p_desc); }
 	// FUNCTION: LEGORACERS2 0x49a730 FOLDED
 	virtual int GetVersionNum() { return 2; }                                                              // 0x49a730
 	// FUNCTION: LEGORACERS2 0x4ff8b0
 	virtual int ConvertInitDataToNewFormat(void* p_buffer, unsigned int& p_size, int p_c, unsigned int p_bufferSize)
 	{
 		if (p_c < 2) {
-			sObjectDesc* desc = (sObjectDesc*) p_buffer;
-			desc->m_parentName = ((sSeaDesc*) desc)->m_terrainName;
+			sInitSea* desc = (sInitSea*) p_buffer;
+			desc->m_parentName = desc->m_terrainName;
 			return 1;
 		}
 
