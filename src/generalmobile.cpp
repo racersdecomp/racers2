@@ -70,7 +70,7 @@ int cGeneralMobile::PreparePhysics()
 // FUNCTION: LEGORACERS2 0x4bcf30
 void cGeneralMobile::RelinkToOcclusion(cOcclusionDeterminer* p_a)
 {
-	((cUnk0x4d40a0*) p_a)->GetOcclusionLink(m_pRenderObject->m_pos, FUN_inline_Unk0x50(), m_occlusion);
+	p_a->GetOcclusionLink(m_pRenderObject->m_pos, FUN_inline_Unk0x50(), m_occlusion);
 }
 
 // FUNCTION: LEGORACERS2 0x4bcf60

@@ -10,26 +10,13 @@ class cAnimMaster;
 // Unit 0x4c1d80 - 0x4c2e00: cSkeleton ("skeleton buffer space"), its factory and the static factory
 // object g_skeletonFactory (0x67a3f8).
 
-// The object at cSkeleton+0x284 (provisional; 0x4e8090 and 0x4e82b0 are in the engine).
-class cUnk0x284 {
-public:
-	// = cRenderSkin (model.h, engine)
-	void ProcessBlendVertices() { ((cRenderSkin*) this)->ProcessBlendVertices(); }
-	void UpdateModel() { ((cRenderSkin*) this)->UpdateModel(); }
+class cRenderSkin; // model.h
 
-	int m_unk0x00;
-	int m_unk0x04;
-	int m_unk0x08;
-	int m_unk0x0c;
-	int m_unk0x10;
-	int m_unk0x14; // 0x14
-};
-
-// Singleton at 0x4f5d60: slot 1 takes a cUnk0x284.
+// Singleton at 0x4f5d60: slot 1 takes a cRenderSkin.
 class cUnk0x4f5d60 {
 public:
 	virtual void VTable0x00();
-	virtual int SkeletalPreRender(cUnk0x284* p_object);
+	virtual int SkeletalPreRender(cRenderSkin* p_object);
 
 	static cUnk0x4f5d60* GetPlatformSpecificAccelerator();
 };
@@ -131,7 +118,7 @@ public:
 	Vector m_unk0x1ec;            // 0x1ec position offset of the root bone
 	Vector m_unk0x1f8;            // 0x1f8 velocity (in the body frame)
 	sFileName m_bsb;             // 0x204 skeleton file (from the description)
-	cUnk0x284* m_unk0x284;       // 0x284
+	cRenderSkin* m_unk0x284;     // 0x284 the model's skin
 	Vector m_externalForce;            // 0x288
 	int m_unk0x294;              // 0x294
 	Vector m_unk0x298;            // 0x298

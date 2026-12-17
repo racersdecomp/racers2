@@ -390,7 +390,7 @@ void cWaterCourse::RenderDirectly(void* p_unused)
 	cWaterCourseGrid* seg;
 	if (map && m_segments[0].m_link.m_layer == -1) {
 		for (i = 0, seg = m_segments; i < m_desc.m_numPoints; i++, seg++) {
-			((cUnk0x4d40a0*) map)->GetOcclusionLink(seg->m_centre, seg->m_radius, seg->m_link);
+			map->GetOcclusionLink(seg->m_centre, seg->m_radius, seg->m_link);
 		}
 	}
 

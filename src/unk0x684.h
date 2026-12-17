@@ -30,37 +30,6 @@ struct sUnk0x684Item {
 	cLegoRacer* m_unk0x30; // 0x30
 };
 
-// The car object at cLegoRacer::m_unk0xa8 as this unit uses it: the object at +0x58 gives the position
-// (virtual 0x14), +0x330 receives the summed push.
-class cUnk0x684PosSource {
-public:
-	virtual void IsMobile();
-	virtual void GetPhysicsGroup();
-	virtual void CanBePutToSleep();
-	virtual void GetSurfacePropsAtPos();
-	virtual void CollisionEffectCallBack();
-	virtual Vector* GetPos(); // position
-};
-
-struct sUnk0x684Car {
-	char m_unk0x00[0x58];
-	cUnk0x684PosSource m_unk0x58; // 0x58
-	char m_unk0x5c[0x330 - 0x5c];
-	Vector m_unk0x330;             // 0x330 push from the entries
-};
-
-class cInputDevice; // inputdevice.h
-
-// The racer objects in sRaceData::m_pRacer (cLegoRacer) as this unit uses them.
-struct sUnk0x684Kart {
-	char m_unk0x00[0x68];
-	int m_unk0x68;                 // 0x68 1: human player
-	char m_unk0x6c[0xa8 - 0x6c];
-	sUnk0x684Car* m_unk0xa8;       // 0xa8
-	char m_unk0xac[0x1f0 - 0xac];
-	cInputDevice* m_unk0x1f0;      // 0x1f0 force-feedback device
-};
-
 // Unit 0x46fab0 - 0x4700f0: a pool of up to 32 short-lived entries (no vtable). Its init and shut
 // down are the folded empty function 0x479030. The class name is neutral on purpose.
 // SIZE 0x684

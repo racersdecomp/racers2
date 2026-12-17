@@ -31,14 +31,14 @@ void cAwardDisplay::InitialiseObject()
 
 	if (IsAwardOn()) {
 		m_unk0x1c0 = 1;
-		m_pRenderObject->m_pModel = (sUnk0x48Inner*) m_model2;
+		m_pRenderObject->m_pModel = m_model2;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x439250
 void cAwardDisplay::ShutDownObject()
 {
-	m_pRenderObject->m_pModel = (sUnk0x48Inner*) m_model1;
+	m_pRenderObject->m_pModel = m_model1;
 	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
 	ModelTracker.DeleteModel(m_model2);
 	ModelTracker.DeleteModel(m_model1);
@@ -52,7 +52,7 @@ int cAwardDisplay::UpdateObject(float p_time)
 	if (m_unk0x1c0 == 0 && IsAwardOn()) {
 		result = 1;
 		m_unk0x1c0 = result;
-		m_pRenderObject->m_pModel = (sUnk0x48Inner*) m_model2;
+		m_pRenderObject->m_pModel = m_model2;
 	}
 
 	return result;

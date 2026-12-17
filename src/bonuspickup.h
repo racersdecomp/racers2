@@ -8,18 +8,6 @@
 
 // The explosion colour is a cBGRA passed by value (bgra.h; 0xffff00 converts through cBGRA(int), 0x474280).
 
-// Draws something at a position (0x473fb0). The chain gTheGameManager -> 0xa4 -> 0x64 reaches it:
-// the effects manager's cExplosionManager (effectsmanager.h).
-typedef cExplosionManager cUnk0x496130;
-
-class cUnk0x496120 {
-public:
-	cUnk0x496130* FUN_00496130(); // 0x496130: returns m_unk0x64
-
-	char m_unk0x00[0x64];         // 0x00
-	cUnk0x496130* m_unk0x64;      // 0x64
-};
-
 // gTheGameManager is the Game Manager (cGameManager): gamemanager.h / factoryrefs.h.
 
 // The object behind 0x5544a4 is cWeaponsManager (pickupmanager.h).

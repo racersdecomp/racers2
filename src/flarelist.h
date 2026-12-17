@@ -32,13 +32,6 @@ struct sFlareEntry {
 	cBGRA m_color;     // 0x14
 };
 
-// Placement of a model instance (cObject::m_unk0x48) as the flares read it.
-struct sUnk0x48Placement {
-	char m_unk0x00[0x8c]; // 0x00
-	Quaternion m_rot;          // 0x8c
-	Vector m_pos;          // 0x9c
-};
-
 // PS2 names the type; the enumerators are ours.
 enum FlareEnum { tFlareBH = 0, tFlareLight = 1, tFlareFloaty = 2 }; // count: PS2 LoadFlareTexture cases 0..2, Initialise loops < 3, m_textures[3]
 

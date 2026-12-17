@@ -365,3 +365,4 @@ surfacemanager.cpp	desc	done	sSurfaceManagerDesc : sInitCObject passed typed to 
 texture.cpp	desc	n/a	sMaterialInfo is the LoadMaterial argument record, not an object init desc; no desc ctor or factory	son219
 thepits.cpp	desc	done	cThePits(sInitGeneralStatic*) : cGeneralStatic; factory void* casts only	son219
 unk4654c0.cpp	desc	open	static sRowDesc / sItemDesc menu tables; PS2 sInitScrollingMenuTier / cScrollingMenu::sInitScrollingMenuItem (twin collapse, plan D8)	son219
+skeleton.cpp	debt	\(sSkinOwner\*\) this	cRenderSkin::m_unk0x00 is typed sSkinOwner*, a twin of cSkeleton (m_numBones 0x190 / m_bones 0x194; sSkinBone = cBone); blendvertices.cpp and unk5370a4.cpp read through it; collapsing needs skeleton.h in those engine units, not tried	son224

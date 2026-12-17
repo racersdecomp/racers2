@@ -4,6 +4,7 @@
 #include "maths.h"
 #include "mathmacros.h"
 #include "random.h"
+#include "modelinstance.h"
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x476f10/0x476f20).
 
@@ -180,11 +181,11 @@ void cEffectFlares::PositionFlareAtParent(sFlareEntry* p_entry)
 {
 	Vector pos = p_entry->m_offset;
 	Matrix matrix;
-	matrix = *(&((sUnk0x48Placement*) p_entry->m_attach->m_pRenderObject)->m_rot);
+	matrix = *(&p_entry->m_attach->m_pRenderObject->m_rot);
 	pos *= matrix;
 
 	cParticle* node = p_entry->m_node;
-	sUnk0x48Placement* placement = (sUnk0x48Placement*) p_entry->m_attach->m_pRenderObject;
+	cRenderObject* placement = p_entry->m_attach->m_pRenderObject;
 	pos += placement->m_pos;
 	node->GetPosition() = pos;
 }

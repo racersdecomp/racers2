@@ -11,6 +11,7 @@
 #include "gameflow.h"
 #include "terrain.h"
 #include "window.h"
+#include "soundmanager.h"
 
 // 0x417550 (jmp thunk) / 0x417560: dynamic initialiser of this unit's DOUBLE_PI (0x56115c), from
 // maths.h. Not annotated. 0x417570 / 0x4175a0 are the thunks of the initialisers 0x417580 and
@@ -295,7 +296,7 @@ void cLegoCheatDetector::ActivateCheat(eLegoCheats p_cheat)
 		return;
 	}
 notify:
-	cUnk0x554470Vtbl* ui = (cUnk0x554470Vtbl*) gTheGameManager.m_pSecondaryManager->m_pSounds[4]; // 0x164: a sound voice of the game flow
+	cSoundVoice* ui = gTheGameManager.m_pSecondaryManager->m_pSounds[4]; // 0x164: a sound voice of the game flow
 	ui->StopSound();
 	ui->StartSound();
 }

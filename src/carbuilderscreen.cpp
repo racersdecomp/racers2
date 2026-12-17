@@ -20,6 +20,7 @@
 #include "carbuilder.h"
 #include "uniquebricks.h"
 #include "carbrickdisplay.h"
+#include "soundmanager.h"
 
 #include "minifig.h"
 #include "carbuilderentry.h"
@@ -891,7 +892,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		break;
 	}
 	if (sound != -1) {
-		cUnk0x554470Vtbl* ui = (cUnk0x554470Vtbl*) gTheGameManager.m_pSecondaryManager->m_pSounds[sound];
+		cSoundVoice* ui = gTheGameManager.m_pSecondaryManager->m_pSounds[sound];
 		if (ui) {
 			ui->StartSound();
 		}
