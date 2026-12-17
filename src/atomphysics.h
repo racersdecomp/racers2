@@ -52,7 +52,7 @@ public:
 	// The placement is copied in the init list (before the vtable pointer store, which the
 	// original makes after these members: 0x4a3cd0, 0x4a6070); members of one class so that
 	// &m_rot is one value for the copy and both calls.
-	cAtomPhysics(cObject* p_owner, sPlacementDesc* p_desc)
+	cAtomPhysics(cObject* p_owner, const sPlacementDesc* p_desc)
 		: m_owner(p_owner), m_pCollObject(0),
 		  m_flagWord(m_flagWord & ~1), // match-only: bit 0 cleared before the vtable pointer store, bit 1 after
 		  m_rot(p_desc->m_rot), m_pos(p_desc->m_pos), m_coF(p_desc->m_coF),
