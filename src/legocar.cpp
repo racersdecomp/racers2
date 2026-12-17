@@ -28,8 +28,8 @@
 #include "debug.h"
 
 
-// Static initialisers: 0x440610/0x440620 (2 pi, from maths.h), 0x440630 (NoName), 0x440650,
-// 0x440680, 0x4406b0, 0x4406e0 (float constants), 0x440710 (wheel model names), 0x440800 (factory).
+// The unit starts with its static initialisers: 2 pi (maths.h), NoName, float constants, wheel model names and
+// the factory.
 
 // UNSURE-NAME: state read as an inline accessor (PS2 reads the member directly; its name is not in LR2.MAP).
 static inline eGameStateType GetGameState() { return gTheGameManager.m_gameState; }
@@ -88,9 +88,7 @@ int cLegoCar::GetObjectSize()
 // SYNTHETIC: LEGORACERS2 0x440960
 // cLegoCar::`scalar deleting destructor'
 
-// Out of line in the original (PS2: cLegoCar::~cLegoCar is a global function of Lego Car.cpp; the other
-// cGeneralMobileFadable classes have only inline destructors). Its own and cCar's vptr stores are dead and dropped, so the
-// body is the inlined ~cGeneralMobileFadable: two vptr stores and a jump to ~cGeneralMobile.
+// Out of line; the body is the inlined ~cGeneralMobileFadable.
 // FUNCTION: LEGORACERS2 0x440980
 cLegoCar::~cLegoCar()
 {
@@ -101,21 +99,13 @@ cLegoCar::~cLegoCar()
 
 
 
-// The cMobilePhysics at +0x58 of an object, without the null check of a pointer conversion.
-// Pieces of the wheel description of 0x4409a0 (a function-local static, 0x56e098, 0x134 bytes). The original
-// builds it from temporaries like legobrick.cpp's sBrickDesc (0x43eb90): placement + mass + scale, then the two
-// names and the head, copied into one 0xf0-byte head with the model; the rest is the constructor body. Its
-// (empty) destructor is registered with atexit (0x442590).
-
-
-// SIZE 0x38
 
 
 
-// The sound file names of 0x4409a0 are function-local statics whose type has an (empty) destructor: each one
-// registers an atexit thunk that is a plain `ret` (0x442500 - 0x442580). sFileName itself has none (the
-// gLegoWheelModelFileNames array registers nothing), so this is a separate type in the original.
-// match-only: the original's type is unknown; a derived type with an empty destructor gives the atexit registrations.
+
+
+// The sound file names are function-local statics of a type with an (empty) destructor (sFileName has none).
+// match-only: the type is unknown; a derived type with an empty destructor gives the atexit registrations.
 // SIZE 0x80
 struct sLcFileName : public sFileName {
 	sLcFileName() {}
@@ -333,13 +323,12 @@ void cLegoCar::InitialiseObject()
 		gTheGameManager.AddToShieldAnimator(m_pRenderObject, 0);
 	}
 	m_brickManager->InitialiseObject();
-	// A NAMED local, not an argument temporary: an address-taken named aggregate interferes with every other
-	// stack object, so c2 gives it its own 12-byte slot group = the original's 0x1300 frame (temporary: 0x12f4).
+	// Named locals, not argument temporaries: that sets the frame size.
 	Vector origin(0.0f, 0.0f, 0.0f);
 	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	SetPos(origin);
 	SetRot(rot);
-	FUN_inline_MobileBody()->m_physicsGroup = m_racer->m_unk0x60; // body accessor: the store through the adjusted this makes c2 reload m_racer (direct store 97.03; op109)
+	FUN_inline_MobileBody()->m_physicsGroup = m_racer->m_unk0x60; // through the body accessor, so that m_racer is reloaded
 	m_wheelData = gpRaceData->m_racerData[m_racer->m_unk0x58].m_pWheelData;
 	m_engineTime = 0.3f;
 	m_renderOffset = m_wheelData->m_c;
@@ -524,8 +513,6 @@ void cLegoCar::ShutDownObject()
 // GLOBAL: LEGORACERS2 0x53159c
 const float cLegoCar::m_cMaxPitHumVol = 0.7f;
 
-// Float copies of two car-parameter fields (see legobrick.cpp): a by-value inline getter makes the
-// original's FPU copy.
 
 // FUNCTION: LEGORACERS2 0x442730
 int cLegoCar::UpdateObject(float p_time)
@@ -539,8 +526,7 @@ int cLegoCar::UpdateObject(float p_time)
 	}
 	m_carFlags &= 0xfffffffc;
 	int changed = 0;
-	// The timer at +0x224 spelled at each use (no `float&` local): through a reference c2 kept the
-	// compare after the +0x214 stores; the original hoists it above them (b349, 95.27 -> 95.66).
+	// The engine timer is spelled at each use: a `float&` local would change the order of the compare and stores.
 	if (m_engineTime >= 4.0f || m_racer->m_unk0x68 != tRacerControlComputer
 		|| gTheGameManager.m_pRaceManager == 0) {
 		m_engineTime = 5.0f;
@@ -561,8 +547,7 @@ int cLegoCar::UpdateObject(float p_time)
 			m_renderInAllCameras = 0;
 		}
 		if (params->CanHaveShield() == 1) {
-			// The model named once for the store and the call (the original keeps it in ecx for the call;
-			// b349 95.66 -> 96.74, lever b330).
+			// The model is named once, for the store and the call.
 			cRenderObject* model = m_pRenderObject;
 			model->m_materialIndex = (short) m_racer->m_forcedMaterial;
 			model->FUN_0043ff70();
@@ -655,10 +640,9 @@ int cLegoCar::UpdateObject(float p_time)
 	else {
 		float limit = (s * 10000.0f) + 10000.0f;
 		m_unk0x1a0 = limit;
-		// The original rounds (forward + 1) * limit into f13 (same slot) before the product with f12.
+		// (forward + 1) * limit is rounded into f13 before the product with f12.
 		f13 = (m_turboBoost + 1.0f) * limit;
-		// match-only: FLOAT-PAREN-BARRIER grouping (likely a macro in the original; c2 does not fold float consts across a
-		// paren layer)
+		// match-only: FLOAT-PAREN-BARRIER grouping (likely a macro in the original).
 		float f3 = (float) ((input.m_buttons[1] >> 2) & 1) * 0.1f + ((float) (input.m_buttons[1] & 1) * -0.1f);
 		float w = m_unk0x1a4;
 		float f1 = m_racer->m_unk0x194;
@@ -842,12 +826,9 @@ int cLegoCar::UpdatePhysics()
 	return cGeneralMobile::UpdatePhysics();
 }
 
-// The description of a "cLegoCar" is built by 0x443360 in five function-local statics, each with an (empty)
-// destructor registered through atexit (plain `ret` thunks 0x443690 - 0x4436d0).
+// The description of a "cLegoCar" is built in five function-local statics, each with an (empty) destructor
+// registered through atexit.
 // match-only: the original's types are unknown; derived types with empty destructors give the registrations.
-// The placement static is a PS2 sInitAtomPhysics (sPlacementDesc, stubs.h) built by its own constructor.
-// original: PC atexit stubs in 0x443690 - 0x4436d0 for it and DefaultLegoCarPhysics (an sInitMobilePhysics); PS2 types have no
-// dtor (the derived types only add one).
 // SIZE 0x28
 struct sLcPlacementDesc : public sPlacementDesc {
 	sLcPlacementDesc(const Vector& p_pos, const Quaternion& p_rot, float p_coF, float p_coR, int p_surfaceIndex)
@@ -867,10 +848,7 @@ struct scChassisPhysics : public sInitMobilePhysics {
 };
 
 // The default header of a description: the given flags, "NoName", the default parent name (UNSURE-NAME).
-// The flags come in as an argument: cObjectControl's ten-argument ctor (~204 IL) is then a top-level site of
-// 0x443360 with its whole remaining budget (expanded, as in the original); built inside this ctor it was a depth-2
-// site with a ~97 IL share (refused). The names stay in this init list: a direct base init evaluates them right to
-// left (parent first, as the original), a temporary passed as one of several arguments left to right (op68).
+// The flags are an argument and the names are in the init list: both affect inlining and evaluation order.
 struct sLcDefaultHeader : public sInitCObject {
 	sLcDefaultHeader(const cObjectControl& p_state) : sInitCObject(p_state, &String24("NoName"), &String24(g_emptyName)) {}
 };
@@ -886,9 +864,8 @@ struct scHandling : public Vector {
 	~scHandling() {}
 };
 
-// Creates a "cLegoCar" object from the parameter block p_params at the position *p_pos, named
-// p_name. The description lives in function-local statics (initialised once, guard bits at
-// 0x56e290): the position of the FIRST call stays in them.
+// Creates a "cLegoCar" from the driver p_params, at p_pos, named p_name. The description lives in function-local
+// statics, so the position of the FIRST call stays in them.
 // FUNCTION: LEGORACERS2 0x443360
 cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vector& p_pos)
 {
@@ -1048,7 +1025,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		return;
 	}
 	int count = 0;
-	// zeroed by the constructor: sum's pieces are numbered at the adds, after contact's (X16)
+	// Zeroed by the constructor.
 	Vector sum(0.0f, 0.0f, 0.0f);
 	for (int i = 0; i < 4; i++) {
 		if (m_wheels[i]->m_unk0x280 != 0) {
@@ -1060,10 +1037,10 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		}
 	}
 	m_wheelsOnGround = count;
-	Matrix* m = GetMatrix(); // 95.57 as the raw cast was (op108); the body local / ref / BodyOf forms 95.05-90.27 (son59)
+	Matrix* m = GetMatrix();
 	Quaternion target;
 	Vector fwd;
-	float fx = m->m_m[0][2]; // float locals: fld / fstp copies as in the original (S28)
+	float fx = m->m_m[0][2]; // float locals: the original copies through the FPU
 	fwd.m_x = fx;
 	float fy = m->m_m[1][2];
 	fwd.m_y = fy;
@@ -1075,7 +1052,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	int backwards = 0;
 	Vector from = fwd;
 	Vector vel = m_vel;
-	float fwdX = fwd.m_x; // b329: own copy of fwd.m_x for the dot (IL target deep11)
+	float fwdX = fwd.m_x; // own copy of fwd.m_x for the dot
 	if ((vel.m_z * fwd.m_z + vel.m_y * fwd.m_y) + vel.m_x * fwdX < 0.0f) {
 		backwards = 1;
 	}
@@ -1129,15 +1106,13 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			Vector pos = *GetPos();
 			Vector hit;
 			Vector scratch;
-			// called on the terrain directly (the object is loaded before the arguments: scratch rotation, G4)
+			// Called on the terrain directly: the object is loaded before the arguments.
 			if (gpRaceData->m_pBaseTerrain->GetSupportPoint(pos, scratch, hit) != 0) {
 				up = hit;
 			}
 		}
 		target.CreateLineOfSightOri(from, Vector(0.0f, 0.0f, 0.0f), up, 0);
-		// DOUBLE-AUTHOR: the matrix up column as double locals and the clamp written as one ?: on the dot keep the
-		// three values on the x87 stack as copies popped after the sum, as the original (op137; float Vector col /
-		// float locals / FMAX / if-clamp forms 92.76-95.57, measured)
+		// DOUBLE-AUTHOR: the matrix up column as double locals, and the clamp written as one ?: on the dot.
 		double mx = m->m_m[0][1];
 		double my = m->m_m[1][1];
 		double mz = m->m_m[2][1];
@@ -1155,17 +1130,15 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		if (fwd.Dot(m_vel) < 0.3f) {
 			return;
 		}
-		// rt6: the original sums (x*x + z*z) + y*y (runtime culprit, 1-ulp AI racer rotation at race frame 18)
-		// DOUBLE-AUTHOR: y and z through double locals stay on the x87 stack (popped after the fsqrt) with x squared
-		// from memory, in the original's order (op137; sum.GetLength() keeps them too but its term order is a
-		// user-id tie, float forms measured 95.57-95.85)
+		// The length sums (x*x + z*z) + y*y; a different order changes AI rotations by an ulp.
+		// DOUBLE-AUTHOR: y and z go through double locals.
 		double sy = sum.m_y;
 		double sz = sum.m_z;
 		float len = (float) sqrt((sum.m_x * sum.m_x + sz * sz) + sy * sy);
 		if (len < 0.01f) {
 			return;
 		}
-		double inv; // DOUBLE-AUTHOR: float forms measured flat (obo24)
+		double inv; // DOUBLE-AUTHOR
 		sum.m_x *= (inv = 1.0f / len);
 		sum.m_y *= inv;
 		sum.m_z *= inv;
@@ -1397,8 +1370,7 @@ void cLegoCar::PinkEffectRepair()
 	}
 }
 
-// The four cMobilePhysics-only overrides of cLegoCar (0x4449a0, 0x444a00, 0x444d30, 0x445990) get the body at
-// +0x58 as `this`; VC6 adjusts inside (no thunks), so the car's members are read at -0x58 of it.
+// The cMobilePhysics-only overrides of cLegoCar get the body at +0x58 as `this` and are adjusted inside (no thunks).
 // FUNCTION: LEGORACERS2 0x4449a0
 void cLegoCar::ZeroKineticEnergy()
 {
@@ -1456,14 +1428,11 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 	if ((GetGameState() == tGSBonus || speed >= cLegoCar::m_MinCollisionVelThreshold) && GetGameState() != tGSFoyer && m_hitCooldown == 0.0f) {
 		Vector normal = p_info->m_normal;
 		Vector vel = FUN_inline_MobileBody()->GetVel();
-		// PS2: Vector::GetLength / dot inlined (sqrt.s of x*x + y*y + z*z; normal.x * vel.x first). The original's
-		// y/z kept on the x87 stack and popped after fsqrt are vel's scalarised fields as residents, not doubles.
 		float len = vel.GetLength();
 		if (len >= 0.001f) {
 			normal.Normalise();
 			vel /= len;
-			// rep9: Vector::Dot, not a hand twin: the original sums (z + y) + x here, which the inlined Dot gives too (same
-			// rounding); the old CarDot(vel, normal) twin only kept vel.z resident past the dot (100 -> 99.20, accepted).
+			// normal.Dot(vel), in this order, to match the original summing order.
 			float value = normal.Dot(vel) * speed * -1.0f;
 			if (other->IsMobile(0) == 0) {
 				if (value < cLegoCar::m_MinCollisionVelThreshold) {
@@ -1486,13 +1455,12 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 				}
 				return;
 			}
-			// No stun in the bonus game. A switch: an `if` here is merged with the test above, which the original
-			// does not do.
+			// No stun in the bonus game. A switch: an `if` would be merged with the test above.
 			switch (GetGameState()) {
 			case tGSBonus:
 				break;
 			default: {
-				int type = gpRaceData->m_raceType; // int: an eRaceType local drops this row 99.20 -> 82.97 (op137)
+				int type = gpRaceData->m_raceType; // int, not eRaceType: the generated code depends on it
 				if (type != tRaceTypeTimeAttack) {
 					float f = (1.0f / cLegoCar::m_MinCollisionVelThreshold) * speed;
 					if (type == tRaceTypeAdventureRace || type == tRaceTypeFoyer) {
@@ -1531,8 +1499,7 @@ float cLegoCar::GetSurfaceGrip()
 	return grip;
 }
 
-// The sound factors are literals: the original pools them for this unit at 0x531668 - 0x531680 in
-// descending order of first use, and multiplies the local first (a const float global loads first).
+// The sound factors are literals multiplied after the local (a const float global would be loaded first).
 // FUNCTION: LEGORACERS2 0x444db0
 void cLegoCar::ProcessSounds()
 {
@@ -1549,13 +1516,13 @@ void cLegoCar::ProcessSounds()
 		m_voices[1]->SetPitch(pitchBase + 0.6f);
 	}
 	else if (mode == eEngineTwoStroke) {
-		// REAL BUG fixed (L3o): the original stores this product into t, so voice 1 gets t + 0.3f of the new t.
+		// The product is stored back into pitchBase, so voice 1 uses the new value.
 		pitchBase = speed * 0.011111111f;
 		m_voices[0]->SetPitch(pitchBase + 0.7f);
 		m_voices[1]->SetPitch(pitchBase + 0.3f);
 	}
 	else if (mode == eEngineLandYacht) {
-		// REAL BUG fixed (L3o): the original stores this into engineVolume1 (voice 1's volume), not into slip.
+		// This is voice 1's volume.
 		engineVolume1 = (m_engineTime * 0.1f) * 0.2f + speed * 0.016666668f;
 		engineVolume0 = 0.0f;
 		m_voices[0]->SetPitch(speed * 0.011764706f + 0.8f);
@@ -1771,8 +1738,8 @@ const float g_unk0x531688 = -0.01010101f;
 // GLOBAL: LEGORACERS2 0x53168c
 const float g_unk0x53168c = 0.022222223f;
 
-// Clamps through a reference (the stores go to the variable's slot and are reloaded for the call).
-// match-only: the helper boundary is a reconstruction (S18).
+// Clamps through a reference.
+// match-only: the helper boundary is a reconstruction.
 inline void ClampFloat(float& p_value, float p_min, float p_max)
 {
 	if (p_value > p_max) {
@@ -1783,11 +1750,10 @@ inline void ClampFloat(float& p_value, float p_min, float p_max)
 	}
 }
 
-// The force-feedback record of the driver (cLegoRacer::m_unk0x1ec, aisupervisor.h): its two inline members are
-// defined here, the only unit that uses them (PS2 stores through the sub-object pointer too, 0x445640).
-// match-only: the two inline members are reconstructed from the dead `add reg, 0x1ec` (their this) and the
-// parameters kept on the x87 stack; their names and exact boundaries are guesses.
-// Friction (device slot 0x30, PS2 ApplyFriction) from the engine load and the speed.
+// The force-feedback record of the driver (cLegoRacer::m_unk0x1ec, aisupervisor.h); its inline members live here,
+// in the only unit that uses them.
+// match-only: the two inline members and their names are reconstructions.
+// Friction from the engine load and the speed.
 inline void sLegoCarForceFeedback::SetLoad(float p_load, float p_speed)
 {
 	if (m_device) {
@@ -1800,7 +1766,7 @@ inline void sLegoCarForceFeedback::SetLoad(float p_load, float p_speed)
 	}
 }
 
-// Spring (device slot 0x2c, PS2 ApplySpring) from the gearing and the speed.
+// Spring from the gearing and the speed.
 inline void sLegoCarForceFeedback::SetRevs(float p_gear, float p_speed)
 {
 	if (m_device) {
