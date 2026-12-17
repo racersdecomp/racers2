@@ -337,7 +337,7 @@ void cWalkerSkeleton::ProcessFootsteps(int p_index)
 		float time = track->m_pose.m_frame;
 		float rate;
 		if (track->m_entry) {
-			rate = track->m_entry->m_unk0x138;
+			rate = track->m_entry->m_frameRate;
 		}
 		else {
 			rate = 30.0f;

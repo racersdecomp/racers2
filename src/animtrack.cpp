@@ -17,7 +17,7 @@ cAnimPlayer::cAnimPlayer(int p_numBones)
 	m_entry = 0;
 	m_speed = 0.0f;
 	m_pose.m_frame = 0.0f;
-	m_pose.m_unk0x10 = Vector(0.0f, 0.0f, 0.0f);
+	m_pose.m_velocity = Vector(0.0f, 0.0f, 0.0f);
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	m_pose.m_rots = (Quaternion*) mm->GetMemory(m_numBones << 4, "Frame Quat space for animplayer");
 }
@@ -44,7 +44,7 @@ void cAnimPlayer::Activate(sAnmEntry* p_anim, float p_speed, float p_weight)
 // new frame: the position, the root motion velocity (when the animation stores velocities rather
 // than positions) and, when p_flag is set, the bone rotations, blended between the two frames
 // around the current time.
-// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+// UNSURE-NAME file-local helper: writing it out at the site does not reproduce the original.
 static inline void AnimAccum(Vector& p_io, const float* p_v, float p_s) // HELPER-FIT
 {
 	p_io.m_x = p_s * p_v[0] + p_io.m_x;
@@ -55,8 +55,8 @@ static inline void AnimAccum(Vector& p_io, const float* p_v, float p_s) // HELPE
 // FUNCTION: LEGORACERS2 0x4f68f0
 void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 {
-	float frames = m_entry->m_unk0x130;
-	float step = m_entry->m_unk0x138 * m_speed * p_dt;
+	float frames = m_entry->m_length;
+	float step = m_entry->m_frameRate * m_speed * p_dt;
 	if (step != 0.0f) {
 		float pos = m_pose.m_frame;
 		pos += step;
@@ -82,24 +82,24 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 			sAnmEntry* entry = m_entry;
 			int next = frame + 1;
 			float w = 1.0f - (pos - (float) frame);
-			if (next >= entry->m_unk0x12c) {
+			if (next >= entry->m_numFrames) {
 				next = 0;
 			}
 
 			char* base = (char*) entry->m_data;
-			int stride = entry->m_unk0x134;
+			int stride = entry->m_frameSize;
 			if (next == frame) {
 				Vector* a = (Vector*) (base + stride * frame);
-				if (entry->m_unk0x124 & 1) {
+				if (entry->m_flags & 1) {
 					m_pose.m_pos = Vector(0.0f, 0.0f, 0.0f);
 					a++;
-					m_pose.m_unk0x10 = *a;
-					m_pose.m_unk0x10 *= m_speed;
+					m_pose.m_velocity = *a;
+					m_pose.m_velocity *= m_speed;
 				}
 				else {
 					m_pose.m_pos = *a;
 					a++;
-					m_pose.m_unk0x10 = Vector(0.0f, 0.0f, 0.0f);
+					m_pose.m_velocity = Vector(0.0f, 0.0f, 0.0f);
 				}
 
 				if (p_flag) {
@@ -115,7 +115,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 			else {
 				Vector* a = (Vector*) (base + stride * frame);
 				Vector* b = (Vector*) (base + stride * next);
-				if (entry->m_unk0x124 & 1) {
+				if (entry->m_flags & 1) {
 					float end = pos + step;
 					m_pose.m_pos = Vector(0.0f, 0.0f, 0.0f);
 					a++;
@@ -151,7 +151,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 					}
 
 					sum *= m_speed / step;
-					m_pose.m_unk0x10 = sum;
+					m_pose.m_velocity = sum;
 				}
 				else {
 					Vector p;
@@ -164,7 +164,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 					p.m_z = w2 * b->m_z + p.m_z;
 					a++;
 					m_pose.m_pos = p;
-					m_pose.m_unk0x10 = Vector(0.0f, 0.0f, 0.0f);
+					m_pose.m_velocity = Vector(0.0f, 0.0f, 0.0f);
 					b++;
 				}
 

@@ -118,18 +118,18 @@ void cAnimHandler::ActivateAnim(int p_index)
 	file.Read(header, 0x20, 1);
 	file.Read(entry->m_data, size - 0x20, 1);
 
-	entry->m_unk0x12c = header->m_unk0x10;
-	entry->m_unk0x124 = header->m_unk0x12;
-	int tracks = header->m_unk0x18;
-	entry->m_unk0x128 = tracks;
-	float rate = header->m_unk0x14;
-	entry->m_unk0x138 = rate;
+	entry->m_numFrames = header->m_numFrames;
+	entry->m_flags = header->m_flags;
+	int tracks = header->m_numBones;
+	entry->m_numBones = tracks;
+	float rate = header->m_frameRate;
+	entry->m_frameRate = rate;
 	float unk0x1c = header->m_unk0x1c;
 	entry->m_unk0x140 = unk0x1c;
-	entry->m_unk0x130 = (float) entry->m_unk0x12c;
-	entry->m_unk0x134 = entry->m_unk0x128 * 16 + 0x18;
-	entry->m_unk0x13c = 1.0f / entry->m_unk0x138;
-	entry->m_unk0x144 = entry->m_unk0x13c * entry->m_unk0x130;
+	entry->m_length = (float) entry->m_numFrames;
+	entry->m_frameSize = entry->m_numBones * 16 + 0x18;
+	entry->m_frameTime = 1.0f / entry->m_frameRate;
+	entry->m_duration = entry->m_frameTime * entry->m_length;
 
 	cMemorySystem::GetMemorySys()->FreeMemory(header);
 }
