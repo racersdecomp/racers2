@@ -467,7 +467,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		} else {
 			m_fireReleased = 1;
 			if (m_unk0x190->m_mode == tRacerModeDriving) {
-				((cLegoNormalRacer*) m_unk0x190)->m_unk0x1f8->m_hitCooldown = 0.5f;
+				((cLegoNormalRacer*) m_unk0x190)->m_pCar->m_hitCooldown = 0.5f;
 			}
 		}
 

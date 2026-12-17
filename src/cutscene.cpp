@@ -419,7 +419,7 @@ void cEventList::Activate(cLegoRacer* p_target, int p_a)
 		m_result = 0;
 		m_skipArmed = 0;
 		SetSpeed(1.0f);
-		cLegoSkeleton* model = ((cLegoNormalRacer*) p_target)->m_unk0x1f4->m_body;
+		cLegoSkeleton* model = ((cLegoNormalRacer*) p_target)->m_pMiniFig->m_body;
 		m_actors->SetSkeleton(model);
 		model->GetControl().SetPhysicsSleep(1);
 		cCinematicDirector* state = cCinematicDirector::Instance();
@@ -766,5 +766,5 @@ int cEventList::FindEventWithTime(float p_time)
 // FUNCTION: LEGORACERS2 0x480340
 void OnFootHack(cLegoRacer* p_target)
 {
-	((cLegoNormalRacer*) p_target)->m_unk0x1f4->m_body->m_pAnimMaster->InitAnimIntoSlot("RUN_LOOP", 1);
+	((cLegoNormalRacer*) p_target)->m_pMiniFig->m_body->m_pAnimMaster->InitAnimIntoSlot("RUN_LOOP", 1);
 }

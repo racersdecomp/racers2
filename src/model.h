@@ -2,8 +2,8 @@
 #define MODEL_H
 
 // Models (.MD2 files, magic "MDL2") and the model cache. One compilation unit, 0x4a7230 - 0x4a9840:
-// model.cpp holds the head (0x4a7230 - 0x4a8140, model unit worker) and the tail from 0x4a8e70
-// (model resources worker); the gap 0x4a8140 - 0x4a8e70 is not decompiled yet.
+// model.cpp holds the head (0x4a7230 - 0x4a8140) and the model resources from 0x4a8e70; the gap
+// 0x4a8140 - 0x4a8e70 is not decompiled yet.
 
 #include "renderer.h"
 #include "maths.h"
@@ -25,8 +25,7 @@ enum eGeometryDetail {
 
 // SIZE 0x14
 struct sModelGroup {
-	// Header inline (PS2 cDetailLevel::cDetailLevel() is multidef; on PC its refused copy sits between the cRenderGroup ctor
-	// and CalculateCircular COMDATs after ReadModel = definition order of refused inlines, op89).
+	// Header inline; PS2 cDetailLevel's constructor is a multidef, so there is no single original address.
 	// FUNCTION: LEGORACERS2 0x4a8ec0
 	sModelGroup() : m_numMeshes(0), m_pPositions(0), m_meshes(0) {}
 	void Delete();
@@ -37,7 +36,7 @@ struct sModelGroup {
 	Vector* m_pPositions;     // 0x0c per-mesh offsets
 	cRenderGroup* m_meshes; // 0x10
 
-	// PS2 cDetailLevel::GetRenderGroups() (Visualization Objects.cpp); op63, was spline.cpp's file-local copy.
+	// PS2 cDetailLevel::GetRenderGroups().
 	cRenderGroup* GetRenderGroups() { return m_meshes; }
 };
 
@@ -48,7 +47,7 @@ struct cBoundingBox {
 	// No PS2 symbol (a one-line getter is inlined everywhere); the radius is copied box to box through the FPU.
 	float GetRadius() const { return m_radius; }
 	int IsCircular() const { return m_circular; }
-	inline void SetFromBox(const Vector& p_min, const Vector& p_max, const Matrix& p_matrix, const Vector& p_translation); // model.cpp (op64 UNSURE-NAME)
+	inline void SetFromBox(const Vector& p_min, const Vector& p_max, const Matrix& p_matrix, const Vector& p_translation); // UNSURE-NAME, defined in model.cpp
 	// The smallest and largest corner coordinates of the box (the loop of CalculateCircular; also used by
 	// cCarBrickManager::InitialiseBody). One definition for both sites. UNSURE-NAME: no PS2 symbol (MW inlines it).
 	void GetExtents(Vector& p_min, Vector& p_max) const  // HELPER-FIT
@@ -149,8 +148,8 @@ struct sSkinVertex {
 	short m_unk0x2e;         // 0x2e cleared
 };
 
-// Skin of a model (the "SKN0" chunk), 0x20 bytes. Unit 0x4e7ef0 (blendvertices.cpp). The name is
-// a guess.
+// Skin of a model (the "SKN0" chunk). Unit 0x4e7ef0 (blendvertices.cpp).
+// UNSURE-NAME: the class name is a guess.
 // SIZE 0x20
 class cRenderSkin {
 public:
@@ -159,14 +158,14 @@ public:
 	void ProcessBlendVertices();
 	void UpdateModel();
 
-	cSkeleton* m_unk0x00;     // 0x00 the skeleton (its bones 0x194 / count 0x190 are read by 0x4e8090, 0x4f5dd0)
-	cModel* m_model;          // 0x04
-	int m_unk0x08;            // 0x08
-	int m_unk0x0c;            // 0x0c number of sSkinVertex in m_blend
-	int m_numVertices;        // 0x10 number of meshes (entries of m_vertices)
-	int m_unk0x14;            // 0x14
-	void* m_blend;            // 0x18 "blend vertices"
-	sBlendVertex* m_vertices; // 0x1c
+	cSkeleton* m_pSkeleton;       // 0x00 owner skeleton, set when its render object links the skin (UNSURE-NAME)
+	cModel* m_model;              // 0x04
+	int m_unk0x08;                // 0x08
+	int m_numBlendVertices;       // 0x0c number of sSkinVertex in m_blend (UNSURE-NAME)
+	int m_numVertices;            // 0x10 number of meshes (entries of m_vertices)
+	int m_blendDirty;             // 0x14 set when the skeleton moved; the blend output is rebuilt then (UNSURE-NAME)
+	void* m_blend;                // 0x18 "blend vertices"
+	sBlendVertex* m_vertices;      // 0x1c
 };
 
 // Two lists of resource ids sharing one allocation ("Model resources").
@@ -189,9 +188,8 @@ struct cModelResources {
 };
 
 // The lights chosen for a placed object by the renderer's SetupLights (slot 0x3c): a mask of the lights
-// that are on (-1 = not chosen yet) and the direction the lighting comes from. PS2 cActiveLights (DWARF:
-// LightMask, GlobalDirection). Its constructor is inline; the out-of-line copy 0x43b880 is called where
-// the nested inline share runs out (0x43b550).
+// that are on (-1 = not chosen yet) and the direction the lighting comes from.
+// PS2 cActiveLights (DWARF: LightMask, GlobalDirection); its constructor is inline.
 // SIZE 0x10
 struct cActiveLights {
 	// FUNCTION: LEGORACERS2 0x43b880
@@ -211,17 +209,17 @@ public:
 	}
 	~cModel();
 
-	// Visibility and z-order tests of one instance. Both pass a float by value (the original copies it through a
-	// stack slot at each site), so they were inline members; no PS2 symbol (MW inlines them). UNSURE-NAME
+	// Visibility and z-order tests of one instance. UNSURE-NAME: no PS2 symbol (MW inlines them);
+	// both take the float by value, which the original copies through a stack slot at each site.
 	int IsVisible(float p_radius, const Vector* p_pos) const;
 	int GetZOrder(float p_dist);
 	void Render(cRenderObject& p_inst);
 	void RenderDirectly(cRenderObject& p_obj) const; // PS2 RenderDirectly(cRenderObject&) const
 	void ResetCollData(cCollisionShell* p_data, unsigned int p_size);
-	static cModel* Read(const char* p_name, int p_collision, int p_unique, int p_unk); // PS2? cModel::Read
+	static cModel* Read(const char* p_name, int p_collision, int p_unique, int p_unk); // UNSURE-NAME: PS2 cModel::Read?
 
-	// Mip selection (PS2 cModel statics, LR2.MAP Models.cpp; set by cRenderer::SetOptions). PS2 MAX_RADIUS is
-	// declared as there; PC code takes 25.0 from the shared constant pool, so no definition here.
+	// Mip selection (PS2 cModel statics, set by cRenderer::SetOptions). MAX_RADIUS is declared on PS2 only;
+	// the PC code takes 25.0 from the shared constant pool, so it has no definition here.
 	static const float MAX_RADIUS;
 	static float MipScreenSize; // instances whose screen size is below it draw their second group
 	static int NoMipping;       // 1: the lowest detail levels (radius > 25 still uses the far group)
@@ -248,23 +246,19 @@ public:
 	void DeleteShadowInfo();                                              // shadow unit
 	void BuildShadowVolume(cRenderObject& p_inst) const;                              // draw the shadow volume, shadow unit
 	void ReadShadowInfo(cFile& p_file, unsigned int p_tag, int p_size); // "SHA0" chunk, shadow unit
-	// Bounding radius setter. Not in the PS2 symbols (always inlined); 0x4b5a60 copies its constant through the
-	// FPU (rule X58), so the original stored it through a float parameter.
+	// Bounding radius setter. Not in the PS2 symbols (always inlined); one site copies the constant through
+	// the FPU (rule X58), so the original stored it through a float parameter.
 	void FUN_inline_SetRadius(float p_radius) { m_radius = p_radius; }
-	float GetRadius() const { return m_radius; } // op63 (modelinstance.cpp's file-local copy); no PS2 symbol. UNSURE-NAME
-	// Allocates p_count groups, the first one of type 1 (op63: file-local copies in aitrack.cpp and spline.cpp; no PS2
-	// symbol). UNSURE-NAME
+	float GetRadius() const { return m_radius; } // UNSURE-NAME: no PS2 symbol (MW inlines it)
+	// Allocates p_count groups, the first one of type 1. UNSURE-NAME: no PS2 symbol (MW inlines it).
 	void SetNumGroups(int p_count)
 	{
 		m_numGroups = p_count;
 		m_groups = new sModelGroup[p_count];
 		m_groups[0].m_type = tGeometryNormalDetail;
 	}
-	// Allocates p_count groups numbered 1..p_count; m_numGroups is not stored (op90). The shared idiom of ReadModel and
-	// operator= (one count load, new[], numbering loop). Both originals refuse the sModelGroup ctor inside an INLINED
-	// vector constructor iterator, which needs the new[] in a nested inline body: flat, operator='s earlier
-	// cBoundingBox iterator (share >= 49) and the later refused ctor (share < 41) contradict for any budget (c2replay
-	// force --inltrace). No PS2 symbol (always inlined; PS2-SILENT). UNSURE-NAME
+	// Allocates p_count groups numbered 1..p_count; m_numGroups is not stored. Shared by ReadModel and
+	// operator=. UNSURE-NAME: no PS2 symbol (always inlined; PS2-SILENT).
 	void FUN_inline_AllocGroups(int p_count)
 	{
 		m_groups = new sModelGroup[p_count];
@@ -272,7 +266,7 @@ public:
 			m_groups[i].m_type = (eGeometryDetail) (i + 1);
 		}
 	}
-	sModelGroup* GetGroups() const { return m_groups; } // op63 (spline.cpp's file-local copy); const: operator= reads p_other through it (op117). UNSURE-NAME
+	sModelGroup* GetGroups() const { return m_groups; } // UNSURE-NAME: no PS2 symbol; const because operator= reads p_other through it
 
 	unsigned int m_magic;                // 0x00 "MDL2"
 	int m_globalLight;               // 0x04
@@ -289,10 +283,10 @@ public:
 	MatDiag m_unitInertiaTensor; // 0x34 PS2 UnitInertiaTensor
 	cCollisionShell* m_pCollData;     // 0x40 collision data
 	unsigned int m_collDataLen;      // 0x44 collision data size
-	void CalculateBoundingBox(Vector& p_min, Vector& p_max, Vector& p_centre, float& p_radius); // PS2, unreferenced (no PC code) (hdr28)
-	void FindSupportVertex(const Vector& p_dir, Vector& p_out) const; // PS2, unreferenced (no PC code) (hdr28)
-	void ReplaceTexture(const char* p_old, const char* p_new); // PS2, unreferenced (no PC code) (hdr28)
-	void WriteShadowInfo(cFile& p_file); // PS2, unreferenced (no PC code) (hdr28)
+	void CalculateBoundingBox(Vector& p_min, Vector& p_max, Vector& p_centre, float& p_radius); // PS2-only declaration: no PC code
+	void FindSupportVertex(const Vector& p_dir, Vector& p_out) const; // PS2-only declaration: no PC code
+	void ReplaceTexture(const char* p_old, const char* p_new); // PS2-only declaration: no PC code
+	void WriteShadowInfo(cFile& p_file); // PS2-only declaration: no PC code
 };
 
 // One loaded model and the name it was loaded under.

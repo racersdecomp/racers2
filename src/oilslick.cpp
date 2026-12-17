@@ -181,7 +181,7 @@ int cWeaponOilslick::DropASplat()
 		return 0;
 	}
 
-	if (!(((cOilOwnerPart*) ((cLegoNormalRacer*) m_unk0x190)->m_unk0x1f8)->m_unk0x214 & 8)) {
+	if (!(((cOilOwnerPart*) ((cLegoNormalRacer*) m_unk0x190)->m_pCar)->m_unk0x214 & 8)) {
 		return 0;
 	}
 

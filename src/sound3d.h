@@ -3,11 +3,11 @@
 
 #include "sounddevice.h"
 
-// DirectSound 3D device (0x4ef910 - 0x4f04c0, sound3d.cpp), 0x24 bytes: a primary buffer with
-// DSBCAPS_CTRL3D, an IDirectSound3DListener driven from the sound manager's first listener object
-// and an IDirectSound3DBuffer per voice (cSoundVoice::m_unk0xc4). The name is a guess.
-// Slots 0x14, 0x20, 0x24, 0x28, 0x2c, 0x34 are cSoundDevice's; slot 0x10 (0x4efd30) is defined in sound3d.cpp
-// between CreateBuffer and ReleaseSound as in the original; cSoundStereo's identical copy folds with it.
+// DirectSound 3D device (0x4ef910 - 0x4f04c0, sound3d.cpp): a primary buffer with DSBCAPS_CTRL3D, an
+// IDirectSound3DListener driven from the sound manager's first listener object and an
+// IDirectSound3DBuffer per voice. UNSURE-NAME: the class name is a guess.
+// Slots 0x14, 0x20, 0x24, 0x28, 0x2c and 0x34 are cSoundDevice's; slot 0x10 is defined in sound3d.cpp
+// between CreateBuffer and ReleaseSound, as in the original (cSoundStereo's identical copy folds with it).
 // VTABLE: LEGORACERS2 0x536f50
 // SIZE 0x24
 class cSound3D : public cSoundDevice {

@@ -10,11 +10,11 @@
 
 // DirectPlay networking (0x4f2fb0 - 0x4f4910). The network object NetworkManager (class cNetworkManager,
 // vtable 0x535be8) is split over two units: the rest of the class is at 0x4b13e0 - 0x4b2940 (netsession.cpp).
-// PS2 names (op151): the class is PS2 cNetworkManager (Network.cpp; its 34-slot vtable __vt__15cNetworkManager has
-// exactly these virtuals in this order), the object is PS2 NetworkManager and gpNetworkManager points at it (both in
-// PS2 Network.cpp). On PS2 the class has no members and every virtual is an empty stub (no network on PS2); the
-// PC build has one vtable and one vptr store for it, so there is no separate base class here. The 34 virtual names
-// are PS2's; the other methods are named from behaviour (UNSURE-NAME).
+// PS2 name: cNetworkManager (Network.cpp), with a 34-slot vtable holding exactly these virtuals in this
+// order; the PS2 object is NetworkManager, pointed to by gpNetworkManager. The PS2 class has no members
+// and every virtual is an empty stub (no network on PS2); the PC build has one vtable and one vptr store
+// for it, so there is no separate base class here. The 34 virtual names are PS2's; the other methods are
+// named from behaviour (UNSURE-NAME).
 
 // UNSURE-NAME: the session state m_state (GetConnectionStatus).
 enum eNetSessionState { tSessionNone = 0, tSessionJoining = 1, tSessionHosting = 2 };
@@ -149,8 +149,8 @@ struct sNetInputPacket {
 	unsigned int m_frame;
 };
 
-// A DirectPlay session member (cNetworkManager). Renamed from sNetPlayer: that name is the 0x334-byte game slot
-// of gamenet.h (two definitions of one name, typeaudit ODR row; ta2).
+// A DirectPlay session member (cNetworkManager). sNetPlayer is a different type: the 0x334-byte game
+// slot of gamenet.h.
 // SIZE 0x250
 struct sDpnPlayer {
 	int m_dpnid;                     // 0x00 DirectPlay player id (DPNID)
@@ -176,9 +176,7 @@ struct sDpnPlayer {
 		} while (c-- != 0);
 		return latest;
 	}
-	// Whether the send history holds the frame (searched from the newest slot down). Members, not file-local
-	// helpers (cln2): the network packet 0x4f4190 spells these ring operations out twice each, and as calls they are
-	// the inline sites after its packet record that make it call SetAxis like the original.
+	// Whether the send history holds the frame (searched from the newest slot down).
 	int WasSent(unsigned int p_frame) const
 	{
 		int n = 0x40;
@@ -307,8 +305,8 @@ HRESULT WINAPI NetMessageHandler(PVOID p_context, DWORD p_type, PVOID p_message)
 HRESULT WINAPI NetLobbyMessageHandler(PVOID p_context, DWORD p_type, PVOID p_message);
 
 // The members of cNetworkManager live in this non-virtual base: the original's dynamic initialiser of
-// NetworkManager (0x4b1410) stores the vftable after every member (core_brief A6). The offsets in the
-// comments below are cNetworkManager's (the vtable pointer is at 0x00, the object is at 0x654768).
+// NetworkManager stores the vftable after every member. The offsets in the comments below are
+// cNetworkManager's (the vtable pointer is at 0x00, the object is at 0x654768).
 class cNetworkData {
 public:
 	cNetworkData()
@@ -415,7 +413,7 @@ public:
 	virtual int IsServerReady();                                    // 0x40
 	virtual int GetConnectionStatus();                                    // 0x44 session state
 	virtual int TransmitMessage(void* p_data, int p_size, int p_flags, int p_target, int* p_out); // 0x48 send
-	int FUN_004047a0(int p_id); // returns 0 (out of line; ICF group 0x4047a0, library_folds.txt)
+	int FUN_004047a0(int p_id); // returns 0 (ICF group 0x4047a0, library_folds.txt)
 	virtual int GetMessageStatus(int p_id);                // 0x4c state of a send
 	virtual void FreeMessage(int p_id);               // 0x50 release a send
 	virtual int Update();                          // 0x54 service

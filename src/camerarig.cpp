@@ -348,7 +348,7 @@ void cScriptActor::SetupPodiumActor()
 		cLegoNormalRacer* player = (cLegoNormalRacer*) params->m_pRacer[i];
 
 		if (player->m_raceProgress->GetRacePosition() == want) {
-			m_owner = player->m_unk0x1f4->m_body;
+			m_owner = player->m_pMiniFig->m_body;
 			player->SetModeStanding();
 			return;
 		}

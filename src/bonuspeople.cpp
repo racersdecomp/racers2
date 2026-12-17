@@ -395,7 +395,7 @@ void cSandyBonusGame::UpdateMapHUDItems()
 void cSandyBonusGame::PutThePassengerInTheTaxi()
 {
 	cBonusPerson* person = (cBonusPerson*) m_pickups[m_passenger];
-	Quaternion* rot = ((cBonusPerson*) m_pRacer->m_unk0x1f8)->GetRot();
+	Quaternion* rot = ((cBonusPerson*) m_pRacer->m_pCar)->GetRot();
 	sInitRacerData* slot = &gpRaceData->m_racerData[m_pRacer->m_racerID];
 	Vector seat = slot->m_seatPos;
 	Matrix m;
@@ -406,7 +406,7 @@ void cSandyBonusGame::PutThePassengerInTheTaxi()
 	m = *rot;
 	seat *= m;
 
-	Vector* pos = ((cBonusPerson*) m_pRacer->m_unk0x1f8)->GetPos();
+	Vector* pos = ((cBonusPerson*) m_pRacer->m_pCar)->GetPos();
 	seat.m_x = seat.m_x + pos->m_x;
 	seat.m_y = seat.m_y + pos->m_y;
 	seat.m_z = seat.m_z + pos->m_z;
@@ -506,7 +506,7 @@ void cSandyBonusGame::PingThePassengerOutOfTheTaxi()
 	person->m_alignRotation = 1;
 	body->SetPathedMobile(0);
 
-	Matrix* m = ((cBonusPerson*) m_pRacer->m_unk0x1f8)->GetMatrix();
+	Matrix* m = ((cBonusPerson*) m_pRacer->m_pCar)->GetMatrix();
 	Vector t;
 	Vector v;
 

@@ -8,10 +8,10 @@
 // FUNCTION: LEGORACERS2 0x4e7f10
 cRenderSkin::cRenderSkin(cModel* p_model, cFile& p_file)
 {
-	m_unk0x00 = 0;
+	m_pSkeleton = 0;
 	m_model = p_model;
 	m_unk0x08 = 1;
-	p_file.Read(&m_unk0x0c, 4, 1);
+	p_file.Read(&m_numBlendVertices, 4, 1);
 
 	int size;
 	p_file.Read(&size, 4, 1);
@@ -51,7 +51,7 @@ cRenderSkin::~cRenderSkin()
 	mm->FreeMemory(m_blend);
 }
 
-// Skinning update: when m_unk0x14 is set, clears it, builds a 3x3 matrix (from the quaternion at
+// Skinning update: when m_blendDirty is set, clears it, builds a 3x3 matrix (from the quaternion at
 // +0x2c) and a translation (+0x3c) for each bone of the skeleton, then for each skin vertex writes
 // the weighted sum of matrix[bone] * pos + translation[bone] to its output.
 // FUNCTION: LEGORACERS2 0x4e8090
@@ -60,13 +60,13 @@ void cRenderSkin::ProcessBlendVertices()
 	Matrix rots[64];
 	Vector trans[64];
 
-	if (m_unk0x14 == 0) {
+	if (m_blendDirty == 0) {
 		return;
 	}
-	m_unk0x14 = 0;
+	m_blendDirty = 0;
 
-	cBone* bone = m_unk0x00->m_bones;
-	int numBones = m_unk0x00->m_numBones;
+	cBone* bone = m_pSkeleton->m_bones;
+	int numBones = m_pSkeleton->m_numBones;
 	Matrix* rot = rots;
 	Vector* tr = trans;
 	for (int b = 0; b < numBones; b++, bone++, rot++, tr++) {
@@ -75,7 +75,7 @@ void cRenderSkin::ProcessBlendVertices()
 	}
 
 	sSkinVertex* vertex = (sSkinVertex*) m_blend;
-	for (int i = m_unk0x0c; i > 0; i--, vertex++) {
+	for (int i = m_numBlendVertices; i > 0; i--, vertex++) {
 		sSkinInfluence* inf = &vertex->m_inf[0];
 		Matrix& r = rots[inf->m_bone];
 		Vector& t = trans[inf->m_bone];
