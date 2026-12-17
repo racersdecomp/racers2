@@ -215,8 +215,8 @@ void cLegoRacer::InitialiseObject()
 	SetRacerControl(setup->m_controlType);
 	m_controlType = setup->m_controlType;
 	m_surface.m_unk0x04 = 0;
-	m_surface.m_unk0x00 = 1.0f;
-	m_surface.m_unk0x08 = 0;
+	m_surface.m_grip = 1.0f;
+	m_surface.m_effectScale = 0;
 	unsigned char zero = (unsigned char) FloatToInt(0.0f);
 	m_surface.m_colour.m_r = zero;
 	m_surface.m_colour.m_g = zero;

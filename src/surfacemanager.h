@@ -5,33 +5,32 @@
 #include "rgba.h"
 
 // One surface description, 0x14 bytes (PS2 sPhysicalSurfaceProps): the surface manager's table entries and what
-// cAtomPhysics::GetSurfacePropsAtPos (slot 3) fills in. Every contact handler (0x4402b0, 0x445990, 0x44b3d0, 0x451640)
-// and the terrain's fallback (0x4cb780) start from the same defaults: the inline default constructor. The
-// wheel's copy calls the colour constructor out of line (0x44bda0, flushed after 0x44b3d0).
+// cAtomPhysics::GetSurfacePropsAtPos fills in. Every contact handler starts from the same defaults: the inline
+// default constructor.
 struct sSurface {
-	sSurface() : m_unk0x00(1.0f), m_unk0x04(0.0f), m_unk0x08(0.0f), m_colour(0, 0, 0, 0), m_type(0)
+	sSurface() : m_grip(1.0f), m_unk0x04(0.0f), m_effectScale(0.0f), m_colour(0, 0, 0, 0), m_type(0)
 	{
 		m_flags.m_bit0 = 0;
 		m_flags.m_bit1 = 1;
 		m_flags.m_rest = 0;
 	}
 
-	// Reset of the racer's surface record (cLegoRacer +0xe4) at the start of each physics step (cLegoCar::PreparePhysics
-	// 0x442f20; the stores go through the materialised `add eax, 0xe4`) and by the minifig (car1/car2 sAISurface).
+	// Reset of the racer's surface record (cLegoRacer +0xe4) at the start of each physics step and by the
+	// minifig's sAISurface.
 	void FUN_inline_ResetGrip()
 	{
 		m_type = 0;
 		m_unk0x04 = 1.0f;
-		m_unk0x00 = 1.0f;
+		m_grip = 1.0f;
 	}
 
-	float m_unk0x00;           // 0x00
-	float m_unk0x04;           // 0x04
-	float m_unk0x08;           // 0x08 amount (the dust / spark effects need >= 0.1)
-	cRGBA m_colour;            // 0x0c
-	short m_type;              // 0x10 priority; 100 = the surface that sets the wheel's m_unk0x2ac to 5
+	float m_grip;             // 0x00 UNSURE-NAME: grip factor, 1.0 = full grip
+	float m_unk0x04;          // 0x04
+	float m_effectScale;      // 0x08 UNSURE-NAME: scales the spark effect colour; below 0.1 no sparks
+	cRGBA m_colour;           // 0x0c
+	short m_type;              // 0x10 priority; 100 = the surface that sets the wheel's m_specialSurfaceFrames to 5
 	union {
-		unsigned short m_unk0x12;  // 0x12 bit 0: skid mark / ice, bit 1: dust
+		unsigned short m_flagsWord;  // 0x12 UNSURE-NAME: bit 0: ice cracks, bit 1: skid marks
 		struct {
 			unsigned short m_bit0 : 1;
 			unsigned short m_bit1 : 1;
@@ -40,9 +39,8 @@ struct sSurface {
 	};
 };
 
-// The part of the object description that the surface manager copies (from description + 0x34); PS2
-// sSurfaceManagerData. cSurfaceManager copy-constructs it in its init list, so the sSurface elements run no default
-// constructor (PS2 0x4e7e20 pair calls the sSurfaceManagerData copy constructor).
+// The surface table of the object description (PS2 sSurfaceManagerData), copied wholesale by cSurfaceManager's
+// init list, so the sSurface elements run no default constructor.
 struct sSurfaceTable {
 	sSurface m_surfaces[0x40];     // 0x00
 	char m_unk0x500[0x600];    // 0x500
@@ -55,11 +53,8 @@ struct sSurfaceManagerDesc : public sInitCObject { // 0x00 head (flags, names) =
 
 class cSurfaceManagerBase;
 
-// Abstract base of the surface manager, 0x58 bytes (a bare cObject). Its constructor records the instance in
-// cSurfaceManagerBase::pSurfaceManager; the table is cSurfaceManager's member (0x4e7e20: base vptr, pSurfaceManager,
-// then the table copy, then the derived vptr; PS2 copy-constructs sSurfaceManagerData there).
-// 0x4e7e90 is cSurfaceManagerBase's and cSurfaceManager's scalar deleting destructor, folded into one body (in the
-// original and in our link); reccmp names the folded body after the first symbol in the PDB.
+// Abstract base of the surface manager, 0x58 bytes (a bare cObject): its constructor records the instance in
+// pSurfaceManager. The table is cSurfaceManager's member.
 // SYNTHETIC: LEGORACERS2 0x4e7e90
 // cSurfaceManager::`scalar deleting destructor'
 
@@ -85,8 +80,8 @@ public:
 		: cSurfaceManagerBase(p_type, p_desc), m_table(p_desc->m_table)
 	{
 	}
-	virtual sSurface* GetpSurface(int p_index);
-	virtual void CheatMode_RallySurfaces();
+	virtual sSurface* GetpSurface(int p_index); // vtable+0x50
+	virtual void CheatMode_RallySurfaces();     // vtable+0x54: remaps every surface's grip
 	// FUNCTION: LEGORACERS2 0x4e7e80
 	virtual int GetSize() { return 0xb58; }
 
