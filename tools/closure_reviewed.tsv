@@ -358,7 +358,7 @@ skybox.cpp	desc	done	cSkyBox(sInitSkyBox*), sInitSkyBox : sInitCObject; cast onc
 soundfactory.cpp	desc	done	sSoundObjectDesc : sInitCObject + sInitSoundEffect; factory-only (PS2 cRegisterSound::MakeGameObj(int,void*)), one void* cast	son219
 spinner.cpp	desc	done	cSpinner(sInitSpinner*) : sInitCObject, PS2 HIGH 0x4d73f0	son219
 spline.cpp	desc	done	sInitSpline : sInitCObject, ctor takes it (PS2 HIGH 0x4d0c80); head is the base, not m_head	son228
-spotlightlinker.cpp	desc	open	sSpotLightLinkerDesc repeats the head as members; ctor takes sObjectDesc* and casts; no PS2 ctor symbol	son219
+spotlightlinker.cpp	desc	done	sInitSpotLightLinker : sInitCObject and the ctor takes it (son225); no PS2 ctor symbol, UNSURE-NAME	son228
 sunflare.cpp	desc	done	cSunFlare(sInitSunFlare*), sInitSunFlare : sInitCObject; cast once in the factory (UNSURE-NAME)	son227
 surfacemanager.cpp	desc	done	sSurfaceManagerDesc : sInitCObject passed typed to the ctors; factory void* cast only (file stays open on its debt row)	son219
 texture.cpp	desc	n/a	sMaterialInfo is the LoadMaterial argument record, not an object init desc; no desc ctor or factory	son219
