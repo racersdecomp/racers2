@@ -46,14 +46,14 @@ cObject* cRegisterCar::MakeGameObj(int p_unused, void* p_desc)
 		sInitGeneralMobile head(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), place, model, 0, 0, 0);
 		sInitWheel d(head, Vector(0.0f, 1.0f, 0.0f), Vector(1.0f, 0.0f, 0.0f));
 		if (i < 2) {
-			d.m_unk0xf0.m_x = 1.0f;
-			d.m_unk0xf0.m_y = 0.0f;
-			d.m_unk0xf0.m_z = 0.0f;
+			d.m_controlFactors.m_x = 1.0f;
+			d.m_controlFactors.m_y = 0.0f;
+			d.m_controlFactors.m_z = 0.0f;
 		}
 		else {
-			d.m_unk0xf0.m_x = 0.0f;
-			d.m_unk0xf0.m_y = 1.0f;
-			d.m_unk0xf0.m_z = 4.0f;
+			d.m_controlFactors.m_x = 0.0f;
+			d.m_controlFactors.m_y = 1.0f;
+			d.m_controlFactors.m_z = 4.0f;
 		}
 
 		cWheel* wheel = new cWheel(&d);

@@ -43,7 +43,7 @@ int cCinematicGameInterfaceLR2::BuildShotList(int p_slot, int p_count, sCineEntr
 		cLegoRacer* player = (cLegoRacer*) gpRaceData->m_pRacer[i];
 		entry[i] = cCinematicOperator::m_ClearShot;
 		int priority = player->GetCinematicInterestRating();
-		if (p_slot == player->m_unk0x58 && priority < 8) {
+		if (p_slot == player->m_racerID && priority < 8) {
 			priority = 8;
 		}
 		entry[i].m_followTarget = player->GetCurrentMobile() ? player->GetCurrentMobile() : 0;

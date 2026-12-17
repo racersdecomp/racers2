@@ -103,7 +103,7 @@ void cLegoMiniFig::InitialiseObject()
 	if (!(GetControl().GetMemAlloced())) {
 		created = 1;
 		if (m_racer) {
-			int idx = m_racer->m_unk0x58;
+			int idx = m_racer->m_racerID;
 			m_headID = gpRaceData->m_racerData[idx].m_character.m_headID;
 			m_faceID = gpRaceData->m_racerData[idx].m_character.m_faceID;
 			m_torsoID = gpRaceData->m_racerData[idx].m_character.m_torsoID;
@@ -209,7 +209,7 @@ void cLegoMiniFig::InitialiseObject()
 	}
 
 	if (m_racer) {
-		m_body->m_physicsGroup = m_racer->m_unk0x60;
+		m_body->m_physicsGroup = m_racer->m_physicsGroup;
 	}
 
 	m_unk0x60 = 0;
@@ -239,7 +239,7 @@ void cLegoMiniFig::ShutDownObject()
 	cBodypartManager* db = gTheGameManager.m_pBodypartManager;
 	if (db) {
 		if (m_racer) {
-			int index = m_racer->m_unk0x58;
+			int index = m_racer->m_racerID;
 			if (m_raceType == tRaceHuman) {
 				db->CacheFace(gpRaceData->m_racerData[index].m_character.m_faceID, 0, 0);
 				db->CacheLegs(gpRaceData->m_racerData[index].m_character.m_legsID, 0);
@@ -275,12 +275,12 @@ int cLegoMiniFig::UpdateObject(float p_time)
 	int active = shadowFlag;
 	if (m_racer) {
 		if (cEventList::m_bAnyScriptActive == 0) {
-			speed = m_racer->FUN_inline_GetUnk0x70();
+			speed = m_racer->FUN_inline_GetFadeValue();
 		}
 
-		int mode = m_racer->m_unk0xdc;
-		camera = m_racer->m_unk0x84;
-		active = m_racer->m_unk0x80;
+		int mode = m_racer->m_mode;
+		camera = m_racer->m_renderCamera;
+		active = m_racer->m_renderInAllCameras;
 		if (mode == 1) {
 			shadowFlag = 0;
 		}
@@ -463,7 +463,7 @@ void cLegoMiniFig::ForceMinifigPosition(const Vector& p_pos)
 void cLegoMiniFig::DoSeatPositionThing(Vector* p_pos)
 {
 	Quaternion rot = *m_racer->GetOrientation();
-	sInitRacerData* entry = &gpRaceData->m_racerData[m_racer->m_unk0x58];
+	sInitRacerData* entry = &gpRaceData->m_racerData[m_racer->m_racerID];
 	Vector pos = entry->m_seatPos;
 	Vector off;
 	off.Set(0.0f, 0.2f, -0.1f);
@@ -517,7 +517,7 @@ void cLegoMiniFig::ModeInitDriving()
 	anim->SetManualParameters(3, 1.0f, 0.0f, 0);
 	m_steerSlotAnim = 1;
 	m_crashSlotAnim = 1;
-	m_body->m_physicsGroup = m_racer->m_unk0x60;
+	m_body->m_physicsGroup = m_racer->m_physicsGroup;
 	cCollisionSystem::DisableCollisions(m_body->GetCollisionObject());
 }
 
@@ -918,7 +918,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 			m_body->SteerWalkerSkeletonByAngle(steer);
 		}
 
-		float speed = m_racer->m_unk0x194;
+		float speed = m_racer->m_rageBoost;
 		if (speed != 0.0f) {
 			m_runAnimSpeed = (p_time + p_time) + m_runAnimSpeed;
 			if (speed == 0.25f) {
@@ -969,7 +969,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 			anim->SetManualBlend(1.0f);
 			m_runState = tMiniFigRunRunning;
 			m_runBlend = 0.0f;
-			m_body->m_physicsGroup = m_racer->m_unk0x60 + 1;
+			m_body->m_physicsGroup = m_racer->m_physicsGroup + 1;
 		}
 		break;
 	}
@@ -1029,7 +1029,7 @@ void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 		}
 	}
 	else if (gTheGameManager.m_gameState == tGSRace) {
-		cCheckPointObjectInfo* link = m_racer->m_unk0x120;
+		cCheckPointObjectInfo* link = m_racer->m_raceProgress;
 		if (link) {
 			int index = link->NearestCPIndex;
 			cRaceManager* tracks = gTheGameManager.m_pRaceManager;
@@ -1289,7 +1289,7 @@ void cLegoSkeleton::UpdateForceFeedback(float p_speed)
 {
 	if (m_miniFig) {
 		cLegoRacer* car = m_miniFig->m_racer;
-		if (car && car->m_unk0x68 == tRacerControlHuman) {
+		if (car && car->m_racerControl == tRacerControlHuman) {
 			cController* record = gpControlInterface->GetController(car, 0, 0, 1);
 			if (record) {
 				cInputDevice* device = record->GetRealDevice();
@@ -1297,17 +1297,17 @@ void cLegoSkeleton::UpdateForceFeedback(float p_speed)
 					device->ApplySpring(0.5f);
 					device->ApplyFriction(0.0f);
 					cLegoRacer* owner = m_miniFig->m_racer;
-					cInputDevice* effect = owner->m_unk0x1ec.m_device;
+					cInputDevice* effect = owner->m_forceFeedback.m_device;
 					if (effect) {
-						if (owner->m_unk0x194 <= 0.0f) {
+						if (owner->m_rageBoost <= 0.0f) {
 							effect->RemoveSinePeriodic();
-							owner->m_unk0x1ec.m_sinePlaying = 0;
+							owner->m_forceFeedback.m_sinePlaying = 0;
 							return;
 						}
 
-						if (!owner->m_unk0x1ec.m_sinePlaying) {
+						if (!owner->m_forceFeedback.m_sinePlaying) {
 							effect->ApplySinePeriodic(100.0f, 0.5f);
-							owner->m_unk0x1ec.m_sinePlaying = 1;
+							owner->m_forceFeedback.m_sinePlaying = 1;
 						}
 					}
 				}
@@ -1322,7 +1322,7 @@ int cLegoSkeleton::UpdatePhysics()
 	if (!m_unk0x300) {
 		cLegoRacer* car = m_miniFig->m_racer;
 		if (car && m_miniFig->m_state == tMiniFigModeOnFoot) {
-			car->m_unk0xe4.FUN_inline_ResetGrip();
+			car->m_surface.FUN_inline_ResetGrip();
 			car = m_miniFig->m_racer;
 			if (car) {
 				Vector* velocity = &((cGeneralMobile*) car->GetCurrentMobile())->GetVel();

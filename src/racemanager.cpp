@@ -61,7 +61,7 @@ const float g_k0x52f7a8 = 99999.9f;
 
 inline cCheckPointObjectInfo* GetRaceState(int p_index)
 {
-	return gpRaceData->FUN_inline_Racer(p_index)->m_unk0x120;
+	return gpRaceData->FUN_inline_Racer(p_index)->m_raceProgress;
 }
 
 // The best race time of car p_index.
@@ -164,7 +164,7 @@ int cRaceManager::UpdateObject(float p_time)
 		}
 
 		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-			if (gpRaceData->FUN_inline_Racer(i)->m_unk0x68 == tRacerControlHuman) {
+			if (gpRaceData->FUN_inline_Racer(i)->m_racerControl == tRacerControlHuman) {
 				gTheGameManager.m_pHUDManager->GetHUDForRacer(gpRaceData->m_pRacer[i]);
 			}
 		}
@@ -211,8 +211,8 @@ int cRaceManager::UpdateObject(float p_time)
 		count = 0;
 		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
-			if (racer->m_unk0x68 == tRacerControlHuman || racer->m_unk0x68 == tRacerControlNetwork) {
-				cCheckPointObjectInfo* state = racer->m_unk0x120;
+			if (racer->m_racerControl == tRacerControlHuman || racer->m_racerControl == tRacerControlNetwork) {
+				cCheckPointObjectInfo* state = racer->m_raceProgress;
 				if (state->GetLap() > state->GetNumLaps()) {
 					if ((FUN_inline_Session()->m_serverState >= 7 && FUN_inline_Session()->m_serverState < 10) ||
 						(FUN_inline_Session()->m_clientState >= 9 && FUN_inline_Session()->m_clientState < 12)) {
@@ -227,7 +227,7 @@ int cRaceManager::UpdateObject(float p_time)
 					count++;
 				}
 			}
-			else if (racer->m_unk0xdc == tRacerModeCutScene) {
+			else if (racer->m_mode == tRacerModeCutScene) {
 				count++;
 			}
 		}
@@ -353,7 +353,7 @@ int cRaceManager::UpdateObject(float p_time)
 
 			m_endOfRaceEvents = 0;
 			if (m_winner != 0) {
-				int ilm = m_winner->m_unk0x6c;
+				int ilm = m_winner->m_controlType;
 				m_endOfRaceEvents = GetEndOfRaceScript(ilm == tRacerControlHuman);
 			}
 
@@ -916,7 +916,7 @@ void cRaceManager::AdjustDynamicCatchup()
 		float mid = (low + high) * 0.5f;
 		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			cLegoRacer* racer = gpRaceData->FUN_inline_Racer(i);
-			cCheckPointObjectInfo* state = racer->m_unk0x120;
+			cCheckPointObjectInfo* state = racer->m_raceProgress;
 			float diff = mid - ((float) state->GetLap() + state->m_progress);
 			if (diff < -0.25f) {
 				diff = -0.25f;
@@ -925,7 +925,7 @@ void cRaceManager::AdjustDynamicCatchup()
 				diff = 0.25f;
 			}
 
-			racer->m_unk0x128 = diff * 0.8f + 1.1f;
+			racer->m_torqueScale = diff * 0.8f + 1.1f;
 		}
 	}
 }

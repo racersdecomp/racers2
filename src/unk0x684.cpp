@@ -70,7 +70,7 @@ void cEffectCameraShaker::Update(float p_time)
 	for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 		cLegoRacer* kart = gpRaceData->m_pRacer[i];
 		if (kart) {
-			cCamera* car = kart->m_unk0xa8;
+			cCamera* car = kart->m_camera;
 			if (car) {
 				// zeroed by the constructor: sum's pieces are numbered at the add below, after push's (X16)
 				Vector sum(0.0f, 0.0f, 0.0f);
@@ -102,13 +102,13 @@ void cEffectCameraShaker::Update(float p_time)
 					sum += push;
 
 					// Rumble on the first frame of an entry.
-					if (kart->m_unk0x68 == 1) {
+					if (kart->m_racerControl == 1) {
 						cController* record = gpControlInterface->GetController(kart, 0, 0, 1);
 						if (record) {
 							cInputDevice* device = record->GetRealDevice();
 							if (device && device->IsAForceFeedbackDevice()) {
 								if (p_time + item->m_unk0x14 == item->m_unk0x10) {
-									cInputDevice* rumble = kart->m_unk0x1ec.m_device;
+									cInputDevice* rumble = kart->m_forceFeedback.m_device;
 									float life = item->m_unk0x10;
 									if (rumble) {
 										float mag = (float) sqrt(push.LengthSqZyx());

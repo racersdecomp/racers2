@@ -1964,7 +1964,7 @@ cLegoRacer* cSecondaryManager::InformRaceHasFinished()
 	int i;
 	for (i = 0; i < race->m_numberOfRacers; i++) {
 		cLegoRacer* car = race->m_pRacer[i];
-		if (car->m_unk0x120->GetRacePosition() == 1) {
+		if (car->m_raceProgress->GetRacePosition() == 1) {
 			result = car;
 			break;
 		}

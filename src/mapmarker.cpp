@@ -180,8 +180,8 @@ void cHUD::UpdateMap()
 		cCheckPointSupervisor* supervisor = gTheGameManager.m_pRaceManager->m_checkPointSupervisor;
 		for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			cOverlay* dot = m_sprites[0x12 + i];
-			cRacerGhostCar* replay = ((cLegoRacer*) gpRaceData->m_pRacer[i])->m_unk0x11c;
-			if (replay && replay->m_unk0x46530 == tGhostModePlayback && replay->m_unk0x00 == 0) {
+			cRacerGhostCar* replay = ((cLegoRacer*) gpRaceData->m_pRacer[i])->m_ghostCar;
+			if (replay && replay->m_ghostMode == tGhostModePlayback && replay->m_playing == 0) {
 				dot->SetVisibility(0);
 			}
 			else {

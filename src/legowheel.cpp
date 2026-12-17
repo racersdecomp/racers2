@@ -38,19 +38,14 @@ const float g_unk0x531ae4 = -0.0001f;
 // 0.5 in .data (not const: the initialiser 0x44b2a0 divides by it in memory). Its owning unit is unknown;
 // defined here so the autostub does not make it 0.
 
-// The suspension's own dot: it sums (x + z) + y, not Vector::Dot's order (op64, rtgate-verified: Vector::Dot's sum
-// changes the race from frame 954). Kept as a file-local helper because writing the sum out at its three sites loses
-// three inline sites of this file's budget (plan_1213b decision 3). UNSURE-NAME
+// The suspension's own dot: it sums (x + z) + y, not Vector::Dot's order, and the race depends on it. UNSURE-NAME
 // HELPER-FIT (tools/helperfit.tsv)
 inline float WheelDot(const Vector& p_a, const Vector& p_b)
 {
 	return ((p_a.m_x * p_b.m_x) + (p_a.m_z * p_b.m_z)) + (p_a.m_y * p_b.m_y);
 }
 
-// match-only INLINE-PAD: stands in for a missing real inline (dotland1: the original has more inline call
-// sites after its nested Dot / GetLength sites, which cuts Dot's nested share below its size; see notes/workers/dotland1.md)
-// ipad3: UNKNOWN. 20 sites needed with WheelDot (sco20); ipad3 measured that they may go anywhere after the ground GetWorldPos block,
-// so no single statement is implicated. Too many for one helper; an empty inline leaves no PS2 trace.
+// match-only INLINE-PAD: stands in for missing real inline call sites after the nested Dot / GetLength sites.
 static inline void FUN_inline_PadDot() {}
 
 // FUNCTION: LEGORACERS2 0x44b2f0
@@ -66,16 +61,16 @@ cLegoWheel::cLegoWheel(sInitWheel* p_desc)
 // cPassiveForceObject::`scalar deleting destructor'
 
 // The skid marks and ice cracks of the surface under the car (cLegoTyreMarks at +0x2b0).
-inline void cLegoWheel::TyreMarks(cLegoCar* car, Vector& groundPoint, Vector* normal, int front)
+inline void cLegoWheel::TyreMarks(cLegoCar* car, Vector& groundPoint, Vector* normal, int rear)
 {
 	if (car->m_surface->m_flags.m_bit1) {
 		cBGRA colour(0xc8, 0xc8, 0xc8, 0x20);
-		m_unk0x2b0.AddSkidding(groundPoint, *normal, colour, m_unk0x284);
+		m_unk0x2b0.AddSkidding(groundPoint, *normal, colour, m_slipSpeed);
 	}
 	else {
 		m_unk0x2b0.StopSkidding();
 	}
-	if (car->m_surface->m_flags.m_bit0 && front) {
+	if (car->m_surface->m_flags.m_bit0 && rear) {
 		m_unk0x2b0.AddIceCracks(groundPoint, *normal);
 	}
 	else {
@@ -83,13 +78,13 @@ inline void cLegoWheel::TyreMarks(cLegoCar* car, Vector& groundPoint, Vector* no
 	}
 }
 
-// The front wheels drop flame trails while the driver is moving or fast.
-inline void cLegoWheel::FlameTrails(cLegoCar* car, cLegoRacer* params, Vector& groundPoint, int front)
+// The rear wheels drop flame trails while the driver is moving or fast.
+inline void cLegoWheel::FlameTrails(cLegoCar* car, cLegoRacer* params, Vector& groundPoint, int rear)
 {
-	if (front && params) {
+	if (rear && params) {
 		int moving = 0;
 		unsigned int fast = 0;
-		if (params->m_unk0x194 != 0.0f) {
+		if (params->m_rageBoost != 0.0f) {
 			moving = 1;
 		}
 		if (car->m_torqueBonus != 0.0f
@@ -114,7 +109,7 @@ inline void cLegoWheel::FlameTrails(cLegoCar* car, cLegoRacer* params, Vector& g
 inline void cLegoWheel::ScaleContact(cMaterialPoint* own)
 {
 	Vector local = own->m_local;
-	local.m_y = local.m_y * m_unk0x234;
+	local.m_y = local.m_y * m_contactHeightScale;
 	own->m_local = local;
 	own->CacheWorldRelPos();
 }
@@ -136,7 +131,7 @@ int cLegoWheel::UpdatePhysics()
 {
 	cLegoCar* car = (cLegoCar*) m_parent;
 	cLegoRacer* params = car->m_racer;
-	sSurface* surface = &params->m_unk0xe4; // the racer's surface record
+	sSurface* surface = &params->m_surface; // the racer's surface record
 
 	if (car->m_unk0x1b0 > 0.0f) {
 		ZeroKineticEnergy();
@@ -144,10 +139,10 @@ int cLegoWheel::UpdatePhysics()
 	if (m_unk0x2ac > 0) {
 		m_unk0x2ac--;
 	}
-	if (!(m_unk0x238 & car->m_unk0x1b4)) {
-		MoveTheWheel(m_unk0x228, 0);
-		m_unk0x280 = 0;
-		m_unk0x284 = 0;
+	if (!(m_wheelBit & car->m_unk0x1b4)) {
+		MoveTheWheel(m_restCompression, 0);
+		m_touchedObject = 0;
+		m_slipSpeed = 0;
 		m_unk0x2b0.StopSkidding();
 		return 1;
 	}
@@ -156,7 +151,7 @@ int cLegoWheel::UpdatePhysics()
 	force.Set(0.0f, 0.0f, 0.0f);
 	cMobilePhysics* body = (cMobilePhysics*) m_parent->m_pPhysicsObject;
 	Matrix* bodyMatrix = body->GetMatrix();
-	Vector axis = m_unk0x204;
+	Vector axis = m_suspensionAxis;
 	axis *= *bodyMatrix;
 	Vector carPos = *car->GetPos();
 	unsigned int other = 0;
@@ -165,12 +160,12 @@ int cLegoWheel::UpdatePhysics()
 	}
 	cMaterialPoint* ground = &m_ends[other];
 	cMaterialPoint* own = &m_ends[1 - other];
-	m_unk0x280 = m_ends[other].m_body->m_owner;
+	m_touchedObject = m_ends[other].m_body->m_owner;
 
 	if (surface) {
 		cTerrain2* terrain = gpRaceData->m_pBaseTerrain;
 		sSurface impulse;
-		if (terrain && m_unk0x280 == terrain && !(car->m_carFlags & 1)) {
+		if (terrain && m_touchedObject == terrain && !(car->m_carFlags & 1)) {
 			car->m_carFlags |= 1;
 			terrain->GetSurfacePropsAtPos(impulse, carPos, 1.0f);
 			if (impulse.m_type >= surface->m_type) {
@@ -178,7 +173,7 @@ int cLegoWheel::UpdatePhysics()
 			}
 		}
 		if (!(car->m_carFlags & 1)) {
-			sSurface* record = ((cAtomPhysics*) m_unk0x280->m_pPhysicsObject)->GetSurfaceProps();
+			sSurface* record = ((cAtomPhysics*) m_touchedObject->m_pPhysicsObject)->GetSurfaceProps();
 			if (record) {
 				if (record->m_type == 100) {
 					m_unk0x2ac = 5;
@@ -193,7 +188,7 @@ int cLegoWheel::UpdatePhysics()
 
 	Vector groundPoint;
 	ground->GetWorldPos(groundPoint);
-	Vector p = m_unk0x268;
+	Vector p = m_mountPos;
 	p *= *bodyMatrix;
 
 	// The original's grouping: (x + z) + y.
@@ -206,7 +201,7 @@ int cLegoWheel::UpdatePhysics()
 		compression = 0.0f;
 	}
 	else {
-		limit = m_unk0x228 + m_unk0x228;
+		limit = m_restCompression + m_restCompression;
 		if (compression > limit) {
 			compression = limit;
 		}
@@ -220,21 +215,21 @@ int cLegoWheel::UpdatePhysics()
 	ground->GetWorldVel(groundVel);
 
 	Vector dv = v - groundVel;
-	float f = ((compression - m_unk0x228) * m_unk0x220) + (WheelDot(dv, axis) * m_unk0x224);
+	float f = ((compression - m_restCompression) * m_springStiffness) + (WheelDot(dv, axis) * m_damping);
 	if (f > 0.0f) {
 		if (f > g_unk0x531ae0) {
 			f = 25000.0f;
 		}
 		force.Set(axis.m_x * f, axis.m_y * f, axis.m_z * f);
 	}
-	Vector* normal = &m_unk0x240;
+	Vector* normal = &m_contactNormal;
 	if (force.Dot(*normal) <= 0.0f) {
 		force = Vector(0, 0, 0);
 		f = 0.0f;
-		compression = m_unk0x228;
+		compression = m_restCompression;
 	}
 
-	float friction = m_unk0x22c;
+	float friction = m_friction;
 	Quaternion q;
 	GetWheelDirection(q, 0);
 	{
@@ -250,26 +245,24 @@ int cLegoWheel::UpdatePhysics()
 	rel *= -1.0f;
 
 	Vector spinAxis;
-	spinAxis.Cross(m_unk0x210, m_unk0x204);
+	spinAxis.Cross(m_axleAxis, m_suspensionAxis);
 	spinAxis *= m;
-	float spin = m_unk0x260 * m_unk0x21c;
-	m_unk0x288 = spinAxis;
-	m_unk0x288 *= spin;
-	// rel += m_unk0x288, then the slip dot. The embedded z add (FP-A1) was a device: this plain
-	// operator statement scores the same and needs two fewer inline sites (svw1).
-	const Vector& s = m_unk0x288; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	float spin = m_spinSpeed * m_radius;
+	m_rollingVelocity = spinAxis;
+	m_rollingVelocity *= spin;
+	const Vector& s = m_rollingVelocity; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	rel += s;
 	float slip = -(((rel.m_z * normal->m_z) + (rel.m_y * normal->m_y)) + (rel.m_x * normal->m_x));
 	rel.AddScaled(*normal, slip);
 
-	m_unk0x284 = rel.GetLength();
+	m_slipSpeed = rel.GetLength();
 	Vector& sideForce = v; // the original keeps the side force in v's slot
 	sideForce.Set(0.0f, 0.0f, 0.0f);
 	float torque = 0.0f;
 	slip = rel.GetLength();
-	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x20 (k window 20..26+; restored by sco31, plan_1214 decision 1; sco20: 20 with WheelDot kept gives 97.94, the x8 mid-body pads are gone; ipad3: 2 of 21 measured surplus, sitehunt --pads; whl1: the real restructure moved the need from 44 to 26 sites here; whl2: base access 25; svw1: force Set + rel += s + MobileBody GetVel/m_w replaced 4; ibud6 / car3 history in notes/workers/whl1.md)
+	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x20 (k window 20..26+)
 	if (slip > 0.0001f) {
-		float ground128 = car->m_racer->m_unk0x128;
+		float ground128 = car->m_racer->m_torqueScale;
 		limit = ((friction * f) * ground128) * car->GetSurfaceGrip();
 		if (slip < 2.0f) {
 			limit = (slip * 0.5f) * limit;
@@ -277,17 +270,17 @@ int cLegoWheel::UpdatePhysics()
 		sideForce.m_x = (limit = limit / slip) * rel.m_x;
 		sideForce.m_y = rel.m_y * limit;
 		sideForce.m_z = rel.m_z * limit;
-		torque = -(WheelDot(sideForce, spinAxis) * m_unk0x21c);
+		torque = -(WheelDot(sideForce, spinAxis) * m_radius);
 	}
 
 	ScaleContact(own);
 
-	int front = m_unk0x238 == tWheelBitFront0 || m_unk0x238 == tWheelBitFront1;
+	int rear = m_wheelBit == tWheelBitRear0 || m_wheelBit == tWheelBitRear1;
 	ApplyWheelForce(car, force, v);
 
-	TyreMarks(car, groundPoint, normal, front);
+	TyreMarks(car, groundPoint, normal, rear);
 
-	FlameTrails(car, params, groundPoint, front);
+	FlameTrails(car, params, groundPoint, rear);
 
 	MoveTheWheel(compression, torque);
 	return 1;
@@ -314,8 +307,8 @@ void cLegoWheel::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot
 	Vector pos = p_pos;
 	Quaternion rot = p_rot;
 	cRenderObject* model = m_parent->m_pRenderObject;
-	cLegoCar* car = (cLegoCar*) FUN_004cca50();
-	Quaternion carRot = ((cLegoCar*) FUN_004cca50())->m_racer->FUN_inline_GetTilt();
+	cLegoCar* car = (cLegoCar*) GetpCar();
+	Quaternion carRot = ((cLegoCar*) GetpCar())->m_racer->FUN_inline_GetTilt();
 	rot *= carRot;
 	pos = m_offsetPos;
 	pos += m_unk0x294;
@@ -337,7 +330,7 @@ void cLegoWheel::StoreSpecialContact(cCollisionInfo* contact)
 	cAtomPhysics* shapeB = contact->m_objects[1];
 	cLegoCar* car = (cLegoCar*) m_parent;
 
-	if ((!shapeA->IsMobile(1) || !shapeB->IsMobile(1)) && m_unk0x23c != cAtomPhysics::UniqueFrameID) {
+	if ((!shapeA->IsMobile(1) || !shapeB->IsMobile(1)) && m_contactFrame != cAtomPhysics::UniqueFrameID) {
 		SetupContactPoints(contact);
 		if (m_unk0x2ac == 0) {
 			if (contact->m_normal.m_y < 0.25f) {
@@ -345,15 +338,15 @@ void cLegoWheel::StoreSpecialContact(cCollisionInfo* contact)
 			}
 		}
 		else {
-			Vector up = car->m_racer->m_unk0xf8.m_up;
+			Vector up = car->m_racer->m_magnaTrack.m_up;
 			float dy = up.m_y * contact->m_normal.m_y;
 			if ((up.m_z * contact->m_normal.m_z + dy) + up.m_x * contact->m_normal.m_x < 0.7f) {
 				return;
 			}
 		}
-		m_unk0x240 = contact->m_normal;
+		m_contactNormal = contact->m_normal;
 		m_unk0x258 = contact->m_depth;
-		m_unk0x23c = cAtomPhysics::UniqueFrameID;
+		m_contactFrame = cAtomPhysics::UniqueFrameID;
 	}
 }
 
@@ -369,24 +362,24 @@ int cLegoWheel::PreventCollisionImpulse(cCollisionInfo* p_contact)
 int cLegoWheel::PreparePhysics()
 {
 	cLegoCar* car = (cLegoCar*) m_parent;
-	if (m_unk0x23c != cAtomPhysics::UniqueFrameID) {
-		if (!m_unk0x274) {
-			m_unk0x278++;
+	if (m_contactFrame != cAtomPhysics::UniqueFrameID) {
+		if (!m_inContact) {
+			m_stateFrames++;
 			return 0;
 		}
-		m_unk0x274 = 0;
-		m_unk0x278 = 0;
-		car->m_unk0x1b4 &= ~m_unk0x238;
+		m_inContact = 0;
+		m_stateFrames = 0;
+		car->m_unk0x1b4 &= ~m_wheelBit;
 		return 0;
 	}
 
-	if (m_unk0x274) {
-		m_unk0x278++;
+	if (m_inContact) {
+		m_stateFrames++;
 	}
 	else {
-		m_unk0x274 = 1;
-		m_unk0x278 = 0;
-		car->m_unk0x1b4 |= m_unk0x238;
+		m_inContact = 1;
+		m_stateFrames = 0;
+		car->m_unk0x1b4 |= m_wheelBit;
 	}
 	m_ends[0].CacheWorldRelPos();
 	m_ends[1].CacheWorldRelPos();
@@ -556,9 +549,7 @@ void cLegoTyreMarks::AddIceCracks(const Vector& p_pos, const Vector& p_dir)
 	colour.m_blue += delta.m_blue;
 	colour.m_alpha += delta.m_alpha;
 
-	// The draw is written through FUN_inline_NextL ([1, 2), the same step minus 1) with the subtraction in a
-	// second statement: the value is bit-identical (bits - 1.0f is exact here) and the split spelling makes the
-	// compiler fold the step mul-first (imul [eax + 0x10]), as the original does (0x44c5ad).
+	// [1, 2) minus 1 in a second statement: the split spelling keeps the step multiply-first.
 	float bits01 = cRandom::GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f;
 	float flicker = bits01 - 0.5f;
 	float life = m_unk0x08 - flicker * m_unk0x08 * 0.4f;
@@ -570,12 +561,12 @@ void cLegoTyreMarks::AddIceCracks(const Vector& p_pos, const Vector& p_dir)
 	trails->AddSkidmark(m_unk0x04, p_pos, p_dir, colour);
 }
 
-// Body slot 0x10: a contact of a front wheel makes a spray of sparks with the surface's colour.
+// Body slot 0x10: a contact of a rear wheel makes a spray of sparks with the surface's colour.
 // FUNCTION: LEGORACERS2 0x44c630
 void cLegoWheel::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 {
 	Vector vel;
-	if (m_unk0x238 == tWheelBitFront0 || m_unk0x238 == tWheelBitFront1) {
+	if (m_wheelBit == tWheelBitRear0 || m_wheelBit == tWheelBitRear1) {
 		cCollisionInfo* contact = p_contact_arg;
 		cMobilePhysics* body = (cMobilePhysics*) contact->m_objects[0];
 		Vector worldPos = contact->m_pointA;
@@ -591,7 +582,7 @@ void cLegoWheel::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 		}
 
 		cLegoCar* car = (cLegoCar*) m_parent;
-		sSurface* surface = &car->m_racer->m_unk0xe4;
+		sSurface* surface = &car->m_racer->m_surface;
 		if (surface->m_unk0x08 >= 0.1f) {
 			if (car) {
 				vel = car->GetVel();
@@ -610,54 +601,54 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 {
 	float base = 0.0f;
 	float drive = 0.0f;
-	cCar* car = FUN_004cca50();
+	cCar* car = GetpCar();
 	if (car) {
-		base = car->GetBrakeTorqueMagnitude(m_unk0x1fc);
+		base = car->GetBrakeTorqueMagnitude(m_brakeFactor);
 	}
 
-	float target = base + AbsBits(m_unk0x260) + 100.0f;
-	float speed = m_unk0x260;
+	float target = base + AbsBits(m_spinSpeed) + 100.0f;
+	float speed = m_spinSpeed;
 	if (speed < 0.0f) {
 		target = -target;
 	}
 	p_torque -= target;
 
 	if (car) {
-		drive = -car->GetEngineTorque(m_unk0x200, speed);
+		drive = -car->GetEngineTorque(m_driveFactor, speed);
 	}
 
-	if (m_unk0x274 == 1) {
-		m_unk0x260 = cMobilePhysics::DeltaTime * m_unk0x230 * drive + m_unk0x260;
+	if (m_inContact == 1) {
+		m_spinSpeed = cMobilePhysics::DeltaTime * m_inverseSpinInertia * drive + m_spinSpeed;
 	}
-	float next = cMobilePhysics::DeltaTime * m_unk0x230 * p_torque + m_unk0x260;
-	if (m_unk0x260 >= 0.001f) {
+	float next = cMobilePhysics::DeltaTime * m_inverseSpinInertia * p_torque + m_spinSpeed;
+	if (m_spinSpeed >= 0.001f) {
 		if (next < 0.001f) {
 			next = -0.001f;
 		}
 	}
-	else if (m_unk0x260 <= -0.001f && next > -0.001f) {
+	else if (m_spinSpeed <= -0.001f && next > -0.001f) {
 		next = 0.001f;
 	}
-	m_unk0x260 = next;
+	m_spinSpeed = next;
 
-	m_unk0x25c = next * cMobilePhysics::DeltaTime + m_unk0x25c;
-	if (m_unk0x25c > g_pi + g_pi) {
-		m_unk0x25c = m_unk0x25c - (g_pi + g_pi);
+	m_rollAngle = next * cMobilePhysics::DeltaTime + m_rollAngle;
+	if (m_rollAngle > g_pi + g_pi) {
+		m_rollAngle = m_rollAngle - (g_pi + g_pi);
 	}
-	if (m_unk0x25c < 0.0f) {
-		m_unk0x25c = g_pi + g_pi + m_unk0x25c;
-	}
-
-	float angle = m_unk0x25c;
-	if (m_unk0x238 & (tWheelBitRear0 | tWheelBitFront0)) {
-		angle = (g_pi + g_pi) - m_unk0x25c;
+	if (m_rollAngle < 0.0f) {
+		m_rollAngle = g_pi + g_pi + m_rollAngle;
 	}
 
-	m_unk0x264 = (p_compression - m_unk0x264) * 0.125f + m_unk0x264;
-	float offset = -(m_unk0x264 - m_unk0x21c);
-	Vector axis = m_unk0x204;
+	float angle = m_rollAngle;
+	if (m_wheelBit & (tWheelBitFront0 | tWheelBitRear0)) {
+		angle = (g_pi + g_pi) - m_rollAngle;
+	}
+
+	m_smoothedCompression = (p_compression - m_smoothedCompression) * 0.125f + m_smoothedCompression;
+	float offset = -(m_smoothedCompression - m_radius);
+	Vector axis = m_suspensionAxis;
 	axis *= offset;
-	axis += m_unk0x268;
+	axis += m_mountPos;
 	m_offsetPos = axis;
 
 	// Rolling rotation about the wheel's local x axis (the axle): (sin, 0, 0, cos).

@@ -39,8 +39,8 @@ void cMagnaTrack::Reset()
 // FUNCTION: LEGORACERS2 0x44cbe0
 void cMagnaTrack::Update()
 {
-	if (m_owner->m_unk0xe4.m_type == 100) {
-		m_owner->m_unk0xd8 |= 4;
+	if (m_owner->m_surface.m_type == 100) {
+		m_owner->m_racerFlags |= 4;
 		m_timer = m_MaxTimer;
 	}
 
@@ -49,7 +49,7 @@ void cMagnaTrack::Update()
 		if (m_timer < 0) {
 			m_timer = 0;
 			if (m_owner) {
-				m_owner->m_unk0xd8 &= ~4;
+				m_owner->m_racerFlags &= ~4;
 			}
 		}
 
