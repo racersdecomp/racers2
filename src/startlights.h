@@ -161,8 +161,8 @@ class cEventList;
 // and the constructor takes a pointer to one). Being a separate object copied from the head
 // temporary is what gives 0x40ba40 its second 0x34-byte stack slot. (Moved here from
 // racemanager.cpp by hdrsys2: its own class's header.)
-struct sStartLightsManagerDesc : public sInitCObject {
-	sStartLightsManagerDesc(const sInitCObject& p_head) : sInitCObject(p_head) {}
+struct sInitStartOfRace : public sInitCObject {
+	sInitStartOfRace(const sInitCObject& p_head) : sInitCObject(p_head) {}
 };
 
 // UNSURE-NAME: states of cStartOfRace::m_state, named after what the code does in each.
@@ -181,7 +181,7 @@ enum eStartOfRaceState {
 // VTABLE: LEGORACERS2 0x52f964
 class cStartOfRace : public cObject {
 public:
-	cStartOfRace(sObjectDesc* p_desc);
+	cStartOfRace(sInitStartOfRace* p_desc);
 	~cStartOfRace();
 
 	void InitialiseObject();           // 0x4103c0

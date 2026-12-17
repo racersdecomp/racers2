@@ -242,7 +242,7 @@ void cSecondaryManager::InitialiseObject()
 	m_pMouseControl->Initialise();
 
 	sInitCObject camHead(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
-	sCameraDesc desc(camHead, cRect(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
+	sInitCamera desc(camHead, cRect(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
 	m_pCamera = new cCamera(&desc);
 	m_pCamera->InitialiseObject();
 	cObjectControl* flags = &m_pCamera->GetControl();
@@ -1614,21 +1614,8 @@ void cSecondaryManager::SetVideoToPlay(const char* p_name)
 // Four floats set in the body of an inline constructor (the original's temporaries: one stack slot
 // per argument, like sQuatC / Vector).
 
-// The directional lights' description: the header (the original copies g_patchInit into a
-// header local first and that into the description) and what cLight and
-// cDirectionalLight read at 0x34 / 0x64 (sLightDesc layout; 0x70 bytes on the stack).
-struct sGfLightDesc : public sInitCObject {
-	sGfLightDesc(const sInitCObject& p_head, const sColour& p_ambient, const sColour& p_diffuse, const sColour& p_specular,
-		const Vector& p_direction)
-		: sInitCObject(p_head), m_ambient(p_ambient), m_diffuse(p_diffuse), m_specular(p_specular), m_direction(p_direction)
-	{
-	}
-
-	sColour m_ambient;          // 0x34
-	sColour m_diffuse;          // 0x44
-	sColour m_specular;         // 0x54
-	Vector m_direction;        // 0x64
-};
+// The directional lights' description is light.h sInitDirectionalLight (the original copies g_patchInit into a
+// header local first and that into the description; 0x70 bytes on the stack).
 
 // FUNCTION: LEGORACERS2 0x4297d0
 void cSecondaryManager::StartFrontEnd(int p_world)
@@ -1671,7 +1658,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 
 	// The three cameras.
 	sInitCObject camHead(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
-	sCameraDesc desc(camHead, cRect(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
+	sInitCamera desc(camHead, cRect(0, 0, 0, 0), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, 1, 0.01f);
 	for (i = 0; i < 3; i++) {
 		m_pCamera3D[i] = new cCamera(&desc);
 		m_pCamera3D[i]->InitialiseObject();
@@ -1700,9 +1687,9 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 
 	// The three directional lights. REAL BUG fixed (L1b): the colours were given in the order of the
 	// two-argument constructor (sLightInit), which swapped cLight's 0x10 and 0x20 colours against the
-	// original; the original builds an sLightDesc-shaped block and uses the one-argument constructor.
+	// original; the original builds an sInitDirectionalLight and uses the one-argument constructor.
 	sInitCObject head = g_patchInit;
-	sGfLightDesc lightDesc(head, sColour(0.5f, 0.5f, 0.5f, 1.0f), sColour(1.0f, 1.0f, 1.0f, 1.0f),
+	sInitDirectionalLight lightDesc(head, sColour(0.5f, 0.5f, 0.5f, 1.0f), sColour(1.0f, 1.0f, 1.0f, 1.0f),
 		sColour(0.5f, 0.5f, 0.5f, 1.0f), Vector(0.0f, -1.0f, 0.0f));
 	for (i = 0; i < 3; i++) {
 		m_pDirLight[i] = new cDirectionalLight(&lightDesc);
