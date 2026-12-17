@@ -4,38 +4,35 @@
 #include "generalmobile.h"
 #include "objectfactory.h"
 
-// Unit 0x4c77b0 - 0x4c8160: cCar (factory name "cCar"; the create function loads
-// "Game Data\Objects\Cars\Rob's Mini\Mini Wheel.md2"), its factory (g_carFactory, 0x67b648) and a few
-// helpers. The class is a cGeneralMobileFadable (cGeneralMobile subclass); the +0x58 body vtable is 0x536680,
-// whose slot 19 is cCar::VTable0x4c (0x4c80d0, zeroes four vectors of the body).
+// Unit 0x4c77b0 - 0x4c8160: cCar (factory name "cCar"), a cGeneralMobileFadable driven by engine torque, steer
+// angle and brake torque, with four cWheel children; its factory and helpers. ZeroKineticEnergy overrides a
+// cMobilePhysics slot.
 
-// Description of a cCar (PS2 sInitCar: cCar::cCar(sInitCar*); no PS2 layout): sInitGeneralMobile plus five floats at 0xf0.
-// Base, not member: the PS2 cCar ctor passes the pointer unchanged to cGeneralMobile(eObjType, sInitGeneralMobile*).
-// sInitGeneralMobile 0xf0-0xfc read as floats by cCar.
+// Description of a cCar (PS2 sInitCar: cCar::cCar(sInitCar*); no PS2 layout): sInitGeneralMobile plus five floats
+// at 0xf0. Base, not member: the pointer is passed unchanged to the cGeneralMobile constructor.
 struct sCarDescFloats {
-	float m_unk0xf0; // 0xf0
-	float m_unk0xf4; // 0xf4
-	float m_unk0xf8; // 0xf8
-	float m_unk0xfc; // 0xfc
+	float m_maxEngineTorque; // 0xf0 UNSURE-NAME
+	float m_engineTorqueRate; // 0xf4 UNSURE-NAME
+	float m_maxSteerAngle; // 0xf8 UNSURE-NAME
+	float m_steerRate; // 0xfc UNSURE-NAME
 };
 
-// The constructor / empty destructor are legocar.cpp's function-local static's (CreateALegoCar 0x443360; op165: was
-// legocar.cpp's sLcLegoCarDesc twin with the head as a member).
+// The constructor and empty destructor serve CreateALegoCar's function-local static (legocar.cpp).
 // SIZE 0x104
 struct sInitCar : public sInitGeneralMobile {
 	sInitCar(const sInitGeneralMobile& p_head) : sInitGeneralMobile(p_head)
 	{
-		m_unk0xf0.m_unk0xf0 = 10000.0f;
-		m_unk0xf0.m_unk0xf4 = 1.0f;
-		m_unk0xf0.m_unk0xf8 = 0.8f;
-		m_unk0xf0.m_unk0xfc = 1.0f;
-		m_unk0x100 = 2000.0f;
+		m_driveValues.m_maxEngineTorque = 10000.0f;
+		m_driveValues.m_engineTorqueRate = 1.0f;
+		m_driveValues.m_maxSteerAngle = 0.8f;
+		m_driveValues.m_steerRate = 1.0f;
+		m_maxBrakeTorque = 2000.0f;
 	}
 	~sInitCar() {}
 
-	sCarDescFloats m_unk0xf0; // 0xf0
-	float m_unk0x100; // 0x100
-	sCarDescFloats* FUN_inline_Floats() { return &m_unk0xf0; }
+	sCarDescFloats m_driveValues; // 0xf0 UNSURE-NAME
+	float m_maxBrakeTorque; // 0x100 UNSURE-NAME
+	sCarDescFloats* FUN_inline_Floats() { return &m_driveValues; }
 };
 
 
@@ -65,14 +62,14 @@ public:
 	float m_engineTorque;       // 0x18c
 	float m_steerAngle;       // 0x190
 	float m_brakeTorqueMagnitude;       // 0x194
-	float m_unk0x198;       // 0x198
-	float m_unk0x19c;       // 0x19c
-	float m_unk0x1a0;       // 0x1a0
-	float m_unk0x1a4;       // 0x1a4
-	float m_unk0x1a8;       // 0x1a8
-	unsigned int m_unk0x1ac; // 0x1ac
-	float m_unk0x1b0;       // 0x1b0
-	int m_unk0x1b4;         // 0x1b4
+	float m_maxSteerAngle;       // 0x198 UNSURE-NAME
+	float m_steerRate;       // 0x19c steer angle added per unit of stick per update. UNSURE-NAME
+	float m_maxEngineTorque;       // 0x1a0 clamp on the engine torque either way. UNSURE-NAME
+	float m_engineTorqueRate;       // 0x1a4 fraction of the maximum gained per unit of throttle. UNSURE-NAME
+	float m_maxBrakeTorque;       // 0x1a8 brake torque with the brake held. UNSURE-NAME
+	unsigned int m_controlFlags; // 0x1ac 1: do not read the controller, 2: no engine, 4: full brake, 8: held at rest. UNSURE-NAME
+	float m_killMotionTime;       // 0x1b0 RequestKillMotion time left; the body is stopped while positive. UNSURE-NAME
+	int m_contactWheelBits;         // 0x1b4 OR of the m_wheelBit of each wheel in contact. UNSURE-NAME
 public: // PS2 method names
 	void OtherWheelOnAxleIsTouching(int); // PS2 cCar::OtherWheelOnAxleIsTouching(int): stripped on PS2, absent from PS2 function list; void is a placeholder
 };

@@ -317,10 +317,10 @@ void cLegoNormalRacer::SetOrientation(const Quaternion& p_rot, int p_b)
 static inline void SetCarFlag(cLegoCar* p_car, unsigned int p_mask, int p_on)
 {
 	if (p_on) {
-		p_car->m_unk0x1ac |= p_mask;
+		p_car->m_controlFlags |= p_mask;
 	}
 	else {
-		p_car->m_unk0x1ac &= ~p_mask;
+		p_car->m_controlFlags &= ~p_mask;
 	}
 }
 

@@ -21,7 +21,7 @@
 
 #include <string.h>
 
-// ci-ui merge: views of other units forward inline to the real classes.
+// Views of other units forward inline to the real classes.
 #include "inputstate.h"
 #include "gameflow.h"
 #include "memmanager.h"
@@ -61,7 +61,7 @@ extern const float g_unk0x533338 = -1.0f / 30.0f;
 // GLOBAL: LEGORACERS2 0x572e1c
 cEventList* cEventList::m_pEventTable[64];
 
-// PS2 cEventList statics of Scripted Event List.cpp (moved from eventlist.cpp, gtu1).
+// PS2 cEventList statics of Scripted Event List.cpp.
 // GLOBAL: LEGORACERS2 0x572f28
 char cEventList::m_Keyword[0x40]; // PS2 cEventList::m_Keyword; 0x572f68 is this unit's g_noName
 
@@ -87,8 +87,8 @@ int cEventList::m_bAnyScriptActive = 0;
 // FUNCTION: LEGORACERS2 0x47efa0
 cEventList::cEventList(sFileName& p_name)
 	: cObject(tGeneralM2, &g_cutSceneInit, 0), m_state(tEventListStateInactive), m_validTriggerObject(0), m_actorCount(0), m_soundCount(0),
-	  m_numEvents(0), m_endTime(0), m_unk0x9c8(1), m_unk0x9cc(1), m_hasCarPosition(0), m_hasFigPosition(0), m_unk0x9f0(0),
-	  m_unk0xa2c(), m_name(p_name), m_unk0xac0("noname"), m_unk0xad8(0), m_unk0xadc(0)
+	  m_numEvents(0), m_endTime(0), m_canCancel(1), m_fadeIn(1), m_hasCarPosition(0), m_hasFigPosition(0), m_savePositions(0),
+	  m_unk0xa2c(), m_name(p_name), m_scriptName("noname"), m_storyScript(0), m_jumpPointWorld(0)
 {
 }
 
@@ -210,22 +210,22 @@ int cEventList::ProcessStateActive(float p_time)
 		float time = p_time + m_time;
 		m_time = time;
 		if (time >= 0.0f) {
-			if (m_unk0x9f0 != 0) {
-				Vector* pos = m_unk0x60->GetPosition();
-				m_unk0x9f4 = *pos;
-				Quaternion* rot = m_unk0x60->GetOrientation();
-				m_unk0xa00 = *rot;
+			if (m_savePositions != 0) {
+				Vector* pos = m_racer->GetPosition();
+				m_savedPosition = *pos;
+				Quaternion* rot = m_racer->GetOrientation();
+				m_savedOrientation = *rot;
 			}
 
-			m_unk0x60->SetPosition(m_carPosition->m_pos, 0);
-			m_unk0x60->SetOrientation(m_carPosition->m_rot, 0);
-			m_unk0x60->FreezePlayer(1);
+			m_racer->SetPosition(m_carPosition->m_pos, 0);
+			m_racer->SetOrientation(m_carPosition->m_rot, 0);
+			m_racer->FreezePlayer(1);
 			if (m_hasFigPosition != 0) {
-				if (m_unk0x64 != tRacerModeOnFoot) {
-					((cLegoNormalRacer*) m_unk0x60)->SetModeStanding();
+				if (m_racerMode != tRacerModeOnFoot) {
+					((cLegoNormalRacer*) m_racer)->SetModeStanding();
 				}
 
-				cGeneralMobile* node = m_unk0x60->GetCurrentMobile();
+				cGeneralMobile* node = m_racer->GetCurrentMobile();
 				node->SetPos(m_figPosition->m_pos);
 				node->SetRot(m_figPosition->m_rot);
 				node->GetControl().SetPhysicsSleep(1);
@@ -254,10 +254,10 @@ int cEventList::ProcessStateYesNo(float p_time)
 	if (state->IsYesNoSubMenuActive() == 0) {
 		if (state->GetLastYesNoSubMenuResult() != 0) {
 			m_state = tEventListStateActive;
-			m_unk0xa3c = tEventListResultYes;
+			m_result = tEventListResultYes;
 		}
 		else {
-			m_unk0xa3c = tEventListResultNo;
+			m_result = tEventListResultNo;
 			DeActivate();
 		}
 
@@ -306,14 +306,14 @@ void cEventList::ExecutePendingEvents()
 			m_nextEvent++;
 		}
 
-		if (m_unk0x9c8) {
+		if (m_canCancel) {
 			unsigned int buttons = FUN_inline_SecondaryManager()->m_pControls->ReadButtons() & 0x202;
-			if (!buttons && !m_unk0x9d0) {
-				m_unk0x9d0 = 1;
+			if (!buttons && !m_skipArmed) {
+				m_skipArmed = 1;
 			}
-			else if (buttons && m_unk0x9d0) {
-				if (!m_unk0xa3c) {
-					m_unk0xa3c = tEventListResultSkipped;
+			else if (buttons && m_skipArmed) {
+				if (!m_result) {
+					m_result = tEventListResultSkipped;
 				}
 				DeActivate();
 			}
@@ -394,7 +394,7 @@ void cEventList::Destroy(sFileName& p_name)
 cEventList* cEventList::GetEventList(const char* p_name)
 {
 	for (int i = 0; i < cEventList::m_numLoaded; i++) {
-		if (strcmp(cEventList::m_pEventTable[i]->m_unk0xac0.m_name, p_name) == 0) {
+		if (strcmp(cEventList::m_pEventTable[i]->m_scriptName.m_name, p_name) == 0) {
 			return cEventList::m_pEventTable[i];
 		}
 	}
@@ -405,26 +405,26 @@ cEventList* cEventList::GetEventList(const char* p_name)
 // FUNCTION: LEGORACERS2 0x47fa00
 void cEventList::Activate(cLegoRacer* p_target, int p_a)
 {
-	if (m_unk0xadc != 0) {
-		gTheGameManager.m_pFoyerManager->ActivateJumpPointScript(m_unk0xadc);
+	if (m_jumpPointWorld != 0) {
+		gTheGameManager.m_pFoyerManager->ActivateJumpPointScript(m_jumpPointWorld);
 		return;
 	}
 
 	if (p_target->m_racerType == 1) {
 		m_state = tEventListStateActive;
-		m_unk0x60 = p_target;
-		m_unk0x64 = p_target->m_mode;
+		m_racer = p_target;
+		m_racerMode = p_target->m_mode;
 		m_nextEvent = 0;
-		m_unk0xa10 = tFastForwardOff;
-		m_unk0xa3c = 0;
-		m_unk0x9d0 = 0;
+		m_fastForwardState = tFastForwardOff;
+		m_result = 0;
+		m_skipArmed = 0;
 		SetSpeed(1.0f);
 		cLegoSkeleton* model = ((cLegoNormalRacer*) p_target)->m_unk0x1f4->m_body;
 		m_actors->SetSkeleton(model);
 		model->GetControl().SetPhysicsSleep(1);
 		cCinematicDirector* state = cCinematicDirector::Instance();
-		int viewport = gpRaceData->m_racerData[m_unk0x60->m_racerID].m_camera;
-		m_unk0x5c = state->GetViewportState(viewport);
+		int viewport = gpRaceData->m_racerData[m_racer->m_racerID].m_camera;
+		m_viewportState = state->GetViewportState(viewport);
 		if (m_hasCarPosition != 0) {
 			gTheGameManager.m_pHUDManager->SetHUDArrowEnabled(p_target, 0);
 			float startTime;
@@ -457,8 +457,8 @@ void cEventList::Activate(cLegoRacer* p_target, int p_a)
 void cEventList::DeActivate()
 {
 	FlushPositionEvents();
-	int player = gpRaceData->m_racerData[m_unk0x60->m_racerID].m_camera;
-	cCinematicDirector::Instance()->SetViewportState(player, m_unk0x5c);
+	int player = gpRaceData->m_racerData[m_racer->m_racerID].m_camera;
+	cCinematicDirector::Instance()->SetViewportState(player, m_viewportState);
 	gTheGameManager.m_pNPCTextManager->RemoveNPCText();
 	End();
 	cSplineLinker** overlay = m_overlays;
@@ -466,37 +466,37 @@ void cEventList::DeActivate()
 		(*overlay)->StopMotion();
 	}
 
-	if (m_unk0x60->m_camera != 0) {
-		m_unk0x60->m_snapCamera = 1;
+	if (m_racer->m_camera != 0) {
+		m_racer->m_snapCamera = 1;
 	}
 
 	SetSpeed(1.0f);
 	if (m_hasCarPosition != 0) {
-		m_unk0x60->SetIgnoreControllerInputs(0);
-		m_unk0x60->StopPlayerMoving(0);
-		m_unk0x60->FreezePlayer(0);
-		m_unk0x60->EndCutScene();
-		if (m_unk0xa3c == tEventListResultSkipped || m_unk0xa3c == tEventListResultNo || m_unk0x9cc != 0) {
+		m_racer->SetIgnoreControllerInputs(0);
+		m_racer->StopPlayerMoving(0);
+		m_racer->FreezePlayer(0);
+		m_racer->EndCutScene();
+		if (m_result == tEventListResultSkipped || m_result == tEventListResultNo || m_fadeIn != 0) {
 			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(tScreenFadeIn, 0);
 		}
 
 		if (m_hasFigPosition != 0) {
-			m_unk0x60->GetCurrentMobile()->GetControl().SetPhysicsSleep(0);
-			if (m_unk0x64 != tRacerModeOnFoot) {
-				((cLegoNormalRacer*) m_unk0x60)->SetModeDriving();
+			m_racer->GetCurrentMobile()->GetControl().SetPhysicsSleep(0);
+			if (m_racerMode != tRacerModeOnFoot) {
+				((cLegoNormalRacer*) m_racer)->SetModeDriving();
 			}
 			else {
-				OnFootHack(m_unk0x60);
+				OnFootHack(m_racer);
 			}
 
-			if (m_unk0x9f0 != 0) {
-				m_unk0x60->SetPosition(m_unk0x9f4, 1);
-				m_unk0x60->SetOrientation(m_unk0xa00, 1);
+			if (m_savePositions != 0) {
+				m_racer->SetPosition(m_savedPosition, 1);
+				m_racer->SetOrientation(m_savedOrientation, 1);
 			}
 		}
 	}
 
-	gTheGameManager.m_pHUDManager->SetHUDArrowEnabled(m_unk0x60, 1);
+	gTheGameManager.m_pHUDManager->SetHUDArrowEnabled(m_racer, 1);
 	cTriggerManager::Instance()->SetFFEffectEnabled(0);
 	m_state = tEventListStateInactive;
 	cTriggerManager::Instance()->GetControl().SetRenderSleep(0);
@@ -513,10 +513,10 @@ void cEventList::Start()
 		actor->StartScript();
 	}
 
-	int id = gpRaceData->m_racerData[m_unk0x60->m_racerID].m_camera;
+	int id = gpRaceData->m_racerData[m_racer->m_racerID].m_camera;
 	cCinematicDirector::Instance()->SetViewportState(id, tViewportExternal);
 	for (i = 0; i < 2; i++) {
-		m_unk0xa24[i] = 0.0f;
+		m_linkerSpeeds[i] = 0.0f;
 	}
 	for (i = 0; i < 2; i++) {
 		m_overlays[i]->GetControl().SetUpdateSleep(0);
@@ -560,41 +560,41 @@ void cEventList::ProcessFastForward(float& p_time)
 	float f;
 	float q;
 	unsigned int bit = FUN_inline_SecondaryManager()->m_pControls->ReadButtons() & 1;
-	switch (m_unk0xa10) {
+	switch (m_fastForwardState) {
 	case tFastForwardOff:
 		if (bit != 0) {
-			m_unk0xa10 = tFastForwardPressed;
-			m_unk0xa18 = 0;
+			m_fastForwardState = tFastForwardPressed;
+			m_fastForwardTime = 0;
 		}
 
 		break;
 	case tFastForwardPressed:
 		if (bit == 0) {
-			m_unk0xa10 = tFastForwardOff;
+			m_fastForwardState = tFastForwardOff;
 			return;
 		}
 
-		u = m_unk0xa18;
+		u = m_fastForwardTime;
 		u += p_time;
-		m_unk0xa18 = u;
+		m_fastForwardTime = u;
 		if (u > g_unk0x5332dc) {
-			m_unk0xa10 = tFastForwardOn;
-			m_unk0xa18 = 0;
+			m_fastForwardState = tFastForwardOn;
+			m_fastForwardTime = 0;
 			cTriggerManager::Instance()->SetFFEffectEnabled(1);
 		}
 
 		break;
 	case tFastForwardOn:
 		if (bit == 0) {
-			m_unk0xa10 = tFastForwardOff;
+			m_fastForwardState = tFastForwardOff;
 			cTriggerManager::Instance()->SetFFEffectEnabled(0);
 			SetSpeed(1.0f);
 			return;
 		}
 
-		t = m_unk0xa18;
+		t = m_fastForwardTime;
 		t += p_time;
-		m_unk0xa18 = t;
+		m_fastForwardTime = t;
 		if (t < g_unk0x5332e0) {
 			f = t / g_unk0x5332e0;
 			f *= g_unk0x5332e4 - 1.0f;
@@ -614,8 +614,8 @@ void cEventList::ProcessFastForward(float& p_time)
 void cEventList::SetSpeed(float p_speed)
 {
 	int i;
-	m_unk0xa14 = p_speed;
-	int id = gpRaceData->m_racerData[m_unk0x60->m_racerID].m_camera;
+	m_speed = p_speed;
+	int id = gpRaceData->m_racerData[m_racer->m_racerID].m_camera;
 	cCinematicDirector::Instance()->SetViewportReplaySpeed(id, p_speed);
 	cScriptActor::m_Speed = p_speed;
 	for (i = 0; i < m_soundCount; i++) {
@@ -625,7 +625,7 @@ void cEventList::SetSpeed(float p_speed)
 	cTriggerManager::Instance()->SetFFSoundPitch(p_speed);
 	gTheGameManager.m_pNPCTextManager->SetTimerSpeed(p_speed);
 	for (i = 0; i < 2; i++) {
-		m_overlays[i]->SetDistOffsetReal(m_unk0xa24[i] * m_unk0xa14);
+		m_overlays[i]->SetDistOffsetReal(m_linkerSpeeds[i] * m_speed);
 	}
 
 	gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->m_speed = p_speed;
@@ -640,7 +640,7 @@ void cEventList::EnterYesNoState()
 	m_state = tEventListStateYesNo;
 	m_unk0xa2c.FUN_inline_Clear();
 	cTriggerManager::Instance()->SetFFEffectEnabled(0);
-	m_unk0xa10 = tFastForwardOff;
+	m_fastForwardState = tFastForwardOff;
 	SetSpeed(1.0f);
 	gTheGameManager.m_pNPCTextManager->SetTimerSpeed(0.0f);
 }
@@ -651,7 +651,7 @@ void cEventList::EnterSparkyMenuState()
 	FUN_inline_SecondaryManager()->StartMenu(tMenuSparkyFoyer);
 	m_state = tEventListStateSparkyMenu;
 	cTriggerManager::Instance()->SetFFEffectEnabled(0);
-	m_unk0xa10 = tFastForwardOff;
+	m_fastForwardState = tFastForwardOff;
 	SetSpeed(1.0f);
 	gTheGameManager.m_pNPCTextManager->SetTimerSpeed(0.0f);
 }
@@ -660,8 +660,8 @@ void cEventList::EnterSparkyMenuState()
 void cEventList::StartSplineLinker(int p_index, cGeneralMobile* p_a, cSpline* p_b, int p_c, float p_duration)
 {
 	if (p_duration != 0.0f) {
-		m_unk0xa24[p_index] = p_duration;
-		m_overlays[p_index]->StartMotion(p_b, p_a, p_c, p_duration * m_unk0xa14);
+		m_linkerSpeeds[p_index] = p_duration;
+		m_overlays[p_index]->StartMotion(p_b, p_a, p_c, p_duration * m_speed);
 	}
 	else {
 		m_overlays[p_index]->StopMotion();
@@ -724,7 +724,7 @@ void cEventList::PushEvents(float p_after, float p_delta)
 }
 
 // The event time is written through cScriptedEvent's setter: the vtable load for Stretch stays below the store
-// (REF-1; a direct member store lets c2 hoist it above).
+// (a direct member store lets the compiler hoist it above).
 // FUNCTION: LEGORACERS2 0x480270
 void cEventList::StretchEvents(float p_from, float p_to, float p_new)
 {
