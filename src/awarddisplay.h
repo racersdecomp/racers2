@@ -10,11 +10,13 @@ class cModel;
 
 // The global at 0x554484 (cStoryManager, unlock sets at 0x1df4 / 0x1dfc): gameprogress.h.
 
-// Parameters of a cAwardDisplay in its description (overlaying sInitGeneralStatic::m_model).
-struct sAwardDisplayParams {
-	sFileName m_model1; // 0x5c
-	sFileName m_model2; // 0xdc
-	int m_type;         // 0x15c
+// Description of a cAwardDisplay: the general static head (its model name, 0x5c, is the model shown before the award
+// is won) plus the second model and the award slot. UNSURE-NAME: no PS2 ctor symbol names it (PS2 pattern: each object
+// class takes its own sInit<Class>*).
+// SIZE 0x160
+struct sInitAwardDisplay : public sInitGeneralStatic {
+	sFileName m_model2; // 0xdc model shown once the award is won
+	int m_type;         // 0x15c award slot (race bricks 0-3, hidden bricks 4-6, 7 upgrade)
 };
 
 // Displays an award model that is swapped for a second one once the award is won. The name is
@@ -24,10 +26,9 @@ struct sAwardDisplayParams {
 // VTABLE: LEGORACERS2 0x530ae0 cAtomPhysics
 class cAwardDisplay : public cGeneralStatic {
 public:
-	cAwardDisplay(sInitGeneralStatic* p_desc)
-		: cGeneralStatic(9, p_desc), m_name1(((sAwardDisplayParams*) p_desc->m_model)->m_model1),
-		  m_name2(((sAwardDisplayParams*) p_desc->m_model)->m_model2),
-		  m_type(((sAwardDisplayParams*) p_desc->m_model)->m_type), m_unk0x1c0(0)
+	cAwardDisplay(sInitAwardDisplay* p_desc)
+		: cGeneralStatic(9, p_desc), m_name1(AsFileName(p_desc->m_model)), m_name2(p_desc->m_model2),
+		  m_type(p_desc->m_type), m_unk0x1c0(0)
 	{
 	}
 
@@ -54,7 +55,7 @@ public:
 	cRegisterAwardDisplay(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x439120
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cAwardDisplay((sInitGeneralStatic*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cAwardDisplay((sInitAwardDisplay*) p_desc); }
 };
 
 extern cObjectFactory* g_unk0x541b64;
