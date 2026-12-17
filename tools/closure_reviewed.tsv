@@ -223,7 +223,6 @@ terrain2.cpp	debt	\*\(\(Vector\*\) &tile->m_corner	DEBT: sTerrainPos is a ctor-f
 terrain2.cpp	inherent	\*\(int\*\) &mip	INHERENT: pointer<->file-offset relocation for the TerrData.tdf serialization (levelData[] holds the addresses as int); the int view is the operation, no member type replaces it (V1+V3, 6 hits)	sav23
 terrain2.cpp	inherent	\(\(int\*\) m_textureOrder\)\[j\]	INHERENT: the same file-offset relocation applied to the texture-order pointer array (written to the file as offsets) (V2, 3 hits)	sav23
 legobrick.cpp	debt	\*\(const cBGRA\*\) p_colour\.m_bytes	DEBT: sMiniFigColour is a match-only twin of cBGRA (its user copy ctor builds by-value args in place; cBGRA must have none, bgra.h); MakeDustParticle takes const cBGRA&. Owner: structure slot	son223
-legostomper.cpp	debt	SfxAddSound\(\(sInitSoundEffect\*\)	DEBT: sStomperSound is a match-only twin of sInitSoundEffect; owner: Opus structure slot (plan_1217 4.3). Was: the static sound descriptions are the documented match-only layout twin sStomperSound (same layout as sInitSoundEffect; five float fields are a register-allocation device, legostomper.h), so the cast is the twin-to-API interface, not an offset	sav22
 fxclients.cpp	inherent	return \*\(unsigned int\*\) &c	FxZeroColor packs the 4-byte cRGBA zero colour into a dword for the callers' dword colour compares; cRGBA has no packed accessor (colour pun)	sav22
 fxclients.cpp	inherent	\*\(int\*\) &m_unk0xa9[8c]	float bit copy into the float members: the original uses integer movs; direct float assignment measured 0x471f40 100 -> 97.04 (x87 fld/fstp), so the pun is the real shape	sav22
 spline.cpp	inherent	\*\(const sVec2\*\) &t	INHERENT (scratch-storage pun, both types real: Vector, sVec2): one stack Vector is reused for position / normal / UV; a typed cTextureUV temporary adds a slot (0x4d1fc0 100 -> 49.59). No source lever found (UNVERIFIED); untried: Vector deriving from sVec2	son223
@@ -289,7 +288,7 @@ laptimes.cpp	desc	done	sInitLapTimer : sInitCObject (was sLapTimerDesc with memb
 laser.cpp	desc	done	sLaserDesc renamed sInitLaser : sInitCObject, cLaserEffect(sInitLaser*) = PS2 ctor HIGH	son214
 layermanager.cpp	desc	done	sInitLayerManager (PS2 HIGH) now : sInitCObject (the PS2 and PC ctors read only 0x2f8 / 0x438, no placement); byte-neutral	op168
 legobrick.cpp	desc	done	sInitCarBrickManager twin (legocar.cpp/legobrick.cpp) merged into legobrick.h, PS2 ctor HIGH; sInitLegoCarBrick : sInitGeneralMobile	son214
-legostomper.cpp	desc	done	cLegoStomperMech(sInitSkeleton&), cSkeleton(sInitSkeleton&) PS2 HIGH; the sStomperSound twin is the separate debt row	son214
+legostomper.cpp	desc	done	cLegoStomperMech(sInitSkeleton&), cSkeleton(sInitSkeleton&) PS2 HIGH	son214
 constraint.cpp	desc	n/a	no desc-taking ctor or factory; the only sInit use is a local sInitMaterialPoint record passed to InitialiseWR (PS2 parameter type)	son216
 constraintend.cpp	desc	done	InitialiseWR/Initialise take sInitMaterialPoint* as PS2 (MEDIUM 0x4cdd70/0x4cde00)	son216
 effectsmanager.cpp	desc	done	cEffectsManager(sInitEffectsManager*) : sInitCObject, PS2 HIGH 0x470c80	son216
