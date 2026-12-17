@@ -322,7 +322,7 @@ void cAnimMaster::ApplyFrameToSkeleton(int p_flag, cAnimPlayer* p_track)
 }
 
 // FUNCTION: LEGORACERS2 0x4c59b0
-void cAnimMaster::BlendTwoFrames(sAnimPose& p_a, sAnimPose& p_b, float p_t, int p_flag)
+void cAnimMaster::BlendTwoFrames(sAnimFrame& p_a, sAnimFrame& p_b, float p_t, int p_flag)
 {
 	float u = 1.0f - p_t;
 

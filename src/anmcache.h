@@ -57,7 +57,7 @@ public:
 
 // Pose produced by an animation track or by blending them.
 // SIZE 0x20
-struct sAnimPose {
+struct sAnimFrame {
 	float m_frame;      // 0x00 (the master's pose: unused) the track's current frame position
 	Vector m_pos;       // 0x04
 	Vector m_velocity;  // 0x10 root motion velocity. UNSURE-NAME
@@ -79,7 +79,7 @@ public:
 	int m_numBones;   // 0x08
 	float m_speed;    // 0x0c
 	float m_weight;   // 0x10
-	sAnimPose m_pose; // 0x14
+	sAnimFrame m_pose; // 0x14
 };
 
 #endif // ANMCACHE_H
