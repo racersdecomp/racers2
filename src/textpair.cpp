@@ -77,11 +77,11 @@ void cMessageBox::Begin(int p_id, const sVec2& p_pos, float p_maxWidth)
 			int split = len >> 1;
 			wchar_t* mid = &str[len >> 1];
 			for (int j = 0; j <= (len >> 1); j++) {
-				if (mid[j] == 0x20) {
+				if (mid[j] == L' ') {
 					split = (len >> 1) + j;
 					break;
 				}
-				if (mid[-j] == 0x20) {
+				if (mid[-j] == L' ') {
 					split = (len >> 1) - j;
 					break;
 				}

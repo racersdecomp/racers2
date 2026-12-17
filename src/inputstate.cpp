@@ -35,28 +35,28 @@ void cSecondaryControls::Initialise()
 	int device;
 
 	if (gpInputSystem->GetNextDevice(0, tJoystick)) {
-		SetControllerActive(0);
+		SetControllerActive(tSecControllerJoystick1);
 	}
 	if (gpInputSystem->GetNextDevice(1, tJoystick)) {
-		SetControllerActive(1);
+		SetControllerActive(tSecControllerJoystick2);
 	}
 	if (gpInputSystem->GetNextDevice(0, tKeyboard)) {
-		SetControllerActive(2);
+		SetControllerActive(tSecControllerKeyboard);
 	}
 
 	for (device = 0; device < 4; device++) {
 		if (IsControllerActive(device)) {
-			if (device != 3) {
+			if (device != tSecControllerMouse) {
 				gpControlInterface->AssignControls(game, device, 0, 0);
 				gpControlInterface->GetController(game, device, 0, 1)->m_doesNotReplay = 1;
 			}
 			else {
-				gpControlInterface->AssignControls(game, 3, 1, 0);
+				gpControlInterface->AssignControls(game, tSecControllerMouse, 1, 0);
 			}
 
 			switch (device) {
-			case 0:
-			case 1: {
+			case tSecControllerJoystick1:
+			case tSecControllerJoystick2: {
 				sControllerBinding binding;
 				binding.m_deviceType = tJoystick;
 				binding.m_deviceId = device;
@@ -77,7 +77,7 @@ void cSecondaryControls::Initialise()
 				}
 				break;
 			}
-			case 2: {
+			case tSecControllerKeyboard: {
 				sControllerBinding binding;
 				binding.m_deviceType = tKeyboard;
 				binding.m_deviceId = 0;
@@ -93,15 +93,15 @@ void cSecondaryControls::Initialise()
 						binding.m_targetIndex = j - 4;
 						binding.m_inputIndex = SecKeyboardMappings[j];
 					}
-					gpControlInterface->AddNewMapping(game, 2, binding);
+					gpControlInterface->AddNewMapping(game, tSecControllerKeyboard, binding);
 				}
 				binding.m_destControlType = tDestControlDigitalButton;
 				binding.m_targetIndex = 9;
 				binding.m_inputIndex = 1;
-				gpControlInterface->AddNewMapping(game, 2, binding);
+				gpControlInterface->AddNewMapping(game, tSecControllerKeyboard, binding);
 				break;
 			}
-			case 3: {
+			case tSecControllerMouse: {
 				sControllerBinding binding;
 				binding.m_deviceType = tMouse;
 				binding.m_deviceId = 0;
@@ -118,7 +118,7 @@ void cSecondaryControls::Initialise()
 						binding.m_sourceControlType = tSourceControlDigitalButton;
 						binding.m_inputIndex = j - 2;
 					}
-					gpControlInterface->AddNewMapping(game, 3, binding);
+					gpControlInterface->AddNewMapping(game, tSecControllerMouse, binding);
 				}
 				break;
 			}
@@ -147,9 +147,9 @@ void cSecondaryControls::ReadSecondaryControllerData(int p_mask)
 	for (int i = 0; i < 4; i++) {
 		if ((p_mask & (1 << i)) && IsControllerActive(i)) {
 			sRawInput raw;
-			gpControlInterface->ReadController(game, raw, i, i != 3);
+			gpControlInterface->ReadController(game, raw, i, i != tSecControllerMouse);
 			m_devices[i].CalculateEdgeValues(raw);
-			if (i == 3) {
+			if (i == tSecControllerMouse) {
 				MouseControlData = raw;
 			}
 		}
@@ -176,11 +176,11 @@ int cSecondaryControls::AnyControllerActivity()
 // FUNCTION: LEGORACERS2 0x42b300
 int cSecondaryControls::KeyboardPauseButtonPressed()
 {
-	if (!IsControllerActive(2)) {
+	if (!IsControllerActive(tSecControllerKeyboard)) {
 		return 0;
 	}
-	ReadSecondaryControllerData(4);
-	char c = m_devices[2].m_pressed;
+	ReadSecondaryControllerData(1 << tSecControllerKeyboard);
+	char c = m_devices[tSecControllerKeyboard].m_pressed;
 	if (c & 0x40) {
 		return 1;
 	}
@@ -193,7 +193,7 @@ unsigned int cSecondaryControls::ReadButtons()
 	unsigned int buttons = 0;
 	ReadSecondaryControllerData(-1);
 	for (int i = 0; i < 4; i++) {
-		if (IsControllerActive(i) && i != 3) {
+		if (IsControllerActive(i) && i != tSecControllerMouse) {
 			buttons |= m_devices[i].m_buttons;
 		}
 	}

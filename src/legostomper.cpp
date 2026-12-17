@@ -229,7 +229,7 @@ int cLegoStomperMech::UpdateObject(float p_time)
 
 			float dust = step->m_dust;
 			if (dust != 0.0f) {
-				gTheGameManager.m_pEffectsManager->m_pCameraShaker->MakeAShake(3, pos, 0.2f, 45.0f, dust, 0);
+				gTheGameManager.m_pEffectsManager->m_pCameraShaker->MakeAShake(tShakeLocalFading, pos, 0.2f, 45.0f, dust, 0);
 			}
 		}
 

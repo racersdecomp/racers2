@@ -163,6 +163,15 @@ struct sEdgeControlData {
 	int EdgeAxesBits; // 0x0c
 };
 
+// The four controller slots of cSecondaryControls (Initialise enables them and gives each its bindings).
+// UNSURE-NAME (names from the devices the slots are bound to).
+enum eSecondaryController {
+	tSecControllerJoystick1 = 0,
+	tSecControllerJoystick2 = 1,
+	tSecControllerKeyboard = 2,
+	tSecControllerMouse = 3
+};
+
 class cSecondaryControls {
 public:
 	void ShutDown(); // PS2 name (no PC body; return type not attested)

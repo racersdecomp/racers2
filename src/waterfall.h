@@ -11,6 +11,14 @@
 // names are guesses from behaviour.
 
 #include "objflags.h"
+// sWaterFallDesc::m_mode: the direction the texture scrolls (cWaterFall::UpdateModel). UNSURE-NAME
+enum eWaterFallScroll {
+	tWaterFallScrollU = 0,
+	tWaterFallScrollV = 1,
+	tWaterFallScrollReverseU = 2,
+	tWaterFallScrollReverseV = 3
+};
+
 // SIZE 0x7c
 struct sWaterFallDesc : public sInitCObject {
 	sWaterFallDesc()

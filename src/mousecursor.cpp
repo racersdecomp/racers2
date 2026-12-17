@@ -27,7 +27,7 @@ const sVec2 CursorActivePointOffset(3.0f / 512.0f, 1.0f / 192.0f);
 // FUNCTION: LEGORACERS2 0x423ec0
 void cMouseControl::Begin()
 {
-	m_enabled = gTheGameManager.m_pSecondaryManager->m_input->IsControllerActive(3) != 0;
+	m_enabled = gTheGameManager.m_pSecondaryManager->m_input->IsControllerActive(tSecControllerMouse) != 0;
 
 	cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
 	sOverlayProps desc;

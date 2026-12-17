@@ -8,7 +8,7 @@ enum FileAccessType { tFileRead = 0, tFileWrite = 1, tFileAll = 2, tFileAppend =
 
 // Values of cFile::UserFunc_GetFileSysMode() (UNSURE-NAME, op152; the PC callback 0x49ada0 always returns 3): from 2 up
 // the compressed data archive is read through the chunk cache (0x4a4820); 3 = the shipped CD build, which writes no
-// error log (0x4ab310) and runs the boot CD check (0x42ac90). Modes 0 and 1 are never tested.
+// error log (0x4ab310) and runs the boot CD check (0x42ac90). cFileCat alone also tests modes 0 and 1.
 enum eFileSysMode { tFileSysModeCompressed = 2, tFileSysModeCD = 3 };
 
 // File handle (0x18 bytes). The methods at 0x4a21b0 - 0x4a2300 route through cFileCat (so a file

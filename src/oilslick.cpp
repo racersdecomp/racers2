@@ -83,7 +83,7 @@ void cWeaponOilslick::ActivateWeapon(cLegoRacer* p_a)
 void cWeaponOilslick::UseWeapon()
 {
 	m_state = tWeaponStateReleased;
-	m_unk0x188 = 1;
+	m_unk0x188 = tOilSlickDropping;
 	GetControl().SetUpdateSleep(0);
 
 	GetControl().SetRenderSleep(0);
@@ -108,7 +108,7 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 	int result = cLegoWeapon::UpdateObject(p_dt);
 	if (m_state >= tWeaponStateReleased) {
 		switch (m_unk0x188) {
-		case 2:
+		case tOilSlickOnGround:
 			p_dt = p_dt + m_timer;
 			m_timer = p_dt;
 			if (p_dt > cWeaponOilslick::m_MaxOilTime - cWeaponOilslick::m_FadeDownTime) {
@@ -123,7 +123,7 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 			break;
 		default:
 			m_timer = 0;
-			m_unk0x188 = 2;
+			m_unk0x188 = tOilSlickOnGround;
 		}
 
 		int count = gpRaceData->m_numberOfRacers;
@@ -132,7 +132,7 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 			for (i = 0; i < count; i++) {
 				cLegoRacer* kart = gpRaceData->m_pRacer[i];
 				cLegoRacer* owner = (cLegoRacer*) m_unk0x190;
-				if (kart->m_unk0xdc == 1 && kart != owner) {
+				if (kart->m_unk0xdc == tRacerModeDriving && kart != owner) {
 					cGeneralMobile* mobile = (cGeneralMobile*) kart->GetCurrentMobile();
 					Vector p = *mobile->GetPos();
 					p -= m_unk0x208;
@@ -153,7 +153,7 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 // FUNCTION: LEGORACERS2 0x488d60
 void cWeaponOilslick::Render()
 {
-	if (m_state == tWeaponStateReleased && m_unk0x188 != 1) {
+	if (m_state == tWeaponStateReleased && m_unk0x188 != tOilSlickDropping) {
 		gpRenderer->m_caches[0]->Add(tPolygon, 0, &m_quad, 100);
 	}
 }
@@ -177,7 +177,7 @@ int cWeaponOilslick::DropASplat()
 	hit = from;
 	Vector u;
 	Vector w;
-	if (m_unk0x190->m_unk0x64 != 1 && m_unk0x190->m_unk0x64 != 5) {
+	if (m_unk0x190->m_unk0x64 != tRacerTypeNormal && m_unk0x190->m_unk0x64 != tRacerTypeDinoBoss) {
 		return 0;
 	}
 

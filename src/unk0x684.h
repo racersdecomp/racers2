@@ -9,6 +9,15 @@
 // SIZE 0x34
 class cLegoRacer;
 
+// sUnk0x684Item::m_kind. Global shakes act on one racer (or all), local ones at a position within reach; a
+// constant shake keeps its strength, a fading one decays with its remaining time. UNSURE-NAME
+enum eShakeKind {
+	tShakeGlobalFading = 1,
+	tShakeGlobalConstant = 2,
+	tShakeLocalFading = 3,
+	tShakeLocalConstant = 4
+};
+
 struct sUnk0x684Item {
 	int m_kind;        // 0x00
 	Vector m_pos;       // 0x04
