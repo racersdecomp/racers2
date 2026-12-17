@@ -55,12 +55,7 @@ void cStoryManager::SetDefaultValues()
 		SetPlayerName(gpGameData->m_playerName[i], i);
 	}
 	for (i = 0; i < m_numPlayers; i++) {
-		sCharacterInfo colour; // by-value temporary per iteration: gives the original's three zero registers (V1)
-		colour.m_headID = 0;
-		colour.m_faceID = 0;
-		colour.m_torsoID = 0;
-		colour.m_legsID = 0;
-		m_colours[i] = colour;
+		m_colours[i] = sCharacterInfo(0, 0, 0, 0);
 	}
 	for (i = 0; i < m_numPlayers; i++) {
 		m_values[i] = 1;
