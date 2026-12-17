@@ -92,7 +92,7 @@ sVec2::sVec2() 0x409190
 sVec3C::sVec3C() -  # 0x409190 (the shared empty constructor) is annotated as sVec2::sVec2.
 CUnknown::NonDelegatingAddRef() 0x4a04d0
 CUnknown::NonDelegatingRelease() 0x4a04f0
-?FUN_004b0fc0@cSoundUnk0x34@@QAEXXZ 0x4b0fc0 keep  # cSoundUnk0x34::FUN_004b0fc0: not referenced by our code, but names a call target in the original
+?Reset@cSoundUnk0x34@@QAEXXZ 0x4b0fc0 keep  # cSoundUnk0x34::Reset: not referenced by our code, but names a call target in the original
 ?Render@cRenderGroupCacheC@@UAEXXZ 0x4bd900 keep  # cRenderGroupCacheC::Render: not referenced by our code, but names a call target in the original
 cBonusAIObject::VTable0x54() -  # 0x41c3f0 is cMenuManager::GetObjectSize (frontend.cpp; this slot points at the same folded body): unannotated.
 cMenuBoxManager::Begin(int) 0x4194c0  # Callees of the front-end unit (w/g36, frontend.cpp) that are not decompiled yet.

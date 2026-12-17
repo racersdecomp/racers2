@@ -36,8 +36,8 @@ public:
 	int m_ok;                          // 0x0c
 };
 
-// Sound file helpers (oggutil.cpp); all cdecl. FUN_005033c0 / FUN_00503390 (zero /
-// copy memory) and FUN_00503340 (linear volume to a log scale): soundmanager.h.
+// Sound file helpers (oggutil.cpp); all cdecl. ZeroBytes / CopyBytes (zero /
+// copy memory) and LinearToLogVolume (linear volume to a log scale): soundmanager.h.
 int FUN_00502fc0(void* p_wav, WAVEFORMATEX** p_format, void** p_data, int* p_length, int* p_bits); // parse a WAV/AIFF image
 void FUN_00502f40(void* p_dst, const void* p_src, int p_count, int p_bits);                       // copy samples (8-bit: sign flip, 16: byte swap)
 
@@ -50,7 +50,7 @@ void FUN_005032f0(int p_result, const char* p_format, ...);
 // curve (sound3d.cpp).
 inline long VolumeToDb(float p_volume)
 {
-	return (long) ((FUN_00503340(p_volume) * 4.0f - 4.0f) * 1000.0f);
+	return (long) ((LinearToLogVolume(p_volume) * 4.0f - 4.0f) * 1000.0f);
 }
 
 #endif // SOUNDDEVICE_H

@@ -319,7 +319,7 @@ void FUN_005032f0(int p_code, const char* p_fmt, ...)
 }
 
 // FUNCTION: LEGORACERS2 0x503340
-float FUN_00503340(float p_volume)
+float LinearToLogVolume(float p_volume)
 {
 	if (p_volume <= 0.1f) {
 		return 0.0f;
@@ -331,13 +331,13 @@ float FUN_00503340(float p_volume)
 }
 
 // FUNCTION: LEGORACERS2 0x503390
-void FUN_00503390(void* p_dst, const void* p_src, int p_size)
+void CopyBytes(void* p_dst, const void* p_src, int p_size)
 {
 	COPY_VARS(p_dst, p_src, p_size, copy);
 }
 
 // FUNCTION: LEGORACERS2 0x5033c0
-void FUN_005033c0(void* p_dst, int p_size)
+void ZeroBytes(void* p_dst, int p_size)
 {
 	__asm mov edx, p_size __asm mov eax, 0 __asm mov ecx, edx __asm mov edi, p_dst __asm shr ecx, 2
 	__asm jecxz fill_bytes __asm rep stosd __asm fill_bytes: __asm mov ecx, edx __asm and ecx, 3

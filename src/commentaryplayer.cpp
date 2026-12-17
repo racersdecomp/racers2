@@ -113,10 +113,10 @@ void cUnk0x4f2110::FUN_004f2270()
 				void* ptr2;
 				DWORD size2;
 				if (m_buffer->Lock(g_unk0x54b728, 0x2000, &ptr1, &size1, &ptr2, &size2, 0) == DS_OK) {
-					FUN_00503390(ptr1, staging, size1);
+					CopyBytes(ptr1, staging, size1);
 					g_unk0x54b728 += size1;
 					if (size2) {
-						FUN_00503390(ptr2, &m_staging[size1], size2);
+						CopyBytes(ptr2, &m_staging[size1], size2);
 						g_unk0x54b728 = size2;
 					}
 					m_buffer->Unlock(ptr1, size1, ptr2, size2);
@@ -132,10 +132,10 @@ void cUnk0x4f2110::FUN_004f2270()
 				void* ptr2;
 				DWORD size2;
 				if (m_buffer->Lock(g_unk0x54b728, decoded, &ptr1, &size1, &ptr2, &size2, 0) == DS_OK) {
-					FUN_00503390(ptr1, staging, size1);
+					CopyBytes(ptr1, staging, size1);
 					g_unk0x54b728 += size1;
 					if (size2) {
-						FUN_00503390(ptr2, &m_staging[size1], size2);
+						CopyBytes(ptr2, &m_staging[size1], size2);
 						g_unk0x54b728 = size2;
 					}
 					m_buffer->Unlock(ptr1, size1, ptr2, size2);
@@ -250,7 +250,7 @@ int FUN_004f2610(int p_index, DWORD* p_size)
 		}
 	}
 	if (entry->m_dest != entry->m_buffer) {
-		FUN_00503390(entry->m_dest, entry->m_buffer, entry->m_done);
+		CopyBytes(entry->m_dest, entry->m_buffer, entry->m_done);
 	}
 	*p_size = entry->m_done;
 	entry->m_active = 0;
@@ -439,7 +439,7 @@ inline void DecodePacket(cUnk0x4f2110* p_this, char* p_dest, int p_size, int& p_
 				out += p_this->m_info.channels;
 			}
 		}
-		FUN_00503390(p_dest + p_done, p_this->m_pcm, bout * p_this->m_info.channels * 2);
+		CopyBytes(p_dest + p_done, p_this->m_pcm, bout * p_this->m_info.channels * 2);
 		p_done += bout * p_this->m_info.channels * 2;
 		vorbis_synthesis_read(&p_this->m_dsp, bout);
 	}
@@ -515,7 +515,7 @@ int cUnk0x4f2110::FUN_004f29f0(char* p_dest, int p_size)
 				}
 				else {
 					m_readBuffer = ogg_sync_buffer(&m_sync, 0x1000);
-					FUN_00503390(m_readBuffer, read->m_buffer, read->m_done);
+					CopyBytes(m_readBuffer, read->m_buffer, read->m_done);
 					ogg_sync_wrote(&m_sync, bytes);
 				}
 			}

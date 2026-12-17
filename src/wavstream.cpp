@@ -135,7 +135,7 @@ int cWavStream::Open(const char* p_name, int p_loop, IDirectSound* p_ds)
 		case eRiffId_Fmt:
 			ReadBytes(&chunkSize, 4);
 			if (chunkSize > 0xe) {
-				FUN_005033c0(&m_formatTag, 0x34);
+				ZeroBytes(&m_formatTag, 0x34);
 				if (chunkSize < 0x34) {
 					ReadBytes(&m_formatTag, chunkSize);
 					m_extraBytes = 0;
@@ -196,7 +196,7 @@ int cWavStream::Open(const char* p_name, int p_loop, IDirectSound* p_ds)
 		return 0;
 	}
 
-	FUN_005033c0(m_decoder, bytes);
+	ZeroBytes(m_decoder, bytes);
 	Rewind();
 	m_decoder->m_compressed = m_decoder->m_buffer;
 	m_decoder->m_decoded = (short*) (m_decoder->m_buffer + m_blockAlign);
@@ -426,7 +426,7 @@ void cWavStream::CreateBuffer(IDirectSound* p_ds, int p_unused1, int p_unused2)
 	IDirectSoundNotify* notify = 0;
 
 	m_ds = p_ds;
-	FUN_005033c0(&m_pcmFormat, sizeof(m_pcmFormat));
+	ZeroBytes(&m_pcmFormat, sizeof(m_pcmFormat));
 	m_pcmFormat.nChannels = m_channels;
 	m_pcmFormat.nSamplesPerSec = m_samplesPerSec;
 	m_pcmFormat.nBlockAlign = m_channels * 2;
@@ -438,7 +438,7 @@ void cWavStream::CreateBuffer(IDirectSound* p_ds, int p_unused1, int p_unused2)
 	m_bufferSize = m_segmentSize * 8;
 
 	DSBUFFERDESC desc;
-	FUN_005033c0(&desc, sizeof(desc));
+	ZeroBytes(&desc, sizeof(desc));
 	desc.dwBufferBytes = m_bufferSize;
 	desc.lpwfxFormat = &m_pcmFormat;
 	desc.dwSize = sizeof(desc);
@@ -589,7 +589,7 @@ int cWavStream::ReadSamples(short* p_dst, int p_count)
 	while (done < p_count) {
 		if (m_decoder->m_samplesDecoded >= m_totalSamples) {
 			if (!m_loop) {
-				FUN_005033c0(p_dst + done, (p_count - done) * 2);
+				ZeroBytes(p_dst + done, (p_count - done) * 2);
 				return done;
 			}
 
@@ -606,7 +606,7 @@ int cWavStream::ReadSamples(short* p_dst, int p_count)
 			count = available;
 		}
 
-		FUN_00503390(p_dst + done, m_decoder->m_decoded + m_decoder->m_readPos, count * 2);
+		CopyBytes(p_dst + done, m_decoder->m_decoded + m_decoder->m_readPos, count * 2);
 		done += count;
 		m_decoder->m_readPos += count;
 
