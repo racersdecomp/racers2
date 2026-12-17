@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "skidmark.h"
+#include "vertexbuffer.h"
 #include "mathmacros.h"
 #include "rgba.h"
 #include "debug.h"
@@ -16,7 +17,7 @@ int sSkidQuad::SetQuad(cRenderGroup* p_mesh)
 		return 0;
 	}
 
-	cSkidVB* vb = (cSkidVB*) p_mesh->FUN_inline_GetVertices();
+	cVertexBuffer* vb = p_mesh->FUN_inline_GetVertices();
 	int bytes = m_id << 2;
 	if (!vb->Open(bytes, 4, 1, 0)) {
 		return 0;
@@ -27,8 +28,8 @@ int sSkidQuad::SetQuad(cRenderGroup* p_mesh)
 	const cTextureUV* uv = m_uv;
 	const cBGRA* color = m_color;
 	for (int i = 4; i != 0; i--) {
-		vb->SetVector(pos);
-		vb->SetColour(color);
+		vb->SetVector(*pos);
+		vb->SetColour(*color);
 		vb->SetTextureCoord(0, *uv);
 		vb->SetNextVertex();
 		color++;
@@ -201,7 +202,7 @@ void cEffectSkidmarks::Reset()
 {
 	m_used = 0;
 	m_counter = 0;
-	cSkidVB* vb = (cSkidVB*) m_mesh->FUN_inline_GetVertices();
+	cVertexBuffer* vb = m_mesh->FUN_inline_GetVertices();
 	int count = m_maxQuads * 4;
 	if (vb->Open(0, count, 1, 0) == 1) {
 		vb->SetVertex(0);
@@ -210,13 +211,13 @@ void cEffectSkidmarks::Reset()
 			pos.m_x = 0;
 			pos.m_y = 0;
 			pos.m_z = 0;
-			vb->SetVector(&pos);
+			vb->SetVector(pos);
 			cBGRA color;
 			color.m_blue = 0;
 			color.m_green = 0;
 			color.m_red = 0;
 			color.m_alpha = 0;
-			vb->SetColour(&color);
+			vb->SetColour(color);
 			cTextureUV uv;
 			uv.m_u = 0;
 			uv.m_v = 0;
