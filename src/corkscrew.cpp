@@ -644,8 +644,8 @@ int cWeaponCorkScrew::PreparePhysics()
 
 		cCollisionInfo hit;
 		if (m_sensor->GetSensorInfo(&hit)) {
-			m_wantedHeading = hit.m_unk0x0c;
-			float back = hit.m_unk0x24 - 1.2f;
+			m_wantedHeading = hit.m_normal;
+			float back = hit.m_depth - 1.2f;
 
 			Vector target = *m_sensor->GetPos();
 			target.AddScaled(m_sensor->m_sweepDir, -back);
@@ -655,7 +655,7 @@ int cWeaponCorkScrew::PreparePhysics()
 			m_wantedVel.SetScaled(target, m_speed);
 
 			Vector trail = *m_sensor->GetPos();
-			trail.AddScaled(m_sensor->m_sweepDir, -hit.m_unk0x24);
+			trail.AddScaled(m_sensor->m_sweepDir, -hit.m_depth);
 			m_trailDir = m_wantedHeading;
 			AddFurrow(&trail, 0);
 			return 0;
@@ -710,9 +710,9 @@ void cWeaponCorkScrew::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInf
 // FUNCTION: LEGORACERS2 0x485990
 int cWeaponCorkScrew::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
-	cObject* other = p_contact->m_shapeA->m_owner;
+	cObject* other = p_contact->m_objects[0]->m_owner;
 	if (this == other) {
-		other = p_contact->m_shapeB->m_owner;
+		other = p_contact->m_objects[1]->m_owner;
 	}
 
 	other->ProcessMessage(g_hitByCorkScrew, this);

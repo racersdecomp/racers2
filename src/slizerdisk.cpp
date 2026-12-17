@@ -434,8 +434,8 @@ int cWeaponSlizer::PreparePhysics()
 		m_f = Vector(0.0f, 0.0f, 0.0f);
 		cCollisionInfo contact;
 		if (m_pSensor->GetSensorInfo(&contact)) {
-			m_targetUp = contact.m_unk0x0c;
-			float depth = contact.m_unk0x24 - g_slizerHoverHeight;
+			m_targetUp = contact.m_normal;
+			float depth = contact.m_depth - g_slizerHoverHeight;
 			Vector bodyPos = *m_pSensor->GetPos();
 			float push = -depth;
 			bodyPos.AddScaled(m_pSensor->m_sweepDir, push);
@@ -474,9 +474,9 @@ int cWeaponSlizer::UpdatePhysics()
 void cWeaponSlizer::CollisionCallBack(cCollisionInfo* contact, cPhysicsCollInfo& p_phys)
 {
 	if (m_state == tWeaponStateReleased) {
-		cObject* other = contact->m_shapeA->m_owner;
+		cObject* other = contact->m_objects[0]->m_owner;
 		if (other == this) {
-			other = contact->m_shapeB->m_owner;
+			other = contact->m_objects[1]->m_owner;
 		}
 		other->ProcessMessage(g_hitBySlizer, this);
 	}
@@ -697,12 +697,12 @@ void cWeaponSensor::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x48d6c0
 int cWeaponSensor::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
-	if (p_contact->m_shapeA->m_owner == this) {
-		cGeneralMobile* other = (cGeneralMobile*) p_contact->m_shapeB->m_owner;
+	if (p_contact->m_objects[0]->m_owner == this) {
+		cGeneralMobile* other = (cGeneralMobile*) p_contact->m_objects[1]->m_owner;
 		if (!other->m_pPhysicsObject->IsMobile(0)) {
 			if (other->PreventCollisionImpulse(p_contact) != 1) {
 				m_hitCount++;
-				Vector dir = p_contact->m_unk0x00;
+				Vector dir = p_contact->m_pointA;
 				Quaternion inv;
 				inv = m_rot;
 				inv.SetConjugate(m_rot);
@@ -713,7 +713,7 @@ int cWeaponSensor::PreventCollisionImpulse(cCollisionInfo* p_contact)
 				if (m_hitDistance > dist) {
 					m_hitDistance = dist;
 					Vector* n = &m_hitNormal;
-					*n = p_contact->m_unk0x0c;
+					*n = p_contact->m_normal;
 					if ((m_sweepDir.m_z * n->m_z) + (m_sweepDir.m_y * n->m_y) + (m_sweepDir.m_x * n->m_x) < 0.0f) {
 						*n *= (-1.0f);
 					}
@@ -736,8 +736,8 @@ void cWeaponSensor::Reset()
 int cWeaponSensor::GetSensorInfo(cCollisionInfo* p_out)
 {
 	if (m_hitCount) {
-		p_out->m_unk0x0c = m_hitNormal;
-		p_out->m_unk0x24 = m_hitDistance;
+		p_out->m_normal = m_hitNormal;
+		p_out->m_depth = m_hitDistance;
 		return 1;
 	}
 	return 0;

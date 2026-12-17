@@ -43,15 +43,15 @@ struct scEdge {
 // with a class-type member (C2620), so the records themselves must be POD.
 // SIZE 0x4c
 struct sHullContact {
-	float m_unk0x00[3];          // 0x00
-	float m_unk0x0c[3];          // 0x0c
-	float m_unk0x18[3];          // 0x18
-	float m_unk0x24;            // 0x24
-	sCollisionShape* m_shapeA;  // 0x28
-	sCollisionShape* m_shapeB;  // 0x2c
-	float m_unk0x30[3];          // 0x30 relative velocity of the contact points
-	float m_unk0x3c[3];          // 0x3c offset between the contact point on each body
-	unsigned short m_unk0x48;   // 0x48 flags: 0x40 ignore, 0x20 both bodies are told, 2 solve it
+	// member names as cCollisionInfo's (collisiongrid.h)
+	float m_pointA[3];           // 0x00
+	float m_normal[3];           // 0x0c
+	float m_depthDir[3];         // 0x18
+	float m_depth;               // 0x24
+	cAtomPhysics* m_objects[2];  // 0x28
+	float m_relVel[3];           // 0x30
+	float m_pointB[3];           // 0x3c
+	unsigned short m_flags;      // 0x48
 	unsigned short m_unk0x4a;   // 0x4a bit 1 is cleared by the sphere tests
 };
 

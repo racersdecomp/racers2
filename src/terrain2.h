@@ -40,10 +40,15 @@ struct sTerrainPoint {
 
 // Four edge flags (compared and stored as one int).
 struct sTerrainEdgeFlags {
-	char m_unk0x00;
-	char m_unk0x01;
-	char m_unk0x02;
-	char m_unk0x03;
+	union {
+		int m_all;               // the four flags as one word
+		struct {
+			char m_unk0x00;
+			char m_unk0x01;
+			char m_unk0x02;
+			char m_unk0x03;
+		};
+	};
 };
 
 // One mip level of one terrain tile, 0x20 bytes (tile + 0x90 + 0x20 * level).
@@ -95,7 +100,10 @@ struct sTerrainTile {
 	sTerrainCorner m_corner[8]; // 0x10 the eight corners (low and high of the four cell corners); [0] = min, [7] = max
 	sMapGrid m_mip[4]; // 0x90
 	char m_unk0x110[8];
-	signed char m_layers[4]; // 0x118 texture layer ids, -1 ends the list
+	union {
+		int m_layerWord;          // 0x118 the four layer ids as one word (-1 = empty)
+		signed char m_layers[4];   // 0x118 texture layer ids, -1 ends the list
+	};
 	signed char m_lod;    // 0x11c mip level picked by the last RenderTerrain, -1 = not drawn. UNSURE-NAME
 	char m_unk0x11d;
 	union {

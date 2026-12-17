@@ -103,7 +103,7 @@ void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, cCollisionInfo&
 {
 	TriList.m_unk0x0c = 0;
 	TriList.m_first = 0xffff;
-	float tmax = p_c.m_unk0x24;
+	float tmax = p_c.m_depth;
 	if (*m_unk0x00 == 0) {
 		TriList.InsertSortedArray(m_unk0x00 + 2, m_unk0x00[1]);
 		return;

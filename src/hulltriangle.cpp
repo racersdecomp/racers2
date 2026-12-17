@@ -32,13 +32,13 @@ inline int AddCornerContact(const scTriangle* p_tri, const scSphere& p_sphere, V
 	if (rec == 0) {
 		return 0;
 	}
-	rec->m_unk0x00 = p_vertex->m_unk0x00;
+	rec->m_pointA = p_vertex->m_unk0x00;
 	rec->m_tri = 1;
 	rec->m_index = p_tri - pTrianglesArray;
-	rec->m_unk0x0c = p_vertex->m_unk0x0c;
-	rec->m_unk0x0c *= -1.0f;
-	rec->m_unk0x18 = rec->m_unk0x0c;
-	rec->m_unk0x24 = p_sphere.FindCollisionDepth(rec->m_unk0x00, rec->m_unk0x18);
+	rec->m_normal = p_vertex->m_unk0x0c;
+	rec->m_normal *= -1.0f;
+	rec->m_depthDir = rec->m_normal;
+	rec->m_depth = p_sphere.FindCollisionDepth(rec->m_pointA, rec->m_depthDir);
 	return 1;
 }
 
@@ -135,13 +135,13 @@ int AddSphereFaceContact(const scTriangle* p_tri, const Vector* p_normal, float 
 		return 0;
 	}
 
-	rec->m_unk0x0c = *p_normal;
-	rec->m_unk0x0c *= -1.0f;
-	rec->m_unk0x18 = rec->m_unk0x0c;
-	rec->m_unk0x24 = depth;
-	rec->m_unk0x00 = *p_centre;
+	rec->m_normal = *p_normal;
+	rec->m_normal *= -1.0f;
+	rec->m_depthDir = rec->m_normal;
+	rec->m_depth = depth;
+	rec->m_pointA = *p_centre;
 	float push = -p_dist;
-	rec->m_unk0x00.AddScaled(*p_normal, push);
+	rec->m_pointA.AddScaled(*p_normal, push);
 	rec->m_tri = 1;
 	rec->m_index = p_tri - pTrianglesArray;
 	return 1;
@@ -274,21 +274,21 @@ int AddSphereEdgeContact(const scTriangle* p_tri, const scSphere* p_sphere, sHul
 
 	sHullVertex hit;
 	hit.Interpolate(p_v0, p_v1, p_t);
-	rec->m_unk0x00 = hit.m_unk0x00;
-	rec->m_unk0x0c = hit.m_unk0x0c;
+	rec->m_pointA = hit.m_unk0x00;
+	rec->m_normal = hit.m_unk0x0c;
 
 	// The original calls this Dot (0x431ef0): it is the inner Dot of GetLengthSquared() refused at its nested share.
 	// op75: with the real AddEdgeCollision above (its tri branch is charged, ~200 IL) GetLengthSquared() plus ONE
 	// later inline site gives 100; that site is the dead debug Draw below (PS2 has no live Draw call here).
-	float lenSq = rec->m_unk0x0c.GetLengthSquared();
+	float lenSq = rec->m_normal.GetLengthSquared();
 	if (lenSq < 0.00001f) {
 		return 0;
 	}
 
 	float len = -sqrtf(lenSq);
-	rec->m_unk0x0c *= 1.0f / len;
-	rec->m_unk0x18 = rec->m_unk0x0c;
-	rec->m_unk0x24 = p_sphere->FindCollisionDepth(rec->m_unk0x00, rec->m_unk0x0c);
+	rec->m_normal *= 1.0f / len;
+	rec->m_depthDir = rec->m_normal;
+	rec->m_depth = p_sphere->FindCollisionDepth(rec->m_pointA, rec->m_normal);
 	// match-only DEAD-DEBUG-PAD (op75; policy cfs1, user 2026-12-14): the compiled-out debug drawing of the hit
 	// triangle (PS2 scDebug Output.cpp scTriangle::Draw). Nothing executes; the empty inline is ONE later inline
 	// site after the GetLengthSquared above: its inner Dot is then refused and called, as in the original
@@ -363,7 +363,7 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, cColli
 		}
 
 		float t = dist / denom;
-		if (t <= p_out.m_unk0x24 && t >= 0.0f) {
+		if (t <= p_out.m_depth && t >= 0.0f) {
 			Vector hitPos = p_origin;
 			hitPos.AddScaled(p_dir, t);
 
@@ -386,13 +386,13 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, cColli
 					toHit -= hitPos;
 					cross.Cross(toHit, edge);
 					if (m_normal.Dot(cross) >= -0.0000001f) {
-						p_out.m_unk0x24 = t;
-						p_out.m_unk0x0c = m_normal;
-						p_out.m_unk0x00 = hitPos;
+						p_out.m_depth = t;
+						p_out.m_normal = m_normal;
+						p_out.m_pointA = hitPos;
 						// the ray hit sets the flags word directly (its update is not held behind the stores above)
 						p_out.m_unk0x4a |= 2;
 						p_out.m_unk0x4a = (unsigned short) ((this - pTrianglesArray) * 4) | (p_out.m_unk0x4a & 3);
-						p_out.m_unk0x18 = m_normal;
+						p_out.m_depthDir = m_normal;
 						// match-only DEAD-DEBUG-PAD (op69; policy cfs1, user 2026-12-08): the
 						// compiled-out debug drawing of the hit triangle (PS2 scDebug Output.cpp scTriangle::Draw, live
 						// pDebug* hooks). Nothing executes; it is ~30-45 IL of F.size: with it the 1000 IL floor budget
@@ -470,12 +470,12 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 	case 0: {
 		cCollisionInfo* rec = p_coll.AddPlaneCollision(this);
 		if (rec != 0) {
-			p_box.FindMax(axis, &rec->m_unk0x00);
-			rec->m_unk0x24 = depth;
-			rec->m_unk0x0c = axis;
-			rec->m_unk0x18 = axis;
+			p_box.FindMax(axis, &rec->m_pointA);
+			rec->m_depth = depth;
+			rec->m_normal = axis;
+			rec->m_depthDir = axis;
 			float d = -depth;
-			rec->m_unk0x00.AddScaled(axis, d);
+			rec->m_pointA.AddScaled(axis, d);
 			rec->m_tri = 1;
 			rec->m_index = this - pTrianglesArray;
 			return 1;
@@ -488,13 +488,13 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 		sHullVertex* v = FindMin(axis);
 		cCollisionInfo* rec = p_coll.AddPointCollision(v);
 		if (rec != 0) {
-			rec->m_unk0x00 = v->m_unk0x00;
-			rec->m_unk0x0c = axis;
+			rec->m_pointA = v->m_unk0x00;
+			rec->m_normal = axis;
 			// Flags between the two normal copies (xr68: this order keeps the m_unk0x0c/m_unk0x18 copies in source order).
 			rec->m_tri = 1;
 			rec->m_index = this - pTrianglesArray;
-			rec->m_unk0x18 = rec->m_unk0x0c;
-			rec->m_unk0x24 = p_box.FindCollisionDepth(rec->m_unk0x00, rec->m_unk0x0c);
+			rec->m_depthDir = rec->m_normal;
+			rec->m_depth = p_box.FindCollisionDepth(rec->m_pointA, rec->m_normal);
 			return 1;
 		}
 		break;
@@ -551,7 +551,7 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 			}
 			sHullVertex tmp;
 			tmp.Interpolate(vb, va, t);
-			rec->m_unk0x00 = tmp.m_unk0x00;
+			rec->m_pointA = tmp.m_unk0x00;
 			return 1;
 		}
 		break;

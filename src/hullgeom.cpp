@@ -295,8 +295,8 @@ static inline void ProcessContacts(scColl& p_hits, const Vector& p_pos)
 					if ((int) p_hits.m_tris[i] > 0x10) {
 						buf->m_contacts[*count] = *(cCollisionInfo*) &p_hits.m_recsA[i];
 						buf->m_contacts[*count].Side =
-							p_pos.Dot(buf->m_contacts[*count].m_unk0x0c) >
-							buf->m_contacts[*count].m_unk0x00.Dot(buf->m_contacts[*count].m_unk0x0c);
+							p_pos.Dot(buf->m_contacts[*count].m_normal) >
+							buf->m_contacts[*count].m_pointA.Dot(buf->m_contacts[*count].m_normal);
 						(*count)++;
 						added++;
 					}
@@ -310,8 +310,8 @@ static inline void ProcessContacts(scColl& p_hits, const Vector& p_pos)
 					if ((int) p_hits.m_verts[i] > 0x20) {
 						buf->m_contacts[*count] = *(cCollisionInfo*) &p_hits.m_recsB[i];
 						buf->m_contacts[*count].Side =
-							p_pos.Dot(buf->m_contacts[*count].m_unk0x0c) >
-							buf->m_contacts[*count].m_unk0x00.Dot(buf->m_contacts[*count].m_unk0x0c);
+							p_pos.Dot(buf->m_contacts[*count].m_normal) >
+							buf->m_contacts[*count].m_pointA.Dot(buf->m_contacts[*count].m_normal);
 						(*count)++;
 						added++;
 					}
@@ -326,8 +326,8 @@ static inline void ProcessContacts(scColl& p_hits, const Vector& p_pos)
 						if (p_hits.m_edges[i].ComputeDepthAndNormal(p_hits.m_box, (cCollisionInfo*) &p_hits.m_recsC[i])) {
 							buf->m_contacts[*count] = *(cCollisionInfo*) &p_hits.m_recsC[i];
 							buf->m_contacts[*count].Side =
-								p_pos.Dot(buf->m_contacts[*count].m_unk0x0c) >
-								buf->m_contacts[*count].m_unk0x00.Dot(buf->m_contacts[*count].m_unk0x0c);
+								p_pos.Dot(buf->m_contacts[*count].m_normal) >
+								buf->m_contacts[*count].m_pointA.Dot(buf->m_contacts[*count].m_normal);
 							(*count)++;
 						}
 						added++;
@@ -393,11 +393,11 @@ inline void scColl::RemoveSpuriousCollisions(cCollisionInfo* p_contacts, int& p_
 	int i = 0;
 	while (i < p_count) {
 		if (p_contacts[i].m_unk0x4a & 1) {
-			const Vector& normal = p_contacts[i].m_unk0x0c; // UNSURE-REF: reference local reproduces original order; author intent unverified
+			const Vector& normal = p_contacts[i].m_normal; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			int n = p_count;
 			for (int j = 0; j < n; j++) {
 				if (!(p_contacts[j].m_unk0x4a & 1)) {
-					float dot = normal.Dot(p_contacts[j].m_unk0x0c);
+					float dot = normal.Dot(p_contacts[j].m_normal);
 					if (dot < 0.0f) {
 						for (int k = i; k < p_count - 1; k++) {
 							p_contacts[k] = p_contacts[k + 1];
@@ -510,7 +510,7 @@ int scShape::ShapeBoxRayIntersect(scOBox& p_box, cCollisionInfo& p_out)
 	float len = box.m_half.m_x;
 	Vector* dir = &p_box.m_axis[0];
 	Vector sweep = *dir;
-	p_out.m_unk0x24 = 1.0f;
+	p_out.m_depth = 1.0f;
 	sweep *= len;
 
 	if (m_numSpheres != 0) {

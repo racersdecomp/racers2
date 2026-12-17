@@ -35,9 +35,6 @@ const float g_terrain2HeightScale = 0.015564915f;
 const float g_terrain2HeightSum = 7.138562f;
 
 // 16 bytes copied as one block (cTerrain2::m_unk0x49f8 from the description).
-struct sTerrainInt4 {
-	int m_v[4];
-};
 
 // FUNCTION: LEGORACERS2 0x4c81e0
 cTerrain2::cTerrain2(sInitTerrain2* p_desc)
@@ -54,7 +51,7 @@ cTerrain2::cTerrain2(sInitTerrain2* p_desc)
 	m_tilesX = p_desc->m_tilesX;
 	m_tilesY = p_desc->m_tilesY;
 	m_tileCount = m_tilesY * m_tilesX;
-	*(sTerrainInt4*) m_unk0x49f8 = *(sTerrainInt4*) p_desc->m_unk0xf4;
+	memcpy(m_unk0x49f8, p_desc->m_unk0xf4, sizeof(m_unk0x49f8));
 	m_dir = p_desc->m_dir;
 	m_material = p_desc->m_material;
 	m_material.m_blend = (eTransparencyType) (m_material.m_opacity != 0.0f);
@@ -611,7 +608,7 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 			}
 		}
 
-		*(int*) tile->m_layers = -1;
+		tile->m_layerWord = -1;
 		int count = 0;
 		for (l = 0; l < m_numTexLayers; l++) {
 			if (used[l] != 0) {
@@ -1286,7 +1283,7 @@ void sMapGrid::CreateMipEdgeData(sMapGrid* p_next)
 // FUNCTION: LEGORACERS2 0x4cb340
 void sMapGrid::SetMipEdges(sTerrainEdgeFlags* p_flags)
 {
-	if (*(const int*) p_flags != *(const int*) &m_flags) {
+	if (p_flags->m_all != m_flags.m_all) {
 		int i;
 		unsigned short* src;
 		char flag;

@@ -135,21 +135,21 @@ void cContactForceController::AddContacts(cCollisionInfo* p_contacts, int p_coun
 	int i;
 	cCollisionInfo* contact;
 	for (i = 0, contact = p_contacts; i < p_count; i++, contact++) {
-		if (!(contact->m_unk0x48 & 0x40)) {
-			cForceShapeView* shapeA = (cForceShapeView*)contact->m_shapeA;
-			cForceShapeView* shapeB = (cForceShapeView*)contact->m_shapeB;
-			if (contact->m_unk0x48 & 0x20) {
+		if (!(contact->m_flags & 0x40)) {
+			cAtomPhysics* shapeA = contact->m_objects[0];
+			cAtomPhysics* shapeB = contact->m_objects[1];
+			if (contact->m_flags & 0x20) {
 				shapeA->StoreSpecialContact(contact);
 				shapeB->StoreSpecialContact(contact);
 			}
-			else if (contact->m_unk0x48 & 2) {
+			else if (contact->m_flags & 2) {
 				if (m_count >= 0x80) {
 					return;
 				}
 
 				cForceContact* constraint = &m_constraints[m_count++];
-				constraint->SetupContactPoints((sUnk0x4cdb00Desc*)contact);
-				constraint->m_unk0xc0 = contact->m_unk0x0c;
+				constraint->SetupContactPoints(contact);
+				constraint->m_unk0xc0 = contact->m_normal;
 				constraint->m_force = Vector(0, 0, 0);
 			}
 		}

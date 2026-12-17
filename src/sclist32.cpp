@@ -252,7 +252,7 @@ void scPartitionerMobile::Update()
 }
 
 // FUNCTION: LEGORACERS2 0x507d90
-int FUN_00507d90(sCollisionShape* p_value, sCollisionShape** p_begin, sCollisionShape** p_end)
+int FUN_00507d90(cAtomPhysics* p_value, cAtomPhysics** p_begin, cAtomPhysics** p_end)
 {
 	for (; p_begin != p_end; p_begin++) {
 		if (*p_begin == p_value) {
@@ -265,14 +265,14 @@ int FUN_00507d90(sCollisionShape* p_value, sCollisionShape** p_begin, sCollision
 
 // FUNCTION: LEGORACERS2 0x507dc0
 int FUN_00507dc0(
-	sCollisionShape** p_out,
-	sCollisionShape** p_begin,
-	sCollisionShape** p_end,
-	sCollisionShape** p_setBegin,
-	sCollisionShape** p_setEnd
+	cAtomPhysics** p_out,
+	cAtomPhysics** p_begin,
+	cAtomPhysics** p_end,
+	cAtomPhysics** p_setBegin,
+	cAtomPhysics** p_setEnd
 )
 {
-	sCollisionShape** out = p_out;
+	cAtomPhysics** out = p_out;
 
 	for (; p_begin != p_end; p_begin++) {
 		if (FUN_00507d90(*p_begin, p_setBegin, p_setEnd)) {
@@ -284,11 +284,11 @@ int FUN_00507dc0(
 }
 
 // FUNCTION: LEGORACERS2 0x507e10
-int scPartitionerMobile::GetMobilesInArea(scPartitionerInfo* p_box, sCollisionShape** p_buf)
+int scPartitionerMobile::GetMobilesInArea(scPartitionerInfo* p_box, cAtomPhysics** p_buf)
 {
 	int max = (int) *p_buf;
 	int countX = m_x.Query(p_box, p_buf, max);
-	sCollisionShape** rest = p_buf + countX;
+	cAtomPhysics** rest = p_buf + countX;
 	int countZ = m_z.Query(p_box, rest, max - countX);
 	return FUN_00507dc0(p_buf, p_buf, rest, rest, rest + countZ);
 }
@@ -298,15 +298,15 @@ int scPartitionerMobile::RayIntersect(scPartitionerInfo* p_box, const Vector& p_
 {
 	int result;
 	int count;
-	sCollisionShape* shapes[0x100];
+	cAtomPhysics* shapes[0x100];
 
-	shapes[0] = (sCollisionShape*) 0x100;
+	shapes[0] = (cAtomPhysics*) 0x100;
 	count = GetMobilesInArea(p_box, shapes);
 	result = 0;
 
 	if (count > 0) {
 		for (int i = 0; i < count; i++) {
-			if (shapes[i]->m_unk0x08->RayIntersect(p_start, p_end, p_hit)) {
+			if (shapes[i]->m_pCollObject->RayIntersect(p_start, p_end, p_hit)) {
 				result = 1;
 			}
 		}
@@ -408,10 +408,10 @@ void scZSpanList::Update(scNodePtr* p_node)
 }
 
 // FUNCTION: LEGORACERS2 0x5081f0
-int scZSpanList::Query(scPartitionerInfo* p_box, sCollisionShape** p_out, int p_max)
+int scZSpanList::Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max)
 {
-	sCollisionShape** out = p_out;
-	sCollisionShape** end = p_out + p_max;
+	cAtomPhysics** out = p_out;
+	cAtomPhysics** end = p_out + p_max;
 
 	for (scNodePtr* node = m_head; node; node = node->m_next) {
 		float min = GetMin(node);
@@ -426,7 +426,7 @@ int scZSpanList::Query(scPartitionerInfo* p_box, sCollisionShape** p_out, int p_
 				break;
 			}
 
-			*out++ = m_owner->FUN_004f51a0(GetIndex(node))->FUN_inline_GetShape();
+			*out++ = m_owner->FUN_004f51a0(GetIndex(node))->m_owner;
 		}
 	}
 
@@ -434,10 +434,10 @@ int scZSpanList::Query(scPartitionerInfo* p_box, sCollisionShape** p_out, int p_
 }
 
 // FUNCTION: LEGORACERS2 0x508290
-int scXSpanList::Query(scPartitionerInfo* p_box, sCollisionShape** p_out, int p_max)
+int scXSpanList::Query(scPartitionerInfo* p_box, cAtomPhysics** p_out, int p_max)
 {
-	sCollisionShape** out = p_out;
-	sCollisionShape** end = p_out + p_max;
+	cAtomPhysics** out = p_out;
+	cAtomPhysics** end = p_out + p_max;
 
 	for (scNodePtr* node = m_head; node; node = node->m_next) {
 		float min = GetMin(node);
@@ -452,7 +452,7 @@ int scXSpanList::Query(scPartitionerInfo* p_box, sCollisionShape** p_out, int p_
 				break;
 			}
 
-			*out++ = m_owner->FUN_004f51a0(GetIndex(node))->FUN_inline_GetShape();
+			*out++ = m_owner->FUN_004f51a0(GetIndex(node))->m_owner;
 		}
 	}
 

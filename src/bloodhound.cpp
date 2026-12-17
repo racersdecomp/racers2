@@ -642,9 +642,9 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector& p_target, int p_mode)
 // FUNCTION: LEGORACERS2 0x483460
 void cWeaponBloodhound::CollisionCallBack(cCollisionInfo* p_contact, cPhysicsCollInfo& p_phys)
 {
-	cObject* other = p_contact->m_shapeA->m_owner;
+	cObject* other = p_contact->m_objects[0]->m_owner;
 	if (this == other) {
-		other = p_contact->m_shapeB->m_owner;
+		other = p_contact->m_objects[1]->m_owner;
 	}
 	if (other == gpRaceData->m_pBaseTerrain || other->m_pPhysicsObject->GetPhysicsGroup() == 0 || other->m_pPhysicsObject->GetPhysicsGroup() >= 0x400) {
 		m_unk0x188 = tBloodhoundExplode;

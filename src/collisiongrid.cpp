@@ -280,18 +280,18 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 		up.m_x = 0.0f;
 		up.m_y = 1.0f;
 		up.m_z = 0.0f;
-		contact->m_unk0x0c = up;
+		contact->m_normal = up;
 		up.m_x = 0.0f;
 		up.m_y = 1.0f;
 		up.m_z = 0.0f;
-		contact->m_unk0x18 = up;
+		contact->m_depthDir = up;
 		up.m_x = 0.0f;
 		up.m_y = 0.0f;
 		up.m_z = 0.0f;
-		contact->m_unk0x00 = up;
-		contact->m_unk0x24 = 0.0f;
-		contact->m_shapeA = p_objA->m_owner;
-		contact->m_shapeB = p_objB->m_owner;
+		contact->m_pointA = up;
+		contact->m_depth = 0.0f;
+		contact->m_objects[0] = p_objA->m_owner;
+		contact->m_objects[1] = p_objB->m_owner;
 
 		if (m_count < 0xff) {
 			m_count++;
@@ -341,11 +341,11 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 
 	for (int i = first; i < m_count; i++) {
 		cCollisionInfo* contact = &m_contacts[i];
-		contact->m_shapeA = m_a->m_owner;
-		contact->m_shapeB = m_b->m_owner;
-		contact->m_unk0x0c *= m_a->m_placement.m_rot;
-		contact->m_unk0x18 *= m_a->m_placement.m_rot;
-		contact->m_unk0x00 *= m_a->m_placement.m_rot;
+		contact->m_objects[0] = m_a->m_owner;
+		contact->m_objects[1] = m_b->m_owner;
+		contact->m_normal *= m_a->m_placement.m_rot;
+		contact->m_depthDir *= m_a->m_placement.m_rot;
+		contact->m_pointA *= m_a->m_placement.m_rot;
 	}
 
 	return 1;

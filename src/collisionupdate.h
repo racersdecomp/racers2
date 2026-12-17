@@ -13,22 +13,4 @@ inline unsigned int FUN_inline_ObjectFrozen(const cObjectControl* p_flags)
 	return p_flags->EditorSleepAll | p_flags->GetPhysicsSleep();
 }
 
-// How this unit uses cObject::m_unk0x54 (cAtomPhysics in stubs.h declares these slots as void and
-// m_unk0x08 as int).
-class cUnk0x54CollisionView {
-public:
-	virtual int IsMobile(int p_a);
-	virtual int GetPhysicsGroup();
-	virtual void CanBePutToSleep();
-	virtual void GetSurfacePropsAtPos();
-	virtual void CollisionEffectCallBack();
-	virtual Vector* GetPos();
-	virtual Matrix* GetMatrix();
-
-	cObject* m_owner;           // 0x04
-	cCollisionObject* m_body;       // 0x08
-	sUnk0x54Flags m_unk0x0c;    // 0x0c
-};
-
-
 #endif // COLLISIONUPDATE_H

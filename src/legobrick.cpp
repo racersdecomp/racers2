@@ -68,11 +68,10 @@ cDetachedBricksManager gDetachedBricksManager;
 
 
 // SIZE 0xf8
-struct sBrickDesc {
-	sBrickDesc(const sInitGeneralMobile& p_head, cCarBrickManager* p_owner) : m_head(p_head), m_owner(p_owner), m_entry(0) {}
-	~sBrickDesc() {}
+struct sInitLegoCarBrick : public sInitGeneralMobile {
+	sInitLegoCarBrick(const sInitGeneralMobile& p_head, cCarBrickManager* p_owner) : sInitGeneralMobile(p_head), m_owner(p_owner), m_entry(0) {}
+	~sInitLegoCarBrick() {}
 
-	sInitGeneralMobile m_head; // 0x00
 	cCarBrickManager* m_owner; // 0xf0
 	sBrickEntry* m_entry;  // 0xf4
 };
@@ -189,7 +188,7 @@ void cCarBrickManager::InitialiseObject()
 {
 	gDetachedBricksManager.FUN_0043eac0();
 
-	static sBrickDesc DefaultBrick(
+	static sInitLegoCarBrick DefaultBrick(
 		sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("LegoBrick"), &String24(g_emptyName)), sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0), 10.0f, MatDiag(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
 		this);
 
@@ -212,8 +211,8 @@ void cCarBrickManager::InitialiseObject()
 					DefaultBrick.m_entry = entry;
 					DefaultBrick.m_owner = this;
 					sprintf(name, "LegoBrick%d", BrickID++);
-					strcpy(DefaultBrick.m_head.m_name.m_name, name);
-					cLegoCarBrick* brick = new cLegoCarBrick(DefaultBrick.m_head);
+					strcpy(DefaultBrick.m_name.m_name, name);
+					cLegoCarBrick* brick = new cLegoCarBrick(DefaultBrick);
 					*bricks = brick;
 					brick->GetControl().SetNoAutoDelete(1);
 					int brickId = entry->m_brickId;
@@ -439,8 +438,8 @@ void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x43f870
-cLegoCarBrick::cLegoCarBrick(sInitGeneralMobile& p_desc)
-	: cGeneralMobileFadable(11, &p_desc), m_unk0x18c(((sBrickDesc*) &p_desc)->m_owner), m_initPosition(((sBrickDesc*) &p_desc)->m_entry)
+cLegoCarBrick::cLegoCarBrick(sInitLegoCarBrick& p_desc)
+	: cGeneralMobileFadable(11, &p_desc), m_unk0x18c(p_desc.m_owner), m_initPosition(p_desc.m_entry)
 {
 	m_unk0x1ac = 0;
 	m_unk0x1bc = 0;
@@ -478,7 +477,7 @@ struct sBrickRotations2 {
 			v.m_x = 0.0f;
 			v.m_y = 0.0f;
 			v.m_z = 0.0f;
-			*(Vector*) &m_q[0] = v;
+			m_q[0].Vector::operator=(v);
 			m_q[0].m_w = 1.0f;
 		}
 		{
@@ -486,7 +485,7 @@ struct sBrickRotations2 {
 			v.m_x = 0.0f;
 			v.m_y = 0.70711f;
 			v.m_z = 0.0f;
-			*(Vector*) &m_q[1] = v;
+			m_q[1].Vector::operator=(v);
 			m_q[1].m_w = 0.70711f;
 		}
 		{
@@ -494,7 +493,7 @@ struct sBrickRotations2 {
 			v.m_x = 0.0f;
 			v.m_y = 1.0f;
 			v.m_z = 0.0f;
-			*(Vector*) &m_q[2] = v;
+			m_q[2].Vector::operator=(v);
 			m_q[2].m_w = 0.0f;
 		}
 		{
@@ -502,7 +501,7 @@ struct sBrickRotations2 {
 			v.m_x = 0.0f;
 			v.m_y = 0.70711f;
 			v.m_z = 0.0f;
-			*(Vector*) &m_q[3] = v;
+			m_q[3].Vector::operator=(v);
 			m_q[3].m_w = -0.70711f;
 		}
 	}
@@ -585,13 +584,13 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			cRenderObject* inst = m_pRenderObject;
 			m_fadeValue = 0;
 			inst->m_materialIndex = -1;
-			if (*(int*) &inst->m_textureBlend == -1) {
+			if (inst->m_textureBlend.m_effect == -1) {
 				inst->m_flags &= ~0x10;
 			}
 			else {
 				inst->m_flags |= 0x10;
 			}
-			*(int*) &m_pRenderObject->m_textureBlend = -1;
+			m_pRenderObject->m_textureBlend.m_effect = -1;
 		}
 		if (params != 0) {
 			int follow = params->m_unk0x80;
@@ -631,7 +630,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		offset.m_z = (sinf(angle) * 1.3f) * t;
 		float half = angle * t * 0.5f;
 		Quaternion spin;
-		*(Vector*) &spin = Vector(0.0f, sinf(half), 0.0f);
+		spin.Vector::operator=(Vector(0.0f, sinf(half), 0.0f));
 		spin.m_w = cosf(half);
 		float px = pos.m_x;
 		float py = pos.m_y;
@@ -652,7 +651,7 @@ end:
 // FUNCTION: LEGORACERS2 0x43ff70
 void cRenderObject::FUN_0043ff70()
 {
-	if (m_materialIndex == -1 && *(int*) &m_textureBlend == -1) {
+	if (m_materialIndex == -1 && m_textureBlend.m_effect == -1) {
 		m_flags &= ~0x10;
 	}
 	else {
@@ -739,7 +738,7 @@ void cLegoCarBrick::CollisionEffectCallBack(cCollisionInfo* p_contact)
 	}
 	sSurface params;
 	other->GetSurfacePropsAtPos(params, point, 1.0f);
-	gpLegoCollisionEffects->FUN_004403f0(&point, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0(), sMiniFigColour(params.m_colour), params.m_unk0x08);
+	gpLegoCollisionEffects->FUN_004403f0(&point, contact->m_unk0x30.GetLength(), sMiniFigColour(params.m_colour), params.m_unk0x08);
 }
 
 // FUNCTION: LEGORACERS2 0x4403d0
@@ -760,9 +759,7 @@ void cUnk0x5430f8::FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigC
 		}
 		cRandom* random = cRandom::GetRandomWrapper();
 		cRandqfloat* rnd = &random->m_float1;
-		rnd->m_seed = rnd->m_seed * rnd->m_mul + rnd->m_add;
-		unsigned int rbits = (rnd->m_seed & rnd->m_mask) | *(unsigned int*) &rnd->m_scale;
-		p_strength = ((*(float*) &rbits - 1.0f) * 0.8f + 0.6f)
+		p_strength = ((rnd->FUN_inline_Next() - 1.0f) * 0.8f + 0.6f)
 					* ((p_strength - 10.0f) * 0.05f) * g_unk0x531568
 				+ 0.4f;
 		if (p_scale > 0.5f) {

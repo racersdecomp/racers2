@@ -117,20 +117,20 @@ void cObjectList::StoreOldPQ()
 // FUNCTION: LEGORACERS2 0x4e6a30
 void cObject::UpdateCollObjectPosition()
 {
-	cUnk0x54CollisionView* unk = (cUnk0x54CollisionView*) m_pPhysicsObject;
+	cAtomPhysics* body = m_pPhysicsObject;
 	int handle;
 
-	if (unk->m_unk0x0c.m_bit0) {
+	if (body->m_unk0x0cBits.m_bit0) {
 		handle = -2;
 	}
-	else if (unk->IsMobile(0) && FUN_inline_ObjectFrozen(&unk->m_owner->GetControl())) {
+	else if (body->IsMobile(0) && FUN_inline_ObjectFrozen(&body->m_owner->GetControl())) {
 		handle = -1;
 	}
 	else {
-		handle = unk->GetPhysicsGroup();
+		handle = body->GetPhysicsGroup();
 	}
 
-	unk->m_body->Update(*unk->GetPos(), *unk->GetMatrix(), handle);
+	body->m_pCollObject->Update(*body->GetPos(), *body->GetMatrix(), handle);
 }
 
 // FUNCTION: LEGORACERS2 0x4e6aa0
@@ -166,20 +166,20 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 	if (count > 0) {
 		for (i = count; i != 0; i--, contacts++) {
 			cCollisionInfo* c = contacts;
-			cMobilePhysics* a = (cMobilePhysics*) c->m_shapeA;
-			cMobilePhysics* b = (cMobilePhysics*) c->m_shapeB;
+			cMobilePhysics* a = (cMobilePhysics*) c->m_objects[0];
+			cMobilePhysics* b = (cMobilePhysics*) c->m_objects[1];
 			if (!a->IsMobile(1)) {
 				c->SwapObjects(0, a, b);
 				b = a;
-				a = (cMobilePhysics*) c->m_shapeA;
+				a = (cMobilePhysics*) c->m_objects[0];
 			}
-			c->m_unk0x3c = *a->GetPos();
+			c->m_pointB = *a->GetPos();
 			Vector* pos = b->GetPos();
 			// rt6: three separate stages as in the original (the plain statements were forwarded into one
 			// regrouped sum: race culprit, 1-ulp player rotation at race frame 30)
-			c->m_unk0x3c -= *pos;
-			c->m_unk0x3c += c->m_unk0x00;
-			c->m_unk0x3c.AddScaled(c->m_unk0x0c, c->m_unk0x24);
+			c->m_pointB -= *pos;
+			c->m_pointB += c->m_pointA;
+			c->m_pointB.AddScaled(c->m_normal, c->m_depth);
 		}
 	}
 
@@ -193,30 +193,30 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 
 		for (i = count; i != 0; i--, contacts++) {
 			cCollisionInfo* c = contacts;
-			cMobilePhysics* a = (cMobilePhysics*) c->m_shapeA;
-			cMobilePhysics* b = (cMobilePhysics*) c->m_shapeB;
+			cMobilePhysics* a = (cMobilePhysics*) c->m_objects[0];
+			cMobilePhysics* b = (cMobilePhysics*) c->m_objects[1];
 
 			// velocity of the contact point on a, minus that on b
-			c->m_unk0x30.Cross(a->m_w, c->m_unk0x00);
-			c->m_unk0x30 += a->GetVel();
+			c->m_relVel.Cross(a->m_w, c->m_pointA);
+			c->m_relVel += a->GetVel();
 			if (b->IsMobile(0)) {
 				Vector vb;
-				vb.Cross(b->m_w, c->m_unk0x3c);
+				vb.Cross(b->m_w, c->m_pointB);
 				vb += b->GetVel();
-				c->m_unk0x30 -= vb;
+				c->m_relVel -= vb;
 			}
 
-			float approach = c->m_unk0x30.Dot(c->m_unk0x0c);
+			float approach = c->m_relVel.Dot(c->m_normal);
 			if (approach <= cPassiveForceObject::m_MaxContactNormalSpeed * -0.5f) {
-				c->m_unk0x48 = 1;
+				c->m_flags = 1;
 				a->m_unk0x0c &= ~2;
 				b->m_unk0x0c &= ~2;
 			}
 			else if (approach >= cPassiveForceObject::m_MaxContactNormalSpeed) {
-				c->m_unk0x48 = 0x10;
+				c->m_flags = 0x10;
 			}
 			else {
-				c->m_unk0x48 = 2;
+				c->m_flags = 2;
 			}
 
 			int veto = 0;
@@ -227,12 +227,12 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 				veto = 1;
 			}
 			if (veto) {
-				c->m_unk0x48 &= 0x40;
+				c->m_flags &= 0x40;
 			}
 			else {
 				a->CollisionEffectCallBack(c);
 				b->CollisionEffectCallBack(c);
-				if (c->m_unk0x48 == 1) {
+				if (c->m_flags == 1) {
 					cPhysicsCollInfo bodyA;
 					cPhysicsCollInfo bodyB;
 					cPhysicsCollInfo bodyC;
@@ -240,9 +240,9 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 					SetBodyRecord(&bodyA, &a->m_p, &a->m_l, a->m_invMass, &a->m_invI, a->m_coR);
 					if (b->IsMobile(0)) {
 						if (b->IsMobile(1)) {
-							FUN_004fc580((cUnk0x4fc580Body*) a, (cUnk0x4fc580Body*) b, (sUnk0x4fc580Contact*) c);
+							cCollisionPhysics::MoveEmbeddedMobiles(a, b, *c);
 							SetBodyRecord(&bodyB, &b->m_p, &b->m_l, b->m_invMass, &b->m_invI, b->m_coR);
-							FUN_004fc1f0(&bodyA, &bodyB, (sUnk0x4fc050Contact*) c);
+							cCollisionPhysics::ObjectCollisionImpulse(bodyA, bodyB, *c);
 							a->CollisionCallBack(c, bodyA);
 							b->CollisionCallBack(c, bodyB);
 							b->m_p += bodyB.m_unk0x14;
@@ -252,18 +252,18 @@ int cObjectList::RespondToCollisions(scCollisionManager*& p_out)
 							b->UpdateVelAndw();
 						}
 						else {
-							FUN_004fc680((cUnk0x4fc580Body*) a, (sUnk0x4fc580Contact*) c);
+							cCollisionPhysics::MoveEmbeddedObject(a, *c);
 							SetBodyRecord(&bodyC, &b->m_p, &b->m_l, b->m_invMass, &b->m_invI, b->m_coR);
-							FUN_004fc1f0(&bodyA, &bodyC, (sUnk0x4fc050Contact*) c);
+							cCollisionPhysics::ObjectCollisionImpulse(bodyA, bodyC, *c);
 							a->CollisionCallBack(c, bodyA);
 							b->CollisionCallBack(c, bodyC);
 						}
 					}
 					else {
-						FUN_004fc680((cUnk0x4fc580Body*) a, (sUnk0x4fc580Contact*) c);
+						cCollisionPhysics::MoveEmbeddedObject(a, *c);
 						float coR = b->m_coR;
 						bodyA.m_unk0x10 *= coR;
-						FUN_004fc050(&bodyA, (sUnk0x4fc050Contact*) c);
+						cCollisionPhysics::TrackCollisionImpulse(bodyA, *c);
 						a->CollisionCallBack(c, bodyA);
 					}
 

@@ -77,7 +77,7 @@ cCar* cWheel::FUN_004cca50()
 int cWheel::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
 	if (m_parent) {
-		p_contact->m_unk0x48 = 0x20;
+		p_contact->m_flags = 0x20;
 	}
 	return 0;
 }
@@ -86,16 +86,16 @@ int cWheel::PreventCollisionImpulse(cCollisionInfo* p_contact)
 void cWheel::StoreSpecialContact(cCollisionInfo* contact)
 {
 	if (m_parent) {
-		cUnk0x54RigidView* shapeA = (cUnk0x54RigidView*) contact->m_shapeA;
-		cUnk0x54RigidView* shapeB = (cUnk0x54RigidView*) contact->m_shapeB;
+		cAtomPhysics* shapeA = contact->m_objects[0];
+		cAtomPhysics* shapeB = contact->m_objects[1];
 		if (shapeA->IsMobile(0) && shapeB->IsMobile(0)) {
 			return;
 		}
 
 		if (m_unk0x23c != cAtomPhysics::UniqueFrameID) {
-			SetupContactPoints((sUnk0x4cdb00Desc*) contact);
-			m_unk0x240 = contact->m_unk0x0c;
-			m_unk0x258 = contact->m_unk0x24;
+			SetupContactPoints(contact);
+			m_unk0x240 = contact->m_normal;
+			m_unk0x258 = contact->m_depth;
 			float y = m_unk0x240.m_y;
 			if (0.25f <= y) {
 				m_unk0x23c = cAtomPhysics::UniqueFrameID;
@@ -171,7 +171,7 @@ int cWheel::UpdatePhysics()
 		return 1;
 	}
 
-	cUnk0x54RigidView* body = (cUnk0x54RigidView*) m_parent->m_pPhysicsObject;
+	cMobilePhysics* body = (cMobilePhysics*) m_parent->m_pPhysicsObject;
 	Vector axis = m_unk0x204;
 	axis *= *body->GetMatrix();
 	int other = 0;

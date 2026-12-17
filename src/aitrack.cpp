@@ -1079,7 +1079,7 @@ void cAIObject::PerceiveEnvironment()
 		cObject* object = *list;
 		cAtomPhysics* body = object->m_pPhysicsObject;
 		if (body && (unsigned char) object->GetControl().GetAIData() != tAIDataIgnored && object->m_pRenderObject && body != carBody &&
-			(cAtomPhysics*) body->GetpParentPhysics() != carBody) {
+			body->GetpParentPhysics() != carBody) {
 			Vector offset = *body->GetPos();
 			offset -= carPos;
 			float distSq = offset.GetLengthSquared();
