@@ -780,7 +780,7 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
     # regenerated stubs
     dirty = git(wt, 'status', '--porcelain', '--untracked-files=no').splitlines()
     if dirty:
-        rest = [l for l in dirty if not l.endswith('src/stubs_auto.cpp') and l[3:].replace(chr(92), '/') not in fold_files]
+        rest = [l for l in dirty if not l.endswith('src/stubs_auto.cpp') and l.split(None, 1)[-1].replace(chr(92), '/') not in fold_files]
         sh(['git', 'add', 'src/stubs_auto.cpp'] + fold_files, wt)
         if ff:
             sh(['git', 'commit', '-q', '-m', 'Regenerate stubs%s after merging %s' % (
