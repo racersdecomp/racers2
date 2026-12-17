@@ -67,7 +67,7 @@ cCinematicEvent::cCinematicEvent(sInitCinematicEvent& p_desc)
 void cCinematicEvent::Execute()
 {
 	cCinematicDirector* camera = cCinematicDirector::Instance();
-	int v = gpRaceData->m_racerData[m_list->m_unk0x60->m_racerID].m_camera;
+	int v = gpRaceData->m_racerData[m_list->m_racer->m_racerID].m_camera;
 	if (m_firstObject < 0xc) {
 		m_shot.m_lookAtTarget = (cGeneralMobile*) m_list->GetActorSkeleton(m_firstObject);
 	}

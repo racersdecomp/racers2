@@ -21,7 +21,7 @@ class cPrimitiveBuffer;
 // Object description, 0x15c bytes. The default constructor builds a blank one ("NoName", no parent)
 // before the real description is copied over it.
 // SIZE 0x15c
-// UNSURE-NAME: no PS2 sInitSea symbol; sInit<Class> is the PS2 pattern.
+// PS2 name (cSea::cSea(sInitSea*)).
 struct sInitSea : public sInitCObject {
 	sInitSea()
 		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName))

@@ -1095,9 +1095,9 @@ void cLegoMiniFig::ShutdownFootsteps()
 }
 
 // FUNCTION: LEGORACERS2 0x451250
-void cLegoMiniFig::TriggerShield(const cTextureBlend* p_shield)
+void cLegoMiniFig::SetForcedTexture(cTextureBlend& p_texture)
 {
-	m_forcedTexture = *p_shield;
+	m_forcedTexture = p_texture;
 }
 
 // FUNCTION: LEGORACERS2 0x451270
@@ -1217,7 +1217,7 @@ void cLegoMiniFig::UpdateShield()
 }
 
 // FUNCTION: LEGORACERS2 0x451540
-void cLegoMiniFig::ActivateShield(float p_duration)
+void cLegoMiniFig::TriggerShield(float p_duration)
 {
 	if (cEventList::m_bAnyScriptActive != 1 && m_shieldTime <= 0.0f) {
 		cTextureBlend id;
@@ -1225,7 +1225,7 @@ void cLegoMiniFig::ActivateShield(float p_duration)
 		id.m_textureIndex = (short) m_shieldTexture;
 		id.m_coordIndex = 0;
 		id.m_tilingInfo = 0;
-		TriggerShield(&id);
+		SetForcedTexture(id);
 		SetForcedMaterial(m_shieldMaterial);
 		UpdateShield();
 		m_shieldTime = p_duration;
@@ -1269,7 +1269,7 @@ void cLegoSkeleton::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 			if (other->IsMobile(0)
 				&& normal->m_z * contact->m_unk0x0c.m_z + normal->m_y * contact->m_unk0x0c.m_y + contact->m_unk0x0c.m_x * normal->m_x
 					< -10.0f) {
-				m_miniFig->ActivateShield(5.0f);
+				m_miniFig->TriggerShield(5.0f);
 			}
 
 			if (contact->m_relPos.m_y < g_unk0x531c8c) {
@@ -1285,7 +1285,7 @@ void cLegoSkeleton::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 }
 
 // FUNCTION: LEGORACERS2 0x451800
-void cLegoSkeleton::UpdateForceFeedback(float p_speed)
+void cLegoSkeleton::SetFeedback(float p_speed)
 {
 	if (m_miniFig) {
 		cLegoRacer* car = m_miniFig->m_racer;
@@ -1327,7 +1327,7 @@ int cLegoSkeleton::UpdatePhysics()
 			if (car) {
 				Vector* velocity = &((cGeneralMobile*) car->GetCurrentMobile())->GetVel();
 				float speed = (float) sqrt(velocity->GetLengthSquared());
-				UpdateForceFeedback(speed * g_mpsToMph);
+				SetFeedback(speed * g_mpsToMph);
 			}
 		}
 	}

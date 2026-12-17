@@ -64,7 +64,7 @@ public:
 
 	void FatalIfInitialised() const;
 	void ShutDownObject();
-	void SetBricks(cLegoShellBrick** p_bricks, int p_count); // UNSURE-NAME
+	void SetBricks(cLegoShellBrick** p_bricks, int p_count); // PS2 name
 	void FatalIfShutdown();
 	void InitialiseObject(cLegoCar* p_car);
 	void DeleteBricks();
@@ -141,7 +141,7 @@ public:
 	void SndCalcBestWheelSlip();
 	void StopSounds();
 	float GetSurfaceGrip();
-	void DamageChassis(float p_a); // UNSURE-NAME
+	void DamageChassis(float p_a); // PS2 name
 	void RepairTheCarTotally();
 	void NotifyPitFix(float p_a);
 	void RepairChassis(float p_a);
@@ -205,7 +205,7 @@ inline cObject* cRegisterLegoCar::MakeGameObj(int p_unused, void* p_desc)
 {
 	sInitLegoCar* desc = (sInitLegoCar*) p_desc;
 	desc->m_body.m_unitInvIBody = MatDiag(0.44036695f, 0.35294116f, 1.0666666f);
-	desc->m_unk0xf0.m_unk0xf8 = 0.5f;
+	desc->m_driveValues.m_maxSteerAngle = 0.5f;
 	return new cLegoCar(desc);
 }
 

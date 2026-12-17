@@ -6,10 +6,9 @@
 #include "objflags.h"
 #include "brickcreation.h"
 
-// Unit 0x43e9f0 - 0x440610: the bricks that fly off a damaged car. cCarBrickManager is the manager owned
-// by a cLegoCar (cLegoCar::m_brickManager); it builds one cLegoCarBrick per brick of the car's layout, takes
-// them off the car (DetatchBrickFromCar), puts them back (AttatchBrickToCar) and keeps a ring of the most recent
-// ones (gDetachedBricksManager). The names are guesses from behaviour.
+// The bricks that fly off a damaged car. cCarBrickManager, owned by a cLegoCar (m_brickManager), builds one
+// cLegoCarBrick per brick of the car's layout, takes them off the car and puts them back. gDetachedBricksManager
+// keeps a ring of the most recently detached ones.
 
 class cLegoCar;
 class cLegoCarBrick;
@@ -17,22 +16,20 @@ struct sInitLegoCarBrick;
 class cCarBrickManager;
 class cLegoUniqueBlocks;
 
-// Description of the car's brick sub-object (cCarBrickManager, legobrick.cpp), 0x3c bytes. The original passes a
-// header it does not use (two name temporaries are built and dropped, 0x440e39) and builds its own.
+// Description of a cCarBrickManager. The constructor ignores the head passed in and builds its own.
 // SIZE 0x3c
-struct sInitCarBrickManager : public sInitCObject { // 0x00 head as base (PS2 sInitX pattern, op128)
+struct sInitCarBrickManager : public sInitCObject {
 	sInitCarBrickManager(const sInitCObject& p_unused, sBrickCreationWrapper* p_layout, cLegoCar* p_car)
 		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_layout(p_layout),
 		  m_car(p_car)
 	{
 	}
 
-	sBrickCreationWrapper* m_layout; // 0x34 the racer's brick set (gpRaceData racer entry m_bricks)
+	sBrickCreationWrapper* m_layout; // 0x34 the racer's brick set
 	cLegoCar* m_car;        // 0x38
 };
 
-// The four rotations a brick can have: quarter turns about y (index 0..3). A function-local static
-// of 0x43f9b0 and of 0x440070 (each has its own copy; the empty destructor is registered with atexit).
+// The four rotations a brick can have: quarter turns about y (index 0..3).
 struct sBrickRotations {
 	sBrickRotations()
 	{
@@ -58,9 +55,9 @@ struct sBrickRotations {
 	Quaternion m_q[4];
 };
 
-// A flying brick. A cGeneralMobileFadable with a pending impulse and a state word.
-// m_unk0x1b0: bit 0 = on the car, bit 1 = coming back (timer), bit 2 = loose (physics), bit 3 = done,
-// bit 4 = fading in.
+// A brick of a car: a cGeneralMobileFadable with a force / velocity override and a state word.
+// m_state: bit 0 = on the car, bit 1 = coming back (timer), bit 2 = loose (physics), bit 3 = done,
+// bit 4 = dropped from the detached ring, fade now.
 // SIZE 0x1c0
 // VTABLE: LEGORACERS2 0x53150c cObject
 // VTABLE: LEGORACERS2 0x5314bc cMobilePhysics
@@ -75,45 +72,43 @@ public:
 	void ShutDownObject();               // slot 7: 0x43f970
 	int UpdatePhysics();                  // slot 8: 0x4401e0 (also cMobilePhysics's slot 0x2c)
 	int PreparePhysics();                  // slot 9: 0x43ffc0 (also cMobilePhysics's slot 0x30)
-	// GetObjectSize on the PS2 (multidef there: an in-class definition); a virtual slot 20.
 	// FUNCTION: LEGORACERS2 0x43f910
 	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50
 	void CollisionEffectCallBack(cCollisionInfo* p_contact);    // cMobilePhysics slot 4: 0x4402b0 (a spark where the brick hits)
 
-	void ClearOverrides(); // PS2 name: clear the pending impulse
+	void ClearOverrides(); // drop the force / velocity override
 	void ManageTextureAnimation(int p_flag, cLegoCar* p_car); // tell the car's shell code about the model
 	Vector* GetInitPosition() const;                // the layout entry's position
-	Quaternion* GetInitOrientation() const; // PS2 name: rotation of the brick placement
+	Quaternion* GetInitOrientation() const; // rotation of the brick placement
 
-	cCarBrickManager* m_unk0x18c;     // 0x18c the manager (from the description, +0xf0)
-	sBrickCreationInfo* m_initPosition;      // 0x190 the layout entry (from the description, +0xf4)
-	Vector m_unk0x194;             // 0x194 pending force
-	Vector m_unk0x1a0;             // 0x1a0 pending velocity
-	unsigned int m_unk0x1ac;      // 0x1ac pending: bit 0 force, bit 1 velocity
-	unsigned int m_unk0x1b0;      // 0x1b0 state
-	float m_unk0x1b4;             // 0x1b4 time since it came loose
-	float m_unk0x1b8;             // 0x1b8 time left (coming back)
+	cCarBrickManager* m_manager; // 0x18c UNSURE-NAME
+	sBrickCreationInfo* m_initPosition; // 0x190 the layout entry
+	Vector m_overrideForce; // 0x194 UNSURE-NAME: force to apply at the next physics update
+	Vector m_overrideVelocity; // 0x1a0 UNSURE-NAME: velocity to apply at the next physics update
+	unsigned int m_overrideFlags; // 0x1ac UNSURE-NAME: bit 0 force, bit 1 velocity
+	unsigned int m_state; // 0x1b0 UNSURE-NAME: bits above
+	float m_looseTime; // 0x1b4 UNSURE-NAME: time since it came loose
+	float m_returnTime; // 0x1b8 UNSURE-NAME: time left until it is back on the car
 	int m_unk0x1bc;               // 0x1bc
 };
 
-// The ring of the last 16 bricks that came loose (PS2 gDetachedBricksManager at 0x56d100).
+// The ring of the last 16 bricks that came loose.
 // SIZE 0x44
 class cDetachedBricksManager {
 public:
-	static const float m_SleepTime; // PS2 cDetachedBricksManager::m_SleepTime (0x531458): a loose brick rests this long
-	static const float m_FadeTime;  // PS2 cDetachedBricksManager::m_FadeTime (0x53145c): and is gone at this age
+	static const float m_SleepTime; // a loose brick starts to fade at this age
+	static const float m_FadeTime;  // and is gone at this age
 
 	cDetachedBricksManager();                    // 0x43eab0
-	// PS2 names (dead-stripped there, so the void returns come from the PC code)
 	void Clear();                             // 0x43eac0
-	void AddBrick(cLegoCarBrick* p_brick);    // 0x43eae0 marks the one it replaces
+	void AddBrick(cLegoCarBrick* p_brick);    // 0x43eae0 the brick it replaces fades at once
 	void RemoveBrick(cLegoCarBrick* p_brick); // 0x43eb10
 
 	cLegoCarBrick* m_items[16]; // 0x00
 	unsigned int m_head;     // 0x40
 };
 
-// The brick manager of a car. Description (read by the constructor): +0x34 the layout, +0x38 the car.
+// The brick manager of a car.
 // SIZE 0x78
 // VTABLE: LEGORACERS2 0x531460
 class cCarBrickManager : public cObject {
@@ -123,8 +118,8 @@ public:
 	void InitialiseObject();               // slot 4: 0x43eb90, build the bricks
 	int UpdateObject(float p_time);      // VTable0x18: slot 6: 0x43f430, count down the returning bricks
 	void ShutDownObject();               // slot 7: 0x43f250, release them
-	// The car body entry of InitialiseObject: shell model, shadow and shadow size (legobrick.cpp). UNSURE-NAME: no PS2
-	// symbol (MW inlines it); op93 c2 --inltrace: this level is what makes the original call Vector::Min / Max there.
+	// The car body entry of InitialiseObject: shell model, shadow and shadow size. It must stay an inline level so
+	// that Vector::Min / Max are not inlined inside it. UNSURE-NAME
 	inline void InitialiseBody(sBrickCreationInfo* p_entry, cLegoUniqueBlocks* p_unique);
 
 	void DetatchAllBricks(float p_a);      // take off every brick that is on the car
@@ -133,13 +128,13 @@ public:
 	void DetatchBrickFromCar(int p_index, float p_unused); // take brick p_index off the car
 	void AttatchBrickToCar(int p_index, float p_time);   // put brick p_index back (p_time != 0: it comes back over time)
 
-	cLegoCar* m_unk0x58;        // 0x58 the car
-	sBrickCreationWrapper* m_unk0x5c; // 0x5c the layout (the racer's brick set; the last brick is the car body)
-	int m_unk0x60;              // 0x60 number of bricks (the car body is not counted)
-	cLegoCarBrick** m_unk0x64;     // 0x64 the bricks (one slot per layout entry)
-	int m_unk0x68;              // 0x68 the car's model while the shell model is in use
+	cLegoCar* m_car; // 0x58 UNSURE-NAME
+	sBrickCreationWrapper* m_layout; // 0x5c UNSURE-NAME: the last brick is the car body
+	int m_numBricks; // 0x60 UNSURE-NAME: the car body is not counted
+	cLegoCarBrick** m_bricks; // 0x64 UNSURE-NAME: one slot per layout entry
+	int m_carModel; // 0x68 UNSURE-NAME: the car's own model while the shell model is in use
 	int m_unk0x6c;              // 0x6c
-	int m_unk0x70;              // 0x70 bricks on the car
+	int m_numBricksOnCar; // 0x70 UNSURE-NAME
 	int m_unk0x74;              // 0x74
 };
 

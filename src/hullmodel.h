@@ -140,7 +140,7 @@ struct scMesh {
 };
 
 // SIZE 0x14
-// UNSURE-NAME: m_terrain, Read, Write.
+// Read and Write: PS2 names. UNSURE-NAME: m_terrain.
 struct scTerrain {
 	// Inline (expanded in scShape::Allocate): the member mesh, then cleared again with the owner.
 	scTerrain()
