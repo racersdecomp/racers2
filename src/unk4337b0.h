@@ -11,7 +11,7 @@ class cPauseMode;
 // loading / level-meter display. Called from code that is not decompiled yet.
 
 // The SecondaryFX manager (gTheGameManager.m_pSecondaryEffectsManager, gameview.h view; its m_unk0x58 is secondaryfxmanager.h's
-// cUnk0x478bc0), the sprite table gTheGameManager.m_pOverlayTextureManager (hudgraphics.h cOverlayTextureManager) and the game state
+// cEffectScreenFades), the sprite table gTheGameManager.m_pOverlayTextureManager (hudgraphics.h cOverlayTextureManager) and the game state
 // gpRaceData (gamemanager.h sRaceData) are Game Manager members (gamemanager.h).
 
 // The Game Manager's m_unk0xd4 (gTheGameManager.m_pLoadingScreensManager), a loading progress display.

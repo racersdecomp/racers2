@@ -18,26 +18,22 @@ class cSecondaryControls;
 // "CB_HEAD", "CB_HAT", "CB_TORSO", "CB_LEGS"). All class names are guesses.
 
 // Object description built by the constructor at 0x44e420: sInitLegoMiniFig (minifigfactory.h).
-typedef sInitLegoMiniFig sUnk0x44e420Desc;
 
 // The sprite list (0x404 bytes, ctor 0x460680) and the scrolling menu (0x230c, ctor 0x4609e0) are
 // scrollingmenu.h's cStaticOverlayManager / cScrollingMenu; the two tables the menu is filled from hold its
 // sInitScrollingMenuTier (0x544b98, count at 0x544be8) and cScrollingMenu::sInitScrollingMenuItem
 // (0x544bf0, count at 0x5454f8) entries.
-typedef cStaticOverlayManager cUnk0x460680;
 
 // Pixel rectangle passed by value to the camera: cRect (camera.h).
-typedef cRect sUnk0x4ba810Rect;
 
 // Camera held in the resource slot 0x2724 of the character builder: cCamera (camera.h; m_fov at 0x1a4).
-typedef cCamera cUnk0x4ba810;
 
 // Character database behind 0x554494: cBodypartManager (minifigfactory.h).
 // Pointer at 0x53e3bc; the builder reads 4 ints at +0x7f6c + 0x10 * (character index).
 struct sGameData; // gamesettings.h
 // Resource manager behind 0x554470: cSecondaryManager (unk554470.h).
 
-// Object behind 0x554490: cUnk0x554490 (unk554490.h; +0x5c: an int).
+// Object behind 0x554490: cNPCTextManager (unk554490.h; +0x5c: an int).
 
 extern int g_unk0x544be8;
 extern sInitScrollingMenuTier CharacterBuilderMenuTiers[];
@@ -89,7 +85,7 @@ public:
 	int m_unk0x00;                  // 0x00
 	int m_unk0x04;                  // 0x04
 	cFont* m_unk0x08;               // 0x08 the font
-	cUnk0x460680 m_unk0x0c;         // 0x0c
+	cStaticOverlayManager m_unk0x0c;         // 0x0c
 	cScrollingMenu m_unk0x410;      // 0x410
 	cLegoMiniFig* m_unk0x271c;      // 0x271c
 	int m_unk0x2720;                // 0x2720

@@ -21,7 +21,7 @@ struct cQuadRing {
 	void Build(const Vector& p_ringA, const Vector& p_ringB, const cBGRA& p_color);
 	void Render();
 
-	sCloudMesh m_quads[8]; // 0x00
+	cPolygon m_quads[8]; // 0x00
 	unsigned char m_alpha; // 0x380
 };
 

@@ -13,7 +13,6 @@ struct cOverlay;
 // Flow's m_unk0x84, 0x28 bytes) owns six of them. All names are guesses from behaviour.
 
 class cMenuManager;
-typedef cMenuManager cUnk0x5544a8; // the menu manager (frontend.h, unk5544a8.h)
 class cMenuItem;
 class cMessageBox;
 

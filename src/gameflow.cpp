@@ -228,11 +228,11 @@ void cSecondaryManager::InitialiseObject()
 
 	if (cApplication::GetApp()->IsNTSCBuild()) {
 		if (pNVRResource == 0) {
-			pNVRResource = FUN_004c1d30()->CreateResource("BASLUS-", "20042", "LEGO_RC2", 0x9df0, 0xc, "LEGO RACERS 2");
+			pNVRResource = cNVRInterface::GetNVRSystem()->CreateResource("BASLUS-", "20042", "LEGO_RC2", 0x9df0, 0xc, "LEGO RACERS 2");
 		}
 	}
 	else if (pNVRResource == 0) {
-		pNVRResource = FUN_004c1d30()->CreateResource("BESLES-", "50443", "LEGO_RC2", 0x9df0, 0xc, "LEGO RACERS 2");
+		pNVRResource = cNVRInterface::GetNVRSystem()->CreateResource("BESLES-", "50443", "LEGO_RC2", 0x9df0, 0xc, "LEGO RACERS 2");
 	}
 
 	m_pControls = new cGfInput;
@@ -374,7 +374,7 @@ void cSecondaryManager::ShutDownObject()
 	}
 
 	if (pNVRResource) {
-		FUN_004c1d30()->DestroyResource(pNVRResource);
+		cNVRInterface::GetNVRSystem()->DestroyResource(pNVRResource);
 		pNVRResource = 0;
 	}
 

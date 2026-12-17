@@ -33,7 +33,7 @@
 # the original also calls from Xiph code.
 0x479030 ?Render@cSecondaryEffectsManager@@UAEXXZ FOLDED
 0x460680 ??0cStaticOverlayManager@@QAE@XZ FOLDED
-0x4047a0 ?FUN_004047a0@ciCollisionSystem@@QAEHPAUsUnk0x4f4eb0@@@Z FOLDED
+0x4047a0 ?FUN_004047a0@ciCollisionSystem@@QAEHPAVcCollisionObject@@@Z FOLDED
 # cWeaponThunderBall / cKillSphereSupervisor inline GetObjectSize (return 0x258, 2 members): the survivor flips between
 # weapthunderball and aitrack with COMDAT-count changes (sib3, units built without /Gy).
 0x48e510 ?GetObjectSize@cWeaponThunderBall@@UAEHXZ FOLDED
@@ -166,7 +166,7 @@
 0x4b0390 ??_EcSoundVoice@@UAEPAXI@Z FOLDED   # 2 members
 0x4b3330 ??_EcOverlayManager@@UAEPAXI@Z FOLDED   # 2 members
 0x4b5860 ??_EcAIQuad@@UAEPAXI@Z FOLDED   # 2 members
-0x4b96d0 ??_EcUnk0x535fc0@@UAEPAXI@Z FOLDED   # 4 members
+0x4b96d0 ??_EcCollisionSystem@@UAEPAXI@Z FOLDED   # 4 members
 0x4ba110 ?GetCameraMode@cCamera@@UAEHXZ FOLDED   # 3 members
 0x4ba130 ?GetTargetInterpolant@cCamera@@UBEMXZ FOLDED   # 2 members
 0x4ba140 ??_EcCamera@@UAEPAXI@Z FOLDED   # 2 members
@@ -176,9 +176,9 @@
 0x4bcef0 ?ShutDownObject@cGeneralMobile@@UAEXXZ FOLDED   # 2 members
 0x4c0070 ?Initialise@cMultiFrameTexture@@UAEHPBD@Z FOLDED   # 2 members
 0x4c18c0 ??_EcLapTimer@@UAEPAXI@Z FOLDED   # 2 members
-0x4c1ce0 ??_EcUnk0x53648c@@UAEPAXI@Z FOLDED   # 4 members
-0x4c1d00 ?CreateResource@cUnk0x53648c@@UAEHPBD00HH0@Z FOLDED   # 2 members
-0x4c1d20 ?ReadNVRFile@cUnk0x53648c@@UAEXHHH@Z FOLDED   # 3 members
+0x4c1ce0 ??_EcPS2NVRInterface@@UAEPAXI@Z FOLDED   # 4 members
+0x4c1d00 ?CreateResource@cPS2NVRInterface@@UAEHPBD00HH0@Z FOLDED   # 2 members
+0x4c1d20 ?ReadNVRFile@cPS2NVRInterface@@UAEXHHH@Z FOLDED   # 3 members
 0x4c5200 ??_EcAnimMaster@@UAEPAXI@Z FOLDED   # 2 members
 0x4c8150 ?GetCameraMode@cCar@@UAEHXZ FOLDED   # 2 members
 0x4d0e70 ??_EcSpline@@UAEPAXI@Z FOLDED   # 2 members

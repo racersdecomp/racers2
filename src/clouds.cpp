@@ -85,12 +85,12 @@ void cClouds::InitialiseObject()
 				FUN_inline_NonCriticalRange(-m_desc.m_extent, m_desc.m_extent));
 			cloud->m_vel = vel;
 			cloud->m_alpha = m_desc.m_alphas[layer];
-			sCloudMesh* mesh = &cloud->m_mesh;
+			cPolygon* mesh = &cloud->m_mesh;
 			int flags = m_desc.m_unk0x170 ? 6 : 2;
 			mesh->m_flags = flags;
 			// The loop pointer the original keeps is &verts[1].m_color: VC6 anchors it at the
 			// second use of a pointer local.
-			sCloudVertex* verts = mesh->m_verts;
+			cPolygonVertex* verts = mesh->m_verts;
 			cBGRA white(0xffffffff);
 			verts[0].m_color = white;
 			verts[1].m_color = white;
@@ -112,7 +112,7 @@ void cClouds::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x46ae60
-sCloudMesh::sCloudMesh() : m_unk0x00(2), m_unk0x08(0)
+cPolygon::cPolygon() : m_unk0x00(2), m_unk0x08(0)
 {
 }
 
@@ -192,7 +192,7 @@ void cClouds::Render()
 			if (alpha > 0.0f) {
 				int a = FloatToInt(alpha);
 				unsigned int color = (a << 8 | a) << 8 | a;
-				sCloudVertex* verts = cloud->m_mesh.m_verts;
+				cPolygonVertex* verts = cloud->m_mesh.m_verts;
 				verts[0].m_color = color;
 				verts[1].m_color = color;
 				verts[2].m_color = color;

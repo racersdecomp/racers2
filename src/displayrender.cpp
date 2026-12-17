@@ -470,7 +470,7 @@ void cDisplay::FinishRendering()
 }
 
 // FUNCTION: LEGORACERS2 0x4dd240
-void cUnk0x245e8::UpdateStats(sDisplayStats* p_out)
+void cDisplayCounters::UpdateStats(sDisplayStats* p_out)
 {
 	DWORD now = timeGetTime();
 	if (g_lastStatsTime == 0) {

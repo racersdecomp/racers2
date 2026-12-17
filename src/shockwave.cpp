@@ -493,9 +493,8 @@ int cShockwaveParticles::Update(float p_time, float p_total)
 			fade = (p_total - p_time) / (p_total - fall);
 		}
 
-		fade = fade * 255.0f;
 		for (int corner = 0; corner < 4; corner++) {
-			colors[corner].FUN_inline_Scale(FUN_inline_ClampByte(FloatToInt(fade)));
+			colors[corner] *= fade;
 		}
 
 		m_rotation.m_y = m_rotation.m_y + m_spinRate;

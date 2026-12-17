@@ -8,7 +8,7 @@
 // this unit's DOUBLE_PI (0x6f9970) at 0x4faae0 / 0x4faaf0.
 
 // FUNCTION: LEGORACERS2 0x4fab00
-char* cUnk0x4fa8f0::Write(char* p_dst, int& p_size, int p_arg)
+char* cCollisionShell::Write(char* p_dst, int& p_size, int p_arg)
 {
 	void* dst;
 	int count;

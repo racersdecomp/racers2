@@ -294,8 +294,7 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 			float height = FMIN(FMIN(a, FMAX(b, 0.5f)), 1.0f) * size;
 			cBGRA colour;
 			*(unsigned int*) &colour = 0xffffffff;
-			unsigned int alpha = FUN_inline_ClampByte(FloatToInt(alphaF * 255.0f));
-			colour.FUN_inline_Scale(alpha);
+			colour *= alphaF;
 
 			Vector dir = point->m_dir;
 			vb->SetVector(point->m_pos);

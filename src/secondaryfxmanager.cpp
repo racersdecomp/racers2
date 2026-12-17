@@ -25,7 +25,7 @@ cSecondaryEffectsManager::~cSecondaryEffectsManager()
 void cSecondaryEffectsManager::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_pScreenFades = new cUnk0x478bc0;
+	m_pScreenFades = new cEffectScreenFades;
 	m_pScreenFades->Initialise();
 }
 

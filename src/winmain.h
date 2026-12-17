@@ -6,7 +6,7 @@
 
 // Unit 0x4c2fc0 - 0x4c3440: WinMain, the window procedure and the main-window state.
 
-// Main window state sUnk0x67a4a0 (0x67a4a0): window.h. Defined in winmain.cpp.
+// Main window state sAppState (0x67a4a0): window.h. Defined in winmain.cpp.
 
 int FUN_004c3020();
 LRESULT CALLBACK FUN_004c32c0(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam);

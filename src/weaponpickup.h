@@ -11,7 +11,7 @@ class cSoundVoice;
 // Unit 0x489060 - 0x489a10: cWeaponPickup, the floating weapon brick ("PowerupBrick").
 // It is a cGeneralStatic (constructor 0x489220 calls 0x4a3cd0) that overrides a few slots.
 
-// Object at 0x5544a4 (pickup manager): cUnk0x5544a4 (bonuspickup.h); slot 4 of 0x4892a0 registers,
+// Object at 0x5544a4 (pickup manager): cWeaponsManager (pickupmanager.h); slot 4 of 0x4892a0 registers,
 // 0x4911e0 draws a pickup. cCollisionSystem::DisableCollisions: unk679e34.h (frees a collision body).
 
 // The brick's visual child object at +0xc0 (an object created from a description).

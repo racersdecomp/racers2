@@ -3,13 +3,9 @@
 
 #include "secondaryfxmanager.h"
 
-// One entry of cEffectCameraShaker (0x34 bytes). Layout from the three writers (0x46ff90, 0x470000) and the
-// update function 0x46fb50 (not decompiled): [0] kind (1..5), [1] position, [4] age, [5] lifetime,
-// [6] ?, [7] / [8] size, [9] velocity, [12] ?.
-// SIZE 0x34
 class cLegoRacer;
 
-// sUnk0x684Item::m_kind. Global shakes act on one racer (or all), local ones at a position within reach; a
+// sCamShake::m_type. Global shakes act on one racer (or all), local ones at a position within reach; a
 // constant shake keeps its strength, a fading one decays with its remaining time. UNSURE-NAME
 enum eShakeKind {
 	tShakeGlobalFading = 1,
@@ -18,16 +14,18 @@ enum eShakeKind {
 	tShakeLocalConstant = 4
 };
 
-struct sUnk0x684Item {
-	int m_kind;        // 0x00
-	Vector m_pos;       // 0x04
-	float m_unk0x10;     // 0x10
-	float m_unk0x14;     // 0x14
-	float m_unk0x18;     // 0x18
-	float m_unk0x1c;     // 0x1c
-	float m_unk0x20;     // 0x20
-	Vector m_vel;       // 0x24
-	cLegoRacer* m_unk0x30; // 0x30
+// One camera shake of cEffectCameraShaker (PS2 sCamShake; member names from the PS2 debug layout).
+// SIZE 0x34
+struct sCamShake {
+	int m_type;            // 0x00 eShakeKind
+	Vector m_pos;          // 0x04 centre of a local shake
+	float m_ttl;           // 0x10 lifetime
+	float m_timeLeft;      // 0x14
+	float m_radius;        // 0x18 reach of a local shake
+	float m_initialMag;    // 0x1c
+	float m_currentMag;    // 0x20 fades from m_initialMag over the lifetime
+	Vector m_shaker;       // 0x24 current camera offset (random walk, damped)
+	cLegoRacer* m_exclude; // 0x30 the racer passed in (PS2 pExclude; no reader decompiled)
 };
 
 // Unit 0x46fab0 - 0x4700f0: a pool of up to 32 short-lived entries (no vtable). Its init and shut
@@ -42,7 +40,7 @@ public:
 	void Update(float p_time); // update (not decompiled)
 	void StartGlobalShake(float p_a, float p_b, cLegoRacer* p_c);
 	void MakeAShake(int p_kind, Vector& p_pos, float p_a, float p_b, float p_c, cLegoRacer* p_d);
-	sUnk0x684Item* GetNextShake();   // allocate an entry, NULL when full
+	sCamShake* GetNextShake();   // allocate an entry, NULL when full
 	void StopAShake(int p_index);  // remove an entry (the last one takes its place)
 
 	// Init and shut down: both 0x479030, the shared bare ret (annotated as
@@ -50,7 +48,7 @@ public:
 	void FUN_00479030a() { ((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::Render(); }
 	void FUN_00479030b() { ((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::Render(); }
 
-	sUnk0x684Item m_items[32]; // 0x000
+	sCamShake m_items[32]; // 0x000
 	int m_count;               // 0x680
 };
 

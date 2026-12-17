@@ -7,7 +7,7 @@
 // 0x4fa8e0.
 
 // FUNCTION: LEGORACERS2 0x4fa8f0
-char* cUnk0x4fa8f0::Read(char* p_base)
+char* cCollisionShell::Read(char* p_base)
 {
 	((cCollisionShell*) p_base)->m_unk0x4c = 0;
 	if (m_unk0x00 != 0x82) {

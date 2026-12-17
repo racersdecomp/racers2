@@ -125,9 +125,6 @@ public:
 extern cRegisterGoldenBrick g_goldenBrickFactory; // 0x56cbd0
 
 // The save game (gTheGameManager.m_pStoryManager) is gameprogress.h cStoryManager; it keeps the bricks in m_tracked.
-class cUnk0x554484;
-
-
 extern cObjectFactory* g_unk0x541e68;
 
 #endif // GOLDENBRICK_H

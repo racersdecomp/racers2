@@ -578,13 +578,7 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 			}
 			float fade = node->m_userFloats[1];
 			cBGRA colour(SLIZER_PARTICLE_COLOUR);
-			unsigned int alpha = FloatToInt(fade * 255.0f);
-			if (alpha & 0x80000000) {
-				alpha = 0;
-			} else if (alpha > 0xff) {
-				alpha = 0xff;
-			}
-			colour.FUN_inline_Scale(alpha);
+			colour *= fade;
 			node->m_colour = colour;
 			float size = g_slizerParticleGrowRate * p_time + node->m_userFloats[0];
 			node->m_userFloats[0] = size;
