@@ -8,10 +8,9 @@
 #include "objectfactory.h"
 
 // Unit 0x4f6f50 - 0x4f8450. A grid of water drawn as one mesh; the heights are simulated on the
-// CPU (FUN_004f7c90 is the wave equation step). The names are guesses from the factory string
-// "cWaterSheet" at 0x54b944 and the behaviour.
+// CPU (StepCell is the wave equation step). Member names marked UNSURE-NAME are from behaviour.
 
-// Description of a water sheet, 0x1d4 bytes; the object keeps a copy of it at +0xd4.
+// Description of a water sheet; the object keeps its own copy (m_desc).
 // SIZE 0x1d4
 struct sInitWaterSheet : public sInitCObject {
 	sInitWaterSheet()
@@ -19,12 +18,12 @@ struct sInitWaterSheet : public sInitCObject {
 	{
 	}
 
-	sFileName m_unk0x34;  // 0x34 the texture (the first layer)
-	sFileName m_unk0xb4;  // 0xb4 the second texture (reflection?), empty = none
+	sFileName m_textureName;       // 0x34 first texture layer. UNSURE-NAME
+	sFileName m_secondTextureName; // 0xb4 second layer, empty = none. UNSURE-NAME
 	Vector m_pos;      // 0x134
 	Quaternion m_rot;      // 0x140
-	int m_gridW;   // 0x150 grid width (log2 + 3 after construction: then 1 << that)
-	int m_gridH;   // 0x154 grid height
+	int m_gridW;   // 0x150 loaded as log2(width) - 3; the constructor turns it into the width
+	int m_gridH;   // 0x154 likewise; the constructor stores height + 1
 	float m_sizeX; // 0x158
 	float m_sizeZ; // 0x15c
 	float m_uScale; // 0x160
@@ -37,7 +36,7 @@ struct sInitWaterSheet : public sInitCObject {
 	float m_waveSpeed; // 0x1d0
 };
 
-// The description as the editor stores it: the same 0x194 bytes copied and the fields moved.
+// Plain 0x194-byte block, the size of the editor record.
 // SIZE 0x194
 struct sWaterSheetFileRec {
 	int m_w[0x65];
@@ -45,8 +44,8 @@ struct sWaterSheetFileRec {
 
 // Height and velocity of one grid point.
 struct sWaterSheetSample {
-	float m_unk0x00; // 0x00 height
-	float m_unk0x04; // 0x04 velocity
+	float m_height;   // 0x00 UNSURE-NAME
+	float m_velocity; // 0x04 UNSURE-NAME
 };
 
 // SIZE 0x3a8
@@ -64,85 +63,87 @@ public:
 	virtual void Render();                 // 0x4f8050
 	virtual void RenderDirectly(void* p_a);             // VTable0x34: 0x4f81d0
 
-	void Drop();                                                       // stub
-	// One wave step of one cell. Inline: expanded at the first five sites of VTable0x18, called at the rest.
+	void Drop(); // pushes a 3x3 patch near one edge down
+	// One wave step of cell (column, row) with its four neighbour columns / rows. UpdateObject
+	// expands it at the first five sites and calls the out-of-line copy at the rest. UNSURE-NAME
 	// FUNCTION: LEGORACERS2 0x4f7c90
-	void FUN_004f7c90(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
+	void StepCell(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
 	{
-		int row = p_b << m_unk0x7c;
-		float t = m_unk0xb8[(p_e << m_unk0x7c) + p_a].m_unk0x00 + m_unk0xb8[(p_f << m_unk0x7c) + p_a].m_unk0x00 +
-				  m_unk0xb8[row + p_c].m_unk0x00 + m_unk0xb8[row + p_d].m_unk0x00;
-		sWaterSheetSample* cell = &m_unk0xb8[row + p_a];
-		t = (t * 0.25f - cell->m_unk0x00) * m_desc.m_waveSpeed + cell->m_unk0x04;
-		cell->m_unk0x04 = t;
+		int row = p_b << m_rowShift;
+		float t = m_samples[(p_e << m_rowShift) + p_a].m_height + m_samples[(p_f << m_rowShift) + p_a].m_height +
+				  m_samples[row + p_c].m_height + m_samples[row + p_d].m_height;
+		sWaterSheetSample* cell = &m_samples[row + p_a];
+		t = (t * 0.25f - cell->m_height) * m_desc.m_waveSpeed + cell->m_velocity;
+		cell->m_velocity = t;
 		t *= m_desc.m_damping;
-		cell->m_unk0x04 = t;
-		t += cell->m_unk0x00;
-		m_unk0x70 += t;
+		cell->m_velocity = t;
+		t += cell->m_height;
+		m_averageHeight += t;
 	}
 	// The same step for an interior cell, through a pointer (neighbours one row up / down).
 	void FUN_inline_Step(sWaterSheetSample*& p_cell)
 	{
-		float t = p_cell[m_desc.m_gridW].m_unk0x00 + p_cell[-m_desc.m_gridW].m_unk0x00 + p_cell[-1].m_unk0x00 +
-				  p_cell[1].m_unk0x00;
-		t = (t * 0.25f - p_cell->m_unk0x00) * m_desc.m_waveSpeed + p_cell->m_unk0x04;
-		p_cell->m_unk0x04 = t;
+		float t = p_cell[m_desc.m_gridW].m_height + p_cell[-m_desc.m_gridW].m_height + p_cell[-1].m_height +
+				  p_cell[1].m_height;
+		t = (t * 0.25f - p_cell->m_height) * m_desc.m_waveSpeed + p_cell->m_velocity;
+		p_cell->m_velocity = t;
 		t *= m_desc.m_damping;
-		p_cell->m_unk0x04 = t;
-		t += p_cell->m_unk0x00;
-		m_unk0x70 += t;
+		p_cell->m_velocity = t;
+		t += p_cell->m_height;
+		m_averageHeight += t;
 		p_cell++;
 	}
-	void UpdateVertexBuffer();                                                       // stub
+	void UpdateVertexBuffer(); // rebuilds positions, normals, alpha and UVs for m_lod
 	int GetZOrder();
 
-	float m_unk0x58;  // 0x58
-	float m_unk0x5c;  // 0x5c
-	float m_unk0x60;  // 0x60
-	float m_unk0x64;  // 0x64
-	float m_unk0x68;  // 0x68
-	float m_unk0x6c;  // 0x6c
-	float m_unk0x70;  // 0x70
-	int m_unk0x74;    // 0x74
-	int m_unk0x78;    // 0x78
-	int m_unk0x7c;    // 0x7c
-	int m_unk0x80;    // 0x80
-	int m_unk0x84[4]; // 0x84
-	int m_unk0x94[4]; // 0x94
-	int m_unk0xa4;    // 0xa4
-	int m_unk0xa8;    // 0xa8
-	int m_unk0xac;    // 0xac
-	int m_unk0xb0;    // 0xb0
-	int m_unk0xb4;    // 0xb4
-	sWaterSheetSample* m_unk0xb8;      // 0xb8
-	cPrimitiveBuffer* m_unk0xbc[4];    // 0xbc index buffers, one per level of detail
-	cVertexBuffer* m_unk0xcc;      // 0xcc
-	cRenderGroup* m_unk0xd0;        // 0xd0
+	float m_sheetSizeX;                // 0x58 UNSURE-NAME
+	float m_sheetSizeZ;                // 0x5c UNSURE-NAME
+	float m_unk0x60;                   // 0x60 U scale over X size, never read
+	float m_unk0x64;                   // 0x64 V scale over Z size, never read
+	float m_radius;                    // 0x68 bounding sphere. UNSURE-NAME
+	float m_gridAspect;                // 0x6c width / height, picks the edge for drops. UNSURE-NAME
+	float m_averageHeight;             // 0x70 subtracted from every sample after a step. UNSURE-NAME
+	int m_numSamples;                  // 0x74 UNSURE-NAME
+	int m_columnMask;                  // 0x78 width - 1, wraps the column index. UNSURE-NAME
+	int m_rowShift;                    // 0x7c log2 of the width. UNSURE-NAME
+	int m_dropCounter;                 // 0x80 steps since the last drop. UNSURE-NAME
+	int m_numIndices[4];               // 0x84 per level of detail. UNSURE-NAME
+	int m_numVertices[4];              // 0x94 per level of detail. UNSURE-NAME
+	int m_lod;                         // 0xa4 level the vertices are built for, -1 = rebuild. UNSURE-NAME
+	int m_materialId;                  // 0xa8 UNSURE-NAME
+	int m_textureId;                   // 0xac UNSURE-NAME
+	int m_secondTextureId;             // 0xb0 UNSURE-NAME
+	int m_needsUpdate;                 // 0xb4 set when drawn; only then is the next step run. UNSURE-NAME
+	sWaterSheetSample* m_samples;      // 0xb8 UNSURE-NAME
+	cPrimitiveBuffer* m_indexBuffers[4]; // 0xbc one per level of detail. UNSURE-NAME
+	cVertexBuffer* m_vertexBuffer;     // 0xcc UNSURE-NAME
+	cRenderGroup* m_renderGroup;       // 0xd0 UNSURE-NAME
 	sInitWaterSheet m_desc;            // 0xd4
-	unsigned char m_unk0x2a8[0x100];   // 0x2a8
+	unsigned char m_alphaTable[0x100]; // 0x2a8 vertex alpha, indexed by the normal's Y * 255. UNSURE-NAME
 	int GetObjectSize(); // no PC body; absent from PS2 function list (cWaterSheet has no GetObjectSize there); unreferenced, kept as the slot-20 placeholder
 };
 
-// The description as the editor stores it (0x194 bytes): the same head and texture names, the
-// other fields in another order, the material as its parameter block.
+// The description as the editor stores it: the same head and texture names, the other fields in
+// another order, the material as its parameter block. Field names follow the fields they convert to
+// (UNSURE-NAME).
 // SIZE 0x194
 struct sWaterSheetFile {
 	char m_head[0x34];        // 0x00
-	sFileName m_unk0x34;      // 0x34
-	sFileName m_unk0xb4;      // 0xb4
+	sFileName m_textureName;      // 0x34
+	sFileName m_secondTextureName;      // 0xb4
 	Vector m_pos;              // 0x134
-	int m_unk0x140;           // 0x140
-	float m_unk0x144;         // 0x144
-	float m_unk0x148;         // 0x148
-	int m_unk0x14c;           // 0x14c
-	float m_unk0x150;         // 0x150
+	int m_gridW;           // 0x140
+	float m_sizeX;         // 0x144
+	float m_dropStrength;         // 0x148
+	int m_dropInterval;           // 0x14c
+	float m_damping;         // 0x150
 	sMaterialParams m_params; // 0x154
-	float m_unk0x170;         // 0x170
-	float m_unk0x174;         // 0x174
+	float m_reflectStrength;         // 0x170
+	float m_waveSpeed;         // 0x174
 	Quaternion m_rot;              // 0x178
-	float m_unk0x188;         // 0x188
-	int m_unk0x18c;           // 0x18c
-	float m_unk0x190;         // 0x190
+	float m_uvScale;         // 0x188
+	int m_gridH;           // 0x18c
+	float m_sizeZ;         // 0x190
 };
 
 // VTABLE: LEGORACERS2 0x537148
@@ -164,22 +165,22 @@ public:
 
 		p_size = 0x1d4;
 		sWaterSheetFile rec = *(sWaterSheetFile*) p_desc;
-		p_desc->m_dropInterval = rec.m_unk0x14c;
-		p_desc->m_unk0x34 = rec.m_unk0x34;
-		p_desc->m_uScale = rec.m_unk0x188;
-		p_desc->m_vScale = rec.m_unk0x188;
-		p_desc->m_gridW = rec.m_unk0x140;
-		p_desc->m_gridH = rec.m_unk0x18c;
+		p_desc->m_dropInterval = rec.m_dropInterval;
+		p_desc->m_textureName = rec.m_textureName;
+		p_desc->m_uScale = rec.m_uvScale;
+		p_desc->m_vScale = rec.m_uvScale;
+		p_desc->m_gridW = rec.m_gridW;
+		p_desc->m_gridH = rec.m_gridH;
 		p_desc->m_material.Convert(rec.m_params);
 		p_desc->m_rot = rec.m_rot;
 		p_desc->m_pos = rec.m_pos;
-		p_desc->m_waveSpeed = rec.m_unk0x174;
-		p_desc->m_reflectStrength = rec.m_unk0x170;
-		p_desc->m_unk0xb4 = rec.m_unk0xb4;
-		p_desc->m_damping = rec.m_unk0x150;
-		p_desc->m_dropStrength = rec.m_unk0x148;
-		p_desc->m_sizeX = rec.m_unk0x144;
-		p_desc->m_sizeZ = rec.m_unk0x190;
+		p_desc->m_waveSpeed = rec.m_waveSpeed;
+		p_desc->m_reflectStrength = rec.m_reflectStrength;
+		p_desc->m_secondTextureName = rec.m_secondTextureName;
+		p_desc->m_damping = rec.m_damping;
+		p_desc->m_dropStrength = rec.m_dropStrength;
+		p_desc->m_sizeX = rec.m_sizeX;
+		p_desc->m_sizeZ = rec.m_sizeZ;
 		return 1;
 	}
 };
