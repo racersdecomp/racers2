@@ -281,5 +281,5 @@ void cCar::ZeroKineticEnergy()
 // FUNCTION: LEGORACERS2 0x4c8150 FOLDED
 int cCar::GetCameraMode()
 {
-	return 2;
+	return tCameraModeBackAbove;
 }

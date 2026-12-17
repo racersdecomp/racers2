@@ -192,12 +192,24 @@ struct sScreenVertex2 {
 	float m_v1;      // 0x20
 };
 
+// sPrimitive::m_type (names ours, from what RenderPolygon draws). UNSURE-NAME
+enum eRenderPrimitive {
+	tPrimTriangle,
+	tPrimTriangleTwoTextures,
+	tPrimQuad,
+	tPrimQuadTwoTextures,
+	tPrimScreenTriangle,
+	tPrimScreenTriangleTwoTextures,
+	tPrimScreenQuad,
+	tPrimScreenQuadTwoTextures
+};
+
 // A triangle or quad handed to cDisplay::RenderPolygon. m_type: 0 triangle, 2 quad (3 / 4
 // sPrimVertex, D3DFVF 0x142); 1 / 3 the same with two textures (sPrimitive2); 4 / 6 and 5 / 7 the
 // same in screen space (z is turned into a depth and 1/z with the projection).
 // SIZE 0x70
 struct sPrimitive {
-	sPrimitive() : m_type(2), m_flags(0) {}
+	sPrimitive() : m_type(tPrimQuad), m_flags(0) {}
 
 	int m_type;                  // 0x00
 	eTransparencyType m_blend;                 // 0x04 SetTransparency mode

@@ -271,6 +271,38 @@ struct sModelTextureEntry {
 	unsigned short m_flags;   // 0x06
 };
 
+// Stencil test / write settings (type names from the PS2 SetStencilTestOp / SetStencilWriteOp signatures; the
+// enumerator names are ours, from the Direct3D values cDisplay maps them to). UNSURE-NAME
+enum eStencilTestOp {
+	tStencilTestNever,
+	tStencilTestLess,
+	tStencilTestEqual,
+	tStencilTestLessEqual,
+	tStencilTestGreater,
+	tStencilTestNotEqual,
+	tStencilTestGreaterEqual,
+	tStencilTestAlways
+};
+
+// UNSURE-NAME
+enum eStencilTestResult {
+	tStencilFail,
+	tStencilZFail,
+	tStencilPass
+};
+
+// UNSURE-NAME
+enum eStencilWriteOp {
+	tStencilWriteKeep,
+	tStencilWriteZero,
+	tStencilWriteReplace,
+	tStencilWriteIncrementClamp,
+	tStencilWriteDecrementClamp,
+	tStencilWriteInvert,
+	tStencilWriteIncrement,
+	tStencilWriteDecrement
+};
+
 // Texture map type (PS2 eMapType): the effect a texture plays in a material; cTexture keeps it at +0x8c.
 enum eMapType {
 	tMapTypeUnknown = -1,

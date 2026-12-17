@@ -2,6 +2,7 @@
 #include "skeleton.h"
 #include "descinit.h"
 #include "unk5370a4.h"
+#include "camera.h" // eCameraMode
 #include "animmaster.h"
 #include "file.h"
 #include "memmanager.h"
@@ -91,7 +92,7 @@ int cSkeleton::GetObjectSize()
 // FUNCTION: LEGORACERS2 0x4c8150 FOLDED
 int cSkeleton::GetCameraMode()
 {
-	return 2;
+	return tCameraModeBackAbove;
 }
 
 // FUNCTION: LEGORACERS2 0x4c1f50
