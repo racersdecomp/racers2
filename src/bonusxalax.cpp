@@ -66,8 +66,8 @@ void cCarCrazeBonusGame::LoadTextures()
 {
 	cBonusGameManager::LoadTextures();
 
-	m_pickupIconOn = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\power crystals full.tga", 0, -1, 1, 1);
-	m_pickupIconOff = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\power crystals grey.tga", 0, -1, 1, 1);
+	m_pickupIconOn = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\power crystals full.tga", tMapTypeBase, -1, 1, 1);
+	m_pickupIconOff = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\power crystals grey.tga", tMapTypeBase, -1, 1, 1);
 }
 
 // PS2 has one copy per bonus game (identical bodies in each game's file); the PC link folded them (ICF) into 0x4984f0.

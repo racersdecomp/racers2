@@ -113,11 +113,11 @@ public:
 	void SetCameraActive();
 	void SetDimensions(cRect p_viewport);
 	void StoreCamVel();
-	int LookFromObjectCentre(cMobilePhysics* p_target);
-	int CameraOnPole(cMobilePhysics* p_target);
-	int CameraBackAbove(cMobilePhysics* p_target);
+	int LookFromObjectCentre(cAtomPhysics* p_target);
+	int CameraOnPole(cAtomPhysics* p_target);
+	int CameraBackAbove(cAtomPhysics* p_target);
 	int FlyCamera();
-	int PointAtObjectFromHost(cMobilePhysics* p_other, cMobilePhysics* p_target);
+	int PointAtObjectFromHost(cAtomPhysics* p_other, cAtomPhysics* p_target);
 	int PointAtThereFromHere(const Vector& p_a, const Vector& p_b, const Vector& p_c);
 
 	cObject* m_pTarget;        // 0x180 controller / target

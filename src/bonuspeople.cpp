@@ -112,8 +112,8 @@ void cSandyBonusGame::LoadTextures()
 {
 	cBonusGameManager::LoadTextures();
 
-	m_pickupIconOn = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\people full.tga", 0, -1, 1, 1);
-	m_pickupIconOff = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\people grey.tga", 0, -1, 1, 1);
+	m_pickupIconOn = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\people full.tga", tMapTypeBase, -1, 1, 1);
+	m_pickupIconOff = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\people grey.tga", tMapTypeBase, -1, 1, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x498770

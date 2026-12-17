@@ -77,7 +77,7 @@ class cOcclusionDeterminer;
 // VTABLE: LEGORACERS2 0x536264 cMobilePhysics
 class cGeneralMobile : public cObject, public cMobilePhysics {
 public:
-	cGeneralMobile(cTypeId p_type, sInitGeneralMobile* p_desc);
+	cGeneralMobile(eObjType p_type, sInitGeneralMobile* p_desc);
 	~cGeneralMobile();
 
 	void InitialiseObject();
@@ -99,7 +99,7 @@ class cGeneralMobileFadable : public cGeneralMobile {
 public:
 	// Inline; the out-of-line copy is 0x43f8d0 (PS2: no out-of-line constructor).
 	// FUNCTION: LEGORACERS2 0x43f8d0
-	cGeneralMobileFadable(cTypeId p_type, sInitGeneralMobile* p_desc)
+	cGeneralMobileFadable(eObjType p_type, sInitGeneralMobile* p_desc)
 		: cGeneralMobile(p_type, p_desc), m_fadeValue(0), m_renderInAllCameras(1), m_pRenderCam(0)
 	{
 	}

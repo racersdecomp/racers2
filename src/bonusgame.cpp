@@ -712,9 +712,9 @@ void cBonusGameManager::UpdateCarriedHUDItems()
 // FUNCTION: LEGORACERS2 0x497f50
 void cBonusGameManager::LoadTextures()
 {
-	m_playerTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\arrow.tga", 0, -1, 1, 1);
-	m_pickupTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\pickup.tga", 0, -1, 1, 1);
-	m_targetTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\target.tga", 0, -1, 1, 1);
+	m_playerTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\arrow.tga", tMapTypeBase, -1, 1, 1);
+	m_pickupTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\pickup.tga", tMapTypeBase, -1, 1, 1);
+	m_targetTexture = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\target.tga", tMapTypeBase, -1, 1, 1);
 
 	m_pPlayerOverlay->SetColour(g_playerOverlayColour);
 	m_pPlayerOverlay->SetSize(g_bonusIconSize);

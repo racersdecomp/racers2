@@ -287,7 +287,7 @@ void cReverbAreaManager::SetDefaultsAndInitialise(int p_effect, float p_a, float
 }
 
 // FUNCTION: LEGORACERS2 0x43d830
-int cReverbAreaManager::IsOutsideAllAreas(cObject* p_listener)
+int cReverbAreaManager::IsOutsideAllAreas(cCamera* p_listener)
 {
 	for (int i = 0; i < 2; i++) {
 		if (!m_listeners[i]) {

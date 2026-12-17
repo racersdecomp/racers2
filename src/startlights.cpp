@@ -262,7 +262,7 @@ struct sSlVec4 : public sColour {
 void cStartLightsManager::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		m_flareTexture = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", 0, -1, 1, 1);
+		m_flareTexture = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", tMapTypeBase, -1, 1, 1);
 
 		sInitCObject head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Start Light Source"), &String24(g_emptyName));
 		sInitPointLight desc(

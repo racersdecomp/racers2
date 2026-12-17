@@ -319,10 +319,10 @@ void cBattleManager::QuitBattle()
 }
 
 // FUNCTION: LEGORACERS2 0x406980
-int cBattleManager::GetFightPosition(cObject* p_car)
+int cBattleManager::GetFightPosition(cLegoRacer* p_car)
 {
 	for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-		if ((cObject*) gpRaceData->m_pRacer[i] == p_car) {
+		if (gpRaceData->m_pRacer[i] == p_car) {
 			return m_slots[i].m_rank;
 		}
 	}

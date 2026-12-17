@@ -31,7 +31,7 @@ struct sInitGeneralStatic : public sInitCObject {
 // VTABLE: LEGORACERS2 0x53529c cAtomPhysics
 class cGeneralStatic : public cObject, public cAtomPhysics {
 public:
-	cGeneralStatic(cTypeId p_type, sInitGeneralStatic* p_desc);
+	cGeneralStatic(eObjType p_type, sInitGeneralStatic* p_desc);
 	~cGeneralStatic();
 	void InitialiseObject();
 	void ShutDownObject(); // 0x4bcef0 in the original vtable, not in this file

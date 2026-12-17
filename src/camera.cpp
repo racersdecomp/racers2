@@ -261,7 +261,7 @@ int cCamera::UpdatePhysics()
 			return result;
 		}
 
-		cMobilePhysics* target = (cMobilePhysics*) m_pTarget->m_pPhysicsObject;
+		cAtomPhysics* target = m_pTarget->m_pPhysicsObject;
 		if (target) {
 			switch (GetTargetCameraMode()) {
 			case tCameraModeObjectCentre:
@@ -273,7 +273,7 @@ int cCamera::UpdatePhysics()
 			case tCameraModeBackAbove:
 				return CameraBackAbove(target);
 			case tCameraModeFromHost: {
-				cMobilePhysics* other = (cMobilePhysics*) m_pHost->m_pPhysicsObject;
+				cAtomPhysics* other = m_pHost->m_pPhysicsObject;
 				return PointAtObjectFromHost(other, target);
 			}
 			}
@@ -298,7 +298,7 @@ void cCamera::StoreCamVel()
 }
 
 // FUNCTION: LEGORACERS2 0x4baa90
-int cCamera::LookFromObjectCentre(cMobilePhysics* p_target)
+int cCamera::LookFromObjectCentre(cAtomPhysics* p_target)
 {
 	Quaternion* other = GetRequiredQuat();
 	Quaternion rot;
@@ -324,7 +324,7 @@ void cCamera::GetPoleParams(float* p_back, float* p_up)
 }
 
 // FUNCTION: LEGORACERS2 0x4bab60
-int cCamera::CameraOnPole(cMobilePhysics* p_target)
+int cCamera::CameraOnPole(cAtomPhysics* p_target)
 {
 	Matrix* matrix = p_target->GetMatrix();
 	Vector dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
@@ -358,7 +358,7 @@ void cCamera::GetBackAndAboveParams(float* p_back, float* p_up)
 
 
 // FUNCTION: LEGORACERS2 0x4bac80
-int cCamera::CameraBackAbove(cMobilePhysics* p_target)
+int cCamera::CameraBackAbove(cAtomPhysics* p_target)
 {
 	Matrix* matrix = p_target->GetMatrix();
 	Vector dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
@@ -433,7 +433,7 @@ int cCamera::FlyCamera()
 }
 
 // FUNCTION: LEGORACERS2 0x4baf90
-int cCamera::PointAtObjectFromHost(cMobilePhysics* p_other, cMobilePhysics* p_target)
+int cCamera::PointAtObjectFromHost(cAtomPhysics* p_other, cAtomPhysics* p_target)
 {
 	Vector pos = *p_other->GetPos();
 	((cMobilePhysics*) m_pHost->m_pPhysicsObject)->GetPos();

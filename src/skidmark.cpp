@@ -256,14 +256,14 @@ void cEffectSkidmarks::Initialise()
 
 	switch (m_type) {
 	case tIceCracks:
-		m_tex1 = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\Ice_Cracks\\IceCracks.tga", 0, -1, 1, 1);
+		m_tex1 = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\Ice_Cracks\\IceCracks.tga", tMapTypeBase, -1, 1, 1);
 		break;
 	case tCorkScrewTrail:
-		m_tex1 = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\CorkScrew_Furrow_01.tga", 0, -1, 1, 1);
-		m_tex2 = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\CorkScrew_Furrow_02.tga", 0, -1, 1, 1);
+		m_tex1 = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\CorkScrew_Furrow_01.tga", tMapTypeBase, -1, 1, 1);
+		m_tex2 = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\CorkScrew_Furrow_02.tga", tMapTypeBase, -1, 1, 1);
 		break;
 	case tTyreSkidmarks:
-		m_tex1 = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\Roadmarks\\Skidmark1.tga", 0, -1, 1, 1);
+		m_tex1 = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\Roadmarks\\Skidmark1.tga", tMapTypeBase, -1, 1, 1);
 		break;
 	}
 

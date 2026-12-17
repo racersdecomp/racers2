@@ -16,7 +16,7 @@ public:
 	Vector* GetPoint(float p_t);
 	void GetPointAtDistance(Vector& p_out, float p_dist, int& p_cp); // PS2 CinematicSpline.cpp; no PC body found
 	void SetLastCPPosition();
-	void SetSpline(cObject* p_spline);
+	void SetSpline(cSpline* p_spline);
 	float GetLength();
 	void GetDirection(Vector* p_out, float p_t, int* p_cp);
 
@@ -46,7 +46,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x45b3c0
 	virtual int HasTrackSpline() { return m_trackSpline != 0; }
 
-	void SetSpline(cObject* p_spline);
+	void SetSpline(cSpline* p_spline);
 	cCinematicSpline* GetSpline();
 	void SetTrackSpline(const cSpline* p_target);
 	float GetTrackPosition(const Vector* p_pos);

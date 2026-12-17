@@ -103,7 +103,7 @@ void cSkyBox::InitialiseObject()
 						char path[0x80];
 						strcpy(path, name - len);
 						strcpy(path + len - 7, ".TGA");
-						m_unk0x58 = gpRenderer->LoadTexture(path, 0, -1, 1, 1);
+						m_unk0x58 = gpRenderer->LoadTexture(path, tMapTypeBase, -1, 1, 1);
 						break;
 					}
 				}

@@ -157,7 +157,7 @@ cAtomPhysics* cCinematicEvent::MakePhysics(cObject* p_object)
 cEventBuffer* cCinematicEvent::MakePath(cObject* p_a)
 {
 	cEventBuffer* buffer = new cEventBuffer;
-	buffer->SetSpline(p_a);
+	buffer->SetSpline((cSpline*) p_a);
 	return buffer;
 }
 

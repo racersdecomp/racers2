@@ -80,7 +80,7 @@ sIceShardHead::sIceShardHead(int p_type)
 void cWeaponIcespikes::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		m_textureHandle = gpRenderer->LoadTexture("game data\\arctic\\textures\\icecrystal.tga", 0, -1, 1, 1);
+		m_textureHandle = gpRenderer->LoadTexture("game data\\arctic\\textures\\icecrystal.tga", tMapTypeBase, -1, 1, 1);
 
 		// opaque white vertex colour (255 in every byte)
 		int i255 = FloatToInt(255.0f);

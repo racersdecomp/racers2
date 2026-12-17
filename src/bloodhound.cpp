@@ -98,7 +98,7 @@ void cWeaponBloodhound::InitialiseObject()
 		char texture[] = "game data\\common\\textures\\bh_engburst_01.tga";
 		for (i = 0; i < 3; i++) {
 			texture[39] = (char) ('1' + i);
-			m_exhaustTextures[i] = gpRenderer->LoadTexture(texture, 0, -1, 1, 1);
+			m_exhaustTextures[i] = gpRenderer->LoadTexture(texture, tMapTypeBase, -1, 1, 1);
 		}
 		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 		String24 launchName("Launch");

@@ -81,8 +81,8 @@ void cWeaponThunderBall::InitialiseObject()
 		m_angle = Vector(0.0f, 0.0f, 0.0f);
 		m_angleSpeed = Vector(0.0f, 0.05f, 0.025f);
 
-		m_tex1 = gpRenderer->LoadTexture("game data\\common\\weapons\\common\\textures\\bubble.tga", 0, -1, 1, 1);
-		m_tex2 = gpRenderer->LoadTexture("game data\\common\\skybox\\default sky box.tga", 9, m_tex1, 1, 1);
+		m_tex1 = gpRenderer->LoadTexture("game data\\common\\weapons\\common\\textures\\bubble.tga", tMapTypeBase, -1, 1, 1);
+		m_tex2 = gpRenderer->LoadTexture("game data\\common\\skybox\\default sky box.tga", tMapTypeReflect, m_tex1, 1, 1);
 
 		// The material description: the two colours, flag 2 at 0x48, the rest cleared.
 		m_color0 = sMaterialColourValue(0.75f, 0.75f, 0.75f, 0.0f);

@@ -178,7 +178,7 @@ public:
 class cBoulderObject : public cGeneralMobile {
 public:
 	// FUNCTION: LEGORACERS2 0x473ab0
-	cBoulderObject(cTypeId p_type, sInitGeneralMobile* p_desc) : cGeneralMobile(p_type, p_desc) {}
+	cBoulderObject(eObjType p_type, sInitGeneralMobile* p_desc) : cGeneralMobile(p_type, p_desc) {}
 
 	void Render();       // 0x472d60 (slot 0x30): fade, then queue for drawing
 	void RenderDirectly(void* p_a);  // VTable0x34: 0x472e20: draw the model

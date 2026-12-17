@@ -327,7 +327,7 @@ void cCarBuilderManager::Initialise(cFont* p_font, int p_player)
 	BuildScrollingMenu();
 	// gpRenderer directly: cRenderer::Instance() would be one more inline site and change how the
 	// cBrickManager constructor is expanded above.
-	m_pegTexture = gpRenderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\blue_peg_tile.tga", 0, -1, 1, 1);
+	m_pegTexture = gpRenderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\blue_peg_tile.tga", tMapTypeBase, -1, 1, 1);
 }
 
 // 0x467db0 is the scalar deleting destructor (the body is inlined into it, so it cannot be annotated).

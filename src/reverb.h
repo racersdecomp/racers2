@@ -101,7 +101,7 @@ public:
 
 	void Reset();
 	void SetDefaultsAndInitialise(int p_effect, float p_a, float p_b);
-	int IsOutsideAllAreas(cObject* p_listener);
+	int IsOutsideAllAreas(cCamera* p_listener);
 	int CameraHasJumped(int p_index, Vector p_pos); // PS2 name: moved more than 2 units
 	int UpdateObject(float p_time); // VTable0x18
 	void EnterArea(int p_index, cReverbArea* p_area);

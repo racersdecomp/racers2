@@ -402,9 +402,9 @@ void cLightning::InitialiseObject()
 	m_visible = 1;
 	m_material = gpRenderer->LoadMaterial(material, 0);
 	m_boltTexture = gpRenderer
-					  ->LoadTexture("game data\\common\\textures\\lightning.tga", 0, -1, 1, 1);
+					  ->LoadTexture("game data\\common\\textures\\lightning.tga", tMapTypeBase, -1, 1, 1);
 	m_flareTexture = gpRenderer
-					  ->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", 0, -1, 1, 1);
+					  ->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", tMapTypeBase, -1, 1, 1);
 
 	Vector delta = m_desc.m_end;
 	delta -= m_desc.m_start;

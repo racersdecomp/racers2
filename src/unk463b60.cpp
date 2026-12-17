@@ -183,7 +183,7 @@ void cCharacterBuilderManager::Initialise(cFont* p_font)
 	m_previousPartOverlay = g_overlayManager.GetOverlay(spriteDesc);
 	m_partOverlay->SetLayer(6);
 	m_previousPartOverlay->SetLayer(6);
-	m_pegTexture = gpRenderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0, -1, 1, 1);
+	m_pegTexture = gpRenderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", tMapTypeBase, -1, 1, 1);
 	End();
 }
 

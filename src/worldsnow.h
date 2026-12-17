@@ -44,7 +44,7 @@ struct sInitSnow : public sInitCObject {
 // SIZE 0x200
 class cWorldSnow : public cEffectRenderer {
 public:
-	cWorldSnow(sInitSnow* p_desc, cObject* p_owner);
+	cWorldSnow(sInitSnow* p_desc, cCamera* p_owner);
 	~cWorldSnow() {}
 
 	void Initialise();        // 0x46da20 init

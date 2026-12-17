@@ -81,14 +81,14 @@ void cBonusVortex::InitialiseObject()
 		for (i = 0; i < 16; i++) {
 			nameA[53] = (char) ((i + 1) / 10) + '0';
 			nameA[54] = (char) ((i + 1) % 10) + '0';
-			m_funnelTex[i] = gpRenderer->LoadTexture(nameA, 0, -1, 1, 1);
+			m_funnelTex[i] = gpRenderer->LoadTexture(nameA, tMapTypeBase, -1, 1, 1);
 		}
 
 		char nameB[] = "game data\\common\\effects\\common\\textures\\tornado\\whisp01.tga";
 		for (i = 0; i < 6; i++) {
 			nameB[54] = (char) ((i + 1) / 10) + '0';
 			nameB[55] = (char) ((i + 1) % 10) + '0';
-			m_coneTex[i] = gpRenderer->LoadTexture(nameB, 0, -1, 1, 1);
+			m_coneTex[i] = gpRenderer->LoadTexture(nameB, tMapTypeBase, -1, 1, 1);
 		}
 	}
 

@@ -652,21 +652,21 @@ cBGRA cRenderer::ConvertHSVToBGR(int p_hue, int p_saturation, int p_value)
 
 // Appends an object to the renderer's list.
 // FUNCTION: LEGORACERS2 0x4be5b0
-void cRenderer::AddTerrainToShadowList(cObject* p_object)
+void cRenderer::AddTerrainToShadowList(cTerrain2* p_object)
 {
 	sSimpleList* list = m_pShadowTerrains;
 	char* slot = list->m_data + list->m_elemSize * list->m_count;
 	list->m_count++;
-	*(cObject**) slot = p_object;
+	*(cTerrain2**) slot = p_object;
 }
 
 // Removes an object from the renderer's list, shifting the rest down.
 // FUNCTION: LEGORACERS2 0x4be5e0
-void cRenderer::RemoveTerrainFromShadowList(cObject* p_object)
+void cRenderer::RemoveTerrainFromShadowList(cTerrain2* p_object)
 {
 	for (int i = 0; i < m_pShadowTerrains->m_count; i++) {
 		sSimpleList* list = m_pShadowTerrains;
-		if (*(cObject**) (list->m_elemSize * i + list->m_data) == p_object) {
+		if (*(cTerrain2**) (list->m_elemSize * i + list->m_data) == p_object) {
 			list->m_count--;
 			if (i < list->m_count) {
 				char* dst = list->m_data;
@@ -705,7 +705,7 @@ void cRenderer::InitialiseProjectedShadows()
 		desc.m_transparency = 0.5f;
 		desc.m_transparencyType = tSubtractiveColour;
 		m_shadowMaterialIndex = LoadMaterial(desc, 0);
-		m_shadowTextureIndex = LoadTexture("game data\\common\\effects\\shadow\\shadow.tga", 0, -1, 1, 1);
+		m_shadowTextureIndex = LoadTexture("game data\\common\\effects\\shadow\\shadow.tga", tMapTypeBase, -1, 1, 1);
 
 		m_pShadowRenderGroup = new cRenderGroup;
 		m_pShadowRenderGroup->FUN_inline_SetVertices(CreateVertexBuffer(0xd, 0x400, 1, 1));

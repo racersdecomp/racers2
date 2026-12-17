@@ -84,8 +84,8 @@ void cArcticBonusGame::LoadTextures()
 {
 	cBonusGameManager::LoadTextures();
 
-	m_pickupIconOn = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\balloon.tga", 0, -1, 1, 1);
-	m_pickupIconOff = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\balloon_grey.tga", 0, -1, 1, 1);
+	m_pickupIconOn = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\balloon.tga", tMapTypeBase, -1, 1, 1);
+	m_pickupIconOff = gpRenderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\balloon_grey.tga", tMapTypeBase, -1, 1, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4957d0
