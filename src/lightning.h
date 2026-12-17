@@ -19,11 +19,11 @@ struct sLightningMaterial {
 	int m_dw[22];
 };
 
-// Description of a lightning object, 0x70 bytes; the object keeps a copy at +0x2038.
-struct sInitLightning {
-	sInitLightning() : m_head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)) {}
+// Description of a lightning object, 0x70 bytes; the object keeps a copy at +0x2038. Derives from the head like the
+// DWARF-attested sInitAmbientLight (op169; was a member m_head).
+struct sInitLightning : public sInitCObject {
+	sInitLightning() : sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)) {}
 
-	sInitCObject m_head; // 0x00
 	Vector m_start;            // 0x34
 	Vector m_end;              // 0x40
 	int m_numBolts;           // 0x4c 1 - 4
@@ -77,7 +77,7 @@ class cLightning : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cLightning(sObjectDesc* p_desc); // 0x4fd630, out of line
+	cLightning(sInitLightning* p_desc); // 0x4fd630, out of line
 
 	virtual void InitialiseObject();           // 0x4fd730
 	virtual int UpdateObject(float p_time);  // VTable0x18: 0x4fda30
@@ -100,7 +100,7 @@ public:
 	cRegisterLightning(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x4fdce0
-	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cLightning((sObjectDesc*) p_desc); }
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cLightning((sInitLightning*) p_desc); }
 };
 
 extern cObjectFactory* g_unk0x54b974;
