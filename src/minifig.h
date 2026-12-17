@@ -51,13 +51,18 @@ struct sMiniFigColour {
 	unsigned char m_bytes[4];
 };
 
-// Effect trigger at the pointer 0x5430f8 (unit around 0x4403f0). Provisional.
-class cUnk0x5430f8 {
+// PS2 cLegoCollisionEffects (gLegoCollisionEffects, Minifigs.cpp .bss, 0x5c bytes, with a destructor; reached through
+// gpLegoCollisionEffects at 0x5430f8). Not polymorphic itself: PS2 has no cLegoCollisionEffects::__vt and its
+// (generated) destructor stores only cAtomPhysics::__vt; the PC initialiser 0x4515d0 / destructor 0x451630 store
+// only cAtomPhysics's vtable 0x531c3c. So the atom is a member at offset 0, not a base.
+class cLegoCollisionEffects {
 public:
 	void FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigColour p_colour, float p_scale); // 0x4403f0 (legobrick.cpp): a spark // PS2? cLegoCarBrick::CollisionEffectCallBack
+
+	cAtomPhysics m_unk0x00; // 0x00 UNSURE-NAME: never read on PC
 };
 
-extern cUnk0x5430f8* gpLegoCollisionEffects;
+extern cLegoCollisionEffects* gpLegoCollisionEffects;
 
 // One model of a character (body, with an animated skeleton): a cWalkerSkeleton (skelmobile.h) plus
 // the character that owns it, 0x3a0 bytes. The head is a plain cGeneralMobileFadable, which cLegoMiniFig also

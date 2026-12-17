@@ -1239,15 +1239,14 @@ void cLegoMiniFig::FUN_00451540(float p_duration)
 // SYNTHETIC: LEGORACERS2 0x451600
 // cAtomPhysics::`scalar deleting destructor'
 
-// PS2 gLegoCollisionEffects (Minifigs.cpp .bss, 0x5c bytes, with a destructor) and gpLegoCollisionEffects (hsolve4);
-// its PS2 class is cLegoCollisionEffects (our cAtomPhysics stand-in). The original has the initialiser 0x4515c0 (call 0x4515d0, then atexit
-// through 0x451620 with 0x451630 as the destructor); our build inlines the constructor, so those
-// four are not matched.
+// PS2 gLegoCollisionEffects (Minifigs.cpp .bss, 0x5c bytes, with a destructor) and gpLegoCollisionEffects (hsolve4).
+// The original has the initialiser 0x4515c0 (call 0x4515d0, then atexit through 0x451620 with 0x451630 as the
+// destructor); both store only vtable 0x531c3c.
 // GLOBAL: LEGORACERS2 0x56f638
-cAtomPhysics gLegoCollisionEffects;
+cLegoCollisionEffects gLegoCollisionEffects;
 
 // GLOBAL: LEGORACERS2 0x5430f8
-cUnk0x5430f8* gpLegoCollisionEffects = (cUnk0x5430f8*) &gLegoCollisionEffects;
+cLegoCollisionEffects* gpLegoCollisionEffects = &gLegoCollisionEffects;
 
 // FUNCTION: LEGORACERS2 0x451640
 void cLegoSkeleton::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)

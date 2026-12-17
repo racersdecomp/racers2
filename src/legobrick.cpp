@@ -745,7 +745,7 @@ sMiniFigColour::sMiniFigColour(const cRGBA& p_colour)
 }
 
 // FUNCTION: LEGORACERS2 0x4403f0
-void cUnk0x5430f8::FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigColour p_colour, float p_scale)
+void cLegoCollisionEffects::FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigColour p_colour, float p_scale)
 {
 	if (p_strength >= 10.0f) {
 		if (p_strength > 30.0f) {
