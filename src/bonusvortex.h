@@ -7,8 +7,7 @@
 
 struct cCollisionInfo;
 
-// A vertex colour, stored b, g, r, a (the byte order of sOilColour). It is a colour like the
-// vertex colours it is written into, so it derives from the same 4-byte type.
+// A vertex colour, stored b, g, r, a; derived from sOilColour, the type of the vertex colours it is written into.
 struct sVortexColour : public sOilColour {
 	sVortexColour(int p_r, int p_g, int p_b, int p_a)
 	{
@@ -19,22 +18,19 @@ struct sVortexColour : public sOilColour {
 	}
 };
 
-// Unit 0x439380 - 0x43a0d0: cBonusVortex, a whirlwind effect (textures "tornado\test01.tga" /
-// "tornado\whisp01.tga") that a golden-brick style object shows in the world: five rings of 16
-// quads (the funnel) and five cones of 6 quads (the whisps), animated by a few phase angles. It
-// is a cGeneralStatic with a collision part at +0x58 whose only job is to tell the other body
-// "HIT A GOLDEN BRICK" while m_active is 1 (VTable0x34 of the cAtomPhysics vtable).
+// cBonusVortex is a whirlwind effect that a golden-brick style object shows in the world: five rings of 16 quads
+// (the funnel) and five cones of 6 quads (the whisps), animated by a few phase angles. It is a cGeneralStatic with a
+// collision part at +0x58 that tells the other body "HIT A GOLDEN BRICK" while m_active is 1.
 //
-// m_unk0xb4 is the save game record number (description +0xdc); IsBonusVortexActive of the save game
-// maps it to m_unk0xb8: 0 / 1 pick one of two colour schemes, -1 the third, -2 = not available
-// (the vortex stays inactive, m_active 0).
+// m_vortexIndex says which of the world's two bonus vortices this is. IsBonusVortexActive turns it into
+// m_bonusGame, the bonus game it leads to: 0 or 1, -1 when neither is unlocked yet, -2 when unavailable (the
+// vortex then stays inactive). The value also picks the colour scheme.
 //
-// Description of a bonus vortex: the general static head plus the save game record at 0xdc
-// (PS2: cBonusVortex::cBonusVortex(sInitBonusVortex*)).
+// The description is the general static head plus the vortex index.
 struct sInitBonusVortex : public sInitGeneralStatic {
 	sInitBonusVortex(const sInitGeneralStatic& p_head) : sInitGeneralStatic(p_head) {}
 
-	int m_saveRecord; // 0xdc
+	int m_vortexIndex; // 0xdc UNSURE-NAME
 };
 
 // SIZE 0x3170
@@ -42,27 +38,27 @@ struct sInitBonusVortex : public sInitGeneralStatic {
 // VTABLE: LEGORACERS2 0x530bb0 cAtomPhysics
 class cBonusVortex : public cGeneralStatic {
 public:
-	static float m_WhorlCircleAngle; // PS2 cBonusVortex::m_WhorlCircleAngle (0x56c340)
-	static const float m_WhorlMaxSize; // PS2 cBonusVortex::m_WhorlMaxSize: dead data in Bonus Vortex.cpp (LR2.MAP); PC value / pairing unattested (0x530b98 LOW), declared only (hsolve4)
-	static sVortexColour VortexColourUndetermined; // PS2 cBonusVortex::VortexColourUndetermined (0x56c33c)
-	static sVortexColour VortexColourEasy; // PS2 cBonusVortex::VortexColourEasy (0x56c310)
-	static sVortexColour VortexColourHard; // PS2 cBonusVortex::VortexColourHard (0x56cb70)
-	static sVortexColour VortexCircleColourUndetermined; // PS2 cBonusVortex::VortexCircleColourUndetermined (0x56c344)
-	static sVortexColour VortexCircleColourEasy; // PS2 cBonusVortex::VortexCircleColourEasy (0x56cb20)
-	static sVortexColour VortexCircleColourHard; // PS2 cBonusVortex::VortexCircleColourHard (0x56c334)
-	cBonusVortex(sInitBonusVortex* p_desc); // 0x4395b0, out of line (called from the factory)
+	static float m_WhorlCircleAngle; // spin of the whorl circle
+	static const float m_WhorlMaxSize; // declared only: no PC code uses it
+	static sVortexColour VortexColourUndetermined;
+	static sVortexColour VortexColourEasy;
+	static sVortexColour VortexColourHard;
+	static sVortexColour VortexCircleColourUndetermined;
+	static sVortexColour VortexCircleColourEasy;
+	static sVortexColour VortexCircleColourHard;
+	cBonusVortex(sInitBonusVortex* p_desc); // called from the factory
 
-	void InitialiseObject();            // slot 4: 0x439680 load the textures, build the quads
-	int UpdateObject(float p_time);   // VTable0x18: slot 6: 0x439a20 animate
-	void ShutDownObject();            // slot 7: 0x4399d0 release the textures
-	void Render();            // slot 12: 0x439bd0 compute the geometry and draw it
-	virtual int GetObjectSize(); // slot 20: 0x439670
+	void InitialiseObject();            // slot 4: load the textures, build the quads
+	int UpdateObject(float p_time);   // slot 6: animate
+	void ShutDownObject();            // slot 7: release the textures
+	void Render();            // slot 12: compute the geometry and draw it
+	virtual int GetObjectSize(); // slot 20
 
-	// cAtomPhysics slot 13 (0x439b10): collision response. While active it notifies the other body.
+	// cAtomPhysics slot 13: collision response. While active it notifies the other body.
 	int PreventCollisionImpulse(cCollisionInfo* p_contact);
 
-	int m_unk0xb4;           // 0xb4 save game record (description +0xdc)
-	int m_unk0xb8;           // 0xb8 result of IsBonusVortexActive (-2 .. 1)
+	int m_vortexIndex;       // 0xb4 which of the world's bonus vortices. UNSURE-NAME
+	int m_bonusGame;         // 0xb8 result of IsBonusVortexActive (-2 .. 1). UNSURE-NAME
 	int m_active;            // 0xbc
 	Vector m_pos;             // 0xc0 where the vortex stands (3.5 below the placement)
 	float m_scale;           // 0xcc 1.0

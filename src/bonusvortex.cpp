@@ -62,7 +62,7 @@ public:
 
 // FUNCTION: LEGORACERS2 0x4395b0
 cBonusVortex::cBonusVortex(sInitBonusVortex* p_desc)
-	: cGeneralStatic(9, p_desc), m_unk0xb4(p_desc->m_saveRecord), m_unk0xb8(-2), m_active(0)
+	: cGeneralStatic(9, p_desc), m_vortexIndex(p_desc->m_vortexIndex), m_bonusGame(-2), m_active(0)
 {
 }
 
@@ -96,7 +96,7 @@ void cBonusVortex::InitialiseObject()
 
 	int r = ((cStoryManager*) gTheGameManager.m_pStoryManager)->IsBonusVortexActive(this);
 	int active = r != -2;
-	m_unk0xb8 = r;
+	m_bonusGame = r;
 
 	sOilColour colA;
 	sOilColour colB;

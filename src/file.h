@@ -3,16 +3,16 @@
 
 #include <windows.h>
 
-// cFile access modes. PS2 names the type (FileAccessType); the enumerator names are ours.
-enum FileAccessType { tFileRead = 0, tFileWrite = 1, tFileAll = 2, tFileAppend = 3 }; // count: PS2 OpenFile dispatches exactly 0..3 to Reading/Writing/All/Appending
+// cFile access modes. UNSURE-NAME (enumerators)
+enum FileAccessType { tFileRead = 0, tFileWrite = 1, tFileAll = 2, tFileAppend = 3 }; // OpenFile dispatches on these
 
-// Values of cFile::UserFunc_GetFileSysMode() (UNSURE-NAME, op152; the PC callback 0x49ada0 always returns 3): from 2 up
-// the compressed data archive is read through the chunk cache (0x4a4820); 3 = the shipped CD build, which writes no
-// error log (0x4ab310) and runs the boot CD check (0x42ac90). cFileCat alone also tests modes 0 and 1.
+// Values of cFile::UserFunc_GetFileSysMode() (always 3 in the game). From 2 up the compressed data archive is read
+// through the chunk cache; 3 is the CD build, which writes no error log and runs the boot CD check. cFileCat also
+// tests modes 0 and 1. UNSURE-NAME
 enum eFileSysMode { tFileSysModeCompressed = 2, tFileSysModeCD = 3 };
 
-// File handle (0x18 bytes). The methods at 0x4a21b0 - 0x4a2300 route through cFileCat (so a file
-// can live inside GAMEDATA.DAT); the raw methods at 0x4a4570 - 0x4a4b80 talk to Win32 directly.
+// File handle (0x18 bytes). The open / read methods route through cFileCat (so a file can live inside
+// GAMEDATA.DAT); the Internal and raw methods talk to Win32 directly.
 // SIZE 0x18
 class cFile {
 public:
@@ -76,7 +76,7 @@ struct sCompressedChunkInfo {
 	int m_unk0x10;    // 0x10
 };
 
-// Cache of the most recently decompressed 0x20000-byte chunk of GameData.gtc. The class name is a guess.
+// Cache of the most recently decompressed 0x20000-byte chunk of GameData.gtc. UNSURE-NAME
 // SIZE 0x14
 class cCompressedChunkCache {
 public:

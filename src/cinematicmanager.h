@@ -62,8 +62,7 @@ enum eShotStatus {
 
 struct sCineEntry;
 
-// Abstract interface the manager uses to ask the game about the cinematic slots (PS2:
-// cCinematicGameInterface, destructor in CinematicDirector.cpp). Slots 1 to 5 are pure (_purecall).
+// Abstract interface the director uses to ask the game about its viewports.
 // VTABLE: LEGORACERS2 0x5324a0
 class cCinematicGameInterface {
 public:
@@ -76,15 +75,14 @@ public:
 	virtual int BuildShotList(int p_slot, int p_count, sCineEntry* p_entries) = 0;
 };
 
-// The game's implementation (unit 0x45c230, see cinecontroller.cpp; PS2 cCinematicGameInterfaceLR2).
-// Slots 1 and 2 are empty (shared 0x479030).
+// The game's implementation (cinecontroller.cpp). InitGameInterface and ShutdownGameInterface are empty.
 // VTABLE: LEGORACERS2 0x532488
 class cCinematicGameInterfaceLR2 : public cCinematicGameInterface {
 public:
-	cCinematicGameInterfaceLR2(); // 0x45c330
+	cCinematicGameInterfaceLR2();
 	virtual ~cCinematicGameInterfaceLR2() {}
-	virtual void InitGameInterface(); // VTable0x04: 0x479030 (shared; cinecontroller.cpp)
-	virtual void ShutdownGameInterface(); // VTable0x08: 0x479030 (shared)
+	virtual void InitGameInterface(); // VTable0x04: empty (folded)
+	virtual void ShutdownGameInterface(); // VTable0x08: empty (folded)
 	virtual int GetNumViewports();
 	virtual cCamera* GetViewportCamera(int p_slot);
 	virtual int BuildShotList(int p_slot, int p_count, sCineEntry* p_entries);
@@ -92,15 +90,15 @@ public:
 	int m_unk0x04; // 0x04
 };
 
-// Passing the value through a float parameter makes the copy use the FPU (shared with cineslot.cpp). UNSURE-NAME
+// Set the camera's field of view. The float parameter makes the copy go through the FPU. UNSURE-NAME
 inline void SetCameraFov(cCamera* p_camera, float p_value)
 {
 	p_camera->m_fov = p_value;
 }
 
-// A candidate cinematic (0x5c bytes); cCinematicOperator::m_ClearShot is the default value (w/g15 cineslot.cpp).
+// A candidate cinematic (0x5c bytes); cCinematicOperator::m_ClearShot is the default value.
 struct sCineEntry {
-	sCineEntry(); // 0x45c660
+	sCineEntry();
 
 	int m_kind;                  // 0x00 eShotKind
 	int m_priority;              // 0x04
@@ -122,22 +120,21 @@ struct sCineEntry {
 };
 
 
-// One of the four cinematic slots, 0x100 bytes (methods: w/g15 cineslot.cpp).
+// One of the four cinematic slots, 0x100 bytes (methods in cineslot.cpp).
 struct cCinematicOperator {
-	static sCineEntry m_ClearShot; // PS2 cCinematicOperator::m_ClearShot (0x56fa28)
-	static cCinematicGameInterfaceLR2* m_pGame; // PS2 cCinematicOperator::m_pGame (0x56fb34)
-	static const float MIN_ZOOM_FACTOR; // PS2 cCinematicOperator::MIN_ZOOM_FACTOR (0x5324d0)
-	static const float MAX_ZOOM_FACTOR; // PS2 cCinematicOperator::MAX_ZOOM_FACTOR (0x5324d4)
-	static const float ZOOM_FACTOR_RANGE; // PS2 cCinematicOperator::ZOOM_FACTOR_RANGE (0x5324d8)
-	// PS2 statics with no PC body that uses them (never defined here). Names from the PS2 map; types from their
-	// sections and sizes (12-byte read-only vectors, a pointer-sized zero object).
+	static sCineEntry m_ClearShot;
+	static cCinematicGameInterfaceLR2* m_pGame;
+	static const float MIN_ZOOM_FACTOR;
+	static const float MAX_ZOOM_FACTOR;
+	static const float ZOOM_FACTOR_RANGE;
+	// Statics no PC code uses (never defined here); their types come from their sizes.
 	static const Vector WORLD_FORWARD_VECTOR;
 	static const Vector WORLD_RIGHT_VECTOR;
 	static const Vector WORLD_UP_VECTOR;
-	static cCinematicCamera* m_pNULLCam; // UNSURE type: pointee not recorded
-	static const float INV_INTERPOLATE_TIME; // PS2 (dead on PC: SetZoom uses a literal; UNSURE type: a float by its use)
-	cCinematicOperator();  // 0x45c6b0
-	~cCinematicOperator(); // 0x479030
+	static cCinematicCamera* m_pNULLCam; // UNSURE-TYPE: pointee not recorded
+	static const float INV_INTERPOLATE_TIME; // unused: SetZoom uses a literal. UNSURE-TYPE
+	cCinematicOperator();
+	~cCinematicOperator(); // empty
 
 	void InitShotObjectStatic();
 	void InitShotObjectObject();
@@ -171,7 +168,7 @@ struct cCinematicOperator {
 	void GetObjectBoundCameraPosition(Vector& p_out, float p_dt);
 	void DoFirstPersonView();
 	int ObjectStaticRayCast(Vector& p_pos);
-	void InitShotNULL(); // PS2 name; the shared empty function 0x479030
+	void InitShotNULL(); // empty
 
 	int m_state;                  // 0x00 eViewportState
 	cCamera* m_camera;            // 0x04
@@ -209,7 +206,7 @@ struct cCinematicDirectorImp {
 	void InitOperators();
 	void SortShotList();
 	void SelectObjectBoundShot(int p_slot);
-	// UNSURE-NAME: dead-stripped on PS2 (inlined into SelectShot); paired by signature
+	// UNSURE-NAME
 	int VerifyProposedShot(int p_slot, sCineEntry* p_entry);
 	cCinematicCamera* FindCameraForShot(sCineEntry* p_entry);
 	void SetShotParameters(sCineEntry* p_entry);
@@ -233,7 +230,7 @@ struct cCinematicDirectorImp {
 // VTABLE: LEGORACERS2 0x53241c
 class cCinematicDirector : public cObject {
 public:
-	static cCinematicDirector* m_pInstance; // PS2 cCinematicDirector::m_pInstance (0x56f988)
+	static cCinematicDirector* m_pInstance;
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
 	cCinematicDirector();
@@ -247,7 +244,7 @@ public:
 	void SetViewportState(int p_slot, int p_mode);
 	void SetViewportReplaySpeed(int p_slot, float p_value);
 	void SetViewportShot(int p_slot, sCineEntry& p_entry);
-	virtual int UpdateObject(float p_time); // VTable0x18: 0x45bcf0
+	virtual int UpdateObject(float p_time); // VTable0x18
 	int GetViewportState(int p_slot) const;
 
 	cCinematicDirectorImp* m_viewportState; // 0x58
