@@ -91,7 +91,7 @@ void cLegoNormalRacer::InitialiseObject()
 	cObjectControl& flags2 = m_unk0x1f8->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags2.SetNoAutoDelete(1);
 	cObjectControl& flags3 = m_unk0x1f8->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
-	flags3.SetAIData(3);
+	flags3.SetAIData(tAIDataRacerCar);
 	m_unk0x1f8->m_unk0x264 = 0.0f;
 	m_currentMobile = m_unk0x1f8;
 	m_unk0x1fc = 0;

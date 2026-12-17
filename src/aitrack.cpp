@@ -1188,25 +1188,25 @@ int cAIObject::FindQuadrant(const Vector& p_pos, const Vector& p_dir, const Vect
 	float dotRight = right.m_z * p_dir.m_z + right.m_y * p_dir.m_y + right.m_x * p_dir.m_x;
 	if (dotLeft > 0.0f) {
 		if (dotRight > 0.0f) {
-			return 0;
+			return tAIQuadrantAhead;
 		}
 
 		if (dotRight < 0.0f) {
-			return 1;
+			return tAIQuadrantLeft;
 		}
 	}
 
 	if (dotLeft < 0.0f) {
 		if (dotRight < 0.0f) {
-			return 2;
+			return tAIQuadrantBehind;
 		}
 
 		if (dotRight > 0.0f) {
-			return 3;
+			return tAIQuadrantRight;
 		}
 	}
 
-	return 4;
+	return tAIQuadrantNone;
 }
 
 

@@ -24,7 +24,7 @@ public:
 	void FUN_00434d90(int p_x0, int p_y0, int p_x1, int p_y1, int p_idx, float p_sx, float p_sy);
 	void GetWorldCharacterFaceMask(int p_idx);       // whole texture for entry p_idx
 	void RemoveTextBoxTextures();                // release the text box pieces
-	unsigned int LoadPlayerFace(int p_set); // face groups (bit mask) of a character set
+	unsigned int LoadPlayerFace(int p_world); // face groups (bit mask) of a world's characters
 	void LoadCharacterFaceTextures(int p_mask);      // load the text box faces for a character set
 	void RemoveCharacterFaceTextures(int p_mask);      // release them
 	void FUN_00435970(char* p_out, int p_idx); // faces file name for entry p_idx // PS2? cOverlayTextureManager::LoadPlayerFaceTextures
