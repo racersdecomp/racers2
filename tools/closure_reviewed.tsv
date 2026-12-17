@@ -20,9 +20,9 @@ minifig.cpp	raw	m_unk0x(124|60|174) [+-]	value arithmetic on a member, not an of
 minifig.cpp	enum	m_unk0x90 == -2	face-ID sentinel (-1 alien, -2 Rama body), not a state (card item 3)	son128
 minifig.cpp	desc	done	sMiniFigDesc : sInitCObject; body descs sInitSkeleton (op142); MyInitHeadGM is sInitGeneralMobile, cGeneralMobileFadable(8, &MyInitHeadGM) cast-free (op143 D1 twin collapse)	op143
 legocar.cpp	raw	m_unk0x[0-9a-f]+ [+-] ([0-9]+\.[0-9]+f|1\))	float / count arithmetic on a member (x + 1.0f, x - 0.1f, count - 1), not a byte offset (card item 2)	op137
-legocar.cpp	enum	140-152	switch on the wheel index i (0..3), not a state (card item 3)	op137
-legocar.cpp	enum	347-402	switch on the wheel index i (0..3) for wheel positions / directions, not a state (card item 3)	op137
-legocar.cpp	enum	180-208	wheel model type (sCarBuilderEntry m_type 1..13) -> engine sound; type names unknown (no PS2 enum, no data names) (card item 3)	op137
+legocar.cpp	enum	^\t{3}case [23]:	switch on the wheel index i (0..3), not a state (card item 3)	op137
+legocar.cpp	enum	^\t{2,3}case [23]:	switch on the wheel index i (0..3) for wheel positions / directions, not a state (card item 3)	op137
+legocar.cpp	enum	^\t{4}case (\d|1[0-3]):	wheel model type (sCarBuilderEntry m_type 1..13) -> engine sound; type names unknown (no PS2 enum, no data names) (card item 3)	op137
 legocar.cpp	enum	m_unk0x1d0->m_type != 0xd	wheel model type 13 (no skid sound); same unnamed wheel type ids (card item 3)	op137
 legocar.cpp	desc	done	sInitLegoCar : sInitCar (D5; sCarDesc renamed to PS2 sInitCar by op156)	op137
 splineskeleton.cpp	enum	^\s*case [23]:	ConvertInitDataToNewFormat switch on the init-data command (2/3 = old description layouts), not a state	son129
@@ -49,9 +49,6 @@ cdaudio.cpp	raw	MCI_MAKE_TMSF\(m_unk0x24860	CD track number + 1, value arithmeti
 cdaudio.cpp	desc	n/a	no desc struct / factory object in file	son135
 unk447190.cpp	raw	m_unk0x19c \+ 2\.0f	float timer add, not offset arithmetic (R3 false positive)	son137
 unk447190.cpp	desc	done	cLegoNormalRacer(sInitLegoRacer*) as PS2 HIGH	op141
-hud.cpp	enum	699	switch (i) on a loop index (car bonus counts), not a state (card item 3)	son138
-hud.cpp	enum	737	switch (j) on a loop index (car upgrade icons), not a state (card item 3)	son138
-hud.cpp	enum	1064	switch (i) on a loop index (race time rows), not a state (card item 3)	son138
 hud.cpp	enum	place == [23]	race place 2 / 3, a ranking, not a state (card item 3)	son138
 hud.cpp	enum	m_numberOfRacers == 2	racer count (card item 3)	son138
 hud.cpp	enum	number != 6	count-down step number (card item 3)	son138
@@ -197,7 +194,6 @@ memmanager.cpp	inherent	\(char\*\) m_heap \+ 1	INHERENT: byte walk over the heap
 foyerhotspot.cpp	inherent	\*\(int\*\) &p_desc->m_placement\.m_rot\.m_y	INHERENT (serialized payload pun): the level data writes the int hot-spot index into a float of Quaternion m_rot; 0x43c280 reads the dword (mov ecx,[edi+0x44]) unconverted; PS2 sInitAtomPhysics has only the Quaternion there	son223
 foyer.cpp	inherent	\*\(int\*\) &p_desc->m_placement\.m_coF	INHERENT (serialized payload pun): the level data writes the int start slot into the float CoF field; 0x43a200 reads the dword (mov ecx,[edi+0x50]) unconverted; PS2 sInitAtomPhysics declares float CoF, so no declaration can give an int there	son223
 foyerhotspot.cpp	inherent	\*\(int\*\) &p_desc->m_placement\.m_rot\.m_y	INHERENT: the level data stores the hot spot index as an int in the float rotation field; the original reads the dword (0x43c280 mov ecx,[edi+0x44]) with no conversion and PS2 sInitAtomPhysics has only Quaternion Q there	sav21
-carbuilder.cpp	debt	\*\(sFileName\*\) desc\.m_model	DEBT: sInitGeneralStatic::m_model char[0x80] vs sFileName (plan_1217 decision 6); owner: Opus structure slot (plan_1217 4.3). Was: sInitGeneralStatic::m_model is unconstructed char[0x80] storage (0x404260 runs no sFileName ctor); the sFileName view is its copy interface, same as the generalstatic.cpp entry	sav21
 oggutil.cpp	inherent	\(unsigned short\*\) &p_value	INHERENT: word view of a scalar parameter for a byte swap (high word read); no member or type replaces it; the already-reviewed pdw word views in this file are the same shape	sav21
 network.cpp	inherent	\*\(int\*\) write	ring-buffer serialization: the queue is a char ring with wraparound, the 4-byte length prefix written through int* is the real shape (no member type expresses it)	sav15
 network.cpp	inherent	\*\(int\*\) m_read	ring-buffer read of the same 4-byte length prefix, same reason	sav15
