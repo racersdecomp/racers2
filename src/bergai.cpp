@@ -107,10 +107,10 @@ int cLegoBergRacer::UpdateObject(float p_time)
 {
 	int result = cLegoRacer::UpdateObject(p_time);
 	switch (m_unk0xdc) {
-	case 9:
+	case tBergModeStanding:
 		ModeStanding(p_time);
 		break;
-	case 10:
+	case tBergModeRunning:
 		ModeRunning(p_time);
 		break;
 	}
@@ -138,7 +138,7 @@ int cBergBody::SpecialCameraControl(cCamera* p_camera, int& p_result)
 // FUNCTION: LEGORACERS2 0x43e480
 void cLegoBergRacer::ChangeBergMode(int p_state)
 {
-	if (p_state != 10) {
+	if (p_state != tBergModeRunning) {
 		InitModeStanding();
 	} else {
 		FUN_0043e5b0();
@@ -157,7 +157,7 @@ void cLegoBergRacer::SetDefaultMode()
 // FUNCTION: LEGORACERS2 0x43e500
 void cLegoBergRacer::InitModeStanding()
 {
-	m_unk0xdc = 9;
+	m_unk0xdc = tBergModeStanding;
 }
 
 // FUNCTION: LEGORACERS2 0x43e510
@@ -180,7 +180,7 @@ void cLegoBergRacer::ModeStanding(float p_time)
 // FUNCTION: LEGORACERS2 0x43e5b0
 void cLegoBergRacer::FUN_0043e5b0()
 {
-	m_unk0xdc = 10;
+	m_unk0xdc = tBergModeRunning;
 }
 
 // FUNCTION: LEGORACERS2 0x43e5c0

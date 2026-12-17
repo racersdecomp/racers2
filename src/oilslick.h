@@ -14,6 +14,13 @@ public:
 };
 
 // (the owner is the racer: aisupervisor.h cLegoRacer / unk447190.h cLegoNormalRacer, whose 0x1f8 is this part)/n
+// cWeaponOilslick::m_unk0x188: falling until DropASplat has laid the quad, then on the ground (timed, then
+// faded out). UNSURE-NAME
+enum eOilSlickState {
+	tOilSlickDropping = 1,
+	tOilSlickOnGround = 2
+};
+
 // The oil slick weapon: a quad lying on the ground that spins out karts driving over it. Name
 // from the texture "oilslick.tga". A cLegoWeapon subclass (states 4 = active). Vtable 0x53396c.
 // SIZE 0x220

@@ -264,15 +264,15 @@ int cCamera::UpdatePhysics()
 		cMobilePhysics* target = (cMobilePhysics*) m_pTarget->m_pPhysicsObject;
 		if (target) {
 			switch (GetTargetCameraMode()) {
-			case 0:
+			case tCameraModeObjectCentre:
 				return LookFromObjectCentre(target);
-			case 1:
+			case tCameraModeOnPole:
 				return CameraOnPole(target);
-			case 3:
+			case tCameraModeFly:
 				return FlyCamera();
-			case 2:
+			case tCameraModeBackAbove:
 				return CameraBackAbove(target);
-			case 4: {
+			case tCameraModeFromHost: {
 				cMobilePhysics* other = (cMobilePhysics*) m_pHost->m_pPhysicsObject;
 				return PointAtObjectFromHost(other, target);
 			}

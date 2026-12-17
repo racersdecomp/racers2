@@ -10,6 +10,14 @@ class cModel;
 // Weight matrix of a spline segment ("cubic basis"). Type 1, 2 and 4 are fixed matrices, any other
 // type (3 is what cSpline uses) is a cardinal spline with the tension m_param. The second matrix
 // is the derivative (used for the tangent).
+// UNSURE-NAME (from the matrices CreateBasisMatrix builds)
+enum eCubicSplineType {
+	tSplineBSpline = 1,
+	tSplineCatmullRom = 2,
+	tSplineCardinal = 3,
+	tSplineBezier = 4
+};
+
 // SIZE 0x88
 class cCubicSpline {
 public:

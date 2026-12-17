@@ -251,7 +251,7 @@ void cDisplay::SetupLights(const Vector* p_pos, float p_range, int p_computeDir,
 					// stack for this compare and pops it on the side exits), and distSq is reused for the weight.
 					if (p_computeDir == 1 && d.GetLengthSquared() > 0.001f) {
 						distSq = 1.0f - distSq / reachSq;
-						if (lights[i].m_light.Type == 2) {
+						if (lights[i].m_light.Type == D3DLIGHT_SPOT) {
 							distSq = distSq * 0.25f;
 						}
 

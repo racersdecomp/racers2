@@ -259,3 +259,6 @@ rendergroupcache.cpp	enum	case 0x(400|800|c00|1000|1400):	HSV sector in fixed po
 movierenderer.cpp	enum	case 0x(18|20):|m_bytes == (2|4)	bit depths / bytes per pixel	son209
 legowheel.cpp	enum	m_type == 100	sSurface priority value from data, not a state	son209
 worldsnow.cpp	enum	m_gustTimer == -300	countdown timer end value	son209
+file.cpp	enum	pos != 0xffffffff	SDK error return of SetFilePointer, not a state; the VC6 SDK has no name for it (INVALID_SET_FILE_POINTER is newer)	son211
+lightdata.cpp	enum	m_lightMask != 0xffffffff	sentinel: all bits set = no light mask computed yet, not a state	son211
+controller.cpp	enum	header\[0\] == 0x12344321	file magic number (data value)	son211

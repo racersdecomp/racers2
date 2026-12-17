@@ -5,6 +5,13 @@
 #include "skelmobile.h"
 #include "aisupervisor.h"
 
+// cLegoRacer::m_unk0xdc of the berg racer (cLegoBergRacer::ChangeBergMode). UNSURE-NAME (from InitModeStanding /
+// ModeStanding / ModeRunning).
+enum eBergMode {
+	tBergModeStanding = 9,
+	tBergModeRunning = 10
+};
+
 class cSoundVoice;
 
 // Unit 0x43ddd0 - 0x43e9f0: "The Berg" (theberg.skn / .bsb / .md2, "BIG BERG RACER"), a character that

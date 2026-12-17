@@ -715,7 +715,7 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 			}
 			else {
 				switch (mgr->m_unk0x28) {
-				case 1:
+				case tAxisReturnStep:
 					if (value[i] < 0.0f) {
 						float v = returnStep + value[i];
 						if (!(v < 0.0f)) {
@@ -731,7 +731,7 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 						value[i] = v;
 					}
 					break;
-				case 2:
+				case tAxisReturnHalve:
 					value[i] = value[i] * 0.5f;
 					break;
 				}

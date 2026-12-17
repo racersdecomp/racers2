@@ -366,22 +366,22 @@ void cWaterFall::UpdateModel()
 	float deltaV;
 	int offset;
 	switch (m_desc.m_mode) {
-	case 0:
+	case tWaterFallScrollU:
 		deltaU = m_desc.m_scroll[0];
 		deltaV = m_desc.m_scroll[1];
 		offset = vertices->GetTextureCoordsOffset();
 		break;
-	case 1:
+	case tWaterFallScrollV:
 		deltaU = m_desc.m_scroll[0];
 		deltaV = m_desc.m_scroll[1];
 		offset = vertices->GetTextureCoordsOffset() + 4;
 		break;
-	case 2:
+	case tWaterFallScrollReverseU:
 		deltaU = -m_desc.m_scroll[0];
 		deltaV = -m_desc.m_scroll[1];
 		offset = vertices->GetTextureCoordsOffset();
 		break;
-	case 3:
+	case tWaterFallScrollReverseV:
 		deltaU = -m_desc.m_scroll[0];
 		deltaV = -m_desc.m_scroll[1];
 		offset = vertices->GetTextureCoordsOffset() + 4;

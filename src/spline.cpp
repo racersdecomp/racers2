@@ -65,7 +65,7 @@ cSpline::cSpline(sObjectDesc* p_desc)
 	int count = m_count;
 
 	m_points = new sSplinePointNew[count];
-	m_basis = new cCubicSpline(3, m_tension);
+	m_basis = new cCubicSpline(tSplineCardinal, m_tension);
 	for (int i = 0; i < m_count; i++) {
 		m_points[i] = desc->m_points[i];
 	}
@@ -255,7 +255,7 @@ cCubicSpline::cCubicSpline(int p_type, float p_param)
 void cCubicSpline::CreateBasisMatrix()
 {
 	switch (m_type) {
-	case 1:
+	case tSplineBSpline:
 		m_m[0] = 0.166667f;
 		m_m[1] = -0.5f;
 		m_m[2] = 0.5f;
@@ -273,7 +273,7 @@ void cCubicSpline::CreateBasisMatrix()
 		m_m[14] = 0.5f;
 		m_m[15] = 0.166667f;
 		break;
-	case 2:
+	case tSplineCatmullRom:
 		m_m[0] = 0.0f;
 		m_m[1] = -0.5f;
 		m_m[2] = 1.0f;
@@ -291,7 +291,7 @@ void cCubicSpline::CreateBasisMatrix()
 		m_m[14] = -0.5f;
 		m_m[15] = 0.5f;
 		break;
-	case 4:
+	case tSplineBezier:
 		m_m[0] = 1.0f;
 		m_m[1] = -3.0f;
 		m_m[2] = 3.0f;
