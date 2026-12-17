@@ -91,7 +91,7 @@ void cClouds::InitialiseObject()
 			// The loop pointer the original keeps is &verts[1].m_color: VC6 anchors it at the
 			// second use of a pointer local.
 			sCloudVertex* verts = mesh->m_verts;
-			unsigned int white = 0xffffffff;
+			cBGRA white(0xffffffff);
 			verts[0].m_color = white;
 			verts[1].m_color = white;
 			verts[2].m_color = white;
