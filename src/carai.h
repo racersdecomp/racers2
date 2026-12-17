@@ -11,10 +11,10 @@ struct sObjectDesc;
 // Unit 0x455ae0 - 0x4597b0: an AI-controlled car (the factory name is "cCarAIObject"). PS2 Car AI.cpp: a
 // cLegoAIObject (aicontroller.h) like cBonusAIObject; the car it drives is a cLegoCar.
 
-// Record passed to the event hub: an object and a code.
+// Data of the "PLAYER DEMANDS WEAPON" message.
 struct sCarAIEventRecord {
-	cLegoRacer* m_unk0x00; // 0x00 the racer
-	int m_unk0x04;        // 0x04
+	cLegoRacer* m_racer;  // 0x00 UNSURE-NAME
+	int m_weaponType;     // 0x04 UNSURE-NAME
 };
 
 // SIZE 0x32c
@@ -36,7 +36,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x455cf0
 	virtual void EndCutScene()
 	{
-		m_unk0x2c8 = tCarAIStateDriving;
+		m_state = tCarAIStateDriving;
 		m_locked = 0;
 	}
 	// FUNCTION: LEGORACERS2 0x455d10 FOLDED
@@ -66,40 +66,38 @@ public:
 	int DoPowerupCollect();
 	void CheckpointTest(float p_time);
 
-	// cAIObject's members 0x4b6fa0 / 0x4b7250 / 0x4b73d0 (aitrack.cpp). This class shares cAIAgent's layout up to 0x2a8
-	// but not beyond (0x2a8 is an id here), and its members 0x58 - 0x2a4 have their own names / view types: rebasing
-	// it onto a common 0x2a8 base (split out of cAIObject) means renaming them in carai.cpp. Until then: forwarders.
 	void Following(float p_time);
 	void MrHatesHatesYouAll();
 
-	int m_unk0x2a8;                  // 0x2a8
-	int m_unk0x2ac;                  // 0x2ac 1: the car is slow (FindNextPoint / GetAverageCurve argument)
-	int m_unk0x2b0;                  // 0x2b0
-	int m_unk0x2b4;                  // 0x2b4
-	int m_unk0x2b8;                  // 0x2b8
-	int m_unk0x2bc;                  // 0x2bc
-	float m_unk0x2c0;                // 0x2c0
-	float m_unk0x2c4;                // 0x2c4
-	int m_unk0x2c8;                  // 0x2c8
-	float m_unk0x2cc;                // 0x2cc
-	float m_unk0x2d0; float m_unk0x2d4;
-	float m_unk0x2d8;                // 0x2d8 timer
-	int m_unk0x2dc;                  // 0x2dc
-	float m_unk0x2e0;                // 0x2e0
-	float m_unk0x2e4;                // 0x2e4
-	float m_unk0x2e8;                // 0x2e8 timer
-	Vector m_unk0x2ec;                // 0x2ec
-	Vector m_unk0x2f8;                // 0x2f8
-	int m_unk0x304;                  // 0x304
-	int m_unk0x308;                  // 0x308
-	float m_unk0x30c;                // 0x30c
-	float m_unk0x310;                // 0x310
-	float m_unk0x314;                // 0x314
-	int m_unk0x318;                  // 0x318
-	float m_unk0x31c;                // 0x31c timer, compared against m_unk0x320
-	float m_unk0x320;                // 0x320
-	int m_unk0x324;                  // 0x324 1 when the racer's type (cLegoRacer +0x64) is 5
-	cGeneralMobile* m_unk0x328;      // 0x328 the car being targeted (FindNextPoint's last argument)
+	int m_carNumber;             // 0x2a8 from RefCount; picks the AIProfiles row. UNSURE-NAME
+	int m_takeShortcuts;         // 0x2ac set on foot or on low health; lets the path search take shortcuts. UNSURE-NAME
+	int m_forward;               // 0x2b0 nonzero: driving along the track direction. UNSURE-NAME
+	int m_unk0x2b4;              // 0x2b4
+	int m_unk0x2b8;              // 0x2b8
+	int m_usingRage;             // 0x2bc holds the rage button down. UNSURE-NAME
+	float m_stateTimer;          // 0x2c0 countdown of the timed states; time off line while driving. UNSURE-NAME
+	float m_followDist;          // 0x2c4 Following: distance to the target last update. UNSURE-NAME
+	int m_state;                 // 0x2c8 eCarAIState. UNSURE-NAME
+	float m_speed;               // 0x2cc length of the car's velocity. UNSURE-NAME
+	float m_wrongWayTime;        // 0x2d0 time the next checkpoint has been behind the car. UNSURE-NAME
+	float m_checkpointTestTime;  // 0x2d4 time since the last CheckpointTest. UNSURE-NAME
+	float m_stuckTime;           // 0x2d8 grows while stopped or in one quad; above a limit: back out. UNSURE-NAME
+	int m_unk0x2dc;              // 0x2dc
+	float m_straightTime;        // 0x2e0 time spent steering nearly straight. UNSURE-NAME
+	float m_fireTimer;           // 0x2e4 how much longer to hold (or wait to press) fire. UNSURE-NAME
+	float m_weaponHeldTime;      // 0x2e8 time a weapon has been held unused; then fire. UNSURE-NAME
+	Vector m_velocity;           // 0x2ec the car's velocity, normalised when moving. UNSURE-NAME
+	Vector m_fallbackPos;        // 0x2f8 respawn position used when the saved one is in a kill sphere. UNSURE-NAME
+	int m_unk0x304;              // 0x304
+	int m_targetAhead;           // 0x308 an interaction found something ahead; Nemesis fires. UNSURE-NAME
+	float m_lateralOffset;       // 0x30c offset from the path, as a fraction of the quad width. UNSURE-NAME
+	float m_pathOffset;          // 0x310 wanted offset, eased towards m_targetPathOffset. UNSURE-NAME
+	float m_targetPathOffset;    // 0x314 UNSURE-NAME
+	int m_stuckRespawn;          // 0x318 the next PinkMe uses m_savedPos, set by IAmStuckHelpMe. UNSURE-NAME
+	float m_demandTimer;         // 0x31c Dino boss: time since the last weapon demand. UNSURE-NAME
+	float m_demandInterval;      // 0x320 Dino boss: time between weapon demands. UNSURE-NAME
+	int m_isDinoBoss;            // 0x324 UNSURE-NAME
+	cGeneralMobile* m_targetCar; // 0x328 car the path search heads for. UNSURE-NAME
 
 	static int RefCount; // 0x56f818
 	void DumpAIStateToDebug(); // PS2 (no PC body; return type assumed)

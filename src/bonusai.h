@@ -8,8 +8,6 @@ struct sObjectDesc;
 // Unit 0x454be0 - 0x455ae0: an AI-controlled object (the factory name is "cBonusAIObject"). It
 // drives a car (m_car, a cLegoCar) along the AI track.
 
-// cMobilePhysics::DeltaTime (frame time): stubs.h; cEventList::m_bAnyScriptActive: gameview.h.
-
 // SIZE 0x2b4
 // VTABLE: LEGORACERS2 0x531fd4
 // PS2 Bonusgame AI.cpp: a cLegoAIObject (aicontroller.h); SwitchingToAIControl, StartSequenceInitiated, BeginCutScene,
@@ -31,9 +29,9 @@ public:
 	void Following(float p_time);
 	void ChaseStuff();
 
-	int m_unk0x2a8;                  // 0x2a8
-	float m_unk0x2ac;                // 0x2ac
-	float m_unk0x2b0;                // 0x2b0
+	int m_bonusNumber;           // 0x2a8 from RefCount; seeds m_tick. UNSURE-NAME
+	float m_recoverTime;         // 0x2ac time spent recovering; over 5 s respawns. UNSURE-NAME
+	float m_chaseCooldown;       // 0x2b0 no new chase until this runs out. UNSURE-NAME
 
 	static int RefCount; // 0x56f7c0
 };
