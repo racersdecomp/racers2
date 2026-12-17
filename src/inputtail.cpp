@@ -49,10 +49,10 @@ cInputManager g_inputManager;
 // GLOBAL: LEGORACERS2 0x653114
 HRESULT g_directInputResult;
 
-// DirectInput result check: 1 on success; on failure the original asks the device for its force
-// feedback state (the call is vtable slot 0x54, the message text p_what is unused).
+// DirectInput result check: 1 on success; on failure reads the device's force feedback state.
+// p_what is unused.
 // FUNCTION: LEGORACERS2 0x4aed00
-int FUN_004aed00(LPDIRECTINPUTDEVICE8 p_device, HRESULT p_result, const char* p_what)
+int CheckDirectInputResult(LPDIRECTINPUTDEVICE8 p_device, HRESULT p_result, const char* p_what)
 {
 	if (p_result == 0) {
 		return 1;
@@ -80,27 +80,27 @@ int cInputManager::Initialise()
 	LPDIRECTINPUTDEVICE8 device;
 	g_directInputResult = m_directInput->CreateDevice(GUID_SysKeyboard, &device, NULL);
 	m_keyboard->m_device = device;
-	FUN_004aed00(device, g_directInputResult, "CreateDevice");
+	CheckDirectInputResult(device, g_directInputResult, "CreateDevice");
 	g_directInputResult = m_keyboard->m_device->SetCooperativeLevel(g_appState.m_hwnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
-	FUN_004aed00(device, g_directInputResult, "IDirectInputDevice8_SetCooperativeLevel");
+	CheckDirectInputResult(device, g_directInputResult, "IDirectInputDevice8_SetCooperativeLevel");
 	g_directInputResult = m_keyboard->m_device->SetDataFormat(&c_dfDIKeyboard);
-	FUN_004aed00(device, g_directInputResult, "IDirectInputDevice8_SetDataFormat");
+	CheckDirectInputResult(device, g_directInputResult, "IDirectInputDevice8_SetDataFormat");
 	FUN_004af090(m_keyboard);
 
 	m_mouse = new cMouseDevice;
 	g_directInputResult = m_directInput->CreateDevice(GUID_SysMouse, &device, NULL);
 	m_mouse->m_device = device;
-	FUN_004aed00(device, g_directInputResult, "SetDeviceObject");
+	CheckDirectInputResult(device, g_directInputResult, "SetDeviceObject");
 	g_directInputResult = m_mouse->m_device->SetCooperativeLevel(g_appState.m_hwnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
-	FUN_004aed00(device, g_directInputResult, "IDirectInputDevice8_SetCooperativeLevel");
+	CheckDirectInputResult(device, g_directInputResult, "IDirectInputDevice8_SetCooperativeLevel");
 	g_directInputResult = m_mouse->m_device->SetDataFormat(&c_dfDIMouse);
-	FUN_004aed00(device, g_directInputResult, "IDirectInputDevice8_SetDataFormat");
+	CheckDirectInputResult(device, g_directInputResult, "IDirectInputDevice8_SetDataFormat");
 	FUN_004af090(m_mouse);
 
 	g_directInputResult = m_mouse->m_device->EnumObjects(FUN_004ec450, m_mouse, DIDFT_ALL);
-	FUN_004aed00(device, g_directInputResult, "IDirectInputDevice8_EnumObjects");
-	g_directInputResult = m_directInput->EnumDevices(DI8DEVCLASS_GAMECTRL, FUN_004edb50, NULL, DIEDFL_ATTACHEDONLY);
-	FUN_004aed00(device, g_directInputResult, "IDirectInput_EnumDevices");
+	CheckDirectInputResult(device, g_directInputResult, "IDirectInputDevice8_EnumObjects");
+	g_directInputResult = m_directInput->EnumDevices(DI8DEVCLASS_GAMECTRL, EnumJoysticksCallback, NULL, DIEDFL_ATTACHEDONLY);
+	CheckDirectInputResult(device, g_directInputResult, "IDirectInput_EnumDevices");
 
 	m_keyboard->m_active = 1;
 	m_mouse->m_active = 1;
@@ -170,7 +170,7 @@ void cInputManager::FUN_004af090(cInputDevice* p_device)
 	caps->dwSize = sizeof(DIDEVCAPS);
 
 	g_directInputResult = p_device->m_device->GetCapabilities(caps);
-	FUN_004aed00(p_device->m_device, g_directInputResult, "IDirectInputDevice8_GetCapabilities");
+	CheckDirectInputResult(p_device->m_device, g_directInputResult, "IDirectInputDevice8_GetCapabilities");
 	p_device->FUN_004af1e0();
 
 	m_devices[m_numDevices] = p_device;
