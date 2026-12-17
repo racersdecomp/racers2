@@ -22,7 +22,7 @@ cRegisterCar g_carFactory = cRegisterCar("cCar");
 
 // The cGeneralMobile part of the wheel description, built in a temporary, 0xf0 bytes.
 
-// The description a cWheel is built from (see sWheelParams), 0x134 bytes.
+// The description a cWheel is built from (wheel.h sInitWheel), 0x134 bytes.
 struct sCarWheelDesc {
 	sCarWheelDesc(const sInitGeneralMobile& p_base) : m_base(p_base) {}
 	void FUN_inline_SetAxes(const Vector& p_a, const Vector& p_b)
@@ -93,7 +93,7 @@ cObject* cRegisterCar::MakeGameObj(int p_unused, void* p_desc)
 			d.m_unk0xf0.m_z = 4.0f;
 		}
 
-		cWheel* wheel = new cWheel((sWheelDesc*) &d);
+		cWheel* wheel = new cWheel((sInitWheel*) &d);
 		wheel->LinkToParent(car, 0);
 	}
 	return car;

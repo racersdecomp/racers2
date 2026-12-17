@@ -114,7 +114,7 @@ int cLegoBergRacer::UpdateObject(float p_time)
 		ModeRunning(p_time);
 		break;
 	}
-	float axis = (float) (signed char) GetControlData(0)->m_unk0x02 * (1.0f / 127.0f);
+	float axis = (float) GetControlData(0)->m_d[0] * (1.0f / 127.0f);
 	float turn = 0.0f;
 	if (axis > 0.1f) {
 		turn = 100.0f;
@@ -163,8 +163,8 @@ void cLegoBergRacer::InitModeStanding()
 // FUNCTION: LEGORACERS2 0x43e510
 void cLegoBergRacer::ModeStanding(float p_time)
 {
-	sAIInput input = *GetControlData(0);
-	if (input.m_flags & 1) {
+	sRawInput input = *GetControlData(0);
+	if (input.m_buttons[1] & 1) {
 		ChangeBergMode(10);
 	}
 	if (m_unk0x224 > 0.0f) {
@@ -193,7 +193,7 @@ void cLegoBergRacer::ModeRunning(float p_time)
 		}
 		m_anim->SetManualParameters(0, 1.0f, 1.0f - m_unk0x224, 0);
 	}
-	sAIInput state = *GetControlData(0);
+	sRawInput state = *GetControlData(0);
 	if (state.m_bit1) {
 		m_unk0x220 = m_unk0x220 - cLegoBergRacer::m_RunScaleAddition * 3.0f;
 	} else if (state.m_bit0) {

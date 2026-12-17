@@ -51,7 +51,7 @@ struct sDescMobileFlags {
 // pattern (like sObjectDesc, sInitSkeleton). The one description type of every mobile: the stack / static-built
 // descriptions (was sMobileDescInit, effectspawner sBoulderDesc, hud sHudArrowDesc, legobrick sBrickDescHead, legocar
 // sLcWheelHead; lint2) and the reader's view (was sGeneralMobileDesc : sObjectDesc; op143). Subclass descriptions add
-// their fields from 0xf0 (sInitCar, sWheelDesc, sInitSkeleton, sThrusterMobileDesc, legobrick.cpp's sBrickDesc).
+// their fields from 0xf0 (sInitCar, sInitWheel, sInitSkeleton, sThrusterMobileDesc, legobrick.cpp's sBrickDesc).
 // SIZE 0xf0
 struct sInitGeneralMobile : public sInitCObject {
 	sInitGeneralMobile(const sInitCObject& p_head, const sInitMobilePhysics& p_body, const sFileName& p_model,

@@ -7,7 +7,6 @@
 #include "cinematicmanager.h"
 #include "gamenet.h"
 #include "inputstate.h"
-inline void sAIAnalog::CalculateEdgeValues(const sAIInput* p_state) { ((sEdgeControlData*) this)->CalculateEdgeValues(*((sRawInput*) p_state)); }
 #include "bergai.h"
 
 #include <math.h>
@@ -332,7 +331,7 @@ int cLegoRacer::UpdateObject(float p_time)
 		if (m_unk0x6c == tRacerControlHuman) {
 			sRawInput state;
 			gpControlInterface->ReadController(this, state, 0, 1);
-			m_unk0xb4.CalculateEdgeValues((sAIInput*) &state);
+			m_unk0xb4.CalculateEdgeValues(state);
 			m_unk0xb0 = state;
 		}
 		else {
@@ -343,15 +342,15 @@ int cLegoRacer::UpdateObject(float p_time)
 	else {
 		sRawInput state;
 		gpControlInterface->ReadController(this, state, 0, 0);
-		m_unk0xb4.CalculateEdgeValues((sAIInput*) &state);
+		m_unk0xb4.CalculateEdgeValues(state);
 		m_unk0xb0 = state;
 	}
 	int mode = m_unk0x68;
 	if (mode != tRacerControlHuman && mode != tRacerControlNetwork && mode != tRacerControlCopy) {
 		sRawInput state;
 		cAIObject* agent = m_unk0x88->GetAIObject(GetCurrentMobile());
-		*(int*) &state = *(int*) &agent->m_input;
-		m_unk0xc8.CalculateEdgeValues((sAIInput*) &state);
+		state = agent->m_input;
+		m_unk0xc8.CalculateEdgeValues(state);
 		m_unk0xc4 = state;
 	}
 	else {
@@ -407,7 +406,7 @@ int cLegoRacer::UpdateObject(float p_time)
 		}
 	}
 	unsigned int flags;
-	if (m_unk0x68 == tRacerControlHuman && (GetControlData(0)->m_flags & 0x40) != 0) {
+	if (m_unk0x68 == tRacerControlHuman && (GetControlData(0)->m_buttons[1] & 0x40) != 0) {
 		flags = m_unk0xd8 | 0x100;
 	}
 	else {
@@ -865,16 +864,16 @@ void cLegoRacer::EndCutScene()
 }
 
 // FUNCTION: LEGORACERS2 0x44a4f0
-sAIInput* cLegoRacer::GetControlData(int p_flag)
+sRawInput* cLegoRacer::GetControlData(int p_flag)
 {
 	if (p_flag || m_unk0x68 == tRacerControlHuman || m_unk0x68 == tRacerControlNetwork) {
-		return (sAIInput*) &m_unk0xb0;
+		return &m_unk0xb0;
 	}
-	return (sAIInput*) &m_unk0xc4;
+	return &m_unk0xc4;
 }
 
 // FUNCTION: LEGORACERS2 0x44a520
-sAIAnalog* cLegoRacer::GetEdgeControlData(int p_flag)
+sEdgeControlData* cLegoRacer::GetEdgeControlData(int p_flag)
 {
 	if (p_flag || m_unk0x68 == tRacerControlHuman || m_unk0x68 == tRacerControlNetwork) {
 		return &m_unk0xb4;

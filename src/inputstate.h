@@ -61,7 +61,66 @@ struct sRawInput {
 		m_buttons[1] = 0;
 	}
 
-	unsigned char m_buttons[2]; // 0x00 high byte first
+	// One-bit setters of the low button byte, used by the AI controllers that write their output into this record
+	// (op165: were the sAIInput twin's; separate one-bit stores - a direct bitfield assignment list would merge into one
+	// read-modify-write). UNSURE-NAME
+	void SetBit0(int p_v)
+	{
+		if (p_v) {
+			m_bit0 = 1;
+		}
+		else {
+			m_bit0 = 0;
+		}
+	}
+	void SetBit1(int p_v)
+	{
+		if (p_v) {
+			m_bit1 = 1;
+		}
+		else {
+			m_bit1 = 0;
+		}
+	}
+	void SetBit2(int p_v)
+	{
+		if (p_v) {
+			m_bit2 = 1;
+		}
+		else {
+			m_bit2 = 0;
+		}
+	}
+	void SetBit3(int p_v)
+	{
+		if (p_v) {
+			m_bit3 = 1;
+		}
+		else {
+			m_bit3 = 0;
+		}
+	}
+	void SetBit4(int p_v)
+	{
+		if (p_v) {
+			m_bit4 = 1;
+		}
+		else {
+			m_bit4 = 0;
+		}
+	}
+
+	union {
+		unsigned char m_buttons[2]; // 0x00 high byte first (PS2 HighButtons, LowButtons)
+		struct {
+			unsigned char : 8;
+			unsigned char m_bit0 : 1; // 0x01 low button bits written by the AI
+			unsigned char m_bit1 : 1;
+			unsigned char m_bit2 : 1;
+			unsigned char m_bit3 : 1;
+			unsigned char m_bit4 : 1;
+		};
+	};
 	union {
 		short m_axes;           // 0x02
 		signed char m_d[2];     // 0x02 dx, dy
@@ -80,17 +139,28 @@ inline void sRawInput::SetAxis(int p_index, float p_value)
 	m_d[p_index] = (signed char) (int) (p_value * 127.0f);
 }
 
-// SIZE 0x10. The methods are in the engine (0x4b92b0, 0x4b9370), not decompiled.
+// SIZE 0x10. The methods are in the engine (0x4b92b0, 0x4b9370), not decompiled. PS2 DWARF (int fields, op165: int is
+// byte-neutral vs unsigned at every user): Buttons, EdgeButtons,
+// AxesBits, EdgeAxesBits. Also cLegoRacer's records at 0xb4 / 0xc8 (op165: the sAIAnalog / sAIAnalogRec twins folded).
 struct sEdgeControlData {
 	sEdgeControlData() { m_buttons = m_pressed = AxesBits = EdgeAxesBits = 0; }
+	// Zeroes the record from the last field down (cLegoRacer::InitialiseObject / UpdateObject; the PS2 constructor
+	// stores 0xc0 .. 0xb4 in the same order). UNSURE-NAME
+	void Clear()
+	{
+		EdgeAxesBits = 0;
+		AxesBits = 0;
+		m_pressed = 0;
+		m_buttons = 0;
+	}
 
 	void CalculateEdgeValues(sRawInput& p_raw);       // update from the raw input
 	void MergeControlData(const sEdgeControlData& p_other); // or the other record in
 
-	unsigned int m_buttons;      // 0x00
-	unsigned int m_pressed;      // 0x04 newly pressed buttons
-	unsigned int AxesBits;        // 0x08 bits 0 / 1: x < / > 0, 2 / 3: y < / > 0
-	unsigned int EdgeAxesBits; // 0x0c
+	int m_buttons;      // 0x00
+	int m_pressed;      // 0x04 newly pressed buttons
+	int AxesBits;        // 0x08 bits 0 / 1: x < / > 0, 2 / 3: y < / > 0
+	int EdgeAxesBits; // 0x0c
 };
 
 // The four controller slots of cSecondaryControls (Initialise enables them and gives each its bindings).

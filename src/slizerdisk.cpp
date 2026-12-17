@@ -275,7 +275,7 @@ sSlizerAngles g_slizerAngles;
 // FUNCTION: LEGORACERS2 0x48bee0
 float cWeaponSlizer::GetLaunchRotation()
 {
-	if (m_unk0x190->GetControlData(1)->m_flags & 0x40) {
+	if (m_unk0x190->GetControlData(1)->m_buttons[1] & 0x40) {
 		return -g_pi;
 	}
 	return 0.0f;
@@ -317,7 +317,7 @@ int cWeaponSlizer::UpdateObject(float p_time)
 	switch (m_state) {
 	case tWeaponStateInUse:
 		m_time = p_time + m_time;
-		if (!(m_unk0x190->GetControlData(0)->m_flags & 8) || m_time > g_slizerMaxHoldTime) {
+		if (!(m_unk0x190->GetControlData(0)->m_buttons[1] & 8) || m_time > g_slizerMaxHoldTime) {
 			Launch();
 		}
 		return 1;
