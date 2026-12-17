@@ -3,7 +3,7 @@
 
 #include "bonusgame.h"
 
-// cSandyBonusGame::m_unk0x200, named after the PS2 State* methods. UNSURE-NAME
+// cSandyBonusGame::m_taxiState, named after the PS2 State* methods. UNSURE-NAME
 enum eTaxiState {
 	tTaxiStateDrivingSolo = 0,
 	tTaxiStateDrivingWithPassenger = 1,
@@ -13,7 +13,7 @@ enum eTaxiState {
 
 // Bonus game in which people ("pickup%i" objects) are collected at the pickup points and carried
 // to their drop-off targets ("target%i", "dropoff%i"), with the "people full/grey" HUD graphics.
-// The name is a guess. Vtable 0x534780 (36 slots), objects are at least 0x208 bytes.
+// Vtable 0x534780 (36 slots), objects are at least 0x208 bytes.
 // VTABLE: LEGORACERS2 0x534780
 class cSandyBonusGame : public cBonusGameManager {
 public:
@@ -41,19 +41,19 @@ public:
 	void RemoveMinifigAndUpdateScore();
 	void PingThePassengerOutOfTheTaxi();
 
-	cBonusPerson* m_unk0x15c[16];   // 0x15c: drop-off targets
+	cBonusPerson* m_targets[16]; // 0x15c drop-off targets, one per passenger. UNSURE-NAME
 	char m_unk0x19c[0x1a0 - 0x19c]; // 0x19c
-	int m_unk0x1a0;                 // 0x1a0
-	float m_unk0x1a4;               // 0x1a4
-	float m_unk0x1a8;               // 0x1a8
-	cBonusSound* m_unk0x1ac;        // 0x1ac
-	cBonusSound* m_unk0x1b0;        // 0x1b0
-	int m_unk0x1b4;                 // 0x1b4
-	int m_unk0x1b8[16];             // 0x1b8: per-person state
-	int m_unk0x1f8;                 // 0x1f8: current person, -1 for none
-	float m_unk0x1fc;               // 0x1fc
-	int m_unk0x200;                 // 0x200: phase, 0..3
-	int m_unk0x204;                 // 0x204: nearest person
+	int m_unk0x1a0;                 // 0x1a0 only ever cleared
+	float m_stateTime;              // 0x1a4 time in the pick-up / drop-off state. UNSURE-NAME
+	float m_ejectedTime;            // 0x1a8 countdown after the passenger is knocked out. UNSURE-NAME
+	cBonusSound* m_pickupEvents;    // 0x1ac "pickup%i" event list. UNSURE-NAME
+	cBonusSound* m_dropoffEvents;   // 0x1b0 "dropoff%i" event list. UNSURE-NAME
+	int m_stateStep;                // 0x1b4 0: start the event, 1: wait for it to end. UNSURE-NAME
+	int m_personState[16];          // 0x1b8 0 waiting, 1 knocked out, 2 picked up, 3 being dropped off. UNSURE-NAME
+	int m_passenger;                // 0x1f8 current person, -1 for none. UNSURE-NAME
+	float m_blinkTime;              // 0x1fc blink timer of the target dot. UNSURE-NAME
+	int m_taxiState;                // 0x200 eTaxiState. UNSURE-NAME
+	int m_nearestPerson;            // 0x204 waiting person in reach, -1 for none. UNSURE-NAME
 };
 
 #endif // BONUSPEOPLE_H

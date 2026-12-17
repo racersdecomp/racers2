@@ -6,34 +6,34 @@
 
 // Reference-counted cache of loaded .bsa animation files ("ANIMBIN") (0x4f63a0 - 0x4f6820).
 // One shared instance (cAnimHandler::m_pHandler, reference count cAnimHandler::m_ActiveHandlers), acquired by the animation
-// master at 0x4c5230 and released at 0x4c52e0. The class name is a guess.
+// master at 0x4c5230 and released at 0x4c52e0.
 
 // First 0x20 bytes of a .bsa file.
 struct sAnmHeader {
-	int m_unk0x00[4];   // 0x00 "ANIMBIN" magic and version?
-	short m_unk0x10;    // 0x10 frame count?
-	short m_unk0x12;    // 0x12
-	float m_unk0x14;    // 0x14 frame rate?
-	int m_unk0x18;      // 0x18 track count?
-	float m_unk0x1c;    // 0x1c
+	int m_unk0x00[4];  // 0x00 "ANIMBIN" magic and version; never read
+	short m_numFrames; // 0x10 UNSURE-NAME
+	short m_flags;     // 0x12 bit 0: see sAnmEntry. UNSURE-NAME
+	float m_frameRate; // 0x14 frames per second. UNSURE-NAME
+	int m_numBones;    // 0x18 UNSURE-NAME
+	float m_unk0x1c;   // 0x1c
 };
 
 // SIZE 0x148
 struct sAnmEntry {
-	char m_path[0x100];  // 0x000 directory
-	String24 m_name;      // 0x100 file name without the ".bsa"
-	int m_used;          // 0x118
-	int m_refCount;      // 0x11c
-	void* m_data;        // 0x120 everything after the header
-	int m_unk0x124;      // 0x124 header 0x12
-	int m_unk0x128;      // 0x128 header 0x18
-	int m_unk0x12c;      // 0x12c header 0x10
-	float m_unk0x130;    // 0x130 (float) m_unk0x12c
-	int m_unk0x134;      // 0x134 m_unk0x128 * 16 + 0x18
-	float m_unk0x138;    // 0x138 header 0x14
-	float m_unk0x13c;    // 0x13c 1 / m_unk0x138
-	float m_unk0x140;    // 0x140 header 0x1c
-	float m_unk0x144;    // 0x144 m_unk0x13c * m_unk0x130
+	char m_path[0x100]; // 0x000 directory
+	String24 m_name;    // 0x100 file name without the ".bsa"
+	int m_used;         // 0x118
+	int m_refCount;     // 0x11c
+	void* m_data;       // 0x120 everything after the header
+	int m_flags;        // 0x124 bit 0: frames store root velocity, not position. UNSURE-NAME
+	int m_numBones;     // 0x128 rotations per frame. UNSURE-NAME
+	int m_numFrames;    // 0x12c UNSURE-NAME
+	float m_length;     // 0x130 m_numFrames as a float, in frames. UNSURE-NAME
+	int m_frameSize;    // 0x134 bytes per frame: two Vectors and the rotations. UNSURE-NAME
+	float m_frameRate;  // 0x138 frames per second. UNSURE-NAME
+	float m_frameTime;  // 0x13c 1 / m_frameRate. UNSURE-NAME
+	float m_unk0x140;   // 0x140 header 0x1c; never read
+	float m_duration;   // 0x144 seconds. UNSURE-NAME
 };
 
 // SIZE 0xa404
@@ -58,13 +58,13 @@ public:
 // Pose produced by an animation track or by blending them.
 // SIZE 0x20
 struct sAnimPose {
-	float m_frame;   // 0x00 (the master's pose: unused) the track's current frame position
-	Vector m_pos;     // 0x04
-	Vector m_unk0x10; // 0x10
-	Quaternion* m_rots;   // 0x1c one per bone
+	float m_frame;      // 0x00 (the master's pose: unused) the track's current frame position
+	Vector m_pos;       // 0x04
+	Vector m_velocity;  // 0x10 root motion velocity. UNSURE-NAME
+	Quaternion* m_rots; // 0x1c one per bone
 };
 
-// One animation track of the animation master (0x4f6840 - ..., not decompiled; stubs.cpp).
+// One animation track of the animation master (unit 0x4f6820 - 0x4f6dd0, animtrack.cpp).
 // SIZE 0x34
 class cAnimPlayer {
 public:

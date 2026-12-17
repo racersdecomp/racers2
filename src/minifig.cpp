@@ -761,7 +761,7 @@ void cLegoMiniFig::SetNextBuilderAnim(char* p_name, float p_speed, int p_headMod
 
 	anim->SetManualBlend(on);
 	m_builderAnimTime = 0.0f;
-	m_builderAnimEnd = anim->m_tracks[m_builderAnimSlot]->m_entry->m_unk0x144 / p_speed - MF_BuilderAnimTime;
+	m_builderAnimEnd = anim->m_tracks[m_builderAnimSlot]->m_entry->m_duration / p_speed - MF_BuilderAnimTime;
 	anim->SetManualSpeed(m_builderAnimSlot, p_speed);
 	m_builderAnimSlot = m_builderAnimSlot == 0;
 	if (p_headMode != m_headOverride) {
