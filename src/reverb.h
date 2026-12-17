@@ -26,9 +26,12 @@ struct sInitReverbArea : public sInitCObject {
 	int m_unk0x40;     // 0x40 matched against the camera test (see cReverbAreaManager::GetReverbArea)
 };
 
-// Parameters of a cReverbInit in its description.
-struct sReverbInitParams {
-	char m_unk0x00[0x4c]; // 0x00
+// Description of a cReverbInit: the sInitCObject head, 0x18 bytes the object never reads, then the world's default
+// reverb. UNSURE-NAME: PS2 names no cReverbInit ctor or desc type; sInit<Class> deriving sInitCObject is the PS2
+// pattern. Was the sReverbInitParams overlay on m_desc (op168).
+// SIZE 0x58
+struct sInitReverbInit : public sInitCObject {
+	char m_unk0x34[0x18]; // 0x34
 	int m_effect;        // 0x4c default reverb effect
 	float m_unk0x50;       // 0x50 default reverb parameter
 	float m_unk0x54;       // 0x54 default reverb parameter
@@ -65,7 +68,7 @@ public:
 // VTABLE: LEGORACERS2 0x531188
 class cReverbArea : public cObject {
 public:
-	cReverbArea(sObjectDesc* p_desc);
+	cReverbArea(sInitReverbArea* p_desc);
 	~cReverbArea();
 
 	int Contains(const Vector* p_pos, int p_flag);
@@ -135,14 +138,14 @@ extern int gDefaultReverb; // reverb.cpp (PS2 name)
 // VTABLE: LEGORACERS2 0x5312a8
 class cReverbInit : public cObject {
 public:
-	cReverbInit(sObjectDesc* p_desc) : cObject(tGeneralP1, p_desc, 0) {}
+	cReverbInit(sInitReverbInit* p_desc) : cObject(tGeneralP1, p_desc, 0) {}
 
 	// FUNCTION: LEGORACERS2 0x43dd60
 	void InitialiseObject()
 	{
 		cObject::InitialiseObject();
-		sReverbInitParams* params = (sReverbInitParams*) m_desc;
-		gTheGameManager.m_pReverbAreaManager->SetDefaultsAndInitialise(params->m_effect, params->m_unk0x50, params->m_unk0x54);
+		sInitReverbInit* desc = (sInitReverbInit*) m_desc;
+		gTheGameManager.m_pReverbAreaManager->SetDefaultsAndInitialise(desc->m_effect, desc->m_unk0x50, desc->m_unk0x54);
 		gTheGameManager.m_pReverbAreaManager->LeaveArea(0, 1);
 	}
 	// FUNCTION: LEGORACERS2 0x43dda0
@@ -176,9 +179,9 @@ public:
 	// FUNCTION: LEGORACERS2 0x43ced0
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sObjectDesc*) p_desc)->m_flags.SetUpdateSleep(1);
+		((sInitReverbArea*) p_desc)->m_flags.SetUpdateSleep(1);
 
-		return new cReverbArea((sObjectDesc*) p_desc);
+		return new cReverbArea((sInitReverbArea*) p_desc);
 	}
 };
 
@@ -189,7 +192,7 @@ public:
 	cRegisterReverbInit(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x43dd20
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cReverbInit((sObjectDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cReverbInit((sInitReverbInit*) p_desc); }
 };
 
 // Current reverb effect (the manager's, else the default); called by the sound manager.
