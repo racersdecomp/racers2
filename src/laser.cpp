@@ -6,7 +6,7 @@
 // Static initialisers: 0x478100 (2 pi, from maths.h), 0x478830 (g_laserUV), 0x478ba0 (the factory).
 
 // FUNCTION: LEGORACERS2 0x478110
-cLaserEffect::cLaserEffect(sLaserDesc* p_desc)
+cLaserEffect::cLaserEffect(sInitLaser* p_desc)
 	: cObject(tGeneral, p_desc, 0),
 	  m_start(p_desc->m_start),
 	  m_end(p_desc->m_end),
@@ -285,7 +285,7 @@ void PerpendicularVector(Vector& p_out, const Vector& p_axis)
 // FUNCTION: LEGORACERS2 0x478b60
 cObject* cRegisterLaser::MakeGameObj(int p_unused, void* p_desc)
 {
-	return new cLaserEffect((sLaserDesc*) p_desc);
+	return new cLaserEffect((sInitLaser*) p_desc);
 }
 
 // GLOBAL: LEGORACERS2 0x5726c8
