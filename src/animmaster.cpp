@@ -296,21 +296,21 @@ void cAnimMaster::ApplyFrameToSkeleton(int p_flag, cAnimPlayer* p_track)
 	sAnimBone* bones = m_owner->m_bones;
 
 	Vector pos;
-	Vector unk;
+	Vector velocity;
 	Quaternion* rots;
 	if (p_track == 0) {
 		pos = m_pose.m_pos;
-		unk = m_pose.m_unk0x10;
+		velocity = m_pose.m_velocity;
 		rots = m_pose.m_rots;
 	}
 	else {
 		pos = p_track->m_pose.m_pos;
-		unk = p_track->m_pose.m_unk0x10;
+		velocity = p_track->m_pose.m_velocity;
 		rots = p_track->m_pose.m_rots;
 	}
 
 	m_owner->m_pos = pos;
-	m_owner->m_unk0x1f8 = unk;
+	m_owner->m_unk0x1f8 = velocity;
 
 	if (p_flag) {
 		for (int i = m_numBones; i > 0; i--) {
@@ -334,16 +334,16 @@ void cAnimMaster::BlendTwoFrames(sAnimPose& p_a, sAnimPose& p_b, float p_t, int 
 	pos.m_y += u * p_b.m_pos.m_y;
 	pos.m_z += u * p_b.m_pos.m_z;
 
-	Vector unk;
-	unk.m_x = p_t * p_a.m_unk0x10.m_x;
-	unk.m_y = p_t * p_a.m_unk0x10.m_y;
-	unk.m_z = p_t * p_a.m_unk0x10.m_z;
-	unk.m_x += u * p_b.m_unk0x10.m_x;
-	unk.m_y += u * p_b.m_unk0x10.m_y;
-	unk.m_z += u * p_b.m_unk0x10.m_z;
+	Vector velocity;
+	velocity.m_x = p_t * p_a.m_velocity.m_x;
+	velocity.m_y = p_t * p_a.m_velocity.m_y;
+	velocity.m_z = p_t * p_a.m_velocity.m_z;
+	velocity.m_x += u * p_b.m_velocity.m_x;
+	velocity.m_y += u * p_b.m_velocity.m_y;
+	velocity.m_z += u * p_b.m_velocity.m_z;
 
 	m_pose.m_pos = pos;
-	m_pose.m_unk0x10 = unk;
+	m_pose.m_velocity = velocity;
 
 	if (p_flag) {
 		Quaternion* a = p_a.m_rots;

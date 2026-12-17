@@ -761,7 +761,7 @@ void cLegoMiniFig::SetNextBuilderAnim(char* p_name, float p_speed, int p_headMod
 
 	anim->SetManualBlend(on);
 	m_builderAnimTime = 0.0f;
-	m_builderAnimEnd = anim->m_tracks[m_builderAnimSlot]->m_entry->m_unk0x144 / p_speed - MF_BuilderAnimTime;
+	m_builderAnimEnd = anim->m_tracks[m_builderAnimSlot]->m_entry->m_duration / p_speed - MF_BuilderAnimTime;
 	anim->SetManualSpeed(m_builderAnimSlot, p_speed);
 	m_builderAnimSlot = m_builderAnimSlot == 0;
 	if (p_headMode != m_headOverride) {
@@ -831,7 +831,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 	}
 
 	dir.Normalise();
-	m_body->m_unk0x2b8 = dir;
+	m_body->m_forwardDir = dir;
 	m_body->m_skeletonDisplayOff |= 0x60000;
 	Vector up;
 	up.m_x = 0.0f;
@@ -851,7 +851,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 	cAnimMaster* anim = m_body->m_pAnimMaster;
 	switch (m_runState) {
 	default:
-		if (m_body->m_unk0x2a8 & 4) {
+		if (m_body->m_contactFlags & 4) {
 			m_runState = tMiniFigRunBlend;
 			m_runAmount = 0.0f;
 			m_runBlend = 0.0f;
@@ -1077,12 +1077,12 @@ void cLegoMiniFig::SetupLegodudeFootsteps()
 	steps->m_voices[1]->StopSound();
 	steps->m_numVoices = 2;
 	steps->m_numSteps = 2;
-	steps->m_steps[0].m_unk0x00 = 6.0f;
+	steps->m_steps[0].m_frame = 6.0f;
 	steps->m_steps[0].m_unk0x04 = 0;
-	steps->m_steps[0].m_unk0x08 = 0;
-	steps->m_steps[1].m_unk0x00 = 16.0f;
+	steps->m_steps[0].m_voiceIndex = 0;
+	steps->m_steps[1].m_frame = 16.0f;
 	steps->m_steps[1].m_unk0x04 = 0;
-	steps->m_steps[1].m_unk0x08 = 1;
+	steps->m_steps[1].m_voiceIndex = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x451210
@@ -1319,7 +1319,7 @@ void cLegoSkeleton::SetFeedback(float p_speed)
 // FUNCTION: LEGORACERS2 0x4518d0
 int cLegoSkeleton::UpdatePhysics()
 {
-	if (!m_unk0x300) {
+	if (!m_contactObject) {
 		cLegoRacer* car = m_miniFig->m_racer;
 		if (car && m_miniFig->m_state == tMiniFigModeOnFoot) {
 			car->m_surface.FUN_inline_ResetGrip();

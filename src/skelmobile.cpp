@@ -48,7 +48,7 @@ static inline void Scale(Vector* p_dest, float p_s, const Vector& p_v)
 
 // FUNCTION: LEGORACERS2 0x452460
 cWalkerSkeleton::cWalkerSkeleton(sInitSkeleton& p_desc)
-	: cSkeleton(p_desc), m_unk0x2e8(1), m_unk0x2a4(0)
+	: cSkeleton(p_desc), m_alignRotation(1), m_racer(0)
 {
 	m_footsteps.m_on = 0;
 	m_footsteps.m_next = 0;
@@ -65,27 +65,27 @@ int cWalkerSkeleton::GetObjectSize()
 // FUNCTION: LEGORACERS2 0x4524c0
 void cWalkerSkeleton::InitialiseWalkingValues(cLegoRacer* p_owner, int p_a)
 {
-	// Statement order measured (b138): the int zero store first gives the original's zero register,
-	// and 0x2d0 is a copy of 0x2c4 (the original builds four temporaries for five vectors).
-	m_unk0x2a8 = 0;
+	// Statement order is load-bearing: the int zero store first gives the original's zero
+	// register, and m_targetUpDir is a copy of m_upDir (five vectors, four temporaries).
+	m_contactFlags = 0;
 	m_surfaceNormal = Vector(0.0f, 1.0f, 0.0f);
-	m_unk0x2c4 = Vector(0.0f, 1.0f, 0.0f);
-	m_unk0x2f8 = 0;
-	m_unk0x2f0 = 0.0f;
-	m_unk0x2b8 = Vector(0.0f, 0.0f, 0.0f);
-	m_unk0x2f4 = 1.0f;
-	m_unk0x2d0 = m_unk0x2c4;
-	m_unk0x2a4 = p_owner;
+	m_upDir = Vector(0.0f, 1.0f, 0.0f);
+	m_noDriveTimer = 0;
+	m_blendTime = 0.0f;
+	m_forwardDir = Vector(0.0f, 0.0f, 0.0f);
+	m_traction = 1.0f;
+	m_targetUpDir = m_upDir;
+	m_racer = p_owner;
 	m_unk0x2ec = p_a;
 	m_lastGroundContact = Vector(0.0f, 0.0f, 0.0f);
-	m_unk0x2fc = 0;
+	m_contactTimer = 0;
 }
 
-// Per-frame update. Rotates the owner's requested movement (at 0x1f8) into the body's frame, turns it
-// into a force that cancels the part of the velocity change along the axis at 0x2ac and applies it
-// to the skeleton (not while 0x2f8, a timer, runs or when the "on ground" bit 4 is clear), then
-// turns the axis at 0x2b8 towards the one at 0x2c4 and the body's rotation to match.
-// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+// Per-frame update. Rotates the racer's requested movement (m_velocity at 0x1f8) into the body's
+// frame, turns it into a force that cancels the part of the velocity change along m_surfaceNormal
+// and applies it to the skeleton (not while m_noDriveTimer runs or when the "may drive" bit is
+// clear), then turns m_forwardDir towards m_upDir and the body's rotation to match.
+// UNSURE-NAME file-local helper: writing the scale out at the site does not reproduce the original.
 static inline void ScaleNeg(Vector& p_v, float p_len) // HELPER-FIT
 {
 	p_v *= -1.0f / p_len;
@@ -98,14 +98,14 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 	Matrix mat;
 	mat = *GetRot();
 	v *= mat;
-	m_unk0x2a8 &= 0xfffffff7;
+	m_contactFlags &= 0xfffffff7;
 	const Vector& self = v; // UNSURE-REF: reference local reproduces the original x87 term order (100); author intent unverified
 	if (v.Dot(self) < 0.001f) {
-		m_unk0x2a8 |= 8;
+		m_contactFlags |= 8;
 	}
 
 	v *= p_time;
-	v *= m_unk0x2f4;
+	v *= m_traction;
 	Vector d = v;
 	d -= m_vel;
 	float dot = d.Dot(m_surfaceNormal);
@@ -120,18 +120,18 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 	w *= 1.0f / cMobilePhysics::DeltaTime;
 	w *= m_mass * 0.4f;
 	if (p_a == 0) {
-		m_unk0x2f8 = 0;
+		m_noDriveTimer = 0;
 	}
 
-	if (m_unk0x2f8 > 0.0f || !(m_unk0x2a8 & 4)) {
+	if (m_noDriveTimer > 0.0f || !(m_contactFlags & 4)) {
 		w = Vector(0.0f, 0.0f, 0.0f);
 	}
 
 	SetExternalForce(w);
-	m_unk0x2a8 |= 0x10;
+	m_contactFlags |= 0x10;
 	{
-	Vector a = m_unk0x2b8;
-	Vector b = m_unk0x2c4;
+	Vector a = m_forwardDir;
+	Vector b = m_upDir;
 	Vector c;
 	c.Cross(b, a);
 	float len = c.GetLength();
@@ -143,24 +143,24 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 		nlen = sqrtf(nlen);
 		if (nlen != 0.0f) {
 			n /= nlen;
-			m_unk0x2b8 = n;
+			m_forwardDir = n;
 		}
 	}
 	}
 
-	if (m_unk0x2e8 != 0) {
+	if (m_alignRotation != 0) {
 		Vector zero;
 		zero.m_x = 0.0f;
 		zero.m_y = 0.0f;
 		zero.m_z = 0.0f;
 		Quaternion q;
-		q.CreateLineOfSightOri(m_unk0x2b8, zero, m_unk0x2c4, 0);
+		q.CreateLineOfSightOri(m_forwardDir, zero, m_upDir, 0);
 		SetRot(q);
 	}
 
-	m_unk0x2f8 -= cMobilePhysics::DeltaTime;
-	if (m_unk0x2f8 < 0.0f) {
-		m_unk0x2f8 = 0;
+	m_noDriveTimer -= cMobilePhysics::DeltaTime;
+	if (m_noDriveTimer < 0.0f) {
+		m_noDriveTimer = 0;
 	}
 }
 
@@ -170,29 +170,29 @@ void cWalkerSkeleton::SetForwardDirFromQuat(const Quaternion& p_rot)
 	Matrix matrix;
 	matrix = p_rot;
 	float x = matrix.m_m[0][2];
-	m_unk0x2b8.m_x = x;
+	m_forwardDir.m_x = x;
 	float y = matrix.m_m[1][2];
-	m_unk0x2b8.m_y = y;
+	m_forwardDir.m_y = y;
 	float z = matrix.m_m[2][2];
-	m_unk0x2b8.m_z = z;
+	m_forwardDir.m_z = z;
 }
 
 // FUNCTION: LEGORACERS2 0x452a80
 void cWalkerSkeleton::SteerWalkerSkeletonByAngle(float p_time)
 {
-	// the unit's own pi (maths.h) times the pooled 1 / 180 literal: orig fld [pi]; fmul [1/180]
+	// the angle in degrees to radians, per frame and halved: pi / 180 * angle * dt * 0.5
 	p_time = (((g_pi * 0.0055555557f) * p_time) * cMobilePhysics::DeltaTime) * 0.5f;
-	// the angle is reused for its sine: redefining it pins the cosine before it (X64)
+	// the angle is reused for its sine; that pins the cosine before it
 	float c = cosf(p_time);
 	p_time = sinf(p_time);
-	Vector v = m_unk0x2c4;
+	Vector v = m_upDir;
 	v *= p_time;
 	Quaternion q;
 	q.Vector::operator=(v);
 	q.m_w = c;
 	Matrix m;
 	m = q;
-	m_unk0x2b8 *= m;
+	m_forwardDir *= m;
 }
 
 
@@ -200,17 +200,16 @@ void cWalkerSkeleton::SteerWalkerSkeletonByAngle(float p_time)
 int cWalkerSkeleton::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
 	cAtomPhysics* side = p_contact->m_objects[0];
-	// rt8: the original compares the SHAPE with this object's own (0x452b3d: cmp [contact+0x28], [this+0x54]); ours
-	// compared the shape's owner, never equal, so `other` was this object itself whenever it was shape A
+	// Compare the contact shape with this object's own physics shape (not with the shape's owner).
 	if (side == cObject::m_pPhysicsObject) {
 		side = p_contact->m_objects[1];
 	}
 	cObject* other = side->m_owner;
-	m_unk0x300 = (int) other;
-	m_unk0x2a8 |= 1;
+	m_contactObject = (int) other;
+	m_contactFlags |= 1;
 	m_surfaceNormal = Vector(0.0f, 1.0f, 0.0f);
-	if (m_unk0x2a4) {
-		sSurface* record = &m_unk0x2a4->m_surface;
+	if (m_racer) {
+		sSurface* record = &m_racer->m_surface;
 		gTheGameManager.m_tools.m_pScreenPrinter->PrintSpec(0, g_emptyName);
 		if (other == gpRaceData->m_pBaseTerrain) {
 			Vector pos = *GetPos();
@@ -218,23 +217,23 @@ int cWalkerSkeleton::PreventCollisionImpulse(cCollisionInfo* p_contact)
 			Vector scratch;
 			gpRaceData->m_pBaseTerrain->GetSupportPoint(pos, scratch, out);
 			m_surfaceNormal = out;
-			m_unk0x2a8 |= 2;
+			m_contactFlags |= 2;
 			if (m_unk0x2ec) {
-				m_unk0x2c4 = m_surfaceNormal;
+				m_upDir = m_surfaceNormal;
 			}
 			else {
-				m_unk0x2c4 = Vector(0.0f, 1.0f, 0.0f);
+				m_upDir = Vector(0.0f, 1.0f, 0.0f);
 			}
-			// rt8: the original passes the body position (lea edx, [ebx+0x20]), not +0x2dc (set only further down)
+			// the body position, not m_lastGroundContact (it is set further down)
 			gpRaceData->m_pBaseTerrain->GetSurfacePropsAtPos(*record, m_pos, 2.0f);
 		}
 		else if (other->m_pPhysicsObject) {
 			sSurface* rec = other->m_pPhysicsObject->GetSurfaceProps();
 			if (rec && rec->m_type == 100) {
-				m_unk0x2c4 = p_contact->m_normal;
+				m_upDir = p_contact->m_normal;
 				m_surfaceNormal = p_contact->m_normal;
-				m_unk0x2a8 |= 2;
-				if (m_unk0x2a4) {
+				m_contactFlags |= 2;
+				if (m_racer) {
 					*record = *rec;
 				}
 			}
@@ -245,19 +244,19 @@ int cWalkerSkeleton::PreventCollisionImpulse(cCollisionInfo* p_contact)
 	up.m_x = 0.0f;
 	up.m_y = 1.0f;
 	up.m_z = 0.0f;
-	if (m_unk0x2a4 && (m_unk0x2a4->m_racerFlags & 4)) {
+	if (m_racer && (m_racer->m_racerFlags & 4)) {
 		up = m_surfaceNormal;
 	}
 	float upDot = up.Dot(m_surfaceNormal);
 	if (upDot < 0.2f) {
-		// rt8: the original starts the 0.5 s no-drive timer here (mov [ebx+0x2a0], 0x3f000000); 0 let a
-		// minifig that lands on a steep contact keep driving (demo divergence at frame 30038)
-		m_unk0x2f8 = 0.5f;
+		// A steep contact starts the 0.5 s no-drive timer; without it a minifig keeps driving
+		// after landing on a steep surface.
+		m_noDriveTimer = 0.5f;
 		if (upDot < 0.0f) {
 			upDot = 0.0f;
 		}
 	}
-	m_unk0x2f4 = upDot;
+	m_traction = upDot;
 	return 0;
 }
 
@@ -267,11 +266,11 @@ int cWalkerSkeleton::PreparePhysics()
 	m_t = Vector(0.0f, 0.0f, 0.0f);
 	m_w = Vector(0.0f, 0.0f, 0.0f);
 	m_l = Vector(0.0f, 0.0f, 0.0f);
-	if (m_unk0x2a8 & 2) {
+	if (m_contactFlags & 2) {
 		m_skeletonDisplayOff |= 0x40000;
 		return 0;
 	}
-	cLegoRacer* owner = m_unk0x2a4;
+	cLegoRacer* owner = m_racer;
 	if (owner == 0 || !(owner->m_racerFlags & 4)) {
 		StandardPreparePhysics();
 		return 0;
@@ -281,7 +280,7 @@ int cWalkerSkeleton::PreparePhysics()
 	Scale(&m_t, cMobilePhysics::PhysicsDampingConst, m_l);
 	Scale(&m_f, cMobilePhysics::PhysicsDampingConst, m_p);
 	float gravity = cMobilePhysics::AccelDueToGravity * m_mass;
-	Vector force = m_unk0x2c4;
+	Vector force = m_upDir;
 	force *= gravity * mass;
 	m_f += force;
 	m_f.m_y = (1.0f - mass) * gravity + m_f.m_y;
@@ -299,33 +298,33 @@ int cWalkerSkeleton::UpdatePhysics()
 		AddTo(&m_f, m_externalForce);
 		m_skeletonDisplayOff &= ~0x20000;
 	}
-	if ((m_unk0x2a8 & 8) && m_vel.GetLengthSquared() < 0.1f) {
+	if ((m_contactFlags & 8) && m_vel.GetLengthSquared() < 0.1f) {
 		m_vel = Vector(0.0f, 0.0f, 0.0f);
 		Vector& momentum = m_p; // UNSURE-REF: reference local reproduces original order; author intent unverified
 		momentum = Vector(0.0f, 0.0f, 0.0f);
 	}
-	m_unk0x2a8 &= ~4;
-	if (m_unk0x2fc != 0) {
-		m_unk0x2fc--;
+	m_contactFlags &= ~4;
+	if (m_contactTimer != 0) {
+		m_contactTimer--;
 	}
-	if (m_unk0x2a8 & 3) {
-		m_unk0x2fc = 5;
-		m_unk0x2a8 |= 4;
+	if (m_contactFlags & 3) {
+		m_contactTimer = 5;
+		m_contactFlags |= 4;
 	}
-	m_unk0x2a8 &= ~3;
-	if (m_unk0x300 != 0) {
-		m_unk0x2f0 = 0.0f;
-		m_unk0x300 = 0;
-		m_unk0x2d0 = m_unk0x2c4;
+	m_contactFlags &= ~3;
+	if (m_contactObject != 0) {
+		m_blendTime = 0.0f;
+		m_contactObject = 0;
+		m_targetUpDir = m_upDir;
 		return StandardUpdatePhysics();
 	}
-	m_unk0x2f0 = cMobilePhysics::DeltaTime + m_unk0x2f0;
-	float blend = m_unk0x2f0;
+	m_blendTime = cMobilePhysics::DeltaTime + m_blendTime;
+	float blend = m_blendTime;
 	if (blend > 1.0f) {
 		blend = 1.0f;
 	}
-	m_unk0x2c4.LinearInterpolation(Vector(0.0f, 1.0f, 0.0f), m_unk0x2d0, blend);
-	m_unk0x300 = 0;
+	m_upDir.LinearInterpolation(Vector(0.0f, 1.0f, 0.0f), m_targetUpDir, blend);
+	m_contactObject = 0;
 	return StandardUpdatePhysics();
 }
 
@@ -337,7 +336,7 @@ void cWalkerSkeleton::ProcessFootsteps(int p_index)
 		float time = track->m_pose.m_frame;
 		float rate;
 		if (track->m_entry) {
-			rate = track->m_entry->m_unk0x138;
+			rate = track->m_entry->m_frameRate;
 		}
 		else {
 			rate = 30.0f;
@@ -348,7 +347,7 @@ void cWalkerSkeleton::ProcessFootsteps(int p_index)
 		}
 		sSkelStep* entry = &m_footsteps.m_steps[m_footsteps.m_next];
 		FloatToInt(frameTime);
-		if (!(frameTime < entry->m_unk0x00) && m_footsteps.m_wrapped == 0) {
+		if (!(frameTime < entry->m_frame) && m_footsteps.m_wrapped == 0) {
 			GetPos();
 			m_footsteps.m_next++;
 			if (m_footsteps.m_next >= m_footsteps.m_numSteps) {
@@ -356,8 +355,8 @@ void cWalkerSkeleton::ProcessFootsteps(int p_index)
 				m_footsteps.m_wrapped = 1;
 				m_footsteps.m_lastFrame = frameTime;
 			}
-			if (m_unk0x2fc != 0) {
-				int voice = entry->m_unk0x08;
+			if (m_contactTimer != 0) {
+				int voice = entry->m_voiceIndex;
 				if (voice >= 0) {
 					m_footsteps.m_voices[voice]->StartSound();
 				}

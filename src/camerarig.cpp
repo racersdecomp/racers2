@@ -137,7 +137,7 @@ void cScriptActor::StartScript()
 	float rate1 = display->m_tracks[1]->m_speed;
 	m_rate[1] = rate1;
 	m_scale[1] = 1.0f;
-	float duration = display->m_tracks[0]->m_entry->m_unk0x144;
+	float duration = display->m_tracks[0]->m_entry->m_duration;
 	m_duration = duration;
 	display->SetManualParameters(0, 1.0f, 0.0f, 0);
 	display->SetManualParameters(1, 1.0f, 1.0f, 0);
@@ -263,7 +263,7 @@ void cScriptActor::SetNextAnim(String24& p_name, float p_speed, float p_duration
 	display->SetManualBlend(m_slot == 1 ? 1.0f : 0.0f);
 
 	if (p_duration == 0.0f) {
-		m_duration = display->m_tracks[m_slot]->m_entry->m_unk0x144 / p_speed - g_rigFadeTime;
+		m_duration = display->m_tracks[m_slot]->m_entry->m_duration / p_speed - g_rigFadeTime;
 	} else {
 		m_duration = p_duration;
 	}

@@ -340,19 +340,19 @@ void cLegoMechRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 // FUNCTION: LEGORACERS2 0x4466c0
 void cMechBody::ProcessMessage(String24& p_name, void* p_data)
 {
-	cLegoRacer* driver = m_unk0x2a4;
+	cLegoRacer* driver = m_racer;
 	if (driver && driver->m_racerType == tRacerTypeMarsBoss) {
 		if (p_name == g_hitByCorkScrew) {
 			driver->HitRacerWithWeapon(4, 255.0f, 0);
 		}
 
 		if (p_name == g_hitBySlizer) {
-			m_unk0x2a4->HitRacerWithWeapon(5, 0.0f, 0);
+			m_racer->HitRacerWithWeapon(5, 0.0f, 0);
 			((cLegoWeapon*) p_data)->DeactivateWeapon();
 		}
 
 		if (p_name == LRMSG_HitByBloodhound) {
-			m_unk0x2a4->HitRacerWithWeapon(3, 170.0f, 0);
+			m_racer->HitRacerWithWeapon(3, 170.0f, 0);
 		}
 	}
 }
@@ -394,23 +394,23 @@ void cLegoMechRacer::SetupFootsteps()
 	}
 
 	steps->m_numSteps = 6;
-	steps->m_steps[0].m_unk0x00 = 0.0f;
-	steps->m_steps[0].m_unk0x08 = 0;
+	steps->m_steps[0].m_frame = 0.0f;
+	steps->m_steps[0].m_voiceIndex = 0;
 	steps->m_steps[0].m_unk0x04 = 8.0f;
-	steps->m_steps[1].m_unk0x00 = 2.0f;
-	steps->m_steps[1].m_unk0x08 = 1;
+	steps->m_steps[1].m_frame = 2.0f;
+	steps->m_steps[1].m_voiceIndex = 1;
 	steps->m_steps[1].m_unk0x04 = 0.0f;
-	steps->m_steps[2].m_unk0x00 = 5.0f;
-	steps->m_steps[2].m_unk0x08 = 2;
+	steps->m_steps[2].m_frame = 5.0f;
+	steps->m_steps[2].m_voiceIndex = 2;
 	steps->m_steps[2].m_unk0x04 = 0.0f;
-	steps->m_steps[3].m_unk0x00 = 15.0f;
-	steps->m_steps[3].m_unk0x08 = 3;
+	steps->m_steps[3].m_frame = 15.0f;
+	steps->m_steps[3].m_voiceIndex = 3;
 	steps->m_steps[3].m_unk0x04 = 8.0f;
-	steps->m_steps[4].m_unk0x00 = 17.0f;
-	steps->m_steps[4].m_unk0x08 = 4;
+	steps->m_steps[4].m_frame = 17.0f;
+	steps->m_steps[4].m_voiceIndex = 4;
 	steps->m_steps[4].m_unk0x04 = 0.0f;
-	steps->m_steps[5].m_unk0x00 = 20.0f;
-	steps->m_steps[5].m_unk0x08 = 5;
+	steps->m_steps[5].m_frame = 20.0f;
+	steps->m_steps[5].m_voiceIndex = 5;
 	steps->m_steps[5].m_unk0x04 = 0.0f;
 }
 
