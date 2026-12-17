@@ -231,7 +231,7 @@ void cLegoRacer::InitialiseObject()
 	m_unk0xb4.Clear();
 	m_unk0xc8.Clear();
 	m_unk0x130 = Vector(0.0f, 0.0f, 0.0f);
-	(Quaternion&) m_tilt = sAIQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+	m_tilt = sAIQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	eGameStateType mode = gTheGameManager.m_gameState;
 	if (mode == tGSRace) {
 		FreezePlayer(1);

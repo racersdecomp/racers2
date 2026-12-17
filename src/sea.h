@@ -6,6 +6,7 @@
 #include "rgba.h"
 #include "vec2.h"
 #include "objectfactory.h"
+#include "textureuv.h"
 
 struct cRenderGroup;
 
@@ -70,8 +71,7 @@ struct sSeaCell {
 
 	sSeaVec2 m_pos;             // 0x00 x, z
 	sSeaVec2 m_size;            // 0x08 width, depth
-	float m_u;                  // 0x10
-	float m_v;                  // 0x14
+	cTextureUV m_uv;            // 0x10 texture coordinates
 	signed char m_tileX;        // 0x18
 	signed char m_tileY;        // 0x19
 	signed char m_type;         // 0x1a 0 = inner, 1 = edge, 2 = skirt
@@ -95,39 +95,6 @@ struct sSeaCorners {
 	~sSeaCorners() {}
 
 	Vector m_points[8];
-};
-
-// Description LoadMaterial of the renderer takes to create the water material: all zero except a
-// flag. 0x58 bytes on the stack.
-// A D3DCOLORVALUE built in place (the original assigns each colour from a temporary).
-struct sSeaColourValue {
-	sSeaColourValue() {}
-	sSeaColourValue(float p_r, float p_g, float p_b, float p_a) : m_r(p_r), m_g(p_g), m_b(p_b), m_a(p_a) {}
-
-	float m_r;
-	float m_g;
-	float m_b;
-	float m_a;
-};
-
-struct sSeaMaterial {
-	sSeaMaterial()
-	{
-		m_unk0x48 = 0;
-		m_unk0x54 = 0;
-		m_unk0x4c = 0;
-	}
-
-	sSeaColourValue m_diffuse;  // 0x00
-	sSeaColourValue m_ambient;  // 0x10
-	sSeaColourValue m_specular; // 0x20
-	sSeaColourValue m_emissive; // 0x30
-	float m_power;              // 0x40
-	int m_unk0x44;      // 0x44
-	int m_unk0x48;      // 0x48 set to 1
-	char m_unk0x4c;     // 0x4c
-	int m_unk0x50;      // 0x50
-	int m_unk0x54;      // 0x54
 };
 
 // SIZE 0x260

@@ -84,10 +84,10 @@ void cWeaponThunderBall::InitialiseObject()
 		m_tex2 = gpRenderer->LoadTexture("game data\\common\\skybox\\default sky box.tga", 9, m_tex1, 1, 1);
 
 		// The material description: the two colours, flag 2 at 0x48, the rest cleared.
-		*(sMaterialColourValue*) m_color0 = sMaterialColourValue(0.75f, 0.75f, 0.75f, 0.0f);
-		*(sMaterialColourValue*) m_color1 = sMaterialColourValue(1.0f, 1.0f, 1.0f, 0.0f);
-		material.m_diffuse = *(sMaterialColourValue*) m_color0;
-		material.m_ambient = *(sMaterialColourValue*) m_color1;
+		m_color0 = sMaterialColourValue(0.75f, 0.75f, 0.75f, 0.0f);
+		m_color1 = sMaterialColourValue(1.0f, 1.0f, 1.0f, 0.0f);
+		material.m_diffuse = m_color0;
+		material.m_ambient = m_color1;
 		material.m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		material.m_emissive = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		material.m_power = 0.0f; // original: the opacity (0x44) is left unset
@@ -141,9 +141,9 @@ void cWeaponThunderBall::InitialiseObject()
 		static sInitSoundEffect fireDesc(fireName, fireFile, m_name);
 		static sInitSoundEffect dropDesc(dropName, dropFile, m_name);
 		static sInitSoundEffect chargeDesc(chargeName, chargeFile, m_name);
-		sm->SfxAddSound((sInitSoundEffect*) &fireDesc, this, 0);
-		sm->SfxAddSound((sInitSoundEffect*) &dropDesc, this, 0);
-		sm->SfxAddSound((sInitSoundEffect*) &chargeDesc, this, 0);
+		sm->SfxAddSound(&fireDesc, this, 0);
+		sm->SfxAddSound(&dropDesc, this, 0);
+		sm->SfxAddSound(&chargeDesc, this, 0);
 		m_fire = sm->SfxGetSound(this, &fireName);
 		m_fire->SetVol(1.0f, 1.0f);
 		m_fire->SetPitch(1.0f);
@@ -392,10 +392,10 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 	int i;
 	cTBVertexBuffer* vb = (cTBVertexBuffer*) m_mesh->m_pVertexBuffer;
 	m_params = (float*) gpRenderer->GetMaterial(m_material);
-	sMaterialColourValue c = *(sMaterialColourValue*) m_color0;
+	sMaterialColourValue c = m_color0;
 	c *= m_fade;
 	((sMaterialColourValue*) m_params)[0] = c;
-	c = *(sMaterialColourValue*) m_color1;
+	c = m_color1;
 	c *= m_fade;
 	((sMaterialColourValue*) m_params)[1] = c;
 
