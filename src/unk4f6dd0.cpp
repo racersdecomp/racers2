@@ -19,18 +19,18 @@ void cTerrain2::eInitEditorData()
 {
 	if (cApplication::GetApp()->IsEditor() != 0) {
 		int size = m_width * m_height * 2;
-		m_unk0x4a8c = (short*) cMemorySystem::GetMemorySys()->GetMemory(size, "Pre Offset Terrain Height Data");
+		m_preOffsetHeights = (short*) cMemorySystem::GetMemorySys()->GetMemory(size, "Pre Offset Terrain Height Data");
 		for (int x = 0; x < m_width; x++) {
 			for (int y = 0; y < m_height; y++) {
 				int index = m_width * y + x;
-				int value = (int) m_points[index].m_height - (int) (short) m_unk0x4a88[index];
+				int value = (int) m_points[index].m_height - (int) (short) m_heightMods[index];
 				if (value < 0) {
 					value = 0;
 				}
 				else if (value > 0xffff) {
 					value = 0xffff;
 				}
-				m_unk0x4a8c[m_width * y + x] = (short) value;
+				m_preOffsetHeights[m_width * y + x] = (short) value;
 			}
 		}
 	}
@@ -41,16 +41,16 @@ void cTerrain2::eInitEditorData()
 void cTerrain2::eWriteDataToDisk(int p_a)
 {
 	if (p_a != 0) {
-		m_unk0x4adc = 0;
+		m_useTempModData = 0;
 	}
 
 	sFileName path;
 	m_dir.GetFileName(path, "ModData.hmd");
-	if (m_unk0x4adc != 0) {
+	if (m_useTempModData != 0) {
 		path.MakeNameTemporary();
 	}
 
 	int size = m_height * m_width * 2;
 	cFile file(path.m_name, tFileWrite, 0);
-	file.Write(m_unk0x4a88, size);
+	file.Write(m_heightMods, size);
 }

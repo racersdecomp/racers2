@@ -18,15 +18,15 @@ class cOcclusionDeterminer;
 class cSourceVertexBuffer;
 struct scTerrain;
 
-// The 0x4a84 member's class is the occlusion map (occlusion.h), destroyed with delete.
+// The type of cTerrain2::m_occlusion (occlusion.h), destroyed with delete.
 typedef cOcclusionDeterminer sTerrainFreed;
 
-// One cell of the height map: 8 bytes (unit 0x4c8160 - 0x4cc7f8, "cTerrain2").
+// One cell of the height map, 8 bytes.
 struct sTerrainPoint {
 	unsigned short m_height;  // 0x00
-	char m_unk0x02;           // 0x02
-	char m_unk0x03;           // 0x03
-	char m_unk0x04;           // 0x04
+	char m_normalX;           // 0x02 surface normal scaled by 127. UNSURE-NAME
+	char m_normalY;           // 0x03 UNSURE-NAME
+	char m_normalZ;           // 0x04 UNSURE-NAME
 	unsigned char m_flags;    // 0x05
 	union {
 		unsigned short m_nibbles; // 0x06 four 4-bit values
@@ -39,22 +39,22 @@ struct sTerrainPoint {
 	};
 };
 
-// Four edge flags (compared and stored as one int).
+// Which sides of a mip level are stitched to a coarser neighbour (compared and stored as one int).
 struct sTerrainEdgeFlags {
 	union {
 		int m_all;               // the four flags as one word
 		struct {
-			char m_unk0x00;
-			char m_unk0x01;
-			char m_unk0x02;
-			char m_unk0x03;
+			char m_minX; // -x side. UNSURE-NAME
+			char m_minZ; // -z side. UNSURE-NAME
+			char m_maxX; // +x side. UNSURE-NAME
+			char m_maxZ; // +z side. UNSURE-NAME
 		};
 	};
 };
 
 // One mip level of one terrain tile, 0x20 bytes (tile + 0x90 + 0x20 * level).
 struct sMapGrid {
-	// op63: were file-local copies in terrainquery.cpp / terrainrender.cpp. UNSURE-NAME
+	// UNSURE-NAME
 	sTerrainPoint* GetPoint(int p_x, int p_z) { return &m_data[p_z * m_width + p_x]; }
 	int GetNumPoints() { return m_height * m_width; }
 	void CreateMipEdgeData(sMapGrid* p_next);               // 0x4cb100
@@ -64,30 +64,25 @@ struct sMapGrid {
 	short m_width;            // 0x04
 	short m_height;           // 0x06
 	unsigned short* m_edges;  // 0x08
-	short m_unk0x0c;          // 0x0c
-	short m_unk0x0e;          // 0x0e
-	short m_unk0x10;          // 0x10
-	short m_unk0x12;          // 0x12
-	short m_unk0x14;          // 0x14
-	short m_unk0x16;          // 0x16
-	short m_unk0x18;          // 0x18
-	short m_unk0x1a;          // 0x1a
+	short m_minXEdge;        // 0x0c the -x neighbour's max-x edge. UNSURE-NAME
+	short m_minZEdge;        // 0x0e the -z neighbour's max-z edge. UNSURE-NAME
+	short m_maxXEdge;        // 0x10 own max-x column. UNSURE-NAME
+	short m_maxZEdge;        // 0x12 own max-z row. UNSURE-NAME
+	short m_minXCoarseEdge;  // 0x14 the -x neighbour's coarse max-x edge. UNSURE-NAME
+	short m_minZCoarseEdge;  // 0x16 the -z neighbour's coarse max-z edge. UNSURE-NAME
+	short m_maxXCoarseEdge;  // 0x18 own max-x column, next mip. UNSURE-NAME
+	short m_maxZCoarseEdge;  // 0x1a own max-z row, next mip. UNSURE-NAME
 	sTerrainEdgeFlags m_flags; // 0x1c
 };
 
 void CreateMipVertex(sMapGrid* p_dst, sMapGrid* p_src, int p_x, int p_y);
 void InterpolateHMapPoints(sTerrainPoint* p_out, sTerrainPoint** p_points, int* p_weights, int p_count, int p_centre);
-void FUN_004cae70(unsigned short* p_out, const unsigned short* p_in, const int* p_weights, int p_count, int p_centre); // p_centre: pushed by both callers (1), never read
+// Weighted average of p_count edge heights; p_centre is passed but never read. UNSURE-NAME
+void InterpolateEdgeHeights(unsigned short* p_out, const unsigned short* p_in, const int* p_weights, int p_count, int p_centre);
 
-// A tile of the terrain, 0x120 bytes. Only the parts the functions here use are named.
-// A corner position is plain data: the original builds `new sTerrainTile[n]` with an emptied constructor loop and no
-// vector constructor iterator over m_corner (0x4cc300), so the corner's element type had no constructor (hdm2;
-// [ID: CTOR-ARRAY-ITER]: an iterator nested in an expanded iterator is never inlined). A distinct ctor-free record,
-// not a Vector twin: typing it Vector puts the iterator in (0x4cc300 100 -> 93.40, op175). GetVertexPos takes Vector&
-// (PS2 cTerrain2::GetVertexPos(int,int,unsigned short,Vector&)), so CreateGridInfo views the corner as a Vector.
-// PS2 agrees (op176): MW emits an empty element loop for a Vector array member (cWheelTrack::cWheelTrack 0x2fa8d0,
-// Vector[2], stride 0xc), but sTerrGridInf::sTerrGridInf (0x308bf0, the same 0x120-byte tile, corners at +0x10
-// stride 0x10) is a bare `jr ra` - its corner elements had no constructor on PS2 either. The position is the plain sVec3 (vec3.h). UNSURE-NAME UNSURE-TYPE
+// A tile of the terrain, 0x120 bytes.
+// A corner position has no constructor (new sTerrainTile[n] must not construct the corners), so it is the plain
+// sVec3 (vec3.h) and code that needs a Vector casts it. UNSURE-NAME UNSURE-TYPE
 struct sTerrainCorner {
 	sVec3 m_pos;      // 0x00 (UNSURE-TYPE)
 	float m_unk0x0c;
@@ -123,32 +118,28 @@ struct sTerrainMeshSlot {
 	int m_unk0x44;     // 0x44
 };
 
-// The model instance the terrain draws with: a cRenderObject (vtable 0x530f98) whose draw slot is
-// overridden (vtable 0x5367f0: 0x43b8a0, 0x4c8f90). The base constructor 0x4c8e90 is an out-of-line
-// copy of cRenderObject's inline constructor. The name is unknown.
+// The render object the terrain draws with: Render() draws its terrain under a profiler bar named after it.
 // VTABLE: LEGORACERS2 0x5367f0
 class cRenderTerrain : public cRenderObject {
 public:
 	// FUNCTION: LEGORACERS2 0x4c8f90
 	virtual void Render()
 	{
-		String24 name(m_unk0xe4->m_name.m_name);
+		String24 name(m_terrain->m_name.m_name);
 		sTimeBarHandle* handle = TimeBar_Start(name);
-		gpRenderer->RenderTerrain((cTerrain2*) m_unk0xe4);
+		gpRenderer->RenderTerrain((cTerrain2*) m_terrain);
 		TimeBar_Stop(handle);
 	}
 
-	// Defined in terrain2.cpp. The identity position / rotation temporaries are written in this constructor's
-	// base initialiser, not at the `new` site: c2 lets the dead inner vector temporary and the position share
-	// one slot only then (frame rule FR-8, notes/workers/frx1.md). The render flag is fixed (0) for a terrain.
+	// Defined in terrain2.cpp. The identity position / rotation temporaries must be built in the base initialiser,
+	// not at the `new` site.
 	cRenderTerrain(cObject* p_owner, const char* p_name);
 
-	cObject* m_unk0xe4; // 0xe4
+	cObject* m_terrain; // 0xe4 the cTerrain2 that owns this. UNSURE-NAME
 };
 
-// The terrain's description, PS2 sInitTerrain2 (cTerrain2::cTerrain2(sInitTerrain2*), HIGH; 0x164 bytes at least):
-// the sInitCObject head, the placement, then the terrain's own fields (m_dir overlays sObjectDesc's last 4 bytes, so
-// the struct cannot derive from sObjectDesc). Plan 12-15 D6.
+// The terrain's description (PS2 sInitTerrain2): the sInitCObject head, the placement, then the terrain's own fields.
+// m_dir overlaps the last 4 bytes of sObjectDesc, so the struct cannot derive from it.
 struct sInitTerrain2 : public sInitCObject {
 	sPlacementDesc m_placement;   // 0x34
 	sFileName m_dir;              // 0x5c
@@ -162,8 +153,7 @@ struct sInitTerrain2 : public sInitCObject {
 	int m_unk0x124[16];           // 0x124
 };
 
-// Engine terrain object: a cObject part and a cAtomPhysics part at +0x58, 0x4af0 bytes. Only what the
-// functions here use is declared. The name comes from the factory string "cTerrain2".
+// The terrain object: a height map cut into tiles with mip levels; cObject plus cAtomPhysics at +0x58.
 // VTABLE: LEGORACERS2 0x536734
 class cRegisterTerrain2 : public cObjectFactory {
 public:
@@ -224,51 +214,51 @@ public:
 	Vector m_baseScale;               // 0x150 m_scale before the height scale. UNSURE-NAME
 	int m_width;                      // 0x15c
 	int m_height;                     // 0x160
-	float m_unk0x164;                 // 0x164 offset of the grid origin PS2? CornerPoints
-	float m_unk0x168;                 // 0x168
-	int m_unk0x16c;                   // 0x16c lowest height (bounds)
-	int m_unk0x170;                   // 0x170 highest height (bounds)
+	float m_halfWidth;                // 0x164 half of m_width: cell index of the map centre. UNSURE-NAME
+	float m_halfHeight;               // 0x168 half of m_height. UNSURE-NAME
+	int m_minHeight;                  // 0x16c lowest height sample (GetPmin). UNSURE-NAME
+	int m_maxHeight;                  // 0x170 highest height sample (GetPmax). UNSURE-NAME
 	int m_rotated;                    // 0x174 the terrain is rotated in the world
 	Vector m_origin;                   // 0x178 corner of the map in the world
 	Vector m_offset;                   // 0x184 half the map size
 	Matrix m_matrix;               // 0x190 inverse rotation
-	float m_unk0x1b4;                 // 0x1b4 1 / tile width
-	float m_unk0x1b8;                 // 0x1b8 1 / tile height
+	float m_invTileSizeX;             // 0x1b4 1 / tile size along x. UNSURE-NAME
+	float m_invTileSizeZ;             // 0x1b8 1 / tile size along z. UNSURE-NAME
 	int m_tilesX;                     // 0x1bc
 	int m_tilesY;                     // 0x1c0
 	int m_tileCount;                  // 0x1c4
 	int m_tileW;                      // 0x1c8 cells per tile along x
 	int m_tileH;                      // 0x1cc
 	sTerrainTile* m_tiles;            // 0x1d0
-	int m_unk0x1d4;                   // 0x1d4
-	int m_unk0x1d8;                   // 0x1d8 PS2? TerrainHoles
-	float m_unk0x1dc[4];              // 0x1dc
-	float m_unk0x1ec;                 // 0x1ec
-	float m_unk0x1f0;                 // 0x1f0
+	int m_numLodLevels;               // 0x1d4 mip levels the renderer may pick from. UNSURE-NAME
+	int m_holeMaxLevel;               // 0x1d8 coarsest mip level of a tile with holes, -1 = no hole map. UNSURE-NAME
+	float m_mipDistsSq[4];            // 0x1dc squared camera distances at which each mip level ends. UNSURE-NAME
+	float m_negTileRadius;            // 0x1ec minus half the largest tile diagonal (depth bias). UNSURE-NAME
+	float m_tileDiagonal;             // 0x1f0 largest tile diagonal. UNSURE-NAME
 	float m_unk0x1f4;                 // 0x1f4
 	sTerrainMeshSlot m_meshes[0x100];     // 0x1f8
-	float m_unk0x49f8[4];             // 0x49f8 copied from the description; texture u0, v0, u1, v1 (RenderTerrain)
+	float m_textureRect[4];           // 0x49f8 texture u0, v0, u1, v1, from the description. UNSURE-NAME
 	cRenderGroup* m_unk0x4a08;          // 0x4a08
-	int m_unk0x4a0c;                  // 0x4a0c renderer handle
-	int m_unk0x4a10;                  // 0x4a10 renderer handle
+	int m_materialId;                 // 0x4a0c renderer material of the terrain. UNSURE-NAME
+	int m_mipMaterialId;              // 0x4a10 renderer material of the low-detail meshes. UNSURE-NAME
 	int m_unk0x4a14;                  // 0x4a14
 	int m_layerIds[16];               // 0x4a18 renderer handles, one per texture layer
-	int m_unk0x4a58;                  // 0x4a58 renderer handle
+	int m_rockTextureId;              // 0x4a58 DRILLER_ROCK.TGA, put on the rock debris model. UNSURE-NAME
 	sMaterialParams m_material;      // 0x4a5c
 	sTerrainPoint* GetPoint(int p_x, int p_y) { return &m_points[p_y * m_width + p_x]; } // op64 (terrain2.cpp). UNSURE-NAME
 	sTerrainPoint* m_points;          // 0x4a78
 	sTerrainTile** m_textureOrder;    // 0x4a7c tiles sorted by texture layers ("Texture ordering for terrain"). UNSURE-NAME
-	cUnk0x4fa8f0* m_unk0x4a80;        // 0x4a80 collision shell
-	sTerrainFreed* m_unk0x4a84;       // 0x4a84
-	unsigned short* m_unk0x4a88;      // 0x4a88
-	short* m_unk0x4a8c;               // 0x4a8c
+	cUnk0x4fa8f0* m_collisionShell;   // 0x4a80 UNSURE-NAME
+	sTerrainFreed* m_occlusion;       // 0x4a84 which tiles are hidden from where. UNSURE-NAME
+	unsigned short* m_heightMods;              // 0x4a88 per-cell height offsets from ModData.hmd. UNSURE-NAME
+	short* m_preOffsetHeights;        // 0x4a8c heights before m_heightMods (editor only). UNSURE-NAME
 	int m_surfacePropsCoverage[16];              // 0x4a90
 	int m_unk0x4ad0;                  // 0x4ad0
 	int m_unk0x4ad4;                  // 0x4ad4
 	int m_unk0x4ad8;                  // 0x4ad8
-	int m_unk0x4adc;                  // 0x4adc
-	int m_unk0x4ae0;                  // 0x4ae0
-	void* m_unk0x4ae4;                // 0x4ae4
+	int m_useTempModData;             // 0x4adc use the temporary copy of ModData.hmd. UNSURE-NAME
+	int m_useTempHoles;               // 0x4ae0 use the temporary copy of newholes.tga. UNSURE-NAME
+	void* m_mip0Data;                 // 0x4ae4 sample block of every tile at mip 0. UNSURE-NAME
 
 	int m_numEdgeMips;                // 0x4ae8 mip levels with edge data (CreateMipEdges). UNSURE-NAME
 	int m_numMips;                    // 0x4aec mip levels (CreateMipLevels). UNSURE-NAME

@@ -110,7 +110,7 @@ void FUN_004ea550(cTerrain2* p_terrain)
 				do {
 					int lod = tile->m_lod;
 
-					if (lod != -1 && lod < p_terrain->m_unk0x1d4 - 1) {
+					if (lod != -1 && lod < p_terrain->m_numLodLevels - 1) {
 						int other;
 
 						memset(&flags, 0, sizeof(flags));
@@ -119,7 +119,7 @@ void FUN_004ea550(cTerrain2* p_terrain)
 							other = tile[-tilesY].m_lod;
 
 							if (other != -1 && other > lod) {
-								flags.m_unk0x00 = 1;
+								flags.m_minX = 1;
 							}
 						}
 
@@ -127,7 +127,7 @@ void FUN_004ea550(cTerrain2* p_terrain)
 							other = tile[tilesY].m_lod;
 
 							if (other != -1 && other > lod) {
-								flags.m_unk0x02 = 1;
+								flags.m_maxX = 1;
 							}
 						}
 
@@ -135,7 +135,7 @@ void FUN_004ea550(cTerrain2* p_terrain)
 							other = tile[-1].m_lod;
 
 							if (other != -1 && other > lod) {
-								flags.m_unk0x01 = 1;
+								flags.m_minZ = 1;
 							}
 						}
 
@@ -143,7 +143,7 @@ void FUN_004ea550(cTerrain2* p_terrain)
 							other = tile[1].m_lod;
 
 							if (other != -1 && other > lod) {
-								flags.m_unk0x03 = 1;
+								flags.m_maxZ = 1;
 							}
 						}
 
@@ -251,8 +251,8 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 	g_texScaleV = 1.0f / (float) (height - 1);
 	g_texOffsetU = 0;
 	g_texOffsetV = 0;
-	g_texScaleU = (p_terrain->m_unk0x49f8[2] - p_terrain->m_unk0x49f8[0]) * g_texScaleU;
-	g_texScaleV = (p_terrain->m_unk0x49f8[3] - p_terrain->m_unk0x49f8[1]) * g_texScaleV;
+	g_texScaleU = (p_terrain->m_textureRect[2] - p_terrain->m_textureRect[0]) * g_texScaleU;
+	g_texScaleV = (p_terrain->m_textureRect[3] - p_terrain->m_textureRect[1]) * g_texScaleV;
 	g_normalScaleX = 0.007874016f;
 	g_normalScaleY = 0.007874016f;
 	g_normalScaleZ = 0.007874016f;
@@ -262,11 +262,11 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 	int lodBias = 0;
 	int indexLimit = m_terrainIndexBuffer->m_maxIndices;
 	sTerrainTile* cursor = p_terrain->m_tiles;
-	float bias = p_terrain->m_unk0x1ec; // X3: the original loads the terrain bias first
+	float bias = p_terrain->m_negTileRadius; // X3: the original loads the terrain bias first
 	float depthBias = m_transforms.m_matrices[5].m_m[14] - bias;
-	int maxLod = p_terrain->m_unk0x1d4 - 1;
-	float* thresholds = &p_terrain->m_unk0x1dc[maxLod - 1];
-	sTerrainVisibility* grid = (sTerrainVisibility*) p_terrain->m_unk0x4a84;
+	int maxLod = p_terrain->m_numLodLevels - 1;
+	float* thresholds = &p_terrain->m_mipDistsSq[maxLod - 1];
+	sTerrainVisibility* grid = (sTerrainVisibility*) p_terrain->m_occlusion;
 
 	p_terrain->SetupDynamicMipDists();
 
@@ -944,8 +944,8 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 	}
 
 	int lowInside = 1;
-	int x0 = FloatToInt(min.m_x * p_terrain->m_unk0x1b4 - 0.5f);
-	int z0 = FloatToInt(min.m_z * p_terrain->m_unk0x1b8 - 0.5f);
+	int x0 = FloatToInt(min.m_x * p_terrain->m_invTileSizeX - 0.5f);
+	int z0 = FloatToInt(min.m_z * p_terrain->m_invTileSizeZ - 0.5f);
 
 	if (x0 < 0) {
 		x0 = 0;
@@ -966,11 +966,11 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 	}
 
 	int highInside = 1;
-	int x1 = FloatToInt(max.m_x * p_terrain->m_unk0x1b4 - 0.5f);
+	int x1 = FloatToInt(max.m_x * p_terrain->m_invTileSizeX - 0.5f);
 	// The height lift of the centre point: 0.01 once a tile is processed; when none is (all hidden)
 	// the original reads the stack slot it shares with this conversion's argument.
 	float lift;
-	int z1 = FloatToInt(max.m_z * p_terrain->m_unk0x1b8 - 0.5f);
+	int z1 = FloatToInt(max.m_z * p_terrain->m_invTileSizeZ - 0.5f);
 
 	if (x1 < 0) {
 		x1 = 0;
@@ -1180,8 +1180,8 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vec
 		p_group.m_numFaces = (unsigned short) ((out - indices) / 3);
 		p_group.m_numVertices = (unsigned short) vertexCount;
 
-		int cx = FloatToInt(centre.m_x * p_terrain->m_unk0x1b4 - 0.5f);
-		int cz = FloatToInt(centre.m_z * p_terrain->m_unk0x1b8 - 0.5f);
+		int cx = FloatToInt(centre.m_x * p_terrain->m_invTileSizeX - 0.5f);
+		int cz = FloatToInt(centre.m_z * p_terrain->m_invTileSizeZ - 0.5f);
 
 		if (cx < 0) {
 			cx = 0;
