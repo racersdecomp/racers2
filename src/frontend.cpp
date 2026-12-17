@@ -1055,7 +1055,6 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	float hintScale = g_unk0x5302a4;
 	float helpScale = g_unk0x5302a8;
 	sVec2 helpPos = DefaultHelpTextOutMenuPos;
-	int rec[4]; // a sCharacterInfo local would zero it (its constructor); the original does not
 	m_menuHasTab = 0;
 	m_menuCancellable = 1;
 	m_mouseActiveItem = -1;
@@ -1684,11 +1683,12 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			int windowStart2 = db->m_torsoCount - 8;
 			int windowStart3 = db->m_legCount - 8;
 			for (int j = 0; j < 8; j++) {
-				rec[0] = windowStart0 + j;
-				rec[1] = windowStart1 + j;
-				rec[2] = windowStart2 + j;
-				rec[3] = windowStart3 + j;
-				choice->AddMiniFig(*((sCharacterInfo*) rec));
+				sCharacterInfo rec;
+				rec.m_headID = windowStart0 + j;
+				rec.m_faceID = windowStart1 + j;
+				rec.m_torsoID = windowStart2 + j;
+				rec.m_legsID = windowStart3 + j;
+				choice->AddMiniFig(rec);
 			}
 			for (int k = 0; k < 2; k++) {
 				choice->AddMiniFig(gpGameData->m_storedCharacters[k]);

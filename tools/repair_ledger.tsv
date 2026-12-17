@@ -746,3 +746,4 @@
 0x4fc1f0	cCollisionPhysics::ObjectCollisionImpulse	91.77	94.24	w/son226 2026-12-17	REPAIRED: top dot call is ImpulseDot(c->m_normal, c->m_relVel) (n.v, normal first), no view	fscore + full cmp.sh; only this row moves
 0x4fc050	cCollisionPhysics::TrackCollisionImpulse	87.23	91.49	w/son226 2026-12-17	REPAIRED: same argument-order change (100* on cmp.sh, reccmp score 91.49)	fscore + full cmp.sh
 0x46aab0	cClouds::InitialiseObject	99.63	98.13	w/op174 2026-12-17	count-sensitive imul operand swap after clouds.h includes bgra.h (sCloudVertex colour retyped cBGRA)	full cmp.sh; only diff lines are the two RNG imul pairs + the pre-existing esp+0x28 store
+0x41dec0	cMenuManager::CreateMenu	100	96.15	w/op174 2026-12-17	sCharacterInfo local in the ChooseRacer loop: original keeps it in a function-scope slot (esp+0xf4) without zero stores; ours packs it with the scoped locals	full cmp.sh; loop instructions identical, only frame size and slot offsets differ
