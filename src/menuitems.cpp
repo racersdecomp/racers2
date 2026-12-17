@@ -1126,9 +1126,8 @@ int cYesNo::Update(int& p_changed, const sEdgeControlData& p_input)
 			color = NiceBlueColour;
 		}
 		m_texts[index]->SetColour(color);
-		old = -1;
 		cTextString** other = &m_texts[2 - index];
-		(*other)->SetColour(*(const cBGRA*) &old);
+		(*other)->SetColour(cBGRA(0xffffffff));
 		m_texts[index]->m_desc.m_flags = 0x40;
 		(*other)->m_desc.m_flags = 0;
 		p_changed = 3;

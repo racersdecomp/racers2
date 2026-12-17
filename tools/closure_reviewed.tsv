@@ -250,3 +250,7 @@ rendergroupcache.cpp	inherent	\*\(cRenderObject\*\) entry->m_transform	real down
 rendergroupcache.cpp	inherent	\*\(cParticle\*\) data	real downcast of the void* link payload (PS2 pRenderData), type selected by m_type	son201
 rendergroupcache.cpp	inherent	\*\(int\*\) &inst->m_fade == 0	float bit test: the original does an integer cmp dword 0, not an x87 compare	son201
 rendergroupcache.cpp	inherent	\*\(cObject\*\*\) slot = p_object	cSimpleList is a byte buffer with a runtime element size; the slot store is a typed write into it	son201
+maths.cpp	inherent	\*\(float\*\) &bits	float bit pun (AbsBits: sign bit masked off a copy of the bits)	son208
+shootingstars.cpp	inherent	&cRGBA\(0, 0xb0	colour bit pun: a cRGBA dword loaded into the packed cBGRA form	son208
+app.cpp	inherent	int descSize = \*\(int\*\) next;	serialized payload: variable-length records walked in the loaded world file	son208
+blendvertices.cpp	inherent	\*\(Vector\*\) dst = blend\[	vertex-buffer walk with a runtime stride (GetVertexSize)	son208

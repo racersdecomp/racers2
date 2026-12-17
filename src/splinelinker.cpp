@@ -247,7 +247,6 @@ cObjectFactory* g_unk0x54acb8 = &g_splineLinkerFactory;
 int cRegisterSplineLinker::ConvertInitDataToNewFormat(void* p_aV, unsigned int& p_bV, int p_command, unsigned int p_dV)
 {
 	int p_a = (int) p_aV;
-	int p_b = (int) &p_bV;
 	int p_d = (int) p_dV;
 	sInitSplineLinker* desc = (sInitSplineLinker*) p_a;
 	switch (p_command) {
@@ -256,7 +255,7 @@ int cRegisterSplineLinker::ConvertInitDataToNewFormat(void* p_aV, unsigned int& 
 			return 0;
 		}
 
-		*(unsigned int*) p_b = 0x84;
+		p_bV = 0x84;
 		desc->m_unk0x74 = 0;
 		desc->m_unk0x78 = 0;
 		desc->m_unk0x7c = 0;

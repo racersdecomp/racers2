@@ -16,6 +16,8 @@
 #include "gameflow.h"
 #include "ptrlist.h"
 #include "gamemanager.h"
+#include "secondaryfxmanager.h"
+#include "fade.h"
 
 // The unit starts with maths.h's DOUBLE_PI initialiser (0x40b3e0 jmp -> 0x40b3f0, not annotated),
 // followed by compiler-generated initialisers of derived constants (0x40b400 - 0x40b4c0, not
@@ -65,7 +67,7 @@ int cPauseDetector::UpdateObject(float p_dt)
 		pause = 0;
 	}
 
-	if (*((sUnk0x5544a0View*) gTheGameManager.m_pSecondaryEffectsManager)->m_unk0x58 != 0) {
+	if (gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->m_mode != 0) {
 		pause = 0;
 	}
 

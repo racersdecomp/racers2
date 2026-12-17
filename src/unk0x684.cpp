@@ -74,25 +74,26 @@ void cEffectCameraShaker::Update(float p_time)
 				Vector sum(0.0f, 0.0f, 0.0f);
 				for (int j = 0; j < m_count; j++) {
 					sUnk0x684Item* item = &m_items[j];
-					Vector push;
+					sShakerVec push;
 					if (item->m_kind >= 3 && item->m_kind <= 4) {
-						Vector d = item->m_pos;
+						sShakerVec d;
+						d.Vector::operator=(item->m_pos);
 						Vector* pos = car->m_unk0x58.GetPos();
 						d -= *pos;
-						float dist = ((const sShakerVec&) d).LengthSqZyx();
+						float dist = d.LengthSqZyx();
 						dist = (float) sqrt(dist);
 						if (!(dist < item->m_unk0x18)) {
 							continue;
 						}
 
 						float f = (item->m_unk0x18 - dist) / item->m_unk0x18;
-						push = item->m_vel;
+						push.Vector::operator=(item->m_vel);
 						push *= item->m_unk0x20;
 						push *= f;
 					}
 					else {
 						float s = item->m_unk0x20;
-						push = item->m_vel;
+						push.Vector::operator=(item->m_vel);
 						push *= s;
 					}
 
@@ -108,7 +109,7 @@ void cEffectCameraShaker::Update(float p_time)
 									cInputDevice* rumble = kart->m_unk0x1f0;
 									float life = item->m_unk0x10;
 									if (rumble) {
-										float mag = (float) sqrt(((const sShakerVec&) push).LengthSqZyx());
+										float mag = (float) sqrt(push.LengthSqZyx());
 										if (mag >= 0.05f) {
 											float t = (mag - 0.05f) * 1.0526316f;
 											if (t < 0.3f) {
