@@ -58,6 +58,20 @@ enum eAIData {
 	tAIDataWalker = 6
 };
 
+// cCarAIObject::m_unk0x2c8 and cLegoAIObject::m_unk0x260 (cBonusAIObject uses 0, 1, 3, 7), what the car is doing (named from the handlers UpdateObject runs and the input bits
+// it sets: 0 accelerate, 1 brake, 2 reverse). No PS2 enum. UNSURE-NAME
+enum eCarAIState {
+	tCarAIStateWaiting = 0,         // before the start
+	tCarAIStateDriving = 1,         // following the track
+	tCarAIStateAvoiding = 2,        // timed obstacle avoidance
+	tCarAIStateFollowing = 3,       // Following()
+	tCarAIStateStopping = 5,        // braking before backing out
+	tCarAIStateReversing = 6,       // backing out of a stuck position
+	tCarAIStateRecovering = 7,      // steering back to the quad
+	tCarAIStateMovingToPoint = 9,   // DoMoveToPoint()
+	tCarAIStateAvoidingToPoint = 10 // timed avoidance, then back to the point
+};
+
 // cAIObject::FindQuadrant's result: where a direction lies about a reference, in 90 degree sectors (names after
 // the function's rotated left / right vectors). UNSURE-NAME
 enum eAIQuadrant {
@@ -162,7 +176,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4534b0 FOLDED
 	virtual void EndCutScene()
 	{
-		m_unk0x260 = 1;
+		m_unk0x260 = tCarAIStateDriving;
 		m_unk0x26c = 0;
 	}
 	// FUNCTION: LEGORACERS2 0x455d10 FOLDED

@@ -254,3 +254,12 @@ maths.cpp	inherent	\*\(float\*\) &bits	float bit pun (AbsBits: sign bit masked o
 shootingstars.cpp	inherent	&cRGBA\(0, 0xb0	colour bit pun: a cRGBA dword loaded into the packed cBGRA form	son208
 app.cpp	inherent	int descSize = \*\(int\*\) next;	serialized payload: variable-length records walked in the loaded world file	son208
 blendvertices.cpp	inherent	\*\(Vector\*\) dst = blend\[	vertex-buffer walk with a runtime stride (GetVertexSize)	son208
+image.cpp	enum	case (0x18|0x20):|case (3|4):	bit depths / bytes per pixel, not states	son209
+image.cpp	enum	0xff000000	colour value test	son209
+icecrystal.cpp	enum	^\s*case 2:\s*$	vertex index of the shard triangle loop (j < 3)	son209
+bonusai.cpp	enum	m_tick ==	frame counter value, work spread over ticks	son209
+awarddisplay.cpp	enum	*6	m_type is the award slot index from the description (race bricks 0-3, hidden bricks 4-6, 7 upgrade): index labels	son209
+rendergroupcache.cpp	enum	case 0x(400|800|c00|1000|1400):	HSV sector in fixed point (computed hue value)	son209
+movierenderer.cpp	enum	case 0x(18|20):|m_bytes == (2|4)	bit depths / bytes per pixel	son209
+legowheel.cpp	enum	m_type == 100	sSurface priority value from data, not a state	son209
+worldsnow.cpp	enum	m_gustTimer == -300	countdown timer end value	son209

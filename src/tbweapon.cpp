@@ -13,6 +13,7 @@
 #include "random.h"
 #include "soundmanager.h"
 #include "textureuv.h"
+#include "aicontroller.h"
 
 #include <math.h>
 
@@ -163,7 +164,7 @@ void cWeaponThunderBall::InitialiseObject()
 	GetControl().SetRenderSleep(1);
 	GetControl().SetUpdateSleep(1);
 	cWeapon::InitialiseObject();
-	GetControl().SetAIData(0);
+	GetControl().SetAIData(tAIDataObstacle);
 }
 
 // FUNCTION: LEGORACERS2 0x48efc0

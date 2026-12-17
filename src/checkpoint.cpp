@@ -18,6 +18,7 @@ static const float c_cpTwoPi = c_pi * 2.0f;
 #include "visualise.h"
 #include "laptimes.h"
 #include "unk679e34.h"
+#include "aicontroller.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -91,7 +92,7 @@ int cCheckPoint::GetObjectSize()
 void cCheckPoint::InitialiseObject()
 {
 	cGeneralStatic::InitialiseObject();
-	GetControl().SetAIData(5);
+	GetControl().SetAIData(tAIDataCheckpoint);
 	cModel* model = m_pRenderObject->m_pModel;
 	m_model = model;
 	m_activeModel = model;

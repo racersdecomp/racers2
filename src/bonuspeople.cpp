@@ -442,7 +442,7 @@ void cSandyBonusGame::MakeThePassengerStandUpAgain()
 		on = 0;
 	}
 
-	body->m_unk0x0cBits.m_bit0 = on;
+	body->m_pathedMobile = on;
 	cCollisionSystem::EnableCollisions(person->cMobilePhysics::GetCollisionObject());
 
 	cBonusLoops* loops = person->m_unk0x1e4;

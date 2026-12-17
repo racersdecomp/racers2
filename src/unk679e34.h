@@ -23,13 +23,13 @@ public:
 	static int FreeMemory(cCollisionShell*& p_shell);
 	static cCollisionShell* AddTerrain(cTerrain2* p_terrain);
 public: // PS2-DECL block: dead-stripped in PS2 (listed in the map, no body); void return is a placeholder, UNSURE-SIG
-	void IsUpToDate(cCollisionShell*); // PS2-DECL: cCollisionSystem::IsUpToDate(cCollisionShell*)
-	void NewZone(float, cAtomPhysics*); // PS2-DECL: cCollisionSystem::NewZone(float,cAtomPhysics*)
-	void DeleteZone(cCollisionObject*&); // PS2-DECL: cCollisionSystem::DeleteZone(cCollisionObject*&)
-	void UpdateZone(cCollisionObject*, const Vector&); // PS2-DECL: cCollisionSystem::UpdateZone(cCollisionObject*,const Vector&)
-	void GetBoundingRadius(cCollisionShell*); // PS2-DECL: cCollisionSystem::GetBoundingRadius(cCollisionShell*)
-	void GetBoundingSphere(cCollisionObject*, Vector&, float&); // PS2-DECL: cCollisionSystem::GetBoundingSphere(cCollisionObject*,Vector&,float&)
-	void Visualise(cCollisionObject*); // PS2-DECL: cCollisionSystem::Visualise(cCollisionObject*)
+	void IsUpToDate(cCollisionShell*); // stripped on PS2, absent from PS2 function list (unused in LR2.MAP): cCollisionSystem::IsUpToDate(cCollisionShell*)
+	void NewZone(float, cAtomPhysics*); // stripped on PS2, absent from PS2 function list (unused in LR2.MAP): cCollisionSystem::NewZone(float,cAtomPhysics*)
+	void DeleteZone(cCollisionObject*&); // stripped on PS2, absent from PS2 function list (unused in LR2.MAP): cCollisionSystem::DeleteZone(cCollisionObject*&)
+	void UpdateZone(cCollisionObject*, const Vector&); // stripped on PS2, absent from PS2 function list (unused in LR2.MAP): cCollisionSystem::UpdateZone(cCollisionObject*,const Vector&)
+	void GetBoundingRadius(cCollisionShell*); // stripped on PS2, absent from PS2 function list (unused in LR2.MAP): cCollisionSystem::GetBoundingRadius(cCollisionShell*)
+	void GetBoundingSphere(cCollisionObject*, Vector&, float&); // stripped on PS2, absent from PS2 function list (unused in LR2.MAP): cCollisionSystem::GetBoundingSphere(cCollisionObject*,Vector&,float&)
+	void Visualise(cCollisionObject*); // stripped on PS2, absent from PS2 function list (unused in LR2.MAP): cCollisionSystem::Visualise(cCollisionObject*)
 };
 
 // ChangeShell: ciCollisionSystem::ChangeShell (collision.h)

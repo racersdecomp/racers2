@@ -22,6 +22,7 @@
 #include "random.h"
 #include "smokeparticles.h"
 #include "soundmanager.h"
+#include "aicontroller.h"
 
 // GLOBAL: LEGORACERS2 0x533830
 const float cWeaponNemesis::m_EffectRadius = 30.0f;
@@ -196,7 +197,7 @@ void cWeaponNemesis::InitialiseObject()
 		}
 		row += 6;
 	}
-	GetControl().SetAIData(4);
+	GetControl().SetAIData(tAIDataWeapon);
 }
 
 // FUNCTION: LEGORACERS2 0x487690

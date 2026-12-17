@@ -27,6 +27,15 @@ public:
 
 
 
+// cBonusPickup::m_unk0x180 (SetState). UNSURE-NAME
+enum eBonusPickupState {
+	tBonusPickupStateHidden = 0,  // not in play
+	tBonusPickupStateActive = 1,  // on the track
+	tBonusPickupStateCarried = 2, // picked up by the racer
+	tBonusPickupStateInAir = 3,   // flying to the goal
+	tBonusPickupStateDropped = 4  // knocked off the racer, can be picked up again
+};
+
 // Bonus pickup object, 0x1c4 bytes. Registered with the object factory as "cBonusPickup" (type 10).
 // It owns a child cGeneralMobile (m_unk0x184) used as the visible model.
 // VTABLE: LEGORACERS2 0x5344e0 cObject
