@@ -18,7 +18,7 @@ scTerrain::~scTerrain()
 // FUNCTION: LEGORACERS2 0x4fae40
 int scTerrain::Intersect(const scSphere& p_sphere)
 {
-	m_unk0x00->BuildCollisionTerrain(*this, p_sphere.m_centre, p_sphere.m_radius);
+	m_terrain->BuildCollisionTerrain(*this, p_sphere.m_centre, p_sphere.m_radius);
 	return m_mesh.m_numTris > 0;
 }
 
@@ -49,20 +49,20 @@ void scTerrain::Build(cTerrain2* p_owner)
 {
 	m_mesh.Allocate(0x5a, 0x90);
 	m_mesh.m_numVerts = 0x5a;
-	m_unk0x00 = p_owner;
+	m_terrain = p_owner;
 	m_mesh.m_numTris = 0x90;
 }
 
 // FUNCTION: LEGORACERS2 0x4faf20
 Vector scTerrain::GetPmin() const
 {
-	return m_unk0x00->GetPmin();
+	return m_terrain->GetPmin();
 }
 
 // FUNCTION: LEGORACERS2 0x4faf40
 Vector scTerrain::GetPmax() const
 {
-	return m_unk0x00->GetPmax();
+	return m_terrain->GetPmax();
 }
 
 // FUNCTION: LEGORACERS2 0x4faf60
@@ -76,7 +76,7 @@ int scTerrain::RayIntersect(const Vector& p_start, const Vector& p_dir, cCollisi
 	end.m_z = length * p_dir.m_z + end.m_z;
 	Vector out1;
 	Vector out2;
-	if (!m_unk0x00->RayOccluded(p_start, end, hitFraction, out1, out2)) {
+	if (!m_terrain->RayOccluded(p_start, end, hitFraction, out1, out2)) {
 		return 0;
 	}
 

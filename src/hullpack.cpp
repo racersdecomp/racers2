@@ -62,7 +62,7 @@ char* scShape::Write(char* p_dst, int& p_size, int p_arg)
 	}
 
 	if (m_terrain) {
-		dst = m_terrain->FUN_004fade0(dst, p_size, p_arg);
+		dst = m_terrain->Write(dst, p_size, p_arg);
 	}
 
 	return dst;
@@ -72,14 +72,14 @@ char* scShape::Write(char* p_dst, int& p_size, int p_arg)
 char* scAABBtree::Write(char* p_dst, int& p_size, int p_arg)
 {
 	char* dst = p_dst;
-	int count = m_unk0x04 * 2;
-	COPY_ASM(dst, m_unk0x00, count, copy);
+	int count = m_numNodeWords * 2;
+	COPY_ASM(dst, m_nodes, count, copy);
 	p_size += count;
 	return m_mesh.Write(p_dst + count, p_size, p_arg);
 }
 
 // FUNCTION: LEGORACERS2 0x4fad30
-char* scTerrain::FUN_004fad30(char* p_base)
+char* scTerrain::Read(char* p_base)
 {
 	return m_mesh.Read(p_base);
 }
@@ -102,7 +102,7 @@ char* scMesh::Write(char* p_dst, int& p_size, int p_arg)
 }
 
 // FUNCTION: LEGORACERS2 0x4fade0
-char* scTerrain::FUN_004fade0(char* p_dst, int& p_size, int p_arg)
+char* scTerrain::Write(char* p_dst, int& p_size, int p_arg)
 {
 	return m_mesh.Write(p_dst, p_size, p_arg);
 }

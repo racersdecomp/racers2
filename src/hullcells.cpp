@@ -5,7 +5,7 @@
 #include "sphere.h"
 
 // Compilation unit 0x509a70 - 0x50ad00: queries of a hull's cell tree (the packed tree scAABBtree
-// ::m_unk0x00 holds) with a box or a sphere's bounds. It opens with the maths.h initialiser
+// ::m_nodes holds) with a box or a sphere's bounds. It opens with the maths.h initialiser
 // (0x509a70 jmp -> 0x509a80, copy at 0x6fdffc, pi at 0x5375f4). The tree is a list of u16 nodes: a
 // node whose first word is 0 is a leaf (count, then triangle ids); any other node's first word is a
 // bit mask of the children it has (2 per axis for one long axis, 4 for two, 8 for three), followed
@@ -64,129 +64,127 @@ int scAABBtree::Intersect(scSphere& p_sphere, scColl& p_coll)
 
 // The bounds p_min .. p_max against the cells: fills TriList with the triangle ids of the
 // cells they reach and returns 1, or returns 0 when they miss the box.
-// The original compiled this search with inlining off (op67): it calls every helper, even the 30-byte queue pop,
-// and those copies are emitted right after it; the searches after it expand the same helpers. Nothing else
-// refuses a callee of <= 40 IL at the top level of a function (notes/vc6_inlining.md).
+// Compiled with inlining off: it calls every helper, and those copies are emitted right after it.
 #pragma inline_depth(0) // ORIGINAL-INLINE-DEPTH (op67, TRACKS HULL-INLINE-DEPTH): evidenced, not a match device
 // FUNCTION: LEGORACERS2 0x509d00
 int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 {
-	TriList.m_unk0x0c = 0;
+	TriList.m_count = 0;
 	TriList.m_first = 0xffff;
 
 	float minX = p_min.m_x;
-	if (minX > m_unk0xa8.m_x) {
+	if (minX > m_max.m_x) {
 		return 0;
 	}
 	float maxX = p_max.m_x;
-	if (m_unk0x9c.m_x > maxX) {
+	if (m_min.m_x > maxX) {
 		return 0;
 	}
 	float minY = p_min.m_y;
-	if (minY > m_unk0xa8.m_y) {
+	if (minY > m_max.m_y) {
 		return 0;
 	}
 	float maxY = p_max.m_y;
-	if (m_unk0x9c.m_y > maxY) {
+	if (m_min.m_y > maxY) {
 		return 0;
 	}
 	float minZ = p_min.m_z;
-	if (minZ > m_unk0xa8.m_z) {
+	if (minZ > m_max.m_z) {
 		return 0;
 	}
 	float maxZ = p_max.m_z;
-	if (m_unk0x9c.m_z > maxZ) {
+	if (m_min.m_z > maxZ) {
 		return 0;
 	}
 
-	switch (m_unk0x94_mask) {
+	switch (m_longAxisMask) {
 	case eLongAxisX: {
-		float c = m_unk0x18.m_x;
+		float c = m_center.m_x;
 		float hi = p_max.m_x;
 		float lo = p_min.m_x;
-		if (*m_unk0x00 == 0) {
-			TriList.InsertSortedArray(m_unk0x00 + 2, m_unk0x00[1]);
+		if (*m_nodes == 0) {
+			TriList.InsertSortedArray(m_nodes + 2, m_nodes[1]);
 			return 1;
 		}
-		StackSpace1D.FUN_0050a280(c, 0, 0);
+		StackSpace1D.Reset(c, 0, 0);
 		sNodeEntry* e = StackSpace1D.m_cur;
 		while (StackSpace1D.m_head != StackSpace1D.m_tail) {
-			if (m_unk0x00[e->m_node] == 0) {
-				TriList.InsertSortedArray(&m_unk0x00[e->m_node + 2], m_unk0x00[e->m_node + 1]);
+			if (m_nodes[e->m_node] == 0) {
+				TriList.InsertSortedArray(&m_nodes[e->m_node + 2], m_nodes[e->m_node + 1]);
 			} else {
 				if ((StackSpace1D.m_tail - StackSpace1D.m_head) + 8 > 0x100) {
 					return 1;
 				}
 				Subdivide1D(lo, hi, e, &StackSpace1D);
 			}
-			e = StackSpace1D.FUN_0050a2e0();
+			e = StackSpace1D.Pop();
 		}
 		return 1;
 	}
 	case eLongAxisY: {
-		float c = m_unk0x18.m_y;
+		float c = m_center.m_y;
 		float hi = p_max.m_y;
 		float lo = p_min.m_y;
-		if (*m_unk0x00 == 0) {
-			TriList.InsertSortedArray(m_unk0x00 + 2, m_unk0x00[1]);
+		if (*m_nodes == 0) {
+			TriList.InsertSortedArray(m_nodes + 2, m_nodes[1]);
 			return 1;
 		}
-		StackSpace1D.FUN_0050a280(c, 0, 0);
+		StackSpace1D.Reset(c, 0, 0);
 		sNodeEntry* e = StackSpace1D.m_cur;
 		while (StackSpace1D.m_head != StackSpace1D.m_tail) {
-			if (m_unk0x00[e->m_node] == 0) {
-				FUN_0050a300(&m_unk0x00[e->m_node + 1], &TriList);
+			if (m_nodes[e->m_node] == 0) {
+				InsertSortedLeaf(&m_nodes[e->m_node + 1], &TriList);
 			} else {
 				if ((StackSpace1D.m_tail - StackSpace1D.m_head) + 8 > 0x100) {
 					return 1;
 				}
 				Subdivide1D(lo, hi, e, &StackSpace1D);
 			}
-			e = StackSpace1D.FUN_0050a2e0();
+			e = StackSpace1D.Pop();
 		}
 		return 1;
 	}
 	case eLongAxisZ: {
-		float c = m_unk0x18.m_y;
+		float c = m_center.m_y;
 		// UNSURE-INIT (KILLED-DEF-KEY)
 		float lo = 0.0f, hi = p_max.m_z;
 		lo = p_min.m_z;
-		if (*m_unk0x00 == 0) {
-			FUN_0050a300(m_unk0x00 + 1, &TriList);
+		if (*m_nodes == 0) {
+			InsertSortedLeaf(m_nodes + 1, &TriList);
 			return 1;
 		}
-		StackSpace1D.FUN_0050a280(c, 0, 0);
+		StackSpace1D.Reset(c, 0, 0);
 		sNodeEntry* e = StackSpace1D.m_cur;
 		while (StackSpace1D.m_head != StackSpace1D.m_tail) {
-			if (m_unk0x00[e->m_node] == 0) {
-				FUN_0050a300(&m_unk0x00[e->m_node + 1], &TriList);
+			if (m_nodes[e->m_node] == 0) {
+				InsertSortedLeaf(&m_nodes[e->m_node + 1], &TriList);
 			} else {
 				if ((StackSpace1D.m_tail - StackSpace1D.m_head) + 8 > 0x100) {
 					return 1;
 				}
 				Subdivide1D(lo, hi, e, &StackSpace1D);
 			}
-			e = StackSpace1D.FUN_0050a2e0();
+			e = StackSpace1D.Pop();
 		}
 		return 1;
 	}
 	case eLongAxisX | eLongAxisY:
-		if (FUN_0050a470(minX, minY, maxX, maxY, m_unk0x18.m_x, m_unk0x18.m_y)) {
+		if (CollectTriangles2D(minX, minY, maxX, maxY, m_center.m_x, m_center.m_y)) {
 			break;
 		}
 		return 0;
 	case eLongAxisX | eLongAxisZ:
-		if (FUN_0050a470(minX, minZ, maxX, maxZ, m_unk0x18.m_x, m_unk0x18.m_z)) {
+		if (CollectTriangles2D(minX, minZ, maxX, maxZ, m_center.m_x, m_center.m_z)) {
 			break;
 		}
 		return 0;
 	case eLongAxisY | eLongAxisZ:
-		if (FUN_0050a470(minY, minZ, maxY, maxZ, m_unk0x18.m_y, m_unk0x18.m_z)) {
+		if (CollectTriangles2D(minY, minZ, maxY, maxZ, m_center.m_y, m_center.m_z)) {
 			break;
 		}
 		return 0;
 	case eLongAxisX | eLongAxisY | eLongAxisZ:
-		if (FUN_0050a8b0(minX, minY, minZ, maxX, maxY, maxZ)) {
+		if (CollectTriangles3D(minX, minY, minZ, maxX, maxY, maxZ)) {
 			break;
 		}
 		return 0;
@@ -199,14 +197,12 @@ int scAABBtree::Intersect(const Vector& p_min, const Vector& p_max) const
 #pragma inline_depth()
 
 // Sorted insert of p_count ids into the list; ids that are already in it are skipped when the list is a set
-// (m_unk0x14). PS2 scList16::InsertSortedArray(const unsigned short*, int). An ordinary function here (op67): every
-// search calls it out of line at its root leaf while expanding FUN_0050a300's copy of the same insert in its walk,
-// which no inline body can give (a site refused at the start of a function is refused at every later one).
+// (m_unique). An ordinary function, not inline: every search calls it out of line at its root leaf.
 // FUNCTION: LEGORACERS2 0x50a110
 void scList16::InsertSortedArray(const unsigned short* p_items, int p_count)
 {
-	if (m_unk0x0c + p_count > m_unk0x10) {
-		p_count = m_unk0x10 - m_unk0x0c;
+	if (m_count + p_count > m_capacity) {
+		p_count = m_capacity - m_count;
 		if (p_count <= 0) {
 			return;
 		}
@@ -217,15 +213,15 @@ void scList16::InsertSortedArray(const unsigned short* p_items, int p_count)
 	}
 
 	sTriNode* cursor;
-	if (m_unk0x0c == 0) {
+	if (m_count == 0) {
 		sTriNode* first = (sTriNode*) this;
-		FUN_0050a810(p_items, p_count, &first);
+		AppendToEmpty(p_items, p_count, &first);
 	}
 	else {
 		cursor = (sTriNode*) this;
 		const unsigned short* items = p_items;
 		for (int i = 0; i < p_count; i++) {
-			FUN_0050a710(*items, &cursor);
+			InsertSortedId(*items, &cursor);
 			items++;
 		}
 	}
@@ -234,19 +230,19 @@ void scList16::InsertSortedArray(const unsigned short* p_items, int p_count)
 // Two long axes: the same walk as Intersect with entries that carry two coordinates. p_c1 and
 // p_c2 are the root node's position.
 // FUNCTION: LEGORACERS2 0x50a470
-int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2) const
+int scAABBtree::CollectTriangles2D(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2) const
 {
-	if (*m_unk0x00 == 0) {
-		TriList.InsertSortedArray(m_unk0x00 + 2, m_unk0x00[1]);
+	if (*m_nodes == 0) {
+		TriList.InsertSortedArray(m_nodes + 2, m_nodes[1]);
 		return 1;
 	}
 
-	StackSpace2D.FUN_0050a280(p_c1, p_c2, 0.0f);
+	StackSpace2D.Reset(p_c1, p_c2, 0.0f);
 
 	sNodeEntry* e = StackSpace2D.m_cur;
 	while (StackSpace2D.m_head != StackSpace2D.m_tail) {
-		if (m_unk0x00[e->m_node] == 0) {
-			FUN_0050a300(&m_unk0x00[e->m_node + 1], &TriList);
+		if (m_nodes[e->m_node] == 0) {
+			InsertSortedLeaf(&m_nodes[e->m_node + 1], &TriList);
 		}
 		else {
 			if ((StackSpace2D.m_tail - StackSpace2D.m_head) + 8 > 0x100) {
@@ -256,30 +252,30 @@ int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_m
 			Subdivide2D(p_min1, p_min2, p_max1, p_max2, e, &StackSpace2D);
 		}
 
-		e = StackSpace2D.FUN_0050a2e0();
+		e = StackSpace2D.Pop();
 	}
 
 	return 1;
 }
 
 // Three long axes: the same walk with entries that carry all three coordinates (the child offsets
-// are m_unk0x30, the box corners).
+// are m_corners, the box corners).
 // FUNCTION: LEGORACERS2 0x50a8b0
-int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz) const
+int scAABBtree::CollectTriangles3D(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz) const
 {
-	unsigned short* root = m_unk0x00;
+	unsigned short* root = m_nodes;
 	if (*root == 0) {
-		TriList.InsertSortedArray(m_unk0x00 + 2, m_unk0x00[1]);
+		TriList.InsertSortedArray(m_nodes + 2, m_nodes[1]);
 		return 1;
 	}
 
-	StackSpace3D.FUN_0050a280(m_unk0x18.m_x, m_unk0x18.m_y, m_unk0x18.m_z);
+	StackSpace3D.Reset(m_center.m_x, m_center.m_y, m_center.m_z);
 
 	sNodeEntry* e8;
 	e8 = StackSpace3D.m_cur;
 	while (StackSpace3D.m_head != StackSpace3D.m_tail) {
-		if (m_unk0x00[e8->m_node] == 0) {
-			FUN_0050a300(&m_unk0x00[e8->m_node + 1], &TriList);
+		if (m_nodes[e8->m_node] == 0) {
+			InsertSortedLeaf(&m_nodes[e8->m_node + 1], &TriList);
 		}
 		else {
 			if ((StackSpace3D.m_tail - StackSpace3D.m_head) + 8 > 0x100) {
@@ -287,13 +283,13 @@ int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_m
 			}
 
 			float* pos = &e8->m_pos.m_x;
-			unsigned int mask = FUN_0050ab60(pos, p_minx, p_maxx, p_miny, p_maxy, p_minz, p_maxz);
-			unsigned int hit = m_unk0x00[e8->m_node];
+			unsigned int mask = GetOctantMask(pos, p_minx, p_maxx, p_miny, p_maxy, p_minz, p_maxz);
+			unsigned int hit = m_nodes[e8->m_node];
 			unsigned int both = hit & mask;
 			if (both != 0) {
 				int bit = 1;
-				const Vector* off = m_unk0x30;
-				unsigned short* child = &m_unk0x00[e8->m_node + 1];
+				const Vector* off = m_corners;
+				unsigned short* child = &m_nodes[e8->m_node + 1];
 				sNodeEntry* out = StackSpace3D.m_next;
 				int scale = e8->m_scale << 1;
 				float factor = 1.0f / (float) scale;
@@ -306,7 +302,7 @@ int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_m
 							out->m_pos.m_z = factor * off->m_z + pos[2];
 							out->m_scale = (unsigned short) scale;
 							out->m_node = *child + e8->m_node;
-							out = StackSpace3D.FUN_0050a890();
+							out = StackSpace3D.Advance();
 						}
 
 						child++;
@@ -318,7 +314,7 @@ int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_m
 			}
 		}
 
-		e8 = StackSpace3D.FUN_0050a2e0();
+		e8 = StackSpace3D.Pop();
 	}
 
 	return 1;
@@ -327,7 +323,7 @@ int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_m
 // Which children of a node at p_pos can reach the box p_x0 .. p_x1 etc.: a mask of the eight
 // octants (bit 0 = the low side on every axis).
 // FUNCTION: LEGORACERS2 0x50ab60
-unsigned int scAABBtree::FUN_0050ab60(float* p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1) const
+unsigned int scAABBtree::GetOctantMask(float* p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1) const
 {
 	unsigned int mask = 0x1ff;
 	if (p_pos[0] < p_x0) {
@@ -360,11 +356,11 @@ void scAABBtree::Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQ
 		mask = 5;
 	}
 
-	unsigned short* tree = m_unk0x00;
+	unsigned short* tree = m_nodes;
 	unsigned int hit = tree[p_entry->m_node];
 	mask &= hit;
 	if (mask != 0) {
-		// child before scale (op86, I40): the original's lea of child precedes scale's load (tree's last use frees esi)
+		// child is computed before scale (register order).
 		unsigned short* child = &tree[p_entry->m_node + 1];
 		int scale = p_entry->m_scale << 1;
 		const float* off = m_unk0xd4;
