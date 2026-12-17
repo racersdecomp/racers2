@@ -31,13 +31,13 @@ cTextureObject* cDisplay::CreateAVIVideoFile(char* p_name, int p_load)
 
 	for (i = 0; i < 4; i++) {
 		if ((m_unk0xc7a30[i].m_flags & 1) == 0) {
-			cMultiFrameTexture* sequence = (cMultiFrameTexture*) &m_unk0xc7a30[i];
-			sequence->m_unk0x06 |= 3;
-			sequence->cMultiFrameTexture::Initialise(p_name);
+			cDisplayMovieTexture* movie = &m_unk0xc7a30[i];
+			movie->m_unk0x06 |= 3;
+			movie->cTextureObject::Initialise(p_name);
 			if (p_load != 0) {
-				sequence->Load();
+				movie->Load();
 			}
-			return sequence;
+			return movie;
 		}
 	}
 
