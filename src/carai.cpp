@@ -160,7 +160,7 @@ static inline cLegoRacer* Driver(cGeneralMobile* p_car)
 	if (!IsCar(p_car)) {
 		return ((cLegoSkeleton*) p_car)->m_miniFig->m_racer;
 	}
-	return ((cLegoCar*) p_car)->m_unk0x1bc;
+	return ((cLegoCar*) p_car)->m_racer;
 }
 
 // One value of a car's tuning row, read through a float-returning getter: the original copies the plain values
@@ -174,7 +174,7 @@ static inline float AIParam(int p_car, int p_i)
 void cCarAIObject::ResetObject()
 {
 	if (IsCar(m_car)) {
-		m_unk0x324 = ((cLegoCar*) m_car)->m_unk0x1bc->m_unk0x64 == tRacerTypeDinoBoss;
+		m_unk0x324 = ((cLegoCar*) m_car)->m_racer->m_unk0x64 == tRacerTypeDinoBoss;
 	}
 	m_radiusSq = 2100.0f;
 	if (m_supervisor->m_count > 0) {
@@ -272,7 +272,7 @@ void cCarAIObject::StartSequenceInitiated()
 static inline int NotDriven(cGeneralMobile* p_car)
 {
 	if (IsCar(p_car)) {
-		return ((cLegoCar*) p_car)->m_unk0x1bc->m_unk0x68 != tRacerControlComputer;
+		return ((cLegoCar*) p_car)->m_racer->m_unk0x68 != tRacerControlComputer;
 	}
 	return ((cLegoSkeleton*) p_car)->m_miniFig->m_racer->m_unk0x68 != tRacerControlComputer;
 }
@@ -299,8 +299,8 @@ int cCarAIObject::UpdateObject(float p_time)
 		unsigned int flags = 0;
 		int mode = 0;
 		if (IsCar(m_car)) {
-			mode = ((cLegoCar*) m_car)->m_unk0x1d8;
-			flags = ((cLegoCar*) m_car)->m_unk0x1bc->m_unk0xd8 & 4;
+			mode = ((cLegoCar*) m_car)->m_wheelsOnGround;
+			flags = ((cLegoCar*) m_car)->m_racer->m_unk0xd8 & 4;
 		}
 		if (mode == 4 && !flags) {
 			if (gTheGameManager.m_gameState != tGSRace) {
@@ -390,7 +390,7 @@ int cCarAIObject::UpdateObject(float p_time)
 	}
 	if (m_tick == 17) {
 		if (IsCar(m_car) && m_unk0x26c == 0) {
-			cLegoWeapon* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(((cLegoCar*) m_car)->m_unk0x1bc);
+			cLegoWeapon* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(((cLegoCar*) m_car)->m_racer);
 			if (entity != 0) {
 				DoWeaponUsage(entity);
 			}
@@ -400,7 +400,7 @@ int cCarAIObject::UpdateObject(float p_time)
 		if (!IsCar(c)) {
 			m_unk0x2ac = 1;
 		}
-		else if (c->m_unk0x2bc / c->m_unk0x2b0 < m_unk0x244 * 0.5f) {
+		else if (c->m_health / c->m_maxHealth < m_unk0x244 * 0.5f) {
 			m_unk0x2ac = 1;
 		}
 		else {
@@ -504,7 +504,7 @@ int cCarAIObject::UpdateObject(float p_time)
 	}
 	cLegoCar* racerCar = (cLegoCar*) m_car;
 	cWeaponsManager* weapons = FUN_inline_AIEvents();
-	cLegoWeapon* entity = weapons->DoesRacerHaveAWeapon(racerCar->m_unk0x1bc);
+	cLegoWeapon* entity = weapons->DoesRacerHaveAWeapon(racerCar->m_racer);
 	if (entity != 0 && m_unk0x2e4 <= 0.0f) {
 		m_unk0x2e8 += p_time;
 	}
@@ -690,7 +690,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		unsigned short extra = node->m_slowDown;
 		float speedScale = (float) extra * 0.01f;
 		if (IsCar(m_car)) {
-			speedScale = (((cLegoCar*) m_car)->m_unk0x1bc->m_unk0x7c + 1.0f) * speedScale;
+			speedScale = (((cLegoCar*) m_car)->m_racer->m_unk0x7c + 1.0f) * speedScale;
 		}
 		speedScale = 1.0f - speedScale;
 		float low;
@@ -714,7 +714,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 				m_input.SetBit0(0);
 			}
 		}
-		if (IsCar(m_car) && low < m_unk0x2cc && ((cLegoCar*) m_car)->m_unk0x260 > 4.0f) {
+		if (IsCar(m_car) && low < m_unk0x2cc && ((cLegoCar*) m_car)->m_sndWheelSlip > 4.0f) {
 			m_input.SetBit0(0);
 		}
 		if ((m_input.m_buttons[1] & 0x10) == 0 && m_unk0x2cc > m_unk0x254) {
@@ -1042,7 +1042,7 @@ int cCarAIObject::DoCarInteraction()
 	int result = 0;
 	float diff = m_unk0x314 - m_unk0x310;
 	if (diff > 0.05f || diff < -0.05f
-		|| (IsCar(m_car) && ((cLegoCar*) m_target->m_owner)->m_unk0x1bc->m_unk0x80 == 0)) {
+		|| (IsCar(m_car) && ((cLegoCar*) m_target->m_owner)->m_racer->m_unk0x80 == 0)) {
 		return 0;
 	}
 	Vector other = *m_target->GetPos();
@@ -1165,7 +1165,7 @@ int cCarAIObject::DoPowerupCollect()
 {
 	cLegoCar* car = (cLegoCar*) m_car;
 	cWeaponsManager* weapons = FUN_inline_AIEvents();
-	if (weapons->DoesRacerHaveAWeapon(car->m_unk0x1bc) != 0) {
+	if (weapons->DoesRacerHaveAWeapon(car->m_racer) != 0) {
 		return 0;
 	}
 	int result = 0;
@@ -1312,7 +1312,7 @@ void cCarAIObject::PinkMe()
 		driver = ((cLegoSkeleton*) m_car)->m_miniFig->m_racer;
 	}
 	else {
-		cLegoRacer* ai = car->m_unk0x1bc;
+		cLegoRacer* ai = car->m_racer;
 		driver = ai;
 		ai->SetPosition(position, 0);
 		ai->SetOrientation(rotation, 0);
@@ -1385,7 +1385,7 @@ void cCarAIObject::CheckpointTest(float p_time)
 void cCarAIObject::DoRageUsage()
 {
 	cLegoCar* car = (cLegoCar*) m_car;
-	cLegoRacer* racer = car->m_unk0x1bc;
+	cLegoRacer* racer = car->m_racer;
 	cWeaponsManager* weapons = FUN_inline_AIEvents();
 	cLegoWeapon* aux = weapons->DoesRacerHaveAWeapon(racer);
 	if (aux && aux->m_unk0x180 == tWeaponCorkscrew && (m_input.m_buttons[1] & 8)) {
@@ -1403,7 +1403,7 @@ void cCarAIObject::DoRageUsage()
 	else {
 		float scaled = k_unk0x532084 * m_unk0x244;
 		if (scaled + k_unk0x532084 * 0.5f < m_unk0x2e0
-			&& ((cLegoCar*) m_car)->m_unk0x1bc->GetUnk0x190() > m_unk0x24c * 0.5f) {
+			&& ((cLegoCar*) m_car)->m_racer->GetUnk0x190() > m_unk0x24c * 0.5f) {
 			m_unk0x2bc = 1;
 		}
 	}
@@ -1684,10 +1684,10 @@ void cCarAIObject::MrHatesHatesYouAll()
 {
 	if ((char) m_car->GetControl().GetAIData() == tAIDataRacerCar) {
 		sCarAIEventRecord rec;
-		rec.m_unk0x00 = ((cLegoCar*) m_car)->m_unk0x1bc;
+		rec.m_unk0x00 = ((cLegoCar*) m_car)->m_racer;
 		rec.m_unk0x04 = 8;
 		FUN_inline_AIEvents()->ProcessMessage(LRMSG_PlayerDemandsWeapon, &rec);
-		FUN_inline_AIEvents()->ProcessMessage(LRMSG_PlayerFiresWeapon, ((cLegoCar*) m_car)->m_unk0x1bc);
+		FUN_inline_AIEvents()->ProcessMessage(LRMSG_PlayerFiresWeapon, ((cLegoCar*) m_car)->m_racer);
 	}
 	float scale = m_unk0x320 - 0.05f;
 	m_unk0x31c = 0;

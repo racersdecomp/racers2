@@ -68,14 +68,14 @@ cLegoWheel::cLegoWheel(sInitWheel* p_desc)
 // The skid marks and ice cracks of the surface under the car (cLegoTyreMarks at +0x2b0).
 inline void cLegoWheel::TyreMarks(cLegoCar* car, Vector& groundPoint, Vector* normal, int front)
 {
-	if (car->m_unk0x1d4->m_flags.m_bit1) {
+	if (car->m_surface->m_flags.m_bit1) {
 		cBGRA colour(0xc8, 0xc8, 0xc8, 0x20);
 		m_unk0x2b0.AddSkidding(groundPoint, *normal, colour, m_unk0x284);
 	}
 	else {
 		m_unk0x2b0.StopSkidding();
 	}
-	if (car->m_unk0x1d4->m_flags.m_bit0 && front) {
+	if (car->m_surface->m_flags.m_bit0 && front) {
 		m_unk0x2b0.AddIceCracks(groundPoint, *normal);
 	}
 	else {
@@ -92,7 +92,7 @@ inline void cLegoWheel::FlameTrails(cLegoCar* car, cLegoRacer* params, Vector& g
 		if (params->m_unk0x194 != 0.0f) {
 			moving = 1;
 		}
-		if (car->m_unk0x218 != 0.0f
+		if (car->m_torqueBonus != 0.0f
 			&& SquareRoot(params->GetCurrentMobile()->GetVel().GetLengthSquared())
 					* g_mpsToMph
 				> 50.0f) {
@@ -135,7 +135,7 @@ inline void cLegoWheel::ApplyWheelForce(cLegoCar* car, const Vector& force, cons
 int cLegoWheel::UpdatePhysics()
 {
 	cLegoCar* car = (cLegoCar*) m_parent;
-	cLegoRacer* params = car->m_unk0x1bc;
+	cLegoRacer* params = car->m_racer;
 	sSurface* surface = &params->m_unk0xe4; // the racer's surface record
 
 	if (car->m_unk0x1b0 > 0.0f) {
@@ -170,20 +170,20 @@ int cLegoWheel::UpdatePhysics()
 	if (surface) {
 		cTerrain2* terrain = gpRaceData->m_pBaseTerrain;
 		sSurface impulse;
-		if (terrain && m_unk0x280 == terrain && !(car->m_unk0x214 & 1)) {
-			car->m_unk0x214 |= 1;
+		if (terrain && m_unk0x280 == terrain && !(car->m_carFlags & 1)) {
+			car->m_carFlags |= 1;
 			terrain->GetSurfacePropsAtPos(impulse, carPos, 1.0f);
 			if (impulse.m_type >= surface->m_type) {
 				*surface = impulse;
 			}
 		}
-		if (!(car->m_unk0x214 & 1)) {
+		if (!(car->m_carFlags & 1)) {
 			sSurface* record = ((cAtomPhysics*) m_unk0x280->m_pPhysicsObject)->GetSurfaceProps();
 			if (record) {
 				if (record->m_type == 100) {
 					m_unk0x2ac = 5;
 				}
-				car->m_unk0x214 |= 2;
+				car->m_carFlags |= 2;
 				if (record->m_type >= surface->m_type) {
 					*surface = *record;
 				}
@@ -269,7 +269,7 @@ int cLegoWheel::UpdatePhysics()
 	slip = rel.GetLength();
 	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x20 (k window 20..26+; restored by sco31, plan_1214 decision 1; sco20: 20 with WheelDot kept gives 97.94, the x8 mid-body pads are gone; ipad3: 2 of 21 measured surplus, sitehunt --pads; whl1: the real restructure moved the need from 44 to 26 sites here; whl2: base access 25; svw1: force Set + rel += s + MobileBody GetVel/m_w replaced 4; ibud6 / car3 history in notes/workers/whl1.md)
 	if (slip > 0.0001f) {
-		float ground128 = car->m_unk0x1bc->m_unk0x128;
+		float ground128 = car->m_racer->m_unk0x128;
 		limit = ((friction * f) * ground128) * car->GetSurfaceGrip();
 		if (slip < 2.0f) {
 			limit = (slip * 0.5f) * limit;
@@ -315,7 +315,7 @@ void cLegoWheel::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot
 	Quaternion rot = p_rot;
 	cRenderObject* model = m_parent->m_pRenderObject;
 	cLegoCar* car = (cLegoCar*) FUN_004cca50();
-	Quaternion carRot = ((cLegoCar*) FUN_004cca50())->m_unk0x1bc->FUN_inline_GetTilt();
+	Quaternion carRot = ((cLegoCar*) FUN_004cca50())->m_racer->FUN_inline_GetTilt();
 	rot *= carRot;
 	pos = m_offsetPos;
 	pos += m_unk0x294;
@@ -345,7 +345,7 @@ void cLegoWheel::StoreSpecialContact(cCollisionInfo* contact)
 			}
 		}
 		else {
-			Vector up = car->m_unk0x1bc->m_unk0xf8.m_up;
+			Vector up = car->m_racer->m_unk0xf8.m_up;
 			float dy = up.m_y * contact->m_normal.m_y;
 			if ((up.m_z * contact->m_normal.m_z + dy) + up.m_x * contact->m_normal.m_x < 0.7f) {
 				return;
@@ -404,32 +404,32 @@ void cLegoWheel::ProcessMessage(String24& p_name, void* p_data)
 	int p_value = (int) p_data;
 	String24* name = &p_name;
 	if (name->FUN_inline_Equals(&g_hitAPickup)) {
-		car->m_unk0x1bc->ProcessMessage(g_hitAPickup, (void*) p_value);
+		car->m_racer->ProcessMessage(g_hitAPickup, (void*) p_value);
 		return;
 	}
 	if (name->FUN_inline_Equals(&LRMSG_HitRacer)) {
-		car->m_unk0x1bc->ProcessMessage(LRMSG_HitRacer, (void*) p_value);
+		car->m_racer->ProcessMessage(LRMSG_HitRacer, (void*) p_value);
 		return;
 	}
 	if (name->FUN_inline_Equals(&g_hitAGoldenBrick)) {
-		car->m_unk0x1bc->ProcessMessage(g_hitAGoldenBrick, (void*) p_value);
+		car->m_racer->ProcessMessage(g_hitAGoldenBrick, (void*) p_value);
 		return;
 	}
 	if (name->FUN_inline_Equals(&g_hitABonusVortex)) {
-		car->m_unk0x1bc->ProcessMessage(g_hitABonusVortex, (void*) p_value);
+		car->m_racer->ProcessMessage(g_hitABonusVortex, (void*) p_value);
 		return;
 	}
 	if (name->FUN_inline_Equals(&g_hitABonusPickup)) {
-		car->m_unk0x1bc->ProcessMessage(g_hitABonusPickup, (void*) p_value);
+		car->m_racer->ProcessMessage(g_hitABonusPickup, (void*) p_value);
 	}
 	if (name->FUN_inline_Equals(&g_hitBySlizer)) {
-		car->m_unk0x1bc->ProcessMessage(g_hitBySlizer, (void*) p_value);
+		car->m_racer->ProcessMessage(g_hitBySlizer, (void*) p_value);
 	}
 	if (name->FUN_inline_Equals(&LRMSG_HitByBloodhound)) {
-		car->m_unk0x1bc->ProcessMessage(LRMSG_HitByBloodhound, (void*) p_value);
+		car->m_racer->ProcessMessage(LRMSG_HitByBloodhound, (void*) p_value);
 	}
 	if (name->FUN_inline_Equals(&g_hitAnIceSpike)) {
-		car->m_unk0x1bc->ProcessMessage(g_hitAnIceSpike, (void*) p_value);
+		car->m_racer->ProcessMessage(g_hitAnIceSpike, (void*) p_value);
 	}
 }
 
@@ -591,7 +591,7 @@ void cLegoWheel::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 		}
 
 		cLegoCar* car = (cLegoCar*) m_parent;
-		sSurface* surface = &car->m_unk0x1bc->m_unk0xe4;
+		sSurface* surface = &car->m_racer->m_unk0xe4;
 		if (surface->m_unk0x08 >= 0.1f) {
 			if (car) {
 				vel = car->GetVel();
