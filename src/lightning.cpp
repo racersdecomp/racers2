@@ -528,5 +528,5 @@ void cLightning::ShutDownObject()
 cRegisterLightning g_lightningFactory = cRegisterLightning("cLightning");
 
 // GLOBAL: LEGORACERS2 0x54b974
-cObjectFactory* g_unk0x54b974 = &g_lightningFactory;
+cObjectFactory* pRegisterLightning = &g_lightningFactory;
 

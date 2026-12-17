@@ -64,9 +64,6 @@ g_unk0x572f94 0x572f94
 myGenMobInit 0x5780e0  # Description of the bonus pickup's child model (dynamic initialiser 0x495b90 / 0x495ba0, not decompiled).
 g_inputManager 0x653080
 g_directInputResult 0x653114
-g_unk0x679b6c 0x679b6c
-g_unk0x679b70 0x679b70
-g_unk0x679b74 0x679b74
 pCollisionManager 0x679e30
 pCollisionSystem 0x679e34
 pPartitioner 0x679e38

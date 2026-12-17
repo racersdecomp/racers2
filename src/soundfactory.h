@@ -34,6 +34,6 @@ public:
 	}
 };
 
-extern cObjectFactory* g_unk0x54b9cc;
+extern cObjectFactory* pRegisterSound;
 
 #endif // SOUNDFACTORY_H

@@ -70,7 +70,7 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cBoulderSpitter((sInitBoulderSpitter*) p_desc); }
 };
 
-extern cObjectFactory* g_unk0x547358;
+extern cObjectFactory* pRegisterBoulderSpitter;
 
 extern cRegisterBoulderSpitter g_boulderSpitterFactory;
 

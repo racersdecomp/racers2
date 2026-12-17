@@ -56,7 +56,7 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSunFlare((sInitSunFlare*) p_desc); }
 };
 
-extern cObjectFactory* g_unk0x547248;
+extern cObjectFactory* pRegisterSunFlare;
 
 extern cRegisterSunFlare g_sunFlareFactory;
 

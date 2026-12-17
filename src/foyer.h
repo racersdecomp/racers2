@@ -127,7 +127,7 @@ enum eFoyerHotSpotType {
 };
 
 // UNSURE-NAME: the values of cFoyerManager::m_script above eStoryScript (gameprogress.h). JumpShort .. DefeatBosses
-// follow g_unk0x541c0c; the last two name the event lists UpdateObject loads for them.
+// follow ScriptNames; the last two name the event lists UpdateObject loads for them.
 enum eFoyerScript {
 	tFoyerScriptJumpShort = 7,
 	tFoyerScriptJumpFull = 8,

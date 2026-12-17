@@ -104,6 +104,6 @@ public:
 };
 
 class cObjectFactory;
-extern cObjectFactory* g_unk0x543590;
+extern cObjectFactory* pCarAIObj;
 
 #endif // CARAI_H

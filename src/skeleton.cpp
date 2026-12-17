@@ -24,7 +24,7 @@
 // strings of the functions before it.
 
 // GLOBAL: LEGORACERS2 0x54a620
-cObjectFactory* g_unk0x54a620 = &g_skeletonFactory;
+cObjectFactory* pRegisterSkeleton = &g_skeletonFactory;
 
 // FUNCTION: LEGORACERS2 0x4c1da0
 int cSkeleton::UpdateObject(float p_time)

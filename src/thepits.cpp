@@ -69,5 +69,5 @@ public:
 cRegisterThePits g_thePitsFactory;
 
 // GLOBAL: LEGORACERS2 0x543508
-cObjectFactory* g_unk0x543508 = &g_thePitsFactory;
+cObjectFactory* pRegisterThePits = &g_thePitsFactory;
 

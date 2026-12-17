@@ -147,7 +147,7 @@ const char* cScrollingMenu::ARROW_ACTIVE_NAME = "Game Data\\Frontend\\Ch Builder
 
 // The icons of the menu (0x5447f8, 3 entries; the count is at 0x5448c4).
 // GLOBAL: LEGORACERS2 0x5447f8
-sInitOverlayProps g_unk0x5447f8[3] = {
+sInitOverlayProps ScrollingMenuProps[3] = {
 	{ "icon_background", 0.0f, 0.13f, 1.0f, 0.38f, 0.1f, 0.125f, 0xff, 0xff, 0xff, 0xff,
 	  "Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 2, 0 },
 	{ "icon_background_trans0", 0.0f, 0.13f, 1.0f, 0.25f, 0.0f, 0.0f, 0xff, 0xff, 0xff, 0xc0,
@@ -157,7 +157,7 @@ sInitOverlayProps g_unk0x5447f8[3] = {
 };
 
 // GLOBAL: LEGORACERS2 0x5448c4
-int g_unk0x5448c4 = 3;
+int NumScrollingMenuProps = 3;
 
 // FUNCTION: LEGORACERS2 0x460680 FOLDED
 cStaticOverlayManager::cStaticOverlayManager()
@@ -406,7 +406,7 @@ void cScrollingMenu::EndBuild()
 	InitIconObjects();
 	InitIconCarDisplays();
 	InitArrows();
-	m_icons.Build(g_unk0x5447f8, g_unk0x5448c4);
+	m_icons.Build(ScrollingMenuProps, NumScrollingMenuProps);
 
 	cOverlay* background = m_icons.GetOverlay("icon_background");
 	m_backgroundTexture = background->m_desc.m_texture.m_page;
@@ -1761,7 +1761,7 @@ void cScrollingTextString::SetText(int p_id, int p_flags, float p_speed)
 		m_text->SetText(-1, 0, 0);
 	}
 	else {
-		cLocalisationStringsManager* localisation = g_unk0x679b70;
+		cLocalisationStringsManager* localisation = g_overlayManager.m_pLocalisationManager;
 
 		wchar_t* string;
 

@@ -11,6 +11,6 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc);
 };
 
-extern cObjectFactory* g_unk0x541fec;
+extern cObjectFactory* pRegisterMiniFig;
 
 #endif // MINIFIGFACTORY_H

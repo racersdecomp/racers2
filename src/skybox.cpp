@@ -136,5 +136,5 @@ void cSkyBox::SetPosition(const Vector& p_pos)
 cRegisterSkyBox g_skyBoxFactory = cRegisterSkyBox("cSkyBox");
 
 // GLOBAL: LEGORACERS2 0x54aff4
-cObjectFactory* g_unk0x54aff4 = &g_skyBoxFactory;
+cObjectFactory* pRegisterSkyBox = &g_skyBoxFactory;
 

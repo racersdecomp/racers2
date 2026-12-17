@@ -56,7 +56,7 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cLegoStomperMech(*(sInitSkeleton*) p_desc); }
 };
 
-extern cObjectFactory* g_unk0x5490ec;
+extern cObjectFactory* pRegisterLegoStomperMech;
 
 extern cRegisterLegoStomperMech g_legoStomperMechFactory;
 

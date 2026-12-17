@@ -12,7 +12,7 @@ cRegisterFlare g_flareFactory = cRegisterFlare("cFlare");
 cRegisterFlareCircle g_flareCircleFactory = cRegisterFlareCircle("cFlareCircle");
 
 // GLOBAL: LEGORACERS2 0x54220c
-cObjectFactory* g_unk0x54220c = &g_flareFactory;
+cObjectFactory* pRegisterFlare = &g_flareFactory;
 
 // GLOBAL: LEGORACERS2 0x542210
-cObjectFactory* g_unk0x542210 = &g_flareCircleFactory;
+cObjectFactory* pRegisterFlareCircle = &g_flareCircleFactory;

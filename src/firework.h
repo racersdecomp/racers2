@@ -91,6 +91,6 @@ public:
 	}
 };
 
-extern cObjectFactory* g_unk0x5475d0;
+extern cObjectFactory* pRegisterFireWork;
 
 #endif // FIREWORK_H

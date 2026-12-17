@@ -10,13 +10,13 @@
 // The object description of a cLegoMiniFig as the factory receives it: the object head, then these in place of the
 // placement. UNSURE-NAME
 struct sMiniFigParams : public sInitCObject {
-	int m_character; // 0x34 index into g_unk0x541f10
+	int m_character; // 0x34 index into MiniFigCharacters
 	Vector m_unk0x38; // 0x38
 	Quaternion m_unk0x44; // 0x44
 };
 
 // GLOBAL: LEGORACERS2 0x541f10
-char* g_unk0x541f10[] = {
+char* MiniFigCharacters[] = {
 	"alexis sanister",
 	"rocket racer",
 	"postman",
@@ -82,7 +82,7 @@ cObject* cRegisterMiniFig::MakeGameObj(int p_unused, void* p_desc)
 {
 	int result;
 	cBodypartManager* db = gTheGameManager.m_pBodypartManager;
-	char* name = g_unk0x541f10[((sMiniFigParams*) p_desc)->m_character];
+	char* name = MiniFigCharacters[((sMiniFigParams*) p_desc)->m_character];
 
 	unsigned char layer = ((sMiniFigParams*) p_desc)->m_flags.LayerNumber;
 	fig_init.m_flags.LayerNumber = layer;
@@ -109,4 +109,4 @@ cObject* cRegisterMiniFig::MakeGameObj(int p_unused, void* p_desc)
 cRegisterMiniFig g_miniFigFactory = cRegisterMiniFig("cMiniFig");
 
 // GLOBAL: LEGORACERS2 0x541fec
-cObjectFactory* g_unk0x541fec = &g_miniFigFactory;
+cObjectFactory* pRegisterMiniFig = &g_miniFigFactory;

@@ -16,6 +16,6 @@ public: // PS2-DECL block: PS2 method names; return types unknown (void placehol
 };
 
 class cObjectFactory;
-extern cObjectFactory* g_unk0x542ee0;
+extern cObjectFactory* pRegisterLegoTerrain;
 
 #endif // LEGOTERRAIN_H

@@ -204,7 +204,7 @@ void cTextBoxEvent::Initialise()
 		m_duration = m_list->GetNextEventTime(m_time, 2) - m_duration;
 	}
 
-	cLocalisationStringsManager* table = g_unk0x679b70;
+	cLocalisationStringsManager* table = g_overlayManager.m_pLocalisationManager;
 	float f = gTheGameManager.m_pTextBoxManager->ResetTextBoxCharTime();
 	wchar_t* out;
 	table->GetString(m_name, out);

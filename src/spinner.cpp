@@ -135,7 +135,7 @@ int cSpinner::UpdateObject(float p_dt)
 cRegisterSpinner gRegisterSpinner;
 
 // GLOBAL: LEGORACERS2 0x54accc
-cObjectFactory* g_unk0x54accc = &gRegisterSpinner;
+cObjectFactory* pRegisterSpinner = &gRegisterSpinner;
 
 
 // FUNCTION: LEGORACERS2 0x4ba270 FOLDED

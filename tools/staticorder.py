@@ -41,6 +41,9 @@ usage:
   python tools/staticorder.py fit OBJ FUNCNAME ORDER [--words w1,w2,...]
         ORDER = our static names in the ORIGINAL's address order (comma list); prints which names are
         out of place and, for each, candidate s_<word> names whose bucket satisfies every constraint.
+  python tools/staticorder.py globals BUILD [--rename a=b,c=d] [--names FILE] [--units x.cpp,...] [-v]
+        does renaming file-scope / class-static variables change a unit's predicted .bss order (D10)? Exit 1
+        if so. Use before every global rename (naming lane T5; replaces tools/attic/globalorder.py, op187).
   python tools/staticorder.py window TEMPLATE LO HI NAME [...]
         bucket of TEMPLATE with {} replaced by each NAME, FITS when LO < bucket < HI (hex): choose a placeholder
         type name inside a static's key, or a plain global's name, that sits between two original neighbours
@@ -477,6 +480,67 @@ def solve_all(build, pairs_file, namesdir=None, rng=None, every=False):
     return out
 
 
+def globals_check(argv):
+    """`globals BUILD [--rename a=b,c=d] [--names FILE] [--units x.cpp,...] [-v]` (was tools/attic/globalorder.py, op187):
+    does renaming file-scope / class-static variables change any unit's predicted .bss order (rule D10)?
+    Per object: the walked block = the longest prefix of the .bss symbols (by our offset) whose buckets ascend
+    (explicit `= 0` variables follow it in declaration order and do not depend on names). With the renames applied
+    the block must stay in the same order with no new equal-bucket tie (a tie is decided by declaration order:
+    flagged, not modelled). Exit 1 when any unit's predicted order changes."""
+    build = argv[0] if argv and not argv[0].startswith('-') else 'build'
+    subs = {}
+    if '--names' in argv:
+        subs.update(load_names(argv[argv.index('--names') + 1]))
+    if '--rename' in argv:
+        for pair in argv[argv.index('--rename') + 1].split(','):
+            a, b = pair.split('=', 1)
+            subs[a.strip()] = b.strip()
+    units = set(argv[argv.index('--units') + 1].split(',')) if '--units' in argv else None
+    verbose = '-v' in argv
+    changed = checked = 0
+    for p in find_objs(build):
+        unit = os.path.basename(p).replace('.cpp.obj', '.cpp').replace('.c.obj', '.c').replace('.obj', '.cpp')
+        if units and unit not in units:
+            continue
+        syms = [(o, k, n) for s, o, k, n, f in obj_symbols(p, globals_too=True) if s == '.bss']
+        if subs and not any(n in subs or any(a + '@' in k for a in subs) for o, k, n in syms):
+            continue
+        items, seen = [], set()
+        for o, k, n in sorted(syms):
+            if o not in seen:
+                seen.add(o)
+                items.append((o, k, n))
+        walk = items[:1]
+        for it in items[1:]:
+            if bucket(it[1]) < bucket(walk[-1][1]):
+                break
+            walk.append(it)
+        tail = items[len(walk):]
+        new = []
+        for o, k, n in walk:
+            k2 = (rekey(k, subs)[0] if k.startswith('?') else subs.get(k, k)) if subs else k
+            new.append((o, bucket(k), bucket(k2), n, subs.get(n, n)))
+        checked += 1
+        bad = []
+        for a, b in zip(new, new[1:]):
+            if a[2] > b[2]:
+                bad.append('ORDER %s(%03x) now after %s(%03x)' % (a[4], a[2], b[4], b[2]))
+            elif a[2] == b[2] and a[1] != b[1]:
+                bad.append('TIE %s / %s at %03x (declaration order decides)' % (a[4], b[4], a[2]))
+        renamed_tail = [n for o, k, n in tail if n in subs]
+        changed += bool(bad)
+        print('%-24s .bss walked %3d, tail %2d: %s%s' % (
+            unit, len(walk), len(tail), 'CHANGES' if bad else 'order unchanged',
+            ('  (renamed tail vars, name-independent: %s)' % ','.join(renamed_tail)) if renamed_tail else ''))
+        for ln in bad:
+            print('    ' + ln)
+        if verbose:
+            for o, b0, b1, n0, n1 in new:
+                print('    %6x %03x -> %03x %s%s' % (o, b0, b1, n0, (' -> ' + n1) if n1 != n0 else ''))
+    print('%d unit(s) checked, %d with a changed predicted .bss order' % (checked, changed))
+    return 1 if changed else 0
+
+
 def main(argv):
     if not argv:
         print(__doc__)
@@ -526,6 +590,8 @@ def main(argv):
         for n in argv[4:]:
             b = bucket(tpl.replace('{}', n))
             print('%03x  %s  %s' % (b, 'FITS' if lo < b < hi else '-   ', n))
+    elif mode == 'globals':
+        return globals_check(argv[1:])
     elif mode == 'fitunit':
         return fit_unit(argv[1], argv[2], argv[3])
     elif mode == 'rename':

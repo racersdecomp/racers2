@@ -172,7 +172,7 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cFlareCircle((sInitFlareCircle*) p_desc); }
 };
 
-extern cObjectFactory* g_unk0x54220c;
-extern cObjectFactory* g_unk0x542210;
+extern cObjectFactory* pRegisterFlare;
+extern cObjectFactory* pRegisterFlareCircle;
 
 #endif // FLARE_H

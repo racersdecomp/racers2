@@ -170,6 +170,6 @@ public:
 	}
 };
 
-extern cObjectFactory* g_unk0x54b9ac;
+extern cObjectFactory* pRegisterSea;
 
 #endif // SEA_H

@@ -1909,7 +1909,7 @@ void cSecondaryManager::SetNewLanguage(int p_index)
 {
 	void* data = 0;
 	if (m_frontEndStarted == 0 || (data = m_pLanguageStrings[p_index]) != 0) {
-		g_unk0x679b70->LoadLocalisationFile(p_index, data, 0x10);
+		g_overlayManager.m_pLocalisationManager->LoadLocalisationFile(p_index, data, 0x10);
 		GfSave()->SetDefaultPlayerNames();
 	}
 }

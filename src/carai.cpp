@@ -127,7 +127,7 @@ public:
 cRegisterCarAIObject g_carAIObjectFactory = cRegisterCarAIObject("cCarAIObject");
 
 // GLOBAL: LEGORACERS2 0x543590
-cObjectFactory* g_unk0x543590 = &g_carAIObjectFactory;
+cObjectFactory* pCarAIObj = &g_carAIObjectFactory;
 
 // GLOBAL: LEGORACERS2 0x56f818
 int cCarAIObject::RefCount = 0;

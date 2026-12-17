@@ -145,7 +145,7 @@ public:
 	}
 };
 
-extern cObjectFactory* g_unk0x54a620;
+extern cObjectFactory* pRegisterSkeleton;
 
 extern cRegisterSkeleton g_skeletonFactory;
 

@@ -11,7 +11,7 @@
 // Compiler-generated: the maths.h 2 pi initialiser (0x46a920/0x46a930, DOUBLE_PI at 0x57165c) and
 // the factory object's initialiser (0x46b290/0x46b2a0).
 
-// match-only INLINE-PAD: stands in for missing real inline sites (R3, plan_1213b; census sco14).
+// match-only INLINE-PAD: stands in for missing real inline sites.
 static inline void FUN_inline_PadSites() {}
 
 // FUNCTION: LEGORACERS2 0x46a940
@@ -31,11 +31,8 @@ cClouds::cClouds(sInitClouds* p_desc)
 		m_desc.m_counts[i] = n;
 		m_total += n;
 	}
-	// The renderer read goes through the header accessor cRenderer::Instance() (one real top-level site, op123).
-	// The original still has >= 2 more top-level inline sites after the description (c2 inltrace: the
-	// sInitClouds share must fall below cObjectControl's 204 IL; k=1 -> 60.57). PS2 0x2f5290 shows no
-	// statement for them (layout = ours: only m_tex[2] has a construct loop), so they stay pads.
-	FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x2 (k >= 2 measured, op123)
+	// At least two more inline sites than the known statements give are needed after the description.
+	FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x2 (k >= 2)
 }
 
 // SYNTHETIC: LEGORACERS2 0x46aa80
@@ -53,10 +50,10 @@ void cClouds::InitialiseObject()
 	cRandom* rnd = cRandom::GetRandomWrapper();
 	float twoPi = g_pi * 2.0f;
 	float angle0 = rnd->m_float1.rand() * twoPi;
-	float w = m_desc.m_unk0x58;
-	float h = m_desc.m_unk0x5c;
-	float minW = m_desc.m_unk0x58 - m_desc.m_unk0x58 * 0.125f;
-	float minH = m_desc.m_unk0x5c - m_desc.m_unk0x5c * 0.125f;
+	float w = m_desc.m_halfWidth;
+	float h = m_desc.m_halfHeight;
+	float minW = m_desc.m_halfWidth - m_desc.m_halfWidth * 0.125f;
+	float minH = m_desc.m_halfHeight - m_desc.m_halfHeight * 0.125f;
 	cObject::InitialiseObject();
 	if (m_desc.m_tex[0].m_name[0]) {
 		m_tex0 = cRenderer::Instance()->LoadTexture(m_desc.m_tex[0].m_name, 0, -1, 1, 1);
@@ -75,7 +72,7 @@ void cClouds::InitialiseObject()
 		float sine = (float) sin((r * spread + angle0));
 		float cosine = (float) cos((r * spread + angle0));
 		for (int i = 0; i < m_desc.m_counts[layer]; i++, cloud++) {
-			float dist = FUN_inline_NonCriticalScaled((((m_desc.m_unk0x40[layer] * 0.25f))), cRandom::GetRandomWrapper()) - 0.125f + m_desc.m_unk0x40[layer]; // match-only DOUBLE-PAREN: likely RANDMAX / RANGE argument macro (cln1: through the header random helper). op59: PS2 = same ops (0.25*m40 before the wrapper call, (scaled - 0.125) + m40); the 3 layers are window entries; named scale/jitter forms 74-96, so not identified
+			float dist = FUN_inline_NonCriticalScaled((((m_desc.m_unk0x40[layer] * 0.25f))), cRandom::GetRandomWrapper()) - 0.125f + m_desc.m_unk0x40[layer]; // match-only DOUBLE-PAREN: probably a RANDMAX / RANGE argument macro, not identified
 			Vector vel(dist * sine, 0.0f, dist * cosine);
 			float halfWidth = RAND_RANGE(minW, w);
 			cloud->m_halfWidth = halfWidth;
@@ -87,9 +84,8 @@ void cClouds::InitialiseObject()
 			cloud->m_alpha = m_desc.m_alphas[layer];
 			cPolygon* mesh = &cloud->m_mesh;
 			int flags = m_desc.m_unk0x170 ? 6 : 2;
-			mesh->m_flags = flags;
-			// The loop pointer the original keeps is &verts[1].m_color: VC6 anchors it at the
-			// second use of a pointer local.
+			mesh->m_blend = flags;
+			// A pointer local for the vertices: the loop pointer is anchored at its second use (&verts[1].m_color).
 			cPolygonVertex* verts = mesh->m_verts;
 			cBGRA white(0xffffffff);
 			verts[0].m_color = white;
@@ -112,7 +108,7 @@ void cClouds::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x46ae60
-cPolygon::cPolygon() : m_unk0x00(2), m_unk0x08(0)
+cPolygon::cPolygon() : m_type(2), m_flags(0)
 {
 }
 
@@ -152,12 +148,10 @@ int cClouds::UpdateObject(float p_time)
 	return 0;
 }
 
-// A rotation built in place from a vector part and w (file-local: the original stores straight into the object).
-
 // FUNCTION: LEGORACERS2 0x46afd0
 void cClouds::Render()
 {
-	float larger = max(m_desc.m_unk0x58, m_desc.m_unk0x5c);
+	float larger = max(m_desc.m_halfWidth, m_desc.m_halfHeight);
 	float span = m_desc.m_extent - larger;
 	float rangeSq = span * span;
 	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
@@ -223,5 +217,5 @@ void cClouds::Render()
 cRegisterClouds g_cloudsFactory = cRegisterClouds("cClouds");
 
 // GLOBAL: LEGORACERS2 0x546fb8
-cObjectFactory* g_unk0x546fb8 = &g_cloudsFactory;
+cObjectFactory* pRegisterClouds = &g_cloudsFactory;
 

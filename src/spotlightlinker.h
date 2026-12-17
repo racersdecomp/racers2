@@ -41,6 +41,6 @@ public:
 };
 
 class cObjectFactory;
-extern cObjectFactory* g_unk0x54ba8c;
+extern cObjectFactory* pRegisterSpotLightLinker;
 
 #endif // SPOTLIGHTLINKER_H

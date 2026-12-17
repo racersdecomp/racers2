@@ -218,7 +218,7 @@ void cQuadRing::Build(const Vector& p_ringARef, const Vector& p_ringBRef, const 
 		quad->m_verts[1].m_uv[0].m_y = g_laserQuadDefaults.m_uv[0].m_y;
 		quad->m_verts[2].m_uv[0].m_y = g_laserQuadDefaults.m_uv[1].m_y;
 		quad->m_verts[3].m_uv[0].m_y = g_laserQuadDefaults.m_uv[1].m_y;
-		quad->m_flags = 1;
+		quad->m_blend = 1;
 	}
 }
 
@@ -292,4 +292,4 @@ cObject* cRegisterLaser::MakeGameObj(int p_unused, void* p_desc)
 cRegisterLaser g_laserFactory = cRegisterLaser("cLaser");
 
 // GLOBAL: LEGORACERS2 0x5478ec
-cObjectFactory* g_unk0x5478ec = &g_laserFactory;
+cObjectFactory* pRegisterLaser = &g_laserFactory;

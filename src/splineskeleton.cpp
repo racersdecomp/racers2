@@ -180,7 +180,7 @@ int cSplineSkeleton::UpdateObject(float p_time)
 cRegisterSplineSkeleton g_splineSkeletonFactory = cRegisterSplineSkeleton("cSplineSkeleton");
 
 // GLOBAL: LEGORACERS2 0x54aca4
-cObjectFactory* g_unk0x54aca4 = &g_splineSkeletonFactory;
+cObjectFactory* pRegisterSplineSkeleton = &g_splineSkeletonFactory;
 
 // FUNCTION: LEGORACERS2 0x4d6a30
 int cRegisterSplineSkeleton::ConvertInitDataToNewFormat(void* p_aV, unsigned int& p_bV, int p_command, unsigned int p_dV)
