@@ -1949,7 +1949,7 @@ def write_report(ctx, finds, path, meta):
 
 KNOWN = [
     ('sMiniFigDesc size 0x68 (real 0x64)', lambda f: f['sect'] == 'SIZE' and f['cls'] == 'sMiniFigDesc'),
-    ('sIconDesc +0x34 int (real float)', lambda f: f['cls'] == 'sIconDesc' and f['off'] == 0x34 and f['sect'] in ('FLOAT-INT', 'TYPE-COPY')),
+    ('sInitOverlayProps +0x34 int (real float)', lambda f: f['cls'] == 'sInitOverlayProps' and f['off'] == 0x34 and f['sect'] in ('FLOAT-INT', 'TYPE-COPY')),
     ('sSpriteDescN +0x40 int (real float)', lambda f: f['off'] == 0x40 and 'sSpriteDescN' in (f['cls'] + f['ours']) and f['sect'] in ('FLOAT-INT', 'TYPE-COPY', 'DUP')),
     ('cGameManager +0x80d0 five ints (real int[5])', lambda f: f['cls'] == 'cGameManager' and 0x80d0 <= f['off'] <= 0x80e0 and f['sect'] in ('ARRAY', 'ARRAY-RUN')),
     # sSkidColor: the fix was a ctor store ORDER; a WIDTH-WEAK row on it persists after the fix, so it is not a hit

@@ -320,7 +320,7 @@ carbuilderwheel.cpp	desc	done	builds sInitGeneralStatic then sInitLegoBrickObjec
 checkpoint.cpp	desc	done	cCheckPoint(sInitCheckPoint&) and cCheckPointSupervisor(sInitCheckPointSupervisor&) as PS2 HIGH 0x4bb9f0 0x4bbf60	son215
 cinematiccamera.cpp	desc	done	cCinematicCamera(sInitCinematicCamera*) PS2 HIGH 0x45b2b0; cCinematicTarget reads only the placement (no PS2 ctor symbol)	son215
 clouds.cpp	desc	done	sCloudsDesc renamed to sInitClouds : sInitCObject; cClouds(sInitClouds*) PS2 HIGH 0x46a940	son215
-unk4658d0.cpp	desc	n/a	data only: static sIconDesc table, no object ctor or init desc (sIconDesc = PS2 sInitOverlayProps, owned by scrollingmenu)	son220
+unk4658d0.cpp	desc	n/a	data only: static sInitOverlayProps table, no object ctor or init desc (sInitOverlayProps, PS2 name, owned by scrollingmenu)	son220
 unk4e6390.cpp	desc	n/a	sObjectDesc load buffer only reads flags of a raw level-file record before the factory call (as app.cpp)	son220
 unk5331f0.cpp	desc	n/a	cTriggerManager() takes no desc (PS2 HIGH 0x47e2f0 unit); g_triggerManagerInit is a plain sInitCObject static	son220
 watercourse.cpp	desc	done	sInitWaterCourse : sInitCObject (PS2 ctor HIGH 0x500290); cWaterCourse(sInitWaterCourse*), cast once in the factory	son227

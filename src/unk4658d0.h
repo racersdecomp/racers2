@@ -3,7 +3,7 @@
 
 #include "scrollingmenu.h"
 
-extern sIconDesc g_unk0x5461b8[26];
+extern sInitOverlayProps g_unk0x5461b8[26];
 extern int g_unk0x5468a0;
 
 #endif // UNK4658D0_H

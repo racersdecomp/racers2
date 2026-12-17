@@ -74,7 +74,7 @@ static const float k_unk0x53279c = 0.07f;
 // The icons of the car builder screen: entries 0-7 and the name of entry 8 are constant (static data in the
 // image); the compiler emits the rest as the dynamic initialiser 0x4658f0 (run by the C runtime).
 // GLOBAL: LEGORACERS2 0x5461b8
-sIconDesc g_unk0x5461b8[26] = {
+sInitOverlayProps g_unk0x5461b8[26] = {
 	{ "BackBottom", 0.0f, 0.25f, 1.0f, 1.0f, 0.1f, 0.125f, 0xff, 0xff, 0xff, 0xff,
 	  "Game Data\\Frontend\\Ch Builder Bits\\blue_peg_tile.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 2, 4 },
 	{ "BackTop", 0.0f, 0.0f, 1.0f, 0.13f, 0.1f, 0.13f, 0xff, 0xff, 0xff, 0xff,

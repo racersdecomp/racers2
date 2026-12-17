@@ -20,7 +20,7 @@ class cModel;
 
 // One entry of the table that cStaticOverlayManager::Build builds sprites from.
 // SIZE 0x44
-struct sIconDesc {
+struct sInitOverlayProps {
 	const char* m_name; // 0x00
 	float m_unk0x04;    // 0x04
 	float m_unk0x08;    // 0x08
@@ -48,7 +48,7 @@ class cStaticOverlayManager {
 public:
 	cStaticOverlayManager();                                       // 0x460680 (out of line)
 	~cStaticOverlayManager();                                      // empty (0x479030 FOLDED)
-	void Build(sIconDesc* p_descs, int p_count); // build the sprites
+	void Build(sInitOverlayProps* p_descs, int p_count); // build the sprites
 	void Show();                              // show all
 	void Hide();                              // hide all
 	void Destroy();                              // free all

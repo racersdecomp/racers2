@@ -147,7 +147,7 @@ const char* cScrollingMenu::ARROW_ACTIVE_NAME = "Game Data\\Frontend\\Ch Builder
 
 // The icons of the menu (0x5447f8, 3 entries; the count is at 0x5448c4).
 // GLOBAL: LEGORACERS2 0x5447f8
-sIconDesc g_unk0x5447f8[3] = {
+sInitOverlayProps g_unk0x5447f8[3] = {
 	{ "icon_background", 0.0f, 0.13f, 1.0f, 0.38f, 0.1f, 0.125f, 0xff, 0xff, 0xff, 0xff,
 	  "Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 2, 0 },
 	{ "icon_background_trans0", 0.0f, 0.13f, 1.0f, 0.25f, 0.0f, 0.0f, 0xff, 0xff, 0xff, 0xc0,
@@ -165,7 +165,7 @@ cStaticOverlayManager::cStaticOverlayManager()
 }
 
 // FUNCTION: LEGORACERS2 0x460690
-void cStaticOverlayManager::Build(sIconDesc* p_descs, int p_count)
+void cStaticOverlayManager::Build(sInitOverlayProps* p_descs, int p_count)
 {
 	int i;
 
