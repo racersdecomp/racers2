@@ -75,7 +75,7 @@ char* g_unk0x541f10[] = {
 };
 
 // GLOBAL: LEGORACERS2 0x56cc30
-sMiniFigDesc fig_init(0, 6, 0, 0, 0, NoName);
+sInitLegoMiniFig fig_init(0, 6, 0, 0, 0, NoName);
 
 // FUNCTION: LEGORACERS2 0x43c470
 cObject* cRegisterMiniFig::MakeGameObj(int p_unused, void* p_desc)
@@ -84,9 +84,9 @@ cObject* cRegisterMiniFig::MakeGameObj(int p_unused, void* p_desc)
 	cBodypartManager* db = gTheGameManager.m_pBodypartManager;
 	char* name = g_unk0x541f10[((sMiniFigParams*) p_desc)->m_character];
 
-	unsigned char layer = ((sObjectDesc*) p_desc)->m_flags.LayerNumber;
+	unsigned char layer = ((sMiniFigParams*) p_desc)->m_flags.LayerNumber;
 	fig_init.m_flags.LayerNumber = layer;
-	fig_init.m_unk0x4c = ((sObjectDesc*) p_desc)->m_name;
+	fig_init.m_unk0x4c = ((sMiniFigParams*) p_desc)->m_name;
 	fig_init.m_unk0x3c = db->GetHeadID(name, result);
 	fig_init.m_unk0x44 = db->GetTorsoID(name, result);
 

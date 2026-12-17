@@ -17,8 +17,8 @@ class cSecondaryControls;
 // Unit 0x463b60 - 0x4654b0: the front-end character builder ("Game Data\Frontend\Ch Builder Bits",
 // "CB_HEAD", "CB_HAT", "CB_TORSO", "CB_LEGS"). All class names are guesses.
 
-// Object description built by the constructor at 0x44e420: sMiniFigDesc (minifigfactory.h).
-typedef sMiniFigDesc sUnk0x44e420Desc;
+// Object description built by the constructor at 0x44e420: sInitLegoMiniFig (minifigfactory.h).
+typedef sInitLegoMiniFig sUnk0x44e420Desc;
 
 // The sprite list (0x404 bytes, ctor 0x460680) and the scrolling menu (0x230c, ctor 0x4609e0) are
 // scrollingmenu.h's cStaticOverlayManager / cScrollingMenu; the two tables the menu is filled from hold its
