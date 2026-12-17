@@ -9,58 +9,53 @@
 
 // Character database (gTheGameManager.m_pBodypartManager, a cGameManager member, gamemanager.h): chardb.h.
 
-// Description of a cLegoMiniFig (constructor 0x44f450); laid out like sObjectDesc up to 0x34.
-// SIZE 0x64 (0x4297d0 frame: the description ends where the next stack object starts; the .bss copies are
-// 8-byte aligned, 0x68 apart; an original variable sits at 0x56cc94 = fig_init + 0x64)
-// PS2 sInitLegoMiniFig (Minifigs.cpp): an sInitCObject head built with cObjectControl(1, 0, ...) (= word 2; op63, was a
-// raw-int flag union with an invented head helper).
+// Description of a cLegoMiniFig (PS2 sInitLegoMiniFig, Minifigs.cpp): an sInitCObject head (cObjectControl(1, 0, ...))
+// followed by the figure's owner, start mode and body parts.
+// SIZE 0x64
 struct sInitLegoMiniFig : public sInitCObject {
 	sInitLegoMiniFig(cLegoRacer* p_a, int p_b, int p_c, int p_d, int p_e, const String24& p_name);
 
-	cLegoRacer* m_unk0x34;      // 0x34
-	int m_unk0x38;              // 0x38
-	int m_unk0x3c;              // 0x3c
-	int m_unk0x40;              // 0x40
-	int m_unk0x44;              // 0x44
-	int m_unk0x48;              // 0x48
-	String24 m_unk0x4c;         // 0x4c
+	cLegoRacer* m_racer;        // 0x34 the car the figure drives, or 0. UNSURE-NAME
+	int m_mode;                 // 0x38 start mode (eMiniFigMode). UNSURE-NAME
+	int m_headID;               // 0x3c UNSURE-NAME
+	int m_faceID;               // 0x40 -1 alien, -2 rama. UNSURE-NAME
+	int m_torsoID;              // 0x44 UNSURE-NAME
+	int m_legsID;               // 0x48 UNSURE-NAME
+	String24 m_skeletonName;    // 0x4c name given to the body's skeleton. UNSURE-NAME
 };
 
 
 class cLegoMiniFig;
 
-// Contact record handed to the body's collision slot (0x451640). Provisional.
+// Contact record passed to a collision effect callback.
 struct sMiniFigContact {
-	Vector m_unk0x00;               // 0x00
+	Vector m_relPos;                // 0x00 contact point relative to m_mobileA. UNSURE-NAME
 	Vector m_unk0x0c;               // 0x0c
-	char m_unk0x18[0x28 - 0x18];   // 0x18
-	cMobilePhysics* m_unk0x28;        // 0x28
-	cMobilePhysics* m_unk0x2c;        // 0x2c
-	Vector m_unk0x30;               // 0x30
+	char m_unk0x18[0x28 - 0x18];    // 0x18
+	cMobilePhysics* m_mobileA;      // 0x28 UNSURE-NAME
+	cMobilePhysics* m_mobileB;      // 0x2c UNSURE-NAME
+	Vector m_impact;                // 0x30 its length is the strength of the hit. UNSURE-NAME
 };
 
-// PS2 cLegoCollisionEffects (gLegoCollisionEffects, Minifigs.cpp .bss, 0x5c bytes, with a destructor; reached through
-// gpLegoCollisionEffects at 0x5430f8). Not polymorphic itself: PS2 has no cLegoCollisionEffects::__vt and its
-// (generated) destructor stores only cAtomPhysics::__vt; the PC initialiser 0x4515d0 / destructor 0x451630 store
-// only cAtomPhysics's vtable 0x531c3c. So the atom is a member at offset 0, not a base.
+// PS2 cLegoCollisionEffects (gLegoCollisionEffects, Minifigs.cpp): the sparks made by collisions. Not polymorphic: the
+// cAtomPhysics is a member at offset 0, not a base.
 class cLegoCollisionEffects {
 public:
-	void FUN_004403f0(const Vector* p_pos, float p_strength, cBGRA p_colour, float p_scale); // 0x4403f0 (legobrick.cpp): a spark // PS2? cLegoCarBrick::CollisionEffectCallBack
+	void SpawnSparks(const Vector* p_pos, float p_strength, cBGRA p_colour, float p_scale); // 0x4403f0. UNSURE-NAME
 
 	cAtomPhysics m_unk0x00; // 0x00 UNSURE-NAME: never read on PC
 };
 
 extern cLegoCollisionEffects* gpLegoCollisionEffects;
 
-// One model of a character (body, with an animated skeleton): a cWalkerSkeleton (skelmobile.h) plus
-// the character that owns it, 0x3a0 bytes. The head is a plain cGeneralMobileFadable, which cLegoMiniFig also
-// types as cLegoSkeleton (provisional).
+// The body of a character: a cWalkerSkeleton plus the figure that owns it. The head is a cGeneralMobileFadable, which
+// cLegoMiniFig also holds as a cLegoSkeleton (provisional).
 // SIZE 0x3a0
 // VTABLE: LEGORACERS2 0x531b90 cObject
 // VTABLE: LEGORACERS2 0x531b40 cMobilePhysics
 class cLegoSkeleton : public cWalkerSkeleton {
 public:
-	void SetRenderCamera(cCamera* p_camera) // op63: was a file-local copy in minifig.cpp. UNSURE-NAME
+	void SetRenderCamera(cCamera* p_camera) // render in this camera only. UNSURE-NAME
 	{
 		m_pRenderCam = p_camera;
 		m_renderInAllCameras = 0;
@@ -72,18 +67,17 @@ public:
 	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); } // VTable0x50: 0x445ee0
 
-	// Body slot 4 (0x451640): compiled with this = the body, like the original.
+	// Sparks, hit reactions and the foot contact point (0x451640).
 	virtual void CollisionEffectCallBack(cCollisionInfo* p_contact);
 
-	void FUN_00451800(float p_speed); // PS2? cSecondaryControls::AreControllersPresent
+	void UpdateForceFeedback(float p_speed); // spring / engine rumble on the driver's controller. UNSURE-NAME
 
-	cLegoMiniFig* m_unk0x39c;              // 0x39c
+	cLegoMiniFig* m_miniFig;               // 0x39c UNSURE-NAME
 public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
 	void SetFeedback(float); // cLegoSkeleton::SetFeedback(float): absent from PS2 function list (declared in the PS2 class only; no body)
 };
 
-// Members of cLegoMiniFig with inline constructors (the original constructed them in the initialiser
-// list: zero vector, identity rotation).
+// Members of cLegoMiniFig that construct themselves to a zero vector and the identity rotation.
 struct sMiniFigVec3 : public Vector {
 	sMiniFigVec3()
 	{
@@ -122,14 +116,14 @@ enum eMiniFigMode {
 	tMiniFigModeStanding = 6
 };
 
-// UNSURE-NAME: cLegoMiniFig::m_unk0x11c (ModeOnFoot), named after the animation each step plays.
+// UNSURE-NAME: cLegoMiniFig::m_runState (ModeOnFoot), named after the animation each step plays.
 enum eMiniFigRunState {
 	tMiniFigRunInAir = 1,  // "INAIR_LOOP" until the skeleton reaches the ground
 	tMiniFigRunBlend = 2,  // blending into the run animations
 	tMiniFigRunRunning = 3
 };
 
-// LEGO character (unit around 0x44f450, vtable 0x531be4). Provisional declaration.
+// A LEGO character: body and head models, driving, walking or building.
 // SIZE 0x198
 // VTABLE: LEGORACERS2 0x531be4
 class cLegoMiniFig : public cObject {
@@ -174,79 +168,78 @@ public:
 	void UpdateShield();
 	void ModeCarBuilder(float p_time);
 	void ShutdownShield();
-	void FUN_00451540(float p_a); // NOT PS2 cBGRA::operator *= (that MEDIUM C1 pair is wrong: the body starts the shield effect; op146)
+	void ActivateShield(float p_duration); // UNSURE-NAME
 	void ShutdownFootsteps();
 
 	void TriggerShield(const cTextureBlend* p_a);
-	void FUN_00451270(int p_a);
+	void SetForcedMaterial(int p_material); // UNSURE-NAME
 	void ResetForcedTexture();
 	void ResetForcedMaterial();
 
-	int m_state;                  // 0x58
-	cLegoRacer* m_unk0x5c;        // 0x5c the racer
+	int m_state;                  // 0x58 eMiniFigMode
+	cLegoRacer* m_racer;          // 0x5c UNSURE-NAME
 	int m_unk0x60;                // 0x60
-	cLegoSkeleton* m_unk0x64;      // 0x64
-	cLegoSkeleton* m_unk0x68;      // 0x68
-	cModel* m_unk0x6c;            // 0x6c
-	int m_unk0x70;                // 0x70
-	int m_unk0x74;                // 0x74
-	int m_unk0x78;                // 0x78
-	int m_unk0x7c;                // 0x7c
-	int m_unk0x80;                // 0x80
-	int m_unk0x84;                // 0x84
-	int m_unk0x88;                // 0x88
-	int m_unk0x8c;                // 0x8c
-	int m_unk0x90;                // 0x90
+	cLegoSkeleton* m_body;        // 0x64 UNSURE-NAME
+	cLegoSkeleton* m_head;        // 0x68 UNSURE-NAME
+	cModel* m_originalHeadModel;  // 0x6c saved before PickHead swaps the model. UNSURE-NAME
+	int m_descHeadID;             // 0x70 from the description; used when there is no racer. UNSURE-NAME
+	int m_descFaceID;             // 0x74 UNSURE-NAME
+	int m_descTorsoID;            // 0x78 UNSURE-NAME
+	int m_descLegsID;             // 0x7c UNSURE-NAME
+	int m_raceType;               // 0x80 tRaceHuman / tRaceAlien / tRaceRama. UNSURE-NAME
+	int m_headID;                 // 0x84 UNSURE-NAME
+	int m_torsoID;                // 0x88 UNSURE-NAME
+	int m_legsID;                 // 0x8c UNSURE-NAME
+	int m_faceID;                 // 0x90 UNSURE-NAME
 	int m_unk0x94;                // 0x94
-	int m_unk0x98;                // 0x98
-	int m_unk0x9c;                // 0x9c
-	int m_unk0xa0;                // 0xa0
-	String24 m_unk0xa4;           // 0xa4
-	sMiniFigVec3 m_unk0xbc;      // 0xbc
-	sMiniFigQuat m_unk0xc8;      // 0xc8
-	int m_unk0xd8;                // 0xd8
-	int m_unk0xdc;                // 0xdc
-	int m_unk0xe0;                // 0xe0
-	float m_unk0xe4;              // 0xe4
-	float m_unk0xe8;              // 0xe8
+	int m_torsoTexture;           // 0x98 texture now on the model. UNSURE-NAME
+	int m_legsTexture;            // 0x9c UNSURE-NAME
+	int m_faceTexture;            // 0xa0 UNSURE-NAME
+	String24 m_skeletonName;      // 0xa4 UNSURE-NAME
+	sMiniFigVec3 m_startPos;      // 0xbc UNSURE-NAME
+	sMiniFigQuat m_startRot;      // 0xc8 UNSURE-NAME
+	int m_defaultBodyTexture;     // 0xd8 the model's own texture id, replaced by PickTorso. UNSURE-NAME
+	int m_defaultFaceTexture;     // 0xdc UNSURE-NAME
+	int m_defaultLegsTexture;     // 0xe0 UNSURE-NAME
+	float m_steerBlend;           // 0xe4 driving lean, -1..1. UNSURE-NAME
+	float m_crashBlend;           // 0xe8 crash reaction, -1 rear .. 1 front. UNSURE-NAME
 	int m_unk0xec;                // 0xec
-	int m_unk0xf0;                // 0xf0
-	int m_unk0xf4;                // 0xf4
-	int m_unk0xf8;                // 0xf8
-	int m_unk0xfc;                // 0xfc
-	int m_unk0x100;               // 0x100
-	int m_unk0x104;               // 0x104
-	float m_unk0x108;             // 0x108
-	float m_unk0x10c;             // 0x10c
-	int m_unk0x110;               // 0x110
-	int m_unk0x114;               // 0x114
-	int m_unk0x118;               // 0x118
-	int m_unk0x11c;               // 0x11c
-	float m_unk0x120;             // 0x120
-	float m_unk0x124;             // 0x124
-	float m_unk0x128;             // 0x128
-	float m_unk0x12c;             // 0x12c
+	int m_crashSlotAnim;          // 0xf0 animation in slot 2: 0 rear, 1 front, -1 none. UNSURE-NAME
+	int m_steerSlotAnim;          // 0xf4 animation in slot 1: 0 left, 1 right, -1 none. UNSURE-NAME
+	int m_crashFrontAnim;         // 0xf8 animation IDs. UNSURE-NAME
+	int m_crashRearAnim;          // 0xfc UNSURE-NAME
+	int m_driveLeftAnim;          // 0x100 UNSURE-NAME
+	int m_driveRightAnim;         // 0x104 UNSURE-NAME
+	float m_crashBlendStep;       // 0x108 added to m_crashBlend each frame of a hit. UNSURE-NAME
+	float m_crashTime;            // 0x10c time the hit still pushes. UNSURE-NAME
+	int m_runLeftAnim;            // 0x110 UNSURE-NAME
+	int m_runRightAnim;           // 0x114 UNSURE-NAME
+	int m_runLoopAnim;            // 0x118 UNSURE-NAME
+	int m_runState;               // 0x11c eMiniFigRunState. UNSURE-NAME
+	float m_runBlend;             // 0x120 blend into the run animations. UNSURE-NAME
+	float m_runAmount;            // 0x124 0 standing .. 1 running, from the accelerate button. UNSURE-NAME
+	float m_turnAmount;           // 0x128 -1..1, from steering. UNSURE-NAME
+	float m_runAnimSpeed;         // 0x12c UNSURE-NAME
 	char m_unk0x130[0x138 - 0x130]; // 0x130
-	float m_unk0x138;             // 0x138
-	float m_unk0x13c;             // 0x13c
-	char* m_unk0x140;             // 0x140
-	int m_unk0x144;               // 0x144
+	float m_builderAnimTime;      // 0x138 time since the builder animation changed. UNSURE-NAME
+	float m_builderAnimEnd;       // 0x13c UNSURE-NAME
+	char* m_queuedBuilderAnim;    // 0x140 played after the current cross-fade. UNSURE-NAME
+	int m_builderAnimSlot;        // 0x144 slot for the next builder animation, 0 or 1. UNSURE-NAME
 	int m_unk0x148;               // 0x148
-	int m_unk0x14c;               // 0x14c
-	float m_unk0x150;             // 0x150
-	float m_unk0x154;             // 0x154
+	int m_expression;             // 0x14c UNSURE-NAME
+	float m_expressionTime;       // 0x150 UNSURE-NAME
+	float m_expressionDelay;      // 0x154 UNSURE-NAME
 	char m_unk0x158[0x164 - 0x158]; // 0x158
-	float m_unk0x164;             // 0x164
-	float m_unk0x168;             // 0x168
-	int m_unk0x16c;               // 0x16c
-	float m_unk0x170;             // 0x170
-	float m_unk0x174;             // 0x174
-	int m_unk0x178;               // 0x178
-	int m_unk0x17c;               // 0x17c
+	float m_lookTime;             // 0x164 UNSURE-NAME
+	float m_lookDelay;            // 0x168 time until the next random head target. UNSURE-NAME
+	int m_headOverride;           // 0x16c last value passed to HeadOverride. UNSURE-NAME
+	float m_shieldTime;           // 0x170 time left on the shield. UNSURE-NAME
+	float m_shieldDuration;       // 0x174 UNSURE-NAME
+	int m_shieldTexture;          // 0x178 UNSURE-NAME
+	int m_shieldMaterial;         // 0x17c UNSURE-NAME
 	cTextureBlend m_forcedTexture;          // 0x180
 	int m_forcedMaterial;               // 0x188
-	Vector m_unk0x18c;             // 0x18c
-	void SetForcedMaterial(int); // PS2 (no PC body; return type assumed)
+	Vector m_footContactPos;       // 0x18c last ground contact of the body; flame trails start here. UNSURE-NAME
 	void SetForcedTexture(cTextureBlend&); // PS2 (no PC body; return type assumed)
 };
 

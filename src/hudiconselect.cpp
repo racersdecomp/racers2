@@ -106,7 +106,7 @@ void cMiniFigSelect::Begin(int p_id, const sVec2& p_pos, float p_scale, int p_fl
 
 	SetUpViewPort(m_pos, m_size);
 	m_sprite->ChangeMiniFigMode(6);
-	m_sprite->m_unk0x64->SetPos(g_racerSelectSpritePos);
+	m_sprite->m_body->SetPos(g_racerSelectSpritePos);
 	if (!m_unk0x48) {
 		FindMenuItemBounds();
 		sVec2 centre = HudMin();

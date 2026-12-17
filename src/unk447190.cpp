@@ -136,14 +136,14 @@ int cLegoNormalRacer::UpdateObject(float p_time)
 	// body's vtable load on), so only the mover reloads stay in the arms (the default arm's reload is the extra
 	// round-robin step knot.py asked for).
 	case tRacerModeOnFoot: {
-		cLegoSkeleton* mover = m_unk0x1f4->m_unk0x64;
+		cLegoSkeleton* mover = m_unk0x1f4->m_body;
 		Vector* dst = &m_position;
 		Vector* pos = mover->GetPos();
 		*dst = *pos;
 		dst->m_x = m_unk0x130.m_x + dst->m_x;
 		dst->m_y = m_unk0x130.m_y + dst->m_y;
 		dst->m_z = m_unk0x130.m_z + dst->m_z;
-		mover = m_unk0x1f4->m_unk0x64;
+		mover = m_unk0x1f4->m_body;
 		Quaternion* dstRot = &m_orientation;
 		Quaternion* rot = mover->GetRot();
 		*dstRot = *rot;
@@ -259,7 +259,7 @@ void cLegoNormalRacer::SetModeOnFoot()
 	m_unk0x1f8->DisableCar();
 	m_unk0x1f4->ChangeMiniFigMode(2);
 	m_unk0xdc = tRacerModeOnFoot;
-	ChangeCurrentMobile(m_currentMobile, (cGeneralMobile*) m_unk0x1f4->m_unk0x64);
+	ChangeCurrentMobile(m_currentMobile, (cGeneralMobile*) m_unk0x1f4->m_body);
 	if (m_unk0xa8) {
 		m_unk0xa8->m_pTarget = m_unk0x1f4;
 	}
@@ -283,7 +283,7 @@ void cLegoNormalRacer::SetModeStanding()
 {
 	m_unk0x1f4->ChangeMiniFigMode(6);
 	m_unk0xdc = tRacerModeStanding;
-	ChangeCurrentMobile(m_currentMobile, (cGeneralMobile*) m_unk0x1f4->m_unk0x64);
+	ChangeCurrentMobile(m_currentMobile, (cGeneralMobile*) m_unk0x1f4->m_body);
 }
 
 // FUNCTION: LEGORACERS2 0x447a40
