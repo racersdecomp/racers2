@@ -62,8 +62,8 @@ public:
 	// they reproduce the original's inline budget (whl1: the colour ctor of the surface record is cut there).
 	inline void ScaleContact(cMaterialPoint* own);
 	inline void ApplyWheelForce(cLegoCar* car, const Vector& force, const Vector& side);
-	inline void TyreMarks(cLegoCar* car, Vector& groundPoint, Vector* normal, int front);
-	inline void FlameTrails(cLegoCar* car, cLegoRacer* params, Vector& groundPoint, int front);
+	inline void TyreMarks(cLegoCar* car, Vector& groundPoint, Vector* normal, int rear);
+	inline void FlameTrails(cLegoCar* car, cLegoRacer* params, Vector& groundPoint, int rear);
 
 	Vector m_unk0x294;      // 0x294
 	Vector m_unk0x2a0;      // 0x2a0

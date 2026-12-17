@@ -131,35 +131,35 @@ void cLegoCar::InitialiseObject()
 		for (unsigned int i = 0; i < 4; i++) {
 			switch (i) {
 			case 1:
-				WheelIniter.m_unk0x130 = 0x20;
+				WheelIniter.m_wheelBit = 0x20;
 				break;
 			case 2:
-				WheelIniter.m_unk0x130 = 0x40;
+				WheelIniter.m_wheelBit = 0x40;
 				break;
 			case 3:
-				WheelIniter.m_unk0x130 = 0x80;
+				WheelIniter.m_wheelBit = 0x80;
 				break;
 			default:
-				WheelIniter.m_unk0x130 = 0x10;
+				WheelIniter.m_wheelBit = 0x10;
 				break;
 			}
 			if (i < 2) {
-				WheelIniter.m_unk0xf0.m_z = 4.0f;
-				WheelIniter.m_unk0xf0.m_x = 1.0f;
-				WheelIniter.m_unk0xf0.m_y = 1.0f;
+				WheelIniter.m_controlFactors.m_z = 4.0f;
+				WheelIniter.m_controlFactors.m_x = 1.0f;
+				WheelIniter.m_controlFactors.m_y = 1.0f;
 			}
 			else {
-				WheelIniter.m_unk0xf0.m_y = 4.0f;
-				WheelIniter.m_unk0xf0.m_x = 0.0f;
-				WheelIniter.m_unk0xf0.m_z = 6.0f;
+				WheelIniter.m_controlFactors.m_y = 4.0f;
+				WheelIniter.m_controlFactors.m_x = 0.0f;
+				WheelIniter.m_controlFactors.m_z = 6.0f;
 			}
-			WheelIniter.m_unk0x128 = 2.4f;
-			WheelIniter.m_unk0x12c = 0.02f;
-			WheelIniter.m_unk0x124 = 0.15f;
-			WheelIniter.m_unk0x118 = 30000.0f;
-			WheelIniter.m_unk0x11c = 4000.0f;
-			WheelIniter.m_unk0x120 = 0.6f;
-			WheelIniter.m_unk0x114 = 0.45f;
+			WheelIniter.m_friction = 2.4f;
+			WheelIniter.m_inverseSpinInertia = 0.02f;
+			WheelIniter.m_contactHeightScale = 0.15f;
+			WheelIniter.m_springStiffness = 30000.0f;
+			WheelIniter.m_damping = 4000.0f;
+			WheelIniter.m_restCompression = 0.6f;
+			WheelIniter.m_radius = 0.45f;
 			WheelIniter.m_name = String24("Car x Wheel x");
 			int digit = m_racer->m_unk0x58 + '0';
 			WheelIniter.m_name.m_name[4] = (char) digit;
@@ -426,10 +426,10 @@ void cLegoCar::InitialiseObject()
 	if (created == 1) {
 		ManageTextureAnimation(1, m_pRenderObject);
 	}
-	m_wheels[0]->m_unk0x27c = m_wheels[1];
-	m_wheels[1]->m_unk0x27c = m_wheels[0];
-	m_wheels[2]->m_unk0x27c = m_wheels[3];
-	m_wheels[3]->m_unk0x27c = m_wheels[2];
+	m_wheels[0]->m_partner = m_wheels[1];
+	m_wheels[1]->m_partner = m_wheels[0];
+	m_wheels[2]->m_partner = m_wheels[3];
+	m_wheels[3]->m_partner = m_wheels[2];
 	cLegoRacer* params = m_racer;
 	m_uprightState = -1;
 	m_wheelsOnGround = 0;
@@ -760,7 +760,7 @@ int cLegoCar::PreparePhysics()
 		do {
 			cLegoWheel* thisWheel = *wheel;
 			if (thisWheel->m_unk0x2ac != 0) {
-				sum += thisWheel->m_unk0x240;
+				sum += thisWheel->m_contactNormal;
 				touching++;
 			}
 			wheel++;
@@ -1028,8 +1028,8 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	// Zeroed by the constructor.
 	Vector sum(0.0f, 0.0f, 0.0f);
 	for (int i = 0; i < 4; i++) {
-		if (m_wheels[i]->m_unk0x280 != 0) {
-			Vector contact = m_wheels[i]->m_unk0x240;
+		if (m_wheels[i]->m_touchedObject != 0) {
+			Vector contact = m_wheels[i]->m_contactNormal;
 			count++;
 			sum.m_x += contact.m_x;
 			sum.m_y += contact.m_y;
@@ -1159,7 +1159,7 @@ void cLegoCar::SndCalcBestWheelSpeed()
 	float best = 0;
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
-		float value = (*wheel)->m_unk0x260;
+		float value = (*wheel)->m_spinSpeed;
 		float speed = AbsBits(value);
 		if (speed < 12.0f) {
 			speed = 12.0f;
@@ -1182,7 +1182,7 @@ void cLegoCar::SndCalcBestWheelSlip()
 	float best = 0.0f;
 	cLegoWheel** wheel = &m_wheels[2];
 	for (int i = 0; i < 2; i++, wheel++) {
-		float value = (*wheel)->m_unk0x284;
+		float value = (*wheel)->m_slipSpeed;
 		if (value > best) {
 			best = value;
 		}
@@ -1792,7 +1792,7 @@ void cLegoCar::SetFeedback(float p_feedback)
 		cLegoWheel** wheel = m_wheels;
 		for (int i = 2; i != 0; i--, wheel++) {
 			cLegoWheel* thisWheel = *wheel;
-			if (thisWheel && thisWheel->m_unk0x274 == 1) {
+			if (thisWheel && thisWheel->m_inContact == 1) {
 				acc = acc + 0.5f;
 			}
 		}
