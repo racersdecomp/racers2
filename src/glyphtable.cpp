@@ -60,17 +60,17 @@ sStringDef InitSpecialCharStrings[10] = {
 int NumInitSpecialCharStrings = 10;
 
 // FUNCTION: LEGORACERS2 0x4334c0
-void cSpecialCharManager::Initialise()
+void cLegoSpecialCharManager::Initialise()
 {
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_glyphStore = (sSpecialCharIcon*) mm->GetMemory(NumInitSpecialCharIcons * sizeof(sSpecialCharIcon), "Special Char Icons");
+	m_pSpecialCharIcons = (sSpecialCharIcon*) mm->GetMemory(NumInitSpecialCharIcons * sizeof(sSpecialCharIcon), "Special Char Icons");
 	mm = cMemorySystem::GetMemorySys();
-	m_stringStore = (sSpecialCharString*) mm->GetMemory(NumInitSpecialCharStrings * sizeof(sSpecialCharString), "Special Char Strings");
+	m_pSpecialCharStrings = (sSpecialCharString*) mm->GetMemory(NumInitSpecialCharStrings * sizeof(sSpecialCharString), "Special Char Strings");
 
 	int i;
 	const unsigned char* src;
 	wchar_t* dst;
-	sSpecialCharIcon* glyph = m_glyphStore;
+	sSpecialCharIcon* glyph = m_pSpecialCharIcons;
 	const sGlyphDef* gdef = InitSpecialCharIcons;
 	for (i = 0; i < NumInitSpecialCharIcons; i++, gdef++, glyph++) {
 		src = (const unsigned char*) gdef->m_name;
@@ -84,7 +84,7 @@ void cSpecialCharManager::Initialise()
 		AddSpecialCharIcon(glyph);
 	}
 
-	sSpecialCharString* str = m_stringStore;
+	sSpecialCharString* str = m_pSpecialCharStrings;
 	const sStringDef* sdef = InitSpecialCharStrings;
 	for (i = 0; i < NumInitSpecialCharStrings; i++, sdef++, str++) {
 		src = (const unsigned char*) sdef->m_name;
@@ -110,20 +110,20 @@ void cSpecialCharManager::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x433640
-void cSpecialCharManager::ShutDown()
+void cLegoSpecialCharManager::ShutDown()
 {
 	cMemorySystem* mm;
 
 	m_numSpecialCharStrings = 0;
 	m_numSpecialCharIcons = 0;
 	mm = cMemorySystem::GetMemorySys();
-	mm->FreeMemory(m_stringStore);
+	mm->FreeMemory(m_pSpecialCharStrings);
 	mm = cMemorySystem::GetMemorySys();
-	mm->FreeMemory(m_glyphStore);
+	mm->FreeMemory(m_pSpecialCharIcons);
 }
 
 // FUNCTION: LEGORACERS2 0x433680
-void cSpecialCharManager::LoadTextures()
+void cLegoSpecialCharManager::LoadTextures()
 {
 	int i;
 	cTextureRect tex;
@@ -140,7 +140,7 @@ void cSpecialCharManager::LoadTextures()
 }
 
 // FUNCTION: LEGORACERS2 0x433700
-void cSpecialCharManager::UnloadTextures()
+void cLegoSpecialCharManager::UnloadTextures()
 {
 	int i;
 	cTextureRect tex;
@@ -153,9 +153,9 @@ void cSpecialCharManager::UnloadTextures()
 }
 
 // FUNCTION: LEGORACERS2 0x433750
-void cSpecialCharManager::SetPlayerName(const sPlayerName& p_name, int p_index)
+void cLegoSpecialCharManager::SetPlayerName(const sPlayerName& p_name, int p_index)
 {
-	sSpecialCharString* str = m_stringStore + p_index;
+	sSpecialCharString* str = m_pSpecialCharStrings + p_index;
 	wchar_t* dst = str->m_string;
 	const wchar_t* src = p_name.m_chars;
 	do {

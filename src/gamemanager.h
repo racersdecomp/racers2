@@ -87,7 +87,7 @@ class cWeaponsManager;    // 0xac "Weapons Manager" (ctor 0x48fdd0; pickupmanage
 class cMenuManager;         // 0xb0 "Menu Manager" (ctor 0x41c310; frontend.h)
 class cNetworkControl;    // 0xb8 "Network App Layer" (ctor 0x4935b0; gamenet.h, PS2 pNetControl)
 class cBonusGameManager;        // 0xbc the current bonus game
-class cSpecialCharManager; // 0xb4 (specialglyphs.h)
+class cLegoSpecialCharManager; // 0xb4 (specialglyphs.h)
 class cDemoManager;      // 0xc8 the attract mode (attractmode.h)
 class cReverbAreaManager;    // 0xc4 "ReverbManager" (ctor 0x43d720)
 class cLegoFontManager;  // 0xcc PS2 pFontManager (ctor 0x42ce60; fontset.h)
@@ -496,7 +496,7 @@ public:
 	cSecondaryEffectsManager* m_pSecondaryEffectsManager; // 0xa8
 	cWeaponsManager* m_pWeaponsManager;   // 0xac
 	cMenuManager* m_pMenuManager;        // 0xb0 "Menu Manager" (frontend.h)
-	cSpecialCharManager* m_pSpecialCharManager; // 0xb4 PS2 cLegoSpecialCharManager*
+	cLegoSpecialCharManager* m_pSpecialCharManager; // 0xb4
 	cNetworkControl* m_pNetControl;  // 0xb8 PS2 pNetControl
 	cBonusGameManager* m_pBonusGameManager; // 0xbc PS2 cBonusGameManager*
 	cKillSphereSupervisor* m_pKillSphereSupervisor; // 0xc0 PS2 pKillSphereSupervisor

@@ -26,18 +26,15 @@ struct sSpecialCharString {
 };
 
 struct sPlayerName;
-// VTABLE: LEGORACERS2 0x52f57c
-// SIZE 0xa4
+// PS2 Special Chars.cpp: the platform-neutral table; Initialise / ShutDown are pure (the PS2 vtable has two
+// empty slots). The game's instance is the derived cLegoSpecialCharManager.
+// SIZE 0x9c
 class cSpecialCharManager {
 public:
-	// Inline in 0x407250 (the Game Manager news it): the four fields are stored before the vptr.
-	cSpecialCharManager() : m_numSpecialCharIcons(0), m_numSpecialCharStrings(0), m_glyphStore(0), m_stringStore(0) {}
+	cSpecialCharManager() : m_numSpecialCharIcons(0), m_numSpecialCharStrings(0) {}
 
-	virtual void Initialise();                                               // fill from the tables at 0x53fcf0 / 0x53fe10 (glyphtable.cpp)
-	virtual void ShutDown();                                               // reset and free
-	void LoadTextures();                                               // load the glyph textures
-	void UnloadTextures();                                               // release the glyph textures
-	void SetPlayerName(const sPlayerName& p_name, int p_index);             // set string p_index's replacement
+	virtual void Initialise() = 0;
+	virtual void ShutDown() = 0;
 	void AddSpecialCharIcon(sSpecialCharIcon* p_glyph);                         // add a glyph
 	void SetNewSpecialCharIconTexture(int p_glyph, cTextureRect& p_texture);    // set its texture
 	int GetSpecialCharIconTextureIndex(int p_glyph);                                     // its texture
@@ -62,9 +59,26 @@ public:
 	int m_numSpecialCharIcons;                // 0x54
 	sSpecialCharString* m_pSpecialCharStrings[16];  // 0x58
 	int m_numSpecialCharStrings;               // 0x98
-	sSpecialCharIcon* m_glyphStore;    // 0x9c storage allocated by Initialise
-	sSpecialCharString* m_stringStore;  // 0xa0
 	int IsCharASpecialCharIcon(unsigned short*, int&, cTextString*, sOverlayProps&, float&); // PS2 (no PC body; return type assumed)
+};
+
+// PS2 Lego Special Chars.cpp (DWARF size 0xa4): the game's glyph / macro set. Initialise allocates the two
+// stores (PS2 names them like the base's pointer arrays, which they fill) from the tables in glyphtable.cpp.
+// The Game Manager news it; its inline ctor stores the four fields before the vptr (0x407250).
+// VTABLE: LEGORACERS2 0x52f57c
+// SIZE 0xa4
+class cLegoSpecialCharManager : public cSpecialCharManager {
+public:
+	cLegoSpecialCharManager() : m_pSpecialCharIcons(0), m_pSpecialCharStrings(0) {}
+
+	virtual void Initialise();                                    // fill from the tables at 0x53fcf0 / 0x53fe10
+	virtual void ShutDown();                                      // reset and free
+	void LoadTextures();                                          // load the glyph textures
+	void UnloadTextures();                                        // release the glyph textures
+	void SetPlayerName(const sPlayerName& p_name, int p_index);   // set string p_index's replacement
+
+	sSpecialCharIcon* m_pSpecialCharIcons;     // 0x9c storage allocated by Initialise
+	sSpecialCharString* m_pSpecialCharStrings; // 0xa0
 };
 
 class cLocalisationStringsManager;

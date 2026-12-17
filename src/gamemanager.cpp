@@ -162,7 +162,7 @@ void sGameData::SetPlayerName(const sPlayerName& p_name, int p_index)
 {
 	m_playerName[p_index] = p_name;
 	if (g_overlayManager.m_pSpecialCharManager != 0) {
-		g_overlayManager.m_pSpecialCharManager->SetPlayerName(p_name, p_index);
+		static_cast<cLegoSpecialCharManager*>(g_overlayManager.m_pSpecialCharManager)->SetPlayerName(p_name, p_index);
 	}
 }
 

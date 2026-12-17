@@ -252,7 +252,7 @@ void cGameManager::InitialiseObject()
 		m_pMenuManager->GetControl().SetNoAutoDelete(1);
 		m_pMenuManager->InitialiseObject();
 
-		m_pSpecialCharManager = new cSpecialCharManager;
+		m_pSpecialCharManager = new cLegoSpecialCharManager;
 		m_pSpecialCharManager->Initialise();
 
 		sInitNetworkControl networkDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Network App Layer"), &String24(g_emptyName)));
