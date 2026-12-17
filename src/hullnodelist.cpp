@@ -11,65 +11,65 @@
 scChilds::scChilds()
 {
 	m_physics = 0;
-	m_unk0x04 = 0;
-	m_unk0x08 = 0;
-	m_unk0x0c = 0;
-	m_unk0x10 = 0;
+	m_shellIndices = 0;
+	m_numChildren = 0;
+	m_shells = 0;
+	m_numShells = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4fa600
 scChilds::~scChilds()
 {
-	if (m_unk0x0c) {
-		for (int i = 0; i < m_unk0x10; i++) {
-			cCollisionSystem::FreeMemory(m_unk0x0c[i]);
+	if (m_shells) {
+		for (int i = 0; i < m_numShells; i++) {
+			cCollisionSystem::FreeMemory(m_shells[i]);
 		}
-		delete m_unk0x0c;
+		delete m_shells;
 	}
 
 	if (m_physics) {
 		delete m_physics;
 	}
 
-	if (m_unk0x04) {
-		delete m_unk0x04;
+	if (m_shellIndices) {
+		delete m_shellIndices;
 	}
 
-	m_unk0x08 = 0;
-	m_unk0x10 = 0;
+	m_numChildren = 0;
+	m_numShells = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4fa670
-char* scChilds::FUN_004fa670(char* p_dst, int& p_size, int p_arg)
+char* scChilds::Write(char* p_dst, int& p_size, int p_arg)
 {
 	char* dst = p_dst;
 
-	if (!m_unk0x10) {
+	if (!m_numShells) {
 		return dst;
 	}
 
 	int count;
 	const void* src;
-	count = m_unk0x08 * 0x30;
+	count = m_numChildren * 0x30;
 	src = m_physics;
 	COPY_VARS(dst, src, count, copy0);
 	dst += count;
 	p_size += count;
 
-	count = m_unk0x08 * 4;
-	src = m_unk0x04;
+	count = m_numChildren * 4;
+	src = m_shellIndices;
 	COPY_VARS(dst, src, count, copy1);
 	dst += count;
 	p_size += count;
 
-	count = m_unk0x10 * 4;
-	src = m_unk0x0c;
+	count = m_numShells * 4;
+	src = m_shells;
 	COPY_VARS(dst, src, count, copy2);
 	dst += count;
 	p_size += count;
 
-	for (int i = 0; i < m_unk0x10; i++) {
-		dst = m_unk0x0c[i]->Write(dst, count, p_arg);
+	for (int i = 0; i < m_numShells; i++) {
+		dst = m_shells[i]->Write(dst, count, p_arg);
 		p_size += count;
 	}
 
@@ -79,20 +79,20 @@ char* scChilds::FUN_004fa670(char* p_dst, int& p_size, int p_arg)
 // FUNCTION: LEGORACERS2 0x4fa790
 char* scChilds::Read(char* p_base)
 {
-	if (!m_unk0x10) {
+	if (!m_numShells) {
 		return p_base;
 	}
 
 	char* base = p_base;
 	m_physics = (scPhysics*) base;
-	base += m_unk0x08 * 0x30;
-	m_unk0x04 = (int*) base;
-	base += m_unk0x08 * 4;
-	m_unk0x0c = (cCollisionShell**) base;
-	base += m_unk0x10 * 4;
-	for (int i = 0; i < m_unk0x10; i++) {
-		m_unk0x0c[i] = (cCollisionShell*) base;
-		base = m_unk0x0c[i]->Read(base);
+	base += m_numChildren * 0x30;
+	m_shellIndices = (int*) base;
+	base += m_numChildren * 4;
+	m_shells = (cCollisionShell**) base;
+	base += m_numShells * 4;
+	for (int i = 0; i < m_numShells; i++) {
+		m_shells[i] = (cCollisionShell*) base;
+		base = m_shells[i]->Read(base);
 	}
 
 	return base;
@@ -101,21 +101,21 @@ char* scChilds::Read(char* p_base)
 // FUNCTION: LEGORACERS2 0x4fa7f0
 cCollisionObject** scChilds::AddCollisionObjects(cCollisionObject* p_owner, int& p_count)
 {
-	if (!m_unk0x08) {
+	if (!m_numChildren) {
 		p_count = 0;
 		return 0;
 	}
 
-	int count = m_unk0x08;
+	int count = m_numChildren;
 	p_count = count;
 	cCollisionObject** objects = (cCollisionObject**) operator new(count * 4);
-	for (int i = 0; i < m_unk0x08; i++) {
+	for (int i = 0; i < m_numChildren; i++) {
 		cAtomPhysics* owner = p_owner->m_owner;
-		cCollisionObject* object = cCollisionSystem::Add(m_unk0x0c[m_unk0x04[i]], owner);
+		cCollisionObject* object = cCollisionSystem::Add(m_shells[m_shellIndices[i]], owner);
 		objects[i] = object;
 		object->m_parent = p_owner;
 		object->m_index = i;
-		int local = p_owner->m_unk0x3c.m_type;
+		int local = p_owner->m_partitionerInfo.m_type;
 		objects[i]->Update(p_owner->m_placement, m_physics[i], local);
 	}
 

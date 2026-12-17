@@ -549,7 +549,7 @@ void cCinematicOperator::DoFirstPersonView()
 {
 	cAtomPhysics* target = m_entry.m_followTarget;
 	// The first collision box of the car's shell (scShape::m_boxes): its half length.
-	scShape& shape = target->m_pCollObject->m_model->m_unk0x04; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	scShape& shape = target->m_pCollObject->m_model->m_shape; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	float len;
 	if (shape.m_numBoxes != 0) {
 		len = shape.m_boxes->m_half.m_z;

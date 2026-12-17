@@ -47,15 +47,14 @@ const float cWeaponIcespikes::m_MeltTime = 2.0f;
 // GLOBAL: LEGORACERS2 0x533748
 const float cWeaponIcespikes::m_ShatterTime = 1.4f;
 
-// Set to 1 once the shard directions have been computed (0x485d40).
+// Set once the shard start shapes have been computed.
 // GLOBAL: LEGORACERS2 0x5740a0
 int cWeaponIcespikes::m_PositionsSet;
 
 // GLOBAL: LEGORACERS2 0x5741c0
 sIceShardDirs cWeaponIcespikes::m_ShardPositions[16];
 
-// Description of the crystal ("Weapon slizer" is the name copied from the slizer disk), 0xf0 bytes,
-// filled by the compiler's initialiser 0x485ae0.
+// Description of the spike weapon; its name string "Weapon slizer" is the slizer disk's.
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5740a8
 sInitLegoWeapon DefaultLWIcespikesInit = sInitLegoWeapon(sInitGeneralMobile(sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
@@ -71,17 +70,17 @@ cWeaponIcespikes::cWeaponIcespikes(sInitLegoWeapon* p_desc) : cWeapon(p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x485d00
-sIceShardHead::sIceShardHead(int p_a)
+sIceShardHead::sIceShardHead(int p_type)
 {
-	m_unk0x00 = p_a;
-	m_unk0x08 = 0;
+	m_type = p_type;
+	m_flags = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x485d40
 void cWeaponIcespikes::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		m_unk0x194 = gpRenderer->LoadTexture("game data\\arctic\\textures\\icecrystal.tga", 0, -1, 1, 1);
+		m_textureHandle = gpRenderer->LoadTexture("game data\\arctic\\textures\\icecrystal.tga", 0, -1, 1, 1);
 
 		// opaque white vertex colour (255 in every byte)
 		int i255 = FloatToInt(255.0f);
@@ -95,17 +94,17 @@ void cWeaponIcespikes::InitialiseObject()
 		cTextureUV uv1(1.0f, 1.0f);
 		cTextureUV uv2(1.0f, 0.0f);
 
-		sIceShard* shard = m_unk0x198;
+		sIceShard* shard = m_shards;
 		for (int i = 16; i != 0; i--) {
 			sIceVertex* v = shard->FUN_inline_Vertices();
-			shard->m_unk0x00.m_unk0x04 = 2;
+			shard->m_head.m_blend = 2;
 			v[0].m_uv = uv0;
 			v[1].m_uv = uv1;
 			v[2].m_uv = uv2;
 			v[0].m_color = color;
 			v[1].m_color = color;
 			v[2].m_color = color;
-			shard->m_unk0x00.m_unk0x0c = m_unk0x194;
+			shard->m_head.m_texture = m_textureHandle;
 			shard++;
 		}
 
@@ -149,7 +148,7 @@ void cWeaponIcespikes::InitialiseObject()
 void cWeaponIcespikes::ShutDownObject()
 {
 	cWeapon::ShutDownObject();
-	gpRenderer->UnloadTexture(m_unk0x194, 1);
+	gpRenderer->UnloadTexture(m_textureHandle, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x485fb0
@@ -192,8 +191,8 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 	int result = cWeapon::UpdateObject(p_time);
 
 	if (m_state >= tWeaponStateReleased) {
-		m_unk0x9e8 = m_unk0x9dc;
-		m_unk0x9e8.m_y = m_unk0x9d8 + m_unk0x9e8.m_y;
+		m_spikePosition = m_basePosition;
+		m_spikePosition.m_y = m_heightOffset + m_spikePosition.m_y;
 
 		int state = m_unk0x188;
 		switch (state) {
@@ -201,16 +200,16 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 			float time = p_time + m_unk0x18c;
 			m_unk0x18c = time;
 			float rise = time * (1.0f / cWeaponIcespikes::m_RiseTime);
-			m_unk0x9d8 = rise * cWeaponIcespikes::m_MaxHeight;
+			m_heightOffset = rise * cWeaponIcespikes::m_MaxHeight;
 
 			if (time > cWeaponIcespikes::m_RiseTime) {
 				m_unk0x18c = 0.0f;
 				m_unk0x188 = tIceSpikeStateHolding;
-				m_unk0x9d8 = cWeaponIcespikes::m_MaxHeight;
+				m_heightOffset = cWeaponIcespikes::m_MaxHeight;
 			}
 
-			m_unk0x9dc.m_x = cRandom::GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_unk0x9dc.m_x;
-			m_unk0x9dc.m_z = cRandom::GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_unk0x9dc.m_z;
+			m_basePosition.m_x = cRandom::GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_basePosition.m_x;
+			m_basePosition.m_z = cRandom::GetRandomWrapper()->FUN_inline_RandSigned(0.1f, 0.05f) + m_basePosition.m_z;
 			break;
 		}
 		case tIceSpikeStateHolding: {
@@ -228,7 +227,7 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 			m_unk0x18c = time;
 			float invMelt = 1.0f / cWeaponIcespikes::m_MeltTime;
 			float frac = invMelt * time;
-			m_unk0x9d8 = (1.0f - frac) * cWeaponIcespikes::m_MaxHeight;
+			m_heightOffset = (1.0f - frac) * cWeaponIcespikes::m_MaxHeight;
 
 			if (time > cWeaponIcespikes::m_MeltTime) {
 				DeactivateWeapon();
@@ -239,10 +238,10 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 			float time = p_time + m_unk0x18c;
 			m_unk0x18c = time;
 			float offset = (1.0f - (2.0f / cWeaponIcespikes::m_MeltTime) * time) * cWeaponIcespikes::m_MaxHeight;
-			m_unk0x9d8 = offset;
+			m_heightOffset = offset;
 
 			if (offset < 0.0f) {
-				m_unk0x9d8 = 0.0f;
+				m_heightOffset = 0.0f;
 			}
 
 			if (time > cWeaponIcespikes::m_ShatterTime) {
@@ -260,22 +259,22 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 			col[0] = (unsigned char) fadeInt;
 			col[1] = (unsigned char) fadeInt;
 			col[2] = (unsigned char) fadeInt;
-			m_unk0x9f4 = *(int*) col;
+			m_shardColour = *(int*) col;
 
-			sIceShard* shard = m_unk0x198;
+			sIceShard* shard = m_shards;
 			Vector* vel = &m_vel;
 			for (int i = 16; i != 0; i--) {
 				sIceVertex* vertices = shard->FUN_inline_Vertices();
-				*vel = shard->m_unk0x70;
+				*vel = shard->m_velocity;
 				*vel *= p_time;
 
-				float cosA = shard->m_unk0x80;
-				float sinA = shard->m_unk0x7c;
-				Vector pivot = shard->m_unk0x58;
+				float cosA = shard->m_spinCos;
+				float sinA = shard->m_spinSin;
+				Vector pivot = shard->m_centre;
 
 				for (int j = 0; j < 3; j++) {
 					Vector relative = vertices[j].m_pos;
-					relative -= shard->m_unk0x58;
+					relative -= shard->m_centre;
 					float y = relative.m_y;
 					relative.m_y = y * cosA - relative.m_z * sinA;
 					relative.m_z = relative.m_z * cosA + y * sinA;
@@ -284,10 +283,10 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 					vertices[j].m_pos = relative;
 				}
 
-				shard->m_unk0x58 += *vel;
+				shard->m_centre += *vel;
 				float fall = cMobilePhysics::AccelDueToGravity * p_time;
-				shard->m_unk0x70.m_y = fall + shard->m_unk0x70.m_y;
-				int colour = m_unk0x9f4;
+				shard->m_velocity.m_y = fall + shard->m_velocity.m_y;
+				int colour = m_shardColour;
 				vertices[0].m_color = colour;
 				vertices[1].m_color = colour;
 				vertices[2].m_color = colour;
@@ -301,7 +300,7 @@ int cWeaponIcespikes::UpdateObject(float p_time)
 			break;
 		}
 
-		SetPos(m_unk0x9e8);
+		SetPos(m_spikePosition);
 		result = 1;
 	}
 
@@ -313,7 +312,7 @@ void cWeaponIcespikes::Render()
 {
 	if (m_state == tWeaponStateReleased && m_unk0x188 > tIceSpikeStateStart) {
 		if (m_unk0x188 >= tIceSpikeStateShattered) {
-			sIceShard* shard = m_unk0x198;
+			sIceShard* shard = m_shards;
 
 			for (int i = 16; i != 0; i--) {
 				cRenderer* renderer = gpRenderer;
@@ -356,10 +355,10 @@ int cWeaponIcespikes::DropASpike()
 		return 0;
 	}
 
-	m_unk0x9dc = spikePos;
-	m_unk0x9dc.m_y = m_unk0x9dc.m_y - (cWeaponIcespikes::m_MaxHeight + cWeaponIcespikes::m_FudgeVertical);
-	m_unk0x9d8 = 0.0f;
-	SetPos(m_unk0x9dc);
+	m_basePosition = spikePos;
+	m_basePosition.m_y = m_basePosition.m_y - (cWeaponIcespikes::m_MaxHeight + cWeaponIcespikes::m_FudgeVertical);
+	m_heightOffset = 0.0f;
+	SetPos(m_basePosition);
 
 	static const sIceStaticVec Empty(0.0f, 0.0f, 0.0f);
 	static const sIceStaticVec ForwardDir(0.0f, 0.0f, 1.0f);
@@ -377,12 +376,12 @@ void cWeaponIcespikes::ShatterSpike()
 	m_unk0x18c = 0.0f;
 	SleepWeaponCollision();
 
-	sIceShard* shard = m_unk0x198;
+	sIceShard* shard = m_shards;
 	sIceShardDirs* dirs = cWeaponIcespikes::m_ShardPositions;
 
 	for (int i = 0; i < 16; i++) {
-		shard->m_unk0x58 = dirs->m_centre;
-		shard->m_unk0x58 += m_unk0x9e8;
+		shard->m_centre = dirs->m_centre;
+		shard->m_centre += m_spikePosition;
 
 		for (int j = 0; j < 3; j++) {
 			Vector local;
@@ -401,16 +400,16 @@ void cWeaponIcespikes::ShatterSpike()
 			local.m_x = FUN_inline_SignedRandFloatCall(cWeaponIcespikes::m_ShardSizeRandom) + local.m_x;
 			local.m_y = FUN_inline_SignedRandFloatCall(cWeaponIcespikes::m_ShardSizeRandom) + local.m_y;
 			local.m_z = FUN_inline_SignedRandFloatCall(cWeaponIcespikes::m_ShardSizeRandom) + local.m_z;
-			local += m_unk0x9e8;
+			local += m_spikePosition;
 			shard->FUN_inline_Vertices()[j].m_pos = local;
 		}
 
-		shard->m_unk0x70.m_x = FUN_inline_SignedRandFloat(cWeaponIcespikes::m_ShardVelMax);
-		shard->m_unk0x70.m_y = FUN_inline_SignedRandFloat(cWeaponIcespikes::m_ShardVelMax + cWeaponIcespikes::m_ShardVelMax);
-		shard->m_unk0x70.m_z = FUN_inline_SignedRandFloat(cWeaponIcespikes::m_ShardVelMax);
+		shard->m_velocity.m_x = FUN_inline_SignedRandFloat(cWeaponIcespikes::m_ShardVelMax);
+		shard->m_velocity.m_y = FUN_inline_SignedRandFloat(cWeaponIcespikes::m_ShardVelMax + cWeaponIcespikes::m_ShardVelMax);
+		shard->m_velocity.m_z = FUN_inline_SignedRandFloat(cWeaponIcespikes::m_ShardVelMax);
 		float spin = FUN_inline_SignedRandFloat(cWeaponIcespikes::m_ShardMaxRot);
-		shard->m_unk0x7c = sinf(spin);
-		shard->m_unk0x80 = cosf(spin);
+		shard->m_spinSin = sinf(spin);
+		shard->m_spinCos = cosf(spin);
 
 		shard++;
 		dirs++;
@@ -441,7 +440,7 @@ int cWeaponIcespikes::UpdatePhysics()
 	return 1;
 }
 
-// Same code as cWeaponOilslick::VTable0x58 (0x488b00), which the original's vtable shares.
+// Identical to cWeaponOilslick::ActivateWeapon; the vtables share one copy.
 // FUNCTION: LEGORACERS2 0x488b00 FOLDED
 void cWeaponIcespikes::ActivateWeapon(cLegoRacer* p_a)
 {

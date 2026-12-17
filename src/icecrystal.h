@@ -4,12 +4,11 @@
 #include "weapon.h"
 
 // Unit 0x485a10 - 0x486a90: the ice crystal weapon (texture "game data\arctic\textures\icecrystal.tga",
-// kind 9 at +0x180). It is built like the slizer disk: created by hand (not through a factory),
-// a cWeapon subclass of 0x9f8 bytes with a ring of 16 shards, each of them a small particle
-// record. Everything about the class is provisional.
+// kind 9 at +0x180). Created directly, not through a factory: a cWeapon subclass with a ring of
+// 16 shards, each a one-triangle primitive. The class layout is provisional.
 
-// Two vectors (0x18 bytes); arrays of them are built by the vector constructor iterator, the
-// default constructor being the empty out-of-line 0x409190.
+// Two vectors (0x18 bytes). Arrays of them are built by the vector constructor iterator, so the
+// default constructor is empty and out of line.
 struct sIceVecPair {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sIceVecPair() {}
@@ -17,20 +16,21 @@ struct sIceVecPair {
 	Vector m_unk0x0c;
 };
 
-// First 0x10 bytes of a shard; the constructor at 0x485d00 takes the first field.
+// The primitive header of a shard (display.h sPrimitive): the renderer reads type, blend mode,
+// flags and texture.
 // SIZE 0x10
 struct sIceShardHead {
-	sIceShardHead(int p_a); // 0x485d00
+	sIceShardHead(int p_type); // 0x485d00
 
-	int m_unk0x00;   // 0x00
-	int m_unk0x04;   // 0x04
-	short m_unk0x08; // 0x08
+	int m_type;      // 0x00 ePrimType UNSURE-NAME
+	int m_blend;     // 0x04 eTransparencyType UNSURE-NAME
+	short m_flags;   // 0x08 UNSURE-NAME
 	short m_unk0x0a; // 0x0a
-	int m_unk0x0c;   // 0x0c
+	int m_texture;   // 0x0c UNSURE-NAME
 };
 
-// A vertex of a shard's triangle (0x18 bytes): position, colour, texture coordinates. Overlays
-// sIceShard::m_unk0x10 (whose constructor-iterator type is sIceVecPair).
+// A vertex of a shard's triangle: position, colour, texture coordinates. Overlays
+// sIceShard::m_vertices, which is declared as sIceVecPair for its constructor iterator.
 struct sIceVertex {
 	Vector m_pos;
 	unsigned int m_color;
@@ -40,32 +40,32 @@ struct sIceVertex {
 // One of the 16 shards (0x84 bytes).
 // SIZE 0x84
 struct sIceShard {
-	sIceShard() : m_unk0x00(0) {}
+	sIceShard() : m_head(0) {}
 
-	sIceShardHead m_unk0x00;  // 0x00
-	sIceVecPair m_unk0x10[3]; // 0x10
-	Vector m_unk0x58;          // 0x58 centre
-	char m_unk0x64[0x0c];     // 0x64
-	Vector m_unk0x70;          // 0x70 velocity
-	float m_unk0x7c;          // 0x7c sin of the spin step
-	float m_unk0x80;          // 0x80 cos of the spin step
+	sIceShardHead m_head;       // 0x00 UNSURE-NAME
+	sIceVecPair m_vertices[3];  // 0x10 three sIceVertex UNSURE-NAME
+	Vector m_centre;            // 0x58 pivot of the spin UNSURE-NAME
+	char m_unk0x64[0x0c];       // 0x64
+	Vector m_velocity;          // 0x70 UNSURE-NAME
+	float m_spinSin;            // 0x7c sine of the spin step UNSURE-NAME
+	float m_spinCos;            // 0x80 cosine of the spin step UNSURE-NAME
 
-	sIceVertex* FUN_inline_Vertices() { return (sIceVertex*) m_unk0x10; }
+	sIceVertex* FUN_inline_Vertices() { return (sIceVertex*) m_vertices; }
 };
 
-// Per shard, four vectors computed by 0x485d40: the shard's centre offset (0, 5, 0), the two
-// outer vertices on a ring of radius 2.4 and a third vertex on the half-radius ring.
+// Start shape of one shard: the centre offset (0, m_MaxHeight, 0), two outer vertices on a ring of
+// radius m_ShardBaseRadius and a third on the half-radius ring.
 struct sIceShardDirs {
 	sIceShardDirs() {}
 
-	Vector m_centre; // 0x00 (four named members: an array of Vector would be built with the vector ctor iterator, 0x485ac0 has none)
+	Vector m_centre; // 0x00 (named members: an array of Vector would need the vector constructor iterator)
 	Vector m_outer1; // 0x0c
 	Vector m_outer2; // 0x18
 	Vector m_inner;  // 0x24
 };
 
 
-// cWeaponIcespikes::m_unk0x188, the life of the spike after UseWeapon. UNSURE-NAME
+// Values of cLegoWeapon::m_unk0x188: the life of the spike after UseWeapon. UNSURE-NAME
 enum eIceSpikeState {
 	tIceSpikeStateStart = 1,
 	tIceSpikeStateRising = 2,
@@ -113,12 +113,12 @@ public:
 	int DropASpike();
 	void ShatterSpike();
 
-	int m_unk0x194;            // 0x194 texture handle
-	sIceShard m_unk0x198[16];  // 0x198
-	float m_unk0x9d8;          // 0x9d8
-	Vector m_unk0x9dc;          // 0x9dc
-	Vector m_unk0x9e8;          // 0x9e8
-	int m_unk0x9f4;            // 0x9f4
+	int m_textureHandle;       // 0x194 UNSURE-NAME
+	sIceShard m_shards[16];    // 0x198 UNSURE-NAME
+	float m_heightOffset;      // 0x9d8 height above m_basePosition UNSURE-NAME
+	Vector m_basePosition;     // 0x9dc buried start position UNSURE-NAME
+	Vector m_spikePosition;    // 0x9e8 UNSURE-NAME
+	int m_shardColour;         // 0x9f4 fading vertex colour UNSURE-NAME
 };
 
 // 0x576f98 is g_hitAnIceSpike (eventnames.h).

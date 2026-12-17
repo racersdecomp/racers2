@@ -19,8 +19,8 @@ char* cCollisionShell::Write(char* p_dst, int& p_size, int p_arg)
 	COPY_VARS(dst, this, count, copy);
 	((cCollisionShell*) p_dst)->m_unk0x4c = 0;
 	p_size += 0x50;
-	char* next = m_unk0x04.Write(p_dst + sizeof(cCollisionShell), p_size, p_arg);
-	return m_unk0x38.FUN_004fa670(next, p_size, p_arg);
+	char* next = m_shape.Write(p_dst + sizeof(cCollisionShell), p_size, p_arg);
+	return m_childs.Write(next, p_size, p_arg);
 }
 
 // FUNCTION: LEGORACERS2 0x4fab80

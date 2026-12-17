@@ -273,7 +273,7 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 	m_b = p_objB;
 	m_unk0x4c6c = 0;
 
-	if (p_objA->m_unk0x3c.m_type == tPhysicsGroupAlwaysHit || p_objB->m_unk0x3c.m_type == tPhysicsGroupAlwaysHit) {
+	if (p_objA->m_partitionerInfo.m_type == tPhysicsGroupAlwaysHit || p_objB->m_partitionerInfo.m_type == tPhysicsGroupAlwaysHit) {
 		cCollisionInfo* contact = &m_contacts[m_count];
 		Vector up;
 
@@ -315,10 +315,10 @@ int scCollisionManager::Intersect(cCollisionObject* p_objA, cCollisionObject* p_
 	rel->m_rot.GetMatMulTransposedFirst(placementA->m_rot, placementB->m_rot);
 
 	int first = m_count;
-	scShape* shapeA = &m_a->m_model->m_unk0x04;
-	scShape* shapeB = &m_b->m_model->m_unk0x04;
+	scShape* shapeA = &m_a->m_model->m_shape;
+	scShape* shapeB = &m_b->m_model->m_shape;
 
-	if (m_b->m_unk0x88 & 0x80000000) {
+	if (m_b->m_indexAndFlags & 0x80000000) {
 		if (!ShapeBoxRayIntersect(shapeA, shapeB->m_boxes)) {
 			return 0;
 		}

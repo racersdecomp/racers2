@@ -10,12 +10,12 @@
 char* cCollisionShell::Read(char* p_base)
 {
 	((cCollisionShell*) p_base)->m_unk0x4c = 0;
-	if (m_unk0x00 != 0x82) {
+	if (m_type != 0x82) {
 		return 0;
 	}
 
-	char* end = m_unk0x04.Read(p_base + sizeof(cCollisionShell));
-	return m_unk0x38.Read(end);
+	char* end = m_shape.Read(p_base + sizeof(cCollisionShell));
+	return m_childs.Read(end);
 }
 
 // FUNCTION: LEGORACERS2 0x4fa930

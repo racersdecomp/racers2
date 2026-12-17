@@ -10,21 +10,21 @@
 
 // FUNCTION: LEGORACERS2 0x4d78b0
 cCollisionShell::cCollisionShell(const scOBox& p_box)
-	: m_unk0x00(0x82), m_unk0x4c(0)
+	: m_type(0x82), m_unk0x4c(0)
 {
-	m_unk0x04.Reset();
-	m_unk0x04.Allocate(0, 1, 0, 0);
+	m_shape.Reset();
+	m_shape.Allocate(0, 1, 0, 0);
 	ResetBoundingBox(p_box);
 }
 
 // FUNCTION: LEGORACERS2 0x4d7910
 void cCollisionShell::ResetBoundingBox(const scOBox& p_box)
 {
-	m_unk0x04.m_numBoxes = 1;
-	*m_unk0x04.m_boxes = p_box;
+	m_shape.m_numBoxes = 1;
+	*m_shape.m_boxes = p_box;
 	Vector tmp1;
 	Vector tmp2;
-	m_bounds = scBoundingVolume(m_unk0x04.GetPmin(), m_unk0x04.GetPmax());
+	m_bounds = scBoundingVolume(m_shape.GetPmin(), m_shape.GetPmax());
 }
 
 // FUNCTION: LEGORACERS2 0x4d7bc0
@@ -34,28 +34,22 @@ cCollisionShell::~cCollisionShell()
 
 // FUNCTION: LEGORACERS2 0x4d7be0
 cCollisionShell::cCollisionShell(cTerrain2* p_source)
-	: m_unk0x00(0x82), m_unk0x04(p_source), m_unk0x4c(0)
+	: m_type(0x82), m_shape(p_source), m_unk0x4c(0)
 {
 	Vector tmp1;
 	Vector tmp2;
-	m_bounds = scBoundingVolume(m_unk0x04.GetPmin(), m_unk0x04.GetPmax());
-	// match-only DEAD-DEBUG-PAD (cfs1, cfs2, rep11; accepted by the user 2026-12-08): the original's compiled-out collision
-	// debug code. It is written with the real debug hooks (PS2 scDebug Output.cpp DebugStaticObject / pDebugMobileObject /
-	// pDebugStaticPhysics / pDebugMobilePhysics, set by scCollisionManager::Intersect): point the physics hooks at the part
-	// of this shell (body, parent, sub-body, child placement) the debug objects use. The exact statements are a
-	// reconstruction; what the bytes fix (rep11, measured): dead code emits nothing but counts toward the ctor's F.size
-	// (inline budget 2 * F.size, CTOR-FSIZE-IMPLICIT), so the original carried ~560-620 IL of it for all 8 corner
-	// Vector(x,y,z) of the bounds ctor to inline with Dot still a call; and it was CALL-FREE: every call in a dead block
-	// (even an empty inline Draw or an out-of-line one) is one more inline-candidate site and needs ~+300 IL more
-	// (1 call: ~860-960 IL, 2 calls: ~1200), so no scDebug Draw calls here (RULE DEAD-CALL-SITES).
+	m_bounds = scBoundingVolume(m_shape.GetPmin(), m_shape.GetPmax());
+	// match-only DEAD-DEBUG-PAD: a reconstruction of the compiled-out collision debug code (it points the debug
+	// physics hooks at the matching part of this shell). It emits nothing but counts toward the inline budget of
+	// the bounds constructor, so it must contain no calls.
 	if (0) {
-		for (int i = 0; i < m_unk0x38.m_unk0x08; i++) {
-			cCollisionShell* child = m_unk0x38.m_unk0x0c[m_unk0x38.m_unk0x04[i]];
+		for (int i = 0; i < m_childs.m_numChildren; i++) {
+			cCollisionShell* child = m_childs.m_shells[m_childs.m_shellIndices[i]];
 			if (DebugStaticObject && DebugStaticObject->m_model == child) {
-				pDebugStaticPhysics = &m_unk0x38.m_physics[i];
+				pDebugStaticPhysics = &m_childs.m_physics[i];
 			}
 			if (pDebugMobileObject && pDebugMobileObject->m_model == child) {
-				pDebugMobilePhysics = &m_unk0x38.m_physics[i];
+				pDebugMobilePhysics = &m_childs.m_physics[i];
 			}
 		}
 		if (DebugStaticObject) {
@@ -89,11 +83,11 @@ cCollisionShell::cCollisionShell(cTerrain2* p_source)
 
 // FUNCTION: LEGORACERS2 0x4d7eb0
 cCollisionObject::cCollisionObject(cCollisionShell* p_model, cAtomPhysics* p_owner)
-	: m_model(p_model), m_unk0x38(0), m_unk0x3c(this)
+	: m_model(p_model), m_unk0x38(0), m_partitionerInfo(this)
 {
 	m_owner = p_owner;
 	if (m_model) {
-		m_children = m_model->m_unk0x38.AddCollisionObjects(this, m_numChildren);
+		m_children = m_model->m_childs.AddCollisionObjects(this, m_numChildren);
 		m_parent = 0;
 		m_index = 0;
 		m_fixed = 0;
@@ -118,13 +112,13 @@ cCollisionObject::~cCollisionObject()
 void cCollisionObject::Update(const Vector& p_pos, const Matrix& p_rot, const int& p_c)
 {
 	m_placement.FUN_inline_Set(p_pos, p_rot);
-	m_unk0x3c.SetGroup(&p_c);
-	m_unk0x3c.Update();
+	m_partitionerInfo.SetGroup(&p_c);
+	m_partitionerInfo.Update();
 	if (m_numChildren) {
 		for (int i = 0; i < m_numChildren; i++) {
 			m_children[i]->Update(
 				m_placement,
-				*m_model->m_unk0x38.GetPhysics(m_children[i]->m_unk0x88 & 0x7fffffff),
+				*m_model->m_childs.GetPhysics(m_children[i]->m_indexAndFlags & 0x7fffffff),
 				p_c
 			);
 		}
@@ -135,14 +129,14 @@ void cCollisionObject::Update(const Vector& p_pos, const Matrix& p_rot, const in
 void cCollisionObject::Update(const scPhysics& p_parent, const scPhysics& p_local, const int& p_c)
 {
 	m_placement.FUN_inline_Combine(p_parent, p_local);
-	m_unk0x3c.SetGroup(&p_c);
-	m_unk0x3c.Update();
+	m_partitionerInfo.SetGroup(&p_c);
+	m_partitionerInfo.Update();
 }
 
 // FUNCTION: LEGORACERS2 0x4d8110
 void cCollisionObject::Disable()
 {
-	m_unk0x3c.Disable();
+	m_partitionerInfo.Disable();
 	if (m_numChildren) {
 		for (int i = 0; i < m_numChildren; i++) {
 			m_children[i]->Disable();
@@ -153,7 +147,7 @@ void cCollisionObject::Disable()
 // FUNCTION: LEGORACERS2 0x4d8150
 void cCollisionObject::Enable()
 {
-	m_unk0x3c.Enable();
+	m_partitionerInfo.Enable();
 	if (m_numChildren) {
 		for (int i = 0; i < m_numChildren; i++) {
 			m_children[i]->Enable();
@@ -164,7 +158,7 @@ void cCollisionObject::Enable()
 // FUNCTION: LEGORACERS2 0x4d8190
 int cCollisionShell::RayIntersect(Vector* p_start, Vector* p_dir, cCollisionInfo* p_out)
 {
-	return m_unk0x04.RayIntersect(*p_start, *p_dir, *p_out);
+	return m_shape.RayIntersect(*p_start, *p_dir, *p_out);
 }
 
 // FUNCTION: LEGORACERS2 0x4d81b0
@@ -196,8 +190,8 @@ int cCollisionObject::RayIntersect(const Vector& p_start, const Vector& p_dir, c
 // FUNCTION: LEGORACERS2 0x4d8300
 void cCollisionObject::UpdateBox(int p_index, const Vector& p_pos, const Quaternion& p_rot)
 {
-	if (p_index >= 0 && p_index <= m_model->m_unk0x04.m_numSpheres) {
-		m_model->m_unk0x04.m_spheres[p_index].m_centre = p_pos;
+	if (p_index >= 0 && p_index <= m_model->m_shape.m_numSpheres) {
+		m_model->m_shape.m_spheres[p_index].m_centre = p_pos;
 	}
 }
 
@@ -244,7 +238,7 @@ void cCollisionObject::GetOBox(scOBox& p_box) const
 // FUNCTION: LEGORACERS2 0x4d8460
 void cCollisionObject::SetupAsRay(const Vector& p_pos, const Vector& p_axis, float p_scale)
 {
-	scOBox* box = m_model->m_unk0x04.m_boxes;
+	scOBox* box = m_model->m_shape.m_boxes;
 	Matrix rot;
 	rot.CreateReorientationMatrix(Vector(1.0f, 0.0f, 0.0f), p_axis);
 
@@ -263,7 +257,7 @@ void cCollisionObject::SetupAsRay(const Vector& p_pos, const Vector& p_axis, flo
 	FUN_inline_UpdatePriority();
 	Vector tmp1;
 	Vector tmp2;
-	m_model->m_bounds = scBoundingVolume(m_model->m_unk0x04.GetPmin(), m_model->m_unk0x04.GetPmax());
+	m_model->m_bounds = scBoundingVolume(m_model->m_shape.GetPmin(), m_model->m_shape.GetPmax());
 
 	if (IsLinked()) {
 		Disable();

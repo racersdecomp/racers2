@@ -399,13 +399,13 @@ void cLegoCar::InitialiseObject()
 		w->LinkToParent(this, 0);
 		if (m_hasWheelSpheres != 0) {
 			cCollisionShell* shell = ((cCollisionObject*) w->GetCollisionObject())->m_model;
-			if (shell->m_unk0x04.m_numSpheres < 1) {
-				shell->m_unk0x04.m_spheres = (scSphere*) m_wheelSpheres[i];
-				shell->m_unk0x04.m_numSpheres = 1;
+			if (shell->m_shape.m_numSpheres < 1) {
+				shell->m_shape.m_spheres = (scSphere*) m_wheelSpheres[i];
+				shell->m_shape.m_numSpheres = 1;
 			}
-			shell->m_unk0x04.m_spheres->m_centre = Vector(0.0f, 0.0f, 0.0f);
-			shell->m_unk0x04.m_spheres->m_radius = 0.5f;
-			shell->m_unk0x04.m_spheres->m_radiusSq = 0.2f;
+			shell->m_shape.m_spheres->m_centre = Vector(0.0f, 0.0f, 0.0f);
+			shell->m_shape.m_spheres->m_radius = 0.5f;
+			shell->m_shape.m_spheres->m_radiusSq = 0.2f;
 		}
 		if (created == 1) {
 			if (m_wheelData->m_type <= 8 && gpRenderer->UsesShadowVolumes() == 1) {
@@ -501,8 +501,8 @@ void cLegoCar::ShutDownObject()
 		if (m_hasWheelSpheres) {
 			delete m_wheelSpheres[i];
 			cCollisionShell* shell = m_wheels[i]->m_pCollObject->m_model;
-			shell->m_unk0x04.m_spheres = 0;
-			shell->m_unk0x04.m_numSpheres = 0;
+			shell->m_shape.m_spheres = 0;
+			shell->m_shape.m_numSpheres = 0;
 		}
 		if (m_wheels[i]) {
 			delete m_wheels[i];
@@ -1717,7 +1717,7 @@ void cCarShellManager::AttachBrick(int p_index, cLegoShellBrick* p_brick)
 // FUNCTION: LEGORACERS2 0x445560
 void cCarShellManager::SetShellSize()
 {
-	scOBox* box = m_boundsShell->m_unk0x04.m_boxes;
+	scOBox* box = m_boundsShell->m_shape.m_boxes;
 	Vector ext = box->m_half;
 	Vector lo = box->m_centre;
 	lo -= ext;
