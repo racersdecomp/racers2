@@ -19,7 +19,7 @@ const float g_unk0x533258 = 3.0f;
 const float g_unk0x53325c = 3.0f;
 
 // FUNCTION: LEGORACERS2 0x47e8d0
-cScriptTrigger::cScriptTrigger(sScriptTriggerDesc* p_desc)
+cScriptTrigger::cScriptTrigger(sInitScriptTrigger* p_desc)
 	: cObject(tGeneralP2, p_desc, 0), m_pos(p_desc->m_pos), m_radiusSq(p_desc->m_radius * p_desc->m_radius),
 	  m_name1(p_desc->m_name1), m_name2(p_desc->m_name2), m_active(0), m_state(tTriggerStateWaiting), m_unk0x178(p_desc->m_unk0x144),
 	  m_unk0x17c(0)

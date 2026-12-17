@@ -46,9 +46,9 @@ public:
 
 // The object at 0x554484 (PlayStoryContinuationScript): startlights.h.
 
-// Description of a script trigger: the object description head, then the class-specific fields.
+// Description of a script trigger (PS2 sInitScriptTrigger): the object description head, then the class-specific fields.
 // SIZE 0x148
-struct sScriptTriggerDesc : public sInitCObject { // 0x00 head = PS2 sInitCObject (op128)
+struct sInitScriptTrigger : public sInitCObject { // 0x00 head = PS2 sInitCObject (op128)
 	Vector m_pos;         // 0x34
 	float m_radius;      // 0x40
 	sFileName m_name1;   // 0x44
@@ -67,7 +67,7 @@ enum eScriptTriggerState {
 // VTABLE: LEGORACERS2 0x533260
 class cScriptTrigger : public cObject {
 public:
-	cScriptTrigger(sScriptTriggerDesc* p_desc);
+	cScriptTrigger(sInitScriptTrigger* p_desc);
 
 	void InitialiseObject();      // slot 4: look the cutscenes up
 	int UpdateObject(float p_dt); // VTable0x18: slot 6: update
@@ -96,7 +96,7 @@ public:
 	cRegisterScriptTrigger(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x47ee00
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cScriptTrigger((sScriptTriggerDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cScriptTrigger((sInitScriptTrigger*) p_desc); }
 };
 
 extern cObjectFactory* g_unk0x54868c;

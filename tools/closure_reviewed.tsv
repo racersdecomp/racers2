@@ -301,3 +301,13 @@ forcespring.cpp	desc	n/a	both factories return 0 (0x4038f0); no desc is read	son
 foyerhotspot.cpp	desc	n/a	cFoyerHotSpot reads only the placement of sObjectDesc (rotation dword already ledgered inherent); no PS2 ctor symbol or class desc type	son216
 fxclients.cpp	desc	done	cBoulderObject(cTypeId, sInitGeneralMobile*) as cGeneralMobile (PS2 name)	son216
 legoterrain.cpp	desc	done	cLegoTerrain(sInitTerrain2*) forwards to cTerrain; type per PS2 cTerrain2 ctor HIGH 0x4c81e0	son216
+pausescreen.cpp	desc	done	cPauseModeDetector/cPauseDetector take the head-only sInitCObject* and read no class fields	son218
+profile.cpp	desc	n/a	no desc-taking ctor or factory; the p_desc hit is a sTextStringProps overlay argument	son218
+reverb.cpp	desc	open	cReverbArea takes sObjectDesc* and casts to sInitReverbArea, cReverbInit overlays sReverbInitParams on m_desc; no PS2 ctor symbol for either	son218
+screenprinter.cpp	desc	done	cScreenPrint(sInitScreenPrint&) : sInitCObject, PS2 HIGH 0x45f770	son218
+scripttrigger.cpp	desc	done	converted sScriptTriggerDesc -> sInitScriptTrigger : sInitCObject, PS2 ctor HIGH 0x47e8d0	son218
+sea.cpp	desc	open	cSea takes sObjectDesc* and copies it as sSeaDesc (: sInitCObject); no PS2 ctor symbol	son218
+secondaryfxmanager.cpp	desc	done	cSecondaryEffectsManager(sInitSecondaryEffectsManager*) : sInitCObject, PS2 HIGH 0x478f30	son218
+shootingstars.cpp	desc	open	sShootingStarsDesc holds the sInitCObject head as member m_head, ctor casts sObjectDesc*; no PS2 ctor symbol; base change needed	son218
+skelbone.cpp	desc	done	cBone::Initialise(sInitBone*, cSkeleton*) as PS2 (MEDIUM 0x4f60f0)	son218
+skelmobile.cpp	desc	done	cWalkerSkeleton(sInitSkeleton&) : sInitGeneralMobile, PS2 MEDIUM 0x452460 (base cSkeleton HIGH)	son218
