@@ -237,7 +237,7 @@ void cEffectFlameTrails::Render()
 // FUNCTION: LEGORACERS2 0x476220
 void cEffectFlameTrails::RenderDirectly(void* p_a)
 {
-	cRageVertexBuffer* vb = (cRageVertexBuffer*) m_mesh->m_pVertexBuffer;
+	cVertexBuffer* vb = m_mesh->m_pVertexBuffer;
 	cActiveLights lights;
 	cTextureUV uvA;
 	cTextureUV uvB;
@@ -298,8 +298,8 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 			colour.FUN_inline_Scale(alpha);
 
 			Vector dir = point->m_dir;
-			vb->SetVector(&point->m_pos);
-			vb->SetColour(&colour);
+			vb->SetVector(point->m_pos);
+			vb->SetColour(colour);
 			vb->SetTextureCoord(0, uvA);
 			vb->SetNextVertex();
 
@@ -307,15 +307,15 @@ void cEffectFlameTrails::RenderDirectly(void* p_a)
 			side.m_x = ilm + point->m_pos.m_x;
 			side.m_y = height + point->m_pos.m_y;
 			side.m_z = dir.m_z + point->m_pos.m_z;
-			vb->SetVector(&side);
-			vb->SetColour(&colour);
+			vb->SetVector(side);
+			vb->SetColour(colour);
 			vb->SetTextureCoord(0, uvB);
 			vb->SetNextVertex();
 
 			side.m_x = point->m_pos.m_x - dir.m_x;
 			side.m_z = point->m_pos.m_z - dir.m_z;
-			vb->SetVector(&side);
-			vb->SetColour(&colour);
+			vb->SetVector(side);
+			vb->SetColour(colour);
 			vb->SetTextureCoord(0, uvB);
 			vb->SetNextVertex();
 

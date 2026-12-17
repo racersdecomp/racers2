@@ -185,7 +185,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 		Vector dir;
 		Vector min;
 		int bestIndex = 0;
-		cWaterFallVertices* vertices = (cWaterFallVertices*) model->m_groups->m_meshes->m_pVertexBuffer;
+		cVertexBuffer* vertices = model->m_groups->m_meshes->m_pVertexBuffer;
 		Matrix matrix;
 		matrix = m_target->m_pRenderObject->m_rot;
 		float bestLength = 0.0f;
@@ -361,7 +361,7 @@ void cWaterFall::UpdateModel()
 {
 	sModelGroup* group = m_target->m_pRenderObject->m_pModel->FUN_inline_FindGroup(1);
 	cRenderGroup* meshes = group ? group->m_meshes : 0;
-	cWaterFallVertices* vertices = (cWaterFallVertices*) meshes->m_pVertexBuffer;
+	cVertexBuffer* vertices = meshes->m_pVertexBuffer;
 	float deltaU;
 	float deltaV;
 	int offset;
