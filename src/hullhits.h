@@ -63,7 +63,7 @@ struct sCollisionInfoSlot {
 	sVec3 m_relVel;             // 0x30
 	sVec3 m_pointB;             // 0x3c
 	unsigned short m_flags;     // 0x48
-	unsigned short m_unk0x4a;   // 0x4a
+	unsigned short m_featureFlags; // 0x4a UNSURE-NAME
 };
 
 // PS2 scColl (scTriangle.cpp: AddPointCollision, FindCoplanarPlane).

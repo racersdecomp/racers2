@@ -390,11 +390,11 @@ inline void scColl::RemoveSpuriousCollisions(cCollisionInfo* p_contacts, int& p_
 {
 	int i = 0;
 	while (i < p_count) {
-		if (p_contacts[i].m_unk0x4a & 1) {
+		if (p_contacts[i].m_featureFlags & 1) {
 			const Vector& normal = p_contacts[i].m_normal; // UNSURE-REF: reference local reproduces original order; author intent unverified
 			int n = p_count;
 			for (int j = 0; j < n; j++) {
-				if (!(p_contacts[j].m_unk0x4a & 1)) {
+				if (!(p_contacts[j].m_featureFlags & 1)) {
 					float dot = normal.Dot(p_contacts[j].m_normal);
 					if (dot < 0.0f) {
 						for (int k = i; k < p_count - 1; k++) {

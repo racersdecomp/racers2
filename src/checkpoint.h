@@ -14,16 +14,10 @@ class cModel;
 class cLapTimer;
 class cLapTimerManager;
 
-// Unit 0x4bb9d0 - 0x4bcd88: race checkpoints (cCheckPoint) and the per-race supervisor that tracks
-// each racer's progress through them (cCheckPointSupervisor), with their factories.
+// Race checkpoints (cCheckPoint) and the per-race supervisor that tracks each racer's progress through them
+// (cCheckPointSupervisor), with their factories.
 
 class cCheckPointSupervisor;
-
-// Lap timers (cLapTimer, cLapTimerManager = "Lap Timer Manager"): laptimes.h.
-
-// Debug line drawing (cRGBA, vizSetColour set colour, vizAddCylinder draw an arrow): visualise.h.
-
-// Vector with the constructor cCheckPointObjectInfo's initialiser list needs (maths.h's Vector has none).
 
 // Progress of one racer through the checkpoints, 0x44 bytes.
 struct cCheckPointObjectInfo {
@@ -34,11 +28,9 @@ struct cCheckPointObjectInfo {
 	const Vector& GetLastPos() const { return m_lastPos; }
 
 	Vector* GetCPDir();
-	// Progress fields read from other units (user decision 2026-12-10: accessors are reasonable even
-	// without PS2 evidence; PS2 has no accessor symbols because it inlines fully). In-class inline
-	// members of the class that owns the data.
+	// Progress fields read by other units.
 	int GetLap() const { return m_lap; }
-	float GetTotal() { return (float) GetLap() + m_progress; } // laps + lap fraction (op63, checkpoint.cpp's copy). UNSURE-NAME
+	float GetTotal() { return (float) GetLap() + m_progress; } // laps + lap fraction. UNSURE-NAME
 	void FUN_inline_ResetFlags() { m_flags = 0; }
 	int GetNumLaps() const { return m_laps; }
 	int GetRacePosition() const { return m_place; }
@@ -116,14 +108,13 @@ public:
 	cModel* m_activeModel;               // 0x17c
 };
 
-// Tracks up to 8 racers through the checkpoints; parent of the checkpoints. Its position fields
-// hold the start checkpoint (x) and the checkpoint count (y).
 // Description of the supervisor: the start checkpoint and the checkpoint count. UNSURE-NAME
 struct sInitCheckPointSupervisor : public sInitCObject {
 	int m_start; // 0x34
 	int m_count; // 0x38
 };
 
+// Tracks up to 8 racers through the checkpoints; parent of the checkpoints.
 // SIZE 0x368
 // VTABLE: LEGORACERS2 0x5361d0
 class cCheckPointSupervisor : public cObject {

@@ -28,7 +28,7 @@ int scSphere::Intersect(scSphere& p_other)
 	float len = sqrtf(distSq);
 	scCollisionManager* buffer = pCollisionManager;
 	cCollisionInfo* contact = &buffer->m_contacts[buffer->m_count];
-	contact->m_unk0x4a &= 0xfffd;
+	contact->m_featureFlags &= 0xfffd;
 	contact->m_normal = m_centre;
 	contact->m_normal -= p_other.m_centre;
 	float inv = 1.0f / len;
@@ -69,7 +69,7 @@ int scSphere::RayIntersect(const Vector& p_origin, const Vector& p_dir, cCollisi
 		return 0;
 	}
 
-	p_contact.m_unk0x4a &= 0xfffd;
+	p_contact.m_featureFlags &= 0xfffd;
 	p_contact.m_depth = t;
 	p_contact.m_pointA = p_origin;
 	p_contact.m_pointA.m_x = (t * p_dir.m_x) + p_contact.m_pointA.m_x;

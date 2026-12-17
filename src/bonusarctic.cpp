@@ -57,7 +57,7 @@ void cArcticBonusGame::Begin(int p_flag)
 	m_gameTimer = m_startTime;
 	m_maxCarriedItems = 5;
 	m_bShowTarget = 1;
-	m_unk0x15c = cMobilePhysics::AccelDueToGravity;
+	m_baseGravity = cMobilePhysics::AccelDueToGravity;
 }
 
 // FUNCTION: LEGORACERS2 0x495730
@@ -76,7 +76,7 @@ void cArcticBonusGame::Restart()
 	m_gameTimer = m_startTime;
 	m_maxCarriedItems = 5;
 	m_bShowTarget = 1;
-	m_unk0x15c = cMobilePhysics::AccelDueToGravity;
+	m_baseGravity = cMobilePhysics::AccelDueToGravity;
 }
 
 // FUNCTION: LEGORACERS2 0x495780
@@ -95,8 +95,8 @@ void cArcticBonusGame::ProcessPickup(void* p_pickup)
 		if (!((cBonusPickup*) p_pickup)->IgnoreRacerCollision()) {
 			m_numCarriedItems++;
 			if (m_numCarriedItems == m_maxCarriedItems) {
-				m_unk0x160 = 0;
-				m_unk0x164 = 0;
+				m_fullLoadTime = 0;
+				m_fullLoadState = 0;
 			}
 
 			((cBonusPickup*) p_pickup)->SetState(tBonusPickupStateCarried, 0, 0);
@@ -108,7 +108,7 @@ void cArcticBonusGame::ProcessPickup(void* p_pickup)
 // FUNCTION: LEGORACERS2 0x495830
 float cArcticBonusGame::BonusGameGravity()
 {
-	return GravityMultiplier[m_numCarriedItems] * m_unk0x15c;
+	return GravityMultiplier[m_numCarriedItems] * m_baseGravity;
 }
 
 // FUNCTION: LEGORACERS2 0x495850
@@ -142,23 +142,23 @@ int cArcticBonusGame::StateActive(float p_time)
 	}
 
 	if (m_numCarriedItems == m_maxCarriedItems) {
-		m_unk0x160 += p_time;
+		m_fullLoadTime += p_time;
 
-		switch (m_unk0x164) {
+		switch (m_fullLoadState) {
 		case 0:
-			if (m_unk0x160 > 1.0f) {
-				m_unk0x164 = 1;
+			if (m_fullLoadTime > 1.0f) {
+				m_fullLoadState = 1;
 				cNPCTextManager* voice = gTheGameManager.m_pNPCTextManager;
 				voice->StartNPCText(tNPCTypeSparky, String24("BONUS_ARC1"), 7.5f, 0);
 				return 1;
 			}
 			break;
 		case 1:
-			if (m_unk0x160 > k_unk0x53446c) {
+			if (m_fullLoadTime > k_unk0x53446c) {
 				DropAllPickups();
-				cMobilePhysics::ChangeGravity(m_unk0x15c);
+				cMobilePhysics::ChangeGravity(m_baseGravity);
 				gTheGameManager.m_pNPCTextManager->RemoveNPCText(tNPCTypeSparky);
-				m_unk0x164 = 2;
+				m_fullLoadState = 2;
 				return 1;
 			}
 			break;

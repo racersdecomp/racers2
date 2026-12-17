@@ -555,7 +555,7 @@ void cSandyBonusGame::Render()
 
 		sBonusListener* listener = (sBonusListener*) cTriggerManager::Instance()->m_node;
 
-		listener->m_unk0x10 = pos;
+		listener->m_position = pos;
 		int h = gpRenderer->GetZOrder(&pos);
 
 		gpRenderer->m_caches[1]->Add(tParticle, 0, listener, h);

@@ -203,7 +203,7 @@ int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 		n0->m_z = sgn * n0->m_z;
 		*n1 = *n0;
 		c->m_pointA = p_sphere.m_centre;
-		c->m_unk0x4a &= 0xfffd;
+		c->m_featureFlags &= 0xfffd;
 		float r = radius - *depth;
 		c->m_pointA.m_x = r * n0->m_x + c->m_pointA.m_x;
 		c->m_pointA.m_y = r * n0->m_y + c->m_pointA.m_y;
@@ -268,7 +268,7 @@ int scOBox::Intersect(scSphere& p_sphere, int p_flag)
 		c->m_pointA.m_x = r * n1->m_x + c->m_pointA.m_x;
 		c->m_pointA.m_y = r * n1->m_y + c->m_pointA.m_y;
 		c->m_pointA.m_z = r * n1->m_z + c->m_pointA.m_z;
-		c->m_unk0x4a &= 0xfffd;
+		c->m_featureFlags &= 0xfffd;
 		if (p_flag != 0) {
 			c->m_pointA.m_x = depth * n1->m_x + c->m_pointA.m_x;
 			c->m_pointA.m_y = depth * n1->m_y + c->m_pointA.m_y;
@@ -519,7 +519,7 @@ int scOBox::Intersect(scOBox& p_other)
 		Vector* point = &c->m_pointA;
 		const Vector* dir = &axis;
 		p_other.FindMax(*dir, point);
-		c->m_unk0x4a &= 0xfffd;
+		c->m_featureFlags &= 0xfffd;
 		c->m_normal = axis;
 		c->m_depthDir = axis;
 		c->m_depth = depth;
@@ -532,7 +532,7 @@ int scOBox::Intersect(scOBox& p_other)
 	case 4:
 	case 5:
 		FindMin(axis, &c->m_pointA);
-		c->m_unk0x4a &= 0xfffd;
+		c->m_featureFlags &= 0xfffd;
 		c->m_normal = axis;
 		c->m_depthDir = axis;
 		c->m_depth = depth;
@@ -550,7 +550,7 @@ int scOBox::Intersect(scOBox& p_other)
 		int k = index - 6;
 		int ia = k / 3;
 		int ib = k - ia * 3;
-		c->m_unk0x4a &= 0xfffd;
+		c->m_featureFlags &= 0xfffd;
 		n = &c->m_normal;
 		Vector pA;
 		Vector pB;
