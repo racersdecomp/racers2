@@ -11,48 +11,45 @@ struct cOverlay;
 class cTextString;
 class cModel;
 
-// The scrolling menu of the car builder front-end (0x4604c0 - 0x463b20). A scrolling menu is a
-// table of up to 64 rows; each row is a doubly linked list of items for each of five directions
-// (the direction index is the one the code loops over with a mask of up to 5 bits). Items are
-// allocated from one block sized by the constructor ("Memory for cScrollingMenu"). Only the
-// functions of 600 bytes or less are decompiled; the larger ones are in scrollingmenu.cpp as stubs.
-// All names are guesses.
+// The scrolling menu of the car and character builder front-end. It is a table of up to 64 rows
+// ("tiers"); each row holds five doubly linked item lists, one per "direction" (bit n of an item's
+// mask puts it in list n). Items come from one block sized by the constructor.
 
-// One entry of the table that cStaticOverlayManager::Build builds sprites from.
+// One sprite of a table that cStaticOverlayManager::Build creates. UNSURE-NAME (member names)
 // SIZE 0x44
 struct sInitOverlayProps {
-	const char* m_name; // 0x00
-	float m_unk0x04;    // 0x04
-	float m_unk0x08;    // 0x08
-	float m_unk0x0c;    // 0x0c
-	float m_unk0x10;    // 0x10
-	float m_unk0x14;    // 0x14
-	float m_unk0x18;    // 0x18
-	unsigned char m_r;  // 0x1c
-	unsigned char m_g;  // 0x1d
-	unsigned char m_b;  // 0x1e
-	unsigned char m_a;  // 0x1f
+	const char* m_name;    // 0x00 looked up by FindOverlay
+	float m_x;             // 0x04 UNSURE-NAME
+	float m_y;             // 0x08 UNSURE-NAME
+	float m_width;         // 0x0c UNSURE-NAME
+	float m_height;        // 0x10 UNSURE-NAME
+	float m_tileX;         // 0x14 UNSURE-NAME
+	float m_tileY;         // 0x18 UNSURE-NAME
+	unsigned char m_r;     // 0x1c
+	unsigned char m_g;     // 0x1d
+	unsigned char m_b;     // 0x1e
+	unsigned char m_a;     // 0x1f
 	const char* m_texture; // 0x20
-	float m_unk0x24;    // 0x24
-	float m_unk0x28;    // 0x28
-	float m_unk0x2c;    // 0x2c
-	float m_unk0x30;    // 0x30
-	float m_unk0x34;    // 0x34 sprite rotation angle (sOverlayProps::m_unk0x40)
-	int m_unk0x38;      // 0x38
-	int m_unk0x3c;      // 0x3c
-	int m_unk0x40;      // 0x40
+	float m_u0;            // 0x24 UNSURE-NAME
+	float m_v0;            // 0x28 UNSURE-NAME
+	float m_u1;            // 0x2c UNSURE-NAME
+	float m_v1;            // 0x30 UNSURE-NAME
+	float m_angle;         // 0x34 UNSURE-NAME
+	int m_transparency;    // 0x38 UNSURE-NAME (eTransparencyType)
+	int m_mode;            // 0x3c UNSURE-NAME
+	int m_layer;           // 0x40 UNSURE-NAME
 };
 
 // Named sprites (the table at 0x5447f8). SIZE 0x404
 class cStaticOverlayManager {
 public:
-	cStaticOverlayManager();                                       // 0x460680 (out of line)
-	~cStaticOverlayManager();                                      // empty (0x479030 FOLDED)
+	cStaticOverlayManager();
+	~cStaticOverlayManager();                                      // empty
 	void Build(sInitOverlayProps* p_descs, int p_count); // build the sprites
 	void Show();                              // show all
 	void Hide();                              // hide all
 	void Destroy();                              // free all
-	cOverlay* FUN_00460970(const char* p_name); // find by name // PS2? cScrollingMenu::cScrollingMenu
+	cOverlay* FindOverlay(const char* p_name); // find by name; UNSURE-NAME
 
 	cOverlay* m_sprites[0x80]; // 0x000
 	const char* m_names[0x80];       // 0x200
@@ -63,9 +60,9 @@ public:
 // A text with its width, used for the two label slots. SIZE 0x0c
 class cScrollingTextString {
 public:
-	static const float TEXT_SCROLL_SPEED; // PS2 cScrollingTextString::TEXT_SCROLL_SPEED (0x5326d4)
-	cScrollingTextString();                     // 0x463870 (out of line)
-	~cScrollingTextString();                    // empty, out of line (FOLDED 0x479030)
+	static const float TEXT_SCROLL_SPEED;
+	cScrollingTextString();
+	~cScrollingTextString(); // empty
 	void Initialise();             // create the text
 	void Update(float p_dt);   // scroll
 	void ShutDown();             // free the text
@@ -79,7 +76,7 @@ public:
 	float m_scale;        // 0x08
 };
 
-// sMenuItem::m_unk0x34 / cScrollingMenu::sInitScrollingMenuItem::m_unk0x18: what the item is drawn as. UNSURE-NAME (from the draw branches)
+// sMenuItem::m_type / cScrollingMenu::sInitScrollingMenuItem::m_type: what the item is drawn as. UNSURE-NAME (from the draw branches)
 enum eScrollingMenuItemType {
 	eScrollingMenuItemType_Sprite = 0,
 	eScrollingMenuItemType_Model = 1,
@@ -98,13 +95,13 @@ enum eScrollingMenuState {
 
 // One item of a row; linked in each of the five directions. SIZE 0x74
 struct sMenuItem {
-	// The row a move goes to: the given one, or this item's link (op63: was scrollingmenu.cpp's file-local copy). UNSURE-NAME
+	// The row a move goes to: the given one, or this item's link. UNSURE-NAME
 	int GetTargetRow(int p_row) const
 	{
 		int target;
 
 		if (p_row == -1) {
-			target = m_unk0x40;
+			target = m_link;
 		}
 		else {
 			target = p_row;
@@ -114,24 +111,23 @@ struct sMenuItem {
 	}
 	sMenuItem* m_prev[5]; // 0x00
 	sMenuItem* m_next[5]; // 0x14
-	int m_unk0x28;        // 0x28 colour / texture
+	int m_texture;        // 0x28 icon texture page, -1: none; UNSURE-NAME
 	cModel* m_model;      // 0x2c
-	int m_unk0x30;        // 0x30
-	int m_unk0x34;        // 0x34 eScrollingMenuItemType
-	int m_unk0x38;        // 0x38
+	int m_creation;       // 0x30 sBrickCreationWrapper* of a car item, else 0; UNSURE-NAME
+	int m_type;           // 0x34 eScrollingMenuItemType; UNSURE-NAME
+	int m_textId;         // 0x38 label string, -1: use the row's; UNSURE-NAME
 	int m_id;             // 0x3c
-	int m_unk0x40;        // 0x40
+	int m_link;           // 0x40 row the item leads to, -1: none; UNSURE-NAME
 	unsigned int m_mask;  // 0x44 directions in which the item is reachable
-	int m_unk0x48;        // 0x48
+	int m_chassisIndex;   // 0x48 WheelData entry whose wheels are drawn on the model, -1: none; UNSURE-NAME
 	float m_scale;        // 0x4c
-	int m_unk0x50;        // 0x50
+	int m_rotation;       // 0x50 turn about the vertical axis, in degrees; UNSURE-NAME
 	Vector m_offset;      // 0x54
-	int m_values[5];      // 0x60
+	int m_values[5];      // 0x60 per direction: number drawn under the icon; an item with one >= 0 cannot be selected
 };
 
 // One row ("tier") of the menu: the items in each of the five directions. SIZE 0x74
-// op94: real row struct (op78 layout); name follows the PS2 AddTier(sInitScrollingMenuTier&) /
-// FindTierItemWithId vocabulary. UNSURE-NAME (struct and field names; PS2 debug info does not cover the menu)
+// UNSURE-NAME (struct and field names; PS2 debug info does not cover the menu)
 struct sScrollingMenuTier {
 	int m_parent;          // 0x00 row to go back to, -1: none
 	int m_count[5];        // 0x04 items in the direction, -1: row unused
@@ -140,12 +136,11 @@ struct sScrollingMenuTier {
 	sMenuItem* m_cur[5];   // 0x30 current item
 	sMenuItem* m_head[5];  // 0x44 first item
 	sMenuItem* m_tail[5];  // 0x58 last item
-	int m_unk0x6c;         // 0x6c
+	int m_textId;          // 0x6c label string for items without their own; UNSURE-NAME
 	int m_loop;            // 0x70 the list wraps around
 };
 
-// The object that hands out the menu's camera is the Game Manager's cHudResources (gTheGameManager.m_pSecondaryManager,
-// hudwidget.h); the effects in m_unk0x1e60 are cCarDisplay (carbrickdisplay.h, 0x46a2e0 - 0x46a8e0).
+// The menu's camera comes from the Game Manager's cHudResources (gTheGameManager.m_pSecondaryManager).
 
 // Hide / show an object the way the menu does.
 inline void FUN_inline_HideObject(cObject* p_object)
@@ -162,20 +157,20 @@ inline void FUN_inline_ShowObject(cObject* p_object)
 
 // What cScrollingMenu::GetCurrentSelection reports about the current item. SIZE 0x1c
 struct sMenuSelection {
-	int m_row;     // 0x00
-	int m_unk0x04; // 0x04 item link (0x40)
-	int m_id;      // 0x08
-	int m_unk0x0c; // 0x0c item colour / texture (0x28)
-	int m_unk0x10; // 0x10 item model (0x2c)
-	int m_unk0x14; // 0x14 (0x30)
-	float m_scale; // 0x18
+	int m_row;        // 0x00
+	int m_link;       // 0x04 UNSURE-NAME
+	int m_id;         // 0x08
+	int m_texture;    // 0x0c UNSURE-NAME
+	int m_unk0x10;    // 0x10 the item's model
+	int m_creation;   // 0x14 UNSURE-NAME
+	float m_scale;    // 0x18
 };
 
-// Description of a row for AddTier (PS2 sInitScrollingMenuTier, MEDIUM 0x460b10).
+// Description of a row for AddTier.
 struct sInitScrollingMenuTier {
 	int m_row;      // 0x00
 	int m_parent;   // 0x04
-	int m_unk0x6c;  // 0x08
+	int m_textId;   // 0x08 UNSURE-NAME
 	int m_loop;     // 0x0c
 };
 
@@ -190,48 +185,48 @@ struct sMenuBox {
 // SIZE 0x230c at least
 class cScrollingMenu {
 public:
-	// Description of an item for AddItem (PS2 cScrollingMenu::sInitScrollingMenuItem, HIGH 0x460b60). SIZE 0x44
+	// Description of an item for AddItem. SIZE 0x44
 	struct sInitScrollingMenuItem {
 		int m_row;              // 0x00
 		int m_link;             // 0x04 row the item leads to
 		int m_id;               // 0x08
 		const char* m_texture;  // 0x0c
 		const char* m_model;    // 0x10
-		int m_unk0x14;          // 0x14
-		int m_unk0x18;          // 0x18
-		int m_unk0x1c;          // 0x1c
-		int m_unk0x20;          // 0x20
+		int m_creation;         // 0x14 UNSURE-NAME
+		int m_type;             // 0x18 UNSURE-NAME
+		int m_textId;           // 0x1c UNSURE-NAME
+		int m_chassisIndex;     // 0x20 UNSURE-NAME
 		float m_size;           // 0x24
-		int m_unk0x28;          // 0x28
+		int m_rotation;         // 0x28 degrees; UNSURE-NAME
 		float m_offsetY;        // 0x2c
 		int m_values[5];        // 0x30
 	};
 
-	static const float ENLARGED_ICON_SIZE; // PS2 cScrollingMenu::ENLARGED_ICON_SIZE (0x5326a8)
-	static const float ICON_Y_POSITION; // PS2 cScrollingMenu::ICON_Y_POSITION (0x5326bc)
-	static const float LEFT_RIGHT_TIME; // PS2 cScrollingMenu::LEFT_RIGHT_TIME (0x5326c0)
-	static const float UP_DOWN_TIME; // PS2 cScrollingMenu::UP_DOWN_TIME (0x5326c4)
-	static const float FADE_TEXT_TIME; // PS2 cScrollingMenu::FADE_TEXT_TIME (0x5326c8)
-	static const float TEXT_Y_POSITION; // PS2 cScrollingMenu::TEXT_Y_POSITION (0x5326cc)
-	static const float TEXT_SCALE; // PS2 cScrollingMenu::TEXT_SCALE (0x5326d0)
-	static const char* DISABLED_ICON_NAME; // PS2 cScrollingMenu::DISABLED_ICON_NAME (0x543e48)
-	static const char* ARROW_INACTIVE_NAME; // PS2 cScrollingMenu::ARROW_INACTIVE_NAME (0x543e4c)
-	static const char* ARROW_ACTIVE_NAME; // PS2 cScrollingMenu::ARROW_ACTIVE_NAME (0x543e50)
-	static const sVec2 ARROW_SIZE; // PS2 cScrollingMenu::ARROW_SIZE (0x570c60)
-	static const float ICON_SIZE; // PS2 cScrollingMenu::ICON_SIZE (0x5326a4)
-	static const float SCALE_AREA_X; // PS2 cScrollingMenu::SCALE_AREA_X (0x5326ac)
-	static const float ICON_SPACING; // PS2 cScrollingMenu::ICON_SPACING (0x5326b0)
-	static const float ICON_SPACING_Y; // PS2 cScrollingMenu::ICON_SPACING_Y (0x5326b4)
-	static const float ASPECT_RATIO; // PS2 cScrollingMenu::ASPECT_RATIO (0x5326b8)
-	static float INV_GROW_SIZE; // PS2 cScrollingMenu::INV_GROW_SIZE (0x570cc0)
-	static float INV_SCALE_AREA_X; // PS2 cScrollingMenu::INV_SCALE_AREA_X (0x570c7c)
-	cScrollingMenu(int p_capacity);                 // 0x4609e0
-	~cScrollingMenu();                              // 0x460a50 (destroys m_icons)
+	static const float ENLARGED_ICON_SIZE;
+	static const float ICON_Y_POSITION;
+	static const float LEFT_RIGHT_TIME;
+	static const float UP_DOWN_TIME;
+	static const float FADE_TEXT_TIME;
+	static const float TEXT_Y_POSITION;
+	static const float TEXT_SCALE;
+	static const char* DISABLED_ICON_NAME;
+	static const char* ARROW_INACTIVE_NAME;
+	static const char* ARROW_ACTIVE_NAME;
+	static const sVec2 ARROW_SIZE;
+	static const float ICON_SIZE;
+	static const float SCALE_AREA_X;
+	static const float ICON_SPACING;
+	static const float ICON_SPACING_Y;
+	static const float ASPECT_RATIO;
+	static float INV_GROW_SIZE;
+	static float INV_SCALE_AREA_X;
+	cScrollingMenu(int p_capacity);
+	~cScrollingMenu();
 	void BeginBuild();                            // allocate
 	void AddTier(sInitScrollingMenuTier& p_desc);            // set up a row
 	void AddItem(sInitScrollingMenuItem& p_desc, int p_mask); // add an item
 	void SetFont(cFont* p_font);
-	void FindModelParams(cModel* p_model, sMenuItem* p_item); // measure a model (does not use this)
+	void FindModelParams(cModel* p_model, sMenuItem* p_item); // scale and offset from the model's bounds
 	void FindCarDisplayOffset(sMenuBox* p_box, Vector& p_out);
 	void CalculateRotationQuat(Quaternion& p_out, int p_degrees);
 	void EndBuild();
@@ -269,8 +264,8 @@ public:
 			}
 		}
 
-		for (i = m_numUnk0x1e60; i < 8; i++) {
-			cCarDisplay* e = m_tierIconPositions[i];
+		for (i = m_numCarDisplays; i < 8; i++) {
+			cCarDisplay* e = m_carDisplays[i];
 			if (e) {
 				e->DestroyCar();
 			}
@@ -309,15 +304,15 @@ public:
 	cGeneralStatic* m_objects[0x32];  // 0x1d90
 	int m_numObjects;                 // 0x1e58
 	int m_hasObjects;                 // 0x1e5c
-	cCarDisplay* m_tierIconPositions[8];      // 0x1e60
-	int m_numUnk0x1e60;               // 0x1e80
-	int m_hasUnk0x1e60;               // 0x1e84
+	cCarDisplay* m_carDisplays[8];    // 0x1e60 UNSURE-NAME
+	int m_numCarDisplays;             // 0x1e80 used this frame; UNSURE-NAME
+	int m_hasCarDisplays;             // 0x1e84 UNSURE-NAME
 	cTextString* m_texts[8];         // 0x1e88
 	int m_numTexts;                   // 0x1ea8
 	cOverlay* m_arrows[2];      // 0x1eac
 	int m_arrowTex0;                  // 0x1eb4
 	int m_arrowTex1;                  // 0x1eb8
-	cModel* m_unk0x1ebc;                  // 0x1ebc
+	cModel* m_iconModel;              // 0x1ebc icon objects' own model, restored before shutdown; UNSURE-NAME
 	cCamera* m_camera;                // 0x1ec0
 	int m_upCamera;                  // 0x1ec4
 	sMenuItem* m_current;             // 0x1ec8
@@ -333,9 +328,9 @@ public:
 	unsigned int m_flip;              // 0x1ef4 index into m_labels is m_flip == 0
 	cStaticOverlayManager m_icons;                 // 0x1ef8
 	int m_unk0x22fc;                  // 0x22fc
-	int m_unk0x2300;                  // 0x2300
-	int m_unk0x2304;                  // 0x2304
-	int m_unk0x2308;                  // 0x2308
+	int m_disabledIconTexture;        // 0x2300 UNSURE-NAME
+	int m_backgroundTexture;          // 0x2304 "icon_background" page, restored by Destroy; UNSURE-NAME
+	int m_iconsHidden;                // 0x2308 UNSURE-NAME
 	void ShowIcons(); // PS2 (no PC body; return type assumed)
 };
 

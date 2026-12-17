@@ -68,7 +68,7 @@ const float cScrollingMenu::ICON_Y_POSITION = 0.19f;
 const float cScrollingMenu::LEFT_RIGHT_TIME = 0.3f;
 
 // GLOBAL: LEGORACERS2 0x5326c4
-const float cScrollingMenu::UP_DOWN_TIME = 0.4f; // also read by unk463b60.cpp
+const float cScrollingMenu::UP_DOWN_TIME = 0.4f;
 
 // GLOBAL: LEGORACERS2 0x5326c8
 const float cScrollingMenu::FADE_TEXT_TIME = 0.2f;
@@ -175,24 +175,24 @@ void cStaticOverlayManager::Build(sInitOverlayProps* p_descs, int p_count)
 
 	for (i = 0; i < p_count; i++, p_descs++) {
 		cBGRA color(p_descs->m_b, p_descs->m_g, p_descs->m_r, p_descs->m_a);
-		sVec2 uv0(p_descs->m_unk0x24, p_descs->m_unk0x28);
-		sVec2 uv1(p_descs->m_unk0x2c, p_descs->m_unk0x30);
+		sVec2 uv0(p_descs->m_u0, p_descs->m_v0);
+		sVec2 uv1(p_descs->m_u1, p_descs->m_v1);
 		desc.m_color = color;
 		desc.m_texture.m_uv[0] = uv0;
 		desc.m_texture.m_uv[1] = uv1;
 		desc.m_texture.m_page = gpRenderer->LoadTexture(p_descs->m_texture, 0, -1, 1, 1);
-		sVec2 pos(p_descs->m_unk0x04, p_descs->m_unk0x08);
-		sVec2 size(p_descs->m_unk0x0c, p_descs->m_unk0x10);
-		sVec2 tile(p_descs->m_unk0x14, p_descs->m_unk0x18);
-		desc.m_angle = p_descs->m_unk0x34;
-		desc.m_transparency = (eTransparencyType) p_descs->m_unk0x38;
+		sVec2 pos(p_descs->m_x, p_descs->m_y);
+		sVec2 size(p_descs->m_width, p_descs->m_height);
+		sVec2 tile(p_descs->m_tileX, p_descs->m_tileY);
+		desc.m_angle = p_descs->m_angle;
+		desc.m_transparency = (eTransparencyType) p_descs->m_transparency;
 		desc.m_rect[0] = pos;
 		desc.m_rect[1] = size;
 		desc.m_tile = tile;
-		desc.m_mode = p_descs->m_unk0x3c;
+		desc.m_mode = p_descs->m_mode;
 
 		m_sprites[m_count] = g_overlayManager.GetOverlay(desc);
-		m_sprites[m_count]->SetLayer(p_descs->m_unk0x40);
+		m_sprites[m_count]->SetLayer(p_descs->m_layer);
 		m_names[m_count] = p_descs->m_name;
 		m_sprites[m_count]->SetVisibility(0);
 		m_count++;
@@ -236,7 +236,7 @@ void cStaticOverlayManager::Destroy()
 }
 
 // FUNCTION: LEGORACERS2 0x460970
-cOverlay* cStaticOverlayManager::FUN_00460970(const char* p_name)
+cOverlay* cStaticOverlayManager::FindOverlay(const char* p_name)
 {
 	int i;
 
@@ -251,7 +251,7 @@ cOverlay* cStaticOverlayManager::FUN_00460970(const char* p_name)
 
 // FUNCTION: LEGORACERS2 0x4609e0
 cScrollingMenu::cScrollingMenu(int p_capacity)
-	: m_capacity(p_capacity), m_hasObjects(0), m_hasUnk0x1e60(0), m_unk0x1ebc(0), m_upCamera(-1),
+	: m_capacity(p_capacity), m_hasObjects(0), m_hasCarDisplays(0), m_iconModel(0), m_upCamera(-1),
 	  m_current(0), m_icons()
 {
 	int i;
@@ -261,7 +261,7 @@ cScrollingMenu::cScrollingMenu(int p_capacity)
 	}
 
 	for (i = 0; i < 8; i++) {
-		m_tierIconPositions[i] = 0;
+		m_carDisplays[i] = 0;
 	}
 
 	for (i = 0; i < 8; i++) {
@@ -272,7 +272,6 @@ cScrollingMenu::cScrollingMenu(int p_capacity)
 // FUNCTION: LEGORACERS2 0x460a50
 cScrollingMenu::~cScrollingMenu()
 {
-	// m_icons' destructor is 0x479030, the bare ret shared by several classes.
 }
 
 // FUNCTION: LEGORACERS2 0x460a60
@@ -284,7 +283,7 @@ void cScrollingMenu::BeginBuild()
 	m_items = (sMenuItem*) mm->GetMemory(m_capacity * sizeof(sMenuItem), "Memory for cScrollingMenu");
 	m_numItems = 0;
 	m_hasObjects = 0;
-	m_hasUnk0x1e60 = 0;
+	m_hasCarDisplays = 0;
 
 	for (i = 0; i < 2; i++) {
 		cScrollingTextString* text = new cScrollingTextString;
@@ -315,7 +314,7 @@ void cScrollingMenu::AddTier(sInitScrollingMenuTier& p_desc)
 
 	tier->m_dir = 0;
 	tier->m_parent = p_desc.m_parent;
-	tier->m_unk0x6c = p_desc.m_unk0x6c;
+	tier->m_textId = p_desc.m_textId;
 	tier->m_loop = p_desc.m_loop;
 }
 
@@ -329,10 +328,10 @@ void cScrollingMenu::AddItem(cScrollingMenu::sInitScrollingMenuItem& p_desc, int
 	NewLinkedListEntry(row, item, p_mask);
 
 	if (p_desc.m_texture != 0) {
-		item->m_unk0x28 = gpRenderer->LoadTexture(p_desc.m_texture, 0, -1, 1, 1);
+		item->m_texture = gpRenderer->LoadTexture(p_desc.m_texture, 0, -1, 1, 1);
 	}
 	else {
-		item->m_unk0x28 = -1;
+		item->m_texture = -1;
 	}
 
 	if (p_desc.m_model != 0) {
@@ -353,8 +352,8 @@ void cScrollingMenu::AddItem(cScrollingMenu::sInitScrollingMenuItem& p_desc, int
 		item->m_model = 0;
 	}
 
-	if (p_desc.m_unk0x14 != 0) {
-		item->m_unk0x30 = p_desc.m_unk0x14;
+	if (p_desc.m_creation != 0) {
+		item->m_creation = p_desc.m_creation;
 
 		if (p_desc.m_size > 0.001f) {
 			item->m_scale = 1.0f / p_desc.m_size;
@@ -369,18 +368,18 @@ void cScrollingMenu::AddItem(cScrollingMenu::sInitScrollingMenuItem& p_desc, int
 		offset.m_y = y;
 		offset.m_z = 0.0f;
 		item->m_offset = offset;
-		m_hasUnk0x1e60 = 1;
+		m_hasCarDisplays = 1;
 	}
 	else {
-		item->m_unk0x30 = 0;
+		item->m_creation = 0;
 	}
 
-	item->m_unk0x48 = p_desc.m_unk0x20;
-	item->m_unk0x50 = p_desc.m_unk0x28;
-	item->m_unk0x34 = p_desc.m_unk0x18;
-	item->m_unk0x38 = p_desc.m_unk0x1c;
+	item->m_chassisIndex = p_desc.m_chassisIndex;
+	item->m_rotation = p_desc.m_rotation;
+	item->m_type = p_desc.m_type;
+	item->m_textId = p_desc.m_textId;
 	item->m_id = p_desc.m_id;
-	item->m_unk0x40 = link;
+	item->m_link = link;
 	item->m_mask = p_mask;
 
 	int i;
@@ -402,15 +401,15 @@ void cScrollingMenu::EndBuild()
 		}
 	}
 
-	m_unk0x2300 = gpRenderer->LoadTexture(cScrollingMenu::DISABLED_ICON_NAME, 0, -1, 1, 1);
+	m_disabledIconTexture = gpRenderer->LoadTexture(cScrollingMenu::DISABLED_ICON_NAME, 0, -1, 1, 1);
 	InitIconOverlays();
 	InitIconObjects();
 	InitIconCarDisplays();
 	InitArrows();
 	m_icons.Build(g_unk0x5447f8, g_unk0x5448c4);
 
-	cOverlay* background = m_icons.FUN_00460970("icon_background");
-	m_unk0x2304 = background->m_desc.m_texture.m_page;
+	cOverlay* background = m_icons.FindOverlay("icon_background");
+	m_backgroundTexture = background->m_desc.m_texture.m_page;
 
 	cBGRA color(0xff, 0xff, 0xff, 0xff);
 	sVec2 pos;
@@ -433,10 +432,10 @@ void cScrollingMenu::Show(int p_texture, int p_keep)
 {
 	int i;
 
-	cOverlay* background = m_icons.FUN_00460970("icon_background");
+	cOverlay* background = m_icons.FindOverlay("icon_background");
 	background->SetTexturePage(p_texture);
 	m_icons.Show();
-	m_unk0x2308 = 1;
+	m_iconsHidden = 1;
 
 	if (p_keep == 0) {
 		m_labels[0]->m_text->SetVisibility(1);
@@ -446,18 +445,18 @@ void cScrollingMenu::Show(int p_texture, int p_keep)
 			m_arrows[i]->SetVisibility(1);
 		}
 
-		m_unk0x2308 = 0;
+		m_iconsHidden = 0;
 		m_row = 0;
 		m_previousRow = -1;
 		m_current = m_tiers[m_row].m_cur[m_tiers[m_row].m_dir];
 
-		int id = m_current->m_unk0x38;
+		int id = m_current->m_textId;
 
 		if (id != -1) {
 			m_labels[0]->SetText(id, 0, 0);
 		}
 		else {
-			m_labels[0]->SetText(m_tiers[0].m_unk0x6c, 0, 0);
+			m_labels[0]->SetText(m_tiers[0].m_textId, 0, 0);
 		}
 		m_flip = 0;
 		m_time = 0;
@@ -488,8 +487,8 @@ void cScrollingMenu::Hide()
 	}
 
 	for (i = 0; i < 8; i++) {
-		if (m_tierIconPositions[i]) {
-			m_tierIconPositions[i]->DestroyCar();
+		if (m_carDisplays[i]) {
+			m_carDisplays[i]->DestroyCar();
 		}
 	}
 
@@ -571,7 +570,7 @@ void cScrollingMenu::HideIcons()
 		m_arrows[i]->SetVisibility(0);
 	}
 
-	m_unk0x2308 = 1;
+	m_iconsHidden = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x461260
@@ -586,12 +585,12 @@ void cScrollingMenu::Destroy()
 {
 	int i;
 
-	cOverlay* background = m_icons.FUN_00460970("icon_background");
-	background->SetTexturePage(m_unk0x2304);
+	cOverlay* background = m_icons.FindOverlay("icon_background");
+	background->SetTexturePage(m_backgroundTexture);
 	m_icons.Destroy();
 	ShutDownArrows();
 
-	cCarDisplay** effect = &m_tierIconPositions[7];
+	cCarDisplay** effect = &m_carDisplays[7];
 
 	for (i = 8; i != 0; i--, effect--) {
 		if (*effect) {
@@ -605,7 +604,7 @@ void cScrollingMenu::Destroy()
 
 	for (i = 0x32; i != 0; i--, object--) {
 		if (*object) {
-			(*object)->m_pRenderObject->m_pModel = m_unk0x1ebc;
+			(*object)->m_pRenderObject->m_pModel = m_iconModel;
 			(*object)->ShutDownObject();
 			delete *object;
 			*object = 0;
@@ -616,7 +615,7 @@ void cScrollingMenu::Destroy()
 		m_sprites[i]->Free();
 	}
 
-	gpRenderer->UnloadTexture(m_unk0x2300, 1);
+	gpRenderer->UnloadTexture(m_disabledIconTexture, 1);
 
 	sMenuItem* items = m_items;
 
@@ -628,8 +627,8 @@ void cScrollingMenu::Destroy()
 			}
 		}
 
-		if (items[i].m_unk0x28 > -1) {
-			gpRenderer->UnloadTexture(items[i].m_unk0x28, 1);
+		if (items[i].m_texture > -1) {
+			gpRenderer->UnloadTexture(items[i].m_texture, 1);
 		}
 	}
 
@@ -673,14 +672,14 @@ int cScrollingMenu::MoveLeft()
 
 				m_current = item;
 
-				if (item->m_unk0x38 != -1) {
+				if (item->m_textId != -1) {
 					m_flip = (m_flip == 0);
-					m_labels[m_flip]->SetText(item->m_unk0x38, 0, 0);
+					m_labels[m_flip]->SetText(item->m_textId, 0, 0);
 					m_labels[m_flip]->m_text->SetVisibility(1);
 				}
-				else if (start->m_unk0x38 != -1) {
+				else if (start->m_textId != -1) {
 					m_flip = (m_flip == 0);
-					m_labels[m_flip]->SetText(m_tiers[m_row].m_unk0x6c, 0, 0);
+					m_labels[m_flip]->SetText(m_tiers[m_row].m_textId, 0, 0);
 					m_labels[m_flip]->m_text->SetVisibility(1);
 				}
 
@@ -737,14 +736,14 @@ int cScrollingMenu::MoveRight()
 
 				m_current = item;
 
-				if (item->m_unk0x38 != -1) {
+				if (item->m_textId != -1) {
 					m_flip = (m_flip == 0);
-					m_labels[m_flip]->SetText(item->m_unk0x38, 0, 0);
+					m_labels[m_flip]->SetText(item->m_textId, 0, 0);
 					m_labels[m_flip]->m_text->SetVisibility(1);
 				}
-				else if (start->m_unk0x38 != -1) {
+				else if (start->m_textId != -1) {
 					m_flip = (m_flip == 0);
-					m_labels[m_flip]->SetText(m_tiers[m_row].m_unk0x6c, 0, 0);
+					m_labels[m_flip]->SetText(m_tiers[m_row].m_textId, 0, 0);
 					m_labels[m_flip]->m_text->SetVisibility(1);
 				}
 
@@ -804,11 +803,11 @@ void cScrollingMenu::MoveUp()
 		MakeSureCurrentItemIsEnabled();
 		m_flip = (m_flip == 0);
 
-		if (m_current->m_unk0x38 != -1) {
-			m_labels[m_flip]->SetText(m_current->m_unk0x38, 0, 0);
+		if (m_current->m_textId != -1) {
+			m_labels[m_flip]->SetText(m_current->m_textId, 0, 0);
 		}
 		else {
-			m_labels[m_flip]->SetText(m_tiers[m_row].m_unk0x6c, 0, 0);
+			m_labels[m_flip]->SetText(m_tiers[m_row].m_textId, 0, 0);
 		}
 		m_labels[m_flip]->m_text->SetVisibility(1);
 		m_state = eScrollingMenuState_MoveUp;
@@ -829,7 +828,7 @@ void cScrollingMenu::MoveDown(int p_row)
 		return;
 	}
 
-	if (p_row != -1 || ((m_current->m_mask & (1 << m_tiers[m_row].m_dir)) != 0 && m_current->m_unk0x40 != -1)) {
+	if (p_row != -1 || ((m_current->m_mask & (1 << m_tiers[m_row].m_dir)) != 0 && m_current->m_link != -1)) {
 		int row = m_row;
 		int target;
 
@@ -854,11 +853,11 @@ void cScrollingMenu::MoveDown(int p_row)
 
 		MakeSureCurrentItemIsEnabled();
 		m_flip = (m_flip == 0);
-		if (m_current->m_unk0x38 != -1) {
-			m_labels[m_flip]->SetText(m_current->m_unk0x38, 0, 0);
+		if (m_current->m_textId != -1) {
+			m_labels[m_flip]->SetText(m_current->m_textId, 0, 0);
 		}
 		else {
-			m_labels[m_flip]->SetText(m_tiers[m_row].m_unk0x6c, 0, 0);
+			m_labels[m_flip]->SetText(m_tiers[m_row].m_textId, 0, 0);
 		}
 		m_labels[m_flip]->m_text->SetVisibility(1);
 		m_state = eScrollingMenuState_MoveDown;
@@ -908,11 +907,11 @@ int cScrollingMenu::GetCurrentSelection(sMenuSelection& p_out)
 	}
 
 	p_out.m_id = m_current->m_id;
-	p_out.m_unk0x04 = m_current->m_unk0x40;
+	p_out.m_link = m_current->m_link;
 	p_out.m_row = m_row;
-	p_out.m_unk0x0c = m_current->m_unk0x28;
+	p_out.m_texture = m_current->m_texture;
 	p_out.m_unk0x10 = (int) m_current->m_model;
-	p_out.m_unk0x14 = m_current->m_unk0x30;
+	p_out.m_creation = m_current->m_creation;
 	p_out.m_scale = m_current->m_scale;
 	return 1;
 }
@@ -1016,7 +1015,7 @@ int cScrollingMenu::Update(float p_dt)
 	}
 	m_numSprites = 0;
 	m_numObjects = 0;
-	m_numUnk0x1e60 = 0;
+	m_numCarDisplays = 0;
 	m_numTexts = 0;
 	if (m_time > p_dt) {
 		m_time = m_time - p_dt;
@@ -1041,7 +1040,7 @@ int cScrollingMenu::Update(float p_dt)
 		}
 		return 0;
 	}
-	if (m_unk0x2308 == 0) {
+	if (m_iconsHidden == 0) {
 		SetTierIconPositions(m_row, m_current, 0.0f, 0.0f);
 	}
 	FUN_inline_HideUnused();
@@ -1182,9 +1181,8 @@ void cScrollingMenu::InitIconOverlays()
 	}
 }
 
-// The icon objects are built from the shared description types (objflags.h sInitCObject, carbuilderwheel.h
-// sInitGeneralStatic; lint2). The head is a temporary nested in the description's arguments: VC6 then builds
-// "NoName" before the parent name (rule NESTED-TEMP-ARG-ORDER, lint3).
+// Create the icon objects. The head stays a temporary nested in the description's arguments: that order
+// builds "NoName" before the parent name.
 // FUNCTION: LEGORACERS2 0x4624c0
 void cScrollingMenu::InitIconObjects()
 {
@@ -1202,15 +1200,15 @@ void cScrollingMenu::InitIconObjects()
 			flags.SetNoAutoDelete(1);
 			object++;
 		}
-		m_unk0x1ebc = m_objects[0]->m_pRenderObject->m_pModel;
+		m_iconModel = m_objects[0]->m_pRenderObject->m_pModel;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x462680
 void cScrollingMenu::InitIconCarDisplays()
 {
-	if (m_hasUnk0x1e60) {
-		cCarDisplay** effect = m_tierIconPositions;
+	if (m_hasCarDisplays) {
+		cCarDisplay** effect = m_carDisplays;
 		int i;
 
 		for (i = 8; i != 0; i--) {
@@ -1239,7 +1237,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 			if (0.5f - cScrollingMenu::SCALE_AREA_X <= x && x <= cScrollingMenu::SCALE_AREA_X + 0.5f) {
 				size = (((cScrollingMenu::SCALE_AREA_X - AbsBits(x - 0.5f)) * cScrollingMenu::INV_SCALE_AREA_X) * (cScrollingMenu::ENLARGED_ICON_SIZE - cScrollingMenu::ICON_SIZE)) + cScrollingMenu::ICON_SIZE;
 			}
-			if (p_item->m_unk0x34 == eScrollingMenuItemType_Sprite) {
+			if (p_item->m_type == eScrollingMenuItemType_Sprite) {
 				cOverlay* sprite = m_sprites[m_numSprites];
 				{
 				sVec2 spos;
@@ -1248,14 +1246,14 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				spos.m_y = y;
 				sprite->SetPosition(spos);
 				}
-				sprite->SetTexturePage(p_item->m_unk0x28);
+				sprite->SetTexturePage(p_item->m_texture);
 				sVec2 ssize;
-				ssize.m_y = FMUL(cScrollingMenu::ASPECT_RATIO, size);     // PLAUSIBLE macro (mathmacros.h FMUL, reviewed; match comment kept): aspect scaling
+				ssize.m_y = FMUL(cScrollingMenu::ASPECT_RATIO, size);     // aspect scaling
 				ssize.m_x = size;
 				sprite->SetSize(ssize);
 				sprite->SetVisibility(1);
 			}
-			else if (p_item->m_unk0x34 == eScrollingMenuItemType_Model) {
+			else if (p_item->m_type == eScrollingMenuItemType_Model) {
 				cGeneralStatic* obj = m_objects[m_numObjects];
 				float fx = x;
 				fx -= 0.5f;
@@ -1281,14 +1279,14 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_z = pos.m_z + p_item->m_offset.m_z;
 				obj->SetPos(pos);
 				Quaternion quat;
-				CalculateRotationQuat(quat, p_item->m_unk0x50);
+				CalculateRotationQuat(quat, p_item->m_rotation);
 				obj->SetRot(quat);
 				FUN_inline_ShowObject(obj);
 
-				int index = p_item->m_unk0x48;
+				int index = p_item->m_chassisIndex;
 				if (index != -1) {
 					sCarBuilderEntry* entry = &WheelData[index];
-					cCarBuilderManager* cb = gTheGameManager.m_pSecondaryManager->m_pCarBuilder; // first link of the chain loads before the argument (author habit A4)
+					cCarBuilderManager* cb = gTheGameManager.m_pSecondaryManager->m_pCarBuilder; // local keeps the manager read ahead of the argument
 					cModel* wheel = cb->GetStoredWheelModel(entry->m_type);
 					if (wheel != 0) {
 						Quaternion flip;
@@ -1359,10 +1357,10 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 					}
 				}
 			}
-			else if (p_item->m_unk0x34 == eScrollingMenuItemType_CarDisplay) {
-				cCarDisplay* effect = m_tierIconPositions[m_numUnk0x1e60];
+			else if (p_item->m_type == eScrollingMenuItemType_CarDisplay) {
+				cCarDisplay* effect = m_carDisplays[m_numCarDisplays];
 				float fx = x - 0.5f;
-				m_numUnk0x1e60++;
+				m_numCarDisplays++;
 				Vector pos = IconObjectCentrePos;
 				pos.m_z = IconObjectCentrePos.m_z - fx * c_unk0x532698;
 				pos.m_y -= c_unk0x532698 * p_y;
@@ -1370,7 +1368,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				cCamera* camera = m_camera;
 				v -= *camera->GetPos();
 				Vector center;
-				FindCarDisplayOffset((sMenuBox*) p_item->m_unk0x30, center);
+				FindCarDisplayOffset((sMenuBox*) p_item->m_creation, center);
 				Vector w = v;
 				float s = ((1.0f - (size - cScrollingMenu::ICON_SIZE) * (1.0f - 1.0f / c_unk0x53269c) * cScrollingMenu::INV_GROW_SIZE) * 8.0f) * p_item->m_scale - 1.0f;
 				float wx = w.m_x;
@@ -1387,8 +1385,8 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_y = pos.m_y + p_item->m_offset.m_y;
 				pos.m_z = pos.m_z + p_item->m_offset.m_z;
 				Quaternion quat;
-				CalculateRotationQuat(quat, p_item->m_unk0x50);
-				effect->SetNewCar((sBrickCreationWrapper*) p_item->m_unk0x30, pos, quat, 0);
+				CalculateRotationQuat(quat, p_item->m_rotation);
+				effect->SetNewCar((sBrickCreationWrapper*) p_item->m_creation, pos, quat, 0);
 			}
 
 			if (p_item->m_values[dir] >= 0) {

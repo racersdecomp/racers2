@@ -338,9 +338,9 @@ void cCharacterBuilderManager::Begin(int p_player)
 	m_unk0x274c = 0;
 	sMenuSelection selection;
 	m_unk0x410.GetCurrentSelection(selection);
-	m_unk0x2764 = selection.m_unk0x0c;
+	m_unk0x2764 = selection.m_texture;
 	m_unk0x2768 = -1;
-	m_unk0x275c->SetTexturePage(selection.m_unk0x0c);
+	m_unk0x275c->SetTexturePage(selection.m_texture);
 	DrawPartOverlays(0);
 	m_unk0x2774->SetText(0x396, 10, 0);
 	m_unk0x2778->SetText(0x396, 10, 0);
@@ -636,7 +636,7 @@ void cCharacterBuilderManager::DrawPartOverlays(float p_time)
 			m_unk0x2754 = 1.0f / m_unk0x2750;
 			sMenuSelection selection;
 			m_unk0x410.GetCurrentSelection(selection);
-			m_unk0x2764 = selection.m_unk0x0c;
+			m_unk0x2764 = selection.m_texture;
 		}
 	}
 }
