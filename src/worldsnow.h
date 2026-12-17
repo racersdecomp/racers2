@@ -33,8 +33,8 @@ struct sSnowSlot {
 
 // Description of a cWorldSnowManager record: the common head followed by the number of flakes and a mode.
 // SIZE 0x3c
-struct sWorldSnowDesc : public sInitCObject {
-	sWorldSnowDesc() : sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)) {}
+struct sInitSnow : public sInitCObject {
+	sInitSnow() : sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)) {}
 
 	int m_numFlakes; // 0x34
 	int m_mode;      // 0x38 copied to cWorldSnow::m_mode
@@ -44,7 +44,7 @@ struct sWorldSnowDesc : public sInitCObject {
 // SIZE 0x200
 class cWorldSnow : public cEffectRenderer {
 public:
-	cWorldSnow(sWorldSnowDesc* p_desc, cObject* p_owner);
+	cWorldSnow(sInitSnow* p_desc, cObject* p_owner);
 	~cWorldSnow() {}
 
 	void Initialise();        // 0x46da20 init
@@ -92,7 +92,7 @@ public:
 
 	cWorldSnow* m_snow[4];       // 0x58
 	int m_count;            // 0x68
-	sWorldSnowDesc m_desc;  // 0x6c
+	sInitSnow m_desc;  // 0x6c
 };
 
 // VTABLE: LEGORACERS2 0x532b44
