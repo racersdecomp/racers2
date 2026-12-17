@@ -401,7 +401,7 @@ void cBonusGameManager::DropPickup()
 
 	for (i = 0; i < m_numPickups; i++, pickups++) {
 		pickup = (cBonusPickup*) *pickups;
-		if (pickup->m_unk0x180 == 2) {
+		if (pickup->m_unk0x180 == tBonusPickupStateCarried) {
 			goto found;
 		}
 	}
@@ -413,7 +413,7 @@ found:
 	Vector to = m_vTargetPos;
 	from.m_y = from.m_y + 2.0f;
 	to.m_y = to.m_y + 6.0f;
-	pickup->SetState(3, &from, &to);
+	pickup->SetState(tBonusPickupStateInAir, &from, &to);
 	m_numCarriedItems--;
 	m_score++;
 }
@@ -428,7 +428,7 @@ void cBonusGameManager::DropAllPickups()
 	if (0 < m_numPickups) {
 		do {
 			cBonusPickup* pickup = (cBonusPickup*) *pickups;
-			if (pickup->m_unk0x180 == 2) {
+			if (pickup->m_unk0x180 == tBonusPickupStateCarried) {
 				Vector spawn = *m_pRacer->GetPosition();
 				Vector up(0.0f, 1.0f, 0.0f);
 				Matrix m;
@@ -449,7 +449,7 @@ void cBonusGameManager::DropAllPickups()
 				pickup->cMobilePhysics::m_p = velocity;
 				pickup->GetVel() = velocity;
 				m_numCarriedItems--;
-				pickup->SetState(4, 0, 0);
+				pickup->SetState(tBonusPickupStateDropped, 0, 0);
 			}
 			i++;
 			pickups++;
@@ -766,7 +766,7 @@ void cBonusGameManager::LoadPickups()
 			break;
 		}
 		m_pickups[m_numPickups] = pickup;
-		pickup->SetState(1, 0, 0);
+		pickup->SetState(tBonusPickupStateActive, 0, 0);
 		m_numPickups++;
 	}
 

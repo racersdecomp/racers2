@@ -37,11 +37,11 @@ sFontDef g_unk0x53fa20[4] = {
 inline void GetFontRange(int p_mode, int* p_first, int* p_last)
 {
 	switch (p_mode) {
-	case 0:
+	case tLegoFontModeRace:
 		*p_first = 0;
 		*p_last = 3;
 		break;
-	case 2:
+	case tLegoFontModeBootCDCheck:
 		*p_first = 1;
 		*p_last = 1;
 		break;

@@ -460,9 +460,9 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 			g_display.SetRenderState(D3DRS_ALPHATESTENABLE, 0);
 
 			g_display.m_unk0xc761c = 0;
-			if (g_display.m_unk0xc7620 != 0x1c4) {
-				g_display.m_unk0xc7620 = 0x1c4;
-				g_display.m_device->SetVertexShader(0x1c4);
+			if (g_display.m_unk0xc7620 != (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1)) {
+				g_display.m_unk0xc7620 = (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1);
+				g_display.m_device->SetVertexShader((D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1));
 			}
 
 			float scaleX = (float) (int) m_desc.Width / (float) m_width;

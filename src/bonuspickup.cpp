@@ -46,7 +46,7 @@ static float g_spinRate = 1.0f / k_unk0x534488;
 cBonusPickup::cBonusPickup(sInitGeneralMobile* p_desc)
 	: cGeneralMobile(10, p_desc)
 {
-	m_unk0x180 = 0;
+	m_unk0x180 = tBonusPickupStateHidden;
 	m_unk0x184 = 0;
 }
 
@@ -86,7 +86,7 @@ void cBonusPickup::InitialiseObject()
 	m_unk0x188 = 0;
 	m_unk0x190 = 0;
 	m_unk0x18c = 0;
-	m_unk0x180 = 0;
+	m_unk0x180 = tBonusPickupStateHidden;
 	cGeneralMobile::InitialiseObject();
 
 	cTerrain2* bounds = gpRaceData->m_pBaseTerrain;
@@ -106,11 +106,11 @@ void cBonusPickup::ShutDownObject()
 int cBonusPickup::UpdateObject(float p_time)
 {
 	switch (m_unk0x180) {
-	case 1:
-	case 4:
+	case tBonusPickupStateActive:
+	case tBonusPickupStateDropped:
 		StateActive(p_time);
 		return 1;
-	case 3:
+	case tBonusPickupStateInAir:
 		StateInAir(p_time);
 		return 1;
 	default:
@@ -125,7 +125,7 @@ void cBonusPickup::StateActive(float p_time)
 		m_unk0x190 -= p_time;
 		if (m_unk0x190 < 0.0f) {
 			m_unk0x190 = 0;
-			SetState(1, 0, 0);
+			SetState(tBonusPickupStateActive, 0, 0);
 		}
 	}
 
@@ -150,7 +150,7 @@ void cBonusPickup::StateInAir(float p_time)
 	m_unk0x188 = p_time + m_unk0x188;
 
 	if (m_unk0x188 > k_unk0x534488) {
-		SetState(0, 0, 0);
+		SetState(tBonusPickupStateHidden, 0, 0);
 		gTheGameManager.FUN_00496120()->FUN_00496130()->InitiateHotFragments(*m_unk0x184->GetPos(), 0.75f, 3.0f, 0x50, 0xffff00, 1.0f);
 		return;
 	}
@@ -238,20 +238,20 @@ int cBonusPickup::UpdatePhysics()
 void cBonusPickup::SetState(int p_mode, Vector* p_a, Vector* p_b)
 {
 	switch (p_mode) {
-	case 0:
-	case 2:
+	case tBonusPickupStateHidden:
+	case tBonusPickupStateCarried:
 		GetControl().SetRenderSleep(1);
 		GetControl().SetPhysicsSleep(1);
 		cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
 		m_unk0x184->GetControl().SetRenderSleep(1);
 		break;
-	case 1:
+	case tBonusPickupStateActive:
 		GetControl().SetRenderSleep(0);
 		GetControl().SetPhysicsSleep(0);
 		cCollisionSystem::EnableCollisions(GetCollisionObject());
 		m_unk0x184->GetControl().SetRenderSleep(0);
 		break;
-	case 3:
+	case tBonusPickupStateInAir:
 		m_unk0x194 = *p_a;
 		m_unk0x1a0 = *p_b;
 		m_unk0x1a0 -= m_unk0x194;
@@ -260,7 +260,7 @@ void cBonusPickup::SetState(int p_mode, Vector* p_a, Vector* p_b)
 		cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
 		m_unk0x184->GetControl().SetRenderSleep(0);
 		break;
-	case 4:
+	case tBonusPickupStateDropped:
 		GetControl().SetRenderSleep(1);
 		GetControl().SetPhysicsSleep(0);
 		cCollisionSystem::EnableCollisions(GetCollisionObject());

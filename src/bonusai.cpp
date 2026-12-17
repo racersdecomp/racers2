@@ -74,7 +74,7 @@ void cBonusAIObject::ResetObject()
 	randomised *= gpRaceData->m_currentDifficulty;
 	delay = m_unk0x254 = randomised + delay;
 	m_dir = Vector(0.0f, 0.0f, 1.0f);
-	m_unk0x260 = 0;
+	m_unk0x260 = tCarAIStateWaiting;
 	m_tick = m_unk0x2a8;
 	m_unk0x258 = 1.0f;
 	m_unk0x264 = 0;
@@ -122,7 +122,7 @@ int cBonusAIObject::UpdateObject(float p_time)
 			else {
 				m_unk0x264 = velocity.Normalise();
 			}
-			if (m_unk0x260 != 3) {
+			if (m_unk0x260 != tCarAIStateFollowing) {
 				ChaseStuff();
 			}
 		}
@@ -132,20 +132,20 @@ int cBonusAIObject::UpdateObject(float p_time)
 		}
 
 		switch (m_unk0x260) {
-		case 3:
+		case tCarAIStateFollowing:
 			Following(p_time);
 			break;
-		case 7:
+		case tCarAIStateRecovering:
 			Recovering();
 			break;
 		}
 
-		if (m_unk0x260 == 0) {
+		if (m_unk0x260 == tCarAIStateWaiting) {
 			m_unk0x258 -= p_time;
 			if (m_unk0x258 < 0.0f) {
 				m_supervisor->FindWhereIAm(&m_section, &m_quad,
 														   *m_car->GetPos());
-				m_unk0x260 = 1;
+				m_unk0x260 = tCarAIStateDriving;
 			}
 		}
 		else {
@@ -172,7 +172,7 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 	Vector target;
 	Matrix* m;
 	Vector heading;
-	if (m_unk0x260 == 1) {
+	if (m_unk0x260 == tCarAIStateDriving) {
 		m = m_car->GetMatrix();
 		m_supervisor->GetAverageCurve(&m_section, &m_quad, *m_car->GetPos(), 1, target, 0, Vector(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]));
 	}
@@ -217,7 +217,7 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 		steer = -steer;
 	}
 
-	if (m_unk0x260 == 1) {
+	if (m_unk0x260 == tCarAIStateDriving) {
 		heading = node->m_pos;
 		heading -= *m_car->GetPos();
 		heading.m_y = 0.0f;
@@ -276,7 +276,7 @@ void cBonusAIObject::Recovering()
 	float len = m_dir.Normalise();
 	float limit = __min(node->m_width0, node->m_width1);
 	if (len < limit) {
-		m_unk0x260 = 1;
+		m_unk0x260 = tCarAIStateDriving;
 	}
 	m_unk0x2ac = cMobilePhysics::DeltaTime + m_unk0x2ac;
 	if (m_unk0x2ac > 5.0f) {
@@ -319,7 +319,7 @@ void cBonusAIObject::Following(float p_time)
 	if (m_unk0x258 < 0.0f || quadrant) {
 		m_unk0x2ac = 0;
 		m_unk0x2b0 = 10.0f;
-		m_unk0x260 = 7;
+		m_unk0x260 = tCarAIStateRecovering;
 	}
 	m_input.SetBit0(1);
 	m_input.SetBit1(0);
@@ -349,7 +349,7 @@ void cBonusAIObject::ChaseStuff()
 			toTarget -= *m_car->GetPos();
 			if (FindQuadrant(fwd, toTarget, Vector(0.0f, 1.0f, 0.0f)) == tAIQuadrantAhead) {
 				m_unk0x258 = 20.0f;
-				m_unk0x260 = 3;
+				m_unk0x260 = tCarAIStateFollowing;
 			}
 		}
 	}
@@ -368,7 +368,7 @@ void cBonusAIObject::PinkMe()
 	pos = m_savedPos;
 	rot = m_savedRot;
 	cLegoCar* car = (cLegoCar*) m_car;
-	if ((char) car->GetControl().GetAIData() != 3) {
+	if ((char) car->GetControl().GetAIData() != tAIDataRacerCar) {
 		m_car->FUN_inline_MobileBody()->SetPos(pos);
 		m_car->FUN_inline_MobileBody()->SetRot(rot);
 		m_car->FUN_inline_MobileBody()->ZeroKineticEnergy();
@@ -381,7 +381,7 @@ void cBonusAIObject::PinkMe()
 		car->RequestKillMotion(cAtomPhysics::PhysicsDeltaTime * 4.0f);
 	}
 
-	m_unk0x260 = 1;
+	m_unk0x260 = tCarAIStateDriving;
 	m_unk0x26c = 0;
 	m_input.SetBit0(0);
 	m_input.SetBit1(0);
