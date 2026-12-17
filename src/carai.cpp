@@ -17,6 +17,7 @@
 #include "eventnames.h"
 #include "gamemanager.h"
 #include "checkpoint.h"
+#include "racemanager.h"
 #include "minifig.h"
 #include "camera.h"
 
@@ -521,8 +522,8 @@ int cCarAIObject::UpdateObject(float p_time)
 	else {
 		m_input.SetBit3(0);
 	}
-	if (gTheGameManager.m_gameState == tGSRace && FUN_inline_AIMode()->m_unk0x64 != 0) {
-		cCheckPointObjectInfo* record = FUN_inline_AIMode()->m_unk0x64->FUN_inline_Find(m_car);
+	if (gTheGameManager.m_gameState == tGSRace && gTheGameManager.m_pRaceManager->m_checkPointSupervisor != 0) {
+		cCheckPointObjectInfo* record = gTheGameManager.m_pRaceManager->m_checkPointSupervisor->FUN_inline_Find(m_car);
 		if (record != 0 && record->GetLap() > record->GetNumLaps()) {
 			m_hasSaved2 = 0;
 			m_input.SetBit4(0);
@@ -1220,8 +1221,8 @@ int cCarAIObject::DoPowerupCollect()
 // FUNCTION: LEGORACERS2 0x458540
 void cCarAIObject::IAmStuckHelpMe()
 {
-	int mode = FUN_inline_AIMode()->m_unk0x58;
-	if (gTheGameManager.m_gameState == tGSRace && m_supervisor->m_count > 0 && m_section != 0 && mode >= 2 && mode <= 6) {
+	int mode = gTheGameManager.m_pRaceManager->m_state;
+	if (gTheGameManager.m_gameState == tGSRace && m_supervisor->m_count > 0 && m_section != 0 && mode >= tRaceManagerStateRacing && mode <= tRaceManagerStatePostRaceWait) {
 		sAIQuadRec* node = &m_section->m_quads[m_quad];
 		m_savedPos = node->m_pos;
 		m_savedPos.m_y += 2.0f;
@@ -1346,7 +1347,7 @@ void cCarAIObject::CheckpointTest(float p_time)
 	if (m_section == 0) {
 		return;
 	}
-	cCheckPointSupervisor* supervisor = FUN_inline_AIMode()->m_unk0x64;
+	cCheckPointSupervisor* supervisor = gTheGameManager.m_pRaceManager->m_checkPointSupervisor;
 	if (supervisor == 0) {
 		return;
 	}
