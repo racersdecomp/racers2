@@ -155,7 +155,7 @@ inline void FUN_inline_ShowObject(cObject* p_object)
 
 
 // What cScrollingMenu::GetCurrentSelection reports about the current item. SIZE 0x1c
-struct sMenuSelection {
+struct sScrollingMenuItem {
 	int m_row;        // 0x00
 	int m_link;       // 0x04 UNSURE-NAME
 	int m_id;         // 0x08
@@ -242,7 +242,7 @@ public:
 	void MoveUp();
 	void MoveDown(int p_a);
 	void MakeSureCurrentItemIsEnabled();
-	int GetCurrentSelection(sMenuSelection& p_out);
+	int GetCurrentSelection(sScrollingMenuItem& p_out);
 	void SetDefaultSelection(int p_row, int p_id, int p_dir);
 	void SetCurrList(int p_row, int p_dir);
 	void SetItemEnabled(int p_row, int p_id, int p_set, int p_dir);

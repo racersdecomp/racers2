@@ -63,8 +63,8 @@ public:
 	void SetUpCamera();
 	void ReturnCamera();
 	void InitScrollingState(int p_direction, float p_duration);
-	int SelectBodyPart(sMenuSelection& p_item);
-	void ApplyBodyPart(sMenuSelection& p_item);
+	int SelectBodyPart(sScrollingMenuItem& p_item);
+	void ApplyBodyPart(sScrollingMenuItem& p_item);
 
 	// Member names are inferred from behaviour (UNSURE-NAME, all of them).
 	int m_step;                                // 0x00 eBuilderStep

@@ -216,7 +216,7 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	if (m_step != eBuilderFinished) {
 		cScrollingMenu* menu = &m_menu;
 		if (menu->Update(p_time)) {
-			sMenuSelection selection;
+			sScrollingMenuItem selection;
 			menu->GetCurrentSelection(selection);
 			if (m_applyPending) {
 				m_applyPending = 0;
@@ -326,7 +326,7 @@ void cCharacterBuilderManager::Begin(int p_player)
 	m_menu.Show(m_pegTexture, 0);
 	m_partOverlay->SetVisibility(1);
 	m_slideTimeLeft = 0;
-	sMenuSelection selection;
+	sScrollingMenuItem selection;
 	m_menu.GetCurrentSelection(selection);
 	m_partPage = selection.m_texture;
 	m_previousPartPage = -1;
@@ -623,7 +623,7 @@ void cCharacterBuilderManager::DrawPartOverlays(float p_time)
 			m_slideTimeLeft = m_slideDuration;
 			m_previousPartPage = m_partPage;
 			m_slideRate = 1.0f / m_slideDuration;
-			sMenuSelection selection;
+			sScrollingMenuItem selection;
 			m_menu.GetCurrentSelection(selection);
 			m_partPage = selection.m_texture;
 		}
@@ -702,7 +702,7 @@ void cCharacterBuilderManager::InitScrollingState(int p_direction, float p_durat
 
 
 // FUNCTION: LEGORACERS2 0x465240
-int cCharacterBuilderManager::SelectBodyPart(sMenuSelection& p_item)
+int cCharacterBuilderManager::SelectBodyPart(sScrollingMenuItem& p_item)
 {
 	int result = 5;
 	switch (p_item.m_row) {
@@ -754,7 +754,7 @@ done:
 }
 
 // FUNCTION: LEGORACERS2 0x4653b0
-void cCharacterBuilderManager::ApplyBodyPart(sMenuSelection& p_item)
+void cCharacterBuilderManager::ApplyBodyPart(sScrollingMenuItem& p_item)
 {
 	int part;
 	switch (p_item.m_row) {

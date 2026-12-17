@@ -900,7 +900,7 @@ void cScrollingMenu::MakeSureCurrentItemIsEnabled()
 }
 
 // FUNCTION: LEGORACERS2 0x461b10
-int cScrollingMenu::GetCurrentSelection(sMenuSelection& p_out)
+int cScrollingMenu::GetCurrentSelection(sScrollingMenuItem& p_out)
 {
 	if (!m_current) {
 		return 0;

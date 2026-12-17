@@ -72,7 +72,7 @@ enum eCarBuilderResult {
 	CBRes_Back = 2      // the back button (0x202) in the intro or on the top row
 };
 
-// Menu rows (sMenuSelection::m_row) the screen tests, named from the Make*MenuItem helpers and Update's behaviour;
+// Menu rows (sScrollingMenuItem::m_row) the screen tests, named from the Make*MenuItem helpers and Update's behaviour;
 // rows 4-8 are the other brick categories (p_flag + 3), 0 and 2 are not identified.
 enum eCarBuilderRow {
 	CBR_PreBuiltCar = 1, // MakePreBuiltCarMenuItem

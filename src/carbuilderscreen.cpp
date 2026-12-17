@@ -593,7 +593,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		if (active == 0) {
 			break;
 		}
-		sMenuSelection sel;
+		sScrollingMenuItem sel;
 		m_menuB.GetCurrentSelection(sel);
 		if (sel.m_row == CBR_Chassis && m_object->m_numActive == 0) {
 			bBack = 1;
@@ -806,7 +806,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCarBuilder, -1.0f, m_racer);
 			}
 		if (bSlot || bBack || bList) {
-			sMenuSelection sel2;
+			sScrollingMenuItem sel2;
 			m_menuB.GetCurrentSelection(sel2);
 			if (bSlot) {
 				m_selected = sel2.m_id;
@@ -1211,7 +1211,7 @@ void cCarBuilderManager::MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, char* p_
 // FUNCTION: LEGORACERS2 0x469630
 void cCarBuilderManager::GoBackToScrollingMenu()
 {
-	sMenuSelection info;
+	sScrollingMenuItem info;
 	m_menuB.GetCurrentSelection(info);
 	DisableMenuItems();
 	int level = m_object->m_numActive;
@@ -1528,7 +1528,7 @@ int cCarBuilderManager::GetState(int& p_out)
 // FUNCTION: LEGORACERS2 0x46a040
 int cCarBuilderManager::GetChooseBrickState()
 {
-	sMenuSelection info;
+	sScrollingMenuItem info;
 	int result = -1;
 	m_menuB.GetCurrentSelection(info);
 	switch (info.m_row) {
@@ -1566,7 +1566,7 @@ int cCarBuilderManager::GetChooseBrickState()
 // FUNCTION: LEGORACERS2 0x46a100
 void cCarBuilderManager::GetDriverPos(Vector& p_out)
 {
-	sMenuSelection info;
+	sScrollingMenuItem info;
 	int ok;
 	if (m_flags & 4) {
 		m_menuB.GetCurrentSelection(info);
