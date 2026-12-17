@@ -53,20 +53,20 @@ void cEffectScreenFades::Update(float p_dt)
 	float step = p_dt * m_speed;
 
 	switch (m_mode) {
-	case 2:
+	case tScreenFadeIn:
 		m_elapsed = step + m_elapsed;
 		if (m_elapsed > m_duration) {
-			m_mode = 0;
+			m_mode = tScreenFadeOff;
 			m_sprite->SetVisibility(0);
 			return;
 		}
 		m_sprite->SetAlpha(-1 - (unsigned char) (int) (m_elapsed * m_rate * 255.0f));
 		return;
 
-	case 3:
+	case tScreenFadeOut:
 		m_elapsed = step + m_elapsed;
 		if (m_elapsed > m_duration) {
-			m_mode = 0;
+			m_mode = tScreenFadeOff;
 			m_sprite->SetAlpha(0xff);
 			return;
 		}
@@ -78,21 +78,21 @@ void cEffectScreenFades::Update(float p_dt)
 void cEffectScreenFades::ScreenFade(int p_mode, float p_time)
 {
 	switch (p_mode) {
-	case 0:
+	case tScreenFadeOff:
 		ReturnOverlay();
-		m_mode = 0;
+		m_mode = tScreenFadeOff;
 		return;
-	case 1:
+	case tScreenFadeBlack:
 		GetOverlay();
 		m_sprite->SetVisibility(1);
 		m_sprite->SetAlpha(0xff);
-		m_mode = 0;
+		m_mode = tScreenFadeOff;
 		return;
-	case 2:
+	case tScreenFadeIn:
 		GetOverlay();
 		m_sprite->SetVisibility(1);
 		m_sprite->SetAlpha(0xff);
-		m_mode = 2;
+		m_mode = tScreenFadeIn;
 		m_elapsed = 0.0f;
 		if (p_time == 0.0f) {
 			m_duration = c_fadeDefaultTime;
@@ -101,11 +101,11 @@ void cEffectScreenFades::ScreenFade(int p_mode, float p_time)
 		}
 		m_rate = 1.0f / m_duration;
 		return;
-	case 3:
+	case tScreenFadeOut:
 		GetOverlay();
 		m_sprite->SetVisibility(1);
 		m_sprite->SetAlpha(0);
-		m_mode = 3;
+		m_mode = tScreenFadeOut;
 		m_elapsed = 0.0f;
 		if (p_time == 0.0f) {
 			m_duration = c_fadeDefaultTime;
@@ -121,5 +121,5 @@ void cEffectScreenFades::ScreenFade(int p_mode, float p_time)
 // FUNCTION: LEGORACERS2 0x40b340 FOLDED
 void cEffectScreenFades::Initialise()
 {
-	m_mode = 0;
+	m_mode = tScreenFadeOff;
 }

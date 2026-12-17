@@ -52,7 +52,7 @@ struct sMatFxColour : public sMaterialColourValue {
 	~sMatFxColour() {}
 	sMatFxColour& operator=(const sMaterialColourValue& p_value)
 	{
-		*(sMaterialColourValue*) this = p_value;
+		sMaterialColourValue::operator=(p_value);
 		return *this;
 	}
 };

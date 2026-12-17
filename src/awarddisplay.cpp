@@ -23,8 +23,8 @@ cObjectFactory* g_unk0x541b64 = &g_awardDisplayFactory;
 void cAwardDisplay::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		m_model1 = cModel::Read((const char*) &m_name1, 1, 0, 0);
-		m_model2 = cModel::Read((const char*) &m_name2, 1, 0, 0);
+		m_model1 = cModel::Read(m_name1.m_name, 1, 0, 0);
+		m_model2 = cModel::Read(m_name2.m_name, 1, 0, 0);
 	}
 
 	cGeneralStatic::InitialiseObject();

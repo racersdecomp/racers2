@@ -255,7 +255,7 @@ void cSandyBonusGame::StatePickingUp(float p_time)
 		if (!m_unk0x1ac->IsRunning()) {
 			m_pRacer->FreezePlayer(0);
 			m_unk0x200 = 1;
-			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(2, 0);
+			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(tScreenFadeIn, 0);
 			return;
 		}
 
@@ -268,7 +268,7 @@ void cSandyBonusGame::StatePickingUp(float p_time)
 		if (p_time > k_unk0x534750) {
 			if (m_unk0x1ac) {
 				m_unk0x1ac->Activate(m_pRacer, 1);
-				gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(1, 0);
+				gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(tScreenFadeBlack, 0);
 				gTheGameManager.m_pNPCTextManager->StartNPCText((eNPCType) MyNPCs[m_unk0x1f8], m_unk0x1f8 + 0x121, g_unk0x534758, 0);
 				MakeThePassengerSitDown();
 				m_pRacer->FreezePlayer(1);
@@ -292,7 +292,7 @@ void cSandyBonusGame::StateDroppingOff(float p_time)
 			m_pRacer->FreezePlayer(0);
 			m_unk0x200 = 0;
 			RemoveMinifigAndUpdateScore();
-			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(2, 0);
+			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(tScreenFadeIn, 0);
 			return;
 		}
 
@@ -305,7 +305,7 @@ void cSandyBonusGame::StateDroppingOff(float p_time)
 		if (p_time > k_unk0x534750) {
 			if (m_unk0x1b0) {
 				m_unk0x1b0->Activate(m_pRacer, 1);
-				gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(1, 0);
+				gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(tScreenFadeBlack, 0);
 				gTheGameManager.m_pNPCTextManager->StartNPCText((eNPCType) MyNPCs[m_unk0x1f8], 0x128, g_unk0x53475c, 0);
 				MakeThePassengerStandUpAgain();
 				PutThePassengerByTheStopSign();

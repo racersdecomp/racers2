@@ -127,13 +127,13 @@ int cTexture::Load()
 	if (m_name[0] != 0) {
 		int len = strlen(m_name);
 		cTGABitmap image;
-		if (m_mapType == 9) {
+		if (m_mapType == tMapTypeReflect) {
 			int i;
 			for (i = len; i >= 0 && m_name[i] != '\\'; i--) {
 			}
 			m_shared = ((short) (char) ((strcmp(m_name + i + 1, "DEFAULT SKY BOX.TGA") == 0) & 1) << 1) | (m_shared & 0xfffd);
 		}
-		if (m_mapType == 9 && gpRenderer->AreCubeTexturesAvailable() == 1) {
+		if (m_mapType == tMapTypeReflect && gpRenderer->AreCubeTexturesAvailable() == 1) {
 			char name[0x84];
 			FUN_inline_Memcpy(name, m_name, len + 1);
 			int face;
@@ -149,7 +149,7 @@ int cTexture::Load()
 		else {
 			int result;
 			// DUP-TAIL (fr8): the check / upload / release tail is written in both arms
-			if (m_mapType == 3) {
+			if (m_mapType == tMapTypeBump) {
 				result = FUN_004bf920(m_name, &image);
 				if (result != 1) {
 					return 0;

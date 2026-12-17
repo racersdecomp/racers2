@@ -118,6 +118,12 @@ public:
 
 // Tracks up to 8 racers through the checkpoints; parent of the checkpoints. Its position fields
 // hold the start checkpoint (x) and the checkpoint count (y).
+// Description of the supervisor: the start checkpoint and the checkpoint count. UNSURE-NAME
+struct sInitCheckPointSupervisor : public sInitCObject {
+	int m_start; // 0x34
+	int m_count; // 0x38
+};
+
 // SIZE 0x368
 // VTABLE: LEGORACERS2 0x5361d0
 class cCheckPointSupervisor : public cObject {

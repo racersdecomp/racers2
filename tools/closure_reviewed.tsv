@@ -250,6 +250,10 @@ rendergroupcache.cpp	inherent	\*\(cRenderObject\*\) entry->m_transform	real down
 rendergroupcache.cpp	inherent	\*\(cParticle\*\) data	real downcast of the void* link payload (PS2 pRenderData), type selected by m_type	son201
 rendergroupcache.cpp	inherent	\*\(int\*\) &inst->m_fade == 0	float bit test: the original does an integer cmp dword 0, not an x87 compare	son201
 rendergroupcache.cpp	inherent	\*\(cObject\*\*\) slot = p_object	cSimpleList is a byte buffer with a runtime element size; the slot store is a typed write into it	son201
+maths.cpp	inherent	\*\(float\*\) &bits	float bit pun (AbsBits: sign bit masked off a copy of the bits)	son208
+shootingstars.cpp	inherent	&cRGBA\(0, 0xb0	colour bit pun: a cRGBA dword loaded into the packed cBGRA form	son208
+app.cpp	inherent	int descSize = \*\(int\*\) next;	serialized payload: variable-length records walked in the loaded world file	son208
+blendvertices.cpp	inherent	\*\(Vector\*\) dst = blend\[	vertex-buffer walk with a runtime stride (GetVertexSize)	son208
 image.cpp	enum	case (0x18|0x20):|case (3|4):	bit depths / bytes per pixel, not states	son209
 image.cpp	enum	0xff000000	colour value test	son209
 icecrystal.cpp	enum	^\s*case 2:\s*$	vertex index of the shard triangle loop (j < 3)	son209
@@ -262,3 +266,14 @@ worldsnow.cpp	enum	m_gustTimer == -300	countdown timer end value	son209
 file.cpp	enum	pos != 0xffffffff	SDK error return of SetFilePointer, not a state; the VC6 SDK has no name for it (INVALID_SET_FILE_POINTER is newer)	son211
 lightdata.cpp	enum	m_lightMask != 0xffffffff	sentinel: all bits set = no light mask computed yet, not a state	son211
 controller.cpp	enum	header\[0\] == 0x12344321	file magic number (data value)	son211
+hud.cpp	enum	\bp(_p)?lace == [23]\b	race finishing position (1st/2nd/3rd)	son210
+hud.cpp	enum	^\s*case 2:	loop index of a three-row switch	son210
+hud.cpp	enum	m_numberOfRacers == 2	racer count	son210
+hud.cpp	enum	number != 6	countdown tick count (data value)	son210
+tbweapon.cpp	enum	col == 0x10	mesh column count (XComplexity)	son210
+font.cpp	enum	case (8|32):	bits per pixel	son210
+font.cpp	enum	!= 0xff	empty pixel / unmapped glyph sentinel	son210
+carbrickdisplay.cpp	enum	case [23]:	corner loop index	son210
+shadowvolume.cpp	enum	[ab] == 3	triangle vertex count (search ran off the end)	son210
+shadowvolume.cpp	enum	0x30414853	file chunk FourCC 'SHA0' (data value)	son210
+reverb.cpp	enum	p_group [!=]= 0xfc	layer group data value (mask of all layers)	son210
