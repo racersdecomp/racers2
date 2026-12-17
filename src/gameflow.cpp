@@ -873,9 +873,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 			cFile file(path.m_name, tFileWrite, 0);
 			m_loadSaveSuccess = file.Write(&LoadSaveDataBuffer, 0x9df0);
 			file.CloseFile();
-			cGfAppView* app = (cGfAppView*) cApplication::GetApp();
-			cGfAppView* app2 = (cGfAppView*) cApplication::GetApp();
-			app2->SetDisplayMode(app->GetDisplayMode(1));
+			cApplication::GetApp()->SetDisplayMode(cApplication::GetApp()->GetDisplayMode(), 1);
 			m_loadSaveState = tSecLSFinish;
 			message = m_loadSaveSuccess ? 0x118 : 0x119;
 		}

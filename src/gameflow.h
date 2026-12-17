@@ -61,46 +61,6 @@ extern const char* g_saveFileName;  // UNSURE-NAME (op152): "GameSave", the save
 // gTheGameManager.m_pStoryManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfProfile is a view.
 
 
-// The application object through the two slots 0x428270 uses with one argument (cApplication's own
-// declarations of 0x80 / 0x84 take other arguments).
-class cGfAppView {
-public:
-	virtual void LoadConfigFile() = 0;
-	virtual void SaveConfigFile() = 0;
-	virtual void VTable0x08() = 0;
-	virtual void GetVersionNumber() = 0;
-	virtual void DisplayStatus() = 0;
-	virtual void IsEditor() = 0;
-	virtual void ForceMainLoop() = 0;
-	virtual void DoNotProcessAppMainLoop() = 0;
-	virtual void MessageIsNotASpecialCase() = 0;
-	virtual void DoNotWaitForWindowsMessages() = 0;
-	virtual void EndAppMainLoop() = 0;
-	virtual void GetAppName() = 0;
-	virtual void DrawLines() = 0;
-	virtual void DrawOverdrawMap() = 0;
-	virtual void WindowProcessor() = 0;
-	virtual void GetMainIconHandle() = 0;
-	virtual void GetMainKeyboardAccelerators() = 0;
-	virtual void PerformPreEngineInit() = 0;
-	virtual void PerformPostEngineInit() = 0;
-	virtual void memGetHeapSize() = 0;
-	virtual void memGetMaxMallocs() = 0;
-	virtual void memFatalOnFragment() = 0;
-	virtual void eMemUsedWillChange() = 0;
-	virtual void GetvizMaxIndices() = 0;
-	virtual void GetvizMaxVertices() = 0;
-	virtual void GetMaxcObjects() = 0;
-	virtual void AllowListRealloc() = 0;
-	virtual void VisualiseCollisionShells() = 0;
-	virtual void GetPhysicsFPS() = 0;
-	virtual void GetVersionNum() = 0;
-	virtual void GetSecondsPerFrame() = 0;
-	virtual void IsNTSCBuild() = 0;
-	virtual int GetDisplayMode(int p_a) = 0;
-	virtual void SetDisplayMode(int p_a) = 0;
-};
-
 // Objects of other units that the flow's menu handler calls into (placeholders).
 struct cRaceManager;
 typedef cRaceManager cGfG554474; // the Race Manager (racemanager.h)
