@@ -280,7 +280,7 @@ void cGameManager::InitialiseObject()
 		m_tools.m_pScreenPrinter->GetControl().SetNoAutoDelete(1);
 		m_tools.m_pScreenPrinter->InitialiseObject();
 
-		if (FUN_004b4a60("/overdraw")) {
+		if (HasCommandLineSwitch("/overdraw")) {
 			cApplication::GetApp()->m_drawOverdrawMap = 1;
 		}
 
@@ -476,12 +476,12 @@ int cGameManager::UpdateObject(float p_time)
 
 
 		m_pSecondaryManager->SetRaceData();
-		if (FUN_004b4a60("/foyer")) {
+		if (HasCommandLineSwitch("/foyer")) {
 			m_gameState = tGSFoyer;
 		}
 		else {
-			if (FUN_004b4a60("/track")) {
-				gpRaceData->m_trackID = FUN_004b4b30("/track");
+			if (HasCommandLineSwitch("/track")) {
+				gpRaceData->m_trackID = GetCommandLineSwitchInt("/track");
 			}
 
 			eGameStateType mode;
@@ -703,7 +703,7 @@ sFileName& cGameManager::GetWorldName(int p_level)
 {
 	char name[0x40];
 
-	if (FUN_004b4a60("/levelname")) {
+	if (HasCommandLineSwitch("/levelname")) {
 		GetForceFeedbackDevice("/levelname", name, 0x40);
 	}
 	else {
@@ -1382,7 +1382,7 @@ void cGameManager::CachePlayerExpressions(int p_player)
 // FUNCTION: LEGORACERS2 0x40a290
 void cGameManager::PlayMusic(eMusicType p_track, int p_fade)
 {
-	if (!FUN_004b4a60("/nomusic")) {
+	if (!HasCommandLineSwitch("/nomusic")) {
 		cPS2SoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		sFileName path;
 		char* base = g_emptyName;

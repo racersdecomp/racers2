@@ -748,7 +748,7 @@ cEventList* cStartOfRace::GetStartOfRaceScript()
 {
 	char buf[16];
 
-	if (FUN_004b4a60("/script")) {
+	if (HasCommandLineSwitch("/script")) {
 		GetForceFeedbackDevice("/script", buf, 0xf);
 		return cEventList::GetEventList(buf);
 	}

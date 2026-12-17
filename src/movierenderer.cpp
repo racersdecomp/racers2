@@ -88,7 +88,7 @@ int FUN_00499500(const char* p_file, int p_skippable)
 
 	MultiByteToWideChar(0, 0, p_file, -1, wideName, 0x104);
 
-	if (FUN_004b4a60(g_cheatSwitch)) {
+	if (HasCommandLineSwitch(g_cheatSwitch)) {
 		p_skippable = 1;
 	}
 

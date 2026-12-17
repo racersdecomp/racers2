@@ -57,11 +57,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
 	cApplication::GetApp()->PerformPreEngineInit();
 
-	if (!FUN_004b4690(hInstance, FUN_004c32c0, lpCmdLine)) {
+	if (!SetWinMainArgs(hInstance, FUN_004c32c0, lpCmdLine)) {
 		return 0;
 	}
 
-	if (FUN_004b4a60("/backlevel")) {
+	if (HasCommandLineSwitch("/backlevel")) {
 		SetCurrentDirectoryA("..\\");
 	}
 
@@ -72,11 +72,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	cApplication::GetApp()->PerformPostEngineInit();
 	cSoundInterface::GetSoundSystem(1);
 
-	if (!FUN_004b4a60("/highqualitysound") || !FUN_004b4a60("/lowqualitysound")) {
-		if (FUN_004b4a60("/highqualitysound")) {
+	if (!HasCommandLineSwitch("/highqualitysound") || !HasCommandLineSwitch("/lowqualitysound")) {
+		if (HasCommandLineSwitch("/highqualitysound")) {
 			cSoundInterface::GetSoundSystem(1)->SetQuality(cSoundInterface::eSoundQuality_3D);
 		}
-		else if (FUN_004b4a60("/lowqualitysound")) {
+		else if (HasCommandLineSwitch("/lowqualitysound")) {
 			cSoundInterface::GetSoundSystem(1)->SetQuality(cSoundInterface::eSoundQuality_Mono);
 		}
 	}

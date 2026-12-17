@@ -5,28 +5,33 @@
 
 // Main window creation and command-line switches (0x4b4670 - 0x4b4ef0).
 
-int FUN_004b4690(HINSTANCE p_instance, WNDPROC p_wndProc, char* p_cmdLine);
-int FUN_004b46c0(WNDPROC p_wndProc);
-ATOM FUN_004b4750(WNDPROC p_wndProc, HBRUSH p_background);
-int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int p_fullscreen);
-char* FUN_004b49e0(char* p_str, const char* p_sub); // case-insensitive strstr
-int FUN_004b4a60(const char* p_switch);              // is the switch on the command line?
+// Keeps WinMain's instance, window procedure and command line; lower-cases the command line in place.
+int SetWinMainArgs(HINSTANCE p_instance, WNDPROC p_wndProc, char* p_cmdLine);
+// Registers the class and opens the window at the display size; /windowx and /windowy position it.
+int CreateMainWindow(WNDPROC p_wndProc);
+// A background value up to 24 is taken as a system colour index.
+ATOM RegisterMainWindowClass(WNDPROC p_wndProc, HBRUSH p_background);
+// Zero position means default, zero size three quarters of the screen. The editor gets a child view window.
+int OpenMainWindow(int p_unused, int p_x, int p_y, int p_width, int p_height, int p_fullscreen);
+char* FindSubstringNoCase(char* p_str, const char* p_sub); // compares the first 0x100 bytes of each
+int HasCommandLineSwitch(const char* p_switch);
+// Copies the text after a switch, optionally quoted, into p_value; returns 0 if the switch is absent.
 int GetForceFeedbackDevice(const char* p_switch, char* p_value, int p_size);
-int FUN_004b4b30(const char* p_switch); // integer value of a switch, 0 if absent
-int FUN_004b4b80(HWND p_wnd);           // window width
-int FUN_004b4bb0(HWND p_wnd);           // window height
-int FUN_004b4be0(HWND p_wnd);           // window left
-int FUN_004b4c00(HWND p_wnd);           // window top
-LONG FUN_004b4c20(HWND p_wnd);          // GWL_HWNDPARENT
-LONG FUN_004b4c30(HWND p_wnd);          // GWL_STYLE
-int FUN_004b4c40(HWND p_wnd, int p_width);
-int FUN_004b4cd0(HWND p_wnd, int p_height);
-BOOL CALLBACK FUN_004b4d60(HWND p_wnd, LPARAM p_rect);
-void FUN_004b4de0(HWND p_wnd); // fit the window around its children
-int FUN_004b4e80(HWND p_wnd, RECT* p_rect); // screen to client
+int GetCommandLineSwitchInt(const char* p_switch); // 0 if the switch is absent
+int GetWindowWidth(HWND p_wnd);
+int GetWindowHeight(HWND p_wnd);
+int GetWindowLeft(HWND p_wnd);
+int GetWindowTop(HWND p_wnd);
+LONG GetWindowParentLong(HWND p_wnd); // GWL_HWNDPARENT
+LONG GetWindowStyleBits(HWND p_wnd);  // GWL_STYLE
+int SetWindowWidth(HWND p_wnd, int p_width);   // returns 0 if unchanged
+int SetWindowHeight(HWND p_wnd, int p_height); // returns 0 if unchanged
+// EnumChildWindows callback: grows the RECT at p_rect to cover each direct child.
+BOOL CALLBACK AddChildWindowBounds(HWND p_wnd, LPARAM p_rect);
+void FitWindowToChildren(HWND p_wnd);
+int ScreenRectToClient(HWND p_wnd, RECT* p_rect);
 
-// Main window state (0x67a4a0), defined and initialised in winmain.cpp (initialiser 0x4c2fe0 /
-// 0x4c2ff0). The name is a guess.
+// Main window state (0x67a4a0), defined in winmain.cpp. UNSURE-NAME
 // SIZE 0x64
 struct sUnk0x67a4a0 {
 	sUnk0x67a4a0()
@@ -46,13 +51,13 @@ struct sUnk0x67a4a0 {
 	WNDPROC m_wndProc;      // 0x4c
 	char* m_cmdLine;        // 0x50 command line (lower-cased)
 	HACCEL m_accel;         // 0x54
-	int m_unk0x58;          // 0x58
+	int m_unk0x58;          // 0x58 set to 1 by the constructor; no reader found
 	int m_active;           // 0x5c frames run only while set
 	int m_destroyRequested; // 0x60 set by game code: WinMain destroys the window
 };
 
 extern sUnk0x67a4a0 g_appState;
 
-HWND FUN_004ee6d0();
+HWND GetMainWindowHandle(); // g_appState.m_hwnd
 
 #endif // WINDOW_H
