@@ -110,40 +110,6 @@ cLegoCar::~cLegoCar()
 // SIZE 0x38
 
 
-// SIZE 0x134
-struct sInitWheel {
-	sInitWheel(const sInitGeneralMobile& p_head, const Vector& p_unk0xfc, const Vector& p_unk0x108) : m_head(p_head)
-	{
-		m_unk0xf0.m_x = 0.0f;
-		m_unk0xf0.m_y = 0.0f;
-		m_unk0xf0.m_z = 0.0f;
-		m_unk0x114 = 0.375f;
-		m_unk0x118 = 50000.0f;
-		m_unk0x11c = 7000.0f;
-		m_unk0x120 = 0.3f;
-		m_unk0x124 = 0.75f;
-		m_unk0x128 = 2.5f;
-		m_unk0x12c = 0.02f;
-		m_unk0x130 = 1;
-		m_unk0xfc = p_unk0xfc;
-		m_unk0x108 = p_unk0x108;
-	}
-	~sInitWheel() {}
-
-	sInitGeneralMobile m_head;     // 0x00
-	Vector m_unk0xf0;         // 0xf0
-	Vector m_unk0xfc;         // 0xfc
-	Vector m_unk0x108;        // 0x108
-	float m_unk0x114;        // 0x114
-	float m_unk0x118;        // 0x118
-	float m_unk0x11c;        // 0x11c
-	float m_unk0x120;        // 0x120
-	float m_unk0x124;        // 0x124
-	float m_unk0x128;        // 0x128
-	float m_unk0x12c;        // 0x12c
-	unsigned int m_unk0x130; // 0x130 wheel bit (0x10, 0x20, 0x40, 0x80)
-};
-
 
 // Description of the car's brick sub-object (cCarBrickManager, legobrick.cpp), 0x3c bytes. The original passes a
 // header it does not use (two name temporaries are built and dropped, 0x440e39) and builds its own.
@@ -217,12 +183,12 @@ void cLegoCar::InitialiseObject()
 			WheelIniter.m_unk0x11c = 4000.0f;
 			WheelIniter.m_unk0x120 = 0.6f;
 			WheelIniter.m_unk0x114 = 0.45f;
-			WheelIniter.m_head.m_name = String24("Car x Wheel x");
+			WheelIniter.m_name = String24("Car x Wheel x");
 			int digit = m_unk0x1bc->m_unk0x58 + '0';
-			WheelIniter.m_head.m_name.m_name[4] = (char) digit;
-			WheelIniter.m_head.m_name.m_name[0xc] = (char) i + '0';
-			WheelIniter.m_head.m_model = gLegoWheelModelFileNames[gpRaceData->m_racerData[m_unk0x1bc->m_unk0x58].m_pWheelData->m_type];
-			m_wheels[i] = new cLegoWheel((sObjectDesc*) &WheelIniter);
+			WheelIniter.m_name.m_name[4] = (char) digit;
+			WheelIniter.m_name.m_name[0xc] = (char) i + '0';
+			WheelIniter.m_model = gLegoWheelModelFileNames[gpRaceData->m_racerData[m_unk0x1bc->m_unk0x58].m_pWheelData->m_type];
+			m_wheels[i] = new cLegoWheel(&WheelIniter);
 			if (m_unk0x1d0->m_type != 0 && m_unk0x1d0->m_type <= 8) {
 				m_unk0x24c[i] = operator new(0x14);
 				m_unk0x248 = 1;
@@ -452,7 +418,7 @@ void cLegoCar::InitialiseObject()
 		}
 		w->m_unk0x2a0 = dir;
 		w->m_unk0x294 = pos;
-		WheelIniter.m_head.m_body.m_placement.m_pos = dir;
+		WheelIniter.m_body.m_placement.m_pos = dir;
 		w->InitialiseObject();
 		w->LinkToParent(this, 0);
 		if (m_unk0x248 != 0) {
@@ -922,26 +888,6 @@ struct sLcDefaultHeader : public sInitCObject {
 	sLcDefaultHeader(const cObjectControl& p_state) : sInitCObject(p_state, &String24("NoName"), &String24(g_emptyName)) {}
 };
 
-// SIZE 0x104
-struct sLcLegoCarDesc {
-	sLcLegoCarDesc(const sInitGeneralMobile& p_head) : m_head(p_head)
-	{
-		m_unk0xf0 = 10000.0f;
-		m_unk0xf4 = 1.0f;
-		m_unk0xf8 = 0.8f;
-		m_unk0xfc = 1.0f;
-		m_unk0x100 = 2000.0f;
-	}
-	~sLcLegoCarDesc() {}
-
-	sInitGeneralMobile m_head; // 0x00
-	float m_unk0xf0;     // 0xf0
-	float m_unk0xf4;     // 0xf4
-	float m_unk0xf8;     // 0xf8
-	float m_unk0xfc;     // 0xfc
-	float m_unk0x100;    // 0x100
-};
-
 // SIZE 0x0c
 struct scHandling : public Vector {
 	scHandling(float p_x, float p_y, float p_z)
@@ -953,21 +899,6 @@ struct scHandling : public Vector {
 	~scHandling() {}
 };
 
-// What the "cLegoCar" factory receives.
-// SIZE 0x110
-struct sLcFullDesc {
-	sLcFullDesc(const sLcLegoCarDesc& p_desc, cLegoRacer* p_params, void* p_entry, scHandling* p_extra)
-		: m_desc(p_desc), m_params(p_params), m_entry(p_entry), m_extra(p_extra)
-	{
-	}
-	~sLcFullDesc() {}
-
-	sLcLegoCarDesc m_desc;        // 0x00
-	cLegoRacer* m_params; // 0x104
-	void* m_entry;            // 0x108 the car's settings entry (gpRaceData table)
-	scHandling* m_extra;     // 0x10c
-};
-
 // Creates a "cLegoCar" object from the parameter block p_params at the position *p_pos, named
 // p_name. The description lives in function-local statics (initialised once, guard bits at
 // 0x56e290): the position of the FIRST call stays in them.
@@ -976,19 +907,19 @@ cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vect
 {
 	static sLcPlacementDesc DefaultLegoCarAtomPhysics(p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
 	static scChassisPhysics DefaultLegoCarPhysics(DefaultLegoCarAtomPhysics, 1000.0f, MatDiag(0.001f, 0.001f, 0.001f));
-	static sLcLegoCarDesc CarInit(sInitGeneralMobile(
+	static sInitCar CarInit(sInitGeneralMobile(
 		sLcDefaultHeader(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)), DefaultLegoCarPhysics,
 		"game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2"
 	));
 	static scHandling DefaultHandling(2.4f, 2.4f, 0.7f);
-	static sLcFullDesc LegoCarInit(CarInit, p_params, 0, &DefaultHandling);
-	void* entry = &gpRaceData->m_racerData[p_params->m_unk0x58].m_bricks;
-	CarInit.m_head.m_name = String24(p_name);
-	LegoCarInit.m_desc.m_head.m_name = String24(p_name);
-	CarInit.m_unk0xf0 = 10000.0f;
-	LegoCarInit.m_entry = entry;
-	LegoCarInit.m_params = p_params;
-	return g_objectFactoryList.ObjectFactory(String24("cLegoCar"), 0x110, (sObjectDesc*) &LegoCarInit, 1);
+	static sInitLegoCar LegoCarInit(CarInit, p_params, 0, &DefaultHandling);
+	int entry = (int) &gpRaceData->m_racerData[p_params->m_unk0x58].m_bricks;
+	CarInit.m_name = String24(p_name);
+	LegoCarInit.m_name = String24(p_name);
+	CarInit.m_unk0xf0.m_unk0xf0 = 10000.0f;
+	LegoCarInit.m_unk0x108 = entry;
+	LegoCarInit.m_unk0x104 = p_params;
+	return g_objectFactoryList.ObjectFactory(String24("cLegoCar"), sizeof(sInitLegoCar), &LegoCarInit, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4436e0

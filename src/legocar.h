@@ -18,10 +18,21 @@ class cPhysicsCollInfo;
 
 // Description of a cLegoCar (PS2 sInitLegoCar, D5 of initdesc_hierarchy_1215): sInitCar plus the driver and an int.
 // PS2 cLegoCar(sInitLegoCar*) passes the pointer unchanged to cCar(sInitCar*) -> sInitLegoCar starts with sInitCar.
+// The constructor / empty destructor are CreateALegoCar's function-local static's (0x443360; op165: was legocar.cpp's
+// sLcFullDesc twin with an sInitCar-shaped member head). The factory size is 0x110.
 class cLegoRacer;
+struct scHandling; // legocar.cpp
+// SIZE 0x110
 struct sInitLegoCar : public sInitCar {
-	cLegoRacer* m_unk0x104; // 0x104
-	int m_unk0x108;   // 0x108
+	sInitLegoCar(const sInitCar& p_car, cLegoRacer* p_driver, int p_bricks, scHandling* p_handling)
+		: sInitCar(p_car), m_unk0x104(p_driver), m_unk0x108(p_bricks), m_unk0x10c(p_handling)
+	{
+	}
+	~sInitLegoCar() {}
+
+	cLegoRacer* m_unk0x104;  // 0x104 the driver
+	int m_unk0x108;          // 0x108 the car's brick set (gpRaceData racer entry m_bricks; cLegoCar::m_unk0x294)
+	scHandling* m_unk0x10c;  // 0x10c
 };
 
 // VTABLE: LEGORACERS2 0x5315a4

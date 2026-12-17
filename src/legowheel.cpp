@@ -54,8 +54,8 @@ inline float WheelDot(const Vector& p_a, const Vector& p_b)
 static inline void FUN_inline_PadDot() {}
 
 // FUNCTION: LEGORACERS2 0x44b2f0
-cLegoWheel::cLegoWheel(sObjectDesc* p_desc)
-	: cWheel((sWheelDesc*) p_desc), m_unk0x2ac(0), m_unk0x2b0(0.3f, 0.8f, 8.0f, 15.0f)
+cLegoWheel::cLegoWheel(sInitWheel* p_desc)
+	: cWheel(p_desc), m_unk0x2ac(0), m_unk0x2b0(0.3f, 0.8f, 8.0f, 15.0f)
 {
 }
 
