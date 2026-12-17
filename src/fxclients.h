@@ -26,9 +26,9 @@ class cPhysicsCollInfo;
 // VTABLE: LEGORACERS2 0x532db0
 class cExplosionRenderer : public cEffectRenderer {
 public:
-	void SetInUse(int p_inUse) { m_unk0x04 = p_inUse; } // PS2 field cExplosionRenderer::InUse; op63: was a file-local copy in effectspawner.cpp. UNSURE-NAME
+	void SetInUse(int p_inUse) { m_inUse = p_inUse; } // UNSURE-NAME
 	// FUNCTION: LEGORACERS2 0x473aa0
-	cExplosionRenderer() : m_unk0x04(0) {} // out of line where it is not inlined
+	cExplosionRenderer() : m_inUse(0) {} // out of line where it is not inlined
 	virtual void Initialise() = 0;        // init
 	virtual int Update() = 0;         // update
 	virtual void Render() = 0;        // queue for drawing
@@ -36,7 +36,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void Reinitialise() {}          // PS2 cExplosionRenderer::Reinitialise (empty)
 
-	int m_unk0x04; // 0x04
+	int m_inUse; // 0x04 1 while the pool item is on the active list. UNSURE-NAME
 };
 
 // One animated quad (vtable 0x532de0): steps through the 4 x 4 frames of its texture.
@@ -52,8 +52,8 @@ public:
 	void Shutdown() { Reinitialise(); }     // identical to cExplosionHotFragments::Shutdown: folded at 0x4718c0
 	void Reinitialise();                    // 0x471190
 
-	// Start the effect at p_pos: it lasts about p_time seconds and runs through its p_frames
-	// frames p_speed times a second.
+	// Start the effect at p_pos: it lasts p_frames frames of p_speed milliseconds each and loops
+	// through the p_frames animation frames of p_tex.
 	void Initiate(const Vector& p_pos, float p_speed, int p_frames, int p_tex);
 
 	cParticle* m_node; // 0x08
@@ -79,7 +79,7 @@ public:
 	void Shutdown();                        // 0x4718c0
 	void Reinitialise();                    // 0x471480
 
-	// STUB, 675 bytes: starts the burst (called from 0x474xxx with a position, a size, a count...).
+	// Start a burst at p_pos: speed p_a, duration p_b, p_d particles of size p_f.
 	void Initiate(const Vector& p_pos, float p_a, float p_b, int p_tex, int p_d, cBGRA p_colour, float p_f);
 
 	cParticle* m_nodes[1000]; // 0x008
@@ -92,7 +92,7 @@ public:
 	cBGRA m_color;                   // 0xfc8
 };
 
-// A vertex of a ribbon quad.
+// A vertex of a ring quad.
 // SIZE 0x18
 struct sFxTrailVertex {
 	Vector m_pos;          // 0x00
@@ -101,29 +101,29 @@ struct sFxTrailVertex {
 	float m_v;            // 0x14
 };
 
-// A quad of the ribbon (cExplosionBlastRing::m_quads; the constructor at 0x473b80 builds 24 inline,
-// each with the vector constructor iterator over its 4 vertices).
-// SIZE 0x08 (the head; sFxTrailQuad is 0x70: 0x473b80 does lea [quad+0x10] and add 0x70 per quad)
-// Author form (A6, crk1 PLAUSIBLE): the type word sits in a base with its own constructor, as sCorkQuadHead
-// (corkscrew.h); the inlined base constructor's `this` is a second pointer, so its store may alias the +0x08 store and is issued
-// before the last vector-constructor push (vc6_scheduling.md 7.5, un1).
+// A quad of the ring, queued to the renderer as a primitive: the fields are those of
+// sPrimitive (display.h), which cDisplay::RenderPolygon reads.
+// SIZE 0x08 (the head; sFxTrailQuad is 0x70)
+// The head has its own constructor: its inlined `this` is a second pointer, which orders the
+// +0x08 store among the vertex constructor's pushes.
 struct sFxTrailQuadHead {
-	sFxTrailQuadHead(int p_type) : m_unk0x00(p_type) {}
+	sFxTrailQuadHead(int p_type) : m_type(p_type) {}
 
-	int m_unk0x00;          // 0x00 2
-	int m_unk0x04;          // 0x04 4
+	int m_type;             // 0x00 eRenderPrimitive: 2, a quad. UNSURE-NAME
+	int m_blend;            // 0x04 eTransparencyType: 4, saturative colour. UNSURE-NAME
 };
 struct sFxTrailQuad : public sFxTrailQuadHead {
-	sFxTrailQuad() : sFxTrailQuadHead(2), m_unk0x08(0) {}
+	sFxTrailQuad() : sFxTrailQuadHead(2), m_flags(0) {}
 
-	short m_unk0x08;        // 0x08
+	short m_flags;          // 0x08 bit 7: m_tex is a raw texture slot. UNSURE-NAME
 	short m_unk0x0a;        // 0x0a
 	int m_tex;              // 0x0c
 	sFxTrailVertex m_v[4];  // 0x10
 };
 
-// A ribbon of 24 entries (vtable 0x532e98); slots 4 and 5 are the empty 0x4038d0 and 0x479030.
-// SIZE 0xac8 (the entries end at 0xa8c but 0x471f40 writes a position at 0xa88)
+// An expanding ring of 24 textured quads (vtable 0x532e98); slots 4 and 5 are the empty
+// 0x4038d0 and 0x479030.
+// SIZE 0xac8
 // VTABLE: LEGORACERS2 0x532e98
 class cExplosionBlastRing : public cExplosionRenderer {
 public:
@@ -142,24 +142,23 @@ public:
 					  cBGRA p_col1, cBGRA p_col2, const Vector* p_follow);
 
 	sFxTrailQuad m_quads[24];             // 0x08
-	Vector m_unk0xa88;                    // 0xa88
-	float m_unk0xa94;                     // 0xa94
-	float m_unk0xa98;                     // 0xa98
-	float m_unk0xa9c;                     // 0xa9c
-	float m_unk0xaa0;                     // 0xaa0
-	float m_unk0xaa4;                     // 0xaa4
+	Vector m_pos;                         // 0xa88 ring centre. UNSURE-NAME
+	float m_radius;                       // 0xa94 inner radius; the effect ends at m_maxRadius. UNSURE-NAME
+	float m_maxRadius;                    // 0xa98 UNSURE-NAME
+	float m_width;                        // 0xa9c outer radius minus inner. UNSURE-NAME
+	float m_radiusStep;                   // 0xaa0 added to m_radius every update. UNSURE-NAME
+	float m_unk0xaa4;                     // 0xaa4 accumulates m_unk0xaa8; never read
 	float m_unk0xaa8;                     // 0xaa8
-	int m_unk0xaac;                       // 0xaac
-	int m_unk0xab0;                       // 0xab0
-	int m_unk0xab4;                       // 0xab4
-	int* m_unk0xab8;                      // 0xab8 texture handle table (Initiate's p_g)
-	unsigned int m_unk0xabc;              // 0xabc colour
-	unsigned int m_unk0xac0;              // 0xac0 colour
-	Vector* m_unk0xac4;                    // 0xac4 position to follow
+	int m_phase;                          // 0xaac texture frame counter, 16.16. UNSURE-NAME
+	int m_step;                           // 0xab0 added to m_phase every update. UNSURE-NAME
+	int m_limit;                          // 0xab4 m_phase wraps here. UNSURE-NAME
+	int* m_textures;                      // 0xab8 texture handle per frame. UNSURE-NAME
+	unsigned int m_innerColour;           // 0xabc UNSURE-NAME
+	unsigned int m_outerColour;           // 0xac0 UNSURE-NAME
+	Vector* m_follow;                     // 0xac4 position the centre tracks, or 0. UNSURE-NAME
 };
 
-// A game object (a cObject subclass) that cExplosionSmokingDebris effects hang off. The member at 0x58 has a
-// vtable whose slot 5 returns the position.
+// Position interface of a game object that cExplosionSmokingDebris effects hang off.
 class cSoundVoice;
 
 class cFxHostPart {
@@ -182,9 +181,9 @@ public:
 	cBoulderObject(cTypeId p_type, sInitGeneralMobile* p_desc) : cGeneralMobile(p_type, p_desc) {}
 
 	void Render();       // 0x472d60 (slot 0x30): fade, then queue for drawing
-	void RenderDirectly(void* p_a);  // VTable0x34: 0x472e20: release the model instance
-	// A contact with something that refuses (body slot 0x3c). In the class body: the original
-	// emits it in the inline flush after the constructor, before ??_G (b274).
+	void RenderDirectly(void* p_a);  // VTable0x34: 0x472e20: draw the model
+	// Flags the boulder on contact with anything that is not mobile.
+	// In the class body so it is emitted after the constructor.
 	// FUNCTION: LEGORACERS2 0x473ae0
 	void CollisionCallBack(cCollisionInfo* contact, cPhysicsCollInfo& p_phys)
 	{
@@ -197,21 +196,21 @@ public:
 		}
 
 		if (other->IsMobile(0) == 0) {
-			m_unk0x180 = 1;
+			m_hasCollided = 1;
 		}
 	}
 
-	Vector* FUN_inline_GetPos() { return GetPos(); } // the cMobilePhysics base (+0x58) answers slot 5
+	Vector* FUN_inline_GetPos() { return GetPos(); } // slot 5 of the cMobilePhysics base (+0x58)
 
-	int m_unk0x180;        // 0x180
-	float m_unk0x184;      // 0x184 fade amount, 0..1 (read as a float everywhere in fxclients.cpp)
+	int m_hasCollided;     // 0x180 set by CollisionCallBack; stops the debris effect spawning. UNSURE-NAME
+	float m_fade;          // 0x184 model fade, 0..1. UNSURE-NAME
 };
 
-// An effect attached to a game object (vtable 0x532eb0): 110 pool nodes.
+// Smoke or fire trailing a thrown boulder (vtable 0x532eb0): up to 110 pool particles.
 // VTABLE: LEGORACERS2 0x532eb0
 class cExplosionSmokingDebris : public cExplosionRenderer {
 public:
-	cBoulderObject* GetHost() { return m_host; } // op63: was a file-local copy in effectspawner.cpp. UNSURE-NAME
+	cBoulderObject* GetHost() { return m_host; } // UNSURE-NAME
 	// FUNCTION: LEGORACERS2 0x473be0
 	cExplosionSmokingDebris() {} // out of line in cExplosionManager::Initialise
 
@@ -222,8 +221,7 @@ public:
 	void Shutdown();                    // 0x4725a0
 	void Reinitialise();                    // 0x472120
 
-	// STUBs: 0x4725d0 (812 bytes) binds the effect to a host object, 0x472900 (622 bytes) allocates
-	// and fills one more node.
+	// Initiate launches the host boulder; GetNewParticle allocates and fills one more node.
 	void Initiate(const Vector& p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e);
 	cParticle* GetNewParticle();
 
@@ -231,18 +229,18 @@ public:
 	void ToggleDebrisObject(int p_a);
 
 	cParticle* m_nodes[110]; // 0x008
-	float m_unk0x1c0;               // 0x1c0 age
-	float m_unk0x1c4;               // 0x1c4 life
-	float m_unk0x1c8;               // 0x1c8 time of the next spawn (mode 0)
-	float m_unk0x1cc;               // 0x1cc spawn interval (mode 0)
-	float m_unk0x1d0;               // 0x1d0 time
-	cBGRA m_unk0x1d4;               // 0x1d4 colour (cBGRA: its empty inline ctor makes the SD ctor large enough to be
-	                                //   called in cExplosionManager::Initialise, as in the original; fx39)
+	float m_age;                    // 0x1c0 updates since Initiate. UNSURE-NAME
+	float m_life;                   // 0x1c4 the effect ends when m_age reaches it. UNSURE-NAME
+	float m_nextSpawnTime;          // 0x1c8 compared with m_time (mode 0). UNSURE-NAME
+	float m_spawnInterval;          // 0x1cc (mode 0) UNSURE-NAME
+	float m_time;                   // 0x1d0 milliseconds (mode 0). UNSURE-NAME
+	// cBGRA: its empty inline constructor keeps this class's constructor out of line.
+	cBGRA m_color;                  // 0x1d4 particle colour. UNSURE-NAME
 	int m_unk0x1d8;                 // 0x1d8
 	int m_newParticle;                 // 0x1dc mode: 0 puffs at a rate, else steps through the frames
-	unsigned int m_unk0x1e0;        // 0x1e0 frame mask
-	int m_unk0x1e4;                 // 0x1e4 texture
-	Vector m_unk0x1e8;               // 0x1e8 position of the last spawn (mode 1)
+	unsigned int m_frameMask;       // 0x1e0 wraps a particle's frame counter. UNSURE-NAME
+	int m_tex;                      // 0x1e4 texture. UNSURE-NAME
+	Vector m_lastSpawnPos;          // 0x1e8 (mode 1) UNSURE-NAME
 	cBoulderObject* m_host;                // 0x1f4
 	cSoundVoice* m_sound;           // 0x1f8
 };
