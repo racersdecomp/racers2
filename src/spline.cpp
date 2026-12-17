@@ -360,7 +360,7 @@ void MakeUpPerpendicular(Vector* p_tangent, Vector* p_up)
 }
 
 // FUNCTION: LEGORACERS2 0x4d18c0
-void CreatePathMaterial(short* p_material, short* p_texture)
+void LoadSplineMaterial(short* p_material, short* p_texture)
 {
 	sMaterialParams desc;
 	desc.m_emissive = 1.0f;
@@ -700,7 +700,7 @@ void cSpline::MakeModel(cModel* p_model)
 		return;
 	}
 
-	CreatePathMaterial(&MaterialIndex, &BitMapNum);
+	LoadSplineMaterial(&MaterialIndex, &BitMapNum);
 	p_model->m_magic = 0x314c444d;
 	p_model->SetNumGroups(1);
 	p_model->GetGroups()->m_numMeshes = 2;

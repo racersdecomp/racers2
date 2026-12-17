@@ -115,7 +115,7 @@ void cPS2SoundInterface::Initialise()
 	m_disabled = 0;
 	m_listenerCount = 0;
 	MasterSetReverb(0.0f, 0.0f);
-	m_dt = GetPhysicsFrameTime();
+	m_dt = GetSecondsPerFrame();
 
 	cMemorySystem::GetMemorySys()->m_useCrt = 1;
 
@@ -240,7 +240,7 @@ void cPS2SoundInterface::MasterPauseSounds(int p_flag)
 void cPS2SoundInterface::UpdateSoundSystem(int p_time)
 {
 	if (!m_disabled && !m_suspended) {
-		m_dt = GetPhysicsFrameTime();
+		m_dt = GetSecondsPerFrame();
 		UpdateVoices();
 		StopInaudibleVoices();
 		PlayAudibleVoices();
@@ -408,7 +408,7 @@ void cPS2SoundInterface::UpdateVoices()
 		if (voice->m_justAdded) {
 			voice->m_buffer->SetVolume(-8000);
 			if (!voice->m_owner) {
-				voice->m_owner = FindObject(voice->m_ownerName);
+				voice->m_owner = ObjectGetFromName(voice->m_ownerName);
 			}
 			voice->m_justAdded = 0;
 		}
@@ -424,8 +424,8 @@ void cPS2SoundInterface::UpdateVoices()
 				// Culling uses the velocity here, as the original does; the drivers use m_position.
 				pos = voice->m_velocity;
 			}
-			else if (HasPhysics(voice->m_owner)) {
-				GetObjectPosition(voice->m_owner, &pos);
+			else if (ObjectHasPhysics(voice->m_owner)) {
+				ObjectGetPositionVector(voice->m_owner, &pos);
 			}
 			else {
 				pos = voice->m_position;
@@ -1163,7 +1163,7 @@ void cPS2SoundInterface::GetNearestListenerPosition(const Vector* p_pos, Vector*
 		Vector pos = *p_pos;
 		if (m_listeners[i].m_active != 0 && m_listeners[i].m_paused == 0 && m_listeners[i].m_object != 0) {
 			Vector listener;
-			GetObjectPosition(m_listeners[i].m_object, &listener);
+			ObjectGetPositionVector(m_listeners[i].m_object, &listener);
 			float dx = pos.m_x - listener.m_x;
 			float dy = pos.m_y - listener.m_y;
 			float dz = pos.m_z - listener.m_z;
@@ -1187,7 +1187,7 @@ void cPS2SoundInterface::FindNearestListener(const Vector* p_pos, cSoundUnk0x34*
 		Vector pos = *p_pos;
 		if (m_listeners[i].m_active != 0 && m_listeners[i].m_paused == 0 && m_listeners[i].m_object != 0) {
 			Vector listener;
-			GetObjectPosition(m_listeners[i].m_object, &listener);
+			ObjectGetPositionVector(m_listeners[i].m_object, &listener);
 			float dx = pos.m_x - listener.m_x;
 			float dy = pos.m_y - listener.m_y;
 			float dz = pos.m_z - listener.m_z;

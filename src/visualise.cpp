@@ -122,18 +122,18 @@ int vizEnabled()
 }
 
 // FUNCTION: LEGORACERS2 0x4e86c0
-void vizShutDown(int p_a, int p_b, int p_c)
+void vizSetVertexPack(int p_a, int p_b, int p_c)
 {
 	if (vizEnabled()) {
-		vizVertexPack.Set(p_b, (void*) p_a, p_c);
+		vizVertexPack.Reset(p_b, (void*) p_a, p_c);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4e86f0
-void vizStartup(int p_a, int p_b, int p_c)
+void vizSetTrianglePack(int p_a, int p_b, int p_c)
 {
 	if (vizEnabled()) {
-		vizTrianglePack.Set(p_b, (void*) p_a, p_c);
+		vizTrianglePack.Reset(p_b, (void*) p_a, p_c);
 	}
 }
 
@@ -183,8 +183,8 @@ void vizReset()
 {
 	if (vizEnabled()) {
 		vizSetToDefault(1);
-		vizVertexPack.Set(0, 0, 0);
-		vizTrianglePack.Set(0, 0, 0);
+		vizVertexPack.Reset(0, 0, 0);
+		vizTrianglePack.Reset(0, 0, 0);
 
 		if (pvizModel) {
 			sVisBuffer* buffer = pvizModel->m_unk0x0c->m_unk0x10;
@@ -197,22 +197,22 @@ void vizReset()
 }
 
 // FUNCTION: LEGORACERS2 0x4e8890
-void vizDrawShape(const Vector* p_pos, const Matrix* p_rot, const Vector* p_scale, void* p_vertices, int p_vertexCount, void* p_indices, int p_indexCount, int p_unused)
+void AddMesh(const Vector* p_pos, const Matrix* p_rot, const Vector* p_scale, void* p_vertices, int p_vertexCount, void* p_indices, int p_indexCount, int p_unused)
 {
 	if (vizEnabled()) {
-		vizShutDown((int) p_vertices, p_vertexCount, 0xc);
-		vizStartup((int) p_indices, p_indexCount / 3, 6);
+		vizSetVertexPack((int) p_vertices, p_vertexCount, 0xc);
+		vizSetTrianglePack((int) p_indices, p_indexCount / 3, 6);
 		vizAddMesh(*p_pos, *p_rot, *p_scale, p_unused);
-		vizShutDown(0, 0, 0);
-		vizStartup(0, 0, 0);
+		vizSetVertexPack(0, 0, 0);
+		vizSetTrianglePack(0, 0, 0);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4e8900
 void vizAddMesh(Vector* p_dataA, unsigned short* p_dataB, int p_sizeA, int p_sizeB)
 {
-	vizShutDown((int) p_dataA, p_sizeA, 0xc);
-	vizStartup((int) p_dataB, p_sizeB, 6);
+	vizSetVertexPack((int) p_dataA, p_sizeA, 0xc);
+	vizSetTrianglePack((int) p_dataB, p_sizeB, 6);
 
 	Vector scale;
 	scale.m_x = 1.0f;
@@ -226,8 +226,8 @@ void vizAddMesh(Vector* p_dataA, unsigned short* p_dataB, int p_sizeA, int p_siz
 	pos.m_y = 0.0f;
 	pos.m_z = 0.0f;
 	vizAddMesh(pos, identity, scale, 0);
-	vizShutDown(0, 0, 0);
-	vizStartup(0, 0, 0);
+	vizSetVertexPack(0, 0, 0);
+	vizSetTrianglePack(0, 0, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4e89e0
@@ -245,7 +245,7 @@ void vizAddCylinder(const Vector& p_pos, const Vector& p_dir, float p_radius, fl
 		Matrix rot;
 		rot.CreateReorientationMatrix(up, p_dir);
 		int visible = vizCameraInCylinder(p_pos, p_dir, p_radius, p_height);
-		vizDrawShape(&p_pos, &rot, &scale, vzCylinderV, vzCylinderVnum, vzCylinderI, vzCylinderInum, visible);
+		AddMesh(&p_pos, &rot, &scale, vzCylinderV, vzCylinderVnum, vzCylinderI, vzCylinderInum, visible);
 	}
 }
 
@@ -261,7 +261,7 @@ void vizAddSphere(const Vector& p_pos, float p_radius)
 		scale.m_y = p_radius;
 		scale.m_z = p_radius;
 		int visible = vizCameraInSphere(p_pos, p_radius);
-		vizDrawShape(&p_pos, &identity, &scale, vzSphereV, vzSphereVnum, vzSphereI, vzSphereInum, visible);
+		AddMesh(&p_pos, &identity, &scale, vzSphereV, vzSphereVnum, vzSphereI, vzSphereInum, visible);
 	}
 }
 

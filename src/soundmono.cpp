@@ -279,8 +279,8 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 			if (!p_sound->m_hasOwnerObject) {
 				pos = p_sound->m_position;
 			}
-			else if (HasPhysics(p_sound->m_owner)) {
-				GetObjectPosition(p_sound->m_owner, &pos);
+			else if (ObjectHasPhysics(p_sound->m_owner)) {
+				ObjectGetPositionVector(p_sound->m_owner, &pos);
 			}
 			else {
 				pos = p_sound->m_position;
@@ -291,7 +291,7 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 
 			Vector listenerPos;
 			if (listener) {
-				GetObjectPosition(listener->m_object, &listenerPos);
+				ObjectGetPositionVector(listener->m_object, &listenerPos);
 			}
 
 			pos.m_x = pos.m_x - listenerPos.m_x;

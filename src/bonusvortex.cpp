@@ -94,7 +94,7 @@ void cBonusVortex::InitialiseObject()
 
 	cGeneralStatic::InitialiseObject();
 
-	int r = ((cStoryManager*) gTheGameManager.m_pStoryManager)->GetBonusVortexState(this);
+	int r = ((cStoryManager*) gTheGameManager.m_pStoryManager)->IsBonusVortexActive(this);
 	int active = r != -2;
 	m_unk0xb8 = r;
 

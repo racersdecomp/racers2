@@ -83,5 +83,5 @@ int cAwardDisplay::IsAwardOn()
 		return gTheGameManager.m_pStoryManager->m_unk0x1e00;
 	}
 
-	return gTheGameManager.m_pStoryManager->m_medals.AwardCarUpgradeForWorld(gpRaceData->m_worldID);
+	return gTheGameManager.m_pStoryManager->m_medals.HasCarUpgradeForWorld(gpRaceData->m_worldID);
 }

@@ -54,7 +54,7 @@ public:
 class cVizBatch {
 public:
 	cVizBatch();                                                // 0x5029f0
-	void Set(int p_count, void* p_data, int p_stride); // UNSURE-NAME
+	void Reset(int p_count, void* p_data, int p_stride); // PS2 name (per pack type on PS2): count, data, stride
 	void SetBuffer(void* p_buffer);                          // PS2 name (per pack type on PS2): set the buffer
 
 	void* m_data;   // 0x00
@@ -71,7 +71,6 @@ public:
 	cVertexBuffer* FUN_inline_Buffer() { return (cVertexBuffer*) m_buffer; }
 	int CheckIfReset(); // PS2 (no PC body; return type assumed)
 	int GetVertex(int); // PS2 (no PC body; return type assumed)
-	void Reset(int, Vector*, int); // PS2 (no PC body; return type assumed)
 };
 
 class vzTrianglePack : public cVizBatch {
@@ -82,7 +81,6 @@ public:
 	cPrimitiveBuffer* FUN_inline_Buffer() { return (cPrimitiveBuffer*) m_buffer; }
 	int CheckIfReset(); // PS2 (no PC body; return type assumed)
 	int GetIndex(int, int); // PS2 (no PC body; return type assumed)
-	void Reset(int, unsigned short*, int); // PS2 (no PC body; return type assumed)
 };
 
 extern void* vzCylinderV;
