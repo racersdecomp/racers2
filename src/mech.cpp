@@ -22,6 +22,7 @@ static const float c_mechTau = c_mechPi * 2.0f;
 #include "animmaster.h"
 #include "soundmanager.h"
 #include "unk679e34.h"
+#include "aicontroller.h"
 
 // The mech's movement modes (m_unk0xdc; ChangeMechMode, PS2).
 enum eMechMode {
@@ -98,7 +99,7 @@ void cLegoMechRacer::InitialiseObject()
 	}
 
 	cObjectControl& flags = m_unk0x1f4->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
-	flags.SetAIData(6);
+	flags.SetAIData(tAIDataWalker);
 	cCollisionSystem::EnableCollisions(m_unk0x1f4->cMobilePhysics::GetCollisionObject());
 	m_unk0x90 = g_unk0x542af0;
 	m_unk0x1f8 = m_unk0x1f4->m_unk0x1e4;
