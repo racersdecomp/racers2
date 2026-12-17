@@ -13,10 +13,10 @@
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x679b80
-HWND g_enumParentWindow; // parent window while FUN_004b4de0 enumerates its children
+HWND g_enumParentWindow; // parent window while FitWindowToChildren enumerates its children
 
 // FUNCTION: LEGORACERS2 0x4b4690
-int FUN_004b4690(HINSTANCE p_instance, WNDPROC p_wndProc, char* p_cmdLine)
+int SetWinMainArgs(HINSTANCE p_instance, WNDPROC p_wndProc, char* p_cmdLine)
 {
 	g_appState.m_hInstance = p_instance;
 	g_appState.m_wndProc = p_wndProc;
@@ -26,22 +26,22 @@ int FUN_004b4690(HINSTANCE p_instance, WNDPROC p_wndProc, char* p_cmdLine)
 }
 
 // FUNCTION: LEGORACERS2 0x4b46c0
-int FUN_004b46c0(WNDPROC p_wndProc)
+int CreateMainWindow(WNDPROC p_wndProc)
 {
-	if (!FUN_004b4750(p_wndProc, (HBRUSH) GetStockObject(BLACK_BRUSH))) {
+	if (!RegisterMainWindowClass(p_wndProc, (HBRUSH) GetStockObject(BLACK_BRUSH))) {
 		return 0;
 	}
 
 	int x = 0;
 	int y = 0;
-	if (FUN_004b4a60("/windowx")) {
-		x = FUN_004b4b30("/windowx");
+	if (HasCommandLineSwitch("/windowx")) {
+		x = GetCommandLineSwitchInt("/windowx");
 	}
-	if (FUN_004b4a60("/windowy")) {
-		y = FUN_004b4b30("/windowy");
+	if (HasCommandLineSwitch("/windowy")) {
+		y = GetCommandLineSwitchInt("/windowy");
 	}
 
-	return FUN_004b4800(
+	return OpenMainWindow(
 		1,
 		x,
 		y,
@@ -52,7 +52,7 @@ int FUN_004b46c0(WNDPROC p_wndProc)
 }
 
 // FUNCTION: LEGORACERS2 0x4b4750
-ATOM FUN_004b4750(WNDPROC p_wndProc, HBRUSH p_background)
+ATOM RegisterMainWindowClass(WNDPROC p_wndProc, HBRUSH p_background)
 {
 	HINSTANCE instance = g_appState.m_hInstance;
 	if ((unsigned int) p_background <= 24) {
@@ -81,7 +81,7 @@ ATOM FUN_004b4750(WNDPROC p_wndProc, HBRUSH p_background)
 }
 
 // FUNCTION: LEGORACERS2 0x4b4800
-int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int p_fullscreen)
+int OpenMainWindow(int p_unused, int p_x, int p_y, int p_width, int p_height, int p_fullscreen)
 {
 	if (!p_x) {
 		p_x = CW_USEDEFAULT;
@@ -168,7 +168,7 @@ int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int 
 	SetForegroundWindow(wnd);
 	SetFocus(wnd);
 	ShowWindow(wnd, SW_SHOWNORMAL);
-	FUN_004b4de0(wnd);
+	FitWindowToChildren(wnd);
 	g_appState.m_hwnd = wnd;
 	g_appState.m_view = view;
 
@@ -180,7 +180,7 @@ int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int 
 }
 
 // FUNCTION: LEGORACERS2 0x4b49e0
-char* FUN_004b49e0(char* p_str, const char* p_sub)
+char* FindSubstringNoCase(char* p_str, const char* p_sub)
 {
 	char str[0x100];
 	char sub[0x100];
@@ -199,9 +199,9 @@ char* FUN_004b49e0(char* p_str, const char* p_sub)
 }
 
 // FUNCTION: LEGORACERS2 0x4b4a60
-int FUN_004b4a60(const char* p_switch)
+int HasCommandLineSwitch(const char* p_switch)
 {
-	return FUN_004b49e0(g_appState.m_cmdLine, p_switch) != NULL;
+	return FindSubstringNoCase(g_appState.m_cmdLine, p_switch) != NULL;
 }
 
 // FUNCTION: LEGORACERS2 0x4b4a80
@@ -211,7 +211,7 @@ int GetForceFeedbackDevice(const char* p_switch, char* p_value, int p_size)
 	int n = 0;
 	int quoted = 0;
 
-	char* p = FUN_004b49e0(g_appState.m_cmdLine, p_switch);
+	char* p = FindSubstringNoCase(g_appState.m_cmdLine, p_switch);
 	if (!p) {
 		return 0;
 	}
@@ -245,7 +245,7 @@ int GetForceFeedbackDevice(const char* p_switch, char* p_value, int p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x4b4b30
-int FUN_004b4b30(const char* p_switch)
+int GetCommandLineSwitchInt(const char* p_switch)
 {
 	unsigned char value[0x10];
 	unsigned char* p = value;
@@ -265,7 +265,7 @@ int FUN_004b4b30(const char* p_switch)
 }
 
 // FUNCTION: LEGORACERS2 0x4b4b80
-int FUN_004b4b80(HWND p_wnd)
+int GetWindowWidth(HWND p_wnd)
 {
 	RECT rect;
 	GetWindowRect(p_wnd, &rect);
@@ -273,7 +273,7 @@ int FUN_004b4b80(HWND p_wnd)
 }
 
 // FUNCTION: LEGORACERS2 0x4b4bb0
-int FUN_004b4bb0(HWND p_wnd)
+int GetWindowHeight(HWND p_wnd)
 {
 	RECT rect;
 	GetWindowRect(p_wnd, &rect);
@@ -281,7 +281,7 @@ int FUN_004b4bb0(HWND p_wnd)
 }
 
 // FUNCTION: LEGORACERS2 0x4b4be0
-int FUN_004b4be0(HWND p_wnd)
+int GetWindowLeft(HWND p_wnd)
 {
 	RECT rect;
 	GetWindowRect(p_wnd, &rect);
@@ -289,7 +289,7 @@ int FUN_004b4be0(HWND p_wnd)
 }
 
 // FUNCTION: LEGORACERS2 0x4b4c00
-int FUN_004b4c00(HWND p_wnd)
+int GetWindowTop(HWND p_wnd)
 {
 	RECT rect;
 	GetWindowRect(p_wnd, &rect);
@@ -297,28 +297,28 @@ int FUN_004b4c00(HWND p_wnd)
 }
 
 // FUNCTION: LEGORACERS2 0x4b4c20
-LONG FUN_004b4c20(HWND p_wnd)
+LONG GetWindowParentLong(HWND p_wnd)
 {
 	return GetWindowLongA(p_wnd, GWL_HWNDPARENT);
 }
 
 // FUNCTION: LEGORACERS2 0x4b4c30
-LONG FUN_004b4c30(HWND p_wnd)
+LONG GetWindowStyleBits(HWND p_wnd)
 {
 	return GetWindowLongA(p_wnd, GWL_STYLE);
 }
 
 // FUNCTION: LEGORACERS2 0x4b4c40
-int FUN_004b4c40(HWND p_wnd, int p_width)
+int SetWindowWidth(HWND p_wnd, int p_width)
 {
-	if (FUN_004b4b80(p_wnd) == p_width) {
+	if (GetWindowWidth(p_wnd) == p_width) {
 		return 0;
 	}
 
 	RECT rect;
 	GetWindowRect(p_wnd, &rect);
-	if ((FUN_004b4c30(p_wnd) & WS_CHILD) && FUN_004b4c20(p_wnd)) {
-		FUN_004b4e80((HWND) FUN_004b4c20(p_wnd), &rect);
+	if ((GetWindowStyleBits(p_wnd) & WS_CHILD) && GetWindowParentLong(p_wnd)) {
+		ScreenRectToClient((HWND) GetWindowParentLong(p_wnd), &rect);
 	}
 
 	MoveWindow(p_wnd, rect.left, rect.top, p_width, rect.bottom - rect.top, TRUE);
@@ -326,16 +326,16 @@ int FUN_004b4c40(HWND p_wnd, int p_width)
 }
 
 // FUNCTION: LEGORACERS2 0x4b4cd0
-int FUN_004b4cd0(HWND p_wnd, int p_height)
+int SetWindowHeight(HWND p_wnd, int p_height)
 {
-	if (FUN_004b4bb0(p_wnd) == p_height) {
+	if (GetWindowHeight(p_wnd) == p_height) {
 		return 0;
 	}
 
 	RECT rect;
 	GetWindowRect(p_wnd, &rect);
-	if ((FUN_004b4c30(p_wnd) & WS_CHILD) && FUN_004b4c20(p_wnd)) {
-		FUN_004b4e80((HWND) FUN_004b4c20(p_wnd), &rect);
+	if ((GetWindowStyleBits(p_wnd) & WS_CHILD) && GetWindowParentLong(p_wnd)) {
+		ScreenRectToClient((HWND) GetWindowParentLong(p_wnd), &rect);
 	}
 
 	MoveWindow(p_wnd, rect.left, rect.top, rect.right - rect.left, p_height, TRUE);
@@ -343,12 +343,12 @@ int FUN_004b4cd0(HWND p_wnd, int p_height)
 }
 
 // FUNCTION: LEGORACERS2 0x4b4d60
-BOOL CALLBACK FUN_004b4d60(HWND p_wnd, LPARAM p_rect)
+BOOL CALLBACK AddChildWindowBounds(HWND p_wnd, LPARAM p_rect)
 {
 	if (GetParent(p_wnd) == g_enumParentWindow) {
 		RECT rect;
 		GetWindowRect(p_wnd, &rect);
-		FUN_004b4e80(GetParent(p_wnd), &rect);
+		ScreenRectToClient(GetParent(p_wnd), &rect);
 
 		RECT* bounds = (RECT*) p_rect;
 		if (rect.bottom > bounds->bottom) {
@@ -369,7 +369,7 @@ BOOL CALLBACK FUN_004b4d60(HWND p_wnd, LPARAM p_rect)
 }
 
 // FUNCTION: LEGORACERS2 0x4b4de0
-void FUN_004b4de0(HWND p_wnd)
+void FitWindowToChildren(HWND p_wnd)
 {
 	RECT rect;
 	rect.bottom = 0;
@@ -378,19 +378,19 @@ void FUN_004b4de0(HWND p_wnd)
 	rect.right = 0;
 
 	g_enumParentWindow = p_wnd;
-	if (EnumChildWindows(p_wnd, FUN_004b4d60, (LPARAM) &rect)) {
+	if (EnumChildWindows(p_wnd, AddChildWindowBounds, (LPARAM) &rect)) {
 		LONG style = GetWindowLongA(p_wnd, GWL_STYLE);
 		LONG exStyle = GetWindowLongA(p_wnd, GWL_EXSTYLE);
 		BOOL menu = GetMenu(p_wnd) != NULL;
 		AdjustWindowRectEx(&rect, style, menu, exStyle);
 		int height = rect.bottom - rect.top;
-		FUN_004b4c40(p_wnd, rect.right - rect.left);
-		FUN_004b4cd0(p_wnd, height);
+		SetWindowWidth(p_wnd, rect.right - rect.left);
+		SetWindowHeight(p_wnd, height);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b4e80
-int FUN_004b4e80(HWND p_wnd, RECT* p_rect)
+int ScreenRectToClient(HWND p_wnd, RECT* p_rect)
 {
 	POINT bottomRight;
 	POINT topLeft;

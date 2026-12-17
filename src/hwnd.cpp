@@ -5,7 +5,7 @@
 // initialiser of this unit's DOUBLE_PI (from maths.h), not annotated.
 
 // FUNCTION: LEGORACERS2 0x4ee6d0
-HWND FUN_004ee6d0()
+HWND GetMainWindowHandle()
 {
 	return g_appState.m_hwnd;
 }

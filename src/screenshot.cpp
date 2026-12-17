@@ -53,18 +53,18 @@ void FUN_004bb210()
 	if (!gpDisplayChars->m_fullscreen) {
 		RECT client;
 		GetClientRect(g_appState.m_view, &client);
-		unsigned short windowWidth = FUN_004b4b80(g_appState.m_view);
-		unsigned short windowHeight = FUN_004b4bb0(g_appState.m_view);
+		unsigned short windowWidth = GetWindowWidth(g_appState.m_view);
+		unsigned short windowHeight = GetWindowHeight(g_appState.m_view);
 		x0 = (windowWidth - client.right) / 2;
 		int bottom = client.bottom;
 		y0 = windowHeight - bottom - x0;
 		x1 = client.right - x0;
 		y1 = y0 + bottom;
-		int originX = FUN_004b4be0(g_appState.m_view) & 0xffff;
+		int originX = GetWindowLeft(g_appState.m_view) & 0xffff;
 		rect.left = originX + client.left;
-		rect.right = (unsigned short) FUN_004b4be0(g_appState.m_view) + client.right;
-		rect.bottom = (unsigned short) FUN_004b4c00(g_appState.m_view) + client.bottom;
-		rect.top = (unsigned short) FUN_004b4c00(g_appState.m_view) + client.top;
+		rect.right = (unsigned short) GetWindowLeft(g_appState.m_view) + client.right;
+		rect.bottom = (unsigned short) GetWindowTop(g_appState.m_view) + client.bottom;
+		rect.top = (unsigned short) GetWindowTop(g_appState.m_view) + client.top;
 	}
 	else {
 		x1 = gpDisplayChars->m_width & 0xffff;

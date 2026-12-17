@@ -226,7 +226,7 @@ void cBonusGameManager::Begin(int p_flag)
 		m_pScript = 0;
 	}
 
-	if (FUN_004b4a60("/script")) {
+	if (HasCommandLineSwitch("/script")) {
 		char script[0x20];
 		GetForceFeedbackDevice("/script", script, 0x1f);
 		m_pScript = cEventList::GetEventList(script);

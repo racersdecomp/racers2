@@ -261,7 +261,7 @@ void cLegoRacer::InitialiseObject()
 		else {
 			sprintf(name, "Guard Pos %i", m_unk0x58);
 		}
-		if (FUN_004b4a60("/startpos") != 0) {
+		if (HasCommandLineSwitch("/startpos") != 0) {
 			GetForceFeedbackDevice("/startpos", name, 0x17);
 		}
 		cRaceStartPos* start = (cRaceStartPos*) cObject::GetcObject(String24(name), 1, 0);

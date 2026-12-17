@@ -279,7 +279,7 @@ void cLegoCheatDetector::ActivateCheat(eLegoCheats p_cheat)
 	case tLegoCheatMirrorMode:
 	case tLegoCheatWideAngleCam:
 	case tLegoCheatSuperSpeed: {
-		if (p_cheat == tLegoCheatMirrorMode && FUN_004b4a60(g_cheatSwitch) == 0) {
+		if (p_cheat == tLegoCheatMirrorMode && HasCommandLineSwitch(g_cheatSwitch) == 0) {
 			return;
 		}
 		unsigned int bit = 1 << p_cheat;

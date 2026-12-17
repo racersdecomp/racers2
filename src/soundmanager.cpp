@@ -52,7 +52,7 @@ void DestroySoundSystemAtExit()
 cPS2SoundInterface* cSoundInterface::GetSoundSystem(int p_create)
 {
 	if (!g_soundManager && p_create == 1) {
-		g_soundHwnd = FUN_004ee6d0();
+		g_soundHwnd = GetMainWindowHandle();
 		g_soundManager = new cPS2SoundInterface(cSoundInterface::GetReverbType());
 
 		if (g_unk0x549f50) {

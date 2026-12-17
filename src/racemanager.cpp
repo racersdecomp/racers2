@@ -140,7 +140,7 @@ int cRaceManager::UpdateObject(float p_time)
 			mode = 1;
 		}
 		gTheReplayChecker.SetMobileReplayCheckerMode(mode);
-		if (FUN_004b4a60("/loadcontroldata")) {
+		if (HasCommandLineSwitch("/loadcontroldata")) {
 			gpControlInterface->LoadController(0, sFileName("ControlData.dat").m_name);
 			m_isReplay = 1;
 		}
@@ -254,7 +254,7 @@ int cRaceManager::UpdateObject(float p_time)
 			gTheGameManager.SetHumanInputRecorded(gpRaceData->m_pRacer[i], 0);
 		}
 
-		if (FUN_004b4a60("/savecontroldata")) {
+		if (HasCommandLineSwitch("/savecontroldata")) {
 			gpControlInterface->SaveController(0, sFileName("ControlData.dat").m_name);
 		}
 

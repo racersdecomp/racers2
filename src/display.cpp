@@ -552,22 +552,22 @@ int cDisplay::Init()
 
 	strcpy(g_appState.m_title, cApplication::GetApp()->GetAppName());
 
-	if (FUN_004b4a60("/width")) {
-		width = FUN_004b4b30("/width");
+	if (HasCommandLineSwitch("/width")) {
+		width = GetCommandLineSwitchInt("/width");
 	}
-	if (FUN_004b4a60("/height")) {
-		height = FUN_004b4b30("/height");
+	if (HasCommandLineSwitch("/height")) {
+		height = GetCommandLineSwitchInt("/height");
 	}
-	if (FUN_004b4a60("/bpp")) {
-		bpp = FUN_004b4b30("/bpp");
+	if (HasCommandLineSwitch("/bpp")) {
+		bpp = GetCommandLineSwitchInt("/bpp");
 	}
-	if (FUN_004b4a60("/hz")) {
-		hz = FUN_004b4b30("/hz");
+	if (HasCommandLineSwitch("/hz")) {
+		hz = GetCommandLineSwitchInt("/hz");
 	}
-	if (FUN_004b4a60("/device")) {
-		m_adapter = FUN_004b4b30("/device");
+	if (HasCommandLineSwitch("/device")) {
+		m_adapter = GetCommandLineSwitchInt("/device");
 	}
-	if (FUN_004b4a60("/wireframe")) {
+	if (HasCommandLineSwitch("/wireframe")) {
 		m_fillMode = D3DFILL_WIREFRAME;
 	}
 
@@ -575,19 +575,19 @@ int cDisplay::Init()
 		windowed = 1;
 	}
 	else {
-		windowed = FUN_004b4a60("/windowed");
+		windowed = HasCommandLineSwitch("/windowed");
 	}
 
 	gpDisplayChars->SetMode(width, height, bpp, windowed == 0);
 	gpDisplayChars->m_device = m_adapter;
 
-	if (FUN_004b4a60("/options")) {
+	if (HasCommandLineSwitch("/options")) {
 		cApplication::GetApp()->RenderingOptions();
 	}
 
 	m_vbUsage = gpDisplayChars->m_writeOnlyVBs == 1 ? D3DUSAGE_WRITEONLY : 0;
 
-	FUN_004b46c0(g_appState.m_wndProc);
+	CreateMainWindow(g_appState.m_wndProc);
 	if (windowed == 0) {
 		ShowCursor(FALSE);
 	}

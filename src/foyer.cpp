@@ -561,7 +561,7 @@ void cFoyerManager::DestroyJumpPointScripts(int p_set)
 void cFoyerManager::GetJumpPointScriptFileName(sFileName& p_out, int p_set, int p_world, int p_jump)
 {
 	char levelName[0x40];
-	if (FUN_004b4a60("/levelname")) {
+	if (HasCommandLineSwitch("/levelname")) {
 		GetForceFeedbackDevice("/levelname", levelName, 0x40);
 		if (strcmp(levelName, "geoff#\\default world") == 0) {
 			sprintf(p_out.m_name, "Game Data\\scripts\\%s\\Default Jump Point\\%s %s.txt", g_unk0x541c34[p_set],

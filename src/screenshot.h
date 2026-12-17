@@ -10,6 +10,6 @@ struct sFileName;
 void FUN_004bb1f0(const sFileName* p_dir); // set the photo directory and enable screenshots
 void FUN_004bb210();                       // take a screenshot
 
-// Window rectangle helpers FUN_004b4b80 - FUN_004b4c00: window.h.
+// Window rectangle helpers GetWindowWidth - GetWindowTop: window.h.
 
 #endif // SCREENSHOT_H

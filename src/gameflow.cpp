@@ -427,7 +427,7 @@ void cSecondaryManager::SetSoundSettings()
 void cSecondaryManager::SetSoundQuality()
 {
 	int mode = gpGameData->m_soundQuality;
-	if (FUN_004b4a60("/nosfx")) {
+	if (HasCommandLineSwitch("/nosfx")) {
 		mode = cSoundInterface::eSoundQuality_Off;
 	}
 
@@ -938,12 +938,12 @@ void cSecondaryManager::SetRaceData()
 {
 	int humans;
 	int i;
-	if (FUN_004b4a60("/foyer")) {
+	if (HasCommandLineSwitch("/foyer")) {
 		gpRaceData->m_raceType = tRaceTypeFoyer;
 		GfFoyer()->m_unk0xe8 = 0;
 	}
 
-	if (FUN_004b4a60("/explore")) {
+	if (HasCommandLineSwitch("/explore")) {
 		gpRaceData->m_raceType = tRaceTypeFoyer;
 		GfFoyer()->m_unk0xe8 = 1;
 	}
@@ -983,8 +983,8 @@ void cSecondaryManager::SetRaceData()
 			}
 
 			humans = 1;
-			if (FUN_004b4a60("/racers")) {
-				gpRaceData->m_numberOfRacers = FUN_004b4b30("/racers");
+			if (HasCommandLineSwitch("/racers")) {
+				gpRaceData->m_numberOfRacers = GetCommandLineSwitchInt("/racers");
 			}
 		}
 	}
@@ -1170,8 +1170,8 @@ int cSecondaryManager::GetNumberOfRacersForANormalRace()
 		result = 6;
 	}
 
-	if (FUN_004b4a60("/cars")) {
-		int count = FUN_004b4b30("/cars");
+	if (HasCommandLineSwitch("/cars")) {
+		int count = GetCommandLineSwitchInt("/cars");
 		if (count == 4 || count == 6 || count == 8) {
 			return count;
 		}
