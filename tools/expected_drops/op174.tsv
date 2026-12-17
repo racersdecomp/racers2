@@ -1,0 +1,2 @@
+# address	old	mechanism	evidence of correctness
+0x46aab0	99.63	header count (clouds.h now includes bgra.h for sCloudVertex::m_color): two RNG imul operand pairs swap (count-sensitive; the white colour stores are byte-identical)	op174 laser debt: sLaserQuad/sLaserVert/sLaserColor twins collapsed into sCloudMesh/sCloudVertex/cBGRA; PS2 cQuadRing::Build takes const cBGRA&

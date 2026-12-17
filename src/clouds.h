@@ -5,6 +5,7 @@
 #include "objectlist.h"
 #include "objflags.h"
 #include "vec2.h"
+#include "bgra.h"
 #include "objectfactory.h"
 
 // Unit 0x46a920 - 0x46b2f0: the sky clouds object, registered with the object factory as
@@ -12,17 +13,18 @@
 
 // The description's flag word: cObjectControl (objflags.h; constructor 0x404150).
 
-// One vertex of a cloud quad: position, colour and one texture coordinate pair (the pair sits in
+// One vertex of a cloud / laser quad (PS2 cPolygonVertex, UNSURE): position, colour (PS2 cQuadRing::Build passes a
+// cBGRA) and one texture coordinate pair (the pair sits in
 // a one-element array, which is why the constructor goes through the vector constructor iterator).
 // SIZE 0x18
 struct sCloudVertex {
 	Vector m_pos;       // 0x00
-	unsigned int m_color; // 0x0c
+	cBGRA m_color;     // 0x0c
 	sVec2 m_uv[1];     // 0x10
 };
 
-// The quad handed to the renderer (gpRenderer->m_unk0x7c, slot 0). The constructor is out of
-// line (0x46ae60).
+// The quad handed to the renderer (gpRenderer->m_unk0x7c, slot 0; PS2 cPS2Renderer::RenderPolygon(cPolygon&), so
+// probably PS2 cPolygon, UNSURE). The constructor is out of line (0x46ae60). The laser's cQuadRing uses it too.
 // SIZE 0x70
 struct sCloudMesh {
 	sCloudMesh(); // 0x46ae60

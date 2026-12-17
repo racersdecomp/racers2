@@ -44,6 +44,15 @@ public:
 	{
 	}
 
+	// From four bytes red, green, blue, alpha (the laser description colour, 0x478110; was laser.h sLaserColor).
+	cBGRA(const unsigned char* p_rgba)
+	{
+		m_red = p_rgba[0];
+		m_green = p_rgba[1];
+		m_blue = p_rgba[2];
+		m_alpha = p_rgba[3];
+	}
+
 	// From a cRGBA (sea / waterfall / steam point description colour).
 	void FUN_inline_SetRGBA(const cRGBA& p_rgba)
 	{
