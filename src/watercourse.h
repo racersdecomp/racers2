@@ -23,8 +23,8 @@ struct sWaterPoint {
 // common sObjectDesc head (flags and two names) but has two file names where sObjectDesc has its
 // placement.
 // SIZE 0x438
-struct sWaterCourseDesc {
-	sWaterCourseDesc(); // 0x500290
+struct sInitWaterCourse {
+	sInitWaterCourse(); // 0x500290
 
 	sInitCObject m_head;  // 0x000 flags 0, "NoName", no parent
 	sFileName m_texture0;      // 0x034 texture of layer 0 (empty = none)
@@ -91,10 +91,10 @@ public:
 	virtual void Render();           // 0x501230: draw (slot 0x30)
 	virtual void RenderDirectly(void* p_unused); // VTable0x34: 0x501270: draw the segments
 
-	void GetBezierPoint(sWaterCourseDesc& p_desc, Vector& p_pos, float& p_width, float p_t); // point on the curve
+	void GetBezierPoint(sInitWaterCourse& p_desc, Vector& p_pos, float& p_width, float p_t); // point on the curve
 	void GetCurveNormal(float p_t, Vector* p_edges);                                         // left and right edge
 
-	sWaterCourseDesc m_desc;    // 0x058
+	sInitWaterCourse m_desc;    // 0x058
 	cRenderGroup* m_pathMesh;     // 0x490 the curve itself, drawn in the development build
 	cRenderGroup* m_gridMesh;     // 0x494 mesh the segments are drawn through (its vertex buffer is swapped per segment)
 	cWaterCourseGrid* m_segments;  // 0x498

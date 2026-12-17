@@ -46,7 +46,7 @@ float sSnowSlot::FUN_0046d7f0()
 }
 
 // FUNCTION: LEGORACERS2 0x46d830
-cWorldSnow::cWorldSnow(sWorldSnowDesc* p_desc, cObject* p_owner) : m_flakes(0), m_numFlakes(0)
+cWorldSnow::cWorldSnow(sInitSnow* p_desc, cObject* p_owner) : m_flakes(0), m_numFlakes(0)
 {
 	m_numFlakes = p_desc->m_numFlakes & ~1;
 	m_mode = p_desc->m_mode;
@@ -463,7 +463,7 @@ void cWorldSnow::SetupParticles()
 cWorldSnowManager::cWorldSnowManager(sObjectDesc* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_count(0)
 {
-	m_desc = *(sWorldSnowDesc*) p_desc;
+	m_desc = *(sInitSnow*) p_desc;
 }
 
 // FUNCTION: LEGORACERS2 0x46e9b0

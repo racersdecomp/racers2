@@ -27,7 +27,7 @@ static int g_waterOctaves[4] = {65536, 32768, 16384, 50000};
 // Four floats built as one temporary and copied (the description's colours).
 
 // FUNCTION: LEGORACERS2 0x500290
-sWaterCourseDesc::sWaterCourseDesc()
+sInitWaterCourse::sInitWaterCourse()
 	: m_head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_origin(0.0f, 0.0f, 0.0f)
 {
 	m_numPoints = 8;
@@ -431,7 +431,7 @@ void cWaterCourse::RenderDirectly(void* p_unused)
 
 // Point on the Bezier curve at p_t (0 - 1) and the width of the ribbon there.
 // FUNCTION: LEGORACERS2 0x501460
-void cWaterCourse::GetBezierPoint(sWaterCourseDesc& p_desc, Vector& p_pos, float& p_width, float p_t)
+void cWaterCourse::GetBezierPoint(sInitWaterCourse& p_desc, Vector& p_pos, float& p_width, float p_t)
 {
 	int n = p_desc.m_numPoints - 1;
 	Vector zero;

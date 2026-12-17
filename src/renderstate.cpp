@@ -18,8 +18,8 @@
 #include "display.h"
 #include "renderstate.h"
 
-// UNIT-COUNT-PAD: 14 symbols; the file-context tie (G10) of the material builder 0x4e2850 (tools/header_pads.tsv).
-extern int g_tempRsPad0, g_tempRsPad1, g_tempRsPad2, g_tempRsPad3, g_tempRsPad4, g_tempRsPad5, g_tempRsPad6, g_tempRsPad7, g_tempRsPad8, g_tempRsPad9, g_tempRsPad10, g_tempRsPad11, g_tempRsPad12, g_tempRsPad13;
+// UNIT-COUNT-PAD: 9 symbols; the file-context tie (G10) of the material builder 0x4e2850 (tools/header_pads.tsv).
+extern int g_tempRsPad0, g_tempRsPad1, g_tempRsPad2, g_tempRsPad3, g_tempRsPad4, g_tempRsPad5, g_tempRsPad6, g_tempRsPad7, g_tempRsPad8;
 
 
 // FUNCTION: LEGORACERS2 0x4e1950

@@ -53,21 +53,20 @@ Quaternion g_splineIdentity = Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 sFileName g_splineModelName = sFileName("Game Data\\Editor Only\\Control Point\\Models\\1 meter white diamond.MD2");
 
 // FUNCTION: LEGORACERS2 0x4d0c80
-cSpline::cSpline(sObjectDesc* p_desc)
-	: cObject(tGeneralM2, p_desc, 0), m_points(0), m_closed(((sSplineDescView*) p_desc)->m_closed),
-	  m_count(((sSplineDescView*) p_desc)->m_count), m_tension(((sSplineDescView*) p_desc)->m_tension),
+cSpline::cSpline(sInitSpline* p_desc)
+	: cObject(tGeneralM2, (sInitCObject*) p_desc, 0), m_points(0), m_closed(p_desc->m_closed),
+	  m_count(p_desc->m_count), m_tension(p_desc->m_tension),
 	  m_model(0)
 {
 	// members in the init list: the orig stores the vptr after them
 	m_unk0x70 = -1;
 	m_unk0x6c = -1;
-	sSplineDescView* desc = (sSplineDescView*) p_desc;
 	int count = m_count;
 
 	m_points = new sSplinePointNew[count];
 	m_basis = new cCubicSpline(tSplineCardinal, m_tension);
 	for (int i = 0; i < m_count; i++) {
-		m_points[i] = desc->m_points[i];
+		m_points[i] = p_desc->m_points[i];
 	}
 
 	CalculateSplineLength();
@@ -93,7 +92,7 @@ void cSpline::InitialiseObject()
 {
 	cObject::InitialiseObject();
 	for (int i = 0; i < m_count; i++) {
-		m_points[i] = ((sSplineDescView*) m_desc)->m_points[i];
+		m_points[i] = ((sInitSpline*) m_desc)->m_points[i];
 	}
 
 	CalculateSplineLength();
