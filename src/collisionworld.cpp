@@ -82,11 +82,11 @@ int scPartitioner::RemoveMobile(scPartitionerInfo* p_item)
 	scPartitionerMobile* other = m_unk0x04;
 
 	if (p_item->m_nodeX) {
-		other->m_x.RemoveEntry(p_item->m_nodeX);
+		other->m_x.Remove(p_item->m_nodeX);
 	}
 
 	if (p_item->m_nodeZ) {
-		other->m_z.RemoveEntry(p_item->m_nodeZ);
+		other->m_z.Remove(p_item->m_nodeZ);
 	}
 
 	return m_unk0x08->Remove(p_item);
