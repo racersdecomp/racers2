@@ -142,7 +142,7 @@ void Delete();
 
 
 
-int FUN_004a4bc0(const char* p_path); // file.cpp
+int GetPathDriveType(const char* p_path); // drive type of the path root (4 = CD-ROM). UNSURE-NAME
 
 extern char g_registryPath[0x100];
 extern char LocalisationFileExtensions[9][4];

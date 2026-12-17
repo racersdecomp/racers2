@@ -389,7 +389,7 @@ void cDisplay::SetGroupMaterial(cRenderGroup& p_group)
 	if (material->m_pCallback != 0) {
 		material->m_pCallback(material, tMaterialCallbackDraw);
 	}
-	material->FUN_004fb7f0(&m_drawMaterial);
+	material->CopyToD3DMaterial(&m_drawMaterial);
 	if (m_materialColourOverride == 1) {
 		m_drawMaterial.Power = 0.0f;
 		m_drawMaterial.Ambient = m_overrideColour;
@@ -414,7 +414,7 @@ void cDisplay::SetGroupMaterial(cRenderGroup& p_group)
 void cDisplay::ApplyMaterial(int p_index)
 {
 	cMaterial* material = GetMaterial(p_index);
-	material->FUN_004fb7f0(&m_drawMaterial);
+	material->CopyToD3DMaterial(&m_drawMaterial);
 	m_device->SetMaterial(&m_drawMaterial);
 	int value;
 	if (FLOAT_BITS(m_drawMaterial.Power) == 0) {
@@ -1172,7 +1172,7 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 		// projected on the two per-vertex vectors in m_unk0x08.
 		Vector* vectors = (Vector*) p_call->m_pBumpData; // per vertex: tangent, binormal (0x4de460 writes them)
 		cTextureBlends* tex = &p_call->m_layers;
-		cTextureBlend* stage = tex->FUN_004dede0(0);
+		cTextureBlend* stage = tex->FindEffect(0);
 		int baseSet;
 		if (stage != 0) {
 			baseSet = stage->m_coordIndex & 0xf;
@@ -1199,7 +1199,7 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 		if (baseSet == 0xf || set == 0xf || vectors == 0) {
 			return;
 		}
-		stage = p_call->m_layers.FUN_004dede0(3);
+		stage = p_call->m_layers.FindEffect(3);
 		int index;
 		if (stage != 0) {
 			index = stage->m_textureIndex;
@@ -1239,7 +1239,7 @@ void cDisplay::UpdateBumpMapVertices(cRenderGroup* p_call)
 }
 
 // FUNCTION: LEGORACERS2 0x4dede0
-cTextureBlend* cTextureBlends::FUN_004dede0(int p_id)
+cTextureBlend* cTextureBlends::FindEffect(int p_id)
 {
 	for (short i = 0; i < m_numEffects; i++) {
 		if (m_blends[i].m_effect == p_id) {
@@ -1872,7 +1872,7 @@ void cDisplay::RenderTriangleList(const void* p_vertices, int p_count)
 	}
 	SetClampedTexture(-1);
 	cMaterial* material = GetMaterial(0);
-	material->FUN_004fb7f0(&m_drawMaterial);
+	material->CopyToD3DMaterial(&m_drawMaterial);
 	D3DCOLORVALUE zero;
 	zero.r = 0.0f;
 	zero.g = 0.0f;

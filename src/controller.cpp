@@ -90,7 +90,7 @@ int cControlInterface::Restart(int p_keep)
 }
 
 // FUNCTION: LEGORACERS2 0x4b7d40
-void cControlInterface::FUN_004b7d40()
+void cControlInterface::Shutdown()
 {
 	ShutdownThread();
 
@@ -751,7 +751,7 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 }
 
 // FUNCTION: LEGORACERS2 0x4b8f40
-void cControlInterface::FUN_004b8f40(int p_paused)
+void cControlInterface::SetPaused(int p_paused)
 {
 	if (m_paused == p_paused) {
 		return;

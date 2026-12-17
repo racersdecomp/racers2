@@ -632,7 +632,7 @@ int cTextBox::CheckForButtonString(const wchar_t* p_text, wchar_t*& p_out)
 		}
 		if (match) {
 			cControllerConfig* cfg = (cControllerConfig*) gTheGameManager.m_pSecondaryManager;
-			p_out = (wchar_t*) cfg->FUN_00415570(&gpGameData->m_controllerMappings[m_player], index);
+			p_out = (wchar_t*) cfg->GetButtonText(&gpGameData->m_controllerMappings[m_player], index);
 			return length;
 		}
 		index++;
@@ -827,7 +827,7 @@ cTextBox* cTextBoxManager::StartTextBox(wchar_t* p_text, const sVec2& p_pos, con
 }
 
 // FUNCTION: LEGORACERS2 0x439030
-void cTextBoxManager::FUN_00439030()
+void cTextBoxManager::EndAllTextBoxes()
 {
 	if (m_boxes[0]->m_active != 0) {
 		m_boxes[0]->End();
@@ -835,7 +835,7 @@ void cTextBoxManager::FUN_00439030()
 }
 
 // FUNCTION: LEGORACERS2 0x439040
-void cTextBoxManager::FUN_00439040(float p_speed)
+void cTextBoxManager::SetTextSpeed(float p_speed)
 {
 	m_boxes[0]->SetTextSpeed(p_speed);
 }

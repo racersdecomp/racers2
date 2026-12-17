@@ -107,7 +107,7 @@ IDirectSoundBuffer* cSoundDevice::CreateBuffer(void* p_wav, int p_unused)
 	length = 0;
 	bits = 0;
 
-	if (m_ds && FUN_00502fc0(p_wav, &format, (void**) &data, &length, &bits) && format && data && length > 0) {
+	if (m_ds && ParseSoundFile(p_wav, &format, (void**) &data, &length, &bits) && format && data && length > 0) {
 		DSBUFFERDESC desc;
 		memset(&desc, 0, sizeof(desc));
 		desc.dwSize = sizeof(desc);
@@ -126,7 +126,7 @@ IDirectSoundBuffer* cSoundDevice::CreateBuffer(void* p_wav, int p_unused)
 			}
 
 			if (ptr1 && (int) bytes1 > 0) {
-				FUN_00502f40(ptr1, data, bytes1, bits);
+				CopySamples(ptr1, data, bytes1, bits);
 				length -= bytes1;
 				data += bytes1;
 				copied1 = bytes1;
@@ -137,7 +137,7 @@ IDirectSoundBuffer* cSoundDevice::CreateBuffer(void* p_wav, int p_unused)
 			}
 
 			if (ptr2 && (int) bytes2 > 0) {
-				FUN_00502f40(ptr2, data, bytes2, bits);
+				CopySamples(ptr2, data, bytes2, bits);
 				length -= bytes2;
 				data += bytes2;
 				copied2 = bytes2;
@@ -279,8 +279,8 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 			if (!p_sound->m_hasOwnerObject) {
 				pos = p_sound->m_position;
 			}
-			else if (FUN_004f11c0(p_sound->m_owner)) {
-				FUN_004f11e0(p_sound->m_owner, &pos);
+			else if (HasPhysics(p_sound->m_owner)) {
+				GetObjectPosition(p_sound->m_owner, &pos);
 			}
 			else {
 				pos = p_sound->m_position;
@@ -291,14 +291,14 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 
 			Vector listenerPos;
 			if (listener) {
-				FUN_004f11e0(listener->m_object, &listenerPos);
+				GetObjectPosition(listener->m_object, &listenerPos);
 			}
 
 			pos.m_x = pos.m_x - listenerPos.m_x;
 			pos.m_y = pos.m_y - listenerPos.m_y;
 			pos.m_z = pos.m_z - listenerPos.m_z;
 
-			float ratio = (s_unk0x537048 - pos.FUN_004af2b0()) * 0.005f;
+			float ratio = (s_unk0x537048 - pos.Magnitude()) * 0.005f;
 
 			if (ratio > 1.0f) {
 				ratio = 1.0f;

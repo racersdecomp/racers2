@@ -76,7 +76,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void RemoveRumble() {} // PS2 RemoveRumble
 
-	void FUN_004af1e0(); // read the product name
+	void ReadProductName(); // UNSURE-NAME
 
 	int m_active;                  // 0x04
 	eDeviceType m_type;            // 0x08
@@ -97,8 +97,8 @@ public:
 	virtual void Update();                                // vtable+0x0c 0x4af170
 	virtual cInputDevice* GetNextDevice(int p_index, eDeviceType p_type); // vtable+0x10 0x4af1a0
 
-	void FUN_004af090(cInputDevice* p_device); // add a device
-	void FUN_004af130();                       // acquire the active devices
+	void AddDevice(cInputDevice* p_device); // UNSURE-NAME
+	void AcquireDevices(); // acquire the active devices. UNSURE-NAME
 
 	LPDIRECTINPUT8 m_directInput;  // 0x04
 	int m_numDevices;              // 0x08

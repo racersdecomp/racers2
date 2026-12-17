@@ -45,7 +45,7 @@ void cGameManager::InitialiseGameData()
 	m_gameData.m_rumbleOn[0] = 1;
 	m_gameData.m_rumbleOn[1] = 1;
 	int mode;
-	if (FUN_0040a540(0, &mode)) {
+	if (LanguageSetting(0, &mode)) {
 		m_gameData.m_language = (eLanguageType) mode;
 	}
 

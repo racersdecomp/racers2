@@ -454,7 +454,7 @@ void cShockwaveParticles::Initialise(float p_a, float p_b)
 		v.m_y = -(cosf(b) * speed);
 		v.m_z = FMUL(sinf(b), cosf(a)) * speed;
 		*(Vector*) node->m_userFloats = v;
-		node->FUN_0048b0c0(0xffff8000);
+		node->SetColour(0xffff8000);
 		node->FUN_inline_SetSize(0.25f, 0.25f);
 		node->m_transparency = tSaturativeColour;
 		node->m_texture = tex;

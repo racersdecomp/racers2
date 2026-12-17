@@ -425,7 +425,7 @@ void cCarBuilderManager::DestroyPreBuiltCars()
 }
 
 // FUNCTION: LEGORACERS2 0x467f80
-void cCarBuilderManager::FUN_00467f80(int p_slot)
+void cCarBuilderManager::SaveCarToGarage(int p_slot)
 {
 	sBrickCreationWrapper* dst = &gpGameData->m_garageCars[m_player * 8];
 	if (p_slot == -1) {
@@ -699,7 +699,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 						bList = 1;
 					}
 					else {
-						FUN_00467f80(n);
+						SaveCarToGarage(n);
 						m_state = CBS_Finished;
 					}
 				}
@@ -710,7 +710,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 			}
 			else if (sel.m_row == CBR_GarageCar) {
 				sound = 0;
-				FUN_00467f80(sel.m_id);
+				SaveCarToGarage(sel.m_id);
 				m_unk0x24->SetNewCar(&gpGameData->m_garageCars[sel.m_id + m_player * 8], CarBuilderCarPosition, *(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f)), 0);
 				m_state = CBS_Finished;
 				gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCarBuilder, -1.0f, m_unk0x0c);

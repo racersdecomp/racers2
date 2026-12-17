@@ -47,7 +47,7 @@ public:
 	void SetModeOnFoot();
 	void SetModeDriving();
 	void SetModeStanding();
-	void FUN_00447c50(float p_a); // PS2? cLegoNormalRacer::DoWheelie
+	void StartWheelie(float p_a); // PS2 name: sets the wheelie time
 	void DoWheelie(float p_a);
 	void UpdateWheelie(float p_a);
 	void SetWeaponFiredTimer();
@@ -59,7 +59,6 @@ public:
 	cSpotLight* m_unk0x204; // 0x204 headlight
 	void DumpCarPhysics(); // PS2 (no PC body; return type assumed)
 public: // PS2 method (void: PS2 body only stores, no v0/f0 result)
-	void StartWheelie(float); // PS2: cLegoNormalRacer::StartWheelie(float)
 };
 
 #endif // UNK447190_H

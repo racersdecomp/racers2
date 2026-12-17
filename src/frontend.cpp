@@ -1203,7 +1203,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[5]->SetText(6, 0, 0);
 		m_texts[8]->SetText(0xa8, 0, 0);
 		sVec2 at = m_menuPos;
-		at.m_x = FUN_00423540(titleScale, 1.0f) * 0.5f - 0.08f + at.m_x;
+		at.m_x = FindMenuMaxStringWidth(titleScale, 1.0f) * 0.5f - 0.08f + at.m_x;
 		at.m_y = at.m_y + titleGap + titleOffset + 0.06f;
 		cSlider* slider = (cSlider*) GetMenuItem(3);
 		if (slider != 0) {
@@ -3694,7 +3694,7 @@ void cMenuManager::FindNumMenuOptions()
 }
 
 // FUNCTION: LEGORACERS2 0x423090
-int cMenuManager::FindMenuMaxStringWidth(sVec2& p_pos, sVec2& p_size)
+int cMenuManager::GetMenuBounds(sVec2& p_pos, sVec2& p_size)
 {
 	if (m_fadeMode == tMenuFadeModeFadeOut) {
 		return 0;
@@ -3707,7 +3707,7 @@ int cMenuManager::FindMenuMaxStringWidth(sVec2& p_pos, sVec2& p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x4230d0
-void cMenuManager::GetMenuBounds(sVec2& p_pos, sVec2& p_size)
+void cMenuManager::GetMenuTabBounds(sVec2& p_pos, sVec2& p_size)
 {
 	p_pos.m_x = m_menuTabBoundMin.m_x;
 	p_pos.m_y = m_menuTabBoundMin.m_y;
@@ -3880,7 +3880,7 @@ void cMenuManager::FindMenuBounds()
 }
 
 // FUNCTION: LEGORACERS2 0x423540
-float cMenuManager::FUN_00423540(float p_scaleX, float p_scaleY)
+float cMenuManager::FindMenuMaxStringWidth(float p_scaleX, float p_scaleY)
 {
 	float widest = 0;
 	for (int i = 0; i <= 7; i++) {

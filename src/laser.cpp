@@ -84,13 +84,13 @@ void cLaserEffect::InitialiseObject()
 		}
 
 		if (m_unk0xac == 0) {
-			m_curveObj = FUN_0047ad80(&m_curve);
+			m_curveObj = CreateWave(&m_curve);
 		}
 		else {
 			float half = (float) m_count * 0.5f;
 			m_curve.m_offset = half;
 			m_curve.m_amplitude = half;
-			m_curveObj = FUN_0047ad80(&m_curve);
+			m_curveObj = CreateWave(&m_curve);
 		}
 	}
 

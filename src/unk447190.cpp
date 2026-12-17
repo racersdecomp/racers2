@@ -355,7 +355,7 @@ void cLegoNormalRacer::TurboBoost(float p_boost)
 		car->m_turboBoost = 1.0f;
 	}
 	m_unk0x1f8->SpeedBoost(p_boost);
-	FUN_00447c50(cLegoNormalRacer::m_MaxWheelieTime * p_boost);
+	StartWheelie(cLegoNormalRacer::m_MaxWheelieTime * p_boost);
 }
 
 // FUNCTION: LEGORACERS2 0x447c10
@@ -368,7 +368,7 @@ void cLegoNormalRacer::HitThePits(float p_amount)
 }
 
 // FUNCTION: LEGORACERS2 0x447c50
-void cLegoNormalRacer::FUN_00447c50(float p_a)
+void cLegoNormalRacer::StartWheelie(float p_a)
 {
 	m_unk0x1fc = p_a;
 }

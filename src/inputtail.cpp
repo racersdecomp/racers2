@@ -85,7 +85,7 @@ int cInputManager::Initialise()
 	CheckDirectInputResult(device, g_directInputResult, "IDirectInputDevice8_SetCooperativeLevel");
 	g_directInputResult = m_keyboard->m_device->SetDataFormat(&c_dfDIKeyboard);
 	CheckDirectInputResult(device, g_directInputResult, "IDirectInputDevice8_SetDataFormat");
-	FUN_004af090(m_keyboard);
+	AddDevice(m_keyboard);
 
 	m_mouse = new cMouseDevice;
 	g_directInputResult = m_directInput->CreateDevice(GUID_SysMouse, &device, NULL);
@@ -95,9 +95,9 @@ int cInputManager::Initialise()
 	CheckDirectInputResult(device, g_directInputResult, "IDirectInputDevice8_SetCooperativeLevel");
 	g_directInputResult = m_mouse->m_device->SetDataFormat(&c_dfDIMouse);
 	CheckDirectInputResult(device, g_directInputResult, "IDirectInputDevice8_SetDataFormat");
-	FUN_004af090(m_mouse);
+	AddDevice(m_mouse);
 
-	g_directInputResult = m_mouse->m_device->EnumObjects(FUN_004ec450, m_mouse, DIDFT_ALL);
+	g_directInputResult = m_mouse->m_device->EnumObjects(EnumMouseObjectsCallback, m_mouse, DIDFT_ALL);
 	CheckDirectInputResult(device, g_directInputResult, "IDirectInputDevice8_EnumObjects");
 	g_directInputResult = m_directInput->EnumDevices(DI8DEVCLASS_GAMECTRL, EnumJoysticksCallback, NULL, DIEDFL_ATTACHEDONLY);
 	CheckDirectInputResult(device, g_directInputResult, "IDirectInput_EnumDevices");
@@ -113,7 +113,7 @@ int cInputManager::Initialise()
 		pad = gpInputSystem->GetNextDevice(i, tJoystick);
 	}
 
-	FUN_004af130();
+	AcquireDevices();
 	return 1;
 }
 
@@ -141,7 +141,7 @@ void cInputManager::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x4af090
-void cInputManager::FUN_004af090(cInputDevice* p_device)
+void cInputManager::AddDevice(cInputDevice* p_device)
 {
 	DIDEVCAPS* caps = &p_device->m_caps;
 	__asm {
@@ -171,14 +171,14 @@ void cInputManager::FUN_004af090(cInputDevice* p_device)
 
 	g_directInputResult = p_device->m_device->GetCapabilities(caps);
 	CheckDirectInputResult(p_device->m_device, g_directInputResult, "IDirectInputDevice8_GetCapabilities");
-	p_device->FUN_004af1e0();
+	p_device->ReadProductName();
 
 	m_devices[m_numDevices] = p_device;
 	m_numDevices++;
 }
 
 // FUNCTION: LEGORACERS2 0x4af130
-void cInputManager::FUN_004af130()
+void cInputManager::AcquireDevices()
 {
 	for (unsigned int i = 0; i < m_numDevices; i++) {
 		if (m_devices[i]->m_active) {
@@ -214,7 +214,7 @@ cInputDevice* cInputManager::GetNextDevice(int p_index, eDeviceType p_type)
 }
 
 // FUNCTION: LEGORACERS2 0x4af1e0
-void cInputDevice::FUN_004af1e0()
+void cInputDevice::ReadProductName()
 {
 	DIDEVICEINSTANCE info;
 	DIDEVICEINSTANCE* p = &info;

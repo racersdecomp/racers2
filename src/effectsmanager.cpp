@@ -76,9 +76,9 @@ void cEffectsManager::ShutDownObject()
 	delete m_pFlameTrails;
 	m_pFXFlares->Shutdown();
 	delete m_pFXFlares;
-	m_pFireWorks->FUN_00475ad0();
+	m_pFireWorks->Shutdown();
 	delete m_pFireWorks;
-	m_pGeysers->FUN_00478050();
+	m_pGeysers->Shutdown();
 	delete m_pGeysers;
 	m_pDustPuffs->Shutdown();
 	delete m_pDustPuffs;
@@ -112,7 +112,7 @@ int cEffectsManager::UpdateObject(float p_time)
 	m_pIceCracks->Update();
 	m_pFXFlares->Update();
 	m_pGeysers->Update();
-	m_pFireWorks->FUN_00475af0();
+	m_pFireWorks->Update();
 	m_pFlameTrails->Update();
 	return 1;
 }
@@ -127,7 +127,7 @@ void cEffectsManager::Render()
 	m_pCorkFurrow->Render();
 	m_pIceCracks->Render();
 	m_pFXFlares->Render();
-	m_pGeysers->FUN_00478090();
+	m_pGeysers->Render();
 	m_pFireWorks->Render();
 	m_pFlameTrails->Render();
 }

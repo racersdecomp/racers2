@@ -264,7 +264,7 @@ int cMobilePhysics::StandardPreparePhysics()
 }
 
 // FUNCTION: LEGORACERS2 0x4a6710
-void cMobilePhysics::FUN_004a6710()
+void cMobilePhysics::CheckIfObjectCanSleepNow()
 {
 	if (m_foundContact && m_vel.GetLengthSquared() < 0.01f && m_w.GetLengthSquared() < 0.5f) {
 		cObjectControl& flags = m_owner->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
@@ -281,7 +281,7 @@ int cMobilePhysics::StandardUpdatePhysics()
 	if (m_pParentPhys) {
 		return AttachedUpdatePhysics();
 	}
-	FUN_004a6710();
+	CheckIfObjectCanSleepNow();
 	cObjectControl& ownerFlags = m_owner->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	if (ownerFlags.EditorSleepAll | ownerFlags.GetPhysicsSleep()) {
 		return 0;

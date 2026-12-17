@@ -135,7 +135,7 @@ cLayerMask::cLayerMask(unsigned char p_group)
 // cReverbGateway::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x43d2d0
-int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t)
+int cReverbGateway::IsCrossed(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t)
 {
 	Vector d;
 
@@ -237,7 +237,7 @@ int cReverbArea::Contains(const Vector* p_pos, int p_flag)
 int cReverbArea::IsCrossed(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t)
 {
 	for (int i = 0; i < m_numGateways; i++) {
-		if (m_gateways[i]->FUN_0043d2d0(p_start, p_dir, p_end, p_t)) {
+		if (m_gateways[i]->IsCrossed(p_start, p_dir, p_end, p_t)) {
 			return 1;
 		}
 	}
@@ -306,7 +306,7 @@ int cReverbAreaManager::IsOutsideAllAreas(cObject* p_listener)
 }
 
 // FUNCTION: LEGORACERS2 0x43d870
-int cReverbAreaManager::FUN_0043d870(int p_index, Vector p_pos)
+int cReverbAreaManager::CameraHasJumped(int p_index, Vector p_pos)
 {
 	p_pos -= m_lastPos[p_index];
 
@@ -338,7 +338,7 @@ int cReverbAreaManager::UpdateObject(float p_time)
 		cCamera* listener = cObjectList::GetpObjList()->GetWorldCamera(i);
 		const Vector* src = listener->GetPos();
 		Vector pos = *src;
-		if (m_unk0xb4 == 0 && FUN_0043d870(i, *src) == 0) {
+		if (m_unk0xb4 == 0 && CameraHasJumped(i, *src) == 0) {
 			Vector movement = pos;
 			movement -= m_lastPos[i];
 			int index = -1;

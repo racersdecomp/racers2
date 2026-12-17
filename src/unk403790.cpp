@@ -35,7 +35,7 @@ void cLegoBrickObject::MoveThisBrick(Vector& p_delta)
 }
 
 // FUNCTION: LEGORACERS2 0x403850
-void cLegoBrickObject::FUN_00403850(const Vector* p_pos)
+void cLegoBrickObject::PositionThisBrick(const Vector* p_pos)
 {
 	SetPos(*p_pos);
 }

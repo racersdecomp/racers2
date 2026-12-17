@@ -155,7 +155,7 @@ public:
 
 	void __NewEvent(cScriptedEvent* p_event); // add an event
 	void Build();                       // Build
-	int FUN_0047cee0();                 // read a token, true unless it is "$end"
+	int GetSecondaryKeyword();                 // PS2 name: read a token, true unless it is "$end"
 	cObject* GetObject(int p_flag);  // read a token, find the object of that name
 	float GetFloat();               // read a float
 	int GetInt();                 // read an int
@@ -218,7 +218,6 @@ public:
 	int m_unk0xad8;                   // 0xad8
 	int m_unk0xadc;                   // 0xadc
 	void Barf(); // PS2 (no PC body; return type assumed)
-	int GetSecondaryKeyword(); // PS2 (no PC body; return type assumed)
 };
 
 

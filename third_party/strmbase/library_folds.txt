@@ -137,7 +137,7 @@
 0x4954c0 ??_EcAdventurersBonusGame@@UAEPAXI@Z FOLDED   # 2 members
 0x4956a0 ??_EcArcticBonusGame@@UAEPAXI@Z FOLDED   # 2 members
 0x495b50 ??_EcBonusPickup@@UAEPAXI@Z FOLDED   # 2 members
-0x496120 ?FUN_00496120@cGameManager@@QAEPAVcEffectsManager@@XZ FOLDED   # 2 members
+0x496120 ?GetEffectsManager@cGameManager@@QAEPAVcEffectsManager@@XZ FOLDED   # 2 members
 0x496730 ??_EcBonusGameManager@@UAEPAXI@Z FOLDED   # 2 members
 0x4982e0 ??_EcCarCrazeBonusGame@@UAEPAXI@Z FOLDED   # 2 members
 0x4983b0 ?LoadTextures@cCarCrazeBonusGame@@UAEXXZ FOLDED   # 2 members
@@ -194,7 +194,7 @@
 0x4f5da0 ??_EcPS2PlatformSpecificAccelerator@@UAEPAXI@Z FOLDED   # 4 members
 0x4f71c0 ??_EcWaterSheet@@UAEPAXI@Z FOLDED   # 2 members
 0x5000e0 ??_EcModelAndSpotLight@@UAEPAXI@Z FOLDED   # 2 members
-0x502a10 ?FUN_00502a10@cVizBatch@@QAEXPAX@Z FOLDED   # 2 members
+0x502a10 ?SetBuffer@cVizBatch@@QAEXPAX@Z FOLDED   # 2 members
 0x5078b0 ?GetHeadPositionI@CBaseList@@QBEPAU__POSITION@@XZ FOLDED   # 2 members
 0x507ca0 ?Remove@scXSpanList@@QAEHPAUscNodePtr@@@Z FOLDED   # 2 members
 # END foldpins

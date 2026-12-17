@@ -8,6 +8,6 @@ class cTerrain2;
 typedef cOcclusionDeterminer sTerrainVisibility;
 
 // Unit 0x4ea540 - 0x4ec3e0: terrain rendering for cDisplay (display.h).
-void FUN_004ea550(cTerrain2* p_terrain); // marks, for every visible tile, which neighbours use a coarser level
+void MarkCoarserNeighbours(cTerrain2* p_terrain); // per visible tile, the neighbours at a coarser level. UNSURE-NAME
 
 #endif // TERRAINRENDER_H

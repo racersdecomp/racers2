@@ -126,7 +126,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x40f390
 	virtual int GetObjectSize() { return sizeof(*this); }
 
-	void FUN_00410040();
+	void End();
 	void SetLightColour(int p_which, eStartLightsColour p_colour); // 0x410090
 	float CalcCurrPossStartLinePower();
 	void RemoveStartSounds();

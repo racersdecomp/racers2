@@ -9,7 +9,7 @@
 // Copies the material into a D3DMATERIAL8 (diffuse, ambient, specular, emissive, power). The diffuse and
 // ambient colours are swapped and every alpha is 1 - opacity.
 // FUNCTION: LEGORACERS2 0x4fb7f0
-void cMaterial::FUN_004fb7f0(void* p_out)
+void cMaterial::CopyToD3DMaterial(void* p_out)
 {
 	float* out = (float*) p_out;
 	float* in = (float*) this;

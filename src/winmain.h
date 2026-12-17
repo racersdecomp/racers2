@@ -8,9 +8,9 @@
 
 // Main window state sAppState (0x67a4a0): window.h. Defined in winmain.cpp.
 
-int FUN_004c3020();
-LRESULT CALLBACK FUN_004c32c0(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam);
-int FUN_004c33b0(HWND p_hwnd, MINMAXINFO* p_info);
-void FUN_004c33f0(WPARAM p_wParam, LPARAM p_lParam);
+int ShutDownApp(); // UNSURE-NAME
+LRESULT CALLBACK WindowProc(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam); // UNSURE-NAME
+int OnGetMinMaxInfo(HWND p_hwnd, MINMAXINFO* p_info); // WM_GETMINMAXINFO. UNSURE-NAME
+void OnMCINotify(WPARAM p_wParam, LPARAM p_lParam); // MM_MCINOTIFY. UNSURE-NAME
 
 #endif // WINMAIN_H

@@ -181,8 +181,8 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 			if (!p_sound->m_hasOwnerObject) {
 				pos = p_sound->m_position;
 			}
-			else if (FUN_004f11c0(p_sound->m_owner)) {
-				FUN_004f11e0(p_sound->m_owner, &pos);
+			else if (HasPhysics(p_sound->m_owner)) {
+				GetObjectPosition(p_sound->m_owner, &pos);
 			}
 			else {
 				pos = p_sound->m_position;
@@ -193,13 +193,13 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 
 			if (listener) {
 				Vector listenerPos;
-				FUN_004f11e0(listener->m_object, &listenerPos);
+				GetObjectPosition(listener->m_object, &listenerPos);
 
 				Vector delta = pos;
 				delta -= listenerPos;
 
 				Vector axis[3];
-				FUN_004f1270(listener->m_object, &axis[0], &axis[1], &axis[2]);
+				GetObjectAxes(listener->m_object, &axis[0], &axis[1], &axis[2]);
 
 				Vector local;
 				local.m_x = Dot(&delta, &axis[0]);
@@ -210,7 +210,7 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 				float pan = local.m_x;
 
 				if (pan != 0.0f) {
-					float length = delta.FUN_004af2b0();
+					float length = delta.Magnitude();
 
 					if (length != 0.0f) {
 						float scale;
@@ -228,7 +228,7 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 				pos.m_y = pos.m_y - listenerPos.m_y;
 				pos.m_z = pos.m_z - listenerPos.m_z;
 
-				float dist = pos.FUN_004af2b0();
+				float dist = pos.Magnitude();
 				float range = p_sound->m_minDistance + p_sound->m_maxDistance;
 				float ratio = (range - dist) / range;
 

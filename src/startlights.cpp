@@ -492,7 +492,7 @@ int cStartLightsManager::UpdateObject(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x410040
-void cStartLightsManager::FUN_00410040()
+void cStartLightsManager::End()
 {
 	m_state = tStartLightsStateIdle;
 	SetLightColour(0, tStartLightsColourOff);
@@ -732,7 +732,7 @@ int cStartOfRace::UpdateObject(float p_time)
 void cStartOfRace::End()
 {
 	m_state = tStartOfRaceStateDone;
-	m_lights->FUN_00410040();
+	m_lights->End();
 }
 
 // FUNCTION: LEGORACERS2 0x4107c0

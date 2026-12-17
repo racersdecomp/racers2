@@ -16,7 +16,7 @@ class cPhysicsCollInfo;
 // Unit 0x4815b0 - 0x483540: the bloodhound (homing missile) weapon. Evidence: the model string
 // "game data\common\weapons\bloodhound\models\bloodhound_weapon.md2", the sounds "bhhit.vag" /
 // "bhfirelp.vag", the texture "bh_engburst_01.tga" and the event name at 0x576fe0, "HIT BY
-// BLOODHOUND" (eventnames.h), which it sends to the racer it hits. The name cWeaponBloodhound is a guess.
+// BLOODHOUND" (eventnames.h), which it sends to the racer it hits. cWeaponBloodhound is the PS2 class name.
 
 // One vertex of a billboard quad (0x18 bytes). The default constructor is the shared empty
 // function 0x409190.
@@ -29,30 +29,27 @@ struct sBhVertex {
 	sVec2 m_uv;         // 0x10
 };
 
-// Author form (A6, crk1 PLAUSIBLE): the first two fields sit in a base with its own constructor, so the type store and
-// the store at +0x08 belong to two constructors (the original orders the vector-constructor pushes among them;
-// vc6_scheduling.md 7.5). Which of the two fields was the sub-object in the original is a guess.
+// The first two fields of a quad, in a base with its own constructor (two constructors write the quad, which fixes the
+// order of the vector-constructor pushes). Which two fields formed the original sub-object is a guess.
 struct sBhQuadHead {
-	sBhQuadHead(int p_type) : m_unk0x00(p_type) {}
+	sBhQuadHead(int p_type) : m_type(p_type) {}
 
-	int m_unk0x00;        // 0x00
-	int m_unk0x04;        // 0x04 2
+	int m_type;           // 0x00 sPrimitive type (UNSURE-NAME)
+	int m_blend;          // 0x04 transparency mode, 2 (UNSURE-NAME)
 };
 // One of the eight exhaust quads (0x58 bytes), queued to the renderer as a primitive.
 struct sBhQuad : public sBhQuadHead {
-	sBhQuad() : sBhQuadHead(0), m_unk0x08(0) {}
+	sBhQuad() : sBhQuadHead(0), m_flags(0) {}
 
-	short m_unk0x08;      // 0x08
+	short m_flags;        // 0x08 sPrimitive flags, 0 (UNSURE-NAME)
 	short m_unk0x0a;      // 0x0a
 	int m_texture;        // 0x0c
 	sBhVertex m_v[3];     // 0x10
 };
 
-// Views of objects owned by other units, as far as the weapon uses them (forwarding to the real
-// classes: cLegoRacer (aisupervisor.h), cCarAIPaths (g47 stubs), sShadowInfo (model.h)).
 // The weapon's owner and its targets are cLegoRacer (aisupervisor.h; IsStealthy 0x44b0a0).
 
-// gTheGameManager.m_pEffectsManager->m_unk0x64 (cExplosionManager): spawns an effect.
+// gTheGameManager.m_pEffectsManager->m_pExplosionManager (cExplosionManager): spawns an effect.
 class cBhEffects {
 public:
 	void Initiate(Vector* p_pos, float p_scale, int p_type) { ((cExplosionManager*) this)->Initiate(*p_pos, p_scale, p_type); }
@@ -117,26 +114,26 @@ public:
 	int AttackTarget();
 	void FlyTowardsPoint(Vector& p_target, int p_mode);
 
-	float m_unk0x194[8];             // 0x194 cos table
-	float m_unk0x1b4[8];             // 0x1b4 the same
-	float m_unk0x1d4;                // 0x1d4 time in the state
-	float m_unk0x1d8;                // 0x1d8 launch boost
-	Vector m_unk0x1dc;                // 0x1dc direction
-	int m_unk0x1e8;                  // 0x1e8 flare handle
-	float m_unk0x1ec;                // 0x1ec exhaust level
-	float m_unk0x1f0;                // 0x1f0 exhaust alpha
-	int m_unk0x1f4;                  // 0x1f4 redraw flag
-	sBhQuad m_unk0x1f8[8];           // 0x1f8
-	int m_unk0x4b8[3];               // 0x4b8 textures
-	cAISection* m_unk0x4c4;          // 0x4c4
-	int m_unk0x4c8;                  // 0x4c8
-	cLegoRacer* m_unk0x4cc;          // 0x4cc target racer PS2? WeaponTarget
-	Vector m_unk0x4d0;                // 0x4d0 aim point
-	float m_unk0x4dc;                // 0x4dc speed
-	int m_unk0x4e0;                  // 0x4e0
-	cSoundVoice* m_unk0x4e4;         // 0x4e4 "Launch"
-	cSoundVoice* m_unk0x4e8;         // 0x4e8 "FlyLoop"
-	cSoundVoice* m_unk0x4ec;         // 0x4ec "Explode"
+	float m_ringOffsets[8];          // 0x194 cosine table of the exhaust ring; entry i+2 is the matching sine (UNSURE-NAME)
+	float m_unk0x1b4[8];             // 0x1b4 copy of the table, never read
+	float m_stateTime;               // 0x1d4 seconds in the climb / seek phase (UNSURE-NAME)
+	float m_launchVel;               // 0x1d8 speed added along m_up while climbing (UNSURE-NAME)
+	Vector m_up;                     // 0x1dc up axis, kept perpendicular to the track direction (UNSURE-NAME)
+	int m_flare;                     // 0x1e8 engine flare handle, -1 none (UNSURE-NAME)
+	float m_engineLevel;             // 0x1ec engine ramp: sound volume and exhaust on/off (UNSURE-NAME)
+	float m_engineFlicker;           // 0x1f0 m_engineLevel with random flicker: exhaust brightness and length (UNSURE-NAME)
+	int m_newTextures;               // 0x1f4 set by update: Render picks new exhaust textures (UNSURE-NAME)
+	sBhQuad m_exhaustQuads[8];       // 0x1f8 (UNSURE-NAME)
+	int m_exhaustTextures[3];        // 0x4b8 (UNSURE-NAME)
+	cAISection* m_trackSection;      // 0x4c4 track position followed while seeking (UNSURE-NAME)
+	int m_trackQuad;                 // 0x4c8 quad in m_trackSection (UNSURE-NAME)
+	cLegoRacer* m_target;            // 0x4cc target racer (UNSURE-NAME)
+	Vector m_unk0x4d0;               // 0x4d0 last point flown towards, never read
+	float m_flySpeed;                // 0x4dc (UNSURE-NAME)
+	int m_unk0x4e0;                  // 0x4e0 unused
+	cSoundVoice* m_launchSound;      // 0x4e4 "Launch" (UNSURE-NAME)
+	cSoundVoice* m_flySound;         // 0x4e8 "FlyLoop" (UNSURE-NAME)
+	cSoundVoice* m_explodeSound;     // 0x4ec "Explode" (UNSURE-NAME)
 };
 
 struct sInitLegoWeapon;

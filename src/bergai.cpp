@@ -141,7 +141,7 @@ void cLegoBergRacer::ChangeBergMode(int p_state)
 	if (p_state != tBergModeRunning) {
 		InitModeStanding();
 	} else {
-		FUN_0043e5b0();
+		InitModeRunning();
 	}
 }
 
@@ -178,7 +178,7 @@ void cLegoBergRacer::ModeStanding(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x43e5b0
-void cLegoBergRacer::FUN_0043e5b0()
+void cLegoBergRacer::InitModeRunning()
 {
 	m_mode = tBergModeRunning;
 }

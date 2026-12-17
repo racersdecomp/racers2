@@ -21,7 +21,7 @@ public:
 	~cEffectScreenFades() {}
 
 	void Initialise();                        // m_mode = 0 (PS2 name; FOLDED 0x40b340)
-	void FUN_00478be0();                           // shut down
+	void Shutdown();                           // PS2 name: a tail call to ReturnOverlay
 	void GetOverlay();                           // create the sprite if there is none
 	void ReturnOverlay();                           // free the sprite
 	void Update(float p_dt);                 // advance the fade
@@ -34,7 +34,6 @@ public:
 	float m_rate;          // 0x10 1 / m_duration
 	float m_speed;         // 0x14 time scale
 public: // PS2 method names
-	void Shutdown(); // PS2 cEffectScreenFades::Shutdown(): a tail call to ReturnOverlay, hence void; no PC body identified
 };
 
 #endif // FADE_H

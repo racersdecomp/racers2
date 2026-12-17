@@ -115,7 +115,7 @@ inline void cPrimitiveBuffer::FUN_inline_AddIndices(const unsigned short* p_src,
 // Material returned by the renderer's GetMaterial. The name is a guess.
 struct cMaterial;
 // p_mode of a material callback: Draw from cDisplay as the material is selected, Update and PreUpdate once a frame
-// (cRenderer::FUN_004c0910), Create when the material is made. UNSURE-NAME
+// (cRenderer::UpdateResources), Create when the material is made. UNSURE-NAME
 enum eMaterialCallbackMode {
 	tMaterialCallbackDraw = 0,
 	tMaterialCallbackUpdate = 1,
@@ -189,7 +189,7 @@ struct sMaterialInfo {
 
 	void SetAnimName(char* p_name);
 	void Convert(sMaterialParams p_params);
-	sMaterialInfo* FUN_004be320(); // clear the blend flag, callback and name (the constructor's stores, out of line)
+	sMaterialInfo* Init(); // the constructor's stores, out of line. UNSURE-NAME
 	// Address of the first dword of the D3DMATERIAL8 part that differs from p_other, or 0 (inline; 0x4c05e0).
 	int* FindDifference(const sMaterialInfo* p_other)
 	{
@@ -226,11 +226,11 @@ struct cMaterial : public sMaterialInfo {
 		m_referenceCount++;
 		return this;
 	}
-	void FUN_004fb7f0(void* p_out); // copies the material into a D3DMATERIAL8
-	void FUN_004c0510(const sMaterialInfo* p_desc, unsigned char p_shared);
-	int FUN_004c05e0(const sMaterialInfo* p_desc);
-	int FUN_004c0670(tMaterialCallback p_callback); // PS2? cMultiFrameTexture::SetAnimationFrame
-	int FUN_004c06a0(tMaterialCallback p_callback);
+	void CopyToD3DMaterial(void* p_out); // copies the material into a D3DMATERIAL8. UNSURE-NAME
+	void Allocate(const sMaterialInfo* p_desc, unsigned char p_shared); // PS2 name
+	int IsMaterialTheSame(const sMaterialInfo* p_desc); // PS2 name
+	int SetUpdateCallback(tMaterialCallback p_callback); // PS2 name
+	int RemoveUpdateCallback(tMaterialCallback p_callback); // PS2 name
 
 	char m_inUse;     // 0x58 PS2 InUse
 	char m_shared;    // 0x59 PS2 Shared (may be returned for an identical description)
@@ -451,7 +451,7 @@ public:
 	int GetZOrder(const Vector* p_pos); // PS2 GetZOrder(const Vector*)
 	void RenderLink(sRenderGroupEntry& p_entry); // draw one render group entry
 	int InitialiseGeneric();
-	void FUN_004be330();
+	void ShutdownGeneric(); // PS2 name: frees what InitialiseGeneric made
 	void AddTerrainToShadowList(cObject* p_object);
 	void InitialiseProjectedShadows();
 	void ShutdownProjectedShadows();
@@ -467,7 +467,7 @@ public:
 	cMaterial* GetMaterial(unsigned char* p_name);
 	cBGRA ConvertHSVToBGR(int p_hue, int p_saturation, int p_value); // ConvertHSVToBGR (PS2): hue (0..359) to a colour, by value
 	void RegisterMaterialAnimator(unsigned char* p_name, tMaterialCallback p_callback);
-	void FUN_004c1150(tMaterialCallback p_callback);
+	void UnregisterMaterialAnimator(tMaterialCallback p_callback); // PS2 name
 	void UnloadTexture(int p_id, int p_flag);
 	sModelTextureEntry* GetTextureBind(int p_id, int p_flags);
 	sModelTextureEntry* GetTextureBind(cTextureObject* p_object);
@@ -476,7 +476,7 @@ public:
 	void UnloadMaterial(int p_id);
 	void RemoveTerrainFromShadowList(cObject* p_object);
 	void SetDelayedTextureLoading(int p_flag);
-	void FUN_004c0910(); // texture.cpp // PS2? cRenderer::UpdateResources
+	void UpdateResources(); // PS2 name: per-frame texture and material animation
 	void SetOptions(int p_level, int p_quality, int p_compression); // 0x4bec30 (rendergroupcache.cpp): detail / quality / compression levels
 
 	cRenderGroupCacheA m_cacheA;     // 0x04 PS2 SortedCache

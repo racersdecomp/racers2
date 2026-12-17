@@ -40,7 +40,7 @@ scChilds::~scChilds()
 }
 
 // FUNCTION: LEGORACERS2 0x4fa670
-char* scChilds::FUN_004fa670(char* p_dst, int& p_size, int p_arg)
+char* scChilds::Write(char* p_dst, int& p_size, int p_arg)
 {
 	char* dst = p_dst;
 

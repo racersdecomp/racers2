@@ -32,7 +32,7 @@ void cSecondaryEffectsManager::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x478fe0
 void cSecondaryEffectsManager::ShutDownObject()
 {
-	m_pScreenFades->FUN_00478be0();
+	m_pScreenFades->Shutdown();
 	delete m_pScreenFades;
 	cObject::ShutDownObject();
 }

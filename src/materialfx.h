@@ -5,7 +5,7 @@
 // a material (CRYSTL, CRYSTL1, CRYSTL2, SHIELD, MSHIELD, SHAFTS, TRACKS, PORTAL). Each callback is
 // cdecl (material, mode): mode 0 = the material is about to be used, 1 = per-frame update, 2 =
 // defaults (PORTAL only); it returns 1. They are registered by name with the renderer
-// (cRenderer::RegisterMaterialAnimator) and unregistered (FUN_004c1150).
+// (cRenderer::RegisterMaterialAnimator) and unregistered (UnregisterMaterialAnimator).
 //
 // SHIELD / MSHIELD fade a model's material and TRACKS scrolls a texture from a body's speed; both
 // are driven through two small tables that the cGameManager object edits (AddToShieldAnimator / 0x45e960 /

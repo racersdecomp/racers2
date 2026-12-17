@@ -470,7 +470,7 @@ struct sMaterialEntryInit {
 	sMaterialEntryInit()
 	{
 		cMaterial* material = (cMaterial*) this;
-		material->FUN_004be320();
+		material->Init();
 		material->m_inUse = 0;
 		material->m_referenceCount = 0;
 	}
@@ -532,7 +532,7 @@ int cRenderer::InitialiseGeneric()
 // 0x4be2f0: cTextureObject's inline base constructor (model.h), emitted after its first user above.
 
 // FUNCTION: LEGORACERS2 0x4be320
-sMaterialInfo* sMaterialInfo::FUN_004be320()
+sMaterialInfo* sMaterialInfo::Init()
 {
 	m_transparencyType = tNotTransparent;
 	m_pCallback = 0;
@@ -542,7 +542,7 @@ sMaterialInfo* sMaterialInfo::FUN_004be320()
 
 // Releases every texture and material and frees the lists made by InitialiseGeneric.
 // FUNCTION: LEGORACERS2 0x4be330
-void cRenderer::FUN_004be330()
+void cRenderer::ShutdownGeneric()
 {
 	cMemorySystem* mm;
 	int i;

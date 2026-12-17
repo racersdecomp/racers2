@@ -87,7 +87,7 @@ struct sPackedHead {
 
 // LZ decompressor used for GAMEDATA.GTC chunks. Returns the end of the output.
 // FUNCTION: LEGORACERS2 0x4e7bb0
-unsigned char* FUN_004e7bb0(unsigned char* src, unsigned char* dst, int p_hasHeader)
+unsigned char* Decompress(unsigned char* src, unsigned char* dst, int p_hasHeader)
 {
 	unsigned char* ref;
 	unsigned int bits;

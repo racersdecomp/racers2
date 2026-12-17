@@ -52,7 +52,7 @@ void cPauseMode::ProcessPause()
 		m_listener->BeginPauseMode(m_pauseArg);
 	}
 
-	gpControlInterface->FUN_004b8f40(1);
+	gpControlInterface->SetPaused(1);
 	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(1);
 	gpInputSystem->SwitchAllForceFeedback(0);
 	m_paused = 1;
@@ -67,7 +67,7 @@ void cPauseMode::ProcessUnpause()
 		m_listener->EndPauseMode();
 	}
 
-	gpControlInterface->FUN_004b8f40(0);
+	gpControlInterface->SetPaused(0);
 
 	if (m_unpauseArg) {
 		cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);

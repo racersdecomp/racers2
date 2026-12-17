@@ -563,10 +563,10 @@ void cLegoRacer2Application::LoadConfigFile()
 {
 	m_mode = sModeInit(640, 480, 16);
 
-	cFileCat::GetFileCat()->FUN_004a2d80(1, 1);
+	cFileCat::GetFileCat()->SetFlags(1, 1);
 
 	sFileName path;
-	gTheGameManager.FUN_0040a7d0(path.m_name, 0);
+	gTheGameManager.GetUserDataPath(path.m_name, 0);
 	strcat(path.m_name, "\\");
 	strcat(path.m_name, cLegoRacer2Application::m_pConfigFileDirName);
 	strcat(path.m_name, "\\");
@@ -587,17 +587,17 @@ void cLegoRacer2Application::LoadConfigFile()
 		}
 	}
 
-	cFileCat::GetFileCat()->FUN_004a2d80(1, 0);
+	cFileCat::GetFileCat()->SetFlags(1, 0);
 }
 
 // Saves the display mode to LR2.cfg (creating the directory first).
 // FUNCTION: LEGORACERS2 0x49b780
 void cLegoRacer2Application::SaveConfigFile()
 {
-	cFileCat::GetFileCat()->FUN_004a2d80(1, 1);
+	cFileCat::GetFileCat()->SetFlags(1, 1);
 
 	sFileName path;
-	gTheGameManager.FUN_0040a7d0(path.m_name, 0);
+	gTheGameManager.GetUserDataPath(path.m_name, 0);
 	strcat(path.m_name, "\\");
 	strcat(path.m_name, cLegoRacer2Application::m_pConfigFileDirName);
 	CreateDirectoryA(path.m_name, NULL);
@@ -612,7 +612,7 @@ void cLegoRacer2Application::SaveConfigFile()
 	file.Write(&s_record, 0x10);
 	file.CloseFile();
 
-	cFileCat::GetFileCat()->FUN_004a2d80(1, 0);
+	cFileCat::GetFileCat()->SetFlags(1, 0);
 }
 
 // Slot 0x7c: `return 1`, folded with icecrystal.cpp's identical 0x486a70.

@@ -38,7 +38,7 @@ void cSpecialCharManager::SetNewSpecialCharString(int p_index, sSpecialCharStrin
 }
 
 // FUNCTION: LEGORACERS2 0x4c4f30
-int cSpecialCharManager::FUN_004c4f30(const wchar_t* p_name, const wchar_t* p_text, int* p_length)
+int cSpecialCharManager::CompareCodeWithString(const wchar_t* p_name, const wchar_t* p_text, int* p_length)
 {
 	int length = 0;
 	while (1) {
@@ -59,7 +59,7 @@ int cSpecialCharManager::FUN_004c4f30(const wchar_t* p_name, const wchar_t* p_te
 int cSpecialCharManager::IsCharASpecialCharIcon(wchar_t* p_text, int& p_length)
 {
 	for (int i = 0; i < m_numSpecialCharIcons; i++) {
-		if (FUN_004c4f30(m_pSpecialCharIcons[i]->m_code, p_text, &p_length)) {
+		if (CompareCodeWithString(m_pSpecialCharIcons[i]->m_code, p_text, &p_length)) {
 			return 1;
 		}
 	}
@@ -87,7 +87,7 @@ float cSpecialCharManager::GetSpecialCharIconWidth(wchar_t* p_text, int& p_lengt
 {
 	for (int i = 0; i < m_numSpecialCharIcons; i++) {
 		sSpecialCharIcon* glyph = m_pSpecialCharIcons[i];
-		if (FUN_004c4f30(glyph->m_code, p_text, &p_length)) {
+		if (CompareCodeWithString(glyph->m_code, p_text, &p_length)) {
 			return FUN_inline_GlyphWidth(glyph, p_font);
 		}
 	}
@@ -106,7 +106,7 @@ int cSpecialCharManager::GetSpecialCharIconIndex(wchar_t* p_text, int& p_length)
 {
 	for (int i = 0; i < m_numSpecialCharIcons; i++) {
 		sSpecialCharIcon* glyph = m_pSpecialCharIcons[i];
-		if (FUN_004c4f30(glyph->m_code, p_text, &p_length)) {
+		if (CompareCodeWithString(glyph->m_code, p_text, &p_length)) {
 			return i;
 		}
 	}
@@ -124,7 +124,7 @@ sSpecialCharIcon* cSpecialCharManager::GetSpecialCharIconCode(int p_glyph)
 int cSpecialCharManager::IsCharASpecialCharString(wchar_t* p_text, int& p_length, wchar_t*& p_out)
 {
 	for (int i = 0; i < m_numSpecialCharStrings; i++) {
-		if (FUN_004c4f30(m_pSpecialCharStrings[i]->m_code, p_text, &p_length)) {
+		if (CompareCodeWithString(m_pSpecialCharStrings[i]->m_code, p_text, &p_length)) {
 			for (const wchar_t* s = m_pSpecialCharStrings[i]->m_string; *s; s++) {
 				*p_out = *s;
 				(p_out)++;

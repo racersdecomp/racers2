@@ -494,7 +494,7 @@ void cBrickManager::CycleThruActiveBricks(int p_step)
 void cBrickManager::PositionSelectedBrick(const Vector* p_pos, int p_offset)
 {
 	if (m_current >= 0) {
-		m_currentBrick->FUN_00403850(p_pos);
+		m_currentBrick->PositionThisBrick(p_pos);
 		if (p_offset) {
 			m_currentBrick->MoveThisBrick(m_currentBrick->m_offset);
 		}

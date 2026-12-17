@@ -1,5 +1,5 @@
 // One compilation unit (0x49a470 - 0x49a5ef): the maths.h 2 pi initialiser (0x49a470/0x49a480,
-// compiler-generated, pi at 0x534978) and FUN_0049a490.
+// compiler-generated, pi at 0x534978) and ForceGameObjectLinking.
 #include "speedconv.h"
 #include "factoryrefs.h"
 #include "objectfactory.h"
@@ -37,7 +37,7 @@
 // to make the linker keep the factories and their units.
 // Called from 0x4a35e1 (cObjectList).
 // FUNCTION: LEGORACERS2 0x49a490
-void FUN_0049a490()
+void ForceGameObjectLinking()
 {
 	gTheGameManager.FUN_00479030();
 	g_unk0x543590->GetVersionNum();

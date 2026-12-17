@@ -39,7 +39,7 @@ int cWorldSnowManager::UpdateObject(float p_time)
 	return 0;
 }
 // FUNCTION: LEGORACERS2 0x46d7f0
-float sSnowSlot::FUN_0046d7f0()
+float sSnowSlot::RandomScreenCoord()
 {
 	float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
 	return (r - 0.1f) * 1.2f;
@@ -54,12 +54,12 @@ cWorldSnow::cWorldSnow(sInitSnow* p_desc, cObject* p_owner) : m_flakes(0), m_num
 }
 
 // FUNCTION: LEGORACERS2 0x46d880
-void sSnowSlot::FUN_0046d880(float p_aspect)
+void sSnowSlot::Restart(float p_aspect)
 {
 	float rnd = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next();
 	float size = (rnd - 1.0f) * 0.03f + 0.05f;
-	float y = FUN_0046d7f0();
-	float x = FUN_0046d7f0();
+	float y = RandomScreenCoord();
+	float x = RandomScreenCoord();
 	m_sprite->SetPosition(sVec2(x, y));
 	m_sprite->SetSize(sVec2(size, size * p_aspect));
 
@@ -74,7 +74,7 @@ void sSnowSlot::FUN_0046d880(float p_aspect)
 }
 
 // FUNCTION: LEGORACERS2 0x46d9e0
-float cWorldSnow::FUN_0046d9e0()
+float cWorldSnow::GetRandomOffset()
 {
 	float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
 	return (r - 0.5f) * 50.0f;
@@ -301,7 +301,7 @@ slots:
 		else if (spawn == 1) {
 			spawn = 0;
 			if (m_outside == 1) {
-				s->FUN_0046d880(m_aspect);
+				s->Restart(m_aspect);
 				s->m_active = 1;
 			}
 		}
@@ -399,7 +399,7 @@ void cWorldSnow::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x46e650
-void cWorldSnow::FUN_0046e650(Vector* p_out)
+void cWorldSnow::GetRandomVelocity(Vector* p_out)
 {
 	if (m_mode == 1) {
 		*p_out = Vector(0.0f, -0.1f, 0.0f);
@@ -438,12 +438,12 @@ void cWorldSnow::SetupParticles()
 		if ((m_numFlakes & ~1) > 0) {
 			do {
 				cParticle* node = *flake;
-				FUN_0046e650(&node->GetVelocity());
+				GetRandomVelocity(&node->GetVelocity());
 				(*flake)->m_colour = color;
 				(*flake)->m_transparency = tAdditiveColour;
-				float z = FUN_0046d9e0();
-				float y = FUN_0046d9e0();
-				float x = FUN_0046d9e0();
+				float z = GetRandomOffset();
+				float y = GetRandomOffset();
+				float x = GetRandomOffset();
 				node = *flake;
 				node->GetPosition() = m_pos;
 				flake++;

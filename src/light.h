@@ -28,7 +28,7 @@ struct sInitLight : public sInitCObject {
 	{
 	}
 
-	sColour m_ambient;        // 0x34 (D3DLIGHT8 Ambient, see FUN_004beef0)
+	sColour m_ambient;        // 0x34 (D3DLIGHT8 Ambient, see FillD3DLight)
 	sColour m_diffuse;        // 0x44
 	sColour m_specular;       // 0x54
 };
@@ -94,7 +94,7 @@ public: // PS2 method names
 };
 
 struct _D3DLIGHT8;
-void FUN_004beef0(_D3DLIGHT8* p_light, cLight* p_data); // fills a light from the colours of a light object
+void FillD3DLight(_D3DLIGHT8* p_light, cLight* p_data); // fills a light from the colours of a light object. UNSURE-NAME
 
 // cObject (objectlist.h) declares all 20 of its virtual slots; the light classes add slot 20 on.
 

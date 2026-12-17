@@ -5,6 +5,6 @@
 
 // Pointers to the engine's object factories (each defined in its factory's unit).
 
-void FUN_004e7080();
+void ForceEngineObjectLinking(); // PS2 name: references every engine object factory
 
 #endif // ENGINEFACTORYREFS_H

@@ -4,7 +4,7 @@
 // Text configuration file helpers (0x45dcb0 - 0x45dfd0), see textparse.cpp.
 int IsValidAscii(char p_c);
 int IsWhiteSpace(char p_c);
-void FUN_0045df40(char* p_dst, char* p_src);
+void PrependString(char* p_dst, char* p_src); // p_dst = p_src + p_dst. UNSURE-NAME
 void PreCatString(char* p_dst, char* p_src);
 
 // What cAsciiParser::LineChecker found on the line it skipped (UNSURE-NAME: no PS2 enum).

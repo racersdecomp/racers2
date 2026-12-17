@@ -166,7 +166,7 @@ void cAsciiParser::GetNextString(char*& p_pos, char* p_end, char* p_out, int p_k
 
 // Prepends p_src to p_dst.
 // FUNCTION: LEGORACERS2 0x45df40
-void FUN_0045df40(char* p_dst, char* p_src)
+void PrependString(char* p_dst, char* p_src)
 {
 	char buf[256];
 	strcpy(buf, p_src);

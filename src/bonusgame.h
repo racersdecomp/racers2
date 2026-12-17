@@ -99,10 +99,10 @@ public:
 	virtual void UpdateCarriedHUDItems();               // 0x497ee0
 	virtual void LoadPickups();               // 0x498120
 
-	void CheckForNewRecordTime();
+	void NotifyBonusHasBeenAwarded(); // PS2 name
 	int StateIntro(float p_time);
 	int StatePressWhenReady(float p_time);
-	int UpdateScoreHUDItems();
+	int CheckForNewRecordTime(); // PS2 name: store a new best bonus time; 1 if it was one
 	void PrepareEndState(int p_a);
 	int StateEndPause(float p_time);
 	int StateOutro(float p_time);
@@ -110,8 +110,8 @@ public:
 	void SetUpHUD(sBonusGameHUDItems& p_items);
 	void InitMapHUDItems();
 	void InitScoreHUDItems();
-	void UpdateHUD();
-	void FUN_00498100();
+	void UpdateScoreHUDItems(); // PS2 name (its body is PS2 UpdateHUD)
+	void UpdateHUD(); // PS2 name (caller cHUD::UpdateObject)
 	void GetMapDotPosition(sVec2& p_out, const Vector& p_pos);
 
 	// Members: PS2 DWARF names (ps2_types.md cBonusGameManager, size 0x15c; lint2).
@@ -162,7 +162,6 @@ public:
 	int m_targetTexture;          // 0x154
 	int m_debounced;              // 0x158
 	int GetPickupIndex(cGeneralMobile*); // PS2 (no PC body; return type assumed)
-	void NotifyBonusHasBeenAwarded(); // PS2 (no PC body; return type assumed)
 	void StatePostRaceMenu(float); // PS2 (no PC body; return type assumed)
 };
 

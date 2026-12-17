@@ -658,7 +658,7 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 		ShowErrorBox("Too many layers in a grid");
 	}
 
-	alpha.FUN_004f59c0();
+	alpha.ReleaseBitmap();
 
 	// Texture order: tiles with the same layers next to each other.
 	sTerrainTile* first = m_tiles;
@@ -1672,7 +1672,7 @@ void cTerrain2::GetTerrainHoles()
 							point->m_flags &= 0x7e;
 						}
 						else {
-							if (Coverage(image.FUN_004f5cc0((x - 1) / xScale, (y - 1) / yScale)) < 0.5f) {
+							if (Coverage(image.GetPixelRGBA((x - 1) / xScale, (y - 1) / yScale)) < 0.5f) {
 								point->m_flags &= 0x7e;
 							}
 							else {

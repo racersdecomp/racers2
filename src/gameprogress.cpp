@@ -83,14 +83,14 @@ void cStoryManager::SetPlayerName(const sSaveName& p_name, int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x410b80
-void cStoryManager::FUN_00410b80(const sCharacterInfo* p_colour, int p_value, int p_index)
+void cStoryManager::SetRacerCharacter(const sCharacterInfo* p_colour, int p_value, int p_index)
 {
 	m_colours[p_index] = *p_colour;
 	m_values[p_index] = p_value;
 }
 
 // FUNCTION: LEGORACERS2 0x410bc0
-void cStoryManager::FUN_00410bc0(const sSaveRecord* p_record, int p_world, int p_race)
+void cStoryManager::SetSaveRecord(const sSaveRecord* p_record, int p_world, int p_race)
 {
 	m_records[p_world * 5 + p_race] = *p_record;
 }
@@ -210,7 +210,7 @@ int cGoldenBrickAwards::HasGoldenBrickHidden(int p_world, int p_brick) const
 }
 
 // FUNCTION: LEGORACERS2 0x410de0
-int cCarUpgradeAwards::FUN_00410de0(int p_id)
+int cCarUpgradeAwards::GetCarUpgradeFromWorld(int p_id)
 {
 	int result = -1;
 	switch (p_id) {
@@ -233,7 +233,7 @@ void cCarUpgradeAwards::AwardAll()
 	for (int i = 0; i < 3; i++) {
 		AwardCarUpgrade(i);
 		for (int j = 0; j < 10; j++) {
-			FUN_00410f10(i);
+			AddCarBonus(i);
 		}
 	}
 }
@@ -258,13 +258,13 @@ int cCarUpgradeAwards::HasCarUpgrade(eCarUpgradeType p_world) const
 // FUNCTION: LEGORACERS2 0x410e90
 void cCarUpgradeAwards::AwardCarBonus(int p_id)
 {
-	AwardCarUpgrade(FUN_00410de0(p_id));
+	AwardCarUpgrade(GetCarUpgradeFromWorld(p_id));
 }
 
 // FUNCTION: LEGORACERS2 0x410eb0
 int cCarUpgradeAwards::AwardCarUpgradeForWorld(int p_id)
 {
-	int i = FUN_00410de0(p_id);
+	int i = GetCarUpgradeFromWorld(p_id);
 	if (i == -1) {
 		return 0;
 	}
@@ -284,7 +284,7 @@ int cCarUpgradeAwards::GetNumCarUpgrades()
 }
 
 // FUNCTION: LEGORACERS2 0x410f10
-void cCarUpgradeAwards::FUN_00410f10(int p_world)
+void cCarUpgradeAwards::AddCarBonus(int p_world)
 {
 	int count = GetNumCarBonuses((eCarUpgradeType) p_world);
 	if (count < 10) {
@@ -407,7 +407,7 @@ void cStoryManager::GoldenBrickCollected(cGoldenBrick* p_obj)
 }
 
 // FUNCTION: LEGORACERS2 0x4112b0
-int cStoryManager::FUN_004112b0(cBonusVortex* p_obj)
+int cStoryManager::GetBonusVortexState(cBonusVortex* p_obj)
 {
 	if (!gpRaceData->m_adventureMode) {
 		return -2;
@@ -496,7 +496,7 @@ void cStoryManager::AwardCarBonus(int p_world)
 {
 	cCarUpgradeAwards* medals = &m_medals;
 	if (medals->GetNumCarBonuses((eCarUpgradeType) p_world) < 10) {
-		medals->FUN_00410f10(p_world);
+		medals->AddCarBonus(p_world);
 	}
 }
 
@@ -638,9 +638,9 @@ void cStoryManager::NotifySecondariesHaveFinished()
 		for (int i = 0; i < m_numPlayers; i++) {
 			if (gpRaceData->m_worldID == tWorldSandyBay) {
 				SetPlayerName(gpGameData->m_playerName[i], i);
-				FUN_00410b80(&gpRaceData->m_racerData[i].m_character, gpRaceData->m_racerData[i].m_male, i);
+				SetRacerCharacter(&gpRaceData->m_racerData[i].m_character, gpRaceData->m_racerData[i].m_male, i);
 			}
-			FUN_00410bc0(&gpRaceData->m_racerData[i].m_bricks, i, gpRaceData->m_worldID);
+			SetSaveRecord(&gpRaceData->m_racerData[i].m_bricks, i, gpRaceData->m_worldID);
 		}
 		m_unk0x1de8 = tStoryFinishNone;
 		gpRaceData->m_raceType = tRaceTypeFoyer;
