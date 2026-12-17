@@ -145,9 +145,9 @@ void cBonusGameManager::InitialiseObject()
 		static sInitSoundEffect ScoreInit("BONUS_SCORE", "game data\\sounds\\common\\checkpt.vag", "noname");
 		static sInitSoundEffect GuardInit("BONUS_GUARD", "game data\\sounds\\weapons\\ststeal.vag", "noname");
 		static sInitSoundEffect TimerWarn("TIMER_WARN", "game data\\sounds\\common\\timeout.vag", "noname");
-		ScoreInit.m_unk0xd8 = 0;
-		GuardInit.m_unk0xd8 = 0;
-		TimerWarn.m_unk0xd8 = 0;
+		ScoreInit.m_positional = 0;
+		GuardInit.m_positional = 0;
+		TimerWarn.m_positional = 0;
 
 		cSoundInterface* sound = cSoundInterface::GetSoundSystem(1);
 		sound->SfxAddSound(&ScoreInit, this, 0);

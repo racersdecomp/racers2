@@ -170,7 +170,7 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 			s_sound = cSoundInterface::GetSoundSystem(1);
 		}
 
-		if (p_sound->m_unk0x40 == 1) {
+		if (p_sound->m_justAdded == 1) {
 			buffer->SetVolume(-8000);
 			return;
 		}
@@ -178,28 +178,28 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 		if (p_sound->m_flags & 0x80) {
 			Vector pos;
 
-			if (!p_sound->m_unk0x48) {
-				pos = p_sound->m_unk0x10;
+			if (!p_sound->m_hasOwnerObject) {
+				pos = p_sound->m_position;
 			}
 			else if (FUN_004f11c0(p_sound->m_owner)) {
 				FUN_004f11e0(p_sound->m_owner, &pos);
 			}
 			else {
-				pos = p_sound->m_unk0x10;
+				pos = p_sound->m_position;
 			}
 
 			cSoundUnk0x34* listener = 0;
-			s_sound->FUN_004b0ed0(&pos, &listener);
+			s_sound->FindNearestListener(&pos, &listener);
 
 			if (listener) {
 				Vector listenerPos;
-				FUN_004f11e0(listener->m_unk0x24, &listenerPos);
+				FUN_004f11e0(listener->m_object, &listenerPos);
 
 				Vector delta = pos;
 				delta -= listenerPos;
 
 				Vector axis[3];
-				FUN_004f1270(listener->m_unk0x24, &axis[0], &axis[1], &axis[2]);
+				FUN_004f1270(listener->m_object, &axis[0], &axis[1], &axis[2]);
 
 				Vector local;
 				local.m_x = Dot(&delta, &axis[0]);
@@ -229,7 +229,7 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 				pos.m_z = pos.m_z - listenerPos.m_z;
 
 				float dist = pos.FUN_004af2b0();
-				float range = p_sound->m_minDistance + p_sound->m_unk0x88;
+				float range = p_sound->m_minDistance + p_sound->m_maxDistance;
 				float ratio = (range - dist) / range;
 
 				if (ratio > 1.0f) {
@@ -239,13 +239,13 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 					ratio = 0.0f;
 				}
 
-				float volume = s_sound->m_unk0x28 * p_sound->m_unk0xb4 * p_sound->m_pan * ratio;
+				float volume = s_sound->m_sfxVolume * p_sound->m_gain * p_sound->m_pan * ratio;
 				long db = VolumeToDb(volume);
 				buffer->SetVolume(db);
 			}
 		}
 		else {
-			long db = VolumeToDb(s_sound->m_unk0x28 * p_sound->m_pan);
+			long db = VolumeToDb(s_sound->m_sfxVolume * p_sound->m_pan);
 			buffer->SetVolume(db);
 		}
 	}

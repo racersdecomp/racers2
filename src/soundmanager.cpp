@@ -43,9 +43,9 @@ float Vector::FUN_004af2b0() const
 
 
 // FUNCTION: LEGORACERS2 0x4af2e0
-void FUN_004af2e0()
+void DestroySoundSystemAtExit()
 {
-	FUN_004af360();
+	DestroySoundSystem();
 }
 
 // FUNCTION: LEGORACERS2 0x4af2f0
@@ -57,7 +57,7 @@ cPS2SoundInterface* cSoundInterface::GetSoundSystem(int p_create)
 
 		if (g_unk0x549f50) {
 			g_unk0x549f50 = 0;
-			atexit(FUN_004af2e0);
+			atexit(DestroySoundSystemAtExit);
 		}
 	}
 
@@ -65,7 +65,7 @@ cPS2SoundInterface* cSoundInterface::GetSoundSystem(int p_create)
 }
 
 // FUNCTION: LEGORACERS2 0x4af360
-void FUN_004af360()
+void DestroySoundSystem()
 {
 	if (g_soundManager) {
 		delete g_soundManager;
@@ -76,7 +76,7 @@ void FUN_004af360()
 // FUNCTION: LEGORACERS2 0x4af380
 cPS2SoundInterface::cPS2SoundInterface(int p_unused)
 {
-	FUN_004af4e0();
+	Initialise();
 }
 
 // SYNTHETIC: LEGORACERS2 0x4af3f0
@@ -88,9 +88,9 @@ cPS2SoundInterface::cPS2SoundInterface(int p_unused)
 // FUNCTION: LEGORACERS2 0x4af430
 cPS2SoundInterface::~cPS2SoundInterface()
 {
-	FUN_004b0300();
-	FUN_004b07e0();
-	FUN_004eec30();
+	ReleaseVoices();
+	ReleaseSamples();
+	ShutdownCdAudio();
 
 	cMemorySystem::GetMemorySys()->m_useCrt = 1;
 	if (g_soundDriver) {
@@ -101,19 +101,19 @@ cPS2SoundInterface::~cPS2SoundInterface()
 }
 
 // FUNCTION: LEGORACERS2 0x4af4e0
-void cPS2SoundInterface::FUN_004af4e0()
+void cPS2SoundInterface::Initialise()
 {
 	m_maxVoices = 12;
-	m_unk0x24ba0 = 0;
-	m_unk0x2486c = 0;
-	m_unk0x24868 = 0;
-	m_unk0x24860 = 0;
-	m_unk0x249f8 = 0;
-	m_unk0x249f4 = NULL;
-	m_unk0x24870 = 0;
+	m_commentaryRunning = 0;
+	m_useMusicFiles = 0;
+	m_musicPlaying = 0;
+	m_cdTrack = 0;
+	m_musicVolume = 0;
+	m_musicStream = NULL;
+	m_musicStreamCreated = 0;
 	m_suspended = 0;
 	m_disabled = 0;
-	m_unk0x24b9c = 0;
+	m_listenerCount = 0;
 	MasterSetReverb(0.0f, 0.0f);
 	m_dt = FUN_004f12e0();
 
@@ -159,9 +159,9 @@ void cPS2SoundInterface::FUN_004af4e0()
 
 	cMemorySystem::GetMemorySys()->m_useCrt = 0;
 
-	FUN_004b02d0();
-	FUN_004b07c0();
-	FUN_004b0d80();
+	InitVoices();
+	InitSamples();
+	InitListeners();
 	MasterSetVolume(1.0f, 1.0f);
 	MasterSetReverb(0.0f, 0.0f);
 	m_unk0x18 = -1;
@@ -209,14 +209,14 @@ void cPS2SoundInterface::MasterSetVolume(float p_volume, float p_unk)
 			unk = 1.0f;
 		}
 	}
-	m_unk0x28 = unk;
+	m_sfxVolume = unk;
 }
 
 // FUNCTION: LEGORACERS2 0x4af790
 void cPS2SoundInterface::MasterGetVolume(float* p_volume, float* p_unk)
 {
 	*p_volume = m_volume;
-	*p_unk = m_unk0x28;
+	*p_unk = m_sfxVolume;
 }
 
 // FUNCTION: LEGORACERS2 0x4af7b0
@@ -230,9 +230,9 @@ void cPS2SoundInterface::MasterSetReverb(float p_a, float p_b)
 // FUNCTION: LEGORACERS2 0x4af7e0
 void cPS2SoundInterface::MasterPauseSounds(int p_flag)
 {
-	m_unk0x38 = p_flag != 0;
-	if (m_unk0x249f4) {
-		m_unk0x249f4->Pause(p_flag);
+	m_paused = p_flag != 0;
+	if (m_musicStream) {
+		m_musicStream->Pause(p_flag);
 	}
 }
 
@@ -241,155 +241,155 @@ void cPS2SoundInterface::UpdateSoundSystem(int p_time)
 {
 	if (!m_disabled && !m_suspended) {
 		m_dt = FUN_004f12e0();
-		FUN_004af980();
-		FUN_004af860();
-		FUN_004af8d0();
+		UpdateVoices();
+		StopInaudibleVoices();
+		PlayAudibleVoices();
 		g_soundDriver->VTable0x1c();
 
-		if (m_unk0x24ba0) {
-			FUN_004ee900();
+		if (m_commentaryRunning) {
+			PlayNextCommentary();
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4af860
-void cPS2SoundInterface::FUN_004af860()
+void cPS2SoundInterface::StopInaudibleVoices()
 {
 	cSoundVoice* voice = m_voices;
 	for (int i = 0; i < 0x200; i++, voice++) {
-		if (voice->m_active && !voice->m_unk0x38 && (!voice->m_unk0x34 || !voice->m_unk0x30)) {
+		if (voice->m_active && !voice->m_audible && (!voice->m_finished || !voice->m_playPending)) {
 			unsigned int loop = (voice->m_flags >> 10) & 1;
 			g_soundDriver->StopBuffer(voice->m_buffer);
 			if (loop) {
-				voice->m_unk0x30 = 1;
+				voice->m_playPending = 1;
 			}
 			else {
-				voice->m_unk0x34 = 1;
+				voice->m_finished = 1;
 			}
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4af8d0
-void cPS2SoundInterface::FUN_004af8d0()
+void cPS2SoundInterface::PlayAudibleVoices()
 {
 	for (cSoundVoice* voice = m_list; voice; voice = voice->m_next) {
 		unsigned int flags = voice->m_flags;
 		LPDIRECTSOUNDBUFFER buffer = voice->m_buffer;
 		unsigned int loop = (flags >> 10) & 1;
 
-		if (voice->m_unk0x3c) {
+		if (voice->m_rewindPending) {
 			if (!(flags & 0x400)) {
 				g_soundDriver->Rewind(buffer);
 			}
-			voice->m_unk0x3c = 0;
+			voice->m_rewindPending = 0;
 		}
 
 		if (voice->m_frequency) {
 			g_soundDriver->SetFrequency(buffer, FloatToInt(voice->m_frequency * voice->m_pitch));
 		}
 
-		if (voice->m_unk0x30) {
+		if (voice->m_playPending) {
 			g_soundDriver->Play(buffer, loop);
-			voice->m_unk0x30 = 0;
+			voice->m_playPending = 0;
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4af980
-void cPS2SoundInterface::FUN_004af980()
+void cPS2SoundInterface::UpdateVoices()
 {
 	m_list = NULL;
 
 	cSoundVoice* voice = m_voices;
 	for (int i = 0x200; i != 0; i--, voice++) {
 		voice->m_next = NULL;
-		voice->m_unk0x38 = 0;
+		voice->m_audible = 0;
 
-		if (!(voice->m_flags & 0x200) || voice->m_unk0x9c == 0.0f) {
-			voice->m_unk0xb4 = 1.0f;
+		if (!(voice->m_flags & 0x200) || voice->m_onTimeMax == 0.0f) {
+			voice->m_gain = 1.0f;
 		}
-		else if (voice->m_unk0x9c - voice->m_unk0x98 >= 0.0f && voice->m_unk0x94 - voice->m_unk0x90 >= 0.0f) {
-			voice->m_unk0xac = m_dt + voice->m_unk0xac;
+		else if (voice->m_onTimeMax - voice->m_onTimeMin >= 0.0f && voice->m_offTimeMax - voice->m_offTimeMin >= 0.0f) {
+			voice->m_phaseTime = m_dt + voice->m_phaseTime;
 
-			switch (voice->m_unk0xb0) {
+			switch (voice->m_fadePhase) {
 			case eVoiceFade_Waiting:
-				if (voice->m_unk0xac >= voice->m_unk0xa8) {
-					if (voice->m_unk0x30 == 1 || voice->m_unk0x34 == 1) {
-						if (voice->m_unk0xa0 == 0.0f) {
-							voice->m_unk0xb0 = eVoiceFade_Waiting;
-							voice->m_unk0xac = 0.0f;
-							if (voice->m_unk0x9c - voice->m_unk0x98 == 0.0f) {
-								voice->m_unk0xa8 = voice->m_unk0x98;
+				if (voice->m_phaseTime >= voice->m_phaseDuration) {
+					if (voice->m_playPending == 1 || voice->m_finished == 1) {
+						if (voice->m_fadeInTime == 0.0f) {
+							voice->m_fadePhase = eVoiceFade_Waiting;
+							voice->m_phaseTime = 0.0f;
+							if (voice->m_onTimeMax - voice->m_onTimeMin == 0.0f) {
+								voice->m_phaseDuration = voice->m_onTimeMin;
 							}
 							else {
-								voice->m_unk0xa8 =
-									(float) (rand() % FloatToInt(voice->m_unk0x9c - voice->m_unk0x98)) +
-									voice->m_unk0x98 + 1.0f;
+								voice->m_phaseDuration =
+									(float) (rand() % FloatToInt(voice->m_onTimeMax - voice->m_onTimeMin)) +
+									voice->m_onTimeMin + 1.0f;
 							}
 							voice->StartSound();
 						}
 						else {
 							voice->StartSound();
-							voice->m_unk0xb0 = eVoiceFade_In;
-							voice->m_unk0xac = 0.0f;
-							voice->m_unk0xa8 = voice->m_unk0xa0;
+							voice->m_fadePhase = eVoiceFade_In;
+							voice->m_phaseTime = 0.0f;
+							voice->m_phaseDuration = voice->m_fadeInTime;
 						}
 					}
-					else if (voice->m_unk0xa4 == 0.0f) {
-						voice->m_unk0xb0 = eVoiceFade_Waiting;
-						voice->m_unk0xac = 0.0f;
-						if (voice->m_unk0x94 - voice->m_unk0x90 == 0.0f) {
-							voice->m_unk0xa8 = voice->m_unk0x90;
+					else if (voice->m_fadeOutTime == 0.0f) {
+						voice->m_fadePhase = eVoiceFade_Waiting;
+						voice->m_phaseTime = 0.0f;
+						if (voice->m_offTimeMax - voice->m_offTimeMin == 0.0f) {
+							voice->m_phaseDuration = voice->m_offTimeMin;
 						}
 						else {
-							voice->m_unk0xa8 =
-								(float) (rand() % FloatToInt(voice->m_unk0x94 - voice->m_unk0x90)) +
-								voice->m_unk0x90 + 1.0f;
+							voice->m_phaseDuration =
+								(float) (rand() % FloatToInt(voice->m_offTimeMax - voice->m_offTimeMin)) +
+								voice->m_offTimeMin + 1.0f;
 						}
 						voice->StopSound();
 					}
 					else {
-						voice->m_unk0xb0 = eVoiceFade_Out;
-						voice->m_unk0xac = 0.0f;
-						voice->m_unk0xa8 = voice->m_unk0xa4;
+						voice->m_fadePhase = eVoiceFade_Out;
+						voice->m_phaseTime = 0.0f;
+						voice->m_phaseDuration = voice->m_fadeOutTime;
 					}
 				}
 				break;
 			case eVoiceFade_Out:
-				if (voice->m_unk0xb4 <= 0.0f) {
+				if (voice->m_gain <= 0.0f) {
 					voice->StopSound();
-					voice->m_unk0xac = 0.0f;
-					if (voice->m_unk0x9c - voice->m_unk0x98 == 0.0f) {
-						voice->m_unk0xa8 = voice->m_unk0x98;
+					voice->m_phaseTime = 0.0f;
+					if (voice->m_onTimeMax - voice->m_onTimeMin == 0.0f) {
+						voice->m_phaseDuration = voice->m_onTimeMin;
 					}
 					else {
-						voice->m_unk0xa8 =
-							(float) (rand() % FloatToInt(voice->m_unk0x9c - voice->m_unk0x98)) +
-							voice->m_unk0x98 + 1.0f;
+						voice->m_phaseDuration =
+							(float) (rand() % FloatToInt(voice->m_onTimeMax - voice->m_onTimeMin)) +
+							voice->m_onTimeMin + 1.0f;
 					}
-					voice->m_unk0xb0 = eVoiceFade_Waiting;
+					voice->m_fadePhase = eVoiceFade_Waiting;
 				}
 				else {
-					voice->m_unk0xb4 = 1.0f - voice->m_unk0xac / voice->m_unk0xa8;
+					voice->m_gain = 1.0f - voice->m_phaseTime / voice->m_phaseDuration;
 				}
 				break;
 			case eVoiceFade_In:
-				if (voice->m_unk0xb4 >= 1.0f) {
+				if (voice->m_gain >= 1.0f) {
 					voice->StartSound();
-					voice->m_unk0xac = 0.0f;
-					if (voice->m_unk0x94 - voice->m_unk0x90 == 0.0f) {
-						voice->m_unk0xa8 = voice->m_unk0x90;
+					voice->m_phaseTime = 0.0f;
+					if (voice->m_offTimeMax - voice->m_offTimeMin == 0.0f) {
+						voice->m_phaseDuration = voice->m_offTimeMin;
 					}
 					else {
-						voice->m_unk0xa8 =
-							(float) (rand() % FloatToInt(voice->m_unk0x94 - voice->m_unk0x90)) +
-							voice->m_unk0x90 + 1.0f;
+						voice->m_phaseDuration =
+							(float) (rand() % FloatToInt(voice->m_offTimeMax - voice->m_offTimeMin)) +
+							voice->m_offTimeMin + 1.0f;
 					}
-					voice->m_unk0xb0 = eVoiceFade_Waiting;
+					voice->m_fadePhase = eVoiceFade_Waiting;
 				}
 				else {
-					voice->m_unk0xb4 = voice->m_unk0xac / voice->m_unk0xa8;
+					voice->m_gain = voice->m_phaseTime / voice->m_phaseDuration;
 				}
 				break;
 			}
@@ -397,47 +397,48 @@ void cPS2SoundInterface::FUN_004af980()
 
 		g_soundDriver->Update(voice);
 
-		if (!voice->m_active || voice->m_unk0x34 || !(voice->m_flags & 0x10)) {
+		if (!voice->m_active || voice->m_finished || !(voice->m_flags & 0x10)) {
 			continue;
 		}
 
-		if (m_unk0x38 && !(voice->m_flags & 0x4000)) {
+		if (m_paused && !(voice->m_flags & 0x4000)) {
 			continue;
 		}
 
-		if (voice->m_unk0x40) {
+		if (voice->m_justAdded) {
 			voice->m_buffer->SetVolume(-8000);
 			if (!voice->m_owner) {
 				voice->m_owner = FUN_004f11a0(voice->m_ownerName);
 			}
-			voice->m_unk0x40 = 0;
+			voice->m_justAdded = 0;
 		}
 
 		LPDIRECTSOUNDBUFFER buffer = voice->m_buffer;
-		if (!(voice->m_flags & 0x400) && !voice->m_unk0x30 && !g_soundDriver->IsPlaying(buffer)) {
+		if (!(voice->m_flags & 0x400) && !voice->m_playPending && !g_soundDriver->IsPlaying(buffer)) {
 			continue;
 		}
 
 		if (voice->m_flags & 0x80) {
 			Vector pos;
-			if (!voice->m_unk0x48) {
-				pos = voice->m_pos;
+			if (!voice->m_hasOwnerObject) {
+				// Culling uses the velocity here, as the original does; the drivers use m_position.
+				pos = voice->m_velocity;
 			}
 			else if (FUN_004f11c0(voice->m_owner)) {
 				FUN_004f11e0(voice->m_owner, &pos);
 			}
 			else {
-				pos = voice->m_unk0x10;
+				pos = voice->m_position;
 			}
 
 			Vector listener;
-			FUN_004b0df0(&pos, &listener);
+			GetNearestListenerPosition(&pos, &listener);
 			pos.m_x -= listener.m_x;
 			pos.m_y -= listener.m_y;
 			pos.m_z -= listener.m_z;
 
 			voice->m_distance = pos.FUN_004af2b0();
-			if (voice->m_unk0x88 + 50.0f < voice->m_distance) {
+			if (voice->m_maxDistance + 50.0f < voice->m_distance) {
 				continue;
 			}
 		}
@@ -464,7 +465,7 @@ void cPS2SoundInterface::FUN_004af980()
 			break;
 		}
 
-		voice->m_unk0x38 = 1;
+		voice->m_audible = 1;
 		voice = voice->m_next;
 	}
 }
@@ -472,7 +473,7 @@ void cPS2SoundInterface::FUN_004af980()
 // FUNCTION: LEGORACERS2 0x4aff40
 void cPS2SoundInterface::SfxAddSound(sInitSoundEffect* p_desc, void* p_owner, unsigned int p_unused)
 {
-	cSoundVoice* voice = FUN_004b0320();
+	cSoundVoice* voice = FindFreeVoice();
 	if (!voice) {
 		return;
 	}
@@ -482,10 +483,10 @@ void cPS2SoundInterface::SfxAddSound(sInitSoundEffect* p_desc, void* p_owner, un
 	voice->m_name = p_desc->m_name;
 
 	if (strcmp(voice->m_ownerName.m_name, "NON C OBJECT") == 0) {
-		voice->m_unk0x48 = 0;
+		voice->m_hasOwnerObject = 0;
 	}
 	else {
-		voice->m_unk0x48 = 1;
+		voice->m_hasOwnerObject = 1;
 	}
 
 	float value = p_desc->m_volume;
@@ -521,32 +522,32 @@ void cPS2SoundInterface::SfxAddSound(sInitSoundEffect* p_desc, void* p_owner, un
 	}
 	voice->m_pitch = value;
 
-	voice->m_flags = (p_desc->m_unk0x114 ? 0x4000 : 0) | (p_desc->m_unk0xf0 ? 0x400 : 0) |
-					 (p_desc->m_unk0xf4 ? 0x210 : 0) | (p_desc->m_unk0xdc ? 0x100 : 0) |
-					 (p_desc->m_unk0xd8 ? 0x80 : 0) | (p_desc->m_unk0xd4 ? 0x40 : 0) |
-					 (p_desc->m_unk0xec ? 0x10 : 0) | (p_desc->m_priority & 0xf);
+	voice->m_flags = (p_desc->m_playWhenPaused ? 0x4000 : 0) | (p_desc->m_looped ? 0x400 : 0) |
+					 (p_desc->m_timedCycle ? 0x210 : 0) | (p_desc->m_reverb ? 0x100 : 0) |
+					 (p_desc->m_positional ? 0x80 : 0) | (p_desc->m_useOwnerVelocity ? 0x40 : 0) |
+					 (p_desc->m_autoStart ? 0x10 : 0) | (p_desc->m_priority & 0xf);
 
-	voice->m_unk0x90 = p_desc->m_unk0xfc[0];
-	voice->m_unk0x94 = p_desc->m_unk0xfc[1];
-	voice->m_unk0x98 = p_desc->m_unk0xfc[2];
-	voice->m_unk0x9c = p_desc->m_unk0xfc[3];
-	voice->m_unk0xa0 = p_desc->m_unk0xfc[4];
-	voice->m_unk0xa4 = p_desc->m_unk0xfc[5];
+	voice->m_offTimeMin = p_desc->m_cycleTimes[0];
+	voice->m_offTimeMax = p_desc->m_cycleTimes[1];
+	voice->m_onTimeMin = p_desc->m_cycleTimes[2];
+	voice->m_onTimeMax = p_desc->m_cycleTimes[3];
+	voice->m_fadeInTime = p_desc->m_cycleTimes[4];
+	voice->m_fadeOutTime = p_desc->m_cycleTimes[5];
 
-	if (p_desc->m_unk0xe8 >= 0.0f && p_desc->m_unk0xe4 >= 0.0f) {
-		voice->m_unk0x88 = p_desc->m_unk0xe8;
-		voice->m_minDistance = p_desc->m_unk0xe4;
+	if (p_desc->m_maxDistance >= 0.0f && p_desc->m_minDistance >= 0.0f) {
+		voice->m_maxDistance = p_desc->m_maxDistance;
+		voice->m_minDistance = p_desc->m_minDistance;
 	}
 
-	voice->m_unk0x30 = 1;
-	voice->m_unk0x40 = 1;
+	voice->m_playPending = 1;
+	voice->m_justAdded = 1;
 	voice->m_active = 1;
-	voice->m_unk0x34 = 0;
-	voice->m_unk0x3c = 0;
+	voice->m_finished = 0;
+	voice->m_rewindPending = 0;
 
-	cSoundSample* sample = FUN_004b08a0(p_desc->m_file.m_name);
+	cSoundSample* sample = GetSample(p_desc->m_file.m_name);
 	if (sample) {
-		voice->m_buffer = g_soundDriver->DuplicateBuffer(sample->m_unk0x90);
+		voice->m_buffer = g_soundDriver->DuplicateBuffer(sample->m_buffer);
 		voice->m_frequency = sample->m_frequency;
 		voice->m_sample = sample;
 		sample->m_refCount++;
@@ -557,7 +558,7 @@ void cPS2SoundInterface::SfxAddSound(sInitSoundEffect* p_desc, void* p_owner, un
 void cPS2SoundInterface::SfxRemoveSound(cSoundVoice* p_voice)
 {
 	if (p_voice) {
-		p_voice->FUN_004b04e0();
+		p_voice->Release();
 	}
 }
 
@@ -567,7 +568,7 @@ void cPS2SoundInterface::SfxRemoveAllFromObj(cObject* p_owner)
 	if (p_owner) {
 		for (int i = 0; i < 0x200; i++) {
 			if (m_voices[i].m_owner == p_owner) {
-				m_voices[i].FUN_004b04e0();
+				m_voices[i].Release();
 			}
 		}
 	}
@@ -601,25 +602,25 @@ int cPS2SoundInterface::GetSoundStatus(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4b02d0
-void cPS2SoundInterface::FUN_004b02d0()
+void cPS2SoundInterface::InitVoices()
 {
 	for (int i = 0; i < 0x200; i++) {
 		cSoundVoice* voice = &m_voices[i];
-		voice->FUN_004b03b0();
+		voice->Reset();
 		voice->m_index = i;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b0300
-void cPS2SoundInterface::FUN_004b0300()
+void cPS2SoundInterface::ReleaseVoices()
 {
 	for (int i = 0; i < 0x200; i++) {
-		m_voices[i].FUN_004b04e0();
+		m_voices[i].Release();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b0320
-cSoundVoice* cPS2SoundInterface::FUN_004b0320()
+cSoundVoice* cPS2SoundInterface::FindFreeVoice()
 {
 	for (int i = 0; i < 0x200; i++) {
 		cSoundVoice* voice = &m_voices[i];
@@ -634,7 +635,7 @@ cSoundVoice* cPS2SoundInterface::FUN_004b0320()
 // FUNCTION: LEGORACERS2 0x4b0340
 cSoundVoice::cSoundVoice()
 {
-	FUN_004b03b0();
+	Reset();
 }
 
 // SYNTHETIC: LEGORACERS2 0x4b0370
@@ -643,22 +644,22 @@ cSoundVoice::cSoundVoice()
 // SYNTHETIC: LEGORACERS2 0x4b0390
 // cSoundVoice::`scalar deleting destructor'
 
-// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+// Zeroes a vector. UNSURE-NAME file-local helper.
 static inline void ZeroVector(Vector& p_v) // HELPER-FIT
 {
 	p_v.m_x = p_v.m_y = p_v.m_z = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x4b03b0
-void cSoundVoice::FUN_004b03b0()
+void cSoundVoice::Reset()
 {
 	m_next = NULL;
 	m_active = 0;
-	m_unk0x30 = 0;
-	m_unk0x34 = 0;
-	m_unk0x3c = 0;
-	m_unk0x40 = 1;
-	m_unk0x48 = 1;
+	m_playPending = 0;
+	m_finished = 0;
+	m_rewindPending = 0;
+	m_justAdded = 1;
+	m_hasOwnerObject = 1;
 	m_owner = NULL;
 	m_flags = 0;
 	{
@@ -670,42 +671,42 @@ void cSoundVoice::FUN_004b03b0()
 		m_name = name;
 	}
 	m_pan = m_volume = m_pitch = 1.0f;
-	m_unk0x90 = 0.0f;
-	m_unk0x94 = 0.0f;
-	m_unk0x98 = 0.0f;
-	m_unk0x9c = 0.0f;
-	m_unk0xa0 = 0.0f;
-	m_unk0xa4 = 0.0f;
-	m_unk0x88 = 150.0f;
+	m_offTimeMin = 0.0f;
+	m_offTimeMax = 0.0f;
+	m_onTimeMin = 0.0f;
+	m_onTimeMax = 0.0f;
+	m_fadeInTime = 0.0f;
+	m_fadeOutTime = 0.0f;
+	m_maxDistance = 150.0f;
 	m_minDistance = 30.0f;
 	m_sample = NULL;
 	m_buffer = NULL;
-	m_unk0xc4 = 0;
+	m_buffer3D = 0;
 	m_frequency = 0;
 	m_unk0xc8 = 0;
 	ZeroVector(m_direction);
-	ZeroVector(m_unk0x10);
-	ZeroVector(m_pos);
-	m_unk0xac = 0.0f;
-	m_unk0xb0 = eVoiceFade_Waiting;
-	m_unk0xb4 = 1.0f;
+	ZeroVector(m_position);
+	ZeroVector(m_velocity);
+	m_phaseTime = 0.0f;
+	m_fadePhase = eVoiceFade_Waiting;
+	m_gain = 1.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x4b04c0
 cSoundVoice::~cSoundVoice()
 {
-	FUN_004b04e0();
+	Release();
 }
 
 // FUNCTION: LEGORACERS2 0x4b04e0
-void cSoundVoice::FUN_004b04e0()
+void cSoundVoice::Release()
 {
-	FUN_004b0500();
-	FUN_004b03b0();
+	ReleaseBuffer();
+	Reset();
 }
 
 // FUNCTION: LEGORACERS2 0x4b0500
-void cSoundVoice::FUN_004b0500()
+void cSoundVoice::ReleaseBuffer()
 {
 	if (m_buffer) {
 		g_soundDriver->ReleaseSound(this);
@@ -714,7 +715,7 @@ void cSoundVoice::FUN_004b0500()
 		if (m_sample) {
 			m_sample->m_refCount--;
 			if (m_sample->m_refCount == 0) {
-				m_sample->FUN_004b0a90();
+				m_sample->Release();
 				m_sample = NULL;
 			}
 		}
@@ -730,17 +731,17 @@ int cSoundVoice::GetSoundIndex()
 // FUNCTION: LEGORACERS2 0x4b0560
 void cSoundVoice::SetPosition(float p_x, float p_y, float p_z)
 {
-	m_unk0x10.m_x = p_x;
-	m_unk0x10.m_y = p_y;
-	m_unk0x10.m_z = p_z;
+	m_position.m_x = p_x;
+	m_position.m_y = p_y;
+	m_position.m_z = p_z;
 }
 
 // FUNCTION: LEGORACERS2 0x4b0580
 void cSoundVoice::SetVelocity(float p_x, float p_y, float p_z)
 {
-	m_pos.m_x = p_x;
-	m_pos.m_y = p_y;
-	m_pos.m_z = p_z;
+	m_velocity.m_x = p_x;
+	m_velocity.m_y = p_y;
+	m_velocity.m_z = p_z;
 }
 
 // FUNCTION: LEGORACERS2 0x4b05a0
@@ -772,22 +773,22 @@ void cSoundVoice::SetFlags(unsigned int p_flags)
 // FUNCTION: LEGORACERS2 0x4b0610
 void cSoundVoice::SetOffTimes(float p_min, float p_max)
 {
-	m_unk0x90 = p_min;
-	m_unk0x94 = p_max;
+	m_offTimeMin = p_min;
+	m_offTimeMax = p_max;
 }
 
 // FUNCTION: LEGORACERS2 0x4b0630
 void cSoundVoice::SetOnTimes(float p_min, float p_max)
 {
-	m_unk0x98 = p_min;
-	m_unk0x9c = p_max;
+	m_onTimeMin = p_min;
+	m_onTimeMax = p_max;
 }
 
 // FUNCTION: LEGORACERS2 0x4b0650
 void cSoundVoice::SetFadeTimes(float p_fadeIn, float p_fadeOut)
 {
-	m_unk0xa0 = p_fadeIn;
-	m_unk0xa4 = p_fadeOut;
+	m_fadeInTime = p_fadeIn;
+	m_fadeOutTime = p_fadeOut;
 }
 
 // FUNCTION: LEGORACERS2 0x4b0670
@@ -834,10 +835,10 @@ void cSoundVoice::SetPitch(float p_pitch)
 // FUNCTION: LEGORACERS2 0x4b0750
 void cSoundVoice::StartSound()
 {
-	m_unk0x34 = 0;
+	m_finished = 0;
 	m_flags |= 0x10;
-	m_unk0x30 = 1;
-	m_unk0x3c = 1;
+	m_playPending = 1;
+	m_rewindPending = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4b0780
@@ -858,30 +859,29 @@ void cSoundVoice::AllowReverb(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4b07c0
-void cPS2SoundInterface::FUN_004b07c0()
+void cPS2SoundInterface::InitSamples()
 {
 	for (int i = 0; i < 0x100; i++) {
-		m_samples[i].FUN_004b0a40();
+		m_samples[i].Reset();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b07e0
-void cPS2SoundInterface::FUN_004b07e0()
+void cPS2SoundInterface::ReleaseSamples()
 {
 	for (int i = 0; i < 0x100; i++) {
-		m_samples[i].FUN_004b0a90();
+		m_samples[i].Release();
 	}
 }
 
-// The loaded samples, the listeners and the driver (re)start and shut down (formerly soundmanager2.cpp; one
-// unit 0x4af290 - 0x4b13e0 in the original, PS2 Sound Engine).
+// Loaded samples, listeners, and driver shutdown and restart.
 // Finds the loaded sample of a file name.
 // FUNCTION: LEGORACERS2 0x4b0800
-cSoundSample* cPS2SoundInterface::FUN_004b0800(const char* p_name)
+cSoundSample* cPS2SoundInterface::FindSample(const char* p_name)
 {
 	for (int i = 0; i < 0x100; i++) {
 		cSoundSample* sample = &m_samples[i];
-		if (sample->m_unk0x84 != 0 && strcmp(sample->m_name.m_name, p_name) == 0) {
+		if (sample->m_inUse != 0 && strcmp(sample->m_name.m_name, p_name) == 0) {
 			return sample;
 		}
 	}
@@ -891,12 +891,12 @@ cSoundSample* cPS2SoundInterface::FUN_004b0800(const char* p_name)
 
 // Finds a sample slot that is not in use.
 // FUNCTION: LEGORACERS2 0x4b0870
-cSoundSample* cPS2SoundInterface::FUN_004b0870()
+cSoundSample* cPS2SoundInterface::FindFreeSample()
 {
 	int i = 0;
 	cSoundSample* sample = m_samples;
 	for (; i < 0x100; i++, sample++) {
-		if (sample->m_unk0x84 == 0) {
+		if (sample->m_inUse == 0) {
 			return sample;
 		}
 	}
@@ -906,31 +906,31 @@ cSoundSample* cPS2SoundInterface::FUN_004b0870()
 
 // Finds or loads the sample of a sound file ("aif" in lower case) and gives the driver the data.
 // FUNCTION: LEGORACERS2 0x4b08a0
-cSoundSample* cPS2SoundInterface::FUN_004b08a0(const char* p_file)
+cSoundSample* cPS2SoundInterface::GetSample(const char* p_file)
 {
 	if (m_disabled != 0) {
 		return 0;
 	}
 
 	sFileName name;
-	FUN_004b09b0(name.m_name, p_file);
-	cSoundSample* sample = FUN_004b0800(name.m_name);
+	MakeSampleFileName(name.m_name, p_file);
+	cSoundSample* sample = FindSample(name.m_name);
 	if (sample == 0) {
-		sample = FUN_004b0870();
+		sample = FindFreeSample();
 		if (sample == 0) {
 			return 0;
 		}
 
-		if (sample->FUN_004b0ad0(name) == 0) {
-			sample->FUN_004b0a90();
+		if (sample->LoadFile(name) == 0) {
+			sample->Release();
 			return 0;
 		}
 
-		sample->m_unk0x90 = g_soundDriver->CreateBuffer(sample->m_unk0x8c, sample->m_unk0x88);
-		sample->m_frequency = g_soundDriver->VTable0x20(sample->m_unk0x8c, sample->m_unk0x88);
-		sample->FUN_004b0bd0();
+		sample->m_buffer = g_soundDriver->CreateBuffer(sample->m_data, sample->m_dataSize);
+		sample->m_frequency = g_soundDriver->VTable0x20(sample->m_data, sample->m_dataSize);
+		sample->FreeFileData();
 		sample->m_refCount = 0;
-		sample->m_unk0x84 = 1;
+		sample->m_inUse = 1;
 	}
 
 	return sample;
@@ -938,7 +938,7 @@ cSoundSample* cPS2SoundInterface::FUN_004b08a0(const char* p_file)
 
 // Copies a file name and changes its extension to "aif", in lower case.
 // FUNCTION: LEGORACERS2 0x4b09b0
-void cPS2SoundInterface::FUN_004b09b0(char* p_dest, const char* p_src)
+void cPS2SoundInterface::MakeSampleFileName(char* p_dest, const char* p_src)
 {
 	char* extension = 0;
 	memcpy(p_dest, p_src, 0x80);
@@ -962,43 +962,43 @@ void cPS2SoundInterface::FUN_004b09b0(char* p_dest, const char* p_src)
 // FUNCTION: LEGORACERS2 0x4b0a20
 cSoundSample::cSoundSample()
 {
-	FUN_004b0a40();
+	Reset();
 }
 
 // FUNCTION: LEGORACERS2 0x4b0a40
-void cSoundSample::FUN_004b0a40()
+void cSoundSample::Reset()
 {
-	m_unk0x84 = 0;
+	m_inUse = 0;
 	m_refCount = 0;
 	m_name.SetName(g_emptyName);
-	m_unk0x88 = 0;
-	m_unk0x8c = 0;
-	m_unk0x90 = 0;
+	m_dataSize = 0;
+	m_data = 0;
+	m_buffer = 0;
 	m_frequency = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4b0a80
 cSoundSample::~cSoundSample()
 {
-	FUN_004b0a90();
+	Release();
 }
 
 // FUNCTION: LEGORACERS2 0x4b0a90
-void cSoundSample::FUN_004b0a90()
+void cSoundSample::Release()
 {
-	if (m_unk0x90 != 0) {
-		g_soundDriver->DestroyBuffer(&m_unk0x90);
-		m_unk0x90 = 0;
+	if (m_buffer != 0) {
+		g_soundDriver->DestroyBuffer(&m_buffer);
+		m_buffer = 0;
 	}
 
-	FUN_004b0bd0();
-	FUN_004b0a40();
+	FreeFileData();
+	Reset();
 }
 
-// Reads the sound file into memory (not counted in the heap): m_unk0x88 is its size and m_unk0x8c
+// Reads the sound file into memory (not counted in the heap): m_dataSize is its size and m_data
 // the data.
 // FUNCTION: LEGORACERS2 0x4b0ad0
-int cSoundSample::FUN_004b0ad0(sFileName p_name)
+int cSoundSample::LoadFile(sFileName p_name)
 {
 	m_name = p_name;
 	int result = 0;
@@ -1007,19 +1007,19 @@ int cSoundSample::FUN_004b0ad0(sFileName p_name)
 		return 0;
 	}
 
-	m_unk0x88 = file.Size();
-	if (m_unk0x88 <= 0) {
+	m_dataSize = file.Size();
+	if (m_dataSize <= 0) {
 		return 0;
 	}
 
 	cMemorySystem::GetMemorySys()->m_useCrt = 1;
-	m_unk0x8c = operator new(m_unk0x88);
+	m_data = operator new(m_dataSize);
 	cMemorySystem::GetMemorySys()->m_useCrt = 0;
-	if (m_unk0x8c == 0) {
+	if (m_data == 0) {
 		return 0;
 	}
 
-	if (file.Read(m_unk0x8c, m_unk0x88, 1) == 0) {
+	if (file.Read(m_data, m_dataSize, 1) == 0) {
 		return 0;
 	}
 
@@ -1029,14 +1029,14 @@ int cSoundSample::FUN_004b0ad0(sFileName p_name)
 
 // Frees the loaded file data.
 // FUNCTION: LEGORACERS2 0x4b0bd0
-void cSoundSample::FUN_004b0bd0()
+void cSoundSample::FreeFileData()
 {
-	if (m_unk0x8c != 0) {
+	if (m_data != 0) {
 		cMemorySystem::GetMemorySys()->m_useCrt = 1;
-		operator delete(m_unk0x8c);
+		operator delete(m_data);
 		cMemorySystem::GetMemorySys()->m_useCrt = 0;
-		m_unk0x8c = 0;
-		m_unk0x88 = 0;
+		m_data = 0;
+		m_dataSize = 0;
 	}
 }
 
@@ -1044,12 +1044,12 @@ void cSoundSample::FUN_004b0bd0()
 // FUNCTION: LEGORACERS2 0x4b0c20
 void cPS2SoundInterface::ListenerAdd(String24* p_name, cObject* p_owner)
 {
-	cSoundUnk0x34* listener = FUN_004b0da0();
+	cSoundUnk0x34* listener = FindFreeListener();
 	if (listener != 0) {
 		listener->m_name = *p_name;
-		listener->m_unk0x00 = 1;
-		listener->m_unk0x24 = p_owner;
-		m_unk0x24b9c++;
+		listener->m_active = 1;
+		listener->m_object = p_owner;
+		m_listenerCount++;
 	}
 }
 
@@ -1057,11 +1057,11 @@ void cPS2SoundInterface::ListenerAdd(String24* p_name, cObject* p_owner)
 // FUNCTION: LEGORACERS2 0x4b0c60
 void cPS2SoundInterface::ListenerRemove(cObject* p_object)
 {
-	cSoundUnk0x34* listener = FUN_004b0dc0(p_object);
+	cSoundUnk0x34* listener = FindListener(p_object);
 	if (listener != 0) {
-		listener->m_unk0x00 = 0;
-		m_unk0x24b9c--;
-		if (m_unk0x24b9c < 0) {
+		listener->m_active = 0;
+		m_listenerCount--;
+		if (m_listenerCount < 0) {
 			Fatal("Invalid amount of listeners <0");
 		}
 	}
@@ -1070,18 +1070,18 @@ void cPS2SoundInterface::ListenerRemove(cObject* p_object)
 // FUNCTION: LEGORACERS2 0x4b0ca0
 void cPS2SoundInterface::ListenerPause(cObject* p_object, int p_value)
 {
-	cSoundUnk0x34* listener = FUN_004b0dc0(p_object);
+	cSoundUnk0x34* listener = FindListener(p_object);
 	if (listener != 0) {
-		listener->m_unk0x04 = p_value;
+		listener->m_paused = p_value;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b0cc0
 void cPS2SoundInterface::ListenerReverb(cObject* p_object, int p_value)
 {
-	cSoundUnk0x34* listener = FUN_004b0dc0(p_object);
+	cSoundUnk0x34* listener = FindListener(p_object);
 	if (listener != 0) {
-		listener->m_unk0x30 = p_value;
+		listener->m_reverb = p_value;
 	}
 }
 
@@ -1089,7 +1089,7 @@ void cPS2SoundInterface::ListenerReverb(cObject* p_object, int p_value)
 // FUNCTION: LEGORACERS2 0x4b0ce0
 void cPS2SoundInterface::ListenerVol(cObject* p_object, float p_unk0x28, float p_unk0x2c)
 {
-	cSoundUnk0x34* listener = FUN_004b0dc0(p_object);
+	cSoundUnk0x34* listener = FindListener(p_object);
 	if (listener != 0) {
 		float value28 = p_unk0x28;
 		if (value28 < 0.0f || value28 > 1.0f) {
@@ -1115,23 +1115,23 @@ void cPS2SoundInterface::ListenerVol(cObject* p_object, float p_unk0x28, float p
 }
 
 // FUNCTION: LEGORACERS2 0x4b0d80
-void cPS2SoundInterface::FUN_004b0d80()
+void cPS2SoundInterface::InitListeners()
 {
 	int i = 0;
-	cSoundUnk0x34* listener = m_unk0x249fc;
+	cSoundUnk0x34* listener = m_listeners;
 	for (; i < 8; i++, listener++) {
-		listener->FUN_004b0fc0();
-		listener->m_unk0x08 = i;
+		listener->Reset();
+		listener->m_index = i;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b0da0
-cSoundUnk0x34* cPS2SoundInterface::FUN_004b0da0()
+cSoundUnk0x34* cPS2SoundInterface::FindFreeListener()
 {
 	int i = 0;
-	cSoundUnk0x34* listener = m_unk0x249fc;
+	cSoundUnk0x34* listener = m_listeners;
 	for (; i < 8; i++, listener++) {
-		if (listener->m_unk0x00 == 0) {
+		if (listener->m_active == 0) {
 			return listener;
 		}
 	}
@@ -1140,12 +1140,12 @@ cSoundUnk0x34* cPS2SoundInterface::FUN_004b0da0()
 }
 
 // FUNCTION: LEGORACERS2 0x4b0dc0
-cSoundUnk0x34* cPS2SoundInterface::FUN_004b0dc0(cObject* p_object)
+cSoundUnk0x34* cPS2SoundInterface::FindListener(cObject* p_object)
 {
 	int i = 0;
-	cSoundUnk0x34* listener = m_unk0x249fc;
+	cSoundUnk0x34* listener = m_listeners;
 	for (; i < 8; i++, listener++) {
-		if (listener->m_unk0x00 != 0 && listener->m_unk0x24 == p_object) {
+		if (listener->m_active != 0 && listener->m_object == p_object) {
 			return listener;
 		}
 	}
@@ -1153,18 +1153,17 @@ cSoundUnk0x34* cPS2SoundInterface::FUN_004b0dc0(cObject* p_object)
 	return 0;
 }
 
-// The position of the listener nearest to a position. As in the original, the result is an
-// uninitialised vector when there is no listener (same frame, so the same stack contents).
+// The position of the listener nearest to a position; uninitialised when no listener qualifies.
 // FUNCTION: LEGORACERS2 0x4b0df0
-void cPS2SoundInterface::FUN_004b0df0(const Vector* p_pos, Vector* p_out)
+void cPS2SoundInterface::GetNearestListenerPosition(const Vector* p_pos, Vector* p_out)
 {
 	float nearest = 900001000.0f;
-	Vector best; // original: returns an uninitialised vector when no listener qualifies
+	Vector best; // left uninitialised when no listener qualifies
 	for (int i = 0; i < 8; i++) {
 		Vector pos = *p_pos;
-		if (m_unk0x249fc[i].m_unk0x00 != 0 && m_unk0x249fc[i].m_unk0x04 == 0 && m_unk0x249fc[i].m_unk0x24 != 0) {
+		if (m_listeners[i].m_active != 0 && m_listeners[i].m_paused == 0 && m_listeners[i].m_object != 0) {
 			Vector listener;
-			FUN_004f11e0(m_unk0x249fc[i].m_unk0x24, &listener);
+			FUN_004f11e0(m_listeners[i].m_object, &listener);
 			float dx = pos.m_x - listener.m_x;
 			float dy = pos.m_y - listener.m_y;
 			float dz = pos.m_z - listener.m_z;
@@ -1181,47 +1180,47 @@ void cPS2SoundInterface::FUN_004b0df0(const Vector* p_pos, Vector* p_out)
 
 // The listener nearest to a position.
 // FUNCTION: LEGORACERS2 0x4b0ed0
-void cPS2SoundInterface::FUN_004b0ed0(const Vector* p_pos, cSoundUnk0x34** p_out)
+void cPS2SoundInterface::FindNearestListener(const Vector* p_pos, cSoundUnk0x34** p_out)
 {
 	float nearest = 1000000000.0f;
 	for (int i = 0; i < 8; i++) {
 		Vector pos = *p_pos;
-		if (m_unk0x249fc[i].m_unk0x00 != 0 && m_unk0x249fc[i].m_unk0x04 == 0 && m_unk0x249fc[i].m_unk0x24 != 0) {
+		if (m_listeners[i].m_active != 0 && m_listeners[i].m_paused == 0 && m_listeners[i].m_object != 0) {
 			Vector listener;
-			FUN_004f11e0(m_unk0x249fc[i].m_unk0x24, &listener);
+			FUN_004f11e0(m_listeners[i].m_object, &listener);
 			float dx = pos.m_x - listener.m_x;
 			float dy = pos.m_y - listener.m_y;
 			float dz = pos.m_z - listener.m_z;
 			float distance = dx * dx + dy * dy + dz * dz;
 			if (distance < nearest) {
 				nearest = distance;
-				*p_out = &m_unk0x249fc[i];
+				*p_out = &m_listeners[i];
 			}
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b0f90
-int cPS2SoundInterface::FUN_004b0f90()
+int cPS2SoundInterface::HasListeners()
 {
-	return m_unk0x24b9c > 0;
+	return m_listenerCount > 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4b0fa0
 cSoundUnk0x34::cSoundUnk0x34()
 {
-	FUN_004b0fc0();
+	Reset();
 }
 
 // FUNCTION: LEGORACERS2 0x4b0fc0
-void cSoundUnk0x34::FUN_004b0fc0()
+void cSoundUnk0x34::Reset()
 {
-	m_unk0x00 = 0;
-	m_unk0x04 = 0;
+	m_active = 0;
+	m_paused = 0;
 	String24 name(g_emptyName);
-	m_unk0x24 = 0;
+	m_object = 0;
 	m_name = name;
-	m_unk0x30 = 0;
+	m_reverb = 0;
 	m_unk0x28 = 0;
 	m_unk0x2c = 0;
 }
@@ -1230,13 +1229,13 @@ void cSoundUnk0x34::FUN_004b0fc0()
 // FUNCTION: LEGORACERS2 0x4b1000
 cSoundUnk0x34::~cSoundUnk0x34()
 {
-	FUN_004b1010();
+	Clear();
 }
 
 // FUNCTION: LEGORACERS2 0x4b1010
-void cSoundUnk0x34::FUN_004b1010()
+void cSoundUnk0x34::Clear()
 {
-	FUN_004b0fc0();
+	Reset();
 }
 
 // Shuts the driver down: releases every voice and sample buffer, reports what is still in use and
@@ -1245,12 +1244,12 @@ void cSoundUnk0x34::FUN_004b1010()
 void cPS2SoundInterface::Suspend()
 {
 	if (m_suspended == 0 && m_disabled == 0) {
-		if (m_unk0x24ba0 != 0 && m_unk0x24ba4 != 0) {
-			m_unk0x24ba4->FUN_004f2ea0();
+		if (m_commentaryRunning != 0 && m_commentaryPlayer != 0) {
+			m_commentaryPlayer->FUN_004f2ea0();
 		}
 
-		if (m_unk0x2486c != 0 && m_unk0x249f4 != 0) {
-			m_unk0x249f4->ReleaseBuffer();
+		if (m_useMusicFiles != 0 && m_musicStream != 0) {
+			m_musicStream->ReleaseBuffer();
 		}
 
 		int i;
@@ -1261,20 +1260,20 @@ void cPS2SoundInterface::Suspend()
 		}
 
 		for (i = 0; i < 0x100; i++) {
-			if (m_samples[i].m_unk0x84 != 0) {
-				g_soundDriver->DestroyBuffer(&m_samples[i].m_unk0x90);
+			if (m_samples[i].m_inUse != 0) {
+				g_soundDriver->DestroyBuffer(&m_samples[i].m_buffer);
 			}
 		}
 
 		for (i = 0; i < 0x200; i++) {
-			if (m_voices[i].m_unk0xc4 != 0 || m_voices[i].m_buffer != 0) {
+			if (m_voices[i].m_buffer3D != 0 || m_voices[i].m_buffer != 0) {
 				MyPrintf("Monkeys on fire: %s", m_voices[i].m_ownerName.m_name);
 			}
 		}
 
 		for (i = 0; i < 0x100; i++) {
-			if (m_samples[i].m_unk0x90 != 0) {
-				MyPrintf("Monkeys exploding: %s %x", m_samples[i].m_name.m_name, m_samples[i].m_unk0x90);
+			if (m_samples[i].m_buffer != 0) {
+				MyPrintf("Monkeys exploding: %s %x", m_samples[i].m_name.m_name, m_samples[i].m_buffer);
 			}
 		}
 
@@ -1336,39 +1335,37 @@ void cPS2SoundInterface::Restore()
 	cMemorySystem::GetMemorySys()->m_useCrt = 0;
 	if (m_disabled == 0) {
 		for (i = 0; i < 0x100; i++) {
-			if (m_samples[i].m_unk0x84 != 0 && &m_samples[i] != 0) {
-				m_samples[i].FUN_004b0ad0(m_samples[i].m_name);
-				int len = m_samples[i].m_unk0x88;
-				m_samples[i].m_unk0x90 = g_soundDriver->CreateBuffer(m_samples[i].m_unk0x8c, len);
-				m_samples[i].FUN_004b0bd0();
+			if (m_samples[i].m_inUse != 0 && &m_samples[i] != 0) {
+				m_samples[i].LoadFile(m_samples[i].m_name);
+				int len = m_samples[i].m_dataSize;
+				m_samples[i].m_buffer = g_soundDriver->CreateBuffer(m_samples[i].m_data, len);
+				m_samples[i].FreeFileData();
 			}
 		}
 
 		for (i = 0; i < 0x200; i++) {
 			if (m_voices[i].m_sample != 0) {
-				m_voices[i].m_buffer = g_soundDriver->DuplicateBuffer(m_voices[i].m_sample->m_unk0x90);
+				m_voices[i].m_buffer = g_soundDriver->DuplicateBuffer(m_voices[i].m_sample->m_buffer);
 			}
 
-			if (m_voices[i].m_unk0x38 != 0) {
+			if (m_voices[i].m_audible != 0) {
 				m_voices[i].StartSound();
 			}
 		}
 
-		if (m_unk0x24ba0 != 0 && m_unk0x24ba4 != 0) {
-			m_unk0x24ba4->FUN_004f2ec0((LPDIRECTSOUND) g_soundDriver->m_ds, 0x5622, 1);
+		if (m_commentaryRunning != 0 && m_commentaryPlayer != 0) {
+			m_commentaryPlayer->FUN_004f2ec0((LPDIRECTSOUND) g_soundDriver->m_ds, 0x5622, 1);
 		}
 
-		if (m_unk0x2486c != 0 && m_unk0x249f4 != 0) {
-			m_unk0x249f4->CreateBuffer((IDirectSound*) g_soundDriver->m_ds, 0x5622, 2);
+		if (m_useMusicFiles != 0 && m_musicStream != 0) {
+			m_musicStream->CreateBuffer((IDirectSound*) g_soundDriver->m_ds, 0x5622, 2);
 		}
 
 		m_suspended = 0;
 	}
 }
 
-// The last function of the unit in the original, and never folded with the identical extern cVertexBuffer::VTable0x3c
-// (0x4ab5e0): a pick-any COMDAT (LINK folds only inside one kind), emitted at its definition because that comes after
-// every user (an in-class body would be flushed with the vtable's first user, near the constructor).
+// Defined out of class and last in the unit: an in-class body is emitted earlier and folds differently.
 // FUNCTION: LEGORACERS2 0x4b13d0
 inline int cPS2SoundInterface::IsSuspended()
 {

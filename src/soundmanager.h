@@ -8,9 +8,8 @@
 #include "maths.h"
 #include "name.h"
 
-// Sound manager (0x4af290 - ~0x4b1550, continued at ~0x4ee700 - 0x4ef550). The names are guesses:
-// the class mixes and positions sound effects ("SSFX" in its strings), owns a sound driver and
-// plays through DirectSound buffers. cSoundInterface::GetSoundSystem (0x4af2f0) is its accessor.
+// Sound manager: mixes and positions sound effects ("SSFX" in its strings), owns a sound driver and
+// plays through DirectSound buffers. cSoundInterface::GetSoundSystem is its accessor.
 
 class cObject;
 
@@ -25,17 +24,17 @@ public:
 	cSoundSample();  // 0x4b0a20
 	~cSoundSample(); // 0x4b0a80
 
-	void FUN_004b0a40(); // reset
-	void FUN_004b0a90(); // release
-	int FUN_004b0ad0(sFileName p_name); // load the file into m_unk0x8c (the name is passed by value)
-	void FUN_004b0bd0(); // free the loaded file
+	void Reset(); // reset
+	void Release(); // release
+	int LoadFile(sFileName p_name); // read the file into m_data (the name is passed by value)
+	void FreeFileData(); // free the loaded file
 
 	int m_refCount;      // 0x00
 	sFileName m_name;    // 0x04
-	int m_unk0x84;       // 0x84
-	int m_unk0x88;       // 0x88
-	void* m_unk0x8c;     // 0x8c file data
-	IDirectSoundBuffer* m_unk0x90; // 0x90 driver data
+	int m_inUse; // 0x84 the slot holds a loaded sample
+	int m_dataSize; // 0x88 size of the file data
+	void* m_data; // 0x8c file data, freed once the DirectSound buffer has a copy
+	IDirectSoundBuffer* m_buffer; // 0x90 the sample's DirectSound buffer; voices play duplicates
 	int m_frequency;     // 0x94
 };
 
@@ -45,17 +44,17 @@ public:
 	cSoundUnk0x34();  // 0x4b0fa0
 	~cSoundUnk0x34(); // 0x4b1000
 
-	void FUN_004b0fc0(); // reset
-	void FUN_004b1010(); // forwards to FUN_004b0fc0 (the destructor's body)
+	void Reset(); // reset
+	void Clear(); // calls Reset (the destructor's body)
 
-	int m_unk0x00;     // 0x00
-	int m_unk0x04;     // 0x04
-	int m_unk0x08;     // 0x08
+	int m_active;     // 0x00
+	int m_paused;     // 0x04
+	int m_index;     // 0x08
 	String24 m_name;    // 0x0c
-	cObject* m_unk0x24; // 0x24 the object the listener follows
+	cObject* m_object; // 0x24 the object the listener follows
 	float m_unk0x28;   // 0x28
 	float m_unk0x2c;   // 0x2c
-	int m_unk0x30;     // 0x30
+	int m_reverb;     // 0x30
 };
 
 // cSoundVoice::m_unk0xb0, the phase of the on / off cycle. UNSURE-NAME.
@@ -107,70 +106,66 @@ public:
 	void StopSound();                                  // vtable+0x38 stop
 	void AllowReverb(int p_flag);                        // vtable+0x3c
 
-	void FUN_004b03b0(); // reset
-	void FUN_004b04e0(); // release and reset
-	void FUN_004b0500(); // release // PS2? cPS2SoundInterface::CdStopTrack
+	void Reset(); // reset
+	void Release(); // release and reset
+	void ReleaseBuffer(); // release the DirectSound buffers and drop the sample reference
 
-	Vector m_pos;                 // 0x04
-	Vector m_unk0x10;             // 0x10
+	Vector m_velocity; // 0x04 IDirectSound3DBuffer::SetVelocity
+	Vector m_position; // 0x10 IDirectSound3DBuffer::SetPosition
 	Vector m_direction;             // 0x1c
 	int m_index;                 // 0x28
 	int m_active;                // 0x2c
-	int m_unk0x30;               // 0x30
-	int m_unk0x34;               // 0x34
-	int m_unk0x38;               // 0x38 audible this frame
-	int m_unk0x3c;               // 0x3c
-	int m_unk0x40;               // 0x40
+	int m_playPending; // 0x30 Play() on the next update
+	int m_finished; // 0x34 a one-shot that was cut off; not mixed again until StartSound
+	int m_audible; // 0x38 among the m_maxVoices chosen this frame
+	int m_rewindPending; // 0x3c SetCurrentPosition(0) on the next update (not for loops)
+	int m_justAdded; // 0x40 first update: mute, then look up the owner by name
 	cObject* m_owner;            // 0x44
-	int m_unk0x48;               // 0x48 0 for "NON C OBJECT"
+	int m_hasOwnerObject; // 0x48 0 for the owner name "NON C OBJECT"
 	String24 m_ownerName;         // 0x4c
 	String24 m_name;              // 0x64
 	float m_pitch;               // 0x7c
 	float m_volume;              // 0x80
 	float m_pan;                 // 0x84
-	float m_unk0x88;             // 0x88
-	float m_minDistance;             // 0x8c
-	float m_unk0x90;             // 0x90
-	float m_unk0x94;             // 0x94
-	float m_unk0x98;             // 0x98
-	float m_unk0x9c;             // 0x9c
-	float m_unk0xa0;             // 0xa0
-	float m_unk0xa4;             // 0xa4
-	float m_unk0xa8;             // 0xa8
-	float m_unk0xac;             // 0xac
-	int m_unk0xb0;               // 0xb0
-	float m_unk0xb4;             // 0xb4
+	float m_maxDistance; // 0x88 IDirectSound3DBuffer::SetMaxDistance
+	float m_minDistance; // 0x8c IDirectSound3DBuffer::SetMinDistance
+	float m_offTimeMin; // 0x90 SetOffTimes
+	float m_offTimeMax; // 0x94
+	float m_onTimeMin; // 0x98 SetOnTimes
+	float m_onTimeMax; // 0x9c
+	float m_fadeInTime; // 0xa0 SetFadeTimes
+	float m_fadeOutTime; // 0xa4
+	float m_phaseDuration; // 0xa8 length of the current on / off / fade phase
+	float m_phaseTime; // 0xac time spent in the phase
+	int m_fadePhase; // 0xb0 eVoiceFade
+	float m_gain; // 0xb4 fade and distance attenuation, multiplied into the volume
 	unsigned int m_flags;        // 0xb8
 	cSoundSample* m_sample;      // 0xbc
 	LPDIRECTSOUNDBUFFER m_buffer; // 0xc0
-	IDirectSound3DBuffer* m_unk0xc4; // 0xc4 the voice's 3D buffer (QueryInterface result, released as IUnknown)
+	IDirectSound3DBuffer* m_buffer3D; // 0xc4 QueryInterface of m_buffer
 	int m_unk0xc8;               // 0xc8
 	int m_frequency;             // 0xcc
 	cSoundVoice* m_next;         // 0xd0
 	float m_distance;            // 0xd4
 };
 
-// Description of a sound effect passed to cPS2SoundInterface::VTable0x34 (PS2 sInitSoundEffect, SfxAddSound's
-// argument; PS2 has its constructor out of line in Rain.cpp, 488 bytes). The inline constructor is what
-// cCollisionSFXManager (0x43ca10) expands. The name enters the .bss order key of every function-local static of
-// this type (rule D17; cFireWork::Initialise's statics, b213).
+// Description of a sound effect, the argument of cPS2SoundInterface::SfxAddSound (PS2 sInitSoundEffect).
+// The type name affects the .bss order of function-local statics of this type, so renaming it moves bytes.
 // SIZE 0x118
 struct sInitSoundEffect {
-	// p_unk0xd8: 1 everywhere except the start-light sounds (0x40f7e0) and the HUD's "Power spin" (0x42e070), built with 0.
-	// Argument order (name, file, owner) as the PS2 build's sInitSoundEffect constructor; the original's callers
-	// build their temporaries right to left: owner, file, name (0x496860).
-	sInitSoundEffect(const String24& p_name, const sFileName& p_file, const String24& p_ownerName, int p_unk0xd8 = 1)
+	// p_positional is 0 for sounds with no place in the world (start lights, the HUD's "Power spin").
+	sInitSoundEffect(const String24& p_name, const sFileName& p_file, const String24& p_ownerName, int p_positional = 1)
 		: m_ownerName(p_ownerName), m_name(p_name), m_file(p_file), m_volume(1.0f), m_pan(1.0f), m_pitch(1.0f),
-		  m_unk0xd4(0), m_unk0xd8(p_unk0xd8), m_unk0xdc(1), m_priority(5), m_unk0xe4(30.0f), m_unk0xe8(150.0f), m_unk0xec(0),
-		  m_unk0xf0(0), m_unk0xf4(0), m_unk0xf8(0)
+		  m_useOwnerVelocity(0), m_positional(p_positional), m_reverb(1), m_priority(5), m_minDistance(30.0f), m_maxDistance(150.0f), m_autoStart(0),
+		  m_looped(0), m_timedCycle(0), m_unk0xf8(0)
 	{
-		m_unk0xfc[0] = 0;
-		m_unk0xfc[1] = 0;
-		m_unk0xfc[2] = 0;
-		m_unk0xfc[3] = 0;
-		m_unk0xfc[4] = 0;
-		m_unk0xfc[5] = 0;
-		m_unk0x114 = 0;
+		m_cycleTimes[0] = 0;
+		m_cycleTimes[1] = 0;
+		m_cycleTimes[2] = 0;
+		m_cycleTimes[3] = 0;
+		m_cycleTimes[4] = 0;
+		m_cycleTimes[5] = 0;
+		m_playWhenPaused = 0;
 		m_unk0xb0 = String24("Empty");
 	}
 
@@ -181,24 +176,24 @@ struct sInitSoundEffect {
 	float m_volume;          // 0xc8
 	float m_pan;             // 0xcc
 	float m_pitch;           // 0xd0
-	int m_unk0xd4;           // 0xd4
-	int m_unk0xd8;           // 0xd8
-	int m_unk0xdc;           // 0xdc
+	int m_useOwnerVelocity; // 0xd4 flag 0x40: Doppler from the owner, not the listener
+	int m_positional; // 0xd8 flag 0x80: 3D position and distance culling
+	int m_reverb;            // 0xdc flag 0x100: AllowReverb
 	unsigned int m_priority; // 0xe0
-	float m_unk0xe4;         // 0xe4
-	float m_unk0xe8;         // 0xe8
-	int m_unk0xec;           // 0xec
-	int m_unk0xf0;           // 0xf0
-	int m_unk0xf4;           // 0xf4
+	float m_minDistance;     // 0xe4
+	float m_maxDistance;     // 0xe8
+	int m_autoStart; // 0xec flag 0x10: playing from the start
+	int m_looped; // 0xf0 flag 0x400: DSBPLAY_LOOPING
+	int m_timedCycle; // 0xf4 flags 0x210: switch on and off using m_cycleTimes
 	int m_unk0xf8;           // 0xf8
-	float m_unk0xfc[6];      // 0xfc
-	int m_unk0x114;          // 0x114
+	float m_cycleTimes[6]; // 0xfc off min / max, on min / max, fade in, fade out
+	int m_playWhenPaused; // 0x114 flag 0x4000: not silenced by MasterPauseSounds
 };
 
 class cWavStream; // streamed music player (0xb0 bytes, 0x4f13e0 - 0x4f2110): wavstream.h
 
 // Speech commentary player (Ogg Vorbis stream, 0x42f8 bytes, 0x4f2110 - 0x4f2ec0),
-// cPS2SoundInterface::m_unk0x24ba4: commentaryplayer.h.
+// cPS2SoundInterface::m_commentaryPlayer: commentaryplayer.h.
 class cUnk0x4f2110;
 
 class cPS2SoundInterface;
@@ -271,8 +266,6 @@ public:
 	cPS2SoundInterface(int p_unused);
 	~cPS2SoundInterface();
 
-	// Slots 0x04 - 0x0c, 0x70 - 0x80 and 0x98 are outside 0x4af000 - 0x4b0800 and 0x4ee700 - 0x4ef630;
-	// placeholder bodies.
 	void Suspend();                                                       // vtable+0x04 0x4b1020 shut the driver down
 	int IsSuspended();                                                    // vtable+0x08 0x4b13d0: inline, defined last in soundmanager.cpp
 	void Restore();                                                       // vtable+0x0c 0x4b1150 (re)create the driver and the buffers
@@ -322,78 +315,78 @@ public:
 	void MediaStreamShutdown();                                                    // vtable+0xa0 release stream buffer
 	void MediaStreamSample(const void* p_data, int p_size, int p_unused);        // vtable+0xa4 stream data
 
-	void FUN_004af4e0(); // init
-	void FUN_004af860();
-	void FUN_004af8d0();
-	void FUN_004af980();
-	void FUN_004b02d0();
-	void FUN_004b0300();
-	cSoundVoice* FUN_004b0320(); // free voice
-	void FUN_004b07c0();
-	void FUN_004b07e0();
-	cSoundSample* FUN_004b0800(const char* p_name); // the loaded sample of that file name // PS2? cPS2SoundInterface::StreamingSFXVol
-	cSoundSample* FUN_004b0870();                   // a free sample slot
-	void FUN_004b09b0(char* p_dest, const char* p_src); // copy a file name, extension -> "aif", lower case // PS2? cPS2SoundInterface::StreamingSFXPlay
-	cSoundSample* FUN_004b08a0(const char* p_file); // find or load a sample
-	cSoundUnk0x34* FUN_004b0da0();                  // a free listener slot
-	cSoundUnk0x34* FUN_004b0dc0(cObject* p_object); // the listener slot of an object
-	void FUN_004b0d80();
-	void FUN_004b0df0(const Vector* p_pos, Vector* p_out);
-	void FUN_004b0ed0(const Vector* p_pos, cSoundUnk0x34** p_out); // nearest listener to a position?
-	int FUN_004b0f90();                 // true while m_unk0x24b9c is positive (listener count?)
-	int FUN_004ee880(int p_b, int p_a); // queue a commentary sample
-	int FUN_004ee900();                 // play the next queued sample
-	void FUN_004eec30();
-	void FUN_004ef3b0(int p_track);     // play a music file in place of a CD track
-	void FUN_004ef520();
-	void FUN_004ef550(int);             // empty
-	void FUN_004ef560(float p_left, float p_right);
-	void FUN_004ef5a0(float* p_left, float* p_right);
-	void FUN_004ef5c0();
-	int FUN_004ef630(HRESULT p_result); // DirectSound error check
+	void Initialise(); // init
+	void StopInaudibleVoices();
+	void PlayAudibleVoices();
+	void UpdateVoices();
+	void InitVoices();
+	void ReleaseVoices();
+	cSoundVoice* FindFreeVoice(); // free voice
+	void InitSamples();
+	void ReleaseSamples();
+	cSoundSample* FindSample(const char* p_name); // the loaded sample of that file name
+	cSoundSample* FindFreeSample();                   // a free sample slot
+	void MakeSampleFileName(char* p_dest, const char* p_src); // copy a file name, extension -> "aif", lower case
+	cSoundSample* GetSample(const char* p_file); // find or load a sample
+	cSoundUnk0x34* FindFreeListener();                  // a free listener slot
+	cSoundUnk0x34* FindListener(cObject* p_object); // the listener slot of an object
+	void InitListeners();
+	void GetNearestListenerPosition(const Vector* p_pos, Vector* p_out);
+	void FindNearestListener(const Vector* p_pos, cSoundUnk0x34** p_out); // the listener nearest to a position
+	int HasListeners();                 // true while any listener is registered
+	int QueueCommentary(int p_offset, int p_length); // queue a span of the commentary file
+	int PlayNextCommentary();                 // play the next queued sample
+	void ShutdownCdAudio();
+	void PlayMusicFile(int p_track);     // play a music file in place of a CD track
+	void StopMusicFile();
+	void PauseMusicFile(int);             // empty
+	void SetMusicVolume(float p_left, float p_right);
+	void GetMusicVolume(float* p_left, float* p_right);
+	void DestroyMusicStream();
+	int CheckResult(HRESULT p_result); // reports a failed DirectSound / COM result
 
 	int m_unk0x04;                    // 0x04
 	int m_suspended;                    // 0x08
-	int m_mode;                       // 0x0c
+	int m_mode;                       // 0x0c SoundQuality
 	int m_disabled;                   // 0x10
 	float m_dt;                       // 0x14
 	int m_unk0x18;                    // 0x18
 	int m_maxVoices;                  // 0x1c
 	cSoundVoice* m_list;              // 0x20 audible voices, by priority and distance
 	float m_volume;                   // 0x24
-	float m_unk0x28;                  // 0x28
+	float m_sfxVolume; // 0x28 scales every voice's IDirectSoundBuffer::SetVolume
 	float m_unk0x2c;                  // 0x2c
 	float m_unk0x30;                  // 0x30
 	int m_unk0x34;                    // 0x34
-	int m_unk0x38;                    // 0x38
+	int m_paused;                    // 0x38
 	cSoundVoice m_voices[0x200];      // 0x3c
-	cSoundSample m_samples[0x100];    // 0x1b03c
+	cSoundSample m_samples[0x100]; // 0x1b03c
 	char m_unk0x2483c[0x10];          // 0x2483c
 	MCI_OPEN_PARMS m_mciOpen;         // 0x2484c
-	int m_unk0x24860;                 // 0x24860 CD track
-	int m_unk0x24864;                 // 0x24864 CD device open
-	int m_unk0x24868;                 // 0x24868 music playing
-	int m_unk0x2486c;                 // 0x2486c play music files instead of the CD
-	int m_unk0x24870;                 // 0x24870 music player created
-	char m_unk0x24874[0x80];          // 0x24874 music directory
-	WCHAR m_unk0x248f4[0x80];         // 0x248f4 music file
-	cWavStream* m_unk0x249f4;         // 0x249f4
-	float m_unk0x249f8;               // 0x249f8 music volume
-	cSoundUnk0x34 m_unk0x249fc[8];    // 0x249fc
-	int m_unk0x24b9c;                 // 0x24b9c
-	int m_unk0x24ba0;                 // 0x24ba0 commentary running
-	cUnk0x4f2110* m_unk0x24ba4;       // 0x24ba4 commentary player
-	int m_unk0x24ba8;                 // 0x24ba8 queue head
-	int m_unk0x24bac;                 // 0x24bac queue length
-	int m_unk0x24bb0[8];              // 0x24bb0
-	int m_unk0x24bd0[8];              // 0x24bd0
-	int m_unk0x24bf0[8];              // 0x24bf0
-	LPDIRECTSOUNDBUFFER m_unk0x24c10; // 0x24c10 stream buffer
-	int m_unk0x24c14;                 // 0x24c14 stream buffer playing
+	int m_cdTrack; // 0x24860
+	int m_cdOpen; // 0x24864 MCI device open
+	int m_musicPlaying; // 0x24868
+	int m_useMusicFiles; // 0x2486c play music files instead of the CD
+	int m_musicStreamCreated; // 0x24870
+	char m_musicPath[0x80]; // 0x24874 path the track number is appended to
+	WCHAR m_musicFile[0x80]; // 0x248f4 the current file name, wide
+	cWavStream* m_musicStream; // 0x249f4
+	float m_musicVolume; // 0x249f8
+	cSoundUnk0x34 m_listeners[8];    // 0x249fc
+	int m_listenerCount; // 0x24b9c
+	int m_commentaryRunning; // 0x24ba0
+	cUnk0x4f2110* m_commentaryPlayer;       // 0x24ba4 commentary player
+	int m_queueHead; // 0x24ba8 commentary queue: first entry
+	int m_queueCount; // 0x24bac entries queued
+	int m_queueLength[8]; // 0x24bb0 bytes to play, -1 = to the end of the file
+	int m_queueOffset[8]; // 0x24bd0 file offset to start at
+	int m_queueUsed[8]; // 0x24bf0 set while the entry is queued
+	LPDIRECTSOUNDBUFFER m_streamBuffer; // 0x24c10 movie / media stream buffer
+	int m_streamPlaying; // 0x24c14
 	int m_unk0x24c18;                 // 0x24c18
-	int m_unk0x24c1c;                 // 0x24c1c stream buffer size
-	int m_unk0x24c20;                 // 0x24c20 stream write position
-	char m_unk0x24c24[0x2a624 - 0x24c24]; // 0x24c24 stream data
+	int m_streamBufferSize; // 0x24c1c DSBUFFERDESC::dwBufferBytes
+	int m_streamWritePos; // 0x24c20
+	char m_streamData[0x2a624 - 0x24c24]; // 0x24c24 data staged for the Lock / copy
 };
 
 
@@ -402,10 +395,10 @@ extern HWND g_soundHwnd;           // 0x653128
 
 // Copies and fills built from inline rep movs / rep stos (0x503390, 0x5033c0), and the
 // volume-to-attenuation conversion (0x503340), in another unit.
-void FUN_00503390(void* p_dst, const void* p_src, int p_size);
-void FUN_005033c0(void* p_dst, int p_size);
-float FUN_00503340(float p_volume);
+void CopyBytes(void* p_dst, const void* p_src, int p_size);
+void ZeroBytes(void* p_dst, int p_size);
+float LinearToLogVolume(float p_volume);
 
-void FUN_004af360();
+void DestroySoundSystem();
 
 #endif // SOUNDMANAGER_H

@@ -86,8 +86,8 @@ void cTriggerManager::InitialiseObject()
 		}
 
 		cSoundInterface* sound = (cSoundInterface*) cSoundInterface::GetSoundSystem(1);
-		FF_SOUND_INIT.m_unk0xd8 = 0;
-		FF_SOUND_INIT.m_unk0xf0 = 1;
+		FF_SOUND_INIT.m_positional = 0;
+		FF_SOUND_INIT.m_looped = 1;
 		sound->SfxAddSound(&FF_SOUND_INIT, this, 0);
 		m_voice = sound->SfxGetSound(this, &String24("FFSND"));
 		m_voice->SetVol(0.25f, 0.25f);

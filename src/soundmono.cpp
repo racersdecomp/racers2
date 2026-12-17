@@ -268,7 +268,7 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 			s_sound = cSoundInterface::GetSoundSystem(1);
 		}
 
-		if (p_sound->m_unk0x40 == 1) {
+		if (p_sound->m_justAdded == 1) {
 			buffer->SetVolume(-8000);
 			return;
 		}
@@ -276,22 +276,22 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 		if (p_sound->m_flags & 0x80) {
 			Vector pos;
 
-			if (!p_sound->m_unk0x48) {
-				pos = p_sound->m_unk0x10;
+			if (!p_sound->m_hasOwnerObject) {
+				pos = p_sound->m_position;
 			}
 			else if (FUN_004f11c0(p_sound->m_owner)) {
 				FUN_004f11e0(p_sound->m_owner, &pos);
 			}
 			else {
-				pos = p_sound->m_unk0x10;
+				pos = p_sound->m_position;
 			}
 
 			cSoundUnk0x34* listener = 0;
-			s_sound->FUN_004b0ed0(&pos, &listener);
+			s_sound->FindNearestListener(&pos, &listener);
 
 			Vector listenerPos;
 			if (listener) {
-				FUN_004f11e0(listener->m_unk0x24, &listenerPos);
+				FUN_004f11e0(listener->m_object, &listenerPos);
 			}
 
 			pos.m_x = pos.m_x - listenerPos.m_x;
@@ -307,12 +307,12 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 				ratio = 0.0f;
 			}
 
-			float volume = s_sound->m_unk0x28 * p_sound->m_unk0xb4 * p_sound->m_pan * ratio;
+			float volume = s_sound->m_sfxVolume * p_sound->m_gain * p_sound->m_pan * ratio;
 			long db = VolumeToDb(volume);
 			buffer->SetVolume(db);
 		}
 		else {
-			long db = VolumeToDb(s_sound->m_unk0x28 * p_sound->m_pan);
+			long db = VolumeToDb(s_sound->m_sfxVolume * p_sound->m_pan);
 			buffer->SetVolume(db);
 		}
 	}

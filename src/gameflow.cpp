@@ -392,7 +392,7 @@ void cSecondaryManager::LoadSounds(int p_loadAll)
 		else {
 			sFileName file(g_frontEndSoundFiles[i]);
 			sInitSoundEffect desc(g_secSounds[i], file, m_name, 0);
-			desc.m_unk0x114 = 1;
+			desc.m_playWhenPaused = 1;
 			sound->SfxAddSound(&desc, this, 0);
 			m_pSounds[i] = sound->SfxGetSound(this, &g_secSounds[i]);
 		}

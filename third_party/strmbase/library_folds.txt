@@ -185,7 +185,7 @@
 0x4e6740 ??_EcContactForceController@@UAEPAXI@Z FOLDED   # 2 members
 0x4e7e90 ??_EcSurfaceManager@@UAEPAXI@Z FOLDED   # 4 members
 0x4e8f60 ??_EcSkyBox@@UAEPAXI@Z FOLDED   # 2 members
-0x4ef550 ?FUN_004ef550@cPS2SoundInterface@@QAEXH@Z FOLDED   # 10 members
+0x4ef550 ?PauseMusicFile@cPS2SoundInterface@@QAEXH@Z FOLDED   # 10 members
 0x4ef970 ??_EcSound3D@@UAEPAXI@Z FOLDED   # 2 members
 0x4ef9b0 ??_EcSoundDevice@@UAEPAXI@Z FOLDED   # 2 members
 0x4efd30 ?DestroyBuffer@cSound3D@@UAEXPAPAUIDirectSoundBuffer@@@Z FOLDED   # 2 members
