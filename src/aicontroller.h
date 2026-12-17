@@ -217,7 +217,7 @@ public:
 	int DoObstacleAvoid();                    // avoid a car (class 0): 1 = a manoeuvre was started
 	int DoCheckpointInteraction();                    // avoid a bonus object (class 5)
 	void CheckpointTest(float p_time);       // choose the driving direction along the track
-	void UseWeapon();                        // fire a weapon for the car's racer. UNSURE-NAME
+	void BergSMASH();                        // PS2 name: fire a weapon for the car's racer
 
 	// The same layout as cMechAIObject's members (mechai.h).
 	float m_stateTimer;          // 0x2a8 times the start delay, manoeuvres and time off line. UNSURE-NAME

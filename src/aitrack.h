@@ -32,7 +32,7 @@ class cKillBox;
 // ---------------------------------------------------------------------------
 
 // Description of a cAISupervisor (the common head, then four ints).
-struct sInitAISupervisor : public sInitCObject { // UNSURE-NAME
+struct sInitAISupervisor : public sInitCObject { // PS2 name
 	int m_unk0x34;         // 0x34
 	int m_unk0x38;         // 0x38
 	int m_unk0x3c;         // 0x3c
@@ -188,7 +188,7 @@ struct sAIQuadRec {
 };
 
 // Description of a cAISection (common head, then these from 0x34).
-struct sInitAISection : public sInitCObject { // UNSURE-NAME
+struct sInitAISection : public sInitCObject { // PS2 name
 	int m_index;          // 0x34 1-based index in the supervisor
 	int m_next[8];        // 0x38 successor section indices (0 = unused)
 	int m_prev[8];        // 0x58 predecessor section indices
@@ -199,7 +199,7 @@ struct sInitAISection : public sInitCObject { // UNSURE-NAME
 };
 
 // Description of a cAIQuad.
-struct sInitAIQuad : public sInitCObject { // UNSURE-NAME
+struct sInitAIQuad : public sInitCObject { // PS2 name
 	Vector m_corners[4];   // 0x34
 	Vector m_unk0x64;      // 0x64
 	char m_unk0x70[0x96 - 0x70]; // 0x70
