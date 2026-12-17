@@ -8,20 +8,17 @@
 
 class cCheckPointSupervisor;
 
-// Unit 0x453320 - 0x454be0: the racing AI controller object. The factory registers it under the
-// string "cBergAIObject" (0x543564), which is the name the game uses; it is called cAIController
-// here; the character AI of the Berg (bergai.h cLegoBergRacer, unit 0x43ddd0, base class cLegoRacer
-// 0x4484b0, which names its objects "cBergAIObject" too) is a different class.
+// The racing AI controller object. The factory registers it as "cBergAIObject", the name the game uses;
+// it is called cAIController here. The Berg character (bergai.h cLegoBergRacer) is a different class,
+// although it names its objects "cBergAIObject" too.
 //
-// It is the AI driver of one car: every few frames it looks at the AI track (cAISupervisor, parent
-// of the cAISection / cAIQuad description), picks the other cars / objects close to its car, decides
-// whether to steer around or away from the most important one, and writes steering and button state
-// into its 4-byte input (m_input), which the car reads. It, cMechAIObject (mechai.h), cCarAIObject (carai.h) and
-// cBonusAIObject (bonusai.h) derive from cLegoAIObject below (PS2 vtables).
+// It drives one car: every few frames it looks at the AI track (cAISupervisor, parent of the cAISection /
+// cAIQuad description), picks the other objects close to its car, decides whether to steer around the most
+// important one, and writes steering and button state into m_input, which the car reads. It,
+// cMechAIObject (mechai.h), cCarAIObject (carai.h) and cBonusAIObject (bonusai.h) derive from cLegoAIObject.
 //
-// cAISupervisor::RegisterObject creates one of these by class name and then fills in m_supervisor,
-// m_car and m_unk0x64. The supervisor keeps its agents as cAIObject; PerceiveEnvironment, ApproxCollisionPredict and
-// FindQuadrant are members of it that were compiled into the AI supervisor unit (aitrack.cpp).
+// cAISupervisor::RegisterObject creates one of these by class name and then fills in m_supervisor, m_car
+// and m_unk0x64. The supervisor keeps its agents as cAIObject.
 
 class cAISupervisor;
 class cAISection;
@@ -34,8 +31,9 @@ struct sAINear {
 	cAtomPhysics* m_body;   // 0x08 the other object's body
 };
 
-// The 4-byte control state of a car (built by 0x427470; m_flags bit 0: accelerate, bit 1: brake /
-// reverse, bit 2: set while the car is being reset, bit 3: cleared when m_unk0x2d8 runs out): inputstate.h sRawInput (PS2 cControlData).
+// The car's control state is inputstate.h sRawInput (PS2 cControlData). Button bits the AI writes: 0
+// accelerate, 1 brake / reverse, 2 set while the car is being reset, 3 fire (cAIController only clears it,
+// when m_unk0x2d8 runs out).
 
 // Pair passed as the data of the "PLAYER DEMANDS WEAPON" event.
 struct sAIEventData {
@@ -57,8 +55,8 @@ enum eAIData {
 	tAIDataWalker = 6
 };
 
-// cCarAIObject::m_unk0x2c8 and cLegoAIObject::m_unk0x260 (cBonusAIObject uses 0, 1, 3, 7), what the car is doing (named from the handlers UpdateObject runs and the input bits
-// it sets: 0 accelerate, 1 brake, 2 reverse). No PS2 enum. UNSURE-NAME
+// What the car is doing: cCarAIObject::m_unk0x2c8 and cLegoAIObject::m_carState (cBonusAIObject uses 0, 1,
+// 3 and 7). Named from the handlers UpdateObject runs and the input bits it sets. No PS2 enum. UNSURE-NAME
 enum eCarAIState {
 	tCarAIStateWaiting = 0,         // before the start
 	tCarAIStateDriving = 1,         // following the track
@@ -89,17 +87,12 @@ enum eAIState {
 	tAIStateRecovering = 7  // steering back to the quad
 };
 
-// The AI driver classes (PS2 vtables, Car AI.cpp / Mech AI.cpp / Berg AI.cpp / Bonusgame AI.cpp):
-//   cObject -> cAIObject -> cLegoAIObject -> cBergAIObject (cAIController here), cMechAIObject, cCarAIObject,
+// The AI driver classes:
+//   cObject -> cAIObject -> cLegoAIObject -> cAIController (PS2 cBergAIObject), cMechAIObject, cCarAIObject,
 //   cBonusAIObject.
-// cMechAIObject and cAIController are SIBLINGS on cLegoAIObject: on PS2 each has its own InitialiseObject /
-// ResetObject / StartSequenceInitiated / PinkMe; the PC linker folded their identical InitialiseObject (0x459950) and
-// Recovering copies. Neither cAIObject nor cLegoAIObject is constructed on its own (their vtables do not exist on
-// PC); the supervisor keeps its agents as cAIObject (aitrack.cpp). PerceiveEnvironment, ApproxCollisionPredict and
-// FindQuadrant are cAIObject members compiled into the AI supervisor unit (PS2 AI System.cpp, our aitrack.cpp).
-// Member split cAIObject / cLegoAIObject: the AI System members (car, input, supervisor, section, the near list)
-// are cAIObject's; cLegoAIObject's EndCutScene (0x4534b0) writes 0x260 / 0x26c and its HasAIReachedTarget
-// (0x455d10) reads 0x2a4; cBonusAIObject (0x2b4) owns 0x2a8 - 0x2b0, so cLegoAIObject ends at 0x2a8.
+// cMechAIObject and cAIController are siblings: each has its own InitialiseObject and state-7 handler, with
+// identical bodies. Neither cAIObject nor cLegoAIObject is constructed on its own. PerceiveEnvironment,
+// ApproxCollisionPredict and FindQuadrant are cAIObject members defined in aitrack.cpp.
 class cAIObject : public cObject {
 public:
 	cAIObject(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0) {}
@@ -116,11 +109,7 @@ public:
 	float ApproxCollisionPredict(Vector& p_target, float p_radius); // lateral distance / width
 	int FindQuadrant(const Vector& p_pos, const Vector& p_dir, const Vector& p_axis); // region 0 - 4 of p_dir about p_pos +- 45 degrees
 
-	// The AI subsystem's vector helpers, shared by the AI units (they were file-local twins in
-	// aicontroller.cpp / mechai.cpp / bonusai.cpp / carai.cpp). The PS2 build inlines them at every
-	// site, so its link map names none of them; they are statics of the AI base class because they
-	// do not use `this` and every AI class can reach them. The Dot order is the AI code's own
-	// (z first), not Vector::Dot's.
+	// Vector helpers shared by the AI classes. FUN_inline_Dot adds z first, unlike Vector::Dot.
 	static float FUN_inline_Dot(const Vector& p_a, const Vector& p_b)
 	{
 		return ((p_a.m_z * p_b.m_z) + (p_a.m_x * p_b.m_x)) + (p_a.m_y * p_b.m_y);
@@ -129,8 +118,7 @@ public:
 	{
 		return p_v.m_z * p_v.m_z + p_v.m_x * p_v.m_x;
 	}
-	// Cross product with the up axis (0, 1, 0): the multiplies by the constants fold late, so the
-	// original keeps a 0.0 on the x87 for the z and x components (x87a).
+	// Cross product with the up axis (0, 1, 0).
 	static void FUN_inline_Perp(Vector& p_out, Vector p_dir)
 	{
 		Vector up;
@@ -141,8 +129,7 @@ public:
 		p_out.m_y = up.m_z * p_dir.m_x - up.m_x * p_dir.m_z;
 		p_out.m_x = up.m_y * p_dir.m_z - up.m_z * p_dir.m_y;
 	}
-	// An element of a rotation matrix, returned as a float (the original copies the columns
-	// through the FPU).
+	// An element of a rotation matrix, returned as a float.
 	static float FUN_inline_MGet(Matrix* p_m, int p_r, int p_c)
 	{
 		return p_m->m_m[p_r][p_c];
@@ -175,8 +162,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x4534b0 FOLDED
 	virtual void EndCutScene()
 	{
-		m_unk0x260 = tCarAIStateDriving;
-		m_unk0x26c = 0;
+		m_carState = tCarAIStateDriving;
+		m_locked = 0;
 	}
 	// FUNCTION: LEGORACERS2 0x455d10 FOLDED
 	virtual int HasAIReachedTarget() { return m_aiReachedTarget; } // 0x455d10 (folded with cCarAIObject's)
@@ -187,27 +174,27 @@ public:
 	int m_hasSaved2;             // 0x218 nonzero: use m_savedPos2 / m_savedRot2 to respawn
 	Vector m_savedPos2;          // 0x21c
 	Quaternion m_savedRot2;      // 0x228
-	int m_unk0x238;              // 0x238 counter (cCarAIObject: reset after 2)
-	float m_unk0x23c;            // 0x23c countdown to the next save (2.0)
-	float m_unk0x240;            // 0x240 AI skill (copied from the game state)
-	float m_unk0x244;            // 0x244 0.3
-	float m_unk0x248;            // 0x248 1.0
-	float m_unk0x24c;            // 0x24c AI skill again
-	float m_unk0x250;            // 0x250 1.0
-	float m_unk0x254;            // 0x254 speed limit
-	float m_unk0x258;            // 0x258 (bonus: steering timer)
-	float m_unk0x25c;            // 0x25c
-	int m_unk0x260;              // 0x260
-	float m_unk0x264;            // 0x264 (bonus: speed)
-	float m_unk0x268;            // 0x268 (bonus: stuck timer)
-	int m_unk0x26c;              // 0x26c 1 while a respawn / reposition is under way
+	int m_reverseCount;          // 0x238 times it has started reversing; too many means stuck. UNSURE-NAME
+	float m_saveTimer;           // 0x23c countdown to the next position save. UNSURE-NAME
+	float m_skill;               // 0x240 skill, scaled by difficulty; chance of acting on a car. UNSURE-NAME
+	float m_unk0x244;            // 0x244
+	float m_unk0x248;            // 0x248
+	float m_powerSkill;          // 0x24c skill at power start, rage and weapons. UNSURE-NAME
+	float m_unk0x250;            // 0x250
+	float m_maxSpeed;            // 0x254 above this the car stops accelerating or brakes. UNSURE-NAME
+	float m_bonusStateTimer;     // 0x258 bonus AI: countdown that ends waiting / following. UNSURE-NAME
+	float m_lastTargetDist;      // 0x25c distance to the followed target last update. UNSURE-NAME
+	int m_carState;              // 0x260 eCarAIState. UNSURE-NAME
+	float m_carSpeed;            // 0x264 bonus AI: length of the car's velocity. UNSURE-NAME
+	float m_airTime;             // 0x268 bonus AI: time with no wheel on the ground. UNSURE-NAME
+	int m_locked;                // 0x26c nonzero: no obstacle avoidance (waiting, respawning, backing out). UNSURE-NAME
 	cAISection* m_lastSection;   // 0x270 section of the previous update
 	int m_lastQuad;              // 0x274
 	Vector m_dir;                // 0x278 the direction to steer to (avoidance manoeuvre / track)
 	cAtomPhysics* m_target;          // 0x284 body of the object being avoided
-	Vector m_unk0x288;           // 0x288
-	Vector m_unk0x294;           // 0x294
-	int m_unk0x2a0;              // 0x2a0
+	Vector m_cutScenePoint;      // 0x288 cut scene: where to drive to. UNSURE-NAME
+	Vector m_cutSceneApproachPoint; // 0x294 cut scene: point to pass before it. UNSURE-NAME
+	int m_toApproachPoint;       // 0x2a0 nonzero: still heading for the approach point. UNSURE-NAME
 	int m_aiReachedTarget;              // 0x2a4 nonzero: the AI reached its target
 };
 
@@ -230,23 +217,23 @@ public:
 	int DoObstacleAvoid();                    // avoid a car (class 0): 1 = a manoeuvre was started
 	int DoCheckpointInteraction();                    // avoid a bonus object (class 5)
 	void CheckpointTest(float p_time);       // choose the driving direction along the track
-	void FUN_00454b00();                   // use a weapon
+	void UseWeapon();                        // fire a weapon for the car's racer. UNSURE-NAME
 
-	// The same members as cMechAIObject's (mechai.h; Berg AI.cpp is a copy of Mech AI.cpp).
-	float m_unk0x2a8;            // 0x2a8 manoeuvre timer
+	// The same layout as cMechAIObject's members (mechai.h).
+	float m_stateTimer;          // 0x2a8 times the start delay, manoeuvres and time off line. UNSURE-NAME
 	int m_unk0x2ac;              // 0x2ac
 	int m_state;                 // 0x2b0 1 = following the track, 2/5/6 = timed manoeuvre, 7 = recovering
 	float m_speed;               // 0x2b4 length of the car's velocity
-	float m_unk0x2b8;            // 0x2b8
-	float m_unk0x2bc;            // 0x2bc
-	float m_unk0x2c0;            // 0x2c0 time spent in the same quad
+	float m_wrongWayTime;        // 0x2b8 time the next checkpoint has been behind the car. UNSURE-NAME
+	float m_checkpointTestTime;  // 0x2bc time since the last CheckpointTest. UNSURE-NAME
+	float m_sameQuadTime;        // 0x2c0 time spent in the same quad. UNSURE-NAME
 	int m_unk0x2c4;              // 0x2c4
 	Vector m_vel;                // 0x2c8 the car's velocity, normalised
 	int m_forward;               // 0x2d4 nonzero: driving along the track direction
 	float m_unk0x2d8;            // 0x2d8
 	float m_unk0x2dc;            // 0x2dc
-	float m_unk0x2e0;            // 0x2e0
-	float m_unk0x2e4;            // 0x2e4
+	float m_weaponTimer;         // 0x2e0 time since the last weapon use. UNSURE-NAME
+	float m_weaponInterval;      // 0x2e4 weapon timer value that triggers a use. UNSURE-NAME
 };
 
 // VTABLE: LEGORACERS2 0x531f20

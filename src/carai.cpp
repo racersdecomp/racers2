@@ -184,7 +184,7 @@ void cCarAIObject::ResetObject()
 	// Store order follows PS2 cCarAIObject::ResetObject; VC6 hoists the constant stores itself.
 	float f = k_unk0x5320a0 * 0.5f;
 	float scaled = f * gpRaceData->m_currentDifficulty; // named: c2 folds f * x + f into (x + 1) * f
-	m_unk0x254 = scaled + f;
+	m_maxSpeed = scaled + f;
 	m_unk0x2c8 = tCarAIStateWaiting;
 	m_unk0x2c0 = 10000.0f;
 	m_dir = Vector(0.0f, 0.0f, 1.0f);
@@ -201,10 +201,10 @@ void cCarAIObject::ResetObject()
 	m_unk0x2e8 = 0.0f;
 	m_unk0x2d4 = 0.0f;
 	m_unk0x2b8 = 0;
-	m_unk0x26c = 1;
+	m_locked = 1;
 	m_unk0x304 = 0;
 	m_aiReachedTarget = 1;
-	m_unk0x23c = 0.0f;
+	m_saveTimer = 0.0f;
 	m_unk0x30c = 0.0f;
 	m_unk0x310 = 10001.0f;
 	m_unk0x314 = 0.0f;
@@ -212,7 +212,7 @@ void cCarAIObject::ResetObject()
 	m_unk0x320 = 10000.0f;
 	m_unk0x318 = 0;
 	m_hasSaved2 = 0;
-	m_unk0x238 = 0;
+	m_reverseCount = 0;
 	m_target = 0;
 	m_unk0x328 = 0;
 	m_tick = m_unk0x2a8;
@@ -224,10 +224,10 @@ void cCarAIObject::ResetObject()
 	}
 	m_nearCount = 0;
 	int p = m_unk0x2a8;
-	m_unk0x240 = AIParam(p, 0) * gpRaceData->m_currentDifficulty;
+	m_skill = AIParam(p, 0) * gpRaceData->m_currentDifficulty;
 	m_unk0x244 = AIParam(p, 1);
 	m_unk0x248 = AIParam(p, 2);
-	m_unk0x24c = AIParam(p, 3) * gpRaceData->m_currentDifficulty;
+	m_powerSkill = AIParam(p, 3) * gpRaceData->m_currentDifficulty;
 	m_unk0x250 = AIParam(p, 4);
 	m_input.m_d[0] = 0;
 	m_input.m_d[1] = 0;
@@ -246,7 +246,7 @@ void cCarAIObject::StartSequenceInitiated()
 	float base = RS_PowerWindowTime + RS_PowerWindowTime;
 	cRandom* random = cRandom::GetRandomWrapper();
 	float roll = random->FUN_inline_RandFloat();
-	if (roll < m_unk0x24c) {
+	if (roll < m_powerSkill) {
 		cRandom* random2 = cRandom::GetRandomWrapper();
 		float jitter;
 		if (random2->m_unk0x48 == 0) {
@@ -294,8 +294,8 @@ int cCarAIObject::UpdateObject(float p_time)
 		}
 	}
 	m_unk0x2d4 += p_time;
-	m_unk0x23c = m_unk0x23c - p_time;
-	if (m_unk0x23c < 0.0f) {
+	m_saveTimer = m_saveTimer - p_time;
+	if (m_saveTimer < 0.0f) {
 		unsigned int flags = 0;
 		int mode = 0;
 		if (IsCar(m_car)) {
@@ -330,7 +330,7 @@ int cCarAIObject::UpdateObject(float p_time)
 				}
 				m_savedRot.CreateLineOfSightOri(dir, Vector(0.0f, 0.0f, 0.0f), Vector(0.0f, 1.0f, 0.0f), 0);
 			}
-			m_unk0x23c = 2.0f;
+			m_saveTimer = 2.0f;
 		}
 	}
 	if (++m_tick & 1) {
@@ -389,7 +389,7 @@ int cCarAIObject::UpdateObject(float p_time)
 		m_unk0x2d4 = 0.0f;
 	}
 	if (m_tick == 17) {
-		if (IsCar(m_car) && m_unk0x26c == 0) {
+		if (IsCar(m_car) && m_locked == 0) {
 			cLegoWeapon* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(((cLegoCar*) m_car)->m_racer);
 			if (entity != 0) {
 				DoWeaponUsage(entity);
@@ -406,7 +406,7 @@ int cCarAIObject::UpdateObject(float p_time)
 		else {
 			m_unk0x2ac = 0;
 		}
-		if (m_unk0x26c == 0) {
+		if (m_locked == 0) {
 			ExaminePerception();
 		}
 		else {
@@ -431,7 +431,7 @@ int cCarAIObject::UpdateObject(float p_time)
 		m_unk0x2c0 = m_unk0x2c0 - p_time;
 		if (m_unk0x2c0 < 0.0f) {
 			m_unk0x2c8 = tCarAIStateDriving;
-			m_unk0x26c = 0;
+			m_locked = 0;
 		}
 		break;
 	case tCarAIStateAvoidingToPoint:
@@ -447,9 +447,9 @@ int cCarAIObject::UpdateObject(float p_time)
 		DoMoveToPoint(p_time);
 		break;
 	}
-	if (m_unk0x238 >= 2) {
+	if (m_reverseCount >= 2) {
 		IAmStuckHelpMe();
-		m_unk0x238 = 0;
+		m_reverseCount = 0;
 	}
 	int state = m_unk0x2c8;
 	if (state == tCarAIStateStopping) {
@@ -459,7 +459,7 @@ int cCarAIObject::UpdateObject(float p_time)
 		m_unk0x2c0 = m_unk0x2c0 - p_time;
 		if (m_unk0x2c0 < 0.0f) {
 			m_unk0x2c8 = tCarAIStateDriving;
-			m_unk0x26c = 0;
+			m_locked = 0;
 			DecideWhereToGo(p_time);
 		}
 	}
@@ -474,9 +474,9 @@ int cCarAIObject::UpdateObject(float p_time)
 			m_input.SetBit1(0);
 			m_input.SetBit2(1);
 			m_unk0x2c8 = tCarAIStateReversing;
-			m_unk0x238 = m_unk0x238 + 1;
+			m_reverseCount = m_reverseCount + 1;
 			m_unk0x2c0 = k_unk0x532080;
-			m_unk0x26c = 1;
+			m_locked = 1;
 			m_unk0x2d8 = 0.0f;
 			break;
 		default:
@@ -486,7 +486,7 @@ int cCarAIObject::UpdateObject(float p_time)
 			m_input.SetBit2(1);
 			m_unk0x2c8 = tCarAIStateStopping;
 			m_unk0x2c0 = 1.0f;
-			m_unk0x26c = 1;
+			m_locked = 1;
 			m_unk0x2d8 = 0.0f;
 			break;
 		}
@@ -717,7 +717,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		if (IsCar(m_car) && low < m_unk0x2cc && ((cLegoCar*) m_car)->m_sndWheelSlip > 4.0f) {
 			m_input.SetBit0(0);
 		}
-		if ((m_input.m_buttons[1] & 0x10) == 0 && m_unk0x2cc > m_unk0x254) {
+		if ((m_input.m_buttons[1] & 0x10) == 0 && m_unk0x2cc > m_maxSpeed) {
 			m_input.SetBit0(0);
 		}
 		if (m_unk0x2c0 > k_unk0x532074) {
@@ -857,7 +857,7 @@ void cCarAIObject::Following(float p_time)
 	m_unk0x2c4 = len;
 	if (m_unk0x2c0 < 0.0f) {
 		m_unk0x2c8 = tCarAIStateDriving;
-		m_unk0x26c = 0;
+		m_locked = 0;
 		if (m_unk0x304 != 0) {
 			m_input.SetBit3(1);
 			m_unk0x2e4 = k_unk0x5320b4;
@@ -1066,7 +1066,7 @@ int cCarAIObject::DoCarInteraction()
 		other -= position;
 		float dist = other.Normalise();
 		cRandom* rnd = cRandom::GetRandomWrapper();
-		if (rnd->FUN_inline_RandFloat() >= m_unk0x240) {
+		if (rnd->FUN_inline_RandFloat() >= m_skill) {
 			if ((relative > k_unk0x5320a4 && dist < 20.0f) || (relative > k_unk0x5320a8 && dist < 5.0f)) {
 				result = DoObstacleAvoid();
 			}
@@ -1213,7 +1213,7 @@ int cCarAIObject::DoPowerupCollect()
 		}
 		m_unk0x314 = v;
 		result = 1;
-		m_unk0x26c = 1;
+		m_locked = 1;
 	}
 	return result;
 }
@@ -1329,7 +1329,7 @@ void cCarAIObject::PinkMe()
 		}
 	}
 	m_unk0x2c8 = tCarAIStateDriving;
-	m_unk0x26c = 0;
+	m_locked = 0;
 	m_input.SetBit0(0);
 	m_input.SetBit1(0);
 	m_input.SetBit2(0);
@@ -1403,7 +1403,7 @@ void cCarAIObject::DoRageUsage()
 	else {
 		float scaled = k_unk0x532084 * m_unk0x244;
 		if (scaled + k_unk0x532084 * 0.5f < m_unk0x2e0
-			&& ((cLegoCar*) m_car)->m_racer->GetRage() > m_unk0x24c * 0.5f) {
+			&& ((cLegoCar*) m_car)->m_racer->GetRage() > m_powerSkill * 0.5f) {
 			m_unk0x2bc = 1;
 		}
 	}
@@ -1427,7 +1427,7 @@ void cCarAIObject::SwitchingToAIControl()
 	}
 	m_unk0x2c8 = tCarAIStateDriving;
 	m_unk0x2b0 = 1;
-	m_unk0x26c = 0;
+	m_locked = 0;
 	sAINear* entry = m_near;
 	for (; entry != m_near + 32; entry++) {
 		entry->m_dist = 0;
@@ -1453,7 +1453,7 @@ void cCarAIObject::UpdateLockedState()
 				n--;
 			} while (n != 0);
 			if (!ok) {
-				m_unk0x26c = 0;
+				m_locked = 0;
 				m_unk0x2c8 = tCarAIStateDriving;
 			}
 		}
@@ -1464,7 +1464,7 @@ void cCarAIObject::UpdateLockedState()
 void cCarAIObject::DoWeaponUsage(cLegoWeapon* p_aux)
 {
 	if (!(m_input.m_buttons[1] & 8)) {
-		int big = m_unk0x24c > 0.6f;
+		int big = m_powerSkill > 0.6f;
 		switch (p_aux->m_unk0x180) {
 		case tWeaponTornado:
 			UseNemesis(big);
@@ -1518,7 +1518,7 @@ void cCarAIObject::UseThunderball(int p_flag)
 		} while (n != 0);
 	}
 	float quarter = m_unk0x250 * 0.25f;
-	float limit = quarter + m_unk0x240 * 0.25f;
+	float limit = quarter + m_skill * 0.25f;
 	if ((near2 * 10.0f + far2 * 5.0f) * k_unk0x532208 > limit) {
 		m_input.SetBit3(1);
 		if (p_flag != 0) {
@@ -1584,7 +1584,7 @@ void cCarAIObject::UseNemesis(int p_flag)
 			m_unk0x2e4 = k_unk0x5320b4;
 			return;
 		}
-		float f = 1.0f - m_unk0x24c;
+		float f = 1.0f - m_powerSkill;
 		cRandom* r = cRandom::GetRandomWrapper();
 		float lo = -f;
 		if (r->m_unk0x48 != 0) {
@@ -1701,16 +1701,16 @@ void cCarAIObject::MrHatesHatesYouAll()
 void cCarAIObject::BeginCutScene(Vector& p_pos, Vector& p_dir)
 {
 	Vector dir = p_dir;
-	m_unk0x294 = p_pos;
-	m_unk0x288 = p_pos;
-	m_unk0x294.m_y = 0.0f;
-	m_unk0x288.m_y = 0.0f;
+	m_cutSceneApproachPoint = p_pos;
+	m_cutScenePoint = p_pos;
+	m_cutSceneApproachPoint.m_y = 0.0f;
+	m_cutScenePoint.m_y = 0.0f;
 	dir.Normalise();
 	dir.m_x *= 15.0f;
 	dir.m_z *= 15.0f;
-	m_unk0x294 -= dir;
-	m_unk0x2a0 = 1;
-	m_unk0x26c = 1;
+	m_cutSceneApproachPoint -= dir;
+	m_toApproachPoint = 1;
+	m_locked = 1;
 	m_unk0x2c8 = tCarAIStateMovingToPoint;
 	m_aiReachedTarget = 0;
 }
@@ -1721,15 +1721,15 @@ void cCarAIObject::DoMoveToPoint(float p_time)
 	float low;
 	float high;
 	Vector* target = &m_dir;
-	if (m_unk0x2a0 != 0) {
+	if (m_toApproachPoint != 0) {
 		low = 12.0f;
 		high = 17.0f;
-		*target = m_unk0x294;
+		*target = m_cutSceneApproachPoint;
 	}
 	else {
 		low = 7.0f;
 		high = 12.0f;
-		*target = m_unk0x288;
+		*target = m_cutScenePoint;
 	}
 	Vector position = *m_car->GetPos();
 	position.m_y = 0.0f;
@@ -1759,9 +1759,9 @@ void cCarAIObject::DoMoveToPoint(float p_time)
 	else if (m_unk0x2cc > low) {
 		m_input.m_buttons[1] = m_input.m_buttons[1] & 0xfe;
 	}
-	if (m_unk0x2a0 != 0) {
+	if (m_toApproachPoint != 0) {
 		if (dist < 8.0f) {
-			m_unk0x2a0 = 0;
+			m_toApproachPoint = 0;
 		}
 	}
 	else {

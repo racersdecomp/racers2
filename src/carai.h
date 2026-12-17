@@ -37,7 +37,7 @@ public:
 	virtual void EndCutScene()
 	{
 		m_unk0x2c8 = tCarAIStateDriving;
-		m_unk0x26c = 0;
+		m_locked = 0;
 	}
 	// FUNCTION: LEGORACERS2 0x455d10 FOLDED
 	virtual int HasAIReachedTarget() { return m_aiReachedTarget; } // VTable0x6c
