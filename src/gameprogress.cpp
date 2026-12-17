@@ -626,7 +626,7 @@ int cStoryManager::DoINeedToPlayTheCredits() const
 	if (!progress) {
 		return 0;
 	}
-	return progress->m_unk0x6c == 1;
+	return progress->m_controlType == 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4117f0
@@ -742,7 +742,7 @@ int cStoryManager::GetJumpPointScript(int p_world)
 // FUNCTION: LEGORACERS2 0x411b10
 void cStoryManager::InformRaceResult(cLegoRacer* p_obj)
 {
-	if (p_obj->m_unk0x6c == 1) {
+	if (p_obj->m_controlType == 1) {
 		if (gpRaceData->m_trackID == 5) {
 			if (gpRaceData->m_worldID == tWorldXalax) {
 				m_unk0x1e00 = 1;

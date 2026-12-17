@@ -65,13 +65,13 @@ void cLegoBergRacer::InitialiseObject()
 		model->m_shadow->SetDimensions(*model->m_bounds, 0.8f, 1.25f);
 		model->m_shadow->SetNoOffset();
 	}
-	m_body->m_physicsGroup = m_unk0x60;
+	m_body->m_physicsGroup = m_physicsGroup;
 	cObjectControl* flags = &m_body->GetControl();
 	flags->SetAIData(tAIDataWalker);
 	cCollisionSystem::EnableCollisions(m_body->GetCollisionObject());
 	{
 		String24 name(g_unk0x542298);
-		m_unk0x90 = name;
+		m_aiObjectClass = name;
 	}
 	m_anim = (cAnimMaster*) m_body->m_unk0x1e4;
 	m_anim->m_mode = 1;
@@ -106,7 +106,7 @@ void cLegoBergRacer::ShutDownObject()
 int cLegoBergRacer::UpdateObject(float p_time)
 {
 	int result = cLegoRacer::UpdateObject(p_time);
-	switch (m_unk0xdc) {
+	switch (m_mode) {
 	case tBergModeStanding:
 		ModeStanding(p_time);
 		break;
@@ -157,7 +157,7 @@ void cLegoBergRacer::SetDefaultMode()
 // FUNCTION: LEGORACERS2 0x43e500
 void cLegoBergRacer::InitModeStanding()
 {
-	m_unk0xdc = tBergModeStanding;
+	m_mode = tBergModeStanding;
 }
 
 // FUNCTION: LEGORACERS2 0x43e510
@@ -180,7 +180,7 @@ void cLegoBergRacer::ModeStanding(float p_time)
 // FUNCTION: LEGORACERS2 0x43e5b0
 void cLegoBergRacer::FUN_0043e5b0()
 {
-	m_unk0xdc = tBergModeRunning;
+	m_mode = tBergModeRunning;
 }
 
 // FUNCTION: LEGORACERS2 0x43e5c0
@@ -279,9 +279,9 @@ void cLegoBergRacer::SetPosition(const Vector& p_pos, int p_flag)
 		Vector* dst = &m_position;
 		Vector* pos = m_body->GetPos();
 		*dst = *pos;
-		dst->m_x = m_unk0x130.m_x + dst->m_x;
-		dst->m_y = m_unk0x130.m_y + dst->m_y;
-		dst->m_z = m_unk0x130.m_z + dst->m_z;
+		dst->m_x = m_positionOffset.m_x + dst->m_x;
+		dst->m_y = m_positionOffset.m_y + dst->m_y;
+		dst->m_z = m_positionOffset.m_z + dst->m_z;
 	}
 }
 

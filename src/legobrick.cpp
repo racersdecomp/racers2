@@ -386,7 +386,7 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	brick->m_unk0x1b4 = 0.0f;
 	cCollisionSystem::EnableCollisions(brick->GetCollisionObject());
 	cLegoRacer* p = m_unk0x58->m_unk0x1bc;
-	int t = p->m_unk0x60;
+	int t = p->m_physicsGroup;
 	brick->m_physicsGroup = t + 2;
 	Vector v;
 	float rx = cRandom::GetRandomWrapper()->FUN_inline_RandFloat();
@@ -409,7 +409,7 @@ void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 	cLegoCarBrick* brick = m_unk0x64[p_index];
 	gDetachedBricksManager.RemoveBrick(brick);
 	cCollisionSystem::DisableCollisions((cCollisionObject*) brick->GetCollisionObject());
-	brick->m_physicsGroup = m_unk0x58->m_unk0x1bc->m_unk0x60;
+	brick->m_physicsGroup = m_unk0x58->m_unk0x1bc->m_physicsGroup;
 	ClearBrickDone(brick->m_unk0x1b0);
 	brick->GetControl().SetPhysicsSleep(0);
 	brick->GetControl().SetRenderSleep(0);
@@ -555,21 +555,21 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		cLegoCar* car = m_unk0x18c->m_unk0x58;
 		cLegoRacer* params = car->m_unk0x1bc;
 		Vector base = *car->GetPos();
-		base += params->m_unk0x130;
+		base += params->m_positionOffset;
 		Quaternion rot = *car->GetRot();
 		rot *= params->FUN_inline_GetTilt();
 		params = m_unk0x18c->m_unk0x58->m_unk0x1bc;
 		if (m_unk0x1b0 & 1) {
 			if (params != 0) {
-				m_fadeValue = params->FUN_inline_GetUnk0x70();
+				m_fadeValue = params->FUN_inline_GetFadeValue();
 				if (params->CanHaveShield() == 1) {
 					cRenderObject* model = m_pRenderObject;
 					model->m_materialIndex = (short) params->m_forcedMaterial;
 					model->FUN_0043ff70();
 					m_pRenderObject->SetForcedTexture(params->m_forcedTexture);
 					m_pRenderObject->m_flags |= 0x20;
-					if (params->m_unk0x1ac > 0.0f) {
-						gTheGameManager.SetShieldAnimator(m_pRenderObject, params->FUN_inline_GetUnk0x1b0());
+					if (params->m_shieldDuration > 0.0f) {
+						gTheGameManager.SetShieldAnimator(m_pRenderObject, params->FUN_inline_GetShieldFade());
 					}
 				}
 			}
@@ -587,8 +587,8 @@ int cLegoCarBrick::UpdateObject(float p_time)
 			m_pRenderObject->m_textureBlend.m_effect = -1;
 		}
 		if (params != 0) {
-			int follow = params->m_unk0x80;
-			cCamera* camera = params->m_unk0x84;
+			int follow = params->m_renderInAllCameras;
+			cCamera* camera = params->m_renderCamera;
 			if (follow != 0) {
 				m_renderInAllCameras = 1;
 			}

@@ -410,10 +410,10 @@ void cEventList::Activate(cLegoRacer* p_target, int p_a)
 		return;
 	}
 
-	if (p_target->m_unk0x64 == 1) {
+	if (p_target->m_racerType == 1) {
 		m_state = tEventListStateActive;
 		m_unk0x60 = p_target;
-		m_unk0x64 = p_target->m_unk0xdc;
+		m_unk0x64 = p_target->m_mode;
 		m_nextEvent = 0;
 		m_unk0xa10 = tFastForwardOff;
 		m_unk0xa3c = 0;
@@ -423,7 +423,7 @@ void cEventList::Activate(cLegoRacer* p_target, int p_a)
 		m_actors->SetSkeleton(model);
 		model->GetControl().SetPhysicsSleep(1);
 		cCinematicDirector* state = cCinematicDirector::Instance();
-		int viewport = gpRaceData->m_racerData[m_unk0x60->m_unk0x58].m_camera;
+		int viewport = gpRaceData->m_racerData[m_unk0x60->m_racerID].m_camera;
 		m_unk0x5c = state->GetViewportState(viewport);
 		if (m_hasCarPosition != 0) {
 			gTheGameManager.m_pHUDManager->SetHUDArrowEnabled(p_target, 0);
@@ -457,7 +457,7 @@ void cEventList::Activate(cLegoRacer* p_target, int p_a)
 void cEventList::DeActivate()
 {
 	FlushPositionEvents();
-	int player = gpRaceData->m_racerData[m_unk0x60->m_unk0x58].m_camera;
+	int player = gpRaceData->m_racerData[m_unk0x60->m_racerID].m_camera;
 	cCinematicDirector::Instance()->SetViewportState(player, m_unk0x5c);
 	gTheGameManager.m_pNPCTextManager->RemoveNPCText();
 	End();
@@ -466,8 +466,8 @@ void cEventList::DeActivate()
 		(*overlay)->StopMotion();
 	}
 
-	if (m_unk0x60->m_unk0xa8 != 0) {
-		m_unk0x60->m_unk0xac = 1;
+	if (m_unk0x60->m_camera != 0) {
+		m_unk0x60->m_snapCamera = 1;
 	}
 
 	SetSpeed(1.0f);
@@ -513,7 +513,7 @@ void cEventList::Start()
 		actor->StartScript();
 	}
 
-	int id = gpRaceData->m_racerData[m_unk0x60->m_unk0x58].m_camera;
+	int id = gpRaceData->m_racerData[m_unk0x60->m_racerID].m_camera;
 	cCinematicDirector::Instance()->SetViewportState(id, tViewportExternal);
 	for (i = 0; i < 2; i++) {
 		m_unk0xa24[i] = 0.0f;
@@ -615,7 +615,7 @@ void cEventList::SetSpeed(float p_speed)
 {
 	int i;
 	m_unk0xa14 = p_speed;
-	int id = gpRaceData->m_racerData[m_unk0x60->m_unk0x58].m_camera;
+	int id = gpRaceData->m_racerData[m_unk0x60->m_racerID].m_camera;
 	cCinematicDirector::Instance()->SetViewportReplaySpeed(id, p_speed);
 	cScriptActor::m_Speed = p_speed;
 	for (i = 0; i < m_soundCount; i++) {

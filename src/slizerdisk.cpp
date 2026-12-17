@@ -230,8 +230,8 @@ void cWeaponSlizer::Launch()
 	cCollisionSystem::EnableCollisions(GetCollisionObject());
 	cCollisionSystem::EnableCollisions(m_pSensor->cMobilePhysics::GetCollisionObject());
 	int& group = m_physicsGroup; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	group = m_unk0x190->m_unk0x60;
-	m_pSensor->m_physicsGroup = m_unk0x190->m_unk0x60;
+	group = m_unk0x190->m_physicsGroup;
+	m_pSensor->m_physicsGroup = m_unk0x190->m_physicsGroup;
 	Vector next = m_pos;
 	next.AddScaled(m_vel, cMobilePhysics::DeltaTime);
 	m_pSensor->SetSensorPosition(next, m_up, m_vel);

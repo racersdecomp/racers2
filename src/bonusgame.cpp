@@ -212,7 +212,7 @@ void cBonusGameManager::Begin(int p_flag)
 	m_timeGate = 0;
 	m_pRacer = (cLegoNormalRacer*) gpRaceData->m_pRacer[0];
 	gTheGameManager.m_pHUDManager->GetHUDForRacer(m_pRacer);
-	m_pRacer->m_unk0xa8->SetCameraActive();
+	m_pRacer->m_camera->SetCameraActive();
 	m_pRacer->FreezePlayer(1);
 
 	if (gpRaceData->m_adventureMode != 0) {
@@ -261,7 +261,7 @@ void cBonusGameManager::Restart()
 	m_timeGate = 0;
 	m_pRacer = (cLegoNormalRacer*) gpRaceData->m_pRacer[0];
 	gTheGameManager.m_pHUDManager->GetHUDForRacer(m_pRacer);
-	m_pRacer->m_unk0xa8->SetCameraActive();
+	m_pRacer->m_camera->SetCameraActive();
 	m_pRacer->FreezePlayer(1);
 	FUN_inline_GetFrameTimer()->ResetTimer(0);
 	gTheGameManager.ReinitialiseObjectsAndManagers();

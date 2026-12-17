@@ -1225,8 +1225,8 @@ void cGameManager::DestroyTrack()
 	for (int i = gpRaceData->m_numberOfRacers - 1; i >= 0; i--) {
 		if (gpRaceData->m_pRacer[i]) {
 			gpRaceData->m_pRacer[i]->ShutDownObject();
-			if (gpRaceData->m_pRacer[i]->m_unk0x11c) {
-				operator delete(gpRaceData->m_pRacer[i]->m_unk0x11c);
+			if (gpRaceData->m_pRacer[i]->m_ghostCar) {
+				operator delete(gpRaceData->m_pRacer[i]->m_ghostCar);
 			}
 
 			delete gpRaceData->m_pRacer[i];
@@ -1262,16 +1262,16 @@ void cGameManager::DestroyTrack()
 // FUNCTION: LEGORACERS2 0x409fc0
 void cGameManager::AssignController(cLegoRacer* p_racer)
 {
-	if (p_racer->m_unk0x58 < 8) {
-		gpControlInterface->ReassignController(this, p_racer, p_racer->m_unk0x58, 0);
+	if (p_racer->m_racerID < 8) {
+		gpControlInterface->ReassignController(this, p_racer, p_racer->m_racerID, 0);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x409fe0
 void cGameManager::UnassignController(cLegoRacer* p_racer)
 {
-	if (p_racer->m_unk0x58 < 8) {
-		gpControlInterface->ReassignController(p_racer, this, 0, p_racer->m_unk0x58);
+	if (p_racer->m_racerID < 8) {
+		gpControlInterface->ReassignController(p_racer, this, 0, p_racer->m_racerID);
 	}
 }
 
@@ -1334,8 +1334,8 @@ void cGameManager::SetDefaultControllerMappings(sLegoControllerMappings* p_confi
 // FUNCTION: LEGORACERS2 0x40a150
 void cGameManager::SetHumanInputRecorded(cLegoRacer* p_racer, int p_value)
 {
-	if (p_racer->m_unk0x58 < 8) {
-		m_pControllers[p_racer->m_unk0x58]->m_record = p_value;
+	if (p_racer->m_racerID < 8) {
+		m_pControllers[p_racer->m_racerID]->m_record = p_value;
 	}
 }
 

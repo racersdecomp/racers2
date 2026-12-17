@@ -187,7 +187,7 @@ void cWeaponBloodhound::ShutDownObject()
 void cWeaponBloodhound::ActivateWeapon(cLegoRacer* p_a)
 {
 	cWeapon::ActivateWeapon(p_a);
-	m_physicsGroup = m_unk0x190->m_unk0x60;
+	m_physicsGroup = m_unk0x190->m_physicsGroup;
 	m_unk0x4cc = 0;
 	m_unk0x188 = tBloodhoundLaunch;
 	CheckForTargettingChange(1);
@@ -357,9 +357,9 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 	}
 	int index;
 	if (m_unk0x4cc != 0) {
-		index = m_unk0x4cc->m_unk0x120->GetRacePosition();
+		index = m_unk0x4cc->m_raceProgress->GetRacePosition();
 	} else {
-		index = m_unk0x190->m_unk0x120->GetRacePosition();
+		index = m_unk0x190->m_raceProgress->GetRacePosition();
 	}
 	sRaceData* state = gpRaceData;
 	int remaining = state->m_numberOfRacers;
@@ -374,8 +374,8 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 		steps--;
 		for (int i = 0; i < state->m_numberOfRacers; i++) {
 			cLegoRacer* racer = state->m_pRacer[i];
-			if (racer->m_unk0x120->GetRacePosition() == index) {
-				if (racer != m_unk0x190 && racer->m_unk0xdc == 1) {
+			if (racer->m_raceProgress->GetRacePosition() == index) {
+				if (racer != m_unk0x190 && racer->m_mode == 1) {
 					if (racer->IsStealthy() == 0) {
 						m_unk0x4cc = racer;
 						return;
@@ -518,7 +518,7 @@ int cWeaponBloodhound::TrackTarget()
 	cAISupervisor* ai = gTheGameManager.m_pRaceManager->m_aiSupervisor;
 	cGeneralMobile* target = 0;
 	if (m_unk0x4cc != 0) {
-		if (m_unk0x4cc->m_unk0xd8 & 0x80) {
+		if (m_unk0x4cc->m_racerFlags & 0x80) {
 			m_unk0x4cc = 0;
 		}
 		else {
@@ -650,7 +650,7 @@ void cWeaponBloodhound::CollisionCallBack(cCollisionInfo* p_contact, cPhysicsCol
 // FUNCTION: LEGORACERS2 0x4834c0
 int cWeaponBloodhound::GetWeaponTarget(cLegoRacer*& p_target)
 {
-	if (m_unk0x190->m_unk0xdc != 1) {
+	if (m_unk0x190->m_mode != 1) {
 		return 0;
 	}
 	if (!(m_state > tWeaponStateSelecting)) {

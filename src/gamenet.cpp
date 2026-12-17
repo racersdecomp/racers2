@@ -202,7 +202,7 @@ int cNetworkControl::UpdateObject(float p_time)
 
 	if ((m_serverState >= 7 && m_serverState < 10) || (m_clientState >= 9 && m_clientState < 12)) {
 		for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-			int id = gpRaceData->m_pRacer[i]->m_unk0x5c;
+			int id = gpRaceData->m_pRacer[i]->m_networkID;
 			int index = FUN_inline_FindPlayer(id);
 			if (m_players[index].m_dropFrame != -1) {
 				unsigned int offset = gpControlInterface->m_frameOffset;
@@ -580,7 +580,7 @@ void cNetworkControl::MaintainPlayerData(float p_time)
 						}
 						else {
 							for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-								if (gpRaceData->m_pRacer[i]->m_unk0x68 == tRacerControlNetwork) {
+								if (gpRaceData->m_pRacer[i]->m_racerControl == tRacerControlNetwork) {
 									gpRaceData->m_pRacer[i]->SetRacerControl(tRacerControlComputer);
 								}
 							}

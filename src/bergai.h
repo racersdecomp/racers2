@@ -5,7 +5,7 @@
 #include "skelmobile.h"
 #include "aisupervisor.h"
 
-// cLegoRacer::m_unk0xdc of the berg racer (cLegoBergRacer::ChangeBergMode). UNSURE-NAME (from InitModeStanding /
+// cLegoRacer::m_mode of the berg racer (cLegoBergRacer::ChangeBergMode). UNSURE-NAME (from InitModeStanding /
 // ModeStanding / ModeRunning).
 enum eBergMode {
 	tBergModeStanding = 9,

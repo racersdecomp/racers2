@@ -142,9 +142,9 @@ void cWeaponsManager::ProcessMessage(String24& p_name, void* p_data)
 	const String24* name = &p_name;
 	if (name->FUN_inline_Equals(&LRMSG_PlayerWantsWeapon)) {
 		sAIMessage* message = (sAIMessage*) p_data;
-		if (GiveRacerAWeapon((cLegoRacer*) message->m_unk0x00) == 1 && message->m_unk0x04) {
-			((cWeaponPickup*) message->m_unk0x04)->PlayPickupSound();
-			((cWeaponPickup*) message->m_unk0x04)->SetStatus(tWeaponPickupCollected);
+		if (GiveRacerAWeapon((cLegoRacer*) message->m_racer) == 1 && message->m_pickup) {
+			((cWeaponPickup*) message->m_pickup)->PlayPickupSound();
+			((cWeaponPickup*) message->m_pickup)->SetStatus(tWeaponPickupCollected);
 
 		}
 	} else if (name->FUN_inline_Equals(&LRMSG_PlayerDemandsWeapon)) {
@@ -426,7 +426,7 @@ void cWeaponsManager::FindProbabilitySpread(sLegoWeaponProbSpread& p_out, cLegoR
 		p_out.m_prob[6] = 0.0f;
 		break;
 	default: {
-		int place = p_racer->m_unk0x120->GetRacePosition() - 1;
+		int place = p_racer->m_raceProgress->GetRacePosition() - 1;
 		for (i = 0; i < 7; i++) {
 			if (gpRaceData->m_numberOfRacers <= 4) {
 				p_out.m_prob[i] = gWeaponPercentagesFourRacers[place][i];
@@ -437,7 +437,7 @@ void cWeaponsManager::FindProbabilitySpread(sLegoWeaponProbSpread& p_out, cLegoR
 			}
 		}
 
-		if (p_racer->m_unk0x68 == tRacerControlComputer) {
+		if (p_racer->m_racerControl == tRacerControlComputer) {
 			p_out.m_prob[3] += p_out.m_prob[1];
 			p_out.m_prob[1] = 0.0f;
 		}

@@ -132,13 +132,13 @@ int cWeaponOilslick::UpdateObject(float p_dt)
 			for (i = 0; i < count; i++) {
 				cLegoRacer* kart = gpRaceData->m_pRacer[i];
 				cLegoRacer* owner = (cLegoRacer*) m_unk0x190;
-				if (kart->m_unk0xdc == tRacerModeDriving && kart != owner) {
+				if (kart->m_mode == tRacerModeDriving && kart != owner) {
 					cGeneralMobile* mobile = (cGeneralMobile*) kart->GetCurrentMobile();
 					Vector p = *mobile->GetPos();
 					p -= m_unk0x208;
 					float distSq = p.GetLengthSquared();
-					if (distSq <= cWeaponOilslick::m_SplatSizeSQ && kart->m_unk0x110 < 1.0f) {
-						kart->m_unk0x110 = 1.0f;
+					if (distSq <= cWeaponOilslick::m_SplatSizeSQ && kart->m_gripLoss < 1.0f) {
+						kart->m_gripLoss = 1.0f;
 					}
 				}
 			}
@@ -177,7 +177,7 @@ int cWeaponOilslick::DropASplat()
 	hit = from;
 	Vector u;
 	Vector w;
-	if (m_unk0x190->m_unk0x64 != tRacerTypeNormal && m_unk0x190->m_unk0x64 != tRacerTypeDinoBoss) {
+	if (m_unk0x190->m_racerType != tRacerTypeNormal && m_unk0x190->m_racerType != tRacerTypeDinoBoss) {
 		return 0;
 	}
 

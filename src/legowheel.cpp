@@ -89,7 +89,7 @@ inline void cLegoWheel::FlameTrails(cLegoCar* car, cLegoRacer* params, Vector& g
 	if (front && params) {
 		int moving = 0;
 		unsigned int fast = 0;
-		if (params->m_unk0x194 != 0.0f) {
+		if (params->m_rageBoost != 0.0f) {
 			moving = 1;
 		}
 		if (car->m_unk0x218 != 0.0f
@@ -136,7 +136,7 @@ int cLegoWheel::UpdatePhysics()
 {
 	cLegoCar* car = (cLegoCar*) m_parent;
 	cLegoRacer* params = car->m_unk0x1bc;
-	sSurface* surface = &params->m_unk0xe4; // the racer's surface record
+	sSurface* surface = &params->m_surface; // the racer's surface record
 
 	if (car->m_unk0x1b0 > 0.0f) {
 		ZeroKineticEnergy();
@@ -269,7 +269,7 @@ int cLegoWheel::UpdatePhysics()
 	slip = rel.GetLength();
 	FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); FUN_inline_PadDot(); // match-only INLINE-PAD x20 (k window 20..26+; restored by sco31, plan_1214 decision 1; sco20: 20 with WheelDot kept gives 97.94, the x8 mid-body pads are gone; ipad3: 2 of 21 measured surplus, sitehunt --pads; whl1: the real restructure moved the need from 44 to 26 sites here; whl2: base access 25; svw1: force Set + rel += s + MobileBody GetVel/m_w replaced 4; ibud6 / car3 history in notes/workers/whl1.md)
 	if (slip > 0.0001f) {
-		float ground128 = car->m_unk0x1bc->m_unk0x128;
+		float ground128 = car->m_unk0x1bc->m_torqueScale;
 		limit = ((friction * f) * ground128) * car->GetSurfaceGrip();
 		if (slip < 2.0f) {
 			limit = (slip * 0.5f) * limit;
@@ -345,7 +345,7 @@ void cLegoWheel::StoreSpecialContact(cCollisionInfo* contact)
 			}
 		}
 		else {
-			Vector up = car->m_unk0x1bc->m_unk0xf8.m_up;
+			Vector up = car->m_unk0x1bc->m_magnaTrack.m_up;
 			float dy = up.m_y * contact->m_normal.m_y;
 			if ((up.m_z * contact->m_normal.m_z + dy) + up.m_x * contact->m_normal.m_x < 0.7f) {
 				return;
@@ -591,7 +591,7 @@ void cLegoWheel::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 		}
 
 		cLegoCar* car = (cLegoCar*) m_parent;
-		sSurface* surface = &car->m_unk0x1bc->m_unk0xe4;
+		sSurface* surface = &car->m_unk0x1bc->m_surface;
 		if (surface->m_unk0x08 >= 0.1f) {
 			if (car) {
 				vel = car->GetVel();
