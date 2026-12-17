@@ -42,6 +42,18 @@ cLegoFontManager::cLegoFontManager()
 	}
 }
 
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cLegoFontManager::~cLegoFontManager()
+{
+}
+
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLegoFontManager::Initialise()
+{
+}
+
 inline cFont::~cFont()
 {
 	for (int i = NumTextures - 1; i >= 0; i--) {
@@ -125,16 +137,4 @@ void cLegoFontManager::DestroyFonts(eLegoFontMode FontMode)
 			m_pFonts[i] = 0;
 		}
 	}
-}
-
-// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cLegoFontManager::Initialise()
-{
-}
-
-// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-cLegoFontManager::~cLegoFontManager()
-{
 }
