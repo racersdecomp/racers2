@@ -172,12 +172,6 @@ public:
 	virtual Vector* GetPos() { return 0; }
 };
 
-// The collision shape's slot 0, as the boulder asks it.
-class cFxShapeView {
-public:
-	virtual int IsMobile(int p_a) = 0;
-};
-
 // The explosion boulder / rock hosted effects hang off (vtables 0x532e48 and 0x532df8, size 0x188):
 // a cGeneralMobile with two more fields. Its constructor 0x473ab0 is inline.
 // VTABLE: LEGORACERS2 0x532e48 cObject
@@ -194,15 +188,15 @@ public:
 	// FUNCTION: LEGORACERS2 0x473ae0
 	void CollisionCallBack(cCollisionInfo* contact, cPhysicsCollInfo& p_phys)
 	{
-		void* self = (void*) cObject::m_pPhysicsObject;
-		void* other;
+		cAtomPhysics* self = cObject::m_pPhysicsObject;
+		cAtomPhysics* other;
 		if (contact->m_objects[0] == self) {
 			other = contact->m_objects[1];
 		} else {
 			other = contact->m_objects[0];
 		}
 
-		if (((cFxShapeView*) other)->IsMobile(0) == 0) {
+		if (other->IsMobile(0) == 0) {
 			m_unk0x180 = 1;
 		}
 	}
