@@ -347,7 +347,7 @@ void cBonusAIObject::ChaseStuff()
 			fwd.m_z = fz;
 			toTarget = *m_target->GetPos();
 			toTarget -= *m_car->GetPos();
-			if (FindQuadrant(fwd, toTarget, Vector(0.0f, 1.0f, 0.0f)) == 0) {
+			if (FindQuadrant(fwd, toTarget, Vector(0.0f, 1.0f, 0.0f)) == tAIQuadrantAhead) {
 				m_unk0x258 = 20.0f;
 				m_unk0x260 = 3;
 			}
