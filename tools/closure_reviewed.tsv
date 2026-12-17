@@ -311,3 +311,13 @@ secondaryfxmanager.cpp	desc	done	cSecondaryEffectsManager(sInitSecondaryEffectsM
 shootingstars.cpp	desc	open	sShootingStarsDesc holds the sInitCObject head as member m_head, ctor casts sObjectDesc*; no PS2 ctor symbol; base change needed	son218
 skelbone.cpp	desc	done	cBone::Initialise(sInitBone*, cSkeleton*) as PS2 (MEDIUM 0x4f60f0)	son218
 skelmobile.cpp	desc	done	cWalkerSkeleton(sInitSkeleton&) : sInitGeneralMobile, PS2 MEDIUM 0x452460 (base cSkeleton HIGH)	son218
+bonusvortex.cpp	desc	done	cBonusVortex(sInitBonusVortex*) : sInitGeneralStatic as PS2 (MEDIUM 0x4395b0)	son215
+boulderspitter.cpp	desc	open	ctor takes sObjectDesc* and copies it as the stand-in sObjectDescMember; no PS2 ctor symbol, needs a real desc struct	son215
+camera.cpp	desc	done	sCameraDesc renamed to sInitCamera : sInitCObject; cCamera(sInitCamera*) PS2 HIGH 0x4b9e40	son215
+carai.cpp	desc	n/a	cCarAIObject passes sObjectDesc to cLegoAIObject and reads no class fields; no PS2 ctor symbol	son215
+carbrickdisplay.cpp	desc	done	builds a local sInitGeneralStatic for cGeneralStatic as PS2 (HIGH); no desc ctor of its own	son215
+carbuilderbrick.cpp	desc	done	cLegoBrickObject(sInitLegoBrickObject&) : sInitGeneralStatic as PS2 (MEDIUM 0x403890)	son215
+carbuilderwheel.cpp	desc	done	builds sInitGeneralStatic then sInitLegoBrickObject; matches the hierarchy	son215
+checkpoint.cpp	desc	done	cCheckPoint(sInitCheckPoint&) and cCheckPointSupervisor(sInitCheckPointSupervisor&) as PS2 HIGH 0x4bb9f0 0x4bbf60	son215
+cinematiccamera.cpp	desc	done	cCinematicCamera(sInitCinematicCamera*) PS2 HIGH 0x45b2b0; cCinematicTarget reads only the placement (no PS2 ctor symbol)	son215
+clouds.cpp	desc	done	sCloudsDesc renamed to sInitClouds : sInitCObject; cClouds(sInitClouds*) PS2 HIGH 0x46a940	son215

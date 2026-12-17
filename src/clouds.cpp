@@ -15,11 +15,11 @@
 static inline void FUN_inline_PadSites() {}
 
 // FUNCTION: LEGORACERS2 0x46a940
-cClouds::cClouds(sObjectDesc* p_desc)
+cClouds::cClouds(sInitClouds* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_clouds(0), m_tex0(-1), m_tex1(-1)
 {
 	float scale = 1.0f;
-	m_desc = *(sCloudsDesc*) p_desc;
+	m_desc = *p_desc;
 	int detail = cRenderer::Instance()->m_qualityLevel;
 	if (detail < 8) {
 		scale = 1.0f - (float) (8 - detail) * 0.1f;
@@ -33,7 +33,7 @@ cClouds::cClouds(sObjectDesc* p_desc)
 	}
 	// The renderer read goes through the header accessor cRenderer::Instance() (one real top-level site, op123).
 	// The original still has >= 2 more top-level inline sites after the description (c2 inltrace: the
-	// sCloudsDesc share must fall below cObjectControl's 204 IL; k=1 -> 60.57). PS2 0x2f5290 shows no
+	// sInitClouds share must fall below cObjectControl's 204 IL; k=1 -> 60.57). PS2 0x2f5290 shows no
 	// statement for them (layout = ours: only m_tex[2] has a construct loop), so they stay pads.
 	FUN_inline_PadSites(); FUN_inline_PadSites(); // match-only INLINE-PAD x2 (k >= 2 measured, op123)
 }
