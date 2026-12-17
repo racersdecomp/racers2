@@ -10,7 +10,7 @@ class cRegisterLightDir : public cObjectFactory {
 public:
 	cRegisterLightDir() : cObjectFactory("cDirectionalLight") {}
 	// FUNCTION: LEGORACERS2 0x4ff9c0
-	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cDirectionalLight((sInitCObject*) p_desc); }
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cDirectionalLight((sInitDirectionalLight*) p_desc); }
 	// FUNCTION: LEGORACERS2 0x4ffa90
 	virtual int ConvertInitDataToNewFormat(void* p_buffer, unsigned int& p_size, int p_c, unsigned int p_bufferSize)
 	{
@@ -45,7 +45,7 @@ cObjectFactory* g_unk0x54b9dc = &g_pointLightFactory;
 // FUNCTION: LEGORACERS2 0x4ffaf0
 cObject* cPointLightFactory::MakeGameObj(int p_unused, void* p_desc)
 {
-	return new cPointLight((sObjectDesc*) p_desc);
+	return new cPointLight((sInitPointLight*) p_desc);
 }
 
 // VTABLE: LEGORACERS2 0x537354
@@ -53,7 +53,7 @@ class cSpotLightFactory : public cObjectFactory {
 public:
 	cSpotLightFactory() : cObjectFactory("cSpotLight") {}
 	// FUNCTION: LEGORACERS2 0x4ffc10
-	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSpotLight((sObjectDesc*) p_desc); }
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSpotLight((sInitSpotLight*) p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x6f9b80
@@ -67,7 +67,7 @@ class cRegisterModelAndSpotLight : public cObjectFactory {
 public:
 	cRegisterModelAndSpotLight() : cObjectFactory("cModelAndSpotLight") {}
 	// FUNCTION: LEGORACERS2 0x4ffde0
-	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cModelAndSpotLight((sObjectDesc*) p_desc); }
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cModelAndSpotLight((sInitModelAndSpotLight*) p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x6f9b40

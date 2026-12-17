@@ -262,28 +262,6 @@ struct sSlVec4 : public sColour {
 	}
 };
 
-struct sSlLightDesc {
-	sSlLightDesc(
-		const sInitCObject& p_head,
-		const sColour& p_ambient,
-		const sColour& p_diffuse,
-		const sColour& p_specular,
-		const Vector& p_unk0x64,
-		const sColour& p_unk0x70
-	)
-		: m_head(p_head), m_ambient(p_ambient), m_diffuse(p_diffuse), m_specular(p_specular), m_unk0x64(p_unk0x64),
-		  m_unk0x70(p_unk0x70)
-	{
-	}
-
-	sInitCObject m_head; // 0x00
-	sColour m_ambient;          // 0x34
-	sColour m_diffuse;          // 0x44
-	sColour m_specular;         // 0x54
-	Vector m_unk0x64;          // 0x64
-	sColour m_unk0x70;          // 0x70
-};
-
 // FUNCTION: LEGORACERS2 0x40f3d0
 void cStartLightsManager::InitialiseObject()
 {
@@ -291,7 +269,7 @@ void cStartLightsManager::InitialiseObject()
 		m_unk0xb0 = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", 0, -1, 1, 1);
 
 		sInitCObject head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Start Light Source"), &String24(g_emptyName));
-		sSlLightDesc desc(
+		sInitPointLight desc(
 			head,
 			sSlVec4(0.0f, 0.0f, 0.0f, 0.0f),
 			sSlVec4(0.0f, 0.0f, 0.0f, 0.0f),
@@ -299,7 +277,7 @@ void cStartLightsManager::InitialiseObject()
 			Vector(0.0f, 0.0f, 0.0f),
 			sSlVec4(30.0f, 0.0f, 1.0f, 0.0f)
 		);
-		m_unk0xac = new cPointLight(&desc.m_head);
+		m_unk0xac = new cPointLight(&desc);
 		m_unk0xac->InitialiseObject();
 	}
 
@@ -597,7 +575,7 @@ void cStartLightsManager::Render()
 
 
 // FUNCTION: LEGORACERS2 0x410340
-cStartOfRace::cStartOfRace(sObjectDesc* p_desc)
+cStartOfRace::cStartOfRace(sInitStartOfRace* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_state(tStartOfRaceStateDone), m_time(0), m_lights(0)
 {
 }
