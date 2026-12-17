@@ -282,7 +282,7 @@ int cLegoWheel::UpdatePhysics()
 
 	ScaleContact(own);
 
-	int front = m_unk0x238 == 0x40 || m_unk0x238 == 0x80;
+	int front = m_unk0x238 == tWheelBitFront0 || m_unk0x238 == tWheelBitFront1;
 	ApplyWheelForce(car, force, v);
 
 	TyreMarks(car, groundPoint, normal, front);
@@ -575,7 +575,7 @@ void cLegoTyreMarks::AddIceCracks(const Vector& p_pos, const Vector& p_dir)
 void cLegoWheel::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 {
 	Vector vel;
-	if (m_unk0x238 == 0x40 || m_unk0x238 == 0x80) {
+	if (m_unk0x238 == tWheelBitFront0 || m_unk0x238 == tWheelBitFront1) {
 		cCollisionInfo* contact = p_contact_arg;
 		cMobilePhysics* body = (cMobilePhysics*) contact->m_objects[0];
 		Vector worldPos = contact->m_pointA;
@@ -649,7 +649,7 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 	}
 
 	float angle = m_unk0x25c;
-	if (m_unk0x238 & 0x50) {
+	if (m_unk0x238 & (tWheelBitRear0 | tWheelBitFront0)) {
 		angle = (g_pi + g_pi) - m_unk0x25c;
 	}
 

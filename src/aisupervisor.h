@@ -176,6 +176,9 @@ struct sRacerFollowCamera {
 	Vector m_eye;     // 0x18 last eye position ((0, 200, 0) at init)
 };
 
+// cRacerGhostCar::m_unk0x46530 (bits 3-4 of the ghost mode flags): 1 records a ghost, 2 plays it back. UNSURE-NAME
+enum eGhostMode { tGhostModeRecord = 1, tGhostModePlayback = 2 };
+
 // cLegoRacer::m_unk0xdc, named after the PS2 SetModeDriving / SetModeOnFoot / SetModeStanding and BeginCutScene that
 // write it (the mech's 6..8 are mech.cpp's eMechMode). UNSURE-NAME
 enum eRacerMode {

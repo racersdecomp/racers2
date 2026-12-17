@@ -8,7 +8,7 @@
 #include "maths.h"
 #include "mathmacros.h"
 #include "random.h"
-#include "v4renderer.h"
+#include "overlay.h"
 #include "rgba.h"
 
 #include <math.h>
@@ -84,7 +84,7 @@ void cShootingStars::InitialiseObject()
 		ib->Close(1, 1);
 	}
 
-	m_color = *(unsigned int*) &cRGBA(0, 0xb0, 0xff, 0);
+	m_color = cBGRA(*(unsigned int*) &cRGBA(0, 0xb0, 0xff, 0));
 	m_dir = Vector(1.0f, 0.0f, 0.0f);
 	m_threshold = 1.0f - m_params.m_rate / ((float) (int) cAtomPhysics::PhysicsFPS * 0.25f);
 	cRenderer::Instance()->FinaliseRenderGroup(*m_mesh);
@@ -116,7 +116,7 @@ static inline float StarDrop(float p_d)
 // FUNCTION: LEGORACERS2 0x479540
 int cShootingStars::UpdateObject(float p_time)
 {
-	cV4VertexBuffer* vb = (cV4VertexBuffer*) m_mesh->m_pVertexBuffer;
+	cVertexBuffer* vb = m_mesh->m_pVertexBuffer;
 	int vertices = 0;
 	sShootingStar* freeStar = 0;
 	Vector out;
@@ -144,7 +144,7 @@ int cShootingStars::UpdateObject(float p_time)
 					star->m_time = -1.0f;
 				}
 				else {
-					((unsigned char*) &m_color)[3] = (unsigned char) FloatToInt((star->m_time < 250.0f ? 0.5f : (1250.0f - star->m_time) * 0.0005f) * 255.0f);
+					m_color.m_alpha = (unsigned char) FloatToInt((star->m_time < 250.0f ? 0.5f : (1250.0f - star->m_time) * 0.0005f) * 255.0f);
 
 					out = star->m_pos;
 					out *= -1.0f;
@@ -159,8 +159,8 @@ int cShootingStars::UpdateObject(float p_time)
 					p.m_x = p.m_x - side.m_x;
 					p.m_y = p.m_y - side.m_y;
 					p.m_z = p.m_z - side.m_z;
-					vb->SetVector(&p);
-					vb->SetColour(&m_color);
+					vb->SetVector(p);
+					vb->SetColour(m_color);
 					vb->SetTextureCoord(0, uv);
 					vb->SetNextVertex();
 
@@ -169,8 +169,8 @@ int cShootingStars::UpdateObject(float p_time)
 					p.m_x = side.m_x + p.m_x;
 					p.m_y = side.m_y + p.m_y;
 					p.m_z = side.m_z + p.m_z;
-					vb->SetVector(&p);
-					vb->SetColour(&m_color);
+					vb->SetVector(p);
+					vb->SetColour(m_color);
 					vb->SetTextureCoord(0, uv);
 					vb->SetNextVertex();
 
@@ -179,8 +179,8 @@ int cShootingStars::UpdateObject(float p_time)
 					p.m_x = p.m_x - side.m_x;
 					p.m_y = p.m_y - side.m_y;
 					p.m_z = p.m_z - side.m_z;
-					vb->SetVector(&p);
-					vb->SetColour(&m_color);
+					vb->SetVector(p);
+					vb->SetColour(m_color);
 					vb->SetTextureCoord(0, uv);
 					vb->SetNextVertex();
 
@@ -189,8 +189,8 @@ int cShootingStars::UpdateObject(float p_time)
 					p.m_x = side.m_x + p.m_x;
 					p.m_y = side.m_y + p.m_y;
 					p.m_z = side.m_z + p.m_z;
-					vb->SetVector(&p);
-					vb->SetColour(&m_color);
+					vb->SetVector(p);
+					vb->SetColour(m_color);
 					vb->SetTextureCoord(0, uv);
 					vb->SetNextVertex();
 

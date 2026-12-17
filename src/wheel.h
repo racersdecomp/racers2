@@ -60,6 +60,14 @@ struct sInitWheel : public sInitGeneralMobile {
 	unsigned int m_unk0x130; // 0x130 -> 0x238 wheel bit (0x10, 0x20, 0x40, 0x80)
 };
 
+// cWheel::m_unk0x238 (sWheelParams::m_unk0x130): the bit a wheel sets in the car's m_unk0x1b4 while touching. UNSURE-NAME
+enum eWheelBit {
+	tWheelBitRear0 = 0x10,
+	tWheelBitRear1 = 0x20,
+	tWheelBitFront0 = 0x40,
+	tWheelBitFront1 = 0x80
+};
+
 // SIZE 0x294
 // VTABLE: LEGORACERS2 0x536864 cObject
 // VTABLE: LEGORACERS2 0x536814 cMobilePhysics

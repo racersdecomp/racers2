@@ -17,20 +17,6 @@ struct sCarAIEventRecord {
 	int m_unk0x04;        // 0x04
 };
 
-// cCarAIObject::m_unk0x2c8, what the car is doing (named from the handlers UpdateObject runs and the input bits
-// it sets: 0 accelerate, 1 brake, 2 reverse). No PS2 enum. UNSURE-NAME
-enum eCarAIState {
-	tCarAIStateWaiting = 0,         // before the start
-	tCarAIStateDriving = 1,         // following the track
-	tCarAIStateAvoiding = 2,        // timed obstacle avoidance
-	tCarAIStateFollowing = 3,       // Following()
-	tCarAIStateStopping = 5,        // braking before backing out
-	tCarAIStateReversing = 6,       // backing out of a stuck position
-	tCarAIStateRecovering = 7,      // steering back to the quad
-	tCarAIStateMovingToPoint = 9,   // DoMoveToPoint()
-	tCarAIStateAvoidingToPoint = 10 // timed avoidance, then back to the point
-};
-
 // SIZE 0x32c
 // VTABLE: LEGORACERS2 0x532180
 class cCarAIObject : public cLegoAIObject {

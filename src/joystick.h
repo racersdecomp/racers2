@@ -25,6 +25,18 @@ BOOL CALLBACK FUN_004edbd0(const DIDEVICEOBJECTINSTANCE* p_object, void* p_ref);
 
 int FUN_004aed00(LPDIRECTINPUTDEVICE8 p_device, HRESULT p_result, const char* p_what);
 
+// Force effect slots: cJoystick::m_effects index and cForceEffect's p_type, named after the Apply* method that
+// drives each. UNSURE-NAME
+enum eForceEffectType {
+	tForceEffectConstant = 0,
+	tForceEffectFriction = 1,
+	tForceEffectSpring = 2,
+	tForceEffectSine = 3,
+	tForceEffectSquare = 4,
+	tForceEffectJolt = 5,
+	tForceEffectRumble = 6
+};
+
 // SIZE 0xe4
 class cForceEffect {
 public:

@@ -65,6 +65,15 @@ struct sIceShardDirs {
 };
 
 
+// cWeaponIcespikes::m_unk0x188, the life of the spike after UseWeapon. UNSURE-NAME
+enum eIceSpikeState {
+	tIceSpikeStateStart = 1,
+	tIceSpikeStateRising = 2,
+	tIceSpikeStateHolding = 3,
+	tIceSpikeStateMelting = 4,
+	tIceSpikeStateShattered = 5
+};
+
 // SIZE 0x9f8
 // VTABLE: LEGORACERS2 0x5337b4 cObject
 // VTABLE: LEGORACERS2 0x533764 cMobilePhysics

@@ -11,7 +11,7 @@
 struct cRenderGroup;
 
 class cTerrain2;
-class cSeaVertexBuffer;
+class cVertexBuffer;
 class cSeaIndexBuffer;
 
 // Unit 0x4fdd20 - 0x4ff8f0. The boundary at 0x4ff8e0 / 0x4ff8f0 belongs to the next unit, whose
@@ -119,7 +119,7 @@ public:
 	sSeaCell* m_unk0x1b4;          // 0x1b4 cells
 	int m_unk0x1b8;                // 0x1b8
 	cRenderGroup* m_unk0x1bc;        // 0x1bc
-	cSeaVertexBuffer* m_unk0x1c0;  // 0x1c0
+	cVertexBuffer* m_unk0x1c0;  // 0x1c0
 	cSeaIndexBuffer* m_unk0x1c4;   // 0x1c4
 	int m_unk0x1c8;                // 0x1c8 number of cells
 	int m_unk0x1cc;                // 0x1cc number of inner cells

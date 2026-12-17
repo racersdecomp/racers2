@@ -119,7 +119,7 @@ public:
 	void Intersect(const scList32& p_other) const;                 // contacts for pairs in both lists
 	cCollisionObject* GetBody(int p_index) const;           // 0x507bc0
 	scPartitionerInfo* GetEntry(int p_index);               // 0x507bd0
-	void InsertItem(int p_key, sScEntry*& p_node); // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 scNode32 = sScEntry, UNSURE)
+	int InsertItem(int p_key, sScEntry*& p_node); // PS2 only (no PC body); returns 0/1; scNode32 = sScEntry (same 8-byte layout) HDR-4
 
 	// Add p_key in order; returns 0 when full (or a duplicate in a unique list). Each arm (empty list / walk)
 	// stores the key and returns by itself.
@@ -191,7 +191,6 @@ public:
 	cAxisList(scNodeBuffer* p_pool) : scListPtr(p_pool, 0) {}
 
 	int FUN_00507c20(scNodePtr* p_a, scNodePtr* p_b); // may the two entries collide
-	int RemoveEntry(scNodePtr* p_node);               // 0x507ca0
 	int GetIndex(scNodePtr* p_node);                  // 0x507d00
 
 	scInfoList* m_owner; // 0x10
@@ -214,8 +213,7 @@ public:
 	int GetXmax(scNodePtr*); // PS2 (no PC body; return type assumed)
 	int GetXmin(scNodePtr*); // PS2 (no PC body; return type assumed)
 	void Intersect(scPartitionerInfo*, int*, int); // PS2 (no PC body; return type assumed)
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void Remove(scNodePtr*); // PS2-DECL: scXSpanList::Remove(scNodePtr*)
+	int Remove(scNodePtr* p_node); // 0x507ca0 (folded); PS2 tail-calls scListPtr::Remove(scNodePtr*), our RemoveNode
 };
 
 // Entries sorted by m_minZ.
@@ -235,8 +233,7 @@ public:
 	int GetZmax(scNodePtr*); // PS2 (no PC body; return type assumed)
 	int GetZmin(scNodePtr*); // PS2 (no PC body; return type assumed)
 	void Intersect(scPartitionerInfo*, int*, int); // PS2 (no PC body; return type assumed)
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void Remove(scNodePtr*); // PS2-DECL: scZSpanList::Remove(scNodePtr*)
+	int Remove(scNodePtr* p_node); // 0x507ca0 (folded); PS2 tail-calls scListPtr::Remove(scNodePtr*), our RemoveNode
 };
 
 // SIZE 0x70

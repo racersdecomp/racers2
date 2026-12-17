@@ -79,11 +79,11 @@ struct sInitLegoCarBrick : public sInitGeneralMobile {
 // FUNCTION: LEGORACERS2 0x43eab0
 cDetachedBricksManager::cDetachedBricksManager()
 {
-	FUN_0043eac0();
+	Clear();
 }
 
 // FUNCTION: LEGORACERS2 0x43eac0
-void cDetachedBricksManager::FUN_0043eac0()
+void cDetachedBricksManager::Clear()
 {
 	m_head = 0;
 	for (int i = 0; i < 16; i++) {
@@ -92,7 +92,7 @@ void cDetachedBricksManager::FUN_0043eac0()
 }
 
 // FUNCTION: LEGORACERS2 0x43eae0
-void cDetachedBricksManager::FUN_0043eae0(cLegoCarBrick* p_brick)
+void cDetachedBricksManager::AddBrick(cLegoCarBrick* p_brick)
 {
 	cLegoCarBrick* old = m_items[m_head];
 	if (old) {
@@ -103,7 +103,7 @@ void cDetachedBricksManager::FUN_0043eae0(cLegoCarBrick* p_brick)
 }
 
 // FUNCTION: LEGORACERS2 0x43eb10
-void cDetachedBricksManager::FUN_0043eb10(cLegoCarBrick* p_brick)
+void cDetachedBricksManager::RemoveBrick(cLegoCarBrick* p_brick)
 {
 	// The original does not advance the slot (it only ever looks at the oldest entry).
 	int i = 0;
@@ -186,7 +186,7 @@ inline void cCarBrickManager::InitialiseBody(sBrickEntry* p_entry, cLegoUniqueBl
 // FUNCTION: LEGORACERS2 0x43eb90
 void cCarBrickManager::InitialiseObject()
 {
-	gDetachedBricksManager.FUN_0043eac0();
+	gDetachedBricksManager.Clear();
 
 	static sInitLegoCarBrick DefaultBrick(
 		sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("LegoBrick"), &String24(g_emptyName)), sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0), 10.0f, MatDiag(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
@@ -405,7 +405,7 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	brick->m_unk0x194 = v;
 	brick->m_unk0x1ac |= 3;
 	m_unk0x58->m_unk0x29c->DetachBrick(p_index);
-	gDetachedBricksManager.FUN_0043eae0(brick);
+	gDetachedBricksManager.AddBrick(brick);
 	m_unk0x70--;
 }
 
@@ -413,7 +413,7 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 {
 	cLegoCarBrick* brick = m_unk0x64[p_index];
-	gDetachedBricksManager.FUN_0043eb10(brick);
+	gDetachedBricksManager.RemoveBrick(brick);
 	cCollisionSystem::DisableCollisions((cCollisionObject*) brick->GetCollisionObject());
 	brick->m_physicsGroup = m_unk0x58->m_unk0x1bc->m_unk0x60;
 	ClearBrickDone(brick->m_unk0x1b0);

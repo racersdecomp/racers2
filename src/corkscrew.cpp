@@ -15,6 +15,7 @@
 #include "eventnames.h"
 #include "soundmanager.h"
 #include "spinner.h"
+#include "aicontroller.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -154,7 +155,7 @@ void cWeaponCorkScrew::InitialiseObject()
 	cCollisionSystem::DisableCollisions(GetCollisionObject());
 	cCollisionSystem::DisableCollisions(m_sensor->GetCollisionObject());
 	cObjectControl& flags = GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
-	flags.SetAIData(4);
+	flags.SetAIData(tAIDataWeapon);
 	m_drill->InitialiseObject();
 	m_spinner->InitialiseObject();
 

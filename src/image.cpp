@@ -24,6 +24,9 @@ struct sPalette32 {
 #define min(a, b) (((a) < (b)) ? (a) : (b))
 #endif
 
+// TGA image types (sTgaHeader::m_imageType), all uncompressed. UNSURE-NAME
+enum eTgaImageType { tTgaPalettised = 1, tTgaTrueColour = 2, tTgaGreyscale = 3 };
+
 // FUNCTION: LEGORACERS2 0x4f54a0
 int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 {
@@ -55,7 +58,7 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 	file.Read(&header, 0x12, 1);
 
 	if (cApplication::GetApp()->IsEditor()) {
-		if (header.m_imageType != 1 && header.m_imageType != 3 && header.m_imageType != 2) {
+		if (header.m_imageType != tTgaPalettised && header.m_imageType != tTgaGreyscale && header.m_imageType != tTgaTrueColour) {
 			Fatal("'%s' is not an uncompressed palettised or true colour TGA", p_name);
 		}
 		if (header.m_bpp != 8 && header.m_bpp != 0x10 && header.m_bpp != 0x18 && header.m_bpp != 0x20) {
@@ -75,7 +78,7 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 	remaining -= header.m_idLength;
 
 	sTgaMipInfo* info = &open.m_defaults;
-	if (header.m_idLength == 0x14) {
+	if (header.m_idLength == sizeof(sTgaMipInfo)) {
 		info = (sTgaMipInfo*) id;
 		if (info->m_magic != TGA_MIP_MAGIC) {
 			info = &open.m_defaults;
@@ -120,7 +123,7 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 		case 0x20:
 			break;
 		default:
-			if (cApplication::GetApp()->IsEditor() && header.m_imageType != 3) {
+			if (cApplication::GetApp()->IsEditor() && header.m_imageType != tTgaGreyscale) {
 				Fatal("'%s' has %d bits per colour map entry (which is bad)", p_name, header.m_mapEntrySize);
 			}
 			break;

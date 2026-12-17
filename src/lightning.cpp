@@ -113,7 +113,7 @@ void cLightningThread::Initialise(sLightningDesc& p_desc, int p_material, int p_
 	}
 
 	i = 0;
-	cLightningVertexBuffer* vertices = (cLightningVertexBuffer*) m_unk0x7c8->FUN_inline_GetVertices();
+	cVertexBuffer* vertices = m_unk0x7c8->FUN_inline_GetVertices();
 	if (vertices->Open(0, 0, 1, 0) == 1) {
 		vertices->SetVertex(0);
 		for (i = 0; i < (m_unk0x7d0 >> 2); i++) {
@@ -321,11 +321,11 @@ int cLightningThread::Update()
 void cLightningThread::UpdateVertexBuffer()
 {
 	if (m_unk0x7c4 == 0) {
-		cLightningVertexBuffer* vertices = (cLightningVertexBuffer*) m_unk0x7c8->m_pVertexBuffer;
+		cVertexBuffer* vertices = m_unk0x7c8->m_pVertexBuffer;
 		m_unk0x790 *= m_desc->m_unk0x54;
 		m_unk0x79c *= m_desc->m_unk0x54;
 		if (vertices->Open(0, 0, 1, 0) == 1) {
-			char* out = (char*) vertices->GetVertexOffset(0) + vertices->GetVectorOffset();
+			char* out = vertices->GetVertexOffset(0) + vertices->GetVectorOffset();
 			int stride = vertices->GetVertexSize();
 			int n = m_desc->m_numPoints;
 			Vector* point = m_unk0x610;

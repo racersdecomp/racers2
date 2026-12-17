@@ -99,7 +99,7 @@ void cArcticBonusGame::ProcessPickup(void* p_pickup)
 				m_unk0x164 = 0;
 			}
 
-			((cBonusPickup*) p_pickup)->SetState(2, 0, 0);
+			((cBonusPickup*) p_pickup)->SetState(tBonusPickupStateCarried, 0, 0);
 			m_pScoreSound->StartSound();
 		}
 	}

@@ -49,7 +49,7 @@ int cBattleManager::UpdateObject(float p_dt)
 	m_time = p_dt;
 
 	switch (m_state) {
-	case 0:
+	case tBattleStateStart:
 		FUN_inline_GetFrameTimer()->ResetTimer(0);
 		gTheGameManager.ReinitialiseObjectsAndManagers();
 		if (gpRaceData->m_gameType == tGameTypeNetwork) {
@@ -73,17 +73,17 @@ int cBattleManager::UpdateObject(float p_dt)
 
 		cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 		gTheGameManager.SetCamerasActive();
-		m_state = 1;
+		m_state = tBattleStateIntro;
 		m_time = 0.0f;
 		gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x153, sVec2(0.5f, 0.5f), 0.8f);
 		gTheGameManager.PlayMusic(tMusicWorld, 1);
 		FUN_inline_GetFrameTimer()->ResetTimer(0);
 		break;
-	case 1:
+	case tBattleStateIntro:
 		UpdateBattleInfo();
 		if (m_time >= 5.0f) {
 			m_time = 0.0f;
-			m_state = 2;
+			m_state = tBattleStateWaitToPlay;
 			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 				gpRaceData->FUN_inline_Racer(i)->FreezePlayer(0);
 				gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x154, sVec2(0.5f, 0.5f), 0.8f);
@@ -94,15 +94,15 @@ int cBattleManager::UpdateObject(float p_dt)
 		}
 
 		break;
-	case 2:
+	case tBattleStateWaitToPlay:
 		if (p_dt >= 1.0f) {
 			m_time = 0.0f;
-			m_state = 3;
+			m_state = tBattleStatePlaying;
 			gTheGameManager.m_pSecondaryManager->m_pMessageBox->End();
 		}
 
 		// fall through
-	case 3:
+	case tBattleStatePlaying:
 		count = 0;
 		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			if (gpRaceData->FUN_inline_Racer(i)->m_unk0xdc != 1) {
@@ -124,7 +124,7 @@ int cBattleManager::UpdateObject(float p_dt)
 
 		UpdateBattleInfo();
 		if (count >= gpRaceData->m_numberOfRacers - 1) {
-			m_state = 4;
+			m_state = tBattleStateResult;
 			m_time = 0.0f;
 			gpInputSystem->SwitchAllForceFeedback(0);
 			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
@@ -157,45 +157,45 @@ int cBattleManager::UpdateObject(float p_dt)
 				gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x210, sVec2(0.5f, 0.5f), 0.8f);
 			}
 
-			if (FUN_inline_Session()->m_mode == 1) {
-				m_state = 5;
+			if (FUN_inline_Session()->m_mode == eNetControlModeServer) {
+				m_state = tBattleStateNetWaitEnd;
 			}
 		}
 
 		break;
-	case 5:
+	case tBattleStateNetWaitEnd:
 		if (FUN_inline_Session()->CanEndRace() != 0) {
 			m_time = 0.0f;
-			m_state = 4;
+			m_state = tBattleStateResult;
 			gpInputSystem->SwitchAllForceFeedback(0);
 		}
 
 		break;
-	case 4:
+	case tBattleStateResult:
 		if (p_dt >= 5.0f) {
 			if (gpRaceData->m_gameType == tGameTypeNetwork) {
-				if (FUN_inline_Session()->m_mode == 2) {
-					m_state = 7;
+				if (FUN_inline_Session()->m_mode == eNetControlModeClient) {
+					m_state = tBattleStateFinished;
 					m_time = 0.0f;
 					break;
 				}
 
-				m_state = 6;
+				m_state = tBattleStateWaitButton;
 				m_time = 0.0f;
 				break;
 			}
 
-			m_state = 6;
+			m_state = tBattleStateWaitButton;
 			m_time = 0.0f;
 		}
 
 		break;
-	case 6:
+	case tBattleStateWaitButton:
 		if (CheckHumanRacersForButtonPress(-1) != 0) {
 			gTheGameManager.m_pSecondaryManager->m_pMessageBox->End();
 			gTheGameManager.m_pHUDManager->ClearAllHUDs();
 			gTheGameManager.m_pSecondaryManager->StartMenu(tMenuPostRace);
-			m_state = 7;
+			m_state = tBattleStateFinished;
 			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 				gpRaceData->FUN_inline_Racer(i)->FreezePlayer(1);
 			}
@@ -293,7 +293,7 @@ void cBattleManager::EndBattle(int p_flag)
 		gpRaceData->FUN_inline_Racer(i)->FreezePlayer(1);
 	}
 
-	m_state = 8;
+	m_state = tBattleStateEnded;
 	gTheGameManager.m_pWeaponsManager->DeActivateAllWeapons();
 	if (p_flag != 0) {
 		gTheGameManager.DestroyTrack();
@@ -306,7 +306,7 @@ void cBattleManager::EndBattle(int p_flag)
 void cBattleManager::RestartBattle()
 {
 	EndBattle(0);
-	m_state = 0;
+	m_state = tBattleStateStart;
 	cSoundInterface::GetSoundSystem(1)->FlushCache(2);
 }
 

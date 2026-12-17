@@ -80,7 +80,6 @@
 0x43ce60 ??_EcReverbArea@@UAEPAXI@Z FOLDED   # 2 members
 0x43d290 ??_EcReverbGateway@@UAEPAXI@Z FOLDED   # 2 members
 0x43e710 ?SetOrientation@cLegoBergRacer@@UAEXABUQuaternion@@H@Z FOLDED   # 2 members
-0x4403a0 ?FUN_004403a0@cUnk0x4403a0@@QAEMXZ FOLDED   # 2 members
 0x440960 ??_EcLegoCar@@UAEPAXI@Z FOLDED   # 2 members
 0x445ee0 ?GetObjectSize@cBergBody@@UAEHXZ FOLDED   # 3 members
 0x445f10 ?GetPosition@cLegoBergRacer@@UAEPAVVector@@XZ FOLDED   # 2 members
