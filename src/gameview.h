@@ -68,11 +68,7 @@ struct sIdleDemo {
 
 // cFoyerManager (0x55447c, state at 0x58): foyerhotspot.h.
 
-// 0x5544a0 is cSecondaryEffectsManager; this view types its 0x58 as an int*.
-struct sUnk0x5544a0View {
-	char m_unk0x00[0x58];
-	int* m_unk0x58; // 0x58
-};
+// 0x5544a0 is cSecondaryEffectsManager (secondaryfxmanager.h).
 
 // The object at 0x5544b4 is cBonusGameManager (bonusgame.h).
 
