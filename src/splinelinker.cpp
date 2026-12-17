@@ -238,7 +238,7 @@ void cSplineLinker::StopMotion()
 cRegisterSplineLinker g_splineLinkerFactory = cRegisterSplineLinker("cSplineLinker");
 
 // GLOBAL: LEGORACERS2 0x54acb8
-cObjectFactory* g_unk0x54acb8 = &g_splineLinkerFactory;
+cObjectFactory* pRegisterSplineLinker = &g_splineLinkerFactory;
 
 // FUNCTION: LEGORACERS2 0x4d7390
 int cRegisterSplineLinker::ConvertInitDataToNewFormat(void* p_aV, unsigned int& p_bV, int p_command, unsigned int p_dV)

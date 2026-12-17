@@ -35,25 +35,25 @@
 // no code of the original reads: hdr12 triref).
 
 // GLOBAL: LEGORACERS2 0x541c0c
-const char* const g_unk0x541c0c[5] = {"jump short", "jump full", "go away", "no jump", "defeat bosses"};
+const char* const ScriptNames[5] = {"jump short", "jump full", "go away", "no jump", "defeat bosses"};
 
 // GLOBAL: LEGORACERS2 0x541c20
-const char* const g_unk0x541c20[5] = {"sandy", "arctic", "dino", "lom", "cc"};
+const char* const ScriptNamePrefixes[5] = {"sandy", "arctic", "dino", "lom", "cc"};
 
 // GLOBAL: LEGORACERS2 0x541c34
-const char* const g_unk0x541c34[5] = {"sandy island", "arctic", "adventurers", "mars", "carcraze"};
+const char* const ScriptNameDirs[5] = {"sandy island", "arctic", "adventurers", "mars", "carcraze"};
 
 // GLOBAL: LEGORACERS2 0x541c48
-const char* const g_unk0x541c48[4] = {"workmanchallenge", "postmanchallenge", "firemanchallenge",
+const char* const Triggers[4] = {"workmanchallenge", "postmanchallenge", "firemanchallenge",
 									  "policemanchallenge"};
 
 // GLOBAL: LEGORACERS2 0x541c58
-const char* const g_unk0x541c58[4] = {"workman2", "postman", "fireman", "policeman"};
+const char* const Racers[4] = {"workman2", "postman", "fireman", "policeman"};
 
-// The tables above are declared before g_unk0x530c7c: the strings of data initialisers are emitted in reverse
-// declaration order, and the original has g_unk0x530c7c's strings first (D14).
+// The tables above are declared before Positions: the strings of data initialisers are emitted in reverse
+// declaration order, and the original has Positions's strings first (D14).
 
-// (rt10) Keep this float directly before g_unk0x530c7c, as in the original: 0x43b1f0's 1-based index into the
+// (rt10) Keep this float directly before Positions, as in the original: 0x43b1f0's 1-based index into the
 // name table compiles to [c_unk0x530c78 + 4 * k], and the hook harness redirects that operand by the object it
 // points at (with MF_IntoRunTime there it read the original's 0x541c0c table and crashed hooked runs).
 // GLOBAL: LEGORACERS2 0x530c78
@@ -61,7 +61,7 @@ const float c_unk0x530c78 = 0.7f;
 
 // Names for the jump point script paths (0x43aec0) and the characters (0x43b1f0), in .rdata.
 // GLOBAL: LEGORACERS2 0x530c7c
-const char* const g_unk0x530c7c[8] = {"intro3_workman2pos", "default_workman2pos", "intro3_postmanpos",
+const char* const Positions[8] = {"intro3_workman2pos", "default_workman2pos", "intro3_postmanpos",
 									  "default_postmanpos", "intro3_firemanpos", "default_firemanpos",
 									  "intro3_policemanpos", "default_policemanpos"};
 
@@ -564,14 +564,14 @@ void cFoyerManager::GetJumpPointScriptFileName(sFileName& p_out, int p_set, int 
 	if (HasCommandLineSwitch("/levelname")) {
 		GetForceFeedbackDevice("/levelname", levelName, 0x40);
 		if (strcmp(levelName, "geoff#\\default world") == 0) {
-			sprintf(p_out.m_name, "Game Data\\scripts\\%s\\Default Jump Point\\%s %s.txt", g_unk0x541c34[p_set],
-					g_unk0x541c20[p_world], g_unk0x541c0c[p_jump]);
+			sprintf(p_out.m_name, "Game Data\\scripts\\%s\\Default Jump Point\\%s %s.txt", ScriptNameDirs[p_set],
+					ScriptNamePrefixes[p_world], ScriptNames[p_jump]);
 			return;
 		}
 	}
 
-	sprintf(p_out.m_name, "Game Data\\scripts\\%s\\Jump Point\\%s %s.txt", g_unk0x541c34[p_set], g_unk0x541c20[p_world],
-			g_unk0x541c0c[p_jump]);
+	sprintf(p_out.m_name, "Game Data\\scripts\\%s\\Jump Point\\%s %s.txt", ScriptNameDirs[p_set], ScriptNamePrefixes[p_world],
+			ScriptNames[p_jump]);
 }
 
 // FUNCTION: LEGORACERS2 0x43afb0
@@ -644,15 +644,15 @@ void cFoyerManager::SetChallengePositions(int p_state)
 {
 	const int* entry = AllStates[p_state];
 	for (int i = 0; i < 4; i++) {
-		cGeneralMobile* character = (cGeneralMobile*) cObject::GetcObject(String24(g_unk0x541c58[i]), 1, 0);
-		cObject* challenge = cObject::GetcObject(String24(g_unk0x541c48[i]), 1, 0);
+		cGeneralMobile* character = (cGeneralMobile*) cObject::GetcObject(String24(Racers[i]), 1, 0);
+		cObject* challenge = cObject::GetcObject(String24(Triggers[i]), 1, 0);
 		int slot = entry[i * 2];
 		if (slot != 0) {
-			// The name table g_unk0x530c7c starts one entry after c_unk0x530c78; the entry is never 0 here (1-based).
+			// The name table Positions starts one entry after c_unk0x530c78; the entry is never 0 here (1-based).
 			// The original addresses it as 0x530c78 + 4 * (entry + index). (rt10) Indexing through
 			// &c_unk0x530c78 only worked hooked (redirected to the original's .rdata): the standalone exe has no
 			// table after its float and crashed on a garbage name when a saved game with progress was continued.
-			String24 name(g_unk0x530c7c[slot + i * 2 - 1]);
+			String24 name(Positions[slot + i * 2 - 1]);
 			cDirectionalObj* spot = (cDirectionalObj*) cObject::GetcObject(name, 1, 0);
 			character->SetPos(spot->m_pos);
 			character->SetRot(spot->m_rot);

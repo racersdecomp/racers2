@@ -12,7 +12,7 @@
 cRegisterAwardDisplay g_awardDisplayFactory = cRegisterAwardDisplay("cAwardDisplay");
 
 // GLOBAL: LEGORACERS2 0x541b64
-cObjectFactory* g_unk0x541b64 = &g_awardDisplayFactory;
+cObjectFactory* pRegisterAwardDisplay = &g_awardDisplayFactory;
 
 // SYNTHETIC: LEGORACERS2 0x4391c0
 // cAwardDisplay::`scalar deleting destructor'

@@ -50,10 +50,10 @@ sInitScrollingMenuTier CharacterBuilderMenuTiers[5] = {
 };
 
 // GLOBAL: LEGORACERS2 0x544be8
-int g_unk0x544be8 = 5;
+int NumCharacterBuilderMenuTiers = 5;
 
 // GLOBAL: LEGORACERS2 0x544bf0
-cScrollingMenu::sInitScrollingMenuItem g_unk0x544bf0[34] = {
+cScrollingMenu::sInitScrollingMenuItem CharacterBuilderMenuItems[34] = {
 	{ 0, 1, 0, "Game Data\\Frontend\\Body Parts\\head_goofy.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
 	{ 0, 1, 1, "Game Data\\Frontend\\Body Parts\\head_sanister.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
 	{ 0, 1, 2, "Game Data\\Frontend\\Body Parts\\head_rock_raider.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
@@ -91,7 +91,7 @@ cScrollingMenu::sInitScrollingMenuItem g_unk0x544bf0[34] = {
 };
 
 // GLOBAL: LEGORACERS2 0x5454f8
-int g_unk0x5454f8 = 34;
+int NumCharacterBuilderMenuItems = 34;
 
 // FUNCTION: LEGORACERS2 0x463ec0
 cCharacterBuilderManager::cCharacterBuilderManager()
@@ -109,7 +109,7 @@ cCharacterBuilderManager::~cCharacterBuilderManager()
 
 // The icon table of the builder screen (25 sprites: pegs, logo parts, arrows...).
 // GLOBAL: LEGORACERS2 0x543f50
-sInitOverlayProps g_unk0x543f50[25] = {
+sInitOverlayProps CharBuilderProps[25] = {
 	{"b0", 0.0f, 0.25f, 1.0f, 1.0f, 0.1f, 0.125f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 2, 4},
 	{"b1", 0.0f, 0.0f, 1.0f, 0.13f, 0.1f, 0.13f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 2, 4},
 	{"racers_logo1", 0.0f, 0.0f, 0.1f, 0.13f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\LR2 Logo\\Ch Builder logo 01.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 0, 6},
@@ -138,7 +138,7 @@ sInitOverlayProps g_unk0x543f50[25] = {
 };
 
 // GLOBAL: LEGORACERS2 0x5445f4
-int g_unk0x5445f4 = 25;
+int NumCharBuilderProps = 25;
 
 // Height of one quarter-screen-wide square tile. The macro's extra paren layer matters: use it at every site.
 #define CB_TILE_HEIGHT (cScrollingMenu::ASPECT_RATIO * 0.25f)
@@ -149,7 +149,7 @@ int g_unk0x5445f4 = 25;
 void cCharacterBuilderManager::Initialise(cFont* p_font)
 {
 	m_font = p_font;
-	m_overlays.Build(g_unk0x543f50, g_unk0x5445f4);
+	m_overlays.Build(CharBuilderProps, NumCharBuilderProps);
 	BuildScrollingMenu();
 	m_unk0x2770 = m_font;
 	sTextStringProps textDesc;
@@ -426,22 +426,22 @@ void cCharacterBuilderManager::BuildScrollingMenu()
 {
 	m_menu.BeginBuild();
 	int i = 0;
-	if (0 < g_unk0x544be8) {
+	if (0 < NumCharacterBuilderMenuTiers) {
 		sInitScrollingMenuTier* tier = CharacterBuilderMenuTiers;
 		do {
 			m_menu.AddTier(*tier);
 			i++;
 			tier++;
-		} while (i < g_unk0x544be8);
+		} while (i < NumCharacterBuilderMenuTiers);
 	}
 	i = 0;
-	if (0 < g_unk0x5454f8) {
-		cScrollingMenu::sInitScrollingMenuItem* item = g_unk0x544bf0;
+	if (0 < NumCharacterBuilderMenuItems) {
+		cScrollingMenu::sInitScrollingMenuItem* item = CharacterBuilderMenuItems;
 		do {
 			m_menu.AddItem(*item, 1);
 			i++;
 			item++;
-		} while (i < g_unk0x5454f8);
+		} while (i < NumCharacterBuilderMenuItems);
 	}
 	m_menu.SetFont(m_font);
 	m_menu.EndBuild();

@@ -53,6 +53,6 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc); // 0x4598e0
 };
 
-extern cObjectFactory* g_unk0x5435a8;
+extern cObjectFactory* pMechAIObj;
 
 #endif // MECHAI_H

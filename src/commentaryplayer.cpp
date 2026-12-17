@@ -33,7 +33,7 @@ sAsyncRead g_asyncReadTable[32];
 int g_commentaryCount;
 
 // GLOBAL: LEGORACERS2 0x54b728
-unsigned int g_unk0x54b728 = 0x1000;
+unsigned int g_commentaryWriteCursor = 0x1000; // IDirectSoundBuffer::Lock offset of the next write. UNSURE-NAME
 
 // FUNCTION: LEGORACERS2 0x4f2110
 cCommentaryPlayer::cCommentaryPlayer(int p_file, LPDIRECTSOUND p_dsound, int p_rate, int p_channels)
@@ -96,7 +96,7 @@ void cCommentaryPlayer::FillBuffer()
 		DWORD write = 0;
 		DWORD play = 0;
 		m_buffer->GetCurrentPosition(&play, &write);
-		unsigned int start = g_unk0x54b728;
+		unsigned int start = g_commentaryWriteCursor;
 		unsigned int end = start + 0x2000;
 		if ((play <= start || end <= play) && (start <= play || end <= 0x5622 || end - 0x5622 <= play)) {
 			char* staging = &m_staging[0];
@@ -111,17 +111,17 @@ void cCommentaryPlayer::FillBuffer()
 				DWORD size1;
 				void* ptr2;
 				DWORD size2;
-				if (m_buffer->Lock(g_unk0x54b728, 0x2000, &ptr1, &size1, &ptr2, &size2, 0) == DS_OK) {
+				if (m_buffer->Lock(g_commentaryWriteCursor, 0x2000, &ptr1, &size1, &ptr2, &size2, 0) == DS_OK) {
 					CopyBytes(ptr1, staging, size1);
-					g_unk0x54b728 += size1;
+					g_commentaryWriteCursor += size1;
 					if (size2) {
 						CopyBytes(ptr2, &m_staging[size1], size2);
-						g_unk0x54b728 = size2;
+						g_commentaryWriteCursor = size2;
 					}
 					m_buffer->Unlock(ptr1, size1, ptr2, size2);
 				}
-				if (g_unk0x54b728 >= 0x5622) {
-					g_unk0x54b728 = 0;
+				if (g_commentaryWriteCursor >= 0x5622) {
+					g_commentaryWriteCursor = 0;
 				}
 				m_clipActive = 0;
 			}
@@ -130,20 +130,20 @@ void cCommentaryPlayer::FillBuffer()
 				DWORD size1;
 				void* ptr2;
 				DWORD size2;
-				if (m_buffer->Lock(g_unk0x54b728, decoded, &ptr1, &size1, &ptr2, &size2, 0) == DS_OK) {
+				if (m_buffer->Lock(g_commentaryWriteCursor, decoded, &ptr1, &size1, &ptr2, &size2, 0) == DS_OK) {
 					CopyBytes(ptr1, staging, size1);
-					g_unk0x54b728 += size1;
+					g_commentaryWriteCursor += size1;
 					if (size2) {
 						CopyBytes(ptr2, &m_staging[size1], size2);
-						g_unk0x54b728 = size2;
+						g_commentaryWriteCursor = size2;
 					}
 					m_buffer->Unlock(ptr1, size1, ptr2, size2);
 				}
 				else {
 					__asm int 3
 				}
-				if (g_unk0x54b728 >= 0x5622) {
-					g_unk0x54b728 = 0;
+				if (g_commentaryWriteCursor >= 0x5622) {
+					g_commentaryWriteCursor = 0;
 					return;
 				}
 			}

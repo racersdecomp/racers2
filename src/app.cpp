@@ -28,7 +28,7 @@
 // 0x49a5f0, 0x49a600: dynamic initialiser for maths.h's DOUBLE_PI (compiler-generated).
 
 // GLOBAL: LEGORACERS2 0x549780
-int g_unk0x549780[2] = {BST_UNCHECKED, BST_CHECKED};
+int g_buttonCheckStates[2] = {BST_UNCHECKED, BST_CHECKED}; // BM_SETCHECK state per bool. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x549788
 const char* cLegoRacer2Application::m_pConfigFileDirName = "Saved Games";
@@ -146,14 +146,14 @@ BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lP
 			gpDisplayChars->m_tripleBuffer = value;
 		}
 
-		SendDlgItemMessageA(p_hDlg, 1000, BM_SETCHECK, g_unk0x549780[gpDisplayChars->m_dithering], 0);
-		SendDlgItemMessageA(p_hDlg, 1001, BM_SETCHECK, g_unk0x549780[gpDisplayChars->m_antiAliasing], 0);
-		SendDlgItemMessageA(p_hDlg, 1002, BM_SETCHECK, g_unk0x549780[gpDisplayChars->m_writeOnlyVBs], 0);
-		SendDlgItemMessageA(p_hDlg, 1003, BM_SETCHECK, g_unk0x549780[gpDisplayChars->m_largeVBs], 0);
-		SendDlgItemMessageA(p_hDlg, 1004, BM_SETCHECK, g_unk0x549780[gpDisplayChars->m_hardwareTnL], 0);
-		SendDlgItemMessageA(p_hDlg, 1005, BM_SETCHECK, g_unk0x549780[gpDisplayChars->m_nvidia], 0);
-		SendDlgItemMessageA(p_hDlg, 1006, BM_SETCHECK, g_unk0x549780[gpDisplayChars->m_vsync], 0);
-		SendDlgItemMessageA(p_hDlg, 1007, BM_SETCHECK, g_unk0x549780[gpDisplayChars->m_tripleBuffer], 0);
+		SendDlgItemMessageA(p_hDlg, 1000, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_dithering], 0);
+		SendDlgItemMessageA(p_hDlg, 1001, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_antiAliasing], 0);
+		SendDlgItemMessageA(p_hDlg, 1002, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_writeOnlyVBs], 0);
+		SendDlgItemMessageA(p_hDlg, 1003, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_largeVBs], 0);
+		SendDlgItemMessageA(p_hDlg, 1004, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_hardwareTnL], 0);
+		SendDlgItemMessageA(p_hDlg, 1005, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_nvidia], 0);
+		SendDlgItemMessageA(p_hDlg, 1006, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_vsync], 0);
+		SendDlgItemMessageA(p_hDlg, 1007, BM_SETCHECK, g_buttonCheckStates[gpDisplayChars->m_tripleBuffer], 0);
 
 		RegCloseKey(key);
 		break;

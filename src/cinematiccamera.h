@@ -85,7 +85,7 @@ public:
 extern void* gpNULLCamera;
 
 class cObjectFactory;
-extern cObjectFactory* g_unk0x5435bc;
-extern cObjectFactory* g_unk0x5435c0;
+extern cObjectFactory* pRegisterCamera;
+extern cObjectFactory* pRegisterCameraTarget;
 
 #endif // CINEMATICCAMERA_H

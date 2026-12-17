@@ -104,12 +104,12 @@ cReverbArea::cReverbArea(sInitReverbArea* p_desc)
 // GLOBAL: LEGORACERS2 0x56cd58
 cRegisterReverbArea g_reverbAreaFactory = cRegisterReverbArea("cReverbArea");
 // GLOBAL: LEGORACERS2 0x542260
-cObjectFactory* g_unk0x542260 = &g_reverbAreaFactory;
+cObjectFactory* pRegisterReverbArea = &g_reverbAreaFactory;
 
 // GLOBAL: LEGORACERS2 0x56cd38
 cRegisterReverbGateway g_reverbGatewayFactory = cRegisterReverbGateway("cReverbGateway");
 // GLOBAL: LEGORACERS2 0x542264
-cObjectFactory* g_unk0x542264 = &g_reverbGatewayFactory;
+cObjectFactory* pRegisterReverbGateway = &g_reverbGatewayFactory;
 
 // 0x43d230 is maths.h's Vector::operator-= (its out-of-line copy lands here after its first caller above, like
 // operator*= 0x43d1d0 and operator+= 0x43d200).
@@ -483,5 +483,5 @@ int cSoundInterface::GetReverbType()
 // GLOBAL: LEGORACERS2 0x56cd98
 cRegisterReverbInit g_reverbInitFactory = cRegisterReverbInit("cReverbInit");
 // GLOBAL: LEGORACERS2 0x542268
-cObjectFactory* g_unk0x542268 = &g_reverbInitFactory;
+cObjectFactory* pRegisterReverbInit = &g_reverbInitFactory;
 

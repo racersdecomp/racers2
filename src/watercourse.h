@@ -114,6 +114,6 @@ public:
 	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWaterCourse((sInitWaterCourse*) p_desc); }
 };
 
-extern cObjectFactory* g_unk0x54ba5c;
+extern cObjectFactory* pRegisterWaterCourse;
 
 #endif // WATERCOURSE_H

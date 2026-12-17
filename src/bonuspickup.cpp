@@ -297,4 +297,4 @@ cObject* cRegisterBonusPickup::MakeGameObj(int p_unused, void* p_desc)
 static cRegisterBonusPickup g_bonusPickupFactory;
 
 // GLOBAL: LEGORACERS2 0x549334
-cObjectFactory* g_unk0x549334 = &g_bonusPickupFactory;
+cObjectFactory* pRegisterBonusPickup = &g_bonusPickupFactory;

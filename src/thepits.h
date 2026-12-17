@@ -20,6 +20,6 @@ public:
 };
 
 class cObjectFactory;
-extern cObjectFactory* g_unk0x543508;
+extern cObjectFactory* pRegisterThePits;
 
 #endif // THEPITS_H

@@ -16,7 +16,7 @@
 // strings of the functions before it (D14).
 
 // GLOBAL: LEGORACERS2 0x547358
-cObjectFactory* g_unk0x547358 = &g_boulderSpitterFactory;
+cObjectFactory* pRegisterBoulderSpitter = &g_boulderSpitterFactory;
 
 // FUNCTION: LEGORACERS2 0x46f740
 cBoulderSpitter::cBoulderSpitter(sInitBoulderSpitter* p_desc)

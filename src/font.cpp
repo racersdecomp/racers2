@@ -360,7 +360,7 @@ int cFont::GetCharacterWidth(wchar_t* p_text, int& p_length, float& p_width)
 		return 1;
 	}
 
-	cSpecialCharManager* glyphs = g_unk0x679b74;
+	cSpecialCharManager* glyphs = g_overlayManager.m_pSpecialCharManager;
 	if (glyphs) {
 		if (glyphs->IsCharASpecialCharIcon(p_text, p_length)) {
 			p_width = glyphs->GetSpecialCharIconWidth(p_text, p_length, this);

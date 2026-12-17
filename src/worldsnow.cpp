@@ -526,5 +526,5 @@ void cWorldSnowManager::ShutDownObject()
 cRegisterWorldSnow g_worldSnowFactory = cRegisterWorldSnow("cWorldSnow");
 
 // GLOBAL: LEGORACERS2 0x54714c
-cObjectFactory* g_unk0x54714c = &g_worldSnowFactory;
+cObjectFactory* pRegisterWorldSnow = &g_worldSnowFactory;
 

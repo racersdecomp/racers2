@@ -35,7 +35,7 @@ const float g_fwMaxRise = 1.545f;
 cRegisterFireWork fireWorkFactory = cRegisterFireWork("cFireWork");
 
 // GLOBAL: LEGORACERS2 0x5475d0
-cObjectFactory* g_unk0x5475d0 = &fireWorkFactory;
+cObjectFactory* pRegisterFireWork = &fireWorkFactory;
 
 // FUNCTION: LEGORACERS2 0x474330
 cFireWork::cFireWork()

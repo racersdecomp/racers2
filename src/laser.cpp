@@ -292,4 +292,4 @@ cObject* cRegisterLaser::MakeGameObj(int p_unused, void* p_desc)
 cRegisterLaser g_laserFactory = cRegisterLaser("cLaser");
 
 // GLOBAL: LEGORACERS2 0x5478ec
-cObjectFactory* g_unk0x5478ec = &g_laserFactory;
+cObjectFactory* pRegisterLaser = &g_laserFactory;

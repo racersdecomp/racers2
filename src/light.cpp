@@ -27,7 +27,7 @@ public:
 static cRegisterLightDir g_directionalLightFactory;
 
 // GLOBAL: LEGORACERS2 0x54b9d8
-cObjectFactory* g_unk0x54b9d8 = &g_directionalLightFactory;
+cObjectFactory* pRegisterLightDir = &g_directionalLightFactory;
 
 // VTABLE: LEGORACERS2 0x537344
 class cPointLightFactory : public cObjectFactory {
@@ -40,7 +40,7 @@ public:
 static cPointLightFactory g_pointLightFactory;
 
 // GLOBAL: LEGORACERS2 0x54b9dc
-cObjectFactory* g_unk0x54b9dc = &g_pointLightFactory;
+cObjectFactory* pRegisterLightPoint = &g_pointLightFactory;
 
 // FUNCTION: LEGORACERS2 0x4ffaf0
 cObject* cPointLightFactory::MakeGameObj(int p_unused, void* p_desc)
@@ -60,7 +60,7 @@ public:
 static cSpotLightFactory g_spotLightFactory;
 
 // GLOBAL: LEGORACERS2 0x54b9e0
-cObjectFactory* g_unk0x54b9e0 = &g_spotLightFactory;
+cObjectFactory* pRegisterLightSpot = &g_spotLightFactory;
 
 // VTABLE: LEGORACERS2 0x5373b8
 class cRegisterModelAndSpotLight : public cObjectFactory {
@@ -74,7 +74,7 @@ public:
 static cRegisterModelAndSpotLight g_modelAndSpotLightFactory;
 
 // GLOBAL: LEGORACERS2 0x54b9e4
-cObjectFactory* g_unk0x54b9e4 = &g_modelAndSpotLightFactory;
+cObjectFactory* pRegisterModelAndSpotLight = &g_modelAndSpotLightFactory;
 
 // 0x4ffd40 / 0x4ffd60 (cSpotLight) and 0x4fff70 / 0x4fffc0 / 0x5000c0 (cModelAndSpotLight) are in-class in
 // light.h (PS2 multidefs); the original emits them in the flushes after the two MakeGameObj, in that order.

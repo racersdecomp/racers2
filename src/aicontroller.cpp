@@ -73,7 +73,7 @@ const int g_unk0x531f18[2] = {tAIDataCheckpoint, tAIDataObstacle};
 cRegisterBergAIObject g_aiControllerFactory = cRegisterBergAIObject("cBergAIObject");
 
 // GLOBAL: LEGORACERS2 0x543560
-cObjectFactory* g_unk0x543560 = &g_aiControllerFactory;
+cObjectFactory* pBergAIObj = &g_aiControllerFactory;
 
 // FUNCTION: LEGORACERS2 0x453480
 cAIController::cAIController(sObjectDesc* p_desc) : cLegoAIObject(p_desc)

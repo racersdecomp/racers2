@@ -846,12 +846,12 @@ struct sDepthFormats {
 	int m_formats[6];
 	int m_count;
 };
-extern sDepthFormats g_unk0x549e00;
-extern sDepthFormats g_unk0x549e1c;
+extern sDepthFormats g_depthFormats16;
+extern sDepthFormats g_depthFormats32;
 
 unsigned int GetChannelLostBits(unsigned int p_max);
 
-extern const int g_unk0x536bac[6];
+extern const int g_d3dPrimitiveTypes[6];
 extern IDirect3DSurface8* g_savedRenderTarget;
 extern D3DVIEWPORT8* g_savedViewport;
 extern HRESULT g_createDeviceResult;

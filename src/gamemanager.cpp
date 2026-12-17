@@ -161,8 +161,8 @@ void cGameManager::InitialiseInitRaceData()
 void sGameData::SetPlayerName(const sPlayerName& p_name, int p_index)
 {
 	m_playerName[p_index] = p_name;
-	if (g_unk0x679b74 != 0) {
-		g_unk0x679b74->SetPlayerName(p_name, p_index);
+	if (g_overlayManager.m_pSpecialCharManager != 0) {
+		g_overlayManager.m_pSpecialCharManager->SetPlayerName(p_name, p_index);
 	}
 }
 

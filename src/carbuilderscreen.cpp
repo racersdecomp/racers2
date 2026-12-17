@@ -116,7 +116,7 @@ inline sCarBuilderEntry::sCarBuilderEntry(int p_type, const Vector& p_a, const V
 }
 
 // 0x466470: the dynamic initialiser of the wheel placement table, one entry per chassis of
-// g_unk0x546b94 (41): the wheel model index (gLegoWheelModelFileNames), the wheel offset (m_a: x, y, z) and the
+// ChassisNames (41): the wheel model index (gLegoWheelModelFileNames), the wheel offset (m_a: x, y, z) and the
 // half extents of the wheel box (m_b.x, m_b.z). The last entry keeps the default constructor.
 // GLOBAL: LEGORACERS2 0x570e08
 sCarBuilderEntry WheelData[41] = {
@@ -329,7 +329,7 @@ void cCarBuilderManager::Initialise(cFont* p_font, int p_player)
 
 	m_unk0x24 = new cCarDisplay(m_object->m_uniqueBricks);
 	m_unk0x24->Initialise();
-	m_menuA.Build(g_unk0x5461b8, g_unk0x5468a0);
+	m_menuA.Build(CarBuilderProps, NumCarBuilderProps);
 	BuildScrollingMenu();
 	// gpRenderer directly, not cRenderer::Instance(): the accessor is one more inline site after `new cBrickManager`,
 	// which shrinks the share of the ctor below the sBrickCell element ctor (direct-call loop instead of the
@@ -979,11 +979,11 @@ void cCarBuilderManager::BuildScrollingMenu()
 	int sel;
 
 	m_menuB.BeginBuild();
-	for (i = 0; i < g_unk0x545c30; i++) {
+	for (i = 0; i < NumCarBuilderMenuTiers; i++) {
 		m_menuB.AddTier(CarBuilderMenuTiers[i]);
 	}
-	for (i = 0; i < g_unk0x545fc4; i++) {
-		m_menuB.AddItem(g_unk0x545c50[i], 1);
+	for (i = 0; i < NumCarBuilderMenuItems; i++) {
+		m_menuB.AddItem(CarBuilderMenuItems[i], 1);
 	}
 
 	sel = -1;
@@ -1617,7 +1617,7 @@ void cCarBuilderManager::GetDriverPos(Vector& p_out)
 }
 
 // GLOBAL: LEGORACERS2 0x546b94
-char* g_unk0x546b94[41] = {
+char* ChassisNames[41] = {
 	"sandy police chassis", "Chassis beach bug", "Chassis CG4x4", "Chassis digger", "Chassis dumptruck",
 	"Chassis firetruck", "Chassis postvan", "Sandy Bonus Car", "arctic utility chassis",
 	"arctic skidoo chassis", "arctic buggy chassis", "arctic arm vehicle chassis",
@@ -1633,7 +1633,7 @@ char* g_unk0x546b94[41] = {
 int cCarBuilderManager::GetChassisIndexFromChassisName(char* p_name)
 {
 	int i = 0;
-	char** entry = g_unk0x546b94;
+	char** entry = ChassisNames;
 	do {
 		if (!cLegoUniqueBlocks::FindStringInString(*entry, p_name)) {
 			entry++;
@@ -1642,7 +1642,7 @@ int cCarBuilderManager::GetChassisIndexFromChassisName(char* p_name)
 		else {
 			return i;
 		}
-	} while ((int) entry < (int) &g_unk0x546b94[41]);
+	} while ((int) entry < (int) &ChassisNames[41]);
 	return -1;
 }
 

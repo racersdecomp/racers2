@@ -272,9 +272,9 @@ public:
 };
 
 class cObjectFactory;
-extern cObjectFactory* g_unk0x54b9d8;
-extern cObjectFactory* g_unk0x54b9e0;
-extern cObjectFactory* g_unk0x54b9dc;
-extern cObjectFactory* g_unk0x54b9e4;
+extern cObjectFactory* pRegisterLightDir;
+extern cObjectFactory* pRegisterLightSpot;
+extern cObjectFactory* pRegisterLightPoint;
+extern cObjectFactory* pRegisterModelAndSpotLight;
 
 #endif // LIGHT_H

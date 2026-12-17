@@ -22,7 +22,7 @@
 // strings of the functions before it (D14).
 
 // GLOBAL: LEGORACERS2 0x5478f8
-cObjectFactory* g_unk0x5478f8 = &g_shootingStarsFactory;
+cObjectFactory* pRegisterShootingStars = &g_shootingStarsFactory;
 
 // FUNCTION: LEGORACERS2 0x479060
 cShootingStars::cShootingStars(sInitShootingStars* p_desc) : cObject(tGeneral, p_desc, 0)

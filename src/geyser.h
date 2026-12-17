@@ -71,6 +71,6 @@ public:
 	}
 };
 
-extern cObjectFactory* g_unk0x5477e0;
+extern cObjectFactory* pRegisterGeyser;
 
 #endif // GEYSER_H

@@ -31,7 +31,7 @@ public:
 cRegisterCinematicCamera g_cinematicCameraFactory;
 
 // GLOBAL: LEGORACERS2 0x5435bc
-cObjectFactory* g_unk0x5435bc = &g_cinematicCameraFactory;
+cObjectFactory* pRegisterCamera = &g_cinematicCameraFactory;
 
 // VTABLE: LEGORACERS2 0x532300
 class cRegisterCinematicTarget : public cObjectFactory {
@@ -45,7 +45,7 @@ public:
 cRegisterCinematicTarget g_cinematicTargetFactory;
 
 // GLOBAL: LEGORACERS2 0x5435c0
-cObjectFactory* g_unk0x5435c0 = &g_cinematicTargetFactory;
+cObjectFactory* pRegisterCameraTarget = &g_cinematicTargetFactory;
 
 // cCinematicCamera's description (PS2 sInit naming; UNSURE-NAME, no PS2 layout): identity placement and an int,
 // m_unk0x50, read back by the ctor. The default values are the null camera's: name "NoName", parent "",

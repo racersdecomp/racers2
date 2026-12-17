@@ -27,7 +27,7 @@ char* g_unk0x53fa18[2] = {
 	"ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!\"?,.+=()[]#*\\'`;-/:\xc0\xc1\xc2\xc4\xc5\xc6\xdf\xc7\xc8\xc9\xca\xcb\xcc\xcd\xce\xcf\xd1\xd2\xd3\xd4\xd6\xd8\x8c\xd9\xda\xdb\xdc\xa1\xbf\xba"
 };
 // GLOBAL: LEGORACERS2 0x53fa20
-sFontDef g_unk0x53fa20[4] = {
+sFontDef LegoFontInitData[4] = {
 	{ "game data\\fonts\\small_font.tga", -1, 0, 30, 1, 1.0f, 0.7f },
 	{ "game data\\fonts\\normal_font.tga", -1, 1, 60, 1, 1.0f, 0.7f },
 	{ g_emptyName, 0, -1, 30, 1, 1.0f, 1.0f },
@@ -87,14 +87,14 @@ void cLegoFontManager::LoadFonts(eLegoFontMode FontMode)
 	GetFontRange(FontMode, &FirstFont, &LastFont);
 	for (int i = FirstFont; i <= LastFont; i++) {
 		if (m_pFonts[i] == 0) {
-			const sFontDef* def = &g_unk0x53fa20[i];
+			const sFontDef* def = &LegoFontInitData[i];
 			if (def->m_parent == -1) {
 				m_pFonts[i] = new cFont(i, def->m_file, (unsigned char*) g_unk0x53fa18[def->m_kind], def->m_a, def->m_b);
 				m_FontCharOrderIndex[i] = def->m_kind;
 			}
 			else {
 				m_pFonts[i] = new cFont(2, m_pFonts[def->m_parent]);
-				m_FontCharOrderIndex[i] = g_unk0x53fa20[def->m_parent].m_kind;
+				m_FontCharOrderIndex[i] = LegoFontInitData[def->m_parent].m_kind;
 			}
 			cFont* font = m_pFonts[i];
 			font->SetSize(def->m_scale, def->m_scale);

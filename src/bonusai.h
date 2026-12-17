@@ -37,6 +37,6 @@ public:
 };
 
 class cObjectFactory;
-extern cObjectFactory* g_unk0x543578;
+extern cObjectFactory* pBonusAIObj;
 
 #endif // BONUSAI_H

@@ -151,6 +151,6 @@ public:
 };
 
 class cObjectFactory;
-extern cObjectFactory* g_unk0x54aaa0;
+extern cObjectFactory* pRegisterWaterFall;
 
 #endif // WATERFALL_H

@@ -42,7 +42,7 @@ const int c_sunFlareTexture[21] = {0, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 1, 
 // strings of the functions before it (D14).
 
 // GLOBAL: LEGORACERS2 0x547248
-cObjectFactory* g_unk0x547248 = &g_sunFlareFactory;
+cObjectFactory* pRegisterSunFlare = &g_sunFlareFactory;
 
 // FUNCTION: LEGORACERS2 0x46ebc0
 cSunFlare::cSunFlare(sInitSunFlare* p_desc) : cObject(tGeneralP4, p_desc, 0)

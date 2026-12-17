@@ -740,7 +740,7 @@ public:
 cRegisterWaterFall g_waterFallFactory = cRegisterWaterFall("cWaterFall");
 
 // GLOBAL: LEGORACERS2 0x54aaa0
-cObjectFactory* g_unk0x54aaa0 = &g_waterFallFactory;
+cObjectFactory* pRegisterWaterFall = &g_waterFallFactory;
 
 // FUNCTION: LEGORACERS2 0x4cfe60
 cSteamPoint::cSteamPoint(sInitSteamPoint* p_desc) : cObject(tGeneral, p_desc, 0)
