@@ -218,6 +218,8 @@ def main():
 #            line, '-' when no hit shows it; the reason names the real type and the owner. Its hits stop counting as
 #            raw / enum but the row keeps the file open until it is removed)
 #            | desc (3rd column is then n/a, done or open)
+#            | unsure-type (a view cast on an evidenced distinct record whose member type is unknown; reviewed like
+#            inherent and shown as 'inh'; plan_1218 ledger label, op177)
 #   3rd col  a line number or 'a-b' line range (fragile), a regex searched in the hit's source line, '*' = every hit of that item in the
 #            file, or '*N' = every hit while there are <= N of them (extra hits stay open). A bare '*' is REJECTED (its
 #            hits stay open); line-number rows are flagged (they rot). Both print as warnings, as does a debt row whose
@@ -450,9 +452,9 @@ def closure_rows(only=None):
         rawn = rawrev = inh_n = debt_n = 0; auto = collections.Counter()
         for st, rw in ((t, raw), (ht, hraw)):
             hl = _hits(st, rw, rxs, auto)
-            o, r = _review(hl, pat('raw', 'inherent', 'debt'))
+            o, r = _review(hl, pat('raw', 'inherent', 'unsure-type', 'debt'))
             rawn += o; rawrev += r
-            inh_n += _review(hl, pat('inherent'))[1]
+            inh_n += _review(hl, pat('inherent', 'unsure-type'))[1]
             debt_n += _review(hl, pat('debt'))[1]
         lines = raw.split('\n')
         enumh = []

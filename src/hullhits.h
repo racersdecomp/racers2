@@ -3,6 +3,7 @@
 
 #include "collisiongrid.h"
 #include "hullmodel.h"
+#include "vec3.h"
 
 class scOBox;
 
@@ -35,23 +36,34 @@ struct scEdge {
 	const scTriangle* m_d; // 0x0c
 };
 
-// Storage for one contact record of the hull search: cCollisionInfo's bytes (0x4c) without its constructor, so
-// scColl stays an aggregate and the big stack object is built without element-ctor loops. Measured both ways:
+// One contact record of the hull search: cCollisionInfo's layout (0x4c) without its constructor, so scColl stays an
+// aggregate and the big stack object is built without element-ctor loops. Measured both ways:
 // PS2 scShape::Intersect(scSphere&) (0x262280) and Intersect(scOBox&) (0x262b80) emit no element ctors for scColl
 // while cCollisionInfo's array in scCollisionManager does (0x228cb0); on PC, typing the three arrays cCollisionInfo
 // drops 0x4f97f0 / 0x4f9d50 98.87 -> 27 (frame 0x1abc -> 0x1aa0) and inlines the out-of-line
-// RemoveSpuriousCollisions 0x4f9cb0 away (op166). VC6 refuses a union with a class-type member (C2620). Every
-// use reads the record as cCollisionInfo, so the storage has no members of its own: the Add*Collision slot
-// allocators hand a slot out as cCollisionInfo* and ProcessContacts (hullgeom.cpp) copies it as one. A named inline
-// accessor instead of those casts costs inliner budget (op166: 0x4f97f0 43.87, 0x4f9d50 54.75, 0x50ba00 94.04).
+// RemoveSpuriousCollisions 0x4f9cb0 away (op166). VC6 refuses a union with a class-type member (C2620).
 // A distinct record type, not a twin (op176, PS2 disassembly): cCollisionInfo has a (empty) constructor - the PS2
 // scCollisionManager ctor runs an empty 0x4c-stride element loop over its 0x100 records (0x228cc8..0x228cdc) -
 // while scShape::Intersect(scSphere&) builds its scColl at sp+0xb0 with no loop, only the head stores (0x262378).
-// The PS2 scColl member list is not in the debug info, so the name is ours.
-// UNSURE-NAME
+// So the record held ctor-free 3-float members: written here with the plain sVec3 (vec3.h), the same type as the
+// terrain tile corners and the occlusion box corners (op177: byte-neutral, 0 score changes over the whole build).
+// The hull code still reaches the record as cCollisionInfo (the Add*Collision slot allocators return it as one,
+// ProcessContacts copies it as one): every write uses Vector operations (*=, AddScaled, GetLengthSquared,
+// FindCollisionDepth(Vector&)) and PS2 RemoveSpuriousCollisions takes cCollisionInfo*, so the view at that boundary
+// stays. A named inline accessor instead of those casts costs inliner budget (op166: 0x4f97f0 43.87, 0x4f9d50
+// 54.75, 0x50ba00 94.04). The PS2 scColl member list is not in the debug info: name and member type are ours.
+// UNSURE-NAME UNSURE-TYPE
 // SIZE 0x4c
 struct sCollisionInfoSlot {
-	char m_bytes[0x4c];
+	sVec3 m_pointA;             // 0x00
+	sVec3 m_normal;             // 0x0c
+	sVec3 m_depthDir;           // 0x18
+	float m_depth;              // 0x24
+	cAtomPhysics* m_objects[2]; // 0x28
+	sVec3 m_relVel;             // 0x30
+	sVec3 m_pointB;             // 0x3c
+	unsigned short m_flags;     // 0x48
+	unsigned short m_unk0x4a;   // 0x4a
 };
 
 // PS2 scColl (scTriangle.cpp: AddPointCollision, FindCoplanarPlane).
