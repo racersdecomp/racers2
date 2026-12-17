@@ -2074,3 +2074,4 @@ T5:op187	g_unk0x549780	g_buttonCheckStates
 T5:op187	g_unk0x679b6c	g_overlayManager.m_bSplitScreenHorizontal
 T5:op187	g_unk0x679b70	g_overlayManager.m_pLocalisationManager
 T5:op187	g_unk0x679b74	g_overlayManager.m_pSpecialCharManager
+A:son283	g_unk0x53fa18	FontCharOrder
