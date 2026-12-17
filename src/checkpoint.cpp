@@ -113,7 +113,7 @@ struct sGateVec : public Vector {};
 static inline sGateVec GateSub(const Vector& p_a, const Vector& p_b) // HELPER-FIT
 {
 	sGateVec r;
-	*(Vector*) &r = p_a;
+	r.Vector::operator=(p_a);
 	r -= p_b;
 	return r;
 }
@@ -595,7 +595,7 @@ Vector* cCheckPointObjectInfo::GetCPDir()
 			up.m_y = 0;
 			up.m_z = 1.0f;
 			NearestCPDirNormalised = 1;
-			(Vector&) m_direction = up;
+			m_direction = up;
 		}
 	}
 
@@ -614,7 +614,7 @@ void cCheckPointObjectInfo::ResetInfo()
 	zero.m_y = 0;
 	zero.m_z = 0;
 	CurrentCPIndex = 0;
-	(Vector&) m_direction = zero;
+	m_direction = zero;
 	m_distance = 0;
 	m_lap = 0;
 	m_progress = 0;

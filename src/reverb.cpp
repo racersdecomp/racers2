@@ -16,7 +16,7 @@
 
 inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_pos(p_desc->m_placement.m_pos),
-	  m_unk0xa0(*(int*) &p_desc->m_placement.m_surfaceIndex),
+	  m_unk0xa0(p_desc->m_placement.m_surfaceIndex),
 	  m_radiusSq(-1.0f)
 {
 	InitQuad(p_desc);

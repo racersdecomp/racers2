@@ -90,11 +90,16 @@ struct sIdPair {
 	int operator==(const sIdPair& p_other);  // 0x507860
 	int GetLo();                       // 0x507890
 	int GetHi();                       // 0x5078a0
-	int GetKey();                      // 0x5078b0
+	int GetKey() const;                // 0x5078b0
 	void SetKey(int p_key);            // folded into 0x47c260 (cScriptActor::SetSkeleton), see sclist32.cpp
 
-	unsigned short m_lo; // 0x00
-	unsigned short m_hi; // 0x02
+	union {
+		struct {
+			unsigned short m_lo; // 0x00
+			unsigned short m_hi; // 0x02
+		};
+		int m_key; // 0x00 both halves as one key
+	};
 };
 
 // SIZE 0x08

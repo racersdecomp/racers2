@@ -42,7 +42,7 @@ sIdPair::sIdPair(int p_key)
 // population, which the compiler's numbering ties depend on, stays as it was).
 void sIdPair::SetKey(int p_key)
 {
-	*(int*) this = p_key;
+	m_key = p_key;
 }
 
 // FUNCTION: LEGORACERS2 0x5077e0
@@ -61,19 +61,19 @@ sIdPair::sIdPair(int p_first, int p_second)
 // FUNCTION: LEGORACERS2 0x507800
 int sIdPair::operator<(const sIdPair& p_other)
 {
-	return GetKey() < ((sIdPair&) p_other).GetKey();
+	return GetKey() < p_other.GetKey();
 }
 
 // FUNCTION: LEGORACERS2 0x507830
 int sIdPair::operator>=(const sIdPair& p_other)
 {
-	return GetKey() >= ((sIdPair&) p_other).GetKey();
+	return GetKey() >= p_other.GetKey();
 }
 
 // FUNCTION: LEGORACERS2 0x507860
 int sIdPair::operator==(const sIdPair& p_other)
 {
-	return GetKey() == ((sIdPair&) p_other).GetKey();
+	return GetKey() == p_other.GetKey();
 }
 
 // FUNCTION: LEGORACERS2 0x507890
@@ -89,9 +89,9 @@ int sIdPair::GetHi()
 }
 
 // FUNCTION: LEGORACERS2 0x5078b0 FOLDED
-int sIdPair::GetKey()
+int sIdPair::GetKey() const
 {
-	return *(int*) this;
+	return m_key;
 }
 
 

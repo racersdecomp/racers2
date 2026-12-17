@@ -91,17 +91,17 @@ void cWeaponIcespikes::InitialiseObject()
 		col[1] = (unsigned char) i255;
 		col[2] = (unsigned char) i255;
 		unsigned int color = *(unsigned int*) col;
-		sVec2 uv0(0.0f, 1.0f);
-		sVec2 uv1(1.0f, 1.0f);
-		sVec2 uv2(1.0f, 0.0f);
+		cTextureUV uv0(0.0f, 1.0f);
+		cTextureUV uv1(1.0f, 1.0f);
+		cTextureUV uv2(1.0f, 0.0f);
 
 		sIceShard* shard = m_unk0x198;
 		for (int i = 16; i != 0; i--) {
 			sIceVertex* v = shard->FUN_inline_Vertices();
 			shard->m_unk0x00.m_unk0x04 = 2;
-			*(sVec2*) &v[0].m_u = uv0;
-			*(sVec2*) &v[1].m_u = uv1;
-			*(sVec2*) &v[2].m_u = uv2;
+			v[0].m_uv = uv0;
+			v[1].m_uv = uv1;
+			v[2].m_uv = uv2;
 			v[0].m_color = color;
 			v[1].m_color = color;
 			v[2].m_color = color;
@@ -347,8 +347,8 @@ int cWeaponIcespikes::DropASpike()
 	}
 
 	Vector position = *owner->GetPosition();
-	Vector spikePos = *(Vector*) ((cLegoBergRacer*) owner)->GetLastGroundContact();
-	Vector direction = *(Vector*) ((cLegoBergRacer*) owner)->GetSurfaceNormal();
+	Vector spikePos = *((cLegoBergRacer*) owner)->GetLastGroundContact();
+	Vector direction = *((cLegoBergRacer*) owner)->GetSurfaceNormal();
 	Vector delta = position;
 	delta -= spikePos;
 
