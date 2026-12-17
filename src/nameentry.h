@@ -22,7 +22,7 @@ class cNameEntry : public cMenuItem {
 public:
 	cNameEntry(); // 0x4243b0
 
-	void Begin(int p_id, const sVec2& p_pos, wchar_t* p_name, int p_wrap); // build
+	void Begin(int p_id, const sPoint& p_pos, wchar_t* p_name, int p_wrap); // build
 	void AddNameChar(int p_row, int p_col);                                            // type a key
 	void DeleteNameChar();                                                                // backspace
 	void HighlightActiveChars(int p_on);                                                        // highlight the selected key
@@ -36,7 +36,7 @@ public:
 	virtual void ShutDown(); // slot 2: out of line empty (PS2)
 	virtual void End();                                              // 0x424b10: shut down
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input);   // 0x424d70
-	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max);       // 0x425560: clip
+	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max);       // 0x425560: clip
 
 	wchar_t m_name[10];            // 0x48
 	cTextString* m_nameText[8];   // 0x5c
@@ -49,7 +49,7 @@ public:
 	int m_row;                     // 0x1dc selected row, 5: the buttons
 	int m_col;                     // 0x1e0 selected column
 	int m_done;                    // 0x1e4 ok was pressed
-	sVec2 m_mouse;                 // 0x1e8 last pointer position
+	sPoint m_mouse;                 // 0x1e8 last pointer position
 	int m_hoverRow;                // 0x1f0 key under the pointer
 	int m_hoverCol;                // 0x1f4
 	int m_lastKey;                 // 0x1f8 keyboard key held at the last poll

@@ -27,16 +27,16 @@ void sRainSplash::Regenerate(float p_aspect)
 {
 	float x = (gRandom()->m_float1.FUN_inline_Next() - 1.0f) * 0.01f;
 	x += 0.015f;
-	sVec2 pos(((gRandom()->m_float1.FUN_inline_Next() - 1.0f) - 0.1f) * 1.2f, ((gRandom()->m_float1.FUN_inline_Next() - 1.0f) - 0.1f) * 1.2f);
+	sPoint pos(((gRandom()->m_float1.FUN_inline_Next() - 1.0f) - 0.1f) * 1.2f, ((gRandom()->m_float1.FUN_inline_Next() - 1.0f) - 0.1f) * 1.2f);
 	m_a->SetPosition(pos);
 
 	{
-		sVec2 size(x, x * p_aspect);
+		sPoint size(x, x * p_aspect);
 		m_a->SetSize(size);
 	}
 
 	m_b->SetPosition(pos);
-	m_b->SetSize(sVec2(x, x * p_aspect));
+	m_b->SetSize(sPoint(x, x * p_aspect));
 
 	m_life = FloatToInt(((gRandom()->m_float1.FUN_inline_Next() - 1.0f) * 100.0f) + 100.0f);
 	m_cur = 0;
@@ -213,11 +213,11 @@ void cWorldRain::Initialise()
 	desc.m_color = 0xffffffff;
 	desc.m_mode = 0;
 	desc.m_viewport = tOverlayCameraWorldView;
-	desc.m_texture = cTextureRect(m_texDrop1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	desc.m_texture = cTextureRect(m_texDrop1, sPoint(0.0f, 1.0f), sPoint(1.0f, 0.0f));
 	desc.m_angle = 0.0f;
 	for (i = 0; i < 32; i++) {
-		desc.m_rect[0] = desc.m_rect[1] = sVec2(0.0f, 0.0f);
-		desc.m_rect[1] += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
+		desc.m_rect[0] = desc.m_rect[1] = sPoint(0.0f, 0.0f);
+		desc.m_rect[1] += sPoint(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
 		desc.m_texture.m_page = m_texDrop2;
 		desc.m_transparency = tAdditiveColour;
 		m_splash[i].m_a = g_overlayManager.GetOverlay(desc);
@@ -234,8 +234,8 @@ void cWorldRain::Initialise()
 	desc.m_color = cBGRA(0xc0, 0xc0, 0xff, 0);
 	desc.m_texture.m_page = -1;
 	desc.m_viewport = tOverlayCameraWorldView;
-	desc.m_rect[0] = sVec2(0.0f, 0.0f);
-	desc.m_rect[1] = sVec2(1.0f, 1.0f);
+	desc.m_rect[0] = sPoint(0.0f, 0.0f);
+	desc.m_rect[1] = sPoint(1.0f, 1.0f);
 	desc.m_transparency = tSaturativeAlpha;
 	m_flash = g_overlayManager.GetOverlay(desc);
 	m_flash->SetVisibility(0);
@@ -371,8 +371,8 @@ int cWorldRain::Update()
 			}
 
 			cOverlay* a = s->m_a;
-			sVec2 pos = a->GetPosition();
-			sVec2 move;
+			sPoint pos = a->GetPosition();
+			sPoint move;
 			move.m_y = (float) s->m_cur * 0.000125f;
 			move.m_x = (pos.m_x - 0.5f) * (m_speed * 0.012f);
 			move.m_y += (pos.m_y + 1.0f) * (m_speed * 0.005f);

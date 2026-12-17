@@ -240,7 +240,7 @@ struct scAABBtree {
 			Vector m_max; // box maximum
 		};
 	};
-	sVec2 m_flatCorners[4]; // 0xb4 corners of a flat box in its plane
+	sPoint m_flatCorners[4]; // 0xb4 corners of a flat box in its plane
 	float m_unk0xd4[2];        // 0xd4 child offsets for one long axis
 	char m_unk0xdc[0x24];      // 0xdc
 };

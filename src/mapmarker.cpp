@@ -105,7 +105,7 @@ void cHUDManager::CalcMapParameters()
 	m_sinTheta = (dx * lenAB + dz * lenBC) * inv;
 	float ratio = lenAB / lenBC;
 
-	sVec2* size;
+	sPoint* size;
 	if (gTheGameManager.m_gameState != tGSBattle) {
 		size = m_positions.GetHUDPosition(0xf);
 	}
@@ -136,7 +136,7 @@ void cHUDManager::CalcMapParameters()
 }
 
 // FUNCTION: LEGORACERS2 0x42d5f0
-void cHUDManager::CalcMapPosition(Vector& p_pos, sVec2& p_out)
+void cHUDManager::CalcMapPosition(Vector& p_pos, sPoint& p_out)
 {
 	FUN_inline_Rotate(p_pos.m_x, p_pos.m_y, p_pos.m_z, &p_out);
 	p_out.m_x = m_scaleX * p_out.m_x;
@@ -189,7 +189,7 @@ void cHUD::UpdateMap()
 				if (i >= 0 && i < supervisor->m_racerCount && &supervisor->m_racers[i] != 0) {
 					cCheckPointObjectInfo* racer = &supervisor->m_racers[i];
 					Vector pos = *racer->m_racer->GetPos();
-					sVec2 screen;
+					sPoint screen;
 					m_manager->CalcMapPosition(pos, screen);
 					screen += *m_manager->GetHUDPosition(0xe);
 					dot->SetPosition(screen);
@@ -206,7 +206,7 @@ void cHUD::UpdateMap()
 	else {
 		for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			Vector pos = *((cLegoRacer*) gpRaceData->m_pRacer[i])->GetPosition();
-			sVec2 screen;
+			sPoint screen;
 			m_manager->CalcMapPosition(pos, screen);
 			screen += *m_manager->GetHUDPosition(0x3a);
 			m_sprites[0x12 + i]->SetPosition(screen);

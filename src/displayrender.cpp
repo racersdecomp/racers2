@@ -1407,8 +1407,8 @@ void cDisplay::RenderOverlay(sOverlayProps* p_sprite, cTextureBlends& p_blends)
 		float angle = -sprite->m_angle;
 		float sinA = sinf(angle);
 		float cosA = cosf(angle);
-		sVec2 half = sprite->m_rect[1];
-		sVec2 centre = sprite->m_rect[0];
+		sPoint half = sprite->m_rect[1];
+		sPoint centre = sprite->m_rect[0];
 		half -= sprite->m_rect[0];
 		half *= 0.5f;
 		centre.m_x = centre.m_x + half.m_x; centre.m_y += half.m_y;

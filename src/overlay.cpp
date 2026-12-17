@@ -60,15 +60,15 @@ void cOverlay::SetVisibility(int p_visible)
 }
 
 // FUNCTION: LEGORACERS2 0x4b2e40
-void cOverlay::SetPosition(const sVec2& p_pos)
+void cOverlay::SetPosition(const sPoint& p_pos)
 {
-	sVec2 size = m_desc.m_rect[1];
+	sPoint size = m_desc.m_rect[1];
 	size -= m_desc.m_rect[0];
 	m_desc.m_rect[0] = p_pos;
 	m_desc.m_rect[1] = p_pos;
 
 	if (m_desc.m_mode & tOverlayFlagCentred) {
-		sVec2 half = size;
+		sPoint half = size;
 		half *= 0.5f;
 		m_desc.m_rect[0] -= half;
 		m_desc.m_rect[1] += half;
@@ -79,14 +79,14 @@ void cOverlay::SetPosition(const sVec2& p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x4b2f00
-void cOverlay::MovePosition(const sVec2& p_delta)
+void cOverlay::MovePosition(const sPoint& p_delta)
 {
 	m_desc.m_rect[0] += p_delta;
 	m_desc.m_rect[1] += p_delta;
 }
 
 // FUNCTION: LEGORACERS2 0x4b2f30
-void cOverlay::SetSize(const sVec2& p_size)
+void cOverlay::SetSize(const sPoint& p_size)
 {
 	if (p_size.m_x >= 0.0f) {
 		if (m_desc.m_mode & tOverlayFlagCentred) {
@@ -112,21 +112,21 @@ void cOverlay::SetSize(const sVec2& p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x4b2fb0
-void cOverlay::GetSize(sVec2& p_size)
+void cOverlay::GetSize(sPoint& p_size)
 {
 	p_size.m_x = m_desc.m_rect[1].m_x - m_desc.m_rect[0].m_x;
 	p_size.m_y = m_desc.m_rect[1].m_y - m_desc.m_rect[0].m_y;
 }
 
 // FUNCTION: LEGORACERS2 0x4b2fd0
-void cOverlay::GetOverlayBounds(sVec2& p_min, sVec2& p_max) const
+void cOverlay::GetOverlayBounds(sPoint& p_min, sPoint& p_max) const
 {
 	p_min = m_desc.m_rect[0];
 	p_max = m_desc.m_rect[1];
 }
 
 // FUNCTION: LEGORACERS2 0x4b3000
-void cOverlay::SetTexture(const sVec2& p_uv0, const sVec2& p_uv1, int p_texture)
+void cOverlay::SetTexture(const sPoint& p_uv0, const sPoint& p_uv1, int p_texture)
 {
 	if (p_texture != -1) {
 		m_desc.m_texture.m_page = p_texture;
@@ -168,7 +168,7 @@ void cOverlay::SetLayer(int p_layer)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3090
-void cOverlay::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
+void cOverlay::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
 	m_desc.m_clip[0] = p_min;
 	m_desc.m_clip[1] = p_max;
@@ -387,11 +387,11 @@ void cOverlayManager::RenderOverlay(int p_front)
 			float endX = quad.m_rect[1].m_x - halfX;
 			float endY = quad.m_rect[1].m_y - halfY;
 
-			sVec2 pos;
+			sPoint pos;
 			for (pos.m_x = sprite->m_desc.m_rect[0].m_x; pos.m_x < endX; pos.m_x += quad.m_tile.m_x) {
 				for (pos.m_y = sprite->m_desc.m_rect[0].m_y; pos.m_y < endY; pos.m_y += quad.m_tile.m_y) {
 					quad.m_rect[0] = pos;
-					quad.m_rect[1] = sVec2(pos.m_x + quad.m_tile.m_x, pos.m_y + quad.m_tile.m_y);
+					quad.m_rect[1] = sPoint(pos.m_x + quad.m_tile.m_x, pos.m_y + quad.m_tile.m_y);
 					cRenderer::Instance()->RenderOverlay(&quad, state);
 				}
 			}
@@ -523,7 +523,7 @@ void cTextString::SetText(wchar_t* p_text, int p_flags, float p_speed)
 		src += length;
 	} while (!done);
 
-	sVec2 pos = m_desc.m_pos; // copied as two dwords
+	sPoint pos = m_desc.m_pos; // copied as two dwords
 	if (oldFlags & 1) {
 		pos.m_x += StringWidth * 0.5f;
 	}
@@ -634,7 +634,7 @@ void cTextString::CatText(unsigned char* p_text, int p_space)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3d40
-void cTextString::SetPosition(const sVec2& p_pos, int p_align)
+void cTextString::SetPosition(const sPoint& p_pos, int p_align)
 {
 	m_desc.m_pos.m_x = p_pos.m_x;
 	m_desc.m_pos.m_y = p_pos.m_y;
@@ -654,10 +654,10 @@ void cTextString::SetPosition(const sVec2& p_pos, int p_align)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3dc0
-void cTextString::MovePosition(const sVec2& p_delta)
+void cTextString::MovePosition(const sPoint& p_delta)
 {
-	// match-only: the position is one sVec2 in the original (operator+=); here it is two floats
-	sVec2* pos = &m_desc.m_pos;
+	// match-only: the position is one sPoint in the original (operator+=); here it is two floats
+	sPoint* pos = &m_desc.m_pos;
 	*pos += p_delta;
 }
 
@@ -718,7 +718,7 @@ float cTextString::GetStringHeight() const
 }
 
 // FUNCTION: LEGORACERS2 0x4b3ee0
-void cTextString::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
+void cTextString::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
 	m_desc.m_clip[0] = p_min;
 	m_desc.m_clip[1] = p_max;
@@ -738,11 +738,11 @@ int cTextString::GetNumChars() const
 }
 
 // FUNCTION: LEGORACERS2 0x4b3f30
-void cTextString::GetStringBounds(sVec2& p_min, sVec2& p_max) const
+void cTextString::GetStringBounds(sPoint& p_min, sPoint& p_max) const
 {
 	if (!m_text[0]) {
-		p_min = sVec2(1.0f, 1.0f);
-		p_max = sVec2(0.0f, 0.0f);
+		p_min = sPoint(1.0f, 1.0f);
+		p_max = sPoint(0.0f, 0.0f);
 		return;
 	}
 
@@ -770,7 +770,7 @@ void cTextString::Render(cTextureBlends& p_blends)
 	float spaceWidth = font->GetSpaceWidth();
 	float digitWidth = font->GetNumberWidth();
 	int next = -1;
-	sVec2 pen = m_desc.m_pos;
+	sPoint pen = m_desc.m_pos;
 	wchar_t* text = m_text;
 	int index = 0;
 	int marker = 0;

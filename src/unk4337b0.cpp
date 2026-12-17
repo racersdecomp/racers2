@@ -31,19 +31,19 @@ const float g_unk0x5309cc = 0.6770833f;
 const float g_equaliserRateRange = 0.15f; // random range of an equaliser bar's target step. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x56be80
-const sVec2 LoadingBarPosLeft(0.029296875f, g_unk0x5309c8 + g_loadingScreenOffsetY);
+const sPoint LoadingBarPosLeft(0.029296875f, g_unk0x5309c8 + g_loadingScreenOffsetY);
 
 // GLOBAL: LEGORACERS2 0x56be60
-const sVec2 LoadingBarSizeSides(0.044921875f, 0.125f);
+const sPoint LoadingBarSizeSides(0.044921875f, 0.125f);
 
 // GLOBAL: LEGORACERS2 0x56be78
-const sVec2 FirstEqualiserBrickPosition(0.60546875f, g_unk0x5309cc + g_loadingScreenOffsetY);
+const sPoint FirstEqualiserBrickPosition(0.60546875f, g_unk0x5309cc + g_loadingScreenOffsetY);
 
 // GLOBAL: LEGORACERS2 0x56be68
-const sVec2 EqualiserBrickSize(0.0625f, 0.0651041716f);
+const sPoint EqualiserBrickSize(0.0625f, 0.0651041716f);
 
 // GLOBAL: LEGORACERS2 0x56be58
-const sVec2 LoadingWordSize(0.25f, 0.0416666679f);
+const sPoint LoadingWordSize(0.25f, 0.0416666679f);
 
 // FUNCTION: LEGORACERS2 0x4338c0
 cLoadingScreensManager::cLoadingScreensManager() : m_active(0), m_worldLoading(-1), m_loadProgress(0), m_time(0)
@@ -179,13 +179,13 @@ void cLoadingScreensManager::InitialiseOverlays()
 {
 	cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;
 	cOverlay** ppOverlay;
-	sVec2 Pos;
+	sPoint Pos;
 	sOverlayProps OverlayProps;
 	int i;
 
 	// The four corner tiles of the background.
 	OverlayProps.m_layer = 6;
-	sVec2 Size(0.5f, 0.5f);
+	sPoint Size(0.5f, 0.5f);
 	ppOverlay = m_sprites;
 	for (i = 0; i < 4; i++, ppOverlay++) {
 		*ppOverlay = g_overlayManager.GetOverlay(OverlayProps);
@@ -205,7 +205,7 @@ void cLoadingScreensManager::InitialiseOverlays()
 		*ppOverlay = g_overlayManager.GetOverlay(OverlayProps);
 		cOverlay* pOverlay = *ppOverlay;
 		pOverlay->SetTextureRect(*table->FUN_inline_Entry(0x10e + 4 + i));
-		pOverlay->SetPosition(sVec2(0.0f, 0.0f));
+		pOverlay->SetPosition(sPoint(0.0f, 0.0f));
 		pOverlay->SetSize(LoadingBarSizeSides);
 		pOverlay->SetVisibility(1);
 	}
@@ -248,10 +248,10 @@ void cLoadingScreensManager::InitialiseOverlays()
 // FUNCTION: LEGORACERS2 0x433fc0
 void cLoadingScreensManager::SetOverlayPositions()
 {
-	sVec2 Pos(LoadingBarPosLeft);
+	sPoint Pos(LoadingBarPosLeft);
 	m_sprites[4]->SetPosition(Pos);
 	Pos.m_x = LoadingBarSizeSides.m_x + Pos.m_x;
-	sVec2 Size(g_loadingBarLength * m_loadProgress, LoadingBarSizeSides.m_y);
+	sPoint Size(g_loadingBarLength * m_loadProgress, LoadingBarSizeSides.m_y);
 	m_sprites[5]->SetPosition(Pos);
 	m_sprites[5]->SetSize(Size);
 	Pos.m_x = Size.m_x + Pos.m_x;
@@ -264,17 +264,17 @@ void cLoadingScreensManager::SetOverlayPositions()
 // FUNCTION: LEGORACERS2 0x434060
 void cLoadingScreensManager::SetBrickPositionAndSize(int BrickIndex, float Val)
 {
-	sVec2 Size(EqualiserBrickSize);
+	sPoint Size(EqualiserBrickSize);
 	Size.m_y = (EqualiserBrickSize.m_y - g_equaliserBrickTopHeight) * Val;
-	sVec2 Pos(FirstEqualiserBrickPosition);
+	sPoint Pos(FirstEqualiserBrickPosition);
 	Pos.m_x = (g_unk0x5309c4 + EqualiserBrickSize.m_x) * BrickIndex + FirstEqualiserBrickPosition.m_x;
 	Pos.m_y = Pos.m_y - Size.m_y;
 	int Index = BrickIndex * 2 + 9;
 	cOverlay* pOverlay = m_sprites[Index];
 	pOverlay->SetPosition(Pos);
 	pOverlay->SetSize(Size);
-	sVec2 TopSize(EqualiserBrickSize.m_x, g_equaliserBrickTopHeight);
-	sVec2 TopPos(Pos);
+	sPoint TopSize(EqualiserBrickSize.m_x, g_equaliserBrickTopHeight);
+	sPoint TopPos(Pos);
 	TopPos.m_y = TopPos.m_y - TopSize.m_y;
 	pOverlay = m_sprites[Index - 1];
 	pOverlay->SetPosition(TopPos);

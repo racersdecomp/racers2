@@ -180,11 +180,11 @@ float g_maxModelSize = g_cbSubtitleX - 0.05f;
 
 // 0x467450
 // GLOBAL: LEGORACERS2 0x5715e0
-const sVec2 CarBuilderString3DPos = sVec2(g_cb3DViewX + g_cb3DViewWidth, g_cb3DViewY - 0.08f);
+const sPoint CarBuilderString3DPos = sPoint(g_cb3DViewX + g_cb3DViewWidth, g_cb3DViewY - 0.08f);
 
 // 0x467490
 // GLOBAL: LEGORACERS2 0x571608
-const sVec2 CarBuilderStringBricksLeftPos = sVec2(0.08f, 0.845f);
+const sPoint CarBuilderStringBricksLeftPos = sPoint(0.08f, 0.845f);
 
 // 0x4674c0
 // GLOBAL: LEGORACERS2 0x5715f8
@@ -515,10 +515,10 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	if (size < lower) {
 		size = lower;
 	}
-	m_texts[0]->SetPosition(sVec2(size, g_cbTitleY), -1);
-	m_texts[1]->SetPosition(sVec2(size + g_cbTextShadowOffset, g_cbTextShadowOffset + g_cbTitleY), -1);
-	m_texts[2]->SetPosition(sVec2(g_cbSubtitleX, g_cbSubtitleY), -1);
-	m_texts[3]->SetPosition(sVec2(g_cbTextShadowOffset + g_cbSubtitleX, g_cbSubtitleY + g_cbTextShadowOffset), -1);
+	m_texts[0]->SetPosition(sPoint(size, g_cbTitleY), -1);
+	m_texts[1]->SetPosition(sPoint(size + g_cbTextShadowOffset, g_cbTextShadowOffset + g_cbTitleY), -1);
+	m_texts[2]->SetPosition(sPoint(g_cbSubtitleX, g_cbSubtitleY), -1);
+	m_texts[3]->SetPosition(sPoint(g_cbTextShadowOffset + g_cbSubtitleX, g_cbSubtitleY + g_cbTextShadowOffset), -1);
 
 	desc.m_scale = 1.0f;
 	m_counters[0] = g_overlayManager.GetTextString(desc, -1);

@@ -508,7 +508,7 @@ void cOcclusionDeterminer::SetupVisibleGridList(const Vector& p_pos)
 			gExitCluster = GetGridCluster(gx, gy);
 			for (int corner = 0; corner < 4; corner++) {
 				gMaxGridHeight = -2.1474836e+09f;
-				sVec2 delta;
+				sPoint delta;
 				delta.m_x = (float) ((corner & 1) + gx) - px;
 				delta.m_y = (float) ((corner >> 1 & 1) + gy) - pz;
 				Rasterise(px, pz, delta.m_x, delta.m_y, m_width, m_height, ExitGridCheck);

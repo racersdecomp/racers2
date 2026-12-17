@@ -151,8 +151,8 @@ void cLegoPauseController::BeginPauseMode(cObject* p_a)
 	gTheGameManager.m_pSecondaryManager->StartMenu(gTheGameManager.m_gameState == tGSFoyer ? tMenuFoyerPause : tMenuRacePause);
 	if (m_sprite == 0) {
 		sOverlayProps desc;
-		desc.m_rect[0] = sVec2(0.0f, 0.0f);
-		desc.m_rect[1] = sVec2(1.0f, 1.0f);
+		desc.m_rect[0] = sPoint(0.0f, 0.0f);
+		desc.m_rect[1] = sPoint(1.0f, 1.0f);
 		desc.m_texture.m_page = -1;
 		desc.m_texture.m_uv[0].Set(0.0f, 1.0f);
 		desc.m_texture.m_uv[1].Set(1.0f, 0.0f);

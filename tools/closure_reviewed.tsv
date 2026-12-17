@@ -175,7 +175,7 @@ slizerdisk.cpp	raw	&node->m_ySize = \*\(int\*\) &size	INHERENT: float copied as 
 minifigfactory.cpp	raw	\((Vector|Quaternion)&\) fig->m_unk0x	FALSE: derived-to-base reference upcast (sMiniFigVec3 / sMiniFigQuat), not a view (V4)	son198
 aitrack.cpp	raw	\(Vector&\) m_corners\[i\]	FALSE: derived-to-base reference upcast (sAIQuadCorner : Vector), not a view (V4)	son198
 aitrack.cpp	raw	\*\(Vector\*\) this = g_defaultPosition	FALSE: upcast of this to its own base (aitrack.h sAIQuadCorner) (V1)	son198
-unk5331f0.cpp	inherent	\*\(int\*\) &pos\.m_y = \*\(int\*\) &t;	INHERENT (float bit copy between two float objects, no second type): pos.m_y = t, pos.Set and sVec2(0,t) give 84.2, the int copy 100; no source lever found (UNVERIFIED)	son223
+unk5331f0.cpp	inherent	\*\(int\*\) &pos\.m_y = \*\(int\*\) &t;	INHERENT (float bit copy between two float objects, no second type): pos.m_y = t, pos.Set and sPoint(0,t) give 84.2, the int copy 100; no source lever found (UNVERIFIED)	son223
 terrainrender.cpp	inherent	\*\(sColour4\*\) &wire	colour pun: one dword pushed as sColour4; a byte-wise local costs a frame slot (site comment)	son197
 terrainrender.cpp	inherent	\*\(int\*\) &params\.m_ambient = -1	colour pun: the four colour bytes stored as one dword	son197
 d3dbuffer.cpp	inherent	\*\(cTextureUV\*\) \(p_source\.m_cursor	source-buffer texture set i read through the vertex byte stride (cursor + i*8 + texCoordOffset), the form the original computes; was a (float*) view of the same address before the cTextureUV interface	op160
@@ -210,7 +210,7 @@ terrain2.cpp	inherent	\*\(int\*\) &mip	INHERENT: pointer<->file-offset relocatio
 terrain2.cpp	inherent	\(\(int\*\) m_textureOrder\)\[j\]	INHERENT: the same file-offset relocation applied to the texture-order pointer array (written to the file as offsets) (V2, 3 hits)	sav23
 fxclients.cpp	inherent	return \*\(unsigned int\*\) &c	FxZeroColor packs the 4-byte cRGBA zero colour into a dword for the callers' dword colour compares; cRGBA has no packed accessor (colour pun)	sav22
 fxclients.cpp	inherent	\*\(int\*\) &m_unk0xa9[8c]	float bit copy into the float members: the original uses integer movs; direct float assignment measured 0x471f40 100 -> 97.04 (x87 fld/fstp), so the pun is the real shape	sav22
-spline.cpp	inherent	\*\(const sVec2\*\) &t	INHERENT (scratch-storage pun, both types real: Vector, sVec2): one stack Vector is reused for position / normal / UV; a typed cTextureUV temporary adds a slot (0x4d1fc0 100 -> 49.59). No source lever found (UNVERIFIED); untried: Vector deriving from sVec2	son223
+spline.cpp	inherent	\*\(const sPoint\*\) &t	INHERENT (scratch-storage pun, both types real: Vector, sPoint): one stack Vector is reused for position / normal / UV; a typed cTextureUV temporary adds a slot (0x4d1fc0 100 -> 49.59). No source lever found (UNVERIFIED); untried: Vector deriving from sPoint	son223
 displayrender.cpp	enum	(baseSet|set) == 0xf	0xf = no texture coordinate set (4-bit sentinel of m_coordIndex), not a state	son199
 displayrender.cpp	enum	m_alpha == 0xff	fully opaque alpha byte value, not a state	son199
 lightdata.cpp	inherent	\*\(Vector\*\) &.*m_light\.(Position|Direction)	D3DLIGHT8 Position / Direction are the SDK D3DVECTOR, copied and summed as the engine Vector (SDK payload shape, INHERENT)	son202

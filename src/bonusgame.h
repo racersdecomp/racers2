@@ -112,7 +112,7 @@ public:
 	void InitScoreHUDItems();
 	void UpdateScoreHUDItems(); // PS2 name (its body is PS2 UpdateHUD)
 	void UpdateHUD(); // PS2 name (caller cHUD::UpdateObject)
-	void GetMapDotPosition(sVec2& p_out, const Vector& p_pos);
+	void GetMapDotPosition(sPoint& p_out, const Vector& p_pos);
 
 	// Members: PS2 DWARF names (ps2_types.md cBonusGameManager, size 0x15c; lint2).
 	int m_targetScore;            // 0x58 pickups needed
@@ -151,8 +151,8 @@ public:
 	float m_scoreStringScale;     // 0x120
 	int m_mapTexture;             // 0x124
 	int m_bTexturesAreLoaded;     // 0x128
-	sVec2 m_mapOrigin;            // 0x12c PS2 sPoint
-	sVec2 m_mapSize;              // 0x134 PS2 sPoint
+	sPoint m_mapOrigin;            // 0x12c PS2 sPoint
+	sPoint m_mapSize;              // 0x134 PS2 sPoint
 	float m_terrainMinx;          // 0x13c
 	float m_terrainMinz;          // 0x140
 	float m_invTerrainSizex;      // 0x144

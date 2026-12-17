@@ -75,7 +75,7 @@ int cBattleManager::UpdateObject(float p_dt)
 		gTheGameManager.SetCamerasActive();
 		m_state = tBattleStateIntro;
 		m_time = 0.0f;
-		gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x153, sVec2(0.5f, 0.5f), 0.8f);
+		gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x153, sPoint(0.5f, 0.5f), 0.8f);
 		gTheGameManager.PlayMusic(tMusicWorld, 1);
 		FUN_inline_GetLoopTimeController()->ResetTimer(0);
 		break;
@@ -86,7 +86,7 @@ int cBattleManager::UpdateObject(float p_dt)
 			m_state = tBattleStateWaitToPlay;
 			for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 				gpRaceData->FUN_inline_Racer(i)->FreezePlayer(0);
-				gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x154, sVec2(0.5f, 0.5f), 0.8f);
+				gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x154, sPoint(0.5f, 0.5f), 0.8f);
 			}
 
 			gTheGameManager.PlayMusic(tMusicWorld, 2);
@@ -139,7 +139,7 @@ int cBattleManager::UpdateObject(float p_dt)
 				if (m_slots[0].m_out != 0) {
 					y = 0.75f;
 				}
-				gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x210, sVec2(0.5f, y), 0.8f);
+				gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x210, sPoint(0.5f, y), 0.8f);
 				return 1;
 			}
 
@@ -151,10 +151,10 @@ int cBattleManager::UpdateObject(float p_dt)
 
 			FUN_inline_Session()->NetworkRacerFinished(gpRaceData->FUN_inline_Racer(human)->GetPlayerId());
 			if (m_slots[human].m_out != 0) {
-				gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x211, sVec2(0.5f, 0.5f), 0.8f);
+				gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x211, sPoint(0.5f, 0.5f), 0.8f);
 			}
 			else {
-				gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x210, sVec2(0.5f, 0.5f), 0.8f);
+				gTheGameManager.m_pSecondaryManager->m_pMessageBox->Begin(0x210, sPoint(0.5f, 0.5f), 0.8f);
 			}
 
 			if (FUN_inline_Session()->m_mode == eNetControlModeServer) {

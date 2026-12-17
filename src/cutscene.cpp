@@ -634,7 +634,7 @@ void cEventList::SetSpeed(float p_speed)
 // FUNCTION: LEGORACERS2 0x480060
 void cEventList::EnterYesNoState()
 {
-	sVec2 pos;
+	sPoint pos;
 	pos.Set(0.5f, 0.65f);
 	FUN_inline_SecondaryManager()->StartYesNoSubMenu(pos, 0, -1, -1, -1, -1);
 	m_state = tEventListStateYesNo;

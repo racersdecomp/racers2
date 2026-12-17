@@ -79,7 +79,7 @@ int cDemoManager::StateActive(float p_dt)
 	if (m_text == 0 && active) {
 		sTextStringProps desc;
 		desc.m_layer = 9;
-		desc.m_pos = sVec2(0.5f, 0.8f);
+		desc.m_pos = sPoint(0.5f, 0.8f);
 		desc.m_scale = 0.5f;
 		desc.m_font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle];
 		m_text = g_overlayManager.GetTextString(desc, -1);

@@ -13,7 +13,7 @@
 
 // Compilation unit 0x4120c0 - 0x4131b0. 0x4120c0 / 0x4120d0 is the maths.h initialiser of this
 // unit's DOUBLE_PI (0x55e638); the other dynamic initialisers below each build one of the layout
-// constants of the ring (a pair of floats as an sVec2, or one float).
+// constants of the ring (a pair of floats as an sPoint, or one float).
 
 
 // 0x52fa20 is this unit's pi (maths.h), 0x52fa24 and 0x52fa28 are speedconv.h's 2.2374146 and 3.6.
@@ -43,27 +43,27 @@ const float c_unk0x52fa50 = 0.554f;
 // Layout of the ring on the screen (screen fractions). The names are guesses.
 // 0x4120e0 / 0x4120f0: the centre of the ring.
 // GLOBAL: LEGORACERS2 0x55e610
-const sVec2 CircularThingPos(0.425f, c_unk0x52fa50 + c_unk0x52fa34);
+const sPoint CircularThingPos(0.425f, c_unk0x52fa50 + c_unk0x52fa34);
 
 // 0x412110 / 0x412120: size of the centre icon.
 // GLOBAL: LEGORACERS2 0x55e618
-const sVec2 CircularThingSize(c_unk0x52fa30 * 0.684f, c_unk0x52fa30 * 0.703f);
+const sPoint CircularThingSize(c_unk0x52fa30 * 0.684f, c_unk0x52fa30 * 0.703f);
 
 // 0x412150 / 0x412160: size of an icon.
 // GLOBAL: LEGORACERS2 0x55e648
-const sVec2 CircularThingIconSize(c_unk0x52fa30 * 0.125f, c_unk0x52fa30 * 0.167f);
+const sPoint CircularThingIconSize(c_unk0x52fa30 * 0.125f, c_unk0x52fa30 * 0.167f);
 
 // 0x412190 / 0x4121a0: offset of the ring.
 // GLOBAL: LEGORACERS2 0x55e630
-const sVec2 CircularThingCentreOffset(0.0205f, -0.0169f);
+const sPoint CircularThingCentreOffset(0.0205f, -0.0169f);
 
 // 0x4121c0 / 0x4121d0: x axis of the ring.
 // GLOBAL: LEGORACERS2 0x55e628
-const sVec2 CircularThingXAxis(c_unk0x52fa30 * 0.6428f, c_unk0x52fa30 * 0.766f);
+const sPoint CircularThingXAxis(c_unk0x52fa30 * 0.6428f, c_unk0x52fa30 * 0.766f);
 
 // 0x4121c0 / 0x412210: y axis of the ring.
 // GLOBAL: LEGORACERS2 0x55e640
-const sVec2 CircularThingYAxis(c_unk0x52fa30 * 0.766f, c_unk0x52fa30 * -0.6428f);
+const sPoint CircularThingYAxis(c_unk0x52fa30 * 0.766f, c_unk0x52fa30 * -0.6428f);
 
 // 0x412240 / 0x412250: angle of the first icon.
 // UNSURE-NAME
@@ -77,7 +77,7 @@ float g_circleSpeed = g_pi * 1.5f;
 
 // 0x4122a0 / 0x4122b0: offset of the shadows.
 // GLOBAL: LEGORACERS2 0x55e620
-const sVec2 CircularThingShadowOffsetMult(0.015f, 0.04f);
+const sPoint CircularThingShadowOffsetMult(0.015f, 0.04f);
 
 // FUNCTION: LEGORACERS2 0x4122d0
 cCircularThing::cCircularThing()
@@ -187,8 +187,8 @@ void cCircularThing::GrabOverlays(int p_fade)
 		if (m_pShadowOverlays[6] == 0) {
 			m_pShadowOverlays[6] = g_overlayManager.GetOverlay(desc);
 			m_pShadowOverlays[6]->SetLayer(1);
-			sVec2 pos = CircularThingPos;
-			sVec2 offset = CircularThingSize;
+			sPoint pos = CircularThingPos;
+			sPoint offset = CircularThingSize;
 			offset.m_x *= CircularThingShadowOffsetMult.m_x;
 			offset.m_y *= CircularThingShadowOffsetMult.m_y;
 			pos += offset;
@@ -368,7 +368,7 @@ void cCircularThing::Update(float p_time)
 
 			for (int i = 0; i < 6; i++) {
 				if (m_IconAngles[i] >= 0.0f) {
-					sVec2 pos;
+					sPoint pos;
 					float scale;
 					CalcIconPos(m_angle - m_IconAngles[i], pos, scale);
 					m_icons[i]->SetPosition(pos);
@@ -382,7 +382,7 @@ void cCircularThing::Update(float p_time)
 						}
 						scale = (((c_unk0x52fa4c - 1.0f) / c_unk0x52fa48) * t + 1.0f) * scale;
 					}
-					sVec2 size = CircularThingIconSize;
+					sPoint size = CircularThingIconSize;
 					size *= scale;
 					m_icons[i]->SetSize(size);
 					unsigned char a;
@@ -393,7 +393,7 @@ void cCircularThing::Update(float p_time)
 						a = 255;
 					}
 					m_icons[i]->SetAlpha(a);
-					sVec2 off = size;
+					sPoint off = size;
 					float my = CircularThingShadowOffsetMult.m_y;
 					off.m_x *= CircularThingShadowOffsetMult.m_x;
 					off.m_y *= my;
@@ -418,7 +418,7 @@ void cCircularThing::Update(float p_time)
 
 // Position and scale of the icon at p_angle on the ring.
 // FUNCTION: LEGORACERS2 0x412ca0
-void cCircularThing::CalcIconPos(float p_angle, sVec2& p_pos, float& p_scale)
+void cCircularThing::CalcIconPos(float p_angle, sPoint& p_pos, float& p_scale)
 {
 	float twoPi = g_pi + g_pi;
 	if (p_angle < 0.0f) {
@@ -461,17 +461,17 @@ void cCircularThing::SetUpFadeIcons(eMenuType p_old)
 		GrabOverlays(1);
 		for (int i = 0; i < 6; i++) {
 			if (m_IconAngles[i] >= 0.0f) {
-				sVec2 size;
+				sPoint size;
 				m_icons[i]->GetSize(size);
 				m_pFadeOverlays[i]->SetSize(size);
-				sVec2 pos = m_icons[i]->GetPosition();
-				sVec2 half = size;
+				sPoint pos = m_icons[i]->GetPosition();
+				sPoint half = size;
 				half *= 0.5f;
 				pos += half;
 				m_pFadeOverlays[i]->SetPosition(pos);
 				m_pFadeOverlays[i]->SetTextureRect(m_icons[i]->m_desc.m_texture);
 				m_pFadeShadowOverlays[i]->SetSize(size);
-				sVec2 offset = size;
+				sPoint offset = size;
 				offset.m_x *= CircularThingShadowOffsetMult.m_x;
 				offset.m_y *= CircularThingShadowOffsetMult.m_y;
 				pos += offset;
@@ -570,9 +570,9 @@ int cCircularThing::SetUpIconsForMenu(eMenuType p_mode)
 				m_pShadowOverlays[i]->SetTextureRect(*entries->FUN_inline_Entry(ids[i]));
 			}
 			if (m_icons[i]) {
-				sVec2 centre(0.5f, 0.5f);
+				sPoint centre(0.5f, 0.5f);
 				m_icons[i]->SetPosition(centre);
-				sVec2 size(0.2f, 0.2f);
+				sPoint size(0.2f, 0.2f);
 				m_icons[i]->SetSize(size);
 			}
 		}

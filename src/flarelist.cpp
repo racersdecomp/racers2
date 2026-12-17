@@ -138,7 +138,7 @@ int cEffectFlares::StartFlare(sInitFlare& p_desc)
 	node->m_transparency = tAdditiveColour;
 	node->FUN_inline_SetSize(p_desc.m_size, p_desc.m_size); // orig: fld size; fld size; fstp 0x38; fstp 0x3c
 	node->m_maxSize = 1.0f;
-	node->m_texture = cTextureRect(m_textures[p_desc.m_texture], sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	node->m_texture = cTextureRect(m_textures[p_desc.m_texture], sPoint(0.0f, 1.0f), sPoint(1.0f, 0.0f));
 
 	Vector zero(0.0f, 0.0f, 0.0f);
 	node->GetVelocity() = zero;

@@ -15,7 +15,7 @@
 // in this order. Not annotated.
 
 // GLOBAL: LEGORACERS2 0x5619e8
-const sVec2 AlphabetGridGap(0.06f, 0.06f); // key spacing
+const sPoint AlphabetGridGap(0.06f, 0.06f); // key spacing
 
 // GLOBAL: LEGORACERS2 0x5303e0
 static const float k_unk0x5303e0 = 0.08f;
@@ -41,9 +41,9 @@ float BottomRowOffset2X = AlphabetGridGap.m_x * 3.0f; // offsets of the second a
 float BottomRowOffset3X = AlphabetGridGap.m_x * 1.25f;
 
 // GLOBAL: LEGORACERS2 0x5619e0
-const sVec2 BottomRowSpaceBarSize(0.25f, 1.0f / 24.0f); // size of the first button
+const sPoint BottomRowSpaceBarSize(0.25f, 1.0f / 24.0f); // size of the first button
 // GLOBAL: LEGORACERS2 0x5619f8
-const sVec2 BottomRowButtonSize(1.0f / 16.0f, 1.0f / 12.0f); // size of the other two
+const sPoint BottomRowButtonSize(1.0f / 16.0f, 1.0f / 12.0f); // size of the other two
 
 // Menu text description with the menu code's default order (color, flags, scale, speed, viewport,
 // clip rectangle) in an inline constructor: field stores inside an inline do not take user symbol
@@ -57,8 +57,8 @@ struct sNameTextDesc : sTextStringProps {
 		m_scale = 1.0f;
 		m_speed = 0;
 		m_viewport = tOverlayCameraFull;
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
+		m_clip[0] = sPoint(0.0f, 0.0f);
+		m_clip[1] = sPoint(1.0f, 1.0f);
 	}
 };
 
@@ -82,12 +82,12 @@ cNameEntry::cNameEntry()
 }
 
 // FUNCTION: LEGORACERS2 0x424430
-void cNameEntry::Begin(int p_id, const sVec2& p_pos, wchar_t* p_name, int p_wrap)
+void cNameEntry::Begin(int p_id, const sPoint& p_pos, wchar_t* p_name, int p_wrap)
 {
 	// pos at function scope (the description's clip temporaries then share the letter cursor's slot,
 	// not pos's) and the row loop addressing through `index` (one induction variable for the keys and
 	// the exit test, no down-counter) reproduce the original frame (0x424430 81.6 -> 89.7).
-	sVec2 pos;
+	sPoint pos;
 	cMenuItem::Begin();
 	m_id = p_id;
 	m_wrap = p_wrap;
@@ -383,7 +383,7 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 		if (m_hoverRow != -1 && m_hoverCol != -1) {
 			cursor->SetCursorActive(1);
 		}
-		sVec2 mouse;
+		sPoint mouse;
 		cursor->GetCursorPosition(mouse);
 		if (AbsBits(m_mouse.m_x - mouse.m_x) > 0.0001f || AbsBits(m_mouse.m_y - mouse.m_y) > 0.0001f || click != 0) {
 			if (m_hoverRow != -1 && m_hoverCol != -1) {
@@ -755,7 +755,7 @@ void cNameEntry::GetMouseActiveChar(int& p_row, int& p_col, const cMouseControl*
 }
 
 // FUNCTION: LEGORACERS2 0x425560
-void cNameEntry::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
+void cNameEntry::SetClipWindow(const sPoint& p_min, const sPoint& p_max)
 {
 	cMenuItem::SetClipWindow(p_min, p_max);
 	int i;
@@ -784,13 +784,13 @@ void cNameEntry::SetClipWindow(const sVec2& p_min, const sVec2& p_max)
 // FUNCTION: LEGORACERS2 0x425610
 void cNameEntry::FindMenuItemBounds()
 {
-	m_boundsMin = sVec2(1.0f, 1.0f);
-	m_boundsMax = sVec2(0.0f, 0.0f);
-	m_menuItemTabBoundMin = sVec2(1.0f, 1.0f);
-	m_menuItemTabBoundMax = sVec2(0.0f, 0.0f);
+	m_boundsMin = sPoint(1.0f, 1.0f);
+	m_boundsMax = sPoint(0.0f, 0.0f);
+	m_menuItemTabBoundMin = sPoint(1.0f, 1.0f);
+	m_menuItemTabBoundMax = sPoint(0.0f, 0.0f);
 
-	sVec2 lo;
-	sVec2 hi;
+	sPoint lo;
+	sPoint hi;
 	for (int i = 0; i < 16; i++) {
 		cTextString* text;
 		if (i < 8) {

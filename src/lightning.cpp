@@ -422,7 +422,7 @@ void cLightning::InitialiseObject()
 			else {
 				m_flares[i]->GetPosition() = m_desc.m_end;
 			}
-			m_flares[i]->m_texture = cTextureRect(m_flareTexture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+			m_flares[i]->m_texture = cTextureRect(m_flareTexture, sPoint(0.0f, 1.0f), sPoint(1.0f, 0.0f));
 			m_flares[i]->FUN_inline_SetSize(m_desc.m_flareSize, m_desc.m_flareSize);
 			m_flares[i]->m_transparency = tSaturativeColour;
 			m_flares[i]->m_zBias = -0.01f;

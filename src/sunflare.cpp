@@ -76,31 +76,31 @@ void cSunFlare::InitialiseObject()
 	m_texture[3] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare3.tga", 0, -1, 1, 1);
 
 	for (i = 0; i < 21; i++) {
-		m_size[i] = sVec2(c_sunFlareSize[i], c_sunFlareSize[i]);
+		m_size[i] = sPoint(c_sunFlareSize[i], c_sunFlareSize[i]);
 		m_color[i] = FlareColours[i];
 
 		desc.m_angle = 0.0f;
-		desc.m_rect[0] = sVec2(0.0f, 0.0f);
-		desc.m_rect[1] = sVec2(0.0f, 0.0f);
+		desc.m_rect[0] = sPoint(0.0f, 0.0f);
+		desc.m_rect[1] = sPoint(0.0f, 0.0f);
 		desc.m_color = cBGRA(0, 0, 0, 0);
 		desc.m_mode = tOverlayFlagCentred;
 		desc.m_transparency = tSaturativeColour;
 		desc.m_texture.m_page = m_texture[c_sunFlareTexture[i]];
-		desc.m_texture.m_uv[0] = sVec2(0.0f, 0.0f);
-		desc.m_texture.m_uv[1] = sVec2(1.0f, 1.0f);
+		desc.m_texture.m_uv[0] = sPoint(0.0f, 0.0f);
+		desc.m_texture.m_uv[1] = sPoint(1.0f, 1.0f);
 		m_sprite[i] = g_overlayManager.GetOverlay(desc);
 		m_sprite[i]->SetVisibility(0);
 	}
 
-	desc.m_rect[0] = sVec2(0.0f, 0.0f);
-	desc.m_rect[1] = sVec2(1.0f, 1.0f);
+	desc.m_rect[0] = sPoint(0.0f, 0.0f);
+	desc.m_rect[1] = sPoint(1.0f, 1.0f);
 	desc.m_color = cBGRA(0, 0, 0, 0);
 	desc.m_angle = 0.0f;
 	desc.m_mode = 0;
 	desc.m_transparency = tAdditiveColour;
 	desc.m_texture.m_page = -1;
-	desc.m_texture.m_uv[0] = sVec2(0.0f, 0.0f);
-	desc.m_texture.m_uv[1] = sVec2(1.0f, 1.0f);
+	desc.m_texture.m_uv[0] = sPoint(0.0f, 0.0f);
+	desc.m_texture.m_uv[1] = sPoint(1.0f, 1.0f);
 	m_sprite[i] = g_overlayManager.GetOverlay(desc);
 	m_sprite[i]->SetVisibility(0);
 
@@ -181,7 +181,7 @@ void cSunFlare::Render()
 		Vector screen;
 		int i;
 		cCollisionInfo hit;
-		sVec2 pos[21];
+		sPoint pos[21];
 
 		for (i = 0; i < 22; i++) {
 			m_sprite[i]->SetVisibility(0);
@@ -218,17 +218,17 @@ void cSunFlare::Render()
 					sSunFlareColor scale2((unsigned char) FloatToInt(v * 255.0f));
 
 					MultiplyComponents(screen, Vector(0.5f, -0.5f, 1.0f));
-					sVec2 d((screen.m_x * 0.0625f) + (screen.m_x * 0.0625f), (screen.m_y * 0.0625f) + (screen.m_y * 0.0625f));
+					sPoint d((screen.m_x * 0.0625f) + (screen.m_x * 0.0625f), (screen.m_y * 0.0625f) + (screen.m_y * 0.0625f));
 					screen.m_x = screen.m_x + 0.5f;
 					screen.m_y = screen.m_y + 0.5f;
-					pos[0] = sVec2(screen.m_x, screen.m_y);
+					pos[0] = sPoint(screen.m_x, screen.m_y);
 					for (i = 1; i < 21; i++) {
 						pos[i] = pos[i - 1];
 						pos[i] -= d;
 					}
 
 					for (i = 0; i < 21; i++) {
-						sVec2 size((m_size[i].m_x + m_size[i].m_x) * aspect, m_size[i].m_y + m_size[i].m_y);
+						sPoint size((m_size[i].m_x + m_size[i].m_x) * aspect, m_size[i].m_y + m_size[i].m_y);
 						sSunFlareColor c = scale;
 						c.FUN_inline_Modulate(m_color[i]);
 						m_sprite[i]->SetPosition(pos[i]);

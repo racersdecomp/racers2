@@ -16,7 +16,7 @@
 // 2D overlay (the real declarations are overlay.h's in the integrated tree)
 // ---------------------------------------------------------------------------
 
-// sVec2: hudwidget.h.
+// sPoint: hudwidget.h.
 
 // 4-byte colour.
 struct sHudColor {

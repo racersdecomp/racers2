@@ -12,16 +12,16 @@
 
 // Compilation unit 0x425820 - 0x426410. It starts with the maths.h 2 pi initialiser
 // (0x425820 / 0x425830). The three dynamic initialisers 0x425850 / 0x425880 / 0x4258b0 set the
-// sVec2 globals below.
+// sPoint globals below.
 
 // GLOBAL: LEGORACERS2 0x561a10
-const sVec2 WorldIconOffset(0.18f, 0.1f);
+const sPoint WorldIconOffset(0.18f, 0.1f);
 
 // GLOBAL: LEGORACERS2 0x561a20
-const sVec2 TrackNameOffset(0.18f, 0.17f);
+const sPoint TrackNameOffset(0.18f, 0.17f);
 
 // GLOBAL: LEGORACERS2 0x561a08
-const sVec2 RaceTypeStringOffset(0.18f, 0.0f);
+const sPoint RaceTypeStringOffset(0.18f, 0.0f);
 
 // Layout constants; names UNSURE-NAME (from their use in Begin / FindMenuItemBounds).
 
@@ -66,7 +66,7 @@ cLobbyDetailsDisplay::cLobbyDetailsDisplay() : cMenuItem(-1)
 }
 
 // FUNCTION: LEGORACERS2 0x425900
-void cLobbyDetailsDisplay::Begin(int p_id, const sVec2& p_pos, eLobbyDetailsMode p_state)
+void cLobbyDetailsDisplay::Begin(int p_id, const sPoint& p_pos, eLobbyDetailsMode p_state)
 {
 	cMenuItem::Begin();
 	m_id = p_id;
@@ -79,9 +79,9 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2& p_pos, eLobbyDetailsMode
 	textDesc.m_flags = 0;
 	textDesc.m_speed = 0;
 	textDesc.m_viewport = tOverlayCameraFull;
-	textDesc.m_clip[0] = sVec2(0.0f, 0.0f);
+	textDesc.m_clip[0] = sPoint(0.0f, 0.0f);
 	textDesc.m_scale = 1.0f;
-	textDesc.m_clip[1] = sVec2(1.0f, 1.0f);
+	textDesc.m_clip[1] = sPoint(1.0f, 1.0f);
 	textDesc.m_font = m_font;
 	textDesc.m_layer = 9;
 	cTextString** slot = m_texts;
@@ -100,7 +100,7 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2& p_pos, eLobbyDetailsMode
 
 	switch (m_state) {
 	case eLobbyDetailsRace: {
-		sVec2 pos = p_pos;
+		sPoint pos = p_pos;
 		pos.m_x = k_raceDetailsIndent + pos.m_x;
 		slot = m_texts;
 		i = 8;
@@ -111,17 +111,17 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2& p_pos, eLobbyDetailsMode
 			i--;
 		} while (i);
 
-		// The three positions are declared then assigned and moved with sVec2 inline members: those inline sites
+		// The three positions are declared then assigned and moved with sPoint inline members: those inline sites
 		// are what push the sOverlayProps cTextureRect constructor out of line, as in the original.
-		sVec2 spritePos;
+		sPoint spritePos;
 		spritePos = p_pos;
 		spritePos += WorldIconOffset;
 		spritePos.Set(spritePos.m_x + MenuTabOffset.m_x, spritePos.m_y + MenuTabOffset.m_y);
 		m_sprite->SetPosition(spritePos);
-		sVec2 spriteSize(0.125f, 0.16666667f);
+		sPoint spriteSize(0.125f, 0.16666667f);
 		m_sprite->SetSize(spriteSize);
 
-		sVec2 textPos;
+		sPoint textPos;
 		textPos = p_pos;
 		textPos += TrackNameOffset;
 		textPos += MenuTabOffset;
@@ -129,7 +129,7 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2& p_pos, eLobbyDetailsMode
 		(*text)->SetPosition(textPos, -1);
 		(*text)->SetScale(k_trackNameScale);
 
-		sVec2 labelPos;
+		sPoint labelPos;
 		labelPos = p_pos;
 		labelPos += RaceTypeStringOffset;
 		labelPos += MenuTabOffset;
@@ -139,7 +139,7 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2& p_pos, eLobbyDetailsMode
 		FindMenuItemBounds();
 
 		float x = (m_menuItemTabBoundMax.m_x - m_menuItemTabBoundMin.m_x) * 0.5f + m_boundsMax.m_x + MenuTabOffset.m_x;
-		sVec2 centre = m_sprite->GetPosition();
+		sPoint centre = m_sprite->GetPosition();
 		centre.m_x = x;
 		centre.m_y = spriteSize.m_y * 0.5f + centre.m_y;
 		m_sprite->SetPosition(centre);
@@ -160,7 +160,7 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2& p_pos, eLobbyDetailsMode
 		m_texts[1]->SetScale(k_chatEntryScale);
 		break;
 	case eLobbyDetailsChatLog: {
-		sVec2 pos = p_pos;
+		sPoint pos = p_pos;
 		slot = m_texts;
 		i = 10;
 		do {
@@ -272,8 +272,8 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 			FUN_inline_Session()->m_isChatEntryOpen != 0);
 		if (n) {
 			cTextString* line = m_texts[1];
-			sVec2 cur = line->m_desc.m_pos;
-			sVec2 pos = m_texts[0]->m_desc.m_pos;
+			sPoint cur = line->m_desc.m_pos;
+			sPoint pos = m_texts[0]->m_desc.m_pos;
 			float width = m_texts[0]->StringWidth;
 			pos.m_x = width + pos.m_x;
 			if (line->m_text[0] != (wchar_t) (unsigned char) "-"[0] || AbsBits(cur.m_x - pos.m_x) > 0.0001f ||
@@ -302,15 +302,15 @@ int cLobbyDetailsDisplay::Update(int& p_changed, const sEdgeControlData& p_input
 }
 
 // FUNCTION: LEGORACERS2 0x426130
-void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sVec2& p_min, sVec2& p_max)
+void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sPoint& p_min, sPoint& p_max)
 {
-	p_min = sVec2(1.0f, 1.0f);
-	p_max = sVec2(0.0f, 0.0f);
+	p_min = sPoint(1.0f, 1.0f);
+	p_max = sPoint(0.0f, 0.0f);
 	m_sprite->GetOverlayBounds(p_min, p_max);
 
 	cTextString* text = m_texts[8];
-	sPoint2 tmin;
-	sPoint2 tmax;
+	sPoint tmin;
+	sPoint tmax;
 	for (int i = 0; i < 3; i++) {
 		text->SetText(GameModeTextIDs[i], 9, 0);
 		text->GetStringBounds(tmin, tmax);
@@ -362,7 +362,7 @@ void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sVec2& p_min, sVec2& p_max)
 // FUNCTION: LEGORACERS2 0x426330
 void cLobbyDetailsDisplay::FindMenuItemBounds()
 {
-	sPoint2 p;
+	sPoint p;
 	switch (m_state) {
 	case eLobbyDetailsChatLog:
 		p = m_pos;

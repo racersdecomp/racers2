@@ -12,7 +12,7 @@ class cTextString;
 // minimal copy below only has what these units need. The integrator should replace it with
 // g21's cMenuItem (same layout, same virtual slots) and delete src/menuitem_base_stub.cpp.
 
-// cMenuItem, sPoint2, sTextStringProps, sEdgeControlData: menuitems.h / mousecursor.h / inputstate.h.
+// cMenuItem, sPoint, sTextStringProps, sEdgeControlData: menuitems.h / mousecursor.h / inputstate.h.
 // The table at settings +4 (0x53e3bc) is sGameData::m_playerName (gamemanager.h).
 
 // Two arrow texts and a number text per side (six overlay texts).
@@ -22,7 +22,7 @@ class cPostRaceInfo : public cMenuItem {
 public:
 	cPostRaceInfo();
 
-	void Begin(int p_id, const sVec2& p_pos);
+	void Begin(int p_id, const sPoint& p_pos);
 
 	virtual void FindMenuItemBounds();                                   // 0x4266d0: bounds
 	virtual void Initialise(cFont* p_font); // slot 1: out of line (PS2)
@@ -30,7 +30,7 @@ public:
 	virtual void End();                                   // 0x426660: shut down
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input) { return 0; } // 0x4038f0
-	virtual void SetClipWindow(const sVec2& p_min, const sVec2& p_max); // 0x426690
+	virtual void SetClipWindow(const sPoint& p_min, const sPoint& p_max); // 0x426690
 
 	cTextString* m_texts[6]; // 0x48
 };
@@ -51,8 +51,8 @@ class cLobbyDetailsDisplay : public cMenuItem {
 public:
 	cLobbyDetailsDisplay();
 
-	void Begin(int p_id, const sVec2& p_pos, eLobbyDetailsMode p_state); // init
-	void FindRaceDetailsTabBounds(sVec2& p_min, sVec2& p_max);                // bounds of the texts
+	void Begin(int p_id, const sPoint& p_pos, eLobbyDetailsMode p_state); // init
+	void FindRaceDetailsTabBounds(sPoint& p_min, sPoint& p_max);                // bounds of the texts
 
 	virtual void FindMenuItemBounds();                                   // 0x426330: bounds
 	virtual void Initialise(cFont* p_font); // slot 1: out of line (PS2)
@@ -61,7 +61,7 @@ public:
 	virtual int Update(int& p_changed, const sEdgeControlData& p_input); // 0x425dc0
 
 	int m_state;               // 0x48
-	sPoint2 m_pos;             // 0x4c
+	sPoint m_pos;             // 0x4c
 	cTextString* m_texts[12]; // 0x54
 	cOverlay* m_sprite;  // 0x84
 };

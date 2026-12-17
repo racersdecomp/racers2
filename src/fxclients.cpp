@@ -103,7 +103,7 @@ void cExplosionFireball::Initiate(const Vector& p_pos, float p_speed, int p_fram
 		col.m_red = col.m_green = col.m_blue = col.m_alpha = FloatToInt(255.0f);
 		m_node->SetColour(col);
 		m_node->GetPosition() = m_pos;
-		m_node->m_texture = cTextureRect(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+		m_node->m_texture = cTextureRect(-1, sPoint(0.0f, 1.0f), sPoint(1.0f, 0.0f));
 		m_node->m_transparency = tSaturativeColour;
 		m_node->GetVelocity() = Vector(0.0f, 0.0f, 0.0f);
 		m_node->m_zBias = -0.005f;
@@ -286,7 +286,7 @@ void cExplosionHotFragments::Initiate(const Vector& p_pos, float p_a, float p_b,
 		m_nodes[i]->FUN_inline_SetSize(p_f, p_f);
 		m_nodes[i]->m_maxSize = 0.05f;
 		m_nodes[i]->GetPosition() = m_pos;
-		m_nodes[i]->m_texture = cTextureRect(p_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+		m_nodes[i]->m_texture = cTextureRect(p_tex, sPoint(0.0f, 1.0f), sPoint(1.0f, 0.0f));
 		m_nodes[i]->m_transparency = tSaturativeColour;
 		float t1 = FUN_inline_NonCriticalScaled(g_pi + g_pi);
 		float t2 = FUN_inline_NonCriticalScaled(g_pi + g_pi);
@@ -808,8 +808,8 @@ void cExplosionSmokingDebris::SetupParticleTexture(cParticle* p_node)
 		p_node->m_xSize = size;
 		p_node->m_ySize = size;
 	} else {
-		sVec2 uv0 = sVec2(0.0f, 1.0f);
-		sVec2 uv1 = sVec2(1.0f, 0.0f);
+		sPoint uv0 = sPoint(0.0f, 1.0f);
+		sPoint uv1 = sPoint(1.0f, 0.0f);
 		tex.m_page = m_tex;
 		tex.m_uv[0] = uv0;
 		tex.m_uv[1] = uv1;
@@ -875,9 +875,9 @@ void cExplosionScreenFlash::Initialise()
 	desc.m_color = 0xffff8000;
 	desc.m_mode = 0;
 	desc.m_viewport = tOverlayCameraWorldView;
-	desc.m_texture = cTextureRect(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-	desc.m_rect[0] = sVec2(0.0f, 0.0f);
-	desc.m_rect[1] = sVec2(1.0f, 1.0f);
+	desc.m_texture = cTextureRect(-1, sPoint(0.0f, 1.0f), sPoint(1.0f, 0.0f));
+	desc.m_rect[0] = sPoint(0.0f, 0.0f);
+	desc.m_rect[1] = sPoint(1.0f, 1.0f);
 	desc.m_transparency = tSaturativeAlpha;
 	m_sprite = g_overlayManager.GetOverlay(desc);
 	m_sprite->SetVisibility(0);

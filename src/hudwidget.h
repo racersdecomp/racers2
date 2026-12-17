@@ -30,13 +30,13 @@
 
 // The widget base class (vtable 0x530200) is w/g21's cMenuItem (menuitems.h). This is the view the
 // HUD selectors (w/g3) were written against: no members or virtuals of its own, the bounds as
-// sVec2.
+// sPoint.
 class __declspec(novtable) cHudWidget : public cMenuItem {
 public:
 	cHudWidget(int p_id) : cMenuItem(p_id) {}
 
-	sVec2& HudMin() { return *(sVec2*) &m_boundsMin; } // 0x28
-	sVec2& HudMax() { return *(sVec2*) &m_boundsMax; } // 0x30
+	sPoint& HudMin() { return *(sPoint*) &m_boundsMin; } // 0x28
+	sPoint& HudMax() { return *(sPoint*) &m_boundsMax; } // 0x30
 };
 
 

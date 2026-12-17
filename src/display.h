@@ -478,10 +478,10 @@ struct sDisplayLightDir : public Vector {
 // The current viewport rectangle in screen pixels, cached by cDisplay::SetViewRect.
 // SIZE 0x20
 struct sViewRect {
-	sVec2 m_pos;      // 0x00 x, y
-	sVec2 m_max;      // 0x08 x + width, y + height
-	sVec2 m_size;     // 0x10 width, height
-	sVec2 m_halfSize; // 0x18 half width, half height
+	sPoint m_pos;      // 0x00 x, y
+	sPoint m_max;      // 0x08 x + width, y + height
+	sPoint m_size;     // 0x10 width, height
+	sPoint m_halfSize; // 0x18 half width, half height
 };
 
 // One of the four named (.AVI) textures of the display (CreateAVIVideoFile). Slot 0 stays pure.

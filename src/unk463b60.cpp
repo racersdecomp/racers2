@@ -167,17 +167,17 @@ void cCharacterBuilderManager::Initialise(cFont* p_font)
 	m_secondPromptShadow->SetColour(cBGRA(0, 0, 0, 0x80));
 	textDesc.m_scale = 0.6857143f;
 	m_playerNameText = g_overlayManager.GetTextString(textDesc, -1);
-	m_playerNameText->SetPosition(sVec2(0.225f, 0.9f), -1);
+	m_playerNameText->SetPosition(sPoint(0.225f, 0.9f), -1);
 	m_playerNameText->SetLayer(6);
 	m_playerNameText->SetScale(0.6857143f);
 	sOverlayProps spriteDesc;
 	spriteDesc.m_color = cBGRA(0xff, 0xff, 0xff, 0xff);
-	spriteDesc.m_rect[0] = sVec2(0.0f, 0.0f);
+	spriteDesc.m_rect[0] = sPoint(0.0f, 0.0f);
 	// Set again although the constructor zeroes them (the compiler drops the constructor's stores).
 	spriteDesc.m_mode = 0;
 	spriteDesc.m_transparency = tNotTransparent;
 	spriteDesc.m_texture.m_page = -1;
-	spriteDesc.m_rect[1] = sVec2(0.25f, CB_TILE_HEIGHT);
+	spriteDesc.m_rect[1] = sPoint(0.25f, CB_TILE_HEIGHT);
 	// GetOverlay is called directly and gpRenderer read directly, as on PS2; wrappers change what gets inlined.
 	m_partOverlay = g_overlayManager.GetOverlay(spriteDesc);
 	m_previousPartOverlay = g_overlayManager.GetOverlay(spriteDesc);
@@ -346,7 +346,7 @@ void cCharacterBuilderManager::Begin(int p_player)
 	if (x < minX) {
 		x = minX;
 	}
-	sVec2 pos;
+	sPoint pos;
 	pos.m_x = x;
 	float y = k_unk0x532728;
 	pos.m_y = y;
@@ -575,10 +575,10 @@ void cCharacterBuilderManager::ReturnCamera()
 // FUNCTION: LEGORACERS2 0x464d70
 void cCharacterBuilderManager::DrawPartOverlays(float p_time)
 {
-	sVec2 posA;
+	sPoint posA;
 	posA.m_x = 0.58f;
 	posA.m_y = k_unk0x532758 - CB_TILE_HEIGHT * 0.5f;
-	sVec2 posB = posA;
+	sPoint posB = posA;
 	if (m_slideTimeLeft > p_time) {
 		m_slideTimeLeft = m_slideTimeLeft - p_time;
 		float slide = m_slideTimeLeft * m_slideRate;
@@ -635,7 +635,7 @@ void cCharacterBuilderManager::DrawPartOverlays(float p_time)
 // FUNCTION: LEGORACERS2 0x464ff0
 void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 {
-	sVec2 uv0, uv1, pos, size;
+	sPoint uv0, uv1, pos, size;
 	uv0.m_x = 0.0f;
 	uv0.m_y = 1.0f;
 	uv1.m_x = 1.0f;
