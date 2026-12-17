@@ -39,8 +39,9 @@ enum eSourceControlType {
 
 // Maps one device input onto one controller axis or button.
 // SIZE 0x18
-struct sControllerBinding {
-	sControllerBinding()
+class cControllerMapper {
+public:
+	cControllerMapper()
 	{
 		m_destControlType = tDestControlDigitalButton;
 		m_targetIndex = 0;
@@ -72,7 +73,6 @@ struct sControllerBinding {
 };
 
 class cController;
-class cControllerMapper; // PS2 type
 class cObject;           // objectlist.h
 
 // SIZE 0x17c
@@ -83,9 +83,9 @@ public:
 
 	void FUN_00479030(); // empty, shared with many classes (not in this unit)
 	void AssignObject(void* p_owner, int p_device, int p_unused);    // set owner
-	void AddNewMapping(const sControllerBinding& p_binding);           // add binding
+	void AddNewMapping(const cControllerMapper& p_binding);           // add binding
 	cInputDevice* GetRealDevice();                           // device of the first binding
-	sControllerBinding* GetMapping(unsigned int p_index);                     // binding
+	cControllerMapper* GetMapping(unsigned int p_index);                     // binding
 	sRawInput* GetData(unsigned int p_frame);              // recorded state
 	sRawInput* GetLastUsedData();                                  // latest state
 	void AddNewData(const sRawInput* p_state, unsigned int p_from, unsigned int p_to); // record
@@ -96,7 +96,7 @@ public:
 	sRawInput* m_history;         // 0x0c 0x4000 frames, "Controller Data"
 	sRawInput m_state;            // 0x10 state sampled this frame
 	int NumMappings;                   // 0x14
-	sControllerBinding ControlMappings[14];   // 0x18
+	cControllerMapper ControlMappings[14];   // 0x18
 	cInputDevice* m_pInputDevice;  // 0x168 overrides the bindings' devices
 	unsigned int m_lastFrame;            // 0x16c last recorded frame, -1 for none
 	int m_record;                        // 0x170
@@ -242,7 +242,7 @@ public:
 	cController* GetController(cObject* p_owner, int p_device, int p_create, int p_record);
 	void ReassignController(cObject* p_owner, cObject* p_newOwner, int p_device, int p_newDevice);
 	void AssignControls(cObject* p_owner, int p_device, int p_record, int p_defaults);
-	void AddNewMapping(cObject* p_owner, int p_device, const sControllerBinding& p_binding);
+	void AddNewMapping(cObject* p_owner, int p_device, const cControllerMapper& p_binding);
 	void ReadController(cObject* p_owner, sRawInput& p_state, int p_device, int p_live);
 	void GetTime(sControllerTime& p_time);
 	void GetCompletelyRealTimePhysicsFrame(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks);

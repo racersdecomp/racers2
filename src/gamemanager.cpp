@@ -169,7 +169,7 @@ void sGameData::SetPlayerName(const sPlayerName& p_name, int p_index)
 // FUNCTION: LEGORACERS2 0x40ad60
 void sLegoControllerMappings::MapController(cController* p_controller)
 {
-	sControllerBinding binding;
+	cControllerMapper binding;
 	p_controller->NumMappings = 0;
 	binding.SetDevice(m_chosenDevice, m_joystickDeviceIndex);
 	int i = 0;

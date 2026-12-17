@@ -112,7 +112,7 @@ void cController::AssignObject(void* p_owner, int p_device, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x4b7da0
-void cController::AddNewMapping(const sControllerBinding& p_binding)
+void cController::AddNewMapping(const cControllerMapper& p_binding)
 {
 	ControlMappings[NumMappings] = p_binding;
 	NumMappings++;
@@ -125,7 +125,7 @@ cInputDevice* cController::GetRealDevice()
 		return NULL;
 	}
 
-	sControllerBinding* binding = GetMapping(0);
+	cControllerMapper* binding = GetMapping(0);
 	if (m_pInputDevice) {
 		return m_pInputDevice;
 	}
@@ -143,7 +143,7 @@ cInputDevice* cController::GetRealDevice()
 }
 
 // FUNCTION: LEGORACERS2 0x4b7e30
-sControllerBinding* cController::GetMapping(unsigned int p_index)
+cControllerMapper* cController::GetMapping(unsigned int p_index)
 {
 	return &ControlMappings[p_index];
 }
@@ -225,8 +225,8 @@ void cControlInterface::AssignControls(cObject* p_owner, int p_device, int p_rec
 	GetController(p_owner, p_device, 1, p_record)->m_pInputDevice = NULL;
 
 	if (p_defaults) {
-		sControllerBinding buttons[12];
-		sControllerBinding axes[2];
+		cControllerMapper buttons[12];
+		cControllerMapper axes[2];
 		int i;
 
 		if (gpInputSystem->GetNextDevice(p_device, tJoystick)) {
@@ -282,7 +282,7 @@ void cControlInterface::AssignControls(cObject* p_owner, int p_device, int p_rec
 }
 
 // FUNCTION: LEGORACERS2 0x4b8220
-void cControlInterface::AddNewMapping(cObject* p_owner, int p_device, const sControllerBinding& p_binding)
+void cControlInterface::AddNewMapping(cObject* p_owner, int p_device, const cControllerMapper& p_binding)
 {
 	GetController(p_owner, p_device, 0, 1)->AddNewMapping(p_binding);
 }
@@ -512,7 +512,7 @@ int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_fra
 	}
 
 	for (unsigned int n = 0; n < (unsigned int) p_record->NumMappings; n++) {
-		sControllerBinding* binding = p_record->GetMapping(n);
+		cControllerMapper* binding = p_record->GetMapping(n);
 		cInputDevice* device = p_record->m_pInputDevice;
 		if (!device) {
 			switch (binding->m_deviceType) {
