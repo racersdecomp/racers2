@@ -83,7 +83,7 @@ class cWorldSnowManager : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cWorldSnowManager(sObjectDesc* p_desc);
+	cWorldSnowManager(sInitSnow* p_desc);
 
 	void InitialiseObject();          // slot 4 (0x46e9b0): create the cSnows
 	int UpdateObject(float p_time); // VTable0x18: slot 6 (0x46d6f0 in the rain unit, same code): update them
@@ -101,7 +101,7 @@ public:
 	cRegisterWorldSnow(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x46eb70
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWorldSnowManager((sObjectDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWorldSnowManager((sInitSnow*) p_desc); }
 };
 
 extern cRegisterWorldSnow g_worldSnowFactory; // 0x571ba0
