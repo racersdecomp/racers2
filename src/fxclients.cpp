@@ -290,14 +290,12 @@ void cExplosionHotFragments::Initiate(const Vector& p_pos, float p_a, float p_b,
 		m_nodes[i]->m_transparency = tSaturativeColour;
 		float t1 = FUN_inline_NonCriticalScaled(g_pi + g_pi);
 		float t2 = FUN_inline_NonCriticalScaled(g_pi + g_pi);
-		Vector dir; // PS2 calls sinf(t2) twice: no shared local (op47)
+		Vector dir; // sinf(t2) is evaluated twice
 		dir.m_x = sinf(t1) * sinf(t2) * p_a;
 		dir.m_y = -cosf(t2) * p_a;
 		dir.m_z = cosf(t1) * sinf(t2) * p_a;
 		dir += vel;
-		// match-only REF-LOCAL: the velocity getter read directly is one inline site over the loop's budget
-		// (its first NonCritical goes out of line, 89.45); through a named reference the original's cut holds
-		// (96.08, same as a direct member write). The position getter alone is within budget.
+		// match-only REF-LOCAL: the named reference keeps the velocity write within the inline budget.
 		Vector& velocity = m_nodes[i]->GetVelocity(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		velocity = dir;
 	}
@@ -325,70 +323,66 @@ void cExplosionBlastRing::Initialise()
 		quad->m_v[1].m_v = 0.0f;
 		quad->m_v[2].m_v = 1.0f;
 		quad->m_v[3].m_v = 1.0f;
-		quad->m_unk0x04 = 4;
+		quad->m_blend = 4;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x471bc0
 int cExplosionBlastRing::Update()
 {
-	m_unk0xa94 = m_unk0xaa0 + m_unk0xa94;
-	m_unk0xaac += m_unk0xab0;
+	m_radius = m_radiusStep + m_radius;
+	m_phase += m_step;
 	m_unk0xaa4 = m_unk0xaa8 + m_unk0xaa4;
-	if (m_unk0xaac >= m_unk0xab4) {
-		m_unk0xaac -= m_unk0xab4;
+	if (m_phase >= m_limit) {
+		m_phase -= m_limit;
 	}
 
-	if (m_unk0xa94 >= m_unk0xa98) {
+	if (m_radius >= m_maxRadius) {
 		return 0;
 	}
 
 	return 1;
 }
 
-// The ring centre: the 12 bytes after the 24 quads (0xa88), written by 0x471f40.
-#define FX_TRAIL_POS m_unk0xa88
-
 // FUNCTION: LEGORACERS2 0x471c30
 void cExplosionBlastRing::Render()
 {
 	Vector points[50];
 	float angleStep = (g_pi + g_pi) * 0.041666668f;
-	float total = m_unk0xa9c + m_unk0xa94;
+	float total = m_width + m_radius;
 	Vector* vertex = points;
-	int tex = m_unk0xab8[m_unk0xaac >> 16];
-	float half = m_unk0xa98 * 0.5f;
-	if (m_unk0xac4 != 0) {
-		FX_TRAIL_POS = *m_unk0xac4;
+	int tex = m_textures[m_phase >> 16];
+	float half = m_maxRadius * 0.5f;
+	if (m_follow != 0) {
+		m_pos = *m_follow;
 	}
 
-	// 25 inner / outer point pairs round the ring. The offsets are whole vectors (z rounded to a float
-	// before the add; the 0.0 y term is what leaves the original's y self-copy).
+	// 25 inner / outer point pairs round the ring. The offsets are added as whole vectors.
 	float angle = 0.0f;
 	for (int n = 25; n != 0; n--) {
-		// DOUBLE-AUTHOR (user 2026-12-08): VC6-era double copy feeding sin/cos and the angle update; float forms ruled out (sva18, sva23).
+		// DOUBLE-AUTHOR: a double copy of the angle feeds sin, cos and the angle update.
 		double ang = angle;
 		float sinA = (float) sin(ang);
-		*vertex = FX_TRAIL_POS;
+		*vertex = m_pos;
 		float cosA = (float) cos(ang);
-		*vertex += Vector(sinA * m_unk0xa94, 0.0f, cosA * m_unk0xa94);
+		*vertex += Vector(sinA * m_radius, 0.0f, cosA * m_radius);
 		vertex++;
-		*vertex = FX_TRAIL_POS;
+		*vertex = m_pos;
 		*vertex += Vector(sinA * total, 0.0f, cosA * total);
 		vertex++;
 		angle = angleStep + ang;
 	}
 
 	float fade;
-	if (m_unk0xa94 < half) {
+	if (m_radius < half) {
 		fade = 1.0f;
 	}
 	else {
-		fade = 1.0f - (m_unk0xa94 - half) / half;
+		fade = 1.0f - (m_radius - half) / half;
 	}
 
-	cBGRA col1(m_unk0xabc);
-	cBGRA col2(m_unk0xac0);
+	cBGRA col1(m_innerColour);
+	cBGRA col2(m_outerColour);
 	unsigned int scale8 = FloatToInt(fade * 255.0f);
 	if ((scale8 & 0x80000000) != 0) {
 		scale8 = 0;
@@ -441,19 +435,19 @@ static inline unsigned int FxZeroColor()
 void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int* p_g,
 							cBGRA p_col1, cBGRA p_col2, const Vector* p_follow)
 {
-	m_unk0xac4 = (Vector*) p_follow;
+	m_follow = (Vector*) p_follow;
 	if (p_follow == 0) {
 		p_follow = &p_pos;
 	}
 
-	m_unk0xa88 = *p_follow;
+	m_pos = *p_follow;
 	m_unk0xaa4 = 0;
-	*(int*) &m_unk0xa98 = *(int*) &p_a;
-	*(int*) &m_unk0xa9c = *(int*) &p_b;
-	m_unk0xaac = 0;
-	m_unk0xaa0 = p_a / p_c;
+	*(int*) &m_maxRadius = *(int*) &p_a;
+	*(int*) &m_width = *(int*) &p_b;
+	m_phase = 0;
+	m_radiusStep = p_a / p_c;
 	m_unk0xaa8 = p_d;
-	m_unk0xa94 = p_b * 0.1f;
+	m_radius = p_b * 0.1f;
 	int step;
 	if (p_e > 0.0f) {
 		step = FloatToInt((cAtomPhysics::PhysicsDeltaMS / p_e) * 65536.0f);
@@ -461,34 +455,34 @@ void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, fl
 		step = 0;
 	}
 
-	m_unk0xab0 = step;
-	m_unk0xab4 = p_f << 16;
-	m_unk0xab8 = p_g;
+	m_step = step;
+	m_limit = p_f << 16;
+	m_textures = p_g;
 	if (*(unsigned int*) &p_col1 == FxZeroColor() && *(unsigned int*) &p_col2 == FxZeroColor()) {
 		cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_float1;
 		int n = FloatToInt((rf->FUN_inline_Next() - 1.0f) * 4.0f);
 		switch (n) {
 		case 0:
-			m_unk0xabc = 0xffff0000;
-			m_unk0xac0 = 0xffffff00;
+			m_innerColour = 0xffff0000;
+			m_outerColour = 0xffffff00;
 			break;
 		case 1:
-			m_unk0xabc = 0xff00ff00;
-			m_unk0xac0 = 0xffffff00;
+			m_innerColour = 0xff00ff00;
+			m_outerColour = 0xffffff00;
 			break;
 		case 2:
-			m_unk0xabc = 0xff0000ff;
-			m_unk0xac0 = 0xffff00ff;
+			m_innerColour = 0xff0000ff;
+			m_outerColour = 0xffff00ff;
 			break;
 		default:
-			m_unk0xabc = 0xff0000ff;
-			m_unk0xac0 = 0xffffff00;
+			m_innerColour = 0xff0000ff;
+			m_outerColour = 0xffffff00;
 			break;
 		}
 	}
 	else {
-		m_unk0xabc = *(unsigned int*) &p_col1;
-		m_unk0xac0 = *(unsigned int*) &p_col2;
+		m_innerColour = *(unsigned int*) &p_col1;
+		m_outerColour = *(unsigned int*) &p_col2;
 	}
 	Update();
 }
@@ -513,8 +507,8 @@ void cExplosionSmokingDebris::Reinitialise()
 
 	m_host->InitialiseObject();
 	cBoulderObject* host = m_host;
-	host->m_unk0x180 = 0;
-	host->m_unk0x184 = 0;
+	host->m_hasCollided = 0;
+	host->m_fade = 0;
 	flags = &m_host->GetControl();
 	flags->SetNoAutoDelete(1);
 	ToggleDebrisObject(0);
@@ -525,31 +519,31 @@ int cExplosionSmokingDebris::Update()
 {
 	float a;
 	float b;
-	if (m_host->m_unk0x180 == 0) {
+	if (m_host->m_hasCollided == 0) {
 		if (m_newParticle != 0) {
 			Vector pos = *m_host->GetPos();
-			a = pos.m_x - m_unk0x1e8.m_x;
-			b = pos.m_y - m_unk0x1e8.m_y;
-			float dz = pos.m_z - m_unk0x1e8.m_z;
+			a = pos.m_x - m_lastSpawnPos.m_x;
+			b = pos.m_y - m_lastSpawnPos.m_y;
+			float dz = pos.m_z - m_lastSpawnPos.m_z;
 			if (a * a + b * b + dz * dz > 0.25f) {
 				GetNewParticle();
-				m_unk0x1e8 = *m_host->FUN_inline_GetPos();
+				m_lastSpawnPos = *m_host->FUN_inline_GetPos();
 			}
 		}
 		else {
-			m_unk0x1d0 = cAtomPhysics::PhysicsDeltaMS + m_unk0x1d0;
-			if (m_unk0x1c8 < m_unk0x1d0) {
+			m_time = cAtomPhysics::PhysicsDeltaMS + m_time;
+			if (m_nextSpawnTime < m_time) {
 				do {
 					GetNewParticle();
-					m_unk0x1c8 = m_unk0x1cc + m_unk0x1c8;
-				} while (m_unk0x1c8 < m_unk0x1d0);
+					m_nextSpawnTime = m_spawnInterval + m_nextSpawnTime;
+				} while (m_nextSpawnTime < m_time);
 			}
 		}
 	}
 
-	a = m_unk0x1c0 + 1.0f;
-	m_unk0x1c0 = a;
-	if (a >= m_unk0x1c4) {
+	a = m_age + 1.0f;
+	m_age = a;
+	if (a >= m_life) {
 		cParticle** freeNode = m_nodes;
 		for (int remaining = 110; remaining != 0; remaining--, freeNode++) {
 			if (*freeNode != 0) {
@@ -562,9 +556,9 @@ int cExplosionSmokingDebris::Update()
 		return 0;
 	}
 
-	b = m_unk0x1c4 - 60.0f;
+	b = m_life - 60.0f;
 	if (a > b) {
-		m_host->m_unk0x184 = (a - b) * 0.016666668f;
+		m_host->m_fade = (a - b) * 0.016666668f;
 	}
 
 	cParticle** np = m_nodes;
@@ -583,7 +577,7 @@ int cExplosionSmokingDebris::Update()
 					node->GetVelocity().m_y = node->GetVelocity().m_y - 0.001f;
 				}
 				else {
-					node->m_userInts[2] = (node->m_userInts[3] + node->m_userInts[2]) & m_unk0x1e0;
+					node->m_userInts[2] = (node->m_userInts[3] + node->m_userInts[2]) & m_frameMask;
 				}
 
 				int ramp;
@@ -598,7 +592,7 @@ int cExplosionSmokingDebris::Update()
 					ramp = 0x100 - (((life - 0xf) * 0x1100) >> 8);
 				}
 
-				cBGRA colour = m_unk0x1d4;
+				cBGRA colour = m_color;
 				unsigned int level = (node->m_userInts[1] * ramp) >> 8;
 				colour.m_red = (unsigned char) (colour.m_red * level >> 8);
 				colour.m_green = (unsigned char) (colour.m_green * level >> 8);
@@ -628,7 +622,7 @@ void cExplosionSmokingDebris::RenderDirectly(void* p_a)
 	while (i < 110) {
 		if (*node != 0) {
 			cParticle* first = *node;
-			gpRenderer->SetupParticleRendering(m_unk0x1e4, first->m_transparency, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
+			gpRenderer->SetupParticleRendering(m_tex, first->m_transparency, first->FUN_inline_GetXSize(), first->FUN_inline_GetMaxSize());
 			break;
 		}
 
@@ -696,29 +690,28 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 	}
 
 	m_newParticle = rate;
-	m_unk0x1e0 = (p_c << 16) - 1;
-	m_unk0x1e4 = p_tex;
-	m_unk0x1c0 = 0.0f;
-	m_unk0x1c8 = 0.0f;
-	m_unk0x1d0 = 0.0f;
+	m_frameMask = (p_c << 16) - 1;
+	m_tex = p_tex;
+	m_age = 0.0f;
+	m_nextSpawnTime = 0.0f;
+	m_time = 0.0f;
 	if (rate != 0) {
-		m_unk0x1cc = 50.0f;
-		m_unk0x1d4 = cBGRA(0xffffffff);
-		m_unk0x1c4 = (float) (int) cAtomPhysics::PhysicsFPS * 20.0f;
+		m_spawnInterval = 50.0f;
+		m_color = cBGRA(0xffffffff);
+		m_life = (float) (int) cAtomPhysics::PhysicsFPS * 20.0f;
 		m_sound->StartSound();
 	}
 	else {
-		m_unk0x1cc = 10.0f;
-		m_unk0x1d4 = cBGRA(0xffff8000);
-		m_unk0x1c4 = (float) (int) cAtomPhysics::PhysicsFPS * 10.0f;
+		m_spawnInterval = 10.0f;
+		m_color = cBGRA(0xffff8000);
+		m_life = (float) (int) cAtomPhysics::PhysicsFPS * 10.0f;
 	}
 
 	float a = FUN_inline_ScaledRandFloatCall(g_pi + g_pi);
 	float pitch = FUN_inline_ScaledRandFloatCall(p_e) + g_pi;
 	Vector rnd(FUN_inline_ScaledRandFloatCall(scale), FUN_inline_ScaledRandFloatCall(scale), FUN_inline_ScaledRandFloatCall(scale));
-	// The original keeps sinf(pitch) on the FPU stack (extended precision, never rounded to a float) and
-	// rounds each direction component to a float before adding the random offset (rt9: storing sinf(pitch)
-	// in a float local moved a demo AI racer's collision by 1 ulp at frame 34026).
+	// sinf(pitch) stays at extended precision; each component is rounded to a float before the
+	// random offset is added (a float local for it changes the simulation by 1 ulp).
 	Vector dir;
 	dir.m_x = (float) (sinf(a) * sinf(pitch)) * p_d;
 	dir.m_y = -(cosf(pitch) * p_d);
@@ -729,21 +722,18 @@ void cExplosionSmokingDebris::Initiate(const Vector& p_pos, cModel* p_model, flo
 	LaunchDebris(this, dir, 10.0f);
 	m_host->SetPos(p_pos);
 	m_host->m_pRenderObject->m_pModel = p_model;
-	// The radius is read through cModel's header accessor: that inline site is what son84's INLINE-PAD (k=1) stood
-	// for (op116: one more top-level site after LaunchDebris halves its inline share, so SetVelocity's
-	// Vector::operator*=(float) stays a call, as in the original).
 	m_host->cObject::m_radius = m_host->m_pRenderObject->m_pModel->GetRadius();
 	ToggleDebrisObject(1);
 	for (int i = 0; i < 110; i++) {
 		m_nodes[i] = 0;
 	}
 
-	m_unk0x1e8 = p_pos;
+	m_lastSpawnPos = p_pos;
 	Update();
 }
 
 // A random offset: x and y drawn by the caller, z drawn last from a generator fetched before both.
-// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+// UNSURE-NAME
 static inline Vector RandomOffset(float p_x, float p_y, cRandom* p_rnd, float p_mul, float p_sub) // HELPER-FIT
 {
 	return Vector(p_x, p_y, p_rnd->m_float1.FUN_inline_ScaledSub(p_mul, p_sub));
@@ -806,7 +796,7 @@ void cExplosionSmokingDebris::SetupParticleTexture(cParticle* p_node)
 {
 	cTextureRect tex;
 	if (m_newParticle != 0) {
-		tex.m_page = m_unk0x1e4;
+		tex.m_page = m_tex;
 		int packed = p_node->m_userInts[2];
 		tex.m_uv[0].m_x = (float) ((packed >> 16) & 3) * 0.25f;
 		tex.m_uv[0].m_y = 1.0f - (float) (packed >> 18) * 0.5f;
@@ -820,7 +810,7 @@ void cExplosionSmokingDebris::SetupParticleTexture(cParticle* p_node)
 	} else {
 		sVec2 uv0 = sVec2(0.0f, 1.0f);
 		sVec2 uv1 = sVec2(1.0f, 0.0f);
-		tex.m_page = m_unk0x1e4;
+		tex.m_page = m_tex;
 		tex.m_uv[0] = uv0;
 		tex.m_uv[1] = uv1;
 		p_node->m_texture = tex;
@@ -839,8 +829,8 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_on)
 
 		cCollisionSystem::EnableCollisions(id);
 		host = m_host;
-		host->m_unk0x180 = 0;
-		host->m_unk0x184 = 0;
+		host->m_hasCollided = 0;
+		host->m_fade = 0;
 		return;
 	}
 
@@ -856,14 +846,14 @@ void cBoulderObject::Render()
 {
 	if (IsVisible() == 1) {
 		cRenderObject* inst = m_pRenderObject;
-		float opacity = m_unk0x184;
+		float opacity = m_fade;
 		inst->m_fade = opacity;
 		cRenderObject* view = m_pRenderObject;
 		float distance = view->m_dist;
 		float radius = view->m_pModel->m_radius;
 		view->m_projectedRadius = gpRenderer->GetProjectedSize(radius, distance);
 		m_pRenderObject->m_lights.m_lightMask = -1;
-		if (m_unk0x184 == 0.0f) {
+		if (m_fade == 0.0f) {
 			RenderDirectly(0);
 		} else {
 			int key = gpRenderer->GetZOrder(FUN_inline_GetPos());
