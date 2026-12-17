@@ -639,9 +639,9 @@ void cGameManager::ReinitialiseObjectsAndManagers()
 	cObjectList::GetpObjList()->ReInitialiseAllObjects();
 	ResetInGameManagers();
 	cRandom* random = cRandom::GetRandomWrapper();
-	random->m_float0.m_seed = random->m_unk0x40;
-	random->m_int0.m_seed = random->m_unk0x44;
-	random->m_unk0x48 = 1;
+	random->m_float0.m_seed = random->m_criticalFloatSeed;
+	random->m_int0.m_seed = random->m_criticalIntSeed;
+	random->m_criticalEnabled = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x408710
@@ -1080,9 +1080,9 @@ void cGameManager::LoadTrack()
 	cRandom* random = cRandom::GetRandomWrapper();
 	cRandqfloat& floatGen = random->m_float0; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	cRandomInt& intGen = random->m_int0; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	random->m_unk0x40 = floatGen.m_seed;
-	random->m_unk0x44 = intGen.m_seed;
-	random->m_unk0x48 = 0;
+	random->m_criticalFloatSeed = floatGen.m_seed;
+	random->m_criticalIntSeed = intGen.m_seed;
+	random->m_criticalEnabled = 0;
 
 	if (m_gameState == tGSRace) {
 		sInitRaceManager raceDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Race Manager"), &String24(g_emptyName)));

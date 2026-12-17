@@ -947,7 +947,7 @@ void cRaceManager::EndRace(int p_flag)
 		list->m_count = 0;
 	}
 
-	cRandom::GetRandomWrapper()->m_unk0x48 = 0;
+	cRandom::GetRandomWrapper()->m_criticalEnabled = 0;
 	gTheGameManager.m_pHUDManager->ClearAllHUDs();
 	m_checkPointSupervisor->ResetCheckPointSystem();
 	m_startOfRace->End();

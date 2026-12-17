@@ -4,8 +4,7 @@
 #include "maths.h"
 
 // Unit 0x4b9920 - 0x4b9a10: linear congruential random number generators (multiplier 0x19660d,
-// increment 0x3c6ef35f), seeded from gpControlInterface->GetRealTimeInputFrame(). The names are guesses from
-// behaviour.
+// increment 0x3c6ef35f), seeded from gpControlInterface->GetRealTimeInputFrame().
 
 // SIZE 0x14
 class cRandqfloat {
@@ -21,8 +20,7 @@ public:
 		return *(float*) &bits;
 	}
 
-	// The same step with the seed and the multiplier read into locals first (minifig.cpp; a distinct body: as
-	// the one Next above it drops 6 other rows, hst3).
+	// The same step with the seed and the multiplier read into locals first.
 	float FUN_inline_NextL()
 	{
 		unsigned int seed = m_seed;
@@ -32,7 +30,7 @@ public:
 		return *(float*) &bits;
 	}
 
-	// Next value in [0, 1) (the same step minus 1; clouds.cpp).
+	// Next value in [0, 1) (the same step minus 1).
 	float FUN_inline_Next01()
 	{
 		m_seed = m_mul * m_seed + m_add;
@@ -46,10 +44,10 @@ public:
 	// A value in [p_lo, p_hi).
 	float FUN_inline_Range(float p_lo, float p_hi) { return FUN_inline_Next01() * (p_hi - p_lo) + p_lo; }
 
-	// A value in [-p_sub, p_mul - p_sub) through the out-of-line rand() (fxclients).
+	// A value in [-p_sub, p_mul - p_sub) through the out-of-line rand().
 	float FUN_inline_ScaledSub(float p_mul, float p_sub) { return rand() * p_mul - p_sub; }
 
-	// A value in [-p_scale, p_scale) over the inline step (windfx).
+	// A value in [-p_scale, p_scale) over the inline step.
 	float FUN_inline_SignedScale(float p_scale)
 	{
 		float r = (FUN_inline_Next() - 1.0f) * p_scale;
@@ -79,62 +77,60 @@ public:
 	unsigned int m_seed; // 0x08
 };
 
-// Function-local static of GetRandomWrapper (at 0x679e48, guard 0x679e40). Callers also use
-// +0x40, +0x44 and +0x48, which the constructor leaves alone.
+// The shared generators, a function-local static of GetRandomWrapper. The constructor leaves the
+// members at 0x40 - 0x48 alone.
 // SIZE 0x4c
 class cRandom {
 public:
-	static cRandom* GetRandomWrapper(); // 0x4b99b0 (PS2 cRandomWrapper::GetRandomWrapper; our cRandom is PS2 cRandomWrapper)
+	static cRandom* GetRandomWrapper(); // 0x4b99b0 (our cRandom is PS2 cRandomWrapper)
 	cRandom() {}
 	~cRandom() {}
 
-	// A value in [0, p_max) from the second float generator (shockwave.cpp 0x47f560: the generator pointer is
-	// evaluated first, then the argument, then the out-of-line 0x43bcb0).
+	// A value in [0, p_max) from the second float generator.
 	float FUN_inline_Scaled(float p_max) { return m_float1.rand() * p_max; }
 
-	// A value in [p_lo, p_hi) from the second float generator (shootingstars).
+	// A value in [p_lo, p_hi) from the second float generator.
 	float FUN_inline_Range(float p_lo, float p_hi) { return (p_hi - p_lo) * m_float1.rand() + p_lo; }
 
-	// A value in [0, 1) from the cosmetic ("non-critical") float stream (PS2 cRandomWrapper::GetNonCriticalRandFloat(),
-	// inline, 80 bytes, returns the value). The generator's own inline step; callers still address the fields from the
-	// wrapper pointer (`imul [eax + 0x14]`, no `add eax, 0x14`).
+	// A value in [0, 1) from the cosmetic ("non-critical") float stream (PS2
+	// cRandomWrapper::GetNonCriticalRandFloat()).
 	float GetNonCriticalRandFloat()
 	{
 		return m_float1.FUN_inline_Next01();
 	}
 
-	// The "critical" float stream m_float0 is gated by m_unk0x48: while it is 0 the draws below return their
-	// floor without stepping the generator. No PS2 names (MW inlined them everywhere); one member per distinct body.
+	// The "critical" float stream m_float0 is gated by m_criticalEnabled: while it is 0 the draws below return their
+	// floor without stepping the generator. No PS2 names; one member per distinct body.
 
-	// A value in [0, 1), 0 while disabled (legobrick, carai).
+	// A value in [0, 1), 0 while disabled.
 	float FUN_inline_RandFloat()
 	{
-		if (m_unk0x48 == 0) {
+		if (m_criticalEnabled == 0) {
 			return 0.0f;
 		}
 		return m_float0.FUN_inline_Next01();
 	}
 
-	// A value in [p_min, p_max), p_min while disabled (tornado).
+	// A value in [p_min, p_max), p_min while disabled.
 	float FUN_inline_RandRange(float p_min, float p_max)
 	{
-		if (m_unk0x48 == 0) {
+		if (m_criticalEnabled == 0) {
 			return p_min;
 		}
 		return (m_float0.FUN_inline_Next() - 1.0f) * (p_max - p_min) + p_min;
 	}
 
-	// A value in [0, 1) from the cosmetic stream through the out-of-line rand() (worldsnow).
+	// A value in [0, 1) from the cosmetic stream through the out-of-line rand().
 	float FUN_inline_Rand() { return m_float1.rand(); }
 
-	// A value in [1, 2) from the cosmetic stream, stepped through a named generator pointer (worldrain).
+	// A value in [1, 2) from the cosmetic stream, stepped through a named generator pointer.
 	float FUN_inline_RandNext()
 	{
 		cRandqfloat* r = &m_float1;
 		return r->FUN_inline_Next();
 	}
 
-	// A random 3-vector with each component in [0, p_scale) from the cosmetic stream (fxclients).
+	// A random 3-vector with each component in [0, p_scale) from the cosmetic stream.
 	void FUN_inline_RandVec(Vector& p_v, float p_scale)
 	{
 		float y = GetRandomWrapper()->FUN_inline_Scaled(p_scale);
@@ -142,10 +138,10 @@ public:
 		p_v.Set(x, y, FUN_inline_Scaled(p_scale));
 	}
 
-	// A value in [-p_sub, p_mul - p_sub), 0 while disabled (icecrystal).
+	// A value in [-p_sub, p_mul - p_sub), 0 while disabled.
 	float FUN_inline_RandSigned(float p_mul, float p_sub)
 	{
-		if (m_unk0x48 == 0) {
+		if (m_criticalEnabled == 0) {
 			return 0.0f;
 		}
 		float v = m_float0.FUN_inline_Next();
@@ -156,26 +152,25 @@ public:
 	cRandqfloat m_float1; // 0x14
 	cRandomInt m_int0;     // 0x28
 	cRandomInt m_int1;     // 0x34
-	int m_unk0x40;         // 0x40
-	int m_unk0x44;         // 0x44
-	int m_unk0x48;         // 0x48
+	int m_criticalFloatSeed; // 0x40 UNSURE-NAME
+	int m_criticalIntSeed;   // 0x44 UNSURE-NAME
+	int m_criticalEnabled;   // 0x48 UNSURE-NAME
 };
 
 
-// The shared wrapper (PS2 gRandom(): a header inline, multidef, its out-of-line copy kept from Rain.cpp).
+// The shared wrapper (PS2 gRandom()).
 inline cRandom* gRandom()
 {
 	return cRandom::GetRandomWrapper();
 }
 
-// Free draws on the critical stream with the wrapper as a defaulted LAST argument: VC6 evaluates an inlined
-// call's arguments right to left, so the wrapper is fetched (0x4b99b0) before the scale is read - the order
-// every caller in the original shows (icecrystal, fxclients). 0 while the stream is disabled.
+// Free draws on the critical stream, 0 while it is disabled. The wrapper is a defaulted LAST argument so that
+// VC6, which evaluates arguments right to left, fetches it before it reads the scale.
 
-// A value in [0, p_scale), stepping the generator inline (boulderspitter).
+// A value in [0, p_scale), stepping the generator inline.
 inline float FUN_inline_ScaledRandFloat(float p_scale, cRandom* p_random = gRandom())
 {
-	if (p_random->m_unk0x48 == 0) {
+	if (p_random->m_criticalEnabled == 0) {
 		return 0.0f;
 	}
 	return p_random->m_float0.FUN_inline_Next01() * p_scale;
@@ -184,7 +179,7 @@ inline float FUN_inline_ScaledRandFloat(float p_scale, cRandom* p_random = gRand
 // A value in [0, p_scale) through the out-of-line rand().
 inline float FUN_inline_ScaledRandFloatCall(float p_scale, cRandom* p_random = gRandom())
 {
-	if (p_random->m_unk0x48 == 0) {
+	if (p_random->m_criticalEnabled == 0) {
 		return 0.0f;
 	}
 	return p_random->m_float0.rand() * p_scale;
@@ -193,7 +188,7 @@ inline float FUN_inline_ScaledRandFloatCall(float p_scale, cRandom* p_random = g
 // A value in [-p_scale, p_scale), stepping the generator inline.
 inline float FUN_inline_SignedRandFloat(float p_scale, cRandom* p_random = gRandom())
 {
-	if (p_random->m_unk0x48 == 0) {
+	if (p_random->m_criticalEnabled == 0) {
 		return 0.0f;
 	}
 	float v = p_random->m_float0.FUN_inline_Next01() * p_scale;
@@ -203,22 +198,21 @@ inline float FUN_inline_SignedRandFloat(float p_scale, cRandom* p_random = gRand
 // The same through the out-of-line rand().
 inline float FUN_inline_SignedRandFloatCall(float p_scale, cRandom* p_random = gRandom())
 {
-	if (p_random->m_unk0x48 == 0) {
+	if (p_random->m_criticalEnabled == 0) {
 		return 0.0f;
 	}
 	float v = p_random->m_float0.rand() * p_scale;
 	return (v + v) - p_scale;
 }
 
-// A value in [p_lo, p_hi) from the cosmetic stream, the wrapper fetched first (clouds: the bounds are read after
-// the wrapper call).
+// A value in [p_lo, p_hi) from the cosmetic stream, the wrapper fetched before the bounds are read.
 inline float FUN_inline_NonCriticalRange(float p_lo, float p_hi, cRandom* p_random = gRandom())
 {
 	return p_random->m_float1.FUN_inline_Range(p_lo, p_hi);
 }
 
-// A value in [0, p_max) from the cosmetic stream, the wrapper fetched first (windfx, worldsnow, fxclients). A computed
-// scale (`g_pi + g_pi`) is the by-value parameter: evaluated after the wrapper call, kept on the FPU and popped (fpu3).
+// A value in [0, p_max) from the cosmetic stream, the wrapper fetched first. A computed scale is evaluated after
+// the wrapper call because it is a by-value parameter.
 inline float FUN_inline_NonCriticalScaled(float p_max, cRandom* p_random = gRandom())
 {
 	return p_random->GetNonCriticalRandFloat() * p_max;

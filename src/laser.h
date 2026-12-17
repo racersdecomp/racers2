@@ -10,8 +10,6 @@
 // Unit 0x4780f0 - 0x478bc0: cLaserEffect, a beam drawn as a chain of 8-sided tubes ("bolts") between
 // two points, its factory and a few helpers.
 
-// FloatToInt (hand-written fistp): maths.h.
-
 // The 8 quads that wrap one segment of the beam, plus one spare dword.
 // SIZE 0x384
 struct cQuadRing {
@@ -50,11 +48,11 @@ struct sInitLaser : public sInitCObject {
 	float m_amplitude;       // 0x58
 	float m_phase;           // 0x5c
 	float m_frequency;       // 0x60
-	float m_unk0x64;  // 0x64
-	int m_unk0x68;    // 0x68
-	float m_unk0x6c;  // 0x6c
-	float m_unk0x70;  // 0x70
-	float m_unk0x74;  // 0x74
+	float m_tailFraction;    // 0x64 UNSURE-NAME
+	int m_segmentCount;      // 0x68 UNSURE-NAME
+	float m_tubeRadius;      // 0x6c UNSURE-NAME
+	float m_spiralRadius;    // 0x70 UNSURE-NAME
+	float m_spiralTurns;     // 0x74 UNSURE-NAME
 };
 
 // SIZE 0xc8
@@ -79,11 +77,11 @@ public:
 	cBGRA m_color;            // 0x90
 	sLaserCurve m_curve;      // 0x94
 	cLaserCurveObj* m_curveObj; // 0xa8
-	int m_unk0xac;            // 0xac
+	int m_tailAlphaStep;      // 0xac alpha drop per bolt behind the head; 0 = whole beam fades together. UNSURE-NAME
 	int m_count;              // 0xb0
-	float m_unk0xb4;          // 0xb4
-	float m_unk0xb8;          // 0xb8
-	float m_unk0xbc;          // 0xbc
+	float m_tubeRadius;       // 0xb4 UNSURE-NAME
+	float m_spiralRadius;     // 0xb8 distance of the bolt from the beam axis. UNSURE-NAME
+	float m_spiralTurns;      // 0xbc turns about the axis over the whole beam. UNSURE-NAME
 	cQuadRing* m_bolts;      // 0xc0
 	float m_time;             // 0xc4
 };

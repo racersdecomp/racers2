@@ -12,8 +12,8 @@ cLaserEffect::cLaserEffect(sInitLaser* p_desc)
 	  m_end(p_desc->m_end),
 	  m_unk0x8c(p_desc->m_curveType),
 	  m_color(p_desc->m_rgba),
-	  m_count(p_desc->m_unk0x68), m_unk0xb4(p_desc->m_unk0x6c), m_unk0xb8(p_desc->m_unk0x70),
-	  m_unk0xbc(p_desc->m_unk0x74)
+	  m_count(p_desc->m_segmentCount), m_tubeRadius(p_desc->m_tubeRadius), m_spiralRadius(p_desc->m_spiralRadius),
+	  m_spiralTurns(p_desc->m_spiralTurns)
 {
 	m_dir = m_end;
 	m_dir -= m_start;
@@ -23,11 +23,11 @@ cLaserEffect::cLaserEffect(sInitLaser* p_desc)
 	m_curve.m_amplitude = p_desc->m_amplitude;
 	m_curve.m_phase = p_desc->m_phase;
 	m_curve.m_frequency = p_desc->m_frequency;
-	if (p_desc->m_unk0x64 != 0.0f) {
-		m_unk0xac = FloatToInt(255.0f / ((float) m_count * p_desc->m_unk0x64));
+	if (p_desc->m_tailFraction != 0.0f) {
+		m_tailAlphaStep = FloatToInt(255.0f / ((float) m_count * p_desc->m_tailFraction));
 	}
 	else {
-		m_unk0xac = 0;
+		m_tailAlphaStep = 0;
 	}
 }
 
@@ -47,7 +47,7 @@ void cLaserEffect::InitialiseObject()
 
 		Vector delta = m_end;
 		delta -= m_start;
-		float step = DOUBLE_PI * m_unk0xbc / m_count;
+		float step = DOUBLE_PI * m_spiralTurns / m_count;
 
 		Vector perp;
 		PerpendicularVector(perp, m_dir);
@@ -64,7 +64,7 @@ void cLaserEffect::InitialiseObject()
 			centreA *= startFraction;
 			centreA += m_start;
 			RotVectorAroundAnAxis(offsetA, m_dir, angle, 0);
-			offsetA *= m_unk0xb8;
+			offsetA *= m_spiralRadius;
 			centreA += offsetA;
 
 			Vector centreB = delta;
@@ -73,17 +73,17 @@ void cLaserEffect::InitialiseObject()
 			Vector offsetB = perp;
 			nextAngle = angle + step;
 			RotVectorAroundAnAxis(offsetB, m_dir, nextAngle, 0);
-			offsetB *= m_unk0xb8;
+			offsetB *= m_spiralRadius;
 			centreB += offsetB;
 
 			sLaserRing ringA;
 			sLaserRing ringB;
-			ringA.Build(centreA, m_dir, m_unk0xb4);
-			ringB.Build(centreB, m_dir, m_unk0xb4);
+			ringA.Build(centreA, m_dir, m_tubeRadius);
+			ringB.Build(centreB, m_dir, m_tubeRadius);
 			m_bolts[i].Build(*ringA.m_pts, *ringB.m_pts, m_color);
 		}
 
-		if (m_unk0xac == 0) {
+		if (m_tailAlphaStep == 0) {
 			m_curveObj = CreateWave(&m_curve);
 		}
 		else {
@@ -114,7 +114,7 @@ int cLaserEffect::UpdateObject(float p_time)
 	p_time = p_time + m_time;
 	m_time = p_time;
 	int intensity = FloatToInt(m_curveObj->Evaluate(p_time));
-	if (m_unk0xac == 0) {
+	if (m_tailAlphaStep == 0) {
 		if (intensity < 0) {
 			intensity = 0;
 		}
@@ -141,7 +141,7 @@ int cLaserEffect::UpdateObject(float p_time)
 				intensity = m_count - 1;
 			}
 			m_bolts[intensity].SetAlpha(alpha);
-			alpha -= m_unk0xac;
+			alpha -= m_tailAlphaStep;
 			if (alpha < 15) {
 				alpha = 15;
 			}

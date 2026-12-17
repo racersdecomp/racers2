@@ -142,9 +142,9 @@ void vizAddMesh(const Vector& p_pos, const Matrix& p_rot, const Vector& p_scale,
 {
 	if (vizEnabled()) {
 		vzPhysics transform(p_pos, p_rot, p_scale);
-		sVisBuffer* buffer = pvizModel->m_unk0x0c->m_unk0x10;
-		void* vertices = buffer->m_unk0x0c;
-		sVisIndexBuffer* indices = buffer->m_unk0x10;
+		sVisBuffer* buffer = pvizModel->m_groups->m_meshes;
+		void* vertices = buffer->m_pVertexBuffer;
+		sVisIndexBuffer* indices = buffer->m_pPrimitiveBuffer;
 
 		if (vizOutline) {
 			buffer->m_flags |= 6;
@@ -187,11 +187,11 @@ void vizReset()
 		vizTrianglePack.Reset(0, 0, 0);
 
 		if (pvizModel) {
-			sVisBuffer* buffer = pvizModel->m_unk0x0c->m_unk0x10;
-			sVisIndexBuffer* indices = buffer->m_unk0x10;
+			sVisBuffer* buffer = pvizModel->m_groups->m_meshes;
+			sVisIndexBuffer* indices = buffer->m_pPrimitiveBuffer;
 			buffer->m_triangleCount = 0;
 			buffer->m_vertexCount = 0;
-			indices->m_unk0x14 = indices->m_unk0x10;
+			indices->m_currentIndices = indices->m_vertexIndices;
 		}
 	}
 }

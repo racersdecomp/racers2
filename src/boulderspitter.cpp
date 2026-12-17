@@ -49,12 +49,12 @@ int cBoulderSpitter::UpdateObject(float p_time)
 
 	m_timer = cAtomPhysics::PhysicsDeltaMS + m_timer;
 	if (m_interval <= m_timer) {
-		if (cRandom::GetRandomWrapper()->m_unk0x48 != 0) {
+		if (cRandom::GetRandomWrapper()->m_criticalEnabled != 0) {
 			m_timer = m_timer - m_interval;
 
 			cRandom* r = cRandom::GetRandomWrapper();
 			unsigned int v;
-			if (r->m_unk0x48 == 0) {
+			if (r->m_criticalEnabled == 0) {
 				v = 0;
 			}
 			else {
@@ -67,7 +67,7 @@ int cBoulderSpitter::UpdateObject(float p_time)
 			else {
 				r = cRandom::GetRandomWrapper();
 				float f = params->m_rate;
-				if (r->m_unk0x48 == 0) {
+				if (r->m_criticalEnabled == 0) {
 					f = 0.0f;
 				}
 				else {

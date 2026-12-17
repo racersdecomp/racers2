@@ -675,7 +675,7 @@ int cWeaponCorkScrew::UpdatePhysics()
 	if (m_corkState == tCorkScrewStateFly) {
 		float jitter;
 		cRandom* random = cRandom::GetRandomWrapper();
-		if (random->m_unk0x48 == 0) {
+		if (random->m_criticalEnabled == 0) {
 			jitter = 0.0f;
 		} else {
 			jitter = (random->m_float0.FUN_inline_Next() - 1.0f) * 0.5f;

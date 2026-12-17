@@ -665,8 +665,8 @@ void cNetworkControl::LoadingComplete()
 	msg.m_value = 0;
 	cRandom* random = cRandom::GetRandomWrapper();
 	int seed = m_randomSeed;
-	random->m_unk0x40 = seed;
-	random->m_unk0x44 = seed;
+	random->m_criticalFloatSeed = seed;
+	random->m_criticalIntSeed = seed;
 	gpNetworkManager->TransmitMessage(&msg, 8, 0x13, 0, m_pool.GetTracker());
 	if (m_mode == eNetControlModeServer) {
 		m_serverState = eNetServerStateSyncCountdown;

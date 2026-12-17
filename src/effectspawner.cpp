@@ -385,7 +385,7 @@ void cExplosionManager::InitiateSmokingDebris(const Vector& p_pos, float p_a, in
 		p_model = m_pRockModel;
 	}
 
-	if (cRandom::GetRandomWrapper()->m_unk0x48 != 0) {
+	if (cRandom::GetRandomWrapper()->m_criticalEnabled != 0) {
 		if (m_rockMapped == 0) {
 			cTerrain2* terrain = gpRaceData->m_pBaseTerrain;
 			m_rockMapped = 1;
@@ -425,7 +425,7 @@ void cExplosionManager::InitiateScreenFlash(cBGRA p_colour, const Vector* p_pos,
 // FUNCTION: LEGORACERS2 0x474170
 void cExplosionManager::InitiateVolanicBoulder(const Vector& p_pos, float p_a, float p_b, cModel* p_model)
 {
-	if (cRandom::GetRandomWrapper()->m_unk0x48 != 0) {
+	if (cRandom::GetRandomWrapper()->m_criticalEnabled != 0) {
 		cModel* model = p_model;
 		if (model == 0) {
 			model = m_pRockModel;

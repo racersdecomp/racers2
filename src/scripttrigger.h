@@ -6,10 +6,9 @@
 class cEventList;
 
 // Unit 0x47e7d0 - 0x47ee30: cScriptTrigger, a game object (type 11, size 0x188) that watches the
-// player: when the player car (the object the FFSND singleton cTriggerManager points at) is inside
-// the sphere (m_pos, radius) and presses a button, it starts the cutscene named by m_name1 (or
-// m_name2) and shows the singleton's marker light above the cutscene's actor. Names of the members
-// are guesses.
+// player: while the player racer (held by cTriggerManager) is inside the sphere (m_pos, radius), a
+// marker light shows above the first cutscene's actor, and pressing a button starts the cutscene named
+// by m_name1 (or by m_name2 if the story manager refuses the first).
 
 // The cutscene unit 0x47ee30 - 0x480360 (cEventList, cEventList::Create / Destroy).
 
@@ -25,35 +24,30 @@ public:
 	virtual Vector* GetPos();
 };
 
-// The object the singleton's +0x5c points at.
+// Stand-in view of the parts of cGeneralMobile read here.
 class cTriggerPlayerObj {
 public:
 	char m_unk0x00[0x58];
-	cPosSource m_unk0x58;
+	cPosSource m_mobilePhysics; // UNSURE-NAME
 };
 
+// Stand-in view of the parts of cLegoRacer read here; the singleton's +0x5c points at it.
 class cTriggerPlayer {
 public:
 	char m_unk0x00[0x64];
-	int m_unk0x64;                   // 0x64
-	int m_unk0x68;                   // 0x68
+	int m_racerType;                 // 0x64 UNSURE-NAME
+	int m_racerControl;              // 0x68 UNSURE-NAME
 	char m_unk0x6c[0x1e8 - 0x6c];
-	cTriggerPlayerObj* m_unk0x1e8;   // 0x1e8
+	cTriggerPlayerObj* m_currentMobile; // 0x1e8 UNSURE-NAME
 };
-
-// The game state object at 0x554470 is cSecondaryManager (unk554470.h; +0x58 is the game mode, 9 = racing).
-
-
-// The object at 0x554484 (PlayStoryContinuationScript): startlights.h.
-
 // Description of a script trigger (PS2 sInitScriptTrigger): the object description head, then the class-specific fields.
 // SIZE 0x148
-struct sInitScriptTrigger : public sInitCObject { // 0x00 head = PS2 sInitCObject (op128)
+struct sInitScriptTrigger : public sInitCObject {
 	Vector m_pos;         // 0x34
 	float m_radius;      // 0x40
 	sFileName m_name1;   // 0x44
 	sFileName m_name2;   // 0xc4
-	int m_unk0x144;      // 0x144
+	int m_enabled;       // 0x144 UNSURE-NAME
 };
 
 // UNSURE-NAME: states of cScriptTrigger::m_state, named after what the code does in each.
@@ -84,8 +78,8 @@ public:
 	cEventList* m_cutscene2;   // 0x16c
 	cEventList* m_active;      // 0x170
 	eScriptTriggerState m_state;              // 0x174 0 = waiting, 1 = running, 2 = cooling down
-	int m_unk0x178;           // 0x178
-	int m_unk0x17c;           // 0x17c
+	int m_enabled;            // 0x178 0 = not updated; cleared for a tiny radius or no trigger object. UNSURE-NAME
+	int m_showMarker;         // 0x17c player in range and no button yet: Render draws the marker. UNSURE-NAME
 	float m_timer;            // 0x180
 	int m_unk0x184;           // 0x184
 };
