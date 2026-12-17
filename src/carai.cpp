@@ -174,7 +174,7 @@ static inline float AIParam(int p_car, int p_i)
 void cCarAIObject::ResetObject()
 {
 	if (IsCar(m_car)) {
-		m_unk0x324 = ((cLegoCar*) m_car)->m_racer->m_unk0x64 == tRacerTypeDinoBoss;
+		m_unk0x324 = ((cLegoCar*) m_car)->m_racer->m_racerType == tRacerTypeDinoBoss;
 	}
 	m_radiusSq = 2100.0f;
 	if (m_supervisor->m_count > 0) {
@@ -272,9 +272,9 @@ void cCarAIObject::StartSequenceInitiated()
 static inline int NotDriven(cGeneralMobile* p_car)
 {
 	if (IsCar(p_car)) {
-		return ((cLegoCar*) p_car)->m_racer->m_unk0x68 != tRacerControlComputer;
+		return ((cLegoCar*) p_car)->m_racer->m_racerControl != tRacerControlComputer;
 	}
-	return ((cLegoSkeleton*) p_car)->m_miniFig->m_racer->m_unk0x68 != tRacerControlComputer;
+	return ((cLegoSkeleton*) p_car)->m_miniFig->m_racer->m_racerControl != tRacerControlComputer;
 }
 
 
@@ -300,7 +300,7 @@ int cCarAIObject::UpdateObject(float p_time)
 		int mode = 0;
 		if (IsCar(m_car)) {
 			mode = ((cLegoCar*) m_car)->m_wheelsOnGround;
-			flags = ((cLegoCar*) m_car)->m_racer->m_unk0xd8 & 4;
+			flags = ((cLegoCar*) m_car)->m_racer->m_racerFlags & 4;
 		}
 		if (mode == 4 && !flags) {
 			if (gTheGameManager.m_gameState != tGSRace) {
@@ -531,7 +531,7 @@ int cCarAIObject::UpdateObject(float p_time)
 		}
 	}
 	cLegoRacer* owner = Driver(m_car);
-	if (((owner->m_unk0xd8 & 1) == 1 && m_unk0x2c8 != tCarAIStateWaiting) || cEventList::m_bAnyScriptActive != 0) {
+	if (((owner->m_racerFlags & 1) == 1 && m_unk0x2c8 != tCarAIStateWaiting) || cEventList::m_bAnyScriptActive != 0) {
 		m_input.m_d[0] = 0;
 		m_input.m_d[1] = 0;
 		m_input.m_buttons[0] = 0;
@@ -690,7 +690,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		unsigned short extra = node->m_slowDown;
 		float speedScale = (float) extra * 0.01f;
 		if (IsCar(m_car)) {
-			speedScale = (((cLegoCar*) m_car)->m_racer->m_unk0x7c + 1.0f) * speedScale;
+			speedScale = (((cLegoCar*) m_car)->m_racer->m_engineUpgrade + 1.0f) * speedScale;
 		}
 		speedScale = 1.0f - speedScale;
 		float low;
@@ -1042,7 +1042,7 @@ int cCarAIObject::DoCarInteraction()
 	int result = 0;
 	float diff = m_unk0x314 - m_unk0x310;
 	if (diff > 0.05f || diff < -0.05f
-		|| (IsCar(m_car) && ((cLegoCar*) m_target->m_owner)->m_racer->m_unk0x80 == 0)) {
+		|| (IsCar(m_car) && ((cLegoCar*) m_target->m_owner)->m_racer->m_renderInAllCameras == 0)) {
 		return 0;
 	}
 	Vector other = *m_target->GetPos();
@@ -1333,8 +1333,8 @@ void cCarAIObject::PinkMe()
 	m_input.SetBit0(0);
 	m_input.SetBit1(0);
 	m_input.SetBit2(0);
-	if (driver->m_unk0xa8 != 0) {
-		driver->m_unk0xa8->m_justTeleported = 2;
+	if (driver->m_camera != 0) {
+		driver->m_camera->m_justTeleported = 2;
 	}
 }
 
@@ -1403,7 +1403,7 @@ void cCarAIObject::DoRageUsage()
 	else {
 		float scaled = k_unk0x532084 * m_unk0x244;
 		if (scaled + k_unk0x532084 * 0.5f < m_unk0x2e0
-			&& ((cLegoCar*) m_car)->m_racer->GetUnk0x190() > m_unk0x24c * 0.5f) {
+			&& ((cLegoCar*) m_car)->m_racer->GetRage() > m_unk0x24c * 0.5f) {
 			m_unk0x2bc = 1;
 		}
 	}
@@ -1628,9 +1628,9 @@ void cCarAIObject::StandardProjectileUsage()
 		int blocked = FindQuadrant(forward, position, up);
 		int alive = 1;
 		cLegoRacer* player = gpRaceData->m_pRacer[i];
-		int type = player->m_unk0x64;
+		int type = player->m_racerType;
 		if (type != tRacerTypeArcticBoss && type != tRacerTypeMarsBoss) {
-			alive = player->m_unk0x80;
+			alive = player->m_renderInAllCameras;
 		}
 		if (blocked == tAIQuadrantAhead && car != m_car && alive != 0) {
 			others[count] = car;

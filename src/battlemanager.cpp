@@ -66,7 +66,7 @@ int cBattleManager::UpdateObject(float p_dt)
 
 		m_nextScore = -1000.0f;
 		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-			if (gpRaceData->FUN_inline_Racer(i)->m_unk0x68 == tRacerControlHuman) {
+			if (gpRaceData->FUN_inline_Racer(i)->m_racerControl == tRacerControlHuman) {
 				gTheGameManager.m_pHUDManager->GetHUDForRacer(gpRaceData->m_pRacer[i]);
 			}
 		}
@@ -105,7 +105,7 @@ int cBattleManager::UpdateObject(float p_dt)
 	case tBattleStatePlaying:
 		count = 0;
 		for (i = 0; i < gpRaceData->m_numberOfRacers; i++) {
-			if (gpRaceData->FUN_inline_Racer(i)->m_unk0xdc != 1) {
+			if (gpRaceData->FUN_inline_Racer(i)->m_mode != 1) {
 				if (m_slots[i].m_out == 0) {
 					m_slots[i].m_out = 1;
 					m_slots[i].m_score = m_nextScore;

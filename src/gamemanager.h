@@ -228,7 +228,7 @@ struct cCarLockData {
 // state to the computer when the host stops answering, and UpdateObject reads the controller for it like a human.
 enum eRacerControl { tRacerControlHuman = 1, tRacerControlComputer = 2, tRacerControlNetwork = 3, tRacerControlCopy = 4 };
 
-// Values of sInitRacerData::m_racerType (= cLegoRacer::m_unk0x64). UNSURE-NAME: invented, named from SetRaceData's
+// Values of sInitRacerData::m_racerType (= cLegoRacer::m_racerType). UNSURE-NAME: invented, named from SetRaceData's
 // choice by race type and boss world and the class cLegoRacer::CreateARacer builds for each (moved here from
 // unk447190.cpp by op152 so gameflow / aisupervisor use the same names).
 enum eRacerType {

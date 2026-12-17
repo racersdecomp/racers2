@@ -232,7 +232,7 @@ void cWeaponCorkScrew::ShutDownObject()
 void cWeaponCorkScrew::ActivateWeapon(cLegoRacer* p_owner)
 {
 	cWeapon::ActivateWeapon(p_owner);
-	cMobilePhysics::m_physicsGroup = m_unk0x190->m_unk0x60;
+	cMobilePhysics::m_physicsGroup = m_unk0x190->m_physicsGroup;
 	cCollisionSystem::DisableCollisions(GetCollisionObject());
 	cCollisionSystem::DisableCollisions(m_drill->GetCollisionObject());
 	cCollisionSystem::DisableCollisions(m_sensor->GetCollisionObject());
@@ -342,7 +342,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 
 	m_unk0x190->GetControlData(0);
 
-	if (m_unk0x190->m_unk0x68 != tRacerControlHuman) {
+	if (m_unk0x190->m_racerControl != tRacerControlHuman) {
 		device = 0;
 	} else {
 		cController* record = gpControlInterface->GetController(m_unk0x190, 0, 0, 1);
@@ -375,7 +375,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 		if (device) {
 			device->ApplyJolt(1.0f);
 		}
-		m_sensor->m_physicsGroup = m_unk0x190->m_unk0x60;
+		m_sensor->m_physicsGroup = m_unk0x190->m_physicsGroup;
 		// fall through
 	case tCorkScrewStateRise: {
 		Vector* pos = &m_pos;
@@ -467,7 +467,7 @@ int cWeaponCorkScrew::UpdateObject(float p_time)
 			}
 		} else {
 			m_fireReleased = 1;
-			if (m_unk0x190->m_unk0xdc == tRacerModeDriving) {
+			if (m_unk0x190->m_mode == tRacerModeDriving) {
 				((cLegoNormalRacer*) m_unk0x190)->m_unk0x1f8->m_hitCooldown = 0.5f;
 			}
 		}

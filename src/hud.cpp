@@ -423,7 +423,7 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 		m_pCPObjectInfo = table->FUN_inline_Find(racer);
 	}
 	m_pRacer = p_car;
-	m_pCamera = p_car->m_unk0xa8;
+	m_pCamera = p_car->m_camera;
 	SetOverlayCameraType(m_pCamera->m_viewOverlaysType);
 	if (pCPArrow) {
 		FUN_inline_SetArrowCamera(pCPArrow, 0, m_pCamera);
@@ -434,7 +434,7 @@ void cHUD::StartHUD(cLegoRacer* p_car)
 	m_screenProjectionScaleY = 0.5f / tanf(m_pCamera->m_vertFOV * 0.5f);
 	m_hudState = HUDStateOff;
 	m_timer = 0;
-	height = m_pRacer->m_unk0x190;
+	height = m_pRacer->m_rage;
 	m_rageValue = height;
 	m_arrowTimer = 0;
 	m_arrowMode = tHUDArrowAtCar;
@@ -984,7 +984,7 @@ void cHUD::UpdateNetworkRaceResultsText()
 			sHudRacer* racer = table->FUN_inline_Find(mob);
 			if (racer->GetRacePosition() == i + 1) {
 				finisher = racer;
-				name = gTheGameManager.m_pNetControl->FUN_inline_GetPlayerName(gTheGameManager.m_pNetControl->FUN_inline_FindPlayer(car->m_unk0x5c))->m_chars;
+				name = gTheGameManager.m_pNetControl->FUN_inline_GetPlayerName(gTheGameManager.m_pNetControl->FUN_inline_FindPlayer(car->m_networkID))->m_chars;
 			}
 		}
 		m_texts[3 + i]->SetFont(*font);
@@ -1096,7 +1096,7 @@ void cHUD::UpdateRecordLapDisplay(float p_time)
 {
 	if (gpRaceData->m_raceType == tRaceTypeTimeAttack) {
 		if (m_newRecordTimer < 0.0f) {
-			sHudRacer* racer = m_pRacer->m_unk0x120;
+			sHudRacer* racer = m_pRacer->m_raceProgress;
 			unsigned int flags = racer->GetStateFlags();
 			if ((flags & 4) && (flags & 8)) {
 				float best = racer->m_timer->m_lastLap;
@@ -1201,7 +1201,7 @@ void cHUD::UpdateSpeedo()
 		m_schmittTimer = 0.0f;
 	}
 	int value;
-	if (m_pRacer->m_unk0xdc < 4) {
+	if (m_pRacer->m_mode < 4) {
 		value = FloatToInt(m_currentSpeed);
 	}
 	else {
@@ -1534,7 +1534,7 @@ const float g_unk0x530754 = 1.0f;
 void cHUD::UpdateRageGauge(float p_time)
 {
 	if (gpRaceData->m_raceType != tRaceTypeTimeAttack) {
-		float target = m_pRacer->m_unk0x190;
+		float target = m_pRacer->m_rage;
 		if (target > m_rageValue) {
 			float value = g_unk0x530754 * p_time + m_rageValue;
 			m_rageValue = value;
@@ -1938,7 +1938,7 @@ void cHUD::UpdateTarget()
 				sprite->SetPosition(pos);
 				shown = 1;
 			}
-			int place = car->m_unk0x120->GetRacePosition();
+			int place = car->m_raceProgress->GetRacePosition();
 			if (place >= 1 && place <= 8) {
 				char buffer[8];
 				sprintf(buffer, ": %d", place);

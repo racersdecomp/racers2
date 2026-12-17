@@ -126,7 +126,7 @@ void cLegoCar::InitialiseObject()
 	), Vector(0.0f, 1.0f, 0.0f), Vector(1.0f, 0.0f, 0.0f));
 	if (!GetControl().GetMemAlloced()) {
 		created = 1;
-		m_wheelData = gpRaceData->m_racerData[m_racer->m_unk0x58].m_pWheelData;
+		m_wheelData = gpRaceData->m_racerData[m_racer->m_racerID].m_pWheelData;
 		m_hasWheelSpheres = 0;
 		for (unsigned int i = 0; i < 4; i++) {
 			switch (i) {
@@ -161,10 +161,10 @@ void cLegoCar::InitialiseObject()
 			WheelIniter.m_restCompression = 0.6f;
 			WheelIniter.m_radius = 0.45f;
 			WheelIniter.m_name = String24("Car x Wheel x");
-			int digit = m_racer->m_unk0x58 + '0';
+			int digit = m_racer->m_racerID + '0';
 			WheelIniter.m_name.m_name[4] = (char) digit;
 			WheelIniter.m_name.m_name[0xc] = (char) i + '0';
-			WheelIniter.m_model = gLegoWheelModelFileNames[gpRaceData->m_racerData[m_racer->m_unk0x58].m_pWheelData->m_type];
+			WheelIniter.m_model = gLegoWheelModelFileNames[gpRaceData->m_racerData[m_racer->m_racerID].m_pWheelData->m_type];
 			m_wheels[i] = new cLegoWheel(&WheelIniter);
 			if (m_wheelData->m_type != 0 && m_wheelData->m_type <= 8) {
 				m_wheelSpheres[i] = operator new(0x14);
@@ -328,8 +328,8 @@ void cLegoCar::InitialiseObject()
 	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	SetPos(origin);
 	SetRot(rot);
-	FUN_inline_MobileBody()->m_physicsGroup = m_racer->m_unk0x60; // through the body accessor, so that m_racer is reloaded
-	m_wheelData = gpRaceData->m_racerData[m_racer->m_unk0x58].m_pWheelData;
+	FUN_inline_MobileBody()->m_physicsGroup = m_racer->m_physicsGroup; // through the body accessor, so that m_racer is reloaded
+	m_wheelData = gpRaceData->m_racerData[m_racer->m_racerID].m_pWheelData;
 	m_engineTime = 0.3f;
 	m_renderOffset = m_wheelData->m_c;
 	Vector pos;
@@ -434,10 +434,10 @@ void cLegoCar::InitialiseObject()
 	m_uprightState = -1;
 	m_wheelsOnGround = 0;
 	m_unk0x1e0 = 0;
-	m_torqueBonus = params->m_unk0x7c + params->m_unk0x7c;
+	m_torqueBonus = params->m_engineUpgrade + params->m_engineUpgrade;
 	float f74 = params->m_unk0x74;
 	m_gripBonus = f74;
-	float f78 = params->m_unk0x78;
+	float f78 = params->m_shieldUpgrade;
 	m_damageResistance = f78;
 	m_bareChassisHealth = 3.0f;
 	m_unk0x2b4 = 12.0f;
@@ -449,7 +449,7 @@ void cLegoCar::InitialiseObject()
 		count = 1;
 	}
 	m_unk0x2a4 = 0.0f;
-	m_surface = &params->m_unk0xe4;
+	m_surface = &params->m_surface;
 	m_healthPerBrick = 12.0f / (float) count;
 	m_pitFixCooldown = 0.0f;
 	m_pitTimer = 0.0f;
@@ -527,7 +527,7 @@ int cLegoCar::UpdateObject(float p_time)
 	m_carFlags &= 0xfffffffc;
 	int changed = 0;
 	// The engine timer is spelled at each use: a `float&` local would change the order of the compare and stores.
-	if (m_engineTime >= 4.0f || m_racer->m_unk0x68 != tRacerControlComputer
+	if (m_engineTime >= 4.0f || m_racer->m_racerControl != tRacerControlComputer
 		|| gTheGameManager.m_pRaceManager == 0) {
 		m_engineTime = 5.0f;
 	}
@@ -536,9 +536,9 @@ int cLegoCar::UpdateObject(float p_time)
 	}
 	cLegoRacer* params = m_racer;
 	if (params) {
-		m_fadeValue = params->FUN_inline_GetUnk0x70();
-		int follow = params->m_unk0x80;
-		cCamera* camera = params->m_unk0x84;
+		m_fadeValue = params->FUN_inline_GetFadeValue();
+		int follow = params->m_renderInAllCameras;
+		cCamera* camera = params->m_renderCamera;
 		if (follow != 0) {
 			m_renderInAllCameras = 1;
 		}
@@ -554,18 +554,18 @@ int cLegoCar::UpdateObject(float p_time)
 			m_pRenderObject->SetForcedTexture(m_racer->m_forcedTexture);
 			m_pRenderObject->m_flags |= 0x20;
 			params = m_racer;
-			if (params->m_unk0x1ac > 0.0f) {
-				gTheGameManager.SetShieldAnimator(m_pRenderObject, params->FUN_inline_GetUnk0x1b0());
+			if (params->m_shieldDuration > 0.0f) {
+				gTheGameManager.SetShieldAnimator(m_pRenderObject, params->FUN_inline_GetShieldFade());
 			}
 		}
 		cLegoWheel** wheel = m_wheels;
 		int n = 4;
 		do {
 			cLegoWheel* w = *wheel;
-			w->m_fadeValue = m_racer->FUN_inline_GetUnk0x70();
+			w->m_fadeValue = m_racer->FUN_inline_GetFadeValue();
 			cLegoRacer* p = m_racer;
-			int wfollow = p->m_unk0x80;
-			cCamera* wcamera = p->m_unk0x84;
+			int wfollow = p->m_renderInAllCameras;
+			cCamera* wcamera = p->m_renderCamera;
 			if (wfollow != 0) {
 				w->m_renderInAllCameras = 1;
 			}
@@ -586,17 +586,17 @@ int cLegoCar::UpdateObject(float p_time)
 				w->m_pRenderObject->SetForcedTexture(m_racer->m_forcedTexture);
 				w->m_pRenderObject->m_flags |= 0x20;
 				params = m_racer;
-				if (params->m_unk0x1ac > 0.0f) {
-					gTheGameManager.SetShieldAnimator(w->m_pRenderObject, params->FUN_inline_GetUnk0x1b0());
+				if (params->m_shieldDuration > 0.0f) {
+					gTheGameManager.SetShieldAnimator(w->m_pRenderObject, params->FUN_inline_GetShieldFade());
 				}
 			}
 			wheel++;
 			n--;
 		} while (n != 0);
 	}
-	cRacerGhostCar* sub = m_racer->m_unk0x11c;
+	cRacerGhostCar* sub = m_racer->m_ghostCar;
 	if (sub != 0) {
-		if (sub->m_unk0x46530 == 1) {
+		if (sub->m_ghostMode == 1) {
 			ProcessSounds();
 		}
 	}
@@ -630,7 +630,7 @@ int cLegoCar::UpdateObject(float p_time)
 	}
 	float oldSteer = m_steerAngle;
 	m_steerAngle = (s * 0.3f + 0.5f) * m_unk0x198 * (float) input.m_d[0] * 0.007874016f;
-	if ((m_racer->m_unk0xd8 & 1) == 1) {
+	if ((m_racer->m_racerFlags & 1) == 1) {
 		m_steerAngle = 0.0f;
 	}
 	float oldSpeed = m_engineTorque;
@@ -645,7 +645,7 @@ int cLegoCar::UpdateObject(float p_time)
 		// match-only: FLOAT-PAREN-BARRIER grouping (likely a macro in the original).
 		float f3 = (float) ((input.m_buttons[1] >> 2) & 1) * 0.1f + ((float) (input.m_buttons[1] & 1) * -0.1f);
 		float w = m_unk0x1a4;
-		float f1 = m_racer->m_unk0x194;
+		float f1 = m_racer->m_rageBoost;
 		float f12 = m_torqueBonus + 1.0f;
 		if (f1 != 0.0f) {
 			f12 = (f1 + f1) + f12;
@@ -693,7 +693,7 @@ int cLegoCar::UpdateObject(float p_time)
 	if (m_brakeTorqueMagnitude != 0.0f) {
 		m_engineTorque = 0.0f;
 	}
-	float scale = m_racer->m_unk0x128;
+	float scale = m_racer->m_torqueScale;
 	float newSpeed = scale * m_engineTorque;
 	m_engineTorque = newSpeed;
 	m_brakeTorqueMagnitude = scale * m_brakeTorqueMagnitude;
@@ -733,9 +733,9 @@ int cLegoCar::UpdateObject(float p_time)
 	FXSmoke();
 	SetFeedback(speed);
 	params = m_racer;
-	if ((params->m_unk0xd8 & 4) && m_wheelsOnGround != 0 && params->m_unk0xe4.m_type != 100) {
-		params->m_unk0xf8.Reset();
-		m_racer->m_unk0xd8 &= 0xfffffffb;
+	if ((params->m_racerFlags & 4) && m_wheelsOnGround != 0 && params->m_surface.m_type != 100) {
+		params->m_magnaTrack.Reset();
+		m_racer->m_racerFlags &= 0xfffffffb;
 	}
 	return changed;
 }
@@ -744,14 +744,14 @@ int cLegoCar::UpdateObject(float p_time)
 int cLegoCar::PreparePhysics()
 {
 	cLegoRacer* params = m_racer;
-	params->m_unk0xe4.FUN_inline_ResetGrip();
+	params->m_surface.FUN_inline_ResetGrip();
 	params = m_racer;
 	Vector* velocity = &m_p;
 	Vector* angular = &m_l;
 	Vector* force = &m_f;
 	Vector* torque = &m_t;
-	if (params->m_unk0xd8 & 4) {
-		float normalShare = params->m_unk0xf8.m_fade;
+	if (params->m_racerFlags & 4) {
+		float normalShare = params->m_magnaTrack.m_fade;
 		Vector sum;
 		cLegoWheel** wheel = m_wheels;
 		sum.Set(0.0f, 1.0f, 0.0f);
@@ -767,13 +767,13 @@ int cLegoCar::PreparePhysics()
 			n--;
 		} while (n != 0);
 		if (touching == 0) {
-			sum = params->m_unk0xf8.m_up;
+			sum = params->m_magnaTrack.m_up;
 		}
 		else if (touching > 1) {
 			sum.Normalise();
 		}
 		params = m_racer;
-		params->m_unk0xf8.m_up = sum;
+		params->m_magnaTrack.m_up = sum;
 		float drag = cMobilePhysics::PhysicsDampingConst;
 		torque->m_x = drag * angular->m_x;
 		torque->m_y = drag * angular->m_y;
@@ -791,7 +791,7 @@ int cLegoCar::PreparePhysics()
 		m_f.m_y = (1.0f - normalShare) * weight + m_f.m_y;
 		return 0;
 	}
-	if (gTheGameManager.m_gameState == tGSBonus && params->m_unk0x58 == 0) {
+	if (gTheGameManager.m_gameState == tGSBonus && params->m_racerID == 0) {
 		float drag = cMobilePhysics::PhysicsDampingConst;
 		torque->m_x = drag * angular->m_x;
 		torque->m_y = drag * angular->m_y;
@@ -877,7 +877,7 @@ cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vect
 	));
 	static scHandling DefaultHandling(2.4f, 2.4f, 0.7f);
 	static sInitLegoCar LegoCarInit(CarInit, p_params, 0, &DefaultHandling);
-	sBrickCreationWrapper* entry = &gpRaceData->m_racerData[p_params->m_unk0x58].m_bricks;
+	sBrickCreationWrapper* entry = &gpRaceData->m_racerData[p_params->m_racerID].m_bricks;
 	CarInit.m_name = String24(p_name);
 	LegoCarInit.m_name = String24(p_name);
 	CarInit.m_unk0xf0.m_unk0xf0 = 10000.0f;
@@ -891,7 +891,7 @@ void cLegoCar::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 {
 	Vector pos = p_pos;
 	cLegoRacer* params = m_racer;
-	Vector offset = params->m_unk0x130;
+	Vector offset = params->m_positionOffset;
 	pos += offset;
 	Quaternion rot = p_rot;
 	rot *= params->FUN_inline_GetTilt();
@@ -1021,7 +1021,7 @@ int cLegoCar::SpecialCameraControl(cCamera* p_camera, int& p_result)
 // FUNCTION: LEGORACERS2 0x443cd0
 void cLegoCar::SendThatCarToTheFudgeFactory()
 {
-	if (m_racer->m_unk0xd8 & 4) {
+	if (m_racer->m_racerFlags & 4) {
 		return;
 	}
 	int count = 0;
@@ -1099,8 +1099,8 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			m_recoveryDirection = from;
 		}
 		cLegoRacer* params = m_racer;
-		if (params->m_unk0xd8 & 4) {
-			up = params->m_unk0xf8.m_up;
+		if (params->m_racerFlags & 4) {
+			up = params->m_magnaTrack.m_up;
 		}
 		else if (gpRaceData->m_pBaseTerrain != 0) {
 			Vector pos = *GetPos();
@@ -1420,7 +1420,7 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 		}
 	}
 	float speed = p_info->m_relVel.GetLength() * ratio;
-	if (m_racer->m_unk0x1b4 != -1 && other->IsMobile(0) != 0 && speed > cLegoCar::m_MinCollisionVelThreshold) {
+	if (m_racer->m_shieldTexture != -1 && other->IsMobile(0) != 0 && speed > cLegoCar::m_MinCollisionVelThreshold) {
 		m_racer->TriggerShield(5.0f);
 	}
 	p_info->m_objects[0]->GetPos();
@@ -1446,7 +1446,7 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 				}
 				touching = 1;
 			}
-			if (GetGameState() == tGSBonus && m_racer->m_unk0x68 == tRacerControlHuman) {
+			if (GetGameState() == tGSBonus && m_racer->m_racerControl == tRacerControlHuman) {
 				if (touching) {
 					other->m_owner->ProcessMessage(LRMSG_HitRacer, 0);
 				}
@@ -1491,7 +1491,7 @@ int cLegoCar::PreventCollisionImpulse(cCollisionInfo* p_contact)
 // FUNCTION: LEGORACERS2 0x444d70
 float cLegoCar::GetSurfaceGrip()
 {
-	float cutoff = m_racer->m_unk0x110;
+	float cutoff = m_racer->m_gripLoss;
 	float grip = (1.0f - cutoff) * m_surface->m_unk0x00 + m_gripBonus * 0.5f;
 	if (grip > 1.2f) {
 		grip = 1.2f;
@@ -1565,7 +1565,7 @@ void cLegoCar::ProcessSounds()
 		}
 	}
 	m_skidFade = fade;
-	float boost = m_racer->m_unk0x194;
+	float boost = m_racer->m_rageBoost;
 	if (boost > 0.0f) {
 		if (m_boostSoundLevel == 0.0f && boost > 0.25f) {
 			m_voices[4]->StartSound();
@@ -1750,7 +1750,7 @@ inline void ClampFloat(float& p_value, float p_min, float p_max)
 	}
 }
 
-// The force-feedback record of the driver (cLegoRacer::m_unk0x1ec, aisupervisor.h); its inline members live here,
+// The force-feedback record of the driver (cLegoRacer::m_forceFeedback, aisupervisor.h); its inline members live here,
 // in the only unit that uses them.
 // match-only: the two inline members and their names are reconstructions.
 // Friction from the engine load and the speed.
@@ -1783,7 +1783,7 @@ inline void sLegoCarForceFeedback::SetRevs(float p_gear, float p_speed)
 void cLegoCar::SetFeedback(float p_feedback)
 {
 	cLegoRacer* params = m_racer;
-	float* tuning = &params->m_unk0xe4.m_unk0x00;
+	float* tuning = &params->m_surface.m_unk0x00;
 	float acc = 0.0f;
 	if (m_uprightState == 0) {
 		tuning = 0;
@@ -1806,7 +1806,7 @@ void cLegoCar::SetFeedback(float p_feedback)
 	if ((cAtomPhysics::UniqueFrameID & 3) == 0) {
 		if (m_joltImpact > 0.0f) {
 			float boost = m_joltImpact;
-			if (params->m_unk0x1ec.m_device != 0 && boost >= 5.0f) {
+			if (params->m_forceFeedback.m_device != 0 && boost >= 5.0f) {
 				boost = (boost - 5.0f) * g_unk0x53168c;
 				if (boost > 1.0f) {
 					boost = 1.0f;
@@ -1814,7 +1814,7 @@ void cLegoCar::SetFeedback(float p_feedback)
 				if (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() > 0.5f) {
 					boost = boost * -1.0f;
 				}
-				params->m_unk0x1ec.m_device->ApplyJolt(boost);
+				params->m_forceFeedback.m_device->ApplyJolt(boost);
 			}
 			if (m_impactSfx != 0) {
 				unsigned int last = m_lastImpactSoundFrame;
@@ -1831,23 +1831,23 @@ void cLegoCar::SetFeedback(float p_feedback)
 		m_sfxImpact = 0.0f;
 	}
 	params = m_racer;
-	cInputDevice* device = params->m_unk0x1ec.m_device;
+	cInputDevice* device = params->m_forceFeedback.m_device;
 	if (device) {
-		float boost = params->m_unk0x194;
+		float boost = params->m_rageBoost;
 		if (boost <= 0.0f) {
 			device->RemoveSinePeriodic();
-			params->m_unk0x1ec.m_sinePlaying = 0;
+			params->m_forceFeedback.m_sinePlaying = 0;
 		}
-		else if (params->m_unk0x1ec.m_sinePlaying == 0) {
+		else if (params->m_forceFeedback.m_sinePlaying == 0) {
 			device->ApplySinePeriodic(100.0f, 0.5f);
-			params->m_unk0x1ec.m_sinePlaying = 1;
+			params->m_forceFeedback.m_sinePlaying = 1;
 		}
 	}
 	if ((cAtomPhysics::UniqueFrameID & 3) == 0) {
-		m_racer->m_unk0x1ec.SetLoad(load, p_feedback);
+		m_racer->m_forceFeedback.SetLoad(load, p_feedback);
 	}
 	if ((cAtomPhysics::UniqueFrameID & 3) == 0) {
-		m_racer->m_unk0x1ec.SetRevs(revs, p_feedback);
+		m_racer->m_forceFeedback.SetRevs(revs, p_feedback);
 	}
 }
 

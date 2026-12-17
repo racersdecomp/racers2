@@ -239,7 +239,7 @@ int cWeaponThunderBall::UpdateObject(float p_time)
 
 	// The owner's input device, if it is a human player's and has force feedback.
 	cInputDevice* dev;
-	if (m_unk0x190->m_unk0x68 != 1) {
+	if (m_unk0x190->m_racerControl != 1) {
 		dev = 0;
 	}
 	else {

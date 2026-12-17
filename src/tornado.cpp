@@ -392,7 +392,7 @@ int cWeaponNemesis::PreparePhysics()
 			d -= m_unk0x198;
 			float dist2 = d.GetLengthSquared();
 			if (dist2 <= range2) {
-				float& stun = racer->m_unk0x110; // UNSURE-REF: reference local reproduces original order; author intent unverified
+				float& stun = racer->m_gripLoss; // UNSURE-REF: reference local reproduces original order; author intent unverified
 				stun = stun + 0.05f;
 				if (stun > 1.0f) {
 					stun = 1.0f;

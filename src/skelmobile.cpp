@@ -210,7 +210,7 @@ int cWalkerSkeleton::PreventCollisionImpulse(cCollisionInfo* p_contact)
 	m_unk0x2a8 |= 1;
 	m_surfaceNormal = Vector(0.0f, 1.0f, 0.0f);
 	if (m_unk0x2a4) {
-		sSurface* record = &m_unk0x2a4->m_unk0xe4;
+		sSurface* record = &m_unk0x2a4->m_surface;
 		gTheGameManager.m_tools.m_pScreenPrinter->PrintSpec(0, g_emptyName);
 		if (other == gpRaceData->m_pBaseTerrain) {
 			Vector pos = *GetPos();
@@ -245,7 +245,7 @@ int cWalkerSkeleton::PreventCollisionImpulse(cCollisionInfo* p_contact)
 	up.m_x = 0.0f;
 	up.m_y = 1.0f;
 	up.m_z = 0.0f;
-	if (m_unk0x2a4 && (m_unk0x2a4->m_unk0xd8 & 4)) {
+	if (m_unk0x2a4 && (m_unk0x2a4->m_racerFlags & 4)) {
 		up = m_surfaceNormal;
 	}
 	float upDot = up.Dot(m_surfaceNormal);
@@ -272,12 +272,12 @@ int cWalkerSkeleton::PreparePhysics()
 		return 0;
 	}
 	cLegoRacer* owner = m_unk0x2a4;
-	if (owner == 0 || !(owner->m_unk0xd8 & 4)) {
+	if (owner == 0 || !(owner->m_racerFlags & 4)) {
 		StandardPreparePhysics();
 		return 0;
 	}
 	m_f = Vector(0.0f, 0.0f, 0.0f);
-	float mass = owner->m_unk0xf8.m_fade;
+	float mass = owner->m_magnaTrack.m_fade;
 	Scale(&m_t, cMobilePhysics::PhysicsDampingConst, m_l);
 	Scale(&m_f, cMobilePhysics::PhysicsDampingConst, m_p);
 	float gravity = cMobilePhysics::AccelDueToGravity * m_mass;

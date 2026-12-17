@@ -170,7 +170,7 @@ void cWeaponIcespikes::UseWeapon()
 
 	GetControl().SetPhysicsSleep(0);
 
-	m_physicsGroup = m_unk0x190->m_unk0x60;
+	m_physicsGroup = m_unk0x190->m_physicsGroup;
 	WakeWeaponCollision();
 }
 
@@ -342,7 +342,7 @@ int cWeaponIcespikes::DropASpike()
 {
 	cLegoRacer* owner = m_unk0x190;
 
-	if (owner->m_unk0x64 != tRacerTypeArcticBoss) {
+	if (owner->m_racerType != tRacerTypeArcticBoss) {
 		return 0;
 	}
 
