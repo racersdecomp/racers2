@@ -33,7 +33,7 @@ void ShutDownEngine()
 	cMemorySystem::GetMemorySys()->SetEngineShutDown();
 	AppShutDown();
 	DestroySoundSystem();
-	gpControlInterface->FUN_004b7d40();
+	gpControlInterface->Shutdown();
 	gpInputSystem->Shutdown();
-	gpRenderer->FUN_004be330();
+	gpRenderer->ShutdownGeneric();
 }

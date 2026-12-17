@@ -156,14 +156,14 @@ public:
 	void PlayMenuSound(int p_index); // calls slot 0x34 of the sound voice at 0x554470 + 0x154 + 4 * p_index
 	int IsOptionValid(int p_index);
 	void FindNumMenuOptions();
-	int FindMenuMaxStringWidth(sVec2& p_pos, sVec2& p_size);
-	void GetMenuBounds(sVec2& p_pos, sVec2& p_size);
+	int GetMenuBounds(sVec2& p_pos, sVec2& p_size); // menu bounds, 0 while fading out. UNSURE-NAME
+	void GetMenuTabBounds(sVec2& p_pos, sVec2& p_size); // PS2 name
 	float GetMaxTrackNameWidth(int p_group, cTextString* p_text);
 	int GetParentMenuType();
 	int GetGrannyMenuType();
 	int GetRootMenuType();
 	void FindMenuBounds(); // 721 bytes, not attempted (parameters unknown)
-	float FUN_00423540(float p_a, float p_b);
+	float FindMenuMaxStringWidth(float p_a, float p_b); // PS2 name: widest menu text (texts 6 and 7 scaled)
 	void HighlightItem(int p_index, int p_selected);
 	void StartYesNoSubMenu(const sVec2& p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
 	void SetMenuClipWindow(const sVec2& p_min, const sVec2& p_max);
@@ -211,7 +211,6 @@ public:
 	cTextString* m_texts[14];    // 0x230
 	cOverlay* m_sprite;     // 0x268
 	cMenuItem* pMenuItems[18];       // 0x26c
-	void GetMenuTabBounds(sVec2& p_min, sVec2& p_max); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
 	int GetMenuPos(); // PS2 (no PC body; return type assumed)
 };
 

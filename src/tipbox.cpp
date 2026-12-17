@@ -130,7 +130,7 @@ void cMenuBox::ShutDown()
 }
 
 // FUNCTION: LEGORACERS2 0x417e30
-void cMenuBox::FUN_00417e30()
+void cMenuBox::ReleaseOverlays()
 {
 	ReturnOverlays();
 }
@@ -729,12 +729,12 @@ int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2& p_pos, sPoint2& p_size,
 		switch (m_kind) {
 		case tMenuBoxModeMenu: {
 			cMenuManager* menu = (cMenuManager*) m_source;
-			if (!menu->FindMenuMaxStringWidth(min, max)) {
+			if (!menu->GetMenuBounds(min, max)) {
 				return 0;
 			}
 			if (menu->m_menuHasTab != 0) {
 				hasExtra = 1;
-				menu->GetMenuBounds(extraMin, extraMax);
+				menu->GetMenuTabBounds(extraMin, extraMax);
 			}
 			p_dim = menu->m_menuTransparent;
 			break;
@@ -832,7 +832,7 @@ void cMenuBoxManager::ShutDown()
 	cMenuBox** box = &m_boxes[5];
 	for (int i = 6; i; i--) {
 		if (*box) {
-			(*box)->FUN_00417e30();
+			(*box)->ReleaseOverlays();
 			if (*box) {
 				delete *box;
 			}

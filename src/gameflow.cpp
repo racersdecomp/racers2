@@ -483,7 +483,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 				eMenuType message = tMenuMainMenu;
 				if (m_bootState == tSecBSPS2Init) {
 					int unused;
-					if (cApplication::GetApp()->IsNTSCBuild() == 0 && GfSave()->FUN_0040a540(0, &unused) == 0) {
+					if (cApplication::GetApp()->IsNTSCBuild() == 0 && GfSave()->LanguageSetting(0, &unused) == 0) {
 						message = tMenuLanguage;
 					}
 
@@ -754,7 +754,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 		idle = 1;
 		break;
 	case tMenuReturnBonusAwarded:
-		gTheGameManager.m_pBonusGameManager->CheckForNewRecordTime();
+		gTheGameManager.m_pBonusGameManager->NotifyBonusHasBeenAwarded();
 		idle = 1;
 		break;
 	case tMenuReturnReplay:
@@ -843,7 +843,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 					}
 					else {
 						int value = gpGameData->m_language;
-						GfSave()->FUN_0040a540(1, &value);
+						GfSave()->LanguageSetting(1, &value);
 					}
 				}
 
@@ -864,7 +864,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 		else {
 			CopyDataToSaveToBuffer();
 			sFileName path;
-			GfSave()->FUN_0040a7d0(path.m_name, 0);
+			GfSave()->GetUserDataPath(path.m_name, 0);
 			strcat(path.m_name, "\\");
 			strcat(path.m_name, g_savedGamesDir);
 			CreateDirectoryA(path.m_name, 0);
@@ -1493,10 +1493,10 @@ void cSecondaryManager::SetMemoryCardSlot(int p_slot)
 int cSecondaryManager::ReadSaveGameFile()
 {
 	int result = 0;
-	cFileCat::GetFileCat()->FUN_004a2d80(1, 1);
+	cFileCat::GetFileCat()->SetFlags(1, 1);
 
 	sFileName path;
-	GfSave()->FUN_0040a7d0(path.m_name, 0);
+	GfSave()->GetUserDataPath(path.m_name, 0);
 	strcat(path.m_name, "\\");
 	strcat(path.m_name, g_savedGamesDir);
 	strcat(path.m_name, "\\");
@@ -1513,7 +1513,7 @@ int cSecondaryManager::ReadSaveGameFile()
 		}
 	}
 
-	cFileCat::GetFileCat()->FUN_004a2d80(1, 0);
+	cFileCat::GetFileCat()->SetFlags(1, 0);
 	if (result) {
 		SetUpStuffAfterLoadingGameData();
 	}
@@ -1533,7 +1533,7 @@ void cSecondaryManager::SetUpStuffAfterLoadingGameData()
 	gpRenderer->SetOptions(gpGameData->m_detailLevel, gpGameData->m_imageQuality, gpGameData->m_graphicsCompression);
 
 	int value;
-	if (GfSave()->FUN_0040a540(0, &value)) {
+	if (GfSave()->LanguageSetting(0, &value)) {
 		gpGameData->m_language = (eLanguageType) value;
 	}
 
@@ -1742,7 +1742,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 		m_pCharacterBuilder->Initialise(gTheGameManager.m_pFontManager->m_pFonts[FontHandleMenuTitle]);
 		progress->SetLoadingProgress(0.9f);
 		progress->Update(0);
-		gTheGameManager.m_pOverlayTextureManager->FUN_00435b40(0);
+		gTheGameManager.m_pOverlayTextureManager->LoadPlayerFaceTextures(0);
 		progress->SetLoadingProgress(0.95f);
 		progress->Update(0);
 		m_pBackGroundManager->Begin();
@@ -2172,7 +2172,7 @@ int cSecondaryManager::DoCDCheck(int p_a)
 		}
 	}
 
-	int result = gTheGameManager.FUN_0040a6d0();
+	int result = gTheGameManager.CheckCD();
 	if (p_a) {
 		if (result) {
 			for (int i = 0; i < 2; i++) {

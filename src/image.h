@@ -137,10 +137,9 @@ struct cBitmap {
 // The renderer's upload slots 0xe0 / 0xec take it (PS2 UploadTexture / UploadCubeTexture).
 // SIZE 0x14
 struct cTGABitmap : public cBitmap {
-	void ReleaseBitmap(); // PS2 name (no PC body; return type not attested)
-	~cTGABitmap(); // 0x4f5a00: FUN_004f59c0 (compiled to a jmp)
+	~cTGABitmap(); // 0x4f5a00: ReleaseBitmap (compiled to a jmp)
 
-	void FUN_004f59c0(); // free the pixels and the palette
+	void ReleaseBitmap(); // PS2 name: free the pixels and the palette
 
 	// Pixels of mip level p_level (PS2 cTGABitmap::GetBitmapData(int, int); no PS2 body survives). Reads through
 	// the getters and leaves through one return (0x4dac90 expands it eight times). The PS2 second parameter
@@ -164,7 +163,7 @@ struct cTGABitmap : public cBitmap {
 	int LoadFile(const char* p_name, int p_unused);                 // load; 0 on failure
 	int LoadHeader(const char* p_name);                                // save
 	unsigned int GetPixelColor(int p_x, int p_y);                         // raw pixel
-	sTgaRgba FUN_004f5cc0(int p_x, int p_y);                             // RGBA
+	sTgaRgba GetPixelRGBA(int p_x, int p_y); // RGBA of pixel (x, y). UNSURE-NAME
 	void SaveFile(const char* p_name); // PS2, unreferenced (no PC code) (hdr28)
 };
 

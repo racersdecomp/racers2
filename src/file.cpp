@@ -166,7 +166,7 @@ void cCompressedChunkCache::LoadChunk(int p_index)
 				m_chunks[p_index].m_offset,
 				1
 			);
-			FUN_004e7bb0(m_buffer + 0x20040 - m_chunks[p_index].m_compSize, m_buffer, 0);
+			Decompress(m_buffer + 0x20040 - m_chunks[p_index].m_compSize, m_buffer, 0);
 		}
 		else {
 			cFileCat* cat = cFileCat::GetFileCat();
@@ -277,7 +277,7 @@ void cFile::InternalCloseFile()
 }
 
 // FUNCTION: LEGORACERS2 0x4a4b80
-int cFile::FUN_004a4b80(const char* p_name)
+int cFile::FindFileExists(const char* p_name)
 {
 	WIN32_FIND_DATAA data;
 	HANDLE find = FindFirstFileA(p_name, &data);
@@ -291,7 +291,7 @@ int cFile::FUN_004a4b80(const char* p_name)
 
 // Drive type of the drive p_path starts with ("X:\").
 // FUNCTION: LEGORACERS2 0x4a4bc0
-int FUN_004a4bc0(const char* p_path)
+int GetPathDriveType(const char* p_path)
 {
 	char root[12];
 	char* dst = root;

@@ -27,7 +27,7 @@ public:
 	void Begin(int p_id, const sVec2& p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
 	void AddMiniFig(const sCharacterInfo& p_entry);
 	void SetCurrMiniFig(int p_index);
-	void FUN_0042c810(int p_index);
+	void PickMiniFig(int p_index); // show the parts of entry p_index. UNSURE-NAME
 	int GetMiniFigInfo(sCharacterInfo& p_out);
 	void SetUpLights();
 	void RemoveLights();

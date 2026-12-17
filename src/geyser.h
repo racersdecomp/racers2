@@ -66,7 +66,7 @@ public:
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
 		sInitGeyser* desc = (sInitGeyser*) p_desc;
-		gTheGameManager.m_pEffectsManager->m_pGeysers->FUN_004780b0(&desc->m_pos, &desc->m_color, desc->m_strength); // PS2? cRegisterGeyser::MakeGameObj
+		gTheGameManager.m_pEffectsManager->m_pGeysers->MakeGeyser(&desc->m_pos, &desc->m_color, desc->m_strength);
 		return (cObject*) 1;
 	}
 };

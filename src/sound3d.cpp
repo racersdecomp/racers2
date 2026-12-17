@@ -77,7 +77,7 @@ void cSound3D::Init(HWND p_hwnd)
 		int result = (*primary)->QueryInterface(g_iidSound3DListener, (void**) &m_listener);
 
 		if (result) {
-			FUN_005032f0(result, "DS3d listener creation");
+			PrintDirectSoundError(result, "DS3d listener creation");
 			(*ds)->Release();
 			return;
 		}
@@ -148,7 +148,7 @@ IDirectSoundBuffer* cSound3D::CreateBuffer(void* p_wav, int p_unused)
 	length = 0;
 	bits = 0;
 
-	if (m_ds && FUN_00502fc0(p_wav, &format, (void**) &data, &length, &bits) && format && data && length > 0) {
+	if (m_ds && ParseSoundFile(p_wav, &format, (void**) &data, &length, &bits) && format && data && length > 0) {
 		DSBUFFERDESC desc;
 		memset(&desc, 0, sizeof(desc));
 		desc.dwBufferBytes = length;
@@ -168,7 +168,7 @@ IDirectSoundBuffer* cSound3D::CreateBuffer(void* p_wav, int p_unused)
 			}
 
 			if (ptr1 && (int) bytes1 > 0) {
-				FUN_00502f40(ptr1, data, bytes1, bits);
+				CopySamples(ptr1, data, bytes1, bits);
 				length -= bytes1;
 				data += bytes1;
 				copied1 = bytes1;
@@ -179,7 +179,7 @@ IDirectSoundBuffer* cSound3D::CreateBuffer(void* p_wav, int p_unused)
 			}
 
 			if (ptr2 && (int) bytes2 > 0) {
-				FUN_00502f40(ptr2, data, bytes2, bits);
+				CopySamples(ptr2, data, bytes2, bits);
 				length -= bytes2;
 				data += bytes2;
 				copied2 = bytes2;
@@ -238,7 +238,7 @@ int cSoundDevice::VTable0x20(void* p_wav, int p_unused)
 	char* data = 0;
 	int length = 0;
 
-	if (FUN_00502fc0(p_wav, &format, (void**) &data, &length, 0) && format && data && length > 0) {
+	if (ParseSoundFile(p_wav, &format, (void**) &data, &length, 0) && format && data && length > 0) {
 		return format->nSamplesPerSec;
 	}
 
@@ -308,7 +308,7 @@ void cSound3D::Update(cSoundInstance* p_sound)
 	}
 
 	if (!p_sound->m_buffer3D) {
-		FUN_004f02f0(p_sound);
+		Create3DBuffer(p_sound);
 	}
 
 	IDirectSound3DBuffer* buf3d = (IDirectSound3DBuffer*) p_sound->m_buffer3D;
@@ -325,8 +325,8 @@ void cSound3D::Update(cSoundInstance* p_sound)
 		if (!p_sound->m_hasOwnerObject) {
 			pos = p_sound->m_position;
 		}
-		else if (FUN_004f11c0(p_sound->m_owner)) {
-			FUN_004f11e0(p_sound->m_owner, &pos);
+		else if (HasPhysics(p_sound->m_owner)) {
+			GetObjectPosition(p_sound->m_owner, &pos);
 		}
 		else {
 			pos = p_sound->m_position;
@@ -338,12 +338,12 @@ void cSound3D::Update(cSoundInstance* p_sound)
 			if (!listener->m_index) {
 				Vector listenerPos;
 				buf3d->SetPosition(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
-				FUN_004f11e0(listener->m_object, &listenerPos);
+				GetObjectPosition(listener->m_object, &listenerPos);
 				pos.m_x = pos.m_x - listenerPos.m_x;
 				pos.m_y = pos.m_y - listenerPos.m_y;
 				pos.m_z = pos.m_z - listenerPos.m_z;
 
-				float ratio = (pos.FUN_004af2b0() - p_sound->m_maxDistance) * 0.02f;
+				float ratio = (pos.Magnitude() - p_sound->m_maxDistance) * 0.02f;
 				if (ratio > 1.0f) {
 					ratio = 1.0f;
 				}
@@ -356,8 +356,8 @@ void cSound3D::Update(cSoundInstance* p_sound)
 			else {
 				Vector mainPos;
 				Vector listenerPos;
-				FUN_004f11e0(s_updateManager->m_listeners[0].m_object, &mainPos);
-				FUN_004f11e0(listener->m_object, &listenerPos);
+				GetObjectPosition(s_updateManager->m_listeners[0].m_object, &mainPos);
+				GetObjectPosition(listener->m_object, &listenerPos);
 				pos.m_x = pos.m_x - listenerPos.m_x;
 				pos.m_y = pos.m_y - listenerPos.m_y;
 				pos.m_z = pos.m_z - listenerPos.m_z;
@@ -369,7 +369,7 @@ void cSound3D::Update(cSoundInstance* p_sound)
 				pos.m_y = pos.m_y - mainPos.m_y;
 				pos.m_z = pos.m_z - mainPos.m_z;
 
-				float dist = pos.FUN_004af2b0();
+				float dist = pos.Magnitude();
 				float range = p_sound->m_minDistance + p_sound->m_maxDistance;
 				float ratio = (range - dist) / range;
 				if (ratio > 1.0f) {
@@ -386,15 +386,15 @@ void cSound3D::Update(cSoundInstance* p_sound)
 				pos = p_sound->m_velocity;
 				buf3d->SetVelocity(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
 			}
-			else if (FUN_004f11c0(p_sound->m_owner)) {
+			else if (HasPhysics(p_sound->m_owner)) {
 				if (p_sound->m_flags & 0x40) {
-					FUN_004f1240(p_sound->m_owner, &pos);
+					GetObjectVelocity(p_sound->m_owner, &pos);
 					buf3d->SetVelocity(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
 				}
 				else {
 					listener = &s_updateManager->m_listeners[0];
 					if (listener && listener->m_active) {
-						FUN_004f1240(listener->m_object, &pos);
+						GetObjectVelocity(listener->m_object, &pos);
 						buf3d->SetVelocity(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
 					}
 				}
@@ -409,9 +409,9 @@ void cSound3D::Update(cSoundInstance* p_sound)
 		listener = &s_updateManager->m_listeners[0];
 		if (listener && listener->m_active) {
 			Vector mainPos;
-			FUN_004f11e0(listener->m_object, &mainPos);
+			GetObjectPosition(listener->m_object, &mainPos);
 			buf3d->SetPosition(mainPos.m_x, mainPos.m_y, mainPos.m_z, DS3D_DEFERRED);
-			FUN_004f1240(listener->m_object, &mainPos);
+			GetObjectVelocity(listener->m_object, &mainPos);
 			buf3d->SetVelocity(mainPos.m_x, mainPos.m_y, mainPos.m_z, DS3D_DEFERRED);
 		}
 	}
@@ -420,7 +420,7 @@ void cSound3D::Update(cSoundInstance* p_sound)
 }
 
 // FUNCTION: LEGORACERS2 0x4f02f0
-void cSound3D::FUN_004f02f0(cSoundInstance* p_voice)
+void cSound3D::Create3DBuffer(cSoundInstance* p_voice)
 {
 	if (p_voice->m_owner) {
 		IDirectSound3DBuffer** buf3d = &p_voice->m_buffer3D;
@@ -452,20 +452,20 @@ void cSound3D::VTable0x1c()
 		Vector top;
 		Vector side;
 
-		FUN_004f11e0(*object, &front);
+		GetObjectPosition(*object, &front);
 		LPDIRECTSOUND3DLISTENER listener = m_listener;
 
 		if (listener) {
 			listener->SetPosition(front.m_x, front.m_y, front.m_z, DS3D_DEFERRED);
-			FUN_004f1240(*object, &front);
+			GetObjectVelocity(*object, &front);
 			m_listener->SetVelocity(front.m_x, front.m_y, front.m_z, DS3D_DEFERRED);
-			FUN_004f1270(*object, &side, &top, &front);
+			GetObjectAxes(*object, &side, &top, &front);
 			m_listener->SetOrientation(front.m_x, front.m_y, front.m_z, top.m_x, top.m_y, top.m_z, DS3D_DEFERRED);
 			listener = m_listener;
 			int result = listener->CommitDeferredSettings();
 
 			if (result) {
-				FUN_005032f0(result, "DS3D Get3dbufint failed");
+				PrintDirectSoundError(result, "DS3D Get3dbufint failed");
 				Fatal("commit deferred failed");
 			}
 		}

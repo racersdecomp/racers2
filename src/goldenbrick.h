@@ -32,14 +32,14 @@ struct sInitGoldenBrick : public sInitGeneralStatic {
 // "gbshard_02.MD2", alternating) arranged in a ring that spins around it, plus a trail of dust
 // sprites from the particle pool (85 slots, texture "snowflake2.tga"). Hitting it while it is in
 // state 1 sends the "HIT A GOLDEN BRICK" event to the other body (g_hitAGoldenBrick) and the
-// receiver (the player's car) calls FUN_0043c140(1) to start the fade-out.
+// receiver (the player's car) calls StartFade(1) to start the fade-out.
 //
 // m_state (0xb4):  0 = visible and idle, 1 = fully faded out / collected (collision still reports),
 //                  2 = fading out (m_fade 1 -> 0), 3 = fading in (m_fade 0 -> 1).
 //                  A brick that is already in the save game never gets a model (see InitialiseObject).
 //
 // External callers (other units, 18 of them through the cTextureBlend constructor 0x43b860 plus the save game
-// code through cStoryManager::m_tracked (gameprogress.h)) only need FUN_0043c140 / GoldenBrickCollected
+// code through cStoryManager::m_tracked (gameprogress.h)) only need StartFade / GoldenBrickCollected
 // and the vtables; everything else is internal.
 //
 // SIZE 0x128
@@ -83,8 +83,8 @@ public:
 	int PreventCollisionImpulse(cCollisionInfo* p_contact);
 
 	// 0x43c140: p_collected 0 = fade in (state 3), non-zero = hide and fade out (state 2).
-	void FUN_0043c140(int p_collected); // PS2? cGoldenBrick::PreventCollisionImpulse
-	// 0x43c190: FUN_0043c140(0). Called by cStoryManager (gameprogress.cpp) on its m_tracked bricks. // PS2? cGoldenBrick::PreventCollisionImpulse
+	void StartFade(int p_collected); // PS2 name: start the fade-out (1) or fade-in (0)
+	// 0x43c190: StartFade(0). Called by cStoryManager (gameprogress.cpp) on its m_tracked bricks.
 	void GoldenBrickCollected();
 	// 0x43c1a0: p_out = quaternion for a rotation of p_angle (radians) around p_axis (not normalised).
 	// A member in the original (ecx is passed but unused).
@@ -110,7 +110,6 @@ public:
 	cParticle** m_nodes;  // 0x11c
 	int m_texture;               // 0x120 "snowflake2.tga"
 	int m_counter;               // 0x124 updates since the last re-normalisation of m_rot
-	void StartFade(int); // PS2 (no PC body; return type assumed)
 };
 
 // VTABLE: LEGORACERS2 0x530edc

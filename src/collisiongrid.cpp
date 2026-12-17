@@ -213,7 +213,7 @@ int scPartitionerStatic::RayIntersect(scPartitionerInfo* p_unused, const Vector*
 	pLastStatic = Statics;
 	pMaxStatics = Statics + 0x80;
 
-	FUN_004f8da0(
+	RasteriseWorldSegment(
 		p_from->m_x,
 		p_from->m_z,
 		p_to->m_x,

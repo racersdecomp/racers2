@@ -143,13 +143,12 @@ public:
 
 	// The speech bubble calls of the voice player (voiceplayer.cpp; stubs in stubs_ui.cpp).
 	cTextBox* StartTextBox(wchar_t* p_text, const sVec2& p_a, const sVec2& p_b, eNPCType p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg);
-	void FUN_00439030(); // PS2? cTextBoxManager::GetDefaultTextBoxCharTime
-	void FUN_00439040(float p_speed);
+	void EndAllTextBoxes(); // PS2 name: ends the active box
+	void SetTextSpeed(float p_speed);
 	void OverrideTextBoxCharTime(float p_speed);
 	float ResetTextBoxCharTime();
 
 	cTextBox* m_boxes[1]; // 0x58
-	void EndAllTextBoxes(); // PS2 (no PC body; return type assumed)
 };
 
 #endif // TEXTBOX_H

@@ -163,7 +163,7 @@ void cGameManager::InitialiseObject()
 			return;
 		}
 
-		FUN_0040a760();
+		SetUpPhotoDirectory();
 		InitCollisionSystem();
 		for (int i = 0; i < 8; i++) {
 			gpControlInterface->AssignControls(this, i, 1, 0);
@@ -678,7 +678,7 @@ void cGameManager::LoadWorld()
 // FUNCTION: LEGORACERS2 0x408850
 void cGameManager::DestroyWorld()
 {
-	m_pTextBoxManager->FUN_00439030();
+	m_pTextBoxManager->EndAllTextBoxes();
 	if (m_pWorld) {
 		m_pWorld->ShutDownObject();
 		delete m_pWorld;
@@ -800,7 +800,7 @@ void cGameManager::CreateInGameManagers(float p_start, float p_end)
 	cOverlayTextureManager* list = gTheGameManager.m_pOverlayTextureManager;
 	for (int j = 0; j < gpRaceData->m_numberOfRacers; j++) {
 		if (gpRaceData->m_racerData[j].m_controlType == tRacerControlHuman) {
-			list->FUN_00435b40(&gpRaceData->m_racerData[j].m_character);
+			list->LoadPlayerFaceTextures(&gpRaceData->m_racerData[j].m_character);
 		}
 	}
 
@@ -1476,7 +1476,7 @@ void cGameManager::PlayBootVideos()
 }
 
 // FUNCTION: LEGORACERS2 0x40a540
-int cGameManager::FUN_0040a540(int p_set, int* p_language)
+int cGameManager::LanguageSetting(int p_set, int* p_language)
 {
 	HKEY key = 0;
 	DWORD disposition = 0;
@@ -1539,7 +1539,7 @@ int cGameManager::GetLR2DirectoryPath(char** p_path, int p_cd)
 }
 
 // FUNCTION: LEGORACERS2 0x40a6d0
-int cGameManager::FUN_0040a6d0()
+int cGameManager::CheckCD()
 {
 	char* base;
 	int ok = 0;
@@ -1547,26 +1547,26 @@ int cGameManager::FUN_0040a6d0()
 	if (gTheGameManager.GetLR2DirectoryPath(&base, 1)) {
 		sFileName name;
 		sprintf(name.m_name, "%slanguage\\export.Swe", base);
-		cFileCat::GetFileCat()->FUN_004a2d80(1, 1);
+		cFileCat::GetFileCat()->SetFlags(1, 1);
 		if (cFile::FileExists(name.m_name)) {
-			if (FUN_004a4bc0(name.m_name) == 4) {
+			if (GetPathDriveType(name.m_name) == 4) {
 				ok = 1;
 			}
 		}
 
-		cFileCat::GetFileCat()->FUN_004a2d80(1, 0);
+		cFileCat::GetFileCat()->SetFlags(1, 0);
 	}
 
 	return ok;
 }
 
 // FUNCTION: LEGORACERS2 0x40a760
-void cGameManager::FUN_0040a760()
+void cGameManager::SetUpPhotoDirectory()
 {
 	sFileName path;
-	FUN_0040a7d0(path.m_name, 1);
+	GetUserDataPath(path.m_name, 1);
 	strcat(path.m_name, "\\Photos");
-	FUN_004bb1f0(&path);
+	SetScreenShotDirectory(&path);
 }
 
 // The original imports SHGetFolderPathA from SHFOLDER.dll (the shfolder.h redistributable). VC98's headers
@@ -1575,7 +1575,7 @@ void cGameManager::FUN_0040a760()
 // Writes "<My Documents>\Games\LEGO Racers 2" to p_path, creating the two directories when p_create
 // is set. 0x8005 is CSIDL_PERSONAL | CSIDL_FLAG_CREATE.
 // FUNCTION: LEGORACERS2 0x40a7d0
-void cGameManager::FUN_0040a7d0(char* p_path, int p_create)
+void cGameManager::GetUserDataPath(char* p_path, int p_create)
 {
 	SHGetFolderPathA(0, 0x8005, 0, 0, p_path);
 	strcat(p_path, "\\Games");
@@ -1589,7 +1589,7 @@ void cGameManager::FUN_0040a7d0(char* p_path, int p_create)
 	}
 }
 
-// Empty; called by FUN_0049a490 (factoryrefs.cpp); shared with the other empty functions.
+// Empty; called by ForceGameObjectLinking (factoryrefs.cpp); shared with the other empty functions.
 // FUNCTION: LEGORACERS2 0x479030 FOLDED
 void cGameManager::FUN_00479030()
 {

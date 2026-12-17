@@ -5,7 +5,7 @@
 
 // Unit 0x47ad60 - 0x47b210: periodic wave generators (no strings; names from behaviour). A wave
 // maps a time to m_offset + m_amplitude * shape(frac(time * m_frequency + m_phase)). Created by
-// FUN_0047ad80 from a description; used by the unit at 0x478bc0 (secondary effects).
+// CreateWave from a description; used by the unit at 0x478bc0 (secondary effects).
 
 // SIZE 0x14
 struct sWaveDesc {
@@ -17,7 +17,7 @@ struct sWaveDesc {
 	float m_frequency;  // 0x10
 };
 
-// UNSURE-NAME (no PS2 enum): sWaveDesc::m_type, named after the class FUN_0047ad80 makes for each value.
+// UNSURE-NAME (no PS2 enum): sWaveDesc::m_type, named after the class CreateWave makes for each value.
 enum eWaveType {
 	tWaveTypeSine = 0, // and any unknown value
 	tWaveTypeTriangle = 1,
@@ -105,6 +105,6 @@ public:
 	float PhaseEvaluate(float p_offset);
 };
 
-cWave* FUN_0047ad80(const sWaveDesc* p_desc);
+cWave* CreateWave(const sWaveDesc* p_desc); // UNSURE-NAME
 
 #endif // WAVE_H

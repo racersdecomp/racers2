@@ -16,7 +16,7 @@ public:
 	// argument comes from an implicit conversion and builds that argument in the argument slot: the three callers
 	// that pass a plain value (shockwave 0xffff8000, waterfall 0) call this out-of-line copy (shockwave.cpp's COMDAT).
 	// FUNCTION: LEGORACERS2 0x48b0c0
-	void FUN_0048b0c0(cBGRA p_color) { m_colour = p_color; }
+	void SetColour(cBGRA p_color) { m_colour = p_color; } // UNSURE-NAME
 	const cBGRA& GetColourStore() const { return m_colourStore; } // base colour the effects fade from
 	void SetColourStore(cBGRA p_colour) { m_colourStore = p_colour; } // op63 (dustpuffs.cpp's file-local copy). UNSURE-NAME
 	Vector& GetPosition() { return m_position; } // PS2 Position; by reference: the effects read and write through it (acs2: the geyser update needs the write sites)

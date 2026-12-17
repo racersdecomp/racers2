@@ -550,7 +550,7 @@ int cLegoCar::UpdateObject(float p_time)
 			// The model is named once, for the store and the call.
 			cRenderObject* model = m_pRenderObject;
 			model->m_materialIndex = (short) m_racer->m_forcedMaterial;
-			model->FUN_0043ff70();
+			model->UpdateMaterialFlag();
 			m_pRenderObject->SetForcedTexture(m_racer->m_forcedTexture);
 			m_pRenderObject->m_flags |= 0x20;
 			params = m_racer;
@@ -1638,7 +1638,7 @@ void cCarShellManager::SetBricks(cLegoShellBrick** p_bricks, int p_count)
 	m_items[p_count] = m_chassisCollObject;
 	for (int i = 0; i < p_count; i++) {
 		Matrix rotMat;
-		rotMat = *p_bricks[i]->FUN_00440070();
+		rotMat = *p_bricks[i]->GetInitialRotation();
 		cLegoShellBrick* brick = p_bricks[i];
 		pCollisionSystem->UpdatePosition(brick->m_pCollObject, *brick->GetInitPosition(), rotMat, 1);
 		m_items[i] = p_bricks[i]->m_pCollObject;
@@ -1705,7 +1705,7 @@ void cCarShellManager::AttachBrick(int p_index, cLegoShellBrick* p_brick)
 	}
 	m_items[p_index] = p_brick->m_pCollObject;
 	Matrix rotMat;
-	Quaternion* rot = p_brick->FUN_00440070();
+	Quaternion* rot = p_brick->GetInitialRotation();
 	rotMat = *rot;
 	pCollisionSystem->UpdatePosition(m_items[p_index], *p_brick->GetInitPosition(), rotMat, 1);
 	cCollisionSystem::GenerateBoundingBox(m_boundsShell, m_items, m_count, &m_minBounds, &m_maxBounds);

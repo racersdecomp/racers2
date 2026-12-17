@@ -43,7 +43,7 @@ void vizShutDown(int p_a, int p_b, int p_c);
 void vizStartup(int p_a, int p_b, int p_c);
 void vizAddMesh(const Vector& p_pos, const Matrix& p_rot, const Vector& p_scale, int p_unused);
 void vizReset();
-void FUN_004e8890(const Vector* p_pos, const Matrix* p_rot, const Vector* p_scale, void* p_vertices, int p_vertexCount, void* p_indices, int p_indexCount, int p_unused);
+void vizDrawShape(const Vector* p_pos, const Matrix* p_rot, const Vector* p_scale, void* p_vertices, int p_vertexCount, void* p_indices, int p_indexCount, int p_unused); // UNSURE-NAME
 void vizAddMesh(Vector* p_a, unsigned short* p_b, int p_c, int p_d);
 void vizAddCylinder(const Vector& p_pos, const Vector& p_dir, float p_a, float p_b);
 void vizAddSphere(const Vector& p_pos, float p_radius);

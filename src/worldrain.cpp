@@ -23,7 +23,7 @@
 
 
 // FUNCTION: LEGORACERS2 0x46b310
-void sRainSplash::FUN_0046b310(float p_aspect)
+void sRainSplash::Restart(float p_aspect)
 {
 	float x = (gRandom()->m_float1.FUN_inline_Next() - 1.0f) * 0.01f;
 	x += 0.015f;
@@ -386,7 +386,7 @@ int cWorldRain::Update()
 		else if (spawn == 1) {
 			spawn = 0;
 			if (m_outside == 1) {
-				s->FUN_0046b310(m_aspect);
+				s->Restart(m_aspect);
 				s->m_active = 1;
 			}
 		}

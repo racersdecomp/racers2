@@ -414,7 +414,7 @@ void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 	brick->GetControl().SetPhysicsSleep(0);
 	brick->GetControl().SetRenderSleep(0);
 	brick->GetControl().SetUpdateSleep(0);
-	brick->FUN_0043ffe0();
+	brick->ClearImpulse();
 	brick->m_unk0x1b0 &= ~4;
 	unsigned int state = brick->m_unk0x1b0;
 	if (p_time == 0.0f) {
@@ -565,7 +565,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 				if (params->CanHaveShield() == 1) {
 					cRenderObject* model = m_pRenderObject;
 					model->m_materialIndex = (short) params->m_forcedMaterial;
-					model->FUN_0043ff70();
+					model->UpdateMaterialFlag();
 					m_pRenderObject->SetForcedTexture(params->m_forcedTexture);
 					m_pRenderObject->m_flags |= 0x20;
 					if (params->m_shieldDuration > 0.0f) {
@@ -643,7 +643,7 @@ end:
 }
 
 // FUNCTION: LEGORACERS2 0x43ff70
-void cRenderObject::FUN_0043ff70()
+void cRenderObject::UpdateMaterialFlag()
 {
 	if (m_materialIndex == -1 && m_textureBlend.m_effect == -1) {
 		m_flags &= ~0x10;
@@ -665,7 +665,7 @@ int cLegoCarBrick::PreparePhysics()
 }
 
 // FUNCTION: LEGORACERS2 0x43ffe0
-void cLegoCarBrick::FUN_0043ffe0()
+void cLegoCarBrick::ClearImpulse()
 {
 	m_unk0x194 = Vector(0.0f, 0.0f, 0.0f);
 	m_unk0x1a0 = Vector(0.0f, 0.0f, 0.0f);
@@ -679,7 +679,7 @@ Vector* cLegoCarBrick::GetInitPosition() const
 }
 
 // FUNCTION: LEGORACERS2 0x440070
-Quaternion* cLegoCarBrick::FUN_00440070()
+Quaternion* cLegoCarBrick::GetInitialRotation()
 {
 	static sBrickRotations2 BrickRots;
 	int index = m_initPosition->m_rot;

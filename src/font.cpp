@@ -285,7 +285,7 @@ int cFont::Load(int p_id, char* p_file, unsigned char* p_charset, int p_cellWidt
 	}
 
 	cMemorySystem::GetMemorySys()->FreeMemory(bitmap);
-	image.FUN_004f59c0();
+	image.ReleaseBitmap();
 
 	glyph = m_glyphs;
 	for (n = numGlyphs; n > 0; n--) {
@@ -374,7 +374,7 @@ int cFont::GetCharacterWidth(wchar_t* p_text, int& p_length, float& p_width)
 
 // A font that shares the textures of p_parent (their use counts go up).
 // FUNCTION: LEGORACERS2 0x4c3ed0
-void cFont::FUN_004c3ed0(int p_id, cFont* p_parent)
+void cFont::DuplicateFont(int p_id, cFont* p_parent)
 {
 	*this = *p_parent;
 	m_id = p_id;

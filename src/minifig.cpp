@@ -291,7 +291,7 @@ int cLegoMiniFig::UpdateObject(float p_time)
 	m_body->m_fadeValue = speed;
 	cRenderObject* model = m_head->m_pRenderObject;
 	model->m_materialIndex = (short) m_forcedMaterial;
-	model->FUN_0043ff70();
+	model->UpdateMaterialFlag();
 	m_head->m_pRenderObject->SetForcedTexture(m_forcedTexture);
 	m_head->m_pRenderObject->m_flags |= 0x20;
 	cRenderObject* instance = m_body->m_pRenderObject;

@@ -451,7 +451,7 @@ sMaterial* cMaterialList::FindMaterial(int p_id)
 inline int GetMaterialId(cTextureBlends* p_tex) { return p_tex->m_effects; }
 
 // FUNCTION: LEGORACERS2 0x4e2750
-inline void cTextureBlends::FUN_004e2750(unsigned int p_id)
+inline void cTextureBlends::RemoveEffect(unsigned int p_id)
 {
 	short count = m_numEffects;
 	short i;
@@ -477,7 +477,7 @@ inline void cTextureBlends::KeepKinds(unsigned int p_mask)
 {
 	for (short i = 0; i < m_numEffects; i++) {
 		if ((p_mask & (1 << m_blends[i].m_effect)) == 0) {
-			FUN_004e2750(m_blends[i].m_effect);
+			RemoveEffect(m_blends[i].m_effect);
 		}
 	}
 	m_effects = m_effects & p_mask;

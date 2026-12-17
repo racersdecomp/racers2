@@ -145,7 +145,7 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x4f59c0
-void cTGABitmap::FUN_004f59c0()
+void cTGABitmap::ReleaseBitmap()
 {
 	// The pixel pointer goes through the mip-level accessor (orig: its dead `cmp al, 1`).
 
@@ -164,7 +164,7 @@ void cTGABitmap::FUN_004f59c0()
 // FUNCTION: LEGORACERS2 0x4f5a00
 cTGABitmap::~cTGABitmap()
 {
-	FUN_004f59c0();
+	ReleaseBitmap();
 }
 
 // FUNCTION: LEGORACERS2 0x4f5a10
@@ -254,7 +254,7 @@ unsigned int cTGABitmap::GetPixelColor(int p_x, int p_y)
 }
 
 // FUNCTION: LEGORACERS2 0x4f5cc0
-sTgaRgba cTGABitmap::FUN_004f5cc0(int p_x, int p_y)
+sTgaRgba cTGABitmap::GetPixelRGBA(int p_x, int p_y)
 {
 	int bytes = m_bpp >> 3;
 	if (bytes != 1) {

@@ -52,11 +52,11 @@ public:
 		return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
 	}
 	float Normalise();                                             // normalise, returns the old length
-	float FUN_004af2b0() const;                                       // length, in the sound manager unit // PS2? cPS2SoundEffect::StopSound
+	float Magnitude() const; // length (out of line, double sqrt; sound unit). UNSURE-NAME
 	void LinearInterpolation(const Vector& p_a, const Vector& p_b, float p_t); // this = a * t + b * (1 - t)
 	Vector& operator*=(const Matrix& p_m);                        // this = m * this
 	Vector& TransposedMatMul(const Matrix& p_m);                        // this = transpose(m) * this
-	Vector& FUN_004f88c0(float p_scale, const Vector* p_other); // this += p_scale * *p_other (gridtrace.cpp)
+	Vector& AddScaled(float p_scale, const Vector* p_other); // this += p_scale * *p_other (out of line, gridtrace.cpp). UNSURE-NAME
 
 	// Inline helpers. Their exact shapes are what reproduces the original's FPU code (an inlined
 	// call keeps its by-value float parameters on the FPU stack, and the cross product stores z
@@ -169,9 +169,9 @@ public:
 	// the old double-parameter length twins stood in for it). The term grouping is still the caller's.
 	// FUNCTION: LEGORACERS2 0x4403a0 FOLDED
 	float GetLength() const { return sqrtf(GetLengthSquared()); }
-	// this = a x b, returning *this (op65: its out-of-line copy is 0x4d5be0, emitted in occlusion.cpp after
+	// this = a x b, returning *this (its out-of-line copy is 0x4d5be0, emitted in occlusion.cpp after
 	// IsPolygonBackFacing and called by contactresponse / hulltriangle: `mov eax, ecx`, x and y computed first,
-	// stored y, z, x; was sVec3Cross::FUN_004d5be0 in three files). UNSURE-NAME
+	// stored y, z, x). UNSURE-NAME
 	// FUNCTION: LEGORACERS2 0x4d5be0
 	Vector& Cross(const Vector& p_a, const Vector& p_b)
 	{

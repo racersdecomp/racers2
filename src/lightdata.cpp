@@ -81,7 +81,7 @@ void cPointLight::SetLightInfo()
 	D3DLIGHT8* light;
 
 	GetDisplay()->GetLightData(m_internalID, &light);
-	FUN_004beef0(light, this);
+	FillD3DLight(light, this);
 	light->Type = D3DLIGHT_POINT;
 	light->Range = m_unk0xa0.m_x;
 	light->Attenuation0 = 0.0f;
@@ -92,7 +92,7 @@ void cPointLight::SetLightInfo()
 }
 
 // FUNCTION: LEGORACERS2 0x4beef0
-void FUN_004beef0(_D3DLIGHT8* p_light, cLight* p_data)
+void FillD3DLight(_D3DLIGHT8* p_light, cLight* p_data)
 {
 	__asm mov edx, 0x68 __asm mov eax, 0 __asm mov ecx, edx __asm mov edi, p_light
 	__asm shr ecx, 2 __asm jecxz fill_bytes __asm rep stosd __asm fill_bytes:
@@ -116,7 +116,7 @@ void cDirectionalLight::SetLightInfo()
 	Vector zero;
 
 	GetDisplay()->GetLightData(m_internalID, &light);
-	FUN_004beef0(light, this);
+	FillD3DLight(light, this);
 	light->Type = D3DLIGHT_DIRECTIONAL;
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
@@ -130,7 +130,7 @@ void cSpotLight::SetLightInfo()
 	D3DLIGHT8* light;
 
 	GetDisplay()->GetLightData(m_internalID, &light);
-	FUN_004beef0(light, this);
+	FillD3DLight(light, this);
 	light->Type = D3DLIGHT_SPOT;
 	light->Range = m_unk0xac.m_x;
 	light->Attenuation0 = 0.0f;

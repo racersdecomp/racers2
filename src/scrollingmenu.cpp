@@ -236,7 +236,7 @@ void cStaticOverlayManager::Destroy()
 }
 
 // FUNCTION: LEGORACERS2 0x460970
-cOverlay* cStaticOverlayManager::FindOverlay(const char* p_name)
+cOverlay* cStaticOverlayManager::GetOverlay(const char* p_name)
 {
 	int i;
 
@@ -408,7 +408,7 @@ void cScrollingMenu::EndBuild()
 	InitArrows();
 	m_icons.Build(g_unk0x5447f8, g_unk0x5448c4);
 
-	cOverlay* background = m_icons.FindOverlay("icon_background");
+	cOverlay* background = m_icons.GetOverlay("icon_background");
 	m_backgroundTexture = background->m_desc.m_texture.m_page;
 
 	cBGRA color(0xff, 0xff, 0xff, 0xff);
@@ -432,7 +432,7 @@ void cScrollingMenu::Show(int p_texture, int p_keep)
 {
 	int i;
 
-	cOverlay* background = m_icons.FindOverlay("icon_background");
+	cOverlay* background = m_icons.GetOverlay("icon_background");
 	background->SetTexturePage(p_texture);
 	m_icons.Show();
 	m_iconsHidden = 1;
@@ -585,7 +585,7 @@ void cScrollingMenu::Destroy()
 {
 	int i;
 
-	cOverlay* background = m_icons.FindOverlay("icon_background");
+	cOverlay* background = m_icons.GetOverlay("icon_background");
 	background->SetTexturePage(m_backgroundTexture);
 	m_icons.Destroy();
 	ShutDownArrows();

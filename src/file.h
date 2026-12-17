@@ -53,7 +53,7 @@ public:
 	DWORD InternalSize();                                                       // 0x4a4b40
 	void InternalCloseFile();                                                          // 0x4a4b60
 
-	static int FUN_004a4b80(const char* p_name); // 0x4a4b80: raw exists (FindFirstFileA) // PS2? cFile::InternalSize
+	static int FindFileExists(const char* p_name); // FindFirstFileA test, outside the file cat. UNSURE-NAME
 
 	HANDLE m_handle;   // 0x00
 	int m_size;        // 0x04 size inside the archive, -1 for a loose file

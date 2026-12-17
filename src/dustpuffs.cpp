@@ -158,7 +158,7 @@ void cEffectDustPuffs::MakeDustParticle(const Vector& p_pos, const cBGRA& p_colo
 	if (cRenderer::Instance()->m_detailLevel > 3) {
 		cParticle* node = GetFreeParticle();
 		if (node) {
-			node->FUN_0048b0c0(p_color);
+			node->SetColour(p_color);
 			node->SetColourStore(p_color);
 			node->FUN_inline_SetSize(p_size, p_size);
 			node->m_maxSize = 0.25f;

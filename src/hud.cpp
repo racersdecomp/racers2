@@ -894,7 +894,7 @@ int cHUD::UpdateObject(float p_time)
 			UpdateSpeedo();
 			UpdateBonusTimer();
 			UpdateGoldenBrick();
-			gTheGameManager.m_pBonusGameManager->FUN_00498100();
+			gTheGameManager.m_pBonusGameManager->UpdateHUD();
 		}
 		else {
 			UpdateSpeedo();

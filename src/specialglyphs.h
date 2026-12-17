@@ -43,7 +43,7 @@ public:
 	int GetSpecialCharIconTextureIndex(int p_glyph);                                     // its texture
 	void AddSpecialCharString(sSpecialCharString* p_string);                       // add a string
 	void SetNewSpecialCharString(int p_index, sSpecialCharString* p_string);          // replace a string
-	int FUN_004c4f30(const wchar_t* p_name, const wchar_t* p_text, int* p_length); // p_text starts with p_name
+	int CompareCodeWithString(const wchar_t* p_name, const wchar_t* p_text, int* p_length); // PS2 name: p_text starts with p_name
 	int IsCharASpecialCharIcon(wchar_t* p_text, int& p_length);            // any glyph at p_text
 	void SetSpecialCharOverlayInfo(int p_glyph, cTextString* p_text, sOverlayProps& p_quad, float& p_width);
 	float GetSpecialCharIconWidth(wchar_t* p_text, int& p_length, cFont* p_font); // width of the glyph at p_text
@@ -64,7 +64,6 @@ public:
 	int m_numSpecialCharStrings;               // 0x98
 	sSpecialCharIcon* m_glyphStore;    // 0x9c storage allocated by Initialise
 	sSpecialCharString* m_stringStore;  // 0xa0
-	void CompareCodeWithString(unsigned short*, unsigned short*, int&); // PS2 (no PC body; return type assumed)
 	int IsCharASpecialCharIcon(unsigned short*, int&, cTextString*, sOverlayProps&, float&); // PS2 (no PC body; return type assumed)
 };
 

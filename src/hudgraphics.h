@@ -21,16 +21,16 @@ public:
 	void LoadHUDTextures(int p_owner);              // load the HUD graphics (numbers, weapon icons, map)
 	void RemoveHUDTextures(int p_owner);              // release them
 	void LoadTextBoxTextures();                // load the text box pieces
-	void FUN_00434d90(int p_x0, int p_y0, int p_x1, int p_y1, int p_idx, float p_sx, float p_sy);
-	void GetWorldCharacterFaceMask(int p_idx);       // whole texture for entry p_idx
+	void SetTextureRect(int p_x0, int p_y0, int p_x1, int p_y1, int p_idx, float p_sx, float p_sy); // uv of entry p_idx from a pixel rectangle. UNSURE-NAME
+	void SetWholeTexture(int p_idx); // whole texture for entry p_idx. UNSURE-NAME
 	void RemoveTextBoxTextures();                // release the text box pieces
-	unsigned int LoadPlayerFace(int p_world); // face groups (bit mask) of a world's characters
+	unsigned int GetWorldCharacterFaceMask(int p_world); // PS2 name: face groups (bit mask) of a world's characters
 	void LoadCharacterFaceTextures(int p_mask);      // load the text box faces for a character set
 	void RemoveCharacterFaceTextures(int p_mask);      // release them
-	void FUN_00435970(char* p_out, int p_idx); // faces file name for entry p_idx // PS2? cOverlayTextureManager::LoadPlayerFaceTextures
+	void GetPlayerFaceFileName(char* p_out, int p_idx); // PS2 name: faces file name for entry p_idx
 	int GetPlayerFaceIndex(const sCharacterInfo* p_info); // face entry for a character
-	void FUN_00435a30(unsigned int p_idx); // load one player face quarter
-	void FUN_00435b40(const sCharacterInfo* p_info); // load the faces (0: all, else the one for a character)
+	void LoadPlayerFace(unsigned int p_idx); // PS2 name: load one player face quarter
+	void LoadPlayerFaceTextures(const sCharacterInfo* p_info); // PS2 name: load the faces (0: all, else the one for a character)
 	void RemovePlayerFaceTextures(const sCharacterInfo* p_pos);      // release them
 	void LoadMenuTextures(int p_a);         // load the pause menu graphics
 	void RemoveMenuTextures(int p_a);         // release them
@@ -61,7 +61,6 @@ public:
 	unsigned int m_flags; // 0x00
 	cTextureRect TextureInfo[280];  // 0x04
 	int m_slot[2];        // 0x15e4
-	int GetPlayerFaceFileName(sFileName&, int); // PS2 (no PC body; return type assumed)
 };
 
 #endif // HUDGRAPHICS_H

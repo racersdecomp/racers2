@@ -73,7 +73,7 @@ public:
 
 	int GetNewQuadIndex();
 	int StartSkidmark(float p_life, const Vector& p_pos, const Vector& p_dir, const cBGRA& p_colour);
-	int FUN_0047a810();
+	int GetRealNumQuads(); // PS2 name: min(counter, max quads)
 	void AddSkidmark(int p_index, const Vector& p_pos, const Vector& p_dir, const cBGRA& p_color);
 	void CloseSkidmark(int& p_index);
 	float GetTextureAspectRatio();
@@ -93,9 +93,8 @@ public:
 	int m_flags;          // 0x30
 	void ResetQuad(int p_index, const Vector& p_pos); // PS2, unreferenced (no PC code) (hdr28)
 public: // PS2 method names
-	void GetRealNumQuads() const; // PS2 cEffectSkidmarks::GetRealNumQuads() const: stripped on PS2, absent from PS2 function list; void is a placeholder
 };
 
-int FUN_0047a2b0(int p_n);
+int IsPower2(int p_n); // PS2 name
 
 #endif // SKIDMARK_H

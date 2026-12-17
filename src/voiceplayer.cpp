@@ -170,7 +170,7 @@ int cNPCTextManager::UpdateObject(float p_time)
 void cNPCTextManager::SetTimerSpeed(float p_speed)
 {
 	m_speed = p_speed;
-	m_manager->FUN_00439040(p_speed);
+	m_manager->SetTextSpeed(p_speed);
 }
 
 // Bubble position / size for the car builder prompts.

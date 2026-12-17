@@ -137,7 +137,7 @@ unsigned int SwapBigEndian16(unsigned short p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x502f40
-void FUN_00502f40(void* p_dst, const void* p_src, int p_count, int p_bits)
+void CopySamples(void* p_dst, const void* p_src, int p_count, int p_bits)
 {
 	char* dst = (char*) p_dst;
 	const char* src = (const char*) p_src;
@@ -160,7 +160,7 @@ void FUN_00502f40(void* p_dst, const void* p_src, int p_count, int p_bits)
 }
 
 // FUNCTION: LEGORACERS2 0x502fc0
-int FUN_00502fc0(void* p_wav, WAVEFORMATEX** p_a, void** p_b, int* p_c, int* p_d)
+int ParseSoundFile(void* p_wav, WAVEFORMATEX** p_a, void** p_b, int* p_c, int* p_d)
 {
 	int* p_header = (int*) p_wav;
 	if (p_a) {
@@ -308,7 +308,7 @@ const char* DirectSoundErrorText(int p_code)
 }
 
 // FUNCTION: LEGORACERS2 0x5032f0
-void FUN_005032f0(int p_code, const char* p_fmt, ...)
+void PrintDirectSoundError(int p_code, const char* p_fmt, ...)
 {
 	char buffer[512];
 	va_list args;

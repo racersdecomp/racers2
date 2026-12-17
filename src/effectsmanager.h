@@ -50,16 +50,16 @@ struct sFxPool {
 	inline void Init(cExplosionRenderer* p_data, int p_stride, int p_count);
 	sFxPool() : m_data(0) {}
 
-	// item p_index, or 0 (0x473b30 where the compiler does not inline it)
+	// item p_index, or 0 (0x473b30 where the compiler does not inline it). UNSURE-NAME
 	// FUNCTION: LEGORACERS2 0x473b30
-	cExplosionRenderer* FUN_00473b30(int p_index)
+	cExplosionRenderer* GetItem(int p_index)
 	{
 		if (p_index >= m_count) {
 			return 0;
 		}
 		return (cExplosionRenderer*) ((char*) m_data + m_stride * p_index);
 	}
-	void FUN_00473ec0();                  // shut down every item (slot 4) and free the storage
+	void Shutdown(); // shut down every item (slot 4) and free the storage. UNSURE-NAME
 
 	cExplosionRenderer* m_data;   // 0x00 PS2 cExplosionList::pList (cExplosionRenderer*)
 	int m_stride;   // 0x04 item size
@@ -143,14 +143,13 @@ public:
 	cEffectGeyser();      // 0x477fd0
 	~cEffectGeyser();     // 0x478010
 	void Initialise(); // init
-	void FUN_00478050(); // shut down
+	void Shutdown(); // PS2 name
 	int Update();  // update
-	void FUN_00478090(); // draw
-	void FUN_004780b0(const Vector* p_pos, const cBGRA* p_color, float p_strength); // start a geyser // PS2? cRegisterGeyser::MakeGameObj
+	void Render(); // PS2 name
+	void MakeGeyser(const Vector* p_pos, const cBGRA* p_color, float p_strength); // PS2 name: start a geyser
 
 	int m_CurrentGeyserIndex;       // 0x00 geysers started so far (PS2 member names)
 	cGeyserObject* m_Geysers[8];    // 0x04
-	void MakeGeyser(const Vector& p_pos, const cBGRA& p_colour, float p_size); // PS2, unreferenced (no PC code) (hdr29)
 };
 
 // Unit 0x4742b0: the fireworks (cFireWorkManager, firework.h).
@@ -183,7 +182,7 @@ public:
 	int UpdateObject(float p_time);  // VTable0x18: vtable+0x18
 	void ShutDownObject();         // vtable+0x1c
 	void Render();         // vtable+0x30
-	cExplosionManager* FUN_00496130(); // 0x496130: returns m_pExplosionManager
+	cExplosionManager* GetExplosionManager(); // returns m_pExplosionManager. UNSURE-NAME
 
 	cEffectCarSmoke* m_pFXCarSmoke;  // 0x58
 	cEffectWind* m_pFXWind;  // 0x5c

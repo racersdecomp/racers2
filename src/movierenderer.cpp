@@ -65,7 +65,7 @@ const GUID g_clsidMovieRenderer = { 0x71771540, 0x2017, 0x11cf, { 0xae, 0x26, 0x
 // video renderers) and returns when it ends; with p_skippable (or the cheat command-line switch)
 // Escape ends it early.
 // FUNCTION: LEGORACERS2 0x499500
-int FUN_00499500(const char* p_file, int p_skippable)
+int PlayMovieFile(const char* p_file, int p_skippable)
 {
 	// NULL-initialised in the original's store order; pin has no initialiser (only Next() writes it)
 	IPin* splitterIn = NULL;
@@ -128,17 +128,17 @@ int FUN_00499500(const char* p_file, int p_skippable)
 
 								if (graph->QueryInterface(g_iidMediaControl, (void**) &control) == 0) {
 									if (graph->QueryInterface(g_iidMediaEvent, (void**) &events) == 0) {
-										renderer->FUN_0049a210();
+										renderer->CopyFrame();
 										control->Run();
 										GetAsyncKeyState(VK_ESCAPE);
 
-										if (renderer->FUN_0049a1e0(events) == 1) {
+										if (renderer->IsPlaying(events) == 1) {
 											do {
 												Sleep(100);
 												if (p_skippable == 1 && (GetAsyncKeyState(VK_ESCAPE) & 1)) {
 													break;
 												}
-											} while (renderer->FUN_0049a1e0(events) == 1);
+											} while (renderer->IsPlaying(events) == 1);
 										}
 
 										control->Stop();
@@ -546,7 +546,7 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 // Polls the filter graph's event queue: true unless the event is EC_COMPLETE (the compiler keeps the
 // code in the parameter's slot).
 // FUNCTION: LEGORACERS2 0x49a1e0
-int cMovieRenderer::FUN_0049a1e0(IMediaEvent* p_events)
+int cMovieRenderer::IsPlaying(IMediaEvent* p_events)
 {
 	LONG_PTR param2;
 	LONG_PTR param1;
@@ -568,7 +568,7 @@ int cMovieRenderer::FUN_0049a1e0(IMediaEvent* p_events)
 
 // Clears every video texture to black and uploads it.
 // FUNCTION: LEGORACERS2 0x49a210
-void cMovieRenderer::FUN_0049a210()
+void cMovieRenderer::CopyFrame()
 {
 	IDirect3DTexture8** tex = m_sysTextures;
 	int index;

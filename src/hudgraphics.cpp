@@ -12,8 +12,8 @@
 #include <stdio.h>
 #include <string.h>
 
-// UNIT-COUNT-PAD: 2 symbols; the file-context tie (G10) of LoadMenuBoxTextures 0x4360d0 (tools/header_pads.tsv).
-extern int g_tempHudPad0, g_tempHudPad1;
+// UNIT-COUNT-PAD: 12 symbols; the file-context tie (G10) of LoadMenuBoxTextures 0x4360d0 (tools/header_pads.tsv).
+extern int g_tempHudPad0, g_tempHudPad1, g_tempHudPad2, g_tempHudPad3, g_tempHudPad4, g_tempHudPad5, g_tempHudPad6, g_tempHudPad7, g_tempHudPad8, g_tempHudPad9, g_tempHudPad10, g_tempHudPad11;
 
 // Unit 0x4341a0 - 0x4377b0. 0x4341a0/0x4341b0 is maths.h's initialiser pair (not annotated); the
 // thunks at 0x4341c0, 0x4341e0 and 0x434210 and the initialisers behind them build the globals
@@ -149,16 +149,16 @@ void cOverlayTextureManager::LoadHUDTextures(int p_owner)
 		SetFullTexture(&TextureInfo[16]);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 03.tga", 0, -1, 1, 1);
 		TextureInfo[17].m_page = tex;
-		TextureInfo[17].FUN_00434b00();
+		TextureInfo[17].SetWholeTexture();
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 04.tga", 0, -1, 1, 1);
 		TextureInfo[18].m_page = tex;
-		TextureInfo[18].FUN_00434b00();
+		TextureInfo[18].SetWholeTexture();
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 05.tga", 0, -1, 1, 1);
 		TextureInfo[19].m_page = tex;
-		TextureInfo[19].FUN_00434b00();
+		TextureInfo[19].SetWholeTexture();
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 06.tga", 0, -1, 1, 1);
 		TextureInfo[20].m_page = tex;
-		TextureInfo[20].FUN_00434b00();
+		TextureInfo[20].SetWholeTexture();
 
 		if (gpRaceData->m_raceType != tRaceTypeBattle) {
 			const char* name;
@@ -188,12 +188,12 @@ void cOverlayTextureManager::LoadHUDTextures(int p_owner)
 
 		tex = cRenderer::Instance()->LoadTexture(EntireName, 0, -1, 1, 1);
 		TextureInfo[28].m_page = tex;
-		TextureInfo[28].FUN_00434b00();
+		TextureInfo[28].SetWholeTexture();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x434b00
-void cTextureRect::FUN_00434b00()
+void cTextureRect::SetWholeTexture()
 {
 	m_uv[0].m_x = 0.0f;
 	m_uv[0].m_y = 1.0f;
@@ -243,17 +243,17 @@ void cOverlayTextureManager::LoadTextBoxTextures()
 		TextureInfo[46].m_page = tex;
 		SetTextureUVs(46, 0.47640625f, 0.42984375f, 0.5079687f, 0.10140625f);
 		TextureInfo[47].m_page = tex;
-		FUN_00434d90(5,0x1e,0x1b,0x21,0x2f, (1.0f / 64.0f), (1.0f / 64.0f));
+		SetTextureRect(5,0x1e,0x1b,0x21,0x2f, (1.0f / 64.0f), (1.0f / 64.0f));
 		TextureInfo[48].m_page = tex;
-		FUN_00434d90(0x15,0x15,0x2a,0x2a,0x30, (1.0f / 64.0f), (1.0f / 64.0f));
+		SetTextureRect(0x15,0x15,0x2a,0x2a,0x30, (1.0f / 64.0f), (1.0f / 64.0f));
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Text Box\\text box arrow.tga", 0, -1, 1, 1);
 		TextureInfo[49].m_page = tex;
-		GetWorldCharacterFaceMask(0x31);
+		SetWholeTexture(0x31);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x434d90
-void cOverlayTextureManager::FUN_00434d90(int p_x0, int p_y0, int p_x1, int p_y1, int p_idx, float p_sx, float p_sy)
+void cOverlayTextureManager::SetTextureRect(int p_x0, int p_y0, int p_x1, int p_y1, int p_idx, float p_sx, float p_sy)
 {
 	TextureInfo[p_idx].m_uv[0].m_x = ((float) p_x0 + 0.49f) * p_sx;
 	TextureInfo[p_idx].m_uv[0].m_y = 1.0f - ((float) p_y0 + 0.49f) * p_sy;
@@ -262,7 +262,7 @@ void cOverlayTextureManager::FUN_00434d90(int p_x0, int p_y0, int p_x1, int p_y1
 }
 
 // FUNCTION: LEGORACERS2 0x434e00
-void cOverlayTextureManager::GetWorldCharacterFaceMask(int p_idx)
+void cOverlayTextureManager::SetWholeTexture(int p_idx)
 {
 	TextureInfo[p_idx].m_uv[0].m_x = 0.0f;
 	TextureInfo[p_idx].m_uv[0].m_y = 1.0f;
@@ -282,7 +282,7 @@ void cOverlayTextureManager::RemoveTextBoxTextures()
 
 // The set of face groups used by a world's characters, one bit each.
 // FUNCTION: LEGORACERS2 0x434e70
-unsigned int cOverlayTextureManager::LoadPlayerFace(int p_world)
+unsigned int cOverlayTextureManager::GetWorldCharacterFaceMask(int p_world)
 {
 	switch (p_world) {
 	case tWorldSandyBay:
@@ -311,7 +311,7 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 
 	if (!(m_flags & 4)) {
 		m_flags |= 4;
-		mask = LoadPlayerFace(p_mask);
+		mask = GetWorldCharacterFaceMask(p_mask);
 		if ((mask & 1) != 0) {
 			r = cRenderer::Instance();
 			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 01.tga", 0, -1, 1, 1);
@@ -428,43 +428,43 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 			TextureInfo[87].m_page = tex;
 			SetTextureUVs(87, 0.5019141f, 0.9980859f, 0.99417967f, 0.50582033f);
 			TextureInfo[88].m_page = tex;
-			FUN_00434d90(0,0x80,0x7f,0xff,0x58, (1.0f / 256.0f), (1.0f / 256.0f));
+			SetTextureRect(0,0x80,0x7f,0xff,0x58, (1.0f / 256.0f), (1.0f / 256.0f));
 			TextureInfo[89].m_page = tex;
-			FUN_00434d90(0x80,0x80,0xff,0xff,0x59, (1.0f / 256.0f), (1.0f / 256.0f));
+			SetTextureRect(0x80,0x80,0xff,0xff,0x59, (1.0f / 256.0f), (1.0f / 256.0f));
 		}
 		if ((mask & 0x400) != 0) {
 			r = cRenderer::Instance();
 			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 11.tga", 0, -1, 1, 1);
 			TextureInfo[90].m_page = tex;
-			FUN_00434d90(0,0,0x7f,0x7f,0x5a, (1.0f / 256.0f), (1.0f / 256.0f));
+			SetTextureRect(0,0,0x7f,0x7f,0x5a, (1.0f / 256.0f), (1.0f / 256.0f));
 			TextureInfo[91].m_page = tex;
-			FUN_00434d90(0x80,0,0xff,0x7f,0x5b, (1.0f / 256.0f), (1.0f / 256.0f));
+			SetTextureRect(0x80,0,0xff,0x7f,0x5b, (1.0f / 256.0f), (1.0f / 256.0f));
 			TextureInfo[92].m_page = tex;
-			FUN_00434d90(0,0x80,0x7f,0xff,0x5c, (1.0f / 256.0f), (1.0f / 256.0f));
+			SetTextureRect(0,0x80,0x7f,0xff,0x5c, (1.0f / 256.0f), (1.0f / 256.0f));
 			TextureInfo[93].m_page = tex;
-			FUN_00434d90(0x80,0x80,0xff,0xff,0x5d, (1.0f / 256.0f), (1.0f / 256.0f));
+			SetTextureRect(0x80,0x80,0xff,0xff,0x5d, (1.0f / 256.0f), (1.0f / 256.0f));
 		}
 		if ((mask & 0x800) != 0) {
 			r = cRenderer::Instance();
 			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 12.tga", 0, -1, 1, 1);
 			TextureInfo[94].m_page = tex;
-			FUN_00434d90(0,0,0x7f,0x7f,0x5e, (1.0f / 256.0f), (1.0f / 256.0f));
+			SetTextureRect(0,0,0x7f,0x7f,0x5e, (1.0f / 256.0f), (1.0f / 256.0f));
 			TextureInfo[81].m_page = tex;
-			FUN_00434d90(0x80,0,0xff,0x7f,0x51, (1.0f / 256.0f), (1.0f / 256.0f));
+			SetTextureRect(0x80,0,0xff,0x7f,0x51, (1.0f / 256.0f), (1.0f / 256.0f));
 			TextureInfo[95].m_page = tex;
-			FUN_00434d90(0,0x80,0x7f,0xff,0x5f, (1.0f / 256.0f), (1.0f / 256.0f));
+			SetTextureRect(0,0x80,0x7f,0xff,0x5f, (1.0f / 256.0f), (1.0f / 256.0f));
 			TextureInfo[96].m_page = tex;
-			FUN_00434d90(0x80,0x80,0xff,0xff,0x60, (1.0f / 256.0f), (1.0f / 256.0f));
+			SetTextureRect(0x80,0x80,0xff,0xff,0x60, (1.0f / 256.0f), (1.0f / 256.0f));
 		}
 		if ((mask & 0x1000) != 0) {
 			r = cRenderer::Instance();
 			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 13.tga", 0, -1, 1, 1);
 			TextureInfo[97].m_page = tex;
-			FUN_00434d90(0,0,0x7f,0x7f,0x61, (1.0f / 256.0f), (1.0f / 256.0f));
+			SetTextureRect(0,0,0x7f,0x7f,0x61, (1.0f / 256.0f), (1.0f / 256.0f));
 			TextureInfo[98].m_page = tex;
-			FUN_00434d90(0x80,0,0xff,0x7f,0x62, (1.0f / 256.0f), (1.0f / 256.0f));
+			SetTextureRect(0x80,0,0xff,0x7f,0x62, (1.0f / 256.0f), (1.0f / 256.0f));
 			TextureInfo[99].m_page = tex;
-			FUN_00434d90(0,0x80,0x7f,0xff,99, (1.0f / 256.0f), (1.0f / 256.0f));
+			SetTextureRect(0,0x80,0x7f,0xff,99, (1.0f / 256.0f), (1.0f / 256.0f));
 		}
 	}
 }
@@ -475,7 +475,7 @@ void cOverlayTextureManager::RemoveCharacterFaceTextures(int p_mask)
 {
 	if (m_flags & 4) {
 		m_flags &= 0xfffffffb;
-		unsigned int mask = LoadPlayerFace(p_mask);
+		unsigned int mask = GetWorldCharacterFaceMask(p_mask);
 		int n = 13;
 		int i;
 		do {
@@ -530,7 +530,7 @@ void cOverlayTextureManager::RemoveCharacterFaceTextures(int p_mask)
 }
 
 // FUNCTION: LEGORACERS2 0x435970
-void cOverlayTextureManager::FUN_00435970(char* p_out, int p_idx)
+void cOverlayTextureManager::GetPlayerFaceFileName(char* p_out, int p_idx)
 {
 	sprintf(p_out, "Game Data\\HUD\\Text box faces\\Player faces %d.tga", ((p_idx - 100) / 4) + 1);
 }
@@ -564,10 +564,10 @@ int cOverlayTextureManager::GetPlayerFaceIndex(const sCharacterInfo* p_info)
 }
 
 // FUNCTION: LEGORACERS2 0x435a30
-void cOverlayTextureManager::FUN_00435a30(unsigned int p_idx)
+void cOverlayTextureManager::LoadPlayerFace(unsigned int p_idx)
 {
 	sFileName name;
-	FUN_00435970(name.m_name, p_idx);
+	GetPlayerFaceFileName(name.m_name, p_idx);
 	int quadrant = p_idx & 3;
 	unsigned char x = (quadrant & 1) * 0x80;
 	unsigned char y = ((quadrant >> 1) & 1) * 0x80;
@@ -579,7 +579,7 @@ void cOverlayTextureManager::FUN_00435a30(unsigned int p_idx)
 }
 
 // FUNCTION: LEGORACERS2 0x435b40
-void cOverlayTextureManager::FUN_00435b40(const sCharacterInfo* p_info)
+void cOverlayTextureManager::LoadPlayerFaceTextures(const sCharacterInfo* p_info)
 {
 	if (p_info) {
 		if (m_slot[0] != -1 && m_slot[1] != -1) {
@@ -601,11 +601,11 @@ void cOverlayTextureManager::FUN_00435b40(const sCharacterInfo* p_info)
 		else {
 			m_slot[1] = idx;
 		}
-		FUN_00435a30(idx);
+		LoadPlayerFace(idx);
 	}
 	else {
 		for (int i = 100; i <= 0xa3; i++) {
-			FUN_00435a30(i);
+			LoadPlayerFace(i);
 		}
 	}
 }
@@ -863,49 +863,49 @@ void cOverlayTextureManager::LoadMenuBoxTextures(int p_mode)
 			SetTextureUVs(227, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Top.tga", 0, -1, 1, 1);
 			TextureInfo[228].m_page = tex;
-			GetWorldCharacterFaceMask(0xe4);
+			SetWholeTexture(0xe4);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Right.tga", 0, -1, 1, 1);
 			TextureInfo[229].m_page = tex;
-			GetWorldCharacterFaceMask(0xe5);
+			SetWholeTexture(0xe5);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Bottom.tga", 0, -1, 1, 1);
 			TextureInfo[230].m_page = tex;
-			GetWorldCharacterFaceMask(0xe6);
+			SetWholeTexture(0xe6);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Left.tga", 0, -1, 1, 1);
 			TextureInfo[231].m_page = tex;
-			GetWorldCharacterFaceMask(0xe7);
+			SetWholeTexture(0xe7);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Middle.tga", 0, -1, 1, 1);
 			TextureInfo[232].m_page = tex;
-			GetWorldCharacterFaceMask(0xe8);
+			SetWholeTexture(0xe8);
 			return;
 		}
 		if (p_mode == tMBMModeRace) {
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Top left.tga", 0, -1, 1, 1);
 			TextureInfo[197].m_page = tex;
-			GetWorldCharacterFaceMask(0xc5);
+			SetWholeTexture(0xc5);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Top right.tga", 0, -1, 1, 1);
 			TextureInfo[198].m_page = tex;
-			GetWorldCharacterFaceMask(0xc6);
+			SetWholeTexture(0xc6);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Bottom right.tga", 0, -1, 1, 1);
 			TextureInfo[199].m_page = tex;
-			GetWorldCharacterFaceMask(199);
+			SetWholeTexture(199);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Bottom left.tga", 0, -1, 1, 1);
 			TextureInfo[200].m_page = tex;
-			GetWorldCharacterFaceMask(200);
+			SetWholeTexture(200);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Top.tga", 0, -1, 1, 1);
 			TextureInfo[201].m_page = tex;
-			GetWorldCharacterFaceMask(0xc9);
+			SetWholeTexture(0xc9);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Right.tga", 0, -1, 1, 1);
 			TextureInfo[202].m_page = tex;
-			GetWorldCharacterFaceMask(0xca);
+			SetWholeTexture(0xca);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Bottom.tga", 0, -1, 1, 1);
 			TextureInfo[203].m_page = tex;
-			GetWorldCharacterFaceMask(0xcb);
+			SetWholeTexture(0xcb);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Left.tga", 0, -1, 1, 1);
 			TextureInfo[204].m_page = tex;
-			GetWorldCharacterFaceMask(0xcc);
+			SetWholeTexture(0xcc);
 			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Middle.tga", 0, -1, 1, 1);
 			TextureInfo[205].m_page = tex;
-			GetWorldCharacterFaceMask(0xcd);
+			SetWholeTexture(0xcd);
 		}
 	}
 }
@@ -1060,10 +1060,10 @@ void cOverlayTextureManager::LoadSecondaryCircularThingTextures()
 		SetTextureUVs(265, 0.0f, 1.0f, 1.0f, 0.0f);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Xalax.tga", 0, -1, 1, 1);
 		TextureInfo[266].m_page = tex;
-		GetWorldCharacterFaceMask(0x10a);
+		SetWholeTexture(0x10a);
 		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Exit Icon.tga", 0, -1, 1, 1);
 		TextureInfo[267].m_page = tex;
-		GetWorldCharacterFaceMask(0x10b);
+		SetWholeTexture(0x10b);
 	}
 }
 

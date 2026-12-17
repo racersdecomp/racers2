@@ -78,7 +78,7 @@ public:
 	float GetPointAtDistance(Vector& p_out, float p_distance, int& p_index);     // point at a distance along the spline
 	void MakeInitialVertices(int* p_cursor);                                     // the start cap of the model
 	void AddVerticesForCrossSection(int& p_cursor, const Vector& p_pos, const Vector& p_tangent, const Vector& p_up) const; // 8 model vertices
-	void FUN_004d2670(cModel* p_model);                                   // build the model of the path
+	void MakeModel(cModel* p_model); // PS2 name: build the model of the path
 
 	sSplinePoint* m_points; // 0x58
 	int m_closed;           // 0x5c
@@ -121,8 +121,8 @@ public:
 	}
 };
 
-void FUN_004d1800(Vector* p_tangent, Vector* p_up); // makes p_up perpendicular to p_tangent (keeps it if degenerate), normalised
-void FUN_004d18c0(short* p_material, short* p_texture);
+void MakeUpPerpendicular(Vector* p_tangent, Vector* p_up); // p_up perpendicular to p_tangent (kept if degenerate), normalised. UNSURE-NAME
+void CreatePathMaterial(short* p_material, short* p_texture); // UNSURE-NAME
 
 extern Quaternion g_splineIdentity;
 

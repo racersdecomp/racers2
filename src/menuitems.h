@@ -202,7 +202,7 @@ public:
 class cNumberSelect : public cMenuItem {
 public:
 	cNumberSelect() : cMenuItem(-1), m_text(0) {} // inline in the front-end (0x41c890)
-	void FUN_0041b840();                                  // format m_value into m_digits
+	void ConvertValueToText();                                  // PS2 name: format m_value into m_digits
 	void Begin(int p_id, const sVec2& p_pos, int p_value, int p_min, int p_max, int p_wrap);
 
 	virtual void FindMenuItemBounds();                                   // 0x41bae0
@@ -218,7 +218,6 @@ public:
 	char m_digits[4];     // 0x54
 	cTextString* m_text; // 0x58
 public: // PS2 method names
-	void ConvertValueToText(); // PS2 cNumberSelect::ConvertValueToText(): stripped on PS2, absent from PS2 function list; void is a placeholder
 };
 
 // Choice from a list of up to ten (label id, number) pairs.

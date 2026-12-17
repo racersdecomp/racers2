@@ -238,7 +238,7 @@ public:
 
 	void Initialise(unsigned int p_rate, unsigned int p_ticksPerFrame);
 	int Restart(int p_keep);
-	void FUN_004b7d40(); // stop polling and delete every record
+	void Shutdown(); // PS2 name: stop polling and delete every record
 	cController* GetController(cObject* p_owner, int p_device, int p_create, int p_record);
 	void ReassignController(cObject* p_owner, cObject* p_newOwner, int p_device, int p_newDevice);
 	void AssignControls(cObject* p_owner, int p_device, int p_record, int p_defaults);
@@ -248,7 +248,7 @@ public:
 	void GetCompletelyRealTimePhysicsFrame(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks);
 	unsigned int GetRealTimeInputFrame();
 	int PollInputDevices(int p_force);
-	void FUN_004b8f40(int p_paused);                     // pause / resume the game clock
+	void SetPaused(int p_paused); // PS2 name: pause / resume the game clock
 	void StartRetry();                                  // restart the interval timer
 	void GetRetryTime(unsigned int* p_sec, unsigned int* p_usec); // interval timer elapsed
 	int PollInputDevice(cController* p_record, unsigned int p_frames);
@@ -256,8 +256,6 @@ public:
 	void SaveController(int p_a, const char* p_name); // save it
 	void ChangeMapping(cObject* p_object, int p_a, int p_b, const cControllerMapper& p_mapper); // PS2, unreferenced (no PC code)
 	void GetRealTimePhysicsFrame(unsigned int& p_a, unsigned int& p_b, unsigned int& p_c); // PS2 (no PC pair: dropped or inlined on PC)
-	void SetPaused(int); // PS2 (no PC body; return type assumed)
-	void Shutdown(); // PS2 (no PC body; return type assumed)
 };
 
 extern cControlInterface* gpControlInterface;

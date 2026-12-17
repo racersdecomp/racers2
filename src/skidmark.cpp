@@ -168,7 +168,7 @@ void cWheelTrack::Close()
 }
 
 // FUNCTION: LEGORACERS2 0x47a2b0
-int FUN_0047a2b0(int p_value)
+int IsPower2(int p_value)
 {
 	if (p_value == 0) {
 		return 1;
@@ -191,7 +191,7 @@ cEffectSkidmarks::cEffectSkidmarks(eTrailType p_type, int p_maxQuads, int p_capa
 	m_mask = p_maxQuads - 1;
 	WheelTracks = 0;
 	m_mesh = 0;
-	if (!FUN_0047a2b0(p_maxQuads)) {
+	if (!IsPower2(p_maxQuads)) {
 		Fatal("MaxQuads in Skidmark should be power of 2.");
 	}
 }
@@ -346,7 +346,7 @@ int cEffectSkidmarks::StartSkidmark(float p_life, const Vector& p_pos, const Vec
 }
 
 // FUNCTION: LEGORACERS2 0x47a810
-int cEffectSkidmarks::FUN_0047a810()
+int cEffectSkidmarks::GetRealNumQuads()
 {
 	int n = m_counter;
 	if (n > m_maxQuads) {
@@ -362,7 +362,7 @@ void cEffectSkidmarks::AddSkidmark(int p_index, const Vector& p_pos, const Vecto
 	if (gpRenderer->m_detailLevel > 5 && p_index >= 0) {
 		if (WheelTracks[p_index].GenerateStrip(quad, p_pos, p_dir, p_color, this)) {
 			if (quad.SetQuad(m_mesh)) {
-				int n = FUN_0047a810();
+				int n = GetRealNumQuads();
 				m_mesh->FUN_inline_SetNumPrims(n * 2);
 				m_mesh->FUN_inline_SetNumVertices(n << 2);
 			}

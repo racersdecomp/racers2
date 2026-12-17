@@ -282,7 +282,7 @@ int cFireWork::Update()
 						dir.m_y = -cosf(angle1);
 						dir.m_z = -(cosf(angle2) * s1);
 						dir.Normalise();
-						(*slot)->FUN_0048b0c0(colour); // PS2 SetColour (by-value copy, then the store)
+						(*slot)->SetColour(colour); // PS2 SetColour (by-value copy, then the store)
 						(*slot)->m_position = m_rocketPos;
 						(*slot)->m_velocity = dir;
 						slot++;
@@ -584,7 +584,7 @@ void cFireWorkManager::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x475ad0
-void cFireWorkManager::FUN_00475ad0()
+void cFireWorkManager::Shutdown()
 {
 	for (int i = 0; i < 4; i++) {
 		m_FireWorkSubManagers[i]->Shutdown();
@@ -592,7 +592,7 @@ void cFireWorkManager::FUN_00475ad0()
 }
 
 // FUNCTION: LEGORACERS2 0x475af0
-int cFireWorkManager::FUN_00475af0()
+int cFireWorkManager::Update()
 {
 	if (m_enabled == 0) {
 		return 1;

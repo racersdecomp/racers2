@@ -10,7 +10,7 @@ HRESULT g_mouseRangeResult;
 const float g_mouseScale = 0.015686275f;
 
 // FUNCTION: LEGORACERS2 0x4ec3f0
-int cMouseDevice::FUN_004ec3f0(const DIDEVICEOBJECTINSTANCE* p_object)
+int cMouseDevice::SetAxisRange(const DIDEVICEOBJECTINSTANCE* p_object)
 {
 	if (p_object->dwType & 1) {
 		DIPROPRANGE range;
@@ -27,9 +27,9 @@ int cMouseDevice::FUN_004ec3f0(const DIDEVICEOBJECTINSTANCE* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x4ec450
-BOOL CALLBACK FUN_004ec450(LPCDIDEVICEOBJECTINSTANCE p_object, LPVOID p_ref)
+BOOL CALLBACK EnumMouseObjectsCallback(LPCDIDEVICEOBJECTINSTANCE p_object, LPVOID p_ref)
 {
-	return ((cMouseDevice*) p_ref)->FUN_004ec3f0(p_object);
+	return ((cMouseDevice*) p_ref)->SetAxisRange(p_object);
 }
 
 // FUNCTION: LEGORACERS2 0x4ec470

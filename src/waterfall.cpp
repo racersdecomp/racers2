@@ -472,7 +472,7 @@ void cWaterFall::CreateWaterSplashes()
 				pos += m_points[segment].m_pos;
 				node->m_texture = cTextureRect(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 				node->GetPosition() = pos;
-				node->FUN_0048b0c0(0);
+				node->SetColour(0);
 				node->m_userInts[0] = 0;
 				rate = (1000.0f / cAtomPhysics::PhysicsDeltaMS) * 0.001f;
 				cRandom* rnd = cRandom::GetRandomWrapper();
@@ -512,7 +512,7 @@ void cWaterFall::CreateWaterSplashes()
 				pos += m_points[segment].m_pos;
 				node->m_texture = cTextureRect(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 				node->GetPosition() = pos;
-				node->FUN_0048b0c0(m_color);
+				node->SetColour(m_color);
 				cRandom* rnd = cRandom::GetRandomWrapper();
 				cRandqfloat* gen = &rnd->m_float1;
 				float value = (gen->FUN_inline_Next() - 1.0f) * 65536.0f;
@@ -620,7 +620,7 @@ void cWaterFall::CreateWaterDrops()
 					node->m_texture = cTextureRect(m_texDrop, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 					node->GetPosition() = pos;
 					node->GetVelocity() = vel;
-					node->FUN_0048b0c0(m_color);
+					node->SetColour(m_color);
 					node->m_maxSize = 0.005f;
 					node->m_xSize = 0.1f;
 					node->m_ySize = 0.1f;
@@ -876,7 +876,7 @@ int cSteamPoint::UpdateObject(float p_time)
 					pos.m_z = (cosf(angle) * distance) + pos.m_z;
 					node->GetPosition() = pos;
 					node->GetVelocity() = m_velocity;
-					node->FUN_0048b0c0(0);
+					node->SetColour(0);
 					float rate = (1000.0f / cAtomPhysics::PhysicsDeltaMS) * 0.001f;
 					cRandqfloat* rng2 = &cRandom::GetRandomWrapper()->m_float1;
 					node->m_userFloats[1] = (((rng2->FUN_inline_Next() - 1.0f) * rate) * 0.25f) + rate;

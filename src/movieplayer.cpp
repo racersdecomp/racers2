@@ -38,7 +38,7 @@ void cGmMoviePlayer::PlayVideo(const char* p_name, int p_loop)
 	g_display.SetClampedTexture(-1);
 	cMemorySystem::GetMemorySys()->FreeSpaceRemaining();
 	cMemorySystem::GetMemorySys()->m_useCrt = 1;
-	FUN_00499500(p_name, p_loop);
+	PlayMovieFile(p_name, p_loop);
 	cMemorySystem::GetMemorySys()->m_useCrt = 0;
 
 	for (i = 4; i > 0; i--) {

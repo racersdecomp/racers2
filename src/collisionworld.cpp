@@ -31,7 +31,7 @@ scPartitionerInfo* scInfoList::GetInfo(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4f51a0
-cCollisionObject* scInfoList::FUN_004f51a0(int p_index)
+cCollisionObject* scInfoList::GetCollisionObject(int p_index)
 {
 	return GetInfo(p_index)->m_body;
 }

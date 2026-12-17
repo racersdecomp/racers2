@@ -23,7 +23,7 @@ public:
 	virtual int SetFrequency(IDirectSoundBuffer* p_buf, int p_freq);    // vtable+0x30
 	virtual void Update(cSoundInstance* p_sound);                       // vtable+0x38 per-voice 3D update
 
-	void FUN_004f02f0(cSoundInstance* p_sound); // set a voice's 3D min/max distance
+	void Create3DBuffer(cSoundInstance* p_sound); // a voice's 3D buffer with its min/max distance. UNSURE-NAME
 
 	IUnknown* m_unk0x10;                   // 0x10 (never set)
 	IDirectSound3DListener* m_listener;    // 0x14

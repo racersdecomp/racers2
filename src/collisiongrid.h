@@ -112,7 +112,7 @@ public:
 
 extern scCollisionManager* pCollisionManager;
 int FindPowerOfTwo(int p_n);
-void FUN_004f8da0(
+void RasteriseWorldSegment(
 	float p_x0,
 	float p_z0,
 	float p_x1,

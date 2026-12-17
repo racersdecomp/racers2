@@ -133,7 +133,7 @@ int cEffectFlares::StartFlare(sInitFlare& p_desc)
 		LoadFlareTexture((FlareEnum) p_desc.m_texture, 1);
 	}
 
-	node->FUN_0048b0c0(p_desc.m_color);
+	node->SetColour(p_desc.m_color);
 	entry->m_color = p_desc.m_color;
 	node->m_transparency = tAdditiveColour;
 	node->FUN_inline_SetSize(p_desc.m_size, p_desc.m_size); // orig: fld size; fld size; fstp 0x38; fstp 0x3c

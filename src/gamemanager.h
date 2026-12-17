@@ -422,7 +422,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4071c0
 	virtual int GetObjectSize() { return 0x9be0; } // slot 20
 
-	cEffectsManager* FUN_00496120(); // 0x496120: returns m_pEffectsManager (bonuspickup.cpp)
+	cEffectsManager* GetEffectsManager(); // returns m_pEffectsManager. UNSURE-NAME
 
 	// Empty: 0x479030, the shared bare ret the original link folded many empty functions into.
 	// It is annotated as cSecondaryEffectsManager::Render, so call that copy.
@@ -433,7 +433,7 @@ public:
 	void InitialiseInitRaceData();  // set up the eight default players in the data at 0x53e3c0 (ignores this)
 	void RegisterMaterialAnimators();  // register the animated material callbacks (materialfx.cpp; ignores this)
 	void UnregisterMaterialAnimators();  // unregister them
-	int FUN_0040a6d0();   // ask for the save path (ignores this)
+	int CheckCD(); // the language export file is on a CD-ROM drive. UNSURE-NAME
 	void ReinitialiseObjectsAndManagers();
 	void DestroyCameras();
 	void SetCamerasActive();
@@ -453,10 +453,10 @@ public:
 	void SetDefaultControllerMappings(sLegoControllerMappings* p_config, eDeviceType p_mode, int p_index);
 	void PlayMusic(eMusicType p_track, int p_fade);
 	void PlayBootVideos();
-	int FUN_0040a540(int p_set, int* p_language);
+	int LanguageSetting(int p_set, int* p_language); // read (p_set 0) or store the language in the registry. UNSURE-NAME
 	int GetLR2DirectoryPath(char** p_path, int p_cd);
-	void FUN_0040a760();
-	void FUN_0040a7d0(char* p_path, int p_create);
+	void SetUpPhotoDirectory(); // screenshots go to <user data>\Photos. UNSURE-NAME
+	void GetUserDataPath(char* p_path, int p_create); // My Documents\Games\LEGO Racers 2, created when p_create. UNSURE-NAME
 	void LoadFoyer();
 	void LoadTrack();
 	void CreateInGameManagers(float p_a, float p_b);

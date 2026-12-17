@@ -25,7 +25,7 @@ public:
 	int GetFileSize(cFile* p_file);
 	int FileExists(const char* p_name);
 	int SeekCurrent(cFile* p_file, int p_delta);
-	void FUN_004a2d80(unsigned int p_mask, int p_set);
+	void SetFlags(unsigned int p_mask, int p_set); // PS2 name
 
 	int m_mode;                 // 0x00
 	const char* m_dataName;     // 0x04
@@ -48,7 +48,6 @@ public:
 	int IsNomipFile(char*); // PS2 (no PC body; return type assumed)
 	void ReadFlags(); // PS2 (no PC body; return type assumed)
 	void RemoveFileFromConcatBuild(const char*); // PS2 (no PC body; return type assumed)
-	void SetFlags(unsigned int, int); // PS2 (no PC body; return type assumed)
 	void StartANewConcatBuild(); // PS2 (no PC body; return type assumed)
 };
 
