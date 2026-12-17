@@ -12,7 +12,7 @@ gameflow.cpp	enum	^\s*case (9|6|0x13|0xc|7|8|0x10|3|10|0x2d|0x1d):\s*$	LANID swi
 gameflow.cpp	desc	done	cSecondaryManager takes sInitSecondaryManager : sInitCObject (PS2 ctor param, initdesc_hierarchy_1215 row 0x426f20); cameras use sInitCamera, lights sInitAmbientLight / sInitDirectionalLight (op167); the cLegoUniqueBlocks desc is uniquebricks.cpp's open item	op152
 eventlist.cpp	desc	done	parser fills the PS2 per-type sInit*Event and passes it by reference to the event ctor (no casts, no cEvent0x typedefs)	op153
 worldrain.cpp	enum	*2	no state labels: flags, a sound index, a numeric detail scale (card item 3)	op133
-worldrain.cpp	desc	done	sInitRain : sInitCObject (D5); manager downcast stays with the D-lane	op133
+worldrain.cpp	desc	done	cWorldRainManager(sInitRain*), sInitRain : sInitCObject; cast once in the factory	son227
 hullcells.cpp	desc	n/a	scAABBtree is not a factory object	op134
 terrain2.cpp	enum	*7	layer-index nibble switch (case 2/3) + xScale == 8/4/2 scale values, no state labels (card item 3)	op135
 terrain2.cpp	desc	done	sInitTerrain2 : sInitCObject, cTerrain2(sInitTerrain2*) as PS2	op135
@@ -323,13 +323,13 @@ clouds.cpp	desc	done	sCloudsDesc renamed to sInitClouds : sInitCObject; cClouds(
 unk4658d0.cpp	desc	n/a	data only: static sIconDesc table, no object ctor or init desc (sIconDesc = PS2 sInitOverlayProps, owned by scrollingmenu)	son220
 unk4e6390.cpp	desc	n/a	sObjectDesc load buffer only reads flags of a raw level-file record before the factory call (as app.cpp)	son220
 unk5331f0.cpp	desc	n/a	cTriggerManager() takes no desc (PS2 HIGH 0x47e2f0 unit); g_triggerManagerInit is a plain sInitCObject static	son220
-watercourse.cpp	desc	open	struct renamed sInitWaterCourse (PS2 ctor HIGH 0x500290); head still a member and cWaterCourse takes sObjectDesc* (no PS2 ctor symbol)	son220
+watercourse.cpp	desc	done	sInitWaterCourse : sInitCObject (PS2 ctor HIGH 0x500290); cWaterCourse(sInitWaterCourse*), cast once in the factory	son227
 waterfall.cpp	desc	done	sInitWaterFall / sInitSteamPoint : sInitCObject, cWaterFall(sInitWaterFall*) / cSteamPoint(sInitSteamPoint*) = PS2 HIGH 0x4ce3c0 0x4cfe60	son220
 watersheet.cpp	desc	done	sInitWaterSheet : sInitCObject, cWaterSheet(sInitWaterSheet*) = PS2 HIGH 0x4f6f70 (op127)	son220
 wave.cpp	desc	n/a	sWaveDesc is a waveform parameter block read by laser effects, not an object init desc; no PS2 ctor symbol	son220
 weaponpickup.cpp	desc	done	cWeaponPickup(sInitGeneralStatic*) passes to cGeneralStatic; child built from a static sInitGeneralMobile; no PS2 ctor symbol	son220
 wheel.cpp	desc	done	sInitWheel : sInitGeneralMobile, cWheel(sInitWheel*) = PS2 HIGH 0x4cc820 (op165)	son220
-worldsnow.cpp	desc	open	struct renamed sInitSnow : sInitCObject (PS2 cWorldSnow ctor HIGH 0x46d830); cWorldSnowManager still takes sObjectDesc* and downcasts (no PS2 manager ctor symbol)	son220
+worldsnow.cpp	desc	done	cWorldSnowManager(sInitSnow*) as cWorldSnow; cast once in the factory (no PS2 manager ctor symbol)	son227
 legowheel.cpp	desc	done	cLegoWheel(sInitWheel*) as PS2 (HIGH); sInitWheel : sInitGeneralMobile	son217
 light.cpp	desc	open	sLightDesc repeats the sInitCObject head and light ctors cast desc to it; needs sLightDesc : sInitCObject / per-class sInit*; no PS2 ctor symbol	son217
 lightning.cpp	desc	done	sInitLightning : sInitCObject (head as base, not member); cLightning(sInitLightning*) copies it without a cast; no PS2 ctor symbol (UNSURE-SIG)	op169
@@ -354,12 +354,12 @@ mouse.cpp	enum	^\s*case 2:	p_axis is an axis index (0 X, 1 Y, 2 Z), not a state	
 splinelinker.cpp	enum	^\s*case 2:	ConvertInitDataToNewFormat switch on the init-data command, not a state (as splineskeleton)	son222
 unk4e6390.cpp	enum	LayerNumber != 0xff	layer number sentinel 0xff = do not create the object	son222
 unk4e6390.cpp	desc	n/a	loader only: reads a generic record buffer as sObjectDesc (the common head) to test the layer; no per-class desc	son222
-skybox.cpp	desc	open	sInitSkyBox : sInitCObject exists but cSkyBox(sObjectDesc*) and its factory cast to it; no PS2 ctor symbol	son219
+skybox.cpp	desc	done	cSkyBox(sInitSkyBox*), sInitSkyBox : sInitCObject; cast once in the factory (UNSURE-NAME)	son227
 soundfactory.cpp	desc	done	sSoundObjectDesc : sInitCObject + sInitSoundEffect; factory-only (PS2 cRegisterSound::MakeGameObj(int,void*)), one void* cast	son219
 spinner.cpp	desc	done	cSpinner(sInitSpinner*) : sInitCObject, PS2 HIGH 0x4d73f0	son219
 spline.cpp	desc	open	cSpline(sInitSpline*) as PS2 HIGH 0x4d0c80, but the head is char m_head[0x34]; needs base sInitCObject	son219
 spotlightlinker.cpp	desc	open	sSpotLightLinkerDesc repeats the head as members; ctor takes sObjectDesc* and casts; no PS2 ctor symbol	son219
-sunflare.cpp	desc	open	sInitSunFlare : sInitCObject exists but cSunFlare(sObjectDesc*) casts to it; no PS2 ctor symbol	son219
+sunflare.cpp	desc	done	cSunFlare(sInitSunFlare*), sInitSunFlare : sInitCObject; cast once in the factory (UNSURE-NAME)	son227
 surfacemanager.cpp	desc	done	sSurfaceManagerDesc : sInitCObject passed typed to the ctors; factory void* cast only (file stays open on its debt row)	son219
 texture.cpp	desc	n/a	sMaterialInfo is the LoadMaterial argument record, not an object init desc; no desc ctor or factory	son219
 thepits.cpp	desc	done	cThePits(sInitGeneralStatic*) : cGeneralStatic; factory void* casts only	son219
