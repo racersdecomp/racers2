@@ -75,7 +75,7 @@ void cWaterFall::InitialiseObject()
 	}
 
 	FindWaterfallEdges(m_desc.m_mode);
-	m_unk0x4d8 = cApplication::GetApp()->IsEditor();
+	m_isEditor = cApplication::GetApp()->IsEditor();
 }
 
 // FUNCTION: LEGORACERS2 0x4ce5f0
@@ -126,7 +126,7 @@ void cWaterFall::FreeParticles()
 int cWaterFall::UpdateObject(float p_time)
 {
 	cObject* oldTarget = m_target;
-	if (!oldTarget || m_unk0x4d8 != 0) {
+	if (!oldTarget || m_isEditor != 0) {
 		if (m_desc.m_source.m_name[0] != '\0') {
 			m_target = cObject::GetcObject(m_desc.m_source, 1, 0);
 		}
@@ -135,7 +135,7 @@ int cWaterFall::UpdateObject(float p_time)
 		}
 	}
 
-	if (!m_target2 || m_unk0x4d8 != 0) {
+	if (!m_target2 || m_isEditor != 0) {
 		if (m_desc.m_second.m_name[0] != '\0') {
 			m_target2 = cObject::GetcObject(m_desc.m_second, 1, 0);
 		}
@@ -165,7 +165,7 @@ static inline float LengthSqXzy(float p_x, float p_y, float p_z)
 {
 	return (p_x * p_x + p_z * p_z) + p_y * p_y;
 }
-// UNSURE-NAME file-local helper (R2, restored from history: writing it out at the site does not reproduce it).
+// UNSURE-NAME file-local helper: writing the length out at the site does not reproduce the original.
 static inline float LengthSqXyz(float p_x, float p_y, float p_z) // HELPER-FIT
 {
 	return (p_x * p_x + p_y * p_y) + p_z * p_z;
@@ -195,7 +195,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 		m_numPoints = 0;
 		m_minY = 2147483648.0f;
 
-		int i; // one counter for the group loop and the point loops below (frev1: slotpredict MERGE i = g)
+		int i; // one counter shared by the group loop and the point loops below
 		int m;
 		for (i = 0; i < model->m_numGroups; i++) {
 			sModelGroup* group = &model->m_groups[i];
@@ -750,29 +750,29 @@ cSteamPoint::cSteamPoint(sInitSteamPoint* p_desc) : cObject(tGeneral, p_desc, 0)
 	m_color.m_alpha = 0xff;
 
 	m_color2 = m_color;
-	m_color2 *= m_desc.m_unk0x74;
+	m_color2 *= m_desc.m_opacity;
 
 	m_numParticles = FloatToInt(m_desc.m_unk0x68 * 16.0f);
-	m_rate = m_desc.m_unk0x64 / ((float) (int) cAtomPhysics::PhysicsFPS * m_desc.m_unk0x54);
+	m_rate = m_desc.m_height / ((float) (int) cAtomPhysics::PhysicsFPS * m_desc.m_lifetime);
 
-	m_unk0x138 = FloatToInt((m_desc.m_unk0x54 * 0.2f) * 256.0f);
-	m_unk0x13c = m_unk0x138 + FloatToInt((m_desc.m_unk0x54 * 0.4f) * 256.0f);
-	m_unk0x140 = m_unk0x13c + FloatToInt((m_desc.m_unk0x54 * 0.4f) * 256.0f);
-	m_unk0x144 = FloatToInt((((1.0f / (m_desc.m_unk0x54 * 0.2f)) * 255.0f) * m_desc.m_unk0x74) * 256.0f);
-	m_unk0x148 = FloatToInt((((1.0f / (m_desc.m_unk0x54 * 0.4f)) * 255.0f) * m_desc.m_unk0x74) * 256.0f);
+	m_fadeInEnd = FloatToInt((m_desc.m_lifetime * 0.2f) * 256.0f);
+	m_fadeOutStart = m_fadeInEnd + FloatToInt((m_desc.m_lifetime * 0.4f) * 256.0f);
+	m_fadeOutEnd = m_fadeOutStart + FloatToInt((m_desc.m_lifetime * 0.4f) * 256.0f);
+	m_fadeInScale = FloatToInt((((1.0f / (m_desc.m_lifetime * 0.2f)) * 255.0f) * m_desc.m_opacity) * 256.0f);
+	m_fadeOutScale = FloatToInt((((1.0f / (m_desc.m_lifetime * 0.4f)) * 255.0f) * m_desc.m_opacity) * 256.0f);
 
 	m_velocity = Vector(0.0f, 0.0f, 0.0f);
 	m_velocity2 = Vector(0.0f, 0.0f, 0.0f);
-	float half = m_desc.m_unk0x64 * 0.5f;
+	float half = m_desc.m_height * 0.5f;
 	m_centre = m_desc.m_pos;
 	Vector edge = m_desc.m_pos;
 	m_centre.m_y = half + m_centre.m_y;
-	edge.m_x = (m_desc.m_unk0x58 * m_rate + ((edge.m_x + m_desc.m_unk0x60) + m_desc.m_unk0x5c)) * 1.25f;
+	edge.m_x = (m_desc.m_sizeGrowth * m_rate + ((edge.m_x + m_desc.m_emitRadius) + m_desc.m_baseSize)) * 1.25f;
 	edge -= m_centre;
 	float len = sqrtf(edge.GetLengthSquared());
 	m_radius = len;
 
-	if (m_desc.m_unk0x6c != 0.0f) {
+	if (m_desc.m_speed != 0.0f) {
 		Quaternion* rot = &m_desc.m_rot;
 		float rotW = rot->m_w;
 		if (rotW == 1.0f && AbsBits(-rot->m_x) <= 0.0001f && AbsBits(-rot->m_y) <= 0.0001f &&
@@ -784,7 +784,7 @@ cSteamPoint::cSteamPoint(sInitSteamPoint* p_desc) : cObject(tGeneral, p_desc, 0)
 		matrix = *rot;
 		// The emission direction is the rotation's z axis (column 2).
 		m_velocity.Set(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
-		m_velocity *= m_desc.m_unk0x6c;
+		m_velocity *= m_desc.m_speed;
 		m_velocity2 = m_velocity;
 	}
 
@@ -811,11 +811,11 @@ void cSteamPoint::InitialiseObject()
 		m_attached = object->m_pPhysicsObject;
 	}
 
-	unsigned int visible = m_desc.m_unk0x9c != 0;
+	unsigned int visible = m_desc.m_visible != 0;
 	cObjectControl& flags = GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags.SetRenderSleep(visible);
 
-	visible = m_desc.m_unk0x9c != 0;
+	visible = m_desc.m_visible != 0;
 	flags.SetUpdateSleep(visible);
 }
 
@@ -845,7 +845,7 @@ void cSteamPoint::ShutDownObject()
 int cSteamPoint::UpdateObject(float p_time)
 {
 	unsigned int moving;
-	if (m_desc.m_unk0x6c == 0.0f) {
+	if (m_desc.m_speed == 0.0f) {
 		moving = 0;
 	}
 	else {
@@ -869,7 +869,7 @@ int cSteamPoint::UpdateObject(float p_time)
 					float twoPi = g_pi + g_pi;
 					float angle = (random->m_float1.rand() * twoPi);
 					cRandom* random2 = cRandom::GetRandomWrapper();
-					float radius = m_desc.m_unk0x60;
+					float radius = m_desc.m_emitRadius;
 					float distance = (random2->m_float1.rand() * radius);
 					node->m_texture = cTextureRect(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 					pos.m_x = (sinf(angle) * distance) + pos.m_x;
@@ -885,7 +885,7 @@ int cSteamPoint::UpdateObject(float p_time)
 					float half = m_rate * 0.5f;
 					float r2 = random3->m_float1.FUN_inline_Next() - 1.0f;
 					node->m_userFloats[2] = m_rate * 0.75f + r2 * half;
-					node->m_userFloats[1] = ((((distance / m_desc.m_unk0x60) * 0.5f) + 0.5f) * node->m_userFloats[1]);
+					node->m_userFloats[1] = ((((distance / m_desc.m_emitRadius) * 0.5f) + 0.5f) * node->m_userFloats[1]);
 					current = slot;
 				}
 			}
@@ -894,22 +894,22 @@ int cSteamPoint::UpdateObject(float p_time)
 			if (node) {
 				float age = node->m_userFloats[1] + node->m_userFloats[0];
 				node->m_userFloats[0] = age;
-				float size = age * m_desc.m_unk0x58 + m_desc.m_unk0x5c;
+				float size = age * m_desc.m_sizeGrowth + m_desc.m_baseSize;
 				int index = FloatToInt(age * 256.0f);
 				cBGRA color;
-				if (index < m_unk0x138) {
+				if (index < m_fadeInEnd) {
 					color = m_color;
-					color.FUN_inline_Scale((m_unk0x144 * index) >> 16);
+					color.FUN_inline_Scale((m_fadeInScale * index) >> 16);
 				}
-				else if (index < m_unk0x13c) {
+				else if (index < m_fadeOutStart) {
 					color = m_color2;
 				}
-				else if (index < m_unk0x140) {
+				else if (index < m_fadeOutEnd) {
 					color = m_color;
-					color.FUN_inline_Scale(((m_unk0x140 - index) * m_unk0x148) >> 16);
+					color.FUN_inline_Scale(((m_fadeOutEnd - index) * m_fadeOutScale) >> 16);
 				}
 
-				if (!(*(unsigned int*) &size & 0x80000000) && index < m_unk0x140) {
+				if (!(*(unsigned int*) &size & 0x80000000) && index < m_fadeOutEnd) {
 					if (moving == 1) {
 						node->GetPosition().m_x = node->GetPosition().m_x + node->GetVelocity().m_x;
 						node->GetPosition().m_y = node->GetVelocity().m_y + node->GetPosition().m_y;
@@ -919,7 +919,7 @@ int cSteamPoint::UpdateObject(float p_time)
 					node->m_colour = color;
 					node->m_xSize = size;
 					node->m_ySize = size;
-					int spin = FloatToInt((m_desc.m_unk0x70 * node->m_userFloats[0]) * (256.0f / (g_pi + g_pi)));
+					int spin = FloatToInt((m_desc.m_spin * node->m_userFloats[0]) * (256.0f / (g_pi + g_pi)));
 					node->m_angle = spin & 0xff;
 					node->GetPosition().m_y = node->m_userFloats[2] + node->GetPosition().m_y;
 				}
@@ -999,7 +999,7 @@ void cSteamPoint::UpdatePosAndOri()
 	*velocity = m_velocity2;
 	matrix = *rot;
 	*velocity *= matrix;
-	*velocity *= m_desc.m_unk0x6c;
+	*velocity *= m_desc.m_speed;
 }
 
 // VTABLE: LEGORACERS2 0x5369bc
