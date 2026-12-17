@@ -413,7 +413,7 @@ void cSandyBonusGame::PutThePassengerInTheTaxi()
 	person->SetPos(seat);
 	person->SetRot(*rot);
 	person->SetForwardDirFromQuat(*rot);
-	person->m_unk0x2e8 = 0;
+	person->m_alignRotation = 0;
 	cCollisionSystem::DisableCollisions((cCollisionObject*) person->GetCollisionObject());
 }
 
@@ -435,7 +435,7 @@ void cSandyBonusGame::MakeThePassengerStandUpAgain()
 	cMobilePhysics* body = person->FUN_inline_MobileBody();
 	int on;
 
-	person->m_unk0x2e8 = 1;
+	person->m_alignRotation = 1;
 	on = 1;
 
 	if (!body->IsMobile(0)) {
@@ -503,7 +503,7 @@ void cSandyBonusGame::PingThePassengerOutOfTheTaxi()
 
 	cMobilePhysics* body = person->FUN_inline_MobileBody();
 
-	person->m_unk0x2e8 = 1;
+	person->m_alignRotation = 1;
 	body->SetPathedMobile(0);
 
 	Matrix* m = ((cBonusPerson*) m_pRacer->m_unk0x1f8)->GetMatrix();
