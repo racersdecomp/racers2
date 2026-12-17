@@ -81,7 +81,12 @@ void FUN_004cae70(unsigned short* p_out, const unsigned short* p_in, const int* 
 // A tile of the terrain, 0x120 bytes. Only the parts the functions here use are named.
 // A corner position is plain data: the original builds `new sTerrainTile[n]` with an emptied constructor loop and no
 // vector constructor iterator over m_corner (0x4cc300), so the corner's element type had no constructor (hdm2;
-// [ID: CTOR-ARRAY-ITER]: an iterator nested in an expanded iterator is never inlined).
+// [ID: CTOR-ARRAY-ITER]: an iterator nested in an expanded iterator is never inlined). A distinct ctor-free record,
+// not a Vector twin: typing it Vector puts the iterator in (0x4cc300 100 -> 93.40, op175). GetVertexPos takes Vector&
+// (PS2 cTerrain2::GetVertexPos(int,int,unsigned short,Vector&)), so CreateGridInfo views the corner as a Vector.
+// PS2 agrees (op176): MW emits an empty element loop for a Vector array member (cWheelTrack::cWheelTrack 0x2fa8d0,
+// Vector[2], stride 0xc), but sTerrGridInf::sTerrGridInf (0x308bf0, the same 0x120-byte tile, corners at +0x10
+// stride 0x10) is a bare `jr ra` - its corner elements had no constructor on PS2 either. UNSURE-NAME
 struct sTerrainPos {
 	float m_x;
 	float m_y;
