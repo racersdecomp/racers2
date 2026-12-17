@@ -112,9 +112,9 @@ void cWeaponBloodhound::InitialiseObject()
 		static sInitSoundEffect SFXLaunch(launchName, SFXFile1, m_name);
 		static sInitSoundEffect SFXFire(flyName, SFXFile2, m_name);
 		static sInitSoundEffect SFXExplode(explodeName, SFXFile3, m_name);
-		sm->SfxAddSound((sInitSoundEffect*) &SFXLaunch, this, 0);
-		sm->SfxAddSound((sInitSoundEffect*) &SFXFire, this, 0);
-		sm->SfxAddSound((sInitSoundEffect*) &SFXExplode, this, 0);
+		sm->SfxAddSound(&SFXLaunch, this, 0);
+		sm->SfxAddSound(&SFXFire, this, 0);
+		sm->SfxAddSound(&SFXExplode, this, 0);
 		m_unk0x4e4 = sm->SfxGetSound(this, &launchName);
 		m_unk0x4e4->SetVol(1.0f, 1.0f);
 		m_unk0x4e4->SetPitch(1.0f);
@@ -149,12 +149,11 @@ void cWeaponBloodhound::InitialiseObject()
 		angle += step;
 	}
 	unsigned char byte = (unsigned char) FloatToInt(255.0f);
-	unsigned char bytes[4];
-	bytes[3] = byte;
-	bytes[0] = byte;
-	bytes[1] = byte;
-	bytes[2] = byte;
-	unsigned int colour = *(unsigned int*) bytes;
+	cBGRA colour;
+	colour.m_alpha = byte;
+	colour.m_blue = byte;
+	colour.m_green = byte;
+	colour.m_red = byte;
 	sVec2 uv0(0.0f, 1.0f);
 	sVec2 uv1(1.0f, 1.0f);
 	sVec2 uv2(1.0f, 0.0f);
@@ -441,7 +440,7 @@ void cWeaponBloodhound::Render()
 		float fade = m_unk0x1f0;
 		float scaled = fade * 255.0f;
 		Quaternion rot = placement->m_rot;
-		unsigned int colour = cWeaponBloodhound::m_EngineColour.m_c;
+		cBGRA colour = cWeaponBloodhound::m_EngineColour.m_c;
 		unsigned int alpha = FloatToInt(scaled);
 		if (alpha & 0x80000000) {
 			alpha = 0;
@@ -450,11 +449,7 @@ void cWeaponBloodhound::Render()
 			alpha = 0xff;
 		}
 
-		unsigned char* cb = (unsigned char*) &colour;
-		cb[2] = (unsigned char) (cb[2] * alpha >> 8);
-		cb[1] = (unsigned char) (cb[1] * alpha >> 8);
-		cb[0] = (unsigned char) (cb[0] * alpha >> 8);
-		cb[3] = (unsigned char) (cb[3] * alpha >> 8);
+		colour.FUN_inline_Scale(alpha);
 		if (m_unk0x1e8 != -1) {
 			gTheGameManager.m_pEffectsManager->m_pFXFlares->SetBrightness(m_unk0x1e8, m_unk0x1f0);
 		}
@@ -488,10 +483,10 @@ void cWeaponBloodhound::Render()
 				quad->m_v[0].m_col = colour;
 				quad->m_v[1].m_col = colour;
 				quad->m_v[2].m_col = colour;
-				*(Vector*) &quad->m_v[0].m_x = top;
+				quad->m_v[0].m_pos = top;
 				base += pos;
-				*(Vector*) &quad->m_v[2].m_x = base;
-				*(Vector*) &prev->m_v[1].m_x = top;
+				quad->m_v[2].m_pos = base;
+				prev->m_v[1].m_pos = top;
 				if (m_unk0x1f4 != 0) {
 					cRandom* rnd = cRandom::GetRandomWrapper();
 					float rand = rnd->m_float1.FUN_inline_Next();

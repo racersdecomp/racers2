@@ -895,7 +895,7 @@ static inline void SubOffsetXZ(Vector& p_v, const Vector& p_offset)
 }
 
 // FUNCTION: LEGORACERS2 0x4eb9d0
-void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, cRenderGroup& p_group, int p_mode)
+void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vector* p_points, int p_count, cRenderGroup& p_group, int p_mode)
 {
 	int vertexCount = 0;
 	int halfWidth = p_terrain->m_width >> 1;
@@ -929,7 +929,7 @@ void cDisplay::GetTerrainGeometry(cTerrain2* p_terrain, float* p_out, const floa
 
 	for (int i = 0; i < p_count; i++) {
 		{
-			v = ((const Vector*) p_points)[i];
+			v = p_points[i];
 			TerrainLocal(p_terrain, v);
 
 			LowerTo(min.m_x, v.m_x);

@@ -412,8 +412,8 @@ int cOcclusionDeterminer::SetViewpoint(cCamera& p_camera)
 			cPrimitiveBuffer* indices = m_mesh->m_pPrimitiveBuffer;
 			(vertices)->Open(0, 0, 1, 0);
 			indices->Open(0, 0, 1);
-			float ray[3];
-			gpRenderer->GetTerrainGeometry(m_terrain, ray, (const float*) &p_camera.m_pos, 1, *m_mesh, 1);
+			Vector ray;
+			gpRenderer->GetTerrainGeometry(m_terrain, &ray, &p_camera.m_pos, 1, *m_mesh, 1);
 			if ((unsigned short) m_mesh->m_numFaces > 1) {
 				unsigned short* index = indices->m_vertexIndices;
 				for (int i = 0; i < (unsigned short) m_mesh->m_numFaces; i++, index += 3) {

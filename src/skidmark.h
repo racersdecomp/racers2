@@ -4,27 +4,11 @@
 #include "particlepool.h"
 #include "model.h"
 #include "textureuv.h"
+#include "bgra.h"
 
 // Unit 0x479ba0 - 0x47a9c0: the skidmark effect ("MaxQuads in Skidmark should be power of 2.").
 // A skidmark is a ribbon of quads laid behind a wheel; each quad is uploaded to a vertex buffer
 // and drawn through the renderer. Names are guesses.
-
-// Colour dword (b, g, r, a in memory order) built from four byte arguments.
-struct sSkidColor {
-	sSkidColor() {}
-	sSkidColor(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
-	{
-		m_b = p_b;
-		m_g = p_g;
-		m_r = p_r;
-		m_a = p_a;
-	}
-
-	unsigned char m_b; // 0x00
-	unsigned char m_g; // 0x01
-	unsigned char m_r; // 0x02
-	unsigned char m_a; // 0x03
-};
 
 // One quad as uploaded to the vertex buffer.
 // SIZE 0x64
@@ -33,7 +17,7 @@ struct sSkidQuad {
 
 	int m_id;               // 0x00 first vertex index
 	Vector m_pos[4];         // 0x04
-	sSkidColor m_color[4];   // 0x34
+	cBGRA m_color[4];   // 0x34
 	cTextureUV m_uv[4];        // 0x44
 };
 
@@ -74,7 +58,7 @@ public:
 	virtual void VTable0x7c();
 	virtual void VTable0x80();
 	virtual void VTable0x84();
-	virtual void SetColour(const sSkidColor* p_color); // 0x88
+	virtual void SetColour(const cBGRA* p_color); // 0x88
 	virtual void VTable0x8c();
 	virtual void SetTextureCoord(int p_a, const cTextureUV& p_uv); // 0x90
 };
@@ -88,13 +72,13 @@ struct cWheelTrack {
 
 	void Close();
 	int CalculateDirections(const Vector& p_pos, const Vector& p_dir, Vector& p_side, Vector& p_delta);
-	void Open(float p_width, const Vector* p_pos, int p_unused, const sSkidColor* p_color, cEffectSkidmarks* p_skid);
+	void Open(float p_width, const Vector* p_pos, int p_unused, const cBGRA* p_color, cEffectSkidmarks* p_skid);
 	int GenerateStrip(sSkidQuad& p_quad, const Vector& p_pos, const Vector& p_dir, const cBGRA& p_color, cEffectSkidmarks* p_skid);
 
 	float m_width;      // 0x00
 	Vector m_a;          // 0x04 left edge of the last quad
 	Vector m_b;          // 0x10 right edge of the last quad
-	sSkidColor m_color; // 0x1c
+	cBGRA m_color; // 0x1c
 	Vector m_last;       // 0x20 last position
 	Vector Side;       // 0x2c
 	Vector Dir;      // 0x38
