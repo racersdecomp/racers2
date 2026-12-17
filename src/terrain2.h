@@ -76,8 +76,8 @@ struct sMapGrid {
 
 void CreateMipVertex(sMapGrid* p_dst, sMapGrid* p_src, int p_x, int p_y);
 void InterpolateHMapPoints(sTerrainPoint* p_out, sTerrainPoint** p_points, int* p_weights, int p_count, int p_centre);
-// Weighted average of p_count edge heights; p_centre is passed but never read. UNSURE-NAME
-void InterpolateEdgeHeights(unsigned short* p_out, const unsigned short* p_in, const int* p_weights, int p_count, int p_centre);
+// Weighted average of p_count edge heights; p_centre is passed but never read. PS2 name
+void InterpolateHMapHeights(unsigned short* p_out, const unsigned short* p_in, const int* p_weights, int p_count, int p_centre);
 
 // A tile of the terrain, 0x120 bytes.
 // A corner position has no constructor (new sTerrainTile[n] must not construct the corners), so it is the plain
