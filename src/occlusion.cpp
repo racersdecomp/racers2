@@ -48,11 +48,13 @@ Vector* pOcclusionNormal;
 sOcclusionGrid gInvisibleGrids[0x20];
 
 // 8 corners of a box, the function-local static of CompareGridToFrustum (its empty destructor is
-// registered with atexit: 0x4d4690).
+// registered with atexit: 0x4d4690). The corners are the plain sVec3 (vec3.h, via terrain2.h): no element constructor
+// (the original has no constructor loop, CTOR-ARRAY-ITER). SetupCorners takes Vector* (PS2
+// cOcclusionGridInfo::SetupCorners(Vector*)), so the array is passed as a Vector view. UNSURE-TYPE (op177)
 struct sOcclusionCorners {
 	~sOcclusionCorners() {}
 
-	sTerrainPos m_corner[8]; // no element constructor (the original has no constructor loop, CTOR-ARRAY-ITER)
+	sVec3 m_corner[8]; // x, y, z
 };
 
 // Triangle test in gridtrace.cpp (0x4f8470; PS2 RayTriangleIntersect, Raytracing.cpp).
@@ -666,8 +668,8 @@ int cOcclusionDeterminer::CompareGridToFrustum(cOcclusionGridInfo* p_info)
 
 	// Names and declaration order from the PS2 symbol data; the two flag accumulators are statics as well.
 	static sOcclusionCorners Corners;
-	static sTerrainPos* pCorner;
-	static sTerrainPos* pCornerEnd = &Corners.m_corner[7];
+	static sVec3* pCorner;
+	static sVec3* pCornerEnd = &Corners.m_corner[7];
 	static int ClipFlags;
 	static int ClipFlagsOr;
 	static int ClipFlagsAnd;

@@ -54,7 +54,7 @@ int ProcessRayVoxel(int p_x, int p_z);
 // the PS2 debug info, so they are ours, from use (UNSURE-NAME): collisionupdate.cpp 0x4e6ad0 builds m_pointB and m_relVel
 // from m_pointA, m_normal and m_depth; SwapObjects 0x4b96f0 moves m_pointA by m_depth along m_depthDir; the body pair is
 // read indexed ([base + i*4 + 0x28] in SetupContactPoints 0x4cdb00), so it is an array. scColl (hullhits.h) keeps
-// its records in constructor-free storage (sCollisionInfoSlot, read through Info()).
+// its records in the constructor-free record sCollisionInfoSlot (hullhits.h; sVec3 members, UNSURE-TYPE), viewed as cCollisionInfo.
 // SIZE 0x4c
 struct cCollisionInfo {
 	void SwapObjects(Vector* p_offset, cAtomPhysics* p_a, cAtomPhysics* p_b); // reverse the contact (swap the bodies)

@@ -6,6 +6,7 @@
 #include "profile.h"
 #include "objectlist.h"
 #include "objectfactory.h"
+#include "vec3.h"
 
 // cTGABitmap (the .tga loader, unit 0x4f5480 - 0x4f5d40): image.h.
 
@@ -86,15 +87,9 @@ void FUN_004cae70(unsigned short* p_out, const unsigned short* p_in, const int* 
 // (PS2 cTerrain2::GetVertexPos(int,int,unsigned short,Vector&)), so CreateGridInfo views the corner as a Vector.
 // PS2 agrees (op176): MW emits an empty element loop for a Vector array member (cWheelTrack::cWheelTrack 0x2fa8d0,
 // Vector[2], stride 0xc), but sTerrGridInf::sTerrGridInf (0x308bf0, the same 0x120-byte tile, corners at +0x10
-// stride 0x10) is a bare `jr ra` - its corner elements had no constructor on PS2 either. UNSURE-NAME
-struct sTerrainPos {
-	float m_x;
-	float m_y;
-	float m_z;
-};
-
+// stride 0x10) is a bare `jr ra` - its corner elements had no constructor on PS2 either. The position is the plain sVec3 (vec3.h). UNSURE-NAME UNSURE-TYPE
 struct sTerrainCorner {
-	sTerrainPos m_pos;
+	sVec3 m_pos;      // 0x00 (UNSURE-TYPE)
 	float m_unk0x0c;
 };
 
