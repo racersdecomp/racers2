@@ -191,11 +191,13 @@ def main():
 #              V4 '(T&) x' / reinterpret_cast<>: reference / reinterpret views
 #              V5 '(T*)(int) x': double cast through an integer
 #              V6 every use of a src/ function-like macro whose body hits one of the rules above (AT(), FLOAT_BITS())
+#              S1 stand-in cast (son223, plan_1217 item 12): '(T*)' / '(T&)' where T's name marks a stand-in (*View*, *Stand,
+#                 *StandIn*, cUnk*, sUnk*) or is a *Desc struct declared with no base (a desc twin), member deref or not
 #            Plain pointer downcasts ('(cFoo*) GetObject()', '((cFoo*) p)->m') are NOT counted. Overlapping matches of
 #            several rules count once. COM out-params '(void**) &p' are not counted; other legit hits go in the ledger.
 #            AUTO-EXEMPT (op157, _AUTO/_auto below): clear inherent shapes print as 'auto' and do not count (xor swap, float
 #            sign/abs bit test, colour pun, p_desc downcast deref, literal-free stride walk, SDK call-argument cast, char byte view,
-#            deref of a downcast call result, same-type temporary, the view macro's own #define line).
+#            deref of a downcast call result, same-type temporary, allocator return, the view macro's own #define line).
 #   3 enum   numeric state labels (son97 census, rough): every 'case <int>:' except 0/1/-1, plus '==' / '!='
 #            compares of a member/variable against an integer literal other than 0, 1, -1, minus names that are
 #            plainly not states (loop index / count / size / width / bits / result codes). Enumerators never count.
@@ -254,6 +256,7 @@ _AUTO = [(n, re.compile(p)) for n, p in (
     ('float-sign', r'^\*\s*\(+\s*(?:unsigned\s+)?int\s*\*\s*\)\s*&[^;]*?&=?\s*\(?\s*0x(?:7[fF]{7}|80000000)\b'),  # fabs / sign-bit test
     ('byte-view', r'^\(\s*\(\s*(?:(?:const|volatile)\s+)?(?:(?:unsigned|signed)\s+)?char\s*\*\s*\)\s*&'),   # ((unsigned char*) &v)[n]
     ('colour-pun', r'^\*\s*\(+\s*(?:const\s+)?(?:unsigned\s+int|int|DWORD)\s*\*\s*\)\s*&?\s*[\w.\->\[\]]*?col'),  # *(unsigned int*) &colour
+    ('alloc-return', r'^\(\s*\w+\s*\*\s*\)\s*(?:cMemorySystem::GetMemorySys\(\)->)?GetMemory\w*\s*\('),   # (cFoo*) ...GetMemory(n, why)
     ('same-type-temp', r'^\(\s*(?:const\s+)?(\w+)\s*&\s*\)\s*\1\s*\('),                              # (const String24&) String24(x)
     ('deref-call', r'^\*\s*\(\s*\(\s*[\w\s:]+\*\s*\)\s*[\w.\->]+(?:\([^()]*\))?\s*\)\s*->\s*\w+\s*\('),  # *((cFoo*) p)->GetPos(): downcast, deref of a call result
 )]
@@ -379,6 +382,17 @@ def _view_macros(src):
     return [re.compile(r'(?<!define )\b(?:%s)\s*\(' % '|'.join(sorted(names)))] if names else []
 
 
+def _standin_cast(src):
+    """S1: regex for casts to a stand-in type (by name; *Desc only when the struct has no base)"""
+    twins = set()
+    for f in os.listdir(src):
+        if f.endswith(('.cpp', '.h')):
+            twins.update(re.findall(r'^[ \t]*(?:struct|class)[ \t]+(\w*Desc)\s*\{', _strip(_read(os.path.join(src, f))), re.M))
+    names = [r'\w*View\w*', r'\w*StandIn\w*', r'\w*Stand', r'[cs]Unk\w*'] + sorted(twins - {'sObjectDesc'})
+    return re.compile(r'\(\s*(?:const\s+)?(?:%s)\s*(?:\*+\s*(?:const\s*)?|&\s*)\)\s*(?!const\b|throw\b)(?=[A-Za-z_(&*])'
+                      % '|'.join(names))
+
+
 def closure_rows(only=None):
     reviewed = _load_reviewed()
     shared = _shared_root()
@@ -412,7 +426,7 @@ def closure_rows(only=None):
                 continue
             f = a2f.get(a, '?')
             open_rows[f] += 1; addrs[f].append('0x%x' % a)
-    rxs = _RAW + _view_macros(src)
+    rxs = _RAW + _view_macros(src) + [_standin_cast(src)]
     out = []
     warns = []
     for f in cpps:
