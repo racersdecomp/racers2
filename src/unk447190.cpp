@@ -71,7 +71,7 @@ int cLegoNormalRacer::GetObjectSize()
 void cLegoNormalRacer::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		sMiniFigDesc desc(this, 1, 0, 0, 0, NoName);
+		sInitLegoMiniFig desc(this, 1, 0, 0, 0, NoName);
 		m_unk0x1f4 = new cLegoMiniFig(desc);
 		char name[24];
 		strcpy(name, m_name.m_name);

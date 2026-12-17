@@ -17,26 +17,60 @@ struct sColour {
 	float m_w; // 0x0c
 };
 
-// Light object descriptions are read through the object description passed to the factories; only
-// the first 0x34 bytes are the common header. The names are guesses.
-struct sLightDesc {
-	cObjectControl m_flags;   // 0x00
-	String24 m_name;         // 0x04
-	String24 m_parentName;   // 0x1c
+// Light object descriptions (op167, init/desc hierarchy as PS2 sInitAmbientLight: sInitCObject base + the class's
+// fields). The PS2 build inlines these lights' ctors, so the names are ours (UNSURE-NAME, pattern sInit<Class>);
+// the layouts are what cLight and each light class read (the front end builds a 0x70-byte directional and the
+// start lights a 0x80-byte point light description on the stack).
+// SIZE 0x64
+struct sInitLight : public sInitCObject {
+	sInitLight(const sInitCObject& p_head, const sColour& p_ambient, const sColour& p_diffuse, const sColour& p_specular)
+		: sInitCObject(p_head), m_ambient(p_ambient), m_diffuse(p_diffuse), m_specular(p_specular)
+	{
+	}
+
 	sColour m_ambient;        // 0x34 (D3DLIGHT8 Ambient, see FUN_004beef0)
 	sColour m_diffuse;        // 0x44
 	sColour m_specular;       // 0x54
-	Vector m_unk0x64;        // 0x64
+};
+
+// SIZE 0x70
+struct sInitDirectionalLight : public sInitLight {
+	sInitDirectionalLight(const sInitCObject& p_head, const sColour& p_ambient, const sColour& p_diffuse,
+		const sColour& p_specular, const Vector& p_direction)
+		: sInitLight(p_head, p_ambient, p_diffuse, p_specular), m_direction(p_direction)
+	{
+	}
+
+	Vector m_direction;       // 0x64
+};
+
+// SIZE 0x80
+struct sInitPointLight : public sInitLight {
+	sInitPointLight(const sInitCObject& p_head, const sColour& p_ambient, const sColour& p_diffuse,
+		const sColour& p_specular, const Vector& p_position, const sColour& p_unk0x70)
+		: sInitLight(p_head, p_ambient, p_diffuse, p_specular), m_position(p_position), m_unk0x70(p_unk0x70)
+	{
+	}
+
+	Vector m_position;        // 0x64
 	sColour m_unk0x70;        // 0x70
-	Vector m_unk0x80;        // 0x80
-	Vector m_unk0x8c;        // 0x8c
-	sFileName m_model;       // 0x98
+};
+
+// SIZE 0x98 (world data only; never built in code)
+struct sInitSpotLight : public sInitPointLight {
+	Vector m_direction;       // 0x80
+	Vector m_unk0x8c;         // 0x8c
+};
+
+// SIZE 0x118 (world data only)
+struct sInitModelAndSpotLight : public sInitSpotLight {
+	sFileName m_model;        // 0x98
 };
 
 // Second base class of every light object (at 0x58, 0x3c bytes); the constructor is inline. Name and layout: PS2 DWARF cLight.
 class cLight {
 public:
-	cLight(sLightDesc* p_desc)
+	cLight(sInitLight* p_desc)
 		: m_ambient(p_desc->m_ambient), m_diffuse(p_desc->m_diffuse), m_specular(p_desc->m_specular)
 	{
 		m_switchedOn = 0;
@@ -67,8 +101,8 @@ void FUN_004beef0(_D3DLIGHT8* p_light, cLight* p_data); // fills a light from th
 // VTABLE: LEGORACERS2 0x530534 cDirectionalLight
 class cDirectionalLight : public cObject, public cLight {
 public:
-	cDirectionalLight(sInitCObject* p_desc)
-		: cObject(tGeneral, p_desc, 0), cLight((sLightDesc*) p_desc), m_direction(((sLightDesc*) p_desc)->m_unk0x64)
+	cDirectionalLight(sInitDirectionalLight* p_desc)
+		: cObject(tGeneral, p_desc, 0), cLight(p_desc), m_direction(p_desc->m_direction)
 	{
 		m_direction.Normalise();
 	}
@@ -116,9 +150,8 @@ inline cDirectionalLight::cDirectionalLight(sObjectDesc* p_desc, const sLightIni
 // VTABLE: LEGORACERS2 0x52f914 cPointLight
 class cPointLight : public cObject, public cLight {
 public:
-	cPointLight(sInitCObject* p_desc)
-		: cObject(tGeneral, p_desc, 0), cLight((sLightDesc*) p_desc), m_position(((sLightDesc*) p_desc)->m_unk0x64),
-		  m_unk0xa0(((sLightDesc*) p_desc)->m_unk0x70)
+	cPointLight(sInitPointLight* p_desc)
+		: cObject(tGeneral, p_desc, 0), cLight(p_desc), m_position(p_desc->m_position), m_unk0xa0(p_desc->m_unk0x70)
 	{
 	}
 
@@ -132,10 +165,9 @@ public:
 // VTABLE: LEGORACERS2 0x537364 cSpotLight
 class cSpotLight : public cObject, public cLight {
 public:
-	cSpotLight(sObjectDesc* p_desc)
-		: cObject(tGeneral, p_desc, 0), cLight((sLightDesc*) p_desc), m_position(((sLightDesc*) p_desc)->m_unk0x64),
-		  m_direction(((sLightDesc*) p_desc)->m_unk0x80), m_unk0xac(((sLightDesc*) p_desc)->m_unk0x70),
-		  m_unk0xbc(((sLightDesc*) p_desc)->m_unk0x8c)
+	cSpotLight(sInitSpotLight* p_desc)
+		: cObject(tGeneral, p_desc, 0), cLight(p_desc), m_position(p_desc->m_position), m_direction(p_desc->m_direction),
+		  m_unk0xac(p_desc->m_unk0x70), m_unk0xbc(p_desc->m_unk0x8c)
 	{
 		m_direction.Normalise();
 	}
@@ -169,10 +201,10 @@ public:
 // VTABLE: LEGORACERS2 0x5373c8 cModelAndSpotLight
 class cModelAndSpotLight : public cSpotLight {
 public:
-	cModelAndSpotLight(sObjectDesc* p_desc)
+	cModelAndSpotLight(sInitModelAndSpotLight* p_desc)
 		: cSpotLight(p_desc), m_rotation(Vector(0.0f, 0.0f, 0.0f), 1.0f)
 	{
-		CreateRenderObject(((sLightDesc*) p_desc)->m_model, &m_position, &m_rotation, 0);
+		CreateRenderObject(p_desc->m_model, &m_position, &m_rotation, 0);
 	}
 	virtual ~cModelAndSpotLight() { DeleteRenderObject(); }
 

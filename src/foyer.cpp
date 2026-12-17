@@ -7,7 +7,7 @@
 #include "cutscene.h"
 #include "startlights.h"
 #include "generalmobile.h"
-#include "gameview.h" // sUnk0x5544a0View
+#include "gameview.h"
 #include "aisupervisor.h" // cLegoRacer
 #include "unk554470.h"
 #include "inputstate.h"

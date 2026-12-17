@@ -9,7 +9,7 @@
 typedef cSpline cUnk0x4d1d90;
 
 // Description of a cSpotLightLinker: the common 0x34-byte header, then the light's name and two percentages.
-// Read through the object description passed to the factory (like sLightDesc).
+// Read through the object description passed to the factory (like light.h sInitSpotLight).
 struct sSpotLightLinkerDesc {
 	cObjectControl m_flags;   // 0x00
 	String24 m_name;          // 0x04

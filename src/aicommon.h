@@ -8,19 +8,8 @@
 class cLegoRacer;
 class cAISupervisor;
 
-// The mode-4 object at 0x554474 (only some fields are used here).
-struct sAIMode {
-	char m_unk0x00[0x58];
-	int m_unk0x58;            // 0x58
-	char m_unk0x5c[8];
-	class cCheckPointSupervisor* m_unk0x64; // 0x64
-	cAISupervisor* m_unk0x68;               // 0x68
-};
-
-struct cRaceManager;
-class cNetScreenA;
-inline sAIMode* FUN_inline_AIMode() { return (sAIMode*) gTheGameManager.m_pRaceManager; }
-inline sAIMode* FUN_inline_AIBattle() { return (sAIMode*) gTheGameManager.m_pBattleManager; } // the battle mode object (+0x58 is read)
+// The race / battle mode objects are read directly: gTheGameManager.m_pRaceManager (racemanager.h)
+// and m_pBattleManager (battlemanager.h); the old sAIMode view of them is gone (op167).
 
 // The view object at 0x554470: +0x17c points at a record whose +0x178 holds flags.
 struct sAIViewRecord {

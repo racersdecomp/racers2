@@ -21,6 +21,7 @@
 #include "maths.h"
 #include "reverb.h"
 #include "racemanager.h"
+#include "battlemanager.h"
 #include "model.h"
 #include "window.h"
 #include "unk447190.h"
@@ -149,7 +150,7 @@ void cLegoRacer::InitialiseObject()
 	if (!GetControl().GetMemAlloced()) {
 		m_unk0x88 = 0;
 		if (gTheGameManager.m_gameState == tGSRace) {
-			m_unk0x88 = FUN_inline_AIMode()->m_unk0x68;
+			m_unk0x88 = gTheGameManager.m_pRaceManager->m_aiSupervisor;
 		}
 		else if (gTheGameManager.m_gameState == tGSBattle) {
 			m_unk0x88 = (cAISupervisor*) cObject::GetcObject(String24("AI Supervisor Battle"), 1, 0);
@@ -262,7 +263,7 @@ void cLegoRacer::InitialiseObject()
 		SetOrientation(start->m_rot, 1);
 		if (mode == tGSRace) {
 			cGeneralMobile* driver = (cGeneralMobile*) m_currentMobile;
-			m_unk0x120 = FUN_inline_AIMode()->m_unk0x64->RegisterObject(driver, 1);
+			m_unk0x120 = gTheGameManager.m_pRaceManager->m_checkPointSupervisor->RegisterObject(driver, 1);
 		}
 	}
 	else {
@@ -531,7 +532,7 @@ void cLegoRacer::ChangeCurrentMobile(cGeneralMobile* p_a, cGeneralMobile* p_b)
 	if (gTheGameManager.m_gameState != tGSFoyer) {
 		m_unk0x88->ChangeRegisteredObject(p_a, p_b);
 		if (gTheGameManager.m_gameState == tGSRace) {
-			FUN_inline_AIMode()->m_unk0x64->ChangeRegisteredObject(p_a, p_b);
+			gTheGameManager.m_pRaceManager->m_checkPointSupervisor->ChangeRegisteredObject(p_a, p_b);
 		}
 	}
 	m_currentMobile = p_b;
@@ -631,13 +632,13 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int& p_result, float
 	}
 	switch (gTheGameManager.m_gameState) {
 	case tGSRace:
-		if (FUN_inline_AIMode()->m_unk0x58 < 2) {
+		if (gTheGameManager.m_pRaceManager->m_state < tRaceManagerStateRacing) {
 			p_distance = p_distance * 1.5f;
 			p_height = 0.0f;
 		}
 		break;
 	case tGSBattle:
-		if (FUN_inline_AIBattle()->m_unk0x58 < 3) {
+		if (gTheGameManager.m_pBattleManager->m_state < tBattleStatePlaying) {
 			p_distance = p_distance * 1.5f;
 			p_height = 0.0f;
 		}
@@ -951,7 +952,7 @@ void cRacerGhostCar::OverlayGhostDataForFrame(sAIReplayTarget* p_object)
 // FUNCTION: LEGORACERS2 0x44a710
 void cRacerGhostCar::GenerateGhostDataForFrame()
 {
-	if (FUN_inline_AIMode()->m_unk0x58 == tRaceManagerStateRacing && m_unk0x0c < 18000) {
+	if (gTheGameManager.m_pRaceManager->m_state == tRaceManagerStateRacing && m_unk0x0c < 18000) {
 		if (m_unk0x08 % 3 == 0) {
 			m_unk0x14[m_unk0x0c].m_pos = m_unk0x46514;
 			sPackedQuat* packed = &m_unk0x14[m_unk0x0c].m_rot;

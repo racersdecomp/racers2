@@ -15,9 +15,9 @@
 #define FUN_INLINE_QUAT4 // also in sharedchars.h / unk447190.h
 #endif
 
-// The animated character and its description are cLegoMiniFig / sMiniFigDesc (minifigfactory.h,
+// The animated character and its description are cLegoMiniFig / sInitLegoMiniFig (minifigfactory.h,
 // constructors 0x44f450 / 0x44e420). The cache fills in the description's 0x3c - 0x48.
-typedef sMiniFigDesc sCharDesc;
+typedef sInitLegoMiniFig sCharDesc;
 typedef cLegoMiniFig cCharacter;
 
 // Second object kind, 0x2a4 bytes (constructor 0x4c1ee0): cSkeleton (skeleton.h).

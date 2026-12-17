@@ -53,7 +53,7 @@ inline void PickReferenceAxis(Vector& p_ref, const Vector& p_dir)
 }
 
 // FUNCTION: LEGORACERS2 0x4fc770
-void cLightningThread::Initialise(sLightningDesc& p_desc, int p_material, int p_texture)
+void cLightningThread::Initialise(sInitLightning& p_desc, int p_material, int p_texture)
 {
 	m_desc = &p_desc;
 
@@ -222,7 +222,7 @@ int cLightningThread::Update()
 	float half = m_desc->m_unk0x64 * 0.5f;
 	UpdateBezier(0);
 
-	sLightningDesc* desc = m_desc;
+	sInitLightning* desc = m_desc;
 	Vector step = desc->m_end;
 	step -= desc->m_start;
 	Vector dir = step;
@@ -382,7 +382,7 @@ void cLightningThread::Shutdown()
 // FUNCTION: LEGORACERS2 0x4fd630
 cLightning::cLightning(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
 {
-	m_desc = *(sLightningDesc*) p_desc;
+	m_desc = *(sInitLightning*) p_desc;
 }
 
 // A colour value of the material description, built as a temporary and copied as one block.
