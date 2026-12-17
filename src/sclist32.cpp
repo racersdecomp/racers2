@@ -205,8 +205,14 @@ float scXSpanList::GetMax(scNodePtr* p_node)
 	return ENTRY(p_node)->m_maxX;
 }
 
-// FUNCTION: LEGORACERS2 0x507ca0
-int cAxisList::RemoveEntry(scNodePtr* p_node)
+// FUNCTION: LEGORACERS2 0x507ca0 FOLDED
+int scXSpanList::Remove(scNodePtr* p_node)
+{
+	return RemoveNode(p_node);
+}
+
+// FUNCTION: LEGORACERS2 0x507ca0 FOLDED
+int scZSpanList::Remove(scNodePtr* p_node)
 {
 	return RemoveNode(p_node);
 }
