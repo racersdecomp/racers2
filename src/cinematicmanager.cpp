@@ -219,14 +219,14 @@ cCinematicCamera* cCinematicDirectorImp::FindCameraForShot(sCineEntry* p_entry)
 			}
 		}
 
-		Vector c = camera->m_unk0x58;
+		Vector c = camera->m_position;
 		float dx = c.m_x - pos.m_x;
 		float dy = c.m_y - pos.m_y;
 		float dz = c.m_z - pos.m_z;
 		float dist = dx * dx + dy * dy + dz * dz;
 		if (dist < bestDist) {
 			bestDist = dist;
-			c = camera->m_unk0x58;
+			c = camera->m_position;
 			dx = c.m_x - ahead.m_x;
 			dy = c.m_y - ahead.m_y;
 			dz = c.m_z - ahead.m_z;
