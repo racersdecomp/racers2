@@ -22,7 +22,7 @@ int cDisplay::ReuseVertexBuffer(int p_flags, int p_count, int p_texCount, int p_
 
 	for (i = 0, entry = m_vertexBuffers; i < 0x80; i++, entry++) {
 		if (entry->m_flags.m_used && entry->m_remaining >= size && p_dynamic == entry->m_flags.m_dynamic && fvf == entry->m_fvf) {
-			p_vertexBuffer->FUN_004e96a0(entry, p_flags, p_count, p_texCount, p_dynamic);
+			p_vertexBuffer->CreateInBuffer(entry, p_flags, p_count, p_texCount, p_dynamic);
 			return 1;
 		}
 	}
@@ -42,7 +42,7 @@ cVertexBuffer* cDisplay::CreateVertexBuffer(int p_flags, int p_count, int p_texC
 			cD3DVertexBuffer* vertexBuffer = &m_vertexBufferObjects[i];
 
 			if (!ReuseVertexBuffer(p_flags, p_count, p_texCount, p_dynamic, vertexBuffer)) {
-				vertexBuffer->FUN_004e9560(p_flags, p_count, p_texCount, p_dynamic);
+				vertexBuffer->Create(p_flags, p_count, p_texCount, p_dynamic);
 			}
 
 			return vertexBuffer;
@@ -57,13 +57,13 @@ cVertexBuffer* cDisplay::CreateVertexBuffer(int p_flags, int p_count, int p_texC
 void cD3DVertexBuffer::Delete()
 {
 	if (m_entry) {
-		m_entry->FUN_004ea2f0();
+		m_entry->Release();
 		m_entry = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4e9560
-int cD3DVertexBuffer::FUN_004e9560(int p_flags, int p_count, int p_texCount, int p_dynamic)
+int cD3DVertexBuffer::Create(int p_flags, int p_count, int p_texCount, int p_dynamic)
 {
 	m_stride = 0;
 	m_numVertices = p_count;
@@ -101,8 +101,8 @@ int cD3DVertexBuffer::FUN_004e9560(int p_flags, int p_count, int p_texCount, int
 	m_stride = (m_stride + 3) & ~3;
 	m_modifiable = p_dynamic;
 	m_entry = g_display.AllocateVertexBuffer(p_flags, p_count, p_texCount, p_dynamic);
-	m_entry->FUN_004ea1e0(p_count, &m_entryFirst, (void**) &m_data);
-	m_unk0x3c = 0;
+	m_entry->ReserveVertices(p_count, &m_entryFirst, (void**) &m_data);
+	m_uploadCount = 0;
 	SetDirectAccess(0);
 	return 1;
 }
@@ -118,23 +118,23 @@ sD3DVertexBuffer* cDisplay::AllocateVertexBuffer(int p_flags, int p_count, int p
 		}
 	}
 
-	entry->FUN_004ea080(p_flags, p_count, p_texCount, p_dynamic);
+	entry->Initialise(p_flags, p_count, p_texCount, p_dynamic);
 
 	if (m_createImmediately == 1) {
-		entry->FUN_004ea130();
+		entry->CreateDeviceBuffer();
 	}
 
 	return entry;
 }
 
 // FUNCTION: LEGORACERS2 0x4e96a0
-int cD3DVertexBuffer::FUN_004e96a0(sD3DVertexBuffer* p_entry, int p_flags, int p_count, int p_texCount, int p_dynamic)
+int cD3DVertexBuffer::CreateInBuffer(sD3DVertexBuffer* p_entry, int p_flags, int p_count, int p_texCount, int p_dynamic)
 {
 	Setup(p_flags, p_count, p_texCount, 4);
 	m_modifiable = p_dynamic;
 	m_entry = p_entry;
-	m_entry->FUN_004ea1e0(p_count, &m_entryFirst, (void**) &m_data);
-	m_unk0x3c = 0;
+	m_entry->ReserveVertices(p_count, &m_entryFirst, (void**) &m_data);
+	m_uploadCount = 0;
 	SetDirectAccess(0);
 	return 1;
 }
@@ -157,7 +157,7 @@ int cD3DVertexBuffer::Open(int p_first, int p_count, int p_mode, int p_discard)
 	if ((m_flagsRaw & 2) == 2) {
 		m_savedData = m_data;
 		m_savedStride = GetVertexSize();
-		char* data = (char*) m_entry->FUN_004ea220(m_entryFirst + p_first, p_count, p_mode, p_discard);
+		char* data = (char*) m_entry->Lock(m_entryFirst + p_first, p_count, p_mode, p_discard);
 		m_data = data;
 		m_stride = m_entry->m_stride;
 		m_data = data - m_stride * p_first;
@@ -173,7 +173,7 @@ void cD3DVertexBuffer::Close(int p_flag)
 
 	if (flags & 0x30) {
 		if ((flags & 2) == 2) {
-			m_entry->FUN_004ea2d0();
+			m_entry->Unlock();
 			m_data = m_savedData;
 			m_stride = m_savedStride;
 			m_flags.m_locked = 0;
@@ -181,7 +181,7 @@ void cD3DVertexBuffer::Close(int p_flag)
 		}
 
 		if (p_flag == 1 && m_entry->m_buffer) {
-			char* data = (char*) m_entry->FUN_004ea220(m_entryFirst + m_first, m_count, 1, 0);
+			char* data = (char*) m_entry->Lock(m_entryFirst + m_first, m_count, 1, 0);
 
 			if (data) {
 				int stride = m_entry->m_stride;
@@ -191,7 +191,7 @@ void cD3DVertexBuffer::Close(int p_flag)
 				}
 				else {
 					char* source = (char*) GetVertexOffset(m_first);
-					char* destination = data; // own variable: the orig keeps it in its own slot (F2)
+					char* destination = data;
 					int row = GetVertexSize();
 					int destinationStride = m_entry->m_stride;
 
@@ -202,10 +202,10 @@ void cD3DVertexBuffer::Close(int p_flag)
 					}
 				}
 
-				m_entry->FUN_004ea2d0();
+				m_entry->Unlock();
 			}
 
-			m_unk0x3c++;
+			m_uploadCount++;
 		}
 
 		m_flags.m_locked = 0;
@@ -332,11 +332,11 @@ void cD3DVertexBuffer::Copy(cSourceVertexBuffer& p_source)
 // FUNCTION: LEGORACERS2 0x4e9d80
 void cD3DVertexBuffer::SetDirectAccess(int p_a)
 {
-	m_flags.m_bit0 = p_a & 1;
-	m_flags.m_bit1 = p_a & 1;
+	m_flags.m_directAccessRequested = p_a & 1;
+	m_flags.m_directAccess = p_a & 1;
 
 	if (!g_display.m_resourcesLoaded) {
-		m_flags.m_bit1 = 0;
+		m_flags.m_directAccess = 0;
 	}
 }
 
@@ -383,7 +383,7 @@ cPrimitiveBuffer* cDisplay::CreatePrimitiveBuffer(ePrimitiveType p_type, int p_c
 
 		for (; j < 0x40; j++, alloc++) {
 			if (!alloc->m_base) {
-				alloc->FUN_004ea360(0x80000);
+				alloc->Allocate(0x80000);
 				break;
 			}
 		}
@@ -393,7 +393,7 @@ cPrimitiveBuffer* cDisplay::CreatePrimitiveBuffer(ePrimitiveType p_type, int p_c
 		}
 	}
 
-	alloc->FUN_004ea3b0(bytes, &allocation);
+	alloc->Suballocate(bytes, &allocation);
 
 	cD3DPrimitiveBuffer* slot;
 	i = 0;
@@ -404,12 +404,12 @@ cPrimitiveBuffer* cDisplay::CreatePrimitiveBuffer(ePrimitiveType p_type, int p_c
 			slot->SetIndexData(p_type, p_count, (unsigned short*) allocation);
 			buffer->m_buffer = 0;
 			buffer->m_alloc = alloc;
-			buffer->m_flags.m_bit1 = 0;
-			buffer->m_flags.m_bit2 = 0;
-			buffer->m_flags.m_bit0 = 1;
+			buffer->m_flags.m_directAccessRequested = 0;
+			buffer->m_flags.m_directAccess = 0;
+			buffer->m_flags.m_used = 1;
 
 			if (m_createImmediately == 1) {
-				buffer->FUN_004e9ef0();
+				buffer->CreateDeviceBuffer();
 			}
 
 			return buffer;
@@ -420,7 +420,7 @@ cPrimitiveBuffer* cDisplay::CreatePrimitiveBuffer(ePrimitiveType p_type, int p_c
 }
 
 // FUNCTION: LEGORACERS2 0x4e9ef0
-int cD3DPrimitiveBuffer::FUN_004e9ef0()
+int cD3DPrimitiveBuffer::CreateDeviceBuffer()
 {
 	if (m_buffer) {
 		return 1;
@@ -432,7 +432,7 @@ int cD3DPrimitiveBuffer::FUN_004e9ef0()
 }
 
 // FUNCTION: LEGORACERS2 0x4e9f20
-void cD3DPrimitiveBuffer::FUN_004e9f20()
+void cD3DPrimitiveBuffer::ReleaseDeviceBuffer()
 {
 	if (m_buffer) {
 		m_buffer->Release();
@@ -447,7 +447,7 @@ static inline int LockIndexBuffer(IDirect3DIndexBuffer8* p_buffer, int p_count, 
 }
 
 // FUNCTION: LEGORACERS2 0x4e9f40
-void cD3DPrimitiveBuffer::FUN_004e9f40()
+void cD3DPrimitiveBuffer::Upload()
 {
 	unsigned char* data;
 
@@ -461,11 +461,11 @@ void cD3DPrimitiveBuffer::FUN_004e9f40()
 // FUNCTION: LEGORACERS2 0x4e9fa0
 void cD3DPrimitiveBuffer::SetDirectAccess(int p_direct)
 {
-	m_flags.m_bit1 = p_direct & 1;
-	m_flags.m_bit2 = p_direct & 1;
+	m_flags.m_directAccessRequested = p_direct & 1;
+	m_flags.m_directAccess = p_direct & 1;
 
 	if (!g_display.m_resourcesLoaded) {
-		m_flags.m_bit2 = 0;
+		m_flags.m_directAccess = 0;
 	}
 }
 
@@ -542,7 +542,7 @@ int cDisplay::GetFVFVertexSize(unsigned int p_fvf)
 }
 
 // FUNCTION: LEGORACERS2 0x4ea080
-int sD3DVertexBuffer::FUN_004ea080(int p_flags, int p_count, int p_texCount, int p_dynamic)
+int sD3DVertexBuffer::Initialise(int p_flags, int p_count, int p_texCount, int p_dynamic)
 {
 	m_flags.m_used = 1;
 	m_refs = 0;
@@ -567,7 +567,7 @@ int sD3DVertexBuffer::FUN_004ea080(int p_flags, int p_count, int p_texCount, int
 }
 
 // FUNCTION: LEGORACERS2 0x4ea130
-int sD3DVertexBuffer::FUN_004ea130()
+int sD3DVertexBuffer::CreateDeviceBuffer()
 {
 	unsigned int usage;
 
@@ -586,18 +586,18 @@ int sD3DVertexBuffer::FUN_004ea130()
 }
 
 // FUNCTION: LEGORACERS2 0x4ea180
-void sD3DVertexBuffer::FUN_004ea180()
+void sD3DVertexBuffer::Upload()
 {
-	void* data = FUN_004ea220(0, m_used, 1, 0);
+	void* data = Lock(0, m_used, 1, 0);
 
 	if (data) {
 		MemCopy(data, m_local, m_stride * m_used);
-		FUN_004ea2d0();
+		Unlock();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ea1e0
-void sD3DVertexBuffer::FUN_004ea1e0(int p_count, int* p_outFirst, void** p_outData)
+void sD3DVertexBuffer::ReserveVertices(int p_count, int* p_outFirst, void** p_outData)
 {
 	int first = m_used;
 	*p_outFirst = first;
@@ -608,7 +608,7 @@ void sD3DVertexBuffer::FUN_004ea1e0(int p_count, int* p_outFirst, void** p_outDa
 }
 
 // FUNCTION: LEGORACERS2 0x4ea220
-void* sD3DVertexBuffer::FUN_004ea220(int p_first, int p_count, int p_write, int p_discard)
+void* sD3DVertexBuffer::Lock(int p_first, int p_count, int p_write, int p_discard)
 {
 	unsigned char* data;
 	unsigned int lockFlags = 0;
@@ -632,7 +632,7 @@ void* sD3DVertexBuffer::FUN_004ea220(int p_first, int p_count, int p_write, int 
 }
 
 // FUNCTION: LEGORACERS2 0x4ea2d0
-void sD3DVertexBuffer::FUN_004ea2d0()
+void sD3DVertexBuffer::Unlock()
 {
 	if (m_flags.m_locked) {
 		m_buffer->Unlock();
@@ -641,11 +641,11 @@ void sD3DVertexBuffer::FUN_004ea2d0()
 }
 
 // FUNCTION: LEGORACERS2 0x4ea2f0
-void sD3DVertexBuffer::FUN_004ea2f0()
+void sD3DVertexBuffer::Release()
 {
 	if (m_buffer) {
 		if (--m_refs < 1) {
-			FUN_004ea340();
+			ReleaseDeviceBuffer();
 			cApplication::GetApp()->eMemUsedWillChange();
 			cMemorySystem* memManager = cMemorySystem::GetMemorySys();
 			memManager->FreeMemory(m_local);
@@ -656,7 +656,7 @@ void sD3DVertexBuffer::FUN_004ea2f0()
 }
 
 // FUNCTION: LEGORACERS2 0x4ea340
-void sD3DVertexBuffer::FUN_004ea340()
+void sD3DVertexBuffer::ReleaseDeviceBuffer()
 {
 	if (m_buffer) {
 		m_buffer->Release();
@@ -665,7 +665,7 @@ void sD3DVertexBuffer::FUN_004ea340()
 }
 
 // FUNCTION: LEGORACERS2 0x4ea360
-int sD3DAlloc::FUN_004ea360(int p_size)
+int sD3DAlloc::Allocate(int p_size)
 {
 	m_count = 0;
 	m_remaining = p_size;
@@ -677,7 +677,7 @@ int sD3DAlloc::FUN_004ea360(int p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x4ea3b0
-void sD3DAlloc::FUN_004ea3b0(int p_size, void** p_out)
+void sD3DAlloc::Suballocate(int p_size, void** p_out)
 {
 	*p_out = m_cursor;
 	m_cursor = (char*) m_cursor + p_size;
@@ -686,7 +686,7 @@ void sD3DAlloc::FUN_004ea3b0(int p_size, void** p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4ea3e0
-void sD3DAlloc::FUN_004ea3e0()
+void sD3DAlloc::Release()
 {
 	if (m_base) {
 		if (--m_count < 1) {

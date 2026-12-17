@@ -255,11 +255,11 @@ int cD3DVertexBuffer::GetVertexSize()
 void cD3DPrimitiveBuffer::Delete()
 {
 	if (m_alloc) {
-		m_alloc->FUN_004ea3e0();
+		m_alloc->Release();
 		m_alloc = 0;
 	}
-	FUN_004e9f20();
-	m_flags.m_bit0 = 0;
+	ReleaseDeviceBuffer();
+	m_flags.m_used = 0;
 }
 
 // Locks the range [p_start, p_start + p_count) of the Direct3D buffer for writing (a count of 0
@@ -313,7 +313,7 @@ void cD3DPrimitiveBuffer::Close(int p_written, int p_unused)
 // FUNCTION: LEGORACERS2 0x4ab9c0
 void cD3DPrimitiveBuffer::SetModifiable(int p_modifiable)
 {
-	m_flags.m_bit4 = p_modifiable & 1;
+	m_flags.m_modifiable = p_modifiable & 1;
 }
 
 // The display's constructor. The abstract base (its three render group caches) and the members are built by
@@ -367,7 +367,7 @@ int cRenderer::SunIsVisibleAt(float, float, int*)
 cD3DVertexBuffer::cD3DVertexBuffer()
 {
 	m_entry = 0;
-	m_unk0x3c = 0;
+	m_uploadCount = 0;
 	m_flagsRaw &= 0xffffffcc;
 }
 
@@ -404,10 +404,10 @@ sMaterial::sMaterial()
 		sRenderPass* pass = &m_passes[i];
 
 		pass->m_head = 0;
-		pass->m_unk0x2c = 1;
+		pass->m_drawsGeometry = 1;
 		pass->m_maxIndex = 0;
 		for (int j = 0; j < 8; j++) {
-			pass->m_unk0x00[j] = -1;
+			pass->m_stageMapTypes[j] = -1;
 		}
 	}
 	m_numPasses = 0;
@@ -763,7 +763,7 @@ int cDisplay::Init()
 		sColour4 black;
 		black.m_r = black.m_g = black.m_b = black.m_a = (unsigned char) FloatToInt(0.0f);
 		SetBackgroundColour(black);
-		m_materialList.FUN_004e1960();
+		m_materialList.InitializeTables();
 		ResetStates();
 
 		m_device->LightEnable(0x1f, TRUE);
@@ -924,7 +924,7 @@ void cDisplay::Shutdown()
 	}
 
 	for (i = 0; i < 5000; i++) {
-		if (m_indexBuffers[i].m_flags.m_bit0) {
+		if (m_indexBuffers[i].m_flags.m_used) {
 			m_indexBuffers[i].Delete();
 		}
 	}
@@ -1709,11 +1709,11 @@ sDepthFormats g_unk0x549e1c = { { 0x4b, 0x4f, 0x47, 0x4d, 0x50, 0x49 }, 6 };
 inline cD3DPrimitiveBuffer::~cD3DPrimitiveBuffer()
 {
 	if (m_alloc) {
-		m_alloc->FUN_004ea3e0();
+		m_alloc->Release();
 		m_alloc = 0;
 	}
-	FUN_004e9f20();
-	m_flags.m_bit0 = 0;
+	ReleaseDeviceBuffer();
+	m_flags.m_used = 0;
 }
 
 inline cPrimitiveBuffer::~cPrimitiveBuffer()
@@ -1727,7 +1727,7 @@ inline cPrimitiveBuffer::~cPrimitiveBuffer()
 
 inline sD3DVertexBuffer::~sD3DVertexBuffer()
 {
-	FUN_004ea2f0();
+	Release();
 }
 
 inline cD3DVertexBuffer::~cD3DVertexBuffer()

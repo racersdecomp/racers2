@@ -220,8 +220,8 @@ void cCarBrickManager::InitialiseObject()
 				}
 			}
 		}
-		m_unk0x58->m_unk0x29c = new cCarShellManager;
-		m_unk0x58->m_unk0x29c->InitialiseObject(m_unk0x58);
+		m_unk0x58->m_shellManager = new cCarShellManager;
+		m_unk0x58->m_shellManager->InitialiseObject(m_unk0x58);
 	}
 
 	cObject::InitialiseObject();
@@ -271,12 +271,12 @@ void cCarBrickManager::ShutDownObject()
 	m_unk0x58->m_pRenderObject->m_pModel = 0;
 	cObject::ShutDownObject();
 	if (GetControl().GetMemAlloced()) {
-		m_unk0x58->m_unk0x29c->DeleteBricks();
-		cCarShellManager* shell = m_unk0x58->m_unk0x29c;
+		m_unk0x58->m_shellManager->DeleteBricks();
+		cCarShellManager* shell = m_unk0x58->m_shellManager;
 		if (shell) {
 			delete shell;
 		}
-		m_unk0x58->m_unk0x29c = 0;
+		m_unk0x58->m_shellManager = 0;
 		cLegoCarBrick** slot = &m_unk0x64[count - 1];
 		cLegoUniqueBlocks* unique = gTheGameManager.m_pUniqueBlocksManager;
 		if (last >= 0) {
@@ -385,7 +385,7 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	brick->m_unk0x1b0 = (brick->m_unk0x1b0 & ~1) | 4;
 	brick->m_unk0x1b4 = 0.0f;
 	cCollisionSystem::EnableCollisions(brick->GetCollisionObject());
-	cLegoRacer* p = m_unk0x58->m_unk0x1bc;
+	cLegoRacer* p = m_unk0x58->m_racer;
 	int t = p->m_physicsGroup;
 	brick->m_physicsGroup = t + 2;
 	Vector v;
@@ -398,7 +398,7 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	v *= 8000.0f;
 	brick->m_unk0x194 = v;
 	brick->m_unk0x1ac |= 3;
-	m_unk0x58->m_unk0x29c->DetachBrick(p_index);
+	m_unk0x58->m_shellManager->DetachBrick(p_index);
 	gDetachedBricksManager.AddBrick(brick);
 	m_unk0x70--;
 }
@@ -409,7 +409,7 @@ void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 	cLegoCarBrick* brick = m_unk0x64[p_index];
 	gDetachedBricksManager.RemoveBrick(brick);
 	cCollisionSystem::DisableCollisions((cCollisionObject*) brick->GetCollisionObject());
-	brick->m_physicsGroup = m_unk0x58->m_unk0x1bc->m_physicsGroup;
+	brick->m_physicsGroup = m_unk0x58->m_racer->m_physicsGroup;
 	ClearBrickDone(brick->m_unk0x1b0);
 	brick->GetControl().SetPhysicsSleep(0);
 	brick->GetControl().SetRenderSleep(0);
@@ -427,7 +427,7 @@ void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 		brick->m_unk0x1b0 = state | 2;
 		brick->m_unk0x1b8 = p_time;
 	}
-	m_unk0x58->m_unk0x29c->AttachBrick(p_index, brick);
+	m_unk0x58->m_shellManager->AttachBrick(p_index, brick);
 	m_unk0x70++;
 }
 
@@ -447,7 +447,7 @@ void cLegoCarBrick::InitialiseObject()
 	cGeneralMobile::InitialiseObject();
 	GetControl().SetAIData(tAIDataIgnored);
 	if (!GetControl().GetMemAlloced()) {
-		if (m_unk0x18c->m_unk0x58->m_unk0x1bc->CanHaveShield() == 1) {
+		if (m_unk0x18c->m_unk0x58->m_racer->CanHaveShield() == 1) {
 			gTheGameManager.AddToShieldAnimator(m_pRenderObject, 0);
 		}
 	}
@@ -456,7 +456,7 @@ void cLegoCarBrick::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x43f970
 void cLegoCarBrick::ShutDownObject()
 {
-	if (m_unk0x18c->m_unk0x58->m_unk0x1bc->CanHaveShield() == 1) {
+	if (m_unk0x18c->m_unk0x58->m_racer->CanHaveShield() == 1) {
 		gTheGameManager.RemoveFromShieldAnimator(m_pRenderObject);
 	}
 	cGeneralMobile::ShutDownObject();
@@ -553,12 +553,12 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		}
 		static sBrickRotations2 BrickRots;
 		cLegoCar* car = m_unk0x18c->m_unk0x58;
-		cLegoRacer* params = car->m_unk0x1bc;
+		cLegoRacer* params = car->m_racer;
 		Vector base = *car->GetPos();
 		base += params->m_positionOffset;
 		Quaternion rot = *car->GetRot();
 		rot *= params->FUN_inline_GetTilt();
-		params = m_unk0x18c->m_unk0x58->m_unk0x1bc;
+		params = m_unk0x18c->m_unk0x58->m_racer;
 		if (m_unk0x1b0 & 1) {
 			if (params != 0) {
 				m_fadeValue = params->FUN_inline_GetFadeValue();
@@ -720,19 +720,19 @@ int cLegoCarBrick::UpdatePhysics()
 void cLegoCarBrick::CollisionEffectCallBack(cCollisionInfo* p_contact)
 {
 	sMiniFigContact* contact = (sMiniFigContact*) p_contact;
-	cMobilePhysics* mine = contact->m_unk0x28;
-	cMobilePhysics* other = contact->m_unk0x2c;
-	Vector point = contact->m_unk0x00;
+	cMobilePhysics* mine = contact->m_mobileA;
+	cMobilePhysics* other = contact->m_mobileB;
+	Vector point = contact->m_relPos;
 	Vector* pos = mine->GetPos();
 	point.m_x = point.m_x + pos->m_x;
 	point.m_y = point.m_y + pos->m_y;
 	point.m_z = point.m_z + pos->m_z;
-	if (contact->m_unk0x2c == (cMobilePhysics*) cObject::m_pPhysicsObject) {
-		other = contact->m_unk0x28;
+	if (contact->m_mobileB == (cMobilePhysics*) cObject::m_pPhysicsObject) {
+		other = contact->m_mobileA;
 	}
 	sSurface params;
 	other->GetSurfacePropsAtPos(params, point, 1.0f);
-	gpLegoCollisionEffects->FUN_004403f0(&point, contact->m_unk0x30.GetLength(), params.m_colour, params.m_unk0x08);
+	gpLegoCollisionEffects->SpawnSparks(&point, contact->m_impact.GetLength(), params.m_colour, params.m_unk0x08);
 }
 
 // FUNCTION: LEGORACERS2 0x4403d0
@@ -745,7 +745,7 @@ cBGRA::cBGRA(const cRGBA& p_colour)
 }
 
 // FUNCTION: LEGORACERS2 0x4403f0
-void cLegoCollisionEffects::FUN_004403f0(const Vector* p_pos, float p_strength, cBGRA p_colour, float p_scale)
+void cLegoCollisionEffects::SpawnSparks(const Vector* p_pos, float p_strength, cBGRA p_colour, float p_scale)
 {
 	if (p_strength >= 10.0f) {
 		if (p_strength > 30.0f) {

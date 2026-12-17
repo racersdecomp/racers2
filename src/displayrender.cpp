@@ -541,10 +541,9 @@ inline void cDisplay::SetDrawFlags(sRenderEffects effects)
 	}
 }
 
-// The vertex buffer's stream record (an inline accessor: 0x4dd900 expands it, 0x4dd460 calls the
-// out-of-line copy emitted right after it, from inside SetGeometry).
+// The vertex buffer's stream source: Direct3D buffer, base vertex index, stride and FVF.
 // FUNCTION: LEGORACERS2 0x4dd8d0
-inline void cD3DVertexBuffer::FUN_004dd8d0(sSurfaceInfo* p_out)
+inline void cD3DVertexBuffer::GetStreamInfo(sSurfaceInfo* p_out)
 {
 	p_out->m_vertexBuffer = (int) m_entry->m_buffer;
 	p_out->m_baseVertexIndex = m_entryFirst;
@@ -557,7 +556,7 @@ inline void cD3DVertexBuffer::FUN_004dd8d0(sSurfaceInfo* p_out)
 inline void cDisplay::SetGeometry(cD3DVertexBuffer* p_source, cPrimitiveBuffer* p_indices)
 {
 	sSurfaceInfo info;
-	p_source->FUN_004dd8d0(&info);
+	p_source->GetStreamInfo(&info);
 	if (m_streamSource != info.m_vertexBuffer) {
 		m_streamSource = info.m_vertexBuffer;
 		m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) info.m_vertexBuffer, info.m_stride);
@@ -606,12 +605,12 @@ void cDisplay::ProcessAndRenderGeometry(cRenderGroup& p_group)
 			UpdateBumpMapVertices(&p_group);
 		}
 		unsigned int mask = p_group.m_layers.m_effects;
-		sMaterial* material = m_materialList.FUN_004e24c0(mask);
+		sMaterial* material = m_materialList.FindMaterial(mask);
 		if (material->m_numPasses > 0) {
 			sRenderPass* pass = material->m_passes;
 			int count = material->m_numPasses;
 			do {
-				if (pass->FUN_004e2160(&p_group.m_layers) == 1) {
+				if (pass->Apply(&p_group.m_layers) == 1) {
 					DrawGroup(&p_group, indices);
 				}
 				pass++;
@@ -1402,7 +1401,7 @@ void cDisplay::RenderOverlay(sOverlayProps* p_sprite, cTextureBlends& p_blends)
 	}
 	SetTransparency(blend);
 	SetRenderState(D3DRS_ZWRITEENABLE, 0);
-	m_materialList.FUN_004e1e20(&p_blends, 0);
+	m_materialList.ApplyMaterialPass(&p_blends, 0);
 	// original: listing 0x4df3db emits cmp dword ptr [esi+0x40], ebx (0) before fld [esi+0x40] (same bit-pattern float test as FLOAT_BITS in 0x4df7d0)
 	if (*(int*) &sprite->m_angle != 0) {
 		float angle = -sprite->m_angle;
@@ -2083,10 +2082,10 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 		FUN_inline_TexSet()->m_blends[1].m_textureIndex = prim2->m_texture1;
 		FUN_inline_TexSet()->m_blends[1].m_effect = prim2->m_effect1;
 		pass = 1;
-		if (m_materialList.FUN_004e1e20(FUN_inline_TexSet(), 0) == 1) {
+		if (m_materialList.ApplyMaterialPass(FUN_inline_TexSet(), 0) == 1) {
 			do {
 				m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, prim2->m_vertices, sizeof(sPrimVertex2));
-			} while (m_materialList.FUN_004e1e20(FUN_inline_TexSet(), pass++) == 1);
+			} while (m_materialList.ApplyMaterialPass(FUN_inline_TexSet(), pass++) == 1);
 		}
 		break;
 	case tPrimQuad:
@@ -2113,10 +2112,10 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 		FUN_inline_TexSet()->m_blends[1].m_textureIndex = prim2->m_texture1;
 		FUN_inline_TexSet()->m_blends[1].m_effect = prim2->m_effect1;
 		pass = 1;
-		if (m_materialList.FUN_004e1e20(FUN_inline_TexSet(), 0) == 1) {
+		if (m_materialList.ApplyMaterialPass(FUN_inline_TexSet(), 0) == 1) {
 			do {
 				m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, prim2->m_vertices, sizeof(sPrimVertex2));
-			} while (m_materialList.FUN_004e1e20(FUN_inline_TexSet(), pass++) == 1);
+			} while (m_materialList.ApplyMaterialPass(FUN_inline_TexSet(), pass++) == 1);
 		}
 		break;
 	case tPrimScreenTriangle: {
@@ -2168,10 +2167,10 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 		FUN_inline_TexSet()->m_blends[1].m_textureIndex = prim2->m_texture1;
 		FUN_inline_TexSet()->m_blends[1].m_effect = prim2->m_effect1;
 		pass = 1;
-		if (m_materialList.FUN_004e1e20(FUN_inline_TexSet(), 0) == 1) {
+		if (m_materialList.ApplyMaterialPass(FUN_inline_TexSet(), 0) == 1) {
 			do {
 				m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, triVerts, sizeof(sScreenVertex2));
-			} while (m_materialList.FUN_004e1e20(FUN_inline_TexSet(), pass++) == 1);
+			} while (m_materialList.ApplyMaterialPass(FUN_inline_TexSet(), pass++) == 1);
 		}
 		break;
 	}
@@ -2224,7 +2223,7 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 		FUN_inline_TexSet()->m_blends[1].m_textureIndex = prim2->m_texture1;
 		FUN_inline_TexSet()->m_blends[1].m_effect = prim2->m_effect1;
 		pass = 0;
-		while (m_materialList.FUN_004e1e20(FUN_inline_TexSet(), pass++) == 1) {
+		while (m_materialList.ApplyMaterialPass(FUN_inline_TexSet(), pass++) == 1) {
 			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, quadStrip, sizeof(sScreenVertex2));
 		}
 		break;

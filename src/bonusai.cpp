@@ -243,7 +243,7 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 		}
 	}
 
-	if (((cLegoCar*) m_car)->m_unk0x1d8 == 0) {
+	if (((cLegoCar*) m_car)->m_wheelsOnGround == 0) {
 		m_unk0x268 = p_time + m_unk0x268;
 		if (m_unk0x268 > k_unk0x531fc0) {
 			steer = 0.0f;
@@ -374,8 +374,8 @@ void cBonusAIObject::PinkMe()
 		m_car->FUN_inline_MobileBody()->ZeroKineticEnergy();
 	}
 	else {
-		car->m_unk0x1bc->SetPosition(pos, 0);
-		car->m_unk0x1bc->SetOrientation(rot, 0);
+		car->m_racer->SetPosition(pos, 0);
+		car->m_racer->SetOrientation(rot, 0);
 		car->FUN_inline_MobileBody()->SetPos(pos);
 		car->FUN_inline_MobileBody()->SetRot(rot);
 		car->RequestKillMotion(cAtomPhysics::PhysicsDeltaTime * 4.0f);

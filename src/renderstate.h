@@ -3,17 +3,13 @@
 
 #include "textureblend.h"
 
-// Render-state lists built for each material by the large material builders 0x4e2850 / 0x4e4fd0.
-// These are the tail of the compilation unit that starts at 0x4e1930 (see renderstate.cpp).
-// All struct and class names here are guesses.
+// Materials as lists of Direct3D 8 state assignments: cMaterialList holds one sMaterial per texture-layer
+// combination (map type mask), each with up to four passes. All struct and class names here are guesses.
 
-// One Direct3D 8 state assignment. The values stored by 0x4e4fd0 are unmistakably D3DRENDERSTATETYPE
-// (27 ALPHABLENDENABLE, 15 ALPHATESTENABLE, 19 SRCBLEND, 20 DESTBLEND) for type 0 and
-// D3DTEXTURESTAGESTATETYPE (1 COLOROP, 2 COLORARG1, 4 ALPHAOP, 18 MIPFILTER, 24
-// TEXTURETRANSFORMFLAGS ...) for type 1.
-// The m_type values 2 - 6 of a computed render state (sRenderPass::FUN_004e2160): 2 and 3 read cDisplay::FUN_004dff90 /
-// FUN_004dffa0, 4 = the alpha of cDisplay::m_drawMaterial.Ambient as the top byte, 5 = that alpha scaled by cDisplay::m_customAlpha,
-// 6 = scaled by 1 - m_customAlpha. Names are ours.
+// Where a render state's value comes from when it is computed as the pass is applied (sRenderState::m_type;
+// see sRenderPass::Apply): 2 and 3 read cDisplay::FUN_004dff90 / FUN_004dffa0; the alpha sources give opaque
+// white with the alpha of cDisplay::m_drawMaterial.Ambient (4), that alpha scaled by m_customAlpha (5) or by
+// 1 - m_customAlpha (6). Names are ours.
 enum eRenderStateSource {
 	c_renderStateSource2 = 2,
 	c_renderStateSource3 = 3,
@@ -22,10 +18,11 @@ enum eRenderStateSource {
 	c_renderStateAlphaInvScaled = 6
 };
 
+// One state assignment: SetRenderState (D3DRENDERSTATETYPE) or SetTextureStageState (D3DTEXTURESTAGESTATETYPE).
 // SIZE 0x10
 struct sRenderState {
 	sRenderState() : m_type(7) {} // the state of a fresh list node (0x4abea0)
-	// Inline in the original; out of line (COMDAT) where the inliner's budget ran out in the material builders.
+	// Inline; out-of-line copy where the inliner budget runs out.
 	// FUNCTION: LEGORACERS2 0x4e4e60
 	sRenderState(int p_state, int p_value) // render state
 	{
@@ -43,16 +40,15 @@ struct sRenderState {
 		m_stage = p_stage;
 	}
 
-	// A render state whose value is computed when the pass is applied (sRenderPass::FUN_004e2160; see
-	// eRenderStateSource). m_value is not stored. Small enough to stay inline after the builders' inliner budget
-	// ran out.
+	// A render state whose value is computed when the pass is applied (see eRenderStateSource); m_value is not
+	// stored.
 	sRenderState(eRenderStateSource p_source, int p_state)
 	{
 		m_type = p_source;
 		m_state = p_state;
 	}
 
-	~sRenderState() {} // see renderstate.cpp: the static arrays of 0x4e2850 / 0x4e4fd0 register atexit destructors
+	~sRenderState() {} // empty but user-declared: the static state arrays register atexit destructors
 
 	int m_type;  // 0x00 0 = render state, 1 = texture stage state
 	int m_state; // 0x04
@@ -62,7 +58,7 @@ struct sRenderState {
 
 // SIZE 0x14
 struct sRenderStateNode {
-	// Inline; the out-of-line copy is the element constructor of the material list's node array (iterator).
+	// Inline; the out-of-line copy is the element constructor of cMaterialList's node array.
 	// FUNCTION: LEGORACERS2 0x4abea0
 	sRenderStateNode() {}
 
@@ -74,26 +70,26 @@ struct cTextureBlends;
 
 // SIZE 0x30
 struct sRenderPass {
-	// Inline in the original (out of line where the budget ran out).
+	// Records the map type bound to a texture stage. Inline; out-of-line copy where the inliner budget runs out.
 	// FUNCTION: LEGORACERS2 0x4e4ea0
-	void FUN_004e4ea0(int p_value, int p_index)
+	void SetStageMapType(int p_mapType, int p_stage)
 	{
-		m_unk0x00[p_index] = p_value;
-		if (m_maxIndex < p_index) {
-			m_maxIndex = p_index;
+		m_stageMapTypes[p_stage] = p_mapType;
+		if (m_maxIndex < p_stage) {
+			m_maxIndex = p_stage;
 		}
 	}
 
-	void FUN_004e5e70(sRenderStateNode* p_node, int p_stage, int p_state, int p_value);
-	void FUN_004e5ea0(sRenderStateNode* p_node); // push front
-	void FUN_004e2490();                         // sets the value of every MIPFILTER (0x12) texture stage state to 1
-	int FUN_004e2160(cTextureBlends* p_tex);     // applies the pass to the display
+	void PushTextureStageState(sRenderStateNode* p_node, int p_stage, int p_state, int p_value);
+	void PushState(sRenderStateNode* p_node); // push front
+	void UsePointMipFilter();                 // sets every D3DTSS_MIPFILTER assignment to D3DTEXF_POINT
+	int Apply(cTextureBlends* p_tex);         // sets the states and textures; returns m_drawsGeometry
 
-	int m_unk0x00[8];          // 0x00 -1 when unused; index = texture stage, value = texture slot id of the material
+	int m_stageMapTypes[8];    // 0x00 index = texture stage, value = map type of the layer to bind; -1 = none
 	sRenderStateNode* m_head;  // 0x20
 	int m_unk0x24;             // 0x24
-	int m_maxIndex;            // 0x28 highest index of m_unk0x00 that was set
-	int m_unk0x2c;             // 0x2c returned by FUN_004e2160
+	int m_maxIndex;            // 0x28 highest stage set in m_stageMapTypes
+	int m_drawsGeometry;       // 0x2c 1 = draw the geometry after Apply; 0 = state-only pass
 };
 
 // SIZE 0xc4
@@ -121,27 +117,26 @@ struct sMaterialSlot {
 	int m_e;         // 0x18
 };
 
-// Owner of the material builders: the object returned by 0x4e27c0 is one of m_materials.
-// Lives at offset 0x25148 of cDisplay.
+// The materials, built on demand per map type mask, and the device capability tables behind the choice.
+// Member of cDisplay at 0x25148.
 // SIZE 0x3620
 class cMaterialList {
 public:
-	// The counts are stored in member declaration order, before m_unk0x35f8's constructor (0x479490):
-	// init-list form (inl2; 0x4ab9e0).
+	// Init-list form: the counts are stored before m_unk0x35f8 is constructed.
 	cMaterialList() : m_numMaterials(0), m_numNodes(0) {}
 
-	void FUN_004e1960();           // initialises the index table and the capability tables
-	unsigned int FUN_004e1c30(unsigned int p_mask); // drops the best supported tier from the mask
-	int FUN_004e1c80(int p_type);  // is the texture operation supported by the current adapter
-	int FUN_004e1dd0(int p_slot);
-	int FUN_004e1e20(cTextureBlends* p_tex, int p_pass);
-	sMaterial* FUN_004e24c0(int p_id);
-	sMaterial* FUN_004e27c0(int p_id);
-	int FUN_004e2850(cRenderGroup* p_group, int p_nvidia);
-	int FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia);
-	void FUN_004e5eb0(sMaterial* p_material, int p_pass, const sRenderState* p_states, int p_count);
-	int FUN_004e5f30(sMaterial* p_material, cRenderGroup* p_group, int p_flag);
-	void FUN_004e6360(int p_id, int p_other);
+	void InitializeTables(); // clears the index table and fills the tier and stage setup tables
+	unsigned int DropTopTierMapType(unsigned int p_mask); // removes the highest-priority map type in the mask
+	int IsTextureOpSupported(int p_type);                 // D3DTEXTUREOP against the adapter's TextureOpCaps
+	int IsStageSetupSupported(int p_slot);                // both ops of m_slots[p_slot]
+	int ApplyMaterialPass(cTextureBlends* p_tex, int p_pass);
+	sMaterial* FindMaterial(int p_id);
+	sMaterial* AddMaterial(int p_id);
+	int BuildSingleMapMaterial(cRenderGroup* p_group, int p_nvidia); // UNSURE-NAME
+	int BuildMultiMapMaterial(cRenderGroup* p_group, int p_nvidia);  // UNSURE-NAME
+	void AddRenderStates(sMaterial* p_material, int p_pass, const sRenderState* p_states, int p_count);
+	int ValidateNewMaterial(sMaterial* p_material, cRenderGroup* p_group, int p_flag); // rolls back on failure
+	void AliasMaterial(int p_id, int p_other); // makes mask p_id use p_other's material
 
 	sMaterial m_materials[32];       // 0x0000
 	sRenderStateNode m_nodes[256];   // 0x1880

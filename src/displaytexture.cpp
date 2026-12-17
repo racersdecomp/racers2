@@ -1699,13 +1699,13 @@ void cDisplay::ReleaseDeviceResources()
 	}
 	for (i = 0; i < 0x80; i++) {
 		if (m_vertexBuffers[i].m_flagsRaw & 1) {
-			m_vertexBuffers[i].FUN_004ea340();
+			m_vertexBuffers[i].ReleaseDeviceBuffer();
 		}
 	}
 	for (i = 0; i < 5000; i++) {
-		if (m_indexBuffers[i].m_flags.m_bit0) {
-			m_indexBuffers[i].FUN_004e9f20();
-			m_indexBuffers[i].m_flags.m_bit2 = 0;
+		if (m_indexBuffers[i].m_flags.m_used) {
+			m_indexBuffers[i].ReleaseDeviceBuffer();
+			m_indexBuffers[i].m_flags.m_directAccess = 0;
 		}
 	}
 	for (i = 0; i < 5000; i++) {
@@ -1939,19 +1939,19 @@ int cDisplay::RestoreDeviceResources()
 	}
 	for (i = 0; i < 0x80; i++) {
 		if ((m_vertexBuffers[i].m_flagsRaw & 1) && (m_vertexBuffers[i].m_flagsRaw & 2) == 2) {
-			if (!m_vertexBuffers[i].FUN_004ea130()) {
+			if (!m_vertexBuffers[i].CreateDeviceBuffer()) {
 				return 0;
 			}
-			m_vertexBuffers[i].FUN_004ea180();
+			m_vertexBuffers[i].Upload();
 			restoredVertexBuffers++;
 		}
 	}
 	for (i = 0; i < 5000; i++) {
 		if ((m_indexBuffers[i].m_flagsRaw & 1) && (m_indexBuffers[i].m_flagsRaw & 0x10) == 0x10) {
-			if (!m_indexBuffers[i].FUN_004e9ef0()) {
+			if (!m_indexBuffers[i].CreateDeviceBuffer()) {
 				return 0;
 			}
-			m_indexBuffers[i].FUN_004e9f40();
+			m_indexBuffers[i].Upload();
 			m_indexBuffers[i].m_flagsRaw = ((m_indexBuffers[i].m_flagsRaw & 2) << 1) | (m_indexBuffers[i].m_flagsRaw & 0xfffffffb);
 			restoredIndexBuffers++;
 		}
@@ -1966,19 +1966,19 @@ int cDisplay::RestoreDeviceResources()
 	}
 	for (i = 0; i < 0x80; i++) {
 		if ((m_vertexBuffers[i].m_flagsRaw & 1) && !(m_vertexBuffers[i].m_flagsRaw & 2)) {
-			if (!m_vertexBuffers[i].FUN_004ea130()) {
+			if (!m_vertexBuffers[i].CreateDeviceBuffer()) {
 				return 0;
 			}
-			m_vertexBuffers[i].FUN_004ea180();
+			m_vertexBuffers[i].Upload();
 			restoredVertexBuffers++;
 		}
 	}
 	for (i = 0; i < 5000; i++) {
 		if ((m_indexBuffers[i].m_flagsRaw & 1) && !(m_indexBuffers[i].m_flagsRaw & 0x10)) {
-			if (!m_indexBuffers[i].FUN_004e9ef0()) {
+			if (!m_indexBuffers[i].CreateDeviceBuffer()) {
 				return 0;
 			}
-			m_indexBuffers[i].FUN_004e9f40();
+			m_indexBuffers[i].Upload();
 			m_indexBuffers[i].m_flagsRaw = ((m_indexBuffers[i].m_flagsRaw & 2) << 1) | (m_indexBuffers[i].m_flagsRaw & 0xfffffffb);
 			restoredIndexBuffers++;
 		}

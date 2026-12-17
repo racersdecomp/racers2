@@ -69,8 +69,8 @@ void cScriptActor::Initialise()
 	}
 
 	if (m_faceTexturesRequired) {
-		m_nextExpression = ((cLegoSkeleton*) m_owner)->m_unk0x39c;
-		int group = m_nextExpression->m_unk0x84;
+		m_nextExpression = ((cLegoSkeleton*) m_owner)->m_miniFig;
+		int group = m_nextExpression->m_headID;
 		cBodypartManager* db = gTheGameManager.m_pBodypartManager;
 		for (int i = 0; i < 8; i++) {
 			db->CacheFace(group, i, 1);
@@ -82,7 +82,7 @@ void cScriptActor::Initialise()
 void cScriptActor::Shutdown()
 {
 	if (m_faceTexturesRequired) {
-		int faceId = m_nextExpression->m_unk0x84;
+		int faceId = m_nextExpression->m_headID;
 		cBodypartManager* bodyParts = gTheGameManager.m_pBodypartManager;
 
 		if (bodyParts) {
@@ -280,7 +280,7 @@ void cScriptActor::SetNextExpression(int p_state, float p_length)
 	m_state = p_state;
 	m_stateLength = p_length;
 	m_stateTime = 0.0f;
-	m_nextExpression = ((cLegoSkeleton*) m_owner)->m_unk0x39c;
+	m_nextExpression = ((cLegoSkeleton*) m_owner)->m_miniFig;
 
 	if (p_state == tExpressionTalk || p_state == tExpressionTalkSad) {
 		m_toggle = 0;
@@ -348,7 +348,7 @@ void cScriptActor::SetupPodiumActor()
 		cLegoNormalRacer* player = (cLegoNormalRacer*) params->m_pRacer[i];
 
 		if (player->m_raceProgress->GetRacePosition() == want) {
-			m_owner = player->m_unk0x1f4->m_unk0x64;
+			m_owner = player->m_unk0x1f4->m_body;
 			player->SetModeStanding();
 			return;
 		}
