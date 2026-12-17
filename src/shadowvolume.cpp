@@ -606,15 +606,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 		if ((upY = up.Dot(Vector(0.0f, 1.0f, 0.0f))) >= 0.5f) {
 			float fade = p_inst.m_fade;
 			float strength = (1.0f - fade) * ((upY - 0.5f) * 2.0f);
-			unsigned int alpha = FloatToInt(strength * 255.0f);
-			if (alpha & 0x80000000) {
-				alpha = 0;
-			}
-			else if (alpha > 0xff) {
-				alpha = 0xff;
-			}
-
-			colour.FUN_inline_Scale(alpha);
+			colour *= strength;
 			fwd.m_x = matrix.Get(2);
 			fwd.m_y = 0;
 			fwd.m_z = matrix.Get(8);
@@ -690,15 +682,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 								}
 
 								colour2 = colour;
-								unsigned int alpha2 = FloatToInt((1.0f - depth * 0.1f) * strength * 255.0f);
-								if (alpha2 & 0x80000000) {
-									alpha2 = 0;
-								}
-								else if (alpha2 > 0xff) {
-									alpha2 = 0xff;
-								}
-
-								colour2.FUN_inline_Scale(alpha2);
+								colour2 *= (1.0f - depth * 0.1f) * strength;
 								vb->SetVertex(0);
 								do {
 									r = *vb->GetVector();

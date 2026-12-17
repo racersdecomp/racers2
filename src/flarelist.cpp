@@ -172,7 +172,7 @@ void cEffectFlares::StopFlare(int p_handle)
 void cEffectFlares::SetBrightness(int p_handle, float p_alpha)
 {
 	cBGRA color = m_entries[p_handle].m_color;
-	color.FUN_inline_Scale(FUN_inline_ClampByte(FloatToInt(p_alpha * 255.0f)));
+	color *= p_alpha;
 	m_entries[p_handle].m_node->m_colour = color;
 }
 

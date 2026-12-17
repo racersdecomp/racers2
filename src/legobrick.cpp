@@ -759,16 +759,7 @@ void cLegoCollisionEffects::SpawnSparks(const Vector* p_pos, float p_strength, c
 		if (p_scale > 0.5f) {
 			p_scale = 0.5f;
 		}
-		float scaled = p_scale * 0.4f;
-		p_scale = scaled * 255.0f;
-		unsigned int alpha = FloatToInt(p_scale);
-		if ((alpha & 0x80000000) != 0) {
-			alpha = 0;
-		}
-		else if (alpha > 0xff) {
-			alpha = 0xff;
-		}
-		p_colour.FUN_inline_Scale(alpha);
+		p_colour *= p_scale * 0.4f;
 		Vector at = *p_pos;
 		at.m_x += (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
 		at.m_z += (cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f - 0.25f;
