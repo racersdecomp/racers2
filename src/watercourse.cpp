@@ -28,7 +28,7 @@ static int g_waterOctaves[4] = {65536, 32768, 16384, 50000};
 
 // FUNCTION: LEGORACERS2 0x500290
 sInitWaterCourse::sInitWaterCourse()
-	: m_head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_origin(0.0f, 0.0f, 0.0f)
+	: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_origin(0.0f, 0.0f, 0.0f)
 {
 	m_numPoints = 8;
 
@@ -61,9 +61,9 @@ sInitWaterCourse::sInitWaterCourse()
 }
 
 // FUNCTION: LEGORACERS2 0x5004e0
-cWaterCourse::cWaterCourse(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
+cWaterCourse::cWaterCourse(sInitWaterCourse* p_desc) : cObject(tGeneral, p_desc, 0)
 {
-	memcpy(&m_desc, p_desc, sizeof(m_desc));
+	m_desc = *p_desc;
 	m_pathMesh = 0;
 	m_gridMesh = 0;
 	m_segments = 0;

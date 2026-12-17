@@ -20,13 +20,12 @@ struct sWaterPoint {
 };
 
 // Description of a water course, 0x438 bytes; the object keeps a copy at +0x58. Starts with the
-// common sObjectDesc head (flags and two names) but has two file names where sObjectDesc has its
+// common sInitCObject head (flags 0, "NoName", no parent by default) but has two file names where sObjectDesc has its
 // placement.
 // SIZE 0x438
-struct sInitWaterCourse {
+struct sInitWaterCourse : public sInitCObject {
 	sInitWaterCourse(); // 0x500290
 
-	sInitCObject m_head;  // 0x000 flags 0, "NoName", no parent
 	sFileName m_texture0;      // 0x034 texture of layer 0 (empty = none)
 	sFileName m_texture1;      // 0x0b4 texture of layer 4 (empty = none)
 	Vector m_origin;           // 0x134 position of the course
@@ -83,7 +82,7 @@ class cWaterCourse : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cWaterCourse(sObjectDesc* p_desc); // 0x5004e0, out of line
+	cWaterCourse(sInitWaterCourse* p_desc); // 0x5004e0, out of line
 
 	virtual void InitialiseObject();           // 0x500580: build the meshes
 	virtual int UpdateObject(float p_time);  // VTable0x18: 0x500e60: scroll the textures
@@ -112,7 +111,7 @@ public:
 	cRegisterWaterCourse(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x501af0
-	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWaterCourse((sObjectDesc*) p_desc); }
+	virtual cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWaterCourse((sInitWaterCourse*) p_desc); }
 };
 
 extern cObjectFactory* g_unk0x54ba5c;
