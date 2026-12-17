@@ -25,9 +25,9 @@
 cObjectFactory* g_unk0x5478f8 = &g_shootingStarsFactory;
 
 // FUNCTION: LEGORACERS2 0x479060
-cShootingStars::cShootingStars(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
+cShootingStars::cShootingStars(sInitShootingStars* p_desc) : cObject(tGeneral, p_desc, 0)
 {
-	m_params = *(sShootingStarsDesc*) p_desc;
+	m_params = *p_desc;
 	m_mesh = 0;
 	m_stars = 0;
 }
