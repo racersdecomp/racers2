@@ -4,26 +4,28 @@
 #include "inputdevice.h"
 
 
-// Joystick (vtable 0x536e70, 0x2124 bytes, type 3) with force feedback, in the DirectInput unit
-// 0x4ec650 - 0x4ee6b0. All names are guesses.
+// DirectInput joystick (0x2124 bytes) with force feedback. The PS2 build has no counterpart, so the
+// names here follow the DirectInput calls and fields each function or member feeds.
 
 extern HRESULT g_effectResult;
 class cJoystick;
 extern cJoystick* g_pJoystick;
 
-LPCDIEFFECT FUN_004ec820(int p_type, float p_a, float p_b);
-LPCDIEFFECT FUN_004eca50(int p_type, float p_a);
-LPCDIEFFECT FUN_004ecbe0(int p_type, float p_a);
-LPCDIEFFECT FUN_004ecd70(int p_type, float p_a, float p_b);
-LPCDIEFFECT FUN_004ed030(int p_type, float p_a, float p_b);
-LPCDIEFFECT FUN_004ed250(int p_type, float p_a, float p_b, float p_c);
-LPCDIEFFECT FUN_00473140(int p_type, float p_a, float p_b, float p_c);
+// DIEFFECT builders, one static structure each; p_numAxes is DIEFFECT::cAxes.
+LPCDIEFFECT BuildConstantForceEffect(int p_numAxes, float p_x, float p_y);
+LPCDIEFFECT BuildSpringEffect(int p_numAxes, float p_coefficient);
+LPCDIEFFECT BuildFrictionEffect(int p_numAxes, float p_coefficient);
+LPCDIEFFECT BuildJoltEffect(int p_numAxes, float p_x, float p_y); // short constant force with an envelope
+LPCDIEFFECT BuildSineEffect(int p_numAxes, float p_frequency, float p_magnitude);
+LPCDIEFFECT BuildRumbleEffect(int p_numAxes, float p_frequency, float p_magnitude, float p_duration); // timed sine
+LPCDIEFFECT BuildSquareEffect(int p_numAxes, float p_a, float p_b, float p_c); // UNSURE-NAME: returns no effect
 
 extern cInputManager g_inputManager;
-BOOL CALLBACK FUN_004edb50(const DIDEVICEINSTANCE* p_instance, void* p_ref);
-BOOL CALLBACK FUN_004edbd0(const DIDEVICEOBJECTINSTANCE* p_object, void* p_ref);
+BOOL CALLBACK EnumJoysticksCallback(const DIDEVICEINSTANCE* p_instance, void* p_ref);
+BOOL CALLBACK EnumJoystickAxesCallback(const DIDEVICEOBJECTINSTANCE* p_object, void* p_ref);
 
-int FUN_004aed00(LPDIRECTINPUTDEVICE8 p_device, HRESULT p_result, const char* p_what);
+// Returns 1 if p_result is success.
+int CheckDirectInputResult(LPDIRECTINPUTDEVICE8 p_device, HRESULT p_result, const char* p_what);
 
 // Force effect slots: cJoystick::m_effects index and cForceEffect's p_type, named after the Apply* method that
 // drives each. UNSURE-NAME
@@ -37,43 +39,46 @@ enum eForceEffectType {
 	tForceEffectRumble = 6
 };
 
+// One DirectInput effect of a device.
 // SIZE 0xe4
 class cForceEffect {
 public:
 	cForceEffect();
 	~cForceEffect(); // empty, out of line (FOLDED 0x479030)
-	cForceEffect(LPDIRECTINPUTDEVICE8 p_device, unsigned int p_type, unsigned int p_count);
-	void FUN_004ed520(float p_a, float p_b);
-	void FUN_004ed580(float p_a);
-	void FUN_004ed5e0(float p_a);
-	void FUN_004ed640(float p_a, float p_b);
-	void FUN_004ed6a0(float p_a, float p_b);
-	void FUN_004ed700(float p_a, float p_b, float p_c);
-	void FUN_004ed760(float p_a, float p_b, float p_c);
-	int FUN_004ed7c0();
-	int FUN_004ed810();
+	cForceEffect(LPDIRECTINPUTDEVICE8 p_device, unsigned int p_type, unsigned int p_numAxes);
+	// Set* rebuild the DIEFFECT and SetParameters it with DIEP_START.
+	void SetConstantForce(float p_x, float p_y);
+	void SetSpring(float p_coefficient);
+	void SetFriction(float p_coefficient);
+	void SetJolt(float p_x, float p_y);
+	void SetSine(float p_frequency, float p_magnitude);
+	void SetRumble(float p_frequency, float p_magnitude, float p_duration);
+	void SetSquare(float p_a, float p_b, float p_c);
+	int Stop();
+	int Release(); // unload and release the effect
 
 	LPDIRECTINPUTDEVICE8 m_device; // 0x00
 	LPDIRECTINPUTEFFECT m_effect;  // 0x04
-	int m_unk0x08;                 // 0x08
-	int m_unk0x0c;                 // 0x0c
+	int m_playing;                 // 0x08 started, not yet stopped
+	int m_numAxes;                 // 0x0c DIEFFECT::cAxes, at most 2
 	char m_unk0x10[0xd0];          // 0x10
 	int m_unk0xe0;                 // 0xe0
 };
 
+// One axis of the DIJOYSTATE and its DIPROP_RANGE.
 // SIZE 0x1c
 class cJoystickAxis {
 public:
 	cJoystickAxis();
-	void FUN_004edc10(int p_state, int p_offset, LPDIRECTINPUTDEVICE8 p_device);
-	void FUN_004edfc0();
-	int FUN_004edc50(float p_min, float p_max);
-	float FUN_004edcf0();
+	void Initialise(int p_state, int p_offset, LPDIRECTINPUTDEVICE8 p_device);
+	void ExtendRange(); // widen the range on the side the stick rests far towards. UNSURE-NAME
+	int SetRange(float p_min, float p_max);
+	float GetPosition(); // -1 to 1
 	void UpdateRange() { m_range = m_max - m_min; }
 
 	LPDIRECTINPUTDEVICE8 m_device; // 0x00
 	int m_offset;                  // 0x04
-	int m_unk0x08;                 // 0x08
+	int m_rangeSet;                // 0x08 SetProperty(DIPROP_RANGE) succeeded
 	int* m_value;                  // 0x0c
 	float m_range;                 // 0x10
 	float m_min;                   // 0x14
@@ -84,16 +89,16 @@ public:
 class cJoystick : public cInputDevice {
 public:
 	cJoystick();
-	int FUN_004ed9a0(const DIDEVICEINSTANCE* p_instance);
-	void FUN_004ed950();
-	void FUN_004edf20();
-	int FUN_004edd20(const DIDEVICEOBJECTINSTANCE* p_object);
-	int FUN_004ee0c0();
-	int FUN_004ee110();
-	void FUN_004ee160();
-	void FUN_004ee190(cJoystick* p_joystick);
-	void FUN_004ee600();
-	void FUN_004ee660(int p_flag);
+	int Initialise(const DIDEVICEINSTANCE* p_instance);
+	void InitialiseAxes();
+	void CalibrateAxes(); // on the first non-zero input. UNSURE-NAME
+	int EnumAxis(const DIDEVICEOBJECTINSTANCE* p_object); // counts force feedback actuator axes
+	int Acquire();
+	int Unacquire();
+	void ResetForceFeedback();
+	void CreateForceEffects(cJoystick* p_joystick);
+	void ReleaseForceEffects();
+	void SetAutoCentre(int p_flag);
 	LPDIRECTINPUTDEVICE8 GetDevice() { return m_device; }
 
 	virtual int UpdateFromHardware(int p_flag);
@@ -130,8 +135,8 @@ public:
 	int m_numForceAxes;            // 0x20c0
 	DIJOYSTATE m_state;            // 0x20c4
 	int m_acquired;                // 0x2114
-	int m_unk0x2118;               // 0x2118
-	int m_unk0x211c;               // 0x211c
+	int m_initialised;             // 0x2118
+	int m_seenInput;               // 0x211c an axis has read non-zero
 	int m_forceEnabled;            // 0x2120
 };
 
