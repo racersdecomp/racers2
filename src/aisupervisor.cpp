@@ -470,7 +470,7 @@ int cLegoRacer::UpdateObject(float p_time)
 				ai->m_savedRot2.CreateLineOfSightOri(t->m_quads[index].m_dir, none, up, 0);
 			}
 		}
-		ai->m_unk0x238 = 0;
+		ai->m_reverseCount = 0;
 		ai->m_hasSaved2 = 1;
 		// One PlaySound call (PS2: a single call after an `s0 != -1` test). c2 threads the -1 test on every edge
 		// where `sound` is a constant (THREAD-1), so each arm reaches the call directly and the 20-byte

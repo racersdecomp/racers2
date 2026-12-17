@@ -86,8 +86,8 @@ cMechAIObject::cMechAIObject(sObjectDesc* p_desc) : cLegoAIObject(p_desc)
 void cMechAIObject::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_unk0x240 = gpRaceData->m_currentDifficulty;
-	m_unk0x24c = gpRaceData->m_currentDifficulty;
+	m_skill = gpRaceData->m_currentDifficulty;
+	m_powerSkill = gpRaceData->m_currentDifficulty;
 	m_unk0x244 = 0.3f;
 	m_unk0x250 = 1.0f;
 	m_unk0x248 = 1.0f;
@@ -105,12 +105,12 @@ void cMechAIObject::ResetObject()
 
 	float f = g_unk45 * 0.5f;
 	float scaled = f * gpRaceData->m_currentDifficulty;
-	m_unk0x254 = scaled + f;
+	m_maxSpeed = scaled + f;
 	m_state = tAIStateWaiting;
 	m_unk0x2a8 = 10000.0f;
 	m_dir = Vector(0.0f, 0.0f, 1.0f);
 	m_forward = 1;
-	m_unk0x26c = 1;
+	m_locked = 1;
 	m_aiReachedTarget = 1;
 	m_tick = 1;
 	m_speed = 0.0f;
@@ -120,7 +120,7 @@ void cMechAIObject::ResetObject()
 	m_unk0x2b8 = 0.0f;
 	m_unk0x2d8 = 0.0f;
 	m_unk0x2bc = 0.0f;
-	m_unk0x23c = 0.0f;
+	m_saveTimer = 0.0f;
 	m_target = 0;
 	sAINear* entry = m_near;
 	for (; entry != &m_near[32]; entry++) {
@@ -152,11 +152,11 @@ int cMechAIObject::UpdateObject(float p_time)
 	}
 
 	m_unk0x2bc += p_time;
-	m_unk0x23c -= p_time;
-	if (m_unk0x23c < 0.0f) {
+	m_saveTimer -= p_time;
+	if (m_saveTimer < 0.0f) {
 		m_savedPos = *m_car->GetPos();
 		m_savedRot = *m_car->GetRot();
-		m_unk0x23c = 2.0f;
+		m_saveTimer = 2.0f;
 	}
 
 	m_tick++;
@@ -210,7 +210,7 @@ int cMechAIObject::UpdateObject(float p_time)
 		m_unk0x2bc = 0.0f;
 	}
 
-	if (m_tick == 0x11 && m_unk0x26c == 0) {
+	if (m_tick == 0x11 && m_locked == 0) {
 		ExaminePerception();
 	}
 
@@ -224,7 +224,7 @@ int cMechAIObject::UpdateObject(float p_time)
 		m_unk0x2a8 -= p_time;
 		if (m_unk0x2a8 < 0.0f) {
 			m_state = tAIStateDriving;
-			m_unk0x26c = 0;
+			m_locked = 0;
 		}
 		break;
 	}
@@ -241,7 +241,7 @@ int cMechAIObject::UpdateObject(float p_time)
 		m_unk0x2a8 -= p_time;
 		if (m_unk0x2a8 < 0.0f) {
 			m_state = tAIStateDriving;
-			m_unk0x26c = 0;
+			m_locked = 0;
 		}
 	}
 	else if (m_unk0x2c0 > g_unk2p5) {
@@ -399,7 +399,7 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 			}
 		}
 
-		if (m_speed > m_unk0x254) {
+		if (m_speed > m_maxSpeed) {
 			m_input.SetBit0(0);
 		}
 
@@ -697,7 +697,7 @@ void cMechAIObject::PinkMe()
 	m_car->FUN_inline_MobileBody()->SetRot(rot);
 	m_car->FUN_inline_MobileBody()->ZeroKineticEnergy();
 	m_state = tAIStateDriving;
-	m_unk0x26c = 0;
+	m_locked = 0;
 	m_input.SetBit0(0);
 	m_input.SetBit1(0);
 	m_input.SetBit2(0);
