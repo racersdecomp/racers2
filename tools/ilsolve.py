@@ -3648,9 +3648,9 @@ def run_specs(a, specs, solved_name='solved.tsv'):
     return results, S
 
 
-# (unit, addr, commit of the landed fix, E-kinds one of which the winning path must use). The pre-fix source is
-# HEAD's src/UNIT with the fix commit's change to that file reverted (three-way `git merge-file`: the old file
-# itself stops compiling as soon as a header it uses changes), the landed one is HEAD's src/UNIT.
+# (unit, addr, commit of the landed fix, E-kinds one of which the winning path must use). The pre-fix source is the
+# current src/UNIT with the fix undone (iltools_selftest.UNFIX), the landed one is src/UNIT itself.
+# racemanager 0x40c460 (3c6355d9, E32 dup59) has no row: its double-paren site was rewritten with FSUM / FDIV macros.
 SELFTEST = [('displaytexture.cpp', '0x4d8950', 'b7d6c1d2', {'E1'}),
             ('legocar.cpp', '0x445a80', 'b7d6c1d2', {'E7'}),
             ('worldrain.cpp', '0x46d3c0', 'b7d6c1d2', {'E3'}),
@@ -3662,52 +3662,23 @@ SELFTEST = [('displaytexture.cpp', '0x4d8950', 'b7d6c1d2', {'E1'}),
             # covered only by deep3-d's shape checks (notes/workers/deep3-d.md), not by this row.
             ('netsession.cpp', '0x4b1fa0', 'b70decee', {'E16'}),
             ('slizerdisk.cpp', '0x48c540', '10eedcce', {'E26'}),      # res1: embed (x87 operand rank), 1 run
-            ('racemanager.cpp', '0x40c460', '3c6355d9', {'E32'}),     # ng21/op24: dup59 (double op_59 fp-pseudo)
             ('spline.cpp', '0x4d1390', None, {'E11'})]      # None: HEAD's source (not landed; skipped once at 100)
 SELFTEST_QUICK = [SELFTEST[1]]
-
-
-def git_src(commit, unit, dst):
-    if not os.path.exists(dst):
-        src = C.subprocess.run(['git', 'show', '%s:src/%s' % (commit, unit)], cwd=TOOLDIR,
-                               capture_output=True).stdout
-        if not src:
-            raise RuntimeError('git show %s:src/%s gave nothing' % (commit, unit))
-        open(dst, 'wb').write(src)
-    return dst
-
-
-def git_prefix_src(commit, unit, dst):
-    """HEAD's src/UNIT with COMMIT's change to it reverted -> dst (merge-file: ours = HEAD, base = COMMIT, theirs =
-    COMMIT~1). Falls back to the plain old file when the revert conflicts."""
-    if os.path.exists(dst):
-        return dst
-    d = os.path.dirname(dst)
-    names = {}
-    for tag, rev in (('head', 'HEAD'), ('fix', commit), ('pre', commit + '~1')):
-        # absolute: merge-file runs in TOOLDIR, so a relative LR2_WORK named missing files (rc 255, old-file fallback)
-        names[tag] = os.path.abspath(git_src(rev, unit, os.path.join(d, 'tmp_%s_%s_%s' % (tag, commit, unit))))
-    r = C.subprocess.run(['git', 'merge-file', '-p', names['head'], names['fix'], names['pre']], cwd=TOOLDIR,
-                         capture_output=True)
-    if r.returncode != 0 or not r.stdout:
-        print('selftest: revert of %s on HEAD src/%s conflicts (rc %d): using the old file' % (commit, unit,
-                                                                                              r.returncode))
-        return git_src(commit + '~1', unit, dst)
-    open(dst, 'wb').write(r.stdout)
-    return dst
 
 
 def selftest(a, quick=False):
     rows = SELFTEST_QUICK if quick else SELFTEST
     a.out_main = a.out
     a.out = os.path.join(a.out_main, 'selftest' + ('_quick' if quick else ''))
+    import iltools_selftest as S_
     old = os.path.join(a.out, 'old')
     calib = os.path.join(a.out, 'calib')
     os.makedirs(old, exist_ok=True)
     specs = []
     for unit, addr, commit, _ in rows:
-        dst = os.path.join(old, '%s_%s' % (commit or 'HEAD', unit))
-        p = git_prefix_src(commit, unit, dst) if commit else git_src('HEAD', unit, dst)
+        p = os.path.join(ROOT, 'src', unit)
+        if commit:
+            p = S_.unfix(int(addr, 16), os.path.join(old, '%s_%s' % (commit, addr)), unit)
         specs.append('%s:%s@%s' % (unit, addr, p))
     if quick:
         a.budget = min(a.budget, 60)
@@ -3738,8 +3709,7 @@ def selftest(a, quick=False):
                 print(line)
                 continue
             if not os.path.exists(os.path.join(nd, 'meta.json')):
-                C.capture(unit, git_src('HEAD', unit, os.path.join(old, 'new_HEAD_%s' % unit)), out=nd,
-                          quiet=True)
+                C.capture(unit, out=nd, quiet=True)
             U = S.units[[k for k in S.units if k.startswith(unit)][0]]
             frec = U.u.find(addr)
             nh = canon_hash(nd, addr)

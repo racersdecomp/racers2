@@ -1216,13 +1216,13 @@ def cmd_confirm(a):
 
 
 def cmd_selftest(a):
-    """pre-fix watercourse.cpp rebuilt from git (commit 5e7c1b07 reverted inside 0x501230) -> the sweep must find
+    """watercourse.cpp with the 0x501230 fix (5e7c1b07) undone (iltools_selftest.unfix) -> the sweep must find
     `cRenderer* renderer = g_renderer;` (callobj / nameglob) at 100, and fscore must confirm it from the spec."""
     import subprocess
-    import ilgens as G
+    import iltools_selftest as S
     d = os.path.join(HERE, 'selftest_%d' % os.getpid())
-    pre, ok, bad = G.write_prefix('5e7c1b07', 'watercourse.cpp', d, near='LEGORACERS2 0x501230')
-    print('pre-fix copy %s (%d hunk reverted, %d failed)' % (pre, ok, bad))
+    pre = S.unfix(0x501230, d)
+    print('pre-fix copy %s' % pre)
     out = os.path.join(d, 'nb.tsv')
     ns = argparse.Namespace(addrs=['0x501230'], list=None, out=out, jobs=a.jobs, kinds='callobj,nameglob', cap=60,
                             pairs=0, budget=900, src=pre, no_unsafe=False, dry=False, verbose=False)
@@ -1236,13 +1236,13 @@ def cmd_selftest(a):
             hits.append((f[2], f[3], f[10]))
     for h in hits:
         print('  100: %s %s %s' % h)
-    # not vacuous: the revert must have applied and the start must be below 100
-    good = any(h[0] == 'callobj' for h in hits) and ok >= 1 and bad == 0 and base < 99.995
+    # not vacuous: the start must be below 100
+    good = bool(hits) and base < 99.995
     if not good:
-        print('  revert %d/%d, base %.2f' % (ok, bad, base))
+        print('  base %.2f' % base)
     if good:
         spec = os.path.join(d, 'spec.py')
-        k, s, _ = [h for h in hits if h[0] == 'callobj'][0]
+        k, s, _ = sorted(hits)[0]                # callobj before nameglob
         cmd_spec(argparse.Namespace(addr='0x501230', items=[k, s], out=spec, name='self', src=pre, kinds='callobj,nameglob'))
         r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'fscore.py'), '0x501230', '--src', pre, '--variant',
                             spec, '--names', 'self', '--others', '--jobs', '2'], cwd=ROOT, capture_output=True, text=True)

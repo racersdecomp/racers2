@@ -49,17 +49,20 @@ def find_function(addr):
     raise SystemExit("no // FUNCTION annotation for 0x%x" % addr)
 
 
-def our_listing(unit, name, text=None):
+def our_listing(unit, name, text=None, headers=None):
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     sys.path.insert(0, os.path.join(SHARED, "notes", "scratch_keep", "sched1"))
     sys.path.insert(0, os.path.join(ROOT, "scr", "sched1"))
     import sx  # the scratch harness (notes/scratch_keep/sched1): the build's exact compile command
     h = sx.Harness(root=ROOT, scorer=False)
     src = h.src(unit)
-    d = os.path.join(h.work, "regwhy")
+    tag = "regwhy"
+    if headers:     # own folder: pinned headers must not stay behind for a later compile of the current source
+        tag += "-%d" % (hash(tuple(sorted(headers.items()))) & 0xffffff)
+    d = os.path.join(h.work, tag)
     os.makedirs(d, exist_ok=True)
     asm = os.path.join(d, os.path.basename(unit) + ".asm")
-    if h.compile(src, text=text, add=("/FAs", "/Fa" + asm), tag="regwhy") is None:
+    if h.compile(src, text=text, add=("/FAs", "/Fa" + asm), tag=tag, headers=headers) is None:
         raise SystemExit(h.last_log[-2000:])
     a = open(asm, errors="replace").read()
     for m in re.finditer(r"^(\S+)\s+PROC NEAR.*?$(.*?)^\1\s+ENDP", a, re.M | re.S):

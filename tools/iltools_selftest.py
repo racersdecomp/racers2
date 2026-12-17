@@ -23,6 +23,7 @@ includes search the including file's directory first), so later header drift can
 """
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -104,6 +105,79 @@ def pin(commit, unit, dest, near=None):
     return tuple(out)
 
 
+def side_headers(src):
+    """{name: text} of the headers lying beside a source file outside src/ (a pin()-ned fixture): a tool that compiles a
+    copy of that source elsewhere must take them along. {} for no file / a file in src/ itself."""
+    if not src:
+        return {}
+    d = os.path.dirname(os.path.abspath(src))
+    if os.path.normcase(d) == os.path.normcase(os.path.join(ROOT, 'src')):
+        return {}
+    return {n: open(os.path.join(d, n), 'rb').read().decode('latin-1')
+            for n in os.listdir(d) if n.lower().endswith(('.h', '.inc'))}
+
+
+# The landed fixes the SCORING self-tests re-discover, undone on TODAY's unit: (old, new) replacements inside the
+# function. Scoring a source from an old commit does not work (the scorer pairs symbols by the current build's names, so
+# renames read as n/a or lost percent); undoing the fix on the current text keeps names and headers right. A later edit
+# of these lines makes unfix() fail loudly: update the entry, or drop the row if the construct is gone.
+UNFIX = {
+    0x4d8950: ('displaytexture.cpp', [
+        ('\tint stepX;\n\tint stepY;\n\tunsigned int y;\n', ''),
+        ('\t\t\tstepX = ', '\t\t\tint stepX = '), ('\t\t\tstepY = ', '\t\t\tint stepY = '),
+        ('\t\t\ty = 0;\n', '\t\t\tunsigned int y = 0;\n')]),
+    0x445a80: ('legocar.cpp', [('count = p_model->m_pModel->m_numGroups;', 'count = base->m_numGroups;')]),
+    0x46d3c0: ('worldrain.cpp', [(
+        '\t\tcReverbAreaManager* areas = gTheGameManager.m_pReverbAreaManager;\n\t\tcCamera* owner = m_owner;\n'
+        '\t\tm_outside = areas->IsOutsideAllAreas(owner);\n',
+        '\t\tm_outside = gTheGameManager.m_pReverbAreaManager->IsOutsideAllAreas(m_owner);\n')]),
+    0x50bea0: ('hulltriangle.cpp', [
+        ('j++, v++) {', 'j++) {'), ('if (*v == p_v0 || *v == p_v1) {', 'if (v[j] == p_v0 || v[j] == p_v1) {')]),
+    0x485160: ('corkscrew.cpp', [
+        ('\t}\n\telse {\n\t\t// One ternary', '\t\tm_sounds[3]->StartSound();\n\t\treturn;\n\t}\n\t{\n\t\t// One ternary')]),
+    0x4d3a60: ('occlusion.cpp', [
+        ('cell->m_half.m_y < pos.m_y) {\n\t\t\tCreateViewingFrustumInformation(p_camera);\n\t\t\treturn 0;\n\t\t}\n',
+         'cell->m_half.m_y >= pos.m_y) {\n'),
+        ('\t\treturn 1;\n\t}\n\tCreateViewingFrustumInformation(p_camera);',
+         '\t\treturn 1;\n\t\t}\n\t}\n\tCreateViewingFrustumInformation(p_camera);')]),
+    0x4b1fa0: ('netsession.cpp', [
+        ('\t\tcase tNetAddrParamString:\n\t\t\tstrcpy(text, p_values[i]);\n\t\t\tbreak;\n'
+         '\t\tcase tNetAddrParamNumber:\n\t\t\tatol(p_values[i]);\n\t\t\tbreak;\n',
+         '\t\tcase tNetAddrParamNumber:\n\t\t\tatol(p_values[i]);\n\t\t\tbreak;\n'
+         '\t\tcase tNetAddrParamString:\n\t\t\tstrcpy(text, p_values[i]);\n\t\t\tbreak;\n'),
+        ('\t\t\tvalue = atol(p_values[i]);\n\t\t\tif (value >= m_numDevices) {',
+         '\t\t\tif (atol(p_values[i]) >= m_numDevices) {')]),
+    0x48c540: ('slizerdisk.cpp', [
+        ('m_targetVel.m_x = bodyPos.m_x * (push = m_speed);',
+         'push = m_speed;\n\t\t\tm_targetVel.m_x = bodyPos.m_x * push;')]),
+    0x501230: ('watercourse.cpp', [
+        ('\tcRenderer* renderer = gpRenderer;\n\trenderer->m_caches[0]->Add(',
+         '\tgpRenderer->m_caches[0]->Add(')]),
+}
+
+
+def unfix(addr, dest, unit=None):
+    """write src/<unit> with the landed fix at addr undone (UNFIX) to dest/<unit> -> that path"""
+    u, reps = UNFIX[addr]
+    assert unit in (None, u), (unit, u)
+    t = open(os.path.join(ROOT, 'src', u), 'rb').read().decode('latin-1').replace('\r\n', '\n')
+    m = re.search(r'FUNCTION:\s*LEGORACERS2\s+0x0*%x\b' % addr, t, re.I)
+    if not m:
+        raise SystemExit('selftest: 0x%x is not annotated in src/%s' % (addr, u))
+    end = t.find('// FUNCTION:', m.end())
+    end = len(t) if end < 0 else end
+    body = t[m.start():end]
+    for old, new in reps:
+        if old not in body:
+            raise SystemExit('selftest: fixture stale: %r is no longer in 0x%x (src/%s); update UNFIX in '
+                             'tools/iltools_selftest.py' % (old, addr, u))
+        body = body.replace(old, new)
+    os.makedirs(dest, exist_ok=True)
+    p = os.path.join(dest, u)
+    open(p, 'wb').write((t[:m.start()] + body + t[end:]).encode('latin-1'))
+    return p
+
+
 def need_build():
     sys.path.insert(0, TOOLDIR)
     try:
@@ -179,6 +253,8 @@ def main():
             res.append((t, 'SKIP', 0, why))
             continue
         flag = '--selftest-full' if (a.full and '--selftest-full' in srctxt) else '--selftest'
+        if t == 'ilsolve' and not a.full:       # its --selftest is every row: tens of minutes of searches
+            flag = '--selftest-quick'
         t0 = time.time()
         try:
             r = subprocess.run([sys.executable, p, flag], cwd=ROOT, capture_output=True, text=True,
