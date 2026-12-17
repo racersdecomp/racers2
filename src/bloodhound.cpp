@@ -219,7 +219,7 @@ void cWeaponBloodhound::UseWeapon()
 	SetPos(*m_unk0x190->GetPosition());
 	{
 		cEffectFlares* list = gTheGameManager.m_pEffectsManager->m_pFXFlares;
-		sFlareDesc flare;
+		sInitFlare flare;
 		flare.m_attach = this;
 		flare.m_pos = cWeaponBloodhound::m_FlareOffset;
 		int handle = list->StartFlare(flare);

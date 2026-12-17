@@ -59,7 +59,7 @@ void cThrusterMobile::InitialiseObject()
 	GetControl().SetAIData(tAIDataIgnored);
 	if (m_flaresAdded == 0) {
 		m_flaresAdded = 1;
-		sFlareDesc flare;
+		sInitFlare flare;
 		// UNSURE-REF: reference local reproduces original order; author intent unverified
 		cRGBA& thruster = m_flareColour;
 		flare.m_color = cBGRA(0xffffffffu);
