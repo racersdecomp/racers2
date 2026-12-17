@@ -19,6 +19,8 @@ commit. precheck.py --expect-drops FILE does the same split locally.
 Accepted drops must also pass verification at land time (sco13): equiv.py on every listed score drop from 100, and a real
 PASS of the hooked race divergence check when a physics / collision unit (tools/race_units.tsv) is involved.
 tools/gate_waivers.tsv holds the rows that are never a regression (library pairing artefacts).
+tools/g10watch.txt (son212): a score change or 100 <-> 100* flip of a watch row is never a regression and is not listed;
+a watch row that is removed or stubbed still is.
 
   python tools/expected_drops.py FILE        validate a file (exit 1 on a bad row)
   python tools/expected_drops.py --verify FILE   equiv on FILE's addresses + which physics units it touches (needs a
@@ -136,6 +138,7 @@ def dedupe_file(root):
 
 WAIVERS = os.path.join('tools', 'gate_waivers.tsv')
 TIES = os.path.join('tools', 'tie_rows.tsv')
+WATCH = os.path.join('tools', 'g10watch.txt')
 RACE_UNITS = os.path.join('tools', 'race_units.tsv')
 _SCORE_DROP = re.compile(r':\s+100%\s+->\s+[\d.]+%$')
 _MARK = re.compile(r'//\s*(?:FUNCTION|STUB|SYNTHETIC|TEMPLATE):\s*\w+\s+(0x[0-9a-fA-F]+)')
@@ -158,6 +161,20 @@ def waived(root):
 def tied(root):
     """{address}: tools/tie_rows.tsv, rows that flip on unrelated header edits (the shared tie set, sco20)"""
     return {int(t, 16) for t in _rows(os.path.join(root, TIES))}
+
+
+def watched(root):
+    """{address}: tools/g10watch.txt, the header-count rows whose score may move (precheck check e, ship.py)"""
+    return {int(t, 16) for t in _rows(os.path.join(root, WATCH))}
+
+
+def watch_split(root, drops):
+    """(watch, rest): a score drop (percent or effective-only) of a watch row; removed / stubbed rows and vtables stay."""
+    rows, ok, rest = watched(root), [], []
+    for d in drops:
+        a = None if d.startswith('vtable') or 'not compared' in d or not d.startswith('0x') else drop_addr(d)
+        (ok if a in rows else rest).append(d)
+    return ok, rest
 
 
 def tie_split(root, drops, changed):
@@ -293,6 +310,12 @@ def selftest():
         fails.append('race hits')
     if not race_verdict(d, [], drop, 'NO-VERDICT')[0] or race_verdict(d, [], drop, 'PASS')[0] or race_verdict(d, ['src/hud.cpp'], [], None)[0]:
         fails.append('race verdict')
+    with open(os.path.join(d, 'tools', 'g10watch.txt'), 'w') as f:
+        f.write('# c\n0x401000  a.cpp  A::f\n')
+    lines = ['0x401000 A::f: 100% -> effective match only (100%*, no longer exact)', '0x401000 A::f: 100% -> 90.00%',
+             '0x401000 A::f: 100% -> not compared (removed / stub)', '0x403000 C::g: 100% -> 50.00%']
+    if watch_split(d, lines) != (lines[:2], lines[2:]):
+        fails.append('watch split %r' % (watch_split(d, lines),))
     print('expected_drops selftest: %s' % ('ok' if not fails else 'FAIL ' + '; '.join(fails)))
     return 1 if fails else 0
 

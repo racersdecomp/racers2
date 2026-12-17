@@ -18,19 +18,8 @@
 #include "display.h"
 #include "renderstate.h"
 
-// UNIT-COUNT-PAD: 6 symbols; the file-context tie (G10) of the material builder 0x4e2850 (tools/header_pads.tsv).
-// op126 (header batch 12-15), full cmp.sh per size after son96's bgra.h -1: 0 = 97.59, 9 = 95.00, 10..12 = 97.16,
-// 13 = 94.76, 14 and 15 = 100.00, 16/17 = 99.81. The closure has no missing PS2 declaration (son98's cMaterial /
-// cRenderer / cRenderCache candidates are already declared under FUN_ names). op130: 14 -> 30 because the 16
-// constant (D3DTEXTURESTAGESTATETYPE) casts before the builder became D3DTSS_ enumerators (one symbol per explicit
-// cast, vc6_g10.md 7.1; enum 14 = 97.35, enum 30 = 100.00). PS2 has no counterpart (PS2 Renderer Setup.cpp is empty
-// stubs, no file statics); no strings or unexplained functions in 0x4e1930..0x4e2850. The real declarations are not identified.
-// resolve-pads (g10solve --resolve-pads): was 30, exact D = 0-1,9,11,15-16,25,36-39,42,44
-// resolve-pads (g10solve --resolve-pads): was 2, exact D = 3,14-17,20,22,42-43,51,53,57-58
-// resolve-pads (g10solve --resolve-pads): was 5, exact D = 6-9,12,14,34-35,43,45,49-50,59
-// resolve-pads (g10solve --resolve-pads): was 2, exact D = 2,13-16,19,21,41-42,50,52,56-57
-// resolve-pads (g10solve --resolve-pads): was 4, exact D = 2,13-16,19,21,41-42,50,52,56-57
-extern int g_tempRsPad0, g_tempRsPad1, g_tempRsPad2, g_tempRsPad3, g_tempRsPad4, g_tempRsPad5;
+// UNIT-COUNT-PAD: 14 symbols; the file-context tie (G10) of the material builder 0x4e2850 (tools/header_pads.tsv).
+extern int g_tempRsPad0, g_tempRsPad1, g_tempRsPad2, g_tempRsPad3, g_tempRsPad4, g_tempRsPad5, g_tempRsPad6, g_tempRsPad7, g_tempRsPad8, g_tempRsPad9, g_tempRsPad10, g_tempRsPad11, g_tempRsPad12, g_tempRsPad13;
 
 
 // FUNCTION: LEGORACERS2 0x4e1950
@@ -182,77 +171,77 @@ int cMaterialList::FUN_004e1c80(int p_type)
 {
 	unsigned int bit = 0;
 	switch (p_type) {
-	case 1:
-		bit = 0x1;
+	case D3DTOP_DISABLE:
+		bit = D3DTEXOPCAPS_DISABLE;
 		break;
-	case 2:
-		bit = 0x2;
+	case D3DTOP_SELECTARG1:
+		bit = D3DTEXOPCAPS_SELECTARG1;
 		break;
-	case 3:
-		bit = 0x4;
+	case D3DTOP_SELECTARG2:
+		bit = D3DTEXOPCAPS_SELECTARG2;
 		break;
-	case 4:
-		bit = 0x8;
+	case D3DTOP_MODULATE:
+		bit = D3DTEXOPCAPS_MODULATE;
 		break;
-	case 5:
-		bit = 0x10;
+	case D3DTOP_MODULATE2X:
+		bit = D3DTEXOPCAPS_MODULATE2X;
 		break;
-	case 6:
-		bit = 0x20;
+	case D3DTOP_MODULATE4X:
+		bit = D3DTEXOPCAPS_MODULATE4X;
 		break;
-	case 7:
-		bit = 0x40;
+	case D3DTOP_ADD:
+		bit = D3DTEXOPCAPS_ADD;
 		break;
-	case 8:
-		bit = 0x80;
+	case D3DTOP_ADDSIGNED:
+		bit = D3DTEXOPCAPS_ADDSIGNED;
 		break;
-	case 9:
-		bit = 0x100;
+	case D3DTOP_ADDSIGNED2X:
+		bit = D3DTEXOPCAPS_ADDSIGNED2X;
 		break;
-	case 10:
-		bit = 0x200;
+	case D3DTOP_SUBTRACT:
+		bit = D3DTEXOPCAPS_SUBTRACT;
 		break;
-	case 11:
-		bit = 0x400;
+	case D3DTOP_ADDSMOOTH:
+		bit = D3DTEXOPCAPS_ADDSMOOTH;
 		break;
-	case 12:
-		bit = 0x800;
+	case D3DTOP_BLENDDIFFUSEALPHA:
+		bit = D3DTEXOPCAPS_BLENDDIFFUSEALPHA;
 		break;
-	case 13:
-		bit = 0x1000;
+	case D3DTOP_BLENDTEXTUREALPHA:
+		bit = D3DTEXOPCAPS_BLENDTEXTUREALPHA;
 		break;
-	case 14:
-		bit = 0x2000;
+	case D3DTOP_BLENDFACTORALPHA:
+		bit = D3DTEXOPCAPS_BLENDFACTORALPHA;
 		break;
-	case 15:
-		bit = 0x4000;
+	case D3DTOP_BLENDTEXTUREALPHAPM:
+		bit = D3DTEXOPCAPS_BLENDTEXTUREALPHAPM;
 		break;
-	case 16:
-		bit = 0x8000;
+	case D3DTOP_BLENDCURRENTALPHA:
+		bit = D3DTEXOPCAPS_BLENDCURRENTALPHA;
 		break;
-	case 17:
-		bit = 0x10000;
+	case D3DTOP_PREMODULATE:
+		bit = D3DTEXOPCAPS_PREMODULATE;
 		break;
-	case 18:
-		bit = 0x20000;
+	case D3DTOP_MODULATEALPHA_ADDCOLOR:
+		bit = D3DTEXOPCAPS_MODULATEALPHA_ADDCOLOR;
 		break;
-	case 19:
-		bit = 0x40000;
+	case D3DTOP_MODULATECOLOR_ADDALPHA:
+		bit = D3DTEXOPCAPS_MODULATECOLOR_ADDALPHA;
 		break;
-	case 20:
-		bit = 0x80000;
+	case D3DTOP_MODULATEINVALPHA_ADDCOLOR:
+		bit = D3DTEXOPCAPS_MODULATEINVALPHA_ADDCOLOR;
 		break;
-	case 21:
-		bit = 0x100000;
+	case D3DTOP_MODULATEINVCOLOR_ADDALPHA:
+		bit = D3DTEXOPCAPS_MODULATEINVCOLOR_ADDALPHA;
 		break;
-	case 22:
-		bit = 0x200000;
+	case D3DTOP_BUMPENVMAP:
+		bit = D3DTEXOPCAPS_BUMPENVMAP;
 		break;
-	case 23:
-		bit = 0x400000;
+	case D3DTOP_BUMPENVMAPLUMINANCE:
+		bit = D3DTEXOPCAPS_BUMPENVMAPLUMINANCE;
 		break;
-	case 24:
-		bit = 0x800000;
+	case D3DTOP_DOTPRODUCT3:
+		bit = D3DTEXOPCAPS_DOTPRODUCT3;
 		break;
 	}
 	return (g_display.m_curAdapter->m_caps.TextureOpCaps & bit) != 0;
@@ -302,9 +291,9 @@ void cDisplay::FUN_004e1e60(int p_value)
 int cDisplay::DoesMapTypeUseAlphaChannel(int p_value)
 {
 	switch (p_value) {
-	case 2:
+	case tMapTypeGloss:
 		return 1;
-	case 3:
+	case tMapTypeBump:
 		return FUN_004e6380() != 1;
 	}
 	return 0;
@@ -314,11 +303,11 @@ int cDisplay::DoesMapTypeUseAlphaChannel(int p_value)
 int cDisplay::DoesMapTypeHaveCoordSet(int p_value)
 {
 	switch (p_value) {
-	case 1:
+	case tMapTypeSpecular:
 		return 0;
-	case 3:
+	case tMapTypeBump:
 		return FUN_004e6380() != 1;
-	case 9:
+	case tMapTypeReflect:
 		return 0;
 	}
 	return 1;
@@ -328,11 +317,11 @@ int cDisplay::DoesMapTypeHaveCoordSet(int p_value)
 int cDisplay::DoesMapTypeModifyVertices(int p_value)
 {
 	switch (p_value) {
-	case 1:
+	case tMapTypeSpecular:
 		return 0;
-	case 3:
+	case tMapTypeBump:
 		return 1;
-	case 9:
+	case tMapTypeReflect:
 		return 0;
 	}
 	return 0;
@@ -382,7 +371,7 @@ int sRenderPass::FUN_004e2160(cTextureBlends* p_tex)
 			int state;
 			int alpha;
 			switch (rs->m_type) {
-			case 2:
+			case c_renderStateSource2:
 				// An empty display member (FOLDED 0x479030), called before the value is fetched.
 				g_display.FUN_00479030();
 				{
@@ -390,28 +379,28 @@ int sRenderPass::FUN_004e2160(cTextureBlends* p_tex)
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, g_display.FUN_004dff90());
 				}
 				break;
-			case 3:
+			case c_renderStateSource3:
 				g_display.FUN_00479030();
 				{
 				state = rs->m_state;
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, g_display.FUN_004dffa0());
 				}
 				break;
-			case 4:
+			case c_renderStateAlpha:
 				{
 				alpha = FloatToInt(g_display.m_drawMaterial.Ambient.a * 255.0f);
 				state = rs->m_state;
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, AlphaColour(alpha));
 				}
 				break;
-			case 5:
+			case c_renderStateAlphaScaled:
 				{
 				alpha = FloatToInt(g_display.GetAmbientAlpha() * g_display.m_customAlpha * 255.0f);
 				state = rs->m_state;
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, AlphaColour(alpha));
 				}
 				break;
-			case 6:
+			case c_renderStateAlphaInvScaled:
 				g_display.SetRenderState(
 					(D3DRENDERSTATETYPE) rs->m_state,
 					AlphaColour(FloatToInt((1.0f - g_display.GetFade()) * g_display.m_drawMaterial.Ambient.a * 255.0f))
@@ -454,7 +443,7 @@ int sRenderPass::FUN_004e2160(cTextureBlends* p_tex)
 void sRenderPass::FUN_004e2490()
 {
 	for (sRenderStateNode* node = m_head; node != 0; node = node->m_next) {
-		if (node->m_state.m_type == 1 && node->m_state.m_state == 0x12) {
+		if (node->m_state.m_type == 1 && node->m_state.m_state == D3DTSS_MIPFILTER) {
 			node->m_state.m_value = 1;
 		}
 	}
@@ -601,7 +590,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 		node = &m_nodes[m_numNodes++];
 		material->m_passes[0].FUN_004e5e70(node, 0, 1, 1);
 		return 1;
-	case 1: {
+	case (1 << tMapTypeBase): {
 		// UNSURE-NAME
 		static sRenderState s_opaqueStage0States[9] = {
 			sRenderState(1, 4, 0),
@@ -621,7 +610,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 		material->m_passes[0].FUN_004e4ea0(0, 0);
 		return FUN_004e5f30(material, p_group, 1);
 	}
-	case 2: {
+	case (1 << tMapTypeSpecular): {
 		// UNSURE-NAME
 		static sRenderState s_blendStage0States[10] = {
 			sRenderState(1, 4, 0),
@@ -648,7 +637,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 		material->m_passes[1].m_unk0x2c = 0;
 		return FUN_004e5f30(material, p_group, 1);
 	}
-	case 0x200: {
+	case (1 << tMapTypeReflect): {
 		// match-only NAME-FIT: the name (unverified, no PS2 counterpart) puts this array's hash bucket directly before
 		// s_0067c0d0 (case 0x241), as in the original .bss (0x67c040 + 9 states = 0x67c0d0). Original address 0x67c040.
 		// UNSURE-NAME (NAME-FIT)
@@ -684,7 +673,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 
 		return FUN_004e5f30(material, p_group, 1);
 	}
-	case 0x11:
+	case (1 << tMapTypeBase) | (1 << tMapTypeAdd):
 		if (p_nvidia == 1) {
 			static sRenderState s_0067c120[63] = {
 				sRenderState(1, 4, 0),
@@ -760,7 +749,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 			return 1;
 		}
 		break;
-	case 3:
+	case (1 << tMapTypeBase) | (1 << tMapTypeSpecular):
 		if (p_nvidia == 1) {
 			static sRenderState s_0067c610[64] = {
 				sRenderState(1, 4, 0),
@@ -842,7 +831,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 			return 1;
 		}
 		break;
-	case 0x201:
+	case (1 << tMapTypeBase) | (1 << tMapTypeReflect):
 		if (p_nvidia == 1) {
 			static sRenderState s_0067d668[63] = {
 				sRenderState(1, 4, 0),
@@ -931,7 +920,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 			return 1;
 		}
 		break;
-	case 0x241: {
+	case (1 << tMapTypeBase) | (1 << tMapTypeAlphaMorph) | (1 << tMapTypeReflect): {
 		if (g_display.FUN_004aec70() == 1) {
 			static sRenderState s_0067bd78[18] = {
 				sRenderState(1, 4, 0),
@@ -1024,7 +1013,7 @@ int cMaterialList::FUN_004e2850(cRenderGroup* p_group, int p_nvidia)
 
 		return FUN_004e5f30(material, p_group, 1);
 	}
-	case 0x205:
+	case (1 << tMapTypeBase) | (1 << tMapTypeGloss) | (1 << tMapTypeReflect):
 		if (p_nvidia == 1) {
 			static sRenderState s_0067cf38[47] = {
 				sRenderState(1, 4, 0),
@@ -1113,7 +1102,7 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 	sRenderStateNode* node;
 
 	switch ((int) p_group->m_layers.m_effects) {
-	case 0x11: {
+	case (1 << tMapTypeBase) | (1 << tMapTypeAdd): {
 		// UNSURE-NAME
 		static sRenderState s_detailStage0States[9] = {
 			sRenderState(1, 4, 0),
@@ -1141,7 +1130,7 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 		material->m_passes[1].FUN_004e4ea0(4, 0);
 		return FUN_004e5f30(material, p_group, 1);
 	}
-	case 0x101: {
+	case (1 << tMapTypeBase) | (1 << tMapTypeSubtract): {
 		// UNSURE-NAME
 		static sRenderState s_alphaStage0States[8] = {
 			sRenderState(1, 4, 0),
@@ -1169,7 +1158,7 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 		material->m_passes[1].FUN_004e4ea0(8, 0);
 		return FUN_004e5f30(material, p_group, 0);
 	}
-	case 0x21: {
+	case (1 << tMapTypeBase) | (1 << tMapTypeModulate): {
 		// UNSURE-NAME
 		static sRenderState s_bumpStage0States[7] = {
 			sRenderState(1, 2, 0),
@@ -1198,7 +1187,7 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 		material->m_passes[1].FUN_004e4ea0(5, 0);
 		return FUN_004e5f30(material, p_group, 0);
 	}
-	case 9:
+	case (1 << tMapTypeBase) | (1 << tMapTypeBump):
 		return 0;
 		{
 			// original (count evidenced by the guard bits; contents guessed): UNREACHABLE. The original declared nine more dynamically initialised statics between
@@ -1280,7 +1269,7 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 				sRenderState(1, 1, 0),
 			};
 		}
-	case 0x201: {
+	case (1 << tMapTypeBase) | (1 << tMapTypeReflect): {
 		// UNSURE-NAME
 		static sRenderState s_envStage0States[9] = {
 			sRenderState(1, 4, 0),
@@ -1321,7 +1310,7 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 
 		return FUN_004e5f30(material, p_group, 1);
 	}
-	case 0x205:
+	case (1 << tMapTypeBase) | (1 << tMapTypeGloss) | (1 << tMapTypeReflect):
 		if (g_display.FUN_004aec70() == 1) {
 			static sRenderState s_0067d4b0[15] = {
 				sRenderState(1, 4, 0),
@@ -1359,7 +1348,7 @@ int cMaterialList::FUN_004e4fd0(cRenderGroup* p_group, int p_nvidia)
 
 			return FUN_004e5f30(material, p_group, 0);
 		}
-	case 3: {
+	case (1 << tMapTypeBase) | (1 << tMapTypeSpecular): {
 		static sRenderState s_0067d258[9] = {
 			sRenderState(1, 4, 0),
 			sRenderState(2, 2, 0),
@@ -1542,9 +1531,9 @@ int cDisplay::FUN_004e5f90(sMaterial* p_material, cRenderGroup* p_group, int p_f
 		indexBuffer->Release();
 		vertexBuffer->Release();
 		m_unk0xc761c = 0;
-		if (m_unk0xc7620 != 0x1c4) {
-			m_unk0xc7620 = 0x1c4;
-			m_device->SetVertexShader(0x1c4);
+		if (m_unk0xc7620 != (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1)) {
+			m_unk0xc7620 = D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1;
+			m_device->SetVertexShader(D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1);
 		}
 		m_device->SetIndices(0, 0);
 	}

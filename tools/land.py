@@ -25,6 +25,9 @@ selects another worktree, e.g. a scratch worktree for testing). Steps:
   4. all good -> commit the regenerated stubs (amended into the merge commit, or a new commit after a
      fast-forward), print the delta, exit 0. Anything bad -> `git reset --hard ORIG`, print a short report, exit 1.
 Nothing is ever pushed.
+UNIT-COUNT-PADs belong to this script (son212): pad lines a branch changed are put back to integration's (also when they
+conflict), and after a merge that changes a header or a padded unit `g10solve --system --resolve-pads` re-solves them;
+the result goes into the land commit.
 Before step 2, every commit being landed is checked for build artifacts / files over 1 MB (tools/artifactcheck.py):
 "LAND-RESULT: ARTIFACT ..." (exit 1), nothing merged.
 
@@ -326,6 +329,98 @@ def rtsmoke_finish(st):
     return word, [l for l in lines if l.startswith(('rtgate:', '  - '))][-6:]
 
 
+PAD_TSV = 'tools/header_pads.tsv'
+PADS_ENV = 'LR2_PADS_OWNER'   # set for the land's own precheck: the pad lines in the candidate are this script's
+
+
+def pad_helpers():
+    import g10system
+    return g10system
+
+
+def show_bytes(wt, spec):
+    p = subprocess.run(['git', 'show', spec], cwd=wt, capture_output=True)
+    return None if p.returncode else p.stdout.decode('utf-8', 'surrogateescape')
+
+
+def write_text(path, text):
+    with open(path, 'w', encoding='utf-8', errors='surrogateescape', newline='') as f:
+        f.write(text)
+
+
+def resolve_pad_conflicts(wt, files):
+    """A conflicted file with pad lines (or header_pads.tsv): give base and theirs integration's pad lines and merge
+    again. -> the files still conflicted (those resolved are staged)."""
+    left = []
+    for f in files:
+        base, ours, theirs = (show_bytes(wt, ':%d:%s' % (n, f)) for n in (1, 2, 3))
+        if None in (base, ours, theirs) or not (f == PAD_TSV or 'UNIT-COUNT-PAD:' in ours):
+            left.append(f)
+            continue
+        g10 = pad_helpers()      # only when a pad file is involved (a tool copy without g10system.py still lands)
+        fix = g10.restore_pad_rows if f == PAD_TSV else g10.restore_pad
+        tmp = []
+        for tag, text in (('ours', ours), ('base', fix(ours, base)), ('theirs', fix(ours, theirs))):
+            tmp.append(os.path.join(git_dir(wt), 'land_pad_' + tag))
+            write_text(tmp[-1], text)
+        p = subprocess.run(['git', 'merge-file', '-p'] + tmp, cwd=wt, capture_output=True)
+        for t in tmp:
+            os.remove(t)
+        if p.returncode:
+            left.append(f)
+            continue
+        write_text(os.path.join(wt, f), p.stdout.decode('utf-8', 'surrogateescape'))
+        sh(['git', 'add', f], wt)
+        print('  %s: pad-line conflict resolved with integration\'s lines' % f, flush=True)
+    return left
+
+
+def resolve_pads(wt, orig):
+    """after the merge, before the gate: integration's pad lines, then the re-solve -> (files to commit, note)"""
+    if not os.path.exists(os.path.join(wt, 'tools', 'g10system.py')):
+        return [], ''
+    before = set(git(wt, 'diff', '--name-only').splitlines())
+    changed = git(wt, 'diff', '--name-only', orig, 'HEAD').splitlines() + sorted(before)
+    padded = []
+    for f in git(wt, 'grep', '-l', 'UNIT-COUNT-PAD:', orig, '--', 'src/*.cpp').splitlines():
+        padded.append(f.split(':', 1)[-1])
+    if not padded:
+        return [], ''
+    g10 = pad_helpers()
+    for f in padded + [PAD_TSV]:
+        path = os.path.join(wt, f)
+        ours = show_bytes(wt, '%s:%s' % (orig, f))
+        if ours is None or f not in changed or not os.path.exists(path):
+            continue
+        with open(path, encoding='utf-8', errors='surrogateescape', newline='') as fh:
+            merged = fh.read()
+        if f == PAD_TSV:
+            new = g10.restore_pad_rows(ours, merged)
+        elif g10.pad_lines(merged) and g10.pad_lines(merged) != g10.pad_lines(ours):
+            new = g10.restore_pad(ours, merged)
+            print('  %s: the branch edited the UNIT-COUNT-PAD lines; integration\'s put back (the runner owns them)' % f)
+        else:
+            continue
+        if new != merged:
+            write_text(path, new)
+    note = ''
+    if padded and any(f in padded or (f.startswith('src/') and f.endswith('.h')) for f in changed):
+        p = sh(['bash', '-c', 'source tools/env.sh && python tools/g10solve.py --system --resolve-pads'], wt)
+        lines = [l for l in p.stdout.splitlines() if re.match(r'\S+\.cpp\s+(0x|SKIP)', l)]
+        print(chr(10).join('  resolve-pads: ' + l for l in lines), flush=True)
+        if p.returncode:
+            note = 'pads NOT re-solved (g10solve exit %d)' % p.returncode
+            print('  resolve-pads failed: %s' % (p.stdout + p.stderr)[-500:], flush=True)
+        else:
+            moved = ['%s %s->%s' % m for m in re.findall(r'^\S+\s+(0x[0-9a-f]+) pad (\d+) -> (\d+)', p.stdout, re.M)
+                     if m[1] != m[2]]
+            skipped = [l.split()[0] for l in lines if ' SKIP' in l]
+            note = '; '.join(x for x in ('pads ' + ', '.join(moved) if moved else '',
+                                         'pads SKIPPED ' + ', '.join(skipped) if skipped else '') if x)
+    files = sorted(set(git(wt, 'diff', '--name-only').splitlines()) - before - {GEN})
+    return files, note
+
+
 def record_fixes(wt, orig, head, tag):
     """append the per-function fix records of this land to notes/fixledger/fixes.jsonl (tools/fixledger.py); never fails a land"""
     if os.environ.get('LR2_LAND_NOFIXLEDGER'):      # perfB2: replays/measurements of a land must not record fixes
@@ -521,6 +616,16 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
             m = sh(['git', 'commit', '--no-edit', '-q'], wt)
             print('  %s conflicted: resolved by regeneration' % GEN, flush=True)
             files = []
+    if m.returncode and files:
+        left = resolve_pad_conflicts(wt, files)
+        if not left or left == [GEN]:
+            if left:
+                sh(['git', 'checkout', '--ours', GEN], wt)
+                sh(['git', 'add', GEN], wt)
+            m = sh(['git', 'commit', '--no-edit', '-q'], wt)
+            files = []
+        else:
+            files = left
     if m.returncode:
         files = [f for f in files if f != GEN] or files
         report = []
@@ -559,10 +664,17 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
         if fold_files:
             print('  icffold: annotation update in %s' % ', '.join(fold_files), flush=True)
     rts = None
+    pad_note = ''
     rt_note = ''
     delta = ''
     order_note, order_detail, equiv_note, g10_note = '', [], '', ''
     if not nobuild:
+        with PH('unit-count pads (resolve-pads)'):
+            pad_files, pad_note = resolve_pads(wt, orig)
+        if pad_files:
+            fold_files = fold_files + pad_files
+            FOLD_STATE['built_clean'] = False      # precheck rebuilds the re-solved units
+        os.environ[PADS_ENV] = '1'
         # perfB: when the fold-sync build succeeded and icffold changed nothing, build/ already IS this tree: skip the
         # second (no-op) cmp.sh; precheck still runs every check on that build (LR2_LAND_REBUILD=1: old behaviour)
         reuse = FOLD_STATE['built_clean'] and not os.environ.get('LR2_LAND_REBUILD')
@@ -667,10 +779,11 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
     # regenerated stubs
     dirty = git(wt, 'status', '--porcelain', '--untracked-files=no').splitlines()
     if dirty:
-        rest = [l for l in dirty if not l.endswith('src/stubs_auto.cpp') and l[3:].replace(chr(92), '/') not in fold_files]
+        rest = [l for l in dirty if not l.endswith('src/stubs_auto.cpp') and l.split(None, 1)[-1].replace(chr(92), '/') not in fold_files]
         sh(['git', 'add', 'src/stubs_auto.cpp'] + fold_files, wt)
         if ff:
-            sh(['git', 'commit', '-q', '-m', 'Regenerate stubs after merging %s' % branch], wt)
+            sh(['git', 'commit', '-q', '-m', 'Regenerate stubs%s after merging %s' % (
+                ' / unit-count pads' if pad_note else '', branch)], wt)
         else:
             sh(['git', 'commit', '-q', '--amend', '--no-edit'], wt)
         if rest:
@@ -699,7 +812,7 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
     if not nobuild:
         with PH('fixledger'):
             record_fixes(wt, orig, git(wt, 'rev-parse', 'HEAD'), name or branch)
-    extra = '; '.join(x for x in (order_note, equiv_note, rt_note, drop_note, g10_note) if x)
+    extra = '; '.join(x for x in (order_note, equiv_note, rt_note, drop_note, pad_note, g10_note) if x)
     if order_detail:
         print('ordercheck WARNs (advisory: a load/store crossed a call differently from the original; read the original order):')
         print(chr(10).join('  ' + x for x in order_detail))

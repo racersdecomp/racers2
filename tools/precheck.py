@@ -480,6 +480,26 @@ def check_l(src_files):
 
 # ------------------------------------------------------------------ h: real function became an empty stub
 
+def check_pads(base_sha):
+	"""son212: the UNIT-COUNT-PAD tag and extern lines belong to the queue runner (tools/land.py re-solves them at land
+	time): a branch must not change them. Adding or removing a whole pad is not an edit of them."""
+	import g10system
+	bad = []
+	for f in git('grep', '-l', 'UNIT-COUNT-PAD:', base_sha, '--', 'src/*.cpp', check=False).splitlines():
+		f = f.split(':', 1)[-1]
+		path = os.path.join(ROOT, f)
+		if not os.path.exists(path):
+			continue
+		old = g10system.pad_lines(git('show', base_sha + ':' + f, check=False))
+		new = g10system.pad_lines(open(path, encoding='utf-8', errors='surrogateescape').read())
+		if old and new and old != new:
+			bad.append('%s: %s  (restore: git checkout %s -- %s, or edit the two lines back)' % (f, new[0][:40], base_sha[:10], f))
+	if os.environ.get('LR2_PADS_OWNER'):     # inside land.py: the runner's own re-solve
+		report('pads', 'INFO', 'unit-count pad lines re-solved by the land: %d' % len(bad))
+	else:
+		report('pads', 'FAIL' if bad else 'PASS', 'unit-count pad lines edited (the queue runner owns them): %d' % len(bad), bad)
+
+
 def check_h(anns, base_sha, src_root, label='h'):
 	"""Every address that had a FUNCTION annotation (a real body) at the base and is now a STUB annotation - the
 	generated stubs of src/stubs_auto.cpp or a hand-written // STUB: - is lost behaviour: typically someone made
@@ -877,6 +897,15 @@ def check_e(base_sha, cur_json, scope=None, hdr_full=False):
 				a, nm, sha, 'not compared' if a not in vc else '%.2f%%' % (vc[a][1] * 100)))
 	if missing:
 		drops.append(FOLD_HINT + ' (when the entries above are shared bodies of classes without their own destructors / inline functions)')
+	# tools/g10watch.txt (son212): the header-count rows need no listing at all
+	import expected_drops
+	watch, drops = expected_drops.watch_split(ROOT, drops)
+	if watch:
+		print('[INFO] watch-row moves (tools/g10watch.txt, no listing needed): %d' % len(watch))
+		for d in watch:
+			print('       ' + d)
+	if all(d.startswith(FOLD_HINT) for d in drops):
+		drops = []
 	if EXPECTED:
 		# --expect-drops FILE (hdr1): the same split land.py makes; listed drops are printed, not counted
 		import expected_drops
@@ -1272,6 +1301,8 @@ def main():
 			hbase = None
 		if hbase:
 			check_h(anns, hbase, os.path.join(ROOT, 'src'))
+			# the branch's own changes only: against the merge base, so a newer pad on integration is not an edit
+			check_pads(git('merge-base', 'HEAD', hbase, check=False) or hbase)
 		def stub_text():
 			try:
 				return open(os.path.join(ROOT, 'src', 'stubs_auto.cpp'), 'rb').read()

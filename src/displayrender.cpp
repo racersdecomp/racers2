@@ -237,7 +237,7 @@ void cDisplay::SetSkyBoxClearsZBuffer(int p_value)
 // FUNCTION: LEGORACERS2 0x4dc990
 int cDisplay::SkyBoxClearsZBuffer()
 {
-	if (m_fillMode != 3) {
+	if (m_fillMode != D3DFILL_SOLID) {
 		return 0;
 	}
 	return m_unk0xc6268 > 0;
@@ -283,7 +283,7 @@ int cDisplay::EraseBackSurface(int p_flags)
 		PrimVertex(prim, 1).m_colour = 0xff000000;
 		PrimVertex(prim, 2).m_colour = 0xff000000;
 		PrimVertex(prim, 3).m_colour = 0xff000000;
-		prim.m_type = 6;
+		prim.m_type = tPrimScreenQuad;
 		PrimVertex(prim, 1).m_x = size[0];
 		PrimVertex(prim, 3).m_x = size[0];
 		PrimVertex(prim, 2).m_y = size[1];
@@ -1282,29 +1282,29 @@ void cDisplay::SetStencilTestOp(unsigned int p_func)
 {
 	if (m_stencilBufferPresent == 1) {
 		switch (p_func) {
-		case 0:
-			SetRenderState((D3DRENDERSTATETYPE) 0x38, 1);
+		case tStencilTestNever:
+			SetRenderState(D3DRS_STENCILFUNC, D3DCMP_NEVER);
 			break;
-		case 1:
-			SetRenderState((D3DRENDERSTATETYPE) 0x38, 2);
+		case tStencilTestLess:
+			SetRenderState(D3DRS_STENCILFUNC, D3DCMP_LESS);
 			break;
-		case 2:
-			SetRenderState((D3DRENDERSTATETYPE) 0x38, 3);
+		case tStencilTestEqual:
+			SetRenderState(D3DRS_STENCILFUNC, D3DCMP_EQUAL);
 			break;
-		case 3:
-			SetRenderState((D3DRENDERSTATETYPE) 0x38, 4);
+		case tStencilTestLessEqual:
+			SetRenderState(D3DRS_STENCILFUNC, D3DCMP_LESSEQUAL);
 			break;
-		case 4:
-			SetRenderState((D3DRENDERSTATETYPE) 0x38, 5);
+		case tStencilTestGreater:
+			SetRenderState(D3DRS_STENCILFUNC, D3DCMP_GREATER);
 			break;
-		case 5:
-			SetRenderState((D3DRENDERSTATETYPE) 0x38, 6);
+		case tStencilTestNotEqual:
+			SetRenderState(D3DRS_STENCILFUNC, D3DCMP_NOTEQUAL);
 			break;
-		case 6:
-			SetRenderState((D3DRENDERSTATETYPE) 0x38, 7);
+		case tStencilTestGreaterEqual:
+			SetRenderState(D3DRS_STENCILFUNC, D3DCMP_GREATEREQUAL);
 			break;
-		case 7:
-			SetRenderState((D3DRENDERSTATETYPE) 0x38, 8);
+		case tStencilTestAlways:
+			SetRenderState(D3DRS_STENCILFUNC, D3DCMP_ALWAYS);
 			break;
 		}
 	}
@@ -1318,41 +1318,41 @@ void cDisplay::SetStencilWriteOp(int p_which, unsigned int p_op, int p_ref)
 		// coalesces unassigned `state` with the switch temporary (rule LS7, inventory verdict original).
 		int state;
 		switch (p_which) {
-		case 0:
-			state = 0x35;
+		case tStencilFail:
+			state = D3DRS_STENCILFAIL;
 			break;
-		case 1:
-			state = 0x36;
+		case tStencilZFail:
+			state = D3DRS_STENCILZFAIL;
 			break;
-		case 2:
-			state = 0x37;
+		case tStencilPass:
+			state = D3DRS_STENCILPASS;
 			break;
 		}
 		switch (p_op) {
-		case 0:
-			SetRenderState((D3DRENDERSTATETYPE) state, 1);
+		case tStencilWriteKeep:
+			SetRenderState((D3DRENDERSTATETYPE) state, D3DSTENCILOP_KEEP);
 			break;
-		case 1:
-			SetRenderState((D3DRENDERSTATETYPE) state, 2);
+		case tStencilWriteZero:
+			SetRenderState((D3DRENDERSTATETYPE) state, D3DSTENCILOP_ZERO);
 			break;
-		case 2:
-			SetRenderState((D3DRENDERSTATETYPE) state, 3);
-			SetRenderState((D3DRENDERSTATETYPE) 0x39, p_ref);
+		case tStencilWriteReplace:
+			SetRenderState((D3DRENDERSTATETYPE) state, D3DSTENCILOP_REPLACE);
+			SetRenderState(D3DRS_STENCILREF, p_ref);
 			break;
-		case 3:
-			SetRenderState((D3DRENDERSTATETYPE) state, 4);
+		case tStencilWriteIncrementClamp:
+			SetRenderState((D3DRENDERSTATETYPE) state, D3DSTENCILOP_INCRSAT);
 			break;
-		case 4:
-			SetRenderState((D3DRENDERSTATETYPE) state, 5);
+		case tStencilWriteDecrementClamp:
+			SetRenderState((D3DRENDERSTATETYPE) state, D3DSTENCILOP_DECRSAT);
 			break;
-		case 5:
-			SetRenderState((D3DRENDERSTATETYPE) state, 6);
+		case tStencilWriteInvert:
+			SetRenderState((D3DRENDERSTATETYPE) state, D3DSTENCILOP_INVERT);
 			break;
-		case 6:
-			SetRenderState((D3DRENDERSTATETYPE) state, 7);
+		case tStencilWriteIncrement:
+			SetRenderState((D3DRENDERSTATETYPE) state, D3DSTENCILOP_INCR);
 			break;
-		case 7:
-			SetRenderState((D3DRENDERSTATETYPE) state, 8);
+		case tStencilWriteDecrement:
+			SetRenderState((D3DRENDERSTATETYPE) state, D3DSTENCILOP_DECR);
 			break;
 		}
 	}
@@ -1699,7 +1699,7 @@ void cDisplay::FUN_004dfb60(cTextureBlend* p_ref, int p_stage)
 		slot = &m_unk0xc70a4[p_ref->m_effect];
 		slot->m_valid = 1;
 	}
-	if (p_ref->m_effect == 1 || p_ref->m_effect == 9) {
+	if (p_ref->m_effect == tMapTypeSpecular || p_ref->m_effect == tMapTypeReflect) {
 		if (m_textures[p_ref->m_textureIndex].m_d3d.m_cube == 1) {
 			if (slot != 0) {
 				COPY_MEMORY2(local, m_transforms.m_matrices, 0x40, copy1)
@@ -1727,8 +1727,8 @@ void cDisplay::FUN_004dfb60(cTextureBlend* p_ref, int p_stage)
 int cDisplay::SetTextureCoordModifier(cTextureBlend* p_ref, int p_flag)
 {
 	int bits = 0;
-	if (p_ref->m_effect == 1 || p_ref->m_effect == 9) {
-		if (p_ref->m_effect == 9 && m_textures[p_ref->m_textureIndex].m_d3d.m_cube == 1) {
+	if (p_ref->m_effect == tMapTypeSpecular || p_ref->m_effect == tMapTypeReflect) {
+		if (p_ref->m_effect == tMapTypeReflect && m_textures[p_ref->m_textureIndex].m_d3d.m_cube == 1) {
 			bits = (p_flag == 1) ? 0x10 : 0x30;
 		}
 		else {
@@ -1856,9 +1856,9 @@ void cDisplay::RenderLineList(const void* p_vertices, int p_count)
 {
 	int shader = m_unk0xc7620;
 	m_unk0xc761c = 0;
-	if (shader != 2) {
-		m_unk0xc7620 = 2;
-		m_device->SetVertexShader(2);
+	if (shader != D3DFVF_XYZ) {
+		m_unk0xc7620 = D3DFVF_XYZ;
+		m_device->SetVertexShader(D3DFVF_XYZ);
 	}
 	FUN_004e1e60(-1);
 	SetRenderState(D3DRS_ALPHABLENDENABLE, 0);
@@ -1874,9 +1874,9 @@ void cDisplay::RenderTriangleList(const void* p_vertices, int p_count)
 {
 	int shader = m_unk0xc7620;
 	m_unk0xc761c = 0;
-	if (shader != 0x12) {
-		m_unk0xc7620 = 0x12;
-		m_device->SetVertexShader(0x12);
+	if (shader != (D3DFVF_XYZ | D3DFVF_NORMAL)) {
+		m_unk0xc7620 = D3DFVF_XYZ | D3DFVF_NORMAL;
+		m_device->SetVertexShader(D3DFVF_XYZ | D3DFVF_NORMAL);
 	}
 	FUN_004e1e60(-1);
 	cMaterial* material = GetMaterial(0);
@@ -2066,7 +2066,7 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 	int pass;
 	int i;
 	switch (p_prim->m_type) {
-	case 0:
+	case tPrimTriangle:
 		if (p_prim->m_flags & 0x80) {
 			SetStageTexture(0, p_prim->m_texture);
 		}
@@ -2077,7 +2077,7 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 		SetVertexFormat(4, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1);
 		m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, p_prim->m_vertices, sizeof(sPrimVertex));
 		return;
-	case 1:
+	case tPrimTriangleTwoTextures:
 		SetVertexFormat(5, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX2);
 		if (prim2->m_flags & 0x80) {
 			SetStageTexture(0, prim2->m_texture0);
@@ -2096,7 +2096,7 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 			} while (m_materialList.FUN_004e1e20(FUN_inline_TexSet(), pass++) == 1);
 		}
 		break;
-	case 2:
+	case tPrimQuad:
 		if (p_prim->m_flags & 0x80) {
 			SetStageTexture(0, p_prim->m_texture);
 		}
@@ -2107,7 +2107,7 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 		SetVertexFormat(4, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1);
 		m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, p_prim->m_vertices, sizeof(sPrimVertex));
 		return;
-	case 3:
+	case tPrimQuadTwoTextures:
 		SetVertexFormat(5, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX2);
 		if (prim2->m_flags & 0x80) {
 			SetStageTexture(0, prim2->m_texture0);
@@ -2126,7 +2126,7 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 			} while (m_materialList.FUN_004e1e20(FUN_inline_TexSet(), pass++) == 1);
 		}
 		break;
-	case 4: {
+	case tPrimScreenTriangle: {
 		static sScreenVertex flatVerts[3];
 		if (p_prim->m_flags & 0x80) {
 			SetStageTexture(0, p_prim->m_texture);
@@ -2149,7 +2149,7 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 		m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, flatVerts, sizeof(sScreenVertex));
 		return;
 	}
-	case 5: {
+	case tPrimScreenTriangleTwoTextures: {
 		static sScreenVertex2 triVerts[3];
 		SetVertexFormat(1, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX2);
 		for (i = 0; i < 3; i++) {
@@ -2182,7 +2182,7 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 		}
 		break;
 	}
-	case 6: {
+	case tPrimScreenQuad: {
 		static sScreenVertex vertices[4];
 		if (p_prim->m_flags & 0x80) {
 			SetStageTexture(0, p_prim->m_texture);
@@ -2205,7 +2205,7 @@ void cDisplay::RenderPolygon(sPrimitive* p_prim)
 		m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(sScreenVertex));
 		return;
 	}
-	case 7: {
+	case tPrimScreenQuadTwoTextures: {
 		static sScreenVertex2 quadStrip[4];
 		SetVertexFormat(1, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX2);
 		for (i = 0; i < 4; i++) {

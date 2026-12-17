@@ -504,21 +504,74 @@ def smallest_pad(n, allowed):
     return None
 
 
-def rewrite_pad(lines, new, why):
-    """unit source lines -> (new lines, old size, extern name prefix): the UNIT-COUNT-PAD count, a resolve-pads note and
-    the one `extern int <pre>0, <pre>1, ...;` line are set to `new`."""
-    out, old, pre, note = [], None, None, False
-    for ln in lines:
-        m = PAD_HEAD.match(ln) if old is None else None
-        e = PAD_EXTERN.match(ln) if old is not None and pre is None else None
-        if m:
-            old = int(m.group(2))
-            ln = ln[:m.start(2)] + str(new) + ln[m.end(2):]
-        elif e:
-            pre = e.group(1)
-            ln = ('extern int %s;\n' % ', '.join('%s%d' % (pre, k) for k in range(new))) if new else ''
-            out.append('// resolve-pads (g10solve --resolve-pads): %s\n' % why)
-        out.append(ln)
+HISTORY = '// resolve-pads (g10solve'     # per-re-solve comment lines written before son212; never written again
+
+
+def pad_index(lines):
+    """unit source lines -> (index of the UNIT-COUNT-PAD tag line, index of its extern line); None where absent."""
+    i = next((k for k, ln in enumerate(lines) if PAD_HEAD.match(ln)), None)
+    if i is None:
+        return None, None
+    for j in range(i + 1, len(lines)):
+        if PAD_EXTERN.match(lines[j]):
+            return i, j
+        if not lines[j].startswith('//'):
+            break
+    return i, None
+
+
+def pad_lines(text):
+    """the two lines the queue runner owns (tag line with the count, extern line), line endings stripped; None: no pad"""
+    lines = text.splitlines()
+    i, j = pad_index(lines)
+    return None if i is None else (lines[i].rstrip(), lines[j].rstrip() if j is not None else '')
+
+
+def restore_pad(ours, theirs):
+    """`theirs` with the pad's tag and extern lines replaced by those of `ours` and no history lines; unchanged when
+    either side has no pad (adding or removing a whole pad is not a pad-line edit)."""
+    a, b = ours.splitlines(True), theirs.splitlines(True)
+    (i, j), (k, m) = pad_index(a), pad_index(b)
+    if None in (i, j, k, m):
+        return theirs
+    b[k], b[m] = a[i], a[j]
+    return ''.join(ln for ln in b if not ln.startswith(HISTORY))
+
+
+def restore_pad_rows(ours, theirs):
+    """header_pads.tsv: the rows the re-solve writes (symbols_added says resolve-pads) come from `ours`, one per
+    (address, unit); every other row stays as in `theirs`."""
+    def key(ln):
+        c = ln.split('\t')
+        return (c[0], c[1]) if len(c) > 3 and c[0].startswith('0x') else None
+    own = {}
+    for ln in ours.splitlines(True):
+        if key(ln) and 'resolve-pads' in ln.split('\t')[3]:
+            own.setdefault(key(ln), ln)
+    out, done = [], set()
+    for ln in theirs.splitlines(True):
+        k = key(ln)
+        if k in own:
+            if k not in done:
+                out.append(own[k])
+                done.add(k)
+        else:
+            out.append(ln)
+    return ''.join(out)
+
+
+def rewrite_pad(lines, new):
+    """unit source lines -> (new lines, old size, extern name prefix): the UNIT-COUNT-PAD count and its one
+    `extern int <pre>0, <pre>1, ...;` line are set to `new` (>= 1); old history comment lines are removed."""
+    out = [ln for ln in lines if not ln.startswith(HISTORY)]
+    i, j = pad_index(out)
+    if i is None or j is None:
+        return lines, None, None
+    m = PAD_HEAD.match(out[i])
+    old, pre = int(m.group(2)), PAD_EXTERN.match(out[j]).group(1)
+    eol = out[j][len(out[j].rstrip('\r\n')):]
+    out[i] = out[i][:m.start(2)] + str(new) + out[i][m.end(2):]
+    out[j] = 'extern int %s;%s' % (', '.join('%s%d' % (pre, k) for k in range(new)), eol)
     return out, old, pre
 
 
@@ -556,12 +609,16 @@ def cmd_resolve_pads(rows, dry):
         if new is None:
             print('%-18s %s SKIP: no exact D in the table' % (fn, addr))
             continue
+        new = new or 64      # same residue; a pad of 0 would lose the extern line that names it
         ds = runs([d in allowed for d in range(64)])
         print('%-18s %s pad %d -> %d   (exact D = %s; now class %s %s)' % (
             fn, addr, old, new, ds, now_cls(f), fmt(score_of(f, now_cls(f)))))
         if new == old or dry:
             continue
-        nl, _, _ = rewrite_pad(lines, new, 'was %d, exact D = %s' % (old, ds))
+        nl, had, _ = rewrite_pad(lines, new)
+        if had is None:
+            print('%-18s %s SKIP: no extern line under the UNIT-COUNT-PAD tag' % (fn, addr))
+            continue
         open(path, 'w', encoding='utf-8', errors='surrogateescape', newline='').write(''.join(nl))
         cols[3] = '%d symbols (resolve-pads; was %d)' % (new, old)
         tsv[trow[0]] = '\t'.join(cols)
@@ -620,11 +677,22 @@ def selftest():
     if smallest_pad(16, {50, 56}) != 2 or smallest_pad(30, {0, 36}) != 2 or smallest_pad(5, {0}) != 5:
         print('selftest FAIL smallest_pad')
         fails += 1
-    src = ['// UNIT-COUNT-PAD: 3 symbols; x\n', '// old note\n', 'extern int g_aPad0, g_aPad1, g_aPad2;\n', 'int y;\n']
-    nl, o, pre = rewrite_pad(src, 1, 'why')
-    if o != 3 or pre != 'g_aPad' or 'extern int g_aPad0;\n' not in nl or not nl[0].startswith('// UNIT-COUNT-PAD: 1 symbol') \
-            or nl[-1] != 'int y;\n' or len(nl) != 5:
+    src = ['// UNIT-COUNT-PAD: 3 symbols; x\n', HISTORY + ' --resolve-pads): was 2\n',
+           'extern int g_aPad0, g_aPad1, g_aPad2;\n', 'int y;\n']
+    nl, o, pre = rewrite_pad(src, 1)
+    if o != 3 or pre != 'g_aPad' or nl != ['// UNIT-COUNT-PAD: 1 symbols; x\n', 'extern int g_aPad0;\n', 'int y;\n']:
         print('selftest FAIL rewrite_pad: %r' % nl)
+        fails += 1
+    # son212: a branch's pad edit is replaced by integration's lines, the rest of the branch file is kept
+    ours, theirs = ''.join(nl), ''.join(src).replace('int y;', 'int z;')
+    if restore_pad(ours, theirs) != ours.replace('int y;', 'int z;') or pad_lines(ours) == pad_lines(theirs) \
+            or restore_pad(ours, 'int z;\n') != 'int z;\n' or pad_lines('int y;\n') is not None:
+        print('selftest FAIL restore_pad: %r' % restore_pad(ours, theirs))
+        fails += 1
+    row = '0x1\tx.cpp\tf\t%s symbols (resolve-pads; was 1)\tc\n'
+    got = restore_pad_rows(row % 2, '# h\n' + row % 3 + row % 4 + '0x2\ty.cpp\tf\t0 (removed)\tc\n')
+    if got != '# h\n' + row % 2 + '0x2\ty.cpp\tf\t0 (removed)\tc\n':
+        print('selftest FAIL restore_pad_rows: %r' % got)
         fails += 1
     print('g10system selftest %s' % ('PASS' if not fails else 'FAIL (%d)' % fails))
     return fails
