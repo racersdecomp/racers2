@@ -161,7 +161,7 @@ int cAnimMaster::FindAnimationID(char* p_name, int p_unused)
 	String24 name(p_name);
 
 	for (int i = 0; i < m_numAnims; i++) {
-		if (name.FUN_inline_Equals(&m_cache->m_entries[m_anims[i]].m_name)) {
+		if (name == m_cache->m_entries[m_anims[i]].m_name) {
 			return m_anims[i];
 		}
 	}

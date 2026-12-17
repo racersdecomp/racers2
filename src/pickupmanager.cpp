@@ -140,17 +140,17 @@ int cWeaponsManager::UpdateObject(float p_time)
 void cWeaponsManager::ProcessMessage(String24& p_name, void* p_data)
 {
 	const String24* name = &p_name;
-	if (name->FUN_inline_Equals(&LRMSG_PlayerWantsWeapon)) {
+	if (*name == LRMSG_PlayerWantsWeapon) {
 		sAIMessage* message = (sAIMessage*) p_data;
 		if (GiveRacerAWeapon((cLegoRacer*) message->m_racer) == 1 && message->m_pickup) {
 			((cWeaponPickup*) message->m_pickup)->PlayPickupSound();
 			((cWeaponPickup*) message->m_pickup)->SetStatus(tWeaponPickupCollected);
 
 		}
-	} else if (name->FUN_inline_Equals(&LRMSG_PlayerDemandsWeapon)) {
+	} else if (*name == LRMSG_PlayerDemandsWeapon) {
 		sAIEventData* data = (sAIEventData*) p_data;
 		RacerDemandsAWeapon((cLegoRacer*) data->m_racer, data->m_weaponType);
-	} else if (name->FUN_inline_Equals(&LRMSG_PlayerFiresWeapon)) {
+	} else if (*name == LRMSG_PlayerFiresWeapon) {
 		cLegoWeapon* item = DoesRacerHaveAWeapon((cLegoRacer*) p_data);
 		if (item) {
 			if (item->m_state == tWeaponStateSelecting) {

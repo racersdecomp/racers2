@@ -27,8 +27,8 @@ struct sRenderGroupEntry {
 	void* m_transform;         // 0x0c PS2 pTransformData
 };
 
-// Fills p_size bytes at p_dst with zero (hand-written, see 0x4bd67c).
-inline void FUN_inline_ZeroMemory(void* p_dst, unsigned int p_size)
+// Zero p_size bytes at p_dst: dwords with rep stosd, then the tail bytes (PS2 fmemclear, inline; hand-written).
+inline void fmemclear(void* p_dst, int p_size)
 {
 	__asm {
 		mov edx, p_size

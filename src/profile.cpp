@@ -117,7 +117,7 @@ sTimeBarHandle* TimeBar_Start(const String24& p_name)
 		int i;
 
 		for (i = 0; i < 10; i++) {
-			if (profiler->m_timers[i].m_used && profiler->m_timers[i].m_name.FUN_inline_Equals(&p_name)) {
+			if (profiler->m_timers[i].m_used && profiler->m_timers[i].m_name == p_name) {
 				timer = &profiler->m_timers[i];
 				break;
 			}

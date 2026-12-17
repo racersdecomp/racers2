@@ -25,19 +25,19 @@ cWaterSheet::cWaterSheet(sInitWaterSheet* p_desc) : cObject(tGeneral, p_desc, 0)
 	int detail = cRenderer::Instance()->m_detailLevel;
 	if (detail <= 3) {
 		if (m_desc.m_gridW > 1 && m_desc.m_gridH > 1) {
-			float damping = m_desc.m_waveSpeed * 0.5f;
+			float speed = m_desc.m_waveSpeed * 0.5f;
 			m_desc.m_gridW--;
 			m_desc.m_gridH--;
-			m_desc.m_waveSpeed = damping;
+			m_desc.m_waveSpeed = speed;
 		}
 	}
 	else if (detail > 9) {
 		if (m_desc.m_gridW < 4 && m_desc.m_gridH < 4) {
-			float damping = m_desc.m_waveSpeed;
+			float speed = m_desc.m_waveSpeed;
 			m_desc.m_gridW++;
 			m_desc.m_gridH++;
-			damping += damping;
-			m_desc.m_waveSpeed = damping;
+			speed += speed;
+			m_desc.m_waveSpeed = speed;
 		}
 	}
 

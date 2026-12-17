@@ -30,7 +30,7 @@ int cTexture::LoadNormalMapMIPFile(char* p_name, cTGABitmap* p_image)
 {
 	char name[0x88];
 	int len = strlen(p_name);
-	FUN_inline_Memcpy(name, p_name, len + 1);
+	fmemcpy(name, p_name, len + 1);
 	char* suffix = name + len - 4;
 	strcpy(suffix, "_NM");
 	strcat(suffix, MIPExtention);
@@ -51,7 +51,7 @@ int cTexture::LoadMIPFile(const char* p_name, cTGABitmap& p_image)
 {
 	char name[0x84];
 	int len = strlen(p_name);
-	FUN_inline_Memcpy(name, p_name, len + 1);
+	fmemcpy(name, p_name, len + 1);
 	strcpy(name + len - 4, MIPExtention);
 	if (p_image.LoadFile(name, 0) == 0) {
 		if (p_image.LoadFile(p_name, 0) == 0) {
@@ -134,7 +134,7 @@ int cTexture::Load()
 		}
 		if (m_mapType == tMapTypeReflect && gpRenderer->AreCubeTexturesAvailable() == 1) {
 			char name[0x84];
-			FUN_inline_Memcpy(name, m_name, len + 1);
+			fmemcpy(name, m_name, len + 1);
 			int face;
 			for (face = 0; face < 6; face++) {
 				strcpy(name + len - 4, g_unk0x54a50c[face]);
@@ -605,7 +605,7 @@ int cRenderer::LoadTexture(const char* p_name, int p_mapType, int p_b, int p_c, 
 	char name[0x8c];
 	int len = strlen(p_name);
 	int load = m_delayedTextureLoading != 1;
-	FUN_inline_Memcpy(name, p_name, len + 1);
+	fmemcpy(name, p_name, len + 1);
 	strupr(name);
 	char* ext = name + len - 4;
 	if (ext < name) {
@@ -632,7 +632,7 @@ int cRenderer::LoadTexture(const char* p_name, int p_mapType, int p_b, int p_c, 
 			i = strlen(name);
 			strcpy(name + i - 4, MIPExtention);
 			if (cFile::FileExists(name) == 0) {
-				FUN_inline_Memcpy(name, p_name, len + 1);
+				fmemcpy(name, p_name, len + 1);
 			}
 			else {
 				strcpy(name + i - 4, ".tga");

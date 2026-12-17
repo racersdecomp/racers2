@@ -83,7 +83,7 @@ unsigned char XZGridFlags[0x1a4];
 // FUNCTION: LEGORACERS2 0x4011b0
 void cBrickManager::InitialiseObject()
 {
-	m_uniqueBricks = FUN_inline_Unk554470()->m_pUniqueBlocksManager;
+	m_uniqueBricks = FUN_inline_SecondaryManager()->m_pUniqueBlocksManager;
 	for (int i = 0; i < 5; i++) {
 		if (m_worlds & (1 << i)) {
 			m_uniqueBricks->SetWorldMask(i, g_uniqueBricksGeneric, *(&(&UniqueBrickNamesWorldSpecific.m_sandy)[i]), sFileName(g_emptyName));
@@ -242,7 +242,7 @@ void cBrickManager::Update(float p_time, sEdgeControlData& p_input)
 		}
 	}
 
-	cSoundVoice* sound = FUN_inline_Unk554470()->m_pSounds[result];
+	cSoundVoice* sound = FUN_inline_SecondaryManager()->m_pSounds[result];
 	if (sound) {
 		sound->StartSound();
 	}

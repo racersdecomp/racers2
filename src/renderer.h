@@ -86,8 +86,8 @@ class cRenderer;
 
 extern cRenderer* gpRenderer; // PS2 cRenderer* gpRenderer (display.cpp: the display g_display)
 
-// Copy with rep movsd / rep movsb (inline assembly in the original).
-inline void FUN_inline_Memcpy(void* p_dst, const void* p_src, int p_size)
+// Copy p_size bytes: dwords with rep movsd, then the 0-3 tail bytes (PS2 fmemcpy, inline; hand-written assembly).
+inline void fmemcpy(void* p_dst, const void* p_src, int p_size)
 {
 	__asm {
 		mov edx, p_size
@@ -108,7 +108,7 @@ inline void FUN_inline_Memcpy(void* p_dst, const void* p_src, int p_size)
 
 inline void cPrimitiveBuffer::FUN_inline_AddIndices(const unsigned short* p_src, int p_count)
 {
-	FUN_inline_Memcpy(m_currentIndices, p_src, p_count * 2);
+	fmemcpy(m_currentIndices, p_src, p_count * 2);
 	m_currentIndices += p_count;
 }
 

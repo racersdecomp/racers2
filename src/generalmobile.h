@@ -91,7 +91,7 @@ public:
 	int PreparePhysics();
 	void RelinkToOcclusion(cOcclusionDeterminer* p_a); // VTable0x4c
 
-	float FUN_inline_Unk0x50() { return cObject::m_radius; }
+	float FUN_inline_GetRadius() { return cObject::m_radius; }
 
 };
 

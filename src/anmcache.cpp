@@ -63,7 +63,7 @@ int cAnimHandler::SetupAnimation(char* p_path, String24* p_name, int p_load)
 	int i;
 	sAnmEntry* entry = m_entries;
 	for (i = 0; i < 0x80; i++, entry++) {
-		if (entry->m_used && !strcmp(p_path, entry->m_path) && p_name->FUN_inline_Equals(&entry->m_name)) {
+		if (entry->m_used && !strcmp(p_path, entry->m_path) && *p_name == entry->m_name) {
 			if (p_load) {
 				ActivateAnim(i);
 			}

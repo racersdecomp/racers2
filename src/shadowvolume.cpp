@@ -534,8 +534,8 @@ sShadowInfo* sShadowInfo::operator=(const sShadowInfo& p_other)
 		m_pNormals = (char*) faces->GetMemory(m_numNormals * 12, "Shadow face info");
 		cMemorySystem* edges = cMemorySystem::GetMemorySys();
 		m_pEdges = (char*) edges->GetMemory(m_numEdges * 0x24, "Shadow edge info");
-		FUN_inline_Memcpy(m_pEdges, p_other.m_pEdges, m_numEdges * 0x24);
-		FUN_inline_Memcpy(m_pNormals, p_other.m_pNormals, m_numNormals * 12);
+		fmemcpy(m_pEdges, p_other.m_pEdges, m_numEdges * 0x24);
+		fmemcpy(m_pNormals, p_other.m_pNormals, m_numNormals * 12);
 		m_volumes |= 1 << m_instance;
 	}
 

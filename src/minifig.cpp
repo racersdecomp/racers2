@@ -797,7 +797,7 @@ const float g_unk0x531c8c = -0.4f;
 void cLegoMiniFig::ModeCarBuilder(float p_time)
 {
 	Vector driverPos;
-	FUN_inline_Unk554470()->m_pCarBuilder->GetDriverPos(driverPos);
+	FUN_inline_SecondaryManager()->m_pCarBuilder->GetDriverPos(driverPos);
 	driverPos += Vector(0.0f, 0.16f, 0.0f);
 	driverPos.m_z -= 0.1f;
 	m_body->SetPos(driverPos);
@@ -1339,21 +1339,21 @@ int cLegoSkeleton::UpdatePhysics()
 void cLegoSkeleton::ProcessMessage(String24& p_name, void* p_value_arg)
 {
 	int* p_value = (int*) p_value_arg;
-	if (p_name.FUN_inline_Equals(&g_pitSurfaceContact)) {
+	if (p_name == g_pitSurfaceContact) {
 		m_miniFig->m_racer->HitThePits(*(float*) p_value);
 	}
-	else if (p_name.FUN_inline_Equals(&g_hitAPickup)) {
+	else if (p_name == g_hitAPickup) {
 	}
-	else if (p_name.FUN_inline_Equals(&LRMSG_HitRacer)) {
+	else if (p_name == LRMSG_HitRacer) {
 		cLegoRacer* car = m_miniFig->m_racer;
 		if (car) {
 			car->ProcessMessage(LRMSG_HitRacer, p_value);
 		}
 	}
-	else if (p_name.FUN_inline_Equals(&g_hitAGoldenBrick)) {
+	else if (p_name == g_hitAGoldenBrick) {
 		m_miniFig->m_racer->ProcessMessage(g_hitAGoldenBrick, p_value);
 	}
-	else if (p_name.FUN_inline_Equals(&g_hitABonusVortex)) {
+	else if (p_name == g_hitABonusVortex) {
 		m_miniFig->m_racer->ProcessMessage(g_hitABonusVortex, p_value);
 	}
 }

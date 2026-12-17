@@ -479,7 +479,7 @@ cObject* cObjectList::GetcObject(const String24* p_name, int p_unused, cLayerMas
 	for (unsigned int i = 0; i < NumOfWorldObjects; i++) {
 		cObject* object = MainpObjectList[i];
 
-		if (object->m_name.FUN_inline_Equals(p_name)) {
+		if (object->m_name == *p_name) {
 			if (!p_mask || p_mask->IsLayerOn(object->GetControl().LayerNumber)) {
 				result = object;
 				break;
@@ -601,7 +601,7 @@ void AppMainLoop()
 		list = cObjectList::GetpObjList();
 	}
 
-	cGameLoopTimeController* frameTimer = FUN_inline_GetFrameTimer();
+	cGameLoopTimeController* frameTimer = FUN_inline_GetLoopTimeController();
 
 	FUN_004e7b10();
 

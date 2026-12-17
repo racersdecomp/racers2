@@ -158,7 +158,7 @@ void cNetworkControl::SendPingResponse()
 void cNetworkControl::NeitherServerNorClient()
 {
 	m_mode = eNetControlModeNone;
-	FUN_inline_Unk554470()->m_pMessageBox->End();
+	FUN_inline_SecondaryManager()->m_pMessageBox->End();
 }
 
 // FUNCTION: LEGORACERS2 0x493990
@@ -179,7 +179,7 @@ int cNetworkControl::ConnectToServer(int p_index)
 	gpNetworkManager->ConnectToSession(p_index);
 	m_clientState = eNetClientStateConnecting;
 	sVec2 pos(0.5f, 0.5f);
-	FUN_inline_Unk554470()->m_pMessageBox->Begin(0x10e, pos, 0.8f);
+	FUN_inline_SecondaryManager()->m_pMessageBox->Begin(0x10e, pos, 0.8f);
 	m_timer = 10000.0f;
 	return 1;
 }
@@ -196,7 +196,7 @@ int cNetworkControl::UpdateObject(float p_time)
 	if (m_timer >= 0.0f) {
 		m_timer -= p_time;
 		if (m_timer <= 0.0f) {
-			FUN_inline_Unk554470()->m_pMessageBox->End();
+			FUN_inline_SecondaryManager()->m_pMessageBox->End();
 		}
 	}
 
@@ -328,7 +328,7 @@ void cNetworkControl::ProcessClient(float p_time)
 		if (state == tSessionNone) {
 			{
 				sVec2 pos(0.5f, 0.5f);
-				FUN_inline_Unk554470()->m_pMessageBox->Begin(0x10d, pos, 0.8f);
+				FUN_inline_SecondaryManager()->m_pMessageBox->Begin(0x10d, pos, 0.8f);
 				m_timer = 5.0f;
 			}
 
@@ -575,7 +575,7 @@ void cNetworkControl::MaintainPlayerData(float p_time)
 							SendPingResponse();
 							gTheGameManager.m_pMenuManager->PopMenu(1, 1);
 							sVec2 pos(0.5f, 0.5f);
-							FUN_inline_Unk554470()->m_pMessageBox->Begin(0x10c, pos, 0.8f);
+							FUN_inline_SecondaryManager()->m_pMessageBox->Begin(0x10c, pos, 0.8f);
 							m_timer = 5.0f;
 						}
 						else {
@@ -587,7 +587,7 @@ void cNetworkControl::MaintainPlayerData(float p_time)
 
 							m_isHostLost = 1;
 							sVec2 pos(0.5f, 0.5f);
-							FUN_inline_Unk554470()->m_pMessageBox->Begin(0x10c, pos, 0.8f);
+							FUN_inline_SecondaryManager()->m_pMessageBox->Begin(0x10c, pos, 0.8f);
 							m_timer = 5.0f;
 						}
 					}

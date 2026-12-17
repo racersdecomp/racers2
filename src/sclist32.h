@@ -132,7 +132,8 @@ public:
 	scPartitionerInfo* GetEntry(int p_index);               // 0x507bd0
 	int InsertItem(int p_key, sScEntry*& p_node); // PS2 only (no PC body); returns 0/1; scNode32 = sScEntry (same 8-byte layout) HDR-4
 
-	// Add p_key in order; returns 0 when full (or a duplicate in a unique list). Each arm (empty list / walk)
+	// Add p_key in order; returns 0 when full (or a duplicate in a unique list). PS2 InsertItem below is this body
+	// with the walk cursor passed by reference (op183: that form costs a register swap in Add). Each arm (empty list / walk)
 	// stores the key and returns by itself.
 	int FUN_inline_Insert(int p_key)
 	{

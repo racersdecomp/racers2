@@ -2,7 +2,7 @@
 #define ATOMPHYSICS_H
 
 // PS2 cAtomPhysics (Rigid Physics.cpp) and its init data sInitAtomPhysics: the physical part of every game object
-// (cObject::m_unk0x54, PS2 pPhysicsObject) and the base of cMobilePhysics (mobilebody.h). Was cUnk0x54 in stubs.h.
+// (cObject::m_unk0x54, PS2 pPhysicsObject) and the base of cMobilePhysics (mobilebody.h).
 
 #include "maths.h"
 

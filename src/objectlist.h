@@ -175,7 +175,7 @@ public:
 };
 
 
-// Frame timer (static instance at 0x6ff520). The name is a guess.
+// The game loop timer: real time to whole physics ticks (PS2 cGameLoopTimeController).
 class cGameLoopTimeController {
 public:
 	cGameLoopTimeController() { ResetTimer(0); }
@@ -191,18 +191,20 @@ public:
 	unsigned int m_ticks;    // 0x10
 };
 
-// The frame timer: a function-local static (0x6ff520, guard 0x6ff500) shared by cObjectList's
-// frame function, the pause mode and the movement update, so it lives in an inline accessor.
-inline cGameLoopTimeController* FUN_inline_GetFrameTimer()
+// The frame timer: a function-local static (0x6ff520, guard 0x6ff500) shared by cObjectList's frame function, the
+// pause mode and the movement update. PS2 has this body as the static member
+// cGameLoopTimeController::GetLoopTimeController() (local static LoopTimeControl); on PC it is a free function (VC6
+// gives a member's local-static guard a separate ?$S name in every unit, the original has one shared guard).
+inline cGameLoopTimeController* FUN_inline_GetLoopTimeController()
 {
-	// The guard of s_frameTimer.
+	// The guard of LoopTimeControl.
 	// GLOBAL: LEGORACERS2 0x6ff500
-	// ??_B?1??FUN_inline_GetFrameTimer@@YAPAVcGameLoopTimeController@@XZ@51
+	// ??_B?1??FUN_inline_GetLoopTimeController@@YAPAVcGameLoopTimeController@@XZ@51
 
 	// GLOBAL: LEGORACERS2 0x6ff520
-	// ?s_frameTimer@?1??FUN_inline_GetFrameTimer@@YAPAVcGameLoopTimeController@@XZ@4V2@A
-	static cGameLoopTimeController s_frameTimer;
-	return &s_frameTimer;
+	// ?LoopTimeControl@?1??FUN_inline_GetLoopTimeController@@YAPAVcGameLoopTimeController@@XZ@4V2@A
+	static cGameLoopTimeController LoopTimeControl;
+	return &LoopTimeControl;
 }
 
 void AppMainLoop();

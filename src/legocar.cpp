@@ -956,38 +956,38 @@ void cLegoCar::ProcessMessage(String24& p_name, void* p_data)
 {
 	int p_value = (int) p_data;
 	String24* name = &p_name;
-	if (name->FUN_inline_Equals(&g_hitAPickup)) {
+	if (*name == g_hitAPickup) {
 		m_racer->ProcessMessage(g_hitAPickup, (void*) p_value);
 		return;
 	}
-	if (name->FUN_inline_Equals(&LRMSG_HitRacer)) {
+	if (*name == LRMSG_HitRacer) {
 		m_racer->ProcessMessage(LRMSG_HitRacer, (void*) p_value);
 		return;
 	}
-	if (name->FUN_inline_Equals(&g_hitAGoldenBrick)) {
+	if (*name == g_hitAGoldenBrick) {
 		m_racer->ProcessMessage(g_hitAGoldenBrick, (void*) p_value);
 		return;
 	}
-	if (name->FUN_inline_Equals(&g_hitABonusVortex)) {
+	if (*name == g_hitABonusVortex) {
 		m_racer->ProcessMessage(g_hitABonusVortex, (void*) p_value);
 		return;
 	}
-	if (name->FUN_inline_Equals(&g_hitByCorkScrew)) {
+	if (*name == g_hitByCorkScrew) {
 		m_racer->ProcessMessage(g_hitByCorkScrew, (void*) p_value);
 	}
-	if (name->FUN_inline_Equals(&g_hitBySlizer)) {
+	if (*name == g_hitBySlizer) {
 		m_racer->ProcessMessage(g_hitBySlizer, (void*) p_value);
 	}
-	if (name->FUN_inline_Equals(&LRMSG_HitByBloodhound)) {
+	if (*name == LRMSG_HitByBloodhound) {
 		m_racer->ProcessMessage(LRMSG_HitByBloodhound, (void*) p_value);
 	}
-	if (name->FUN_inline_Equals(&g_hitABonusPickup)) {
+	if (*name == g_hitABonusPickup) {
 		m_racer->ProcessMessage(g_hitABonusPickup, (void*) p_value);
 	}
-	if (name->FUN_inline_Equals(&g_hitAnIceSpike)) {
+	if (*name == g_hitAnIceSpike) {
 		m_racer->ProcessMessage(g_hitAnIceSpike, (void*) p_value);
 	}
-	if (name->FUN_inline_Equals(&g_pitSurfaceContact)) {
+	if (*name == g_pitSurfaceContact) {
 		NotifyPitFix(*(float*) p_value);
 	}
 }

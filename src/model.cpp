@@ -1018,11 +1018,11 @@ void cModel::FinaliseRenderGroups()
 // FUNCTION: LEGORACERS2 0x4a9070
 cModel& cModel::operator=(const cModel& p_other)
 {
-	FUN_inline_Memcpy(this, &p_other, 0x48);
+	fmemcpy(this, &p_other, 0x48);
 
 	if (m_bounds) {
 		m_bounds = new cBoundingBox;
-		FUN_inline_Memcpy(m_bounds, p_other.m_bounds, 0x74);
+		fmemcpy(m_bounds, p_other.m_bounds, 0x74);
 	}
 
 	m_resources.Reset();
@@ -1051,7 +1051,7 @@ cModel& cModel::operator=(const cModel& p_other)
 	if (m_pCollData && m_collDataLen > 0) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		m_pCollData = (cCollisionShell*) mm->GetMemory(m_collDataLen, "New Collision Data");
-		FUN_inline_Memcpy((void*) m_pCollData, (void*) p_other.m_pCollData, m_collDataLen);
+		fmemcpy((void*) m_pCollData, (void*) p_other.m_pCollData, m_collDataLen);
 		cCollisionSystem::FixUpPointers(m_pCollData);
 		return *this;
 	}
@@ -1087,7 +1087,7 @@ static inline int GetNumStoredIndices(const cPrimitiveBuffer* p_buffer)
 // FUNCTION: LEGORACERS2 0x4a9300
 cRenderGroup& cRenderGroup::CopyWithOffset(const cRenderGroup& p_other, const Vector& p_offset)
 {
-	FUN_inline_Memcpy(this, &p_other, 0x3c);
+	fmemcpy(this, &p_other, 0x3c);
 
 	if (m_pVertexBuffer) {
 		if (AbsBits(-p_offset.m_x) <= 0.0001f && AbsBits(-p_offset.m_y) <= 0.0001f &&

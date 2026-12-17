@@ -32,8 +32,8 @@ void cRenderGroupCache::Initialise(int p_tableSize, int p_capacity, int p_shift,
 	mm = cMemorySystem::GetMemorySys();
 	m_lookup = (sRenderGroupEntry**) mm->GetMemory((m_tableSize + 1) * 4, "Render group cache lookup table");
 
-	FUN_inline_ZeroMemory(m_order, (m_tableSize + 1) * 4);
-	FUN_inline_ZeroMemory(m_lookup, (m_tableSize + 1) * 4);
+	fmemclear(m_order, (m_tableSize + 1) * 4);
+	fmemclear(m_lookup, (m_tableSize + 1) * 4);
 
 	m_count = 1;
 	Clear();
@@ -53,7 +53,7 @@ void cRenderGroupCache::Shutdown()
 void cRenderGroupCache::Clear()
 {
 	if (m_count > 0) {
-		FUN_inline_ZeroMemory(m_lookup, m_tableSize * 4);
+		fmemclear(m_lookup, m_tableSize * 4);
 		m_count = 0;
 		m_orderCount = 0;
 		m_order[0] = 0;

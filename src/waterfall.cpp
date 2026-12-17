@@ -806,7 +806,7 @@ void cSteamPoint::InitialiseObject()
 	}
 
 	String24 empty(g_emptyName);
-	if (!m_desc.m_target.FUN_inline_Equals(&empty)) {
+	if (!(m_desc.m_target == empty)) {
 		cObject* object = cObject::GetcObject(m_desc.m_target, 1, 0);
 		m_attached = object->m_pPhysicsObject;
 	}

@@ -95,8 +95,9 @@ public:
 	~cOcclusionDeterminer();                                                                      // 0x4d34d0
 
 	void SetupGridInformation(cTerrain2& p_terrain);
-	// The box at (x, y) of a level (SetupGridInformation reads the level below through it: `level - 1` stays a value).
-	cOcclusionGridInfo* FUN_inline_Cell(int p_level, int p_x, int p_y)
+	// The box at (x, y) of a level (PS2 GetGridInfo(int,int,int), inline; SetupGridInformation reads the level below
+	// through it: `level - 1` stays a value).
+	cOcclusionGridInfo* GetGridInfo(int p_level, int p_x, int p_y)
 	{
 		return &m_grid[p_level][(p_y << (m_log2Width - p_level)) + p_x];
 	}
@@ -160,7 +161,6 @@ public:
 	cSourceVertexBuffer* m_vbB;           // 0x1b0 quads
 	void CalculateStatistics(); // PS2, unreferenced (no PC code) (hdr28)
 	void DrawBoundingBoxes(); // PS2 link map only (dead-stripped: no body, return type unknown, void assumed)
-	int GetGridInfo(int p_x, int p_z, int p_level); // PS2 (no PC pair: dropped or inlined on PC) (hdr28)
 };
 
 

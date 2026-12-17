@@ -577,7 +577,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 
 		GetVideoPlayer()->PlayVideo(m_videoName.m_name, 1);
 		sound->Restore();
-		FUN_inline_GetFrameTimer()->ResetTimer(0);
+		FUN_inline_GetLoopTimeController()->ResetTimer(0);
 		if (gpRaceData->m_adventureMode) {
 			m_videoName.m_name[0] = 0;
 			int slot = gpRaceData->m_worldID;
@@ -1763,7 +1763,7 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	m_pMouseControl->Begin();
 	cSoundInterface::GetSoundSystem(1)->MasterPauseSounds(0);
 	GfSave()->PlayMusic(tMusicMenu, 1);
-	FUN_inline_GetFrameTimer()->ResetTimer(0);
+	FUN_inline_GetLoopTimeController()->ResetTimer(0);
 }
 
 // FUNCTION: LEGORACERS2 0x42a2e0

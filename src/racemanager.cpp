@@ -150,7 +150,7 @@ int cRaceManager::UpdateObject(float p_time)
 		}
 
 		int v = m_isReplay;
-		FUN_inline_GetFrameTimer()->ResetTimer(v);
+		FUN_inline_GetLoopTimeController()->ResetTimer(v);
 		gTheGameManager.ReinitialiseObjectsAndManagers();
 		SetCinematicsEnabled(m_isReplay != 0 || gpRaceData->m_raceType == tRaceTypeDemo);
 
@@ -178,7 +178,7 @@ int cRaceManager::UpdateObject(float p_time)
 		m_time = 0;
 		m_checkPointSupervisor->ResetTimers();
 		v = m_isReplay;
-		FUN_inline_GetFrameTimer()->ResetTimer(v);
+		FUN_inline_GetLoopTimeController()->ResetTimer(v);
 		return 1;
 	}
 	case tRaceManagerStateCountdown:
