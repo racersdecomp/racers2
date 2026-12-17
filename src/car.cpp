@@ -17,35 +17,6 @@
 // GLOBAL: LEGORACERS2 0x67b648
 cRegisterCar g_carFactory = cRegisterCar("cCar");
 
-// Placement block of a mobile object description (description + 0x34): the placement, a float
-// and the scale, 0x38 bytes.
-
-// The cGeneralMobile part of the wheel description, built in a temporary, 0xf0 bytes.
-
-// The description a cWheel is built from (wheel.h sInitWheel), 0x134 bytes.
-struct sCarWheelDesc {
-	sCarWheelDesc(const sInitGeneralMobile& p_base) : m_base(p_base) {}
-	void FUN_inline_SetAxes(const Vector& p_a, const Vector& p_b)
-	{
-		m_unk0xfc = p_a;
-		m_unk0x108 = p_b;
-	}
-
-	sInitGeneralMobile m_base;    // 0x00
-	Vector m_unk0xf0;         // 0xf0
-	Vector m_unk0xfc;         // 0xfc
-	Vector m_unk0x108;        // 0x108
-	float m_unk0x114;        // 0x114
-	float m_unk0x118;        // 0x118
-	float m_unk0x11c;        // 0x11c
-	float m_unk0x120;        // 0x120
-	float m_unk0x124;        // 0x124
-	float m_unk0x128;        // 0x128
-	float m_unk0x12c;        // 0x12c
-	unsigned int m_unk0x130; // 0x130
-	int m_unk0x134;          // 0x134 never written here; the original's temporary is 0x138 bytes (frame 0x3f0)
-};
-
 // FUNCTION: LEGORACERS2 0x4c7800
 cObject* cRegisterCar::MakeGameObj(int p_unused, void* p_desc)
 {
@@ -72,16 +43,8 @@ cObject* cRegisterCar::MakeGameObj(int p_unused, void* p_desc)
 		place.m_placement.m_pos.m_z += desc->m_body.m_placement.m_pos.m_z;
 
 		sFileName model("Game Data\\Objects\\Cars\\Rob's Mini\\Mini Wheel.md2");
-		sCarWheelDesc d(sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), place, model, 0, 0, 0));
-		d.m_unk0x114 = 0.375f;
-		d.m_unk0x118 = 50000.0f;
-		d.m_unk0x11c = 7000.0f;
-		d.m_unk0x120 = 0.3f;
-		d.m_unk0x124 = 0.75f;
-		d.m_unk0x128 = 2.5f;
-		d.m_unk0x12c = 0.02f;
-		d.m_unk0x130 = 1;
-		d.FUN_inline_SetAxes(Vector(0.0f, 1.0f, 0.0f), Vector(1.0f, 0.0f, 0.0f));
+		sInitGeneralMobile head(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), place, model, 0, 0, 0);
+		sInitWheel d(head, Vector(0.0f, 1.0f, 0.0f), Vector(1.0f, 0.0f, 0.0f));
 		if (i < 2) {
 			d.m_unk0xf0.m_x = 1.0f;
 			d.m_unk0xf0.m_y = 0.0f;
@@ -93,7 +56,7 @@ cObject* cRegisterCar::MakeGameObj(int p_unused, void* p_desc)
 			d.m_unk0xf0.m_z = 4.0f;
 		}
 
-		cWheel* wheel = new cWheel((sInitWheel*) &d);
+		cWheel* wheel = new cWheel(&d);
 		wheel->LinkToParent(car, 0);
 	}
 	return car;
