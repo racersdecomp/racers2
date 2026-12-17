@@ -50,30 +50,19 @@ struct sUniqueBrick {
 
 struct cRenderGroup;
 
-// What the brick list's constructor copies in (w/g38).
-struct sUniqueBricksInit {
-	sFileName m_listName;
-	sFileName m_genericList;
-	sFileName m_worldList;
-	sBrickCreationWrapper** m_cars;
-	int m_numCars;
-	sBrickCreationWrapper** m_garageCars;
-	int m_numGarageCars;
-	int m_turnBricks;
-	int m_useCollision;
-	float m_progressStart;
-	float m_progressEnd;
-};
-
 // The cLegoUniqueBlocks description (name after the PS2 sInit<Class> convention; no PS2 symbol survives): the
-// object head, then the sUniqueBricksInit block as plain data - the original runs no sFileName constructor for
+// object head, then the brick list settings as plain data - the original runs no sFileName constructor for
 // it. Built by cGameFlow (0x4297d0: head only, fields stored after) and cGameManager (0x408bf0: everything).
+// The sInitCObject head is the base (PS2 init/desc convention) and cLegoUniqueBlocks takes the one desc pointer,
+// reading the names through AsFileName: both sites byte-identical (op177; replaced the sUniqueBricksInit twin and its
+// cast). The 8-argument ctor is the gamemgr shape: written as head ctor + stores, the two empty-name temporaries are
+// built after the first copy instead of before all copies (0x408bf0 100 -> 81.19, op177).
 // SIZE 0x1d4
-struct sInitLegoUniqueBlocks {
-	sInitLegoUniqueBlocks(const sInitCObject& p_head) : m_head(p_head) {}
+struct sInitLegoUniqueBlocks : public sInitCObject {
+	sInitLegoUniqueBlocks(const sInitCObject& p_head) : sInitCObject(p_head) {}
 	sInitLegoUniqueBlocks(const sInitCObject& p_head, sBrickCreationWrapper** p_players, int p_count, float p_second,
 		float p_scale, const sFileName& p_0, const sFileName& p_1, const sFileName& p_2)
-		: m_head(p_head)
+		: sInitCObject(p_head)
 	{
 		memcpy(m_listName, p_0.m_name, sizeof(m_listName));
 		memcpy(m_genericList, p_1.m_name, sizeof(m_genericList));
@@ -88,7 +77,6 @@ struct sInitLegoUniqueBlocks {
 		m_progressEnd = p_scale;
 	}
 
-	sInitCObject m_head;      // 0x00
 	char m_listName[0x80];               // 0x34
 	char m_genericList[0x80];            // 0xb4
 	char m_worldList[0x80];              // 0x134
@@ -120,9 +108,9 @@ public:
 	// The inline constructor (w/g38, at 0x42a11d): every brick is default-constructed (its name and
 	// its four 0x28-byte records, the vector constructor iterator over 0x200 bricks). Everything is in the
 	// init list: the original stores m_progressStart / m_progressEnd after the bricks and BEFORE the vptr (hierscan).
-	cLegoUniqueBlocks(sInitCObject* p_desc, const sUniqueBricksInit* p_init)
-		: cObject(tGeneral, p_desc, 0), m_gridWidth(0.4f), m_gridHeight(0.16f), m_fileName(p_init->m_listName),
-		  m_genericList(p_init->m_genericList), m_worldList(p_init->m_worldList), m_cars(p_init->m_cars),
+	cLegoUniqueBlocks(sInitLegoUniqueBlocks* p_init)
+		: cObject(tGeneral, p_init, 0), m_gridWidth(0.4f), m_gridHeight(0.16f), m_fileName(AsFileName(p_init->m_listName)),
+		  m_genericList(AsFileName(p_init->m_genericList)), m_worldList(AsFileName(p_init->m_worldList)), m_cars(p_init->m_cars),
 		  m_numCars(p_init->m_numCars), m_garageCars(p_init->m_garageCars), m_numGarageCars(p_init->m_numGarageCars),
 		  m_turnBricks(p_init->m_turnBricks), m_useCollision(p_init->m_useCollision),
 		  m_progressStart(p_init->m_progressStart), m_progressEnd(p_init->m_progressEnd)
