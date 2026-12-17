@@ -272,16 +272,16 @@ int cTerrain2::BuildCollisionVertices(scTerrain& p_hull, int p_x0, int p_z0, int
 				open++;
 			}
 
-			vert->m_unk0x00.m_x = (fx - m_halfWidth) * scaleX;
-			vert->m_unk0x00.m_y = (float) pt->m_height * scaleY;
-			vert->m_unk0x00.m_z = ((float) z - m_halfHeight) * scaleZ;
-			Vector* normal = &vert->m_unk0x0c;
+			vert->m_position.m_x = (fx - m_halfWidth) * scaleX;
+			vert->m_position.m_y = (float) pt->m_height * scaleY;
+			vert->m_position.m_z = ((float) z - m_halfHeight) * scaleZ;
+			Vector* normal = &vert->m_normal;
 			normal->m_x = (float) pt->m_normalX * 0.007874016f;
 			normal->m_y = (float) pt->m_normalY * 0.007874016f;
 			normal->m_z = (float) pt->m_normalZ * 0.007874016f;
 
-			if (vert->m_unk0x00.m_y > maxY) {
-				maxY = vert->m_unk0x00.m_y;
+			if (vert->m_position.m_y > maxY) {
+				maxY = vert->m_position.m_y;
 			}
 
 			vert++;
@@ -317,21 +317,21 @@ void cTerrain2::BuildCollisionTriangles(scTerrain& p_hull, int p_nx, int p_nz, f
 			if (*flag != 0) {
 				p_hull.m_mesh.m_numTris -= 2;
 			} else {
-				float x0 = v00->m_unk0x00.m_x;
-				float y0 = v00->m_unk0x00.m_y;
-				float z0 = v00->m_unk0x00.m_z;
+				float x0 = v00->m_position.m_x;
+				float y0 = v00->m_position.m_y;
+				float z0 = v00->m_position.m_z;
 				// Both triangles bracket every product (cross and plane distance): each bracket around a computed float
 				// is one scheduler entry, and these 2 x 9 put the 81-entry window cuts where the original's are (the
 				// second tri++ is issued last; SCHED-WINDOW-81 natural form, op52).
-				float ax = v10->m_unk0x00.m_x - x0;
-				float ay = v10->m_unk0x00.m_y - y0;
-				float az = v10->m_unk0x00.m_z - z0;
-				float bx = v01->m_unk0x00.m_x - x0;
-				float by = v01->m_unk0x00.m_y - y0;
-				float bz = v01->m_unk0x00.m_z - z0;
-				float cx = v11->m_unk0x00.m_x - x0;
-				float cy = v11->m_unk0x00.m_y - y0;
-				float cz = v11->m_unk0x00.m_z - z0;
+				float ax = v10->m_position.m_x - x0;
+				float ay = v10->m_position.m_y - y0;
+				float az = v10->m_position.m_z - z0;
+				float bx = v01->m_position.m_x - x0;
+				float by = v01->m_position.m_y - y0;
+				float bz = v01->m_position.m_z - z0;
+				float cx = v11->m_position.m_x - x0;
+				float cy = v11->m_position.m_y - y0;
+				float cz = v11->m_position.m_z - z0;
 				float nx;
 				float ny;
 				float nz;

@@ -45,7 +45,7 @@ scShape::scShape(cTerrain2* p_source)
 	Allocate(0, 0, 0, 1);
 	scTerrain* owner = m_terrain;
 	owner->m_mesh.Reset();
-	owner->m_unk0x00 = 0;
+	owner->m_terrain = 0;
 	m_terrain->Build((cTerrain2*) p_source);
 }
 
@@ -60,9 +60,8 @@ void scShape::Reset()
 	m_numSpheres = 0;
 }
 
-// PS2 GetMinVector / GetMaxVector: componentwise minimum / maximum into p_a. The PS2 map has them only in
-// scShape.cpp (defined there, inlined by MW, dead copies kept), so they are this file's own functions, not header
-// inlines (op148; occlusion.cpp uses Vector::Min / Max). Operand order (p_b first) is the PC's (PS2 silent: c.lt only).
+// PS2 GetMinVector / GetMaxVector: componentwise minimum / maximum into p_a. This file's own functions, not
+// header inlines. Operand order (p_b first) is the PC's.
 // FUNCTION: LEGORACERS2 0x4f9170
 void GetMinVector(Vector& p_a, const Vector& p_b)
 {
@@ -100,8 +99,7 @@ Vector scShape::GetPmin() const
 	min.m_z = 1e8f;
 	int i;
 
-	// UNSURE-SCOPE: `corner` lives in its own block round the hull test only: the box and terrain call temporaries
-	// then share its slot as in the original (op148; corner over all three loops 99.10, son148).
+	// UNSURE-SCOPE: `corner` has its own block round the hull test so the later call temporaries share its slot.
 	for (i = 0; i < m_numSpheres; i++) {
 		scSphere* sphere = &m_spheres[i];
 		Vector extent;
@@ -115,8 +113,8 @@ Vector scShape::GetPmin() const
 		Vector corner;
 		scAABBtree* hull = m_tree;
 		if (hull) {
-			Vector extent = hull->m_unk0x18;
-			extent -= hull->m_unk0x24;
+			Vector extent = hull->m_center;
+			extent -= hull->m_halfExtents;
 			corner = extent;
 			GetMinVector(min, corner);
 		}
@@ -150,8 +148,8 @@ Vector scShape::GetPmax() const
 		Vector corner;
 		scAABBtree* hull = m_tree;
 		if (hull) {
-			Vector extent = hull->m_unk0x18;
-			extent += hull->m_unk0x24;
+			Vector extent = hull->m_center;
+			extent += hull->m_halfExtents;
 			corner = extent;
 			GetMaxVector(max, corner);
 		}
@@ -503,9 +501,8 @@ static inline void SweepSphere(scSphere* p_sphere, const Vector* p_start, const 
 int scShape::ShapeBoxRayIntersect(scOBox& p_box, cCollisionInfo& p_out)
 {
 	int hit = 0;
-	// UNSURE-REF: reference local reproduces original order; author intent unverified. The half-length read through
-	// a fresh reference to the box is a value of its own for c2 (SUMWALK-ALIAS, op53 / op147): it puts the x term first
-	// in the three extent sums below (the old float view box[12] did the same; p_box.m_half.m_x direct 92.59).
+	// UNSURE-REF: reference local reproduces original order; author intent unverified (it puts the x term first in
+	// the three extent sums below).
 	const scOBox& box = p_box;
 	float len = box.m_half.m_x;
 	Vector* dir = &p_box.m_axis[0];

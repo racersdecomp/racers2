@@ -796,8 +796,8 @@ int scEdge::ComputeDepthAndNormal(scOBox* p_box, cCollisionInfo* p_out)
 		p_out->m_normal += m_d->m_normal;
 	}
 	else {
-		p_out->m_normal = m_a->m_unk0x0c;
-		p_out->m_normal += m_b->m_unk0x0c;
+		p_out->m_normal = m_a->m_normal;
+		p_out->m_normal += m_b->m_normal;
 	}
 	float len = sqrtf(p_out->m_normal.GetLengthSquared());
 	if (len < 1e-4f) {

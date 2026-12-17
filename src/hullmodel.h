@@ -18,16 +18,17 @@ struct sSatAxis;     // hullhits.h
 
 
 // SIZE 0x18
+// UNSURE-NAME: m_position, m_normal.
 struct sHullVertex {
 	sHullVertex(const Vector& p_pos = Vector(0, 0, 0), const Vector& p_normal = Vector(0, 0, 0))
 	{
-		m_unk0x00 = p_pos;
-		m_unk0x0c = p_normal;
+		m_position = p_pos;
+		m_normal = p_normal;
 	}
 	int Interpolate(sHullVertex* p_a, sHullVertex* p_b, float p_t); // PS2 scVertex::Interpolate(const scVertex&, const scVertex&, float) (pointers kept: PC passes the same addresses); this = a * (1 - t) + b * t
 
-	Vector m_unk0x00; // 0x00
-	Vector m_unk0x0c; // 0x0c
+	Vector m_position; // 0x00
+	Vector m_normal; // 0x0c
 };
 
 // A triangle: pointers to three vertices and the plane through them (n . p - d = 0). SIZE 0x1c
@@ -63,23 +64,24 @@ struct sTriNode {
 	unsigned short m_next;
 };
 
-// PS2 name scList16 (InsertSortedArray symbol; op64).
+// PS2 name scList16.
+// Member names (count, capacity, unique) and the method names: UNSURE-NAME.
 struct scList16 {
 	scList16();  // inline in hulllist.cpp (the dynamic initialiser 0x508da0)
 	~scList16(); // inline in hulllist.cpp (the atexit function 0x508e10)
 	void InsertSortedArray(const unsigned short* p_items, int p_count);    // sorted insert of p_count ids (hullcells.cpp)
-	inline int FUN_0050a710(int p_id, sTriNode** p_cursor);                 // sorted insert of one id, from the cursor (hullcells.h)
-	inline void FUN_0050a810(const unsigned short* p_src, int p_count, sTriNode** p_cursor); // append p_count ids to an empty list
+	inline int InsertSortedId(int p_id, sTriNode** p_cursor);                 // sorted insert of one id, from the cursor (hullcells.h)
+	inline void AppendToEmpty(const unsigned short* p_src, int p_count, sTriNode** p_cursor); // append p_count ids to an empty list
 
 	unsigned short m_unk0x00;      // 0x00 not initialised
 	unsigned short m_first;        // 0x02
 	unsigned int* m_pool;          // 0x04 500 * 4 bytes
 	unsigned short* m_end;         // 0x08 0x3fffc bytes past m_pool
-	int m_unk0x0c;                 // 0x0c
-	int m_unk0x10;                 // 0x10 capacity
-	int m_unk0x14;                 // 0x14
+	int m_count; // 0x0c ids in the list
+	int m_capacity; // 0x10
+	int m_unique; // 0x14 skip ids already in the list
 };
-inline void FUN_0050a300(unsigned short* p_items, scList16* p_cell); // as scList16::InsertSortedArray, the count is the first word (hullcells.h)
+inline void InsertSortedLeaf(unsigned short* p_items, scList16* p_cell); // as scList16::InsertSortedArray, the count is the first word (hullcells.h)
 
 // One entry of the node queues the hull cell search walks: a node offset into the packed tree, the
 // size of the node (2 per level), and the node's position on up to three axes. SIZE 0x10
@@ -91,10 +93,11 @@ struct sNodeEntry {
 
 // Ring queue of 256 entries (0x1014 bytes); the search keeps three of them: one axis (0x701580),
 // two axes (0x700560) and three axes (0x6ff540).
+// UNSURE-NAME: Reset, Pop, Advance.
 struct sNodeQueue {
-	inline void FUN_0050a280(float p_a, float p_b, float p_c); // reset and push the root entry (hullcells.h; PS2 scStack, always inlined there)
-	inline sNodeEntry* FUN_0050a2e0();                  // pop: the next entry becomes the current one (returned)
-	inline sNodeEntry* FUN_0050a890();                  // the entry just written is complete: advance (returns m_next)
+	inline void Reset(float p_a, float p_b, float p_c); // reset and push the root entry (hullcells.h; PS2 scStack, always inlined there)
+	inline sNodeEntry* Pop();                  // pop: the next entry becomes the current one (returned)
+	inline sNodeEntry* Advance();                  // the entry just written is complete: advance (returns m_next)
 
 	sNodeEntry m_ring[256]; // 0x0000
 	sNodeEntry* m_cur;      // 0x1000 entry being expanded
@@ -137,12 +140,13 @@ struct scMesh {
 };
 
 // SIZE 0x14
+// UNSURE-NAME: m_terrain, Read, Write.
 struct scTerrain {
 	// Inline (expanded in scShape::Allocate): the member mesh, then cleared again with the owner.
 	scTerrain()
 	{
 		m_mesh.Reset();
-		m_unk0x00 = 0;
+		m_terrain = 0;
 	}
 	~scTerrain(); // 0x4fae20
 	int Intersect(const scSphere& p_sphere);
@@ -152,23 +156,24 @@ struct scTerrain {
 	Vector GetPmin() const; // 0x4faf20
 	Vector GetPmax() const; // 0x4faf40
 	int RayIntersect(const Vector& p_a, const Vector& p_b, cCollisionInfo& p_c);
-	char* FUN_004fad30(char* p_base);
-	char* FUN_004fade0(char* p_dst, int& p_size, int p_arg);
+	char* Read(char* p_base);
+	char* Write(char* p_dst, int& p_size, int p_arg);
 
-	cTerrain2* m_unk0x00; // 0x00
+	cTerrain2* m_terrain; // 0x00
 	scMesh m_mesh;          // 0x04
 };
 
 // SIZE 0x100
+// UNSURE-NAME: the data members and CollectTriangles2D / CollectTriangles3D / GetOctantMask.
 struct scAABBtree {
 	// Inline (expanded in scShape::Allocate; PS2 Vector(0,0,0) + operator=): box centre and extents zeroed, the
 	// flat-box corners cleared, then Reset.
 	scAABBtree()
 	{
-		Vector& min = m_unk0x18; // UNSURE-REF: reference local reproduces original order; author intent unverified
-		m_unk0x24 = min = Vector(0.0f, 0.0f, 0.0f);
+		Vector& min = m_center; // UNSURE-REF: reference local reproduces original order; author intent unverified
+		m_halfExtents = min = Vector(0.0f, 0.0f, 0.0f);
 		for (int i = 0; i < 4; i++) {
-			m_unk0xb4[i].Set(0, 0);
+			m_flatCorners[i].Set(0, 0);
 		}
 		Reset();
 	}
@@ -180,25 +185,25 @@ struct scAABBtree {
 	// PS2 multidef inline (scShape.cpp copy; called by scShape::Allocate's new hull and ~scAABBtree).
 	void Reset()
 	{
-		m_unk0x00 = 0;
-		m_unk0x04 = 0;
+		m_nodes = 0;
+		m_numNodeWords = 0;
 		m_mesh.Reset();
-		m_unk0x94[0] = 0;
-		m_unk0x94[1] = 0;
-		m_unk0x94[2] = 0;
-		m_unk0x94[3] = 0;
-		m_unk0x94[4] = 0;
-		m_unk0x94[5] = 0;
-		m_unk0x94[6] = 0;
-		m_unk0x94[7] = 0;
+		m_subdivision[0] = 0;
+		m_subdivision[1] = 0;
+		m_subdivision[2] = 0;
+		m_subdivision[3] = 0;
+		m_subdivision[4] = 0;
+		m_subdivision[5] = 0;
+		m_subdivision[6] = 0;
+		m_subdivision[7] = 0;
 	}
 	char* Write(char* p_dst, int& p_size, int p_arg);
 	int Intersect(scOBox& p_box, scColl& p_coll);        // box vs the hull cells (0x5095e0 unit)
 	int Intersect(scSphere& p_sphere, scColl& p_coll);        // sphere vs the hull cells
 	int Intersect(const Vector& p_min, const Vector& p_max) const; // bounds overlap test
-	int FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2) const; // two long axes
-	int FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz) const; // three long axes
-	unsigned int FUN_0050ab60(float* p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1) const;
+	int CollectTriangles2D(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2) const; // two long axes
+	int CollectTriangles3D(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz) const; // three long axes
+	unsigned int GetOctantMask(float* p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1) const;
 	void Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue) const; // one long axis: expand an entry
 	inline void Subdivide2D(float p_min1, float p_min2, float p_max1, float p_max2, const sNodeEntry* p_entry, sNodeQueue* p_queue) const; // two long axes (hullcells.h)
 	void Subdivide3D(float p_min1, float p_min2, float p_min3, float p_max1, float p_max2, float p_max3, const sNodeEntry* p_entry, sNodeQueue* p_queue) const; // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 scBranch = sNodeEntry, scStack = sNodeQueue)
@@ -210,7 +215,7 @@ struct scAABBtree {
 	// debug drawing, no PC code.
 	void DrawBranch(const sNodeEntry* p_branch, const scPhysics* p_physics) const;
 
-	// The long axes of the box (m_unk0x94_mask, built by GetSubdivisionInfo in hulllist.cpp): one bit per axis
+	// The long axes of the box (m_longAxisMask, built by GetSubdivisionInfo in hulllist.cpp): one bit per axis
 	// along which the cells are subdivided. UNSURE-NAME: names from behaviour (no PS2 enum found).
 	enum {
 		eLongAxisZ = 1,
@@ -218,24 +223,24 @@ struct scAABBtree {
 		eLongAxisX = 4
 	};
 
-	unsigned short* m_unk0x00; // 0x00
-	int m_unk0x04;             // 0x04
+	unsigned short* m_nodes; // 0x00 the packed cell tree
+	int m_numNodeWords; // 0x04 size of the tree in u16
 	scMesh m_mesh;       // 0x08
-	Vector m_unk0x18;           // 0x18 box centre
-	Vector m_unk0x24;           // 0x24 box half extents
-	Vector m_unk0x30[8];        // 0x30 corners (the first four for a flat box)
-	int m_unk0x90;             // 0x90 number of corners (8, or 4 for a flat box)
+	Vector m_center; // 0x18 box centre
+	Vector m_halfExtents; // 0x24 box half extents
+	Vector m_corners[8]; // 0x30 corners (the first four for a flat box)
+	int m_numCorners; // 0x90 8, or 4 for a flat box
 	// 0x94 - 0xb4 is cleared by Delete (0x508e50) and built by GetSubdivisionInfo
 	union {
-		int m_unk0x94[8];
+		int m_subdivision[8];
 		struct {
-			unsigned int m_unk0x94_mask; // eLongAxis* flags (x 4, y 2, z 1)
+			unsigned int m_longAxisMask; // eLongAxis* flags (x 4, y 2, z 1)
 			int m_unk0x98;               // number of long axes
-			Vector m_unk0x9c;             // box minimum
-			Vector m_unk0xa8;             // box maximum
+			Vector m_min; // box minimum
+			Vector m_max; // box maximum
 		};
 	};
-	sVec2 m_unk0xb4[4];        // 0xb4 corners of a flat box in its plane
+	sVec2 m_flatCorners[4]; // 0xb4 corners of a flat box in its plane
 	float m_unk0xd4[2];        // 0xd4 child offsets for one long axis
 	char m_unk0xdc[0x24];      // 0xdc
 };

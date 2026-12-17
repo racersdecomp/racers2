@@ -10,13 +10,11 @@
 // 0x6ff01c ...). A found feature is a contact record whose bits 2.. of m_unk0x4a hold the triangle's
 // index in the mesh (pTrianglesArray is the mesh's triangle array).
 
-// A found feature is marked by its two bit fields (m_tri, m_index) written at each site (op69: no helper - as a
-// 49-IL inline it is one charged site too many in 0x50b4a0's corner copies; it was already written out in
-// 0x50ba00, 0x50c410's vertex case and the ray hit).
+// A found feature is marked by its two bit fields (m_tri, m_index), written out at each site (no helper: it
+// would cost inliner budget).
 
-// The sphere touches a corner (p_rel = centre - corner): adds the corner contact. Shared by both corner cases;
-// its body gets a nested inline share (ibud2): the second copy calls the dot and both `*=` (op69: the squared
-// length is computed here, not by the caller - that is what makes the second corner's dot a call, 54.40 -> 93.51).
+// The sphere touches a corner (p_rel = centre - corner): adds the corner contact. Shared by both corner cases.
+// The squared length is computed here, not by the caller.
 inline int AddCornerContact(const scTriangle* p_tri, const scSphere& p_sphere, Vector& p_rel, sHullVertex* p_vertex, scColl& p_coll)
 {
 	float r2 = p_rel.Dot(p_rel);
@@ -32,10 +30,10 @@ inline int AddCornerContact(const scTriangle* p_tri, const scSphere& p_sphere, V
 	if (rec == 0) {
 		return 0;
 	}
-	rec->m_pointA = p_vertex->m_unk0x00;
+	rec->m_pointA = p_vertex->m_position;
 	rec->m_tri = 1;
 	rec->m_index = p_tri - pTrianglesArray;
-	rec->m_normal = p_vertex->m_unk0x0c;
+	rec->m_normal = p_vertex->m_normal;
 	rec->m_normal *= -1.0f;
 	rec->m_depthDir = rec->m_normal;
 	rec->m_depth = p_sphere.FindCollisionDepth(rec->m_pointA, rec->m_depthDir);
@@ -50,11 +48,11 @@ int scTriangle::Intersect(const scSphere& p_sphere, float p_dist, scColl& p_coll
 	int prev = 2;
 	float rem = p_sphere.m_radiusSq - p_dist * p_dist;
 	Vector rel = p_sphere.m_centre;
-	rel -= m_verts[2]->m_unk0x00;
+	rel -= m_verts[2]->m_position;
 
 	for (int i = 0; i < 3; i++) {
-		Vector edge = m_verts[i]->m_unk0x00;
-		edge -= m_verts[prev]->m_unk0x00;
+		Vector edge = m_verts[i]->m_position;
+		edge -= m_verts[prev]->m_position;
 		Vector c;
 		// the original holds &m_normal in a register across the loop: an inline cross product (b362)
 		c.Cross(edge, m_normal);
@@ -182,10 +180,8 @@ inline void scColl::FreeEdge(int p_i)
 	m_numC--;
 }
 
-// Drops the edge feature whose contact record is p_rec. UNSURE-NAME (plan_1215 decision 4) HELPER-FIT: PS2 frees the
-// slot inline (MW inlines every layer, no symbol). c2replay --inltrace (op99): at the top level of 0x50c410 FreeEdge
-// (79 IL) meets B 323 / n 5 and is expanded; the original calls it, so it sits in a nested body whose budget is < 79.
-// Only site that frees an edge by its record (one-definition check: 1 site).
+// Drops the edge feature whose contact record is p_rec. UNSURE-NAME HELPER-FIT: PS2 has no symbol for it, but
+// the original calls it, so it is a function here.
 inline void scColl::FreeEdgeCollision(cCollisionInfo* p_rec)
 {
 	FreeEdge(p_rec - (cCollisionInfo*) m_recsC);
@@ -249,13 +245,13 @@ inline cCollisionInfo* scColl::AddEdgeCollision(sHullVertex* p_a, sHullVertex* p
 inline int sHullVertex::Interpolate(sHullVertex* p_v0, sHullVertex* p_v1, float p_t)
 {
 	float inv = 1.0f - p_t;
-	m_unk0x00.m_x = p_t * p_v1->m_unk0x00.m_x + inv * p_v0->m_unk0x00.m_x;
-	m_unk0x00.m_y = p_t * p_v1->m_unk0x00.m_y + inv * p_v0->m_unk0x00.m_y;
-	m_unk0x00.m_z = p_t * p_v1->m_unk0x00.m_z + inv * p_v0->m_unk0x00.m_z;
-	float bx = p_t * p_v1->m_unk0x0c.m_x;
-	m_unk0x0c.m_x = inv * p_v0->m_unk0x0c.m_x + bx;
-	m_unk0x0c.m_y = p_t * p_v1->m_unk0x0c.m_y + inv * p_v0->m_unk0x0c.m_y;
-	m_unk0x0c.m_z = p_t * p_v1->m_unk0x0c.m_z + inv * p_v0->m_unk0x0c.m_z;
+	m_position.m_x = p_t * p_v1->m_position.m_x + inv * p_v0->m_position.m_x;
+	m_position.m_y = p_t * p_v1->m_position.m_y + inv * p_v0->m_position.m_y;
+	m_position.m_z = p_t * p_v1->m_position.m_z + inv * p_v0->m_position.m_z;
+	float bx = p_t * p_v1->m_normal.m_x;
+	m_normal.m_x = inv * p_v0->m_normal.m_x + bx;
+	m_normal.m_y = p_t * p_v1->m_normal.m_y + inv * p_v0->m_normal.m_y;
+	m_normal.m_z = p_t * p_v1->m_normal.m_z + inv * p_v0->m_normal.m_z;
 	return 1;
 }
 
@@ -274,12 +270,11 @@ int AddSphereEdgeContact(const scTriangle* p_tri, const scSphere* p_sphere, sHul
 
 	sHullVertex hit;
 	hit.Interpolate(p_v0, p_v1, p_t);
-	rec->m_pointA = hit.m_unk0x00;
-	rec->m_normal = hit.m_unk0x0c;
+	rec->m_pointA = hit.m_position;
+	rec->m_normal = hit.m_normal;
 
-	// The original calls this Dot (0x431ef0): it is the inner Dot of GetLengthSquared() refused at its nested share.
-	// op75: with the real AddEdgeCollision above (its tri branch is charged, ~200 IL) GetLengthSquared() plus ONE
-	// later inline site gives 100; that site is the dead debug Draw below (PS2 has no live Draw call here).
+	// The Dot inside GetLengthSquared() is called out of line, as in the original; the dead debug Draw below
+	// is what makes the inliner refuse it.
 	float lenSq = rec->m_normal.GetLengthSquared();
 	if (lenSq < 0.00001f) {
 		return 0;
@@ -289,10 +284,8 @@ int AddSphereEdgeContact(const scTriangle* p_tri, const scSphere* p_sphere, sHul
 	rec->m_normal *= 1.0f / len;
 	rec->m_depthDir = rec->m_normal;
 	rec->m_depth = p_sphere->FindCollisionDepth(rec->m_pointA, rec->m_normal);
-	// match-only DEAD-DEBUG-PAD (op75; policy cfs1, user 2026-12-14): the compiled-out debug drawing of the hit
-	// triangle (PS2 scDebug Output.cpp scTriangle::Draw). Nothing executes; the empty inline is ONE later inline
-	// site after the GetLengthSquared above: its inner Dot is then refused and called, as in the original
-	// (84.88 -> 100; with the Dot written out directly the same site changes nothing).
+	// match-only DEAD-DEBUG-PAD: compiled-out debug drawing of the hit triangle (PS2 scTriangle::Draw). Nothing
+	// executes; the empty inline site makes the inliner call the Dot above.
 	if (0) {
 		if (pDebugStaticPhysics != 0) {
 			p_tri->Draw(pDebugStaticPhysics);
@@ -367,21 +360,21 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, cColli
 			Vector hitPos = p_origin;
 			hitPos.AddScaled(p_dir, t);
 
-			Vector edge = m_verts[1]->m_unk0x00;
-			Vector toHit = m_verts[0]->m_unk0x00;
+			Vector edge = m_verts[1]->m_position;
+			Vector toHit = m_verts[0]->m_position;
 			edge -= toHit;
 			toHit -= hitPos;
 			Vector cross;
 			cross.Cross(toHit, edge);
 			if (m_normal.Dot(cross) >= -0.0000001f) {
-				edge = m_verts[2]->m_unk0x00;
-				toHit = m_verts[1]->m_unk0x00;
+				edge = m_verts[2]->m_position;
+				toHit = m_verts[1]->m_position;
 				edge -= toHit;
 				toHit -= hitPos;
 				cross.Cross(toHit, edge);
 				if (m_normal.Dot(cross) >= -0.0000001f) {
-					edge = m_verts[0]->m_unk0x00;
-					toHit = m_verts[2]->m_unk0x00;
+					edge = m_verts[0]->m_position;
+					toHit = m_verts[2]->m_position;
 					edge -= toHit;
 					toHit -= hitPos;
 					cross.Cross(toHit, edge);
@@ -393,11 +386,8 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, cColli
 						p_out.m_unk0x4a |= 2;
 						p_out.m_unk0x4a = (unsigned short) ((this - pTrianglesArray) * 4) | (p_out.m_unk0x4a & 3);
 						p_out.m_depthDir = m_normal;
-						// match-only DEAD-DEBUG-PAD (op69; policy cfs1, user 2026-12-08): the
-						// compiled-out debug drawing of the hit triangle (PS2 scDebug Output.cpp scTriangle::Draw, live
-						// pDebug* hooks). Nothing executes; it is ~30-45 IL of F.size: with it the 1000 IL floor budget
-						// rises so all three cross products inline and the last dot is called, as in the original
-						// (dead-store window k = 4..6 stores, 73.00 -> 100; one guarded Draw = 100, two = 68.11).
+						// match-only DEAD-DEBUG-PAD: compiled-out debug drawing of the hit triangle (PS2 scTriangle::Draw).
+						// Nothing executes; its size raises the inline budget so the cross products below inline as in the original.
 						if (0) {
 							if (pDebugStaticPhysics != 0) {
 								Draw(pDebugStaticPhysics);
@@ -418,16 +408,16 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, cColli
 sHullVertex* scTriangle::FindMin(const Vector& p_dir) const
 {
 	sHullVertex* v0 = m_verts[0];
-	float d0 = v0->m_unk0x00.m_x * p_dir.m_x + v0->m_unk0x00.m_y * p_dir.m_y + v0->m_unk0x00.m_z * p_dir.m_z;
+	float d0 = v0->m_position.m_x * p_dir.m_x + v0->m_position.m_y * p_dir.m_y + v0->m_position.m_z * p_dir.m_z;
 	sHullVertex* best = v0;
 	sHullVertex* v1 = m_verts[1];
-	float d1 = v1->m_unk0x00.m_x * p_dir.m_x + v1->m_unk0x00.m_y * p_dir.m_y + v1->m_unk0x00.m_z * p_dir.m_z;
+	float d1 = v1->m_position.m_x * p_dir.m_x + v1->m_position.m_y * p_dir.m_y + v1->m_position.m_z * p_dir.m_z;
 	if (d1 < d0) {
 		best = v1;
 		d0 = d1;
 	}
 	sHullVertex* v2 = m_verts[2];
-	if (v2->m_unk0x00.m_x * p_dir.m_x + v2->m_unk0x00.m_y * p_dir.m_y + v2->m_unk0x00.m_z * p_dir.m_z < d0) {
+	if (v2->m_position.m_x * p_dir.m_x + v2->m_position.m_y * p_dir.m_y + v2->m_position.m_z * p_dir.m_z < d0) {
 		return v2;
 	}
 	return best;
@@ -488,9 +478,9 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 		sHullVertex* v = FindMin(axis);
 		cCollisionInfo* rec = p_coll.AddPointCollision(v);
 		if (rec != 0) {
-			rec->m_pointA = v->m_unk0x00;
+			rec->m_pointA = v->m_position;
 			rec->m_normal = axis;
-			// Flags between the two normal copies (xr68: this order keeps the m_unk0x0c/m_unk0x18 copies in source order).
+			// Flags are set between the two normal copies (source order of the copies).
 			rec->m_tri = 1;
 			rec->m_index = this - pTrianglesArray;
 			rec->m_depthDir = rec->m_normal;
@@ -530,28 +520,24 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 			// The sums keep the (x + y) + z association (FUN_inline_Dot); reassociated as z, y, x the race diverged by
 			// one ulp at frame 1404 (rtgate / bisect on 0x50c410, notes/workers/b104.md session 2).
 			float cornerDot = cr.Dot(corner);
-			Vector d = va->m_unk0x00;
-			d -= vb->m_unk0x00;
-			// One variable for the denominator and then the fraction (rep8): the original keeps both in the same
-			// memory home (the dead p_coll slot) and pushes t from it with integer moves. The parallel case drops the
-			// contact and leaves through one test of rec (op104): before jump threading the push is reached by both
-			// defs of t, so t stays one web with the memory-homed denominator instead of the division being
-			// forward-substituted into the argument (rule FWD-MERGE-WEB).
+			Vector d = va->m_position;
+			d -= vb->m_position;
+			// One variable holds the denominator and then the fraction. The parallel case drops the contact and leaves
+			// through one test of rec.
 			float t = d.Dot(cr);
 			if (AbsBits(t) < 0.0000001f) {
-				// The original calls FreeEdge (0x50bc30) here while inlining the later vertex constructors: refused only in
-				// a nested body (op99 --inltrace: at top level B 323 n 5 share 48 -> 79 IL inlined).
+				// FreeEdge is a call here but the later vertex constructors inline.
 				p_coll.FreeEdgeCollision(rec);
 				rec = 0;
 			} else {
-				t = (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + cr.m_y * vb->m_unk0x00.m_y + cr.m_z * vb->m_unk0x00.m_z)) / t;
+				t = (cornerDot - (cr.m_x * vb->m_position.m_x + cr.m_y * vb->m_position.m_y + cr.m_z * vb->m_position.m_z)) / t;
 			}
 			if (rec == 0) {
 				return 0;
 			}
 			sHullVertex tmp;
 			tmp.Interpolate(vb, va, t);
-			rec->m_pointA = tmp.m_unk0x00;
+			rec->m_pointA = tmp.m_position;
 			return 1;
 		}
 		break;
@@ -723,11 +709,7 @@ static inline int PlaneAxis(sSatAxis* p_out, const Vector& p_normal, float p_d, 
 // A box against the triangle: the separating axis test over the triangle normal, the box's three
 // axes and the nine edge cross products. Fills the 13 axis records and returns 1 when no axis
 // separates them. The box is read as floats: centre (0), axes (3, 6, 9), half extents (12).
-// neo5: Axis 0 goes through PlaneAxis (PS2-proven 0/1 inline) with component-wise writes of nx/ny/nz
-// so m_normal lands in three integer-copied scalar homes; edges stay scalar across Axes 1-3 (no
-// Vector::operator- temporaries -> 0x60 frame) then pack via Vector(x,y,z) into f01/f02 for Axes 4-12;
-// the six edge projections clear bit 31 in place (matching PS2). All three e12 dots call e12.Dot(*A*)
-// uniformly and the inliner reproduces the exact 27-call list.
+// Axis 0 goes through PlaneAxis; the edges stay scalar for axes 1-3 and are packed into vectors after that.
 // FUNCTION: LEGORACERS2 0x50cdb0
 int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 {
@@ -740,11 +722,11 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	}
 	p_out++;
 
-	float bx = m_verts[0]->m_unk0x00.m_x;
-	float by = m_verts[0]->m_unk0x00.m_y;
-	float bz = m_verts[0]->m_unk0x00.m_z;
-	const Vector* p1 = &m_verts[1]->m_unk0x00;
-	const Vector* p2 = &m_verts[2]->m_unk0x00;
+	float bx = m_verts[0]->m_position.m_x;
+	float by = m_verts[0]->m_position.m_y;
+	float bz = m_verts[0]->m_position.m_z;
+	const Vector* p1 = &m_verts[1]->m_position;
+	const Vector* p2 = &m_verts[2]->m_position;
 	float e01x = p1->m_x - bx;
 	float e01y = p1->m_y - by;
 	float e01z = p1->m_z - bz;
@@ -753,9 +735,8 @@ int scTriangle::FastOverlap(const scOBox& p_box, sSatAxis* p_out) const
 	float e02z = p2->m_z - bz;
 	Vector rel(bx - p_box.m_centre.m_x, by - p_box.m_centre.m_y, bz - p_box.m_centre.m_z);
 
-	// UNSURE-REF: reference local reproduces original order; author intent unverified. A fresh reference at the
-	// first projections creates the axis address temps here (SUMWALK-ALIAS, op53): x term first as in the original,
-	// site exact (op147: 95.87 -> 96.36).
+	// UNSURE-REF: reference local reproduces original order; author intent unverified (x term first, as in the
+	// original).
 	const Vector& a0 = *A0;
 	float e01a0 = (e01y * a0.m_y + e01x * a0.m_x) + e01z * a0.m_z;
 	float e02a0 = (e02y * a0.m_y + e02x * a0.m_x) + e02z * a0.m_z;

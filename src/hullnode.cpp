@@ -40,7 +40,7 @@ char* scShape::Read(char* p_base)
 	}
 
 	if (m_terrain) {
-		end = m_terrain->FUN_004fad30(end);
+		end = m_terrain->Read(end);
 	}
 
 	return end;
@@ -49,8 +49,8 @@ char* scShape::Read(char* p_base)
 // FUNCTION: LEGORACERS2 0x4fa9a0
 char* scAABBtree::Read(char* p_base)
 {
-	m_unk0x00 = (unsigned short*) (m_unk0x04 ? p_base : 0);
-	char* end = m_mesh.Read(p_base + m_unk0x04 * 2);
+	m_nodes = (unsigned short*) (m_numNodeWords ? p_base : 0);
+	char* end = m_mesh.Read(p_base + m_numNodeWords * 2);
 	GetSubdivisionInfo();
 	return end;
 }
