@@ -134,7 +134,7 @@ void cSkeleton::InitialiseObject()
 
 	m_unk0x284 = m_pRenderObject->m_pModel->m_pRenderSkin;
 	if (m_unk0x284) {
-		m_unk0x284->m_unk0x00 = (sSkinOwner*) this;
+		m_unk0x284->m_unk0x00 = this;
 		m_unk0x284->m_unk0x14 = 1;
 		m_skeletonDisplayOff |= 0x1000;
 	}

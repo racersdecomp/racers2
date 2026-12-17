@@ -10,6 +10,7 @@
 
 class cFile;
 class cModel;
+class cSkeleton;
 class cCollisionShell;
 typedef cCollisionShell cUnk0x4fa8f0;
 
@@ -130,20 +131,6 @@ struct sBlendVertex {
 	Vector* m_positions;       // 0x08 "Vector positions"
 };
 
-// Bones of the skeleton that owns a skin (0x4e8090, 0x4f5dd0 read them).
-// SIZE 0x48
-struct sSkinBone {
-	char m_unk0x00[0x2c]; // 0x00
-	Quaternion m_rot;          // 0x2c
-	Vector m_pos;          // 0x3c
-};
-
-struct sSkinOwner {
-	char m_unk0x00[0x190]; // 0x00
-	int m_numBones;        // 0x190
-	sSkinBone* m_bones;    // 0x194
-};
-
 // One bone influence: a position in the bone's space and its weight (1/256 units).
 // SIZE 0x10
 struct sSkinInfluence {
@@ -173,7 +160,7 @@ public:
 	void ProcessBlendVertices();
 	void UpdateModel();
 
-	sSkinOwner* m_unk0x00;    // 0x00 the skeleton
+	cSkeleton* m_unk0x00;     // 0x00 the skeleton (its bones 0x194 / count 0x190 are read by 0x4e8090, 0x4f5dd0)
 	cModel* m_model;          // 0x04
 	int m_unk0x08;            // 0x08
 	int m_unk0x0c;            // 0x0c number of sSkinVertex in m_blend

@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "model.h"
+#include "skeleton.h"
 
 #include "file.h"
 #include "memmanager.h"
@@ -64,13 +65,13 @@ void cRenderSkin::ProcessBlendVertices()
 	}
 	m_unk0x14 = 0;
 
-	sSkinBone* bone = m_unk0x00->m_bones;
-	int numBones = m_unk0x00->m_numBones;
+	cBone* bone = m_unk0x00->m_unk0x194;
+	int numBones = m_unk0x00->m_unk0x190;
 	Matrix* rot = rots;
 	Vector* tr = trans;
 	for (int b = 0; b < numBones; b++, bone++, rot++, tr++) {
-		*rot = bone->m_rot;
-		*tr = bone->m_pos;
+		*rot = bone->m_worldRot;
+		*tr = bone->m_worldPos;
 	}
 
 	sSkinVertex* vertex = (sSkinVertex*) m_blend;

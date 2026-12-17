@@ -2,6 +2,7 @@
 #include "maths.h"
 #include "unk5370a4.h"
 #include "model.h"
+#include "skeleton.h"
 
 // Compilation unit 0x4f5d40 - 0x4f60d0. 0x4f5d40 (jmp thunk) / 0x4f5d50: compiler-generated
 // dynamic initialiser of this unit's copy of DOUBLE_PI, from maths.h. Not annotated.
@@ -36,13 +37,13 @@ int cPS2PlatformSpecificAccelerator::SkeletalPreRender(cRenderSkin* p_skin)
 	p_skin->m_unk0x14 = 0;
 	Vector* transp = trans;
 
-	sSkinBone* bone = p_skin->m_unk0x00->m_bones;
-	int numBones = p_skin->m_unk0x00->m_numBones;
+	cBone* bone = p_skin->m_unk0x00->m_unk0x194;
+	int numBones = p_skin->m_unk0x00->m_unk0x190;
 	Matrix* rw = rots;
 	Vector* tw = trans;
 	for (int b = numBones; b > 0; b--, bone++, rw++, tw++) {
-		*rw = bone->m_rot;
-		*tw = bone->m_pos;
+		*rw = bone->m_worldRot;
+		*tw = bone->m_worldPos;
 	}
 
 	sSkinVertex* vertex = ((sSkinVertex*) p_skin->m_blend);
