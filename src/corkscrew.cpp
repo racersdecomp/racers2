@@ -15,6 +15,7 @@
 #include "eventnames.h"
 #include "soundmanager.h"
 #include "spinner.h"
+#include "aicontroller.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -154,7 +155,7 @@ void cWeaponCorkScrew::InitialiseObject()
 	cCollisionSystem::DisableCollisions(GetCollisionObject());
 	cCollisionSystem::DisableCollisions(m_sensor->GetCollisionObject());
 	cObjectControl& flags = GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
-	flags.SetAIData(4);
+	flags.SetAIData(tAIDataWeapon);
 	m_drill->InitialiseObject();
 	m_spinner->InitialiseObject();
 
@@ -719,9 +720,9 @@ int cWeaponCorkScrew::PreventCollisionImpulse(cCollisionInfo* p_contact)
 
 	if (other->m_pPhysicsObject->IsMobile(0)) {
 		// char local + if/return (as 0x410d70): the if folds to `and 1` after the char's movsx is fixed
-		int flags = other->m_pPhysicsObject->m_unk0x0c;
-		char notFlags = ~flags;
-		if (notFlags & 1) {
+		int pathed = other->m_pPhysicsObject->m_pathedMobile;
+		char notPathed = ~pathed;
+		if (notPathed & 1) {
 			return 1;
 		}
 		return 0;

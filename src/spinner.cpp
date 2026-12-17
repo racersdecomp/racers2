@@ -47,7 +47,7 @@ void cSpinner::InitialiseObject()
 		if (!body->IsMobile(0)) {
 			on = 0;
 		}
-		body->m_unk0x0cBits.m_bit0 = on;
+		body->m_pathedMobile = on;
 	}
 
 	m_speed = FUN_inline_Desc()->m_speed;

@@ -35,11 +35,6 @@ struct sInitAtomPhysics {
 };
 typedef sInitAtomPhysics sPlacementDesc;
 
-struct sUnk0x54Flags {
-	unsigned int m_bit0 : 1;
-	unsigned int m_bit1 : 1;
-};
-
 // Physical part of an object; cObject::m_unk0x54 points at one. Base class of cMobilePhysics
 // (mobilebody.h): cMobilePhysics's constructor 0x4a6070 inlines this constructor (vtable 0x531c3c,
 // then 0x535398). The slot names are cMobilePhysics's: GetPos .. SetRot for 0x14 - 0x24, and the
@@ -51,19 +46,19 @@ class cAtomPhysics {
 public:
 	cAtomPhysics() : m_owner(0), m_pCollObject(0)
 	{
-		m_unk0x0cBits.m_bit0 = 0;
-		m_unk0x0cBits.m_bit1 = 0;
+		m_pathedMobile = 0;
+		m_foundContact = 0;
 	}
 	// The placement is copied in the init list (before the vtable pointer store, which the
 	// original makes after these members: 0x4a3cd0, 0x4a6070); members of one class so that
 	// &m_rot is one value for the copy and both calls.
 	cAtomPhysics(cObject* p_owner, sPlacementDesc* p_desc)
 		: m_owner(p_owner), m_pCollObject(0),
-		  m_unk0x0c(m_unk0x0c & ~1), // match-only: bit 0 cleared before the vtable pointer store, bit 1 after
+		  m_flagWord(m_flagWord & ~1), // match-only: bit 0 cleared before the vtable pointer store, bit 1 after
 		  m_rot(p_desc->m_rot), m_pos(p_desc->m_pos), m_coF(p_desc->m_coF),
 		  m_coR(p_desc->m_coR), m_surfaceIndex(p_desc->m_surfaceIndex)
 	{
-		m_unk0x0c &= ~2;
+		m_foundContact = 0;
 		m_rot.Normalise();
 		m_matrix = m_rot;
 	}
@@ -110,9 +105,17 @@ public:
 
 	cObject* m_owner;                   // 0x04
 	cCollisionObject* m_pCollObject;                      // 0x08
+	// 0x0c PS2 bit fields PathedMobile (bit 0), FoundContact (bit 1), Pad (DWARF). PathedMobile: the body is moved
+	// along a path, not by the physics step (no forces, no update, never mobile to collisions). FoundContact: set by
+	// TryToSleep when the body is slow enough to sleep, cleared by a hard collision; the next update then puts the
+	// owner to sleep (0x4a6710).
 	union {
-		unsigned int m_unk0x0c;         // 0x0c bit 0: fixed (infinite mass), bit 1: may fall asleep
-		sUnk0x54Flags m_unk0x0cBits;    // 0x0c the same bits as bit fields
+		unsigned int m_flagWord;        // match-only: the raw word, only for the constructor's init-list clear of bit 0
+		struct {
+			unsigned int m_pathedMobile : 1; // PS2 PathedMobile
+			unsigned int m_foundContact : 1; // PS2 FoundContact
+			unsigned int m_pad : 30;         // PS2 Pad
+		};
 	};
 
 	Quaternion m_rot;                        // 0x10
@@ -142,7 +145,7 @@ public:
 	// Sets bit 0 (PS2 cAtomPhysics::PathedMobile). The `!= 0` normalisation keeps a load / and / store through a
 	// register even for a constant argument (a plain `m_bit0 = 0` becomes `and [m],~1`; mcn1: 0x4d7300, 0x4d65a0).
 	// Inline everywhere on PS2 (no symbol), so the name is ours.
-	void SetPathedMobile(int p_on) { m_unk0x0cBits.m_bit0 = p_on != 0; }
+	void SetPathedMobile(int p_on) { m_pathedMobile = p_on != 0; }
 	void FUN_inline_SyncMobile() // UNSURE-NAME: the IsMobile -> bit 0 sequence written out at 4 sites
 	{
 		unsigned int on = 1;
@@ -150,7 +153,7 @@ public:
 			on = 0;
 		}
 
-		m_unk0x0cBits.m_bit0 = on;
+		m_pathedMobile = on;
 	}
 	sSurface* GetSurfaceProps();                      // mobilebody.cpp: cSurfaceManagerBase::pSurfaceManager->GetpSurface(m_surfaceIndex)
 	int eGetSurfaceIndex(); // PS2 cAtomPhysics::eGetSurfaceIndex() (unreferenced); declaration only, no PC body; return type not attested (op126)
