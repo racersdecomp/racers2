@@ -24,10 +24,8 @@ struct sBhVertex {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sBhVertex() {}
 
-	float m_x;          // 0x00
-	float m_y;          // 0x04
-	float m_z;          // 0x08
-	unsigned int m_col; // 0x0c
+	Vector m_pos;       // 0x00
+	cBGRA m_col;        // 0x0c
 	sVec2 m_uv;         // 0x10
 };
 

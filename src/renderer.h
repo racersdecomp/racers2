@@ -365,7 +365,7 @@ public:
 	virtual void SetRenderTarget(cTexture*) = 0; // 0x0f0
 	virtual void RenderOverlay(sOverlayProps* p_sprite, cTextureBlends& p_blends) = 0; // 0x0f4 PS2 RenderOverlay(sOverlayProps&, cTextureBlends&)
 	virtual void RenderTerrain(cTerrain2* p_terrain) = 0; // 0x0f8
-	virtual void GetTerrainGeometry(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, cRenderGroup& p_group, int p_mode) = 0; // 0x0fc PS2 GetTerrainGeometry
+	virtual void GetTerrainGeometry(cTerrain2* p_terrain, Vector* p_out, const Vector* p_points, int p_count, cRenderGroup& p_group, int p_mode) = 0; // 0x0fc PS2 GetTerrainGeometry
 	virtual cPrimitiveBuffer* CreatePrimitiveBuffer(ePrimitiveType p_type, int p_count) = 0; // 0x100 PS2 CreatePrimitiveBuffer
 	virtual void SetFog(int) = 0; // 0x104
 	virtual void SetFogColour(sColour3 p_colour) = 0; // 0x108

@@ -227,3 +227,9 @@ legostomper.cpp	inherent	SfxAddSound\(\(sInitSoundEffect\*\)	the static sound de
 fxclients.cpp	inherent	return \*\(unsigned int\*\) &c	FxZeroColor packs the 4-byte cRGBA zero colour into a dword for the callers' dword colour compares; cRGBA has no packed accessor (colour pun)	sav22
 fxclients.cpp	inherent	\*\(int\*\) &m_unk0xa9[8c]	float bit copy into the float members: the original uses integer movs; direct float assignment measured 0x471f40 100 -> 97.04 (x87 fld/fstp), so the pun is the real shape	sav22
 spline.cpp	inherent	\*\(const sVec2\*\) &t	UV pair read from the first two floats of the one reused scratch Vector (position / normal / uv share the slot); a typed cTextureUV temporary measured 0x4d1fc0 100 -> 49.59 (extra stack slot), and op160 confirms the interface type is cTextureUV	sav22
+shadowvolume.cpp	inherent	\*\(Vector\*\) dst = 	vertex positions written through a byte cursor advanced by the runtime vertex size of the locked buffer (interleaved format); no typed element exists	son201
+rendergroupcache.cpp	inherent	\(sRenderGroupEntry\*\*\*\) &m_lookup	the base-class lookup table is typed for cache A (list heads); cache B stores order-table slot pointers in it (PS2 one table, two uses)	son201
+rendergroupcache.cpp	inherent	\*\(cRenderObject\*\) entry->m_transform	real downcast of the void* link payload (PS2 pTransformData), type selected by m_type	son201
+rendergroupcache.cpp	inherent	\*\(cParticle\*\) data	real downcast of the void* link payload (PS2 pRenderData), type selected by m_type	son201
+rendergroupcache.cpp	inherent	\*\(int\*\) &inst->m_fade == 0	float bit test: the original does an integer cmp dword 0, not an x87 compare	son201
+rendergroupcache.cpp	inherent	\*\(cObject\*\*\) slot = p_object	cSimpleList is a byte buffer with a runtime element size; the slot store is a typed write into it	son201
