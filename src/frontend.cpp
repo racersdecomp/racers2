@@ -1683,12 +1683,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			int windowStart2 = db->m_torsoCount - 8;
 			int windowStart3 = db->m_legCount - 8;
 			for (int j = 0; j < 8; j++) {
-				sCharacterInfo rec;
-				rec.m_headID = windowStart0 + j;
-				rec.m_faceID = windowStart1 + j;
-				rec.m_torsoID = windowStart2 + j;
-				rec.m_legsID = windowStart3 + j;
-				choice->AddMiniFig(rec);
+				choice->AddMiniFig(sCharacterInfo(windowStart0 + j, windowStart1 + j, windowStart2 + j, windowStart3 + j));
 			}
 			for (int k = 0; k < 2; k++) {
 				choice->AddMiniFig(gpGameData->m_storedCharacters[k]);
