@@ -759,7 +759,7 @@ int cLegoCar::PreparePhysics()
 		int n = 4;
 		do {
 			cLegoWheel* thisWheel = *wheel;
-			if (thisWheel->m_unk0x2ac != 0) {
+			if (thisWheel->m_specialSurfaceFrames != 0) {
 				sum += thisWheel->m_contactNormal;
 				touching++;
 			}
@@ -1492,7 +1492,7 @@ int cLegoCar::PreventCollisionImpulse(cCollisionInfo* p_contact)
 float cLegoCar::GetSurfaceGrip()
 {
 	float cutoff = m_racer->m_gripLoss;
-	float grip = (1.0f - cutoff) * m_surface->m_unk0x00 + m_gripBonus * 0.5f;
+	float grip = (1.0f - cutoff) * m_surface->m_grip + m_gripBonus * 0.5f;
 	if (grip > 1.2f) {
 		grip = 1.2f;
 	}
@@ -1783,7 +1783,7 @@ inline void sLegoCarForceFeedback::SetRevs(float p_gear, float p_speed)
 void cLegoCar::SetFeedback(float p_feedback)
 {
 	cLegoRacer* params = m_racer;
-	float* tuning = &params->m_surface.m_unk0x00;
+	float* tuning = &params->m_surface.m_grip;
 	float acc = 0.0f;
 	if (m_uprightState == 0) {
 		tuning = 0;

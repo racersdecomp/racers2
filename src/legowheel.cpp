@@ -21,10 +21,9 @@
 
 
 
-// Unit 0x44b260 - 0x44ca50. Static initialisers in order: 2 pi (0x44b260, maths.h, not annotated),
-// NoName (0x44b280), MF_IntoRunBlend (0x44b2a0) and MF_BuilderAnimBlend (0x44b2d0); the jmp thunks in
-// front of each are compiler generated. 0x44ca10 / 0x44ca20 / 0x44ca30 (sub ecx, 0x58; jmp) and
-// 0x44ca40 (sub ecx, 0x18c; jmp 0x44b360) are the cMobilePhysics / link-part thunks of the virtuals.
+// Unit 0x44b260 - 0x44ca50: the maths.h pi thunks, the static initialisers and the jmp thunks in front of them
+// are compiler generated. 0x44ca10 / 0x44ca20 / 0x44ca30 (sub ecx, 0x58; jmp) and 0x44ca40 (sub ecx, 0x18c; jmp
+// 0x44b360) are the cMobilePhysics / link-part thunks of the virtuals.
 
 // The unit's constants (.rdata 0x531a24 is the pi of maths.h, 0x531a28 / 0x531a2c the speedconv.h pair).
 
@@ -50,7 +49,7 @@ static inline void FUN_inline_PadDot() {}
 
 // FUNCTION: LEGORACERS2 0x44b2f0
 cLegoWheel::cLegoWheel(sInitWheel* p_desc)
-	: cWheel(p_desc), m_unk0x2ac(0), m_unk0x2b0(0.3f, 0.8f, 8.0f, 15.0f)
+	: cWheel(p_desc), m_specialSurfaceFrames(0), m_tyreMarks(0.3f, 0.8f, 8.0f, 15.0f)
 {
 }
 
@@ -65,16 +64,16 @@ inline void cLegoWheel::TyreMarks(cLegoCar* car, Vector& groundPoint, Vector* no
 {
 	if (car->m_surface->m_flags.m_bit1) {
 		cBGRA colour(0xc8, 0xc8, 0xc8, 0x20);
-		m_unk0x2b0.AddSkidding(groundPoint, *normal, colour, m_slipSpeed);
+		m_tyreMarks.AddSkidding(groundPoint, *normal, colour, m_slipSpeed);
 	}
 	else {
-		m_unk0x2b0.StopSkidding();
+		m_tyreMarks.StopSkidding();
 	}
 	if (car->m_surface->m_flags.m_bit0 && rear) {
-		m_unk0x2b0.AddIceCracks(groundPoint, *normal);
+		m_tyreMarks.AddIceCracks(groundPoint, *normal);
 	}
 	else {
-		m_unk0x2b0.StopIceCracks();
+		m_tyreMarks.StopIceCracks();
 	}
 }
 
@@ -136,14 +135,14 @@ int cLegoWheel::UpdatePhysics()
 	if (car->m_killMotionTime > 0.0f) {
 		ZeroKineticEnergy();
 	}
-	if (m_unk0x2ac > 0) {
-		m_unk0x2ac--;
+	if (m_specialSurfaceFrames > 0) {
+		m_specialSurfaceFrames--;
 	}
 	if (!(m_wheelBit & car->m_contactWheelBits)) {
 		MoveTheWheel(m_restCompression, 0);
 		m_touchedObject = 0;
 		m_slipSpeed = 0;
-		m_unk0x2b0.StopSkidding();
+		m_tyreMarks.StopSkidding();
 		return 1;
 	}
 
@@ -176,7 +175,7 @@ int cLegoWheel::UpdatePhysics()
 			sSurface* record = ((cAtomPhysics*) m_touchedObject->m_pPhysicsObject)->GetSurfaceProps();
 			if (record) {
 				if (record->m_type == 100) {
-					m_unk0x2ac = 5;
+					m_specialSurfaceFrames = 5;
 				}
 				car->m_carFlags |= 2;
 				if (record->m_type >= surface->m_type) {
@@ -194,7 +193,7 @@ int cLegoWheel::UpdatePhysics()
 	// The original's grouping: (x + z) + y.
 	Vector v = p;
 	v += carPos;
-	float limit; // also the friction scale further down: the original reuses one variable (ilsolve merge)
+	float limit; // also the friction scale further down: one variable is reused
 	Vector d = v - groundPoint;
 	float compression = WheelDot(d, axis);
 	if (compression < 0.0f) {
@@ -291,7 +290,7 @@ int cLegoWheel::UpdatePhysics()
 void cLegoWheel::InitialiseObject()
 {
 	cWheel::InitialiseObject();
-	m_unk0x2ac = 0;
+	m_specialSurfaceFrames = 0;
 }
 
 // Places the wheel: its position / rotation relative to the car's model, with the car parameters'
@@ -332,7 +331,7 @@ void cLegoWheel::StoreSpecialContact(cCollisionInfo* contact)
 
 	if ((!shapeA->IsMobile(1) || !shapeB->IsMobile(1)) && m_contactFrame != cAtomPhysics::UniqueFrameID) {
 		SetupContactPoints(contact);
-		if (m_unk0x2ac == 0) {
+		if (m_specialSurfaceFrames == 0) {
 			if (contact->m_normal.m_y < 0.25f) {
 				return;
 			}
@@ -427,25 +426,25 @@ void cLegoWheel::ProcessMessage(String24& p_name, void* p_data)
 }
 
 // FUNCTION: LEGORACERS2 0x44c2d0
-cLegoTyreMarks::cLegoTyreMarks(float p_a, float p_b, float p_minSpeed, float p_maxSpeed)
+cLegoTyreMarks::cLegoTyreMarks(float p_skidmarkLife, float p_iceCracksLife, float p_minSpeed, float p_maxSpeed)
 {
-	m_unk0x0c = p_a;
-	m_unk0x08 = p_b;
-	m_unk0x00 = -1;
-	m_unk0x04 = -1;
-	m_unk0x10 = p_minSpeed;
-	m_unk0x14 = p_maxSpeed;
+	m_skidmarkLife = p_skidmarkLife;
+	m_iceCracksLife = p_iceCracksLife;
+	m_skidmarkHandle = -1;
+	m_iceCracksHandle = -1;
+	m_minSpeed = p_minSpeed;
+	m_maxSpeed = p_maxSpeed;
 }
 
 // FUNCTION: LEGORACERS2 0x44c300
 float cLegoTyreMarks::CalculateIntensity(float p_speed)
 {
-	float intensity = (p_speed - m_unk0x10) / (m_unk0x14 - m_unk0x10);
+	float intensity = (p_speed - m_minSpeed) / (m_maxSpeed - m_minSpeed);
 	if (intensity < 0.0f) {
 		intensity = g_unk0x531ae4;
 	}
-	if (intensity > m_unk0x14) {
-		intensity = m_unk0x14;
+	if (intensity > m_maxSpeed) {
+		intensity = m_maxSpeed;
 	}
 	return intensity;
 }
@@ -497,26 +496,26 @@ void cLegoTyreMarks::AddSkidding(const Vector& p_pos, const Vector& p_dir, const
 	unsigned int b = (base.m_b * alpha) >> 8;
 	unsigned int a = (base.m_a * alpha) >> 8;
 	cEffectSkidmarks* trails = (cEffectSkidmarks*) gTheGameManager.m_pEffectsManager->m_pSkidmarks;
-	if (m_unk0x00 == -1) {
-		m_unk0x00 = trails->StartSkidmark(m_unk0x0c, pos, p_dir, cBGRA(r, g, b, a));
+	if (m_skidmarkHandle == -1) {
+		m_skidmarkHandle = trails->StartSkidmark(m_skidmarkLife, pos, p_dir, cBGRA(r, g, b, a));
 		return;
 	}
-	trails->AddSkidmark(m_unk0x00, pos, p_dir, cBGRA(r, g, b, a));
+	trails->AddSkidmark(m_skidmarkHandle, pos, p_dir, cBGRA(r, g, b, a));
 }
 
 // FUNCTION: LEGORACERS2 0x44c4b0
 void cLegoTyreMarks::StopSkidding()
 {
-	if (m_unk0x00 != -1) {
-		((cEffectSkidmarks*) gTheGameManager.m_pEffectsManager->m_pSkidmarks)->CloseSkidmark(m_unk0x00);
+	if (m_skidmarkHandle != -1) {
+		((cEffectSkidmarks*) gTheGameManager.m_pEffectsManager->m_pSkidmarks)->CloseSkidmark(m_skidmarkHandle);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x44c4d0
 void cLegoTyreMarks::StopIceCracks()
 {
-	if (m_unk0x04 != -1) {
-		((cEffectSkidmarks*) gTheGameManager.m_pEffectsManager->m_pIceCracks)->CloseSkidmark(m_unk0x04);
+	if (m_iceCracksHandle != -1) {
+		((cEffectSkidmarks*) gTheGameManager.m_pEffectsManager->m_pIceCracks)->CloseSkidmark(m_iceCracksHandle);
 	}
 }
 
@@ -552,13 +551,13 @@ void cLegoTyreMarks::AddIceCracks(const Vector& p_pos, const Vector& p_dir)
 	// [1, 2) minus 1 in a second statement: the split spelling keeps the step multiply-first.
 	float bits01 = cRandom::GetRandomWrapper()->m_float1.FUN_inline_NextL() - 1.0f;
 	float flicker = bits01 - 0.5f;
-	float life = m_unk0x08 - flicker * m_unk0x08 * 0.4f;
+	float life = m_iceCracksLife - flicker * m_iceCracksLife * 0.4f;
 	cEffectSkidmarks* trails = (cEffectSkidmarks*) gTheGameManager.m_pEffectsManager->m_pIceCracks;
-	if (m_unk0x04 == -1) {
-		m_unk0x04 = trails->StartSkidmark(life, p_pos, p_dir, colour);
+	if (m_iceCracksHandle == -1) {
+		m_iceCracksHandle = trails->StartSkidmark(life, p_pos, p_dir, colour);
 		return;
 	}
-	trails->AddSkidmark(m_unk0x04, p_pos, p_dir, colour);
+	trails->AddSkidmark(m_iceCracksHandle, p_pos, p_dir, colour);
 }
 
 // Body slot 0x10: a contact of a rear wheel makes a spray of sparks with the surface's colour.
@@ -583,14 +582,14 @@ void cLegoWheel::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 
 		cLegoCar* car = (cLegoCar*) m_parent;
 		sSurface* surface = &car->m_racer->m_surface;
-		if (surface->m_unk0x08 >= 0.1f) {
+		if (surface->m_effectScale >= 0.1f) {
 			if (car) {
 				vel = car->GetVel();
 			}
 			else {
 				vel = m_vel;
 			}
-			gpLegoCollisionEffects->SpawnSparks(&worldPos, vel.GetLength(), surface->m_colour, surface->m_unk0x08);
+			gpLegoCollisionEffects->SpawnSparks(&worldPos, vel.GetLength(), surface->m_colour, surface->m_effectScale);
 		}
 	}
 }

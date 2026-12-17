@@ -4,8 +4,7 @@
 #include "maths.h"
 #include "objectfactory.h"
 
-// The 5-byte jmp thunk at 0x4e7dc0 and the 15-byte initialiser at 0x4e7dd0 (DOUBLE_PI) are
-// compiler-generated; so are the thunk at 0x4e7df0 and the factory's initialiser at 0x4e7e00.
+// The maths.h pi thunks at the unit start and the factory's initialiser are compiler-generated.
 
 // GLOBAL: LEGORACERS2 0x6843dc
 cSurfaceManagerBase* cSurfaceManagerBase::pSurfaceManager;
@@ -30,11 +29,12 @@ cRegisterSurfaceManager g_surfaceManagerFactory;
 // GLOBAL: LEGORACERS2 0x54af40
 cObjectFactory* g_unk0x54af40 = &g_surfaceManagerFactory;
 
+// The rally cheat: remaps every surface's grip so low-grip surfaces feel much slipperier.
 // FUNCTION: LEGORACERS2 0x4e7ec0
 void cSurfaceManager::CheatMode_RallySurfaces()
 {
 	for (int i = 0; i < 0x40; i++) {
-		float x = m_table.m_surfaces[i].m_unk0x00;
-		m_table.m_surfaces[i].m_unk0x00 = x * (x * 3.1250002f - 2.1250002f);
+		float x = m_table.m_surfaces[i].m_grip;
+		m_table.m_surfaces[i].m_grip = x * (x * 3.1250002f - 2.1250002f);
 	}
 }
