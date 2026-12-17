@@ -23,6 +23,9 @@ Edits:
   unname     the name of local --at I is removed (a named local becomes an unnamed temporary)
   name       unnamed local --at I gets a name
   lines      every line number of the function is increased by N
+  insert     copies of existing IL tokens (indices as `dump` numbers them, --which "i,j,k" in that order) are
+             spliced in after token --at: hand-built statements, e.g. `x = x` or a duplicate `if (x == 0) goto L`
+             (op172: dead and redundant uses built this way never reach the register allocator's counts)
 
 The result line gives: return code of c2, whether the function's code bytes or relocations differ from the saved
 reference object, the score against the original before -> after, and how many OTHER functions of the unit changed.
@@ -280,6 +283,12 @@ def mutate(d, fn, kind, n=0, at=0, which='own'):
                 o, e = span(t.prims, 1, t.end)
                 F.edits.append(('ex', o, e, IL.enc('S', t.prims[1][2] + n), False))
         desc = 'lines: every line number %+d' % n
+    elif kind == 'insert':
+        # copies of existing IL tokens (dump numbering, --which i,j,k in order) spliced in after token --at
+        idx = [int(x) for x in which.split(',')]
+        blob = b''.join(ex[toks[i].off:toks[i].end] for i in idx)
+        F.edits.append(('ex', toks[at].end, toks[at].end, blob, False))
+        desc = 'insert: tokens %s after token %d' % (which, at)
     else:
         raise SystemExit('unknown kind %s' % kind)
     return F, f, desc, F.files()
