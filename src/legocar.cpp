@@ -465,8 +465,8 @@ void cLegoCar::InitialiseObject()
 	m_unk0x2ac = 0.0f;
 	m_unk0x230 = 0.0f;
 	m_unk0x22c = 0.0f;
-	float* q = (float*) m_unk0x294;
-	m_unk0x244 = (q[8] - q[5]) * 0.15f;
+	sBrickCreationWrapper* bricks = m_unk0x294;
+	m_unk0x244 = (bricks->m_max.m_z - bricks->m_min.m_z) * 0.15f;
 	if (m_unk0x244 < 1.0f) {
 		m_unk0x244 = 1.0f;
 	}
@@ -899,7 +899,7 @@ cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vect
 	));
 	static scHandling DefaultHandling(2.4f, 2.4f, 0.7f);
 	static sInitLegoCar LegoCarInit(CarInit, p_params, 0, &DefaultHandling);
-	int entry = (int) &gpRaceData->m_racerData[p_params->m_unk0x58].m_bricks;
+	sBrickCreationWrapper* entry = &gpRaceData->m_racerData[p_params->m_unk0x58].m_bricks;
 	CarInit.m_name = String24(p_name);
 	LegoCarInit.m_name = String24(p_name);
 	CarInit.m_unk0xf0.m_unk0xf0 = 10000.0f;

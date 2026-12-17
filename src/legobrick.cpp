@@ -73,7 +73,7 @@ struct sInitLegoCarBrick : public sInitGeneralMobile {
 	~sInitLegoCarBrick() {}
 
 	cCarBrickManager* m_owner; // 0xf0
-	sBrickEntry* m_entry;  // 0xf4
+	sBrickCreationInfo* m_entry;  // 0xf4
 };
 
 // FUNCTION: LEGORACERS2 0x43eab0
@@ -119,17 +119,17 @@ void cDetachedBricksManager::RemoveBrick(cLegoCarBrick* p_brick)
 
 // FUNCTION: LEGORACERS2 0x43eb40
 cCarBrickManager::cCarBrickManager(sInitCarBrickManager* p_desc)
-	: cObject(tGeneralP1, p_desc, 0), m_unk0x58(p_desc->m_car), m_unk0x5c((sBrickList*) p_desc->m_layout), m_unk0x68(0), m_unk0x6c(0)
+	: cObject(tGeneralP1, p_desc, 0), m_unk0x58(p_desc->m_car), m_unk0x5c(p_desc->m_layout), m_unk0x68(0), m_unk0x6c(0)
 {
 }
 
 // The car body (the last layout entry): the shell model goes on the car, with the fly shadow for the hover / surfer
 // chassis, and the shadow is sized from the model's box.
-inline void cCarBrickManager::InitialiseBody(sBrickEntry* p_entry, cLegoUniqueBlocks* p_unique)
+inline void cCarBrickManager::InitialiseBody(sBrickCreationInfo* p_entry, cLegoUniqueBlocks* p_unique)
 {
-	cModel* model = p_unique->GetUniqueModel(p_entry->m_brickId, 0);
+	cModel* model = p_unique->GetUniqueModel(p_entry->m_brick, 0);
 	tBrickType category;
-	sFileName* name = p_unique->GetName(p_entry->m_brickId, category);
+	sFileName* name = p_unique->GetName(p_entry->m_brick, category);
 	cRenderObject* inst = m_unk0x58->m_pRenderObject;
 	int length = strlen(name->m_name);
 	char* shadow = 0;
@@ -195,8 +195,8 @@ void cCarBrickManager::InitialiseObject()
 		int count = m_unk0x5c->m_count;
 		if (count > 0) {
 			for (int n = 0; n < count; n++, bricks++) {
-				sBrickEntry* entry = &m_unk0x5c->m_entries[n];
-				if (entry == &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
+				sBrickCreationInfo* entry = &m_unk0x5c->m_bricks[n];
+				if (entry == &m_unk0x5c->m_bricks[m_unk0x5c->m_count - 1]) {
 					// the car body: show the shell model on the car and give it a shadow
 					InitialiseBody(entry, unique);
 				}
@@ -209,7 +209,7 @@ void cCarBrickManager::InitialiseObject()
 					cLegoCarBrick* brick = new cLegoCarBrick(DefaultBrick);
 					*bricks = brick;
 					brick->GetControl().SetNoAutoDelete(1);
-					int brickId = entry->m_brickId;
+					int brickId = entry->m_brick;
 					cModel* model = unique->GetUniqueModel(brickId, 0);
 					brick->m_pRenderObject->m_pModel = model;
 					if (gpRenderer->UsesShadowVolumes() == 1) {
@@ -229,7 +229,7 @@ void cCarBrickManager::InitialiseObject()
 	int count = m_unk0x5c->m_count;
 	cLegoCarBrick** bricks = m_unk0x64;
 	for (int i = 0; i < count; i++, bricks++) {
-		if (&m_unk0x5c->m_entries[i] != &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
+		if (&m_unk0x5c->m_bricks[i] != &m_unk0x5c->m_bricks[m_unk0x5c->m_count - 1]) {
 			cLegoCarBrick* b = *bricks;
 			b->InitialiseObject();
 			b->m_unk0x1b0 = 0;
@@ -252,7 +252,7 @@ void cCarBrickManager::ShutDownObject()
 	cLegoCarBrick** slots = m_unk0x64;
 	int i;
 	for (i = last; i >= 0; i--) {
-		if (&m_unk0x5c->m_entries[i] != &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
+		if (&m_unk0x5c->m_bricks[i] != &m_unk0x5c->m_bricks[m_unk0x5c->m_count - 1]) {
 			cLegoCarBrick* brick = slots[i];
 			cRenderObject* inst = brick->m_pRenderObject;
 			cModel* model = inst->m_pModel;
@@ -283,15 +283,15 @@ void cCarBrickManager::ShutDownObject()
 			int offset = last * 0x14;
 			int remaining = last + 1;
 			do {
-				sBrickEntry* entry = (sBrickEntry*) ((char*) m_unk0x5c->m_entries + offset);
-				if (entry == &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
-					unsigned int brickId = entry->m_brickId;
+				sBrickCreationInfo* entry = (sBrickCreationInfo*) ((char*) m_unk0x5c->m_bricks + offset);
+				if (entry == &m_unk0x5c->m_bricks[m_unk0x5c->m_count - 1]) {
+					unsigned int brickId = entry->m_brick;
 					cModel* model = unique->GetUniqueModel(brickId, 0);
 					model->SetShadowable(0, 0, 1);
 					m_unk0x58->m_pRenderObject->m_pModel = (cModel*) m_unk0x68;
 				}
 				else {
-					unique->GetUniqueModel(entry->m_brickId, 0);
+					unique->GetUniqueModel(entry->m_brick, 0);
 					if (*slot) {
 						delete *slot;
 					}

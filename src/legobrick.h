@@ -4,6 +4,7 @@
 #include "generalmobile.h"
 #include "name.h"
 #include "objflags.h"
+#include "brickcreation.h"
 
 // Unit 0x43e9f0 - 0x440610: the bricks that fly off a damaged car. cCarBrickManager is the manager owned
 // by a cLegoCar (cLegoCar::m_unk0x298); it builds one cLegoCarBrick per brick of the car's layout, takes
@@ -20,29 +21,14 @@ class cLegoUniqueBlocks;
 // header it does not use (two name temporaries are built and dropped, 0x440e39) and builds its own.
 // SIZE 0x3c
 struct sInitCarBrickManager : public sInitCObject { // 0x00 head as base (PS2 sInitX pattern, op128)
-	sInitCarBrickManager(const sInitCObject& p_unused, int p_layout, cLegoCar* p_car)
+	sInitCarBrickManager(const sInitCObject& p_unused, sBrickCreationWrapper* p_layout, cLegoCar* p_car)
 		: sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)), m_layout(p_layout),
 		  m_car(p_car)
 	{
 	}
 
-	int m_layout;           // 0x34
+	sBrickCreationWrapper* m_layout; // 0x34 the racer's brick set (gpRaceData racer entry m_bricks)
 	cLegoCar* m_car;        // 0x38
-};
-
-// One brick of a car layout.
-// SIZE 0x14
-struct sBrickEntry {
-	Vector m_pos;    // 0x00 position on the car
-	int m_brickId;  // 0x0c index in the unique brick list (cLegoUniqueBlocks)
-	int m_rot;      // 0x10 rotation index 0 - 3 (quarter turns about y)
-};
-
-// The layout of a car (cLegoCar::m_unk0x294): the entries start at 0x24; the last one is the car body.
-struct sBrickList {
-	int m_count;              // 0x00
-	char m_unk0x04[0x20];     // 0x04 (0x14 and 0x20 are floats; the box of the car)
-	sBrickEntry m_entries[1]; // 0x24
 };
 
 // The four rotations a brick can have: quarter turns about y (index 0..3). A function-local static
@@ -100,7 +86,7 @@ public:
 	Quaternion* FUN_00440070();             // the rotation of the entry
 
 	cCarBrickManager* m_unk0x18c;     // 0x18c the manager (from the description, +0xf0)
-	sBrickEntry* m_initPosition;      // 0x190 the layout entry (from the description, +0xf4)
+	sBrickCreationInfo* m_initPosition;      // 0x190 the layout entry (from the description, +0xf4)
 	Vector m_unk0x194;             // 0x194 pending force
 	Vector m_unk0x1a0;             // 0x1a0 pending velocity
 	unsigned int m_unk0x1ac;      // 0x1ac pending: bit 0 force, bit 1 velocity
@@ -139,7 +125,7 @@ public:
 	void ShutDownObject();               // slot 7: 0x43f250, release them
 	// The car body entry of InitialiseObject: shell model, shadow and shadow size (legobrick.cpp). UNSURE-NAME: no PS2
 	// symbol (MW inlines it); op93 c2 --inltrace: this level is what makes the original call Vector::Min / Max there.
-	inline void InitialiseBody(sBrickEntry* p_entry, cLegoUniqueBlocks* p_unique);
+	inline void InitialiseBody(sBrickCreationInfo* p_entry, cLegoUniqueBlocks* p_unique);
 
 	void DetatchAllBricks(float p_a);      // take off every brick that is on the car
 	int DetatchNextBrick(float p_a);       // take off the first brick on the car
@@ -148,7 +134,7 @@ public:
 	void AttatchBrickToCar(int p_index, float p_time);   // put brick p_index back (p_time != 0: it comes back over time)
 
 	cLegoCar* m_unk0x58;        // 0x58 the car
-	sBrickList* m_unk0x5c;      // 0x5c the layout
+	sBrickCreationWrapper* m_unk0x5c; // 0x5c the layout (the racer's brick set; the last brick is the car body)
 	int m_unk0x60;              // 0x60 number of bricks (the car body is not counted)
 	cLegoCarBrick** m_unk0x64;     // 0x64 the bricks (one slot per layout entry)
 	int m_unk0x68;              // 0x68 the car's model while the shell model is in use

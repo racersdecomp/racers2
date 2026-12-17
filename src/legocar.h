@@ -24,14 +24,14 @@ class cLegoRacer;
 struct scHandling; // legocar.cpp
 // SIZE 0x110
 struct sInitLegoCar : public sInitCar {
-	sInitLegoCar(const sInitCar& p_car, cLegoRacer* p_driver, int p_bricks, scHandling* p_handling)
+	sInitLegoCar(const sInitCar& p_car, cLegoRacer* p_driver, sBrickCreationWrapper* p_bricks, scHandling* p_handling)
 		: sInitCar(p_car), m_unk0x104(p_driver), m_unk0x108(p_bricks), m_unk0x10c(p_handling)
 	{
 	}
 	~sInitLegoCar() {}
 
 	cLegoRacer* m_unk0x104;  // 0x104 the driver
-	int m_unk0x108;          // 0x108 the car's brick set (gpRaceData racer entry m_bricks; cLegoCar::m_unk0x294)
+	sBrickCreationWrapper* m_unk0x108; // 0x108 the car's brick set (gpRaceData racer entry m_bricks; cLegoCar::m_unk0x294)
 	scHandling* m_unk0x10c;  // 0x10c
 };
 
@@ -227,7 +227,7 @@ public:
 	float m_unk0x268;         // 0x268 boost sound level (0 - 1)
 	cSoundVoice* m_voices[9]; // 0x26c
 	unsigned int m_unk0x290;  // 0x290 frame of the last collision sound
-	int m_unk0x294;           // 0x294
+	sBrickCreationWrapper* m_unk0x294; // 0x294 the brick set (sInitLegoCar::m_unk0x108)
 	cCarBrickManager* m_unk0x298; // 0x298
 	cCarShellManager* m_unk0x29c; // 0x29c
 	float m_unk0x2a0;         // 0x2a0
