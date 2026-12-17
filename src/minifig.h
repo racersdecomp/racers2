@@ -5,6 +5,7 @@
 #include "objectlist.h"
 #include "skelmobile.h"
 #include "aisupervisor.h"
+#include "bgra.h"
 
 // Character database (gTheGameManager.m_pBodypartManager, a cGameManager member, gamemanager.h): chardb.h.
 
@@ -38,26 +39,18 @@ struct sMiniFigContact {
 	Vector m_unk0x30;               // 0x30
 };
 
-// 4-byte by-value argument of 0x4403f0: the colour bytes (built by 0x4403d0, the first three bytes
-// reversed). The callers build it in place in the argument slot (push the scale, reserve a dword,
-// mov ecx, esp, call 0x4403d0), so the scale is a separate float argument, not a member.
-class cRGBA; // rgba.h
-struct sMiniFigColour {
-	sMiniFigColour(const cRGBA& p_colour); // 0x4403d0 (legobrick.cpp): rgba -> bgra
-	// match-only: a user copy constructor makes VC6 build the by-value argument in place (as the
-	// original does) instead of in a local that is then copied (0x44c630, 0x4402b0, 0x451640)
-	sMiniFigColour(const sMiniFigColour& p_other) { *(int*) m_bytes = *(const int*) p_other.m_bytes; }
-
-	unsigned char m_bytes[4];
-};
-
-// Effect trigger at the pointer 0x5430f8 (unit around 0x4403f0). Provisional.
-class cUnk0x5430f8 {
+// PS2 cLegoCollisionEffects (gLegoCollisionEffects, Minifigs.cpp .bss, 0x5c bytes, with a destructor; reached through
+// gpLegoCollisionEffects at 0x5430f8). Not polymorphic itself: PS2 has no cLegoCollisionEffects::__vt and its
+// (generated) destructor stores only cAtomPhysics::__vt; the PC initialiser 0x4515d0 / destructor 0x451630 store
+// only cAtomPhysics's vtable 0x531c3c. So the atom is a member at offset 0, not a base.
+class cLegoCollisionEffects {
 public:
-	void FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigColour p_colour, float p_scale); // 0x4403f0 (legobrick.cpp): a spark // PS2? cLegoCarBrick::CollisionEffectCallBack
+	void FUN_004403f0(const Vector* p_pos, float p_strength, cBGRA p_colour, float p_scale); // 0x4403f0 (legobrick.cpp): a spark // PS2? cLegoCarBrick::CollisionEffectCallBack
+
+	cAtomPhysics m_unk0x00; // 0x00 UNSURE-NAME: never read on PC
 };
 
-extern cUnk0x5430f8* gpLegoCollisionEffects;
+extern cLegoCollisionEffects* gpLegoCollisionEffects;
 
 // One model of a character (body, with an animated skeleton): a cWalkerSkeleton (skelmobile.h) plus
 // the character that owns it, 0x3a0 bytes. The head is a plain cGeneralMobileFadable, which cLegoMiniFig also

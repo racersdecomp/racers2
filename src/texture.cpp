@@ -201,8 +201,18 @@ void cTexture::Remove()
 	gpRenderer->RemoveTexture(m_id);
 }
 
-// FUNCTION: LEGORACERS2 0x4c0070
+// FUNCTION: LEGORACERS2 0x4c0070 FOLDED
 int cMultiFrameTexture::Initialise(const char* p_name)
+{
+	strcpy(m_name, p_name);
+	m_id = gpRenderer->LoadTexture(g_emptyName, 0, 0, 0, 0);
+	return 1;
+}
+
+// The base implementation of the pure Initialise: the same body as cMultiFrameTexture's, so the link folds the two
+// into 0x4c0070 (ICF). cDisplay::CreateAVIVideoFile (0x4ea460) calls it on a movie slot, whose own vtable slot 0 is
+// _purecall (0x5356f0).
+int cTextureObject::Initialise(const char* p_name)
 {
 	strcpy(m_name, p_name);
 	m_id = gpRenderer->LoadTexture(g_emptyName, 0, 0, 0, 0);

@@ -249,7 +249,7 @@ public:
 	virtual void ListenerReverb(cObject* p_object, int p_value) = 0;
 	virtual void ListenerVol(cObject* p_object, float p_a, float p_b) = 0;
 	virtual void StreamingSFXInit(int p_a, int p_unused1, int p_unused2) = 0;
-	virtual void StreamingSFXVol(int p_a) = 0;
+	virtual void StreamingSFXVol(float p_volume) = 0;
 	virtual void StreamingSFXPlay(int p_a, int p_b) = 0;
 	virtual void StreamingSFXStop(int p_flush) = 0;
 	virtual void StreamingSFXShutDown() = 0;
@@ -312,7 +312,7 @@ public:
 	void ListenerReverb(cObject* p_object, int p_value);                      // vtable+0x7c 0x4b0cc0
 	void ListenerVol(cObject* p_object, float p_a, float p_b);             // vtable+0x80 0x4b0ce0
 	void StreamingSFXInit(int p_a, int p_unused1, int p_unused2);               // vtable+0x84 start commentary
-	void StreamingSFXVol(int p_a);                                             // vtable+0x88
+	void StreamingSFXVol(float p_volume);                                           // vtable+0x88
 	void StreamingSFXPlay(int p_a, int p_b);                                    // vtable+0x8c queue a sample
 	void StreamingSFXStop(int p_flush);                                         // vtable+0x90 stop
 	void StreamingSFXShutDown();                                                    // vtable+0x94 end commentary

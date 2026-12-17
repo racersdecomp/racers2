@@ -163,10 +163,10 @@ void cLaserEffect::Render()
 void cQuadRing::SetAlpha(unsigned char p_alpha)
 {
 	for (int i = 0; i < 8; i++) {
-		Quad(i)->m_verts[0].m_color.m_a = p_alpha;
-		Quad(i)->m_verts[1].m_color.m_a = p_alpha;
-		Quad(i)->m_verts[2].m_color.m_a = p_alpha;
-		Quad(i)->m_verts[3].m_color.m_a = p_alpha;
+		m_quads[i].m_verts[0].m_color.m_alpha = p_alpha;
+		m_quads[i].m_verts[1].m_color.m_alpha = p_alpha;
+		m_quads[i].m_verts[2].m_color.m_alpha = p_alpha;
+		m_quads[i].m_verts[3].m_color.m_alpha = p_alpha;
 	}
 	m_alpha = p_alpha;
 }
@@ -174,7 +174,7 @@ void cQuadRing::SetAlpha(unsigned char p_alpha)
 // FUNCTION: LEGORACERS2 0x4787e0
 void cQuadRing::Render()
 {
-	sLaserQuad* quad = Quad(0);
+	sCloudMesh* quad = m_quads;
 	for (int i = 0; i < 8; i++, quad++) {
 		int handle = gpRenderer->GetZOrder(&quad->m_verts[0].m_pos);
 		gpRenderer->m_caches[0]->Add(tPolygon, 0, quad, handle);
@@ -186,11 +186,11 @@ void cQuadRing::Render()
 cTextureRect g_laserQuadDefaults = cTextureRect(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
 // FUNCTION: LEGORACERS2 0x478890
-void cQuadRing::Build(const Vector& p_ringARef, const Vector& p_ringBRef, const sLaserColor& p_color)
+void cQuadRing::Build(const Vector& p_ringARef, const Vector& p_ringBRef, const cBGRA& p_color)
 {
 	const Vector* p_ringA = &p_ringARef;
 	const Vector* p_ringB = &p_ringBRef;
-	sLaserQuad* quad = Quad(0);
+	sCloudMesh* quad = m_quads;
 	for (int i = 0; i < 8; i++, quad++) {
 		int j = i - 1;
 		if (i == 0) {
@@ -200,25 +200,25 @@ void cQuadRing::Build(const Vector& p_ringARef, const Vector& p_ringBRef, const 
 		quad->m_verts[1].m_pos = p_ringB[i];
 		quad->m_verts[2].m_pos = p_ringA[j];
 		quad->m_verts[3].m_pos = p_ringB[j];
-		sLaserColor color = p_color;
+		cBGRA color = p_color;
 		quad->m_verts[0].m_color = color;
 		quad->m_verts[1].m_color = color;
 		quad->m_verts[2].m_color = color;
 		quad->m_verts[3].m_color = color;
-		quad->m_verts[0].m_color.m_a = 0xff;
-		quad->m_verts[1].m_color.m_a = 0xff;
-		quad->m_verts[2].m_color.m_a = 0xff;
-		quad->m_verts[3].m_color.m_a = 0xff;
-		quad->m_unk0x0c = g_laserQuadDefaults.m_page;
-		quad->m_verts[0].m_uv.m_u = g_laserQuadDefaults.m_uv[0].m_x;
-		quad->m_verts[1].m_uv.m_u = g_laserQuadDefaults.m_uv[1].m_x;
-		quad->m_verts[2].m_uv.m_u = g_laserQuadDefaults.m_uv[0].m_x;
-		quad->m_verts[3].m_uv.m_u = g_laserQuadDefaults.m_uv[1].m_x;
-		quad->m_verts[0].m_uv.m_v = g_laserQuadDefaults.m_uv[0].m_y;
-		quad->m_verts[1].m_uv.m_v = g_laserQuadDefaults.m_uv[0].m_y;
-		quad->m_verts[2].m_uv.m_v = g_laserQuadDefaults.m_uv[1].m_y;
-		quad->m_verts[3].m_uv.m_v = g_laserQuadDefaults.m_uv[1].m_y;
-		quad->m_unk0x04 = 1;
+		quad->m_verts[0].m_color.m_alpha = 0xff;
+		quad->m_verts[1].m_color.m_alpha = 0xff;
+		quad->m_verts[2].m_color.m_alpha = 0xff;
+		quad->m_verts[3].m_color.m_alpha = 0xff;
+		quad->m_texture = g_laserQuadDefaults.m_page;
+		quad->m_verts[0].m_uv[0].m_x = g_laserQuadDefaults.m_uv[0].m_x;
+		quad->m_verts[1].m_uv[0].m_x = g_laserQuadDefaults.m_uv[1].m_x;
+		quad->m_verts[2].m_uv[0].m_x = g_laserQuadDefaults.m_uv[0].m_x;
+		quad->m_verts[3].m_uv[0].m_x = g_laserQuadDefaults.m_uv[1].m_x;
+		quad->m_verts[0].m_uv[0].m_y = g_laserQuadDefaults.m_uv[0].m_y;
+		quad->m_verts[1].m_uv[0].m_y = g_laserQuadDefaults.m_uv[0].m_y;
+		quad->m_verts[2].m_uv[0].m_y = g_laserQuadDefaults.m_uv[1].m_y;
+		quad->m_verts[3].m_uv[0].m_y = g_laserQuadDefaults.m_uv[1].m_y;
+		quad->m_flags = 1;
 	}
 }
 

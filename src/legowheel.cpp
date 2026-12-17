@@ -599,7 +599,7 @@ void cLegoWheel::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 			else {
 				vel = m_vel;
 			}
-			gpLegoCollisionEffects->FUN_004403f0(&worldPos, vel.GetLength(), sMiniFigColour(surface->m_colour), surface->m_unk0x08);
+			gpLegoCollisionEffects->FUN_004403f0(&worldPos, vel.GetLength(), surface->m_colour, surface->m_unk0x08);
 		}
 	}
 }

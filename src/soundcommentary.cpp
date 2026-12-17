@@ -45,10 +45,10 @@ void cPS2SoundInterface::StreamingSFXShutDown()
 }
 
 // FUNCTION: LEGORACERS2 0x4ee7e0
-void cPS2SoundInterface::StreamingSFXVol(int p_a)
+void cPS2SoundInterface::StreamingSFXVol(float p_volume)
 {
 	if (m_unk0x24ba0) {
-		m_unk0x24ba4->FUN_004f2560(p_a);
+		m_unk0x24ba4->FUN_004f2560(p_volume);
 	}
 }
 

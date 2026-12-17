@@ -6,49 +6,11 @@
 #include "wave.h"
 #include "clouds.h"
 #include "objectfactory.h"
-#include "textureuv.h"
 
 // Unit 0x4780f0 - 0x478bc0: cLaserEffect, a beam drawn as a chain of 8-sided tubes ("bolts") between
 // two points, its factory and a few helpers.
 
 // FloatToInt (hand-written fistp): maths.h.
-
-// Texture coordinates (an empty constructor: 0x409190 in the original, a shared COMDAT).
-// Colour as stored in a Direct3D colour dword (b, g, r, a in memory order).
-// SIZE 0x04
-struct sLaserColor {
-	sLaserColor() {}
-	sLaserColor(const unsigned char* p_rgba)
-	{
-		m_r = p_rgba[0];
-		m_g = p_rgba[1];
-		m_b = p_rgba[2];
-		m_a = p_rgba[3];
-	}
-
-	unsigned char m_b; // 0x00
-	unsigned char m_g; // 0x01
-	unsigned char m_r; // 0x02
-	unsigned char m_a; // 0x03
-};
-
-// SIZE 0x18
-struct sLaserVert {
-	Vector m_pos;        // 0x00
-	sLaserColor m_color; // 0x0c
-	cTextureUV m_uv;      // 0x10
-};
-
-// One drawable quad, as the laser code sees it. The storage is sCloudMesh (clouds.h): the original uses one quad type
-// for both units, so the quads of cQuadRing are built by sCloudMesh::sCloudMesh (0x46ae60), which sets m_type to 2.
-// SIZE 0x70
-struct sLaserQuad {
-	int m_type;            // 0x00
-	int m_unk0x04;         // 0x04
-	short m_unk0x08;       // 0x08
-	int m_unk0x0c;         // 0x0c
-	sLaserVert m_verts[4]; // 0x10
-};
 
 // The 8 quads that wrap one segment of the beam, plus one spare dword.
 // SIZE 0x384
@@ -56,11 +18,10 @@ struct cQuadRing {
 	cQuadRing() {}
 
 	void SetAlpha(unsigned char p_alpha);
-	void Build(const Vector& p_ringA, const Vector& p_ringB, const sLaserColor& p_color);
+	void Build(const Vector& p_ringA, const Vector& p_ringB, const cBGRA& p_color);
 	void Render();
 
-	sCloudMesh m_quads[8]; // 0x00 (viewed as sLaserQuad)
-	sLaserQuad* Quad(int p_i) { return (sLaserQuad*) &m_quads[p_i]; }
+	sCloudMesh m_quads[8]; // 0x00
 	unsigned char m_alpha; // 0x380
 };
 
@@ -115,7 +76,7 @@ public:
 	Vector m_end;              // 0x74
 	Vector m_dir;              // 0x80
 	int m_unk0x8c;            // 0x8c
-	sLaserColor m_color;      // 0x90
+	cBGRA m_color;            // 0x90
 	sLaserCurve m_curve;      // 0x94
 	cLaserCurveObj* m_curveObj; // 0xa8
 	int m_unk0xac;            // 0xac

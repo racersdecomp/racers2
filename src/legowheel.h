@@ -34,7 +34,7 @@ struct cLegoTyreMarks {
 	float m_unk0x14;   // 0x14 upper speed
 };
 
-// The spark spawner at 0x5430f8 (minifig.h calls it as cUnk0x5430f8): here the arguments are the
+// The spark spawner at 0x5430f8 (cLegoCollisionEffects, minifig.h): here the arguments are the
 // point, the strength and an 8-byte colour (the four colour bytes and the surface's amount).
 
 // SIZE 0x2c8

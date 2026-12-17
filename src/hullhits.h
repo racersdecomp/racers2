@@ -44,6 +44,10 @@ struct scEdge {
 // use reads the record as cCollisionInfo, so the storage has no members of its own: the Add*Collision slot
 // allocators hand a slot out as cCollisionInfo* and ProcessContacts (hullgeom.cpp) copies it as one. A named inline
 // accessor instead of those casts costs inliner budget (op166: 0x4f97f0 43.87, 0x4f9d50 54.75, 0x50ba00 94.04).
+// A distinct record type, not a twin (op176, PS2 disassembly): cCollisionInfo has a (empty) constructor - the PS2
+// scCollisionManager ctor runs an empty 0x4c-stride element loop over its 0x100 records (0x228cc8..0x228cdc) -
+// while scShape::Intersect(scSphere&) builds its scColl at sp+0xb0 with no loop, only the head stores (0x262378).
+// The PS2 scColl member list is not in the debug info, so the name is ours.
 // UNSURE-NAME
 // SIZE 0x4c
 struct sCollisionInfoSlot {
