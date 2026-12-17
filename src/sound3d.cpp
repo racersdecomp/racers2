@@ -77,7 +77,7 @@ void cSound3D::Init(HWND p_hwnd)
 		int result = (*primary)->QueryInterface(g_iidSound3DListener, (void**) &m_listener);
 
 		if (result) {
-			FUN_005032f0(result, "DS3d listener creation");
+			PrintDirectSoundError(result, "DS3d listener creation");
 			(*ds)->Release();
 			return;
 		}
@@ -148,7 +148,7 @@ IDirectSoundBuffer* cSound3D::CreateBuffer(void* p_wav, int p_unused)
 	length = 0;
 	bits = 0;
 
-	if (m_ds && FUN_00502fc0(p_wav, &format, (void**) &data, &length, &bits) && format && data && length > 0) {
+	if (m_ds && ParseSoundFile(p_wav, &format, (void**) &data, &length, &bits) && format && data && length > 0) {
 		DSBUFFERDESC desc;
 		memset(&desc, 0, sizeof(desc));
 		desc.dwBufferBytes = length;
@@ -168,7 +168,7 @@ IDirectSoundBuffer* cSound3D::CreateBuffer(void* p_wav, int p_unused)
 			}
 
 			if (ptr1 && (int) bytes1 > 0) {
-				FUN_00502f40(ptr1, data, bytes1, bits);
+				CopySamples(ptr1, data, bytes1, bits);
 				length -= bytes1;
 				data += bytes1;
 				copied1 = bytes1;
@@ -179,7 +179,7 @@ IDirectSoundBuffer* cSound3D::CreateBuffer(void* p_wav, int p_unused)
 			}
 
 			if (ptr2 && (int) bytes2 > 0) {
-				FUN_00502f40(ptr2, data, bytes2, bits);
+				CopySamples(ptr2, data, bytes2, bits);
 				length -= bytes2;
 				data += bytes2;
 				copied2 = bytes2;
@@ -238,7 +238,7 @@ int cSoundDevice::VTable0x20(void* p_wav, int p_unused)
 	char* data = 0;
 	int length = 0;
 
-	if (FUN_00502fc0(p_wav, &format, (void**) &data, &length, 0) && format && data && length > 0) {
+	if (ParseSoundFile(p_wav, &format, (void**) &data, &length, 0) && format && data && length > 0) {
 		return format->nSamplesPerSec;
 	}
 
@@ -465,7 +465,7 @@ void cSound3D::VTable0x1c()
 			int result = listener->CommitDeferredSettings();
 
 			if (result) {
-				FUN_005032f0(result, "DS3D Get3dbufint failed");
+				PrintDirectSoundError(result, "DS3D Get3dbufint failed");
 				Fatal("commit deferred failed");
 			}
 		}

@@ -107,7 +107,7 @@ IDirectSoundBuffer* cSoundDevice::CreateBuffer(void* p_wav, int p_unused)
 	length = 0;
 	bits = 0;
 
-	if (m_ds && FUN_00502fc0(p_wav, &format, (void**) &data, &length, &bits) && format && data && length > 0) {
+	if (m_ds && ParseSoundFile(p_wav, &format, (void**) &data, &length, &bits) && format && data && length > 0) {
 		DSBUFFERDESC desc;
 		memset(&desc, 0, sizeof(desc));
 		desc.dwSize = sizeof(desc);
@@ -126,7 +126,7 @@ IDirectSoundBuffer* cSoundDevice::CreateBuffer(void* p_wav, int p_unused)
 			}
 
 			if (ptr1 && (int) bytes1 > 0) {
-				FUN_00502f40(ptr1, data, bytes1, bits);
+				CopySamples(ptr1, data, bytes1, bits);
 				length -= bytes1;
 				data += bytes1;
 				copied1 = bytes1;
@@ -137,7 +137,7 @@ IDirectSoundBuffer* cSoundDevice::CreateBuffer(void* p_wav, int p_unused)
 			}
 
 			if (ptr2 && (int) bytes2 > 0) {
-				FUN_00502f40(ptr2, data, bytes2, bits);
+				CopySamples(ptr2, data, bytes2, bits);
 				length -= bytes2;
 				data += bytes2;
 				copied2 = bytes2;

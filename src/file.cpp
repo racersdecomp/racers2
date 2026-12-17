@@ -166,7 +166,7 @@ void cCompressedChunkCache::LoadChunk(int p_index)
 				m_chunks[p_index].m_offset,
 				1
 			);
-			FUN_004e7bb0(m_buffer + 0x20040 - m_chunks[p_index].m_compSize, m_buffer, 0);
+			Decompress(m_buffer + 0x20040 - m_chunks[p_index].m_compSize, m_buffer, 0);
 		}
 		else {
 			cFileCat* cat = cFileCat::GetFileCat();
