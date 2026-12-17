@@ -47,7 +47,8 @@ struct sCameraBits {
 	unsigned int m_b7 : 1;
 };
 
-// Description of a camera as read from a world file (the factory casts sObjectDesc to it).
+// PS2 sInitCamera (cCamera::cCamera(sInitCamera*) HIGH; its ctor signature is PS2 sInitCamera::sInitCamera(const sInitCObject&,
+// cRect, Quaternion, Vector, unsigned int, int, int, unsigned char, int, float)). Was sCameraDesc (op167). Also the world-file layout.
 // SIZE 0x68
 struct sInitCamera : public sInitCObject { // 0x00 head (flags, names) = PS2 sInitCObject
 	sInitCamera(const sInitCObject& p_head, cRect p_view, Quaternion p_rot, Vector p_pos, unsigned int p_camera,
@@ -188,7 +189,7 @@ public:
 			return 0;
 		}
 
-		String24* name = &((sObjectDesc*) p_desc)->m_name;
+		String24* name = &((sInitCamera*) p_desc)->m_name;
 
 		if (!strcmp(name->m_name, "Camera")) {
 			*name = String24("Camera 1");

@@ -53,7 +53,7 @@ wchar_t ExpandedCharBuffer[0x40];
 static const char* g_unk0x541b1c[3] = {"~~ACC", "~~BRK", "~~REV"};
 
 // FUNCTION: LEGORACERS2 0x437970
-cTextBox::cTextBox(sObjectDesc* p_desc)
+cTextBox::cTextBox(sInitTextBox* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_active(0), m_speaker(-1), m_done(0), m_player(0), m_speed(1.0f), m_voice(0),
 	  m_variant(-1), m_voiceTime(0), m_text(0)
 {
@@ -787,13 +787,13 @@ void cTextBoxManager::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
 		sInitCObject tmp(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
-		sInitCObject desc = tmp;
+		sInitTextBox desc = tmp;
 		{
 			char buffer[0x18];
 			sprintf(buffer, "Text Box %d", 0);
 			desc.m_name = String24(buffer);
 		}
-		m_boxes[0] = new cTextBox((sObjectDesc*) &desc);
+		m_boxes[0] = new cTextBox(&desc);
 		m_boxes[0]->InitialiseObject();
 		cObjectControl* boxFlags = &m_boxes[0]->GetControl();
 		boxFlags->SetNoAutoDelete(1);

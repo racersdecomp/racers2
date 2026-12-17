@@ -69,12 +69,18 @@ enum eTextBoxJibberFlags {
 // Speaker ids 0x3d / 0x3e are the two players ("~~1UP" / "~~2UP"); their icon and voice come from
 // the player slot.
 // SIZE 0x18e0
+// PS2 sInitTextBox (cTextBox::cTextBox(sInitTextBox*), HIGH): the head only, copied from a temporary head
+// (no PS2 layout; the manager builds it like sInitTextBoxManager).
+struct sInitTextBox : public sInitCObject {
+	sInitTextBox(const sInitCObject& p_head) : sInitCObject(p_head) {}
+};
+
 // VTABLE: LEGORACERS2 0x530a10
 class cTextBox : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cTextBox(sObjectDesc* p_desc);
+	cTextBox(sInitTextBox* p_desc);
 	virtual ~cTextBox();
 	void InitialiseObject();           // slot 4: init
 	int UpdateObject(float p_dt);    // VTable0x18: slot 6: update
