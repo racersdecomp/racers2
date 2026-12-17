@@ -53,6 +53,24 @@ cLoadingScreensManager::cLoadingScreensManager() : m_active(0), m_worldLoading(-
 	}
 }
 
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cLoadingScreensManager::~cLoadingScreensManager()
+{
+}
+
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLoadingScreensManager::Initialise()
+{
+}
+
+// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLoadingScreensManager::ShutDown()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x4338f0
 void cLoadingScreensManager::Begin(int LoadingSecondaries)
 {
@@ -174,6 +192,14 @@ void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 	}
 }
 
+// The loading progress (0..1) the bars move towards. Its body is the same as cVizBatch::SetBuffer's (one store at
+// +8), so the original link folded the two into 0x502a10 (ICF).
+// FUNCTION: LEGORACERS2 0x502a10 FOLDED
+void cLoadingScreensManager::SetLoadingProgress(float p_a)
+{
+	m_loadProgress = p_a;
+}
+
 // FUNCTION: LEGORACERS2 0x433c50
 void cLoadingScreensManager::InitialiseOverlays()
 {
@@ -289,30 +315,4 @@ float cPauseMode::GetCurrentTimeInSeconds()
 	unsigned int usec;
 	gpTimer()->GetTimeInMicroSeconds(&sec, &usec);
 	return (float) (int) (sec * 1000000 + usec) * 1e-6f;
-}
-
-// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cLoadingScreensManager::Initialise()
-{
-}
-
-// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-void cLoadingScreensManager::ShutDown()
-{
-}
-
-// Empty on PC (PS2 name; the Game Manager calls it, 0x407250 / 0x407f40); shared with the other empty functions.
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-cLoadingScreensManager::~cLoadingScreensManager()
-{
-}
-
-// The loading progress (0..1) the bars move towards. Its body is the same as cVizBatch::SetBuffer's (one store at
-// +8), so the original link folded the two into 0x502a10 (ICF).
-// FUNCTION: LEGORACERS2 0x502a10 FOLDED
-void cLoadingScreensManager::SetLoadingProgress(float p_a)
-{
-	m_loadProgress = p_a;
 }
