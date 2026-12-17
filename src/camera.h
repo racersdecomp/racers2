@@ -38,7 +38,7 @@ struct sQuatC : public Quaternion {
 
 // cRect: viewport.h.
 
-// Bits of sCameraDesc +0x60.
+// Bits of sInitCamera +0x60.
 struct sCameraBits {
 	unsigned int m_camera : 3;
 	unsigned int m_b3 : 1;
@@ -49,8 +49,8 @@ struct sCameraBits {
 
 // Description of a camera as read from a world file (the factory casts sObjectDesc to it).
 // SIZE 0x68
-struct sCameraDesc : public sInitCObject { // 0x00 head (flags, names) = PS2 sInitCObject
-	sCameraDesc(const sInitCObject& p_head, cRect p_view, Quaternion p_rot, Vector p_pos, unsigned int p_camera,
+struct sInitCamera : public sInitCObject { // 0x00 head (flags, names) = PS2 sInitCObject
+	sInitCamera(const sInitCObject& p_head, cRect p_view, Quaternion p_rot, Vector p_pos, unsigned int p_camera,
 		int p_b3, int p_b4, unsigned char p_b56, int p_b7, float p_f)
 		: sInitCObject(p_head), m_viewport(p_view)
 	{
@@ -80,7 +80,7 @@ struct sCameraDesc : public sInitCObject { // 0x00 head (flags, names) = PS2 sIn
 // VTABLE: LEGORACERS2 0x536000 cMobilePhysics
 class cCamera : public cObject, public cMobilePhysics {
 public:
-	cCamera(sCameraDesc* p_desc);
+	cCamera(sInitCamera* p_desc);
 	~cCamera();
 
 	// Sphere test against the world-space culling planes.
@@ -162,7 +162,7 @@ public:
 		// static local at 0x679ef4 (not a reccmp GLOBAL: D8; paired by tools/staticpairs.py)
 		// ?CamInited@?1??MakeGameObj@cRegisterCamera@@UAEPAVcObject@@HPAUsObjectDesc@@@Z@4HA
 		static int CamInited = 0;
-		sCameraDesc* desc = (sCameraDesc*) p_desc;
+		sInitCamera* desc = (sInitCamera*) p_desc;
 
 		if (!cApplication::GetApp()->IsEditor()) {
 			if (CamInited) {

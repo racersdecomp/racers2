@@ -50,7 +50,7 @@ int RacePositions[8];
 int cCheckPointSupervisor::VisualisationOn;
 
 // FUNCTION: LEGORACERS2 0x4bb9f0
-cCheckPoint::cCheckPoint(sCheckPointDesc& p_desc)
+cCheckPoint::cCheckPoint(sInitCheckPoint& p_desc)
 	: cGeneralStatic(9, &p_desc), m_index(p_desc.m_index), m_progress(p_desc.m_progress), m_gate(p_desc.m_gate),
 	  m_radius(p_desc.m_radius), m_model(0), m_activeModel(0)
 {
@@ -194,10 +194,10 @@ int cCheckPoint::DoObjectToCPCheck(const cCheckPointObjectInfo* p_racer, float p
 }
 
 // FUNCTION: LEGORACERS2 0x4bbf60
-cCheckPointSupervisor::cCheckPointSupervisor(sObjectDesc& p_desc)
+cCheckPointSupervisor::cCheckPointSupervisor(sInitCheckPointSupervisor& p_desc)
 	: cObject(tGeneral, &p_desc, 0), m_lapTimer(0), m_reset(1), m_laps(1), m_loop(0),
-	  m_count(static_cast<sInitCheckPointSupervisor&>(static_cast<sInitCObject&>(p_desc)).m_count),
-	  m_start(static_cast<sInitCheckPointSupervisor&>(static_cast<sInitCObject&>(p_desc)).m_start),
+	  m_count(p_desc.m_count),
+	  m_start(p_desc.m_start),
 	  m_racerCount(0), m_humanCount(0), m_finished(0), m_unk0x364(0)
 {
 	for (int i = 0; i < 50; i++) {

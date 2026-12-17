@@ -739,7 +739,7 @@ sFileName& cGameManager::GetWorldName(int p_level)
 void cGameManager::CreateCamera(int p_index, const cRect& p_viewport, int p_a, int p_flag)
 {
 	sInitCObject head(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
-	sCameraDesc desc(head, p_viewport, sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), p_index, 0, 0, 0, 1, 0.01f);
+	sInitCamera desc(head, p_viewport, sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f), Vector(0.0f, 0.0f, 0.0f), p_index, 0, 0, 0, 1, 0.01f);
 
 	cCamera* camera = new cCamera(&desc);
 	m_pCameras[p_index] = camera;

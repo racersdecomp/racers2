@@ -301,3 +301,13 @@ forcespring.cpp	desc	n/a	both factories return 0 (0x4038f0); no desc is read	son
 foyerhotspot.cpp	desc	n/a	cFoyerHotSpot reads only the placement of sObjectDesc (rotation dword already ledgered inherent); no PS2 ctor symbol or class desc type	son216
 fxclients.cpp	desc	done	cBoulderObject(cTypeId, sInitGeneralMobile*) as cGeneralMobile (PS2 name)	son216
 legoterrain.cpp	desc	done	cLegoTerrain(sInitTerrain2*) forwards to cTerrain; type per PS2 cTerrain2 ctor HIGH 0x4c81e0	son216
+bonusvortex.cpp	desc	done	cBonusVortex(sInitBonusVortex*) : sInitGeneralStatic as PS2 (MEDIUM 0x4395b0)	son215
+boulderspitter.cpp	desc	open	ctor takes sObjectDesc* and copies it as the stand-in sObjectDescMember; no PS2 ctor symbol, needs a real desc struct	son215
+camera.cpp	desc	done	sCameraDesc renamed to sInitCamera : sInitCObject; cCamera(sInitCamera*) PS2 HIGH 0x4b9e40	son215
+carai.cpp	desc	n/a	cCarAIObject passes sObjectDesc to cLegoAIObject and reads no class fields; no PS2 ctor symbol	son215
+carbrickdisplay.cpp	desc	done	builds a local sInitGeneralStatic for cGeneralStatic as PS2 (HIGH); no desc ctor of its own	son215
+carbuilderbrick.cpp	desc	done	cLegoBrickObject(sInitLegoBrickObject&) : sInitGeneralStatic as PS2 (MEDIUM 0x403890)	son215
+carbuilderwheel.cpp	desc	done	builds sInitGeneralStatic then sInitLegoBrickObject; matches the hierarchy	son215
+checkpoint.cpp	desc	done	cCheckPoint(sInitCheckPoint&) and cCheckPointSupervisor(sInitCheckPointSupervisor&) as PS2 HIGH 0x4bb9f0 0x4bbf60	son215
+cinematiccamera.cpp	desc	done	cCinematicCamera(sInitCinematicCamera*) PS2 HIGH 0x45b2b0; cCinematicTarget reads only the placement (no PS2 ctor symbol)	son215
+clouds.cpp	desc	done	sCloudsDesc renamed to sInitClouds : sInitCObject; cClouds(sInitClouds*) PS2 HIGH 0x46a940	son215
