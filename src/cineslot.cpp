@@ -45,13 +45,13 @@ extern const Vector g_cineUp = Vector(0.0f, 1.0f, 0.0f);
 // The game's cinematic interface (created in cCinematicDirector::InitialiseObject, cinematicmanager.cpp;
 // PS2 cCinematicOperator::m_pGame, CinematicOperator.cpp).
 // GLOBAL: LEGORACERS2 0x56fa28
-sCineEntry cCinematicOperator::m_ClearShot;
+sCinematicShot cCinematicOperator::m_ClearShot;
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56fa88
 cCinematicCamera* g_cineNullCamera = (cCinematicCamera*) gpNULLCamera;
 
 // FUNCTION: LEGORACERS2 0x45c660
-sCineEntry::sCineEntry()
+sCinematicShot::sCinematicShot()
 {
 	m_kind = 0;
 	m_zoomMode = 0;

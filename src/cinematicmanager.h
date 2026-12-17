@@ -6,7 +6,7 @@
 class cCinematicCamera;
 class cCinematicSpline;
 
-// sCineEntry::m_kind: the shot kind (the "$shot" tokens, 1 - 9): camera source (fixed / object / path) x look-at
+// sCinematicShot::m_kind: the shot kind (the "$shot" tokens, 1 - 9): camera source (fixed / object / path) x look-at
 // target (static / object / path). The values index g_cineUpdateTable (PS2 UpdateShot<Source><Target>; 0 is
 // UpdateShotNULL); 7 (PathStatic) has no PC body and is promoted to 8 by cCinematicEvent::Initialise. UNSURE-NAME
 enum eShotKind {
@@ -22,7 +22,7 @@ enum eShotKind {
 	tShotPathPath
 };
 
-// sCineEntry::m_zoomMode: index into g_cineFovTable, named after the PS2 zoom methods; 0 is also "not chosen
+// sCinematicShot::m_zoomMode: index into g_cineFovTable, named after the PS2 zoom methods; 0 is also "not chosen
 // yet" (SetShotParameters then picks one by range). UNSURE-NAME
 enum eShotZoom {
 	tZoomNone = 0,
@@ -44,7 +44,7 @@ enum eViewportState {
 	tViewportExternal
 };
 
-// sCineEntry::m_startMode (object / static shots): look from the followed car, or start at the "$startrelative"
+// sCinematicShot::m_startMode (object / static shots): look from the followed car, or start at the "$startrelative"
 // offset; the default becomes first person. UNSURE-NAME
 enum eShotStart {
 	tShotStartFirstPerson = 8,
@@ -60,7 +60,7 @@ enum eShotStatus {
 	tShotMustChange
 };
 
-struct sCineEntry;
+struct sCinematicShot;
 
 // Abstract interface the director uses to ask the game about its viewports.
 // VTABLE: LEGORACERS2 0x5324a0
@@ -72,7 +72,7 @@ public:
 	virtual void ShutdownGameInterface() = 0; // VTable0x08
 	virtual int GetNumViewports() = 0;
 	virtual cCamera* GetViewportCamera(int p_slot) = 0;
-	virtual int BuildShotList(int p_slot, int p_count, sCineEntry* p_entries) = 0;
+	virtual int BuildShotList(int p_slot, int p_count, sCinematicShot* p_entries) = 0;
 };
 
 // The game's implementation (cinecontroller.cpp). InitGameInterface and ShutdownGameInterface are empty.
@@ -85,7 +85,7 @@ public:
 	virtual void ShutdownGameInterface(); // VTable0x08: empty (folded)
 	virtual int GetNumViewports();
 	virtual cCamera* GetViewportCamera(int p_slot);
-	virtual int BuildShotList(int p_slot, int p_count, sCineEntry* p_entries);
+	virtual int BuildShotList(int p_slot, int p_count, sCinematicShot* p_entries);
 
 	int m_unk0x04; // 0x04
 };
@@ -97,8 +97,8 @@ inline void SetCameraFov(cCamera* p_camera, float p_value)
 }
 
 // A candidate cinematic (0x5c bytes); cCinematicOperator::m_ClearShot is the default value.
-struct sCineEntry {
-	sCineEntry();
+struct sCinematicShot {
+	sCinematicShot();
 
 	int m_kind;                  // 0x00 eShotKind
 	int m_priority;              // 0x04
@@ -122,7 +122,7 @@ struct sCineEntry {
 
 // One of the four cinematic slots, 0x100 bytes (methods in cineslot.cpp).
 struct cCinematicOperator {
-	static sCineEntry m_ClearShot;
+	static sCinematicShot m_ClearShot;
 	static cCinematicGameInterfaceLR2* m_pGame;
 	static const float MIN_ZOOM_FACTOR;
 	static const float MAX_ZOOM_FACTOR;
@@ -177,7 +177,7 @@ struct cCinematicOperator {
 	float m_fov;                  // 0x10 current field of view
 	float m_followRadius;              // 0x14
 	float m_lookAtRadius;              // 0x18
-	sCineEntry m_entry;           // 0x1c
+	sCinematicShot m_entry;           // 0x1c
 	float m_time;                 // 0x78
 	float m_invMinDuration;              // 0x7c
 	float m_invMaxDuration;              // 0x80
@@ -207,9 +207,9 @@ struct cCinematicDirectorImp {
 	void SortShotList();
 	void SelectObjectBoundShot(int p_slot);
 	// UNSURE-NAME
-	int VerifyProposedShot(int p_slot, sCineEntry* p_entry);
-	cCinematicCamera* FindCameraForShot(sCineEntry* p_entry);
-	void SetShotParameters(sCineEntry* p_entry);
+	int VerifyProposedShot(int p_slot, sCinematicShot* p_entry);
+	cCinematicCamera* FindCameraForShot(sCinematicShot* p_entry);
+	void SetShotParameters(sCinematicShot* p_entry);
 	int RangeForDistanceSquared(float p_value);
 
 	cCinematicGameInterfaceLR2* m_pGame;       // 0x000
@@ -218,8 +218,8 @@ struct cCinematicDirectorImp {
 	cCinematicCamera* m_cameras[0x40]; // 0x408
 	int m_cameraCount;                 // 0x508
 	char m_unk0x50c[0x610 - 0x50c];    // 0x50c
-	sCineEntry m_entries[16];          // 0x610
-	sCineEntry* m_sorted[16];          // 0xbd0
+	sCinematicShot m_entries[16];          // 0x610
+	sCinematicShot* m_sorted[16];          // 0xbd0
 	int m_sortedCount;                 // 0xc10
 	int m_onlyHigherPriority;          // 0xc14 the current shot may only give way to a higher priority one
 	int m_targetRange;                 // 0xc18 RangeForDistanceSquared of the camera to the followed object
@@ -243,7 +243,7 @@ public:
 	void RegisterCamera(cCinematicCamera* p_camera);
 	void SetViewportState(int p_slot, int p_mode);
 	void SetViewportReplaySpeed(int p_slot, float p_value);
-	void SetViewportShot(int p_slot, sCineEntry& p_entry);
+	void SetViewportShot(int p_slot, sCinematicShot& p_entry);
 	virtual int UpdateObject(float p_time); // VTable0x18
 	int GetViewportState(int p_slot) const;
 
