@@ -747,7 +747,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		sound = 5;
 		m_menuB.MoveDown(-1);
 		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, tNPCTextCarBuilder, -1.0f, m_unk0x0c);
-		switch (sel.m_unk0x04) {
+		switch (sel.m_link) {
 		case 1:
 			bSlot = 1;
 			m_unk0x10 = (m_unk0x10 & ~4) | 0x20;
@@ -1141,12 +1141,12 @@ void cCarBuilderManager::MakeTickMenuItem(int p_type, cScrollingMenu::sInitScrol
 	p_desc.m_id = 999;
 	p_desc.m_texture = "Game Data\\Frontend\\Ch Builder Bits\\tick.tga";
 	p_desc.m_model = 0;
-	p_desc.m_unk0x14 = 0;
-	p_desc.m_unk0x18 = eScrollingMenuItemType_Sprite;
-	p_desc.m_unk0x1c = 0x57;
-	p_desc.m_unk0x20 = -1;
+	p_desc.m_creation = 0;
+	p_desc.m_type = eScrollingMenuItemType_Sprite;
+	p_desc.m_textId = 0x57;
+	p_desc.m_chassisIndex = -1;
 	p_desc.m_size = 0;
-	p_desc.m_unk0x28 = 0;
+	p_desc.m_rotation = 0;
 	p_desc.m_offsetY = 0;
 	sCarBuilderIds::FUN_inline_Clear(p_desc.m_values);
 }
@@ -1160,15 +1160,15 @@ void cCarBuilderManager::MakePreBuiltCarMenuItem(int p_index, int p_car, sBrickC
 	p_desc.m_row = CBR_PreBuiltCar;
 	p_desc.m_link = 9;
 	p_desc.m_id = p_index;
-	p_desc.m_unk0x1c = -1;
+	p_desc.m_textId = -1;
 	p_desc.m_texture = 0;
 	p_desc.m_model = 0;
-	p_desc.m_unk0x14 = (int) p_bricks;
-	p_desc.m_unk0x18 = eScrollingMenuItemType_CarDisplay;
+	p_desc.m_creation = (int) p_bricks;
+	p_desc.m_type = eScrollingMenuItemType_CarDisplay;
 	p_desc.m_size = CarDisplayInfo[p_car * 2];
-	p_desc.m_unk0x28 = 0xe1;
+	p_desc.m_rotation = 0xe1;
 	p_desc.m_offsetY = CarDisplayInfo[p_car * 2 + 1];
-	p_desc.m_unk0x20 = -1;
+	p_desc.m_chassisIndex = -1;
 	sCarBuilderIds::FUN_inline_Clear(p_desc.m_values);
 }
 
@@ -1178,15 +1178,15 @@ void cCarBuilderManager::MakeGarageCarMenuItem(int p_index, sBrickCreationWrappe
 	p_desc.m_row = CBR_GarageCar;
 	p_desc.m_link = -1;
 	p_desc.m_id = p_index;
-	p_desc.m_unk0x1c = -1;
+	p_desc.m_textId = -1;
 	p_desc.m_texture = 0;
 	p_desc.m_model = 0;
-	p_desc.m_unk0x14 = (int) p_bricks;
-	p_desc.m_unk0x18 = eScrollingMenuItemType_CarDisplay;
+	p_desc.m_creation = (int) p_bricks;
+	p_desc.m_type = eScrollingMenuItemType_CarDisplay;
 	p_desc.m_size = CarDisplayInfo[74];
-	p_desc.m_unk0x28 = 0xe1;
+	p_desc.m_rotation = 0xe1;
 	p_desc.m_offsetY = CarDisplayInfo[75];
-	p_desc.m_unk0x20 = -1;
+	p_desc.m_chassisIndex = -1;
 	sCarBuilderIds::FUN_inline_Clear(p_desc.m_values);
 }
 
@@ -1196,19 +1196,19 @@ void cCarBuilderManager::MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, char* p_
 	p_desc.m_row = p_flag + CBR_Chassis;
 	p_desc.m_link = 9;
 	p_desc.m_id = p_id;
-	p_desc.m_unk0x1c = -1;
+	p_desc.m_textId = -1;
 	p_desc.m_texture = 0;
 	p_desc.m_model = p_name;
-	p_desc.m_unk0x14 = 0;
-	p_desc.m_unk0x18 = eScrollingMenuItemType_Model;
+	p_desc.m_creation = 0;
+	p_desc.m_type = eScrollingMenuItemType_Model;
 	p_desc.m_size = p_bricks->GetBrickScale(p_id);
-	p_desc.m_unk0x28 = p_bricks->GetBrickOriIndex(p_id);
+	p_desc.m_rotation = p_bricks->GetBrickOriIndex(p_id);
 	p_desc.m_offsetY = p_bricks->GetBrickOffset(p_id);
 	if (p_flag == 0) {
-		p_desc.m_unk0x20 = GetChassisIndexFromChassisName(p_name);
+		p_desc.m_chassisIndex = GetChassisIndexFromChassisName(p_name);
 	}
 	else {
-		p_desc.m_unk0x20 = -1;
+		p_desc.m_chassisIndex = -1;
 	}
 	for (int i = 0; i < 5; i++) {
 		p_desc.m_values[i] = -1;
@@ -1577,8 +1577,8 @@ void cCarBuilderManager::GetDriverPos(Vector& p_out)
 	int ok;
 	if (m_unk0x10 & 4) {
 		m_menuB.GetCurrentSelection(info);
-		if ((info.m_row == CBR_GarageCar) && (info.m_unk0x14 != 0)) {
-			sCarBuilderListEntry* entry = (sCarBuilderListEntry*) info.m_unk0x14;
+		if ((info.m_row == CBR_GarageCar) && (info.m_creation != 0)) {
+			sCarBuilderListEntry* entry = (sCarBuilderListEntry*) info.m_creation;
 			sCarBuilderRec* rec = &entry->m_recs[entry->m_index];
 			int brick = rec->m_a;
 			int rotation = rec->m_b;
