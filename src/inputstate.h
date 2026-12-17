@@ -139,7 +139,8 @@ inline void sRawInput::SetAxis(int p_index, float p_value)
 	m_d[p_index] = (signed char) (int) (p_value * 127.0f);
 }
 
-// SIZE 0x10. The methods are in the engine (0x4b92b0, 0x4b9370), not decompiled. PS2 DWARF: Buttons, EdgeButtons,
+// SIZE 0x10. The methods are in the engine (0x4b92b0, 0x4b9370), not decompiled. PS2 DWARF (int fields, op165: int is
+// byte-neutral vs unsigned at every user): Buttons, EdgeButtons,
 // AxesBits, EdgeAxesBits. Also cLegoRacer's records at 0xb4 / 0xc8 (op165: the sAIAnalog / sAIAnalogRec twins folded).
 struct sEdgeControlData {
 	sEdgeControlData() { m_buttons = m_pressed = AxesBits = EdgeAxesBits = 0; }
@@ -156,10 +157,10 @@ struct sEdgeControlData {
 	void CalculateEdgeValues(sRawInput& p_raw);       // update from the raw input
 	void MergeControlData(const sEdgeControlData& p_other); // or the other record in
 
-	unsigned int m_buttons;      // 0x00
-	unsigned int m_pressed;      // 0x04 newly pressed buttons
-	unsigned int AxesBits;        // 0x08 bits 0 / 1: x < / > 0, 2 / 3: y < / > 0
-	unsigned int EdgeAxesBits; // 0x0c
+	int m_buttons;      // 0x00
+	int m_pressed;      // 0x04 newly pressed buttons
+	int AxesBits;        // 0x08 bits 0 / 1: x < / > 0, 2 / 3: y < / > 0
+	int EdgeAxesBits; // 0x0c
 };
 
 class cSecondaryControls {
