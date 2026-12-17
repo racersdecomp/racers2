@@ -38,10 +38,10 @@ struct sRageFlameTrail {
 	sRageFlamePoint m_points[c_flameTrailPoints]; // 0x000
 	eFlameTrailStatus m_status;   // 0x200 PS2 Status
 	short m_count;                // 0x204 points in use
-	short m_trailSize;            // 0x206 width multiplier (1 or 2). UNSURE-NAME
-	float m_u;                    // 0x208 texture U at the first point. UNSURE-NAME
-	float m_startIntensity;       // 0x20c rises along the trail from here. UNSURE-NAME
-	float m_endIntensity;         // 0x210 falls along the trail from here. UNSURE-NAME
+	short m_trailSize;            // 0x206 width multiplier (1 or 2). PS2 TrailSize
+	float m_u;                    // 0x208 texture U at the first point. PS2 U
+	float m_startIntensity;       // 0x20c rises along the trail from here. PS2 StartIntensity
+	float m_endIntensity;         // 0x210 falls along the trail from here. PS2 EndIntensity
 	int m_id;                     // 0x214
 	sRageFlameTrail* m_prev;      // 0x218
 	sRageFlameTrail* m_next;      // 0x21c

@@ -82,7 +82,7 @@ public:
 		String24 m_name; // 0x00 layer name ("Static", "Track 1", "Foyer", ...)
 		int m_first;    // 0x18 index of its first object in the object list
 		int m_count;    // 0x1c number of objects it owns
-		int m_universal; // 0x20 wanted state of layer bit 0xfd (1 for "Static"). PS2 Universal. UNSURE-NAME
+		int m_universal; // 0x20 wanted state of layer bit 0xfd (1 for "Static"). PS2 Universal
 	};
 
 	// m_fileName (0x58, from the base): the world file name

@@ -1236,18 +1236,18 @@ int cOcclusionDeterminer::LoadInformation(char* p_file)
 	return 0;
 }
 
-// Tests a segment against the two triangles of a terrain cell quad.
+// Tests a segment against the two triangles of a terrain cell quad. PS2 RayIntersectCell (dead-stripped there, it takes references).
 // FUNCTION: LEGORACERS2 0x4d6050
-int __cdecl RayQuadIntersect(Vector* p_quad, const Vector* p_start, const Vector* p_dir, float* p_t, Vector* p_out1, Vector* p_out2)
+int __cdecl RayIntersectCell(Vector* p_quad, const Vector* p_start, const Vector* p_dir, float* p_t, Vector* p_position, Vector* p_normal)
 {
-	if (RayTriangleIntersect(*p_start, *p_dir, p_quad[0], p_quad[1], p_quad[2], *p_t, *p_out2, *p_out1)) {
+	if (RayTriangleIntersect(*p_start, *p_dir, p_quad[0], p_quad[1], p_quad[2], *p_t, *p_normal, *p_position)) {
 		return 1;
 	}
-	return RayTriangleIntersect(*p_start, *p_dir, p_quad[2], p_quad[1], p_quad[3], *p_t, *p_out2, *p_out1) != 0;
+	return RayTriangleIntersect(*p_start, *p_dir, p_quad[2], p_quad[1], p_quad[3], *p_t, *p_normal, *p_position) != 0;
 }
 
 // The segment direction of RayOccluded. A Vector with the empty default constructor: the original
-// has its ret-only initialiser (0x4d60c0 / 0x4d60d0) here, between RayQuadIntersect and
+// has its ret-only initialiser (0x4d60c0 / 0x4d60d0) here, between RayIntersectCell and
 // ProcessTerrainCell, so it is defined here.
 // GLOBAL: LEGORACERS2 0x67baf0
 Vector RayDir;
@@ -1258,7 +1258,7 @@ int __cdecl ProcessTerrainCell(int p_x, int p_y)
 {
 	Vector quad[4];
 	if (gpTerrain->GetCornerPoints(p_x, p_y, quad)) {
-		if (RayQuadIntersect(quad, pRayStart, &RayDir, pOcclusionDistance, pOcclusionPosition, pOcclusionNormal)) {
+		if (RayIntersectCell(quad, pRayStart, &RayDir, pOcclusionDistance, pOcclusionPosition, pOcclusionNormal)) {
 			gRayOccluded = 1;
 			pOcclusionNormal->Normalise();
 			return 0;
