@@ -357,7 +357,7 @@ unk4e6390.cpp	desc	n/a	loader only: reads a generic record buffer as sObjectDesc
 skybox.cpp	desc	done	cSkyBox(sInitSkyBox*), sInitSkyBox : sInitCObject; cast once in the factory (UNSURE-NAME)	son227
 soundfactory.cpp	desc	done	sSoundObjectDesc : sInitCObject + sInitSoundEffect; factory-only (PS2 cRegisterSound::MakeGameObj(int,void*)), one void* cast	son219
 spinner.cpp	desc	done	cSpinner(sInitSpinner*) : sInitCObject, PS2 HIGH 0x4d73f0	son219
-spline.cpp	desc	open	cSpline(sInitSpline*) as PS2 HIGH 0x4d0c80, but the head is char m_head[0x34]; needs base sInitCObject	son219
+spline.cpp	desc	done	sInitSpline : sInitCObject, ctor takes it (PS2 HIGH 0x4d0c80); head is the base, not m_head	son228
 spotlightlinker.cpp	desc	open	sSpotLightLinkerDesc repeats the head as members; ctor takes sObjectDesc* and casts; no PS2 ctor symbol	son219
 sunflare.cpp	desc	done	cSunFlare(sInitSunFlare*), sInitSunFlare : sInitCObject; cast once in the factory (UNSURE-NAME)	son227
 surfacemanager.cpp	desc	done	sSurfaceManagerDesc : sInitCObject passed typed to the ctors; factory void* cast only (file stays open on its debt row)	son219

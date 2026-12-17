@@ -43,10 +43,9 @@ struct sSplinePoint {
 	unsigned int m_flags;   // 0x1c bit 0: the segment is a straight line
 };
 
-// Object description of a cSpline (PS2 sInitSpline): from 0x34 on, not the sObjectDesc placement.
+// Object description of a cSpline (PS2 sInitSpline): the head, then from 0x34 on (not the sObjectDesc placement).
 // SIZE 0x64 (0x44 header + 0x20 per point; 0x4d0c80 lea [desc+0x44], add 0x20 per point; one point declared)
-struct sInitSpline {
-	char m_head[0x34];
+struct sInitSpline : public sInitCObject {
 	int m_closed;           // 0x34
 	int m_count;            // 0x38
 	int m_unk0x3c;          // 0x3c
@@ -116,7 +115,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4d0b90
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sObjectDesc*) p_desc)->m_flags.SetUpdateSleep(1);
+		((sInitSpline*) p_desc)->m_flags.SetUpdateSleep(1);
 
 		return new cSpline((sInitSpline*) p_desc);
 	}
