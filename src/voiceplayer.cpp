@@ -219,7 +219,7 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 		}
 		break;
 	case tNPCTextCharacterBuilder:
-		switch (gTheGameManager.m_pSecondaryManager->m_pCharacterBuilder->m_unk0x00) {
+		switch (gTheGameManager.m_pSecondaryManager->m_pCharacterBuilder->m_step) {
 		case cCharacterBuilderManager::eBuilderHead:
 			textId = 0x36;
 			break;
