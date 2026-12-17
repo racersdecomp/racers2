@@ -11,17 +11,17 @@
 #include <string.h>
 
 // GLOBAL: LEGORACERS2 0x549b58
-int g_unk0x549b58 = 1;
+int g_firstGameDataOpen = 1; // set until GameData.dat has been redirected once. UNSURE-NAME
 
 // FUNCTION: LEGORACERS2 0x4a4570
 BOOL cFile::OpenFileForReading(const char* p_name)
 {
 	const char* name = p_name;
 
-	if (g_unk0x549b58 && !cApplication::GetApp()->IsEditor() && !stricmp("GameData.dat", p_name)) {
+	if (g_firstGameDataOpen && !cApplication::GetApp()->IsEditor() && !stricmp("GameData.dat", p_name)) {
 		m_compressed = TRUE;
 		name = "GameData.gtc";
-		g_unk0x549b58 = 0;
+		g_firstGameDataOpen = 0;
 	}
 
 	m_handle = CreateFileA(name, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);

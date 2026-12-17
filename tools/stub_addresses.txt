@@ -99,7 +99,7 @@ cUnk0x554478::GetFightPosition(cObject*) 0x406980  # Callees of the HUD unit (w/
 LoadSaveDataBuffer 0x561b60  # w/g38: .bss of the game flow unit (save buffer, checksums) and other units' globals it reads.
 pNVRResource 0x56b950
 BergInitSkel 0x56cdb8  # w/g12: the Berg's body description (filled by the static initialiser 0x43dee0, not written yet).
-g_noVoiceList 0x570c54
+SecondaryNPCs 0x570c54
 cCinematicOperator::FUN_00479030() -  # Shared bare ret at 0x479030 (annotated elsewhere).
 cMessageBox::Initialise() -  # PS2 cMessageBox::Initialise; empty on PC, ICF-folded into the shared ret 0x479030 (inp2).
 cMessageBox::~cMessageBox() -  # PS2 out-of-line dtor; empty on PC, folded into 0x479030 (inp2).

@@ -67,7 +67,7 @@ extern sVec2 MenuTabOffset; // offset added to the positions of the menu texts
 extern cBGRA NiceRedColour; // selected item colour (menuitems.cpp g_menuSelectedColor)
 extern cBGRA NiceBlueColour;
 
-extern const float g_unk0x5302ac;
+extern const float g_menuTabTextScale;
 
 struct sLegoControllerMappings;
 struct sBrickCreationWrapper;

@@ -50,10 +50,10 @@ const sVec2 StandardMenuPos(0.7f, 0.5f);
 const sVec2 PauseMenuPos(0.5f, 0.45f);
 
 // GLOBAL: LEGORACERS2 0x530294
-const float g_unk0x530294 = 0.06f;
+const float g_menuRowGap = 0.06f; // gap between menu rows. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x530298
-const float g_unk0x530298 = 0.06f;
+const float g_menuTitleGap = 0.06f; // gap below the menu title. UNSURE-NAME
 
 // 0x5302f8 (2.5f, shared constant pool): used as a literal.
 
@@ -72,7 +72,7 @@ const float g_unk0x5302a8 = 0.7f;
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56123c
-float g_menuTitleOffset = -(g_unk0x530298 * 0.5f + g_unk0x530294 * 2.5f);
+float g_menuTitleOffset = -(g_menuTitleGap * 0.5f + g_menuRowGap * 2.5f);
 
 // GLOBAL: LEGORACERS2 0x561728
 const sVec2 DefaultHelpTextOutMenuPos(0.5f, 0.95f);
@@ -118,7 +118,7 @@ FE_SIZE_CHECK(chkSettings, sGameData, 0x7fbc);
 // 0x53ed54 - 0x53ef13 (the sound / car file / car range tables): gameflow.cpp (Secondaries.cpp .data, gtu1).
 
 // GLOBAL: LEGORACERS2 0x5302ac
-extern const float g_unk0x5302ac = 0.5f;
+extern const float g_menuTabTextScale = 0.5f; // text scale of the menu tab strings. UNSURE-NAME
 
 // 0x530380 (1 / 6) is a shared __real constant (hud.cpp uses it too): not annotated, a literal below.
 
@@ -349,7 +349,7 @@ void cMenuManager::DestroySecondaryOnlyMenuItems()
 }
 
 // GLOBAL: LEGORACERS2 0x530284
-const float g_unk0x530284 = 0.5f;
+const float g_menuFadeTime = 0.5f; // menu fade out + fade in time (each half). UNSURE-NAME
 
 // FUNCTION: LEGORACERS2 0x41caf0
 eMenuReturnType cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdgeControlData* p_extra, cSecondaryControls* p_input)
@@ -593,7 +593,7 @@ eMenuReturnType cMenuManager::UpdateMenuFade(float p_dt)
 	eMenuReturnType result = tMenuReturnNoAction;
 	p_dt = p_dt + m_timer;
 	m_timer = p_dt;
-	if (m_fadeMode == tMenuFadeModeFadeOut && p_dt >= g_unk0x530284 * 0.5f) {
+	if (m_fadeMode == tMenuFadeModeFadeOut && p_dt >= g_menuFadeTime * 0.5f) {
 		RemoveMenu(0);
 		if (m_depth > 0) {
 			m_screen = m_target;
@@ -602,10 +602,10 @@ eMenuReturnType cMenuManager::UpdateMenuFade(float p_dt)
 			}
 		}
 		m_fadeMode = tMenuFadeModeFadeIn;
-		m_timer = m_timer - g_unk0x530284 * 0.5f;
+		m_timer = m_timer - g_menuFadeTime * 0.5f;
 	}
 
-	if (m_fadeMode == tMenuFadeModeFadeIn && g_unk0x530284 * 0.5f <= m_timer) {
+	if (m_fadeMode == tMenuFadeModeFadeIn && g_menuFadeTime * 0.5f <= m_timer) {
 		result = m_menuReturnVal;
 		m_fadeMode = tMenuFadeModeNormal;
 		m_timer = 0;
@@ -697,7 +697,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 			break;
 		}
 		title->SetText(id, 9, 0);
-		title->SetScale(g_unk0x5302ac);
+		title->SetScale(g_menuTabTextScale);
 		title->SetPosition(at, -1);
 		sRaceData* state = gpRaceData;
 		int index = state->m_worldID;
@@ -714,7 +714,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 			at.m_y += 0.18666667f;
 			cTextString* label = m_texts[10];
 			label->SetText(0xa6, 5, 0);
-			label->SetScale(g_unk0x5302ac);
+			label->SetScale(g_menuTabTextScale);
 			label->SetPosition(at, -1);
 			at.m_y = at.m_y + 0.02f;
 			sBestTime name = *gpGameData->m_bestTimes.GetBestLapTime(
@@ -722,13 +722,13 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 			cTimerText timeText(name.m_time, ':');
 			cTextString* time = m_texts[11];
 			time->SetText((unsigned char*) timeText.m_text, 5, 0);
-			time->SetScale(g_unk0x5302ac);
+			time->SetScale(g_menuTabTextScale);
 			time->SetPosition(at, -1);
 			at.m_y = at.m_y + 0.03f;
 			count = 0xd;
 			cTextString* who = m_texts[12];
 			who->SetText(name.m_playerName.m_chars, 1, 0);
-			who->SetScale(g_unk0x5302ac);
+			who->SetScale(g_menuTabTextScale);
 			who->SetPosition(at, -1);
 		} else {
 			m_texts[10]->SetText(-1, 0, 0);
@@ -754,7 +754,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 			cTextString* text = m_texts[9];
 			text->SetText(0xaf, 5, 0);
 			text->CatText((unsigned char*) timeText.m_text, 1);
-			text->SetScale(g_unk0x5302ac);
+			text->SetScale(g_menuTabTextScale);
 			text->SetPosition(at, -1);
 		} else {
 			m_texts[9]->SetText(-1, 0, 0);
@@ -805,7 +805,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 			break;
 		}
 		title->SetText(id, 9, 0);
-		title->SetScale(g_unk0x5302ac);
+		title->SetScale(g_menuTabTextScale);
 		title->SetPosition(at, -1);
 		tex = *table->FUN_inline_Entry(0x106 + gpRaceData->m_worldID);
 		ext = sVec2(0.125f, 0.16666667f);
@@ -850,7 +850,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, const sVec2& p_
 			if (digits[0] != 0) {
 				detail->CatText((unsigned char*) digits, 1);
 			}
-			detail->SetScale(g_unk0x5302ac);
+			detail->SetScale(g_menuTabTextScale);
 			detail->SetPosition(at, -1);
 		}
 		break;
@@ -1049,8 +1049,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	// The layout values are copied into locals (the screens below change some of them).
 	float titleOffset = g_menuTitleOffset;
 	float titleScale = g_unk0x5302a0;
-	float titleGap = g_unk0x530298;
-	float rowGap = g_unk0x530294;
+	float titleGap = g_menuTitleGap;
+	float rowGap = g_menuRowGap;
 	float tail = g_unk0x53029c;
 	float hintScale = g_unk0x5302a4;
 	float helpScale = g_unk0x5302a8;

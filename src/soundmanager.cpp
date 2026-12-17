@@ -29,7 +29,7 @@ HWND g_soundHwnd;
 cPS2SoundInterface* g_soundManager;
 
 // GLOBAL: LEGORACERS2 0x549f50
-int g_unk0x549f50 = 1;
+int g_soundAtExitPending = 1; // set until the sound system exit handler is registered. UNSURE-NAME
 
 int cSoundInterface::GetReverbType();
 
@@ -55,8 +55,8 @@ cPS2SoundInterface* cSoundInterface::GetSoundSystem(int p_create)
 		g_soundHwnd = GetMainWindowHandle();
 		g_soundManager = new cPS2SoundInterface(cSoundInterface::GetReverbType());
 
-		if (g_unk0x549f50) {
-			g_unk0x549f50 = 0;
+		if (g_soundAtExitPending) {
+			g_soundAtExitPending = 0;
 			atexit(DestroySoundSystemAtExit);
 		}
 	}

@@ -381,7 +381,7 @@ int cRenderer::GetZOrder(const Vector* p_pos)
 const float g_unk0x53638c = 1.8189894e-12f;
 
 // GLOBAL: LEGORACERS2 0x536390
-const float g_unk0x536390 = 8192.0f;
+const float g_zOrderRange = 8192.0f; // largest render z order. UNSURE-NAME
 
 // FUNCTION: LEGORACERS2 0x4bdf30
 int cRenderer::GetZOrder(float p_dist)
@@ -390,10 +390,10 @@ int cRenderer::GetZOrder(float p_dist)
 		return 0;
 	}
 
-	float diff = g_unk0x536390 - p_dist;
+	float diff = g_zOrderRange - p_dist;
 	float square = diff * diff;
 	float quad = square * square;
-	p_dist = g_unk0x536390 - quad * g_unk0x53638c;
+	p_dist = g_zOrderRange - quad * g_unk0x53638c;
 	return FloatToInt(p_dist);
 }
 

@@ -23,7 +23,7 @@
 // The unit's constants, in the order of the original's data (0x53220c is the pi of maths.h, 0x532210 / 0x532214 the speedconv.h pair).
 
 // GLOBAL: LEGORACERS2 0x532224
-const float g_unk0x0500 = 0.5f;
+const float g_aiSteerDamping = 0.5f; // fraction of the lateral correction taken off the steering. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x532228
 const float g_unk0x9000 = 9.0f;
@@ -38,19 +38,19 @@ const float g_unk50 = 50.0f;
 const float g_unk1p5 = 1.5f;
 
 // GLOBAL: LEGORACERS2 0x532238
-const float g_unk0x0210 = 0.21f;
+const float g_aiAvoidTime = 0.21f; // time spent in the avoiding state. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x53223c
 const float g_unk2p5 = 2.5f;
 
 // GLOBAL: LEGORACERS2 0x532240
-const float g_unk15 = 15.0f;
+const float g_aiLowSpeed = 15.0f; // lower speed limit when cornering / in slow-down quads. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x532244
-const float g_unk30 = 30.0f;
+const float g_aiHighSpeed = 30.0f; // upper speed limit in slow-down quads and when avoiding. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x532248
-const float g_unk45 = 45.0f;
+const float g_aiTopSpeed = 45.0f; // top speed before the difficulty bonus. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x53224c
 const float g_unk20 = 20.0f;
@@ -61,7 +61,7 @@ const float g_unk5 = 5.0f;
 // Object classes (cObject flags >> 13) that ExaminePerception tries to avoid, in order of preference:
 // checkpoints (bonus objects), then obstacles (cars).
 // GLOBAL: LEGORACERS2 0x532254
-const int g_unk0x532254[2] = {tAIDataCheckpoint, tAIDataObstacle};
+const int PerceptPriority[2] = {tAIDataCheckpoint, tAIDataObstacle};
 
 // GLOBAL: LEGORACERS2 0x56f828
 cRegisterMechAIObject g_mechAIObjectFactory = cRegisterMechAIObject("cMechAIObject");
@@ -102,7 +102,7 @@ void cMechAIObject::ResetObject()
 		m_quad = 0;
 	}
 
-	float f = g_unk45 * 0.5f;
+	float f = g_aiTopSpeed * 0.5f;
 	float scaled = f * gpRaceData->m_currentDifficulty;
 	m_maxSpeed = scaled + f;
 	m_state = tAIStateWaiting;
@@ -354,7 +354,7 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 				dot = dist / w1;
 			}
 
-			steer = steer + (dot - g_unk0x0500 * dot);
+			steer = steer + (dot - g_aiSteerDamping * dot);
 		}
 		else {
 			dist = -lat;
@@ -365,10 +365,10 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 				dot = dist / w0;
 			}
 
-			steer = steer - (dot - g_unk0x0500 * dot);
+			steer = steer - (dot - g_aiSteerDamping * dot);
 		}
 
-		if (dist < g_unk0x9000 && dot > g_unk0x0700 && m_speed > g_unk15) {
+		if (dist < g_unk0x9000 && dot > g_unk0x0700 && m_speed > g_aiLowSpeed) {
 			m_input.SetBit1(1);
 			steer = (m_unk0x244 + 1.0f) * steer;
 			m_stateTimer = p_time + m_stateTimer;
@@ -388,8 +388,8 @@ void cMechAIObject::DecideWhereToGo(float p_time)
 		unsigned short extra = quad->m_slowDown;
 		if (extra > 0) {
 			float f = 1.0f - (float) extra * 0.00125f;
-			float lo = (g_unk45 - g_unk15) * f + g_unk15;
-			float hi = (g_unk45 - g_unk30) * f + g_unk30;
+			float lo = (g_aiTopSpeed - g_aiLowSpeed) * f + g_aiLowSpeed;
+			float hi = (g_aiTopSpeed - g_aiHighSpeed) * f + g_aiHighSpeed;
 			if (m_speed > hi) {
 				m_input.SetBit1(1);
 			}
@@ -493,7 +493,7 @@ void cMechAIObject::ExaminePerception()
 				cAtomPhysics* body = m_near[i].m_body;
 				char cls = (char) body->m_owner->GetControl().GetAIData();
 				m_target = body;
-				if (cls == g_unk0x532254[k]) {
+				if (cls == PerceptPriority[k]) {
 					switch (cls) {
 					case tAIDataCheckpoint:
 						if (m_near[i].m_dist < m_radiusSq * 0.5f) {
@@ -574,11 +574,11 @@ int cMechAIObject::DoObstacleAvoid()
 	RotVectorAroundAnAxis(dir, up, scale * angle, 0);
 	m_dir = dir;
 	m_state = tAIStateAvoiding;
-	m_stateTimer = g_unk0x0210;
+	m_stateTimer = g_aiAvoidTime;
 	m_input.SetBit0(1);
 	m_input.SetBit1(0);
 	m_input.SetBit2(0);
-	if (m_speed > g_unk30) {
+	if (m_speed > g_aiHighSpeed) {
 		if (gap > 0.5f) {
 			m_input.SetBit0(0);
 		}
@@ -642,7 +642,7 @@ int cMechAIObject::DoCheckpointInteraction()
 			RotVectorAroundAnAxis(fwd, axis, (d * 0.5f) * angle, 0);
 			m_state = tAIStateAvoiding;
 			m_dir = fwd;
-			m_stateTimer = g_unk0x0210;
+			m_stateTimer = g_aiAvoidTime;
 			m_input.SetBit0(1);
 			m_input.SetBit1(0);
 			m_input.SetBit2(0);

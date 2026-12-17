@@ -96,40 +96,40 @@ sTextBoxSpeaker g_textBoxSpeakers[63] = {
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x570c54
-int g_noVoiceList[1];
+int SecondaryNPCs[1];
 
 // GLOBAL: LEGORACERS2 0x543c14
 int SandyNPCs[27] = { 0, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 38, 60, 46 };
 
 // GLOBAL: LEGORACERS2 0x543c80
-int g_unk0x543c80 = 27;
+int NumSandyNPCs = 27;
 
 // GLOBAL: LEGORACERS2 0x543c84
 int ArcticNPCs[9] = { 0, 38, 39, 40, 41, 42, 43, 44, 45 };
 
 // GLOBAL: LEGORACERS2 0x543ca8
-int g_unk0x543ca8 = 9;
+int NumArcticNPCs = 9;
 
 // GLOBAL: LEGORACERS2 0x543cac
 int DinoNPCs[8] = { 0, 31, 32, 33, 34, 35, 36, 37 };
 
 // GLOBAL: LEGORACERS2 0x543ccc
-int g_unk0x543ccc = 8;
+int NumDinoNPCs = 8;
 
 // GLOBAL: LEGORACERS2 0x543cd0
 int MarsNPCs[8] = { 0, 46, 47, 48, 49, 50, 51, 52 };
 
 // GLOBAL: LEGORACERS2 0x543cf0
-int g_unk0x543cf0 = 8;
+int NumMarsNPCs = 8;
 
 // GLOBAL: LEGORACERS2 0x543cf4
 int XalaxNPCs[16] = { 0, 54, 55, 56, 57, 58, 59, 60, 38, 46, 53, 8, 9, 10, 11, 31 };
 
 // GLOBAL: LEGORACERS2 0x543d34
-int g_unk0x543d34 = 16;
+int NumXalaxNPCs = 16;
 
 // GLOBAL: LEGORACERS2 0x543d38
-int g_unk0x543d38 = 1;
+int NumSecondaryNPCs = 1;
 
 // FUNCTION: LEGORACERS2 0x45f9e0
 cNPCTextManager::cNPCTextManager(sInitNPCTextManager* p_desc)
@@ -394,27 +394,27 @@ int* cNPCTextManager::GetNPCList(int p_world, int& p_count)
 	switch (p_world) {
 	case tWorldSandyBay:
 		list = SandyNPCs;
-		p_count = g_unk0x543c80;
+		p_count = NumSandyNPCs;
 		break;
 	case tWorldArctic:
 		list = ArcticNPCs;
-		p_count = g_unk0x543ca8;
+		p_count = NumArcticNPCs;
 		break;
 	case tWorldDino:
 		list = DinoNPCs;
-		p_count = g_unk0x543ccc;
+		p_count = NumDinoNPCs;
 		break;
 	case tWorldMars:
 		list = MarsNPCs;
-		p_count = g_unk0x543cf0;
+		p_count = NumMarsNPCs;
 		break;
 	case tWorldXalax:
 		list = XalaxNPCs;
-		p_count = g_unk0x543d34;
+		p_count = NumXalaxNPCs;
 		break;
 	default:
-		list = g_noVoiceList;
-		p_count = g_unk0x543d38;
+		list = SecondaryNPCs;
+		p_count = NumSecondaryNPCs;
 		break;
 	}
 	return list;

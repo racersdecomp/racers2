@@ -54,8 +54,8 @@ struct sCutsceneSlot {
 // cScriptActor::m_Speed: camerarig.h.
 extern const float g_unk0x5332d8;
 extern const float g_unk0x5332dc;
-extern const float g_unk0x5332e0;
-extern const float g_unk0x5332e4;
+extern const float g_ffRampTime;
+extern const float g_ffMaxSpeed;
 extern const float g_unk0x533338;
 
 

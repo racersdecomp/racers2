@@ -15,7 +15,7 @@
 // Per-unit constants (loaded from this unit's .rdata, not folded).
 // The object's own name, an array of this unit (the pooled literal belongs to aicontroller.cpp, D14).
 // GLOBAL: LEGORACERS2 0x542298
-char g_unk0x542298[] = "cBergAIObject";
+static char AIName[] = "cBergAIObject";
 
 // GLOBAL: LEGORACERS2 0x56cdb8
 sInitSkeleton BergInitSkel = sInitSkeleton(
@@ -70,7 +70,7 @@ void cLegoBergRacer::InitialiseObject()
 	flags->SetAIData(tAIDataWalker);
 	cCollisionSystem::EnableCollisions(m_body->GetCollisionObject());
 	{
-		String24 name(g_unk0x542298);
+		String24 name(AIName);
 		m_aiObjectClass = name;
 	}
 	m_anim = (cAnimMaster*) m_body->m_pAnimMaster;

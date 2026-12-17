@@ -16,11 +16,11 @@
 
 // Per-unit constants (loaded from this unit's .rdata, not folded).
 // GLOBAL: LEGORACERS2 0x5309b8
-const float g_unk0x5309b8 = 0.0f;
+const float g_loadingScreenOffsetY = 0.0f; // y offset of the loading screen rows. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5309bc
-const float g_unk0x5309bc = 0.68f;
+const float g_loadingBarLength = 0.68f; // full loading bar length. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5309c0
-const float g_unk0x5309c0 = 0.015625f;
+const float g_equaliserBrickTopHeight = 0.015625f; // height of an equaliser bar's top brick. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5309c4
 const float g_unk0x5309c4 = 0.01171875f;
 // GLOBAL: LEGORACERS2 0x5309c8
@@ -28,16 +28,16 @@ const float g_unk0x5309c8 = 0.8489583f;
 // GLOBAL: LEGORACERS2 0x5309cc
 const float g_unk0x5309cc = 0.6770833f;
 // GLOBAL: LEGORACERS2 0x5309d8
-const float g_unk0x5309d8 = 0.15f;
+const float g_equaliserRateRange = 0.15f; // random range of an equaliser bar's target step. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x56be80
-const sVec2 LoadingBarPosLeft(0.029296875f, g_unk0x5309c8 + g_unk0x5309b8);
+const sVec2 LoadingBarPosLeft(0.029296875f, g_unk0x5309c8 + g_loadingScreenOffsetY);
 
 // GLOBAL: LEGORACERS2 0x56be60
 const sVec2 LoadingBarSizeSides(0.044921875f, 0.125f);
 
 // GLOBAL: LEGORACERS2 0x56be78
-const sVec2 FirstEqualiserBrickPosition(0.60546875f, g_unk0x5309cc + g_unk0x5309b8);
+const sVec2 FirstEqualiserBrickPosition(0.60546875f, g_unk0x5309cc + g_loadingScreenOffsetY);
 
 // GLOBAL: LEGORACERS2 0x56be68
 const sVec2 EqualiserBrickSize(0.0625f, 0.0651041716f);
@@ -132,7 +132,7 @@ void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 {
 	for (int i = 0; i < 5; i++) {
 		if (m_level[i] == m_target[i]) {
-			float TargetDelta = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * g_unk0x5309d8 + 0.05f;
+			float TargetDelta = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01() * g_equaliserRateRange + 0.05f;
 			float Dir;
 			if (m_target[i] > 0.99f) {
 				Dir = -1.0f;
@@ -161,7 +161,7 @@ void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 				m_target[i] = 0;
 			}
 			cRandqfloat* r = &cRandom::GetRandomWrapper()->m_float1;
-			m_rate[i] = TargetDelta / (r->FUN_inline_Next01() * g_unk0x5309d8 + 0.05f);
+			m_rate[i] = TargetDelta / (r->FUN_inline_Next01() * g_equaliserRateRange + 0.05f);
 		}
 		float DeltaSize = DeltaTime * m_rate[i];
 		float diff = m_target[i] - m_level[i];
@@ -216,7 +216,7 @@ void cLoadingScreensManager::InitialiseOverlays()
 	pOverlay->SetTextureRect(*table->FUN_inline_Entry(0x10e + 7));
 	Pos = LoadingBarPosLeft;
 	// A named half bar length (one more x87 value entry on the product) lets the Pos copy stores issue first.
-	float HalfBarLen = g_unk0x5309bc * 0.5f;
+	float HalfBarLen = g_loadingBarLength * 0.5f;
 	Pos.m_x = LoadingBarPosLeft.m_x + (HalfBarLen + LoadingBarSizeSides.m_x);
 	Pos.m_y += LoadingBarSizeSides.m_y * 0.5f;
 	Pos.m_x -= LoadingWordSize.m_x * 0.5f;
@@ -251,7 +251,7 @@ void cLoadingScreensManager::SetOverlayPositions()
 	sVec2 Pos(LoadingBarPosLeft);
 	m_sprites[4]->SetPosition(Pos);
 	Pos.m_x = LoadingBarSizeSides.m_x + Pos.m_x;
-	sVec2 Size(g_unk0x5309bc * m_loadProgress, LoadingBarSizeSides.m_y);
+	sVec2 Size(g_loadingBarLength * m_loadProgress, LoadingBarSizeSides.m_y);
 	m_sprites[5]->SetPosition(Pos);
 	m_sprites[5]->SetSize(Size);
 	Pos.m_x = Size.m_x + Pos.m_x;
@@ -265,7 +265,7 @@ void cLoadingScreensManager::SetOverlayPositions()
 void cLoadingScreensManager::SetBrickPositionAndSize(int BrickIndex, float Val)
 {
 	sVec2 Size(EqualiserBrickSize);
-	Size.m_y = (EqualiserBrickSize.m_y - g_unk0x5309c0) * Val;
+	Size.m_y = (EqualiserBrickSize.m_y - g_equaliserBrickTopHeight) * Val;
 	sVec2 Pos(FirstEqualiserBrickPosition);
 	Pos.m_x = (g_unk0x5309c4 + EqualiserBrickSize.m_x) * BrickIndex + FirstEqualiserBrickPosition.m_x;
 	Pos.m_y = Pos.m_y - Size.m_y;
@@ -273,7 +273,7 @@ void cLoadingScreensManager::SetBrickPositionAndSize(int BrickIndex, float Val)
 	cOverlay* pOverlay = m_sprites[Index];
 	pOverlay->SetPosition(Pos);
 	pOverlay->SetSize(Size);
-	sVec2 TopSize(EqualiserBrickSize.m_x, g_unk0x5309c0);
+	sVec2 TopSize(EqualiserBrickSize.m_x, g_equaliserBrickTopHeight);
 	sVec2 TopPos(Pos);
 	TopPos.m_y = TopPos.m_y - TopSize.m_y;
 	pOverlay = m_sprites[Index - 1];

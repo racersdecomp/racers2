@@ -132,10 +132,10 @@ float g_portalOffsetU;
 float g_portalOffsetV;
 
 // GLOBAL: LEGORACERS2 0x54363c
-float g_unk0x54363c = 0.25f;
+float g_shaftsScale = 0.25f; // flicker amplitude, new each cycle. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x543640
-float g_unk0x543640 = 1.0f;
+float g_portalScale = 1.0f; // portal texture coordinate scale. UNSURE-NAME
 
 // CRYSTL / CRYSTL1: the material pulses between dark and bright while its texture rotates.
 // FUNCTION: LEGORACERS2 0x45e090
@@ -370,14 +370,14 @@ int ShaftsMaterialAnimator(cMaterial* p_material, int p_mode)
 			g_shaftsPhase = g_shaftsPhase - (g_pi + g_pi);
 			cRandom* rnd = cRandom::GetRandomWrapper();
 			if (rnd->m_float1.FUN_inline_Next01() > 0.8f) {
-				g_unk0x54363c = 0.4f;
+				g_shaftsScale = 0.4f;
 			}
 			else {
 				rnd = cRandom::GetRandomWrapper();
-				g_unk0x54363c = rnd->m_float1.FUN_inline_Next01() * 0.25f;
+				g_shaftsScale = rnd->m_float1.FUN_inline_Next01() * 0.25f;
 			}
 		}
-		float level = sinf(g_shaftsPhase) * g_unk0x54363c + 0.5f;
+		float level = sinf(g_shaftsPhase) * g_shaftsScale + 0.5f;
 		Emissive = sMaterialColourValue(level, level, 0.0f, 0.0f);
 	}
 	return 1;
@@ -540,8 +540,8 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 								n = vb->GetNumVertices();
 								for (k = 0; k < n; k++) {
 										float t[2];
-										t[0] = (((vb->GetVector()->m_x - min.m_x) * max.m_x - 0.5f) + g_portalOffsetU) * g_unk0x543640;
-										t[1] = (((vb->GetVector()->m_y - min.m_y) * max.m_y - 0.5f) + g_portalOffsetV) * g_unk0x543640;
+										t[0] = (((vb->GetVector()->m_x - min.m_x) * max.m_x - 0.5f) + g_portalOffsetU) * g_portalScale;
+										t[1] = (((vb->GetVector()->m_y - min.m_y) * max.m_y - 0.5f) + g_portalOffsetV) * g_portalScale;
 										uv.m_u = Up.m_x * t[0] + t[1] * Up.m_y + 0.5f;
 										uv.m_v = Right.m_x * t[0] + t[1] * Right.m_y + 0.5f;
 										vb->SetTextureCoord(0, uv);
@@ -568,9 +568,9 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 		g_portalScalePhase = twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 8) + g_portalScalePhase;
 		g_portalScrollPhaseX = twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 10) + g_portalScrollPhaseX;
 		g_portalScrollPhaseY = twoPi / (float) (int) (cAtomPhysics::PhysicsFPS * 14) + g_portalScrollPhaseY;
-		g_unk0x543640 = (((0.5f * sinf(g_portalScalePhase * 0.5f)) + 0.5f) * 0.8f) + 0.1f;
-		g_portalOffsetU = (0.5f * sinf(g_portalScrollPhaseX)) * (1.0f - g_unk0x543640);
-		g_portalOffsetV = (0.5f * sinf(g_portalScrollPhaseY)) * (1.0f - g_unk0x543640);
+		g_portalScale = (((0.5f * sinf(g_portalScalePhase * 0.5f)) + 0.5f) * 0.8f) + 0.1f;
+		g_portalOffsetU = (0.5f * sinf(g_portalScrollPhaseX)) * (1.0f - g_portalScale);
+		g_portalOffsetV = (0.5f * sinf(g_portalScrollPhaseY)) * (1.0f - g_portalScale);
 		p_material->m_transparency = (sinf(g_portalScalePhase) * 0.2f) + 0.4f;
 		return 1;
 	}

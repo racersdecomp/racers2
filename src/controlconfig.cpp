@@ -16,13 +16,13 @@
 // initialisers behind them build the globals below, in this order.
 
 // GLOBAL: LEGORACERS2 0x52fa80
-const float g_unk0x52fa80 = 0.75f;
+const float g_ccTextScale = 0.75f; // controller config text scale. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x52fa84
-const float g_unk0x52fa84 = 0.02f;
+const float g_ccTitleGap = 0.02f; // gap below the controller config title. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x52fa88
 const float g_unk0x52fa88 = 0.1f;
 // GLOBAL: LEGORACERS2 0x52fa8c
-const int g_unk0x52fa8c[15] = {0xa9, 0x33d, 0xe8, 0xe9, 0x1e4, 0x1e5, 0xea, 0xeb, 0xec, 0xed, 0x338, 0x33e, 0x337, 0x39c, 6};
+const int OptionTextIDs[15] = {0xa9, 0x33d, 0xe8, 0xe9, 0x1e4, 0x1e5, 0xea, 0xeb, 0xec, 0xed, 0x338, 0x33e, 0x337, 0x39c, 6};
 // GLOBAL: LEGORACERS2 0x52facc
 const int g_unk0x52facc[4] = {0xe5, 0xe4, 0xe6, 0xe7};
 // 0x52fb1c is the pooled literal 0.06f (also used by frontend.cpp 0x41dec0): written as a literal (D2).
@@ -351,7 +351,7 @@ sMenuString g_axisLookupNames[2] = {
 };
 
 // GLOBAL: LEGORACERS2 0x55e898
-float g_ccLineGap = g_unk0x52fa80 * 0.05f;
+float g_ccLineGap = g_ccTextScale * 0.05f;
 
 // The arrays of sKeyChar above are built through the compiler's default constructor closure (the
 // one constructor has a default argument), a void function: hence no `mov eax, ecx`.
@@ -499,7 +499,7 @@ void cControllerConfig::Begin(int p_id, const sVec2& p_pos, int p_index, const s
 	sTextStringProps desc;
 	desc.m_font = m_font;
 	desc.m_layer = 9;
-	desc.m_scale = g_unk0x52fa80;
+	desc.m_scale = g_ccTextScale;
 
 	for (int i = 0; i < 15; i++) {
 		if (m_texts[i] == 0) {
@@ -874,7 +874,7 @@ void cControllerConfig::FindMenuItemBounds()
 	m_boundsMin.m_x = m_boundsMin.m_x - ((margin + width) - diff);
 	m_boundsMax.m_x = ((margin + diff) + height) + m_boundsMax.m_x;
 	m_boundsMax.m_y = g_ccLineGap * 15.0f + m_boundsMax.m_y;
-	m_boundsMax.m_y = m_boundsMax.m_y + g_unk0x52fa84;
+	m_boundsMax.m_y = m_boundsMax.m_y + g_ccTitleGap;
 }
 
 // FUNCTION: LEGORACERS2 0x416210
@@ -896,7 +896,7 @@ void cControllerConfig::SetUpOptions()
 	number[1] = 0;
 	cTextString* title = m_texts[0];
 	sVec2 pos(left, m_pos.m_y);
-	pos.m_y = (g_unk0x52fa84 + pos.m_y) + g_ccLineGap;
+	pos.m_y = (g_ccTitleGap + pos.m_y) + g_ccLineGap;
 	title->SetText(0xa9, 0xd, 0);
 	title->CatText(number, 1);
 	title->SetPosition(pos, -1);
@@ -946,7 +946,7 @@ void cControllerConfig::SetUpOptions()
 		m_list1->End();
 	}
 
-	m_list1->Begin(-1, pos, ids, count, selected, vals, 1, g_unk0x52fa80, m_unk0x184, 1);
+	m_list1->Begin(-1, pos, ids, count, selected, vals, 1, g_ccTextScale, m_unk0x184, 1);
 	if (m_list2->m_active != 0) {
 		m_list2->End();
 	}
@@ -963,7 +963,7 @@ void cControllerConfig::SetUpOptions()
 		ids2[0] = 0xe6;
 		ids2[1] = 0xe7;
 		pos.m_x = right;
-		m_list2->Begin(-1, pos, ids2, 2, m_config.m_analog == 0, 0, 1, g_unk0x52fa80, m_unk0x184, 1);
+		m_list2->Begin(-1, pos, ids2, 2, m_config.m_analog == 0, 0, 1, g_ccTextScale, m_unk0x184, 1);
 	}
 	else if (type == tKeyboard) {
 		for (row = 0; row < 2; row++) {
@@ -1114,7 +1114,7 @@ float cControllerConfig::GetMaxOptionStringWidth()
 	cTextString* text = m_texts[14];
 	float width = 0.0f;
 	for (int i = 0; i < 15; i++) {
-		text->SetText(g_unk0x52fa8c[i], 0xc, 0);
+		text->SetText(OptionTextIDs[i], 0xc, 0);
 		if (i == 0) {
 			text->CatText((unsigned char*) "1", 1);
 		}
@@ -1182,7 +1182,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 			m_unk0x184 = textWidth;
 		}
 
-		textWidth = (0.06f * g_unk0x52fa80) + (0.06f * g_unk0x52fa80) + textWidth;
+		textWidth = (0.06f * g_ccTextScale) + (0.06f * g_ccTextScale) + textWidth;
 		if (textWidth > widest) {
 			widest = textWidth;
 		}

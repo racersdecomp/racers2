@@ -36,7 +36,7 @@ enum eMechMode {
 
 // The object's own name, an array of this unit (the pooled literal belongs to mechai.cpp, D14).
 // GLOBAL: LEGORACERS2 0x542af0
-char g_unk0x542af0[] = "cMechAIObject";
+static char AIName[] = "cMechAIObject";
 
 // GLOBAL: LEGORACERS2 0x5316a8
 const float cLegoMechRacer::m_MinRunScale = 0.6f;
@@ -101,7 +101,7 @@ void cLegoMechRacer::InitialiseObject()
 	cObjectControl& flags = m_body->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 	flags.SetAIData(tAIDataWalker);
 	cCollisionSystem::EnableCollisions(m_body->cMobilePhysics::GetCollisionObject());
-	m_aiObjectClass = g_unk0x542af0;
+	m_aiObjectClass = AIName;
 	m_anim = m_body->m_pAnimMaster;
 	m_anim->m_mode = 1;
 	m_idleAnimID = m_anim->FindAnimationID("IDLE_LOOP", 1);

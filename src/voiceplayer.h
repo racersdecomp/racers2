@@ -19,17 +19,17 @@
 
 // Tables of voice sample indices per speaker (data at 0x543c14 - 0x543d38).
 extern int SandyNPCs[];
-extern int g_unk0x543c80;
+extern int NumSandyNPCs;
 extern int ArcticNPCs[];
-extern int g_unk0x543ca8;
+extern int NumArcticNPCs;
 extern int DinoNPCs[];
-extern int g_unk0x543ccc;
+extern int NumDinoNPCs;
 extern int MarsNPCs[];
-extern int g_unk0x543cf0;
+extern int NumMarsNPCs;
 extern int XalaxNPCs[];
-extern int g_unk0x543d34;
-extern int g_noVoiceList[];
-extern int g_unk0x543d38;
+extern int NumXalaxNPCs;
+extern int SecondaryNPCs[];
+extern int NumSecondaryNPCs;
 // The voice set and speaker tables (types: textbox.h; data: voiceplayer.cpp).
 extern sTextBoxVoiceSet g_textBoxVoices[];
 extern sTextBoxSpeaker g_textBoxSpeakers[];

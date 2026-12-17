@@ -35,9 +35,9 @@ const sVec2 TextBoxArrowSize(0.0186f, 0.0221f);  // "more text" cursor size
 const sVec2 TextBoxArrowOffset(0.0f, 0.01f);       // cursor offset
 
 // GLOBAL: LEGORACERS2 0x530a00
-const float g_unk0x530a00 = 0.0f;
+const float g_textBoxLineSpacing = 0.0f; // extra space between text lines. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x530a04
-const float g_unk0x530a04 = 0.1f;
+const float g_textBoxDefaultSpeed = 0.1f; // default text reveal speed. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x530a08
 const float g_unk0x530a08 = 0.6f;
 
@@ -50,7 +50,7 @@ wchar_t ExpandedCharBuffer[0x40];
 
 // The three control codes that CheckForButtonString replaces (strings at 0x541b28).
 // GLOBAL: LEGORACERS2 0x541b1c
-static const char* g_unk0x541b1c[3] = {"~~ACC", "~~BRK", "~~REV"};
+static const char* SpecialStrings[3] = {"~~ACC", "~~BRK", "~~REV"};
 
 // FUNCTION: LEGORACERS2 0x437970
 cTextBox::cTextBox(sInitTextBox* p_desc)
@@ -77,7 +77,7 @@ cTextBox::~cTextBox()
 void cTextBox::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	m_baseSpeed = g_unk0x530a04;
+	m_baseSpeed = g_textBoxDefaultSpeed;
 }
 
 // FUNCTION: LEGORACERS2 0x437a50
@@ -133,7 +133,7 @@ int cTextBox::UpdateObject(float p_dt)
 
 	if (m_curLine >= m_numLines && !(m_timer < m_wait)) {
 		m_done = 1;
-		m_baseSpeed = g_unk0x530a04;
+		m_baseSpeed = g_textBoxDefaultSpeed;
 		return 1;
 	}
 
@@ -141,7 +141,7 @@ int cTextBox::UpdateObject(float p_dt)
 		int next = (m_last + 1) % m_maxLines;
 		m_timer = m_timer - m_wait;
 		cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleTextBox];
-		float lineHeight = font->GetHeight() + g_unk0x530a00;
+		float lineHeight = font->GetHeight() + g_textBoxLineSpacing;
 
 		// Scroll the lines that are already shown.
 		for (int i = 1; i < m_maxLines; i++) {
@@ -403,7 +403,7 @@ float cTextBox::SplitUpText(wchar_t* p_text, const sVec2& p_width)
 
 	float maxWidth = ((p_width.m_x - (TextBoxTextOffset.m_x + TextBoxTextOffset.m_x)) - TextBoxHeadOffset.m_x) - TextBoxHeadSize.m_x;
 	cFont* font = gTheGameManager.m_pFontManager->m_pFonts[FontHandleTextBox];
-	float lineHeight = font->GetHeight() + g_unk0x530a00;
+	float lineHeight = font->GetHeight() + g_textBoxLineSpacing;
 	float spaceWidth = font->GetSpaceWidth();
 
 	int consumed;
@@ -619,7 +619,7 @@ int cTextBox::CheckForButtonString(const wchar_t* p_text, wchar_t*& p_out)
 	static const int NumSpecialStrings = 3;
 	int index = 0;
 	do {
-		const char* special = g_unk0x541b1c[index];
+		const char* special = SpecialStrings[index];
 		int length = 0;
 		const wchar_t* text = p_text;
 		int match = 1;
@@ -849,5 +849,5 @@ void cTextBoxManager::OverrideTextBoxCharTime(float p_speed)
 // FUNCTION: LEGORACERS2 0x439060
 float cTextBoxManager::ResetTextBoxCharTime()
 {
-	return g_unk0x530a04;
+	return g_textBoxDefaultSpeed;
 }

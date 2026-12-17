@@ -11,17 +11,17 @@
 
 
 // GLOBAL: LEGORACERS2 0x548620
-const char* g_unk0x548620 = "game data\\sounds\\common\\looped\\fastfwrd.vag";
+const char* FF_SOUND_FILE = "game data\\sounds\\common\\looped\\fastfwrd.vag";
 
 // GLOBAL: LEGORACERS2 0x548624
-const char* g_unk0x548624 = "game data\\common\\textures\\speech bubble.ifl";
+const char* TALK_TEXTURE = "game data\\common\\textures\\speech bubble.ifl";
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x572bb8
 sInitCObject g_triggerManagerInit = sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 
 // GLOBAL: LEGORACERS2 0x572bf0
-sInitSoundEffect FF_SOUND_INIT = sInitSoundEffect("FFSND", g_unk0x548620, "noname");
+sInitSoundEffect FF_SOUND_INIT = sInitSoundEffect("FFSND", FF_SOUND_FILE, "noname");
 
 // GLOBAL: LEGORACERS2 0x572d08
 cTriggerManager* cTriggerManager::m_pInstance;
@@ -101,7 +101,7 @@ void cTriggerManager::InitialiseObject()
 		tex.m_uv[0].Set(0.0f, 1.0f);
 		tex.m_uv[1].Set(1.0f, 0.0f);
 		m_node->m_transparency = tNotTransparent;
-		tex.m_page = gpRenderer->LoadTexture(g_unk0x548624, 0, -1, 1, 1);
+		tex.m_page = gpRenderer->LoadTexture(TALK_TEXTURE, 0, -1, 1, 1);
 		m_texture = tex.m_page;
 		m_node->m_texture = tex;
 	}

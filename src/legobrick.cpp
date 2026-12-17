@@ -38,10 +38,10 @@ const float g_unk0x531568 = 0.6f;
 
 // The shell files of the car chassis models that get a shadow ("fly_shadow.tga").
 // GLOBAL: LEGORACERS2 0x5423ac
-const char* g_unk0x5423ac[4] = {"lom_hover chassis.md2", "lom_hover2 chassis.md2", "lom_hover3 chassis.md2",
+const char* HoverChassis[4] = {"lom_hover chassis.md2", "lom_hover2 chassis.md2", "lom_hover3 chassis.md2",
 								"arctic surfer.md2"};
 // GLOBAL: LEGORACERS2 0x5423bc
-int g_unk0x5423bc = 4;
+int NumHoverChassis = 4;
 
 // Number of bricks made so far (the brick names are "LegoBrick%d").
 // GLOBAL: LEGORACERS2 0x56d2e8
@@ -128,9 +128,9 @@ inline void cCarBrickManager::InitialiseBody(sBrickCreationInfo* p_entry, cLegoU
 		strcpy(base, name->m_name + index + 1);
 		strlwr(base);
 		int i = 0;
-		while (i < g_unk0x5423bc) {
-			if (strcmp(base, g_unk0x5423ac[i]) == 0) {
-				if (i < g_unk0x5423bc) {
+		while (i < NumHoverChassis) {
+			if (strcmp(base, HoverChassis[i]) == 0) {
+				if (i < NumHoverChassis) {
 					shadow = "game data\\common\\effects\\shadow\\fly_shadow.tga";
 				}
 				break;

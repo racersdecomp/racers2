@@ -26,7 +26,7 @@
 // The unit's constants, in the order of the original's data (0x531ecc is the pi of maths.h, 0x531ed0 / 0x531ed4 the speedconv.h pair).
 
 // GLOBAL: LEGORACERS2 0x531ee4
-const float g_unk0x0500 = 0.5f;
+const float g_aiSteerDamping = 0.5f; // fraction of the lateral correction taken off the steering. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x531ee8
 const float g_unk0x9000 = 9.0f;
@@ -41,7 +41,7 @@ const float g_unk50 = 50.0f;
 const float g_unk1p5 = 1.5f;
 
 // GLOBAL: LEGORACERS2 0x531ef8
-const float g_unk0x0210 = 0.21f;
+const float g_aiAvoidTime = 0.21f; // time spent in the avoiding state. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x531efc
 const float g_unk2p5 = 2.5f;
@@ -50,13 +50,13 @@ const float g_unk2p5 = 2.5f;
 const float g_unk2 = 2.0f;
 
 // GLOBAL: LEGORACERS2 0x531f04
-const float g_unk15 = 15.0f;
+const float g_aiLowSpeed = 15.0f; // lower speed limit when cornering / in slow-down quads. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x531f08
-const float g_unk30 = 30.0f;
+const float g_aiHighSpeed = 30.0f; // upper speed limit in slow-down quads and when avoiding. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x531f0c
-const float g_unk42 = 42.0f;
+const float g_aiTopSpeed = 42.0f; // top speed before the difficulty bonus. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x531f10
 const float g_unk20 = 20.0f;
@@ -67,7 +67,7 @@ const float g_unk5 = 5.0f;
 // Object classes (cObject flags >> 13) that ExaminePerception tries to avoid, in order of preference:
 // 5 (checkpoints), 0 (other obstacles).
 // GLOBAL: LEGORACERS2 0x531f18
-const int g_unk0x531f18[2] = {tAIDataCheckpoint, tAIDataObstacle};
+const int PerceptPriority[2] = {tAIDataCheckpoint, tAIDataObstacle};
 
 // GLOBAL: LEGORACERS2 0x56f748
 cRegisterBergAIObject g_aiControllerFactory = cRegisterBergAIObject("cBergAIObject");
@@ -95,7 +95,7 @@ void cAIController::ResetObject()
 		m_quad = 0;
 	}
 
-	float f = g_unk42 * 0.5f;
+	float f = g_aiTopSpeed * 0.5f;
 	float scaled = f * gpRaceData->m_currentDifficulty; // read before the stores below
 	m_maxSpeed = scaled + f;
 	m_stateTimer = 10000.0f;
@@ -359,7 +359,7 @@ void cAIController::DecideWhereToGo(float p_time)
 				dot = dist / w1;
 			}
 
-			steer = steer + (dot - g_unk0x0500 * dot);
+			steer = steer + (dot - g_aiSteerDamping * dot);
 		}
 		else {
 			dist = -lat;
@@ -370,10 +370,10 @@ void cAIController::DecideWhereToGo(float p_time)
 				dot = dist / w0;
 			}
 
-			steer = steer - (dot - g_unk0x0500 * dot);
+			steer = steer - (dot - g_aiSteerDamping * dot);
 		}
 
-		if (dist < g_unk0x9000 && dot > g_unk0x0600 && m_speed > g_unk15) {
+		if (dist < g_unk0x9000 && dot > g_unk0x0600 && m_speed > g_aiLowSpeed) {
 			m_input.SetBit1(1);
 			steer = (m_unk0x244 + 1.0f) * steer;
 			m_stateTimer = p_time + m_stateTimer;
@@ -393,8 +393,8 @@ void cAIController::DecideWhereToGo(float p_time)
 		unsigned short extra = quad->m_slowDown;
 		if (extra > 0) {
 			float f = 1.0f - (float) extra * 0.00125f;
-			float lo = (g_unk42 - g_unk15) * f + g_unk15;
-			float hi = (g_unk42 - g_unk30) * f + g_unk30;
+			float lo = (g_aiTopSpeed - g_aiLowSpeed) * f + g_aiLowSpeed;
+			float hi = (g_aiTopSpeed - g_aiHighSpeed) * f + g_aiHighSpeed;
 			if (m_speed > hi) {
 				m_input.SetBit1(1);
 			}
@@ -427,7 +427,7 @@ void cAIController::DecideWhereToGo(float p_time)
 }
 
 // Choose which nearby object to avoid: sort the list by m_dot, then look for an object of each
-// class in g_unk0x531f18 that is close enough and for which an avoidance manoeuvre can be started.
+// class in PerceptPriority that is close enough and for which an avoidance manoeuvre can be started.
 // FUNCTION: LEGORACERS2 0x454070
 void cAIController::ExaminePerception()
 {
@@ -455,7 +455,7 @@ void cAIController::ExaminePerception()
 				cAtomPhysics* body = m_near[i].m_body;
 				char cls = (char) body->m_owner->GetControl().GetAIData();
 				m_target = body;
-				if (cls == g_unk0x531f18[k]) {
+				if (cls == PerceptPriority[k]) {
 					switch (cls) {
 					case tAIDataCheckpoint:
 						if (m_near[i].m_dist < m_radiusSq * 0.5f) {
@@ -536,11 +536,11 @@ int cAIController::DoObstacleAvoid()
 	RotVectorAroundAnAxis(dir, up, scale * angle, 0);
 	m_dir = dir;
 	m_state = tAIStateAvoiding;
-	m_stateTimer = g_unk0x0210;
+	m_stateTimer = g_aiAvoidTime;
 	m_input.SetBit0(1);
 	m_input.SetBit1(0);
 	m_input.SetBit2(0);
-	if (m_speed > g_unk30) {
+	if (m_speed > g_aiHighSpeed) {
 		if (gap > 0.5f) {
 			m_input.SetBit0(0);
 		}
@@ -604,7 +604,7 @@ int cAIController::DoCheckpointInteraction()
 			RotVectorAroundAnAxis(fwd, axis, (d * 0.5f) * angle, 0);
 			m_state = tAIStateAvoiding;
 			m_dir = fwd;
-			m_stateTimer = g_unk0x0210;
+			m_stateTimer = g_aiAvoidTime;
 			m_input.SetBit0(1);
 			m_input.SetBit1(0);
 			m_input.SetBit2(0);

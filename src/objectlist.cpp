@@ -35,10 +35,10 @@ unsigned int cObjectList::MaxObjects = 0x20;
 int cObject::ObjectsNeedOccluding = 1;
 
 // GLOBAL: LEGORACERS2 0x5499bc
-int g_unk0x5499bc = 1;
+int g_firstNewFrame = 1; // set until the first frame has been timed. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x5499c0
-int g_unk0x5499c0 = 1;
+int g_firstMainLoop = 1; // set until the first main loop pass has run. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x578bf8
 int cObjectList::NumOfWorldObjects = 0;
@@ -530,8 +530,8 @@ int cGameLoopTimeController::UpdateNewFrame(float& p_dt)
 		return FlipFlop;
 	}
 
-	if (g_unk0x5499bc) {
-		g_unk0x5499bc = 0;
+	if (g_firstNewFrame) {
+		g_firstNewFrame = 0;
 		p_dt = 0.0f;
 		return 1;
 	}
@@ -596,7 +596,7 @@ void AppMainLoop()
 	cObjectList* list = cObjectList::GetpObjList();
 	time = cAtomPhysics::PhysicsDeltaTime;
 
-	if (g_unk0x5499c0 || cApplication::GetApp()->IsEditor()) {
+	if (g_firstMainLoop || cApplication::GetApp()->IsEditor()) {
 		list->InitialiseAllObjects();
 		list = cObjectList::GetpObjList();
 	}
@@ -639,7 +639,7 @@ void AppMainLoop()
 
 	list->RenderAllObjects(dt);
 	cApplication::GetApp()->EndAppMainLoop();
-	g_unk0x5499c0 = 0;
+	g_firstMainLoop = 0;
 	TimeBar_Stop(total);
 }
 

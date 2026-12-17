@@ -33,9 +33,9 @@ struct sRacerHitForce {
 
 // The object names, arrays of this unit (the pooled literals belong to carai.cpp / bonusai.cpp, D14).
 // GLOBAL: LEGORACERS2 0x542c58
-char g_unk0x542c58[] = "cCarAIObject";
+static char AIName[] = "cCarAIObject";
 // GLOBAL: LEGORACERS2 0x542c68
-char g_unk0x542c68[] = "cBonusAIObject";
+static char AIName2[] = "cBonusAIObject";
 
 // GLOBAL: LEGORACERS2 0x531808
 const float cLegoNormalRacer::m_WheelieUpTime = 0.5f;
@@ -97,10 +97,10 @@ void cLegoNormalRacer::InitialiseObject()
 	m_unk0x1fc = 0;
 	m_unk0x200 = 0;
 	if (m_racerType == tRacerTypeNormal || m_racerType == tRacerTypeDinoBoss || m_racerType == tRacerTypeXalaxBoss) {
-		String24 name(g_unk0x542c58);
+		String24 name(AIName);
 		m_aiObjectClass = name;
 	} else if (m_racerType == tRacerTypeBonusGame) {
-		String24 name(g_unk0x542c68);
+		String24 name(AIName2);
 		m_aiObjectClass = name;
 	}
 	cLegoRacer::InitialiseObject();

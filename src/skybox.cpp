@@ -31,7 +31,7 @@ cSkyBox::~cSkyBox()
 
 // The six sky box face names (the first six pointers sit just before the factory pointer 0x54aff4).
 // GLOBAL: LEGORACERS2 0x54afdc
-char* g_unk0x54afdc[6] = {"_RT.TGA", "_LF.TGA", "_DN.TGA", "_UP.TGA", "_BK.TGA", "_FR.TGA"};
+char* pSuffixes[6] = {"_RT.TGA", "_LF.TGA", "_DN.TGA", "_UP.TGA", "_BK.TGA", "_FR.TGA"};
 
 // Load the model, normalise its first mesh group so the largest coordinate is 3932.16, and load the
 // face texture ("<name>.TGA") found by the suffix of the model's textures.
@@ -99,7 +99,7 @@ void cSkyBox::InitialiseObject()
 			if (len > 7) {
 				int face;
 				for (face = 0; face < 6; face++) {
-					if (strcmp(name - 7, g_unk0x54afdc[face]) == 0) {
+					if (strcmp(name - 7, pSuffixes[face]) == 0) {
 						char path[0x80];
 						strcpy(path, name - len);
 						strcpy(path + len - 7, ".TGA");

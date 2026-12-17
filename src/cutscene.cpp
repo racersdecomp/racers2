@@ -48,10 +48,10 @@ extern const float g_unk0x5332d8 = 0.5f;
 extern const float g_unk0x5332dc = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x5332e0
-extern const float g_unk0x5332e0 = 1.25f;
+extern const float g_ffRampTime = 1.25f; // fast forward speed-up time. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x5332e4
-extern const float g_unk0x5332e4 = 3.0f;
+extern const float g_ffMaxSpeed = 3.0f; // fast forward top speed. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x533338
 extern const float g_unk0x533338 = -1.0f / 30.0f;
@@ -595,13 +595,13 @@ void cEventList::ProcessFastForward(float& p_time)
 		t = m_fastForwardTime;
 		t += p_time;
 		m_fastForwardTime = t;
-		if (t < g_unk0x5332e0) {
-			f = t / g_unk0x5332e0;
-			f *= g_unk0x5332e4 - 1.0f;
+		if (t < g_ffRampTime) {
+			f = t / g_ffRampTime;
+			f *= g_ffMaxSpeed - 1.0f;
 			f += 1.0f;
 		}
 		else {
-			f = g_unk0x5332e4;
+			f = g_ffMaxSpeed;
 		}
 
 		p_time = f * p_time;

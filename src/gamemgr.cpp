@@ -80,15 +80,15 @@ static char g_unk0x53e410[] = "Software\\LEGO media\\games\\LEGO Racers 2";
 // GLOBAL: LEGORACERS2 0x53e438
 static char g_unk0x53e438[] = "Config";
 // GLOBAL: LEGORACERS2 0x53e440
-static char g_unk0x53e440[] = "Software\\LEGO media\\games\\LEGO Racers 2";
+static char g_regKeyUser[] = "Software\\LEGO media\\games\\LEGO Racers 2"; // HKEY_CURRENT_USER key path. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x53e468
-static char g_unk0x53e468[] = "Language";
+static char g_regValueLanguage[] = "Language"; // registry value name. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x53e474
-static char g_unk0x53e474[] = "SOFTWARE\\LEGO media\\games\\LEGO Racers 2";
+static char g_regKeyMachine[] = "SOFTWARE\\LEGO media\\games\\LEGO Racers 2"; // HKEY_LOCAL_MACHINE key path. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x53e49c
-static char g_unk0x53e49c[] = "moviespath";
+static char g_regValueMoviesPath[] = "moviespath"; // registry value name. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x53e4a8
-static char g_unk0x53e4a8[] = "CDpath";
+static char g_regValueCDPath[] = "CDpath"; // registry value name. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x5542c0
 sInitGameManager GameManagerInit = sInitGameManager(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Game Manager"), &String24(g_emptyName)));
@@ -1483,17 +1483,17 @@ int cGameManager::LanguageSetting(int p_set, int* p_language)
 	int value;
 	int ok = 0;
 
-	RegCreateKeyExA(HKEY_CURRENT_USER, g_unk0x53e440, 0, 0, 0, KEY_ALL_ACCESS, 0, &key,
+	RegCreateKeyExA(HKEY_CURRENT_USER, g_regKeyUser, 0, 0, 0, KEY_ALL_ACCESS, 0, &key,
 					&disposition);
 	if (p_set) {
 		if (*p_language >= 0 && *p_language < 9) {
-			RegSetValueExA(key, g_unk0x53e468, 0, REG_DWORD, (BYTE*) p_language, 4);
+			RegSetValueExA(key, g_regValueLanguage, 0, REG_DWORD, (BYTE*) p_language, 4);
 			ok = 1;
 		}
 	}
 	else if (disposition == REG_OPENED_EXISTING_KEY) {
 		p_set = 4;
-		if (RegQueryValueExA(key, g_unk0x53e468, 0, 0, (BYTE*) &value, (DWORD*) &p_set) == 0) {
+		if (RegQueryValueExA(key, g_regValueLanguage, 0, 0, (BYTE*) &value, (DWORD*) &p_set) == 0) {
 			*p_language = value;
 			if (value >= 0 && value < 9) {
 				ok = 1;
@@ -1508,16 +1508,16 @@ int cGameManager::LanguageSetting(int p_set, int* p_language)
 // FUNCTION: LEGORACERS2 0x40a600
 int cGameManager::GetLR2DirectoryPath(char** p_path, int p_cd)
 {
-	const char* name = g_unk0x53e4a8;
+	const char* name = g_regValueCDPath;
 	if (!p_cd) {
-		name = g_unk0x53e49c;
+		name = g_regValueMoviesPath;
 	}
 
 	HKEY key = 0;
 	DWORD disposition = 0;
 	int ok;
 
-	RegCreateKeyExA(HKEY_LOCAL_MACHINE, g_unk0x53e474, 0, 0, 0, KEY_ALL_ACCESS, 0, &key,
+	RegCreateKeyExA(HKEY_LOCAL_MACHINE, g_regKeyMachine, 0, 0, 0, KEY_ALL_ACCESS, 0, &key,
 					&disposition);
 	ok = 0;
 	if (disposition == REG_OPENED_EXISTING_KEY) {

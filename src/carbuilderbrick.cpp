@@ -18,7 +18,7 @@
 
 // Duration of one animation phase.
 // GLOBAL: LEGORACERS2 0x52f314
-const float g_unk0x52f314 = 0.3f;
+const float g_brickMoveTime = 0.3f; // time a builder brick takes to slide to its goal. UNSURE-NAME
 
 // FUNCTION: LEGORACERS2 0x403890
 cLegoBrickObject::cLegoBrickObject(sInitLegoBrickObject& p_desc) : cGeneralStatic(9, &p_desc), m_origModel(0)
@@ -68,7 +68,7 @@ int cLegoBrickObject::UpdateObject(float p_time)
 	if (m_state & 0x100) {
 		if (m_newWireframeEffectPos && fabs(m_curY - m_destY) < 0.01f) {
 			m_phase = 1;
-			m_timer = g_unk0x52f314;
+			m_timer = g_brickMoveTime;
 		}
 		else {
 			float step = p_time;
@@ -93,9 +93,9 @@ int cLegoBrickObject::UpdateObject(float p_time)
 					m_phase = 1;
 				}
 
-				m_timer = g_unk0x52f314;
+				m_timer = g_brickMoveTime;
 				if (m_phase && !m_newWireframeEffectPos) {
-					m_speed = (FUN_inline_GoalY() - m_curY) * (1.0f / g_unk0x52f314);
+					m_speed = (FUN_inline_GoalY() - m_curY) * (1.0f / g_brickMoveTime);
 				}
 			}
 		}
@@ -200,8 +200,8 @@ void cLegoBrickObject::StartFadingWireframeEffect(const Vector& p_target, const 
 	m_destY = p_from.m_y + m_offset.m_y;
 	m_newWireframeEffectPos = p_unk;
 	m_phase = -1;
-	m_timer = g_unk0x52f314;
-	m_speed = (m_destY - m_curY) * (1.0f / g_unk0x52f314);
+	m_timer = g_brickMoveTime;
+	m_speed = (m_destY - m_curY) * (1.0f / g_brickMoveTime);
 }
 
 // FUNCTION: LEGORACERS2 0x403ea0
@@ -213,12 +213,12 @@ void cLegoBrickObject::SetNewWireframeEffectPos(const Vector& p_target, const Ve
 	m_newWireframeEffectPos = p_unk;
 
 	float scale;
-	if (m_timer > g_unk0x52f314 * 0.1f) {
+	if (m_timer > g_brickMoveTime * 0.1f) {
 		scale = 1.0f / m_timer;
 	}
 	else {
-		m_timer = g_unk0x52f314;
-		scale = 1.0f / g_unk0x52f314;
+		m_timer = g_brickMoveTime;
+		scale = 1.0f / g_brickMoveTime;
 		m_phase--;
 		if (m_phase < -1) {
 			m_phase = 1;

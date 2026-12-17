@@ -50,11 +50,11 @@ const float g_unk0x5327b8 = 0.585f;
 // GLOBAL: LEGORACERS2 0x5327bc
 const float g_unk0x5327bc = 0.5f;
 // GLOBAL: LEGORACERS2 0x5327c0
-const float g_unk0x5327c0 = 0.615f;
+const float g_cb3DViewX = 0.615f; // second view rectangle x (screen fraction). UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5327c4
-const float g_unk0x5327c4 = 0.36f;
+const float g_cb3DViewY = 0.36f; // second view rectangle y (screen fraction). UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5327c8
-const float g_unk0x5327c8 = 0.365f;
+const float g_cb3DViewWidth = 0.365f; // second view rectangle width (screen fraction). UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x5327cc
 const float g_unk0x5327cc = 0.455f;
 
@@ -75,16 +75,16 @@ extern const float CarDisplayInfo[76] = {
 
 // 0x5328f8 / 0x5328fc (0.8f, -0.4f) are entries 74 / 75 of the table above (index 0x25 of the
 // GLOBAL: LEGORACERS2 0x532900
-const float g_unk0x532900 = 0.009f;
+const float g_cbTitleY = 0.009f; // y of the first heading. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x532904
-const float g_unk0x532904 = 0.055f;
+const float g_cbSubtitleY = 0.055f; // y of the second heading. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x532908
-const float g_unk0x532908 = 0.9f;
+const float g_cbSubtitleX = 0.9f; // x of the second heading. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x53290c
 const float g_unk0x53290c = 0.5f;
 // GLOBAL: LEGORACERS2 0x532910
-const float g_unk0x532910 = 0.005f;
+const float g_cbTextShadowOffset = 0.005f; // offset of a heading's shadow text. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x532914
 const float g_unk0x532914 = 0.71428573f;
 // GLOBAL: LEGORACERS2 0x532918
@@ -176,11 +176,11 @@ sCarBuilderEntry::sCarBuilderEntry()
 // 0x467420
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x571480
-float g_maxModelSize = g_unk0x532908 - 0.05f;
+float g_maxModelSize = g_cbSubtitleX - 0.05f;
 
 // 0x467450
 // GLOBAL: LEGORACERS2 0x5715e0
-const sVec2 CarBuilderString3DPos = sVec2(g_unk0x5327c0 + g_unk0x5327c8, g_unk0x5327c4 - 0.08f);
+const sVec2 CarBuilderString3DPos = sVec2(g_cb3DViewX + g_cb3DViewWidth, g_cb3DViewY - 0.08f);
 
 // 0x467490
 // GLOBAL: LEGORACERS2 0x571608
@@ -507,7 +507,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 
 	float width0 = m_texts[0]->StringWidth;
 	float width2 = m_texts[2]->StringWidth;
-	size = (g_unk0x532908 - width2) + width0 * 0.5f;
+	size = (g_cbSubtitleX - width2) + width0 * 0.5f;
 	if (size > g_maxModelSize) {
 		size = g_maxModelSize;
 	}
@@ -515,10 +515,10 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	if (size < lower) {
 		size = lower;
 	}
-	m_texts[0]->SetPosition(sVec2(size, g_unk0x532900), -1);
-	m_texts[1]->SetPosition(sVec2(size + g_unk0x532910, g_unk0x532910 + g_unk0x532900), -1);
-	m_texts[2]->SetPosition(sVec2(g_unk0x532908, g_unk0x532904), -1);
-	m_texts[3]->SetPosition(sVec2(g_unk0x532910 + g_unk0x532908, g_unk0x532904 + g_unk0x532910), -1);
+	m_texts[0]->SetPosition(sVec2(size, g_cbTitleY), -1);
+	m_texts[1]->SetPosition(sVec2(size + g_cbTextShadowOffset, g_cbTextShadowOffset + g_cbTitleY), -1);
+	m_texts[2]->SetPosition(sVec2(g_cbSubtitleX, g_cbSubtitleY), -1);
+	m_texts[3]->SetPosition(sVec2(g_cbTextShadowOffset + g_cbSubtitleX, g_cbSubtitleY + g_cbTextShadowOffset), -1);
 
 	desc.m_scale = 1.0f;
 	m_counters[0] = g_overlayManager.GetTextString(desc, -1);
@@ -1391,9 +1391,9 @@ void cCarBuilderManager::SetUpCameras()
 
 	camera = m_ptrs2[1];
 	y1 = FloatToInt(g_unk0x5327cc * height);
-	x1 = FloatToInt(g_unk0x5327c8 * width);
-	y0 = FloatToInt(g_unk0x5327c4 * height);
-	x0 = FloatToInt(g_unk0x5327c0 * width);
+	x1 = FloatToInt(g_cb3DViewWidth * width);
+	y0 = FloatToInt(g_cb3DViewY * height);
+	x0 = FloatToInt(g_cb3DViewX * width);
 	camera->SetDimensions(cRect(x0, y0, x1, y1));
 	{ float fov = g_unk0x532920; camera->m_fov = fov; }
 	camera->SetCameraActive();

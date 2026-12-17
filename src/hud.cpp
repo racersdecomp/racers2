@@ -57,11 +57,11 @@ const Vector CPArrowCPOffset(0.0f, 7.0f, -3.0f);
 const Vector CPArrowCPOffset2(0.0f, 8.0f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x530744
-const float g_unk0x530744 = 80.0f;
+const float g_arrowSpeed = 80.0f; // checkpoint arrow flight speed. UNSURE-NAME
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x56bc70
-float g_arrowTimerRate = 1.0f / g_unk0x530744;
+float g_arrowTimerRate = 1.0f / g_arrowSpeed;
 
 // GLOBAL: LEGORACERS2 0x530758
 const float g_unk0x530758 = 1.0f;
@@ -74,7 +74,7 @@ float g_hudTimerRate = 1.0f / g_unk0x530758;
 const float g_unk0x53075c = 3.83f;
 
 // GLOBAL: LEGORACERS2 0x53076c
-const float g_unk0x53076c = 0.3f;
+const float g_weaponPulseTime = 0.3f; // shortest weapon count down / pulse time. UNSURE-NAME
 
 // UNSURE-NAME: values of cHUD::m_arrowMode (int in the PS2 layout): where the 3D arrow is or is flying to.
 enum eHUDArrowMode {
@@ -1477,7 +1477,7 @@ void cHUD::UpdateCPArrow(float p_time)
 				flight = Vector(0.0f, 0.0f, 0.0f);
 			}
 			m_arrowVel = flight;
-			m_arrowVel *= g_unk0x530744;
+			m_arrowVel *= g_arrowSpeed;
 			m_arrowTimer = length * g_arrowTimerRate;
 		}
 		Vector step = m_arrowVel;
@@ -1528,7 +1528,7 @@ void cHUD::UpdateCPArrow(float p_time)
 }
 
 // GLOBAL: LEGORACERS2 0x530754
-const float g_unk0x530754 = 1.0f;
+const float g_rageGaugeRate = 1.0f; // rage gauge change per second. UNSURE-NAME
 
 // FUNCTION: LEGORACERS2 0x431f10
 void cHUD::UpdateRageGauge(float p_time)
@@ -1536,14 +1536,14 @@ void cHUD::UpdateRageGauge(float p_time)
 	if (gpRaceData->m_raceType != tRaceTypeTimeAttack) {
 		float target = m_pRacer->m_rage;
 		if (target > m_rageValue) {
-			float value = g_unk0x530754 * p_time + m_rageValue;
+			float value = g_rageGaugeRate * p_time + m_rageValue;
 			m_rageValue = value;
 			if (value > target) {
 				m_rageValue = target;
 			}
 		}
 		else if (target < m_rageValue) {
-			float value = m_rageValue - g_unk0x530754 * p_time;
+			float value = m_rageValue - g_rageGaugeRate * p_time;
 			m_rageValue = value;
 			if (value < target) {
 				m_rageValue = target;
@@ -1612,8 +1612,8 @@ float cHUD::CalcCountDownTimeForWeapon(cLegoWeapon* p_weapon)
 	if (p_weapon) {
 		value = p_weapon->GetTotalWeaponEffectTime();
 	}
-	if (value < g_unk0x53076c) {
-		value = g_unk0x53076c;
+	if (value < g_weaponPulseTime) {
+		value = g_weaponPulseTime;
 	}
 	return value * 0.16666667f;
 }
@@ -1621,7 +1621,7 @@ float cHUD::CalcCountDownTimeForWeapon(cLegoWeapon* p_weapon)
 // FUNCTION: LEGORACERS2 0x4322a0
 float cHUD::CalcPulseTimeForWeapon(cLegoWeapon* p_weapon)
 {
-	float twice = g_unk0x53076c + g_unk0x53076c;
+	float twice = g_weaponPulseTime + g_weaponPulseTime;
 	float value = CalcCountDownTimeForWeapon(p_weapon);
 	float count = (float) FloatToInt((1.0f / twice) * value);
 	if (count < 0.00001f) {
@@ -1637,10 +1637,10 @@ const float g_unk0x530760 = 0.1f;
 const float g_unk0x530764 = 0.3f;
 
 // GLOBAL: LEGORACERS2 0x530768
-const float g_unk0x530768 = 0.7f;
+const float g_weaponCycleAlpha = 0.7f; // weapon icon alpha while cycling. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x530770
-const float g_unk0x530770 = 0.7f;
+const float g_weaponPulseAlpha = 0.7f; // weapon icon alpha while pulsing. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x530774
 const float g_unk0x530774 = 1.1f;
@@ -1705,7 +1705,7 @@ void cHUD::UpdateWeaponIcon(float p_time)
 				m_weaponTimer = 0.0f;
 				m_numWeaponsCycled = m_numWeaponsCycled + 1;
 				rectB = m_lastWeaponID + 7;
-				alphaB = g_unk0x530768;
+				alphaB = g_weaponCycleAlpha;
 				if (flag) {
 					m_lastWeaponID = icon;
 				}
@@ -1731,9 +1731,9 @@ void cHUD::UpdateWeaponIcon(float p_time)
 				}
 			}
 			else {
-				float alphaFrac = g_unk0x530768 / m_weaponsCycleChangeTime * m_weaponTimer;
+				float alphaFrac = g_weaponCycleAlpha / m_weaponsCycleChangeTime * m_weaponTimer;
 				alphaA = alphaFrac;
-				alphaB = g_unk0x530768 - alphaFrac;
+				alphaB = g_weaponCycleAlpha - alphaFrac;
 				m_weaponTimer = p_time + m_weaponTimer;
 			}
 		}
@@ -1767,9 +1767,9 @@ void cHUD::UpdateWeaponIcon(float p_time)
 			m_pulseCount = m_pulseCount + 1;
 			if (kind != tHUDWeaponStatusFired) {
 				m_weaponCountDownTimer = 0.0f;
-				m_countDownTime = g_unk0x53076c;
-				m_pulseTime = g_unk0x53076c;
-				m_invPulseTime = 1.0f / g_unk0x53076c;
+				m_countDownTime = g_weaponPulseTime;
+				m_pulseTime = g_weaponPulseTime;
+				m_invPulseTime = 1.0f / g_weaponPulseTime;
 			}
 		}
 		if (m_weaponCountDownTimer <= 0.0f) {
@@ -1797,11 +1797,11 @@ void cHUD::UpdateWeaponIcon(float p_time)
 		}
 		scaleB = scaleA = (g_unk0x530774 - 1.0f) * wave + 1.0f;
 		if (m_pulseCount == 0) {
-			alphaA = g_unk0x530770 * phase;
-			alphaB = (1.0f - phase) * g_unk0x530770;
+			alphaA = g_weaponPulseAlpha * phase;
+			alphaB = (1.0f - phase) * g_weaponPulseAlpha;
 		}
 		else {
-			alphaA = g_unk0x530770;
+			alphaA = g_weaponPulseAlpha;
 			alphaB = 0.0f;
 		}
 		m_weaponCountDownTimer = m_weaponCountDownTimer - p_time;
@@ -1821,7 +1821,7 @@ void cHUD::UpdateWeaponIcon(float p_time)
 		}
 		else {
 			float pulse = m_weaponTimer * 5.0f;
-			alphaA = pulse * (1.0f - g_unk0x530770) + g_unk0x530770;
+			alphaA = pulse * (1.0f - g_weaponPulseAlpha) + g_weaponPulseAlpha;
 			m_weaponTimer = p_time + m_weaponTimer;
 		}
 		break;
@@ -1858,7 +1858,7 @@ void cHUD::UpdateWeaponIcon(float p_time)
 }
 
 // GLOBAL: LEGORACERS2 0x530778
-const float g_unk0x530778 = 10.0f;
+const float g_stealIconMinDistance = 10.0f; // nearest distance used to scale a steal icon. UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x53077c
 const float g_unk0x53077c = 200.0f;
@@ -1898,13 +1898,13 @@ void cHUD::UpdateStealWeaponIcons()
 				cObject* body = car->GetCurrentMobile();
 				if (CalcScreenPosOfObject(body, pos, distance) != 0) {
 					float clamped = distance;
-					if (distance < g_unk0x530778) {
-						clamped = g_unk0x530778;
+					if (distance < g_stealIconMinDistance) {
+						clamped = g_stealIconMinDistance;
 					}
 					else if (distance > g_unk0x53077c) {
 						clamped = g_unk0x53077c;
 					}
-					float scale = (g_unk0x530780 * g_unk0x530778) / clamped;
+					float scale = (g_unk0x530780 * g_stealIconMinDistance) / clamped;
 					pos.m_y = pos.m_y - g_unk0x530784 * scale;
 					sprite->SetPosition(pos);
 					cHUDManager* mgr = m_manager;

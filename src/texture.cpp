@@ -18,13 +18,6 @@
 // GLOBAL: LEGORACERS2 0x5363c0
 extern const char MIPExtention[] = ".MIP";
 
-// Sky box face suffixes: the file names (0x4bfd70) and the name endings (0x4c1540).
-// GLOBAL: LEGORACERS2 0x54a50c
-char* g_unk0x54a50c[6] = {"_RT.TGA", "_LF.TGA", "_DN.TGA", "_UP.TGA", "_BK.TGA", "_FR.TGA"};
-
-// GLOBAL: LEGORACERS2 0x54a524
-char* g_unk0x54a524[6] = {"_RT.", "_LF.", "_DN.", "_UP.", "_BK.", "_FR."};
-
 // FUNCTION: LEGORACERS2 0x4bf920
 int cTexture::LoadNormalMapMIPFile(char* p_name, cTGABitmap* p_image)
 {
@@ -122,6 +115,9 @@ void cTexture::Initialise(const char* p_name, eMapType p_type, int p_flag)
 // FUNCTION: LEGORACERS2 0x4bfd70
 int cTexture::Load()
 {
+	// 0x54a50c (PS2 pSuffixes$, Textures.cpp): the sky box face file name endings
+	static char* pSuffixes[6] = {"_RT.TGA", "_LF.TGA", "_DN.TGA", "_UP.TGA", "_BK.TGA", "_FR.TGA"};
+
 	m_unk0x06 &= 0xfffd;
 	if (m_name[0] != 0) {
 		int len = strlen(m_name);
@@ -137,7 +133,7 @@ int cTexture::Load()
 			fmemcpy(name, m_name, len + 1);
 			int face;
 			for (face = 0; face < 6; face++) {
-				strcpy(name + len - 4, g_unk0x54a50c[face]);
+				strcpy(name + len - 4, pSuffixes[face]);
 				if (LoadMIPFile(name, image) != 1) {
 					return 0;
 				}
@@ -858,6 +854,9 @@ void cRenderer::SetDelayedTextureLoading(int p_flag)
 // FUNCTION: LEGORACERS2 0x4c1540
 void cRenderer::SetDefaultEnvironmentMap(const cModelResources& p_resources, int p_value)
 {
+	// 0x54a524 (PS2 pSuffixes$, Textures.cpp): the sky box face name endings
+	static char* pSuffixes[6] = {"_RT.", "_LF.", "_DN.", "_UP.", "_BK.", "_FR."};
+
 	for (int face = 0; face < 6; face++) {
 		int i;
 		for (i = 0; i < p_resources.NumTextureIndices; i++) {
@@ -869,7 +868,7 @@ void cRenderer::SetDefaultEnvironmentMap(const cModelResources& p_resources, int
 				if (len > 7) {
 					int j;
 					for (j = 0; j < 4; j++) {
-						if (end[j - 7] != g_unk0x54a524[face][j]) {
+						if (end[j - 7] != pSuffixes[face][j]) {
 							break;
 						}
 					}

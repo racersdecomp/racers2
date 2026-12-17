@@ -57,7 +57,7 @@ sStringDef InitSpecialCharStrings[10] = {
 };
 
 // GLOBAL: LEGORACERS2 0x53fed8
-int g_unk0x53fed8 = 10;
+int NumInitSpecialCharStrings = 10;
 
 // FUNCTION: LEGORACERS2 0x4334c0
 void cSpecialCharManager::Initialise()
@@ -65,7 +65,7 @@ void cSpecialCharManager::Initialise()
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	m_glyphStore = (sSpecialCharIcon*) mm->GetMemory(NumInitSpecialCharIcons * sizeof(sSpecialCharIcon), "Special Char Icons");
 	mm = cMemorySystem::GetMemorySys();
-	m_stringStore = (sSpecialCharString*) mm->GetMemory(g_unk0x53fed8 * sizeof(sSpecialCharString), "Special Char Strings");
+	m_stringStore = (sSpecialCharString*) mm->GetMemory(NumInitSpecialCharStrings * sizeof(sSpecialCharString), "Special Char Strings");
 
 	int i;
 	const unsigned char* src;
@@ -86,7 +86,7 @@ void cSpecialCharManager::Initialise()
 
 	sSpecialCharString* str = m_stringStore;
 	const sStringDef* sdef = InitSpecialCharStrings;
-	for (i = 0; i < g_unk0x53fed8; i++, sdef++, str++) {
+	for (i = 0; i < NumInitSpecialCharStrings; i++, sdef++, str++) {
 		src = (const unsigned char*) sdef->m_name;
 		dst = str->m_code;
 		do {
