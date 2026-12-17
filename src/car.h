@@ -73,8 +73,8 @@ public:
 	unsigned int m_unk0x1ac; // 0x1ac
 	float m_unk0x1b0;       // 0x1b0
 	int m_unk0x1b4;         // 0x1b4
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void OtherWheelOnAxleIsTouching(int); // PS2-DECL: cCar::OtherWheelOnAxleIsTouching(int)
+public: // PS2 method names
+	void OtherWheelOnAxleIsTouching(int); // PS2 cCar::OtherWheelOnAxleIsTouching(int): stripped on PS2, absent from PS2 function list; void is a placeholder
 };
 
 // VTABLE: LEGORACERS2 0x536670

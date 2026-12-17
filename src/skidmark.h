@@ -92,8 +92,8 @@ public:
 	eTrailType m_type;    // 0x2c
 	int m_flags;          // 0x30
 	void ResetQuad(int p_index, const Vector& p_pos); // PS2, unreferenced (no PC code) (hdr28)
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void GetRealNumQuads() const; // PS2-DECL: cEffectSkidmarks::GetRealNumQuads() const
+public: // PS2 method names
+	void GetRealNumQuads() const; // PS2 cEffectSkidmarks::GetRealNumQuads() const: stripped on PS2, absent from PS2 function list; void is a placeholder
 };
 
 int FUN_0047a2b0(int p_n);

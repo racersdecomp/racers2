@@ -145,12 +145,12 @@ int CrystalMaterialAnimator(cMaterial* p_material, int p_mode)
 	static sFxVec3 Translation;
 	static sFxVec3 Rotation;
 
-	if (p_mode == 0) {
+	if (p_mode == tMaterialCallbackDraw) {
 		gpRenderer->SetMapTypeTransform(1, &RotationMatrix, &Translation);
 		gpRenderer->SetMapTypeTransform(9, &RotationMatrix, &Translation);
 		return 1;
 	}
-	if (p_mode == 1) {
+	if (p_mode == tMaterialCallbackUpdate) {
 		Rotation.m_x += c_unk0x53259c;
 		Rotation.m_y = Rotation.m_y + 0.0025f;
 		Rotation.m_z += c_unk0x532594;
@@ -190,12 +190,12 @@ int CrystalMaterialAnimator2(cMaterial* p_material, int p_mode)
 	static sFxVec3 Translation;
 	static sFxVec3 Rotation;
 
-	if (p_mode == 0) {
+	if (p_mode == tMaterialCallbackDraw) {
 		gpRenderer->SetMapTypeTransform(1, &RotationMatrix, &Translation);
 		gpRenderer->SetMapTypeTransform(9, &RotationMatrix, &Translation);
 		return 1;
 	}
-	if (p_mode == 1) {
+	if (p_mode == tMaterialCallbackUpdate) {
 		Rotation.m_x += c_unk0x53259c;
 		Rotation.m_y = Rotation.m_y + 0.0025f;
 		Rotation.m_z += c_unk0x532594;
@@ -252,7 +252,7 @@ int ShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 	static sFxVec3 Rotation;
 	static int ShieldColourDelta = 0x1680000 / (int) (cAtomPhysics::PhysicsFPS * 5);
 
-	if (p_mode == 0) {
+	if (p_mode == tMaterialCallbackDraw) {
 		cRenderer* renderer = gpRenderer;
 		cRenderObject* instance = renderer->m_pLastRenderObject;
 		renderer->SetMapTypeTransform(1, &RotationMatrix, &Translation);
@@ -265,7 +265,7 @@ int ShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 			}
 		}
 	}
-	else if (p_mode == 1) {
+	else if (p_mode == tMaterialCallbackUpdate) {
 		Rotation.m_x = Rotation.m_x + 0.03f;
 		Rotation.m_y = Rotation.m_y + 0.05f;
 		Rotation.m_z = Rotation.m_z + 0.02f;
@@ -290,7 +290,7 @@ int MechShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 	static sFxVec3 Translation;
 	static sFxVec3 Rotation;
 
-	if (p_mode == 0) {
+	if (p_mode == tMaterialCallbackDraw) {
 		cRenderer* renderer = gpRenderer;
 		cRenderObject* instance = renderer->m_pLastRenderObject;
 		renderer->SetMapTypeTransform(1, &RotationMatrix, &Translation);
@@ -302,7 +302,7 @@ int MechShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 			}
 		}
 	}
-	else if (p_mode == 1) {
+	else if (p_mode == tMaterialCallbackUpdate) {
 		Rotation.m_x = Rotation.m_x + 0.03f;
 		Rotation.m_y = Rotation.m_y + 0.05f;
 		Rotation.m_z = Rotation.m_z + 0.02f;
@@ -357,13 +357,13 @@ int ShaftsMaterialAnimator(cMaterial* p_material, int p_mode)
 	static float AngleDelta = (g_pi * 0.5f) / ((float) (int) cAtomPhysics::PhysicsFPS + (float) (int) cAtomPhysics::PhysicsFPS);
 	static sMatFxColour Emissive;
 
-	if (p_mode == 0) {
+	if (p_mode == tMaterialCallbackDraw) {
 		p_material->m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		p_material->m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		p_material->m_emissive = Emissive;
 		return 1;
 	}
-	if (p_mode == 1) {
+	if (p_mode == tMaterialCallbackUpdate) {
 		float phase = g_shaftsPhase;
 		g_shaftsPhase = phase + AngleDelta;
 		if (g_shaftsPhase > g_pi + g_pi) {
@@ -395,7 +395,7 @@ static inline float TrackDot(const Vector& p_a, const Vector& p_b)
 // FUNCTION: LEGORACERS2 0x45ec40
 int TankTrackMaterialAnimator(cMaterial* p_material, int p_mode)
 {
-	if (p_mode == 0) {
+	if (p_mode == tMaterialCallbackDraw) {
 		cRenderObject* instance = gpRenderer->m_pLastRenderObject;
 		if (g_tankTrackPass == 1) {
 			int i;
@@ -439,7 +439,7 @@ int TankTrackMaterialAnimator(cMaterial* p_material, int p_mode)
 			}
 		}
 	}
-	else if (p_mode == 1) {
+	else if (p_mode == tMaterialCallbackUpdate) {
 		g_tankTrackPass = 1;
 	}
 	return 1;
@@ -490,7 +490,7 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 	static sFxVec3Raw Right;
 	cTextureUV uv;
 
-	if (p_mode == 0) {
+	if (p_mode == tMaterialCallbackDraw) {
 		cModel* model = gpRenderer->m_pLastRenderObject->m_pModel;
 		int groups = model->m_numGroups;
 		char name[] = "PORTAL";
@@ -557,7 +557,7 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 		gpRenderer->SetMapTypeTransform(9, &RotationMatrix, &Translation);
 		return 1;
 	}
-	if (p_mode == 1) {
+	if (p_mode == tMaterialCallbackUpdate) {
 		Rotation.m_z += c_unk0x532594;
 		RotationMatrix.RotAnglesToMatrix(Rotation);
 		float spin = Rotation.m_z;
@@ -574,7 +574,7 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 		p_material->m_transparency = (sinf(g_portalScalePhase) * 0.2f) + 0.4f;
 		return 1;
 	}
-	if (p_mode == 2) {
+	if (p_mode == tMaterialCallbackCreate) {
 		p_material->m_diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		p_material->m_ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 		p_material->m_specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);

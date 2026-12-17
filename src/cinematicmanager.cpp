@@ -322,7 +322,7 @@ void cCinematicDirectorImp::SetShotParameters(sCineEntry* p_entry)
 		return;
 	}
 
-	cCinematicSpline* spline = p_entry->m_camera->FUN_0045b5c0();
+	cCinematicSpline* spline = p_entry->m_camera->GetSpline();
 	if (spline) {
 		p_entry->m_spline = spline;
 		p_entry->m_kind = tShotPathObject;

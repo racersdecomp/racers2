@@ -108,8 +108,8 @@ public:
 
 	sDisplayMode m_mode; // 0x04
 	int m_drawOverdrawMap;       // 0x10
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void SetGraphicsSettings(const struct sAppGraphicsSettings& p_settings, int p_arg); // PS2 (no PC body; return type assumed) UNSURE-SIG HDR-4 (PS2 type, forward only)
+public: // PS2 method names
+	void SetGraphicsSettings(const struct sAppGraphicsSettings& p_settings, int p_arg); // PS2 body copies the struct, returns no value; no PC body (HDR-4: PS2 type, forward only)
 };
 
 // VTABLE: LEGORACERS2 0x534994

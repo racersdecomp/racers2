@@ -281,7 +281,7 @@ void cSkeleton::HeadOverride(int p_enable)
 }
 
 // FUNCTION: LEGORACERS2 0x4c2770
-void cSkeleton::FUN_004c2770(float p_angle)
+void cSkeleton::SetHeadMaxViewAngle(float p_angle)
 {
 	m_unk0x1b8 = (float) cos((g_pi * p_angle) * 0.0055555557f);
 }

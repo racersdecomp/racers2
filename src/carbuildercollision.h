@@ -12,7 +12,7 @@ struct sBrickCell {
 		m_y = 0;
 		m_z = 0;
 	}
-	// the car builder's static grid constants store these three bytes. UNSURE-SIG
+	// the car builder's static grid constants store these three bytes. PS2 sBCDGridVector: its ctor is absent from PS2 function list
 	sBrickCell(unsigned char p_x, unsigned char p_y, unsigned char p_z)
 	{
 		m_x = p_x;

@@ -3,6 +3,14 @@
 
 #include "bonusgame.h"
 
+// cSandyBonusGame::m_unk0x200, named after the PS2 State* methods. UNSURE-NAME
+enum eTaxiState {
+	tTaxiStateDrivingSolo = 0,
+	tTaxiStateDrivingWithPassenger = 1,
+	tTaxiStatePickingUp = 2,
+	tTaxiStateDroppingOff = 3
+};
+
 // Bonus game in which people ("pickup%i" objects) are collected at the pickup points and carried
 // to their drop-off targets ("target%i", "dropoff%i"), with the "people full/grey" HUD graphics.
 // The name is a guess. Vtable 0x534780 (36 slots), objects are at least 0x208 bytes.

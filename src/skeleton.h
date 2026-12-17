@@ -99,7 +99,7 @@ public:
 	void SetSkeletonDisplayOff(int p_on);
 	void RefreshSkeletonForNewFrame();
 	void SetExternalForce(Vector& p_vec);
-	void FUN_004c2770(float p_angle);
+	void SetHeadMaxViewAngle(float p_angle);
 	void HeadOverride(int p_a);
 	void GetHeadPosAndOrient(Vector& p_pos, Quaternion& p_rot);
 	void CalculateHeadPoint(float p_time);
@@ -135,8 +135,6 @@ public:
 	Vector m_externalForce;            // 0x288
 	int m_unk0x294;              // 0x294
 	Vector m_unk0x298;            // 0x298
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void SetHeadMaxViewAngle(float); // PS2-DECL: cSkeleton::SetHeadMaxViewAngle(float)
 };
 
 // VTABLE: LEGORACERS2 0x5365a4

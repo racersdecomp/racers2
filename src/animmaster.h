@@ -41,6 +41,9 @@ struct sAnimOwner {
 	char m_animFile[0x100];      // 0x204 path of the animation list
 };
 
+// cAnimMaster::m_mode. UNSURE-NAME
+enum eAnimMasterMode { tAnimMasterModeManual = 1, tAnimMasterModeAuto = 2 };
+
 // SIZE 0x1ac
 // VTABLE: LEGORACERS2 0x536604
 class cAnimMaster : public cObject {

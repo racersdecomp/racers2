@@ -72,8 +72,8 @@ public:
 	void HideBrick(int); // PS2 (no PC body; return type assumed)
 	void TurnMD2IntoALegoBrickObject(char*); // PS2 (no PC body; return type assumed)
 	void UntagBrick(); // PS2 (no PC body; return type assumed)
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void TagBrick(); // PS2-DECL: cLegoBrickObject::TagBrick()
+public: // PS2 method names
+	void TagBrick(); // PS2 cLegoBrickObject::TagBrick(): stripped on PS2, absent from PS2 function list; void is a placeholder
 };
 
 #endif // CARBUILDERBRICK_H

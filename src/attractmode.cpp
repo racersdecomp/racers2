@@ -28,7 +28,7 @@ sIdleDemo Demos[5] = { { 0, 1 }, { 1, 1 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
 
 // FUNCTION: LEGORACERS2 0x406ab0
 cDemoManager::cDemoManager()
-	: cObject(tGeneral, &g_attractDesc, 0), m_state(0), m_text(0)
+	: cObject(tGeneral, &g_attractDesc, 0), m_state(tDemoStateAsleep), m_text(0)
 {
 	m_demoIndex = (int) gpTimer()->GetTimeInMilliSeconds() % 5;
 }
@@ -45,13 +45,13 @@ cDemoManager::~cDemoManager()
 int cDemoManager::UpdateObject(float p_dt)
 {
 	switch (m_state) {
-	case 1:
+	case tDemoStateCountdown:
 		return StateCountdown(p_dt);
-	case 3:
+	case tDemoStateMenu:
 		return StateMenu(p_dt);
-	case 2:
+	case tDemoStateActive:
 		return StateActive(p_dt);
-	case 0:
+	case tDemoStateAsleep:
 		return 0;
 	default:
 		return 0;
@@ -116,7 +116,7 @@ void cDemoManager::StartDemoRace()
 	gpRaceData->m_gameType = tGameTypeOnePlayer;
 	gTheGameManager.m_pSecondaryManager->StartTheRace(1);
 	gTheGameManager.m_pMenuManager->FinishMenu(1);
-	m_state = 2;
+	m_state = tDemoStateActive;
 	m_timer = 0;
 	m_demoIndex = (m_demoIndex + 1) % 5;
 }
@@ -129,14 +129,14 @@ void cDemoManager::Sleep()
 		m_text->Free();
 		m_text = 0;
 	}
-	m_state = 0;
+	m_state = tDemoStateAsleep;
 }
 
 // FUNCTION: LEGORACERS2 0x406d90
 void cDemoManager::StartTimer()
 {
 	m_timer = g_attractDelay;
-	m_state = 1;
+	m_state = tDemoStateCountdown;
 	if (m_text != 0) {
 		m_text->Free();
 		m_text = 0;

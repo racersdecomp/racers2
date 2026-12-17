@@ -109,16 +109,16 @@ cBonusGameManager* cBonusGameManager::Build(int p_type)
 	cBonusGameManager* game;
 
 	switch (p_type) {
-	case 0:
+	case tWorldSandyBay:
 		game = new cSandyBonusGame;
 		break;
-	case 1:
+	case tWorldArctic:
 		game = new cArcticBonusGame;
 		break;
-	case 2:
+	case tWorldDino:
 		game = new cAdventurersBonusGame;
 		break;
-	case 3:
+	case tWorldMars:
 		game = new cMarsBonusGame;
 		break;
 	default:

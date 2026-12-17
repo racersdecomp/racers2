@@ -149,7 +149,7 @@ void cCinematicCamera::SetSpline(cObject* p_spline)
 }
 
 // FUNCTION: LEGORACERS2 0x45b5c0
-cCinematicSpline* cCinematicCamera::FUN_0045b5c0()
+cCinematicSpline* cCinematicCamera::GetSpline()
 {
 	return m_spline;
 }

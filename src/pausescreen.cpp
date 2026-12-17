@@ -176,7 +176,7 @@ void cLegoPauseController::EndPauseMode()
 		m_sprite->Free();
 		m_sprite = 0;
 	}
-	gPauseMode.FUN_004bb8f0(0.3f);
+	gPauseMode.SetTimeBlock(0.3f);
 	unsigned int bit = (gTheGameManager.m_pSecondaryManager->m_pCheatDetector->m_active >> tLegoCheatMirrorMode) & 1;
 	cRenderer::Instance()->SetMirrored(bit);
 	gpControlInterface->m_unk0x68 = bit;

@@ -341,7 +341,7 @@ void cLegoMechRacer::HitRacerWithWeapon(int p_a, float p_b, void* p_c)
 void cMechBody::ProcessMessage(String24& p_name, void* p_data)
 {
 	cLegoRacer* driver = m_unk0x2a4;
-	if (driver && driver->m_unk0x64 == 2) {
+	if (driver && driver->m_unk0x64 == tRacerTypeMarsBoss) {
 		if (p_name.FUN_inline_Equals(&g_hitByCorkScrew)) {
 			driver->HitRacerWithWeapon(4, 255.0f, 0);
 		}

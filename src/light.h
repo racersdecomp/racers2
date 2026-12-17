@@ -89,8 +89,8 @@ public:
 	int m_switchedOn;   // 0x30 PS2 cLight::SwitchedOn
 	int m_pertinent;    // 0x34 PS2 cLight::Pertinent
 	int m_internalID;   // 0x38 PS2 cLight::InternalID (unsigned int on PS2)
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void DeleteLight(); // PS2-DECL: cLight::DeleteLight()
+public: // PS2 method names
+	void DeleteLight(); // PS2 cLight::DeleteLight(): void (the PS2 body returns no value); no PC body identified
 };
 
 struct _D3DLIGHT8;

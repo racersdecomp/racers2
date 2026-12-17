@@ -608,7 +608,7 @@ void cSecondaryManager::StartMenu(eMenuType p_menu)
 {
 	m_secState = tSSMenu;
 	gTheGameManager.m_pMenuManager->StartMenu(p_menu, tMenuControlSecondaries);
-	m_pBackGroundManager->SetMode(2);
+	m_pBackGroundManager->SetMode(tBackGroundModeFollowState);
 	m_pMenuBoxManager->SwitchOnOff(1);
 	m_pCircularThing->SwitchOnOff(1);
 	m_pCheatDetector->Clear();
@@ -619,7 +619,7 @@ void cSecondaryManager::RestartMenu()
 {
 	m_secState = tSSMenu;
 	gTheGameManager.m_pMenuManager->RestartMenu(tMenuControlSecondaries, tMenuTypeInvalid);
-	m_pBackGroundManager->SetMode(2);
+	m_pBackGroundManager->SetMode(tBackGroundModeFollowState);
 	m_pMenuBoxManager->SwitchOnOff(1);
 	m_pCircularThing->SwitchOnOff(1);
 }
@@ -800,7 +800,7 @@ void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 	}
 
 	if (m_secState != tSSMenu && m_secState != tSSLoad && m_secState != tSSSave && m_secState != tSSCheckSpace) {
-		m_pBackGroundManager->SetMode(0);
+		m_pBackGroundManager->SetMode(tBackGroundModeOff);
 		m_pMenuBoxManager->SwitchOnOff(0);
 		m_pCircularThing->SwitchOnOff(0);
 	}
@@ -1952,7 +1952,7 @@ void cSecondaryManager::StartTheRace(int p_a)
 	gTheGameManager.m_waiting = 0;
 	m_secState = tSSSleep;
 	if (p_a) {
-		m_pBackGroundManager->SetMode(0);
+		m_pBackGroundManager->SetMode(tBackGroundModeOff);
 		m_pMenuBoxManager->SwitchOnOff(0);
 		m_pCircularThing->SwitchOnOff(0);
 	}

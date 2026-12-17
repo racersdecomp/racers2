@@ -388,7 +388,7 @@ void cDisplay::FUN_004dcf30(cRenderGroup& p_group)
 		m_unk0xc70a0 = 0;
 	}
 	if (material->m_pCallback != 0) {
-		material->m_pCallback(material, 0);
+		material->m_pCallback(material, tMaterialCallbackDraw);
 	}
 	material->FUN_004fb7f0(&m_drawMaterial);
 	if (m_materialColourOverride == 1) {

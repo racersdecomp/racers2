@@ -27,7 +27,7 @@ cSecondaryBackGroundManager::cSecondaryBackGroundManager()
 // FUNCTION: LEGORACERS2 0x4267e0
 void cSecondaryBackGroundManager::Initialise()
 {
-	m_mode = 0;
+	m_mode = tBackGroundModeOff;
 	m_fading = 0;
 	m_current = -1;
 	m_target = -1;
@@ -47,8 +47,8 @@ void cSecondaryBackGroundManager::ShutDown()
 // FUNCTION: LEGORACERS2 0x426820
 void cSecondaryBackGroundManager::Update(float p_dt)
 {
-	if (m_mode != 0 && m_TexturesLoaded != 0) {
-		if (m_mode == 2) {
+	if (m_mode != tBackGroundModeOff && m_TexturesLoaded != 0) {
+		if (m_mode == tBackGroundModeFollowState) {
 			m_target = GetNextMenuBackGround();
 		}
 		cOverlayTextureManager* table = gTheGameManager.m_pOverlayTextureManager;

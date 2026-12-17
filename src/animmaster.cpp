@@ -42,7 +42,7 @@ void cAnimMaster::InitialiseObject()
 	m_cache = cAnimHandler::GetHandler();
 	SetupAllAnimsInSkeleton();
 	ActivateAllAnims();
-	m_mode = 2;
+	m_mode = tAnimMasterModeAuto;
 	m_runState = 0;
 	m_runSpeed = 1.0f;
 }
@@ -75,9 +75,9 @@ int cAnimMaster::UpdateObject(float p_dt)
 	int snap;
 
 	switch (m_mode) {
-	case 2:
+	case tAnimMasterModeAuto:
 		ProcessAutoAnimation(p_dt);
-	case 1:
+	case tAnimMasterModeManual:
 		break;
 	default:
 		return 0;
@@ -241,7 +241,7 @@ void cAnimMaster::ResetAnimations()
 		}
 	}
 
-	if (m_mode == 2) {
+	if (m_mode == tAnimMasterModeAuto) {
 		m_runState = 0;
 	}
 }

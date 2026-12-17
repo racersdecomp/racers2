@@ -140,7 +140,7 @@ void cLegoMiniFig::InitialiseObject()
 		MyInitHeadGM.m_model = model;
 		m_unk0x68 = (cLegoSkeleton*) new cGeneralMobileFadable(8, &MyInitHeadGM);
 		m_unk0x68->GetControl().SetNoAutoDelete(1);
-		m_unk0x64->FUN_004c2770(70.0f);
+		m_unk0x64->SetHeadMaxViewAngle(70.0f);
 		m_unk0xd8 = -1;
 		m_unk0xdc = -1;
 		m_unk0xe0 = -1;

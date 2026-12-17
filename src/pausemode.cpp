@@ -104,7 +104,7 @@ void cPauseMode::UpdatePauseMode()
 }
 
 // FUNCTION: LEGORACERS2 0x4bb8f0
-void cPauseMode::FUN_004bb8f0(float p_delay)
+void cPauseMode::SetTimeBlock(float p_delay)
 {
 	m_timerEnd = GetCurrentTimeInSeconds() + p_delay;
 }

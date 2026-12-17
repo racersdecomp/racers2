@@ -366,7 +366,7 @@ int cReverbAreaManager::UpdateObject(float p_time)
 			}
 		}
 		else {
-			CameraHasJumped(i, &pos);
+			SetReverbArea(i, pos);
 		}
 
 		m_lastPos[i] = pos;
@@ -423,9 +423,9 @@ void cReverbAreaManager::ExitPauseMode()
 }
 
 // FUNCTION: LEGORACERS2 0x43dbf0
-void cReverbAreaManager::CameraHasJumped(int p_index, const Vector* p_pos)
+void cReverbAreaManager::SetReverbArea(int p_index, const Vector& p_pos)
 {
-	cReverbArea* area = GetReverbArea(*p_pos);
+	cReverbArea* area = GetReverbArea(p_pos);
 	if (area == 0) {
 		LeaveArea(p_index, 0);
 		return;

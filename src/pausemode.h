@@ -30,7 +30,7 @@ public:
 	void ProcessPause();                          // pause now
 	void ProcessUnpause();                          // unpause now
 	void UpdatePauseMode();                          // per-frame update
-	void FUN_004bb8f0(float p_delay);             // start a timer running out after p_delay seconds
+	void SetTimeBlock(float p_delay);             // start a timer running out after p_delay seconds
 	int IsPauseTimeBlockOn();                           // timer still running // PS2? cPauseMode::GetCurrentTimeInSeconds
 	void CleanupPossiblePauseLock();                          // cancel a pause request
 
@@ -44,8 +44,6 @@ public:
 	float m_time;                 // 0x6c time of the last update
 	float m_timerEnd;             // 0x70 -1 when no timer is running
 	cPauseModeController* m_listener;   // 0x74
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void SetTimeBlock(float); // PS2-DECL: cPauseMode::SetTimeBlock(float)
 };
 
 // Base of the objects that are told about pausing (vtable 0x52f5d8 is a subclass's; no vtable

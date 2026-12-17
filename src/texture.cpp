@@ -458,7 +458,7 @@ int cRenderer::LoadMaterial(const sMaterialInfo& p_desc, int p_shared)
 						m_pMaterials[i].FUN_004c0670(m_pMaterialAnimators[j].m_callback);
 						cMaterial* material = &m_pMaterials[i];
 						if (material->m_pCallback != 0) {
-							material->m_pCallback(material, 2);
+							material->m_pCallback(material, tMaterialCallbackCreate);
 						}
 						break;
 					}
@@ -485,7 +485,7 @@ void cRenderer::FUN_004c0910()
 		do {
 			cMaterial* material = m_pAnimatedMaterials[i];
 			if (material->m_pCallback != 0) {
-				material->m_pCallback(material, 3);
+				material->m_pCallback(material, tMaterialCallbackPreUpdate);
 			}
 			i++;
 		} while (i < m_numAnimatedMaterials);
@@ -495,7 +495,7 @@ void cRenderer::FUN_004c0910()
 		do {
 			cMaterial* material = m_pAnimatedMaterials[i];
 			if (material->m_pCallback != 0) {
-				material->m_pCallback(material, 1);
+				material->m_pCallback(material, tMaterialCallbackUpdate);
 			}
 			i++;
 		} while (i < m_numAnimatedMaterials);

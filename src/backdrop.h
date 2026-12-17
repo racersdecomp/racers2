@@ -3,6 +3,9 @@
 
 #include "mousecursor.h"
 
+// cSecondaryBackGroundManager::m_mode (SetMode). UNSURE-NAME
+enum eBackGroundMode { tBackGroundModeOff = 0, tBackGroundModeManual = 1, tBackGroundModeFollowState = 2 };
+
 // Front-end background picture made of four tiles (a 2 x 2 grid of sprites, drawn from a run of
 // four entries of the 0x554488 texture table) that cross-fades to the next picture when the
 // menu state changes. The object is 0x3c bytes and is held at +0x80 of the front-end state. The

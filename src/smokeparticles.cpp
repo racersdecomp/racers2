@@ -52,14 +52,14 @@ int cEffectCarSmoke::Update()
 		d += newPos;
 		node->GetVelocity() = d;
 
-		if (node->m_userInts[2] == 1) {
+		if (node->m_userInts[2] == tSmokePhaseDelayed) {
 			node->m_userFloats[0] = node->m_userFloats[0] - cAtomPhysics::PhysicsDeltaTime;
 			if (node->m_userFloats[0] <= 0.0f) {
-				node->m_userInts[2] = 2;
+				node->m_userInts[2] = tSmokePhaseDying;
 				node->m_userFloats[0] = node->m_userFloats[1];
 			}
 		}
-		else if (node->m_userInts[2] == 2) {
+		else if (node->m_userInts[2] == tSmokePhaseDying) {
 			float t = node->m_userFloats[0] - cAtomPhysics::PhysicsDeltaTime;
 			node->m_userFloats[0] = t;
 			if (t <= 0.0f) {
@@ -160,7 +160,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector& p_pos, float p_life, unsigned in
 	if (p_life == 0.0f) {
 		float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01();
 		node->m_userFloats[1] = 3.0f;
-		node->m_userInts[2] = 2;
+		node->m_userInts[2] = tSmokePhaseDying;
 		node->m_userFloats[0] = r * 4.0f + 2.0f;
 		return 1;
 	}
@@ -168,7 +168,7 @@ int cEffectCarSmoke::StartSmokeParticle(Vector& p_pos, float p_life, unsigned in
 	node->m_userFloats[1] = p_life;
 	float half = p_life * 0.5f;
 	float r = cRandom::GetRandomWrapper()->m_float1.FUN_inline_Next01();
-	node->m_userInts[2] = 2;
+	node->m_userInts[2] = tSmokePhaseDying;
 	float t = r * half;
 	node->m_userFloats[0] = t + half;
 	return 1;
@@ -189,7 +189,7 @@ void cEffectCarSmoke::MakeSmokeCloud(Vector& p_center)
 }
 
 // FUNCTION: LEGORACERS2 0x4706d0
-int cEffectCarSmoke::FUN_004706d0(Vector* p_pos, float p_life, unsigned int p_color)
+int cEffectCarSmoke::MakeSmokeMask(Vector& p_pos, float p_life, unsigned int p_color)
 {
-	return StartSmokeParticle(*p_pos, p_life, p_color);
+	return StartSmokeParticle(p_pos, p_life, p_color);
 }

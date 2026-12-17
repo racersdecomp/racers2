@@ -79,7 +79,7 @@ void cSandyBonusGame::Begin(int p_flag)
 	m_unk0x1a0 = 0;
 	m_unk0x1f8 = -1;
 	m_unk0x1fc = 0;
-	m_unk0x200 = 0;
+	m_unk0x200 = tTaxiStateDrivingSolo;
 	m_unk0x1a8 = 0;
 }
 
@@ -103,7 +103,7 @@ void cSandyBonusGame::Restart()
 	m_unk0x1a0 = 0;
 	m_unk0x1f8 = -1;
 	m_unk0x1fc = 0;
-	m_unk0x200 = 0;
+	m_unk0x200 = tTaxiStateDrivingSolo;
 	m_unk0x1a8 = 0;
 }
 
@@ -150,17 +150,17 @@ int cSandyBonusGame::StateActive(float p_time)
 	}
 
 	switch (m_unk0x200) {
-	case 0:
+	case tTaxiStateDrivingSolo:
 		StateDrivingSolo(p_time);
 		return 1;
-	case 1:
+	case tTaxiStateDrivingWithPassenger:
 		StateDrivingWithPassenger(p_time);
 		return 1;
-	case 2:
+	case tTaxiStatePickingUp:
 		StatePickingUp(p_time);
 		m_gameTimer = p_time + m_gameTimer;
 		return 1;
-	case 3:
+	case tTaxiStateDroppingOff:
 		StateDroppingOff(p_time);
 		m_gameTimer = p_time + m_gameTimer;
 	}
@@ -210,7 +210,7 @@ void cSandyBonusGame::StateDrivingSolo(float p_time)
 			char name[16];
 
 			m_unk0x1f8 = m_unk0x204;
-			m_unk0x200 = 2;
+			m_unk0x200 = tTaxiStatePickingUp;
 			sprintf(name, "pickup%i", m_unk0x204);
 			m_unk0x1ac = (cBonusSound*) cEventList::GetEventList(name);
 			m_unk0x1a4 = 0;
@@ -236,7 +236,7 @@ void cSandyBonusGame::StateDrivingWithPassenger(float p_time)
 	if (delta.GetLengthSquared() < k_unk0x53474c) {
 		char name[16];
 
-		m_unk0x200 = 3;
+		m_unk0x200 = tTaxiStateDroppingOff;
 		m_unk0x1b8[m_unk0x1f8] = 3;
 		m_pRacer->SetIgnoreControllerInputs(1);
 		m_pRacer->StopPlayerMoving(1);
@@ -254,7 +254,7 @@ void cSandyBonusGame::StatePickingUp(float p_time)
 	case 1:
 		if (!m_unk0x1ac->IsRunning()) {
 			m_pRacer->FreezePlayer(0);
-			m_unk0x200 = 1;
+			m_unk0x200 = tTaxiStateDrivingWithPassenger;
 			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(tScreenFadeIn, 0);
 			return;
 		}
@@ -290,7 +290,7 @@ void cSandyBonusGame::StateDroppingOff(float p_time)
 	case 1:
 		if (!m_unk0x1b0->IsRunning()) {
 			m_pRacer->FreezePlayer(0);
-			m_unk0x200 = 0;
+			m_unk0x200 = tTaxiStateDrivingSolo;
 			RemoveMinifigAndUpdateScore();
 			gTheGameManager.m_pSecondaryEffectsManager->m_pScreenFades->ScreenFade(tScreenFadeIn, 0);
 			return;
@@ -315,7 +315,7 @@ void cSandyBonusGame::StateDroppingOff(float p_time)
 			}
 
 			m_pRacer->FreezePlayer(0);
-			m_unk0x200 = 0;
+			m_unk0x200 = tTaxiStateDrivingSolo;
 			RemoveMinifigAndUpdateScore();
 			return;
 		}
@@ -379,7 +379,7 @@ void cSandyBonusGame::UpdateMapHUDItems()
 	m_pPlayerOverlay->SetPosition(*pos);
 	m_pPlayerOverlay->SetVisibility(1);
 
-	if (m_unk0x1f8 != -1 && m_unk0x200 == 1) {
+	if (m_unk0x1f8 != -1 && m_unk0x200 == tTaxiStateDrivingWithPassenger) {
 		GetMapDotPosition(*pos, *m_unk0x15c[m_unk0x1f8]->GetPos());
 		m_pTargetOverlay->SetPosition(*pos);
 		m_pTargetOverlay->SetVisibility(m_bShowTarget);
@@ -536,11 +536,11 @@ void cSandyBonusGame::PingThePassengerOutOfTheTaxi()
 // FUNCTION: LEGORACERS2 0x499410
 void cSandyBonusGame::DropAllPickups()
 {
-	if (m_unk0x200 == 1) {
+	if (m_unk0x200 == tTaxiStateDrivingWithPassenger) {
 		m_pGuardSound->StartSound();
 		PingThePassengerOutOfTheTaxi();
 		m_unk0x1a8 = 3.0f;
-		m_unk0x200 = 0;
+		m_unk0x200 = tTaxiStateDrivingSolo;
 		m_numCarriedItems = 0;
 	}
 }

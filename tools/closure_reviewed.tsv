@@ -332,3 +332,18 @@ objectfactory.cpp	desc	n/a	MakeGameObj(int, void*) as PS2; names no desc struct	
 objectlist.cpp	desc	done	cObject(eObjType, sInitCObject*, cAtomPhysics*) as PS2 (HIGH 0x4a2e20); sObjectDesc : sInitCObject	son217
 patch.cpp	desc	done	g_patchInit is sInitCObject; factory passes sInitGeneralStatic* to cGeneralStatic	son217
 pausemode.cpp	desc	done	cPauseMode(sInitCObject&): head-only desc, no PS2 ctor symbol	son217
+bonusvortex.cpp	enum	r != -2	sentinel: FUN_004112b0 returns -2 for "no vortex here"; the other values are bonus indexes / undetermined	son222
+carbuildercollision.cpp	enum	^\s*case [23]:	p_rot is a count of quarter turns (0..3), not a state	son222
+checkpoint.cpp	enum	group (==|!=) 0xfc	layer number sentinel 0xfc = all layers (same as aitrack)	son222
+cinecontroller.cpp	enum	priority == 9	cinematic interest rating, a numeric priority (GetCinematicInterestRating returns 0..10)	son222
+fxclients.cpp	enum	^\s*case 2:	random pick index 0..3 (FloatToInt of a random) choosing a colour pair	son222
+hullnode.cpp	enum	0x82	sentinel: the one type tag stored first in a serialized collision model; no second named value	son222
+legocar.cpp	enum	m_type != 100	sentinel: sSurface::m_type is a surface priority from data, 100 = magnetic surface; no second named value	son222
+skelmobile.cpp	enum	m_type == 100	sentinel: sSurface::m_type 100 = magnetic surface, same value as legocar; no second named value	son222
+unk44ca50.cpp	enum	m_unk0xf4 == 100	sentinel: the owner surface record m_type (sSurface at +0xe4), 100 = magnetic surface	son222
+unk44ca50.cpp	debt	sUnk0x44cbe0Owner\*? m_owner|->m_unk0xf4	DEBT: sUnk0x44cbe0Owner is a stand-in for the racer car physics params (+0xd8 flags, +0xf4 = sSurface::m_type); owner: structure slot	son222
+maths.cpp	enum	^\s*case 2: \{	index of the largest matrix diagonal element (0..2), not a state	son222
+mouse.cpp	enum	^\s*case 2:	p_axis is an axis index (0 X, 1 Y, 2 Z), not a state	son222
+splinelinker.cpp	enum	^\s*case 2:	ConvertInitDataToNewFormat switch on the init-data command, not a state (as splineskeleton)	son222
+unk4e6390.cpp	enum	LayerNumber != 0xff	layer number sentinel 0xff = do not create the object	son222
+unk4e6390.cpp	desc	n/a	loader only: reads a generic record buffer as sObjectDesc (the common head) to test the layer; no per-class desc	son222

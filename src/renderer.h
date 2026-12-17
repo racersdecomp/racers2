@@ -114,6 +114,14 @@ inline void cPrimitiveBuffer::FUN_inline_AddIndices(const unsigned short* p_src,
 
 // Material returned by the renderer's GetMaterial. The name is a guess.
 struct cMaterial;
+// p_mode of a material callback: Draw from cDisplay as the material is selected, Update and PreUpdate once a frame
+// (cRenderer::FUN_004c0910), Create when the material is made. UNSURE-NAME
+enum eMaterialCallbackMode {
+	tMaterialCallbackDraw = 0,
+	tMaterialCallbackUpdate = 1,
+	tMaterialCallbackCreate = 2,
+	tMaterialCallbackPreUpdate = 3
+};
 typedef void (*tMaterialCallback)(cMaterial* p_material, int p_mode);
 
 // Four colour bytes (passed by value inside sMaterialParams): cRGBA.

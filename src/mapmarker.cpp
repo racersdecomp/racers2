@@ -181,7 +181,7 @@ void cHUD::UpdateMap()
 		for (int i = 0; i < gpRaceData->m_numberOfRacers; i++) {
 			cOverlay* dot = m_sprites[0x12 + i];
 			cRacerGhostCar* replay = ((cLegoRacer*) gpRaceData->m_pRacer[i])->m_unk0x11c;
-			if (replay && replay->m_unk0x46530 == 2 && replay->m_unk0x00 == 0) {
+			if (replay && replay->m_unk0x46530 == tGhostModePlayback && replay->m_unk0x00 == 0) {
 				dot->SetVisibility(0);
 			}
 			else {

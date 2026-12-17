@@ -12,6 +12,9 @@
 // gTheGameManager.m_pEffectsManager is the effects manager (cEffectsManager, effectsmanager.h); its m_unk0x5c (cEffectWind)
 // is the camera-like object whose 0x47b400 returns a random offset vector scaled by the argument.
 
+// cParticle::m_userInts[2] of a smoke particle. UNSURE-NAME
+enum eSmokePhase { tSmokePhaseDelayed = 1, tSmokePhaseDying = 2 };
+
 // SIZE 0x40c
 // VTABLE: LEGORACERS2 0x532d28
 class cEffectCarSmoke : public cEffectRenderer {
@@ -27,13 +30,11 @@ public:
 	int StartSmokeParticle(Vector& p_pos, float p_life, unsigned int p_color); // add a particle
 	void MakeSmokeCloud(Vector& p_center);                                 // ring of 64 particles
 	void MakeSmokePuff(Vector& p_pos, int p_count); // PS2 (dead-stripped there); no PC code found
-	int FUN_004706d0(Vector* p_pos, float p_life, unsigned int p_color);
+	int MakeSmokeMask(Vector& p_pos, float p_life, unsigned int p_color);
 
 	cParticle* m_particles[0x100]; // 0x004
 	int m_count;                          // 0x404
 	int m_texture;                        // 0x408
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void MakeSmokeMask(Vector&, float, unsigned int); // PS2-DECL: cEffectCarSmoke::MakeSmokeMask(Vector&,float,unsigned int)
 };
 
 #endif // SMOKEPARTICLES_H

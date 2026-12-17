@@ -5,6 +5,9 @@
 #include "objectlist.h"
 
 
+// cDemoManager::m_state, named after the PS2 Sleep / StateCountdown / StateActive / StateMenu. UNSURE-NAME
+enum eDemoState { tDemoStateAsleep = 0, tDemoStateCountdown = 1, tDemoStateActive = 2, tDemoStateMenu = 3 };
+
 // Idle / attract mode: after 45 seconds without input on the front end it starts one of five
 // demo races (the table at 0x53e390), then shows a text prompt (string 0x2b) while it runs. The
 // name and the meaning of the states are guesses from behaviour. It is built by the game-mode

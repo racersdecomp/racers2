@@ -33,8 +33,8 @@ public:
 	float m_duration;      // 0x0c
 	float m_rate;          // 0x10 1 / m_duration
 	float m_speed;         // 0x14 time scale
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void Shutdown(); // PS2-DECL: cEffectScreenFades::Shutdown()
+public: // PS2 method names
+	void Shutdown(); // PS2 cEffectScreenFades::Shutdown(): a tail call to ReturnOverlay, hence void; no PC body identified
 };
 
 #endif // FADE_H

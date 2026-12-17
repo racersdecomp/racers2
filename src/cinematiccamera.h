@@ -59,7 +59,7 @@ public:
 	virtual int HasTrackSpline() { return m_trackSpline != 0; }
 
 	void SetSpline(cObject* p_spline);
-	cCinematicSpline* FUN_0045b5c0();
+	cCinematicSpline* GetSpline();
 	void SetTrackSpline(const cUnk0x45b5d0Obj* p_target);
 	float GetTrackPosition(const Vector* p_pos);
 
@@ -72,8 +72,6 @@ public:
 	Vector m_unk0x90;           // 0x90
 	float m_unk0x9c;           // 0x9c
 	int m_unk0xa0;             // 0xa0
-public: // PS2-DECL block: PS2 method names; return types unknown (void placeholder), all UNSURE-SIG
-	void GetSpline(); // PS2-DECL: cCinematicCamera::GetSpline()
 };
 
 // Marker object for a camera or target position ("cCinematicTarget"), 0x64 bytes.
