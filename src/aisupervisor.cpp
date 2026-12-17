@@ -75,7 +75,7 @@ cLegoRacer* cLegoRacer::m_CDMuteLastRacer;
 cLegoRacer::cLegoRacer(sInitLegoRacer* p_desc)
 	: cObject(tGeneral, p_desc, 0), m_racerID(p_desc->m_racerID), m_networkID(p_desc->m_networkID),
 	  m_racerType(p_desc->m_racerType), m_racerControl(p_desc->m_controlType),
-	  m_controlType(p_desc->m_controlType), m_fadeValue(0), m_unk0x74(p_desc->m_wheelUpgrade),
+	  m_controlType(p_desc->m_controlType), m_fadeValue(0), m_wheelUpgrade(p_desc->m_wheelUpgrade),
 	  m_shieldUpgrade(p_desc->m_shieldUpgrade), m_engineUpgrade(p_desc->m_engineUpgrade), m_renderInAllCameras(1),
 	  m_renderCamera(0), m_aiSupervisor(0), m_aiObject(0), m_camera((cCamera*) p_desc->m_pCamera), m_snapCamera(0),
 	  m_racerFlags(0), m_gripLoss(0), m_raceProgress(0), m_startBoost(0), m_torqueScale(1.0f), m_positionOffset(0.0f, 0.0f, 0.0f),

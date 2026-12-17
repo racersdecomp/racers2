@@ -164,7 +164,7 @@ public:
 	Vector m_renderOffset; // 0x208 body-local offset of the drawn car from its physics body. UNSURE-NAME
 	unsigned int m_carFlags; // 0x214 1 terrain surface read, 2 object surface read, 4 boosting, 8 last step had 1. UNSURE-NAME
 	float m_torqueBonus; // 0x218 twice the driver's 0x7c; adds to engine torque. UNSURE-NAME
-	float m_gripBonus; // 0x21c the driver's 0x74; half of it adds to surface grip. UNSURE-NAME
+	float m_gripBonus; // 0x21c the racer's m_wheelUpgrade; half of it adds to surface grip. UNSURE-NAME
 	float m_damageResistance; // 0x220 the driver's 0x78; reduces hit strength in adventure races. UNSURE-NAME
 	float m_engineTime; // 0x224 rises from 0.3 to 5 after the start; scales some engine volumes. UNSURE-NAME
 	int m_engineSound; // 0x228 eEngineSound. UNSURE-NAME
