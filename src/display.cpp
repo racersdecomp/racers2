@@ -392,7 +392,7 @@ cTexture::cTexture() : cTextureObject(0)
 // FUNCTION: LEGORACERS2 0x4abe80
 int cTexture::UsesDefaultSkyBox()
 {
-	return m_mip.m_bit1;
+	return m_defaultSkybox;
 }
 
 // 0x4abe90 (sCounterPair) and 0x4abea0 (sRenderStateNode) are inline constructors emitted here.

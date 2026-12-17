@@ -323,14 +323,6 @@ struct sTextureD3DFlags {
 	unsigned int m_format : 16; // bits 6-21: index into cDisplay::m_textureFormats (bpp code); bits 22-31 unused
 };
 
-// cTexture+0x90.
-struct sTextureMipBits {
-	unsigned short m_bit0 : 1;   // bit 0
-	unsigned short m_bit1 : 1;   // bit 1
-	unsigned short m_unk2 : 7;   // bits 2-8
-	unsigned short m_levels : 7; // bits 9-15: mip level count
-};
-
 // Texture (PS2 cTexture, Textures.cpp): the renderer's 800 texture slots; cDisplay holds them at 0x38d8
 // (constructor 0x4abe50). The base cTextureObject (model.h) has the id at +4, the flags at +6 (bit 0 in use,
 // bit 1 load pending, bits 6-13 name hash) and the name at +8. The load / release / lookup methods are in
@@ -384,11 +376,11 @@ public:
 	short m_height;                       // 0x8a
 	short m_mapType;                      // 0x8c type (3: normal map, 9: sky box)
 	short m_alphaMapType;                      // 0x8e
-	union {
-		unsigned short m_shared;         // 0x90
-		sTextureMipBits m_mip;            // 0x90
-	};
-	char m_unk0x92[2];                    // 0x92
+	unsigned short m_shared : 1;          // 0x90 bit 0
+	unsigned short m_defaultSkybox : 1;   // 0x90 bit 1
+	unsigned short m_bitsPerPixel : 7;    // 0x90 bits 2-8
+	unsigned short m_mipMapLevels : 7;    // 0x90 bits 9-15
+	// PC only (Direct3D); PS2 cTexture ends at 0x94:
 	IDirect3DBaseTexture8* m_d3dTextures[2]; // 0x94 (0x98 is the one tested by 0x4da020)
 	union {
 		unsigned int m_d3dFlags;          // 0x9c

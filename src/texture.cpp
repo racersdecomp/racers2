@@ -103,9 +103,9 @@ cTextureObject* cRenderer::CreateTGATexture(const char* p_name, eMapType p_type,
 void cTexture::Initialise(const char* p_name, eMapType p_type, int p_flag)
 {
 	unsigned char hash;
-	m_shared = (short) (char) (p_flag & 1) | (m_shared & 0xfffe);
+	m_shared = (char) p_flag;
 	strcpy(m_name, p_name);
-	m_shared &= 0xfffd;
+	m_defaultSkybox = 0;
 	m_mapType = p_type;
 	m_alphaMapType = 0;
 	hash = ComputeHash(m_name);
@@ -126,7 +126,7 @@ int cTexture::Load()
 			int i;
 			for (i = len; i >= 0 && m_name[i] != '\\'; i--) {
 			}
-			m_shared = ((short) (char) ((strcmp(m_name + i + 1, "DEFAULT SKY BOX.TGA") == 0) & 1) << 1) | (m_shared & 0xfffd);
+			m_defaultSkybox = (char) (strcmp(m_name + i + 1, "DEFAULT SKY BOX.TGA") == 0);
 		}
 		if (m_mapType == tMapTypeReflect && gpRenderer->AreCubeTexturesAvailable() == 1) {
 			char name[0x84];
@@ -182,7 +182,7 @@ int ComputeHash(const char* p_str)
 // FUNCTION: LEGORACERS2 0x4bffd0
 int cTexture::IsTextureTheSame(const char* p_name, unsigned int p_hash, eMapType p_type)
 {
-	if ((m_statusWord & 1) != 0 && (m_shared & 1) != 0 && ((m_statusWord & 0x3fc0) >> 6) == p_hash) {
+	if ((m_statusWord & 1) != 0 && m_shared != 0 && ((m_statusWord & 0x3fc0) >> 6) == p_hash) {
 		if (strcmp(m_name, p_name) == 0 && m_mapType == p_type) {
 			return 1;
 		}
