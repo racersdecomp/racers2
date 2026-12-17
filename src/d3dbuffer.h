@@ -11,15 +11,15 @@
 struct sSurfaceInfo; // display.h
 
 
-// Direct3D 8 vertex and index buffer management (0x4e9400 - 0x4ea420). The class names are guesses.
+// Direct3D 8 vertex and index buffer management. Class names are ours. UNSURE-NAME
 
-// A block of memory that D3D buffer data is carved out of, 0x14 bytes.
+// A block of system memory that index data is carved out of, 0x14 bytes; freed with its last user.
 struct sD3DAlloc {
 	sD3DAlloc() : m_base(0) {}
 
-	int FUN_004ea360(int p_size);
-	void FUN_004ea3b0(int p_size, void** p_out);
-	void FUN_004ea3e0();
+	int Allocate(int p_size);
+	void Suballocate(int p_size, void** p_out);
+	void Release();
 
 	int m_total;     // 0x00
 	int m_remaining; // 0x04
@@ -35,19 +35,19 @@ struct sD3DVertexBufferFlags {
 	unsigned int m_locked : 2; // 1 read, 2 write
 };
 
-// One Direct3D vertex buffer together with the local copy kept in system memory, 0x24 bytes.
+// One Direct3D vertex buffer, shared by several vertex buffer objects, with its system memory copy; 0x24 bytes.
 struct sD3DVertexBuffer {
 	sD3DVertexBuffer() : m_buffer(0), m_local(0) { m_flagsRaw &= 0xfffffff2; }
-	~sD3DVertexBuffer(); // inline in display.cpp (only g_display's arrays are destroyed)
+	~sD3DVertexBuffer(); // inline in display.cpp
 
-	int FUN_004ea080(int p_flags, int p_count, int p_texCount, int p_dynamic);
-	int FUN_004ea130();
-	void FUN_004ea180();
-	void FUN_004ea1e0(int p_count, int* p_outFirst, void** p_outData);
-	void* FUN_004ea220(int p_first, int p_count, int p_write, int p_discard);
-	void FUN_004ea2d0();
-	void FUN_004ea2f0();
-	void FUN_004ea340();
+	int Initialise(int p_flags, int p_count, int p_texCount, int p_dynamic);
+	int CreateDeviceBuffer();
+	void Upload();
+	void ReserveVertices(int p_count, int* p_outFirst, void** p_outData);
+	void* Lock(int p_first, int p_count, int p_write, int p_discard);
+	void Unlock();
+	void Release();
+	void ReleaseDeviceBuffer();
 
 	IDirect3DVertexBuffer8* m_buffer; // 0x00
 	union {
@@ -65,16 +65,15 @@ struct sD3DVertexBuffer {
 
 // Flag bits of an index buffer (at 0x2c).
 struct sD3DIndexBufferFlags {
-	unsigned int m_bit0 : 1;
-	unsigned int m_bit1 : 1;
-	unsigned int m_bit2 : 1;
+	unsigned int m_used : 1;                  // slot taken
+	unsigned int m_directAccessRequested : 1; // SetDirectAccess argument
+	unsigned int m_directAccess : 1;          // Open locks the Direct3D buffer itself
 	unsigned int m_bit3 : 1;
-	unsigned int m_bit4 : 1;
+	unsigned int m_modifiable : 1;            // SetModifiable; restored first after a device loss
 };
 
-// One Direct3D index buffer, 0x30 bytes: the PC platform index buffer (name ours, UNVERIFIED; PS2 analogue
-// cPS2PrimitiveBuffer). Evidence for the base: its inlined destructor in g_display's teardown (0x4ab470) stores 0x535538,
-// runs its own release, then stores 0x53551c and runs cPrimitiveBuffer's release (0x4ab560's body).
+// One Direct3D index buffer, 0x30 bytes: the PC platform index buffer (PS2 analogue cPS2PrimitiveBuffer).
+// UNSURE-NAME
 // VTABLE: LEGORACERS2 0x535538
 class cD3DPrimitiveBuffer : public cPrimitiveBuffer {
 public:
@@ -89,9 +88,9 @@ public:
 	virtual void Optimise() = 0; // pure in the original (_purecall in the vtable)
 	virtual void* GetHardwareBuffer() { return m_buffer; } // 0x4ab850 (shared with cD3DVertexBuffer::GetVertexSize)
 
-	int FUN_004e9ef0();
-	void FUN_004e9f20();
-	void FUN_004e9f40();
+	int CreateDeviceBuffer();
+	void ReleaseDeviceBuffer();
+	void Upload();
 
 	IDirect3DIndexBuffer8* m_buffer;   // 0x18
 	unsigned short* m_saved;           // 0x1c m_vertexIndices while the buffer is locked
@@ -107,20 +106,17 @@ public:
 
 // Flag bits of a vertex buffer object (at 0x4c).
 struct sVertexBufferObjectFlags {
-	unsigned int m_bit0 : 1;
-	unsigned int m_bit1 : 1; // backed by a Direct3D buffer
+	unsigned int m_directAccessRequested : 1; // SetDirectAccess argument
+	unsigned int m_directAccess : 1;          // Open locks the Direct3D buffer itself
 	unsigned int m_unk : 2;
 	unsigned int m_locked : 2;
 };
 
-// Vertex data in memory, PS2 cSourceVertexBuffer (Setup in Splines.cpp; the PC string "cSourceVertexBuffer" tags
-// its allocations), read by cD3DVertexBuffer::AddVertices / Copy. Built on the stack by the spline / AI-track
-// cross sections and new'd (two of them) by the occlusion determiner.
+// Vertex data in memory (PS2 cSourceVertexBuffer), read by cD3DVertexBuffer::AddVertices and Copy.
 class cSourceVertexBuffer {
 public:
 	cSourceVertexBuffer() {}
-	// Lays out the vertex and allocates owned data for p_count vertices (op63: every PC site that built one with a
-	// layout allocated right after it - aitrack.cpp, spline.cpp, occlusion.cpp's new-expression arm).
+	// Lays out the vertex and allocates owned data for p_count vertices.
 	cSourceVertexBuffer(unsigned short p_flags, short p_count, int p_texCount, int p_align)
 	{
 		Setup(p_flags, p_count, p_texCount, p_align);
@@ -128,8 +124,7 @@ public:
 		m_data = (char*) mm->GetMemory(m_numVertices * m_stride, "cSourceVertexBuffer");
 		m_owned = 1;
 	}
-	// PS2 cSourceVertexBuffer::~cSourceVertexBuffer() (multidef in AI System / Models / Splines / Terrain Oclusion):
-	// frees owned data (was sVertexBufferData's destructor and file-local copies, op63).
+	// Frees owned data.
 	~cSourceVertexBuffer()
 	{
 		if (m_owned && m_data) {
@@ -139,7 +134,7 @@ public:
 	}
 
 	// FUNCTION: LEGORACERS2 0x4b5f10
-	void Setup(unsigned int p_flags, int p_count, int p_texCount, int p_align) // lay out the vertex (aitrack.cpp)
+	void Setup(unsigned int p_flags, int p_count, int p_texCount, int p_align) // lay out the vertex
 	{
 		m_stride = 0;
 		m_numVertices = p_count;
@@ -182,12 +177,11 @@ public:
 
 	char* GetTextureCoords() { return m_cursor + m_texCoordOffset; }
 	char* GetTextureCoords(int p_index) { return m_data + m_stride * p_index + m_texCoordOffset; }
-	// Per-vertex writers (op63). No PS2 symbol (inlined at every site); names and signatures from the sibling
-	// cPS2VertexBuffer interface (SetVector / SetNormal / SetTextureCoord(int, ...)). UNSURE-NAME.
+	// Per-vertex accessors, named after the cPS2VertexBuffer interface. UNSURE-NAME
 	Vector* GetVector() { return (Vector*) (m_cursor + m_positionOffset); }
 	Vector* GetVector(int p_index) { return (Vector*) (m_data + m_stride * p_index + m_positionOffset); }
 	void SetNextVertex() { m_cursor += m_stride; }
-	int GetNumTextureCoords() const { return m_texCount; } // op64 (d3dbuffer.cpp)
+	int GetNumTextureCoords() const { return m_texCount; }
 	void SetVector(int p_index, const Vector& p_v) { *(Vector*) (m_data + m_stride * p_index + m_positionOffset) = p_v; }
 	void SetNormal(int p_index, const Vector& p_v) { *(Vector*) (m_data + m_stride * p_index + m_normalOffset) = p_v; }
 	void SetTextureCoord(int p_index, const sVec2& p_uv) { *(sVec2*) (m_data + m_stride * p_index + m_texCoordOffset) = p_uv; }
@@ -206,10 +200,8 @@ public:
 	char* m_cursor;             // 0x24
 };
 
-// The vertex data of a vertex buffer object: cSourceVertexBuffer as cD3DVertexBuffer's base at +0x08. Evidence:
-// the inlined cD3DVertexBuffer destructor in 0x4ab470 converts `this ? this + 8 : 0` and then frees m_data
-// when owned (this base's destructor, written there by hand: see display.cpp); the constructor 0x4abde0
-// stores the layout of format 0xb (position, normal, one texture set, stride 0x20) before the vtable.
+// The vertex data of a vertex buffer object (cD3DVertexBuffer's base at +0x08). It starts with format 0xb:
+// position, normal and one texture coordinate set, stride 0x20.
 struct sVertexBufferData : public cSourceVertexBuffer {
 	sVertexBufferData()
 	{
@@ -225,10 +217,8 @@ struct sVertexBufferData : public cSourceVertexBuffer {
 	}
 };
 
-// The PC vertex buffer, 0x50 bytes: the platform implementation of the abstract cVertexBuffer
-// (vertexbuffer.h; PS2 analogue cPS2VertexBuffer). The PC class name is unknown: no string or RTTI names
-// it (cD3DVertexBuffer is ours, UNVERIFIED). 0x04 is the base's Modifiable; the vertex data 0x08-0x2f is
-// the base sVertexBufferData. Slot 0x20 (Optimise) is pure in the original (_purecall in the vtable).
+// The PC vertex buffer, 0x50 bytes: implements cVertexBuffer (PS2 analogue cPS2VertexBuffer). Optimise is pure
+// in the original vtable. UNSURE-NAME
 // VTABLE: LEGORACERS2 0x535488
 class cD3DVertexBuffer : public cVertexBuffer, public sVertexBufferData {
 public:
@@ -253,7 +243,7 @@ public:
 	virtual int GetVectorOffset();                                         // 0x3c 0x4ab5e0
 	virtual int GetNormalOffset();                                         // 0x40 0x4ab5f0
 	// FUNCTION: LEGORACERS2 0x49a6a0 FOLDED
-	virtual int GetColourOffset() { return m_diffuseOffset; }              // 0x44 (the same body as cLegoRacer2Application::DrawOverdrawMap)
+	virtual int GetColourOffset() { return m_diffuseOffset; }              // 0x44 (body folded with cLegoRacer2Application::DrawOverdrawMap)
 	virtual int GetTextureCoordsOffset();                                  // 0x48 0x4ab600
 	virtual void SetVertex(int p_index);                                   // 0x4c 0x4ab610
 	virtual void SetNextVertex();                                          // 0x50 0x4ab630
@@ -274,15 +264,15 @@ public:
 	virtual void SetTextureCoord(int p_set, const cTextureUV& p_uv);            // 0x90 0x4ab7f0
 	virtual void SetTextureCoord(int p_index, int p_set, const cTextureUV& p_uv); // 0x8c 0x4ab820
 
-	int FUN_004e9560(int p_flags, int p_count, int p_texCount, int p_dynamic);
-	int FUN_004e96a0(sD3DVertexBuffer* p_entry, int p_flags, int p_count, int p_texCount, int p_dynamic);
-	void FUN_004dd8d0(sSurfaceInfo* p_out); // inline, displayrender.cpp: the stream record the display binds
+	int Create(int p_flags, int p_count, int p_texCount, int p_dynamic);
+	int CreateInBuffer(sD3DVertexBuffer* p_entry, int p_flags, int p_count, int p_texCount, int p_dynamic);
+	void GetStreamInfo(sSurfaceInfo* p_out); // inline in displayrender.cpp: what the display needs to bind the stream
 
 	// 0x04: cVertexBuffer::m_modifiable; 0x08-0x2f: sVertexBufferData (m_cursor = current vertex)
 	sD3DVertexBuffer* m_entry;          // 0x30
 	char* m_savedData;                  // 0x34
 	int m_savedStride;                  // 0x38
-	int m_unk0x3c;                      // 0x3c
+	int m_uploadCount;                  // 0x3c: written closes uploaded to the device. UNSURE-NAME (never read)
 	int m_first;                        // 0x40
 	int m_count;                        // 0x44
 	int m_entryFirst;                   // 0x48
@@ -292,9 +282,7 @@ public:
 	};
 };
 
-// The buffer manager is the display object at 0x58b140 (cDisplay, display.h): its arrays of vertex
-// buffer objects, D3D vertex buffers, index buffers and allocation blocks, and the methods
-// 0x4e9420 - 0x4e9640, 0x4e9db0, 0x4e9e10, 0x4e9fd0 and 0x4ea000.
+// cDisplay (display.h) owns the arrays of these buffers and allocation blocks and hands them out.
 
 
 #endif // D3DBUFFER_H
