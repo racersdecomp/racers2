@@ -53,7 +53,7 @@
 0x406080 ??_EcBattleManager@@UAEPAXI@Z FOLDED   # 2 members
 0x406810 ?CheckHumanRacersForButtonPress@cBattleManager@@QAEHH@Z FOLDED   # 2 members
 0x406b00 ??_EcDemoManager@@UAEPAXI@Z FOLDED   # 2 members
-0x406cd0 ?IsEffectAvailable@cDisplay@@UAEHH@Z FOLDED   # 2 members
+0x406cd0 ?IsEffectAvailable@cDisplay@@UAEHH@Z FOLDED   # 3 members
 0x4071d0 ??_EcGameManager@@UAEPAXI@Z FOLDED   # 2 members
 0x409190 ??0Vector@@QAE@XZ FOLDED   # 14 members
 0x40b340 ?Initialise@cEffectScreenFades@@QAEXXZ FOLDED   # 3 members
@@ -174,6 +174,7 @@
 0x4bc000 ??_EcCheckPointSupervisor@@UAEPAXI@Z FOLDED   # 2 members
 0x4bcd80 ??_EcAwardDisplay@@WFI@AEPAXI@Z FOLDED   # 5 members
 0x4bcef0 ?ShutDownObject@cGeneralMobile@@UAEXXZ FOLDED   # 2 members
+0x4c0070 ?Initialise@cMultiFrameTexture@@UAEHPBD@Z FOLDED   # 2 members
 0x4c18c0 ??_EcLapTimer@@UAEPAXI@Z FOLDED   # 2 members
 0x4c1ce0 ??_EcUnk0x53648c@@UAEPAXI@Z FOLDED   # 4 members
 0x4c1d00 ?CreateResource@cUnk0x53648c@@UAEHPBD00HH0@Z FOLDED   # 2 members
@@ -194,4 +195,5 @@
 0x4f71c0 ??_EcWaterSheet@@UAEPAXI@Z FOLDED   # 2 members
 0x5000e0 ??_EcModelAndSpotLight@@UAEPAXI@Z FOLDED   # 2 members
 0x5078b0 ?GetHeadPositionI@CBaseList@@QBEPAU__POSITION@@XZ FOLDED   # 2 members
+0x507ca0 ?Remove@scXSpanList@@QAEHPAUscNodePtr@@@Z FOLDED   # 2 members
 # END foldpins

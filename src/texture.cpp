@@ -201,7 +201,7 @@ void cTexture::Remove()
 	gpRenderer->RemoveTexture(m_id);
 }
 
-// FUNCTION: LEGORACERS2 0x4c0070
+// FUNCTION: LEGORACERS2 0x4c0070 FOLDED
 int cMultiFrameTexture::Initialise(const char* p_name)
 {
 	strcpy(m_name, p_name);
