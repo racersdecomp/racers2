@@ -739,3 +739,4 @@
 0x49ae80	cLegoWorld::InitialiseObject	100	100*	w/son197 2026-12-16	G10 header count (renderer.h: sModelMeshFlags gains union member sRenderEffects m_effects, sRenderEffects moved above it); batch re-solve	full cmp.sh
 0x4e2850	cMaterialList::FUN_004e2850	100	95.19	w/son197 2026-12-16	G10 header count (renderer.h: sModelMeshFlags gains union member sRenderEffects m_effects, sRenderEffects moved above it); batch re-solve	full cmp.sh
 0x4c3540	cFont::Load	100*	99.01%	w/son198@fd846ea4 2026-12-16	G10 header count (renderer.h sMaterialColour -> typedef cRGBA)	real cRGBA type replaces cast view; 99.01 in full build against integration 05d8954a
+0x4c5bb0	cModel::ProduceShadowInfo	100*	99.21	w/son199 2026-12-16	G10 header count (new enums eStencilTestOp/eStencilTestResult/eStencilWriteOp in renderer.h, eRenderPrimitive in display.h)	full cmp.sh
