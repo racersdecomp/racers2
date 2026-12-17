@@ -3,9 +3,8 @@
 
 #pragma comment(lib, "winmm.lib")
 
-// Compilation unit 0x4f4a00 - 0x4f4c30. 0x4f4a00 (jmp thunk) / 0x4f4a10: compiler-generated
-// dynamic initialiser of this unit's copy of DOUBLE_PI (0x6e4e68), from maths.h. 0x4f4a20 / 0x4f4a30:
-// constructor of g_timer. Not annotated.
+// Compilation unit 0x4f4a00 - 0x4f4c30. The compiler-generated initialisers of DOUBLE_PI (from maths.h)
+// and g_timer come first and are not annotated.
 
 // UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x6e4e64
@@ -16,20 +15,19 @@ cMMTimer g_timer;
 cMMTimer* g_pTimer;
 
 // FUNCTION: LEGORACERS2 0x4f4a40
-int cMMTimer::FUN_004f4a40()
+int cMMTimer::Start()
 {
 	if (!g_pTimer) {
 		g_pTimer = &g_timer;
-		return g_timer.FUN_004f4a60();
+		return g_timer.BeginPeriod();
 	}
 
 	return 1;
 }
 
-// Tail-called by FUN_004f4a40 (Ghidra merges the two). Picks a timer resolution of
-// max(wPeriodMin, 5) ms, capped at wPeriodMax.
+// Requests a timer resolution of max(wPeriodMin, 5) ms, capped at wPeriodMax.
 // FUNCTION: LEGORACERS2 0x4f4a60
-int cMMTimer::FUN_004f4a60()
+int cMMTimer::BeginPeriod()
 {
 	TIMECAPS caps;
 	if (timeGetDevCaps(&caps, sizeof(caps)) != TIMERR_NOERROR) {
@@ -46,16 +44,16 @@ int cMMTimer::FUN_004f4a60()
 }
 
 // FUNCTION: LEGORACERS2 0x4f4ad0
-void cMMTimer::FUN_004f4ad0()
+void cMMTimer::Stop()
 {
 	if (g_pTimer) {
-		g_pTimer->FUN_004f4af0();
+		g_pTimer->EndPeriod();
 		g_pTimer = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4f4af0
-void cMMTimer::FUN_004f4af0()
+void cMMTimer::EndPeriod()
 {
 	if (m_period) {
 		timeEndPeriod(m_period);
@@ -64,7 +62,7 @@ void cMMTimer::FUN_004f4af0()
 }
 
 // FUNCTION: LEGORACERS2 0x4f4b10
-int cMMTimer::FUN_004f4b10(MMRESULT* p_id, LPTIMECALLBACK p_callback, UINT p_delay)
+int cMMTimer::StartPeriodicEvent(MMRESULT* p_id, LPTIMECALLBACK p_callback, UINT p_delay)
 {
 	MMRESULT id = timeSetEvent(p_delay, m_period, p_callback, 0, TIME_PERIODIC);
 	*p_id = id;
@@ -72,7 +70,7 @@ int cMMTimer::FUN_004f4b10(MMRESULT* p_id, LPTIMECALLBACK p_callback, UINT p_del
 }
 
 // FUNCTION: LEGORACERS2 0x4f4b40
-void cMMTimer::FUN_004f4b40(MMRESULT* p_id)
+void cMMTimer::KillPeriodicEvent(MMRESULT* p_id)
 {
 	if (*p_id) {
 		timeKillEvent(*p_id);
@@ -81,7 +79,7 @@ void cMMTimer::FUN_004f4b40(MMRESULT* p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4b60
-int cMMTimer::FUN_004f4b60(LPCSTR p_name, HANDLE* p_mutex)
+int cMMTimer::CreateNamedMutex(LPCSTR p_name, HANDLE* p_mutex)
 {
 	HANDLE mutex = CreateMutexA(NULL, FALSE, p_name);
 	*p_mutex = mutex;
@@ -89,7 +87,7 @@ int cMMTimer::FUN_004f4b60(LPCSTR p_name, HANDLE* p_mutex)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4b90
-void cMMTimer::FUN_004f4b90(HANDLE* p_mutex)
+void cMMTimer::CloseMutex(HANDLE* p_mutex)
 {
 	if (*p_mutex) {
 		CloseHandle(*p_mutex);
@@ -98,7 +96,7 @@ void cMMTimer::FUN_004f4b90(HANDLE* p_mutex)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4bb0
-HANDLE cMMTimer::FUN_004f4bb0(LPCSTR p_name, int p_wait)
+HANDLE cMMTimer::LockNamedMutex(LPCSTR p_name, int p_wait)
 {
 	DWORD timeout = 0;
 	HANDLE mutex = OpenMutexA(MUTEX_ALL_ACCESS, FALSE, p_name);
@@ -118,7 +116,7 @@ HANDLE cMMTimer::FUN_004f4bb0(LPCSTR p_name, int p_wait)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4c00
-void cMMTimer::FUN_004f4c00(HANDLE* p_mutex)
+void cMMTimer::UnlockNamedMutex(HANDLE* p_mutex)
 {
 	if (*p_mutex) {
 		ReleaseMutex(*p_mutex);

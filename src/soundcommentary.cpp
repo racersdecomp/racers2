@@ -48,7 +48,7 @@ void cPS2SoundInterface::StreamingSFXShutDown()
 void cPS2SoundInterface::StreamingSFXVol(float p_volume)
 {
 	if (m_commentaryRunning) {
-		m_commentaryPlayer->FUN_004f2560(p_volume);
+		m_commentaryPlayer->SetVolume(p_volume);
 	}
 }
 
@@ -65,7 +65,7 @@ void cPS2SoundInterface::StreamingSFXStop(int p_flush)
 {
 	if (m_commentaryRunning) {
 		if (p_flush) {
-			m_commentaryPlayer->FUN_004f24e0();
+			m_commentaryPlayer->Stop();
 			m_queueHead = 0;
 			m_queueCount = 0;
 			for (int i = 0; i < 8; i++) {
@@ -76,7 +76,7 @@ void cPS2SoundInterface::StreamingSFXStop(int p_flush)
 			return;
 		}
 
-		m_commentaryPlayer->FUN_004f24e0();
+		m_commentaryPlayer->Stop();
 		PlayNextCommentary();
 	}
 }
@@ -97,7 +97,7 @@ int cPS2SoundInterface::QueueCommentary(int p_offset, int p_length)
 	m_queueOffset[slot] = p_offset;
 	m_queueUsed[slot] = 1;
 	m_queueCount++;
-	if (!m_commentaryPlayer->FUN_004f2590() && !m_commentaryPlayer->m_unk0x00) {
+	if (!m_commentaryPlayer->IsBusy() && !m_commentaryPlayer->m_decoderReady) {
 		PlayNextCommentary();
 	}
 
@@ -111,12 +111,12 @@ int cPS2SoundInterface::PlayNextCommentary()
 		return 0;
 	}
 
-	if (m_commentaryPlayer->FUN_004f2590()) {
+	if (m_commentaryPlayer->IsBusy()) {
 		return 0;
 	}
 
 	m_queueCount--;
-	m_commentaryPlayer->FUN_004f2450(m_queueOffset[m_queueHead], m_queueLength[m_queueHead]);
+	m_commentaryPlayer->Play(m_queueOffset[m_queueHead], m_queueLength[m_queueHead]);
 	m_queueLength[m_queueHead] = 0;
 	m_queueOffset[m_queueHead] = 0;
 	m_queueUsed[m_queueHead] = 0;

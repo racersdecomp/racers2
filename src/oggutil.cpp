@@ -31,7 +31,7 @@ struct sAiffCommon {
 // length is reduced by 8), as in the original. The sample rate is taken from the top 16 bits of
 // the 80-bit extended mantissa.
 // FUNCTION: LEGORACERS2 0x502d10
-int FUN_00502d10(int* p_header, WAVEFORMATEX** p_format, void** p_data, int* p_length, int* p_bits)
+int ParseAiff(int* p_header, WAVEFORMATEX** p_format, void** p_data, int* p_length, int* p_bits)
 {
 	sAiffCommon* comm = 0;
 	int* ssnd = 0;
@@ -51,7 +51,7 @@ int FUN_00502d10(int* p_header, WAVEFORMATEX** p_format, void** p_data, int* p_l
 
 	int* chunk = p_header + 3;
 	if (memcmp(&p_header[0], "FORM", 4) == 0 && memcmp(&p_header[2], "AIFF", 4) == 0) {
-		int left = FUN_00502f00(p_header[1]) - 4;
+		int left = SwapBigEndian32(p_header[1]) - 4;
 		if (left >= 0) {
 			while (1) {
 				left -= 8;
@@ -59,7 +59,7 @@ int FUN_00502d10(int* p_header, WAVEFORMATEX** p_format, void** p_data, int* p_l
 					break;
 				}
 				int* head = chunk;
-				int size = FUN_00502f00(chunk[1]);
+				int size = SwapBigEndian32(chunk[1]);
 				chunk += 2;
 				int* body = chunk;
 				if (size < 0 || size > left) {
@@ -77,9 +77,9 @@ int FUN_00502d10(int* p_header, WAVEFORMATEX** p_format, void** p_data, int* p_l
 			}
 
 			if (comm && ssnd && length > 0) {
-				unsigned int rate = (FUN_00502f20(comm->m_rateMantissaHigh) << comm->m_rateExponent[1]) >> 0xe;
-				int bits = FUN_00502f20(comm->m_sampleSize);
-				int channels = FUN_00502f20(comm->m_numChannels);
+				unsigned int rate = (SwapBigEndian16(comm->m_rateMantissaHigh) << comm->m_rateExponent[1]) >> 0xe;
+				int bits = SwapBigEndian16(comm->m_sampleSize);
+				int channels = SwapBigEndian16(comm->m_numChannels);
 				if (channels == 1 && (bits == 8 || bits == 16)) {
 					g_aiffFormat.wFormatTag = WAVE_FORMAT_PCM;
 					g_aiffFormat.nChannels = 1;
@@ -108,10 +108,9 @@ int FUN_00502d10(int* p_header, WAVEFORMATEX** p_format, void** p_data, int* p_l
 	return 0;
 }
 
-// Byte swaps (frameless, ah/al stored straight to a stack union): the high bytes are read through
-// byte / short views of the parameter (shifts give a zero-extending shape).
+// Byte swaps. The bytes are read through views of the parameter; shifts would compile differently.
 // FUNCTION: LEGORACERS2 0x502f00
-unsigned int FUN_00502f00(unsigned int p_value)
+unsigned int SwapBigEndian32(unsigned int p_value)
 {
 	union {
 		unsigned int m_dword;
@@ -125,7 +124,7 @@ unsigned int FUN_00502f00(unsigned int p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x502f20
-unsigned int FUN_00502f20(unsigned short p_value)
+unsigned int SwapBigEndian16(unsigned short p_value)
 {
 	union {
 		unsigned int m_dword;
@@ -177,10 +176,10 @@ int FUN_00502fc0(void* p_wav, WAVEFORMATEX** p_a, void** p_b, int* p_c, int* p_d
 		*p_d = 0;
 	}
 	if (memcmp(p_header, "RIFF", 4) == 0) {
-		return FUN_00503050(p_header, p_a, p_b, p_c, p_d);
+		return ParseWav(p_header, p_a, p_b, p_c, p_d);
 	}
 	if (memcmp(p_header, "FORM", 4) == 0) {
-		return FUN_00502d10(p_header, p_a, p_b, p_c, p_d);
+		return ParseAiff(p_header, p_a, p_b, p_c, p_d);
 	}
 	return 0;
 }
@@ -188,7 +187,7 @@ int FUN_00502fc0(void* p_wav, WAVEFORMATEX** p_a, void** p_b, int* p_c, int* p_d
 // WAV image ("RIFF" ... "WAVE" with "fmt " and "data" chunks, chunks padded to even sizes). p_bits is
 // only cleared: WAV samples are copied as they are.
 // FUNCTION: LEGORACERS2 0x503050
-int FUN_00503050(int* p_header, WAVEFORMATEX** p_format, void** p_data, int* p_length, int* p_bits)
+int ParseWav(int* p_header, WAVEFORMATEX** p_format, void** p_data, int* p_length, int* p_bits)
 {
 	if (p_format) {
 		*p_format = 0;
@@ -262,7 +261,7 @@ exit:
 }
 
 // FUNCTION: LEGORACERS2 0x503180
-const char* FUN_00503180(int p_code)
+const char* DirectSoundErrorText(int p_code)
 {
 	switch (p_code) {
 	case 0x88780032:
@@ -315,7 +314,7 @@ void FUN_005032f0(int p_code, const char* p_fmt, ...)
 	va_list args;
 	va_start(args, p_fmt);
 	vsprintf(buffer, p_fmt, args);
-	MyPrintf("%s:0x%08x:%s", buffer, p_code, FUN_00503180(p_code));
+	MyPrintf("%s:0x%08x:%s", buffer, p_code, DirectSoundErrorText(p_code));
 }
 
 // FUNCTION: LEGORACERS2 0x503340

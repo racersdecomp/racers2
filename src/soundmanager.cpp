@@ -1245,7 +1245,7 @@ void cPS2SoundInterface::Suspend()
 {
 	if (m_suspended == 0 && m_disabled == 0) {
 		if (m_commentaryRunning != 0 && m_commentaryPlayer != 0) {
-			m_commentaryPlayer->FUN_004f2ea0();
+			m_commentaryPlayer->ReleaseBuffer();
 		}
 
 		if (m_useMusicFiles != 0 && m_musicStream != 0) {
@@ -1354,7 +1354,7 @@ void cPS2SoundInterface::Restore()
 		}
 
 		if (m_commentaryRunning != 0 && m_commentaryPlayer != 0) {
-			m_commentaryPlayer->FUN_004f2ec0((LPDIRECTSOUND) g_soundDriver->m_ds, 0x5622, 1);
+			m_commentaryPlayer->CreateBuffer((LPDIRECTSOUND) g_soundDriver->m_ds, 0x5622, 1);
 		}
 
 		if (m_useMusicFiles != 0 && m_musicStream != 0) {

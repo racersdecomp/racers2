@@ -591,8 +591,8 @@ int cDisplay::Init()
 	if (windowed == 0) {
 		ShowCursor(FALSE);
 	}
-	FUN_004e7b30();
-	FUN_004e7b10();
+	SaveFpuControlWord();
+	InitFpu();
 
 	m_d3d = Direct3DCreate8(D3D_SDK_VERSION);
 	if (m_d3d) {
@@ -943,7 +943,7 @@ void cDisplay::Shutdown()
 		m_d3d = NULL;
 	}
 
-	FUN_004e7b40();
+	RestoreFpuControlWord();
 
 	if (m_fullscreen == 1) {
 		ShowCursor(TRUE);

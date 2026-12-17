@@ -655,7 +655,7 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 	strcat(savePath, "\\terrain layers.tga");
 	alpha.LoadHeader(savePath);
 	if (overflow > 0) {
-		FUN_004e7b50("Too many layers in a grid");
+		ShowErrorBox("Too many layers in a grid");
 	}
 
 	alpha.FUN_004f59c0();
