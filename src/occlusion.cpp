@@ -1296,7 +1296,7 @@ int cTerrain2::RayOccluded(const Vector& p_start, const Vector& p_end, float& p_
 	float scaleZ = 1.0f / terrain->m_scale.m_z;
 	float az = p_start.m_z;
 	float ax = p_start.m_x;
-	Rasterise(ax * scaleX + m_unk0x164, az * scaleZ + m_unk0x168,
+	Rasterise(ax * scaleX + m_halfWidth, az * scaleZ + m_halfHeight,
 		RayDir.m_x * scaleX, RayDir.m_z * scaleZ, m_width, m_height,
 		ProcessTerrainCell);
 	return gRayOccluded;

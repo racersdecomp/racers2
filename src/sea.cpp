@@ -187,7 +187,7 @@ void cSea::Render()
 void cSea::RenderDirectly(void* p_a)
 {
 	cTerrain2* terrain = m_unk0x248;
-	sTerrainFreed* shell = terrain->m_unk0x4a84;
+	sTerrainFreed* shell = terrain->m_occlusion;
 	m_unk0x214 = 0;
 	m_unk0x21c = 0;
 	m_unk0x1c0->SetDirectAccess(1);
@@ -436,7 +436,7 @@ void cSea::CreateRequiredGrids()
 			int tilesY = m_unk0x248->m_tilesY >> 1;
 			unsigned int* list =
 				(unsigned int*) cMemorySystem::GetMemorySys()->GetMemoryHigh(tilesY * tilesX * 4, "Sea level testing");
-			sTerrainFreed* shell = m_unk0x248->m_unk0x4a84;
+			sTerrainFreed* shell = m_unk0x248->m_occlusion;
 			cAtomPhysics& body = *m_unk0x248; // the cAtomPhysics base, without the null test of a pointer conversion
 			float seaTop = top + body.GetPos()->m_y;
 			sTerrainTile* tile;

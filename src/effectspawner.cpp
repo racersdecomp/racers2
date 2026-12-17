@@ -390,7 +390,7 @@ void cExplosionManager::InitiateSmokingDebris(const Vector& p_pos, float p_a, in
 			cTerrain2* terrain = gpRaceData->m_pBaseTerrain;
 			m_rockMapped = 1;
 			if (terrain != 0) {
-				int id = terrain->m_unk0x4a58;
+				int id = terrain->m_rockTextureId;
 				if (id != -1) {
 					m_pRockModel->ReplaceTexture(-1, id);
 				}
