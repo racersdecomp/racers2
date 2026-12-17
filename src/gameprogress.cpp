@@ -412,7 +412,7 @@ int cStoryManager::IsBonusVortexActive(const cBonusVortex* p_obj)
 	if (!gpRaceData->m_adventureMode) {
 		return -2;
 	}
-	int obj = p_obj->m_unk0xb4;
+	int obj = p_obj->m_vortexIndex;
 	cTrackLockData bits = m_raceBits;
 	int bonus = -1;
 	int bonus0 = bits.IsBonusUnlocked(gpRaceData->m_worldID, 0);
@@ -460,16 +460,16 @@ int cStoryManager::IsBonusVortexActive(const cBonusVortex* p_obj)
 // FUNCTION: LEGORACERS2 0x4113e0
 void cStoryManager::BonusVortexActivated(const cBonusVortex* p_obj)
 {
-	int flag = p_obj->m_unk0xb8 == 1;
+	int flag = p_obj->m_bonusGame == 1;
 	if (!m_raceBits.IsBonusUnlocked(gpRaceData->m_worldID, flag)) {
-		m_raceBits.UnlockBonus(gpRaceData->m_worldID, flag, p_obj->m_unk0xb4);
+		m_raceBits.UnlockBonus(gpRaceData->m_worldID, flag, p_obj->m_vortexIndex);
 		gpGameData->m_trackLockData.Merge(m_raceBits);
 		gpGameData->m_trackLockData.UnlockAllTracksForUnlockedWorlds(1, 0);
 	}
 	eRaceType mode = gpRaceData->m_raceType;
 	if (mode == tRaceTypeFoyer) {
 		if (gTheGameManager.m_pFoyerManager->m_state == 1) {
-			gTheGameManager.m_pFoyerManager->GoToBonus(flag, p_obj->m_unk0xb4);
+			gTheGameManager.m_pFoyerManager->GoToBonus(flag, p_obj->m_vortexIndex);
 		}
 	} else if (mode == tRaceTypeAdventureRace) {
 		gTheGameManager.m_pRaceManager->QuitRaceToBonus(flag);

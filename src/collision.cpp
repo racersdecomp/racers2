@@ -11,7 +11,7 @@
 // FUNCTION: LEGORACERS2 0x4f4c50
 void ciCollisionSystem::ClearAll()
 {
-	scNodePtr* node = pPartitioner->m_unk0x08->m_head;
+	scNodePtr* node = pPartitioner->m_pInfoList->m_head;
 	while (node) {
 		scNodePtr* next = node->m_next;
 		((scPartitionerInfo*) node->m_data)->m_body->Disable();

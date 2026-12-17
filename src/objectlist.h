@@ -9,7 +9,7 @@ struct sFileName;
 struct Quaternion;
 class cOcclusionDeterminer; // occlusion.h
 
-// Object type id; the constructor at 0x401410 stores p_category << 8. The name is a guess.
+// Object type id: the category in bits 8 and up. UNSURE-NAME
 class cTypeId {
 public:
 	// FUNCTION: LEGORACERS2 0x401410
@@ -18,7 +18,7 @@ public:
 	unsigned int m_id; // 0x00
 };
 
-// Set of up to 256 bits. The name is a guess.
+// Set of up to 256 bits. UNSURE-NAME
 class cLayerMask {
 public:
 	cLayerMask() {}
@@ -29,17 +29,15 @@ public:
 	unsigned int m_bits[8]; // 0x00
 };
 
-// Object description read from the level files: the PS2 sInitCObject head (flags and names, 0x34 bytes, objflags.h)
-// then the placement. PS2 cObject takes the head as sInitCObject* (op128, D0 of initdesc_hierarchy_1215).
+// Object description read from the level files: the sInitCObject head (flags and names, objflags.h), then the
+// placement.
 struct sObjectDesc : public sInitCObject {
 	sPlacementDesc m_placement; // 0x34
 	char m_unk0x5c[4];          // 0x5c
 };
 
-// PS2 cOcclusionLink (Terrain Oclusion.cpp, cObject::OcclusionData): where an object sits in the occlusion map,
-// filled by cOcclusionDeterminer::GetOcclusionLink. Its inline constructor (cObject's init list) is what gives the
-// original's member-store order in 0x4a2e20 (sch2: the stores of an inlined sub-object constructor may-alias the outer
-// stores, rule Q1).
+// Where an object sits in the occlusion map, filled by cOcclusionDeterminer::GetOcclusionLink. It keeps its own
+// inline constructor: cObject's member-store order depends on it.
 // SIZE 0x04
 struct cOcclusionLink {
 	cOcclusionLink() : m_layer(-1), m_bitShift(0), m_index(0) {}
@@ -49,12 +47,12 @@ struct cOcclusionLink {
 	short m_index;          // 0x02 PS2 Index
 };
 
-// Base game object, 0x58 bytes. The name cObject is a guess.
+// Base game object, 0x58 bytes.
 // VTABLE: LEGORACERS2 0x535240
 class cObject {
 public:
-	float GetRadius() const { return m_radius; } // op63: was a file-local copy in objectrender.cpp. UNSURE-NAME
-	cObjectControl& GetControl() { return m_flags; } // UNSURE-NAME: the flags word is reached through one inline site (R0, 0x48bf10 / 0x487e20)
+	float GetRadius() const { return m_radius; } // bounding radius. UNSURE-NAME
+	cObjectControl& GetControl() { return m_flags; } // the object's flag word. UNSURE-NAME
 	static cObject* GetcObject(const String24& p_name, int p_unused, cLayerMask* p_mask); // 0x4a37f0 (PS2 cObject::GetcObject)
 	cObject(cTypeId p_type, sInitCObject* p_desc, cAtomPhysics* p_unk0x54); // PS2 (eObjType, sInitCObject*, cAtomPhysics*)
 	virtual ~cObject();
@@ -69,9 +67,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
 	virtual int UpdateObject(float p_time) { return 0; } // VTable0x18: vtable+0x18: 0x403900 (folded xor eax, eax; ret 4)
 	virtual void ShutDownObject();                 // vtable+0x1c
-	// Slots 0x20 - 0x4c of the original vtable. Placeholder bodies (inline so that no stub file
-	// needs them), except 0x30 (0x4aa790, objectrender.cpp); 0x48 is 0x4a30e0 in the original, the rest are shared
-	// trivial functions.
+	// Vtable slots 0x20 - 0x4c. Apart from Render and LinkToOcclusion these are trivial defaults, inline so that
+	// no stub file needs them.
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int UpdatePhysics() { return 0; }
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -80,8 +77,7 @@ public:
 	virtual void UpdateCollision() {} // VTable0x28
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void PreRenderFunc() {}
-	virtual void Render(); // vtable+0x30 (objectrender.cpp): draw the model instance; named after
-	                             // its address because cAtomPhysics has an int VTable0x30
+	virtual void Render(); // vtable+0x30 (objectrender.cpp): draw the model instance
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void RenderDirectly(void*) {} // VTable0x34
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -98,8 +94,7 @@ public:
 
 	void LinkToParent(cObject* p_parent, int p_flag);
 	void UnlinkFromParent(int p_flag);
-	// PS2 name: an empty function, the one thing ForceEngineObjectLinking() calls. On PC that call (first one in
-	// ForceEngineObjectLinking) goes to the folded empty function 0x479030. The return type is a guess.
+	// Empty: ForceEngineObjectLinking() calls it so the unit is linked in. UNSURE-SIG (return type)
 	void DontUnlinkMe();
 	void SetFading(int p_a);
 	void UpdateCollObjectPosition();
@@ -123,8 +118,7 @@ public:
 	cAtomPhysics* m_pPhysicsObject;       // 0x54
 };
 
-// "Main Object List" manager. The list itself lives in globals; the instance only has a flag.
-// The name cObjectList is a guess.
+// "Main Object List" manager. The list itself lives in statics; the instance only has two flags.
 struct cCollisionInfo; // collisiongrid.h (hdr28)
 
 class cObjectList {
@@ -132,7 +126,7 @@ public:
 	cObjectList() : m_unk0x00(0), m_unk0x04(0) {}
 	~cObjectList() {}
 
-	static cObjectList* GetpObjList(); // GetMemorySys
+	static cObjectList* GetpObjList(); // the singleton
 
 	void ReallocList(int p_capacity);
 	void AddObjectToList(const cObject* p_object);
@@ -155,7 +149,7 @@ public:
 	int GetNumWorldCameras();               // objectrender.cpp
 	cCamera* GetWorldCamera(int p_index); // objectrender.cpp
 
-	// The object lists (PS2 cObjectList statics, LR2.MAP Object Control.cpp; .data / .bss order on PC the same).
+	// The object lists (.data / .bss order follows this declaration order).
 	static int StaticBuff;                    // the list is still the static StaticObjList buffer
 	static cObject** MainpObjectList;         // every object
 	static unsigned int MaxObjects;           // capacity of MainpObjectList
@@ -191,10 +185,9 @@ public:
 	unsigned int m_ticks;    // 0x10
 };
 
-// The frame timer: a function-local static (0x6ff520, guard 0x6ff500) shared by cObjectList's frame function, the
-// pause mode and the movement update. PS2 has this body as the static member
-// cGameLoopTimeController::GetLoopTimeController() (local static LoopTimeControl); on PC it is a free function (VC6
-// gives a member's local-static guard a separate ?$S name in every unit, the original has one shared guard).
+// The frame timer, shared by cObjectList's frame function, the pause mode and the movement update. A free function
+// rather than a static member: a member's local-static guard would get a separate name in every unit, and there is
+// one shared guard.
 inline cGameLoopTimeController* FUN_inline_GetLoopTimeController()
 {
 	// The guard of LoopTimeControl.
