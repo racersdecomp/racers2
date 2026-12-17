@@ -6,36 +6,36 @@
 class Vector;
 struct Matrix;
 
-// The visualisation colour is the PS2 cRGBA (rgba.h). The explosion, D3D vertex and particle colours are cBGRA
-// (bgra.h, exc1); cRGBA is only the debug visualisation and the AI track material colours now.
+// Debug visualisation drawing. Its colour is the PS2 cRGBA (rgba.h), not the cBGRA of vertices and particles.
 
-// Index buffer bookkeeping, only the two words at 0x10 are known.
+// Stand-in view of cPrimitiveBuffer (primitivebuffer.h): only its index pointer and write cursor.
 struct sVisIndexBuffer {
 	char m_unk0x00[0x10];
-	int m_unk0x10; // 0x10
-	int m_unk0x14; // 0x14
+	unsigned short* m_vertexIndices;  // 0x10 UNSURE-NAME
+	unsigned short* m_currentIndices; // 0x14 UNSURE-NAME
 };
 
-// Buffers the visualisation code appends vertices and triangles to.
+// Stand-in view of cRenderGroup: the mesh the visualisation appends vertices and triangles to.
 struct sVisBuffer {
 	unsigned short m_triangleCount; // 0x00
 	unsigned short m_vertexCount;   // 0x02
 	unsigned short m_unk0x04;       // 0x04
 	unsigned short m_flags;         // 0x06
 	int m_unk0x08;                  // 0x08
-	void* m_unk0x0c;                // 0x0c
-	sVisIndexBuffer* m_unk0x10;     // 0x10
+	void* m_pVertexBuffer;          // 0x0c UNSURE-NAME
+	sVisIndexBuffer* m_pPrimitiveBuffer; // 0x10 UNSURE-NAME
 };
 
+// Stand-in view of sModelGroup (model.h).
 struct sVisInner {
 	char m_unk0x00[0x10];
-	sVisBuffer* m_unk0x10; // 0x10
+	sVisBuffer* m_meshes; // 0x10 UNSURE-NAME
 };
 
-// Object pointed to by pvizModel; null when the visualisation is switched off.
+// Stand-in view of the cModel pvizModel points at; null when the visualisation is switched off.
 struct sVisTarget {
 	char m_unk0x00[0xc];
-	sVisInner* m_unk0x0c; // 0x0c
+	sVisInner* m_groups; // 0x0c UNSURE-NAME
 };
 
 int vizEnabled();
