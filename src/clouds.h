@@ -34,18 +34,6 @@ struct sCloudMesh {
 	sCloudVertex m_verts[4]; // 0x10
 };
 
-// The camera position object embedded in the camera at gpCurrentCamera + 0x58, as far as this unit
-// uses it. Slot 5 returns the camera position.
-class cCameraPosView {
-public:
-	virtual void IsMobile() = 0;
-	virtual void GetPhysicsGroup() = 0;
-	virtual void CanBePutToSleep() = 0;
-	virtual void GetSurfacePropsAtPos() = 0;
-	virtual void CollisionEffectCallBack() = 0;
-	virtual Vector* GetPos() = 0;
-};
-
 // The camera position (the camera pointer goes through a local: the global is reloaded at every
 // call and the vtable load follows the `this` adjustment, as in the original).
 inline Vector* FUN_inline_CameraPos()
