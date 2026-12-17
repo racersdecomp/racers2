@@ -5,8 +5,9 @@
 
 #include "objectfactory.h"
 
-// Parameters of a cMapMarker in its description (overlaying sPlacementDesc::m_rot).
-struct sMapMarkerParams {
+// A cMapMarker's description: the common head, the position, then its two numbers. UNSURE-NAME (no PS2 layout).
+struct sInitMapMarker : public sInitCObject {
+	Vector m_pos;   // 0x34
 	int m_unk0x40;  // 0x40 compared with the game state's field 0x10
 	int m_index;    // 0x44 marker number
 };
@@ -18,8 +19,8 @@ struct sMapMarkerParams {
 class cMapMarker : public cPositionalObj {
 public:
 	cMapMarker(sObjectDesc* p_desc)
-		: cPositionalObj(p_desc), m_unk0x64(((sMapMarkerParams*) &p_desc->m_placement.m_rot)->m_unk0x40),
-		  m_index(((sMapMarkerParams*) &p_desc->m_placement.m_rot)->m_index)
+		: cPositionalObj(p_desc), m_unk0x64(((sInitMapMarker*) p_desc)->m_unk0x40),
+		  m_index(((sInitMapMarker*) p_desc)->m_index)
 	{
 	}
 
