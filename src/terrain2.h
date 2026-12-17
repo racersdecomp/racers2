@@ -11,7 +11,7 @@
 // cTGABitmap (the .tga loader, unit 0x4f5480 - 0x4f5d40): image.h.
 
 struct cTGABitmap;
-struct sSurface;
+struct sPhysicalSurfaceProps;
 class cCollisionShell;
 class cOcclusionDeterminer;
 class cSourceVertexBuffer;
@@ -192,7 +192,7 @@ public:
 	void SetupDynamicMipDists();
 	sTerrainPoint* GetHeightmapPoint(int p_x, int p_y) const;
 	sTerrainTile* GetHeightMapGrid(int p_x, int p_y) const;
-	void GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSurface& p_out);
+	void GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sPhysicalSurfaceProps& p_out);
 	void GetSurfaceProps(cTGABitmap* p_image, int p_index, int p_value);
 	void ApplyOffsetHeights();
 	void GetTerrainHoles();
@@ -200,7 +200,7 @@ public:
 	void CreateGridInfo(unsigned char** p_levels);
 	void CreateMip4Accels(class cFile* p_file);
 	void GetGridVertices(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int& p_width, int& p_height); // grid vertices of a tile
-	virtual void GetSurfacePropsAtPos(sSurface& p_out, const Vector& p_pos, float p_radius); // 0x4cb6d0: the surface under a sphere (cAtomPhysics slot 3)
+	virtual void GetSurfacePropsAtPos(sPhysicalSurfaceProps& p_out, const Vector& p_pos, float p_radius); // 0x4cb6d0: the surface under a sphere (cAtomPhysics slot 3)
 	void WriteTerrainData();
 	void eWriteDataToDisk(int p_a);
 	void eInitEditorData();

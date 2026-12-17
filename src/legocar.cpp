@@ -1866,7 +1866,7 @@ void cLegoCar::CollisionEffectCallBack(cCollisionInfo* p_a)
 		impact = (otherMass / (myMass + otherMass)) * impact;
 	}
 	m_joltImpact = impact + m_joltImpact;
-	sSurface rec;
+	sPhysicalSurfaceProps rec;
 	other->GetSurfacePropsAtPos(rec, m_pos, 1.0f);
 	if (rec.m_type > 0) {
 		m_impactSfx = rec.m_type;

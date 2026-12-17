@@ -209,7 +209,7 @@ int cWalkerSkeleton::PreventCollisionImpulse(cCollisionInfo* p_contact)
 	m_contactFlags |= 1;
 	m_surfaceNormal = Vector(0.0f, 1.0f, 0.0f);
 	if (m_racer) {
-		sSurface* record = &m_racer->m_surface;
+		sPhysicalSurfaceProps* record = &m_racer->m_surface;
 		gTheGameManager.m_tools.m_pScreenPrinter->PrintSpec(0, g_emptyName);
 		if (other == gpRaceData->m_pBaseTerrain) {
 			Vector pos = *GetPos();
@@ -228,7 +228,7 @@ int cWalkerSkeleton::PreventCollisionImpulse(cCollisionInfo* p_contact)
 			gpRaceData->m_pBaseTerrain->GetSurfacePropsAtPos(*record, m_pos, 2.0f);
 		}
 		else if (other->m_pPhysicsObject) {
-			sSurface* rec = other->m_pPhysicsObject->GetSurfaceProps();
+			sPhysicalSurfaceProps* rec = other->m_pPhysicsObject->GetSurfaceProps();
 			if (rec && rec->m_type == 100) {
 				m_upDir = p_contact->m_normal;
 				m_surfaceNormal = p_contact->m_normal;

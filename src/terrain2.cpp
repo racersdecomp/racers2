@@ -1412,7 +1412,7 @@ sTerrainTile* cTerrain2::GetHeightMapGrid(int p_x, int p_y) const
 
 // The surface under a sphere, blended from the texture layers of the cells it covers (cAtomPhysics virtual).
 // FUNCTION: LEGORACERS2 0x4cb6d0
-void cTerrain2::GetSurfacePropsAtPos(sSurface& p_out, const Vector& p_pos, float p_radius)
+void cTerrain2::GetSurfacePropsAtPos(sPhysicalSurfaceProps& p_out, const Vector& p_pos, float p_radius)
 {
 	Vector local = p_pos;
 	Vector* origin = cObject::m_pPhysicsObject->GetPos();
@@ -1427,7 +1427,7 @@ void cTerrain2::GetSurfacePropsAtPos(sSurface& p_out, const Vector& p_pos, float
 }
 
 // FUNCTION: LEGORACERS2 0x4cb780
-void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSurface& p_out)
+void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sPhysicalSurfaceProps& p_out)
 {
 	float nx = 0.0f;
 	float ny = 0.0f;
@@ -1469,7 +1469,7 @@ void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int 
 
 				float weight = (float) (int) nibble;
 				total = weight + total;
-				sSurface* surface = ((cSurfaceManagerBase*) cSurfaceManagerBase::pSurfaceManager)->GetpSurface(m_surfacePropsCoverage[layer]);
+				sPhysicalSurfaceProps* surface = ((cSurfaceManagerBase*) cSurfaceManagerBase::pSurfaceManager)->GetpSurface(m_surfacePropsCoverage[layer]);
 				nx = weight * surface->m_grip + nx;
 				ny = weight * surface->m_unk0x04 + ny;
 				nz = weight * surface->m_effectScale + nz;
@@ -1499,7 +1499,7 @@ void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int 
 	}
 
 	if (total < 0.0001f) {
-		p_out = sSurface();
+		p_out = sPhysicalSurfaceProps();
 		return;
 	}
 

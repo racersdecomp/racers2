@@ -276,7 +276,7 @@ public:
 	unsigned int m_racerFlags;              // 0xd8 bits: 1 ignore the controller, 2 set by tornado / disk hits, 4 on magnet track, 0x100 look-back camera; UNSURE-NAME
 	int m_mode;                             // 0xdc eRacerMode (bosses use their own values); UNSURE-NAME
 	int m_modeBeforeCutScene;               // 0xe0 m_mode saved by BeginCutScene; UNSURE-NAME
-	sSurface m_surface;                     // 0xe4 the surface under the racer (PS2 sPhysicalSurfaceProps); UNSURE-NAME
+	sPhysicalSurfaceProps m_surface;                     // 0xe4 the surface under the racer; UNSURE-NAME
 	cMagnaTrack m_magnaTrack;               // 0xf8 magnet track state; UNSURE-NAME
 	float m_gripLoss;                       // 0x110 loss of wheel grip, 0 - 1, fades out (set by the tornado); UNSURE-NAME
 	int m_unk0x114;                    // 0x114

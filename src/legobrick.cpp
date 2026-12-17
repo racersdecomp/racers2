@@ -709,7 +709,7 @@ void cLegoCarBrick::CollisionEffectCallBack(cCollisionInfo* p_contact)
 	if (contact->m_mobileB == (cMobilePhysics*) cObject::m_pPhysicsObject) {
 		other = contact->m_mobileA;
 	}
-	sSurface params;
+	sPhysicalSurfaceProps params;
 	other->GetSurfacePropsAtPos(params, point, 1.0f);
 	gpLegoCollisionEffects->SpawnSparks(&point, contact->m_impact.GetLength(), params.m_colour, params.m_effectScale);
 }

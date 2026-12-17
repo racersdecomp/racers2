@@ -153,7 +153,7 @@ public:
 	cLegoRacer* m_racer; // 0x1bc the driver. UNSURE-NAME
 	cLegoWheel* m_wheels[4];  // 0x1c0
 	sCarBuilderEntry* m_wheelData; // 0x1d0 the chassis entry of WheelData. UNSURE-NAME
-	sSurface* m_surface; // 0x1d4 the driver's surface record. UNSURE-NAME
+	sPhysicalSurfaceProps* m_surface; // 0x1d4 the driver's surface record. UNSURE-NAME
 	int m_wheelsOnGround; // 0x1d8 UNSURE-NAME
 	int m_uprightState; // 0x1dc -1 unset, 0 recovering, 1 upright. UNSURE-NAME
 	int m_unk0x1e0;           // 0x1e0 frames in the current upright state

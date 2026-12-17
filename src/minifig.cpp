@@ -1250,7 +1250,7 @@ void cLegoSkeleton::CollisionEffectCallBack(cCollisionInfo* p_contact_arg)
 	sMiniFigContact* contact = (sMiniFigContact*) p_contact_arg;
 	if (cEventList::m_bAnyScriptActive == 0) {
 		cMobilePhysics* mine = contact->m_mobileA;
-		sSurface params;
+		sPhysicalSurfaceProps params;
 		cMobilePhysics* other = contact->m_mobileB;
 		if (other == (cMobilePhysics*) cObject::m_pPhysicsObject) {
 			mine = other;
