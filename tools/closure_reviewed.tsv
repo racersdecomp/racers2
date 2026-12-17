@@ -272,3 +272,11 @@ carbrickdisplay.cpp	enum	case [23]:	corner loop index	son210
 shadowvolume.cpp	enum	[ab] == 3	triangle vertex count (search ran off the end)	son210
 shadowvolume.cpp	enum	0x30414853	file chunk FourCC 'SHA0' (data value)	son210
 reverb.cpp	enum	p_group [!=]= 0xfc	layer group data value (mask of all layers)	son210
+app.cpp	desc	n/a	no init desc ctor: cLegoWorld(sFileName&) (PS2 HIGH 0x49ae10), cApplication() takes none; the sObjectDesc casts read raw level-file records	son213
+attractmode.cpp	desc	n/a	cDemoManager() takes no desc (PS2 HIGH 0x406ab0); g_attractDesc is a plain sInitCObject static	son213
+awarddisplay.cpp	desc	open	cAwardDisplay takes sInitGeneralStatic* and overlays sAwardDisplayParams on m_model (cast view); needs a derived sInit struct, no PS2 ctor symbol	son213
+battlemanager.cpp	desc	done	sInitBattleManager : sInitCObject, cBattleManager(sInitBattleManager*) (PS2 HIGH 0x406040)	son213
+bonusai.cpp	desc	n/a	cBonusAIObject ctor passes sObjectDesc to cLegoAIObject and reads no class fields (no PS2 ctor symbol)	son213
+bonusgame.cpp	desc	n/a	cBonusGameManager() takes no desc (PS2 HIGH 0x496700); plain sInitCObject static; sInitSoundEffect is an argument struct	son213
+bonuspeople.cpp	desc	n/a	no desc-taking ctor or factory in file; sInitRacerData is a race data record	son213
+bonuspickup.cpp	desc	done	cBonusPickup(sInitGeneralMobile*) as PS2 (op143 D1 twin collapse); factory casts only its void* argument	son213
