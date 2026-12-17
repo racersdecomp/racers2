@@ -29,7 +29,7 @@ class cSunFlare : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cSunFlare(sObjectDesc* p_desc); // 0x46ebc0
+	cSunFlare(sInitSunFlare* p_desc); // 0x46ebc0
 
 	void InitialiseObject();           // 0x46ec10 init: textures, 22 sprites
 	int UpdateObject(float p_time);  // VTable0x18: 0x46f0a0 update: fade the flare in and out
@@ -53,7 +53,7 @@ public:
 	cRegisterSunFlare(const char* p_name) : cObjectFactory(p_name) {}
 
 	// FUNCTION: LEGORACERS2 0x46f6f0
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSunFlare((sObjectDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cSunFlare((sInitSunFlare*) p_desc); }
 };
 
 extern cObjectFactory* g_unk0x547248;

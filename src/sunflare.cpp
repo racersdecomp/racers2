@@ -45,9 +45,9 @@ const int c_sunFlareTexture[21] = {0, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 1, 
 cObjectFactory* g_unk0x547248 = &g_sunFlareFactory;
 
 // FUNCTION: LEGORACERS2 0x46ebc0
-cSunFlare::cSunFlare(sObjectDesc* p_desc) : cObject(tGeneralP4, p_desc, 0)
+cSunFlare::cSunFlare(sInitSunFlare* p_desc) : cObject(tGeneralP4, p_desc, 0)
 {
-	m_rot = ((sInitSunFlare*) p_desc)->m_rot;
+	m_rot = p_desc->m_rot;
 }
 
 // FUNCTION: LEGORACERS2 0x46ec10
