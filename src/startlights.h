@@ -32,7 +32,7 @@ static int StartLightRenderGroupIndex;
 // VTABLE: LEGORACERS2 0x52f7f4
 class cRaceStartPos : public cPositionalObj {
 public:
-	cRaceStartPos(sObjectDesc* p_desc) : cPositionalObj(p_desc), m_rot(p_desc->m_placement.m_rot) {}
+	cRaceStartPos(sObjectDesc* p_desc) : cPositionalObj(p_desc, p_desc->m_placement.m_pos), m_rot(p_desc->m_placement.m_rot) {}
 
 	// FUNCTION: LEGORACERS2 0x40ed50 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); }

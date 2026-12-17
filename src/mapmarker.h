@@ -18,9 +18,7 @@ struct sInitMapMarker : public sInitCObject {
 // VTABLE: LEGORACERS2 0x5306c4
 class cMapMarker : public cPositionalObj {
 public:
-	cMapMarker(sObjectDesc* p_desc)
-		: cPositionalObj(p_desc), m_unk0x64(((sInitMapMarker*) p_desc)->m_unk0x40),
-		  m_index(((sInitMapMarker*) p_desc)->m_index)
+	cMapMarker(sInitMapMarker* p_desc) : cPositionalObj(p_desc, p_desc->m_pos), m_unk0x64(p_desc->m_unk0x40), m_index(p_desc->m_index)
 	{
 	}
 
@@ -39,9 +37,9 @@ public:
 	// FUNCTION: LEGORACERS2 0x42d1e0
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sObjectDesc*) p_desc)->m_flags.SetUpdateSleep(1);
+		((sInitMapMarker*) p_desc)->m_flags.SetUpdateSleep(1);
 
-		return new cMapMarker((sObjectDesc*) p_desc);
+		return new cMapMarker((sInitMapMarker*) p_desc);
 	}
 };
 

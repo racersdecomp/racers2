@@ -50,7 +50,8 @@ struct sFoyerVec3Zero : public Vector {
 // VTABLE: LEGORACERS2 0x530e00
 class cDirectionalObj : public cPositionalObj {
 public:
-	cDirectionalObj(sObjectDesc* p_desc) : cPositionalObj(p_desc), m_rot(p_desc->m_placement.m_rot) {}
+	// UNSURE-SIG: PS2 inlines this ctor; head + the subclass description's position and rotation (op169).
+	cDirectionalObj(sInitCObject* p_desc, const Vector& p_pos, const Quaternion& p_rot) : cPositionalObj(p_desc, p_pos), m_rot(p_rot) {}
 
 	// FUNCTION: LEGORACERS2 0x40ed50 FOLDED
 	virtual int GetObjectSize() { return sizeof(*this); }
@@ -58,12 +59,20 @@ public:
 	Quaternion m_rot; // 0x64
 };
 
+// A cFoyerStartPos's description: the common head, position, rotation, then the start slot in the dword the placement
+// reader calls CoF. UNSURE-NAME (no PS2 ctor or layout; op169).
+struct sInitFoyerStartPos : public sInitCObject {
+	Vector m_pos;     // 0x34
+	Quaternion m_rot; // 0x40
+	int m_slot;       // 0x50 eFoyerHotSpotType index (cFoyerManager::RegisterStartPos)
+};
+
 // A place the player can start in the foyer; registers itself with the controller by slot.
 // SIZE 0x78
 // VTABLE: LEGORACERS2 0x530dac
 class cFoyerStartPos : public cDirectionalObj {
 public:
-	cFoyerStartPos(sObjectDesc* p_desc) : cDirectionalObj(p_desc), m_slot(*(int*) &p_desc->m_placement.m_coF) {}
+	cFoyerStartPos(sInitFoyerStartPos* p_desc) : cDirectionalObj(p_desc, p_desc->m_pos, p_desc->m_rot), m_slot(p_desc->m_slot) {}
 
 	int GetObjectSize();
 	void InitialiseObject();
@@ -80,9 +89,9 @@ public:
 	// FUNCTION: LEGORACERS2 0x43a200
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sObjectDesc*) p_desc)->m_flags.SetUpdateSleep(1);
+		((sInitFoyerStartPos*) p_desc)->m_flags.SetUpdateSleep(1);
 
-		return new cFoyerStartPos((sObjectDesc*) p_desc);
+		return new cFoyerStartPos((sInitFoyerStartPos*) p_desc);
 	}
 };
 

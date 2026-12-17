@@ -17,7 +17,7 @@ class cFoyerHotSpot;
 class cFoyerHotSpot : public cPositionalObj {
 public:
 	cFoyerHotSpot(sObjectDesc* p_desc)
-		: cPositionalObj(p_desc), m_radiusSq(FUN_inline_Square(p_desc->m_placement.m_rot.m_x)),
+		: cPositionalObj(p_desc, p_desc->m_placement.m_pos), m_radiusSq(FUN_inline_Square(p_desc->m_placement.m_rot.m_x)),
 		  m_index(*(int*) &p_desc->m_placement.m_rot.m_y)
 	{
 	}

@@ -36,10 +36,7 @@ class cKillBox;
 // ---------------------------------------------------------------------------
 
 // Description of a cAISupervisor (the common head, then four counts).
-struct sAISupervisorDesc {
-	cObjectControl m_flags; // 0x00
-	String24 m_name;       // 0x04
-	String24 m_parentName; // 0x1c
+struct sInitAISupervisor : public sInitCObject { // UNSURE-NAME (op169: was sAISupervisorDesc with a copied head)
 	int m_unk0x34;         // 0x34
 	int m_unk0x38;         // 0x38
 	int m_unk0x3c;         // 0x3c
@@ -148,7 +145,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b6df0
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sObjectDesc*) p_desc)->m_flags.SetUpdateSleep(1);
+		((sKillSphereDesc*) p_desc)->m_flags.SetUpdateSleep(1);
 
 		return new cKillSphere((sKillSphereDesc*) p_desc);
 	}
@@ -162,7 +159,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b6ea0
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sObjectDesc*) p_desc)->m_flags.SetUpdateSleep(1);
+		((sKillBoxDesc*) p_desc)->m_flags.SetUpdateSleep(1);
 
 		return new cKillBox((sKillBoxDesc*) p_desc);
 	}
@@ -195,10 +192,7 @@ struct sAIQuadRec {
 };
 
 // Description of a cAISection (common head, then these from 0x34).
-struct sAISectionDesc {
-	cObjectControl m_flags; // 0x00
-	String24 m_name;       // 0x04
-	String24 m_parentName; // 0x1c
+struct sInitAISection : public sInitCObject { // UNSURE-NAME (op169: was sAISectionDesc with a copied head)
 	int m_index;          // 0x34 1-based index in the supervisor
 	int m_next[8];        // 0x38 successor section indices (0 = unused)
 	int m_prev[8];        // 0x58 predecessor section indices
@@ -209,10 +203,7 @@ struct sAISectionDesc {
 };
 
 // Description of a cAIQuad.
-struct sAIQuadDesc {
-	cObjectControl m_flags; // 0x00
-	String24 m_name;       // 0x04
-	String24 m_parentName; // 0x1c
+struct sInitAIQuad : public sInitCObject { // UNSURE-NAME (op169: was sAIQuadDesc with a copied head)
 	Vector m_corners[4];   // 0x34
 	Vector m_unk0x64;      // 0x64
 	char m_unk0x70[0x96 - 0x70]; // 0x70
@@ -224,7 +215,7 @@ struct sAIQuadDesc {
 // VTABLE: LEGORACERS2 0x535d6c
 class cAISection : public cObject {
 public:
-	cAISection(sObjectDesc* p_desc); // 0x4b5680
+	cAISection(sInitAISection* p_desc); // 0x4b5680
 
 	// FUNCTION: LEGORACERS2 0x4b56d0
 	virtual int GetObjectSize() { return sizeof(*this); }
@@ -254,7 +245,7 @@ class cAIQuad : public cObject {
 public:
 	static short BitMapNum; // PS2 cAIQuad::BitMapNum (0x679c44)
 	static short MaterialIndex; // PS2 cAIQuad::MaterialIndex (0x679bc4)
-	cAIQuad(sObjectDesc* p_desc); // 0x4b57f0
+	cAIQuad(sInitAIQuad* p_desc); // 0x4b57f0
 	virtual ~cAIQuad();           // 0x4b5a50 (deleting destructor 0x4b5860)
 
 	// FUNCTION: LEGORACERS2 0x4b5850
@@ -281,7 +272,7 @@ class cAIObject;
 class cAISupervisor : public cObject {
 public:
 	void SetAIObjectSleeping(cGeneralMobile* p_object, int p_sleeping); // empty on PC (0x489970)
-	cAISupervisor(sObjectDesc* p_desc); // 0x4b5ff0
+	cAISupervisor(sInitAISupervisor* p_desc); // 0x4b5ff0
 
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14: 0x403910
@@ -335,7 +326,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b6c80
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		return new cAISupervisor((sObjectDesc*) p_desc);
+		return new cAISupervisor((sInitAISupervisor*) p_desc);
 	}
 	// FUNCTION: LEGORACERS2 0x4ba110 FOLDED
 	int GetVersionNum() { return 3; } // 0x4ba110 (shared)
@@ -343,7 +334,7 @@ public:
 	int ConvertInitDataToNewFormat(void* p_buffer, unsigned int& p_size, int p_c, unsigned int p_bufferSize) // "AI Supervisor Layer %i"
 	{
 		if (p_c < 2) {
-			sObjectDesc* desc = (sObjectDesc*) p_buffer;
+			sInitAISupervisor* desc = (sInitAISupervisor*) p_buffer;
 			sprintf(desc->m_name.m_name, "AI Supervisor Layer %i", desc->m_flags.LayerNumber);
 			return 1;
 		}
@@ -360,9 +351,9 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b6d20
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		((sObjectDesc*) p_desc)->m_flags.SetUpdateSleep(1);
+		((sInitAISection*) p_desc)->m_flags.SetUpdateSleep(1);
 
-		return new cAISection((sObjectDesc*) p_desc);
+		return new cAISection((sInitAISection*) p_desc);
 	}
 };
 
@@ -374,7 +365,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b6d90
 	cObject* MakeGameObj(int p_unused, void* p_desc)
 	{
-		return new cAIQuad((sObjectDesc*) p_desc);
+		return new cAIQuad((sInitAIQuad*) p_desc);
 	}
 };
 

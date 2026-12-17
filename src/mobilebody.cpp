@@ -89,7 +89,7 @@ void cMobilePhysics::ChangeGravity(float p_gravity)
 float cMobilePhysics::DeltaTime = 1.0f / (float) (int) cAtomPhysics::PhysicsFPS; // frame time step
 
 // FUNCTION: LEGORACERS2 0x4a6070
-cMobilePhysics::cMobilePhysics(cObject* p_owner, const sInitMobilePhysics* p_desc) : cAtomPhysics(p_owner, (sPlacementDesc*) p_desc)
+cMobilePhysics::cMobilePhysics(cObject* p_owner, const sInitMobilePhysics* p_desc) : cAtomPhysics(p_owner, &p_desc->m_placement)
 {
 	m_delayedWakeup = 0;
 	m_delayedSleep = 0;
@@ -483,9 +483,9 @@ void cMobilePhysics::SetAttachedQ(const Quaternion& p_rot)
 // cWorldProperties and its factory (formerly worldproperties.cpp): the original keeps them at the end of this unit
 // (0x4a7190..0x4a7200, .data 0x549bc0 after this unit's 0x549bb4; PS2 Rigid Physics).
 // FUNCTION: LEGORACERS2 0x4a7190
-cWorldProperties::cWorldProperties(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
+cWorldProperties::cWorldProperties(sInitWorldProperties* p_desc) : cObject(tGeneral, p_desc, 0)
 {
-	cMobilePhysics::ChangeGravity(((sWorldPropertiesDesc*) p_desc)->m_gravity);
+	cMobilePhysics::ChangeGravity(p_desc->m_gravity);
 }
 
 // Factory registered under the class name; its vtable is at 0x53543c.
@@ -495,7 +495,7 @@ public:
 	cRegisterWorldProperties() : cObjectFactory("cWorldProperties") {}
 
 	// FUNCTION: LEGORACERS2 0x4a7200
-	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWorldProperties((sObjectDesc*) p_desc); }
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cWorldProperties((sInitWorldProperties*) p_desc); }
 };
 
 // Built by compiler-generated static initialisers at 0x4a71d0 / 0x4a71e0.

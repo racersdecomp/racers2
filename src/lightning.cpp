@@ -380,9 +380,9 @@ void cLightningThread::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x4fd630
-cLightning::cLightning(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0)
+cLightning::cLightning(sInitLightning* p_desc) : cObject(tGeneral, p_desc, 0)
 {
-	m_desc = *(sInitLightning*) p_desc;
+	m_desc = *p_desc;
 }
 
 // A colour value of the material description, built as a temporary and copied as one block.

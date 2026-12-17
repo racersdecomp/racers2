@@ -351,7 +351,7 @@ int cKillSphereSupervisor::TestPosition(const Vector& p_pos)
 // ---------------------------------------------------------------------------
 
 // FUNCTION: LEGORACERS2 0x4b5680
-cAISection::cAISection(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0), m_index(((sAISectionDesc*) p_desc)->m_index), m_shortcut(((sAISectionDesc*) p_desc)->m_shortcut), m_unk0xa2(((sAISectionDesc*) p_desc)->m_unk0x7a), m_speedLimit(((sAISectionDesc*) p_desc)->m_speedLimit)
+cAISection::cAISection(sInitAISection* p_desc) : cObject(tGeneral, p_desc, 0), m_index(p_desc->m_index), m_shortcut(p_desc->m_shortcut), m_unk0xa2(p_desc->m_unk0x7a), m_speedLimit(p_desc->m_speedLimit)
 {
 }
 
@@ -359,7 +359,7 @@ cAISection::cAISection(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0), m_in
 void cAISection::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	sAISectionDesc* desc = (sAISectionDesc*) m_desc;
+	sInitAISection* desc = (sInitAISection*) m_desc;
 	m_index = desc->m_index;
 	m_shortcut = desc->m_shortcut;
 	m_unk0xa2 = desc->m_unk0x7a;
@@ -413,7 +413,7 @@ short cAIQuad::MaterialIndex;
 short cAIQuad::BitMapNum;
 
 // FUNCTION: LEGORACERS2 0x4b57f0
-cAIQuad::cAIQuad(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0), m_model(0)
+cAIQuad::cAIQuad(sInitAIQuad* p_desc) : cObject(tGeneral, p_desc, 0), m_model(0)
 {
 }
 
@@ -421,7 +421,7 @@ cAIQuad::cAIQuad(sObjectDesc* p_desc) : cObject(tGeneral, p_desc, 0), m_model(0)
 void cAIQuad::InitialiseObject()
 {
 	if (cApplication::GetApp()->IsEditor()) {
-		sAIQuadDesc* desc = (sAIQuadDesc*) m_desc;
+		sInitAIQuad* desc = (sInitAIQuad*) m_desc;
 		for (int i = 0; i < 4; i++) {
 			(Vector&) m_corners[i] = desc->m_corners[i];
 		}
@@ -436,7 +436,7 @@ void cAIQuad::InitialiseObject()
 
 	cObject::InitialiseObject();
 
-	sAIQuadDesc* desc = (sAIQuadDesc*) m_desc;
+	sInitAIQuad* desc = (sInitAIQuad*) m_desc;
 	for (int i = 0; i < 4; i++) {
 		(Vector&) m_corners[i] = desc->m_corners[i];
 	}
@@ -540,8 +540,8 @@ void cAIQuad::MakeModel()
 // ---------------------------------------------------------------------------
 
 // FUNCTION: LEGORACERS2 0x4b5ff0
-cAISupervisor::cAISupervisor(sObjectDesc* p_desc)
-	: cObject(tGeneralM1, p_desc, 0), m_count(((sAISupervisorDesc*) p_desc)->m_count), m_unk0x45c(((sAISupervisorDesc*) p_desc)->m_unk0x3c), m_unk0x460(((sAISupervisorDesc*) p_desc)->m_unk0x38), m_unk0x864(((sAISupervisorDesc*) p_desc)->m_unk0x34), m_agentCount(0)
+cAISupervisor::cAISupervisor(sInitAISupervisor* p_desc)
+	: cObject(tGeneralM1, p_desc, 0), m_count(p_desc->m_count), m_unk0x45c(p_desc->m_unk0x3c), m_unk0x460(p_desc->m_unk0x38), m_unk0x864(p_desc->m_unk0x34), m_agentCount(0)
 {
 }
 
@@ -549,7 +549,7 @@ cAISupervisor::cAISupervisor(sObjectDesc* p_desc)
 void cAISupervisor::InitialiseObject()
 {
 	cObject::InitialiseObject();
-	sAISupervisorDesc* desc = (sAISupervisorDesc*) m_desc;
+	sInitAISupervisor* desc = (sInitAISupervisor*) m_desc;
 	m_count = desc->m_count;
 	m_unk0x45c = desc->m_unk0x3c;
 	m_unk0x460 = desc->m_unk0x38;

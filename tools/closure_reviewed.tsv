@@ -57,7 +57,7 @@ hud.cpp	enum	m_numberOfRacers == 2	racer count (card item 3)	son138
 hud.cpp	enum	number != 6	count-down step number (card item 3)	son138
 hud.cpp	desc	done	sHudDesc -> PS2 sInitHUD (op141); cGreenHudArrowThing(9, &desc) cast-free after the D1 collapse (sInitGeneralMobile, op143)	op143
 overlay.cpp	desc	done	cOverlayManager takes the base sInitCObject* (PS2 cOverlayManager(sInitCObject*)); no own init struct; cOverlay / cTextString are not desc-built objects	op140
-foyer.cpp	desc	open	sInitFoyerManager : sInitCObject done; cFoyerStartPos (was cPosRotObject, op155) reads its slot as an int view of m_placement.m_coF (no desc struct)	son140
+foyer.cpp	desc	done	sInitFoyerManager : sInitCObject; cFoyerStartPos takes sInitFoyerStartPos : sInitCObject (pos 0x34, rot 0x40, slot 0x50; UNSURE-NAME), cDirectionalObj / cPositionalObj take head + pos (+ rot); the int view of m_placement.m_coF is gone	op169
 soundmanager.cpp	raw	*5	float arithmetic on members (rand range + 1.0f, max distance + 50.0f), not offsets (card item 2)	son142
 soundmanager.cpp	desc	n/a	sInitSoundEffect is the SfxAddSound argument struct, not an init/desc hierarchy object	son142
 frontend.cpp	enum	*20	17 menu item indices (item enums with <2 evidenced names, back to numbers), m_state != 7 (7 is never stored by a known writer), memory card slot 2, controller-config row 0xe	son139
@@ -140,7 +140,7 @@ chatbox.cpp	desc	n/a	no factory object or desc struct in file	son171
 camerarig.cpp	enum	(p_slot|m_slot|m_toggle) == [01]	slot / toggle 0-1 flags, not states (card item 3)	son172
 camerarig.cpp	desc	done	sRigCameraDesc removed: the camera desc is a local sInitSplineSkeleton (PS2 passes its local straight to cSplineSkeleton(sInitSplineSkeleton*)), no cast	op154
 aitrack.cpp	enum	*8	layer 0xfc = all layers, last quad index 7, step count 9 = not found, recursion depth 5: no states (card item 3)	son173
-aitrack.cpp	desc	open	sAISectionDesc/sAISupervisorDesc/sAIQuadDesc repeat the sInitCObject head instead of deriving (card item 6)	son173
+aitrack.cpp	desc	done	sInitAISupervisor / sInitAISection / sInitAIQuad derive from sInitCObject (UNSURE-NAME; were head-copying sAI*Desc); ctors take them, factories cast the void* payload once; InitialiseObject m_desc downcasts stay (PS2 pInitData is sInitCObject*)	op169
 gameflow.cpp	enum	m_trackID (==|!=) 5	m_trackID is the 1-based track number in a world; 5 = the boss track is its only value with a role (one meaningful enumerator: stays a number per plan_1216 decision; also carai/gameprogress/racemanager/startlights)	op152
 gameflow.cpp	enum	^\s*case [234]:\s*$	ChooseAIPlayers switch on m_trackID 2/3/4 (adventure track number -> NPC index): pure track-index labels	op152
 gameflow.cpp	enum	m_magicNumber	save image magic constant 0xf00cf00c (PS2 CopyLoadedDataFromBuffer tests the same), not a state	op152
@@ -150,7 +150,7 @@ uniquebrickmodels.cpp	enum	*6	case 3/2 on p_rot in three rotation switches: quar
 uniquebrickmodels.cpp	desc	n/a	no desc struct of its own (sInitLegoUniqueBlocks lives in uniquebricks.h)	son175
 uniquebrickmodels.cpp	raw	GetMemory\(size \+ 0x40	void* to char* cast of an allocation of size + 0x40, not an offset access	son175
 uniquebricks.cpp	raw	temp buffer for ubnames	allocator return cast, not an offset (card item 2: false positive)	son177
-uniquebricks.cpp	desc	open	sInitLegoUniqueBlocks holds sInitCObject as a member and its tail is read through the sUniqueBricksInit twin (cast at gameflow/gamemgr). op167 measured sInitCObject base + cLegoUniqueBlocks(sInitLegoUniqueBlocks*) (AsFileName, raw cast and member-head variants): 0x408bf0 100 -> 97.76 every time (the sUniqueBrick ctor stops inlining in the brick loop); no PS2 ctor symbol, so held back	op167
+uniquebricks.cpp	desc	open	sInitLegoUniqueBlocks holds sInitCObject as a member and its tail is read through the sUniqueBricksInit twin (cast at gameflow/gamemgr). op167 measured sInitCObject base + cLegoUniqueBlocks(sInitLegoUniqueBlocks*) (AsFileName, raw cast and member-head variants): 0x408bf0 100 -> 97.76 every time (the sUniqueBrick ctor stops inlining in the brick loop); no PS2 ctor symbol, so held back. op169 measured 4 more (all 0x408bf0 100 -> 97.76, same un-inlined sUniqueBrick ctor): the tail nested as a member sUniqueBricksInit m_init (head base or member, one- or two-pointer ctor, AsFileName or raw cast); char storage in sUniqueBricksInit alone is neutral. The nesting alone (member head, const two-pointer ctor) reproduces the drop	op169
 thrustermobile.cpp	desc	done	sThrusterMobileDesc : sInitGeneralMobile (init/desc hierarchy)	son182
 splinelinker.cpp	desc	done	sSplineLinkerDesc (sObjectDesc + names view) -> PS2 sInitSplineLinker : sInitCObject with the two names; InitialiseObject reads them through m_desc downcast	op153
 eventkeywords.cpp	desc	n/a	no desc struct or factory object in file (card item 6)	son183
@@ -203,6 +203,8 @@ memmanager.cpp	inherent	\(char\*\) m_heap \+ 1	INHERENT: byte walk over the heap
 laser.cpp	debt	\(sLaserQuad\*\) &m_quads	DEBT: sLaserQuad is a view of sCloudMesh; owner: Opus structure slot (plan_1217 4.3). Was: same-layout view of sCloudMesh storage (the original has one quad type and sLaserQuad has no ctor); the storage must stay sCloudMesh because the original calls its out-of-line ctor 0x46ae60 (sLaserQuad class page)	sav21
 foyerhotspot.cpp	inherent	\*\(int\*\) &p_desc->m_placement\.m_rot\.m_y	INHERENT (serialized payload pun): the level data writes the int hot-spot index into a float of Quaternion m_rot; 0x43c280 reads the dword (mov ecx,[edi+0x44]) unconverted; PS2 sInitAtomPhysics has only the Quaternion there	son223
 foyer.cpp	inherent	\*\(int\*\) &p_desc->m_placement\.m_coF	INHERENT (serialized payload pun): the level data writes the int start slot into the float CoF field; 0x43a200 reads the dword (mov ecx,[edi+0x50]) unconverted; PS2 sInitAtomPhysics declares float CoF, so no declaration can give an int there	son223
+foyerhotspot.cpp	inherent	\*\(int\*\) &p_desc->m_placement\.m_rot\.m_y	INHERENT: the level data stores the hot spot index as an int in the float rotation field; the original reads the dword (0x43c280 mov ecx,[edi+0x44]) with no conversion and PS2 sInitAtomPhysics has only Quaternion Q there	sav21
+carbuilder.cpp	debt	\*\(sFileName\*\) desc\.m_model	DEBT: sInitGeneralStatic::m_model char[0x80] vs sFileName (plan_1217 decision 6); owner: Opus structure slot (plan_1217 4.3). Was: sInitGeneralStatic::m_model is unconstructed char[0x80] storage (0x404260 runs no sFileName ctor); the sFileName view is its copy interface, same as the generalstatic.cpp entry	sav21
 oggutil.cpp	inherent	\(unsigned short\*\) &p_value	INHERENT: word view of a scalar parameter for a byte swap (high word read); no member or type replaces it; the already-reviewed pdw word views in this file are the same shape	sav21
 network.cpp	inherent	\*\(int\*\) write	ring-buffer serialization: the queue is a char ring with wraparound, the 4-byte length prefix written through int* is the real shape (no member type expresses it)	sav15
 network.cpp	inherent	\*\(int\*\) m_read	ring-buffer read of the same 4-byte length prefix, same reason	sav15
@@ -330,10 +332,10 @@ wheel.cpp	desc	done	sInitWheel : sInitGeneralMobile, cWheel(sInitWheel*) = PS2 H
 worldsnow.cpp	desc	open	struct renamed sInitSnow : sInitCObject (PS2 cWorldSnow ctor HIGH 0x46d830); cWorldSnowManager still takes sObjectDesc* and downcasts (no PS2 manager ctor symbol)	son220
 legowheel.cpp	desc	done	cLegoWheel(sInitWheel*) as PS2 (HIGH); sInitWheel : sInitGeneralMobile	son217
 light.cpp	desc	open	sLightDesc repeats the sInitCObject head and light ctors cast desc to it; needs sLightDesc : sInitCObject / per-class sInit*; no PS2 ctor symbol	son217
-lightning.cpp	desc	open	renamed to sInitLightning (Initialise PS2 HIGH); head still a member and cLightning(sObjectDesc*) casts to it; no PS2 ctor symbol	son217
-mapmarker.cpp	desc	open	sInitMapMarker : sInitCObject exists but cMapMarker(sObjectDesc*) casts to it; no PS2 ctor symbol	son217
+lightning.cpp	desc	done	sInitLightning : sInitCObject (head as base, not member); cLightning(sInitLightning*) copies it without a cast; no PS2 ctor symbol (UNSURE-SIG)	op169
+mapmarker.cpp	desc	done	cMapMarker(sInitMapMarker*), cast once on the factory void* payload; cPositionalObj takes head + position (posobject.h)	op169
 minifigfactory.cpp	desc	done	fig_init is sInitLegoMiniFig (PS2 HIGH 0x44f450); factory record sMiniFigParams : sInitCObject, sObjectDesc casts gone	son217
-mobilebody.cpp	desc	open	cMobilePhysics takes sInitMobilePhysics (HIGH) but cWorldProperties casts sObjectDesc to sWorldPropertiesDesc (head copied, not a base); no PS2 ctor symbol	son217
+mobilebody.cpp	desc	done	cWorldProperties(sInitWorldProperties*) : sInitCObject (was the head-copying sWorldPropertiesDesc; UNSURE-NAME); cMobilePhysics passes &m_placement to cAtomPhysics(const sInitAtomPhysics*) (PS2 MEDIUM)	op169
 objectfactory.cpp	desc	n/a	MakeGameObj(int, void*) as PS2; names no desc struct	son217
 objectlist.cpp	desc	done	cObject(eObjType, sInitCObject*, cAtomPhysics*) as PS2 (HIGH 0x4a2e20); sObjectDesc : sInitCObject	son217
 patch.cpp	desc	done	g_patchInit is sInitCObject; factory passes sInitGeneralStatic* to cGeneralStatic	son217
