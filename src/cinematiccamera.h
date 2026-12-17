@@ -51,7 +51,7 @@ public:
 	static const float MIN_DISTANCE_TO_CAMERA; // PS2 cCinematicCamera::MIN_DISTANCE_TO_CAMERA (0x5322ec)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14
-	cCinematicCamera(sObjectDesc* p_desc);
+	cCinematicCamera(struct sInitCinematicCamera* p_desc);
 	virtual void InitialiseObject();
 	virtual void ShutDownObject();
 	virtual int CanFilmPosition(const Vector& p_pos); // in range and in front of the camera
