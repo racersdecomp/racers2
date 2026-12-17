@@ -47,16 +47,6 @@ public:
 
 // A wheel (cLegoWheel, legowheel.h): a cWheel of 0x2c8 bytes, constructor 0x44b2f0.
 
-// Contact record passed to the body's slot 13 (0x34): the two bodies involved.
-struct sLegoCarContact {
-	char m_unk0x00[0x0c];  // 0x00
-	Vector m_normal;        // 0x0c
-	char m_unk0x18[0x28 - 0x18]; // 0x18
-	cMobilePhysics* m_a;      // 0x28
-	cMobilePhysics* m_b;      // 0x2c
-	Vector m_unk0x30;       // 0x30 relative velocity
-};
-
 
 // A virtual object at 0x5544b4 (bonusgame.h cBonusGameManager; slot 0x74 returns a float), viewed here.
 class cUnk0x5544b4 {

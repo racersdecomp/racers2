@@ -1436,12 +1436,11 @@ const float cLegoCar::m_MinCollisionVelThreshold = 20.0f;
 // FUNCTION: LEGORACERS2 0x444a00
 void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phys)
 {
-	sLegoCarContact* p_contact = (sLegoCarContact*) (int) p_info;
 	cPhysicsCollInfo* p_impact = &p_phys;
 	int touching = 0;
-	cMobilePhysics* other = p_contact->m_a;
+	cAtomPhysics* other = p_info->m_objects[0];
 	if (other == cObject::m_pPhysicsObject) {
-		other = p_contact->m_b;
+		other = p_info->m_objects[1];
 	}
 	float scale = m_unk0x29c->m_unk0x30;
 	scale = 1.0f / scale;
@@ -1456,19 +1455,19 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 	float ratio = 1.0f;
 	if (other->IsMobile(0) != 0) {
 		float mine = m_mass;
-		float theirs = other->m_mass;
+		float theirs = ((cMobilePhysics*) other)->m_mass;
 		if (mine + theirs > 0.1f) {
 			ratio = theirs / (mine + theirs);
 		}
 	}
-	float speed = p_contact->m_unk0x30.GetLength() * ratio;
+	float speed = p_info->m_relVel.GetLength() * ratio;
 	if (m_unk0x1bc->m_unk0x1b4 != -1 && other->IsMobile(0) != 0 && speed > cLegoCar::m_MinCollisionVelThreshold) {
 		m_unk0x1bc->TriggerShield(5.0f);
 	}
-	p_contact->m_a->GetPos();
-	((cAtomPhysics*) other)->GetSurfaceProps(); // mobilebody.cpp
+	p_info->m_objects[0]->GetPos();
+	other->GetSurfaceProps(); // mobilebody.cpp
 	if ((GetGameState() == tGSBonus || speed >= cLegoCar::m_MinCollisionVelThreshold) && GetGameState() != tGSFoyer && m_unk0x22c == 0.0f) {
-		Vector normal = p_contact->m_normal;
+		Vector normal = p_info->m_normal;
 		Vector vel = FUN_inline_MobileBody()->GetVel();
 		// PS2: Vector::GetLength / dot inlined (sqrt.s of x*x + y*y + z*z; normal.x * vel.x first). The original's
 		// y/z kept on the x87 stack and popped after fsqrt are vel's scalarised fields as residents, not doubles.
@@ -1514,7 +1513,7 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 					}
 					m_unk0x230 = f;
 					m_unk0x22c = 0.2f;
-					m_unk0x234 = p_contact->m_normal;
+					m_unk0x234 = p_info->m_normal;
 				}
 			}
 			}
@@ -1526,10 +1525,9 @@ void cLegoCar::CollisionCallBack(cCollisionInfo* p_info, cPhysicsCollInfo& p_phy
 int cLegoCar::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {
 	int params = (int) m_unk0x1bc;
-	sLegoCarContact* contact = (sLegoCarContact*) p_contact;
-	cObject* other = contact->m_a->m_owner;
+	cObject* other = p_contact->m_objects[0]->m_owner;
 	if (this == other) {
-		other = contact->m_b->m_owner;
+		other = p_contact->m_objects[1]->m_owner;
 	}
 	other->ProcessMessage(LRMSG_HitRacer, (void*) params);
 	return 0;
@@ -1903,15 +1901,14 @@ void cLegoCar::SetFeedback(float p_feedback)
 // FUNCTION: LEGORACERS2 0x445990
 void cLegoCar::CollisionEffectCallBack(cCollisionInfo* p_a)
 {
-	sLegoCarContact* contact = (sLegoCarContact*) p_a;
-	cMobilePhysics* other = contact->m_b;
+	cAtomPhysics* other = p_a->m_objects[1];
 	if (other == cObject::m_pPhysicsObject) {
-		other = contact->m_a;
+		other = p_a->m_objects[0];
 	}
-	float impact = -contact->m_unk0x30.Dot(contact->m_normal);
+	float impact = -p_a->m_relVel.Dot(p_a->m_normal);
 	m_unk0x2c8 = impact + m_unk0x2c8;
 	if (other->IsMobile(0) != 0) {
-		float otherMass = other->m_mass;
+		float otherMass = ((cMobilePhysics*) other)->m_mass;
 		float myMass = m_mass;
 		impact = (otherMass / (myMass + otherMass)) * impact;
 	}
