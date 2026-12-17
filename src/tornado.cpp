@@ -239,7 +239,7 @@ void cWeaponNemesis::UseWeapon()
 	do {
 		cRandom* rnd = cRandom::GetRandomWrapper();
 		float scale = g_pi + g_pi;
-		if (rnd->m_unk0x48 == 0) {
+		if (rnd->m_criticalEnabled == 0) {
 			scale = 0.0f;
 		}
 		else {

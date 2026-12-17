@@ -15,7 +15,7 @@
 
 
 
-// cBonusPickup::m_unk0x180 (SetState). UNSURE-NAME
+// cBonusPickup::m_pickupState (SetState). UNSURE-NAME
 enum eBonusPickupState {
 	tBonusPickupStateHidden = 0,  // not in play
 	tBonusPickupStateActive = 1,  // on the track
@@ -25,7 +25,8 @@ enum eBonusPickupState {
 };
 
 // Bonus pickup object, 0x1c4 bytes. Registered with the object factory as "cBonusPickup" (type 10).
-// It owns a child cGeneralMobile (m_unk0x184) used as the visible model.
+// It owns a child cGeneralMobile (m_pickupModel) used as the visible model.
+// Member names are UNSURE-NAME.
 // VTABLE: LEGORACERS2 0x5344e0 cObject
 // VTABLE: LEGORACERS2 0x534490 cMobilePhysics
 class cBonusPickup : public cGeneralMobile {
@@ -34,7 +35,7 @@ public:
 	virtual ~cBonusPickup();
 	virtual void InitialiseObject();
 	virtual void ShutDownObject();
-	virtual int UpdateObject(float p_time); // VTable0x18
+	virtual int UpdateObject(float p_time);
 	virtual int UpdatePhysics();
 	virtual void Render(); // vtable+0x30
 	virtual int PreventCollisionImpulse(cCollisionInfo* p_contact); // cMobilePhysics slot 0x34
@@ -44,15 +45,15 @@ public:
 	void SetState(int p_mode, Vector* p_a, Vector* p_b);
 	int IgnoreRacerCollision();
 
-	int m_unk0x180;       // 0x180: state, 0..4
-	cGeneralMobile* m_unk0x184; // 0x184
-	float m_unk0x188;     // 0x188
-	float m_unk0x18c;     // 0x18c
-	float m_unk0x190;     // 0x190
-	Vector m_unk0x194;     // 0x194
-	Vector m_unk0x1a0;     // 0x1a0
-	Vector m_unk0x1ac;     // 0x1ac
-	Vector m_unk0x1b8;     // 0x1b8
+	int m_pickupState;             // 0x180 eBonusPickupState
+	cGeneralMobile* m_pickupModel; // 0x184
+	float m_flightTime;            // 0x188 time in the InAir state
+	float m_bobTime;               // 0x18c phase of the up-and-down bobbing
+	float m_ignoreRacerTime;       // 0x190 racers cannot pick it up while positive
+	Vector m_flightStart;          // 0x194 InAir: start point
+	Vector m_flightDelta;          // 0x1a0 InAir: goal minus start
+	Vector m_boundsMin;            // 0x1ac terrain bounds the pickup is clamped to
+	Vector m_boundsMax;            // 0x1b8
 };
 
 class cObjectFactory;

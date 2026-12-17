@@ -31,21 +31,20 @@ struct sCorkVertex {
 	float m_v;              // 0x14
 };
 
-// Author form (A6, crk1 PLAUSIBLE): the first two fields sit in a base with its own constructor, so the type store and
-// the store at +0x08 belong to two constructors (the original orders the vector-constructor pushes among them;
-// vc6_scheduling.md 7.5). Which of the two fields was the sub-object in the original is a guess.
+// The head of a trail quad: the first words of an sPrimitive (display.h), which the renderer reads it as.
+// They sit in a base with its own constructor, which the store order needs; the split is a guess.
 struct sCorkQuadHead {
-	sCorkQuadHead(int p_type) : m_unk0x00(p_type) {}
+	sCorkQuadHead(int p_type) : m_type(p_type) {}
 
-	int m_unk0x00;             // 0x00
-	int m_unk0x04;             // 0x04
+	int m_type;                // 0x00 eRenderPrimitive (UNSURE-NAME)
+	int m_blend;               // 0x04 transparency mode (UNSURE-NAME)
 };
 // One of the eight trail quads (0x70 bytes); the renderer takes the whole record (queue type 3).
 // SIZE 0x70
 struct sCorkQuad : public sCorkQuadHead {
-	sCorkQuad() : sCorkQuadHead(2), m_unk0x08(0) {}
+	sCorkQuad() : sCorkQuadHead(2), m_flags(0) {}
 
-	short m_unk0x08;           // 0x08
+	short m_flags;             // 0x08 (UNSURE-NAME)
 	short m_unk0x0a;           // 0x0a
 	int m_texture;             // 0x0c
 	sCorkVertex m_verts[4];    // 0x10
@@ -91,7 +90,7 @@ public:
 	~cWeaponCorkScrew();            // 0x483b00 (0x483ae0 is the deleting destructor)
 
 	void InitialiseObject();             // slot 4: 0x483b20
-	int UpdateObject(float p_time);    // VTable0x18: slot 6: 0x484a60
+	int UpdateObject(float p_time);    // slot 6: 0x484a60
 	void ShutDownObject();             // slot 7: 0x4845b0
 	int UpdatePhysics();                // slot 8: 0x4857b0 (and the body's slot 0x2c)
 	int PreparePhysics();                // slot 9: 0x485520 (and the body's slot 0x30)
@@ -145,7 +144,7 @@ public:
 // 0x576fc8 is eventnames.h's g_hitByCorkScrew.
 
 // An sInitWeaponSlizer (slizerdisk.h): the PS2 and PC initialisers have the slizer one's extra temporary -> global copy
-// (the bloodhound / icespikes ones construct in place), and its name is the slizer's ("Weapon slizer"). UNSURE (op144).
+// (the bloodhound / icespikes ones construct in place), and its name is the slizer's ("Weapon slizer"). UNSURE.
 extern sInitWeaponSlizer DefaultLWCorkScrewInit;
 
 #endif // CORKSCREW_H

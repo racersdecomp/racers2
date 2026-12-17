@@ -247,7 +247,7 @@ void cCarAIObject::StartSequenceInitiated()
 	if (roll < m_powerSkill) {
 		cRandom* random2 = cRandom::GetRandomWrapper();
 		float jitter;
-		if (random2->m_unk0x48 == 0) {
+		if (random2->m_criticalEnabled == 0) {
 			jitter = -1.0f;
 		}
 		else {
@@ -1072,7 +1072,7 @@ int cCarAIObject::DoCarInteraction()
 				}
 				else {
 					cRandom* r2 = cRandom::GetRandomWrapper();
-					if (r2->m_unk0x48 != 0 && r2->FUN_inline_RandFloat() > 0.5f) {
+					if (r2->m_criticalEnabled != 0 && r2->FUN_inline_RandFloat() > 0.5f) {
 						m_targetPathOffset = k_unk0x532070;
 					}
 					else {
@@ -1515,7 +1515,7 @@ void cCarAIObject::UseThunderball(int p_flag)
 		m_input.SetBit3(1);
 		if (p_flag != 0) {
 			cRandom* rand = cRandom::GetRandomWrapper();
-			if (rand->m_unk0x48 != 0 && rand->FUN_inline_RandFloat() >= 0.3f) {
+			if (rand->m_criticalEnabled != 0 && rand->FUN_inline_RandFloat() >= 0.3f) {
 				// held for 1 to 2 seconds
 				m_fireTimer = cRandom::GetRandomWrapper()->FUN_inline_RandFloat() + 1.0f;
 				return;
@@ -1579,7 +1579,7 @@ void cCarAIObject::UseNemesis(int p_flag)
 		float f = 1.0f - m_powerSkill;
 		cRandom* r = cRandom::GetRandomWrapper();
 		float lo = -f;
-		if (r->m_unk0x48 != 0) {
+		if (r->m_criticalEnabled != 0) {
 			lo = (f - lo) * r->m_float0.FUN_inline_Next01() + lo;
 		}
 		float t = lo * 4.0f;

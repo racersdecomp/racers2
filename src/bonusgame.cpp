@@ -401,7 +401,7 @@ void cBonusGameManager::DropPickup()
 
 	for (i = 0; i < m_numPickups; i++, pickups++) {
 		pickup = (cBonusPickup*) *pickups;
-		if (pickup->m_unk0x180 == tBonusPickupStateCarried) {
+		if (pickup->m_pickupState == tBonusPickupStateCarried) {
 			goto found;
 		}
 	}
@@ -428,7 +428,7 @@ void cBonusGameManager::DropAllPickups()
 	if (0 < m_numPickups) {
 		do {
 			cBonusPickup* pickup = (cBonusPickup*) *pickups;
-			if (pickup->m_unk0x180 == tBonusPickupStateCarried) {
+			if (pickup->m_pickupState == tBonusPickupStateCarried) {
 				Vector spawn = *m_pRacer->GetPosition();
 				Vector up(0.0f, 1.0f, 0.0f);
 				Matrix m;
@@ -655,7 +655,7 @@ void cBonusGameManager::UpdateMapHUDItems()
 	int i = 0;
 	if (0 < m_numPickups) {
 		do {
-			if (((cBonusPickup*) m_pickups[i])->m_unk0x180 == 1) {
+			if (((cBonusPickup*) m_pickups[i])->m_pickupState == 1) {
 				cOverlay* sprite = m_ppPickupOverlays[i];
 				sprite->SetVisibility(1);
 				GetMapDotPosition(screen, *m_pickups[i]->GetPos());

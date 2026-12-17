@@ -888,7 +888,7 @@ void cRaceManager::AdjustDynamicDifficulty()
 				change = -g_k0x52f734;
 			}
 
-			gTheGameManager.m_pStoryManager->m_unk0x1e28 = change + gTheGameManager.m_pStoryManager->m_unk0x1e28;
+			gTheGameManager.m_pStoryManager->m_difficultyOffset = change + gTheGameManager.m_pStoryManager->m_difficultyOffset;
 		}
 	}
 }
@@ -947,7 +947,7 @@ void cRaceManager::EndRace(int p_flag)
 		list->m_count = 0;
 	}
 
-	cRandom::GetRandomWrapper()->m_unk0x48 = 0;
+	cRandom::GetRandomWrapper()->m_criticalEnabled = 0;
 	gTheGameManager.m_pHUDManager->ClearAllHUDs();
 	m_checkPointSupervisor->ResetCheckPointSystem();
 	m_startOfRace->End();

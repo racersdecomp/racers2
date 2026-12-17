@@ -3,13 +3,12 @@
 
 #include "wheel.h"
 
-// Unit 0x44b260 - 0x44ca50: cLegoWheel, the wheel object of a cLegoCar (the car creates four of them,
-// 0x2c8 bytes each). It is a cWheel (wheel.h; constructor 0x4cc820) that overrides the update and the
-// contact handling: the update (0x44b3d0) is the cWheel one plus the road-surface lookup and the
-// skid / dust effects. The parent object (m_parent) is the cLegoCar. Vtables 0x531a88 (cObject),
-// 0x531a38 (cMobilePhysics) and 0x531a34 (the 0x18c constraint part, slot 0 = the shared destructor
-// thunk 0x44ca40). Its static data: 2 pi (0x56ec98, maths.h), a name (0x56eca0) and the two
-// reciprocal floats 0x56ec90 / 0x56ec94.
+// Unit 0x44b260 - 0x44ca50: cLegoWheel, the wheel object of a cLegoCar (four per car, 0x2c8 bytes each).
+// It is a cWheel (wheel.h; constructor 0x4cc820) that overrides the update and the contact handling:
+// the update (0x44b3d0) is the cWheel one plus the road-surface lookup and the skid / dust effects.
+// The parent object (m_parent) is the cLegoCar. Vtables 0x531a88 (cObject), 0x531a38
+// (cMobilePhysics) and 0x531a34 (the 0x18c constraint part, slot 0 = the shared destructor thunk
+// 0x44ca40).
 
 class cLegoCar;
 class cBGRA;
@@ -19,23 +18,23 @@ class cLegoRacer;
 // manager's trail lists (-1 = none) and the tuning values.
 // SIZE 0x18
 struct cLegoTyreMarks {
-	cLegoTyreMarks(float p_a, float p_b, float p_c, float p_d); // 0x44c2d0
+	cLegoTyreMarks(float p_skidmarkLife, float p_iceCracksLife, float p_minSpeed, float p_maxSpeed); // 0x44c2d0
 	float CalculateIntensity(float p_speed);                        // speed -> 0..1 fade
 	void AddSkidding(const Vector& p_pos, const Vector& p_dir, const cBGRA& p_colour, float p_speed); // skid mark (PS2 signature)
 	void StopSkidding();                                       // end the skid mark
 	void StopIceCracks();                                       // end the dust trail
 	void AddIceCracks(const Vector& p_pos, const Vector& p_dir); // dust trail (PS2 signature)
 
-	int m_unk0x00;     // 0x00 skid mark handle
-	int m_unk0x04;     // 0x04 dust trail handle
-	float m_unk0x08;   // 0x08
-	float m_unk0x0c;   // 0x0c
-	float m_unk0x10;   // 0x10 lower speed
-	float m_unk0x14;   // 0x14 upper speed
+	int m_skidmarkHandle;  // 0x00 skid mark trail handle, -1 = none UNSURE-NAME
+	int m_iceCracksHandle; // 0x04 ice-crack / dust trail handle, -1 = none UNSURE-NAME
+	float m_iceCracksLife; // 0x08 base lifetime of the ice-crack particle UNSURE-NAME
+	float m_skidmarkLife;  // 0x0c lifetime passed to StartSkidmark UNSURE-NAME
+	float m_minSpeed;      // 0x10 speed at which the effect fades in UNSURE-NAME
+	float m_maxSpeed;      // 0x14 speed at which the effect is full UNSURE-NAME
 };
 
-// The spark spawner at 0x5430f8 (cLegoCollisionEffects, minifig.h): here the arguments are the
-// point, the strength and an 8-byte colour (the four colour bytes and the surface's amount).
+// The spark spawner (cLegoCollisionEffects, minifig.h): arguments are the point, the strength and an
+// 8-byte colour (the four colour bytes and the surface's effect scale).
 
 // SIZE 0x2c8
 // VTABLE: LEGORACERS2 0x531a88 cObject
@@ -58,17 +57,17 @@ public:
 
 	void MoveTheWheel(float p_compression, float p_torque); // rolling / suspension position
 
-	// Parts of the update (0x44b3d0), inline members defined in legowheel.cpp. No PS2 names (MW inlined them);
-	// they reproduce the original's inline budget (whl1: the colour ctor of the surface record is cut there).
+	// Parts of the update, inline members defined in legowheel.cpp; they reproduce the original's
+	// inline budget.
 	inline void ScaleContact(cMaterialPoint* own);
 	inline void ApplyWheelForce(cLegoCar* car, const Vector& force, const Vector& side);
 	inline void TyreMarks(cLegoCar* car, Vector& groundPoint, Vector* normal, int rear);
 	inline void FlameTrails(cLegoCar* car, cLegoRacer* params, Vector& groundPoint, int rear);
 
-	Vector m_unk0x294;      // 0x294
-	Vector m_unk0x2a0;      // 0x2a0
-	int m_unk0x2ac;        // 0x2ac frames left of the "special surface" state
-	cLegoTyreMarks m_unk0x2b0; // 0x2b0
+	Vector m_unk0x294;      // 0x294 wheel layout offset added in StoreSubFrameState
+	Vector m_unk0x2a0;      // 0x2a0 wheel layout offset subtracted in StoreSubFrameState
+	int m_specialSurfaceFrames; // 0x2ac frames left of the "special surface" state UNSURE-NAME
+	cLegoTyreMarks m_tyreMarks; // 0x2b0 UNSURE-NAME
 };
 
 #endif // LEGOWHEEL_H

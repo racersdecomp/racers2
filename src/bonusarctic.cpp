@@ -91,7 +91,7 @@ void cArcticBonusGame::LoadTextures()
 // FUNCTION: LEGORACERS2 0x4957d0
 void cArcticBonusGame::ProcessPickup(void* p_pickup)
 {
-	if (m_numCarriedItems < m_maxCarriedItems && ((cBonusPickup*) p_pickup)->m_unk0x180 == 1) {
+	if (m_numCarriedItems < m_maxCarriedItems && ((cBonusPickup*) p_pickup)->m_pickupState == 1) {
 		if (!((cBonusPickup*) p_pickup)->IgnoreRacerCollision()) {
 			m_numCarriedItems++;
 			if (m_numCarriedItems == m_maxCarriedItems) {

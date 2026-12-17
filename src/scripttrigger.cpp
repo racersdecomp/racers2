@@ -21,17 +21,17 @@ const float g_unk0x53325c = 3.0f;
 // FUNCTION: LEGORACERS2 0x47e8d0
 cScriptTrigger::cScriptTrigger(sInitScriptTrigger* p_desc)
 	: cObject(tGeneralP2, p_desc, 0), m_pos(p_desc->m_pos), m_radiusSq(p_desc->m_radius * p_desc->m_radius),
-	  m_name1(p_desc->m_name1), m_name2(p_desc->m_name2), m_active(0), m_state(tTriggerStateWaiting), m_unk0x178(p_desc->m_unk0x144),
-	  m_unk0x17c(0)
+	  m_name1(p_desc->m_name1), m_name2(p_desc->m_name2), m_active(0), m_state(tTriggerStateWaiting), m_enabled(p_desc->m_enabled),
+	  m_showMarker(0)
 {
 	GetControl().SetRenderSleep(0);
 	GetControl().SetPhysicsSleep(1);
 
 	if (m_radiusSq < 0.1f) {
-		m_unk0x178 = 0;
+		m_enabled = 0;
 	}
 
-	GetControl().SetUpdateSleep(m_unk0x178 == 0);
+	GetControl().SetUpdateSleep(m_enabled == 0);
 }
 
 // FUNCTION: LEGORACERS2 0x47e9d0
@@ -40,7 +40,7 @@ void cScriptTrigger::InitialiseObject()
 	if (!(GetControl().GetMemAlloced())) {
 		m_cutscene1 = cEventList::Create(m_name1);
 		if (!m_cutscene1->HasValidTriggerObject()) {
-			m_unk0x178 = 0;
+			m_enabled = 0;
 		}
 
 		m_cutscene2 = cEventList::Create(m_name2);
@@ -50,7 +50,7 @@ void cScriptTrigger::InitialiseObject()
 	GetControl().SetPhysicsSleep(1);
 
 	GetControl().SetRenderSleep(0);
-	GetControl().SetUpdateSleep(m_unk0x178 == 0);
+	GetControl().SetUpdateSleep(m_enabled == 0);
 }
 
 // FUNCTION: LEGORACERS2 0x47ea80
@@ -69,17 +69,17 @@ int cScriptTrigger::UpdateObject(float p_dt)
 	if (marker->m_unk0x58 != 0 && cEventList::m_bAnyScriptActive == 0 && FUN_inline_SecondaryManager()->m_secState == tSSSleep) {
 		cTriggerPlayer* player = (cTriggerPlayer*) marker->m_unk0x5c;
 		int inside = 1;
-		if (player->m_unk0x68 != 1) {
+		if (player->m_racerControl != 1) {
 			return 0;
 		}
 
-		if (player->m_unk0x64 != 1) {
+		if (player->m_racerType != 1) {
 			return 0;
 		}
 
-		cTriggerPlayerObj* object = player->m_unk0x1e8;
+		cTriggerPlayerObj* object = player->m_currentMobile;
 		Vector mine = m_pos;
-		Vector* pos = object->m_unk0x58.GetPos();
+		Vector* pos = object->m_mobilePhysics.GetPos();
 		float dx = mine.m_x - pos->m_x;
 		float dy = mine.m_y - pos->m_y;
 		float dz = mine.m_z - pos->m_z;
@@ -90,7 +90,7 @@ int cScriptTrigger::UpdateObject(float p_dt)
 		cObject* target;
 		switch (m_state) {
 		case tTriggerStateWaiting:
-			m_unk0x17c = 0;
+			m_showMarker = 0;
 			target = (cObject*) m_cutscene1->GetTriggerObject();
 			if (inside != 0 && target->IsVisible() != 0) {
 				sRawInput input;
@@ -100,7 +100,7 @@ int cScriptTrigger::UpdateObject(float p_dt)
 					result = 1;
 				}
 				else {
-					m_unk0x17c = 1;
+					m_showMarker = 1;
 				}
 			}
 
@@ -157,7 +157,7 @@ void cScriptTrigger::Activate()
 // FUNCTION: LEGORACERS2 0x47ed20
 void cScriptTrigger::Render()
 {
-	if (m_unk0x17c != 0) {
+	if (m_showMarker != 0) {
 		cTriggerManager* marker = cTriggerManager::Instance();
 		cObjectControl& flags = marker->GetControl(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		if ((flags.RenderSleep | flags.EditorSleepAll) == 0) {

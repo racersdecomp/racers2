@@ -7,8 +7,8 @@
 
 // Unit 0x4ce3a0 - 0x4d0b40: two effect objects, cWaterFall and cSteamPoint (factory strings
 // "cWaterFall" at 0x54aaf8 and "cSteamPoint" at 0x54ab1c, particle allocation tag
-// "Steam point particles"). Both draw sprites from the particle pool (gParticleManager). The member
-// names are guesses from behaviour.
+// "Steam point particles"). Both draw sprites from the particle pool (gParticleManager). Member
+// names are UNSURE-NAME from behaviour.
 
 #include "objflags.h"
 // sInitWaterFall::m_mode: the direction the texture scrolls (cWaterFall::UpdateModel). UNSURE-NAME
@@ -86,7 +86,7 @@ public:
 	int m_numSplash;                      // 0x4c4
 	cBGRA m_color;                   // 0x4c8
 	Vector m_centre;                       // 0x4cc
-	int m_unk0x4d8;                       // 0x4d8 result of cApplication::IsEditor (development build)
+	int m_isEditor;                      // 0x4d8 1 in the editor: the targets are re-fetched every update
 };
 
 // Description of a steam point, 0xa0 bytes (the object keeps a copy at +0x58).
@@ -98,20 +98,20 @@ struct sInitSteamPoint : public sInitCObject {
 	}
 
 	Vector m_pos;              // 0x34
-	Quaternion m_rot;              // 0x40
+	Quaternion m_rot;          // 0x40
 	cRGBA m_color;             // 0x50 r, g, b, a (PS2 cRGBA)
-	float m_unk0x54;          // 0x54 size
-	float m_unk0x58;          // 0x58
-	float m_unk0x5c;          // 0x5c
-	float m_unk0x60;          // 0x60
-	float m_unk0x64;          // 0x64 height
-	float m_unk0x68;          // 0x68 particle count / 16
-	float m_unk0x6c;          // 0x6c speed
-	float m_unk0x70;          // 0x70
-	float m_unk0x74;          // 0x74 opacity
+	float m_lifetime;          // 0x54 seconds a particle lives; the fade ticks and scales are fractions of it
+	float m_sizeGrowth;        // 0x58 size added per unit of particle age
+	float m_baseSize;          // 0x5c size at age 0
+	float m_emitRadius;        // 0x60 radius the particles are emitted in
+	float m_height;            // 0x64 height of the cone
+	float m_unk0x68;           // 0x68 particle count / 16
+	float m_speed;             // 0x6c emission speed
+	float m_spin;              // 0x70 spin per unit of age
+	float m_opacity;           // 0x74 opacity of the colour
 	String24 m_target;         // 0x78 name of the object the point is attached to
 	Vector m_offset;           // 0x90 offset from that object
-	int m_unk0x9c;            // 0x9c nonzero = visible
+	int m_visible;             // 0x9c nonzero = render and update
 };
 
 // SIZE 0x150
@@ -142,11 +142,11 @@ public:
 	Vector m_centre;                       // 0x124
 	float m_radius;                       // 0x130
 	float m_rate;                         // 0x134
-	int m_unk0x138;                       // 0x138
-	int m_unk0x13c;                       // 0x13c
-	int m_unk0x140;                       // 0x140
-	int m_unk0x144;                       // 0x144
-	int m_unk0x148;                       // 0x148
+	int m_fadeInEnd;                     // 0x138 age (x256) at which the fade-in ends
+	int m_fadeOutStart;                  // 0x13c age at which the fade-out starts
+	int m_fadeOutEnd;                    // 0x140 age at which the particle is freed
+	int m_fadeInScale;                   // 0x144 opacity scale of the fade-in
+	int m_fadeOutScale;                  // 0x148 opacity scale of the fade-out
 	cAtomPhysics* m_attached;                 // 0x14c
 };
 

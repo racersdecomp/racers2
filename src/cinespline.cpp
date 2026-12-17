@@ -5,29 +5,26 @@
 #include "cinematiccamera.h"
 #include "gameflow.h"
 
-// 0x45daf0 (jmp thunk) / 0x45db00: dynamic initialiser of this unit's copy of DOUBLE_PI, from
-// maths.h. Not annotated.
-
 
 // FUNCTION: LEGORACERS2 0x45db10
 Vector* cCinematicSpline::GetPoint(float p_t)
 {
 	int unused;
-	if (m_unk0x10 != 0) {
+	if (m_isLastCPAttached != 0) {
 		SetLastCPPosition();
 	}
 	sCineSpline* spline = m_spline;
 	float sxl = spline->m_length;
-	spline->GetPointAtDistance(m_unk0x04, sxl * p_t, unused);
-	return &m_unk0x04;
+	spline->GetPointAtDistance(m_point, sxl * p_t, unused);
+	return &m_point;
 }
 
 // FUNCTION: LEGORACERS2 0x45db50
 void cCinematicSpline::SetLastCPPosition()
 {
 	int n = m_spline->m_count;
-	Matrix m = *m_unk0x20->GetMatrix();
-	Vector pos = *m_unk0x20->GetPos();
+	Matrix m = *m_lastCPPhysics->GetMatrix();
+	Vector pos = *m_lastCPPhysics->GetPos();
 	sCineSpline* spline = m_spline;
 	int last = n - 1;
 	pos.m_y += 2.0f;

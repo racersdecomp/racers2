@@ -246,10 +246,10 @@ void cLegoBergRacer::SetupFootsteps()
 	voice->m_steps[0].m_unk0x04 = 1.0f;
 	voice->m_steps[1].m_unk0x04 = 1.0f;
 	voice->m_numSteps = 2;
-	voice->m_steps[0].m_unk0x00 = 0;
-	voice->m_steps[0].m_unk0x08 = 0;
-	voice->m_steps[1].m_unk0x00 = 15.0f;
-	voice->m_steps[1].m_unk0x08 = 0;
+	voice->m_steps[0].m_frame = 0;
+	voice->m_steps[0].m_voiceIndex = 0;
+	voice->m_steps[1].m_frame = 15.0f;
+	voice->m_steps[1].m_voiceIndex = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x43e980

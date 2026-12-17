@@ -1470,20 +1470,20 @@ void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int 
 				float weight = (float) (int) nibble;
 				total = weight + total;
 				sSurface* surface = ((cSurfaceManagerBase*) cSurfaceManagerBase::pSurfaceManager)->GetpSurface(m_surfacePropsCoverage[layer]);
-				nx = weight * surface->m_unk0x00 + nx;
+				nx = weight * surface->m_grip + nx;
 				ny = weight * surface->m_unk0x04 + ny;
-				nz = weight * surface->m_unk0x08 + nz;
+				nz = weight * surface->m_effectScale + nz;
 				red = (float) surface->m_colour.m_r * weight + red;
 				green = (float) surface->m_colour.m_g * weight + green;
 				blue = (float) surface->m_colour.m_b * weight + blue;
-				if (surface->m_unk0x12 & 1) {
+				if (surface->m_flagsWord & 1) {
 					flagSet0 = weight + flagSet0;
 				}
 				else {
 					flagClear0 = weight + flagClear0;
 				}
 
-				if (surface->m_unk0x12 & 2) {
+				if (surface->m_flagsWord & 2) {
 					flagSet1 = weight + flagSet1;
 				}
 				else {
@@ -1504,9 +1504,9 @@ void cTerrain2::GetSurfacePropsCoverage(int p_xMin, int p_zMin, int p_xMax, int 
 	}
 
 	float inv = 1.0f / total;
-	p_out.m_unk0x00 = inv * nx;
+	p_out.m_grip = inv * nx;
 	p_out.m_unk0x04 = inv * ny;
-	p_out.m_unk0x08 = inv * nz;
+	p_out.m_effectScale = inv * nz;
 	p_out.m_colour.m_r = (unsigned char) FloatToInt(inv * red);
 	p_out.m_colour.m_g = (unsigned char) FloatToInt(inv * green);
 	p_out.m_colour.m_b = (unsigned char) FloatToInt(inv * blue);

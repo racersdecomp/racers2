@@ -5,29 +5,27 @@
 
 class cSoundVoice;
 
-// Unit 0x452360 - 0x453320: cWalkerSkeleton, a cSkeleton (skeleton.h, constructor 0x4c1ee0, 0x2a4 bytes)
-// that walks: it keeps itself upright on the ground it stands on, turns towards a heading and plays
-// footstep sounds at given animation frames. 0x39c bytes. The class name is a guess.
+// Unit 0x452360 - 0x453320: cWalkerSkeleton, a cSkeleton (skeleton.h, base 0x2a4 bytes) that
+// walks: it keeps itself upright on the ground it stands on, turns towards a heading and plays
+// footstep sounds at given animation frames. 0x39c bytes.
 //
-// There is no factory and no plain instance: the constructor 0x452460 is called only by the three
-// subclasses, all 0x3a0 bytes (one pointer to their owner at 0x39c):
-//   cBergBody (bergai.h, 0x43e0c0), cMechBody (mech.h, 0x445ec0), cLegoSkeleton (minifig.h, 0x44ec20).
-// Their vtables (0x531370 / 0x531708 / 0x531b90 and the body vtables at +0x58) keep this class's
-// slots 8, 9 (0x452fc0 / 0x452dd0), body slots 11 - 13 (0x43e9d0 / 0x43e9e0 thunks, 0x452b30) and
-// cSkeleton's others.
+// There is no factory and no plain instance: the constructor is called only by the three
+// subclasses, all 0x3a0 bytes (one pointer to their owner at 0x39c): cBergBody (bergai.h),
+// cMechBody (mech.h), cLegoSkeleton (minifig.h). Their vtables keep this class's slots 8, 9,
+// body slots 11 - 13 and cSkeleton's others.
 //
 // Kept free of game headers on purpose (only skeleton.h and soundmanager.h): minifig.h,
 // bonussupport.h and mech.h derive from it.
 
-class cLegoRacer; // aisupervisor.h: the driver / owner at 0x2a4
+class cLegoRacer; // aisupervisor.h: the racer that drives this body at 0x2a4
 struct cCollisionInfo; // collisiongrid.h
 
-// A footstep: when the animation reaches frame m_unk0x00 the voice m_unk0x08 (-1: none) plays.
+// A footstep: when the animation reaches m_frame the voice m_voiceIndex (-1: none) plays.
 // SIZE 0x0c
 struct sSkelStep {
-	float m_unk0x00; // 0x00 frame
+	float m_frame; // 0x00 animation frame
 	float m_unk0x04; // 0x04
-	int m_unk0x08;   // 0x08 index into sSkelFootsteps::m_voices
+	int m_voiceIndex; // 0x08 index into sSkelFootsteps::m_voices
 };
 
 // The footstep sounds (0x304 - 0x39c of the object). The original reaches the voices through a
@@ -62,21 +60,21 @@ public:
 	int GetObjectSize(); // VTable0x50: 0x4524b0: size
 	int PreventCollisionImpulse(cCollisionInfo* p_contact); // 0x452b30 (the body's slot 13)
 
-	cLegoRacer* m_unk0x2a4;       // 0x2a4 owner (flags at +0xd8, surface record at +0xe4, 0xfc)
-	unsigned int m_unk0x2a8;     // 0x2a8
-	Vector m_surfaceNormal;            // 0x2ac
-	Vector m_unk0x2b8;            // 0x2b8 PS2? ForwardDirFromQuat
-	Vector m_unk0x2c4;            // 0x2c4
-	Vector m_unk0x2d0;            // 0x2d0
-	Vector m_lastGroundContact;            // 0x2dc
-	int m_unk0x2e8;              // 0x2e8
-	int m_unk0x2ec;              // 0x2ec
-	float m_unk0x2f0;            // 0x2f0
-	float m_unk0x2f4;            // 0x2f4
-	float m_unk0x2f8;            // 0x2f8 timer
-	int m_unk0x2fc;              // 0x2fc
-	int m_unk0x300;              // 0x300
-	sSkelFootsteps m_footsteps; // 0x304
+	cLegoRacer* m_racer;           // 0x2a4 the racer that drives this body (flags at +0xd8, surface record at +0xe4)
+	unsigned int m_contactFlags;   // 0x2a8 bit 0/1 contact seen, bit 2 may drive, bit 3 velocity reversed, bit 4 force applied
+	Vector m_surfaceNormal;        // 0x2ac
+	Vector m_forwardDir;           // 0x2b8 UNSURE-NAME: PS2 ForwardDirFromQuat
+	Vector m_upDir;                // 0x2c4 current up
+	Vector m_targetUpDir;          // 0x2d0 up captured at the last contact, blended back to upright
+	Vector m_lastGroundContact;     // 0x2dc
+	int m_alignRotation;           // 0x2e8 nonzero: set the rotation from m_forwardDir / m_upDir
+	int m_unk0x2ec;                // 0x2ec
+	float m_blendTime;             // 0x2f0
+	float m_traction;              // 0x2f4 up . surface normal: scales the movement force
+	float m_noDriveTimer;          // 0x2f8 no force while it runs
+	int m_contactTimer;            // 0x2fc frames left in which footstep sounds play
+	int m_contactObject;           // 0x300 object of the last contact, stored as its address
+	sSkelFootsteps m_footsteps;    // 0x304
 	void SteerWalkerSkeleton(Quaternion&); // PS2 (no PC body; return type assumed)
 };
 

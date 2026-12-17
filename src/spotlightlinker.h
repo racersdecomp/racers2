@@ -4,15 +4,15 @@
 #include "light.h"
 #include "spline.h"
 
-// Description of a cSpotLightLinker: the common 0x34-byte header, then the light's name and two percentages.
-// Read through the object description passed to the factory (like light.h sInitSpotLight).
+// Description of a cSpotLightLinker: the common header, then the light's name, its speed along the path and its
+// start position.
 struct sInitSpotLightLinker : public sInitCObject { // UNSURE-NAME
 	String24 m_lightName;     // 0x34
-	float m_unk0x4c;          // 0x4c
-	float m_unk0x50;          // 0x50
+	float m_speed;            // 0x4c UNSURE-NAME: distance per second
+	float m_startPercent;     // 0x50 UNSURE-NAME: start position, percent of the length
 };
 
-// Moves a spot light along its parent object. 0x8c bytes.
+// Moves along its parent spline and keeps a spot light aimed at the moving point. 0x8c bytes.
 // VTABLE: LEGORACERS2 0x5374a8 cSpotLightLinker
 class cSpotLightLinker : public cObject {
 public:
@@ -23,21 +23,21 @@ public:
 
 	void FollowSpline(cSpline* p_curve, cSpotLight* p_light, float p_time);
 
-	// Sets the length of the path and the start offset (m_unk0x84 percent of it).
+	// Sets the length of the path and the start position (m_startPercent percent of it).
 	void SetLength(float p_length)
 	{
-		m_unk0x78 = p_length;
-		m_unk0x80 = m_unk0x78 * m_unk0x84 * 0.01f;
+		m_length = p_length;
+		m_distance = m_length * m_startPercent * 0.01f;
 	}
 
-	String24 m_unk0x58;         // 0x58
-	cSpline* m_unk0x70;   // 0x70
-	cSpotLight* m_unk0x74;     // 0x74
-	float m_unk0x78;           // 0x78
-	float m_unk0x7c;           // 0x7c
-	float m_unk0x80;           // 0x80
-	float m_unk0x84;           // 0x84
-	unsigned int m_unk0x88;    // 0x88
+	String24 m_lightName;  // 0x58 UNSURE-NAME
+	cSpline* m_spline;     // 0x70 UNSURE-NAME: the parent object
+	cSpotLight* m_light;   // 0x74 UNSURE-NAME: found by m_lightName
+	float m_length;        // 0x78 UNSURE-NAME
+	float m_speed;         // 0x7c UNSURE-NAME
+	float m_distance;      // 0x80 UNSURE-NAME: distance along the spline
+	float m_startPercent;  // 0x84 UNSURE-NAME
+	unsigned int m_flags;  // 0x88 UNSURE-NAME: 0x80 disabled (no light name)
 };
 
 class cObjectFactory;

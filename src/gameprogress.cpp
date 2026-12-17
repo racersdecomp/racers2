@@ -63,17 +63,17 @@ void cStoryManager::SetDefaultValues()
 	for (i = 0; i < m_numPlayers * 5; i++) {
 		m_records[i].m_count = 0;
 	}
-	m_unk0x1de0 = 0;
-	m_unk0x1de4 = -1;
-	m_unk0x1de8 = tStoryFinishNewWorld;
-	m_unk0x1dec = 10;
-	m_unk0x1df0 = 8;
+	m_worldID = 0;
+	m_storyScript = -1;
+	m_finishAction = tStoryFinishNewWorld;
+	m_targetJumpPoint = 10;
+	m_foyerStartSlot = 8;
 	m_unlocks.Reset();
 	m_medals.Reset();
-	m_unk0x1e00 = 0;
+	m_xalaxBossBeaten = 0;
 	m_raceBits.LockAll();
-	m_unk0x1e24.LockAll();
-	m_unk0x1e28 = 0;
+	m_wonCars.LockAll();
+	m_difficultyOffset = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x410b60
@@ -340,7 +340,7 @@ void cStoryManager::SetStoryRaceDifficulty()
 	if (n == 0 && gpRaceData->m_trackID == 1) {
 		difficulty = 0.15f;
 	}
-	difficulty += m_unk0x1e28;
+	difficulty += m_difficultyOffset;
 	if (gpRaceData->m_worldID == tWorldDino && gpRaceData->m_trackID == 5) {
 		difficulty -= 0.2f;
 	}
@@ -562,9 +562,9 @@ void cStoryManager::StartLoadedAdventure()
 	for (int i = 0; i < m_numPlayers; i++) {
 		gpGameData->SetPlayerName(m_names[i], i);
 	}
-	gpRaceData->m_worldID = m_unk0x1de0;
+	gpRaceData->m_worldID = m_worldID;
 	gpRaceData->m_raceType = tRaceTypeFoyer;
-	m_unk0x1de8 = tStoryFinishLoadedGame;
+	m_finishAction = tStoryFinishLoadedGame;
 }
 
 // FUNCTION: LEGORACERS2 0x411700
@@ -596,7 +596,7 @@ int cStoryManager::ShouldFireworksBeOn() const
 	if (gpRaceData->m_worldID) {
 		return 0;
 	}
-	if (!m_unk0x1e00) {
+	if (!m_xalaxBossBeaten) {
 		return 0;
 	}
 	return m_unlocks.GetNumGoldenBricks() >= 0x23;
@@ -627,9 +627,9 @@ int cStoryManager::DoINeedToPlayTheCredits() const
 // FUNCTION: LEGORACERS2 0x4117f0
 void cStoryManager::NotifySecondariesHaveFinished()
 {
-	switch (m_unk0x1de8) {
+	switch (m_finishAction) {
 	case tStoryFinishLoadedGame:
-		m_unk0x1de8 = tStoryFinishNone;
+		m_finishAction = tStoryFinishNone;
 		gpRaceData->m_raceType = tRaceTypeFoyer;
 		gTheGameManager.m_gameState = tGSLoadWorld;
 		gTheGameManager.m_waiting = 0;
@@ -642,33 +642,33 @@ void cStoryManager::NotifySecondariesHaveFinished()
 			}
 			SetCarCreationData(&gpRaceData->m_racerData[i].m_bricks, i, gpRaceData->m_worldID);
 		}
-		m_unk0x1de8 = tStoryFinishNone;
+		m_finishAction = tStoryFinishNone;
 		gpRaceData->m_raceType = tRaceTypeFoyer;
 		gTheGameManager.m_gameState = tGSLoadWorld;
 		gTheGameManager.m_waiting = 0;
 		break;
 	}
 	case tStoryFinishVisitedWorld:
-		m_unk0x1de8 = tStoryFinishNone;
+		m_finishAction = tStoryFinishNone;
 		gpRaceData->m_raceType = tRaceTypeFoyer;
 		gTheGameManager.m_gameState = tGSLoadWorld;
 		gTheGameManager.m_waiting = 0;
 		break;
 	case tStoryFinishJumpPointSave:
-		if (m_unk0x1de4 > 6 && gpRaceData->m_worldID == tWorldSandyBay) {
-			m_unk0x1de8 = tStoryFinishJumpPointHint;
+		if (m_storyScript > 6 && gpRaceData->m_worldID == tWorldSandyBay) {
+			m_finishAction = tStoryFinishJumpPointHint;
 			gTheGameManager.m_pSecondaryManager->StartMenu(tMenuJumpPoint);
 			gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, 0x14f, -1.0f, 0);
 			return;
 		}
 		gTheGameManager.m_pNPCTextManager->RemoveNPCText(tNPCTypeSparky);
 		gTheGameManager.m_pFoyerManager->FreezePlayers(0);
-		m_unk0x1de8 = tStoryFinishNone;
+		m_finishAction = tStoryFinishNone;
 		break;
 	case tStoryFinishJumpPointHint:
 		gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, 0x150, 8.0f, 0);
 		gTheGameManager.m_pFoyerManager->FreezePlayers(0);
-		m_unk0x1de8 = tStoryFinishNone;
+		m_finishAction = tStoryFinishNone;
 		break;
 	}
 }
@@ -683,10 +683,10 @@ int cStoryManager::PlayStoryContinuationScript(int p_stage)
 	switch (p_stage) {
 	case tStoryScriptIntro2:
 	case tStoryScriptIntro3:
-		if (p_stage != m_unk0x1de4) {
+		if (p_stage != m_storyScript) {
 			break;
 		}
-		m_unk0x1de4 = p_stage + 1;
+		m_storyScript = p_stage + 1;
 		result = 1;
 		gTheGameManager.m_pFoyerManager->NotifyScriptHasStarted(p_stage);
 		break;
@@ -694,7 +694,7 @@ int cStoryManager::PlayStoryContinuationScript(int p_stage)
 	case tStoryScriptPostmanChallenge:
 	case tStoryScriptFiremanChallenge:
 	case tStoryScriptPolicemanChallenge:
-		if (p_stage > m_unk0x1de4) {
+		if (p_stage > m_storyScript) {
 			break;
 		}
 		result = 1;
@@ -716,7 +716,7 @@ int cStoryManager::GetJumpPointScript(int p_world)
 	int result = -1;
 	if (HasBossBeenDefeated(p_world)) {
 		if (p_world != tWorldXalax) {
-			if (!m_unk0x1e00) {
+			if (!m_xalaxBossBeaten) {
 				result = 0xd;
 			}
 		} else if (m_unlocks.GetNumGoldenBricks() < 0x23) {
@@ -725,7 +725,7 @@ int cStoryManager::GetJumpPointScript(int p_world)
 	} else if (!m_raceBits.HasWorldBeenVisited(p_world)) {
 		if (p_world == tWorldSandyBay) {
 			result = tStoryScriptIntro;
-			m_unk0x1de4 = tStoryScriptIntro2;
+			m_storyScript = tStoryScriptIntro2;
 		} else {
 			result = 0xc;
 		}
@@ -740,7 +740,7 @@ void cStoryManager::InformRaceResult(cLegoRacer* p_obj)
 	if (p_obj->m_controlType == 1) {
 		if (gpRaceData->m_trackID == 5) {
 			if (gpRaceData->m_worldID == tWorldXalax) {
-				m_unk0x1e00 = 1;
+				m_xalaxBossBeaten = 1;
 			} else {
 				if (!m_medals.HasCarUpgradeForWorld(gpRaceData->m_worldID)) {
 					m_medals.AwardCarUpgradeForWorld(gpRaceData->m_worldID);
@@ -753,7 +753,7 @@ void cStoryManager::InformRaceResult(cLegoRacer* p_obj)
 						}
 					}
 					if (bestIdx != -1) {
-						m_unk0x1dec = bestIdx + 8;
+						m_targetJumpPoint = bestIdx + 8;
 					}
 				}
 				int v;
@@ -764,8 +764,8 @@ void cStoryManager::InformRaceResult(cLegoRacer* p_obj)
 				} else {
 					goto done;
 				}
-				m_unk0x1e24.UnlockCar(v);
-				gpGameData->m_carLockData.Merge(m_unk0x1e24);
+				m_wonCars.UnlockCar(v);
+				gpGameData->m_carLockData.Merge(m_wonCars);
 			}
 		} else {
 			if (!m_unlocks.HasGoldenBrickRace(gpRaceData->m_worldID, gpRaceData->m_trackID)) {
@@ -774,11 +774,11 @@ void cStoryManager::InformRaceResult(cLegoRacer* p_obj)
 		}
 	done:
 		if (gpRaceData->m_worldID == tWorldSandyBay) {
-			int stage = m_unk0x1de4;
+			int stage = m_storyScript;
 			if (stage >= tStoryScriptWorkmanChallenge && stage <= tStoryScriptPolicemanChallenge && gpRaceData->m_trackID == stage - 2) {
-				m_unk0x1de4 = stage + 1;
+				m_storyScript = stage + 1;
 				if (gpRaceData->m_trackID == 4) {
-					m_unk0x1dec = 10;
+					m_targetJumpPoint = 10;
 				}
 			}
 		}
@@ -792,7 +792,7 @@ int cStoryManager::HasBossBeenDefeated(int p_world)
 		return p_world;
 	}
 	if (p_world == tWorldXalax) {
-		return m_unk0x1e00;
+		return m_xalaxBossBeaten;
 	}
 	return m_medals.HasCarUpgradeForWorld(p_world);
 }
@@ -817,13 +817,13 @@ int cStoryManager::GetStartOfFoyerScript(int p_world)
 void cStoryManager::GetFoyerTarget(eStoryScript& p_stage, int& p_b)
 {
 	if (gpRaceData->m_worldID == tWorldSandyBay) {
-		int stage = m_unk0x1de4;
+		int stage = m_storyScript;
 		if (stage >= tStoryScriptIntro2 && stage <= tStoryScriptPolicemanChallenge) {
 			p_stage = (eStoryScript) stage;
 		} else {
 			p_stage = tStoryScriptNone;
 		}
-		p_b = m_unk0x1dec;
+		p_b = m_targetJumpPoint;
 	} else {
 		p_stage = tStoryScriptNone;
 		p_b = -1;
@@ -834,19 +834,19 @@ void cStoryManager::GetFoyerTarget(eStoryScript& p_stage, int& p_b)
 void cStoryManager::TeleportToWorld(int p_world)
 {
 	gpRaceData->m_worldID = p_world;
-	m_unk0x1de0 = p_world;
+	m_worldID = p_world;
 	if (p_world != 0) {
 		const char* movie = g_progressMovies[p_world];
 		gTheGameManager.m_gameState = tGSDestroyWorld;
 		gTheGameManager.m_waiting = 0;
 		gTheGameManager.m_pSecondaryManager->SetVideoToPlay(movie);
 		if (m_raceBits.HasWorldBeenVisited(p_world)) {
-			m_unk0x1de8 = tStoryFinishVisitedWorld;
+			m_finishAction = tStoryFinishVisitedWorld;
 		} else {
-			m_unk0x1de8 = tStoryFinishNewWorld;
+			m_finishAction = tStoryFinishNewWorld;
 		}
 	} else {
-		m_unk0x1de8 = tStoryFinishNone;
+		m_finishAction = tStoryFinishNone;
 		gpRaceData->m_raceType = tRaceTypeFoyer;
 		gTheGameManager.m_gameState = tGSDestroyWorld;
 		gTheGameManager.m_waiting = 0;
@@ -858,7 +858,7 @@ void cStoryManager::TeleportToWorld(int p_world)
 void cStoryManager::AtJumpPointNotTeleporting()
 {
 	gTheGameManager.m_pFoyerManager->FreezePlayers(1);
-	m_unk0x1de8 = tStoryFinishJumpPointSave;
+	m_finishAction = tStoryFinishJumpPointSave;
 	gTheGameManager.m_pSecondaryManager->StartMenu(tMenuSparkySaveGame);
 	gTheGameManager.m_pNPCTextManager->StartNPCText(tNPCTypeSparky, 0x35, -1.0f, 0);
 }
@@ -867,7 +867,7 @@ void cStoryManager::AtJumpPointNotTeleporting()
 void cStoryManager::SetTargetJumpPoint(int p_trigger)
 {
 	if (p_trigger >= 9 && p_trigger <= 12) {
-		m_unk0x1dec = p_trigger;
+		m_targetJumpPoint = p_trigger;
 	}
 }
 
@@ -940,7 +940,7 @@ int cStoryManager::ActivateCheat(int p_i)
 		gpGameData->m_trackLockData.Merge(m_raceBits);
 	}
 	if (bFlags) {
-		m_unk0x1e24.UnlockAll();
+		m_wonCars.UnlockAll();
 	}
 	if (bSetA) {
 		m_unlocks.AwardAllRace();
@@ -960,13 +960,13 @@ int cStoryManager::ActivateCheat(int p_i)
 		}
 	}
 	if (bOne) {
-		m_unk0x1e00 = 1;
+		m_xalaxBossBeaten = 1;
 	}
 	if (bTwo) {
 		for (i = 1; i < 5; i++) {
 			m_unlocks.AwardGoldenBrickRace(0, i);
 		}
-		m_unk0x1de4 = 7;
+		m_storyScript = 7;
 	}
 	if (stage != -1) {
 		for (int a = 1; a < 4; a++) {

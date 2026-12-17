@@ -62,7 +62,7 @@ void cMarsBonusGame::Restart()
 // FUNCTION: LEGORACERS2 0x4984f0 FOLDED
 void cMarsBonusGame::ProcessPickup(void* p_pickup)
 {
-	if (m_numCarriedItems < m_maxCarriedItems && ((cBonusPickup*) p_pickup)->m_unk0x180 == 1) {
+	if (m_numCarriedItems < m_maxCarriedItems && ((cBonusPickup*) p_pickup)->m_pickupState == 1) {
 		if (!((cBonusPickup*) p_pickup)->IgnoreRacerCollision()) {
 			m_numCarriedItems++;
 			((cBonusPickup*) p_pickup)->SetState(tBonusPickupStateCarried, 0, 0);

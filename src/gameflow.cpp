@@ -896,7 +896,7 @@ void cSecondaryManager::CopyDataToSaveToBuffer()
 	*gameData = *gpGameData;
 	*storyData = gTheGameManager.m_pStoryManager->m_backup;
 	gameData->m_checkSum = CalculateCheckSum(gameData, 0x7fb8);
-	storyData->m_unk0x1e30 = CalculateCheckSum(storyData, 0x1e30);
+	storyData->m_checkSum = CalculateCheckSum(storyData, 0x1e30);
 }
 
 // FUNCTION: LEGORACERS2 0x4285a0
@@ -913,7 +913,7 @@ int cSecondaryManager::CopyLoadedDataFromBuffer()
 	}
 
 	*gpGameData = *gameData;
-	if (storyData->m_unk0x1e30 != CalculateCheckSum(storyData, 0x1e30)) {
+	if (storyData->m_checkSum != CalculateCheckSum(storyData, 0x1e30)) {
 		return 0;
 	}
 
