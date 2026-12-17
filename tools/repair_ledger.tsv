@@ -757,3 +757,7 @@
 0x4403a0	Vector::GetLength	100	not compared (removed / stub)	w/op175@86a568e6 2026-12-17	UNPAIRED: Vector::GetLength out-of-line copy no longer emitted (0x4402b0 inlines it once the argument order changes)	op175 sMiniFigColour -> cBGRA
 0x44c630	cLegoWheel::CollisionEffectCallBack	100	56.54%	w/op175@86a568e6 2026-12-17	same as 0x4402b0 (cLegoWheel caller)	op175 sMiniFigColour -> cBGRA
 0x451640	cLegoSkeleton::CollisionEffectCallBack	100	53.71%	w/op175@86a568e6 2026-12-17	same as 0x4402b0 (cLegoSkeleton caller)	op175 sMiniFigColour -> cBGRA
+0x4402b0	cLegoCarBrick::CollisionEffectCallBack	52.17%	100	w/op176 2026-12-17	REPAIRED (op175 cBGRA drop): the callbacks pass the surface cRGBA to the by-value cBGRA parameter (implicit conversion builds it in the argument slot); 0x4403a0 GetLength out of line again	full cmp.sh vs 41ca7e8d: 4 changes, all to 100; PS2 callbacks call cBGRA::operator*= + MakeDustParticle(const cBGRA&), no distinct colour type
+0x44c630	cLegoWheel::CollisionEffectCallBack	56.54%	100	w/op176 2026-12-17	REPAIRED: same as 0x4402b0	same
+0x451640	cLegoSkeleton::CollisionEffectCallBack	53.71%	100	w/op176 2026-12-17	REPAIRED: same as 0x4402b0 (equiv_known artefact line removed)	same
+0x4403a0	Vector::GetLength	not compared (removed / stub)	100	w/op176 2026-12-17	REPAIRED: out-of-line copy emitted and paired again	same

@@ -53,8 +53,11 @@ public:
 		m_alpha = p_rgba[3];
 	}
 
-	// From a cRGBA, out of line (0x4403d0, legobrick.cpp; the collision spark colour of 0x4403f0). Its callers build
-	// the by-value cBGRA argument in place in the argument slot (reserve a dword, mov ecx, esp, call).
+	// From a cRGBA, out of line (0x4403d0, legobrick.cpp; the collision spark colour of 0x4403f0). The three collision
+	// callbacks pass the surface's cRGBA straight to the by-value cBGRA parameter: the IMPLICIT conversion builds it
+	// in place in the argument slot (reserve a dword, mov ecx, esp, call). An explicit cBGRA(x) temporary is built in
+	// a local and copied instead (op175: 52-57%). PS2 has no distinct colour type there (cBGRA::operator*= and
+	// MakeDustParticle(const Vector&, const cBGRA&, ...) in all three callbacks; op176).
 	cBGRA(const cRGBA& p_colour);
 
 	// From a cRGBA (sea / waterfall / steam point description colour).

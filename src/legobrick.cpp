@@ -732,7 +732,7 @@ void cLegoCarBrick::CollisionEffectCallBack(cCollisionInfo* p_contact)
 	}
 	sSurface params;
 	other->GetSurfacePropsAtPos(params, point, 1.0f);
-	gpLegoCollisionEffects->FUN_004403f0(&point, contact->m_unk0x30.GetLength(), cBGRA(params.m_colour), params.m_unk0x08);
+	gpLegoCollisionEffects->FUN_004403f0(&point, contact->m_unk0x30.GetLength(), params.m_colour, params.m_unk0x08);
 }
 
 // FUNCTION: LEGORACERS2 0x4403d0
