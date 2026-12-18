@@ -548,14 +548,14 @@ void cRenderer::ShutdownGeneric()
 	int i;
 
 	for (i = 0; i < 800; i++) {
-		if ((GetTexture(i)->m_flags & 1) != 0) {
+		if (GetTexture(i)->m_inUse != 0) {
 			if (GetTextureBind(i, 1) != 0) {
 				UnloadTexture(i, 1);
 			}
 			else {
 				GetTexture(i)->Remove();
 				cBaseTexture* tex = GetTexture(i);
-				tex->m_statusWord &= ~1;
+				tex->m_inUse = 0;
 			}
 		}
 	}

@@ -83,16 +83,17 @@ cBaseTexture* cRenderer::CreateTGATexture(const char* p_name, eMapType p_type, i
 	for (i = 0; i < 800; i++) {
 		// The flag test goes through its own local and the slot is fetched again for the item.
 		cTexture* slot = GetTexture(i);
-		if ((slot->m_flags & 1) == 0) {
+		if (slot->m_inUse == 0) {
 			item = GetTexture(i);
-			item->m_statusWord |= 3;
+			item->m_inUse = 1;
+			item->m_delayed = 1;
 			item->Initialise(p_name, p_type, p_mode);
 			item->m_id = i;
 			if (p_load == 0 || item->Load() != 0) {
 				m_pHashTable[hash] = item;
 				return item;
 			}
-			item->m_statusWord &= 0xfffe;
+			item->m_inUse = 0;
 			break;
 		}
 	}
@@ -109,7 +110,7 @@ void cTexture::Initialise(const char* p_name, eMapType p_type, int p_flag)
 	m_mapType = p_type;
 	m_alphaMapType = 0;
 	hash = ComputeHash(m_name);
-	m_statusWord = (hash << 6) | (m_statusWord & 0xc03f);
+	m_nameHash = hash;
 }
 
 // FUNCTION: LEGORACERS2 0x4bfd70
@@ -118,7 +119,7 @@ int cTexture::Load()
 	// 0x54a50c (PS2 pSuffixes$, Textures.cpp): the sky box face file name endings
 	static char* pSuffixes[6] = {"_RT.TGA", "_LF.TGA", "_DN.TGA", "_UP.TGA", "_BK.TGA", "_FR.TGA"};
 
-	m_statusWord &= 0xfffd;
+	m_delayed = 0;
 	if (m_name[0] != 0) {
 		int len = strlen(m_name);
 		cTGABitmap image;
@@ -182,7 +183,7 @@ int ComputeHash(const char* p_str)
 // FUNCTION: LEGORACERS2 0x4bffd0
 int cTexture::IsTextureTheSame(const char* p_name, unsigned int p_hash, eMapType p_type)
 {
-	if ((m_statusWord & 1) != 0 && m_shared != 0 && ((m_statusWord & 0x3fc0) >> 6) == p_hash) {
+	if (m_inUse != 0 && m_shared != 0 && m_nameHash == p_hash) {
 		if (strcmp(m_name, p_name) == 0 && m_mapType == p_type) {
 			return 1;
 		}
@@ -234,7 +235,7 @@ int cMultiFrameTexture::Load()
 	buf = (char*) memory->GetMemoryHigh(file.Size(), "Temporary IFL file");
 	end = buf + file.Size();
 	cursor = buf;
-	m_statusWord &= 0xfffd;
+	m_delayed = 0;
 	name = path;
 	m_pos = 0;
 	NumFrames = 0;
@@ -513,14 +514,15 @@ cBaseTexture* cRenderer::CreateMultiFrameTexture(const char* p_name, int p_load)
 	cMultiFrameTexture* list = (cMultiFrameTexture*) m_pMultiFrameTextures;
 	int i;
 	for (i = 0; i < 0x20; i++) {
-		if ((list[i].m_flags & 1) != 0 && strcmp(p_name, list[i].m_name) == 0) {
+		if (list[i].m_inUse != 0 && strcmp(p_name, list[i].m_name) == 0) {
 			return &list[i];
 		}
 	}
 	for (i = 0; i < 0x20; i++) {
-		if ((list[i].m_flags & 1) == 0) {
+		if (list[i].m_inUse == 0) {
 			cMultiFrameTexture* sequence = &list[i];
-			sequence->m_statusWord |= 3; // 16-bit OR (VC6 narrows it to `or byte ptr`)
+			sequence->m_inUse = 1;
+			sequence->m_delayed = 1;
 			sequence->Initialise((char*) p_name);
 			if (p_load != 0) {
 				sequence->Load();
@@ -665,7 +667,7 @@ void cRenderer::UnloadTexture(int p_id, int p_flag)
 	if (p_id != -1 && (entry = GetTextureBind(p_id, p_flag)) != 0 && --entry->m_refs == 0) {
 		cBaseTexture* object = entry->m_object;
 		int i;
-		if ((object->m_flags & 1) != 0) {
+		if (object->m_inUse != 0) {
 			if (object->IsAnimated() != 0) {
 				for (i = 0; i < m_numAnimatedTextures; i++) {
 					if (m_pAnimatedTextures[i] == entry) {
@@ -683,13 +685,13 @@ void cRenderer::UnloadTexture(int p_id, int p_flag)
 					}
 				}
 			}
-			cBaseTexture** slot = &m_pHashTable[(object->m_statusWord >> 6) & 0xff];
+			cBaseTexture** slot = &m_pHashTable[object->m_nameHash];
 			if (*slot == object) {
 				*slot = 0;
 			}
 			object->Remove();
 			entry = GetTextureBind(p_id, p_flag);
-			entry->m_object->m_statusWord &= 0xfffe;
+			entry->m_object->m_inUse = 0;
 		}
 		sModelTextureEntry* last = &m_pBaseTextures[m_numBaseTextures - 1];
 		if (entry < last) {
@@ -841,7 +843,7 @@ void cRenderer::SetDelayedTextureLoading(int p_flag)
 	if (p_flag == 0 && (i = 0, 0 < m_numBaseTextures)) {
 		do {
 			cBaseTexture* object = m_pBaseTextures[i].m_object;
-			if ((object->m_flags & 2) == 2) {
+			if (object->m_delayed == 1) {
 				object->Load();
 			}
 			i++;

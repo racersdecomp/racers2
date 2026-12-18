@@ -252,7 +252,7 @@ public:
 	// Inline: expanded in the display's constructor, called where the renderer creates its sequences.
 	// p_flags is an int: only its low byte is read (`mov cl,[esp+4]; and ecx,0xf`), computed in 32 bits.
 	// FUNCTION: LEGORACERS2 0x4be2f0
-	cBaseTexture(int p_flags) { m_statusWord = (p_flags & 0xf) << 2 | (m_statusWord & 0xc000); }
+	cBaseTexture(int p_flags) { m_inUse = 0; m_delayed = 0; m_type = p_flags; m_nameHash = 0; }
 
 	virtual int Initialise(const char* p_name) = 0;         // init (0x49a640 / 0x4c0070)
 	virtual int Load() = 0;                                 // load (0x4bfd70 / 0x4c00c0)
@@ -265,10 +265,10 @@ public:
 	virtual int UsesDefaultSkyBox() { return 0; }           // VTable0x18
 
 	short m_id; // 0x04
-	union {
-		unsigned char m_flags;    // 0x06 bit 1: needs a call on VTable0x04 when the flag is cleared
-		unsigned short m_statusWord; // 0x06 PS2 InUse:1, Delayed:1, Type:4, NameHash:8. UNSURE-NAME
-	};
+	unsigned short m_inUse : 1;    // 0x06 bit 0: slot in use
+	unsigned short m_delayed : 1;  // 0x06 bit 1: load delayed (Load runs when it is cleared)
+	unsigned short m_type : 4;     // 0x06 bits 2-5: texture type (constructor argument)
+	unsigned short m_nameHash : 8; // 0x06 bits 6-13: name hash (renderer hash table index)
 	char m_name[0x80]; // 0x08
 };
 
