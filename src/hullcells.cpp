@@ -293,7 +293,10 @@ int scAABBtree::CollectTriangles3D(float p_minx, float p_miny, float p_minz, flo
 				sNodeEntry* out = StackSpace3D.m_pNext;
 				int scale = e8->m_Scale << 1;
 				float factor = 1.0f / (float) scale;
-				for (int k = 8; k != 0; k--) {
+				int k;
+				// UNSURE-INIT (KILLED-DEF-KEY): bit keeps its initialiser and is set again here. The first value is
+				// never read; it makes bit live from the top of the block, and the store that is emitted is this one.
+				for (bit = 1, k = 8; k != 0; k--) {
 					if (hit & bit) {
 						if (both & bit) {
 							// child cell origin: base + k * offset
