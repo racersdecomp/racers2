@@ -1,4 +1,5 @@
 # PC<->PS2 pairs ps2match gets wrong (ps2a6/ps2a7, hand-checked). PC address<TAB>reason. Read by ps2match.py and hdrfaith.py.
+# Optional 3rd column: the wrong PS2 Class::Method. 4th: the true one, which ps2match writes in its place.
 0x467f80	different class (ICF / call-graph)
 0x406cd0	different class
 0x49a6a0	different class
@@ -16,13 +17,13 @@
 0x5078c0	different class
 0x403900	folded return 0 body (ICF)
 0x473f00	PS2 cExplosionList::GetElement() takes no parameters; PC takes the pool (ret 4)
-0x4a63f0	PS2 pair is cMobilePhysics::SetOrientation; PC row is cAtomPhysics::SetRot (son284)
-0x4f59c0	PS2 pair is cBitmap::cBitmap(); PC row is cTGABitmap::ReleaseBitmap (son284)
-0x4a63b0	PS2 pair is cMobilePhysics::SetPosition (our inline SetPos); PC row is cAtomPhysics::SetPosition
-0x49a800	PS2 pair is the empty cApplication::RenderingOptions; PC row is the cLegoRacer2Application override
-0x4ba130	ICF-folded float getter; many owners
-0x4b1150	PS2 pair is the empty cSoundInterface::Restore; PC row is the cPS2SoundInterface override
-0x4b1020	PS2 pair is the empty cSoundInterface::Suspend; PC row is the cPS2SoundInterface override
-0x4fb050	PS2 pair is scAABBtree::Reset; PC row is scMesh::Delete
-0x40f320	PS2 pair is cStartLights::cStartLights (our inline ctor); PC row is cStartLightsManager ctor
-0x40b000	PS2 pair is sBrickCreationWrapper ctor; PC row is cTrackLockData::LockAll
+0x4a63f0	PS2 pair is cMobilePhysics::SetOrientation; PC row is cAtomPhysics::SetRot (son284)	cMobilePhysics::SetOrientation	cAtomPhysics::SetOrientation
+0x4f59c0	PS2 pair is cBitmap::cBitmap(); PC row is cTGABitmap::ReleaseBitmap (son284)	cBitmap::cBitmap	cTGABitmap::ReleaseBitmap
+0x4a63b0	PS2 pair is cMobilePhysics::SetPosition (our inline SetPos); PC row is cAtomPhysics::SetPosition	cMobilePhysics::SetPosition	cAtomPhysics::SetPosition
+0x49a800	PS2 pair is the empty cApplication::RenderingOptions; PC row is the cLegoRacer2Application override	cApplication::RenderingOptions
+0x4ba130	ICF-folded float getter; many owners	cApplication::GetVersionNumber
+0x4b1150	PS2 pair is the empty cSoundInterface::Restore; PC row is the cPS2SoundInterface override	cSoundInterface::Restore
+0x4b1020	PS2 pair is the empty cSoundInterface::Suspend; PC row is the cPS2SoundInterface override	cSoundInterface::Suspend
+0x4fb050	PS2 pair is scAABBtree::Reset; PC row is scMesh::Delete	scAABBtree::Reset	scMesh::Delete
+0x40f320	PS2 pair is cStartLights::cStartLights (our inline ctor); PC row is cStartLightsManager ctor	cStartLights::cStartLights
+0x40b000	PS2 pair is sBrickCreationWrapper ctor; PC row is cTrackLockData::LockAll	sBrickCreationWrapper::sBrickCreationWrapper	cTrackLockData::LockAll
