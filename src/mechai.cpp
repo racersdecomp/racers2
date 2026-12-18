@@ -12,7 +12,7 @@
 
 // Unit 0x4597b0 - 0x45b1d0 (see mechai.h). Static initialisers in order: 2 pi (0x4597c0, thunk
 // 0x4597b0, from maths.h), NoName (0x4597e0), MF_IntoRunBlend (0x459800), MF_BuilderAnimBlend
-// (0x459830), RS_PowerBias (0x459860), RS_PowerRate (0x459890) and the factory (0x4598c0). The
+// (0x459830), RS_PowerPeakTime (0x459860), RS_PowerRate (0x459890) and the factory (0x4598c0). The
 // thunks are not annotated.
 
 #include "gamemanager.h" // gTheGameManager.m_gameState (game mode), gTheGameManager.m_pRaceManager (+0x64 the checkpoint supervisor)

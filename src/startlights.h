@@ -15,7 +15,8 @@ class cSoundVoice;
 // the Berg / Mech AI overrides read the plain pair.
 // UNSURE-NAME: all four names (the PS2 build has no symbols for the values); the order of the names matters for .bss.
 const float RS_PowerWindowTime = 0.8f;
-const float RS_PowerBias = RS_PowerWindowTime * 3.0f - RS_PowerWindowTime;
+// When the power peaks, from the start of the light sequence. UNSURE-NAME (NAME-FIT)
+const float RS_PowerPeakTime = RS_PowerWindowTime * 3.0f - RS_PowerWindowTime;
 const float RS_PowerStepTime = 0.25f;
 const float RS_PowerRate = 1.0f / RS_PowerStepTime;
 // PS2 name; never read. A declaration only: the PC .bss of the includers has no slot for it (gamemanager's

@@ -56,7 +56,7 @@ extern const float g_ffMaxSpeed = 3.0f; // fast forward top speed. UNSURE-NAME
 // GLOBAL: LEGORACERS2 0x533338
 extern const float g_unk0x533338 = -1.0f / 30.0f;
 
-// At most 64 entries: this unit's start-up globals follow at 0x572f1c (startlights.h RS_PowerBias), 0x572f20 and
+// At most 64 entries: this unit's start-up globals follow at 0x572f1c (startlights.h RS_PowerPeakTime), 0x572f20 and
 // 0x572f24 (2 pi).
 // GLOBAL: LEGORACERS2 0x572e1c
 cEventList* cEventList::m_pEventTable[64];
