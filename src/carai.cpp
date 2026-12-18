@@ -891,7 +891,8 @@ void cCarAIObject::ExaminePerception()
 		found = 0;
 		for (int i = 0; i < m_NearCount;) {
 			cAtomPhysics* body = m_Near[i].m_pBody;
-			char type = (char) body->pOwner->GetControl().GetAIData();
+			unsigned int aiData = body->pOwner->GetControl().GetAIData();
+			char type = (char) aiData;
 			m_pTarget = body;
 			if (type == PerceptPriority[j]) {
 				switch (type) {
