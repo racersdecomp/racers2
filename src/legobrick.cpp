@@ -441,48 +441,6 @@ void cLegoCarBrick::ShutDownObject()
 	cGeneralMobile::ShutDownObject();
 }
 
-// sBrickRotations with the code shape the two static tables need.
-struct sBrickRotations2 {
-	sBrickRotations2()
-	{
-		{
-			Vector v;
-			v.m_x = 0.0f;
-			v.m_y = 0.0f;
-			v.m_z = 0.0f;
-			m_q[0].V = v;
-			m_q[0].R = 1.0f;
-		}
-		{
-			Vector v;
-			v.m_x = 0.0f;
-			v.m_y = 0.70711f;
-			v.m_z = 0.0f;
-			m_q[1].V = v;
-			m_q[1].R = 0.70711f;
-		}
-		{
-			Vector v;
-			v.m_x = 0.0f;
-			v.m_y = 1.0f;
-			v.m_z = 0.0f;
-			m_q[2].V = v;
-			m_q[2].R = 0.0f;
-		}
-		{
-			Vector v;
-			v.m_x = 0.0f;
-			v.m_y = 0.70711f;
-			v.m_z = 0.0f;
-			m_q[3].V = v;
-			m_q[3].R = -0.70711f;
-		}
-	}
-	~sBrickRotations2() {}
-
-	Quaternion m_q[4];
-};
-
 // FUNCTION: LEGORACERS2 0x43f9b0
 int cLegoCarBrick::UpdateObject(float p_time)
 {
@@ -527,7 +485,12 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		if ((state & 8) != 0) {
 			return 1;
 		}
-		static sBrickRotations2 BrickRots;
+		static Quaternion BrickRots[4] = {
+			Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+			Quaternion(Vector(0.0f, 0.70711f, 0.0f), 0.70711f),
+			Quaternion(Vector(0.0f, 1.0f, 0.0f), 0.0f),
+			Quaternion(Vector(0.0f, 0.70711f, 0.0f), -0.70711f)
+		};
 		cLegoCar* car = m_pManager->m_pCar;
 		cLegoRacer* params = car->m_pRacer;
 		Vector base = *car->GetPos();
@@ -582,7 +545,7 @@ int cLegoCarBrick::UpdateObject(float p_time)
 		pos.m_y = base.m_y + pos.m_y;
 		pos.m_z = base.m_z + pos.m_z;
 		if (m_pInitPosition->UniqueRotation != 0) {
-			rot *= BrickRots.m_q[m_pInitPosition->UniqueRotation];
+			rot *= BrickRots[m_pInitPosition->UniqueRotation];
 		}
 		if (m_State & 1) {
 			SetPos(pos);
@@ -657,12 +620,17 @@ Vector* cLegoCarBrick::GetInitPosition() const
 // FUNCTION: LEGORACERS2 0x440070
 Quaternion* cLegoCarBrick::GetInitOrientation() const
 {
-	static sBrickRotations2 BrickRots;
+	static Quaternion BrickRots[4] = {
+		Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f),
+		Quaternion(Vector(0.0f, 0.70711f, 0.0f), 0.70711f),
+		Quaternion(Vector(0.0f, 1.0f, 0.0f), 0.0f),
+		Quaternion(Vector(0.0f, 0.70711f, 0.0f), -0.70711f)
+	};
 	int index = m_pInitPosition->UniqueRotation;
 	if (index < 0 || index >= 4) {
-		return &BrickRots.m_q[0];
+		return &BrickRots[0];
 	}
-	return &BrickRots.m_q[index];
+	return &BrickRots[index];
 }
 
 // 0x4401d0 is the empty destructor registered for BrickRots of 0x440070 (compiler-generated).
