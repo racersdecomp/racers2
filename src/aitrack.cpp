@@ -148,16 +148,14 @@ void cKillBox::InitialiseObject()
 			memcpy(m_pVerts, pBaseVerts.m_v, sizeof(pBaseVerts.m_v));
 
 			for (int i = 0; i < 8; i++) {
-				float mx = m_Size.m_x;
-				float hx = mx * 0.5f;
+				float hx = m_Size.m_x * 0.5f;
 				m_pVerts[i].m_x *= hx;
-				m_pVerts[i].m_y *= m_Size.m_y * 0.5f;
+				float hy = m_Size.m_y * 0.5f;
+				m_pVerts[i].m_y *= hy;
 				float hz = m_Size.m_z * 0.5f;
 				m_pVerts[i].m_z *= hz;
 				Vector* v = &m_pVerts[i];
-				v->m_x = v->m_x + m_Pos.m_x;
-				v->m_y = v->m_y + m_Pos.m_y;
-				v->m_z = v->m_z + m_Pos.m_z;
+				*v += m_Pos;
 			}
 
 			GetControl().SetUpdateSleep(0);
