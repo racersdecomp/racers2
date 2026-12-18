@@ -220,7 +220,7 @@ carai.cpp	enum	mode == 4 && !flags	mode is cLegoCar::m_unk0x1d8, the count of wh
 carai.cpp	enum	m_trackID == 5	track index within the world (Dino / Xalax track 5): an index, no name source	son200
 hudgraphics.cpp	enum	^\s*case (1[0-2]|[2-9]):\s*$	bit number 0..12 of the face mask (sheet "face frame N+1"): an index	son200
 shadowvolume.cpp	inherent	\*\(Vector\*\) dst = 	vertex positions written through a byte cursor advanced by the runtime vertex size of the locked buffer (interleaved format); no typed element exists	son201
-rendergroupcache.cpp	inherent	\(sRenderGroupEntry\*\*\*\) &m_lookup	INHERENT (original's own shape): PS2 DWARF cRenderCache::pLookupTable is cRenderLink** and cGroupedRenderCache adds no member (size 0x28), so storing order-table slot pointers in it needs a cast in the original too	son223
+rendergroupcache.cpp	inherent	\(cRenderLink\*\*\*\) &m_lookup	INHERENT (original's own shape): PS2 DWARF cRenderCache::pLookupTable is cRenderLink** and cGroupedRenderCache adds no member (size 0x28), so storing order-table slot pointers in it needs a cast in the original too	son223
 rendergroupcache.cpp	inherent	\*\(cRenderObject\*\) entry->m_transform	real downcast of the void* link payload (PS2 pTransformData), type selected by m_type	son201
 rendergroupcache.cpp	inherent	\*\(cParticle\*\) data	real downcast of the void* link payload (PS2 pRenderData), type selected by m_type	son201
 rendergroupcache.cpp	inherent	\*\(int\*\) &inst->m_fade == 0	float bit test: the original does an integer cmp dword 0, not an x87 compare	son201

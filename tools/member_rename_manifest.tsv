@@ -3992,10 +3992,10 @@ rageflame.h	sFlameTrail	m_next	m_pNext	PS2-STYLE-GUESS		guess: no PS2 members in
 rageflame.h	sFlameTrail	TextureScalar	TextureScalar	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept no prefix | already PS2 style
 rageflame.h	sFlameTrail	IntensityScalar1	IntensityScalar1	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept no prefix | already PS2 style
 rageflame.h	sFlameTrail	IntensityScalar2	IntensityScalar2	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept no prefix | already PS2 style
-flarelist.h	sFlareEntry	m_node	m_pNode	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-flarelist.h	sFlareEntry	m_attach	m_pAttach	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-flarelist.h	sFlareEntry	m_offset	m_Offset	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-flarelist.h	sFlareEntry	m_color	m_Color	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+flarelist.h	sFlareContainer	m_node	m_pNode	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+flarelist.h	sFlareContainer	m_attach	m_pAttach	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+flarelist.h	sFlareContainer	m_offset	m_Offset	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+flarelist.h	sFlareContainer	m_color	m_Color	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 display.h	sFloat4	m_v	m_V	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 overlay.h	sFontGlyph	m_texture	m_Texture	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 overlay.h	sFontGlyph	m_u	m_U	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
@@ -4787,10 +4787,10 @@ overlay.h	sOverlaySpriteNode	m_item	m_pItem	PS2-STYLE-GUESS		guess: no PS2 membe
 overlay.h	sOverlaySpriteNode	m_next	m_pNext	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 overlay.h	sOverlayTextNode	m_item	m_pItem	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 overlay.h	sOverlayTextNode	m_next	m_pNext	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-maths.h	sPackedQuat	m_x	m_X	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-maths.h	sPackedQuat	m_y	m_Y	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-maths.h	sPackedQuat	m_z	m_Z	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-maths.h	sPackedQuat	m_negW	m_NegW	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+maths.h	cCompressedQuat	m_x	m_X	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+maths.h	cCompressedQuat	m_y	m_Y	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+maths.h	cCompressedQuat	m_z	m_Z	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+maths.h	cCompressedQuat	m_negW	m_NegW	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 chatbox.h	sPacket_ChatMessage	m_type	m_Type	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 chatbox.h	sPacket_ChatMessage	m_text	m_Text	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 pausescreen.h	sPauseScreenData	m_unk0x08	m_unk0x08	KEEP-PLACEHOLDER		placeholder, no PS2 name at its offset
@@ -4873,14 +4873,14 @@ worldrain.h	sRainSplash	m_cur	m_Cur	PS2-STYLE-GUESS		guess: no PS2 members in th
 worldrain.h	sRainSplash	m_target	m_Target	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 worldrain.h	sRainSplash	m_life	m_Life	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 worldrain.h	sRainSplash	m_active	m_Active	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-inputstate.h	sRawInput	m_buttons	m_Buttons	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-inputstate.h	sRawInput	m_bit0	m_Bit0	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-inputstate.h	sRawInput	m_bit1	m_Bit1	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-inputstate.h	sRawInput	m_bit2	m_Bit2	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-inputstate.h	sRawInput	m_bit3	m_Bit3	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-inputstate.h	sRawInput	m_bit4	m_Bit4	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-inputstate.h	sRawInput	m_axes	m_Axes	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-inputstate.h	sRawInput	m_d	m_D	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+inputstate.h	cControlData	m_buttons	m_Buttons	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+inputstate.h	cControlData	m_bit0	m_Bit0	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+inputstate.h	cControlData	m_bit1	m_Bit1	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+inputstate.h	cControlData	m_bit2	m_Bit2	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+inputstate.h	cControlData	m_bit3	m_Bit3	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+inputstate.h	cControlData	m_bit4	m_Bit4	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+inputstate.h	cControlData	m_axes	m_Axes	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+inputstate.h	cControlData	m_d	m_D	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 renderer.h	sRenderEffects	m_zBiased	ZBiased	PS2-STYLE-GUESS		guess: PS2 class sRenderEffects is 0/11 m_ -> drop m_
 renderer.h	sRenderEffects	m_wireframe	Wireframe	PS2-STYLE-GUESS		guess: PS2 class sRenderEffects is 0/11 m_ -> drop m_
 renderer.h	sRenderEffects	m_noPolygons	NoPolygons	PS2-STYLE-GUESS		guess: PS2 class sRenderEffects is 0/11 m_ -> drop m_
@@ -4892,10 +4892,10 @@ renderer.h	sRenderEffects	m_minimalSetup	MinimalSetup	PS2-STYLE-GUESS		guess: PS
 renderer.h	sRenderEffects	m_noClipping	NoClipping	PS2-STYLE-GUESS		guess: PS2 class sRenderEffects is 0/11 m_ -> drop m_
 renderer.h	sRenderEffects	m_vertexColour	VertexColour	PS2-EXACT		already PS2-derived m_vertexColour -> VertexColour; PS2 sRenderEffects@0x0; no agreeing offset (offset 0x0 has no PS2 member)
 renderer.h	sRenderEffects	m_spare	Spare	PS2-EXACT		already PS2-derived m_spare -> Spare; PS2 sRenderEffects@0x0; no agreeing offset (offset 0x0 has no PS2 member)
-rendergroupcache.h	sRenderGroupEntry	m_type	m_Type	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-rendergroupcache.h	sRenderGroupEntry	m_next	m_pNext	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-rendergroupcache.h	sRenderGroupEntry	m_data	m_pData	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-rendergroupcache.h	sRenderGroupEntry	m_transform	m_pTransform	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+rendergroupcache.h	cRenderLink	m_type	m_Type	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+rendergroupcache.h	cRenderLink	m_next	m_pNext	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+rendergroupcache.h	cRenderLink	m_data	m_pData	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+rendergroupcache.h	cRenderLink	m_transform	m_pTransform	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 renderstate.h	sRenderPass	m_stageMapTypes	m_StageMapTypes	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 renderstate.h	sRenderPass	m_head	m_pHead	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 renderstate.h	sRenderPass	m_unk0x24	m_unk0x24	KEEP-PLACEHOLDER		placeholder, no PS2 name at its offset

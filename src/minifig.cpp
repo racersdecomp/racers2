@@ -527,7 +527,7 @@ void cLegoMiniFig::ModeDriving(float p_time)
 	DoSeatPositionThing(0);
 	PositionFigHead();
 	MakeTheMiniFigLookSomewhereInteresting();
-	sRawInput input = *m_racer->GetControlData(0);
+	cControlData input = *m_racer->GetControlData(0);
 	float axis = (float) input.m_d[0] * (1.0f / 127.0f);
 	if (axis < 0.0f) {
 		m_steerBlend = m_steerBlend - p_time * 4.0f;
@@ -847,7 +847,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 void cLegoMiniFig::ModeOnFoot(float p_time)
 {
 	float steer = 0.0f;
-	sRawInput input = *m_racer->GetControlData(0);
+	cControlData input = *m_racer->GetControlData(0);
 	cAnimMaster* anim = m_body->m_pAnimMaster;
 	switch (m_runState) {
 	default:

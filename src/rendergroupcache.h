@@ -20,9 +20,9 @@ enum eRenderType {
 };
 
 // SIZE 0x10
-struct sRenderGroupEntry {
+struct cRenderLink {
 	eRenderType m_type;        // 0x00 render type (PS2 cRenderLink::Type)
-	sRenderGroupEntry* m_next; // 0x04
+	cRenderLink* m_next; // 0x04
 	void* m_data;              // 0x08 PS2 pRenderData
 	void* m_transform;         // 0x0c PS2 pTransformData
 };
@@ -65,9 +65,9 @@ public:
 	void Shutdown();
 	void Clear();
 
-	sRenderGroupEntry** m_lookup;  // 0x04 "lookup table", m_tableSize + 1 entries
-	sRenderGroupEntry** m_order;   // 0x08 "order table", m_tableSize + 1 entries
-	sRenderGroupEntry* m_entries;  // 0x0c m_capacity entries
+	cRenderLink** m_lookup;  // 0x04 "lookup table", m_tableSize + 1 entries
+	cRenderLink** m_order;   // 0x08 "order table", m_tableSize + 1 entries
+	cRenderLink* m_entries;  // 0x0c m_capacity entries
 	int m_selfFlushing;            // 0x10 PS2 cRenderCache::SelfFlushing
 	int m_shift;                   // 0x14
 	int m_capacity;                // 0x18

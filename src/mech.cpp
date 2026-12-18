@@ -174,7 +174,7 @@ int cLegoMechRacer::UpdateObject(float p_time)
 		break;
 	}
 
-	sRawInput input = *GetControlData(0);
+	cControlData input = *GetControlData(0);
 	int analog = input.m_d[0];
 	float value = analog * 0.007874016f;
 	float steer = 0.0f;
@@ -231,7 +231,7 @@ void cLegoMechRacer::InitModeStanding()
 // FUNCTION: LEGORACERS2 0x446420
 void cLegoMechRacer::ModeStanding(float p_time)
 {
-	sRawInput in = *GetControlData(0);
+	cControlData in = *GetControlData(0);
 	if (in.m_bit0) {
 		ChangeMechMode(7);
 	}
@@ -265,7 +265,7 @@ void cLegoMechRacer::ModeRunning(float p_time)
 		m_anim->SetManualParameters(0, 1.0f, 1.0f - m_runBlend, 0);
 	}
 
-	sRawInput input = *GetControlData(0);
+	cControlData input = *GetControlData(0);
 	if (input.m_bit1) {
 		m_runScale = m_runScale - m_RunScaleAddition * 3.0f;
 	}

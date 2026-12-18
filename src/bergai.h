@@ -25,7 +25,7 @@ class cSoundVoice;
 
 // The animation controller at body+0x1e4 (also AI object +0x1f8) is a cAnimMaster.
 
-// The state of the AI's controls (GetControlData returns it): inputstate.h sRawInput (PS2 cControlData).
+// The state of the AI's controls (GetControlData returns it): inputstate.h cControlData (PS2 cControlData).
 
 // The position / rotation part of a body (+0x58, the secondary vtable 0x531320) is its cMobilePhysics base.
 

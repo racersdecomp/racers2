@@ -25,7 +25,7 @@ struct sInitFlare {
 
 // One flare. PS2 sFlareContainer (DWARF: pFlare, pParent, Position, Colour cBGRA).
 // SIZE 0x18
-struct sFlareEntry {
+struct sFlareContainer {
 	cParticle* m_node; // 0x00
 	cObject* m_attach;        // 0x04
 	Vector m_offset;           // 0x08
@@ -55,9 +55,9 @@ public:
 	int StartFlare(sInitFlare& p_desc);        // add a flare, returns its handle or -1
 	void StopFlare(int p_handle);             // remove a flare
 	void SetBrightness(int p_handle, float p_alpha); // fade a flare
-	void PositionFlareAtParent(sFlareEntry* p_entry);     // follow the attached object
+	void PositionFlareAtParent(sFlareContainer* p_entry);     // follow the attached object
 
-	sFlareEntry m_entries[0x100]; // 0x0004
+	sFlareContainer m_entries[0x100]; // 0x0004
 	int m_count;                  // 0x1804
 	int m_textures[3];            // 0x1808
 	int m_Checking;              // 0x1814

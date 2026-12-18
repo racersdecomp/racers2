@@ -49,7 +49,7 @@ public:
 	BOOL ReadCompressed(void* p_buf, int p_size, int p_offset, int p_unk); // 0x4a49f0
 	BOOL InternalRead(void* p_buf, DWORD p_size, int p_offset, int p_unk);         // 0x4a4a90
 	BOOL ReadRaw(void* p_buf, DWORD p_size, int p_offset, int p_unk);      // 0x4a4ac0
-	BOOL Write(const void* p_buf, DWORD p_size);                           // 0x4a4b00
+	BOOL Write(const void* p_buf, int p_size);                          // 0x4a4b00
 	DWORD InternalSize();                                                       // 0x4a4b40
 	void InternalCloseFile();                                                          // 0x4a4b60
 

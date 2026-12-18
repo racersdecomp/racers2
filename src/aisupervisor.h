@@ -79,7 +79,7 @@ inline cAIOverlay* FUN_inline_AIOverlay() { return (cAIOverlay*) gTheGameManager
 // SIZE 0x10
 struct sAIReplayEntry {
 	Vector m_pos;       // 0x00
-	sPackedQuat m_rot; // 0x0c
+	cCompressedQuat m_rot; // 0x0c
 };
 
 // Replay recorder: records 18000 positions, 0x10 bytes each (a position and a packed rotation)
@@ -214,7 +214,7 @@ public:
 	void CheckRage(float p_time);
 	void BeginCutScene();
 	void EndCutScene();
-	sRawInput* GetControlData(int p_flag);            // PS2 cControlData* (HIGH)
+	cControlData* GetControlData(int p_flag);            // PS2 cControlData* (HIGH)
 	sEdgeControlData* GetEdgeControlData(int p_flag); // PS2 sEdgeControlData* (HIGH)
 	void SetIgnoreControllerInputs(int p_flag);
 	int GetCinematicInterestRating();
@@ -263,9 +263,9 @@ public:
 	String24 m_aiObjectClass;               // 0x90 class name passed to RegisterObject to create m_aiObject; UNSURE-NAME
 	cCamera* m_camera;                      // 0xa8 the racer's follow camera; UNSURE-NAME
 	int m_snapCamera;                       // 0xac the next camera update jumps to the target without smoothing; UNSURE-NAME
-	sRawInput m_controlData;                // 0xb0 controller input of the frame; UNSURE-NAME
+	cControlData m_controlData;                // 0xb0 controller input of the frame; UNSURE-NAME
 	sEdgeControlData m_edgeControlData;     // 0xb4 edges of m_controlData; UNSURE-NAME
-	sRawInput m_aiControlData;              // 0xc4 input produced by the AI; UNSURE-NAME
+	cControlData m_aiControlData;              // 0xc4 input produced by the AI; UNSURE-NAME
 	sEdgeControlData m_aiEdgeControlData;   // 0xc8 edges of m_aiControlData; UNSURE-NAME
 	unsigned int m_racerFlags;              // 0xd8 bits: 1 ignore the controller, 2 set by tornado / disk hits, 4 on magnet track, 0x100 look-back camera; UNSURE-NAME
 	int m_mode;                             // 0xdc eRacerMode (bosses use their own values); UNSURE-NAME

@@ -31,7 +31,7 @@ struct sAINear {
 	cAtomPhysics* m_body;   // 0x08 the other object's body
 };
 
-// The car's control state is inputstate.h sRawInput (PS2 cControlData). Button bits the AI writes: 0
+// The car's control state is inputstate.h cControlData (PS2 cControlData). Button bits the AI writes: 0
 // accelerate, 1 brake / reverse, 2 set while the car is being reset, 3 fire (cAIController only clears it,
 // when m_unk0x2d8 runs out).
 
@@ -136,7 +136,7 @@ public:
 	}
 
 	cGeneralMobile* m_car;       // 0x58 the controlled car
-	sRawInput m_input;            // 0x5c the output: steering and buttons
+	cControlData m_input;            // 0x5c the output: steering and buttons
 	cAISupervisor* m_supervisor; // 0x60
 	int m_unk0x64;               // 0x64 (the last argument of RegisterObject)
 	cAISection* m_section;       // 0x68 the section the car is in (0 = none)

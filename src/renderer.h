@@ -68,7 +68,7 @@ class Vector;
 struct Matrix;
 struct Quaternion;
 struct cRenderGroup;
-struct sRenderGroupEntry;
+struct cRenderLink;
 struct sSimpleList;
 struct cActiveLights;
 struct cModelResources;
@@ -450,7 +450,7 @@ public:
 	float FUN_inline_Size(float p_dist, float p_radius) { return GetProjectedSize(p_radius, p_dist); }
 
 	int GetZOrder(const Vector* p_pos); // PS2 GetZOrder(const Vector*)
-	void RenderLink(sRenderGroupEntry& p_entry); // draw one render group entry
+	void RenderLink(cRenderLink& p_entry); // draw one render group entry
 	int InitialiseGeneric();
 	void ShutdownGeneric(); // PS2 name: frees what InitialiseGeneric made
 	void AddTerrainToShadowList(cTerrain2* p_object);

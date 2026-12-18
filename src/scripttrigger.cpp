@@ -93,7 +93,7 @@ int cScriptTrigger::UpdateObject(float p_dt)
 			m_showMarker = 0;
 			target = (cObject*) m_cutscene1->GetTriggerObject();
 			if (inside != 0 && target->IsVisible() != 0) {
-				sRawInput input;
+				cControlData input;
 				gpControlInterface->ReadController((cObject*) player, input, 0, 1);
 				if (input.m_buttons[1] & 0x20) {
 					Activate();

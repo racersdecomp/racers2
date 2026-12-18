@@ -622,7 +622,7 @@ int cLegoCar::UpdateObject(float p_time)
 		ZeroKineticEnergy();
 		return changed;
 	}
-	sRawInput input = *m_racer->GetControlData(0);
+	cControlData input = *m_racer->GetControlData(0);
 	float speed = m_vel.GetLength();
 	float s = 0.0f;
 	if (speed < 28.0f) {

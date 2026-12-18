@@ -387,7 +387,7 @@ int cCamera::CameraBackAbove(cAtomPhysics* p_target)
 // FUNCTION: LEGORACERS2 0x4bade0
 int cCamera::FlyCamera()
 {
-	sRawInput input;
+	cControlData input;
 	gpControlInterface->ReadController(this, input, 0, 0);
 
 	float yaw = input.GetAxis(0) * (1.0f / 64.0f);

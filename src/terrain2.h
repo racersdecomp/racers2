@@ -57,7 +57,7 @@ struct sMapGrid {
 	sHMapPoint* GetPoint(int p_x, int p_z) { return &m_data[p_z * m_width + p_x]; }
 	int GetNumPoints() { return m_height * m_width; }
 	void CreateMipEdgeData(sMapGrid* p_next);               // 0x4cb100
-	void SetMipEdges(sTerrainEdgeFlags* p_flags); // 0x4cb340
+	void SetMipEdges(signed char* p_flags); // 0x4cb340
 
 	sHMapPoint* m_data;    // 0x00
 	short m_width;            // 0x04

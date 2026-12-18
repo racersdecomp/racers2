@@ -246,15 +246,15 @@ BOOL cFile::ReadRaw(void* p_buf, DWORD p_size, int p_offset, int p_unk)
 }
 
 // FUNCTION: LEGORACERS2 0x4a4b00
-BOOL cFile::Write(const void* p_buf, DWORD p_size)
+BOOL cFile::Write(const void* p_buf, int p_size)
 {
 	DWORD written;
 
-	if (!WriteFile(m_handle, p_buf, p_size, &written, NULL)) {
+	if (!WriteFile(m_handle, p_buf, (DWORD) p_size, &written, NULL)) {
 		return FALSE;
 	}
 
-	return written == p_size;
+	return written == (DWORD) p_size;
 }
 
 // FUNCTION: LEGORACERS2 0x4a4b40
