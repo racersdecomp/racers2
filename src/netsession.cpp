@@ -69,7 +69,6 @@ struct sNetParamsSerial {
 		  m_stopBits(L"stopbits", tNetAddrParamString)
 	{
 	}
-	~sNetParamsSerial() {}
 
 	sNetAddrParam m_device;
 	sNetAddrParam m_baud;
