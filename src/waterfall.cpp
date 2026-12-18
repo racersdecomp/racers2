@@ -974,7 +974,7 @@ void cSteamPoint::RenderDirectly(void* p_a)
 
 // Attaches the point to the physics part of another object, at an offset.
 // FUNCTION: LEGORACERS2 0x4d09d0
-void cSteamPoint::AttachToObject(cAtomPhysics* p_object, Vector& p_offset)
+void cSteamPoint::AttachToObject(cMobilePhysics* p_object, Vector& p_offset)
 {
 	m_attached = p_object;
 	m_desc.m_offset = p_offset;
