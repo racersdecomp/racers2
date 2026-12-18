@@ -139,6 +139,15 @@ public:
 	void SetMobileReplayCheckerMode(int p_mode); // empty on PC (shared bare ret 4); PS2 cGeneralMobileReplayChecker
 	void DoMobileReplayCheck(int p_time, int p_a); // empty on PC (shared ret 8)
 
+	// PS2-DECL: the rest of PS2 cGeneralMobileReplayChecker (GenMobile.cpp, dead-stripped there; no PC body).
+	// Return types are not in the PS2 symbols (UNSURE: void).
+	void RegisterMobileForChecking(cGeneralMobile* p_mobile);
+	void CheckMobile(int p_index);
+	void DumpCheckObject(char* p_text, cMobilePhysics* p_physics);
+	void GenerateFilename(int p_chunk);
+	void ReadInOneUberChunk(int p_chunk);
+	void WriteOutOneUberChunk(int p_chunk);
+
 	// PS2 cGeneralMobileReplayChecker statics (GenMobile.cpp, dead-stripped on PC); no PC use, never
 	// defined here. Types not recorded (UNSURE: counts / flags).
 	static int m_MaxChunks;

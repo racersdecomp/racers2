@@ -43,15 +43,14 @@ void cLegoStomperMech::InitialiseObject()
 		char buf[256];
 		strcpy(buf, Name.Name);
 		strupr(buf);
-		char first = buf[0];
-		char second = buf[1];
-		if (first == 'B' && second == 'L' && buf[2] == 'U' && buf[3] == 'E') {
+		char first = buf[0]; // UNSURE-FORM: a local for buf[0] in the BLUE/BEAST tests only; all-buf[0], all-first and the extra buf[1] local measured in son346 notes
+		if (first == 'B' && buf[1] == 'L' && buf[2] == 'U' && buf[3] == 'E') {
 			m_Type = tStomperTypeBlue;
 		}
 		else if (buf[0] == 'H' && buf[1] == 'O' && buf[2] == 'P' && buf[3] == 'P' && buf[4] == 'E' && buf[5] == 'R') {
 			m_Type = tStomperTypeHopper;
 		}
-		else if (first == 'B' && second == 'E' && buf[2] == 'A' && buf[3] == 'S' && buf[4] == 'T') {
+		else if (first == 'B' && buf[1] == 'E' && buf[2] == 'A' && buf[3] == 'S' && buf[4] == 'T') {
 			m_Type = tStomperTypeBeast;
 		}
 		else if (buf[0] == 'T' && buf[1] == 'R' && buf[2] == 'E' && buf[3] == 'X') {
