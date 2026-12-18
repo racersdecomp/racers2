@@ -28,7 +28,6 @@ struct sInitCar : public sInitGeneralMobile {
 		m_DriveValues.m_SteerRate = 1.0f;
 		m_maxBrakeTorque = 2000.0f;
 	}
-	~sInitCar() {}
 
 	sCarDescFloats m_DriveValues; // 0xf0 UNSURE-NAME
 	float m_maxBrakeTorque; // 0x100 UNSURE-NAME

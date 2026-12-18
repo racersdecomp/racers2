@@ -41,7 +41,6 @@ struct sInitWheel : public sInitGeneralMobile {
 		m_SuspensionAxis = p_suspensionAxis;
 		m_AxleAxis = p_axleAxis;
 	}
-	~sInitWheel() {}
 
 	Vector m_ControlFactors;    // 0xf0 the car's controls this wheel takes: x steering, y brake, z drive. UNSURE-NAME
 	Vector m_SuspensionAxis;    // 0xfc car frame. UNSURE-NAME
