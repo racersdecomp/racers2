@@ -687,6 +687,7 @@ void cWeaponSensor::InitialiseObject()
 }
 
 // the original shares one thunk (0x451be0) with cThePits and cLegoWeapon
+// FUNCTION: LEGORACERS2 0x451be0 FOLDED
 void cWeaponSensor::ShutDownObject()
 {
 	cGeneralMobile::ShutDownObject();
