@@ -114,11 +114,13 @@ function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
   # Plain C with the game's /O2 /MT (no /GX), listed in the original link order.
   set(xiph "${root}/third_party/xiph")
   set(xiph_sources "")
+  # registry.c (data only: the _time_P / _floor_P / _residue_P / _mapping_P tables) follows envelope.c: its seven
+  # pointers sit at 0x54c258, between envelope.c's and psy.c's tables. analysis.c (no code survives /OPT:REF) follows
+  # psy.c: its "\n\n" string is at 0x54db64, right after psy.c's "noise".
   foreach(f vorbis/lib/block vorbis/lib/info ogg/src/framing vorbis/lib/synthesis ogg/src/bitwise
-      vorbis/lib/envelope vorbis/lib/sharedbook vorbis/lib/window vorbis/lib/mdct vorbis/lib/lpc
-      vorbis/lib/psy vorbis/lib/codebook vorbis/lib/mapping0 vorbis/lib/res0 vorbis/lib/floor1
-      vorbis/lib/floor0 vorbis/lib/time0 vorbis/lib/smallft vorbis/lib/lsp vorbis/lib/analysis
-      vorbis/lib/registry)
+      vorbis/lib/envelope vorbis/lib/registry vorbis/lib/sharedbook vorbis/lib/window vorbis/lib/mdct vorbis/lib/lpc
+      vorbis/lib/psy vorbis/lib/analysis vorbis/lib/codebook vorbis/lib/mapping0 vorbis/lib/res0 vorbis/lib/floor1
+      vorbis/lib/floor0 vorbis/lib/time0 vorbis/lib/smallft vorbis/lib/lsp)
     list(APPEND xiph_sources "${xiph}/${f}.c")
   endforeach()
   set(xiph_options "/I${xiph}/vorbis/include;/I${xiph}/vorbis/lib;/I${xiph}/ogg/include")
