@@ -382,7 +382,7 @@ eMenuReturnType cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sE
 	if (p_extra != 0) {
 		rect.MergeControlData(*p_extra);
 	}
-	cMouseControl* mouse = gTheGameManager.m_pSecondaryManager->m_cursor;
+	cMouseControl* mouse = gTheGameManager.m_pSecondaryManager->m_pMouseControl;
 	if (mouse != 0) {
 		mouse->SetCursorActive(0);
 	}

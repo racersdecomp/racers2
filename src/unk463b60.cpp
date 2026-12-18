@@ -207,7 +207,7 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		}
 	}
 
-	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_cursor;
+	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_pMouseControl;
 	if (cursor) {
 		cursor->SetCursorActive(0);
 	}

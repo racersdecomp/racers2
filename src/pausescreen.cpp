@@ -87,7 +87,7 @@ int cPauseDetector::UpdateObject(float p_dt)
 		}
 
 		cLegoRacer* local = (cLegoRacer*) gTheGameManager.m_pSecondaryManager;
-		if (gTheGameManager.m_pSecondaryManager->m_input->KeyboardPauseButtonPressed() != 0) {
+		if (gTheGameManager.m_pSecondaryManager->m_pControls->KeyboardPauseButtonPressed() != 0) {
 			player = local;
 		}
 		else if (!found) {

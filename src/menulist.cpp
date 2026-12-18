@@ -77,7 +77,7 @@ void cLeagueTracks::Begin(int p_a, const sPoint& p_pos, int p_b)
 		right.m_y = left.m_y;
 	}
 	SetTrackStrings();
-	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_cursor;
+	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_pMouseControl;
 	if (cursor && cursor->m_enabled) {
 		cursor->GetCursorPosition(m_mouse);
 		GetMouseActiveOption(m_hover, cursor);
@@ -127,7 +127,7 @@ int cLeagueTracks::Update(int& p_out, const sMenuInput& p_input)
 			sel = sel + 1;
 		}
 		pressed = 0;
-		cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_cursor;
+		cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_pMouseControl;
 		if (cursor && cursor->m_enabled) {
 			if (cursor->m_pressed & 1) {
 				pressed = 1;

@@ -235,10 +235,10 @@ void cSecondaryManager::InitialiseObject()
 		pNVRResource = cNVRInterface::GetNVRSystem()->CreateResource("BESLES-", "50443", "LEGO_RC2", 0x9df0, 0xc, "LEGO RACERS 2");
 	}
 
-	m_pControls = new cGfInput;
+	m_pControls = new cSecondaryControls;
 	m_pControls->Initialise();
 
-	m_pMouseControl = new cGfObj7c;
+	m_pMouseControl = new cMouseControl;
 	m_pMouseControl->Initialise();
 
 	sInitCObject camHead(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
@@ -255,9 +255,9 @@ void cSecondaryManager::InitialiseObject()
 	}
 
 	m_pCharacterBuilder = new cCharacterBuilderManager;
-	m_pCarBuilder = new cGfScreen6c;
+	m_pCarBuilder = new cCarBuilderManager;
 
-	m_pBackGroundManager = new cGfMenuA;
+	m_pBackGroundManager = new cSecondaryBackGroundManager;
 	m_pBackGroundManager->Initialise();
 
 	m_pMenuBoxManager = new cMenuBoxManager;
@@ -266,10 +266,10 @@ void cSecondaryManager::InitialiseObject()
 	m_pCircularThing = new cCircularThing;
 	m_pCircularThing->Initialise();
 
-	m_pMessageBox = new cGfMenuD;
+	m_pMessageBox = new cMessageBox;
 	m_pMessageBox->Initialise();
 
-	m_pCheatDetector = new cGfMenuE;
+	m_pCheatDetector = new cLegoCheatDetector;
 	m_pCheatDetector->Initialise();
 	ReadSaveGameFile();
 }
@@ -336,7 +336,7 @@ void cSecondaryManager::ShutDownObject()
 	if (m_pBackGroundManager) {
 		delete m_pBackGroundManager;
 	}
-	cGfScreen6c* screen6c = m_pCarBuilder;
+	cCarBuilderManager* screen6c = m_pCarBuilder;
 	m_pBackGroundManager = 0;
 	if (screen6c) {
 		delete screen6c; // ~cCarBuilderManager (0x467b80)
@@ -532,7 +532,7 @@ int cSecondaryManager::UpdateObject(float p_time)
 		break;
 	}
 	case tSSCarBuilder: {
-		cGfScreen6c* screen = m_pCarBuilder;
+		cCarBuilderManager* screen = m_pCarBuilder;
 		int answer = screen->Update(p_time, m_pControls);
 		if (answer == CBRes_Finished) {
 			m_pCarBuilder->End();
@@ -647,7 +647,7 @@ int cSecondaryManager::GetLastYesNoSubMenuResult()
 // FUNCTION: LEGORACERS2 0x427eb0
 void cSecondaryManager::UpdateMenu(sEdgeControlData* p_a, float p_time)
 {
-	cGfInput* input = 0;
+	cSecondaryControls* input = 0;
 	if (p_a == 0) {
 		if (gPauseMode.m_paused) {
 			m_pControls->ReadSecondaryControllerData(-1);

@@ -246,7 +246,7 @@ void cNPCTextManager::StartNPCText(eNPCType p_type, eNPCTextType p_kind, float p
 		flag = tTextBoxJibberFlagNoJibber;
 		break;
 	case tNPCTextCarBuilder: {
-		cGfScreen6c* screen = gTheGameManager.m_pSecondaryManager->m_pCarBuilder;
+		cCarBuilderManager* screen = gTheGameManager.m_pSecondaryManager->m_pCarBuilder;
 		int flags; // the screen's flag bits
 		switch (screen->GetState(flags))  {
 		case CBP_Intro:

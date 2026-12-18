@@ -141,7 +141,7 @@ int cMenuItem::UpdateArrows(const sEdgeControlData& p_input, int p_axis)
 		result = ((stick & 1) ? -2 : 0) + 1;
 	}
 	else {
-		cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_cursor;
+		cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_pMouseControl;
 		if (cursor && cursor->m_enabled) {
 			int hit = 0;
 			int dir = -1;
@@ -604,7 +604,7 @@ int cSlider::Update(int& p_changed, const sEdgeControlData& p_input)
 {
 	p_changed = -1;
 	float value = m_value;
-	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_cursor;
+	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_pMouseControl;
 	if (cursor && cursor->m_enabled) {
 		int any = 0;
 		int hits[4];
@@ -748,7 +748,7 @@ bounds:
 float cSlider::FindMouseSliderVal()
 {
 	sPoint mouse;
-	gTheGameManager.m_pSecondaryManager->m_cursor->GetCursorPosition(mouse);
+	gTheGameManager.m_pSecondaryManager->m_pMouseControl->GetCursorPosition(mouse);
 	float width = m_width - SliderSize.m_x;
 	float left = m_pos.m_x - 0.5f * width;
 	float right = left + width;
@@ -1053,7 +1053,7 @@ void cYesNo::Begin(int p_id, const sPoint& p_pos, int p_selected, int p_text2, i
 	sPoint center((right + left) * 0.5f, m_texts[0]->GetStringHeight() * 0.5f + min.m_y);
 	SetUpArrowOverlays(center, center.m_x - left, layer, 1.0f);
 
-	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_cursor;
+	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_pMouseControl;
 	if (cursor && cursor->m_enabled) {
 		cursor->GetCursorPosition(m_mouse);
 		GetMouseActiveOption(m_hover, cursor);
@@ -1092,7 +1092,7 @@ int cYesNo::Update(int& p_changed, const sEdgeControlData& p_input)
 	else if (dir == 1) {
 		m_selected = 0;
 	}
-	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_cursor;
+	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_pMouseControl;
 	if (cursor && cursor->m_enabled) {
 		int* hover = &m_hover;
 		GetMouseActiveOption(*hover, cursor);

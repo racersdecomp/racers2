@@ -244,7 +244,7 @@ void cNameEntry::Begin(int p_id, const sPoint& p_pos, wchar_t* p_name, int p_wra
 		m_done = 0;
 		HighlightActiveChars(1);
 		HighlightUnderString(1);
-		cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_cursor;
+		cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_pMouseControl;
 		if (cursor != 0 && cursor->m_enabled != 0) {
 			cursor->GetCursorPosition(m_mouse);
 			GetMouseActiveChar(m_hoverRow, m_hoverCol, cursor);
@@ -370,7 +370,7 @@ int cNameEntry::Update(int& p_out, const sEdgeControlData& p_input)
 	int row = m_row;
 	int click = 0;
 	int col = m_col;
-	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_cursor;
+	cMouseControl* cursor = gTheGameManager.m_pSecondaryManager->m_pMouseControl;
 	int rightClick = 0;
 	if (cursor != 0 && cursor->m_enabled != 0) {
 		if (cursor->m_pressed & 1) {

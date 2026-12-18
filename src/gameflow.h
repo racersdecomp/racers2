@@ -98,7 +98,6 @@ cGmMoviePlayer* GetVideoPlayer();
 
 // Objects the flow object owns.
 // The input set (0x78; 0x48 bytes) is inputstate.h cSecondaryControls.
-typedef cSecondaryControls cGfInput;
 
 class cLegoMiniFig; // minifig.h
 
@@ -109,26 +108,21 @@ class cLegoMiniFig; // minifig.h
 
 // The pointer at 0x7c is mousecursor.h cMouseControl.
 class cMouseControl;
-typedef cMouseControl cGfObj7c;
 typedef cBodypartManager cGfG554494; // the object at 0x554494 (chardb.h)
 // gTheGameManager.m_pNPCTextManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG554490 is a view.
 // gTheGameManager.m_pDemoManager: a Game Manager member / pointer (gamemanager.h, terrain.h); cGfG5544c0 is a view.
 
 // 0x80 is backdrop.h cSecondaryBackGroundManager.
 class cSecondaryBackGroundManager;
-typedef cSecondaryBackGroundManager cGfMenuA;
 // 0x84 is tipbox.h cMenuBoxManager.
 // 0x88 is gfmenuc.h cCircularThing (0xac bytes).
 // 0x8c is textpair.h cMessageBox.
 class cMessageBox;
-typedef cMessageBox cGfMenuD;
 // 0x6c is carbuilderscreen.h cCarBuilderManager (0x27e4 bytes).
 class cCarBuilderManager;
-typedef cCarBuilderManager cGfScreen6c;
 // cNVRInterface::GetNVRSystem (unk53648c.h) returns the NVR interface.
 // 0x17c is cheatinput.h cLegoCheatDetector.
 class cLegoCheatDetector;
-typedef cLegoCheatDetector cGfMenuE;
 // 0x5544a8 is frontend.h cMenuManager (the Menu Manager, 0x2b4 bytes).
 class cMenuManager;
 typedef cMenuManager cGfMenuF;
@@ -275,21 +269,15 @@ public:
 	eSecBootState m_bootState;          // 0x60
 	int m_frontEndStarted;                    // 0x64
 	int m_minimalFrontEndWorldID;                    // 0x68
-	cGfScreen6c* m_pCarBuilder;          // 0x6c
+	cCarBuilderManager* m_pCarBuilder;          // 0x6c
 	class cCharacterBuilderManager* m_pCharacterBuilder; // 0x70 PS2 pCharacterBuilder (unk463b60.h)
 	cLegoUniqueBlocks* m_pUniqueBlocksManager;     // 0x74 the brick table
-	union {
-		cGfInput* m_pControls;          // 0x78
-		cSecondaryControls* m_input;
-	};
-	union {
-		cGfObj7c* m_pMouseControl;          // 0x7c
-		cMouseControl* m_cursor;
-	};
-	cGfMenuA* m_pBackGroundManager;              // 0x80
+	cSecondaryControls* m_pControls;   // 0x78
+	cMouseControl* m_pMouseControl;     // 0x7c
+	cSecondaryBackGroundManager* m_pBackGroundManager;              // 0x80
 	cMenuBoxManager* m_pMenuBoxManager;              // 0x84
 	cCircularThing* m_pCircularThing;              // 0x88
-	cGfMenuD* m_pMessageBox;              // 0x8c
+	cMessageBox* m_pMessageBox;              // 0x8c
 	sFileName m_videoName;              // 0x90
 	cCamera* m_pCamera;              // 0x110
 	cCamera* m_pCamera3D[3];         // 0x114
@@ -301,7 +289,7 @@ public:
 	cDirectionalLight* m_pDirLight[3]; // 0x13c
 	int m_dirLightKey[3];                // 0x148
 	cSoundVoice* m_pSounds[10];      // 0x154
-	cGfMenuE* m_pCheatDetector;             // 0x17c
+	cLegoCheatDetector* m_pCheatDetector;             // 0x17c
 	sBrickCreationWrapper* m_pCarCreationData[0x2e]; // 0x180 "Secondaries CCD Store": the saved cars
 	int m_loadSaveSuccess;                   // 0x238
 	int m_loadSaveAborted;                   // 0x23c
@@ -311,7 +299,7 @@ public:
 	int m_newFileCreated;                   // 0x24c
 	int m_memCard1NotPresent;                   // 0x250
 	int m_memCardFull;                   // 0x254
-	cTextString* m_MCWarnString[3];     // 0x258 PS2 (PC lacks PS2's m_MemCardCheckOK / m_MemCardFoundSave before it)
+	cTextString* m_MCWarnString[3];     // 0x258 PS2 has m_MemCardCheckOK / m_MemCardFoundSave before it (0x258 / 0x25c); the PC has neither (GetObjectSize 0x4f8, PS2 size 0x500)
 	sDisplayMode m_availableScreenResTable[0x32];    // 0x264 PS2 m_AvailableScreenResTable (sScreenResStore[50])
 	int m_numAvailableScreenReses;                   // 0x4bc
 	int m_cdCheckActive;                   // 0x4c0
