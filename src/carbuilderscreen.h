@@ -48,7 +48,7 @@ struct sCarBuilderIds {
 // The menu item description the Make*MenuItem helpers fill in is cScrollingMenu::sInitScrollingMenuItem (scrollingmenu.h).
 
 // Sub-objects of the screen: the icon set (m_menuA) and the scrolling menu (m_menuB) of
-// scrollingmenu.h. The resource tracker gTheGameManager.m_pSecondaryManager is cHudResources (hudwidget.h), the object
+// scrollingmenu.h. The resource tracker gTheGameManager.m_pSecondaryManager is cSecondaryManager (gameflow.h), the object
 // gTheGameManager.m_pNPCTextManager cNPCTextManager (voiceplayer.h): Game Manager members (gamemanager.h).
 
 

@@ -87,7 +87,7 @@ typedef sSaveDataT<sSaveRecord> sSaveData;
 class cGoldenBrick;
 class cBonusVortex;
 
-// The other objects this unit uses are Game Manager members (gamemanager.h): 0x554470 cHudResources,
+// The other objects this unit uses are Game Manager members (gamemanager.h): 0x554470 cSecondaryManager,
 // 0x554474 cRaceManager (startlights.h; +0x70 -> cLegoRacer), 0x55447c cFoyerManager
 // (foyerhotspot.h), 0x554480 cHUDManager (hud.h), 0x554490 cNPCTextManager (voiceplayer.h). The game state
 // (0x53e3c0) is gamemanager.h sRaceData: its player slots at 0x4c hold the record at +0x20, the colour

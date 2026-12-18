@@ -13,7 +13,7 @@ struct sEdgeControlData;
 // device. All class names are guesses from behaviour; the vtable addresses are the evidence.
 
 // sEdgeControlData: inputstate.h. sPoint, cTextureRect, the sprite table cOverlayTextureManager and
-// cMouseControl: mousecursor.h. The globals 0x554470 (cHudResources, hudwidget.h), 0x554488 and
+// cMouseControl: mousecursor.h. The globals 0x554470 (cSecondaryManager, gameflow.h), 0x554488 and
 // 0x5544a8 (cMenuManager, gameview.h) are Game Manager members: gamemanager.h.
 // Colours of the front-end unit (frontend.cpp statics; cBGRA, frontend.h): 0x561714 selected, 0x561238.
 

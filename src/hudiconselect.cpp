@@ -91,9 +91,9 @@ void cMiniFigSelect::Begin(int p_id, const sPoint& p_pos, float p_scale, int p_f
 	m_unk0x48 = p_flag;
 	m_count = 0;
 	m_current = 0;
-	cHudResources* figs = gTheGameManager.m_pSecondaryManager;
+	cSecondaryManager* figs = gTheGameManager.m_pSecondaryManager;
 	m_spriteHandle = figs->GetMiniFig(m_sprite);
-	cHudResources* cams = gTheGameManager.m_pSecondaryManager;
+	cSecondaryManager* cams = gTheGameManager.m_pSecondaryManager;
 	m_cameraHandle = cams->GetCamera3D(m_camera);
 	m_size = MiniFigViewPortSize;
 	m_size *= p_scale;
@@ -273,7 +273,7 @@ void cMiniFigSelect::SetUpLights()
 
 	for (int i = 0; i < 2; i++) {
 		if (m_lightHandles[i] == -1) {
-			cHudResources* res = gTheGameManager.m_pSecondaryManager;
+			cSecondaryManager* res = gTheGameManager.m_pSecondaryManager;
 			m_lightHandles[i] = res->GetDirectionalLight(m_lights[i]);
 		}
 	}

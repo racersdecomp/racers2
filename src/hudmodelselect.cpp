@@ -260,7 +260,7 @@ void cCarSelect::SetUpLights()
 
 	for (int i = 0; i < 2; i++) {
 		if (m_lightHandles[i] == -1) {
-			cHudResources* res = gTheGameManager.m_pSecondaryManager;
+			cSecondaryManager* res = gTheGameManager.m_pSecondaryManager;
 			m_lightHandles[i] = res->GetDirectionalLight(m_lights[i]);
 		}
 	}

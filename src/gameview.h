@@ -55,7 +55,7 @@ struct sIdleDemo {
 
 
 // The game objects at 0x554470 and 0x5544a8 (only the members used here).
-// The object at 0x554470 (state, timer, options): cHudResources (hudwidget.h).
+// The object at 0x554470 (state, timer, options): cSecondaryManager (gameflow.h).
 
 // The Menu Manager at 0x5544a8 is frontend.h cMenuManager (gamemanager.h).
 

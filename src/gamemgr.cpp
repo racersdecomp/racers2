@@ -208,7 +208,7 @@ void cGameManager::InitialiseObject()
 		m_pStoryManager->Initialise();
 
 		sInitSecondaryManager secondaryDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Secondary Manager"), &String24(g_emptyName)));
-		m_pSecondaryManager = new cHudResources(&secondaryDesc);
+		m_pSecondaryManager = new cSecondaryManager(&secondaryDesc);
 		m_pSecondaryManager->GetControl().SetNoAutoDelete(1);
 		m_pSecondaryManager->InitialiseObject();
 
@@ -1086,7 +1086,7 @@ void cGameManager::LoadTrack()
 
 	if (m_gameState == tGSRace) {
 		sInitRaceManager raceDesc(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("Race Manager"), &String24(g_emptyName)));
-		m_pRaceManager = new cGmObj0x7c(&raceDesc);
+		m_pRaceManager = new cRaceManager(&raceDesc);
 		m_pRaceManager->GetControl().SetNoAutoDelete(1);
 		m_pRaceManager->InitialiseObject();
 	}

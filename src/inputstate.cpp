@@ -31,7 +31,7 @@ const int g_inputKeysB[9] = { 0x0, 0x4, 0x5, 0x2, 0x6, 0x7, 0x8, 0x1, 0x3 };
 // FUNCTION: LEGORACERS2 0x42af70
 void cSecondaryControls::Initialise()
 {
-	cHudResources* game = gTheGameManager.m_pSecondaryManager;
+	cSecondaryManager* game = gTheGameManager.m_pSecondaryManager;
 	int device;
 
 	if (gpInputSystem->GetNextDevice(0, tJoystick)) {
@@ -143,7 +143,7 @@ int cSecondaryControls::IsControllerActive(int p_device)
 // FUNCTION: LEGORACERS2 0x42b220
 void cSecondaryControls::ReadSecondaryControllerData(int p_mask)
 {
-	cHudResources* game = gTheGameManager.m_pSecondaryManager;
+	cSecondaryManager* game = gTheGameManager.m_pSecondaryManager;
 	for (int i = 0; i < 4; i++) {
 		if ((p_mask & (1 << i)) && IsControllerActive(i)) {
 			sRawInput raw;

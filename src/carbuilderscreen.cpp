@@ -1321,7 +1321,7 @@ void cCarBuilderManager::SetUpMiniFig()
 void cCarBuilderManager::ReturnMiniFig()
 {
 	if (m_miniFigHandle != -1) {
-		cHudResources* mgr = gTheGameManager.m_pSecondaryManager;
+		cSecondaryManager* mgr = gTheGameManager.m_pSecondaryManager;
 		mgr->ReturnMiniFig(m_miniFig, m_miniFigHandle);
 		m_miniFig = 0;
 		m_miniFigHandle = -1;
@@ -1358,14 +1358,14 @@ void cCarBuilderManager::ReturnLights()
 {
 	for (int i = 2; i >= 0; i--) {
 		if (m_handles3[i] != -1) {
-			cHudResources* mgr = gTheGameManager.m_pSecondaryManager;
+			cSecondaryManager* mgr = gTheGameManager.m_pSecondaryManager;
 			mgr->ReturnDirectionalLight(m_ptrs3[i], m_handles3[i]);
 			m_handles3[i] = -1;
 			m_ptrs3[i] = 0;
 		}
 	}
 	if (m_ambientLightHandle != -1) {
-		cHudResources* mgr = gTheGameManager.m_pSecondaryManager;
+		cSecondaryManager* mgr = gTheGameManager.m_pSecondaryManager;
 		mgr->ReturnAmbientLight(m_ambientLight, m_ambientLightHandle);
 		m_ambientLightHandle = -1;
 		m_ambientLight = 0;
@@ -1408,7 +1408,7 @@ void cCarBuilderManager::ReturnCameras()
 {
 	for (int i = 1; i >= 0; i--) {
 		if (m_handles2[i] != -1) {
-			cHudResources* mgr = gTheGameManager.m_pSecondaryManager;
+			cSecondaryManager* mgr = gTheGameManager.m_pSecondaryManager;
 			mgr->ReturnCamera3D(m_ptrs2[i], m_handles2[i]);
 			m_handles2[i] = -1;
 			m_ptrs2[i] = 0;

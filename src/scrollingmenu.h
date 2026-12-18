@@ -4,7 +4,7 @@
 #include "carbrickdisplay.h"
 #include "generalstatic.h"
 
-#include "hudwidget.h" // cHudResources, cCarDisplay
+#include "hudwidget.h" // cSecondaryManager, cCarDisplay
 
 struct cFont;
 struct cOverlay;
@@ -92,7 +92,7 @@ enum eScrollingMenuState {
 	eScrollingMenuState_FadeText = 5
 };
 
-// The menu's camera comes from the Game Manager's cHudResources (gTheGameManager.m_pSecondaryManager).
+// The menu's camera comes from the Game Manager's cSecondaryManager (gTheGameManager.m_pSecondaryManager).
 
 // Hide / show an object the way the menu does.
 inline void FUN_inline_HideObject(cObject* p_object)

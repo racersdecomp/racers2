@@ -71,7 +71,6 @@ extern cGameManager gTheGameManager;
 
 class cLocalisationStringsManager;     // 0x74 the localisation object
 class cSecondaryManager;         // 0x78 the front-end / game flow manager (ctor 0x426f20; gameflow.h)
-typedef cSecondaryManager cHudResources;
 struct cRaceManager;     // 0x7c "Race Manager" (ctor 0x40b9c0)
 class cBattleManager;    // 0x80 "Battle Manager" (ctor 0x406040; battlemanager.h)
 class cFoyerManager;      // 0x84 "Foyer Manager" (ctor 0x43a2f0; foyer.h)
@@ -297,7 +296,6 @@ class cSecondaryEffectsManager;
 class cDemoManager;
 class cLocalisationStringsManager;
 struct cRaceManager;
-typedef cRaceManager cGmObj0x7c; // the Race Manager (racemanager.h)
 class cBattleManager;
 class cFoyerManager;
 class cWeaponsManager;
@@ -316,7 +314,6 @@ class cLegoWorld;
 struct sInitLegoRacer;
 class cScreenPrint;
 class cCamera;
-// cHudResources (0x78): gamemanager.h typedef of cSecondaryManager.
 class cLegoRacer;
 struct cRect;
 
@@ -481,8 +478,8 @@ public:
 	cPauseDetector* m_pPauseDetector;   // 0x6c
 	cLegoPauseController* m_pPauseController;     // 0x70
 	cLocalisationStringsManager* m_pLocalisationStringsManager;    // 0x74
-	cHudResources* m_pSecondaryManager;    // 0x78 (0x554470)
-	cGmObj0x7c* m_pRaceManager;       // 0x7c
+	cSecondaryManager* m_pSecondaryManager;    // 0x78 (0x554470)
+	cRaceManager* m_pRaceManager;       // 0x7c
 	cBattleManager* m_pBattleManager;       // 0x80
 	cFoyerManager* m_pFoyerManager;       // 0x84
 	cHUDManager* m_pHUDManager;      // 0x88 PS2 pHUDManager
@@ -509,7 +506,7 @@ public:
 	cLegoWorld* m_pWorld;         // 0xdc
 	int m_loadedWorldID;               // 0xe0
 	cCamera* m_pCameras[3];       // 0xe4
-	cController* m_pControllers[8];   // 0xf0 PS2 cController*[8]
+	cController* m_pControllers[8];   // 0xf0 PS2 pControllers is cController*[2]; the PC keeps one per racer (InitialiseObject fills 8)
 	sInitLegoRacer* m_pRacerInitData[8]; // 0x110
 	sGameData m_gameData;                   // 0x130 (the pointer at 0x53e3bc)
 	sRaceData m_raceData;                   // 0x80ec (the pointer at 0x53e3c0)
