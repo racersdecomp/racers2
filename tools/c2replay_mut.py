@@ -248,6 +248,9 @@ def mutate(d, fn, kind, n=0, at=0, which='own'):
         segs, cur = [], None
         for t in toks:
             if t.op == 0x4f and t.sub == 1:
+                if cur and all(x.op == 0x4f and x.sub == 1 and x.prims[1][2] == t.prims[1][2] for x in cur):
+                    cur.append(t)           # (op201) the front end writes each line mark twice: one statement head
+                    continue
                 if cur and len(cur) > 1:
                     segs.append(cur)
                 cur = [t]
