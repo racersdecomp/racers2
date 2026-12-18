@@ -125,7 +125,7 @@ int cCar::UpdateObject(float p_time)
 		return changed;
 	}
 
-	sRawInput state;
+	cControlData state;
 	if (!(m_controlFlags & 1)) {
 		gpControlInterface->ReadController(this, state, 0, 0);
 	}
@@ -217,7 +217,7 @@ float cCar::GetBrakeTorqueMagnitude(float p_a)
 // FUNCTION: LEGORACERS2 0x4c8030
 int cCar::DetachWheels()
 {
-	sRawInput state;
+	cControlData state;
 
 	gpControlInterface->ReadController(this, state, 0, 0);
 	if (state.GetLowButton(3)) {

@@ -145,7 +145,7 @@ struct sNetInputPacket {
 
 	int m_type;
 	int m_playerId;
-	sRawInput m_state;
+	cControlData m_state;
 	unsigned int m_frame;
 };
 
@@ -423,7 +423,7 @@ public:
 	virtual int GetHostPlayerGameID();                          // 0x64 host game player id
 	virtual void GetActiveGameIDs(int* p_ids, int* p_count); // 0x68 player ids
 	virtual void RegisterController(int p_id, cController* p_record); // 0x6c attach a controller record
-	virtual void BroadcastControlData(cController* p_record, sRawInput* p_state, unsigned int p_frame); // 0x70 send input
+	virtual void BroadcastControlData(cController* p_record, cControlData* p_state, unsigned int p_frame); // 0x70 send input
 	virtual void RequestControlData(cController* p_record, int p_value); // 0x74
 	virtual int IsFrameAvailable(cController* p_record, unsigned int p_frame); // 0x78
 	virtual void StopForData(cController* p_record, unsigned int p_frame); // 0x7c

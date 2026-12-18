@@ -83,8 +83,10 @@
 0x445ee0 ?GetObjectSize@cBergBody@@UAEHXZ FOLDED   # 3 members
 0x445f10 ?GetPosition@cLegoBergRacer@@UAEPAVVector@@XZ FOLDED   # 2 members
 0x445f20 ?GetOrientation@cLegoBergRacer@@UAEPAUQuaternion@@XZ FOLDED   # 2 members
+0x445f30 ?GetObjectSize@cLegoBergRacer@@UAEHXZ FOLDED   # 2 members
 0x446630 ?SetIgnorePlayerInputs@cLegoBergRacer@@UAEXH@Z FOLDED   # 2 members
 0x446640 ?SetPosition@cLegoBergRacer@@UAEXABVVector@@H@Z FOLDED   # 2 members
+0x4472f0 ?GetObjectSize@cHUD@@UAEHXZ FOLDED   # 2 members
 0x44b190 ??_EcLegoTerrain@@UAEPAXI@Z FOLDED   # 4 members
 0x44b360 ??_EcLegoWheel@@UAEPAXI@Z FOLDED   # 4 members
 0x44b3b0 ??_EcForceContact@@UAEPAXI@Z FOLDED   # 6 members

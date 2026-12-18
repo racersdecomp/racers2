@@ -84,7 +84,7 @@ int cLegoRacer2Application::memGetHeapSize() const
 }
 
 // FUNCTION: LEGORACERS2 0x49a7f0
-int cLegoRacer2Application::GetMainIconHandle()
+int cLegoRacer2Application::GetMainIconHandle() const
 {
 	return 101;
 }

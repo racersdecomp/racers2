@@ -412,7 +412,7 @@ inline wchar_t* GetKeyName(sMenuString* p_entry, int p_index, eDeviceType p_type
 }
 
 // FUNCTION: LEGORACERS2 0x4155b0
-wchar_t* cControllerConfig::GetUnicodeStringFromMapping(eDeviceType p_type, const sMapping& p_binding)
+wchar_t* cControllerConfig::GetUnicodeStringFromMapping(eDeviceType p_type, const sLegoControllerMappings::sMapping& p_binding)
 {
 	sMenuString* table = (p_type == tJoystick) ? JoypadLookupTable : KeyboardLookupTable;
 

@@ -325,7 +325,7 @@ struct sButtonBits {
 	int m_bits;
 };
 
-inline sButtonBits GetButtonBits(sRawInput* p_state)
+inline sButtonBits GetButtonBits(cControlData* p_state)
 {
 	sButtonBits b;
 	b.m_bits = (p_state->m_buttons[0] << 8) | p_state->m_buttons[1];
@@ -335,7 +335,7 @@ inline sButtonBits GetButtonBits(sRawInput* p_state)
 // FUNCTION: LEGORACERS2 0x497300
 int cBonusGameManager::StatePressWhenReady(float p_time)
 {
-	sRawInput state;
+	cControlData state;
 	gpControlInterface->ReadController(m_pRacer, state, 0, 1);
 
 	if (GetButtonBits(&state).m_bits == 0) {

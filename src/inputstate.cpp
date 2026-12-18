@@ -146,7 +146,7 @@ void cSecondaryControls::ReadSecondaryControllerData(int p_mask)
 	cSecondaryManager* game = gTheGameManager.m_pSecondaryManager;
 	for (int i = 0; i < 4; i++) {
 		if ((p_mask & (1 << i)) && IsControllerActive(i)) {
-			sRawInput raw;
+			cControlData raw;
 			gpControlInterface->ReadController(game, raw, i, i != tSecControllerMouse);
 			m_devices[i].CalculateEdgeValues(raw);
 			if (i == tSecControllerMouse) {

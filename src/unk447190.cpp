@@ -61,12 +61,6 @@ cLegoNormalRacer::cLegoNormalRacer(sInitLegoRacer* p_desc)
 {
 }
 
-// FUNCTION: LEGORACERS2 0x4472f0
-int cLegoNormalRacer::GetObjectSize()
-{
-	return 0x208;
-}
-
 // FUNCTION: LEGORACERS2 0x447300
 void cLegoNormalRacer::InitialiseObject()
 {

@@ -66,7 +66,7 @@ public:
 	virtual int DrawOverdrawMap() const { return 0; }             // 0x34
 	virtual int WindowProcessor(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam); // VTable0x38: 0x38: window message hook
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int GetMainIconHandle() { return 0; }             // VTable0x3c: 0x3c
+	virtual int GetMainIconHandle() const { return 0; }             // VTable0x3c: 0x3c
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int GetMainKeyboardAccelerators() { return 0; }             // VTable0x40: 0x40
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
@@ -127,7 +127,7 @@ public:
 	const char* GetAppName() const;                                                       // 0x49a7d0
 	int DrawOverdrawMap() const;                                                            // 0x49a6a0
 	int WindowProcessor(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam);   // VTable0x38: 0x493550, not in this unit
-	int GetMainIconHandle();                                                            // VTable0x3c: 0x49a7f0
+	int GetMainIconHandle() const;                                                      // VTable0x3c: 0x49a7f0
 	void PerformPreEngineInit();                                                           // VTable0x44: 0x479030, not in this unit
 	void PerformPostEngineInit();                                                           // VTable0x48: 0x479030, not in this unit
 	int memGetHeapSize() const;                                                            // 0x49a7e0

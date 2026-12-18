@@ -129,18 +129,19 @@ struct sBestTime {
 // type MapController picks and the direction cControllerConfig reads from a pushed axis.
 enum eMappingKind { tMappingButton = 0, tMappingAxisPositive = 1, tMappingAxisNegative = 2 };
 
-// { kind, value } of one binding (PS2 sMapping): value is the button number, or the axis for an axis kind.
-// SIZE 0x08
-struct sMapping {
-	sMapping() : m_kind(0), m_value(0) {}
-
-	int m_kind;  // 0x00
-	int m_value; // 0x04
-};
-
 // One player's controller configuration (PS2 sLegoControllerMappings), 0xac bytes; sGameData has two.
 // SIZE 0xac
 struct sLegoControllerMappings {
+	// { kind, value } of one binding (PS2 sLegoControllerMappings::sMapping): value is the button number, or the
+	// axis for an axis kind.
+	// SIZE 0x08
+	struct sMapping {
+		sMapping() : m_kind(0), m_value(0) {}
+
+		int m_kind;  // 0x00
+		int m_value; // 0x04
+	};
+
 	// FUNCTION: LEGORACERS2 0x4071f0
 	sLegoControllerMappings() {}
 	void MapController(cController* p_controller); // send the configuration to the controller
@@ -152,6 +153,8 @@ struct sLegoControllerMappings {
 	sMapping m_keyboardButtonMappings[9];     // 0x1c used when m_chosenDevice is tKeyboard
 	sMapping m_joystickButtonMappings[9];     // 0x64 used otherwise
 };
+
+typedef sLegoControllerMappings::sMapping sMapping; // file-scope spelling for the many readers
 
 // The best times at +0x244 of sGameData (PS2 cBestTimes), indexed [world * 5 + track - 1] and, for the bonus
 // games, [world * 2 + difficulty].

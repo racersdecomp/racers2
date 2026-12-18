@@ -242,8 +242,8 @@ void cLegoRacer::InitialiseObject()
 		m_fadeValue = 0;
 	}
 	m_renderInAllCameras = 1;
-	m_controlData = sRawInput();
-	m_aiControlData = sRawInput();
+	m_controlData = cControlData();
+	m_aiControlData = cControlData();
 	m_edgeControlData.Clear();
 	m_aiEdgeControlData.Clear();
 	m_positionOffset = Vector(0.0f, 0.0f, 0.0f);
@@ -345,25 +345,25 @@ int cLegoRacer::UpdateObject(float p_time)
 	int i;
 	if (m_racerControl != tRacerControlHuman && m_racerControl != tRacerControlNetwork) {
 		if (m_controlType == tRacerControlHuman) {
-			sRawInput state;
+			cControlData state;
 			gpControlInterface->ReadController(this, state, 0, 1);
 			m_edgeControlData.CalculateEdgeValues(state);
 			m_controlData = state;
 		}
 		else {
 			m_edgeControlData.Clear();
-			m_controlData = sRawInput();
+			m_controlData = cControlData();
 		}
 	}
 	else {
-		sRawInput state;
+		cControlData state;
 		gpControlInterface->ReadController(this, state, 0, 0);
 		m_edgeControlData.CalculateEdgeValues(state);
 		m_controlData = state;
 	}
 	int mode = m_racerControl;
 	if (mode != tRacerControlHuman && mode != tRacerControlNetwork && mode != tRacerControlCopy) {
-		sRawInput state;
+		cControlData state;
 		cAIObject* agent = m_aiSupervisor->GetAIObject(GetCurrentMobile());
 		state = agent->m_input;
 		m_aiEdgeControlData.CalculateEdgeValues(state);
@@ -371,7 +371,7 @@ int cLegoRacer::UpdateObject(float p_time)
 	}
 	else {
 		m_aiEdgeControlData.Clear();
-		m_aiControlData = sRawInput();
+		m_aiControlData = cControlData();
 		cRacerGhostCar* replay = m_ghostCar;
 		if (replay != 0) {
 			if (replay->m_ghostMode == tGhostModePlayback) {
@@ -878,7 +878,7 @@ void cLegoRacer::EndCutScene()
 }
 
 // FUNCTION: LEGORACERS2 0x44a4f0
-sRawInput* cLegoRacer::GetControlData(int p_flag)
+cControlData* cLegoRacer::GetControlData(int p_flag)
 {
 	if (p_flag || m_racerControl == tRacerControlHuman || m_racerControl == tRacerControlNetwork) {
 		return &m_controlData;
@@ -968,7 +968,7 @@ void cRacerGhostCar::GenerateGhostDataForFrame()
 	if (gTheGameManager.m_pRaceManager->m_state == tRaceManagerStateRacing && m_entryIndex < 18000) {
 		if (m_frame % 3 == 0) {
 			m_entries[m_entryIndex].m_pos = m_pos;
-			sPackedQuat* packed = &m_entries[m_entryIndex].m_rot;
+			cCompressedQuat* packed = &m_entries[m_entryIndex].m_rot;
 			m_entryIndex = m_entryIndex + 1;
 			*packed = m_rot;
 		}
@@ -990,7 +990,7 @@ void cRacerGhostCar::GhostLapChecker(int p_save)
 		if (m_entryIndex < 18000) {
 			m_numRecorded = m_entryIndex;
 			m_entries[m_entryIndex].m_pos = m_pos;
-			sPackedQuat* packed = &m_entries[m_entryIndex].m_rot;
+			cCompressedQuat* packed = &m_entries[m_entryIndex].m_rot;
 			*packed = m_rot;
 			if (p_save == 1) {
 				p_save = (int) &m_entries;

@@ -61,10 +61,10 @@ struct sSeaVec2 {
 };
 
 // One cell of the sea, 0x20 bytes: a rectangle in the xz plane drawn as a small grid. The empty
-// constructor is required: new sSeaCell[n] keeps the dead count of the constructor loop.
+// constructor is required: new cSeaGrid[n] keeps the dead count of the constructor loop.
 // SIZE 0x20
-struct sSeaCell {
-	sSeaCell() {}
+struct cSeaGrid {
+	cSeaGrid() {}
 
 	sSeaVec2 m_pos;             // 0x00 x, z
 	sSeaVec2 m_size;            // 0x08 width, depth
@@ -109,11 +109,11 @@ public:
 	virtual void RenderDirectly(void* p_a);      // VTable0x34: 0x4fe480 draw
 
 	void FlushVertexBatch();                   // flush the batch
-	void RenderGrid(sSeaCell* p_cell);   // add a cell to the batch
+	void RenderGrid(cSeaGrid* p_cell);   // add a cell to the batch (PS2 cSeaGrid; our former sSeaCell, same record UNSURE-NAME)
 	void CreateRequiredGrids();                   // find the cells
 
 	sInitSea m_desc;                       // 0x58
-	sSeaCell* m_cells;                     // 0x1b4 inner cells, then edge, then skirt (UNSURE-NAME)
+	cSeaGrid* m_cells;                     // 0x1b4 inner cells, then edge, then skirt (UNSURE-NAME)
 	int m_unk0x1b8;                        // 0x1b8 only zeroed by the constructor
 	cRenderGroup* m_renderGroup;           // 0x1bc draws each batch (UNSURE-NAME)
 	cVertexBuffer* m_vertexBuffer;         // 0x1c0 batch vertices (UNSURE-NAME)

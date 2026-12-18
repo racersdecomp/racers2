@@ -622,7 +622,7 @@ int cLegoCar::UpdateObject(float p_time)
 		ZeroKineticEnergy();
 		return changed;
 	}
-	sRawInput input = *m_racer->GetControlData(0);
+	cControlData input = *m_racer->GetControlData(0);
 	float speed = m_vel.GetLength();
 	float s = 0.0f;
 	if (speed < 28.0f) {
@@ -826,33 +826,15 @@ int cLegoCar::UpdatePhysics()
 	return cGeneralMobile::UpdatePhysics();
 }
 
-// The description of a "cLegoCar" is built in five function-local statics, each with an (empty) destructor
-// registered through atexit.
-// match-only: the original's types are unknown; derived types with empty destructors give the registrations.
-// SIZE 0x28
-struct sLcPlacementDesc : public sPlacementDesc {
-	sLcPlacementDesc(const Vector& p_pos, const Quaternion& p_rot, float p_coF, float p_coR, int p_surfaceIndex)
-		: sPlacementDesc(p_pos, p_rot, p_coF, p_coR, p_surfaceIndex)
-	{
-	}
-	~sLcPlacementDesc() {}
-};
-
-// SIZE 0x38
-struct scChassisPhysics : public sInitMobilePhysics {
-	scChassisPhysics(const sPlacementDesc& p_placement, float p_mass, const MatDiag& p_unitInvIBody)
-		: sInitMobilePhysics(p_placement, p_mass, p_unitInvIBody)
-	{
-	}
-	~scChassisPhysics() {}
-};
-
 // The default header of a description: the given flags, "NoName", the default parent name (UNSURE-NAME).
 // The flags are an argument and the names are in the init list: both affect inlining and evaluation order.
 struct sLcDefaultHeader : public sInitCObject {
 	sLcDefaultHeader(const cObjectControl& p_state) : sInitCObject(p_state, &String24("NoName"), &String24(g_emptyName)) {}
 };
 
+// The handling values are a function-local static of a type with an (empty) destructor.
+// match-only: the original's type is unknown; a plain Vector static keeps the code but moves the statics' data layout
+// (datacheck 0x443360, son309); the other statics of this function are plain sPlacementDesc / sInitMobilePhysics.
 // SIZE 0x0c
 struct scHandling : public Vector {
 	scHandling(float p_x, float p_y, float p_z)
@@ -869,8 +851,8 @@ struct scHandling : public Vector {
 // FUNCTION: LEGORACERS2 0x443360
 cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vector& p_pos)
 {
-	static sLcPlacementDesc DefaultLegoCarAtomPhysics(p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
-	static scChassisPhysics DefaultLegoCarPhysics(DefaultLegoCarAtomPhysics, 1000.0f, MatDiag(0.001f, 0.001f, 0.001f));
+	static sPlacementDesc DefaultLegoCarAtomPhysics(p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
+	static sInitMobilePhysics DefaultLegoCarPhysics(DefaultLegoCarAtomPhysics, 1000.0f, MatDiag(0.001f, 0.001f, 0.001f));
 	static sInitCar CarInit(sInitGeneralMobile(
 		sLcDefaultHeader(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)), DefaultLegoCarPhysics,
 		"game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2"

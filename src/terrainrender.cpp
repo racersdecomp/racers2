@@ -147,7 +147,7 @@ void MarkCoarserNeighbours(cTerrain2* p_terrain)
 							}
 						}
 
-						tile->m_mip[lod].SetMipEdges(&flags);
+						tile->m_mip[lod].SetMipEdges((signed char*) &flags);
 					}
 
 					rows = p_terrain->m_tilesY;

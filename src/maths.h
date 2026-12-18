@@ -25,7 +25,7 @@ const float DOUBLE_PI = g_pi * 2.0f;
 
 struct Matrix;
 struct MatDiag;
-struct sPackedQuat;
+struct cCompressedQuat;
 
 // SIZE 0x0c
 class Vector {
@@ -211,7 +211,7 @@ struct Quaternion {
 		return *this;
 	}
 	float Normalise();                                                   // normalise, returns the old length
-	Quaternion& operator=(const sPackedQuat& p_packed);                       // unpack
+	Quaternion& operator=(const cCompressedQuat& p_packed);                       // unpack
 	Quaternion& operator*=(const Quaternion& p_other);                              // multiply
 	Quaternion& operator=(const Matrix& p_m);                    // from rotation matrix
 	void LinearInterpolatation(const Quaternion& p_a, const Quaternion& p_b, float p_t);       // normalised lerp
@@ -244,8 +244,8 @@ struct Quaternion {
 
 // Quaternion packed into 32 bits: x, y, z as signed 10-bit fractions of 511, sign of w.
 // SIZE 0x04
-struct sPackedQuat {
-	sPackedQuat& operator=(const Quaternion& p_quat); // pack
+struct cCompressedQuat {
+	cCompressedQuat& operator=(const Quaternion& p_quat); // pack
 
 	int m_x : 10;
 	int m_y : 10;

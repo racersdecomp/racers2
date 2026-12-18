@@ -55,7 +55,7 @@ const float g_cursorSpeed = 0.25f;
 
 
 // FUNCTION: LEGORACERS2 0x423ff0
-void cMouseControl::Update(const sRawInput& p_input)
+void cMouseControl::Update(const cControlData& p_input)
 {
 	if (m_enabled) {
 		sPoint pos;

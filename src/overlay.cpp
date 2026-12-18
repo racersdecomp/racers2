@@ -656,9 +656,7 @@ void cTextString::SetPosition(const sPoint& p_pos, int p_align)
 // FUNCTION: LEGORACERS2 0x4b3dc0
 void cTextString::MovePosition(const sPoint& p_delta)
 {
-	// match-only: the position is one sPoint in the original (operator+=); here it is two floats
-	sPoint* pos = &m_desc.m_pos;
-	*pos += p_delta;
+	m_desc.m_pos += p_delta;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3df0

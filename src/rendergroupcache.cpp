@@ -25,12 +25,12 @@ void cRenderCache::Initialise(int p_tableSize, int p_capacity, int p_shift, int 
 	m_tableSize = p_tableSize;
 	m_shift = p_shift;
 	m_selfFlushing = p_selfFlushing;
-	m_entries = new sRenderGroupEntry[p_capacity];
+	m_entries = new cRenderLink[p_capacity];
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_order = (sRenderGroupEntry**) mm->GetMemory((m_tableSize + 1) * 4, "Render group cache order table");
+	m_order = (cRenderLink**) mm->GetMemory((m_tableSize + 1) * 4, "Render group cache order table");
 	mm = cMemorySystem::GetMemorySys();
-	m_lookup = (sRenderGroupEntry**) mm->GetMemory((m_tableSize + 1) * 4, "Render group cache lookup table");
+	m_lookup = (cRenderLink**) mm->GetMemory((m_tableSize + 1) * 4, "Render group cache lookup table");
 
 	fmemclear(m_order, (m_tableSize + 1) * 4);
 	fmemclear(m_lookup, (m_tableSize + 1) * 4);
@@ -63,9 +63,9 @@ void cRenderCache::Clear()
 // FUNCTION: LEGORACERS2 0x4bd770
 void cSortedRenderCache::Add(eRenderType p_type, void* p_transform, void* p_data, int p_key)
 {
-	sRenderGroupEntry* entry = &m_entries[m_count];
+	cRenderLink* entry = &m_entries[m_count];
 	m_count++;
-	sRenderGroupEntry** bucket = &m_lookup[p_key >> m_shift];
+	cRenderLink** bucket = &m_lookup[p_key >> m_shift];
 	entry->m_type = p_type;
 	entry->m_next = *bucket;
 	entry->m_data = p_data;
@@ -80,10 +80,10 @@ void cGroupedRenderCache::Add(eRenderType p_type, void* p_transform, void* p_dat
 		Render();
 	}
 
-	sRenderGroupEntry* entry = &m_entries[m_count];
+	cRenderLink* entry = &m_entries[m_count];
 	m_count++;
-	sRenderGroupEntry*** bucket = (sRenderGroupEntry***) &m_lookup[p_key + 1];
-	sRenderGroupEntry** head = *bucket;
+	cRenderLink*** bucket = (cRenderLink***) &m_lookup[p_key + 1];
+	cRenderLink** head = *bucket;
 	if (head == 0) {
 		head = &m_order[m_orderCount];
 		m_orderCount++;
@@ -101,7 +101,7 @@ void cGroupedRenderCache::Add(eRenderType p_type, void* p_transform, void* p_dat
 // FUNCTION: LEGORACERS2 0x4bd830
 void cShadowRenderCache::Add(eRenderType p_type, void* p_transform, void* p_data, int p_key)
 {
-	sRenderGroupEntry* entry = &m_entries[m_count];
+	cRenderLink* entry = &m_entries[m_count];
 	m_count++;
 	entry->m_type = p_type;
 	entry->m_next = m_order[0];
@@ -113,10 +113,10 @@ void cShadowRenderCache::Add(eRenderType p_type, void* p_transform, void* p_data
 // FUNCTION: LEGORACERS2 0x4bd870
 void cSortedRenderCache::Render()
 {
-	sRenderGroupEntry** bucket = &m_lookup[m_tableSize - 1];
+	cRenderLink** bucket = &m_lookup[m_tableSize - 1];
 	if (m_count > 0) {
 		for (; bucket >= m_lookup; bucket--) {
-			for (sRenderGroupEntry* entry = *bucket; entry; entry = entry->m_next) {
+			for (cRenderLink* entry = *bucket; entry; entry = entry->m_next) {
 				gpRenderer->RenderLink(*entry);
 			}
 		}
@@ -126,9 +126,9 @@ void cSortedRenderCache::Render()
 // FUNCTION: LEGORACERS2 0x4bd8c0
 void cGroupedRenderCache::Render()
 {
-	sRenderGroupEntry** head = m_order;
+	cRenderLink** head = m_order;
 	if (m_count > 0) {
-		for (sRenderGroupEntry* entry = *head; entry; entry = *++head) {
+		for (cRenderLink* entry = *head; entry; entry = *++head) {
 			do {
 				gpRenderer->RenderLink(*entry);
 				entry = entry->m_next;
@@ -151,8 +151,8 @@ inline int HasShadowMesh(cModel* p_model)
 // FUNCTION: LEGORACERS2 0x4bd900
 void cShadowRenderCache::Render()
 {
-	sRenderGroupEntry** head = m_order;
-	sRenderGroupEntry* entry;
+	cRenderLink** head = m_order;
+	cRenderLink* entry;
 	if (gpRenderer->m_detailLevel >= 3 && m_count > 0) {
 		if (gpRenderer->UsesShadowVolumes() == 1) {
 			while (*head) {
@@ -215,7 +215,7 @@ static inline void SetRenderPipeline(cRenderer* p_renderer, eRenderPipeline p_mo
 // its model instance; 1: an instance drawn as a whole; 2 / 3: renderer objects; 4 / 5: an object
 // and an argument).
 // FUNCTION: LEGORACERS2 0x4bda20
-void cRenderer::RenderLink(sRenderGroupEntry& p_entry)
+void cRenderer::RenderLink(cRenderLink& p_entry)
 {
 	cRenderObject* inst;
 	cRenderGroup* mesh;

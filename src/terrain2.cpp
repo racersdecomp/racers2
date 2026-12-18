@@ -1265,8 +1265,9 @@ void sMapGrid::CreateMipEdgeData(sMapGrid* p_next)
 }
 
 // FUNCTION: LEGORACERS2 0x4cb340
-void sMapGrid::SetMipEdges(sTerrainEdgeFlags* p_flags)
+void sMapGrid::SetMipEdges(signed char* p_edges)
 {
+	sTerrainEdgeFlags* p_flags = (sTerrainEdgeFlags*) p_edges; // UNSURE-TYPE: PS2 takes signed char* (the four side flags)
 	if (p_flags->m_all != m_flags.m_all) {
 		int i;
 		unsigned short* src;
@@ -1404,7 +1405,7 @@ sHMapPoint* cTerrain2::GetHeightmapPoint(int p_x, int p_y) const
 	sMapGrid* mip = &tile->m_mip[0];
 	int dx = p_x - tile->m_originX;
 	int dy = p_y - tile->m_originY;
-	mip->SetMipEdges(&g_terrainNoEdges);
+	mip->SetMipEdges((signed char*) &g_terrainNoEdges);
 	return &mip->m_data[mip->m_width * dy + dx];
 }
 

@@ -19,7 +19,7 @@ void cEffectFlares::Initialise()
 	m_count = 0;
 	m_Checking = 0;
 
-	sFlareEntry* entry;
+	sFlareContainer* entry;
 	for (i = 0, entry = m_entries; i < 0x100; i++, entry++) {
 		entry->m_node = 0;
 		entry->m_attach = 0;
@@ -45,7 +45,7 @@ void cEffectFlares::Shutdown()
 // FUNCTION: LEGORACERS2 0x476fc0
 int cEffectFlares::Update()
 {
-	sFlareEntry* entry = m_entries;
+	sFlareContainer* entry = m_entries;
 	for (int i = 0; i < m_count; entry++) {
 		if (entry->m_node) {
 			i++;
@@ -59,7 +59,7 @@ int cEffectFlares::Update()
 void cEffectFlares::Render()
 {
 	if (m_count) {
-		sFlareEntry* entry = m_entries;
+		sFlareContainer* entry = m_entries;
 		cRenderer::Instance()->CalculateMatrices();
 
 		for (int i = 0; i != m_count; entry++) {
@@ -107,7 +107,7 @@ void cEffectFlares::LoadFlareTexture(FlareEnum p_index, int p_load)
 // FUNCTION: LEGORACERS2 0x477170
 int cEffectFlares::StartFlare(sInitFlare& p_desc)
 {
-	sFlareEntry* entry = m_entries;
+	sFlareContainer* entry = m_entries;
 	int i;
 	for (i = 0; i < 0x100; i++) {
 		if (!entry[i].m_node) {
@@ -177,7 +177,7 @@ void cEffectFlares::SetBrightness(int p_handle, float p_alpha)
 }
 
 // FUNCTION: LEGORACERS2 0x477440
-void cEffectFlares::PositionFlareAtParent(sFlareEntry* p_entry)
+void cEffectFlares::PositionFlareAtParent(sFlareContainer* p_entry)
 {
 	Vector pos = p_entry->m_offset;
 	Matrix matrix;

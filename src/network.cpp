@@ -891,7 +891,7 @@ int cNetQueue::Pop(sNetEvent** p_event)
 // only; the host sends it to everybody, then forwards the frames it holds for the remote players
 // that have not been forwarded yet.
 // FUNCTION: LEGORACERS2 0x4f4190
-void cNetworkManager::BroadcastControlData(cController* p_record, sRawInput* p_state, unsigned int p_frame)
+void cNetworkManager::BroadcastControlData(cController* p_record, cControlData* p_state, unsigned int p_frame)
 {
 	sNetInputPacket packet;
 	int handle;

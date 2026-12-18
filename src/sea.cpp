@@ -192,7 +192,7 @@ void cSea::RenderDirectly(void* p_a)
 	m_vertexCursor = vb->GetVertexOffset(0) + vb->GetVectorOffset();
 	m_indexCursor = m_indexBuffer->m_vertexIndices;
 	if (shell) {
-		sSeaCell* cell;
+		cSeaGrid* cell;
 		int i;
 		for (i = 0, cell = m_cells; i < m_numCells; i++, cell++) {
 			unsigned int hidden = 0xffffffff;
@@ -211,7 +211,7 @@ void cSea::RenderDirectly(void* p_a)
 		}
 	}
 	else {
-		sSeaCell* cell;
+		cSeaGrid* cell;
 		int i;
 		for (i = 0, cell = m_cells; i < m_numCells; i++, cell++) {
 			RenderGrid(cell);
@@ -247,7 +247,7 @@ void cSea::FlushVertexBatch()
 }
 
 // FUNCTION: LEGORACERS2 0x4fe700
-void cSea::RenderGrid(sSeaCell* p_cell)
+void cSea::RenderGrid(cSeaGrid* p_cell)
 {
 	int type = p_cell->m_type;
 	sSeaGrid* grid;
@@ -475,8 +475,8 @@ void cSea::CreateRequiredGrids()
 			m_numCells += m_numInnerCells;
 			m_numCells += m_numEdgeCells;
 			m_numCells += m_numSkirtCells;
-			m_cells = new sSeaCell[m_numCells];
-			sSeaCell* cells = m_cells;
+			m_cells = new cSeaGrid[m_numCells];
+			cSeaGrid* cells = m_cells;
 			j = 0;
 			sSeaVec2 size;
 			size = sSeaVec2(tile->m_corner[6].m_pos.m_x, tile->m_corner[6].m_pos.m_z);

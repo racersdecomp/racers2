@@ -3,7 +3,7 @@
 
 #include "overlay.h"
 
-struct sRawInput;
+struct cControlData;
 
 // The sprite / texture table at 0x554488 (the Game Manager's m_unk0x90, PS2 pOverlayTextureManager) is
 // hudgraphics.h cOverlayTextureManager; its records are cTextureRect.
@@ -18,7 +18,7 @@ public:
 	void ShutDown(); // PS2 name (no PC body; return type not attested)
 	void Begin();                       // create the sprite
 	void End();                       // free it
-	void Update(const sRawInput& p_input);
+	void Update(const cControlData& p_input);
 	void SetCursorPosition(const sPoint& p_pos);
 	void GetCursorPosition(sPoint& p_pos) const;           // position of the hot spot
 	void SetCursorActive(int p_pressed);          // select the texture

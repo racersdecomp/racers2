@@ -86,15 +86,15 @@ public:
 	void AddNewMapping(const cControllerMapper& p_binding);           // add binding
 	cInputDevice* GetRealDevice();                           // device of the first binding
 	cControllerMapper* GetMapping(unsigned int p_index);                     // binding
-	sRawInput* GetData(unsigned int p_frame);              // recorded state
-	sRawInput* GetLastUsedData();                                  // latest state
-	void AddNewData(const sRawInput* p_state, unsigned int p_from, unsigned int p_to); // record
+	cControlData* GetData(unsigned int p_frame);              // recorded state
+	cControlData* GetLastUsedData();                                  // latest state
+	void AddNewData(const cControlData* p_state, unsigned int p_from, unsigned int p_to); // record
 
 	volatile int m_valid;                        // 0x00 cleared when the history wraps; match-only: volatile keeps the load before == 1 in 0x4b90b0
 	void* m_owner;                       // 0x04
 	int m_device;                        // 0x08
-	sRawInput* m_history;         // 0x0c 0x4000 frames, "Controller Data"
-	sRawInput m_state;            // 0x10 state sampled this frame
+	cControlData* m_history;         // 0x0c 0x4000 frames, "Controller Data"
+	cControlData m_state;            // 0x10 state sampled this frame
 	int NumMappings;                   // 0x14
 	cControllerMapper ControlMappings[14];   // 0x18
 	cInputDevice* m_pInputDevice;  // 0x168 overrides the bindings' devices
@@ -243,7 +243,7 @@ public:
 	void ReassignController(cObject* p_owner, cObject* p_newOwner, int p_device, int p_newDevice);
 	void AssignControls(cObject* p_owner, int p_device, int p_record, int p_defaults);
 	void AddNewMapping(cObject* p_owner, int p_device, const cControllerMapper& p_binding);
-	void ReadController(cObject* p_owner, sRawInput& p_state, int p_device, int p_live);
+	void ReadController(cObject* p_owner, cControlData& p_state, int p_device, int p_live);
 	void GetTime(cPhysicsTimeInfo& p_time);
 	void GetCompletelyRealTimePhysicsFrame(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks);
 	unsigned int GetRealTimeInputFrame();

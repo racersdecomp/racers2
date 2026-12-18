@@ -15,12 +15,12 @@
 // member ctor sites of its own, larger nested share) expands ClearData and calls SetAxis (inp1).
 // SetAxis's inline body is in this header for every unit (PS2: every file that calls it emitted its own multidef
 // copy, Camera.cpp included). The original still CALLS 0x448750 from FlyCamera, the network packet and cLegoRacer's
-// UpdateObject: those callers now carry their real inline sites (sRawInput accessors, sDpnPlayer ring members,
+// UpdateObject: those callers now carry their real inline sites (cControlData accessors, sDpnPlayer ring members,
 // checkpoint progress accessors + cLegoRacer countdown), so the dead-debug pad inp3 added to this body is gone
 // (acc1 2026-12-10: all three hold without it).
-struct sRawInput {
-	sRawInput() { ClearData(); }
-	// No user-declared dtor (inp3 NEG: `~sRawInput() {}` adds a site per record and flips 0x497300 / 0x4c8030 /
+struct cControlData {
+	cControlData() { ClearData(); }
+	// No user-declared dtor (inp3 NEG: `~cControlData() {}` adds a site per record and flips 0x497300 / 0x4c8030 /
 	// 0x408850 / 0x42b220 / 0x4f4600 to calls; ReadController's static NullData stays at 100 without it).
 
 	void SetAxis(int p_index, float p_value);
@@ -128,7 +128,7 @@ struct sRawInput {
 };
 
 // FUNCTION: LEGORACERS2 0x448750
-inline void sRawInput::SetAxis(int p_index, float p_value)
+inline void cControlData::SetAxis(int p_index, float p_value)
 {
 	if (p_value < -1.0f) {
 		p_value = -1.0f;
@@ -154,7 +154,7 @@ struct sEdgeControlData {
 		m_buttons = 0;
 	}
 
-	void CalculateEdgeValues(sRawInput& p_raw);       // update from the raw input
+	void CalculateEdgeValues(cControlData& p_raw);       // update from the raw input
 	void MergeControlData(const sEdgeControlData& p_other); // or the other record in
 
 	int m_buttons;      // 0x00
@@ -190,7 +190,7 @@ public:
 
 	unsigned int m_enabled; // 0x00 bit mask of enabled devices
 	sEdgeControlData m_devices[4]; // 0x04
-	sRawInput MouseControlData;                // 0x44 raw input of device 3 (the mouse)
+	cControlData MouseControlData;                // 0x44 raw input of device 3 (the mouse)
 };
 
 #endif // INPUTSTATE_H

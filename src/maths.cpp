@@ -259,7 +259,7 @@ float Quaternion::Normalise()
 // FloatToInt: maths.h.
 
 // FUNCTION: LEGORACERS2 0x4a5380
-sPackedQuat& sPackedQuat::operator=(const Quaternion& p_quat)
+cCompressedQuat& cCompressedQuat::operator=(const Quaternion& p_quat)
 {
 	m_x = FloatToInt(p_quat.V.m_x * 511.0f);
 	m_y = FloatToInt(p_quat.V.m_y * 511.0f);
@@ -269,7 +269,7 @@ sPackedQuat& sPackedQuat::operator=(const Quaternion& p_quat)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5440
-Quaternion& Quaternion::operator=(const sPackedQuat& p_packed)
+Quaternion& Quaternion::operator=(const cCompressedQuat& p_packed)
 {
 	V.m_x = p_packed.m_x * (1.0f / 511.0f);
 	V.m_y = p_packed.m_y * (1.0f / 511.0f);

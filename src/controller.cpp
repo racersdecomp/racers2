@@ -27,7 +27,7 @@ cController::cController(int p_record)
 	m_isRemote = 0;
 
 	if (p_record) {
-		m_history = (sRawInput*) cMemorySystem::GetMemorySys()->GetMemory(0x10000, "Controller Data");
+		m_history = (cControlData*) cMemorySystem::GetMemorySys()->GetMemory(0x10000, "Controller Data");
 	}
 }
 
@@ -149,10 +149,10 @@ cControllerMapper* cController::GetMapping(unsigned int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4b7e40
-sRawInput* cController::GetData(unsigned int p_frame)
+cControlData* cController::GetData(unsigned int p_frame)
 {
 	if (p_frame > m_lastFrame) {
-		static sRawInput NullData; // PS2 name (Control Generic.cpp NullData$555/$743)
+		static cControlData NullData; // PS2 name (Control Generic.cpp NullData$555/$743)
 		return &NullData;
 	}
 
@@ -162,13 +162,13 @@ sRawInput* cController::GetData(unsigned int p_frame)
 // 0x4b7ea0: compiler-generated destructor thunk for NullData, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x4b7eb0
-sRawInput* cController::GetLastUsedData()
+cControlData* cController::GetLastUsedData()
 {
 	if (m_history == NULL) {
 		return &m_state;
 	}
 
-	static sRawInput NullData; // PS2 name (Control Generic.cpp NullData$555/$743)
+	static cControlData NullData; // PS2 name (Control Generic.cpp NullData$555/$743)
 	if (m_lastFrame == -1) {
 		return &NullData;
 	}
@@ -179,7 +179,7 @@ sRawInput* cController::GetLastUsedData()
 // 0x4b7f10: compiler-generated destructor thunk for NullData, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x4b7f20
-void cController::AddNewData(const sRawInput* p_state, unsigned int p_from, unsigned int p_to)
+void cController::AddNewData(const cControlData* p_state, unsigned int p_from, unsigned int p_to)
 {
 	for (; p_from <= p_to; p_from++) {
 		m_history[p_from & 0x3fff] = *p_state;
@@ -288,9 +288,9 @@ void cControlInterface::AddNewMapping(cObject* p_owner, int p_device, const cCon
 }
 
 // FUNCTION: LEGORACERS2 0x4b8250
-void cControlInterface::ReadController(cObject* p_owner, sRawInput& p_state, int p_device, int p_live)
+void cControlInterface::ReadController(cObject* p_owner, cControlData& p_state, int p_device, int p_live)
 {
-	static sRawInput NullData;
+	static cControlData NullData;
 
 	unsigned int frame = m_physicsTick / m_ticksPerFrame;
 	cController* record = GetController(p_owner, p_device, 0, 1);
@@ -319,7 +319,7 @@ void cControlInterface::ReadController(cObject* p_owner, sRawInput& p_state, int
 
 			if (record->m_record == 1) {
 				if (gpNetworkManager->AreWeBroadcastingControlData() && record->m_isRemote == 0) {
-					sRawInput state = *record->GetData(frame);
+					cControlData state = *record->GetData(frame);
 					gpNetworkManager->BroadcastControlData(record, &state, frame);
 				}
 
@@ -485,7 +485,7 @@ static inline void RampDown(float* p_axis, float p_step)
 int cControlInterface::PollInputDevice(cController* p_record, unsigned int p_frames)
 {
 	cControlInterface* mgr = this;
-	sRawInput latest = *p_record->GetLastUsedData();
+	cControlData latest = *p_record->GetLastUsedData();
 	float frames = (float) (int) p_frames;
 	float rampStep = frames * m_keyRampStep;
 	float returnStep = frames * m_keyReturnStep;
@@ -878,7 +878,7 @@ int cControlInterface::ReplayAllowed()
 }
 
 // FUNCTION: LEGORACERS2 0x4b92b0
-void sEdgeControlData::CalculateEdgeValues(sRawInput& p_raw)
+void sEdgeControlData::CalculateEdgeValues(cControlData& p_raw)
 {
 	unsigned int oldButtons = m_buttons;
 	unsigned int oldStick = AxesBits;
