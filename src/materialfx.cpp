@@ -28,7 +28,10 @@ const float c_unk0x5325a8 = -3.0f;
 
 // The unused globals the two dynamic initialisers fill.
 
-// Statics whose constructor and destructor are empty (they only register an atexit call).
+// Statics whose constructor is inline zeroing and that carry an empty destructor.
+// sFxVec3 KEPT (son329, measured): natural `static Vector v;` -> CrystalMaterialAnimator 91.35, Shield 91.70, MechShield 88.00,
+// Portal 94.98; `static Vector v(0,0,0)` -> 93.46 / 88.34 / 91.03 / 94.35 (no atexit stub, no inline zero stores).
+// The original registers an atexit stub and zeroes inline inside the guard; the real type that does so is unidentified (UNVERIFIED).
 struct sFxVec3 : public Vector {
 	sFxVec3()
 	{
