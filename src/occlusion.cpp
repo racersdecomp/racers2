@@ -47,16 +47,6 @@ Vector* pOcclusionNormal;
 // GLOBAL: LEGORACERS2 0x67b868
 sOcclusionGrid gInvisibleGrids[0x20];
 
-// 8 corners of a box, the function-local static of CompareGridToFrustum (its empty destructor is
-// registered with atexit: 0x4d4690). The corners are the plain sVec3 (vec3.h, via terrain2.h): the element type
-// must have no constructor. SetupCorners takes Vector* (PS2
-// cOcclusionGridInfo::SetupCorners(Vector*)), so the array is passed as a Vector view. UNSURE-TYPE
-struct sOcclusionCorners {
-	~sOcclusionCorners() {}
-
-	sVec3 m_corner[8]; // x, y, z
-};
-
 // Triangle test in gridtrace.cpp (0x4f8470; PS2 RayTriangleIntersect, Raytracing.cpp).
 int __cdecl RayTriangleIntersect(const Vector& p_start, const Vector& p_dir, const Vector& p_v0, const Vector& p_v1,
 	const Vector& p_v2, float& p_t, Vector& p_normal, Vector& p_hit);
@@ -653,7 +643,6 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 // FUNCTION: LEGORACERS2 0x4d4520
 int cOcclusionDeterminer::CompareGridToFrustum(cOcclusionGridInfo* p_info)
 {
-#define DIST(n, pt, p) (((p)->m_X - (pt).m_x) * (n).m_x + ((p)->m_Y - (pt).m_y) * (n).m_y + ((p)->m_Z - (pt).m_z) * (n).m_z)
 	cCullingPlanes* frustum = &m_Frustum;
 	float negRadius = -p_info->m_Radius;
 	int i;
@@ -666,18 +655,24 @@ int cOcclusionDeterminer::CompareGridToFrustum(cOcclusionGridInfo* p_info)
 	}
 
 	// Names and declaration order from the PS2 symbol data; the two flag accumulators are statics as well.
-	static sOcclusionCorners Corners;
-	static sVec3* pCorner;
-	static sVec3* pCornerEnd = &Corners.m_corner[7];
+	// Corners: the 8 box corners (PS2 constructs the array: Vector has a constructor; PC registers its empty atexit
+	// stub 0x4d4690).
+	static Vector Corners[8];
+	static Vector* pCorner;
+	static Vector* pCornerEnd = &Corners[7];
 	static int ClipFlags;
 	static int ClipFlagsOr;
 	static int ClipFlagsAnd;
 	ClipFlagsOr = 0;
 	ClipFlagsAnd = -1;
-	p_info->SetupCorners((Vector*) Corners.m_corner);
-	for (pCorner = Corners.m_corner; pCorner <= pCornerEnd; pCorner++) {
+	p_info->SetupCorners(Corners);
+	for (pCorner = Corners; pCorner <= pCornerEnd; pCorner++) {
 		for (i = 0; i < frustum->NumPlanes; i++) {
-			float dist = DIST(frustum->Normals[i], frustum->Positions[i], pCorner);
+			Vector& n = frustum->Normals[i];   // UNSURE-REF
+			Vector& pt = frustum->Positions[i]; // UNSURE-REF
+			float dist = (pCorner->m_x - pt.m_x) * n.m_x;
+			dist += (pCorner->m_y - pt.m_y) * n.m_y;
+			dist += (pCorner->m_z - pt.m_z) * n.m_z;
 			if ((*(unsigned int*) &dist & 0x80000000) != 0) {
 				ClipFlags = 1 << i;
 				goto next;

@@ -85,7 +85,6 @@ void ThatsItManGameOverManGameOver();
 // VTABLE: LEGORACERS2 0x53496c
 class cGmMoviePlayer {
 public:
-	~cGmMoviePlayer() {} // (the static's atexit function, 0x49a3d0)
 
 	virtual void PlayVideo(const char* p_name, int p_loop); // 0x49a3e0
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
