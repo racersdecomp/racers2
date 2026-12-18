@@ -9,7 +9,7 @@
 
 // The movie player (cGmMoviePlayer, gameflow.h): a singleton that plays a movie file with the
 // display and the memory manager put into the state the DirectShow renderer needs. Unit
-// 0x49a390 - 0x49a470; the atexit function 0x49a3d0 is the empty destructor of the static.
+// 0x49a390 - 0x49a470; the static's atexit function 0x49a3d0 is a bare ret (the class has no destructor).
 
 // FUNCTION: LEGORACERS2 0x49a390
 cGmMoviePlayer* GetVideoPlayer()
