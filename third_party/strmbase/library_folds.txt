@@ -39,7 +39,6 @@
 0x48e510 ?GetObjectSize@cWeaponThunderBall@@UAEHXZ FOLDED
 # cInputDevice::VTable0x0c (in-class inline in inputtail.h, `return 0.0f`): no src annotation reaches an in-class
 # inline; its identical extern twin 0x45cbe0 stays apart (inline vs extern kind, D39).
-0x4aeff0 ?GetAxisPosition@cInputDevice@@UAEMH@Z FOLDED
 # d3dx8 CD3DXBlt::BltBox2D_A8P8 / _R8G8B8 (one body, 2 members): the PDB survivor flips with game COMDAT-count changes (op92).
 0x526ce3 ?BltBox2D_A8P8@CD3DXBlt@@IAEJXZ FOLDED
 
@@ -55,7 +54,7 @@
 0x406b00 ??_EcDemoManager@@UAEPAXI@Z FOLDED   # 2 members
 0x406cd0 ?IsEffectAvailable@cDisplay@@UAEHH@Z FOLDED   # 3 members
 0x4071d0 ??_EcGameManager@@UAEPAXI@Z FOLDED   # 2 members
-0x409190 ??0Vector@@QAE@XZ FOLDED   # 14 members
+0x409190 ??0Vector@@QAE@XZ FOLDED   # 15 members
 0x40b340 ?Initialise@cEffectScreenFades@@QAEXXZ FOLDED   # 3 members
 0x40ba10 ??_EcRaceManager@@UAEPAXI@Z FOLDED   # 2 members
 0x40ec90 ?GetDisplayMode@cApplication@@UAEPAUsDisplayMode@@XZ FOLDED   # 2 members
@@ -94,6 +93,7 @@
 0x44f540 ??_EcLegoMiniFig@@UAEPAXI@Z FOLDED   # 2 members
 0x451600 ??_EcAtomPhysics@@UAEPAXI@Z FOLDED   # 4 members
 0x451b70 ??_EcThePits@@UAEPAXI@Z FOLDED   # 2 members
+0x451be0 ?ShutDownObject@cLegoWeapon@@UAEXXZ FOLDED   # 3 members
 0x451d40 ??_EcThrusterMobile@@UAEPAXI@Z FOLDED   # 2 members
 0x4534e0 ??_EcAIController@@UAEPAXI@Z FOLDED   # 110 members
 0x454d40 ??_EcBonusAIObject@@UAEPAXI@Z FOLDED   # 2 members
@@ -174,9 +174,9 @@
 0x4bc000 ??_EcCheckPointSupervisor@@UAEPAXI@Z FOLDED   # 2 members
 0x4bcd80 ??_EcAwardDisplay@@WFI@AEPAXI@Z FOLDED   # 5 members
 0x4bcef0 ?ShutDownObject@cGeneralMobile@@UAEXXZ FOLDED   # 2 members
-0x4c0070 ?Initialise@cMultiFrameTexture@@UAEHPBD@Z FOLDED   # 2 members
+0x4c0070 ?Initialise@cBaseTexture@@UAEHPBD@Z FOLDED   # 2 members
 0x4c18c0 ??_EcLapTimer@@UAEPAXI@Z FOLDED   # 2 members
-0x4c1ce0 ??_EcPS2NVRInterface@@UAEPAXI@Z FOLDED   # 4 members
+0x4c1ce0 ??_EcNVRInterface@@UAEPAXI@Z FOLDED   # 4 members
 0x4c1d00 ?CreateResource@cPS2NVRInterface@@UAEHPBD00HH0@Z FOLDED   # 2 members
 0x4c1d20 ?ReadNVRFile@cPS2NVRInterface@@UAEXHHH@Z FOLDED   # 3 members
 0x4c5200 ??_EcAnimMaster@@UAEPAXI@Z FOLDED   # 2 members
@@ -185,12 +185,22 @@
 0x4e6740 ??_EcContactForceController@@UAEPAXI@Z FOLDED   # 2 members
 0x4e7e90 ??_EcSurfaceManager@@UAEPAXI@Z FOLDED   # 4 members
 0x4e8f60 ??_EcSkyBox@@UAEPAXI@Z FOLDED   # 2 members
-0x4ef550 ?PauseMusicFile@cPS2SoundInterface@@QAEXH@Z FOLDED   # 10 members
+0x4ee050 ?GetButton@cKeyboardDevice@@UAEMH@Z FOLDED   # 2 members
+0x4ef550 ?ModeJumping@cLegoMechRacer@@QAEXM@Z FOLDED   # 10 members
 0x4ef970 ??_EcSound3D@@UAEPAXI@Z FOLDED   # 2 members
 0x4ef9b0 ??_EcSoundDevice@@UAEPAXI@Z FOLDED   # 2 members
 0x4efd30 ?DestroyBuffer@cSound3D@@UAEXPAPAUIDirectSoundBuffer@@@Z FOLDED   # 2 members
+0x4efdd0 ?VTable0x20@cSound3D@@UAEHPAXH@Z FOLDED   # 3 members
+0x4efe40 ?StopBuffer@cSound3D@@UAEHPAUIDirectSoundBuffer@@@Z FOLDED   # 2 members
 0x4f0510 ??_EcSoundStereo@@UAEPAXI@Z FOLDED   # 2 members
+0x4f0690 ?Shutdown@cSoundMono@@UAEXXZ FOLDED   # 2 members
 0x4f0ad0 ??_EcSoundMono@@UAEPAXI@Z FOLDED   # 2 members
+0x4f0c50 ?CreateBuffer@cSoundMono@@UAEPAUIDirectSoundBuffer@@PAXH@Z FOLDED   # 2 members
+0x4f0e60 ?DuplicateBuffer@cSound3D@@UAEPAUIDirectSoundBuffer@@PAU2@@Z FOLDED   # 3 members
+0x4f0ed0 ?Play@cSound3D@@UAEHPAUIDirectSoundBuffer@@H@Z FOLDED   # 3 members
+0x4f0f20 ?IsPlaying@cSound3D@@UAEHPAUIDirectSoundBuffer@@@Z FOLDED   # 3 members
+0x4f0f50 ?SetFrequency@cSoundMono@@UAEHPAUIDirectSoundBuffer@@H@Z FOLDED   # 2 members
+0x4f0fb0 ?Rewind@cSound3D@@UAEHPAUIDirectSoundBuffer@@@Z FOLDED   # 3 members
 0x4f5da0 ??_EcPS2PlatformSpecificAccelerator@@UAEPAXI@Z FOLDED   # 4 members
 0x4f71c0 ??_EcWaterSheet@@UAEPAXI@Z FOLDED   # 2 members
 0x5000e0 ??_EcModelAndSpotLight@@UAEPAXI@Z FOLDED   # 2 members

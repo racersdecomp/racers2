@@ -15,7 +15,8 @@ public:
 	int SetAxisRange(const DIDEVICEOBJECTINSTANCE* p_object); // EnumObjects callback body: axis range -255..255. UNSURE-NAME
 	int UpdateFromHardware(int p_flag);                                // poll
 	int IsButtonDown(unsigned int p_button);                     // button down
-	float GetAxisPosition(int p_axis);                              // axis, -1 to 1
+	float GetButton(int p_button) { return IsButtonDown(p_button) == 1 ? 1.0f : 0.0f; } // folds into 0x4ee050
+	float GetAxisPosition(int p_axis);                             // axis, -1 to 1
 
 	DIMOUSESTATE m_state; // 0xbc
 };

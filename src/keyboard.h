@@ -14,6 +14,9 @@ public:
 
 	int UpdateFromHardware(int p_flag);                // poll
 	int IsButtonDown(unsigned int p_key);        // key down
+	float GetButton(int p_button) { return IsButtonDown(p_button) == 1 ? 1.0f : 0.0f; } // folds into 0x4ee050
+	// FUNCTION: LEGORACERS2 0x4aeff0
+	float GetAxisPosition(int p_axis) { return 0.0f; }
 
 	unsigned char m_keys[0x100]; // 0xbc DirectInput key state
 };

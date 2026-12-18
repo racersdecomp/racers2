@@ -24,14 +24,8 @@ public:
 	cInputDevice() : m_used(0) {}
 	virtual int UpdateFromHardware(int p_flag) = 0;                      // poll
 	virtual int IsButtonDown(unsigned int p_button) = 0;           // button down
-	virtual float GetButton(int p_button)                       // 0x4ee050 (folded with the joystick's)
-	{
-		if (IsButtonDown(p_button) == 1) {
-			return 1.0f;
-		}
-		return 0.0f;
-	}
-	virtual float GetAxisPosition(int p_axis) { return 0.0f; }        // 0x4aeff0
+	virtual float GetButton(int p_button) = 0;                  // pure; each device defines it (copies fold into the joystick's 0x4ee050)
+	virtual float GetAxisPosition(int p_axis) = 0;              // pure; each device defines it
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int GetButtonsNum() { return 0; }                       // 0x403910 PS2 GetButtonsNum
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
