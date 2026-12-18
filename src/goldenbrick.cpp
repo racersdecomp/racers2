@@ -120,7 +120,7 @@ void cGoldenBrick::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x43b8c0
 void cGoldenBrick::ShutDownObject()
 {
-	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
+	cGeneralStatic::ShutDownObject(); // folded with cGeneralMobile::ShutDownObject at 0x4bcef0
 	cRenderer::Instance()->UnloadTexture(m_Texture, 1);
 
 	int i;
