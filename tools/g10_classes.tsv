@@ -1,19 +1,19 @@
 # g10system --score: score of each G10 code class (fscore, pads at the scan position). Key = code hash (7th column; letters change at every rescan, op119).
 # unit	addr	pos	class	score	pads added to the scored tree	code hash
-app.cpp	0x49ae80	after	A	99.54	0	89767933c4
-app.cpp	0x49ae80	after	B	100.00	4	ab6e159d0e
-app.cpp	0x49ae80	top	A	99.54	0	89767933c4
-app.cpp	0x49ae80	top	B	100.00	4	ab6e159d0e
+app.cpp	0x49ae80	after	A	100.00	0	ab6e159d0e
+app.cpp	0x49ae80	after	B	99.54	45	89767933c4
+app.cpp	0x49ae80	top	A	100.00	0	ab6e159d0e
+app.cpp	0x49ae80	top	B	99.54	10	89767933c4
 font.cpp	0x4c3540	after	A	98.45	0	be42e629d9
 font.cpp	0x4c3540	after	B	99.29	42	d59b091c6e
 font.cpp	0x4c3540	top	A	98.45	0	be42e629d9
 font.cpp	0x4c3540	top	B	99.29	42	d59b091c6e
 gameflow.cpp	0x428650	after	A	98.22	0	e9ab4591e5
-gameflow.cpp	0x428650	after	B	99.24	27	0b51051138
+gameflow.cpp	0x428650	after	B	99.24	14	0b51051138
 gameflow.cpp	0x428650	top	A	98.22	0	e9ab4591e5
-gameflow.cpp	0x428650	top	B	99.24	27	0b51051138
+gameflow.cpp	0x428650	top	B	99.24	14	0b51051138
 gameflow.cpp	0x4297d0	top	A	100.00	0	0a5a1ccc09
-gameflow.cpp	0x4297d0	top	B	99.85	5	7e32f6f042
+gameflow.cpp	0x4297d0	top	B	99.85	14	7e32f6f042
 hudgraphics.cpp	0x4360d0	after	A	100.00	0	039c300b6c
 hudgraphics.cpp	0x4360d0	after	B	94.01	1	f5c07087ce
 hudgraphics.cpp	0x4360d0	after	C	93.39	2	03f20ee6cb
@@ -98,14 +98,14 @@ image.cpp	0x4f54a0	after	A	98.80	0	0a464b97f2
 image.cpp	0x4f54a0	after	B	98.56	59	79d697077b
 image.cpp	0x4f54a0	top	A	98.80	0	0a464b97f2
 image.cpp	0x4f54a0	top	B	98.56	59	79d697077b
-mech.cpp	0x446790	after	A	99.05	0	0848b4df2b
-mech.cpp	0x446790	after	B	100.00	9	34c6c2fdf4
-mech.cpp	0x446790	top	A	99.05	0	0848b4df2b
-mech.cpp	0x446790	top	B	100.00	9	34c6c2fdf4
+mech.cpp	0x446790	after	A	100.00	0	34c6c2fdf4
+mech.cpp	0x446790	after	B	99.05	1	0848b4df2b
+mech.cpp	0x446790	top	A	100.00	0	34c6c2fdf4
+mech.cpp	0x446790	top	B	99.05	1	0848b4df2b
 minifig.cpp	0x450e70	after	A	100.00	0	b62d956e88
-minifig.cpp	0x450e70	after	B	99.54	1	c26bdedd13
+minifig.cpp	0x450e70	after	B	99.54	44	c26bdedd13
 minifig.cpp	0x450e70	top	A	100.00	0	b62d956e88
-minifig.cpp	0x450e70	top	B	99.54	1	c26bdedd13
+minifig.cpp	0x450e70	top	B	99.54	44	c26bdedd13
 renderstate.cpp	0x4e2850	after	A	100.00	0	580baa06b0
 renderstate.cpp	0x4e2850	after	B	96.63	1	84c65e75e7
 renderstate.cpp	0x4e2850	after	C	97.79	2	368761a7d6
