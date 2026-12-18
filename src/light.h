@@ -8,6 +8,8 @@
 #include "rgba.h"
 
 // Four floats (an RGBA colour, or a vector with a fourth component). The name is a guess.
+// The copy is implicit: PS2 lists sColour(const sColour&), but every PC copy site (light descriptions) is the
+// block-copy shape; a user member-wise copy constructor gives flat scalar moves instead.
 struct sColour {
 	sColour() {}
 	sColour(float p_x, float p_y, float p_z, float p_w) : Red(p_x), Green(p_y), Blue(p_z), Alpha(p_w) {}
