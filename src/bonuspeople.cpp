@@ -30,13 +30,13 @@ static const float k_unk0x534750 = 0.0f;
 static const float k_unk0x534754 = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x534758
-static float g_unk0x534758 = 7.5f;
+static const float g_unk0x534758 = 7.5f;
 
 // GLOBAL: LEGORACERS2 0x53475c
-static float g_unk0x53475c = 4.0f;
+static const float g_unk0x53475c = 4.0f;
 
 // GLOBAL: LEGORACERS2 0x534760
-static int MyNPCs[7] = {30, 18, 23, 12, 14, 29, 26};
+static const int MyNPCs[7] = {30, 18, 23, 12, 14, 29, 26};
 
 // GLOBAL: LEGORACERS2 0x53477c
 static const float k_unk0x53477c = 3.0f;

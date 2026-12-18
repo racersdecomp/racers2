@@ -40,6 +40,14 @@ struct sInitOverlayProps {
 	int m_layer;           // 0x40 UNSURE-NAME
 };
 
+// The icon tables and the two texture path buffers, all defined in unk463b20.cpp (one object file of data).
+extern sInitOverlayProps CharBuilderProps[];
+extern int NumCharBuilderProps;
+extern char g_redPegTexture[256];
+extern char g_bluePegTexture[256];
+extern sInitOverlayProps ScrollingMenuProps[];
+extern int NumScrollingMenuProps;
+
 // Named sprites (the table at 0x5447f8). SIZE 0x404
 class cStaticOverlayManager {
 public:

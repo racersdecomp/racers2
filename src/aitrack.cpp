@@ -59,7 +59,7 @@ sKillBoxCorners pBaseVerts;
 
 // Triangle indices of the box (12 triangles).
 // GLOBAL: LEGORACERS2 0x54a14c
-const unsigned short pIndices[36] = {0, 1, 2, 2, 3, 0, 6, 5, 4, 7, 6, 4, 2, 6, 7, 2, 7, 3,
+static unsigned short pIndices[36] = {0, 1, 2, 2, 3, 0, 6, 5, 4, 7, 6, 4, 2, 6, 7, 2, 7, 3,
 											 4, 5, 1, 0, 4, 1, 5, 6, 2, 5, 2, 1, 4, 3, 7, 0, 3, 4};
 
 

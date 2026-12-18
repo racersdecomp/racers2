@@ -475,11 +475,11 @@ void cWavStream::SetVolume(float p_volume)
 
 // Tables of the MS ADPCM decoder (step adaptation, then the two prediction coefficient sets).
 // GLOBAL: LEGORACERS2 0x54b6b0
-static const int g_adpcmAdapt[16] = {230, 230, 230, 230, 307, 409, 512, 614, 768, 614, 512, 409, 307, 230, 230, 230};
+static int g_adpcmAdapt[16] = {230, 230, 230, 230, 307, 409, 512, 614, 768, 614, 512, 409, 307, 230, 230, 230};
 // GLOBAL: LEGORACERS2 0x54b6f0
-static const int g_adpcmCoef1[7] = {256, 512, 0, 192, 240, 460, 392};
+static int g_adpcmCoef1[7] = {256, 512, 0, 192, 240, 460, 392};
 // GLOBAL: LEGORACERS2 0x54b70c
-static const int g_adpcmCoef2[7] = {0, -256, 0, 64, 0, -208, -232};
+static int g_adpcmCoef2[7] = {0, -256, 0, 64, 0, -208, -232};
 
 // Reads and decodes one ADPCM block into m_decoder->m_decoded (16-bit samples, channels
 // interleaved): the block header gives the predictor, step and the first two samples of each
