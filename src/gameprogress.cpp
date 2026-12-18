@@ -34,7 +34,7 @@ const char* g_progressMovies[5] = {
 };
 
 // GLOBAL: LEGORACERS2 0x55e568
-String24 g_progressScriptNames[7] = {
+String24 SandyStoryScriptNames[7] = {
 	"intro", "intro2", "intro3", "workmanchallenge", "postmanchallenge", "firemanchallenge", "policemanchallenge"
 };
 

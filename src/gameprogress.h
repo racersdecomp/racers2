@@ -95,7 +95,7 @@ class cBonusVortex;
 class cLegoRacer;
 
 // PS2 names the type; the enumerators are ours.
-// The values index g_progressScriptNames, which names them.
+// The values index SandyStoryScriptNames, which names them.
 enum eStoryScript {
 	tStoryScriptNone = -1,
 	tStoryScriptIntro = 0,
@@ -166,6 +166,6 @@ public:
 // 0x53eb08: the five movies of the career.
 extern const char* g_progressMovies[5];
 // 0x55e568: the object names of the foyer (gameprogress.cpp; used by foyer.cpp).
-extern String24 g_progressScriptNames[7];
+extern String24 SandyStoryScriptNames[7];
 
 #endif // GAMEPROGRESS_H
