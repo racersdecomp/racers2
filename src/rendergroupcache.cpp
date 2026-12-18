@@ -568,16 +568,7 @@ void cRenderer::ShutdownGeneric()
 
 	Shutdown();
 
-	cSimpleList* list = pShadowTerrains;
-	if (list != 0) {
-		if (list->m_data != 0) {
-			mm = cMemorySystem::GetMemorySys();
-			mm->FreeMemory(list->m_data);
-			list->m_data = 0;
-		}
-
-		operator delete(list);
-	}
+	delete pShadowTerrains;
 
 	ShadowCache.Shutdown();
 	GroupedCache.Shutdown();

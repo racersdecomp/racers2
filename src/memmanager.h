@@ -58,6 +58,14 @@ public:
 class cSimpleList {
 public:
 	cSimpleList() : m_data(0), m_elemSize(4), m_count(0), m_capacity(0) {}
+	~cSimpleList()
+	{
+		if (m_data != 0) {
+			cMemorySystem* mm = cMemorySystem::GetMemorySys();
+			mm->FreeMemory(m_data);
+			m_data = 0;
+		}
+	}
 
 	void CopyElements(const cSimpleList& p_other); // PS2 name; nothing calls it
 
