@@ -832,6 +832,9 @@ struct sLcDefaultHeader : public sInitCObject {
 	sLcDefaultHeader(const cObjectControl& p_state) : sInitCObject(p_state, &String24("NoName"), &String24(g_emptyName)) {}
 };
 
+// The handling values are a function-local static of a type with an (empty) destructor.
+// match-only: the original's type is unknown; a plain Vector static keeps the code but moves the statics' data layout
+// (datacheck 0x443360, son309); the other statics of this function are plain sPlacementDesc / sInitMobilePhysics.
 // SIZE 0x0c
 struct scHandling : public Vector {
 	scHandling(float p_x, float p_y, float p_z)
