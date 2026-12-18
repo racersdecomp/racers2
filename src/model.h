@@ -31,7 +31,7 @@ struct sModelGroup {
 	void Delete();
 
 	eGeometryDetail m_type; // 0x00 PS2 cDetailLevel::Type
-	int m_maxEdgeLength;        // 0x04
+	float m_maxEdgeLength;        // 0x04
 	int m_numMeshes;      // 0x08
 	Vector* m_pPositions;     // 0x0c per-mesh offsets
 	cRenderGroup* m_meshes; // 0x10
