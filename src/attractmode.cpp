@@ -12,15 +12,17 @@
 
 // The unit starts with maths.h's DOUBLE_PI initialiser (0x4069c0 jmp -> 0x4069d0, not annotated),
 // followed by compiler-generated initialisers of derived constants (0x4069e0 / 0x4069f0,
-// 0x406a10 / 0x406a20, not reproduced) and of g_attractDesc (0x406a40 jmp -> 0x406a50).
+// 0x406a10 / 0x406a20, not reproduced) and of init (0x406a40 jmp -> 0x406a50).
 
 // Derived constants (loaded from this unit's .rdata, not folded).
 
 // GLOBAL: LEGORACERS2 0x52f4bc
 const float g_attractDelay = 45.0f;
 
+// PS2 name: the file-local object `init` of Demo Mode.cpp. Its name puts it first in the unit's .bss, ahead of the
+// start-line constants and DOUBLE_PI, as in the original (D10 bucket 0x0aa; op203).
 // GLOBAL: LEGORACERS2 0x554280
-sInitCObject g_attractDesc = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
+static sInitCObject init = sInitCObject(cObjectControl(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName));
 
 // The idle demo table (see gameview.h sIdleDemo).
 // GLOBAL: LEGORACERS2 0x53e390
@@ -28,7 +30,7 @@ sIdleDemo Demos[5] = { { 0, 1 }, { 1, 1 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
 
 // FUNCTION: LEGORACERS2 0x406ab0
 cDemoManager::cDemoManager()
-	: cObject(tGeneral, &g_attractDesc, 0), m_state(tDemoStateAsleep), m_text(0)
+	: cObject(tGeneral, &init, 0), m_state(tDemoStateAsleep), m_text(0)
 {
 	m_demoIndex = (int) gpTimer()->GetTimeInMilliSeconds() % 5;
 }
