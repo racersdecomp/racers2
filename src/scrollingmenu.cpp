@@ -180,7 +180,7 @@ void cStaticOverlayManager::Build(sInitOverlayProps* p_descs, int p_count)
 		desc.m_color = color;
 		desc.m_texture.m_uv[0] = uv0;
 		desc.m_texture.m_uv[1] = uv1;
-		desc.m_texture.m_page = gpRenderer->LoadTexture(p_descs->m_texture, 0, -1, 1, 1);
+		desc.m_texture.m_page = gpRenderer->LoadTexture(p_descs->m_texture, tMapTypeBase, -1, 1, 1);
 		sPoint pos(p_descs->m_x, p_descs->m_y);
 		sPoint size(p_descs->m_width, p_descs->m_height);
 		sPoint tile(p_descs->m_tileX, p_descs->m_tileY);
@@ -328,7 +328,7 @@ void cScrollingMenu::AddItem(cScrollingMenu::sInitScrollingMenuItem& p_desc, int
 	NewLinkedListEntry(row, item, p_mask);
 
 	if (p_desc.m_texture != 0) {
-		item->m_texture = gpRenderer->LoadTexture(p_desc.m_texture, 0, -1, 1, 1);
+		item->m_texture = gpRenderer->LoadTexture(p_desc.m_texture, tMapTypeBase, -1, 1, 1);
 	}
 	else {
 		item->m_texture = -1;
@@ -401,7 +401,7 @@ void cScrollingMenu::EndBuild()
 		}
 	}
 
-	m_disabledIconTexture = gpRenderer->LoadTexture(cScrollingMenu::DISABLED_ICON_NAME, 0, -1, 1, 1);
+	m_disabledIconTexture = gpRenderer->LoadTexture(cScrollingMenu::DISABLED_ICON_NAME, tMapTypeBase, -1, 1, 1);
 	InitIconOverlays();
 	InitIconObjects();
 	InitIconCarDisplays();
@@ -1623,8 +1623,8 @@ void cScrollingMenu::InitArrows()
 {
 	int i;
 
-	m_arrowTex0 = gpRenderer->LoadTexture(cScrollingMenu::ARROW_INACTIVE_NAME, 0, -1, 1, 1);
-	m_arrowTex1 = gpRenderer->LoadTexture(cScrollingMenu::ARROW_ACTIVE_NAME, 0, -1, 1, 1);
+	m_arrowTex0 = gpRenderer->LoadTexture(cScrollingMenu::ARROW_INACTIVE_NAME, tMapTypeBase, -1, 1, 1);
+	m_arrowTex1 = gpRenderer->LoadTexture(cScrollingMenu::ARROW_ACTIVE_NAME, tMapTypeBase, -1, 1, 1);
 
 	sOverlayProps desc;
 

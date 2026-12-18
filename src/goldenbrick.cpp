@@ -111,7 +111,7 @@ void cGoldenBrick::InitialiseObject()
 			m_nodes[j] = 0;
 		}
 
-		m_texture = cRenderer::Instance()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
+		m_texture = cRenderer::Instance()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", tMapTypeBase, -1, 1, 1);
 	}
 
 	cGeneralStatic::InitialiseObject();

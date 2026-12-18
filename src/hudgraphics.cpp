@@ -12,8 +12,8 @@
 #include <stdio.h>
 #include <string.h>
 
-// UNIT-COUNT-PAD: 10 symbols; the file-context tie (G10) of LoadMenuBoxTextures 0x4360d0 (tools/header_pads.tsv).
-extern int g_tempHudPad0, g_tempHudPad1, g_tempHudPad2, g_tempHudPad3, g_tempHudPad4, g_tempHudPad5, g_tempHudPad6, g_tempHudPad7, g_tempHudPad8, g_tempHudPad9;
+// UNIT-COUNT-PAD: 4 symbols; the file-context tie (G10) of LoadMenuBoxTextures 0x4360d0 (tools/header_pads.tsv).
+extern int g_tempHudPad0, g_tempHudPad1, g_tempHudPad2, g_tempHudPad3;
 
 // Unit 0x4341a0 - 0x4377b0. 0x4341a0/0x4341b0 is maths.h's initialiser pair (not annotated); the
 // thunks at 0x4341c0, 0x4341e0 and 0x434210 and the initialisers behind them build the globals
@@ -55,7 +55,7 @@ void cOverlayTextureManager::LoadHUDTextures(int p_owner)
 
 	if (!(m_flags & 1)) {
 		m_flags |= 1;
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\HUD Graphics 1.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\HUD Graphics 1.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[0].m_page = tex;
 		SetTextureUVs(0, 0.0019140625f, 0.9980859f, 0.27152345f, 0.7128516f);
 		TextureInfo[1].m_page = tex;
@@ -84,79 +84,79 @@ void cOverlayTextureManager::LoadHUDTextures(int p_owner)
 		SetTextureUVs(26, 0.80269533f, 0.5840234f, 0.9902734f, 0.38472655f);
 		TextureInfo[27].m_page = tex;
 		SetTextureUVs(27, 0.65425783f, 0.32621095f, 0.9668359f, 0.04097656f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers1.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers1.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[31].m_page = tex;
 		SetTextureUVs(31, 0.017539062f, 0.8985937f, 0.23246093f, 0.13265625f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers1.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers1.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[32].m_page = tex;
 		SetTextureUVs(32, 0.25972655f, 0.8985937f, 0.47464845f, 0.13265625f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers1.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers1.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[33].m_page = tex;
 		SetTextureUVs(33, 0.48628905f, 0.8985937f, 0.7012109f, 0.13265625f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers1.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers1.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[34].m_page = tex;
 		SetTextureUVs(34, 0.7206641f, 0.8985937f, 0.9355859f, 0.13265625f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers2.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers2.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[35].m_page = tex;
 		SetTextureUVs(35, 0.03316406f, 0.8985937f, 0.25589845f, 0.16390625f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers2.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers2.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[36].m_page = tex;
 		SetTextureUVs(36, 0.27535155f, 0.8985937f, 0.49027345f, 0.13265625f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers2.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers2.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[37].m_page = tex;
 		SetTextureUVs(37, 0.50582033f, 0.8985937f, 0.72074217f, 0.13265625f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers2.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers2.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[38].m_page = tex;
 		SetTextureUVs(38, 0.7441016f, 0.8985937f, 0.9590234f, 0.13265625f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers3.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers3.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[39].m_page = tex;
 		SetTextureUVs(39, 0.042890623f, 0.8985937f, 0.47273436f, 0.13265625f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers3.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Fonts\\numbers3.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[30].m_page = tex;
 		SetTextureUVs(30, 0.5194531f, 0.8985937f, 0.9492969f, 0.13265625f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa gold brick icon.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa gold brick icon.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[6].m_page = tex;
 		SetFullTexture(&TextureInfo[6]);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\no weapon.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\no weapon.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[7].m_page = tex;
 		SetFullTexture(&TextureInfo[7]);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\nemesis.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\nemesis.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[8].m_page = tex;
 		SetFullTexture(&TextureInfo[8]);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\shockwave.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\shockwave.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[9].m_page = tex;
 		SetFullTexture(&TextureInfo[9]);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\bloodhound.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\bloodhound.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[10].m_page = tex;
 		SetFullTexture(&TextureInfo[10]);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\corkscrew.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\corkscrew.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[11].m_page = tex;
 		SetFullTexture(&TextureInfo[11]);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\slizer disc.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\slizer disc.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[12].m_page = tex;
 		SetFullTexture(&TextureInfo[12]);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\thunderball.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\thunderball.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[13].m_page = tex;
 		SetFullTexture(&TextureInfo[13]);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\stealth.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\stealth.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[14].m_page = tex;
 		SetFullTexture(&TextureInfo[14]);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 01.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 01.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[15].m_page = tex;
 		SetFullTexture(&TextureInfo[15]);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 02.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 02.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[16].m_page = tex;
 		SetFullTexture(&TextureInfo[16]);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 03.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 03.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[17].m_page = tex;
 		TextureInfo[17].SetWholeTexture();
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 04.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 04.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[18].m_page = tex;
 		TextureInfo[18].SetWholeTexture();
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 05.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 05.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[19].m_page = tex;
 		TextureInfo[19].SetWholeTexture();
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 06.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 06.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[20].m_page = tex;
 		TextureInfo[20].SetWholeTexture();
 
@@ -186,7 +186,7 @@ void cOverlayTextureManager::LoadHUDTextures(int p_owner)
 			sprintf(EntireName, "Game Data\\HUD\\Bonus Games\\Map.tga");
 		}
 
-		tex = cRenderer::Instance()->LoadTexture(EntireName, 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture(EntireName, tMapTypeBase, -1, 1, 1);
 		TextureInfo[28].m_page = tex;
 		TextureInfo[28].SetWholeTexture();
 	}
@@ -227,7 +227,7 @@ void cOverlayTextureManager::LoadTextBoxTextures()
 
 	if (!(m_flags & 2)) {
 		m_flags |= 2;
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Text Box\\text box.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Text Box\\text box.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[40].m_page = tex;
 		SetTextureUVs(40, 0.08578125f, 0.9142187f, 0.41421875f, 0.5857813f);
 		TextureInfo[41].m_page = tex;
@@ -246,7 +246,7 @@ void cOverlayTextureManager::LoadTextBoxTextures()
 		SetTextureRect(5,0x1e,0x1b,0x21,0x2f, (1.0f / 64.0f), (1.0f / 64.0f));
 		TextureInfo[48].m_page = tex;
 		SetTextureRect(0x15,0x15,0x2a,0x2a,0x30, (1.0f / 64.0f), (1.0f / 64.0f));
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Text Box\\text box arrow.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Text Box\\text box arrow.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[49].m_page = tex;
 		SetWholeTexture(0x31);
 	}
@@ -314,7 +314,7 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 		mask = GetWorldCharacterFaceMask(p_mask);
 		if ((mask & 1) != 0) {
 			r = cRenderer::Instance();
-			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 01.tga", 0, -1, 1, 1);
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 01.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[50].m_page = tex;
 			SetTextureUVs(50, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[51].m_page = tex;
@@ -326,7 +326,7 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 		}
 		if ((mask & 2) != 0) {
 			r = cRenderer::Instance();
-			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 02.tga", 0, -1, 1, 1);
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 02.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[54].m_page = tex;
 			SetTextureUVs(54, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[55].m_page = tex;
@@ -338,7 +338,7 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 		}
 		if ((mask & 4) != 0) {
 			r = cRenderer::Instance();
-			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 03.tga", 0, -1, 1, 1);
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 03.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[58].m_page = tex;
 			SetTextureUVs(58, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[59].m_page = tex;
@@ -350,7 +350,7 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 		}
 		if ((mask & 8) != 0) {
 			r = cRenderer::Instance();
-			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 04.tga", 0, -1, 1, 1);
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 04.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[62].m_page = tex;
 			SetTextureUVs(62, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[63].m_page = tex;
@@ -362,7 +362,7 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 		}
 		if ((mask & 0x10) != 0) {
 			r = cRenderer::Instance();
-			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 05.tga", 0, -1, 1, 1);
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 05.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[66].m_page = tex;
 			SetTextureUVs(66, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[67].m_page = tex;
@@ -374,7 +374,7 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 		}
 		if ((mask & 0x20) != 0) {
 			r = cRenderer::Instance();
-			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 06.tga", 0, -1, 1, 1);
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 06.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[70].m_page = tex;
 			SetTextureUVs(70, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[71].m_page = tex;
@@ -386,7 +386,7 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 		}
 		if ((mask & 0x40) != 0) {
 			r = cRenderer::Instance();
-			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 07.tga", 0, -1, 1, 1);
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 07.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[74].m_page = tex;
 			SetTextureUVs(74, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[75].m_page = tex;
@@ -398,7 +398,7 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 		}
 		if ((mask & 0x80) != 0) {
 			r = cRenderer::Instance();
-			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 08.tga", 0, -1, 1, 1);
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 08.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[78].m_page = tex;
 			SetTextureUVs(78, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[79].m_page = tex;
@@ -410,7 +410,7 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 		}
 		if ((mask & 0x100) != 0) {
 			r = cRenderer::Instance();
-			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 09.tga", 0, -1, 1, 1);
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 09.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[82].m_page = tex;
 			SetTextureUVs(82, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[83].m_page = tex;
@@ -422,7 +422,7 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 		}
 		if ((mask & 0x200) != 0) {
 			r = cRenderer::Instance();
-			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 10.tga", 0, -1, 1, 1);
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 10.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[86].m_page = tex;
 			SetTextureUVs(86, 0.0019140625f, 0.9980859f, 0.4941797f, 0.50582033f);
 			TextureInfo[87].m_page = tex;
@@ -434,7 +434,7 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 		}
 		if ((mask & 0x400) != 0) {
 			r = cRenderer::Instance();
-			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 11.tga", 0, -1, 1, 1);
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 11.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[90].m_page = tex;
 			SetTextureRect(0,0,0x7f,0x7f,0x5a, (1.0f / 256.0f), (1.0f / 256.0f));
 			TextureInfo[91].m_page = tex;
@@ -446,7 +446,7 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 		}
 		if ((mask & 0x800) != 0) {
 			r = cRenderer::Instance();
-			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 12.tga", 0, -1, 1, 1);
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 12.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[94].m_page = tex;
 			SetTextureRect(0,0,0x7f,0x7f,0x5e, (1.0f / 256.0f), (1.0f / 256.0f));
 			TextureInfo[81].m_page = tex;
@@ -458,7 +458,7 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 		}
 		if ((mask & 0x1000) != 0) {
 			r = cRenderer::Instance();
-			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 13.tga", 0, -1, 1, 1);
+			tex = r->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 13.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[97].m_page = tex;
 			SetTextureRect(0,0,0x7f,0x7f,0x61, (1.0f / 256.0f), (1.0f / 256.0f));
 			TextureInfo[98].m_page = tex;
@@ -571,7 +571,7 @@ void cOverlayTextureManager::LoadPlayerFace(unsigned int p_idx)
 	int quadrant = p_idx & 3;
 	unsigned char x = (quadrant & 1) * 0x80;
 	unsigned char y = ((quadrant >> 1) & 1) * 0x80;
-	TextureInfo[p_idx].m_page = cRenderer::Instance()->LoadTexture(name.m_name, 0, -1, 1, 1);
+	TextureInfo[p_idx].m_page = cRenderer::Instance()->LoadTexture(name.m_name, tMapTypeBase, -1, 1, 1);
 	TextureInfo[p_idx].m_uv[0].m_u = ((float) x + 0.49f) * (1.0f / 256.0f);
 	TextureInfo[p_idx].m_uv[0].m_v = 1.0f - ((float) y + 0.49f) * (1.0f / 256.0f);
 	TextureInfo[p_idx].m_uv[1].m_u = ((float) (unsigned char) (x + 0x7f) - 0.49f) * (1.0f / 256.0f);
@@ -640,47 +640,47 @@ void cOverlayTextureManager::LoadMenuTextures(int p_a)
 
 	if (!(m_flags & 0x10)) {
 		m_flags |= 0x10;
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa dial.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa dial.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[164].m_page = tex;
 		SetTextureUVs(164, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa dial pointer.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa dial pointer.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[165].m_page = tex;
 		SetTextureUVs(165, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa dial low.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa dial low.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[166].m_page = tex;
 		SetTextureUVs(166, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa dial high.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa dial high.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[167].m_page = tex;
 		SetTextureUVs(167, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa adjust arrow left.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa adjust arrow left.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[168].m_page = tex;
 		SetTextureUVs(168, 0.25765625f, 0.7892187f, 0.6954687f, 0.22640625f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa adjust arrow right.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\HUD\\Pause menu system\\pa adjust arrow right.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[169].m_page = tex;
 		SetTextureUVs(169, 0.27328125f, 0.7892187f, 0.7110937f, 0.22640625f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\sound icon.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\sound icon.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[170].m_page = tex;
 		SetTextureUVs(170, 0.0f, 1.0f, 1.0f, 0.0f);
 		if (p_a == 0) {
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Base.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Base.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[171].m_page = tex;
 			SetTextureUVs(171, 0.00765625f, 0.9923437f, 0.28921875f, 0.02328125f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Base.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Base.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[172].m_page = tex;
 			SetTextureUVs(172, 0.47640625f, 0.9923437f, 0.5079687f, 0.02328125f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Base.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Base.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[173].m_page = tex;
 			SetTextureUVs(173, 0.6951563f, 0.9923437f, 0.9767187f, 0.02328125f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Inactive.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Inactive.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[174].m_page = tex;
 			SetTextureUVs(174, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\space bar.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\space bar.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[175].m_page = tex;
 			SetTextureUVs(175, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\backspace.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\backspace.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[176].m_page = tex;
 			SetTextureUVs(176, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder bits\\tick.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder bits\\tick.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[177].m_page = tex;
 			SetTextureUVs(177, 0.0f, 1.0f, 1.0f, 0.0f);
 			const char* lang;
@@ -711,7 +711,7 @@ void cOverlayTextureManager::LoadMenuTextures(int p_a)
 			}
 			sFileName name;
 			sprintf(name.m_name, "Game Data\\Frontend\\Frontend bits\\Misc\\Loading languages\\Loading word %s.tga", lang);
-			tex = cRenderer::Instance()->LoadTexture(name.m_name, 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture(name.m_name, tMapTypeBase, -1, 1, 1);
 			TextureInfo[178].m_page = tex;
 			SetTextureUVs(178, 0.0f, 1.0f, 1.0f, 0.0f);
 		}
@@ -744,7 +744,7 @@ void cOverlayTextureManager::LoadMenuBoxTextures(int p_mode)
 
 	if (!(m_flags & 0x20)) {
 		m_flags |= 0x20;
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Standard\\Menu Box Blue.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Standard\\Menu Box Blue.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[179].m_page = tex;
 		float u00 = 0.003828125f;
 		float v00 = 0.9961719f;
@@ -776,7 +776,7 @@ void cOverlayTextureManager::LoadMenuBoxTextures(int p_mode)
 		TextureInfo[187].m_page = tex;
 		SetTextureUVs(187, u20, v20, u21, v21);
 		if (p_mode == tMBMModeSecondaries) {
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Standard\\Menu Box Red.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Standard\\Menu Box Red.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[188].m_page = tex;
 			SetTextureUVs(188, u00, v00, u01, v01);
 			TextureInfo[189].m_page = tex;
@@ -795,115 +795,115 @@ void cOverlayTextureManager::LoadMenuBoxTextures(int p_mode)
 			SetTextureUVs(195, u00, v20, u01, v21);
 			TextureInfo[196].m_page = tex;
 			SetTextureUVs(196, u20, v20, u21, v21);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch top left.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch top left.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[206].m_page = tex;
 			SetTextureUVs(206, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch top right.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch top right.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[207].m_page = tex;
 			SetTextureUVs(207, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch bottom right.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch bottom right.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[208].m_page = tex;
 			SetTextureUVs(208, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch bottom left.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch bottom left.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[209].m_page = tex;
 			SetTextureUVs(209, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch top mid.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch top mid.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[210].m_page = tex;
 			SetTextureUVs(210, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch right.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch right.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[211].m_page = tex;
 			SetTextureUVs(211, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch bottom mid.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch bottom mid.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[212].m_page = tex;
 			SetTextureUVs(212, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch left.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch left.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[213].m_page = tex;
 			SetTextureUVs(213, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch middle.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch middle.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[214].m_page = tex;
 			SetTextureUVs(214, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Top left.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Top left.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[215].m_page = tex;
 			SetTextureUVs(215, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Top right.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Top right.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[216].m_page = tex;
 			SetTextureUVs(216, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Bottom right.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Bottom right.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[217].m_page = tex;
 			SetTextureUVs(217, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Bottom left.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Bottom left.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[218].m_page = tex;
 			SetTextureUVs(218, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Top.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Top.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[219].m_page = tex;
 			SetTextureUVs(219, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Right.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Right.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[220].m_page = tex;
 			SetTextureUVs(220, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Bottom.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Bottom.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[221].m_page = tex;
 			SetTextureUVs(221, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Left.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Left.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[222].m_page = tex;
 			SetTextureUVs(222, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Middle.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Middle.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[223].m_page = tex;
 			SetTextureUVs(223, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Top left.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Top left.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[224].m_page = tex;
 			SetTextureUVs(224, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Top right.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Top right.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[225].m_page = tex;
 			SetTextureUVs(225, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Bottom right.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Bottom right.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[226].m_page = tex;
 			SetTextureUVs(226, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Bottom left.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Bottom left.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[227].m_page = tex;
 			SetTextureUVs(227, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Top.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Top.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[228].m_page = tex;
 			SetWholeTexture(0xe4);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Right.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Right.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[229].m_page = tex;
 			SetWholeTexture(0xe5);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Bottom.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Bottom.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[230].m_page = tex;
 			SetWholeTexture(0xe6);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Left.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Left.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[231].m_page = tex;
 			SetWholeTexture(0xe7);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Middle.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Middle.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[232].m_page = tex;
 			SetWholeTexture(0xe8);
 			return;
 		}
 		if (p_mode == tMBMModeRace) {
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Top left.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Top left.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[197].m_page = tex;
 			SetWholeTexture(0xc5);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Top right.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Top right.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[198].m_page = tex;
 			SetWholeTexture(0xc6);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Bottom right.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Bottom right.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[199].m_page = tex;
 			SetWholeTexture(199);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Bottom left.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Bottom left.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[200].m_page = tex;
 			SetWholeTexture(200);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Top.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Top.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[201].m_page = tex;
 			SetWholeTexture(0xc9);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Right.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Right.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[202].m_page = tex;
 			SetWholeTexture(0xca);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Bottom.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Bottom.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[203].m_page = tex;
 			SetWholeTexture(0xcb);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Left.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Left.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[204].m_page = tex;
 			SetWholeTexture(0xcc);
-			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Middle.tga", 0, -1, 1, 1);
+			tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Middle.tga", tMapTypeBase, -1, 1, 1);
 			TextureInfo[205].m_page = tex;
 			SetWholeTexture(0xcd);
 		}
@@ -978,7 +978,7 @@ void cOverlayTextureManager::LoadSecondaryBackGroundTextures()
 			int len = strlen(name.m_name);
 			for (int i = 0; i < 4; i++) {
 				name.m_name[len - 5] = (char) i + '1'; // the '1' before ".tga"
-				TextureInfo[idx].m_page = cRenderer::Instance()->LoadTexture(name.m_name, 0, -1, 1, 1);
+				TextureInfo[idx].m_page = cRenderer::Instance()->LoadTexture(name.m_name, tMapTypeBase, -1, 1, 1);
 				TextureInfo[idx].m_uv[0].m_u = 0.0f;
 				TextureInfo[idx].m_uv[0].m_v = 1.0f;
 				TextureInfo[idx].m_uv[1].m_u = 1.0f;
@@ -1007,61 +1007,61 @@ void cOverlayTextureManager::LoadSecondaryCircularThingTextures()
 
 	if (!(m_flags & 0x80)) {
 		m_flags |= 0x80;
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\circular thing.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\circular thing.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[249].m_page = tex;
 		SetTextureUVs(249, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\one player icon.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\one player icon.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[250].m_page = tex;
 		SetTextureUVs(250, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\two player icon.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\two player icon.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[251].m_page = tex;
 		SetTextureUVs(251, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\builder icon.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\builder icon.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[252].m_page = tex;
 		SetTextureUVs(252, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\options logo.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\options logo.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[253].m_page = tex;
 		SetTextureUVs(253, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\load and save icon.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\load and save icon.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[254].m_page = tex;
 		SetTextureUVs(254, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Adventure.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Adventure.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[255].m_page = tex;
 		SetTextureUVs(255, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Arcade.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Arcade.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[256].m_page = tex;
 		SetTextureUVs(256, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Best Times.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Best Times.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[257].m_page = tex;
 		SetTextureUVs(257, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Time Attack.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Time Attack.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[258].m_page = tex;
 		SetTextureUVs(258, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Bonus Games.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Bonus Games.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[259].m_page = tex;
 		SetTextureUVs(259, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Battle.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Battle.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[260].m_page = tex;
 		SetTextureUVs(260, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon League.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon League.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[261].m_page = tex;
 		SetTextureUVs(261, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Sandy Bay.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Sandy Bay.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[262].m_page = tex;
 		SetTextureUVs(262, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Arctic.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Arctic.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[263].m_page = tex;
 		SetTextureUVs(263, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Adventurers.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Adventurers.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[264].m_page = tex;
 		SetTextureUVs(264, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon LOM.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon LOM.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[265].m_page = tex;
 		SetTextureUVs(265, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Xalax.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Xalax.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[266].m_page = tex;
 		SetWholeTexture(0x10a);
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Exit Icon.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Exit Icon.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[267].m_page = tex;
 		SetWholeTexture(0x10b);
 	}
@@ -1086,7 +1086,7 @@ void cOverlayTextureManager::LoadMouseCursorTextures()
 
 	if (!(m_flags & 0x100)) {
 		m_flags |= 0x100;
-		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\Cursors.tga", 0, -1, 1, 1);
+		tex = cRenderer::Instance()->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\Cursors.tga", tMapTypeBase, -1, 1, 1);
 		TextureInfo[268].m_page = tex;
 		SetTextureUVs(268, 0.07414062f, 0.9923437f, 0.45710936f, 0.02328125f);
 		TextureInfo[269].m_page = tex;
@@ -1136,16 +1136,16 @@ void cOverlayTextureManager::LoadLoadingScreenTextures(int p_world)
 		int len = strlen(name.m_name);
 		for (int i = 0; i < 4; i++) {
 			name.m_name[len - 5] = (char) i + '1';
-			TextureInfo[270 + i].m_page = cRenderer::Instance()->LoadTexture(name.m_name, 0, -1, 1, 1);
+			TextureInfo[270 + i].m_page = cRenderer::Instance()->LoadTexture(name.m_name, tMapTypeBase, -1, 1, 1);
 			SetFullTexture(&TextureInfo[270 + i]);
 		}
 
 		sprintf(name.m_name, "Game Data\\Frontend\\Frontend bits\\Loading Screens\\Loading bar %s.tga", world);
-		TextureInfo[274].m_page = cRenderer::Instance()->LoadTexture(name.m_name, 0, -1, 1, 1);
+		TextureInfo[274].m_page = cRenderer::Instance()->LoadTexture(name.m_name, tMapTypeBase, -1, 1, 1);
 		SetTextureUVs(274, 0.00765625f, 0.9923437f, 0.46109375f, 0.02328125f);
-		TextureInfo[275].m_page = cRenderer::Instance()->LoadTexture(name.m_name, 0, -1, 1, 1);
+		TextureInfo[275].m_page = cRenderer::Instance()->LoadTexture(name.m_name, tMapTypeBase, -1, 1, 1);
 		SetTextureUVs(275, 0.49203125f, 0.9923437f, 0.49234375f, 0.02328125f);
-		TextureInfo[276].m_page = cRenderer::Instance()->LoadTexture(name.m_name, 0, -1, 1, 1);
+		TextureInfo[276].m_page = cRenderer::Instance()->LoadTexture(name.m_name, tMapTypeBase, -1, 1, 1);
 		SetTextureUVs(276, 0.5232813f, 0.9923437f, 0.9767187f, 0.02328125f);
 
 		const char* lang;
@@ -1175,13 +1175,13 @@ void cOverlayTextureManager::LoadLoadingScreenTextures(int p_world)
 			lang = "Swedish";
 		}
 		sprintf(name.m_name, "Game Data\\Frontend\\Frontend bits\\Loading Screens\\Loading languages\\Loading word %s.tga", lang);
-		TextureInfo[277].m_page = cRenderer::Instance()->LoadTexture(name.m_name, 0, -1, 1, 1);
+		TextureInfo[277].m_page = cRenderer::Instance()->LoadTexture(name.m_name, tMapTypeBase, -1, 1, 1);
 		SetTextureUVs(277, 0.0f, 1.0f, 1.0f, 0.0f);
 
 		sprintf(name.m_name, "Game Data\\Frontend\\Frontend bits\\Loading Screens\\equaliser %s.tga", world);
-		TextureInfo[278].m_page = cRenderer::Instance()->LoadTexture(name.m_name, 0, -1, 1, 1);
+		TextureInfo[278].m_page = cRenderer::Instance()->LoadTexture(name.m_name, tMapTypeBase, -1, 1, 1);
 		SetTextureUVs(278, 0.00765625f, 0.8985937f, 0.9767187f, 0.7264063f);
-		TextureInfo[279].m_page = cRenderer::Instance()->LoadTexture(name.m_name, 0, -1, 1, 1);
+		TextureInfo[279].m_page = cRenderer::Instance()->LoadTexture(name.m_name, tMapTypeBase, -1, 1, 1);
 		SetTextureUVs(279, 0.00765625f, 0.7110937f, 0.9767187f, 0.6951563f);
 	}
 }

@@ -332,7 +332,7 @@ void cHUD::InitialiseObject()
 		map.m_texture.m_uv[0].m_v = 1.0f;
 		map.m_texture.m_uv[1].m_u = 1.0f;
 		map.m_texture.m_uv[1].m_v = 0.0f;
-		int texture = gpRenderer->LoadTexture(BonusMapTexture, 0, -1, 1, 1);
+		int texture = gpRenderer->LoadTexture(BonusMapTexture, tMapTypeBase, -1, 1, 1);
 		map.m_texture.m_page = texture;
 		map.m_transparency = tAdditiveAlphaOptimised;
 		map.m_color = cBGRA(0xff, 0xff, 0xff, 0);
@@ -2106,7 +2106,7 @@ void cHUDManager::ClearAllHUDs()
 }
 
 // FUNCTION: LEGORACERS2 0x4330c0
-void cHUDManager::SetHUDArrowEnabled(cObject* p_car, int p_flag)
+void cHUDManager::SetHUDArrowEnabled(cLegoRacer* p_car, int p_flag)
 {
 	for (int i = 0; i < m_count; i++) {
 		if (pHUDs[i]->m_pRacer == p_car) {

@@ -49,7 +49,7 @@ void cWeaponShockwave::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
 		m_ring.Initialise();
-		m_texture = gpRenderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
+		m_texture = gpRenderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", tMapTypeBase, -1, 1, 1);
 		m_sparks.SetTexture(m_texture);
 		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 		static String24 SFXName1("SWCharge"); // original: PS2 static names (ps2db Weapon Shockwave.cpp); the .bss order is a hash walk over them, D37
@@ -268,7 +268,7 @@ void cShockwaveRing::Initialise()
 
 	m_count = 0;
 	m_material = gpRenderer->LoadMaterial(mat, 0);
-	m_tex = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\shockwave\\shock0001.tga", 0, -1, 1, 1);
+	m_tex = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\shockwave\\shock0001.tga", tMapTypeBase, -1, 1, 1);
 	m_mesh = new cRenderGroup();
 	m_mesh->FUN_inline_SetNumVertices(99);
 	m_mesh->FUN_inline_SetNumPrims(0x80);

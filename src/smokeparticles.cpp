@@ -14,7 +14,7 @@
 // FUNCTION: LEGORACERS2 0x470110
 void cEffectCarSmoke::Initialise()
 {
-	m_texture = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
+	m_texture = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\smoke1.tga", tMapTypeBase, -1, 1, 1);
 	m_count = 0;
 }
 

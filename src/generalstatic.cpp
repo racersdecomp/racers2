@@ -8,7 +8,7 @@
 // by compiler-generated static initialisers at 0x4a3e10 / 0x4a3e40 (constructor calls here).
 
 // FUNCTION: LEGORACERS2 0x4a3cd0
-cGeneralStatic::cGeneralStatic(cTypeId p_type, sInitGeneralStatic* p_desc)
+cGeneralStatic::cGeneralStatic(eObjType p_type, sInitGeneralStatic* p_desc)
 	: cObject(p_type, p_desc, this), cAtomPhysics(this, &p_desc->m_placement)
 {
 	CreateRenderObject(AsFileName(p_desc->m_model), &m_pos, &m_rot, 0);

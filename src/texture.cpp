@@ -200,7 +200,7 @@ void cTexture::Remove()
 int cMultiFrameTexture::Initialise(const char* p_name)
 {
 	strcpy(m_name, p_name);
-	m_id = gpRenderer->LoadTexture(g_emptyName, 0, 0, 0, 0);
+	m_id = gpRenderer->LoadTexture(g_emptyName, tMapTypeBase, 0, 0, 0);
 	return 1;
 }
 
@@ -210,7 +210,7 @@ int cMultiFrameTexture::Initialise(const char* p_name)
 int cTextureObject::Initialise(const char* p_name)
 {
 	strcpy(m_name, p_name);
-	m_id = gpRenderer->LoadTexture(g_emptyName, 0, 0, 0, 0);
+	m_id = gpRenderer->LoadTexture(g_emptyName, tMapTypeBase, 0, 0, 0);
 	return 1;
 }
 
@@ -262,7 +262,7 @@ int cMultiFrameTexture::Load()
 				if (ext != 0) {
 					ext[4] = 0;
 					strcpy(name, line);
-					m_frames[NumFrames] = gpRenderer->LoadTexture(path, 0, -1, 1, 1);
+					m_frames[NumFrames] = gpRenderer->LoadTexture(path, tMapTypeBase, -1, 1, 1);
 					char* digit = digits;
 					for (cursor = ext + 5; cursor < lineEnd; cursor++) {
 						if (*cursor >= '0' && *cursor <= '9') {
@@ -596,7 +596,7 @@ found:
 // an animated sequence, .AVI names CreateAVIVideoFile. With high-res textures on (UseHighResolutionTextures), a
 // "HighRes\<name>.MIP" next to the file is used when it exists.
 // FUNCTION: LEGORACERS2 0x4c0b70
-int cRenderer::LoadTexture(const char* p_name, int p_mapType, int p_b, int p_c, int p_d)
+int cRenderer::LoadTexture(const char* p_name, eMapType p_mapType, int p_b, int p_c, int p_d)
 {
 	char name[0x8c];
 	int len = strlen(p_name);
@@ -635,7 +635,7 @@ int cRenderer::LoadTexture(const char* p_name, int p_mapType, int p_b, int p_c, 
 			}
 			strupr(name);
 		}
-		return GetTextureIndex(CreateTGATexture(name, (eMapType) p_mapType, p_b, p_c, p_d, load), p_d);
+		return GetTextureIndex(CreateTGATexture(name, p_mapType, p_b, p_c, p_d, load), p_d);
 	}
 	if (strcmp(ext, ".IFL") == 0) {
 		return GetTextureIndex(CreateMultiFrameTexture(name, load), p_d);

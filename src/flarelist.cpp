@@ -89,13 +89,13 @@ void cEffectFlares::LoadFlareTexture(FlareEnum p_index, int p_load)
 	if (p_load) {
 		switch (p_index) {
 		case tFlareBH:
-			m_textures[0] = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\bh_flare.tga", 0, -1, 1, 1);
+			m_textures[0] = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\bh_flare.tga", tMapTypeBase, -1, 1, 1);
 			break;
 		case tFlareLight:
-			m_textures[1] = cRenderer::Instance()->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flares\\light_flare.tga", 0, -1, 1, 1);
+			m_textures[1] = cRenderer::Instance()->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flares\\light_flare.tga", tMapTypeBase, -1, 1, 1);
 			break;
 		case tFlareFloaty:
-			m_textures[2] = cRenderer::Instance()->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flares\\floaty_flare.tga", 0, -1, 1, 1);
+			m_textures[2] = cRenderer::Instance()->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flares\\floaty_flare.tga", tMapTypeBase, -1, 1, 1);
 			break;
 		}
 	}

@@ -145,15 +145,15 @@ void cLegoMiniFig::InitialiseObject()
 		m_defaultLegsTexture = -1;
 		switch (m_raceType) {
 		case tRaceAlien:
-			m_defaultBodyTexture = gpRenderer->LoadTexture("game data\\Aliens\\alien bodies\\textures\\default body.tga", 0, -1, 1, 1);
+			m_defaultBodyTexture = gpRenderer->LoadTexture("game data\\Aliens\\alien bodies\\textures\\default body.tga", tMapTypeBase, -1, 1, 1);
 			break;
 		case tRaceRama:
-			m_defaultBodyTexture = gpRenderer->LoadTexture("game data\\ramas\\rama bodies\\textures\\default body.tga", 0, -1, 1, 1);
+			m_defaultBodyTexture = gpRenderer->LoadTexture("game data\\ramas\\rama bodies\\textures\\default body.tga", tMapTypeBase, -1, 1, 1);
 			break;
 		default:
-			m_defaultBodyTexture = gpRenderer->LoadTexture("game data\\characters\\bodies\\textures\\default grey torso.tga", 0, -1, 1, 1);
-			m_defaultFaceTexture = gpRenderer->LoadTexture("game data\\characters\\heads\\textures\\null face.tga", 0, -1, 1, 1);
-			m_defaultLegsTexture = gpRenderer->LoadTexture("game data\\characters\\bodies\\textures\\default grey legs.tga", 0, -1, 1, 1);
+			m_defaultBodyTexture = gpRenderer->LoadTexture("game data\\characters\\bodies\\textures\\default grey torso.tga", tMapTypeBase, -1, 1, 1);
+			m_defaultFaceTexture = gpRenderer->LoadTexture("game data\\characters\\heads\\textures\\null face.tga", tMapTypeBase, -1, 1, 1);
+			m_defaultLegsTexture = gpRenderer->LoadTexture("game data\\characters\\bodies\\textures\\default grey legs.tga", tMapTypeBase, -1, 1, 1);
 		}
 
 		db->CacheTorso(m_torsoID, m_raceType, 1);
@@ -1166,7 +1166,7 @@ void cLegoMiniFig::InitialiseShield()
 	desc.m_transparencyType = tAdditiveAlpha;
 	desc.SetAnimName("SHIELD");
 	m_shieldMaterial = gpRenderer->LoadMaterial(desc, 1);
-	m_shieldTexture = gpRenderer->LoadTexture("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
+	m_shieldTexture = gpRenderer->LoadTexture("game data\\common\\textures\\shield\\shield.tga", tMapTypeSpecular, -1, 1, 1);
 	m_shieldTime = 0.0f;
 	m_shieldDuration = 0.0f;
 	gTheGameManager.AddToShieldAnimator(m_head->m_pRenderObject, 0);

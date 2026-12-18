@@ -46,11 +46,11 @@ float sSnowSlot::GetRandomPos()
 }
 
 // FUNCTION: LEGORACERS2 0x46d830
-cWorldSnow::cWorldSnow(sInitSnow* p_desc, cObject* p_owner) : m_flakes(0), m_numFlakes(0)
+cWorldSnow::cWorldSnow(sInitSnow* p_desc, cCamera* p_owner) : m_flakes(0), m_numFlakes(0)
 {
 	m_numFlakes = p_desc->m_numFlakes & ~1;
 	m_mode = p_desc->m_mode;
-	m_owner = (cCamera*) p_owner;
+	m_owner = p_owner;
 }
 
 // FUNCTION: LEGORACERS2 0x46d880
@@ -95,8 +95,8 @@ void cWorldSnow::Initialise()
 	m_vel = Vector(0.0f, -0.1f, 0.0f);
 	m_aspect = (float) m_owner->m_windowCoords.m_width / (float) m_owner->m_windowCoords.m_height;
 
-	m_tex1 = cRenderer::Instance()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake1.tga", 0, -1, 1, 1);
-	m_tex2 = cRenderer::Instance()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
+	m_tex1 = cRenderer::Instance()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake1.tga", tMapTypeBase, -1, 1, 1);
+	m_tex2 = cRenderer::Instance()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", tMapTypeBase, -1, 1, 1);
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	m_flakes = (cParticle**) mm->GetMemory(m_numFlakes * 4, "Snow particles");

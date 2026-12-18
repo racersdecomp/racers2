@@ -28,7 +28,7 @@ cGeneralMobileReplayChecker::cGeneralMobileReplayChecker()
 cGeneralMobileReplayChecker gTheReplayChecker;
 
 // FUNCTION: LEGORACERS2 0x4bce10
-cGeneralMobile::cGeneralMobile(cTypeId p_type, sInitGeneralMobile* p_desc)
+cGeneralMobile::cGeneralMobile(eObjType p_type, sInitGeneralMobile* p_desc)
 	: cObject(p_type, p_desc, (cAtomPhysics*) (cMobilePhysics*) this), cMobilePhysics(this, &p_desc->m_body)
 {
 	CreateRenderObject(p_desc->m_model, FUN_inline_GetPos(), FUN_inline_GetRot(), p_desc->m_mobileFlags.m_bit0);

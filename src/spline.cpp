@@ -371,7 +371,7 @@ void LoadSplineMaterial(short* p_material, short* p_texture)
 	desc.m_blend = tNotTransparent;
 	*p_material = gpRenderer->LoadMaterial(desc, 1);
 	sFileName unused;
-	*p_texture = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\Arrow.tga", 0, -1, 1, 1);
+	*p_texture = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\Arrow.tga", tMapTypeBase, -1, 1, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4d1980

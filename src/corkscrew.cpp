@@ -133,10 +133,10 @@ void cWeaponCorkScrew::InitialiseObject()
 		m_spinner->GetControl().SetNoAutoDelete(1);
 
 		if (m_trailTextures[0] == -1) {
-			m_trailTextures[0] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_01.tga", 0, -1, 1, 1);
-			m_trailTextures[1] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_02.tga", 0, -1, 1, 1);
-			m_trailTextures[2] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_03.tga", 0, -1, 1, 1);
-			m_trailTextures[3] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_04.tga", 0, -1, 1, 1);
+			m_trailTextures[0] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_01.tga", tMapTypeBase, -1, 1, 1);
+			m_trailTextures[1] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_02.tga", tMapTypeBase, -1, 1, 1);
+			m_trailTextures[2] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_03.tga", tMapTypeBase, -1, 1, 1);
+			m_trailTextures[3] = gpRenderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_04.tga", tMapTypeBase, -1, 1, 1);
 		}
 
 		m_sensor = new cCorkscrewSensor;

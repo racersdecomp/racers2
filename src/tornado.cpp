@@ -84,13 +84,13 @@ void cWeaponNemesis::InitialiseObject()
 		for (i = 0; i < 16; i++) {
 			funnel[53] = (char) ((i + 1) / 10) + '0';
 			funnel[54] = (char) ((i + 1) % 10) + '0';
-			m_whorlTextures[i] = gpRenderer->LoadTexture(funnel, 0, -1, 1, 1);
+			m_whorlTextures[i] = gpRenderer->LoadTexture(funnel, tMapTypeBase, -1, 1, 1);
 		}
 		char whisp[] = "game data\\common\\effects\\common\\textures\\tornado\\whisp01.tga";
 		for (i = 0; i < 6; i++) {
 			whisp[54] = (char) ((i + 1) / 10) + '0';
 			whisp[55] = (char) ((i + 1) % 10) + '0';
-			m_whispTextures[i] = gpRenderer->LoadTexture(whisp, 0, -1, 1, 1);
+			m_whispTextures[i] = gpRenderer->LoadTexture(whisp, tMapTypeBase, -1, 1, 1);
 		}
 		cPS2SoundInterface* sm = cSoundInterface::GetSoundSystem(1);
 		static String24 SFXName1("Grow");

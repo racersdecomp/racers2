@@ -42,9 +42,9 @@ void cCinematicSpline::SetLastCPPosition()
 }
 
 // FUNCTION: LEGORACERS2 0x45dc40
-void cCinematicSpline::SetSpline(cObject* p_spline)
+void cCinematicSpline::SetSpline(cSpline* p_spline)
 {
-	sCineSpline* spline = (sCineSpline*) p_spline;
+	sCineSpline* spline = p_spline;
 	m_spline = spline;
 	spline->CalculateSplineLength();
 }

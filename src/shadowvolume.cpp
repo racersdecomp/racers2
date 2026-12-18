@@ -91,7 +91,7 @@ void cModel::ProduceShadowInfo(int p_enable, const char* p_texture)
 
 	int user = m_shadow->m_instance++;
 	if (p_texture != 0) {
-		m_shadow->m_textureIndex = gpRenderer->LoadTexture((const char*) p_texture, 0, -1, 1, 1);
+		m_shadow->m_textureIndex = gpRenderer->LoadTexture((const char*) p_texture, tMapTypeBase, -1, 1, 1);
 		if (user < 0x20) {
 			m_shadow->m_projected |= 1 << user;
 		}

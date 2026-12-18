@@ -17,8 +17,9 @@
 // GLOBAL: LEGORACERS2 0x67b648
 cRegisterCar g_carFactory = cRegisterCar("cCar");
 
+// Inline, as in the PS2 build (multidef). It stays in this file: car.h cannot include wheel.h, which includes car.h.
 // FUNCTION: LEGORACERS2 0x4c7800
-cObject* cRegisterCar::MakeGameObj(int p_unused, void* p_desc)
+inline cObject* cRegisterCar::MakeGameObj(int p_unused, void* p_desc)
 {
 	sInitCar* desc = (sInitCar*) p_desc;
 	cApplication::GetApp()->IsEditor();

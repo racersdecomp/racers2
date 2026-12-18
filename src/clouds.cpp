@@ -56,11 +56,11 @@ void cClouds::InitialiseObject()
 	float minH = m_desc.m_halfHeight - m_desc.m_halfHeight * 0.125f;
 	cObject::InitialiseObject();
 	if (m_desc.m_tex[0].m_name[0]) {
-		m_tex0 = cRenderer::Instance()->LoadTexture(m_desc.m_tex[0].m_name, 0, -1, 1, 1);
+		m_tex0 = cRenderer::Instance()->LoadTexture(m_desc.m_tex[0].m_name, tMapTypeBase, -1, 1, 1);
 	}
 
 	if (m_desc.m_tex[1].m_name[0]) {
-		m_tex1 = cRenderer::Instance()->LoadTexture(m_desc.m_tex[1].m_name, 0, -1, 1, 1);
+		m_tex1 = cRenderer::Instance()->LoadTexture(m_desc.m_tex[1].m_name, tMapTypeBase, -1, 1, 1);
 	}
 
 	m_clouds = new sCloud[m_total];

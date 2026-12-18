@@ -54,7 +54,7 @@ public:
 	void EndBattle(int p_flag);        // shut the round down
 	void RestartBattle();                  // shut down and go back to state 0
 	void QuitBattle();                  // shut down (network) and tell the front end to go on
-	int GetFightPosition(cObject* p_car);     // the ranking of p_car, 0 if it is not a player
+	int GetFightPosition(cLegoRacer* p_car);     // the ranking of p_car, 0 if it is not a player
 
 	int m_state;             // 0x58
 	float m_time;            // 0x5c seconds in the current state
