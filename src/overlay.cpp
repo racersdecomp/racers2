@@ -537,7 +537,8 @@ void cTextString::SetText(wchar_t* p_text, int p_flags, float p_speed)
 // FUNCTION: LEGORACERS2 0x4b3b10
 void cTextString::SetText(int p_id, int p_flags, float p_speed)
 {
-	// The parameter's stack slot doubles as the empty string and as the string pointer.
+	// The parameter slot doubles as the empty string and the out string pointer (original has no extra local).
+	// UNSURE-CAST: candidate real form = separate local `wchar_t* string` (PS2 GetString takes unsigned short*&); measured 100 -> 59.15 at 0x4b3b10 (extra stack slot, pushes reorder); no cast-free form found in 1 try
 	if (p_id == -1) {
 		p_id = 0;
 		SetText((wchar_t*) &p_id, p_flags, p_speed);
