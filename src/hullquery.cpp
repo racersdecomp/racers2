@@ -126,7 +126,7 @@ void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, cCollisionInfo&
 			}
 
 			Vector* corner = m_corners;
-			Vector* pos = &RayStackSpace.m_cur->m_pos;
+			sVec3* pos = &RayStackSpace.m_cur->m_pos;
 			int scale = RayStackSpace.m_cur->m_scale << 1;
 			unsigned int mask = m_nodes[node];
 			float step = 1.0f / (float) scale;
@@ -137,12 +137,12 @@ void scAABBtree::Intersect(const Vector& p_a, const Vector& p_b, cCollisionInfo&
 			unsigned int bit = 1;
 			for (int c = m_numCorners; c > 0; c--) {
 				if (bit & mask) {
-					Vector* o = &out->m_pos;
+					sVec3* o = &out->m_pos;
 					*o = *pos;
 					o->m_x = step * corner->m_x + o->m_x;
 					o->m_y = step * corner->m_y + o->m_y;
 					o->m_z = step * corner->m_z + o->m_z;
-					if (RayCubeIntersect(p_a, p_b, tmax, *o, half)) {
+					if (RayCubeIntersect(p_a, p_b, tmax, *(Vector*) o, half)) {
 						out->m_scale = (unsigned short) scale;
 						out->m_node = *child + e->m_node;
 						out = RayStackSpace.Advance();

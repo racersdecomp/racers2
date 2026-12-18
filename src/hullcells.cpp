@@ -371,7 +371,7 @@ void scAABBtree::Subdivide1D(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQ
 		do {
 			if (hit & bit) {
 				if (mask & bit) {
-					Vector* pos = &out->m_pos;
+					sVec3* pos = &out->m_pos;
 					pos->m_x = off[0] * factor + p_entry->m_pos.m_x;
 					out->m_scale = (unsigned short) scale;
 					out->m_node = p_entry->m_node + *child;

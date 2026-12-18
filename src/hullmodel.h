@@ -4,6 +4,7 @@
 #include "collisionbody.h"
 #include "unk679e34.h"
 #include "vec2.h"
+#include "vec3.h"
 
 // Collision geometry that is loaded from a packed, relocatable block ("pack" at 0x4fab00 writes
 // it out, the unpack at 0x4fa930 / 0x4fa790 patches the pointers in place). The names below are
@@ -88,7 +89,7 @@ inline void InsertSortedLeaf(unsigned short* p_items, scList16* p_cell); // as s
 struct sNodeEntry {
 	unsigned short m_node;  // 0x00
 	unsigned short m_scale; // 0x02
-	Vector m_pos;            // 0x04
+	sVec3 m_pos;             // 0x04 ctor-free: the queue globals need no dynamic initialiser (UNSURE-TYPE)
 };
 
 // Ring queue of 256 entries (0x1014 bytes); the search keeps three of them: one axis (0x701580),

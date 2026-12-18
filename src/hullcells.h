@@ -193,7 +193,7 @@ inline void scAABBtree::Subdivide2D(float p_min1, float p_min2, float p_max1, fl
 		for (int k = 4; k != 0; k--) {
 			if (hit & bit) {
 				if (mask & bit) {
-					Vector* pos = &out->m_pos;
+					sVec3* pos = &out->m_pos;
 					pos->m_x = factor * off->m_x + p_entry->m_pos.m_x;
 					pos->m_y = factor * off->m_y + p_entry->m_pos.m_y;
 					out->m_scale = (unsigned short) scale;
