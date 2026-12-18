@@ -88,7 +88,6 @@ struct sNetParamsModem {
 		  m_phoneNumber(L"phonenumber", tNetAddrParamString)
 	{
 	}
-	~sNetParamsModem() {}
 
 	sNetAddrParam m_device;
 	sNetAddrParam m_baud;
