@@ -7,8 +7,8 @@
 #include "display.h"
 #include "renderstate.h"
 
-// UNIT-COUNT-PAD: 14 symbols; the file-context tie (G10) of the material builder 0x4e2850 (tools/header_pads.tsv).
-extern int g_tempRsPad0, g_tempRsPad1, g_tempRsPad2, g_tempRsPad3, g_tempRsPad4, g_tempRsPad5, g_tempRsPad6, g_tempRsPad7, g_tempRsPad8, g_tempRsPad9, g_tempRsPad10, g_tempRsPad11, g_tempRsPad12, g_tempRsPad13;
+// UNIT-COUNT-PAD: 64 symbols; the file-context tie (G10) of the material builder 0x4e2850 (tools/header_pads.tsv).
+extern int g_tempRsPad0, g_tempRsPad1, g_tempRsPad2, g_tempRsPad3, g_tempRsPad4, g_tempRsPad5, g_tempRsPad6, g_tempRsPad7, g_tempRsPad8, g_tempRsPad9, g_tempRsPad10, g_tempRsPad11, g_tempRsPad12, g_tempRsPad13, g_tempRsPad14, g_tempRsPad15, g_tempRsPad16, g_tempRsPad17, g_tempRsPad18, g_tempRsPad19, g_tempRsPad20, g_tempRsPad21, g_tempRsPad22, g_tempRsPad23, g_tempRsPad24, g_tempRsPad25, g_tempRsPad26, g_tempRsPad27, g_tempRsPad28, g_tempRsPad29, g_tempRsPad30, g_tempRsPad31, g_tempRsPad32, g_tempRsPad33, g_tempRsPad34, g_tempRsPad35, g_tempRsPad36, g_tempRsPad37, g_tempRsPad38, g_tempRsPad39, g_tempRsPad40, g_tempRsPad41, g_tempRsPad42, g_tempRsPad43, g_tempRsPad44, g_tempRsPad45, g_tempRsPad46, g_tempRsPad47, g_tempRsPad48, g_tempRsPad49, g_tempRsPad50, g_tempRsPad51, g_tempRsPad52, g_tempRsPad53, g_tempRsPad54, g_tempRsPad55, g_tempRsPad56, g_tempRsPad57, g_tempRsPad58, g_tempRsPad59, g_tempRsPad60, g_tempRsPad61, g_tempRsPad62, g_tempRsPad63;
 
 
 // FUNCTION: LEGORACERS2 0x4e1950

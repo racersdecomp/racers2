@@ -100,7 +100,7 @@ scTestList::scTestList(int p_capacity, scInfoList* p_owner)
 {
 	m_capacity = p_capacity;
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_entries = (sScEntry*) mm->GetMemory(m_capacity * sizeof(sScEntry), "New scTestList.");
+	m_entries = (sScEntry*) mm->GetMemory(m_capacity * sizeof(sScEntry), "New scList32.");
 	m_head.m_next = 0xffff;
 	m_end = &m_entries[0xffff];
 	m_unique = 0;

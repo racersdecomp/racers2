@@ -1013,3 +1013,7 @@ public:
 // GLOBAL: LEGORACERS2 0x67b6b8
 cRegisterSteamPoint gRegisterSteamPoint = cRegisterSteamPoint("cSteamPoint");
 
+// PS2 pRegisterSteamPoint; nothing reads it
+// GLOBAL: LEGORACERS2 0x54aaa4
+cObjectFactory* pRegisterSteamPoint = &gRegisterSteamPoint;
+

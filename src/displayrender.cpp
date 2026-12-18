@@ -78,17 +78,20 @@ inline void SetMatrixElement(float* p_dst, float p_value)
 }
 
 
+// The matrices are D3DMATRIX structs: a struct global of 8 bytes or more is 8-aligned, which starts this
+// unit's .data at 0x54add0 (a float array would start 4 bytes earlier).
 // GLOBAL: LEGORACERS2 0x54add0
-float g_unk0x54add0[16] = {1.0f, 0, 0, 0, 0, -1.0f, 0, 0, 0, 0, 1.0f, 0, 0, 0, 0, 1.0f};
+D3DMATRIX g_unk0x54add0 = {1.0f, 0, 0, 0, 0, -1.0f, 0, 0, 0, 0, 1.0f, 0, 0, 0, 0, 1.0f};
 
 // GLOBAL: LEGORACERS2 0x54ae10
-int g_textureTransformStates[8] = {0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17}; // D3DTS_TEXTURE0 + stage. UNSURE-NAME
+D3DTRANSFORMSTATETYPE g_textureTransformStates[8] = {D3DTS_TEXTURE0, D3DTS_TEXTURE1, D3DTS_TEXTURE2, D3DTS_TEXTURE3,
+	D3DTS_TEXTURE4, D3DTS_TEXTURE5, D3DTS_TEXTURE6, D3DTS_TEXTURE7}; // UNSURE-NAME
 
 // GLOBAL: LEGORACERS2 0x54ae30
-float g_unk0x54ae30[16] = {0.25f, 0, 0, 0, 0, 0.25f, 0, 0, 0, 0, 1.0f, 0, 0.5f, 0.5f, 0, 1.0f};
+D3DMATRIX g_unk0x54ae30 = {0.25f, 0, 0, 0, 0, 0.25f, 0, 0, 0, 0, 1.0f, 0, 0.5f, 0.5f, 0, 1.0f};
 
 // GLOBAL: LEGORACERS2 0x54ae70
-float g_unk0x54ae70[16] = {0.5f, 0, 0, 0, 0, 0.5f, 0, 0, 0, 0, 1.0f, 0, 0.5f, 0.5f, 0, 1.0f};
+D3DMATRIX g_unk0x54ae70 = {0.5f, 0, 0, 0, 0, 0.5f, 0, 0, 0, 0, 1.0f, 0, 0.5f, 0.5f, 0, 1.0f};
 
 // GLOBAL: LEGORACERS2 0x536bc4
 const float g_unk0x536bc4 = 400.0f;
@@ -980,7 +983,7 @@ void cDisplay::SetViewMatrix(const Matrix* p_rot, const Vector* p_pos)
 	float rotation[16];
 	BuildRotationMatrix(&angles, rotation);
 	MultiplyMatrixInPlace(world, rotation);
-	MultiplyMatrixInPlace(world, g_unk0x54add0);
+	MultiplyMatrixInPlace(world, (float*) &g_unk0x54add0);
 }
 
 // FUNCTION: LEGORACERS2 0x4de2e0
@@ -1701,22 +1704,22 @@ void cDisplay::SetStageTextureTransform(cTextureBlend* p_ref, int p_stage)
 			if (slot != 0) {
 				COPY_MEMORY2(local, m_transforms.m_matrices, 0x40, copy1)
 				MultiplyMatrixInPlace(local, slot->m_m);
-				m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_textureTransformStates[p_stage], (D3DMATRIX*) local);
+				m_device->SetTransform(g_textureTransformStates[p_stage], (D3DMATRIX*) local);
 				return;
 			}
-			m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_textureTransformStates[p_stage], (D3DMATRIX*) m_transforms.m_matrices);
+			m_device->SetTransform(g_textureTransformStates[p_stage], (D3DMATRIX*) m_transforms.m_matrices);
 			return;
 		}
 		if (slot != 0) {
 			COPY_GLOBAL(local, g_unk0x54ae70, 0x40, copy2)
 			MultiplyMatrixInPlace(local, slot->m_m);
-			m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_textureTransformStates[p_stage], (D3DMATRIX*) local);
+			m_device->SetTransform(g_textureTransformStates[p_stage], (D3DMATRIX*) local);
 			return;
 		}
-		m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_textureTransformStates[p_stage], (D3DMATRIX*) g_unk0x54ae30);
+		m_device->SetTransform(g_textureTransformStates[p_stage], &g_unk0x54ae30);
 	}
 	else if (slot != 0) {
-		m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_textureTransformStates[p_stage], (D3DMATRIX*) slot->m_m);
+		m_device->SetTransform(g_textureTransformStates[p_stage], (D3DMATRIX*) slot->m_m);
 	}
 }
 

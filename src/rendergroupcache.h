@@ -101,17 +101,7 @@ public:
 	void Render();                                           // 0x4bd900, not decompiled yet
 };
 
-// Growable list of 4-byte items kept by the renderer (m_unk0x4c4); the allocation tag is
-// "Elements in a cSimpleList". The list starts with room for 0x10 items.
-// SIZE 0x10
-struct sSimpleList {
-	sSimpleList() : m_data(0), m_elemSize(4), m_count(0), m_capacity(0) {}
-
-	char* m_data;   // 0x00
-	int m_elemSize; // 0x04
-	int m_count;    // 0x08
-	int m_capacity; // 0x0c
-};
+// cSimpleList (the renderer's m_pShadowTerrains) is declared in memmanager.h.
 
 // MakeSphere (0x4be8d0) is a member of cRenderer (model.h).
 

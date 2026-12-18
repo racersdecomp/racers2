@@ -649,7 +649,7 @@ void cRenderer::RenderShadowTexture(cRenderObject& p_inst)
 			q = ox;
 			vb->SetDirectAccess(1);
 			ib->SetDirectAccess(1);
-			sSimpleList* list = m_pShadowTerrains;
+			cSimpleList* list = m_pShadowTerrains;
 			int index = 0;
 			if (list->m_count > 0) {
 				do {

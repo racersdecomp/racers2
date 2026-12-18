@@ -498,3 +498,23 @@ int cMemorySystem::FreeSpaceRemaining()
 
 	return (int) p;
 }
+
+// Makes this list a copy of p_other with storage of its own. Nothing calls it, so the link drops the
+// code; its allocation tag stays in this unit's pooled strings.
+void cSimpleList::CopyElements(const cSimpleList& p_other)
+{
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
+	if (m_data != 0) {
+		mm->FreeMemory(m_data);
+	}
+
+	m_elemSize = p_other.m_elemSize;
+	m_count = p_other.m_count;
+	m_capacity = p_other.m_capacity;
+	m_data = (char*) mm->GetMemory(m_elemSize * m_capacity, "Elements in a cSimpleList");
+
+	int bytes = m_elemSize * m_count;
+	for (int i = 0; i < bytes; i++) {
+		m_data[i] = p_other.m_data[i];
+	}
+}

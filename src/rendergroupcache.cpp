@@ -519,7 +519,7 @@ int cRenderer::InitialiseGeneric()
 	void* zeroDst = m_pHashTable;
 	ZERO_VARS(zeroDst, 0x400, rgcZero);
 
-	sSimpleList* list = new sSimpleList;
+	cSimpleList* list = new cSimpleList;
 	m_pShadowTerrains = list;
 	list->m_capacity = 0x10;
 	mm = cMemorySystem::GetMemorySys();
@@ -568,7 +568,7 @@ void cRenderer::ShutdownGeneric()
 
 	Shutdown();
 
-	sSimpleList* list = m_pShadowTerrains;
+	cSimpleList* list = m_pShadowTerrains;
 	if (list != 0) {
 		if (list->m_data != 0) {
 			mm = cMemorySystem::GetMemorySys();
@@ -654,7 +654,7 @@ cBGRA cRenderer::ConvertHSVToBGR(int p_hue, int p_saturation, int p_value)
 // FUNCTION: LEGORACERS2 0x4be5b0
 void cRenderer::AddTerrainToShadowList(cTerrain2* p_object)
 {
-	sSimpleList* list = m_pShadowTerrains;
+	cSimpleList* list = m_pShadowTerrains;
 	char* slot = list->m_data + list->m_elemSize * list->m_count;
 	list->m_count++;
 	*(cTerrain2**) slot = p_object;
@@ -665,7 +665,7 @@ void cRenderer::AddTerrainToShadowList(cTerrain2* p_object)
 void cRenderer::RemoveTerrainFromShadowList(cTerrain2* p_object)
 {
 	for (int i = 0; i < m_pShadowTerrains->m_count; i++) {
-		sSimpleList* list = m_pShadowTerrains;
+		cSimpleList* list = m_pShadowTerrains;
 		if (*(cTerrain2**) (list->m_elemSize * i + list->m_data) == p_object) {
 			list->m_count--;
 			if (i < list->m_count) {
