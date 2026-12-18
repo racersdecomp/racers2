@@ -4,6 +4,9 @@ mutate). The front end is not run again, so each edit changes ONE input of the b
 change alone.
 
   python tools/c2replay.py mutate DIR --fn 0xADDR --kind K [--n N] [--at I] [--which W] [--keep]
+  python tools/c2replay.py mutate DIR --fn 0xADDR --kind all|K1,K2 --sweep   (op194) every single edit of those kinds
+             (every local x flag bit / class value / neighbour pair, every key shift 1..63, pads 1..11), one scorer,
+             one line each + BEST. 28 tail rows x ~430 edits: 0 real gains (notes/workers/op194.md)
 
 Controls (the object must stay identical):
   null       no edit: the files go through the decoder and the editor and come back byte-equal
@@ -360,9 +363,48 @@ def show(res):
     return s
 
 
+SWEEP_KINDS = 'flag,class,reorder,unname,pad,gpad,keyshift'
+
+
+def sweep_jobs(d, fn, kinds):
+    """op194: every single edit of the given kinds for one function -> [(kind, n, at)]"""
+    F = Full(d)
+    syms, _ = F.syms[F.u.find(fn).f['sy']]
+    nloc = len(local_vars(syms))
+    jobs = []
+    for k in kinds:
+        if k == 'flag':
+            jobs += [(k, b, i) for i in range(nloc) for b in range(16)]
+        elif k == 'class':
+            jobs += [(k, v, i) for i in range(nloc) for v in range(8)]
+        elif k == 'reorder':
+            jobs += [(k, 0, i) for i in range(nloc - 1)]
+        elif k in ('swapstmt', 'unname', 'name'):
+            jobs += [(k, 0, i) for i in range(nloc if k != 'swapstmt' else 60)]
+        elif k in ('localkeys', 'keyshift'):
+            jobs += [(k, n, 0) for n in range(1, 64)]
+        elif k in ('pad', 'gpad'):
+            jobs += [(k, n, 0) for n in range(1, 12)]
+    return jobs
+
+
 def cmd_mutate(a):
     import c2replay as C
     sc = C.Score() if a.fn.lower().startswith('0x') and not a.no_score else None
+    if a.sweep:
+        # op194: one process, one scorer; edits that do not apply to the function are skipped silently
+        kinds = (SWEEP_KINDS if a.kind == 'all' else a.kind).split(',')
+        best = None
+        for k, n, at in sweep_jobs(a.dir, a.fn, kinds):
+            res = run_mut(C, a.dir, a.fn, k, n, at, a.which, sc)
+            if res.get('rc') is None:
+                continue
+            print('%-9s n=%-2d at=%-3d %s' % (k, n, at, show(res)), flush=True)
+            if res.get('after') is not None and (best is None or res['after'] > best[0]):
+                best = (res['after'], res['desc'])
+        if best:
+            print('BEST %.2f %s' % best)
+        return 0
     res = run_mut(C, a.dir, a.fn, a.kind, a.n, a.at, a.which, sc, a.keep)
     print(show(res))
     if a.keep and res.get('work'):
@@ -380,6 +422,8 @@ def add_commands(sub, c2replay):
     p.add_argument('--which', default='own')
     p.add_argument('--keep', action='store_true')
     p.add_argument('--no-score', action='store_true')
+    p.add_argument('--sweep', action='store_true',
+                   help='op194: run EVERY single edit of --kind (comma list, or `all` = %s), scored' % SWEEP_KINDS)
     p.set_defaults(f=cmd_mutate)
     try:
         import c2replay_force
