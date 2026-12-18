@@ -24,7 +24,7 @@ static const float k_unk0x53446c = 8.5f;
 
 // Indexed by m_numCarriedItems.
 // GLOBAL: LEGORACERS2 0x54927c
-static const float GravityMultiplier[6] = {1.0f, 1.0f, 0.8f, 0.6f, 0.5f, -0.2f};
+static float GravityMultiplier[6] = {1.0f, 1.0f, 0.8f, 0.6f, 0.5f, -0.2f};
 
 // FUNCTION: LEGORACERS2 0x495680
 cArcticBonusGame::cArcticBonusGame()

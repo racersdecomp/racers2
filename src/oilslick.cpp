@@ -18,7 +18,7 @@ const float cWeaponOilslick::m_MaxOilTime = 20.0f;
 const float cWeaponOilslick::m_FadeDownTime = 10.0f;
 
 // GLOBAL: LEGORACERS2 0x533918
-float cWeaponOilslick::m_SplatSize = 3.5f; // external linkage: stores through pointers may alias it, so `s` is read once
+const float cWeaponOilslick::m_SplatSize = 3.5f;
 
 // GLOBAL: LEGORACERS2 0x5758d8
 float cWeaponOilslick::m_SplatSizeSQ = cWeaponOilslick::m_SplatSize * cWeaponOilslick::m_SplatSize;

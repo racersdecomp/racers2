@@ -29,7 +29,7 @@ public:
 	virtual float GetTotalWeaponEffectTime() { return 1.0f; }
 	static const float m_MaxOilTime; // PS2 cWeaponOilslick::m_MaxOilTime (0x533910)
 	static const float m_FadeDownTime; // PS2 cWeaponOilslick::m_FadeDownTime (0x533914)
-	static float m_SplatSize; // PS2 cWeaponOilslick::m_SplatSize (0x533918)
+	static const float m_SplatSize; // PS2 cWeaponOilslick::m_SplatSize (0x533918)
 	static float m_SplatSizeSQ; // PS2 cWeaponOilslick::m_SplatSizeSQ (0x5758d8)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int ReInitialisable() { return 0; } // VTable0x14

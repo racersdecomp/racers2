@@ -39,60 +39,6 @@ static sLightInit s_characterLights[2] = {
 		sColour(1.0f, 1.0f, 1.0f, 1.0f), Vector(-1.0f, 1.0f, -1.0f))
 };
 
-// The rows and items of the character builder menu (cCharacterBuilderManager::BuildScrollingMenu).
-// GLOBAL: LEGORACERS2 0x544b98
-sInitScrollingMenuTier CharacterBuilderMenuTiers[5] = {
-	{ 0, -1, 83, 1 },
-	{ 1, 0, 84, 1 },
-	{ 2, 1, 85, 1 },
-	{ 3, 2, 86, 1 },
-	{ 4, 3, 87, 0 },
-};
-
-// GLOBAL: LEGORACERS2 0x544be8
-int NumCharacterBuilderMenuTiers = 5;
-
-// GLOBAL: LEGORACERS2 0x544bf0
-cScrollingMenu::sInitScrollingMenuItem CharacterBuilderMenuItems[34] = {
-	{ 0, 1, 0, "Game Data\\Frontend\\Body Parts\\head_goofy.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 0, 1, 1, "Game Data\\Frontend\\Body Parts\\head_sanister.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 0, 1, 2, "Game Data\\Frontend\\Body Parts\\head_rock_raider.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 0, 1, 3, "Game Data\\Frontend\\Body Parts\\head_man.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 0, 1, 4, "Game Data\\Frontend\\Body Parts\\head_jack.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 0, 1, 5, "Game Data\\Frontend\\Body Parts\\head_girl2.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 0, 1, 6, "Game Data\\Frontend\\Body Parts\\head_girl1.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 0, 1, 7, "Game Data\\Frontend\\Body Parts\\head_ice_queen.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 1, 2, 0, "Game Data\\Frontend\\Body Parts\\hat_workman.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 1, 2, 1, "Game Data\\Frontend\\Body Parts\\hat_bush.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 1, 2, 2, "Game Data\\Frontend\\Body Parts\\hat_cap.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 1, 2, 3, "Game Data\\Frontend\\Body Parts\\hat_fireman.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 1, 2, 4, "Game Data\\Frontend\\Body Parts\\hat_helmet1.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 1, 2, 5, "Game Data\\Frontend\\Body Parts\\hat_helmet2.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 1, 2, 6, "Game Data\\Frontend\\Body Parts\\hat_stunt.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 1, 2, 7, "Game Data\\Frontend\\Body Parts\\hat_arctic.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 2, 3, 0, "Game Data\\Frontend\\Body Parts\\torso_captain_ross.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 2, 3, 1, "Game Data\\Frontend\\Body Parts\\torso_girl.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 2, 3, 2, "Game Data\\Frontend\\Body Parts\\torso_goofy.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 2, 3, 3, "Game Data\\Frontend\\Body Parts\\torso_pilot.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 2, 3, 4, "Game Data\\Frontend\\Body Parts\\torso_rock_raider.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 2, 3, 5, "Game Data\\Frontend\\Body Parts\\torso_sheriff.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 2, 3, 6, "Game Data\\Frontend\\Body Parts\\torso_space_ranger.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 2, 3, 7, "Game Data\\Frontend\\Body Parts\\torso_workman.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 3, 4, 0, "Game Data\\Frontend\\Body Parts\\legs_yellow_black.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 3, 4, 1, "Game Data\\Frontend\\Body Parts\\legs_red.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 3, 4, 2, "Game Data\\Frontend\\Body Parts\\legs_orange.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 3, 4, 3, "Game Data\\Frontend\\Body Parts\\legs_green.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 3, 4, 4, "Game Data\\Frontend\\Body Parts\\legs_grey_grey.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 3, 4, 5, "Game Data\\Frontend\\Body Parts\\legs_brown.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 3, 4, 6, "Game Data\\Frontend\\Body Parts\\legs_blue_black.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 3, 4, 7, "Game Data\\Frontend\\Body Parts\\legs_black_grey.tga", 0, 0, 0, -1, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 4, -1, 0, "Game Data\\Frontend\\Ch Builder Bits\\tick.tga", 0, 0, 0, 87, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 4, 0, 1, "Game Data\\Frontend\\Ch Builder Bits\\cross2.tga", 0, 0, 0, 88, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-};
-
-// GLOBAL: LEGORACERS2 0x5454f8
-int NumCharacterBuilderMenuItems = 34;
-
 // FUNCTION: LEGORACERS2 0x463ec0
 cCharacterBuilderManager::cCharacterBuilderManager()
 	: m_step(eBuilderInactive), m_menu(0x28), m_miniFigSlot(-1), m_cameraSlot(-1), m_ambientLightSlot(-1)
@@ -106,39 +52,6 @@ cCharacterBuilderManager::cCharacterBuilderManager()
 cCharacterBuilderManager::~cCharacterBuilderManager()
 {
 }
-
-// The icon table of the builder screen (25 sprites: pegs, logo parts, arrows...).
-// GLOBAL: LEGORACERS2 0x543f50
-sInitOverlayProps CharBuilderProps[25] = {
-	{"b0", 0.0f, 0.25f, 1.0f, 1.0f, 0.1f, 0.125f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 2, 4},
-	{"b1", 0.0f, 0.0f, 1.0f, 0.13f, 0.1f, 0.13f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 2, 4},
-	{"racers_logo1", 0.0f, 0.0f, 0.1f, 0.13f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\LR2 Logo\\Ch Builder logo 01.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 0, 6},
-	{"racers_logo2", 0.1f, 0.0f, 0.2f, 0.13f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\LR2 Logo\\Ch Builder logo 02.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 0, 6},
-	{"racers_logo3", 0.2f, 0.0f, 0.3f, 0.13f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\LR2 Logo\\Ch Builder logo 03.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 0, 6},
-	{"racers_logo4", 0.3f, 0.0f, 0.4f, 0.13f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\LR2 Logo\\Ch Builder logo 04.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 0, 6},
-	{"racers_logo5", 0.4f, 0.0f, 0.5f, 0.13f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\LR2 Logo\\Ch Builder logo 05.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 0, 6},
-	{"fig0", 0.05f, 0.33f, 0.0675f, 0.3625f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\ch top left.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 7, 0, 5},
-	{"fig1", 0.0675f, 0.33f, 0.3825f, 0.3625f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\ch top mid.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 7, 0, 5},
-	{"fig2", 0.3825f, 0.33f, 0.4f, 0.3625f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\ch top right.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 7, 0, 5},
-	{"fig3", 0.05f, 0.3625f, 0.0675f, 0.9475f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\ch left.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 7, 0, 5},
-	{"fig4", 0.0675f, 0.3625f, 0.3825f, 0.9475f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\ch middle.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 7, 0, 5},
-	{"fig5", 0.3825f, 0.3625f, 0.4f, 0.9475f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\ch right.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 7, 0, 5},
-	{"fig6", 0.05f, 0.9475f, 0.0675f, 0.98f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\ch bottom left.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 7, 0, 5},
-	{"fig7", 0.0675f, 0.9475f, 0.3825f, 0.98f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\ch bottom mid.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 7, 0, 5},
-	{"fig8", 0.3825f, 0.9475f, 0.4f, 0.98f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\ch bottom right.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 7, 0, 5},
-	{"part0", 0.58f, 0.33f, 0.59749997f, 0.36080003f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\ch top left.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 7, 0, 5},
-	{"part1", 0.59749997f, 0.33f, 0.8125f, 0.36080003f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\ch top mid.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 7, 0, 5},
-	{"part2", 0.8125f, 0.33f, 0.83f, 0.36080003f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\ch top right.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 7, 0, 5},
-	{"part3", 0.58f, 0.36080003f, 0.59749997f, 0.7392f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\ch left.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 7, 0, 5},
-	{"part4", 0.59749997f, 0.36080003f, 0.8125f, 0.7392f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\ch middle.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 7, 0, 5},
-	{"part5", 0.8125f, 0.36080003f, 0.83f, 0.7392f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\ch right.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 7, 0, 5},
-	{"part6", 0.58f, 0.7392f, 0.59749997f, 0.77f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\ch bottom left.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 7, 0, 5},
-	{"part7", 0.59749997f, 0.7392f, 0.8125f, 0.77f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\ch bottom mid.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 7, 0, 5},
-	{"part8", 0.8125f, 0.7392f, 0.83f, 0.77f, 0.0f, 0.0f, 255, 255, 255, 255, "Game Data\\Frontend\\Ch Builder Bits\\ch bottom right.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 7, 0, 5},
-};
-
-// GLOBAL: LEGORACERS2 0x5445f4
-int NumCharBuilderProps = 25;
 
 // Height of one quarter-screen-wide square tile. The macro's extra paren layer matters: use it at every site.
 #define CB_TILE_HEIGHT (cScrollingMenu::ASPECT_RATIO * 0.25f)

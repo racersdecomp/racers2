@@ -29,14 +29,14 @@ public:
 
 // Size of each flare (screen fraction) and the texture it uses.
 // GLOBAL: LEGORACERS2 0x5471a0
-const float c_sunFlareSize[21] = {
+static float c_sunFlareSize[21] = {
 	0.33333334f, 0.06666667f, 0.055555556f, 0.0f, 0.013333334f, 0.05f, 0.06666667f,
 	0.06666667f, 0.05f, 0.013333334f, 0.0f, 0.055555556f, 0.06666667f, 0.04f,
 	0.0f, 0.05f, 0.013333334f, 0.04f, 0.025f, 0.0f, 0.013333334f,
 };
 
 // GLOBAL: LEGORACERS2 0x5471f4
-const int c_sunFlareTexture[21] = {0, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 1, 1, 3, 1, 1, 1, 1};
+static int c_sunFlareTexture[21] = {0, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 1, 1, 3, 1, 1, 1, 1};
 
 // Defined further down, where the original has its initialiser 0x46f6d0: its name string follows the
 // strings of the functions before it (D14).
