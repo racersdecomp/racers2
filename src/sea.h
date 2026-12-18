@@ -86,14 +86,6 @@ struct sSeaGrid {
 	sPoint m_Step;       // 0x10 x, y step in the cell (InitialiseObject assigns it whole)
 };
 
-// The eight corner points the terrain reports for a tile. The empty destructor is required by the
-// function-local static in CreateRequiredGrids.
-struct sSeaCorners {
-	~sSeaCorners() {}
-
-	Vector m_Points[8];
-};
-
 // SIZE 0x260
 // VTABLE: LEGORACERS2 0x5372b0
 class cSea : public cObject {
