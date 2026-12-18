@@ -442,6 +442,7 @@ public:
 	virtual int UseHighResolutionTextures() { return 0; } // 0x178
 	virtual void SetMirrored(int) {} // 0x17c
 	virtual void SetLoadingTexture(int) {} // 0x180
+	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual eVideoRAMScheme GetVideoRAMScheme() { return tVRAMNormalQuality; } // 0x184
 	virtual void SetVideoRAMScheme(eVideoRAMScheme) {} // 0x188
 	virtual int DegradeVideoRAMScheme() { return 0; } // 0x18c
