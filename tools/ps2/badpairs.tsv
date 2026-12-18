@@ -26,3 +26,4 @@
 0x4fb050	PS2 pair is scAABBtree::Reset; PC row is scMesh::Delete
 0x40f320	PS2 pair is cStartLights::cStartLights (our inline ctor); PC row is cStartLightsManager ctor
 0x40b000	PS2 pair is sBrickCreationWrapper ctor; PC row is cTrackLockData::LockAll
+0x49a7f0	PS2 pair is cLegoRacer2Application::IsNTSCBuild; PC body returns icon id 101 for LoadIconA through slot 0x3c = PS2 GetMainIconHandle slot (op192)
