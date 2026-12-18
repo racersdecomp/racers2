@@ -674,7 +674,7 @@ void cStoryManager::NotifySecondariesHaveFinished()
 }
 
 // FUNCTION: LEGORACERS2 0x4119b0
-int cStoryManager::PlayStoryContinuationScript(int p_stage)
+int cStoryManager::PlayStoryContinuationScript(eStoryScript p_stage)
 {
 	if (!gpRaceData->m_adventureMode) {
 		return 0;

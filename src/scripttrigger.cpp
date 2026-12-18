@@ -134,7 +134,7 @@ void cScriptTrigger::Activate()
 	int arg = m_cutscene1->m_storyScript;
 	void* player = cTriggerManager::Instance()->m_unk0x5c;
 	if (arg != 0) {
-		if (checker->PlayStoryContinuationScript(arg) != 0) {
+		if (checker->PlayStoryContinuationScript((eStoryScript) arg) != 0) {
 			m_cutscene1->Activate((cLegoRacer*) player, 1);
 			m_state = tTriggerStateRunning;
 			m_active = m_cutscene1;
