@@ -69,12 +69,6 @@ cRegisterMechAIObject RegisterMechAIObject = cRegisterMechAIObject("cMechAIObjec
 // GLOBAL: LEGORACERS2 0x5435a8
 cObjectFactory* pMechAIObj = &RegisterMechAIObject;
 
-// FUNCTION: LEGORACERS2 0x4598e0
-cObject* cRegisterMechAIObject::MakeGameObj(int p_unused, void* p_desc)
-{
-	return new cMechAIObject((sObjectDesc*) p_desc);
-}
-
 // FUNCTION: LEGORACERS2 0x459910
 cMechAIObject::cMechAIObject(sObjectDesc* p_desc) : cLegoAIObject(p_desc)
 {

@@ -31,7 +31,8 @@ public:
 	cLegoNormalRacer(sInitLegoRacer* p_desc);
 
 	virtual void InitialiseObject();
-	virtual int GetObjectSize();
+	// FUNCTION: LEGORACERS2 0x4472f0
+	virtual int GetObjectSize() { return sizeof(*this); }
 	virtual void ShutDownObject();
 	virtual int UpdateObject(float p_time); // VTable0x18
 	virtual void SetPosition(const Vector& p_pos, int p_copy); // move the car and the mini-figure

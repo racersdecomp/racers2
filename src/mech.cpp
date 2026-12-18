@@ -71,12 +71,6 @@ cLegoMechRacer::cLegoMechRacer(sInitLegoRacer* p_desc) : cLegoRacer(p_desc)
 {
 }
 
-// FUNCTION: LEGORACERS2 0x445f30
-int cLegoMechRacer::GetObjectSize()
-{
-	return sizeof(*this);
-}
-
 // FUNCTION: LEGORACERS2 0x445f40
 void cLegoMechRacer::InitialiseObject()
 {

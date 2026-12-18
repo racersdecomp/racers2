@@ -50,7 +50,8 @@ class cRegisterMechAIObject : public cObjectFactory {
 public:
 	cRegisterMechAIObject(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, void* p_desc); // 0x4598e0
+	// FUNCTION: LEGORACERS2 0x4598e0
+	cObject* MakeGameObj(int p_unused, void* p_desc) { return new cMechAIObject((sObjectDesc*) p_desc); }
 };
 
 extern cObjectFactory* pMechAIObj;

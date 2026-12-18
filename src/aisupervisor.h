@@ -323,7 +323,8 @@ public:
 	virtual void InitialiseObject();                   // 0x445f40
 	virtual int UpdateObject(float p_time);          // VTable0x18: 0x4461e0
 	virtual void ShutDownObject();                   // 0x446180
-	virtual int GetObjectSize();                      // 0x445f30
+	// FUNCTION: LEGORACERS2 0x445f30
+	virtual int GetObjectSize() { return sizeof(*this); }
 	virtual void SetPosition(const Vector& p_pos, int p_flag); // 0x446640
 	virtual void SetOrientation(const Quaternion& p_rot, int p_flag); // 0x43e710 (folded with the 0x43e0e0 class's)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
