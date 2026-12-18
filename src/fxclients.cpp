@@ -441,8 +441,8 @@ void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, fl
 
 	m_pos = *p_follow;
 	m_unk0xaa4 = 0;
-	*(int*) &m_maxRadius = *(int*) &p_a;
-	*(int*) &m_width = *(int*) &p_b;
+	m_maxRadius = p_a;
+	m_width = p_b;
 	m_phase = 0;
 	m_radiusStep = p_a / p_c;
 	m_unk0xaa8 = p_d;
