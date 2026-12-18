@@ -8,14 +8,6 @@
 
 #include <math.h>
 
-// match-only (MEASURED, son330 2026-12-18): Matrix has no constructor, so `static Matrix Temp;` gets no guard bit and no
-// atexit stub; GetAttachedMat 0x4a6ff0 drops 100 -> 46.15 (the original has both, stub 0x4a7030). The destructor
-// gives the guard + atexit. Natural fix would be a Matrix default constructor (PS2 evidence not found; header change).
-class cMatrix33Static : public Matrix {
-public:
-	~cMatrix33Static() {}
-};
-
 // Unit 0x4a5e60 - 0x4a7230: the rigid body class cMobilePhysics, the physics constants it uses
 // and a few cAtomPhysics functions that work on it. cWorldProperties (0x4a7190, which sets the
 // gravity) is in worldproperties.cpp.
@@ -444,7 +436,7 @@ void cMobilePhysics::GetOffsetFromParentVelWS(Vector& p_rel, Vector& p_out)
 // FUNCTION: LEGORACERS2 0x4a6ff0
 Matrix* cMobilePhysics::GetAttachedMat() const
 {
-	static cMatrix33Static Temp; // original: PS2 name Temp; atexit stub 0x4a7030
+	static Matrix Temp; // original: PS2 name Temp; atexit stub 0x4a7030
 	Temp.Matrix::operator=(*GetAttachedQ());
 	return &Temp;
 }

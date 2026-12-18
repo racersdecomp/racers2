@@ -34,11 +34,6 @@ const float c_unk0x5325a8 = -3.0f;
 // `static Vector v(0,0,0)` keeps every row at 100 but moves the .bss of ShieldMaterialAnimator (datacheck: orig +0x18, ours +0x68).
 // Removed with no effect (rows and datacheck unchanged): sFxVec3Raw, sMatFxColour.
 // Statics whose constructor and destructor are empty (they only register an atexit call).
-struct sFxMatrix : public Matrix {
-	sFxMatrix() {}
-	~sFxMatrix() {}
-};
-
 struct sFxVec3 : public Vector {
 	sFxVec3()
 	{
@@ -135,7 +130,7 @@ float g_portalScale = 1.0f; // portal texture coordinate scale. UNSURE-NAME
 // FUNCTION: LEGORACERS2 0x45e090
 int CrystalMaterialAnimator(cMaterial* p_material, int p_mode)
 {
-	static sFxMatrix RotationMatrix;
+	static Matrix RotationMatrix;
 	static sFxVec3 Translation;
 	static sFxVec3 Rotation;
 
@@ -180,7 +175,7 @@ int FUN_0045e2b0(cMaterial* p_material, int p_mode)
 // FUNCTION: LEGORACERS2 0x45e2d0
 int CrystalMaterialAnimator2(cMaterial* p_material, int p_mode)
 {
-	static sFxMatrix RotationMatrix;
+	static Matrix RotationMatrix;
 	static sFxVec3 Translation;
 	static sFxVec3 Rotation;
 
@@ -241,7 +236,7 @@ static inline float FxFadeValue(const sFxFade* p_e)
 // FUNCTION: LEGORACERS2 0x45e520
 int ShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 {
-	static sFxMatrix RotationMatrix;
+	static Matrix RotationMatrix;
 	static sFxVec3 Translation;
 	static sFxVec3 Rotation;
 	static int ShieldColourDelta = 0x1680000 / (int) (cAtomPhysics::PhysicsFPS * 5);
@@ -280,7 +275,7 @@ int ShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 // FUNCTION: LEGORACERS2 0x45e7a0
 int MechShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 {
-	static sFxMatrix RotationMatrix;
+	static Matrix RotationMatrix;
 	static sFxVec3 Translation;
 	static sFxVec3 Rotation;
 
@@ -476,8 +471,8 @@ void cGameManager::RemoveFromTankTrackAnimator(cRenderObject* p_model)
 // FUNCTION: LEGORACERS2 0x45ee90
 int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 {
-	static sFxMatrix RotationMatrix;
-	static sFxMatrix RotationMatrix2;
+	static Matrix RotationMatrix;
+	static Matrix RotationMatrix2;
 	static sFxVec3 Translation;
 	static sFxVec3 Rotation;
 	static Vector Up;
