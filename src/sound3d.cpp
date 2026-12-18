@@ -231,8 +231,8 @@ void cSound3D::ReleaseSound(cSoundInstance* p_sound)
 }
 
 // The cSoundDevice members shared by the drivers are spread over this unit, soundstereo.cpp and soundmono.cpp.
-// FUNCTION: LEGORACERS2 0x4efdd0
-int cSoundDevice::VTable0x20(void* p_wav, int p_unused)
+// FUNCTION: LEGORACERS2 0x4efdd0 FOLDED
+int cSound3D::VTable0x20(void* p_wav, int p_unused)
 {
 	WAVEFORMATEX* format = 0;
 	char* data = 0;
@@ -245,14 +245,14 @@ int cSoundDevice::VTable0x20(void* p_wav, int p_unused)
 	return 0;
 }
 
-// FUNCTION: LEGORACERS2 0x4efe40
-int cSoundDevice::StopBuffer(IDirectSoundBuffer* p_buf)
+// FUNCTION: LEGORACERS2 0x4efe40 FOLDED
+int cSound3D::StopBuffer(IDirectSoundBuffer* p_buf)
 {
 	if (!p_buf) {
 		return 0;
 	}
 
-	if (cSoundDevice::IsPlaying(p_buf)) {
+	if (cSound3D::IsPlaying(p_buf)) {
 		if (p_buf->Stop()) {
 			return 0;
 		}
@@ -470,4 +470,62 @@ void cSound3D::VTable0x1c()
 			}
 		}
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x4f0e60 FOLDED
+IDirectSoundBuffer* cSound3D::DuplicateBuffer(IDirectSoundBuffer* p_buf)
+{
+	if (!p_buf) {
+		return 0;
+	}
+
+	IDirectSoundBuffer* duplicate;
+	if (m_ds->DuplicateSoundBuffer(p_buf, &duplicate)) {
+		return 0;
+	}
+
+	m_ds->Compact();
+	return duplicate;
+}
+
+// FUNCTION: LEGORACERS2 0x4f0ed0 FOLDED
+int cSound3D::Play(IDirectSoundBuffer* p_buf, int p_loop)
+{
+	if (!p_buf) {
+		return 0;
+	}
+
+	if (!cSound3D::IsPlaying(p_buf)) {
+		if (p_buf->Play(0, 0, p_loop != 0)) {
+			return 0;
+		}
+	}
+
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4f0f20 FOLDED
+int cSound3D::IsPlaying(IDirectSoundBuffer* p_buf)
+{
+	DWORD status;
+
+	if (!p_buf) {
+		return 0;
+	}
+
+	if (p_buf->GetStatus(&status)) {
+		return 0;
+	}
+
+	return status & DSBSTATUS_PLAYING;
+}
+
+// FUNCTION: LEGORACERS2 0x4f0fb0 FOLDED
+int cSound3D::Rewind(IDirectSoundBuffer* p_buf)
+{
+	if (!p_buf) {
+		return 0;
+	}
+
+	return p_buf->SetCurrentPosition(0) == 0;
 }
