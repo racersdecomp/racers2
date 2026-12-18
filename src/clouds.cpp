@@ -197,8 +197,8 @@ void cClouds::Render()
 				cloud->m_Mesh.m_Verts[2].m_Pos.m_z = cloud->m_Pos.m_z + cloud->m_HalfHeight;
 				cloud->m_Mesh.m_Verts[3].m_Pos.m_z = cloud->m_Pos.m_z + cloud->m_HalfHeight;
 				for (int v = 0; v < 4; v++) {
-					float vx = cloud->m_Mesh.m_Verts[v].m_Pos.m_x - FUN_inline_CameraPos()->m_x;
-					float vz = cloud->m_Mesh.m_Verts[v].m_Pos.m_z - FUN_inline_CameraPos()->m_z;
+					float vx = FDIFF(cloud->m_Mesh.m_Verts[v].m_Pos.m_x, FUN_inline_CameraPos()->m_x);
+					float vz = FDIFF(cloud->m_Mesh.m_Verts[v].m_Pos.m_z, FUN_inline_CameraPos()->m_z);
 					cloud->m_Mesh.m_Verts[v].m_Pos.m_y = vz * vz * k + vx * vx * k + cloud->m_Pos.m_y;
 				}
 
