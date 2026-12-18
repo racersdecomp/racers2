@@ -294,9 +294,14 @@ def whatif(res, a):
         return [tuple(pre[int(v)] for v in x.split('-')[:2]) + tuple(int(v) for v in x.split('-')[2:n])
                 for x in (s or '').split(',') if x]
     drop, add = pairs(a.drop, 2), pairs(a.add, 3)
-    if drop or add:
+    order = None
+    if a.order:     # (op201) another pre-schedule order as pre-indices; a prefix is enough, the rest keep ours
+        seq = [pre[int(x)] for x in a.order.split(',')]
+        seq += [p for p in pre if p not in seq]
+        order = {p: k for k, p in enumerate(seq)}
+    if drop or add or order:
         ww = _recompute(w0, pre, drop, add)
-        out = ss.replay(ww, t)
+        out = ss.replay(ww, t, order=order)
         print('what-if', [idx[p] for p in out], 'HIT' if out == tgt else '')
         for p in pre:
             if ww['nodes'][p]['height'] != nodes[p]['height']:
@@ -321,6 +326,7 @@ def main():
     ap.add_argument('--target', help='--whatif: the original order as pre-indices (prefix)')
     ap.add_argument('--drop', help='--whatif: edges a-b,... to drop')
     ap.add_argument('--add', help='--whatif: edges a-b-lat,... to add')
+    ap.add_argument('--order', help='--whatif: another pre-schedule order as pre-indices, prefix (op201)')
     ap.add_argument('--search', action='store_true', help='--whatif: single drops / memory-edge pair drops that give --target')
     ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args()

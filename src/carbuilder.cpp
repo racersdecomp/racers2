@@ -736,10 +736,7 @@ int cBrickManager::BricksCoincideInXZ(int p_brickA, int p_rotA, const sBCDGridVe
 
 	sBrickBounds box;
 	GetBrickBounds(p_brickA, p_rotA, p_cellA, box);
-	sBCDGridVector size;
-	size.m_x = (char) box.m_maxX - (char) box.m_minX + 1;
-	size.m_y = (char) box.m_maxY - (char) box.m_minY + 1;
-	size.m_z = (char) box.m_maxZ - (char) box.m_minZ + 1;
+	sBCDGridVector size((char) box.m_maxX - (char) box.m_minX + 1, (char) box.m_maxY - (char) box.m_minY + 1, (char) box.m_maxZ - (char) box.m_minZ + 1);
 	sBCDGridVector cell;
 	for (cell.m_y = 0; cell.m_y < size.m_y; cell.m_y++) {
 		for (cell.m_z = 0; cell.m_z < size.m_z; cell.m_z++) {
@@ -752,9 +749,7 @@ int cBrickManager::BricksCoincideInXZ(int p_brickA, int p_rotA, const sBCDGridVe
 	}
 
 	GetBrickBounds(p_brickB, p_rotB, p_cellB, box);
-	size.m_x = (char) box.m_maxX - (char) box.m_minX + 1;
-	size.m_y = (char) box.m_maxY - (char) box.m_minY + 1;
-	size.m_z = (char) box.m_maxZ - (char) box.m_minZ + 1;
+	size = sBCDGridVector((char) box.m_maxX - (char) box.m_minX + 1, (char) box.m_maxY - (char) box.m_minY + 1, (char) box.m_maxZ - (char) box.m_minZ + 1);
 	for (cell.m_y = 0; cell.m_y < size.m_y; cell.m_y++) {
 		for (cell.m_z = 0; cell.m_z < size.m_z; cell.m_z++) {
 			for (cell.m_x = 0; cell.m_x < size.m_x; cell.m_x++) {
@@ -816,10 +811,7 @@ void cBrickManager::AddBrickToGrid(int p_brick, int p_rot, const sBCDGridVector&
 {
 	sBrickBounds box;
 	GetBrickBounds(p_brick, p_rot, p_cell, box);
-	sBCDGridVector size;
-	size.m_x = (char) box.m_maxX - (char) box.m_minX + 1;
-	size.m_y = (char) box.m_maxY - (char) box.m_minY + 1;
-	size.m_z = (char) box.m_maxZ - (char) box.m_minZ + 1;
+	sBCDGridVector size((char) box.m_maxX - (char) box.m_minX + 1, (char) box.m_maxY - (char) box.m_minY + 1, (char) box.m_maxZ - (char) box.m_minZ + 1);
 	cBrickCollisionData* collision = m_uniqueBricks->m_collision;
 	unsigned char* voxel = m_voxels + ((m_dims.m_z * box.m_minY + box.m_minZ) * m_dims.m_x) + box.m_minX;
 	sBCDGridVector cell;
@@ -856,10 +848,7 @@ void cBrickManager::RemoveBrickFromGrid(int p_brick, int p_rot, const sBCDGridVe
 {
 	sBrickBounds box;
 	GetBrickBounds(p_brick, p_rot, p_cell, box);
-	sBCDGridVector size;
-	size.m_x = (char) box.m_maxX - (char) box.m_minX + 1;
-	size.m_y = (char) box.m_maxY - (char) box.m_minY + 1;
-	size.m_z = (char) box.m_maxZ - (char) box.m_minZ + 1;
+	sBCDGridVector size((char) box.m_maxX - (char) box.m_minX + 1, (char) box.m_maxY - (char) box.m_minY + 1, (char) box.m_maxZ - (char) box.m_minZ + 1);
 	cBrickCollisionData* collision = m_uniqueBricks->m_collision;
 	unsigned char* voxel = m_voxels + ((m_dims.m_z * box.m_minY + box.m_minZ) * m_dims.m_x) + box.m_minX;
 	sBCDGridVector cell;
@@ -909,10 +898,7 @@ int cBrickManager::CheckBrickCollision(int p_brick, int p_rot, const sBCDGridVec
 		box.m_maxY = m_dims.m_y - 1;
 	}
 
-	sBCDGridVector size;
-	size.m_x = (char) box.m_maxX - (char) box.m_minX + 1;
-	size.m_y = (char) box.m_maxY - (char) box.m_minY + 1;
-	size.m_z = (char) box.m_maxZ - (char) box.m_minZ + 1;
+	sBCDGridVector size((char) box.m_maxX - (char) box.m_minX + 1, (char) box.m_maxY - (char) box.m_minY + 1, (char) box.m_maxZ - (char) box.m_minZ + 1);
 	cBrickCollisionData* collision = m_uniqueBricks->m_collision;
 	unsigned char* voxel = m_voxels + ((m_dims.m_z * box.m_minY + box.m_minZ) * m_dims.m_x) + box.m_minX;
 	sBCDGridVector cell;
