@@ -8,3 +8,4 @@ src/stubs_auto.cpp text eol=lf
 *.lib binary
 tools/closure_reviewed.tsv merge=union
 tools/rename_applied.tsv merge=union
+tools/ps2/badpairs.tsv merge=union

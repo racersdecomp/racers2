@@ -9,7 +9,7 @@ functions_matched and code_bytes_matched count identical functions of that set (
 agree with treemap.json and verification.json. functions_found/functions_game/functions_library keep their older
 meaning (all Ghidra functions; all non-library functions incl. thunks; library code).
 
-usage: python tools/progress_data.py [--closure | --register [--md]]      (env LR2_PROGRESS_OUT redirects the output directory)
+usage: python tools/progress_data.py [--closure | --register [--md] | --parked [--check]]      (env LR2_PROGRESS_OUT redirects the output directory)
 """
 import collections, csv, datetime, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -747,8 +747,133 @@ def register_main(argv):
     print('%-18s %5d  (counted, not listed)' % ('UNSURE-NAME', names))
 
 
+# --parked: notes/parked.md is generated from notes/parked.tsv (user/D8 2026-12-17, son290).
+#   python tools/progress_data.py --parked                regenerate notes/parked.md (current score from build/reccmp.json,
+#                                                         else the main checkout's notes/reccmp.json; --reccmp PATH overrides)
+#   python tools/progress_data.py --parked --check        print what would change (stale rows, merges), write nothing
+#   python tools/progress_data.py --parked --import       one-off: parse the existing parked.md into parked.tsv
+#   python tools/progress_data.py --parked --selftest
+# parked.tsv: one record per line, TAB separated, first field the kind:
+#   H<TAB>text            preamble line (before the table)           L<TAB>text   history line (after the tables)
+#   R<TAB>0xADDR<TAB>text a parked row; text = the row's cells after the address joined with " | " (reason/verdict)
+#   QH<TAB>text           class-queue section line                   Q<TAB>0xADDR<TAB>text  a class-queue row
+# Rows of one address (one section) are merged into one table row, texts joined by " || ". A row whose function is now
+# 100% is dropped from the table and listed under "Removed (now 100)". Edit parked.tsv, never parked.md.
+def _parked_score_path():
+    for p in (os.path.join(ROOT, 'build', 'reccmp.json'), os.path.join(_shared_root(), 'notes', 'reccmp.json')):
+        if os.path.exists(p):
+            return p
+    return None
+
+
+def parked_import(md_text):
+    recs, sec, seen_row = [], 'P', False
+    for line in md_text.split('\n'):
+        if line.startswith('## Class queues'):
+            sec = 'Q'
+        m = re.match(r'\|\s*(0x[0-9a-fA-F]{6})\s*\|?(.*)$', line)
+        if m:
+            cells = [c.strip() for c in m.group(2).rstrip().rstrip('|').split('|')]
+            recs.append(('R' if sec == 'P' else 'Q', '0x' + m.group(1)[2:].lower(), ' | '.join(c for c in cells if c)))
+            seen_row = True
+        elif re.match(r'\|\s*(addr|---)', line):
+            continue
+        elif sec == 'Q':
+            recs.append(('QH', line))
+        else:
+            recs.append(('L' if seen_row else 'H', line))
+    return recs
+
+
+def parked_load(path):
+    recs = []
+    for ln in open(path, encoding='utf-8').read().split('\n'):
+        if not ln:
+            continue
+        p = ln.split('\t')
+        recs.append(tuple(p) if p[0] in ('R', 'Q') else (p[0], '\t'.join(p[1:])))
+    return recs
+
+
+def parked_render(recs, scores):
+    """-> (md text, info dict). scores: {addr: fraction 0..1}."""
+    info = {'merged': [], 'dropped': [], 'rows': 0}
+
+    def table(kind):
+        by = collections.OrderedDict()
+        for r in recs:
+            if r[0] == kind:
+                by.setdefault(int(r[1], 16), []).append(r[2])
+        rows, gone = [], []
+        for a, texts in by.items():
+            if len(texts) > 1:
+                info['merged'].append('0x%x x%d' % (a, len(texts)))
+            s = scores.get(a)
+            if s is not None and s >= 1.0:
+                gone.append((a, texts))
+                continue
+            now = '-' if s is None else '%.2f' % (100 * s)
+            rows.append((a, now, ' || '.join(t for t in texts if t)))
+        rows.sort()
+        info['dropped'] += ['0x%x' % a for a, _ in gone]
+        info['rows'] += len(rows)
+        out = ['| addr | now | reason / verdict (as parked) |', '|---|---|---|']
+        out += ['| 0x%x | %s | %s |' % r for r in rows]
+        return out, gone
+
+    out = [r[1] for r in recs if r[0] == 'H']
+    t, gone = table('R')
+    out += t
+    if gone:
+        out += ['', 'Removed (now 100, dropped from the table by `progress_data.py --parked`): ' +
+                ', '.join('0x%x' % a for a, _ in gone)]
+    q = [r for r in recs if r[0] in ('QH', 'Q')]
+    if q:
+        out += [''] + [r[1] for r in q if r[0] == 'QH']
+        t, gone = table('Q')
+        out += t
+        if gone:
+            out += ['', 'Removed (now 100): ' + ', '.join('0x%x' % a for a, _ in gone)]
+    out += [''] + [r[1] for r in recs if r[0] == 'L']
+    return '\n'.join(out).rstrip('\n') + '\n', info
+
+
+def parked_main(argv):
+    nd = os.path.join(_shared_root(), 'notes')
+    tsv, md = os.path.join(nd, 'parked.tsv'), os.path.join(nd, 'parked.md')
+    if '--selftest' in argv:
+        src = ('# P\n\nintro\n\n| addr | a |\n|---|---|\n| 0x400010 | x | reason one |\n| 0x400020 | y | gone |\n'
+               '| 0x400010 | x2 | reason two |\nUnparked note\n\n## Class queues\nqq\n\n| addr | c |\n|---|---|\n| 0x400030 | lab |\n')
+        text, info = parked_render(parked_import(src), {0x400020: 1.0, 0x400010: 0.5})
+        assert '| 0x400010 | 50.00 | x | reason one || x2 | reason two |' in text, text
+        assert '| 0x400020 |' not in text and 'Removed (now 100, dropped' in text and info['merged'] == ['0x400010 x2']
+        assert text.index('Class queues') < text.index('0x400030') and text.index('Unparked note') > text.index('0x400010')
+        print('parked selftest: OK')
+        return
+    if '--import' in argv:
+        recs = parked_import(open(md, encoding='utf-8').read())
+        with open(tsv, 'w', encoding='utf-8', newline='\n') as fh:
+            for r in recs:
+                fh.write('\t'.join(r) + '\n')
+        print('wrote %s (%d records)' % (tsv, len(recs)))
+        return
+    sp = argv[argv.index('--reccmp') + 1] if '--reccmp' in argv else _parked_score_path()
+    sc = progress_common.load_scores(sp) if sp else {}
+    if not sc:
+        sys.exit('no scores: build first or pass --reccmp PATH')
+    text, info = parked_render(parked_load(tsv), sc)
+    print('scores from %s; %d rows; merged: %s; dropped (now 100): %s' % (
+        sp, info['rows'], ', '.join(info['merged']) or '-', ', '.join(info['dropped']) or '-'))
+    if '--check' not in argv:
+        with open(md, 'w', encoding='utf-8', newline='\n') as fh:
+            fh.write(text)
+        print('wrote %s' % md)
+
+
 if __name__ == '__main__':
-    if '--register' in sys.argv:
+    if '--parked' in sys.argv:
+        parked_main(sys.argv)
+    elif '--register' in sys.argv:
         register_main(sys.argv)
     elif '--closure' in sys.argv:
         closure_main(sys.argv)
