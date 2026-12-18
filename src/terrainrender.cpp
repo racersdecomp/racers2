@@ -223,21 +223,21 @@ void cDisplay::RenderTerrain(cTerrain2* p_terrain)
 
 	if (UsingHardwareTransformation() == 0) {
 		float intensity = GetDirectionalLightIntensity();
-		sMaterialColourValue material;
+		sColour material;
 
-		material.m_R = 1.0f;
-		material.m_G = 1.0f;
-		material.m_B = 1.0f;
-		material.m_A = 1.0f;
+		material.Red = 1.0f;
+		material.Green = 1.0f;
+		material.Blue = 1.0f;
+		material.Alpha = 1.0f;
 		cMaterial* mat = GetMaterial(m_TerrainMaterial);
 
 		if (intensity > 1.0f) {
 			// The white material is scaled by the intensity: c2 folds 1.0 * intensity but keeps it an FPU
 			// value (fld; fst x3; fstp). Plain assignments copy with integer moves.
-			material.m_R *= intensity;
-			material.m_G *= intensity;
-			material.m_B *= intensity;
-			material.m_A *= intensity;
+			material.Red *= intensity;
+			material.Green *= intensity;
+			material.Blue *= intensity;
+			material.Alpha *= intensity;
 		}
 
 		mat->m_Ambient = material;

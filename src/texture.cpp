@@ -761,9 +761,9 @@ void cRenderer::UnregisterMaterialAnimator(tMaterialCallback p_callback)
 }
 
 // Whether all four components of a material colour are zero.
-static inline int IsBlack(const sMaterialColourValue& p_c)
+static inline int IsBlack(const sColour& p_c)
 {
-	return p_c.m_R == 0.0f && p_c.m_G == 0.0f && p_c.m_B == 0.0f && p_c.m_A == 0.0f;
+	return p_c.Red == 0.0f && p_c.Green == 0.0f && p_c.Blue == 0.0f && p_c.Alpha == 0.0f;
 }
 
 // Fill the description from compact parameters: colour bytes (top four bits used), diffuse * 3,
@@ -783,47 +783,47 @@ void cMaterialProps::Convert(cShadeProps p_params)
 	p_params.m_Specular.Green &= 0xf0;
 	p_params.m_Specular.Blue &= 0xf0;
 	p_params.m_Specular.Alpha &= 0xf0;
-	m_Diffuse.m_R = (float) p_params.m_Diffuse.Red * (1.0f / 255.0f);
-	m_Diffuse.m_G = (float) p_params.m_Diffuse.Green * (1.0f / 255.0f);
-	m_Diffuse.m_B = (float) p_params.m_Diffuse.Blue * (1.0f / 255.0f);
-	sMaterialColourValue* ambient = &m_Ambient;
-	ambient->m_R = (float) p_params.m_Ambient.Red * (1.0f / 255.0f);
-	ambient->m_G = (float) p_params.m_Ambient.Green * (1.0f / 255.0f);
-	ambient->m_B = (float) p_params.m_Ambient.Blue * (1.0f / 255.0f);
-	ambient->m_A = (float) p_params.m_Ambient.Alpha * (1.0f / 255.0f);
-	sMaterialColourValue* specular = &m_Specular;
-	specular->m_R = (float) p_params.m_Specular.Red * (1.0f / 255.0f);
-	specular->m_G = (float) p_params.m_Specular.Green * (1.0f / 255.0f);
-	specular->m_B = (float) p_params.m_Specular.Blue * (1.0f / 255.0f);
-	specular->m_A = (float) p_params.m_Specular.Alpha * (1.0f / 255.0f);
+	m_Diffuse.Red = (float) p_params.m_Diffuse.Red * (1.0f / 255.0f);
+	m_Diffuse.Green = (float) p_params.m_Diffuse.Green * (1.0f / 255.0f);
+	m_Diffuse.Blue = (float) p_params.m_Diffuse.Blue * (1.0f / 255.0f);
+	sColour* ambient = &m_Ambient;
+	ambient->Red = (float) p_params.m_Ambient.Red * (1.0f / 255.0f);
+	ambient->Green = (float) p_params.m_Ambient.Green * (1.0f / 255.0f);
+	ambient->Blue = (float) p_params.m_Ambient.Blue * (1.0f / 255.0f);
+	ambient->Alpha = (float) p_params.m_Ambient.Alpha * (1.0f / 255.0f);
+	sColour* specular = &m_Specular;
+	specular->Red = (float) p_params.m_Specular.Red * (1.0f / 255.0f);
+	specular->Green = (float) p_params.m_Specular.Green * (1.0f / 255.0f);
+	specular->Blue = (float) p_params.m_Specular.Blue * (1.0f / 255.0f);
+	specular->Alpha = (float) p_params.m_Specular.Alpha * (1.0f / 255.0f);
 	m_Power = p_params.m_Power;
 	m_Transparency = p_params.m_Opacity;
 	m_TransparencyType = p_params.m_Blend;
-	m_Specular.m_A = 0.0f;
-	m_Ambient.m_A = 0.0f;
-	m_Diffuse.m_A = 0.0f;
+	m_Specular.Alpha = 0.0f;
+	m_Ambient.Alpha = 0.0f;
+	m_Diffuse.Alpha = 0.0f;
 	if (IsBlack(m_Ambient)) {
-		m_Emissive.m_R = p_params.m_Emissive;
-		m_Emissive.m_G = p_params.m_Emissive;
-		m_Emissive.m_B = p_params.m_Emissive;
-		m_Emissive.m_A = p_params.m_Emissive;
+		m_Emissive.Red = p_params.m_Emissive;
+		m_Emissive.Green = p_params.m_Emissive;
+		m_Emissive.Blue = p_params.m_Emissive;
+		m_Emissive.Alpha = p_params.m_Emissive;
 	}
 	else {
-		sMaterialColourValue* emissive = &m_Emissive;
+		sColour* emissive = &m_Emissive;
 		*emissive = m_Ambient;
-		m_Emissive.m_R = p_params.m_Emissive * m_Emissive.m_R;
-		m_Emissive.m_G = p_params.m_Emissive * m_Emissive.m_G;
-		m_Emissive.m_B = p_params.m_Emissive * m_Emissive.m_B;
-		m_Emissive.m_A = p_params.m_Emissive * m_Emissive.m_A;
+		m_Emissive.Red = p_params.m_Emissive * m_Emissive.Red;
+		m_Emissive.Green = p_params.m_Emissive * m_Emissive.Green;
+		m_Emissive.Blue = p_params.m_Emissive * m_Emissive.Blue;
+		m_Emissive.Alpha = p_params.m_Emissive * m_Emissive.Alpha;
 	}
-	m_Diffuse.m_R *= 3.0f;
-	m_Diffuse.m_A = 0.0f;
-	m_Specular.m_A = 0.0f;
-	m_Diffuse.m_G *= 3.0f;
-	m_Diffuse.m_B *= 3.0f;
-	m_Specular.m_R *= 0.75f;
-	m_Specular.m_G *= 0.75f;
-	m_Specular.m_B *= 0.75f;
+	m_Diffuse.Red *= 3.0f;
+	m_Diffuse.Alpha = 0.0f;
+	m_Specular.Alpha = 0.0f;
+	m_Diffuse.Green *= 3.0f;
+	m_Diffuse.Blue *= 3.0f;
+	m_Specular.Red *= 0.75f;
+	m_Specular.Green *= 0.75f;
+	m_Specular.Blue *= 0.75f;
 	m_Power = p_params.m_Power * 192.0f;
 	if (IsBlack(m_Specular)) {
 		m_Power = 0.0f;

@@ -14,7 +14,7 @@
 #include "bgra.h"
 
 // Unit 0x45e010 - 0x45f750. 0x45e010 / 0x45e020 are the maths.h 2 pi initialiser; 0x45e030 / 0x45e040
-// and 0x45e060 / 0x45e070 initialise RS_PowerBias and RS_PowerRate below.
+// and 0x45e060 / 0x45e070 initialise RS_PowerPeakTime and RS_PowerRate below.
 
 // GLOBAL: LEGORACERS2 0x532590
 const float c_unk0x532590 = 0.45f;
@@ -72,18 +72,18 @@ int CrystalMaterialAnimator(cMaterial* p_material, int p_mode)
 		Intensity = (g_pi + g_pi) / (int) (cAtomPhysics::PhysicsFPS * 8) + Intensity;
 		float wave = sinf(Intensity);
 		float dark = wave * 0.15f + c_unk0x532590;
-		sMaterialColourValue diffuse;
-		diffuse.m_R = dark;
-		diffuse.m_G = dark;
-		diffuse.m_B = dark;
-		diffuse.m_A = dark;
+		sColour diffuse;
+		diffuse.Red = dark;
+		diffuse.Green = dark;
+		diffuse.Blue = dark;
+		diffuse.Alpha = dark;
 		p_material->m_Diffuse = diffuse;
 		float bright = (0.5f * wave) + 0.5f;
-		sMaterialColourValue ambient;
-		ambient.m_R = bright;
-		ambient.m_G = bright;
-		ambient.m_B = bright;
-		ambient.m_A = bright;
+		sColour ambient;
+		ambient.Red = bright;
+		ambient.Green = bright;
+		ambient.Blue = bright;
+		ambient.Alpha = bright;
 		p_material->m_Ambient = ambient;
 	}
 	return 1;
@@ -118,18 +118,18 @@ int CrystalMaterialAnimator2(cMaterial* p_material, int p_mode)
 		Intensity = (g_pi + g_pi) / (int) (cAtomPhysics::PhysicsFPS << 4) + Intensity;
 		float wave = sinf(Intensity);
 		float dark = wave * 0.15f + c_unk0x532590;
-		sMaterialColourValue diffuse;
-		diffuse.m_R = dark;
-		diffuse.m_G = dark;
-		diffuse.m_B = dark;
-		diffuse.m_A = dark;
+		sColour diffuse;
+		diffuse.Red = dark;
+		diffuse.Green = dark;
+		diffuse.Blue = dark;
+		diffuse.Alpha = dark;
 		p_material->m_Diffuse = diffuse;
 		float bright = (0.3f * wave) + 0.7f;
-		sMaterialColourValue ambient;
-		ambient.m_R = bright;
-		ambient.m_G = bright;
-		ambient.m_B = bright;
-		ambient.m_A = bright;
+		sColour ambient;
+		ambient.Red = bright;
+		ambient.Green = bright;
+		ambient.Blue = bright;
+		ambient.Alpha = bright;
 		p_material->m_Ambient = ambient;
 	}
 	return 1;
@@ -194,11 +194,11 @@ int ShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 		ShieldColour = ShieldColour + ShieldColourDelta;
 		sFxRgba colour;
 		FxSetRgba(&colour, gpRenderer->ConvertHSVToBGR((int) (ShieldColour >> 16) % 360, 0x3ff, 0x3ff));
-		sMaterialColourValue* em = &p_material->m_Emissive;
-		em->m_R = (float) colour.m_r * 0.003921569f;
-		em->m_G = (float) colour.m_g * 0.003921569f;
-		em->m_B = (float) colour.m_b * 0.003921569f;
-		em->m_A = (float) colour.m_a * 0.003921569f;
+		sColour* em = &p_material->m_Emissive;
+		em->Red = (float) colour.m_r * 0.003921569f;
+		em->Green = (float) colour.m_g * 0.003921569f;
+		em->Blue = (float) colour.m_b * 0.003921569f;
+		em->Alpha = (float) colour.m_a * 0.003921569f;
 	}
 	return 1;
 }
@@ -278,11 +278,11 @@ int ShaftsMaterialAnimator(cMaterial* p_material, int p_mode)
 	static float Angle = 0.0f;
 	static float AngleDelta = (g_pi * 0.5f) / ((float) (int) cAtomPhysics::PhysicsFPS + (float) (int) cAtomPhysics::PhysicsFPS);
 	static float Scale = 0.25f; // flicker amplitude, new each cycle
-	static sMaterialColourValue Emissive;
+	static sColour Emissive;
 
 	if (p_mode == tMaterialCallbackDraw) {
-		p_material->m_Diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-		p_material->m_Ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+		p_material->m_Diffuse = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+		p_material->m_Ambient = sColour(0.0f, 0.0f, 0.0f, 0.0f);
 		p_material->m_Emissive = Emissive;
 		return 1;
 	}
@@ -301,7 +301,7 @@ int ShaftsMaterialAnimator(cMaterial* p_material, int p_mode)
 			}
 		}
 		float level = sinf(Angle) * Scale + 0.5f;
-		Emissive = sMaterialColourValue(level, level, 0.0f, 0.0f);
+		Emissive = sColour(level, level, 0.0f, 0.0f);
 	}
 	return 1;
 }
@@ -513,10 +513,10 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 		return 1;
 	}
 	if (p_mode == tMaterialCallbackCreate) {
-		p_material->m_Diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-		p_material->m_Ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-		p_material->m_Specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-		p_material->m_Emissive = sMaterialColourValue(0.7f, 0.7f, 0.7f, 0.7f);
+		p_material->m_Diffuse = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+		p_material->m_Ambient = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+		p_material->m_Specular = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+		p_material->m_Emissive = sColour(0.7f, 0.7f, 0.7f, 0.7f);
 		p_material->m_Transparency = 0.4f;
 		p_material->m_TransparencyType = tAdditiveAlpha;
 	}

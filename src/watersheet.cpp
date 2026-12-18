@@ -301,13 +301,13 @@ void cWaterSheet::UpdateVertexBuffer()
 		int uvOff = m_pVertexBuffer->GetTextureCoordsOffset(); int vOff = uvOff + 4;
 		cBGRA colour;
 		colour.Red = FloatToInt(
-			(m_Desc.m_Material.m_Ambient.m_R > 1.0f ? 1.0f : m_Desc.m_Material.m_Ambient.m_R) * 255.0f
+			(m_Desc.m_Material.m_Ambient.Red > 1.0f ? 1.0f : m_Desc.m_Material.m_Ambient.Red) * 255.0f
 		);
 		colour.Green = FloatToInt(
-			(m_Desc.m_Material.m_Ambient.m_G > 1.0f ? 1.0f : m_Desc.m_Material.m_Ambient.m_G) * 255.0f
+			(m_Desc.m_Material.m_Ambient.Green > 1.0f ? 1.0f : m_Desc.m_Material.m_Ambient.Green) * 255.0f
 		);
 		colour.Blue = FloatToInt(
-			(m_Desc.m_Material.m_Ambient.m_B > 1.0f ? 1.0f : m_Desc.m_Material.m_Ambient.m_B) * 255.0f
+			(m_Desc.m_Material.m_Ambient.Blue > 1.0f ? 1.0f : m_Desc.m_Material.m_Ambient.Blue) * 255.0f
 		);
 		Vector pos;
 		Vector normal;

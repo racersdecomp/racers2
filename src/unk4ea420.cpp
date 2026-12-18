@@ -44,3 +44,9 @@ cBaseTexture* cDisplay::CreateAVIVideoFile(char* p_name, int p_load)
 
 	return 0;
 }
+
+// Out of line: the vtable slots point at the extern copies of these bodies, not the inline ones.
+// FUNCTION: LEGORACERS2 0x486a70 FOLDED
+int cDisplayMovieTexture::Load() { return 1; }
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cDisplayMovieTexture::Update() {}

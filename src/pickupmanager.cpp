@@ -68,13 +68,13 @@ const float gWeaponPercentagesFourRacers[4][7] = {{0.0f, 0.0f, 20.0f, 7.0f, 45.0
 
 
 // Temporaries of the band set-up (built in place, copied as blocks).
-struct sPickupColour : public sMaterialColourValue {
+struct sPickupColour : public sColour {
 	sPickupColour(float p_r, float p_g, float p_b, float p_a)
 	{
-		m_R = p_r;
-		m_G = p_g;
-		m_B = p_b;
-		m_A = p_a;
+		Red = p_r;
+		Green = p_g;
+		Blue = p_b;
+		Alpha = p_a;
 	}
 };
 
@@ -585,11 +585,11 @@ int cWeaponPickupBandRenderer::Update()
 	euler->m_z = m_BandAngleSpeed.m_z + euler->m_z;
 	m_BandMatrix.RotAnglesToMatrix(*euler);
 	SetBGRA(m_BandColour, gpRenderer->ConvertHSVToBGR(m_BandHue >> 16, 0x3ff, 0x3ff));
-	sMaterialColourValue* emissive = &m_pBandMaterial->m_Emissive;
-	emissive->m_R = m_BandColour.m_R;
-	emissive->m_G = m_BandColour.m_G;
-	emissive->m_B = m_BandColour.m_B;
-	emissive->m_A = m_BandColour.m_A;
+	sColour* emissive = &m_pBandMaterial->m_Emissive;
+	emissive->Red = m_BandColour.Red;
+	emissive->Green = m_BandColour.Green;
+	emissive->Blue = m_BandColour.Blue;
+	emissive->Alpha = m_BandColour.Alpha;
 	m_ShellHue += m_ShellHueSpeed;
 	if (m_ShellHue >= 0x1680000) {
 		m_ShellHue -= 0x1680000;
@@ -613,7 +613,7 @@ void cWeaponPickupBandRenderer::RenderDirectly(void* p_object)
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
 	float fade = mobile.pRenderObject->Fade;
 	float intensity = 1.0f - fade;
-	sMaterialColourValue colour = m_ShellColour;
+	sColour colour = m_ShellColour;
 	colour *= intensity * m_ShellBrightness;
 	m_pShellMaterial->m_Emissive = colour;
 	gpRenderer->SetWorldMatrix(&m_ShellMatrix, mobile.GetPos());
@@ -723,7 +723,7 @@ void cBonusPickupRenderer::RenderDirectly(void* p_object)
 {
 	float fade = ((cGeneralMobile*) p_object)->pRenderObject->Fade;
 	float intensity = 1.0f - fade;
-	sMaterialColourValue colour = m_ColourA;
+	sColour colour = m_ColourA;
 	colour *= intensity;
 	m_pMaterial->m_Emissive = colour;
 	cGeneralMobile* mobile = (cGeneralMobile*) p_object;

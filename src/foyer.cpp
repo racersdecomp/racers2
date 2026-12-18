@@ -197,7 +197,7 @@ int cFoyerManager::UpdateObject(float p_time)
 				m_pScriptList = cEventList::GetEventList("world_completed");
 			}
 			else {
-				m_pScriptList = cEventList::GetEventList(g_progressScriptNames[scene].Name);
+				m_pScriptList = cEventList::GetEventList(SandyStoryScriptNames[scene].Name);
 			}
 			if (m_pScriptList) {
 				m_pScriptList->Activate(m_pRacer, 1);
@@ -486,7 +486,7 @@ void cFoyerManager::SetTargetPos(int p_a)
 void cFoyerManager::SetFoyerTargetTrigger(int p_index)
 {
 	if (p_index >= 0 && p_index <= 6) {
-		cPositionalObj* object = (cPositionalObj*) cObject::GetcObject(g_progressScriptNames[p_index], 1, 0);
+		cPositionalObj* object = (cPositionalObj*) cObject::GetcObject(SandyStoryScriptNames[p_index], 1, 0);
 		if (object) {
 			m_Pos = object->m_Pos;
 			m_HasPos = 1;
@@ -571,7 +571,7 @@ void cFoyerManager::GetJumpPointScriptFileName(sFileName& p_out, int p_set, int 
 void cFoyerManager::NotifyScriptHasStarted(int p_trigger)
 {
 	if (p_trigger != -1) {
-		m_pScriptList = cEventList::GetEventList(g_progressScriptNames[p_trigger].Name);
+		m_pScriptList = cEventList::GetEventList(SandyStoryScriptNames[p_trigger].Name);
 		if (m_pScriptList) {
 			m_Script = p_trigger;
 			m_State = tFoyerStateScript;

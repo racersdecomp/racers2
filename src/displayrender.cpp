@@ -588,11 +588,11 @@ inline HRESULT cDisplay::DrawGroup(cRenderGroup* p_call, cPrimitiveBuffer* p_ind
 // PS2 SetMaterialColourOverride(cRGBA)).
 static inline sColour4 EmissiveColour(cMaterial* p_material)
 {
-	sMaterialColourValue emissive = p_material->m_Emissive;
+	sColour emissive = p_material->m_Emissive;
 	sColour4 colour;
-	colour.m_R = FloatToInt(emissive.m_R * 255.0f);
-	colour.m_G = FloatToInt(emissive.m_G * 255.0f);
-	colour.m_B = FloatToInt(emissive.m_B * 255.0f);
+	colour.m_R = FloatToInt(emissive.Red * 255.0f);
+	colour.m_G = FloatToInt(emissive.Green * 255.0f);
+	colour.m_B = FloatToInt(emissive.Blue * 255.0f);
 	float alpha = p_material->m_Transparency;
 	colour.m_A = FloatToInt((1.0f - alpha) * 255.0f);
 	return colour;

@@ -99,8 +99,8 @@ public:
 	int m_Material;               // 0x1e4
 	int m_Tex1;                   // 0x1e8 bubble texture
 	int m_Tex2;                   // 0x1ec sky box texture
-	sMaterialColourValue m_Color0; // 0x1f0
-	sMaterialColourValue m_Color1; // 0x200
+	sColour m_Color0; // 0x1f0
+	sColour m_Color1; // 0x200
 	cBGRA m_BlastColor0;         // 0x210
 	cBGRA m_BlastColor1;         // 0x214
 	Vector m_Pos;                  // 0x218

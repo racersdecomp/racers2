@@ -457,7 +457,9 @@ void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, fl
 	m_Step = step;
 	m_Limit = p_f << 16;
 	m_pTextures = p_g;
-	if (*(unsigned int*) &p_col1 == FxZeroColor() && *(unsigned int*) &p_col2 == FxZeroColor()) {
+	unsigned int inner = *(unsigned int*) &p_col1;
+	unsigned int outer = *(unsigned int*) &p_col2;
+	if (inner == FxZeroColor() && outer == FxZeroColor()) {
 		cRandqfloat* rf = &cRandom::GetRandomWrapper()->m_Float1;
 		int n = FloatToInt((rf->FUN_inline_Next() - 1.0f) * 4.0f);
 		switch (n) {
@@ -480,8 +482,8 @@ void cExplosionBlastRing::Initiate(const Vector& p_pos, float p_a, float p_b, fl
 		}
 	}
 	else {
-		m_InnerColour = *(unsigned int*) &p_col1;
-		m_OuterColour = *(unsigned int*) &p_col2;
+		m_InnerColour = inner;
+		m_OuterColour = outer;
 	}
 	Update();
 }

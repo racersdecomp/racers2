@@ -2130,10 +2130,10 @@ void cGreenHudArrowThing::InitialiseObject()
 {
 	cMaterialProps material;
 	cGeneralMobile::InitialiseObject();
-	material.m_Diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_Ambient = sMaterialColourValue(2.0f, 2.0f, 2.0f, 2.0f);
-	material.m_Specular = sMaterialColourValue(0.5f, 0.5f, 0.5f, 0.5f);
-	material.m_Emissive = sMaterialColourValue(0.75f, 0.75f, 0.75f, 0.75f);
+	material.m_Diffuse = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_Ambient = sColour(2.0f, 2.0f, 2.0f, 2.0f);
+	material.m_Specular = sColour(0.5f, 0.5f, 0.5f, 0.5f);
+	material.m_Emissive = sColour(0.75f, 0.75f, 0.75f, 0.75f);
 	material.m_Power = 10.0f;
 	material.m_Transparency = 0.0f;
 	material.m_TransparencyType = tAdditiveAlphaOptimised;

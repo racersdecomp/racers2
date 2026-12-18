@@ -7,18 +7,6 @@
 #include "maths.h"
 #include "rgba.h"
 
-// Four floats (an RGBA colour, or a vector with a fourth component). The name is a guess.
-// The copy is implicit: PS2 lists sColour(const sColour&), but every PC copy site (light descriptions) is the
-// block-copy shape; a user member-wise copy constructor gives flat scalar moves instead.
-struct sColour {
-	sColour() {}
-	sColour(float p_x, float p_y, float p_z, float p_w) : Red(p_x), Green(p_y), Blue(p_z), Alpha(p_w) {}
-	float Red; // 0x00
-	float Green; // 0x04
-	float Blue; // 0x08
-	float Alpha; // 0x0c
-};
-
 // Light object descriptions (init/desc hierarchy as PS2 sInitAmbientLight: sInitCObject base + the class's
 // fields). The PS2 build inlines these lights' ctors, so the names are ours (UNSURE-NAME, pattern sInit<Class>);
 // the layouts are what cLight and each light class read (the front end builds a 0x70-byte directional and the

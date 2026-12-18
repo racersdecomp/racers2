@@ -16,7 +16,7 @@ struct scSphere;
 class scPhysics;
 class cTerrain2;
 struct Quaternion;
-struct Matrix;
+class Matrix;
 
 // Oriented box: centre, axes, half extents.
 // SIZE 0x3c
