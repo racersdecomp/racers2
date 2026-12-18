@@ -66,7 +66,7 @@ void cParticleManager::Render()
 	renderer->SetRenderPipeline(tGenericRendering);
 	renderer->m_lastRenderPipeState = tGenericRendering;
 	renderer->m_pLastRenderObject = 0;
-	cRenderGroupCache*& r2 = renderer->m_caches[1]; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	cRenderCache*& r2 = renderer->m_caches[1]; // UNSURE-REF: reference local reproduces original order; author intent unverified
 	r2->Render();
 	if (renderer->m_lastRenderPipeState) {
 		renderer->SetRenderPipeline(tUndoLastPipelineState);

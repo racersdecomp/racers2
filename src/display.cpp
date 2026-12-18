@@ -354,7 +354,7 @@ cDisplay::cDisplay()
 	}
 }
 
-// 0x4abdb0 is cRenderGroupCache's inline constructor (rendergroupcache.h), emitted here.
+// 0x4abdb0 is cRenderCache's inline constructor (rendergroupcache.h), emitted here.
 
 // cRenderer's slot 0xac, inherited by cDisplay; also cDisplay's slot 0x164 (identical, folded by the linker).
 // FUNCTION: LEGORACERS2 0x4abdd0 FOLDED
@@ -380,7 +380,7 @@ cD3DPrimitiveBuffer::cD3DPrimitiveBuffer()
 }
 
 // FUNCTION: LEGORACERS2 0x4abe50
-cTexture::cTexture() : cTextureObject(0)
+cTexture::cTexture() : cBaseTexture(0)
 {
 	m_d3d.m_bit1 = 0;
 	m_d3d.m_bit2 = 0;

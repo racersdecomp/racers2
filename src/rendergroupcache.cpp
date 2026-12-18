@@ -19,7 +19,7 @@
 // The unit starts with the maths.h 2 pi initialiser (0x4bd5d0/0x4bd5e0, DOUBLE_PI at 0x67a3cc).
 
 // FUNCTION: LEGORACERS2 0x4bd5f0
-void cRenderGroupCache::Initialise(int p_tableSize, int p_capacity, int p_shift, int p_selfFlushing)
+void cRenderCache::Initialise(int p_tableSize, int p_capacity, int p_shift, int p_selfFlushing)
 {
 	m_capacity = p_capacity;
 	m_tableSize = p_tableSize;
@@ -40,7 +40,7 @@ void cRenderGroupCache::Initialise(int p_tableSize, int p_capacity, int p_shift,
 }
 
 // FUNCTION: LEGORACERS2 0x4bd6d0
-void cRenderGroupCache::Shutdown()
+void cRenderCache::Shutdown()
 {
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	mm->FreeMemory(m_lookup);
@@ -50,7 +50,7 @@ void cRenderGroupCache::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x4bd710
-void cRenderGroupCache::Clear()
+void cRenderCache::Clear()
 {
 	if (m_count > 0) {
 		fmemclear(m_lookup, m_tableSize * 4);
@@ -61,7 +61,7 @@ void cRenderGroupCache::Clear()
 }
 
 // FUNCTION: LEGORACERS2 0x4bd770
-void cRenderGroupCacheA::Add(eRenderType p_type, void* p_transform, void* p_data, int p_key)
+void cSortedRenderCache::Add(eRenderType p_type, void* p_transform, void* p_data, int p_key)
 {
 	sRenderGroupEntry* entry = &m_entries[m_count];
 	m_count++;
@@ -74,7 +74,7 @@ void cRenderGroupCacheA::Add(eRenderType p_type, void* p_transform, void* p_data
 }
 
 // FUNCTION: LEGORACERS2 0x4bd7c0
-void cRenderGroupCacheB::Add(eRenderType p_type, void* p_transform, void* p_data, int p_key)
+void cGroupedRenderCache::Add(eRenderType p_type, void* p_transform, void* p_data, int p_key)
 {
 	if (m_count >= m_capacity) {
 		Render();
@@ -99,7 +99,7 @@ void cRenderGroupCacheB::Add(eRenderType p_type, void* p_transform, void* p_data
 }
 
 // FUNCTION: LEGORACERS2 0x4bd830
-void cRenderGroupCacheC::Add(eRenderType p_type, void* p_transform, void* p_data, int p_key)
+void cShadowRenderCache::Add(eRenderType p_type, void* p_transform, void* p_data, int p_key)
 {
 	sRenderGroupEntry* entry = &m_entries[m_count];
 	m_count++;
@@ -111,7 +111,7 @@ void cRenderGroupCacheC::Add(eRenderType p_type, void* p_transform, void* p_data
 }
 
 // FUNCTION: LEGORACERS2 0x4bd870
-void cRenderGroupCacheA::Render()
+void cSortedRenderCache::Render()
 {
 	sRenderGroupEntry** bucket = &m_lookup[m_tableSize - 1];
 	if (m_count > 0) {
@@ -124,7 +124,7 @@ void cRenderGroupCacheA::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x4bd8c0
-void cRenderGroupCacheB::Render()
+void cGroupedRenderCache::Render()
 {
 	sRenderGroupEntry** head = m_order;
 	if (m_count > 0) {
@@ -149,7 +149,7 @@ inline int HasShadowMesh(cModel* p_model)
 }
 
 // FUNCTION: LEGORACERS2 0x4bd900
-void cRenderGroupCacheC::Render()
+void cShadowRenderCache::Render()
 {
 	sRenderGroupEntry** head = m_order;
 	sRenderGroupEntry* entry;
@@ -508,12 +508,12 @@ int cRenderer::InitialiseGeneric()
 	m_numAnimatedTextures = 0;
 	m_numBaseTextures = 0;
 
-	m_cacheA.Initialise(0x800, 3000, 2, 0);
-	m_cacheB.Initialise(0x321, 0x200, 0, 1);
-	m_cacheC.Initialise(2, 0x100, 0, 0);
-	m_caches[0] = &m_cacheA;
-	m_caches[1] = &m_cacheB;
-	m_caches[2] = &m_cacheC;
+	m_sortedCache.Initialise(0x800, 3000, 2, 0);
+	m_groupedCache.Initialise(0x321, 0x200, 0, 1);
+	m_shadowCache.Initialise(2, 0x100, 0, 0);
+	m_caches[0] = &m_sortedCache;
+	m_caches[1] = &m_groupedCache;
+	m_caches[2] = &m_shadowCache;
 	m_delayedTextureLoading = 0;
 	m_defaultSkyBox = 0;
 	void* zeroDst = m_pHashTable;
@@ -529,7 +529,7 @@ int cRenderer::InitialiseGeneric()
 	return Init();
 }
 
-// 0x4be2f0: cTextureObject's inline base constructor (model.h), emitted after its first user above.
+// 0x4be2f0: cBaseTexture's inline base constructor (model.h), emitted after its first user above.
 
 // FUNCTION: LEGORACERS2 0x4be320
 cMaterialProps* cMaterialProps::Init()
@@ -554,7 +554,7 @@ void cRenderer::ShutdownGeneric()
 			}
 			else {
 				GetTexture(i)->Remove();
-				cTextureObject* tex = GetTexture(i);
+				cBaseTexture* tex = GetTexture(i);
 				tex->m_statusWord &= ~1;
 			}
 		}
@@ -579,9 +579,9 @@ void cRenderer::ShutdownGeneric()
 		operator delete(list);
 	}
 
-	m_cacheC.Shutdown();
-	m_cacheB.Shutdown();
-	m_cacheA.Shutdown();
+	m_shadowCache.Shutdown();
+	m_groupedCache.Shutdown();
+	m_sortedCache.Shutdown();
 	mm = cMemorySystem::GetMemorySys();
 	mm->FreeMemory(m_pMaterialAnimators);
 	mm = cMemorySystem::GetMemorySys();

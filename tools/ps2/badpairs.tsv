@@ -27,3 +27,10 @@
 0x4fb050	PS2 pair is scAABBtree::Reset; PC row is scMesh::Delete	scAABBtree::Reset	scMesh::Delete
 0x40f320	PS2 pair is cStartLights::cStartLights (our inline ctor); PC row is cStartLightsManager ctor	cStartLights::cStartLights
 0x40b000	PS2 pair is sBrickCreationWrapper ctor; PC row is cTrackLockData::LockAll	sBrickCreationWrapper::sBrickCreationWrapper	cTrackLockData::LockAll
+0x49a7f0	PS2 pair is cLegoRacer2Application::IsNTSCBuild; PC body returns icon id 101 for LoadIconA through slot 0x3c = PS2 GetMainIconHandle slot (op192)	cLegoRacer2Application::IsNTSCBuild	cApplication::GetMainIconHandle
+0x4a4b00	PS2 pair is cMemorySystem::FindBestBlockHigh; PC row is cFile::Write (WriteFile import call) in file.cpp = PS2 File Support.cpp (op192)	cMemorySystem::FindBestBlockHigh	cFile::Write
+0x505300	PS2 pair is cCollisionShell::~cCollisionShell; PC row is the scOBox constructor (zeroes members, no vptr store) (op192)	cCollisionShell::~cCollisionShell	scOBox::scOBox
+0x40a540	PS2 pair is cTrackLockData::UnlockAllTracksForUnlockedWorlds; PC row reads/writes the registry Language value (cGameManager::LanguageSetting) (op192)	cTrackLockData::UnlockAllTracksForUnlockedWorlds
+0x42c410	PS2 pair is cControllerConfig::cControllerConfig; PC row stores vtable 0x530670 = cMiniFigSelect constructor (op192)	cControllerConfig::cControllerConfig	cMiniFigSelect::cMiniFigSelect
+0x451800	PS2 pair is cSecondaryControls::AreControllersPresent; PC row is cLegoSkeleton::SetFeedback amid Minifigs.cpp rows (op192)	cSecondaryControls::AreControllersPresent
+0x43a2f0	PS2 pair is cReverbAreaManager ctor; PC row stores vtable 0x530e54 = cFoyerManager constructor (PS2 foyer.cpp) (op192)	cReverbAreaManager::cReverbAreaManager	cFoyerManager::cFoyerManager

@@ -374,7 +374,7 @@ void cWaterCourse::Render()
 		return;
 	}
 
-	cRenderGroupCache* sub = gpRenderer->m_caches[0];
+	cRenderCache* sub = gpRenderer->m_caches[0];
 	cRenderer* renderer = gpRenderer;
 	renderer->m_caches[0]->Add(tGenericObject, 0, this, (sub->m_tableSize - 2) << sub->m_shift);
 }

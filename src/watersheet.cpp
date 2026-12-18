@@ -400,7 +400,7 @@ void cWaterSheet::Render()
 // FUNCTION: LEGORACERS2 0x4f81b0
 int cWaterSheet::GetZOrder()
 {
-	cRenderGroupCache* sub = gpRenderer->m_caches[0];
+	cRenderCache* sub = gpRenderer->m_caches[0];
 	return (sub->m_tableSize - 1) << sub->m_shift;
 }
 

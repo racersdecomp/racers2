@@ -229,7 +229,7 @@ void cShootingStars::Render()
 {
 	// The key comes from the queue read once; the submit goes through a second read of the renderer's
 	// cache pointer through a local copy of gpRenderer (0x479a90: that keeps the original's two cache registers).
-	cRenderGroupCache* queue = cRenderer::Instance()->m_caches[0];
+	cRenderCache* queue = cRenderer::Instance()->m_caches[0];
 	cRenderer* view = cRenderer::Instance();
 	view->m_caches[0]->Add(tGenericObject, 0, this, (queue->m_tableSize - 1) << queue->m_shift);
 }

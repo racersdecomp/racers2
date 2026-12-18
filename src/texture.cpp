@@ -61,7 +61,7 @@ int cTexture::LoadMIPFile(const char* p_name, cTGABitmap& p_image)
 
 // p_index and p_flags are not used.
 // FUNCTION: LEGORACERS2 0x4bfb50
-cTextureObject* cRenderer::CreateTGATexture(const char* p_name, eMapType p_type, int p_index, int p_mode, int p_flags, int p_load)
+cBaseTexture* cRenderer::CreateTGATexture(const char* p_name, eMapType p_type, int p_index, int p_mode, int p_flags, int p_load)
 {
 	int i;
 	cTexture* item;
@@ -207,7 +207,7 @@ int cMultiFrameTexture::Initialise(const char* p_name)
 // The base implementation of the pure Initialise: the same body as cMultiFrameTexture's, so the link folds the two
 // into 0x4c0070 (ICF). cDisplay::CreateAVIVideoFile (0x4ea460) calls it on a movie slot, whose own vtable slot 0 is
 // _purecall (0x5356f0).
-int cTextureObject::Initialise(const char* p_name)
+int cBaseTexture::Initialise(const char* p_name)
 {
 	strcpy(m_name, p_name);
 	m_id = gpRenderer->LoadTexture(g_emptyName, tMapTypeBase, 0, 0, 0);
@@ -508,7 +508,7 @@ void cRenderer::UpdateResources()
 }
 
 // FUNCTION: LEGORACERS2 0x4c09a0
-cTextureObject* cRenderer::CreateMultiFrameTexture(const char* p_name, int p_load)
+cBaseTexture* cRenderer::CreateMultiFrameTexture(const char* p_name, int p_load)
 {
 	cMultiFrameTexture* list = (cMultiFrameTexture*) m_pMultiFrameTextures;
 	int i;
@@ -532,7 +532,7 @@ cTextureObject* cRenderer::CreateMultiFrameTexture(const char* p_name, int p_loa
 }
 
 // FUNCTION: LEGORACERS2 0x4c0a60
-int cRenderer::GetTextureIndex(cTextureObject* p_object, short p_flags)
+int cRenderer::GetTextureIndex(cBaseTexture* p_object, short p_flags)
 {
 	sModelTextureEntry* entry;
 	if (p_object == 0) {
@@ -573,7 +573,7 @@ found:
 }
 
 // FUNCTION: LEGORACERS2 0x4c0b30
-sModelTextureEntry* cRenderer::GetTextureBind(cTextureObject* p_object)
+sModelTextureEntry* cRenderer::GetTextureBind(cBaseTexture* p_object)
 {
 	int i = 0;
 	int count = m_numBaseTextures;
@@ -663,7 +663,7 @@ void cRenderer::UnloadTexture(int p_id, int p_flag)
 {
 	sModelTextureEntry* entry;
 	if (p_id != -1 && (entry = GetTextureBind(p_id, p_flag)) != 0 && --entry->m_refs == 0) {
-		cTextureObject* object = entry->m_object;
+		cBaseTexture* object = entry->m_object;
 		int i;
 		if ((object->m_flags & 1) != 0) {
 			if (object->IsAnimated() != 0) {
@@ -683,7 +683,7 @@ void cRenderer::UnloadTexture(int p_id, int p_flag)
 					}
 				}
 			}
-			cTextureObject** slot = &m_pHashTable[(object->m_statusWord >> 6) & 0xff];
+			cBaseTexture** slot = &m_pHashTable[(object->m_statusWord >> 6) & 0xff];
 			if (*slot == object) {
 				*slot = 0;
 			}
@@ -840,7 +840,7 @@ void cRenderer::SetDelayedTextureLoading(int p_flag)
 	m_delayedTextureLoading = p_flag;
 	if (p_flag == 0 && (i = 0, 0 < m_numBaseTextures)) {
 		do {
-			cTextureObject* object = m_pBaseTextures[i].m_object;
+			cBaseTexture* object = m_pBaseTextures[i].m_object;
 			if ((object->m_flags & 2) == 2) {
 				object->Load();
 			}
@@ -860,7 +860,7 @@ void cRenderer::SetDefaultEnvironmentMap(const cModelResources& p_resources, int
 	for (int face = 0; face < 6; face++) {
 		int i;
 		for (i = 0; i < p_resources.NumTextureIndices; i++) {
-			cTextureObject* texture = GetTexture(p_resources.GetTexture(i));
+			cBaseTexture* texture = GetTexture(p_resources.GetTexture(i));
 			if (texture != 0) {
 				char* end = texture->m_name;
 				int len = strlen(end);
