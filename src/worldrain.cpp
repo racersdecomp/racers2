@@ -488,7 +488,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 	cActiveLights lights;
 	cMaterial* material = gpRenderer->GetMaterial(m_Material);
 
-	sMaterialColourValue color(0.75f, 0.75f, 1.0f, 1.0f);
+	sColour color(0.75f, 0.75f, 1.0f, 1.0f);
 	Quaternion identity(Vector(0.0f, 0.0f, 0.0f), 1.0f);
 	Vector zero(0.0f, 0.0f, 0.0f);
 	gpRenderer->SetWorldMatrix(&identity, &zero);
@@ -587,7 +587,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 			else {
 				f *= 0.25f;
 			}
-			sMaterialColourValue c = color;
+			sColour c = color;
 			c *= f;
 			material->m_Emissive = c;
 			gpRenderer->ProcessAndRenderGeometry(*m_pLines);
@@ -603,7 +603,7 @@ void cWorldRain::RenderDirectly(void* p_a)
 			else {
 				f *= 0.25f;
 			}
-			sMaterialColourValue c = color;
+			sColour c = color;
 			c *= f;
 			material->m_Emissive = c;
 			gpRenderer->ProcessAndRenderGeometry(*m_pQuads);

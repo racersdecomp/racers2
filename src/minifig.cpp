@@ -1157,10 +1157,10 @@ struct sShMat {
 void cLegoMiniFig::InitialiseShield()
 {
 	cMaterialProps desc;
-	desc.m_Diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	desc.m_Emissive = sMaterialColourValue(1.0f, 1.0f, 1.0f, 1.0f);
-	desc.m_Ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	desc.m_Specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	desc.m_Diffuse = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+	desc.m_Emissive = sColour(1.0f, 1.0f, 1.0f, 1.0f);
+	desc.m_Ambient = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+	desc.m_Specular = sColour(0.0f, 0.0f, 0.0f, 0.0f);
 	desc.m_Power = 0.0f;
 	desc.m_Transparency = 0.5f;
 	desc.m_TransparencyType = tAdditiveAlpha;

@@ -258,10 +258,10 @@ void cWeaponShockwave::ShockThemCars()
 void cShockwaveRing::Initialise()
 {
 	cMaterialProps mat;
-	mat.m_Diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	mat.m_Ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	mat.m_Specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	mat.m_Emissive = sMaterialColourValue(1.0f, 1.0f, 1.0f, 1.0f);
+	mat.m_Diffuse = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+	mat.m_Ambient = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+	mat.m_Specular = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+	mat.m_Emissive = sColour(1.0f, 1.0f, 1.0f, 1.0f);
 	mat.m_Power = 0.0f;
 	mat.m_Transparency = 0.0f;
 	mat.m_TransparencyType = tSaturativeColour;
@@ -321,7 +321,7 @@ void cShockwaveRing::RenderDirectly(void* p_a)
 	m_Count = 0;
 	FillRingVertexBuffer(m_pMesh->FUN_inline_GetVertices(), entry->m_Radius, entry->m_Height, 1, entry->m_NoisePhase);
 	float level = entry->m_HalfSize;
-	gpRenderer->GetMaterial(m_Material)->m_Emissive = sMaterialColourValue(level, level, 0.0f, level);
+	gpRenderer->GetMaterial(m_Material)->m_Emissive = sColour(level, level, 0.0f, level);
 
 	gpRenderer->SetWorldMatrix(&Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), &entry->m_Position);
 	gpRenderer->SetupLights(&Vector(0.0f, 0.0f, 0.0f), 0.0f, 0, lights);

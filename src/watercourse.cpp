@@ -40,11 +40,11 @@ sInitWaterCourse::sInitWaterCourse()
 		p += Vector(10.0f, 0.0f, 0.0f);
 	}
 
-	m_Material.m_Diffuse = sMaterialColourValue(0.5f, 0.5f, 0.5f, 0.0f);
-	m_Material.m_Ambient = sMaterialColourValue(1.0f, 1.0f, 1.0f, 0.0f);
-	m_Material.m_Specular = sMaterialColourValue(0.2f, 0.2f, 0.2f, 0.0f);
-	sMaterialColourValue& em = m_Material.m_Emissive; // UNSURE-REF: reference local reproduces original order; author intent unverified
-	em = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	m_Material.m_Diffuse = sColour(0.5f, 0.5f, 0.5f, 0.0f);
+	m_Material.m_Ambient = sColour(1.0f, 1.0f, 1.0f, 0.0f);
+	m_Material.m_Specular = sColour(0.2f, 0.2f, 0.2f, 0.0f);
+	sColour& em = m_Material.m_Emissive; // UNSURE-REF: reference local reproduces original order; author intent unverified
+	em = sColour(0.0f, 0.0f, 0.0f, 0.0f);
 	m_Material.m_Power = 10.0f;
 	m_Material.m_Transparency = 0.0f;
 	m_Material.m_TransparencyType = tNotTransparent;

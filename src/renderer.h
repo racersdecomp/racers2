@@ -145,33 +145,34 @@ struct cShadeProps {
 	float m_Opacity;            // 0x18
 };
 
-// Colour value (D3DCOLORVALUE layout), copied as one block.
-struct sMaterialColourValue {
-	sMaterialColourValue() {}
-	sMaterialColourValue(float p_r, float p_g, float p_b, float p_a) : m_R(p_r), m_G(p_g), m_B(p_b), m_A(p_a) {}
+// PS2 sColour (size 0x10): four floats in D3DCOLORVALUE layout, copied as one block. The copy is implicit: PS2 lists
+// sColour(const sColour&), but every PC copy site is the block-copy shape; a member-wise one gives scalar moves.
+struct sColour {
+	sColour() {}
+	sColour(float p_r, float p_g, float p_b, float p_a) : Red(p_r), Green(p_g), Blue(p_b), Alpha(p_a) {}
 	// Scales all four components.
 	void operator*=(float p_s)
 	{
-		m_R *= p_s;
-		m_G *= p_s;
-		m_B *= p_s;
-		m_A *= p_s;
+		Red *= p_s;
+		Green *= p_s;
+		Blue *= p_s;
+		Alpha *= p_s;
 	}
 
-	float m_R;
-	float m_G;
-	float m_B;
-	float m_A;
+	float Red;
+	float Green;
+	float Blue;
+	float Alpha;
 };
 
-// sMaterialColourValue from a cBGRA (0..255 per channel). Inlined; the cBGRA temporary it is called with lives
+// sColour from a cBGRA (0..255 per channel). Inlined; the cBGRA temporary it is called with lives
 // until the end of the call, so every int-to-float temporary of the body interferes with it (0x490e50, 0x4914b0).
-inline void SetBGRA(sMaterialColourValue& p_dst, const cBGRA& p_c)
+inline void SetBGRA(sColour& p_dst, const cBGRA& p_c)
 {
-	p_dst.m_R = p_c.Red * (1.0f / 255.0f);
-	p_dst.m_G = p_c.Green * (1.0f / 255.0f);
-	p_dst.m_B = p_c.Blue * (1.0f / 255.0f);
-	p_dst.m_A = p_c.Alpha * (1.0f / 255.0f);
+	p_dst.Red = p_c.Red * (1.0f / 255.0f);
+	p_dst.Green = p_c.Green * (1.0f / 255.0f);
+	p_dst.Blue = p_c.Blue * (1.0f / 255.0f);
+	p_dst.Alpha = p_c.Alpha * (1.0f / 255.0f);
 }
 
 // Material description handed to the renderer's LoadMaterial (create a material): a
@@ -206,10 +207,10 @@ struct cMaterialProps {
 		return 0;
 	}
 
-	sMaterialColourValue m_Diffuse;  // 0x00
-	sMaterialColourValue m_Ambient;  // 0x10
-	sMaterialColourValue m_Specular; // 0x20
-	sMaterialColourValue m_Emissive; // 0x30
+	sColour m_Diffuse;  // 0x00
+	sColour m_Ambient;  // 0x10
+	sColour m_Specular; // 0x20
+	sColour m_Emissive; // 0x30
 	float m_Power;                   // 0x40
 	float m_Transparency;            // 0x44 opacity
 	eTransparencyType m_TransparencyType; // 0x48 nonzero = blended

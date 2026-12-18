@@ -359,9 +359,9 @@ void cStartLightsManager::Begin(int p_a)
 		for (int i = 0; i < 3; i++, slot++) {
 			cMaterial* material = *slot;
 			if (material) {
-				(*slot)->m_Diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-				(*slot)->m_Ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-				(*slot)->m_Emissive = sMaterialColourValue(0.1f, 0.1f, 0.1f, 0.0f);
+				(*slot)->m_Diffuse = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+				(*slot)->m_Ambient = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+				(*slot)->m_Emissive = sColour(0.1f, 0.1f, 0.1f, 0.0f);
 			}
 		}
 	}
@@ -503,19 +503,19 @@ void cStartLightsManager::End()
 // FUNCTION: LEGORACERS2 0x410090
 void cStartLightsManager::SetLightColour(int p_which, eStartLightsColour p_colour)
 {
-	sMaterialColourValue col;
+	sColour col;
 
 	if (p_colour == tStartLightsColourOff) {
-		col = sMaterialColourValue(0.1f, 0.1f, 0.1f, 0.0f);
+		col = sColour(0.1f, 0.1f, 0.1f, 0.0f);
 		m_pLightSource->SwitchLight(0);
 	}
 	else {
 		if (p_colour == tStartLightsColourGreen) {
-			col = sMaterialColourValue(0.0f, 1.0f, 0.0f, 0.0f);
+			col = sColour(0.0f, 1.0f, 0.0f, 0.0f);
 			m_pLightSource->DiffuseColour = sColour(0.0f, g_k0x52f7e0, 0.0f, 0.0f);
 		}
 		else {
-			col = sMaterialColourValue(1.0f, 0.0f, 0.0f, 0.0f);
+			col = sColour(1.0f, 0.0f, 0.0f, 0.0f);
 			m_pLightSource->DiffuseColour = sColour(g_k0x52f7e0, 0.0f, 0.0f, 0.0f);
 		}
 
@@ -526,10 +526,10 @@ void cStartLightsManager::SetLightColour(int p_which, eStartLightsColour p_colou
 	cMaterial* material = m_LightMaterials[p_which];
 	if (material) {
 		float scale;
-		col.m_R = col.m_R * (scale = m_Brightness);
-		col.m_G = col.m_G * scale;
-		col.m_B = col.m_B * scale;
-		col.m_A = col.m_A * scale;
+		col.Red = col.Red * (scale = m_Brightness);
+		col.Green = col.Green * scale;
+		col.Blue = col.Blue * scale;
+		col.Alpha = col.Alpha * scale;
 		material->m_Emissive = col;
 	}
 }

@@ -71,10 +71,10 @@ void cEffectFlameTrails::Initialise()
 	int i = 0;
 	cMaterialProps material;
 	char name[] = "game data\\common\\textures\\rageflame_01.tga";
-	material.m_Diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_Ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_Specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_Emissive = sMaterialColourValue(1.0f, 1.0f, 1.0f, 1.0f);
+	material.m_Diffuse = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_Ambient = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_Specular = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_Emissive = sColour(1.0f, 1.0f, 1.0f, 1.0f);
 	material.m_Power = 0.0f;
 	material.m_Transparency = 0.0f;
 	material.m_TransparencyType = tSaturativeColour;

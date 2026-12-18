@@ -1167,10 +1167,10 @@ void cLegoRacer::InitialiseShield()
 {
 	if (CanHaveShield() == 1) {
 		cMaterialProps desc;
-		desc.m_Diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-		desc.m_Ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-		desc.m_Specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-		desc.m_Emissive = sMaterialColourValue(2.0f, 2.0f, 0.0f, 1.0f);
+		desc.m_Diffuse = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+		desc.m_Ambient = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+		desc.m_Specular = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+		desc.m_Emissive = sColour(2.0f, 2.0f, 0.0f, 1.0f);
 		desc.m_Power = 0.0f;
 		desc.m_Transparency = 0.5f;
 		desc.m_TransparencyType = tAdditiveAlpha;
