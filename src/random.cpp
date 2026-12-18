@@ -12,7 +12,7 @@ cRandqfloat::cRandqfloat()
 {
 	m_mul = 0x19660d;
 	m_add = 0x3c6ef35f;
-	m_scale = 1.0f;
+	m_one = 0x3f800000;
 	m_mask = 0x7fffff;
 	m_seed = 0;
 	m_seed = gpControlInterface->GetRealTimeInputFrame();
