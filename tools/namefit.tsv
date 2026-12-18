@@ -7,7 +7,6 @@ g_defaultPosition	globalvecs.cpp	0x6e4e20	first of the unit .bss: before g_defau
 g_defaultPlacement	globalvecs.cpp	0x6e4e30	after g_defaultPosition, before c_gvTau (0x6e4e50)
 c_gvTau	globalvecs.cpp	0x6e4e50	after g_defaultPlacement, before g_upAxis (0x6e4e58)
 g_upAxis	globalvecs.cpp	0x6e4e58	last: after c_gvTau
-c_cpTwoPi	checkpoint.cpp	0x67a044	the RacePositions[i - 1] displacement pairs as this slot (maths.h DOUBLE_PI is ambiguous)
 g_scrollLimitX	unk463b60.cpp	0x570d80	after fig_init (0x570d00)
 fig_init	unk463b60.cpp	0x570d00	after CharacterBuilderAmbLightCol (0x570cf8), before g_scrollLimitX
 g_spinSpeed	carbuilderscreen.cpp	0x5715f4	.bss among CarBuilderAngleStep (0x5715b8) / ThreeDCameraUpDir (0x5715d0)
@@ -17,7 +16,6 @@ c_twoPi	lightning.cpp	0x6f9a50	follows UpdateBezier's ControlPoints
 c_mechTau	mech.cpp	0x56e7e0	between SetupFootsteps' BlueSound2 and BlueSound6
 c_mechPi	mech.cpp	0x531690	pi half of c_mechTau (LR2_UNIT_PI)
 c_twoPi	wave.cpp	0x572734	unit 2 pi copy (LR2_UNIT_TWOPI)
-c_pi	checkpoint.cpp	0x536120	unit pi copy (LR2_UNIT_PI)
 c_pi	globalvecs.cpp	0x537068	unit pi copy (LR2_UNIT_PI)
 c_pi	inputtail.cpp	0x535910	unit pi copy (LR2_UNIT_PI)
 c_pi	lightning.cpp	0x537238	unit pi copy (LR2_UNIT_PI)
