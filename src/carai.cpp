@@ -227,8 +227,8 @@ void cCarAIObject::ResetObject()
 	m_unk0x248 = AIParam(p, 2);
 	m_powerSkill = AIParam(p, 3) * gpRaceData->m_currentDifficulty;
 	m_unk0x250 = AIParam(p, 4);
-	m_input.m_d[0] = 0;
-	m_input.m_d[1] = 0;
+	m_input.SetAxis(0, 0.0f);
+	m_input.SetAxis(1, 0.0f);
 	m_input.SetBit0(0);
 	m_input.SetBit1(0);
 	m_input.SetBit2(0);

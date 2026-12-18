@@ -104,8 +104,10 @@ cLegoCar::~cLegoCar()
 
 
 
-// The sound file names are function-local statics of a type with an (empty) destructor (sFileName has none).
-// match-only: the type is unknown; a derived type with an empty destructor gives the atexit registrations.
+// The sound file names are function-local statics. VC6 registers an empty atexit stub for every function-local class
+// static with a constructor (STATIC-ATEXIT), so the stubs do not need a destructor. The derived type's empty destructor
+// instead changes the frame size (4 bytes) and one inline decision.
+// match-only: the real type is unknown (reason partly UNVERIFIED; the probable form is an empty inline destructor on sFileName).
 // SIZE 0x80
 struct sLcFileName : public sFileName {
 	sLcFileName() {}
@@ -642,7 +644,7 @@ int cLegoCar::UpdateObject(float p_time)
 		m_maxEngineTorque = limit;
 		// (forward + 1) * limit is rounded into f13 before the product with f12.
 		f13 = (m_turboBoost + 1.0f) * limit;
-		// match-only: FLOAT-PAREN-BARRIER grouping (likely a macro in the original).
+		// UNSURE-PAREN: FLOAT-PAREN-BARRIER grouping (likely a macro in the original).
 		float f3 = (float) ((input.m_buttons[1] >> 2) & 1) * 0.1f + ((float) (input.m_buttons[1] & 1) * -0.1f);
 		float w = m_engineTorqueRate;
 		float f1 = m_racer->m_rageBoost;
@@ -832,8 +834,8 @@ struct sLcDefaultHeader : public sInitCObject {
 	sLcDefaultHeader(const cObjectControl& p_state) : sInitCObject(p_state, &String24("NoName"), &String24(g_emptyName)) {}
 };
 
-// The handling values are a function-local static of a type with an (empty) destructor.
-// match-only: the original's type is unknown; a plain Vector static keeps the code but moves the statics' data layout
+// The handling values are a function-local static (its atexit stub needs no destructor: STATIC-ATEXIT).
+// match-only: the wrapper type NAME is a .bss key fit; a plain Vector static keeps the code but moves the statics' data layout
 // (datacheck 0x443360, son309); the other statics of this function are plain sPlacementDesc / sInitMobilePhysics.
 // SIZE 0x0c
 struct scHandling : public Vector {
@@ -1721,7 +1723,7 @@ const float g_unk0x531688 = -0.01010101f;
 const float g_unk0x53168c = 0.022222223f;
 
 // Clamps through a reference.
-// match-only: the helper boundary is a reconstruction.
+// UNSURE-NAME: the helper boundary is a reconstruction (file-local helper with a real body).
 inline void ClampFloat(float& p_value, float p_min, float p_max)
 {
 	if (p_value > p_max) {
@@ -1734,7 +1736,7 @@ inline void ClampFloat(float& p_value, float p_min, float p_max)
 
 // The force-feedback record of the driver (cLegoRacer::m_forceFeedback, aisupervisor.h); its inline members live here,
 // in the only unit that uses them.
-// match-only: the two inline members and their names are reconstructions.
+// UNSURE-NAME: the two inline members and their names are reconstructions (real bodies).
 // Friction from the engine load and the speed.
 inline void sLegoCarForceFeedback::SetLoad(float p_load, float p_speed)
 {

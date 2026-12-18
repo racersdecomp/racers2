@@ -482,7 +482,7 @@ void cWeaponNemesis::Render()
 		else {
 			pos = *GetPos();
 		}
-		// Point tables of the funnel (VC6 registers the empty atexit stubs 0x488860 - 0x488880 for them).
+		// Point tables of the funnel (the empty atexit stubs 0x488860 - 0x488880: STATIC-ATEXIT).
 		static Vector WhorlCentreLevels[8];
 		static Vector WhorlPoints[8][16];
 		static Vector CirclePoints[7][14];
