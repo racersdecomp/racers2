@@ -10,7 +10,6 @@
 #include "collisiongrid.h"
 
 #include <math.h>
-#include <string.h>
 
 // Unit 0x439380 - 0x43a0d0. Static initialisers (in this order): 0x439380/0x439390 (DOUBLE_PI, 0x56c348,
 // from maths.h), 0x4393a0/0x4393b0, 0x4393d0/0x4393e0, 0x439400 - 0x439520 (the colours),
@@ -56,6 +55,21 @@ cBonusVortex::cBonusVortex(sInitBonusVortex* p_desc)
 int cBonusVortex::GetObjectSize()
 {
 	return sizeof(*this);
+}
+
+// The quad's texture and the two corners of its uv rectangle (PS2 expands it at both sites from a cTextureRect
+// temporary). Belongs in sOilQuad beside SetColour (quadprim.h is frozen). UNSURE-NAME
+static inline void SetTextureRect(sOilQuad* q, const cTextureRect& r)
+{
+	q->m_Texture = r.Page;
+	q->m_V[0].m_Uv[0].m_X = r.Uv[0].U;
+	q->m_V[1].m_Uv[0].m_X = r.Uv[1].U;
+	q->m_V[2].m_Uv[0].m_X = r.Uv[0].U;
+	q->m_V[3].m_Uv[0].m_X = r.Uv[1].U;
+	q->m_V[0].m_Uv[0].m_Y = r.Uv[0].V;
+	q->m_V[1].m_Uv[0].m_Y = r.Uv[0].V;
+	q->m_V[2].m_Uv[0].m_Y = r.Uv[1].V;
+	q->m_V[3].m_Uv[0].m_Y = r.Uv[1].V;
 }
 
 // FUNCTION: LEGORACERS2 0x439680
@@ -109,20 +123,9 @@ void cBonusVortex::InitialiseObject()
 	int n;
 	for (ring = 0; ring < 5; ring++) {
 		for (n = 0; n < 16; n++) {
-			m_Funnel[ring * 16 + n].m_Texture = m_FunnelTex[0];
-			m_Funnel[ring * 16 + n].m_V[0].m_Uv[0].m_X = 0.0f;
-			m_Funnel[ring * 16 + n].m_V[1].m_Uv[0].m_X = 1.0f;
-			m_Funnel[ring * 16 + n].m_V[2].m_Uv[0].m_X = 0.0f;
-			m_Funnel[ring * 16 + n].m_V[3].m_Uv[0].m_X = 1.0f;
-			m_Funnel[ring * 16 + n].m_V[0].m_Uv[0].m_Y = 0.0f;
-			m_Funnel[ring * 16 + n].m_V[1].m_Uv[0].m_Y = 0.0f;
-			m_Funnel[ring * 16 + n].m_V[2].m_Uv[0].m_Y = 1.0f;
-			m_Funnel[ring * 16 + n].m_V[3].m_Uv[0].m_Y = 1.0f;
+			SetTextureRect(&m_Funnel[ring * 16 + n], cTextureRect(m_FunnelTex[0], cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f)));
 			m_Funnel[ring * 16 + n].m_Blend = 1;
-			m_Funnel[ring * 16 + n].m_V[0].m_Colour = colA;
-			m_Funnel[ring * 16 + n].m_V[1].m_Colour = colA;
-			m_Funnel[ring * 16 + n].m_V[2].m_Colour = colA;
-			m_Funnel[ring * 16 + n].m_V[3].m_Colour = colA;
+			m_Funnel[ring * 16 + n].SetColour(colA);
 		}
 	}
 
@@ -139,19 +142,9 @@ void cBonusVortex::InitialiseObject()
 	for (ring = 0; ring < 5; ring++) {
 		sOilQuad* q = &m_Cone[ring * 6];
 		for (i = 0; i < 6; i++, q++) {
-			q->m_Texture = m_ConeTex[i];
-			memset(&q->m_V[0].m_Uv[0], 0, 8);
-			q->m_V[1].m_Uv[0].m_X = 1.0f;
-			q->m_V[2].m_Uv[0].m_X = 0.0f;
-			q->m_V[3].m_Uv[0].m_X = 1.0f;
-			q->m_V[1].m_Uv[0].m_Y = 0.0f;
-			q->m_V[2].m_Uv[0].m_Y = 1.0f;
-			q->m_V[3].m_Uv[0].m_Y = 1.0f;
+			SetTextureRect(q, cTextureRect(m_ConeTex[i], cTextureUV(0.0f, 0.0f), cTextureUV(1.0f, 1.0f)));
 			q->m_Blend = 2;
-			q->m_V[0].m_Colour = colB;
-			q->m_V[1].m_Colour = colB;
-			q->m_V[2].m_Colour = colB;
-			q->m_V[3].m_Colour = colB;
+			q->SetColour(colB);
 			if (i == 0) {
 				q->m_V[2].m_Colour = clear;
 				q->m_V[0].m_Colour = clear;
@@ -163,9 +156,8 @@ void cBonusVortex::InitialiseObject()
 		}
 	}
 
-	Vector* pos = GetPos();
-	m_Pos = *pos;
-	m_Pos.m_y = m_Pos.m_y - 3.5f;
+	m_Pos = *GetPos();
+	m_Pos.m_y -= 3.5f;
 	m_Scale = c_unk0x530b98;
 	m_Phase = 0.0f;
 	m_Frame = 0;

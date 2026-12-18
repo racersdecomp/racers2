@@ -297,9 +297,10 @@ int scAABBtree::CollectTriangles3D(float p_minx, float p_miny, float p_minz, flo
 					if (hit & bit) {
 						if (both & bit) {
 							// child cell origin: base + k * offset
-							out->m_Pos.m_X = factor * off->m_x + pos[0];
-							out->m_Pos.m_Y = factor * off->m_y + pos[1];
-							out->m_Pos.m_Z = factor * off->m_z + pos[2];
+							sVec3* o = &out->m_Pos; // own pointer: the position stores stay above the scale store
+							o->m_X = factor * off->m_x + pos[0];
+							o->m_Y = factor * off->m_y + pos[1];
+							o->m_Z = factor * off->m_z + pos[2];
 							out->m_Scale = (unsigned short) scale;
 							out->m_Node = *child + e8->m_Node;
 							out = StackSpace3D.Advance();
