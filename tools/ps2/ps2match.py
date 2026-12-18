@@ -470,6 +470,44 @@ class M:
         return n
 
 
+def inline_mismatch(ps2name, pcname):
+    """True when a PS2 inline copy (multidef) sits on a PC function with another class or method name: the
+    pattern of the wrong pairs son284/son285 found (the PC body is an override, a sibling class, an ICF fold
+    or another function around the inline). A class's own destructor <-> `scalar deleting destructor' is not one."""
+    ca, _, ma = M.name_key(ps2name).rpartition("::")
+    cb, _, mb = M.name_key(pcname).rpartition("::")
+    if ca != cb:
+        return True
+    if ma.startswith("~") and "deleting destructor" in mb:
+        return False
+    return ma != mb and M.real_name(M.name_key(pcname))
+
+
+def apply_bad_pairs(m, res):
+    """Honour badpairs.tsv on the finished table (after matching, so no other pair moves): drop the listed
+    pairs (every pair of the address when the row names no wrong PS2 function) and write the true pair."""
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "badpairs.tsv")
+    if not os.path.exists(p):
+        return res
+    byname = collections.defaultdict(list)
+    for a2 in m.pgame:
+        byname[m.name_key(m.P[a2]["name"])].append(a2)
+    for l in open(p):
+        if not l.startswith("0x"):
+            continue
+        r = l.rstrip("\n").split("\t")
+        x = int(r[0], 16)
+        for a2 in [a2 for a2, v in res.items() if v[0] == x]:
+            if len(r) < 3 or m.name_key(m.P[a2]["name"]) == r[2]:
+                del res[a2]
+        true = byname.get(r[3], ()) if len(r) > 3 else ()
+        if len(true) == 1 and x in m.X:
+            for a2 in [a2 for a2, v in res.items() if v[0] == x]:
+                del res[a2]
+            res[true[0]] = (x, "T", "T1", "HIGH", round(m.sim(true[0], x), 1))
+    return res
+
+
 def bad_pairs():
     """PC addresses (ints) whose pairing is known wrong (tools/ps2/badpairs.tsv)."""
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "badpairs.tsv")
@@ -483,7 +521,9 @@ def finalize(m):
     HIGH   = unique-string anchor, or >= 2 independent evidence kinds, or >= 3 matched call neighbours;
              and no parameter-count contradiction
     MEDIUM = exactly one non-order evidence kind (strings, calls, vtable slot / vtable ref, rare constants)
-    LOW    = order + size only, or HIGH/MEDIUM with a parameter-count contradiction (demoted one band)
+    LOW    = order + size only, or HIGH/MEDIUM with a parameter-count contradiction (demoted one band),
+             or a PS2 multidef (inline copy) on a PC function of another class / method name (M!)
+    badpairs.tsv is applied last (apply_bad_pairs; stage T = its hand-checked true pair).
     """
     # vtable slot agreement for every pair
     vslot = collections.defaultdict(set)
@@ -537,8 +577,11 @@ def finalize(m):
                 and p not in inorder and band > 1:
             band -= 1
             codes.append("X!")  # out of order in its file/unit
+        if st != "S" and m.P[p].get("bind") == "multidef" and inline_mismatch(m.P[p]["name"], m.X[x].get("name") or ""):
+            band = 1
+            codes.append("M!")  # PS2 inline copy on a differently named PC function
         res[p] = (x, st, " ".join(codes), {3: "HIGH", 2: "MEDIUM", 1: "LOW"}[band], round(s, 1))
-    return res
+    return apply_bad_pairs(m, res)
 
 
 def longest_increasing(pairs):
@@ -611,7 +654,7 @@ def run(a, hidden_names=()):
 def recovery(m, fin, hidden, verbose):
     res = collections.Counter()
     for p, x in hidden.items():
-        if p not in m.mp:
+        if p not in m.mp or p not in fin:
             res["unrecovered"] += 1
         else:
             res[(fin[p][3], fin[p][0] == x)] += 1
@@ -697,7 +740,7 @@ def main():
             print("name holdout:", recovery(m, fin, m.hidden_names, a.verbose))
         return
     out = dict(pairs=[dict(ps2=p, pc=x, stage=st, ev=ev, band=b, sim=s)
-                      for p, (x, st, ev, b, s) in sorted(fin.items()) if x not in bad_pairs()],
+                      for p, (x, st, ev, b, s) in sorted(fin.items())],
                file_unit={f: "%x-%x" % m.file_rng[f] for f in m.file_unit},
                vtpair={c: "%x" % x for c, x in m.vtpair.items()},
                vtinfo={c: list(t) for c, t in m.vtinfo.items()},

@@ -177,8 +177,8 @@ public: // PS2-DECL block: PS2 method names; return types unknown (void placehol
 struct cTrackLockData {
 	int IsWorldUnlocked(int p_world) const; // PS2 name (no PC body; return type not attested)
 	void UnlockAll(); // every track and bonus, every world in the list; PS2 name, UNSURE-NAME pairing
-	cTrackLockData() { LockAll(); } // PS2? sBrickCreationWrapper::sBrickCreationWrapper
-	void LockAll(); // reset // PS2? sBrickCreationWrapper::sBrickCreationWrapper
+	cTrackLockData() { LockAll(); } // no PS2 counterpart (only LockAll is in the map)
+	void LockAll(); // reset; PS2 cTrackLockData::LockAll (Game Data.cpp)
 	void UnlockAllBonuses();
 	int GetWorldUnlockOrder(int p_id) const;          // index of p_id in the list, or -1
 	void UnlockWorld(int p_id);
