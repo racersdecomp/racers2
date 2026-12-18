@@ -21,11 +21,7 @@ struct sSatAxis;     // hullhits.h
 // SIZE 0x18
 // UNSURE-NAME: m_position, m_normal.
 struct scVertex {
-	scVertex(const Vector& p_pos = Vector(0, 0, 0), const Vector& p_normal = Vector(0, 0, 0))
-	{
-		m_Position = p_pos;
-		m_Normal = p_normal;
-	}
+	scVertex(const Vector& p_pos = Vector(0, 0, 0), const Vector& p_normal = Vector(0, 0, 0)) : m_Position(p_pos), m_Normal(p_normal) {} // PS2 scVertex::__defctor zeroes both
 	int Interpolate(scVertex* p_a, scVertex* p_b, float p_t); // PS2 scVertex::Interpolate(const scVertex&, const scVertex&, float) (pointers kept: PC passes the same addresses); this = a * (1 - t) + b * t
 
 	Vector m_Position; // 0x00

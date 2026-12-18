@@ -806,3 +806,6 @@
 0x4310a0	cHUD::UpdateCPArrow	100	100* (effective)	w/son326 2026-12-18	fld scheduling of the sibling-form dot product (hud.cpp:1340); device #37 replaced	same instructions, only load order differs; sibling form at hud.cpp:1336 is the author-plausible shape (fab11 device #37)
 0x4e8090	cRenderSkin::ProcessBlendVertices	95.93	87.21%	w/son325 2026-12-18	device #34 removed: paren layers + mixed term orders replaced by uniform rows	repair: address-temp id shift in the SUMWALK (cause unknown, op59 tried 36 alias/order forms)
 0x4310a0	cHUD::UpdateCPArrow	100	effective match only (100%*, no longer exact)	w/son326@5a19dc4c 2026-12-18	load scheduling of the three dot products (100 -> 100* effective); same instructions, different fld order	byte-equivalent; natural sibling form (hud.cpp:1336) replaces named-float accumulator chain
+0x50bc70	AddSphereEdgeContact	100	83.55	w/son333 2026-12-18	scVertex init-list default-arg ctor (fe17 form) landed	repair after structure: temp slot sharing of Vector(0,0,0) defaults
+0x50c410	scTriangle::Intersect(scOBox)	98.05	83.53	w/son333 2026-12-18	scVertex init-list ctor	repair: frame size / inline budget of the hull cluster
+0x50c9b0	scVertex::Interpolate	100	vanished (inlined)	w/son333 2026-12-18	scVertex init-list ctor	check whether Interpolate inline budget lever restores the out-of-line copy
