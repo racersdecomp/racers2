@@ -279,7 +279,7 @@ void cObjectList::AddObjectToList(const cObject* p_object)
 
 	int i;
 	for (i = 0; i < NumOfWorldObjects; i++) {
-		if (MainpObjectList[i]->m_type.m_id > p_object->m_type.m_id) {
+		if (MainpObjectList[i]->m_type > p_object->m_type) {
 			break;
 		}
 	}
@@ -318,7 +318,7 @@ void cObjectList::EnsureHeirarchyOrder()
 		cObject* object = MainpObjectList[i];
 		cObject* parent = object->m_parent;
 
-		if (parent && parent->m_type.m_id <= object->m_type.m_id) {
+		if (parent && parent->m_type <= object->m_type) {
 			int j;
 			for (j = 0; j < i; j++) {
 				if (MainpObjectList[j] == parent) {
@@ -368,7 +368,7 @@ void cObjectList::ValidatePhysicalAndCollidables()
 			}
 		}
 
-		int category = (int) object->m_type.m_id >> 8;
+		int category = object->m_type.m_mainType;
 		if (physical || category == tCamera || category == tForcePoint || category == tForceUniJoint || category == tForceSpring || category == tForceContactControl) {
 			MainpPhysicalList[NumPhysicalObjects] = object;
 			NumPhysicalObjects++;

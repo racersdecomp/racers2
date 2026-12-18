@@ -205,12 +205,12 @@ void cObjectList::RenderAllObjects(float p_dt)
 	if (canRender == 1) {
 		first = -1;
 		for (idx = 0; idx < NumOfWorldObjects; idx++) {
-			if ((int) (MainpObjectList[idx]->m_type.m_id & 0xffffff00) < (tCamera << 8)) {
+			if (MainpObjectList[idx]->m_type.m_mainType < tCamera) {
 				continue;
 			}
 
 			cObject* object = MainpObjectList[idx];
-			if ((object->m_type.m_id & 0xffffff00) != (tCamera << 8)) {
+			if (object->m_type.m_mainType != tCamera) {
 				break;
 			}
 
@@ -236,7 +236,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 				}
 
 				for (j = 0; j < NumOfWorldObjects; j++) {
-					int category = (int) MainpObjectList[j]->m_type.m_id >> 8;
+					int category = MainpObjectList[j]->m_type.m_mainType;
 					if (category > tSkyBox) {
 						break;
 					}
@@ -344,7 +344,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 
 		for (idx = first; idx < NumOfWorldObjects; idx++) {
 			cObject* object = MainpObjectList[idx];
-			if ((object->m_type.m_id & 0xffffff00) != (tCamera << 8)) {
+			if (object->m_type.m_mainType != tCamera) {
 				break;
 			}
 
@@ -379,12 +379,12 @@ int cObjectList::GetNumWorldCameras()
 	int n = 0;
 
 	for (unsigned int i = 0; i < NumOfWorldObjects; i++) {
-		if ((int) (MainpObjectList[i]->m_type.m_id & 0xffffff00) < (tCamera << 8)) {
+		if (MainpObjectList[i]->m_type.m_mainType < tCamera) {
 			continue;
 		}
 
 		cObject* object = MainpObjectList[i];
-		if ((object->m_type.m_id & 0xffffff00) != (tCamera << 8)) {
+		if (object->m_type.m_mainType != tCamera) {
 			break;
 		}
 
@@ -402,12 +402,12 @@ cCamera* cObjectList::GetWorldCamera(int p_index)
 	int n = 0;
 
 	for (unsigned int i = 0; i < NumOfWorldObjects; i++) {
-		if ((int) (MainpObjectList[i]->m_type.m_id & 0xffffff00) < (tCamera << 8)) {
+		if (MainpObjectList[i]->m_type.m_mainType < tCamera) {
 			continue;
 		}
 
 		cObject* object = MainpObjectList[i];
-		if ((object->m_type.m_id & 0xffffff00) != (tCamera << 8)) {
+		if (object->m_type.m_mainType != tCamera) {
 			break;
 		}
 
