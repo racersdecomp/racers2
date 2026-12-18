@@ -14,7 +14,6 @@ struct sInitSplineLinker : public sInitCObject {
 		  m_unk0x6c(0.0f), m_unk0x70(0.0f), m_OffsetX(0.0f), m_OffsetY(0.0f), m_StartPercent(0.0f), m_KeepOffset(0)
 	{
 	}
-	~sInitSplineLinker() {}
 
 	String24 m_SplineName; // 0x34
 	String24 m_TargetName; // 0x4c
