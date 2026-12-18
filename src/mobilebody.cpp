@@ -459,8 +459,8 @@ Matrix* cMobilePhysics::GetAttachedMat() const
 // FUNCTION: LEGORACERS2 0x4a7040
 Quaternion* cMobilePhysics::GetAttachedQ() const
 {
-	static cQuatStatic Temp; // original: PS2 name Temp; atexit stub 0x4a70b0
-	Temp.Quaternion::operator=(*pParentPhys->GetRot());
+	static Quaternion Temp; // original: PS2 name Temp; atexit stub 0x4a70b0
+	Temp = *pParentPhys->GetRot();
 	Temp *= OffsetOri;
 	return &Temp;
 }
