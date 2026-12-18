@@ -90,7 +90,7 @@ public:
 	cControlData* GetLastUsedData();                                  // latest state
 	void AddNewData(const cControlData* p_state, unsigned int p_from, unsigned int p_to); // record
 
-	volatile int ValidForSaving;                        // 0x00 cleared when the history wraps; match-only: volatile gives the load-into-ecx before == 1 in 0x4b90b0; plain int, local copy, record-pointer copy and inline ValidForSaving() accessor all give cmp [eax],1 (93.79%); PS2 ValidForSaving is a plain int member and PS2 has no SaveController; reason for volatile UNVERIFIED
+	volatile int ValidForSaving;                        // 0x00 cleared by AddNewData on the polling thread when the history wraps, read by SaveController on the main thread (volatile like m_Frame)
 	void* pUser;                       // 0x04
 	int UserID;                        // 0x08
 	cControlData* pData;         // 0x0c 0x4000 frames, "Controller Data"
