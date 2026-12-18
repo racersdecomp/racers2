@@ -286,8 +286,7 @@ public:
 	int GetSoundStatus(int p_index);                                          // vtable+0x48
 	// FUNCTION: LEGORACERS2 0x4aefe0 FOLDED
 	void SetCacheSizes(int, int, int) {}                                     // vtable+0x4c
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void FlushCache(int) {}                                               // vtable+0x50 0x4ef550 (empty)
+	void FlushCache(int);                                               // vtable+0x50 0x4ef550 (empty)
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void SetFileRootPath(const char*) {}                                         // vtable+0x54 0x403930 (empty)
 	void CdSetStreamingMusic(const char* p_path, int p_unused);                    // vtable+0x58 music directory
