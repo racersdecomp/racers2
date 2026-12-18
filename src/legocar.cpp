@@ -835,8 +835,14 @@ struct sLcDefaultHeader : public sInitCObject {
 };
 
 // The handling values are a function-local static (its atexit stub needs no destructor: STATIC-ATEXIT).
-// match-only: the wrapper type NAME is a .bss key fit; a plain Vector static keeps the code but moves the statics' data layout
-// (datacheck 0x443360, son309); the other statics of this function are plain sPlacementDesc / sInitMobilePhysics.
+// match-only (UNSURE-TYPE): the wrapper type NAME is a .bss key fit; its real name is not identified (son313, device audit #2).
+// Window: the static's key must hash to a bucket in 06c < b < 360 (between LegoCarInit and WheelIniter in the original's
+// address order, with the unit's other keys as they are now). scHandling = 143 fits; plain Vector (02d), sVec3 (009) and
+// sHandling (030) do not, and a plain Vector static keeps the code at 100 but moves the data layout (datacheck, son309).
+// No empty destructor is needed (STATIC-ATEXIT): removing it changed no byte (full cmp.sh identical, datacheck 0 mismatches).
+// PS2 evidence: the sInitLegoCar ctor is inlined (the map has only cLegoCar::cLegoCar(sInitLegoCar*)); the PS2 static
+// DefaultHandling$3071 is 12 bytes with an init guard (dynamic init of 3 floats) but no PS2 symbol or DWARF type names it.
+// Candidate not tried: a real handling-vector type name once one is evidenced.
 // SIZE 0x0c
 struct scHandling : public Vector {
 	scHandling(float p_x, float p_y, float p_z)
@@ -845,7 +851,6 @@ struct scHandling : public Vector {
 		m_y = p_y;
 		m_z = p_z;
 	}
-	~scHandling() {}
 };
 
 // Creates a "cLegoCar" from the driver p_params, at p_pos, named p_name. The description lives in function-local
