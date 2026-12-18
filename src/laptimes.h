@@ -90,7 +90,7 @@ public:
 	sLapTime m_total; // 0x5c race time
 	sLapTime m_lap;   // 0x64 time of the current lap
 	float m_lastLap;   // 0x6c
-	int m_splitTime;     // 0x70
+	float m_splitTime;     // 0x70
 	int m_maxLaps;     // 0x74
 	int m_numLaps;     // 0x78
 	float* m_laps;     // 0x7c
