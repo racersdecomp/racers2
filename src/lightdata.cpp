@@ -174,12 +174,6 @@ void cDisplay::FreeLight(int p_id)
 	}
 }
 
-// Chooses which lights are on for an object at p_pos with a radius p_range, and the direction the
-// lighting comes from. p_lights is a cached result (mask of lights on, direction): when its
-// mask is not -1 it is simply applied again; otherwise the mask is rebuilt from the lights that
-// are requested (flag 2) and reach the object (a range of 2^31 means "always"), keeping at most 5
-// and dropping the farthest ones. With p_computeDir == 1 the direction is the normalised sum of
-// the lights' directions, weighted by their falloff, and is stored in p_lights and m_lightDir.
 // Whether two vectors agree to 0.0001 on every axis. cineslot, eventlist and aisupervisor write the same compare.
 // UNSURE-NAME
 static inline int VectorsMatch(const Vector& p_a, const Vector& p_b)
@@ -188,6 +182,12 @@ static inline int VectorsMatch(const Vector& p_a, const Vector& p_b)
 		&& AbsBits(p_b.m_z - p_a.m_z) <= 0.0001f;
 }
 
+// Chooses which lights are on for an object at p_pos with a radius p_range, and the direction the
+// lighting comes from. p_lights is a cached result (mask of lights on, direction): when its
+// mask is not -1 it is simply applied again; otherwise the mask is rebuilt from the lights that
+// are requested (flag 2) and reach the object (a range of 2^31 means "always"), keeping at most 5
+// and dropping the farthest ones. With p_computeDir == 1 the direction is the normalised sum of
+// the lights' directions, weighted by their falloff, and is stored in p_lights and m_lightDir.
 // FUNCTION: LEGORACERS2 0x4bf150
 void cDisplay::SetupLights(const Vector* p_pos, float p_range, int p_computeDir, cActiveLights& p_lights)
 {
