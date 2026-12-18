@@ -57,7 +57,6 @@ struct sNetParamsTcp {
 	sNetParamsTcp()
 		// STRING: LEGORACERS2 0x54a080
 		: m_port(L"port", tNetAddrParamNumber) {}
-	~sNetParamsTcp() {}
 
 	sNetAddrParam m_port;
 };
