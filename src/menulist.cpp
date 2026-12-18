@@ -22,6 +22,10 @@ const float g_menuRowStep = 0.025f;
 // GLOBAL: LEGORACERS2 0x52fb30
 const float g_menuTextScale = 0.4f;
 
+// Placeholder label for a league row with no race (read-only data, so it sits with the constants above).
+// GLOBAL: LEGORACERS2 0x52fb34
+extern const char g_menuEmptyRowText[] = "-------";
+
 // FUNCTION: LEGORACERS2 0x416b20
 cLeagueTracks::cLeagueTracks()
 	: cMenuBase(-1), m_active(0), m_selected(-1), m_title(0), m_mouse(-1.0f, -1.0f), m_hover(-1)
@@ -229,7 +233,7 @@ void cLeagueTracks::SetTrackStrings()
 		cTextString* label = m_labels[i];
 		cTextString* value = m_values[i];
 		if (i >= rows) {
-			label->SetText((unsigned char*) "-------", 1, 0);
+			label->SetText((unsigned char*) g_menuEmptyRowText, 1, 0);
 			value->SetText(-1, 0, 0);
 		}
 		else {

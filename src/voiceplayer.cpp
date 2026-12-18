@@ -14,6 +14,13 @@
 
 // Static initialisers of this unit: 0x45f9c0/0x45f9d0 (2 pi, from maths.h).
 
+// The voice file name formats: char arrays at the head of this unit's .data (ahead of the tables below).
+// GLOBAL: LEGORACERS2 0x543694
+char g_voiceFileFormat[] = "Game Data\\Sounds\\Voices\\%s%d.vag";
+
+// GLOBAL: LEGORACERS2 0x5436b8
+char g_voiceFileFormatPadded[] = "Game Data\\Sounds\\Voices\\%s0%d.vag";
+
 // The voice sample indices per speaker (index 0 of each list is the "no sample" entry) and their counts.
 // Owned by this unit by address (between materialfx.cpp and 0x543c14); textbox.cpp is the other reader.
 // The voice sets come first: the original ends this table at the speaker table (0x543728).
@@ -450,9 +457,9 @@ void cNPCTextManager::LoadNPCs(int p_speaker)
 			do {
 				sprintf(sample.m_name, "%s%d", g_textBoxVoices[bit].m_key, i);
 				if (i < 10) {
-					sprintf(file.m_name, "Game Data\\Sounds\\Voices\\%s0%d.vag", g_textBoxVoices[bit].m_stem, i);
+					sprintf(file.m_name, g_voiceFileFormatPadded, g_textBoxVoices[bit].m_stem, i);
 				} else {
-					sprintf(file.m_name, "Game Data\\Sounds\\Voices\\%s%d.vag", g_textBoxVoices[bit].m_stem, i);
+					sprintf(file.m_name, g_voiceFileFormat, g_textBoxVoices[bit].m_stem, i);
 				}
 				sInitSoundEffect desc(sample, file, m_name, 0);
 				sound->SfxAddSound(&desc, this, 0);
