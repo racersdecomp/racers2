@@ -66,14 +66,14 @@ const sPoint CircularThingXAxis(c_unk0x52fa30 * 0.6428f, c_unk0x52fa30 * 0.766f)
 const sPoint CircularThingYAxis(c_unk0x52fa30 * 0.766f, c_unk0x52fa30 * -0.6428f);
 
 // 0x412240 / 0x412250: angle of the first icon.
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x55e63c
-float g_circleStep = g_pi * 0.5f;
+float CircularThingAngleOffset = g_pi * 0.5f;
 
 // 0x412270 / 0x412280: how fast the ring turns.
-// UNSURE-NAME
+// UNSURE-NAME (NAME-FIT)
 // GLOBAL: LEGORACERS2 0x55e650
-float g_circleSpeed = g_pi * 1.5f;
+float CircularThingTurnVelocity = g_pi * 1.5f;
 
 // 0x4122a0 / 0x4122b0: offset of the shadows.
 // GLOBAL: LEGORACERS2 0x55e620
@@ -325,7 +325,7 @@ void cCircularThing::Update(float p_time)
 
 			int moving = away > 0.01f;
 			if (moving) {
-				float step = g_circleSpeed * p_time;
+				float step = CircularThingTurnVelocity * p_time;
 				if (away < AbsBits(step)) {
 					m_CurrAngle = m_TargetAngle;
 				}
@@ -432,7 +432,7 @@ void cCircularThing::CalcIconPos(float p_angle, sPoint& p_pos, float& p_scale)
 		} while (p_angle > twoPi);
 	}
 	float angle = p_angle;
-	angle += g_circleStep;
+	angle += CircularThingAngleOffset;
 	float s1 = sinf(angle - g_pi * 0.5f);
 	float ns = -(sinf(angle) * c_unk0x52fa3c);
 	p_pos.m_X = (CircularThingXAxis.m_X * s1 + CircularThingYAxis.m_X * ns) * c_unk0x52fa38;
