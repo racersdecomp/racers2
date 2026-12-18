@@ -1,4 +1,5 @@
 # PC<->PS2 pairs ps2match gets wrong (ps2a6/ps2a7, hand-checked). PC address<TAB>reason. Read by ps2match.py and hdrfaith.py.
+# Optional 3rd column: the wrong PS2 Class::Method. 4th: the true one, which ps2match writes in its place.
 0x467f80	different class (ICF / call-graph)
 0x406cd0	different class
 0x49a6a0	different class
@@ -16,20 +17,20 @@
 0x5078c0	different class
 0x403900	folded return 0 body (ICF)
 0x473f00	PS2 cExplosionList::GetElement() takes no parameters; PC takes the pool (ret 4)
-0x4a63f0	PS2 pair is cMobilePhysics::SetOrientation; PC row is cAtomPhysics::SetRot (son284)
-0x4f59c0	PS2 pair is cBitmap::cBitmap(); PC row is cTGABitmap::ReleaseBitmap (son284)
-0x4a63b0	PS2 pair is cMobilePhysics::SetPosition (our inline SetPos); PC row is cAtomPhysics::SetPosition
-0x49a800	PS2 pair is the empty cApplication::RenderingOptions; PC row is the cLegoRacer2Application override
-0x4ba130	ICF-folded float getter; many owners
-0x4b1150	PS2 pair is the empty cSoundInterface::Restore; PC row is the cPS2SoundInterface override
-0x4b1020	PS2 pair is the empty cSoundInterface::Suspend; PC row is the cPS2SoundInterface override
-0x4fb050	PS2 pair is scAABBtree::Reset; PC row is scMesh::Delete
-0x40f320	PS2 pair is cStartLights::cStartLights (our inline ctor); PC row is cStartLightsManager ctor
-0x40b000	PS2 pair is sBrickCreationWrapper ctor; PC row is cTrackLockData::LockAll
-0x49a7f0	PS2 pair is cLegoRacer2Application::IsNTSCBuild; PC body returns icon id 101 for LoadIconA through slot 0x3c = PS2 GetMainIconHandle slot (op192)
-0x4a4b00	PS2 pair is cMemorySystem::FindBestBlockHigh; PC row is cFile::Write (WriteFile import call) in file.cpp = PS2 File Support.cpp (op192)
-0x505300	PS2 pair is cCollisionShell::~cCollisionShell; PC row is the scOBox constructor (zeroes members, no vptr store) (op192)
-0x40a540	PS2 pair is cTrackLockData::UnlockAllTracksForUnlockedWorlds; PC row reads/writes the registry Language value (cGameManager::LanguageSetting) (op192)
-0x42c410	PS2 pair is cControllerConfig::cControllerConfig; PC row stores vtable 0x530670 = cMiniFigSelect constructor (op192)
-0x451800	PS2 pair is cSecondaryControls::AreControllersPresent; PC row is cLegoSkeleton::SetFeedback amid Minifigs.cpp rows (op192)
-0x43a2f0	PS2 pair is cReverbAreaManager ctor; PC row stores vtable 0x530e54 = cFoyerManager constructor (PS2 foyer.cpp) (op192)
+0x4a63f0	PS2 pair is cMobilePhysics::SetOrientation; PC row is cAtomPhysics::SetRot (son284)	cMobilePhysics::SetOrientation	cAtomPhysics::SetOrientation
+0x4f59c0	PS2 pair is cBitmap::cBitmap(); PC row is cTGABitmap::ReleaseBitmap (son284)	cBitmap::cBitmap	cTGABitmap::ReleaseBitmap
+0x4a63b0	PS2 pair is cMobilePhysics::SetPosition (our inline SetPos); PC row is cAtomPhysics::SetPosition	cMobilePhysics::SetPosition	cAtomPhysics::SetPosition
+0x49a800	PS2 pair is the empty cApplication::RenderingOptions; PC row is the cLegoRacer2Application override	cApplication::RenderingOptions
+0x4ba130	ICF-folded float getter; many owners	cApplication::GetVersionNumber
+0x4b1150	PS2 pair is the empty cSoundInterface::Restore; PC row is the cPS2SoundInterface override	cSoundInterface::Restore
+0x4b1020	PS2 pair is the empty cSoundInterface::Suspend; PC row is the cPS2SoundInterface override	cSoundInterface::Suspend
+0x4fb050	PS2 pair is scAABBtree::Reset; PC row is scMesh::Delete	scAABBtree::Reset	scMesh::Delete
+0x40f320	PS2 pair is cStartLights::cStartLights (our inline ctor); PC row is cStartLightsManager ctor	cStartLights::cStartLights
+0x40b000	PS2 pair is sBrickCreationWrapper ctor; PC row is cTrackLockData::LockAll	sBrickCreationWrapper::sBrickCreationWrapper	cTrackLockData::LockAll
+0x49a7f0	PS2 pair is cLegoRacer2Application::IsNTSCBuild; PC body returns icon id 101 for LoadIconA through slot 0x3c = PS2 GetMainIconHandle slot (op192)	cLegoRacer2Application::IsNTSCBuild	cApplication::GetMainIconHandle
+0x4a4b00	PS2 pair is cMemorySystem::FindBestBlockHigh; PC row is cFile::Write (WriteFile import call) in file.cpp = PS2 File Support.cpp (op192)	cMemorySystem::FindBestBlockHigh	cFile::Write
+0x505300	PS2 pair is cCollisionShell::~cCollisionShell; PC row is the scOBox constructor (zeroes members, no vptr store) (op192)	cCollisionShell::~cCollisionShell	scOBox::scOBox
+0x40a540	PS2 pair is cTrackLockData::UnlockAllTracksForUnlockedWorlds; PC row reads/writes the registry Language value (cGameManager::LanguageSetting) (op192)	cTrackLockData::UnlockAllTracksForUnlockedWorlds
+0x42c410	PS2 pair is cControllerConfig::cControllerConfig; PC row stores vtable 0x530670 = cMiniFigSelect constructor (op192)	cControllerConfig::cControllerConfig	cMiniFigSelect::cMiniFigSelect
+0x451800	PS2 pair is cSecondaryControls::AreControllersPresent; PC row is cLegoSkeleton::SetFeedback amid Minifigs.cpp rows (op192)	cSecondaryControls::AreControllersPresent
+0x43a2f0	PS2 pair is cReverbAreaManager ctor; PC row stores vtable 0x530e54 = cFoyerManager constructor (PS2 foyer.cpp) (op192)	cReverbAreaManager::cReverbAreaManager	cFoyerManager::cFoyerManager
