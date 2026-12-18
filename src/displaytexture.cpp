@@ -669,7 +669,8 @@ void cTexture::DropTopMipLevel()
 	}
 	m_width >>= 1;
 	m_height >>= 1;
-	m_mipMapLevels--;
+	int levels = m_mipMapLevels - 1;
+	m_mipMapLevels = levels;
 	m_d3d.m_bit5 = 1;
 	int i;
 	int j;
