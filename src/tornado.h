@@ -3,6 +3,7 @@
 
 #include "weapon.h"
 #include "maths.h"
+#include "bgra.h"
 
 class cSoundVoice;
 
@@ -18,7 +19,7 @@ struct sTornadoVertex {
 	sTornadoVertex() {}
 
 	Vector m_pos;       // 0x00
-	unsigned int m_col; // 0x0c
+	cBGRA m_col;        // 0x0c
 	float m_u;          // 0x10
 	float m_v;          // 0x14
 };
@@ -45,6 +46,15 @@ struct sTornadoQuad : public sTornadoQuadHead {
 		m_v[1].m_v = 0.0f;
 		m_v[2].m_v = 1.0f;
 		m_v[3].m_v = 1.0f;
+	}
+	// All four vertex colours from one colour taken by value (PS2 copies it into a parameter temporary, then reads it
+	// back byte by byte for each vertex). UNSURE-NAME
+	void SetColour(cBGRA p_col)
+	{
+		m_v[0].m_col = p_col;
+		m_v[1].m_col = p_col;
+		m_v[2].m_col = p_col;
+		m_v[3].m_col = p_col;
 	}
 	sTornadoQuad() : sTornadoQuadHead(2), m_flags(0) {}
 
