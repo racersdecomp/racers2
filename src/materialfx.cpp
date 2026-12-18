@@ -44,9 +44,6 @@ struct sFxVec3 : public Vector {
 	~sFxVec3() {}
 };
 
-struct sFxVec3Raw : public Vector {
-	~sFxVec3Raw() {}
-};
 
 
 
@@ -478,8 +475,8 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 	static sFxMatrix RotationMatrix2;
 	static sFxVec3 Translation;
 	static sFxVec3 Rotation;
-	static sFxVec3Raw Up;
-	static sFxVec3Raw Right;
+	static Vector Up;
+	static Vector Right;
 	cTextureUV uv;
 
 	if (p_mode == tMaterialCallbackDraw) {
