@@ -63,6 +63,7 @@ public:
 	void InitialiseObject();                           // slot 4 (0x43e100): create the body
 	int UpdateObject(float p_time);                  // VTable0x18: slot 6 (0x43e370)
 	void ShutDownObject();                           // slot 7 (0x43e330)
+	// FUNCTION: LEGORACERS2 0x445f30 FOLDED
 	int GetObjectSize() { return sizeof(*this); }     // 0x445f30 (shared)
 	// PS2 cLegoBergRacer::GetPosition / GetOrientation (Lego Berg Racer.cpp): the Berg overrides them
 	// with cLegoRacer's bodies; the copies fold into cLegoRacer's.

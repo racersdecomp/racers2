@@ -146,7 +146,7 @@ sTimeBarHandle* TimeBar_Start(const String24& p_name)
 	return 0;
 }
 // FUNCTION: LEGORACERS2 0x4e74c0
-cTimeBar::cTimeBar()
+inline cTimeBar::cTimeBar()
 {
 	sFileName fontName;
 	float scale;
