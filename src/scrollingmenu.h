@@ -126,13 +126,6 @@ struct sInitScrollingMenuTier {
 	int m_loop;     // 0x0c
 };
 
-// Corners of a box: the centre is half their sum, with y negated.
-struct sMenuBox {
-	char m_unk0x00[0xc]; // 0x00
-	Vector m_a;           // 0x0c
-	Vector m_b;           // 0x18
-};
-
 
 // SIZE 0x230c at least
 class cScrollingMenu {
@@ -227,7 +220,7 @@ public:
 	void AddItem(sInitScrollingMenuItem& p_desc, int p_mask); // add an item
 	void SetFont(cFont* p_font);
 	void FindModelParams(cModel* p_model, sMenuItemInternal* p_item); // scale and offset from the model's bounds
-	void FindCarDisplayOffset(sMenuBox* p_box, Vector& p_out);
+	void FindCarDisplayOffset(sBrickCreationWrapper* p_box, Vector& p_out);
 	void CalculateRotationQuat(Quaternion& p_out, int p_degrees);
 	void EndBuild();
 	void Show(int p_a, int p_b);

@@ -15,7 +15,7 @@
 
 // The sphere touches a corner (p_rel = centre - corner): adds the corner contact. Shared by both corner cases.
 // The squared length is computed here, not by the caller.
-inline int AddCornerContact(const scTriangle* p_tri, const scSphere& p_sphere, Vector& p_rel, sHullVertex* p_vertex, scColl& p_coll)
+inline int AddCornerContact(const scTriangle* p_tri, const scSphere& p_sphere, Vector& p_rel, scVertex* p_vertex, scColl& p_coll)
 {
 	float r2 = p_rel.Dot(p_rel);
 	if (r2 > p_sphere.m_radiusSq) {
@@ -89,14 +89,14 @@ int scTriangle::Intersect(const scSphere& p_sphere, float p_dist, scColl& p_coll
 
 inline void FreeVertex(scColl* p_h, int p_i)
 {
-	p_h->m_verts[p_i] = (sHullVertex*) p_h->m_freeHeads[1];
+	p_h->m_verts[p_i] = (scVertex*) p_h->m_freeHeads[1];
 	p_h->m_freeHeads[1] = p_i;
 	p_h->m_numB--;
 }
 
 // A new vertex feature (not already a feature, an edge end or a corner of a feature triangle).
 // FUNCTION: LEGORACERS2 0x50b910
-inline cCollisionInfo* scColl::AddPointCollision(const sHullVertex* p_v)
+inline cCollisionInfo* scColl::AddPointCollision(const scVertex* p_v)
 {
 	if (FindPoint(p_v) >= 0) {
 		return 0;
@@ -146,7 +146,7 @@ int AddSphereFaceContact(const scTriangle* p_tri, const Vector* p_normal, float 
 }
 
 // FUNCTION: LEGORACERS2 0x50bbd0
-inline int scColl::FindEdgeWithPoint(const sHullVertex* p_v) const
+inline int scColl::FindEdgeWithPoint(const scVertex* p_v) const
 {
 	int n = m_numC;
 	const scEdge* edge = m_edges;
@@ -159,9 +159,9 @@ inline int scColl::FindEdgeWithPoint(const sHullVertex* p_v) const
 }
 
 // FUNCTION: LEGORACERS2 0x50bc00
-inline int scColl::FindPoint(const sHullVertex* p_v) const
+inline int scColl::FindPoint(const scVertex* p_v) const
 {
-	const sHullVertex* const* v = m_verts;
+	const scVertex* const* v = m_verts;
 	int n = m_numB;
 	for (; n > 0; n--, v++) {
 		if (*v == p_v) {
@@ -174,8 +174,8 @@ inline int scColl::FindPoint(const sHullVertex* p_v) const
 // FUNCTION: LEGORACERS2 0x50bc30
 inline void scColl::FreeEdge(int p_i)
 {
-	m_edges[p_i].m_a = (sHullVertex*) m_freeHeads[0];
-	m_edges[p_i].m_b = (sHullVertex*) m_freeHeads[0];
+	m_edges[p_i].m_a = (scVertex*) m_freeHeads[0];
+	m_edges[p_i].m_b = (scVertex*) m_freeHeads[0];
 	m_freeHeads[0] = p_i;
 	m_numC--;
 }
@@ -190,7 +190,7 @@ inline void scColl::FreeEdgeCollision(cCollisionInfo* p_rec)
 // PS2 scColl::AddEdgeCollision(const scVertex*, const scVertex*, const scTriangle*) (multidef in scTriangle.cpp =
 // inline): a new edge feature a - b, 0 when the edge is known, an edge of a feature face or the list is full. The
 // sphere test passes no triangle (PS2 0x22ad74: a3 = 0); the box test passes the triangle, which links a known edge.
-inline cCollisionInfo* scColl::AddEdgeCollision(sHullVertex* p_a, sHullVertex* p_b, const scTriangle* p_tri)
+inline cCollisionInfo* scColl::AddEdgeCollision(scVertex* p_a, scVertex* p_b, const scTriangle* p_tri)
 {
 	int known = FindEdge(p_a, p_b);
 	if (p_tri == 0) {
@@ -242,7 +242,7 @@ inline cCollisionInfo* scColl::AddEdgeCollision(sHullVertex* p_a, sHullVertex* p
 
 // this = a * (1 - t) + b * t
 // FUNCTION: LEGORACERS2 0x50c9b0
-inline int sHullVertex::Interpolate(sHullVertex* p_v0, sHullVertex* p_v1, float p_t)
+inline int scVertex::Interpolate(scVertex* p_v0, scVertex* p_v1, float p_t)
 {
 	float inv = 1.0f - p_t;
 	m_position.m_x = p_t * p_v1->m_position.m_x + inv * p_v0->m_position.m_x;
@@ -258,7 +258,7 @@ inline int sHullVertex::Interpolate(sHullVertex* p_v0, sHullVertex* p_v1, float 
 // The sphere touches the edge a - b at the fraction p_t along it: adds an edge feature with the
 // interpolated normal. Returns 0 when the edge is already known or an edge of a feature triangle.
 // FUNCTION: LEGORACERS2 0x50bc70
-int AddSphereEdgeContact(const scTriangle* p_tri, const scSphere* p_sphere, sHullVertex* p_v0, sHullVertex* p_v1, const Vector* p_unused2, sHullVertex* p_unused3, float p_t, scColl* p_hits)
+int AddSphereEdgeContact(const scTriangle* p_tri, const scSphere* p_sphere, scVertex* p_v0, scVertex* p_v1, const Vector* p_unused2, scVertex* p_unused3, float p_t, scColl* p_hits)
 {
 	cCollisionInfo* rec = p_hits->AddEdgeCollision(p_v0, p_v1, 0);
 	if (rec == 0) {
@@ -268,7 +268,7 @@ int AddSphereEdgeContact(const scTriangle* p_tri, const scSphere* p_sphere, sHul
 	rec->m_tri = 1;
 	rec->m_index = p_tri - pTrianglesArray;
 
-	sHullVertex hit;
+	scVertex hit;
 	hit.Interpolate(p_v0, p_v1, p_t);
 	rec->m_pointA = hit.m_position;
 	rec->m_normal = hit.m_normal;
@@ -296,12 +296,12 @@ int AddSphereEdgeContact(const scTriangle* p_tri, const scSphere* p_sphere, sHul
 
 // The triangle slot that has p_a or p_b as a corner.
 // FUNCTION: LEGORACERS2 0x50bea0
-inline int scColl::FindPlaneWithEdge(sHullVertex* p_v0, sHullVertex* p_v1)
+inline int scColl::FindPlaneWithEdge(scVertex* p_v0, scVertex* p_v1)
 {
 	int n = m_numA;
 	const scTriangle** t = m_tris;
 	for (; n > 0; n--, t++) {
-		sHullVertex* const* v = (*t)->m_verts;
+		scVertex* const* v = (*t)->m_verts;
 		int j;
 		for (j = 0; j < 3; j++, v++) {
 			if (*v == p_v0 || *v == p_v1) {
@@ -313,7 +313,7 @@ inline int scColl::FindPlaneWithEdge(sHullVertex* p_v0, sHullVertex* p_v1)
 }
 
 // FUNCTION: LEGORACERS2 0x50bef0
-int scColl::FindEdge(sHullVertex* p_v0, sHullVertex* p_v1)
+int scColl::FindEdge(scVertex* p_v0, scVertex* p_v1)
 {
 	int left = m_numC;
 	scEdge* edge = m_edges;
@@ -327,17 +327,17 @@ int scColl::FindEdge(sHullVertex* p_v0, sHullVertex* p_v1)
 
 // Frees the vertex features of a and b (an edge covers its end points).
 // FUNCTION: LEGORACERS2 0x50bf30
-void scColl::DeleteEdgeLinks(sHullVertex* p_v0, sHullVertex* p_v1)
+void scColl::DeleteEdgeLinks(scVertex* p_v0, scVertex* p_v1)
 {
 	int i = FindPoint(p_v0);
 	if (i >= 0) {
-		m_verts[i] = (sHullVertex*) m_freeHeads[1];
+		m_verts[i] = (scVertex*) m_freeHeads[1];
 		m_freeHeads[1] = i;
 		m_numB--;
 	}
 	i = FindPoint(p_v1);
 	if (i >= 0) {
-		m_verts[i] = (sHullVertex*) m_freeHeads[1];
+		m_verts[i] = (scVertex*) m_freeHeads[1];
 		m_freeHeads[1] = i;
 		m_numB--;
 	}
@@ -405,18 +405,18 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, cColli
 
 // The corner with the smallest dot product with p_dir.
 // FUNCTION: LEGORACERS2 0x50c390
-sHullVertex* scTriangle::FindMin(const Vector& p_dir) const
+scVertex* scTriangle::FindMin(const Vector& p_dir) const
 {
-	sHullVertex* v0 = m_verts[0];
+	scVertex* v0 = m_verts[0];
 	float d0 = v0->m_position.m_x * p_dir.m_x + v0->m_position.m_y * p_dir.m_y + v0->m_position.m_z * p_dir.m_z;
-	sHullVertex* best = v0;
-	sHullVertex* v1 = m_verts[1];
+	scVertex* best = v0;
+	scVertex* v1 = m_verts[1];
 	float d1 = v1->m_position.m_x * p_dir.m_x + v1->m_position.m_y * p_dir.m_y + v1->m_position.m_z * p_dir.m_z;
 	if (d1 < d0) {
 		best = v1;
 		d0 = d1;
 	}
-	sHullVertex* v2 = m_verts[2];
+	scVertex* v2 = m_verts[2];
 	if (v2->m_position.m_x * p_dir.m_x + v2->m_position.m_y * p_dir.m_y + v2->m_position.m_z * p_dir.m_z < d0) {
 		return v2;
 	}
@@ -475,7 +475,7 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 	case 1:
 	case 2:
 	case 3: {
-		sHullVertex* v = FindMin(axis);
+		scVertex* v = FindMin(axis);
 		cCollisionInfo* rec = p_coll.AddPointCollision(v);
 		if (rec != 0) {
 			rec->m_pointA = v->m_position;
@@ -509,8 +509,8 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 		int edge = kind - 4;
 		int axisIdx = edge / 3;
 		int k = edge - axisIdx * 3;
-		sHullVertex* vb = m_verts[second[k]];
-		sHullVertex* va = m_verts[first[k]];
+		scVertex* vb = m_verts[second[k]];
+		scVertex* va = m_verts[first[k]];
 		cCollisionInfo* rec = p_coll.AddEdgeCollision(vb, va, this);
 		if (rec != 0) {
 			Vector corner;
@@ -535,7 +535,7 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 			if (rec == 0) {
 				return 0;
 			}
-			sHullVertex tmp;
+			scVertex tmp;
 			tmp.Interpolate(vb, va, t);
 			rec->m_pointA = tmp.m_position;
 			return 1;
@@ -549,7 +549,7 @@ int scTriangle::Intersect(const scOBox& p_box, scColl& p_coll) const
 
 // The triangle slot that has p_v as a corner.
 // FUNCTION: LEGORACERS2 0x50ca30
-inline int scColl::FindPlaneWithPoint(const sHullVertex* p_v) const
+inline int scColl::FindPlaneWithPoint(const scVertex* p_v) const
 {
 	const scTriangle* const* t = m_tris;
 	int n = m_numA;

@@ -137,7 +137,7 @@ struct sControllerTimeVal {
 
 // Times in seconds + microseconds and in game ticks.
 // SIZE 0x18
-struct sControllerTime {
+struct cPhysicsTimeInfo {
 	sControllerTimeVal m_real; // 0x00 timer time
 	sControllerTimeVal m_game; // 0x08 timer time minus time spent paused
 	unsigned int m_ticks;     // 0x10 timer time in ticks (m_rate per second)
@@ -207,13 +207,13 @@ struct sControlInterfaceData {
 	cInputDevice* m_mouse;                  // 0x60 device of the mouse bindings. UNSURE-NAME
 	volatile int m_paused;                  // 0x64
 	int m_mirrorSteering;                   // 0x68 negate axis 0 (mirror mode cheat). UNSURE-NAME
-	sControllerTime m_pauseTime;            // 0x6c
+	cPhysicsTimeInfo m_pauseTime;            // 0x6c
 	sControllerTimeVal m_pausedTime;        // 0x84 time spent paused
 	int m_unk0x8c;                          // 0x8c
 	int m_unk0x90;                          // 0x90
 	unsigned int m_pausedTicks;             // 0x94
 	int m_unk0x98;                          // 0x98
-	sControllerTime m_retryStart;           // 0x9c time the retry interval started. UNSURE-NAME
+	cPhysicsTimeInfo m_retryStart;           // 0x9c time the retry interval started. UNSURE-NAME
 	sControllerTimeVal m_retryElapsed;      // 0xb4 real time since m_retryStart. UNSURE-NAME
 	int m_unk0xbc;                          // 0xbc
 	int m_unk0xc0;                          // 0xc0
@@ -244,7 +244,7 @@ public:
 	void AssignControls(cObject* p_owner, int p_device, int p_record, int p_defaults);
 	void AddNewMapping(cObject* p_owner, int p_device, const cControllerMapper& p_binding);
 	void ReadController(cObject* p_owner, sRawInput& p_state, int p_device, int p_live);
-	void GetTime(sControllerTime& p_time);
+	void GetTime(cPhysicsTimeInfo& p_time);
 	void GetCompletelyRealTimePhysicsFrame(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks);
 	unsigned int GetRealTimeInputFrame();
 	int PollInputDevices(int p_force);

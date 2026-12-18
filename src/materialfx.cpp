@@ -589,26 +589,26 @@ int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 // FUNCTION: LEGORACERS2 0x45f610
 void cGameManager::RegisterMaterialAnimators()
 {
-	gpRenderer->RegisterMaterialAnimator((unsigned char*) "CRYSTL", (tMaterialCallback) CrystalMaterialAnimator);
-	gpRenderer->RegisterMaterialAnimator((unsigned char*) "CRYSTL1", (tMaterialCallback) FUN_0045e2b0);
-	gpRenderer->RegisterMaterialAnimator((unsigned char*) "CRYSTL2", (tMaterialCallback) CrystalMaterialAnimator2);
-	gpRenderer->RegisterMaterialAnimator((unsigned char*) "SHIELD", (tMaterialCallback) ShieldMaterialAnimator);
-	gpRenderer->RegisterMaterialAnimator((unsigned char*) "MSHIELD", (tMaterialCallback) MechShieldMaterialAnimator);
-	gpRenderer->RegisterMaterialAnimator((unsigned char*) "SHAFTS", (tMaterialCallback) ShaftsMaterialAnimator);
-	gpRenderer->RegisterMaterialAnimator((unsigned char*) "TRACKS", (tMaterialCallback) TankTrackMaterialAnimator);
-	gpRenderer->RegisterMaterialAnimator((unsigned char*) "PORTAL", (tMaterialCallback) PortalMaterialAnimator);
+	gpRenderer->RegisterMaterialAnimator((unsigned char*) "CRYSTL", CrystalMaterialAnimator);
+	gpRenderer->RegisterMaterialAnimator((unsigned char*) "CRYSTL1", FUN_0045e2b0);
+	gpRenderer->RegisterMaterialAnimator((unsigned char*) "CRYSTL2", CrystalMaterialAnimator2);
+	gpRenderer->RegisterMaterialAnimator((unsigned char*) "SHIELD", ShieldMaterialAnimator);
+	gpRenderer->RegisterMaterialAnimator((unsigned char*) "MSHIELD", MechShieldMaterialAnimator);
+	gpRenderer->RegisterMaterialAnimator((unsigned char*) "SHAFTS", ShaftsMaterialAnimator);
+	gpRenderer->RegisterMaterialAnimator((unsigned char*) "TRACKS", TankTrackMaterialAnimator);
+	gpRenderer->RegisterMaterialAnimator((unsigned char*) "PORTAL", PortalMaterialAnimator);
 }
 
 // Unregisters them.
 // FUNCTION: LEGORACERS2 0x45f6c0
 void cGameManager::UnregisterMaterialAnimators()
 {
-	gpRenderer->UnregisterMaterialAnimator((tMaterialCallback) PortalMaterialAnimator);
-	gpRenderer->UnregisterMaterialAnimator((tMaterialCallback) TankTrackMaterialAnimator);
-	gpRenderer->UnregisterMaterialAnimator((tMaterialCallback) ShaftsMaterialAnimator);
-	gpRenderer->UnregisterMaterialAnimator((tMaterialCallback) MechShieldMaterialAnimator);
-	gpRenderer->UnregisterMaterialAnimator((tMaterialCallback) ShieldMaterialAnimator);
-	gpRenderer->UnregisterMaterialAnimator((tMaterialCallback) CrystalMaterialAnimator2);
-	gpRenderer->UnregisterMaterialAnimator((tMaterialCallback) FUN_0045e2b0);
-	gpRenderer->UnregisterMaterialAnimator((tMaterialCallback) CrystalMaterialAnimator);
+	gpRenderer->UnregisterMaterialAnimator(PortalMaterialAnimator);
+	gpRenderer->UnregisterMaterialAnimator(TankTrackMaterialAnimator);
+	gpRenderer->UnregisterMaterialAnimator(ShaftsMaterialAnimator);
+	gpRenderer->UnregisterMaterialAnimator(MechShieldMaterialAnimator);
+	gpRenderer->UnregisterMaterialAnimator(ShieldMaterialAnimator);
+	gpRenderer->UnregisterMaterialAnimator(CrystalMaterialAnimator2);
+	gpRenderer->UnregisterMaterialAnimator(FUN_0045e2b0);
+	gpRenderer->UnregisterMaterialAnimator(CrystalMaterialAnimator);
 }

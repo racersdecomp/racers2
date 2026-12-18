@@ -28,7 +28,7 @@ public:
 	void* InternalMalloc(unsigned int p_size, unsigned int p_front);
 	void InternalFree(void* p_ptr);
 	void InternalFixgpCurr();
-	sMemBlock* FindNextFit(sMemBlock** p_start, unsigned int p_units);
+	sMemBlock* FindBestBlock(sMemBlock** p_start, unsigned int p_units);
 	sMemBlock* FindFromEnd(sMemBlock** p_start, unsigned int p_units);
 	void InitBlock(sMemBlock* p_block, void* p_end, unsigned int p_size);
 	int FreeSpaceRemaining();

@@ -56,7 +56,7 @@ char* scAABBtree::Read(char* p_base)
 }
 
 // FUNCTION: LEGORACERS2 0x4fa9e0
-void scTriangle::ResetIndices(sHullVertex* p_new, sHullVertex* p_old)
+void scTriangle::ResetIndices(scVertex* p_new, scVertex* p_old)
 {
 	m_verts[0] = p_new + (m_verts[0] - p_old);
 	m_verts[1] = p_new + (m_verts[1] - p_old);
@@ -64,7 +64,7 @@ void scTriangle::ResetIndices(sHullVertex* p_new, sHullVertex* p_old)
 }
 
 // FUNCTION: LEGORACERS2 0x4faa50
-void scMesh::ResetTriangleIndices(sHullVertex* p_old)
+void scMesh::ResetTriangleIndices(scVertex* p_old)
 {
 	for (int i = 0; i < m_numTris; i++) {
 		m_tris[i].ResetIndices(m_verts, p_old);
@@ -76,8 +76,8 @@ char* scMesh::Read(char* p_base)
 {
 	m_tris = (scTriangle*) (m_numTris ? p_base : 0);
 	char* next = p_base + m_numTris * 0x1c;
-	sHullVertex* old = m_verts;
-	m_verts = (sHullVertex*) (m_numVerts ? next : 0);
+	scVertex* old = m_verts;
+	m_verts = (scVertex*) (m_numVerts ? next : 0);
 	int size = m_numVerts * 0x18;
 	ResetTriangleIndices(old);
 	return size + next;

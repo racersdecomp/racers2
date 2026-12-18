@@ -3875,10 +3875,10 @@ controller.h	sControlInterfaceData	m_unk0xd0	m_unk0xd0	KEEP-PLACEHOLDER		placeho
 controller.h	sControlInterfaceData	m_unk0xd4	m_unk0xd4	KEEP-PLACEHOLDER		placeholder, no PS2 name at its offset
 controller.h	sControlInterfaceData	m_mutex	m_Mutex	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 controller.h	sControlInterfaceData	m_unk0xdc	m_unk0xdc	KEEP-PLACEHOLDER		placeholder, no PS2 name at its offset
-controller.h	sControllerTime	m_real	m_Real	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-controller.h	sControllerTime	m_game	m_Game	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-controller.h	sControllerTime	m_ticks	m_Ticks	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-controller.h	sControllerTime	m_gameTicks	m_GameTicks	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+controller.h	cPhysicsTimeInfo	m_real	m_Real	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+controller.h	cPhysicsTimeInfo	m_game	m_Game	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+controller.h	cPhysicsTimeInfo	m_ticks	m_Ticks	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+controller.h	cPhysicsTimeInfo	m_gameTicks	m_GameTicks	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 controller.h	sControllerTimeVal	m_sec	m_Sec	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 controller.h	sControllerTimeVal	m_usec	m_Usec	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 corkscrew.h	sCorkQuad	m_flags	m_Flags	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
@@ -4078,8 +4078,8 @@ gameview.h	sHudColor	m_r	m_R	PS2-STYLE-GUESS		guess: no PS2 members in this clas
 gameview.h	sHudColor	m_g	m_G	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 gameview.h	sHudColor	m_b	m_B	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 gameview.h	sHudColor	m_a	m_A	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-hullmodel.h	sHullVertex	m_position	m_Position	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-hullmodel.h	sHullVertex	m_normal	m_Normal	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+hullmodel.h	scVertex	m_position	m_Position	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
+hullmodel.h	scVertex	m_normal	m_Normal	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 icecrystal.h	sIceShard	m_head	m_Head	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 icecrystal.h	sIceShard	m_vertices	m_Vertices	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 icecrystal.h	sIceShard	m_centre	m_Centre	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
@@ -4605,9 +4605,6 @@ memmanager.h	sMemBlock	m_next	m_pNext	PS2-STYLE-GUESS		guess: no PS2 members in 
 memmanager.h	sMemBlock	m_prev	m_pPrev	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 memmanager.h	sMemBlock	m_size	m_Size	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 memmanager.h	sMemBlock	m_unk0x0c	m_unk0x0c	KEEP-PLACEHOLDER		placeholder, no PS2 name at its offset
-scrollingmenu.h	sMenuBox	m_unk0x00	m_unk0x00	KEEP-PLACEHOLDER		placeholder, no PS2 name at its offset
-scrollingmenu.h	sMenuBox	m_a	m_A	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
-scrollingmenu.h	sMenuBox	m_b	m_B	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 scrollingmenu.h	sMenuItemInternal	m_prev	m_Prev	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 scrollingmenu.h	sMenuItemInternal	m_next	m_Next	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_
 scrollingmenu.h	sMenuItemInternal	m_texture	m_Texture	PS2-STYLE-GUESS		guess: no PS2 members in this class, kept m_

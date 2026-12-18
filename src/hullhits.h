@@ -30,8 +30,8 @@ struct sSatAxis {
 struct scEdge {
 	int ComputeDepthAndNormal(scOBox* p_box, cCollisionInfo* p_out);
 
-	const sHullVertex* m_a;   // 0x00
-	const sHullVertex* m_b;   // 0x04
+	const scVertex* m_a;   // 0x00
+	const scVertex* m_b;   // 0x04
 	const scTriangle* m_c; // 0x08
 	const scTriangle* m_d; // 0x0c
 };
@@ -69,23 +69,23 @@ struct sCollisionInfoSlot {
 // PS2 scColl (scTriangle.cpp: AddPointCollision, FindCoplanarPlane).
 // SIZE 0x1a9c
 struct scColl {
-	cCollisionInfo* AddPointCollision(const sHullVertex* p_v);                 // a new vertex feature, 0 if there is one already or no room
-	cCollisionInfo* AddEdgeCollision(sHullVertex* p_a, sHullVertex* p_b, const scTriangle* p_tri); // PS2 AddEdgeCollision(const scVertex*, const scVertex*, const scTriangle*) (multidef: inline in hulltriangle.cpp)
-	int FindEdgeWithPoint(const sHullVertex* p_v) const;                 // PS2 FindEdgeWithPoint(const scVertex*) const: edge slot that has p_v as an end, -1
-	int FindPoint(const sHullVertex* p_v) const;                         // PS2 FindPoint(const scVertex*) const: vertex slot of p_v, -1
+	cCollisionInfo* AddPointCollision(const scVertex* p_v);                 // a new vertex feature, 0 if there is one already or no room
+	cCollisionInfo* AddEdgeCollision(scVertex* p_a, scVertex* p_b, const scTriangle* p_tri); // PS2 AddEdgeCollision(const scVertex*, const scVertex*, const scTriangle*) (multidef: inline in hulltriangle.cpp)
+	int FindEdgeWithPoint(const scVertex* p_v) const;                 // PS2 FindEdgeWithPoint(const scVertex*) const: edge slot that has p_v as an end, -1
+	int FindPoint(const scVertex* p_v) const;                         // PS2 FindPoint(const scVertex*) const: vertex slot of p_v, -1
 	void FreeEdge(int p_i);                                              // free edge slot p_i (UNSURE-NAME; PS2 frees inline, no symbol)
 	void FreeEdgeCollision(cCollisionInfo* p_rec);                  // free the edge slot whose contact record is p_rec (inline; UNSURE-NAME)
-	int FindPlaneWithEdge(sHullVertex* p_a, sHullVertex* p_b);     // triangle slot that has p_a or p_b as a vertex, -1
-	int FindEdge(sHullVertex* p_a, sHullVertex* p_b);     // edge slot of the edge a - b, -1
-	void DeleteEdgeLinks(sHullVertex* p_a, sHullVertex* p_b);            // free the vertex slots of a and b (UNSURE-NAME; PS2 inlines it: two FindPoint)
-	int FindPlaneWithPoint(const sHullVertex* p_v) const;                // PS2 FindPlaneWithPoint(const scVertex*) const: triangle slot that has p_v as a vertex, -1
+	int FindPlaneWithEdge(scVertex* p_a, scVertex* p_b);     // triangle slot that has p_a or p_b as a vertex, -1
+	int FindEdge(scVertex* p_a, scVertex* p_b);     // edge slot of the edge a - b, -1
+	void DeleteEdgeLinks(scVertex* p_a, scVertex* p_b);            // free the vertex slots of a and b (UNSURE-NAME; PS2 inlines it: two FindPoint)
+	int FindPlaneWithPoint(const scVertex* p_v) const;                // PS2 FindPlaneWithPoint(const scVertex*) const: triangle slot that has p_v as a vertex, -1
 	int FindCoplanarPlane(const Vector& p_normal) const;           // triangle slot whose normal is nearly p_normal, -1
 	void RemoveSpuriousCollisions(cCollisionInfo* p_contacts, int& p_count); // drops contacts on the front side that another contact opposes (this unused)
 	void DeletePlaneLinks(const scTriangle* p_tri);                  // drop the vertex and edge features of a triangle's corners
 	cCollisionInfo* AddPlaneCollision(const scTriangle* p_tri);          // PS2 AddPlaneCollision(const scTriangle*) (multidef, inline in hulltriangle.cpp)
 
 	scEdge m_edges[0x20]; // 0x000
-	const sHullVertex* m_verts[0x20]; // 0x200
+	const scVertex* m_verts[0x20]; // 0x200
 	const scTriangle* m_tris[0x10]; // 0x280
 	int m_freeHeads[3];        // 0x2c0 free list heads of the edge, vertex and triangle slots (-1) (UNSURE-NAME)
 	scOBox* m_box;        // 0x2cc the box being tested (0 for a sphere)
@@ -98,6 +98,6 @@ struct scColl {
 };
 
 inline int AddSphereFaceContact(const scTriangle* p_tri, const Vector* p_normal, float p_radius, const Vector* p_centre, float p_dist, scColl* p_hits); // UNSURE-NAME
-inline int AddSphereEdgeContact(const scTriangle* p_tri, const scSphere* p_sphere, sHullVertex* p_a, sHullVertex* p_b, const Vector* p_unused2, sHullVertex* p_unused3, float p_t, scColl* p_hits); // UNSURE-NAME
+inline int AddSphereEdgeContact(const scTriangle* p_tri, const scSphere* p_sphere, scVertex* p_a, scVertex* p_b, const Vector* p_unused2, scVertex* p_unused3, float p_t, scColl* p_hits); // UNSURE-NAME
 
 #endif // HULLHITS_H
