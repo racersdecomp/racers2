@@ -32,11 +32,11 @@ struct sDescMobileFlags {
 	sDescMobileFlags(unsigned int p_word) { *(unsigned int*) this = p_word; }
 	sDescMobileFlags(unsigned int p_bit0, unsigned int p_bit1, unsigned int p_rest)
 	{
-		// each value named in an int local before the bit-field store (I68): the original merge form
+		// bit0 named in an int local before the bit-field store (I68): the original merge form. Only bit0:
+		// a local for bit1 too makes the ctor 73 IL, over its 68 share inside cExplosionManager::Initialise.
 		int v0 = p_bit0;
 		m_bit0 = v0;
-		int v1 = p_bit1;
-		m_bit1 = v1;
+		m_bit1 = p_bit1;
 		m_rest = p_rest;
 	}
 
