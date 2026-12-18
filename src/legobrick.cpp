@@ -50,7 +50,6 @@ cDetachedBricksManager gDetachedBricksManager;
 // SIZE 0xf8
 struct sInitLegoCarBrick : public sInitGeneralMobile {
 	sInitLegoCarBrick(const sInitGeneralMobile& p_head, cCarBrickManager* p_owner) : sInitGeneralMobile(p_head), m_owner(p_owner), m_entry(0) {}
-	~sInitLegoCarBrick() {}
 
 	cCarBrickManager* m_owner; // 0xf0
 	sBrickCreationInfo* m_entry;  // 0xf4
