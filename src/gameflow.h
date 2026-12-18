@@ -87,10 +87,8 @@ class cGmMoviePlayer {
 public:
 
 	virtual void PlayVideo(const char* p_name, int p_loop); // 0x49a3e0
-	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void StopVideo() {}                             // 0x479030
-	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int IsVideoPlaying() { return 0; }                   // 0x473140
+	virtual void StopVideo();                               // 0x479030
+	virtual int IsVideoPlaying();                   // 0x473140
 };
 cGmMoviePlayer* GetVideoPlayer();
 
