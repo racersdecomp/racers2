@@ -284,7 +284,8 @@ int AddSphereEdgeContact(const scTriangle* p_tri, const scSphere* p_sphere, scVe
 	rec->m_Normal *= 1.0f / len;
 	rec->m_DepthDir = rec->m_Normal;
 	rec->m_Depth = p_sphere->FindCollisionDepth(rec->m_PointA, rec->m_Normal);
-	// match-only DEAD-DEBUG-PAD: compiled-out debug drawing of the hit triangle (PS2 scTriangle::Draw). Nothing
+	// match-only DEAD-DEBUG-PAD (RECONSTRUCTION: the PS2 sphere-edge path of scTriangle::Intersect, AddEdgeCollision ->
+	// Interpolate -> FindCollisionDepth, has no Draw call or hook read): compiled-out debug drawing of the hit triangle. Nothing
 	// executes; the empty inline site makes the inliner call the Dot above.
 	if (0) {
 		if (pDebugStaticPhysics != 0) {
@@ -386,7 +387,8 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, cColli
 						p_out.m_FeatureFlags |= 2;
 						p_out.m_FeatureFlags = (unsigned short) ((this - pTrianglesArray) * 4) | (p_out.m_FeatureFlags & 3);
 						p_out.m_DepthDir = m_Normal;
-						// match-only DEAD-DEBUG-PAD: compiled-out debug drawing of the hit triangle (PS2 scTriangle::Draw).
+						// match-only DEAD-DEBUG-PAD (RECONSTRUCTION: PS2 scTriangle::RayIntersect has no callees and no hook read):
+						// compiled-out debug drawing of the hit triangle.
 						// Nothing executes; its size raises the inline budget so the cross products below inline as in the original.
 						if (0) {
 							if (pDebugStaticPhysics != 0) {
