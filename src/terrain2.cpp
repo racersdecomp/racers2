@@ -1153,9 +1153,11 @@ void cTerrain2::CreateMipEdges()
 
 		int x = tiles->m_mip[i].m_width;
 		int height = tiles->m_mip[i].m_height;
-		int perTile = (x + height) * 2;
+		int zEdge = tiles->m_mip[i].m_height;
+		int level = x + height;
+		int coarse = x + height;
+		int perTile = level + coarse;
 		int count = m_tileCount;
-		int level = x + tiles->m_mip[i].m_height;
 		unsigned short* edges =
 			(unsigned short*) cMemorySystem::GetMemorySys()->GetMemory(count * perTile * 2, "Terrain Edge Mip Data");
 		int tileIndex = 0;
@@ -1174,7 +1176,7 @@ void cTerrain2::CreateMipEdges()
 				}
 
 				sMapGrid* mip = &tile->m_mip[i];
-				mip->m_maxZEdge = height;
+				mip->m_maxZEdge = zEdge;
 				mip->m_minZCoarseEdge = -1;
 				mip->m_minXCoarseEdge = -1;
 				mip->m_minZEdge = -1;
@@ -1182,7 +1184,7 @@ void cTerrain2::CreateMipEdges()
 				mip->m_edges = &edges[tileIndex * perTile];
 				mip->m_maxXCoarseEdge = level;
 				mip->m_maxXEdge = 0;
-				mip->m_maxZCoarseEdge = level + height;
+				mip->m_maxZCoarseEdge = coarse + height;
 				if (left) {
 					mip->m_minXEdge = &left->m_edges[left->m_maxXEdge] - mip->m_edges;
 					mip->m_minXCoarseEdge = &left->m_edges[left->m_maxXCoarseEdge] - mip->m_edges;
