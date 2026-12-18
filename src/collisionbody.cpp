@@ -39,9 +39,10 @@ cCollisionShell::cCollisionShell(cTerrain2* p_source)
 	Vector tmp1;
 	Vector tmp2;
 	m_bounds = scBoundingVolume(m_shape.GetPmin(), m_shape.GetPmax());
-	// match-only DEAD-DEBUG-PAD: a reconstruction of the compiled-out collision debug code (it points the debug
-	// physics hooks at the matching part of this shell). It emits nothing but counts toward the inline budget of
-	// the bounds constructor, so it must contain no calls.
+	// match-only DEAD-DEBUG-PAD (RECONSTRUCTION, B16 son319): the PS2 constructor (scShell.cpp, 260 B) has no such
+	// block and nothing in the PS2 build reads these hooks, so the statements are NOT evidenced; they model
+	// compiled-out collision debug code (it points the debug physics hooks at the matching part of this shell).
+	// It emits nothing but counts toward the inline budget of the bounds constructor, so it must contain no calls.
 	if (0) {
 		for (int i = 0; i < m_childs.m_numChildren; i++) {
 			cCollisionShell* child = m_childs.m_shells[m_childs.m_shellIndices[i]];
