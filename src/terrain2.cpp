@@ -672,12 +672,11 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 
 	unsigned int k;
 	for (i = 0; i < (unsigned int) m_TileCount - 1; i++) {
-		sTerrainTile** table = m_ppTextureOrder;
-		sTerrainTile* previous = table[i];
+		sTerrainTile* previous = m_ppTextureOrder[i];
 		unsigned int next = i + 1;
 		unsigned int b;
 		for (b = next; b < (unsigned int) m_TileCount; b++) {
-			sTerrainTile* other = table[b];
+			sTerrainTile* other = m_ppTextureOrder[b];
 			for (k = 0; k < 4; k++) {
 				if (previous->m_Layers[k] != other->m_Layers[k]) {
 					break;
@@ -690,10 +689,9 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 		}
 
 		if (b < (unsigned int) m_TileCount && b != next) {
-			sTerrainTile* swap = table[b];
-			sTerrainTile* other = table[next];
-			table[next] = swap;
-			m_ppTextureOrder[b] = other;
+			sTerrainTile* swap = m_ppTextureOrder[next];
+			m_ppTextureOrder[next] = m_ppTextureOrder[b];
+			m_ppTextureOrder[b] = swap;
 		}
 	}
 
