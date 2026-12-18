@@ -76,10 +76,10 @@ void cSea::InitialiseObject()
 	m_TextureScale = 0.015625f;
 	CreateRequiredGrids();
 
-	material.m_Diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_Ambient = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_Specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_Emissive = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_Diffuse = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_Ambient = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_Specular = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_Emissive = sColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_Power = 0.0f;
 	material.m_TransparencyType = tAdditiveAlpha;
 	cRenderer* renderer;

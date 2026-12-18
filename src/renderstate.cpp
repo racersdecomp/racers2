@@ -7,6 +7,9 @@
 #include "display.h"
 #include "renderstate.h"
 
+// UNIT-COUNT-PAD: 4 symbols; the file-context tie (G10) of BuildSingleMapMaterial 0x4e2850 (tools/header_pads.tsv).
+extern int g_tempRenderStatePad0, g_tempRenderStatePad1, g_tempRenderStatePad2, g_tempRenderStatePad3;
+
 
 // FUNCTION: LEGORACERS2 0x4e1950
 int CheckDeviceResult(int p_value)

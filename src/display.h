@@ -9,7 +9,7 @@
 #include "bgra.h" // the D3D vertex colours (D3DCOLOR memory order)
 #include "renderstate.h"
 #include "vec2.h" // the cached viewport rectangle
-struct Matrix;
+class Matrix;
 struct sOverlayProps;
 struct cBitmap;     // image.h
 struct cTGABitmap;
@@ -18,7 +18,7 @@ struct cTextureBlends;
 struct Vector;
 class cTerrain2;
 struct sMapGrid;
-struct cMaterial;
+class cMaterial;
 
 // Direct3D 8 display / renderer, a single global instance. Method names not from the PS2 build are
 // named after the Direct3D calls they make.
@@ -482,10 +482,8 @@ class cDisplayMovieTexture : public cBaseTexture {
 public:
 	cDisplayMovieTexture() : cBaseTexture(2) {}
 
-	// 0x486a70 in the original (folded with cWeaponIcespikes::VTable0x20, annotated there)
-	virtual int Load() { return 1; }
-	// 0x479030 in the original (folded with cSecondaryEffectsManager::Render, annotated there)
-	virtual void Update() {} // VTable0x08
+	virtual int Load();
+	virtual void Update(); // VTable0x08
 	virtual void Remove(); // 0x4ea440 (d3dbuffer.cpp)
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int IsAnimated() { return 1; } // VTable0x10

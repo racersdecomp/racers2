@@ -54,7 +54,7 @@ public:
 	Matrix m_BandMatrix;                   // 0x30
 	cRenderGroup* m_pBandGroup;                 // 0x54
 	cMaterial* m_pBandMaterial;               // 0x58 the band's material
-	sMaterialColourValue m_BandColour;        // 0x5c colour of the band
+	sColour m_BandColour;        // 0x5c colour of the band
 	float m_BandBrightness;                       // 0x6c brightness of the band's colour
 	int m_ShellMaterialId;                         // 0x70 shell material
 	int m_ShellTextureId;                         // 0x74 shell texture
@@ -65,7 +65,7 @@ public:
 	Matrix m_ShellMatrix;                   // 0x98
 	cRenderGroup* m_pShellGroup;                 // 0xbc
 	cMaterial* m_pShellMaterial;               // 0xc0 the shell's material
-	sMaterialColourValue m_ShellColour;        // 0xc4 colour of the shell
+	sColour m_ShellColour;        // 0xc4 colour of the shell
 	float m_ShellBrightness;                       // 0xd4 brightness of the shell
 };
 
@@ -93,8 +93,8 @@ public:
 	Matrix m_MatrixB;                   // 0x50
 	cRenderGroup* m_pGroup;                 // 0x74
 	cMaterial* m_pMaterial;               // 0x78 material
-	sMaterialColourValue m_ColourA;                 // 0x7c
-	sMaterialColourValue m_ColourB;                 // 0x8c
+	sColour m_ColourA;                 // 0x7c
+	sColour m_ColourB;                 // 0x8c
 };
 
 // An item and the racer it was given to (0x490170).

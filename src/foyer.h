@@ -23,7 +23,7 @@ class cLegoRacer;
 
 // The script object played on the foyer's characters is cutscene.h's cEventList (foyer.cpp includes it).
 
-// The object names of the foyer (0x55e568): gameprogress.h g_progressScriptNames.
+// The object names of the foyer (0x55e568): gameprogress.h SandyStoryScriptNames.
 
 class cFoyerStartPos;
 

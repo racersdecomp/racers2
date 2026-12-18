@@ -12,7 +12,7 @@
 const float g_pi = 3.1415927f;
 const float DOUBLE_PI = g_pi * 2.0f;
 
-struct Matrix;
+class Matrix;
 struct MatDiag;
 struct cCompressedQuat;
 
@@ -243,7 +243,8 @@ struct cCompressedQuat {
 
 // Row-major 3x3 matrix; vectors are columns (v' = M v, see Vector::operator*=).
 // SIZE 0x24
-struct Matrix {
+class Matrix {
+public:
 	Matrix() {}
 	Matrix& operator=(const Quaternion& p_rot);                            // from quaternion
 	Matrix& GetMatMul(const Matrix& p_a, const Matrix& p_b);  // this = a * b

@@ -46,3 +46,9 @@ void cGmMoviePlayer::PlayVideo(const char* p_name, int p_loop)
 		gpRenderer->DisplayBackSurface();
 	}
 }
+
+// Out of line: the vtable slots point at the extern copies of these bodies, not the inline ones.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cGmMoviePlayer::StopVideo() {}
+// FUNCTION: LEGORACERS2 0x473140 FOLDED
+int cGmMoviePlayer::IsVideoPlaying() { return 0; }

@@ -1,3 +1,7 @@
+// UNIT-COUNT-PAD: 1 symbols; the file-context tie (G10) of StartFrontEnd 0x4297d0, which only moves with symbols added
+// before the headers (tools/header_pads.tsv).
+extern int g_tempGameFlowPad0;
+
 #include "speedconv.h"
 #include "display.h"
 #include "window.h"

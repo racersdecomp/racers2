@@ -85,12 +85,12 @@ void cWeaponThunderBall::InitialiseObject()
 		m_Tex2 = gpRenderer->LoadTexture("game data\\common\\skybox\\default sky box.tga", tMapTypeReflect, m_Tex1, 1, 1);
 
 		// The material description: the two colours, flag 2 at 0x48, the rest cleared.
-		m_Color0 = sMaterialColourValue(0.75f, 0.75f, 0.75f, 0.0f);
-		m_Color1 = sMaterialColourValue(1.0f, 1.0f, 1.0f, 0.0f);
+		m_Color0 = sColour(0.75f, 0.75f, 0.75f, 0.0f);
+		m_Color1 = sColour(1.0f, 1.0f, 1.0f, 0.0f);
 		material.m_Diffuse = m_Color0;
 		material.m_Ambient = m_Color1;
-		material.m_Specular = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-		material.m_Emissive = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+		material.m_Specular = sColour(0.0f, 0.0f, 0.0f, 0.0f);
+		material.m_Emissive = sColour(0.0f, 0.0f, 0.0f, 0.0f);
 		material.m_Power = 0.0f; // original: the opacity (0x44) is left unset
 		material.m_TransparencyType = tAdditiveColour;
 		m_Material = gpRenderer->LoadMaterial(material, 0);
@@ -393,12 +393,12 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 	int i;
 	cVertexBuffer* vb = m_pMesh->m_pVertexBuffer;
 	m_pParams = (float*) gpRenderer->GetMaterial(m_Material);
-	sMaterialColourValue c = m_Color0;
+	sColour c = m_Color0;
 	c *= m_Fade;
-	((sMaterialColourValue*) m_pParams)[0] = c;
+	((sColour*) m_pParams)[0] = c;
 	c = m_Color1;
 	c *= m_Fade;
-	((sMaterialColourValue*) m_pParams)[1] = c;
+	((sColour*) m_pParams)[1] = c;
 
 	if (vb->Open(0, m_NumVectors, 1, 0) != 1) {
 		return;

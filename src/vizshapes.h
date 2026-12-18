@@ -13,7 +13,7 @@
 int VizCubeGeneric(Vector* p_vertices, int& p_vertexCount, unsigned short* p_indices, int& p_indexCount);
 
 
-struct Matrix;
+class Matrix;
 
 // Position, rotation and scale applied to visualisation vertices.
 class vzPhysics {
