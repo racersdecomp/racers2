@@ -47,9 +47,9 @@ sInitSkeleton MechInit = sInitSkeleton(
 	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("BIG STOMPY MECH RACER"), &String24(g_emptyName)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 2000.0f, MatDiag(0.005f, 0.005f, 0.005f)),
-		sDescFileName("game data\\animation\\bluemech\\bluemech.md2"), 1),
-	sDescFileName("game data\\animation\\bluemech\\bluemech.bsb"),
-	sDescFileName("game data\\animation\\bluemech\\bluemech.skn"));
+		"game data\\animation\\bluemech\\bluemech.md2", 1),
+	"game data\\animation\\bluemech\\bluemech.bsb",
+	"game data\\animation\\bluemech\\bluemech.skn");
 
 // FUNCTION: LEGORACERS2 0x445ec0
 cMechBody::cMechBody(sInitSkeleton& p_desc) : cWalkerSkeleton(p_desc)

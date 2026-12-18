@@ -11,13 +11,8 @@
 // that into the global (0x44e4c0, 0x43dee0, 0x445ce0, 0x47bc10 ...). sInitGeneralMobile and its flags word live in
 // generalmobile.h (op143: the reader twin sGeneralMobileDesc is gone).
 
-// A file name built through an inline constructor: the original's file-name arguments are evaluated like the
-// other inline-built temporaries (right to left, before the plain ones), which a plain sFileName(p) is not
-// (0x44e4c0: skn, bsb, md2 first). match-only (notes/match_only_inventory.md)
-struct sDescFileName : public sFileName {
-	sDescFileName(const char* p_name) : sFileName(p_name) {}
-};
-
+// File names are passed as bare string literals: each converts to a const sFileName& temporary, and those are built
+// first, right to left (rule C7; 0x44e4c0 builds skn, bsb, md2 first).
 
 struct sDescQuat : public Quaternion {
 	sDescQuat(const Vector& p_v, float p_w)

@@ -106,16 +106,15 @@ cLegoCar::~cLegoCar()
 
 
 
-// The sound file names are function-local statics. VC6 registers an empty atexit stub for every function-local class
-// static with a constructor (STATIC-ATEXIT), so the stubs do not need a destructor. The derived type's empty destructor
-// instead changes the frame size (4 bytes) and one inline decision.
-// match-only: the real type is unknown (reason partly UNVERIFIED; the probable form is an empty inline destructor on sFileName).
+// The sound file names are function-local statics (PS2: sFileName). This type's inline constructors and assignment add
+// 23 inline sites that leave no code. InitialiseObject needs at least 9 such sites after the brick description, so
+// that the cObjectControl nested in sInitCarBrickManager's constructor stays out of line (parent share < 204).
+// UNSURE-TYPE match-only: what the original's sites are is unknown (notes/workers/op209.md).
 // SIZE 0x80
 struct sLcFileName : public sFileName {
 	sLcFileName() {}
 	sLcFileName(const char* p_name) : sFileName(p_name) {}
 	void operator=(const sFileName& p_other) { sFileName::operator=(p_other); }
-	~sLcFileName() {}
 };
 
 // FUNCTION: LEGORACERS2 0x4409a0

@@ -62,33 +62,33 @@ sInitSkeleton MyInitSkel = sInitSkeleton(
 	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
-		sDescFileName("game data\\characters\\bodies\\models\\minifig body.md2"), 1),
-	sDescFileName("game data\\characters\\bodies\\models\\minifig body.bsb"),
-	sDescFileName("game data\\characters\\bodies\\models\\minifig body.skn"));
+		"game data\\characters\\bodies\\models\\minifig body.md2", 1),
+	"game data\\characters\\bodies\\models\\minifig body.bsb",
+	"game data\\characters\\bodies\\models\\minifig body.skn");
 
 // GLOBAL: LEGORACERS2 0x56f530
 sInitGeneralMobile MyInitHeadGM = sInitGeneralMobile(sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("MiniFigHead"), &String24(g_emptyName)),
 	sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0), 1.0f, MatDiag(1.0f, 1.0f, 1.0f)),
-	sDescFileName("game data\\characters\\heads\\models\\alexis.md2"), 1, 0, 0);
+	"game data\\characters\\heads\\models\\alexis.md2", 1, 0, 0);
 
 // GLOBAL: LEGORACERS2 0x56ed10
 sInitSkeleton MyMartianSkel = sInitSkeleton(
 	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
-		sDescFileName("game data\\aliens\\alien bodies\\models\\alien body.md2"), 1),
-	sDescFileName("game data\\aliens\\alien bodies\\models\\alien body.bsb"),
-	sDescFileName("game data\\aliens\\alien bodies\\models\\alien body.skn"));
+		"game data\\aliens\\alien bodies\\models\\alien body.md2", 1),
+	"game data\\aliens\\alien bodies\\models\\alien body.bsb",
+	"game data\\aliens\\alien bodies\\models\\alien body.skn");
 
 // GLOBAL: LEGORACERS2 0x56f218
 sInitSkeleton MyRamaSkel = sInitSkeleton(
 	sInitGeneralMobile(sInitCObject(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), &String24("NoName"), &String24(g_emptyName)),
 		sInitMobilePhysics(sPlacementDesc(Vector(0.0f, 0.0f, 0.0f), sDescQuat(Vector(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0), 100.0f, MatDiag(0.01f, 0.01f, 0.01f)),
-		sDescFileName("game data\\ramas\\rama bodies\\models\\rama body.md2"), 1),
-	sDescFileName("game data\\ramas\\rama bodies\\models\\rama body.bsb"),
-	sDescFileName("game data\\ramas\\rama bodies\\models\\rama body.skn"));
+		"game data\\ramas\\rama bodies\\models\\rama body.md2", 1),
+	"game data\\ramas\\rama bodies\\models\\rama body.bsb",
+	"game data\\ramas\\rama bodies\\models\\rama body.skn");
 
 // FUNCTION: LEGORACERS2 0x44ec20
 cLegoSkeleton::cLegoSkeleton(sInitSkeleton& p_desc) : cWalkerSkeleton(p_desc), m_pMiniFig(0)
