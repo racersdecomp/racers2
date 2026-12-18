@@ -35,7 +35,7 @@ public:
 	int m_NumFiles;            // 0x04
 	sFileName m_fileName;          // 0x08
 	int m_MaxFileSize;             // 0x88 largest file over all languages
-	int* m_data;                   // 0x8c "Localisation strings buffer", the whole file
+	int* m_pBufferSpace;           // 0x8c "Localisation strings buffer", the whole file (PS2 m_pBufferSpace)
 	int m_numStrings;              // 0x90
 	char* m_records;               // 0x94
 	int m_StringLookupEntrySize;              // 0x98

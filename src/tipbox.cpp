@@ -99,7 +99,7 @@ cMenuBox::cMenuBox()
 	for (int i = 0; i < 9; i++) {
 		m_pOverlays[i] = 0;
 		m_shadow[i] = 0;
-		m_extra[i] = 0;
+		m_pTabOverlays[i] = 0;
 		m_pTabShadowOverlays[i] = 0;
 	}
 }
@@ -125,7 +125,7 @@ void cMenuBox::ShutDown()
 	m_NextTabActive = 0;
 	m_CurrTabPos = sPoint(0.0f, 0.0f);
 	m_NextTabPos = sPoint(0.0f, 0.0f);
-	m_extraSize = sPoint(0.0f, 0.0f);
+	m_CurrTabSize = sPoint(0.0f, 0.0f);
 	m_NextTabSize = sPoint(0.0f, 0.0f);
 }
 
@@ -220,10 +220,10 @@ void cMenuBox::GrabOverlays(int p_main, int p_extra)
 		}
 		if (p_extra) {
 			for (int i = 0; i < 9; i++) {
-				if (!m_extra[i]) {
-					m_extra[i] = g_overlayManager.GetOverlay(desc);
-					m_extra[i]->SetVisibility(0);
-					m_extra[i]->SetLayer(7);
+				if (!m_pTabOverlays[i]) {
+					m_pTabOverlays[i] = g_overlayManager.GetOverlay(desc);
+					m_pTabOverlays[i]->SetVisibility(0);
+					m_pTabOverlays[i]->SetLayer(7);
 				}
 				if (!m_pTabShadowOverlays[i]) {
 					m_pTabShadowOverlays[i] = g_overlayManager.GetOverlay(desc);
@@ -239,7 +239,7 @@ void cMenuBox::GrabOverlays(int p_main, int p_extra)
 // FUNCTION: LEGORACERS2 0x4181c0
 void cMenuBox::ReturnOverlays()
 {
-	cOverlay** p = &m_extra[8];
+	cOverlay** p = &m_pTabOverlays[8];
 	int i = 9;
 	do {
 		if (p[9]) {
@@ -347,14 +347,14 @@ void cMenuBox::Update(float p_time)
 		if (m_CurrTabActive) {
 			sPoint v = m_velocity;
 			v *= step;
-			m_extraSize += v;
-			if (m_extraSize.m_x < 0.0f) {
-				m_extraSize.m_x = 0.0f;
+			m_CurrTabSize += v;
+			if (m_CurrTabSize.m_x < 0.0f) {
+				m_CurrTabSize.m_x = 0.0f;
 			}
-			if (m_extraSize.m_y < 0.0f) {
-				m_extraSize.m_y = 0.0f;
+			if (m_CurrTabSize.m_y < 0.0f) {
+				m_CurrTabSize.m_y = 0.0f;
 			}
-			SetUpMenuBoxOverlays(m_style, m_CurrTabPos, m_extraSize, 1);
+			SetUpMenuBoxOverlays(m_style, m_CurrTabPos, m_CurrTabSize, 1);
 		}
 		p_time = p_time - step;
 		if (m_timer <= g_menuBoxMainStart) {
@@ -419,8 +419,8 @@ void cMenuBox::Update(float p_time)
 		if (m_CurrTabActive) {
 			sPoint v = m_velocity;
 			v *= step;
-			m_extraSize += v;
-			SetUpMenuBoxOverlays(m_style, m_CurrTabPos, m_extraSize, 1);
+			m_CurrTabSize += v;
+			SetUpMenuBoxOverlays(m_style, m_CurrTabPos, m_CurrTabSize, 1);
 		}
 		if (m_timer <= 0.0f) {
 			m_phase = tMenuBoxFadeModeOff;
@@ -460,7 +460,7 @@ void cMenuBox::SetClipWindow()
 		if (m_CurrTabActive) {
 			sPoint extraMin = m_CurrTabPos;
 			sPoint extraMax = extraMin;
-			extraMax += m_extraSize;
+			extraMax += m_CurrTabSize;
 			mgr->SetTabClipWindow(extraMin, extraMax);
 		}
 		break;
@@ -483,7 +483,7 @@ void cMenuBox::ClearMenuBox()
 	m_style = tMenuBoxStyleNone;
 	m_size = sPoint(0.0f, 0.0f);
 	m_CurrTabActive = 0;
-	m_extraSize = sPoint(0.0f, 0.0f);
+	m_CurrTabSize = sPoint(0.0f, 0.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x418a10
@@ -494,8 +494,8 @@ void cMenuBox::SetUpShrinkGrow(eMenuBoxFadeMode p_phase)
 	float inv;
 	switch (p_phase) {
 	case tMenuBoxFadeModeShrinkTab:
-		target = sPoint(0.0f, m_extraSize.m_y);
-		cur = m_extraSize;
+		target = sPoint(0.0f, m_CurrTabSize.m_y);
+		cur = m_CurrTabSize;
 		inv = 1.0f / g_menuBoxTabDuration;
 		break;
 	case tMenuBoxFadeModeShrinkBox:
@@ -517,11 +517,11 @@ void cMenuBox::SetUpShrinkGrow(eMenuBoxFadeMode p_phase)
 		m_CurrTabPos = m_NextTabPos;
 		break;
 	case tMenuBoxFadeModeGrowTab:
-		if (m_extraSize.m_x < 0.01f) {
-			m_extraSize.m_y = m_NextTabSize.m_y;
+		if (m_CurrTabSize.m_x < 0.01f) {
+			m_CurrTabSize.m_y = m_NextTabSize.m_y;
 		}
 		target = m_NextTabSize;
-		cur = m_extraSize;
+		cur = m_CurrTabSize;
 		inv = 1.0f / g_menuBoxTabDuration;
 		break;
 	default:
@@ -544,7 +544,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, const sPoint& p_pos, const sPoi
 	cTextureRect* entry;
 	if (p_second != 0) {
 		corner = MenuBoxTabCornerSize;
-		mainp = &m_extra[0];
+		mainp = &m_pTabOverlays[0];
 		shadowp = &m_pTabShadowOverlays[0];
 		origin = p_pos;
 		base = p_style == tMenuBoxStyleStandardAlt ? 0xe0 : 0xd7;

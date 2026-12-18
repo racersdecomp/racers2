@@ -17,7 +17,7 @@ cLocalisationStringsManager::cLocalisationStringsManager()
 	: m_extensions(NULL), m_NumFiles(0)
 {
 	m_MaxFileSize = 0;
-	m_data = NULL;
+	m_pBufferSpace = NULL;
 	m_numStrings = 0;
 	m_records = NULL;
 	m_strings = NULL;
@@ -64,17 +64,17 @@ void cLocalisationStringsManager::Initialise(const sFileName& p_name, const char
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_data = (int*) mm->GetMemory(m_MaxFileSize, "Localisation strings buffer");
+	m_pBufferSpace = (int*) mm->GetMemory(m_MaxFileSize, "Localisation strings buffer");
 
 	SetFileExtension(0);
 	cFile file(m_fileName.m_name, tFileRead, NULL);
 	int offset;
 	file.Read(&offset, 4, 1);
 	offset = offset * 4 + 8;
-	file.Read(m_data, offset + 4, 1);
+	file.Read(m_pBufferSpace, offset + 4, 1);
 	file.CloseFile();
 
-	int count = *(int*) ((char*) m_data + offset);
+	int count = *(int*) ((char*) m_pBufferSpace + offset);
 	m_lookup = (sLocalisationLookup*) cMemorySystem::GetMemorySys()->GetMemory(
 		count * 8,
 		"Localisation strings order lookup"
@@ -90,10 +90,10 @@ void cLocalisationStringsManager::Destroy()
 		m_lookup = NULL;
 	}
 
-	if (m_data) {
+	if (m_pBufferSpace) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		mm->FreeMemory(m_data);
-		m_data = NULL;
+		mm->FreeMemory(m_pBufferSpace);
+		m_pBufferSpace = NULL;
 	}
 
 	if (m_extensions) {
@@ -113,7 +113,7 @@ void cLocalisationStringsManager::LoadLocalisationFile(int p_language, void* p_d
 
 	if (p_data) {
 		int* src = (int*) p_data;
-		int* dst = m_data;
+		int* dst = m_pBufferSpace;
 		int i = 0;
 		while (i < (m_MaxFileSize + 3) >> 2) {
 			i++;
@@ -126,11 +126,11 @@ void cLocalisationStringsManager::LoadLocalisationFile(int p_language, void* p_d
 		SetFileExtension(p_language);
 		cFile file(m_fileName.m_name, tFileRead, NULL);
 		int size = file.Size();
-		file.Read(m_data, size, 1);
+		file.Read(m_pBufferSpace, size, 1);
 		file.CloseFile();
 	}
 
-	int* p = m_data;
+	int* p = m_pBufferSpace;
 	p += *p + 3;
 	m_numStrings = *p++;
 	m_records = (char*) p;
