@@ -500,12 +500,12 @@ void cSea::CreateRequiredGrids()
 
 				if (shell != 0) {
 					float highest = -2.1474836e+09f;
-					static sSeaCorners GridVectors;
+					static Vector GridVectors[8];
 					for (i = 0; i < 4; i++) {
-						shell->GetWorldGridCoordinates((i & 1) + tx, (i >> 1) + ty, GridVectors.m_Points);
+						shell->GetWorldGridCoordinates((i & 1) + tx, (i >> 1) + ty, GridVectors);
 						for (int e = 0; e < 8; e++) {
-							if (highest < GridVectors.m_Points[e].m_y) {
-								highest = GridVectors.m_Points[e].m_y;
+							if (highest < GridVectors[e].m_y) {
+								highest = GridVectors[e].m_y;
 							}
 						}
 					}

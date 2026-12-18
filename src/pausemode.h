@@ -55,7 +55,7 @@ public:
 	virtual void Initialise(); // register with gPauseMode (0x4bb980)
 	virtual void ShutDown();   // unregister (0x4bb990)
 	virtual void BeginPauseMode(cObject* p_a); // paused (0x4bb9a0)
-	virtual void EndPauseMode() = 0;            // unpaused
+	virtual void EndPauseMode();                // unpaused: clears m_unk0x04 (folded with scListPtr::Init 0x5075d0)
 	virtual void UpdatePauseMode(float p_dt);  // update while paused: the 2D overlays
 
 

@@ -86,7 +86,7 @@ void cCheckPoint::InitialiseObject()
 void cCheckPoint::ShutDownObject()
 {
 	pRenderObject->pModel = m_pModel;
-	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
+	cGeneralStatic::ShutDownObject(); // folded with cGeneralMobile::ShutDownObject at 0x4bcef0
 }
 
 // The gate tests' own vector helpers (no PS2 counterpart): the difference returns a derived type by value and the

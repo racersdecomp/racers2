@@ -1337,13 +1337,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		else {
 			limit = 0.65f;
-			// match-only: named fields + accumulator chain (X16/FX-N1)
-			float vx = view.m_x;
-			float dy = delta.m_y;
-			float dz = delta.m_z;
-			alignment = dz * view.m_z;
-			alignment += dy * view.m_y;
-			alignment += vx * delta.m_x;
+			alignment = (view.m_z * delta.m_z + view.m_y * delta.m_y) + view.m_x * delta.m_x;
 		}
 		if (alignment < limit) {
 			wanted = tHUDArrowAtCar;

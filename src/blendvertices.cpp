@@ -80,9 +80,9 @@ void cRenderSkin::ProcessBlendVertices()
 		Matrix& r = rots[inf->m_Bone];
 		Vector& t = trans[inf->m_Bone];
 		Vector out;
-		out.m_x = ((((r.m[0][1] * inf->m_Y)) + (r.m[0][2] * inf->m_Z)) + r.m[0][0] * inf->m_X) + t.m_x; // match-only DOUBLE-PAREN: SUMWALK temp ids (r01*y loads first). op59: PS2 rows are uniform x,y,z (t + m0j*p_j); uniform rows = 87.21 for every ref/ptr/term order, so the layers stand for an address-temp id shift, cause not identified
-		out.m_y = ((r.m[1][0] * inf->m_X + r.m[1][1] * inf->m_Y) + r.m[1][2] * inf->m_Z) + t.m_y;
-		out.m_z = ((r.m[2][0] * inf->m_X + r.m[2][1] * inf->m_Y) + r.m[2][2] * inf->m_Z) + t.m_z;
+		out.m_x = r.m[0][0] * inf->m_X + r.m[0][1] * inf->m_Y + r.m[0][2] * inf->m_Z + t.m_x;
+		out.m_y = r.m[1][0] * inf->m_X + r.m[1][1] * inf->m_Y + r.m[1][2] * inf->m_Z + t.m_y;
+		out.m_z = r.m[2][0] * inf->m_X + r.m[2][1] * inf->m_Y + r.m[2][2] * inf->m_Z + t.m_z;
 		if (vertex->m_Count > 1) {
 			float w = (float) inf->m_Weight * 0.00390625f;
 			out *= w;
@@ -91,9 +91,9 @@ void cRenderSkin::ProcessBlendVertices()
 				Matrix& cr = rots[inf->m_Bone];
 				Vector& ct = trans[inf->m_Bone];
 				Vector v;
-				v.m_x = ((cr.m[0][1] * inf->m_Y)) + cr.m[0][2] * inf->m_Z + cr.m[0][0] * inf->m_X + ct.m_x; // match-only DOUBLE-PAREN: SUMWALK temp ids (r01*y loads first)
-				v.m_y = (cr.m[1][1] * inf->m_Y + cr.m[1][0] * inf->m_X) + cr.m[1][2] * inf->m_Z + ct.m_y;
-				v.m_z = (cr.m[2][0] * inf->m_X) + (cr.m[2][1] * inf->m_Y) + (cr.m[2][2] * inf->m_Z) + ct.m_z;
+				v.m_x = cr.m[0][0] * inf->m_X + cr.m[0][1] * inf->m_Y + cr.m[0][2] * inf->m_Z + ct.m_x;
+				v.m_y = cr.m[1][0] * inf->m_X + cr.m[1][1] * inf->m_Y + cr.m[1][2] * inf->m_Z + ct.m_y;
+				v.m_z = cr.m[2][0] * inf->m_X + cr.m[2][1] * inf->m_Y + cr.m[2][2] * inf->m_Z + ct.m_z;
 
 				w = (float) inf->m_Weight * 0.00390625f;
 				out.AddScaled(v, w);
