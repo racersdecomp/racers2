@@ -28,10 +28,12 @@ const float c_unk0x5325a8 = -3.0f;
 
 // The unused globals the two dynamic initialisers fill.
 
-// Statics whose constructor is inline zeroing and that carry an empty destructor.
-// sFxVec3 KEPT (son329, measured): natural `static Vector v;` -> CrystalMaterialAnimator 91.35, Shield 91.70, MechShield 88.00,
-// Portal 94.98; `static Vector v(0,0,0)` -> 93.46 / 88.34 / 91.03 / 94.35 (no atexit stub, no inline zero stores).
-// The original registers an atexit stub and zeroes inline inside the guard; the real type that does so is unidentified (UNVERIFIED).
+// Statics whose constructor and destructor are empty (they only register an atexit call).
+struct sFxMatrix : public Matrix {
+	sFxMatrix() {}
+	~sFxMatrix() {}
+};
+
 struct sFxVec3 : public Vector {
 	sFxVec3()
 	{
@@ -46,14 +48,6 @@ struct sFxVec3Raw : public Vector {
 	~sFxVec3Raw() {}
 };
 
-struct sMatFxColour : public sMaterialColourValue {
-	~sMatFxColour() {}
-	sMatFxColour& operator=(const sMaterialColourValue& p_value)
-	{
-		sMaterialColourValue::operator=(p_value);
-		return *this;
-	}
-};
 
 
 // A fade table entry: the model instance and the opacity SHIELD / MSHIELD give its material.
@@ -139,7 +133,7 @@ float g_portalScale = 1.0f; // portal texture coordinate scale. UNSURE-NAME
 // FUNCTION: LEGORACERS2 0x45e090
 int CrystalMaterialAnimator(cMaterial* p_material, int p_mode)
 {
-	static Matrix RotationMatrix;
+	static sFxMatrix RotationMatrix;
 	static sFxVec3 Translation;
 	static sFxVec3 Rotation;
 
@@ -184,7 +178,7 @@ int FUN_0045e2b0(cMaterial* p_material, int p_mode)
 // FUNCTION: LEGORACERS2 0x45e2d0
 int CrystalMaterialAnimator2(cMaterial* p_material, int p_mode)
 {
-	static Matrix RotationMatrix;
+	static sFxMatrix RotationMatrix;
 	static sFxVec3 Translation;
 	static sFxVec3 Rotation;
 
@@ -245,7 +239,7 @@ static inline float FxFadeValue(const sFxFade* p_e)
 // FUNCTION: LEGORACERS2 0x45e520
 int ShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 {
-	static Matrix RotationMatrix;
+	static sFxMatrix RotationMatrix;
 	static sFxVec3 Translation;
 	static sFxVec3 Rotation;
 	static int ShieldColourDelta = 0x1680000 / (int) (cAtomPhysics::PhysicsFPS * 5);
@@ -284,7 +278,7 @@ int ShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 // FUNCTION: LEGORACERS2 0x45e7a0
 int MechShieldMaterialAnimator(cMaterial* p_material, int p_mode)
 {
-	static Matrix RotationMatrix;
+	static sFxMatrix RotationMatrix;
 	static sFxVec3 Translation;
 	static sFxVec3 Rotation;
 
@@ -353,7 +347,7 @@ void cGameManager::SetShieldAnimator(cRenderObject* p_model, float p_value)
 int ShaftsMaterialAnimator(cMaterial* p_material, int p_mode)
 {
 	static float AngleDelta = (g_pi * 0.5f) / ((float) (int) cAtomPhysics::PhysicsFPS + (float) (int) cAtomPhysics::PhysicsFPS);
-	static sMatFxColour Emissive;
+	static sMaterialColourValue Emissive;
 
 	if (p_mode == tMaterialCallbackDraw) {
 		p_material->m_Diffuse = sMaterialColourValue(0.0f, 0.0f, 0.0f, 0.0f);
@@ -480,8 +474,8 @@ void cGameManager::RemoveFromTankTrackAnimator(cRenderObject* p_model)
 // FUNCTION: LEGORACERS2 0x45ee90
 int PortalMaterialAnimator(cMaterial* p_material, int p_mode)
 {
-	static Matrix RotationMatrix;
-	static Matrix RotationMatrix2;
+	static sFxMatrix RotationMatrix;
+	static sFxMatrix RotationMatrix2;
 	static sFxVec3 Translation;
 	static sFxVec3 Rotation;
 	static sFxVec3Raw Up;
