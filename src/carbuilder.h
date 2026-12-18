@@ -96,12 +96,10 @@ struct sCarBuilderDesc : public sInitCObject {
 	sBCDGridVector m_cell;        // 0x48 size of the origin cell
 };
 
-// match-only (I2): a grid cell copied with an inline copy constructor (the original's cBrickManager constructor counts these two copies as
-// inline call sites: with them the brick records of m_saved are built through the vector constructor iterator).
-// SIZE 0x04 (sBCDGridVector is 4: three bytes and a pad, copied as a dword)
-struct sCarBuilderCell : public sBCDGridVector {
-	sCarBuilderCell(const sBCDGridVector& p_cell) : sBCDGridVector(p_cell) {}
-};
+// match-only INLINE-PAD x2: stands in for two inline call sites the original's cBrickManager constructor counts (with them the
+// elements of m_saved are built through the vector constructor iterator). A user copy constructor on sBCDGridVector as the real
+// source of the sites was measured: it breaks 5 car-builder rows (see notes/workers/son315.md). Real cause unidentified.
+inline void FUN_inline_PadCell() {}
 
 // The car builder: a cObject that lets the player pick up, move, rotate and drop bricks on a grid
 // of "voxels" (a byte per cell, "Voxel array for brick builder collision"), holds up to 0x24
@@ -117,6 +115,7 @@ public:
 		  m_hasCar(0), m_origin(p_desc->m_origin), m_originCell(p_desc->m_cell),
 		  m_dims(p_desc->m_dims)
 	{
+		FUN_inline_PadCell(); FUN_inline_PadCell(); // match-only INLINE-PAD x2
 	}
 	virtual ~cBrickManager();                    // 0x467db0 (scalar deleting), carbuilderscreen.cpp
 	// FUNCTION: LEGORACERS2 0x467da0
@@ -185,8 +184,8 @@ public:
 	int m_carCount;                            // 0x4a0
 	cLegoBrickObject* m_car[0x24];             // 0x4a4
 	Vector m_origin;                            // 0x534
-	sCarBuilderCell m_originCell;              // 0x540
-	sCarBuilderCell m_dims;                    // 0x544 size of the voxel grid
+	sBCDGridVector m_originCell;              // 0x540
+	sBCDGridVector m_dims;                    // 0x544 size of the voxel grid
 	int m_voxelCount;                          // 0x548
 	unsigned char* m_voxels;                   // 0x54c
 	int GetCurrentChassisUniqueID(); // absent from PS2 function list (no PC body; return type assumed)

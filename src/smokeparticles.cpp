@@ -139,12 +139,13 @@ int cEffectCarSmoke::StartSmokeParticle(Vector& p_pos, float p_life, unsigned in
 	m_count++;
 
 	cRandom* random = cRandom::GetRandomWrapper();
+	// Two statements: in one expression c2 folds r * 0.5f + 0.5f into (r + 1) * 0.5f.
 	float size = random->FUN_inline_Scaled(0.5f);
+	size += 0.5f;
 	node->m_colour = cBGRA(p_color);
 	node->m_colourStore = cBGRA(p_color);
 	node->m_transparency = tAdditiveColour;
 	node->GetPosition() = p_pos;
-	size = size + 0.5f;
 	node->m_xSize = size;
 	node->m_ySize = size;
 	node->m_maxSize = 1.0f / 3.0f;

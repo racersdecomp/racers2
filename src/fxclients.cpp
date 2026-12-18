@@ -295,7 +295,6 @@ void cExplosionHotFragments::Initiate(const Vector& p_pos, float p_a, float p_b,
 		dir.m_y = -cosf(t2) * p_a;
 		dir.m_z = cosf(t1) * sinf(t2) * p_a;
 		dir += vel;
-		// match-only REF-LOCAL: the named reference keeps the velocity write within the inline budget.
 		Vector& velocity = m_nodes[i]->GetVelocity(); // UNSURE-REF: reference local reproduces original order; author intent unverified
 		velocity = dir;
 	}

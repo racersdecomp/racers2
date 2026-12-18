@@ -10,7 +10,7 @@
 // dynamic initialiser in each unit (0x4a4c70 here, 0x4a5e70 in the next unit). reccmp pairs each unit's copy
 // through tools/staticpairs.py (kind 'hdr'), so units need no names of their own (hl2).
 #ifdef LR2_UNIT_PI
-// match-only: used only by the five units that name their 2 pi copy for its .bss place (rule D10); their
+// match-only: used only by the units that name their 2 pi copy for its .bss place (rule D10); their
 // LR2_UNIT_TWOPI static needs pi before this header.
 #define g_pi LR2_UNIT_PI
 #else

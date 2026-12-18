@@ -568,9 +568,10 @@ _REG_PAD = [('INLINE-PAD', re.compile(r'match-only INLINE-PAD\b', re.I)),
             ('DEAD-DEBUG-PAD', re.compile(r'match-only DEAD-DEBUG-PAD\b', re.I)),
             ('UNIT-COUNT-PAD', re.compile(r'//\s*(?:match-only\s+)?UNIT-COUNT-PAD\b')),
             ('TEMP-HEADER-PAD', re.compile(r'//\s*(?:match-only\s+)?TEMP-HEADER-PAD\b'))]
+_EMPTY_DTOR = re.compile(r'~\w+\(\)\s*\{\s*\}')   # fab11 section 3: wrapper types whose only job is an empty destructor
 _REG_UNSURE = re.compile(r'\bUNSURE-[A-Z0-9]+(?:-[A-Z0-9]+)*')
 _REG_ORDER = ('UNSURE-FORM', 'UNSURE-TYPE', 'UNSURE-INIT', 'UNSURE-SIG', 'UNSURE-REF', 'DOUBLE-AUTHOR', 'match-only',
-              'NAME-FIT', 'PS2-DECL', 'INLINE-PAD', 'DEAD-DEBUG-PAD', 'UNIT-COUNT-PAD', 'TEMP-HEADER-PAD', 'debt')
+              'NAME-FIT', 'PS2-DECL', 'EMPTY-DTOR', 'HELPER-FIT', 'INLINE-PAD', 'DEAD-DEBUG-PAD', 'UNIT-COUNT-PAD', 'TEMP-HEADER-PAD', 'debt')
 _ANNOT = re.compile(r'^\s*//\s*(?:FUNCTION|GLOBAL|STUB|VTABLE|SIZE|SYNTHETIC|TEMPLATE|LIBRARY|STRING)\b')
 _REASON = 300
 
@@ -630,6 +631,8 @@ def _line_kinds(line):
     for k, rx in _REG_PAD:
         if rx.search(line):
             kinds.append(k)
+    if _EMPTY_DTOR.search(line.split('//')[0]):
+        kinds.append('EMPTY-DTOR')
     if 'INLINE-PAD' not in kinds and _PADCALL.search(line.split('//')[0]) and not _PADDEF.search(line):
         kinds.append('INLINE-PAD')
     return list(dict.fromkeys(kinds))
@@ -653,6 +656,21 @@ def register_rows(root=None):
                 kinds = _line_kinds(l)
                 if kinds:
                     rows.append(dict(file=rel, line=i + 1, kinds=kinds, reason=_reason(lines, i)))
+    hf = os.path.join(root, 'tools', 'helperfit.tsv')   # fitted file-local helpers (fab11 section 3)
+    if os.path.exists(hf):
+        for l in open(hf, encoding='utf-8', errors='replace'):
+            c = l.rstrip('\r\n').split('\t')
+            if l.lstrip().startswith('#') or len(c) < 3:
+                continue
+            rel = 'src/' + c[1].strip()
+            rx = re.compile(r'^\w.*\b%s\s*\(' % re.escape(c[0].strip()))
+            n = next((i + 1 for i, t in enumerate(texts.get(rel, ())) if rx.match(t)), 0)
+            hit = next((r for r in rows if n and r['file'] == rel and r['line'] == n), None)
+            if hit:
+                hit['kinds'].append('HELPER-FIT')
+            else:
+                rows.append(dict(file=rel, line=n, kinds=['HELPER-FIT'],
+                                 reason=c[0].strip() + ': ' + ' '.join(c[2].split())))
     tsv = os.path.join(root, 'tools', 'closure_reviewed.tsv')
     if os.path.exists(tsv):
         for l in open(tsv, encoding='utf-8', errors='replace'):
