@@ -419,7 +419,7 @@ void cBodypartManager::GetCharacterInfo(char* p_name, sCharacterInfo& p_info)
 void cBodypartManager::CacheLegs(int p_index, int p_load)
 {
 	if (p_load != 0) {
-		m_legs[p_index].m_texture = gpRenderer->LoadTexture(m_legs[p_index].m_name.m_name, 0, -1, 1, 1);
+		m_legs[p_index].m_texture = gpRenderer->LoadTexture(m_legs[p_index].m_name.m_name, tMapTypeBase, -1, 1, 1);
 	} else {
 		gpRenderer->UnloadTexture(m_legs[p_index].m_texture, 1);
 	}
@@ -430,14 +430,14 @@ void cBodypartManager::CacheTorso(int p_index, int p_kind, int p_load)
 {
 	if (p_load != 0) {
 		if (p_kind == tRaceAlien) {
-			m_alienTorsos[p_index].m_texture = gpRenderer->LoadTexture(m_alienTorsos[p_index].m_name.m_name, 0, -1, 1, 1);
+			m_alienTorsos[p_index].m_texture = gpRenderer->LoadTexture(m_alienTorsos[p_index].m_name.m_name, tMapTypeBase, -1, 1, 1);
 			return;
 		}
 		if (p_kind == tRaceRama) {
-			m_ramaTorsos[p_index].m_texture = gpRenderer->LoadTexture(m_ramaTorsos[p_index].m_name.m_name, 0, -1, 1, 1);
+			m_ramaTorsos[p_index].m_texture = gpRenderer->LoadTexture(m_ramaTorsos[p_index].m_name.m_name, tMapTypeBase, -1, 1, 1);
 			return;
 		}
-		m_torsos[p_index].m_texture = gpRenderer->LoadTexture(m_torsos[p_index].m_name.m_name, 0, -1, 1, 1);
+		m_torsos[p_index].m_texture = gpRenderer->LoadTexture(m_torsos[p_index].m_name.m_name, tMapTypeBase, -1, 1, 1);
 		return;
 	}
 	if (p_kind == tRaceAlien) {
@@ -456,7 +456,7 @@ void cBodypartManager::CacheFace(int p_group, int p_index, int p_load)
 {
 	int idx = m_facesPerGroup * p_group + p_index;
 	if (p_load != 0) {
-		m_faces[idx].m_texture = gpRenderer->LoadTexture(m_faces[idx].m_name.m_name, 0, -1, 1, 1);
+		m_faces[idx].m_texture = gpRenderer->LoadTexture(m_faces[idx].m_name.m_name, tMapTypeBase, -1, 1, 1);
 	} else {
 		gpRenderer->UnloadTexture(m_faces[idx].m_texture, 1);
 	}

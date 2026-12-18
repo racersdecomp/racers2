@@ -78,7 +78,7 @@ inline void FUN_inline_SetHidden(cObject* p_object, int p_visible)
 class cGreenHudArrowThing : public cGeneralMobileFadable {
 public:
 	// FUNCTION: LEGORACERS2 0x42f140
-	cGreenHudArrowThing(cTypeId p_type, sInitGeneralMobile* p_desc)
+	cGreenHudArrowThing(eObjType p_type, sInitGeneralMobile* p_desc)
 		: cGeneralMobileFadable(p_type, p_desc), m_onTop(0), m_materialIndex(-1)
 	{
 	}
@@ -211,7 +211,7 @@ public:
 	void CalcMapPosition(Vector& p_pos, sPoint& p_out); // 0x42d5f0 (mapmarker.cpp)
 	void GetHUDForRacer(cLegoRacer* p_car); // 0x433050: attach the first HUD of type 7 to a car
 	void ClearAllHUDs();               // 0x433090
-	void SetHUDArrowEnabled(cObject* p_car, int p_flag); // 0x4330c0
+	void SetHUDArrowEnabled(cLegoRacer* p_car, int p_flag); // 0x4330c0
 	void NotifyBonusHasBeenAwarded();               // 0x433130
 
 	void FUN_inline_Rotate(float p_x, float p_y, float p_z, sPoint* p_out)

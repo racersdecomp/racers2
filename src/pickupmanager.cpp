@@ -486,7 +486,7 @@ void cWeaponPickupBandRenderer::Initialise()
 	material.m_transparencyType = tAdditiveAlpha;
 	m_bandMaterialId = gpRenderer->LoadMaterial(material, 0);
 	m_bandMaterial = gpRenderer->GetMaterial(m_bandMaterialId);
-	m_bandTextureId = gpRenderer->LoadTexture("game data\\common\\textures\\pickup band.tga", 0, -1, 1, 1);
+	m_bandTextureId = gpRenderer->LoadTexture("game data\\common\\textures\\pickup band.tga", tMapTypeBase, -1, 1, 1);
 	m_bandGroup = new cRenderGroup;
 	int n = m_bandSegments;
 	m_bandGroup->FUN_inline_SetMaterial(m_bandMaterialId);
@@ -547,7 +547,7 @@ void cWeaponPickupBandRenderer::Initialise()
 	material.m_transparencyType = tAdditiveColour;
 	m_shellMaterialId = cRenderer::Instance()->LoadMaterial(material, 0);
 	m_shellMaterial = cRenderer::Instance()->GetMaterial(m_shellMaterialId);
-	m_shellTextureId = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
+	m_shellTextureId = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\pickup shell.tga", tMapTypeBase, -1, 1, 1);
 	cRenderer::Instance()->MakeSphere(m_shellGroup, m_shellMaterialId, m_shellTextureId, (((cRenderer::Instance()->m_detailLevel >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
 	Update();
 }
@@ -652,7 +652,7 @@ void cBonusPickupRenderer::Initialise()
 	material.m_transparencyType = tAdditiveColour;
 	m_materialId = gpRenderer->LoadMaterial(material, 0);
 	m_material = gpRenderer->GetMaterial(m_materialId);
-	m_textureId = gpRenderer->LoadTexture("game data\\common\\textures\\bonus game pickup.tga", 0, -1, 1, 1);
+	m_textureId = gpRenderer->LoadTexture("game data\\common\\textures\\bonus game pickup.tga", tMapTypeBase, -1, 1, 1);
 	gpRenderer->MakeSphere(m_group, m_materialId, m_textureId, gpRenderer->m_detailLevel < 5 ? 6 : 8, 1.34f, 2.5f);
 	cVertexBuffer* vertices = m_group->m_pVertexBuffer;
 	if (vertices->Open(0, 0, 0, 0) == 1) {

@@ -86,9 +86,9 @@ void cSea::InitialiseObject()
 	m_materialIndex = gpRenderer->LoadMaterial(material, 1);
 	m_texture2Index = -1;
 	m_textureIndex = -1;
-	m_textureIndex = gpRenderer->LoadTexture(m_desc.m_texture.m_name, 0, -1, 1, 1);
+	m_textureIndex = gpRenderer->LoadTexture(m_desc.m_texture.m_name, tMapTypeBase, -1, 1, 1);
 	if (m_desc.m_texture2.m_name[0]) {
-		m_texture2Index = gpRenderer->LoadTexture(m_desc.m_texture2.m_name, 4, m_textureIndex, 1, 1);
+		m_texture2Index = gpRenderer->LoadTexture(m_desc.m_texture2.m_name, tMapTypeAdd, m_textureIndex, 1, 1);
 	}
 
 	m_renderGroup = new cRenderGroup;

@@ -99,7 +99,7 @@ void cCinematicCamera::InitialiseObject()
 		sprintf(buffer, "cine_spline%i", index);
 		cObject* spline = cObject::GetcObject(String24(buffer), 0, 0);
 		if (spline) {
-			SetSpline(spline);
+			SetSpline((cSpline*) spline);
 		}
 
 		sprintf(buffer, "cine_track%i", index);
@@ -137,7 +137,7 @@ int cCinematicCamera::CanFilmPosition(const Vector& p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x45b580
-void cCinematicCamera::SetSpline(cObject* p_spline)
+void cCinematicCamera::SetSpline(cSpline* p_spline)
 {
 	m_spline = new cCinematicSpline;
 	m_spline->SetSpline(p_spline);

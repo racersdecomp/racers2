@@ -7,7 +7,7 @@
 // FUNCTION: LEGORACERS2 0x47a9e0
 void cEffectSparkles::Initialise()
 {
-	m_tex = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\star.tga", 0, -1, 1, 1);
+	m_tex = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\star.tga", tMapTypeBase, -1, 1, 1);
 	m_count = 0;
 }
 

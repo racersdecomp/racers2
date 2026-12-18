@@ -134,7 +134,7 @@ void cSpecialCharManager::LoadTextures()
 	tex.m_uv[1].m_u = 1.0f;
 	tex.m_uv[1].m_v = 0.0f;
 	for (i = 0; i < NumInitSpecialCharIcons; i++) {
-		tex.m_page = gpRenderer->LoadTexture(InitSpecialCharIcons[i].m_file, 0, -1, 1, 1);
+		tex.m_page = gpRenderer->LoadTexture(InitSpecialCharIcons[i].m_file, tMapTypeBase, -1, 1, 1);
 		SetNewSpecialCharIconTexture(i, tex);
 	}
 }

@@ -123,12 +123,12 @@ void cTerrain2::InitialiseObject()
 		}
 
 		m_dir.GetFileName(path, "DRILLER_ROCK.TGA");
-		m_rockTextureId = gpRenderer->LoadTexture(path.m_name, 0, -1, 1, 1);
+		m_rockTextureId = gpRenderer->LoadTexture(path.m_name, tMapTypeBase, -1, 1, 1);
 
 		for (int i = 0; i < m_numTexLayers; i++) {
 			sprintf(name, "Texture%i.tga", i + 1);
 			m_dir.GetFileName(path, name);
-			m_layerIds[i] = gpRenderer->LoadTexture(path.m_name, 0, -1, 1, 1);
+			m_layerIds[i] = gpRenderer->LoadTexture(path.m_name, tMapTypeBase, -1, 1, 1);
 		}
 
 		m_unk0x4a08->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_layerIds[0], 0, 0);

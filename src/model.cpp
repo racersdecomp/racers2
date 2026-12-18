@@ -881,10 +881,10 @@ void cModel::ReadModel(const char* p_name, cFile& p_file, int p_unique, int p_un
 		// the renderer accessor (object loaded before the argument; the one later inline site the SetBounds cut needs, op91)
 		if (cRenderer::Instance()->IsEffectAvailable(bitmaps[bitmapIndex].m_type) == 1) {
 			if (bitmaps[bitmapIndex].m_shared == bitmapIndex) {
-				indices[bitmapIndex] = gpRenderer->LoadTexture(bitmaps[bitmapIndex].m_name, bitmaps[bitmapIndex].m_type, -1, 1, 1);
+				indices[bitmapIndex] = gpRenderer->LoadTexture(bitmaps[bitmapIndex].m_name, (eMapType) bitmaps[bitmapIndex].m_type, -1, 1, 1);
 			}
 			else {
-				indices[bitmapIndex] = gpRenderer->LoadTexture(bitmaps[bitmapIndex].m_name, bitmaps[bitmapIndex].m_type, indices[bitmaps[bitmapIndex].m_shared], 1, 1);
+				indices[bitmapIndex] = gpRenderer->LoadTexture(bitmaps[bitmapIndex].m_name, (eMapType) bitmaps[bitmapIndex].m_type, indices[bitmaps[bitmapIndex].m_shared], 1, 1);
 			}
 		}
 		else {

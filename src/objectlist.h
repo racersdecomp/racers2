@@ -10,10 +10,10 @@ struct Quaternion;
 class cOcclusionDeterminer; // occlusion.h
 
 // Object type id: the category in bits 8 and up. UNSURE-NAME
-class cTypeId {
+class eObjType {
 public:
 	// FUNCTION: LEGORACERS2 0x401410
-	cTypeId(int p_category) { m_id = p_category << 8; }
+	eObjType(int p_category) { m_id = p_category << 8; }
 
 	unsigned int m_id; // 0x00
 };
@@ -54,7 +54,7 @@ public:
 	float GetRadius() const { return m_radius; } // bounding radius. UNSURE-NAME
 	cObjectControl& GetControl() { return m_flags; } // the object's flag word. UNSURE-NAME
 	static cObject* GetcObject(const String24& p_name, int p_unused, cLayerMask* p_mask); // 0x4a37f0 (PS2 cObject::GetcObject)
-	cObject(cTypeId p_type, sInitCObject* p_desc, cAtomPhysics* p_unk0x54); // PS2 (eObjType, sInitCObject*, cAtomPhysics*)
+	cObject(eObjType p_type, sInitCObject* p_desc, cAtomPhysics* p_unk0x54); // PS2 (eObjType, sInitCObject*, cAtomPhysics*)
 	virtual ~cObject();
 	virtual void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot); // vtable+0x04
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
@@ -105,7 +105,7 @@ public:
 
 	static int ObjectsNeedOccluding; // 0x5499b8 (PS2 cObject::ObjectsNeedOccluding): tell the objects about the occlusion map
 
-	cTypeId m_type;            // 0x04
+	eObjType m_type;            // 0x04
 	cObjectControl m_flags;      // 0x08
 	cObjectControl m_savedFlags; // 0x0c
 	String24 m_name;            // 0x10

@@ -777,7 +777,7 @@ int cDisplay::Init()
 		// A 4x4 white texture (the texture of the empty name).
 		int pixels[16];
 		cBitmap source;
-		m_whiteTexture = LoadTexture(g_emptyName, 0, -1, 0, 1);
+		m_whiteTexture = LoadTexture(g_emptyName, tMapTypeBase, -1, 0, 1);
 		CreateTexture(1, m_whiteTexture, 4, 4, 1, &created, 0);
 		source.m_flagBits &= 0xfe00;
 		source.m_kind = 1;

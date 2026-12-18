@@ -483,7 +483,7 @@ void cAIQuad::MakeModel()
 	material.m_opacity = 0.0f;
 	material.m_blend = tNotTransparent;
 	cAIQuad::MaterialIndex = gpRenderer->LoadMaterial(material, 1);
-	cAIQuad::BitMapNum = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\AI.tga", 0, -1, 1, 1);
+	cAIQuad::BitMapNum = gpRenderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\AI.tga", tMapTypeBase, -1, 1, 1);
 
 	m_model->m_magic = 0x314c444d; // "MDL1"
 	m_model->SetNumGroups(1);

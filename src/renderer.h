@@ -450,7 +450,7 @@ public:
 	void RenderLink(sRenderGroupEntry& p_entry); // draw one render group entry
 	int InitialiseGeneric();
 	void ShutdownGeneric(); // PS2 name: frees what InitialiseGeneric made
-	void AddTerrainToShadowList(cObject* p_object);
+	void AddTerrainToShadowList(cTerrain2* p_object);
 	void InitialiseProjectedShadows();
 	void ShutdownProjectedShadows();
 	void RenderShadowTexture(cRenderObject& p_inst); // draw the projected shadow of an instance (shadow unit)
@@ -460,7 +460,7 @@ public:
 	int LoadMaterial(const cShadeProps& p_params, int p_shared); // create a material from cShadeProps
 	int LoadMaterial(const cMaterialProps& p_desc, int p_shared);      // create a material; returns its id
 	cTextureObject* CreateMultiFrameTexture(const char* p_name, int p_load);     // find or create an .IFL sequence
-	int LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
+	int LoadTexture(const char* p_name, eMapType p_mapType, int p_b, int p_c, int p_d); // load a texture
 	void SetDefaultEnvironmentMap(const struct cModelResources& p_resources, int p_value); // find the six sky box faces
 	cMaterial* GetMaterial(unsigned char* p_name);
 	cBGRA ConvertHSVToBGR(int p_hue, int p_saturation, int p_value); // ConvertHSVToBGR (PS2): hue (0..359) to a colour, by value
@@ -472,7 +472,7 @@ public:
 	int GetTextureIndex(cTextureObject* p_object, short p_flags);
 	void LoadTexture(int p_id);
 	void UnloadMaterial(int p_id);
-	void RemoveTerrainFromShadowList(cObject* p_object);
+	void RemoveTerrainFromShadowList(cTerrain2* p_object);
 	void SetDelayedTextureLoading(int p_flag);
 	void UpdateResources(); // PS2 name: per-frame texture and material animation
 	void SetOptions(int p_level, int p_quality, int p_compression); // 0x4bec30 (rendergroupcache.cpp): detail / quality / compression levels

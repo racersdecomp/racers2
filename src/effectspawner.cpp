@@ -164,13 +164,13 @@ void cExplosionManager::Initialise()
 		// cRenderer::Instance()->LoadTexture (same accessor as Shutdown's UnloadTexture calls; neo1: supplies 4
 		// of the 5 inline sites after the pools that replace the 3 former FUN_inline_PadPool pads and restore
 		// cExplosionScreenFlash's inline ctor -> 100%).
-		m_fireballTexture = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\explosion2\\combined.tga", 0, -1, 1, 1);
-		m_firetrailTexture = cRenderer::Instance()->LoadTexture("game data\\common\\effects\\common\\textures\\fireball\\combined.tga", 0, -1, 1, 1);
-		m_hotFragmentsTexture = cRenderer::Instance()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
+		m_fireballTexture = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\explosion2\\combined.tga", tMapTypeBase, -1, 1, 1);
+		m_firetrailTexture = cRenderer::Instance()->LoadTexture("game data\\common\\effects\\common\\textures\\fireball\\combined.tga", tMapTypeBase, -1, 1, 1);
+		m_hotFragmentsTexture = cRenderer::Instance()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", tMapTypeBase, -1, 1, 1);
 
 		for (i = 0; i < 0x10; i++) {
 			sprintf(path, "game data\\common\\effects\\explosions\\textures\\ring%02d.tga", i + 1);
-			m_blastRingTextures[i] = cRenderer::Instance()->LoadTexture(path, 0, -1, 1, 1);
+			m_blastRingTextures[i] = cRenderer::Instance()->LoadTexture(path, tMapTypeBase, -1, 1, 1);
 		}
 
 		static String24 SoundName("Lava Fire");

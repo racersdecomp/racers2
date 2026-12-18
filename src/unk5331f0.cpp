@@ -101,7 +101,7 @@ void cTriggerManager::InitialiseObject()
 		tex.m_uv[0].Set(0.0f, 1.0f);
 		tex.m_uv[1].Set(1.0f, 0.0f);
 		m_node->m_transparency = tNotTransparent;
-		tex.m_page = gpRenderer->LoadTexture(TALK_TEXTURE, 0, -1, 1, 1);
+		tex.m_page = gpRenderer->LoadTexture(TALK_TEXTURE, tMapTypeBase, -1, 1, 1);
 		m_texture = tex.m_page;
 		m_node->m_texture = tex;
 	}

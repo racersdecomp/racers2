@@ -70,10 +70,10 @@ void cSunFlare::InitialiseObject()
 
 	cObject::InitialiseObject();
 
-	m_texture[0] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", 0, -1, 1, 1);
-	m_texture[1] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare.tga", 0, -1, 1, 1);
-	m_texture[2] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare2.tga", 0, -1, 1, 1);
-	m_texture[3] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare3.tga", 0, -1, 1, 1);
+	m_texture[0] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", tMapTypeBase, -1, 1, 1);
+	m_texture[1] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare.tga", tMapTypeBase, -1, 1, 1);
+	m_texture[2] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare2.tga", tMapTypeBase, -1, 1, 1);
+	m_texture[3] = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare3.tga", tMapTypeBase, -1, 1, 1);
 
 	for (i = 0; i < 21; i++) {
 		m_size[i] = sPoint(c_sunFlareSize[i], c_sunFlareSize[i]);

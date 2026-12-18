@@ -26,7 +26,7 @@ void cEffectDustPuffs::Initialise()
 	// Original line 47 of Dust Puffs.cpp.
 	LR2_ASSERT_AT(47, DUSTPUFFS_FILE, !IsInitialised(), "Object Already Initialised");
 
-	m_texture = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\Smoke\\smoke001.tga", 0, -1, 1, 1);
+	m_texture = cRenderer::Instance()->LoadTexture("game data\\common\\textures\\Smoke\\smoke001.tga", tMapTypeBase, -1, 1, 1);
 	m_head = 0;
 	m_tail = 0;
 	gParticleManager.RegisterRenderer(this);

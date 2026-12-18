@@ -110,7 +110,7 @@ void cWorldRain::Initialise()
 	materialDesc.m_opacity = 0;
 	materialDesc.m_blend = tAdditiveColour;
 	m_material = gpRenderer->LoadMaterial(materialDesc, 0);
-	m_texScale = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\rain scale.tga", 0, -1, 1, 1);
+	m_texScale = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\rain scale.tga", tMapTypeBase, -1, 1, 1);
 
 	// The line mesh: one line (two vertices) per drop, in a vertex buffer with room for six
 	// vertices per drop.
@@ -206,8 +206,8 @@ void cWorldRain::Initialise()
 		gpRenderer->FinaliseRenderGroup(*m_quads);
 	}
 
-	m_texDrop1 = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\raindrop1.tga", 0, -1, 1, 1);
-	m_texDrop2 = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\raindrop2.tga", 0, -1, 1, 1);
+	m_texDrop1 = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\raindrop1.tga", tMapTypeBase, -1, 1, 1);
+	m_texDrop2 = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\raindrop2.tga", tMapTypeBase, -1, 1, 1);
 
 	// The splash sprites, hidden until a splash starts.
 	desc.m_color = 0xffffffff;

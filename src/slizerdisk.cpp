@@ -109,10 +109,10 @@ void cWeaponSlizer::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
 		if (cWeaponSlizer::m_ParticleTextureIndex == -1) {
-			cWeaponSlizer::m_ParticleTextureIndex = gpRenderer->LoadTexture(g_slizerParticleTextureName, 0, -1, 1, 1);
+			cWeaponSlizer::m_ParticleTextureIndex = gpRenderer->LoadTexture(g_slizerParticleTextureName, tMapTypeBase, -1, 1, 1);
 		}
 		if (cWeaponSlizer::m_PolygonTextureIndex == -1) {
-			cWeaponSlizer::m_PolygonTextureIndex = gpRenderer->LoadTexture(g_slizerTrailTextureName, 0, -1, 1, 1);
+			cWeaponSlizer::m_PolygonTextureIndex = gpRenderer->LoadTexture(g_slizerTrailTextureName, tMapTypeBase, -1, 1, 1);
 		}
 		LoadSounds();
 		cWeaponSensor* sensor = new cWeaponSensor;

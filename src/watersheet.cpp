@@ -112,7 +112,7 @@ void cWaterSheet::InitialiseObject()
 	m_renderGroup->FUN_inline_SetIndices(m_indexBuffers[0]);
 	m_renderGroup->FUN_inline_SetNumPrims(m_numIndices[0] - 2);
 	m_renderGroup->FUN_inline_SetNumVertices(m_numVertices[0]);
-	m_textureId = gpRenderer->LoadTexture(m_desc.m_textureName.m_name, 0, -1, 1, 1);
+	m_textureId = gpRenderer->LoadTexture(m_desc.m_textureName.m_name, tMapTypeBase, -1, 1, 1);
 	m_renderGroup->FUN_inline_SetMaterial(m_materialId);
 	m_renderGroup->m_layers.FUN_inline_Reset(1);
 	m_renderGroup->m_layers.FUN_inline_AddLayer(0, m_textureId, 0, 3);
@@ -122,7 +122,7 @@ void cWaterSheet::InitialiseObject()
 	}
 
 	if (m_desc.m_secondTextureName.m_name[0] != 0) {
-		m_secondTextureId = gpRenderer->LoadTexture(m_desc.m_secondTextureName.m_name, 9, m_textureId, 1, 1);
+		m_secondTextureId = gpRenderer->LoadTexture(m_desc.m_secondTextureName.m_name, tMapTypeReflect, m_textureId, 1, 1);
 		m_renderGroup->m_layers.FUN_inline_AddLayer(9, m_secondTextureId, 1, 0);
 		m_renderGroup->m_layers.FUN_inline_AddLayer(6, -1, 0, 0);
 	}

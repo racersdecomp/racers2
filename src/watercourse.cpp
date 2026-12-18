@@ -90,11 +90,11 @@ void cWaterCourse::InitialiseObject()
 	m_segments = new cWaterCourseGrid[count];
 	m_material = gpRenderer->LoadMaterial(m_desc.m_material, 1);
 	if (m_desc.m_texture0.m_name[0]) {
-		m_texture0 = gpRenderer->LoadTexture(m_desc.m_texture0.m_name, 0, -1, 1, 1);
+		m_texture0 = gpRenderer->LoadTexture(m_desc.m_texture0.m_name, tMapTypeBase, -1, 1, 1);
 	}
 
 	if (m_desc.m_texture1.m_name[0]) {
-		m_texture1 = gpRenderer->LoadTexture(m_desc.m_texture1.m_name, 4, -1, 1, 1);
+		m_texture1 = gpRenderer->LoadTexture(m_desc.m_texture1.m_name, tMapTypeAdd, -1, 1, 1);
 	}
 
 	// The curve itself: one vertex per control point, drawn in the development build.

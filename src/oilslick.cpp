@@ -42,7 +42,7 @@ cWeaponOilslick::cWeaponOilslick(sInitLegoWeapon* p_desc)
 void cWeaponOilslick::InitialiseObject()
 {
 	if (!(GetControl().GetMemAlloced())) {
-		m_texture = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\oilslick.tga", 0, -1, 1, 1);
+		m_texture = gpRenderer->LoadTexture("game data\\common\\effects\\common\\textures\\oilslick.tga", tMapTypeBase, -1, 1, 1);
 	}
 
 	cLegoWeapon::InitialiseObject();
