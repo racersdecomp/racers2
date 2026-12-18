@@ -500,8 +500,8 @@ public:
 
 // Built by compiler-generated static initialisers at 0x4a71d0 / 0x4a71e0.
 // GLOBAL: LEGORACERS2 0x579148
-cRegisterWorldProperties g_worldPropertiesFactory;
+cRegisterWorldProperties gRegisterWorldProperties;
 
 // GLOBAL: LEGORACERS2 0x549bc0
-cObjectFactory* g_unk0x549bc0 = &g_worldPropertiesFactory;
+cObjectFactory* g_unk0x549bc0 = &gRegisterWorldProperties;
 

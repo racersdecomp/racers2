@@ -108,7 +108,7 @@ public:
 };
 
 // GLOBAL: LEGORACERS2 0x6f9b20
-static cRegisterAmbientLight g_ambientLightFactory;
+static cRegisterAmbientLight gRegisterAmbientLight;
 
 // SYNTHETIC: LEGORACERS2 0x42a330
 // cPointLight::`scalar deleting destructor'

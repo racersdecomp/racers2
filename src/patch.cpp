@@ -20,5 +20,5 @@ sInitCObject g_patchInit = sInitCObject(cObjectControl(1, 0, 0, 0, 0, 0, 0, 0, 0
 
 // Initialised by 0x4c2f50 / 0x4c2f60 (compiler-generated).
 // GLOBAL: LEGORACERS2 0x67a480
-cRegisterPatch g_patchFactory;
+cRegisterPatch RegisterPatch;
 

@@ -71,7 +71,7 @@ const int AllStates[8][8] = {{0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},
 								 {2, 1, 2, 1, 2, 1, 2, 1}, {2, 1, 2, 1, 2, 1, 2, 1}};
 
 // GLOBAL: LEGORACERS2 0x56cb90
-cRegisterFoyerStartPos g_foyerStartPosFactory = cRegisterFoyerStartPos("cFoyerStartPos");
+cRegisterFoyerStartPos RegisterFoyerStartPos = cRegisterFoyerStartPos("cFoyerStartPos");
 
 // FUNCTION: LEGORACERS2 0x43a2b0
 void cFoyerStartPos::InitialiseObject()
@@ -628,9 +628,9 @@ void cFoyerManager::SetBossGate()
 	}
 }
 
-// UNSURE-NAME
+// PS2 foyer.cpp Hidden: where an unused challenge racer is parked.
 // GLOBAL: LEGORACERS2 0x56cb80
-const sFoyerVec3Zero g_zeroPosition;
+const sFoyerVec3Zero Hidden;
 
 // FUNCTION: LEGORACERS2 0x43b1f0
 void cFoyerManager::SetChallengePositions(int p_state)
@@ -648,7 +648,7 @@ void cFoyerManager::SetChallengePositions(int p_state)
 			character->SetPos(spot->m_pos);
 			character->SetRot(spot->m_rot);
 		} else {
-			character->SetPos(g_zeroPosition);
+			character->SetPos(Hidden);
 		}
 
 		unsigned int hidden = entry[i * 2 + 1] == 0;

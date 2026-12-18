@@ -64,7 +64,7 @@ sFileName gLegoWheelModelFileNames[14] = {
 	sFileName("Game Data\\Arctic\\Cars\\Models\\buggy_wheel.MD2")};
 
 // GLOBAL: LEGORACERS2 0x56d6b8
-cRegisterLegoCar g_legoCarFactory = cRegisterLegoCar("cLegoCar");
+cRegisterLegoCar RegisterLegoCar = cRegisterLegoCar("cLegoCar");
 
 
 // FUNCTION: LEGORACERS2 0x4408a0
