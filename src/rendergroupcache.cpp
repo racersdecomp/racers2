@@ -497,7 +497,7 @@ int cRenderer::InitialiseGeneric()
 	m_pBaseTextures = textures;
 
 	cMultiFrameTexture* sequences = new cMultiFrameTexture[0x20];
-	m_pMultiFrameTextures = (int) sequences;
+	m_pMultiFrameTextures = sequences;
 
 	m_pAnimatedTextures = (sModelTextureEntry**) cMemorySystem::GetMemorySys()->GetMemory(0x80, "Animated textures");
 	m_pAnimatedMaterials = (cMaterial**) cMemorySystem::GetMemorySys()->GetMemory(0x80, "Animated materials");
@@ -588,7 +588,7 @@ void cRenderer::ShutdownGeneric()
 	mm->FreeMemory(m_pAnimatedMaterials);
 	mm = cMemorySystem::GetMemorySys();
 	mm->FreeMemory(m_pAnimatedTextures);
-	operator delete((void*) m_pMultiFrameTextures);
+	operator delete(m_pMultiFrameTextures);
 	operator delete(m_pBaseTextures);
 	operator delete(m_pMaterials);
 }

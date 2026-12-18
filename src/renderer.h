@@ -5,6 +5,7 @@
 // Split out of model.h so low-level rendering units (display, displayrender, renderstate) do not pull
 // game-object / camera / physics headers.
 
+class cMultiFrameTexture; // texture.h
 #include "rendergroupcache.h" // cRenderer's caches
 #include "vertexbuffer.h"
 #include "primitivebuffer.h"
@@ -486,7 +487,7 @@ public:
 	cMaterial* m_pMaterials;      // 0x88 materials, 0x5c each
 	sModelTextureEntry* m_pBaseTextures;   // 0x8c texture list
 	int m_numBaseTextures;                 // 0x90 count
-	int m_pMultiFrameTextures;             // 0x94 the 0x20 cMultiFrameTexture (texture.h), 0x194 bytes each
+	cMultiFrameTexture* m_pMultiFrameTextures;            // 0x94 the 0x20 cMultiFrameTexture (texture.h), 0x194 bytes each
 	sModelTextureEntry** m_pAnimatedTextures;  // 0x98 entries whose object has VTable0x10 nonzero
 	int m_numAnimatedTextures;                 // 0x9c count
 	cMaterial** m_pAnimatedMaterials;       // 0xa0

@@ -50,7 +50,11 @@ public:
 	int m_crackle;                     // 0x30 the explosion crackles
 	float m_fireWorkSize;                   // 0x34
 	int m_next;                        // 0x38 next spark particle
-	cSoundVoice* m_voices[5];          // 0x3c launch, squeal, explode1, explode2, crackle
+	cSoundVoice* m_pSFXLaunch;         // 0x3c (PS2 cSoundEffect*)
+	cSoundVoice* m_pSFXSqueal;         // 0x40
+	cSoundVoice* m_pSFXExplode1;       // 0x44
+	cSoundVoice* m_pSFXExplode2;       // 0x48
+	cSoundVoice* m_pSFXCrackle;        // 0x4c
 	cParticle* m_particles[256];       // 0x50
 	cTextureRect m_tex;                // 0x450
 	int m_texture;                     // 0x464

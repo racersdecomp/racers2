@@ -67,10 +67,10 @@ int cWheelTrack::CalculateDirections(const Vector& p_pos, const Vector& p_dir, V
 	p_side.m_y = hy * half;
 	p_side.m_z = p_side.m_z * half;
 	if (Side.m_x * Side.m_x + Side.m_y * Side.m_y + Side.m_z * Side.m_z < 0.00001f) {
-		m_a = m_last;
-		m_b = m_last;
-		m_a -= p_side;
-		m_b += p_side;
+		Position[0] = m_last;
+		Position[1] = m_last;
+		Position[0] -= p_side;
+		Position[1] += p_side;
 	}
 	m_last = p_pos;
 	Side = p_side;
@@ -82,8 +82,8 @@ int cWheelTrack::CalculateDirections(const Vector& p_pos, const Vector& p_dir, V
 cWheelTrack::cWheelTrack()
 {
 	m_width = 0.0f;
-	m_a = Vector(0.0f, 0.0f, 0.0f);
-	m_b = Vector(0.0f, 0.0f, 0.0f);
+	Position[0] = Vector(0.0f, 0.0f, 0.0f);
+	Position[1] = Vector(0.0f, 0.0f, 0.0f);
 	m_color = cBGRA(0, 0, 0, 0);
 	m_last = Vector(0.0f, 0.0f, 0.0f);
 	Side = Vector(0.0f, 0.0f, 0.0f);
@@ -97,8 +97,8 @@ cWheelTrack::cWheelTrack()
 void cWheelTrack::Open(float p_width, const Vector* p_pos, int p_unused, const cBGRA* p_color, cEffectSkidmarks* p_skid)
 {
 	m_width = p_width;
-	m_a = *p_pos;
-	m_b = *p_pos;
+	Position[0] = *p_pos;
+	Position[1] = *p_pos;
 	m_color = *p_color;
 	m_last = *p_pos;
 	Side = Vector(0.0f, 0.0f, 0.0f);
@@ -127,8 +127,8 @@ int cWheelTrack::GenerateStrip(sSkidQuad& p_quad, const Vector& p_pos, const Vec
 	}
 	float len = delta.GetLengthSquared();
 	float t = MADD(FDIV(sqrtf(len), m_width), p_skid->GetTextureAspectRatio(), m_age);
-	p_quad.m_pos[0] = m_a;
-	p_quad.m_pos[1] = m_b;
+	p_quad.m_pos[0] = Position[0];
+	p_quad.m_pos[1] = Position[1];
 	p_quad.m_pos[2] = p_pos;
 	p_quad.m_pos[3] = p_pos;
 	p_quad.m_pos[2] -= side;
@@ -142,8 +142,8 @@ int cWheelTrack::GenerateStrip(sSkidQuad& p_quad, const Vector& p_pos, const Vec
 	p_quad.m_uv[2] = sSkidUVC(0.0f, t);
 	p_quad.m_uv[3] = sSkidUVC(1.0f, t);
 	if ((p_skid->m_flags & 3) == 0) {
-		m_b = p_quad.m_pos[3];
-		m_a = p_quad.m_pos[2];
+		Position[1] = p_quad.m_pos[3];
+		Position[0] = p_quad.m_pos[2];
 		m_color = p_quad.m_color[2];
 		m_age = t;
 		m_index = p_skid->GetNewQuadIndex();
@@ -157,8 +157,8 @@ int cWheelTrack::GenerateStrip(sSkidQuad& p_quad, const Vector& p_pos, const Vec
 void cWheelTrack::Close()
 {
 	m_width = 0.0f;
-	m_a = Vector(0.0f, 0.0f, 0.0f);
-	m_b = Vector(0.0f, 0.0f, 0.0f);
+	Position[0] = Vector(0.0f, 0.0f, 0.0f);
+	Position[1] = Vector(0.0f, 0.0f, 0.0f);
 	m_last = Vector(0.0f, 0.0f, 0.0f);
 	Side = Vector(0.0f, 0.0f, 0.0f);
 	Dir = Vector(0.0f, 0.0f, 0.0f);
@@ -256,14 +256,14 @@ void cEffectSkidmarks::Initialise()
 
 	switch (m_type) {
 	case tIceCracks:
-		m_tex1 = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\Ice_Cracks\\IceCracks.tga", tMapTypeBase, -1, 1, 1);
+		m_textures[0] = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\Ice_Cracks\\IceCracks.tga", tMapTypeBase, -1, 1, 1);
 		break;
 	case tCorkScrewTrail:
-		m_tex1 = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\CorkScrew_Furrow_01.tga", tMapTypeBase, -1, 1, 1);
-		m_tex2 = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\CorkScrew_Furrow_02.tga", tMapTypeBase, -1, 1, 1);
+		m_textures[0] = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\CorkScrew_Furrow_01.tga", tMapTypeBase, -1, 1, 1);
+		m_textures[1] = gpRenderer->LoadTexture("Game Data\\Common\\Textures\\CorkScrew_Furrow_02.tga", tMapTypeBase, -1, 1, 1);
 		break;
 	case tTyreSkidmarks:
-		m_tex1 = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\Roadmarks\\Skidmark1.tga", tMapTypeBase, -1, 1, 1);
+		m_textures[0] = gpRenderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\Roadmarks\\Skidmark1.tga", tMapTypeBase, -1, 1, 1);
 		break;
 	}
 
@@ -276,7 +276,7 @@ void cEffectSkidmarks::Initialise()
 	m_mesh->FUN_inline_SetFlag(0x40);
 	m_mesh->FUN_inline_SetFlag(1);
 	m_mesh->FUN_inline_GetLayers()->FUN_inline_Reset(1);
-	m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_tex1, 0, 3);
+	m_mesh->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_textures[0], 0, 3);
 
 	short pattern[6] = {0, 1, 2, 2, 1, 3};
 	cPrimitiveBuffer* indices = m_mesh->FUN_inline_GetIndices();
@@ -305,14 +305,14 @@ void cEffectSkidmarks::Shutdown()
 	m_mesh = 0;
 	switch (m_type) {
 	case tTyreSkidmarks:
-		gpRenderer->UnloadTexture(m_tex1, 1);
+		gpRenderer->UnloadTexture(m_textures[0], 1);
 		break;
 	case tCorkScrewTrail:
-		gpRenderer->UnloadTexture(m_tex2, 1);
-		gpRenderer->UnloadTexture(m_tex1, 1);
+		gpRenderer->UnloadTexture(m_textures[1], 1);
+		gpRenderer->UnloadTexture(m_textures[0], 1);
 		break;
 	case tIceCracks:
-		gpRenderer->UnloadTexture(m_tex1, 1);
+		gpRenderer->UnloadTexture(m_textures[0], 1);
 		break;
 	}
 	gpRenderer->UnloadMaterial(m_tex);
@@ -407,10 +407,10 @@ void cEffectSkidmarks::RenderDirectly(void*)
 	if (m_type == tCorkScrewTrail) {
 		int* material = (int*) gpRenderer->GetMaterial(m_mesh->FUN_inline_GetMaterial());
 		material[0x12] = 2;
-		FUN_inline_SetStageTex(&m_mesh->FUN_inline_GetLayers()->m_blends[0], m_tex2);
+		FUN_inline_SetStageTex(&m_mesh->FUN_inline_GetLayers()->m_blends[0], m_textures[1]);
 		gpRenderer->ProcessAndRenderGeometry(*m_mesh);
 		material[0x12] = 6;
-		FUN_inline_SetStageTex(&m_mesh->FUN_inline_GetLayers()->m_blends[0], m_tex1);
+		FUN_inline_SetStageTex(&m_mesh->FUN_inline_GetLayers()->m_blends[0], m_textures[0]);
 	}
 }
 
