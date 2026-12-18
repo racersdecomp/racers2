@@ -102,13 +102,13 @@ int cInputManager::Initialise()
 	g_directInputResult = m_directInput->EnumDevices(DI8DEVCLASS_GAMECTRL, EnumJoysticksCallback, NULL, DIEDFL_ATTACHEDONLY);
 	CheckDirectInputResult(device, g_directInputResult, "IDirectInput_EnumDevices");
 
-	m_keyboard->m_active = 1;
-	m_mouse->m_active = 1;
+	m_keyboard->m_used = 1;
+	m_mouse->m_used = 1;
 
 	int i = 0;
 	cInputDevice* pad = gpInputSystem->GetNextDevice(0, tJoystick);
 	while (pad != 0) {
-		pad->m_active = 1;
+		pad->m_used = 1;
 		i++;
 		pad = gpInputSystem->GetNextDevice(i, tJoystick);
 	}
@@ -181,7 +181,7 @@ void cInputManager::AddDevice(cInputDevice* p_device)
 void cInputManager::AcquireDevices()
 {
 	for (unsigned int i = 0; i < m_numDevices; i++) {
-		if (m_devices[i]->m_active) {
+		if (m_devices[i]->m_used) {
 			g_directInputResult = m_devices[i]->m_device->Acquire();
 		}
 	}
@@ -191,7 +191,7 @@ void cInputManager::AcquireDevices()
 void cInputManager::Update()
 {
 	for (unsigned int i = 0; i < m_numDevices; i++) {
-		if (m_devices[i]->m_active) {
+		if (m_devices[i]->m_used) {
 			m_devices[i]->UpdateFromHardware(1);
 		}
 	}

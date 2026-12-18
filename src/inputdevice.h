@@ -21,7 +21,7 @@ enum eDeviceType {
 // VTABLE: LEGORACERS2 0x536ed4
 class cInputDevice {
 public:
-	cInputDevice() : m_active(0) {}
+	cInputDevice() : m_used(0) {}
 	virtual int UpdateFromHardware(int p_flag) = 0;                      // poll
 	virtual int IsButtonDown(unsigned int p_button) = 0;           // button down
 	virtual float GetButton(int p_button)                       // 0x4ee050 (folded with the joystick's)
@@ -78,9 +78,10 @@ public:
 
 	void ReadProductName(); // UNSURE-NAME
 
-	int m_active;                  // 0x04
+	int m_used;                    // 0x04 PS2 Used (0x00 there: MW puts the vptr last)
 	eDeviceType m_type;            // 0x08
 	char m_name[0x80];             // 0x0c
+	// PC only (DirectInput); PS2 cInputDevice ends with Name (size 0x8c with its vptr):
 	LPDIRECTINPUTDEVICE8 m_device; // 0x8c
 	DIDEVCAPS m_caps;              // 0x90
 };
