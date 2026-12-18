@@ -122,7 +122,7 @@ enum eMaterialCallbackMode {
 	tMaterialCallbackCreate = 2,
 	tMaterialCallbackPreUpdate = 3
 };
-typedef void (*tMaterialCallback)(cMaterial* p_material, int p_mode);
+typedef int (*tMaterialCallback)(cMaterial* p_material, int p_mode);
 
 // Four colour bytes (passed by value inside cShadeProps): cRGBA.
 typedef cRGBA sMaterialColour;
