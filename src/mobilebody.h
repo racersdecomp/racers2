@@ -163,6 +163,7 @@ public:
 	int m_physicsGroup;                      // 0x9c id (object counter / parent's id)
 	unsigned char m_delayedWakeup;            // 0xa0
 	unsigned char m_delayedSleep;            // 0xa1
+	unsigned short m_pad2;                   // 0xa2 PS2 Pad2 (alignment padding)
 	cAtomPhysics* m_pParentPhys;             // 0xa4 parent body (PS2 pParentPhys is cAtomPhysics*)
 	Vector m_p;                    // 0xa8 linear momentum
 	Vector m_l;                    // 0xb4 angular momentum

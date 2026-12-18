@@ -1946,6 +1946,7 @@ mobilebody.h	cMobilePhysics	m_oldPhysicsGroup	OldPhysicsGroup	PS2-EXACT		PS2 cMo
 mobilebody.h	cMobilePhysics	m_physicsGroup	PhysicsGroup	PS2-EXACT		PS2 cMobilePhysics@0x9c PhysicsGroup; pairing HIGH 20/21 TRUSTED
 mobilebody.h	cMobilePhysics	m_delayedWakeup	DelayedWakeup	PS2-EXACT		PS2 cMobilePhysics@0xa0 DelayedWakeup; pairing HIGH 20/21 TRUSTED
 mobilebody.h	cMobilePhysics	m_delayedSleep	DelayedSleep	PS2-EXACT		PS2 cMobilePhysics@0xa1 DelayedSleep; pairing HIGH 20/21 TRUSTED
+mobilebody.h	cMobilePhysics	m_pad2	Pad2	PS2-EXACT		PS2 cMobilePhysics@0xa2 Pad2; fills existing alignment padding
 mobilebody.h	cMobilePhysics	m_pParentPhys	pParentPhys	PS2-EXACT		PS2 cMobilePhysics@0xa4 pParentPhys; pairing HIGH 20/21 TRUSTED
 mobilebody.h	cMobilePhysics	m_p	P	PS2-EXACT		PS2 cMobilePhysics@0xa8 P; pairing HIGH 20/21 TRUSTED
 mobilebody.h	cMobilePhysics	m_l	L	PS2-EXACT		PS2 cMobilePhysics@0xb4 L; pairing HIGH 20/21 TRUSTED
