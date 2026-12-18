@@ -134,24 +134,13 @@ void cWeaponNemesis::InitialiseObject()
 	GetControl().SetRenderSleep(1);
 	GetControl().SetUpdateSleep(1);
 	GetControl().SetPhysicsSleep(1);
-	// 4-byte colours built byte by byte (orig: byte stores into the local, read back as one dword).
-	struct sTorColor {
-		unsigned char m_b;
-		unsigned char m_g;
-		unsigned char m_r;
-		unsigned char m_a;
-	};
-	sTorColor funnelCol;
-	funnelCol.m_b = 0x30;
-	funnelCol.m_g = 0x90;
-	funnelCol.m_r = 0xff;
-	funnelCol.m_a = 0xff;
+	cBGRA funnelCol(0xff, 0x90, 0x30, 0xff);
 	unsigned char zero = (unsigned char) FloatToInt(0.0f);
-	sTorColor clear;
-	clear.m_a = zero;
-	clear.m_b = zero;
-	clear.m_g = zero;
-	clear.m_r = zero;
+	cBGRA clear;
+	clear.m_alpha = zero;
+	clear.m_blue = zero;
+	clear.m_green = zero;
+	clear.m_red = zero;
 	int j;
 	for (i = 0; i < 7; i++) {
 		for (j = 0; j < 16; j++) {
@@ -159,22 +148,15 @@ void cWeaponNemesis::InitialiseObject()
 			q->m_texture = m_whorlTextures[0];
 			q->SetUnitUVs();
 			q->m_blend = 2;
-			q->m_v[0].m_col = *(unsigned int*) &funnelCol;
-			q->m_v[1].m_col = *(unsigned int*) &funnelCol;
-			q->m_v[2].m_col = *(unsigned int*) &funnelCol;
-			q->m_v[3].m_col = *(unsigned int*) &funnelCol;
+			q->SetColour(funnelCol);
 		}
 	}
 	for (i = 0; i < 16; i++) {
 		sTornadoQuad* last = &m_whorlQuads[96 + i];
-		last->m_v[2].m_col = *(unsigned int*) &clear;
-		last->m_v[3].m_col = *(unsigned int*) &clear;
+		last->m_v[2].m_col = clear;
+		last->m_v[3].m_col = clear;
 	}
-	sTorColor whispCol;
-	whispCol.m_b = 0xff;
-	whispCol.m_g = 0x70;
-	whispCol.m_r = 0x70;
-	whispCol.m_a = 0xff;
+	cBGRA whispCol(0x70, 0x70, 0xff, 0xff);
 	sTornadoQuad* row = m_whispQuads;
 	for (i = 0; i < 7; i++) {
 		sTornadoQuad* w = row;
@@ -182,17 +164,14 @@ void cWeaponNemesis::InitialiseObject()
 			w->m_texture = m_whispTextures[j];
 			w->SetUnitUVs();
 			w->m_blend = 2;
-			w->m_v[0].m_col = *(unsigned int*) &whispCol;
-			w->m_v[1].m_col = *(unsigned int*) &whispCol;
-			w->m_v[2].m_col = *(unsigned int*) &whispCol;
-			w->m_v[3].m_col = *(unsigned int*) &whispCol;
+			w->SetColour(whispCol);
 			if (j == 0) {
-				w->m_v[0].m_col = *(unsigned int*) &clear;
-				w->m_v[2].m_col = *(unsigned int*) &clear;
+				w->m_v[0].m_col = clear;
+				w->m_v[2].m_col = clear;
 			}
 			else if (j == 5) {
-				w->m_v[1].m_col = *(unsigned int*) &clear;
-				w->m_v[3].m_col = *(unsigned int*) &clear;
+				w->m_v[1].m_col = clear;
+				w->m_v[3].m_col = clear;
 			}
 		}
 		row += 6;
