@@ -70,7 +70,8 @@ class cFoyerStartPos : public cDirectionalObj {
 public:
 	cFoyerStartPos(sInitFoyerStartPos* p_desc) : cDirectionalObj(p_desc, p_desc->m_pos, p_desc->m_rot), m_slot(p_desc->m_slot) {}
 
-	int GetObjectSize();
+	// FUNCTION: LEGORACERS2 0x43a2a0
+	int GetObjectSize() { return sizeof(*this); }
 	void InitialiseObject();
 	void ShutDownObject();
 
