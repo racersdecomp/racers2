@@ -826,18 +826,6 @@ int cLegoCar::UpdatePhysics()
 	return cGeneralMobile::UpdatePhysics();
 }
 
-// The description of a "cLegoCar" is built in five function-local statics, each with an (empty) destructor
-// registered through atexit.
-// match-only: the original's types are unknown; derived types with empty destructors give the registrations.
-// SIZE 0x28
-struct sLcPlacementDesc : public sPlacementDesc {
-	sLcPlacementDesc(const Vector& p_pos, const Quaternion& p_rot, float p_coF, float p_coR, int p_surfaceIndex)
-		: sPlacementDesc(p_pos, p_rot, p_coF, p_coR, p_surfaceIndex)
-	{
-	}
-	~sLcPlacementDesc() {}
-};
-
 // The default header of a description: the given flags, "NoName", the default parent name (UNSURE-NAME).
 // The flags are an argument and the names are in the init list: both affect inlining and evaluation order.
 struct sLcDefaultHeader : public sInitCObject {
@@ -849,7 +837,7 @@ struct sLcDefaultHeader : public sInitCObject {
 // FUNCTION: LEGORACERS2 0x443360
 cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vector& p_pos)
 {
-	static sLcPlacementDesc DefaultLegoCarAtomPhysics(p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
+	static sPlacementDesc DefaultLegoCarAtomPhysics(p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
 	static sInitMobilePhysics DefaultLegoCarPhysics(DefaultLegoCarAtomPhysics, 1000.0f, MatDiag(0.001f, 0.001f, 0.001f));
 	static sInitCar CarInit(sInitGeneralMobile(
 		sLcDefaultHeader(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)), DefaultLegoCarPhysics,
