@@ -526,6 +526,8 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
     dis = Dis()
     obs = defaultdict(lambda: defaultdict(int))  # our value -> {orig value: count}
     obs_fn = defaultdict(set)
+    # (op213) (orig function, our value) -> original values aligned with it in a `cmp reg, imm`
+    bound_obs = defaultdict(set)
     fn_obs = defaultdict(list)  # orig function -> [(our value, orig value, from a `cmp reg, imm` loop bound)] (writable data)
     # Alignments depend only on the instruction shapes (no addresses in them), so they are cached across
     # builds in <build dir>/hook_gen_align.pickle: after a one-unit change only that unit's are recomputed.
@@ -549,6 +551,8 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
                 for ov, tv in zip(ours[ba + k][1], theirs[bb + k][1]):
                     if not (secs[".rdata"][0] <= ov < secs[".data"][1]) or not (odata_lo <= tv < odata_hi):
                         continue
+                    if ours[ba + k][0].startswith("cmp "):
+                        bound_obs[orig, ov].add(tv)
                     if in_ranges(ov, ranges, rstarts):
                         continue
                     e = rent_at(ov)
@@ -810,6 +814,27 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
                                   f"(was {new if new is None else hex(new)}) in {fn[1]}")
                     return cand
         return None
+
+    def static_array_end(v, new, site_abs):
+        """(op213) `cmp reg, &A[N]` where A is an unnamed function-local static known only by an inferred start: v is
+        the start of whatever our linker put after A (a named global, a guard), so it was redirected as a reference
+        to THAT object (cBonusVortex::Render's ring and cone loops ran past their arrays: crash in the bonus world).
+        Take the aligned original bound when it has the same displacement as an inferred start below v in the same
+        function and the original function does not use `new`."""
+        fn = map_owner(site_abs, fn=True)
+        if fn is None or fn[0] not in o_fn_of:
+            return None
+        o, osz = o_fn_of[fn[0]]
+        tvs = bound_obs.get((o, v), ())
+        if len(tvs) != 1:
+            return None
+        tv = next(iter(tvs))
+        if tv == new or (new is not None and struct.pack("<I", new) in orig_bytes[o - obase:o - obase + osz]):
+            return None
+        if any(s < v and t - s == tv - v and not cmp and inferred.get(s) == t for s, t, cmp in fn_obs.get(o, ())):
+            return tv
+        return None
+
     gaps = defaultdict(lambda: {"refs": 0, "users": set(), "cat": "", "obj": "", "inferred": None})
     for blk in pe.DIRECTORY_ENTRY_BASERELOC:
         for ent in blk.entries:
@@ -877,6 +902,15 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
                             new = inferred[val]
                             via = "hook_gen single inferred address (start of paired object)"
                             n_past_end -= 1
+            if t_lo <= site_abs < t_hi and (
+                    mem[site - 1] == 0x3D or (mem[site - 2] == 0x81 and mem[site - 1] >= 0xF8)):
+                alt = static_array_end(val, new, site_abs)
+                if alt is not None:
+                    report.append(f"  static-array-end {val:#x} -> {alt:#x} (was {new if new is None else hex(new)}) "
+                                  f"in {map_owner(site_abs, fn=True)[1]}")
+                    new = alt
+                    via = "hook_gen static array end"
+                    n_past_end += 1
             if new is None and val in rends:
                 # one past a known object but not confirmed by the original: an operand-pairing
                 # inference here is not trusted (it once turned a loop bound into another table's end)

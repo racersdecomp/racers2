@@ -46,20 +46,6 @@ cRegisterBonusVortex RegisterBonusVortex = cRegisterBonusVortex("cBonusVortex");
 // GLOBAL: LEGORACERS2 0x541b78
 cObjectFactory* pRegisterBonusVortex = &RegisterBonusVortex;
 
-// Scratch geometry of cBonusVortex::Render: function-local statics there (PS2: WhorlCentreLevels, WhorlPoints,
-// CirclePoints, each with its own init guard): the six points of the centre line, the six rings of
-// 16 points around them, and the five cones of 7 (point, point raised) pairs. Their element types have
-// empty destructors: the original registers one atexit destructor per array (0x43a0c0, 0x43a0b0,
-// 0x43a0a0, each a bare ret). PS2 calls the element class Vector (Vector::Vector() in the symbols); the
-// three arrays are Vector[6], Vector[6][16] and Vector[35][2] (840 bytes, as on PS2). As plain Vector arrays
-// their keys miss the original .bss order (WhorlPoints must sort after DOUBLE_PI) at this block number.
-// Unit-local stand-in: the engine type is now Vector (maths.h) but has no
-// destructor (it is a union member, terrain2.h), so the element type stays distinct (hdr2).
-class cVortexVector : public Vector {
-public:
-	~cVortexVector() {}
-};
-
 // FUNCTION: LEGORACERS2 0x4395b0
 cBonusVortex::cBonusVortex(sInitBonusVortex* p_desc)
 	: cGeneralStatic(9, p_desc), m_VortexIndex(p_desc->m_VortexIndex), m_BonusGame(-2), m_Active(0)
@@ -288,99 +274,106 @@ void cObject::SwitchVisOnOff(int p_param)
 // FUNCTION: LEGORACERS2 0x439bd0
 void cBonusVortex::Render()
 {
-	if (m_Active && (pRenderObject == 0 || IsVisible())) {
-		Vector centre = m_Pos;
+	// The shape of these returns sets the block number in the statics' .bss keys (STATIC-BLOCK-NUMBER).
+	if (!m_Active)
+		return;
+	if (pRenderObject != 0) {
+		if (!IsVisible())
+			return;
+	}
 
-		static cVortexVector WhorlCentreLevels[6];
-		static cVortexVector WhorlPoints[6][16];
-		static cVortexVector CirclePoints[5 * 7][2];
+	Vector centre = m_Pos;
 
-		// The centre line: a spiral of six points rising with the scale.
-		int i;
-		for (i = 0; i < 6; i++) {
-			float fi = (float) i;
-			float r = (float) (i + 1) * 0.2f;
-			float a = fi * 0.6f + m_AngleA;
-			WhorlCentreLevels[i].m_x = cosf(a) * r;
-			WhorlCentreLevels[i].m_z = sinf(a) * r;
-			WhorlCentreLevels[i].m_y = fi * m_Scale * 0.8f;
-			WhorlCentreLevels[i] += centre;
+	// The six points of the centre line, a ring of 16 points around each, and five cones of 7 (point, raised point) pairs.
+	static Vector WhorlCentreLevels[6];
+	static Vector WhorlPoints[6][16];
+	static Vector CirclePoints[5][14];
+
+	// The centre line: a spiral of six points rising with the scale.
+	int i;
+	for (i = 0; i < 6; i++) {
+		float fi = (float) i;
+		float r = (float) (i + 1) * 0.2f;
+		float a = fi * 0.6f + m_AngleA;
+		WhorlCentreLevels[i].m_x = cosf(a) * r;
+		WhorlCentreLevels[i].m_z = sinf(a) * r;
+		WhorlCentreLevels[i].m_y = fi * m_Scale * 0.8f;
+		WhorlCentreLevels[i] += centre;
+	}
+
+	// Around each point a ring of 16 points; around the first five also a cone.
+	float scale = m_Scale;
+	for (i = 0; i < 6; i++) {
+		Vector* c = &WhorlCentreLevels[i];
+		float* w = &m_Whisp[i];
+		float radius = scale * 1.5f;
+		scale = scale * 1.2f;
+		float aB = m_AngleB;
+		float aC = m_AngleC;
+		Vector* p = WhorlPoints[i];
+		int n;
+		for (n = 0; n < 16; n++) {
+			p->m_x = cosf(aB) * radius + c->m_x;
+			p->m_y = cosf(aC) * radius * 0.1f + c->m_y;
+			p->m_z = sinf(aB) * radius + c->m_z;
+			p++;
+			aB = cBonusVortex::m_WhorlCircleAngle + aB;
+			aC = aC + cBonusVortex::m_WhorlCircleAngle;
 		}
 
-		// Around each point a ring of 16 points; around the first five also a cone.
-		float scale = m_Scale;
-		for (i = 0; i < 6; i++) {
-			Vector* c = &WhorlCentreLevels[i];
-			float* w = &m_Whisp[i];
-			float radius = scale * 1.5f;
-			scale = scale * 1.2f;
-			float aB = m_AngleB;
-			float aC = m_AngleC;
-			Vector* p = WhorlPoints[i];
-			int n;
-			for (n = 0; n < 16; n++) {
-				p->m_x = cosf(aB) * radius + c->m_x;
-				p->m_y = cosf(aC) * radius * 0.1f + c->m_y;
-				p->m_z = sinf(aB) * radius + c->m_z;
+		if (i != 5) {
+			Vector* p = CirclePoints[i];
+			float r2 = radius * 1.1f + 0.2f;
+			float aW = *w;
+			float aY = m_AngleC;
+			float lift = r2 * 0.2f;
+			float step = (g_pi * (1.0f / 180.0f)) * 15.0f;
+			for (n = 0; n < 7; n++) {
+				p->m_x = cosf(aW) * r2 * 1.1f + c->m_x;
+				p->m_y = cosf(aY) * r2 * 0.1f + c->m_y;
+				p->m_z = sinf(aW) * r2 * 1.1f + c->m_z;
 				p++;
-				aB = cBonusVortex::m_WhorlCircleAngle + aB;
-				aC = aC + cBonusVortex::m_WhorlCircleAngle;
-			}
-
-			if (i != 5) {
-				Vector* p = CirclePoints[i * 7];
-				float r2 = radius * 1.1f + 0.2f;
-				float aW = *w;
-				float aY = m_AngleC;
-				float lift = r2 * 0.2f;
-				float step = (g_pi * (1.0f / 180.0f)) * 15.0f;
-				for (n = 0; n < 7; n++) {
-					p->m_x = cosf(aW) * r2 * 1.1f + c->m_x;
-					p->m_y = cosf(aY) * r2 * 0.1f + c->m_y;
-					p->m_z = sinf(aW) * r2 * 1.1f + c->m_z;
-					p++;
-					*p = p[-1];
-					p->m_y = lift + p->m_y;
-					p++;
-					aW = step + aW;
-					aY = step + aY;
-				}
+				*p = p[-1];
+				p->m_y = lift + p->m_y;
+				p++;
+				aW = step + aW;
+				aY = step + aY;
 			}
 		}
+	}
 
-		// The funnel: five bands of 16 quads between neighbouring rings.
-		int r;
-		for (r = 0; r < 5; r++) {
-			sOilQuad* quad = &m_Funnel[r * 16];
-			for (int j = 0; j < 16; j++, quad++) {
-				int next = j + 1;
-				if (next >= 16) {
-					next = 0;
-				}
-				quad->m_V[0].m_Pos = WhorlPoints[r][j];
-				quad->m_V[2].m_Pos = WhorlPoints[r + 1][j];
-				quad->m_V[1].m_Pos = WhorlPoints[r][next];
-				quad->m_V[3].m_Pos = WhorlPoints[r + 1][next];
-				quad->m_Texture = m_FunnelTex[(m_Frame + r) % 16];
-				cRenderer* renderer = gpRenderer;
-				renderer->Caches[0]->Add(tPolygon, 0, quad, 100);
+	// The funnel: five bands of 16 quads between neighbouring rings.
+	int r;
+	for (r = 0; r < 5; r++) {
+		sOilQuad* quad = &m_Funnel[r * 16];
+		for (int j = 0; j < 16; j++, quad++) {
+			int next = j + 1;
+			if (next >= 16) {
+				next = 0;
 			}
+			quad->m_V[0].m_Pos = WhorlPoints[r][j];
+			quad->m_V[2].m_Pos = WhorlPoints[r + 1][j];
+			quad->m_V[1].m_Pos = WhorlPoints[r][next];
+			quad->m_V[3].m_Pos = WhorlPoints[r + 1][next];
+			quad->m_Texture = m_FunnelTex[(m_Frame + r) % 16];
+			cRenderer* renderer = gpRenderer;
+			renderer->Caches[0]->Add(tPolygon, 0, quad, 100);
 		}
+	}
 
-		// The whisps: five cones of six quads.
-		for (r = 0; r < 5; r++) {
-			Vector* p = CirclePoints[r * 7];
-			sOilQuad* quad = &m_Cone[r * 6];
-			for (int j = 0; j < 6; j++) {
-				quad->m_V[0].m_Pos = p[0];
-				quad->m_V[1].m_Pos = p[2];
-				quad->m_V[2].m_Pos = p[1];
-				quad->m_V[3].m_Pos = p[3];
-				cRenderer* renderer = gpRenderer;
-				renderer->Caches[0]->Add(tPolygon, 0, quad, 100);
-				quad++;
-				p += 2;
-			}
+	// The whisps: five cones of six quads.
+	for (r = 0; r < 5; r++) {
+		Vector* p = CirclePoints[r];
+		sOilQuad* quad = &m_Cone[r * 6];
+		for (int j = 0; j < 6; j++) {
+			quad->m_V[0].m_Pos = p[0];
+			quad->m_V[1].m_Pos = p[2];
+			quad->m_V[2].m_Pos = p[1];
+			quad->m_V[3].m_Pos = p[3];
+			cRenderer* renderer = gpRenderer;
+			renderer->Caches[0]->Add(tPolygon, 0, quad, 100);
+			quad++;
+			p += 2;
 		}
 	}
 }
