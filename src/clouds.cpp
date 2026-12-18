@@ -155,10 +155,7 @@ void cClouds::Render()
 	float span = m_Desc.m_Extent - larger;
 	float rangeSq = span * span;
 	Quaternion rot(Vector(0.0f, 0.0f, 0.0f), 1.0f);
-	Vector pos;
-	pos.m_x = 0.0f;
-	pos.m_y = 0.0f;
-	pos.m_z = 0.0f;
+	Vector pos(0.0f, 0.0f, 0.0f);
 	float k = -(1.0f / (span * 15.0f));
 	cRenderer::Instance()->SetWorldMatrix(&rot, &pos);
 	int i = 0;
