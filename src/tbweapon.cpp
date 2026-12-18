@@ -480,9 +480,7 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 				phase &= 0xf;
 				col++;
 			} while (col <= m_XComplexity);
-			cRandomInt* rnd = &cRandom::GetRandomWrapper()->m_Int1;
-			rnd->m_Seed = rnd->m_Mul * rnd->m_Seed + rnd->m_Add;
-			phase += rnd->m_Seed & 7;
+			phase += cRandom::GetRandomWrapper()->m_Int1.FUN_inline_Next() & 7;
 			i++;
 		} while (i <= m_YComplexity);
 		m_WavePhase++;
