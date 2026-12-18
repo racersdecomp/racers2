@@ -629,7 +629,7 @@ int cJoystick::Initialise(const DIDEVICEINSTANCE* p_instance)
 	m_forceEnabled = 0;
 
 	caps = &m_caps;
-	g_effectResult = g_inputManager.m_directInput->CreateDevice(p_instance->guidInstance, &device, NULL);
+	g_effectResult = gInputSystem.m_directInput->CreateDevice(p_instance->guidInstance, &device, NULL);
 	CheckDirectInputResult(device, g_effectResult, "CreateDevice");
 	m_device = device;
 
@@ -688,7 +688,7 @@ BOOL CALLBACK EnumJoysticksCallback(const DIDEVICEINSTANCE* p_instance, void* p_
 {
 	cJoystick* joystick = new cJoystick();
 	if (joystick->Initialise(p_instance) == 1) {
-		g_inputManager.AddDevice(joystick);
+		gInputSystem.AddDevice(joystick);
 	}
 	else if (joystick) {
 		delete joystick;

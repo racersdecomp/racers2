@@ -5,6 +5,8 @@
 #include "mathmacros.h"
 #include <math.h>
 #include <string.h>
+// UNSURE-NAME: a max() whose expansion is (a) < (b) ? (b) : (a); the windows.h form (a > b ? a : b) measured 98.33 / 99.74 here.
+#define LR2MAX(a, b) ((a) < (b) ? (b) : (a))
 #include "camera.h"
 #include "unk447190.h"
 #include "objflags.h"
@@ -1101,11 +1103,10 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			}
 		}
 		target.CreateLineOfSightOri(from, Vector(0.0f, 0.0f, 0.0f), up, 0);
-		// DOUBLE-AUTHOR: the matrix up column as double locals, and the clamp written as one ?: on the dot.
 		double mx = m->m_m[0][1];
 		double my = m->m_m[1][1];
 		double mz = m->m_m[2][1];
-		float d = (float) ((up.m_z * mz + up.m_y * my) + up.m_x * mx) < 0.0f ? 0.0f : (float) ((up.m_z * mz + up.m_y * my) + up.m_x * mx);
+		float d = LR2MAX((float) ((up.m_z * mz + up.m_y * my) + up.m_x * mx), 0.0f);
 		rot.LinearInterpolatation(target, rot, (1.0f - d) * 0.08f);
 	}
 	else {

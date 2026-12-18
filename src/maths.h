@@ -9,27 +9,15 @@
 // each unit's .rdata (0x535360 here, 0x535370 in the unit at 0x4a5e60) and the 2 pi value has a
 // dynamic initialiser in each unit (0x4a4c70 here, 0x4a5e70 in the next unit). reccmp pairs each unit's copy
 // through tools/staticpairs.py (kind 'hdr'), so units need no names of their own (hl2).
-#ifdef LR2_UNIT_PI
-// match-only: used only by the units that name their 2 pi copy for its .bss place (rule D10); their
-// LR2_UNIT_TWOPI static needs pi before this header.
-#define g_pi LR2_UNIT_PI
-#else
 const float g_pi = 3.1415927f;
-#endif
-#ifdef LR2_UNIT_TWOPI
-// The including unit defined its own, named 2 pi (after its LR2_UNIT_PI) before this header: one copy.
-#define DOUBLE_PI LR2_UNIT_TWOPI
-#else
 const float DOUBLE_PI = g_pi * 2.0f;
-#endif
 
 struct Matrix;
 struct MatDiag;
 struct cCompressedQuat;
 
 // SIZE 0x0c
-class Vector {
-public:
+struct Vector {
 	// PS2 multidef Vector::Vector() (empty inline). Arrays of Vector are built with the vector constructor
 	// iterator (0x401020); the out-of-line copy is the shared empty constructor.
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
