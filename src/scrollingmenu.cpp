@@ -1290,9 +1290,9 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItemInternal* p_item, 
 					cModel* wheel = cb->GetStoredWheelModel(entry->m_type);
 					if (wheel != 0) {
 						Quaternion flip;
-						Vector& axis = flip; // UNSURE-REF: the Vector part of the quaternion
+						Vector& axis = flip.V; // UNSURE-REF: the Vector part of the quaternion
 						axis = Vector(0.0f, 1.0f, 0.0f);
-						flip.m_w = 0.0f;
+						flip.R = 0.0f;
 						flip *= quat;
 						for (int i = 0; i < 4; i++) {
 							obj = m_objects[m_numObjects];

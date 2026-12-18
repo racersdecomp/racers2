@@ -94,8 +94,8 @@ struct sMiniFigQuat : public Quaternion {
 	sMiniFigQuat()
 	{
 		Vector v = Vector(0.0f, 0.0f, 0.0f);
-		Vector::operator=(v);
-		m_w = 1.0f;
+		V = v;
+		R = 1.0f;
 	}
 	sMiniFigQuat& operator=(const Quaternion& p_q)
 	{

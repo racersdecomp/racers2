@@ -146,9 +146,9 @@ void cSkeleton::InitialiseObject()
 		Vector axis(matrix.m_m[0][0], matrix.m_m[1][0], matrix.m_m[2][0]);
 
 		Quaternion parentInv = root->m_parent->m_worldRot;
-		parentInv.m_x = -parentInv.m_x;
-		parentInv.m_y = -parentInv.m_y;
-		parentInv.m_z = -parentInv.m_z;
+		parentInv.V.m_x = -parentInv.V.m_x;
+		parentInv.V.m_y = -parentInv.V.m_y;
+		parentInv.V.m_z = -parentInv.V.m_z;
 		Matrix parentMatrix;
 		parentMatrix = parentInv;
 		axis *= parentMatrix;
@@ -300,9 +300,9 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 	target -= *GetPos();
 
 	Quaternion inv = *GetRot();
-	inv.m_x = -inv.m_x;
-	inv.m_y = -inv.m_y;
-	inv.m_z = -inv.m_z;
+	inv.V.m_x = -inv.V.m_x;
+	inv.V.m_y = -inv.V.m_y;
+	inv.V.m_z = -inv.V.m_z;
 	Matrix matrix;
 	matrix = inv;
 	target *= matrix;
@@ -310,9 +310,9 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 	Quaternion result(Vector(0, 0, 0), 1.0f);
 
 	Quaternion parentInv = parent->m_worldRot;
-	parentInv.m_x = -parentInv.m_x;
-	parentInv.m_y = -parentInv.m_y;
-	parentInv.m_z = -parentInv.m_z;
+	parentInv.V.m_x = -parentInv.V.m_x;
+	parentInv.V.m_y = -parentInv.V.m_y;
+	parentInv.V.m_z = -parentInv.V.m_z;
 	matrix = parentInv;
 	target *= matrix;
 	target.Normalise();

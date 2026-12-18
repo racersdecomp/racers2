@@ -182,9 +182,9 @@ cOcclusionDeterminer::cOcclusionDeterminer(char* p_file, cTerrain2& p_terrain, i
 		matrix = rot;
 		m_matrix.Transpose(matrix);
 		int identity;
-		float w = rot.m_w;
-		if (w == 1.0f && AbsBits(-rot.m_x) <= 0.0001f && AbsBits(-rot.m_y) <= 0.0001f &&
-			AbsBits(-rot.m_z) <= 0.0001f) {
+		float w = rot.R;
+		if (w == 1.0f && AbsBits(-rot.V.m_x) <= 0.0001f && AbsBits(-rot.V.m_y) <= 0.0001f &&
+			AbsBits(-rot.V.m_z) <= 0.0001f) {
 			identity = 1;
 		}
 		else {

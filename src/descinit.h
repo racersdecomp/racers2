@@ -22,8 +22,8 @@ struct sDescFileName : public sFileName {
 struct sDescQuat : public Quaternion {
 	sDescQuat(const Vector& p_v, float p_w)
 	{
-		*(Vector*) this = p_v;
-		m_w = p_w;
+		V = p_v;
+		R = p_w;
 	}
 };
 

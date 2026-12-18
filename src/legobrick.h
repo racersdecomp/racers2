@@ -33,22 +33,22 @@ struct sInitCarBrickManager : public sInitCObject {
 struct sBrickRotations {
 	sBrickRotations()
 	{
-		m_q[0].m_x = 0.0f;
-		m_q[0].m_y = 0.0f;
-		m_q[0].m_z = 0.0f;
-		m_q[0].m_w = 1.0f;
-		m_q[1].m_x = 0.0f;
-		m_q[1].m_y = 0.70711f;
-		m_q[1].m_z = 0.0f;
-		m_q[1].m_w = 0.70711f;
-		m_q[2].m_x = 0.0f;
-		m_q[2].m_y = 1.0f;
-		m_q[2].m_z = 0.0f;
-		m_q[2].m_w = 0.0f;
-		m_q[3].m_x = 0.0f;
-		m_q[3].m_y = 0.70711f;
-		m_q[3].m_z = 0.0f;
-		m_q[3].m_w = -0.70711f;
+		m_q[0].V.m_x = 0.0f;
+		m_q[0].V.m_y = 0.0f;
+		m_q[0].V.m_z = 0.0f;
+		m_q[0].R = 1.0f;
+		m_q[1].V.m_x = 0.0f;
+		m_q[1].V.m_y = 0.70711f;
+		m_q[1].V.m_z = 0.0f;
+		m_q[1].R = 0.70711f;
+		m_q[2].V.m_x = 0.0f;
+		m_q[2].V.m_y = 1.0f;
+		m_q[2].V.m_z = 0.0f;
+		m_q[2].R = 0.0f;
+		m_q[3].V.m_x = 0.0f;
+		m_q[3].V.m_y = 0.70711f;
+		m_q[3].V.m_z = 0.0f;
+		m_q[3].R = -0.70711f;
 	}
 	~sBrickRotations() {}
 

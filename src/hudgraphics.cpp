@@ -12,8 +12,8 @@
 #include <stdio.h>
 #include <string.h>
 
-// UNIT-COUNT-PAD: 4 symbols; the file-context tie (G10) of LoadMenuBoxTextures 0x4360d0 (tools/header_pads.tsv).
-extern int g_tempHudPad0, g_tempHudPad1, g_tempHudPad2, g_tempHudPad3;
+// UNIT-COUNT-PAD: 3 symbols; the file-context tie (G10) of LoadMenuBoxTextures 0x4360d0 (tools/header_pads.tsv).
+extern int g_tempHudPad0, g_tempHudPad1, g_tempHudPad2;
 
 // Unit 0x4341a0 - 0x4377b0. 0x4341a0/0x4341b0 is maths.h's initialiser pair (not annotated); the
 // thunks at 0x4341c0, 0x4341e0 and 0x434210 and the initialisers behind them build the globals

@@ -271,8 +271,8 @@ void cTerrain2::InitialiseObject()
 		m_offset.m_z = (float) (m_tileH - 1) * m_tilesY * m_scale.m_z * 0.5f;
 
 		Quaternion* rot = cObject::m_pPhysicsObject->GetQuaternion();
-		float w = rot->m_w;
-		int axisAligned = (w == 1.0f && AbsBits(-rot->m_x) <= 0.0001f && AbsBits(-rot->m_y) <= 0.0001f && AbsBits(-rot->m_z) <= 0.0001f) ? 1 : 0;
+		float w = rot->R;
+		int axisAligned = (w == 1.0f && AbsBits(-rot->V.m_x) <= 0.0001f && AbsBits(-rot->V.m_y) <= 0.0001f && AbsBits(-rot->V.m_z) <= 0.0001f) ? 1 : 0;
 
 		m_rotated = (axisAligned == 0);
 		if (m_rotated == 1) {

@@ -190,23 +190,24 @@ public:
 };
 
 
-// The vector part is an Vector: LinearInterpolatation calls Vector::LinearInterpolation on this and on its
+// PS2 Quaternion has no base: a `Vector V` member at 0x0 and the scalar `R` at 0xc (ps2_types.md,
+// structure lead 15). LinearInterpolatation calls Vector::LinearInterpolation on V and on its
 // arguments, and operator*= copies the xyz parts as a unit.
 // SIZE 0x10
-struct Quaternion : public Vector {
+struct Quaternion {
 	// PS2 multidef: Quaternion(const Vector&, float) (Explosion Manager.cpp). The default ctor is
-	// forced by it (hdr17: ~100 default-constructed Quaternions). The ctor is the author form (base copy, then w).
+	// forced by it (hdr17: ~100 default-constructed Quaternions). The ctor is the author form (member copy, then R).
 	Quaternion() {}
 	// FUNCTION: LEGORACERS2 0x404120
-	Quaternion(const Vector& p_v, float p_w) : Vector(p_v), m_w(p_w) {}
+	Quaternion(const Vector& p_v, float p_w) : V(p_v), R(p_w) {}
 	// Component-wise sum (inline; cMobilePhysics::StandardUpdatePhysics adds its two rotation increments with it).
-	// UNSURE-NAME (not operator+=: that would hide Vector::operator+= for Quaternion receivers)
+	// UNSURE-NAME
 	Quaternion& Add(const Quaternion& p_other)
 	{
-		m_x = p_other.m_x + m_x;
-		m_y = p_other.m_y + m_y;
-		m_z = p_other.m_z + m_z;
-		m_w = p_other.m_w + m_w;
+		V.m_x = p_other.V.m_x + V.m_x;
+		V.m_y = p_other.V.m_y + V.m_y;
+		V.m_z = p_other.V.m_z + V.m_z;
+		R = p_other.R + R;
 		return *this;
 	}
 	float Normalise();                                                   // normalise, returns the old length
@@ -220,24 +221,25 @@ struct Quaternion : public Vector {
 
 	// op63: were file-local in mobilebody.cpp. Scale scales all four parts (Vector's *= only x, y, z); SetConjugate
 	// writes the conjugate of p_in (0x4a7130 passes *this: the two references are not known to be one object, so
-	// the copy of w onto itself stays, as in the original). UNSURE-NAME
+	// the copy of R onto itself stays, as in the original). UNSURE-NAME
 	void Scale(float p_s)
 	{
-		m_x *= p_s;
-		m_y *= p_s;
-		m_z *= p_s;
-		m_w *= p_s;
+		V.m_x *= p_s;
+		V.m_y *= p_s;
+		V.m_z *= p_s;
+		R *= p_s;
 	}
 	Quaternion& SetConjugate(const Quaternion& p_in)
 	{
-		m_x = -p_in.m_x;
-		m_y = -p_in.m_y;
-		m_z = -p_in.m_z;
-		m_w = p_in.m_w;
+		V.m_x = -p_in.V.m_x;
+		V.m_y = -p_in.V.m_y;
+		V.m_z = -p_in.V.m_z;
+		R = p_in.R;
 		return *this;
 	}
 
-	float m_w; // 0x0c
+	Vector V; // 0x00
+	float R;  // 0x0c
 };
 
 // Quaternion packed into 32 bits: x, y, z as signed 10-bit fractions of 511, sign of w.

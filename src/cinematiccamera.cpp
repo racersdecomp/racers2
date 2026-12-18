@@ -52,8 +52,8 @@ struct sInitCinematicCamera : public sInitCObject {
 		m_pos.m_x = 0;
 		m_pos.m_y = 0;
 		m_pos.m_z = 0;
-		m_rot.Vector::operator=(Vector(0.0f, 0.0f, 0.0f));
-		m_rot.m_w = 1.0f;
+		m_rot.V = Vector(0.0f, 0.0f, 0.0f);
+		m_rot.R = 1.0f;
 		m_noRegister = 1;
 	}
 

@@ -188,8 +188,8 @@ void cWalkerSkeleton::SteerWalkerSkeletonByAngle(float p_time)
 	Vector v = m_upDir;
 	v *= p_time;
 	Quaternion q;
-	q.Vector::operator=(v);
-	q.m_w = c;
+	q.V = v;
+	q.R = c;
 	Matrix m;
 	m = q;
 	m_forwardDir *= m;

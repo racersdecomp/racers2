@@ -310,8 +310,8 @@ void cWheel::GetWheelDirection(Quaternion& p_out, int p_relative)
 		axis.m_y = sinf(angle);
 		axis.m_z = 0.0f;
 		Quaternion q;
-		q.Vector::operator=(axis);
-		q.m_w = cosf(angle);
+		q.V = axis;
+		q.R = cosf(angle);
 		p_out = q;
 		return;
 	}
@@ -323,8 +323,8 @@ void cWheel::GetWheelDirection(Quaternion& p_out, int p_relative)
 	axis.Set(m->m_m[0][1], m->m_m[1][1], m->m_m[2][1]);
 	axis *= s;
 	Quaternion q;
-	q.Vector::operator=(axis);
-	q.m_w = cosf(angle);
+	q.V = axis;
+	q.R = cosf(angle);
 	p_out = q;
 }
 
@@ -384,8 +384,8 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 	// Rolling rotation about the wheel's local x axis (the axle): (sin, 0, 0, cos).
 	v.Set(sinf(angle * 0.5f), 0.0f, 0.0f);
 	Quaternion spinQuat;
-	spinQuat.Vector::operator=(v);
-	spinQuat.m_w = cosf(angle * 0.5f);
+	spinQuat.V = v;
+	spinQuat.R = cosf(angle * 0.5f);
 
 	Quaternion q;
 	GetWheelDirection(q, 1);
