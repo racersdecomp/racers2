@@ -1,0 +1,2 @@
+# address	old	mechanism	evidence of correctness
+# son327 B15 #47: tornado.cpp Render 0x4882e0 was 94.36 (not 100), now 92.89 with natural `base += off` (base = off + base and pos = off + base both 88.48). No 100% function dropped.
