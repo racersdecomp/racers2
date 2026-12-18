@@ -838,15 +838,6 @@ struct sLcPlacementDesc : public sPlacementDesc {
 	~sLcPlacementDesc() {}
 };
 
-// SIZE 0x38
-struct scChassisPhysics : public sInitMobilePhysics {
-	scChassisPhysics(const sPlacementDesc& p_placement, float p_mass, const MatDiag& p_unitInvIBody)
-		: sInitMobilePhysics(p_placement, p_mass, p_unitInvIBody)
-	{
-	}
-	~scChassisPhysics() {}
-};
-
 // The default header of a description: the given flags, "NoName", the default parent name (UNSURE-NAME).
 // The flags are an argument and the names are in the init list: both affect inlining and evaluation order.
 struct sLcDefaultHeader : public sInitCObject {
@@ -859,7 +850,7 @@ struct sLcDefaultHeader : public sInitCObject {
 cObject* cLegoCar::CreateALegoCar(cLegoRacer* p_params, char* p_name, const Vector& p_pos)
 {
 	static sLcPlacementDesc DefaultLegoCarAtomPhysics(p_pos, Quaternion(Vector(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
-	static scChassisPhysics DefaultLegoCarPhysics(DefaultLegoCarAtomPhysics, 1000.0f, MatDiag(0.001f, 0.001f, 0.001f));
+	static sInitMobilePhysics DefaultLegoCarPhysics(DefaultLegoCarAtomPhysics, 1000.0f, MatDiag(0.001f, 0.001f, 0.001f));
 	static sInitCar CarInit(sInitGeneralMobile(
 		sLcDefaultHeader(cObjectControl(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)), DefaultLegoCarPhysics,
 		"game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2"
