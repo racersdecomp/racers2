@@ -57,7 +57,6 @@ struct sNetParamsTcp {
 	sNetParamsTcp()
 		// STRING: LEGORACERS2 0x54a080
 		: m_port(L"port", tNetAddrParamNumber) {}
-	~sNetParamsTcp() {}
 
 	sNetAddrParam m_port;
 };
@@ -70,7 +69,6 @@ struct sNetParamsSerial {
 		  m_stopBits(L"stopbits", tNetAddrParamString)
 	{
 	}
-	~sNetParamsSerial() {}
 
 	sNetAddrParam m_device;
 	sNetAddrParam m_baud;
@@ -90,7 +88,6 @@ struct sNetParamsModem {
 		  m_phoneNumber(L"phonenumber", tNetAddrParamString)
 	{
 	}
-	~sNetParamsModem() {}
 
 	sNetAddrParam m_device;
 	sNetAddrParam m_baud;

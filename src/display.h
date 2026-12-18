@@ -158,7 +158,8 @@ struct sPrimVertex2 {
 };
 
 // Screen-space vertices built by RenderPolygon for types 4 - 7 (D3DFVF_XYZRHW). The empty destructor
-// is needed: function-local static arrays of these register atexit destructors.
+// is needed: without it RenderPolygon 0x4e0db0 drops to ~97% (the four function-local static arrays lose their
+// atexit registrations, code shrinks 0x40 B); the original has them, so a dtor exists.
 // SIZE 0x1c
 struct sScreenVertex {
 	~sScreenVertex() {}
