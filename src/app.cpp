@@ -539,7 +539,6 @@ struct sAppSettingsRecord {
 		m_mode.m_Height = 480;
 		m_mode.m_Bpp = 32;
 	}
-	~sAppSettingsRecord() {}
 
 	int m_magic;
 	sDisplayMode m_mode;
