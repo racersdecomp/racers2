@@ -52,7 +52,8 @@ struct sTorForce {
 	Vector m_dir;  // 0x08
 };
 
-// Point tables of the funnel (their destructors are the empty functions 0x488860 - 0x488880).
+// Point tables of the funnel (the empty atexit stubs 0x488860 - 0x488880 come with any function-local array of a type
+// with a constructor, no destructor needed: STATIC-ATEXIT).
 // match-only: the wrapper type names are chosen so Render's three statics hash into the
 // original's .bss order among InitialiseObject's statics (CirclePoints first, WhorlPoints after SFXFile2,
 // WhorlCentreLevels between SFXDrop and SFXLoop). The original's element type is PS2 `Vector`; no Vector key fits.
