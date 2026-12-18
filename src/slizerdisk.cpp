@@ -686,6 +686,12 @@ void cWeaponSensor::InitialiseObject()
 	GetControl().SetAIData(tAIDataIgnored);
 }
 
+// the original shares one thunk (0x451be0) with cThePits and cLegoWeapon
+void cWeaponSensor::ShutDownObject()
+{
+	cGeneralMobile::ShutDownObject();
+}
+
 // FUNCTION: LEGORACERS2 0x48d6c0
 int cWeaponSensor::PreventCollisionImpulse(cCollisionInfo* p_contact)
 {

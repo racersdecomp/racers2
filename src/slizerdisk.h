@@ -59,7 +59,8 @@ public:
 	~cWeaponSensor();
 
 	void InitialiseObject();
-	void Reset();                  // reset the result (PS2 dead-stripped Reset(), inlined into SetSensorPosition there)
+	void ShutDownObject(); // tail-call thunk (original shares 0x451be0 with cLegoWeapon, cThePits)
+	void Reset();                // reset the result (PS2 dead-stripped Reset(), inlined into SetSensorPosition there)
 	int GetSensorInfo(cCollisionInfo* p_out); // copy the result out, 0 if there is none
 	void SetSensorPosition(const Vector& p_pos, const Vector& p_dir, const Vector& p_vel);
 

@@ -56,6 +56,12 @@ void cLegoWeapon::WakeWeaponCollision()
 	}
 }
 
+// the original shares one thunk (0x451be0) with cThePits and cWeaponSensor
+void cLegoWeapon::ShutDownObject()
+{
+	cGeneralMobile::ShutDownObject();
+}
+
 // FUNCTION: LEGORACERS2 0x481470
 int cLegoWeapon::UpdateObject(float p_dt)
 {
