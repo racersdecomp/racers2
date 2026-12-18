@@ -68,6 +68,21 @@ def read_symbols(build):
     return where, pub
 
 
+def read_proc_names(build):
+    """(section, offset) -> the function name reccmp gives the body: the LAST S_GPROC32 record at that address (an
+    S_LPROC32 only when no S_GPROC32 came before it), as cvdump/analysis.py sets friendly_name."""
+    out = subprocess.run([find_cvdump(), '-s', os.path.join(build, 'LEGORacers2.pdb')], capture_output=True, text=True,
+                         errors='replace').stdout
+    names, glob = {}, set()
+    for m in re.finditer(r'S_([GL])PROC32: \[([0-9A-Fa-f]{4}):([0-9A-Fa-f]{8})\], Cb: [0-9A-Fa-f]+, Type: +\S+, (.+)', out):
+        key = (int(m.group(2), 16), int(m.group(3), 16))
+        if m.group(1) == 'L' and key in glob:
+            continue
+        glob.add(key)
+        names[key] = m.group(4).strip()
+    return names
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--build', default=builddir.default())
@@ -82,6 +97,7 @@ def main():
              os.path.relpath(a.spec, ROOT).replace('\\', '/'),
              '// Each SYMBOL is the one public name the PDB keeps for the (possibly ICF-folded) body.', '']
     missing = 0
+    procs = None
     for addr, name, folded in spec:
         key = where.get(name)
         sym = pub.get(key) if key else None
@@ -92,6 +108,13 @@ def main():
         if folded:
             # The address also carries `FUNCTION ... FOLDED` line annotations in src/; reccmp keeps a duplicate
             # address only when the annotation is FOLDED, and a name starting with '?' is taken as a symbol.
+            # A FOLDED marker cannot also say SYMBOL, so when the kept public is a C name (survivor in a C object,
+            # e.g. the shared ret in Xiph's analysis.c, op207) the line would be matched as a NAME and miss: write the
+            # function name reccmp indexes for the body instead (its last S_GPROC32).
+            if not sym.startswith('?'):
+                if procs is None:
+                    procs = read_proc_names(a.build)
+                sym = procs.get(key, sym)
             lines += ['// SYNTHETIC: LEGORACERS2 0x%x FOLDED' % addr, '// ' + sym, '']   # SYNTHETIC: by name, not flagged library
         else:
             lines += ['// LIBRARY: LEGORACERS2 0x%x SYMBOL' % addr, '// ' + sym, '']

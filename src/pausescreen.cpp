@@ -179,5 +179,5 @@ void cLegoPauseController::EndPauseMode()
 	unsigned int bit = (gTheGameManager.pSecondaryManager->m_pCheatDetector->m_CheatsActivated >> tLegoCheatMirrorMode) & 1;
 	cRenderer::Instance()->SetMirrored(bit);
 	gpControlInterface->m_MirrorSteering = bit;
-	((scListPtr*) this)->Init(); // 0x5075d0 (m_unk0x04 = 0), folded with scListPtr::Init
+	cPauseModeController::EndPauseMode(); // 0x5075d0, folded with scListPtr::Init
 }

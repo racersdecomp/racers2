@@ -97,7 +97,7 @@ void cWeaponPickup::ShutDownObject()
 {
 	cCollisionSystem::DisableCollisions((cCollisionObject*) GetCollisionObject());
 	m_pChild->ShutDownObject();
-	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
+	cGeneralStatic::ShutDownObject(); // folded with cGeneralMobile::ShutDownObject at 0x4bcef0
 	cSoundInterface::GetSoundSystem(1)->SfxRemoveSound(m_pSound);
 	if (m_pChild) {
 		delete m_pChild;

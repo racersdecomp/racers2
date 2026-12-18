@@ -2,6 +2,7 @@
 #include "collisionbody.h"
 #include "collisiongrid.h"
 #include "sphere.h"
+#include "hullmodel.h"
 // LIB-PULL-PAD (op203, track LIB-LINK; temporary scaffolding): the original pulls physglobals.obj from the engine library at
 // this point of the undefined-symbol walk (original order gridtrace, physglobals, hullgeom), so one of this unit's ORIGINAL references (discarded by /OPT:REF) named a
 // symbol of it. Which one is not recoverable yet; this directive stands in for it. Delete it when the real reference lands.
@@ -84,6 +85,33 @@ cCollisionShell::cCollisionShell(cTerrain2* p_source)
 			}
 		}
 	}
+}
+
+// PS2 scShell.cpp names (dead-stripped on PS2 too): Compact and Reset(cTerrain2*). Nothing calls them, so the link
+// drops their code, but their references stay in this object and pull hullnode / hullpack (Read, Write) and
+// hullinst / hullmesh (scTerrain::Build, scMesh::Reset) out of the engine library at this point of the walk - the
+// original's object order gridtrace, physglobals, hullgeom, hullnodelist, hullnode, hullpack, hullinst, hullmesh,
+// broadphaseitem (op207). RECONSTRUCTION: the bodies are modelled on ciCollisionSystem::GenerateBoundingBoxInternal
+// (pack into one block, unpack in place) and on scShape(cTerrain2*); only the referenced symbols are evidenced.
+void cCollisionShell::Compact(cCollisionShell*& p_shell, int& p_size)
+{
+	cCollisionShell* buffer = (cCollisionShell*) operator new(p_size);
+	int size = 0;
+	Write((char*) buffer, size, p_size);
+	buffer->Read((char*) buffer);
+	p_shell = buffer;
+	p_size = size;
+}
+
+void cCollisionShell::Reset(cTerrain2* p_terrain)
+{
+	m_Shape.Delete();
+	m_Shape.Allocate(0, 0, 0, 1);
+	scTerrain* terrain = m_Shape.m_pTerrain;
+	terrain->m_Mesh.Reset();
+	terrain->m_pTerrain = 0;
+	terrain->Build(p_terrain);
+	m_Bounds = scBoundingVolume(m_Shape.GetPmin(), m_Shape.GetPmax());
 }
 
 // FUNCTION: LEGORACERS2 0x4d7eb0

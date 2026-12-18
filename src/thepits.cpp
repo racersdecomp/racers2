@@ -36,7 +36,7 @@ void cThePits::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x451be0 FOLDED
 void cThePits::ShutDownObject()
 {
-	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
+	cGeneralStatic::ShutDownObject(); // folded with cGeneralMobile::ShutDownObject at 0x4bcef0
 }
 
 // FUNCTION: LEGORACERS2 0x451bf0

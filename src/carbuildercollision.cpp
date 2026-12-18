@@ -8,6 +8,14 @@
 
 #include <string.h>
 
+// LIB-PULL-PAD (op207, track LIB-LINK; temporary scaffolding): the original pulls maths.obj from the engine library right
+// after file.obj and before mobilebody.obj, i.e. from a reference between carbuilder.obj's cFile references and
+// carbuilderbrick.obj's cAtomPhysics::SetRot; no live code there calls maths.cpp. Candidate real references: this file's
+// PS2 functions that are dead-stripped on both builds (FindTriSpan, SpanIntersect, cBrickCollisionBox::FindSpan /
+// Intersect / Enclose, GetGridPosFromModelPos) - geometry code that would call an out-of-line maths.cpp function. Their
+// bodies are not recoverable (no PS2 code or types), so this directive stands in; which maths.cpp symbol is arbitrary.
+#pragma comment(linker, "/include:?Normalise@Vector@@QAEMXZ")
+
 // 0x403450 / 0x403460: the maths.h 2 pi initialiser of this unit (DOUBLE_PI copy at 0x5538b4).
 // 0x403470 / 0x403480: the dynamic initialiser of g_brickIdentity (not annotated).
 

@@ -1,11 +1,6 @@
 #include "hullmodel.h"
 #include "collisiongrid.h" // cCollisionInfo
 #include "sphere.h"
-// LIB-PULL-PAD (op203, track LIB-LINK; temporary scaffolding): the original pulls unk511ff0.obj from the engine library at
-// this point of the undefined-symbol walk (original order codebook.c, unk511ff0, mapping0.c), so one of this unit's ORIGINAL references (discarded by /OPT:REF) named a
-// symbol of it. Which one is not recoverable yet; this directive stands in for it. Delete it when the real reference lands.
-#pragma comment(linker, "/include:?Unk511ff0LinkAnchor@@YAXXZ")
-
 #include "maths.h"
 #include "memmanager.h"
 

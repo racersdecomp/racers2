@@ -871,7 +871,9 @@ extern int ___sbh_sizeHeaderList;
 // GLOBAL: LEGORACERS2 0x70281c
 extern int ___ismbcodepage;
 
-// GLOBAL: LEGORACERS2 0x5514a8
+// LIBCMT strftime.c: __lc_time_curr = &__lc_time_c; the original holds 0x5514b8 at 0x5514b4 (op207; was 0x5514a8, the end
+// of mbctype's table that __setmbcp compares against).
+// GLOBAL: LEGORACERS2 0x5514b4
 extern int ___lc_time_curr;
 
 // GLOBAL: LEGORACERS2 0x702800
