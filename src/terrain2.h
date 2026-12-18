@@ -140,6 +140,7 @@ public:
 // The terrain's description (PS2 sInitTerrain2): the sInitCObject head, the placement, then the terrain's own fields.
 // m_dir overlaps the last 4 bytes of sObjectDesc, so the struct cannot derive from it.
 struct sInitTerrain2 : public sInitCObject {
+	sInitTerrain2(); // PS2 (Terrain Generic.cpp, dropped inline copy), unreferenced (no PC code); no PC site constructs it by default
 	sPlacementDesc m_Placement;   // 0x34
 	sFileName m_Dir;              // 0x5c
 	char m_unk0xdc[4];            // 0xdc
