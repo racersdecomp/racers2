@@ -192,9 +192,9 @@ void cCarAIObject::ResetObject()
 	m_velocity = Vector(0.0f, 0.0f, 0.0f);
 	m_stuckTime = 0.0f;
 	m_followDist = 0.0f;
+	m_unk0x2dc = 0;
 	m_straightTime = 0.0f;
 	m_wrongWayTime = 0.0f;
-	m_unk0x2dc = 0;
 	m_fireTimer = 0.0f;
 	m_weaponHeldTime = 0.0f;
 	m_checkpointTestTime = 0.0f;
